@@ -64,6 +64,7 @@ _COCUK = textwrap.dedent(
             tdb.end_session(sid, duration_minutes=10)
             tdb.add_ai_analysis(mode="vet", module_id="yara", patient_name=ad, result_summary=ad + " iyilesiyor", patient_uuid=pid)
         AuthDB(kok).enroll_operator(sys.argv[4], "Hekim Tatbikat", "482915")
+    if kip != "oku":  # "kur" + "yedekle": ürünün günlük yedek turu (kod + zarf + makine dışı kopya)
         from services.headless_db_maintenance import HeadlessDBMaintenance
 
         HeadlessDBMaintenance(kok)._run_backup()
@@ -172,6 +173,42 @@ def test_KRITIK_makine_oldu_yeni_kokte_kurtarma_araci_ile_veri_AYNEN_geri_gelir(
     assert ozet_b == tatbikat["ozet"], (
         f"yeni makinede veri FARKLI → kurtarma çalışmıyor\nA: {tatbikat['ozet']}\nB: {ozet_b}"
     )
+
+
+def test_KRITIK_uygulama_yeni_makinede_ONCE_acildiysa_rehberin_yolu_veriyi_ve_hesaplari_geri_getirir(tatbikat):
+    """Sahadaki gerçek sıra: launcher kurulumu bitirince uygulamayı AÇAR (`install_and_launch`) → yeni makinede YENİ (boş) anahtarlar
+    ve boş DB'ler / `auth_users.db` oluşur; RUNBOOK'un "kur ama başlatma" adımı sahada tutmaz. Rehber (`DENETIM\\GERI-YUKLEME-REHBERI.md`):
+    araç DURUR (rc 3) ve zorlama satırını yazar → uygulama kapalıyken zorla → ilk açılışın boş dosyaları KENARA → yedekler + hesap
+    yedeği → AYNI veri. Kenara alınmazsa `--hesap-yedegi` boş `auth_users.db` yüzünden durur (ölçüldü: hesaplar geri gelmez).
+    Sonra: bu makine YENİ bir kurtarma kodu üretir (kod zarfa girmez) — yeni kod aynı anahtarları açar, eski kod yeni zarfı AÇMAZ."""
+    from utils.backup_recovery import open_envelope
+
+    kok, harici, kod = tatbikat["kok"], tatbikat["harici"], tatbikat["kod"]
+    env = _ortam(kok / "E")
+    veri = kok / "E" / "veri" / "PEMF_GUI"
+    ilk = _cocuk("oku", env)["ozet"]  # yeni makinede uygulamanın ilk açılışı: boş klinik, yeni anahtarlar
+    assert ilk["hasta"] == [] and (veri / "auth_users.db").exists(), ilk
+    r = _arac(env, "--zarf", harici / ZARF, "--kod", kod, "--yaz")
+    assert r.returncode == 3 and "DURDURULDU" in r.stdout and 'set "PEMF_KURTARMA_USTUNE_YAZ=1"' in r.stdout, r.stdout
+    assert (
+        _arac({**env, "PEMF_KURTARMA_USTUNE_YAZ": "1"}, "--zarf", harici / ZARF, "--kod", kod, "--yaz").returncode == 0
+    )
+    kenar = kok / "E" / "ilk-acilisin-bos-dosyalari"
+    kenar.mkdir()
+    for p in list(veri.iterdir()):
+        if p.name.startswith(("pemf_treatment_history.db", "patients.db", "auth_users.db")):  # -wal / -shm dahil
+            shutil.move(str(p), str(kenar / p.name))
+    shutil.copy2(_en_yeni(harici, "pemf_treatment_history"), veri / "pemf_treatment_history.db")
+    shutil.copy2(_en_yeni(harici, "pemf_patients"), veri / "patients.db")
+    r = _arac(env, "--hesap-yedegi", _en_yeni(harici, "pemf_auth_users"), "--cikti", veri / "auth_users.db")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert _cocuk("oku", env)["ozet"] == tatbikat["ozet"]
+    yeni = _cocuk("yedekle", env)  # kurtarılan makinenin ilk günlük yedeği
+    assert yeni["ozet"] == tatbikat["ozet"] and yeni["kod"] != kod
+    yeni_zarf = (veri / "backups" / ZARF).read_bytes()
+    assert open_envelope(yeni["kod"], yeni_zarf) == open_envelope(kod, (harici / ZARF).read_bytes())
+    with pytest.raises(ValueError, match="YANLIS"):
+        open_envelope(kod, yeni_zarf)
 
 
 def test_gizli_istemde_insan_yazimi_kod_zarfi_ACAR_ve_yazmaz(tatbikat, monkeypatch, capsys, tmp_path):
