@@ -620,6 +620,11 @@
   },
   "kalibrasyon": {
     "aciklama": "Kamera üst kapağa sabitken bir kez kalibre edin: kuyuları dolu 24'lük plakayı kabinin bir yanına (ör. sol halka) koyun, kare alın, görüntüde numaralı köşelerden en az ikisini cetvelle ölçün; sonra plakayı öbür yana (sağ halka) koyup tekrarlayın.",
+    "alan": {
+      "bozuk": "Alan kalibrasyonu okunamadı ya da doğrulanamadı ({{kod}}) — kalibrasyonu yapılmış bilgisayardan 'Dışa aktar' ile yeniden alıp burada 'İçe aktar' ile yükleyin.",
+      "var": "Alan kalibrasyonu: var (kimlik {{kimlik}}).",
+      "yok": "Alan kalibrasyonu yok — kalibrasyonu yapılmış bilgisayardan 'Dışa aktar' ile alıp burada 'İçe aktar' ile yükleyin."
+    },
     "baslik": "Kabin kalibrasyonu",
     "devam": {
       "aciklama": "Yalnız \"Kamera oynamış olabilir\" uyarısı çıktıysa: yeniden kalibre edin ya da kayma küçükse (~2 cm'ye kadar) kalibre etmeden devam edin — konumlar ~1–2 cm sapabilir.",
@@ -656,6 +661,14 @@
     "kaydedildi": "Kalibrasyon kaydedildi.",
     "kaydet": "Kalibrasyonu kaydet",
     "kilitli": "AI Pro hazırlığı / seansı sürerken kalibrasyon değiştirilemez.",
+    "kimlik": {
+      "ayni": "Kabin kimliği: kalibrasyon bu karta ait ({{deger}}).",
+      "bilinmiyor": "Kabin kimliği denetlenemedi — kart bağlı değil (kalibrasyonun kartı {{deger}}).",
+      "farkli": "Bu kalibrasyon başka bir kabine ait olabilir — bobin / kart değiştiyse yeniden kalibre edin. Kalibrasyonun kartı {{kal}}, bağlı kart {{bagli}}. Onaylanana kadar AI Pro alan sürüşü kapalı.",
+      "kimliksiz": "Kabin kimliği: kalibrasyonda kart kimliği yok (eski ya da bu bilgisayarda yapılmış kalibrasyon) — denetlenmiyor.",
+      "onayla": "Aynı kabin — uyarıyı onaylıyorum",
+      "onaylandi": "Kabin kimliği farklı ama onaylandı (bağlı kart {{bagli}})."
+    },
     "konum": {
       "baslik": "Konumlar: {{n}} (en az {{asgari}})",
       "ekle": "Konumu ekle",
@@ -676,8 +689,36 @@
       "taban": "Taban camına (cm)"
     },
     "lensBaslik": "Lens konumu ve yüksekliği (ölçü, cm) — kalibrasyonu denetler; taban yüksekliği ayarı da buna göre",
+    "lensSonKalibrasyondan": "Son kalibrasyondan (ölçülen değerler) — kamera oynamadıysa aynen kullanın.",
     "olcuAciklama": "Görüntüdeki numaralı köşelerden en az ikisinin (tercihen çapraz: 1 ve 3 ya da 2 ve 4) sol cama ve ön cama uzaklığını cm olarak girin.",
     "onCm": "Ön cama (cm)",
+    "paket": {
+      "aciklama": "Kalibrasyon kabine aittir. 'Dışa aktar' tek bir zip dosyası oluşturur; kabini kullanan öbür bilgisayarda 'İçe aktar' ile yükleyin. Zip'i olduğu gibi taşıyın — içindeki dosyaları ayrı ayrı göndermeyin.",
+      "baslik": "Kalibrasyonu taşı (başka bilgisayara)",
+      "degismeyecek": "Pakette yok, değişmeyecek: {{adlar}}",
+      "disaAktar": "Dışa aktar",
+      "dosyaAyni": "{{ad}} ({{kb}} KB) — bu bilgisayardakiyle aynı",
+      "dosyaDegisecek": "{{ad}} ({{kb}} KB) — bu bilgisayardaki değiştirilecek (önce yedeklenir)",
+      "dosyaYeni": "{{ad}} ({{kb}} KB) — yeni",
+      "hata": "İşlem tamamlanamadı — yeniden deneyin.",
+      "hazirlaniyor": "Paket hazırlanıyor…",
+      "iceAktar": "İçe aktar",
+      "iceAktarildi": "Kabin kalibrasyonu içe aktarıldı. Önceki dosyalar yedeklendi: {{yedek}}",
+      "iceAktarildiYedeksiz": "Kabin kalibrasyonu içe aktarıldı.",
+      "inceleniyor": "Paket doğrulanıyor…",
+      "indirmeBasladi": "Paket indirmesi başlatıldı ({{ad}}) — indirilenler klasörünü denetleyin.",
+      "kaydedildi": "Kabin kalibrasyonu paketi masaüstüne kaydedildi: {{yol}}",
+      "kaydedilemedi": "Paket kaydedilemedi — yeniden deneyin.",
+      "kimlikOnay": "Kalibrasyonun başka bir kabine ait olabileceğini biliyorum; aynı kabin, devam et.",
+      "okunamadi": "Seçilen dosya okunamadı — dosyayı yeniden seçin.",
+      "onayla": "İçe aktar — onaylıyorum",
+      "ozetAlan": "Alan kalibrasyonu (kimlik {{kimlik}})",
+      "ozetBaslik": "İçe aktarılacak kalibrasyon",
+      "ozetDuzlem": "Kamera (düzlem) kalibrasyonu: {{tarih}}",
+      "ozetKabin": "Paketteki kabin kimliği (kart): {{deger}}",
+      "ozetKabinYok": "Pakette kabin kimliği yok (eski kalibrasyon) — kart denetlenmez.",
+      "ozetPaket": "Paket: {{tarih}} · uygulama {{surum}}"
+    },
     "plakaYuksekligi": "Plaka yüksekliği (cm)",
     "sahneYok": "Kalibrasyon karesinde sabit sahne zayıf — kamera kayması yalnız kuyu aralığından denetlenir; fantom sürülemez. Kabin tabanına desenli bir bant yapıştırıp yeniden kalibre edin.",
     "solCm": "Sol cama (cm)",

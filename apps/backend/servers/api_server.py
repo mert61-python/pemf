@@ -72,10 +72,30 @@ def _canli_alan_gonder(ileti: dict, alicilar: list) -> None:
     _ws_broadcast_sync(ileti, alicilar=alicilar)
 
 
+def _canli_alan_sensor_noktasi() -> dict | None:
+    """KK1 g (istem 65, YG2 B11): aktif seansın SON Y308 sensör konumu → {"konumCm", "konumMm"}; konum yok / serbest / seans yok →
+    None. cm → kabin mm TEK dönüşüm yerinden (`sensor_konumu.kabin_noktasi` = Doğrula kuralı); kamera kalibrasyonu yoksa konumMm None.
+    YALNIZ GÖSTERİM — sürüşe ve ACİL DURDUR'a hiçbir koşul eklemez."""
+    from servers import sensor_konumu as sk
+
+    with _session_lock:
+        aktif = bool(_active_session.get("is_active"))
+        db_id = _active_session.get("db_session_id")
+    db = _get_treatment_db() if aktif and db_id else None
+    konumlar = db.sensor_konumlari(int(db_id)) if db is not None else []
+    son = konumlar[-1] if konumlar else None
+    if not son or son.get("serbest"):
+        return None
+    cm = [float(son["sol_cm"]), float(son["on_cm"]), float(son["yukseklik_cm"])]
+    return {"konumCm": cm, "konumMm": sk.kabin_noktasi(*cm)}
+
+
 from servers import canli_alan as _canli_alan_modulu  # noqa: E402
 from servers.sensor_konumu import SensorKonumuGovde  # noqa: E402  Y308 canlı konum ucu gövdesi
 
-_canli_alan = _canli_alan_modulu.CanliAlan(_canli_alan_bobinleri, _canli_alan_gonder)
+_canli_alan = _canli_alan_modulu.CanliAlan(
+    _canli_alan_bobinleri, _canli_alan_gonder, sensor_noktasi=_canli_alan_sensor_noktasi
+)
 update_live_stm_status = live_state.update_live_stm_status
 update_live_coil_from_stm = live_state.update_live_coil_from_stm
 update_live_coil_kip = live_state.update_live_coil_kip
@@ -7039,6 +7059,17 @@ async def _disa_aktar(payload: DataExportPayload, request: Request):
             **rows,
             "patient_db": _hastalar_disa,
         }
+        # KK1 e (istem 65): kabin kalibrasyonu da yedeğe — AYNI paket (bayt bayt + sha256 künyesi). Okunamazsa yedek DURMAZ (hasta
+        # verisi önce gelir); dosya yoksa anahtar EKLENMEZ (yedek bugünküyle birebir). 1.9.53 bilinmeyen anahtarı yok sayar.
+        try:
+            from servers import kabin_kalibrasyon_paketi as _kk_paket
+
+            _kabin = await asyncio.to_thread(_kk_paket.yedek_bolumu, _kk_paket._veri_koku())
+        except Exception:
+            logging.getLogger(__name__).exception("VERİ TAŞIMA: kabin kalibrasyonu yedeğe eklenemedi (yedek SÜRÜYOR)")
+            _kabin = None
+        if _kabin:
+            paket["kabin_kalibrasyonu"] = _kabin
         blob = await asyncio.to_thread(encrypt_bundle, paket, payload.passphrase)
         # ⚠️ DENETİM 2026-08-09 (Tier 1) — ÜRETİLEN DOSYA GERÇEKTEN AÇILIYOR MU?
         # Yedeğin bozuk olduğu, ancak KULLANILMASI gereken gün (eski makine ölmüş, geri dönüş yok)
@@ -7059,6 +7090,9 @@ async def _disa_aktar(payload: DataExportPayload, request: Request):
                     status_code=500,
                     detail=ceviri.t("yedek.hata.dogrulanamadi"),
                 )
+        if _geri.get("kabin_kalibrasyonu") != paket.get("kabin_kalibrasyonu"):
+            logging.getLogger(__name__).error("VERİ TAŞIMA: round-trip doğrulaması BAŞARISIZ (kabin kalibrasyonu)")
+            raise HTTPException(status_code=500, detail=ceviri.t("yedek.hata.dogrulanamadi"))
     except ExportError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except HTTPException:
@@ -7138,6 +7172,7 @@ async def _disa_aktar(payload: DataExportPayload, request: Request):
                 )
             },
             "patients": len(paket.get("patient_db") or []),
+            "kabin_kalibrasyonu": int((paket.get("kabin_kalibrasyonu") or {}).get("dosyaSayisi") or 0),
         },
     }
 
@@ -7416,8 +7451,23 @@ async def _ice_aktar(payload: DataImportPayload, request: Request):
     _uyari = ceviri.t("yedek.uyari.yedekteOlmayan", count=len(_yedekte_olmayan)) if _yedekte_olmayan else ""
     if _basarisiz:
         _uyari = (ceviri.t("yedek.uyari.kartAktarilamadi", count=_basarisiz) + " " + _uyari).strip()
+    # KK1 e: yedekteki kabin kalibrasyonu — yalnız bu bilgisayarda kalibrasyon YOKSA (aynı doğrulama + atomik yazım); sonuç uyarıda.
+    try:
+        from servers import kabin_kalibrasyon_paketi as _kk_paket
+
+        _kabin = await asyncio.to_thread(
+            _kk_paket.yedekten_yukle, _kk_paket._veri_koku(), paket.get("kabin_kalibrasyonu")
+        )
+    except Exception:
+        logging.getLogger(__name__).exception(
+            "VERİ TAŞIMA: yedekteki kabin kalibrasyonu işlenemedi (geri yükleme TAMAM)"
+        )
+        _kabin = {"durum": "hata", "mesaj": None}
+    if _kabin.get("mesaj"):
+        _uyari = (_uyari + " " + _kabin["mesaj"]).strip()
     return {
         "status": "success",
+        "kabinKalibrasyonu": _kabin["durum"],
         "yedekte_olmayan_hasta": len(_yedekte_olmayan),
         "yedekte_olmayan_hasta_kimlikleri": _yedekte_olmayan,
         "uyari": _uyari,

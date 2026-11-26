@@ -284,6 +284,9 @@
         "kimlikUyari": "This calibration may belong to another cabin — if a coil or the board was replaced, recalibrate.",
         "onayYok": "The import was not confirmed — read the summary and confirm the import.",
         "suruyor": "Another cabin calibration import is in progress — wait for it to finish and try again.",
+        "yedekAtlandi": "The cabin calibration in the backup was not loaded — this computer already has a cabin calibration. If needed, load it with 'Cabin calibration › Import'.",
+        "yedekGecersiz": "The cabin calibration in the backup was not loaded: {{neden}}",
+        "yedektenYuklendi": "The cabin calibration in the backup was loaded too (this computer had no calibration).",
         "yok": "There is no cabin calibration to export — this computer has no calibration files. Export it from the computer where the calibration was done."
       },
       "plakaBulunamadi": "No 24-well plate was found in the frame — place the plate with filled wells flat inside the ring, fully visible (not in the blind zone at the front glass), and take a new frame.",

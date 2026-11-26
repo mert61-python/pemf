@@ -639,3 +639,51 @@ def kabin_kimligi_onayla(_g: BosGovde):
         "kabin_kimligi_uyusmazligi_onaylandi", {"kalibrasyon": d["kalibrasyon"], "bagli": bagli, "zaman": zaman}
     )
     return {"status": "success", "durum": kkal.durum_ozeti(), "denetimIziYazildi": izi}
+
+
+# ── KK1 e: veri yedeği (.pemfbak) ────────────────────────────────────────────────────────────────────────────────────
+def yedek_bolumu(veri_koku) -> dict | None:
+    """Klinik veri yedeğine giren kabin kalibrasyonu: AYNI paket (dosyalar bayt bayt + sha256 künyesi), base64. Dosya yoksa None
+    (yedek bugünküyle BİREBİR — anahtar eklenmez). Kimlik yalnız yan dosyadan (yedek alırken donanıma sorulmaz)."""
+    from utils.path_utils import get_app_version
+
+    try:
+        ham, kunye = paket_olustur(
+            veri_koku, kabin_kimligi=(kimlik_oku(veri_koku) or {}).get("kart"), uygulama_surumu=get_app_version()
+        )
+    except PaketHatasi:
+        return None
+    return {
+        "bicim": PAKET_BICIMI,
+        "paketB64": base64.b64encode(ham).decode("ascii"),
+        "dosyaSayisi": sum(1 for g in kunye["dosyalar"] if g["var"]),
+    }
+
+
+def yedekten_yukle(veri_koku, bolum) -> dict:
+    """Geri yüklemede yedekteki kabin kalibrasyonu → {"durum", "mesaj"}: YALNIZ bu bilgisayarda kalibrasyon YOKSA yazılır (içe aktarmayla
+    AYNI doğrulama + atomik yazım); varsa DOKUNULMAZ ("atlandi" — başka bir kabinin kalibrasyonunu sessizce ezmesin; taşımak için
+    Kabin kalibrasyonu › İçe aktar, kimlik uyarısıyla). Bozuk bölüm hastaların geri yüklenmesini DURDURMAZ ("gecersiz" + eylem metni)."""
+    if not isinstance(bolum, dict) or not isinstance(bolum.get("paketB64"), str):
+        return {"durum": "yok", "mesaj": None}
+    if mevcut_dosyalar(veri_koku):
+        return {"durum": "atlandi", "mesaj": ceviri.t("ai.kalibrasyon.paket.yedekAtlandi")}
+    try:
+        kunye, dosyalar, _ozet = incele(veri_koku, _paket_baytlari(bolum["paketB64"]), None)
+        yaz(
+            veri_koku,
+            dosyalar,
+            {
+                "surum": 1,
+                "kart": kunye.get("kabinKimligi"),
+                "kaynak": "veriYedegi",
+                "zaman": _sd().zaman_damgasi(),
+                "paketOlusturma": kunye.get("olusturma"),
+                "onaylar": [],
+            },
+        )
+    except PaketHatasi as e:
+        logger.warning("veri yedeğindeki kabin kalibrasyonu yüklenmedi: %s", e)
+        neden = ceviri.t(f"ai.kalibrasyon.paket.hata.{e.kod}", neden=e.neden or "—")
+        return {"durum": "gecersiz", "mesaj": ceviri.t("ai.kalibrasyon.paket.yedekGecersiz", neden=neden)}
+    return {"durum": "yuklendi", "mesaj": ceviri.t("ai.kalibrasyon.paket.yedektenYuklendi")}

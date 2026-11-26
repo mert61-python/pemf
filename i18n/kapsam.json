@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 41
+   "dosyaSayisi": 42
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -3458,6 +3458,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "apps/ui/src/components/domain/KabinKalibrasyonPaketi.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "KK1 (istem 65): yeni dosya — kabin kalibrasyonunu taşıma (dışa / içe aktarma) + kabin kimliği; metinler `ai.kalibrasyon.*`"
   },
   "apps/ui/src/components/domain/KabinKalibrasyonuKarti.tsx": {
    "yuzey": "arayuz",
@@ -10158,6 +10169,13 @@
     {
      "metin": "Canlı alan: bobin durumu okunamadı",
      "gerekce": "günlük / döngü hata etiketi — geliştirici içindir, Türkçe kalır",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "Canlı alan: sensör konumu okunamadı",
+     "gerekce": "günlük / döngü hata etiketi (KK1 g: sensör konumu okunamazsa harita sensörsüz sürer) — geliştirici içindir, Türkçe kalır",
      "turler": [
       "cagri"
      ]

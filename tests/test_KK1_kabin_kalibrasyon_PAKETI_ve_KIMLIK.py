@@ -957,3 +957,113 @@ def test_B10_yaniltici_MLX_metni_KALKTI_ice_aktarma_eylemi_iki_dilde():
         for dil in ("tr", "en"):
             m = ceviri.t(f"ai.kalibrasyon.paket.hata.{kod}", dil=dil, neden="X")
             assert m and "ai.kalibrasyon" not in m and " — " in m, (kod, dil, m)
+
+
+# ── KK1 e: klinik veri yedeği (.pemfbak) kabin kalibrasyonunu KAPSAR ─────────────────────────────────────────────────
+PAROLA = "kk1-yedek-kapisi-2026"
+
+
+@pytest.fixture()
+def yedek(monkeypatch, tmp_path):
+    from servers import api_server
+
+    pk = _pk()
+    kok = {"yol": tmp_path / "a"}
+    kok["yol"].mkdir()
+    monkeypatch.setattr(pk, "_veri_koku", lambda: kok["yol"])
+    monkeypatch.setattr(
+        pk, "bagli_kart_kimligi", lambda: (_ for _ in ()).throw(AssertionError("yedekte donanıma SORULMAZ"))
+    )
+    return {"c": TestClient(api_server.app, client=("127.0.0.1", 51236)), "kok": kok, "tmp": tmp_path}
+
+
+def _yedek_al(c) -> dict:
+    r = c.post("/api/data/export", json={"passphrase": PAROLA})
+    assert r.status_code == 200, r.text[:300]
+    return r.json()
+
+
+def _yedek_ac(j) -> dict:
+    from utils.data_export import decrypt_bundle
+
+    return decrypt_bundle(base64.b64decode(j["data_b64"]), PAROLA)
+
+
+def _geri_yukle(c, j) -> dict:
+    r = c.post("/api/data/import", json={"passphrase": PAROLA, "blob_b64": j["data_b64"], "confirm": "REPLACE_ALL"})
+    assert r.status_code == 200, r.text[:300]
+    return r.json()
+
+
+def test_KRITIK_veri_yedegi_kabin_kalibrasyonunu_KAPSAR_bos_bilgisayara_BAYT_BAYT_geri_yukler(yedek):
+    pk = _pk()
+    c, kok = yedek["c"], yedek["kok"]
+    kaynak = _tam(kok["yol"])
+    (kok["yol"] / "kabin_kalibrasyonu" / "kabin_kimligi.json").write_text(
+        json.dumps({"kart": KART_A}), encoding="utf-8"
+    )
+    j = _yedek_al(c)
+    assert j["counts"]["kabin_kalibrasyonu"] == 3
+    b = _yedek_ac(j)["kabin_kalibrasyonu"]
+    assert b["bicim"] == "pemf-kabin-kalibrasyonu" and b["dosyaSayisi"] == 3
+    z = zipfile.ZipFile(io.BytesIO(base64.b64decode(b["paketB64"])))
+    assert {a: z.read(a) for a in kaynak} == kaynak and json.loads(z.read("kunye.json"))["kabinKimligi"] == KART_A
+    kok["yol"] = yedek["tmp"] / "yeni-bilgisayar"
+    kok["yol"].mkdir()
+    g = _geri_yukle(c, j)
+    assert g["kabinKalibrasyonu"] == "yuklendi"
+    assert "Yedekteki kabin kalibrasyonu da yüklendi" in g["uyari"]
+    assert pk.mevcut_dosyalar(kok["yol"]) == kaynak
+    kayit = pk.kimlik_oku(kok["yol"])
+    assert kayit["kart"] == KART_A and kayit["kaynak"] == "veriYedegi" and kayit["onaylar"] == []
+    # ikinci geri yükleme: bu bilgisayarda artık kalibrasyon VAR → DOKUNULMAZ (başka kabininkini sessizce ezmez)
+    (kok["yol"] / "kabin_kalibrasyonu" / "alan_kalibrasyonu.json").write_bytes(b'{"yerel": true}')
+    g = _geri_yukle(c, j)
+    assert g["kabinKalibrasyonu"] == "atlandi" and "'Kabin kalibrasyonu › İçe aktar'" in g["uyari"]
+    assert (kok["yol"] / "kabin_kalibrasyonu" / "alan_kalibrasyonu.json").read_bytes() == b'{"yerel": true}'
+
+
+def test_kalibrasyonsuz_yedek_BUGUNKUYLE_BIREBIR_ve_hata_kollari_yedegi_DURDURMAZ(yedek, monkeypatch):
+    import utils.data_export as de
+
+    pk = _pk()
+    c = yedek["c"]
+    j = _yedek_al(c)
+    assert j["counts"]["kabin_kalibrasyonu"] == 0 and "kabin_kalibrasyonu" not in _yedek_ac(j)
+    g = _geri_yukle(c, j)
+    assert g["kabinKalibrasyonu"] == "yok" and "kabin" not in (g["uyari"] or "")
+    _tam(yedek["kok"]["yol"])
+    monkeypatch.setattr(pk, "yedek_bolumu", lambda kok: (_ for _ in ()).throw(OSError("disk")))
+    j = _yedek_al(c)  # kalibrasyon okunamadı → hasta yedeği YİNE alınır
+    assert "kabin_kalibrasyonu" not in _yedek_ac(j)
+    monkeypatch.setattr(pk, "yedekten_yukle", lambda *a: (_ for _ in ()).throw(RuntimeError("x")))
+    assert _geri_yukle(c, j)["kabinKalibrasyonu"] == "hata"
+    monkeypatch.undo()
+    monkeypatch.setattr(pk, "_veri_koku", lambda: yedek["kok"]["yol"])
+    gercek = de.decrypt_bundle
+
+    def eksik(blob, parola):
+        d = gercek(blob, parola)
+        d.pop("kabin_kalibrasyonu", None)
+        return d
+
+    monkeypatch.setattr(de, "decrypt_bundle", eksik)
+    r = c.post("/api/data/export", json={"passphrase": PAROLA})
+    assert r.status_code == 500  # gidiş-dönüş doğrulaması kabin bölümünü de denetler
+
+
+def test_yedekten_yukle_GECERSIZ_bolum_eylem_metni_ve_yok_kollari(tmp_path):
+    pk = _pk()
+    assert pk.yedekten_yukle(tmp_path, None) == {"durum": "yok", "mesaj": None}
+    assert pk.yedekten_yukle(tmp_path, {"paketB64": 5})["durum"] == "yok"
+    assert pk.yedek_bolumu(tmp_path) is None
+    s = pk.yedekten_yukle(tmp_path, {"paketB64": "!!bozuk!!"})
+    assert s["durum"] == "gecersiz" and s["mesaj"].startswith("Yedekteki kabin kalibrasyonu yüklenmedi: Seçilen dosya")
+    kaynak = tmp_path / "k"
+    dosyalar = _tam(kaynak)
+    bozuk = dict(dosyalar)
+    bozuk["duzlem_referans.png"] = _jpeg_baytlari(dosyalar["duzlem_referans.png"])
+    b64 = base64.b64encode(_zip(list(bozuk.items()), _kunye(bozuk))).decode()
+    s = pk.yedekten_yukle(tmp_path / "h", {"paketB64": b64})
+    assert s["durum"] == "gecersiz" and "referans_butunluk" in s["mesaj"]
+    assert not (tmp_path / "h" / "kabin_kalibrasyonu" / "duzlem_kalibrasyonu.json").exists()

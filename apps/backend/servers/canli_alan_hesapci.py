@@ -16,6 +16,8 @@ her güncellemede yalnız dalga (duty → genlik, faz, frekansa göre RL biçimi
 sürüm 1): durum · zaman · kalibrasyon kimliği · modelTahmini (her zaman True) · ızgara (kök / adım / boyut / çerçeve) · değer (8 bit,
 base64, C sırası x-y-z, 255 = tablo dışı) × ölçek; ızgarada cam iç ölçüsü `camIc` (mm) (mT / kademe) · en yüksek değer + yeri · bobinler · uyarılar · hesapMs. Kalibrasyon /
 tablo yoksa durum kodu (`ai_hub.odak.alan.KalibrasyonHatasi` kodları, `modelYok`, `modelBozuk`) — ÇÖKME YOK.
+KK1 g (B11): istekte `nokta` (kabin mm) varsa yanıt `nokta` = {"konum", "mT"} taşır — Y308 seans detayının fiziğiyle AYNI
+(`sensor_konumu.nokta_tahmini`); tablo dışı / model yok → mT None.
 """
 
 from __future__ import annotations
@@ -86,6 +88,8 @@ class Hesapci:
         self._izgara: dict | None = None
         self._son_anahtar = None
         self._son: dict | None = None
+        self._nokta_anahtar = None
+        self._nokta_mt: float | None = None
 
     def isle(self, istek: dict) -> dict:
         from utils.model_downloader import ModelButunlukHatasi
@@ -107,7 +111,20 @@ class Hesapci:
         if anahtar != self._son_anahtar or self._son is None:
             self._son = self._hesapla(kimlik, bobinler, modeller)
             self._son_anahtar = anahtar
-        return self._son
+        if istek.get("nokta") is None:
+            return self._son
+        return dict(self._son, nokta=self._nokta(istek["nokta"], kimlik, bobinler))
+
+    def _nokta(self, P, kimlik: str, bobinler) -> dict:
+        """KK1 g: sensör konumunda model tepe |B| (mT) — bobinler / kalibrasyon / nokta değişmediyse son değer (hesap yok)."""
+        P = [round(float(v), 1) for v in P]
+        anahtar = (kimlik, tuple(bobinler), tuple(P))
+        if anahtar != self._nokta_anahtar:
+            from servers.sensor_konumu import nokta_tahmini
+
+            self._nokta_mt = nokta_tahmini(P, bobinler, self._model)
+            self._nokta_anahtar = anahtar
+        return {"konum": P, "mT": self._nokta_mt}
 
     def _izgara_al(self, kimlik: str, A) -> dict:
         if self._izgara is None or self._izgara["kimlik"] != kimlik:

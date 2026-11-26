@@ -39,6 +39,15 @@ export interface AlanHaritasiVerisi {
   bobinler?: { bobin: number; frekans: number; duty: number; faz: number }[];
   uyarilar?: string[];
   hesapMs?: number;
+  /** KK1 g (B11): aktif seansta Y308 sensör konumu girildiyse — sunucu cm → kabin mm çevirir (TEK yer: `sensor_konumu.kabin_noktasi`);
+   *  `mT` o noktada MODEL tepe |B| (seans detayıyla aynı fizik). Kamera kalibrasyonu yoksa konumMm / mT null. */
+  sensor?: SensorVerisi | null;
+}
+
+export interface SensorVerisi {
+  konumCm: number[] | null;
+  konumMm: number[] | null;
+  mT: number | null;
 }
 
 /** Çözülmüş harita: `kod[(ix * ny + iy) * nz + iz]`, 255 = yok. */
@@ -138,6 +147,27 @@ export function kesit(h: CozulmusHarita, iy: number): KesitHucresi[][] {
     satirlar.push(hucreler);
   }
   return satirlar;
+}
+
+/**
+ * KK1 g (B11): sensör noktası (kabin mm) → haritadaki yeri: en yakın yatay katman `iy` + ekran sütun / satırı KESİRLİ (hücre merkezi tam
+ * sayı). Yönler `kesit` ile AYNI: +X önden bakanın SOLU → sütun 0 = en büyük X; +Z arka → satır 0 = en büyük Z. Izgaranın (hücre
+ * kenarları dahil) dışındaysa ya da nokta bozuksa null.
+ */
+export function sensorYeri(h: CozulmusHarita, p: number[] | null | undefined): { iy: number; sutun: number; satir: number } | null {
+  if (!Array.isArray(p) || p.length !== 3 || !p.every((v) => Number.isFinite(v))) return null;
+  const [nx, ny, nz] = h.boyut;
+  const fx = (p[0] - h.kok[0]) / h.adim;
+  const fy = (p[1] - h.kok[1]) / h.adim;
+  const fz = (p[2] - h.kok[2]) / h.adim;
+  const icinde = (f: number, n: number) => f >= -0.5 && f <= n - 0.5;
+  if (!icinde(fx, nx) || !icinde(fy, ny) || !icinde(fz, nz)) return null;
+  return { iy: Math.min(ny - 1, Math.max(0, Math.round(fy))), sutun: nx - 1 - fx, satir: nz - 1 - fz };
+}
+
+/** Sensör konumunda ölçüm ↔ model farkı (%) — seans detayının (`sensor_konumu.dilimler`) formülüyle AYNI: (ölçüm − model) / model × 100. */
+export function farkYuzde(olcum: number, model: number): number | null {
+  return model > 0 && Number.isFinite(olcum) ? ((olcum - model) / model) * 100 : null;
 }
 
 /** Kesitin en büyük değeri (tablo dışı hariç); boşsa 0. */
