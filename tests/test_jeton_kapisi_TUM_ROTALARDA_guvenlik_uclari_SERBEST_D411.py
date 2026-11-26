@@ -164,6 +164,10 @@ _JETONLU_ROTA_SINIFI = {
     "/api/ai/pro/kalibrasyon/fantom": None,  # KD · Y260 kabin kalibrasyonu (kurulum, bobin sürmez)
     "/api/ai/pro/kalibrasyon/taban": None,  # KD-2 numune tabanı yükseltmesi (ayar, bobin sürmez)
     "/api/ai/pro/kalibrasyon/sahne-yenile": None,  # KD-2 kalibre etmeden devam (ayar, bobin sürmez)
+    "/api/ai/pro/kalibrasyon/paket/disa-aktar": None,  # KK1 kabin kalibrasyonu dışa aktarma (dosya, bobin sürmez)
+    "/api/ai/pro/kalibrasyon/paket/incele": None,  # KK1 paket doğrulama (diske yazmaz, bobin sürmez)
+    "/api/ai/pro/kalibrasyon/paket/ice-aktar": None,  # KK1 kabin kalibrasyonu içe aktarma (kurulum, bobin sürmez)
+    "/api/ai/pro/kalibrasyon/kimlik-onayla": None,  # KK1 kabin kimliği uyuşmazlığı onayı (ayar, bobin sürmez)
     "/api/ai/pro/organ": None,
     "/api/ai/pro/reject": None,
     "/api/ai/pro/status": None,

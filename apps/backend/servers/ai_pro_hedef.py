@@ -377,6 +377,12 @@ def odak_plani(
     except FileNotFoundError:
         # Y282: alan tablosu AI model katmanında — yoksa SÜRMEZ (eylem: AI model paketini kur / güncelle).
         return _odak_engeli(kip, "modelYok", doz_mT)
+    # KK1 h (istem 65): kalibrasyon BAŞKA bir kabine (karta) aitse ve bu kart için açık onay yoksa SÜRMEZ (uyarı + onay kartta).
+    from servers import kabin_kalibrasyon_paketi as kk_paket
+
+    kimlik_engeli = kk_paket.kimlik_engeli(duzlem_veri_koku())
+    if kimlik_engeli:
+        return _odak_engeli(kip, kimlik_engeli, doz_mT)
     if kip in ODAK_PETRI_KIPLERI:
         meta = saglayici.son_lokalizasyon_meta()
         girdi = {

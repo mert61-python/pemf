@@ -339,7 +339,7 @@
    "aciklama": "servisler, güncelleme, sırlar, kalan yardımcılar (çoğu muaf: iç / günlük)",
    "durum": "tamam",
    "metin": 136,
-   "dosyaSayisi": 46
+   "dosyaSayisi": 48
   },
   {
    "ad": "launcher-11a-ui",
@@ -10165,6 +10165,36 @@
    ],
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — kullanıcı metni YOK (durum kodları arayüzde çevrilir)"
+  },
+  "apps/backend/servers/kabin_kalibrasyon_paketi.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "PEMF-kabin-kalibrasyonu-{{deger1}}.zip",
+     "gerekce": "indirilen / masaüstüne yazılan paket dosya adı — metin değil (istem 65 a: ad önerisi)",
+     "turler": [
+      "donus"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "KK1 (istem 65): yeni dosya — kullanıcı metinleri katalogdan (`ai.kalibrasyon.paket.*`); iç istisna iletileri muaf"
+  },
+  "apps/backend/utils/kabin_kimligi.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "KK1 (istem 65): yeni dosya — kullanıcı metni YOK (kimlik durum kodları arayüzde çevrilir)"
   },
   "apps/backend/servers/canli_alan_hesapci.py": {
    "yuzey": "sunucu",

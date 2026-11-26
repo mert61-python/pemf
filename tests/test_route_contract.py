@@ -61,6 +61,11 @@ GOLDEN_ROUTES = {
     # 2026-11-10 — KD-2 (sahip): numune tabanı yükseltmesi + kalibre etmeden devam:
     ("/api/ai/pro/kalibrasyon/taban", "POST"),
     ("/api/ai/pro/kalibrasyon/sahne-yenile", "POST"),
+    # 2026-11-27 — KK1 (istem 65, Y323) kabin kalibrasyonu DIŞA / İÇE AKTARMA + kabin kimliği onayı (araştırma, bobin sürmez):
+    ("/api/ai/pro/kalibrasyon/paket/disa-aktar", "POST"),
+    ("/api/ai/pro/kalibrasyon/paket/incele", "POST"),
+    ("/api/ai/pro/kalibrasyon/paket/ice-aktar", "POST"),
+    ("/api/ai/pro/kalibrasyon/kimlik-onayla", "POST"),
     ("/api/ai/rna/kidney", "POST"),
     ("/api/ai/sound/cat", "POST"),
     ("/api/ai/vision/cat_organ", "POST"),
@@ -271,4 +276,5 @@ def test_route_contract_unchanged():
     # → 125 (+2 KD-2: /api/ai/pro/kalibrasyon/taban + /sahne-yenile POST), 2026-11-10
     # → 133 (+8 GA geliştirici modülleri: /api/moduller GET, durum GET, {kimlik}/sec, baslat, uygula, durdur, birak, gorunurluk POST), 2026-11-20
     # → 138 (+5 Y308 kabin sensörü konumu: session/sensor_konumu GET+POST, history/{id}/sensor_konumu POST + /{kayit_id} PUT+DELETE), 2026-11-20
-    assert len(current) == len(beklenen) == 138 - (0 if _simulator_mountlu() else 1)
+    # → 142 (+4 KK1 kabin kalibrasyonu paketi: /api/ai/pro/kalibrasyon/paket/{disa-aktar, incele, ice-aktar} + /kimlik-onayla POST), 2026-11-27
+    assert len(current) == len(beklenen) == 142 - (0 if _simulator_mountlu() else 1)

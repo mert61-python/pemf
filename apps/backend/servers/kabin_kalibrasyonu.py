@@ -430,11 +430,52 @@ def _yanit(r: dict) -> dict:
     }
 
 
+def _kabin_ozeti(kok) -> dict:
+    """KK1 (istem 65): alan kalibrasyonunun durumu (ürünün okuyucusuyla — `kalibrasyon_oku`) + kabin kimliği karşılaştırması."""
+    from ai_hub.odak import alan as odak_alan
+    from servers import kabin_kalibrasyon_paketi as paket
+
+    try:
+        K = odak_alan.kalibrasyon_oku(kok)
+        alan = {
+            "var": True,
+            "gecerli": True,
+            "hata": None,
+            "kimlik": odak_alan.kalibrasyon_kimligi(K),
+            "tarih": K.get("tarih"),
+        }
+    except odak_alan.KalibrasyonHatasi as e:
+        alan = {"var": e.kod != "kalibrasyonYok", "gecerli": False, "hata": e.kod}
+    try:
+        k = paket.kimlik_durumu(kok, paket.bagli_kart_kimligi())
+    except Exception:  # gösterim — okunamazsa "bilinmiyor"
+        logger.warning("kabin kimliği durumu okunamadı", exc_info=True)
+        k = {"durum": "bilinmiyor", "kalibrasyon": None, "bagli": None, "onaylandi": False}
+    return {
+        "alanKalibrasyonu": alan,
+        "kabinKimligi": {
+            "durum": k["durum"],
+            "kalibrasyon": (k["kalibrasyon"] or {}).get("deger"),
+            "bagli": (k["bagli"] or {}).get("deger"),
+            "onaylandi": k["onaylandi"],
+            "uyari": ceviri.t("ai.kalibrasyon.paket.kimlikUyari") if k["durum"] == "farkli" else None,
+        },
+    }
+
+
 def durum_ozeti() -> dict:
     sd = _sd()
-    kal, hata = sd.yukle(_veri_koku())
+    kok = _veri_koku()
+    kal, hata = sd.yukle(kok)
+    kabin = _kabin_ozeti(kok)
     if kal is None:
-        return {"var": hata is not None, "gecerli": False, "hata": hata, "hataMetni": _kalibrasyon_yok_metni(hata)}
+        return {
+            "var": hata is not None,
+            "gecerli": False,
+            "hata": hata,
+            "hataMetni": _kalibrasyon_yok_metni(hata),
+            **kabin,
+        }
     fantom = kal.get("fantom") or {}
 
     def _cm(v):
@@ -458,6 +499,10 @@ def durum_ozeti() -> dict:
         "izdusumHatasiPx": kal.get("izdusum_hatasi_px"),
         "lensFarkiCm": _cm(kal.get("lens_farki_mm")),
         "olculenLensTabanCm": lens.get("taban"),
+        # KK1 f (İ2, sahip "çoğunlukla kamerayı hareket ettirmiyoruz"): son kalibrasyonda ÖLÇÜLEN lens konumu → KD kutuları dolu gelir.
+        "olculenLensCm": None
+        if not all(_sonlu(lens.get(a)) for a in ("sol", "on", "taban"))
+        else {a: float(lens[a]) for a in ("sol", "on", "taban")},
         "gorusAlani": kal.get("gorus_alani"),
         "sahneDenetimi": bool((kal.get("referans") or {}).get("sahne_denetimi")),
         "eski": sd.eski_mi(kal),  # OTB T-0: yenilemeden sonra Doğrula geçtiyse ESKİ değil
@@ -469,6 +514,7 @@ def durum_ozeti() -> dict:
             "boyCm": [_cm(v) for v in fantom.get("boy_mm")] if fantom.get("boy_mm") else None,
         },
         "sonDogrulama": dog[-1] if dog else None,
+        **kabin,
     }
 
 
