@@ -764,6 +764,41 @@ def _kod_dosyasi_izi(kod_dosyasi) -> str:
     return hashlib.sha256(govde).hexdigest()[:16]
 
 
+_KOD_DESENI = r"[A-Z2-7]{5}(?:-[A-Z2-7]{5}){5}"
+
+
+def _kod_metinden(metin: str) -> str | None:
+    """`KURTARMA-KODU.txt` metnindeki kod (biçimli: 6 × 5 karakter) — yoksa None."""
+    import re
+
+    m = re.search(_KOD_DESENI, metin or "")
+    return m.group(0) if m else None
+
+
+def _kurtarma_kodu_oku() -> str | None:
+    """Bu cihazın `KURTARMA-KODU.txt`indeki kod (dosya yok / okunamıyor → None). Kod yalnız DOĞRULAMA / BELGE için okunur."""
+    from pathlib import Path
+
+    from utils.backup_recovery import CODE_FILE_NAME
+
+    from servers import api_server as _api
+
+    try:
+        return _kod_metinden((Path(_api._app_data_dir()) / CODE_FILE_NAME).read_text(encoding="utf-8"))
+    except OSError:
+        return None
+
+
+# ⚠️ GY-B2 (Y337 · istem 61 5b): "Kaydettim" yalnız BEYANDI — kodu hiç kaydetmeden basılabiliyor, bant bir daha çıkmıyordu. Onay artık
+# DOĞRULANIR: operatör kaydettiği kodun RASTGELE seçilmiş bir grubunu (5 karakter) yeniden yazar. Soru SUNUCUDA tutulur (istemci grubu
+# seçemez) ve her denemede TÜKENİR; kaba kuvvete karşı pencere içinde sınırlı yanlış deneme. Yanlışsa onay YAZILMAZ → bant kalır.
+_KURTARMA_GRUP_SAYISI = 6
+_KURTARMA_SORU: dict = {}
+_KURTARMA_YANLIS: list = []
+_KURTARMA_YANLIS_SINIRI = 5
+_KURTARMA_YANLIS_PENCERE_SN = 600.0
+
+
 def _loopback_mu(request: Request) -> bool:
     """SADECE 127.0.0.1/::1. `is_local_request` KULLANILMAZ — o LAN'ı da yerel sayar."""
     from servers.auth import is_loopback_request
@@ -859,20 +894,95 @@ async def recovery_code(request: Request):
             detail=ceviri.t("sistem.hata.kurtarmaDosyaYok"),
         )
     try:
-        return {"status": "success", "codeFilePath": str(yol), "content": yol.read_text(encoding="utf-8")}
+        icerik = yol.read_text(encoding="utf-8")
     except Exception:
         logging.getLogger("system_router").exception("kurtarma kodu okunamadi")
         raise HTTPException(status_code=500, detail=ceviri.t("sistem.hata.kurtarmaOkunamadi"))
+    # GY-B1: arayüz kodu KENDİ penceresinde gösterir (bant yalnız gizli klasördeki dosya yolunu veriyordu) + takılı USB bellekler
+    # ("USB'ye kaydet" hedefleri). Uç ZATEN yalnız loopback (yukarıdaki kapı).
+    from utils.kurtarma_belgesi import cikarilabilir_suruculer
+
+    return {
+        "status": "success",
+        "codeFilePath": str(yol),
+        "content": icerik,
+        "kod": _kod_metinden(icerik),
+        "usbSuruculeri": await asyncio.to_thread(cikarilabilir_suruculer),
+    }
+
+
+class _KurtarmaBelge(BaseModel):
+    #: "raporlar" (kullanıcının `PEMF Vet\Raporlar` klasörü) ya da `usbSuruculeri`nden bir kök (`E:\`).
+    hedef: str
+
+
+@router.post("/api/system/recovery-code/kaydet")
+async def recovery_code_kaydet(payload: _KurtarmaBelge, request: Request):
+    """GY-B1: kurtarma kodunu PDF olarak (yalnız kod + talimat; hasta verisi YOK) belge klasörüne ya da takılı USB belleğe yaz —
+    YALNIZ LOOPBACK (kod gibi belge de cihazın kendi ekranından). USB hedefi yalnız çıkarılabilir sürücü köklerinden biri olabilir."""
+    from pathlib import Path
+
+    from utils.kurtarma_belgesi import kaydet
+
+    from servers import api_server as _api
+
+    if not _loopback_mu(request):
+        raise HTTPException(status_code=403, detail=ceviri.t("sistem.hata.kurtarmaEkran"))
+    kod = await asyncio.to_thread(_kurtarma_kodu_oku)
+    if not kod:
+        raise HTTPException(status_code=404, detail=ceviri.t("sistem.hata.kurtarmaDosyaYok"))
+    try:
+        yol = await asyncio.to_thread(kaydet, kod, payload.hedef, Path(_api._app_data_dir()))
+    except ValueError:
+        raise HTTPException(status_code=400, detail=ceviri.t("sistem.hata.kurtarmaUsbYok"))
+    except OSError:
+        logging.getLogger("system_router").exception("kurtarma kodu belgesi yazilamadi")
+        raise HTTPException(status_code=500, detail=ceviri.t("sistem.hata.kurtarmaBelgeYazilamadi"))
+    return {"status": "success", "yol": str(yol)}
+
+
+@router.get("/api/system/recovery-challenge")
+async def recovery_challenge(request: Request):
+    """GY-B2: "Kaydettim" doğrulaması — kodun RASTGELE bir grubunu sorar (grup sunucuda tutulur; kodun kendisi DÖNMEZ)."""
+    import secrets
+
+    from servers.auth import enforce_privileged
+
+    enforce_privileged(request)
+    if not await asyncio.to_thread(_kurtarma_kodu_oku):
+        raise HTTPException(status_code=404, detail=ceviri.t("sistem.hata.kurtarmaDosyaYok"))
+    grup = secrets.randbelow(_KURTARMA_GRUP_SAYISI) + 1
+    _KURTARMA_SORU["grup"] = grup
+    return {"grup": grup, "grupSayisi": _KURTARMA_GRUP_SAYISI}
+
+
+class _KurtarmaOnay(BaseModel):
+    grup: int
+    deger: str
 
 
 @router.post("/api/system/recovery-ack")
-async def recovery_ack(request: Request):
-    """Operatör kodu makine DIŞINA kopyaladığını onayladı → uyarıyı sustur."""
+async def recovery_ack(payload: _KurtarmaOnay, request: Request):
+    """Operatör kodu makine DIŞINA kopyaladığını onayladı → uyarıyı sustur. GY-B2: onay, sunucunun sorduğu grubun DOĞRU yazılmasına
+    bağlıdır (JSON gövde zorunlu — basit çapraz kökenli POST onay veremez)."""
+    import re
+
     from fastapi import HTTPException
 
     from servers.auth import enforce_privileged
 
     enforce_privileged(request)
+    simdi = time.monotonic()
+    _KURTARMA_YANLIS[:] = [z for z in _KURTARMA_YANLIS if simdi - z < _KURTARMA_YANLIS_PENCERE_SN]
+    if len(_KURTARMA_YANLIS) >= _KURTARMA_YANLIS_SINIRI:
+        raise HTTPException(status_code=429, detail=ceviri.t("sistem.hata.kurtarmaCokDeneme"))
+    soru = _KURTARMA_SORU.pop("grup", None)
+    kod = await asyncio.to_thread(_kurtarma_kodu_oku)
+    if soru is None or payload.grup != soru or not kod:
+        raise HTTPException(status_code=409, detail=ceviri.t("sistem.hata.kurtarmaSoruYok"))
+    if re.sub(r"[\s-]", "", payload.deger).upper() != kod.split("-")[soru - 1]:
+        _KURTARMA_YANLIS.append(simdi)
+        raise HTTPException(status_code=400, detail=ceviri.t("sistem.hata.kurtarmaGrupYanlis"))
     from pathlib import Path
 
     from servers import api_server as _api

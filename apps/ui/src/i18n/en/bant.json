@@ -11,8 +11,26 @@
   "kurtarma": {
     "aciklama": "Patient records are encrypted with a key tied to this computer. If the computer fails, the recovery code is the only way to open backups — and right now the code exists only on this computer:",
     "baslik": "Save your recovery code somewhere other than this computer",
+    "dogrula": "Confirm",
+    "dogrulaBaslik": "Confirm that you saved it",
+    "dogrulaSoru": "Type group {{grup}} (5 characters) of the code you saved",
+    "ekranUyarisi": "Use the device's own screen to see and save the code.",
+    "eslesmedi": "That does not match — please check the code you saved.",
+    "kapat": "Close",
+    "kaydedildi": "Saved: {{yol}}",
+    "kaydedilemedi": "Could not save — please try again.",
     "kaydettim": "I saved it",
-    "onayEtiketi": "I confirm that I have saved the recovery code somewhere other than this computer"
+    "kodAlinamadi": "The code could not be loaded — open this window on the device's own screen.",
+    "koduGoster": "Show code",
+    "koduGosterEtiketi": "Show the recovery code on this screen",
+    "onayEtiketi": "I confirm that I have saved the recovery code somewhere other than this computer",
+    "pdfKaydet": "Save as PDF",
+    "pencereBaslik": "Recovery code",
+    "soruAlinamadi": "The verification question could not be loaded — close the window and open it again.",
+    "talimat": "Save this code in your password manager, or write it down and keep it in a safe. Do not keep it only on this computer.",
+    "usbKaydet": "Save to USB drive ({{surucu}})",
+    "usbYok": "To save to a USB drive, plug in the drive and open this window again.",
+    "yazdir": "Print"
   },
   "surumFarki": {
     "aciklama": "The connection and emergency stop work normally; however, some fixes and warnings may be missing on this phone. The update will be suggested again when the app is reopened.",

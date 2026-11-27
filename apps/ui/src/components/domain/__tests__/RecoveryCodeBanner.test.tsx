@@ -10,9 +10,13 @@
  *   - backend `warn:true` derse bant GÖRÜNÜR ve kapatma düğmesi YOKTUR (onaya kadar kalıcı),
  *   - onaydan sonra SUSAR,
  *   - ⚠️ SEANS SÜRERKEN gösterilmez (hasta üzerindeyken ekranı bölme),
- *   - kod ASLA istemcide gösterilmez (yalnız dosya YOLU).
+ *   - kod YALNIZ cihazın kendi ekranında, "Kodu göster" penceresinde (GY-B1; sunucu da yalnız loopback'e verir),
+ *   - "Kaydettim" DOĞRULANIR: sorulan grup yanlışsa bant KALIR (GY-B2).
  */
 jest.mock("@/services/apiClient", () => ({ apiGet: jest.fn(), apiPost: jest.fn() }));
+let mockEkranda = true; // GY-B1: backend bu makinede mi (cihazın kendi ekranı)
+jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => mockEkranda }));
+jest.mock("@/utils/kurtarmaBaski", () => ({ kurtarmaKodunuYazdir: jest.fn(() => true) }));
 
 const mockSnapshot: { activeTreatment?: { isActive: boolean }; coils?: { id: number; running: boolean }[] } = {};
 jest.mock("@/context/LiveDataContext", () => ({
@@ -29,6 +33,7 @@ const mockPost = apiPost as jest.Mock;
 beforeEach(() => {
   mockGet.mockReset();
   mockPost.mockReset();
+  mockEkranda = true;
   delete mockSnapshot.activeTreatment;
   delete mockSnapshot.coils;
 });
@@ -80,25 +85,56 @@ it("KRİTİK: KAPATMA düğmesi YOK — ertelemenin bedeli tüm klinik geçmişi
   expect(queryByLabelText(/kapat/i)).toBeNull();
 });
 
-it("onaylanınca bant SUSAR ve backend'e yazılır", async () => {
-  mockGet.mockResolvedValue({ warn: true });
+/** GY-B2: "Kaydettim" → doğrulama penceresi → sorulan grubu yaz → Doğrula. */
+async function dogrulamayiYap(ekran: ReturnType<typeof render>, deger: string) {
+  await act(async () => { fireEvent.press(ekran.getByLabelText(/Kurtarma kodunu makine dışına/)); });
+  await waitFor(() => expect(ekran.getByText(/kodun 3\. grubunu/)).toBeTruthy());
+  fireEvent.changeText(ekran.getByLabelText(/kodun 3\. grubunu/), deger);
+  await act(async () => { fireEvent.press(ekran.getByLabelText("Doğrula")); });
+}
+
+it("GY-B2: DOĞRU grup yazılınca bant SUSAR ve backend'e {grup, deger} gider", async () => {
+  mockGet.mockImplementation(async (yol: string) => (yol === "/system/recovery-challenge" ? { grup: 3 } : { warn: true }));
   mockPost.mockResolvedValue({ status: "success" });
-  const { getByLabelText, queryByText } = render(<RecoveryCodeBanner />);
-  await waitFor(() => expect(getByLabelText(/Kurtarma kodunu makine dışına/)).toBeTruthy());
-
-  await act(async () => { fireEvent.press(getByLabelText(/Kurtarma kodunu makine dışına/)); });
-
-  expect(mockPost).toHaveBeenCalledWith("/system/recovery-ack", {}, null, { silent: true });
-  await waitFor(() => expect(queryByText(/Kurtarma kodunuzu/)).toBeNull());
+  const ekran = render(<RecoveryCodeBanner />);
+  await waitFor(() => expect(ekran.getByLabelText(/Kurtarma kodunu makine dışına/)).toBeTruthy());
+  await dogrulamayiYap(ekran, "KLMNO");
+  expect(mockPost).toHaveBeenCalledWith("/system/recovery-ack", { grup: 3, deger: "KLMNO" }, null, expect.objectContaining({ silent: true }));
+  await waitFor(() => expect(ekran.queryByText(/Kurtarma kodunuzu/)).toBeNull());
 });
 
-it("onay backend'de başarısızsa bant KALIR (yanlış güvence verme)", async () => {
+it("KRİTİK GY-B2: YANLIŞ grupla bant KALIR (yalnız beyanla onay YOK)", async () => {
+  mockGet.mockImplementation(async (yol: string) => (yol === "/system/recovery-challenge" ? { grup: 3 } : { warn: true }));
+  mockPost.mockImplementation(async (_y: string, _b: unknown, f: unknown, o: { onHttpError?: (s: number, d?: string) => void }) => {
+    o.onHttpError?.(400, "Kod eşleşmedi — kaydettiğiniz kodu kontrol edin.");
+    return f;
+  });
+  const ekran = render(<RecoveryCodeBanner />);
+  await waitFor(() => expect(ekran.getByLabelText(/Kurtarma kodunu makine dışına/)).toBeTruthy());
+  await dogrulamayiYap(ekran, "ZZZZZ");
+  await waitFor(() => expect(ekran.getByText(/Kod eşleşmedi/)).toBeTruthy());
+  expect(ekran.getByText(/Kurtarma kodunuzu/)).toBeTruthy();
+});
+
+it("GY-B1: cihazın KENDİ ekranında 'Kodu göster' VAR; başka ekranda YOK ve 'cihazın kendi ekranını kullanın' der", async () => {
   mockGet.mockResolvedValue({ warn: true });
-  mockPost.mockResolvedValue(null);                       // cihaza ulaşılamadı
-  const { getByLabelText, getByText } = render(<RecoveryCodeBanner />);
-  await waitFor(() => expect(getByLabelText(/Kurtarma kodunu makine dışına/)).toBeTruthy());
-  await act(async () => { fireEvent.press(getByLabelText(/Kurtarma kodunu makine dışına/)); });
-  expect(getByText(/Kurtarma kodunuzu/)).toBeTruthy();
+  const ekran = render(<RecoveryCodeBanner />);
+  await waitFor(() => expect(ekran.getByLabelText("Kurtarma kodunu bu ekranda göster")).toBeTruthy());
+  expect(ekran.queryByText(/cihazın kendi ekranını kullanın/)).toBeNull();
+  mockEkranda = false;
+  const uzak = render(<RecoveryCodeBanner />);
+  await waitFor(() => expect(uzak.getByText(/cihazın kendi ekranını kullanın/)).toBeTruthy());
+  expect(uzak.queryByLabelText("Kurtarma kodunu bu ekranda göster")).toBeNull();
+});
+
+it("GY-B1: 'Kodu göster' pencereyi açar, 'Kapat' kapatır", async () => {
+  mockGet.mockImplementation(async (yol: string) => (yol === "/system/recovery-code" ? { kod: "ABCDE-FGHIJ-KLMNO-PQRST-UVWXY-Z2345", usbSuruculeri: [] } : { warn: true }));
+  const ekran = render(<RecoveryCodeBanner />);
+  await waitFor(() => expect(ekran.getByLabelText("Kurtarma kodunu bu ekranda göster")).toBeTruthy());
+  await act(async () => { fireEvent.press(ekran.getByLabelText("Kurtarma kodunu bu ekranda göster")); });
+  await waitFor(() => expect(ekran.getByText("ABCDE-FGHIJ-KLMNO-PQRST-UVWXY-Z2345")).toBeTruthy());
+  await act(async () => { fireEvent.press(ekran.getByLabelText("Kapat")); });
+  expect(ekran.queryByText("ABCDE-FGHIJ-KLMNO-PQRST-UVWXY-Z2345")).toBeNull();
 });
 
 it("cihaza ulaşılamıyorsa SESSİZCE gizlenir (internetsiz klinik akışı bölünmesin)", async () => {

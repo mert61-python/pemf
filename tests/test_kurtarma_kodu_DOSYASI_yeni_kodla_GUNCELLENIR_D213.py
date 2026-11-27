@@ -18,6 +18,7 @@ from __future__ import annotations
 import pytest
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
+from kurtarma_onay_yardimci import dogrulayarak_onayla  # GY-B2: onay = doğru grup
 
 
 @pytest.fixture()
@@ -79,7 +80,7 @@ def test_KRITIK_ESKI_koda_verilen_onay_YENI_kodu_onaylamaz_uyari_GERI_gelir_D213
     monkeypatch.setattr(api_server, "_app_data_dir", lambda: veri)
     istemci = TestClient(api_server.app, client=("127.0.0.1", 51234))
     br.refresh_recovery_material(veri, [hedef])
-    assert istemci.post("/api/system/recovery-ack", json={}).status_code == 200
+    assert dogrulayarak_onayla(istemci).status_code == 200
     durum = istemci.get("/api/system/recovery-status").json()
     if not durum.get("atRestEncrypted"):
         pytest.skip("test DB'si şifreli açılamadı (sqlcipher3 yok?) — uyarı bandı kolu ölçülemez")
@@ -101,7 +102,7 @@ def test_KARSIT_kod_DEGISMEDIKCE_onay_SURER_ve_dosya_yeniden_YAZILMAZ_D213(kurul
     br.refresh_recovery_material(veri, [hedef])
     dosya = veri / br.CODE_FILE_NAME
     damga = dosya.stat().st_mtime_ns
-    assert istemci.post("/api/system/recovery-ack", json={}).status_code == 200
+    assert dogrulayarak_onayla(istemci).status_code == 200
     br.refresh_recovery_material(veri, [hedef])
     assert dosya.stat().st_mtime_ns == damga, "kod değişmediği hâlde kod dosyası yeniden yazıldı"
     durum = istemci.get("/api/system/recovery-status").json()

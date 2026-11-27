@@ -19,6 +19,7 @@ import re
 import pytest
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
+from kurtarma_onay_yardimci import dogrulayarak_onayla  # GY-B2: onay = doğru grup
 
 
 @pytest.fixture()
@@ -64,7 +65,7 @@ def _sablon_degisir(br, monkeypatch):
 def test_KRITIK_kod_AYNIYKEN_sablon_degisince_kod_DEGISTI_denmez_ONAY_dusmez_E2_1_9(ortam, monkeypatch):
     br, sm, veri, hedef, istemci, tmp = ortam
     assert br.refresh_recovery_material(veri, [hedef]) is True
-    assert istemci.post("/api/system/recovery-ack").status_code == 200
+    assert dogrulayarak_onayla(istemci).status_code == 200
     assert istemci.get("/api/system/recovery-status").json()["warn"] is False, "aparat: onay tutmadı"
     kod = sm.get_secret("backup_recovery_code", generate=False)
     _sablon_degisir(br, monkeypatch)
@@ -105,7 +106,7 @@ def test_KRITIK_1950den_yukseltme_ayni_kod_eski_metin_kod_DEGISTI_denmez_E2_1_9(
 def test_KARSIT_kod_GERCEKTEN_degisince_kod_degisti_denir_onay_duser_E2_1_9(ortam):
     br, sm, veri, hedef, istemci, tmp = ortam
     assert br.refresh_recovery_material(veri, [hedef]) is True
-    assert istemci.post("/api/system/recovery-ack").status_code == 200
+    assert dogrulayarak_onayla(istemci).status_code == 200
     sm.set_secret("backup_recovery_code", br.generate_recovery_code())  # sır deposu sıfırlanıp yeni kod üretildi
     ileti = _yenile(br, veri, [hedef])
     assert [s for s in ileti if "kod degisti" in s], f"kod değişti ama ileti söylemedi: {ileti}"

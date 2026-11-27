@@ -11,8 +11,26 @@
   "kurtarma": {
     "aciklama": "Hasta kayıtları bu bilgisayara bağlı bir anahtarla şifreli. Bilgisayar bozulursa yedekleri açmanın tek yolu kurtarma kodudur — ve kod şu an yalnızca bu bilgisayarda:",
     "baslik": "Kurtarma kodunuzu makine dışına kaydedin",
+    "dogrula": "Doğrula",
+    "dogrulaBaslik": "Kaydettiğinizi doğrulayın",
+    "dogrulaSoru": "Kaydettiğiniz kodun {{grup}}. grubunu (5 karakter) yazın",
+    "ekranUyarisi": "Kodu görmek ve kaydetmek için cihazın kendi ekranını kullanın.",
+    "eslesmedi": "Kod eşleşmedi — kaydettiğiniz kodu kontrol edin.",
+    "kapat": "Kapat",
+    "kaydedildi": "Kaydedildi: {{yol}}",
+    "kaydedilemedi": "Kaydedilemedi — yeniden deneyin.",
     "kaydettim": "Kaydettim",
-    "onayEtiketi": "Kurtarma kodunu makine dışına kaydettiğimi onaylıyorum"
+    "kodAlinamadi": "Kod alınamadı — bu pencereyi cihazın kendi ekranında açın.",
+    "koduGoster": "Kodu göster",
+    "koduGosterEtiketi": "Kurtarma kodunu bu ekranda göster",
+    "onayEtiketi": "Kurtarma kodunu makine dışına kaydettiğimi onaylıyorum",
+    "pdfKaydet": "PDF olarak kaydet",
+    "pencereBaslik": "Kurtarma kodu",
+    "soruAlinamadi": "Doğrulama sorusu alınamadı — pencereyi kapatıp yeniden açın.",
+    "talimat": "Bu kodu parola yöneticinize kaydedin ya da kâğıda yazıp kasada saklayın. Kodu yalnızca bu bilgisayarda bırakmayın.",
+    "usbKaydet": "USB belleğe kaydet ({{surucu}})",
+    "usbYok": "USB belleğe kaydetmek için belleği takın ve bu pencereyi yeniden açın.",
+    "yazdir": "Yazdır"
   },
   "surumFarki": {
     "aciklama": "Bağlantı ve acil durdurma normal çalışır; ancak bu telefonda bazı düzeltmeler ve uyarılar eksik olabilir. Güncelleme, uygulama yeniden açıldığında tekrar önerilecek.",

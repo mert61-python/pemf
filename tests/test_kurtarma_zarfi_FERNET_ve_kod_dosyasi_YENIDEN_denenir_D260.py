@@ -25,6 +25,7 @@ import re
 import pytest
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
+from kurtarma_onay_yardimci import dogrulayarak_onayla  # GY-B2: onay = doğru grup
 
 
 @pytest.fixture()
@@ -88,7 +89,7 @@ def test_KRITIK_eski_surumun_MUHRU_varken_kod_dosyasi_YOKSA_bir_kez_YAZILIR_zarf
     assert istemci.get("/api/system/recovery-status").json()["warn"] is True
 
     # operatör kodu dışarı aldı ("Kaydettim" — E2-1.10: dışarı alındığının kanıtı onaydır) ve sildi → dosya geri gelmez
-    assert istemci.post("/api/system/recovery-ack").status_code == 200
+    assert dogrulayarak_onayla(istemci).status_code == 200
     dosya.unlink()
     br.refresh_recovery_material(veri, [hedef])
     assert not dosya.exists(), (
@@ -104,7 +105,7 @@ def test_KARSIT_operator_kod_dosyasini_SILDIYSE_geri_YAZILMAZ_D260(ortam):
     assert br.refresh_recovery_material(veri, [hedef]) is True
     dosya = veri / br.CODE_FILE_NAME
     assert dosya.is_file(), "ön koşul: kod dosyası yazılmalı"
-    assert istemci.post("/api/system/recovery-ack").status_code == 200  # E2-1.10: "dışarı aldı" = onay verdi
+    assert dogrulayarak_onayla(istemci).status_code == 200  # E2-1.10: "dışarı aldı" = onay verdi
     dosya.unlink()
     assert br.refresh_recovery_material(veri, [hedef]) is True
     assert br.refresh_recovery_material(veri, [hedef]) is True

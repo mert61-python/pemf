@@ -400,15 +400,8 @@ ENVANTER = {
         "DUSUK",
         "İstemci çökme günlüğüne satır ekler (alanlar kırpılı, ~4 MB rotasyon); sel meşru kaydı döndürebilir. Eski APK JSON gönderir.",
     ),
-    "POST /api/system/recovery-ack": _e(
-        "b_GOVDESIZ",
-        False,
-        "EVET",
-        "DUSUK",
-        "enforce_privileged: LAN jetonsuz 403; YALNIZ cihazın kendi tarayıcısından (loopback) basit POST kurtarma kodu uyarısını "
-        "susturur. Eski APK `{}` JSON gönderir.",
-        sahibe=True,
-    ),
+    # GY-B2 (Y337 · istem 61 5b): `POST /api/system/recovery-ack` artık JSON gövde (`{grup, deger}` — sorulan grubun doğru yazılması)
+    # ZORUNLU → basit POST onay VEREMEZ → listeden ÇIKTI (davranış kapısı `test_GY_B1_B2_kurtarma_kodu_EKRANDA_ve_DOGRULANIR.py`).
     "POST /api/support/bundle": _e(
         "b_GOVDESIZ",
         False,

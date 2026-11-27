@@ -15,6 +15,7 @@ Bu dosya iki şeyi kilitler: (1) durum arayüze ULAŞIR ve onaylanana kadar UYAR
 
 import pytest
 from fastapi.testclient import TestClient
+from kurtarma_onay_yardimci import dogrulayarak_onayla  # GY-B2: onay = doğru grup
 
 
 @pytest.fixture(scope="module")
@@ -136,17 +137,19 @@ def test_onay_KALICI_yazilir(loopback, api, tmp_path, monkeypatch):
     monkeypatch.setattr(api, "_app_data_dir", lambda: tmp_path)
     from utils.backup_recovery import CODE_FILE_NAME
 
-    (tmp_path / CODE_FILE_NAME).write_text("KOD", encoding="utf-8")
+    (tmp_path / CODE_FILE_NAME).write_text(
+        "KOD: ABCDE-FGHIJ-KLMNO-PQRST-UVWXY-Z2345", encoding="utf-8"
+    )  # GY-B2: doğrulama kodu ister
 
     assert loopback.get("/api/system/recovery-status").json()["acknowledged"] is False
-    assert loopback.post("/api/system/recovery-ack", json={}).status_code == 200
+    assert dogrulayarak_onayla(loopback).status_code == 200
     g = loopback.get("/api/system/recovery-status").json()
     assert g["acknowledged"] is True and g["acknowledgedAt"], "onay kalici degil"
 
 
 def test_KRITIK_onay_ucu_LANdan_kimliksiz_REDDEDILIR(lan):
     """Onay 'uyarıyı sustur' demektir; klinik ağındaki rastgele bir cihaz bunu yapamamalı."""
-    assert lan.post("/api/system/recovery-ack", json={}).status_code == 403
+    assert lan.post("/api/system/recovery-ack", json={"grup": 1, "deger": "ABCDE"}).status_code == 403
 
 
 def test_durum_ucu_LANdan_kimliksiz_REDDEDILIR(lan):

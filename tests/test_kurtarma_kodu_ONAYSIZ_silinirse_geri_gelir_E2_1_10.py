@@ -13,6 +13,7 @@ from __future__ import annotations
 import pytest
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
+from kurtarma_onay_yardimci import dogrulayarak_onayla  # GY-B2: onay = doğru grup
 
 
 @pytest.fixture()
@@ -50,7 +51,7 @@ def test_KARSIT_ONAYDAN_sonra_silinen_kod_dosyasi_GERI_yazilmaz_bant_YOK_E2_1_10
     """S-E.1 sınırı korunur: operatör kodu dışarı alıp "Kaydettim" dedikten sonra sildiyse dosya geri gelmez."""
     br, sm, veri, hedef, istemci = ortam
     assert br.refresh_recovery_material(veri, [hedef]) is True
-    assert istemci.post("/api/system/recovery-ack").status_code == 200
+    assert dogrulayarak_onayla(istemci).status_code == 200
     (veri / br.CODE_FILE_NAME).unlink()
     for _ in range(2):
         br.refresh_recovery_material(veri, [hedef])
@@ -64,7 +65,7 @@ def test_KRITIK_ESKI_koda_verilen_onay_isareti_YENI_kodun_onaysiz_silinmesini_OR
     onaysız silinmesini "operatör aldı" sayar → dosya geri gelmez, bant kaybolur. İşaret onaylanan KODA bağlı olmalı."""
     br, sm, veri, hedef, istemci = ortam
     assert br.refresh_recovery_material(veri, [hedef]) is True
-    assert istemci.post("/api/system/recovery-ack").status_code == 200  # eski kod onaylandı (işaret yazıldı)
+    assert dogrulayarak_onayla(istemci).status_code == 200  # eski kod onaylandı (işaret yazıldı)
     sm.set_secret("backup_recovery_code", br.generate_recovery_code())  # kod değişti
     br.refresh_recovery_material(veri, [hedef])
     assert istemci.get("/api/system/recovery-status").json()["warn"] is True, "aparat: yeni kod için uyarı yok"

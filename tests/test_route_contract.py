@@ -183,6 +183,9 @@ GOLDEN_ROUTES = {
     ("/api/system/recovery-status", "GET"),
     ("/api/system/recovery-code", "GET"),
     ("/api/system/recovery-ack", "POST"),
+    # GY-B1 / B2 (Y337 · istem 61 5b): "Kaydettim" doğrulama sorusu + kodu PDF olarak belge klasörüne / USB belleğe yazma (loopback).
+    ("/api/system/recovery-challenge", "GET"),
+    ("/api/system/recovery-code/kaydet", "POST"),
     # GA (istem 53, 19-11 · Y298): geliştirici modülleri (dijital ikiz + kontrol) — `servers/modul_router.py`. Seçme / başlatma / uygulama
     # yalnız JSON (D5), DURDUR / BIRAK her zaman açık (ACİL DURDUR modüllere de gider). Yığına AŞAMA 3'te girdi; sözleşme o gün
     # güncellenmemişti (zincir 56 AŞAMA 4 kapısında ölçüldü).
@@ -281,4 +284,5 @@ def test_route_contract_unchanged():
     # → 138 (+5 Y308 kabin sensörü konumu: session/sensor_konumu GET+POST, history/{id}/sensor_konumu POST + /{kayit_id} PUT+DELETE), 2026-11-20
     # → 139 (+1 Y331 seans CSV klasörünü aç: history/seans_csv_klasoru/ac POST), 2026-11-27 (istem 63 YS2 g)
     # → 140 (+1 Y342 Raporlar klasörünü aç: history/raporlar_klasoru/ac POST), 2026-11-27 (istem 63 YS3 e)
-    assert len(current) == len(beklenen) == 140 - (0 if _simulator_mountlu() else 1)
+    # → 142 (+2 GY-B1 / B2 kurtarma kodu: system/recovery-challenge GET + system/recovery-code/kaydet POST), 2026-11-28 (istem 61 DK 5b)
+    assert len(current) == len(beklenen) == 142 - (0 if _simulator_mountlu() else 1)

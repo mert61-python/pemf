@@ -18,13 +18,19 @@
  * ekranını yönetimsel bir uyarıyla bölmek kabul edilemez (MobileUpdateBanner ile aynı ilke).
  * D5.08 (B-6.14): ölçü TEK KAYNAK `useDonanimCalisiyor` (seans VEYA çalışan bobin). Eskiden yalnız
  * `activeTreatment.isActive` bakılıyordu → seanssız sürülen bobin (AI Pro, bobin paneli) varken bant çiziliyordu.
+ *
+ * GY-B1 / GY-B2 (Y337 · istem 61 5b): "Kodu göster" YALNIZ cihazın kendi ekranında (backend bu makinede — sunucu da kodu yalnız
+ * loopback'e verir); telefon / LAN ekranı yalnız "cihazın kendi ekranını kullanın" der. "Kaydettim" artık yalnız beyan değil:
+ * doğrulama penceresi kodun rastgele bir grubunu yeniden yazdırır — yanlışsa bant KALIR (`RecoveryCodeModal`).
  */
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { ShieldAlert } from "lucide-react-native";
 
+import { RecoveryCodeModal, type KurtarmaKipi } from "@/components/domain/RecoveryCodeModal";
 import { useDonanimCalisiyor } from "@/hooks/useDonanimCalisiyor";
-import { apiGet, apiPost } from "@/services/apiClient";
+import { apiGet } from "@/services/apiClient";
+import { backendBuMakinede } from "@/services/backendKonumu";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
 
@@ -37,7 +43,7 @@ export function RecoveryCodeBanner() {
   const { t } = useTranslation();
   const donanimCalisiyor = useDonanimCalisiyor();
   const [durum, setDurum] = useState<KurtarmaDurumu | null>(null);
-  const [mesgul, setMesgul] = useState(false);
+  const [kip, setKip] = useState<KurtarmaKipi | null>(null);
 
   useEffect(() => {
     let iptal = false;
@@ -49,15 +55,11 @@ export function RecoveryCodeBanner() {
     return () => { iptal = true; };
   }, []);
 
-  const onayla = useCallback(async () => {
-    setMesgul(true);
-    const r = await apiPost<{ status?: string } | null>("/system/recovery-ack", {}, null,
-      { silent: true });
-    setMesgul(false);
-    if (r?.status === "success") setDurum({ warn: false });
-  }, []);
+  const kapat = useCallback(() => setKip(null), []);
+  const dogrulandi = useCallback(() => { setKip(null); setDurum({ warn: false }); }, []);
 
   if (!durum?.warn || donanimCalisiyor) return null;
+  const ekranda = backendBuMakinede();
 
   return (
     <View style={styles.bant} accessibilityRole="alert">
@@ -67,13 +69,21 @@ export function RecoveryCodeBanner() {
         <Text style={styles.alt}>
           {t("bant.kurtarma.aciklama")}
           {"\n"}{durum.codeFilePath || "KURTARMA-KODU.txt"}
+          {ekranda ? null : `\n${t("bant.kurtarma.ekranUyarisi")}`}
         </Text>
       </View>
-      <TouchableOpacity style={styles.btn} onPress={onayla} disabled={mesgul}
+      {ekranda ? (
+        <TouchableOpacity style={styles.btnIkincil} onPress={() => setKip("goster")} accessibilityRole="button"
+          accessibilityLabel={t("bant.kurtarma.koduGosterEtiketi")}>
+          <Text style={styles.btnIkincilText}>{t("bant.kurtarma.koduGoster")}</Text>
+        </TouchableOpacity>
+      ) : null}
+      <TouchableOpacity style={styles.btn} onPress={() => setKip("dogrula")}
         accessibilityRole="button"
         accessibilityLabel={t("bant.kurtarma.onayEtiketi")}>
-        <Text style={styles.btnText}>{mesgul ? "…" : t("bant.kurtarma.kaydettim")}</Text>
+        <Text style={styles.btnText}>{t("bant.kurtarma.kaydettim")}</Text>
       </TouchableOpacity>
+      <RecoveryCodeModal kip={kip} onKapat={kapat} onDogrulandi={dogrulandi} />
     </View>
   );
 }
@@ -88,4 +98,7 @@ const styles = StyleSheet.create({
          paddingVertical: rs(9), paddingHorizontal: spacing.md, minHeight: touch.min,
          justifyContent: "center" },
   btnText: { color: "#04121F", fontWeight: "800", fontSize: rf(12) },
+  btnIkincil: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md,
+                paddingVertical: rs(9), paddingHorizontal: spacing.md, minHeight: touch.min, justifyContent: "center" },
+  btnIkincilText: { color: colors.textMuted, fontWeight: "700", fontSize: rf(12) },
 });

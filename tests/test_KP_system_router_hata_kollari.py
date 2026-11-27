@@ -35,6 +35,7 @@ import zipfile
 
 import pytest
 from fastapi.testclient import TestClient
+from kurtarma_onay_yardimci import dogrulayarak_onayla  # GY-B2: onay = doğru grup
 from servers import system_router as sr
 from utils import ceviri
 
@@ -531,7 +532,7 @@ def test_kurtarma_onayi_ISARET_yazilamazsa_onay_YINE_gecerli_ve_uyari(yerel, kok
     (kok / CODE_FILE_NAME).write_text("KOD: ABCDE-FGHIJ-KLMNO-PQRST-UVWXY-Z2345\n", encoding="utf-8")
     (kok / ONAY_ISARETI_ADI).mkdir()
     with caplog.at_level(logging.WARNING, logger="system_router"):
-        r = yerel.post("/api/system/recovery-ack", json={})
+        r = dogrulayarak_onayla(yerel)
     assert r.status_code == 200 and r.json() == {"status": "success"}
     assert _kayitlar(caplog, "kurtarma onay isareti yazilamadi")
     assert (kok / ONAY_ISARETI_ADI).is_dir()
@@ -541,8 +542,13 @@ def test_kurtarma_onayi_ISARET_yazilamazsa_onay_YINE_gecerli_ve_uyari(yerel, kok
 
 def test_kurtarma_onayi_DB_ACILAMAZSA_500_ve_katalog_iletisi(yerel, kilitli_kok, caplog):
     """tedavi DB'si açılışta açılamamış → onay yazılamaz: 500, detail = 'sistem.hata.onayKaydedilemedi'; istisna günlükte."""
+    from utils.backup_recovery import CODE_FILE_NAME
+
+    (kilitli_kok / CODE_FILE_NAME).write_text(
+        "KOD: ABCDE-FGHIJ-KLMNO-PQRST-UVWXY-Z2345\n", encoding="utf-8"
+    )  # GY-B2: soru kod ister
     with caplog.at_level(logging.ERROR, logger="system_router"):
-        r = yerel.post("/api/system/recovery-ack", json={})
+        r = dogrulayarak_onayla(yerel)
     assert r.status_code == 500
     assert r.json()["detail"] == ceviri.t("sistem.hata.onayKaydedilemedi")
     assert _kayitlar(caplog, "kurtarma onayi yazilamadi")

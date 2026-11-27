@@ -1025,9 +1025,14 @@
       "kapanisJson": "Kapanış durdurması JSON gövde ister: {\"onay\": true}.",
       "kapanisOnay": "Kapanış durdurması onay ister: {\"onay\": true}.",
       "kapanisYalnizYerel": "Kapanış durdurması yalnız bu bilgisayardaki launcher'dan çağrılabilir.",
+      "kurtarmaBelgeYazilamadi": "Kurtarma kodu belgesi yazılamadı — hedefin dolu ya da yazmaya kapalı olmadığını denetleyip yeniden deneyin.",
+      "kurtarmaCokDeneme": "Çok fazla yanlış deneme — 10 dakika sonra yeniden deneyin.",
       "kurtarmaDosyaYok": "Kurtarma kodu dosyası bu cihazda yok: ya henüz yazılmadı (kurtarılacak anahtar varsa bir sonraki yedek turunda yazılır; yazılamıyorsa günlükte 'kurtarma kodu dosyasi YAZILAMADI' satırına bakın) ya da kod dışarı alındıktan sonra silindi.",
       "kurtarmaEkran": "Kurtarma kodu yalnızca cihazın kendi ekranından görüntülenebilir.",
+      "kurtarmaGrupYanlis": "Kod eşleşmedi — kaydettiğiniz kodu kontrol edin.",
       "kurtarmaOkunamadi": "Kurtarma kodu okunamadı.",
+      "kurtarmaSoruYok": "Doğrulama sorusu bulunamadı ya da kullanıldı — pencereyi kapatıp yeniden açın.",
+      "kurtarmaUsbYok": "USB bellek bulunamadı — belleği takıp pencereyi yeniden açın.",
       "maskelenecekOkunamadi": "Maskelenecek kayıt sayısı okunamadı — onay kaydedilmedi. Tedavi veritabanını kontrol edip yeniden deneyin.",
       "onayKaydedilemedi": "Onay kaydedilemedi.",
       "onaySaklamaSuresi": "Onay, ekranın gösterdiği saklama süresiyle birlikte gönderilmeli. Ekranı yenileyin, etkilenecek kayıt sayısını görüp yeniden onaylayın — onay kaydedilmedi.",
@@ -1035,6 +1040,12 @@
       "saklamaDegisti": "Saklama süresi bu ekran açıldıktan sonra değişti ({{gun}} gün). Ekranı yenileyin, etkilenecek kayıt sayısını görüp yeniden onaylayın — onay kaydedilmedi.",
       "sifirlaJson": "Sıfırla yalnız JSON gövdeyle yapılabilir: {\"onay\": true}.",
       "sifirlaOnay": "Sıfırla bilinçli onay ister: {\"onay\": true}."
+    },
+    "kurtarma": {
+      "belge": {
+        "baslik": "PEMF — Kurtarma kodu",
+        "talimat": "Bu kodu parola yöneticinize kaydedin ya da kâğıda yazıp kasada saklayın.\nKodu yalnızca bu bilgisayarda bırakmayın.\nBilgisayar bozulursa hasta kayıtlarının yedekleri başka bir bilgisayarda yalnızca bu kodla açılır.\nBu belgede hasta bilgisi yoktur."
+      }
     },
     "saat": {
       "geride": "geride: cihaz saati {{simdi}}, son gorulen {{tavan}}",

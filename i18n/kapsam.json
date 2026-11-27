@@ -177,7 +177,7 @@
    "aciklama": "eşleştirme, yedek parolası, sistem bilgisi, ağ geçidi, güncelleme bantları",
    "durum": "tamam",
    "metin": 144,
-   "dosyaSayisi": 19
+   "dosyaSayisi": 21
   },
   {
    "ad": "arayuz-04-hasta",
@@ -330,7 +330,7 @@
    "aciklama": "veritabanı / şema / yedek / KVKK iletileri (çoğu muaf: iç / günlük / DB değeri)",
    "durum": "tamam",
    "metin": 190,
-   "dosyaSayisi": 19
+   "dosyaSayisi": 20
   },
   {
    "ad": "sunucu-10h-servis",
@@ -1330,6 +1330,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "apps/ui/src/components/domain/RecoveryCodeModal.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03b-ayarlar-bilesen",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DK (istem 61) 5b GY-B1 / B2: kurtarma kodu penceresi — metinler bant.kurtarma.* (TR + EN)"
   },
   "apps/ui/src/components/domain/SensorKonumuFormu.tsx": {
    "yuzey": "arayuz",
@@ -8874,6 +8885,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "apps/backend/utils/kurtarma_belgesi.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10g-veritabani",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DK (istem 61) 5b GY-B1: kurtarma kodu PDF belgesi + çıkarılabilir sürücü listesi — kullanıcı metni katalogdan (sistem.kurtarma.belge.*)"
+  },
   "apps/backend/utils/dongu_disi_yazim.py": {
    "yuzey": "sunucu",
    "grup": "sunucu-10g-veritabani",
@@ -13887,6 +13909,25 @@
    ],
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.modul.* / ayarlar.gelistiriciModulleri.*)"
+  },
+  "apps/ui/src/utils/kurtarmaBaski.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03b-ayarlar-bilesen",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "@media print { body > *:not(#{{BASKI_KIMLIGI}}) { display: none !important; } #{{BASKI_KIMLIGI2}} pre { font-size: 20pt; } } @media screen { #{{BASKI_KIMLIGI}} { display: none; } }",
+     "gerekce": "CSS baskı kuralı (yalnız kod sayfası basılır) — kullanıcıya görünen metin DEĞİL",
+     "turler": [
+      "atama"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "DK (istem 61) 5b GY-B1: baskı yardımcısı — metin çağırandan gelir (kendi metni YOK)"
   }
  }
 }

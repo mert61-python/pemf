@@ -1025,9 +1025,14 @@
       "kapanisJson": "The shutdown stop requires a JSON body: {\"onay\": true}.",
       "kapanisOnay": "The shutdown stop requires confirmation: {\"onay\": true}.",
       "kapanisYalnizYerel": "The shutdown stop can only be called from the launcher on this computer.",
+      "kurtarmaBelgeYazilamadi": "The recovery code document could not be written — check that the target is not full or write-protected, then try again.",
+      "kurtarmaCokDeneme": "Too many wrong attempts — try again in 10 minutes.",
       "kurtarmaDosyaYok": "The recovery code file is not on this device: either it has not been written yet (if there is a key to recover, it is written in the next backup round; if it cannot be written, look for the line 'kurtarma kodu dosyasi YAZILAMADI' in the log) or it was deleted after the code was taken out.",
       "kurtarmaEkran": "The recovery code can only be viewed from the device's own screen.",
+      "kurtarmaGrupYanlis": "That does not match — please check the code you saved.",
       "kurtarmaOkunamadi": "The recovery code could not be read.",
+      "kurtarmaSoruYok": "The verification question was not found or was already used — close the window and open it again.",
+      "kurtarmaUsbYok": "No USB drive found — plug in the drive and open the window again.",
       "maskelenecekOkunamadi": "The number of records to be masked could not be read — the confirmation was not saved. Check the treatment database and try again.",
       "onayKaydedilemedi": "The confirmation could not be saved.",
       "onaySaklamaSuresi": "The confirmation must be sent together with the retention period shown on the screen. Refresh the screen, see the number of affected records and confirm again — the confirmation was not saved.",
@@ -1035,6 +1040,12 @@
       "saklamaDegisti": "The retention period changed after this screen was opened ({{gun}} days). Refresh the screen, see the number of affected records and confirm again — the confirmation was not saved.",
       "sifirlaJson": "Reset can only be done with a JSON body: {\"onay\": true}.",
       "sifirlaOnay": "Reset requires deliberate confirmation: {\"onay\": true}."
+    },
+    "kurtarma": {
+      "belge": {
+        "baslik": "PEMF — Recovery code",
+        "talimat": "Save this code in your password manager, or write it down and keep it in a safe.\nDo not keep it only on this computer.\nIf this computer fails, the backups of the patient records can be opened on another computer only with this code.\nThis document contains no patient information."
+      }
     },
     "saat": {
       "geride": "behind: device clock {{simdi}}, last seen {{tavan}}",
