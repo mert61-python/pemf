@@ -21,6 +21,25 @@ export async function setStoredDeviceId(id: string): Promise<void> {
     /* ignore */
   }
 }
+/** LE1 f (istem 68 · canlı denetim S1): kodla eşleştirmede cihazın verdiği EŞLEŞTİRME SIRRI — uzaktan KİMLİKLE çözümlemede
+ *  (`resolve_device(p_device_id, p_sir)`) gösterilir. Cihazın bulut sırrı DEĞİLDİR. Okunamazsa / yoksa null (kimlik yolu kodla
+ *  eşleştirmeye düşer). */
+const ESLESTIRME_SIRRI_KEY = "@pemf_eslestirme_sirri";
+export async function setStoredEslestirmeSirri(sir: string): Promise<void> {
+  try {
+    await AsyncStorage.setItem(ESLESTIRME_SIRRI_KEY, sir);
+  } catch {
+    /* saklanamazsa uzaktan kimlik yolu kodla eşleştirmeye düşer */
+  }
+}
+export async function getStoredEslestirmeSirri(): Promise<string | null> {
+  try {
+    return await AsyncStorage.getItem(ESLESTIRME_SIRRI_KEY);
+  } catch {
+    return null;
+  }
+}
+
 export async function getStoredDeviceId(): Promise<string | null> {
   try {
     return await AsyncStorage.getItem(DEVICE_ID_KEY);

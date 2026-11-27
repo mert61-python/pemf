@@ -309,7 +309,8 @@ def test_uretec_bicimleri_eslesme_6_yonetici_8_karisik_harf_YOK_cihaz_kimligi_MA
     yk = sm.get_secret("admin_reset_code")
     assert len(yk) == 8 and set(yk) <= izinli and not set(yk) & set("0O1IL")
     monkeypatch.setattr(uuid, "getnode", lambda: 0x1A2B3C4D5E6F)
-    assert sm.get_secret("device_id") == str(0x1A2B3C4D5E6F)
+    k = sm.get_secret("device_id")  # LE1 f: YENİ kimlik rastgele 128 bit — MAC (gizli değil) DEĞİL
+    assert len(k) == 32 and int(k, 16) >= 0 and k != str(0x1A2B3C4D5E6F) and sm.get_secret("device_id") == k
 
 
 def test_makine_deposu_SARILI_yazar_AYNI_sirri_okur_bos_deger_yok_sayilir(ortam, monkeypatch):

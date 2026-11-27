@@ -3,7 +3,6 @@ import os
 import platform
 import shutil
 import sys
-import uuid
 from pathlib import Path
 
 #: Depo kökünü BENZERSİZ biçimde işaretleyen dosyalar. Üçü BİRDEN aranır — tek dosya yetmez,
@@ -671,6 +670,9 @@ def veri_koku_ag_paylasiminda_mi(yol) -> bool:
     return False
 
 
+_GECICI_KIMLIK = ""
+
+
 def get_unique_device_id():
     """Her bilgisayar için KALICI benzersiz ID.
 
@@ -688,13 +690,23 @@ def get_unique_device_id():
                 return existing
     except Exception:
         pass
-    new_id = str(uuid.getnode())
+    # LE1 f (canlı denetim S1): yeni kurulumda rastgele 128 bit — MAC (`uuid.getnode()`) gizli değildi. Kayıtlı kimlik (yukarıda)
+    # AYNEN okunur: mevcut cihazın bulut kaydı ve eşleşmiş telefonları etkilenmez (Y14).
+    import secrets
+
+    global _GECICI_KIMLIK
+    new_id = secrets.token_hex(16)
     try:
         if id_path is not None:
             id_path.write_text(new_id, encoding="utf-8")
+            return new_id
     except Exception:
         pass
-    return new_id
+    # Kalıcı yazılamadı (veri kökü bozuk / salt okunur): süreç boyunca AYNI geçici kimlik — her çağrıda yeni kimlik bulut kaydını
+    # ve telefonun yanlış-cihaz korumasını çırpardı (eskiden MAC bu yüzden kararlıydı).
+    if not _GECICI_KIMLIK:
+        _GECICI_KIMLIK = new_id
+    return _GECICI_KIMLIK
 
 
 # Eşleştirme kodu için kullanılan karakter kümesi:

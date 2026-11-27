@@ -351,9 +351,10 @@ def _gen_admin_code() -> str:
 
 
 def _gen_device_id() -> str:
-    import uuid
-
-    return str(uuid.getnode())
+    """LE1 f (canlı denetim S1): YENİ kurulumda rastgele 128 bit (32 onaltılık). Eskiden `uuid.getnode()` = ağ kartının MAC adresi →
+    gizli değil (klinik ağında ARP; üretici öneki içinde 2^24 tarama) ve bulutta tünel adresine anahtardı. Mevcut cihazın kimliği
+    DEĞİŞMEZ (kayıtlı değer okunur — Y14: bulut kimliği sessizce ezilmez)."""
+    return _secrets.token_hex(16)
 
 
 # ───────────────────────── eski-kaynak okuyucular (lazy migration) ─────────────────────────

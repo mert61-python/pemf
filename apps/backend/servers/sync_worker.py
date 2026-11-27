@@ -195,6 +195,38 @@ class CloudSyncWorker:
             self._reg_secret = ""
         return self._reg_secret
 
+    def _cozumleme_sirri_kaydet(self, device_id: str) -> bool:
+        """LE1 f (canlı denetim S1): eşleştirme sırrının SHA-256 ÖZETİNİ bulut kaydına yazar (`set_resolve_secret`, cihazın kendi
+        bulut sırrıyla kimliklenir) — telefon cihazı uzaktan kimlikle çözümlerken sırrı göstermek ZORUNDA kalır. Sırrın kendisi
+        buluta GİTMEZ. Başarıdan sonra aynı özet yeniden yazılmaz; SQL dağıtılmadıysa (RPC yok) her kalp atışında sessizce yeniden
+        denenir (bir kez uyarılır) — kayıt yayını DÜŞMEZ."""
+        try:
+            import hashlib
+
+            from servers import eslesme
+
+            ozet = hashlib.sha256(eslesme.cozumleme_sirri().encode("utf-8")).hexdigest()
+            if getattr(self, "_cozumleme_ozeti", "") == ozet:
+                return True
+            r = self.client.rpc(
+                "set_resolve_secret",
+                {"p_device_id": device_id, "p_secret": self._registry_secret(), "p_sir_ozet": ozet},
+            ).execute()
+            if getattr(r, "data", None) is True:
+                self._cozumleme_ozeti = ozet
+                return True
+            return False
+        except Exception as e:
+            if not getattr(self, "_cozumleme_uyarildi", False):
+                self._cozumleme_uyarildi = True
+                logger.warning(
+                    "Eşleştirme sırrı özeti bulut kaydına yazılamadı (supabase/eslesme_sirri_ve_tekil_kod.sql dağıtılmamış "
+                    "olabilir; uzaktan kimlikle bağlanma kodla eşleştirmeye düşer): %s",
+                    e,
+                    exc_info=True,
+                )
+            return False
+
     def publish_now(self, _url=None):
         """Tünel URL'si DEĞİŞİR DEĞİŞMEZ (tunnel_manager callback'i) cihaz kaydını ANINDA yayınla →
         60sn döngü beklenmez; telefon rotasyon/cold-boot sonrası eski/null URL görmez (audit: yayın gecikmesi)."""
@@ -669,6 +701,15 @@ class CloudSyncWorker:
                 # icin O DA basarisiz oluyor → registry KALICI olarak guncellenmiyor ve operatore
                 # yalnizca yaniltici "RPC yok" uyarisi gorunuyordu. Artik siniflandiriliyor.
                 _msg = str(_rpc_err).lower()
+                if _kod_cakismasi_mi(_rpc_err):
+                    # LE1 f (S2 · A-30): kod bulutta BAŞKA bir cihazda (tekil dizin) → bu cihaz yeni kod üretir; bir sonraki
+                    # kalp atışında yeni kodla yazılır. Eşleşmiş telefonlar etkilenmez (anahtarları koddan bağımsız).
+                    _yeni = _eslestirme_kodunu_yenile()
+                    self._registry_status = "kod_cakismasi"
+                    logger.warning(
+                        "Device registry: eşleştirme kodu bulutta başka cihazda — yeni kod üretildi (%s…).", _yeni[:1]
+                    )
+                    return False
                 if "secret" in _msg and ("mismatch" in _msg or "match" in _msg):
                     # Kalici durum: fallback DENEME (zaten reddedilir) — GORUNUR hata yayinla.
                     self._registry_status = "secret_mismatch"
@@ -697,6 +738,7 @@ class CloudSyncWorker:
                     raise
             else:
                 self._registry_status = "ok"
+                self._cozumleme_sirri_kaydet(payload["device_id"])
             return True  # publish OK → _sync_loop backoff'u interval_sec'e sıfırlar
         except Exception as e:
             # Yazilamadi (tablo yok / RLS / RPC yok). Sync'i bozma ama GORUNUR logla
@@ -739,3 +781,20 @@ def init_cloud_sync(supabase_url: str, supabase_key: str):
 
 def get_cloud_sync() -> Optional[CloudSyncWorker]:
     return _sync_worker
+
+
+def _kod_cakismasi_mi(hata) -> bool:
+    """LE1 f (S2): `upsert_device` tekil kod dizinine takıldı mı (23505 / duplicate key + kod dizini)?"""
+    m = str(hata).lower()
+    return ("23505" in m or "duplicate key" in m) and "pairing_code" in m
+
+
+def _eslestirme_kodunu_yenile() -> str:
+    """Yeni eşleştirme kodu: dosya (`pairing_code.txt`, ekran + bulut) ve sır deposu (`/api/auth/exchange`) AYNI değere."""
+    from utils import path_utils
+    from utils.secrets_manager import set_secret
+
+    (path_utils.get_app_data_directory() / "pairing_code.txt").unlink(missing_ok=True)
+    yeni = path_utils.get_pairing_code()
+    set_secret("pairing_code", yeni)
+    return yeni

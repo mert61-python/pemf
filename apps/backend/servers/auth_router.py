@@ -334,6 +334,9 @@ async def _exchange_code_for_token(request: Request):
     ad = str((body or {}).get("ad") or "").strip() or str(request.headers.get("user-agent") or "")
     try:
         anahtar, kayit = await asyncio.to_thread(eslesme.eslestir, ad)
+        sir = await asyncio.to_thread(
+            eslesme.cozumleme_sirri
+        )  # LE1 f: uzaktan kimlikle çözümleme sırrı (bulut sırrı DEĞİL)
     except eslesme.KayitDolu:
         return Response(
             status_code=409,
@@ -345,7 +348,7 @@ async def _exchange_code_for_token(request: Request):
         return Response(
             status_code=500, content=_json_govde(ceviri.t("oturum.hata.tokenAlinamadi")), media_type="application/json"
         )
-    return {"token": anahtar, "cihaz": kayit}
+    return {"token": anahtar, "cihaz": kayit, "eslestirmeSirri": sir}
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════

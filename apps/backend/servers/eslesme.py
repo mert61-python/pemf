@@ -46,6 +46,7 @@ _kilit = threading.RLock()
 _dosya_yolu: Path | None = None
 _onbellek: list | None = None
 _genel_yenilendi: str = ""
+_cozumleme_sirri: str = ""
 _okuma_hatasi_zamani = 0.0
 
 
@@ -95,8 +96,10 @@ def _oku() -> list:
             "Eşleştirme kaydı okunamadı (%s) — eşleştirme anahtarları GEÇMEZ, kayıt üzerine yazılmaz: %s", p, e
         )
         raise KayitOkunamiyor(str(e)) from e
+    global _cozumleme_sirri
     _onbellek = [c for c in (veri.get("cihazlar") or []) if _kayit_gecerli(c)]
     _genel_yenilendi = str(veri.get("genel_anahtar_yenilendi") or "")
+    _cozumleme_sirri = str(veri.get("cozumleme_sirri") or "")
     return _onbellek
 
 
@@ -121,7 +124,14 @@ def _yaz(liste: list, genel_yenilendi: str) -> None:
     p = _dosya()
     gecici = p.with_name(p.name + ".tmp")
     govde = json.dumps(
-        {"surum": 1, "genel_anahtar_yenilendi": genel_yenilendi, "cihazlar": liste}, ensure_ascii=False, indent=1
+        {
+            "surum": 1,
+            "genel_anahtar_yenilendi": genel_yenilendi,
+            "cozumleme_sirri": _cozumleme_sirri,
+            "cihazlar": liste,
+        },
+        ensure_ascii=False,
+        indent=1,
     )
     with open(gecici, "w", encoding="utf-8") as f:
         f.write(govde)
@@ -198,6 +208,19 @@ def kaldir(kimlik: str) -> bool:
     return True
 
 
+def cozumleme_sirri() -> str:
+    """LE1 f (canlı denetim S1): EŞLEŞTİRME SIRRI — kodla eşleşen her telefona verilir; telefon cihazı uzaktan KİMLİKLE çözümlerken
+    (`resolve_device(p_device_id, p_sir)`) bunu gönderir. Cihazın bulut sırrı (`device_registry_secret`) DEĞİLDİR ve telefona
+    verilmez; buluta yalnız SHA-256 özeti gider (`sync_worker._cozumleme_sirri_kaydet`). Bir kez üretilir (≥ 256 bit), kayıtta durur."""
+    global _cozumleme_sirri
+    with _kilit:
+        _liste(yazmak_icin=True)
+        if not _cozumleme_sirri:
+            _cozumleme_sirri = secrets.token_urlsafe(32)
+            _yaz(list(_onbellek or []), _genel_yenilendi)
+        return _cozumleme_sirri
+
+
 def genel_anahtari_bir_kez_yenile() -> str:
     """Sürüm geçişi: sahada LAN'a dağıtılmış genel `api_token`ı BİR KEZ yeniler → eski kopyalar her yerde (LAN + tünel) 401.
 
@@ -233,8 +256,9 @@ def genel_anahtari_bir_kez_yenile() -> str:
 
 def _sifirla_test_icin() -> None:
     """Yalnız testler: bellek önbelleğini boşalt (disk aynen)."""
-    global _onbellek, _genel_yenilendi, _okuma_hatasi_zamani
+    global _onbellek, _genel_yenilendi, _okuma_hatasi_zamani, _cozumleme_sirri
     with _kilit:
         _onbellek = None
         _genel_yenilendi = ""
+        _cozumleme_sirri = ""
         _okuma_hatasi_zamani = 0.0

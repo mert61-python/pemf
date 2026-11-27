@@ -17,7 +17,14 @@
  */
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { updateServiceConfig, serviceConfig, setStoredDeviceId, getStoredDeviceId, setStoredApiToken } from "@/services/config";
+import {
+  updateServiceConfig,
+  serviceConfig,
+  setStoredDeviceId,
+  getStoredDeviceId,
+  setStoredApiToken,
+  setStoredEslestirmeSirri,
+} from "@/services/config";
 import { getRemoteUrlForDevice } from "@/services/deviceRegistry";
 import { ipv4Oktetleri, isPrivateHost } from "@/services/apiClient";
 import { korunanFetch } from "@/services/duzHttpKapisi";
@@ -94,7 +101,12 @@ export async function exchangeCodeForToken(base: string, code: string): Promise<
     clearTimeout(t);
     if (!res.ok) return false; // 403 yanlış kod / 429 throttle / 404 eski-backend
     const d = await res.json();
-    if (d?.token) { await setStoredApiToken(String(d.token)); return true; }
+    if (d?.token) {
+      await setStoredApiToken(String(d.token));
+      // LE1 f: uzaktan kimlikle çözümleme sırrı (yeni backend verir; eskisi vermez → kimlik yolu kodla eşleştirmeye düşer)
+      if (typeof d.eslestirmeSirri === "string" && d.eslestirmeSirri) await setStoredEslestirmeSirri(d.eslestirmeSirri);
+      return true;
+    }
     return false;
   } catch {
     return false;

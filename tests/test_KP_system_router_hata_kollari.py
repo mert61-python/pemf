@@ -140,6 +140,10 @@ def _veri_koku_bozuk(monkeypatch, tmp_path):
         raise OSError("MAC okunamadi (aparat)")
 
     monkeypatch.setattr(uuid, "getnode", _mac_yok)
+    # LE1 f: kimlik artık MAC'ten türemez (rastgele + süreç geçicisi) → "kimlik okunamaz" kolu doğrudan kimlik okuyucusunda.
+    import utils.path_utils as _pu
+
+    monkeypatch.setattr(_pu, "get_unique_device_id", _mac_yok)
 
 
 class _Kesinti(BaseException):
