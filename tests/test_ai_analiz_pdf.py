@@ -267,10 +267,16 @@ def test_KRITIK_A02_LAN_kimliksiz_PDF_ALIR_tunel_kimliksiz_ALAMAZ(analiz, monkey
 
     monkeypatch.setattr(auth, "_require", True)  # üretim profili: device.env / launcher PEMF_REQUIRE_AUTH=1
 
+    from servers import eslesme
+
     _, sid = analiz
+    anahtar, _ = eslesme.eslestir("test-telefon")
     with TestClient(api_server.app, client=("192.168.1.77", 50000)) as lan:
-        y = lan.get(f"/api/ai/log/{sid}/pdf")
-    assert y.status_code == 200 and y.content[:4] == b"%PDF", f"A-02: LAN PDF'i alamadı (HTTP {y.status_code})"
+        x = lan.get(f"/api/ai/log/{sid}/pdf")
+        y = lan.get(f"/api/ai/log/{sid}/pdf", headers={"X-API-Key": anahtar})
+    # LE1 (Y329 — A-02 tersine): eşleştirilmemiş LAN PDF alamaz; eşleştirilmiş LAN alır.
+    assert x.status_code == 401 and x.content[:4] != b"%PDF", f"eşleştirilmemiş LAN PDF aldı (HTTP {x.status_code})"
+    assert y.status_code == 200 and y.content[:4] == b"%PDF", f"eşleştirilmiş LAN PDF'i alamadı (HTTP {y.status_code})"
     with TestClient(api_server.app, client=("127.0.0.1", 50001)) as tunel:
         u = tunel.get(f"/api/ai/log/{sid}/pdf", headers={"cf-connecting-ip": "203.0.113.4", "cf-ray": "9a-IST"})
     assert u.status_code == 401 and u.content[:4] != b"%PDF", f"tünelden KİMLİKSİZ PDF verildi (HTTP {u.status_code})"

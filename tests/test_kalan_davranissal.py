@@ -363,7 +363,9 @@ def test_system_info_UZAK_istemciye_tunel_ve_eslestirme_SIZDIRMAZ(monkeypatch):
         i = src.find(alan)
         assert i > 0, f"{alan} kaybolmuş"
         satir = src[i : src.find("\n", i)]
-        assert "_local" in satir, f"{alan} YEREL kontrolü olmadan dönüyor → uzak istemciye sızar: {satir.strip()}"
+        # LE1 (Y329): kod DAHA SIKI — yalnız cihazın kendi ekranı (`_cihaz_ekrani`, loopback); diğer ikisi yerel / LAN.
+        beklenen = "_cihaz_ekrani(request)" if alan == '"pairingCode"' else "_local"
+        assert beklenen in satir, f"{alan} {beklenen} kontrolü olmadan dönüyor → sızar: {satir.strip()}"
 
 
 def test_pahali_yoklamalar_ONBELLEKLENIR():

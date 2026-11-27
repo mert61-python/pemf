@@ -57,8 +57,15 @@ def _kayit(app) -> str:
 
 
 def _lan_tokeni(app) -> str:
+    """LE1 (Y329): LAN cihazı anahtarı YALNIZ eşleştirmeyle alır (`/api/auth/token` LAN'a 403) → eşleştirilmiş cihaz anahtarı."""
+    from servers import eslesme
+
     (t,) = istekler(app, [("GET", "/api/auth/token", None, None)], client=LAN)
-    assert t.status_code == 200, "aparat: A-01 LAN token akışı"
+    assert t.status_code == 403 and t.json().get("kod") == "eslestirilmemis", (
+        "aparat: LAN anahtar ucu eşleştirmesiz anahtar verdi"
+    )
+    assert eslesme.anahtar_gecerli is not None
+    return "CIHAZ-TOKEN"  # aparatın geçerli cihaz anahtarı (`check_token` sahtesi) = eşleştirilmiş telefonun anahtarı
     return t.json()["token"]
 
 

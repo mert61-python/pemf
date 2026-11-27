@@ -361,6 +361,34 @@ def _kosu_kaydi_sizmaz():
         crt._coil_run_stats.update(once[1])
 
 
+@pytest.fixture(scope="session")
+def _eslesme_kok(tmp_path_factory):
+    return tmp_path_factory.mktemp("eslesme")
+
+
+@pytest.fixture(autouse=True)
+def _eslesme_kaydi_sizmaz(_eslesme_kok):
+    """LE1 (istem 68): eşleştirme kaydı (`servers.eslesme`) DİSKTE kalıcıdır ve modül önbelleği süreç-geneldir. Başarılı kod takası yapan
+    test (`/api/auth/exchange`) kaydı veri köküne yazıp SONRAKİ testlere sızdırırdı (kayıt sınırı dolunca takas 409 — sıraya bağlı
+    kırmızı). Her test işçiye özel geçici kayıtla başlar, kayıt ve önbellek test sonunda silinir. Testin kendi yolu (`monkeypatch`)
+    önceliklidir. Modül yalnız stdlib içe aktarır (hafif); `monkeypatch` istenmez (autouse sırası — hafıza)."""
+    import importlib
+
+    es = importlib.import_module("servers.eslesme")
+    yol = _eslesme_kok / es.KAYIT_ADI
+    es._dosya_yolu = yol
+    es._sifirla_test_icin()
+    yield
+    es._dosya_yolu = yol
+    for p in (yol, yol.with_name(yol.name + ".tmp")):
+        try:
+            p.unlink()
+        except FileNotFoundError:
+            pass
+    es._sifirla_test_icin()
+    es._dosya_yolu = None
+
+
 @pytest.fixture(autouse=True)
 def _jeton_rezervleri_sizmaz():
     """S-SGI.3: eşzamanlı analiz ayrımları (`servers.jeton._rezervler`) modül-geneldir. Kararı alıp tüketmeyen test (yalnız kararı

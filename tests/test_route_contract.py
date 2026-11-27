@@ -84,6 +84,9 @@ GOLDEN_ROUTES = {
     ("/api/auth/desktop-session", "GET"),
     ("/api/auth/desktop-session", "POST"),
     ("/api/auth/exchange", "POST"),
+    # LE1 (istem 68 · Y329): cihaz ekranında eşleşmiş cihazlar listesi + kaldır (yalnız loopback).
+    ("/api/auth/eslesmis-cihazlar", "GET"),
+    ("/api/auth/eslesmis-cihazlar/{kimlik}/kaldir", "POST"),
     ("/api/auth/login", "POST"),  # operatör hesap girişi (e-posta/şifre; .edu → araştırma modu)
     ("/api/auth/register", "POST"),  # operatör hesap kaydı (PBKDF2)
     ("/api/auth/reset", "POST"),  # 'Şifremi unuttum' — yönetici koduyla operatör şifre sıfırlama
@@ -281,4 +284,5 @@ def test_route_contract_unchanged():
     # → 138 (+5 Y308 kabin sensörü konumu: session/sensor_konumu GET+POST, history/{id}/sensor_konumu POST + /{kayit_id} PUT+DELETE), 2026-11-20
     # → 139 (+1 Y331 seans CSV klasörünü aç: history/seans_csv_klasoru/ac POST), 2026-11-27 (istem 63 YS2 g)
     # → 140 (+1 Y342 Raporlar klasörünü aç: history/raporlar_klasoru/ac POST), 2026-11-27 (istem 63 YS3 e)
-    assert len(current) == len(beklenen) == 140 - (0 if _simulator_mountlu() else 1)
+    # → 142 (+2 LE1 eşleşmiş cihazlar: auth/eslesmis-cihazlar GET + {kimlik}/kaldir POST), 2026-11-28 (istem 68 LE1)
+    assert len(current) == len(beklenen) == 142 - (0 if _simulator_mountlu() else 1)

@@ -74,7 +74,9 @@ _TUNEL = {"cf-connecting-ip": "203.0.113.7", "cf-ray": "x"}
 _DURUMLAR = {
     "tunel_tokensiz_onayli": ("127.0.0.1", {"headers": _TUNEL, "json": _ONAY}, False),
     "tunel_tokenli_onayli": ("127.0.0.1", {"headers": {**_TUNEL, "X-API-Key": _SAHTE_TOKEN}, "json": _ONAY}, True),
-    "lan_onayli": ("192.168.1.50", {"json": _ONAY}, True),
+    # LE1 (Y329): LAN artık toptan yetkili DEĞİL — Sıfırla (yeniden BAŞLATMAYI açar; durdurma değil) eşleştirme anahtarı ister.
+    "lan_tokenli_onayli": ("192.168.1.50", {"headers": {"X-API-Key": _SAHTE_TOKEN}, "json": _ONAY}, True),
+    "lan_tokensiz_onayli": ("192.168.1.50", {"json": _ONAY}, False),
     "loopback_onayli": ("127.0.0.1", {"json": _ONAY}, True),
     # ── bilinçsiz / çapraz köken istekleri (KRİTİK) ──
     "lan_capraz_koken_basit_POST_text_plain": (
@@ -108,7 +110,9 @@ def test_KRITIK_sifirla_YALNIZ_bilincli_JSON_istekle_ve_A01_yetkisiyle(ortam, du
 
 
 def test_KRITIK_SIFIRLA_denetim_izi_ISTEMCI_ve_KOKENI_tasir(ortam):
-    r, kaldirildi, _es = _dene(ortam, "192.168.1.50", json=_ONAY, headers={"Origin": "http://192.168.1.50:8000"})
+    r, kaldirildi, _es = _dene(
+        ortam, "192.168.1.50", json=_ONAY, headers={"Origin": "http://192.168.1.50:8000", "X-API-Key": _SAHTE_TOKEN}
+    )
     assert r.status_code == 200 and kaldirildi
     izler = [
         k.get("payload") or (a[2] if len(a) > 2 else None) for a, k in ortam.olaylar if "estop_mandali_sifirlandi" in a

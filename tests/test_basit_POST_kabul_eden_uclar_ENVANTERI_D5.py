@@ -239,10 +239,12 @@ ENVANTER = {
     ),
     "POST /api/session/stop": _e(
         "b_GOVDESIZ",
-        False,
+        True,
         "STOP",
         "YOK",
-        f"Seans durdurma — {_STOP} (Ö.4-Y8); kapılanmaz. Çapraz köken seansı kesebilir (güvenli yön: tedavi kesintisi).",
+        f"Seans durdurma — {_STOP} (Ö.4-Y8); kapılanmaz. Çapraz köken seansı kesebilir (güvenli yön: tedavi kesintisi). "
+        "LE1 (istem 68 · Y329): kimlik muafiyet listesine YAZILDI (A-25 'tokensız istemci de durdurur' — eskiden LAN muafiyeti "
+        "örtüyordu; LAN artık eşleştirme istediğinden eşleştirilmemiş telefonun STOP'u 401 alırdı).",
     ),
     "POST /api/ai/pro/stop": _e(
         "b_GOVDESIZ",
@@ -727,7 +729,10 @@ def ortam(monkeypatch):
             m.sifirla("test")
 
 
-def _istemci(o, adres=_LAN):
+def _istemci(o, adres=_LOOPBACK):
+    """⚠️ LE1 (Y329): ORTAM YETKİSİ olan tarayıcı artık yalnız cihazın KENDİSİNDEKİ (loopback) — klinik ağındaki eşleştirilmemiş
+    cihazın basit POST'u kimlik katmanında 401 alır (eşleştirilmiş telefon tarayıcısı anahtarı özel başlıkla gönderir → ön uçuş).
+    Çapraz köken basit-POST ölçümü bu yüzden loopback'ten yapılır (eskiden LAN: A-01 LAN'ı yetkili sayıyordu)."""
     from fastapi.testclient import TestClient
 
     return TestClient(o.api.app, client=adres)
@@ -860,7 +865,8 @@ def test_dinamik_d_HAM_uclar_icerik_turune_BAKMADAN_yurutur(ortam, monkeypatch):
     monkeypatch.setattr(auth_router, "_exchange_throttle", {})
     monkeypatch.setattr(secrets_manager, "get_secret", lambda ad, *a, **k: "KOD123" if ad == "pairing_code" else None)
     r = _duz_metin(c, "/api/auth/exchange", b'{"code": "KOD123"}')
-    assert r.status_code == 200 and r.json().get("token") == _SAHTE_TOKEN, (
+    # LE1 (Y329): doğru kod CİHAZA ÖZEL anahtar verir (genel / ortam anahtarı DAĞITILMAZ).
+    assert r.status_code == 200 and r.json().get("token") not in (None, "", _SAHTE_TOKEN), (
         f"ölçüm: exchange {r.status_code} {r.text[:120]}"
     )
     assert "access-control-allow-origin" not in {k.lower() for k in r.headers}, (

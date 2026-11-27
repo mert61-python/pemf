@@ -52,7 +52,10 @@ _EXEMPT_PREFIXES = (
     "/openapi",
     "/redoc",
 )
-_EXEMPT_EXACT = ("/api/hardware/emergency_stop",)
+# ⚠️ LE1 (istem 68 · Y329): `/api/session/stop` — seansı DURDURMA her cihazdan anahtarsız (Ö.4-Y8 · A-25 "Uzaktan token'sız istemci
+# seansı da DURDURABİLİR"). Ölçüldü (7aec3d0f): A-25 bu listeye HİÇ yazılmamıştı — LAN muafiyeti örtüyordu, tünelden anahtarsız STOP 401
+# alıyordu; LAN artık toptan muaf olmadığından eşleştirilmemiş telefonun STOP'u da 401 alırdı. BAŞLATMA muaf DEĞİL.
+_EXEMPT_EXACT = ("/api/hardware/emergency_stop", "/api/session/stop")
 
 
 def _token_file() -> Path:
@@ -154,6 +157,15 @@ def is_exempt(path: str) -> bool:
 
 
 def check_token(provided: str) -> bool:
+    # LE1 (istem 68 · Y329): önce CİHAZA ÖZEL eşleştirme anahtarı (`servers.eslesme` — bellek önbelleği, istek yolunda disk G/Ç'si
+    # yok; cihaz ekranından kaldırılan anahtar ANINDA geçersiz). Kayıt denetlenemezse eşleştirme anahtarı GEÇMEZ (fail-closed).
+    try:
+        from servers import eslesme
+
+        if eslesme.anahtar_gecerli(provided):
+            return True
+    except Exception:
+        logger.exception("eşleştirme kaydı denetlenemedi — eşleştirme anahtarı GEÇMEZ (fail-closed)")
     expected = get_api_token()
     if not expected:
         # FAIL-CLOSED: auth zorunluyken token BOŞ ise (SecretsManager/ProgramData hatası) herkesi
@@ -288,6 +300,55 @@ def is_local_request(client_host, via_proxy: bool = False) -> bool:
         if ip.is_loopback and _loopback_only_bind() and require_auth():
             return False
         return any(ip in net for net in _trusted_nets())
+    except Exception:
+        return False
+
+
+def lan_istegi_mi(client_host, via_proxy: bool = False) -> bool:
+    """LE1 (Y329): istek KLİNİK AĞINDAN (özel ağ, doğrudan — tünel / proxy değil) ama cihazın KENDİSİNDEN değil mi?
+
+    Eskiden bu sınıf kimlik ara katmanında toptan MUAFTI (A-01 "LAN güvenilir"). Artık eşleştirme anahtarı ister; yalnız
+    muaf liste (ACİL DURDUR, STOP, sağlık, keşif, eşleştirme…), arayüzün statik dosyaları (`arayuz_statik_yolu_mu`) ve
+    durdurma komutu (`durdurma_komutu_mu`) anahtarsız geçer. Ret iletisi eylem söyler (`eslesmemis_govdesi`)."""
+    return is_local_request(client_host, via_proxy) and not is_loopback_request(client_host, via_proxy)
+
+
+#: LE1 c4: eşleştirilmemiş cihazın 401 / 403 gövdesindeki MAKİNE-OKUR alan — arayüz metne göre DALLANMAZ (i18n §4.8), bu kodu görünce
+#: eşleştirme rehberini açar.
+ESLESMEMIS_KODU = "eslestirilmemis"
+
+
+def eslesmemis_govdesi(dil=None) -> dict:
+    """LE1 c4 (TR + EN, eylem): "Bu cihaz eşleştirilmemiş — cihaz ekranındaki eşleştirme kodunu girin." + `kod`."""
+    return {"detail": ceviri.t("kimlik.hata.eslestirilmemis", dil=dil), "kod": ESLESMEMIS_KODU}
+
+
+def arayuz_statik_yolu_mu(path: str) -> bool:
+    """LE1: arayüzün KENDİ dosyaları mı (`/` altındaki statik bağ — index.html, JS / CSS / görseller)? Eşleştirilmemiş LAN cihazı
+    sayfayı açabilsin, eşleştirme rehberini ve ACİL DURDUR'u görebilsin diye anahtarsız. API (`/api…`), `/metrics` ve `/ws`
+    BURAYA GİRMEZ (veri taşırlar). Tünel / uzak kuralı DEĞİŞMEZ — bu istisna yalnız LAN sınıfına uygulanır."""
+    p = str(path or "")
+    for onek in ("/api", "/metrics", "/ws"):
+        if p == onek or p.startswith(onek + "/"):
+            return False
+    return p.startswith("/")
+
+
+#: Ö.4-Y8: E-stop zincirinin 3. adımı (`apps/ui/src/services/emergencyStop.ts`) `/api/hardware/command` ile `stop_all_coils` gönderir.
+#: Yalnız DURDURMA komutları anahtarsız; gövde okunamazsa / başka komutsa anahtar istenir (fail-closed — ACİL DURDUR ucu zaten muaf).
+_DURDURMA_KOMUTLARI = frozenset({"stop_all_coils", "stop_coil"})
+_DURDURMA_GOVDE_AZAMI = 4096
+
+
+def durdurma_komutu_mu(govde: bytes) -> bool:
+    """`/api/hardware/command` gövdesi bir DURDURMA komutu mu? (LE1 · Ö.4-Y8 — eşleştirme / anahtar DURDURMAYI kapılamaz.)"""
+    try:
+        if not govde or len(govde) > _DURDURMA_GOVDE_AZAMI:
+            return False
+        import json as _json
+
+        veri = _json.loads(govde)
+        return isinstance(veri, dict) and str(veri.get("command") or "").strip().lower() in _DURDURMA_KOMUTLARI
     except Exception:
         return False
 

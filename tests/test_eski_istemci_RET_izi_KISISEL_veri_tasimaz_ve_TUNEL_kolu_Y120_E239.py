@@ -62,7 +62,9 @@ def _not(o, sid):
 
 @pytest.mark.parametrize("yer", ["lan", "yerel"])
 def test_KRITIK_eski_istemci_RET_izi_not_metni_ve_hasta_adi_TASIMAZ_E239(o, yer):
-    r = getattr(o, yer).post("/api/session/notes", json={"notes": NOT, "patient_name": HASTA})
+    # LE1 (Y329): LAN istemcisi EŞLEŞTİRİLMİŞ cihaz anahtarıyla gelir (eşleştirilmemiş LAN kimlik katmanında 401 alır).
+    bas = {"X-API-Key": "CIHAZ-TOKEN-E239"} if yer == "lan" else {}
+    r = getattr(o, yer).post("/api/session/notes", json={"notes": NOT, "patient_name": HASTA}, headers=bas)
     assert r.status_code == 428, r.text[:200]
     izler = [dict(s) for s in o.tdb.denetim_oku(50, "session.notes")]
     assert any(s.get("outcome") == "reddedildi" and s.get("scope") == "eski-istemci" for s in izler), (

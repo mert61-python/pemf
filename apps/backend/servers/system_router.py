@@ -45,6 +45,13 @@ def _cloud_registry_status() -> str:
 logger = logging.getLogger("system_router")
 
 
+def _cihaz_ekrani(request: Request) -> bool:
+    """LE1: istek cihazın KENDİSİNDEN mi (loopback; tünel / LAN değil) — `servers.auth.cihazin_kendisinden_mi` (tek kural, f2)."""
+    from servers.auth import cihazin_kendisinden_mi
+
+    return cihazin_kendisinden_mi(request)
+
+
 @router.get("/api/system/info")
 async def system_info(request: Request):
     """Return software/hardware version, device ID, uptime."""
@@ -80,7 +87,10 @@ async def system_info(request: Request):
         "softwareVersion": _api._APP_VERSION,
         "hardwareVersion": HARDWARE_VERSION,
         "deviceId": (device_id if _local else None),  # Audit P2: tenant-anahtarı uzak sızıntısı kapatıldı
-        "pairingCode": (pairing_code if _local else None),
+        # ⚠️ LE1 c1 (istem 68 · Y329): kod YALNIZ cihazın kendi ekranına — LAN'daki eşleştirilmemiş cihaz kodu okuyup
+        # `/api/auth/exchange` ile kendini eşleştiremesin (eskiden LAN'a veriliyordu, ölçüldü). Kod operatörün cihaz ekranından okuyup
+        # telefona girdiği SIRDIR (A-60). Kapı: tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
+        "pairingCode": (pairing_code if _cihaz_ekrani(request) else None),
         "tunnelUrl": ((tunnel_url or None) if _local else None),
         "stmConnected": _api.state.core.stm_is_connected if _api.state.core else False,
         # 2-F incelemesi §10 #7 (D5 · yalnız-ek): sensör telemetri kaydı yazılabiliyor mu (`hata`, `sonHata`, yazılan / atılan satır) —
@@ -307,7 +317,10 @@ async def health_check(request: Request):
         # Audit P2: deviceId de _local'e kapatıldı — bulut RPC'lerinin tek tenant/yetki anahtarı;
         # uzak sızıntısı upsert_device-zehirleme + cross-tenant-IDOR zincirlerini köprülüyordu.
         "deviceId": (device_id if _local else None),
-        "pairingCode": (pairing_code if _local else None),
+        # ⚠️ LE1 c1 (istem 68 · Y329): kod YALNIZ cihazın kendi ekranına — LAN'daki eşleştirilmemiş cihaz kodu okuyup
+        # `/api/auth/exchange` ile kendini eşleştiremesin (eskiden LAN'a veriliyordu, ölçüldü). Kod operatörün cihaz ekranından okuyup
+        # telefona girdiği SIRDIR (A-60). Kapı: tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
+        "pairingCode": (pairing_code if _cihaz_ekrani(request) else None),
         "localIp": local_ip,
         "tunnelUrl": ((tunnel_url or None) if _local else None),
         "core_initialized": _api.state.core is not None,

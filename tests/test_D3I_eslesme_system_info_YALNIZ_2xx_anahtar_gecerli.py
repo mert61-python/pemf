@@ -78,6 +78,11 @@ def test_OLCUM_auth_katmani_yuklenemez_YANLIS_anahtara_401_DISI(ortam):
 def test_KARSIT_kimlik_zorunlulugu_KAPALI_ve_LAN_anahtarsiz_200(ortam):
     api, auth, mp = ortam
     lan = TestClient(api.app, client=("192.168.1.20", 51348))
-    assert lan.get("/api/system/info").status_code == 200  # A-01: LAN güvenilir ağ
+    # LE1 (Y329 — A-01 DEĞİŞTİ): kimlik zorunluyken eşleştirilmemiş LAN anahtarsız 401 (eylem iletisi); eşleştirilmiş anahtarla 200.
+    r = lan.get("/api/system/info")
+    assert r.status_code == 401 and r.json().get("kod") == "eslestirilmemis"
+    from servers import eslesme
+
+    assert lan.get("/api/system/info", headers={"X-API-Key": eslesme.eslestir("t")[0]}).status_code == 200
     mp.setattr(auth, "_require", False)
     assert _bilgi(_uzak(api)) == 200

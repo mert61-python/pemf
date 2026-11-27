@@ -102,11 +102,14 @@ def test_WS_BOZUK_origin_baglantiyi_dusurmez_anlik_goruntu_gider(api):
 
 
 def test_WS_kimlik_ZORUNLU_ama_LAN_istemcisi_tokensiz_kabul(api, monkeypatch):
-    """Kimlik zorunlu + istemci LAN (192.168.x) + token yok → yerel sayılır, bağlantı kabul edilir ve anlık görüntü gider."""
+    """⚠️ LE1 (Y329): kimlik zorunlu + istemci LAN (192.168.x) + token yok → artık REDDEDİLİR (1008; canlı veri eşleştirme ister).
+    Ad (düğüm kimliği) korunur; karşıtı aşağıda: cihazın kendisi (loopback) anahtarsız kabul edilir."""
     from servers import auth
 
     monkeypatch.setattr(auth, "_require", True)
     ws = _kos(api, _SahteWS(api, host="192.168.1.20"))
+    assert ws.kapanis == 1008 and not ws.giden
+    ws = _kos(api, _SahteWS(api, host="127.0.0.1"))
     assert ws.kabul is True and ws.kapanis is None
     assert ws.giden[0]["type"] == "snapshot"
 

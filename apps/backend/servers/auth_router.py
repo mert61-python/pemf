@@ -35,14 +35,24 @@ async def _get_auth_token(request: Request):
     UZAK (Cloudflare tünel) istek → 403: token YALNIZ yerel ağdan alınabilir = güvenli (operatör
     token girmez, vet-dostu). Auth alanı kaldırıldığından uzaktan auth aksi halde imkânsızdı."""
     try:
-        from servers.auth import get_api_token, is_local_request
+        from servers.auth import eslesmemis_govdesi, get_api_token, is_local_request, is_loopback_request
 
         _h = request.headers
         _via_proxy = bool(_h.get("cf-connecting-ip") or _h.get("cf-ray") or _h.get("x-forwarded-for"))
-        if not is_local_request(request.client.host if request.client else "", _via_proxy):
+        _host = request.client.host if request.client else ""
+        if not is_local_request(_host, _via_proxy):
             return Response(
                 status_code=403,
                 content=_json_govde(ceviri.t("oturum.hata.tokenYerel")),
+                media_type="application/json",
+            )
+        # ⚠️ LE1 c1 (istem 68 · Y329): genel anahtar YALNIZ cihazın kendi ekranına (loopback). Eskiden klinik ağındaki HER cihaz bu
+        # uçtan anahtarı sessizce alıyordu (yayındaki üç istemci sağlık yoklamasında — ölçüldü). LAN cihazı anahtarı yalnız
+        # EŞLEŞTİRMEYLE (`/api/auth/exchange`, cihaz ekranındaki kod) alır; ileti eylem söyler, `kod` arayüzde rehberi açar.
+        if not is_loopback_request(_host, _via_proxy):
+            return Response(
+                status_code=403,
+                content=json.dumps(eslesmemis_govdesi(ceviri.istekten_dil(request)), ensure_ascii=False),
                 media_type="application/json",
             )
         # ⚠️ E2-4.1 (2-E incelemesi · Ö.4-Y8): sır deposu soğuk / okunamazken `get_api_token` `icacls` (alt süreç, 10 sn zaman
@@ -316,15 +326,88 @@ async def _exchange_code_for_token(request: Request):
             status_code=403, content=_json_govde(ceviri.t("oturum.hata.eslestirmeKodu")), media_type="application/json"
         )
     _bkt["fails"] = 0
-    try:
-        from servers.auth import get_api_token
+    # ⚠️ LE1 (istem 68 · Y329): doğru kod artık CİHAZA ÖZEL anahtar verir (eskiden cihazın TEK genel anahtarı → bir telefonu
+    # kaldırmak imkânsızdı). Kayıt (`servers.eslesme`) diske yalnız özet yazar; yazım `icacls` koşabilir → olay döngüsü DIŞINDA
+    # (E2-4.1 · Ö.4-Y8). `ad`: istemcinin verdiği cihaz adı; eski istemci göndermez → tarayıcı / uygulama kimliği (yalnız liste için).
+    from servers import eslesme
 
-        return {"token": await asyncio.to_thread(get_api_token)}
+    ad = str((body or {}).get("ad") or "").strip() or str(request.headers.get("user-agent") or "")
+    try:
+        anahtar, kayit = await asyncio.to_thread(eslesme.eslestir, ad)
+    except eslesme.KayitDolu:
+        return Response(
+            status_code=409,
+            content=_json_govde(ceviri.t("kimlik.hata.eslesmeKaydiDolu", azami=eslesme.AZAMI_CIHAZ)),
+            media_type="application/json",
+        )
     except Exception:
-        logging.exception("exchange token alinamadi")
+        logging.exception("exchange eslestirme kaydi yazilamadi")
         return Response(
             status_code=500, content=_json_govde(ceviri.t("oturum.hata.tokenAlinamadi")), media_type="application/json"
         )
+    return {"token": anahtar, "cihaz": kayit}
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════
+# LE1 b — EŞLEŞMİŞ CİHAZLAR (cihaz ekranında liste + Kaldır). YALNIZ cihazın kendisinden (`cihazin_kendisinden_mi` — loopback;
+# tünel / LAN, eşleştirilmiş telefon dahil, 403): telefon kendi ya da başkasının eşleştirmesini yönetemez. Kaldırılan anahtar
+# ANINDA 401 (kayıt + önbellek aynı yazımda). Anahtar / özet DÖNMEZ — yalnız kimlik, ad, tarih.
+# ══════════════════════════════════════════════════════════════════════════════════════════
+def _cihaz_ekrani_degil(request: Request):
+    from servers.auth import cihazin_kendisinden_mi
+
+    if cihazin_kendisinden_mi(request):
+        return None
+    return Response(
+        status_code=403, content=_json_govde(ceviri.t("kimlik.hata.yalnizCihazEkrani")), media_type="application/json"
+    )
+
+
+@router.get("/api/auth/eslesmis-cihazlar")
+async def _eslesmis_cihazlar(request: Request):
+    red = _cihaz_ekrani_degil(request)
+    if red is not None:
+        return red
+    from servers import eslesme
+
+    try:
+        return {"cihazlar": await asyncio.to_thread(eslesme.listele)}
+    except Exception:
+        logging.exception("eslesmis cihaz listesi okunamadi")
+        return Response(
+            status_code=503,
+            content=_json_govde(ceviri.t("kimlik.hata.eslesmeKaydiOkunamiyor")),
+            media_type="application/json",
+        )
+
+
+@router.post("/api/auth/eslesmis-cihazlar/{kimlik}/kaldir")
+async def _eslesmeyi_kaldir(kimlik: str, request: Request):
+    red = _cihaz_ekrani_degil(request)
+    if red is not None:
+        return red
+    # Çapraz köken (cihazdaki tarayıcıda açılmış kötü sayfa) "basit POST"la eşleştirme kaldıramasın: yalnız bilinçli JSON isteği
+    # (Sıfırla emsali `estop_mandalini_sifirla`; envanter kapısı tests/test_basit_POST_kabul_eden_uclar_ENVANTERI_D5.py).
+    if "application/json" not in (request.headers.get("content-type") or "").lower():
+        raise HTTPException(status_code=415, detail=ceviri.t("kimlik.hata.kaldirJson"))
+    from servers import eslesme
+
+    try:
+        kaldirildi = await asyncio.to_thread(eslesme.kaldir, kimlik)
+    except Exception:
+        logging.exception("eslesme kaldirilamadi")
+        return Response(
+            status_code=503,
+            content=_json_govde(ceviri.t("kimlik.hata.eslesmeKaydiOkunamiyor")),
+            media_type="application/json",
+        )
+    if not kaldirildi:
+        return Response(
+            status_code=404,
+            content=_json_govde(ceviri.t("kimlik.hata.eslesmeBulunamadi")),
+            media_type="application/json",
+        )
+    return {"ok": True, "kimlik": kimlik}
 
 
 # ── Operatör hesapları: e-posta/şifre KAYIT + GİRİŞ (yerel; PBKDF2). AUTH-EXEMPT (kullanıcı-katmanı cihaz-

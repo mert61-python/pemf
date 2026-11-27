@@ -776,10 +776,15 @@
       "cihazdanYapilir": "Bu işlem cihazın kendisinden ya da eşleştirilmiş bir istemciden yapılabilir. Yerel ağda olmak yeterli değildir.",
       "epostaKayitli": "Bu e-posta zaten kayıtlı. PIN'i değiştirmek için mevcut PIN'i girin.",
       "epostaSifreHatali": "E-posta veya şifre hatalı.",
+      "eslesmeBulunamadi": "Bu eşleştirme bulunamadı — listeyi yenileyip yeniden deneyin.",
+      "eslesmeKaydiDolu": "Eşleştirilmiş cihaz sınırına ({{azami}}) ulaşıldı — cihaz ekranında Ayarlar → Eşleşmiş cihazlar listesinden kullanılmayanları kaldırıp yeniden deneyin.",
+      "eslesmeKaydiOkunamiyor": "Eşleştirme kaydı okunamadı — cihazı yeniden başlatıp tekrar deneyin.",
+      "eslestirilmemis": "Bu cihaz eşleştirilmemiş — cihaz ekranındaki eşleştirme kodunu girin.",
       "gecersizEposta": "Geçerli bir e-posta adresi girin.",
       "hesapYok": "Bu e-posta ile kayıtlı bir hesap yok. Yeni hesap için Kayıt Ol'u kullanın.",
       "hesapYokSifirlama": "Bu e-posta ile kayıtlı bir hesap yok.",
       "hesapZatenVar": "Bu e-posta ile zaten bir hesap var. Giriş yapın.",
+      "kaldirJson": "Bu istek tanınmadı — eşleştirmeyi cihaz ekranında Ayarlar → Eşleşmiş cihazlar listesinden kaldırın.",
       "kayitSunucuHatasi": "Kayıt başarısız (sunucu hatası).",
       "operatorKaydedilemedi": "Operatör kaydedilemedi.",
       "operatorKilitli": "Çok fazla hatalı deneme — bu operatör geçici olarak kilitlendi.",
@@ -789,6 +794,7 @@
       "sifirlamaSunucuHatasi": "Sıfırlama başarısız (sunucu hatası).",
       "sifreHatali": "Şifre hatalı. Lütfen tekrar deneyin.",
       "sifreKurali": "Şifre en az 8 karakter olmalı; en az bir büyük harf, bir küçük harf ve bir rakam içermeli.",
+      "yalnizCihazEkrani": "Eşleşmiş cihazlar yalnız cihazın kendi ekranından yönetilir.",
       "yeniSifreKurali": "Yeni şifre en az 8 karakter olmalı; bir büyük harf, bir küçük harf ve bir rakam içermeli.",
       "yoneticiKodu": "Yönetici kodu hatalı. Kodu cihaz Ayarlar'ında veya ProgramData'daki api_token.txt'de bulabilirsiniz."
     }

@@ -113,10 +113,14 @@ def test_eslestirme_cozulemeyen_govde_403_ve_dogru_kodda_sir_hatasi_500(monkeypa
     kova = ar._exchange_throttle["10.0.0.9"]
     assert kova["fails"] == 1, "çözülemeyen gövde deneme sayılmadı"
 
-    def _patla():
-        raise OSError("sır deposu kilitli")
+    def _patla(*a, **k):
+        raise OSError("eşleştirme kaydı kilitli")
 
-    monkeypatch.setattr(auth, "get_api_token", _patla)
+    from servers import eslesme
+
+    monkeypatch.setattr(
+        eslesme, "eslestir", _patla
+    )  # LE1: doğru kod artık cihaza özel anahtar YAZAR (genel anahtar değil)
     y = asyncio.run(ar._exchange_code_for_token(_Istek({"code": "abc123"}, host="10.0.0.9")))
     assert y.status_code == 500 and ceviri.t("oturum.hata.tokenAlinamadi") in _govde(y)
     assert kova["fails"] == 0, "doğru kod sonrası sayaç sıfırlanmadı"
