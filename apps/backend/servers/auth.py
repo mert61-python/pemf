@@ -240,6 +240,25 @@ def _loopback_only_bind() -> bool:
     return _LOOPBACK_BIND
 
 
+def _istemci_ip(client_host):
+    """Soket adresi → `ipaddress` nesnesi; IPv4-eşlemeli IPv6 (`::ffff:a.b.c.d`, çift yığınlı soket) IPv4'e indirilir.
+
+    LE1 f2 (istem 68): yerel / loopback kararlarının HEPSİ bu tek dönüşümden geçer. Eskiden ara katman eşlemeli loopback'i UZAK,
+    `is_loopback_request` ise eşlemeliyi cihaz ama `127.0.0.2`yi yabancı sayıyordu (ölçüldü). Geçersiz adres ValueError fırlatır."""
+    ip = ipaddress.ip_address(str(client_host or "").strip())
+    mapped = getattr(ip, "ipv4_mapped", None)
+    return mapped if mapped is not None else ip
+
+
+def loopback_adresi_mi(client_host) -> bool:
+    """LE1 f2 TEK KURAL: soket adresi cihazın kendisi mi — 127.0.0.0/8 · ::1 · ::ffff:127.x. Yalnız ADRES sorusudur: tünel /
+    beyanlı proxy / ters-proxy elemesi `is_loopback_request`te. Çözülemeyen adres (boş, ad, bozuk) → False (fail-closed)."""
+    try:
+        return bool(_istemci_ip(client_host).is_loopback)
+    except Exception:
+        return False
+
+
 def is_local_request(client_host, via_proxy: bool = False) -> bool:
     """Yerel/LAN isteği mi → auth MUAF. Tünel/uzak (Cloudflare) ise token ZORUNLU.
 
@@ -251,7 +270,7 @@ def is_local_request(client_host, via_proxy: bool = False) -> bool:
     try:
         if via_proxy:
             return False
-        ip = ipaddress.ip_address(str(client_host or "").strip())
+        ip = _istemci_ip(client_host)  # LE1 f2: eşlemeli IPv6 → IPv4 (tek kural)
         # Beyan edilmis proxy'den geliyorsa (baslik olmasa bile) UZAK kabul et → token iste.
         if any(ip in net for net in _trusted_proxies()):
             return False
@@ -292,7 +311,7 @@ def is_loopback_request(client_host, via_proxy: bool = False) -> bool:
     try:
         if via_proxy:
             return False
-        ip = ipaddress.ip_address(str(client_host or "").strip())
+        ip = _istemci_ip(client_host)  # LE1 f2: eşlemeli IPv6 → IPv4 (tek kural)
         if any(ip in net for net in _trusted_proxies()):
             return False
         # DENETIM 2026-08-06: `is_local_request`'teki ters-proxy fail-closed'unun AYNISI, burada
@@ -307,11 +326,9 @@ def is_loopback_request(client_host, via_proxy: bool = False) -> bool:
         # Klinik profili (device.env PEMF_API_HOST=0.0.0.0) ve launcher ETKILENMEZ.
         if ip.is_loopback and _loopback_only_bind() and require_auth():
             return False
-        # Çift-yığın soket ::ffff:127.0.0.1 verebilir (aynı makine, meşru) → IPv4'e indir.
-        mapped = getattr(ip, "ipv4_mapped", None)
-        if mapped is not None:
-            ip = mapped
-        return str(ip) in ("127.0.0.1", "::1")
+        # LE1 f2: TEK KURAL (`loopback_adresi_mi`) — 127.0.0.0/8 · ::1 · ::ffff:127.x. Eskiden yalnız "127.0.0.1" / "::1" dizeleri
+        # kabul ediliyordu: ara katman `127.0.0.2`yi yerel sayarken A-03 / kaydet=1 kapıları onu yabancı sayıyordu (iki kural).
+        return loopback_adresi_mi(ip)
     except Exception:
         return False
 
