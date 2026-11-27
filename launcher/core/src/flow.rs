@@ -48,6 +48,11 @@ pub enum FlowError {
     /// UI dogrudan gosterir. Hicbir dosya silinmeden once uretilir (bkz. `remove_profiles`).
     #[error("{0}")]
     ProfilKaldirma(String),
+    /// DK (istem 61) madde 3: paketin indirilmesi GEREKİYORDU (önbellekte yok — saklama kuralı zip'i silmiş olabilir — ya da
+    /// eski sürüm) ve GEÇİCİ ağ hatası yüzünden indirilemedi. Metin eylem söyler ("İnternete bağlanıp yeniden deneyin");
+    /// geçici sayılır (`hata_deterministik_mi` → false: geri alma döngü kırıcısına yazılmaz).
+    #[error("{}", crate::dil::t_ile("rust.kurulum.indirmeGerekliInternetYok", &[("paket", .paket.as_str()), ("hata", &.kaynak.to_string())]))]
+    IndirmeGerekli { paket: String, kaynak: net::NetError },
 }
 
 /// Cache dosya-adı güvenli mi: tek segment, yol-ayırıcı / sürücü / `..` / NUL YOK.
@@ -92,6 +97,7 @@ pub fn hata_deterministik_mi(e: &FlowError) -> bool {
         FlowError::Extract(extract::ExtractError::Cancelled) => false,
         // Geçici ağ/IO → yeniden denenir, deneme sayma.
         FlowError::Net(ne) => !is_retriable(ne),
+        FlowError::IndirmeGerekli { .. } => false,
         // Extract(non-Cancel) / Manifest / Verify / Backend / Io / ProfileRecordUnreadable →
         // deterministik başarısızlık, say.
         _ => true,
@@ -238,7 +244,9 @@ pub(crate) fn ensure_package_ile(
             Err(e) => {
                 let retriable = is_retriable(&e);
                 if !retriable || attempt >= MAX_ATTEMPTS {
-                    return Err(e.into());
+                    // DK madde 3: GEÇİCİ ağ hatasında denemeler tükendi (zip önbellekte yok — saklama kuralı — ve internet yok) →
+                    // metin EYLEM söylesin (TR + EN); kalıcı hata (404 / pin / politika) AYNEN.
+                    return Err(if retriable { FlowError::IndirmeGerekli { paket: label.to_string(), kaynak: e } } else { e.into() });
                 }
                 on(Progress::Reconnecting { what: label.to_string(), attempt, max: MAX_ATTEMPTS });
                 // Artan bekleme (1.5s→7.5s), ama Pause/Cancel gelirse HEMEN dön (asılı kalma).
@@ -331,6 +339,8 @@ pub(crate) fn cihazin_guncel_paket_adlari(
         .collect()
 }
 
+/// DK (istem 61) madde 3: `silinebilir` = saklama kuralının adayları (`onbellek::saklama_adaylari` — kurulu sha'lı zip'ler).
+/// Yer yetmezse "yetersiz disk" demeden ÖNCE bunlar (bu işlemin GEREKLİ paketleri hariç) silinir ve yeniden ölçülür.
 pub(crate) fn disk_kapisi(
     gerekli: &[(&crate::Package, String)],
     install_root: &Path,
@@ -338,6 +348,22 @@ pub(crate) fn disk_kapisi(
     on: &mut dyn FnMut(Progress),
     kurulum_da_yapilacak: bool,
     ayrica_koru: &[String],
+    silinebilir: &[crate::onbellek::Aday],
+) -> Result<(), FlowError> {
+    disk_kapisi_ile(gerekli, install_root, cache, on, kurulum_da_yapilacak, ayrica_koru, silinebilir, &crate::disk::bos_alan)
+}
+
+/// `disk_kapisi`nin gövdesi — boş alan okuması ENJEKTE (testte sahte disk).
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn disk_kapisi_ile(
+    gerekli: &[(&crate::Package, String)],
+    install_root: &Path,
+    cache: &Path,
+    on: &mut dyn FnMut(Progress),
+    kurulum_da_yapilacak: bool,
+    ayrica_koru: &[String],
+    silinebilir: &[crate::onbellek::Aday],
+    bos: &dyn Fn(&Path) -> Option<u64>,
 ) -> Result<(), FlowError> {
     let mut korunacak: Vec<String> = gerekli
         .iter()
@@ -373,8 +399,22 @@ pub(crate) fn disk_kapisi(
         // Yalnız indirme: zip kadar yer + aynı emniyet payı.
         crate::disk::gereken_alan(&[], &inecek)
     };
-    if let Err((gerek, bos)) = crate::disk::yeterli_alan_var_mi(install_root, gereken) {
-        return Err(FlowError::Io(std::io::Error::other(crate::dil::t_ile("rust.kurulum.yetersizDisk", &[("gerek", &(crate::disk::insan_okur(gerek)).to_string()), ("bos", &(crate::disk::insan_okur(bos)).to_string())]))));
+    // Ölçülemezse ENGELLEME (fail-open sözleşmesi — bkz. disk.rs).
+    let yetmez = |olcum: Option<u64>| olcum.filter(|b| *b < gereken);
+    if yetmez(bos(install_root)).is_some() {
+        // DK madde 3: önce kurulu paketlerin önbellek kopyaları (bu işlemin açacağı / indireceği paketler HARİÇ — repair'de onlar
+        // gerekli; silmek onları "indirilecek"e çevirip 2× yer isterdi).
+        let gerekli_yollar: Vec<PathBuf> = gerekli.iter().map(|(p, e)| cache_path_for(p, cache, e)).collect();
+        let sil: Vec<crate::onbellek::Aday> = silinebilir.iter().filter(|a| !gerekli_yollar.contains(&a.yol)).cloned().collect();
+        let silinen = crate::onbellek::adaylari_sil(&sil);
+        if silinen > 0 {
+            on(Progress::Extracting {
+                what: crate::dil::t_ile("rust.kurulum.kuruluZiplerSilindi", &[("boyut", &crate::disk::insan_okur(silinen))]),
+            });
+        }
+        if let Some(b) = yetmez(bos(install_root)) {
+            return Err(FlowError::Io(std::io::Error::other(crate::dil::t_ile("rust.kurulum.yetersizDisk", &[("gerek", &(crate::disk::insan_okur(gereken)).to_string()), ("bos", &(crate::disk::insan_okur(b)).to_string())]))));
+        }
     }
     Ok(())
 }
@@ -383,7 +423,7 @@ pub(crate) fn disk_kapisi(
 /// FAZ 4.5 (coklu-model-zip): profilin TUM zip'leri (ana + parcalar) BENZERSIZ
 /// onbellek etiketiyle. Parca etiketi "<profil>-p2", "-p3"... — URL adi guvensizse
 /// `cache_path_for` etikete duser; ana ile ayni etikete dusup birbirini EZMESIN.
-fn profil_paketleri<'a>(
+pub(crate) fn profil_paketleri<'a>(
     manifest: &'a Manifest,
     ad: &str,
 ) -> Result<Vec<(&'a crate::Package, String)>, crate::manifest::ManifestError> {
@@ -398,7 +438,7 @@ fn profil_paketleri<'a>(
 /// FAZ 4.5: `installed_packages.models` kaydindaki BIRLESIK kimlik. TEK parcada ana
 /// sha'nin KENDISI — eski kayitlarla birebir, yukseltmede sahte "bayat" uretmez.
 /// Cok parcada sha'lar '+' ile birlesir (kayit yalniz ESITLIK kiyasinda kullanilir).
-fn birlesik_model_sha(pkgs: &[&crate::Package]) -> String {
+pub(crate) fn birlesik_model_sha(pkgs: &[&crate::Package]) -> String {
     if pkgs.len() == 1 {
         pkgs[0].sha256.clone()
     } else {
@@ -485,7 +525,8 @@ pub fn install_profiles(
             }
         }
         let koru = cihazin_guncel_paket_adlari(&manifest, install_root, &cache);
-        disk_kapisi(&gerekli, install_root, &cache, on, true, &koru)?;
+        let sil = crate::onbellek::saklama_adaylari(&manifest, install_root);
+        disk_kapisi(&gerekli, install_root, &cache, on, true, &koru, &sil)?;
     }
 
     // #110: açılım bütçesi TÜM kurulum boyunca PAYLAŞILIR (base + profiller).
@@ -624,7 +665,7 @@ pub struct RemoveReport {
 /// sonu nokta/bosluk ile biten parca yasak; `.` parcalari atilir; ilk parca TAM OLARAK `ai_models` olmali (buyuk/kucuk harf
 /// varyanti dahil baska hicbir kok kabul edilmez — `runtime/x` gibi girdiler zaten kurulumda
 /// acilmaz, bkz. extract::PROFILE_FORBIDDEN_TOP).
-fn model_yolunu_normalize_et(ad: &str) -> Result<Option<String>, String> {
+pub(crate) fn model_yolunu_normalize_et(ad: &str) -> Result<Option<String>, String> {
     if ad.contains('\\') || ad.contains(':') || ad.contains('\0') {
         return Err(crate::dil::t_ile("rust.kurulum.yolGuvensizKarakter", &[("ad", &format!("{:?}", ad))]));
     }
@@ -665,7 +706,7 @@ fn model_yolunu_normalize_et(ad: &str) -> Result<Option<String>, String> {
 /// KEEP/DELETE kiyasi icin anahtar — buyuk/kucuk harf duyarsiz. Windows/macOS dosya sistemleri
 /// harf duyarsizdir; farkli yazimla ayni dosyayi "ortak degil" sayip silmek yerine MUHAFAZAKAR
 /// davranilir (Linux'ta fazladan koruma zararsizdir).
-fn yol_anahtari(yol: &str) -> String {
+pub(crate) fn yol_anahtari(yol: &str) -> String {
     yol.to_ascii_lowercase()
 }
 
@@ -723,7 +764,7 @@ fn zip_dosya_listesi(zip_yolu: &Path, profil: &str) -> Result<Vec<String>, FlowE
 /// henuz degismedigi icin profil "kurulu" gorunur ve 'Kurulumu onar' eksigi onbellekten
 /// tamamlar; kullanici bunu bilmeli. Tipik sebep: antivirus taramasi ya da acik kalan bir
 /// uygulama dosyayi kilitlemistir (os error 5/32).
-fn silme_hatasi(yol: &str, e: &std::io::Error) -> FlowError {
+pub(crate) fn silme_hatasi(yol: &str, e: &std::io::Error) -> FlowError {
     FlowError::ProfilKaldirma(crate::dil::t_ile("rust.kurulum.silinemedi", &[("yol", &(yol).to_string()), ("hata", &(e).to_string())]))
 }
 
@@ -772,9 +813,19 @@ pub fn remove_profiles(
     let cache = install::cache_dir(install_root);
     let models = install::models_dir(install_root);
 
-    // 1a) KALAN profillerin dosya kumesi (KEEP). Zip eksikse REDDET: ortak dosya bilinemez.
+    // DK (istem 61) madde 1: dosya listesi ÖNCE (`model_listesi` — zip'e gerek yok); liste bilinmiyorsa zip (bugünkü yol); ikisi
+    // de yoksa REDDET (bilinmeyen sınırla silme yok). Yetim adayları (`onceki`) kalan profilde KORUNUR, kaldırılanda silinir.
+    let listeler = crate::model_listesi::oku(install_root);
+    let onceki = |p: &str| listeler.get(p).map(|e| e.onceki.clone()).unwrap_or_default();
+
+    // 1a) KALAN profillerin dosya kumesi (KEEP). Liste de zip de yoksa REDDET: ortak dosya bilinemez.
     let mut keep: std::collections::HashSet<String> = std::collections::HashSet::new();
     for q in &kalan {
+        keep.extend(crate::model_listesi::anahtarlar(&onceki(q)));
+        if let Some(l) = crate::model_listesi::bilinen(install_root, q) {
+            keep.extend(crate::model_listesi::anahtarlar(&l.dosyalar));
+            continue;
+        }
         for (_etiket, zip_yolu) in profil_onbellek_zipleri(manifest, &cache, q)? {
             if !zip_yolu.is_file() {
                 return Err(FlowError::ProfilKaldirma(crate::dil::t_ile("rust.kurulum.kalanOnbellekYok", &[("profil", &(q).to_string()), ("dosya", &(zip_yolu.file_name().and_then(|s| s.to_str()).unwrap_or("paket")).to_string())])));
@@ -791,23 +842,32 @@ pub fn remove_profiles(
     let mut kept_shared = 0usize;
     let mut gorulen: std::collections::HashSet<String> = std::collections::HashSet::new();
     for p in profiles {
+        let liste = crate::model_listesi::bilinen(install_root, p);
+        let mut yollar: Vec<String> = liste.iter().flat_map(|l| l.dosyalar.iter().map(|g| g.yol.clone())).collect();
+        yollar.extend(onceki(p).into_iter().map(|g| g.yol));
         for (_etiket, zip_yolu) in profil_onbellek_zipleri(manifest, &cache, p)? {
             if !zip_yolu.is_file() {
+                if liste.is_some() {
+                    continue; // DK: liste biliniyor → zip gerekmez (saklama kuralı silmiş olabilir)
+                }
                 return Err(FlowError::ProfilKaldirma(crate::dil::t_ile("rust.kurulum.onbellekYok", &[("profil", &(p).to_string()), ("dosya", &(zip_yolu.file_name().and_then(|s| s.to_str()).unwrap_or("paket")).to_string())])));
             }
-            for yol in zip_dosya_listesi(&zip_yolu, p)? {
-                let anahtar = yol_anahtari(&yol);
-                if !gorulen.insert(anahtar.clone()) {
-                    continue; // ayni profil icinde tekrar (parca ustune yazma)
-                }
-                // KEEP CIKARMA: kalan bir profil de tasiyorsa DOKUNMA (ortak model).
-                if keep.contains(&anahtar) {
-                    kept_shared += 1;
-                } else {
-                    silinecek.push(yol);
-                }
+            if liste.is_none() {
+                yollar.extend(zip_dosya_listesi(&zip_yolu, p)?);
             }
             zipler.push(zip_yolu);
+        }
+        for yol in yollar {
+            let anahtar = yol_anahtari(&yol);
+            if !gorulen.insert(anahtar.clone()) {
+                continue; // ayni profil icinde tekrar (parca ustune yazma)
+            }
+            // KEEP CIKARMA: kalan bir profil de tasiyorsa DOKUNMA (ortak model).
+            if keep.contains(&anahtar) {
+                kept_shared += 1;
+            } else {
+                silinecek.push(yol);
+            }
         }
     }
 
@@ -834,21 +894,8 @@ pub fn remove_profiles(
             ebeveynler.insert(e.to_path_buf());
         }
     }
-    // Bos kalan dizinleri buda: derinden yukari, `ai_models/`in KENDISI haric.
-    let mut adaylar: Vec<PathBuf> = ebeveynler.into_iter().collect();
-    adaylar.sort_by_key(|p| std::cmp::Reverse(p.components().count()));
-    for mut d in adaylar {
-        while d.starts_with(&models) && d != models {
-            let bos = fs::read_dir(&d).map(|mut it| it.next().is_none()).unwrap_or(false);
-            if !bos || fs::remove_dir(&d).is_err() {
-                break;
-            }
-            match d.parent() {
-                Some(e) => d = e.to_path_buf(),
-                None => break,
-            }
-        }
-    }
+    // Bos kalan dizinleri buda: derinden yukari, `ai_models/`in KENDISI haric (yetim temizligiyle AYNI kural).
+    crate::model_listesi::bos_dizinleri_buda(&models, ebeveynler);
 
     // 3) Onbellek zip'leri (+ varsa yarim `.part` kalintisi degil — o kurulum alanidir).
     for z in &zipler {
@@ -867,6 +914,7 @@ pub fn remove_profiles(
     for p in profiles {
         install::remove_installed_profile(install_root, p);
         install::remove_model_record(install_root, p);
+        crate::model_listesi::kaldir(install_root, p);
     }
     install::boyut_kaydini_guncelle(install_root);
 
@@ -1497,7 +1545,8 @@ pub fn prefetch_updates(
     // indirip diski doldurabiliyordu ve hata kullanıcıya HİÇ görünmüyordu. Yalnız indirme
     // yapıldığı için `kurulum_da_yapilacak = false` (zip kadar yer yeter, açma yok).
     let koru = cihazin_guncel_paket_adlari(&manifest, install_root, &cache);
-    disk_kapisi(&plan_paketleri(&manifest, &plan), install_root, &cache, on, false, &koru)?;
+    let sil = crate::onbellek::saklama_adaylari(&manifest, install_root);
+    disk_kapisi(&plan_paketleri(&manifest, &plan), install_root, &cache, on, false, &koru, &sil)?;
     if let Some(l) = manifest.layers_for_current_platform() {
         if plan.deps {
             ensure_package(&l.deps, &cache, "deps", on, control)?;
@@ -1573,7 +1622,8 @@ pub fn update_installed(
     // güncelleme sessizce başarısız olur ve ölü önbellek hiç geri kazanılmaz.
     // Burada AÇMA da yapılacak → 2× yer + zaten önbellektekilerin açılımı hesaplanır.
     let koru = cihazin_guncel_paket_adlari(&manifest, install_root, &cache);
-    disk_kapisi(&plan_paketleri(&manifest, &plan), install_root, &cache, on, true, &koru)?;
+    let sil = crate::onbellek::saklama_adaylari(&manifest, install_root);
+    disk_kapisi(&plan_paketleri(&manifest, &plan), install_root, &cache, on, true, &koru, &sil)?;
     let mut extract_budget: u64 = 0;
 
     // ── KATMANLI YOL ────────────────────────────────────────────────────────────────────────
@@ -1706,6 +1756,11 @@ pub fn update_installed(
 /// ASLA yenilemez; AI analizi anlaşılmaz bir hatayla düşer. Gerçek sha YALNIZ tüm parçalar açıldıktan sonra yazılır.
 /// D5.52 (B-10.144): kural eskiden iki döngüde kopya duruyor ve yalnız METİNLE kapılıydı (`if false { … }` mutantı YEŞİL); artık
 /// tek yerde ve açılım ENJEKTE edildiği için birim testleri gerçek `installed_packages.json` ile davranışı ölçer.
+///
+/// DK (istem 61) madde 1–2: profil DOSYA LİSTESİ sha kaydıyla AYNI anda yönetilir (`model_listesi`): açılım başlarken liste
+/// "bilinmiyor" olur ve eski dosyalar yetim adayına taşınır; TÜM parçalar açılınca yeni liste zip girdilerinden üretilir, yetimler
+/// (adaylar − yeni liste − kurulu diğer profillerin kümeleri) silinir, liste + sha yazılır. Yetim silme düşerse (kilitli dosya)
+/// `Err` → sha YAZILMAZ (geri alma semantiği aynı; sonraki açılış yeniden dener, adaylar dosyada kalır).
 fn profil_modelini_ac(
     install_root: &Path,
     name: &str,
@@ -1714,11 +1769,22 @@ fn profil_modelini_ac(
     ac: &mut dyn FnMut(&Path) -> Result<(), FlowError>,
     acildi: &mut dyn FnMut(),
 ) -> Result<(), FlowError> {
+    use crate::model_listesi as ml;
     install::record_model_sha(install_root, name, "");
+    let adaylar = ml::gecersiz_kil(install_root, name);
     for model_zip in zipler {
         ac(model_zip)?;
     }
+    // Liste üretilemezse (güvensiz ad — bkz. `zip_dosya_listesi` notu) "bilinmiyor" kalır ve yetim silinmez.
+    let yeni = ml::zipten_liste(zipler);
+    let diger = yeni.as_ref().and_then(|_| ml::diger_profillerin_kumesi(install_root, name));
+    let yeni_anahtar = ml::anahtarlar(yeni.as_deref().unwrap_or_default());
+    let (kalan, _silinen) = ml::yetimleri_sil(install_root, &adaylar, &yeni_anahtar, diger.as_ref())?;
     acildi();
+    match yeni {
+        Some(dosyalar) => ml::kaydet(install_root, name, gercek_sha, dosyalar, kalan),
+        None => ml::kaydet(install_root, name, "", Vec::new(), kalan),
+    }
     install::record_model_sha(install_root, name, gercek_sha);
     Ok(())
 }
@@ -2682,13 +2748,52 @@ mod tests {
         let mut on = |_: Progress| {};
 
         assert!(
-            disk_kapisi(&gerekli, d.path(), &cache, &mut on, false, &[]).is_ok(),
+            disk_kapisi(&gerekli, d.path(), &cache, &mut on, false, &[], &[]).is_ok(),
             "on-indirme (1x) sigmasi gerekirken reddedildi -> arka plan indirmesi hic calismaz"
         );
         assert!(
-            disk_kapisi(&gerekli, d.path(), &cache, &mut on, true, &[]).is_err(),
+            disk_kapisi(&gerekli, d.path(), &cache, &mut on, true, &[], &[]).is_err(),
             "kurulum (2x) sigmamasi gerekirken kabul edildi -> acilirken disk dolar"
         );
+    }
+
+    /// DK (istem 61) madde 3: yer yetmezse "yetersiz disk" demeden ÖNCE saklama adayları silinir — bu işlemin GEREKLİ paketi HARİÇ;
+    /// silme yetince Ok, yetmezse açık hata; yer varken / ölçülemezken HİÇBİR zip silinmez. Boş alan ENJEKTE (gerçek diske bağlı değil).
+    #[test]
+    #[allow(non_snake_case)]
+    fn DK3_disk_kapisi_yer_yetmezse_ONCE_kurulu_zipleri_siler_GEREKLI_olani_degil() {
+        let d = tempfile::tempdir().unwrap();
+        let cache = d.path().join("cache");
+        fs::create_dir_all(&cache).unwrap();
+        let pkg = crate::Package { url: "https://example.invalid/vet.zip".into(), sha256: "a".repeat(64), size: 100, kind: "zip".into() };
+        let gerekli = vec![(&pkg, "vet".to_string())];
+        let aday = |ad: &str| {
+            let yol = cache.join(ad);
+            fs::write(&yol, vec![0u8; 10]).unwrap();
+            crate::onbellek::Aday { yol, boyut: 10 }
+        };
+        // cihazın güncel paketleri ölü-önbellek temizliğinden korunur (üretimde `cihazin_guncel_paket_adlari`)
+        let koru: Vec<String> = ["base-deps.zip", "base-app.zip"].map(String::from).to_vec();
+        let sil = vec![aday("base-deps.zip"), aday("vet.zip")];
+        // gereken = 2 × 100 + %10 = 220 · base-deps.zip duruyorsa 50 bayt boş (yetmez), silindiyse bol
+        let olc = |_: &Path| Some(if cache.join("base-deps.zip").exists() { 50 } else { 10_000 });
+        let mut olay = 0;
+        let r = disk_kapisi_ile(&gerekli, d.path(), &cache, &mut |p| olay += matches!(p, Progress::Extracting { .. }) as usize, true, &koru, &sil, &olc);
+        assert!(r.is_ok(), "{r:?}");
+        assert!(!cache.join("base-deps.zip").exists(), "yer yetmezken kurulu zip silinmedi");
+        assert!(cache.join("vet.zip").exists(), "bu işlemin GEREKLİ paketi silindi (2× yer isterdi)");
+        assert_eq!(olay, 1, "silme bildirilmedi / iki kez bildirildi");
+        // silme de yetmezse açık "yetersiz disk"
+        let sil = vec![aday("base-app.zip")];
+        let r = disk_kapisi_ile(&gerekli, d.path(), &cache, &mut |_| {}, true, &koru, &sil, &|_| Some(50));
+        assert!(matches!(r, Err(FlowError::Io(_))), "{r:?}");
+        assert!(!cache.join("base-app.zip").exists());
+        // yer yeterliyse ya da ölçülemiyorsa HİÇBİR zip silinmez
+        let sil = vec![aday("base-app.zip")];
+        for olcum in [Some(u64::MAX), None] {
+            assert!(disk_kapisi_ile(&gerekli, d.path(), &cache, &mut |_| {}, true, &koru, &sil, &|_| olcum).is_ok());
+            assert!(cache.join("base-app.zip").exists(), "{olcum:?}: yer varken zip silindi");
+        }
     }
 
     /// Ölü önbellek temizliği kurulum akışında GERÇEKTEN çalışıyor mu (yer açmanın en ucuz yolu).
@@ -4371,7 +4476,12 @@ mod kp2_testleri {
         let pkg = ens_paket(b"x");
         let durum = EnsDurum::yeni();
         let r = ens_kos(&pkg, d.path(), &durum, &surdur, &|_, _| Err(kopma()));
-        assert!(matches!(r, Err(FlowError::Net(net::NetError::Transport(_)))), "{r:?}");
+        // DK (istem 61) madde 3: denemeler tükenince ağ hatası EYLEM söyleyen metne sarılır (kaynak hata korunur), geçici sayılır.
+        let e = r.expect_err("geçici hatada başarı");
+        assert!(matches!(&e, FlowError::IndirmeGerekli { paket, kaynak: net::NetError::Transport(_) } if paket == "base"), "{e:?}");
+        let m = e.to_string();
+        assert!(m.contains("İnternete bağlanıp yeniden deneyin") || m.contains("Connect to the internet and try again"), "{m}");
+        assert!(!hata_deterministik_mi(&e), "internet yokluğu geri alma döngü kırıcısına sayıldı");
         assert_eq!(durum.cagri.get(), 6, "geçici hatada deneme sayısı 6 değil");
         let durum = EnsDurum::yeni();
         let r = ens_kos(&pkg, d.path(), &durum, &surdur, &|_, _| Err(net::NetError::HttpStatus { status: 404, url: ENS_URL.into() }));

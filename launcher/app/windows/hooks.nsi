@@ -345,6 +345,9 @@ LangString PEMF_yukseltmeKorunuyor 1033 "PEMF: upgrade — downloaded models and
     ; GK · güncelleme onayı kaydı (Y253 / Y254; core/src/guncelleme_onayi.rs) + atomik yazımın geçici dosyası.
     Delete "$INSTDIR\guncelleme_onayi.json"
     Delete "$INSTDIR\guncelleme_onayi.json.tmp"
+    ; DK (istem 61): profil dosya listeleri (core/src/model_listesi.rs) + atomik yazımın geçici dosyası.
+    Delete "$INSTDIR\model_listeleri.json"
+    Delete "$INSTDIR\model_listeleri.json.yaziliyor"
     Delete "$INSTDIR\backend.port"
     ; DENETİM 2026-08-06: "Beni hatırla" oturumu (DPAPI ile şifreli Supabase access+refresh
     ; jetonu) bu denetimde eklendi ve listeye ALINMAMIŞTI. İki sonucu vardı: (1) özyinelemesiz

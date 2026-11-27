@@ -31,7 +31,9 @@ _CI = _KOK / ".github" / "workflows" / "tests.yml"
 # KP-6 D6: `apply_runtime_update` Tauri komut kabuğu S (gövdesi `apply_runtime_update_ile` K; güvenlik listesinde GÖVDE) → 60.
 # KP-6 D7: `apply_self_update` Tauri komut kabuğu S (gövdesi `apply_self_update_ile` K; güvenlik listesinde GÖVDE) → 61.
 # KP-7 A2 (madde 2): `auth_status` / `auth_login` / `auth_logout` Tauri komut kabukları S (gövdeleri `auth_*_ile` K) → 64.
-BEKLENEN_S = 64
+BEKLENEN_S = (
+    68  # DK (istem 61) madde 4: +4 İNCE kabuk (depolama_ozeti / onbellegi_temizle + *_blocking; gövdeler `*_ile` K)
+)
 _FN = re.compile(r"^(?:pub(?:\([^)]*\))? )?(?:async )?fn (\w+)")
 
 

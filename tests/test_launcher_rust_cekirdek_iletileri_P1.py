@@ -94,7 +94,10 @@ ESKI_TR = {
     "rust.kurulum.kalanOnbellekYok": "Kalan profil '{{profil}}' için önbellekte {{dosya}} yok — ortak dosyalar güvenle hesaplanamaz. 'Kurulumu onar' sonrası tekrar deneyin.",
     "rust.kurulum.katmanEksikDonuldu": "yeni uygulama katmanı eksik — eski sürüme dönüldü",
     "rust.kurulum.katmanEksikGeriAlinamadi": "yeni uygulama katmanı eksik ve GERİ ALINAMADI (yedek yok) — cihaz doğrulanmamış sürümde; 'Onar' ile yeniden kurun",
-    "rust.kurulum.kayitOkunamadi": "Kurulu profil kaydı okunamadı ama diskte model verisi VAR — hangi profillerin onarılacağı bilinmiyor. Profilleri yeniden seçip kurun (indirilenler önbellekten gelir, yeniden İNMEZ).",
+    # DK (istem 61) madde 3 · TR DEĞİŞTİ (bilinçli, ORTAK §1 b): zip saklama kuralı önbelleği boşaltabildiği için "yeniden İNMEZ" sözü yanıltıcıydı.
+    "rust.kurulum.kayitOkunamadi": "Kurulu profil kaydı okunamadı ama diskte model verisi VAR — hangi profillerin onarılacağı bilinmiyor. Profilleri yeniden seçip kurun (önbellekte duran paketler yeniden inmez; önbellek temizlendiyse indirilir — internet gerekir).",
+    # DK (istem 61) madde 3: YENİ `thiserror` iletisi (FlowError::IndirmeGerekli) — taşıma literali değil, eylem söyleyen yeni metin.
+    "rust.kurulum.indirmeGerekliInternetYok": "{{paket}} paketinin indirilmesi gerekiyor ama indirilemedi ({{hata}}). İnternete bağlanıp yeniden deneyin.",
     "rust.kurulum.onbellekBozuk": "{{profil}} için önbellekteki {{dosya}} bozuk ({{hata}}) — 'Kurulumu onar' sonrası tekrar deneyin",
     "rust.kurulum.onbellekOkunamadi": "{{profil}} için önbellekteki {{dosya}} okunamadı ({{hata}}) — 'Kurulumu onar' sonrası tekrar deneyin",
     "rust.kurulum.onbellekYok": "{{profil}} için önbellekte {{dosya}} yok — 'Kurulumu onar' sonrası tekrar deneyin",

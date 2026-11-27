@@ -426,6 +426,9 @@ trait KomutOrtami: Clone + Send + Sync + 'static {
     ) -> Result<(std::process::Child, String, u16), flow::FlowError>;
     /// Açık uygulama penceresini yeni arayüzle yenile (üretim: `uygulama_penceresini_yenile`).
     fn uygulama_penceresini_yenile(&self, port: u16) -> bool;
+    /// DK (istem 61) madde 3: önbellek zip saklama kuralı — profil kurulumu / onarım başarıyla bitince ve sağlık kapısı geçince
+    /// (üretim: `onbellek::zip_saklamasini_uygula` — gerçek disk ölçümü; kural ve eşik çekirdekte testli).
+    fn zip_saklamasi(&self, manifest_raw: &str, root: &std::path::Path);
     /// Başlatıcı kurucusunu indir (üretim: `net::download_to_file` — sha / boyut / host denetimli, duraklat / iptal kablolu).
     fn kurucu_indir(
         &self,
@@ -830,7 +833,8 @@ async fn install_and_launch_ile<O: KomutOrtami>(
             _ => net::Control::Continue,
         };
         match ortam2.profilleri_kur(&manifest_raw, &profiles, &root2, &mut on, &control) {
-            Ok(()) => {}
+            // DK madde 3: profil kurulumu bitti → zip saklama kuralı (kilit hâlâ bizde; yer darsa kurulu zip'ler silinir).
+            Ok(()) => ortam2.zip_saklamasi(&manifest_raw, &root2),
             Err(flow::FlowError::Net(net::NetError::Paused)) => return Ok(InstallOutcome::Paused),
             Err(flow::FlowError::Net(net::NetError::Cancelled)) => return Ok(InstallOutcome::Cancelled),
             // #109: açma da iptal edilebilir. Bu bir HATA değil kullanıcı kararıdır — aynı
@@ -1054,7 +1058,7 @@ async fn repair_ile<O: KomutOrtami>(
             _ => net::Control::Continue,
         };
         match ortam2.onar(&manifest_raw, &root2, &mut on, &control) {
-            Ok(()) => {}
+            Ok(()) => ortam2.zip_saklamasi(&manifest_raw, &root2), // DK madde 3 (bkz. kurulum)
             Err(flow::FlowError::Net(net::NetError::Paused)) => return Ok(InstallOutcome::Paused),
             Err(flow::FlowError::Net(net::NetError::Cancelled)) => return Ok(InstallOutcome::Cancelled),
             // #109: açma da iptal edilebilir. Bu bir HATA değil kullanıcı kararıdır — aynı
@@ -1200,6 +1204,9 @@ fn check_runtime_update_ile(root: &std::path::Path, manifest_raw: String) -> Res
     // Kaydı olmayan ESKİ kurulumlarda profil sha'larını önce benimse — yoksa üç profil birden
     // (~2,2 GB) boşuna iner. Base bilerek kapsam dışı: o gerçekten değişmiştir.
     let _ = flow::adopt_unknown_models(&manifest_raw, &root);
+    // DK (istem 61) madde 1 GÖÇ: listesi olmayan eski kurulumda profil dosya listesi zip'ten (yalnız zip sha'sı kayıtla tutarsa) —
+    // güncelleme zip'i üzerine yazmadan ÖNCE (yetim temizliği eski listeye dayanır). Bu gövde zaten arka plan iş parçacığında.
+    pemf_launcher_core::model_listesi::listeleri_gocla(&manifest_raw, &root);
     let plan = flow::pending_updates(&manifest_raw, &root).map_err(|e| e.to_string())?;
     Ok(plan_to_json(&plan))
 }
@@ -1410,6 +1417,8 @@ async fn apply_runtime_update_ile<O: KomutOrtami>(
             }
         };
         if !geri.bir_sey_yapildi() {
+            // DK madde 3: katman değişmedi ama PROFİL güncellenmiş olabilir (sağlık kapısı yok) → saklama kuralı burada.
+            ortam2.zip_saklamasi(&manifest_raw, &root2);
             return Ok(GuncellemeSonucu::DegisiklikYok);
         }
         // Bu süreç onaydan SONRA da çalışmaya devam eder → kimliği eski kayıttan değil, onaylanacak paketten
@@ -1456,6 +1465,8 @@ async fn apply_runtime_update_ile<O: KomutOrtami>(
                     return Ok(firmware_uyumsuz_geri_al(child, port, &root2, &manifest_raw, &geri, bellek2.clone()));
                 }
                 flow::guncellemeyi_onayla(&root2, &geri);
+                // DK madde 3: sağlık kapısı GEÇTİ, kayıt yeni sha'yı taşıyor → katman zip'leri artık "kurulu" (saklama kuralı).
+                ortam2.zip_saklamasi(&manifest_raw, &root2);
                 // C2: gerçekten çalıştı → döngü-kırıcı sayacı sıfırla (bir sonraki gerçek
                 // güncelleme eski başarısızlıkların kalıntısına takılmasın).
                 install::clear_runtime_attempt(&root2);
@@ -2293,6 +2304,17 @@ fn yedek_hedefi_durumu_ile(root: &std::path::Path) -> serde_json::Value {
     })
 }
 
+/// DK (istem 61) madde 4: `depolama_ozeti_blocking`'in gövdesi — kök ENJEKTE. Bayt olarak (arayüz biçimler).
+fn depolama_ozeti_ile(root: &std::path::Path) -> serde_json::Value {
+    serde_json::to_value(pemf_launcher_core::onbellek::depolama_ozeti(root)).unwrap_or(serde_json::Value::Null)
+}
+
+/// DK madde 4: `onbellegi_temizle_blocking`'in gövdesi — kök ENJEKTE. Kilit / manifest hatası metin olarak döner (arayüz gösterir).
+fn onbellegi_temizle_ile(root: &std::path::Path, manifest_raw: &str) -> Result<serde_json::Value, String> {
+    let r = pemf_launcher_core::onbellek::onbellegi_temizle(manifest_raw, root)?;
+    Ok(serde_json::json!({ "silinen": r.silinen_bayt, "ozet": depolama_ozeti_ile(root) }))
+}
+
 /// Klasör seçicinin (PowerShell + WinForms) çıktısını yorumla — SAF, tablo-testli.
 ///
 /// 🔴 DENETİM 2026-09-06 (bulgu #3): boş stdout KOŞULSUZ "iptal" sayılıyordu; `o.status` hiç
@@ -2430,6 +2452,7 @@ mod tests {
             "fetch_profiles", "firewall_durumu", "firewall_kurali_ekle", "yedek_hedefi_durumu", "yedek_hedefi_sec",
             "detect_environment", "check_runtime_update", "discard_pending", "kaldirma_veri_konumu",
             "paylasim_durumu", "paylasim_kur",
+            "depolama_ozeti", "onbellegi_temizle", // DK (istem 61): GB'lık ağaç dolaşır / zip siler
         ] {
             let bas = soy.find(&format!("async fn {ad}(")).unwrap_or_else(|| panic!("{ad} async DEĞİL"));
             let govde = &soy[bas..bas + soy[bas..].find("\n}\n").expect("gövde sonu")];
@@ -5695,6 +5718,9 @@ Connection: close
         basilan: Arc<Mutex<Option<(Arc<AtomicU8>, u8)>>>,
         /// YS3 d · B12: Başlat'ın söküm bekleme azamisi (None → 5 sn).
         sokum_azami: Option<std::time::Duration>,
+        /// DK (istem 61) madde 3: zip saklama kuralının çağrıldığı an — AYRI kayıt (mevcut `iz` sıra iddiaları değişmesin): her çağrıda
+        /// o anki `iz` uzunluğu (hangi adımdan SONRA çağrıldığı) + kilit tutuluyor muydu.
+        saklama: Arc<Mutex<Vec<(usize, bool)>>>,
     }
 
     impl Kp6Ortam {
@@ -5881,6 +5907,10 @@ Connection: close
         fn uygulama_penceresini_yenile(&self, port: u16) -> bool {
             self.yaz(format!("yenile:{port}"));
             true
+        }
+        fn zip_saklamasi(&self, _m: &str, root: &std::path::Path) {
+            let kilitli = install::kurulum_kilidi_al(root).is_err();
+            self.saklama.lock().unwrap().push((self.iz.lock().unwrap().len(), kilitli));
         }
         fn kurucu_indir(
             &self,
@@ -6639,6 +6669,85 @@ Connection: close
         let e = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m.clone())).unwrap_err();
         assert!(e.contains("KP6 model kilitli"), "{e}");
         assert_eq!(install::read_runtime_attempt(&kok), Some((format!("base:{sha}"), 1)), "DETERMİNİSTİK hata sayılmadı (C2 iç yol)");
+        let _ = std::fs::remove_dir_all(&kok);
+    }
+
+    /// KRİTİK · DK (istem 61) madde 3: zip saklama kuralı YALNIZ başarıda koşar — profil kurulumu / onarım bittikten SONRA (backend
+    /// başlatılmadan, kilit TUTULURKEN) · güncellemede sağlık kapısı ONAYINDAN sonra ya da katman değişmediyse (profil güncellenmiş
+    /// olabilir) · hata / duraklat / iptal / geri almada HİÇ. (Kural ve eşik çekirdekte: `onbellek::tests`.)
+    #[cfg(windows)]
+    #[test]
+    #[allow(non_snake_case)]
+    fn KRITIK_DK3_zip_saklamasi_YALNIZ_basarida_ve_ONAYDAN_sonra() {
+        let _k = KP5_B1_KILIT.lock().unwrap_or_else(|e| e.into_inner());
+        let st = AppState::default();
+        let kok = kp6_kok("dk3_kur");
+        let o = Kp6Ortam::default();
+        tauri::async_runtime::block_on(install_and_launch_ile(&o, &st, kok.clone(), kp6_bos_manifest(), vec!["vet".into()])).unwrap();
+        // iz: durdur · kur · ilerleme → SAKLAMA (3) → baslat …
+        assert_eq!(*o.saklama.lock().unwrap(), vec![(3, true)], "kurulum: saklama yeri / kilit — {:?}", o.izler());
+        let o = Kp6Ortam::default();
+        tauri::async_runtime::block_on(repair_ile(&o, &st, kok.clone(), kp6_bos_manifest())).unwrap();
+        // iz: calisan? · durdur · onar · ilerleme → SAKLAMA (4)
+        assert_eq!(*o.saklama.lock().unwrap(), vec![(4, true)], "onarım: {:?}", o.izler());
+        for hata in [flow::FlowError::Net(net::NetError::Paused), flow::FlowError::Io(std::io::Error::other("KP6 disk dolu"))] {
+            let o = Kp6Ortam::default();
+            *o.kur_hata.lock().unwrap() = Some(hata);
+            let _ = tauri::async_runtime::block_on(install_and_launch_ile(&o, &st, kok.clone(), kp6_bos_manifest(), vec!["vet".into()]));
+            assert!(o.saklama.lock().unwrap().is_empty(), "yarım / hatalı kurulumda saklama koştu");
+        }
+        let o = Kp6Ortam::default();
+        *o.onar_hata.lock().unwrap() = Some(flow::FlowError::Net(net::NetError::Cancelled));
+        let _ = tauri::async_runtime::block_on(repair_ile(&o, &st, kok.clone(), kp6_bos_manifest()));
+        assert!(o.saklama.lock().unwrap().is_empty(), "iptal edilen onarımda saklama koştu");
+        let _ = std::fs::remove_dir_all(&kok);
+        // güncelleme: katman değişmedi → SAKLAMA · sağlık kapısı düştü (geri alma) → YOK
+        let (kok, m) = kp6_guncelleme_koku("dk3_gunc", &"9".repeat(64));
+        let o = Kp6Ortam::default();
+        *o.guncelle_sonuc.lock().unwrap() = Some(Ok(flow::GeriAlmaBilgisi::default()));
+        tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m.clone())).unwrap();
+        // iz: kapi? · durdur · guncelle · ilerleme → SAKLAMA (4)
+        assert_eq!(*o.saklama.lock().unwrap(), vec![(4, true)], "değişiklik yok: {:?}", o.izler());
+        let o = Kp6Ortam { kimlikli_hata: true, ..Default::default() };
+        let r = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m)).unwrap();
+        assert_eq!(r["status"], "rolled_back");
+        assert!(o.saklama.lock().unwrap().is_empty(), "geri alınan güncellemede saklama koştu");
+        let _ = std::fs::remove_dir_all(&kok);
+        // sağlık kapısı GEÇTİ → ONAY → SAKLAMA (5) → devir …
+        let (kok, m) = kp6_guncelleme_koku("dk3_onay", &"f".repeat(64));
+        let (port, kapat, _y, h) =
+            kp5_yanitlayan(|yol, _| if yol == "/api/health" { r#"{"dbReady":true,"firmwareGuncelleme":{"kontrol_edildi":true}}"#.into() } else { "{}".into() });
+        let o = Kp6Ortam::default();
+        *o.kimlikli.lock().unwrap() = Some((kp6_kisa_cocuk(), port));
+        *o.guncelle_sonuc.lock().unwrap() = Some(Ok(flow::GeriAlmaBilgisi { tam_takas: true, app_sha: "a".repeat(64), ..Default::default() }));
+        let r = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m)).unwrap();
+        kapat.store(true, Ordering::SeqCst);
+        let _ = h.join();
+        assert_eq!(r["status"], "ready", "{r}");
+        assert_eq!(*o.saklama.lock().unwrap(), vec![(5, true)], "onay: {:?}", o.izler());
+        assert!(!install::runtime_old_dir(&kok).exists(), "ÖN KOŞUL: onay yapılmadı");
+        let _ = std::fs::remove_dir_all(&kok);
+    }
+
+    /// DK (istem 61) madde 4: "Depolama" satırının ve "Önbelleği temizle"nin komut gövdeleri — kök ENJEKTE; kilitliyken reddeder.
+    #[test]
+    #[allow(non_snake_case)]
+    fn DK4_depolama_ozeti_ve_onbellegi_temizle_govdeleri() {
+        let kok = kp6_kok("dk4");
+        for (p, n) in [("runtime/PEMF_Backend/x.exe", 3usize), ("ai_models/vet/m.onnx", 5), ("cache/eski.zip", 7)] {
+            let y = kok.join(p);
+            std::fs::create_dir_all(y.parent().unwrap()).unwrap();
+            std::fs::write(y, vec![0u8; n]).unwrap();
+        }
+        assert_eq!(depolama_ozeti_ile(&kok), serde_json::json!({ "uygulama": 3, "modeller": 5, "onbellek": 7 }));
+        {
+            let _kilit = install::kurulum_kilidi_al(&kok).unwrap();
+            assert!(onbellegi_temizle_ile(&kok, &kp6_bos_manifest()).is_err(), "kurulum kilidi doluyken temizlendi");
+        }
+        assert!(onbellegi_temizle_ile(&kok, "{bozuk").is_err());
+        let r = onbellegi_temizle_ile(&kok, &kp6_bos_manifest()).unwrap();
+        // boş manifest: kurulu paket yok, koruma listesi boş → ölü temizliği "bilmiyoruz" der, HİÇBİR şey silinmez
+        assert_eq!(r, serde_json::json!({ "silinen": 0, "ozet": { "uygulama": 3, "modeller": 5, "onbellek": 7 } }));
         let _ = std::fs::remove_dir_all(&kok);
     }
 

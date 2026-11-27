@@ -627,6 +627,21 @@ async fn yedek_hedefi_durumu() -> serde_json::Value {
     tauri::async_runtime::spawn_blocking(yedek_hedefi_durumu_blocking).await.unwrap_or(serde_json::Value::Null)
 }
 
+/// DK (istem 61) madde 4: "Depolama" satırı — uygulama / modeller / indirme önbelleği boyutu. GB'lık ağaç dolaşılır → ayrı iş
+/// parçacığı (senkron komut pencereyi dondurur). Görev çökerse `null` (arayüz satırı göstermez).
+#[tauri::command]
+async fn depolama_ozeti() -> serde_json::Value {
+    tauri::async_runtime::spawn_blocking(depolama_ozeti_blocking).await.unwrap_or(serde_json::Value::Null)
+}
+
+/// DK madde 4: "Önbelleği temizle" — kurulum kilidiyle (kurulum / güncelleme sürerken reddeder), ayrı iş parçacığında.
+#[tauri::command]
+async fn onbellegi_temizle(manifest_raw: String) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(move || onbellegi_temizle_blocking(manifest_raw))
+        .await
+        .map_err(|e| pemf_launcher_core::dil::t_ile("rust.hata.onbellekTemizlikCoktu", &[("e", &e.to_string())]))?
+}
+
 /// LN L7 · D2.33 / D2.76: kaldırma diyaloğunun gösterdiği KORUNAN hasta verisi konumu — launcher'ın backend'e verdiği kök
 /// (`veri_koku.txt`); kayıt yoksa makine-geneli kök VARSA o, yoksa `%APPDATA%\PEMF_GUI`. Öteki aday da diskteyse `diger`
 /// (eski sürümün / başka Windows hesabının kayıtları). Eskiden arayüz sabit `%APPDATA%\PEMF_GUI` diyordu — makine-geneli kökte
@@ -738,6 +753,8 @@ fn main() {
             firewall_durumu,
             yedek_hedefi_durumu,
             yedek_hedefi_sec,
+            depolama_ozeti,
+            onbellegi_temizle,
             kaldirma_veri_konumu,
             firewall_kurali_ekle,
             paylasim_durumu,
@@ -1079,6 +1096,9 @@ impl KomutOrtami for tauri::AppHandle {
     fn uygulama_penceresini_yenile(&self, port: u16) -> bool {
         uygulama_penceresini_yenile(self, port)
     }
+    fn zip_saklamasi(&self, manifest_raw: &str, root: &std::path::Path) {
+        pemf_launcher_core::onbellek::zip_saklamasini_uygula(manifest_raw, root);
+    }
     fn kurucu_indir(
         &self,
         url: &str,
@@ -1252,4 +1272,12 @@ fn kaldirma_veri_konumu_blocking() -> serde_json::Value {
 
 fn yedek_hedefi_durumu_blocking() -> serde_json::Value {
     yedek_hedefi_durumu_ile(&install::default_install_root(&home_dir()))
+}
+
+fn depolama_ozeti_blocking() -> serde_json::Value {
+    depolama_ozeti_ile(&install::default_install_root(&home_dir()))
+}
+
+fn onbellegi_temizle_blocking(manifest_raw: String) -> Result<serde_json::Value, String> {
+    onbellegi_temizle_ile(&install::default_install_root(&home_dir()), &manifest_raw)
 }

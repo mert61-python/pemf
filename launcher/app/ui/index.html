@@ -194,6 +194,10 @@
       .btn .icon { width: 19px; height: 19px; color: #04211d; }
 
       .subactions { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; margin-top: 22px; }
+      /* DK (istem 61) madde 4: DEPOLAMA satırı — ikincil bilgi, hazır ekranının altında. */
+      .storage { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; align-items: center; margin-top: 14px;
+        font-size: 12px; color: var(--muted2); font-variant-numeric: tabular-nums; }
+      .storage .storage-title { font-weight: 700; color: var(--muted); }
       .link {
         display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted);
         padding: 6px 4px; border-radius: 8px;
@@ -636,6 +640,12 @@
               <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
               <span id="t-uninstall">Uygulamayı kaldır</span>
             </button>
+          </div>
+          <!-- DK (istem 61) madde 4: DEPOLAMA — boyutlar ARKA PLANDA hesaplanır (`depolama_ozeti`); "Önbelleği temizle" onaylı + kilitli. -->
+          <div class="storage" id="storage" hidden>
+            <span class="storage-title" id="t-storage"></span>
+            <span id="st-app"></span><span id="st-models"></span><span id="st-cache"></span>
+            <button class="link" id="btn-cache-clear"><span id="t-cache-clear"></span></button>
           </div>
         </section>
 
@@ -1556,6 +1566,7 @@
         // (2026-08-06'da `t-start` için yazılan o düzeltme fiilen ÖLÜYDÜ; ölçüldü).
         $("t-start").textContent = startEtiketi(x); $("t-change").textContent = x.change;
         $("t-repair").textContent = x.repair; $("t-uninstall").textContent = x.uninstall;
+        if (typeof depolamaCiz === "function") depolamaCiz(); // DK madde 4: dil değişince satır backend'e sormadan yeniden çizilir
         $("t-foot-support").textContent = x.footSupport;
         $("t-about-title").textContent = x.aboutTitle; $("t-about-body").textContent = x.aboutBody;
         $("t-about-ver").textContent = x.aboutVer; $("t-about-plat").textContent = x.aboutPlat;
@@ -1764,6 +1775,38 @@
           chip.appendChild(s);
           box.appendChild(chip);
         }
+        depolamaYenile(); // DK madde 4: hazır ekranı her çizildiğinde (kurulum / onarım / güncelleme / kaldırma sonrası)
+      }
+
+      // ---------- DEPOLAMA (DK · istem 61 madde 4) ----------
+      // Boyut hesabı ARKA PLANDA: `depolama_ozeti` async + spawn_blocking (GB'lık ağaç; senkron komut pencereyi dondurur —
+      // hafıza "Tauri senkron komut"). Temizlik kurulum / onarım / güncelleme sürerken YAPILMAZ: düğme `busy`de devre dışı,
+      // tıklamada yeniden denetlenir ve çekirdek ayrıca KURULUM KİLİDİNİ alır (başka pencere kuruyorsa metinle reddeder).
+      let depolamaSon = null;
+      function depolamaCiz() {
+        const x = t(), d = depolamaSon;
+        $("t-storage").textContent = x.storageTitle;
+        $("t-cache-clear").textContent = x.cacheClear;
+        $("storage").hidden = !d;
+        if (!d) return;
+        $("st-app").textContent = tf("storageApp", { boyut: fmtBytes(d.uygulama) });
+        $("st-models").textContent = tf("storageModels", { boyut: fmtBytes(d.modeller) });
+        $("st-cache").textContent = tf("storageCache", { boyut: fmtBytes(d.onbellek) });
+        $("btn-cache-clear").disabled = busy || !manifestRaw || !(d.onbellek > 0);
+      }
+      async function depolamaYenile() {
+        try { depolamaSon = await invoke("depolama_ozeti"); } catch (_) { depolamaSon = null; }
+        depolamaCiz();
+      }
+      async function onbellegiTemizle() {
+        if (busy || !manifestRaw) return;
+        busy = true; $("btn-cache-clear").disabled = true; clearErr();
+        try {
+          const r = await invoke("onbellegi_temizle", { manifestRaw });
+          if (r && r.ozet) depolamaSon = r.ozet;
+          notice(r && r.silinen > 0 ? tf("cacheCleared", { boyut: fmtBytes(r.silinen) }) : t().cacheNothing);
+        } catch (e) { fail(e); }
+        finally { busy = false; depolamaCiz(); }
       }
 
       // ---------- progress events ----------
@@ -2124,6 +2167,11 @@
       $("btn-sel-cancel").onclick = () => { $("sel-back-wrap").hidden = true; show("s-ready"); };
 
       $("btn-repair").onclick = () => askConfirm(t().repairTitle, t().repairBody, doRepair);
+      // DK madde 4: onay metni "onarım için internet gerekir" der; güvenli varsayılan "Vazgeç".
+      $("btn-cache-clear").onclick = () => {
+        if (busy || !manifestRaw) return;
+        askConfirm(t().cacheClearTitle, t().cacheClearBody, onbellegiTemizle, { yesLabel: t().cacheClear, danger: true });
+      };
 
       // LN L7 · D2.33 / D2.76: KORUNAN hasta verisinin GERÇEK konumu launcher'dan (backend'e verdiği kök) — eskiden sabit
       // "%APPDATA%\PEMF_GUI" yazıyordu; makine-geneli kökte (%PROGRAMDATA%\PEMF_System\PEMF_GUI) yanlış klasör. Komut düşerse iki

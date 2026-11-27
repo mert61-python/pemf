@@ -32,27 +32,34 @@ use std::path::{Path, PathBuf};
 const PAY_YUZDE: u64 = 10;
 
 /// Verilen yolun bulunduğu birimdeki boş bayt. Ölçülemezse `None` (çağıran ENGELLEMEZ).
-#[cfg(windows)]
 pub fn bos_alan(yol: &Path) -> Option<u64> {
+    bos_ve_toplam(yol).map(|(bos, _)| bos)
+}
+
+/// DK (istem 61) madde 3: birimin (boş, toplam) baytı — önbellek zip saklama kuralı boş alanı ORANLA da ölçer.
+/// Ölçülemezse `None` (çağıran zip'leri TUTAR — bilinmeyen diskte silme yok).
+#[cfg(windows)]
+pub fn bos_ve_toplam(yol: &Path) -> Option<(u64, u64)> {
     use std::os::windows::ffi::OsStrExt;
     // Yol henüz yoksa en yakın VAR OLAN atasını sor — kurulum kökü ilk kurulumda yoktur.
     let hedef = mevcut_ata(yol)?;
     let mut geniş: Vec<u16> = hedef.as_os_str().encode_wide().collect();
     geniş.push(0);
     let mut serbest: u64 = 0;
+    let mut toplam: u64 = 0;
     let ok = unsafe {
         windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW(
             geniş.as_ptr(),
             &mut serbest,
-            std::ptr::null_mut(),
+            &mut toplam,
             std::ptr::null_mut(),
         )
     };
-    if ok == 0 { None } else { Some(serbest) }
+    if ok == 0 { None } else { Some((serbest, toplam)) }
 }
 
 #[cfg(not(windows))]
-pub fn bos_alan(yol: &Path) -> Option<u64> {
+pub fn bos_ve_toplam(yol: &Path) -> Option<(u64, u64)> {
     use std::os::unix::ffi::OsStrExt;
     let hedef = mevcut_ata(yol)?;
     let mut c_yol: Vec<u8> = hedef.as_os_str().as_bytes().to_vec();
@@ -64,7 +71,24 @@ pub fn bos_alan(yol: &Path) -> Option<u64> {
             return None;
         }
         // Ayrıcalıksız kullanıcıya AÇIK olan blok sayısı (`bavail`), toplam boş (`bfree`) değil.
-        Some((st.f_bavail as u64).saturating_mul(st.f_frsize as u64))
+        Some((
+            (st.f_bavail as u64).saturating_mul(st.f_frsize as u64),
+            (st.f_blocks as u64).saturating_mul(st.f_frsize as u64),
+        ))
+    }
+}
+
+/// DK madde 3: önbellek zip saklama EŞİĞİ — kurulum birimindeki boş alan (zip'ler sayılmadan) bunun ALTINDAYSA kurulu
+/// paketlerin zip'leri silinir; üstündeyse internetsiz onarım için TUTULUR. Tek sabit (koordinatör önerisi; sahip değiştirebilir).
+pub const ZIP_SAKLAMA_ESIK_BAYT: u64 = 20 * 1024 * 1024 * 1024;
+/// … ya da boş alan birimin bu yüzdesinin altındaysa (küçük eMMC'de 20 GB'ın kendisi diskin yarısı olabilir — oran da bakılır).
+pub const ZIP_SAKLAMA_ESIK_YUZDE: u64 = 15;
+
+/// Saklama kuralı: `true` = zip'leri SİL (yer dar), `false` = TUT. Ölçülemeyen alan (`None`) → TUT.
+pub fn zip_silinmeli_mi(olcum: Option<(u64, u64)>) -> bool {
+    match olcum {
+        Some((bos, toplam)) => bos < ZIP_SAKLAMA_ESIK_BAYT || (bos as u128) * 100 < (toplam as u128) * ZIP_SAKLAMA_ESIK_YUZDE as u128,
+        None => false,
     }
 }
 
@@ -148,6 +172,31 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let b = bos_alan(d.path()).expect("bu platformda bos alan okunabilmeli");
         assert!(b > 0, "bos alan 0 olamaz");
+    }
+
+    #[test]
+    #[allow(non_snake_case)]
+    fn DK3_bos_ve_toplam_tutarli() {
+        let d = tempfile::tempdir().unwrap();
+        let (bos, toplam) = bos_ve_toplam(d.path()).expect("bu platformda alan okunabilmeli");
+        assert!(toplam > 0 && bos <= toplam, "boş {bos} > toplam {toplam}");
+        assert!(bos_ve_toplam(Path::new("\0gecersiz")).is_none());
+    }
+
+    /// DK madde 3: eşik kuralı — 20 GB ve %15 İKİ sınır (biri yeter), ölçülemeyen alan TUTAR. Sınırlar tam değerde sınanır.
+    #[test]
+    #[allow(non_snake_case)]
+    fn DK3_zip_saklama_esigi_iki_sinir_ve_olculemeyen_TUTAR() {
+        let gb = 1024u64 * 1024 * 1024;
+        let t = 1000 * gb; // büyük disk: oran sınırı 150 GB
+        assert!(zip_silinmeli_mi(Some((19 * gb, t))), "20 GB altı silinmedi");
+        assert!(zip_silinmeli_mi(Some((149 * gb, t))), "%15 altı silinmedi");
+        assert!(!zip_silinmeli_mi(Some((150 * gb, t))), "tam %15'te silindi (sınır dahil değil)");
+        let k = 100 * gb; // küçük disk: oran sınırı 15 GB < 20 GB → mutlak sınır belirler
+        assert!(zip_silinmeli_mi(Some((ZIP_SAKLAMA_ESIK_BAYT - 1, k))));
+        assert!(!zip_silinmeli_mi(Some((ZIP_SAKLAMA_ESIK_BAYT, k))), "tam 20 GB'ta silindi (sınır dahil değil)");
+        assert!(!zip_silinmeli_mi(None), "ölçülemeyen diskte silindi");
+        assert_eq!((ZIP_SAKLAMA_ESIK_BAYT, ZIP_SAKLAMA_ESIK_YUZDE), (20 * gb, 15), "eşik sabiti değişti — sahip kararıyla güncelle");
     }
 
     #[test]

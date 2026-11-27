@@ -366,7 +366,7 @@
    "aciklama": "launcher Rust iletileri — çekirdek (launcher/core)",
    "durum": "tamam",
    "metin": 139,
-   "dosyaSayisi": 17
+   "dosyaSayisi": 19
   },
   {
    "ad": "launcher-11d-nsis",
@@ -11657,6 +11657,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "launcher/core/src/model_listesi.rs": {
+   "yuzey": "launcher",
+   "grup": "launcher-11c-rust-cekirdek",
+   "sira": 11,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DK (istem 61) madde 1–2: profil dosya listesi + yetim temizliği — kullanıcıya görünen metin YOK (hata metni flow.rs `silme_hatasi` / katalog)"
+  },
   "launcher/core/src/net.rs": {
    "yuzey": "launcher",
    "grup": "launcher-11c-rust-cekirdek",
@@ -11696,6 +11707,17 @@
    ],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "launcher/core/src/onbellek.rs": {
+   "yuzey": "launcher",
+   "grup": "launcher-11c-rust-cekirdek",
+   "sira": 11,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DK (istem 61) madde 3–4: zip saklama kuralı + önbelleği temizle + depolama özeti — kullanıcıya görünen metin YOK (arayüz metinleri launcher/i18n ui.storage* / ui.cache*)"
   },
   "launcher/core/src/paylasim.rs": {
    "yuzey": "launcher",

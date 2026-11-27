@@ -786,3 +786,175 @@ fn KRITIK_geri_alma_duserken_canli_agac_DIZINSIZ_birakilmaz() {
     let v = fs::read_to_string(install::runtime_dir(kok).join("PEMF_Backend/_internal/VERSION")).unwrap();
     assert_eq!(v.trim(), "v2", "geri konan agac beklenen (dogrulanmamis-yeni) icerik degil");
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TATBİKAT DK (istem 61, Y315) — PROFİL DOSYA LİSTESİ + MODEL YETİMLERİ
+// Model güncellemesi yeni zip'i ÜSTÜNE açıyordu: yeni sürümde KALKAN model dosyası hiç silinmiyordu (yetim birikir) ve profil
+// kaldırma KEEP / DELETE kümesini zip'ten okuduğu için her profil zip'i KALICI tutuluyordu. Gerçek kurulum + güncelleme + kaldırma
+// akışları (ağ yok; paketler önbellekte doğru ad + sha ile).
+// ═══════════════════════════════════════════════════════════════════════════
+
+/// Katmanlar + istenen profiller (tek parça) taşıyan manifest.
+fn manifest_profiller(deps: &Paket, app: &Paket, profiller: &[(&str, &Paket)]) -> String {
+    let modeller: Vec<String> = profiller.iter().map(|(ad, p)| format!(r#""{ad}": {}"#, p.json())).collect();
+    format!(
+        r#"{{ "schema": 2, "version": "9.9.9",
+              "layers": {{ "{}": {{ "deps": {}, "app": {} }} }},
+              "models": {{ {} }} }}"#,
+        platform::current(),
+        deps.json(),
+        app.json(),
+        modeller.join(", ")
+    )
+}
+
+fn model_zip(girdiler: &[(&str, &str)], ad: &str) -> Paket {
+    let m: BTreeMap<String, Vec<u8>> = girdiler.iter().map(|(y, v)| (y.to_string(), v.as_bytes().to_vec())).collect();
+    Paket::yeni(zip_uret(&m), ad)
+}
+
+const VET_KALKAN: &str = "ai_models/vet_modelleri/kalkan_v1.onnx";
+const VET_KALAN: &str = "ai_models/vet_modelleri/kalan.onnx";
+const ORTAK: &str = "ai_models/ortak/yolo.pt";
+const VET_YENI: &str = "ai_models/vet_modelleri/yeni_v2.onnx";
+const LISTE_DISI: &str = "ai_models/vet_modelleri/kullanicinin.onnx";
+
+/// v1 + vet (kalkan / kalan / ortak) + home (ortak / ev) kurulu; vet'in klasöründe kullanıcının bıraktığı liste dışı bir dosya.
+fn dk_kurulum(kok: &Path) -> (Paket, Paket, Paket, Paket) {
+    let (deps1, app1) = v1_kur(kok);
+    let vet1 = model_zip(&[(VET_KALKAN, "KALKAN"), (VET_KALAN, "KALAN-v1"), (ORTAK, "ORTAK")], "vet.zip");
+    let home1 = model_zip(&[(ORTAK, "ORTAK"), ("ai_models/ev/ev.onnx", "EV")], "home.zip");
+    vet1.onbellege_koy(kok, "vet");
+    home1.onbellege_koy(kok, "home");
+    let m1 = manifest_profiller(&deps1, &app1, &[("vet", &vet1), ("home", &home1)]);
+    flow::install_profiles(&m1, &["vet".into(), "home".into()], kok, &mut sessiz(), &devam()).unwrap();
+    fs::write(kok.join(LISTE_DISI), b"KULLANICI").unwrap();
+    (deps1, app1, vet1, home1)
+}
+
+fn liste_yollari(kok: &Path, profil: &str) -> Vec<String> {
+    pemf_launcher_core::model_listesi::bilinen(kok, profil)
+        .unwrap_or_else(|| panic!("{profil} listesi bilinmiyor"))
+        .dosyalar
+        .into_iter()
+        .map(|g| g.yol)
+        .collect()
+}
+
+/// (i) model güncellemesinde KALKAN dosya silinir · ORTAK dosya (başka profil) KALIR · liste DIŞI dosya KALIR · liste + sha yeni.
+#[test]
+#[allow(non_snake_case)]
+fn KRITIK_DK2_model_guncellemesi_KALKAN_dosyayi_siler_ORTAK_ve_LISTE_DISI_kalir() {
+    let d = tempfile::tempdir().unwrap();
+    let kok = d.path();
+    let (deps1, app1, _vet1, home1) = dk_kurulum(kok);
+    // Kurulum listeyi sha ile AYNI anda yazdı (madde 1).
+    assert_eq!(liste_yollari(kok, "vet"), vec![ORTAK, VET_KALAN, VET_KALKAN]);
+    assert_eq!(liste_yollari(kok, "home"), vec!["ai_models/ev/ev.onnx", ORTAK]);
+    let vet1_boyut = fs::metadata(kok.join(VET_KALKAN)).unwrap().len();
+    assert!(vet1_boyut > 0);
+
+    let vet2 = model_zip(&[(VET_KALAN, "KALAN-v2"), (VET_YENI, "YENI")], "vet.zip"); // kalkan + ortak çıktı
+    vet2.onbellege_koy(kok, "vet");
+    let m2 = manifest_profiller(&deps1, &app1, &[("vet", &vet2), ("home", &home1)]);
+    let plan = flow::pending_updates(&m2, kok).unwrap();
+    assert_eq!(plan.profiles, vec!["vet".to_string()], "ÖN KOŞUL: vet plana girmedi: {plan:?}");
+    flow::update_installed(&m2, kok, &mut sessiz(), &devam()).unwrap();
+
+    assert!(!kok.join(VET_KALKAN).exists(), "yeni sürümde KALKAN model dosyası silinmedi (yetim)");
+    assert!(kok.join(ORTAK).is_file(), "kurulu başka profilin (home) ORTAK dosyası silindi");
+    assert!(kok.join(LISTE_DISI).is_file(), "liste DIŞI (kullanıcının) dosya silindi");
+    assert_eq!(fs::read_to_string(kok.join(VET_KALAN)).unwrap(), "KALAN-v2");
+    assert!(kok.join(VET_YENI).is_file());
+    assert_eq!(liste_yollari(kok, "vet"), vec![VET_KALAN, VET_YENI], "yeni liste yazılmadı");
+    let e = pemf_launcher_core::model_listesi::oku(kok).remove("vet").unwrap();
+    assert!(e.onceki.is_empty(), "silinen yetimler aday listesinde kaldı: {:?}", e.onceki);
+    assert_eq!(install::read_installed_packages(kok).models.get("vet"), Some(&vet2.sha), "sha kaydı yeni sürümü göstermiyor");
+}
+
+/// (ii) açılım YARIDA (iptal) → hiçbir şey silinmez, sha YAZILMAZ, liste "bilinmiyor"; adaylar korunur → sonraki deneme temizler.
+#[test]
+#[allow(non_snake_case)]
+fn KRITIK_DK2_acilim_YARIDA_hicbir_sey_silinmez_sha_yazilmaz_sonraki_deneme_temizler() {
+    let d = tempfile::tempdir().unwrap();
+    let kok = d.path();
+    let (deps1, app1, _vet1, home1) = dk_kurulum(kok);
+    let vet2 = model_zip(&[(VET_KALAN, "KALAN-v2"), (VET_YENI, "YENI")], "vet.zip");
+    vet2.onbellege_koy(kok, "vet");
+    let m2 = manifest_profiller(&deps1, &app1, &[("vet", &vet2), ("home", &home1)]);
+    let iptal = std::sync::atomic::AtomicBool::new(false);
+    let mut on = |p: flow::Progress| {
+        if matches!(&p, flow::Progress::Extracting { what } if what == "vet") {
+            iptal.store(true, std::sync::atomic::Ordering::SeqCst);
+        }
+    };
+    let control = || {
+        if iptal.load(std::sync::atomic::Ordering::SeqCst) {
+            pemf_launcher_core::net::Control::Cancel
+        } else {
+            pemf_launcher_core::net::Control::Continue
+        }
+    };
+    let r = flow::update_installed(&m2, kok, &mut on, &control);
+    assert!(r.is_err() && iptal.load(std::sync::atomic::Ordering::SeqCst), "ÖN KOŞUL: açılım yarıda kesilmedi: {r:?}");
+    assert!(kok.join(VET_KALKAN).is_file() && kok.join(ORTAK).is_file(), "yarım açılımda dosya SİLİNDİ");
+    assert_eq!(install::read_installed_packages(kok).models.get("vet").map(String::as_str), Some(""), "yarım açılımda sha YAZILDI (C12)");
+    assert!(pemf_launcher_core::model_listesi::bilinen(kok, "vet").is_none(), "yarım açılımda liste 'bilinen' kaldı");
+    let e = pemf_launcher_core::model_listesi::oku(kok).remove("vet").unwrap();
+    assert_eq!(e.onceki.len(), 3, "yetim adayları KAYBOLDU (sonraki deneme temizleyemez): {:?}", e.onceki);
+    // Sonraki açılış (iptal yok) güncellemeyi yeniden dener → yetim artık silinir.
+    flow::update_installed(&m2, kok, &mut sessiz(), &devam()).unwrap();
+    assert!(!kok.join(VET_KALKAN).exists() && kok.join(ORTAK).is_file() && kok.join(LISTE_DISI).is_file());
+    assert_eq!(install::read_installed_packages(kok).models.get("vet"), Some(&vet2.sha));
+}
+
+/// (iv) ZİPSİZ profil kaldırma listeden çalışır (ortak dosya kalır) · liste + zip YOK → REDDET, hiçbir şey silinmez.
+#[test]
+#[allow(non_snake_case)]
+fn KRITIK_DK1_zipsiz_profil_kaldirma_LISTEDEN_calisir_liste_ve_zip_YOKSA_REDDEDER() {
+    let d = tempfile::tempdir().unwrap();
+    let kok = d.path();
+    let (deps1, app1, vet1, home1) = dk_kurulum(kok);
+    let m1 = manifest_profiller(&deps1, &app1, &[("vet", &vet1), ("home", &home1)]);
+    let man = pemf_launcher_core::Manifest::parse(&m1).unwrap();
+    let cache = install::cache_dir(kok);
+    for z in ["vet.zip", "home.zip"] {
+        fs::remove_file(cache.join(z)).unwrap(); // saklama kuralı zip'leri sildi
+    }
+    // liste + zip YOK (eski kurulum gibi listeler kayıp) → REDDET, dokunma
+    let listeler = pemf_launcher_core::model_listesi::yol(kok);
+    let yedek = fs::read(&listeler).unwrap();
+    fs::remove_file(&listeler).unwrap();
+    let e = flow::remove_profiles(kok, &man, &["vet".into()], &mut sessiz()).unwrap_err();
+    assert!(matches!(e, flow::FlowError::ProfilKaldirma(_)), "{e:?}");
+    assert!(kok.join(VET_KALKAN).is_file() && install::read_installed_profiles(kok).contains(&"vet".to_string()), "red ama dosya / kayıt değişti");
+    // liste VAR, zip yok → kaldırma listeden
+    fs::write(&listeler, yedek).unwrap();
+    let r = flow::remove_profiles(kok, &man, &["vet".into()], &mut sessiz()).unwrap();
+    assert_eq!(r.installed, vec!["home".to_string()]);
+    assert_eq!(r.kept_shared, 1, "ortak dosya sayılmadı");
+    assert!(!kok.join(VET_KALKAN).exists() && !kok.join(VET_KALAN).exists(), "vet dosyaları silinmedi");
+    assert!(kok.join(ORTAK).is_file(), "kalan profilin (home) ORTAK dosyası silindi");
+    assert!(kok.join(LISTE_DISI).is_file(), "liste DIŞI dosya silindi");
+    assert!(pemf_launcher_core::model_listesi::oku(kok).get("vet").is_none(), "kaldırılan profilin listesi kaldı");
+}
+
+/// (v) GÖÇ: listesi olmayan ESKİ kurulum + önbellekte sha'sı kayıtla tutan zip → liste zip'ten üretilir.
+#[test]
+#[allow(non_snake_case)]
+fn KRITIK_DK1_GOC_liste_yok_zip_var_LISTE_URETILIR() {
+    let d = tempfile::tempdir().unwrap();
+    let kok = d.path();
+    let (deps1, app1, vet1, home1) = dk_kurulum(kok);
+    let m1 = manifest_profiller(&deps1, &app1, &[("vet", &vet1), ("home", &home1)]);
+    fs::remove_file(pemf_launcher_core::model_listesi::yol(kok)).unwrap(); // bu sürümden ÖNCEki kurulum
+    assert!(pemf_launcher_core::model_listesi::bilinen(kok, "vet").is_none());
+    assert_eq!(pemf_launcher_core::model_listesi::listeleri_gocla(&m1, kok), 2);
+    assert_eq!(liste_yollari(kok, "vet"), vec![ORTAK, VET_KALAN, VET_KALKAN]);
+    assert_eq!(liste_yollari(kok, "home"), vec!["ai_models/ev/ev.onnx", ORTAK]);
+    // Göçten sonra model güncellemesi yetimi temizler (göç olmasaydı eski liste bilinmezdi).
+    let vet2 = model_zip(&[(VET_KALAN, "KALAN-v2")], "vet.zip");
+    vet2.onbellege_koy(kok, "vet");
+    flow::update_installed(&manifest_profiller(&deps1, &app1, &[("vet", &vet2), ("home", &home1)]), kok, &mut sessiz(), &devam()).unwrap();
+    assert!(!kok.join(VET_KALKAN).exists() && kok.join(ORTAK).is_file());
+}

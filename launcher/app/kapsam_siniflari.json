@@ -1,15 +1,15 @@
 {
  "aciklama": "KP-3 B1 / B4 (istem 38 + 41 C) + KP-4 A1 (istem 42 · Y257 c): başlatıcı uygulamasının (launcher/app/src/main.rs + kabuk.rs) üst düzey işlevlerinin kapsam sınıfı — T test edilebilir · Y yeniden düzenleme gerekir · S sınırda (pencere / Tauri çalışma zamanı / gerçek platform API'si — test edilemez) · K kapsanıyor. `eksik` = KP-3 AŞAMA 0 (d45d9cf2) cargo-llvm-cov eksik satırı. Kapı: tests/test_KP3_main_rs_kapsam_siniflari.py — HER üst düzey işlev TAM BİR sınıfta, S / Y gerekçeli, S listesi SAYILIR (`s_sayisi`). Y242: test yazılabilen satıra S YASAK. #[coverage(off)] bu derleyicide (rustc 1.98.1) kararlı DEĞİL (E0658) → KP-4 A1: S işlevleri main.rs'ten DEĞİŞTİRİLMEDEN launcher/app/src/kabuk.rs'e taşındı (main.rs `include!` ile AYNI modüle katar) ve CI kapsam adımı YALNIZ o dosyayı dışlar; kapı S'nin yalnız kabuk.rs'te, kabuk.rs'in yalnız S'den oluştuğunu da sayar. KP-5 B2 / B3 (sahip kararı 2, 11-11): A2c'nin 8 ince kök / Tauri kabuğu S'e taşındı (44 → 52; gövdeleri `_ile` K); kısmen test edilen 3 S işlevinin karar mantığı saf yardımcıya ayrıldı (`indirme_olayi_karari`, `indirme_adresi_denetle`, `yardimci_batch_yolu` + `yardimci_hemen_sonlandi_iletisi`).",
  "olcum": "d45d9cf2 · main.rs 2840 satır · 1411 eksik",
- "s_sayisi": 64,
+ "s_sayisi": 68,
  "ozet": {
   "K": {
-   "islev": 59,
+   "islev": 63,
    "eksik_satir": 0
   },
   "S": {
-   "islev": 64,
-   "eksik_satir": 573
+   "islev": 68,
+   "eksik_satir": 586
   },
   "T": {
    "islev": 4,
@@ -694,6 +694,40 @@
    "sinif": "K",
    "eksik": 0,
    "neden": "KP-7 A2: oturum devrinin hedef portu — izlenen port + kök enjekte, karar `KomutOrtami::oturum_hedef_portu` (üretim `backend::session_target_port`); giriş / çıkış testlerinde izlenen ve izlenmeyen kolla testli."
+  },
+  "depolama_ozeti": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "DK (istem 61) madde 4: Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "onbellegi_temizle": {
+   "sinif": "S",
+   "eksik": 4,
+   "neden": "DK (istem 61) madde 4: Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "depolama_ozeti_blocking": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "DK (istem 61) madde 4: İNCE KABUK — gerçek kök (`home_dir()` / `default_install_root`) bağlaması + `depolama_ozeti_ile` çağrısı; karar YOK.",
+   "neden_T_Y_degil": "Testte gerçek kurulum kökü okunurdu; gövde `depolama_ozeti_ile` (K, sahte kökle testli)."
+  },
+  "onbellegi_temizle_blocking": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "DK (istem 61) madde 4: İNCE KABUK — gerçek kök bağlaması + `onbellegi_temizle_ile` çağrısı; karar YOK (kilit + kural çekirdekte).",
+   "neden_T_Y_degil": "Testte GERÇEK kurulum kökünün önbelleği silinirdi; gövde `onbellegi_temizle_ile` (K, sahte kökle + kilitle testli)."
+  },
+  "depolama_ozeti_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "DK (istem 61) madde 4: `depolama_ozeti_blocking`'in gövdesi — kök enjekte, sahte kökle testli."
+  },
+  "onbellegi_temizle_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "DK (istem 61) madde 4: `onbellegi_temizle_blocking`'in gövdesi — kök enjekte, kilitli / bozuk manifest / boş kural sahte kökle testli."
   }
  }
 }

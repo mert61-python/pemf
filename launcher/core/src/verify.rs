@@ -18,17 +18,24 @@ pub enum VerifyError {
 /// Dosyanın SHA256'sını hex olarak döndür.
 pub fn sha256_file(path: &Path) -> Result<String, VerifyError> {
     let mut file = File::open(path)?;
+    Ok(sha256_akis(&mut file)?.0)
+}
+
+/// Akışın SHA256'sı (hex) + okunan bayt — DK (istem 61): profil dosya listesi zip GİRDİLERİNİ açmadan özetler.
+pub fn sha256_akis(r: &mut dyn Read) -> io::Result<(String, u64)> {
     let mut hasher = Sha256::new();
     // 1 MiB tampon: 1.5 GB'lık research.zip için de sabit bellek.
     let mut buf = vec![0u8; 1024 * 1024];
+    let mut toplam = 0u64;
     loop {
-        let n = file.read(&mut buf)?;
+        let n = r.read(&mut buf)?;
         if n == 0 {
             break;
         }
         hasher.update(&buf[..n]);
+        toplam += n as u64;
     }
-    Ok(hex(&hasher.finalize()))
+    Ok((hex(&hasher.finalize()), toplam))
 }
 
 /// Beklenen digest ile karşılaştır. Uyuşmazsa hata — çağıran dosyayı SİLMELİ.
