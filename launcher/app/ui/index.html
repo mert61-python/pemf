@@ -198,6 +198,10 @@
       .storage { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; align-items: center; margin-top: 14px;
         font-size: 12px; color: var(--muted2); font-variant-numeric: tabular-nums; }
       .storage .storage-title { font-weight: 700; color: var(--muted); }
+      /* GY-B3 (istem 61 5b): makine dışı yedek hedefi sorusu — KENDİ kartı (bildirim kutusunu paylaşmaz). */
+      .yedek-soru { margin: 0 auto 18px; max-width: 520px; padding: 12px 14px; border: 1px solid var(--warn, #e0a23b);
+        border-radius: 12px; font-size: 13px; line-height: 1.5; text-align: left; }
+      .yedek-soru .nbtn { margin: 10px 8px 0 0; }
       .link {
         display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted);
         padding: 6px 4px; border-radius: 8px;
@@ -623,6 +627,8 @@
           <h2 class="title" id="t-ready-title">Hazır!</h2>
           <p class="lead" id="t-ready-lead">PEMF Vet kuruldu. Uygulamayı başlatın veya profillerinizi güncelleyin.</p>
           <div class="chips" id="chips"></div>
+          <!-- GY-B3: yedek hedefi sorusu (ilk kurulumda soru; hedef kurulana dek hatırlatma) — bkz. yedekSorusuGoster. -->
+          <div class="yedek-soru" id="yedek-soru" hidden></div>
           <button class="btn big" id="btn-start">
             <svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7 5.5v13l11-6.5z"/></svg>
             <span id="t-start">Başlat</span>
@@ -1375,6 +1381,8 @@
         if (yedekNotuDurum && !$("notice").hidden) yedekNotuCiz(yedekNotuDurum);
       }
       async function yedekHedefiKontrol() {
+        // GY-B3: ilk kurulumun sorusu kendi kartında (aynı soru iki yerde çıkmasın).
+        if (typeof yedekIlkSoru !== "undefined" && yedekIlkSoru) return;
         let d;
         try { d = await invoke("yedek_hedefi_durumu"); } catch (_) { return; }
         if (!d) return;
@@ -1566,6 +1574,7 @@
         // (2026-08-06'da `t-start` için yazılan o düzeltme fiilen ÖLÜYDÜ; ölçüldü).
         $("t-start").textContent = startEtiketi(x); $("t-change").textContent = x.change;
         $("t-repair").textContent = x.repair; $("t-uninstall").textContent = x.uninstall;
+        if (typeof yedekSorusuCiz === "function") yedekSorusuCiz(); // GY-B3: kart dil değişince yeniden çizilir
         if (typeof depolamaCiz === "function") depolamaCiz(); // DK madde 4: dil değişince satır backend'e sormadan yeniden çizilir
         $("t-foot-support").textContent = x.footSupport;
         $("t-about-title").textContent = x.aboutTitle; $("t-about-body").textContent = x.aboutBody;
@@ -1778,6 +1787,42 @@
         depolamaYenile(); // DK madde 4: hazır ekranı her çizildiğinde (kurulum / onarım / güncelleme / kaldırma sonrası)
       }
 
+      // ---------- YEDEK HEDEFİ SORUSU (GY-B3 · Y337 · istem 61 5b) ----------
+      // Makine dışı yedek hedefi (Y11) kurulumda HİÇ sorulmuyordu, varsayılan YOK; hatırlatma yalnız sonraki açılışlarda ve bildirim
+      // kutusunu paylaştığı için paylaşım / güvenlik duvarı notu varken GÖRÜNMÜYORDU. Artık: ilk kurulum bitince soru KENDİ kartında;
+      // "Sonra hatırlat" yalnız bu oturumda gizler — hedef kurulana dek her açılışta yeniden hatırlatılır. Varsayılan yine YOK
+      // (harici disk o an takılı olmayabilir; zorla seçtirilmez) ama artık görünür.
+      let yedekIlkSoru = false, yedekSorusuErtelendi = false, yedekSorusuSon = null;
+      function yedekSorusuCiz() {
+        const kart = $("yedek-soru"), d = yedekSorusuSon;
+        kart.textContent = "";
+        if (!d || yedekSorusuErtelendi) { kart.hidden = true; return; }
+        const x = t();
+        const p = document.createElement("div");
+        p.textContent = d.ilk ? x.backupAsk : (d.yol ? tf("backupUnreachable", { yol: d.yol }) : x.backupSameDisk);
+        kart.appendChild(p);
+        const sec = document.createElement("button");
+        sec.className = "nbtn"; sec.textContent = x.backupChoose;
+        sec.onclick = async () => {
+          sec.disabled = true;
+          try {
+            const r = await invoke("yedek_hedefi_sec");
+            if (r && r.status === "ok") { yedekSorusuSon = null; yedekIlkSoru = false; yedekSorusuCiz(); } else { sec.disabled = false; }
+          } catch (e) { p.textContent = String(e); sec.disabled = false; }
+        };
+        const sonra = document.createElement("button");
+        sonra.className = "nbtn"; sonra.textContent = x.backupLater;
+        sonra.onclick = () => { yedekSorusuErtelendi = true; yedekSorusuCiz(); };
+        kart.appendChild(sec); kart.appendChild(sonra);
+        kart.hidden = false;
+      }
+      async function yedekSorusuGoster(ilk) {
+        let d;
+        try { d = await invoke("yedek_hedefi_durumu"); } catch (_) { return; }
+        yedekSorusuSon = d && !(d.yol && d.erisilebilir) ? { yol: d.yol || null, ilk: !!ilk } : null;
+        yedekSorusuCiz();
+      }
+
       // ---------- DEPOLAMA (DK · istem 61 madde 4) ----------
       // Boyut hesabı ARKA PLANDA: `depolama_ozeti` async + spawn_blocking (GB'lık ağaç; senkron komut pencereyi dondurur —
       // hafıza "Tauri senkron komut"). Temizlik kurulum / onarım / güncelleme sürerken YAPILMAZ: düğme `busy`de devre dışı,
@@ -1899,7 +1944,11 @@
         paylasimKontrol()
           .then((gosterildi) => {
             if (gosterildi || !env.already_installed) return;
-            return firewallKontrol(false).then(() => { if ($("notice").hidden) return yedekHedefiKontrol(); });
+            // GY-B3: kutu başka bir notla doluysa (güvenlik duvarı) yedek hatırlatması KENDİ kartında — artık görünür.
+            return firewallKontrol(false).then(() => {
+              if ($("notice").hidden) return yedekHedefiKontrol();
+              if (typeof yedekSorusuGoster === "function") return yedekSorusuGoster(false);
+            });
           })
           .catch(() => {});
         return env;
@@ -1946,6 +1995,7 @@
         // kurulu bir cihaz internetsiz de açılabilmeli (bkz. çevrimdışı notu).
         if (!authed) { show("s-login"); fail(t().loginRequired); return; }
         clearErr(); clearNotice(); busy = true; lastProfiles = profiles.slice(); resumeOp = () => doInstall(lastProfiles);
+        const ilkKurulum = !baseInstalled; // GY-B3: yedek hedefi İLK kurulumda sorulur
         show("s-install"); resetInstallUI(); setInstallControls("running"); startPolling();
         try {
           const r = await invoke("install_and_launch", { manifestRaw, profiles });
@@ -1958,7 +2008,9 @@
             await refreshEnv(); renderChips();
             show(baseInstalled && installed.length ? "s-ready" : "s-select"); return;
           }
+          if (ilkKurulum) yedekIlkSoru = true;
           await refreshEnv(); renderChips(); show("s-ready");
+          if (ilkKurulum) await yedekSorusuGoster(true);
         } catch (e) {
           // Kalici hata da tamamlanan profili kaybettirmesin: en az bir profil kurulduysa
           // "Hazir!" + hata mesaji (kullanici kurulanla devam edebilir), yoksa secim ekrani.
