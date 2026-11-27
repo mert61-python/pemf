@@ -262,8 +262,10 @@ def kod_dosyasi_metni(code: str) -> str:
         "  * Kodu disari aldiktan sonra bu dosyayi silebilirsiniz.\n\n"
         "KURTARMA (yeni makinede, PEMF kurulduktan sonra, Komut Istemi / cmd penceresinde)\n"
         "  "
-        + kurtarma_komutu("--zarf", "<yedek-dizini>\\" + ENVELOPE_NAME, "--kod", "<kod>", "--yaz")
-        + "\n"
+        # GY-B5 (Y337): kod KOMUT SATIRINA yazilmaz (kabuk gecmisi / surec listesi) — arac gizli istemle sorar. GY-B4:
+        # `--ilk-acilis` — kurulum programi uygulamayi actiysa ilk acilisin BOS dosyalari kenara alinir (veri varsa DURUR).
+         + kurtarma_komutu("--zarf", "<yedek-dizini>\\" + ENVELOPE_NAME, "--yaz", "--ilk-acilis") + "\n"
+        "  Kod soruldugunda yazin (ekranda gorunmez).\n"
         + KURTARMA_EXE_NOTU
         + "=============================================================\n"
     )

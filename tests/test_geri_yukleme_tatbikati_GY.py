@@ -188,16 +188,16 @@ def test_KRITIK_uygulama_yeni_makinede_ONCE_acildiysa_rehberin_yolu_veriyi_ve_he
     veri = kok / "E" / "veri" / "PEMF_GUI"
     ilk = _cocuk("oku", env)["ozet"]  # yeni makinede uygulamanın ilk açılışı: boş klinik, yeni anahtarlar
     assert ilk["hasta"] == [] and (veri / "auth_users.db").exists(), ilk
+    # GY-B4 (Y337 · istem 61 5b): araç "uygulama önce açıldı" hâlini KENDİSİ tanır — tehlikeli zorlama satırı ÖNERİLMEZ, `--ilk-acilis`
+    # ile ilk açılışın boş dosyalarını kendisi kenara alır (eskiden: zorlama satırı + elle kenara alma).
     r = _arac(env, "--zarf", harici / ZARF, "--kod", kod, "--yaz")
-    assert r.returncode == 3 and "DURDURULDU" in r.stdout and 'set "PEMF_KURTARMA_USTUNE_YAZ=1"' in r.stdout, r.stdout
-    assert (
-        _arac({**env, "PEMF_KURTARMA_USTUNE_YAZ": "1"}, "--zarf", harici / ZARF, "--kod", kod, "--yaz").returncode == 0
-    )
-    kenar = kok / "E" / "ilk-acilisin-bos-dosyalari"
-    kenar.mkdir()
-    for p in list(veri.iterdir()):
-        if p.name.startswith(("pemf_treatment_history.db", "patients.db", "auth_users.db")):  # -wal / -shm dahil
-            shutil.move(str(p), str(kenar / p.name))
+    assert r.returncode == 3 and "--ilk-acilis" in r.stdout and "PEMF_KURTARMA_USTUNE_YAZ" not in r.stdout, r.stdout
+    r = _arac(env, "--zarf", harici / ZARF, "--kod", kod, "--yaz", "--ilk-acilis")
+    assert r.returncode == 0 and "kenara alindi" in r.stdout, r.stdout + r.stderr
+    kenar = [p for p in veri.iterdir() if p.name.startswith("ilk-acilisin-bos-dosyalari-")]
+    assert len(kenar) == 1 and {"pemf_treatment_history.db", "patients.db", "auth_users.db"} <= {
+        p.name for p in kenar[0].iterdir()
+    }
     shutil.copy2(_en_yeni(harici, "pemf_treatment_history"), veri / "pemf_treatment_history.db")
     shutil.copy2(_en_yeni(harici, "pemf_patients"), veri / "patients.db")
     r = _arac(env, "--hesap-yedegi", _en_yeni(harici, "pemf_auth_users"), "--cikti", veri / "auth_users.db")
@@ -209,6 +209,22 @@ def test_KRITIK_uygulama_yeni_makinede_ONCE_acildiysa_rehberin_yolu_veriyi_ve_he
     assert open_envelope(yeni["kod"], yeni_zarf) == open_envelope(kod, (harici / ZARF).read_bytes())
     with pytest.raises(ValueError, match="YANLIS"):
         open_envelope(kod, yeni_zarf)
+
+
+def test_KRITIK_B4_VERI_olan_kokte_ilk_acilis_REDDEDER_hicbir_sey_degismez(tatbikat):
+    """GY-B4 karşıt kanıt: klinik verisi DOLU bir kökte `--ilk-acilis` hiçbir dosyayı taşımaz, anahtarların üstüne YAZMAZ (rc 3) —
+    veri olduğu gibi okunur kalır."""
+    kok, harici, kod = tatbikat["kok"], tatbikat["harici"], tatbikat["kod"]
+    env = _ortam(kok / "F")
+    veri = kok / "F" / "veri" / "PEMF_GUI"
+    dolu = _cocuk("kur", env)["ozet"]  # bu makinenin KENDİ hasta / seans / hekim kaydı
+    once = sorted(p.name for p in veri.iterdir())
+    sir = (veri / "pemf_secrets.json").read_bytes()
+    r = _arac(env, "--zarf", harici / ZARF, "--kod", kod, "--yaz", "--ilk-acilis")
+    assert r.returncode == 3 and "VERI var" in r.stdout and "HICBIR sey degismedi" in r.stdout, r.stdout + r.stderr
+    assert sorted(p.name for p in veri.iterdir()) == once, "veri olan kökte dosya taşındı"
+    assert (veri / "pemf_secrets.json").read_bytes() == sir, "veri olan kökte anahtarların üstüne yazıldı"
+    assert _cocuk("oku", env)["ozet"] == dolu
 
 
 def test_gizli_istemde_insan_yazimi_kod_zarfi_ACAR_ve_yazmaz(tatbikat, monkeypatch, capsys, tmp_path):

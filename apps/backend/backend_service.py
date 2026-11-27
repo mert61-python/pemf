@@ -1249,7 +1249,7 @@ def _kurtarma_mi(argv: list[str] | None) -> list[str] | None:
     yeni bir kurulum olan veteriner — kurtarma aracını ÇALIŞTIRAMIYORDU. Yedekler şifreli,
     zarf açılamıyor: koruma kâğıt üzerinde vardı, pratikte yoktu.
     ÇÖZÜM: araç, sahaya ZATEN giden tek çalıştırılabilirin (PEMF_Backend.exe) alt komutu oldu:
-        PEMF_Backend.exe --kurtarma --zarf E:\\PEMF_Yedek\\kurtarma-zarfi.enc --kod ABCDE-...
+        PEMF_Backend.exe --kurtarma --zarf E:\\PEMF_Yedek\\kurtarma-zarfi.enc --yaz   (kod gizli istemle SORULUR — GY-B5)
     `argparse` KULLANILMAZ: ana ayrıştırıcı bilinmeyen argümanlarda çıkar; alt komutun kendi
     bayrakları (`--zarf`, `--kod`, `--yaz`) ona sızmamalı.
     """

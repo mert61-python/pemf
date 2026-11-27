@@ -56,9 +56,11 @@ KURTARMA ZARFI
   Kod BU DIZINDE SAKLANMAZ — zarf ve kod ayni yerde durursa koruma kalmaz.
 
 NASIL GERI YUKLENIR
-  1) Yeni makineye PEMF kurun (henuz baslatmadan).
+  1) Yeni makineye PEMF kurun. Kurulum programi uygulamayi acarsa KAPATIN (sorun degil).
   2) Anahtarlari zarftan cikarip yerlestirin (Komut Istemi / cmd penceresinde):
        @@KURTARMA_ZARF@@
+     Kod soruldugunda yazin (ekranda gorunmez). --ilk-acilis: uygulama acildiysa ilk acilisin BOS
+     dosyalari kenara alinir; makinede hasta / seans / hesap verisi VARSA arac hicbir seye dokunmadan durur.
 @@KURTARMA_EXE_NOTU@@
   3) Bu dizindeki  pemf_treatment_history_*.db / pemf_patients_*.db  dosyalarindan
      en yenisini veri dizinine  pemf_treatment_history.db / patients.db
@@ -84,7 +86,9 @@ ZARF YOKSA
 # ⚠️ E2-3.7: dosya yolları `<bu-dizin>\` ile — cmd %USERPROFILE%'da açılır, göreli ad "zarf bulunamadi" verir.
 _OFFSITE_README_TEXT = (
     _OFFSITE_README_SABLON.replace(
-        "@@KURTARMA_ZARF@@", kurtarma_komutu("--zarf", "<bu-dizin>\\kurtarma-zarfi.enc", "--kod", "<KOD>", "--yaz")
+        # GY-B5 (Y337): kod komut satırına yazdırılmaz — araç gizli istemle sorar. GY-B4: `--ilk-acilis`.
+        "@@KURTARMA_ZARF@@",
+        kurtarma_komutu("--zarf", "<bu-dizin>\\kurtarma-zarfi.enc", "--yaz", "--ilk-acilis"),
     )
     .replace(
         "@@KURTARMA_HESAP@@",

@@ -15,7 +15,7 @@ zarf açılamıyor: koruma kâğıt üzerinde vardı, pratikte YOKTU. Bu, "yede�
 kliniğin tüm hasta geçmişini kaybetmesi demektir.
 
 ÇÖZÜM: araç, sahaya ZATEN giden tek çalıştırılabilirin alt komutu oldu:
-    PEMF_Backend.exe --kurtarma --zarf ...\\kurtarma-zarfi.enc --kod ABCDE-...
+    PEMF_Backend.exe --kurtarma --zarf ...\\kurtarma-zarfi.enc --yaz   (kod gizli istemle sorulur — GY-B5)
 """
 
 import base64

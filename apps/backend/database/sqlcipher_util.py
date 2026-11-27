@@ -367,7 +367,7 @@ def anahtarsiz_sifreli_iletisi(logger, db_path) -> None:
     logger.error(
         "Veritabani %s SIFRELI gorunuyor (SQLite basligi yok) ama at-rest anahtari YOK — sir dosyasi kayip ya da yenilenmis olabilir. "
         "Dosya KARANTINAYA ALINMADI, DOKUNULMADI: %s . YAPILACAK: sir dosyasini kurtarma zarfi + kurtarma koduyla geri yukleyin "
-        "(PEMF_Backend.exe --kurtarma --zarf <zarf> --kod <kod>) ve yeniden baslatin; dosyayi SILMEYIN.",
+        "(PEMF_Backend.exe --kurtarma --zarf <zarf> --yaz; kod sorulur) ve yeniden baslatin; dosyayi SILMEYIN.",
         os.path.basename(str(db_path)),
         db_path,
     )

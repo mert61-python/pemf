@@ -150,11 +150,14 @@ dahil — tek başına **açılamaz**. Bunun için kurulum bir kez **150-bit kur
 yedek dizinine kopyalanmaz; regresyon testiyle kilitlidir.
 
 **Yeni makinede geri yükleme:**
-1. PEMF'i kur, **backend'i henüz BAŞLATMA** — launcher'ı açma (servis kurulumunda: servisi henüz BAŞLATMA);
-   başlatırsan yeni bir `sqlcipher_key` üretilir ve yedekler açılmaz.
-2. `"%LOCALAPPDATA%\PEMF Vet Client\runtime\PEMF_Backend\PEMF_Backend.exe" --kurtarma --zarf <yedek>\kurtarma-zarfi.enc --kod <KOD> --yaz`
-   Makinede zaten anahtar varsa araç **durur** (üzerine yazmak mevcut şifreli veriyi kalıcı kaybettirir);
-   gerçekten taze kurulumsa `PEMF_KURTARMA_USTUNE_YAZ=1` ile zorla.
+1. PEMF'i kur. Kurulum programı (launcher) kurulumu bitirince uygulamayı **kendisi açar** — sorun değil, uygulamayı
+   **KAPAT** (servis kurulumunda da uygulamayı kapatın; bobin çalışıyorsa önce ACİL DURDUR — `/api/hardware/emergency_stop`). İlk açılış yeni, BOŞ anahtarlar ve boş veritabanları üretir (GY-B4).
+2. `"%LOCALAPPDATA%\PEMF Vet Client\runtime\PEMF_Backend\PEMF_Backend.exe" --kurtarma --zarf <yedek>\kurtarma-zarfi.enc --yaz --ilk-acilis`
+   Kod **sorulduğunda** yazın (ekranda görünmez) — kod komut satırına YAZILMAZ (kabuk geçmişi / süreç listesi, GY-B5).
+   `--ilk-acilis`: makinede hiç hasta / seans / AI analizi / hesap YOKSA araç ilk açılışın boş dosyalarını
+   `<veri dizini>\ilk-acilisin-bos-dosyalari-<zaman>\` klasörüne taşır (silmez) ve anahtarları yazar. Veri olan ya da okunamayan
+   kökte **hiçbir şeye dokunmadan durur** (üzerine yazmak mevcut şifreli veriyi kalıcı kaybettirir). Bilinçli zorlama
+   (`PEMF_KURTARMA_USTUNE_YAZ=1`) yalnız aracın kendi iletisinde, veri / okunamama nedeniyle birlikte yazılır.
 3. En yeni yedeği kopyala: `pemf_treatment_history_<tarih>.db` → `pemf_treatment_history.db`,
    `pemf_patients_<tarih>.db` → `patients.db`  ← ⚠️ hedef ad `patients.db`; uygulama
    `pemf_patients.db` adını **hiç açmaz** (yedek dosya ön-eki ile karıştırmayın)

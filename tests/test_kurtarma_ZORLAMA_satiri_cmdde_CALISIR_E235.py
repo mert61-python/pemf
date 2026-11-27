@@ -52,6 +52,17 @@ def zorlama(tmp_path, monkeypatch, capsys):
     zarf.write_bytes(br.build_envelope(kod, {"sqlcipher_key": "e235-sql", "patient_fernet_key": "e235-fer"}))
     monkeypatch.delenv("PEMF_KURTARMA_USTUNE_YAZ", raising=False)
     monkeypatch.setattr(sm, "get_secret", lambda ad, default="", generate=True: "var")
+    # GY-B4 (istem 61 5b): BOŞ kökte araç zorlama YERİNE `--ilk-acilis` önerir; zorlama satırı yalnız VERİ olan / okunamayan kökte
+    # (nedeniyle) basılır → aparat kökü bir hasta kaydıyla kurar (zorlama satırının cmd doğruluğu AYNEN ölçülür).
+    import sqlite3
+
+    monkeypatch.setenv("PEMF_DATA_DIR", str(tmp_path / "veri"))
+    (tmp_path / "veri" / "PEMF_GUI").mkdir(parents=True)
+    c = sqlite3.connect(tmp_path / "veri" / "PEMF_GUI" / "patients.db")
+    c.execute("CREATE TABLE patients (x)")
+    c.execute("INSERT INTO patients VALUES (1)")
+    c.commit()
+    c.close()
     assert k.main(["--zarf", str(zarf), "--kod", kod, "--yaz"]) == 3
     satirlar = [s for s in capsys.readouterr().out.splitlines() if "PEMF_KURTARMA_USTUNE_YAZ" in s and "&&" in s]
     assert len(satirlar) == 1, f"aparat: DURDURULDU zorlama satırı bulunamadı: {satirlar}"
