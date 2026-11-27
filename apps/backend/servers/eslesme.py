@@ -86,7 +86,9 @@ def _oku() -> list:
     try:
         veri = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
         if not isinstance(veri, dict):
-            raise ValueError("kayıt nesne değil")
+            raise ValueError(
+                type(veri).__name__
+            )  # iç istisna (hemen yakalanır, günlüğe yazılır) — kullanıcı metni DEĞİL
     except Exception as e:
         _okuma_hatasi_zamani = time.monotonic()
         logger.error(
@@ -130,8 +132,13 @@ def _yaz(liste: list, genel_yenilendi: str) -> None:
         from utils.file_acl import lock_down_file
 
         lock_down_file(p, keep_current_user=True)
-    except Exception:  # pragma: no cover — ACL best-effort (api_token.txt ile aynı desen)
-        logger.warning("Eşleştirme kaydı ACL kilidi uygulanamadı: %s", p)
+    except Exception:
+        # ACL best-effort (api_token.txt ile aynı desen): kayıt YAZILDI ama dosya varsayılan izinlerde — kaybedilen yetenek söylenir.
+        logger.warning(
+            "Eşleştirme kaydı ACL kilidi uygulanamadı (%s) — dosya varsayılan izinlerle kaldı (yalnız özetler; anahtar yok)",
+            p,
+            exc_info=True,
+        )
     _onbellek = list(liste)
     _genel_yenilendi = genel_yenilendi
 

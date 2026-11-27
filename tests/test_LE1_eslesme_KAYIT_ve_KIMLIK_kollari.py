@@ -144,3 +144,18 @@ def test_KARSIT_acilis_gecisi_HATADA_servisi_DURDURMAZ(es, monkeypatch, caplog):
 
     monkeypatch.setattr(es, "genel_anahtari_bir_kez_yenile", _patla)
     bs._lan_erisim_gecisi(lg)  # istisna DIŞARI ÇIKMAZ
+
+
+def test_KARSIT_ACL_kilidi_DUSERSE_kayit_yine_yazilir_ve_UYARI_kok_nedenle(es, monkeypatch, caplog):
+    from utils import file_acl
+
+    def _patla(*a, **k):
+        raise OSError("icacls yok")
+
+    monkeypatch.setattr(file_acl, "lock_down_file", _patla)
+    with caplog.at_level(logging.WARNING, logger="servers.eslesme"):
+        anahtar, _ = es.eslestir("A")
+    es._sifirla_test_icin()
+    assert es.anahtar_gecerli(anahtar) is True, "ACL düşünce kayıt yazılmadı"
+    kayit = [r for r in caplog.records if "ACL kilidi" in r.getMessage()]
+    assert kayit and kayit[0].exc_info, "uyarı kök nedeni (exc_info) taşımıyor"

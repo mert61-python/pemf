@@ -276,7 +276,7 @@
    "aciklama": "yönlendirici hata iletileri (hasta, geçmiş, seans, kimlik, sistem, güncelleme, jeton)",
    "durum": "tamam",
    "metin": 160,
-   "dosyaSayisi": 16
+   "dosyaSayisi": 17
   },
   {
    "ad": "sunucu-10b-ana-sunucu",
@@ -3877,6 +3877,17 @@
    ],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "apps/backend/servers/eslesme.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10a-yonlendirici",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "LE1 (istem 68): katalogla doğdu (yalnız günlük iletileri; kullanıcı metni çağıranda)"
   },
   "apps/backend/servers/history_router.py": {
    "yuzey": "sunucu",
