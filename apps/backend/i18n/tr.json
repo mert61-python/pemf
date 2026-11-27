@@ -273,6 +273,7 @@
           "kunyeBicim": "Paketin künyesi okunamıyor ya da biçimi tanınmıyor ({{neden}}) — 'Dışa aktar' ile oluşturulan dosyayı değiştirmeden kullanın.",
           "kunyeSurum": "Paket bu uygulamadan daha yeni bir sürümle oluşturulmuş (paket biçimi {{neden}}) — uygulamayı güncelleyip yeniden deneyin.",
           "kunyeYok": "Paketin künyesi yok ({{neden}}) — bu bir kabin kalibrasyonu paketi değil. 'Dışa aktar' ile oluşturulan dosyayı seçin.",
+          "planGecersiz": "Paketteki sensör ölçüm planı ({{neden}}) bozuk ya da kullanılabilir nokta içermiyor — paket içe aktarılmadı. Kalibrasyonu alınan bilgisayardan yeniden dışa aktarın.",
           "yazilamadi": "Kalibrasyon yazılamadı ({{neden}}) — önceki kalibrasyon yerinde bırakıldı. Diskte yer olduğunu denetleyip yeniden deneyin.",
           "yedeklenemedi": "Mevcut kalibrasyon yedeklenemedi ({{neden}}) — hiçbir şey değiştirilmedi. Diskte yer olduğunu denetleyip yeniden deneyin.",
           "yol": "Paketteki bir dosya adı güvenli değil (klasör, üst dizin ya da mutlak yol: {{neden}}) — paket reddedildi. Kalibrasyonu yapılmış bilgisayardan yeniden dışa aktarın.",

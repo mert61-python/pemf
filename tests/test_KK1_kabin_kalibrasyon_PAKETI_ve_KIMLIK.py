@@ -368,14 +368,20 @@ def test_KRITIK_ice_aktarma_ONCE_YEDEK_sonra_yazim_pakette_olmayana_dokunmaz(tmp
     eski_kok = tmp_path / "hedef"
     _alan_yaz(eski_kok)
     _duzlem_yaz(eski_kok, lens=(30.0, 10.0, 35.0), tohum=8)
-    eski = pk.mevcut_dosyalar(eski_kok)
     (eski_kok / "kabin_kalibrasyonu" / "sensor_noktalari.json").write_text("{}", encoding="utf-8")
+    eski = pk.mevcut_dosyalar(eski_kok)
+    assert set(eski) == {
+        "alan_kalibrasyonu.json",
+        "duzlem_kalibrasyonu.json",
+        "duzlem_referans.png",
+        "sensor_noktalari.json",
+    }
     kaynak = tmp_path / "kaynak"
     _duzlem_yaz(kaynak)
     yeni = pk.mevcut_dosyalar(kaynak)
     ham, _ = pk.paket_olustur(kaynak, kabin_kimligi=None, uygulama_surumu="1.9.54")
     _k, dosyalar, ozet = pk.incele(eski_kok, ham, None)
-    assert ozet["degismeyecek"] == ["alan_kalibrasyonu.json"]
+    assert ozet["degismeyecek"] == ["alan_kalibrasyonu.json", "sensor_noktalari.json"]  # KK1b: plan da paket üyesi
     assert {d["ad"]: (d["mevcutVar"], d["mevcutAyni"]) for d in ozet["dosyalar"]} == {
         "duzlem_kalibrasyonu.json": (True, False),
         "duzlem_referans.png": (True, False),

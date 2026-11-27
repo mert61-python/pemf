@@ -358,6 +358,48 @@ describe("KK1 KabinKalibrasyonPaketi (web)", () => {
     );
   });
 
+  it("KK1b sensör planı: planlı pakette özet satırı (hazır nokta sayısı, EN çoğul); plansız / alanı olmayan özette satır YOK", async () => {
+    const planli = OZET({ plan: { var: true, noktaSayisi: 7 } });
+    mockPost.mockResolvedValueOnce({ status: "success", ozet: planli });
+    const u = render(<KabinKalibrasyonPaketi onDurum={jest.fn()} />);
+    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    await dosyaSec([7]);
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-plan").props.children).toBe(t("ai.kalibrasyon.paket.ozetPlan", { count: 7 }));
+    expect(u.getByTestId("kabin-kalibrasyonu-paket-plan").props.children).toBe(
+      "Sensör ölçüm planı: 7 hazır nokta (Kabin sensörü › Sensör konumu)",
+    );
+    await i18n.changeLanguage("en");
+    for (const [n, metin] of [
+      [1, "Sensor measurement plan: 1 preset point (Cabin sensor › Sensor position)"],
+      [2, "Sensor measurement plan: 2 preset points (Cabin sensor › Sensor position)"],
+    ] as const) {
+      mockPost.mockResolvedValueOnce({ status: "success", ozet: OZET({ plan: { var: true, noktaSayisi: n } }) });
+      const e = render(<KabinKalibrasyonPaketi onDurum={jest.fn()} />);
+      fireEvent.press(e.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+      await dosyaSec([7]);
+      expect(e.getByTestId("kabin-kalibrasyonu-paket-plan").props.children).toBe(metin);
+      e.unmount();
+    }
+    await i18n.changeLanguage("tr");
+    mockPost.mockResolvedValueOnce({ status: "success", ozet: OZET({ plan: { var: true } }) }); // sayısız (beklenmeyen) yanıt → 0, "{{count}}" sızmaz
+    const s = render(<KabinKalibrasyonPaketi onDurum={jest.fn()} />);
+    fireEvent.press(s.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+    await dosyaSec([7]);
+    expect(s.getByTestId("kabin-kalibrasyonu-paket-plan").props.children).toBe(
+      "Sensör ölçüm planı: 0 hazır nokta (Kabin sensörü › Sensör konumu)",
+    );
+    s.unmount();
+    for (const oz of [OZET({ plan: { var: false } }), OZET()]) {
+      mockPost.mockResolvedValueOnce({ status: "success", ozet: oz });
+      const p = render(<KabinKalibrasyonPaketi onDurum={jest.fn()} />);
+      fireEvent.press(p.getByTestId("kabin-kalibrasyonu-ice-aktar"));
+      await dosyaSec([7]);
+      expect(p.getByTestId("kabin-kalibrasyonu-paket-ozet")).toBeTruthy();
+      expect(p.queryByTestId("kabin-kalibrasyonu-paket-plan")).toBeNull();
+      p.unmount();
+    }
+  });
+
   it("KRİTİK kartın içinde: kalibrasyon YOKKEN de taşıma bölümü görünür; kimlik onayının yeni durumu KARTA işlenir", async () => {
     const farkli = { durum: "farkli", kalibrasyon: "K1", bagli: "K2", onaylandi: false };
     mockGet.mockResolvedValue({

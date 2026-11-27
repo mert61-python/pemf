@@ -34,6 +34,8 @@ export interface AlanKalibrasyonuDurumu {
 interface PaketOzeti {
   alan: { var: boolean; kimlik?: string };
   duzlem: { var: boolean; tarih?: string | null };
+  /** KK1b: isteğe bağlı FK tezgâh planı (`sensor_noktalari.json`); sayı = ürünün okuyucusunun kullanabildiği hazır nokta. */
+  plan?: { var: boolean; noktaSayisi?: number };
   paket: { olusturma?: string | null; uygulamaSurumu?: string | null; kabinKimligi?: { deger: string } | null };
   dosyalar: { ad: string; boyut: number; mevcutVar: boolean; mevcutAyni: boolean }[];
   degismeyecek: string[];
@@ -238,6 +240,11 @@ export function KabinKalibrasyonPaketi({
           {oz.alan.var ? <Text style={styles.durum}>{t("ai.kalibrasyon.paket.ozetAlan", { kimlik: oz.alan.kimlik ?? "—" })}</Text> : null}
           {oz.duzlem.var ? (
             <Text style={styles.durum}>{t("ai.kalibrasyon.paket.ozetDuzlem", { tarih: tarihMetni(oz.duzlem.tarih) })}</Text>
+          ) : null}
+          {oz.plan?.var ? (
+            <Text style={styles.durum} testID="kabin-kalibrasyonu-paket-plan">
+              {t("ai.kalibrasyon.paket.ozetPlan", { count: oz.plan.noktaSayisi ?? 0 })}
+            </Text>
           ) : null}
           <Text style={styles.durum} testID="kabin-kalibrasyonu-paket-kabin">
             {oz.paket.kabinKimligi

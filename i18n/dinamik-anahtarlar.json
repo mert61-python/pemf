@@ -402,8 +402,8 @@
    "dosya": "apps/backend/servers/kabin_kalibrasyon_paketi.py",
    "ifade": "ceviri.t(f\"ai.kalibrasyon.paket.hata.",
    "onek": "ai.kalibrasyon.paket.hata.",
-   "degerler": ["alanGecersiz", "bag", "beklenmeyenDosya", "bos", "boyut", "bozuk", "duzlemGecersiz", "eksikDosya", "fazlaDosya", "girdiSayisi", "kunyeBicim", "kunyeSurum", "kunyeYok", "yazilamadi", "yedeklenemedi", "yol", "zipDegil"],
-   "gerekce": "KK1 (istem 65): paket reddi kodu KAPALI küme — `PaketHatasi.kod` (zip güvenliği / künye / sha / okuyucu / yazım)"
+   "degerler": ["alanGecersiz", "bag", "beklenmeyenDosya", "bos", "boyut", "bozuk", "duzlemGecersiz", "eksikDosya", "fazlaDosya", "girdiSayisi", "kunyeBicim", "kunyeSurum", "kunyeYok", "planGecersiz", "yazilamadi", "yedeklenemedi", "yol", "zipDegil"],
+   "gerekce": "KK1 (istem 65): paket reddi kodu KAPALI küme — `PaketHatasi.kod` (zip güvenliği / künye / sha / okuyucu / yazım; KK1b sensör planı)"
   }
  ]
 }

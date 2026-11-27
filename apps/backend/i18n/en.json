@@ -273,6 +273,7 @@
           "kunyeBicim": "The package manifest cannot be read or its format is not recognised ({{neden}}) — use the file created with 'Export' without changing it.",
           "kunyeSurum": "The package was created by a newer version than this app (package format {{neden}}) — update the app and try again.",
           "kunyeYok": "The package has no manifest ({{neden}}) — this is not a cabin calibration package. Select the file created with 'Export'.",
+          "planGecersiz": "The sensor measurement plan in the package ({{neden}}) is damaged or has no usable points — the package was not imported. Export again from the computer the calibration came from.",
           "yazilamadi": "The calibration could not be written ({{neden}}) — the previous calibration was left in place. Check that there is free disk space and try again.",
           "yedeklenemedi": "The current calibration could not be backed up ({{neden}}) — nothing was changed. Check that there is free disk space and try again.",
           "yol": "A file name in the package is not safe (folder, parent directory or absolute path: {{neden}}) — the package was rejected. Export again from the computer where the calibration was done.",

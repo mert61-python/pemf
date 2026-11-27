@@ -717,7 +717,9 @@
       "ozetDuzlem": "Camera (plane) calibration: {{tarih}}",
       "ozetKabin": "Cabin ID in the package (board): {{deger}}",
       "ozetKabinYok": "The package has no cabin ID (older calibration) — the board is not checked.",
-      "ozetPaket": "Package: {{tarih}} · app {{surum}}"
+      "ozetPaket": "Package: {{tarih}} · app {{surum}}",
+      "ozetPlan_one": "Sensor measurement plan: {{count}} preset point (Cabin sensor › Sensor position)",
+      "ozetPlan_other": "Sensor measurement plan: {{count}} preset points (Cabin sensor › Sensor position)"
     },
     "plakaYuksekligi": "Plate height (cm)",
     "sahneYok": "The fixed scene in the calibration frame is weak — camera movement is checked only by the well spacing and the phantom cannot be driven. Stick a patterned tape on the cabin floor and calibrate again.",

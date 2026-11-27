@@ -717,7 +717,9 @@
       "ozetDuzlem": "Kamera (düzlem) kalibrasyonu: {{tarih}}",
       "ozetKabin": "Paketteki kabin kimliği (kart): {{deger}}",
       "ozetKabinYok": "Pakette kabin kimliği yok (eski kalibrasyon) — kart denetlenmez.",
-      "ozetPaket": "Paket: {{tarih}} · uygulama {{surum}}"
+      "ozetPaket": "Paket: {{tarih}} · uygulama {{surum}}",
+      "ozetPlan_one": "Sensör ölçüm planı: {{count}} hazır nokta (Kabin sensörü › Sensör konumu)",
+      "ozetPlan_other": "Sensör ölçüm planı: {{count}} hazır nokta (Kabin sensörü › Sensör konumu)"
     },
     "plakaYuksekligi": "Plaka yüksekliği (cm)",
     "sahneYok": "Kalibrasyon karesinde sabit sahne zayıf — kamera kayması yalnız kuyu aralığından denetlenir; fantom sürülemez. Kabin tabanına desenli bir bant yapıştırıp yeniden kalibre edin.",

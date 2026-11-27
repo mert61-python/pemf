@@ -20,6 +20,11 @@ kalibrasyon dosyalarına DOKUNULMAZ) durur. Bağlı kartın kimliği farklıysa 
 izine), onaysız AI Pro alan sürüşü YOK (`kimlik_engeli` → `ai_pro_hedef.odak_plani`). Kart bağlı değil → "bilinmiyor"; kimliksiz eski
 kalibrasyon → "kimliksiz" (uyarı yok).
 
+SENSÖR PLANI (KK1b, sahip Y341-5): FK tezgâh planı `sensor_noktalari.json` (kalibrasyon DEĞİL, plan dosyası; ad / klasör
+`servers.sensor_konumu.HAZIR_DOSYA`) İSTEĞE BAĞLI üyedir: varsa bayt bayt + künyede sha256; yoksa künyede hiç anılmaz (paket KK1 biçimiyle
+birebir). İçe aktarmada aynı denetimler + ürünün okuyucusu (`sensor_konumu.hazir_noktalar`): kullanılabilir nokta yok / bozuk → TÜM paket
+REDDEDİLİR. Plansız paket hedefteki planı silmez. Dışa aktarmada ürünün okuyamadığı plan pakete alınmaz (künyede `gecersiz`).
+
 GÜVENLİK: içe aktarma alan sürüş kilidini ATLATAMAZ — sürüş her seferinde `kalibrasyon_oku` ile okur (bugünkü `KalibrasyonHatasi` yolu
 AYNEN). ACİL DURDUR bu uçlara bağlı DEĞİL (Ö.4-Y8). AI Pro seansı sürerken içe aktarma 409 (hedefler kayar). Bulut YOK."""
 
@@ -93,10 +98,32 @@ def _alan():
     return alan
 
 
+def _sk():
+    from servers import sensor_konumu
+
+    return sensor_konumu
+
+
 def dosya_adlari() -> tuple[str, str, str]:
     """Pakete giren kalibrasyon dosyaları — adlar ürünün OKUYUCULARINDAN (tek kaynak): alan, düzlem, referans."""
     sd = _sd()
     return (_alan().KALIBRASYON_DOSYASI, sd.DOSYA_ADI, sd.REFERANS_ADI)
+
+
+def plan_adi() -> str:
+    """KK1b: FK tezgâh planının dosya adı — ürünün okuyucusundan (`sensor_konumu.HAZIR_DOSYA`, kalibrasyonla aynı klasör)."""
+    return _sk().HAZIR_DOSYA[-1]
+
+
+def paket_uyeleri() -> tuple[str, ...]:
+    """Pakete girebilen dosyalar: kalibrasyonlar + isteğe bağlı sensör planı (kalibrasyon SAYILMAZ)."""
+    return (*dosya_adlari(), plan_adi())
+
+
+def plan_nokta_sayisi(veri_koku) -> int:
+    """Sensör planını ÜRÜNÜN okuyucusuyla (`sensor_konumu.hazir_noktalar`, kopya mantık YOK) oku → kullanılabilir nokta sayısı;
+    0 = yok / bozuk / boş (ürün bu dosyayla hiç hazır nokta göstermez)."""
+    return len(_sk().hazir_noktalar(veri_koku))
 
 
 def klasor(veri_koku) -> Path:
@@ -107,11 +134,11 @@ def _sha(veri: bytes) -> str:
     return hashlib.sha256(veri).hexdigest()
 
 
-def mevcut_dosyalar(veri_koku) -> dict[str, bytes]:
-    """Veri kökündeki kalibrasyon dosyaları (ad → bayt); olmayan girmez."""
+def mevcut_dosyalar(veri_koku, adlar=None) -> dict[str, bytes]:
+    """Veri kökündeki paket üyeleri (ad → bayt; varsayılan kalibrasyonlar + sensör planı); olmayan girmez."""
     k = klasor(veri_koku)
     cikti: dict[str, bytes] = {}
-    for ad in dosya_adlari():
+    for ad in paket_uyeleri() if adlar is None else adlar:
         yol = k / ad
         if yol.is_file():
             cikti[ad] = yol.read_bytes()
@@ -200,9 +227,13 @@ def _zip_tarihi(zaman: float) -> tuple:
 
 
 def kunye_olustur(
-    dosyalar: dict[str, bytes], *, kabin_kimligi, uygulama_surumu: str, zaman: str, degisiklik=None
+    dosyalar: dict[str, bytes], *, kabin_kimligi, uygulama_surumu: str, zaman: str, degisiklik=None, plan_gecersiz=False
 ) -> dict:
+    """Künye. Kalibrasyon dosyaları her zaman anılır (yoksa `var: false`); sensör planı YALNIZ pakette varsa (ya da ürünün okuyamadığı
+    için ALINMADIYSA `var: false, gecersiz: true`) — plansız paket KK1 biçimiyle birebir."""
     degisiklik = degisiklik or {}
+    plan = plan_adi()
+    adlar = [*dosya_adlari(), *((plan,) if plan in dosyalar else ())]
     return {
         "bicim": PAKET_BICIMI,
         "surum": PAKET_SURUMU,
@@ -221,16 +252,24 @@ def kunye_olustur(
                 if ad in dosyalar
                 else {"ad": ad, "var": False}
             )
-            for ad in dosya_adlari()
-        ],
+            for ad in adlar
+        ]
+        + ([{"ad": plan, "var": False, "gecersiz": True}] if plan_gecersiz and plan not in dosyalar else []),
     }
 
 
 def paket_olustur(veri_koku, *, kabin_kimligi, uygulama_surumu: str, zaman: str | None = None) -> tuple[bytes, dict]:
-    """Veri kökündeki kalibrasyon → (zip baytları, künye). Hiç dosya yoksa PaketHatasi("bos")."""
+    """Veri kökündeki kalibrasyon (+ varsa sensör planı) → (zip baytları, künye). Kalibrasyon dosyası yoksa PaketHatasi("bos")."""
     dosyalar = mevcut_dosyalar(veri_koku)
-    if not dosyalar:
-        raise PaketHatasi("bos")
+    if not any(ad in dosyalar for ad in dosya_adlari()):
+        raise PaketHatasi("bos")  # yalnız plan = kalibrasyon paketi değil
+    plan = plan_adi()
+    plan_gecersiz = plan in dosyalar and plan_nokta_sayisi(veri_koku) == 0
+    if (
+        plan_gecersiz
+    ):  # ürün bu planla zaten hazır nokta göstermiyor → pakete alınmaz, kalibrasyon taşınmasını kilitlemez
+        logger.warning("kabin kalibrasyonu paketi: sensör planı okunamadı / boş — pakete alınmadı (%s)", plan)
+        del dosyalar[plan]
     k = klasor(veri_koku)
     mtime = {ad: (k / ad).stat().st_mtime for ad in dosyalar}
     degisiklik = {ad: time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(m)) for ad, m in mtime.items()}
@@ -240,6 +279,7 @@ def paket_olustur(veri_koku, *, kabin_kimligi, uygulama_surumu: str, zaman: str 
         uygulama_surumu=uygulama_surumu,
         zaman=zaman or _sd().zaman_damgasi(),
         degisiklik=degisiklik,
+        plan_gecersiz=plan_gecersiz,
     )
     tampon = io.BytesIO()
     with zipfile.ZipFile(tampon, "w", compression=zipfile.ZIP_STORED) as z:
@@ -274,7 +314,7 @@ def paket_coz(ham: bytes) -> tuple[dict, dict[str, bytes]]:
         raise PaketHatasi("zipDegil") from None
     if len(bilgiler) > AZAMI_GIRDI:
         raise PaketHatasi("girdiSayisi", str(len(bilgiler)))
-    izinli = set(dosya_adlari()) | {KUNYE_ADI}
+    izinli = set(paket_uyeleri()) | {KUNYE_ADI}
     okunan: dict[str, bytes] = {}
     for b in bilgiler:
         ad = b.filename
@@ -327,13 +367,13 @@ def paket_coz(ham: bytes) -> tuple[dict, dict[str, bytes]]:
     fazla = set(okunan) - {g["ad"] for g in kunye["dosyalar"] if g.get("var") is True}
     if fazla:
         raise PaketHatasi("fazlaDosya", sorted(fazla)[0])
-    if not okunan:
-        raise PaketHatasi("bos")
+    if not set(okunan) & set(dosya_adlari()):
+        raise PaketHatasi("bos")  # kalibrasyonsuz (yalnız plan) paket
     return kunye, okunan
 
 
 def icerik_dogrula(dosyalar: dict[str, bytes], gecici_kok) -> dict:
-    """Ürünün BUGÜNKÜ okuyucularıyla (kopya mantık YOK) geçici kökte doğrula → özet {"alan": …, "duzlem": …}."""
+    """Ürünün BUGÜNKÜ okuyucularıyla (kopya mantık YOK) geçici kökte doğrula → özet {"alan": …, "duzlem": …, "plan": …}."""
     alan_ad, duzlem_ad, referans_ad = dosya_adlari()
     k = klasor(gecici_kok)
     k.mkdir(parents=True, exist_ok=True)
@@ -358,6 +398,13 @@ def icerik_dogrula(dosyalar: dict[str, bytes], gecici_kok) -> dict:
             raise PaketHatasi("duzlemGecersiz", "referans_adi")
         kimlik = (kal.get("kamera") or {}).get("kimlik") or {}
         ozet["duzlem"] = {"var": True, "tarih": kal.get("tarih"), "kamera": kimlik.get("ad")}
+    plan = plan_adi()
+    ozet["plan"] = {"var": False}
+    if plan in dosyalar:
+        n = plan_nokta_sayisi(gecici_kok)
+        if n == 0:
+            raise PaketHatasi("planGecersiz", plan)  # bozuk plan → TÜM paket reddedilir
+        ozet["plan"] = {"var": True, "noktaSayisi": n}
     return ozet
 
 
@@ -381,7 +428,7 @@ def yaz(veri_koku, dosyalar: dict[str, bytes], kimlik_kaydi: dict) -> dict:
     yeni = dict(dosyalar)
     yeni[KIMLIK_DOSYASI] = _kimlik_baytlari(kimlik_kaydi)
     eski: dict[str, bytes] = {}
-    for ad in list(dosya_adlari()) + [KIMLIK_DOSYASI]:
+    for ad in list(paket_uyeleri()) + [KIMLIK_DOSYASI]:  # yedek + eski hâl sensör planını da kapsar (KK1b)
         if (k / ad).is_file():
             eski[ad] = (k / ad).read_bytes()
     yedek = None
@@ -663,13 +710,17 @@ def yedek_bolumu(veri_koku) -> dict | None:
 def yedekten_yukle(veri_koku, bolum) -> dict:
     """Geri yüklemede yedekteki kabin kalibrasyonu → {"durum", "mesaj"}: YALNIZ bu bilgisayarda kalibrasyon YOKSA yazılır (içe aktarmayla
     AYNI doğrulama + atomik yazım); varsa DOKUNULMAZ ("atlandi" — başka bir kabinin kalibrasyonunu sessizce ezmesin; taşımak için
-    Kabin kalibrasyonu › İçe aktar, kimlik uyarısıyla). Bozuk bölüm hastaların geri yüklenmesini DURDURMAZ ("gecersiz" + eylem metni)."""
+    Kabin kalibrasyonu › İçe aktar, kimlik uyarısıyla). Bozuk bölüm hastaların geri yüklenmesini DURDURMAZ ("gecersiz" + eylem metni).
+    KK1b: bölümdeki sensör planı aynı kuralla — kalibrasyonla birlikte, bu bilgisayarda plan YOKSA yazılır (varsa dokunulmaz); yalnız plan
+    olan bilgisayar "kalibrasyonlu" sayılmaz. Bozuk plan bölümü bütünüyle geçersiz kılar (içe aktarmayla aynı)."""
     if not isinstance(bolum, dict) or not isinstance(bolum.get("paketB64"), str):
         return {"durum": "yok", "mesaj": None}
-    if mevcut_dosyalar(veri_koku):
+    if mevcut_dosyalar(veri_koku, dosya_adlari()):
         return {"durum": "atlandi", "mesaj": ceviri.t("ai.kalibrasyon.paket.yedekAtlandi")}
     try:
         kunye, dosyalar, _ozet = incele(veri_koku, _paket_baytlari(bolum["paketB64"]), None)
+        if (klasor(veri_koku) / plan_adi()).is_file():
+            dosyalar.pop(plan_adi(), None)  # hedefteki plan DOKUNULMAZ
         yaz(
             veri_koku,
             dosyalar,
