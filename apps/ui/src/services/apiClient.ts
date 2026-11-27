@@ -6,6 +6,7 @@ import { uygulamaIciOnay } from "@/services/onayKoprusu";
 import { etkinDilDegeri } from "@/i18n/durum";
 import i18n from "i18next";
 import { isCleartextAllowed, isPrivateHost } from "@/services/duzHttpKapisi";
+import { eslesmeGerekli, eslesmemisYanitMi } from "@/services/eslesmeDurumu";
 // D3.39: düz-HTTP kapısı tek kaynak `duzHttpKapisi` — eski içe aktaranlar için buradan da dışa aktarılır.
 export {
   GuvensizBaglantiHatasi,
@@ -338,9 +339,11 @@ export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Prom
         console.error(`API GET Hatası [${response.status}]: ${url}`);
         // Y113: apiPost ile AYNI sözleşme — durum kodu ve sunucunun gerekçesi (`detail`) çağırana verilir (ör. `/operators`
         // 503 "Cihazın kimlik veritabanı okunamıyor — …" ile hazır-değil 503'ünü ayırmak için). Gövde okunamazsa akış bozulmaz.
-        if (opts?.onHttpError) {
-          let detail: string | undefined;
-          let govdeHam: unknown;
+        // LE1 (Y329): gövde 401 / 403'te de okunur — "eşleştirilmemiş cihaz" reddi eşleştirme rehberini açar.
+        const govdeGerekli = !!opts?.onHttpError || response.status === 401 || response.status === 403;
+        let detail: string | undefined;
+        let govdeHam: unknown;
+        if (govdeGerekli) {
           try {
             govdeHam = await response.json();
             const govde = govdeHam as { detail?: unknown };
@@ -348,7 +351,11 @@ export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Prom
           } catch {
             /* JSON değil ya da boş gövde → detail yok */
           }
-          opts.onHttpError(response.status, detail, govdeHam);
+        }
+        opts?.onHttpError?.(response.status, detail, govdeHam);
+        if (eslesmemisYanitMi(response.status, govdeHam)) {
+          eslesmeGerekli(); // rehber açılır / şerit kalır — genel "Sunucu hatası" kutusu GÖSTERİLMEZ (ne yapılacağını rehber söyler)
+          return fallback;
         }
         if (!opts?.silent) showError(i18n.t("ortak.hata.sunucuHatasi"), i18n.t("ortak.hata.sunucuIletisim"));
         return fallback;
@@ -452,6 +459,11 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
         /* JSON değil ya da boş gövde → detail yok */
       }
       opts?.onHttpError?.(response.status, detail, govdeHam);   // çağıran koda göre farklı davranabilsin (bkz. ApiOpts)
+      // LE1 (Y329): eşleştirilmemiş cihaz reddi → rehber (genel hata kutusu yok). ACİL DURDUR bu yola girmez (backend'de muaf).
+      if (eslesmemisYanitMi(response.status, govdeHam)) {
+        eslesmeGerekli();
+        return fallback;
+      }
       // JETON-SISTEMI Adım 4.4 (2026-08-22): 402 = TİCARİ red (jeton kapısı) — genel "Sunucu
       // Hatası" kutusuna KARIŞTIRILMAZ. Karışırsa kullanıcı "cihaz bozuldu" sanır; oysa durum
       // "jeton bitti, tedavi çalışıyor" ve kapının `detail` mesajı bunu zaten Türkçe söylüyor.

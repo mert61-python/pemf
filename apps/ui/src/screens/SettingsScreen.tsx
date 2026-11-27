@@ -23,6 +23,7 @@ import { bulutKayitRozeti, eslestirmeKoduUzaktanGecerliMi } from "@/services/bul
 import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
 import { backendBuMakinede } from "@/services/backendKonumu";
 import { DilSecimKarti } from "@/components/domain/DilSecimKarti";
+import { EslesmisCihazlarKarti } from "@/components/domain/EslesmisCihazlarKarti";
 import { dilSecimiGorunur } from "@/i18n";
 import { etkinBicimYereli } from "@/i18n/dil";
 import {
@@ -727,6 +728,8 @@ export function SettingsScreen() {
                   {t("ayarlar.eslestirme.kimlikYalnizBagliyken")}
                 </Text>
               )}
+              {/* LE1 (istem 68 · Y329): eşleştirmeyi İPTAL yolu — yalnız cihazın kendi ekranında (backend de loopback ister). */}
+              {backendBuMakinede() ? <EslesmisCihazlarKarti /> : null}
 
               <Text style={[styles.label, { marginTop: spacing.md }]}>{t("ayarlar.eslestirme.uzakBaglanBaslik")}</Text>
               <TextInput

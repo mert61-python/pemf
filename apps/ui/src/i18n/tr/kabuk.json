@@ -1,6 +1,7 @@
 {
   "baglanti": {
     "cevrimdisi": "Çevrimdışı",
+    "eslesmemis": "Bu cihaz eşleştirilmemiş — dokunup cihaz ekranındaki kodu girin",
     "gercekDegil": "⚠ Cihaza bağlanılamıyor — gösterilen değerler GERÇEK DEĞİL. Bağlanmak için DOKUNUN.",
     "otomatikEslesti": "Cihaz otomatik eşleştirildi ✓",
     "secenekleriAc": "Cihaza bağlanma seçeneklerini aç",

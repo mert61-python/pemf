@@ -10,6 +10,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 import { installedModes } from "@/services/installedProfiles";
 import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
+import { eslesmeDinle, eslesmeGerekliMi } from "@/services/eslesmeDurumu";
 import { colors, radius, spacing, typography, rf, rs, gradients, elevation, touch } from "@/theme/tokens";
 import { ShellLayoutProvider } from "@/context/ShellLayoutContext";
 import { IconButton } from "@/components/ui/IconButton";
@@ -138,6 +139,21 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   const pcKapandi = snapshot?.estopMandali?.aktif === true && snapshot?.estopMandali?.bostaKapanis === true;
 
   const [rehberAcik, setRehberAcik] = useState(false);
+  // LE1 (istem 68 · Y329): backend "bu cihaz eşleştirilmemiş" dediğinde rehber BİR KEZ kendiliğinden açılır; kapatılırsa şerit kalır
+  // (telefon kilitlenmez — ACİL DURDUR eşleştirmesiz çalışır). Kodla eşleşince (`cihazaBaglan`) şerit kalkar.
+  const [eslesmemis, setEslesmemis] = useState(eslesmeGerekliMi());
+  const rehberKendiligindenAcildi = useRef(false);
+  useEffect(
+    () =>
+      eslesmeDinle((gerekli) => {
+        setEslesmemis(gerekli);
+        if (gerekli && !rehberKendiligindenAcildi.current) {
+          rehberKendiligindenAcildi.current = true;
+          setRehberAcik(true);
+        }
+      }),
+    [],
+  );
   const { showToast } = useToast();
   const guardTeardown = useTeardownGuard();
   // D1.E02 · A-51: içerikteki ekran kendi acil durdurma düğmesini GERÇEKTEN çiziyor mu (işaret takılı mı).
@@ -456,7 +472,18 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
             Doğrusu: çevrimdışıyken TEK ve HER ZAMAN eylemli bir kapı. Rehber içinde İKİ yol da
             var — "yeniden dene" (aynı ağda geçici kopma) ve kod girişi (farklı ağ). Hangi
             durumda olduğunu TAHMİN ETMEYE çalışmıyoruz; kullanıcıya ikisini de veriyoruz. */}
-        {connectionQuality === "offline" && (
+        {eslesmemis && (
+          <Pressable
+            onPress={() => setRehberAcik(true)}
+            style={[styles.connBanner, styles.connBannerOffline, { minHeight: touch.min }]}
+            testID="eslesme-banner"
+            accessibilityRole="button"
+            accessibilityLabel={t("kabuk.baglanti.eslesmemis")}
+          >
+            <Text style={styles.connBannerText}>{t("kabuk.baglanti.eslesmemis")}</Text>
+          </Pressable>
+        )}
+        {connectionQuality === "offline" && !eslesmemis && (
           <Pressable
             onPress={() => setRehberAcik(true)}
             style={[styles.connBanner, pcKapandi ? styles.connBannerNotr : styles.connBannerOffline]}
@@ -469,7 +496,11 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
             </Text>
           </Pressable>
         )}
-        <DevicePairingGuide visible={rehberAcik} onClose={() => setRehberAcik(false)} />
+        <DevicePairingGuide
+          visible={rehberAcik}
+          onClose={() => setRehberAcik(false)}
+          neden={eslesmemis ? "eslesmemis" : undefined}
+        />
 
         {/* D1.37: kayıt DB'si açılamadıysa (göç bekliyor / bozuk) seanstan ÖNCE söyle — 503'ü hasta masadayken
             öğrenmek yerine. Hiçbir şeyi kapılamaz; ACİL DURDUR çalışır. */}

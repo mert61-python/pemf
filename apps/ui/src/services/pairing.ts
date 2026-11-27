@@ -23,9 +23,11 @@
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import { servisTabanlariniCoz, setStoredDeviceId, updateServiceConfig } from "@/services/config";
+import { serviceConfig, servisTabanlariniCoz, setStoredDeviceId, updateServiceConfig } from "@/services/config";
 import { uzakCihaziKimlikleCoz, uzakCihaziKodlaCoz } from "@/services/deviceRegistry";
 import { checkHealth, exchangeCodeForToken, kimlikYoluErisimi } from "@/services/discovery";
+import { isPrivateHost } from "@/services/duzHttpKapisi";
+import { eslesmeTamam } from "@/services/eslesmeDurumu";
 import i18n from "i18next";
 
 /** Girdi 8 karakteri aşmıyorsa EŞLEŞTİRME KODU, aşıyorsa CİHAZ KİMLİĞİ kabul edilir. */
@@ -117,11 +119,39 @@ export function eslesmeMesaji(s: EslesmeSonuc, baglam: EslesmeBaglami = {}): str
  * kararının kendisi burada, tek yerde verilir.
  */
 export async function cihazaBaglan(girdi: string): Promise<EslesmeSonuc> {
+  const sonuc = await _cihazaBaglan(girdi);
+  if (sonuc.durum === "ok") eslesmeTamam();
+  return sonuc;
+}
+
+/**
+ * LE1 (istem 68 · Y329): kodla eşleştirmede ÖNCE BAĞLI olunan cihaza (klinik ağı — özel adres) doğrudan takas. Kod o cihazınsa doğru
+ * cihaz odur (backend kodu kendi sırrıyla karşılaştırır); değilse 403 → `null` → bugünkü uzak çözümleme. NEDEN: kodla eşleştirme
+ * önce Supabase'e gidiyordu → internetsiz PEMF-Gateway hotspot'unda telefon eşleşemiyordu (ölçüldü); LAN artık eşleştirmesiz
+ * anahtar vermediği için bu yol ZORUNLU. Bağlantı DEĞİŞMEZ (aynı cihaz — A-52 değişmezi); tünel / genel adreste uygulanmaz.
+ */
+async function bagliCihazaTakas(kod: string): Promise<EslesmeSonuc | null> {
+  try {
+    const taban = String(serviceConfig?.apiBaseUrl ?? "").replace(/\/api\/?$/, "");
+    if (!isPrivateHost(new URL(taban).hostname)) return null;
+    if (!(await exchangeCodeForToken(taban, kod))) return null;
+    await checkHealth(taban); // kimliği sakla (yanlış-cihaz koruması); bağlantı aynı kalır
+    return { durum: "ok", url: taban, deviceId: "" };
+  } catch {
+    return null; // adres çözülemedi / taklit yapılandırma → bugünkü uzak çözümleme yolu
+  }
+}
+
+async function _cihazaBaglan(girdi: string): Promise<EslesmeSonuc> {
   const input = girdi.trim();
   if (!input) return { durum: "yok" };
 
   try {
     const kodMu = input.length <= KOD_MAX_UZUNLUK;
+    if (kodMu) {
+      const yerel = await bagliCihazaTakas(input);
+      if (yerel) return yerel;
+    }
     const c = kodMu ? await uzakCihaziKodlaCoz(input) : await uzakCihaziKimlikleCoz(input);
     if (c.durum !== "bulundu") {
       // ⚠️ DENETİM 2026-08-28 #02: `adres_yok` dalında `deviceRegistry` `device`i (dolayısıyla

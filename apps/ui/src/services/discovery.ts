@@ -21,6 +21,7 @@ import { updateServiceConfig, serviceConfig, setStoredDeviceId, getStoredDeviceI
 import { getRemoteUrlForDevice } from "@/services/deviceRegistry";
 import { ipv4Oktetleri, isPrivateHost } from "@/services/apiClient";
 import { korunanFetch } from "@/services/duzHttpKapisi";
+import { eslesmeGerekli, eslesmemisYanitMi } from "@/services/eslesmeDurumu";
 
 const ADDR_KEY = "@pemf_server_address";
 const HEALTH_TIMEOUT_MS = 2500;
@@ -59,7 +60,16 @@ async function provisionToken(base: string): Promise<void> {
     // D3.39 (B-6.1): cihaz jetonu düz-HTTP kapısından — genel http adresinden jeton ALINMAZ (kapı fırlatır → yut).
     const res = await korunanFetch(`${base}/api/auth/token`, { signal: ctrl.signal });
     clearTimeout(t);
-    if (!res.ok) return; // uzak=403 / eski-backend=404 → mevcut saklı token korunur
+    if (!res.ok) {
+      // LE1 (Y329): cihaz bulundu ama bu telefon EŞLEŞTİRİLMEMİŞ (LAN artık eşleştirmesiz anahtar vermez) ve saklı anahtarı da
+      // yok → rehber açılışta kendiliğinden açılsın (ilk korunan istek beklenmez). Saklı anahtar varsa sessiz: geçerliyse çalışır,
+      // eskiyse ilk korunan istek aynı sinyali verir. ACİL DURDUR bu akışa bağlı değil.
+      if (res.status === 403 && !serviceConfig.apiToken) {
+        const g = await res.json().catch(() => null);
+        if (eslesmemisYanitMi(res.status, g)) eslesmeGerekli();
+      }
+      return; // uzak=403 / eski-backend=404 → mevcut saklı token korunur
+    }
     const d = await res.json();
     if (d?.token) await setStoredApiToken(String(d.token));
   } catch {
