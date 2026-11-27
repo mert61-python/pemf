@@ -222,7 +222,9 @@ def remove_patients_bulk(request: Request, payload: BulkDeletePayload):
     # (araştırma profili kendisine kapatılan "Tümünü Sil"i böyle dolanıyordu). Kural 2: operatörsüz klinik kısıtsız.
     from servers.silme_yetkisi import sahiplik_kapisi
 
-    sahiplik_kapisi(request, db.operator_sahipleri(istenen), olay="patient.delete_bulk", scope=f"{len(istenen)} hasta")
+    sahiplik_kapisi(
+        request, db.operator_sahipleri(istenen), olay="patient.delete_bulk", scope=f"{len(istenen)} hasta", toplu=True
+    )  # LE1 c3 (Y329): sahipsiz TOPLU silme yalnız cihaz ekranından
     try:
         silinen = db.delete_patients_bulk(istenen)
     except ValueError as e:

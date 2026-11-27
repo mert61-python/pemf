@@ -1005,6 +1005,8 @@
   },
   "silme": {
     "kimliksiz": "Select an operator — to delete, first choose which veterinarian you are from the top bar.",
+    "topluSahipsizCihazdan_one": "{{count}} unowned record in the selection cannot be deleted in bulk: bulk deletion of unowned records is only possible from the device's own screen — delete the records one by one or use the device screen; nothing was deleted.",
+    "topluSahipsizCihazdan_other": "{{count}} unowned records in the selection cannot be deleted in bulk: bulk deletion of unowned records is only possible from the device's own screen — delete the records one by one or use the device screen; nothing was deleted.",
     "yabanci_one": "You can only delete your own and ownerless records — {{count}} of the selected records belongs to another veterinarian; no records were deleted.",
     "yabanci_other": "You can only delete your own and ownerless records — {{count}} of the selected records belong to another veterinarian; no records were deleted."
   },

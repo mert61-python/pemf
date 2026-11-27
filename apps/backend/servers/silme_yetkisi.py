@@ -18,6 +18,10 @@ KURAL (sahip kararı Y92 — plandan üstün):
     dönüşsüz silme yüzeyi geniş. Kapı: tests/test_silme_SAHIPSIZ_KIMLIKLI_her_hekim_her_yerden_Y104.py
   * Red izde `reddedildi` olarak kalır (sinyal kaybolmasın); iz kayıt adı/PII taşımaz, yalnız sayılar.
   * Var olmayan kimlikler sahiplik sorusuna girmez (uçların kendi "bulunamadı" davranışı sürer).
+  * ⚠️ LE1 c3 (istem 68 · sahip Y329 (3) — Y104'ün TOPLU kolu DEĞİŞTİ): TOPLU istek (birden çok kayıt) SAHİPSİZ kayıt içeriyorsa
+    YALNIZ cihazın kendi ekranından (loopback — A-03 / Y111 / Y112 deseni); telefondan / tünelden 403, hiçbiri silinmez (atomik), ileti
+    eylem söyler. Tekil silme (tek kayıtlık seçim dahil) ve kendi kayıtlarının toplu silinmesi AYNEN; Kural 2 AYNEN.
+    Kapı: tests/test_LE1_c3_TOPLU_sahipsiz_silme_YALNIZ_cihazdan_Y329.py
 Kliniğin TAMAMINI silme (`/api/patients/delete_all`) ayrı kural: A-03 · D2.11.
 """
 
@@ -35,10 +39,21 @@ def yabanci_detayi(n: int) -> str:
     return ceviri.t("silme.yabanci", count=n)
 
 
-def sahiplik_kapisi(request, sahipler: dict, *, olay: str, scope: str) -> None:
-    """`sahipler` = {kayıt kimliği: kaydın operator_email'i} (YALNIZ var olan kayıtlar). İzinsizse HTTPException atar."""
+def toplu_sahipsiz_detayi(n: int) -> str:
+    return ceviri.t("silme.topluSahipsizCihazdan", count=n)
+
+
+def sahiplik_kapisi(request, sahipler: dict, *, olay: str, scope: str, toplu: bool = False) -> None:
+    """`sahipler` = {kayıt kimliği: kaydın operator_email'i} (YALNIZ var olan kayıtlar). İzinsizse HTTPException atar.
+    `toplu=True` (toplu silme uçları): seçim birden çok kayıtsa ve SAHİPSİZ kayıt içeriyorsa yalnız cihaz ekranı (LE1 c3)."""
     from servers import audit_log as _iz
-    from servers.auth import cozumlenmis_operator, kayitli_operator_epostalari, kimlik_db_okunamiyor, kimliksiz_detayi
+    from servers.auth import (
+        cihazin_kendisinden_mi,
+        cozumlenmis_operator,
+        kayitli_operator_epostalari,
+        kimlik_db_okunamiyor,
+        kimliksiz_detayi,
+    )
 
     kayitlilar = kayitli_operator_epostalari()  # None = okunamadı (fail-closed)
     if kayitlilar is not None and not kayitlilar:
@@ -68,3 +83,16 @@ def sahiplik_kapisi(request, sahipler: dict, *, olay: str, scope: str) -> None:
             detail={"neden": "sahiplik", "yabanci": yabanci, "istenen": len(sahipler)},
         )
         raise HTTPException(status_code=403, detail=yabanci_detayi(yabanci))
+    if toplu and len(sahipler) > 1 and not cihazin_kendisinden_mi(request):
+        sahipsiz = sum(1 for sahip in sahipler.values() if (sahip or "").strip().lower() != kimlik)
+        if sahipsiz:
+            _iz.yaz(
+                request,
+                olay,
+                operator_email=kimlik,
+                scope=scope,
+                item_count=0,
+                outcome="reddedildi",
+                detail={"neden": "toplu_sahipsiz_cihaz_disi", "sahipsiz": sahipsiz, "istenen": len(sahipler)},
+            )
+            raise HTTPException(status_code=403, detail=toplu_sahipsiz_detayi(sahipsiz))

@@ -1005,6 +1005,8 @@
   },
   "silme": {
     "kimliksiz": "Operatör seçin — silmek için önce üst bardan hangi hekim olduğunuzu seçin.",
+    "topluSahipsizCihazdan_one": "Seçimdeki {{count}} sahipsiz kayıt toplu silinemez: sahipsiz kayıtları toplu silmek yalnız cihazın kendi ekranından yapılır — kayıtları tek tek silin ya da cihaz ekranını kullanın; hiçbir kayıt silinmedi.",
+    "topluSahipsizCihazdan_other": "Seçimdeki {{count}} sahipsiz kayıt toplu silinemez: sahipsiz kayıtları toplu silmek yalnız cihazın kendi ekranından yapılır — kayıtları tek tek silin ya da cihaz ekranını kullanın; hiçbir kayıt silinmedi.",
     "yabanci_one": "Yalnız kendi ve sahipsiz kayıtları silebilirsiniz — seçimdeki {{count}} kayıt başka bir hekime ait; hiçbir kayıt silinmedi.",
     "yabanci_other": "Yalnız kendi ve sahipsiz kayıtları silebilirsiniz — seçimdeki {{count}} kayıt başka bir hekime ait; hiçbir kayıt silinmedi."
   },

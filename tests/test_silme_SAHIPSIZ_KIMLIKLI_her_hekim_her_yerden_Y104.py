@@ -148,8 +148,10 @@ def _iz(o, olay):
 
 
 @TURLER
-@YERLER
+@pytest.mark.parametrize("yer", ["yerel"])
 def test_KRITIK_SAHIPSIZ_ve_ORTAK_GIRIS_kayitlari_KIMLIKLI_hekim_HER_YERDEN_toplu_siler_iz_ONUN(o, monkeypatch, t, yer):
+    """⚠️ LE1 c3 (Y329 (3)): Y104'ün TOPLU kolu artık YALNIZ cihaz ekranından (telefon / tünel kolu ters döndü →
+    tests/test_LE1_c3_TOPLU_sahipsiz_silme_YALNIZ_cihazdan_Y329.py). Tekil kol (aşağıda) her yerden AYNEN."""
     from servers import auth
 
     j = _iki_hekim(o)
