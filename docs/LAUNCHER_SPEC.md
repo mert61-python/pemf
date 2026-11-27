@@ -61,6 +61,25 @@ arar. Profil zip'lerinin içeriği tam olarak `ai_models/ai_hub/<model>/<dosya>`
 **Yükseltme kuralı:** Windows'ta `%PROGRAMDATA%\PEMF_GUI\ai_models` doluysa launcher onu
 kullanır, profil paketini **yeniden indirmez** (2 GB'a kadar gereksiz indirme olurdu).
 
+## İstemci diski — indirme önbelleği saklama kuralı ve profil dosya listesi (DK · istem 61)
+
+- **Önbellek (`cache\`) saklama kuralı:** başarılı kurulum / onarım / onaylanan güncelleme bittikten SONRA kurulum kökünün
+  diskinde boş alan **< 20 GiB ya da < %15** ise (`disk::zip_silinmeli_mi`; sınır dahil değil, ölçülemeyen disk → silinmez),
+  kayıtlı sha'sı kurulu kayıtla (`installed_packages.json`) BİREBİR eşleşen zip'ler silinir (`onbellek::zip_saklamasini_uygula`).
+  Hiçbir zaman silinmez: yarım indirme (`.part`), bekleyen güncellemenin zip'i (sha kurulu kayıtla eşleşmez), dosya listesi
+  bilinmeyen profilin zip'i (kaldırma / yetim temizliği ona dayanır). Başarısız akışta kural ÇALIŞMAZ.
+- **Disk kapısı:** yer yetmezse "yetersiz disk" demeden önce aynı adayları siler (bu kurulumun gereken zip'leri hariç) ve
+  ilerleme satırında bildirir; yine yetmezse eski "yetersiz disk" hatası.
+- **Bedeli:** silinen zip onarımda / profil eklemede yeniden iner — internet gerekir. İndirme ağ yüzünden olmazsa hata
+  "… indirilmesi gerekiyor ama indirilemedi (…). İnternete bağlanıp yeniden deneyin." (`FlowError::IndirmeGerekli`).
+- **"Önbelleği temizle"** (hazır ekranı, Depolama satırı: Uygulama / Modeller / Önbellek): aynı adaylar + manifest'te artık
+  geçmeyen ölü önbellek; onay penceresi "onarım için internet gerekir" der; kurulum kilidini alır, pencereyi dondurmaz.
+- **`model_listeleri.json`** (kurulum kökü; profil paketi ezemez, kaldırıcı siler): her profilin açtığı dosyalar
+  (`yol`, `boyut`, `sha256`) + kurulu sha. Profil güncellenince eski listede olup yenisinde ve başka kurulu profilde OLMAYAN dosya,
+  boyutu + sha'sı listedekiyle eşleşirse silinir (yetim); eşleşmeyen (elle değiştirilmiş) dosyaya dokunulmaz. Profil kaldırma:
+  liste → zip → (ikisi de yoksa) reddet. Eski kurulumlarda liste ilk güncelleme yoklamasında önbellekteki zip'ten BİR kez kurulur
+  (`listeleri_gocla`; zip sha'sı kurulu kayıtla eşleşmezse kurulmaz).
+
 ## Base paketi — modeller GÖMÜLMEZ
 
 > ✅ **DURUM (ölçüldü, `pemf-app-packages/manifest.json`): tek-parça `base.zip` ARTIK YOK.**

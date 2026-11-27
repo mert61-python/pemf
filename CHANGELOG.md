@@ -10,6 +10,9 @@
 
 > Yalnız başlatıcı (PEMF Vet Client) değişti — uygulama paketi (app 1.9.53) ve telefon uygulaması (2.3.36) bu bölümde
 > DEĞİŞMEDİ. Kaynak: istem 63 YS3 (yayın sonrası düzeltmeler). Site indirme bağlantısı yayın günü güncellenir.
+>
+> Ek (istem 61 DK, 28-11): GY-B1 / B2 / B4 / B5 maddeleri uygulama paketine (arka uç + arayüz + kurtarma aracı) de dokunur —
+> onlar bir sonraki uygulama sürümüyle gelir (sürüm numarası yayın günü verilir).
 
 - **Bağımlılık güvenliği (YG1 4e):** başlatıcının paket açma kütüphanesi (zip) 2.4.2 → 9.8.2; TLS (rustls 0.23.46), çerez
   (cookie 0.18.3), adres (url 2.5.9), kök sertifika (webpki-roots 1.0.12), rustix 1.1.6 ve tokio 1.54.1 yamalı sürümlerde →
@@ -22,6 +25,16 @@
   Artık Başlat önce kapanışın (bobinler güvenle durdurulur) bitmesini bekler, sonra yeni arka ucu başlatır; kapanış 15 sn'de
   bitmezse "Uygulama hâlâ kapanıyor — birkaç saniye sonra yeniden Başlat'a basın" der. Pencere yüklendiğinde arka uç yanıt
   vermiyorsa pencere en çok ~10 sn kendini yeniden dener. Kapanış sırası DEĞİŞMEDİ.
+- **İstemci diski (DK · istem 61):** kurulum / onarım / güncelleme başarıyla bitince disk darsa (boş < 20 GB ya da < %15) kurulu
+  paketlerin indirme kopyaları (önbellek) silinir — araştırma kurulumunda ~5 GB geri kazanılır; yarım indirme ve bekleyen
+  güncelleme korunur. Bedeli: sonraki onarım paketi yeniden indirir (internet gerekir; yoksa "İnternete bağlanıp yeniden
+  deneyin"). Hazır ekranında Depolama satırı (Uygulama / Modeller / Önbellek) ve onaylı "Önbelleği temizle" düğmesi. Profil
+  güncellenince eski sürümden kalan, artık kullanılmayan model dosyaları silinir (her profilin açtığı dosyaların listesi
+  tutulur; elle değiştirilmiş dosyaya dokunulmaz).
+- **Yedek ve kurtarma (GY-B1…B5, Y337):** kurtarma kodu cihazın kendi ekranında gösterilir, yazdırılır, PDF olarak Raporlar
+  klasörüne ya da USB belleğe kaydedilir; "Kaydettim" artık kodun rastgele bir grubu sorularak doğrulanır. Makine dışı yedek hedefi
+  ilk kurulumda sorulur ve hedef kurulana dek görünür kartta hatırlatılır. Kurtarma aracı "uygulama önce açıldı" durumunu kendisi
+  toparlar (`--ilk-acilis`) ve kod artık komut satırına yazdırılmaz (sorulduğunda gizli girilir).
 
 ## launcher 1.9.55 — 2026-11-25 · app 1.9.53 · mobile 2.3.36 (yayın adayı: tarih PLANLANAN yayın günü — yayın başka gün olursa bu tarih ve sitedeki sürüm tarihi o gün yazılır; paket kimliği yayın günü)
 
