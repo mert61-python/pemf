@@ -75,6 +75,19 @@ def _paket_tablosu() -> tuple[dict[str, str], dict[str, set]]:
     return harita, {m: p for m, p in profiller.items() if len(p) > 1}
 
 
+def _paket_disi_modulleri() -> dict[str, str]:
+    """DK (sahip 28-11): paketlerden ÇIKARILMIŞ modüller (`make_model_zip.PAKET_DISI`) → son paketlendikleri profil. Yalnız HİÇBİR
+    dosyası artık paketlenmeyen modüller (paketlenen dosyası kalan modül zaten `_paket_haritasi`nda)."""
+    harita, _ = _paket_tablosu()  # içe aktarma + atlama mantığı orada (tek yer)
+    mmz = sys.modules["make_model_zip"]
+    sonuc: dict[str, str] = {}
+    for yol, (profil, _gerekce) in getattr(mmz, "PAKET_DISI", {}).items():
+        parcalar = yol.split("/")
+        if len(parcalar) >= 2 and parcalar[0] == "ai_hub" and parcalar[1] not in harita:
+            sonuc[parcalar[1]] = profil
+    return sonuc
+
+
 def _rust_haritasi() -> dict[str, str]:
     """install.rs::PROFIL_MODULLERI tablosunu oku (Rust derlemeden)."""
     metin = _INSTALL_RS.read_text(encoding="utf-8")
@@ -97,7 +110,9 @@ def test_KRITIK_rust_tablosu_paket_listesiyle_AYNI():
     rust = _rust_haritasi()
 
     eksik = {m: p for m, p in paket.items() if m not in rust}
-    fazla = {m: p for m, p in rust.items() if m not in paket}
+    # DK (sahip 28-11): paketten çıkan modül, eski kurulumun diskinde kalmış dizinden profil çıkarımı için AYNI profille kalır.
+    eski = _paket_disi_modulleri()
+    fazla = {m: p for m, p in rust.items() if m not in paket and eski.get(m) != p}
     yanlis = {m: (rust[m], p) for m, p in paket.items() if m in rust and rust[m] != p}
 
     assert not eksik, (
@@ -106,6 +121,19 @@ def test_KRITIK_rust_tablosu_paket_listesiyle_AYNI():
     )
     assert not fazla, f"Launcher tablosunda paketlerde olmayan modüller var: {fazla}"
     assert not yanlis, f"Profil eşlemesi YANLIŞ (rust≠paket): {yanlis}"
+
+
+def test_KRITIK_paketten_CIKAN_modul_eski_kurulum_icin_tabloda_AYNI_profille_KALIR():
+    """DK (sahip 28-11, istem 61 [SAHİBE] a / b): `petri_dish` (ikiz) ve `em_kedi_legacy` (arşiv) model paketlerinden çıktı. Eski
+    kurulumun diskinde bu dizinler yetim temizliğine kadar kalabilir → launcher tablosu onları SON paketlendikleri profille tanımaya
+    devam eder (kayıtsız eski kurulumda "Onar" doğru profili çıkarsın). Liste açıkça sabit: yeni bir paket dışı modül bilinçli eklenir."""
+    eski = _paket_disi_modulleri()
+    assert eski == {"em_kedi_legacy": "vet", "petri_dish": "research"}, eski
+    rust = _rust_haritasi()
+    assert {m: rust.get(m) for m in eski} == eski, (
+        f"paketten çıkan modül launcher tablosunda yok / yanlış profilde: {rust}"
+    )
+    assert not set(eski) & set(_paket_haritasi()), "paket dışı sayılan modül hâlâ bir pakette"
 
 
 def test_KRITIK_rust_tablosu_uzunlugu_bildirimle_TUTARLI():

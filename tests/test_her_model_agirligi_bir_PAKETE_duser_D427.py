@@ -139,6 +139,8 @@ def _app_katmani(spec_datas) -> dict[str, str]:
 def test_KRITIK_release_assets_teki_HER_dosya_bir_PAKETE_duser(spec_datas):
     mmz = _mmz()
     paketli = {r for t in (mmz.PROFILLER, mmz.PARCALAR) for liste in t.values() for r in liste}
+    # DK (sahip 28-11): bilinçli paket dışı arşiv / ikiz — gerekçe + sıkı denetim `test_DK_paket_disi_ARSIV_ve_IKIZ_modeller.py`'de.
+    paket_disi = set(getattr(mmz, "PAKET_DISI", {}))
     cekirdek = _cekirdek_onekleri()
     app = _app_katmani(spec_datas)
     izlenen = _izlenenler()
@@ -146,7 +148,7 @@ def test_KRITIK_release_assets_teki_HER_dosya_bir_PAKETE_duser(spec_datas):
     assert len(dosyalar) >= 11, f"vakum: release_assets/ai_models'ta {len(dosyalar)} dosya (izlenen 11 bile yok)"
     hedefsiz, izlenmeyen_kaynak = [], []
     for rel in dosyalar:
-        if rel in paketli or rel.lower().startswith(cekirdek):
+        if rel in paketli or rel in paket_disi or rel.lower().startswith(cekirdek):
             continue
         kaynak = app.get(rel)
         if kaynak is None:

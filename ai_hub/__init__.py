@@ -7,7 +7,7 @@ Tüm inference modülleri bu paket altında toplanmıştır.
 
 Yapı:
   em_kedi/          → BiLSTM_XXL_Raw (AI Pro, Combined R²=0.9481)
-  em_kedi_legacy/   → ResNet_kedi_v2 (eski model, arşiv)
+  em_kedi_legacy/   → ResNet_kedi_v2 (eski model, arşiv — model paketine GİRMEZ, sahip 28-11)
   em_petri/         → PetriNet_v3
   em_phantom/       → PhantomNet_v3
   cat_disease/      → XGBoost hastalık tahmini

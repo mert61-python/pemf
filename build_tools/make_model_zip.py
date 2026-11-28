@@ -70,10 +70,8 @@ PROFILLER: dict[str, tuple[str, ...]] = {
         "ai_hub/em_kedi/scaler_extra.pkl",
         "ai_hub/em_kedi/scaler_X.pkl",
         "ai_hub/em_kedi/scaler_y.pkl",
-        "ai_hub/em_kedi_legacy/ResNet_kedi_v2.onnx",
-        "ai_hub/em_kedi_legacy/scaler_extra_kedi.pkl",
-        "ai_hub/em_kedi_legacy/scaler_X_kedi_v2.pkl",
-        "ai_hub/em_kedi_legacy/scaler_y_kedi_v2.pkl",
+        # em_kedi_legacy (ResNet_kedi_v2, ~47 MB) ÇIKARILDI — sahip 28-11 (istem 61 DK [SAHİBE] b): hiçbir kod okumuyor;
+        # arşivde (release_assets) kalır, pakete girmez → aşağıdaki PAKET_DISI.
         "ai_hub/cat_thermal/GhostNetV2.onnx",
         # XAI Faz 2: termal Grad-CAM PT ikizi. (xai_ref_stats.npz'ler BİLEREK YOK:
         # modül dizinlerinde commit'li → app katmanıyla/EXE-gömülü giderler.)
@@ -133,7 +131,8 @@ PROFILLER: dict[str, tuple[str, ...]] = {
         "ai_hub/inference_em_fantom/scaler_X.pkl",
         "ai_hub/inference_em_fantom/scaler_y.pkl",
         "ai_hub/inference_human_kidney_ct/yolov8s.onnx",
-        "ai_hub/petri_dish/yolo11m-seg.onnx",
+        # ai_hub/petri_dish/yolo11m-seg.onnx ÇIKARILDI — sahip 28-11 (istem 61 DK [SAHİBE] a): alttaki inference_petri_dish
+        # ikiziyle BAYT BAYT aynı (~85,5 MB); kod yalnız ikizi okur → PAKET_DISI.
         "ai_hub/inference_petri_dish/yolo11m-seg.onnx",
         "ai_hub/feline_reticulocytes/yolov8s.onnx",
         # XAI Faz 2 kuyruğu: EigenCAM PT ikizleri (CT — Faz-0 #4 AGPL onaylı; feline).
@@ -190,6 +189,30 @@ PARCALAR: dict[str, tuple[str, ...]] = {
     ),
 }
 
+# ── BİLİNÇLİ PAKET DIŞI (sahip 28-11 · istem 61 DK [SAHİBE] a / b — "önerdiğinle devam") ──────────────────────────
+# `release_assets/ai_models`'ta DURAN (arşiv / kaynak) ama HİÇBİR profil paketine girmeyen ağırlıklar:
+# yol → (bu yolu taşıyan SON paketin profili, gerekçe). Eski kurulumun diskinde kalmış modül dizininden profil çıkarımı
+# için launcher `install.rs::PROFIL_MODULLERI` bu modülleri KORUR (`tests/test_profil_modul_haritasi.py`). Yeni pakette
+# olmadıkları için kurulu istemcide DK yetim temizliği (`model_listesi::yetimleri_sil`) bir sonraki model
+# güncellemesinde siler. Kapılar: D427 (her ağırlık bir pakete düşer — bunlar gerekçeli hariç) ·
+# `tests/test_DK_paket_disi_ARSIV_ve_IKIZ_modeller.py` (pakette YOK · arşiv kaydında VAR · ürün kodu OKUMAZ · ikizi pakette ve
+# bayt aynı).
+_ARSIV_KEDI = "ARSIV: eski kedi EM modeli ResNet_kedi_v2 (yerine em_kedi BiLSTM); hicbir kod okumuyor"
+PAKET_DISI: dict[str, tuple[str, str]] = {
+    "ai_hub/petri_dish/yolo11m-seg.onnx": (
+        "research",
+        "IKIZ: ai_hub/inference_petri_dish/yolo11m-seg.onnx ile bayt bayt ayni; kod yalniz ikizi okur",
+    ),
+    "ai_hub/em_kedi_legacy/ResNet_kedi_v2.onnx": ("vet", _ARSIV_KEDI),
+    "ai_hub/em_kedi_legacy/scaler_extra_kedi.pkl": ("vet", _ARSIV_KEDI),
+    "ai_hub/em_kedi_legacy/scaler_X_kedi_v2.pkl": ("vet", _ARSIV_KEDI),
+    "ai_hub/em_kedi_legacy/scaler_y_kedi_v2.pkl": ("vet", _ARSIV_KEDI),
+}
+#: PAKET_DISI ikizleri: paket dışı yol → paketteki BAYT AYNI ikizi (kapı manifest sha'larını karşılaştırır).
+PAKET_DISI_IKIZ: dict[str, str] = {
+    "ai_hub/petri_dish/yolo11m-seg.onnx": "ai_hub/inference_petri_dish/yolo11m-seg.onnx",
+}
+
 # GitHub tek-asset ust siniri — bir paket bunu asarsa hata YAYIN ANINDA (422) degil
 # URETIM ANINDA patlar (olculen tuzagi one cek; zip_yaz icinde denetlenir).
 GITHUB_ASSET_SINIRI = 2_147_483_648
@@ -202,6 +225,11 @@ def dosyalari_topla(profil: str, tablo: dict[str, tuple[str, ...]] = PROFILLER) 
             raise SystemExit(
                 f"[HATA] '{rel}' CEKIRDEKTE — profil paketine konulamaz (cift indirme). "
                 "Cekirdek modeller make_base_zip.py::CORE_MODELS ile paketlenir."
+            )
+        if rel in PAKET_DISI:
+            raise SystemExit(
+                f"[HATA] '{rel}' BILINCLI PAKET DISI ({PAKET_DISI[rel][1]}) — profil paketine konulamaz "
+                "(once PAKET_DISI kaydini kaldir; sahip karari 28-11)."
             )
         src = KAYNAK / rel
         if not src.is_file():
