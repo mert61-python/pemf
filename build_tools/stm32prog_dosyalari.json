@@ -2,6 +2,13 @@
  "_aciklama": "OF1 b (istem 64) · Y321 — pakete giren kart yazılımı yakıcısının SABİT dosya listesi (STM32CubeProgrammer CLI). Kaynak: STM32CubeIDE 1.17.0 eklentisi com.st.stm32cube.ide.mcu.externaltools.cubeprogrammer.win32_2.2.0.202409170845 `tools/` (CLI 2.18.0) — en küçük çalışan küme: CLI + statik içe aktarma kapanışı (14 DLL) + STLinkUSBDriver.dll (dinamik) + FlashLoader/ + ../Data_Base/ + lisans metinleri (doc/). `doc/SLA0048_STM32CubeProgrammer.html` = eklentinin feature `about.html`'i (SLA0048 Rev4/March 2018). ST ikilileri DEPOYA KONMAZ (SLA0048: açık kaynak koşullarına sokulamaz) — `python build_tools/stm32prog_paket.py hazirla …` depo dışı `release_assets/stm32prog/`'a kopyalar; make_base_zip base-deps katmanına `PEMF_Backend/tools/stm32prog/` olarak koyar; ürün `utils.stm_yakma.paketteki_yakici` exe'yi bu listeyle doğrular. Sürüm değişince liste yeniden üretilir (`… liste-uret <dizin>`).",
  "surum": "2.18.0",
  "kaynak_paket": "STM32CubeIDE 1.17.0 · cubeprogrammer.win32 2.2.0.202409170845",
+ "yeniden_dagitim": {
+  "izin": false,
+  "neden": "SEGGER JLink_x64.dll (7.92o) — STM32_Programmer_CLI onu STATİK içe aktarır (çıkarılınca 0xC0000135); SEGGER lisansı §2: 'Any (re)distribution or shipment of the SOFTWARE requires the prior written authorization from SEGGER in each instance' · §3(b) redistribute yasağı. ST'nin SLA0048'i SEGGER koşullarını aşamaz (SEGGER lisansı 'Licensor' maddesi).",
+  "kanit": "STM32CubeIDE 1.17.0 plugins/com.st.stm32cube.ide.mcu.externaltools.jlink.win32_2.3.0.202409170845/tools/bin/Doc/LicenseIncGUI.txt (Version 210702)",
+  "nasil_acilir": "SEGGER'in yazılı yeniden dağıtım izni alınınca: izin true + izin belgesinin tarihi / numarası buraya; o zamana dek müşteri makinesine bağımsız STM32CubeProgrammer kurulur (ürün C:\\Program Files\\STMicroelectronics altında bulur). İç test derlemesi (OF2 tatbikat kiti): PEMF_STM32PROG_IC_TEST=1 — YAYINLANAMAZ.",
+  "karar": "S-OF.7 (sahip 28-11 'önerdiğinle devam')"
+ },
  "dosyalar": {
   "bin/FlashLoader/0x1E.stldr": {
    "sha256": "71175b7b5b0989d17d0238850d4ebdc8e28dd05136d6851a105972dd458c97d4",

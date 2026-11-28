@@ -32,12 +32,13 @@ _YAKICI = {sp.EXE_REL: b"MZ-cli", sp.SLA_REL: b"<html>SLA0048"}
 
 @pytest.fixture()
 def paket(tmp_path, monkeypatch):
-    """Sahte paket dizini: sabit listeyle BİREBİR yakıcı taşıyan base-deps + (istenirse) uyum dosyası / ikili."""
+    """Sahte paket dizini: sabit listeyle BİREBİR yakıcı taşıyan base-deps (yeniden dağıtım İZİNLİ liste) + (istenirse) uyum / ikili."""
     liste = tmp_path / "liste.json"
     liste.write_text(
         json.dumps(
             {
                 "surum": "2.18.0",
+                "yeniden_dagitim": {"izin": True, "neden": "sahte"},  # S-OF.7 izinsiz kol: test_OF1_SOF7_SEGGER_izni_…
                 "dosyalar": {r: {"sha256": hashlib.sha256(b).hexdigest(), "boyut": len(b)} for r, b in _YAKICI.items()},
             }
         ),

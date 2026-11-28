@@ -11,7 +11,8 @@ istemciyi GERİ ALIR (Y16). Bu kapı o yayını DURDURUR:
      ama kural istemciye uyuyorsa DURUR (ileri gidilecek ikili yok);
   3. ikili yerelde varsa (`<paket dizini>/firmware-uyum/<url adı>`): sha256 + boyut girdiyle aynı ve ikilinin banner dizesi `DDS v<sürüm>`
      (Y80 yayın kapısı: ikili hedef sürümü söylemezse her açılış yeniden yakardı — H-1.1);
-  4. base-deps katmanı paketteki yakıcıyı (STM32CubeProgrammer, sabit liste) BİREBİR taşır (Y321 — müşteri makinesinde yakıcı başka yerde yok).
+  4. yakıcı ↔ yeniden dağıtım izni (S-OF.7): izin kayıtlıysa base-deps paketteki yakıcıyı (STM32CubeProgrammer, sabit liste) BİREBİR taşır
+     (Y321); izin YOKSA (SEGGER `JLink_x64.dll` yazılı izinsiz dağıtılamaz) deps yakıcıyı HİÇ taşımaz — iç test derlemesi yayınlanamaz.
 Çıkış 0 = geçti · 1 = DUR (her bulgu eylemle yazılır) · 2 = kullanım. Kapı: tests/test_OF1f_kart_TUTARLILIK_kapisi_Y322.py
 """
 
@@ -96,8 +97,8 @@ def denetle(
     if fw:
         bulgu += _girdi_bulgulari(fw, paket_dizini)
     deps = Path(deps_yolu or (Path(paket_dizini) / DEPS_ADI))
-    bulgu += _yakici_bulgulari(deps)
-    return bulgu, bilgi
+    y_bulgu, y_bilgi = _yakici_bulgulari(deps)
+    return bulgu + y_bulgu, bilgi + y_bilgi
 
 
 def _girdi_bulgulari(fw: dict, paket_dizini: Path) -> list[str]:
@@ -134,7 +135,9 @@ def _girdi_bulgulari(fw: dict, paket_dizini: Path) -> list[str]:
     return bulgu
 
 
-def _yakici_bulgulari(deps: Path) -> list[str]:
+def _yakici_bulgulari(deps: Path) -> tuple[list[str], list[str]]:
+    """(bulgular, bilgiler). İzin kayıtlıysa (S-OF.7) deps yakıcıyı sabit listeyle BİREBİR taşımalı; izin YOKSA hiç TAŞIMAMALI (SEGGER
+    `JLink_x64.dll` yazılı izinsiz dağıtılamaz — iç test derlemesi yayınlanamaz)."""
     sys.path.insert(0, str(KOK / "build_tools"))
     try:
         import stm32prog_paket
@@ -143,14 +146,26 @@ def _yakici_bulgulari(deps: Path) -> list[str]:
     if not deps.is_file():
         return [
             f"base-deps katmanı yok: {deps} — paketteki yakıcı (tools/stm32prog) denetlenemedi (make_base_zip önce koşmalı)"
+        ], []
+    liste = stm32prog_paket.liste_oku()
+    if not stm32prog_paket.dagitim_izni(liste):
+        if stm32prog_paket.zip_yakici_var(deps):
+            return [
+                "base-deps kart yazılımı yakıcısını TAŞIYOR ama yeniden dağıtım izni kayıtlı değil "
+                f"({stm32prog_paket.izin_nedeni(liste)[:140]}) — iç test derlemesi YAYINLANAMAZ: "
+                f"{stm32prog_paket.IC_TEST_ANAHTARI} olmadan yeniden paketleyin"
+            ], []
+        return [], [
+            "yakıcı pakette DEĞİL (yeniden dağıtım izni bekleniyor — S-OF.7): müşteri makinesinde bağımsız STM32CubeProgrammer "
+            "kurulu olmalı (C:\\Program Files\\STMicroelectronics); yoksa ekranda FW-YAKICI bandı çıkar"
         ]
-    hatalar = stm32prog_paket.zip_hatalari(deps, stm32prog_paket.liste_oku())
+    hatalar = stm32prog_paket.zip_hatalari(deps, liste)
     if hatalar:
         return [
             f"base-deps katmanı kart yazılımı yakıcısını sabit listeyle taşımıyor ({len(hatalar)} fark, ilk: {hatalar[0]}) — "
             "`python build_tools/stm32prog_paket.py hazirla …` sonra make_base_zip (müşteri makinesinde yakıcı başka yerde YOK, Y321)"
-        ]
-    return []
+        ], []
+    return [], []
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -176,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
         for b in bulgu:
             print(f"[KART-KAPISI] !!! DUR: {b}")
         return 1
-    print("[KART-KAPISI] GECTI: kural ≤ kart ikilisi · girdi pin / sha · paketteki yakıcı")
+    print("[KART-KAPISI] GECTI: kural ≤ kart ikilisi · girdi pin / sha · yakıcı ↔ yeniden dağıtım izni")
     return 0
 
 

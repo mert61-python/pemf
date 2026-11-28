@@ -484,7 +484,11 @@ YAKICI_BILESENLERI = (
     ("SEGGER J-Link DLL (`JLink_x64.dll`)", "7.92o", "SEGGER Microcontroller GmbH — ST paketinin parçası (SLA0048)"),
     ("Qt 6 (`Qt6Core / Network / Qml / SerialPort / Xml.dll`)", "6.6.1", "LGPL-3.0-only (LGPL tablosu aşağıda)"),
     ("OpenSSL (`libcrypto-1_1-x64.dll`)", "1.1.1k", "OpenSSL + SSLeay çift lisansı (ST ek koşulları Annex 3)"),
-    ("minizip (`libminizip.dll`)", "ST paketinde bildirilmemiş", "LGPL-2.1 (ST ek koşulları Annex 1)"),
+    (
+        "minizip-ng (`libminizip.dll`; içinde statik zlib 1.3.1.1)",
+        "ST paketinde bildirilmemiş",
+        "LGPL-2.1 (ST ek koşulları Annex 1) · zlib: Zlib",
+    ),
     ("zlib (`libzlib.dll`)", "ST paketinde bildirilmemiş", "Zlib"),
     ("XZ Utils liblzma (`liblzma-5.dll`)", "5.4.4", "kamu malı (liblzma 5.4)"),
     ("Zstandard (`libzstd.dll`)", "ST paketinde bildirilmemiş", "BSD-3-Clause (BSD / GPL-2.0 çift lisansından)"),
@@ -560,7 +564,9 @@ def _yakici_bolumu() -> str:
         "Kurulum paketi STMicroelectronics'in STM32CubeProgrammer komut satırı aracını ve çalışması için gereken kitaplıkları\n"
         f"**değiştirmeden** taşır (sürüm {veri['surum']}, {len(veri['dosyalar'])} dosya; sabit liste `build_tools/stm32prog_dosyalari.json`).\n"
         "Araç yalnız cihazın STM32 kartının yazılımını güncellemek için kullanılır. Lisans metinleri kurulu uygulamada\n"
-        "`PEMF_Backend/tools/stm32prog/doc/` altındadır (SLA0048 + ST ek lisans koşulları, bileşen listesi Annex 1–4).\n\n"
+        "`PEMF_Backend/tools/stm32prog/doc/` altındadır (SLA0048 + ST ek lisans koşulları, bileşen listesi Annex 1–4).\n"
+        "Bu bileşenler YALNIZ yakıcı kurulum paketine dahil edildiğinde dağıtılır (SEGGER J-Link DLL'inin yeniden dağıtımı SEGGER'in\n"
+        "yazılı iznine bağlıdır); dahil edilmediğinde kart yazılımı bilgisayara ayrıca kurulan STM32CubeProgrammer ile güncellenir.\n\n"
         "| Bileşen (dosya) | Sürüm | Lisans |\n|---|---|---|\n" + satirlar + "\n"
     )
 
@@ -577,7 +583,28 @@ def _lgpl_bolumu() -> str:
         "sürümün** kaynağıdır. Tam lisans metinleri bu dosyanın yanındaki `licenses/` altındadır (LGPL-3.0, GPL-3.0'ın ek izinleri olarak yazıldığından\n"
         "ikisi birlikte verilir). `pi-heif`in kendi kaynağı BSD-3-Clause'dur; LGPL yükümlülüğü içindeki libheif / libde265 ikililerinden\n"
         "gelir (HEVC kodlayıcı ya da GPL bileşen içermez).\n\n"
-        "| Bileşen | Sürüm | Lisans | Tam sürüm kaynağı | Lisans metni |\n|---|---|---|---|---|\n" + satirlar + "\n"
+        "| Bileşen | Sürüm | Lisans | Tam sürüm kaynağı | Lisans metni |\n|---|---|---|---|---|\n"
+        + satirlar
+        + "\n\n"
+        + _kaynak_teklifi()
+    )
+
+
+#: S-OF.2 / S-OF.5 (sahip 28-11 "önerdiğinle devam"): LGPL yazılı kaynak kodu teklifi — künye `apps/ui/src/config/firma.ts` ile AYNI
+#: (kapı: tests/test_OF1_LGPL_kaynak_teklifi_FIRMA_kunyesiyle_ayni.py). Teklif LGPL-2.1 §6(c) / LGPL-3.0 §4(d) ile uyumlu: kaynak, tablodaki
+#: bağlantılarda; ayrıca talep üzerine en az üç yıl, gönderim maliyetini aşmayan bedelle.
+TEKLIF_UNVAN = "İBİA Teknoloji Ltd. Şti."
+TEKLIF_ADRES = "Yeşiltepe Mah. İsmet İnönü 2 Cad. No: 2-57, Tepebaşı / Eskişehir"
+TEKLIF_EPOSTA = "ibiatechnology@gmail.com"
+
+
+def _kaynak_teklifi() -> str:
+    return (
+        "**Yazılı kaynak kodu teklifi.** Yukarıdaki LGPL bileşenlerinin bu üründe dağıtılan sürümlerinin eksiksiz kaynak kodu\n"
+        "tablodaki bağlantılardadır. Ayrıca, bu ürünün son dağıtımından başlayarak en az üç yıl süreyle, talep eden herkese bu\n"
+        "kaynak kodu indirme bağlantısıyla ücretsiz ya da fiziksel ortamda yalnız gönderim maliyeti karşılığında sağlanır:\n"
+        f"{TEKLIF_UNVAN} — {TEKLIF_ADRES} — {TEKLIF_EPOSTA}. Kitaplıklar değiştirilmeden ve ayrı dosya olarak dağıtıldığından\n"
+        "kullanıcı onları aynı arayüzle derlenmiş kendi sürümüyle değiştirebilir.\n"
     )
 
 

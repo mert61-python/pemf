@@ -47,6 +47,26 @@ SLA_REL = "doc/SLA0048_STM32CubeProgrammer.html"
 EXE_REL = "bin/STM32_Programmer_CLI.exe"
 
 
+#: S-OF.7 (sahip 28-11 "önerdiğinle devam"): YENİDEN DAĞITIM İZNİ. CLI'nin STATİK içe aktardığı SEGGER `JLink_x64.dll` SEGGER lisansıyla
+#: (CubeIDE J-Link eklentisi `Doc/LicenseIncGUI.txt` §2: "Any (re)distribution or shipment of the SOFTWARE requires the prior written
+#: authorization from SEGGER in each instance" · §3(b)) yazılı izin olmadan dağıtılamaz. Sabit listede `yeniden_dagitim.izin` JSON `true`
+#: DEĞİLSE yakıcı YAYIN paketine GİRMEZ (müşteri makinesine bağımsız STM32CubeProgrammer kurulur — ürün `C:\Program Files\STMicroelectronics`
+#: altında bulur). İç test derlemesi (OF2 tatbikat kiti) yalnız açık `PEMF_STM32PROG_IC_TEST=1` ile koyar ve "YAYINLANAMAZ" damgalanır;
+#: yayın kapısı (`scripts/kart_tutarlilik_kapisi.py`) izinsiz yakıcı taşıyan deps katmanını DURDURUR.
+IC_TEST_ANAHTARI = "PEMF_STM32PROG_IC_TEST"
+
+
+def dagitim_izni(liste: dict) -> bool:
+    """Yeniden dağıtım izni kayıtlı mı (yalnız JSON `true`; alan yok / başka değer = izin YOK — fail-closed)."""
+    d = liste.get("yeniden_dagitim")
+    return isinstance(d, dict) and d.get("izin") is True
+
+
+def izin_nedeni(liste: dict) -> str:
+    d = liste.get("yeniden_dagitim")
+    return str(d.get("neden", "")) if isinstance(d, dict) else "yeniden_dagitim alanı yok"
+
+
 class YakiciKaynakHatasi(Exception):
     """Kaynak sabit listeyle birebir değil — paket üretilmez."""
 
@@ -104,6 +124,12 @@ def paket_ogeleri(kaynak: Path | None = None, liste_yolu: Path | None = None) ->
     liste_yolu = Path(liste_yolu or os.environ.get("PEMF_STM32PROG_LISTE") or LISTE)
     kaynak = Path(kaynak or os.environ.get("PEMF_STM32PROG_KAYNAK") or (GUII / "release_assets" / "stm32prog"))
     liste = liste_oku(liste_yolu)
+    izin = dagitim_izni(liste)
+    if not izin and os.environ.get(IC_TEST_ANAHTARI, "").strip() != "1":
+        return [], (
+            f"İZİNSİZ: yeniden dağıtım izni kayıtlı değil ({izin_nedeni(liste)[:120]}) — yakıcı yayın paketine KONMADI "
+            f"(iç test derlemesi: {IC_TEST_ANAHTARI}=1)"
+        )
     if not kaynak.is_dir():
         return [], f"YOK: {kaynak} (yakıcısız paket — YAYINLANAMAZ; `stm32prog_paket.py hazirla`)"
     hatalar = kaynak_hatalari(kaynak, liste)
@@ -113,7 +139,14 @@ def paket_ogeleri(kaynak: Path | None = None, liste_yolu: Path | None = None) ->
         )
     ogeler = [(str(kaynak / rel), ARC_ONEKI + rel) for rel in sorted(liste["dosyalar"])]
     ogeler.append((str(liste_yolu), ARC_ONEKI + LISTE_ADI))
-    return ogeler, f"VAR: STM32CubeProgrammer {liste['surum']} · {len(liste['dosyalar'])} dosya · {kaynak}"
+    damga = "" if izin else " · İÇ TEST — YAYINLANAMAZ (yeniden dağıtım izni yok)"
+    return ogeler, f"VAR: STM32CubeProgrammer {liste['surum']} · {len(liste['dosyalar'])} dosya · {kaynak}{damga}"
+
+
+def zip_yakici_var(deps_zip: Path) -> bool:
+    """Deps katmanı `ARC_ONEKI` altında herhangi bir dosya taşıyor mu (izinsiz yakıcı yayın denetimi)."""
+    with zipfile.ZipFile(deps_zip) as z:
+        return any(a.startswith(ARC_ONEKI) for a in z.namelist())
 
 
 def zip_hatalari(deps_zip: Path, liste: dict) -> list[str]:

@@ -1459,6 +1459,8 @@ Kurulum paketi STMicroelectronics'in STM32CubeProgrammer komut satırı aracın�
 **değiştirmeden** taşır (sürüm 2.18.0, 193 dosya; sabit liste `build_tools/stm32prog_dosyalari.json`).
 Araç yalnız cihazın STM32 kartının yazılımını güncellemek için kullanılır. Lisans metinleri kurulu uygulamada
 `PEMF_Backend/tools/stm32prog/doc/` altındadır (SLA0048 + ST ek lisans koşulları, bileşen listesi Annex 1–4).
+Bu bileşenler YALNIZ yakıcı kurulum paketine dahil edildiğinde dağıtılır (SEGGER J-Link DLL'inin yeniden dağıtımı SEGGER'in
+yazılı iznine bağlıdır); dahil edilmediğinde kart yazılımı bilgisayara ayrıca kurulan STM32CubeProgrammer ile güncellenir.
 
 | Bileşen (dosya) | Sürüm | Lisans |
 |---|---|---|
@@ -1466,7 +1468,7 @@ Araç yalnız cihazın STM32 kartının yazılımını güncellemek için kullan
 | SEGGER J-Link DLL (`JLink_x64.dll`) | 7.92o | SEGGER Microcontroller GmbH — ST paketinin parçası (SLA0048) |
 | Qt 6 (`Qt6Core / Network / Qml / SerialPort / Xml.dll`) | 6.6.1 | LGPL-3.0-only (LGPL tablosu aşağıda) |
 | OpenSSL (`libcrypto-1_1-x64.dll`) | 1.1.1k | OpenSSL + SSLeay çift lisansı (ST ek koşulları Annex 3) |
-| minizip (`libminizip.dll`) | ST paketinde bildirilmemiş | LGPL-2.1 (ST ek koşulları Annex 1) |
+| minizip-ng (`libminizip.dll`; içinde statik zlib 1.3.1.1) | ST paketinde bildirilmemiş | LGPL-2.1 (ST ek koşulları Annex 1) · zlib: Zlib |
 | zlib (`libzlib.dll`) | ST paketinde bildirilmemiş | Zlib |
 | XZ Utils liblzma (`liblzma-5.dll`) | 5.4.4 | kamu malı (liblzma 5.4) |
 | Zstandard (`libzstd.dll`) | ST paketinde bildirilmemiş | BSD-3-Clause (BSD / GPL-2.0 çift lisansından) |
@@ -1489,3 +1491,9 @@ gelir (HEVC kodlayıcı ya da GPL bileşen içermez).
 | `soxr (python-soxr + libsoxr)` | 1.1.0 | LGPL-2.1-or-later | https://pypi.org/project/soxr/1.1.0/#files | [`licenses/LGPL-2.1.txt`](licenses/LGPL-2.1.txt) |
 | `zeroconf` | 0.149.16 | LGPL-2.1 | https://pypi.org/project/zeroconf/0.149.16/#files | [`licenses/LGPL-2.1.txt`](licenses/LGPL-2.1.txt) |
 | `Qt 6 (Qt6Core / Network / Qml / SerialPort / Xml — kart yazılımı yakıcısı tools/stm32prog/bin içinde, ayrı DLL)` | 6.6.1 | LGPL-3.0-only | https://download.qt.io/archive/qt/6.6/6.6.1/single/ | [`licenses/LGPL-3.0.txt`](licenses/LGPL-3.0.txt) · [`licenses/GPL-3.0.txt`](licenses/GPL-3.0.txt) |
+
+**Yazılı kaynak kodu teklifi.** Yukarıdaki LGPL bileşenlerinin bu üründe dağıtılan sürümlerinin eksiksiz kaynak kodu
+tablodaki bağlantılardadır. Ayrıca, bu ürünün son dağıtımından başlayarak en az üç yıl süreyle, talep eden herkese bu
+kaynak kodu indirme bağlantısıyla ücretsiz ya da fiziksel ortamda yalnız gönderim maliyeti karşılığında sağlanır:
+İBİA Teknoloji Ltd. Şti. — Yeşiltepe Mah. İsmet İnönü 2 Cad. No: 2-57, Tepebaşı / Eskişehir — ibiatechnology@gmail.com. Kitaplıklar değiştirilmeden ve ayrı dosya olarak dağıtıldığından
+kullanıcı onları aynı arayüzle derlenmiş kendi sürümüyle değiştirebilir.

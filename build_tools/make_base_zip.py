@@ -205,9 +205,17 @@ except stm32prog_paket.YakiciKaynakHatasi as e:
     sys.exit(f'HATA: kart yazilimi yakicisi kaynagi bozuk — paket uretilmez: {e}')
 deps_items.extend(YAKICI_ITEMS)
 print(f'  yakici (tools/stm32prog, deps): {_yakici_durum}', flush=True)
-if not YAKICI_ITEMS:
+# S-OF.7: yeniden dagitim izni (SEGGER JLink_x64.dll) kayitli degilse yakicisiz paket NORMALDIR (musteri makinesine bagimsiz
+# STM32CubeProgrammer); izinsiz yakici yalniz ic test derlemesinde (PEMF_STM32PROG_IC_TEST=1) pakete girer ve YAYINLANAMAZ.
+_yakici_izni = stm32prog_paket.dagitim_izni(stm32prog_paket.liste_oku())
+if not YAKICI_ITEMS and _yakici_izni:
     print(
         '  !! UYARI: kart yazilimi yakicisi PAKETTE YOK — bu paket YAYINLANAMAZ (scripts/kart_tutarlilik_kapisi.py durdurur)',
+        flush=True,
+    )
+if YAKICI_ITEMS and not _yakici_izni:
+    print(
+        '  !! UYARI: IC TEST — izinsiz yakici (SEGGER JLink_x64.dll) PAKETTE — bu paket YAYINLANAMAZ (kart_tutarlilik_kapisi.py durdurur)',
         flush=True,
     )
 
