@@ -18,12 +18,13 @@ import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { dilSec } from "@/i18n";
 
 const depo = { setItem: async () => undefined };
+// OF1c c · Y347: bant geçici yolu söyler (ST'nin STM32CubeProgrammer'ı, st.com)
 const YAKICI_TR =
-  "Cihaz kartının yazılımı güncellenmeli ama kart yazılımı yakıcısı bulunamadı. Uygulamayı güncelleyin ya da yeniden kurun; sorun sürerse teknik desteği arayın (kod: FW-YAKICI).";
+  "Cihaz kartının yazılımı güncellenmeli ama kart yazılımı yakıcısı bulunamadı. Uygulamayı güncelleyin ya da yeniden kurun; olmazsa ST'nin STM32CubeProgrammer programını st.com'dan kurup uygulamayı yeniden açın; sorun sürerse teknik desteği arayın (kod: FW-YAKICI).";
 const STLINK_TR =
   "Cihaz kartının yazılımı güncellenmeli ama karta bağlanılamadı (ST-Link bulunamadı ya da sürücüsü kurulu değil). Kartın USB kablosunu denetleyip uygulamayı yeniden açın; sorun sürerse teknik desteği arayın (kod: FW-STLINK).";
 const YAKICI_EN =
-  "The device board's firmware needs an update, but the firmware programmer was not found. Update or reinstall the app; if the problem persists, call technical support (code: FW-YAKICI).";
+  "The device board's firmware needs an update, but the firmware programmer was not found. Update or reinstall the app; if that does not help, install ST's STM32CubeProgrammer from st.com and reopen the app; if the problem persists, call technical support (code: FW-YAKICI).";
 const STLINK_EN =
   "The device board's firmware needs an update, but the board could not be reached (no ST-Link found, or its driver is not installed). Check the board's USB cable and reopen the app; if the problem persists, call technical support (code: FW-STLINK).";
 const K1_TR = "Cihaz kartının yazılımı bu uygulama sürümüyle uyumsuz — bobinler çalışmaz. Teknik desteği arayın (kod: FW-PAKET).";

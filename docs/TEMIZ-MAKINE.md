@@ -43,6 +43,22 @@ gösterilir, 48 °C üstü yalnız görsel uyarıdır — seans otomatik durduru
 > flash'lanır (bkz. `firmware/*/README.md`) — klinik dağıtımında bu fabrika/servis adımıdır,
 > son kullanıcı yapmaz.
 
+> **Kart yazılımı yakıcısı (otomatik kart güncellemesi — Y321 / Y347):** Kurulu uygulama kartın yazılımı uyumsuzsa onu kendisi
+> günceller. Yakıcı olarak önce paketin içindeki açık lisanslı `st-flash`'ı (`PEMF_Backend\tools\stlink\`) kullanır; paket yakıcısızsa
+> (st-flash tezgâhta doğrulanana dek yayın paketi yakıcısızdır) ya da paketteki bozuksa bilgisayarda kurulu
+> **STM32CubeProgrammer**'ı kullanır. **Geçici adım:** müşteri bilgisayarına (LattePanda) STMicroelectronics'in STM32CubeProgrammer
+> programını **st.com**'dan indirip varsayılan yere (`C:\Program Files\STMicroelectronics`) kurun ve uygulamayı yeniden açın — uygulama onu
+> kendisi bulur. Yakıcı bulunamazsa ekranda sarı bant bu adımı söyler (kod **FW-YAKICI**); uygulama geri alınmaz, bobinler çalışmaz.
+> ST-Link sürücüsü (ST STSW-LINK009) kurulu olmalıdır (yoksa bant kodu **FW-STLINK**).
+>
+> *English:* **Board firmware programmer (automatic board update).** The installed app updates the board's firmware by itself when it is
+> incompatible. It first uses the open-source `st-flash` shipped in the package (`PEMF_Backend\tools\stlink\`). If the package has no board
+> firmware programmer (until `st-flash` is verified on the bench, release packages ship without it) or the shipped one is damaged, it uses
+> **STM32CubeProgrammer** installed on the computer. **Interim step:** on the customer computer (LattePanda), download STMicroelectronics'
+> STM32CubeProgrammer from **st.com**, install it to the default location (`C:\Program Files\STMicroelectronics`) and reopen the app — the app
+> finds it by itself. If no programmer is found, a yellow banner on screen says this (code **FW-YAKICI**); the app is not rolled back and
+> the coils do not run. The ST-Link driver (ST STSW-LINK009) must be installed (otherwise the banner code is **FW-STLINK**).
+
 ---
 
 ## Yol B — Build / yayın makinesi (geliştirici)
