@@ -1,0 +1,20 @@
+{
+  "_aciklama": "PEMF kart yazılımı uyum varlığı (Y17 / Y75; biçim docs/stm32-uzaktan-guncelleme-plani.md Faz 4 · firmware_manager.manifest_oku). Yayın 2026-11-25 (istem 59 YG1 madde 3). Kural: istemci 1.9.51 ve üstü, kart yazılımı DDS v2.5 ve üstüyle çalışır (v2.5 / v2.6 protokolü aynı: proto=3 pkt=121). Önerilen kart yazılımı DDS v2.6 (Y309: -O2, tezgâhta 25-11 doğrulandı). Otomatik yakma varsayılan KAPALI (Y1: yalnız PEMF_FW_AUTO_UPDATE=1).",
+  "firmware": {
+    "stm32": {
+      "version": "2.6",
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/firmware-uyum/pemf-stm32-DDS-v2.6.bin",
+      "sha256": "af85ec8c4abac4126f441534147c3179df574cb71a40f4374b20d5b51d7fc237",
+      "size": 36920,
+      "yakmaAdresi": "0x08000000"
+    }
+  },
+  "uyumluluk": [
+    {
+      "clientMin": "1.9.51",
+      "clientMax": "",
+      "firmwareMin": "2.5",
+      "firmwareMax": ""
+    }
+  ]
+}

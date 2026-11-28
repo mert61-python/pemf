@@ -20,6 +20,6 @@
   "uç commit GitHub'da (origin) var ve gerekli işlerin HEPSİ yeşil (scripts/ci_durum.py)",
   "yol süzgeçli iş koştuysa yeşil (frontend-ci / site-ci)",
   "gece tam koşusu son durumu (kırmızıysa UYARI — yayını durdurmaz)",
-  "kart ikilisi SHA-256 ↔ manifest tutarlılığı — istem 64 OF1 BURAYA ekleyecek (Y322; bu zincirde kurulmadı)"
+  "kart tutarlılığı (istem 64 OF1 f · Y322 / Y80 / Y321): kuralın yayınlanan istemci için istediği en düşük kart sürümü ≤ firmware.stm32 sürümü · girdi pin + sha256 + ikilinin banner dizesi · base-deps paketteki yakıcıyı (tools/stm32prog) taşır (scripts/kart_tutarlilik_kapisi.py ← katmanli_yayin_hazirla.ps1)"
  ]
 }
