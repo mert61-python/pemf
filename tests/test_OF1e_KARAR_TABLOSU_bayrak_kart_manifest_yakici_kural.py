@@ -2,12 +2,13 @@
 # Author: mertaygn, cglrgrkn
 """OF1 e (istem 64) · Y321 — otomatik kart güncellemesi KARAR TABLOSU (1-H tablosunun genişletilmişi; Y16 · Y80 · Y81 · Y82 · Ö.4-Y8).
 
-Boyutlar (tam kartezyen, 4 × 5 × 5 × 3 = 300 hücre):
+Boyutlar (tam kartezyen, 4 × 5 × 5 × 4 = 400 hücre):
   bayrak  {tanımsız-kurulu, tanımsız-kaynak, 0, 1}   — kurulu = donmuş (`sys.frozen`) + launcher çocuğu (`PEMF_LAUNCHER_VERSION`)
   kart    {yok, 2.4, 2.5, 2.6, kopuk}                — yok = STM bağlanmadı (yedek YALNIZ ÖLÇÜM); kopuk = bağlı ama banner yok
   uyum    {kural var × firmware.stm32 {yok, var, bozuk sha}, kural 404, kural bozuk}  — tek varlık `firmware_uyum.json`
-  yakıcı  {paket, PATH, yok}                          — paket = `<PEMF_Backend>\\tools\\stm32prog\\` (sabit liste sha'sı), PATH = gerçek
-                                                        `shutil.which`, yok = ikisi de yok (`CLI_ARAMA` boş)
+  yakıcı  {stflash, paket, PATH, yok}                — stflash = `<PEMF_Backend>\\tools\\stlink\\` (OF1c · Y347: açık lisanslı st-flash,
+                                                        sabit liste sha'sı; prob listesi st-info), paket = `<PEMF_Backend>\\tools\\stm32prog\\`
+                                                        (sabit liste sha'sı), PATH = gerçek `shutil.which`, yok = hiçbiri (`CLI_ARAMA` boş)
 Kural: istemci ≥ 1.9.51 ↔ kart ≥ 2.5 (canlıdaki kural); hedef `firmware.stm32` 2.6.
 
 GERÇEK zincir: `backend_service._donanim_guncellemesi_safe` → `acilis_denetimi` → `manifest_oku` → `plan_yap` → `firmware_indir` (gerçek
@@ -38,6 +39,7 @@ from types import SimpleNamespace
 import pytest
 from kayitci_donanim import gercek_hc
 from stlink_sahte import liste as stlink_listesi
+from stlink_sahte import probe as stlink_probu
 
 BANNER = "-> STM_READY: DDS v{} (7-ch KARMA uni=0x60 + HW_SYNC@PB1) proto=3 pkt=121 Waiting for commands..."
 IKILI = b"PEMF-FW-DDS-v2.6" * 100
@@ -48,7 +50,7 @@ KURAL = [{"clientMin": "1.9.51", "clientMax": "", "firmwareMin": "2.5", "firmwar
 BAYRAKLAR = ("tanimsiz-kurulu", "tanimsiz-kaynak", "0", "1")
 KARTLAR = ("yok", "2.4", "2.5", "2.6", "kopuk")
 UYUMLAR = ("kural-var_fw-yok", "kural-var_fw-var", "kural-var_fw-bozuk-sha", "kural-404", "kural-bozuk")
-YAKICILAR = ("paket", "PATH", "yok")
+YAKICILAR = ("stflash", "paket", "PATH", "yok")
 TABLO = [(b, k, u, y) for b in BAYRAKLAR for k in KARTLAR for u in UYUMLAR for y in YAKICILAR]
 
 
@@ -194,7 +196,28 @@ def _kur(o, bayrak: str, kart: str, uyum: str, yakici: str):
     yol_dizini.mkdir()
     mp.setenv("PATH", str(yol_dizini))
     beklenen_cli = None
-    if yakici == "paket":
+    if yakici == "stflash":
+        # OF1c: paketteki açık lisanslı st-flash (yalnız kurulu üründe; kaynak bayraklarında kurulum kökü `_paket_koku` ile verilir)
+        if bayrak != "tanimsiz-kurulu":
+            mp.setattr(sy, "_paket_koku", lambda: be)
+        d = be / "tools" / "stlink"
+        icerik = {sy.PAKET_STFLASH_EXE: b"MZ-st-flash-1.9.0", sy.PAKET_STINFO_EXE: b"MZ-st-info-1.9.0"}
+        for rel, govde in icerik.items():
+            (d / rel).parent.mkdir(parents=True, exist_ok=True)
+            (d / rel).write_bytes(govde)
+        (d / sy.PAKET_STLINK_LISTESI).write_text(
+            json.dumps(
+                {
+                    "surum": "1.9.0",
+                    "dosyalar": {
+                        r: {"sha256": hashlib.sha256(g).hexdigest(), "boyut": len(g)} for r, g in icerik.items()
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        beklenen_cli = d / sy.PAKET_STFLASH_EXE
+    elif yakici == "paket":
         # paket yalnız kurulu (donmuş) üründe bulunur: kaynak bayraklarında `_paket_koku`'nun donmuş kolu yerine kurulum kökü verilir
         if bayrak != "tanimsiz-kurulu":
             mp.setattr(sy, "_paket_koku", lambda: be)
@@ -252,6 +275,15 @@ def _kur(o, bayrak: str, kart: str, uyum: str, yakici: str):
         arg = list(arg)
         if arg[:1] == ["-l"]:
             return 0, stlink_listesi()
+        if arg == ["--probe"]:  # OF1c: st-info
+            return 0, stlink_probu()
+        if "write" in arg:  # OF1c: st-flash `--serial <SN> --reset write <ikili> <adr>` → `-w` ile aynı öykünme
+            arg = ["-w", *arg[arg.index("write") + 1 :]]
+        elif "read" in arg:  # OF1c: st-flash `--serial <SN> read <dosya> <adr> <boy>` → `-r <adr> <boy> <dosya>`
+            i = arg.index("read")
+            arg = ["-r", arg[i + 2], arg[i + 3], arg[i + 1]]
+        elif arg[-1:] == ["reset"]:
+            arg = ["-rst"]
         if "-w" in arg:
             yazilan = Path(arg[arg.index("-w") + 1]).read_bytes()
             core.flash = yazilan
@@ -262,7 +294,7 @@ def _kur(o, bayrak: str, kart: str, uyum: str, yakici: str):
             o.api._emergency_stop_all("of1-tablo-pencere")
             kayit["estop_pencere"].append(o.hc.stop_all_cagri - once)
             core.n += 1
-            return 0, "yazildi (-v)"
+            return 0, "yazildi (-v) · Flash written and verified! jolly good!"
         if "-r" in arg:
             hedef = Path(arg[-1])
             hedef.parent.mkdir(parents=True, exist_ok=True)
@@ -296,10 +328,12 @@ def test_KRITIK_OF1e_karar_tablosu(ortam, bayrak, kart, uyum, yakici):
             f"{hucre} {kayit['yaz']} {d}"
         )
         if beklenen_cli is not None:
-            assert {str(beklenen_cli).lower()} == {
-                c.lower() for c in kayit["cli"]
-            }, (  # Windows: `which` PATHEXT büyük harfi
-                f"{hucre} yanlış yakıcı: {kayit['cli']} (beklenen {beklenen_cli})"
+            # OF1c: st-flash'ın prob listesi aynı paketteki st-info'dan (T-b) — başka yakıcı ÇALIŞTIRILMAZ
+            beklenen_kume = {str(beklenen_cli).lower()} | (
+                {str(beklenen_cli.with_name("st-info.exe")).lower()} if yakici == "stflash" else set()
+            )
+            assert beklenen_kume == {c.lower() for c in kayit["cli"]}, (  # Windows: `which` PATHEXT büyük harfi
+                f"{hucre} yanlış yakıcı: {kayit['cli']} (beklenen {beklenen_kume})"
             )
         # (iv) yakma penceresi `/api/health` `yakiliyor=true` (launcher kapanışı bekler) · (iii) pencerede ACİL DURDUR STOP'u verir
         assert kayit["yakiliyor"] == [True], f"{hucre} yazma anında yakiliyor={kayit['yakiliyor']}"
@@ -359,10 +393,10 @@ def test_KRITIK_OF1e_Y80_ayni_SHA_BIR_KEZ_ikinci_acilista_yazmaz_ve_geri_alma_is
 
 
 def test_OF1e_tablo_KAPSAMI_tam_kartezyen_ve_yazan_hucre_sayisi():
-    """Aparat: 300 hücre; kâhine göre yazan hücre = etkin (2) × kart 2.4 × fw var × yakıcı var (2) = 4."""
-    assert len(TABLO) == 300 and len(set(TABLO)) == 300
+    """Aparat: 400 hücre (OF1c: yakıcı boyutuna stflash); kâhine göre yazan hücre = etkin (2) × kart 2.4 × fw var × yakıcı var (3) = 6."""
+    assert len(TABLO) == 400 and len(set(TABLO)) == 400
     yazan = [h for h in TABLO if _beklenen(*h)["yazar"]]
-    assert len(yazan) == 4, yazan
+    assert len(yazan) == 6 and {h[3] for h in yazan} == {"stflash", "paket", "PATH"}, yazan
     assert (
         sum(1 for h in TABLO if _beklenen(*h)["bant"]) == 4
     )  # etkin (2) × kart 2.4 × fw {var, bozuk sha} × yakıcı yok

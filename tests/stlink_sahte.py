@@ -21,12 +21,28 @@ def liste(*sn_ler: str) -> str:
     )
 
 
+def probe(*sn_ler: str) -> str:
+    """OF1c: `st-info --probe` çıktısı (stlink 1.9.0 `src/st-info/info.c` `stlink_probe` / `stlink_print_info` biçimi; birden çok probta
+    her bloğun önünde `<n>.` satırı). Varsayılan tek prob `TEK_SN`; prob yoksa çağıran `"Found 0 stlink programmers"` verir."""
+    sn_ler = sn_ler or (TEK_SN,)
+    govde = "".join(
+        (f"{i + 1}.\n" if len(sn_ler) > 1 else "")
+        + f"  version:    V2J46S31\n  serial:     {sn}\n  flash:      2097152 (pagesize: 16384)\n  sram:       262144\n"
+        "  chipid:     0x419\n  dev-type:   STM32F42x_F43x\n  voltage:    3256 mV\n"
+        for i, sn in enumerate(sn_ler)
+    )
+    return f"Found {len(sn_ler)} stlink programmers\n" + govde
+
+
 def listeli(kos, *sn_ler: str):
-    """Bir `_kos` sahtesini sarar: `-l st-link` → prob listesi (varsayılan tek prob `TEK_SN`); diğer komutlar sahteye gider."""
+    """Bir `_kos` sahtesini sarar: `-l st-link` (CubeProgrammer) / `st-info --probe` (OF1c st-flash) → prob listesi (varsayılan tek prob
+    `TEK_SN`); diğer komutlar sahteye gider."""
 
     def _kos(cli, argumanlar, timeout=300.0):
         if list(argumanlar)[:1] == ["-l"]:
             return 0, liste(*sn_ler)
+        if list(argumanlar) == ["--probe"]:
+            return 0, probe(*sn_ler)
         return kos(cli, argumanlar, timeout)
 
     return _kos

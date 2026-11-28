@@ -7091,13 +7091,6 @@
      ]
     },
     {
-     "metin": "STM32_Programmer_CLI bulunamadı (CubeIDE kurulu mu?)",
-     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
-     "turler": [
-      "cagri"
-     ]
-    },
-    {
      "metin": "yakıcı: {{cli}}",
      "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
      "turler": [
@@ -7364,20 +7357,6 @@
      ]
     },
     {
-     "metin": "ST-Link listesi alınamadı (yakıcı çıkış {{rc}}): {{deger2}}",
-     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
-     "turler": [
-      "dizi"
-     ]
-    },
-    {
-     "metin": "takılı ST-Link bulunamadı (yakıcının listesi boş) — ST-Link'in USB'ye takılı olduğunu denetleyin",
-     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
-     "turler": [
-      "dizi"
-     ]
-    },
-    {
      "metin": "ST-Link sn={{istenen}} seçildi ({{deger2}} prob takılı)",
      "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
      "turler": [
@@ -7403,13 +7382,6 @@
      "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
      "turler": [
       "dizi"
-     ]
-    },
-    {
-     "metin": "kart yazılımı yakıcısı STM32_Programmer_CLI bulunamadı — uygulamanın paketindeki tools\\stm32prog eksik ya da bozuk ve bilgisayarda STM32CubeProgrammer kurulu değil: uygulamayı güncelleyin / yeniden kurun ya da STM32CubeProgrammer'ı kurun",
-     "gerekce": "OF1 (istem 64) yakma çekirdeği tanılama metni: yakıcı arama nedeni / YAKICI_YOK sonucu (`Sonuc.ozet` → günlük + `/api/health` hata + `kartGuncelleme.ayrinti` teknik ayrıntı); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.yakiciYok`)",
-     "turler": [
-      "sabit"
      ]
     },
     {
@@ -7448,24 +7420,220 @@
      ]
     },
     {
-     "metin": "PATH'teki yakıcı ({{paket_bilgi}})",
-     "gerekce": "OF1 (istem 64) yakma çekirdeği tanılama metni: yakıcı arama nedeni / YAKICI_YOK sonucu (`Sonuc.ozet` → günlük + `/api/health` hata + `kartGuncelleme.ayrinti` teknik ayrıntı); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.yakiciYok`)",
+     "metin": "kart yazılımı yakıcısı bulunamadı — uygulamanın paketindeki tools\\stlink (st-flash) eksik ya da bozuk ve bilgisayarda STM32CubeProgrammer kurulu değil: uygulamayı güncelleyin / yeniden kurun ya da ST'nin STM32CubeProgrammer programını st.com'dan kurup uygulamayı yeniden açın",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "kaynaktan koşu — paketteki st-flash yok",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
      "turler": [
       "dizi"
      ]
     },
     {
-     "metin": "{{kok}} altındaki yakıcı ({{paket_bilgi}})",
-     "gerekce": "OF1 (istem 64) yakma çekirdeği tanılama metni: yakıcı arama nedeni / YAKICI_YOK sonucu (`Sonuc.ozet` → günlük + `/api/health` hata + `kartGuncelleme.ayrinti` teknik ayrıntı); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.yakiciYok`)",
+     "metin": "paketteki st-flash yok ({{exe}})",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
      "turler": [
       "dizi"
      ]
     },
     {
-     "metin": "yakıcı bulunamadı ({{paket_bilgi}}; PATH'te ve {{deger2}} altında da yok)",
-     "gerekce": "OF1 (istem 64) yakma çekirdeği tanılama metni: yakıcı arama nedeni / YAKICI_YOK sonucu (`Sonuc.ozet` → günlük + `/api/health` hata + `kartGuncelleme.ayrinti` teknik ayrıntı); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.yakiciYok`)",
+     "metin": "paketteki st-flash'ın sürüm listesi okunamadı ({{__name__}})",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
      "turler": [
       "dizi"
+     ]
+    },
+    {
+     "metin": "paketteki st-flash'ın listesi eksik ({{deger1}} yok)",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "paketteki st-flash BOZUK / eksik ({{rel}} yok)",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "paketteki st-flash BOZUK / değiştirilmiş ({{rel}} sha256 {{deger2}}… ≠ listedeki {{deger3}}…)",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "paketteki st-flash (stlink {{deger1}}, {{deger2}} dosya, sha256 {{deger3}}…)",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "PATH'teki yakıcı ({{neden}})",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "{{kok}} altındaki yakıcı ({{neden}})",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "yakıcı bulunamadı ({{neden}}; PATH'te ve {{deger2}} altında da yok)",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "ST-Link bulunamadı (USB'ye takılı değil ya da ST-LINK sürücüsü kurulu değil)",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "ST-Link başka bir program tarafından kullanılıyor",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "yakıcı paketi eksik (çip tanım dosyası yok)",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "yazma DOĞRULANAMADI (karttan okunan ≠ yazılan)",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "karta bağlanılamadı (kart beslemesi / SWD bağlantısı)",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "Couldn't find any ST-Link devices",
+     "gerekce": "st-flash / st-info çıktı imzası (yakıcının İngilizce çıktısıyla bayt bayt eşleşir) — kullanıcı metni değil (OF1c)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "unable to claim",
+     "gerekce": "st-flash / st-info çıktı imzası (yakıcının İngilizce çıktısıyla bayt bayt eşleşir) — kullanıcı metni değil (OF1c)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Can't find any chip description file",
+     "gerekce": "st-flash / st-info çıktı imzası (yakıcının İngilizce çıktısıyla bayt bayt eşleşir) — kullanıcı metni değil (OF1c)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Verification of flash failed",
+     "gerekce": "st-flash / st-info çıktı imzası (yakıcının İngilizce çıktısıyla bayt bayt eşleşir) — kullanıcı metni değil (OF1c)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Failed to enter SWD mode",
+     "gerekce": "st-flash / st-info çıktı imzası (yakıcının İngilizce çıktısıyla bayt bayt eşleşir) — kullanıcı metni değil (OF1c)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Failed to connect to target",
+     "gerekce": "st-flash / st-info çıktı imzası (yakıcının İngilizce çıktısıyla bayt bayt eşleşir) — kullanıcı metni değil (OF1c)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Can not connect to target",
+     "gerekce": "st-flash / st-info çıktı imzası (yakıcının İngilizce çıktısıyla bayt bayt eşleşir) — kullanıcı metni değil (OF1c)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "unknown chip id",
+     "gerekce": "st-flash / st-info çıktı imzası (yakıcının İngilizce çıktısıyla bayt bayt eşleşir) — kullanıcı metni değil (OF1c)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Could not find chip id",
+     "gerekce": "st-flash / st-info çıktı imzası (yakıcının İngilizce çıktısıyla bayt bayt eşleşir) — kullanıcı metni değil (OF1c)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Flash written and verified",
+     "gerekce": "st-flash / st-info çıktı imzası (yakıcının İngilizce çıktısıyla bayt bayt eşleşir) — kullanıcı metni değil (OF1c)",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "çıkış 0 ama '{{STFLASH_YAZILDI}}' satırı YOK — yazma doğrulanmamış sayılır",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
+     "metin": "st-flash hatası (çıkış {{rc}})",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
+     "metin": "ST-Link listesi alınamadı (yakıcı çıkış {{rc}}): {{deger2}}{{deger3}}",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "takılı ST-Link bulunamadı (yakıcının listesi boş) — ST-Link'in USB'ye takılı olduğunu ve ST-LINK sürücüsünün (ST STSW-LINK009) kurulu olduğunu denetleyin",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "STM32_Programmer_CLI bulunamadı (CubeIDE kurulu mu?)",
+     "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "cagri"
      ]
     }
    ],
@@ -10426,7 +10594,9 @@
     {
      "metin": "· ST-Link {{sn}}",
      "gerekce": "kart kimliği gösterim biçimi (UID / ST-Link seri no) — kabin kalibrasyonunu donanıma bağlayan teknik kimlik, dil bağımsız; çevrilecek metin değil (istem 64 OF1b b)",
-     "turler": ["donus"]
+     "turler": [
+      "donus"
+     ]
     }
    ],
    "birlesikIstisna": [],
