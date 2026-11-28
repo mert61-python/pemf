@@ -135,37 +135,80 @@ def _girdi_bulgulari(fw: dict, paket_dizini: Path) -> list[str]:
     return bulgu
 
 
+def _stflash_bulgulari(deps: Path, stlink_paket) -> tuple[list[str], list[str], bool]:
+    """OF1c · Y347: (bulgular, bilgiler, st-flash pakette mi). İzinli (BSD-3) + tezgâhta doğrulanmış st-flash KABUL (listeyle birebir);
+    doğrulanmamış (iç test kiti) / farklı / izinsiz st-flash taşıyan deps DUR; doğrulanmış ama st-flash'sız deps DUR (yakıcısız sahaya gider)."""
+    liste = stlink_paket.liste_oku()
+    if not stlink_paket.zip_yakici_var(deps):
+        if stlink_paket.tezgah_dogrulandi(liste):
+            return (
+                [
+                    "st-flash pakette YOK ama tezgâhta doğrulanmış (yayının yakıcısı) — `python build_tools/stlink_paket.py hazirla <resmî zip>` "
+                    "sonra make_base_zip (müşteri makinesinde yakıcı başka yerde YOK, Y321 / Y347)"
+                ],
+                [],
+                False,
+            )
+        return [], [], False
+    if not stlink_paket.dagitim_izni(liste):
+        return ["base-deps st-flash'ı TAŞIYOR ama yeniden dağıtım izni kayıtlı değil (stlink_dosyalari.json)"], [], True
+    if not stlink_paket.tezgah_dogrulandi(liste):
+        return (
+            [
+                "base-deps st-flash'ı TAŞIYOR ama st-flash tezgâhta DOĞRULANMADI (Y347 — istem 64 OF2) — iç test derlemesi YAYINLANAMAZ: "
+                f"{stlink_paket.IC_TEST_ANAHTARI} olmadan yeniden paketleyin ya da OF2'den sonra `tezgah_dogrulamasi.dogrulandi` true"
+            ],
+            [],
+            True,
+        )
+    hatalar = stlink_paket.zip_hatalari(deps, liste)
+    if hatalar:
+        return (
+            [
+                f"base-deps st-flash'ı sabit listeyle taşımıyor ({len(hatalar)} fark, ilk: {hatalar[0]}) — `stlink_paket.py hazirla` sonra make_base_zip"
+            ],
+            [],
+            True,
+        )
+    return [], [f"yakıcı: st-flash {liste['surum']} pakette (açık lisanslı BSD-3, tezgâhta doğrulandı — Y347)"], True
+
+
 def _yakici_bulgulari(deps: Path) -> tuple[list[str], list[str]]:
-    """(bulgular, bilgiler). İzin kayıtlıysa (S-OF.7) deps yakıcıyı sabit listeyle BİREBİR taşımalı; izin YOKSA hiç TAŞIMAMALI (SEGGER
-    `JLink_x64.dll` yazılı izinsiz dağıtılamaz — iç test derlemesi yayınlanamaz)."""
+    """(bulgular, bilgiler). OF1c: önce açık lisanslı st-flash (`_stflash_bulgulari`). STM32CubeProgrammer: izin kayıtlıysa (S-OF.7) deps onu
+    sabit listeyle BİREBİR taşımalı; izin YOKSA hiç TAŞIMAMALI (SEGGER `JLink_x64.dll` yazılı izinsiz dağıtılamaz — iç test kiti yayınlanamaz)."""
     sys.path.insert(0, str(KOK / "build_tools"))
     try:
+        import stlink_paket
         import stm32prog_paket
     finally:
         sys.path.pop(0)
     if not deps.is_file():
         return [
-            f"base-deps katmanı yok: {deps} — paketteki yakıcı (tools/stm32prog) denetlenemedi (make_base_zip önce koşmalı)"
+            f"base-deps katmanı yok: {deps} — paketteki yakıcı (tools/stlink, tools/stm32prog) denetlenemedi (make_base_zip önce koşmalı)"
         ], []
+    st_bulgu, st_bilgi, st_var = _stflash_bulgulari(deps, stlink_paket)
     liste = stm32prog_paket.liste_oku()
     if not stm32prog_paket.dagitim_izni(liste):
         if stm32prog_paket.zip_yakici_var(deps):
-            return [
+            return st_bulgu + [
                 "base-deps kart yazılımı yakıcısını TAŞIYOR ama yeniden dağıtım izni kayıtlı değil "
                 f"({stm32prog_paket.izin_nedeni(liste)[:140]}) — iç test derlemesi YAYINLANAMAZ: "
                 f"{stm32prog_paket.IC_TEST_ANAHTARI} olmadan yeniden paketleyin"
-            ], []
-        return [], [
-            "yakıcı pakette DEĞİL (yeniden dağıtım izni bekleniyor — S-OF.7): müşteri makinesinde bağımsız STM32CubeProgrammer "
-            "kurulu olmalı (C:\\Program Files\\STMicroelectronics); yoksa ekranda FW-YAKICI bandı çıkar"
+            ], st_bilgi
+        if st_var:
+            return st_bulgu, st_bilgi
+        return st_bulgu, [
+            "yakıcı pakette DEĞİL (st-flash tezgâh doğrulaması / CubeProgrammer yeniden dağıtım izni bekleniyor — Y347 / S-OF.7): "
+            "müşteri makinesinde bağımsız STM32CubeProgrammer kurulu olmalı (C:\\Program Files\\STMicroelectronics); yoksa ekranda "
+            "FW-YAKICI bandı çıkar"
         ]
     hatalar = stm32prog_paket.zip_hatalari(deps, liste)
     if hatalar:
-        return [
+        return st_bulgu + [
             f"base-deps katmanı kart yazılımı yakıcısını sabit listeyle taşımıyor ({len(hatalar)} fark, ilk: {hatalar[0]}) — "
             "`python build_tools/stm32prog_paket.py hazirla …` sonra make_base_zip (müşteri makinesinde yakıcı başka yerde YOK, Y321)"
-        ], []
-    return [], []
+        ], st_bilgi
+    return st_bulgu, st_bilgi
 
 
 def main(argv: list[str] | None = None) -> int:

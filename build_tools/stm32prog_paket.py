@@ -143,14 +143,14 @@ def paket_ogeleri(kaynak: Path | None = None, liste_yolu: Path | None = None) ->
     return ogeler, f"VAR: STM32CubeProgrammer {liste['surum']} · {len(liste['dosyalar'])} dosya · {kaynak}{damga}"
 
 
-def zip_yakici_var(deps_zip: Path) -> bool:
-    """Deps katmanı `ARC_ONEKI` altında herhangi bir dosya taşıyor mu (izinsiz yakıcı yayın denetimi)."""
+def zip_yakici_var(deps_zip: Path, onek: str = ARC_ONEKI) -> bool:
+    """Deps katmanı `onek` (varsayılan `ARC_ONEKI`; OF1c st-flash: `stlink_paket.ARC_ONEKI`) altında herhangi bir dosya taşıyor mu."""
     with zipfile.ZipFile(deps_zip) as z:
-        return any(a.startswith(ARC_ONEKI) for a in z.namelist())
+        return any(a.startswith(onek) for a in z.namelist())
 
 
-def zip_hatalari(deps_zip: Path, liste: dict) -> list[str]:
-    """Yayın kapısı: deps katmanı listedeki her dosyayı `ARC_ONEKI` altında AYNI sha256 ile + listenin kendisini taşıyor mu."""
+def zip_hatalari(deps_zip: Path, liste: dict, onek: str = ARC_ONEKI, liste_adi: str = LISTE_ADI) -> list[str]:
+    """Yayın kapısı: deps katmanı listedeki her dosyayı `onek` altında AYNI sha256 ile + listenin kendisini taşıyor mu (OF1c: st-flash da)."""
     hatalar = []
     try:
         z = zipfile.ZipFile(deps_zip)
@@ -158,14 +158,14 @@ def zip_hatalari(deps_zip: Path, liste: dict) -> list[str]:
         return [f"deps katmanı açılamadı: {deps_zip} ({type(e).__name__})"]
     with z:
         adlar = set(z.namelist())
-        if ARC_ONEKI + LISTE_ADI not in adlar:
-            hatalar.append(f"eksik: {ARC_ONEKI}{LISTE_ADI}")
+        if onek + liste_adi not in adlar:
+            hatalar.append(f"eksik: {onek}{liste_adi}")
         else:
-            paketteki = json.loads(z.read(ARC_ONEKI + LISTE_ADI).decode("utf-8"))
+            paketteki = json.loads(z.read(onek + liste_adi).decode("utf-8"))
             if paketteki.get("dosyalar") != liste["dosyalar"]:
-                hatalar.append(f"paketteki {LISTE_ADI} depodaki sabit listeyle AYNI değil")
+                hatalar.append(f"paketteki {liste_adi} depodaki sabit listeyle AYNI değil")
         for rel, bilgi in sorted(liste["dosyalar"].items()):
-            ad = ARC_ONEKI + rel
+            ad = onek + rel
             if ad not in adlar:
                 hatalar.append(f"eksik: {ad}")
             elif hashlib.sha256(z.read(ad)).hexdigest() != bilgi["sha256"]:

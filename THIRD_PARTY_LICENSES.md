@@ -1453,6 +1453,56 @@ kopyleft: değiştirilmeden kullanılır, kaynakları crates.io'daki aynı sür�
 | `zmij` | 1.0.23 | MIT |
 | `zopfli` | 0.8.3 | Apache-2.0 |
 
+### Kart yazılımı yakıcısı — stlink `st-flash` (`tools/stlink/`)
+
+Kurulum paketi açık kaynak stlink araç takımının `st-flash` (kart yazılımını yazar / okur) ve `st-info` (ST-Link'leri seri
+numarasıyla listeler) komut satırı araçlarını **değiştirmeden** taşır (sürüm 1.9.0, resmî Windows x64 sürüm eseri
+https://github.com/stlink-org/stlink/releases/download/v1.9.0/stlink-1.9.0-x86_64-w64-mingw32.zip · SHA-256 `655d952a523a5d7730a3309920c320b23c8a7770fda55065764b55028a465d0c`; sabit liste `build_tools/stlink_dosyalari.json`).
+Araçlar yalnız cihazın STM32 kartının yazılımını güncellemek için kullanılır. İkililerin içinde libusb 1.0.30 statik bağlıdır
+(LGPL-2.1-or-later — LGPL tablosu ve yazılı kaynak teklifi aşağıda). Lisans metni kurulu uygulamada ayrıca
+`PEMF_Backend/tools/stlink/doc/LICENSE-stlink.md` altındadır. Bu bileşenler YALNIZ yakıcı kurulum paketine dahil edildiğinde
+dağıtılır (tezgâh doğrulamasından sonra); dahil edilmediğinde kart yazılımı bilgisayara ayrıca kurulan STM32CubeProgrammer ile
+güncellenir.
+
+| Bileşen (dosya) | Sürüm | Lisans |
+|---|---|---|
+| stlink (`st-flash.exe`, `st-info.exe`, `share/stlink/config/chips/F42x_F43x.chip`) | 1.9.0 | BSD-3-Clause (stlink-org) |
+| libusb (`st-flash.exe` / `st-info.exe` içinde statik) | 1.0.30 | LGPL-2.1-or-later (LGPL tablosu aşağıda) |
+
+stlink lisans metni (BSD-3-Clause):
+
+```text
+BSD 3-Clause License
+
+Copyright (c) 2020, stlink-org
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
 ### Kart yazılımı yakıcısı — STM32CubeProgrammer (`tools/stm32prog/`)
 
 Kurulum paketi STMicroelectronics'in STM32CubeProgrammer komut satırı aracını ve çalışması için gereken kitaplıkları
@@ -1481,7 +1531,10 @@ Aşağıdaki LGPL bileşenleri **değiştirilmeden**, uygulamadan **ayrı payla�
 dinamik bağlanır; kullanıcı bunları aynı arayüzle derlenmiş kendi sürümüyle değiştirebilir. Bağlantılar dağıtılan **tam
 sürümün** kaynağıdır. Tam lisans metinleri bu dosyanın yanındaki `licenses/` altındadır (LGPL-3.0, GPL-3.0'ın ek izinleri olarak yazıldığından
 ikisi birlikte verilir). `pi-heif`in kendi kaynağı BSD-3-Clause'dur; LGPL yükümlülüğü içindeki libheif / libde265 ikililerinden
-gelir (HEVC kodlayıcı ya da GPL bileşen içermez).
+gelir (HEVC kodlayıcı ya da GPL bileşen içermez). **Tek istisna libusb'dir:** açık lisanslı yakıcı `st-flash` / `st-info`
+ikililerine STATİK bağlıdır (ayrı DLL değildir); bu araçların (stlink, BSD-3-Clause) ve libusb'nin dağıtılan sürümlerinin tam
+kaynağı tablodaki bağlantılarda olduğundan kullanıcı araçları değiştirilmiş bir libusb ile yeniden derleyip bağlayabilir
+(LGPL-2.1 §6).
 
 | Bileşen | Sürüm | Lisans | Tam sürüm kaynağı | Lisans metni |
 |---|---|---|---|---|
@@ -1491,9 +1544,11 @@ gelir (HEVC kodlayıcı ya da GPL bileşen içermez).
 | `soxr (python-soxr + libsoxr)` | 1.1.0 | LGPL-2.1-or-later | https://pypi.org/project/soxr/1.1.0/#files | [`licenses/LGPL-2.1.txt`](licenses/LGPL-2.1.txt) |
 | `zeroconf` | 0.149.16 | LGPL-2.1 | https://pypi.org/project/zeroconf/0.149.16/#files | [`licenses/LGPL-2.1.txt`](licenses/LGPL-2.1.txt) |
 | `Qt 6 (Qt6Core / Network / Qml / SerialPort / Xml — kart yazılımı yakıcısı tools/stm32prog/bin içinde, ayrı DLL)` | 6.6.1 | LGPL-3.0-only | https://download.qt.io/archive/qt/6.6/6.6.1/single/ | [`licenses/LGPL-3.0.txt`](licenses/LGPL-3.0.txt) · [`licenses/GPL-3.0.txt`](licenses/GPL-3.0.txt) |
+| `libusb (açık lisanslı kart yazılımı yakıcısı tools/stlink/bin/st-flash.exe + st-info.exe içinde STATİK)` | 1.0.30 | LGPL-2.1-or-later | https://github.com/libusb/libusb/releases/tag/v1.0.30 · st-flash kaynağı (BSD-3): https://github.com/stlink-org/stlink/releases/tag/v1.9.0 | [`licenses/LGPL-2.1.txt`](licenses/LGPL-2.1.txt) |
 
 **Yazılı kaynak kodu teklifi.** Yukarıdaki LGPL bileşenlerinin bu üründe dağıtılan sürümlerinin eksiksiz kaynak kodu
 tablodaki bağlantılardadır. Ayrıca, bu ürünün son dağıtımından başlayarak en az üç yıl süreyle, talep eden herkese bu
 kaynak kodu indirme bağlantısıyla ücretsiz ya da fiziksel ortamda yalnız gönderim maliyeti karşılığında sağlanır:
 İBİA Teknoloji Ltd. Şti. — Yeşiltepe Mah. İsmet İnönü 2 Cad. No: 2-57, Tepebaşı / Eskişehir — ibiatechnology@gmail.com. Kitaplıklar değiştirilmeden ve ayrı dosya olarak dağıtıldığından
-kullanıcı onları aynı arayüzle derlenmiş kendi sürümüyle değiştirebilir.
+kullanıcı onları aynı arayüzle derlenmiş kendi sürümüyle değiştirebilir; statik bağlı libusb için teklif, `st-flash` /
+`st-info`'nun (stlink) yeniden derlenip bağlanmasına yetecek tam kaynağı da kapsar.
