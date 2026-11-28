@@ -452,6 +452,14 @@ class HeadlessCore:
         port = getattr(conn, "port", None)
         return str(port) if port else None
 
+    def bagli_kart_uid(self) -> str | None:
+        """OF1b (istem 64): açık bağlantıdaki kartın 96 bit UID'i — YALNIZ bu bağlantıda banner'da ya da kimlik yanıtında GÖRÜLDÜYSE
+        (DDS v2.7+). Bağlı değil / kopunca / v2.6 kartı / geçersiz bağlantının okuyucusundan gelen satır → None (başka karta ait
+        bayat UID kabin kimliğine YAPIŞMAZ). Yalnız OKUR — bağlantıya, göndericiye ve STOP yoluna dokunmaz."""
+        if self.bagli_stm_portu() is None:
+            return None
+        return getattr(self, "_stm_kart_uid", None)
+
     def hw_stop_sirasi_yazildi_bekle(self, sira: int, zaman_asimi: float) -> bool:
         """Kuyruk sırası `sira` OLAN ya da ondan SONRA kuyruğa girmiş bir STOP porta YAZILDI mı? En çok `zaman_asimi` sn.
 
@@ -681,6 +689,8 @@ class HeadlessCore:
             if self.stm_is_connected == connected:
                 return
             self.stm_is_connected = bool(connected)  # gecisi kilit ALTINDA muhurle
+            if not connected:
+                self._stm_kart_uid = None  # OF1b: kopan bağlantının UID'i sonraki karta YAPIŞMAZ
             # Y285: MLX bekcisi yalniz bagliyken sayar; baglaninca izlenen bobinlerin suresi BU andan baslar. Hata gecisi BOZMAZ.
             try:
                 if connected:
@@ -691,7 +701,7 @@ class HeadlessCore:
                 self.logger.debug("[STM32] MLX bekcisi baglanti gecisini alamadi", exc_info=True)
             self.stm_connected_signal.emit(connected)
 
-    def _stm_kimligini_isle(self, banner: str) -> None:
+    def _stm_kimligini_isle(self, banner: str, *, uid_gecerli: bool = True) -> None:
         """`STM_READY` banner'indan kart kimligini cikar ve UYUM kararini sakla.
 
         ⚠️ KARAR UC DURUMLUDUR (`apps/backend/utils/stm32_kimlik.uyum_denetle`):
@@ -723,6 +733,8 @@ class HeadlessCore:
             d["son_banner"] = ham
             d["okunamadi"] = False
             self.stm_kimlik = kimlik
+            # OF1b: kartın UID'i (v2.6 banner'ı → None); geçersiz bağlantının okuyucusundan gelen satır UID YAZMAZ.
+            self._stm_kart_uid = kimlik.kart_uid if (kimlik is not None and uid_gecerli) else None
             # D1.114 (B-4.6): oto-firmware yakmasından SONRA kart kimliği portu BIRAKMADAN bu okuyucudan alınır
             # (`stm_banner_isareti` / `stm_banner_bekle`) — sayaç + son satır, kilit altında.
             self._stm_banner_sayaci = int(getattr(self, "_stm_banner_sayaci", 0)) + 1
@@ -756,7 +768,7 @@ class HeadlessCore:
             self._stm_kanit().update(kanit=None, crc=0, dogrulanamadi=False)
         self._stm_uyumu_hesapla(neden)
 
-    def _stm_kimlik_yanitini_isle(self, satir: str) -> None:
+    def _stm_kimlik_yanitini_isle(self, satir: str, *, uid_gecerli: bool = True) -> None:
         """Y68: `-> STM_ID: …` (kimlik sorgusunun yanıtı) — kartın BEYAN ettiği paket boyu kesin karardır."""
         from utils.stm32_kimlik import kimlik_yaniti_ayristir
 
@@ -769,6 +781,7 @@ class HeadlessCore:
             d["sorgu"] = kimlik
             d["okunamadi"] = False
             d["dogrulanamadi"] = False
+            self._stm_kart_uid = kimlik.kart_uid if uid_gecerli else None  # OF1b: resetsiz bağlantıda UID buradan
         self._stm_uyumu_hesapla("kimlik sorgusu")
 
     def _stm_paket_yanitini_isle(self, satir: str) -> None:
@@ -1259,9 +1272,13 @@ class HeadlessCore:
 
         self.logger.info("[STM32] %s", decoded)
 
+        # OF1b: satırı okuyan bağlantı hâlâ etkin mi — değilse kimlik satırı kartın UID'ini YAZMAZ (eski kartın son satırı).
+        _uid_gecerli = (
+            ("STM_ID:" not in decoded and "STM_READY" not in decoded) or baglanti_etkin is None or baglanti_etkin()
+        )
         if "STM_ID:" in decoded:
             # Y68 (TD1): kimlik sorgusunun yanıtı — kartın beyan ettiği protokol revizyonu ve paket boyu.
-            self._stm_kimlik_yanitini_isle(decoded)
+            self._stm_kimlik_yanitini_isle(decoded, uid_gecerli=_uid_gecerli)
             return
 
         if "STM_SENS" in decoded:
@@ -1305,7 +1322,7 @@ class HeadlessCore:
         # pakete NACK doner ve PWM durumuna HIC dokunmaz. Belirti: gosterge YESIL, hata
         # penceresi YOK, hicbir bobin baslamiyor. Tek teshis yolu UART'i elle dinlemekti.
         if "STM_READY" in decoded:
-            self._stm_kimligini_isle(decoded)
+            self._stm_kimligini_isle(decoded, uid_gecerli=_uid_gecerli)
 
         if "STM_OK:" in decoded:
             try:

@@ -15,7 +15,7 @@ boyut / dosya sayısı) → künye → her dosyanın boyutu + sha256'sı → ür
 `ai_hub.cv_ortak.sabit_duzlem.yukle` — AYNI fonksiyonlar, kopya mantık YOK; geçici kafeste) → mevcut dosyalar zaman damgalı YEDEK
 klasörüne → geçici adlara yazım + `os.replace`; yarıda kalırsa yazılanlar yedekten geri konur (eski hâl).
 
-KABİN KİMLİĞİ (`utils.kabin_kimligi`): kalibrasyonun kabini künyede ve veri kökünde AYRI bir yan dosyada (`kabin_kimligi.json` —
+KABİN KİMLİĞİ (`utils.kabin_kimligi`; OF1b: ST-Link SN + kartın 96 bit UID'i, ikisi de varsa UID belirleyici): kalibrasyonun kabini künyede ve veri kökünde AYRI bir yan dosyada (`kabin_kimligi.json` —
 kalibrasyon dosyalarına DOKUNULMAZ) durur. Bağlı kartın kimliği farklıysa SESSİZ GEÇİLMEZ, ENGELLENMEZ DE: uyarı + açık onay (denetim
 izine), onaysız AI Pro alan sürüşü YOK (`kimlik_engeli` → `ai_pro_hedef.odak_plani`). Kart bağlı değil → "bilinmiyor"; kimliksiz eski
 kalibrasyon → "kimliksiz" (uyarı yok).
@@ -176,20 +176,35 @@ def bagli_kart_portu() -> str | None:
         return None
 
 
-def bagli_kart_kimligi(port_saglayici=None, comports=None) -> dict | None:
-    """Bağlı kartın kimliği (ST-Link seri no) — port başına `KIMLIK_ONBELLEK_SN` önbellekli."""
+def bagli_kart_uid() -> str | None:
+    """OF1b: bağlı kartın banner'da beyan ettiği 96 bit UID (`HeadlessCore.bagli_kart_uid`; DDS v2.7+); yok / eski kart → None."""
+    try:
+        from servers.api_server import state
+
+        core = getattr(getattr(state, "hardware", None), "core", None)
+        islev = getattr(core, "bagli_kart_uid", None)
+        return islev() if callable(islev) else None
+    except Exception:  # kimlik yalnız gösterim / onay içindir — okunamazsa UID'siz (SN ile) sürer
+        logger.debug("kabin kimliği: kart UID'i okunamadı", exc_info=True)
+        return None
+
+
+def bagli_kart_kimligi(port_saglayici=None, comports=None, uid_saglayici=None) -> dict | None:
+    """Bağlı kartın kimliği (ST-Link seri no + OF1b kart UID'i) — (port, UID) başına `KIMLIK_ONBELLEK_SN` önbellekli."""
     port = (port_saglayici or bagli_kart_portu)()
     if not port:
         return None
+    uid = (uid_saglayici or bagli_kart_uid)()
+    anahtar = (port, uid)
     simdi = time.monotonic()
     with _kimlik_onbellek_kilit:
-        o = _kimlik_onbellek.get(port)
+        o = _kimlik_onbellek.get(anahtar)
         if o is not None and simdi - o[0] < KIMLIK_ONBELLEK_SN:
             return o[1]
-    kimlik = kk.kart_kimligi(port, comports)
+    kimlik = kk.kart_kimligi(port, comports, kart_uid=uid)
     with _kimlik_onbellek_kilit:
         _kimlik_onbellek.clear()
-        _kimlik_onbellek[port] = (simdi, kimlik)
+        _kimlik_onbellek[anahtar] = (simdi, kimlik)
     return kimlik
 
 
@@ -567,7 +582,9 @@ def kalibrasyon_paketi_disa_aktar(g: DisaAktarGirdisi, request: Request):
 
     kok = _veri_koku()
     kayit = kimlik_oku(kok)
-    kabin = (kayit or {}).get("kart") or bagli_kart_kimligi()
+    # OF1b: kalibrasyonun kimliği (yan dosya) DOĞRULANMIŞ aynı kartla (ortak anahtar eşit) birleşir → künye SN + UID ikisini tutar;
+    # farklı / doğrulanamayan kart künyeye GİRMEZ (kalibrasyonun kabini AYNEN). Yan dosya yoksa bağlı kartın kimliği.
+    kabin = kk.birlestir((kayit or {}).get("kart"), bagli_kart_kimligi())
     try:
         ham, kunye = paket_olustur(kok, kabin_kimligi=kabin, uygulama_surumu=get_app_version())
     except PaketHatasi:  # tek kod: "bos" (veri kökünde kalibrasyon dosyası yok)

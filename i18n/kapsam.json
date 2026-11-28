@@ -10422,9 +10422,15 @@
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "· ST-Link {{sn}}",
+     "gerekce": "kart kimliği gösterim biçimi (UID / ST-Link seri no) — kabin kalibrasyonunu donanıma bağlayan teknik kimlik, dil bağımsız; çevrilecek metin değil (istem 64 OF1b b)",
+     "turler": ["donus"]
+    }
+   ],
    "birlesikIstisna": [],
-   "not": "KK1 (istem 65): yeni dosya — kullanıcı metni YOK (kimlik durum kodları arayüzde çevrilir)"
+   "not": "KK1 (istem 65): yeni dosya — kullanıcı metni YOK (kimlik durum kodları arayüzde çevrilir); OF1b: UID'li kimliğin gösterim biçimi muaf"
   },
   "apps/backend/servers/canli_alan_hesapci.py": {
    "yuzey": "sunucu",

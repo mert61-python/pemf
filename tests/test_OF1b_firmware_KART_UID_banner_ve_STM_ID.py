@@ -77,6 +77,15 @@ def test_KRITIK_kimlik_yaniti_STM_ID_AYNI_UIDi_tasir(kosum, ad, uid):
     assert m and m.group(1) == "".join(uid), f"STM_ID UID taşımıyor / farklı: {kimlik[0]!r}"
 
 
+@pytest.mark.parametrize("ad,uid", [("A", UID_A), ("B", UID_B)])
+def test_KRITIK_uygulama_GERCEK_satirlardan_kart_uid_AYRISTIRIR(kosum, ad, uid):
+    """OF1b b: ürünün ayrıştırıcısı (`utils.stm32_kimlik`) firmware'in GERÇEK banner'ından ve kimlik yanıtından kartın UID'ini okur."""
+    from utils.stm32_kimlik import banner_ayristir, kimlik_yaniti_ayristir
+
+    assert banner_ayristir(_satirlar(kosum[ad], "STM_READY")[0]).kart_uid == "".join(uid)
+    assert kimlik_yaniti_ayristir(_satirlar(kosum[ad], "STM_ID")[0]).kart_uid == "".join(uid)
+
+
 def test_KRITIK_GERIYE_UYUM_surum_ILK_sirada_banner_KESILMEZ_ayristirici_UIDsizmis_gibi_okur(kosum):
     from test_firmware_SURUM_banner_ve_UYUM_VARLIGI_D1120 import KAYNAK_SURUM
     from utils.stm32_kimlik import banner_ayristir, firmware_surumu, kimlik_yaniti_ayristir, uyum_denetle
