@@ -11,6 +11,8 @@ Launcher / güncelleme-sunucusunun tükettiği **manifest + runtime paketi**. Bu
 | `base.zip` | **TARİHSEL tek-parça runtime** — 1.9.48'den (2026-09-11, sahip kararı) beri **YAYINLANMAZ** (manifest `runtimes` boş, v1 `base` yok; client ≤1.9.12 kuramaz). [`../build_tools/make_base_zip.py`](../build_tools/README.md) varsayılan olarak üretmez ve bayat kopyayı siler; yalnız `--monolith` ile üretilir — **yüklemeyin** |
 | `home.zip` | `home` profil model paketi (~318 MB) — [`../build_tools/make_model_zip.py`](../build_tools/README.md) çıktısı (`vet.zip`/`research.zip` yalnız yayında tutulur) |
 | `manifest.json` | Şema v2 (+ v1 geriye-uyum). Anahtarlar: `launcher` (version/`installer_url`/sha256/size — self-update), `layers.win-x64.{app,deps,rollout}` (client ≥1.9.13 **birincil**), `runtimes` (**BOŞ** — Windows tek-parçası 1.9.48'den beri yok, `make_manifest.py` koymaz), `models`/`profiles` `{home,vet,research}`, `mobile.android` (APK oto-güncelleme). Tüm URL'ler sürüm-başına `mert61-python/pemf-update` etiketine |
+| `firmware_uyum.json` | Canlı `firmware-uyum/firmware_uyum.json` kart uyum varlığının KAYNAĞI (OF1 f, Y17 / Y322): kural (istemci ↔ kart) + önerilen kart yazılımı `firmware.stm32` (sürüm / pinli adres / sha256 / boyut). Ürün kart hedefini YALNIZ buradan okur (`manifest.json` değil). Yayın betiğinin kart tutarlılık kapısı `scripts/kart_tutarlilik_kapisi.py` denetler. |
+| `firmware_uyum_v2.7_taslak.json` | TASLAK, YAYINLANMADI (OF1b c): kart yazılımı DDS v2.7 (açılış satırı kartın UID'ini basar) karşılığı; kural canlıyla AYNI. Sahadaki kartları 2.7'ye almak = yayın günü, sahip kararıyla `firmwareMin` → 2.7 (Y322) + ikiliyi `firmware-uyum` sürümüne yüklemek. |
 
 ## Yayın (özet — tam akış [`../BUILD.md`](../BUILD.md) §6)
 ```powershell
