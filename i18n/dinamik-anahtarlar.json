@@ -394,8 +394,8 @@
    "dosya": "apps/backend/servers/ai_pro_hedef.py",
    "ifade": "ceviri.t(f\"ai.pro.odak.engel.",
    "onek": "ai.pro.odak.engel.",
-   "degerler": ["hedefKabinDisi", "dozGecersiz", "dozTavanUstu", "dozSapmasi", "modelEski", "modelYok", "kediGovdeYok", "fantomErtelendi", "plakaYok", "plakaUyumsuz", "plakaKaydi", "kuyuYok", "kalibrasyonYok", "kalibrasyonBozuk", "kalibrasyonEski", "eslemeDogrulanmadi"],
-   "gerekce": "ODAK (istem 45): engel kodu KAPALI küme — ai_hub.odak.oneri.Engel kodları + ai_hub.odak.alan.KalibrasyonHatasi kodları"
+   "degerler": ["hedefKabinDisi", "dozGecersiz", "dozTavanUstu", "dozSapmasi", "modelEski", "modelYok", "kediGovdeYok", "fantomErtelendi", "plakaYok", "plakaUyumsuz", "plakaKaydi", "kuyuYok", "kalibrasyonYok", "kalibrasyonBozuk", "kalibrasyonEski", "eslemeDogrulanmadi", "kabinKimligiFarkli"],
+   "gerekce": "ODAK (istem 45): engel kodu KAPALI küme — ai_hub.odak.oneri.Engel kodları + ai_hub.odak.alan.KalibrasyonHatasi kodları + KK1 kabin kimliği engeli (`kabin_kalibrasyon_paketi.kimlik_engeli`)"
   },
   {
    "yuzey": "sunucu",
@@ -412,6 +412,14 @@
    "onek": "seans.durdurmaNedeni.",
    "degerler": ["hedef_kaybi", "plaka_dogrulanamadi", "plaka_kaydi"],
    "gerekce": "YS2 a (B1): AI Pro durdurma nedeni KODU (backend `durdurma_nedeni`) DURDURMA_NEDENLERI'nde ANAHTARA eşlenir (sunucu `utils/seans_durum.DURDURMA_NEDENLERI` ile aynı); değer kümesi KAPALI, bilinmeyen kod eklenmez"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "apps/backend/servers/kabin_kalibrasyon_paketi.py",
+   "ifade": "ceviri.t(f\"ai.kalibrasyon.paket.hata.",
+   "onek": "ai.kalibrasyon.paket.hata.",
+   "degerler": ["alanGecersiz", "bag", "beklenmeyenDosya", "bos", "boyut", "bozuk", "duzlemGecersiz", "eksikDosya", "fazlaDosya", "girdiSayisi", "kunyeBicim", "kunyeSurum", "kunyeYok", "planGecersiz", "yazilamadi", "yedeklenemedi", "yol", "zipDegil"],
+   "gerekce": "KK1 (istem 65): paket reddi kodu KAPALI küme — `PaketHatasi.kod` (zip güvenliği / künye / sha / okuyucu / yazım; KK1b sensör planı)"
   }
  ]
 }

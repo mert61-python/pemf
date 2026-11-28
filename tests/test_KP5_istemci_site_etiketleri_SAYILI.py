@@ -42,6 +42,9 @@ BEKLENEN: dict[str, list[tuple[str, str]]] = {
         ("if", "ULASILAMAZ"),  # KP-7 B2: rejectProposal — aynı
     ],
     # KP-7 B2 (madde 7): işleyici korumaları düğmenin disabled / çizim koşuluyla AYNI
+    "apps/ui/src/components/domain/KabinKalibrasyonPaketi.tsx": [
+        ("if", "ULASILAMAZ")
+    ],  # KK1: İçe aktar onayı — düğme yalnız özetle çizilir, kimlik onayı gerekirken PASİF
     "apps/ui/src/components/domain/KabinKalibrasyonuKarti.tsx": [("if", "ULASILAMAZ")] * 9,
     "apps/ui/src/components/domain/KabinKamerasiKarti.tsx": [("if", "ULASILAMAZ")]
     * 2,  # KP-7 B2: tara / seç kilitliyken pasif
@@ -156,9 +159,9 @@ def test_KRITIK_istemci_site_etiketleri_GEREKCELI_ve_SAYILI():
 def test_etiket_toplami_ve_sinif_dagilimi_SABIT():
     toplam = Counter(e for v in BEKLENEN.values() for _, e in v)
     # KP-5 kapanış: 27 = ULASILAMAZ 13 + SAVUNMA 13 + PLATFORM 1 (sayı yalnız BİLİNÇLİ değişir)
-    assert toplam == Counter({"ULASILAMAZ": 45, "SAVUNMA": 29, "PLATFORM": 2}), (
+    assert toplam == Counter({"ULASILAMAZ": 46, "SAVUNMA": 29, "PLATFORM": 2}), (
         toplam
-    )  # KP-7 B: SAVUNMA 13 → 21 · B2: ULASILAMAZ 13 → 31 · KP-8 D: ULASILAMAZ 31 → 45, SAVUNMA 21 → 29 · GA B3: PLATFORM 1 → 2
+    )  # KP-7 B: SAVUNMA 13 → 21 · B2: ULASILAMAZ 13 → 31 · KP-8 D: ULASILAMAZ 31 → 45, SAVUNMA 21 → 29 · GA B3: PLATFORM 1 → 2 · KK1: ULASILAMAZ 45 → 46
     assert set(toplam) <= set(ETIKETLER)
 
 

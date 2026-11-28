@@ -442,6 +442,16 @@ class HeadlessCore:
         conn = baglanti.aktif() if baglanti is not None else None
         return conn is not None and bool(getattr(conn, "is_open", True))
 
+    def bagli_stm_portu(self) -> str | None:
+        """KK1 c (istem 65): açık STM bağlantısının port adı (kabin kimliği = o portun ST-Link seri no'su); bağlı değilse None.
+        Yalnız OKUR — bağlantıya, göndericiye ve STOP yoluna dokunmaz."""
+        baglanti = getattr(self, "_seri_baglanti", None)
+        conn = baglanti.aktif() if baglanti is not None else None
+        if conn is None or not bool(getattr(conn, "is_open", True)):
+            return None
+        port = getattr(conn, "port", None)
+        return str(port) if port else None
+
     def hw_stop_sirasi_yazildi_bekle(self, sira: int, zaman_asimi: float) -> bool:
         """Kuyruk sırası `sira` OLAN ya da ondan SONRA kuyruğa girmiş bir STOP porta YAZILDI mı? En çok `zaman_asimi` sn.
 

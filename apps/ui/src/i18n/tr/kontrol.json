@@ -10,9 +10,9 @@
     "durum": {
       "eslemeDogrulanmadi": "Bobin eşlemesi doğrulanmadı — alan kalibrasyonunda bobin eşlemesini doğrulayın.",
       "hata": "Alan haritası hesaplanamadı — birkaç saniye içinde yeniden denenecek.",
-      "kalibrasyonBozuk": "Alan kalibrasyonu okunamadı — alan kalibrasyonunu yeniden kaydedin.",
+      "kalibrasyonBozuk": "Alan kalibrasyonu okunamadı ya da bozuk — kalibrasyonu yapılmış bilgisayardan 'Kabin kalibrasyonu › Dışa aktar' ile yeniden alıp burada 'İçe aktar' ile yükleyin.",
       "kalibrasyonEski": "Alan kalibrasyonu eski sürümde — alan kalibrasyonunu yenileyin.",
-      "kalibrasyonYok": "Alan kalibrasyonu yok — harita çizilemez. Bobin alanını MLX ile ölçüp alan kalibrasyonunu kaydedin.",
+      "kalibrasyonYok": "Alan kalibrasyonu yok — harita çizilemez. Kalibrasyonu yapılmış bilgisayardan 'Kabin kalibrasyonu › Dışa aktar' ile alıp burada 'İçe aktar' ile yükleyin.",
       "modelBozuk": "Alan tablosu doğrulanamadı — AI model paketini yeniden kurun.",
       "modelYok": "Alan tablosu AI model paketinde yok — AI model paketini kurun ya da güncelleyin.",
       "sifir": "Çalışan bobin yok — alan sıfır."
@@ -21,17 +21,27 @@
     "kapali": "Kapalı — açınca çalışan bobinlerin kabinde oluşturduğu manyetik alan (model tahmini) saniyede bir güncellenir.",
     "katman": {
       "orta": "Orta",
+      "sensor": "Sensör",
       "taban": "Taban (plaka)",
       "tavan": "Tavan"
     },
     "katmanEnYuksek": "Bu kesitte en yüksek: {{deger}} mT",
     "kesitYuksekligi": "Kesit: taban camının {{mm}} mm üstü (üstten bakış)",
-    "mlx": "Sensör (MLX) ölçümü: {{deger}} mT — sensörün kabindeki yeri bilinmediği için haritaya işlenmez.",
+    "mlx": "Sensör (MLX) ölçümü: {{deger}} mT — haritada işaretlemek için sensör konumunu 'Kabin sensörü › Sensör konumu'ndan girin.",
     "modelTahmini": "Model tahmini, ölçüm değil",
     "nokta": "Seçilen nokta ({{x}}, {{z}} mm): {{deger}} mT",
     "noktaIpucu": "Değerini görmek için haritada bir noktaya dokunun.",
     "noktaYok": "Seçilen nokta ({{x}}, {{z}} mm): alan tablosunun dışında",
     "olcekUst": "{{deger}} mT",
+    "sensor": {
+      "baskaKesitte": "Sensör işareti bu kesitte değil — görmek için 'Sensör' kesitini seçin.",
+      "isaret": "Sensör konumu",
+      "karsilastirma": "Sensör ({{konum}} cm): model {{model}} mT · ölçüm (MLX) {{olcum}} mT · fark %{{fark}}",
+      "konumYok": "Sensör konumunu 'Kabin sensörü › Sensör konumu'ndan girin — haritada işaretlenir ve model değeriyle karşılaştırılır.",
+      "tabloDisi": "Sensör ({{konum}} cm) alan tablosunun dışında — bu noktada model değeri yok.",
+      "yalnizModel": "Sensör ({{konum}} cm): model {{model}} mT — MLX ölçümü yok.",
+      "yerlesemedi": "Sensör konumu girildi ama kabin (kamera) kalibrasyonu olmadığı için haritaya yerleştirilemiyor — Kabin kalibrasyonu kartında kalibre edin ya da 'İçe aktar' ile yükleyin."
+    },
     "uyari": {
       "dutyKirpildi": "Duty'si %50'nin üstündeki bobinler modelde %50 sayıldı (ölçülen duty eğrisi %50'ye kadar).",
       "frekansKalibrasyonDisi": "Frekans 76–147 Hz dışında — model bu aralıkta doğrulandı, değerler daha belirsiz."
