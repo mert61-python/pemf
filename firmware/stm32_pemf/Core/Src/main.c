@@ -1240,10 +1240,16 @@ int main(void) {
    * AYNI sürümü yazar (kapı: tests/test_YH_D7_firmware_surum_dizesi_Y80.py). Bir sonraki firmware yayınında YİNE artırın.
    * Y285 (sahip 2026-11-13): `DDS v2.6` — kayıp MLX90393 çalışırken 2 sn'de bir yeniden aranır (`pemf_sensor.c`); protokol / paket AYNI.
    * T2D-3 (Tezgâh-2, 2026-10-23): `DDS v2.5` — açılışta I2C hat kurtarması (yazılım reset'inden sonra MLX90393 kaybolmasın);
-   * protokol / paket AYNI (proto=3 pkt=121). */
+   * protokol / paket AYNI (proto=3 pkt=121).
+   * OF1b (istem 64, sahip Y341-3, 2026-11-28): `DDS v2.7` — banner (ve ondan türeyen kimlik yanıtı STM_ID) kartın 96 bit
+   * BENZERSİZ KİMLİĞİNİ basar: ` uid=<w0><w1><w2>` (F429 UID_BASE 0x1FFF7A10, HAL_GetUIDw0..2; her sözcük 8 BÜYÜK onaltılık
+   * hane). Kabin kimliği artık ST-Link aparatından bağımsız (aparat değişse de kabin aynı — `utils/kabin_kimligi.py`).
+   * YER: `pkt=`'den SONRA, " Waiting"den ÖNCE → kimlik gövdesi UID'i taşır; sürüm İLK sırada kalır ve uid NOKTASIZ (O-1.3)
+   * → yayındaki 1.9.53'ün ayrıştırıcısı sürüm / kanal / kip / proto / pkt'yi AYNI okur (kanıt: OF1b a, `5509697f`).
+   * Uzunluk: en uzun kip ("UNIPOLAR tek-bacak") ile ~142 bayt < 160 (init_msg · g_tx_ready · g_tx_kimlik). Protokol / paket AYNI. */
   static char init_msg[160];
   (void)snprintf(init_msg, sizeof(init_msg),
-                 "-> STM_READY: DDS v2.6 (%u-ch %s uni=0x%02X + HW_SYNC@PB1) proto=%u pkt=%u Waiting for commands...\r\n",
+                 "-> STM_READY: DDS v2.7 (%u-ch %s uni=0x%02X + HW_SYNC@PB1) proto=%u pkt=%u uid=%08lX%08lX%08lX Waiting for commands...\r\n",
                  (unsigned)NUM_COILS,
                  /* ⚠️ KIP DIZESI DE MASKEDEN TURER: elle yazilan etiket 2026-09-11 karma
                   * yapilandirmasinda YALAN soylerdi. Banner, flash sonrasi TEK dogrulama
@@ -1253,7 +1259,8 @@ int main(void) {
                  : (PEMF_BOBIN_UNIPOLAR_MASKESI == ((1U << NUM_COILS) - 1U))
                      ? "UNIPOLAR tek-bacak"
                      : "KARMA",
-                 (unsigned)PEMF_BOBIN_UNIPOLAR_MASKESI, (unsigned)PEMF_PROTOKOL_REV, (unsigned)BINARY_PKT_SIZE);
+                 (unsigned)PEMF_BOBIN_UNIPOLAR_MASKESI, (unsigned)PEMF_PROTOKOL_REV, (unsigned)BINARY_PKT_SIZE,
+                 (unsigned long)HAL_GetUIDw0(), (unsigned long)HAL_GetUIDw1(), (unsigned long)HAL_GetUIDw2());
   /* Y68: kimlik yanıtı gövdesi = banner'ın "-> STM_READY:" ile " Waiting" ARASI (sürüm · kanal · kip · maske · proto · pkt). */
   static const char k_banner_onek[] = "-> STM_READY:";
   const char *const kimlik_govde = init_msg + (sizeof(k_banner_onek) - 1U);

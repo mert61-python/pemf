@@ -133,6 +133,10 @@ void pemf_host_disable_irq(void);
 
 HAL_StatusTypeDef HAL_Init(void);
 uint32_t HAL_GetTick(void);
+/* OF1b (DDS v2.7): banner kartın 96 bit UID'ini basar (F429 UID_BASE) — koşum takımı sabit bir UID döndürür. */
+uint32_t HAL_GetUIDw0(void);
+uint32_t HAL_GetUIDw1(void);
+uint32_t HAL_GetUIDw2(void);
 HAL_StatusTypeDef HAL_UART_Init(UART_HandleTypeDef *h);
 HAL_StatusTypeDef HAL_UART_Transmit(UART_HandleTypeDef *h, const uint8_t *p, uint16_t n, uint32_t t);
 HAL_StatusTypeDef HAL_UART_Transmit_IT(UART_HandleTypeDef *h, const uint8_t *p, uint16_t n);

@@ -63,7 +63,12 @@ def saha_banneri() -> str:
     assert m, "main.c'de (yorum dışı) STM_READY biçim dizesi yok"
     from utils.stm32_transport import STM_PAKET_BOYU, STM_PROTOKOL_REV
 
-    return (m.group(1).replace("\\r\\n", "") % (7, "KARMA", 0x60, STM_PROTOKOL_REV, STM_PAKET_BOYU)).strip()
+    bicim = m.group(1).replace("\\r\\n", "")
+    degerler: tuple = (7, "KARMA", 0x60, STM_PROTOKOL_REV, STM_PAKET_BOYU)
+    # OF1b (DDS v2.7): kartın 96 bit UID'i — HAL_GetUIDw0..2 (Python % biçimi `l` ekini yok sayar)
+    if "uid=%08lX%08lX%08lX" in bicim:
+        degerler += (0x0039002A, 0x3436510A, 0x33363538)
+    return (bicim % degerler).strip()
 
 
 class _Cekirdek:

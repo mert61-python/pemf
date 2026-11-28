@@ -24,7 +24,8 @@
  *
  * Kullanım: dongu_kosum.exe <senaryo.txt>  → stdout: "L <başlangıç_us> <bitiş_us> <satır>" (UART'tan ÇIKAN her satır),
  * sonda "SON …". Senaryo: SURE_US n · ERISIM_NS n · ACS <adc_kanalı> <mV> · I2C <hat> <MLX90614|MLX90393> <adres hex>
- * · SICAKLIK <hat> <ortam_C> <nesne_C> · ALAN <hat> <x> <y> <z> (ham LSB) · PAKET <t_us> <hex>. */
+ * · SICAKLIK <hat> <ortam_C> <nesne_C> · ALAN <hat> <x> <y> <z> (ham LSB) · PAKET <t_us> <hex>
+ * · UID <w0> <w1> <w2> (onaltılık; OF1b — kartın 96 bit benzersiz kimliği, F429 UID_BASE 0x1FFF7A10; yoksa varsayılan). */
 
 #include <stdarg.h>
 #include <stdint.h>
@@ -55,6 +56,10 @@ static uint64_t g_bitis = 30000000000ULL;
 static uint64_t g_erisim_ns = 50U;
 static uint64_t g_gettick_ns = 1000U; /* ana döngü turunun CPU payı (HAL_GetTick başına; ISR'da 0) */
 static uint64_t g_snprintf_ns = 0U;    /* CPU modeli: firmware snprintf çağrısı başına (senaryo SNPRINTF_NS) */
+/* OF1b (istem 64): kartın 96 bit UID'i — F429 sistem belleği UID_BASE 0x1FFF7A10 (HAL_GetUIDw0..2). Salt-okur düz bellek
+ * (model sayfası DEĞİL — erişim tuzağı yok); senaryo `UID w0 w1 w2` ile değişir (sabit UID basan firmware ayırt edilsin). */
+#define DK_UID_TABAN 0x1FFF7A10U
+static uint32_t g_uid[3] = {0x0039002AU, 0x3436510AU, 0x33363538U};
 static int g_isr, g_primask;
 static uint64_t g_erisim, g_isr_sayisi, g_tx_bayt, g_rx_ore, g_rx_kayip, g_tdr_ezildi;
 
@@ -1298,6 +1303,13 @@ static void senaryo_oku(const char *yol) {
       if (sscanf(satir + 11, "%llu", &v) == 1) {
         g_snprintf_ns = v;
       }
+    } else if (!strcmp(ad, "UID")) {
+      unsigned w0, w1, w2;
+      if (sscanf(satir + 3, "%x %x %x", &w0, &w1, &w2) == 3) {
+        g_uid[0] = (uint32_t)w0;
+        g_uid[1] = (uint32_t)w1;
+        g_uid[2] = (uint32_t)w2;
+      }
     } else if (!strcmp(ad, "GETTICK_NS")) {
       unsigned long long v;
       if (sscanf(satir + 10, "%llu", &v) == 1) {
@@ -1424,6 +1436,9 @@ int dk_hazirla(const char *senaryo) {
   senaryo_oku(senaryo);
   if (!dw_bellek_kur()) {
     return 0;
+  }
+  for (int i = 0; i < 3; i++) {
+    ((volatile uint32_t *)(uintptr_t)DK_UID_TABAN)[i] = g_uid[i]; /* OF1b: UID (dw_bellek_kur ayırır) */
   }
   G(S_RCC, 0x800U) = 0x00000083U; /* RCC_CR: HSION + HSIRDY + HSITRIM */
   G(S_RCC, 0x804U) = 0x24003010U; /* RCC_PLLCFGR sıfırlama değeri */
