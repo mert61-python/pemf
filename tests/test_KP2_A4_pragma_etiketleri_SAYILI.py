@@ -41,6 +41,7 @@ BEKLENEN = {
     "apps/backend/servers/history_router.py": [("SAVUNMA", 2)],
     "apps/backend/servers/sync_worker.py": [("SAVUNMA", 2), ("SAVUNMA", 2)],
     "apps/backend/utils/kamera_kimligi.py": [("DONANIM", 66)],
+    "apps/backend/utils/kurtarma_belgesi.py": [("PLATFORM", 2)],  # DK GY-B1 (istem 61 5b): çıkarılabilir sürücü listesi
     "apps/backend/utils/production_config_manager.py": [("ULASILAMAZ", 3), ("ULASILAMAZ", 5)],
     "apps/backend/utils/secrets_manager.py": [("PLATFORM", 8)],
 }

@@ -35,9 +35,7 @@ def _surucu_turu(kok: str) -> int:
 
 def cikarilabilir_suruculer() -> list[str]:
     """Takılı ÇIKARILABİLİR sürücülerin kökleri (`E:\\`)."""
-    if (
-        os.name != "nt"
-    ):  # pragma: no cover — yalnız platform kolu (ürün Windows'ta koşar; başka platformda USB hedefi sunulmaz)
+    if os.name != "nt":  # pragma: no cover — PLATFORM: Windows dışı kol (USB hedefi yalnız Windows'ta sunulur)
         return []
     maske = _mantiksal_suruculer()
     kokler = [f"{chr(65 + i)}:\\" for i in range(26) if maske >> i & 1]
