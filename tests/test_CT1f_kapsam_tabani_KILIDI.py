@@ -65,10 +65,33 @@ def test_KRITIK_jest_vitest_esikleri_TABANDAN_sabit_sayi_YOK(yol, anahtar):
         assert not re.search(rf"{alan}:\s*\d", t), f"{yol}: {alan} SABİT sayı (taban altı eşik geri gelir)"
 
 
-def test_KRITIK_cargo_esigi_TABAN_eksi_OLCULMUS_pay():
+# CY1 b (istem 70 · Y345-1): başlatıcıda İKİ taban. `satir` = YEREL taban (koşum takımıyla: sahte reg.exe + sahte PROGRAMDATA; Y311,
+# yalnız yukarı, hiçbir zaman CT2 g2'nin 96,06'sının altına inmez) · `ci_satir` = GitHub koşucusunun ÖLÇÜMÜ (aynı kod koşucuda gerçek
+# ortamla daha AZ kapsanıyor — CT3: 14 725 / 15 387 = %95,70; eksik satırların testi CY2'de, sonra yukarı). CI eşiği koşucu tabanından:
+# `ci_esigi` = `ci_satir` − ölçülmüş pay; `ci_satir` kayıtlı bir GitHub ölçümünden (LH / LF + koşu kimliği) gelir — elle yazılmış
+# "uygun" bir sayı olamaz — ve yerel tabanın ALTINDA en çok 1 puan olabilir (koşucu tabanı eşiği gizlice düşürme kapısı değil).
+YEREL_TABAN_EN_AZ = 96.06  # CT2 g2 (28-11) — yerel taban bunun altına İNEMEZ (Y311)
+
+
+def test_KRITIK_cargo_esigi_KOSUCU_tabani_eksi_OLCULMUS_pay_ve_YEREL_taban_DUSMEZ():
     c = TABAN["baslatici_cargo"]
     assert 0 < c["oynama_payi"] <= 0.5, "pay ölçülmüş küçük oynamadan büyük — taban fiilen düşürülür"
-    assert round(c["satir"] - c["oynama_payi"], 2) == c["ci_esigi"]
+    assert c["satir"] >= YEREL_TABAN_EN_AZ, (
+        f"YEREL başlatıcı tabanı {c['satir']} < {YEREL_TABAN_EN_AZ} — Y311: taban düşmez"
+    )
+    assert "ci_satir" in c and "ci_olcum" in c, (
+        "başlatıcı KOŞUCU tabanı (ci_satir + kayıtlı GitHub ölçümü ci_olcum) yok — Y345-1"
+    )
+    o = c["ci_olcum"]
+    assert o["lf"] > 0 and 0 < o["lh"] <= o["lf"] and o["kosu"] and o["commit"], f"GitHub ölçüm kaydı eksik: {o}"
+    assert round(100 * o["lh"] / o["lf"], 2) == c["ci_satir"], (
+        f"ci_satir {c['ci_satir']} kayıtlı GitHub ölçümünden ({o['lh']} / {o['lf']}) gelmiyor"
+    )
+    assert c["ci_satir"] <= c["satir"], "koşucu tabanı yerel tabanın üstünde — tek değer kullanın (ci_satir = satir)"
+    assert c["satir"] - c["ci_satir"] <= 1.0, (
+        f"koşucu tabanı yerelin {c['satir'] - c['ci_satir']:.2f} puan altında — 1 puandan fazla fark eşiği düşürmektir"
+    )
+    assert round(c["ci_satir"] - c["oynama_payi"], 2) == c["ci_esigi"], "CI eşiği = koşucu tabanı − ölçülmüş pay değil"
     yml = (WF / "tests.yml").read_text(encoding="utf-8")
     m = re.findall(r"--fail-under-lines ([0-9.]+)", yml)
     assert m == [str(c["ci_esigi"])], (m, c["ci_esigi"])

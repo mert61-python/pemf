@@ -413,7 +413,9 @@ jobs:
         working-directory: launcher
         # CT1 f-2 (istem 66 · Y325): eşik = TABAN − ÖLÇÜLMÜŞ oynama payı (tests/kapsam_tabani.json → baslatici_cargo.ci_esigi;
         # tutarlılık: tests/test_CT1f_kapsam_tabani_KILIDI.py) · lcov → fark kapsamı kapısı (aşağıda).
-        run: cargo llvm-cov --workspace --all-targets --locked --ignore-filename-regex "[\\/]tests[\\/]|[\\/]app[\\/]src[\\/]kabuk\.rs" --fail-under-lines 96.03 --lcov --output-path lcov.info
+        # CY1 b (istem 70 · Y345-1): eşik artık KOŞUCU tabanından — ci_esigi = ci_satir (GitHub ölçümü, CT3 %95,70) − pay; YEREL taban
+        # (satir, koşum takımıyla) AYRI ve düşmez. Koşucuda kapsanmayan satırların testi CY2'de → ci_satir yukarı.
+        run: cargo llvm-cov --workspace --all-targets --locked --ignore-filename-regex "[\\/]tests[\\/]|[\\/]app[\\/]src[\\/]kabuk\.rs" --fail-under-lines 95.67 --lcov --output-path lcov.info
       # CT3 (istem 66 · katman 7): ilk GitHub koşusu (@ 6d1ebb75) bu eşikte düştü ama `--lcov` kipi ölçülen değeri BASMIYORDU ve lcov
       # eser değildi → hangi dosya / satır eksik görülemiyordu. lcov (eşik adımının KENDİ çıktısı — dışlama deseni tek yerde kalır,
       # tests/test_KP3_main_rs_kapsam_siniflari.py) kırmızıda da eser. Kapı: tests/test_CT3a_kapsam_eseri_BASLATICI_ISTEMCI.py
