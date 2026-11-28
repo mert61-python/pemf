@@ -123,7 +123,9 @@ def test_KRITIK_denetim_KIMLIKSIZ_cozumleme_ve_TEKIL_kod_degismezleri(monkeypatc
     arac = _arac()
     madde = {k: v for k, v in arac.DENETIM.items() if k.startswith(("6.", "7."))}
     assert len(madde) == 2, list(arac.DENETIM)
-    assert "resolve_sir_ozet" in madde[next(k for k in madde if k.startswith("6."))]
+    q6 = _tek(madde[next(k for k in madde if k.startswith("6."))])
+    # yapı: imzada p_sir YOK *YA DA* gövde özeti karşılaştırmıyor — ikisinden biri bulgudur (VE olsaydı yarım tanım kaçardı)
+    assert "not like '%p_sir%' or p.prosrc not like '%resolve_sir_ozet%'" in q6, q6
     assert "upper(pairing_code)" in madde[next(k for k in madde if k.startswith("7."))]
 
     def _calistir(ref, sorgu, yaz=False):
@@ -220,6 +222,7 @@ def test_KRITIK_S2_kod_CAKISMASINDA_cihaz_YENI_kod_uretir(monkeypatch, tmp_path)
     from utils import secrets_manager as sm
 
     eski = path_utils.get_pairing_code()
+    assert sm.get_secret("pairing_code") == eski  # sır deposu kodu SAKLADI (takas bu değeri karşılaştırır)
     yeni = sw._eslestirme_kodunu_yenile()
     assert yeni != eski and path_utils.get_pairing_code() == yeni and sm.get_secret("pairing_code") == yeni
     assert sw._kod_cakismasi_mi(
