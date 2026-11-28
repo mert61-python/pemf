@@ -28,10 +28,11 @@ _warned = False
 # /api/auth/exchange: 6-haneli kod→token takası UZAKTAN (tünel) erişilebilmeli; kodun KENDİSİ
 # kimlik olduğundan token-muaf (handler throttle + compare_digest ile korur). [[temassız pairing]]
 # /api/ai/vision + /api/ai/disease: FOTO/TEŞHİS analizi HERKESE açık (kimlik istemeden analiz).
-# /api/ai/pro + /api/ai/ai_pro: otonom TEDAVİ (bobin sürer). Cihaz SAHİBİNİN AÇIK talebiyle
-# (2026-07-01) uzaktan KİMLİKSİZ başlat/durdur için muaf edildi — sahibi riski bilerek kabul etti.
-# RİSK: tünel URL'sini bilen HERKES tedavi başlatıp durdurabilir. GERİ ALMAK için bu iki öneki
-# ("/api/ai/pro","/api/ai/ai_pro") listeden çıkarın. (Acil-durdur zaten _EXEMPT_EXACT'te fail-safe.)
+# ⚠️ LE1 S-LE.2 (istem 68 · sahip 28-11 "önerilenleri kullan" — 2026-07-01 kararının yerine): `/api/ai/pro` + `/api/ai/ai_pro`
+# (otonom seans — bobin SÜRER) önekleri artık muaf DEĞİL — başlatma / öneri / onay / kare / kalibrasyon EŞLEŞTİRME ister (Y329). Eskiden
+# tünel adresini bilen ve klinik ağındaki eşleştirilmemiş HERKES kimliksiz otonom seans başlatabiliyordu. DURDURMA uçları
+# (`/api/ai/pro/stop`, `/api/ai/pro/hazirlik/durdur`) aşağıda TAM yol olarak muaf (Ö.4-Y8). AI ANALİZ uçları (bobin sürmez) aynen muaf.
+# Kapı: tests/test_LE1_SLE2_AI_Pro_ESLESTIRME_ister_durdurma_muaf.py
 _EXEMPT_PREFIXES = (
     "/api/health",
     "/api/discovery",
@@ -43,8 +44,6 @@ _EXEMPT_PREFIXES = (
     "/api/ai/disease",
     "/api/ai/rna",
     "/api/ai/sound",
-    "/api/ai/pro",
-    "/api/ai/ai_pro",
     "/favicon",
     "/simulator",
     "/static",
@@ -55,7 +54,13 @@ _EXEMPT_PREFIXES = (
 # ⚠️ LE1 (istem 68 · Y329): `/api/session/stop` — seansı DURDURMA her cihazdan anahtarsız (Ö.4-Y8 · A-25 "Uzaktan token'sız istemci
 # seansı da DURDURABİLİR"). Ölçüldü (7aec3d0f): A-25 bu listeye HİÇ yazılmamıştı — LAN muafiyeti örtüyordu, tünelden anahtarsız STOP 401
 # alıyordu; LAN artık toptan muaf olmadığından eşleştirilmemiş telefonun STOP'u da 401 alırdı. BAŞLATMA muaf DEĞİL.
-_EXEMPT_EXACT = ("/api/hardware/emergency_stop", "/api/session/stop")
+_EXEMPT_EXACT = (
+    "/api/hardware/emergency_stop",
+    "/api/session/stop",
+    # LE1 S-LE.2: AI Pro DURDURMA — önek muafiyeti kalktı, durdurma her cihazdan anahtarsız KALIR (Ö.4-Y8).
+    "/api/ai/pro/stop",
+    "/api/ai/pro/hazirlik/durdur",
+)
 
 
 def _token_file() -> Path:

@@ -109,10 +109,10 @@ def test_KRITIK_saha_kipinde_TUNELDEN_KIMLIKSIZ_oneri_HASTAYA_baglanmaz_erisim_D
     from servers import auth
 
     monkeypatch.setattr(auth, "_require", True, raising=False)
-    specs, satir, sahip = _oner_onayla_baslat(o, o.c, TUNEL)
-    assert (specs.get("patient_id"), specs.get("patient_name")) == ("", ""), f"mühürde hasta var: {specs}"
-    assert satir is not None and satir[0] is None, f"kimliksiz tünel AI Pro'su hastanın kaydına bağlandı: {satir}"
-    assert sahip == [], f"hasta sahibinin e-postası kimliksiz tünel seansına yazıldı: {sahip}"
+    # ⚠️ LE1 S-LE.2 (sahip 28-11): tünelden KİMLİKSİZ AI Pro artık hiç ulaşmaz (eşleştirme ister) — öneri / onay / başlatma 401;
+    # hasta kaydına bağlanma sorusu doğmaz. (Ad / düğüm kimliği korunur.)
+    for yol in ("/api/ai/pro/propose", "/api/ai/pro/approve", "/api/ai/pro/start"):
+        assert o.c.post(yol, json={}, headers=TUNEL).status_code == 401, yol
 
 
 def test_KARSIT_TUNELDEN_CIHAZ_TOKENLI_oneri_BAGLANIR(o, monkeypatch):

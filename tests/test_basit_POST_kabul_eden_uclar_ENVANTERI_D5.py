@@ -291,7 +291,7 @@ ENVANTER = {
     # ── kabul eder ama handler basit POST'u ETKİSİZ kılar ──
     "POST /api/ai/pro/start": _e(
         "b_GOVDESIZ_VARSAYILANLI",
-        True,
+        False,  # LE1 S-LE.2 (sahip 28-11): AI Pro eşleştirme ister
         "ETKISIZ",
         "YOK",
         "Gövde varsayılanlı ama handler ONAYLI `proposal_id` ister (boş → 428); onay `/api/ai/pro/approve` JSON ZORUNLU → basit "
@@ -340,7 +340,7 @@ ENVANTER = {
     # ── AI Pro (muaf — sahip kararı 2026-07-01) ──
     "POST /api/ai/ai_pro/frame": _e(
         "c_FORM",
-        True,
+        False,  # LE1 S-LE.2 (sahip 28-11): AI Pro eşleştirme ister
         "EVET",
         "ORTA",
         "AKTİF onaylı AI Pro seansında kare bobin sürüşünü yönlendirir; modern sahip istemcide yabancı kare SÜRMEZ "
@@ -349,14 +349,14 @@ ENVANTER = {
     ),
     "POST /api/ai/pro/propose": _e(
         "b_GOVDESIZ_VARSAYILANLI",
-        True,
+        False,  # LE1 S-LE.2 (sahip 28-11): AI Pro eşleştirme ister
         "EVET",
         "DUSUK",
         "Öneri (mühür) oluşturur; tedavi başlatmaz — onay JSON zorunlu (approve). Taze lokalizasyon yoksa 409.",
     ),
     "POST /api/ai/pro/organ": _e(
         "b_GOVDESIZ_VARSAYILANLI",
-        True,
+        False,  # LE1 S-LE.2 (sahip 28-11): AI Pro eşleştirme ister
         "EVET",
         "DUSUK",
         "Seanssızken küresel hedef organı değiştirir (gövdesiz → 0); seans sürerken mühür dışı hedef 409 (A-16). Öneri hekime "
@@ -364,14 +364,14 @@ ENVANTER = {
     ),
     "POST /api/ai/pro/calibrate": _e(
         "b_GOVDESIZ_VARSAYILANLI",
-        True,
+        False,  # LE1 S-LE.2 (sahip 28-11): AI Pro eşleştirme ister
         "EVET",
         "YOK",
         "Yalnız yeniden-lokalize bayrağı; sürüş / mühür / organ değişmez.",
     ),
     "POST /api/ai/pro/hazirlik/baslat": _e(
         "b_GOVDESIZ_VARSAYILANLI",
-        True,
+        False,  # LE1 S-LE.2 (sahip 28-11): AI Pro eşleştirme ister
         "EVET",
         "DUSUK",
         "Sunucu kamerasını hazırlık önizlemesi için açar; bobin SÜRMEZ, seans başlatmaz.",

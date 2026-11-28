@@ -384,6 +384,28 @@ async def _eslesmis_cihazlar(request: Request):
         )
 
 
+@router.post("/api/auth/eslestirme-kodu/yenile")
+async def _eslestirme_kodunu_yenile(request: Request):
+    """LE1 S-LE.3 (sahip 28-11): cihaz ekranında "Eşleştirme kodunu yenile" — YALNIZ cihazın kendisinden ve bilinçli JSON isteğiyle
+    (çapraz köken basit POST kodu değiştiremesin). Eski kod hemen geçersiz; eşleşmiş telefonlar etkilenmez. Sır deposu yazımı `icacls`
+    koşabilir → olay döngüsü DIŞINDA (E2-4.1)."""
+    red = _cihaz_ekrani_degil(request)
+    if red is not None:
+        return red
+    if "application/json" not in (request.headers.get("content-type") or "").lower():
+        raise HTTPException(status_code=415, detail=ceviri.t("kimlik.hata.kaldirJson"))
+    from servers import eslesme
+
+    try:
+        yeni = await asyncio.to_thread(eslesme.kodu_yenile)
+    except Exception:
+        logging.exception("eslestirme kodu yenilenemedi")
+        return Response(
+            status_code=503, content=_json_govde(ceviri.t("kimlik.hata.kodYenilenemedi")), media_type="application/json"
+        )
+    return {"kod": yeni}
+
+
 @router.post("/api/auth/eslesmis-cihazlar/{kimlik}/kaldir")
 async def _eslesmeyi_kaldir(kimlik: str, request: Request):
     red = _cihaz_ekrani_degil(request)

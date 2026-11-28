@@ -786,6 +786,7 @@
       "hesapZatenVar": "An account with this email already exists. Please sign in.",
       "kaldirJson": "This request was not recognized — remove the pairing under Settings → Paired devices on the device screen.",
       "kayitSunucuHatasi": "Registration failed (server error).",
+      "kodYenilenemedi": "The pairing code could not be renewed — restart the device and try again; the old code is still valid.",
       "operatorKaydedilemedi": "The operator could not be saved.",
       "operatorKilitli": "Too many wrong attempts — this operator is temporarily locked.",
       "operatorYok": "Operator not found.",

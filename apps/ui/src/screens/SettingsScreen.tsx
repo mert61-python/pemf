@@ -729,7 +729,7 @@ export function SettingsScreen() {
                 </Text>
               )}
               {/* LE1 (istem 68 · Y329): eşleştirmeyi İPTAL yolu — yalnız cihazın kendi ekranında (backend de loopback ister). */}
-              {backendBuMakinede() ? <EslesmisCihazlarKarti /> : null}
+              {backendBuMakinede() ? <EslesmisCihazlarKarti onKodYenilendi={setPairingCode} /> : null}
 
               <Text style={[styles.label, { marginTop: spacing.md }]}>{t("ayarlar.eslestirme.uzakBaglanBaslik")}</Text>
               <TextInput

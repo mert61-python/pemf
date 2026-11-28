@@ -71,6 +71,11 @@
     "kaldirEtiketi": "{{ad}} eşleştirmesini kaldır",
     "kaldirilamadi": "Eşleştirme kaldırılamadı — listeyi yenileyip yeniden deneyin.",
     "kaldirildi": "Eşleştirme kaldırıldı — o cihaz artık kod girmeden erişemez.",
+    "koduYenile": "Eşleştirme kodunu yenile",
+    "koduYenileBaslik": "Eşleştirme kodu yenilensin mi?",
+    "koduYenileGovde": "Eski kod hemen geçersiz olur; eşleşmiş telefonlar etkilenmez. Yeni bir telefonu eşleştirmek için yeni kodu kullanın.",
+    "koduYenilendi": "Yeni eşleştirme kodu: {{kod}}",
+    "koduYenilenemedi": "Kod yenilenemedi — cihazı yeniden başlatıp tekrar deneyin; eski kod geçerli kaldı.",
     "listeAlinamadi": "Eşleşmiş cihazlar listesi alınamadı — Ayarlar'ı kapatıp yeniden açın.",
     "tarih": "Eşleştirildi: {{tarih}}"
   },

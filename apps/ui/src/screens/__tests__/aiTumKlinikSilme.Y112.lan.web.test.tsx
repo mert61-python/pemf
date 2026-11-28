@@ -101,7 +101,8 @@ describe("Y112 — cihaz DIŞINDAN 'Tüm Klinik' AI silmesi", () => {
     expect(window.location.hostname).toBe("192.168.1.50");
   });
 
-  it("KRİTİK: onay penceresi 'kendi ve sahipsiz' der, 'Kliniğin TÜM' DEMEZ; istek yine 'Tüm Klinik' niyetiyle gider", async () => {
+  // ⚠️ LE1 S-LE.1 (sahip 28-11, Y329 (3) hizalaması): cihaz dışından "Tüm Klinik" artık YALNIZ kendi kayıtlarını siler — onay bunu söyler.
+  it("KRİTİK: onay penceresi 'yalnız kendi' der (sahipsizler de cihaz ekranında), 'Kliniğin TÜM' DEMEZ; istek yine 'Tüm Klinik' niyetiyle gider", async () => {
     kayit = await kurAi(s, A, IKI_HEKIM);
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
@@ -109,7 +110,9 @@ describe("Y112 — cihaz DIŞINDAN 'Tüm Klinik' AI silmesi", () => {
     await s.tikla("Kliniğin tüm AI analiz geçmişini sil");
     await s.bosalt(10);
     expect(onaylar.length).toBe(1);
-    expect(onaylar[0]).toContain("Kendi ve sahipsiz AI analiz kayıtlarınız");
+    expect(onaylar[0]).toContain("Kendi AI analiz kayıtlarınız");
+    expect(onaylar[0]).toContain("sahipsiz ve başka hekimlerin kayıtları");
+    expect(onaylar[0]).not.toContain("Kendi ve sahipsiz");
     expect(onaylar[0]).toContain("yalnız cihazın kendi ekranından");
     expect(onaylar[0]).not.toContain("Kliniğin TÜM AI analiz geçmişi");
     const t = kayit.filter((k) => k.yontem === "POST" && k.yol === "/ai/log/delete_all");

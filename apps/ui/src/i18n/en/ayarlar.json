@@ -71,6 +71,11 @@
     "kaldirEtiketi": "Remove pairing for {{ad}}",
     "kaldirilamadi": "The pairing could not be removed — refresh the list and try again.",
     "kaldirildi": "Pairing removed — that device can no longer connect without the code.",
+    "koduYenile": "Renew the pairing code",
+    "koduYenileBaslik": "Renew the pairing code?",
+    "koduYenileGovde": "The old code stops working immediately; paired phones are not affected. Use the new code to pair a new phone.",
+    "koduYenilendi": "New pairing code: {{kod}}",
+    "koduYenilenemedi": "The code could not be renewed — restart the device and try again; the old code is still valid.",
     "listeAlinamadi": "The paired device list could not be loaded — close Settings and open it again.",
     "tarih": "Paired: {{tarih}}"
   },

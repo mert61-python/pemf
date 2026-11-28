@@ -197,15 +197,35 @@ def listele() -> list:
 
 
 def kaldir(kimlik: str) -> bool:
-    """Eşleştirmeyi kaldır → anahtarı ANINDA geçersiz. Bulunamazsa False."""
+    """Eşleştirmeyi kaldır → anahtarı ANINDA geçersiz. Bulunamazsa False.
+
+    LE1 S-LE.5 (sahip 28-11): ÇÖZÜMLEME SIRRI da yenilenir — kaldırılan telefon eski sırla cihazın tünel adresini çözmeye devam
+    etmesin (bulut özeti bir sonraki kalp atışında yeni değere yazılır; öteki telefonlar uzaktan kimlik yolunda bir kez kodla eşleşir,
+    LAN / anahtarları etkilenmez)."""
+    global _cozumleme_sirri
     with _kilit:
         liste = list(_liste(yazmak_icin=True))
         kalan = [c for c in liste if c["kimlik"] != str(kimlik or "")]
         if len(kalan) == len(liste):
             return False
+        _cozumleme_sirri = secrets.token_urlsafe(32)
         _yaz(kalan, _genel_yenilendi)
     logger.info("Eşleştirme kaldırıldı: %s", kimlik)
     return True
+
+
+def kodu_yenile() -> str:
+    """LE1 S-LE.3 (sahip 28-11): YENİ eşleştirme kodu — dosya (`pairing_code.txt`: cihaz ekranı + bulut kaydı) ve sır deposu
+    (`/api/auth/exchange` bununla karşılaştırır) AYNI değere. Eski kod hemen geçersiz; eşleşmiş telefonlar etkilenmez (anahtarları koddan
+    bağımsız). Bulut kaydı bir sonraki kalp atışında yeni kodu yazar (çakışırsa `sync_worker` yine yeniler — A-30)."""
+    from utils import path_utils
+    from utils.secrets_manager import set_secret
+
+    (path_utils.get_app_data_directory() / "pairing_code.txt").unlink(missing_ok=True)
+    yeni = path_utils.get_pairing_code()
+    set_secret("pairing_code", yeni)
+    logger.info("Eşleştirme kodu yenilendi (%s…)", yeni[:1])
+    return yeni
 
 
 def cozumleme_sirri() -> str:

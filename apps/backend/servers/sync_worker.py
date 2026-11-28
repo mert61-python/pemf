@@ -790,11 +790,8 @@ def _kod_cakismasi_mi(hata) -> bool:
 
 
 def _eslestirme_kodunu_yenile() -> str:
-    """Yeni eşleştirme kodu: dosya (`pairing_code.txt`, ekran + bulut) ve sır deposu (`/api/auth/exchange`) AYNI değere."""
-    from utils import path_utils
-    from utils.secrets_manager import set_secret
+    """Yeni eşleştirme kodu: dosya (`pairing_code.txt`, ekran + bulut) ve sır deposu (`/api/auth/exchange`) AYNI değere — tek kaynak
+    `servers.eslesme.kodu_yenile` (cihaz ekranındaki "Kodu yenile" ile aynı yol, S-LE.3)."""
+    from servers import eslesme
 
-    (path_utils.get_app_data_directory() / "pairing_code.txt").unlink(missing_ok=True)
-    yeni = path_utils.get_pairing_code()
-    set_secret("pairing_code", yeni)
-    return yeni
+    return eslesme.kodu_yenile()

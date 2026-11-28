@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next";
 import { MonitorSmartphone } from "lucide-react-native";
 import { Card } from "@/components/ui/Card";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
-import { apiGet, apiPost } from "@/services/apiClient";
+import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
 import { useToast } from "@/components/ui/ToastProvider";
 
 export interface EslesmisCihaz {
@@ -22,7 +22,8 @@ export interface EslesmisCihaz {
   tarih: string;
 }
 
-export function EslesmisCihazlarKarti() {
+/** `onKodYenilendi`: S-LE.3 — yeni eşleştirme kodu (Ayarlar ekrandaki kodu günceller). */
+export function EslesmisCihazlarKarti({ onKodYenilendi }: { onKodYenilendi?: (kod: string) => void }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const [cihazlar, setCihazlar] = useState<EslesmisCihaz[] | null>(null);
@@ -60,6 +61,21 @@ export function EslesmisCihazlarKarti() {
     await yukle();
   };
 
+  // LE1 S-LE.3 (sahip 28-11): kodu yenile — eski kod hemen geçersiz, eşleşmiş telefonlar etkilenmez (backend yalnız loopback + JSON).
+  const koduYenile = async () => {
+    const onay = await platformConfirm(t("ayarlar.eslesmisCihazlar.koduYenileBaslik"), t("ayarlar.eslesmisCihazlar.koduYenileGovde"));
+    if (!onay) return;
+    setMesgul("kod");
+    const r = await apiPost<{ kod?: string } | null>("/auth/eslestirme-kodu/yenile", {}, null, { silent: true });
+    setMesgul("");
+    if (r?.kod) {
+      onKodYenilendi?.(r.kod);
+      showToast(t("ayarlar.eslesmisCihazlar.koduYenilendi", { kod: r.kod }), "success");
+    } else {
+      showToast(t("ayarlar.eslesmisCihazlar.koduYenilenemedi"), "error");
+    }
+  };
+
   return (
     <Card style={styles.card}>
       <View style={styles.baslikSatiri}>
@@ -91,6 +107,16 @@ export function EslesmisCihazlarKarti() {
           </View>
         ))
       )}
+      <TouchableOpacity
+        style={styles.yenile}
+        onPress={() => void koduYenile()}
+        disabled={mesgul === "kod"}
+        accessibilityRole="button"
+        accessibilityLabel={t("ayarlar.eslesmisCihazlar.koduYenile")}
+        testID="eslesme-kodu-yenile"
+      >
+        <Text style={styles.yenileMetni}>{t("ayarlar.eslesmisCihazlar.koduYenile")}</Text>
+      </TouchableOpacity>
     </Card>
   );
 }
@@ -115,4 +141,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   kaldirMetni: { color: colors.danger, fontWeight: "700" },
+  yenile: {
+    minHeight: touch.min,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    alignItems: "center",
+    justifyContent: "center",
+    alignSelf: "flex-start",
+  },
+  yenileMetni: { color: colors.primary, fontWeight: "700" },
 });

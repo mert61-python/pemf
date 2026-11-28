@@ -6837,16 +6837,18 @@ async def delete_ai_log_all(payload: AiLogDeleteAllPayload, request: Request):
     # (Y104 tanımı); başka kayıtlı hekimin AI kayıtları KALIR (eskiden jetonlu herhangi bir hekim herkesinkini siliyordu —
     # ölçüldü). Operatörsüz klinikte (Kural 2) kayıtlı kimse yok → kapsam fiilen tamamı. Kapı:
     # tests/test_ai_gecmisi_TUM_KLINIK_silme_kapsami_Y112.py
-    from servers.auth import cihazin_kendisinden_mi, kayitli_operator_epostalari
+    from servers.auth import cihazin_kendisinden_mi
 
     _kapsam = "kendi"
     _sahipsiz_dahil, _kayitli_set = False, None
     if tum_klinik:
         _kapsam = "tum_klinik"
         if _kayitli and not cihazin_kendisinden_mi(request):
-            # None (kimlik DB okunamıyor) → kimin kayıtlı olduğu bilinmiyor: yalnız kendi + boş sahipli (fail-closed)
-            _kayitli_set = kayitli_operator_epostalari()
-            op, _sahipsiz_dahil, _kapsam = kimlik, True, "kendi_ve_sahipsiz"
+            # ⚠️ LE1 S-LE.1 (istem 68 · sahip 28-11, Y329 (3) ile hizalama): cihaz DIŞINDAN "Tüm Klinik" YALNIZ hekimin KENDİ
+            # kayıtlarını siler — SAHİPSİZ kayıtlar da (başkalarınınki gibi) yalnız cihazın kendi ekranından gider (hasta / seans toplu
+            # silmesiyle — c3 — aynı kural). Eskiden (Y112) kendi + sahipsiz siliniyordu.
+            # Kapı: tests/test_LE1_SLE1_AI_tum_klinik_cihaz_disi_YALNIZ_kendi.py
+            op, _sahipsiz_dahil, _kapsam = kimlik, False, "kendi"
     elif op and not _kayitli:
         # ⚠️ Y105 (S-B.2): kayıtlı operatörü OLMAYAN (tek kullanıcılı) cihazda "kendi geçmişimi sil" SAHİPSİZ (boş/NULL) eski
         # kayıtları da siler — orada sahipsiz kayıt o kullanıcınındır (ev sahibi "Tüm Klinik"e çıkamadığı için başka yolu yoktu).

@@ -7,9 +7,11 @@
 const mockGet = jest.fn();
 const mockPost = jest.fn();
 const mockToast = jest.fn();
+let mockOnay = true;
 jest.mock("@/services/apiClient", () => ({
   apiGet: (...a: unknown[]) => mockGet(...a),
   apiPost: (...a: unknown[]) => mockPost(...a),
+  platformConfirm: jest.fn(async () => mockOnay),
 }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
 
@@ -25,6 +27,7 @@ beforeEach(() => {
   mockGet.mockReset();
   mockPost.mockReset();
   mockToast.mockReset();
+  mockOnay = true;
 });
 
 it("KRITIK: listeyi gösterir, Kaldır JSON POST eder, bildirir ve listeyi tazeler", async () => {
@@ -58,4 +61,29 @@ it("KARSIT: liste alınamazsa sessiz kalmaz; boş liste ayrı söylenir", async 
   mockGet.mockResolvedValue({ cihazlar: [] });
   const b = render(<EslesmisCihazlarKarti />);
   expect(await b.findByTestId("eslesmis-bos")).toBeTruthy();
+});
+
+// ── LE1 S-LE.3 (sahip 28-11): cihaz ekranında "Eşleştirme kodunu yenile" ─────────────────────────────────────────────────────
+
+it("KRITIK S-LE.3: onaydan sonra kod yenilenir, ekrandaki kod güncellenir, bildirim yeni kodu söyler", async () => {
+  mockGet.mockResolvedValue({ cihazlar: [A] });
+  mockPost.mockResolvedValue({ kod: "N3W8K0DX" });
+  const yenilendi = jest.fn();
+  const u = render(<EslesmisCihazlarKarti onKodYenilendi={yenilendi} />);
+  fireEvent.press(await u.findByTestId("eslesme-kodu-yenile"));
+  await waitFor(() => expect(mockPost).toHaveBeenCalledWith("/auth/eslestirme-kodu/yenile", {}, null, { silent: true }));
+  await waitFor(() => expect(yenilendi).toHaveBeenCalledWith("N3W8K0DX"));
+  expect(mockToast).toHaveBeenCalledWith(expect.stringContaining("N3W8K0DX"), "success");
+});
+
+it("KARSIT S-LE.3: onay verilmezse istek GİTMEZ; yenileme düşerse eylem söyleyen hata", async () => {
+  mockGet.mockResolvedValue({ cihazlar: [] });
+  mockOnay = false;
+  const u = render(<EslesmisCihazlarKarti />);
+  fireEvent.press(await u.findByTestId("eslesme-kodu-yenile"));
+  await waitFor(() => expect(mockPost).not.toHaveBeenCalled());
+  mockOnay = true;
+  mockPost.mockResolvedValue(null);
+  fireEvent.press(u.getByTestId("eslesme-kodu-yenile"));
+  await waitFor(() => expect(mockToast).toHaveBeenCalledWith(expect.stringContaining("eski kod geçerli"), "error"));
 });
