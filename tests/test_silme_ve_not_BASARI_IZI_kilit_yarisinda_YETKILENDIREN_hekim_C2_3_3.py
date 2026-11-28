@@ -107,7 +107,8 @@ def _y104_hasta_tekil(o, j):
         "delete_patient",
         "patient.delete",
         "hasta",
-        lambda: o.lan.delete(f"/api/patients/{k}", headers={"X-PEMF-Operator": j}),
+        # Y349: sahipsiz kayıt yalnız cihazın kendi ekranından silinir
+        lambda: o.yerel.delete(f"/api/patients/{k}", headers={"X-PEMF-Operator": j}),
     )
 
 

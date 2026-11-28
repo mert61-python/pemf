@@ -110,8 +110,9 @@ export function TreatmentHistoryScreen() {
   // D2.72 · Y92: seans (tıbbi kayıt) silme yetkisinin bağlamı — tek kaynak `silinebilir`; kayıtlı operatör yoksa Kural 2.
   const silmeBaglami = {
     myEmail, operatorKayitli: (op?.operators?.length ?? 0) > 0, kapsam: scope, isExpert,
-    kayitliOperatorler: (op?.operators ?? []).map((o) => o.email), // Y104: sahipsiz = boş ya da kayıtlı olmayan sahip
+    cihazEkrani: backendBuMakinede(), // Y349: başkasının ve sahipsiz kayıt yalnız cihazın kendi ekranından
   };
+  const cihazDisi = silmeBaglami.operatorKayitli && !silmeBaglami.cihazEkrani;
   const silmeEngeli = (kayit: { operator_email?: string | null }): string | null =>
     !myEmail ? kimlikIstemi(silmeKimlikIstemiMetni(), kimlikDbOkunamiyor) : silinebilir(kayit, silmeBaglami) ? null : baskaHekimSilmeMetni();
   const { showToast } = useToast();
@@ -317,7 +318,7 @@ export function TreatmentHistoryScreen() {
     if (kimlikler.length === 0) { showToast(baskaHekimSilmeMetni(), "error"); return; }
     const ok = await platformConfirm(
       t("seans.gecmis.topluSilBaslik"),
-      t("seans.gecmis.topluSilGovde", { adet: kimlikler.length, not: silinmeyecekNotu(secilenler.length - kimlikler.length) }),
+      t("seans.gecmis.topluSilGovde", { adet: kimlikler.length, not: silinmeyecekNotu(secilenler.length - kimlikler.length, cihazDisi) }),
       t("ortak.sil"),
     );
     if (!ok) return;

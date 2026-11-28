@@ -70,10 +70,12 @@
     "yas": "Yaş: {{yas}}"
   },
   "kimlik": {
-    "baskaHekimSilme": "Yalnız kendi ve sahipsiz kayıtları silebilirsiniz — bu kayıt başka bir hekime ait.",
+    "baskaHekimSilme": "Bu cihazdan yalnız kendi kayıtlarınızı silebilirsiniz — başka hekimin ve sahipsiz kayıtları cihazın kendi ekranından silin.",
     "dbOkunamiyor": "Cihazın kimlik veritabanı okunamıyor — kayıtların hangi hekime ait olduğu doğrulanamıyor; kayıt listesi, değerlendirme, silme ve hasta ekleme şimdilik kapalı. Çare: uygulamayı kapatıp yeniden açın; sorun sürerse teknik desteğe başvurun. ACİL DURDUR ve STOP çalışır.",
     "eklemeIstem": "Hasta eklemek için operatörünüzü seçin",
     "istem": "Kayıtları görmek için operatörünüzü seçin",
+    "silinmeyecekNotCihazdan_one": "\n\n{{count}} kayıt başka bir hekime ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından silebilirsiniz.",
+    "silinmeyecekNotCihazdan_other": "\n\n{{count}} kayıt başka bir hekime ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından silebilirsiniz.",
     "silinmeyecekNot_one": "\n\n{{count}} kayıt başka bir hekime ait — SİLİNMEYECEK.",
     "silinmeyecekNot_other": "\n\n{{count}} kayıt başka bir hekime ait — SİLİNMEYECEK.",
     "silmeIstem": "Silmek için operatörünüzü seçin",

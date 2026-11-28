@@ -6,6 +6,8 @@
 KURAL (Y329 (3), A-03 / Y111 / Y112 deseni): toplu istek (birden çok kayıt) SAHİPSİZ kayıt içeriyorsa yalnız loopback (cihaz ekranı);
 telefondan / tünelden 403, HİÇBİR kayıt silinmez (atomik), ileti eylem söyler. AYNEN kalan: tekil silme (Y104 — tek kayıtlık seçim
 de tekildir), kendi kayıtlarının toplu silinmesi (Y92), başkasının kaydı 403 (Y92), kimliksiz 428, operatörsüz klinik (Kural 2).
+⚠️ Y349 (sahip 2026-11-28 — LE1 ek): TEKİL kol da kapandı — cihaz dışından sahipsiz kayıt tekil de silinmez (aşağıdaki kol ters
+döndü); başkasının kaydı cihazın KENDİ ekranından silinir. Ayrıntılı kapı: tests/test_LE1_Y349_BASKASININ_ve_SAHIPSIZ_kaydi_YALNIZ_cihaz_ekranindan.py
 GERÇEK: uçlar (TestClient — yerel / LAN / tünel), `operator_tokens`, `auth_db`, hasta + tedavi DB'leri (geçici), denetim izi.
 """
 
@@ -35,7 +37,7 @@ def test_KRITIK_c3_sahipsiz_TOPLU_silme_telefondan_ve_tunelden_403_hicbiri_silin
     r = t.toplu(o, getattr(o, yer), hedef, _b(j[AYSE], yer))
     assert r.status_code == 403 and t.var_olan(o, hedef) == 4, f"{t.ad}/{yer}: {r.status_code} {r.text[:200]}"
     d = r.json().get("detail", "")
-    assert "yalnız cihazın kendi ekranından" in d and "tek tek" in d, d
+    assert "yalnız kendi kayıtlarınızı" in d and "cihazın kendi ekranından" in d and "Hiçbir kayıt silinmedi" in d, d
     assert _iz(o, t.iz_toplu) == [(AYSE, "reddedildi", 0)], _iz(o, t.iz_toplu)
 
 
@@ -57,14 +59,14 @@ def test_KARSIT_c3_KENDI_kayitlarini_telefondan_toplu_siler_Y92(o, t):
 
 
 @TURLER
-def test_KARSIT_c3_TEKIL_sahipsiz_silme_telefondan_AYNEN_Y104(o, t):
+def test_KRITIK_c3_Y349_TEKIL_sahipsiz_silme_telefondan_da_403(o, t):
     j = _iki_hekim(o)
     k1, k2 = t.tohum(o, "")[0], t.tohum(o, ORTAK)[0]
     kodlar = [r.status_code for r in t.tekiller(o, o.lan, k1, k2, _b(j[AYSE]))]
-    assert kodlar == [200, 200] and t.var_olan(o, [k1, k2]) == 0, kodlar
+    assert kodlar == [403, 403] and t.var_olan(o, [k1, k2]) == 2, kodlar
     tek = t.tohum(o, "")
-    r = t.toplu(o, o.lan, tek, _b(j[AYSE]))  # tek kayıtlık seçim TEKİLDİR
-    assert r.status_code == 200 and t.var_olan(o, tek) == 0, r.text[:200]
+    r = t.toplu(o, o.lan, tek, _b(j[AYSE]))  # tek kayıtlık seçim de
+    assert r.status_code == 403 and t.var_olan(o, tek) == 1, r.text[:200]
 
 
 @TURLER
@@ -82,4 +84,4 @@ def test_KRITIK_c3_ileti_INGILIZCE_eylem_soyler(o):
     r = _Hasta.toplu(o, o.lan, hedef, {**_b(j[AYSE]), "X-PEMF-Dil": "en"})
     assert r.status_code == 403
     d = r.json()["detail"]
-    assert "device's own screen" in d and "one by one" in d, d
+    assert "only delete your own records" in d and "device's own screen" in d and "Nothing was deleted" in d, d

@@ -25,6 +25,8 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: 
 let mockOp: Record<string, unknown> | null = null;
 jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => mockOp }));
 jest.mock("@/services/desktopSession", () => ({ isDesktopHost: () => true }));
+// Y349: arayüz cihaz DIŞINDA (telefon / LAN) — başkasının kaydı yalnız cihazın kendi ekranından silinir (girdi).
+jest.mock("@/services/backendKonumu", () => ({ ...jest.requireActual("@/services/backendKonumu"), backendBuMakinede: () => false }));
 
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";

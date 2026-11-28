@@ -11,6 +11,10 @@ KALIR (Y92, atomik). Kimliksiz 428. ⚠️ Risk kaydı (sahip): geri dönüşsü
 Kimlik DB'si okunamazken (arıza öncesi jetonla) yalnız sahibi BOŞ kayıt silinir; sahibinin kayıtlı olup olmadığı BİLİNEMEYEN
 kayıt 403 (fail-closed).
 
+⚠️⚠️ Y349 (sahip 2026-11-28 — LE1 ek) "HER YERDEN" kolunu KAPATTI: cihaz DIŞINDAN (telefon / LAN / tünel) kimlikli hekim YALNIZ
+kendi kaydını siler; sahipsiz ve başkasının kaydı yalnız cihazın KENDİ ekranından (orada tümü). Buradaki kollar cihaz ekranına
+indirildi ya da ters döndü; cihaz dışı kapı: tests/test_LE1_Y349_BASKASININ_ve_SAHIPSIZ_kaydi_YALNIZ_cihaz_ekranindan.py
+
 GERÇEK: uçlar (TestClient — yerel / LAN 192.168.1.91 / tünel `cf-ray`+`cf-connecting-ip`, saha kimlik kipi + geçerli cihaz
 token'ı), `operator_tokens`, `auth_db`, hasta + tedavi DB'leri (geçici). Ölçüt ham `SELECT COUNT(*)` ve iz satırı.
 """
@@ -165,8 +169,9 @@ def test_KRITIK_SAHIPSIZ_ve_ORTAK_GIRIS_kayitlari_KIMLIKLI_hekim_HER_YERDEN_topl
 
 
 @TURLER
-@YERLER
+@pytest.mark.parametrize("yer", ["yerel"])
 def test_KRITIK_SAHIPSIZ_ve_ORTAK_GIRIS_kaydi_TEKIL_iki_uctan_silinir_iz_ONUN(o, monkeypatch, t, yer):
+    """⚠️ Y349: tekil kol da YALNIZ cihaz ekranından (telefon / tünel kolu ters döndü → test_LE1_Y349_...)."""
     from servers import auth
 
     j = _iki_hekim(o)
@@ -185,7 +190,7 @@ def test_KARSIT_Y92_KAYITLI_baska_hekimin_kaydi_403_KALIR_karisik_secim_ATOMIK(o
     r = t.toplu(o, o.lan, sahipsiz + mehmet, _b(j[AYSE]))
     assert r.status_code == 403 and (t.var_olan(o, sahipsiz), t.var_olan(o, mehmet)) == (1, 1), r.text[:200]
     d = r.json().get("detail", "")
-    assert "seçimdeki 1 kayıt başka bir hekime ait" in d and "ya da sahipsiz" not in d, d  # yalnız Mehmet'inki yabancı
+    assert "seçimdeki 2 kayıt başka bir hekime ait ya da sahipsiz" in d, d  # Y349: cihaz dışından sahipsiz de sayılır
     kodlar = [x.status_code for x in t.tekiller(o, o.lan, mehmet[0], mehmet[0], _b(j[AYSE]))]
     assert kodlar == [403, 403] and t.var_olan(o, mehmet) == 1, kodlar
 
@@ -201,17 +206,20 @@ def test_KARSIT_KIMLIKSIZ_sahipsiz_silme_428_beyan_SAYILMAZ(o, t):
 
 @TURLER
 def test_KARSIT_kimlik_DB_OKUNAMAZKEN_jetonla_yalniz_BOS_sahipli_silinir_bilinemeyen_403(o, monkeypatch, t):
-    """Fail-closed: sahibinin kayıtlı olup olmadığı BİLİNEMEYEN (dolu e-postalı) kayıt silinmez; sahibi boş kayıt sahipsizdir."""
+    """Fail-closed: kimlik DB'si okunamazken (arıza öncesi jetonla) cihaz DIŞINDAN sahipsiz de bilinemeyen de silinmez (Y349);
+    jetonun sahibinin KENDİ kaydı silinir (Kural 2'ye düşülmez)."""
     from database.auth_db import get_auth_db
 
     j = _iki_hekim(o)
-    bos, ortak = t.tohum(o, ""), t.tohum(o, ORTAK)
+    bos, ortak, kendi = t.tohum(o, ""), t.tohum(o, ORTAK), t.tohum(o, AYSE)
     with monkeypatch.context() as m:
         m.setattr(get_auth_db(), "db_path", o.tmp / "yok_dizin" / "auth_users.db")
         r_bos = t.toplu(o, o.lan, bos, _b(j[AYSE]))
         r_ortak = t.toplu(o, o.lan, ortak, _b(j[AYSE]))
-    assert (r_bos.status_code, t.var_olan(o, bos)) == (200, 0), r_bos.text[:200]
+        r_kendi = t.toplu(o, o.lan, kendi, _b(j[AYSE]))
+    assert (r_bos.status_code, t.var_olan(o, bos)) == (403, 1), r_bos.text[:200]
     assert (r_ortak.status_code, t.var_olan(o, ortak)) == (403, 1), r_ortak.text[:200]
+    assert (r_kendi.status_code, t.var_olan(o, kendi)) == (200, 0), r_kendi.text[:200]
 
 
 @TURLER

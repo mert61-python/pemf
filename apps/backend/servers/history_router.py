@@ -416,14 +416,14 @@ def export_patient_pdf(patient_name: str, pdf_gen=Depends(get_pdf_gen)):
         raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.islemBasarisiz"))
 
 
-def _seans_sahipligi(request: Request, db, kimlikler: list, olay: str, scope: str, toplu: bool = False) -> dict:
+def _seans_sahipligi(request: Request, db, kimlikler: list, olay: str, scope: str) -> dict:
     """⚠️ D2.72 (B-6.26 · Y92): seans (tıbbi kayıt) silme yalnız KENDİ kaydına; kimlik jetondan; operatörsüz klinik
     kısıtsız (Kural 2). Kural tek yerde: servers/silme_yetkisi.py. Kapı: tests/test_silme_SAHIPLIK_jetondan_D272_Y92.py.
     Denetlenen `{kimlik: sahip}` sözlüğünü döner (B2-1.3: DELETE yalnız bunlara)."""
     from servers.silme_yetkisi import sahiplik_kapisi
 
     sahipler = db.seans_sahipleri(kimlikler)
-    sahiplik_kapisi(request, sahipler, olay=olay, scope=scope, toplu=toplu)
+    sahiplik_kapisi(request, sahipler, olay=olay, scope=scope)
     return sahipler
 
 
@@ -518,9 +518,7 @@ def delete_sessions_bulk(request: Request, payload: HistoryBulkDeletePayload, db
     istenen = sorted({int(x) for x in (payload.session_ids or [])})
     if not istenen:
         raise HTTPException(status_code=400, detail=ceviri.t("gecmis.hata.silinecekSecilmedi"))
-    denetlenen = _seans_sahipligi(
-        request, db, istenen, "history.delete_bulk", f"{len(istenen)} seans", toplu=True
-    )  # LE1 c3 (Y329): sahipsiz TOPLU silme yalnız cihaz ekranından
+    denetlenen = _seans_sahipligi(request, db, istenen, "history.delete_bulk", f"{len(istenen)} seans")
     _suren_seans_reddi(request, istenen, "history.delete_bulk", f"{len(istenen)} seans")
     # ⚠️ O-B.7 (D2.17'nin toplu ikizi): silinecek seansların bağlı kayıt SAYILARI (olay, ACİL DURDUR, doz = bobin koşusu, sensör)
     # silmeden ÖNCE ve YALNIZ silinecek (sahipliği denetlenmiş) kimliklerle alınıp ize girer — içerik değil. Özet okunamazsa silme
