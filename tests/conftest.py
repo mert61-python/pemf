@@ -146,6 +146,11 @@ def pytest_configure(config):
     import fikstur_yenileme_kapisi
 
     fikstur_yenileme_kapisi.kur(config)
+    # CT1 c (istem 66 · Y324): Y sınıfı (yalnız yayın makinesi eseri) test Y30'da (`PEMF_YAYIN_MAKINESI=1`) ATLARSA KIRMIZI; CI'da
+    # gerekçeli atlar (`tests/ci_atlanan_defteri.json` + `scripts/ci_atlanan_kapisi.py`). Kapı: tests/test_CT1c_ci_atlanan_defteri_KAPI.py
+    import yayin_makinesi_kapisi
+
+    yayin_makinesi_kapisi.kur(config)
     # Başlık `-q`/`--no-header` altında basılmaz → silme uyarı özetinde de görünsün (her kipte).
     if _PEMF_SIMULATE_DISARIDAN:
         config.issue_config_time_warning(
@@ -400,6 +405,26 @@ def _canli_tedavi_durumu_sizmaz():
         if isinstance(alan, dict):
             alan.clear()
             alan.update(once)
+
+
+@pytest.fixture(autouse=True)
+def _ai_pro_surus_muhasebesi_sizmaz():
+    """CT3 (istem 66, ilk GitHub koşusu @ 6d1ebb75): YS2 a'nın AI Pro sürüş muhasebesi (`servers.ai_pro_surus_muhasebesi.
+    _kayitlar`, anahtar = `db_session_id`) modül-geneldir. AI Pro döngüsünü (`basla`) koşturup seansı tek kapanış yolundan
+    kapatmayan test kaydı BIRAKIR; aynı süreçte sonraki testin TAZE DB'sindeki seans da `id=1` alır → kapanışta bayat kayıt
+    "hiç sürülmedi" sayılır, Manuel seans "stopped · 0 dk" yazılır (ölçüldü: GitHub xdist dağılımında
+    `test_seans_ortasi_SURE_KALAN_sure_Y5_D170::test_KRITIK_Y5_KISALTMA…` KIRMIZI; yerel tam koşularda dağılım şansıyla
+    yeşil). `_kosu_kaydi_sizmaz` ilkesi: her test kayıtları kendinden ÖNCEKİ hâline YERİNDE geri alarak biter (modül İÇE
+    AKTARILMAZ, `monkeypatch` istenmez). Kapı: tests/test_CT3b_ai_pro_surus_muhasebesi_testler_arasi_SIZMAZ.py"""
+    m = sys.modules.get("servers.ai_pro_surus_muhasebesi")
+    once = {k: dict(v) for k, v in m._kayitlar.items()} if m is not None else {}
+    yield
+    m = sys.modules.get("servers.ai_pro_surus_muhasebesi")
+    if m is None:
+        return
+    with m._kilit:
+        m._kayitlar.clear()
+        m._kayitlar.update(once)
 
 
 # ⚠️ O-A2.4 (2-B incelemesi → 2-B2) — CİHAZ OPERATÖR KAYDI testler arası SIZMAZ. `database.auth_db.get_auth_db()` süreç-
