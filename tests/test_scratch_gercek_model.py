@@ -19,6 +19,7 @@ from pathlib import Path
 
 import capraz
 import pytest
+import sure_siniri
 
 # D5-F (K5-F P5): eskiden düz `importorskip` / `pytest.skip(allow_module_level=True)` — yayın makinesinin ZORUNLU kipinde de
 # modül sessizce atlanıyordu. Artık `capraz` (varsayılanda atlar, ZORUNLU=1'de toplama HATASI).
@@ -64,17 +65,29 @@ REFERANSLAR = {
 }
 
 
+# CY1 a (istem 70 · Y345-2): AYRI ZAMAN SINIRI. GitHub'da (istem 66 CT3) bu fikstür normalde 112–113 sn sürdü; bir turda 36 dk
+# bitmedi ve backend işi 120 dk'da İPTAL oldu (biten 13 001 testin sonucu da kayboldu). Sınır aşılırsa YALNIZ bu dosyanın testleri
+# kırmızı, ileti asılmanın yığınlarını + bellek + kilit durumunu taşır. Kapı: tests/test_CY1a_gercek_model_ZAMAN_SINIRI.py
+GERCEK_MODEL_SURE_SINIRI_SN = 600
+
+
 @pytest.fixture(scope="module")
 def sonuclar():
-    """Model BİR KEZ yüklenir (isit → modül cache'i); iki görüntü tam yoldan geçer."""
-    cihaz = m.isit()
-    assert cihaz is not None, "warmup model yükleyemedi (cell/PT mevcutken)"
-    cikti = {}
-    for ad in REFERANSLAR:
-        yol = GIRDI / ad
-        assert yol.exists(), f"test girdisi eksik: {yol}"
-        cikti[ad] = m.scratch_analiz(str(yol), scratch_yonu="dikey", pixel_mm=0.0016)
-    return cikti
+    """Model BİR KEZ yüklenir (isit → modül cache'i); iki görüntü tam yoldan geçer — hepsi tek süre sınırı içinde."""
+
+    def _is():
+        cihaz = m.isit()
+        assert cihaz is not None, "warmup model yükleyemedi (cell/PT mevcutken)"
+        cikti = {}
+        for ad in REFERANSLAR:
+            yol = GIRDI / ad
+            assert yol.exists(), f"test girdisi eksik: {yol}"
+            cikti[ad] = m.scratch_analiz(str(yol), scratch_yonu="dikey", pixel_mm=0.0016)
+        return cikti
+
+    return sure_siniri.sure_sinirli(
+        _is, sinir_sn=GERCEK_MODEL_SURE_SINIRI_SN, ad="Scratch gerçek model (isit + 2 görüntü)"
+    )
 
 
 def test_KRITIK_gercek_model_referans_TOLERANSLI(sonuclar):
