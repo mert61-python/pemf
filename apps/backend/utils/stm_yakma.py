@@ -47,6 +47,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -71,6 +72,17 @@ YAKMA_ADRESI = "0x08000000"
 UYGULAMA_ALANI_BAYT = 2048 * 1024
 #: CubeIDE sürüm dizini değişir → yakıcı GLOB ile aranır, yol SABİT YAZILMAZ.
 CLI_ARAMA = (Path(r"C:\ST"), Path(r"C:\Program Files\STMicroelectronics"))
+#: OF1 b · Y321 (sahip 25-11: "kurulum paketimize ekleyelim"): kurulu üründe yakıcı PAKETİN içinde — `<PEMF_Backend>\tools\stm32prog\`
+#: (base-deps katmanı; `build_tools/stm32prog_paket.py`). Sürüm SABİT: aynı klasördeki liste exe'nin sha256'sını taşır; liste / exe yoksa
+#: ya da sha tutmazsa (bozuk / elle değiştirilmiş) paketteki DENENMEZ, bugünkü sıraya (PATH → `CLI_ARAMA`) düşülür.
+PAKET_YAKICI_DIZINI = Path("tools") / "stm32prog"
+PAKET_YAKICI_LISTESI = "stm32prog_dosyalari.json"
+PAKET_YAKICI_EXE = "bin/STM32_Programmer_CLI.exe"
+#: YAKICI_YOK sonucunun EYLEM söyleyen metni (destek / `/api/health` `hata`; ekran metni katalogda — `firmware.yakiciYok`).
+YAKICI_YOK_METNI = (
+    "kart yazılımı yakıcısı STM32_Programmer_CLI bulunamadı — uygulamanın paketindeki tools\\stm32prog eksik ya da bozuk ve "
+    "bilgisayarda STM32CubeProgrammer kurulu değil: uygulamayı güncelleyin / yeniden kurun ya da STM32CubeProgrammer'ı kurun"
+)
 BANNER_SURESI = 12.0
 
 # ── SONUÇ KODLARI — CLI çıkışı ve otomasyon dallanması AYNI kaynaktan ────────────
@@ -139,17 +151,53 @@ class Sonuc:
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-def programmer_cli() -> Path | None:
-    """`STM32_Programmer_CLI.exe` — PATH'te ya da CubeIDE eklentileri altında (glob)."""
+def _paket_koku() -> Path | None:
+    """Kurulu (donmuş) üründe `PEMF_Backend` dizini (`sys.executable`'ın yanı); kaynaktan koşuda None — paket yok."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return None
+
+
+def paketteki_yakici() -> tuple[Path | None, str]:
+    """OF1 b: (paketteki sabit sürümlü yakıcı | None, açıklama). Liste exe'nin sha256'sını taşımıyorsa ya da tutmuyorsa None."""
+    kok = _paket_koku()
+    if kok is None:
+        return None, "kaynaktan koşu — paketteki yakıcı yok"
+    dizin = kok / PAKET_YAKICI_DIZINI
+    exe = dizin / PAKET_YAKICI_EXE
+    if not exe.is_file():
+        return None, f"paketteki yakıcı yok ({exe})"
+    try:
+        veri = json.loads((dizin / PAKET_YAKICI_LISTESI).read_text(encoding="utf-8"))
+        beklenen = str(veri["dosyalar"][PAKET_YAKICI_EXE]["sha256"]).strip().lower()
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return None, f"paketteki yakıcının sürüm listesi okunamadı ({type(e).__name__})"
+    bulunan = sha256(exe)
+    if bulunan != beklenen:
+        return None, f"paketteki yakıcı BOZUK / değiştirilmiş (sha256 {bulunan[:16]}… ≠ listedeki {beklenen[:16]}…)"
+    return exe, f"paketteki yakıcı (STM32CubeProgrammer {veri.get('surum', '?')}, sha256 {bulunan[:16]}…)"
+
+
+def yakici_bul() -> tuple[Path | None, str]:
+    """(yakıcı | None, açıklama) — ÖNCE paketteki sabit sürüm (OF1 b), sonra bugünkü sıra AYNEN: PATH → CubeIDE / CubeProgrammer
+    kurulum kökleri (glob). Paketteki kullanılamadıysa açıklama nedenini taşır (destek: hangi yakıcı, neden)."""
+    paket, paket_bilgi = paketteki_yakici()
+    if paket is not None:
+        return paket, paket_bilgi
     yol = shutil.which("STM32_Programmer_CLI")
     if yol:
-        return Path(yol)
+        return Path(yol), f"PATH'teki yakıcı ({paket_bilgi})"
     for kok in CLI_ARAMA:
         if not kok.is_dir():
             continue
         for aday in kok.rglob("STM32_Programmer_CLI.exe"):
-            return aday
-    return None
+            return aday, f"{kok} altındaki yakıcı ({paket_bilgi})"
+    return None, f"yakıcı bulunamadı ({paket_bilgi}; PATH'te ve {', '.join(str(k) for k in CLI_ARAMA)} altında da yok)"
+
+
+def programmer_cli() -> Path | None:
+    """`STM32_Programmer_CLI.exe` — paketteki sabit sürüm, yoksa PATH'te ya da CubeIDE / CubeProgrammer altında (glob)."""
+    return yakici_bul()[0]
 
 
 @dataclass(frozen=True)
@@ -460,7 +508,7 @@ def yakma_akisi(
 
     cli = programmer_cli()
     if cli is None:
-        return Sonuc(YAKICI_YOK, "STM32_Programmer_CLI bulunamadı (CubeIDE kurulu mu?)", sha256=ozet, adimlar=adimlar)
+        return Sonuc(YAKICI_YOK, YAKICI_YOK_METNI, sha256=ozet, adimlar=adimlar)
     adimlar.append(f"yakıcı: {cli}")
     sn, sn_bilgi = stlink_sec(cli, stlink_sn)
     adimlar.append(f"ST-Link: {sn_bilgi}")
@@ -631,9 +679,7 @@ def yedekten_geri_don(
         return Sonuc(DONANIM_MESGUL, aciklama, yedek=str(yedek), adimlar=adimlar)
     cli = programmer_cli()
     if cli is None:
-        return Sonuc(
-            YAKICI_YOK, "STM32_Programmer_CLI bulunamadı (CubeIDE kurulu mu?)", yedek=str(yedek), adimlar=adimlar
-        )
+        return Sonuc(YAKICI_YOK, YAKICI_YOK_METNI, yedek=str(yedek), adimlar=adimlar)
     sn, sn_bilgi = stlink_sec(cli, stlink_sn)
     adimlar.append(f"ST-Link: {sn_bilgi}")
     if sn is None:

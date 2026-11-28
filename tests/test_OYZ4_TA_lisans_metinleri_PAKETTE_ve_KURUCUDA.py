@@ -93,7 +93,8 @@ def test_KRITIK_KARSIT_lisans_metni_YOKSA_paketleme_DURUR_ve_cikti_YAZILMAZ(tmp_
     """Kaynak depoda bir lisans dosyası eksikse (ör. `licenses/` silindi) paket ÜRETİLMEZ — sessizce metinsiz paket yayınlanmasın."""
     sahte_kok = tmp_path / "kok"
     (sahte_kok / "build_tools").mkdir(parents=True)
-    for ad in ("make_base_zip.py", "paket_sir_taramasi.py"):
+    # OF1 b: make_base_zip yakıcı modülünü (stm32prog_paket + sabit liste) da içe aktarır
+    for ad in ("make_base_zip.py", "paket_sir_taramasi.py", "stm32prog_paket.py", "stm32prog_dosyalari.json"):
         shutil.copy2(KOK / "build_tools" / ad, sahte_kok / "build_tools" / ad)
     shutil.copy2(KOK / "THIRD_PARTY_LICENSES.md", sahte_kok / "THIRD_PARTY_LICENSES.md")
     (sahte_kok / "licenses").mkdir()

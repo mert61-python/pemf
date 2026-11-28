@@ -461,6 +461,43 @@ LGPL_BILESENLERI = (
         "https://pypi.org/project/zeroconf/0.149.16/#files",
         ("licenses/LGPL-2.1.txt",),
     ),
+    (
+        "Qt 6 (Qt6Core / Network / Qml / SerialPort / Xml — kart yazılımı yakıcısı tools/stm32prog/bin içinde, ayrı DLL)",
+        "6.6.1",
+        "LGPL-3.0-only",
+        "https://download.qt.io/archive/qt/6.6/6.6.1/single/",
+        ("licenses/LGPL-3.0.txt", "licenses/GPL-3.0.txt"),
+    ),
+)
+
+#: OF1 b (istem 64) · Y321: kurulum paketindeki kart yazılımı yakıcısı (STM32CubeProgrammer CLI) — sabit dosya listesi (sürüm buradan).
+_YAKICI_LISTESI = KOK / "build_tools" / "stm32prog_dosyalari.json"
+_YAKICI_BASLIGI = "### Kart yazılımı yakıcısı — STM32CubeProgrammer (`tools/stm32prog/`)"
+#: (bileşen (dosyalar), sürüm, lisans) — sürümler ikililerin sürüm bilgisinden (OF1 b ölçümü); lisanslar ST'nin ek koşulları (Annex 1) +
+#: Annex 1'de satırı olmayanlar için üst kaynağın lisansı. minizip'in sürümü ST paketinde bildirilmemiş → tam sürüm kaynağı [SAHİBE] (S-OF.2).
+YAKICI_BILESENLERI = (
+    (
+        "STM32CubeProgrammer CLI (`STM32_Programmer_CLI.exe`, `STLinkUSBDriver.dll`, `FlashLoader/`, `Data_Base/`)",
+        "{surum}",
+        "SLA0048 (STMicroelectronics) — `tools/stm32prog/doc/SLA0048_STM32CubeProgrammer.html`",
+    ),
+    ("SEGGER J-Link DLL (`JLink_x64.dll`)", "7.92o", "SEGGER Microcontroller GmbH — ST paketinin parçası (SLA0048)"),
+    ("Qt 6 (`Qt6Core / Network / Qml / SerialPort / Xml.dll`)", "6.6.1", "LGPL-3.0-only (LGPL tablosu aşağıda)"),
+    ("OpenSSL (`libcrypto-1_1-x64.dll`)", "1.1.1k", "OpenSSL + SSLeay çift lisansı (ST ek koşulları Annex 3)"),
+    ("minizip (`libminizip.dll`)", "ST paketinde bildirilmemiş", "LGPL-2.1 (ST ek koşulları Annex 1)"),
+    ("zlib (`libzlib.dll`)", "ST paketinde bildirilmemiş", "Zlib"),
+    ("XZ Utils liblzma (`liblzma-5.dll`)", "5.4.4", "kamu malı (liblzma 5.4)"),
+    ("Zstandard (`libzstd.dll`)", "ST paketinde bildirilmemiş", "BSD-3-Clause (BSD / GPL-2.0 çift lisansından)"),
+    (
+        "MinGW-w64 çalışma kitaplıkları (`libstdc++-6.dll`, `libgcc_s_seh-1.dll`, `libwinpthread-1.dll`)",
+        "ST paketinde bildirilmemiş",
+        "GPL-3.0 + GCC Runtime Library Exception (libstdc++ / libgcc) · MIT (winpthreads)",
+    ),
+    (
+        "Microsoft Visual C++ çalışma kitaplığı (`vcruntime140.dll`)",
+        "14.16.27012.6",
+        "Microsoft — yeniden dağıtılabilir VC++ bileşeni",
+    ),
 )
 
 
@@ -509,6 +546,22 @@ def _rust_bolumu() -> str:
         "(`scripts/rust_crate_lisanslari.json`; `python scripts/lisans_envanteri_uret.py --rust-yenile` yerel kayıt defterinden\n"
         "yeniden üretir). Çift lisanslı girdilerde (`A OR B`) izin veren seçenek kullanılır. `MPL-2.0` crate'ler dosya düzeyinde\n"
         "kopyleft: değiştirilmeden kullanılır, kaynakları crates.io'daki aynı sürümdür.\n\n" + _tablo(satirlar)
+    )
+
+
+def _yakici_bolumu() -> str:
+    """OF1 b · Y321: kart yazılımı yakıcısının atfı — sürüm sabit listeden (`build_tools/stm32prog_dosyalari.json`)."""
+    veri = json.loads(_YAKICI_LISTESI.read_text(encoding="utf-8"))
+    satirlar = "\n".join(
+        f"| {ad} | {surum.format(surum=veri['surum'])} | {lisans} |" for ad, surum, lisans in YAKICI_BILESENLERI
+    )
+    return (
+        f"\n{_YAKICI_BASLIGI}\n\n"
+        "Kurulum paketi STMicroelectronics'in STM32CubeProgrammer komut satırı aracını ve çalışması için gereken kitaplıkları\n"
+        f"**değiştirmeden** taşır (sürüm {veri['surum']}, {len(veri['dosyalar'])} dosya; sabit liste `build_tools/stm32prog_dosyalari.json`).\n"
+        "Araç yalnız cihazın STM32 kartının yazılımını güncellemek için kullanılır. Lisans metinleri kurulu uygulamada\n"
+        "`PEMF_Backend/tools/stm32prog/doc/` altındadır (SLA0048 + ST ek lisans koşulları, bileşen listesi Annex 1–4).\n\n"
+        "| Bileşen (dosya) | Sürüm | Lisans |\n|---|---|---|\n" + satirlar + "\n"
     )
 
 
@@ -597,6 +650,7 @@ def main() -> int:
         + _tablo(satirlar)
         + _npm_bolumu()
         + _rust_bolumu()
+        + _yakici_bolumu()
         + _lgpl_bolumu()
     )
     yeni = ust + yeni_govde

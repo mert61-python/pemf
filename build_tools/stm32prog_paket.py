@@ -1,0 +1,209 @@
+# -*- coding: utf-8 -*-
+# Author: mertaygn, cglrgrkn
+"""OF1 b (istem 64) · Y321 — KART YAZILIMI YAKICISI (STM32CubeProgrammer CLI) KURULUM PAKETİNDE.
+
+Sahip 25-11: "müşteri bilgisayarı latte panda olcak zaten. kurulum paketimize ekleyelim [yakıcıyı]". LattePanda'da CubeIDE YG2'de
+kaldırıldı; yakıcı yalnız PATH / `C:\\ST` / `C:\\Program Files\\STMicroelectronics` altında aranıyordu → müşteri makinesinde YOKTU.
+
+LİSANS (OF1 a, rapor `DENETIM\\OTO-FIRMWARE.md`): SLA0048 Rev4 ikili yeniden dağıtıma izin verir — koşullar: telif bildirimi + koşullar +
+feragat dağıtımla birlikte (`doc/` → `tools/stm32prog/doc/`), ST adı tanıtımda kullanılmaz, yalnız ST mikrodenetleyicisiyle kullanılır,
+açık kaynak koşullarına SOKULMAZ → ST ikilileri DEPOYA (git) KONMAZ: paketleme anında depo DIŞI kaynaktan (`release_assets/stm32prog/`,
+`.gitignore`'da) alınır. Üçüncü taraf bileşenler `THIRD_PARTY_LICENSES.md` (üreteç `scripts/lisans_envanteri_uret.py`).
+
+SABİT SÜRÜM: `build_tools/stm32prog_dosyalari.json` (sürüm + her dosyanın sha256 / boyutu). Kaynak listeyle BİREBİR değilse paket
+ÜRETİLMEZ (yarım ya da başka sürüm yakıcı sahaya gitmez). Liste pakete de girer (`tools/stm32prog/stm32prog_dosyalari.json`): ürün
+(`utils.stm_yakma.paketteki_yakici`) exe'yi onunla doğrular.
+
+KATMAN: base-deps (yalnız yakıcı / bağımlılık değişince iner; app katmanında olsaydı HER yayın ~55 MB fazla indirirdi). Mevcut kurulumun
+güncellemesinde deps sha'sı değişir → bir kez iner; geri alımda (`runtime.old`) eski deps'le birlikte gider (eski istemci paketteki
+yakıcıyı zaten aramaz — bugünkü sıraya düşer). Disk kapısı manifestteki paket boyutundan türetilir (`launcher/core/src/flow.rs::disk_kapisi`).
+
+KULLANIM:
+  python build_tools/stm32prog_paket.py hazirla <CubeProgrammer tools dizini> --sla <SLA0048 about.html> [--hedef <dizin>]
+  python build_tools/stm32prog_paket.py denetle <base-deps.zip>        # yayın kapısı da bunu kullanır
+  python build_tools/stm32prog_paket.py liste-uret <hazır dizin>        # sürüm değişince listeyi yeniden üret
+Kaynak yoksa make_base_zip UYARIR (geliştirici derlemesi); yayın kapısı (`scripts/kart_tutarlilik_kapisi.py`) deps'te yakıcı yoksa DURDURUR.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import sys
+import zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+GUII = HERE.parent
+LISTE = HERE / "stm32prog_dosyalari.json"
+#: Paket içi yer (`PEMF_Backend` kökü altında) — `utils.stm_yakma.PAKET_YAKICI_DIZINI` ile AYNI (kapı ikisini eşler).
+ARC_ONEKI = "PEMF_Backend/tools/stm32prog/"
+LISTE_ADI = "stm32prog_dosyalari.json"
+#: SLA0048 metni CubeProgrammer eklentisinin `tools/` ağacında değil, feature `about.html`'inde — `hazirla --sla` ile bu ada kopyalanır.
+SLA_REL = "doc/SLA0048_STM32CubeProgrammer.html"
+EXE_REL = "bin/STM32_Programmer_CLI.exe"
+
+
+class YakiciKaynakHatasi(Exception):
+    """Kaynak sabit listeyle birebir değil — paket üretilmez."""
+
+
+def _sha(yol: Path) -> str:
+    h = hashlib.sha256()
+    with open(yol, "rb") as f:
+        for parca in iter(lambda: f.read(1 << 20), b""):
+            h.update(parca)
+    return h.hexdigest()
+
+
+def liste_oku(yol: Path | None = None) -> dict:
+    """Sabit listeyi okur ve biçimini doğrular (`surum`, `dosyalar` {rel: {sha256, boyut}}, exe + SLA metni listede)."""
+    yol = Path(yol or os.environ.get("PEMF_STM32PROG_LISTE") or LISTE)
+    veri = json.loads(yol.read_text(encoding="utf-8"))
+    if (
+        not isinstance(veri, dict)
+        or not isinstance(veri.get("surum"), str)
+        or not isinstance(veri.get("dosyalar"), dict)
+    ):
+        raise ValueError(f"{yol}: biçim bozuk (surum / dosyalar)")
+    for rel, bilgi in veri["dosyalar"].items():
+        if (
+            not isinstance(bilgi, dict)
+            or len(str(bilgi.get("sha256", ""))) != 64
+            or not isinstance(bilgi.get("boyut"), int)
+        ):
+            raise ValueError(f"{yol}: {rel} girdisi bozuk (sha256 / boyut)")
+        if rel.startswith("/") or ".." in rel.split("/") or "\\" in rel:
+            raise ValueError(f"{yol}: {rel} göreli ve ileri bölülü olmalı")
+    for gerekli in (EXE_REL, SLA_REL):
+        if gerekli not in veri["dosyalar"]:
+            raise ValueError(f"{yol}: {gerekli} listede yok")
+    return veri
+
+
+def kaynak_hatalari(kaynak: Path, liste: dict) -> list[str]:
+    """Kaynak dizindeki her listelenen dosya VAR, boyutu ve sha256'sı AYNI mı — farkların listesi (boş = birebir)."""
+    hatalar = []
+    for rel, bilgi in sorted(liste["dosyalar"].items()):
+        p = Path(kaynak) / rel
+        if not p.is_file():
+            hatalar.append(f"eksik: {rel}")
+        elif p.stat().st_size != bilgi["boyut"]:
+            hatalar.append(f"boyut farklı: {rel} ({p.stat().st_size} ≠ {bilgi['boyut']})")
+        elif _sha(p) != bilgi["sha256"]:
+            hatalar.append(f"sha256 farklı: {rel}")
+    return hatalar
+
+
+def paket_ogeleri(kaynak: Path | None = None, liste_yolu: Path | None = None) -> tuple[list[tuple[str, str]], str]:
+    """make_base_zip için (tam yol, arcname) çiftleri + durum metni. Kaynak dizini YOKSA boş liste (UYARI — geliştirici derlemesi; yayın
+    kapısı durdurur). Kaynak VAR ama listeyle birebir değilse `YakiciKaynakHatasi` (yarım / başka sürüm paketlenmez)."""
+    liste_yolu = Path(liste_yolu or os.environ.get("PEMF_STM32PROG_LISTE") or LISTE)
+    kaynak = Path(kaynak or os.environ.get("PEMF_STM32PROG_KAYNAK") or (GUII / "release_assets" / "stm32prog"))
+    liste = liste_oku(liste_yolu)
+    if not kaynak.is_dir():
+        return [], f"YOK: {kaynak} (yakıcısız paket — YAYINLANAMAZ; `stm32prog_paket.py hazirla`)"
+    hatalar = kaynak_hatalari(kaynak, liste)
+    if hatalar:
+        raise YakiciKaynakHatasi(
+            f"{kaynak} sabit listeyle ({liste_yolu.name}, sürüm {liste['surum']}) birebir DEĞİL: {hatalar[:8]}"
+        )
+    ogeler = [(str(kaynak / rel), ARC_ONEKI + rel) for rel in sorted(liste["dosyalar"])]
+    ogeler.append((str(liste_yolu), ARC_ONEKI + LISTE_ADI))
+    return ogeler, f"VAR: STM32CubeProgrammer {liste['surum']} · {len(liste['dosyalar'])} dosya · {kaynak}"
+
+
+def zip_hatalari(deps_zip: Path, liste: dict) -> list[str]:
+    """Yayın kapısı: deps katmanı listedeki her dosyayı `ARC_ONEKI` altında AYNI sha256 ile + listenin kendisini taşıyor mu."""
+    hatalar = []
+    try:
+        z = zipfile.ZipFile(deps_zip)
+    except (OSError, zipfile.BadZipFile) as e:
+        return [f"deps katmanı açılamadı: {deps_zip} ({type(e).__name__})"]
+    with z:
+        adlar = set(z.namelist())
+        if ARC_ONEKI + LISTE_ADI not in adlar:
+            hatalar.append(f"eksik: {ARC_ONEKI}{LISTE_ADI}")
+        else:
+            paketteki = json.loads(z.read(ARC_ONEKI + LISTE_ADI).decode("utf-8"))
+            if paketteki.get("dosyalar") != liste["dosyalar"]:
+                hatalar.append(f"paketteki {LISTE_ADI} depodaki sabit listeyle AYNI değil")
+        for rel, bilgi in sorted(liste["dosyalar"].items()):
+            ad = ARC_ONEKI + rel
+            if ad not in adlar:
+                hatalar.append(f"eksik: {ad}")
+            elif hashlib.sha256(z.read(ad)).hexdigest() != bilgi["sha256"]:
+                hatalar.append(f"sha256 farklı: {ad}")
+    return hatalar
+
+
+def hazirla(tools: Path, sla: Path, hedef: Path, liste: dict) -> list[str]:
+    """CubeProgrammer `tools/` dizininden listedeki dosyaları `hedef`e kopyalar (SLA metni `sla`dan) ve birebirliği doğrular."""
+    hedef = Path(hedef)
+    if hedef.exists():
+        shutil.rmtree(hedef)
+    for rel in sorted(liste["dosyalar"]):
+        kaynak = Path(sla) if rel == SLA_REL else Path(tools) / rel
+        if not kaynak.is_file():
+            continue
+        (hedef / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(kaynak, hedef / rel)
+    return kaynak_hatalari(hedef, liste)
+
+
+def liste_uret(dizin: Path, surum: str, onceki: dict) -> dict:
+    """Hazır dizinden yeni sabit liste (sürüm değişince) — açıklama ve kaynak bilgisi önceki listeden taşınır."""
+    dosyalar = {
+        p.relative_to(dizin).as_posix(): {"sha256": _sha(p), "boyut": p.stat().st_size}
+        for p in sorted(Path(dizin).rglob("*"))
+        if p.is_file()
+    }
+    return {**{k: v for k, v in onceki.items() if k != "dosyalar"}, "surum": surum, "dosyalar": dosyalar}
+
+
+def main(argv: list[str] | None = None) -> int:
+    for akis in (sys.stdout, sys.stderr):
+        try:
+            akis.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:  # noqa: BLE001 — konsol yeniden yapılandırılamazsa varsayılanla sürer
+            pass
+    ap = argparse.ArgumentParser(
+        description="Kart yazılımı yakıcısı (STM32CubeProgrammer CLI) — paket hazırlığı / denetimi"
+    )
+    alt = ap.add_subparsers(dest="komut", required=True)
+    h = alt.add_parser("hazirla")
+    h.add_argument("tools")
+    h.add_argument("--sla", required=True)
+    h.add_argument("--hedef", default=str(GUII / "release_assets" / "stm32prog"))
+    d = alt.add_parser("denetle")
+    d.add_argument("deps_zip")
+    u = alt.add_parser("liste-uret")
+    u.add_argument("dizin")
+    u.add_argument("--surum", required=True)
+    a = ap.parse_args(argv)
+    liste = liste_oku()
+    if a.komut == "hazirla":
+        hatalar = hazirla(Path(a.tools), Path(a.sla), Path(a.hedef), liste)
+        hedef_adi = "HAZIR" if not hatalar else "EKSİK / FARKLI"
+        print(f"STM32CubeProgrammer {liste['surum']} → {a.hedef}: {hedef_adi} ({len(liste['dosyalar'])} dosya)")
+    elif a.komut == "denetle":
+        hatalar = zip_hatalari(Path(a.deps_zip), liste)
+        print(
+            f"deps katmanında yakıcı (STM32CubeProgrammer {liste['surum']}): {'TAMAM' if not hatalar else 'EKSİK / FARKLI'}"
+        )
+    else:
+        yeni = liste_uret(Path(a.dizin), a.surum, liste)
+        hedef_liste = Path(os.environ.get("PEMF_STM32PROG_LISTE") or LISTE)
+        hedef_liste.write_text(json.dumps(yeni, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"{hedef_liste.name}: {len(yeni['dosyalar'])} dosya · sürüm {a.surum}")
+        hatalar = []
+    for x in hatalar[:20]:
+        print("  !!", x)
+    return 1 if hatalar else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

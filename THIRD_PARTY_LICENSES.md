@@ -1453,6 +1453,26 @@ kopyleft: değiştirilmeden kullanılır, kaynakları crates.io'daki aynı sür�
 | `zmij` | 1.0.23 | MIT |
 | `zopfli` | 0.8.3 | Apache-2.0 |
 
+### Kart yazılımı yakıcısı — STM32CubeProgrammer (`tools/stm32prog/`)
+
+Kurulum paketi STMicroelectronics'in STM32CubeProgrammer komut satırı aracını ve çalışması için gereken kitaplıkları
+**değiştirmeden** taşır (sürüm 2.18.0, 193 dosya; sabit liste `build_tools/stm32prog_dosyalari.json`).
+Araç yalnız cihazın STM32 kartının yazılımını güncellemek için kullanılır. Lisans metinleri kurulu uygulamada
+`PEMF_Backend/tools/stm32prog/doc/` altındadır (SLA0048 + ST ek lisans koşulları, bileşen listesi Annex 1–4).
+
+| Bileşen (dosya) | Sürüm | Lisans |
+|---|---|---|
+| STM32CubeProgrammer CLI (`STM32_Programmer_CLI.exe`, `STLinkUSBDriver.dll`, `FlashLoader/`, `Data_Base/`) | 2.18.0 | SLA0048 (STMicroelectronics) — `tools/stm32prog/doc/SLA0048_STM32CubeProgrammer.html` |
+| SEGGER J-Link DLL (`JLink_x64.dll`) | 7.92o | SEGGER Microcontroller GmbH — ST paketinin parçası (SLA0048) |
+| Qt 6 (`Qt6Core / Network / Qml / SerialPort / Xml.dll`) | 6.6.1 | LGPL-3.0-only (LGPL tablosu aşağıda) |
+| OpenSSL (`libcrypto-1_1-x64.dll`) | 1.1.1k | OpenSSL + SSLeay çift lisansı (ST ek koşulları Annex 3) |
+| minizip (`libminizip.dll`) | ST paketinde bildirilmemiş | LGPL-2.1 (ST ek koşulları Annex 1) |
+| zlib (`libzlib.dll`) | ST paketinde bildirilmemiş | Zlib |
+| XZ Utils liblzma (`liblzma-5.dll`) | 5.4.4 | kamu malı (liblzma 5.4) |
+| Zstandard (`libzstd.dll`) | ST paketinde bildirilmemiş | BSD-3-Clause (BSD / GPL-2.0 çift lisansından) |
+| MinGW-w64 çalışma kitaplıkları (`libstdc++-6.dll`, `libgcc_s_seh-1.dll`, `libwinpthread-1.dll`) | ST paketinde bildirilmemiş | GPL-3.0 + GCC Runtime Library Exception (libstdc++ / libgcc) · MIT (winpthreads) |
+| Microsoft Visual C++ çalışma kitaplığı (`vcruntime140.dll`) | 14.16.27012.6 | Microsoft — yeniden dağıtılabilir VC++ bileşeni |
+
 ### LGPL bileşenleri — lisans metinleri ve tam sürüm kaynakları
 
 Aşağıdaki LGPL bileşenleri **değiştirilmeden**, uygulamadan **ayrı paylaşımlı kitaplık** (DLL / `.pyd`) olarak dağıtılır ve
@@ -1468,3 +1488,4 @@ gelir (HEVC kodlayıcı ya da GPL bileşen içermez).
 | `libde265 (pi-heif içinde, ayrı DLL; yalnız HEVC ÇÖZÜCÜ)` | 1.0.15 | LGPL-3.0 | https://github.com/strukturag/libde265/releases/tag/v1.0.15 | [`licenses/LGPL-3.0.txt`](licenses/LGPL-3.0.txt) · [`licenses/GPL-3.0.txt`](licenses/GPL-3.0.txt) |
 | `soxr (python-soxr + libsoxr)` | 1.1.0 | LGPL-2.1-or-later | https://pypi.org/project/soxr/1.1.0/#files | [`licenses/LGPL-2.1.txt`](licenses/LGPL-2.1.txt) |
 | `zeroconf` | 0.149.16 | LGPL-2.1 | https://pypi.org/project/zeroconf/0.149.16/#files | [`licenses/LGPL-2.1.txt`](licenses/LGPL-2.1.txt) |
+| `Qt 6 (Qt6Core / Network / Qml / SerialPort / Xml — kart yazılımı yakıcısı tools/stm32prog/bin içinde, ayrı DLL)` | 6.6.1 | LGPL-3.0-only | https://download.qt.io/archive/qt/6.6/6.6.1/single/ | [`licenses/LGPL-3.0.txt`](licenses/LGPL-3.0.txt) · [`licenses/GPL-3.0.txt`](licenses/GPL-3.0.txt) |
