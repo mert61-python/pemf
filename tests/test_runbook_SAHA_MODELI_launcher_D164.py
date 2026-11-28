@@ -10,20 +10,19 @@ Yeniden başlatma satırı da HEAD tabanlı derlemede oto-firmware yakma denemes
 KAPI (belge BLOKLARI üzerinden; bölüm düzeyi kör kalırdı — "Kötü güncelleme" bölümü başka yerde launcher'ı zaten anar):
   1. Servis komutu/eylemi geçen her blok (paragraf, liste maddesi, tablo satırı, kod bloğu) launcher karşılığını içerir.
   2. Durdurma geçen her blok ACİL DURDUR ucunu (`/api/hardware/emergency_stop`) verir — sahada gerçekten durduran yol.
-  3. Yeniden başlatma komutu geçen her blok, kaynaktaki `PEMF_FW_AUTO_UPDATE` varsayılanı '1' iken (AST'den okunur —
-     Y1 ile '0'a çekilince uyarı zorunluluğu kendiliğinden kalkar) oto-firmware uyarısını taşır.
+  3. Yeniden başlatma komutu geçen her blok, KURULU üründe `PEMF_FW_AUTO_UPDATE` tanımsızken otomatik kart yazımı AÇIKSA (davranış:
+     `firmware_manager.otomatik_yakma` donmuş + launcher çocuğu taklidiyle — OF1 d · Y321; eskiden kaynağın AST varsayılanı okunurdu)
+     oto-firmware uyarısını taşır; kapalıysa belge "varsayılan AÇIK" diye bayat kalmaz.
   4. Giriş paragrafı saha modelini söyler (launcher; servis YOK).
 """
 
 from __future__ import annotations
 
-import ast
 import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
 RUNBOOK = KOK / "docs" / "RUNBOOK.md"
-BACKEND = KOK / "apps" / "backend"
 
 _SERVIS = re.compile(
     r"\bnssm\b|PemfBackend|Restart-Service|Stop-Service|[Ss]ervis(?:i|in)?\s+(?:henüz\s+)?(?:\*\*)?(?:durdur|başlat|BAŞLAT)"
@@ -70,25 +69,19 @@ def _bloklar(metin: str) -> list[str]:
     return bloklar
 
 
-def _fw_varsayilanlari() -> set[str]:
-    """Backend kaynağındaki `os.environ.get("PEMF_FW_AUTO_UPDATE", <varsayılan>)` varsayılanları (AST)."""
-    bulunan: set[str] = set()
-    for py in BACKEND.rglob("*.py"):
-        if "tests" in py.parts:
-            continue
-        agac = ast.parse(py.read_text(encoding="utf-8"), filename=str(py))
-        for d in ast.walk(agac):
-            if (
-                isinstance(d, ast.Call)
-                and isinstance(d.func, ast.Attribute)
-                and d.func.attr == "get"
-                and len(d.args) >= 2
-                and isinstance(d.args[0], ast.Constant)
-                and d.args[0].value == "PEMF_FW_AUTO_UPDATE"
-                and isinstance(d.args[1], ast.Constant)
-            ):
-                bulunan.add(str(d.args[1].value))
-    return bulunan
+def _kurulu_urun_varsayilani(monkeypatch) -> bool:
+    """OF1 d · Y321: KURULU ürünün (donmuş EXE + launcher çocuğu) `PEMF_FW_AUTO_UPDATE` TANIMSIZKEN kararı — DAVRANIŞTAN (tek karar yeri
+    `firmware_manager.otomatik_yakma`). Eskiden kaynağın `os.environ.get(..., "<varsayılan>")` AST'si okunuyordu; varsayılan artık kurulu
+    ürüne bağlı (kaynakta 0, kurulu üründe 1) — tek sabit yok."""
+    import sys
+
+    from servers import firmware_manager as fm
+
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setenv(fm.LAUNCHER_ISARETI, "1.9.56")
+    monkeypatch.delenv(fm.BAYRAK, raising=False)
+    acik, _neden = fm.otomatik_yakma()
+    return acik
 
 
 def test_KRITIK_servis_komutu_gecen_HER_blok_launcher_karsiligini_verir():
@@ -110,10 +103,8 @@ def test_KRITIK_durdurma_gecen_HER_blok_ACIL_DURDUR_ucunu_verir():
     assert not eksik, f"durdurma yönergesi sahada GERÇEKTEN durduran ACİL DURDUR ucunu vermiyor: {eksik}"
 
 
-def test_KRITIK_yeniden_baslatma_HEAD_derlemesinde_OTO_FIRMWARE_uyarisi_tasir():
-    varsayilan = _fw_varsayilanlari()
-    assert varsayilan, "ön koşul: backend'de PEMF_FW_AUTO_UPDATE varsayılanı AST'de bulunamadı (okuma yolu değişti)"
-    acik = {v for v in varsayilan if v.strip() not in ("0", "false", "False")}
+def test_KRITIK_yeniden_baslatma_HEAD_derlemesinde_OTO_FIRMWARE_uyarisi_tasir(monkeypatch):
+    acik = _kurulu_urun_varsayilani(monkeypatch)
     bloklar = _bloklar(RUNBOOK.read_text(encoding="utf-8"))
     yeniden = [b for b in bloklar if _YENIDEN.search(b)]
     if not acik:
@@ -124,13 +115,13 @@ def test_KRITIK_yeniden_baslatma_HEAD_derlemesinde_OTO_FIRMWARE_uyarisi_tasir():
             for b in bloklar
             if re.search(r"PEMF_FW_AUTO_UPDATE\W{0,4}varsay[ıi]lan[ıi]\W{0,4}(?:1|'1'|\"1\"|A[ÇC]IK)", b, re.IGNORECASE)
         ]
-        assert not bayat, f"kaynakta varsayılan KAPALI (Y1) iken RUNBOOK 'varsayılan 1/AÇIK' diyor: {bayat}"
+        assert not bayat, f"kurulu üründe varsayılan KAPALI iken RUNBOOK 'varsayılan 1/AÇIK' diyor: {bayat}"
         return
     assert yeniden, "ön koşul: yeniden başlatma bloğu yok"
     eksik = [b[:160] for b in yeniden if "PEMF_FW_AUTO_UPDATE" not in b or "firmware" not in b.lower()]
     assert not eksik, (
-        f"kaynakta PEMF_FW_AUTO_UPDATE varsayılanı {sorted(acik)} (AÇIK) iken yeniden başlatma satırı oto-firmware "
-        f"yakma denemesini (Y1/Y2) söylemiyor: {eksik}"
+        "kurulu üründe PEMF_FW_AUTO_UPDATE tanımsızken otomatik kart yazımı AÇIK (Y321) iken yeniden başlatma satırı oto-firmware "
+        f"yakma denemesini (Y321 / Y2) söylemiyor: {eksik}"
     )
 
 

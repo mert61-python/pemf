@@ -1,8 +1,8 @@
 # STM32 Uzaktan Güncelleme + Firmware/Client Uyumsuzluğu — Plan
 
 **Tarih:** 2026-09-14 · **Durum:** **§1 UYGULANDI (2026-09-18)** · **Faz 2 UYGULANDI (2026-09-22)** · **Faz 3 UYGULANDI
-(2026-09-22)** — açılış denetimi (`backend_service._donanim_guncellemesi_safe`); otomatik yakma VARSAYILAN KAPALI:
-`PEMF_FW_AUTO_UPDATE` varsayılanı `"0"` (sahip kararı Y1, 2026-09-29 — yalnız açık `=1` yakar, kapalıyken yalnız ölçer) ·
+(2026-09-22)** — açılış denetimi (`backend_service._donanim_guncellemesi_safe`); otomatik yakma (`firmware_manager.otomatik_yakma`):
+`PEMF_FW_AUTO_UPDATE` tanımsızken kurulu üründe varsayılanı `"1"` — AÇIK (sahip kararı Y321, 2026-11-25; Y1'in yerine) · kaynakta `"0"` (klon / test / tezgâh, Y2); açık `0` kill-switch, yalnız açık `1` her yerde açar ·
 Faz 4 yayına bağlı (yayın donmuş) · ~~Faz 3-4 hâlâ plan~~ · Ölçümler bu makinede yapıldı.
 
 > ## ✅ §1 UYUM KAPISI YAZILDI — 2026-09-18
