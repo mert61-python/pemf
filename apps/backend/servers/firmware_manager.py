@@ -508,7 +508,31 @@ def acilis_denetimi(
         logger.error("donanım güncellemesi ATLANDI (Y80): %s", hata)
         return _durum_yaz(uygulandi=False, hata=hata)
 
+    # OF1 e(i) · Y321 + Y16: yakıcı YOKSA "ileri gidilemez" KESİN değil (paket onarılınca / CubeProgrammer kurulunca gidilir) → BEKLE +
+    # ekranda EYLEM (`kartGuncelleme` FW-YAKICI); ikili İNDİRİLMEZ, launcher'a geri alma sinyali VERİLMEZ (döngü yok).
+    from utils import stm_yakma as sy
+
+    if sy.programmer_cli() is None:
+        _yol, bilgi = sy.yakici_bul()
+        hata = f"[{sy.YAKICI_YOK}] {sy.YAKICI_YOK_METNI} ({bilgi})"
+        logger.error("donanım güncellemesi BEKLİYOR — %s", hata)
+        _kart_guncelleme_bildir(KG_YAKICI, f"kart yazılımı yakıcısı bulunamadı — {bilgi}")
+        return _durum_yaz(eylem=su.BEKLE, uygulandi=False, hata=hata)
     return _firmware_uygula(girdi, plan, banner_kaynagi)
+
+
+#: OF1 e(i): ekrandaki kart bandının kodları (`live_state.KART_GUNCELLEME_KODLARI`; metin arayüz kataloğunda `guvenlik.stmUyum.*`).
+KG_YAKICI, KG_STLINK = "FW-YAKICI", "FW-STLINK"
+
+
+def _kart_guncelleme_bildir(kod: str | None, ayrinti: str) -> None:
+    """Canlı duruma yaz (WS `kart_guncelleme`); `None` bandı kaldırır. Görünürlüktür — yazılamazsa açılış / yakma akışı DÜŞMEZ."""
+    try:
+        from servers import live_state
+
+        live_state.kart_guncelleme_yaz({"kod": kod, "ayrinti": ayrinti})
+    except Exception:  # noqa: BLE001 — bant hatası akışı kesmez (yalnız günlük)
+        logger.warning("kart güncelleme bandı canlı duruma yazılamadı", exc_info=True)
 
 
 def _ayni_sha_denendi_mi(girdi: dict) -> dict | None:
@@ -600,8 +624,10 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None) -> dict:
     from utils.stm_yakma import (
         DOGRULANAMADI_GERI_DONULDU,
         GERI_OKUMA_TUTMADI,
+        STLINK_SECILEMEDI,
         TAMAM,
         UYUMSUZ_GERI_DONULDU,
+        YAKICI_YOK,
         YAZMADAN_ONCE_KODLARI,
         yakma_akisi,
     )
@@ -684,6 +710,7 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None) -> dict:
         # YENİDEN yakıyordu (ölçüldü — inceleme raporu, Kapsam 1).
         if hedefe_ulasti:
             logger.info("donanım güncellemesi TAMAM → %s (kart yakmadan sonra %s bildirdi)", plan.hedef_surum, kart)
+            _kart_guncelleme_bildir(None, "")  # OF1 e(i): yakıcı / ST-Link bandı (bu süreçte çıktıysa) kalkar
             return _durum_yaz(uygulandi=True, hata="", firmwareSurum=kart)
         hata = (
             f"yakıldı ama kart hedef sürümü bildirmedi: kart {kart or '(sürüm ayrıştırılamadı)'}, hedef "
@@ -692,6 +719,12 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None) -> dict:
         )
         logger.error("donanım güncellemesi DOĞRULANAMADI: %s", hata)
         return _durum_yaz(uygulandi=False, hata=hata, firmwareSurum=kart)
+    if sonuc.kod in (STLINK_SECILEMEDI, YAKICI_YOK):
+        # OF1 e(i): karta DOKUNULMADI ve ileri gidilemez KESİN değil (kablo / sürücü / yakıcı onarılınca gidilir) → BEKLE + ekranda
+        # eylem; geri alma sinyali VERİLMEZ (`istemciGeriAlinmali` yukarıda bayrak açıkken zaten False).
+        _kart_guncelleme_bildir(KG_STLINK if sonuc.kod == STLINK_SECILEMEDI else KG_YAKICI, sonuc.ozet)
+        logger.error("donanım güncellemesi BEKLİYOR (kod %s): %s", sonuc.kod, sonuc.ozet)
+        return _durum_yaz(eylem=su.BEKLE, uygulandi=False, hata=f"[{sonuc.kod}] {sonuc.ozet}")
     logger.warning("donanım güncellemesi BAŞARISIZ (kod %s): %s", sonuc.kod, sonuc.ozet)
     return _durum_yaz(uygulandi=False, hata=f"[{sonuc.kod}] {sonuc.ozet}")
 

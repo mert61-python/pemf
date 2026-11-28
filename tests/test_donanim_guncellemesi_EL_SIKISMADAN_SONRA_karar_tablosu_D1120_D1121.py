@@ -12,7 +12,7 @@ KAPI: GERÇEK `backend_service.main()` ÇOCUK süreçte (launcher argv'si + `--n
 ENGELLİ ve sayılı; "STM var" kolunda çocuk İÇİNDE sahte STM (loopback rastgele port, `PEMF_STM_PORT=socket://…`) firmware
 biçim dizesindeki saha banner'ını basar; "STM yok" kolunda port KAPALI; uyum varlığı YAMALI (kural var = firmwareMin <bir sonraki sürüm> +
 `firmware.stm32` <bir sonraki sürüm> (YH D7: main.c'den türer) · kural yok = `{}`, varlık yayınlanmamış); indirme geçici dosya, yakıcı SAHTE (`yakma_akisi` kayıtçı,
-`programmer_cli`→None, `_kos`→AssertionError); `acilis_denetimi` kayıtçıyla sarılır; yedek ölçüm süresi kısaltılır.
+`programmer_cli`→sahte yol — OF1 e(i) ön kontrolü yakıcıyı VAR görür, `_kos`→AssertionError); `acilis_denetimi` kayıtçıyla sarılır; yedek ölçüm süresi kısaltılır.
 TABLO: bayrak (yok / 0 / 1) × STM (yok / var) × kural (yok / var) — 12 koşu; yalnız `1+var+var` yakar. ⚠️ Gerçek kart, seri
 port, ST-Link YOK; ağ YOK.
 """
@@ -111,7 +111,7 @@ def _sahte_yakma(ikili, **k):
     YAKMA.append({{"t": round(time.monotonic() - T0, 3), "ikili": str(ikili)}})
     return sy.Sonuc(sy.TAMAM, "sahte", adimlar=["sahte"])
 sy.yakma_akisi = _sahte_yakma
-sy.programmer_cli = lambda: None
+sy.programmer_cli = lambda: __import__("pathlib").Path("sahte_yakici.exe")  # OF1 e(i): ön kontrol yakıcı VAR görmeli
 def _kos_yasak(*a, **k):
     raise AssertionError("1H aparat: GERCEK yakici cagrildi")
 sy._kos = _kos_yasak

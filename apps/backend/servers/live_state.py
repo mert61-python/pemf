@@ -698,6 +698,8 @@ def _build_ws_snapshot() -> dict:
             "estopTeyit": _live_state.get("estopTeyit"),
             # TD1 (yalnız-ek): kart ↔ uygulama paket uyumu — arayüz kalıcı bandı (K1 / K2) ve "Donanım" rozeti buradan.
             "stmUyum": _live_state.get("stmUyum"),
+            # OF1 e(i) (yalnız-ek): otomatik kart güncellemesi gerekli ama yapılamıyor (yakıcı / ST-Link yok) → arayüz kart bandı eylemi.
+            "kartGuncelleme": _live_state.get("kartGuncelleme"),
             # CH4 · Y154 (yalnız-ek): akım sensörü bayrağı (`utils.akim_olcumu`, varsayılan KAPALI) — arayüz akım satırlarını YALNIZ
             # `true` iken çizer (alanı göndermeyen eski backend → gizli).
             "akimOlcumu": akim_olcumu_acik(),
@@ -720,6 +722,25 @@ def stm_uyum_yaz(veri: dict) -> dict:
     with _live_state_lock:
         _live_state["stmUyum"] = durum
     _ws_broadcast_sync({"type": "stm_uyum", "data": dict(durum)})
+    return durum
+
+
+#: OF1 e(i): arayüzün bant çizdiği kart güncelleme kodları (makine-okur; metin arayüz kataloğunda — sunucu metnine göre dallanılmaz).
+KART_GUNCELLEME_KODLARI = ("FW-YAKICI", "FW-STLINK")
+
+
+def kart_guncelleme_yaz(veri: dict) -> dict:
+    """OF1 e(i) · Y321: otomatik kart güncellemesi GEREKLİ ama yapılamıyor (yakıcı yok `FW-YAKICI` / ST-Link seçilemedi `FW-STLINK`) →
+    canlı durum + WS `kart_guncelleme`; `kod: None` bandı kaldırır. Yalnız GÖRÜNÜRLÜK — STOP / ACİL DURDUR'a dokunmaz (Ö.4-Y8).
+    `ayrinti` destek metnidir (teknik, Türkçe); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.*`)."""
+    v = veri if isinstance(veri, dict) else {}
+    durum = {
+        "kod": v.get("kod") if v.get("kod") in KART_GUNCELLEME_KODLARI else None,
+        "ayrinti": str(v.get("ayrinti") or "")[:600],
+    }
+    with _live_state_lock:
+        _live_state["kartGuncelleme"] = durum
+    _ws_broadcast_sync({"type": "kart_guncelleme", "data": dict(durum)})
     return durum
 
 

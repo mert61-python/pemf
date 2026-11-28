@@ -245,8 +245,20 @@ export interface DashboardSnapshot {
   estopTeyit?: EstopTeyit | null;
   /** TD1: kart ↔ uygulama paket uyumu (backend `hardware.stm.uyum` → WS `stm_uyum`). Yoksa eski backend → bant çizilmez. */
   stmUyum?: StmUyum | null;
+  /** OF1 e(i): otomatik kart güncellemesi gerekli ama yapılamıyor (backend WS `kart_guncelleme`). Yoksa eski backend → bant çizilmez. */
+  kartGuncelleme?: KartGuncelleme | null;
   /** CH4 · Y154: akım sensörü açık mı (backend `utils/akim_olcumu`, varsayılan KAPALI). Yalnız `true` iken akım çizilir. */
   akimOlcumu?: boolean;
+}
+
+/**
+ * OF1 e(i) (istem 64) · Y321: kart uygulamayla uyumsuz ve otomatik güncelleme AÇIK ama yapılamıyor — yakıcı yok (`FW-YAKICI`) ya da
+ * ST-Link seçilemedi (`FW-STLINK`: prob / sürücü yok). Uygulama GERİ ALINMAZ (BEKLE); arayüz eylemi söyler. `kod: null` = bant yok.
+ */
+export interface KartGuncelleme {
+  kod: "FW-YAKICI" | "FW-STLINK" | null;
+  /** Destek / servis ayrıntısı (teknik, Türkçe) — yalnız "Teknik ayrıntı" açılınca gösterilir. */
+  ayrinti?: string;
 }
 
 /**

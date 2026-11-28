@@ -96,7 +96,8 @@ def zincir(monkeypatch, tmp_path):
         )
 
     monkeypatch.setattr(sy, "yakma_akisi", _sahte_yak)
-    monkeypatch.setattr(sy, "programmer_cli", lambda: None)
+    # OF1 e(i): açılış ön kontrolü yakıcıyı VAR görmeli (yoksa BEKLE — ayrı kapı); gerçek yakıcı `_kos`ta yasak, `yakma_akisi` sahte
+    monkeypatch.setattr(sy, "programmer_cli", lambda: Path("sahte_yakici.exe"))
     monkeypatch.setattr(sy, "_kos", lambda *a, **k: (_ for _ in ()).throw(AssertionError("GERÇEK yakıcı çağrıldı")))
     fm._durum_yaz(kontrol_edildi=False, eylem="yok", gerekce="", uygulandi=False, hata="")
     return fm, kayit

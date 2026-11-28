@@ -872,6 +872,20 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.stlinkYok",
+   "tur": "firmware",
+   "kaynak": "apps/ui/src/components/domain/StmUyumBandi.tsx",
+   "aciklama": "FW-STLINK (OF1 e(i)): kart güncellemesi gerekli ama ST-Link / sürücü yok — kablo + yeniden aç, sürerse destek"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.yakiciYok",
+   "tur": "firmware",
+   "kaynak": "apps/ui/src/components/domain/StmUyumBandi.tsx",
+   "aciklama": "FW-YAKICI (OF1 e(i)): kart güncellemesi gerekli ama yakıcı yok — güncelle / yeniden kur, sürerse destek"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "guvenlik.mandal.baslik",
    "tur": "estop",
    "kaynak": "apps/ui/src/components/ui/EstopMandalBandi.tsx",

@@ -82,6 +82,9 @@ describe("WS iletileri", () => {
     expect(ctx.snapshot.activeTreatment).toMatchObject({ isActive: true, mode: "Manuel", frequencyHz: 50 });
     await ilet({ type: "stm_uyum", data: { uyumlu: false, neden: "paket_surumu" } });
     expect((ctx.snapshot as { stmUyum?: unknown }).stmUyum).toEqual({ uyumlu: false, neden: "paket_surumu" });
+    // OF1 e(i): kart güncellemesi yapılamıyor (yakıcı / ST-Link yok) → kart bandı alanı
+    await ilet({ type: "kart_guncelleme", data: { kod: "FW-YAKICI", ayrinti: "x" } });
+    expect((ctx.snapshot as { kartGuncelleme?: unknown }).kartGuncelleme).toEqual({ kod: "FW-YAKICI", ayrinti: "x" });
     for (let i = 0; i < 52; i++) await ilet({ type: "notification", data: { id: `n${i}`, title: `B${i}`, read: false } });
     expect(ctx.snapshot.notifications).toHaveLength(50);
     expect(ctx.snapshot.notifications[0]).toMatchObject({ id: "n51" });

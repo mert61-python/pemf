@@ -54,7 +54,9 @@
     "ayrintiGoster": "Teknik ayrıntı (destek için)",
     "ayrintiGosterEtiketi": "Teknik ayrıntıyı göster (destek için)",
     "k1Yedek": "Cihaz kartının yazılımı bu uygulama sürümüyle uyumsuz — bobinler çalışmaz. Teknik desteği arayın (kod: FW-PAKET).",
-    "k2Yedek": "Cihaz kartı doğrulanamadı. Kartın üzerindeki SİYAH sıfırlama düğmesine bir kez basın (mavi değil)."
+    "k2Yedek": "Cihaz kartı doğrulanamadı. Kartın üzerindeki SİYAH sıfırlama düğmesine bir kez basın (mavi değil).",
+    "stlinkYok": "Cihaz kartının yazılımı güncellenmeli ama karta bağlanılamadı (ST-Link bulunamadı ya da sürücüsü kurulu değil). Kartın USB kablosunu denetleyip uygulamayı yeniden açın; sorun sürerse teknik desteği arayın (kod: FW-STLINK).",
+    "yakiciYok": "Cihaz kartının yazılımı güncellenmeli ama kart yazılımı yakıcısı bulunamadı. Uygulamayı güncelleyin ya da yeniden kurun; sorun sürerse teknik desteği arayın (kod: FW-YAKICI)."
   },
   "teardown": {
     "belirsizGovde": "STM bağlantısı yok — bobinlerin durumu BİLİNMİYOR (çalışıyor olabilir). {{eylem}} tüm durdurma kontrollerini ekrandan kaldırır.\n\nDevam edilirse ÖNCE ACİL DURDUR gönderilecek.",

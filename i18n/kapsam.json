@@ -6170,6 +6170,41 @@
      "turler": [
       "sabit"
      ]
+    },
+    {
+     "metin": "otomatik yakma KAPALI ({{BAYRAK}}='{{deger2}}' — kill-switch; yalnız {{BAYRAK3}}=1 ya da kurulu üründe değişken tanımsızken yazar)",
+     "gerekce": "OF1 (istem 64) firmware güncelleme SERVİSİ çıktısı: günlük + destek alanı (`/api/health` firmwareGuncelleme gerekce / hata · `kartGuncelleme.ayrinti` teknik ayrıntı · destek paketi); operatör metni arayüz kataloğunda (kod FW-YAKICI / FW-STLINK — sunucu metnine göre dallanılmaz)",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
+     "metin": "otomatik yakma KAPALI (kaynaktan / test / tezgâh koşusu — Y2; kurulu üründe değişken tanımsızken AÇIK (Y321), burada yalnız {{BAYRAK}}=1 açar)",
+     "gerekce": "OF1 (istem 64) firmware güncelleme SERVİSİ çıktısı: günlük + destek alanı (`/api/health` firmwareGuncelleme gerekce / hata · `kartGuncelleme.ayrinti` teknik ayrıntı · destek paketi); operatör metni arayüz kataloğunda (kod FW-YAKICI / FW-STLINK — sunucu metnine göre dallanılmaz)",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
+     "metin": "bu denetim YALNIZ ÖLÇÜM (yazma istenmedi)",
+     "gerekce": "OF1 (istem 64) firmware güncelleme SERVİSİ çıktısı: günlük + destek alanı (`/api/health` firmwareGuncelleme gerekce / hata · `kartGuncelleme.ayrinti` teknik ayrıntı · destek paketi); operatör metni arayüz kataloğunda (kod FW-YAKICI / FW-STLINK — sunucu metnine göre dallanılmaz)",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
+     "metin": "— {{deger1}}: yalnız ölçüldü, kart DEĞİŞTİRİLMEDİ",
+     "gerekce": "OF1 (istem 64) firmware güncelleme SERVİSİ çıktısı: günlük + destek alanı (`/api/health` firmwareGuncelleme gerekce / hata · `kartGuncelleme.ayrinti` teknik ayrıntı · destek paketi); operatör metni arayüz kataloğunda (kod FW-YAKICI / FW-STLINK — sunucu metnine göre dallanılmaz)",
+     "turler": [
+      "dizgi"
+     ]
+    },
+    {
+     "metin": "kart yazılımı yakıcısı bulunamadı — {{bilgi}}",
+     "gerekce": "OF1 (istem 64) firmware güncelleme SERVİSİ çıktısı: günlük + destek alanı (`/api/health` firmwareGuncelleme gerekce / hata · `kartGuncelleme.ayrinti` teknik ayrıntı · destek paketi); operatör metni arayüz kataloğunda (kod FW-YAKICI / FW-STLINK — sunucu metnine göre dallanılmaz)",
+     "turler": [
+      "cagri"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -7355,6 +7390,69 @@
     {
      "metin": "{{deger1}} ST-Link takılı ({{deger2}}) — yanlış karta yazmamak için yakılacak kartın ST-Link'ini --stlink-sn <SN> ile seçin",
      "gerekce": "STM32 yakıcı (CLI / servis) adımı ve sonucu — günlük + destek; operatör arayüzüne ulaşmaz",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "kart yazılımı yakıcısı STM32_Programmer_CLI bulunamadı — uygulamanın paketindeki tools\\stm32prog eksik ya da bozuk ve bilgisayarda STM32CubeProgrammer kurulu değil: uygulamayı güncelleyin / yeniden kurun ya da STM32CubeProgrammer'ı kurun",
+     "gerekce": "OF1 (istem 64) yakma çekirdeği tanılama metni: yakıcı arama nedeni / YAKICI_YOK sonucu (`Sonuc.ozet` → günlük + `/api/health` hata + `kartGuncelleme.ayrinti` teknik ayrıntı); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.yakiciYok`)",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "kaynaktan koşu — paketteki yakıcı yok",
+     "gerekce": "OF1 (istem 64) yakma çekirdeği tanılama metni: yakıcı arama nedeni / YAKICI_YOK sonucu (`Sonuc.ozet` → günlük + `/api/health` hata + `kartGuncelleme.ayrinti` teknik ayrıntı); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.yakiciYok`)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "paketteki yakıcı yok ({{exe}})",
+     "gerekce": "OF1 (istem 64) yakma çekirdeği tanılama metni: yakıcı arama nedeni / YAKICI_YOK sonucu (`Sonuc.ozet` → günlük + `/api/health` hata + `kartGuncelleme.ayrinti` teknik ayrıntı); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.yakiciYok`)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "paketteki yakıcının sürüm listesi okunamadı ({{__name__}})",
+     "gerekce": "OF1 (istem 64) yakma çekirdeği tanılama metni: yakıcı arama nedeni / YAKICI_YOK sonucu (`Sonuc.ozet` → günlük + `/api/health` hata + `kartGuncelleme.ayrinti` teknik ayrıntı); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.yakiciYok`)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "paketteki yakıcı BOZUK / değiştirilmiş (sha256 {{deger1}}… ≠ listedeki {{deger2}}…)",
+     "gerekce": "OF1 (istem 64) yakma çekirdeği tanılama metni: yakıcı arama nedeni / YAKICI_YOK sonucu (`Sonuc.ozet` → günlük + `/api/health` hata + `kartGuncelleme.ayrinti` teknik ayrıntı); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.yakiciYok`)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "paketteki yakıcı (STM32CubeProgrammer {{deger1}}, sha256 {{deger2}}…)",
+     "gerekce": "OF1 (istem 64) yakma çekirdeği tanılama metni: yakıcı arama nedeni / YAKICI_YOK sonucu (`Sonuc.ozet` → günlük + `/api/health` hata + `kartGuncelleme.ayrinti` teknik ayrıntı); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.yakiciYok`)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "PATH'teki yakıcı ({{paket_bilgi}})",
+     "gerekce": "OF1 (istem 64) yakma çekirdeği tanılama metni: yakıcı arama nedeni / YAKICI_YOK sonucu (`Sonuc.ozet` → günlük + `/api/health` hata + `kartGuncelleme.ayrinti` teknik ayrıntı); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.yakiciYok`)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "{{kok}} altındaki yakıcı ({{paket_bilgi}})",
+     "gerekce": "OF1 (istem 64) yakma çekirdeği tanılama metni: yakıcı arama nedeni / YAKICI_YOK sonucu (`Sonuc.ozet` → günlük + `/api/health` hata + `kartGuncelleme.ayrinti` teknik ayrıntı); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.yakiciYok`)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "yakıcı bulunamadı ({{paket_bilgi}}; PATH'te ve {{deger2}} altında da yok)",
+     "gerekce": "OF1 (istem 64) yakma çekirdeği tanılama metni: yakıcı arama nedeni / YAKICI_YOK sonucu (`Sonuc.ozet` → günlük + `/api/health` hata + `kartGuncelleme.ayrinti` teknik ayrıntı); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.yakiciYok`)",
      "turler": [
       "dizi"
      ]
