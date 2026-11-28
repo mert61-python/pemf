@@ -8,15 +8,16 @@ const mockGet = jest.fn();
 const mockPost = jest.fn();
 const mockToast = jest.fn();
 let mockOnay = true;
+const mockConfirm = jest.fn(async (..._a: unknown[]) => mockOnay);
 jest.mock("@/services/apiClient", () => ({
   apiGet: (...a: unknown[]) => mockGet(...a),
   apiPost: (...a: unknown[]) => mockPost(...a),
-  platformConfirm: jest.fn(async () => mockOnay),
+  platformConfirm: (...a: unknown[]) => mockConfirm(...a),
 }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
 
 import React from "react";
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { EslesmisCihazlarKarti } from "@/components/domain/EslesmisCihazlarKarti";
 
@@ -27,6 +28,7 @@ beforeEach(() => {
   mockGet.mockReset();
   mockPost.mockReset();
   mockToast.mockReset();
+  mockConfirm.mockClear();
   mockOnay = true;
 });
 
@@ -81,7 +83,13 @@ it("KARSIT S-LE.3: onay verilmezse istek GİTMEZ; yenileme düşerse eylem söyl
   mockOnay = false;
   const u = render(<EslesmisCihazlarKarti />);
   fireEvent.press(await u.findByTestId("eslesme-kodu-yenile"));
-  await waitFor(() => expect(mockPost).not.toHaveBeenCalled());
+  // ⚠️ e3e mutantı (onaysız yenileme) YAŞIYORDU: `waitFor(not.toHaveBeenCalled)` ilk denemede, onay sözü çözülmeden geçiyordu.
+  await waitFor(() => expect(mockConfirm).toHaveBeenCalledTimes(1));
+  await act(async () => {
+    await Promise.resolve(); // reddedilen onay sözü çözülsün — istek ancak bundan sonra gidebilirdi
+  });
+  expect(mockPost).not.toHaveBeenCalled();
+  expect(mockToast).not.toHaveBeenCalled();
   mockOnay = true;
   mockPost.mockResolvedValue(null);
   fireEvent.press(u.getByTestId("eslesme-kodu-yenile"));
