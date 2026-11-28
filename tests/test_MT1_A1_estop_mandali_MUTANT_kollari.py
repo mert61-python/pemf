@@ -132,3 +132,17 @@ def test_MT1_A1_kalicilik_BAGLI_DEGILKEN_diske_yaz_False_doner():
     estop_mandali.kalicilik_kapat()
     estop_mandali.mandalla("manual")
     assert estop_mandali.diske_yaz() is False
+
+
+def test_MT1_A1_YENI_mandal_onceki_oturum_bandini_KALDIRIR(tmp_path):
+    """`mandalla` `onceki_oturum = False` → `True` YAŞADI: bu oturumda basılan ACİL DURDUR arayüze "önceki oturumda ACİL DURDUR —
+    sıfırlanmadı" (Y46) diye giderdi. Önceki oturum mandalı yüklüyken yeni bir mandal da bandı bu oturumun mandalına çevirir."""
+    estop_mandali.mandalla("manual")
+    assert estop_mandali.durum()["oncekiOturum"] is False
+    estop_mandali.sifirla("test")
+    yol = tmp_path / "estop_mandali.json"
+    yol.write_text(json.dumps({"aktif": True, "neden": "manual"}), encoding="utf-8")
+    assert estop_mandali.kalicilik_kur(yol)["oncekiOturum"] is True
+    estop_mandali.mandalla("stm_disconnected")
+    d = estop_mandali.durum()
+    assert d["oncekiOturum"] is False and d["neden"] == "stm_disconnected"
