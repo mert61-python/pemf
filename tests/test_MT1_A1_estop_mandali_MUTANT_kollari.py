@@ -146,3 +146,13 @@ def test_MT1_A1_YENI_mandal_onceki_oturum_bandini_KALDIRIR(tmp_path):
     estop_mandali.mandalla("stm_disconnected")
     d = estop_mandali.durum()
     assert d["oncekiOturum"] is False and d["neden"] == "stm_disconnected"
+
+
+def test_MT1_A1_sifirla_onceki_oturum_isaretini_KALDIRIR(tmp_path):
+    """`sifirla` `onceki_oturum = False` → `True` YAŞADI: Sıfırla'dan sonra durum "önceki oturumdan kalan mandal" demeye devam ederdi."""
+    yol = tmp_path / "estop_mandali.json"
+    yol.write_text(json.dumps({"aktif": True, "neden": "manual"}), encoding="utf-8")
+    assert estop_mandali.kalicilik_kur(yol)["oncekiOturum"] is True
+    assert estop_mandali.sifirla("operator") is True
+    d = estop_mandali.durum()
+    assert d["aktif"] is False and d["oncekiOturum"] is False

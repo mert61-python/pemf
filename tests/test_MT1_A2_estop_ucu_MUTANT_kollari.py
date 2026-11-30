@@ -216,3 +216,90 @@ def test_MT1_A2_sifirla_denetim_izi_OPERATORU_kaydeder(ortam, monkeypatch):
     assert r.status_code == 200, r.text
     assert kayitlar and kayitlar[-1][0] == "estop_mandali_sifirlandi", kayitlar
     assert kayitlar[-1][1]["operator"] == "vet_ayse", kayitlar[-1]
+
+
+@pytest.mark.parametrize("aktif", [False, True])
+def test_KRITIK_MT1_A2_bostaki_acil_durdur_BITMIS_seansin_kaydina_DOKUNMAZ(ortam, monkeypatch, aktif):
+    """`if _was_active and _db_sid` → `or` YAŞADI. Seans bitince (`is_active=False`) `db_session_id` `_active_session`da KALIR
+    (bitiş yollarının çoğu yalnız bayrağı indirir) → mutantla boştayken basılan ACİL DURDUR bitmiş seansa "emergency_stop" olayı
+    yazar ve onu "acil-durdurma" nedeniyle YENİDEN kapatır (geçmiş / KPI bozulur). Karşıt: aktif seansta ikisi de yapılır."""
+    o = ortam
+    olaylar: list = []
+    kapanan: list = []
+
+    class _DB:
+        def record_session_event(self, sid, tur, payload=None, severity="info"):
+            olaylar.append((sid, tur))
+
+    monkeypatch.setattr(o.api, "_get_treatment_db", lambda: _DB())
+    monkeypatch.setattr(o.api, "_finalize_session_db", lambda sid, *a, **k: kapanan.append(sid) or 0)
+    with o.api._session_lock:
+        o.api._active_session.update(is_active=aktif, db_session_id=123, coil_ids=[1], started_epoch=1.0)
+    r = o.c.post("/api/hardware/emergency_stop")
+    assert r.status_code == 200, r.text
+    son = time.monotonic() + 3.0
+    while aktif and time.monotonic() < son and not kapanan:
+        time.sleep(0.02)
+    if aktif:
+        assert (123, "emergency_stop") in olaylar and kapanan == [123], (olaylar, kapanan)
+    else:
+        time.sleep(0.3)
+        assert (123, "emergency_stop") not in olaylar, f"bitmiş seansa acil durdurma olayı yazıldı: {olaylar}"
+        assert 123 not in kapanan, "bitmiş seans acil-durdurma nedeniyle YENİDEN kapatıldı"
+
+
+@pytest.mark.parametrize("puback", ["yeni", "hicbiri"])
+def test_MT1_A2_ESP_STOP_IKI_konuya_emergency_ile_gider_onay_YALNIZ_yayin_gidince_izlenir(ortam, monkeypatch, puback):
+    """ESP yolu (kodu korunur, Ö.4-Y7): STOP hem yeni (`pemf/coil/8/control`) hem eski (`pemf/esp32_8/command`) konuya
+    `emergency: True` ile gider (eskisinde `True` → `False` YAŞADI); yayınlardan BİRİ gittiyse onay izlenir ve yanıt `success`
+    (`ok or legacy_ok` → `and` / `not ok or …` YAŞADI); hiçbiri gitmezse izleme açılmaz, bekleyen onay kaydı silinir."""
+    o = ortam
+    yayinlar: list = []
+
+    def _yayin(konu, yuk):
+        yayinlar.append((konu, dict(yuk)))
+        return puback == "yeni" and konu.startswith("pemf/coil/")
+
+    monkeypatch.setattr(o.api, "_mqtt_publish", _yayin)
+    izlenen: list = []
+    monkeypatch.setattr(o.api, "_estop_ack_watch", lambda bobin, cid: izlenen.append((bobin, cid)))
+    r = o.c.post("/api/hardware/emergency_stop")
+    assert r.status_code == 200, r.text
+    stop = [(k, y) for k, y in yayinlar if y.get("command") == "stop"]
+    assert {k for k, _ in stop} == {"pemf/coil/8/control", "pemf/esp32_8/command"}, stop
+    assert all(y["emergency"] is True for _, y in stop), stop
+    son = time.monotonic() + 2.0
+    while puback == "yeni" and not izlenen and time.monotonic() < son:
+        time.sleep(0.01)
+    sonuc = {s["coilId"]: s["mqtt"] for s in r.json()["mqttResults"]}
+    if puback == "yeni":
+        assert [b for b, _ in izlenen] == [8], izlenen
+        assert sonuc[8] == "success"
+    else:
+        time.sleep(0.2)
+        assert izlenen == []
+        assert sonuc[8] != "success"
+        with o.api._pending_acks_lock:
+            assert not [c for c in o.api._pending_acks if str(c).startswith("estop_8_")], o.api._pending_acks
+
+
+def test_MT1_A2_acil_durdur_canli_durumda_SEKIZ_bobini_de_sifirlar(ortam):
+    """`for idx in range(8)` → `range(7)` YAŞADI: 8. bobin canlı durumda "çalışıyor / duty" kalır, ekran yanlış gösterirdi."""
+    from servers import live_state
+
+    o = ortam
+    with live_state._live_state_lock:
+        for c in (live_state._live_state["coils"][i] for i in range(8)):
+            c["running"] = True
+            c["dutyCycle"] = 40.0
+    r = o.c.post("/api/hardware/emergency_stop")
+    assert r.status_code == 200, r.text
+    with live_state._live_state_lock:
+        kalan = [
+            (c["id"], c["running"], c["dutyCycle"])
+            for c in (live_state._live_state["coils"][i] for i in range(8))
+            if c["running"] or c["dutyCycle"]
+        ]
+    assert kalan == [], f"acil durdurmadan sonra canlı durumda çalışan / duty'li bobin: {kalan}"
+    yayilan = {m["coilId"] for m in o.yayinlar if m.get("type") == "coil_status"}
+    assert yayilan >= set(range(1, 9)), yayilan

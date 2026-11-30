@@ -66,3 +66,22 @@ def test_MT1_B1_GECERSIZ_duty_ve_faz_SIFIRA_duser(gecersiz):
     assert L.normalize_duty_ratio(gecersiz) == 0.0
     assert L.normalize_ai_pro_duty_ratio(gecersiz) == 0.0
     assert L.normalize_phase_deg(gecersiz) == 0.0
+
+
+def test_MT1_B2_saniye_cinsinden_sure_tavani_9999_DAKIKA():
+    """`son_tarih_s = min(duration_seconds, DURATION_MAX_MINUTES * 60.0)` — 60 → 61 / 59 mutantları YAŞADI: saniyeyle verilen süre
+    protokolün 9999 dk tavanını aşamaz (599 940 sn) ve tavanın altındaki süre aynen kalır."""
+    from controllers.hardware_controller import surus_parametrelerini_hazirla
+
+    assert surus_parametrelerini_hazirla(100.0, 10.0, 0.0, 5, duration_seconds=10**9)["son_tarih_s"] == 9999 * 60.0
+    assert surus_parametrelerini_hazirla(100.0, 10.0, 0.0, 5, duration_seconds=599_939.0)["son_tarih_s"] == 599_939.0
+    assert surus_parametrelerini_hazirla(100.0, 10.0, 0.0, 5, duration_seconds=30)["son_tarih_s"] == 30.0
+
+
+@pytest.mark.parametrize("saniye,beklenen", [(1, 1.0), (0.5, 0.5), (-0.5, 5 * 60.0), (-1, 5 * 60.0)])
+def test_MT1_B2_saniye_suresi_YALNIZ_pozitifse_kullanilir(saniye, beklenen):
+    """`duration_seconds > 0` → `> 1` YAŞADI (1 sn ve altı süre yok sayılıp dakika süresine düşerdi) ve `> -1` YAŞADI (−0,5 sn
+    negatif son tarih olurdu → bobin anında süre dolmuş sayılır). Pozitif olmayan saniye dakika süresine (5 dk) düşer."""
+    from controllers.hardware_controller import surus_parametrelerini_hazirla
+
+    assert surus_parametrelerini_hazirla(100.0, 10.0, 0.0, 5, duration_seconds=saniye)["son_tarih_s"] == beklenen
