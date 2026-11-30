@@ -101,9 +101,9 @@ export function RecoveryCodeModal({ kip, onKapat, onDogrulandi }: {
                     <Text style={styles.ikincilText}>{t("bant.kurtarma.pdfKaydet")}</Text>
                   </TouchableOpacity>
                 </View>
-                {(kod.usbSuruculeri ?? []).length ? (
+                {kod.usbSuruculeri?.length ? (
                   <View style={styles.satirBtn}>
-                    {(kod.usbSuruculeri ?? []).map((s) => (
+                    {kod.usbSuruculeri.map((s) => (
                       <TouchableOpacity key={s} style={styles.ikincil} disabled={mesgul} accessibilityRole="button"
                         accessibilityLabel={t("bant.kurtarma.usbKaydet", { surucu: s })} onPress={() => void kaydet(s)}>
                         <Text style={styles.ikincilText}>{t("bant.kurtarma.usbKaydet", { surucu: s })}</Text>
