@@ -235,9 +235,9 @@ mod tests {
     use std::io::Write;
 
     pub(crate) fn zip_yaz(yol: &Path, girdiler: &[(&str, &[u8])]) {
-        if let Some(u) = yol.parent() {
-            fs::create_dir_all(u).unwrap();
-        }
+        // CY1 (istem 70): tek satır — GitHub'ın Rust kapsam eşlemesi `if let`in koşmayan örtük else kolunu kapanış `}` satırına
+        // bağlıyor (yerel araç zinciri bağlamıyor) → fark kapsamında açık test satırı (run 46486479757, taban production-hardening).
+        if let Some(u) = yol.parent() { fs::create_dir_all(u).unwrap(); }
         let mut w = zip::ZipWriter::new(fs::File::create(yol).unwrap());
         let o: zip::write::SimpleFileOptions =
             zip::write::FileOptions::default().compression_method(zip::CompressionMethod::Stored);
