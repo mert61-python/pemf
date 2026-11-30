@@ -7,6 +7,9 @@
   · gerekli iş hiç koşmadı / sürüyor / başarısız → DUR (iş adı + bağlantı)
   · yol süzgeçli iş (`kosulluysa_gerekli`) koştuysa yeşil olmalı; koşmadıysa engel değil
   · gece tam koşusunun (cron) son sonucu kırmızıysa UYARI (yayın commit'ine durum yazmaz — gerekli DEĞİL)
+  · CY2 c3 (Y353-8, sahip 30-11): gece iş akışı varsayılan dalda KAYITLI DEĞİLSE (GitHub 404) de UYARI — yayın DURMAZ. 404
+    gevşemesi YALNIZ gece sorgusu içindir; check-run sorgusunun 404'ü ve gecenin 404 DIŞI hataları fail-closed kalır.
+    Gece uyarıları TR + EN (yayın betiklerinin çıktısı).
 ÇIKIŞ: 0 = yeşil · 1 = DUR · 2 = durum OKUNAMADI (gh yok / oturum yok / ağ) — fail-closed, yayın yine DURUR.
 Kullanım: python scripts/ci_durum.py [--sha <commit>] [--depo <sahip/ad>]   (yayın betikleri: scripts/yayin_ci_kapisi.ps1)
 Testler için: --checks-json / --gece-json (gh yanıtının yerine dosya).
@@ -30,13 +33,19 @@ def sozlesme_oku(yol: Path = SOZLESME) -> dict:
     return json.loads(yol.read_text(encoding="utf-8"))
 
 
+class GhBulunamadi(RuntimeError):
+    """`gh api` HTTP 404 — istenen kaynak GitHub'da yok (ör. iş akışı dosyası varsayılan dalda kayıtlı değil)."""
+
+
 def _gh(args: list[str]) -> str:
     gh = shutil.which("gh")
     if not gh:
         raise RuntimeError("gh (GitHub CLI) bulunamadı — kurun ve `gh auth login` ile giriş yapın")
     r = subprocess.run([gh, *args], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     if r.returncode != 0:
-        raise RuntimeError(f"gh api düştü (çıkış {r.returncode}): {(r.stderr or r.stdout).strip()[:300]}")
+        hata = (r.stderr or r.stdout).strip()
+        sinif = GhBulunamadi if "HTTP 404" in hata else RuntimeError
+        raise sinif(f"gh api düştü (çıkış {r.returncode}): {hata[:300]}")
     return r.stdout
 
 
@@ -53,15 +62,22 @@ def check_runlari_getir(depo: str, sha: str) -> list[dict]:
     return [json.loads(s) for s in cikti.splitlines() if s.strip()]
 
 
+#: `gece_son_kosu` dönüşü: gece iş akışı varsayılan dalda kayıtlı değil (GitHub 404) — CY2 c3: UYARI, yayın durmaz.
+GECE_KAYITSIZ = "kayitsiz"
+
+
 def gece_son_kosu(depo: str, dosya: str) -> dict | None:
-    cikti = _gh(
-        [
-            "api",
-            f"repos/{depo}/actions/workflows/{dosya}/runs?per_page=1&status=completed",
-            "--jq",
-            ".workflow_runs[0] | {conclusion, html_url, head_sha, created_at}",
-        ]
-    )
+    try:
+        cikti = _gh(
+            [
+                "api",
+                f"repos/{depo}/actions/workflows/{dosya}/runs?per_page=1&status=completed",
+                "--jq",
+                ".workflow_runs[0] | {conclusion, html_url, head_sha, created_at}",
+            ]
+        )
+    except GhBulunamadi:
+        return {"durum": GECE_KAYITSIZ, "dosya": dosya}
     s = cikti.strip()
     return json.loads(s) if s and s != "null" else None
 
@@ -94,7 +110,10 @@ def degerlendir(sozlesme: dict, kosular: list[dict], gece: dict | None) -> tuple
     for g in sozlesme.get("kosulluysa_gerekli", []):
         k = son.get(g["ad"])
         if k is None:
-            uyari.append(f"'{g['ad']}' bu commit'te koşmadı (yol süzgeci — alan değişmedi)")
+            uyari.append(
+                f"'{g['ad']}' bu commit'te koşmadı (yol süzgeci — alan değişmedi) / "
+                f"WARNING: '{g['ad']}' did not run for this commit (path filter — area unchanged)"
+            )
         elif k.get("status") != "completed":
             dur.append(f"iş SÜRÜYOR: '{g['ad']}' — bitmesini bekleyin: {k.get('html_url', '')}")
         elif k.get("conclusion") not in YESIL:
@@ -102,11 +121,20 @@ def degerlendir(sozlesme: dict, kosular: list[dict], gece: dict | None) -> tuple
         else:
             yesil.append(g["ad"])
     if gece is None:
-        uyari.append("gece tam koşusu (gece.yml) henüz hiç bitmedi — sonucu bilinmiyor")
+        uyari.append(
+            "gece tam koşusu (gece.yml) henüz hiç bitmedi — sonucu bilinmiyor / "
+            "WARNING: the nightly full run (gece.yml) has never finished — result unknown"
+        )
+    elif gece.get("durum") == GECE_KAYITSIZ:
+        uyari.append(
+            f"gece iş akışı ({gece.get('dosya', 'gece.yml')}) varsayılan dalda KAYITLI DEĞİL (GitHub 404) — gece sonucu "
+            "bilinmiyor; yayını durdurmaz / WARNING: the nightly workflow is not registered on the default branch "
+            "(GitHub 404) — nightly result unknown; the release is not blocked"
+        )
     elif gece.get("conclusion") not in YESIL:
         uyari.append(
             f"GECE tam koşusu KIRMIZI ({gece.get('conclusion')}, {gece.get('created_at', '')}) — yayını durdurmaz ama "
-            f"bakın: {gece.get('html_url', '')}"
+            f"bakın / WARNING: the nightly full run FAILED — the release is not blocked, but check: {gece.get('html_url', '')}"
         )
     return dur, uyari, yesil
 
