@@ -10,9 +10,9 @@
    "olcu": "apps/ui jest --coverage (global)",
    "satir": 100.0,
    "deyim": 99.3,
-   "dal": 94.4,
+   "dal": 94.46,
    "islev": 100.0,
-   "kaynak": "CT1 (27-11) @ 78685622 + backendKonumu.CT1 testi — CI eşi Node 22 tam jest: satır 9199 / 9199 · deyim 11084 / 11162 · dal 10377 / 10992 · işlev 2295 / 2295 (önceki YGK 21-11 @ b42bac89)"
+   "kaynak": "CT1 (27-11) @ 78685622 + backendKonumu.CT1 testi — CI eşi Node 22 tam jest: satır 9199 / 9199 · deyim 11084 / 11162 · dal 10377 / 10992 · işlev 2295 / 2295 (önceki YGK 21-11 @ b42bac89) · CY1 d (30-11, istem 70): dal 94,40 → 94,46 = GitHub (run 46486479757 frontend, eser istemci-jest-kapsam: 10 426 / 11 036 = %94,47) ile yerel CI eşinin (558 süit / 4 240 test: 10 429 / 11 040 = %94,4656) DÜŞÜĞÜ (aşağı yuvarlandı); RecoveryCodeModal düzeltmesinden (8961fb93) sonra iki ölçüm aynı ağaçta birebir"
   },
   "site_vitest": {
    "olcu": "apps/web vitest --coverage (v8)",
