@@ -550,11 +550,11 @@ mod tests {
         // sıkılaştırılırsa bu test önce KIRILIR, kullanıcı değil.
         for (key, pkg) in m.runtimes.iter().chain(m.models.iter()) {
             crate::net::validate_download_source(&pkg.url)
-                .unwrap_or_else(|e| panic!("YAYINDAKI '{key}' url'i kaynak-pinlemesini GECMIYOR: {} → {e}", pkg.url));
+                .expect(&format!("YAYINDAKI '{key}' url'i kaynak-pinlemesini GECMIYOR: {}", pkg.url));
         }
         if let Some(iu) = l.installer_url.as_deref().filter(|u| !u.is_empty()) {
             crate::net::validate_download_source(iu)
-                .unwrap_or_else(|e| panic!("YAYINDAKI launcher installer_url pinlemeyi GECMIYOR: {iu} → {e}"));
+                .expect(&format!("YAYINDAKI launcher installer_url pinlemeyi GECMIYOR: {iu}"));
         }
     }
 

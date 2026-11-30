@@ -1288,6 +1288,17 @@ mod tests {
 
     use super::*;
 
+    /// CY2 (istem 70): pencereden BÜYÜK günlüğün son pencerede hiç satır sonu yoksa ilk (yarım) satır atılamaz — pencere olduğu gibi
+    /// okunur (else'siz `if let`in örtük kolu); son satırlar yine gelir, panik yok.
+    #[test]
+    fn cy2_gunluk_kuyrugu_satir_sonsuz_buyuk_dosyada_pencereyi_AYNEN_okur() {
+        let d = tempfile::tempdir().unwrap();
+        let yol = d.path().join("backend.log");
+        std::fs::write(&yol, vec![b'y'; 70 * 1024]).unwrap();
+        let metin = read_log_tail(&yol, 3);
+        assert!(metin.contains("yyyy"), "pencere okunmadı: {}", &metin[..metin.len().min(200)]);
+    }
+
     #[test]
     fn bos_port_bulunur() {
         let port = find_free_port(48000, 50).unwrap();
@@ -1517,9 +1528,8 @@ mod tests {
                 let Ok(mut c) = c else { continue };
                 use std::io::Read;
                 let mut buf = [0u8; 512];
-                if c.read(&mut buf).unwrap_or(0) > 0 {
-                    s2.fetch_add(1, Ordering::SeqCst);
-                }
+                // CY2 (istem 70): tek satır — GitHub derleyicisi else'siz `if`in örtük kolunu kapanış satırına bağlar.
+                if c.read(&mut buf).unwrap_or(0) > 0 { s2.fetch_add(1, Ordering::SeqCst); }
                 tut.push(c);
             }
         });

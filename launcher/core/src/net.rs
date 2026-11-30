@@ -755,13 +755,8 @@ mod tests {
         // HTTP 404 / pin reddi tekrarda AYNI sonucu verir; denemek kullanıcıyı bekletir.
         let mut sayac = 0;
         let mut bekleme = 0;
-        let r = denemeli_cek(
-            || {
-                sayac += 1;
-                Err(NetError::HttpStatus { status: 404, url: "https://x/y".into() })
-            },
-            |_| bekleme += 1,
-        );
+        // CY2: tek satır — beklemeyi sayan kapanım (çağrılmaması iddianın kendisi) çağrının satırında.
+        let r = denemeli_cek(|| { sayac += 1; Err(NetError::HttpStatus { status: 404, url: "https://x/y".into() }) }, |_| bekleme += 1);
         assert!(r.is_err());
         assert_eq!(sayac, 1, "kalıcı hata {sayac} kez denendi — 1 olmalı");
         assert_eq!(bekleme, 0, "kalıcı hatada BEKLENMEMELİ");
@@ -772,13 +767,7 @@ mod tests {
         // Deterministik politika iptali (bkz. NetError::PolicyLimit, 2026-08-04 P2).
         let mut sayac = 0;
         let mut bekleme = 0;
-        let r = denemeli_cek(
-            || {
-                sayac += 1;
-                Err(NetError::PolicyLimit("boyut tavanı".into()))
-            },
-            |_| bekleme += 1,
-        );
+        let r = denemeli_cek(|| { sayac += 1; Err(NetError::PolicyLimit("boyut tavanı".into())) }, |_| bekleme += 1);
         assert!(r.is_err());
         assert_eq!(sayac, 1);
         assert_eq!(bekleme, 0, "politika sınırında BEKLENMEMELİ");
@@ -1400,8 +1389,7 @@ mod tests {
         assert!(ilerleme.is_empty());
         // Kaynak URL pini: yabancı kaynak hiç İSTENMEZ
         let t2 = SahteTasiyici::default();
-        let mut cb = |_, _| {};
-        let r2 = download_to_file_ile(&t2, UZUN, "https://evil.example.com/base.zip", &dest, 1, SHA, &mut cb, &devam);
+        let r2 = download_to_file_ile(&t2, UZUN, "https://evil.example.com/base.zip", &dest, 1, SHA, &mut |_, _| {}, &devam);
         assert!(r2.is_err() && t2.istekler().is_empty(), "pinsiz kaynak için istek yapıldı");
     }
 
@@ -1608,8 +1596,7 @@ mod tests {
         assert!(matches!(fetch_string_pinned("https://evil.example.com/m.json"), Err(NetError::HostNotAllowed(_))));
         assert!(matches!(fetch_string_pinned_budgeted("https://evil.example.com/m.json"), Err(NetError::HostNotAllowed(_))));
         let d = tempfile::tempdir().unwrap();
-        let mut cb = |_, _| {};
-        let r = download_to_file(KAYNAK, &d.path().join("base.zip"), 1, SHA, &mut cb, &|| Control::Cancel);
+        let r = download_to_file(KAYNAK, &d.path().join("base.zip"), 1, SHA, &mut |_, _| {}, &|| Control::Cancel);
         assert!(matches!(r, Err(NetError::Cancelled)));
     }
 }

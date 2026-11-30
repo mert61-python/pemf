@@ -191,6 +191,17 @@ pub fn katalog(d: Dil) -> &'static HashMap<String, String> {
 mod tests {
     use super::*;
 
+    /// CY2 (istem 70) · GitHub derleyicisi else'siz `if let`in örtük kolunu ayrı sayar: bozuk katalog → BOŞ; dize olmayan değer (sayı / dizi /
+    /// null) atlanır; ortamda ne makine kökü ne APPDATA varsa dil dosyası adayı YOK.
+    #[test]
+    fn cy2_bozuk_katalog_bos_dize_olmayan_ATLANIR_ortamsiz_aday_YOK() {
+        assert!(katalog_ayristir("{bozuk").is_empty());
+        let m = katalog_ayristir(r#"{"a": {"b": "metin", "c": 3, "d": [1]}, "e": null}"#);
+        assert_eq!(m.len(), 1, "{m:?}");
+        assert_eq!(m.get("a.b").map(String::as_str), Some("metin"));
+        assert!(uygulama_dili_dosyalari(|_| None).is_empty());
+    }
+
     #[test]
     fn yerel_kod_tr_ile_baslarsa_tr_degilse_en() {
         assert_eq!(dile_indirge("tr"), Dil::Tr);

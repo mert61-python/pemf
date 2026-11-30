@@ -167,6 +167,23 @@ pub fn olu_onbellek_temizle(cache: &Path, korunacak: &[String]) -> u64 {
 mod tests {
     use super::*;
 
+    /// CY2 (istem 70): SİLİNEMEYEN ölü önbellek dosyası (başka bir süreç paylaşımsız açık tutuyor — Windows'ta silme reddedilir)
+    /// temizlenmiş SAYILMAZ, yerinde kalır (else'siz `if`in örtük kolu).
+    #[cfg(windows)]
+    #[test]
+    fn cy2_silinemeyen_olu_dosya_SAYILMAZ() {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        let d = tempfile::tempdir().unwrap();
+        let kilitli = d.path().join("eski_kilitli.zip");
+        std::fs::write(&kilitli, b"12345").unwrap();
+        let tutamac = std::fs::OpenOptions::new().read(true).share_mode(0).open(&kilitli).unwrap();
+        let silinen = olu_onbellek_temizle(d.path(), &["gecerli.zip".to_string()]);
+        let kaldi = kilitli.exists();
+        drop(tutamac);
+        assert_eq!(silinen, 0, "silinemeyen dosya silinmiş sayıldı");
+        assert!(kaldi);
+    }
+
     #[test]
     fn bos_alan_gercek_bir_deger_doner() {
         let d = tempfile::tempdir().unwrap();

@@ -2061,6 +2061,10 @@ mod tests {
     use super::*;
     use std::io::Write;
 
+    /// Olayları yok sayan ilerleme alıcısı — CY2 (istem 70): `let mut on = |_: Progress| {};` satırı GitHub'ın derleyicisinde (rustc 1.100)
+    /// AÇIK satır sayılıyordu (kapanım gövdesi hiç çağrılmıyor); tek tanım, `kp2_testleri::cy2_kurulum_*` gerçekten çağırır.
+    pub(super) fn sessiz(_: Progress) {}
+
     /// D5.52 (b) · C12: açılım (parçalardan biri) DÜŞERSE profilin model sha kaydı BOŞ kalır (onarımdaki eski doğru sha
     /// "güncel" diye kalmaz) ve profil "kurulu" İŞARETLENMEZ. Açılım enjekte — gerçek `installed_packages.json`.
     fn model_acilimi_kos(dusen_parca: Option<usize>) -> (bool, Option<String>, bool, usize) {
@@ -2203,7 +2207,7 @@ mod tests {
         let cache = dir.path();
         fs::File::create(cache.join("x.zip")).unwrap().write_all(b"BOZUK").unwrap();
 
-        let mut on = |_: Progress| {};
+        let mut on = sessiz;
         // Dosya bozuk → önbellek reddedilir → indirmeye gider → ağ yok/host testte
         // erişilemez olduğu için hata döner. Önemli olan: "Cached" DEMEDİ.
         let err = ensure_package(
@@ -2220,7 +2224,7 @@ mod tests {
     #[test]
     fn pinlenmemis_host_indirmeden_once_reddedilir() {
         let dir = tempfile::tempdir().unwrap();
-        let mut on = |_: Progress| {};
+        let mut on = sessiz;
         let err = ensure_package(
             &pkg("https://evil.example/x.zip", ABC_SHA),
             dir.path(),
@@ -2238,7 +2242,7 @@ mod tests {
             r#"{{"version":"1.8.0","profiles":{{"vet":{{"url":"https://github.com/a/vet.zip","sha256":"{ABC_SHA}"}}}}}}"#
         );
         let dir = tempfile::tempdir().unwrap();
-        let mut on = |_: Progress| {};
+        let mut on = sessiz;
         let err = install_and_launch(&raw, "vet", dir.path(), &mut on).unwrap_err();
         assert!(matches!(
             err,
@@ -2298,7 +2302,7 @@ mod tests {
         }
 
         let mut butce = 0u64;
-        let mut on = |_: Progress| {};
+        let mut on = sessiz;
         let yedek_alindi =
             app_katmanini_degistir(&zip_yolu, root, &mut butce, &mut on, &|| net::Control::Continue).unwrap();
 
@@ -2492,7 +2496,7 @@ mod tests {
         fs::create_dir_all(install::models_dir(root).join("ai_hub")).unwrap();
         fs::write(install::installed_profiles_path(root), "{bozuk").unwrap();
 
-        let mut on = |_: Progress| {};
+        let mut on = sessiz;
         let err = repair("{}", root, &mut on, &|| net::Control::Continue).unwrap_err();
         assert!(
             matches!(err, FlowError::ProfileRecordUnreadable),
@@ -2703,10 +2707,8 @@ mod tests {
             plat = crate::platform::current(), sha = sha);
 
         let mut olaylar: Vec<String> = Vec::new();
-        let mut on = |p: Progress| {
-            if let Progress::Downloading { .. } = p { olaylar.push("indirme".into()); }
-        };
-        let r = prefetch_updates(&man, root, &mut on, &|| net::Control::Continue);
+        // CY2: gözlemci çağrının satırında (GitHub'ın Rust kapsam eşlemesi çağrılmayan kapanım TANIMI satırını açık sayar).
+        let r = prefetch_updates(&man, root, &mut |p: Progress| if let Progress::Downloading { .. } = p { olaylar.push("indirme".into()) }, &|| net::Control::Continue);
 
         // ⚠️ Yalnız `is_err()` YETMEZ: kapi kaldirilsa bile `ensure_package` erisilemez host'a
         // gidip HATA doner — test ikisini ayirt edemez (mutasyon turu 2026-08-16 bunu gosterdi).
@@ -2745,7 +2747,7 @@ mod tests {
             kind: "zip".into(),
         };
         let gerekli = vec![(&pkg, "base".to_string())];
-        let mut on = |_: Progress| {};
+        let mut on = sessiz;
 
         assert!(
             disk_kapisi(&gerekli, d.path(), &cache, &mut on, false, &[], &[]).is_ok(),
@@ -2813,7 +2815,7 @@ mod tests {
                     r#""size":9000000000000,"kind":"zip"}}}},"models":{{}}}}"#),
             plat = crate::platform::current(), sha = "a".repeat(64));
 
-        let mut on = |_: Progress| {};
+        let mut on = sessiz;
         // Kurulum disk hatasıyla düşecek — ama temizlik ONDAN ÖNCE yapılmış olmalı.
         let _ = install_profiles(&man, &[], root, &mut on, &|| net::Control::Continue);
         assert!(!eski.exists(), "olu onbellek temizlenmedi — LattePanda'da disk dolar");
@@ -2846,7 +2848,7 @@ mod tests {
                     r#""size":1,"kind":"zip"}}}}}}"#),
             plat = crate::platform::current(), sha = "a".repeat(64));
 
-        let mut on = |_: Progress| {};
+        let mut on = sessiz;
         // İmkânsız boyut → akış disk kapısında durur; temizlik ondan ÖNCE koşmuştur.
         let _ = install_profiles(&man, &[], root, &mut on, &|| net::Control::Continue);
 
@@ -2885,7 +2887,7 @@ mod tests {
                     r#""models":{{}}}}"#),
             plat = crate::platform::current(), d_sha = deps_sha, a_sha = app_sha);
 
-        let mut on = |_: Progress| {};
+        let mut on = sessiz;
         // İndirme pinlenmemiş host'ta düşer — temizlik ondan ÖNCE koşmuştur.
         let _ = update_installed(&man, root, &mut on, &|| net::Control::Continue);
 
@@ -2922,7 +2924,7 @@ mod tests {
                     r#""models":{{}}}}"#),
             plat = crate::platform::current(), d_sha = deps_sha, a_sha = app_sha);
 
-        let mut on = |_: Progress| {};
+        let mut on = sessiz;
         let _ = prefetch_updates(&man, root, &mut on, &|| net::Control::Continue);
 
         assert!(deps.exists(),
@@ -2946,7 +2948,7 @@ mod tests {
     #[test]
     fn onarim_model_yokken_normal_akista_kalir() {
         let dir = tempfile::tempdir().unwrap();
-        let mut on = |_: Progress| {};
+        let mut on = sessiz;
         let err = repair("{}", dir.path(), &mut on, &|| net::Control::Continue).unwrap_err();
         assert!(
             !matches!(err, FlowError::ProfileRecordUnreadable),
@@ -3483,7 +3485,7 @@ mod tests {
 
         // ── app katmanını değiştir (yedekle + aç) ────────────────────────────────────────────
         let mut butce = 0u64;
-        let mut on = |_: Progress| {};
+        let mut on = sessiz;
         let yedek_alindi =
             app_katmanini_degistir(&zip_yolu, root, &mut butce, &mut on, &|| net::Control::Continue).unwrap();
         assert!(yedek_alindi, "kok listesi DOLUYKEN yedek alinmadi — geri alma yolu olur");
@@ -4562,5 +4564,106 @@ mod kp2_testleri {
         let pkg = crate::Package { url: "https://evil.example.com/base.zip".into(), sha256: "0".repeat(64), size: 1, kind: "zip".into() };
         let r = ensure_package(&pkg, d.path(), "base", &mut |_| {}, &|| net::Control::Continue);
         assert!(matches!(r, Err(FlowError::Net(net::NetError::HostNotAllowed(_)))), "{r:?}");
+    }
+
+    /// CY2 (istem 70) · GitHub derleyicisi (rustc 1.100) else'siz `if let`in örtük kolunu ayrı sayar: planda base istenir ama manifestte bu
+    /// platformun runtime'ı YOK → base listeye girmez; planlı / KURULU profil manifestte yoksa sessizce atlanır (ötekiler kalır).
+    #[test]
+    fn cy2_plan_ve_cihaz_paketleri_MANIFESTTE_OLMAYANI_atlar() {
+        let pk = |ad: &str| Pk { url: format!("https://example.invalid/{ad}"), sha: "a".repeat(64), boyut: 1 };
+        let m = Manifest::parse(&man(None, None, &[("vet", &pk("vet.zip"))], &[])).unwrap();
+        let plan = UpdatePlan { base: true, profiles: vec!["vet".to_string(), "yok".to_string()], ..Default::default() };
+        let etiketler: Vec<String> = plan_paketleri(&m, &plan).into_iter().map(|(_, e)| e).collect();
+        assert_eq!(etiketler, vec!["vet".to_string()], "runtime'sız manifestte base ya da manifestte olmayan profil plana girdi");
+        let d = tempfile::tempdir().unwrap();
+        fs::write(install::installed_profiles_path(d.path()), r#"["yok","vet"]"#).unwrap();
+        let adlar = cihazin_guncel_paket_adlari(&m, d.path(), &d.path().join("cache"));
+        assert_eq!(adlar.len(), 1, "kurulu ama manifestte olmayan profil korunan paketlere girdi: {adlar:?}");
+    }
+
+    /// CY2 (istem 70): manifestte OLMAYAN profil istenirse kurulum İNDİRMEDEN durur (`?` hata kolu) — ilk olay manifest okundu bildirimi.
+    #[test]
+    fn cy2_kurulum_MANIFESTTE_OLMAYAN_profilde_indirmeden_DURUR() {
+        let pk = |ad: &str| Pk { url: format!("https://example.invalid/{ad}"), sha: "a".repeat(64), boyut: 1 };
+        let man_ham = man(Some(&pk("base.zip")), None, &[("vet", &pk("vet.zip"))], &[]);
+        let d = tempfile::tempdir().unwrap();
+        let mut on = super::tests::sessiz;
+        let r = install_profiles(&man_ham, &["vet".to_string(), "yok".to_string()], d.path(), &mut on, &|| net::Control::Continue);
+        assert!(r.is_err(), "manifestte olmayan profil kabul edildi");
+        assert!(!install::cache_dir(d.path()).exists() || fs::read_dir(install::cache_dir(d.path())).unwrap().next().is_none(), "indirme başladı");
+    }
+
+    /// CY2 (istem 70): yalnız İNDİRME (kurulum yok) — önbellekte HAZIR paket açılacaklara sayılmaz (else'siz `if`in örtük kolu).
+    #[test]
+    fn cy2_disk_kapisi_yalniz_indirmede_HAZIR_paket_acilacaklara_SAYILMAZ() {
+        let d = tempfile::tempdir().unwrap();
+        let cache = d.path().join("cache");
+        fs::create_dir_all(&cache).unwrap();
+        let pkg = crate::Package { url: "https://example.invalid/vet.zip".into(), sha256: "a".repeat(64), size: 10, kind: "zip".into() };
+        fs::write(cache_path_for(&pkg, &cache, "vet"), vec![0u8; 10]).unwrap();
+        let gerekli = vec![(&pkg, "vet".to_string())];
+        // hazır paket yalnız indirmede 0 bayt ister → 1 bayt boş alan YETER (açılacaklara sayılsaydı 2× isterdi)
+        let r = disk_kapisi_ile(&gerekli, d.path(), &cache, &mut |_| {}, false, &[], &[], &|_| Some(1));
+        assert!(r.is_ok(), "{r:?}");
+    }
+
+    /// CY2 (istem 70): hotspot görevi — profil hotspot İSTİYORSA `-Kaldir` VERİLMEZ; başlatma BAŞARILIYSA günlük açılmaz; hata olup günlük
+    /// yolu yoksa / ebeveynsiz / açılamazsa sessizce geçilir (panik yok). Kapatma: betik + vet + başlatma başarılı → günlük yok.
+    #[cfg(windows)]
+    #[test]
+    fn cy2_hotspot_gorevi_GEREKLIYKEN_Kaldir_yok_basarida_gunluk_yok_gunluk_yolu_bozuksa_sessiz() {
+        let d = tempfile::tempdir().unwrap();
+        let kok = d.path().join("kok");
+        let arka = install::runtime_dir(&kok).join("PEMF_Backend");
+        fs::create_dir_all(&arka).unwrap();
+        fs::write(arka.join("install_hotspot_task.ps1"), "# sahte").unwrap();
+        fs::write(arka.join("start_hotspot.ps1"), "# sahte").unwrap();
+        fs::write(install::installed_profiles_path(&kok), r#"["vet"]"#).unwrap();
+        let gunluk = d.path().join("hotspot.log");
+        let mut args: Vec<std::ffi::OsString> = Vec::new();
+        hotspot_gorevini_esitle_ile(&kok, Some(&gunluk), |c| { args = c.get_args().map(|a| a.to_owned()).collect(); Ok(()) });
+        assert!(args.iter().any(|a| a == "-File") && !args.iter().any(|a| a == "-Kaldir"), "vet kurulumunda görev kaldırıldı: {args:?}");
+        assert!(!gunluk.exists(), "başarılı başlatmada günlük yazıldı");
+        hotspot_gorevini_esitle_ile(&kok, None, |_| Err(std::io::Error::other("gunluksuz")));
+        hotspot_gorevini_esitle_ile(&kok, Some(Path::new("")), |_| Err(std::io::Error::other("ebeveynsiz")));
+        let dizin = d.path().join("gunluk_bir_dizin");
+        fs::create_dir_all(&dizin).unwrap();
+        hotspot_gorevini_esitle_ile(&kok, Some(&dizin), |_| Err(std::io::Error::other("acilamaz")));
+        assert!(dizin.is_dir(), "dizin olan günlük yolu bozuldu");
+        let mut cagrildi = false;
+        hotspot_kapat_ile(&kok, |_: &str| None::<String>, Some(&gunluk), |_| { cagrildi = true; Ok(()) });
+        assert!(cagrildi && !gunluk.exists(), "kapatma çağrılmadı ya da başarıda günlük yazıldı");
+        hotspot_kapat_ile(&kok, |_: &str| None::<String>, None, |_| Err(std::io::Error::other("gunluksuz kapatma")));
+    }
+
+    /// CY2 (istem 70): tam takas geri alması — canlı runtime YOKKEN eski sürüm doğrudan geri konur (kenara alma adımı atlanır).
+    #[test]
+    fn cy2_tam_takas_geri_almasi_canli_runtime_YOKKEN_eskiyi_koyar() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().join("kok");
+        let eski = install::runtime_old_dir(&root).join("PEMF_Backend");
+        fs::create_dir_all(&eski).unwrap();
+        fs::write(eski.join("x.txt"), b"ESKI").unwrap();
+        guncellemeyi_geri_al(&root, &GeriAlmaBilgisi { tam_takas: true, ..Default::default() }).unwrap();
+        assert_eq!(fs::read(install::runtime_dir(&root).join("PEMF_Backend").join("x.txt")).unwrap(), b"ESKI");
+        assert!(!install::runtime_old_dir(&root).exists() && !root.join("runtime.bozuk").exists());
+    }
+
+    /// CY2 (istem 70): eski→canlı taşıması DÜŞERSE (eski ağaçta paylaşımsız açık tutamaç — saha: AV / kilitli dosya) ve kenara
+    /// alınmış ağaç YOKSA geri konacak bir şey yoktur → hata AYNEN döner, eski sürüm yerinde kalır.
+    #[cfg(windows)]
+    #[test]
+    fn cy2_tam_takas_geri_almasi_tasima_DUSERSE_kenarda_agac_yoksa_HATA_aynen() {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().join("kok");
+        let dosya = install::runtime_old_dir(&root).join("kilitli.bin");
+        fs::create_dir_all(dosya.parent().unwrap()).unwrap();
+        fs::write(&dosya, b"ESKI").unwrap();
+        let tutamac = fs::OpenOptions::new().read(true).share_mode(0).open(&dosya).unwrap();
+        let r = guncellemeyi_geri_al(&root, &GeriAlmaBilgisi { tam_takas: true, ..Default::default() });
+        drop(tutamac);
+        assert!(r.is_err(), "kilitli eski sürüm taşınamadığı halde Ok döndü");
+        assert!(!install::runtime_dir(&root).exists() && install::runtime_old_dir(&root).is_dir());
     }
 }

@@ -598,10 +598,7 @@ mod tests {
                     o.push(k[i]);
                     i += 1;
                 }
-                if i < k.len() {
-                    o.push('"');
-                    i += 1;
-                }
+                if i < k.len() { o.push('"'); i += 1; } // CY2: tek satır (GitHub derleyicisi else'siz `if`in örtük kolu)
             } else if c == '\'' && (s == Some('\\') || k.get(i + 2) == Some(&'\'')) {
                 // karakter sabiti ('x', '\n', '\u…'); yaşam süresi ('a) olduğu gibi geçer
                 let bas = if s == Some('\\') { i + 3 } else { i + 2 };
@@ -978,7 +975,7 @@ mod tests {
             let alan = |on: &str| -> Vec<String> {
                 out.lines()
                     .find_map(|l| l.strip_prefix(on))
-                    .unwrap_or_else(|| panic!("aparat {on} satırı yok:\n{out}"))
+                    .expect(&format!("aparat {on} satırı yok:\n{out}"))
                     .split(';')
                     .filter(|t| !t.trim().is_empty())
                     .map(|t| t.trim().to_string())

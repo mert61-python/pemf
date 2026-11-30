@@ -301,6 +301,19 @@ fn unprotect(_blob: &[u8]) -> Option<Vec<u8>> {
 mod tests {
     use super::*;
 
+    /// CY2 (istem 70): sınırı aşan günlüğün tutulan yarısında HİÇ satır sonu yoksa (tek dev satır) kesilen parça olduğu gibi kalır, yeni
+    /// satır eklenir ve dosya sınırın altına iner (else'siz `if let`in örtük kolu).
+    #[test]
+    fn cy2_oturum_gunlugu_satir_sonsuz_dev_satirda_da_SINIRLI() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(d.path()).unwrap();
+        std::fs::write(oturum_gunlugu_path(d.path()), vec![b'x'; OTURUM_GUNLUGU_AZAMI + 10]).unwrap();
+        oturum_gunlugune_yaz(d.path(), "yeni olay");
+        let icerik = std::fs::read_to_string(oturum_gunlugu_path(d.path())).unwrap();
+        assert!(icerik.len() < OTURUM_GUNLUGU_AZAMI, "günlük sınırlanmadı: {}", icerik.len());
+        assert!(icerik.starts_with('x') && icerik.trim_end().ends_with("yeni olay"));
+    }
+
     fn ornek() -> Session {
         Session {
             access_token: "eyJACCESS".into(),

@@ -2880,9 +2880,7 @@ mod tests {
                 S::Str => {
                     out.push(c);
                     if c == '\\' {
-                        if let Some(n) = ch.next() {
-                            out.push(n);
-                        }
+                        if let Some(n) = ch.next() { out.push(n); } // CY2: tek satır (rustc 1.100 örtük else kolu)
                     } else if c == '"' {
                         s = S::Kod;
                     }
@@ -4678,9 +4676,7 @@ Connection: close
         let artakalan_aninda_canli = Arc::new(Mutex::new(None::<bool>));
         let (ad_g, a_g, kok_g) = (ad.clone(), artakalan_aninda_canli.clone(), kok.clone());
         backend::test_kancasi::gozlemci_kur(Some(Box::new(move |k: &std::path::Path| {
-            if k == kok_g {
-                *a_g.lock().unwrap() = Some(kp5_cocuk_canli_mi(&ad_g, pid));
-            }
+            if k == kok_g { *a_g.lock().unwrap() = Some(kp5_cocuk_canli_mi(&ad_g, pid)); } // CY2: tek satır
         })));
         let t0 = std::time::Instant::now();
         stop_backend_for_teardown(Some((cocuk, port)), &kok, Arc::new(Mutex::new(None)));
@@ -4767,9 +4763,7 @@ Connection: close
             if k == kok_g {
                 *a_g.lock().unwrap() = Some(kp5_cocuk_canli_mi(&ad_g, pid));
                 kapat_g.store(true, Ordering::SeqCst);
-                if let Some(h) = sunucu_g.lock().unwrap().take() {
-                    let _ = h.join();
-                }
+                if let Some(h) = sunucu_g.lock().unwrap().take() { let _ = h.join(); } // CY2: tek satır
             }
         })));
         let t0 = std::time::Instant::now();
@@ -4895,9 +4889,7 @@ Connection: close
         let aninda = Arc::new(Mutex::new(None::<bool>));
         let (ad_g, a_g, kok_g) = (ad.clone(), aninda.clone(), kok.clone());
         backend::test_kancasi::gozlemci_kur(Some(Box::new(move |k: &std::path::Path| {
-            if k == kok_g {
-                *a_g.lock().unwrap() = Some(kp5_cocuk_canli_mi(&ad_g, pid));
-            }
+            if k == kok_g { *a_g.lock().unwrap() = Some(kp5_cocuk_canli_mi(&ad_g, pid)); } // CY2: tek satır
         })));
         let state = AppState::default();
         *state.proc.lock().unwrap() = Some((cocuk, port));
@@ -5167,10 +5159,7 @@ Connection: close
         };
         assert_eq!(o.izler(), vec!["giris:vet@klinik.tr:1".to_string(), "hedef:izlenen=Some(4321)".into()], "hedefe izlenen port gitmedi / devir yapıldı");
         assert!(secret_store::load(&kok).is_none(), "hatırla işaretsizken önceki kayıt kaldı");
-        if let Some((mut c, _)) = state.proc.lock().unwrap().take() {
-            let _ = c.kill();
-            let _ = c.wait();
-        }
+        if let Some((mut c, _)) = state.proc.lock().unwrap().take() { let _ = c.kill(); let _ = c.wait(); } // CY2: tek satır
         let state = AppState::default();
         let o = Kp6Ortam { hedef: Some(KP6_PORT), ..Default::default() };
         *o.giris.lock().unwrap() = Some(Err(auth::AuthError::BadCredentials));
@@ -5389,11 +5378,8 @@ Connection: close
         let artakalan_ani: Arc<Mutex<Option<(bool, bool, bool)>>> = Arc::new(Mutex::new(None));
         let (ad_g, a_g, kok_g) = (ad.clone(), artakalan_ani.clone(), kok.clone());
         backend::test_kancasi::gozlemci_kur(Some(Box::new(move |k: &std::path::Path| {
-            if k == kok_g {
-                let eski_yerinde = install::runtime_old_dir(&kok_g).is_dir();
-                let sayac_yok = install::read_runtime_attempt(&kok_g).is_none();
-                *a_g.lock().unwrap() = Some((kp5_cocuk_canli_mi(&ad_g, pid), eski_yerinde, sayac_yok));
-            }
+            // CY2: tek satır (rustc 1.100 örtük else kolu kapanış satırında açık sayılıyordu)
+            if k == kok_g { *a_g.lock().unwrap() = Some((kp5_cocuk_canli_mi(&ad_g, pid), install::runtime_old_dir(&kok_g).is_dir(), install::read_runtime_attempt(&kok_g).is_none())); }
         })));
         let geri = flow::GeriAlmaBilgisi { tam_takas: true, ..Default::default() };
         let t0 = std::time::Instant::now();
@@ -6158,6 +6144,12 @@ Connection: close
         let e = tauri::async_runtime::block_on(install_and_launch_ile(&o, &st, kok.clone(), kp6_bos_manifest(), vec!["vet".into()])).unwrap_err();
         assert!(e.contains("KP6 disk dolu"), "{e}");
         assert_eq!(install::read_pending(&kok), vec!["vet".to_string()], "hatada kayıt silindi (açılışta 'devam et?' sorulamaz)");
+        // CY2 (istem 70): kurulum tamam ama backend AÇILMAZSA hata metni AYNEN döner (`map_err` kolu — GitHub derleyicisinde açıktı).
+        let kok_b = kp6_kok("cy2_baslat_hata");
+        let ob = Kp6Ortam { baslat_hata: true, ..Default::default() };
+        let eb = tauri::async_runtime::block_on(install_and_launch_ile(&ob, &st, kok_b.clone(), kp6_bos_manifest(), vec!["vet".into()])).unwrap_err();
+        assert!(eb.contains("KP6 backend acilmadi"), "{eb}");
+        let _ = std::fs::remove_dir_all(&kok_b);
         let kilit = install::kurulum_kilidi_al(&kok).unwrap();
         let o = Kp6Ortam::default();
         let e = tauri::async_runtime::block_on(install_and_launch_ile(&o, &st, kok.clone(), kp6_bos_manifest(), vec!["home".into()])).unwrap_err();
@@ -6285,9 +6277,7 @@ Connection: close
         let r = tauri::async_runtime::block_on(start_installed_ile(&o, &st, kok.clone())).unwrap();
         assert_eq!(r, backend::app_url(51_234));
         assert_eq!(o.izler(), vec!["devret:51234".to_string(), "pencere_ac:51234".to_string()]);
-        if let Some((mut c, _)) = st.proc.lock().unwrap().take() {
-            let _ = c.wait();
-        }
+        if let Some((mut c, _)) = st.proc.lock().unwrap().take() { let _ = c.wait(); } // CY2: tek satır
         // 2) başka süreçte çalışan backend → sahiplen: çek (taze oturum) → devret → rotasyon → pencere; state.proc'a KONMAZ
         std::fs::write(secret_store::hatirla_isareti_path(&kok), b"1").unwrap();
         let (port, kapat, yollar, h) = kp5_yanitlayan(|yol, _| {
@@ -6307,6 +6297,15 @@ Connection: close
         assert_eq!(st.session.lock().unwrap().as_ref().map(|s| s.refresh_token.clone()), Some("r-sahip".into()), "taze oturum belleğe alınmadı");
         assert_eq!(secret_store::load(&kok).map(|s| s.refresh_token), Some("r-sahip".into()), "taze oturum diske işlenmedi");
         assert!(st.proc.lock().unwrap().is_none(), "sahiplenilen (bizim başlatmadığımız) backend state.proc'a kondu — kapanışta öldürülür");
+        // 2a) CY2 (istem 70): AYNI (bellekten taze OLMAYAN) oturum yeniden çekilirse rotasyon İŞLENMEZ, bellek / kayıt aynı kalır.
+        std::fs::write(secret_store::hatirla_isareti_path(&kok), b"1").unwrap();
+        let (port, kapat, _y, h) = kp5_yanitlayan(|yol, _| if yol == "/api/auth/desktop-session" { kp6_oturum("r-sahip") } else { "{}".into() });
+        let o = Kp6Ortam { calisan: Some(port), ..Default::default() };
+        tauri::async_runtime::block_on(start_installed_ile(&o, &st, kok.clone())).unwrap();
+        kapat.store(true, Ordering::SeqCst);
+        let _ = h.join();
+        assert_eq!(st.session.lock().unwrap().as_ref().map(|s| s.refresh_token.clone()), Some("r-sahip".into()));
+        assert_eq!(secret_store::load(&kok).map(|s| s.refresh_token), Some("r-sahip".into()));
         // 2b) sahiplenilen backend'te pencere çıkışı → bellek + kayıt temizlenir, devir yine yapılır (oturum yoktur)
         let (port, kapat, _y, h) = kp5_yanitlayan(|yol, _| if yol == "/api/auth/desktop-session" { r#"{"cikis":true}"#.into() } else { "{}".into() });
         let o = Kp6Ortam { calisan: Some(port), ..Default::default() };
@@ -6515,9 +6514,7 @@ Connection: close
         assert!(o.izler().is_empty(), "kilit doluyken dokunuldu: {:?}", o.izler());
         assert!(st.proc.lock().unwrap().is_some(), "kilit doluyken izlenen backend söküldü");
         drop(kilit);
-        if let Some((mut c, _)) = st.proc.lock().unwrap().take() {
-            let _ = c.wait();
-        }
+        if let Some((mut c, _)) = st.proc.lock().unwrap().take() { let _ = c.wait(); } // CY2: tek satır
         let _ = std::fs::remove_dir_all(&kok);
     }
 
@@ -6868,9 +6865,7 @@ Connection: close
         assert_eq!(st.session.lock().unwrap().as_ref().map(|s| s.refresh_token.clone()), Some("r-son".into()));
         assert!(st.progress.lock().unwrap().is_none(), "kurulum kanalı tur başında sıfırlanmadı");
         assert!(tmp.join(format!("pemf_selfupdate_{}.log", std::process::id())).exists(), "pencere günlüğü yazılmadı");
-        if let Some((mut c, _)) = st.proc.lock().unwrap().take() {
-            let _ = c.wait();
-        }
+        if let Some((mut c, _)) = st.proc.lock().unwrap().take() { let _ = c.wait(); } // CY2: tek satır
         let _ = std::fs::remove_dir_all(&kok);
         let _ = std::fs::remove_dir_all(&tmp);
     }

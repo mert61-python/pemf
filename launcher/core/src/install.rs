@@ -1945,6 +1945,28 @@ pub fn remove_install(install_root: &Path) -> std::io::Result<()> {
 mod tests {
     use super::*;
 
+    /// CY2 (istem 70): ortamda PROGRAMDATA / LOCALAPPDATA YOKSA PEMF kökleri yalnız kurulum + kullanıcı veri kökü (else'siz `if let`).
+    #[test]
+    fn cy2_pemf_kokleri_ortamsiz_yalniz_kurulum_ve_kullanici_koku() {
+        let v = pemf_kokleri(|_| None, Path::new("C:/ev"), Path::new("C:/kur"));
+        assert_eq!(v.len(), 2, "{v:?}");
+        assert_eq!(v[0], PathBuf::from("C:/kur"));
+    }
+
+    /// CY2 (istem 70): taşıyıcı bayraklar (araştırma AI Pro · fantom · jeton kapısı · düz-metin yedek) ortamda TANIMLIYSA değer AYNEN
+    /// geçer; boşluk = tanımsız → varsayılan "0" (süzgeç kapanımı yalnız değişken tanımlıyken koşar).
+    #[test]
+    fn cy2_tasiyici_bayraklar_ortamda_tanimliysa_AYNEN_bossa_VARSAYILAN() {
+        let d = tempfile::tempdir().unwrap();
+        let adlar = [ENV_ARASTIRMA_AIPRO, ENV_ARASTIRMA_AIPRO_FANTOM, ENV_JETON_ENFORCED, ENV_KEEP_PLAIN_BACKUP];
+        let dolu = |k: &str| [ENV_ARASTIRMA_AIPRO, ENV_ARASTIRMA_AIPRO_FANTOM, ENV_JETON_ENFORCED, ENV_KEEP_PLAIN_BACKUP].contains(&k).then(|| "1".to_string());
+        let env = backend_env_with(dolu, d.path(), 8000, "");
+        for ad in adlar { assert_eq!(env.get(ad).map(String::as_str), Some("1"), "{ad} ortamdaki değeri taşımadı"); }
+        let bos = |k: &str| [ENV_ARASTIRMA_AIPRO, ENV_ARASTIRMA_AIPRO_FANTOM, ENV_JETON_ENFORCED, ENV_KEEP_PLAIN_BACKUP].contains(&k).then(|| "  ".to_string());
+        let env = backend_env_with(bos, d.path(), 8000, "");
+        for ad in adlar { assert_eq!(env.get(ad).map(String::as_str), Some("0"), "{ad} boş değerde varsayılana düşmedi"); }
+    }
+
     /// YLI-A3.k (L8d · S-E2I.4) ÖNCE-KIRMIZI: PEMF köküne bağlanan bir JUNCTION yedek hedefi olarak seçilirse yedek PEMF kökünün
     /// İÇİNE yazılır (kaldırma / tam temizlik onu da siler). Kural metin karşılaştırması yaptığı için junction'ı görmez. Veri dizini
     /// başka bir "sürücü" (Q:) verilir ki yalnız PEMF-kök kuralı ölçülsün. Her şey geçici dizinde.
@@ -2254,9 +2276,8 @@ mod tests {
             kur.join("backups"),
             veri.join("backups"),
         ];
-        if let Some(r) = ps.strip_prefix("C:\\") {
-            hedefler.push(PathBuf::from(format!(r"\\localhost\C$\{r}\y")));
-        }
+        // CY2 (istem 70): tek satır (GitHub derleyicisi else'siz `if let`in örtük kolunu kapanış satırına bağlar).
+        if let Some(r) = ps.strip_prefix("C:\\") { hedefler.push(PathBuf::from(format!(r"\\localhost\C$\{r}\y"))); }
         for hedef in &hedefler {
             assert_eq!(yedek_hedefi_gecerli_mi(hedef, &veri, &kokler, "KLINIK-PC"), Err(mesaj.clone()), "{hedef:?}");
         }
@@ -2569,15 +2590,13 @@ mod tests {
         {
             beklenen.push(ENV_BASE_SHA);
         }
-        if cozulmus_veri_dizini(yalniz_pd(&pds)).is_some() {
-            beklenen.push(ENV_DATA_DIR);
-        }
+        // CY2 (istem 70): tek satır — beklenen küme makineye bağlı (veri kökü / Y182 grubu); GitHub koşucusu ile geliştirici makinesi
+        // farklı kolları koşar, çok satırlı `if` iki ortamda da birer açık satır bırakıyordu.
+        if cozulmus_veri_dizini(yalniz_pd(&pds)).is_some() { beklenen.push(ENV_DATA_DIR); }
         // Y96 (LN L8): paylaşılan yerel grup — sahte ortamda değişken tanımsız (L11). #22 (2026-11-12): değişken yokken grup ADLA
         // bulunur — makinede Y182 grubu GERÇEKTEN kuruluysa (paylaşım yapılmış klinik / geliştirici makinesi) eklenir; ortama bağlı
         // sahte kırmızı yok.
-        if paylasilan_grup_sid(yalniz_pd(&pds)).is_some() {
-            beklenen.push(ENV_DATA_GROUP_SID);
-        }
+        if paylasilan_grup_sid(yalniz_pd(&pds)).is_some() { beklenen.push(ENV_DATA_GROUP_SID); }
         assert_eq!(
             anahtarlar,
             beklenen
@@ -2854,7 +2873,7 @@ mod tests {
             .join("deploy")
             .join("device.env");
         let icerik = std::fs::read_to_string(&env_dosyasi)
-            .unwrap_or_else(|e| panic!("deploy/device.env okunamadi ({:?}): {e}", env_dosyasi));
+            .expect(&format!("deploy/device.env okunamadi ({env_dosyasi:?})"));
 
         // Etkin (yorumlanmamış) anahtarlar.
         let anahtarlar: Vec<String> = icerik
