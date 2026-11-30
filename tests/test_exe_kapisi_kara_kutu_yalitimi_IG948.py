@@ -41,6 +41,9 @@ KOK = Path(__file__).resolve().parents[1]
 COCUK = KOK / "tests" / "exe_kara_kutu_cocugu.py"
 #: Açılış tamamlandıktan sonra arka planın (HWSender, bulut senkronu, ısıtma) yaşadığı süre.
 SURE_SN = 12
+#: CY2 c2 (Y353-7): STM bağlanmazsa yedek donanım ölçümü sahada 20 sn sonra koşar — SURE_SN penceresine yalnız yavaş koşucuda
+#: düşüyordu (CT3: `dns github.com` ara sıra KIRMIZI). Çocukta 1 sn'ye çekilir → uyum varlığı okuma yolu HER koşuda gözlenir.
+YEDEK_SN = 1
 #: Sahibin servis portları — çocuk bunlara ne bağlanır ne bind eder (alt_surec_ag_bekcisi ile aynı küme, burada PİNLİ).
 SAHIP_PORTLARI = frozenset({8000, 8100, 1883, 5173, 8177, 8200})
 _GERCEK_KOKLER = ("APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "USERPROFILE")
@@ -115,7 +118,7 @@ def _cocugu_baslat(tmp: Path, ortam: dict, argv: list[str], nobetciler: list[str
     tmp.mkdir(parents=True, exist_ok=True)
     cikti = tmp / "kara_kutu.json"
     gunluk = (tmp / "kara_kutu_cikti.txt").open("w", encoding="utf-8", errors="replace")
-    komut = [sys.executable, str(COCUK), str(cikti), str(SURE_SN), "--izinli", str(tmp)]
+    komut = [sys.executable, str(COCUK), str(cikti), str(SURE_SN), "--izinli", str(tmp), "--yedek-sn", str(YEDEK_SN)]
     for n in nobetciler:
         komut += ["--gercek", n]
     ortam = {**ortam, "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1"}
@@ -184,6 +187,9 @@ def _siniflandir(veri: dict) -> dict[str, list[str]]:
     for tur, ayrinti in veri["kayit"]:
         s.setdefault(tur, []).append(ayrinti)
     s["seri_denemesi"] = list(veri["seri"])
+    fw = veri.get("fw_durum") or {}
+    # CY2 c2: firmware uyum ölçümü (STM bağlanmadı → yedek ölçüm) pencere içinde GERÇEKTEN koştu mu — "dış ağ yok" körlük olmasın.
+    s["fw_olcum"] = [str(fw.get("gerekce", ""))] if fw.get("kontrol_edildi") else []
     return s
 
 
@@ -219,6 +225,7 @@ def test_KRITIK_iki_betigin_EXE_ortami_URUNDE_gercek_sisteme_dokunmaz_ve_olcum_k
     }
     karsit["PROGRAMDATA"] = [n for n in u_nob if n.endswith("GERCEK_PROGRAMDATA")][0]
     karsit.pop("PEMF_DEVICE_IDENTITY_DIR", None)
+    karsit.pop("PEMF_FW_MANIFEST_AG", None)  # CY2 c2: yalıtım anahtarı yok → ürün uyum varlığı için GitHub'a gider
     kollar["KARSIT (yalitimsiz)"] = (karsit, u_argv, u_nob)
 
     calisan = {ad: _cocugu_baslat(tmp_path / f"cocuk_{i}", *kol) for i, (ad, kol) in enumerate(kollar.items())}
@@ -227,6 +234,9 @@ def test_KRITIK_iki_betigin_EXE_ortami_URUNDE_gercek_sisteme_dokunmaz_ve_olcum_k
     ks = sonuc.pop("KARSIT (yalitimsiz)")
     for sinif in ("com", "dis_ag", "kasa", "gercek_kok"):
         assert ks[sinif], f"ÖLÇÜM KÖR: yalıtımsız ortamda '{sinif}' denemesi GÖRÜLMEDİ — {_rapor('karşıt', ks)}"
+    assert any("github.com" in x for x in ks["dis_ag"]), (
+        f"ÖLÇÜM KÖR: yalıtımsız ortamda firmware uyum varlığı (GitHub) okuması GÖRÜLMEDİ — {_rapor('karşıt', ks)}"
+    )
 
     for ad, s in sonuc.items():
         assert s["seri_denemesi"], (
@@ -234,6 +244,9 @@ def test_KRITIK_iki_betigin_EXE_ortami_URUNDE_gercek_sisteme_dokunmaz_ve_olcum_k
         )
         assert s["kara_delik"], (
             f"{ad}: bulut cihaz kaydı hiç denenmedi — 'bulut denemesi yok' ölçümü kör ({_rapor(ad, s)})"
+        )
+        assert s["fw_olcum"], (
+            f"{ad}: firmware uyum ölçümü pencere içinde koşmadı — 'GitHub denemesi yok' ölçümü kör ({_rapor(ad, s)})"
         )
     ihlal = {
         ad: {f"{k} ({len(s[k])})": s[k][:4] for k in YASAK_SINIFLAR if s[k]}

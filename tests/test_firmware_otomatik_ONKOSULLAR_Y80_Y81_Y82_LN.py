@@ -114,6 +114,7 @@ def ortam(monkeypatch, tmp_path):
         raise AssertionError(f"beklenmeyen ağ isteği: {url}")
 
     monkeypatch.setattr(um, "_pinli_ac", _pinli_ac)
+    monkeypatch.delenv("PEMF_FW_MANIFEST_AG", raising=False)  # CY2 c2: ağ kolu ölçülür (sahte EN ALT katta)
 
     def banner_kaynagi():
         return sy.BannerKaynagi(isaret=lambda: 1, bekle=lambda isaret, sure: BANNER.format(durum.kart_bildirir))

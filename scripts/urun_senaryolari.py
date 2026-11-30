@@ -184,6 +184,8 @@ def _guvenlik_ortami() -> dict:
         # ⚠️ D0Ö.03 (D-9.3): PEMF_SIMULATE `stm_bagli`yı ETKİLEMEZ — takılı gerçek STM'e (varsayılan
         # COM10) bağlanıp oto-firmware ile YAKMAYA ulaşılabilirdi. 'SIM' gerçek port değil, taramaya düşmez.
         "PEMF_FW_AUTO_UPDATE": "0",
+        # CY2 c2 · Y353-7: STM 20 sn bağlanmazsa yedek ölçüm firmware uyum varlığını GitHub'dan okurdu (İG-9.48 dış ağ).
+        "PEMF_FW_MANIFEST_AG": "0",
         "PEMF_STM_PORT": "SIM",
         # ⚠️ D0Ö.09 (B-10.31): makine kapsamlı cihaz sırrı (`ProgramData\PEMF_System\device_identity.json`)
         # veri kökünü İZLEMEZ → 21 EXE açılışı GERÇEK sırrı yazıyor/okuyordu. Makine düzeyi depolar da

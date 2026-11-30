@@ -62,17 +62,22 @@ def _kaydet(tur: str, ayrinti: str) -> None:
 
 def _argumanlar(argv: list[str]):
     cikti, sure = Path(argv[0]), float(argv[1])
-    izinli, gercek, i = [], [], 2
+    izinli, gercek, yedek, i = [], [], None, 2
     while i < len(argv) and argv[i] != "--":
         if argv[i] == "--izinli":
             izinli.append(argv[i + 1])
         elif argv[i] == "--gercek":
             gercek.append(argv[i + 1])
+        elif argv[i] == "--yedek-sn":
+            yedek = float(argv[i + 1])
         i += 2
-    return cikti, sure, izinli, gercek, argv[i + 1 :]
+    return cikti, sure, izinli, gercek, yedek, argv[i + 1 :]
 
 
-CIKTI, SURE, _IZINLI, _GERCEK, BACKEND_ARGV = _argumanlar(sys.argv[1:])
+#: `--yedek-sn`: CY2 c2 — STM bağlanmazsa yedek donanım ölçümünün (`backend_service.DONANIM_KARAR_YEDEK_S`, sahada 20 sn) süresi.
+#: Kısaltılınca firmware uyum varlığı okuma yolu (`firmware_manager.manifest_oku` → GitHub) gözlem penceresine HER koşuda düşer
+#: (eskiden yalnız yavaş koşucuda düşüyordu → kapı kararsızdı).
+CIKTI, SURE, _IZINLI, _GERCEK, YEDEK_SN, BACKEND_ARGV = _argumanlar(sys.argv[1:])
 
 
 def _norm(yol) -> str | None:
@@ -274,6 +279,17 @@ except Exception as _e:
     IZ.append(f"kasa yamasi kurulamadi: {_e!r}")
 
 
+def _fw_durum() -> dict | None:
+    """Donanım güncellemesi durumu (`firmware_manager.durum()`): uyum ölçümü pencere içinde GERÇEKTEN koştu mu (kapı kör değil)."""
+    fm = sys.modules.get("servers.firmware_manager")
+    if fm is None:
+        return None
+    try:
+        return dict(fm.durum())
+    except Exception as e:  # noqa: BLE001 — tanı alanı; sonuç yazımını düşürmez
+        return {"hata": repr(e)}
+
+
 def _yaz_ve_cik(kod: int, durum: str) -> None:
     with _kilit:
         veri = {
@@ -284,8 +300,9 @@ def _yaz_ve_cik(kod: int, durum: str) -> None:
             "iz": list(IZ),
             "null_kasa": NULL_KASA,
             "is_parcaciklari": sorted({t.name for t in threading.enumerate()}),
+            "fw_durum": _fw_durum(),
         }
-    CIKTI.write_text(json.dumps(veri, ensure_ascii=False, indent=1), encoding="utf-8")
+    CIKTI.write_text(json.dumps(veri, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     sys.stdout.flush()
     sys.stderr.flush()
     os._exit(kod)
@@ -319,6 +336,8 @@ def _ana() -> None:
         import backend_service as bs
 
         bs._build_server = lambda app, args: _SahteSunucu()
+        if YEDEK_SN is not None:
+            bs.DONANIM_KARAR_YEDEK_S = YEDEK_SN
         rc = bs.main(BACKEND_ARGV)
         IZ.append(f"main dondu rc={rc}")
         _yaz_ve_cik(0, "TAMAM")

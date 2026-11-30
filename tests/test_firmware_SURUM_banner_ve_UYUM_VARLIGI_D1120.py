@@ -177,6 +177,7 @@ def acici(monkeypatch):
         return _Yanit(y)
 
     monkeypatch.setattr(fm.um, "_pinli_ac", _ac)
+    monkeypatch.delenv("PEMF_FW_MANIFEST_AG", raising=False)  # CY2 c2: ağ kolu ölçülür (sahte EN ALT katta)
     return fm, istekler, davranis
 
 

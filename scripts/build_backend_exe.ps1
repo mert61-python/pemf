@@ -365,6 +365,7 @@ if ((Test-Path $exe) -and -not $SkipAiGate) {
         PEMF_API_HOST             = "127.0.0.1"   # S-YH.9: yalnız loopback (LAN'a açık port / güvenlik duvarı uyarısı YOK)
         PEMF_SIMULATE             = "1"
         PEMF_FW_AUTO_UPDATE       = "0"
+        PEMF_FW_MANIFEST_AG       = "0"   # CY2 c2 · Y353-7: STM 20 sn bağlanmazsa uyum varlığı için GitHub'a ÇIKMAZ (İG-9.48)
         PEMF_STM_PORT             = "SIM"
         PEMF_HOTSPOT              = "0"
         PEMF_ESP_ENABLED          = "0"   # build ortamında 1 olsa bile MQTT/ESP yolu AÇILMAZ

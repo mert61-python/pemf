@@ -323,6 +323,23 @@ def _kabin_kamerasi_bugunku():
 
 
 @pytest.fixture(autouse=True)
+def _fw_manifest_agi_kapali():
+    """CY2 c2 · Y353-7 (sahip 30-11): STM 20 sn bağlanmazsa ürün firmware uyum varlığını GitHub'dan okur (sahada tasarım gereği).
+    Süit bu ağ yoluna ÇIKMASIN: `PEMF_FW_MANIFEST_AG=0` (yalnız '0' kapatır; tanımsız = ürünün bugünkü davranışı). Ağ kolunu
+    ölçen kapılar değişkeni KENDİLERİ siler (testin `monkeypatch`i): tests/test_CY2c2_fw_manifest_AG_yalitim_anahtari_IG948.py.
+    `_kedi_aipro_surus_bugunku` deseni (`monkeypatch` İSTENMEZ)."""
+    once = os.environ.get("PEMF_FW_MANIFEST_AG")
+    os.environ["PEMF_FW_MANIFEST_AG"] = "0"
+    try:
+        yield
+    finally:
+        if once is None:
+            os.environ.pop("PEMF_FW_MANIFEST_AG", None)
+        else:
+            os.environ["PEMF_FW_MANIFEST_AG"] = once
+
+
+@pytest.fixture(autouse=True)
 def _kamera_kimligi_kapali():
     """KD-2: `utils.kamera_kimligi.msmf_kameralar` GERÇEK Media Foundation aygıt listesini okur (Windows) — süit makinenin kameralarına
     bağlanmasın: varsayılan BOŞ liste (= kimlik bilinmiyor, bugünkü indeks davranışı). Kimliği ölçen kapılar kendi sahtesini kurar

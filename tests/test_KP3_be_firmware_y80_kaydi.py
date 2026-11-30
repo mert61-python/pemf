@@ -82,6 +82,7 @@ def ortam(monkeypatch, tmp_path):
         raise AssertionError(f"beklenmeyen ağ isteği: {url}")
 
     monkeypatch.setattr(um, "_pinli_ac", _pinli_ac)
+    monkeypatch.delenv("PEMF_FW_MANIFEST_AG", raising=False)  # CY2 c2: ağ kolu ölçülür (sahte EN ALT katta)
 
     def banner_kaynagi():
         # Kart yakmadan sonra da 2.3 bildirir → hedefe ulaşılmadı → Y80 kaydı yazılmaya çalışılır.

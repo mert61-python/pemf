@@ -66,6 +66,7 @@ def test_silinemeyen_kayit_GUNLUKLENIR(tmp_path, monkeypatch, caplog):
 
 
 def test_uyum_varligi_PIN_DISI_adreste_ve_BOYUT_tavaninda_OKUNMAZ(monkeypatch, caplog):
+    monkeypatch.delenv("PEMF_FW_MANIFEST_AG", raising=False)  # CY2 c2: ağ kolu ölçülür (sahte EN ALT katta)
     monkeypatch.setattr(um, "_validate_installer_url", lambda url: (False, "host pin dışı"))
     with caplog.at_level(logging.ERROR, logger=fm.logger.name):
         assert fm.manifest_oku() is None

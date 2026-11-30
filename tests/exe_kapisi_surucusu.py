@@ -26,6 +26,7 @@ PWSH = shutil.which("pwsh")
 #: kapı dış ortam yüzünden sahte-yeşil olurdu (koşucu PEMF_FW_AUTO_UPDATE=0 veriyor olabilir).
 YALITIM_DEGISKENLERI = (
     "PEMF_FW_AUTO_UPDATE",
+    "PEMF_FW_MANIFEST_AG",  # CY2 c2: conftest süitte '0' verir — betikten gelmeli
     "PEMF_STM_PORT",
     "PEMF_HOTSPOT",
     "PEMF_DATA_DIR",

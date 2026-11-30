@@ -165,6 +165,15 @@ def _zaman() -> str:
 UYUM_ETIKETI = "firmware-uyum"
 UYUM_VARLIGI = "firmware_uyum.json"
 UYUM_URL = f"https://github.com/{um._UPDATE_REPO}/releases/download/{UYUM_ETIKETI}/{UYUM_VARLIGI}"
+#: CY2 c2 · Y353-7 (sahip 30-11, İG-9.48): test / build / senaryo YALITIM anahtarı — YALNIZ '0' iken uyum varlığı için AĞA
+#: ÇIKILMAZ (dönüş None = okunamadı → BEKLE; internetsiz sahayla aynı dal). Tanımsız ya da başka her değer = ürünün bugünkü
+#: davranışı (sahada ağdan okur — DEĞİŞMEZ). Veren: tests/conftest.py (tüm süit) · build_backend_exe.ps1 AI kapısı ·
+#: urun_senaryolari.py. Kapı: tests/test_CY2c2_fw_manifest_AG_yalitim_anahtari_IG948.py
+MANIFEST_AG_ANAHTARI = "PEMF_FW_MANIFEST_AG"
+
+
+def manifest_agi_kapali() -> bool:
+    return os.environ.get(MANIFEST_AG_ANAHTARI, "").strip() == "0"
 
 
 def manifest_oku(timeout: float = 15.0) -> dict | None:
@@ -177,6 +186,12 @@ def manifest_oku(timeout: float = 15.0) -> dict | None:
                                 "sha256": "...", "previousStable": {"version": "...", "url": "...", "sha256": "..."}}},
          "uyumluluk": [{"clientMin": "...", "clientMax": "", "firmwareMin": "...", "firmwareMax": ""}]}
     """
+    if manifest_agi_kapali():
+        logger.info(
+            "firmware uyum varlığı OKUNMADI — ağ okuması kapalı (%s=0, yalıtım) — kontrol ertelendi",
+            MANIFEST_AG_ANAHTARI,
+        )
+        return None
     ok, hata = um._validate_installer_url(UYUM_URL)
     if not ok:
         logger.error("firmware uyum varlığının adresi pin dışında (%s) — kontrol atlanıyor", hata)
