@@ -24,7 +24,7 @@
   },
   "baslatici_cargo": {
    "olcu": "cargo llvm-cov ÜRÜN ölçüsü (launcher/core/src + launcher/app/src; tests/ ve kabuk.rs hariç) · satır",
-   "satir": 96.22,
+   "satir": 96.35,
    "oynama_payi": 0.03,
    "ci_satir": 95.7,
    "ci_olcum": {
@@ -34,7 +34,7 @@
     "commit": "31a88eb4"
    },
    "ci_esigi": 95.67,
-   "kaynak": "KP-8 D (17-11) · YGK (21-11) 96,04 · CT1 f-2 (27-11) @ 78685622 AYNI ağaçta 3 koşu: eksik 607 / 610 / 609 (15 385 satır) = %96,05 / 96,04 / 96,04 → oynama 3 satır ≈ 0,02 puan (backend.rs:901–903 zamanlamaya bağlı kol) → pay 0,03 · 63 YS3 (27-11) @ 7aec3d0f %96,06 → CT2 g2 (28-11): taban 96,06 (Y311 yalnız yukarı) · CY1 b (28-11, Y345-1): İKİ taban — `satir` YEREL (koşum takımı: sahte reg.exe + sahte PROGRAMDATA; düşmez) · `ci_satir` GitHub KOŞUCU ölçümü (CT3: 14 725 / 15 387 = %95,70 — koşucu gerçek ortamda ~56 satır az kapsıyor: flow / main / backend / install.rs; testleri CY2'de, sonra ci_satir yukarı) → CI eşiği (tests.yml --fail-under-lines) = ci_satir − pay = 95,67 · CY1 (30-11) YEREL 3 koşu aynı ağaçta (dalga-2 25c811ca + CY1, 16 295 satır): eksik 613 / 615 / 615 = %96,24 / 96,23 / 96,23 → yerel taban 96,06 → 96,22 (düşüğü; Y311 yalnız yukarı) · koşucu ile fark 0,52 puan (CY2'de kapanacak)"
+   "kaynak": "KP-8 D (17-11) · YGK (21-11) 96,04 · CT1 f-2 (27-11) @ 78685622 AYNI ağaçta 3 koşu: eksik 607 / 610 / 609 (15 385 satır) = %96,05 / 96,04 / 96,04 → oynama 3 satır ≈ 0,02 puan (backend.rs:901–903 zamanlamaya bağlı kol) → pay 0,03 · 63 YS3 (27-11) @ 7aec3d0f %96,06 → CT2 g2 (28-11): taban 96,06 (Y311 yalnız yukarı) · CY1 b (28-11, Y345-1): İKİ taban — `satir` YEREL (koşum takımı: sahte reg.exe + sahte PROGRAMDATA; düşmez) · `ci_satir` GitHub KOŞUCU ölçümü (CT3: 14 725 / 15 387 = %95,70 — koşucu gerçek ortamda ~56 satır az kapsıyor: flow / main / backend / install.rs; testleri CY2'de, sonra ci_satir yukarı) → CI eşiği (tests.yml --fail-under-lines) = ci_satir − pay = 95,67 · CY1 (30-11) YEREL 3 koşu aynı ağaçta (dalga-2 25c811ca + CY1, 16 295 satır): eksik 613 / 615 / 615 = %96,24 / 96,23 / 96,23 → yerel taban 96,06 → 96,22 (düşüğü; Y311 yalnız yukarı) · koşucu ile fark 0,52 puan (CY2'de kapanacak) · CY2 (01-12, istem 70): fark ORTAM değil DERLEYİCİ (GitHub stable rustc 1.100.1 ↔ yerel 1.99.1; aynı koşum takımıyla 1.100.1 yerel = GitHub ±2 satır) → 1.100'ün açık saydığı satırlara test (b2e31914) → YEREL 3 koşu (1.99.1, 16 392 satır): eksik 595 / 596 / 598 = %96,37 / 96,36 / 96,35 → yerel taban 96,22 → 96,35 (düşüğü)"
   },
   "ai_hub": {
    "olcu": "pytest --cov (ai_hub ürün yolu; report.omit geçersiz kılınarak) · satır",

@@ -70,7 +70,7 @@ def test_KRITIK_jest_vitest_esikleri_TABANDAN_sabit_sayi_YOK(yol, anahtar):
 # ortamla daha AZ kapsanıyor — CT3: 14 725 / 15 387 = %95,70; eksik satırların testi CY2'de, sonra yukarı). CI eşiği koşucu tabanından:
 # `ci_esigi` = `ci_satir` − ölçülmüş pay; `ci_satir` kayıtlı bir GitHub ölçümünden (LH / LF + koşu kimliği) gelir — elle yazılmış
 # "uygun" bir sayı olamaz — ve yerel tabanın ALTINDA en çok 1 puan olabilir (koşucu tabanı eşiği gizlice düşürme kapısı değil).
-YEREL_TABAN_EN_AZ = 96.06  # CT2 g2 (28-11) — yerel taban bunun altına İNEMEZ (Y311)
+YEREL_TABAN_EN_AZ = 96.35  # CY2 (01-12; önce CT2 g2 96,06 · CY1 96,22) — yerel taban bunun altına İNEMEZ (Y311)
 
 
 def test_KRITIK_cargo_esigi_KOSUCU_tabani_eksi_OLCULMUS_pay_ve_YEREL_taban_DUSMEZ():
