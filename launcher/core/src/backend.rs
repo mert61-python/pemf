@@ -1210,6 +1210,49 @@ pub mod test_kancasi {
     pub fn gozlemci_kur(g: Option<Gozlemci>) {
         *GOZLEMCI.lock().unwrap_or_else(|e| e.into_inner()) = g;
     }
+
+    /// CY1 a2 (istem 70 · KP7_A1 kararsızlığı, GitHub CT3 2. tur): testlerin "sahte süreç CANLI mı" gözlemi `(pid, ad)` anlık
+    /// görüntüsüyleydi. Süreç öldürülüp son tutamacı kapanınca PID SERBEST kalır; aynı test ikilisinden paralel başlayan bir kısa
+    /// çocuk (KP6 `kp6_kisa_cocuk`, aynı ad) o PID'i alırsa ölü süreç "canlı" görünür. Bu iz süreci başlar başlamaz AÇILAN bir
+    /// tutamaca bağlar: tutamaç açıkken PID yeniden kullanılamaz ve yanıt sürecin SONLANMA sinyalinden gelir (Toolhelp listesinden değil).
+    /// ⚠️ Ölçüldü (30-11): `Child::wait` döndükten hemen sonra AYRI bir tutamaçla `GetExitCodeProcess` yükte kısa süre `STILL_ACTIVE`
+    /// (259) okuyabiliyor (ileti anında 1) — bu yüzden çıkış kodu DEĞİL, `wait`in kendisinin beklediği sinyal (`WaitForSingleObject`) okunur.
+    #[cfg(windows)]
+    pub struct SurecIzi(windows_sys::Win32::Foundation::HANDLE);
+
+    // SAFETY: tutamaç süreç-geneli bir çekirdek nesnesi kimliğidir; iş parçacıkları arasında taşınması / paylaşılması güvenli
+    // (yalnız salt-okur `WaitForSingleObject(…, 0)` ve tek `CloseHandle`).
+    #[cfg(windows)]
+    unsafe impl Send for SurecIzi {}
+    #[cfg(windows)]
+    unsafe impl Sync for SurecIzi {}
+
+    #[cfg(windows)]
+    impl SurecIzi {
+        /// `pid` için bekleme tutamacı (`SYNCHRONIZE`); açılamazsa `None`.
+        pub fn ac(pid: u32) -> Option<Self> {
+            use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_SYNCHRONIZE};
+            // SAFETY: yalnız tutamaç açılır; kapatma `Drop`ta.
+            let h = unsafe { OpenProcess(PROCESS_SYNCHRONIZE, 0, pid) };
+            (!h.is_null()).then_some(SurecIzi(h))
+        }
+
+        /// Süreç hâlâ çalışıyor mu — sonlanma sinyali henüz YOK (`WaitForSingleObject(…, 0)` = `WAIT_TIMEOUT`)?
+        pub fn calisiyor_mu(&self) -> bool {
+            use windows_sys::Win32::Foundation::WAIT_TIMEOUT;
+            use windows_sys::Win32::System::Threading::WaitForSingleObject;
+            // SAFETY: tutamaç bu nesnenin ömrü boyunca açık; sıfır süreli sorgu bekletmez.
+            unsafe { WaitForSingleObject(self.0, 0) == WAIT_TIMEOUT }
+        }
+    }
+
+    #[cfg(windows)]
+    impl Drop for SurecIzi {
+        fn drop(&mut self) {
+            // SAFETY: `ac`ta açılan tutamaç burada bir kez kapatılır.
+            unsafe { windows_sys::Win32::Foundation::CloseHandle(self.0) };
+        }
+    }
 }
 
 /// Varsayılan tarayıcıda aç. Başarısızlık ÖLÜMCÜL DEĞİL — çağıran URL'yi gösterebilir.

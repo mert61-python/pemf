@@ -4519,9 +4519,65 @@ Connection: close
     /// KP-5 B1 davranış testlerini sıraya sokar (gözlemci çekirdekte süreç geneli).
     static KP5_B1_KILIT: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
+    /// CY1 a2 (KP7_A1 kararsızlığı): sahte süreçlerin kimliğe bağlı izleri (PID → açık tutamaç). Tutamaç test süreci boyunca AÇIK
+    /// kalır → öldürülen sahte sürecin PID'i paralel bir kısa çocuğa (KP6, aynı ikili adı) geçemez; "canlı mı" sonlanma sinyalinden okunur.
+    #[cfg(windows)]
+    static KP5_IZLER: Mutex<Vec<(u32, backend::test_kancasi::SurecIzi)>> = Mutex::new(Vec::new());
+
+    #[cfg(windows)]
+    fn kp5_izle(pid: u32) {
+        let iz = backend::test_kancasi::SurecIzi::ac(pid).expect("sahte sürecin izi (tutamacı) açılamadı");
+        KP5_IZLER.lock().unwrap_or_else(|e| e.into_inner()).push((pid, iz));
+    }
+
+    /// İZLENEN (`kp5_izle`) süreç çalışıyor VE `ad` adıyla listede — iz yoksa `false` (kimliği bilinmeyen PID "canlı" sayılmaz).
     #[cfg(windows)]
     fn kp5_cocuk_canli_mi(ad: &str, pid: u32) -> bool {
-        backend::surec_yollari(ad).iter().any(|(p, _)| *p == pid)
+        let izler = KP5_IZLER.lock().unwrap_or_else(|e| e.into_inner());
+        let calisiyor = izler.iter().find(|(p, _)| *p == pid).is_some_and(|(_, iz)| iz.calisiyor_mu());
+        calisiyor && backend::surec_yollari(ad).iter().any(|(p, _)| *p == pid)
+    }
+
+    /// KRİTİK (CY1 a2 · KP7_A1 GitHub kararsızlığı): "sahte süreç canlı mı" KİMLİĞE bağlıdır, `(pid, ad)` eşleşmesine DEĞİL. Aynı test
+    /// ikilisinden başlayan ama izlenmeyen bir süreç (ölen sahte sürecin PID'ini alan paralel KP6 kısa çocuğunun eşi) "canlı" SAYILMAZ;
+    /// izlenen süreç öldürülüp beklendikten sonra — tutamaç hâlâ açıkken — "ölü"dür. Eski yüklem (yalnız Toolhelp) ilk iddiada KIRMIZI.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_CY1a2_IZLENMEYEN_ayni_adli_surec_CANLI_sayilmaz_izlenen_olunce_OLU() {
+        use std::os::windows::process::CommandExt;
+        let exe = std::env::current_exe().unwrap();
+        let ad = exe.file_name().unwrap().to_string_lossy().to_string();
+        let baslat = || {
+            std::process::Command::new(&exe)
+                .args(["tests::kp5_b1_sahte_surec_uyur", "--exact", "--ignored", "--test-threads=1", "-q"])
+                .env("PEMF_KP5_SAHTE_SUREC", "1")
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
+                .spawn()
+                .expect("sahte süreç başlamadı")
+        };
+        let mut yabanci = baslat();
+        let yabanci_pid = yabanci.id();
+        assert!(backend::surec_yollari(&ad).iter().any(|(p, _)| *p == yabanci_pid), "senaryo: aynı adlı süreç listede değil");
+        let yabanci_canli = kp5_cocuk_canli_mi(&ad, yabanci_pid);
+        let _ = yabanci.kill();
+        let _ = yabanci.wait();
+        assert!(!yabanci_canli, "kimliği İZLENMEYEN aynı adlı süreç 'canlı' sayıldı (PID yeniden kullanımında ölü süreç canlı görünür)");
+        let mut izlenen = baslat();
+        let pid = izlenen.id();
+        kp5_izle(pid);
+        let iz = backend::test_kancasi::SurecIzi::ac(pid).expect("izlenen sürecin ikinci izi açılamadı");
+        assert!(kp5_cocuk_canli_mi(&ad, pid), "izlenen sahte süreç canlıyken 'ölü' göründü");
+        let _ = izlenen.kill();
+        let _ = izlenen.wait();
+        assert!(!iz.calisiyor_mu(), "öldürülüp beklenen sürecin izi 'çalışıyor' dedi (sonlanma sinyali okunmuyor)");
+        assert!(!kp5_cocuk_canli_mi(&ad, pid), "öldürülüp beklenen süreç 'canlı' göründü (tutamaç açık)");
+        // İzin kendisi: açılamayan PID → iz YOK (PID 0 = Sistem Boşta, açılamaz) · çalışan süreç çalışıyor · bırakılınca tutamaç kapanır (Drop).
+        assert!(backend::test_kancasi::SurecIzi::ac(0).is_none(), "açılamayan PID için iz döndü");
+        let kendi = backend::test_kancasi::SurecIzi::ac(std::process::id()).expect("test sürecinin izi açılamadı");
+        assert!(kendi.calisiyor_mu(), "çalışan test süreci 'ölü' göründü");
+        drop(kendi);
     }
 
     type Kp5Kayit = Arc<Mutex<Vec<(String, String, std::time::Instant, bool)>>>;
@@ -4610,6 +4666,7 @@ Connection: close
         }
         let cocuk = komut.spawn().expect("sahte süreç başlamadı");
         let pid = cocuk.id();
+        kp5_izle(pid);
         assert!(kp5_cocuk_canli_mi(&ad, pid), "sahte süreç görünmüyor");
         let ln = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = ln.local_addr().unwrap().port();
@@ -4668,6 +4725,7 @@ Connection: close
             .spawn()
             .expect("sahte süreç başlamadı");
         let pid = cocuk.id();
+        kp5_izle(pid);
         assert!(kp5_cocuk_canli_mi(&ad, pid), "sahte süreç görünmüyor");
         (cocuk, pid, ad)
     }
@@ -6319,9 +6377,8 @@ Connection: close
         assert_eq!(e, pemf_launcher_core::dil::t("rust.hata.uygulamaHalaKapaniyor"));
         assert!(o.izler().is_empty(), "söküm sürerken bir şey yapıldı: {:?}", o.izler());
         tx.send(()).unwrap();
-        if let Some(h) = st.teardown.lock().unwrap().take() {
-            h.join().unwrap();
-        }
+        // CY1 (istem 70): tek satır — `if let`in hiç koşmayan örtük else kolu kapanış satırında açık kalıyordu (GitHub fark kapsamı).
+        if let Some(h) = st.teardown.lock().unwrap().take() { h.join().unwrap(); }
         let _ = std::fs::remove_dir_all(&kok);
     }
 

@@ -1080,10 +1080,9 @@ mod tests {
     fn ys3_ad_reddedilir(ad: &str) {
         let (_d, z) = ys3_ham_adli_zip(ad);
         let out = tempfile::tempdir().unwrap();
-        match extract_zip(&z, out.path()) {
-            Err(ExtractError::PathEscape(m)) => assert_eq!(m, ad, "'{ad}' başka bir denetimle (ham ad değil) reddedildi"),
-            r => panic!("'{ad}' reddedilmedi: {r:?}"),
-        }
+        // CY1 (istem 70): tek satır — koşmayan `panic!` kolu fark kapsamında açık satır bırakıyordu (GitHub, taban production-hardening).
+        let r = extract_zip(&z, out.path());
+        assert!(matches!(&r, Err(ExtractError::PathEscape(m)) if m == ad), "'{ad}' ham adla PathEscape ile reddedilmedi: {r:?}");
         assert_eq!(fs::read_dir(out.path()).unwrap().count(), 0, "'{ad}' reddedilirken hedefe yazıldı");
     }
 
