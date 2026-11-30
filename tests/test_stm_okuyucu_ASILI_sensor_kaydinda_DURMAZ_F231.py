@@ -119,6 +119,11 @@ def ortam(monkeypatch, tmp_path):
             pass
 
         def open_and_handshake(self, stop_event=None, on_line=None):
+            # GERÇEK taşıma gibi: port numaralandırmada YOKSA aday bulunmaz → None (bağlantı KURULMAZ). CY2 (MT1 bulgusu, Y345):
+            # sahte eskiden port yokken de ANINDA bağlanıyordu → ilk kopuş aynı ms'de geri "bağlı" olup 10 ms'lik yoklamaya
+            # görünmüyor, ikinci algılama 4,5–5,0 sn'ye kalıyordu (ölçüldü: 10 koşunun 2'sinde 5,0 sn → "port kaybı algılanmadı").
+            if not d.port_var:
+                return None
             c = _Conn(f"A{len(d.acilan)}")
             # gerçek taşıma el sıkışmada okunan HER satırı `on_line`a verir (STM_TELE dahil) → aynı işleyici
             if d.el_sikisma_satiri and on_line is not None:
