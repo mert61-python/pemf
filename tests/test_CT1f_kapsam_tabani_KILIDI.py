@@ -80,7 +80,7 @@ def test_KRITIK_cargo_esigi_KOSUCU_tabani_eksi_OLCULMUS_pay_ve_YEREL_taban_DUSME
         f"YEREL başlatıcı tabanı {c['satir']} < {YEREL_TABAN_EN_AZ} — Y311: taban düşmez"
     )
     assert "ci_satir" in c and "ci_olcum" in c, (
-        "başlatıcı KOŞUCU tabanı (ci_satir + kayıtlı GitHub ölçümü ci_olcum) yok — Y345-1"
+        "başlatıcı KOŞUCU tabanı (ci_satir + kayıtlı ölçüm ci_olcum: GitHub ya da CI derleyicisiyle yerel — CY2) yok — Y345-1"
     )
     o = c["ci_olcum"]
     assert o["lf"] > 0 and 0 < o["lh"] <= o["lf"] and o["kosu"] and o["commit"], f"GitHub ölçüm kaydı eksik: {o}"

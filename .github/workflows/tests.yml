@@ -12,7 +12,8 @@ name: critical-path-tests
 #     alanlara göre HIZLI küme (paket toplamı ölçülmez, dalın değişen satırlarının fark kapsamı %100 HER kipte zorunlu).
 #   · Katman 1: her push'ta koşan işler (iş adları) scripts/ci_sozlesmesi.json `gerekli_isler`de — yayın betiği ve CT3 dal
 #     koruması AYNI listeyi okur. Gece işi gerekli DEĞİL (yayın commit'ine durum yazmaz).
-#   · Katman 2: Python = ürünün GÖNDERDİĞİ yama (`urun_python`, sevk ağacı python310.dll) · Katman 7: junit özeti iş sayfasında,
+#   · Katman 2: Python = ürünün GÖNDERDİĞİ yama (`urun_python`, sevk ağacı python310.dll); Rust = ürünün derlendiği rustc
+#     (`urun_rust`, CY2) · Katman 7: junit özeti iş sayfasında,
 #     kapsam raporu eser, `ozet` işi dal / commit başına TEK tablo · Katman 8: her `uses:` tam SHA (yorumda sürüm) ·
 #   · Katman 9: `firmware` işi STM32'yi resmî Arm GNU 12.3.rel1 (CubeIDE ile aynı GCC 12.3.1) ile derler + bilgisayar koşum
 #     takımı testleri gcc + gcov (kart yazılımı kapsam tabanı + fark kapsamı). Kapılar: tests/test_CT2*.py
@@ -371,10 +372,13 @@ jobs:
         if: env.CI_ALAN != '1'
         shell: bash
         run: echo "launcher/ değişmedi (hızlı kip) — cargo test / kapsam / audit tam kipte ve gece koşar" >> "$GITHUB_STEP_SUMMARY"
-      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4  # stable dalı (launcher.yml ile aynı)
+      # CY2 (istem 70; CT2 b ilkesi Rust'a): derleyici = ÜRÜNÜN derlendiği rustc (scripts/ci_sozlesmesi.json `urun_rust`), kayan
+      # `stable` DEĞİL — 1.100'ün kapsam satır eşlemesi else'siz `if`in örtük kolunu / `?` hata kolunu / çağrılmayan kapanım satırını
+      # ayrı sayıyordu (aynı kod GitHub %95,87 ↔ yerel %96,23). Kapı: tests/test_CY2_ci_rust_URUN_derleyicisi.py
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4  # stable dalının SHA'sı; sürüm aşağıda AÇIK
         if: env.CI_ALAN == '1'
         with:
-          toolchain: stable
+          toolchain: 1.99.1
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.3
         if: env.CI_ALAN == '1'
         with:
@@ -415,7 +419,10 @@ jobs:
         # tutarlılık: tests/test_CT1f_kapsam_tabani_KILIDI.py) · lcov → fark kapsamı kapısı (aşağıda).
         # CY1 b (istem 70 · Y345-1): eşik artık KOŞUCU tabanından — ci_esigi = ci_satir (GitHub ölçümü, CT3 %95,70) − pay; YEREL taban
         # (satir, koşum takımıyla) AYRI ve düşmez. Koşucuda kapsanmayan satırların testi CY2'de → ci_satir yukarı.
-        run: cargo llvm-cov --workspace --all-targets --locked --ignore-filename-regex "[\\/]tests[\\/]|[\\/]app[\\/]src[\\/]kabuk\.rs" --fail-under-lines 95.67 --lcov --output-path lcov.info
+        # CY2 (istem 70): fark DERLEYİCİYDİ (yukarıdaki derleyici adımı) → CI ürün derleyicisiyle koşar, taban TEK değer (ci_satir =
+        # satir = %96,35, yerel 3 koşunun düşüğü) − ölçülmüş pay 0,07 (yerel oynama 3 satır + iki ortamda yön değiştiren test bloğu
+        # backend.rs port yoklaması 9 satır) = 96,28.
+        run: cargo llvm-cov --workspace --all-targets --locked --ignore-filename-regex "[\\/]tests[\\/]|[\\/]app[\\/]src[\\/]kabuk\.rs" --fail-under-lines 96.28 --lcov --output-path lcov.info
       # CT3 (istem 66 · katman 7): ilk GitHub koşusu (@ 6d1ebb75) bu eşikte düştü ama `--lcov` kipi ölçülen değeri BASMIYORDU ve lcov
       # eser değildi → hangi dosya / satır eksik görülemiyordu. lcov (eşik adımının KENDİ çıktısı — dışlama deseni tek yerde kalır,
       # tests/test_KP3_main_rs_kapsam_siniflari.py) kırmızıda da eser. Kapı: tests/test_CT3a_kapsam_eseri_BASLATICI_ISTEMCI.py
