@@ -143,17 +143,20 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   // (telefon kilitlenmez — ACİL DURDUR eşleştirmesiz çalışır). Kodla eşleşince (`cihazaBaglan`) şerit kalkar.
   const [eslesmemis, setEslesmemis] = useState(eslesmeGerekliMi());
   const rehberKendiligindenAcildi = useRef(false);
-  useEffect(
-    () =>
-      eslesmeDinle((gerekli) => {
-        setEslesmemis(gerekli);
-        if (gerekli && !rehberKendiligindenAcildi.current) {
-          rehberKendiligindenAcildi.current = true;
-          setRehberAcik(true);
-        }
-      }),
-    [],
-  );
+  useEffect(() => {
+    const dinleyici = (gerekli: boolean) => {
+      setEslesmemis(gerekli);
+      if (gerekli && !rehberKendiligindenAcildi.current) {
+        rehberKendiligindenAcildi.current = true;
+        setRehberAcik(true);
+      }
+    };
+    const birak = eslesmeDinle(dinleyici);
+    // LE2-1 (gerçek telefon 01-12): sinyal çoğu kez kabuk TAKILMADAN önce gelir (giriş / profil ekranında `discovery.ts` 401) →
+    // dinleyici bir daha tetiklenmez; takılırken var olan sinyal de rehberi BİR KEZ açar. Kapı: AppShell.eslesmemis.LE1.test.tsx.
+    if (eslesmeGerekliMi()) dinleyici(true);
+    return birak;
+  }, []);
   const { showToast } = useToast();
   const guardTeardown = useTeardownGuard();
   // D1.E02 · A-51: içerikteki ekran kendi acil durdurma düğmesini GERÇEKTEN çiziyor mu (işaret takılı mı).
