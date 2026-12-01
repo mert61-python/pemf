@@ -13,13 +13,51 @@ Seri koşuda ve başka dağıtım kiplerinde HİÇBİR şey yapmaz (None → xdi
 from __future__ import annotations
 
 SERI = "seri"
+#: CY2 (istem 70; koordinatör 01-12): GERÇEK model ağırlığı yükleyen test dosyaları TEK zamanlama birimi → ağırlıkları yalnız BİR işçi
+#: yükler. GitHub koşucusu 16 GB: iki işçi gerçek-model testlerini aynı anda koşunca sayfalama (run 46524565199: CPN XAI 41 sn → 971 sn,
+#: Scratch 56 sn → 600 sn sınırı). Düğüm kimliği DEĞİŞMEZ (yalnız zamanlayıcının birimi). Liste: `golden.eser` geçitli her dosya + Scratch
+#: gerçek-model dosyası (tamlık kapısı tests/test_CY2_gercek_model_TEK_iscide.py — yeni gerçek-model testi eklenince buraya).
+GERCEK_MODEL = "gercek_model"
+GERCEK_MODEL_DOSYALARI = frozenset(
+    {
+        "tests/test_D3I_pt_coz_PT_ikizi_butunluk_denetimli.py",
+        "tests/test_ai_golden_values.py",
+        "tests/test_ai_hub_fantom_petri_v2v3_YANIT_ve_PARITE_AI2_C3.py",
+        "tests/test_ai_pro_arastirma_gercek_pipeline.py",
+        "tests/test_atlama_ZORUNLU_kipte_DUSER_D5.py",
+        "tests/test_cat_disease_xai.py",
+        "tests/test_ckd_min_input.py",
+        "tests/test_ckd_xai.py",
+        "tests/test_ckd_xai_ESZAMANLI_istekte_DETERMINISTIK_IG5_30.py",
+        "tests/test_fantom_cv_v3_KAHIN_ve_SERTLESTIRME_AI2_C1.py",
+        "tests/test_gercek_model_testleri_MODELS_DIR_gorur_AII_3_13.py",
+        "tests/test_golden_BOZUK_eser_ATLANMAZ_4A38.py",
+        "tests/test_gradient_xai_ses_termal.py",
+        "tests/test_petri_cv_v2_KAHIN_MAKULLIK_ONNX_AI2_C1.py",
+        "tests/test_petri_v2_KIRPIK_plaka_PEMF_kapisi_AII_1_1.py",
+        "tests/test_renal_xai.py",
+        "tests/test_scratch_gercek_model.py",
+        "tests/test_xai_ckd_EGITIM_arka_plani_AI1_X4.py",
+        "tests/test_xai_em_DUYARLILIK_egitim_ref_AI1_X6.py",
+        "tests/test_xai_faz2_kuyruk.py",
+        "tests/test_xai_hucre_SKOR_hedefli_cam_AI1_X5.py",
+        "tests/test_xai_ses_BOS_harita_AI1_X7.py",
+        "tests/test_xai_termal_HEDEF_tahminle_uyusur_AI1_X1.py",
+        "tests/test_xai_termal_hedef_iddiasi_SINIF_DUYARSIZ_yontemde_AII_3_1.py",
+        "tests/test_xai_termal_hedefsiz_karar_SINIRDA_AII_3_2.py",
+        "tests/test_xai_yolo_TESPIT_hedefli_cam_AI1_X2_X3.py",
+        "tests/test_xai_yolo_cam_ESIK_canli_tespitle_ayni_AII_3_4.py",
+    }
+)
 
 
 def kapsam(nodeid: str) -> str:
-    """Zamanlama birimi: `xdist_group` işaretli test → grup adı (xdist'in `@grup` soneki), işaretsiz → dosya yolu."""
+    """Zamanlama birimi: `xdist_group` işaretli test → grup adı (xdist'in `@grup` soneki), gerçek-model dosyası → `gercek_model`
+    (CY2), işaretsiz → dosya yolu."""
     if nodeid.rfind("@") > nodeid.rfind("]"):  # parametre kimliğindeki '@' grup soneki sayılmaz (xdist ile aynı ölçüt)
         return nodeid.split("@")[-1]
-    return nodeid.split("::", 1)[0]
+    dosya = nodeid.split("::", 1)[0]
+    return GERCEK_MODEL if dosya.replace("\\", "/") in GERCEK_MODEL_DOSYALARI else dosya
 
 
 def zamanlayici(config, log):

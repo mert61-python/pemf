@@ -323,6 +323,38 @@ def _kabin_kamerasi_bugunku():
 
 
 @pytest.fixture(autouse=True)
+def _bellek_olcumu(request):
+    """CY2 (istem 70; koordinatör 01-12): her testin başında / sonunda işçi sürecinin belleği junit özelliği `bellek` olarak
+    (`<işçi> rss <önce>><sonra> ozel <önce>><sonra> bos <sistem boş>`, MB) — GitHub koşucusunda (16 GB) gerçek-model sayfalamasının
+    ölçüsü; işçi başına tepe junit eserinden okunur. Testin davranışını DEĞİŞTİRMEZ; psutil yoksa / okunamazsa sessiz geçer.
+    `_kedi_aipro_surus_bugunku` deseni (`monkeypatch` İSTENMEZ)."""
+    try:
+        import psutil
+
+        surec = psutil.Process()
+        once = surec.memory_info()
+    except Exception:  # noqa: BLE001 — ölçüm yardımcı; testi etkilemez
+        yield
+        return
+    try:
+        yield
+    finally:
+        try:
+            sonra = surec.memory_info()
+            mb = 1024 * 1024
+            request.node.user_properties.append(
+                (
+                    "bellek",
+                    f"{os.environ.get('PYTEST_XDIST_WORKER', 'ana')} rss {once.rss // mb}>{sonra.rss // mb} "
+                    f"ozel {getattr(once, 'private', 0) // mb}>{getattr(sonra, 'private', 0) // mb} "
+                    f"bos {psutil.virtual_memory().available // mb}",
+                )
+            )
+        except Exception:  # noqa: BLE001
+            pass
+
+
+@pytest.fixture(autouse=True)
 def _fw_manifest_agi_kapali():
     """CY2 c2 · Y353-7 (sahip 30-11): STM 20 sn bağlanmazsa ürün firmware uyum varlığını GitHub'dan okur (sahada tasarım gereği).
     Süit bu ağ yoluna ÇIKMASIN: `PEMF_FW_MANIFEST_AG=0` (yalnız '0' kapatır; tanımsız = ürünün bugünkü davranışı). Ağ kolunu

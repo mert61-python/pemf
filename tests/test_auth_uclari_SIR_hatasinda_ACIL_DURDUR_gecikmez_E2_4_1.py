@@ -16,6 +16,7 @@ Arıza EN ALT katta ve GERÇEK: sır dosyası GERÇEK ACL ile okunamaz (yalnız 
 from __future__ import annotations
 
 import asyncio
+import gc
 import subprocess
 import sys
 import time
@@ -132,7 +133,15 @@ _UCLAR = {
 def test_KRITIK_sir_okunamazken_kimlik_ucu_DONGUYU_dondurmaz_ACIL_DURDUR_gecikmez_E2_4_1(
     o, sir_okunamaz_icacls_yavas, uc
 ):
-    yanit, donma, estop = asyncio.run(_olc(o, _UCLAR[uc]))
+    # CY2 (istem 70; koordinatör 01-12): ölçüm penceresinde çöp toplama KAPALI — GitHub'da ağır (gerçek modelli) işçide süreç genelinde
+    # ~1 sn duraklama 1,06 sn boşluk verdi (satır içi icacls ≥ 3 sn olurdu). Eşik AYNI (1,0 sn); ürün davranışı değişmez.
+    gc_acikti = gc.isenabled()
+    gc.disable()
+    try:
+        yanit, donma, estop = asyncio.run(_olc(o, _UCLAR[uc]))
+    finally:
+        if gc_acikti:
+            gc.enable()
     assert sir_okunamaz_icacls_yavas, "ARAÇ: yavaş icacls hiç çağrılmadı — sır yükleme yolu koşmadı, kol geçersiz"
     assert donma < _DONMA_TAVANI_SN, (
         f"/api/auth/{uc}: sır deposu okunamazken olay döngüsü {donma:.2f} sn DONDU (icacls satır içi) — bu sürede ACİL DURDUR "
