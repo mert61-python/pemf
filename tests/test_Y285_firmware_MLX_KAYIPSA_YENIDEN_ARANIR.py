@@ -10,6 +10,8 @@ zamanlanır, GERİ OKUNUP doğrulanınca ölçüm başlar (doğru ölçek); tutm
 geri gelir. Adres NACK'inde (AF) ADDR beklemesi hemen biter (yoklama ana döngüyü bekletmez).
 DÜZENEK: GERÇEK firmware + HAL ana makine koşum takımında (`firmware_dongu_aparat`); `MLX_GUC_KESINTISI <hat> <başlangıç_us> <süre_us>`:
 o süre boyunca sensör adresi NACK'ler (kablo çıkık), ardından kayıtlar açılış varsayılanına döner (yeniden güç aldı).
+`MLX_SM_SONRASI_KESINTI <hat> <n> <süre_us>` (OF-fw, 01-12): aynı kesinti ZAMANA değil OLAYA bağlı — n. SM komutundan sonraki ilk
+yazmada (RM okuma komutu) başlar; S_MAG_OKU okuma-hata kolu firmware zamanlamasından bağımsız sınanır.
 """
 
 from __future__ import annotations
@@ -51,6 +53,14 @@ def kosum(tmp_path_factory):
         "acilista_yok_yavas": da.kos(
             exe, _senaryo("MLX_RT_MESGUL 2 25000", "MLX_GUC_KESINTISI 2 0 1500000"), dizin, "acilista_yok_yavas"
         ),
+        # OF-fw (01-12): kesinti OLAYA bağlı — 550. SM'den (≈1,5 sn) sonraki İLK yazmada (RM okuma komutu) ANLIK (1 µs) güç
+        # kaybı: yalnız o RM düşer, sonraki SM sorunsuz; sensör kayıtları açılış varsayılanına döner
+        "rm_anlik_kopma": da.kos(
+            exe,
+            _senaryo("MLX_RT_MESGUL 2 5000", "MLX_SM_SONRASI_KESINTI 2 550 1", sure_us=5_000_000),
+            dizin,
+            "rm_anlik_kopma",
+        ),
         # ayar HİÇ tutmaz (WR kayda geçmez): fail-closed kalır, ama 2 sn'de bir yeni RT'yle yeniden dener (eskiden 10 pencere)
         "ayar_tutmaz": da.kos(
             exe, _senaryo("MLX_RT_MESGUL 2 5000", "MLX_YAZMA_YOK 2", sure_us=5_000_000), dizin, "ayar_tutmaz"
@@ -91,6 +101,35 @@ def test_KRITIK_calisirken_UZUN_kopan_sensor_GERI_GELIR(kosum):
     assert all(abs(v - GERCEK_MT) <= 0.1 * GERCEK_MT for _t, v in sonra[1:]), [v for _t, v in sonra]
     kopukken = [t for t, _v in b if 2_600_000 <= t <= 4_500_000]
     assert not kopukken, f"sensör çıkıkken B basıldı (bayat değer): {kopukken[:3]}"
+
+
+def test_KRITIK_RM_okumasinda_ANLIK_kopan_sensor_hatasi_islenir_ve_KAZANC_yeniden_dogrulanir(kosum):
+    """OF-fw (birleştirme fw kapsamı, 01-12): `MLX_GUC_KESINTISI` ZAMANA bağlı — kesintinin ilk hangi işleme denk geldiği (SM
+    başlatma mı, RM okuma mı) firmware'in UART / ISR zamanlamasına bağlıydı: v2.7 banner'ı (kartın UID'i) UART süresini uzatınca
+    1,5 sn'deki kesinti RM yerine SM'ye denk geldi ve `pemf_sensor.c` S_MAG_OKU okuma-hata kolu (`i2c_hata_islet`) CI kapsamından
+    düştü (kart yazılımı %89,19 < taban %89,26). Bu senaryo ANLIK güç kaybını SM'den sonraki İLK YAZMAYA (RM komutu) bağlar: yalnız
+    o RM düşer, sonraki SM sorunsuzdur ve sensör kayıtları açılış varsayılanına (GAIN_SEL 7) dönmüştür → okuma-hata kolu kazancı bir
+    sonraki ölçümden ÖNCE yeniden doğrulatmazsa (`ayar_denetle`, TD2) alan ~5× yanlış ölçekle basılırdı."""
+    k = kosum["rm_anlik_kopma"]
+    mlx = [s for s in k["ham"] if s.startswith("MLX hat=2")]
+    alan = {
+        a: int(re.search(rf"\b{a}=(\d+)", mlx[0]).group(1))
+        for a in ("sm", "rm", "nack", "sm_kesinti_us", "sm_kesinti_yazma")
+    }
+    t_kes = alan["sm_kesinti_us"]
+    assert 1_000_000 < t_kes < 3_000_000, f"SM sonrası kesinti tetiklenmedi / beklenmeyen anda: {mlx}"
+    assert alan["sm_kesinti_yazma"] == 1, f"kesinti SM'nin durum OKUMASINA denk geldi, RM komutuna (YAZMA) değil: {mlx}"
+    assert alan["nack"] >= 1 and alan["sm"] > alan["rm"], (
+        f"kesinti RM'yi NACK'lemedi (SM {alan['sm']} / RM {alan['rm']}): {mlx}"
+    )
+    b = _b(k)
+    assert [t for t, _v in b if t < t_kes], "kesintiden önce ölçüm yoktu"
+    sonra = [(t, v) for t, v in b if t > t_kes]
+    assert len(sonra) >= 2, f"anlık kesintiden sonra ölçüm sürmedi: {sonra}"
+    kotu = [(t, v) for t, v in sonra if abs(v - GERCEK_MT) > 0.1 * GERCEK_MT]
+    assert not kotu, (
+        f"anlık güç kaybından sonra YANLIŞ ölçek (gerçek {GERCEK_MT:.3f} mT) — RM okuma hatası kazancı yeniden doğrulatmadı: {kotu}"
+    )
 
 
 def test_KRITIK_YAVAS_reset_eden_sensor_RT_TEKRARLANMADAN_yeniden_denenir(kosum):

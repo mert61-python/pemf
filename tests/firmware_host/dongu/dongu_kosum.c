@@ -388,6 +388,13 @@ typedef struct {
   uint64_t wr_sayisi, rr_sayisi, rt_sayisi;
   uint64_t kesinti_t_ns, kesinti_sure_ns;
   int kesinti_oldu;
+  /* OF-fw (01-12): `MLX_SM_SONRASI_KESINTI <hat> <n> <süre_us>` — kesinti ZAMANA değil OLAYA bağlı: n. SM (tek ölçüm başlat)
+   * komutundan sonra cihaza gelen İLK YAZMA adres evresinde (firmware'de bu RM okuma komutudur — S_MAG_BEKLE I2C'ye dokunmaz;
+   * SM'nin durum baytı okuması ayrı bir OKUMA işlemidir, etkilenmez) güç kesilir. `MLX_GUC_KESINTISI` zamana bağlıdır: hangi
+   * işleme denk geleceği firmware'in UART / ISR zamanlamasına bağlıydı (v2.7 banner'ı uzayınca RM yerine SM'ye denk geldi). */
+  uint64_t sm_sayisi, rm_sayisi, nack_sayisi;
+  uint64_t sm_kesinti_sira, sm_kesinti_sure_ns, sm_kesinti_t_ns;
+  int sm_kesinti_bekle, sm_kesinti_yazma;
 } Cihaz;
 
 static const float k_mlx_lsb_xy[8] = {0.751f, 0.601f, 0.451f, 0.376f, 0.300f, 0.250f, 0.200f, 0.150f};
@@ -470,6 +477,7 @@ static void cihaz_isle(Cihaz *c) {
     c->mesgul_bitis = g_vt + c->rt_mesgul_ns;
     c->yanit_n = 1;
   } else if ((k & 0xF0U) == 0x40U) { /* RM xyz → durum + X, Y, Z (büyük uçlu int16) */
+    c->rm_sayisi++;
     if (c->alan_ut) {
       const unsigned gain = (c->kayit[0] >> 4) & 7U;
       const unsigned res_x = (c->kayit[2] >> 5) & 3U, res_y = (c->kayit[2] >> 7) & 3U, res_z = (c->kayit[2] >> 9) & 3U;
@@ -483,7 +491,13 @@ static void cihaz_isle(Cihaz *c) {
       c->yanit[2 + 2 * i] = (uint8_t)((uint16_t)e[i] & 0xFFU);
     }
     c->yanit_n = 7;
-  } else { /* EX / RT / SM → durum */
+  } else if ((k & 0xF0U) == 0x30U) { /* SM → durum (OF-fw: n. SM'den sonraki ilk yazmada kesinti) */
+    c->sm_sayisi++;
+    if (c->sm_kesinti_sira && (c->sm_sayisi == c->sm_kesinti_sira)) {
+      c->sm_kesinti_bekle = 1;
+    }
+    c->yanit_n = 1;
+  } else { /* EX / NOP → durum */
     c->yanit_n = 1;
   }
 }
@@ -528,6 +542,14 @@ static void h_guncelle(Hat *h) {
       Cihaz *c = NULL;
       for (int i = 0; i < h->n; i++) {
         Cihaz *k = &h->cihaz[i];
+        if (k->sm_kesinti_bekle && !(h->adres_bayt & 1U) && (k->adres == (uint8_t)(h->adres_bayt >> 1))) {
+          k->sm_kesinti_bekle = 0; /* OF-fw: SM'den sonraki ilk YAZMA (RM komutu) — güç ŞİMDİ kesilir */
+          k->kesinti_t_ns = t0;
+          k->kesinti_sure_ns = k->sm_kesinti_sure_ns;
+          k->kesinti_oldu = 0;
+          k->sm_kesinti_t_ns = t0;
+          k->sm_kesinti_yazma = !(h->adres_bayt & 1U); /* kesilen işlem YAZMA mı (RM komutu) — test denetler */
+        }
         if (k->kesinti_sure_ns && !k->kesinti_oldu && t0 >= k->kesinti_t_ns) { /* TD2: güç kesildi → varsayılana döner */
           k->kesinti_oldu = 1;
           memset(k->kayit, 0, sizeof(k->kayit));
@@ -536,6 +558,8 @@ static void h_guncelle(Hat *h) {
         }
         if (h->cihaz[i].adres == (uint8_t)(h->adres_bayt >> 1) && h->cihaz[i].mesgul_bitis <= t0) {
           c = &h->cihaz[i]; /* TD2: RT sonrası meşgul pencerede cihaz adresi NACK'ler */
+        } else if (h->cihaz[i].adres == (uint8_t)(h->adres_bayt >> 1)) {
+          h->cihaz[i].nack_sayisi++; /* OF-fw: meşgul / güçsüz cihazın NACK'lediği adres evreleri */
         }
       }
       if (c) {
@@ -1242,9 +1266,11 @@ static void senaryo_bitir(int kod) {
     for (int ci = 0; ci < g_hat[hi].n; ci++) {
       const Cihaz *c = &g_hat[hi].cihaz[ci];
       if (c->tur == 2) {
-        printf("MLX hat=%d wr=%llu rr=%llu rt=%llu conf1=0x%04X conf3=0x%04X\n", hi + 1, (unsigned long long)c->wr_sayisi,
-               (unsigned long long)c->rr_sayisi, (unsigned long long)c->rt_sayisi, (unsigned)c->kayit[0],
-               (unsigned)c->kayit[2]);
+        printf("MLX hat=%d wr=%llu rr=%llu rt=%llu conf1=0x%04X conf3=0x%04X sm=%llu rm=%llu nack=%llu sm_kesinti_us=%llu sm_kesinti_yazma=%d\n",
+               hi + 1, (unsigned long long)c->wr_sayisi, (unsigned long long)c->rr_sayisi,
+               (unsigned long long)c->rt_sayisi, (unsigned)c->kayit[0], (unsigned)c->kayit[2],
+               (unsigned long long)c->sm_sayisi, (unsigned long long)c->rm_sayisi, (unsigned long long)c->nack_sayisi,
+               (unsigned long long)(c->sm_kesinti_t_ns / 1000U), c->sm_kesinti_yazma);
       }
     }
   }
@@ -1396,6 +1422,16 @@ static void senaryo_oku(const char *yol) {
         if (c) {
           c->kesinti_t_ns = t_us * 1000ULL;
           c->kesinti_sure_ns = sure_us * 1000ULL;
+        }
+      }
+    } else if (!strcmp(ad, "MLX_SM_SONRASI_KESINTI")) {
+      int hat;
+      unsigned long long sira, sure_us;
+      if (sscanf(satir + 22, "%d %llu %llu", &hat, &sira, &sure_us) == 3) {
+        Cihaz *c = senaryo_cihaz(hat, 2);
+        if (c) {
+          c->sm_kesinti_sira = sira;
+          c->sm_kesinti_sure_ns = sure_us * 1000ULL;
         }
       }
     } else if (!strcmp(ad, "MLX_YAZMA_YOK")) {
