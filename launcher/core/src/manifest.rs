@@ -604,6 +604,8 @@ mod tests {
         assert!(is_newer("1.9.1", "1.9.0"));
         assert!(is_newer("1.10.0", "1.9.9"), "10 > 9 SAYISAL olmali (leksik degil)");
         assert!(is_newer("2.0.0", "1.9.9"));
+        assert!(is_newer("2.4.0", "1.9.55"), "Y370: sahadaki 1.9.55 baslatici 2.4.0'i YENI gormeli (sayisal, 1.x on-eki yok)");
+        assert!(!is_newer("1.9.56", "2.4.0"), "Y370: yayinlanmamis 1.9.56 adayi 2.4.0'dan ESKI");
         assert!(!is_newer("1.9.0", "1.9.0"), "esit -> guncelleme YOK");
         assert!(!is_newer("1.9.0", "1.9.1"), "eski -> guncelleme YOK");
         assert!(is_newer("v1.9.1", "1.9.0"), "'v' on eki yok sayilmali");

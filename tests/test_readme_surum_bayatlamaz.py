@@ -74,6 +74,19 @@ def _guncel_surumler() -> set[str]:
     return out
 
 
+def _okunan_kanallar() -> dict[str, str]:
+    """Kanal -> surum. YC0 (istem 77 · Y370): kanallar AYNI numarayi tasiyabilir (2.4.0'da app / launcher / mobil esit) ->
+    okunabilirlik farkli DEGER sayisiyla degil, okunan KANAL sayisiyla olculur."""
+    d = json.loads(_SURUMLER.read_text(encoding="utf-8"))
+    out = {k: d[k] for k in ("backend", "launcher", "frontendOta") if isinstance(d.get(k), str)}
+    mob = d.get("mobile")
+    if isinstance(mob, dict) and isinstance(mob.get("name"), str):
+        out["mobile"] = mob["name"]
+    elif isinstance(mob, str):
+        out["mobile"] = mob
+    return out
+
+
 def _tarihsel_mi(satir: str) -> bool:
     dusuk = satir.lower()
     return bool(_TARIH_DESENI.search(satir)) or any(i in dusuk for i in _TARIHSEL_ISARETLER)
@@ -145,11 +158,13 @@ def test_KRITIK_READMEde_BAYAT_surum_YOK():
 
 def test_KRITIK_versions_json_OKUNABILIR():
     """Kapinin dayanagi. `versions.json` bozulursa kapi sessizce KOR kalirdi."""
-    guncel = _guncel_surumler()
-    assert len(guncel) >= 3, (
-        f"versions.json'dan yalniz {len(guncel)} surum okundu: {guncel}. Sema degistiyse bu "
-        "kapi bayat surumleri goremez -> `_guncel_surumler` guncellenmeli."
+    kanallar = _okunan_kanallar()
+    assert set(kanallar) == {"backend", "launcher", "frontendOta", "mobile"}, (
+        f"versions.json'dan yalniz {sorted(kanallar)} kanali okundu. Sema degistiyse bu "
+        "kapi bayat surumleri goremez -> `_guncel_surumler` / `_okunan_kanallar` guncellenmeli."
     )
+    guncel = _guncel_surumler()
+    assert guncel == set(kanallar.values()), (guncel, kanallar)
     for s in guncel:
         assert _SURUM_DESENI.fullmatch(s), f"beklenmeyen surum bicimi: {s!r}"
 

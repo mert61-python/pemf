@@ -14,6 +14,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import { CLIENT, DOWNLOAD_HOST } from '../../config'
+import CONFIG_SRC from '../../config.ts?raw'
 
 const surum = () => DOWNLOAD_HOST.windowsTag.replace(/^launcher-v/, '')
 
@@ -89,7 +90,14 @@ describe('Windows kurulum dosya adı', () => {
 describe('indirme kartı sürümü', () => {
   it('KRİTİK: Android kartı APK sürümünü gösterir (launcher sürümünü DEĞİL)', () => {
     expect(CLIENT.downloads.android.version).toBe(DOWNLOAD_HOST.androidVersion)
-    expect(CLIENT.downloads.android.version).not.toBe(CLIENT.version)
+    // YC0 (istem 77 · Y370): 2.4.0'da APK ve başlatıcı AYNI numarayı taşır → değer eşitsizliği (`not.toBe(CLIENT.version)`)
+    // artık kanıt değil, yanlış kırmızı verirdi. Kaynağa bakılır: Android kartı sürümünü YALNIZ `DOWNLOAD_HOST.androidVersion`dan
+    // alır — launcher sürümünden (`CLIENT.version`) ya da `windowsTag`ten DEĞİL.
+    const bas = CONFIG_SRC.indexOf('    android: {')
+    const blok = CONFIG_SRC.slice(bas, CONFIG_SRC.indexOf('    },', bas))
+    expect(bas).toBeGreaterThan(0)
+    expect(blok).toMatch(/version: DOWNLOAD_HOST\.androidVersion,/)
+    expect(blok).not.toMatch(/CLIENT\.version|windowsTag/)
   })
 
   it('Windows kartı launcher etiketiyle aynı sürümü gösterir', () => {
