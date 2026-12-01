@@ -32,7 +32,7 @@
       },
       "package": "com.pemf.vet",
       "softwareKeyboardLayoutMode": "resize",
-      "versionCode": 44,
+      "versionCode": 45,
       "allowBackup": false,
       "usesCleartextTraffic": true,
       "blockedPermissions": [

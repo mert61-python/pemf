@@ -10,7 +10,7 @@
   "launcher": "2.4.0",
   "mobile": {
     "name": "2.4.0",
-    "androidVersionCode": 44,
+    "androidVersionCode": 45,
     "iosBuildNumber": "10"
   },
   "frontendOta": "1.4.5"

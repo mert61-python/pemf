@@ -4,7 +4,7 @@ kart uyum kuralları 2.4.0 istemcisini DIŞARIDA bırakmaz.
 
 TARAMA (YC0, `yayin/1.9.54` @ 201edcc7): sürüm karşılaştıran her yer SAYISAL — başlatıcı `manifest::is_newer` (öz-güncelleme +
 geri çağırma eşiği), arka uç `update_manager._vtuple`, kart uyumu `surum_uyumu.surum_demeti` / `uyumlu_mu`, yayın kart kapısı
-`kart_tutarlilik_kapisi._surum`, telefon `mobileUpdate.guncellemeVarMi` (`versionCode` 44 > 43). "1." ön-eki ya da metin
+`kart_tutarlilik_kapisi._surum`, telefon `mobileUpdate.guncellemeVarMi` (`versionCode` 45 > 43; YC0b: 45 > LE2 test derlemesi 44). "1." ön-eki ya da metin
 karşılaştırması varsayan ürün kodu YOK. Bu dosya o semantiği 2.4.0 sınırında KİLİTLER: biri metin karşılaştırmasına dönerse
 ("1.9.55" > "1.10.0" leksik doğru, sayısal yanlış) ya da "1.9" ön-ekine bağlarsa sahadaki 1.9.55 başlatıcı / 1.9.53 uygulama 2.4.0'a
 geçmez. (Rust tarafı: `launcher/core/src/manifest.rs::surum_karsilastirma_dogru` — `is_newer("2.4.0", "1.9.55")`.)
