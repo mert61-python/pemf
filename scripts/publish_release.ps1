@@ -75,6 +75,12 @@ if ($LASTEXITCODE -ne 0) { throw "Yayin oncesi tam suit GECMEDI (cikis=$LASTEXIT
 & (Join-Path $PSScriptRoot 'yayin_ci_kapisi.ps1')
 if ($LASTEXITCODE -ne 0) { throw "Uc commit'in GitHub CI'i yesil degil (cikis=$LASTEXITCODE; is + baglanti yukarida) - yayin DURDU (CT2 a)." }
 
+# --- 0c) MT2 c (istem 67 / Y326): guvenlik modullerinin MUTASYON skoru tabanin altindaysa / sonuc yok, yarim ya da bayatsa DUR ---
+# Taban: tests/mutasyon_tabani.json (insan okur: DENETIM\MUTASYON-TABANI.md). Kosu: DENETIM\araclar\mutasyon\kos.sh (Y30'dan SONRA).
+# Kapi: tests/test_MT2c_yayin_mutasyon_kapisi.py
+& (Join-Path $PSScriptRoot 'yayin_mutasyon_kapisi.ps1')
+if ($LASTEXITCODE -ne 0) { throw "Guvenlik modullerinin mutasyon skoru tabanin altinda ya da sonuc yok / bayat (cikis=$LASTEXITCODE; modul + neden yukarida) - yayin DURDU (MT2 c)." }
+
 # --- GitHub token (git credential) ---
 $out = ("protocol=https`nhost=github.com`n`n" | git credential fill 2>$null)
 $token = (($out | Where-Object { $_ -like 'password=*' }) -replace '^password=', '')

@@ -54,6 +54,16 @@ if ($kancaVar) {
   if ($LASTEXITCODE -ne 0) { throw "Uc commit'in GitHub CI'i yesil degil (cikis=$LASTEXITCODE) - manifest YAZILMADI, katmanli yayin DURDU (CT2 a)." }
 }
 
+# --- 0c) MT2 c (istem 67 / Y326): guvenlik modullerinin MUTASYON skoru tabanin altindaysa / sonuc yok, yarim ya da bayatsa DUR.
+# Taban tests/mutasyon_tabani.json · kosu DENETIM\araclar\mutasyon\kos.sh · kapi tests/test_MT2c_yayin_mutasyon_kapisi.py.
+# Denetim kancasi kipinde (DAR SUIT - bu manifest zaten YAYINLANAMAZ) atlanir ve damgalanir.
+if ($kancaVar) {
+  Write-Host "[KATMANLI-YAYIN] !!! MUTASYON KAPISI ATLANDI (denetim kancasi) - bu manifest YAYINLANAMAZ !!!"
+} else {
+  & (Join-Path $PSScriptRoot 'yayin_mutasyon_kapisi.ps1') -Python $Python
+  if ($LASTEXITCODE -ne 0) { throw "Guvenlik modullerinin mutasyon skoru tabanin altinda ya da sonuc yok / bayat (cikis=$LASTEXITCODE) - manifest YAZILMADI, katmanli yayin DURDU (MT2 c)." }
+}
+
 # --- 1) MANIFEST ---
 Write-Host "[KATMANLI-YAYIN] Y30 GECTI -> manifest uretiliyor: make_manifest.py $($ManifestArgs -join ' ')"
 & $Python (Join-Path $kok 'scripts\make_manifest.py') @ManifestArgs

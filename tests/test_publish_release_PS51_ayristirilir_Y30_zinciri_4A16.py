@@ -29,6 +29,8 @@ _PS51 = shutil.which("powershell.exe")
 _TASLAK_SUIT = "Add-Content -LiteralPath $env:Y30_KAYIT -Value 'SUIT'\nexit [int]$env:Y30_SUIT_RC\n"
 #: CT2 a: yayın CI kapısı taslağı (gerçeğini tests/test_CT2a_yayin_CI_kapisi.py ölçer) — `Y30_CI_RC` (yoksa 0 = CI yeşil)
 _TASLAK_CI = "Add-Content -LiteralPath $env:Y30_KAYIT -Value 'CI'\nexit [int]$env:Y30_CI_RC\n"
+#: MT2 c (istem 67): yayın mutasyon kapısı taslağı (gerçeğini tests/test_MT2c_yayin_mutasyon_kapisi.py ölçer) — `Y30_MT_RC` (yoksa 0)
+_TASLAK_MT = "Add-Content -LiteralPath $env:Y30_KAYIT -Value 'MT'\nexit [int]$env:Y30_MT_RC\n"
 _SARMAL = r"""param([string]$Publish, [string]$Asset)
 $ErrorActionPreference = 'Stop'
 function global:git { Add-Content -LiteralPath $env:Y30_KAYIT -Value ('GIT ' + ($args -join ' ')) }
@@ -86,6 +88,7 @@ def _publish_51(tmp_path: Path, suit_rc: int):
     shutil.copy2(BETIKLER / "publish_release.ps1", d / "scripts" / "publish_release.ps1")
     _bom(d / "scripts" / "yayin_oncesi_suit.ps1", _TASLAK_SUIT)
     _bom(d / "scripts" / "yayin_ci_kapisi.ps1", _TASLAK_CI)
+    _bom(d / "scripts" / "yayin_mutasyon_kapisi.ps1", _TASLAK_MT)
     _bom(d / "sarmal.ps1", _SARMAL)
     (d / "asset.bin").write_bytes(b"x")
     kayit = d / "kayit.txt"

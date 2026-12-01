@@ -40,8 +40,8 @@
   },
   "kart_yazilimi": {
    "olcu": "STM32 güvenlik mantığı (main.c · pemf_sensor.c · pemf_akim.c), ana makine koşum takımları — ISR (tests/firmware_host_aparat.py) + ANA DÖNGÜ (tests/firmware_dongu_aparat.py: ACİL DURDUR, komut ayrıştırma, bekçi) — gcc --coverage + gcov → scripts/firmware_kapsam.py · satır",
-   "satir": 89.26,
-   "kaynak": "CT1 g (27-11) @ 78685622 · winlibs GCC 16.2.0 · yalnız ISR: main.c 165 / 682 = %24,19 → CT2 f2 (28-11, Y344-1: ana döngü düzeneği gcc'ye taşındı) @ 47faa160 + CT2: main.c 611 / 696 · pemf_sensor.c 450 / 491 · pemf_akim.c 102 / 116 = 1163 / 1303 = %89,26 (147 koşum takımı testi, MSVC ↔ gcc sonuç listesi birebir)",
+   "satir": 91.94,
+   "kaynak": "CT1 g (27-11) @ 78685622 · winlibs GCC 16.2.0 · yalnız ISR: main.c 165 / 682 = %24,19 → CT2 f2 (28-11, Y344-1: ana döngü düzeneği gcc'ye taşındı) @ 47faa160 + CT2: main.c 611 / 696 · pemf_sensor.c 450 / 491 · pemf_akim.c 102 / 116 = 1163 / 1303 = %89,26 (147 koşum takımı testi, MSVC ↔ gcc sonuç listesi birebir) → MT2 (istem 67 · 01-12) @ 08bc6206: mutasyon testinin bulduğu açıklara eklenen testler (süre auto-stop, paket doğrulayıcı, tek bobinde ölü-adam, ISR boşta) — CI eşi `kos.sh fw` (winlibs GCC 16.2.0): main.c 645 / 696 · pemf_sensor.c 451 / 491 · pemf_akim.c 102 / 116 = 1198 / 1303 = %91,94 (202 geçti / 1 atlandı)",
    "disarida": {
     "CubeMX başlatma işlevleri (SystemClock_Config, MX_*_Init, HAL_*Msp*Init, Error_Handler, assert_failed)": "donanım saat / çevre birimi kurulumu — ana makinede anlamsız (scripts/firmware_kapsam.py DISARIDA_ISLEV)",
     "firmware/stm32_pemf/Drivers/** · stm32f4xx_hal_msp.c · stm32f4xx_it.c · system_stm32f4xx.c · syscalls.c · sysmem.c": "HAL / CMSIS / CubeMX üretimi ve sürücüler",

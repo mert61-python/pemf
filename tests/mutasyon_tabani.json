@@ -1,0 +1,220 @@
+{
+ "aciklama": "MUTASYON TABANI (istem 67 MT2 b · Y326) — makinece okunur TEK kaynak; insan okur tablo + eşdeğer listesi DENETIM\\MUTASYON-TABANI.md. Skor = (öldürülen + zaman aşımı) / (üretilen − eşdeğer − derlenemeyen) — Stryker tanımı; gerekçeli eşdeğer mutantlar DENETIM\\araclar\\mutasyon\\esdeger.json (sonraki koşu aynı mutantı yeniden 'hayatta' saymaz). Taban YALNIZ YUKARI gider: her modülün `gecmis` dizisi azalmaz ve `skor` son kayda eşittir (kapı tests/test_MT2c_yayin_mutasyon_kapisi.py). Düşüş hayatta kalan mutantı öldüren TEST eklenerek kapatılır; taban DÜŞÜRÜLMEZ, eşdeğer kaydı skor için EKLENMEZ. `dosyalar` = mutasyonun yapıldığı kaynak dosyalar (artımlı kip ölçütü). Yayın kapısı: scripts/mutasyon_kapisi.py (publish_release.ps1 + katmanli_yayin_hazirla.ps1, CI kapısından SONRA).",
+ "tam_kosu_azami_gun": 31,
+ "moduller": {
+  "A1-estop-mandali": {
+   "baslik": "ACİL DURDUR",
+   "dil": "py",
+   "dosyalar": [
+    "apps/backend/utils/estop_mandali.py"
+   ],
+   "skor": 100.0,
+   "gecmis": [
+    {
+     "tarih": "2026-11-30",
+     "uc": "9c664879",
+     "skor": 100.0
+    }
+   ]
+  },
+  "A2-estop-ucu": {
+   "baslik": "ACİL DURDUR",
+   "dil": "py",
+   "dosyalar": [
+    "apps/backend/servers/api_server.py"
+   ],
+   "skor": 100.0,
+   "gecmis": [
+    {
+     "tarih": "2026-11-30",
+     "uc": "9c664879",
+     "skor": 100.0
+    }
+   ]
+  },
+  "B1-protokol-sinirlari": {
+   "baslik": "GÜVENLİK SINIRLARI",
+   "dil": "py",
+   "dosyalar": [
+    "apps/backend/utils/stm32_protocol_limits.py"
+   ],
+   "skor": 100.0,
+   "gecmis": [
+    {
+     "tarih": "2026-11-30",
+     "uc": "9c664879",
+     "skor": 100.0
+    }
+   ]
+  },
+  "B2-surus-parametreleri": {
+   "baslik": "GÜVENLİK SINIRLARI",
+   "dil": "py",
+   "dosyalar": [
+    "apps/backend/controllers/hardware_controller.py"
+   ],
+   "skor": 100.0,
+   "gecmis": [
+    {
+     "tarih": "2026-11-30",
+     "uc": "9c664879",
+     "skor": 100.0
+    }
+   ]
+  },
+  "C1-surum-uyumu": {
+   "baslik": "SÜRÜM UYUMU",
+   "dil": "py",
+   "dosyalar": [
+    "apps/backend/utils/surum_uyumu.py"
+   ],
+   "skor": 100.0,
+   "gecmis": [
+    {
+     "tarih": "2026-11-30",
+     "uc": "9c664879",
+     "skor": 100.0
+    }
+   ]
+  },
+  "C2-kart-uyum-denetimi": {
+   "baslik": "SÜRÜM UYUMU",
+   "dil": "py",
+   "dosyalar": [
+    "apps/backend/utils/stm32_kimlik.py"
+   ],
+   "skor": 100.0,
+   "gecmis": [
+    {
+     "tarih": "2026-11-30",
+     "uc": "9c664879",
+     "skor": 100.0
+    }
+   ]
+  },
+  "D1-ai-pro-kayip-stop": {
+   "baslik": "AI PRO DURDURMA",
+   "dil": "py",
+   "dosyalar": [
+    "apps/backend/servers/ai_router.py"
+   ],
+   "skor": 100.0,
+   "gecmis": [
+    {
+     "tarih": "2026-11-30",
+     "uc": "9c664879",
+     "skor": 100.0
+    }
+   ]
+  },
+  "D2-ai-pro-surus-kilidi": {
+   "baslik": "AI PRO DURDURMA",
+   "dil": "py",
+   "dosyalar": [
+    "apps/backend/servers/ai_pro_hedef.py"
+   ],
+   "skor": 100.0,
+   "gecmis": [
+    {
+     "tarih": "2026-11-30",
+     "uc": "9c664879",
+     "skor": 100.0
+    }
+   ]
+  },
+  "D3-ai-hub-pemf-kapisi": {
+   "baslik": "AI PRO DURDURMA",
+   "dil": "py",
+   "dosyalar": [
+    "ai_hub/cv_ortak/pemf_kapisi.py"
+   ],
+   "skor": 100.0,
+   "gecmis": [
+    {
+     "tarih": "2026-11-30",
+     "uc": "9c664879",
+     "skor": 100.0
+    }
+   ]
+  },
+  "T1-istemci-acil-durdur": {
+   "baslik": "ACİL DURDUR",
+   "dil": "ts",
+   "dosyalar": [
+    "apps/ui/src/services/emergencyStop.ts"
+   ],
+   "skor": 100.0,
+   "gecmis": [
+    {
+     "tarih": "2026-11-30",
+     "uc": "9c664879",
+     "skor": 100.0
+    }
+   ]
+  },
+  "T2-istemci-cikis-oncesi-durdur": {
+   "baslik": "ACİL DURDUR",
+   "dil": "ts",
+   "dosyalar": [
+    "apps/ui/src/hooks/useTeardownGuard.ts"
+   ],
+   "skor": 100.0,
+   "gecmis": [
+    {
+     "tarih": "2026-11-30",
+     "uc": "9c664879",
+     "skor": 100.0
+    }
+   ]
+  },
+  "R1-baslatici-kapanis": {
+   "baslik": "ACİL DURDUR",
+   "dil": "rust",
+   "dosyalar": [
+    "launcher/app/src/main.rs",
+    "launcher/core/src/backend.rs"
+   ],
+   "skor": 100.0,
+   "gecmis": [
+    {
+     "tarih": "2026-12-01",
+     "uc": "08bc6206",
+     "skor": 100.0
+    }
+   ]
+  },
+  "R2-baslatici-geri-alma": {
+   "baslik": "SÜRÜM UYUMU",
+   "dil": "rust",
+   "dosyalar": [
+    "launcher/app/src/main.rs",
+    "launcher/core/src/backend.rs",
+    "launcher/core/src/flow.rs"
+   ],
+   "skor": 100.0,
+   "gecmis": [
+    {
+     "tarih": "2026-12-01",
+     "uc": "08bc6206",
+     "skor": 100.0
+    }
+   ]
+  },
+  "F1-kart-stop-sinir-bekci": {
+   "baslik": "ACİL DURDUR + GÜVENLİK SINIRLARI",
+   "dil": "c",
+   "dosyalar": [
+    "firmware/stm32_pemf/Core/Src/main.c",
+    "firmware/stm32_pemf/Core/Inc/pemf_surus.h"
+   ],
+   "skor": 96.5,
+   "gecmis": [
+    {
+     "tarih": "2026-12-01",
+     "uc": "08bc6206",
+     "skor": 96.5
+    }
+   ]
+  }
+ }
+}
