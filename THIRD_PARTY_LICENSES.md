@@ -556,7 +556,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `core-js-compat` | 3.49.0 | MIT | arayüz |
 | `core-util-is` | 1.0.2 | MIT | site |
 | `cross-fetch` | 3.2.0 | MIT | arayüz |
-| `cross-spawn` | 7.0.6 | MIT | arayüz |
+| `cross-spawn` | 7.1.2 | MIT | arayüz |
 | `css-in-js-utils` | 3.1.0 | MIT | arayüz |
 | `css-select` | 5.2.2 | BSD-2-Clause | arayüz |
 | `css-tree` | 1.1.3 | MIT | arayüz |
