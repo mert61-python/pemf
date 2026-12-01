@@ -35,6 +35,10 @@
   klasörüne ya da USB belleğe kaydedilir; "Kaydettim" artık kodun rastgele bir grubu sorularak doğrulanır. Makine dışı yedek hedefi
   ilk kurulumda sorulur ve hedef kurulana dek görünür kartta hatırlatılır. Kurtarma aracı "uygulama önce açıldı" durumunu kendisi
   toparlar (`--ilk-acilis`) ve kod artık komut satırına yazdırılmaz (sorulduğunda gizli girilir).
+- **Model paketleri (bir sonraki model paketi yayınıyla; sahip kararı 28-11):** araştırma paketinden petri modelinin bayt bayt
+  aynı ikinci kopyası (89,7 MB) ve veteriner paketinden hiçbir yerde kullanılmayan eski kedi modeli `em_kedi_legacy` (49,7 MB;
+  arşivde kalır) çıkarıldı — indirme, önbellek ve model klasörü bu kadar küçülür. Kurulu bilgisayarlarda bu dosyalar yeni
+  başlatıcıyla bir sonraki model güncellemesinde kendiliğinden silinir; kullanılan petri ve kedi modelleri DEĞİŞMEDİ.
 
 ## launcher 1.9.55 — 2026-11-25 · app 1.9.53 · mobile 2.3.36 (yayın adayı: tarih PLANLANAN yayın günü — yayın başka gün olursa bu tarih ve sitedeki sürüm tarihi o gün yazılır; paket kimliği yayın günü)
 
