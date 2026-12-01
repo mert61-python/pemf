@@ -30,18 +30,6 @@
     "karar": "[SAHİBE] yükseltme"
    },
    {
-    "paket": "certifi",
-    "surum": "2026.4.22",
-    "kimlikler": [
-     "PYSEC-2026-4320"
-    ],
-    "kaynak": [
-     "sevk_kilidi"
-    ],
-    "gerekce": "CT2 e (28-11) ölçümünde açık — yamalı sürüme yükseltme kararı bekliyor",
-    "karar": "[SAHİBE] yükseltme"
-   },
-   {
     "paket": "filelock",
     "surum": "3.29.0",
     "kimlikler": [
@@ -66,42 +54,6 @@
     "surum": "2026.4.0",
     "kimlikler": [
      "PYSEC-2026-4217"
-    ],
-    "kaynak": [
-     "sevk_kilidi"
-    ],
-    "gerekce": "CT2 e (28-11) ölçümünde açık — yamalı sürüme yükseltme kararı bekliyor",
-    "karar": "[SAHİBE] yükseltme"
-   },
-   {
-    "paket": "h2",
-    "surum": "4.3.0",
-    "kimlikler": [
-     "PYSEC-2026-3628"
-    ],
-    "kaynak": [
-     "sevk_kilidi"
-    ],
-    "gerekce": "CT2 e (28-11) ölçümünde açık — yamalı sürüme yükseltme kararı bekliyor",
-    "karar": "[SAHİBE] yükseltme"
-   },
-   {
-    "paket": "hpack",
-    "surum": "4.1.0",
-    "kimlikler": [
-     "PYSEC-2026-4053"
-    ],
-    "kaynak": [
-     "sevk_kilidi"
-    ],
-    "gerekce": "CT2 e (28-11) ölçümünde açık — yamalı sürüme yükseltme kararı bekliyor",
-    "karar": "[SAHİBE] yükseltme"
-   },
-   {
-    "paket": "idna",
-    "surum": "3.13",
-    "kimlikler": [
-     "PYSEC-2026-215"
     ],
     "kaynak": [
      "sevk_kilidi"
@@ -212,8 +164,8 @@
      "sevk_kilidi",
      "test_bagimliliklari"
     ],
-    "gerekce": "CT2 e (28-11) ölçümünde açık — yamalı sürüme yükseltme kararı bekliyor",
-    "karar": "[SAHİBE] yükseltme"
+    "gerekce": "BY1 a (istem 71, 01-12): 42 açığın HEPSİ yalnız pillow 13.0.0'da yamalı; 13.0.0 `requires_python>=3.11` (cp310 tekerleği yok) — ürün Python 3.10.2 gönderiyor (CT2 b), 12.3.0 son 3.10 sürümü → yükseltme Python 3.11 kararı ister",
+    "karar": "[SAHİBE] Python 3.11 geçişi (ayrı zincir) ya da kabul edilmiş risk + yükleme biçimi kısıtı"
    },
    {
     "paket": "protobuf",
@@ -225,34 +177,8 @@
     "kaynak": [
      "sevk_kilidi"
     ],
-    "gerekce": "CT2 e (28-11) ölçümünde açık — yamalı sürüme yükseltme kararı bekliyor",
-    "karar": "[SAHİBE] yükseltme"
-   },
-   {
-    "paket": "pyjwt",
-    "surum": "2.13.0",
-    "kimlikler": [
-     "GHSA-pxh4-856f-4h89",
-     "PYSEC-2026-4140",
-     "PYSEC-2026-4141",
-     "PYSEC-2026-4142",
-     "PYSEC-2026-4143",
-     "PYSEC-2026-4144",
-     "PYSEC-2026-4145",
-     "PYSEC-2026-4146",
-     "PYSEC-2026-4147",
-     "PYSEC-2026-4148",
-     "PYSEC-2026-4149",
-     "PYSEC-2026-4150",
-     "PYSEC-2026-4151",
-     "PYSEC-2026-4152",
-     "PYSEC-2026-4183"
-    ],
-    "kaynak": [
-     "sevk_kilidi"
-    ],
-    "gerekce": "CT2 e (28-11) ölçümünde açık — yamalı sürüme yükseltme kararı bekliyor",
-    "karar": "[SAHİBE] yükseltme"
+    "gerekce": "yamalı sürümler 5.29.6+ (3.x yaması yok); sevk ağacında mediapipe 0.10.9 `protobuf<4,>=3.11` ister, onnx 1.15.0 (Y3 SABİT) zinciriyle birlikte istem 71'de DIŞARIDA (BY1 a ölçümü, 01-12)",
+    "karar": "Y3 zinciri — kabul edilmiş risk (mediapipe / onnx yükseltmesi ayrı karar)"
    },
    {
     "paket": "python-dotenv",
@@ -293,23 +219,6 @@
     ],
     "kaynak": [
      "sevk_kilidi"
-    ],
-    "gerekce": "CT2 e (28-11) ölçümünde açık — yamalı sürüme yükseltme kararı bekliyor",
-    "karar": "[SAHİBE] yükseltme"
-   },
-   {
-    "paket": "urllib3",
-    "surum": "2.6.3",
-    "kimlikler": [
-     "PYSEC-2026-141",
-     "PYSEC-2026-142",
-     "PYSEC-2026-4175",
-     "PYSEC-2026-4176",
-     "PYSEC-2026-4177"
-    ],
-    "kaynak": [
-     "sevk_kilidi",
-     "test_bagimliliklari"
     ],
     "gerekce": "CT2 e (28-11) ölçümünde açık — yamalı sürüme yükseltme kararı bekliyor",
     "karar": "[SAHİBE] yükseltme"

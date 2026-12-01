@@ -96,7 +96,7 @@ PyMuPDF==1.28.0                  # Y205 · S-D5.18 (sahip): PDF kapıları (rapo
 # görmüyordu, CI test ortamında yoklardı → 46 test ModuleNotFoundError (jeton / entitlement Supabase RPC taşıması, SGI-2.4 ara katman).
 # Üretimde ultralytics / torchvision üzerinden DOLAYLI gelir; sürümler ürün ortamında kurulu olanla aynı.
 requests==2.33.1
-urllib3==2.6.3
+urllib3==2.8.0
 charset-normalizer==3.4.7
 anyio==4.13.0                      # YS1g: servers/jeton.py işlev içinde yükler (derin kapanış kapısı buldu); httpx / starlette dolaylı
 # YS1g: PyInstaller (spec kapıları, 11 kırmızı) ve onnx (ODAK ONNX kapıları) artık `-r requirements.txt`ten gelir.
