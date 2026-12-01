@@ -256,7 +256,12 @@ def test_KRITIK_d3_TUNEL_anahtarsiz_onay_200_KALIR_muhur_SAHIPSIZ_baslatma_SURER
     monkeypatch.setattr(auth, "_require", True)  # saha kimlik kipi (PEMF_REQUIRE_AUTH=1)
     kontrol = o.tunel.post("/api/ai/log", json={"summary": "x"}, headers=TUNEL_BASLIK)
     assert kontrol.status_code == 401, f"ön koşul: tünel isteği uzak sayılmalı ({kontrol.status_code})"
-    assert _onayla_baslat(o, o.tunel, AYSE, ek=TUNEL_BASLIK) == ("", "")
+    from servers import eslesme
+
+    # LE1 S-LE.2 (sahip 28-11): tünelden ANAHTARSIZ AI Pro artık 401 — operatör kimliği olmayan istek EŞLEŞTİRİLMİŞ cihaz anahtarıyla gelir.
+    assert o.tunel.post("/api/ai/pro/approve", json={}, headers=TUNEL_BASLIK).status_code == 401
+    _cihaz = {**TUNEL_BASLIK, "X-API-Key": eslesme.eslestir("tunel-telefon")[0]}
+    assert _onayla_baslat(o, o.tunel, AYSE, ek=_cihaz) == ("", "")
 
 
 def test_KRITIK_d4_RED_muhru_JETON_sahibi(o):

@@ -444,7 +444,7 @@
       "kendi": "Kendi AI analiz kayıtlarınızın TAMAMI",
       "kendiSahipsiz": "Kendi ve sahipsiz (eski) AI analiz kayıtlarınızın TAMAMI",
       "klinik": "Kliniğin TÜM AI analiz geçmişi",
-      "uzaktan": "Kendi ve sahipsiz AI analiz kayıtlarınız (başka hekimlerin kayıtları yalnız cihazın kendi ekranından silinebilir)"
+      "uzaktan": "Kendi AI analiz kayıtlarınız (sahipsiz ve başka hekimlerin kayıtları yalnız cihazın kendi ekranından silinebilir)"
     },
     "kaydiSil": "Bu kaydı sil",
     "kaydiSilBaslik": "Kaydı sil",

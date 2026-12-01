@@ -10,16 +10,23 @@
  * araştırma profili kendisine kapatılan "Tümünü Sil"in işini böyle yapıyordu; kimliksiz ev sahibi ve hareketsizlik
  * kilidinden sonra (önceki hekimin jetonuyla) aynı yol açıktı.
  *
- * KURAL (tek kaynak `patientScope.silinebilir`; sahip kararı Y92): kimlik yoksa istek GİTMEZ; kayıtlı operatörlü cihazda
- * yalnız `operator_email` = aktif operatör olan kayıtlar silinir (sahipsiz de "kendi" değil — backend de 403 der);
+ * KURAL (tek kaynak `patientScope.silinebilir`; sahip kararı Y92 → Y349 2026-11-28): kimlik yoksa istek GİTMEZ; kayıtlı operatörlü
+ * cihazda cihaz DIŞINDAN (telefon / LAN / tünel) yalnız `operator_email` = aktif operatör olan kayıtlar silinir (başkasının ve sahipsiz
+ * kayıt — backend de 403 der — yalnız cihazın KENDİ ekranından; orada kimlikli hekim TÜMÜNÜ siler);
  * operatörsüz tek hekimli klinikte (Kural 2) bugünkü gibi — yalnız araştırma profili "Tüm Klinik"te kendi kayıtlarıyla
  * sınırlı (B-6.26). Seçimde silinemeyen kayıt varsa onay penceresi SAYISINI söyler; istek yalnız silinebilenlerle gider.
  *
  * GERÇEK: AuthProvider, UserModeProvider, OperatorProvider (gerçek hareketsizlik zamanlayıcısı), OperatorSwitcher (PIN),
  * AppNavProvider, PatientScreen / TreatmentHistoryScreen, useCokluSecim, SecimCubugu, apiClient.
- * Sahte yalnız `fetch` (kaydedici), Supabase istemcisi, toast, `window.confirm` (onay "evet") ve cihaz modülleri.
+ * Sahte yalnız `fetch` (kaydedici), Supabase istemcisi, toast, `window.confirm` (onay "evet"), cihaz modülleri ve arayüzün NEREDE
+ * koştuğu (`backendBuMakinede` — Y349 girdisi).
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
+const mockKonum = { cihazEkrani: false }; // Y349: arayüz cihazın KENDİ ekranında mı (girdi) — varsayılan cihaz DIŞI (telefon / LAN)
+jest.mock("@/services/backendKonumu", () => ({
+  ...jest.requireActual("@/services/backendKonumu"),
+  backendBuMakinede: () => mockKonum.cihazEkrani,
+}));
 const mockOturum = { eposta: "dr.a@klinik.com" };
 jest.mock("@/services/supabaseAuth", () => {
   const aparat = require("../../context/__tests__/operatorAparati");
@@ -110,6 +117,7 @@ beforeEach(() => {
   s = new Sahne();
   onaylar = [];
   tekilDurum = 200;
+  mockKonum.cihazEkrani = false;
   jest.spyOn(window, "confirm").mockImplementation((m?: string) => { onaylar.push(String(m)); return true; });
 });
 afterEach(async () => {
@@ -175,39 +183,55 @@ const toastlar = () => mockToast.mock.calls.map((c) => String(c[0]));
 describe.each(["hasta", "seans"] as EkranAdi[])("D2.72 · Y92 — %s silme yalnız KENDİ kayıtlarına", (ekran) => {
   const e = EKRAN[ekran];
 
-  it("KRİTİK: kimlikli hekim 'Tüm Klinik → Tümünü Seç → Sil' → istek kendi + SAHİPSİZ kayıtla (Y104), BAŞKA hekiminki YOK; onay söyler", async () => {
+  it("KRİTİK (Y349): cihaz DIŞINDAN 'Tüm Klinik → Tümünü Seç → Sil' → istek YALNIZ kendi kaydıyla; başkasının ve sahipsiz YOK; onay çareyi söyler", async () => {
     await kur(ekran, "veterinarian", A, IKI_HEKIM, { A, B, S: "", X: "eski@klinik.com" });
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
     await s.tikla(e.tumKlinik);
     await tumunuSecVeSil(ekran);
-    // Y104: sahipsiz (boş) ve cihazda KAYITLI OLMAYAN e-postalı (ortak giriş) kayıt silinebilir; B (kayıtlı hekim) ASLA (Y92).
-    expect(topluKimlikler(ekran)).toEqual([[e.kimlik(0), e.kimlik(2), e.kimlik(3)].sort()]);
+    expect(topluKimlikler(ekran)).toEqual([[e.kimlik(0)]]);
     expect(silmeler(ekran)[0].operator).toBe(`JETON-${A}`);
-    expect(onaylar.join("\n")).toContain("1 kayıt başka bir hekime ait — SİLİNMEYECEK");
+    expect(onaylar.join("\n")).toContain("3 kayıt başka bir hekime ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından");
   });
 
-  it("KRİTİK: kimlikli hekim BAŞKA (kayıtlı) hekimin kaydında TEKİL 'sil' → istek YOK, uyarı", async () => {
-    await kur(ekran, "veterinarian", A, IKI_HEKIM, { A, B, S: "" });
-    await pinleSec(s, "Dr. A");
-    await s.bosalt(10);
-    await s.tikla(e.tumKlinik);
-    await s.tikla(e.tekilEtiket("B"));
-    expect(silmeler(ekran)).toEqual([]);
-    expect(toastlar().filter((t) => t === baskaHekimSilmeMetni()).length).toBe(1);
-  });
-
-  it("KRİTİK (Y104): SAHİPSİZ ve ORTAK GİRİŞ (kayıtlı olmayan e-posta) kaydında TEKİL 'sil' → istek gider, aktif hekimin jetonuyla", async () => {
+  it("KRİTİK (Y349): cihazın KENDİ ekranında 'Tüm Klinik → Tümünü Seç → Sil' → başkasının ve sahipsiz dahil TÜMÜ, aktif hekimin jetonuyla", async () => {
+    mockKonum.cihazEkrani = true;
     await kur(ekran, "veterinarian", A, IKI_HEKIM, { A, B, S: "", X: "eski@klinik.com" });
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
     await s.tikla(e.tumKlinik);
-    await s.tikla(e.tekilEtiket("S"));
-    await s.bosalt(5);
-    await s.tikla(e.tekilEtiket("X"));
-    await s.bosalt(5);
+    await tumunuSecVeSil(ekran);
+    expect(topluKimlikler(ekran)).toEqual([[e.kimlik(0), e.kimlik(1), e.kimlik(2), e.kimlik(3)].sort()]);
+    expect(silmeler(ekran)[0].operator).toBe(`JETON-${A}`);
+    expect(onaylar.join("\n")).not.toContain("SİLİNMEYECEK");
+  });
+
+  it("KRİTİK (Y349): cihaz DIŞINDAN BAŞKA hekimin, SAHİPSİZ ve ORTAK GİRİŞ kaydında TEKİL 'sil' → istek YOK, eylem söyleyen uyarı", async () => {
+    await kur(ekran, "veterinarian", A, IKI_HEKIM, { A, B, S: "", X: "eski@klinik.com" });
+    await pinleSec(s, "Dr. A");
+    await s.bosalt(10);
+    await s.tikla(e.tumKlinik);
+    for (const ad of ["B", "S", "X"]) {
+      await s.tikla(e.tekilEtiket(ad));
+      await s.bosalt(5);
+    }
+    expect(silmeler(ekran)).toEqual([]);
+    expect(toastlar().filter((t) => t === baskaHekimSilmeMetni()).length).toBe(3);
+    expect(baskaHekimSilmeMetni()).toContain("cihazın kendi ekranından");
+  });
+
+  it("KRİTİK (Y349): cihazın KENDİ ekranında BAŞKA hekimin ve SAHİPSİZ kaydında TEKİL 'sil' → istek gider, aktif hekimin jetonuyla", async () => {
+    mockKonum.cihazEkrani = true;
+    await kur(ekran, "veterinarian", A, IKI_HEKIM, { A, B, S: "", X: "eski@klinik.com" });
+    await pinleSec(s, "Dr. A");
+    await s.bosalt(10);
+    await s.tikla(e.tumKlinik);
+    for (const ad of ["B", "S", "X"]) {
+      await s.tikla(e.tekilEtiket(ad));
+      await s.bosalt(5);
+    }
     const t = silmeler(ekran);
-    expect(t.length).toBe(2);
+    expect(t.length).toBe(3);
     expect(t.every((k) => k.operator === `JETON-${A}`)).toBe(true);
     expect(toastlar()).not.toContain(baskaHekimSilmeMetni());
   });

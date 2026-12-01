@@ -107,7 +107,8 @@ def test_KRITIK_kayitli_hekimin_VARYANT_sahipli_AI_kaydi_cihaz_disi_tum_klinikte
         f"referans değişti: hasta tarafı {ad!r} varyantını başka hekimin saymıyor ({rh.status_code})"
     )
     r = o.lan.post("/api/ai/log/delete_all", json=TUM, headers={"X-PEMF-Operator": j[AYSE], **TOKEN})
-    assert r.status_code == 200 and r.json().get("kapsam") == "kendi_ve_sahipsiz", r.text[:200]
+    # LE1 S-LE.1 (sahip 28-11): cihaz dışından kapsam artık YALNIZ "kendi" (sahipsizler de cihaz ekranına) — varyant kayıt yine KALIR.
+    assert r.status_code == 200 and r.json().get("kapsam") == "kendi", r.text[:200]
     assert _var(o, aid), (
         f"{ad}: kayıtlı hekimin ({sahip!r}) AI kaydı başka hekimin cihaz DIŞI 'Tüm Klinik' isteğiyle SİLİNDİ — hasta tarafı aynı "
         "sahibi 'başka hekimin' sayıyor (403); Y112: başka hekimin kayıtları cihaz dışından KALIR"
@@ -135,10 +136,16 @@ def test_KARSIT_sahipsizler_kendi_ve_gorsel_es_SILINIR_baska_hekiminkiler_KALIR(
             ("oz", "dr.öz@klinik.com"),
         )
     }
+    # ⚠️ LE1 S-LE.1 (sahip 28-11): cihaz DIŞINDAN yalnız KENDİ silinir; sahipsiz / görsel-eş kayıtlar da cihaz ekranına kalır.
     r = o.lan.post("/api/ai/log/delete_all", json=TUM, headers={"X-PEMF-Operator": j[AYSE], **TOKEN})
-    assert r.status_code == 200 and r.json()["deleted"] == len(silinmeli), r.text[:200]
-    assert [k for k, a in silinmeli.items() if _var(o, a)] == [], "sahipsiz / kendi kalmamalı"
+    assert r.status_code == 200 and r.json()["deleted"] == 1, r.text[:200]
+    assert [k for k, a in silinmeli.items() if _var(o, a)] == [k for k in silinmeli if k != "kendi"], (
+        "yalnız kendi silinmeli"
+    )
     assert [k for k, a in kalmali.items() if not _var(o, a)] == [], "başka hekimin kaydı silindi"
+    # cihazın kendi ekranından (kimlikli hekim) TAMAMI — sahipsizler oradan gider
+    r = o.yerel.post("/api/ai/log/delete_all", json=TUM, headers={"X-PEMF-Operator": j[AYSE]})
+    assert r.status_code == 200 and [k for k, a in silinmeli.items() if _var(o, a)] == [], r.text[:200]
 
 
 def test_KARSIT_Y105_operatorsuz_kendi_silme_baska_epostaya_DOKUNMAZ(o):

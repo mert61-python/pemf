@@ -168,12 +168,13 @@ def test_KRITIK_karisik_secim_ATOMIK_reddedilir_kendi_kaydi_da_silinmez(o, t):
 
 @TURLER
 def test_SAHIPSIZ_kayit_KIMLIKLI_hekimce_SILINIR_Y104(o, t):
-    """Y104 (sahip kararı, 2-B2): bu kol eskiden Y92'yi harfiyen kilitliyordu ("sahipsiz kayıt kimseye ait değildir" → 403).
-    Sahipsiz kayıt (operatörler kurulmadan önceki ortak girişle yazılanlar dahil) kimlikli her hekimce silinir; başka (kayıtlı)
-    hekimin kaydı 403 kalır (yukarıdaki kollar). Ayrıntılı kapı: tests/test_silme_SAHIPSIZ_KIMLIKLI_her_hekim_her_yerden_Y104.py"""
+    """Y104 → Y349 (sahip 2026-11-28): sahipsiz kayıt kimlikli hekimce YALNIZ cihazın kendi ekranından silinir; cihaz dışından
+    (LAN) 403. Ayrıntılı kapı: tests/test_LE1_Y349_BASKASININ_ve_SAHIPSIZ_kaydi_YALNIZ_cihaz_ekranindan.py"""
     j = _iki_hekim(o)
     sahipsiz = t.tohum(o, "")
     r = t.toplu(o, o.lan, sahipsiz, j[AYSE])
+    assert r.status_code == 403 and t.var_olan(o, sahipsiz) == 1, (r.status_code, t.var_olan(o, sahipsiz))
+    r = t.toplu(o, o.yerel, sahipsiz, j[AYSE])
     assert r.status_code == 200 and t.var_olan(o, sahipsiz) == 0, (r.status_code, t.var_olan(o, sahipsiz))
 
 

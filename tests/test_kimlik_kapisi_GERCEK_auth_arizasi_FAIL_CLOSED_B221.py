@@ -184,14 +184,17 @@ def test_KRITIK_auth_DB_okunamazken_kayitli_hekim_BEYANI_kayda_GECMEZ(o, monkeyp
 @pytest.mark.parametrize("kip", ARIZA_KIPLERI)
 def test_KRITIK_auth_DB_okunamazken_TUNEL_anonim_onay_200_KALIR_muhur_SAHIPSIZ(o, monkeypatch, kip):
     """D-2.2: erişim sınıfı değişmez (onay + başlatma 200); mühür ve seans sahibi kayıtlı hekim OLAMAZ."""
-    from servers import ai_approval, auth
+    from servers import ai_approval, auth, eslesme
 
     _iki_hekim_jetonlar(o)
     pid = ai_approval.create("ai_pro", {"organ_id": 0, "duration_minutes": 5, "model": "kedi"})["id"]
+    # LE1 S-LE.2 (sahip 28-11): tünelden AI Pro eşleştirilmiş cihaz anahtarı ister (operatör kimliği yine YOK → mühür sahipsiz).
+    _cihaz = {**TUNEL_BASLIK, "X-API-Key": eslesme.eslestir("tunel-telefon")[0]}
     with _Ariza(monkeypatch, o.tmp, kip) as m:
         m.setattr(auth, "_require", True)
-        r = o.tunel.post("/api/ai/pro/approve", json={"proposal_id": pid, "operator_email": AYSE}, headers=TUNEL_BASLIK)
-        r2 = o.tunel.post("/api/ai/pro/start", json={"proposal_id": pid}, headers=TUNEL_BASLIK)
+        assert o.tunel.post("/api/ai/pro/approve", json={}, headers=TUNEL_BASLIK).status_code == 401
+        r = o.tunel.post("/api/ai/pro/approve", json={"proposal_id": pid, "operator_email": AYSE}, headers=_cihaz)
+        r2 = o.tunel.post("/api/ai/pro/start", json={"proposal_id": pid}, headers=_cihaz)
         sahip = o.db.get_session_history(limit=5)[0].get("operator_email")
         o.tunel.post("/api/ai/pro/stop", headers=TUNEL_BASLIK)
     assert (r.status_code, r2.status_code) == (200, 200), "D-2.2: tünel onayı/başlatma 200 kalmalı"

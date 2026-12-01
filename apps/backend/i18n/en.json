@@ -809,11 +809,17 @@
       "cihazdanYapilir": "This action can be performed from the device itself or from a paired client. Being on the local network is not enough.",
       "epostaKayitli": "This email is already registered. Enter the current PIN to change the PIN.",
       "epostaSifreHatali": "Wrong email or password.",
+      "eslesmeBulunamadi": "This pairing was not found — refresh the list and try again.",
+      "eslesmeKaydiDolu": "The paired device limit ({{azami}}) has been reached — on the device screen, remove unused ones under Settings → Paired devices and try again.",
+      "eslesmeKaydiOkunamiyor": "The pairing record could not be read — restart the device and try again.",
+      "eslestirilmemis": "This device is not paired — enter the pairing code shown on the device screen.",
       "gecersizEposta": "Enter a valid email address.",
       "hesapYok": "There is no account registered with this email. Use Sign Up to create a new account.",
       "hesapYokSifirlama": "No account is registered with this email.",
       "hesapZatenVar": "An account with this email already exists. Please sign in.",
+      "kaldirJson": "This request was not recognized — remove the pairing under Settings → Paired devices on the device screen.",
       "kayitSunucuHatasi": "Registration failed (server error).",
+      "kodYenilenemedi": "The pairing code could not be renewed — restart the device and try again; the old code is still valid.",
       "operatorKaydedilemedi": "The operator could not be saved.",
       "operatorKilitli": "Too many wrong attempts — this operator is temporarily locked.",
       "operatorYok": "Operator not found.",
@@ -822,6 +828,7 @@
       "sifirlamaSunucuHatasi": "Reset failed (server error).",
       "sifreHatali": "Wrong password. Please try again.",
       "sifreKurali": "The password must be at least 8 characters and contain at least one uppercase letter, one lowercase letter and one digit.",
+      "yalnizCihazEkrani": "Paired devices can only be managed from the device's own screen.",
       "yeniSifreKurali": "The new password must be at least 8 characters and contain one uppercase letter, one lowercase letter and one digit.",
       "yoneticiKodu": "Wrong administrator code. You can find the code in the device Settings or in api_token.txt in ProgramData."
     }
@@ -1032,8 +1039,8 @@
   },
   "silme": {
     "kimliksiz": "Select an operator — to delete, first choose which veterinarian you are from the top bar.",
-    "yabanci_one": "You can only delete your own and ownerless records — {{count}} of the selected records belongs to another veterinarian; no records were deleted.",
-    "yabanci_other": "You can only delete your own and ownerless records — {{count}} of the selected records belong to another veterinarian; no records were deleted."
+    "yabanci_one": "From outside the device you can only delete your own records — {{count}} record in the selection belongs to another veterinarian or has no owner; delete it from the device's own screen. Nothing was deleted.",
+    "yabanci_other": "From outside the device you can only delete your own records — {{count}} records in the selection belong to another veterinarian or have no owner; delete them from the device's own screen. Nothing was deleted."
   },
   "sistem": {
     "db": {

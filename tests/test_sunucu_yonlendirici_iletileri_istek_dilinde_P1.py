@@ -50,14 +50,19 @@ def test_silme_ve_kimlik_istemleri_iki_dilde(dil):
         "Select an operator — to delete, first choose which veterinarian you are from the top bar.",
         dil,
     )
+    # Y349 (sahip 2026-11-28): ileti EYLEM söyler — başkasının ve sahipsiz kayıt cihazın kendi ekranından
     assert silme_yetkisi.yabanci_detayi(1) == _t(
-        "Yalnız kendi ve sahipsiz kayıtları silebilirsiniz — seçimdeki 1 kayıt başka bir hekime ait; hiçbir kayıt silinmedi.",
-        "You can only delete your own and ownerless records — 1 of the selected records belongs to another veterinarian; no records were deleted.",
+        "Cihaz dışından yalnız kendi kayıtlarınızı silebilirsiniz — seçimdeki 1 kayıt başka bir hekime ait ya da sahipsiz; "
+        "bunları cihazın kendi ekranından silin. Hiçbir kayıt silinmedi.",
+        "From outside the device you can only delete your own records — 1 record in the selection belongs to another "
+        "veterinarian or has no owner; delete it from the device's own screen. Nothing was deleted.",
         dil,
     )
     assert silme_yetkisi.yabanci_detayi(3) == _t(
-        "Yalnız kendi ve sahipsiz kayıtları silebilirsiniz — seçimdeki 3 kayıt başka bir hekime ait; hiçbir kayıt silinmedi.",
-        "You can only delete your own and ownerless records — 3 of the selected records belong to another veterinarian; no records were deleted.",
+        "Cihaz dışından yalnız kendi kayıtlarınızı silebilirsiniz — seçimdeki 3 kayıt başka bir hekime ait ya da sahipsiz; "
+        "bunları cihazın kendi ekranından silin. Hiçbir kayıt silinmedi.",
+        "From outside the device you can only delete your own records — 3 records in the selection belong to another "
+        "veterinarian or have no owner; delete them from the device's own screen. Nothing was deleted.",
         dil,
     )
     # kimlik DB arızası: ARIZA + ÇARE + ACİL DURDUR güvencesi iki dilde

@@ -36,6 +36,8 @@ _MADDE_IZI = {
     "2.": "role_table_grants",
     "3.": "proconfig",
     "5.": "has_function_privilege('anon'",
+    "6.": "p.proname = 'resolve_device'",  # LE1 f
+    "7.": "upper(pairing_code)",  # LE1 f
     "BILGI": "and c.relrowsecurity",
 }
 
@@ -139,4 +141,5 @@ def test_KARSIT_hic_bulgu_yoksa_TEMIZ_cikis_0_ve_BILGI_satiri_bulgu_sayilmaz(den
     kos, sorgular = denetle
     rc, out = kos({"BILGI": [{"tablo": "token_ledger"}]})
     assert rc == 0 and "\nTEMIZ" in out
-    assert len(sorgular) == 5, f"beş denetim sorgusunun hepsi koşmalı: {len(sorgular)}"
+    # LE1 f (istem 68): +2 madde (6: kimlikle sırsız çözümleme · 7: kod tekil değil) → yedi sorgu.
+    assert len(sorgular) == 7, f"yedi denetim sorgusunun hepsi koşmalı: {len(sorgular)}"

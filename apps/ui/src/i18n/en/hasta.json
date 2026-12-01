@@ -70,10 +70,12 @@
     "yas": "Age: {{yas}}"
   },
   "kimlik": {
-    "baskaHekimSilme": "You can only delete your own and ownerless records — this record belongs to another veterinarian.",
+    "baskaHekimSilme": "From this device you can only delete your own records — delete other veterinarians' and ownerless records from the device's own screen.",
     "dbOkunamiyor": "The device's identity database cannot be read — it cannot be verified which veterinarian the records belong to; the record list, evaluation, deletion and adding patients are disabled for now. Fix: close and reopen the app; if the problem persists, contact technical support. EMERGENCY STOP and STOP keep working.",
     "eklemeIstem": "Select your operator to add a patient",
     "istem": "Select your operator to see the records",
+    "silinmeyecekNotCihazdan_one": "\n\n{{count}} record belongs to another veterinarian or has no owner — it will NOT be deleted; you can delete it from the device's own screen.",
+    "silinmeyecekNotCihazdan_other": "\n\n{{count}} records belong to another veterinarian or have no owner — they will NOT be deleted; you can delete them from the device's own screen.",
     "silinmeyecekNot_one": "\n\n{{count}} record belongs to another veterinarian — it will NOT be deleted.",
     "silinmeyecekNot_other": "\n\n{{count}} records belong to another veterinarian — they will NOT be deleted.",
     "silmeIstem": "Select your operator to delete",

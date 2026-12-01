@@ -71,4 +71,8 @@ def test_KARSIT_D3_01_yerel_ve_LAN_istemci_degerleri_ALIR(istemci, uc, host):
     assert r.status_code == 200, f"{uc} yerelde {r.status_code}"
     govde = r.json()
     for alan in ALANLAR[uc]:
+        if alan == "pairingCode" and host != "127.0.0.1":
+            # LE1 (Y329): eşleştirme kodu YALNIZ cihazın kendi ekranına — LAN'daki cihaz kodu okuyup kendini eşleştiremez.
+            assert govde.get(alan) is None and KOD not in r.text, f"{uc} kodu LAN'a verdi: {govde.get(alan)!r}"
+            continue
         assert govde.get(alan) == DEGER[alan], f"{uc} {alan} yerelde gelmedi (kapı kör olurdu): {govde.get(alan)!r}"

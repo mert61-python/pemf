@@ -35,7 +35,16 @@ import { Trans, useTranslation } from "react-i18next";
  * ekranıyla AYNI yol. Güvenlik değişmezleri (health + kimlik doğrulama, token takası) tek
  * yerde durur; ikinci bir kopya onların birinde eskimesi demekti.
  */
-export function DevicePairingGuide({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+export function DevicePairingGuide({
+  visible,
+  onClose,
+  neden,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  /** LE1 (Y329): "eslesmemis" → cihaz bulundu ama bu telefon eşleştirilmemiş; giriş metni bunu ve eylemi söyler. */
+  neden?: "eslesmemis";
+}) {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const { reconnect, wsConnected } = useLiveData();
@@ -99,7 +108,11 @@ export function DevicePairingGuide({ visible, onClose }: { visible: boolean; onC
 
           <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
             <Text style={styles.lead}>
-              <Trans i18nKey="ayarlar.eslestirmeRehberi.bulunamadi" components={{ kalin: <Text style={styles.bold} /> }} />
+              {neden === "eslesmemis" ? (
+                t("ayarlar.eslestirmeRehberi.eslesmemis")
+              ) : (
+                <Trans i18nKey="ayarlar.eslestirmeRehberi.bulunamadi" components={{ kalin: <Text style={styles.bold} /> }} />
+              )}
             </Text>
 
             {/* SEBEP KUTUSU — yalnız KANIT varken çıkar (bkz. services/agTanisi). Tanı

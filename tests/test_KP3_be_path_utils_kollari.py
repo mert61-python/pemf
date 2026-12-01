@@ -125,7 +125,9 @@ def test_kimlik_ve_eslestirme_kodu_yazilamasa_da_doner(monkeypatch, tmp_path):
     (tmp_path / "device_id.txt").mkdir()
     (tmp_path / "pairing_code.txt").mkdir()
     monkeypatch.setattr(pu, "get_app_data_directory", lambda: tmp_path)
-    assert pu.get_unique_device_id() == str(uuid.getnode())
+    # LE1 f: yeni kimlik rastgele 128 bit (MAC değil); kalıcı yazılamazsa süreç boyunca AYNI geçici kimlik
+    k = pu.get_unique_device_id()
+    assert len(k) == 32 and int(k, 16) >= 0 and k != str(uuid.getnode()) and pu.get_unique_device_id() == k
     monkeypatch.setenv("PEMF_RESET_PAIRING_CODE", "1")
     kod = pu.get_pairing_code()
     assert len(kod) == pu._PAIRING_CODE_LENGTH and all(c in pu._PAIRING_CODE_ALPHABET for c in kod)

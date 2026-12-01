@@ -519,6 +519,19 @@ def _veri_koku_ag_uyarisi(app_data_dir: Path, logger: logging.Logger) -> bool:
     return False
 
 
+def _lan_erisim_gecisi(logger: logging.Logger) -> None:
+    """LE1 (istem 68 · sahip Y329): sahada LAN'a eşleştirmesiz dağıtılmış genel cihaz anahtarını BİR KEZ yeniler — eski kopyalar
+    (güncellemeden önce klinik ağına girmiş her cihazda) LAN'dan da tünelden de geçmez; telefonlar bir kez eşleştirilir. Operatörün
+    ortamla verdiği `PEMF_API_TOKEN` ve sunucu profili atlanır (`servers.eslesme.genel_anahtari_bir_kez_yenile`). Best-effort:
+    hata servisi DURDURMAZ, bir sonraki açılışta yeniden denenir. ACİL DURDUR / STOP bu anahtara bağlı DEĞİL."""
+    try:
+        from servers import eslesme
+
+        logger.info("LAN erişim geçişi (Y329): genel anahtar %s", eslesme.genel_anahtari_bir_kez_yenile())
+    except Exception:
+        logger.exception("LAN erişim geçişi yapılamadı (bir sonraki açılışta yeniden denenecek)")
+
+
 def _log_pairing_info(logger: logging.Logger) -> None:
     """Eşleştirme kodu + cihaz kimliğini GÖRÜNÜR logla → operatör LattePanda konsolunda
     okuyup mobil uygulamaya girebilsin (TEMASSIZ/QR'sız eşleştirme)."""
@@ -1368,6 +1381,7 @@ def main(argv: list[str] | None = None) -> int:
     _initialize_database_safe(logger)
     _harden_secret_file_acls(app_data_dir, logger)
     _log_pairing_info(logger)
+    _lan_erisim_gecisi(logger)
 
     event_bus = get_event_bus()
     core = HeadlessCore(

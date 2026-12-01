@@ -1,6 +1,7 @@
 {
   "baglanti": {
     "cevrimdisi": "Offline",
+    "eslesmemis": "This device is not paired — tap and enter the code shown on the device screen",
     "gercekDegil": "⚠ Cannot connect to the device — the values shown are NOT REAL. TAP to connect.",
     "otomatikEslesti": "Device paired automatically ✓",
     "secenekleriAc": "Open device connection options",

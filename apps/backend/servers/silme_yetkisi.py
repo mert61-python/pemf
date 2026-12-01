@@ -18,6 +18,12 @@ KURAL (sahip kararı Y92 — plandan üstün):
     dönüşsüz silme yüzeyi geniş. Kapı: tests/test_silme_SAHIPSIZ_KIMLIKLI_her_hekim_her_yerden_Y104.py
   * Red izde `reddedildi` olarak kalır (sinyal kaybolmasın); iz kayıt adı/PII taşımaz, yalnız sayılar.
   * Var olmayan kimlikler sahiplik sorusuna girmez (uçların kendi "bulunamadı" davranışı sürer).
+  * ⚠️ LE1 c3 (istem 68 · sahip Y329 (3) — Y104'ün TOPLU kolu DEĞİŞTİ): TOPLU istek (birden çok kayıt) SAHİPSİZ kayıt içeriyorsa
+    YALNIZ cihazın kendi ekranından (loopback — A-03 / Y111 / Y112 deseni); telefondan / tünelden 403, hiçbiri silinmez (atomik), ileti
+    eylem söyler. Tekil silme (tek kayıtlık seçim dahil) ve kendi kayıtlarının toplu silinmesi AYNEN; Kural 2 AYNEN.
+    Kapı: tests/test_LE1_c3_TOPLU_sahipsiz_silme_YALNIZ_cihazdan_Y329.py
+  * ⚠️⚠️ Y349 (sahip 2026-11-28, D2.72 / A-28 — LE1 ek) YUKARIDAKİ Y92 / Y104 / c3 kollarının YERİNE GEÇER: cihaz DIŞINDAN yalnız
+    KENDİ kayıt (tekil + toplu); başkasının ve sahipsiz kayıt YALNIZ cihazın kendi ekranından — orada kimlikli hekim TÜMÜNÜ siler.
 Kliniğin TAMAMINI silme (`/api/patients/delete_all`) ayrı kural: A-03 · D2.11.
 """
 
@@ -36,9 +42,20 @@ def yabanci_detayi(n: int) -> str:
 
 
 def sahiplik_kapisi(request, sahipler: dict, *, olay: str, scope: str) -> None:
-    """`sahipler` = {kayıt kimliği: kaydın operator_email'i} (YALNIZ var olan kayıtlar). İzinsizse HTTPException atar."""
+    """`sahipler` = {kayıt kimliği: kaydın operator_email'i} (YALNIZ var olan kayıtlar). İzinsizse HTTPException atar.
+
+    ⚠️ Y349 (sahip 2026-11-28, D2.72 / A-28 — LE1 ek): cihaz DIŞINDAN (telefon / LAN / tünel) kimlikli hekim YALNIZ KENDİ kaydını siler
+    (tekil + toplu); BAŞKA hekimin kaydı ve SAHİPSİZ kayıt yalnız cihazın kendi ekranından (loopback) — orada kimlikli hekim TÜMÜNÜ
+    siler. Y92 / Y104 / LE1 c3'ün yerine; Kural 2 ve kimliksiz 428 AYNEN. Rol modeli YOK (A-28). Kapı:
+    tests/test_LE1_Y349_BASKASININ_ve_SAHIPSIZ_kaydi_YALNIZ_cihaz_ekranindan.py"""
     from servers import audit_log as _iz
-    from servers.auth import cozumlenmis_operator, kayitli_operator_epostalari, kimlik_db_okunamiyor, kimliksiz_detayi
+    from servers.auth import (
+        cihazin_kendisinden_mi,
+        cozumlenmis_operator,
+        kayitli_operator_epostalari,
+        kimlik_db_okunamiyor,
+        kimliksiz_detayi,
+    )
 
     kayitlilar = kayitli_operator_epostalari()  # None = okunamadı (fail-closed)
     if kayitlilar is not None and not kayitlilar:
@@ -49,15 +66,18 @@ def sahiplik_kapisi(request, sahipler: dict, *, olay: str, scope: str) -> None:
         neden = "kimlik_db_okunamiyor" if kimlik_db_okunamiyor() else "kimliksiz"
         _iz.yaz(request, olay, scope=scope, item_count=0, outcome="reddedildi", detail={"neden": neden})
         raise HTTPException(status_code=428, detail=kimliksiz_detayi(kimliksiz_detay()))
+    if cihazin_kendisinden_mi(request):
+        return  # Y349: cihazın kendi ekranı + kimlikli hekim → tümü (iz uçta hekimin adına)
 
     def _yabanci(sahip) -> bool:
         s = (sahip or "").strip().lower()
         if s == kimlik or not s:
-            return False  # kendi ya da sahibi boş (Y104)
+            return False
         return kayitlilar is None or s in kayitlilar  # kayıtlı BAŞKA hekim — ya da bilinemiyor (fail-closed)
 
     yabanci = sum(1 for sahip in sahipler.values() if _yabanci(sahip))
-    if yabanci:
+    sahipsiz = sum(1 for sahip in sahipler.values() if (sahip or "").strip().lower() != kimlik and not _yabanci(sahip))
+    if yabanci or sahipsiz:
         _iz.yaz(
             request,
             olay,
@@ -65,6 +85,11 @@ def sahiplik_kapisi(request, sahipler: dict, *, olay: str, scope: str) -> None:
             scope=scope,
             item_count=0,
             outcome="reddedildi",
-            detail={"neden": "sahiplik", "yabanci": yabanci, "istenen": len(sahipler)},
+            detail={
+                "neden": "cihaz_disi_yalniz_kendi",
+                "yabanci": yabanci,
+                "sahipsiz": sahipsiz,
+                "istenen": len(sahipler),
+            },
         )
-        raise HTTPException(status_code=403, detail=yabanci_detayi(yabanci))
+        raise HTTPException(status_code=403, detail=yabanci_detayi(yabanci + sahipsiz))

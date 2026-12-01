@@ -175,9 +175,12 @@ def test_KRITIK_UZAK_istemci_PII_okuyamaz(app, yol, monkeypatch):
 
 
 def test_LAN_okumasi_KORUNUR_karsit_kanit(app, monkeypatch):
-    """Karşı-kanıt: yukarıdaki kilit LAN'ı kapatarak da geçemez — kapatırsa mobil uygulama ve
-    web arayüzü kırılır (bkz. `test_SIRADAN_uclar_LAN_muafiyetini_KORUR`). Auth AÇIKKEN bile
-    LAN okuması serbest kalmalı; bu bilinçli bir karardır."""
+    """⚠️ LE1 (istem 68 · sahip Y329 — A-01 / A-02 / Y206 DEĞİŞTİ): auth AÇIKKEN klinik ağındaki EŞLEŞTİRİLMEMİŞ cihaz PII okuyamaz
+    (401 + `kod: eslestirilmemis`); EŞLEŞTİRİLMİŞ cihaz (kod takasıyla aldığı cihaza özel anahtar) okur — mobil uygulama ve web
+    arayüzü bir kez eşleştirilince kırılmaz. Eski karşı-kanıt ("LAN anahtarsız okur") kararın kendisiyle birlikte ters döndü."""
+    from servers import eslesme
+
+    anahtar, _ = eslesme.eslestir("test-telefon")
     # ⚠️ `require_auth()` degeri MODUL DUZEYINDE onbellege alinir (`auth._require`), ilk
     # cagrida okunur. Yalniz `setenv` etkisizdir — onbellek sifirlanmali ki GERCEK kod
     # yolu (env okuma) calissin.
@@ -187,7 +190,11 @@ def test_LAN_okumasi_KORUNUR_karsit_kanit(app, monkeypatch):
     monkeypatch.setattr(_auth, "_require", None)
     for yol in PII_TASIYAN_OKUMA_UCLARI:
         r = _lan(app).get(yol)
-        assert r.status_code not in (401, 403), f"{yol}: LAN okumasi kapatilmis — mobil app kirilir"
+        assert r.status_code == 401 and r.json().get("kod") == "eslestirilmemis", (
+            f"{yol}: eşleştirilmemiş LAN PII okudu"
+        )
+        r = _lan(app).get(yol, headers={"X-API-Key": anahtar})
+        assert r.status_code not in (401, 403), f"{yol}: EŞLEŞTİRİLMİŞ LAN okuyamadı — mobil app kirilir"
 
 
 def test_LOOPBACK_okumasi_KORUNUR_karsit_kanit(app, monkeypatch):

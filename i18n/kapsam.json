@@ -168,7 +168,7 @@
    "aciklama": "Ayarlar ekranı (SettingsScreen) + dil kartı",
    "durum": "tamam",
    "metin": 180,
-   "dosyaSayisi": 2
+   "dosyaSayisi": 3
   },
   {
    "ad": "arayuz-03b-ayarlar-bilesen",
@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 42
+   "dosyaSayisi": 43
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -276,7 +276,7 @@
    "aciklama": "yönlendirici hata iletileri (hasta, geçmiş, seans, kimlik, sistem, güncelleme, jeton)",
    "durum": "tamam",
    "metin": 160,
-   "dosyaSayisi": 16
+   "dosyaSayisi": 17
   },
   {
    "ad": "sunucu-10b-ana-sunucu",
@@ -1861,6 +1861,17 @@
    ],
    "not": ""
   },
+  "apps/ui/src/components/domain/EslesmisCihazlarKarti.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "LE1 (istem 68): katalogla doğdu (sabit metin yok)"
+  },
   "apps/ui/src/components/domain/SurusKipiSecici.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05a-kontrol-kritik",
@@ -2401,6 +2412,17 @@
    ],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "apps/ui/src/services/eslesmeDurumu.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "LE1 (istem 68): kullanıcı metni yok (makine-okur kod)"
   },
   "apps/ui/src/screens/AiHubScreen.tsx": {
    "yuzey": "arayuz",
@@ -3899,6 +3921,17 @@
    ],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "apps/backend/servers/eslesme.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10a-yonlendirici",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "LE1 (istem 68): katalogla doğdu (yalnız günlük iletileri; kullanıcı metni çağıranda)"
   },
   "apps/backend/servers/history_router.py": {
    "yuzey": "sunucu",

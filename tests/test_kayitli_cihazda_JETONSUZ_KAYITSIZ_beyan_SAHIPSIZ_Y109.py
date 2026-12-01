@@ -212,16 +212,19 @@ def _onayla_baslat(o, istemci, beyan, jeton="", ek=None):
 
 @pytest.mark.parametrize("beyan", [GORSEL_ES, ORTAK], ids=["gorsel_es", "ortak_giris"])
 def test_KRITIK_D22_TUNEL_onay_200_KALIR_muhur_ve_seans_sahibi_SAHIPSIZ(o, monkeypatch, beyan):
-    """D-2.2 (sahip kararı 07-01): tünelden kimliksiz AI Pro erişimi DEĞİŞMEZ — onay 200, başlatma sürer; mühür ''."""
+    """D-2.2: operatör kimliği olmayan tünel isteği — onay 200, başlatma sürer; mühür ''. ⚠️ LE1 S-LE.2: cihaz anahtarı ŞART (07-01 değişti)."""
     from servers import auth
 
     _iki_hekim(o)
     monkeypatch.setattr(auth, "_require", True)  # saha kimlik kipi (PEMF_REQUIRE_AUTH=1)
     kontrol = o.tunel.post("/api/ai/log", json={"summary": "x"}, headers=TUNEL_BASLIK)
     assert kontrol.status_code == 401, f"ön koşul: tünel isteği uzak sayılmalı ({kontrol.status_code})"
-    assert _onayla_baslat(o, o.tunel, beyan, ek=TUNEL_BASLIK) == ("", ""), (
-        "tünelden anonim mühür kayıtsız beyanla basıldı"
-    )
+    from servers import eslesme
+
+    # LE1 S-LE.2 (sahip 28-11): tünelden ANAHTARSIZ AI Pro artık 401 — operatör kimliği olmayan istek EŞLEŞTİRİLMİŞ cihaz anahtarıyla gelir.
+    assert o.tunel.post("/api/ai/pro/approve", json={}, headers=TUNEL_BASLIK).status_code == 401
+    _cihaz = {**TUNEL_BASLIK, "X-API-Key": eslesme.eslestir("tunel-telefon")[0]}
+    assert _onayla_baslat(o, o.tunel, beyan, ek=_cihaz) == ("", ""), "tünelden anonim mühür kayıtsız beyanla basıldı"
 
 
 def test_KRITIK_AI_Pro_RED_muhru_KAYITSIZ_beyanla_SAHIPSIZ(o):

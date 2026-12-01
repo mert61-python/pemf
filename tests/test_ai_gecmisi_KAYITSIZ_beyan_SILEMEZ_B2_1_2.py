@@ -110,7 +110,9 @@ def test_KRITIK_eski_APK_cihaz_jetonuyla_LAN_operator_jetonu_YOK_beyanla_silemez
     _hekimler(o, AYSE, AYRILAN)
     _tohum(o, ((AYRILAN, 2),))
     assert o.yerel.post("/api/operators/remove", json={"email": AYRILAN}).status_code == 200
-    cihaz = o.lan.get("/api/auth/token").json()["token"]
+    from servers import eslesme
+
+    cihaz = eslesme.eslestir("eski-apk")[0]  # LE1 (Y329): LAN cihazı anahtarı yalnız eşleştirmeyle alır
     r = o.lan.post(
         "/api/ai/log/delete_all",
         json={"confirm": "DELETE_ALL", "operator_email": AYRILAN},

@@ -342,6 +342,25 @@ DENETIM = {
                 or has_function_privilege('anon', p.oid, 'EXECUTE'))
          order by p.proname
     """,
+    # LE1 f (istem 68 · canli denetim 2026-11-26 S1): `resolve_device` KIMLIKLE cozumlemede ESLESTIRME SIRRI istemeli — sirsiz
+    # kimlik yolu (yalniz `p_device_id`, MAC tabanli) cihazin tunel adresini disariya veriyordu. Bulgu: resolve_device imzasinda
+    # `p_sir` yok YA DA govdesi sir ozetini (`resolve_sir_ozet`) karsilastirmiyor.
+    "6. resolve_device KIMLIKLE SIRSIZ cozumleme": """
+        select p.proname as fonksiyon,
+               pg_get_function_identity_arguments(p.oid) as parametreler
+          from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+         where n.nspname = 'public' and p.proname = 'resolve_device'
+           and (pg_get_function_identity_arguments(p.oid) not like '%p_sir%'
+                or p.prosrc not like '%resolve_sir_ozet%')
+    """,
+    # LE1 f (S2 · A-30): eslestirme kodu TEKIL (buyuk/kucuk harf duyarsiz) — yoksa ayni kodla sahte cihaz kaydi telefonu kendine
+    # baglayabilir. Bulgu: `devices` uzerinde upper(pairing_code) TEKIL dizini yok.
+    "7. devices.pairing_code TEKIL degil": """
+        select 'devices' as tablo
+         where not exists (select 1 from pg_indexes
+                            where schemaname = 'public' and tablename = 'devices'
+                              and indexdef ilike '%unique%' and indexdef ilike '%upper(pairing_code)%')
+    """,
     # BILGI (bulgu DEGIL): RLS acik + sifir politika = her sey reddedilir. Bu, yalnizca
     # SECURITY DEFINER RPC ile erisilen tablolarin ISTENEN sertlestirilmis halidir.
     "BILGI: RLS acik, politika yok (yalniz RPC ile erisilir)": """
@@ -365,6 +384,7 @@ DENETIM = {
 #   · _pemf_verify_device(text,text) → cihaz sirri icin DOGRULAMA ORAKULU (kaba kuvvet)
 _BEKLENEN_ANON_RPC = {
     "resolve_device",
+    "set_resolve_secret",  # LE1 f: cihaz kendi SIRRIYLA (p_secret) esletirme sirri ozetini yazar
     "upsert_device",
     "upsert_patient",
     "upsert_session",

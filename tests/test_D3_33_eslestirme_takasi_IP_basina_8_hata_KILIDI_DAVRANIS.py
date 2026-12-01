@@ -47,10 +47,13 @@ def test_KARSIT_D3_33_kilit_BASKA_istemciyi_etkilemez_ve_sure_dolunca_acilir(uc)
     gonder, ar = uc
     for _ in range(8):
         gonder("192.168.1.30", "000000")
-    assert gonder("192.168.1.31", KOD).json().get("token") == "d3-33-sahte-jeton", "kilit başka istemciyi de kilitledi"
+    # LE1 (Y329): doğru kod CİHAZA ÖZEL anahtar verir (genel anahtar DAĞITILMAZ).
+    assert gonder("192.168.1.31", KOD).json().get("token") not in (None, "", "d3-33-sahte-jeton"), (
+        "kilit başka istemciyi de kilitledi"
+    )
     for kova in ar._exchange_throttle.values():
         kova["until"] = 0.0  # 60 sn geçti
-    assert gonder("192.168.1.30", KOD).json().get("token") == "d3-33-sahte-jeton"
+    assert gonder("192.168.1.30", KOD).json().get("token") not in (None, "", "d3-33-sahte-jeton")
 
 
 def test_KARSIT_D3_33_dogru_kod_sayaci_SIFIRLAR(uc):

@@ -578,22 +578,44 @@ async def _auth_middleware(request: Request, call_next):
     # import hatasi, check_token bug) except'e dusup KOSULSUZ call_next ediyordu → TUM enforcement
     # bypass (sessiz fail-open). Artik: auth-katmani yuklenemezse guvenlik-muaf yollar (emergency_stop/
     # health/discovery/simulator) gecer, GERISI 503; token kontrolu patlarsa 401.
+    lan = False
     try:
-        from servers.auth import check_token, is_exempt, is_local_request, require_auth
+        from servers.auth import (
+            arayuz_statik_yolu_mu,
+            check_token,
+            durdurma_komutu_mu,
+            is_exempt,
+            is_loopback_request,
+            lan_istegi_mi,
+            require_auth,
+        )
 
         required = bool(require_auth())
         exempt = is_exempt(request.url.path)
-        # YEREL/LAN MUAF: masaüstü kısayolu (localhost:8000) + aynı-WiFi istekleri token İSTEMEZ;
-        # token YALNIZ tünel/uzak (Cloudflare header'lı) erişimde gerekir → web arayüzü yerelde sorunsuz açılır.
+        # ⚠️ LE1 (istem 68 · sahip Y329 — A-01 "LAN güvenilir" DEĞİŞTİ): yalnız CİHAZIN KENDİSİ (loopback — masaüstü kısayolu /
+        # launcher) anahtarsız. Klinik ağı (LAN) artık toptan muaf DEĞİL: eşleştirme anahtarı ister — eşleştirilmemiş LAN cihazına
+        # yalnız muaf liste (ACİL DURDUR, STOP, sağlık, keşif, eşleştirme…), arayüzün statik dosyaları (sayfa + rehber açılabilsin) ve
+        # DURDURMA komutu açık. Tünel / uzak kuralı DEĞİŞMEDİ (anahtar ister). Kapı: tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
         if not exempt:
             _h = request.headers
             _via_proxy = bool(_h.get("cf-connecting-ip") or _h.get("cf-ray") or _h.get("x-forwarded-for"))
-            if is_local_request(request.client.host if request.client else "", _via_proxy):
+            _host = request.client.host if request.client else ""
+            if is_loopback_request(_host, _via_proxy):
+                exempt = True
+            else:
+                lan = lan_istegi_mi(_host, _via_proxy)
+                if lan and arayuz_statik_yolu_mu(request.url.path):
+                    exempt = True
+        # Ö.4-Y8: E-stop zincirinin 3. adımı (`stop_all_coils`) her cihazdan anahtarsız — gövde YALNIZ bu yol için okunur
+        # (Starlette gövdeyi önbelleğe alır, işleyici aynısını görür); okunamayan / başka komut anahtar ister.
+        if required and not exempt and request.method == "POST" and request.url.path == "/api/hardware/command":
+            if durdurma_komutu_mu(await request.body()):
                 exempt = True
     except Exception:
         logging.exception("auth katmani yuklenemedi (FAIL-CLOSED)")
         p = request.url.path
-        if any(s in p for s in ("emergency_stop", "/health", "/discovery", "/simulator")):
+        # LE1: `/api/session/stop` da fail-safe (Ö.4-Y8 · A-25 — kimlik katmanı yüklenemese de seans DURDURULUR).
+        if any(s in p for s in ("emergency_stop", "/api/session/stop", "/health", "/discovery", "/simulator")):
             return await call_next(request)
         return Response(
             status_code=503,
@@ -607,6 +629,16 @@ async def _auth_middleware(request: Request, call_next):
             logging.exception("token kontrol hatasi (FAIL-CLOSED)")
             ok = False
         if not ok:
+            if lan:
+                # LE1 c4: eşleştirilmemiş LAN cihazı — ileti EYLEM söyler (TR + EN) + makine-okur `kod` (arayüz rehberi açar).
+                from servers.auth import eslesmemis_govdesi
+
+                # Anahtar ucu (`/api/auth/token`) eşleştirilmemiş cihaza 403 (anahtar VERİLMEZ); diğer korunan uçlar 401.
+                return Response(
+                    status_code=403 if request.url.path == "/api/auth/token" else 401,
+                    content=json.dumps(eslesmemis_govdesi(ceviri.istekten_dil(request)), separators=(",", ":")),
+                    media_type="application/json",
+                )
             return Response(
                 status_code=401,
                 content=_json_detay(ceviri.t("hata.apiAnahtari", dil=ceviri.istekten_dil(request))),
@@ -2343,14 +2375,14 @@ async def websocket_endpoint(websocket: WebSocket):
     # P1 audit 2026-06-28: FAIL-CLOSED. Eskiden auth istisnasi except'e dusup KOSULSUZ accept()
     # ediyordu (kimliksiz WS kabul). Artik istisnada baglanti KAPATILIR (sessiz bypass YOK).
     try:
-        from servers.auth import check_token, is_local_request, require_auth
+        from servers.auth import check_token, is_loopback_request, require_auth
 
         required = bool(require_auth())
     except Exception:
         logging.exception("WS auth katmani yuklenemedi (FAIL-CLOSED)")
         await websocket.close(code=1011)  # internal error
         return
-    # YEREL/LAN WS de auth MUAF (token yalniz tunel/uzak — Cloudflare header'li)
+    # LE1 (Y329): yalnız cihazın KENDİSİ (loopback) anahtarsız — klinik ağı (LAN) canlı veri için de eşleştirme anahtarı ister.
     _wh = websocket.headers
     _ws_via_proxy = bool(_wh.get("cf-connecting-ip") or _wh.get("cf-ray") or _wh.get("x-forwarded-for"))
     # Cross-origin CSRF (audit P2 #1): tarayıcı WS'inde Origin GELİR. DOĞRUDAN (proxy'siz) LAN'da
@@ -2369,7 +2401,7 @@ async def websocket_endpoint(websocket: WebSocket):
                 return
         except Exception:
             pass
-    if required and is_local_request(websocket.client.host if websocket.client else "", _ws_via_proxy):
+    if required and is_loopback_request(websocket.client.host if websocket.client else "", _ws_via_proxy):
         required = False
     if required:
         try:
@@ -6825,16 +6857,18 @@ async def delete_ai_log_all(payload: AiLogDeleteAllPayload, request: Request):
     # (Y104 tanımı); başka kayıtlı hekimin AI kayıtları KALIR (eskiden jetonlu herhangi bir hekim herkesinkini siliyordu —
     # ölçüldü). Operatörsüz klinikte (Kural 2) kayıtlı kimse yok → kapsam fiilen tamamı. Kapı:
     # tests/test_ai_gecmisi_TUM_KLINIK_silme_kapsami_Y112.py
-    from servers.auth import cihazin_kendisinden_mi, kayitli_operator_epostalari
+    from servers.auth import cihazin_kendisinden_mi
 
     _kapsam = "kendi"
     _sahipsiz_dahil, _kayitli_set = False, None
     if tum_klinik:
         _kapsam = "tum_klinik"
         if _kayitli and not cihazin_kendisinden_mi(request):
-            # None (kimlik DB okunamıyor) → kimin kayıtlı olduğu bilinmiyor: yalnız kendi + boş sahipli (fail-closed)
-            _kayitli_set = kayitli_operator_epostalari()
-            op, _sahipsiz_dahil, _kapsam = kimlik, True, "kendi_ve_sahipsiz"
+            # ⚠️ LE1 S-LE.1 (istem 68 · sahip 28-11, Y329 (3) ile hizalama): cihaz DIŞINDAN "Tüm Klinik" YALNIZ hekimin KENDİ
+            # kayıtlarını siler — SAHİPSİZ kayıtlar da (başkalarınınki gibi) yalnız cihazın kendi ekranından gider (hasta / seans toplu
+            # silmesiyle — c3 — aynı kural). Eskiden (Y112) kendi + sahipsiz siliniyordu.
+            # Kapı: tests/test_LE1_SLE1_AI_tum_klinik_cihaz_disi_YALNIZ_kendi.py
+            op, _sahipsiz_dahil, _kapsam = kimlik, False, "kendi"
     elif op and not _kayitli:
         # ⚠️ Y105 (S-B.2): kayıtlı operatörü OLMAYAN (tek kullanıcılı) cihazda "kendi geçmişimi sil" SAHİPSİZ (boş/NULL) eski
         # kayıtları da siler — orada sahipsiz kayıt o kullanıcınındır (ev sahibi "Tüm Klinik"e çıkamadığı için başka yolu yoktu).

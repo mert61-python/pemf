@@ -91,7 +91,8 @@ def _y104_hasta_toplu(o, j):
         "delete_patients_bulk",
         "patient.delete_bulk",
         "hasta",
-        lambda: o.lan.post(
+        # LE1 c3 (Y329 (3)): SAHİPSİZ kayıt içeren TOPLU silme yalnız cihaz ekranından (LAN'dan 403) — iz yarışı orada ölçülür.
+        lambda: o.yerel.post(
             "/api/patients/delete_bulk",
             json={"patient_ids": k, "confirm": "DELETE_SELECTED"},
             headers={"X-PEMF-Operator": j},
@@ -106,7 +107,8 @@ def _y104_hasta_tekil(o, j):
         "delete_patient",
         "patient.delete",
         "hasta",
-        lambda: o.lan.delete(f"/api/patients/{k}", headers={"X-PEMF-Operator": j}),
+        # Y349: sahipsiz kayıt yalnız cihazın kendi ekranından silinir
+        lambda: o.yerel.delete(f"/api/patients/{k}", headers={"X-PEMF-Operator": j}),
     )
 
 

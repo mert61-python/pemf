@@ -108,9 +108,12 @@ def test_KRITIK_cihaz_DISINDAN_tum_klinik_YALNIZ_kendi_ve_sahipsiz_baska_hekimin
     r = getattr(o, yer).post(
         "/api/ai/log/delete_all", json=TUM, headers={"X-PEMF-Operator": j[AYSE], **(TUNEL if yer == "tunel" else TOKEN)}
     )
-    assert r.status_code == 200 and r.json()["deleted"] == 5, r.text[:200]
-    assert _dagilim(o) == {"A": 0, "M": 2, "S": 0, "O": 0}, f"{yer}: Mehmet'in AI kayıtları cihaz dışından silindi"
-    assert _iz(o) == [(AYSE, "ok", 5, "KENDI_VE_SAHIPSIZ", "kendi_ve_sahipsiz")], _iz(o)
+    # ⚠️ LE1 S-LE.1 (sahip 28-11): cihaz dışından yalnız KENDİ kayıtları (sahipsizler de cihaz ekranına kaldı) — eskiden 5 (kendi + sahipsiz).
+    assert r.status_code == 200 and r.json()["deleted"] == 2, r.text[:200]
+    assert _dagilim(o) == {"A": 0, "M": 2, "S": 2, "O": 1}, (
+        f"{yer}: Mehmet'in / sahipsiz AI kayıtları cihaz dışından silindi"
+    )
+    assert _iz(o) == [(AYSE, "ok", 2, AYSE, "kendi")], _iz(o)  # iz "kendi" kapsamı: scope = hekim
 
 
 def test_KARSIT_CIHAZIN_KENDISINDEN_kimlikli_hekimle_TAMAMI_silinir(o):
@@ -163,5 +166,6 @@ def test_KARSIT_kimlik_DB_OKUNAMAZKEN_cihaz_disindan_tum_klinik_yalniz_KENDI_ve_
     with monkeypatch.context() as m:
         m.setattr(get_auth_db(), "db_path", tmp_path / "yok_dizin" / "auth_users.db")
         r = o.lan.post("/api/ai/log/delete_all", json=TUM, headers={"X-PEMF-Operator": j[AYSE], **TOKEN})
-    assert r.status_code == 200 and r.json()["deleted"] == 4, r.text[:200]
-    assert _dagilim(o) == {"A": 0, "M": 2, "S": 0, "O": 1}, _dagilim(o)
+    # LE1 S-LE.1: cihaz dışından yalnız KENDİ — kimlik DB okunamasa da sahipsiz / başkasının kaydı kalır.
+    assert r.status_code == 200 and r.json()["deleted"] == 2, r.text[:200]
+    assert _dagilim(o) == {"A": 0, "M": 2, "S": 2, "O": 1}, _dagilim(o)

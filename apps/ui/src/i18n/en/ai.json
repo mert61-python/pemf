@@ -444,7 +444,7 @@
       "kendi": "ALL of your own AI analysis records",
       "kendiSahipsiz": "ALL of your own and ownerless (old) AI analysis records",
       "klinik": "The clinic's ENTIRE AI analysis history",
-      "uzaktan": "Your own and ownerless AI analysis records (other veterinarians' records can only be deleted from the device's own screen)"
+      "uzaktan": "Your own AI analysis records (ownerless records and other veterinarians' records can only be deleted from the device's own screen)"
     },
     "kaydiSil": "Delete this record",
     "kaydiSilBaslik": "Delete record",

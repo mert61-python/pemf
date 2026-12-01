@@ -137,12 +137,12 @@ export function deleteScope(
  * "Tüm Klinik → Tümünü Seç → Sil" başka hekimlerin hasta ve SEANS kayıtlarını siliyor, araştırma profili kendisine
  * kapatılan "Tümünü Sil"i böyle dolanıyordu (DENETIM-06 B-6.26, İG-6.4).
  *
- * KURAL (sahip kararı Y92 — backend `servers/silme_yetkisi.py` AYNI kuralı jetondan uygular):
+ * KURAL (sahip kararı Y349 · 2026-11-28 — Y92 / Y104'ün yerine; backend `servers/silme_yetkisi.py` AYNI kuralı jetondan uygular):
  *   * Kimlik yoksa → HİÇBİR kayıt (istek gitmez).
- *   * Cihazda kayıtlı operatör VARSA → aktif operatörün kendi kaydı VE SAHİPSİZ kayıt (Y104): sahibi boş ya da cihazda
- *     KAYITLI OLMAYAN bir e-posta (operatörler kurulmadan önce ortak girişle yazılanlar). BAŞKA (kayıtlı) hekimin kaydı ASLA
- *     (Y92 — backend 403). Kayıtlı operatör listesi bilinmiyorsa (`kayitliOperatorler` yok) yalnız sahibi boş kayıt
- *     sahipsiz sayılır (backend'in fail-closed yönü). "Tüm Klinik" görünümü bunu değiştirmez.
+ *   * Cihazda kayıtlı operatör VARSA → cihaz DIŞINDAN (telefon / LAN / tünel: `cihazEkrani` false ya da verilmemiş) YALNIZ aktif
+ *     operatörün kendi kaydı; BAŞKA hekimin kaydı ve SAHİPSİZ kayıt yalnız cihazın kendi ekranından (`cihazEkrani` true —
+ *     backend bu makinede, `backendBuMakinede()`) — orada kimlikli hekim TÜMÜNÜ siler. Dışarıda backend 403 der; arayüz düğmeyi
+ *     açmaz ve eylem söyleyen metni (`baskaHekimSilmeMetni`) gösterir. "Tüm Klinik" görünümü bunu değiştirmez.
  *   * Operatörsüz tek hekimli klinik (Kural 2) → bugünkü gibi her kayıt; YALNIZ araştırma profili "Tüm Klinik"te kendi
  *     kayıtlarıyla sınırlı (B-6.26 — "Tümünü Sil" ona kapalı; bu kol yalnız arayüzde: backend profili bilmez).
  */
@@ -150,18 +150,14 @@ export function silinebilir(
   kayit: { operator_email?: string | null },
   b: {
     myEmail: string; operatorKayitli: boolean; kapsam: PatientScope; isExpert: boolean;
-    /** Y104: cihazda kayıtlı operatörlerin e-postaları (sahipsiz ayrımı). Verilmezse yalnız sahibi BOŞ kayıt sahipsizdir. */
-    kayitliOperatorler?: readonly string[];
+    /** Y349: arayüz cihazın KENDİ ekranında mı (backend bu makinede). Verilmezse cihaz dışı sayılır (güvenli yön). */
+    cihazEkrani?: boolean;
   },
 ): boolean {
   const mail = (b.myEmail || "").trim().toLowerCase();
   if (!mail) return false;
   const sahip = (kayit.operator_email || "").trim().toLowerCase();
-  if (b.operatorKayitli) {
-    if (sahip === mail || !sahip) return true;
-    if (!b.kayitliOperatorler) return false;
-    return !b.kayitliOperatorler.some((e) => (e || "").trim().toLowerCase() === sahip);
-  }
+  if (b.operatorKayitli) return b.cihazEkrani === true || sahip === mail;
   if (b.kapsam === "all" && !b.isExpert) return sahip === mail;
   return true;
 }
@@ -169,13 +165,17 @@ export function silinebilir(
 /** AI geçmişi tekil silmesinde kayıt kimliğe ait değilse gösterilen metin (Y83: AI'da sahipsiz kayıt tekil SİLİNMEZ). */
 export const yalnizKendiSilmeMetni = (): string => i18n.t("hasta.kimlik.yalnizKendiSilme");
 
-/** Y104: hasta/seans tekil silmede kayıt BAŞKA (kayıtlı) bir hekime aitse (ya da toplu seçimin hiçbiri silinemiyorsa). */
+/** Y349: cihaz dışından hasta/seans silmede kayıt kendinin değilse (başka hekimin ya da sahipsiz) — eylem: cihazın kendi ekranı. */
 export const baskaHekimSilmeMetni = (): string => i18n.t("hasta.kimlik.baskaHekimSilme");
 
 /** Kimlik yokken silme denemesi (kayıtlı operatörlü cihaz, kimse seçili değil ya da kilit sonrası). */
 export const silmeKimlikIstemiMetni = (): string => i18n.t("hasta.kimlik.silmeIstem");
 
 /** Toplu silme onayında, seçimden silinmeyecek kayıtların sayısı. */
-export function silinmeyecekNotu(n: number): string {
-  return n > 0 ? i18n.t("hasta.kimlik.silinmeyecekNot", { count: n }) : "";
+export function silinmeyecekNotu(n: number, cihazDisi = false): string {
+  if (n <= 0) return "";
+  // Y349: kayıtlı operatörlü klinikte cihaz DIŞINDAN silinmeyenler başkasının ve sahipsiz kayıtlar — not çareyi söyler.
+  return cihazDisi
+    ? i18n.t("hasta.kimlik.silinmeyecekNotCihazdan", { count: n })
+    : i18n.t("hasta.kimlik.silinmeyecekNot", { count: n });
 }

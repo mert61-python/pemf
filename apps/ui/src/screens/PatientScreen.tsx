@@ -14,6 +14,7 @@ import { useAppNav } from "@/context/AppNavContext";
 import { useUserMode } from "@/context/UserModeContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { isDesktopHost } from "@/services/desktopSession";
+import { backendBuMakinede } from "@/services/backendKonumu";
 import { useAuth } from "@/context/AuthContext";
 import { canAccess } from "@/config/access";
 import {
@@ -236,8 +237,9 @@ export function PatientScreen() {
   // D2.72 · Y92: silme yetkisinin bağlamı (tek kaynak `silinebilir`). Kayıtlı operatör yoksa Kural 2.
   const silmeBaglami = {
     myEmail, operatorKayitli: (op?.operators?.length ?? 0) > 0, kapsam: etkinScope, isExpert,
-    kayitliOperatorler: (op?.operators ?? []).map((o) => o.email), // Y104: sahipsiz = boş ya da kayıtlı olmayan sahip
+    cihazEkrani: backendBuMakinede(), // Y349: başkasının ve sahipsiz kayıt yalnız cihazın kendi ekranından
   };
+  const cihazDisi = silmeBaglami.operatorKayitli && !silmeBaglami.cihazEkrani;
   // ⚠️ DENETİM 2026-09-12 (sahip: "klinik ve benim ayrımı düzgün çalışıyor mu incele"):
   // burada `inScope`un KOPYASI vardı. İki kopya sessizce ayrışır — sekmedeki SAYI bir kuralı,
   // LİSTE başka bir kuralı uygularsa operatör "(3)" görüp 5 kayıt bulur (ya da tersi) ve
@@ -319,7 +321,7 @@ export function PatientScreen() {
     if (kimlikler.length === 0) { showToast(baskaHekimSilmeMetni(), "error"); return; }
     const ok = await platformConfirm(
       t("hasta.sil.seciliBaslik"),
-      t("hasta.sil.topluGovde", { count: kimlikler.length, not: silinmeyecekNotu(secilenler.length - kimlikler.length) }),
+      t("hasta.sil.topluGovde", { count: kimlikler.length, not: silinmeyecekNotu(secilenler.length - kimlikler.length, cihazDisi) }),
       t("ortak.sil"),
     );
     if (!ok) return;

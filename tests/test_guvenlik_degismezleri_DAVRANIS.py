@@ -145,10 +145,12 @@ def test_KRITIK_M29_ai_oneki_TOPTAN_muaf_DEGIL(api, auth_zorunlu):
 
 
 def test_KARSIT_M29_bilincli_muaf_ai_yollari_MUAF_kalir(api, auth_zorunlu):
-    """Sahip kararı (2026-07-01): 6 AI yolu bilerek muaf — bu kapı onları 'kapatma' diye OKUNMAZ."""
-    for yol in ("/api/ai/vision/x", "/api/ai/disease/x", "/api/ai/rna/x", "/api/ai/sound/x", "/api/ai/pro/x"):
+    """Sahip kararı (2026-07-01): AI ANALİZ yolları bilerek muaf — bu kapı onları 'kapatma' diye OKUNMAZ.
+    ⚠️ LE1 S-LE.2 (sahip 28-11): AI Pro (bobin sürer) önekleri artık muaf DEĞİL; yalnız DURDURMA uçları tam yol olarak muaf."""
+    for yol in ("/api/ai/vision/x", "/api/ai/disease/x", "/api/ai/rna/x", "/api/ai/sound/x"):
         assert auth_zorunlu.is_exempt(yol), yol
-    assert auth_zorunlu.is_exempt("/api/ai/ai_pro/frame")
+    assert auth_zorunlu.is_exempt("/api/ai/pro/stop") and auth_zorunlu.is_exempt("/api/ai/pro/hazirlik/durdur")
+    assert not auth_zorunlu.is_exempt("/api/ai/pro/start") and not auth_zorunlu.is_exempt("/api/ai/ai_pro/frame")
 
 
 # ── M31 ───────────────────────────────────────────────────────────────────────

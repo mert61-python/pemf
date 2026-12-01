@@ -9,6 +9,7 @@
  * Tablo SQL'i: guii/database/supabase_devices.sql
  */
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { getStoredEslestirmeSirri } from "@/services/config";
 
 // audit B-10.2: ÖNCE EXPO_PUBLIC_* env (build-time); yoksa gömülü varsayılan. Bu anahtar
 // Supabase **publishable/anon** (istemci-güvenli, tasarımı gereği paylaşılır — service_role DEĞİL) +
@@ -121,10 +122,20 @@ export function uzakCihaziKodlaCoz(code: string): Promise<UzakCozumleme> {
   return _cozumle({ p_code: trimmed });
 }
 
-/** Cihaz kimliği ile çöz (sebebiyle). */
-export function uzakCihaziKimlikleCoz(deviceId: string): Promise<UzakCozumleme> {
+/** Cihaz kimliği ile çöz (sebebiyle).
+ *
+ * ⚠️ LE1 f (istem 68 · canlı denetim S1): bulut kimlikle çözümlemede EŞLEŞTİRME SIRRI ister (kimlik = eski kurulumlarda MAC adresi,
+ * gizli değil — sırsız çözümleme cihazın tünel adresini dışarıya veriyordu). Sır kodla eşleştirmede saklanır. Sırla çağrı ESKİ bulut
+ * tanımında (iki parametreli) "hata" döner → bir kez sırsız denenir (geçiş); sır yoksa sırsız çağrı (yeni tanımda "yok" → kodla
+ * eşleştirme). Kod yolu DEĞİŞMEZ. */
+export async function uzakCihaziKimlikleCoz(deviceId: string): Promise<UzakCozumleme> {
   const trimmed = deviceId.trim();
-  if (!trimmed) return Promise.resolve({ durum: "yok" });
+  if (!trimmed) return { durum: "yok" };
+  const sir = await getStoredEslestirmeSirri();
+  if (sir) {
+    const s = await _cozumle({ p_device_id: trimmed, p_sir: sir });
+    if (s.durum !== "hata") return s;
+  }
   return _cozumle({ p_device_id: trimmed });
 }
 

@@ -239,10 +239,12 @@ ENVANTER = {
     ),
     "POST /api/session/stop": _e(
         "b_GOVDESIZ",
-        False,
+        True,
         "STOP",
         "YOK",
-        f"Seans durdurma — {_STOP} (Ö.4-Y8); kapılanmaz. Çapraz köken seansı kesebilir (güvenli yön: tedavi kesintisi).",
+        f"Seans durdurma — {_STOP} (Ö.4-Y8); kapılanmaz. Çapraz köken seansı kesebilir (güvenli yön: tedavi kesintisi). "
+        "LE1 (istem 68 · Y329): kimlik muafiyet listesine YAZILDI (A-25 'tokensız istemci de durdurur' — eskiden LAN muafiyeti "
+        "örtüyordu; LAN artık eşleştirme istediğinden eşleştirilmemiş telefonun STOP'u 401 alırdı).",
     ),
     "POST /api/ai/pro/stop": _e(
         "b_GOVDESIZ",
@@ -289,7 +291,7 @@ ENVANTER = {
     # ── kabul eder ama handler basit POST'u ETKİSİZ kılar ──
     "POST /api/ai/pro/start": _e(
         "b_GOVDESIZ_VARSAYILANLI",
-        True,
+        False,  # LE1 S-LE.2 (sahip 28-11): AI Pro eşleştirme ister
         "ETKISIZ",
         "YOK",
         "Gövde varsayılanlı ama handler ONAYLI `proposal_id` ister (boş → 428); onay `/api/ai/pro/approve` JSON ZORUNLU → basit "
@@ -338,7 +340,7 @@ ENVANTER = {
     # ── AI Pro (muaf — sahip kararı 2026-07-01) ──
     "POST /api/ai/ai_pro/frame": _e(
         "c_FORM",
-        True,
+        False,  # LE1 S-LE.2 (sahip 28-11): AI Pro eşleştirme ister
         "EVET",
         "ORTA",
         "AKTİF onaylı AI Pro seansında kare bobin sürüşünü yönlendirir; modern sahip istemcide yabancı kare SÜRMEZ "
@@ -347,14 +349,14 @@ ENVANTER = {
     ),
     "POST /api/ai/pro/propose": _e(
         "b_GOVDESIZ_VARSAYILANLI",
-        True,
+        False,  # LE1 S-LE.2 (sahip 28-11): AI Pro eşleştirme ister
         "EVET",
         "DUSUK",
         "Öneri (mühür) oluşturur; tedavi başlatmaz — onay JSON zorunlu (approve). Taze lokalizasyon yoksa 409.",
     ),
     "POST /api/ai/pro/organ": _e(
         "b_GOVDESIZ_VARSAYILANLI",
-        True,
+        False,  # LE1 S-LE.2 (sahip 28-11): AI Pro eşleştirme ister
         "EVET",
         "DUSUK",
         "Seanssızken küresel hedef organı değiştirir (gövdesiz → 0); seans sürerken mühür dışı hedef 409 (A-16). Öneri hekime "
@@ -362,14 +364,14 @@ ENVANTER = {
     ),
     "POST /api/ai/pro/calibrate": _e(
         "b_GOVDESIZ_VARSAYILANLI",
-        True,
+        False,  # LE1 S-LE.2 (sahip 28-11): AI Pro eşleştirme ister
         "EVET",
         "YOK",
         "Yalnız yeniden-lokalize bayrağı; sürüş / mühür / organ değişmez.",
     ),
     "POST /api/ai/pro/hazirlik/baslat": _e(
         "b_GOVDESIZ_VARSAYILANLI",
-        True,
+        False,  # LE1 S-LE.2 (sahip 28-11): AI Pro eşleştirme ister
         "EVET",
         "DUSUK",
         "Sunucu kamerasını hazırlık önizlemesi için açar; bobin SÜRMEZ, seans başlatmaz.",
@@ -720,7 +722,10 @@ def ortam(monkeypatch):
             m.sifirla("test")
 
 
-def _istemci(o, adres=_LAN):
+def _istemci(o, adres=_LOOPBACK):
+    """⚠️ LE1 (Y329): ORTAM YETKİSİ olan tarayıcı artık yalnız cihazın KENDİSİNDEKİ (loopback) — klinik ağındaki eşleştirilmemiş
+    cihazın basit POST'u kimlik katmanında 401 alır (eşleştirilmiş telefon tarayıcısı anahtarı özel başlıkla gönderir → ön uçuş).
+    Çapraz köken basit-POST ölçümü bu yüzden loopback'ten yapılır (eskiden LAN: A-01 LAN'ı yetkili sayıyordu)."""
     from fastapi.testclient import TestClient
 
     return TestClient(o.api.app, client=adres)
@@ -853,7 +858,8 @@ def test_dinamik_d_HAM_uclar_icerik_turune_BAKMADAN_yurutur(ortam, monkeypatch):
     monkeypatch.setattr(auth_router, "_exchange_throttle", {})
     monkeypatch.setattr(secrets_manager, "get_secret", lambda ad, *a, **k: "KOD123" if ad == "pairing_code" else None)
     r = _duz_metin(c, "/api/auth/exchange", b'{"code": "KOD123"}')
-    assert r.status_code == 200 and r.json().get("token") == _SAHTE_TOKEN, (
+    # LE1 (Y329): doğru kod CİHAZA ÖZEL anahtar verir (genel / ortam anahtarı DAĞITILMAZ).
+    assert r.status_code == 200 and r.json().get("token") not in (None, "", _SAHTE_TOKEN), (
         f"ölçüm: exchange {r.status_code} {r.text[:120]}"
     )
     assert "access-control-allow-origin" not in {k.lower() for k in r.headers}, (

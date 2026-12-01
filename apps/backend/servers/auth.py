@@ -28,10 +28,11 @@ _warned = False
 # /api/auth/exchange: 6-haneli kod→token takası UZAKTAN (tünel) erişilebilmeli; kodun KENDİSİ
 # kimlik olduğundan token-muaf (handler throttle + compare_digest ile korur). [[temassız pairing]]
 # /api/ai/vision + /api/ai/disease: FOTO/TEŞHİS analizi HERKESE açık (kimlik istemeden analiz).
-# /api/ai/pro + /api/ai/ai_pro: otonom TEDAVİ (bobin sürer). Cihaz SAHİBİNİN AÇIK talebiyle
-# (2026-07-01) uzaktan KİMLİKSİZ başlat/durdur için muaf edildi — sahibi riski bilerek kabul etti.
-# RİSK: tünel URL'sini bilen HERKES tedavi başlatıp durdurabilir. GERİ ALMAK için bu iki öneki
-# ("/api/ai/pro","/api/ai/ai_pro") listeden çıkarın. (Acil-durdur zaten _EXEMPT_EXACT'te fail-safe.)
+# ⚠️ LE1 S-LE.2 (istem 68 · sahip 28-11 "önerilenleri kullan" — 2026-07-01 kararının yerine): `/api/ai/pro` + `/api/ai/ai_pro`
+# (otonom seans — bobin SÜRER) önekleri artık muaf DEĞİL — başlatma / öneri / onay / kare / kalibrasyon EŞLEŞTİRME ister (Y329). Eskiden
+# tünel adresini bilen ve klinik ağındaki eşleştirilmemiş HERKES kimliksiz otonom seans başlatabiliyordu. DURDURMA uçları
+# (`/api/ai/pro/stop`, `/api/ai/pro/hazirlik/durdur`) aşağıda TAM yol olarak muaf (Ö.4-Y8). AI ANALİZ uçları (bobin sürmez) aynen muaf.
+# Kapı: tests/test_LE1_SLE2_AI_Pro_ESLESTIRME_ister_durdurma_muaf.py
 _EXEMPT_PREFIXES = (
     "/api/health",
     "/api/discovery",
@@ -43,8 +44,6 @@ _EXEMPT_PREFIXES = (
     "/api/ai/disease",
     "/api/ai/rna",
     "/api/ai/sound",
-    "/api/ai/pro",
-    "/api/ai/ai_pro",
     "/favicon",
     "/simulator",
     "/static",
@@ -52,7 +51,16 @@ _EXEMPT_PREFIXES = (
     "/openapi",
     "/redoc",
 )
-_EXEMPT_EXACT = ("/api/hardware/emergency_stop",)
+# ⚠️ LE1 (istem 68 · Y329): `/api/session/stop` — seansı DURDURMA her cihazdan anahtarsız (Ö.4-Y8 · A-25 "Uzaktan token'sız istemci
+# seansı da DURDURABİLİR"). Ölçüldü (7aec3d0f): A-25 bu listeye HİÇ yazılmamıştı — LAN muafiyeti örtüyordu, tünelden anahtarsız STOP 401
+# alıyordu; LAN artık toptan muaf olmadığından eşleştirilmemiş telefonun STOP'u da 401 alırdı. BAŞLATMA muaf DEĞİL.
+_EXEMPT_EXACT = (
+    "/api/hardware/emergency_stop",
+    "/api/session/stop",
+    # LE1 S-LE.2: AI Pro DURDURMA — önek muafiyeti kalktı, durdurma her cihazdan anahtarsız KALIR (Ö.4-Y8).
+    "/api/ai/pro/stop",
+    "/api/ai/pro/hazirlik/durdur",
+)
 
 
 def _token_file() -> Path:
@@ -154,6 +162,15 @@ def is_exempt(path: str) -> bool:
 
 
 def check_token(provided: str) -> bool:
+    # LE1 (istem 68 · Y329): önce CİHAZA ÖZEL eşleştirme anahtarı (`servers.eslesme` — bellek önbelleği, istek yolunda disk G/Ç'si
+    # yok; cihaz ekranından kaldırılan anahtar ANINDA geçersiz). Kayıt denetlenemezse eşleştirme anahtarı GEÇMEZ (fail-closed).
+    try:
+        from servers import eslesme
+
+        if eslesme.anahtar_gecerli(provided):
+            return True
+    except Exception:
+        logger.exception("eşleştirme kaydı denetlenemedi — eşleştirme anahtarı GEÇMEZ (fail-closed)")
     expected = get_api_token()
     if not expected:
         # FAIL-CLOSED: auth zorunluyken token BOŞ ise (SecretsManager/ProgramData hatası) herkesi
@@ -240,6 +257,25 @@ def _loopback_only_bind() -> bool:
     return _LOOPBACK_BIND
 
 
+def _istemci_ip(client_host):
+    """Soket adresi → `ipaddress` nesnesi; IPv4-eşlemeli IPv6 (`::ffff:a.b.c.d`, çift yığınlı soket) IPv4'e indirilir.
+
+    LE1 f2 (istem 68): yerel / loopback kararlarının HEPSİ bu tek dönüşümden geçer. Eskiden ara katman eşlemeli loopback'i UZAK,
+    `is_loopback_request` ise eşlemeliyi cihaz ama `127.0.0.2`yi yabancı sayıyordu (ölçüldü). Geçersiz adres ValueError fırlatır."""
+    ip = ipaddress.ip_address(str(client_host or "").strip())
+    mapped = getattr(ip, "ipv4_mapped", None)
+    return mapped if mapped is not None else ip
+
+
+def loopback_adresi_mi(client_host) -> bool:
+    """LE1 f2 TEK KURAL: soket adresi cihazın kendisi mi — 127.0.0.0/8 · ::1 · ::ffff:127.x. Yalnız ADRES sorusudur: tünel /
+    beyanlı proxy / ters-proxy elemesi `is_loopback_request`te. Çözülemeyen adres (boş, ad, bozuk) → False (fail-closed)."""
+    try:
+        return bool(_istemci_ip(client_host).is_loopback)
+    except Exception:
+        return False
+
+
 def is_local_request(client_host, via_proxy: bool = False) -> bool:
     """Yerel/LAN isteği mi → auth MUAF. Tünel/uzak (Cloudflare) ise token ZORUNLU.
 
@@ -251,7 +287,7 @@ def is_local_request(client_host, via_proxy: bool = False) -> bool:
     try:
         if via_proxy:
             return False
-        ip = ipaddress.ip_address(str(client_host or "").strip())
+        ip = _istemci_ip(client_host)  # LE1 f2: eşlemeli IPv6 → IPv4 (tek kural)
         # Beyan edilmis proxy'den geliyorsa (baslik olmasa bile) UZAK kabul et → token iste.
         if any(ip in net for net in _trusted_proxies()):
             return False
@@ -269,6 +305,55 @@ def is_local_request(client_host, via_proxy: bool = False) -> bool:
         if ip.is_loopback and _loopback_only_bind() and require_auth():
             return False
         return any(ip in net for net in _trusted_nets())
+    except Exception:
+        return False
+
+
+def lan_istegi_mi(client_host, via_proxy: bool = False) -> bool:
+    """LE1 (Y329): istek KLİNİK AĞINDAN (özel ağ, doğrudan — tünel / proxy değil) ama cihazın KENDİSİNDEN değil mi?
+
+    Eskiden bu sınıf kimlik ara katmanında toptan MUAFTI (A-01 "LAN güvenilir"). Artık eşleştirme anahtarı ister; yalnız
+    muaf liste (ACİL DURDUR, STOP, sağlık, keşif, eşleştirme…), arayüzün statik dosyaları (`arayuz_statik_yolu_mu`) ve
+    durdurma komutu (`durdurma_komutu_mu`) anahtarsız geçer. Ret iletisi eylem söyler (`eslesmemis_govdesi`)."""
+    return is_local_request(client_host, via_proxy) and not is_loopback_request(client_host, via_proxy)
+
+
+#: LE1 c4: eşleştirilmemiş cihazın 401 / 403 gövdesindeki MAKİNE-OKUR alan — arayüz metne göre DALLANMAZ (i18n §4.8), bu kodu görünce
+#: eşleştirme rehberini açar.
+ESLESMEMIS_KODU = "eslestirilmemis"
+
+
+def eslesmemis_govdesi(dil=None) -> dict:
+    """LE1 c4 (TR + EN, eylem): "Bu cihaz eşleştirilmemiş — cihaz ekranındaki eşleştirme kodunu girin." + `kod`."""
+    return {"detail": ceviri.t("kimlik.hata.eslestirilmemis", dil=dil), "kod": ESLESMEMIS_KODU}
+
+
+def arayuz_statik_yolu_mu(path: str) -> bool:
+    """LE1: arayüzün KENDİ dosyaları mı (`/` altındaki statik bağ — index.html, JS / CSS / görseller)? Eşleştirilmemiş LAN cihazı
+    sayfayı açabilsin, eşleştirme rehberini ve ACİL DURDUR'u görebilsin diye anahtarsız. API (`/api…`), `/metrics` ve `/ws`
+    BURAYA GİRMEZ (veri taşırlar). Tünel / uzak kuralı DEĞİŞMEZ — bu istisna yalnız LAN sınıfına uygulanır."""
+    p = str(path or "")
+    for onek in ("/api", "/metrics", "/ws"):
+        if p == onek or p.startswith(onek + "/"):
+            return False
+    return p.startswith("/")
+
+
+#: Ö.4-Y8: E-stop zincirinin 3. adımı (`apps/ui/src/services/emergencyStop.ts`) `/api/hardware/command` ile `stop_all_coils` gönderir.
+#: Yalnız DURDURMA komutları anahtarsız; gövde okunamazsa / başka komutsa anahtar istenir (fail-closed — ACİL DURDUR ucu zaten muaf).
+_DURDURMA_KOMUTLARI = frozenset({"stop_all_coils", "stop_coil"})
+_DURDURMA_GOVDE_AZAMI = 4096
+
+
+def durdurma_komutu_mu(govde: bytes) -> bool:
+    """`/api/hardware/command` gövdesi bir DURDURMA komutu mu? (LE1 · Ö.4-Y8 — eşleştirme / anahtar DURDURMAYI kapılamaz.)"""
+    try:
+        if not govde or len(govde) > _DURDURMA_GOVDE_AZAMI:
+            return False
+        import json as _json
+
+        veri = _json.loads(govde)
+        return isinstance(veri, dict) and str(veri.get("command") or "").strip().lower() in _DURDURMA_KOMUTLARI
     except Exception:
         return False
 
@@ -292,7 +377,7 @@ def is_loopback_request(client_host, via_proxy: bool = False) -> bool:
     try:
         if via_proxy:
             return False
-        ip = ipaddress.ip_address(str(client_host or "").strip())
+        ip = _istemci_ip(client_host)  # LE1 f2: eşlemeli IPv6 → IPv4 (tek kural)
         if any(ip in net for net in _trusted_proxies()):
             return False
         # DENETIM 2026-08-06: `is_local_request`'teki ters-proxy fail-closed'unun AYNISI, burada
@@ -307,11 +392,9 @@ def is_loopback_request(client_host, via_proxy: bool = False) -> bool:
         # Klinik profili (device.env PEMF_API_HOST=0.0.0.0) ve launcher ETKILENMEZ.
         if ip.is_loopback and _loopback_only_bind() and require_auth():
             return False
-        # Çift-yığın soket ::ffff:127.0.0.1 verebilir (aynı makine, meşru) → IPv4'e indir.
-        mapped = getattr(ip, "ipv4_mapped", None)
-        if mapped is not None:
-            ip = mapped
-        return str(ip) in ("127.0.0.1", "::1")
+        # LE1 f2: TEK KURAL (`loopback_adresi_mi`) — 127.0.0.0/8 · ::1 · ::ffff:127.x. Eskiden yalnız "127.0.0.1" / "::1" dizeleri
+        # kabul ediliyordu: ara katman `127.0.0.2`yi yerel sayarken A-03 / kaydet=1 kapıları onu yabancı sayıyordu (iki kural).
+        return loopback_adresi_mi(ip)
     except Exception:
         return False
 

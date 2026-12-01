@@ -97,7 +97,9 @@ def test_KARSIT_B_2_5_tunel_istemcileri_AYRI_kovalarda(uygulama):
     for _ in range(8):
         c.post("/api/auth/exchange", json={"code": "000000"}, headers={"cf-connecting-ip": "203.0.113.7"})
     r = c.post("/api/auth/exchange", json={"code": KOD}, headers={"cf-connecting-ip": "203.0.113.8"})
-    assert r.json().get("token") == "d3-34-sahte-jeton", (
+    assert (
+        r.json().get("token") and r.json()["token"] != "d3-34-sahte-jeton"
+    ), (  # LE1: cihaza özel anahtar (genel değil)
         "bir tünel istemcisi ötekini kilitledi (cloudflared loopback'ten iletir)"
     )
 
