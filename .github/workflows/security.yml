@@ -5,7 +5,8 @@ name: security-audit
 # (launcher/.cargo/audit.toml): yalnız `scripts/audit_borcu.json`'daki gerekçeli liste yoksayılır —
 #   · `uygulanamaz`: bu üründe erişilemeyen tavsiyeler (gerçek açık ASLA eklenmez)
 #   · `bilinen_borc`: 28-11 ölçümünde VAR olan gerçek açıklar (yükseltme kararı [SAHİBE]; Y3: onnx / torch SABİT — kabul edilmiş risk).
-#     CIRCIR: liste yalnız küçülür; listede OLMAYAN YENİ açık bu işi KIRMIZI yapar (sessiz yeni açık biter).
+#     CIRCIR: liste yalnız küçülür; listede OLMAYAN YENİ açık bu işi KIRMIZI yapar (sessiz yeni açık biter) · BY1 b: listede olup
+#     artık BULUNMAYAN kimlik de KIRMIZI (kapanan borcun satırı silinir — pip için `scripts/ci_audit.py pip`).
 # pip-audit sürümü = derleme kilidindeki (build_tools/myenv-requirements.txt `pip_audit==`). ⚠️ D6.56: torch / torchvision `+cpu`
 # PyPI'da YOK → pip-audit onları ATLAR (torch CVE'leri bu adımda GÖRÜNMEZ) — GitHub güvenlik uyarıları yolu (A-42).
 # Kapı: tests/test_CT2e_tedarik_zinciri_KAPILARI.py
@@ -45,11 +46,19 @@ jobs:
         run: pip install "$(grep -i '^pip_audit==' build_tools/myenv-requirements.txt)"
 
       # D3.41 (B-9.15): kurtarma kilidi sevk edilen paketin TAMAMINI pinler (geçişliler dahil) — çözümleme / kurulum YOK.
-      - name: pip-audit — SEVK kilidi (bloklayıcı; yalnız gerekçeli liste yoksayılır)
-        run: pip-audit -r build_tools/myenv-requirements.txt --no-deps --disable-pip --desc $(python scripts/ci_audit.py pip-yoksay)
-
-      - name: pip-audit — test bağımlılıkları (bloklayıcı)
-        run: pip-audit -r requirements-test.txt --no-deps --disable-pip --desc $(python scripts/ci_audit.py pip-yoksay)
+      # BY1 b (istem 71): CIRCIR — eskiden `--ignore-vuln` listesiyle YALNIZ yoksayılıyordu; yükseltmeyle kapanan açığın satırı listede
+      # sessizce kalıyordu. Artık pip-audit TAM (yoksaymasız) JSON yazar, karar `scripts/ci_audit.py pip`te: listede olmayan YENİ açık →
+      # KIRMIZI · listede olup artık bulunmayan kimlik → KIRMIZI ("satırı silin" — liste yalnız küçülür) · eksik / boş / bozuk JSON →
+      # KIRMIZI (denetim KÖR). pip-audit açık bulunca 1 döner (beklenen; karar JSON'dan); 1'den büyük kod da KIRMIZI.
+      - name: pip-audit — SEVK kilidi + test bağımlılıkları (bloklayıcı cırcır; yalnız gerekçeli liste kabul)
+        shell: bash
+        run: |
+          set -uo pipefail
+          rc=0; pip-audit -r build_tools/myenv-requirements.txt --no-deps --disable-pip --desc -f json -o "$RUNNER_TEMP/pip-sevk.json" || rc=$?
+          [ "$rc" -le 1 ] || { echo "::error::pip-audit (sevk kilidi) çıkış $rc — denetim KÖR"; exit "$rc"; }
+          rc=0; pip-audit -r requirements-test.txt --no-deps --disable-pip --desc -f json -o "$RUNNER_TEMP/pip-test.json" || rc=$?
+          [ "$rc" -le 1 ] || { echo "::error::pip-audit (test bağımlılıkları) çıkış $rc — denetim KÖR"; exit "$rc"; }
+          python scripts/ci_audit.py pip "$RUNNER_TEMP/pip-sevk.json" "$RUNNER_TEMP/pip-test.json"
 
   # CT2 e: npm ağaçları (apps/ui — EXE web dışa aktarımı + APK · apps/web — ÖDEME sitesi · DEMA — backend'le sevk edilen dist) kilit
   # dosyasından denetlenir (`--package-lock-only`, kurulum yok). Karar scripts/ci_audit.py'de (npm audit'in yoksayma listesi yok).

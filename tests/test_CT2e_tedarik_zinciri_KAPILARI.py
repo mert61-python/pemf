@@ -90,11 +90,10 @@ def test_KRITIK_pip_audit_BLOKLAYICI_surum_kilitten_liste_gerekceli():
     metin = "\n".join(str(a.get("run", "")) for a in adimlar)
     assert not any(a.get("continue-on-error") for a in adimlar) and "|| true" not in metin, "pip-audit hâlâ bloklamıyor"
     assert "grep -i '^pip_audit==' build_tools/myenv-requirements.txt" in metin, "pip-audit sürümü kilitten değil"
+    # BY1 b (istem 71): yoksayma listesi yerine TAM JSON + `ci_audit.py pip` cırcırı (ayrıntı: test_BY1b_pip_audit_CIRCIR_…).
     for kaynak in ("build_tools/myenv-requirements.txt", "requirements-test.txt"):
-        assert re.search(
-            rf"pip-audit -r {re.escape(kaynak)} --no-deps --disable-pip .*\$\(python scripts/ci_audit\.py pip-yoksay\)",
-            metin,
-        ), kaynak
+        assert re.search(rf"pip-audit -r {re.escape(kaynak)} --no-deps --disable-pip --desc -f json -o ", metin), kaynak
+    assert "python scripts/ci_audit.py pip " in metin
     kilit = (KOK / "build_tools" / "myenv-requirements.txt").read_text(encoding="utf-8")
     assert re.search(r"^pip_audit==\d", kilit, re.M)
 
