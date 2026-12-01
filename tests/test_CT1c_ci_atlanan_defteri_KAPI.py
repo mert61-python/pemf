@@ -233,6 +233,10 @@ def _kos(tmp_path: Path, ortam: dict) -> subprocess.CompletedProcess:
     (tmp_path / "test_y.py").write_text(_TESTLER, encoding="utf-8")
     (tmp_path / "test_ymodul.py").write_text(_MODUL, encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if k not in ("PEMF_YAYIN_MAKINESI", "PEMF_CAPRAZ_KAYNAK_ZORUNLU")}
+    # YC0 (istem 77): çocuk pytest'in Türkçe çıktısı aşağıda UTF-8 çözülür. Y30 (`yayin_oncesi_suit.ps1`) PYTHONIOENCODING
+    # VERMEZ → çocuk Windows'ta cp1252 yazıyordu, "Y sınıfı test ATLADI" / "[Y — yalnız yayın makinesi]" '�' ile bozulup
+    # bu üç test yalnız Y30'da KIRMIZI oluyordu (CI ve PYTHONIOENCODING'li koşucularda yeşil). Kodlama çocuğa açıkça verilir.
+    env["PYTHONIOENCODING"] = "utf-8"
     env.update(ortam)
     return subprocess.run(
         [
