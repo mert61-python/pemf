@@ -3600,9 +3600,12 @@ def calibrate_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
 # Akış: kare al (kabin kamerası, sunucuda saklanır) → 4 köşeye dokun + sol / ön cm + lens → hesapla → kaydet (lens > 2 cm farkta AÇIK onay)
 # → doğrula (plaka başka yerde, 2 köşe) → fantom ayarı. Kayıt / doğrulama / fantom ayarı DENETİM İZİNE (append-only session_events).
 # ⚠️ Seans sürerken kalibrasyon DEĞİŞTİRİLMEZ (hedefler kayar) → 409. ACİL DURDUR bu uçlara bağlı DEĞİL (Ö.4-Y8).
+from servers import kabin_kalibrasyon_paketi as _kk_paket_uclari  # noqa: E402
 from servers import kabin_kalibrasyonu as _kk_uclari  # noqa: E402
 
 ai_router.include_router(_kk_uclari.router)
+# KK1 (istem 65, Y323): kabin kalibrasyonu DIŞA / İÇE AKTARMA (tek zip, bayt bayt + sha256 künyesi) + kabin kimliği onayı — aynı yetki.
+ai_router.include_router(_kk_paket_uclari.router)
 
 
 @ai_router.post("/api/ai/pro/hazirlik/baslat")

@@ -1453,13 +1453,88 @@ kopyleft: değiştirilmeden kullanılır, kaynakları crates.io'daki aynı sür�
 | `zmij` | 1.0.23 | MIT |
 | `zopfli` | 0.8.3 | Apache-2.0 |
 
+### Kart yazılımı yakıcısı — stlink `st-flash` (`tools/stlink/`)
+
+Kurulum paketi açık kaynak stlink araç takımının `st-flash` (kart yazılımını yazar / okur) ve `st-info` (ST-Link'leri seri
+numarasıyla listeler) komut satırı araçlarını **değiştirmeden** taşır (sürüm 1.9.0, resmî Windows x64 sürüm eseri
+https://github.com/stlink-org/stlink/releases/download/v1.9.0/stlink-1.9.0-x86_64-w64-mingw32.zip · SHA-256 `655d952a523a5d7730a3309920c320b23c8a7770fda55065764b55028a465d0c`; sabit liste `build_tools/stlink_dosyalari.json`).
+Araçlar yalnız cihazın STM32 kartının yazılımını güncellemek için kullanılır. İkililerin içinde libusb 1.0.30 statik bağlıdır
+(LGPL-2.1-or-later — LGPL tablosu ve yazılı kaynak teklifi aşağıda). Lisans metni kurulu uygulamada ayrıca
+`PEMF_Backend/tools/stlink/doc/LICENSE-stlink.md` altındadır. Bu bileşenler YALNIZ yakıcı kurulum paketine dahil edildiğinde
+dağıtılır (tezgâh doğrulamasından sonra); dahil edilmediğinde kart yazılımı bilgisayara ayrıca kurulan STM32CubeProgrammer ile
+güncellenir.
+
+| Bileşen (dosya) | Sürüm | Lisans |
+|---|---|---|
+| stlink (`st-flash.exe`, `st-info.exe`, `share/stlink/config/chips/F42x_F43x.chip`) | 1.9.0 | BSD-3-Clause (stlink-org) |
+| libusb (`st-flash.exe` / `st-info.exe` içinde statik) | 1.0.30 | LGPL-2.1-or-later (LGPL tablosu aşağıda) |
+
+stlink lisans metni (BSD-3-Clause):
+
+```text
+BSD 3-Clause License
+
+Copyright (c) 2020, stlink-org
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+### Kart yazılımı yakıcısı — STM32CubeProgrammer (`tools/stm32prog/`)
+
+Kurulum paketi STMicroelectronics'in STM32CubeProgrammer komut satırı aracını ve çalışması için gereken kitaplıkları
+**değiştirmeden** taşır (sürüm 2.18.0, 193 dosya; sabit liste `build_tools/stm32prog_dosyalari.json`).
+Araç yalnız cihazın STM32 kartının yazılımını güncellemek için kullanılır. Lisans metinleri kurulu uygulamada
+`PEMF_Backend/tools/stm32prog/doc/` altındadır (SLA0048 + ST ek lisans koşulları, bileşen listesi Annex 1–4).
+Bu bileşenler YALNIZ yakıcı kurulum paketine dahil edildiğinde dağıtılır (SEGGER J-Link DLL'inin yeniden dağıtımı SEGGER'in
+yazılı iznine bağlıdır); dahil edilmediğinde kart yazılımı bilgisayara ayrıca kurulan STM32CubeProgrammer ile güncellenir.
+
+| Bileşen (dosya) | Sürüm | Lisans |
+|---|---|---|
+| STM32CubeProgrammer CLI (`STM32_Programmer_CLI.exe`, `STLinkUSBDriver.dll`, `FlashLoader/`, `Data_Base/`) | 2.18.0 | SLA0048 (STMicroelectronics) — `tools/stm32prog/doc/SLA0048_STM32CubeProgrammer.html` |
+| SEGGER J-Link DLL (`JLink_x64.dll`) | 7.92o | SEGGER Microcontroller GmbH — ST paketinin parçası (SLA0048) |
+| Qt 6 (`Qt6Core / Network / Qml / SerialPort / Xml.dll`) | 6.6.1 | LGPL-3.0-only (LGPL tablosu aşağıda) |
+| OpenSSL (`libcrypto-1_1-x64.dll`) | 1.1.1k | OpenSSL + SSLeay çift lisansı (ST ek koşulları Annex 3) |
+| minizip-ng (`libminizip.dll`; içinde statik zlib 1.3.1.1) | ST paketinde bildirilmemiş | LGPL-2.1 (ST ek koşulları Annex 1) · zlib: Zlib |
+| zlib (`libzlib.dll`) | ST paketinde bildirilmemiş | Zlib |
+| XZ Utils liblzma (`liblzma-5.dll`) | 5.4.4 | kamu malı (liblzma 5.4) |
+| Zstandard (`libzstd.dll`) | ST paketinde bildirilmemiş | BSD-3-Clause (BSD / GPL-2.0 çift lisansından) |
+| MinGW-w64 çalışma kitaplıkları (`libstdc++-6.dll`, `libgcc_s_seh-1.dll`, `libwinpthread-1.dll`) | ST paketinde bildirilmemiş | GPL-3.0 + GCC Runtime Library Exception (libstdc++ / libgcc) · MIT (winpthreads) |
+| Microsoft Visual C++ çalışma kitaplığı (`vcruntime140.dll`) | 14.16.27012.6 | Microsoft — yeniden dağıtılabilir VC++ bileşeni |
+
 ### LGPL bileşenleri — lisans metinleri ve tam sürüm kaynakları
 
 Aşağıdaki LGPL bileşenleri **değiştirilmeden**, uygulamadan **ayrı paylaşımlı kitaplık** (DLL / `.pyd`) olarak dağıtılır ve
 dinamik bağlanır; kullanıcı bunları aynı arayüzle derlenmiş kendi sürümüyle değiştirebilir. Bağlantılar dağıtılan **tam
 sürümün** kaynağıdır. Tam lisans metinleri bu dosyanın yanındaki `licenses/` altındadır (LGPL-3.0, GPL-3.0'ın ek izinleri olarak yazıldığından
 ikisi birlikte verilir). `pi-heif`in kendi kaynağı BSD-3-Clause'dur; LGPL yükümlülüğü içindeki libheif / libde265 ikililerinden
-gelir (HEVC kodlayıcı ya da GPL bileşen içermez).
+gelir (HEVC kodlayıcı ya da GPL bileşen içermez). **Tek istisna libusb'dir:** açık lisanslı yakıcı `st-flash` / `st-info`
+ikililerine STATİK bağlıdır (ayrı DLL değildir); bu araçların (stlink, BSD-3-Clause) ve libusb'nin dağıtılan sürümlerinin tam
+kaynağı tablodaki bağlantılarda olduğundan kullanıcı araçları değiştirilmiş bir libusb ile yeniden derleyip bağlayabilir
+(LGPL-2.1 §6).
 
 | Bileşen | Sürüm | Lisans | Tam sürüm kaynağı | Lisans metni |
 |---|---|---|---|---|
@@ -1468,3 +1543,12 @@ gelir (HEVC kodlayıcı ya da GPL bileşen içermez).
 | `libde265 (pi-heif içinde, ayrı DLL; yalnız HEVC ÇÖZÜCÜ)` | 1.0.15 | LGPL-3.0 | https://github.com/strukturag/libde265/releases/tag/v1.0.15 | [`licenses/LGPL-3.0.txt`](licenses/LGPL-3.0.txt) · [`licenses/GPL-3.0.txt`](licenses/GPL-3.0.txt) |
 | `soxr (python-soxr + libsoxr)` | 1.1.0 | LGPL-2.1-or-later | https://pypi.org/project/soxr/1.1.0/#files | [`licenses/LGPL-2.1.txt`](licenses/LGPL-2.1.txt) |
 | `zeroconf` | 0.149.16 | LGPL-2.1 | https://pypi.org/project/zeroconf/0.149.16/#files | [`licenses/LGPL-2.1.txt`](licenses/LGPL-2.1.txt) |
+| `Qt 6 (Qt6Core / Network / Qml / SerialPort / Xml — kart yazılımı yakıcısı tools/stm32prog/bin içinde, ayrı DLL)` | 6.6.1 | LGPL-3.0-only | https://download.qt.io/archive/qt/6.6/6.6.1/single/ | [`licenses/LGPL-3.0.txt`](licenses/LGPL-3.0.txt) · [`licenses/GPL-3.0.txt`](licenses/GPL-3.0.txt) |
+| `libusb (açık lisanslı kart yazılımı yakıcısı tools/stlink/bin/st-flash.exe + st-info.exe içinde STATİK)` | 1.0.30 | LGPL-2.1-or-later | https://github.com/libusb/libusb/releases/tag/v1.0.30 · st-flash kaynağı (BSD-3): https://github.com/stlink-org/stlink/releases/tag/v1.9.0 | [`licenses/LGPL-2.1.txt`](licenses/LGPL-2.1.txt) |
+
+**Yazılı kaynak kodu teklifi.** Yukarıdaki LGPL bileşenlerinin bu üründe dağıtılan sürümlerinin eksiksiz kaynak kodu
+tablodaki bağlantılardadır. Ayrıca, bu ürünün son dağıtımından başlayarak en az üç yıl süreyle, talep eden herkese bu
+kaynak kodu indirme bağlantısıyla ücretsiz ya da fiziksel ortamda yalnız gönderim maliyeti karşılığında sağlanır:
+İBİA Teknoloji Ltd. Şti. — Yeşiltepe Mah. İsmet İnönü 2 Cad. No: 2-57, Tepebaşı / Eskişehir — ibiatechnology@gmail.com. Kitaplıklar değiştirilmeden ve ayrı dosya olarak dağıtıldığından
+kullanıcı onları aynı arayüzle derlenmiş kendi sürümüyle değiştirebilir; statik bağlı libusb için teklif, `st-flash` /
+`st-info`'nun (stlink) yeniden derlenip bağlanmasına yetecek tam kaynağı da kapsar.

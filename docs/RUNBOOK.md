@@ -28,10 +28,14 @@ $p = "$(Get-Content "$env:LOCALAPPDATA\PEMF Vet Client\backend.port" -ErrorActio
 Get-Service PemfBackend
 nssm stop PemfBackend         # graceful kapanış bobinlere STOP gönderir (servis kipinde)
 nssm restart PemfBackend      # veya: Restart-Service PemfBackend
-# ⚠️ FİRMWARE (Y1): oto-firmware VARSAYILAN KAPALI — backend'in her açılışı (nssm restart ya da launcher'ı yeniden
-#    açma) uyumu yalnız ÖLÇER; STM'e firmware YAKMA denemesi YALNIZ ortamda açıkça PEMF_FW_AUTO_UPDATE=1 verilmişse
-#    olur (sahadaki 1.9.50'de bu zincir yok). Zincir tezgâhta (Oturum 13) doğrulanmadan sahada 1 VERİLMEZ; yeniden
-#    başlatmadan önce ortamda PEMF_FW_AUTO_UPDATE=1 OLMADIĞINI doğrulayın.
+# ⚠️ FİRMWARE (Y321 — istem 64 OF1; Y1 değişti): KURULU üründe (launcher) oto-firmware VARSAYILAN AÇIK — backend'in her
+#    açılışı (launcher'ı yeniden açma ya da nssm restart) kart yazılımı uygulamayla UYUMSUZSA (`firmware-uyum` kuralı) karta
+#    uyum varlığındaki yazılımı YAZAR: önce tam yedek, seans / bobin sürülüyorsa yazmaz, aynı ikili bir kez (Y80). Yakıcı (OF1c ·
+#    Y347): paketteki açık lisanslı st-flash (`PEMF_Backend\tools\stlink\`; tezgâhta doğrulanana dek yayın paketinde YOK), yoksa
+#    bilgisayarda AYRI kurulu STM32CubeProgrammer (`C:\Program Files\STMicroelectronics`, st.com'dan). İkisi de yoksa ekranda
+#    FW-YAKICI bandı (istemci geri alınmaz). Yazma sürerken USB'yi / gücü ÇEKMEYİN (launcher kapanışı bekler).
+#    Kapatmak için ortamda PEMF_FW_AUTO_UPDATE=0 (kill-switch; yeniden derleme gerekmez). Kaynaktan / klondan / tezgâh
+#    betiğinden koşan backend (Y2) yalnız ÖLÇER — yalnız açık PEMF_FW_AUTO_UPDATE=1 yazar.
 
 # Sağlık + sürüm + şifreleme durumu
 curl.exe http://127.0.0.1:8000/api/health        # atRestEncrypted, pairingCode, tunnelUrl (port: yukarıdaki $p)

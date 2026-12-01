@@ -54,6 +54,22 @@ if ($kancaVar) {
   if ($LASTEXITCODE -ne 0) { throw "Uc commit'in GitHub CI'i yesil degil (cikis=$LASTEXITCODE) - manifest YAZILMADI, katmanli yayin DURDU (CT2 a)." }
 }
 
+# --- 0c) istem 64 OF1 f (Y322 · Y80 · Y321): KART TUTARLILIĞI — kuralın yayınlanan istemci için istediği en düşük kart sürümü ≤
+# `firmware.stm32` sürümü (değilse sahadaki her makine istemciyi GERİ ALIR, Y16) · girdi pin / sha / banner · base-deps'te paketteki
+# yakıcı. Aynı ön denetim listesi (scripts/ci_sozlesmesi.json `on_denetim`). Ağ YOK; denetim kancası kipinde CI kapısı gibi damgalanır.
+$kartSurum = ''; $kartPaket = Join-Path $kok 'pemf-app-packages'
+for ($i = 0; $i -lt $ManifestArgs.Count - 1; $i++) {
+  if ($ManifestArgs[$i] -eq '--version') { $kartSurum = $ManifestArgs[$i + 1] }
+  if ($ManifestArgs[$i] -eq '--dir') { $kartPaket = $ManifestArgs[$i + 1] }
+}
+if (-not [IO.Path]::IsPathRooted($kartPaket)) { $kartPaket = Join-Path $kok $kartPaket }
+if ($kancaVar) {
+  Write-Host "[KATMANLI-YAYIN] !!! KART KAPISI ATLANDI (denetim kancasi) - bu manifest YAYINLANAMAZ !!!"
+} else {
+  & $Python (Join-Path $PSScriptRoot 'kart_tutarlilik_kapisi.py') --istemci $kartSurum --paket-dizini $kartPaket
+  if ($LASTEXITCODE -ne 0) { throw "Kart tutarlilik kapisi GECMEDI (cikis=$LASTEXITCODE; bulgu yukarida) - manifest YAZILMADI, katmanli yayin DURDU (OF1 f / Y322)." }
+}
+
 # --- 1) MANIFEST ---
 Write-Host "[KATMANLI-YAYIN] Y30 GECTI -> manifest uretiliyor: make_manifest.py $($ManifestArgs -join ' ')"
 & $Python (Join-Path $kok 'scripts\make_manifest.py') @ManifestArgs

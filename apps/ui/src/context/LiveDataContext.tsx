@@ -36,6 +36,7 @@ import type {
   DashboardSnapshot,
   EstopMandali,
   EstopTeyit,
+  KartGuncelleme,
   StmUyum,
 } from "@/types/domain";
 
@@ -493,6 +494,12 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
       // TD1: kart ↔ uygulama paket uyumu kararı değişti → kalıcı bant (StmUyumBandi) ve "Donanım" rozeti buradan.
       case "stm_uyum": {
         updateSnapshot({ stmUyum: msg.data as StmUyum });
+        break;
+      }
+
+      // OF1 e(i): otomatik kart güncellemesi gerekli ama yapılamıyor (yakıcı / ST-Link yok) → kart bandı eylemi söyler.
+      case "kart_guncelleme": {
+        updateSnapshot({ kartGuncelleme: msg.data as KartGuncelleme });
         break;
       }
 

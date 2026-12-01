@@ -60,11 +60,12 @@ static LONG CALLBACK veh(PEXCEPTION_POINTERS ep) {
 }
 
 int dw_bellek_kur(void) {
-  /* çevre birimleri · RCC bit-band takma adları · Cortex-M çekirdek çevre birimleri (SCS, DWT) */
+  /* çevre birimleri · RCC bit-band takma adları · Cortex-M çekirdek çevre birimleri (SCS, DWT) · OF1b: sistem belleği
+   * (UID_BASE 0x1FFF7A10 — düz bellek, tuzaksız; 64 KB ayırma tanesi) */
   static const struct {
     uintptr_t taban;
     SIZE_T boy;
-  } bolge[] = {{0x40000000U, 0x80000U}, {0x42470000U, 0x2000U}, {0xE0000000U, 0x100000U}};
+  } bolge[] = {{0x40000000U, 0x80000U}, {0x42470000U, 0x2000U}, {0xE0000000U, 0x100000U}, {0x1FFF0000U, 0x10000U}};
   for (size_t i = 0; i < sizeof(bolge) / sizeof(bolge[0]); i++) {
     void *p = VirtualAlloc((void *)bolge[i].taban, bolge[i].boy, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     if (p != (void *)bolge[i].taban) {

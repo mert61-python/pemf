@@ -58,7 +58,13 @@ def test_yakma_akisi_bin_yok_ve_yakici_yok(monkeypatch, tmp_path):
     ikili.write_bytes(b"\x01" * 32)
     monkeypatch.setattr(sy, "programmer_cli", lambda: None)
     s = sy.yakma_akisi(ikili, guvenlik_kontrolu=lambda: (True, "seans yok, bobin boşta"))
-    assert s.kod == sy.YAKICI_YOK and "STM32_Programmer_CLI bulunamadı" in s.ozet
+    # OF1c c · Y347: metin yakıcıyı (paketteki st-flash) ve geçici yolu (ST'nin STM32CubeProgrammer'ı, st.com) söyler
+    assert (
+        s.kod == sy.YAKICI_YOK
+        and "yakıcısı bulunamadı" in s.ozet
+        and "STM32CubeProgrammer" in s.ozet
+        and "st.com" in s.ozet
+    )
 
 
 @pytest.fixture

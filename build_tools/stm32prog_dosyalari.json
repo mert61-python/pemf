@@ -1,0 +1,786 @@
+{
+ "_aciklama": "OF1 b (istem 64) · Y321 — pakete giren kart yazılımı yakıcısının SABİT dosya listesi (STM32CubeProgrammer CLI). Kaynak: STM32CubeIDE 1.17.0 eklentisi com.st.stm32cube.ide.mcu.externaltools.cubeprogrammer.win32_2.2.0.202409170845 `tools/` (CLI 2.18.0) — en küçük çalışan küme: CLI + statik içe aktarma kapanışı (14 DLL) + STLinkUSBDriver.dll (dinamik) + FlashLoader/ + ../Data_Base/ + lisans metinleri (doc/). `doc/SLA0048_STM32CubeProgrammer.html` = eklentinin feature `about.html`'i (SLA0048 Rev4/March 2018). ST ikilileri DEPOYA KONMAZ (SLA0048: açık kaynak koşullarına sokulamaz) — `python build_tools/stm32prog_paket.py hazirla …` depo dışı `release_assets/stm32prog/`'a kopyalar; make_base_zip base-deps katmanına `PEMF_Backend/tools/stm32prog/` olarak koyar; ürün `utils.stm_yakma.paketteki_yakici` exe'yi bu listeyle doğrular. Sürüm değişince liste yeniden üretilir (`… liste-uret <dizin>`).",
+ "surum": "2.18.0",
+ "kaynak_paket": "STM32CubeIDE 1.17.0 · cubeprogrammer.win32 2.2.0.202409170845",
+ "yeniden_dagitim": {
+  "izin": false,
+  "neden": "SEGGER JLink_x64.dll (7.92o) — STM32_Programmer_CLI onu STATİK içe aktarır (çıkarılınca 0xC0000135); SEGGER lisansı §2: 'Any (re)distribution or shipment of the SOFTWARE requires the prior written authorization from SEGGER in each instance' · §3(b) redistribute yasağı. ST'nin SLA0048'i SEGGER koşullarını aşamaz (SEGGER lisansı 'Licensor' maddesi).",
+  "kanit": "STM32CubeIDE 1.17.0 plugins/com.st.stm32cube.ide.mcu.externaltools.jlink.win32_2.3.0.202409170845/tools/bin/Doc/LicenseIncGUI.txt (Version 210702)",
+  "nasil_acilir": "SEGGER'in yazılı yeniden dağıtım izni alınınca: izin true + izin belgesinin tarihi / numarası buraya; o zamana dek müşteri makinesine bağımsız STM32CubeProgrammer kurulur (ürün C:\\Program Files\\STMicroelectronics altında bulur). İç test derlemesi (OF2 tatbikat kiti): PEMF_STM32PROG_IC_TEST=1 — YAYINLANAMAZ.",
+  "karar": "S-OF.7 (sahip 28-11 'önerdiğinle devam')"
+ },
+ "dosyalar": {
+  "bin/FlashLoader/0x1E.stldr": {
+   "sha256": "71175b7b5b0989d17d0238850d4ebdc8e28dd05136d6851a105972dd458c97d4",
+   "boyut": 15836
+  },
+  "bin/FlashLoader/0x27.stldr": {
+   "sha256": "a5046b15e2eb704c90fb1ce86f188727cf6a3b1296b4e148aecd36f5f8f97993",
+   "boyut": 15656
+  },
+  "bin/FlashLoader/0x28.stldr": {
+   "sha256": "f1adae717a2ca4df0fa73283d7d291b22c32ef35cb2dd332172b4a4bc91b4361",
+   "boyut": 15608
+  },
+  "bin/FlashLoader/0x32.stldr": {
+   "sha256": "4d586f0838de6d39f727bf912b2b77984164ca71a5f44e8f77d417b5ad4e2ef0",
+   "boyut": 16628
+  },
+  "bin/FlashLoader/0x410.stldr": {
+   "sha256": "6b18271fe9eee366b11eb279d561a3f812534a4bb4252607af895648998bd45d",
+   "boyut": 37780
+  },
+  "bin/FlashLoader/0x411.stldr": {
+   "sha256": "10cc386647f3b8e8a8a9c771f6f329aa0abe78fad8de3a61e929ebcb3ff919ab",
+   "boyut": 36832
+  },
+  "bin/FlashLoader/0x412.stldr": {
+   "sha256": "e6995e298ad1c0032e2f432976649928c6a3306aabf96edd00f44e27d6225628",
+   "boyut": 33016
+  },
+  "bin/FlashLoader/0x413.stldr": {
+   "sha256": "6c747cac767865cfd7eab504d8c6fef23a602679828d2a18e244764c69bfdd60",
+   "boyut": 38752
+  },
+  "bin/FlashLoader/0x414.stldr": {
+   "sha256": "0788c28b9ee365f4a6ac2e729f950a21eec7abdaebbb791b717864704a43527f",
+   "boyut": 37780
+  },
+  "bin/FlashLoader/0x415.stldr": {
+   "sha256": "e73e49e50251f8f709f882dc9f997de91ef5cc3b2f660a8540bd256eb2668aae",
+   "boyut": 32304
+  },
+  "bin/FlashLoader/0x416.stldr": {
+   "sha256": "f9b68964ab19fae707cf3a7bdad28fa49857b1f9405d60b5c12b1f123e64266e",
+   "boyut": 42016
+  },
+  "bin/FlashLoader/0x417.stldr": {
+   "sha256": "9c44309fce56f361de96eb23879a708592ac02d03089f626724c52f67374406f",
+   "boyut": 41636
+  },
+  "bin/FlashLoader/0x418.stldr": {
+   "sha256": "6a59c0af636349d6d007c8b8986721e2e8a4d202c4861314e1e8f1a4119eb2e0",
+   "boyut": 37780
+  },
+  "bin/FlashLoader/0x419.stldr": {
+   "sha256": "84968241f7cb035aad5134a26c8b5b2f29ed15e4599ef3b1951f287b1c3fd788",
+   "boyut": 49628
+  },
+  "bin/FlashLoader/0x420.stldr": {
+   "sha256": "26189e9fbae2793fbdab4b2047ed586c3894486bf988aea5e6eb7c1d2d5f2582",
+   "boyut": 37788
+  },
+  "bin/FlashLoader/0x421.stldr": {
+   "sha256": "2c147be51d07d082ff10e32af14669e7087eb83d508684365b7230dfe16ebc9e",
+   "boyut": 38928
+  },
+  "bin/FlashLoader/0x422.stldr": {
+   "sha256": "c74e8f2dfbefca4ef1033f4a384f502d71f519c9ce8fc8a5a9286dbc2000134c",
+   "boyut": 28920
+  },
+  "bin/FlashLoader/0x423.stldr": {
+   "sha256": "6afb8902acc3e7bc5878583df9495b6c6b1cd5ced4305e850a840eba7a8a5a37",
+   "boyut": 39300
+  },
+  "bin/FlashLoader/0x425.stldr": {
+   "sha256": "e06c9efc01afb6390439ea2a3d569ccee79ce2da4d36711f454dcee55744698a",
+   "boyut": 29624
+  },
+  "bin/FlashLoader/0x427.stldr": {
+   "sha256": "eca44d7e8845cefe5f7711ae3c0276d52feac8c343314594f45e65dc91d1c37c",
+   "boyut": 30284
+  },
+  "bin/FlashLoader/0x428.stldr": {
+   "sha256": "2706de3adfb0d077f97a0d5a3e3add7c4c282672664b4d649ad419cd0feb7b4c",
+   "boyut": 37788
+  },
+  "bin/FlashLoader/0x429.stldr": {
+   "sha256": "18b8925e7c05d09597d81a91bd9079078f428eb42e45a52a8f20a82caaf68943",
+   "boyut": 27120
+  },
+  "bin/FlashLoader/0x430.stldr": {
+   "sha256": "2d3a97bc217f146940630c716b4a5e93cd6b527f24ad63240c9b88fbd0065914",
+   "boyut": 69700
+  },
+  "bin/FlashLoader/0x431.stldr": {
+   "sha256": "135af00ecbde2cfe2a60af88b16a782f44250f66c951eb2dda0272eb4f266229",
+   "boyut": 38928
+  },
+  "bin/FlashLoader/0x432.stldr": {
+   "sha256": "70d72f02b8080bcd205ac863873809805b10b8b85ab855cb3efcc40003b3e915",
+   "boyut": 29564
+  },
+  "bin/FlashLoader/0x433.stldr": {
+   "sha256": "0d9a158924e91c76b8622d06d6a37ff3c4ceb5936db5d82a8a8adbde06126c5c",
+   "boyut": 40652
+  },
+  "bin/FlashLoader/0x434.stldr": {
+   "sha256": "3eb1fb9c4d757577b149a8511abee09bcdd39a24250de71cc39961b66dc00f15",
+   "boyut": 50336
+  },
+  "bin/FlashLoader/0x435.stldr": {
+   "sha256": "de2a757131ca28bc5a89c6c13105fe1b5ec3a6f3e079d9f18241c640ae82b6d6",
+   "boyut": 39216
+  },
+  "bin/FlashLoader/0x436.stldr": {
+   "sha256": "3be20dd50019f03b41f87bc501f92ff0db40936f8fbe3db3ea498332b74ecae6",
+   "boyut": 43244
+  },
+  "bin/FlashLoader/0x437.stldr": {
+   "sha256": "1c2adb59cacabfb34824b79bcc1999fc4b3e366783969b627c9a3b2e0d88c07c",
+   "boyut": 31992
+  },
+  "bin/FlashLoader/0x438.stldr": {
+   "sha256": "c01f88a4deed1acd1651701abe1cb4c4c7ac6bdae85427728a089444ce6e10d7",
+   "boyut": 28904
+  },
+  "bin/FlashLoader/0x439.stldr": {
+   "sha256": "664199b3b452fed401c992e9e33165c99fdfb5a327b277a0f13fc7a06d1429ca",
+   "boyut": 28952
+  },
+  "bin/FlashLoader/0x440.stldr": {
+   "sha256": "d5cb9dce8d90dd74801634d2b25bd80c6a0692b2e0c50f95067808274bfd1fff",
+   "boyut": 25404
+  },
+  "bin/FlashLoader/0x441.stldr": {
+   "sha256": "c3842d274aa358133ab102932c287521ee46c12e747ce78760dffb3c002273e7",
+   "boyut": 45968
+  },
+  "bin/FlashLoader/0x442.stldr": {
+   "sha256": "2c4b3f3849f504d51716d28ce2a1e16caa8854a1d0e785f4580d724fe13dac98",
+   "boyut": 28708
+  },
+  "bin/FlashLoader/0x443.stldr": {
+   "sha256": "ca153f5e40b366e40e6ffab9126804221cc3e37945e8c11fdc343f5a5f900bef",
+   "boyut": 29388
+  },
+  "bin/FlashLoader/0x444.stldr": {
+   "sha256": "9c9d823604cd7804e2d95b2fa94505d14af10019f5549fb177ab89ed4651c90e",
+   "boyut": 28832
+  },
+  "bin/FlashLoader/0x445.stldr": {
+   "sha256": "5610ef4985792bab219683e4aa139fcd640cc8797dcb91d90aac34ec104b7af2",
+   "boyut": 28708
+  },
+  "bin/FlashLoader/0x446.stldr": {
+   "sha256": "975e87f23c1080fab93d40ceb03109759e6732fa27c92c225acc3d7086d7d475",
+   "boyut": 28804
+  },
+  "bin/FlashLoader/0x447.stldr": {
+   "sha256": "a07c64304fddfeb41d6ea563d7f6707cbb1e3fdad2b790a1d3d8acc7715574e6",
+   "boyut": 33616
+  },
+  "bin/FlashLoader/0x448.stldr": {
+   "sha256": "5939bbbbb9a5c8fced72722bb0d7ad266905f17571fa75afae9df675a712cdb0",
+   "boyut": 28708
+  },
+  "bin/FlashLoader/0x449.stldr": {
+   "sha256": "54b05a4b625707a65569dfe2979154f89bb8cee8cf7b4ab30d6cf65b8f5cab66",
+   "boyut": 39680
+  },
+  "bin/FlashLoader/0x44C.stldr": {
+   "sha256": "69a8ac68e9201a0ddcbf2a47ea562d73411e33ac8e1751251bb7b8ec729c2a65",
+   "boyut": 34048
+  },
+  "bin/FlashLoader/0x44D.stldr": {
+   "sha256": "295ba195ee3e2a0009751588a9b9249c1ebc84735e253af77d99f7f1f18a91e6",
+   "boyut": 25760
+  },
+  "bin/FlashLoader/0x450.stldr": {
+   "sha256": "87f9183b5280b62eb41d30513a3435c95e3f6f2ca97ddd1061138e0926bfdb57",
+   "boyut": 12412
+  },
+  "bin/FlashLoader/0x451.stldr": {
+   "sha256": "b95acdc3b9ebcb716e812e46d0ef0b5d7e10ff0bc554c8c59b66a48d3df9807e",
+   "boyut": 41544
+  },
+  "bin/FlashLoader/0x452.stldr": {
+   "sha256": "0aa5e1668ad2a1a8c4b34c0e088248aef750b50312b6914d9a702a3951223427",
+   "boyut": 33536
+  },
+  "bin/FlashLoader/0x453.stldr": {
+   "sha256": "4c3edfda9a20aef930a5821f3d0b0d8a8753575405964d3a90bfb6261e09b965",
+   "boyut": 29400
+  },
+  "bin/FlashLoader/0x454.stldr": {
+   "sha256": "23ed66c1ace92a1144c73347114ed87fe87005ececc562ec1b955c3434513295",
+   "boyut": 25984
+  },
+  "bin/FlashLoader/0x455.stldr": {
+   "sha256": "722e9d1dbd2c8f54131d542506da9122af7029dc5affe78e4d514e11fc0bafd6",
+   "boyut": 32416
+  },
+  "bin/FlashLoader/0x456.stldr": {
+   "sha256": "819ee37c7aff1d13e83cf2302bbe79911e4650153697d415be3b821104ad9005",
+   "boyut": 34312
+  },
+  "bin/FlashLoader/0x457.stldr": {
+   "sha256": "a8780b86099c27478d16a6c83146999922069276f2ce644973fe65db734ca8d0",
+   "boyut": 29940
+  },
+  "bin/FlashLoader/0x458.stldr": {
+   "sha256": "86df385de854a5b1eae65b4fc73736ff65d2cb651ddc324551b1e62efb2c06f5",
+   "boyut": 27868
+  },
+  "bin/FlashLoader/0x459.stldr": {
+   "sha256": "3163f08d41c6cf475422dcf36a894155da1c3ac056a8cc55f4a1f6e581d32130",
+   "boyut": 31748
+  },
+  "bin/FlashLoader/0x460.stldr": {
+   "sha256": "1a2d7992a653f376b36198190fff2ee3d3bfe6c45f0e1dff1643cf752a23a3be",
+   "boyut": 35928
+  },
+  "bin/FlashLoader/0x461.stldr": {
+   "sha256": "985151346a39ba4c0dfba8dd4db26f8973f2ae8ca0754b03b9725f325b26d659",
+   "boyut": 35432
+  },
+  "bin/FlashLoader/0x462.stldr": {
+   "sha256": "819589653dde6368ec3f4cac1ca58f253e78cfac2e0dc955540b0c6e43abe32e",
+   "boyut": 37240
+  },
+  "bin/FlashLoader/0x463.stldr": {
+   "sha256": "2b91106b179edbffab7e752939317a1fb49c8b9dfe7a6015e6799037a5f1228e",
+   "boyut": 45032
+  },
+  "bin/FlashLoader/0x464.stldr": {
+   "sha256": "37f4b9944e1b78ea2e82660b4691a3f2f15f5f7051945b88dae1a3898c3db099",
+   "boyut": 35808
+  },
+  "bin/FlashLoader/0x466.stldr": {
+   "sha256": "5c41ade51ce9e6a4bced82d3dda6764c742b983553eddc097dd5a0c6611be2bc",
+   "boyut": 30992
+  },
+  "bin/FlashLoader/0x467.stldr": {
+   "sha256": "d9fa4f35bfacc90cb58a41167f7be4910ad7bfe7eeff0e60003cb2d019190575",
+   "boyut": 23712
+  },
+  "bin/FlashLoader/0x468.stldr": {
+   "sha256": "6c4f4f1044112d904b49b11b8e61e655ed5109df01a77899f84053e6b33424fe",
+   "boyut": 39652
+  },
+  "bin/FlashLoader/0x469.stldr": {
+   "sha256": "93fbee04797b9e034028bca7306d6a5471fc050afabd2f526625d4c8b52f9f82",
+   "boyut": 31364
+  },
+  "bin/FlashLoader/0x470.stldr": {
+   "sha256": "8fac203023205dc694f553dd44f11689c3d0ada4399e9dc1670b047c8a518e77",
+   "boyut": 27916
+  },
+  "bin/FlashLoader/0x471.stldr": {
+   "sha256": "2e322c297e469537346886fd9ef8fdc4c937f50e8024ed951bd2f762b7b8479a",
+   "boyut": 30096
+  },
+  "bin/FlashLoader/0x472.stldr": {
+   "sha256": "0f8cb7c9c43932edd31c1be61374a2699642fa4546cbb5734272274ba73ecf3a",
+   "boyut": 28804
+  },
+  "bin/FlashLoader/0x474.stldr": {
+   "sha256": "030a585e451cf7dc867da3ab9461937716749b6b16fab841e60d439e19bd03c9",
+   "boyut": 28308
+  },
+  "bin/FlashLoader/0x476.stldr": {
+   "sha256": "2141e7d416b38863426c924a68546d9faf5993979ee7050cf51b10a36e9afe9e",
+   "boyut": 24804
+  },
+  "bin/FlashLoader/0x478.stldr": {
+   "sha256": "2dd8856eba52662924f0c60fc85b3076d184dde9d93bc542dfe136ff86bb786f",
+   "boyut": 27748
+  },
+  "bin/FlashLoader/0x479.stldr": {
+   "sha256": "f274182a8201ab4643e68ea1cc55060d70da29f440e98a73d5932ed18cf4d78c",
+   "boyut": 33884
+  },
+  "bin/FlashLoader/0x480.stldr": {
+   "sha256": "b784cab3c13704879d530bbb6e51594487329604847a09b762a7422d8db6798c",
+   "boyut": 23972
+  },
+  "bin/FlashLoader/0x481.stldr": {
+   "sha256": "440a3cfeb58a1eed3684dd5d160d2b52f92a0e41a7c8c760ad3d13fb32202f49",
+   "boyut": 27524
+  },
+  "bin/FlashLoader/0x482.stldr": {
+   "sha256": "d1a4724efd416d78844e25748ed12cb1a1bbbdc4e21dbdd4f78e3b6893e324f2",
+   "boyut": 25872
+  },
+  "bin/FlashLoader/0x483.stldr": {
+   "sha256": "639a988e15f5e1adebd2939ff79510e759389cbfe41ea4cacc5b961ce491838c",
+   "boyut": 20748
+  },
+  "bin/FlashLoader/0x484.stldr": {
+   "sha256": "80671e068689433aac30e3be9c5c76d72abe04e4035cc46c0277e1bd5c6cd3d6",
+   "boyut": 36020
+  },
+  "bin/FlashLoader/0x485.stldr": {
+   "sha256": "5974edf9ac1108d567ae5921a3d655872bf2f4a500860e9b50c2efea8a66e9bb",
+   "boyut": 23448
+  },
+  "bin/FlashLoader/0x489.stldr": {
+   "sha256": "c9b9eb9b0cd7c30459b5c7762117970486f512efb21d065b27b420cf0fac80ff",
+   "boyut": 31812
+  },
+  "bin/FlashLoader/0x492.stldr": {
+   "sha256": "6f277a63ff44b1866fd9e8e72b2e0d6319552eaee672428d62f962138891e9b3",
+   "boyut": 22436
+  },
+  "bin/FlashLoader/0x493.stldr": {
+   "sha256": "04b3f1cf5ddc23ddf4d0f52e943c8d5f8c57104d720817c809e37c761ca38aae",
+   "boyut": 35608
+  },
+  "bin/FlashLoader/0x494.stldr": {
+   "sha256": "93bc0090ab759f4712a8f1153e3fd1858179beefa5d7569ed905aac5878784cd",
+   "boyut": 21940
+  },
+  "bin/FlashLoader/0x494_nonSecure.stldr": {
+   "sha256": "28d011b0ea15693a2aed46887c8a35a98ce1fbf92e503b971255103cc1c46986",
+   "boyut": 22588
+  },
+  "bin/FlashLoader/0x495.stldr": {
+   "sha256": "a1c97a5ebdac90b048570d728a0044128442015d1fe1bdb23fe5873f2a3ea900",
+   "boyut": 21624
+  },
+  "bin/FlashLoader/0x495_nonSecure.stldr": {
+   "sha256": "bca502f805a7af2189e28fc1e3f82e4e1e2acc81712f209465a839c80861a1b1",
+   "boyut": 20956
+  },
+  "bin/FlashLoader/0x496-nonSecure.stldr": {
+   "sha256": "0ce595bf11bf9e42c5a2860e4b336bd5888fd4f874830e89131f1bd5fea03e7e",
+   "boyut": 32652
+  },
+  "bin/FlashLoader/0x496.stldr": {
+   "sha256": "f759bb23f738372208f455016199580ed7edd3355aa88ddee04ec89e1c8e6b2a",
+   "boyut": 33844
+  },
+  "bin/FlashLoader/0x497.stldr": {
+   "sha256": "fe5e43d6e5b07d23fefa926f0338340cac673373ecd3b8b24798d04f1b287281",
+   "boyut": 40236
+  },
+  "bin/FlashLoader/0x500.stldr": {
+   "sha256": "a0367df91996a5762900d728be2b864411947b6fe7cd96f8e107d03d2100ca6e",
+   "boyut": 30116
+  },
+  "bin/JLink_x64.dll": {
+   "sha256": "cdecaf9cc114cfe904adad982e87c3433c3a8fe4f57ca44d3767fcc884d961f3",
+   "boyut": 22527640
+  },
+  "bin/libcrypto-1_1-x64.dll": {
+   "sha256": "4794664d812a82d22f6732e213539619a33712810676a844883efa21c14c03bd",
+   "boyut": 2844160
+  },
+  "bin/libgcc_s_seh-1.dll": {
+   "sha256": "8660371ef7b69772138ef71f9077ae5c742b4a9b768ccca59263d20e8dec1815",
+   "boyut": 75264
+  },
+  "bin/liblzma-5.dll": {
+   "sha256": "95c9487cf57d18a4a11b797d410bccdd87cebead21cf79d49974f19d8fd88f44",
+   "boyut": 183717
+  },
+  "bin/libminizip.dll": {
+   "sha256": "94532312b4c23bc7242a605bd75674e765277da7657b8cf7fc5ba28478e0af51",
+   "boyut": 517924
+  },
+  "bin/libstdc++-6.dll": {
+   "sha256": "715612765ea5b513c497958111e2fb4101a69198568b1226e7a4b5f9c6b3df35",
+   "boyut": 1957376
+  },
+  "bin/libwinpthread-1.dll": {
+   "sha256": "48a1d7fb4f81671babb514a801946f49b7c4efc54aafe7caa81f9a582ac30690",
+   "boyut": 53248
+  },
+  "bin/libzstd.dll": {
+   "sha256": "03fbbf1f2cb5e6be9a9b57dae4d9af403f831a13618eefd6ca8b1271c28a5b27",
+   "boyut": 1165512
+  },
+  "bin/Qt6Core.dll": {
+   "sha256": "c4d9dbb3de24cc1fdca316b4b6ff6b3632ff0a6d58b2c411c9b991f82777343e",
+   "boyut": 6686904
+  },
+  "bin/Qt6Network.dll": {
+   "sha256": "2b92035191b62a575f88e17c8fdec92cc90da973bb9b7d19576a2df0d375f2bd",
+   "boyut": 1642160
+  },
+  "bin/Qt6Qml.dll": {
+   "sha256": "32dde7d3745feab7e017238ca256dc48e9544438d91776800eaf1e59ab245bce",
+   "boyut": 5394608
+  },
+  "bin/Qt6SerialPort.dll": {
+   "sha256": "be1361c203c6375e6c080235c41c1b75b9df6a7378f0e695d9cefe70ce84c33d",
+   "boyut": 122544
+  },
+  "bin/Qt6Xml.dll": {
+   "sha256": "89acc2523b7e8bc3107ecc1e0769db23f252b8807f0489fcd7417f5da1817ceb",
+   "boyut": 152752
+  },
+  "bin/STLinkUSBDriver.dll": {
+   "sha256": "89a1b067d5f8d4a1108dfa92ae3ea83a9766ba082a20c53ea97734b0b5684cdd",
+   "boyut": 115200
+  },
+  "bin/STM32_Programmer_CLI.exe": {
+   "sha256": "2b0ca3692cbbadc21b241b9057e896c703565f3a978cd51c8cc17f8379335c91",
+   "boyut": 5024432
+  },
+  "bin/vcruntime140.dll": {
+   "sha256": "6cadb4fef773c23b511acc8b715a084815c6e41dd8c694bc70090a97b3b03fb9",
+   "boyut": 85232
+  },
+  "Data_Base/STM32_Prog_DB_0x01E.xml": {
+   "sha256": "17b39e31745f75b264a8f91758e8240db8b6485eb6906d37ebeb14fd8b1fa43b",
+   "boyut": 5281
+  },
+  "Data_Base/STM32_Prog_DB_0x027.xml": {
+   "sha256": "ace2ba3f695cd7b9e5841cdc7721c3bc54598adb00e48cbae96e6d51cdc02c67",
+   "boyut": 5268
+  },
+  "Data_Base/STM32_Prog_DB_0x028.xml": {
+   "sha256": "5886d7cae0ec4611c102b422880cf116beae32238fc28b08e3ecec99d7fd49b3",
+   "boyut": 5279
+  },
+  "Data_Base/STM32_Prog_DB_0x032.xml": {
+   "sha256": "b4dd9d483aebffda2a1fafa834d61ca316e1d0e27c2422cec7c1433035253f42",
+   "boyut": 5279
+  },
+  "Data_Base/STM32_Prog_DB_0x410.xml": {
+   "sha256": "4626aefee3380820f16cc9d8660ba40887008a4bc9a0f46b2245f7276b6ed168",
+   "boyut": 15792
+  },
+  "Data_Base/STM32_Prog_DB_0x411.xml": {
+   "sha256": "326c8315fb3a4ef393fe6e930a4a5bbe00b6345fb8f799b9714e96486007e945",
+   "boyut": 13889
+  },
+  "Data_Base/STM32_Prog_DB_0x412.xml": {
+   "sha256": "63149fc65d014f312ea1cc789e48f8c2495e070ec1ff615447c7e14c17af3a2a",
+   "boyut": 13235
+  },
+  "Data_Base/STM32_Prog_DB_0x413.xml": {
+   "sha256": "dba33c204de70375507f2870c2039b58aec10b9c2a73e651e0e094b6b61b9e65",
+   "boyut": 12821
+  },
+  "Data_Base/STM32_Prog_DB_0x414.xml": {
+   "sha256": "f2f98909603c560fbc71c4948274ec87a64a35e08cbdab4c843ca8ec62f77134",
+   "boyut": 15787
+  },
+  "Data_Base/STM32_Prog_DB_0x415.xml": {
+   "sha256": "0546f56484e436863c63817bfe00f30cbdfae1b9a910cb9cd1c7c1bf465647d8",
+   "boyut": 32846
+  },
+  "Data_Base/STM32_Prog_DB_0x416.xml": {
+   "sha256": "0d288b6ef4cc946cb22ebf31af1eac059268db4b555eb33d8e50f89014200fca",
+   "boyut": 17979
+  },
+  "Data_Base/STM32_Prog_DB_0x417.xml": {
+   "sha256": "01db80a23e2fa2ed034846fa8d9305f745530a3770c4d7dd847e69f7f1f9acaa",
+   "boyut": 21478
+  },
+  "Data_Base/STM32_Prog_DB_0x418.xml": {
+   "sha256": "25757051d7af37666f84db57a84a4b061e7702ccc80ac35e5a2aac4ddad6784d",
+   "boyut": 15808
+  },
+  "Data_Base/STM32_Prog_DB_0x419.xml": {
+   "sha256": "db197954f9bbacb80235eb83d46f02ada3369676d579ed6fd5a9bc2d2a186636",
+   "boyut": 22982
+  },
+  "Data_Base/STM32_Prog_DB_0x420.xml": {
+   "sha256": "6993dea4a1f50754615c870810d1a758c3a98a055919e5bcec4898c28c812f6a",
+   "boyut": 15795
+  },
+  "Data_Base/STM32_Prog_DB_0x421.xml": {
+   "sha256": "f81e8f4b9163f8206636de55f474310111f0dfbf0c54fc2c1ed0a5c6ac5dd805",
+   "boyut": 13919
+  },
+  "Data_Base/STM32_Prog_DB_0x422.xml": {
+   "sha256": "d70e5652c616ad91f03a4f990ae830c90e6d67bbe182677044cb33fa24ce2245",
+   "boyut": 8055
+  },
+  "Data_Base/STM32_Prog_DB_0x423.xml": {
+   "sha256": "f54c70e1860026062a784e989b987a4c601f6c0a58c8f6cc17339f7e752847c9",
+   "boyut": 13917
+  },
+  "Data_Base/STM32_Prog_DB_0x425.xml": {
+   "sha256": "370ff2ee2f22ebc8ab6ef3c70ad7e4a39bbe3439016d9d5d35b8a5a4f26a616c",
+   "boyut": 21169
+  },
+  "Data_Base/STM32_Prog_DB_0x427.xml": {
+   "sha256": "1975709cfde197f51fece4212a34302518f3ad819a228eb4bb9a1943ecd1a058",
+   "boyut": 19114
+  },
+  "Data_Base/STM32_Prog_DB_0x428.xml": {
+   "sha256": "280afce0bb2d285e5f14d4afa27c7bb0282281613837c11178920cb6d1c553a7",
+   "boyut": 15790
+  },
+  "Data_Base/STM32_Prog_DB_0x429.xml": {
+   "sha256": "80f247a7c187706739128b44f0eb8480276b4dd9d04e14f5ebc9a2f733992222",
+   "boyut": 16556
+  },
+  "Data_Base/STM32_Prog_DB_0x430.xml": {
+   "sha256": "999c45c3d9ade06992a07e1be31465e5a47b25e59e8ce3df602b1ecfbcf60e44",
+   "boyut": 17369
+  },
+  "Data_Base/STM32_Prog_DB_0x431.xml": {
+   "sha256": "ffef8b3b1e0f9db7f690530ad7717b5c2cda4ce9cc8188f09e8510d850d3a525",
+   "boyut": 13916
+  },
+  "Data_Base/STM32_Prog_DB_0x432.xml": {
+   "sha256": "2ab97d0ac0a97a5d61b72b71bce70d8589fb0c3194008c9d45952e9bd29a95ee",
+   "boyut": 8411
+  },
+  "Data_Base/STM32_Prog_DB_0x433.xml": {
+   "sha256": "3c3cf1ff4f44db2bdeb3c2c1ed0fb9976a78f51740ad4d35f73d750d0c27b2cf",
+   "boyut": 13917
+  },
+  "Data_Base/STM32_Prog_DB_0x434.xml": {
+   "sha256": "7d1be7554295cb810e8e6db209331941823accd4c239d1260540d1e6d8c52ce7",
+   "boyut": 22898
+  },
+  "Data_Base/STM32_Prog_DB_0x435.xml": {
+   "sha256": "55878d8e25a9fdd843222d0b643540e36a906549867d4a19cd8c19d7f43f648f",
+   "boyut": 23581
+  },
+  "Data_Base/STM32_Prog_DB_0x436.xml": {
+   "sha256": "edc8adae604c1b832a6b723dea70e175c5478c9b094c8e33fa57195708898358",
+   "boyut": 24404
+  },
+  "Data_Base/STM32_Prog_DB_0x437.xml": {
+   "sha256": "7a33df064a0f29473fbfdce788fa9db8e7349f38e4ae1ab336ade4fdb3d4f826",
+   "boyut": 18988
+  },
+  "Data_Base/STM32_Prog_DB_0x438.xml": {
+   "sha256": "2488b89244161328215a1ae3f6a56d681d59af018574184691bf6212e3606493",
+   "boyut": 7164
+  },
+  "Data_Base/STM32_Prog_DB_0x439.xml": {
+   "sha256": "241d3ea0a5d7db9c6dccd891191115811849054afd56997f1fe0f244026adafa",
+   "boyut": 7175
+  },
+  "Data_Base/STM32_Prog_DB_0x440.xml": {
+   "sha256": "5add92215cc69ded526b69666941e2563a26fd2fd532479509ebc5d6990c6e57",
+   "boyut": 7098
+  },
+  "Data_Base/STM32_Prog_DB_0x441.xml": {
+   "sha256": "fe43cf3845a3c4e431ee6f0eb44dcdcd29625109b85c77778560936543fb770b",
+   "boyut": 13913
+  },
+  "Data_Base/STM32_Prog_DB_0x442.xml": {
+   "sha256": "d9fd10899bc56ca55c84d610605548a55bc2a44b22a05b53de94d29831f2a333",
+   "boyut": 8814
+  },
+  "Data_Base/STM32_Prog_DB_0x443.xml": {
+   "sha256": "c30401f5eea1338a543721ae8b6869985ba85eb314cf03a10597f0806f4c6f74",
+   "boyut": 31945
+  },
+  "Data_Base/STM32_Prog_DB_0x444.xml": {
+   "sha256": "f2c25b192716c25ede536c63e7f4e7c8dd71018b40e58c38694df75902c17dd7",
+   "boyut": 6745
+  },
+  "Data_Base/STM32_Prog_DB_0x445.xml": {
+   "sha256": "352d2fbb2f6182e941377982c2b8f2439b21b64f9a1434fec7cf04085078541e",
+   "boyut": 7642
+  },
+  "Data_Base/STM32_Prog_DB_0x446.xml": {
+   "sha256": "c6c75911bba83481ea139fd8b8bf41cb7af784187d873e7ebfdb98dbbb3c87cd",
+   "boyut": 8834
+  },
+  "Data_Base/STM32_Prog_DB_0x447.xml": {
+   "sha256": "ca49739e34248b8979886147260120dbfbe36baaccf855df89387ff9d69c6f1d",
+   "boyut": 29403
+  },
+  "Data_Base/STM32_Prog_DB_0x448.xml": {
+   "sha256": "248ac9211db9c97e079183c5447b5a7f4aafdb9f06e5993c54685da94ac7c9ab",
+   "boyut": 8030
+  },
+  "Data_Base/STM32_Prog_DB_0x449.xml": {
+   "sha256": "cdfa44ae1b6b135245b0a26e47d00bc591439e29537b24f69ac6e4bb3b4cd3f6",
+   "boyut": 18201
+  },
+  "Data_Base/STM32_Prog_DB_0x44C.xml": {
+   "sha256": "b6ea67005c3572125100bde9ad09a50160fbb547dcf2ff7c89ccf60d5130f33e",
+   "boyut": 30696
+  },
+  "Data_Base/STM32_Prog_DB_0x44D.xml": {
+   "sha256": "a18256d675c166944aa7310ff2a31a75dd79b0fa200da8687461fc6412807706",
+   "boyut": 30947
+  },
+  "Data_Base/STM32_Prog_DB_0x450.xml": {
+   "sha256": "b36e579041eacb1655b9d2f5ccf35f6df47abeb29b8bba3cf82a79695bd0619c",
+   "boyut": 41332
+  },
+  "Data_Base/STM32_Prog_DB_0x451.xml": {
+   "sha256": "74bc002fb8dd3677fd33bfc8dffd7c044068e1141ab542fd32f5bcf7b73f5a86",
+   "boyut": 26014
+  },
+  "Data_Base/STM32_Prog_DB_0x452.xml": {
+   "sha256": "76e487e67ef23325f136f57ea24190561834c3c0257b219e17532fc09ec92e7f",
+   "boyut": 20602
+  },
+  "Data_Base/STM32_Prog_DB_0x453.xml": {
+   "sha256": "7229eba367340db244789d16484dde38a43b0838786bbdde3a5614f092543f3a",
+   "boyut": 30952
+  },
+  "Data_Base/STM32_Prog_DB_0x454.xml": {
+   "sha256": "817a8c50f5f4a6b6e0cb66df9d83dabaddf49194dbd6fc76964392f4e4a38d8a",
+   "boyut": 73629
+  },
+  "Data_Base/STM32_Prog_DB_0x455.xml": {
+   "sha256": "315c1d0b8af2b63dea4c4102c64ab583b11425b2d2182be277d3b84eef5f62c8",
+   "boyut": 116813
+  },
+  "Data_Base/STM32_Prog_DB_0x456.xml": {
+   "sha256": "3f773b1c1ecfb0d3ff93a2ae2689841aeb94129b3e7b2a59f3f14073c59b653f",
+   "boyut": 30150
+  },
+  "Data_Base/STM32_Prog_DB_0x457.xml": {
+   "sha256": "27f8756a8c350a9b8d9870bdd0e009b9017664531218213238ab1cea51472154",
+   "boyut": 23822
+  },
+  "Data_Base/STM32_Prog_DB_0x458.xml": {
+   "sha256": "99bd5a66f18979759b7e85a3fb0a792bcd08cafd8c703da34ba656636ed33145",
+   "boyut": 13789
+  },
+  "Data_Base/STM32_Prog_DB_0x459.xml": {
+   "sha256": "8705cb04317ef45675a72ec03907f838dfd5c16f38c8123f9f81d5174d8f4417",
+   "boyut": 24642
+  },
+  "Data_Base/STM32_Prog_DB_0x460.xml": {
+   "sha256": "717d93c9f04b790696aec63a8aab5c2f71c8e88887082a626e417f009dff8de3",
+   "boyut": 31342
+  },
+  "Data_Base/STM32_Prog_DB_0x461.xml": {
+   "sha256": "54870e7445e904bf8195d01cd0c6e2b3764002f5a80238f6dc3d37aba6c01538",
+   "boyut": 33897
+  },
+  "Data_Base/STM32_Prog_DB_0x462.xml": {
+   "sha256": "183b851f42617f7bab43b5b98e207312e93492b5fdf2cbecfe2f6f48d1f8387d",
+   "boyut": 23404
+  },
+  "Data_Base/STM32_Prog_DB_0x463.xml": {
+   "sha256": "4ceb3017fd3713c1d828a52537a3807940c8925ac453801dd84ba7d9d6d9262a",
+   "boyut": 13919
+  },
+  "Data_Base/STM32_Prog_DB_0x464.xml": {
+   "sha256": "da7752c9bc9487eb1235d9e35ae86e82d3a8e900ee3cc118c07276520eb5cae2",
+   "boyut": 23396
+  },
+  "Data_Base/STM32_Prog_DB_0x466.xml": {
+   "sha256": "550ca6478079d457285fcef16a9cd52626e6ac127ee45eed32353d6a8e501fd7",
+   "boyut": 44449
+  },
+  "Data_Base/STM32_Prog_DB_0x467.xml": {
+   "sha256": "a44c6f23711e94e7be819cd58e64db9222bda1c8461609176f8c88985af0937a",
+   "boyut": 44745
+  },
+  "Data_Base/STM32_Prog_DB_0x468.xml": {
+   "sha256": "b03096d0402d0bf9e92c072de7d56ccd871d73cef268600e5056914b003f4115",
+   "boyut": 29100
+  },
+  "Data_Base/STM32_Prog_DB_0x469.xml": {
+   "sha256": "f708457b43e524020be12e539a6620e02418418dc269aee7beed874c60a47602",
+   "boyut": 51505
+  },
+  "Data_Base/STM32_Prog_DB_0x470.xml": {
+   "sha256": "c86bae5a0d7feb0ec2d6081f3a042d2788f5db320e65a9b8fdfbc090aaf3c81d",
+   "boyut": 53246
+  },
+  "Data_Base/STM32_Prog_DB_0x471.xml": {
+   "sha256": "d4a1852852463fed71455fba6a5bdd6557a0159a166c740932f88f8fa0f8a644",
+   "boyut": 47534
+  },
+  "Data_Base/STM32_Prog_DB_0x472.xml": {
+   "sha256": "08f13730afd5aa54b9a6b3d35b79237dd81b64172122b63490ced4b8f01c035e",
+   "boyut": 122923
+  },
+  "Data_Base/STM32_Prog_DB_0x474.xml": {
+   "sha256": "3b54c49e700a1f47026dc45c076fbd2bf2ae9bb70e888e7dc8d0b98e976efb66",
+   "boyut": 90054
+  },
+  "Data_Base/STM32_Prog_DB_0x476.xml": {
+   "sha256": "cfbf89ff219271b1045cf299208bcf54ebb5cd01d6ce15e735afb50aa8f92392",
+   "boyut": 108365
+  },
+  "Data_Base/STM32_Prog_DB_0x478.xml": {
+   "sha256": "3f03965b531c96a032f961b8c294d8dac738df1df688f6857f406d5c27be3004",
+   "boyut": 134251
+  },
+  "Data_Base/STM32_Prog_DB_0x479.xml": {
+   "sha256": "e87d70918fb1e9a186ea77cc5d59ae22814e7b17f9a33f413fb394414209a57d",
+   "boyut": 30242
+  },
+  "Data_Base/STM32_Prog_DB_0x480.xml": {
+   "sha256": "dbf15bd1d50c08315906158dc737a74925e7459fe10d22ccb5b97fb74584355f",
+   "boyut": 32243
+  },
+  "Data_Base/STM32_Prog_DB_0x481.xml": {
+   "sha256": "871aa5acb1b92c5373a2d7559bce69130f61ce582803ddbc70d4c890ce27633f",
+   "boyut": 108983
+  },
+  "Data_Base/STM32_Prog_DB_0x482.xml": {
+   "sha256": "02f5c80114ed0c2b002cc433a7858ce5d216c0426b51682a4065b1ea3ae27c1a",
+   "boyut": 104101
+  },
+  "Data_Base/STM32_Prog_DB_0x483.xml": {
+   "sha256": "4ed0d83d0e67a15b7847676d4bbbb243a04bfe0e5a9d95785be4682003ff9e51",
+   "boyut": 25709
+  },
+  "Data_Base/STM32_Prog_DB_0x484.xml": {
+   "sha256": "7fa1f0f5be0cdee6d517a6a86f5872a6c6eae73bd9de95e242dc389ea9297c04",
+   "boyut": 135759
+  },
+  "Data_Base/STM32_Prog_DB_0x485.xml": {
+   "sha256": "4c16c8e1bb46a8c220462a56a85ece5fb48f259d68335cb5140bfb0e6472a8d5",
+   "boyut": 41564
+  },
+  "Data_Base/STM32_Prog_DB_0x485_swv.xml": {
+   "sha256": "6d301a7f8d8a138e41f0bebe557331e667c1f813cc481612349e95cf974b1efc",
+   "boyut": 39955
+  },
+  "Data_Base/STM32_Prog_DB_0x486.xml": {
+   "sha256": "981598ea3c0c9ee11b4c76dec10edd9288c339b9b5fdf22e53ffa97d58ec22e1",
+   "boyut": 276572
+  },
+  "Data_Base/STM32_Prog_DB_0x489.xml": {
+   "sha256": "0b402a55766b358f06d79fe8cd5d01a2705f122c1580e894a0bad249248e0a5e",
+   "boyut": 24869
+  },
+  "Data_Base/STM32_Prog_DB_0x492.xml": {
+   "sha256": "e195a5d8f988943158aec611747d153a2ad2d0f59f5e5ea68fdf83062a9c7f42",
+   "boyut": 57068
+  },
+  "Data_Base/STM32_Prog_DB_0x493.xml": {
+   "sha256": "f5af84fdd153ff9dc797e051fca5c8f88e55d91d2d9056532fe1c8ea228b3e3c",
+   "boyut": 30947
+  },
+  "Data_Base/STM32_Prog_DB_0x494.xml": {
+   "sha256": "4e6e300f1b676ea1c187d918234e99a9e67f97a7bc28711414112636f529d1ad",
+   "boyut": 37862
+  },
+  "Data_Base/STM32_Prog_DB_0x495.xml": {
+   "sha256": "a8280297c95e2af0713cc9eb144c053014663959fb3836adedf0cd982dd68a6c",
+   "boyut": 33531
+  },
+  "Data_Base/STM32_Prog_DB_0x496.xml": {
+   "sha256": "e43b6cce98e062284a716a317a5476d8dc48e2d10a094d72062b68a915844c07",
+   "boyut": 32696
+  },
+  "Data_Base/STM32_Prog_DB_0x497.xml": {
+   "sha256": "59ad09f9f17ffcb177c5247bb2267eaddd60d962e96049d643cd392cdca5dfca",
+   "boyut": 38601
+  },
+  "Data_Base/STM32_Prog_DB_0x500.xml": {
+   "sha256": "a950476c9e94c9f1081b533c6a8199bee5850ecb8f02ee00fca6fc5938d57fe0",
+   "boyut": 79619
+  },
+  "Data_Base/STM32_Prog_DB_0x501.xml": {
+   "sha256": "432cb829cee09af6860671f070fb184e2a29e7e66966cb2d2c3b82600802288d",
+   "boyut": 78445
+  },
+  "Data_Base/STM32_Prog_DB_0x505.xml": {
+   "sha256": "798d27f4e5c1e02a99c72273104061ef16aa9e587d3c9c7a5f5eb28672477bca",
+   "boyut": 272757
+  },
+  "doc/Additional_Licence_Terms_STM32CubeProg.html": {
+   "sha256": "9d88c8ae9eea4fdee1079d3ecc883448fbf6797c7582d02e2cb5e4bb59b7ccd2",
+   "boyut": 124647
+  },
+  "doc/SLA0048_STM32CubeProgrammer.html": {
+   "sha256": "edf5da7988db55d01773acb2af85ec895992cf8ca41ae32e3e541f6e64d9b220",
+   "boyut": 6053
+  }
+ }
+}

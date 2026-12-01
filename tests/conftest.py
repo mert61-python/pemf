@@ -372,6 +372,24 @@ def _fw_manifest_agi_kapali():
 
 
 @pytest.fixture(autouse=True)
+def _oto_firmware_kapali():
+    """OF1 d · Y321 (istem 64): kurulu üründe `PEMF_FW_AUTO_UPDATE` tanımsızsa otomatik kart yazımı AÇIK (`firmware_manager.otomatik_yakma`:
+    donmuş EXE + launcher çocuğu). Süit kaynaktan koşar (Y2: 0) — ama kurulu ürün işaretini (`sys.frozen`, `PEMF_LAUNCHER_VERSION`)
+    taklit eden bir test bayrağı AÇIKÇA vermeden yazma yoluna girmesin diye her test `0` görür. Açık / tanımsız kollarını ölçen kapılar
+    değişkeni KENDİLERİ yazar / siler (testin `monkeypatch`i): tests/test_OF1d_oto_firmware_KURULU_URUNDE_varsayilan_ACIK_Y321.py.
+    `_kedi_aipro_surus_bugunku` deseni (`monkeypatch` İSTENMEZ — hafıza)."""
+    once = os.environ.get("PEMF_FW_AUTO_UPDATE")
+    os.environ["PEMF_FW_AUTO_UPDATE"] = "0"
+    try:
+        yield
+    finally:
+        if once is None:
+            os.environ.pop("PEMF_FW_AUTO_UPDATE", None)
+        else:
+            os.environ["PEMF_FW_AUTO_UPDATE"] = once
+
+
+@pytest.fixture(autouse=True)
 def _kamera_kimligi_kapali():
     """KD-2: `utils.kamera_kimligi.msmf_kameralar` GERÇEK Media Foundation aygıt listesini okur (Windows) — süit makinenin kameralarına
     bağlanmasın: varsayılan BOŞ liste (= kimlik bilinmiyor, bugünkü indeks davranışı). Kimliği ölçen kapılar kendi sahtesini kurar

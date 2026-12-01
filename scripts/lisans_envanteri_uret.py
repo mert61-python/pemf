@@ -461,6 +461,59 @@ LGPL_BILESENLERI = (
         "https://pypi.org/project/zeroconf/0.149.16/#files",
         ("licenses/LGPL-2.1.txt",),
     ),
+    (
+        "Qt 6 (Qt6Core / Network / Qml / SerialPort / Xml — kart yazılımı yakıcısı tools/stm32prog/bin içinde, ayrı DLL)",
+        "6.6.1",
+        "LGPL-3.0-only",
+        "https://download.qt.io/archive/qt/6.6/6.6.1/single/",
+        ("licenses/LGPL-3.0.txt", "licenses/GPL-3.0.txt"),
+    ),
+    (
+        "libusb (açık lisanslı kart yazılımı yakıcısı tools/stlink/bin/st-flash.exe + st-info.exe içinde STATİK)",
+        "1.0.30",
+        "LGPL-2.1-or-later",
+        "https://github.com/libusb/libusb/releases/tag/v1.0.30 · st-flash kaynağı (BSD-3): https://github.com/stlink-org/stlink/releases/tag/v1.9.0",
+        ("licenses/LGPL-2.1.txt",),
+    ),
+)
+
+#: OF1c (istem 64) · Y347: açık lisanslı kart yazılımı yakıcısı (stlink `st-flash`) — sabit liste (sürüm + resmî zip) ve BSD-3 metni buradan.
+_STLINK_LISTESI = KOK / "build_tools" / "stlink_dosyalari.json"
+_STLINK_LISANSI = KOK / "build_tools" / "stlink_LICENSE.md"
+_STLINK_BASLIGI = "### Kart yazılımı yakıcısı — stlink `st-flash` (`tools/stlink/`)"
+
+#: OF1 b (istem 64) · Y321: kurulum paketindeki kart yazılımı yakıcısı (STM32CubeProgrammer CLI) — sabit dosya listesi (sürüm buradan).
+_YAKICI_LISTESI = KOK / "build_tools" / "stm32prog_dosyalari.json"
+_YAKICI_BASLIGI = "### Kart yazılımı yakıcısı — STM32CubeProgrammer (`tools/stm32prog/`)"
+#: (bileşen (dosyalar), sürüm, lisans) — sürümler ikililerin sürüm bilgisinden (OF1 b ölçümü); lisanslar ST'nin ek koşulları (Annex 1) +
+#: Annex 1'de satırı olmayanlar için üst kaynağın lisansı. minizip'in sürümü ST paketinde bildirilmemiş → tam sürüm kaynağı [SAHİBE] (S-OF.2).
+YAKICI_BILESENLERI = (
+    (
+        "STM32CubeProgrammer CLI (`STM32_Programmer_CLI.exe`, `STLinkUSBDriver.dll`, `FlashLoader/`, `Data_Base/`)",
+        "{surum}",
+        "SLA0048 (STMicroelectronics) — `tools/stm32prog/doc/SLA0048_STM32CubeProgrammer.html`",
+    ),
+    ("SEGGER J-Link DLL (`JLink_x64.dll`)", "7.92o", "SEGGER Microcontroller GmbH — ST paketinin parçası (SLA0048)"),
+    ("Qt 6 (`Qt6Core / Network / Qml / SerialPort / Xml.dll`)", "6.6.1", "LGPL-3.0-only (LGPL tablosu aşağıda)"),
+    ("OpenSSL (`libcrypto-1_1-x64.dll`)", "1.1.1k", "OpenSSL + SSLeay çift lisansı (ST ek koşulları Annex 3)"),
+    (
+        "minizip-ng (`libminizip.dll`; içinde statik zlib 1.3.1.1)",
+        "ST paketinde bildirilmemiş",
+        "LGPL-2.1 (ST ek koşulları Annex 1) · zlib: Zlib",
+    ),
+    ("zlib (`libzlib.dll`)", "ST paketinde bildirilmemiş", "Zlib"),
+    ("XZ Utils liblzma (`liblzma-5.dll`)", "5.4.4", "kamu malı (liblzma 5.4)"),
+    ("Zstandard (`libzstd.dll`)", "ST paketinde bildirilmemiş", "BSD-3-Clause (BSD / GPL-2.0 çift lisansından)"),
+    (
+        "MinGW-w64 çalışma kitaplıkları (`libstdc++-6.dll`, `libgcc_s_seh-1.dll`, `libwinpthread-1.dll`)",
+        "ST paketinde bildirilmemiş",
+        "GPL-3.0 + GCC Runtime Library Exception (libstdc++ / libgcc) · MIT (winpthreads)",
+    ),
+    (
+        "Microsoft Visual C++ çalışma kitaplığı (`vcruntime140.dll`)",
+        "14.16.27012.6",
+        "Microsoft — yeniden dağıtılabilir VC++ bileşeni",
+    ),
 )
 
 
@@ -512,6 +565,45 @@ def _rust_bolumu() -> str:
     )
 
 
+def _yakici_bolumu() -> str:
+    """OF1 b · Y321: kart yazılımı yakıcısının atfı — sürüm sabit listeden (`build_tools/stm32prog_dosyalari.json`)."""
+    veri = json.loads(_YAKICI_LISTESI.read_text(encoding="utf-8"))
+    satirlar = "\n".join(
+        f"| {ad} | {surum.format(surum=veri['surum'])} | {lisans} |" for ad, surum, lisans in YAKICI_BILESENLERI
+    )
+    return (
+        f"\n{_YAKICI_BASLIGI}\n\n"
+        "Kurulum paketi STMicroelectronics'in STM32CubeProgrammer komut satırı aracını ve çalışması için gereken kitaplıkları\n"
+        f"**değiştirmeden** taşır (sürüm {veri['surum']}, {len(veri['dosyalar'])} dosya; sabit liste `build_tools/stm32prog_dosyalari.json`).\n"
+        "Araç yalnız cihazın STM32 kartının yazılımını güncellemek için kullanılır. Lisans metinleri kurulu uygulamada\n"
+        "`PEMF_Backend/tools/stm32prog/doc/` altındadır (SLA0048 + ST ek lisans koşulları, bileşen listesi Annex 1–4).\n"
+        "Bu bileşenler YALNIZ yakıcı kurulum paketine dahil edildiğinde dağıtılır (SEGGER J-Link DLL'inin yeniden dağıtımı SEGGER'in\n"
+        "yazılı iznine bağlıdır); dahil edilmediğinde kart yazılımı bilgisayara ayrıca kurulan STM32CubeProgrammer ile güncellenir.\n\n"
+        "| Bileşen (dosya) | Sürüm | Lisans |\n|---|---|---|\n" + satirlar + "\n"
+    )
+
+
+def _stlink_bolumu() -> str:
+    """OF1c · Y347: açık lisanslı yakıcının atfı + BSD-3 TAM metni (ikili yeniden dağıtım koşulu 2: bildirim belgede) — sürüm sabit listeden."""
+    veri = json.loads(_STLINK_LISTESI.read_text(encoding="utf-8"))
+    metin = _STLINK_LISANSI.read_text(encoding="utf-8").replace("\r\n", "\n").strip()
+    return (
+        f"\n{_STLINK_BASLIGI}\n\n"
+        "Kurulum paketi açık kaynak stlink araç takımının `st-flash` (kart yazılımını yazar / okur) ve `st-info` (ST-Link'leri seri\n"
+        f"numarasıyla listeler) komut satırı araçlarını **değiştirmeden** taşır (sürüm {veri['surum']}, resmî Windows x64 sürüm eseri\n"
+        f"{veri['kaynak']['url']} · SHA-256 `{veri['kaynak']['sha256']}`; sabit liste `build_tools/stlink_dosyalari.json`).\n"
+        "Araçlar yalnız cihazın STM32 kartının yazılımını güncellemek için kullanılır. İkililerin içinde libusb 1.0.30 statik bağlıdır\n"
+        "(LGPL-2.1-or-later — LGPL tablosu ve yazılı kaynak teklifi aşağıda). Lisans metni kurulu uygulamada ayrıca\n"
+        "`PEMF_Backend/tools/stlink/doc/LICENSE-stlink.md` altındadır. Bu bileşenler YALNIZ yakıcı kurulum paketine dahil edildiğinde\n"
+        "dağıtılır (tezgâh doğrulamasından sonra); dahil edilmediğinde kart yazılımı bilgisayara ayrıca kurulan STM32CubeProgrammer ile\n"
+        "güncellenir.\n\n"
+        "| Bileşen (dosya) | Sürüm | Lisans |\n|---|---|---|\n"
+        f"| stlink (`st-flash.exe`, `st-info.exe`, `share/stlink/config/chips/F42x_F43x.chip`) | {veri['surum']} | BSD-3-Clause (stlink-org) |\n"
+        "| libusb (`st-flash.exe` / `st-info.exe` içinde statik) | 1.0.30 | LGPL-2.1-or-later (LGPL tablosu aşağıda) |\n\n"
+        "stlink lisans metni (BSD-3-Clause):\n\n```text\n" + metin + "\n```\n"
+    )
+
+
 def _lgpl_bolumu() -> str:
     satirlar = "\n".join(
         f"| `{ad}` | {surum} | {lisans} | {kaynak} | {' · '.join(f'[`{m}`]({m})' for m in metinler) or '—'} |"
@@ -523,8 +615,33 @@ def _lgpl_bolumu() -> str:
         "dinamik bağlanır; kullanıcı bunları aynı arayüzle derlenmiş kendi sürümüyle değiştirebilir. Bağlantılar dağıtılan **tam\n"
         "sürümün** kaynağıdır. Tam lisans metinleri bu dosyanın yanındaki `licenses/` altındadır (LGPL-3.0, GPL-3.0'ın ek izinleri olarak yazıldığından\n"
         "ikisi birlikte verilir). `pi-heif`in kendi kaynağı BSD-3-Clause'dur; LGPL yükümlülüğü içindeki libheif / libde265 ikililerinden\n"
-        "gelir (HEVC kodlayıcı ya da GPL bileşen içermez).\n\n"
-        "| Bileşen | Sürüm | Lisans | Tam sürüm kaynağı | Lisans metni |\n|---|---|---|---|---|\n" + satirlar + "\n"
+        "gelir (HEVC kodlayıcı ya da GPL bileşen içermez). **Tek istisna libusb'dir:** açık lisanslı yakıcı `st-flash` / `st-info`\n"
+        "ikililerine STATİK bağlıdır (ayrı DLL değildir); bu araçların (stlink, BSD-3-Clause) ve libusb'nin dağıtılan sürümlerinin tam\n"
+        "kaynağı tablodaki bağlantılarda olduğundan kullanıcı araçları değiştirilmiş bir libusb ile yeniden derleyip bağlayabilir\n"
+        "(LGPL-2.1 §6).\n\n"
+        "| Bileşen | Sürüm | Lisans | Tam sürüm kaynağı | Lisans metni |\n|---|---|---|---|---|\n"
+        + satirlar
+        + "\n\n"
+        + _kaynak_teklifi()
+    )
+
+
+#: S-OF.2 / S-OF.5 (sahip 28-11 "önerdiğinle devam"): LGPL yazılı kaynak kodu teklifi — künye `apps/ui/src/config/firma.ts` ile AYNI
+#: (kapı: tests/test_OF1_LGPL_kaynak_teklifi_FIRMA_kunyesiyle_ayni.py). Teklif LGPL-2.1 §6(c) / LGPL-3.0 §4(d) ile uyumlu: kaynak, tablodaki
+#: bağlantılarda; ayrıca talep üzerine en az üç yıl, gönderim maliyetini aşmayan bedelle.
+TEKLIF_UNVAN = "İBİA Teknoloji Ltd. Şti."
+TEKLIF_ADRES = "Yeşiltepe Mah. İsmet İnönü 2 Cad. No: 2-57, Tepebaşı / Eskişehir"
+TEKLIF_EPOSTA = "ibiatechnology@gmail.com"
+
+
+def _kaynak_teklifi() -> str:
+    return (
+        "**Yazılı kaynak kodu teklifi.** Yukarıdaki LGPL bileşenlerinin bu üründe dağıtılan sürümlerinin eksiksiz kaynak kodu\n"
+        "tablodaki bağlantılardadır. Ayrıca, bu ürünün son dağıtımından başlayarak en az üç yıl süreyle, talep eden herkese bu\n"
+        "kaynak kodu indirme bağlantısıyla ücretsiz ya da fiziksel ortamda yalnız gönderim maliyeti karşılığında sağlanır:\n"
+        f"{TEKLIF_UNVAN} — {TEKLIF_ADRES} — {TEKLIF_EPOSTA}. Kitaplıklar değiştirilmeden ve ayrı dosya olarak dağıtıldığından\n"
+        "kullanıcı onları aynı arayüzle derlenmiş kendi sürümüyle değiştirebilir; statik bağlı libusb için teklif, `st-flash` /\n"
+        "`st-info`'nun (stlink) yeniden derlenip bağlanmasına yetecek tam kaynağı da kapsar.\n"
     )
 
 
@@ -597,6 +714,8 @@ def main() -> int:
         + _tablo(satirlar)
         + _npm_bolumu()
         + _rust_bolumu()
+        + _stlink_bolumu()
+        + _yakici_bolumu()
         + _lgpl_bolumu()
     )
     yeni = ust + yeni_govde

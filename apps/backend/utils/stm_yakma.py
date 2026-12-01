@@ -47,6 +47,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -71,6 +72,28 @@ YAKMA_ADRESI = "0x08000000"
 UYGULAMA_ALANI_BAYT = 2048 * 1024
 #: CubeIDE sürüm dizini değişir → yakıcı GLOB ile aranır, yol SABİT YAZILMAZ.
 CLI_ARAMA = (Path(r"C:\ST"), Path(r"C:\Program Files\STMicroelectronics"))
+#: OF1 b · Y321 (sahip 25-11: "kurulum paketimize ekleyelim"): kurulu üründe yakıcı PAKETİN içinde — `<PEMF_Backend>\tools\stm32prog\`
+#: (base-deps katmanı; `build_tools/stm32prog_paket.py`). Sürüm SABİT: aynı klasördeki liste exe'nin sha256'sını taşır; liste / exe yoksa
+#: ya da sha tutmazsa (bozuk / elle değiştirilmiş) paketteki DENENMEZ, bugünkü sıraya (PATH → `CLI_ARAMA`) düşülür.
+PAKET_YAKICI_DIZINI = Path("tools") / "stm32prog"
+PAKET_YAKICI_LISTESI = "stm32prog_dosyalari.json"
+PAKET_YAKICI_EXE = "bin/STM32_Programmer_CLI.exe"
+#: OF1c · Y347 (sahip 28-11): AÇIK LİSANSLI yakıcı — stlink-org stlink `st-flash` (BSD-3-Clause; libusb 1.0.30 LGPL-2.1 içinde statik),
+#: kurulu üründe `<PEMF_Backend>\tools\stlink\` (base-deps; `build_tools/stlink_paket.py`). STM32CubeProgrammer SEGGER DLL'i yüzünden
+#: yayın paketine GİREMEZ (S-OF.7) → seçim sırası (TEK yer, `yakici_bul`): paketteki st-flash → paketteki CubeProgrammer (yalnız iç test
+#: kiti taşır) → PATH → `CLI_ARAMA` (ayrı kurulan STM32CubeProgrammer). Sürüm SABİT: klasördeki liste HER dosyanın sha256'sını taşır
+#: (exe'ler + çip tanımı + lisans); biri eksik / farklıysa paketteki st-flash DENENMEZ. `st-info.exe` ST-Link'leri SERİ NO ile listeler (T-b).
+PAKET_STLINK_DIZINI = Path("tools") / "stlink"
+PAKET_STLINK_LISTESI = "stlink_dosyalari.json"
+PAKET_STFLASH_EXE = "bin/st-flash.exe"
+PAKET_STINFO_EXE = "bin/st-info.exe"
+#: YAKICI_YOK sonucunun EYLEM söyleyen metni (destek / `/api/health` `hata`; ekran metni katalogda — `guvenlik.stmUyum.yakiciYok`).
+#: OF1c c · Y347: paket yakıcısızsa (ya da paketteki bozuksa) geçici yol ST'nin STM32CubeProgrammer'ını st.com'dan kurmaktır.
+YAKICI_YOK_METNI = (
+    "kart yazılımı yakıcısı bulunamadı — uygulamanın paketindeki tools\\stlink (st-flash) eksik ya da bozuk ve bilgisayarda "
+    "STM32CubeProgrammer kurulu değil: uygulamayı güncelleyin / yeniden kurun ya da ST'nin STM32CubeProgrammer programını st.com'dan "
+    "kurup uygulamayı yeniden açın"
+)
 BANNER_SURESI = 12.0
 
 # ── SONUÇ KODLARI — CLI çıkışı ve otomasyon dallanması AYNI kaynaktan ────────────
@@ -139,17 +162,140 @@ class Sonuc:
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-def programmer_cli() -> Path | None:
-    """`STM32_Programmer_CLI.exe` — PATH'te ya da CubeIDE eklentileri altında (glob)."""
+def _paket_koku() -> Path | None:
+    """Kurulu (donmuş) üründe `PEMF_Backend` dizini (`sys.executable`'ın yanı); kaynaktan koşuda None — paket yok."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return None
+
+
+def paketteki_yakici() -> tuple[Path | None, str]:
+    """OF1 b: (paketteki sabit sürümlü yakıcı | None, açıklama). Liste exe'nin sha256'sını taşımıyorsa ya da tutmuyorsa None."""
+    kok = _paket_koku()
+    if kok is None:
+        return None, "kaynaktan koşu — paketteki yakıcı yok"
+    dizin = kok / PAKET_YAKICI_DIZINI
+    exe = dizin / PAKET_YAKICI_EXE
+    if not exe.is_file():
+        return None, f"paketteki yakıcı yok ({exe})"
+    try:
+        veri = json.loads((dizin / PAKET_YAKICI_LISTESI).read_text(encoding="utf-8"))
+        beklenen = str(veri["dosyalar"][PAKET_YAKICI_EXE]["sha256"]).strip().lower()
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return None, f"paketteki yakıcının sürüm listesi okunamadı ({type(e).__name__})"
+    bulunan = sha256(exe)
+    if bulunan != beklenen:
+        return None, f"paketteki yakıcı BOZUK / değiştirilmiş (sha256 {bulunan[:16]}… ≠ listedeki {beklenen[:16]}…)"
+    return exe, f"paketteki yakıcı (STM32CubeProgrammer {veri.get('surum', '?')}, sha256 {bulunan[:16]}…)"
+
+
+def paketteki_stflash() -> tuple[Path | None, str]:
+    """OF1c: (paketteki sabit sürümlü `st-flash` | None, açıklama). Listedeki HER dosya (st-flash, st-info, çip tanımı, lisans) VAR ve sha256'sı
+    AYNI değilse None — yarım / elle değiştirilmiş yakıcı karta dokunmaz (çip tanımı yoksa st-flash karta hiç bağlanamazdı)."""
+    kok = _paket_koku()
+    if kok is None:
+        return None, "kaynaktan koşu — paketteki st-flash yok"
+    dizin = kok / PAKET_STLINK_DIZINI
+    exe = dizin / PAKET_STFLASH_EXE
+    if not exe.is_file():
+        return None, f"paketteki st-flash yok ({exe})"
+    try:
+        veri = json.loads((dizin / PAKET_STLINK_LISTESI).read_text(encoding="utf-8"))
+        dosyalar = {str(rel): str(b["sha256"]).strip().lower() for rel, b in veri["dosyalar"].items()}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        return None, f"paketteki st-flash'ın sürüm listesi okunamadı ({type(e).__name__})"
+    eksik = [rel for rel in (PAKET_STFLASH_EXE, PAKET_STINFO_EXE) if rel not in dosyalar]
+    if eksik:
+        return None, f"paketteki st-flash'ın listesi eksik ({', '.join(eksik)} yok)"
+    for rel, beklenen in sorted(dosyalar.items()):
+        if not (dizin / rel).is_file():
+            return None, f"paketteki st-flash BOZUK / eksik ({rel} yok)"
+        bulunan = sha256(dizin / rel)
+        if bulunan != beklenen:
+            return None, (
+                f"paketteki st-flash BOZUK / değiştirilmiş ({rel} sha256 {bulunan[:16]}… ≠ listedeki {beklenen[:16]}…)"
+            )
+    return (
+        exe,
+        f"paketteki st-flash (stlink {veri.get('surum', '?')}, {len(dosyalar)} dosya, sha256 {dosyalar[PAKET_STFLASH_EXE][:16]}…)",
+    )
+
+
+def yakici_bul() -> tuple[Path | None, str]:
+    """(yakıcı | None, açıklama) — TEK yer (OF1c · Y347): ÖNCE paketteki açık lisanslı `st-flash`, sonra bugünkü sıra AYNEN: paketteki sabit
+    sürüm CubeProgrammer (OF1 b; yalnız iç test kiti taşır) → PATH → CubeIDE / CubeProgrammer kurulum kökleri (glob). Paketteki
+    kullanılamadıysa açıklama nedenini taşır (destek: hangi yakıcı, neden)."""
+    st, st_bilgi = paketteki_stflash()
+    if st is not None:
+        return st, st_bilgi
+    paket, paket_bilgi = paketteki_yakici()
+    if paket is not None:
+        return paket, f"{paket_bilgi} ({st_bilgi})"
+    neden = f"{st_bilgi}; {paket_bilgi}"
     yol = shutil.which("STM32_Programmer_CLI")
     if yol:
-        return Path(yol)
+        return Path(yol), f"PATH'teki yakıcı ({neden})"
     for kok in CLI_ARAMA:
         if not kok.is_dir():
             continue
         for aday in kok.rglob("STM32_Programmer_CLI.exe"):
-            return aday
-    return None
+            return aday, f"{kok} altındaki yakıcı ({neden})"
+    return None, f"yakıcı bulunamadı ({neden}; PATH'te ve {', '.join(str(k) for k in CLI_ARAMA)} altında da yok)"
+
+
+def programmer_cli() -> Path | None:
+    """Kart yazılımı yakıcısı — paketteki `st-flash` (OF1c), yoksa paketteki / PATH'teki / kurulu `STM32_Programmer_CLI.exe` (`yakici_bul`)."""
+    return yakici_bul()[0]
+
+
+def stflash_mi(cli: Path | Yakici) -> bool:
+    """OF1c: yakıcı stlink `st-flash` mı — komut biçimi (`_komut`, `_baglan`, `stlink_sec`) ona göre kurulur. Ad üzerinden: paketteki sabit
+    ad `st-flash.exe`; başka her ikili STM32CubeProgrammer biçimini konuşur (bugünkü davranış)."""
+    return Path(str(cli)).name.lower() in ("st-flash.exe", "st-flash")
+
+
+#: OF1c: st-flash / st-info çıktı imzaları → mevcut akışın dilinde EYLEM söyleyen neden (stlink 1.9.0 kaynağı `src/stlink-lib/usb.c`,
+#: `src/st-flash/flash.c`, `src/stlink-lib/common_flash.c`; Windows çıkış kodu −1 = 4294967295 — bu PC'de gerçek ikiliyle ölçüldü 28-11).
+#: Akış kodları DEĞİŞMEZ (ST-Link seçilemedi / yedek alınamadı / yakıcı hata …); neden sonucun metnine girer. ST-LINK sürücüsü (STSW-LINK009)
+#: kurulu değilse libusb aygıtı açamaz ve st-flash bunu "ST-Link yok" ile AYNI satırla bildirir (usb.c `libusb_open` → atla).
+STFLASH_STLINK_YOK = "ST-Link bulunamadı (USB'ye takılı değil ya da ST-LINK sürücüsü kurulu değil)"
+STFLASH_MESGUL = "ST-Link başka bir program tarafından kullanılıyor"
+STFLASH_PAKET_EKSIK = "yakıcı paketi eksik (çip tanım dosyası yok)"
+STFLASH_DOGRULAMA = "yazma DOĞRULANAMADI (karttan okunan ≠ yazılan)"
+STFLASH_KART_YOK = "karta bağlanılamadı (kart beslemesi / SWD bağlantısı)"
+_STFLASH_IMZALARI = (
+    (STFLASH_STLINK_YOK, ("Couldn't find any ST-Link devices",)),
+    (STFLASH_MESGUL, ("unable to claim",)),
+    (STFLASH_PAKET_EKSIK, ("Can't find any chip description file",)),
+    (STFLASH_DOGRULAMA, ("Verification of flash failed",)),
+    (
+        STFLASH_KART_YOK,
+        (
+            "Failed to enter SWD mode",
+            "Failed to connect to target",
+            "Can not connect to target",
+            "unknown chip id",
+            "Could not find chip id",
+        ),
+    ),
+)
+#: Başarılı yazmanın st-flash'taki kanıtı: yazdıktan sonra KENDİSİ geri okuyup doğrular ve bu satırı basar. Çıkış 0 tek başına kanıt değil.
+STFLASH_YAZILDI = "Flash written and verified"
+
+
+def stflash_nedeni(rc: int, cikti: str, yazma: bool = False) -> str:
+    """OF1c: st-flash sonucunun nedeni (`_STFLASH_IMZALARI`); imza yoksa çıkış koduyla. `yazma`da çıkış 0 + doğrulama satırı yoksa kanıtsız."""
+    for neden, imzalar in _STFLASH_IMZALARI:
+        if any(i in cikti for i in imzalar):
+            return neden
+    if yazma and rc == 0:
+        return f"çıkış 0 ama '{STFLASH_YAZILDI}' satırı YOK — yazma doğrulanmamış sayılır"
+    return f"st-flash hatası (çıkış {rc})"
+
+
+def _neden(cli: Path | Yakici, rc: int, cikti: str, yazma: bool = False) -> str:
+    """Başarısız yakıcı adımının metnine önek: st-flash'ta `[st-flash: <neden>] `; CubeProgrammer'da boş (bugünkü metin AYNEN)."""
+    return f"[st-flash: {stflash_nedeni(rc, cikti, yazma)}] " if stflash_mi(cli) else ""
 
 
 @dataclass(frozen=True)
@@ -172,34 +318,67 @@ class Yakici:
 _STLINK_SN = re.compile(r"ST-?LINK\s+SN\s*:\s*([0-9A-Za-z]+)", re.IGNORECASE)
 
 
+#: OF1c: `st-info --probe` prob bloğundaki seri numarası satırı (stlink 1.9.0 `src/st-info/info.c`: `printf("  serial:     %s\n", …)`).
+_STINFO_SERIAL = re.compile(r"^\s*serial:\s*([0-9A-Za-z]+)\s*$", re.MULTILINE)
+
+
 def _baglan(cli: Path | Yakici) -> list[str]:
-    """T-b: `-c port=SWD [sn=<SN>]` — TEK yer. `Yakici` seçimli akışta sn= HER ZAMAN gider; düz `Path` yalnız seçimsiz eski çağıran
-    (birim testi) içindir — akışlar (`yakma_akisi`, `yedekten_geri_don`) her zaman `stlink_sec`ten geçer."""
+    """T-b: `-c port=SWD [sn=<SN>]` (st-flash'ta `--serial <SN>`) — TEK yer. `Yakici` seçimli akışta SN HER ZAMAN gider; düz `Path` yalnız
+    seçimsiz eski çağıran (birim testi) içindir — akışlar (`yakma_akisi`, `yedekten_geri_don`) her zaman `stlink_sec`ten geçer."""
     sn = getattr(cli, "sn", "")
+    if stflash_mi(cli):
+        return ["--serial", sn] if sn else []
     return ["-c", "port=SWD", f"sn={sn}"] if sn else ["-c", "port=SWD"]
 
 
+def _komut(cli: Path | Yakici, islem: str, dosya: Path | None = None, boyut: int = 0) -> list[str]:
+    """OF1c: yakıcı komutları TEK yerde — `islem` ∈ {oku, yaz, baslat}. STM32CubeProgrammer (tezgâhta doğrulanan biçim): `-c port=SWD sn=…
+    -r <adr> <boy> <dosya>` · `-w <ikili> <adr> -v -rst` · `-rst`. st-flash (1.9.0): `--serial … read <dosya> <adr> <boy>` · `--reset write
+    <ikili> <adr>` (yazdıktan sonra KENDİSİ doğrular) · `reset`. Bootloader'a dokunulmaz: adres her zaman `YAKMA_ADRESI`."""
+    b = _baglan(cli)
+    if stflash_mi(cli):
+        if islem == "oku":
+            return [*b, "read", str(dosya), YAKMA_ADRESI, str(boyut)]
+        if islem == "yaz":
+            return [*b, "--reset", "write", str(dosya), YAKMA_ADRESI]
+        return [*b, "reset"]
+    if islem == "oku":
+        return [*b, "-r", YAKMA_ADRESI, str(boyut), str(dosya)]
+    if islem == "yaz":
+        return [*b, "-w", str(dosya), YAKMA_ADRESI, "-v", "-rst"]
+    return [*b, "-rst"]
+
+
 def stlink_sec(cli: Path, istenen_sn: str | None = None) -> tuple[str | None, str]:
-    """T-b: (sn | None, açıklama) — yakıcının KENDİ listesinden (`-l st-link`; karta yazmaz, hedefe bağlanmaz).
+    """T-b: (sn | None, açıklama) — yakıcının KENDİ listesinden (CubeProgrammer `-l st-link`; st-flash'ta aynı paketteki `st-info --probe`).
 
     Tek prob → onun SN'i · birden çok prob + seçim yok → None (DUR: yanlış karta yazılabilirdi) · `istenen_sn` takılı değil → None ·
-    liste alınamadı / prob yok → None. Karar SN üzerinden; COM portu ile prob eşleşmesi tezgâhta ölçülür (TEZGÂH-2)."""
-    rc, cikti = _kos(cli, ["-l", "st-link"])
+    liste alınamadı / prob yok → None. Karar SN üzerinden; COM portu ile prob eşleşmesi tezgâhta ölçülür (TEZGÂH-2). Dönen SN listedeki
+    biçimiyle AYNEN (st-flash `--serial` eşleşmesi bayt bayt); karşılaştırma büyük / küçük harf duyarsız."""
+    if stflash_mi(cli):
+        rc, cikti = _kos(Path(str(cli)).with_name("st-info.exe"), ["--probe"])
+        desen = _STINFO_SERIAL
+    else:
+        rc, cikti = _kos(cli, ["-l", "st-link"])
+        desen = _STLINK_SN
     if rc != 0:
-        return None, f"ST-Link listesi alınamadı (yakıcı çıkış {rc}): {cikti[-300:]}"
-    sn_ler: list[str] = []
-    for m in _STLINK_SN.finditer(cikti):
-        if m.group(1).upper() not in sn_ler:
-            sn_ler.append(m.group(1).upper())
+        return None, f"ST-Link listesi alınamadı (yakıcı çıkış {rc}): {_neden(cli, rc, cikti)}{cikti[-300:]}"
+    orijinal: dict[str, str] = {}
+    for m in desen.finditer(cikti):
+        orijinal.setdefault(m.group(1).upper(), m.group(1))
+    sn_ler = list(orijinal)
     if not sn_ler:
-        return None, "takılı ST-Link bulunamadı (yakıcının listesi boş) — ST-Link'in USB'ye takılı olduğunu denetleyin"
+        return None, (
+            "takılı ST-Link bulunamadı (yakıcının listesi boş) — ST-Link'in USB'ye takılı olduğunu ve ST-LINK sürücüsünün "
+            "(ST STSW-LINK009) kurulu olduğunu denetleyin"
+        )
     if istenen_sn:
         istenen = istenen_sn.strip().upper()
         if istenen in sn_ler:
-            return istenen, f"ST-Link sn={istenen} seçildi ({len(sn_ler)} prob takılı)"
+            return orijinal[istenen], f"ST-Link sn={istenen} seçildi ({len(sn_ler)} prob takılı)"
         return None, f"istenen ST-Link (sn={istenen}) takılı DEĞİL — takılı olanlar: {', '.join(sn_ler)}"
     if len(sn_ler) == 1:
-        return sn_ler[0], f"tek ST-Link takılı — sn={sn_ler[0]} ile sabitlendi"
+        return orijinal[sn_ler[0]], f"tek ST-Link takılı — sn={sn_ler[0]} ile sabitlendi"
     return None, (
         f"{len(sn_ler)} ST-Link takılı ({', '.join(sn_ler)}) — yanlış karta yazmamak için yakılacak kartın ST-Link'ini "
         "--stlink-sn <SN> ile seçin"
@@ -330,15 +509,17 @@ def _kos(cli: Path, argumanlar: list[str], timeout: float = 300.0) -> tuple[int,
 def yedek_al(cli: Path, hedef: Path, boyut: int) -> tuple[bool, str]:
     """Karttaki MEVCUT firmware'i oku. ⚠️ Alınamazsa YAKILMAZ."""
     hedef.parent.mkdir(parents=True, exist_ok=True)
-    rc, cikti = _kos(cli, [*_baglan(cli), "-r", YAKMA_ADRESI, str(boyut), str(hedef)])
+    rc, cikti = _kos(cli, _komut(cli, "oku", hedef, boyut))
     if rc != 0 or not hedef.is_file() or hedef.stat().st_size == 0:
-        return False, cikti[-600:]
+        return False, _neden(cli, rc, cikti) + cikti[-600:]
     return True, str(hedef)
 
 
 def yak(cli: Path, ikili: Path) -> tuple[bool, str]:
-    rc, cikti = _kos(cli, [*_baglan(cli), "-w", str(ikili), YAKMA_ADRESI, "-v", "-rst"], timeout=600.0)
-    return rc == 0, cikti[-1200:]
+    """Yaz + yakıcının kendi doğrulaması + reset. st-flash'ta başarı = çıkış 0 VE `STFLASH_YAZILDI` satırı (OF1c; sürüm sabit)."""
+    rc, cikti = _kos(cli, _komut(cli, "yaz", ikili), timeout=600.0)
+    tamam = rc == 0 and (not stflash_mi(cli) or STFLASH_YAZILDI in cikti)
+    return tamam, ("" if tamam else _neden(cli, rc, cikti, yazma=True)) + cikti[-1200:]
 
 
 def geri_oku(cli: Path, ikili: Path, hedef: Path) -> tuple[bool, str]:
@@ -347,9 +528,9 @@ def geri_oku(cli: Path, ikili: Path, hedef: Path) -> tuple[bool, str]:
     aynıydı). Okuma `yedek_al` ile AYNI komut biçimi (`-c port=SWD -r <adr> <boy> <dosya>`, tezgâhta doğrulandı)."""
     hedef.parent.mkdir(parents=True, exist_ok=True)
     boyut = ikili.stat().st_size
-    rc, cikti = _kos(cli, [*_baglan(cli), "-r", YAKMA_ADRESI, str(boyut), str(hedef)])
+    rc, cikti = _kos(cli, _komut(cli, "oku", hedef, boyut))
     if rc != 0 or not hedef.is_file():
-        return False, "geri okuma YAPILAMADI: " + cikti[-300:]
+        return False, "geri okuma YAPILAMADI: " + _neden(cli, rc, cikti) + cikti[-300:]
     okunan = hedef.read_bytes()[:boyut]
     beklenen = ikili.read_bytes()
     if okunan == beklenen:
@@ -361,8 +542,8 @@ def geri_oku(cli: Path, ikili: Path, hedef: Path) -> tuple[bool, str]:
 def baslat(cli: Path) -> tuple[bool, str]:
     """TD1-e: geri okumadan SONRA kartı yeniden başlat (`-c port=SWD -rst` — tezgâhta kullanılan komut): SWD bağlantısı çekirdeği
     durdurmuş olabilir; kart açılış satırlarını basar, doğrulama o satırlarla yapılır."""
-    rc, cikti = _kos(cli, [*_baglan(cli), "-rst"])
-    return rc == 0, cikti[-300:]
+    rc, cikti = _kos(cli, _komut(cli, "baslat"))
+    return rc == 0, ("" if rc == 0 else _neden(cli, rc, cikti)) + cikti[-300:]
 
 
 def banner_dogrula(port: str | None = None) -> tuple[bool | None, str, str]:
@@ -460,7 +641,7 @@ def yakma_akisi(
 
     cli = programmer_cli()
     if cli is None:
-        return Sonuc(YAKICI_YOK, "STM32_Programmer_CLI bulunamadı (CubeIDE kurulu mu?)", sha256=ozet, adimlar=adimlar)
+        return Sonuc(YAKICI_YOK, YAKICI_YOK_METNI, sha256=ozet, adimlar=adimlar)
     adimlar.append(f"yakıcı: {cli}")
     sn, sn_bilgi = stlink_sec(cli, stlink_sn)
     adimlar.append(f"ST-Link: {sn_bilgi}")
@@ -631,9 +812,7 @@ def yedekten_geri_don(
         return Sonuc(DONANIM_MESGUL, aciklama, yedek=str(yedek), adimlar=adimlar)
     cli = programmer_cli()
     if cli is None:
-        return Sonuc(
-            YAKICI_YOK, "STM32_Programmer_CLI bulunamadı (CubeIDE kurulu mu?)", yedek=str(yedek), adimlar=adimlar
-        )
+        return Sonuc(YAKICI_YOK, YAKICI_YOK_METNI, yedek=str(yedek), adimlar=adimlar)
     sn, sn_bilgi = stlink_sec(cli, stlink_sn)
     adimlar.append(f"ST-Link: {sn_bilgi}")
     if sn is None:

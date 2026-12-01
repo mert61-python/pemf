@@ -69,6 +69,9 @@ void pemf_host_disable_irq(void) {
 /* ---- HAL taklidi (davranış: stub/main.h başlığı) ---- */
 HAL_StatusTypeDef HAL_Init(void) { return HAL_OK; }
 uint32_t HAL_GetTick(void) { return (uint32_t)(g_tick / 50ULL); } /* 50 kHz tick → ms */
+uint32_t HAL_GetUIDw0(void) { return 0x0039002AU; } /* OF1b: banner UID'i (ISR kanıtlarının konusu değil) */
+uint32_t HAL_GetUIDw1(void) { return 0x3436510AU; }
+uint32_t HAL_GetUIDw2(void) { return 0x33363538U; }
 HAL_StatusTypeDef HAL_UART_Init(UART_HandleTypeDef *h) { h->gState = HAL_UART_STATE_READY; h->RxState = HAL_UART_STATE_READY; return HAL_OK; }
 HAL_StatusTypeDef HAL_UART_Transmit(UART_HandleTypeDef *h, const uint8_t *p, uint16_t n, uint32_t t) { (void)h; (void)p; (void)n; (void)t; return HAL_OK; }
 HAL_StatusTypeDef HAL_UART_Transmit_IT(UART_HandleTypeDef *h, const uint8_t *p, uint16_t n) { (void)h; (void)p; (void)n; return HAL_OK; }

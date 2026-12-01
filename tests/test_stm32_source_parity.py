@@ -478,4 +478,5 @@ def test_KRITIK_TD1_banner_paket_boyunu_SIZEOFtan_basar(fw_src):
     m = re.search(r'"(-> STM_READY: DDS v[^"]*)"', fw_src)
     assert m and "proto=%u pkt=%u" in m.group(1), m and m.group(1)
     assert not re.search(r"pkt=1[0-9]{2}", m.group(1)), "paket boyu banner dizesine ELLE yazılmış"
-    assert re.search(r"\(unsigned\)PEMF_PROTOKOL_REV,\s*\(unsigned\)BINARY_PKT_SIZE\)", fw_src), "banner argümanları"
+    # OF1b (DDS v2.7): pkt'den SONRA kartın UID sözcükleri gelir (`, (unsigned long)HAL_GetUIDw0()…`) → BINARY_PKT_SIZE'tan sonra `,` ya da `)`
+    assert re.search(r"\(unsigned\)PEMF_PROTOKOL_REV,\s*\(unsigned\)BINARY_PKT_SIZE[,)]", fw_src), "banner argümanları"

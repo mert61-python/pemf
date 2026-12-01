@@ -1,0 +1,41 @@
+{
+ "_aciklama": "OF1c (istem 64) · Y347 — AÇIK LİSANSLI kart yazılımı yakıcısının SABİT dosya listesi: stlink-org stlink `st-flash` (BSD-3-Clause) + `st-info` (ST-Link'leri seri numarasıyla listeler, T-b). Kaynak: projenin resmî Windows x64 sürüm eseri (GitHub releases, aşağıda `kaynak`; SHA-256 GitHub'ın yayımladığı özetle AYNI, 28-11 ölçüldü). En küçük çalışan küme: iki exe (libusb 1.0.30 içlerinde STATİK — yalnız Windows sistem DLL'lerini içe aktarırlar) + kartın çip tanımı (`share/stlink/config/chips/F42x_F43x.chip`, NUCLEO-F429ZI chip_id 0x419; st-flash onu `bin/../share/stlink/config/chips` altında arar) + BSD-3 lisans metni (`doc/LICENSE-stlink.md` = depodaki `build_tools/stlink_LICENSE.md`, LF). İkililer DEPOYA KONMAZ: `python build_tools/stlink_paket.py hazirla <resmî zip>` zip'in SHA-256'sını doğrulayıp depo dışı `release_assets/stlink/`'e açar; make_base_zip base-deps katmanına `PEMF_Backend/tools/stlink/` olarak koyar; ürün `utils.stm_yakma.paketteki_stflash` HER dosyayı bu listeyle doğrular. Sürüm değişince: yeni resmî zip + bu listenin `kaynak` ve `dosyalar` alanları birlikte güncellenir, `tezgah_dogrulamasi` yeniden false olur.",
+ "surum": "1.9.0",
+ "kaynak": {
+  "url": "https://github.com/stlink-org/stlink/releases/download/v1.9.0/stlink-1.9.0-x86_64-w64-mingw32.zip",
+  "sha256": "655d952a523a5d7730a3309920c320b23c8a7770fda55065764b55028a465d0c",
+  "boyut": 3480802,
+  "ust_dizin": "stlink-1.9.0-x86_64-w64-mingw32/",
+  "yayin": "v1.9.0 · 2026-10-04 · https://github.com/stlink-org/stlink/releases/tag/v1.9.0",
+  "kaynak_kodu": "https://github.com/stlink-org/stlink/archive/refs/tags/v1.9.0.tar.gz"
+ },
+ "lisans": "BSD-3-Clause (stlink-org) · libusb 1.0.30 LGPL-2.1-or-later (st-flash.exe / st-info.exe içinde statik; kaynak teklifi THIRD_PARTY_LICENSES.md LGPL bölümünde)",
+ "yeniden_dagitim": {
+  "izin": true,
+  "neden": "BSD-3-Clause ikili yeniden dağıtıma izin verir (telif bildirimi + koşullar + feragat belgede: doc/LICENSE-stlink.md + THIRD_PARTY_LICENSES.md). İçindeki statik libusb LGPL-2.1: st-flash'ın ve libusb'nin tam kaynağı açık (bağlantılar + yazılı kaynak teklifi) → kullanıcı değiştirilmiş libusb ile yeniden derleyebilir (LGPL-2.1 §6).",
+  "kanit": "LICENSE.md (stlink v1.9.0 etiketi) · libusb sürümü ikilideki libusb_version yapısından (1.0.30.12037) + cmake/modules/Findlibusb.cmake GIT_TAG v1.0.30 · DENETIM\\OTO-FIRMWARE.md OF1c a"
+ },
+ "tezgah_dogrulamasi": {
+  "dogrulandi": false,
+  "neden": "Y347 (sahip 28-11): st-flash tezgâhta (istem 64 OF2 — NUCLEO-F429ZI / ST-LINK V2-1, LattePanda) doğrulanırsa yayın paketine o girer. Doğrulanmadan make_base_zip onu YALNIZ iç test derlemesine (PEMF_STLINK_IC_TEST=1) koyar ve kart tutarlılık kapısı o paketi DURDURUR.",
+  "nasil_acilir": "OF2 3 / 6. adımlar paketteki st-flash ile geçince: dogrulandi true + tarih + kanıt dosyası (rapor satırı)"
+ },
+ "dosyalar": {
+  "bin/st-flash.exe": {
+   "sha256": "71f00a9413d0c4f31dc872949e468bf967c46675d2e82a6c1e6df81ebf9cf08c",
+   "boyut": 1333572
+  },
+  "bin/st-info.exe": {
+   "sha256": "e4badb37ff46441d8f7033553292cb779333f0af5d0dfc8b312aff3b464af642",
+   "boyut": 1316218
+  },
+  "doc/LICENSE-stlink.md": {
+   "sha256": "8229fe262a5d71a98c97f5fbd05123f66b998c3d1bed020b1a7e10df90a4736b",
+   "boyut": 1518
+  },
+  "share/stlink/config/chips/F42x_F43x.chip": {
+   "sha256": "2999059fcd0ca532cae2883367d3515620db431ea13e1d113a391bfa3cbeab57",
+   "boyut": 397
+  }
+ }
+}

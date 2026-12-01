@@ -54,7 +54,9 @@
     "ayrintiGoster": "Technical details (in Turkish, for support)",
     "ayrintiGosterEtiketi": "Show technical details (in Turkish, for support)",
     "k1Yedek": "The device board's firmware is incompatible with this app version — the coils will not run. Call technical support (code: FW-PAKET).",
-    "k2Yedek": "The device board could not be verified. Press the BLACK reset button on the board once (not the blue one)."
+    "k2Yedek": "The device board could not be verified. Press the BLACK reset button on the board once (not the blue one).",
+    "stlinkYok": "The device board's firmware needs an update, but the board could not be reached (no ST-Link found, or its driver is not installed). Check the board's USB cable and reopen the app; if the problem persists, call technical support (code: FW-STLINK).",
+    "yakiciYok": "The device board's firmware needs an update, but the firmware programmer was not found. Update or reinstall the app; if that does not help, install ST's STM32CubeProgrammer from st.com and reopen the app; if the problem persists, call technical support (code: FW-YAKICI)."
   },
   "teardown": {
     "belirsizGovde": "No STM connection — the state of the coils is UNKNOWN (they may be running). {{eylem}} removes all stop controls from the screen.\n\nIf you continue, EMERGENCY STOP will be sent FIRST.",

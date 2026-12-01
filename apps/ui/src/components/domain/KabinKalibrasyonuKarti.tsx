@@ -7,6 +7,8 @@
  * çapraz) sol / ön cama uzaklığı → Konumu ekle → plakayı öbür yana koy, tekrarla → lens konumu → Hesapla → Kaydet (lens uyarısı AÇIK
  * onay ister). "Doğrula": plaka başka yerde, ≥ 1 köşe → plaka MERKEZİ farkı. Numune tabanı (altlık) ve "kalibre etmeden devam"
  * (kamera ~≤ 2 cm oynadıysa) aynı kartta. Bütün kurallar / eşikler / nedenler arka uçtan (`/api/ai/pro/kalibrasyon/*`).
+ * KK1 (istem 65): lens kutuları SON kalibrasyonda ölçülen değerlerle dolu gelir ("son kalibrasyondan" etiketi; İ2 — plaka köşeleri DOLU
+ * GELMEZ) · kalibrasyonu başka bilgisayara taşıma (dışa / içe aktarma) + kabin kimliği `KabinKalibrasyonPaketi` bölümünde.
  */
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Image, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -15,6 +17,11 @@ import { Crosshair } from "lucide-react-native";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
 import { AI_TIMEOUT_MS, apiGet, apiPost, KAMERA_TIMEOUT_MS } from "@/services/apiClient";
 import { ondalikMetni } from "@/i18n/dil";
+import {
+  KabinKalibrasyonPaketi,
+  type AlanKalibrasyonuDurumu,
+  type KabinKimligiDurumu,
+} from "@/components/domain/KabinKalibrasyonPaketi";
 
 type Kip = "kalibrasyon" | "dogrulama";
 interface Kare {
@@ -43,6 +50,9 @@ interface Durum {
   kameraAdi?: string | null;
   kameraVidPid?: string | null;
   olculenLensTabanCm?: number | null;
+  olculenLensCm?: { sol: number; on: number; taban: number } | null;
+  alanKalibrasyonu?: AlanKalibrasyonuDurumu | null;
+  kabinKimligi?: KabinKimligiDurumu | null;
   gorusAlani?: { on: number | null; arka: number | null; sol: number | null; sag: number | null } | null;
   sahneDenetimi?: boolean;
   eski?: boolean;
@@ -98,10 +108,17 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
   const [genislik, setGenislik] = useState(0);
   const [fantom, setFantom] = useState({ kalinlik: "", derinlik: "", boy: "", en: "" });
   const [tabanUzaklik, setTabanUzaklik] = useState("");
+  // KK1 f (İ2): son kalibrasyonda ÖLÇÜLEN lens (dile göre ondalık) — kutular boşsa bununla dolar; eşitken "son kalibrasyondan" etiketi
+  const [lensSon, setLensSon] = useState<{ sol: string; on: string; taban: string } | null>(null);
 
-  const yukle = useCallback(async () => {
-    const d = await apiGet<Durum | null>("/ai/pro/kalibrasyon", null, { silent: true });
+  const durumUygula = useCallback((d: Durum | null) => {
     setDurum(d);
+    const ol = d?.olculenLensCm;
+    if (ol) {
+      const o = { sol: ondalikMetni(ol.sol, 1), on: ondalikMetni(ol.on, 1), taban: ondalikMetni(ol.taban, 1) };
+      setLensSon(o);
+      setLens((p) => (p.sol || p.on || p.taban ? p : o)); // kullanıcının yazdığı EZİLMEZ
+    }
     if (d?.fantom) {
       setFantom((f) => ({
         kalinlik: f.kalinlik || (d.fantom?.kalinlikCm != null ? String(d.fantom.kalinlikCm) : ""),
@@ -115,6 +132,10 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
       setTabanUzaklik((s) => s || String(Math.round((d.olculenLensTabanCm! - yuk) * 10) / 10));
     }
   }, []);
+
+  const yukle = useCallback(async () => {
+    durumUygula(await apiGet<Durum | null>("/ai/pro/kalibrasyon", null, { silent: true }));
+  }, [durumUygula]);
 
   useEffect(() => {
     void yukle();
@@ -488,6 +509,11 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
               />
             ))}
           </View>
+          {lensSon && lens.sol === lensSon.sol && lens.on === lensSon.on && lens.taban === lensSon.taban ? (
+            <Text style={styles.not} testID="kabin-kalibrasyonu-lens-son">
+              {t("ai.kalibrasyon.lensSonKalibrasyondan")}
+            </Text>
+          ) : null}
           <View style={styles.satir}>
             <Text style={styles.not}>{t("ai.kalibrasyon.plakaYuksekligi")}</Text>
             <TextInput
@@ -688,6 +714,13 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
           </TouchableOpacity>
         </View>
       ) : null}
+
+      <KabinKalibrasyonPaketi
+        alan={durum?.alanKalibrasyonu}
+        kimlik={durum?.kabinKimligi}
+        kilitli={kilitli}
+        onDurum={(d) => durumUygula(d as Durum)}
+      />
 
       {mesaj ? (
         <Text style={styles.durum} testID="kabin-kalibrasyonu-mesaj">

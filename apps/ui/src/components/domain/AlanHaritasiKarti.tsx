@@ -6,29 +6,34 @@
  * - Varsayılan KAPALI; açılınca abone olur (`useAlanHaritasi`), kapanınca / ekrandan çıkınca abonelik biter (sunucu hesabı durur).
  * - Katman: taban (plaka yüksekliği, varsayılan) · orta · tavan. Renk ölçeği BÜTÜN hacmin en yükseğine göre (katmanlar karşılaştırılabilir).
  * - Dokunuş / tıklamayla nokta değeri; en yüksek değer + yeri; "Model tahmini, ölçüm değil" etiketi HER ZAMAN görünür.
- * - Sensör (MLX) ölçümü varsa değeri yazılır — sensörün kabindeki yeri üründe tanımlı OLMADIĞI için haritaya işlenmez.
+ * - KK1 g (istem 65, YG2 B11): Y308 sensör konumu girildiyse haritada sensör İŞARETİ (en yakın kesit; "Sensör" kesit düğmesi) + o
+ *   noktadaki MODEL değeri + MLX ölçümü + fark % (ölçüm yoksa yalnız model). Konum yoksa eylem metni ("Kabin sensörü › Sensör konumu").
  * - YALNIZ GÖSTERİM: hiçbir sürüş kararı bu karttan alınmaz; ACİL DURDUR ve kontrol akışı bu karttan ETKİLENMEZ (kart sekme içeriğinin
  *   ALTINDA durur, ACİL DURDUR düğmesinin yeri değişmez).
  */
 import { useMemo, useState } from "react";
 import { StyleSheet, Switch, Text, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
-import Svg, { Rect } from "react-native-svg";
+import Svg, { Circle, Rect } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
 import { useLiveData } from "@/context/LiveDataContext";
 import { useAlanHaritasi } from "@/hooks/useAlanHaritasi";
+import { ondalikMetni } from "@/i18n/dil";
 import {
   KATMANLAR,
+  farkYuzde,
   haritayiCoz,
   katmanIndeksi,
   kesit,
   kesitEnBuyuk,
   mTBicimle,
   renk,
+  sensorYeri,
   type AlanHaritasiVerisi,
   type Katman,
   type KesitHucresi,
+  type SensorVerisi,
 } from "@/services/alanHaritasi";
 import { alanGosterilebilir } from "@/utils/olculenAlan";
 import { stmBobiniMi } from "@/services/bobinGorunurlugu";
@@ -104,10 +109,15 @@ export function AlanHaritasiKarti() {
           <Text style={styles.model} testID="alan-haritasi-model-tahmini">
             {t("kontrol.alanHaritasi.modelTahmini")}
           </Text>
-          <Govde veri={veri} />
-          {mlx !== null && (
+          <Govde veri={veri} mlx={mlx} />
+          {!veri?.sensor && mlx !== null && (
             <Text style={styles.foot} testID="alan-haritasi-mlx">
               {t("kontrol.alanHaritasi.mlx", { deger: mTBicimle(mlx) })}
+            </Text>
+          )}
+          {!veri?.sensor && mlx === null && veri?.durum === "tamam" && (
+            <Text style={styles.foot} testID="alan-haritasi-sensor-yok">
+              {t("kontrol.alanHaritasi.sensor.konumYok")}
             </Text>
           )}
         </>
@@ -116,13 +126,26 @@ export function AlanHaritasiKarti() {
   );
 }
 
-function Govde({ veri }: { veri: AlanHaritasiVerisi | null }) {
+/** KK1 g: sensör satırı — konum (cm) + model / ölçüm / fark %; konumu haritaya çevrilemiyorsa eylem söyler. */
+function sensorMetni(t: TFunction, s: SensorVerisi, mlx: number | null): string {
+  const konum = (s.konumCm ?? []).map((v) => ondalikMetni(v, 1)).join(" / ") || "—";
+  if (!s.konumMm) return t("kontrol.alanHaritasi.sensor.yerlesemedi");
+  if (s.mT === null || s.mT === undefined) return t("kontrol.alanHaritasi.sensor.tabloDisi", { konum });
+  const model = mTBicimle(s.mT);
+  if (mlx === null) return t("kontrol.alanHaritasi.sensor.yalnizModel", { konum, model });
+  const f = farkYuzde(mlx, s.mT);
+  return t("kontrol.alanHaritasi.sensor.karsilastirma", { konum, model, olcum: mTBicimle(mlx), fark: f === null ? "—" : ondalikMetni(f, 1) });
+}
+
+function Govde({ veri, mlx }: { veri: AlanHaritasiVerisi | null; mlx: number | null }) {
   const { t } = useTranslation();
-  const [katman, setKatman] = useState<Katman>("taban");
+  const [katman, setKatman] = useState<Katman | "sensor">("taban");
   const [secili, setSecili] = useState<{ satir: number; sutun: number } | null>(null);
   const [genislik, setGenislik] = useState(0);
   const harita = useMemo(() => haritayiCoz(veri), [veri]);
-  const iy = harita ? katmanIndeksi(harita, katman) : 0;
+  const sKonum = veri?.sensor?.konumMm;
+  const yer = useMemo(() => (harita ? sensorYeri(harita, sKonum) : null), [harita, sKonum]);
+  const iy = !harita ? 0 : katman === "sensor" ? (yer ? yer.iy : 0) : katmanIndeksi(harita, katman);
   const satirlar = useMemo(() => (harita ? kesit(harita, iy) : []), [harita, iy]);
 
   if (!veri) return <Text style={styles.foot}>{t("kontrol.alanHaritasi.bekleniyor")}</Text>;
@@ -144,7 +167,7 @@ function Govde({ veri }: { veri: AlanHaritasiVerisi | null }) {
   return (
     <View style={styles.govde}>
       <View style={styles.katmanlar}>
-        {KATMANLAR.map((k) => (
+        {[...KATMANLAR, ...(yer ? (["sensor"] as const) : [])].map((k) => (
           <TouchableOpacity
             key={k}
             style={[styles.chip, katman === k && styles.chipAktif]}
@@ -156,7 +179,9 @@ function Govde({ veri }: { veri: AlanHaritasiVerisi | null }) {
             accessibilityState={{ selected: katman === k }}
             testID={`alan-katman-${k}`}
           >
-            <Text style={[styles.chipText, katman === k && styles.chipTextAktif]}>{katmanEtiketi(t, k)}</Text>
+            <Text style={[styles.chipText, katman === k && styles.chipTextAktif]}>
+              {k === "sensor" ? t("kontrol.alanHaritasi.katman.sensor") : katmanEtiketi(t, k)}
+            </Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -191,6 +216,18 @@ function Govde({ veri }: { veri: AlanHaritasiVerisi | null }) {
                   />
                 )),
               )}
+              {yer && yer.iy === iy ? (
+                <Circle
+                  cx={(yer.sutun + 0.5) * hucre}
+                  cy={(yer.satir + 0.5) * hucre}
+                  r={Math.max(4, hucre * 0.3)}
+                  fill="none"
+                  stroke={colors.white}
+                  strokeWidth={3}
+                  accessibilityLabel={t("kontrol.alanHaritasi.sensor.isaret")}
+                  testID="alan-haritasi-sensor-isaret"
+                />
+              ) : null}
             </Svg>
           )}
         </View>
@@ -228,6 +265,16 @@ function Govde({ veri }: { veri: AlanHaritasiVerisi | null }) {
             ? t("kontrol.alanHaritasi.noktaYok", { x: Math.round(sec.x), z: Math.round(sec.z) })
             : t("kontrol.alanHaritasi.nokta", { x: Math.round(sec.x), z: Math.round(sec.z), deger: mTBicimle(sec.mT) })}
       </Text>
+      {veri.sensor ? (
+        <Text style={styles.deger} testID="alan-haritasi-sensor">
+          {sensorMetni(t, veri.sensor, mlx)}
+        </Text>
+      ) : null}
+      {yer && yer.iy !== iy ? (
+        <Text style={styles.foot} testID="alan-haritasi-sensor-kesit">
+          {t("kontrol.alanHaritasi.sensor.baskaKesitte")}
+        </Text>
+      ) : null}
       {(veri.uyarilar ?? []).map((u) => {
         const m = uyariMetni(t, u);
         return m === null ? null : (

@@ -40,6 +40,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import sys
 import threading
 import time
 import urllib.error
@@ -77,7 +78,57 @@ _durum: dict = {
     # LN L1 · Y82 (yalnız-ek): açılışta bulunan "yarım yakma" kaydının akıbeti — None (kayıt yok) ya da
     # {"sonuc": "tamamlanmis" | "geri_donuldu" | "elle" | "basarisiz", "ayrinti": "…"}.
     "yarimYakma": None,
+    # OF1 d · Y321 (yalnız-ek): otomatik kart yazımı neden açık / kapalı — None (denetim yok) ya da `otomatik_yakma()` nedeni.
+    "otomatikYakma": None,
 }
+
+# ══════════════════════════════════════════════════════════════════════════════
+# OTOMATİK YAZIM BAYRAĞI — OF1 d · Y321 (sahip 25-11; Y1 DEĞİŞTİ)
+# ══════════════════════════════════════════════════════════════════════════════
+#: Kill-switch / açma değişkeni. Sahada yeniden derlemeden kapatılabilir: açık `0` (ya da '1' dışında HER açık değer) yazmaz.
+BAYRAK = "PEMF_FW_AUTO_UPDATE"
+#: Launcher backend'i HER ZAMAN bu değişkenle başlatır (`launcher/core/src/install.rs::ENV_LAUNCHER_VERSION`; `sync_worker` aynı işaret).
+LAUNCHER_ISARETI = "PEMF_LAUNCHER_VERSION"
+#: `otomatik_yakma()` nedenleri (`/api/health` → `firmwareGuncelleme.otomatikYakma`).
+OY_ACIK, OY_KAPALI, OY_VARSAYILAN_ACIK, OY_VARSAYILAN_KAPALI = "acik", "kapali", "varsayilan_acik", "varsayilan_kapali"
+
+
+def kurulu_urun_mu() -> bool:
+    """Y321: KURULU ürün = donmuş (PyInstaller) EXE **ve** launcher çocuğu. Kaynaktan koşu / klon / test / tezgâh betikleri (Y2) ikisini
+    birden taşımaz — donmuş EXE'nin elle (tezgâhta) başlatılması da launcher çocuğu değildir."""
+    return bool(getattr(sys, "frozen", False)) and bool((os.environ.get(LAUNCHER_ISARETI) or "").strip())
+
+
+def otomatik_yakma() -> tuple[bool, str]:
+    """(açık mı, neden) — otomatik kart yazımının TEK karar yeri (`backend_service` açılışı + gerekçeler).
+
+    Açık değer her yerde kazanır: yalnız `'1'` (boşluk kırpılır) açar; `'0'` kill-switch ve başka HER açık değer (`''`, `'false'`,
+    `'true'` …) kapatır. Değişken TANIMSIZSA kurulu üründe AÇIK (Y321), kaynakta KAPALI (Y2)."""
+    ham = os.environ.get(BAYRAK)
+    if ham is not None:
+        return (True, OY_ACIK) if ham.strip() == "1" else (False, OY_KAPALI)
+    if kurulu_urun_mu():
+        return True, OY_VARSAYILAN_ACIK
+    return False, OY_VARSAYILAN_KAPALI
+
+
+def _kapali_nedeni(neden: str) -> str:
+    """Kapalı otomatik yazımın insan-okur nedeni (gerekçe / yarım yakma ayrıntısı); nasıl açılacağını da söyler."""
+    if neden == OY_KAPALI:
+        return (
+            f"otomatik yakma KAPALI ({BAYRAK}='{os.environ.get(BAYRAK, '')}' — kill-switch; yalnız {BAYRAK}=1 ya da kurulu üründe "
+            "değişken tanımsızken yazar)"
+        )
+    return (
+        f"otomatik yakma KAPALI (kaynaktan / test / tezgâh koşusu — Y2; kurulu üründe değişken tanımsızken AÇIK (Y321), burada "
+        f"yalnız {BAYRAK}=1 açar)"
+    )
+
+
+def _uygulanmama_nedeni() -> str:
+    """`uygula=False` ile çağrılan denetimin nedeni: bayrak kapalıysa onun nedeni; bayrak açıkken çağıran yalnız ölçüm istemiştir."""
+    acik, neden = otomatik_yakma()
+    return "bu denetim YALNIZ ÖLÇÜM (yazma istenmedi)" if acik else _kapali_nedeni(neden)
 
 
 def _yakiliyor_mu() -> bool:
@@ -374,7 +425,11 @@ def acilis_denetimi(
     `yedekOlcum` ile launcher'a söyler; karar dalları AYNEN.
     """
     # LN L1 · Y82: önceki süreçte YARIDA KALAN yakma (kayıt duruyor) — ağdan ÖNCE, planlamadan ÖNCE ele alınır.
-    _durum_yaz(yarimYakma=_yarim_yakmayi_ele_al(firmware_surum, stm_bagli, uygula, banner_kaynagi))
+    # OF1 d · Y321: `otomatikYakma` = bayrağın NEDENİ (açık değer / kurulu ürün varsayılanı) — `uygula`'yı çağıran (`backend_service`) verir.
+    _durum_yaz(
+        yarimYakma=_yarim_yakmayi_ele_al(firmware_surum, stm_bagli, uygula, banner_kaynagi),
+        otomatikYakma=otomatik_yakma()[1],
+    )
     client = um.get_current_version()
     manifest = manifest_oku()
     if manifest is None:
@@ -438,7 +493,8 @@ def acilis_denetimi(
     # yapılan ölçümde (D1.121 yedeği, Y76) gerekçe "firmware sürümü ayrıştırılamadı: ''" diyordu — asıl sebep kartın bağlı
     # olmaması.
     if plan.eylem == su.FIRMWARE_GUNCELLE and not uygula:
-        gerekce += " — otomatik yakma KAPALI (Y1: yalnız açık PEMF_FW_AUTO_UPDATE=1 yakar): yalnız ölçüldü, kart DEĞİŞTİRİLMEDİ"
+        # OF1 d · Y321: neden yeni varsayılanla — kill-switch ile kaynak varsayılanı ayrı, ikisi de nasıl açılacağını söyler.
+        gerekce += f" — {_uygulanmama_nedeni()}: yalnız ölçüldü, kart DEĞİŞTİRİLMEDİ"
     if not stm_bagli:
         gerekce = f"STM bağlı değil (kart sürümü okunamadı) — {gerekce}"
     _durum_yaz(
@@ -467,7 +523,31 @@ def acilis_denetimi(
         logger.error("donanım güncellemesi ATLANDI (Y80): %s", hata)
         return _durum_yaz(uygulandi=False, hata=hata)
 
+    # OF1 e(i) · Y321 + Y16: yakıcı YOKSA "ileri gidilemez" KESİN değil (paket onarılınca / CubeProgrammer kurulunca gidilir) → BEKLE +
+    # ekranda EYLEM (`kartGuncelleme` FW-YAKICI); ikili İNDİRİLMEZ, launcher'a geri alma sinyali VERİLMEZ (döngü yok).
+    from utils import stm_yakma as sy
+
+    if sy.programmer_cli() is None:
+        _yol, bilgi = sy.yakici_bul()
+        hata = f"[{sy.YAKICI_YOK}] {sy.YAKICI_YOK_METNI} ({bilgi})"
+        logger.error("donanım güncellemesi BEKLİYOR — %s", hata)
+        _kart_guncelleme_bildir(KG_YAKICI, f"kart yazılımı yakıcısı bulunamadı — {bilgi}")
+        return _durum_yaz(eylem=su.BEKLE, uygulandi=False, hata=hata)
     return _firmware_uygula(girdi, plan, banner_kaynagi)
+
+
+#: OF1 e(i): ekrandaki kart bandının kodları (`live_state.KART_GUNCELLEME_KODLARI`; metin arayüz kataloğunda `guvenlik.stmUyum.*`).
+KG_YAKICI, KG_STLINK = "FW-YAKICI", "FW-STLINK"
+
+
+def _kart_guncelleme_bildir(kod: str | None, ayrinti: str) -> None:
+    """Canlı duruma yaz (WS `kart_guncelleme`); `None` bandı kaldırır. Görünürlüktür — yazılamazsa açılış / yakma akışı DÜŞMEZ."""
+    try:
+        from servers import live_state
+
+        live_state.kart_guncelleme_yaz({"kod": kod, "ayrinti": ayrinti})
+    except Exception:  # noqa: BLE001 — bant hatası akışı kesmez (yalnız günlük)
+        logger.warning("kart güncelleme bandı canlı duruma yazılamadı", exc_info=True)
 
 
 def _ayni_sha_denendi_mi(girdi: dict) -> dict | None:
@@ -506,7 +586,7 @@ def _yarim_yakmayi_ele_al(firmware_surum: str, stm_bagli: bool, uygula: bool, ba
             "ayrinti": f"önceki yakma yarıda kalmış görünüyordu; kart hedef sürümü ({hedef}) bildiriyor",
         }
     if not stm_bagli or not uygula:
-        neden = "STM bağlı değil (Y76: bu kipte asla yakılmaz)" if not stm_bagli else "otomatik yakma KAPALI (Y1)"
+        neden = "STM bağlı değil (Y76: bu kipte asla yakılmaz)" if not stm_bagli else _uygulanmama_nedeni()
         ayrinti = (
             f"önceki firmware yakması YARIDA KALDI (hedef {hedef or '?'}, kayıt {_zaman_kaydi(kayit)}); otomatik geri dönüş YAPILMADI — "
             f"{neden}. ST-Link ile ELLE kurtarın: yedek {yedek or '(yok)'} → 0x08000000"
@@ -559,8 +639,10 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None) -> dict:
     from utils.stm_yakma import (
         DOGRULANAMADI_GERI_DONULDU,
         GERI_OKUMA_TUTMADI,
+        STLINK_SECILEMEDI,
         TAMAM,
         UYUMSUZ_GERI_DONULDU,
+        YAKICI_YOK,
         YAZMADAN_ONCE_KODLARI,
         yakma_akisi,
     )
@@ -643,6 +725,7 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None) -> dict:
         # YENİDEN yakıyordu (ölçüldü — inceleme raporu, Kapsam 1).
         if hedefe_ulasti:
             logger.info("donanım güncellemesi TAMAM → %s (kart yakmadan sonra %s bildirdi)", plan.hedef_surum, kart)
+            _kart_guncelleme_bildir(None, "")  # OF1 e(i): yakıcı / ST-Link bandı (bu süreçte çıktıysa) kalkar
             return _durum_yaz(uygulandi=True, hata="", firmwareSurum=kart)
         hata = (
             f"yakıldı ama kart hedef sürümü bildirmedi: kart {kart or '(sürüm ayrıştırılamadı)'}, hedef "
@@ -651,6 +734,12 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None) -> dict:
         )
         logger.error("donanım güncellemesi DOĞRULANAMADI: %s", hata)
         return _durum_yaz(uygulandi=False, hata=hata, firmwareSurum=kart)
+    if sonuc.kod in (STLINK_SECILEMEDI, YAKICI_YOK):
+        # OF1 e(i): karta DOKUNULMADI ve ileri gidilemez KESİN değil (kablo / sürücü / yakıcı onarılınca gidilir) → BEKLE + ekranda
+        # eylem; geri alma sinyali VERİLMEZ (`istemciGeriAlinmali` yukarıda bayrak açıkken zaten False).
+        _kart_guncelleme_bildir(KG_STLINK if sonuc.kod == STLINK_SECILEMEDI else KG_YAKICI, sonuc.ozet)
+        logger.error("donanım güncellemesi BEKLİYOR (kod %s): %s", sonuc.kod, sonuc.ozet)
+        return _durum_yaz(eylem=su.BEKLE, uygulandi=False, hata=f"[{sonuc.kod}] {sonuc.ozet}")
     logger.warning("donanım güncellemesi BAŞARISIZ (kod %s): %s", sonuc.kod, sonuc.ozet)
     return _durum_yaz(uygulandi=False, hata=f"[{sonuc.kod}] {sonuc.ozet}")
 

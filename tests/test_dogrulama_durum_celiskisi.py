@@ -188,8 +188,6 @@ def test_KARSIT_KANIT_karma_durum_YANLIS_ALARM_vermiyor():
 # faz tablosu "Faz 3 ✅ BİTTİ"; `docs/README.md:32` "Faz 3-4 açık"; Faz 3 açılış denetimi `backend_service.py` — varsayılan KAPALI (Y1).
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
-import ast as _ast
-
 _KAPANAN_BELGELER = ("docs/acik-isler-2026-09-12.md", "docs/VERIFICATION.md", "firmware/README.md")
 _KAPANAN_KONULAR = {
     "onnx/torch yükseltmesi (Ö.4-Y3)": re.compile(
@@ -218,23 +216,25 @@ def test_KRITIK_D6_39_kapanan_isler_ACIK_is_gibi_durmaz():
     )
 
 
-def _fw_oto_varsayilan() -> str:
-    """`backend_service.py`deki `PEMF_FW_AUTO_UPDATE` varsayılanı — AST'den (sabit kopya DEĞİL; Y1 değişirse belge de değişmeli)."""
-    agac = _ast.parse((KOK / "apps" / "backend" / "backend_service.py").read_text(encoding="utf-8"))
-    degerler = {
-        d.args[1].value
-        for d in _ast.walk(agac)
-        if isinstance(d, _ast.Call)
-        and len(d.args) == 2
-        and isinstance(d.args[0], _ast.Constant)
-        and d.args[0].value == "PEMF_FW_AUTO_UPDATE"
-        and isinstance(d.args[1], _ast.Constant)
-    }
-    assert len(degerler) == 1, f"PEMF_FW_AUTO_UPDATE varsayılanı tek olmalı: {degerler}"
-    return degerler.pop()
+def _fw_oto_varsayilan(monkeypatch) -> tuple[str, str]:
+    """(kurulu ürün, kaynak) — `PEMF_FW_AUTO_UPDATE` TANIMSIZKEN otomatik yakma kararı DAVRANIŞTAN ('1' açık / '0' kapalı). OF1 d · Y321:
+    tek karar yeri `firmware_manager.otomatik_yakma` (kurulu ürün = donmuş EXE + launcher çocuğu); eskiden `backend_service.py`'deki TEK
+    `os.environ.get(..., "<varsayılan>")` AST'si okunurdu — varsayılan artık ortama bağlı (sabit kopya DEĞİL; karar değişirse belge de)."""
+    import sys
+
+    from servers import firmware_manager as fm
+
+    monkeypatch.delenv(fm.BAYRAK, raising=False)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setenv(fm.LAUNCHER_ISARETI, "1.9.56")
+    kurulu = "1" if fm.otomatik_yakma()[0] else "0"
+    monkeypatch.delattr(sys, "frozen", raising=False)
+    monkeypatch.delenv(fm.LAUNCHER_ISARETI, raising=False)
+    kaynak = "1" if fm.otomatik_yakma()[0] else "0"
+    return kurulu, kaynak
 
 
-def test_KRITIK_D6_39_stm_guncelleme_plani_basligi_FAZ_tablosuyla_ve_KODLA_ayni():
+def test_KRITIK_D6_39_stm_guncelleme_plani_basligi_FAZ_tablosuyla_ve_KODLA_ayni(monkeypatch):
     plan = (KOK / "docs" / "stm32-uzaktan-guncelleme-plani.md").read_text(encoding="utf-8")
     biten = sorted(set(re.findall(r"^\|\s*~~\*\*(\d)\*\*~~\s*\|\s*✅\s*\*\*BİTTİ", plan, re.M)))
     assert "3" in biten, f"aparat: faz tablosu Faz 3'ü BİTTİ göstermeli (bulunan: {biten})"
@@ -244,9 +244,10 @@ def test_KRITIK_D6_39_stm_guncelleme_plani_basligi_FAZ_tablosuyla_ve_KODLA_ayni(
         assert not re.search(r"Faz [\d\s,–-]*" + n + r"[\d\s,–-]*\s+hâlâ plan", _cizgisiz(baslik)), (
             f"plan başlığı Faz {n}'i 'hâlâ plan' diyor ama faz tablosu ✅ BİTTİ diyor"
         )
-    v = _fw_oto_varsayilan()
-    assert f'varsayılanı `"{v}"`' in baslik, (
-        f"plan başlığı otomatik yakma varsayılanını koddan farklı / hiç söylemiyor (kod: \"{v}\")"
+    kurulu, kaynak = _fw_oto_varsayilan(monkeypatch)
+    ifade = (f'kurulu üründe varsayılanı `"{kurulu}"`', f'kaynakta `"{kaynak}"`')
+    assert all(x in baslik for x in ifade), (
+        f"plan başlığı otomatik yakma varsayılanını koddan farklı / hiç söylemiyor (kod: kurulu \"{kurulu}\", kaynak \"{kaynak}\")"
     )
     satir = [
         s
@@ -254,7 +255,7 @@ def test_KRITIK_D6_39_stm_guncelleme_plani_basligi_FAZ_tablosuyla_ve_KODLA_ayni(
         if "stm32-uzaktan-guncelleme-plani.md" in s
     ]
     assert len(satir) == 1 and not re.search(r"Faz 3-4 açık", satir[0]), f"docs/README dizin satırı bayat: {satir}"
-    assert f'varsayılanı `"{v}"`' in satir[0], (
+    assert all(x in satir[0] for x in ifade), (
         "docs/README dizin satırı otomatik yakma varsayılanını koddan farklı söylüyor"
     )
 

@@ -48,6 +48,8 @@ GUII = os.path.dirname(HERE)
 # 18K K4: sır taraması tek kaynaktan; gömülü Python (._pth) betik dizinini sys.path'e KENDİLİĞİNDEN eklemez.
 sys.path.insert(0, HERE)
 import paket_sir_taramasi  # noqa: E402
+import stlink_paket  # noqa: E402 — OF1c: acik lisansli kart yazilimi yakicisi st-flash (deps katmani)
+import stm32prog_paket  # noqa: E402 — OF1 b: kart yazilimi yakicisi (deps katmani)
 
 # Bulgu satırları Türkçe / "—" taşır: OEM 857 / cp1252 konsolda `print` UnicodeEncodeError ile düşmesin (make_manifest ile aynı).
 for _akis in (sys.stdout, sys.stderr):
@@ -190,6 +192,60 @@ if _lisans_eksik:
 for s in LISANS_DOSYALARI:
     app_items.append((os.path.join(GUII, *s.split('/')), 'PEMF_Backend/' + s))
 
+# OF1 b (istem 64) · Y321: kart yazilimi yakicisi (STM32CubeProgrammer CLI, SLA0048) DEPS katmaninda `PEMF_Backend/tools/stm32prog/`.
+# Kaynak depo DISI (`release_assets/stm32prog/` ya da PEMF_STM32PROG_KAYNAK), sabit liste `build_tools/stm32prog_dosyalari.json` ile
+# BIREBIR olmali (degilse paket URETILMEZ). Kaynak yoksa UYARI (gelistirici derlemesi) — yayin kapisi `scripts/kart_tutarlilik_kapisi.py`
+# deps'te yakici yoksa yayini DURDURUR. Kapi: tests/test_OF1b_yakici_PAKETLEME_make_base_zip.py
+if any(a.lower().startswith(stm32prog_paket.ARC_ONEKI.lower()) for _f, a in app_items + deps_items):
+    sys.exit(
+        f'HATA: {stm32prog_paket.ARC_ONEKI} DIST icinde zaten var — yakiciyi YALNIZ stm32prog_paket ekler (cift girdi olurdu)'
+    )
+try:
+    YAKICI_ITEMS, _yakici_durum = stm32prog_paket.paket_ogeleri()
+except stm32prog_paket.YakiciKaynakHatasi as e:
+    sys.exit(f'HATA: kart yazilimi yakicisi kaynagi bozuk — paket uretilmez: {e}')
+deps_items.extend(YAKICI_ITEMS)
+print(f'  yakici (tools/stm32prog, deps): {_yakici_durum}', flush=True)
+# S-OF.7: yeniden dagitim izni (SEGGER JLink_x64.dll) kayitli degilse yakicisiz paket NORMALDIR (musteri makinesine bagimsiz
+# STM32CubeProgrammer); izinsiz yakici yalniz ic test derlemesinde (PEMF_STM32PROG_IC_TEST=1) pakete girer ve YAYINLANAMAZ.
+_yakici_izni = stm32prog_paket.dagitim_izni(stm32prog_paket.liste_oku())
+if not YAKICI_ITEMS and _yakici_izni:
+    print(
+        '  !! UYARI: kart yazilimi yakicisi PAKETTE YOK — bu paket YAYINLANAMAZ (scripts/kart_tutarlilik_kapisi.py durdurur)',
+        flush=True,
+    )
+if YAKICI_ITEMS and not _yakici_izni:
+    print(
+        '  !! UYARI: IC TEST — izinsiz yakici (SEGGER JLink_x64.dll) PAKETTE — bu paket YAYINLANAMAZ (kart_tutarlilik_kapisi.py durdurur)',
+        flush=True,
+    )
+
+# OF1c (istem 64) · Y347: ACIK LISANSLI kart yazilimi yakicisi (stlink `st-flash`, BSD-3) DEPS katmaninda `PEMF_Backend/tools/stlink/`.
+# Kaynak depo DISI (`release_assets/stlink/` ya da PEMF_STLINK_KAYNAK; `stlink_paket.py hazirla <resmi zip>`), sabit liste
+# `build_tools/stlink_dosyalari.json` ile BIREBIR olmali. Tezgahta (OF2) dogrulanmadan YALNIZ ic test derlemesine (PEMF_STLINK_IC_TEST=1)
+# girer — yayin kapisi `scripts/kart_tutarlilik_kapisi.py` o paketi DURDURUR. Kapi: tests/test_OF1c_stlink_PAKETLEME_ve_KART_KAPISI_Y347.py
+if any(a.lower().startswith(stlink_paket.ARC_ONEKI.lower()) for _f, a in app_items + deps_items):
+    sys.exit(
+        f'HATA: {stlink_paket.ARC_ONEKI} DIST icinde zaten var — st-flash YALNIZ stlink_paket ekler (cift girdi olurdu)'
+    )
+try:
+    STLINK_ITEMS, _stlink_durum = stlink_paket.paket_ogeleri()
+except stm32prog_paket.YakiciKaynakHatasi as e:
+    sys.exit(f'HATA: st-flash kaynagi bozuk — paket uretilmez: {e}')
+deps_items.extend(STLINK_ITEMS)
+print(f'  yakici (tools/stlink, deps): {_stlink_durum}', flush=True)
+_stlink_dogrulandi = stlink_paket.tezgah_dogrulandi(stlink_paket.liste_oku())
+if STLINK_ITEMS and not _stlink_dogrulandi:
+    print(
+        '  !! UYARI: IC TEST — tezgahta dogrulanmamis st-flash PAKETTE — bu paket YAYINLANAMAZ (kart_tutarlilik_kapisi.py durdurur)',
+        flush=True,
+    )
+if not STLINK_ITEMS and _stlink_dogrulandi:
+    print(
+        '  !! UYARI: st-flash (tezgahta dogrulanmis) PAKETTE YOK — bu paket YAYINLANAMAZ (kart_tutarlilik_kapisi.py durdurur)',
+        flush=True,
+    )
+
 print('Katmanli paket kuruluyor (ZIP_STORED, ai_models haric)...', flush=True)
 print('  DIST =', DIST, flush=True)
 print(f'  app  : {len(app_items)} dosya', flush=True)
@@ -209,6 +265,8 @@ _beklenen = sum(
 )
 _beklenen += sum(1 for s in ADD_SCRIPTS if os.path.exists(os.path.join(SCRIPTS, s)))
 _beklenen += len(LISANS_DOSYALARI)
+_beklenen += len(YAKICI_ITEMS)
+_beklenen += len(STLINK_ITEMS)
 if _toplam != _beklenen:
     sys.exit(f'HATA: katmanlara ayirma dosya KAYBETTI/COGALTTI: {_toplam} != {_beklenen}')
 

@@ -892,7 +892,7 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
       * el sıkışma bu kurulumdan önce olmuşsa (olay kaçtıysa) hemen;
       * STM `DONANIM_KARAR_YEDEK_S` içinde bağlanmazsa YALNIZ ÖLÇÜM (`stm_bagli=False`, `uygula=False` → yakma YOK; durum
         `/api/health`'te görünür) — gerçek karar ilk bağlantıya kalır.
-    ⚠️ Y1: yakma yine YALNIZ açık `PEMF_FW_AUTO_UPDATE=1` ile; Y2: klon / tezgâh backend'inde 0. Karar tablosu kapısı:
+    ⚠️ Y321: yakma kurulu üründe varsayılan AÇIK (`firmware_manager.otomatik_yakma`); Y2: klon / tezgâh backend'inde 0. Karar tablosu kapısı:
     `tests/test_donanim_guncellemesi_EL_SIKISMADAN_SONRA_karar_tablosu_D1120_D1121.py`."""
     bus = event_bus or get_event_bus()
     verildi = threading.Event()
@@ -951,11 +951,12 @@ def _donanim_guncellemesi_safe(core, logger: logging.Logger, *, yalniz_olcum: bo
     uyum kararı verilemez.
     ⚠️ `yalniz_olcum`: STM bağlanmadan yapılan yedek ölçüm — `stm_bagli=False`, `uygula=False` (bu koşu ASLA yakmaz).
     ⚠️ ASLA SERVİSİ DÜŞÜRMEZ: her hata yutulur ama TAM ZİNCİRLE loglanır (A9 dersi).
-    ⚠️ Y1 (sahip, 2026-09-29) — VARSAYILAN KAPALI: otomatik yakmaya YALNIZ açık `PEMF_FW_AUTO_UPDATE=1` izin verir;
-       değişken YOKSA ya da başka bir değerse ('0', 'false', 'true', boş…) yalnız ÖLÇER, uygulamaz. Zincir tezgâhta
-       (Oturum 13) doğrulanınca sahip elle açar — bir sonraki yayın sahaya oto-firmware'i AÇIK götürmez, backend
-       yeniden başlatması yakma denemesi olmaz. Kapı (değer davranışla ölçülür, D1.107):
-       `tests/test_firmware_manager.py::test_KRITIK_kill_switch_DEGERI_olculur_Y1_D1107`.
+    ⚠️ Y321 (sahip, 2026-11-25; Y1 DEĞİŞTİ) — KURULU ÜRÜNDE VARSAYILAN AÇIK: donmuş EXE + launcher çocuğunda
+       `PEMF_FW_AUTO_UPDATE` tanımsızsa kart uyumsuzsa yazılır; kaynaktan koşu / klon / test / tezgâh (Y2) yalnız ÖLÇER. Açık
+       değer her yerde kazanır: yalnız '1' açar, '0' (kill-switch) ve başka HER değer ('false', 'true', boş…) kapatır. Karar
+       TEK yerde: `firmware_manager.otomatik_yakma`. Kapılar (değer davranışla ölçülür, D1.107):
+       `tests/test_firmware_manager.py::test_KRITIK_kill_switch_DEGERI_olculur_Y1_D1107` (kaynak) +
+       `tests/test_OF1d_oto_firmware_KURULU_URUNDE_varsayilan_ACIK_Y321.py` (kurulu ürün tablosu).
     ⚠️ STM bağlı değilse / internet yoksa hiçbir şey yakılmaz; durum `/api/health`te görünür
        (fail-quiet ≠ fail-silent).
     """
@@ -983,7 +984,8 @@ def _donanim_guncellemesi_safe(core, logger: logging.Logger, *, yalniz_olcum: bo
             # karar her açılışta "sürüm ayrıştırılamadı"ydı. Sayı yoksa "" → BEKLE (fail-safe).
             firmware_surum=stm32_kimlik.firmware_surumu(ham_surum),
             stm_bagli=stm_bagli,
-            uygula=(not yalniz_olcum) and os.environ.get("PEMF_FW_AUTO_UPDATE", "0").strip() == "1",
+            # OF1 d · Y321: karar TEK yerde (`firmware_manager.otomatik_yakma`): kurulu üründe tanımsız = AÇIK, kaynakta KAPALI.
+            uygula=(not yalniz_olcum) and fm.otomatik_yakma()[0],
             banner_kaynagi=banner_kaynagi,
             # YH B2 · S-YLI.4: yedek ölçüm SON karar değil — `/api/health` `yedekOlcum: true`; launcher geç el sıkışmadaki kararı bekler.
             yedek_olcum=yalniz_olcum,

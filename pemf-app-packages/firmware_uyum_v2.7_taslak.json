@@ -1,0 +1,20 @@
+{
+  "_aciklama": "TASLAK — YAYINLANMADI (istem 64 OF1b c, 2026-11-28). Canlı `firmware-uyum/firmware_uyum.json`'ın (kaynak: firmware_uyum.json) kart yazılımı DDS v2.7 karşılığı: kart açılış satırı ve kimlik yanıtı kartın 96 bit UID'ini basar (kabin kimliği); protokol / paket AYNI (proto=3 pkt=121). Kural BİLEREK aynı (istemci 1.9.51+ ↔ kart 2.5+): bu dosya tek başına sahadaki 2.5 / 2.6 kartlara DOKUNMAZ (yalnız uyumsuz kart yazılır). Sahadaki kartları 2.7'ye almak = sonraki yayın gününde, sahip kararıyla (Y322), firmwareMin'i 2.7'ye yükseltmek; yayın betiğinin kart tutarlılık kapısı (scripts/kart_tutarlilik_kapisi.py) kural ≤ girdi sürümü + ikilinin sha / boyut / 'DDS v2.7' dizesini denetler. Yayın günü: pemf-stm32-DDS-v2.7.bin `firmware-uyum` sürümüne yüklenir, bu içerik firmware_uyum.json olur. Otomatik yakma kurulu üründe varsayılan AÇIK (Y321; kapatma PEMF_FW_AUTO_UPDATE=0).",
+  "firmware": {
+    "stm32": {
+      "version": "2.7",
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/firmware-uyum/pemf-stm32-DDS-v2.7.bin",
+      "sha256": "a4e8dfef076a588ea1f6d4a2889ce494fece907ea8f11bca2f0b70a7b18cef9e",
+      "size": 37016,
+      "yakmaAdresi": "0x08000000"
+    }
+  },
+  "uyumluluk": [
+    {
+      "clientMin": "1.9.51",
+      "clientMax": "",
+      "firmwareMin": "2.5",
+      "firmwareMax": ""
+    }
+  ]
+}

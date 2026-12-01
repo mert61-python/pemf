@@ -21,12 +21,14 @@ import { Cpu } from "lucide-react-native";
 
 import { useLiveData } from "@/context/LiveDataContext";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
-import type { ConnectionState, DashboardSnapshot, StmUyum } from "@/types/domain";
+import type { ConnectionState, DashboardSnapshot, KartGuncelleme, StmUyum } from "@/types/domain";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
 
 const k1Yedek = (): string => i18n.t("guvenlik.stmUyum.k1Yedek");
 const k2Yedek = (): string => i18n.t("guvenlik.stmUyum.k2Yedek");
+const yakiciYok = (): string => i18n.t("guvenlik.stmUyum.yakiciYok");
+const stlinkYok = (): string => i18n.t("guvenlik.stmUyum.stlinkYok");
 
 export interface StmUyumBandiMetni {
   tur: "kirmizi" | "sari";
@@ -34,15 +36,24 @@ export interface StmUyumBandiMetni {
   ayrinti: string;
 }
 
-/** Gösterilecek bant; gerekmiyorsa null. Uyumsuz → kırmızı; doğrulanamadı (null + kod) → sarı; aksi (uyumlu / bilinmiyor) yok. */
-export function stmUyumBandiMetni(u: StmUyum | null | undefined): StmUyumBandiMetni | null {
-  if (!u) return null;
-  const mesaj = typeof u.mesaj === "string" ? u.mesaj.trim() : "";
-  const ayrinti = typeof u.ayrinti === "string" ? u.ayrinti.trim() : "";
-  // I18N-P1: bilinen kod → arayüzün KENDİ kataloğundaki metin (seçili dil; sunucu metni Türkçe VERİ olarak gelir, metne göre dallanılmaz);
-  // bilinmeyen kod / eski sunucu → sunucu `mesaj`ı, o da yoksa yedek. Türkçe metin sunucununkiyle BAYT BAYT aynı (eşlik testi TD1).
-  if (u.uyumlu === false) return { tur: "kirmizi", mesaj: u.kod === "FW-PAKET" || !mesaj ? k1Yedek() : mesaj, ayrinti };
-  if (u.uyumlu === null && u.kod) return { tur: "sari", mesaj: u.kod === "FW-KIMLIK" || !mesaj ? k2Yedek() : mesaj, ayrinti };
+/** Gösterilecek bant; gerekmiyorsa null. Uyumsuz → kırmızı; doğrulanamadı (null + kod) → sarı; aksi (uyumlu / bilinmiyor) yok.
+ * OF1 e(i): paket bandı yoksa otomatik kart güncellemesi yapılamıyor bandı (sarı — yakıcı `FW-YAKICI` / ST-Link `FW-STLINK`): kod
+ * makine-okur, metin arayüz kataloğunda (sunucu metnine göre dallanılmaz); bilinmeyen kod bant çizmez. */
+export function stmUyumBandiMetni(
+  u: StmUyum | null | undefined,
+  kg?: KartGuncelleme | null,
+): StmUyumBandiMetni | null {
+  if (u) {
+    const mesaj = typeof u.mesaj === "string" ? u.mesaj.trim() : "";
+    const ayrinti = typeof u.ayrinti === "string" ? u.ayrinti.trim() : "";
+    // I18N-P1: bilinen kod → arayüzün KENDİ kataloğundaki metin (seçili dil; sunucu metni Türkçe VERİ olarak gelir, metne göre
+    // dallanılmaz); bilinmeyen kod / eski sunucu → sunucu `mesaj`ı, o da yoksa yedek. Türkçe metin sunucununkiyle BAYT BAYT aynı (TD1).
+    if (u.uyumlu === false) return { tur: "kirmizi", mesaj: u.kod === "FW-PAKET" || !mesaj ? k1Yedek() : mesaj, ayrinti };
+    if (u.uyumlu === null && u.kod) return { tur: "sari", mesaj: u.kod === "FW-KIMLIK" || !mesaj ? k2Yedek() : mesaj, ayrinti };
+  }
+  const kgAyrinti = typeof kg?.ayrinti === "string" ? kg.ayrinti.trim() : "";
+  if (kg?.kod === "FW-YAKICI") return { tur: "sari", mesaj: yakiciYok(), ayrinti: kgAyrinti };
+  if (kg?.kod === "FW-STLINK") return { tur: "sari", mesaj: stlinkYok(), ayrinti: kgAyrinti };
   return null;
 }
 
@@ -57,7 +68,7 @@ export function StmUyumBandi() {
   const { t } = useTranslation();
   const { snapshot } = useLiveData();
   const [ayrintiAcik, setAyrintiAcik] = useState(false);
-  const bant = stmUyumBandiMetni(snapshot.stmUyum);
+  const bant = stmUyumBandiMetni(snapshot.stmUyum, snapshot.kartGuncelleme);
   if (!bant) return null;
   const kirmizi = bant.tur === "kirmizi";
   return (

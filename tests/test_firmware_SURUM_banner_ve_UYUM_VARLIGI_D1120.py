@@ -63,7 +63,12 @@ def saha_banneri() -> str:
     assert m, "main.c'de (yorum dışı) STM_READY biçim dizesi yok"
     from utils.stm32_transport import STM_PAKET_BOYU, STM_PROTOKOL_REV
 
-    return (m.group(1).replace("\\r\\n", "") % (7, "KARMA", 0x60, STM_PROTOKOL_REV, STM_PAKET_BOYU)).strip()
+    bicim = m.group(1).replace("\\r\\n", "")
+    degerler: tuple = (7, "KARMA", 0x60, STM_PROTOKOL_REV, STM_PAKET_BOYU)
+    # OF1b (DDS v2.7): kartın 96 bit UID'i — HAL_GetUIDw0..2 (Python % biçimi `l` ekini yok sayar)
+    if "uid=%08lX%08lX%08lX" in bicim:
+        degerler += (0x0039002A, 0x3436510A, 0x33363538)
+    return (bicim % degerler).strip()
 
 
 class _Cekirdek:
@@ -96,7 +101,8 @@ def zincir(monkeypatch, tmp_path):
         )
 
     monkeypatch.setattr(sy, "yakma_akisi", _sahte_yak)
-    monkeypatch.setattr(sy, "programmer_cli", lambda: None)
+    # OF1 e(i): açılış ön kontrolü yakıcıyı VAR görmeli (yoksa BEKLE — ayrı kapı); gerçek yakıcı `_kos`ta yasak, `yakma_akisi` sahte
+    monkeypatch.setattr(sy, "programmer_cli", lambda: Path("sahte_yakici.exe"))
     monkeypatch.setattr(sy, "_kos", lambda *a, **k: (_ for _ in ()).throw(AssertionError("GERÇEK yakıcı çağrıldı")))
     fm._durum_yaz(kontrol_edildi=False, eylem="yok", gerekce="", uygulandi=False, hata="")
     return fm, kayit

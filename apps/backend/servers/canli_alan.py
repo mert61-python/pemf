@@ -10,6 +10,10 @@ koşar; son abone gidince döngü biter ve alt süreç kapanır. Çalışan bobi
 
 Durum kodları: `tamam` · `sifir` (çalışan bobin yok) · kalibrasyon kodları · `modelYok` · `modelBozuk` · `hata` (alt süreç yanıt
 vermedi / öldü — sonraki turda yeniden başlatılır) — hiçbiri ÇÖKERTMEZ; arayüz eylem söyleyen TR + EN metin gösterir.
+
+KK1 g (istem 65, YG2 B11): aktif seansta Y308 sensör konumu girildiyse (`sensor_noktasi()` → {"konumCm", "konumMm"}) aynı alt süreç o
+noktadaki MODEL değerini de hesaplar ve ileti `sensor` alanını taşır ({konumCm, konumMm, mT}); konum kabin çerçevesine çevrilemiyorsa
+(kamera kalibrasyonu yok) `konumMm` / `mT` None. Konum okunamazsa harita AYNEN sürer (sensör alanı yok).
 """
 
 from __future__ import annotations
@@ -45,8 +49,11 @@ class AltSurecHesap:
             surec = JsonSatirSureci(komut("canli-alan"), ad="canli-alan")
         self._surec = surec
 
-    def __call__(self, bobinler: list) -> dict | None:
-        return self._surec.istek({"bobinler": [list(b) for b in bobinler]}, HESAP_ZAMAN_ASIMI_S)
+    def __call__(self, bobinler: list, nokta=None) -> dict | None:
+        istek: dict = {"bobinler": [list(b) for b in bobinler]}
+        if nokta is not None:  # KK1 g: Y308 sensör konumu (kabin mm) — o noktanın model değeri de döner
+            istek["nokta"] = [float(v) for v in nokta]
+        return self._surec.istek(istek, HESAP_ZAMAN_ASIMI_S)
 
     def kapat(self) -> None:
         self._surec.kapat()
@@ -56,8 +63,9 @@ class CanliAlan:
     """`bobin_durumu()` → {bobin: {"freq", "duty" (oran), "phase" (derece)}} (yalnız ÇALIŞANLAR); `gonder(ileti, alicilar)` → yalnız
     abonelere; `hesap(bobinler)` → harita verisi ya da None (yanıt yok) — varsayılan `AltSurecHesap` (ayrı süreç)."""
 
-    def __init__(self, bobin_durumu, gonder, hesap=None, aralik_s: float = ARALIK_S):
+    def __init__(self, bobin_durumu, gonder, hesap=None, aralik_s: float = ARALIK_S, sensor_noktasi=None):
         self._bobin_durumu = bobin_durumu
+        self._sensor_noktasi = sensor_noktasi
         self._gonder = gonder
         self._hesap = hesap
         self._aralik = float(aralik_s)
@@ -123,6 +131,17 @@ class CanliAlan:
                 out.append((b, round(f, 1), round(d, 4), round(p % 360.0, 2)))
         return sorted(out)
 
+    def _sensor(self) -> dict | None:
+        """KK1 g: aktif seansın son sensör konumu ({"konumCm", "konumMm"}) ya da None — okunamazsa harita sensörsüz sürer."""
+        if self._sensor_noktasi is None:
+            return None
+        try:
+            s = self._sensor_noktasi()
+        except Exception:
+            dongu_hatasini_bildir("Canlı alan: sensör konumu okunamadı", logger=logger, seviye=logging.WARNING)
+            return None
+        return s if isinstance(s, dict) else None
+
     def tur(self) -> dict:
         """Bir güncelleme: bobin durumu → hesap (alt süreç) → ileti verisi. Hata → durum kodu (fırlatmaz)."""
         bobinler = self._calisanlar()
@@ -130,11 +149,21 @@ class CanliAlan:
             return _durum("sifir")
         if self._hesap is None:
             self._hesap = AltSurecHesap()
-        veri = self._hesap(bobinler)
+        sensor = self._sensor()
+        nokta = (sensor or {}).get("konumMm")
+        veri = self._hesap(bobinler, nokta) if nokta else self._hesap(bobinler)
         if not isinstance(veri, dict) or "durum" not in veri:
             logger.warning(
                 "Canlı alan hesabı yanıt vermedi / bozuk: %s",
                 (veri or {}).get("hata") if isinstance(veri, dict) else veri,
             )
             return _durum("hata")
+        if sensor and veri.get("durum") == "tamam":
+            veri = dict(veri)
+            model = veri.pop("nokta", None) or {}
+            veri["sensor"] = {
+                "konumCm": sensor.get("konumCm"),
+                "konumMm": nokta,
+                "mT": model.get("mT") if nokta else None,
+            }
         return veri

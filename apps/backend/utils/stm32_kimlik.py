@@ -62,6 +62,9 @@ BANNER_DESENI = re.compile(
 #: `firmware_surumu`nun ilk noktalı sayı kuralını bozmaz (O-1.3).
 _PROTO_DESENI = re.compile(r"(?<![\w=])proto=(\d+)\b")
 _PKT_DESENI = re.compile(r"(?<![\w=])pkt=(\d+)\b")
+#: OF1b (istem 64, DDS v2.7+): kartın 96 bit BENZERSİZ KİMLİĞİ (`uid=<w0><w1><w2>`, 24 onaltılık hane; F429 UID_BASE) — kabin
+#: kimliğinin ST-Link aparatından bağımsız anahtarı (`utils.kabin_kimligi`). Tam 24 hane değilse YOK sayılır (uydurma kimlik yok).
+_UID_DESENI = re.compile(r"(?<![\w=])uid=([0-9A-Fa-f]{24})(?![0-9A-Za-z])")
 
 
 @dataclass(frozen=True)
@@ -79,6 +82,8 @@ class Stm32Kimlik:
     protokol: int | None = None
     paket_boyu: int | None = None
     kaynak: str = "banner"
+    #: OF1b: kartın beyan ettiği 96 bit UID (24 BÜYÜK onaltılık hane); v2.6 ve öncesi banner'da None.
+    kart_uid: str | None = None
 
 
 def firmware_paket_boyu(kimlik: Stm32Kimlik) -> int:
@@ -116,6 +121,7 @@ def banner_ayristir(satir: str) -> Stm32Kimlik | None:
     kalan = satir[m.end() :]
     m_proto = _PROTO_DESENI.search(kalan)
     m_pkt = _PKT_DESENI.search(kalan)
+    m_uid = _UID_DESENI.search(kalan)
     return Stm32Kimlik(
         surum=m.group("surum").strip(),
         kanal=int(m.group("kanal")),
@@ -124,6 +130,7 @@ def banner_ayristir(satir: str) -> Stm32Kimlik | None:
         ham=satir.strip(),
         protokol=int(m_proto.group(1)) if m_proto else None,
         paket_boyu=int(m_pkt.group(1)) if m_pkt else None,
+        kart_uid=m_uid.group(1).upper() if m_uid else None,
     )
 
 
@@ -148,6 +155,7 @@ def kimlik_yaniti_ayristir(satir: str) -> Stm32Kimlik | None:
         protokol=k.protokol,
         paket_boyu=k.paket_boyu,
         kaynak="sorgu",
+        kart_uid=k.kart_uid,
     )
 
 
