@@ -867,8 +867,8 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `react-refresh` | 0.18.0 | MIT | DEMA |
 | `react-remove-scroll` | 2.7.2 | MIT | arayüz |
 | `react-remove-scroll-bar` | 2.3.8 | MIT | arayüz |
-| `react-router` | 7.18.1 | MIT | site |
-| `react-router-dom` | 7.18.1 | MIT | site |
+| `react-router` | 7.18.5 | MIT | site |
+| `react-router-dom` | 7.18.5 | MIT | site |
 | `react-style-singleton` | 2.2.3 | MIT | arayüz |
 | `redent` | 3.0.0 | MIT | arayüz |
 | `regenerate` | 1.4.2 | MIT | arayüz |
@@ -894,7 +894,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `serialize-error` | 2.1.0 | MIT | arayüz |
 | `serve-static` | 1.16.3 | MIT | arayüz, DEMA |
 | `server-only` | 0.0.1 | MIT | arayüz |
-| `set-cookie-parser` | 2.7.2 | MIT | site |
+| `set-cookie-parser` | 2.7.3 | MIT | site |
 | `setimmediate` | 1.0.5 | MIT | arayüz |
 | `setprototypeof` | 1.2.0 | ISC | arayüz, DEMA |
 | `sf-symbols-typescript` | 2.2.0 | MIT | arayüz |

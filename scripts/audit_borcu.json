@@ -636,10 +636,6 @@
     "tavsiye": "GHSA-x5fp-wj9c-mxmx"
    },
    {
-    "paket": "react-router",
-    "tavsiye": "GHSA-qwww-vcr4-c8h2"
-   },
-   {
     "paket": "smol-toml",
     "tavsiye": "GHSA-7w5x-hrqm-74c2"
    },
