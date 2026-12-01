@@ -136,3 +136,17 @@ def test_KARSIT_A01_LAN_jetonsuz_oneri_BUGUNKU_GIBI_baglanir(o):
     lan = TestClient(o.api.app, client=LAN)
     specs, satir, _ = _oner_onayla_baslat(o, lan)
     assert specs.get("patient_id") == o.hasta and satir is not None and satir[0] == o.hasta, (specs, satir)
+
+
+def test_KRITIK_kimlik_ZORUNLU_DEGILKEN_TUNELDEN_KIMLIKSIZ_oneri_HASTAYA_baglanmaz(o, monkeypatch):
+    """S-A1.1 (a) savunması LE1 S-LE.2'den SONRA da durur. Saha kipinde kimliksiz tünel isteği artık kimlik katmanında 401 alır
+    (yukarıdaki KRİTİK test); kimlik ZORUNLU OLMAYAN kipte (`auth._require=False`) ise öneri uca ULAŞIR → mühürde hasta YOK, seans
+    sahipsiz açılır, sahibin e-postası yazılmaz (tedavi engellenmez). YC0 (istem 77 · Y311): LE birleşiminden sonra
+    `ai_router` `_uzaktan_kimliksiz_mi` → hasta bağını koparan kol yalnız bu kipte koşuyordu (CI eşi sunucu %99,98)."""
+    from servers import auth
+
+    monkeypatch.setattr(auth, "_require", False, raising=False)
+    specs, satir, sahip = _oner_onayla_baslat(o, o.c, TUNEL)
+    assert (specs.get("patient_id"), specs.get("patient_name")) == ("", ""), f"mühürde hasta var: {specs}"
+    assert satir is not None and satir[0] is None, f"kimliksiz tünel AI Pro'su hastanın kaydına bağlandı: {satir}"
+    assert sahip == [], f"hasta sahibinin e-postası kimliksiz tünel seansına yazıldı: {sahip}"
