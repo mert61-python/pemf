@@ -6,12 +6,12 @@
     "mobile": "Android/iOS uygulamasi. Hedef: apps/ui/app.json. androidVersionCode HER YAYINDA ARTMALI (Play Store sarti), geri alinamaz.",
     "frontendOta": "Frontend OTA paketi (frontend_dist.zip). Hedef: frontend_version.json. apps/backend/servers/update_manager.py bunu karsilastirir."
   },
-  "backend": "1.9.53",
+  "backend": "1.9.54",
   "launcher": "1.9.56",
   "mobile": {
-    "name": "2.3.36",
-    "androidVersionCode": 43,
-    "iosBuildNumber": "9"
+    "name": "2.3.37",
+    "androidVersionCode": 44,
+    "iosBuildNumber": "10"
   },
-  "frontendOta": "1.4.4"
+  "frontendOta": "1.4.5"
 }

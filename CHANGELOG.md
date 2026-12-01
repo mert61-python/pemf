@@ -6,14 +6,33 @@
 > başına değil, *birlikte* kötüdür: bir davranış değiştiğinde veteriner bunu arıza sanar, destek de
 > hangi sürümün ne yaptığını bilemez. (2026-08-09 denetimi, Tier 3.)
 
-## launcher 1.9.56 — YAYINLANMADI (tarih ve yayın notu yayın günü yazılır) · app 1.9.53 · mobile 2.3.36
+## launcher 1.9.56 — 2026-12-02 · app 1.9.54 · mobile 2.3.37
 
-> Yalnız başlatıcı (PEMF Vet Client) değişti — uygulama paketi (app 1.9.53) ve telefon uygulaması (2.3.36) bu bölümde
-> DEĞİŞMEDİ. Kaynak: istem 63 YS3 (yayın sonrası düzeltmeler). Site indirme bağlantısı yayın günü güncellenir.
->
-> Ek (istem 61 DK, 28-11): GY-B1 / B2 / B4 / B5 maddeleri uygulama paketine (arka uç + arayüz + kurtarma aracı) de dokunur —
-> onlar bir sonraki uygulama sürümüyle gelir (sürüm numarası yayın günü verilir).
+> ⚠️ **Güncellemeden sonra her telefon BİR KEZ yeniden eşleştirilmelidir.** Önce telefon uygulamasını **2.3.37**'ye güncelleyin
+> (internet varken uygulama güncellemeyi kendisi önerir). Sonra "Bu cihaz eşleştirilmemiş" yazısına dokunup cihazın (klinik
+> bilgisayarının) Ayarlar ekranındaki **eşleştirme kodunu** girin. Bir kez yeterli; sonra telefon cihazı eskisi gibi kendisi bulur.
+> İnternetsiz klinik ağında (PEMF etkin noktası) eşleştirme yalnız 2.3.37 ile yapılır; eski 2.3.36 yalnız internet varken kodla
+> eşleşebilir. **ACİL DURDUR eşleştirme beklemez:** eşleştirilmemiş ya da henüz güncellenmemiş telefondan da bobinleri durdurur.
 
+- **Klinik ağında hasta verisine yalnız eşleştirilmiş cihazlar erişir.** Eskiden aynı Wi-Fi'deki her telefon ya da tarayıcı
+  eşleştirme kodu girmeden hasta listesine, seans geçmişine ve AI kayıtlarına ulaşabiliyordu. Artık her telefon / tarayıcı kendi
+  anahtarını kodla bir kez alır. Cihazın Ayarlar ekranında **"Eşleşmiş cihazlar"** listesi var: kaybolan ya da artık kullanılmayan
+  bir telefonu oradan **Kaldır**'la; o telefon yeniden kod girmeden veriye ulaşamaz. **"Eşleştirme kodunu yenile"** eski kodu hemen
+  geçersiz kılar (eşleşmiş telefonlar etkilenmez). AI Pro seansını başlatmak eşleştirme ister; durdurmak istemez.
+- **Silme kuralı:** cihazın dışından (telefon / tarayıcı) yalnız kendi oluşturduğunuz kayıtları silebilirsiniz; başkasının ya da
+  sahibi belirsiz kayıtlar yalnız cihazın kendi ekranından silinir. AI geçmişinde "Tüm Klinik" görünümü cihaz dışından yalnız kendi
+  kayıtlarınızı gösterir.
+- **Kontrol kartı yazılımı otomatik güncellenir.** Kurulu uygulama, bağlı kontrol kartının yazılımı uygulamayla uyumsuzsa onu
+  kendiliğinden günceller: kart takılıyken açılışta sürüm denetlenir, gerekirse karttaki yazılım önce yedeklenir, sonra yenisi
+  yazılır; olmazsa eski sürüme dönülür. Kart yazıcısı ya da ST-Link bulunamazsa ekrandaki sarı bant ne yapılacağını söyler.
+  Güncelleme sırasında da ACİL DURDUR çalışır. Bu yayının kart kuralı: <<KART-KURALI>>
+- **Kabin kalibrasyonunu başka bilgisayara taşımak:** AI Pro › Kabin kalibrasyonu › "Kalibrasyonu taşı" › Dışa aktar / İçe aktar.
+  Bozuk ya da değiştirilmiş paket reddedilir, eski kalibrasyon önce yedeklenir. Kalibrasyon kartın kimliğiyle işaretlenir; bağlı kart
+  farklıysa "Bu kalibrasyon başka bir kabine ait olabilir" uyarısı çıkar ve "Aynı kabin — onaylıyorum" denene kadar AI Pro alan
+  sürüşü kapalı kalır.
+- **Uygulamanın bağımlılık güvenlik yamaları:** uygulamanın kullandığı bazı kütüphaneler (PyJWT, urllib3, certifi, idna, h2, hpack)
+  yamalı sürümlere yükseltildi; hiç kullanılmayan bir kütüphane (PyTables) ve yalnız onun getirdiği paketler çıkarıldı. Arayüzü
+  derleyen araçlarda (glob, cross-spawn) yamalı sürümler. Bu yüzden bağımlılık katmanı bu güncellemede bir kez yeniden iner.
 - **Bağımlılık güvenliği (YG1 4e):** başlatıcının paket açma kütüphanesi (zip) 2.4.2 → 9.8.2; TLS (rustls 0.23.46), çerez
   (cookie 0.18.3), adres (url 2.5.9), kök sertifika (webpki-roots 1.0.12), rustix 1.1.6 ve tokio 1.54.1 yamalı sürümlerde →
   `cargo audit --deny warnings` 13 bildirim + 3 uyarı → 0. Paket açmanın güvenlik davranışı AYNI: kurulum klasörünün dışına
@@ -35,10 +54,26 @@
   klasörüne ya da USB belleğe kaydedilir; "Kaydettim" artık kodun rastgele bir grubu sorularak doğrulanır. Makine dışı yedek hedefi
   ilk kurulumda sorulur ve hedef kurulana dek görünür kartta hatırlatılır. Kurtarma aracı "uygulama önce açıldı" durumunu kendisi
   toparlar (`--ilk-acilis`) ve kod artık komut satırına yazdırılmaz (sorulduğunda gizli girilir).
-- **Model paketleri (bir sonraki model paketi yayınıyla; sahip kararı 28-11):** araştırma paketinden petri modelinin bayt bayt
+- **Model paketleri bu yayında DEĞİŞMEDİ** (yeniden indirilmez). Bir sonraki model paketi yayınında (sahip kararı 28-11): araştırma paketinden petri modelinin bayt bayt
   aynı ikinci kopyası (89,7 MB) ve veteriner paketinden hiçbir yerde kullanılmayan eski kedi modeli `em_kedi_legacy` (49,7 MB;
   arşivde kalır) çıkarıldı — indirme, önbellek ve model klasörü bu kadar küçülür. Kurulu bilgisayarlarda bu dosyalar yeni
   başlatıcıyla bir sonraki model güncellemesinde kendiliğinden silinir; kullanılan petri ve kedi modelleri DEĞİŞMEDİ.
+
+**Telefon 2.3.37:** klinik ağında (internetsiz PEMF etkin noktası dahil) kodla eşleştirme doğrudan bağlı cihazla yapılır;
+eşleştirilmemiş telefonda rehber açılışta kendiliğinden açılır; bilgisayardaki 1.9.54 ile gelen ekran değişiklikleri (eşleşmiş
+cihazlar, silme kuralı, kabin kalibrasyonunu taşıma) telefonda da.
+
+**Sahibe (teknik):** `/api/auth/token` artık yalnız cihazın kendisine (loopback) anahtar verir; klinik ağı eşleştirme anahtarı ister
+(tünel kuralı aynı). Cihazın genel anahtarı sürüm geçişinde BİR KEZ yenilenir; eşleşme kaydı diskte yalnız özetle tutulur, en çok
+50 cihaz eşleşebilir (dolunca yeni eşleştirme reddedilir). Bulutta kimlikle uzaktan çözümleme eşleştirme sırrı ister — Supabase SQL'i
+(`supabase/eslesme_sirri_ve_tekil_kod.sql`) canlıya LE2'de uygulanır; o güne dek eski davranış sürer. Kart yazılımı otomatik
+güncellemesini sahada yeniden derlemeden kapatmak: `PEMF_FW_AUTO_UPDATE=0`. CI / test altyapısı (tam kapsam, derleyici rustc 1.99.1
+sabit, mutasyon kapısı) yalnız geliştirmeyi etkiler. Eski frontend OTA kanalı sürümü 1.4.5 (kullanım dışı; yalnız sürüm dosyası).
+
+## app 1.9.54 — 2026-12-02 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 1.9.56 bölümünde)
+
+Paket kimliği yayın günü (YC1) manifestle birlikte yazılır. Tek-parça `base.zip` YAYINLANMADI. Bağımlılık katmanı DEĞİŞTİ (bağımlılık
+yamaları; yeni URL `client-app-v1.9.54`).
 
 ## launcher 1.9.55 — 2026-11-25 · app 1.9.53 · mobile 2.3.36 (yayın adayı: tarih PLANLANAN yayın günü — yayın başka gün olursa bu tarih ve sitedeki sürüm tarihi o gün yazılır; paket kimliği yayın günü)
 

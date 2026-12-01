@@ -20,7 +20,11 @@ import pytest
 
 KOK = Path(__file__).resolve().parents[1]
 NOTLAR = KOK / "docs" / "surum_notlari.json"
-TASLAK = {"app": "1.9.53", "launcher": "1.9.56", "mobile": "2.3.36"}  # YS3c: başlatıcı 1.9.56 (yayınlanmadı)
+TASLAK = {
+    "app": "1.9.54",
+    "launcher": "1.9.56",
+    "mobile": "2.3.37",
+}  # istem 77 YC0: yayın 02-12 (app 1.9.54 · başlatıcı 1.9.56 · mobil 2.3.37)
 
 _TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 _IDDIA_TR = re.compile(r"(?i)(iyileştir|şifa|tedavi eder|tedavi sağlar|ağrıyı (giderir|azaltır|keser)|etkili tedavi)")
