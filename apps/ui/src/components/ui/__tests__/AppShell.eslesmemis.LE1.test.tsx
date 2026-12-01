@@ -102,6 +102,24 @@ describe("eşleştirilmemiş cihaz", () => {
     expect(u.getByText("REHBER-ACIK:eslesmemis")).toBeTruthy();
   });
 
+  // LE2-1 (istem 68 LE2, gerçek telefon 01-12 — iki kez tekrarlandı): sinyal kabuk TAKILMADAN önce gelir (giriş / profil ekranında
+  // `discovery.ts` 401 alır → `eslesmeGerekli()`); kabuk takılınca şerit görünüyordu ama rehber hiç açılmıyordu (dinleyici bir daha
+  // tetiklenmez — `eslesmeGerekli` zaten doğruysa erken döner). Takılırken var olan sinyal de "BİR KEZ kendiliğinden aç" kolunu çalıştırır.
+  it("KRITIK LE2-1: sinyal kabuk TAKILMADAN önce geldiyse takılınca rehber BİR KEZ kendiliğinden açılır", async () => {
+    act(() => eslesmeGerekli());
+    const u = setup();
+    expect(await u.findByText("REHBER-ACIK:eslesmemis")).toBeTruthy();
+    fireEvent.press(u.getByTestId("rehber"));
+    await waitFor(() => expect(u.queryByTestId("rehber")).toBeNull());
+    expect(u.getByTestId("eslesme-banner")).toBeTruthy();
+    act(() => {
+      eslesmeTamam();
+      eslesmeGerekli();
+    });
+    expect(u.queryByTestId("rehber")).toBeNull(); // bu kabukta ikinci kez KENDİLİĞİNDEN açılmaz
+    expect(u.getByTestId("eslesme-banner")).toBeTruthy();
+  });
+
   it("KRITIK: eşleşince şerit kalkar; çevrimdışı şeridi eşleştirilmemiş şeridiyle ÇİFT çıkmaz", async () => {
     mockQuality = "offline";
     const u = setup();
