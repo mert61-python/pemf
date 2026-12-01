@@ -2111,7 +2111,7 @@ dependencies = [
 
 [[package]]
 name = "pemf-launcher-core"
-version = "1.9.56"
+version = "2.4.0"
 dependencies = [
  "libc",
  "serde",
@@ -2126,7 +2126,7 @@ dependencies = [
 
 [[package]]
 name = "pemf-vet-client"
-version = "1.9.56"
+version = "2.4.0"
 dependencies = [
  "pemf-launcher-core",
  "serde",

@@ -1,7 +1,7 @@
 {
   "_aciklama": "Kullanıcıya görünen sürüm notları — TEK KAYNAK, iki dil (YH D1). `notes` Türkçe (eski istemciler yalnız bunu okur), `notes_en` İngilizce. Telefon: `python scripts/surum_notlari.py mobil <manifest.json>` manifest'in `mobile.android` bloğuna (APK yüklendikten ve blok elle güncellendikten SONRA) iki notu yazar. EXE / mobil yayın betiği: `publish_release.ps1 -Notes (… goster <kanal> <sürüm> tr) -NotesEn (… goster <kanal> <sürüm> en)` — ÖNCE `[Console]::OutputEncoding = [Text.Encoding]::UTF8` (PowerShell yerel komut çıktısını konsol kod sayfasıyla çözer; yapılmazsa Türkçe / İngilizce not bozulur ve betik bozuk notu reddeder — YLI-A2.2). Kapı: tests/test_YH_D1_surum_notlari_iki_dil.py (versions.json'daki her sürümün iki dilde notu olmalı; tıbbi iddia yok). Yayındaki sürümlerin (app 1.9.50 · launcher 1.9.51 · mobile 2.3.34) notları da durur: yayındaki manifest'in 2.3.34 notu ASCII yazılmıştı, buradaki Türkçe karakterli eşidir (yayındaki manifest DEĞİŞMEDİ).",
   "app": {
-    "1.9.54": {
+    "2.4.0": {
       "notes": "Güncellemeden sonra her telefon BİR KEZ cihazın Ayarlar ekranındaki eşleştirme koduyla yeniden eşleştirilir: klinik ağında hasta verisine artık yalnız eşleştirilmiş cihazlar erişir. Cihaz ekranında \"Eşleşmiş cihazlar\" listesi: bir telefonun erişimi oradan kaldırılır, eşleştirme kodu yenilenebilir. ACİL DURDUR eşleştirme beklemez. Cihaz dışından yalnız kendi kayıtlarınız silinebilir; başkasının ve sahibi belirsiz kayıtlar cihazın kendi ekranından silinir. Kontrol kartının yazılımı gerekirse kendiliğinden güncellenir (önce yedeklenir, olmazsa eski sürüme dönülür). Kabin kalibrasyonu başka bilgisayara taşınabilir. Uygulamanın bazı kütüphaneleri yamalı sürümlere yükseltildi; bağımlılık katmanı bir kez yeniden iner.",
       "notes_en": "After the update every phone is re-paired ONCE with the pairing code on the device's Settings screen: on the clinic network only paired devices can reach patient data. The device screen has a \"Paired devices\" list: a phone's access can be removed there and the pairing code can be renewed. EMERGENCY STOP does not wait for pairing. From outside the device you can delete only your own records; other people's and ownerless records are deleted from the device's own screen. The control board's firmware is updated automatically when needed (backed up first; the previous version is restored if it fails). The cabin calibration can be moved to another computer. Some of the app's libraries were updated to patched versions; the dependency layer is downloaded once more."
     },
@@ -23,7 +23,7 @@
     }
   },
   "launcher": {
-    "1.9.56": {
+    "2.4.0": {
       "notes": "Başlatıcının paket açma ve bağlantı kütüphaneleri yamalı sürümlere yükseltildi. Uygulama penceresi kapatılıp hemen \"Başlat\"a basıldığında pencere artık hata sayfasında kalmaz: önce kapanış biter, sonra uygulama yeniden açılır. Disk darsa kurulum ya da güncelleme bitince indirilen paketlerin kopyaları silinir; Hazır ekranında Depolama satırı ve \"Önbelleği temizle\" düğmesi var.",
       "notes_en": "The launcher's package-extraction and connection libraries were updated to patched versions. Pressing \"Start\" right after closing the app window no longer leaves the window on an error page: closing finishes first, then the app opens again. If the disk is low, downloaded package copies are deleted when an install or update finishes; the Ready screen shows a Storage line and a \"Clear cache\" button."
     },
@@ -49,9 +49,9 @@
     }
   },
   "mobile": {
-    "2.3.37": {
-      "notes": "Klinik ağında (internetsiz PEMF etkin noktası dahil) kodla eşleştirme doğrudan bağlı cihazla yapılır; eşleştirilmemiş telefonda eşleştirme rehberi kendiliğinden açılır. Bilgisayardaki PEMF 1.9.54 ile gelen ekran değişiklikleri (eşleşmiş cihazlar, silme kuralı, kabin kalibrasyonunu taşıma) telefonda da.",
-      "notes_en": "On the clinic network (including the offline PEMF hotspot) pairing with the code is done directly with the connected device; on an unpaired phone the pairing guide opens by itself. Screen changes that come with PEMF 1.9.54 on the computer (paired devices, the deletion rule, moving the cabin calibration) are on the phone too."
+    "2.4.0": {
+      "notes": "Klinik ağında (internetsiz PEMF etkin noktası dahil) kodla eşleştirme doğrudan bağlı cihazla yapılır; eşleştirilmemiş telefonda eşleştirme rehberi kendiliğinden açılır. Bilgisayardaki PEMF 2.4.0 ile gelen ekran değişiklikleri (eşleşmiş cihazlar, silme kuralı, kabin kalibrasyonunu taşıma) telefonda da.",
+      "notes_en": "On the clinic network (including the offline PEMF hotspot) pairing with the code is done directly with the connected device; on an unpaired phone the pairing guide opens by itself. Screen changes that come with PEMF 2.4.0 on the computer (paired devices, the deletion rule, moving the cabin calibration) are on the phone too."
     },
     "2.3.36": {
       "notes": "Bilgisayardaki PEMF 1.9.53 ile gelen ekran değişiklikleri telefonda da: sensör grafiğinde saat ekseni ve yakınlaştırma, hasta listesinde erişim sorununun nedeni ve yapılacak adım, AI Pro'da frekans seçimi ve kuyu haritası. Kabin sensörü kartı, sensör konumu girişi ve seans detayındaki alan grafiği telefonda da.",

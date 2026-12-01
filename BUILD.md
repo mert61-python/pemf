@@ -354,6 +354,8 @@ Sonra `apps/ui\dist`'i iki yere **mirror**'la (robocopy /MIR):
 
 ## 6. Yayınlama (GitHub Releases + Vercel)
 
+> **Sürüm numarası (Y370, 01-12):** her yayının TEK numarası olur; o yayında DEĞİŞEN bileşen (app / başlatıcı / telefon) bu numarayı alır, değişmeyen eski numarasında kalır (2.4.0'da üçü eşitlendi).
+
 ```powershell
 # 0) Y30 + manifest — TEK betik (4-A devri #4): ONCE yayin oncesi ZORUNLU tam suit; GECMEZSE manifest YAZILMAZ
 #    (atlama anahtari YOK). Sonra manifest'i URET (surum-basina etiketle): sha DEGISMEYEN paketlerin URL'si korunur ve

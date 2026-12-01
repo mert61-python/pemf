@@ -9,7 +9,7 @@ geçişinde yenilenir). Telefonların bir kısmı o an hâlâ 2.3.36'da olacak �
   sonraki istekler `X-API-Key: <token>`.
 Kod → adres çözümlemesi 2.3.36'da Supabase `resolve_device(p_code)` ile; o yolun birebir aynı kaldığı
 `test_LE1_f_supabase_ESLESME_sertlestirmesi.py::test_KRITIK_uyum_KOD_yolu_birebir_ayni_30_gun_ve_6_8_karakter`'de kilitli.
-(İnternetsiz hotspot'ta 2.3.36 Supabase'e ulaşamadığı için eşleşemez — LE1'de ölçüldü; bu yüzden yayın 2.3.37 APK'sını da taşır.)
+(İnternetsiz hotspot'ta 2.3.36 Supabase'e ulaşamadığı için eşleşemez — LE1'de ölçüldü; bu yüzden yayın 2.4.0 APK'sını da taşır — Y370 tek numara.)
 
 GERÇEK: uygulama (TestClient, istemci adresi soket düzeyinde) + `servers.eslesme` (geçici kök). Sahte yalnız EN ALTTA: kod değeri.
 """

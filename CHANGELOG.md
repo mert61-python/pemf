@@ -6,13 +6,16 @@
 > başına değil, *birlikte* kötüdür: bir davranış değiştiğinde veteriner bunu arıza sanar, destek de
 > hangi sürümün ne yaptığını bilemez. (2026-08-09 denetimi, Tier 3.)
 
-## launcher 1.9.56 — 2026-12-02 · app 1.9.54 · mobile 2.3.37
+## launcher 2.4.0 — 2026-12-02 · app 2.4.0 · mobile 2.4.0
 
-> ⚠️ **Güncellemeden sonra her telefon BİR KEZ yeniden eşleştirilmelidir.** Önce telefon uygulamasını **2.3.37**'ye güncelleyin
+> ⚠️ **Güncellemeden sonra her telefon BİR KEZ yeniden eşleştirilmelidir.** Önce telefon uygulamasını **2.4.0**'a güncelleyin
 > (internet varken uygulama güncellemeyi kendisi önerir). Sonra "Bu cihaz eşleştirilmemiş" yazısına dokunup cihazın (klinik
 > bilgisayarının) Ayarlar ekranındaki **eşleştirme kodunu** girin. Bir kez yeterli; sonra telefon cihazı eskisi gibi kendisi bulur.
-> İnternetsiz klinik ağında (PEMF etkin noktası) eşleştirme yalnız 2.3.37 ile yapılır; eski 2.3.36 yalnız internet varken kodla
+> İnternetsiz klinik ağında (PEMF etkin noktası) eşleştirme yalnız 2.4.0 ile yapılır; eski 2.3.36 yalnız internet varken kodla
 > eşleşebilir. **ACİL DURDUR eşleştirme beklemez:** eşleştirilmemiş ya da henüz güncellenmemiş telefondan da bobinleri durdurur.
+>
+> **Tek sürüm numarası:** bu yayından itibaren bilgisayar uygulaması, başlatıcı (PEMF Vet Client) ve telefon uygulaması aynı
+> numarayı taşır: **2.4.0**. Sonraki yayınlarda yalnız değişen bileşen o yayının numarasını alır.
 
 - **Klinik ağında hasta verisine yalnız eşleştirilmiş cihazlar erişir.** Eskiden aynı Wi-Fi'deki her telefon ya da tarayıcı
   eşleştirme kodu girmeden hasta listesine, seans geçmişine ve AI kayıtlarına ulaşabiliyordu. Artık her telefon / tarayıcı kendi
@@ -59,8 +62,8 @@
   arşivde kalır) çıkarıldı — indirme, önbellek ve model klasörü bu kadar küçülür. Kurulu bilgisayarlarda bu dosyalar yeni
   başlatıcıyla bir sonraki model güncellemesinde kendiliğinden silinir; kullanılan petri ve kedi modelleri DEĞİŞMEDİ.
 
-**Telefon 2.3.37:** klinik ağında (internetsiz PEMF etkin noktası dahil) kodla eşleştirme doğrudan bağlı cihazla yapılır;
-eşleştirilmemiş telefonda rehber açılışta kendiliğinden açılır; bilgisayardaki 1.9.54 ile gelen ekran değişiklikleri (eşleşmiş
+**Telefon 2.4.0:** klinik ağında (internetsiz PEMF etkin noktası dahil) kodla eşleştirme doğrudan bağlı cihazla yapılır;
+eşleştirilmemiş telefonda rehber açılışta kendiliğinden açılır; bilgisayardaki 2.4.0 ile gelen ekran değişiklikleri (eşleşmiş
 cihazlar, silme kuralı, kabin kalibrasyonunu taşıma) telefonda da.
 
 **Sahibe (teknik):** `/api/auth/token` artık yalnız cihazın kendisine (loopback) anahtar verir; klinik ağı eşleştirme anahtarı ister
@@ -70,10 +73,10 @@ cihazlar, silme kuralı, kabin kalibrasyonunu taşıma) telefonda da.
 güncellemesini sahada yeniden derlemeden kapatmak: `PEMF_FW_AUTO_UPDATE=0`. CI / test altyapısı (tam kapsam, derleyici rustc 1.99.1
 sabit, mutasyon kapısı) yalnız geliştirmeyi etkiler. Eski frontend OTA kanalı sürümü 1.4.5 (kullanım dışı; yalnız sürüm dosyası).
 
-## app 1.9.54 — 2026-12-02 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 1.9.56 bölümünde)
+## app 2.4.0 — 2026-12-02 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.0 bölümünde)
 
 Paket kimliği yayın günü (YC1) manifestle birlikte yazılır. Tek-parça `base.zip` YAYINLANMADI. Bağımlılık katmanı DEĞİŞTİ (bağımlılık
-yamaları; yeni URL `client-app-v1.9.54`).
+yamaları; yeni URL `client-app-v2.4.0`).
 
 ## launcher 1.9.55 — 2026-11-25 · app 1.9.53 · mobile 2.3.36 (yayın adayı: tarih PLANLANAN yayın günü — yayın başka gün olursa bu tarih ve sitedeki sürüm tarihi o gün yazılır; paket kimliği yayın günü)
 
