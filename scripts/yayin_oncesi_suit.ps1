@@ -108,6 +108,11 @@ if (-not $env:PEMF_SEVK_AGACI) {
   $sevkAgaci = Join-Path $kok 'PEMF_BUILD\dist\PEMF_Backend'
   if (Test-Path -LiteralPath $sevkAgaci) { $env:PEMF_SEVK_AGACI = $sevkAgaci }
 }
+# OF1c (Y347): gercek st-flash testi (Y) — yayin gunu `stlink_paket.py hazirla` depo disi release_assets\stlink'i hazirlar
+if (-not $env:PEMF_STFLASH_GERCEK) {
+  $stlinkDizini = Join-Path $kok 'release_assets\stlink'
+  if (Test-Path -LiteralPath $stlinkDizini) { $env:PEMF_STFLASH_GERCEK = $stlinkDizini }
+}
 if (-not $env:PEMF_TAURI_NSIS_DIZINI) {
   $nsisSablon = Join-Path $kok 'launcher\target\release\nsis\x64'
   if (Test-Path -LiteralPath $nsisSablon) { $env:PEMF_TAURI_NSIS_DIZINI = $nsisSablon }

@@ -110,6 +110,8 @@ def ortam(monkeypatch, tmp_path, hc):
     monkeypatch.setattr(fm, "_yedek_dizini", lambda: tmp_path / "firmware_yedek")
     monkeypatch.setattr(sy, "CLI_ARAMA", (tmp_path / "ST_yok",))
     monkeypatch.setitem(api._active_session, "is_active", False)
+    # birleştirme 01-12: CY2 c2 (IG948) süit geneli ağ yalıtımı — manifest ağ kolunu ölçen bu kapı anahtarı KENDİSİ kaldırır
+    monkeypatch.delenv(fm.MANIFEST_AG_ANAHTARI, raising=False)
     monkeypatch.setattr(api.state, "hardware", hc)
     with ls._live_state_lock:
         eski_kg = ls._live_state.get("kartGuncelleme", "YOK")

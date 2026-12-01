@@ -274,7 +274,7 @@ def test_KRITIK_OF1f_istemciye_uyan_BIRDEN_COK_kuralda_EN_YUKSEK_kart_alt_siniri
 
 @pytest.mark.parametrize("cikis", [0, 1])
 def test_KRITIK_OF1f_yayin_betigi_0c_BLOGU_kapi_DUSERSE_DURUR_surum_ve_dizin_GECER(tmp_path, cikis):
-    """DAVRANIŞ: betiğin GERÇEK 0c bloğu (metinden kesilir) pwsh'ta koşar; `kart_tutarlilik_kapisi.py` yerine aynı dizinde KAYITÇI sahte
+    r"""DAVRANIŞ: betiğin GERÇEK 0c bloğu (metinden kesilir) pwsh'ta koşar; `kart_tutarlilik_kapisi.py` yerine aynı dizinde KAYITÇI sahte
     (argv'yi yazar, `cikis` ile döner). 1 → betik `throw` ile DURUR; 0 → sürer. Argüman: `--istemci <ManifestArgs --version>` +
     `--paket-dizini <kök>\<--dir>` (göreli dizin köke bağlanır)."""
     import subprocess

@@ -133,6 +133,11 @@
    "test": "tests.test_CT2b_ci_python_URUN_yamasi::test_KRITIK_sevk_agacinin_python_DLLi_SOZLESMEYLE_AYNI",
    "sinif": "Y",
    "gerekce": "Sevk ağacı (`PEMF_BUILD\\dist\\PEMF_Backend`, `build_backend_exe.ps1` çıktısı) yalnız yayın makinesinde; Y30 betiği `PEMF_SEVK_AGACI`'nı verir — ürünün gönderdiği python310.dll yaması CI sözleşmesiyle (scripts/ci_sozlesmesi.json urun_python) AYNI olmalı."
+  },
+  {
+   "test": "tests.test_OF1c_stflash_ACIK_LISANSLI_yakici_SECIM_ve_AKIS_Y347::test_KRITIK_OF1c_GERCEK_st_flash_surum_ve_STLINK_YOK_hata_yolu",
+   "sinif": "Y",
+   "gerekce": "Gerçek st-flash (stlink 1.9.0, resmî zip) depo DIŞI release_assets\\stlink'te — yalnız yayın makinesinde; test PEMF_STFLASH_GERCEK=<tools\\stlink> verilince koşar (karta bağlanmaz: --version + ST-Link YOK hata yolu). Y30'da koşar. (istem 64 OF1c; birleştirme 01-12)"
   }
  ]
 }

@@ -381,6 +381,7 @@ def test_OF1c_st_info_LISTESI_alinamazsa_neden_ile_durur(dunya):
 GERCEK = os.environ.get("PEMF_STFLASH_GERCEK", "")
 
 
+@pytest.mark.yalniz_yayin_makinesi  # CT1 c (Y324): yalnız yayın makinesi eseri (depo dışı release_assets\stlink) — CI'da gerekçeli atlar, Y30'da atlarsa KIRMIZI (birleştirme 01-12)
 @pytest.mark.skipif(
     not GERCEK, reason="gerçek st-flash yalnız PEMF_STFLASH_GERCEK=<tools\\stlink dizini> ile (karta bağlanmaz)"
 )
