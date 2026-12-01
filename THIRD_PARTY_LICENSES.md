@@ -341,6 +341,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `@expo/ui` | 56.0.17 | MIT | arayüz |
 | `@expo/ws-tunnel` | 2.0.0 | MIT | arayüz |
 | `@expo/xcpretty` | 4.4.4 | BSD-3-Clause | arayüz |
+| `@isaacs/nonrecursive-glob-match` | 1.1.0 | BlueOak-1.0.0 | arayüz |
 | `@isaacs/ttlcache` | 1.4.1 | ISC | arayüz |
 | `@jest/schemas` | 29.6.3 | MIT | arayüz |
 | `@jest/types` | 29.6.3 | MIT | arayüz |
@@ -510,7 +511,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `bplist-creator` | 0.1.0 | MIT | arayüz |
 | `bplist-parser` | 0.3.1 | MIT | arayüz |
 | `bplist-parser` | 0.3.2 | MIT | arayüz |
-| `brace-expansion` | 5.0.6 | MIT | arayüz |
+| `brace-expansion` | 5.1.0 | MIT | arayüz |
 | `braces` | 3.0.3 | MIT | arayüz |
 | `browserslist` | 4.28.2 | MIT | arayüz, DEMA |
 | `bser` | 2.1.1 | Apache-2.0 | arayüz |
@@ -661,7 +662,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `get-proto` | 1.0.1 | MIT | site, DEMA |
 | `getenv` | 2.0.0 | MIT | arayüz |
 | `getpass` | 0.1.7 | MIT | site |
-| `glob` | 13.0.6 | BlueOak-1.0.0 | arayüz |
+| `glob` | 14.0.6 | BlueOak-1.0.0 | arayüz |
 | `gopd` | 1.2.0 | MIT | site, DEMA |
 | `graceful-fs` | 4.2.11 | ISC | arayüz, DEMA |
 | `has-flag` | 3.0.0 | MIT | arayüz |
@@ -738,7 +739,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `log-symbols` | 2.2.0 | MIT | arayüz |
 | `loose-envify` | 1.4.0 | MIT | arayüz |
 | `lru-cache` | 10.4.3 | ISC | arayüz |
-| `lru-cache` | 11.5.1 | BlueOak-1.0.0 | arayüz |
+| `lru-cache` | 11.5.4 | BlueOak-1.0.0 | arayüz |
 | `lru-cache` | 5.1.1 | ISC | arayüz, DEMA |
 | `lucide-react` | 0.546.0 | ISC | DEMA |
 | `lucide-react-native` | 0.546.0 | ISC | arayüz |
@@ -777,6 +778,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `mimic-fn` | 1.2.0 | MIT | arayüz |
 | `min-indent` | 1.0.1 | MIT | arayüz |
 | `minimatch` | 10.2.5 | BlueOak-1.0.0 | arayüz |
+| `minimatch` | 11.0.9 | BlueOak-1.0.0 | arayüz |
 | `minipass` | 7.1.3 | BlueOak-1.0.0 | arayüz |
 | `mkdirp` | 1.0.4 | MIT | arayüz |
 | `motion` | 12.38.0 | MIT | DEMA |
@@ -812,7 +814,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `parseurl` | 1.3.3 | MIT | arayüz, DEMA |
 | `path-key` | 3.1.1 | MIT | arayüz |
 | `path-parse` | 1.0.7 | MIT | arayüz |
-| `path-scurry` | 2.0.2 | BlueOak-1.0.0 | arayüz |
+| `path-scurry` | 3.0.3 | BlueOak-1.0.0 | arayüz |
 | `path-to-regexp` | 0.1.13 | MIT | DEMA |
 | `paths-js` | 0.4.11 | Apache-2.0 | arayüz |
 | `picocolors` | 1.1.1 | ISC | arayüz, DEMA |

@@ -358,10 +358,6 @@
     "tavsiye": "GHSA-vcc3-ghjq-m6fr"
    },
    {
-    "paket": "glob",
-    "tavsiye": "GHSA-3g3m-2fjr-6pw4"
-   },
-   {
     "paket": "image-size",
     "tavsiye": "GHSA-5p2g-fcmc-qvqq"
    },
@@ -546,10 +542,6 @@
    {
     "paket": "brace-expansion",
     "tavsiye": "GHSA-rgw5-rvv9-x895"
-   },
-   {
-    "paket": "glob",
-    "tavsiye": "GHSA-3g3m-2fjr-6pw4"
    },
    {
     "paket": "ip-address",

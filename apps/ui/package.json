@@ -66,6 +66,9 @@
     "prettier": "^3.9.4",
     "typescript": "~6.0.3"
   },
+  "overrides": {
+    "glob@^13": "14.0.6"
+  },
   "expo": {
     "autolinking": {
       "nativeModulesDir": "./modules"
