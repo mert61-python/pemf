@@ -1163,10 +1163,26 @@ void dk_erisim_bitir(void) {
 }
 
 /* ── firmware kancaları ─────────────────────────────────────────────────────────────────────────────── */
+/* MT2 (istem 67 · Y326): SysTick İLERİ SARMA — senaryo `TICK_ATLA <t_us> <ms>` (artan t sırasıyla): sanal t_us anından sonraki
+ * ilk HAL_GetTick'te uwTick `ms` kadar ileri alınır. Dakikalık süre denetimi (auto-stop) TIM1 dakikalarca simüle edilmeden
+ * ölçülür; ISR / UART / TIM1 zamanı DEĞİŞMEZ (yalnız ms sayacı). Senaryo bildirmezse davranış birebir eski. */
+static struct {
+  uint64_t t;
+  uint32_t ms;
+} g_atla[512];
+static size_t g_atla_n, g_atla_i;
+static void tick_atla_uygula(void) {
+  while ((g_atla_i < g_atla_n) && (g_atla[g_atla_i].t <= g_vt)) {
+    uwTick += g_atla[g_atla_i].ms;
+    g_atla_i++;
+  }
+}
+
 uint32_t HAL_GetTick(void) { /* güçlü tanım: HAL'in zayıf HAL_GetTick'i `/alternatename` ile geri çekilir */
   if (!g_isr) {
     zamani_ilerlet(g_vt + g_gettick_ns);
   }
+  tick_atla_uygula();
   return uwTick;
 }
 #undef snprintf
@@ -1287,6 +1303,14 @@ static void senaryo_oku(const char *yol) {
       unsigned long long v;
       sscanf(satir + 7, "%llu", &v);
       g_bitis = v * 1000ULL;
+    } else if (!strcmp(ad, "TICK_ATLA")) { /* MT2: bkz. tick_atla_uygula */
+      unsigned long long t;
+      unsigned ms;
+      if (sscanf(satir + 9, "%llu %u", &t, &ms) == 2 && g_atla_n < sizeof(g_atla) / sizeof(g_atla[0])) {
+        g_atla[g_atla_n].t = t * 1000ULL;
+        g_atla[g_atla_n].ms = ms;
+        g_atla_n++;
+      }
     } else if (!strcmp(ad, "IZ")) {
       unsigned long long b, n;
       if (sscanf(satir + 2, "%llu %llu", &b, &n) == 2) {
