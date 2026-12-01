@@ -166,6 +166,39 @@ int main(int argc, char **argv) {
     return 0;
   }
 #endif
+#ifdef PEMF_HOST_COZ_SONDASI
+  /* MT2 (istem 67 · Y326): paket DOĞRULAYICISI birim sondası — `coz <121 bayt onaltılık>` GERÇEK
+   * Coil_DecodeAndValidatePacket'i çağırır, kararı ve çözülen alanları basar. Makroyu YALNIZ
+   * tests/test_MT2_firmware_PAKET_DOGRULAYICI_birim.py main.c metninin SONUNA ekler. */
+  if (strcmp(argv[1], "coz") == 0 && argc == 3) {
+    BinaryCmdPacket_t pkt;
+    CoilParamSet_t cikti;
+    char neden[128];
+    uint8_t *bayt = (uint8_t *)&pkt;
+    if (strlen(argv[2]) != 2U * sizeof(pkt)) {
+      printf("BOY %u\n", (unsigned)strlen(argv[2]));
+      return 3;
+    }
+    for (size_t i = 0U; i < sizeof(pkt); i++) {
+      unsigned v = 0U;
+      if (sscanf(argv[2] + 2U * i, "%2x", &v) != 1) return 4;
+      bayt[i] = (uint8_t)v;
+    }
+    memset(&cikti, 0xEE, sizeof(cikti));
+    neden[0] = '\0';
+    const uint8_t sonuc = Coil_DecodeAndValidatePacket(&pkt, &cikti, neden, sizeof(neden));
+    if (sonuc == 0U) {
+      printf("NACK %s\n", neden);
+      return 0;
+    }
+    printf("OK %u ref_ms_valid=%u ref_ms=%u\n", (unsigned)sonuc, (unsigned)cikti.ref_ms_valid, (unsigned)cikti.ref_ms);
+    for (uint32_t i = 0U; i < NUM_COILS; i++)
+      printf("C %u %ld %ld %ld %lu\n", (unsigned)(i + 1U), Coil_FloatMilliForLog(cikti.coil[i].duty),
+             Coil_FloatMilliForLog(cikti.coil[i].phase), Coil_FloatMilliForLog(cikti.coil[i].freq),
+             (unsigned long)cikti.coil[i].dur_min);
+    return 0;
+  }
+#endif
   if (strcmp(argv[1], "isr") == 0 && (argc == 7 || argc == 11 || argc == 12)) {
     unsigned long long n = strtoull(argv[2], NULL, 10);
     unsigned maske = (unsigned)strtoul(argv[3], NULL, 0);

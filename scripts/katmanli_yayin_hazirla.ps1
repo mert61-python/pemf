@@ -54,6 +54,16 @@ if ($kancaVar) {
   if ($LASTEXITCODE -ne 0) { throw "Uc commit'in GitHub CI'i yesil degil (cikis=$LASTEXITCODE) - manifest YAZILMADI, katmanli yayin DURDU (CT2 a)." }
 }
 
+# --- 0b2) MT2 c (istem 67 / Y326): guvenlik modullerinin MUTASYON skoru tabanin altindaysa / sonuc yok, yarim ya da bayatsa DUR.
+# Taban tests/mutasyon_tabani.json · kosu DENETIM\araclar\mutasyon\kos.sh · kapi tests/test_MT2c_yayin_mutasyon_kapisi.py.
+# Denetim kancasi kipinde (DAR SUIT - bu manifest zaten YAYINLANAMAZ) atlanir ve damgalanir.
+if ($kancaVar) {
+  Write-Host "[KATMANLI-YAYIN] !!! MUTASYON KAPISI ATLANDI (denetim kancasi) - bu manifest YAYINLANAMAZ !!!"
+} else {
+  & (Join-Path $PSScriptRoot 'yayin_mutasyon_kapisi.ps1') -Python $Python
+  if ($LASTEXITCODE -ne 0) { throw "Guvenlik modullerinin mutasyon skoru tabanin altinda ya da sonuc yok / bayat (cikis=$LASTEXITCODE) - manifest YAZILMADI, katmanli yayin DURDU (MT2 c)." }
+}
+
 # --- 0c) istem 64 OF1 f (Y322 · Y80 · Y321): KART TUTARLILIĞI — kuralın yayınlanan istemci için istediği en düşük kart sürümü ≤
 # `firmware.stm32` sürümü (değilse sahadaki her makine istemciyi GERİ ALIR, Y16) · girdi pin / sha / banner · base-deps'te paketteki
 # yakıcı. Aynı ön denetim listesi (scripts/ci_sozlesmesi.json `on_denetim`). Ağ YOK; denetim kancası kipinde CI kapısı gibi damgalanır.
