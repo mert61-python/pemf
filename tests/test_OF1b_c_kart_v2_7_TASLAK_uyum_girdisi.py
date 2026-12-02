@@ -20,6 +20,9 @@ from pathlib import Path
 import pytest
 from test_OF1f_kart_TUTARLILIK_kapisi_Y322 import (  # noqa: F401 — paket: gerçek yakıcı listesiyle sahte paket dizini
     _kos,
+    # OFD1 e (istem 82): OF2 depodaki st-flash listesini DOĞRULANDI yaptı (Y347, `c021697e`) → kapı yayın kipinde st-flash'ı pakette
+    # ŞART koşar; bu dosyanın konusu 2.7 uyum taslağı (st-flash değil) → OF1f'nin autouse fikstürü burada da (DOĞRULANMAMIŞ liste kopyası).
+    _stlink_listesi_DOGRULANMAMIS,
     paket,
 )
 
