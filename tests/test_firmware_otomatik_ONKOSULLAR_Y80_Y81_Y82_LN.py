@@ -120,9 +120,23 @@ def ortam(monkeypatch, tmp_path):
         return sy.BannerKaynagi(isaret=lambda: 1, bekle=lambda isaret, sure: BANNER.format(durum.kart_bildirir))
 
     veri_koku = Path(__import__("utils.path_utils", fromlist=["x"]).get_app_data_directory())
-    yield SimpleNamespace(
-        fm=fm, sy=sy, um=um, kart=kart, d=durum, banner=banner_kaynagi, kok=veri_koku / "firmware_yedek"
-    )
+    # OFD1 a (istem 82, 03-12): yakma yolu ekrandaki kart bandını (`live_state` `kartGuncelleme`, FW-STLINK / FW-YAKICI) YAZAR — çıkışta
+    # geri konmuyordu → aynı işçide sonra koşan bant ölçen kapı (`test_OF1e_yakici_…::test_KARSIT_…_bant_YOK`) sıraya bağlı kırmızıydı
+    # (kirleten: `test_Tb_…::test_KRITIK_backend_yakmasi_iki_STLINKte_KARTA_DOKUNMAZ`; taban `c7ba7ce6`'da da ölçüldü).
+    from servers import live_state as ls
+
+    with ls._live_state_lock:
+        eski_kg = ls._live_state.get("kartGuncelleme", "YOK")
+    try:
+        yield SimpleNamespace(
+            fm=fm, sy=sy, um=um, kart=kart, d=durum, banner=banner_kaynagi, kok=veri_koku / "firmware_yedek"
+        )
+    finally:
+        with ls._live_state_lock:
+            if eski_kg == "YOK":
+                ls._live_state.pop("kartGuncelleme", None)
+            else:
+                ls._live_state["kartGuncelleme"] = eski_kg
     # D3I: modül-global `_durum` (son testin gerekçesi — veri kökündeki uzun yedek yolu) süreçte KALMASIN: aynı süreçte sonra koşan
     # `/api/health` ölçen testler (`test_gzip_sikistirma` küçük yanıt) sıraya bağlı kırmızıya dönüyordu (değişen küme koşusunda ölçüldü).
     importlib.reload(importlib.import_module("servers.firmware_manager"))
