@@ -16,9 +16,13 @@
   "kanit": "LICENSE.md (stlink v1.9.0 etiketi) · libusb sürümü ikilideki libusb_version yapısından (1.0.30.12037) + cmake/modules/Findlibusb.cmake GIT_TAG v1.0.30 · DENETIM\\OTO-FIRMWARE.md OF1c a"
  },
  "tezgah_dogrulamasi": {
-  "dogrulandi": false,
-  "neden": "Y347 (sahip 28-11): st-flash tezgâhta (istem 64 OF2 — NUCLEO-F429ZI / ST-LINK V2-1, LattePanda) doğrulanırsa yayın paketine o girer. Doğrulanmadan make_base_zip onu YALNIZ iç test derlemesine (PEMF_STLINK_IC_TEST=1) koyar ve kart tutarlılık kapısı o paketi DURDURUR.",
-  "nasil_acilir": "OF2 3 / 6. adımlar paketteki st-flash ile geçince: dogrulandi true + tarih + kanıt dosyası (rapor satırı)"
+  "dogrulandi": true,
+  "tarih": "2026-12-02",
+  "st_flash_sha256": "71f00a9413d0c4f31dc872949e468bf967c46675d2e82a6c1e6df81ebf9cf08c",
+  "ortam": "istem 64 OF2 tezgâhı, sahip başında: LattePanda + NUCLEO-F429ZI (STM32F429, chip_id 0x419) / ST-LINK V2-1 (V2J46S31), ST-LINK sürücüsü kurulu, 24 V KAPALI · uygulama 2.4.0 adayı (birleşik kit, paketteki tools/stlink)",
+  "olculen": "(1) elle, paketteki st-flash: SN ile seçim + 2 MB tam okuma + v2.4 / v2.6 / v2.7 yazma 'Flash written and verified' rc 0 + geri okuma sha bayt bayt AYNI + reset rc 0 (her biri birden çok kez) · (2) ürünün otomatik yakması: kart v2.4 → açılışta paketteki st-flash ile 2.6 (yedek + yazma + doğrulama + geri okuma + yeniden başlatma + banner 'DDS v2.6', /api/health uygulandi true) · (3) yakıcı seçimi: st-flash yoksa kurulu STM32CubeProgrammer'a düştü (2.6 yazdı), ikisi de yoksa BEKLE + FW-YAKICI, istemci geri alınmadı, karta dokunulmadı · (4) aynı sürümde ve kill-switch'te (PEMF_FW_AUTO_UPDATE=0) yazmadı · ACİL DURDUR v2.6 kartta ACK'landı",
+  "kanit": "DENETIM\\OTO-FIRMWARE.md — OF2 bölümü (3a, 3, 3b, OF2-OTOMATIK betik koşusu 20261202-180300: 4 / 5 / 6a / 6b / 7 GEÇTİ)",
+  "neden": "Y347 (sahip 28-11): st-flash tezgâhta doğrulanırsa yayın paketine o girer — OF2'de (02-12) DOĞRULANDI → make_base_zip onu yayın paketine koyar, kart tutarlılık kapısı kabul eder. Sürüm (ya da dosyalardan biri) değişirse bu bayrak yeniden false olur ve tezgâh yinelenir."
  },
  "dosyalar": {
   "bin/st-flash.exe": {

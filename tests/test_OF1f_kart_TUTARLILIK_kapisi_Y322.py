@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import zipfile
 from pathlib import Path
@@ -28,6 +29,30 @@ import stm32prog_paket as sp  # noqa: E402
 
 DEPO_UYUM = KOK / "pemf-app-packages" / "firmware_uyum.json"
 _YAKICI = {sp.EXE_REL: b"MZ-cli", sp.SLA_REL: b"<html>SLA0048"}
+
+
+@pytest.fixture(autouse=True)
+def _stlink_listesi_DOGRULANMAMIS(tmp_path_factory):
+    """OF2 (istem 64, 02-12) depodaki st-flash listesini tezgâhta DOĞRULANDI yaptı → kapı yayın kipinde st-flash'ı pakette ŞART koşar.
+    Bu dosyanın konusu kart kuralı ↔ ikili tutarlılığı (st-flash değil); st-flash'ın iki durumu `test_OF1c_stlink_PAKETLEME_ve_KART_KAPISI_
+    Y347.py`'de (KAPI_TABLOSU). Liste DOĞRULANMAMIŞ kopyaya sabitlenir → bu testler depodaki bayrağa bağlı kalmaz. `monkeypatch` YOK:
+    ortam elle kaydedilip geri yüklenir (autouse + monkeypatch yıkım sırası dersi)."""
+    veri = json.loads((KOK / "build_tools" / "stlink_dosyalari.json").read_text(encoding="utf-8"))
+    veri["tezgah_dogrulamasi"] = {
+        "dogrulandi": False,
+        "neden": "test: doğrulanmamış liste (bu dosyanın konusu st-flash değil)",
+    }
+    yol = tmp_path_factory.mktemp("stlink_liste") / "stlink_dosyalari.json"
+    yol.write_text(json.dumps(veri, ensure_ascii=False), encoding="utf-8")
+    once = os.environ.get("PEMF_STLINK_LISTE")
+    os.environ["PEMF_STLINK_LISTE"] = str(yol)
+    try:
+        yield
+    finally:
+        if once is None:
+            os.environ.pop("PEMF_STLINK_LISTE", None)
+        else:
+            os.environ["PEMF_STLINK_LISTE"] = once
 
 
 @pytest.fixture()
