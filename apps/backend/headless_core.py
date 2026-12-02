@@ -887,6 +887,13 @@ class HeadlessCore:
         with self._stm_state_lock:
             return int(getattr(self, "_stm_banner_sayaci", 0))
 
+    def stm_sorgu_kimligi(self):
+        """S-OF2.1 (OF2 tezgâhı, Y376): bu bağlantıda kartın Y68 kimlik SORGUSUNA verdiği yanıt (`-> STM_ID: …`, `Stm32Kimlik`,
+        kaynak="sorgu"); görülmediyse None. Kart resetlenmeden bağlanınca `STM_READY` gelmez — oto-firmware açılış kararı sürümü o
+        zaman buradan alır (`backend_service._karar_surumu`)."""
+        with self._stm_state_lock:
+            return self._stm_kanit()["sorgu"]
+
     def stm_banner_bekle(self, isaret: int, sure: float) -> str | None:
         """D1.114 (B-4.6): `isaret`ten SONRA okunan ilk `STM_READY` satırını `sure` sn bekler (yoksa None).
 

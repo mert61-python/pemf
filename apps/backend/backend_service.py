@@ -952,6 +952,33 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
     threading.Thread(target=_yedek, name="donanim-guncellemesi-yedek", daemon=True).start()
 
 
+#: S-OF2.1: açılış kararının kart sürümü KAYNAĞI (günlükte kod olarak yazılır — `_karar_surumu`).
+KAYNAK_BANNER, KAYNAK_SORGU, KAYNAK_CELISKI, KAYNAK_YOK = "banner", "sorgu", "celiski", "yok"
+
+
+def _karar_surumu(banner_kimligi, sorgu_kimligi) -> tuple[str, str]:
+    """S-OF2.1 (OF2 tezgâhı 02-12, Y376) — açılış kararının kart sürümü ve KAYNAĞI: (sürüm, kaynak kodu).
+
+    Kart resetlenmeden bağlanınca `STM_READY` banner'ı gelmez (kart onu yalnız ilk pakete dek basar) ama kimlik sorgusunun yanıtı
+    (`STM_ID`, Y68 — gövdesi firmware'de banner'dan türer, AYNI ayrıştırıcı `stm32_kimlik.banner_ayristir`) sürümü taşır; eskiden
+    karar yalnız banner'a baktığı için "karar verilemedi" diyordu (tezgâhta iki kez). Kural:
+      banner var, sorgu yok ya da AYNI sürüm → banner · banner yok, sorgu var → sorgu ·
+      ikisi de var ama sürümleri FARKLI → "" (ÇELİŞKİ: hangisinin doğru olduğu bilinmeden karar VERİLMEZ) · ikisi de yok → "".
+    ⚠️ "" → `acilis_denetimi` bugünkü fail-safe'i AYNEN uygular ("karar verilemedi → dokunulmuyor": yazma YOK, geri alma sinyali
+    YOK). Kaynak günlüğe yazılır."""
+    from utils import stm32_kimlik
+
+    b = None if banner_kimligi is None else stm32_kimlik.firmware_surumu(getattr(banner_kimligi, "surum", ""))
+    s = None if sorgu_kimligi is None else stm32_kimlik.firmware_surumu(getattr(sorgu_kimligi, "surum", ""))
+    if b is not None and s is not None and b != s:
+        return "", KAYNAK_CELISKI
+    if b is not None:
+        return b, KAYNAK_BANNER
+    if s is not None:
+        return s, KAYNAK_SORGU
+    return "", KAYNAK_YOK
+
+
 def _donanim_guncellemesi_safe(core, logger: logging.Logger, *, yalniz_olcum: bool = False) -> None:
     """DONANIM GÜNCELLEMESİ — client kontrolünden SONRA; D1.121'den beri STM EL SIKIŞMASINDAN SONRA
     (`_donanim_guncellemesi_kur`).
@@ -975,7 +1002,6 @@ def _donanim_guncellemesi_safe(core, logger: logging.Logger, *, yalniz_olcum: bo
     """
     try:
         from servers import firmware_manager as fm
-        from utils import stm32_kimlik
 
         stm_bagli = (not yalniz_olcum) and bool(getattr(core, "stm_is_connected", False))
         banner_var = callable(getattr(core, "stm_banner_isareti", None)) and callable(
@@ -986,6 +1012,17 @@ def _donanim_guncellemesi_safe(core, logger: logging.Logger, *, yalniz_olcum: bo
             core.stm_banner_bekle(0, DONANIM_BANNER_BEKLEME_S)
         kimlik = getattr(core, "stm_kimlik", None)
         ham_surum = getattr(kimlik, "surum", "") or ""
+        # S-OF2.1 (OF2 tezgâhı, Y376): kart resetlenmeden bağlandıysa banner YOK ama kimlik sorgusunun yanıtı (`STM_ID`) sürümü taşır.
+        sorgu_oku = getattr(core, "stm_sorgu_kimligi", None)
+        sorgu = sorgu_oku() if callable(sorgu_oku) else None
+        firmware_surum, kaynak = _karar_surumu(kimlik, sorgu)
+        if kaynak == KAYNAK_CELISKI:
+            logger.warning(
+                "Donanım güncellemesi: kartın banner sürümü (%r) ile kimlik sorgusu yanıtı (STM_ID %r) ÇELİŞİYOR — hangisinin doğru "
+                "olduğu bilinmeden karar VERİLMEZ, karta dokunulmuyor (fail-safe)",
+                ham_surum,
+                getattr(sorgu, "surum", ""),
+            )
         # D1.114 (B-4.6): yakma sonrası kart kimliği portu BIRAKMADAN çekirdeğin KENDİ okuyucusundan.
         banner_kaynagi = None
         if banner_var:
@@ -994,8 +1031,9 @@ def _donanim_guncellemesi_safe(core, logger: logging.Logger, *, yalniz_olcum: bo
             banner_kaynagi = BannerKaynagi(isaret=core.stm_banner_isareti, bekle=core.stm_banner_bekle)
         durum = fm.acilis_denetimi(
             # ⚠️ D1.120 (B-4.2): banner'ın sürüm alanı (`DDS v2.3`) SAYIYA (`2.3`) çevrilir — ham alan ayrıştırılamıyordu,
-            # karar her açılışta "sürüm ayrıştırılamadı"ydı. Sayı yoksa "" → BEKLE (fail-safe).
-            firmware_surum=stm32_kimlik.firmware_surumu(ham_surum),
+            # karar her açılışta "sürüm ayrıştırılamadı"ydı. Sayı yoksa "" → BEKLE (fail-safe). S-OF2.1: banner yoksa `STM_ID`'den;
+            # ikisi çelişirse "" (karar verilmez) — `_karar_surumu`.
+            firmware_surum=firmware_surum,
             stm_bagli=stm_bagli,
             # OF1 d · Y321: karar TEK yerde (`firmware_manager.otomatik_yakma`): kurulu üründe tanımsız = AÇIK, kaynakta KAPALI.
             uygula=(not yalniz_olcum) and fm.otomatik_yakma()[0],
@@ -1004,7 +1042,12 @@ def _donanim_guncellemesi_safe(core, logger: logging.Logger, *, yalniz_olcum: bo
             yedek_olcum=yalniz_olcum,
         )
         logger.info(
-            "Donanım güncellemesi: %s — %s (banner sürümü %r)", durum.get("eylem"), durum.get("gerekce"), ham_surum
+            "Donanım güncellemesi: %s — %s (kart sürümü kaynak: %s · banner sürümü %r · STM_ID sürümü %r)",
+            durum.get("eylem"),
+            durum.get("gerekce"),
+            kaynak,
+            ham_surum,
+            getattr(sorgu, "surum", "") or "",
         )
     except Exception as e:  # noqa: BLE001 — güncelleme bir KOLAYLIK, servisi ASLA düşürmez
         logger.warning(

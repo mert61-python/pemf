@@ -5,6 +5,20 @@
 `PEMF_FW_AUTO_UPDATE` tanımsızken kurulu üründe varsayılanı `"1"` — AÇIK (sahip kararı Y321, 2026-11-25; Y1'in yerine) · kaynakta `"0"` (klon / test / tezgâh, Y2); açık `0` kill-switch, yalnız açık `1` her yerde açar ·
 Faz 4 yayına bağlı (yayın donmuş) · ~~Faz 3-4 hâlâ plan~~ · Ölçümler bu makinede yapıldı.
 
+> **Açılış kararı — kart sürümünün KAYNAĞI (S-OF2.1, OF2 tezgâhı 02-12, Y376;** `backend_service._karar_surumu`**).** Kart
+> `STM_READY` banner'ını yalnız ilk pakete dek basar; uygulama kart RESETLENMEDEN yeniden açılınca banner gelmez, ama kimlik
+> sorgusunun yanıtı (`STM_ID`, Y68 — aynı ayrıştırıcı `stm32_kimlik.banner_ayristir`) sürümü taşır. Günlük satırı
+> `Donanım güncellemesi: … (kart sürümü kaynak: …)` hangi satırın kullanıldığını söyler.
+>
+> | banner (`STM_READY`) | kimlik sorgusu (`STM_ID`) | kararın kart sürümü | kaynak (günlük) |
+> |---|---|---|---|
+> | var | yok ya da AYNI sürüm | banner'ınki | `banner` |
+> | yok (resetsiz bağlantı) | var | sorgununki | `sorgu` |
+> | var | var, sürüm FARKLI | — → **karar verilemedi → dokunulmuyor** (yazma YOK, geri alma sinyali YOK) | `celiski` (+ UYARI satırı "ÇELİŞİYOR") |
+> | yok | yok | — → **karar verilemedi → dokunulmuyor** (bugünkü fail-safe AYNEN) | `yok` |
+>
+> Kapı: `tests/test_OFD1_SOF21_karar_surumu_STM_ID_sorgusundan_Y376.py` (tezgâhtaki GERÇEK `STM_ID` satırları, kural ≥ 2.5).
+
 > ## ✅ §1 UYUM KAPISI YAZILDI — 2026-09-18
 >
 > | Parça | Nerede |
