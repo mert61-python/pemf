@@ -22,13 +22,21 @@ import time
 #: Firmware yoklama aralığı 2 sn, hat kurtarması her 3. denemede (6 sn) → 10 sn ≈ 5 deneme + 1 kurtarma. Telemetri penceresi 1 sn.
 ESIK_S = 10.0
 
+#: S-OF2.3 (OF2 tezgâhı 02-12, Y376): oto-firmware YAKMA PENCERESİ açıkken (`utils/firmware_yakma_penceresi`; MCU yedeklenir / yazılır /
+#: yeniden başlar — tezgâhta ~24 sn) kartın susması BEKLENİR → uyarı bastırılır; pencere kapanınca süre kapanış anından başlar. Pencere
+#: TAKILIRSA (yakıcı asıldı) bastırma en çok bu kadar sürer, sonra uyarı yolu kendiliğinden açılır (yakıcı çağrısı başına zaman aşımı
+#: 300 sn — `stm_yakma._kos`).
+YAKMA_BASTIRMA_AZAMI_S = 300.0
+
 
 class MlxBekci:
     """Bobin başına son `B=` anı; `tikla()` yeni düşenleri bir kez döndürür. İş parçacığı güvenli (okuyucu + bağlantı geçişleri)."""
 
-    def __init__(self, saat=time.monotonic, esik_s: float = ESIK_S):
+    def __init__(self, saat=time.monotonic, esik_s: float = ESIK_S, yakma_azami_s: float = YAKMA_BASTIRMA_AZAMI_S):
         self._saat = saat
         self._esik = float(esik_s)
+        self._yakma_azami = float(yakma_azami_s)
+        self._yakma_bas: float | None = None  # S-OF2.3: yakma penceresinin ilk görüldüğü an (kapalıyken None)
         self._kilit = threading.Lock()
         self._son: dict[int, float] = {}
         self._dustu: set[int] = set()
@@ -60,12 +68,26 @@ class MlxBekci:
             self._dustu.discard(c)
             self._en_uzun_ara[c] = 0.0
 
-    def tikla(self) -> list[int]:
-        """Eşiği yeni aşan (henüz bildirilmemiş) bobinler; bağlı değilken boş."""
+    def tikla(self, yakma_acik: bool = False) -> list[int]:
+        """Eşiği yeni aşan (henüz bildirilmemiş) bobinler; bağlı değilken boş. `yakma_acik`: oto-firmware yakma penceresi şu an açık mı
+        (S-OF2.3) — açıkken en çok `YAKMA_BASTIRMA_AZAMI_S` boş döner; kapanınca izlenen bobinlerin süresi kapanış anından başlar."""
         with self._kilit:
             if not self._bagli:
                 return []
             simdi = self._saat()
+            if yakma_acik:
+                if self._yakma_bas is None:
+                    self._yakma_bas = simdi
+                if simdi - self._yakma_bas < self._yakma_azami:
+                    self._son_tik = None  # pencerede geçen süre okuyucu duraksaması SAYILMAZ
+                    return []
+            elif self._yakma_bas is not None:
+                # Pencere kapandı: kart yakmanın sonunda yeniden başladı → süre BURADAN (bağlanma ile aynı pay); önceki "düştü" kararı KALIR.
+                self._yakma_bas = None
+                for coil_id in self._son:
+                    self._son[coil_id] = simdi
+                self._son_tik = None
+                self._en_uzun_ara.clear()
             if self._son_tik is not None:
                 ara = simdi - self._son_tik
                 for c in self._son:
