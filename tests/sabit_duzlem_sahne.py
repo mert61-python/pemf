@@ -153,3 +153,87 @@ def konum(R, t, K, D, cx, cz, *, yukseltme=0.0, piksel_gurultu=None):
     kabin = [(a1x - u, TABAN_Y, a1z - v) for u, v in k["kose_plaka_mm"]]
     k["olcum_cm"] = olcum_cm(kabin)
     return k
+
+
+# ── KI1 (istem 83, Y381): kabin İŞARETLERİ (iki yeşil halka + taban klipsleri) ───────────────────────────────────────────────────
+#: Gerçeğe yakın kabin kamerası (KI0 işaret pozu: lens ~ (1, 214, −77) mm, optik eksen ~20° arkaya eğik).
+ISARET_KAMERA_MM = (5.0, 215.0, -80.0)
+ISARET_EGIM_DEG = 20.0
+
+
+def isaret_modeli():
+    """Ürünün paketteki kabin tanımı → işaret modeli (kabin 55,5 × 35 × 40,5)."""
+    from ai_hub.cv_ortak import kabin_isaret as ki
+
+    return ki.model_kur(ki.tanim_oku(), EXT_CM)
+
+
+def ciz_isaretli(R, t, K_yeni, model, *, kapali=(), ortu=(), gurultu_px=0.0, tohum=0, zemin=(170, 172, 168)):
+    """DÜZELTİLMİŞ (bozulmasız, `K_yeni`) BGR kare: düz gri zemin + halkalar (bobin bandı: üst ↔ alt yüz arası 11 kesitin annulus
+    izdüşümlerinin BİRLEŞİMİ = siluet; yeşil) + klipsler (10 × 10 mm koyu kare, üst yüz). `kapali`: çizilmeyen işaret adları ·
+    `ortu`: [(x0, y0, x1, y1)] px dikdörtgenler zeminle örtülür (kapanma) · `gurultu_px`: her çokgen köşesine σ px Gauss (gözlem gürültüsü)."""
+    import cv2
+
+    rng = np.random.default_rng(tohum)
+    rv, _ = cv2.Rodrigues(np.asarray(R, np.float64))
+    img = np.empty((H, W, 3), np.uint8)
+    img[:] = zemin
+    KAY = 16  # alt-piksel çizim (cv2 shift)
+
+    def pts(P):
+        q, _ = cv2.projectPoints(
+            np.asarray(P, np.float64).reshape(-1, 1, 3), rv, np.asarray(t, np.float64), K_yeni, None
+        )
+        q = q.reshape(-1, 2)
+        if gurultu_px:
+            q = q + rng.normal(0.0, gurultu_px, q.shape)
+        return np.round(q * KAY).astype(np.int32)
+
+    aci = np.linspace(0.0, 2.0 * np.pi, 360, endpoint=False)
+    yesil = np.zeros((H, W), np.uint8)
+    for h in model.halkalar:
+        if h.ad in kapali:
+            continue
+        for y in np.linspace(h.merkez[1] - h.yukseklik, h.merkez[1], 11):
+            kat = np.zeros((H, W), np.uint8)
+            for d, renk in ((0.0, 255), (h.bant, 0)):
+                P = np.column_stack(
+                    [
+                        h.merkez[0] + (h.rx - d) * np.cos(aci),
+                        np.full_like(aci, y),
+                        h.merkez[2] + (h.rz - d) * np.sin(aci),
+                    ]
+                )
+                cv2.fillPoly(kat, [pts(P)], renk, cv2.LINE_AA, shift=4)
+            yesil = np.maximum(yesil, kat)
+    a = (yesil.astype(np.float64) / 255.0)[..., None]
+    img = (img * (1 - a) + np.array([70.0, 140.0, 40.0]) * a).astype(np.uint8)
+    for c in model.centikler:
+        if c.ad in kapali:
+            continue
+        x, y, z = c.nokta
+        P = np.array([[x - 5, y, z - 5], [x + 5, y, z - 5], [x + 5, y, z + 5], [x - 5, y, z + 5]])
+        cv2.fillPoly(img, [pts(P)], (25, 25, 25), cv2.LINE_AA, shift=4)
+    for x0, y0, x1, y1 in ortu:
+        img[int(y0) : int(y1), int(x0) : int(x1)] = zemin
+    return cv2.GaussianBlur(img, (0, 0), 0.7)
+
+
+_HAM_HARITA: dict = {}
+
+
+def ham_kare(und_bgr, K, D, K_yeni):
+    """Düzeltilmiş (K_yeni) kare → kabin kamerasının HAM (K + D bozulmalı) karesi: her ham piksel `undistortPoints` ile düzeltilmiş
+    kareden örneklenir (ürün hattı `undistort_image` ile geri düzeltir). Eşleme önbellekli."""
+    import cv2
+
+    anahtar = (und_bgr.shape[:2], tuple(np.asarray(K_yeni).ravel()))
+    if anahtar not in _HAM_HARITA:
+        h, w = und_bgr.shape[:2]
+        uu, vv = np.meshgrid(np.arange(w, dtype=np.float64), np.arange(h, dtype=np.float64))
+        q = cv2.undistortPoints(np.stack([uu.ravel(), vv.ravel()], 1).reshape(-1, 1, 2), K, D, P=K_yeni).reshape(
+            h, w, 2
+        )
+        _HAM_HARITA[anahtar] = (q[..., 0].astype(np.float32), q[..., 1].astype(np.float32))
+    mx, my = _HAM_HARITA[anahtar]
+    return cv2.remap(und_bgr, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
