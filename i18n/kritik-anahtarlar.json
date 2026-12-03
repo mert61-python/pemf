@@ -1775,6 +1775,13 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "ai.pro.onay.odak.enYuksekUyari",
+   "tur": "bobin",
+   "kaynak": "apps/ui/src/components/domain/aipro/OdakOzeti.tsx",
+   "aciklama": "IK1 · Y386: 'Hedefte en yüksek alan' kipi uyarısı — çevre de güçlü alan alır, bobinler daha çok ısınır (hepsi %50)"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "ai.pro.onay.onaylaEtiket",
    "tur": "seans",
    "kaynak": "apps/ui/src/components/domain/AiSpecApprovalModal.tsx",

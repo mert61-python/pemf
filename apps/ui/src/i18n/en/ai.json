@@ -1216,6 +1216,12 @@
       "leadDeney": "An experiment session <kalin>does not start without approval</kalin>. Review the parameters below and approve, or reject with a reason.",
       "leadOtonom": "An autonomous session <kalin>does not start without approval</kalin>. Review the parameters below and approve, or reject with a reason.",
       "odak": {
+        "amac": {
+          "en_yuksek": "Highest field at target",
+          "odakli": "Focused"
+        },
+        "amacEtiket": "Drive goal",
+        "amacSatiri": "Drive: {{amac}}",
         "beklenen": "Expected (physics check): {{beklenen}} mT · ceiling {{tavan}} mT",
         "bosKuyu": "Faded wells are empty ({{sayi}} wells; no liquid seen by the camera) — their positions were computed from the plate's visible wells.",
         "cevre": "Surrounding average {{cevre}} mT · ratio {{oran}}×",
@@ -1227,13 +1233,19 @@
         "dozSecKuyuSec": "Dose (mT) — first pick a well on the map",
         "duzeltme": "Physics correction applied: amplitude ×{{kat}} (first expected {{ilk}} mT).",
         "duzgunluk": "Uniformity (weakest / strongest): {{oran}}",
+        "enYuksekUyari": "Highest field at target: the direction is chosen only to maximize the field at the target, ignoring the surroundings — the surroundings also receive a strong field and the coils heat up more (at full power all coils run at 50%).",
         "eskiPlan": "Previous plan — not recalculated",
         "fizikTavan": "At this position the model can reach at most {{tavan}} mT (physics ceiling {{fizik}} mT).",
         "frekans": "Frequency: {{f}} Hz (proposal from this frequency's model and calibration)",
         "haritaBaslik": "24 wells — expected peak field (mT), plate as seen by the camera",
         "haritaBaslikDoz": "Wells — expected peak field (mT) at the selected dose ({{doz}} mT), plate as seen by the camera",
         "haritaSecIpucu": "To change the target, tap a filled well, then press Recalculate.",
+        "karsilastirmaBaslik": "Both modes (each at its own suggested dose):",
+        "karsilastirmaDuzgunluk": "{{amac}}: {{hedef}} mT at the weakest point · uniformity {{oran}}",
+        "karsilastirmaEngel": "{{amac}}: could not be computed at this position.",
+        "karsilastirmaSatiri": "{{amac}}: {{hedef}} mT at the target · surroundings {{cevre}} mT · ratio {{oran}}×",
         "kaynak": "Phase / duty: ODAK model (nearest neighbour + local field), checked by physics",
+        "kaynakEnYuksek": "Phase / duty: strongest direction pattern at the target (128 patterns scanned; model not used), checked by physics",
         "kip": {
           "KUYUCUK": "Single well",
           "TUM_PETRI": "Whole well plate"

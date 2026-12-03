@@ -1001,7 +1001,7 @@ export function AiProPanel({
 
   /** ODAK (istem 45 · Y273): hekim dozu / petri kipini değiştirdi → AYNI lokalizasyonla yeni öneri (yeni mühür). Başarısızsa (ör. doz
    *  tavanın üstünde, lokalizasyon bayat) sunucunun eylem söyleyen 409 metni bildirim olarak gösterilir, eski öneri açık kalır. */
-  const yenidenHesapla = useCallback(async (doz: number, kip: string, kuyu?: string) => {
+  const yenidenHesapla = useCallback(async (doz: number, kip: string, kuyu?: string, amac?: string) => {
     if (!proposal?.proposalId || onayAkisiRef.current) return;
     setApprovalBusy(true);
     setPencereHatasi("");
@@ -1025,6 +1025,8 @@ export function AiProPanel({
           frek_hz: proposal.specs?.odak?.frek_hz ?? frekRef.current,
           // AP-B3: onay haritasından seçilen kuyu (yalnız petri; seçilmediyse alan GÖNDERİLMEZ).
           ...(kuyu ? { kuyu } : {}),
+          // IK1 · Y386: sürüş amacı (odaklı / hedefte en yüksek alan) — verilmezse (undefined) gönderilmez, sunucu odaklı sayar.
+          odak_amac: amac,
         },
         null,
         { silent: true, onHttpError: (durum, detay) => { red = { durum, detay }; } }
@@ -1055,7 +1057,7 @@ export function AiProPanel({
 
   /** ODD B-3 (ODK-B keşfi 18-11): "Konumu tazele ve yeniden hesapla" — önizleme AYNI hedef / model / kiple kısa açılır, taze konum gelince
    *  bırakılır ve kullanıcının seçtiği doz / kip / kuyuyla yeniden öneri istenir (pencere kapanmaz, seçim kaybolmaz). Yalnız web. */
-  const konumTazele = useCallback(async (doz: number, kip: string, kuyu?: string) => {
+  const konumTazele = useCallback(async (doz: number, kip: string, kuyu?: string, amac?: string) => {
     if (!proposal?.proposalId || onayAkisiRef.current) return;
     setApprovalBusy(true);
     setPencereHatasi("");
@@ -1089,7 +1091,7 @@ export function AiProPanel({
     }
     oneriOlcumAniRef.current = Date.now();
     setKonumEski(false);
-    await yenidenHesapla(doz, kip, kuyu);
+    await yenidenHesapla(doz, kip, kuyu, amac);
   }, [proposal, yenidenHesapla]);
 
   /** Hekim REDDETTİ → gerekçeyle kaydet; tedavi BAŞLAMAZ. */

@@ -72,6 +72,16 @@
    "en": "home"
   },
   {
+   "tr": "\\bodaklı\\b",
+   "en": "focused",
+   "not": "IK1 · Y386: ODAK sürüş amacı 'Odaklı' (doz garanti, kalan güç odağa — varsayılan) → Focused. 'Odaklıdır' gibi çekimler bu terim DEĞİL."
+  },
+  {
+   "tr": "hedefte en yüksek alan",
+   "en": "highest field at (the )?target",
+   "not": "IK1 · Y386: ODAK sürüş amacı 'Hedefte en yüksek alan' (hedefte tepe |B| en büyük, çevre gözetilmez) → Highest field at target."
+  },
+  {
    "tr": "\\bhasta(?!l[ıi]k|l[ıi]ğ|l[ıi]\\b|n[ıi]n hastal|ne)",
    "en": "patient",
    "not": "Hasta (hayvan) → Patient. 'Hastalık' / 'hastalığı' (disease; ğ yumuşaması dahil), 'hastane / hastanede' (hospital) ve 'hasta (riskli)' (sick) bu terim DEĞİL — istisnalarda anahtarıyla."

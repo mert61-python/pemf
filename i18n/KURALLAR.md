@@ -241,7 +241,8 @@ olmalı — modül düzeyinde `expect` paket çöküşüdür ("0 test"), koşucu
 Seans → Session (treatment / therapy YOK; TR'de "tedavi / terapi" geçiyorsa serbest) · Acil Durdur → EMERGENCY STOP (düğme) / Emergency stop ·
 Bobin → Coil · Alan şiddeti → Field strength · Hasta → Patient · Hayvan sahibi → Owner · Hekim → Veterinarian (dar alanda vet) · Seans
 Geçmişi → Session History · Jeton → Credit (token YOK) · Kullandıkça öde → Pay as you go · Araştırma modu → Research mode · Veteriner modu →
-Veterinary mode · Termal → Thermal · Segmentasyon → Segmentation · Ana Ekran → Home · ürün adları (PEMF Vet, AI Pro, DEMA, FGS) çevrilmez.
+Veterinary mode · Termal → Thermal · Segmentasyon → Segmentation · Ana Ekran → Home · Odaklı → Focused · Hedefte en yüksek alan → Highest
+field at target (ODAK sürüş amaçları, Y386) · ürün adları (PEMF Vet, AI Pro, DEMA, FGS) çevrilmez.
 Gerekçeli istisna: `terimler.json → istisnalar` (ör. "Pulsed Electromagnetic Field Therapy" PEMF açılımı).
 
 ## 7. Üslup (EN)
