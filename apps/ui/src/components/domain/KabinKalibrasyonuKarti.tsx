@@ -9,6 +9,10 @@
  * (kamera ~≤ 2 cm oynadıysa) aynı kartta. Bütün kurallar / eşikler / nedenler arka uçtan (`/api/ai/pro/kalibrasyon/*`).
  * KK1 (istem 65): lens kutuları SON kalibrasyonda ölçülen değerlerle dolu gelir ("son kalibrasyondan" etiketi; İ2 — plaka köşeleri DOLU
  * GELMEZ) · kalibrasyonu başka bilgisayara taşıma (dışa / içe aktarma) + kabin kimliği `KabinKalibrasyonPaketi` bölümünde.
+ * KI1 (istem 83, Y381): konum kabinin SABİT işaretlerinden (iki yeşil halka + taban klipsleri) kendiliğinden bulunur — normal ekranda
+ * yalnız durum ("Kabin işaretleri: n / N görünüyor · konum hazır"), "İşaretleri denetle" ve işaretli kare. Cetvel kutuları, iki konum,
+ * lens, Hesapla / Kaydet, Doğrula ve "kalibre etmeden devam" normal kullanıcıdan KALKTI → "Elle kalibrasyon" açılır bölümünde (yalnız
+ * işaretler hiç görünmüyorsa; uçlar geriye uyum için durur). Numune tabanı, fantom ve paket bölümleri AYNEN.
  */
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Image, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -39,10 +43,22 @@ interface Konum {
   kareKimligi: string;
   olcum: Olcu[];
 }
+interface IsaretOzeti {
+  gecerli: boolean | null;
+  neden: string | null;
+  eylem: string | null;
+  gorunen: number | null;
+  toplam: number | null;
+  rmsPx?: number | null;
+  zaman?: string | null;
+  sonOynama?: { tarih?: string; fark_mm?: number } | null;
+}
 interface Durum {
   var: boolean;
   gecerli: boolean;
   hataMetni?: string;
+  kaynak?: "isaret" | "elle" | null;
+  isaret?: IsaretOzeti | null;
   tarih?: string;
   konumSayisi?: number;
   izdusumHatasiPx?: number;
@@ -110,6 +126,10 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
   const [tabanUzaklik, setTabanUzaklik] = useState("");
   // KK1 f (İ2): son kalibrasyonda ÖLÇÜLEN lens (dile göre ondalık) — kutular boşsa bununla dolar; eşitken "son kalibrasyondan" etiketi
   const [lensSon, setLensSon] = useState<{ sol: string; on: string; taban: string } | null>(null);
+  // KI1: işaret denetimi (normal ekran) + eski elle kalibrasyon bölümü (kapalı başlar)
+  const [elleAcik, setElleAcik] = useState(false);
+  const [denetleniyor, setDenetleniyor] = useState(false);
+  const [isaretKare, setIsaretKare] = useState<{ b64: string; w: number; h: number } | null>(null);
 
   const durumUygula = useCallback((d: Durum | null) => {
     setDurum(d);
@@ -295,7 +315,56 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
     }
   };
 
+  const isaretDenetle = async () => {
+    /* istanbul ignore if -- ULASILAMAZ: İşaretleri denetle düğmesi aynı koşulla pasif */
+    if (kilitli || denetleniyor) return;
+    setMesaj(null);
+    setDenetleniyor(true);
+    try {
+      const r = await apiPost<{
+        isaret: { gecerli: boolean; yazildi: boolean; eylem: string | null };
+        image_base64: string | null;
+        kareBoyutu: number[] | null;
+        durum: Durum;
+      } | null>("/ai/pro/kalibrasyon/isaret", {}, null, {
+        timeoutMs: KAMERA_TIMEOUT_MS,
+        zamanAsimiMesaji: t("ai.kalibrasyon.kareZamanAsimi"),
+        silent: true,
+        onHttpError: hataYakala,
+      });
+      if (r) {
+        durumUygula(r.durum);
+        setIsaretKare(r.image_base64 && r.kareBoyutu ? { b64: r.image_base64, w: r.kareBoyutu[0], h: r.kareBoyutu[1] } : null);
+        setMesaj(
+          r.isaret.yazildi
+            ? t("ai.kalibrasyon.isaret.yazildi")
+            : r.isaret.gecerli
+              ? t("ai.kalibrasyon.isaret.guncel")
+              : (r.isaret.eylem ?? t("ai.kalibrasyon.hata")),
+        );
+      }
+    } finally {
+      setDenetleniyor(false);
+    }
+  };
+
   const ga = durum?.gorusAlani;
+  const isr = durum?.isaret;
+  const isaretSayili = isr?.gorunen != null && isr?.toplam != null;
+  const isaretMetni = !durum
+    ? null
+    : isaretSayili && durum.gecerli // konum hazır = SUNUCU durumu geçerli (son iyi poz kayıtlı) — son denetimde işaret kapalı olsa da
+      ? t("ai.kalibrasyon.isaret.durumHazir", { n: isr?.gorunen, toplam: isr?.toplam })
+      : isaretSayili
+        ? t("ai.kalibrasyon.isaret.durumHazirDegil", {
+            n: isr?.gorunen,
+            toplam: isr?.toplam,
+            eylem: isr?.eylem ?? durum.hataMetni ?? t("ai.kalibrasyon.durumYok"),
+          })
+        : t("ai.kalibrasyon.isaret.durumBilinmiyor");
+  const isaretGosterim = isaretKare
+    ? { w: Math.min(genislik || 320, 960), h: (Math.min(genislik || 320, 960) * isaretKare.h) / isaretKare.w }
+    : null;
 
   return (
     <View style={styles.kutu} testID="kabin-kalibrasyonu" onLayout={(e) => setGenislik(Math.round(e.nativeEvent.layout.width) - 2 * spacing.md)}>
@@ -303,8 +372,54 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
         <Crosshair color={colors.primary} size={20} />
         <Text style={styles.baslik}>{t("ai.kalibrasyon.baslik")}</Text>
       </View>
-      <Text style={styles.aciklama}>{t("ai.kalibrasyon.aciklama")}</Text>
-      {durum ? (
+      <Text style={styles.aciklama}>{t("ai.kalibrasyon.isaret.aciklama")}</Text>
+      {isaretMetni ? (
+        <Text
+          style={[styles.durum, durum?.gecerli ? styles.iyi : styles.uyari]}
+          testID="kabin-kalibrasyonu-isaret-durum"
+        >
+          {isaretMetni}
+        </Text>
+      ) : null}
+      {durum?.gecerli && durum.kaynak === "elle" ? (
+        <Text style={styles.not} testID="kabin-kalibrasyonu-elle-kaynak">
+          {t("ai.kalibrasyon.isaret.elleKalibrasyon", { tarih: String(durum.tarih ?? "").slice(0, 16).replace("T", " ") })}
+        </Text>
+      ) : null}
+      {isr?.sonOynama ? (
+        <Text style={[styles.not, styles.dikkat]} testID="kabin-kalibrasyonu-oynadi">
+          {t("ai.kalibrasyon.isaret.oynadi", {
+            tarih: String(isr.sonOynama.tarih ?? "").slice(0, 16).replace("T", " "),
+            mm: ondalikMetni(isr.sonOynama.fark_mm ?? 0, 1),
+          })}
+        </Text>
+      ) : null}
+      <View style={styles.satir}>
+        <TouchableOpacity
+          style={[styles.dugme, (kilitli || denetleniyor) && styles.kilitli]}
+          onPress={() => void isaretDenetle()}
+          disabled={kilitli || denetleniyor}
+          accessibilityRole="button"
+          testID="kabin-kalibrasyonu-isaret-denetle"
+        >
+          <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.isaret.denetle")}</Text>
+        </TouchableOpacity>
+      </View>
+      {denetleniyor ? (
+        <View style={styles.satir} testID="kabin-kalibrasyonu-isaret-araniyor">
+          <ActivityIndicator color={colors.primary} />
+          <Text style={styles.not}>{t("ai.kalibrasyon.isaret.denetleniyor")}</Text>
+        </View>
+      ) : null}
+      {isaretKare && isaretGosterim ? (
+        <Image
+          source={{ uri: `data:image/jpeg;base64,${isaretKare.b64}` }}
+          style={{ width: isaretGosterim.w, height: isaretGosterim.h }}
+          accessibilityLabel={t("ai.kalibrasyon.isaret.kareEtiketi")}
+          testID="kabin-kalibrasyonu-isaret-kare"
+        />
+      ) : null}
+      {durum && durum.kaynak !== "isaret" ? (
         durum.gecerli ? (
           <Text style={styles.durum} testID="kabin-kalibrasyonu-durum">
             {t("ai.kalibrasyon.durumVar", {
@@ -341,6 +456,18 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
         </Text>
       ) : null}
 
+      <TouchableOpacity
+        onPress={() => setElleAcik((a) => !a)}
+        accessibilityRole="button"
+        style={styles.silDugmesi}
+        testID="kabin-kalibrasyonu-elle-ac"
+      >
+        <Text style={styles.baglanti}>{elleAcik ? t("ai.kalibrasyon.isaret.elleKapat") : t("ai.kalibrasyon.isaret.elleAc")}</Text>
+      </TouchableOpacity>
+      {elleAcik ? (
+      <View style={styles.adimlar} testID="kabin-kalibrasyonu-elle">
+      <Text style={styles.not}>{t("ai.kalibrasyon.isaret.elleAciklama")}</Text>
+      <Text style={styles.not}>{t("ai.kalibrasyon.aciklama")}</Text>
       <View style={styles.satir}>
         <TouchableOpacity
           style={[styles.dugme, (kilitli || aliniyor) && styles.kilitli]}
@@ -625,6 +752,24 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
       ) : null}
 
       {durum?.gecerli ? (
+        <View style={styles.adimlar} testID="kabin-kalibrasyonu-devam">
+          <Text style={styles.altBaslik}>{t("ai.kalibrasyon.devam.baslik")}</Text>
+          <Text style={styles.not}>{t("ai.kalibrasyon.devam.aciklama")}</Text>
+          <TouchableOpacity
+            style={[styles.dugme, styles.ikincil, (kilitli || mesgul) && styles.kilitli]}
+            onPress={() => void devamEt()}
+            disabled={kilitli || mesgul}
+            accessibilityRole="button"
+            testID="kabin-kalibrasyonu-devam-et"
+          >
+            <Text style={[styles.dugmeMetni, styles.ikincilMetin]}>{t("ai.kalibrasyon.devam.dugme")}</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
+      </View>
+      ) : null}
+
+      {durum?.gecerli ? (
         <View style={styles.adimlar} testID="kabin-kalibrasyonu-taban">
           <Text style={styles.altBaslik}>{t("ai.kalibrasyon.taban.baslik")}</Text>
           {durum.olculenLensTabanCm != null ? (
@@ -658,22 +803,6 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
           ) : (
             <Text style={[styles.not, styles.uyari]}>{t("ai.kalibrasyon.taban.lensYok")}</Text>
           )}
-        </View>
-      ) : null}
-
-      {durum?.gecerli ? (
-        <View style={styles.adimlar} testID="kabin-kalibrasyonu-devam">
-          <Text style={styles.altBaslik}>{t("ai.kalibrasyon.devam.baslik")}</Text>
-          <Text style={styles.not}>{t("ai.kalibrasyon.devam.aciklama")}</Text>
-          <TouchableOpacity
-            style={[styles.dugme, styles.ikincil, (kilitli || mesgul) && styles.kilitli]}
-            onPress={() => void devamEt()}
-            disabled={kilitli || mesgul}
-            accessibilityRole="button"
-            testID="kabin-kalibrasyonu-devam-et"
-          >
-            <Text style={[styles.dugmeMetni, styles.ikincilMetin]}>{t("ai.kalibrasyon.devam.dugme")}</Text>
-          </TouchableOpacity>
         </View>
       ) : null}
 
