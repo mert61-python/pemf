@@ -14,6 +14,9 @@ Akış (araştırma profili; masaüstü + telefon + web aynı uçları kullanır
   6. `POST …/taban` — numune tabanı yükseltmesi: "lens → numune tabanı uzaklığı" (yükseltme = ölçülen lens yüksekliği − uzaklık).
   7. `POST …/sahne-yenile` — kamera oynamışsa "kalibre etmeden devam" (yalnız kayma ~≤ 2 cm; o anki kare yeni sahne referansı).
   8. `GET  /api/ai/pro/kalibrasyon` — durum.
+  9. KI1 (istem 83, Y381): `POST …/isaret` — kabin İŞARETLERİNDEN (iki yeşil halka + taban klipsleri) konum: ölçü / köşe / lens
+     İSTEMEZ; iyi poz bulunursa sürüm 3 dosya kendiliğinden (`kabin_isaret_konumu`). 1–7 ELLE kalibrasyondur (geriye uyum; normal
+     ekran çağırmaz — "Elle kalibrasyon" bölümünde).
 Yetki: `/api/ai/pro/*` ile AYNI (sahibin AI Pro muafiyeti, `auth._EXEMPT_PREFIXES`) + araştırma eklentisi (`require_research`).
 ⚠️ AI Pro seansı sürerken kalibrasyon / fantom / taban / sahne DEĞİŞMEZ (hedefler kayar) → 409. ACİL DURDUR bu uçlara bağlı DEĞİL (Ö.4-Y8).
 ⚠️ Kalibrasyon kendi başına bobin SÜRMEZ; sürüş yine bayrak + onay + kare başına PEMF kapısı ister.
@@ -463,17 +466,60 @@ def _kabin_ozeti(kok) -> dict:
     }
 
 
+def _isaret_ozeti(kal) -> dict:
+    """KI1: kabin işaretlerinin son denetimi (bellekte) ya da yoksa dosyadaki işaret pozunun özeti → ekran sözleşmesi (camelCase)."""
+    from servers import kabin_isaret_konumu as kik
+
+    son = kik.son_durum()
+    dosya = (kal or {}).get("isaret") if (kal or {}).get("kaynak") == _sd().KAYNAK_ISARET else None
+    oyn = list((kal or {}).get("oynamalar") or [])
+    if son:
+        oz = {
+            a: son.get(a)
+            for a in ("gecerli", "neden", "eylem", "gorunen", "toplam", "rmsPx", "zaman", "kameraOynadi", "farkMm")
+        }
+    elif dosya:
+        oz = {
+            "gecerli": True,
+            "neden": None,
+            "eylem": None,
+            "gorunen": dosya.get("gorunen"),
+            "toplam": dosya.get("toplam"),
+            "rmsPx": dosya.get("rms_px"),
+            "zaman": (kal or {}).get("tarih"),
+            "kameraOynadi": False,
+            "farkMm": None,
+        }
+    else:
+        oz = {
+            "gecerli": None,
+            "neden": None,
+            "eylem": None,
+            "gorunen": None,
+            "toplam": None,
+            "rmsPx": None,
+            "zaman": None,
+            "kameraOynadi": False,
+            "farkMm": None,
+        }
+    oz["sonOynama"] = oyn[-1] if oyn else None
+    return oz
+
+
 def durum_ozeti() -> dict:
     sd = _sd()
     kok = _veri_koku()
     kal, hata = sd.yukle(kok)
     kabin = _kabin_ozeti(kok)
     if kal is None:
+        isaret = _isaret_ozeti(None)
         return {
             "var": hata is not None,
             "gecerli": False,
             "hata": hata,
-            "hataMetni": _kalibrasyon_yok_metni(hata),
+            "hataMetni": _kalibrasyon_yok_metni(hata) + ("" if not isaret.get("eylem") else " " + str(isaret["eylem"])),
+            "kaynak": None,
+            "isaret": isaret,
             **kabin,
         }
     fantom = kal.get("fantom") or {}
@@ -490,6 +536,8 @@ def durum_ozeti() -> dict:
         "gecerli": True,
         "hata": None,
         "tarih": kal.get("tarih"),
+        "kaynak": kal.get("kaynak") or "elle",
+        "isaret": _isaret_ozeti(kal),
         "kameraIndeksi": (kal.get("kamera") or {}).get("indeks"),
         "kameraAdi": kimlik.get("ad"),
         "kameraVidPid": kimlik.get("vidpid"),
@@ -521,6 +569,31 @@ def durum_ozeti() -> dict:
 @router.get("/api/ai/pro/kalibrasyon")
 def kalibrasyon_durumu():
     return durum_ozeti()
+
+
+@router.post("/api/ai/pro/kalibrasyon/isaret")
+def kalibrasyon_isaret(_g: BosGovde):
+    """KI1 (Y381): seçili kabin kamerasından `KARE_ADEDI` kare → kabin işaretleri → kamera duruşu; iyi poz bulunur ve kayıtlıdan farklıysa
+    (ya da kayıt yoksa / elle kalibrasyonsa) sürüm 3 dosya KENDİLİĞİNDEN yazılır. Ölçü / köşe / lens İSTEMEZ. AI Pro seansı sürerken
+    409 (sürüş döngüsü pozu kendisi tazeler). Dönüş: işaret özeti + işaretli kare (görünen yeşil, görünmeyen gri) + durum."""
+    import cv2
+
+    from servers import kabin_isaret_konumu as kik
+
+    _seans_kapisi()
+    bgrler, kare = _kamera_karesi(KARE_ADEDI)
+    ozet = kik.guncelle(
+        bgrler, {"indeks": kare.get("indeks"), "kimlik": kare.get("kimlik")}, kaynak="ekran", gosterim=GOSTERIM_GENISLIK
+    )
+    if ozet.get("neden") == "mesgul":
+        raise HTTPException(status_code=409, detail=ceviri.t("ai.kalibrasyon.isaret.mesgul"))
+    img = ozet.pop("_gosterim", None)
+    b64, boyut = None, None
+    if img is not None:
+        ok, tampon = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 85])
+        if ok:
+            b64, boyut = base64.b64encode(tampon).decode("ascii"), [int(img.shape[1]), int(img.shape[0])]
+    return {"status": "success", "isaret": ozet, "image_base64": b64, "kareBoyutu": boyut, "durum": durum_ozeti()}
 
 
 @router.post("/api/ai/pro/kalibrasyon/kare")

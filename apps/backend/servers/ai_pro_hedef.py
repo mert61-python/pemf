@@ -124,6 +124,7 @@ class KediSaglayici:
         GİRMEZ (panel sözleşmesi: kedi meta'sı yalnız `ood`)."""
         from servers import ai_router as air
 
+        isaret_tazele(frame_bgr)
         air._kedi_organ_izi.organlar = None
         air._kedi_organ_izi.duzlem = None
         sonuc = None
@@ -606,6 +607,18 @@ def duzlem_durumu() -> tuple:
         return None, "okunamadi"
 
 
+def isaret_tazele(frame_bgr) -> None:
+    """KI1 (Y381): AI Pro karesinden kabin İŞARET pozunu tazele (`kabin_isaret_konumu.surus_karesi` — aralıklı; kamera oynadıysa yeni
+    poz + "kamera oynamış" günlüğü). YALNIZ sürüş döngüsünde (hazırlık önizlemesi / tekil analiz dosya yazmaz). Hata sürüşü
+    DURDURMAZ; poz yoksa kilit AYNEN (kötü pozla hedeflenmez)."""
+    from servers import ai_router as air
+    from servers import kabin_isaret_konumu
+
+    if not getattr(air, "_ai_loop_active", False):
+        return
+    kabin_isaret_konumu.surus_karesi(frame_bgr, {"indeks": secili_kamera_indeksi(), "kimlik": secili_kamera_kimligi()})
+
+
 def secili_kamera_kimligi():
     """KD-2: seçili kabin kamerasının KİMLİĞİ (ad + VID/PID + aygıt yolu) — kalibrasyon kamerasıyla karşılaştırılır; yoksa None."""
     try:
@@ -650,8 +663,15 @@ def duzlem_surus_engeli(saglayici) -> str | None:
     """Y259: araştırma sürüşünün KALİBRASYON ön koşulu → engel kodu (`pemf_kapisi.FIZIKSEL`) ya da None.
 
     Dosya yok → `kalibrasyon_yok` · bozuk → `kalibrasyon_bozuk` · seçili kamera kalibrasyon kamerası değil → `kalibrasyon_kamera_farkli` ·
-    fantomda kalınlık / derinlik girilmemiş → `fantom_ayari_yok`. Kare başına denetimler (sahne / aralık / boy) hatta, her karede."""
+    fantomda kalınlık / derinlik girilmemiş → `fantom_ayari_yok`. Kare başına denetimler (sahne / aralık / boy) hatta, her karede.
+    KI1 (Y381): dosya yok / bozuksa önce kabin İŞARETLERİNDEN bir kez denenir (`kabin_isaret_konumu.kameradan_dene` — aralıklı); iyi poz
+    bulunursa dosya yazılır ve sürüş açılır, bulunamazsa kilit AYNEN."""
     kal, hata = duzlem_durumu()
+    if kal is None:
+        from servers import kabin_isaret_konumu
+
+        if kabin_isaret_konumu.kameradan_dene():
+            kal, hata = duzlem_durumu()
     if hata:
         return "kalibrasyon_bozuk"
     if kal is None:
@@ -680,7 +700,10 @@ def kapi_metni(kod: str) -> str | None:
     """KD: PEMF kapısının FİZİKSEL (kalibrasyon) nedeni → istek / cihaz dilinde EYLEM metni. ai_hub metni Türkçe TABANDIR (ai_hub
     backend'i içe aktarmaz); arayüze giden metin buradan. Bilinmeyen kod → None (hocanın metni olduğu gibi kalır)."""
     if kod == "kalibrasyon_yok":
-        return ceviri.t("ai.pemf.kapi.kalibrasyonYok")
+        from servers import kabin_isaret_konumu
+
+        eylem = (kabin_isaret_konumu.son_durum() or {}).get("eylem")
+        return ceviri.t("ai.pemf.kapi.kalibrasyonYok") + ("" if not eylem else " " + str(eylem))
     if kod == "kalibrasyon_bozuk":
         return ceviri.t("ai.pemf.kapi.kalibrasyonBozuk")
     if kod == "kalibrasyon_kamera_farkli":
@@ -1163,6 +1186,7 @@ class _EmCvSaglayici:
         """Kareden hedefi bul → kedi ile AYNI 8'li tuple sözleşmesi."""
         from servers import ai_router as air
 
+        isaret_tazele(frame_bgr)
         cache = self._onbellek()
         pl = self._pipeline_kur(cache)
         try:

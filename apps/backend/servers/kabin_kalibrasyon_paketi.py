@@ -273,11 +273,29 @@ def kunye_olustur(
     }
 
 
+def _isaret_duzlemi_mi(veri: bytes | None) -> bool:
+    """KI1 (Y381): düzlem dosyası kabin İŞARETLERİNDEN bulunan poz mu (sürüm 3, `kaynak: isaret`)?"""
+    try:
+        d = json.loads(veri.decode("utf-8"))
+    except (AttributeError, ValueError, UnicodeDecodeError):
+        return False
+    return isinstance(d, dict) and d.get("kaynak") == _sd().KAYNAK_ISARET
+
+
 def paket_olustur(veri_koku, *, kabin_kimligi, uygulama_surumu: str, zaman: str | None = None) -> tuple[bytes, dict]:
-    """Veri kökündeki kalibrasyon (+ varsa sensör planı) → (zip baytları, künye). Kalibrasyon dosyası yoksa PaketHatasi("bos")."""
+    """Veri kökündeki kalibrasyon (+ varsa sensör planı) → (zip baytları, künye). Kalibrasyon dosyası yoksa PaketHatasi("bos").
+
+    KI1 (Y381): kabin İŞARETLERİNDEN bulunan düzlem pozu (sürüm 3) ve referans karesi pakete ALINMAZ — her bilgisayar kendi kamerasından
+    kendiliğinden bulur, 1.9.53 okuyucusu sürüm 3'ü bozuk sayıp TÜM paketi (alan modeli dahil) reddederdi. Künyede `var: false,
+    isaret: true` (1.9.53 fazla alanı yok sayar) → alan modeli / sensör planı iki yönde taşınır."""
     dosyalar = mevcut_dosyalar(veri_koku)
+    _a, duzlem_ad, referans_ad = dosya_adlari()
+    isaret = _isaret_duzlemi_mi(dosyalar.get(duzlem_ad))
+    if isaret:
+        dosyalar.pop(duzlem_ad, None)
+        dosyalar.pop(referans_ad, None)
     if not any(ad in dosyalar for ad in dosya_adlari()):
-        raise PaketHatasi("bos")  # yalnız plan = kalibrasyon paketi değil
+        raise PaketHatasi("yalnizIsaret" if isaret else "bos")  # yalnız plan = kalibrasyon paketi değil
     plan = plan_adi()
     plan_gecersiz = plan in dosyalar and plan_nokta_sayisi(veri_koku) == 0
     if (
@@ -296,6 +314,10 @@ def paket_olustur(veri_koku, *, kabin_kimligi, uygulama_surumu: str, zaman: str 
         degisiklik=degisiklik,
         plan_gecersiz=plan_gecersiz,
     )
+    if isaret:
+        for g in kunye["dosyalar"]:
+            if g["ad"] in (duzlem_ad, referans_ad):
+                g["isaret"] = True
     tampon = io.BytesIO()
     with zipfile.ZipFile(tampon, "w", compression=zipfile.ZIP_STORED) as z:
         z.writestr(

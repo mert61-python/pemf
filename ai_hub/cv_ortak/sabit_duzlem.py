@@ -47,6 +47,10 @@ import numpy as np
 from .coord_transform import KesisimGecersiz
 
 SURUM = 2
+#: KI1 (istem 83, Y381): kabinin sabit işaretlerinden kendiliğinden bulunan poz → SÜRÜM 3 (`kaynak: isaret`, `kabin_isaret`). Elle
+#: (cetvelli) kalibrasyon sürüm 2 yazmaya devam eder (1.9.53 okuyucusu sürüm 3'ü OKUYAMAZ — KK1 paketi sürüm 3'ü taşımaz).
+SURUM_ISARET = 3
+KAYNAK_ISARET = "isaret"
 #: Veri kökü altındaki klasör ve dosyalar (uygulama katmanı DEĞİL — güncelleme ezmez).
 KLASOR = "kabin_kalibrasyonu"
 DOSYA_ADI = "duzlem_kalibrasyonu.json"
@@ -799,7 +803,7 @@ def kaydet(veri_koku, kal: dict, referans_bgr=None, referans_maske=None) -> dict
         _atomik_yaz(k / REFERANS_ADI, tampon.tobytes())
         kal["referans"] = dict(kal.get("referans") or {})
         kal["referans"].update({"dosya": REFERANS_ADI, "sha256": hashlib.sha256(tampon.tobytes()).hexdigest()})
-    kal["surum"] = SURUM
+    kal["surum"] = SURUM_ISARET if kal.get("kaynak") == KAYNAK_ISARET else SURUM
     kal["butunluk"] = butunluk(kal)
     _atomik_yaz(k / DOSYA_ADI, json.dumps(kal, ensure_ascii=False, indent=1).encode("utf-8"))
     _onbellek.clear()
@@ -811,14 +815,16 @@ _onbellek: dict = {}
 _onbellek_kilit = threading.Lock()
 
 ZORUNLU_ALANLAR = ("kamera", "ic_parametre", "R", "t_mm", "kabin_ext_cm", "duzlem_y_mm", "konumlar", "izdusum_hatasi_px")
+ZORUNLU_ALANLAR_ISARET = ("kamera", "ic_parametre", "R", "t_mm", "kabin_ext_cm", "duzlem_y_mm", "isaret")
 
 
 def _dogrula_icerik(d) -> str | None:
     if not isinstance(d, dict):
         return "bicim"
-    if d.get("surum") != SURUM:
+    isaret = d.get("surum") == SURUM_ISARET and d.get("kaynak") == KAYNAK_ISARET
+    if d.get("surum") != SURUM and not isaret:
         return "surum"
-    if any(a not in d for a in ZORUNLU_ALANLAR):
+    if any(a not in d for a in (ZORUNLU_ALANLAR_ISARET if isaret else ZORUNLU_ALANLAR)):
         return "eksik_alan"
     if d.get("butunluk") != butunluk(d):
         return "butunluk"
@@ -830,7 +836,7 @@ def _dogrula_icerik(d) -> str | None:
         w, h = int(d["kamera"]["genislik"]), int(d["kamera"]["yukseklik"])
         ext = [float(v) for v in d["kabin_ext_cm"]]
         y = float(d["duzlem_y_mm"])
-        izd = float(d["izdusum_hatasi_px"])
+        izd = 0.0 if isaret else float(d["izdusum_hatasi_px"])
     except (TypeError, ValueError, KeyError):
         return "bicim"
     if not (np.all(np.isfinite(R)) and np.all(np.isfinite(t)) and np.all(np.isfinite(K)) and np.all(np.isfinite(D))):
@@ -841,6 +847,11 @@ def _dogrula_icerik(d) -> str | None:
         return "donus_gecersiz"
     if izd > IZDUSUM_ESIGI_PX:
         return "izdusum_yuksek"
+    if isaret:
+        from .kabin_isaret import kayitli_kalite_yeterli
+
+        if not kayitli_kalite_yeterli(d["isaret"]):
+            return "isaret_kalitesi"
     return None
 
 
