@@ -5198,6 +5198,9 @@ def start_ai_session(
                 )
                 if _sahip_epostasi:
                     _db.set_session_parameter(_ai_sid, "patient_owner_email", _sahip_epostasi, "")
+                # Y386: ODAK sürüş amacı (odaklı / hedefte en yüksek alan) — VERİ (kod), çevrilmez
+                if (kayit or {}).get("amac"):
+                    _db.set_session_parameter(_ai_sid, "odak_amac", str(kayit["amac"]), "")
         except Exception:
             logging.getLogger(__name__).debug("AI set_session_meta hatasi", exc_info=True)
     # 1-C inceleme i1-F3: çağıran geri almayı bu kimliğe bağlar (`_seansi_geri_al(..., kimlik)`; bugün AI Pro `/start`,

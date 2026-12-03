@@ -226,7 +226,13 @@ def test_KRITIK_ODAK_MUHUR_doz_kip_DONGUYE_gecer_SURER_durdurma_TEMIZLER(o):
     ai_approval.approve(pid, "arastirmaci@test.local")
     s = o.c.post("/api/ai/pro/start", json={"proposal_id": pid})
     assert s.status_code == 200, s.text[:300]
-    assert o.tekil.odak_ayari == {"doz_mT": 0.4, "kip": "FANTOM", "hedef_etiket": "Tümör 1", "frek_hz": 100.0}
+    assert o.tekil.odak_ayari == {
+        "doz_mT": 0.4,
+        "kip": "FANTOM",
+        "hedef_etiket": "Tümör 1",
+        "frek_hz": 100.0,
+        "amac": "odakli",
+    }
     once = o.model.cagri
     _Hat.sonuc = _Sonuc([(P2, M2, 300)])
     j = ap.kare(o).json()
@@ -282,7 +288,13 @@ def test_KRITIK_odak_ayarla_KEDIDE_yok_sayilir_ve_dozsuz_TEMIZLER():
     assert not hasattr(kedi, "odak_ayari")
     f = hedef.FantomSaglayici()
     hedef.odak_ayarla(f, {"doz_mT": 0.7, "kip": "FANTOM"}, "Tümör 3")
-    assert f.odak_ayari == {"doz_mT": 0.7, "kip": "FANTOM", "hedef_etiket": "Tümör 3", "frek_hz": 100.0}
+    assert f.odak_ayari == {
+        "doz_mT": 0.7,
+        "kip": "FANTOM",
+        "hedef_etiket": "Tümör 3",
+        "frek_hz": 100.0,
+        "amac": "odakli",
+    }
     hedef.odak_ayarla(f, {"kip": "FANTOM"})
     assert f.odak_ayari is None
     hedef.odak_ayarla(f, {"doz_mT": 0.7})

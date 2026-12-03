@@ -21,7 +21,7 @@ from __future__ import annotations
 import pytest
 
 
-def _odak_plani_tahminciden(saglayici, konum, hedef_id, doz_mT, istenen_kip="", frek_hz=None):
+def _odak_plani_tahminciden(saglayici, konum, hedef_id, doz_mT, istenen_kip="", frek_hz=None, **_k):
     """ODAK planı yerine testin doz sahtesi: yönlendiricinin SAHTELENMİŞ `_predict_and_drive`'ı varsa o; yoksa sağlayıcının sahte
     `predictor.predict`'i; ikisi de yoksa her bobin 0,3 (kapı testleri dozun DEĞERİNE bakmaz)."""
     from servers import ai_pro_hedef

@@ -2742,6 +2742,8 @@ class AiProProposePayload(BaseModel):
     doz_mT: float | None = None
     #: ODAK petri kipi: "TUM_PETRI" (24 kuyunun en zayıfı = doz) | "KUYUCUK" (seçili kuyu = doz; varsayılan). Diğer modellerde yok sayılır.
     odak_kip: str = ""
+    #: Y386: sürüş amacı — "odakli" (varsayılan; boş / bilinmeyen de) | "en_yuksek" (hedefte en yüksek alan). Mühüre yazılır.
+    odak_amac: str = ""
     #: ODK8: AI Pro frekansı (Hz) — `AI_PRO_FREKANSLARI`; None → 100. Mühüre yazılır, `/start` sürüşü bu frekansla yapar.
     frek_hz: float | None = None
     #: AP-B3 (istem 48, tezgâh 13-11): onay penceresinin kuyu HARİTASINDAN seçilen kuyu ("C6"). AYNI lokalizasyonun adaylarından plan;
@@ -2790,6 +2792,9 @@ _ODAK_OZET_ALANLARI = (
     "kuyular",
     "kalibrasyon",
     "model",
+    # Y386: sürüş amacı + onay penceresinin iki amaç karşılaştırması
+    "amac",
+    "kipler",
 )
 
 
@@ -2941,7 +2946,16 @@ def propose_ai_pro(request: Request, payload: AiProProposePayload = AiProPropose
                 _izinli = ", ".join(f"{f:g}" for f in AI_PRO_FREKANSLARI)
                 _metin = ceviri.t("ai.pro.hata.frekansGecersiz", frek=f"{_frek:g}", izinli=_izinli)
                 raise HTTPException(status_code=422, detail=_metin)
-            _odak = ai_pro_hedef.odak_plani(_saglayici, c, _muhur_hedefi, payload.doz_mT, payload.odak_kip, _frek)
+            _odak = ai_pro_hedef.odak_plani(
+                _saglayici,
+                c,
+                _muhur_hedefi,
+                payload.doz_mT,
+                payload.odak_kip,
+                _frek,
+                amac=payload.odak_amac,
+                karsilastir=True,
+            )
             if _odak.get("engel"):
                 raise HTTPException(status_code=409, detail=ai_pro_hedef.odak_engel_metni(_odak))
             # OTB T-1: onay penceresi kip / kuyu değişince "en çok"u yeniden hesap beklemeden doğru gösterir (yalnız gösterim; mühürdeki
@@ -3328,6 +3342,8 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
                 "hedef": str(_spec.get("target_label") or _saglayici.hedef_adi(_organ_req) or ""),
                 "frek_hz": _ai_pro_frek_hz,
                 "doz_mT": (_spec.get("odak") or {}).get("doz_mT"),
+                # Y386: seçilen sürüş amacı (odaklı / hedefte en yüksek alan) seans kaydına
+                "amac": (_spec.get("odak") or {}).get("amac"),
             },
         )
     except KayitAcilamadi as _kayitsiz:
