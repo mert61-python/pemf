@@ -26,7 +26,8 @@ ancak PUBLIC depoda bulundukları için atıf gerektirir:
 ⚠️ **Hasta kimliği içermez** — ölçüldü: yalnız türetilmiş metrikler (`SDNN`, `RMSSD`,
 `LF/HF`, `mag_field_*`, `temp_*`). Dizin adı (`real_clinical_data`) "sentetik olmayan
 sinyal" anlamındadır, bu kliniğin hasta verisi değildir. Ayrıntı:
-[`training_archive/ai_data/real_clinical_data/README.md`](training_archive/ai_data/real_clinical_data/README.md).
+`training_archive/ai_data/real_clinical_data/README.md` (KU2 · Y364-4, 2026-12: arşiv çalışma ağacından kaldırıldı — git
+geçmişinde ve SSD arşivinde durur; manifest `docs/SSD-ARSIVI-ESKI-Y364.tsv`).
 
 ⚠️ **Ticari dağıtımdan önce** her kümenin güncel lisans koşulları (ticari kullanım,
 yeniden dağıtım, atıf biçimi) hukukçuya doğrulatılmalıdır. Bu tablo bir kayıttır,
