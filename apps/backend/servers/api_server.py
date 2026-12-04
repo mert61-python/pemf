@@ -1,5 +1,6 @@
 # Author: mertaygn, cglrgrkn
 import asyncio  # P0 audit 2026-06-28: senkron MQTT publish'i event-loop'tan cikar (to_thread)
+import contextlib  # KT1 (Y395): seans sürüşü `tek_paket` yoksa boş bağlam
 import itertools as _itertools  # MQTT yayinci client_id sayaci (bkz. _mqtt_client_id)
 import json
 import logging
@@ -2504,6 +2505,17 @@ class AutoPresetPayload(BaseModel):
     target_condition: str
 
 
+class BobinParametresi(BaseModel):
+    """KT1 (istem 89 · Y395): seansta TEK bobinin frekans / duty (%) / fazı (°) — Kontrol sekmesinin bobin paneli."""
+
+    model_config = ConfigDict(allow_inf_nan=False)  # D1.99 (S-1.6)
+
+    coil_id: int = Field(ge=1, le=8)
+    frequency: float
+    duty: float
+    phase: float = 0.0
+
+
 class SessionStartPayload(BaseModel):
     # D1.99 (S-1.6): NaN/Infinity 422 — eskiden koşu kaydına inf yazıp detay ucunu kalıcı 500 yapıyor, NaN WS'i bozuyordu.
     model_config = ConfigDict(allow_inf_nan=False)
@@ -2532,6 +2544,11 @@ class SessionStartPayload(BaseModel):
     # Cihazda toplam 8 bobin var → 8'den uzun liste MESRU DEGIL, sinirda 422 ile reddedilir.
     # list[int]: tip-disi eleman artik sessizce "tedavi yok"a dusmek yerine 422 verir.
     coil_ids: list[int] = Field(default_factory=list, max_length=8)  # empty = all coils
+    # KT1 (istem 89 · Y395, sahip 04-12: "her bir bobine ayrı faz ve duty ayarlasam bile 0 faz ve 50 duty ile çalışıyor"):
+    # bobin başına frekans / duty / faz. Listede olmayan seans bobini yukarıdaki seans değerlerini alır; `coil_ids` dışındaki
+    # satır bobin SÜRMEZ (kapsamı `coil_ids` belirler). Seans satırının frekans / duty / fazı "Toplu Uygulama" değeridir;
+    # bobinin gerçek değeri koşu kaydına (`session_coil_runs`) yazılır.
+    bobin_parametreleri: list[BobinParametresi] = Field(default_factory=list, max_length=8)
 
 
 # ⚠️ `duration` NEGATIF OLAMAZ (kampanya bulgusu S03, 2026-08-14). Eskiden dogrulama YOKTU:
@@ -2574,6 +2591,9 @@ class BatchCoilPayload(BaseModel):
     phase: float = 0.0
     duration: int = Field(default=0, ge=0)  # seconds for ESP/MQTT payloads
     start: bool = True
+    # KT1 (Y395): START'ta bobin başına frekans / duty / faz ("Parametreleri uygula" toplu değerle bobin panellerini EZİYORDU).
+    # Listede olmayan bobin yukarıdaki değeri alır; STOP'ta yok sayılır (durdurma hiçbir alana takılmaz, Ö.4-Y8).
+    bobin_parametreleri: list[BobinParametresi] = Field(default_factory=list, max_length=8)
 
 
 _seans_muhru_kilit = threading.Lock()
@@ -3950,6 +3970,8 @@ async def control_batch_coils(payload: BatchCoilPayload):
         if _engel:
             raise HTTPException(status_code=409, detail=_engel)
     _b_uyg: dict = {}
+    _b_bobin_ham: dict = {}  # KT1 (Y395): bobin → (frekans, duty %, faz) isteği
+    _b_bobin_uyg: dict = {}  # KT1: bobin → GİDEN (normalize) değer
     if payload.start:  # D1.95: taşan girdi HİÇBİR bobin sürülmeden 422 · D1.99: kayıt GİDEN değeri yazar
         _b_uyg = _surus_parametrelerini_dogrula_422(
             payload.freq,
@@ -3958,6 +3980,11 @@ async def control_batch_coils(payload: BatchCoilPayload):
             _duration_seconds_to_stm_minutes(payload.duration),
             payload.duration,
         )
+        for _bp in payload.bobin_parametreleri:
+            _b_bobin_uyg[_bp.coil_id] = _surus_parametrelerini_dogrula_422(
+                _bp.frequency, _bp.duty, _bp.phase, _duration_seconds_to_stm_minutes(payload.duration), payload.duration
+            )
+            _b_bobin_ham[_bp.coil_id] = (_bp.frequency, _bp.duty, _bp.phase)
 
     results = []
     # Audit P3: coil_ids'i max 8 BENZERSİZE sınırla — {coil_ids:[6]*5000} her ID için sıralı
@@ -3972,6 +3999,8 @@ async def control_batch_coils(payload: BatchCoilPayload):
             results.append({"coilId": coil_id, "status": "invalid"})
             continue
         command_id = _komut_kimligi("react_batch", coil_id)  # D1.E10
+        # KT1 (Y395): bobinin KENDİ değeri (listede yoksa ya da STOP'ta gövdenin değeri).
+        _bf, _bd, _bph = _b_bobin_ham.get(coil_id, (payload.freq, payload.duty, payload.phase))
         if coil_id in STM_COIL_IDS:
             if not state.hardware:
                 results.append({"coilId": coil_id, "status": "stm_unavailable"})
@@ -3979,9 +4008,9 @@ async def control_batch_coils(payload: BatchCoilPayload):
             stm_duration_min = _duration_seconds_to_stm_minutes(payload.duration)
             _b_stm_sonuc = state.hardware.update_coil(
                 coil_id,
-                payload.freq,
-                payload.duty,
-                payload.phase,
+                _bf,
+                _bd,
+                _bph,
                 stm_duration_min,
                 start=payload.start,
                 # DENETIM P3: STM firmware suresi DAKIKA granulerliginde oldugundan saniye→dakika
@@ -3996,7 +4025,8 @@ async def control_batch_coils(payload: BatchCoilPayload):
             _b_stm_kabul = bool(_b_stm_sonuc)
             if payload.start:
                 if _b_stm_kabul:
-                    _begin_coil_run(coil_id, _b_uyg["freq"], _b_uyg["duty_yuzde"], _b_uyg["faz"], None, "stm")  # D1.99
+                    _bu = _b_bobin_uyg.get(coil_id, _b_uyg)  # KT1: bobinin GİDEN değeri
+                    _begin_coil_run(coil_id, _bu["freq"], _bu["duty_yuzde"], _bu["faz"], None, "stm")  # D1.99
             else:
                 _finish_coil_run(coil_id)
             results.append(
@@ -4009,7 +4039,7 @@ async def control_batch_coils(payload: BatchCoilPayload):
             # Tek-bobin yoluyla AYNI normalize + AYNI ≳50× sync uyarısı.
             from utils.stm32_protocol_limits import normalize_esp_frequency_hz as _nesp
 
-            _b_esp_freq = _nesp(payload.freq)
+            _b_esp_freq = _nesp(_bf)
             _b_uyari = None
             try:
                 with _live_state_lock:
@@ -4024,8 +4054,8 @@ async def control_batch_coils(payload: BatchCoilPayload):
                 "command": "start",
                 "command_id": command_id,
                 "freq": _b_esp_freq,
-                "duty": payload.duty,
-                "phase": payload.phase,
+                "duty": _bd,
+                "phase": _bph,
                 # Tek-bobin yoluyla AYNI kapak (bkz. _esp_duration_seconds). Batch'i atlamak, bu
                 # deponun bir kez yandigi "kismi duzeltme" desenini tekrarlamak olurdu.
                 "duration": _esp_duration_seconds(payload.duration),
@@ -4051,7 +4081,7 @@ async def control_batch_coils(payload: BatchCoilPayload):
         if payload.start:
             _b_run_id = None
             if ok:
-                _begin_coil_run(coil_id, _b_esp_freq, payload.duty, payload.phase, None, "esp")
+                _begin_coil_run(coil_id, _b_esp_freq, _bd, _bph, None, "esp")
                 _b_run_id = _active_coil_runs.get(coil_id)  # D2: bekçiye BU start'ın run'ını taşı
             _start_ack_izle_arka_planda(coil_id, command_id, ok, _b_run_id)
         else:
@@ -4136,6 +4166,22 @@ async def start_session(payload: SessionStartPayload, request: Request):
     _s_uyg = _surus_parametrelerini_dogrula_422(
         payload.frequency, payload.duty, payload.phase, payload.duration_minutes
     )
+    # KT1 (Y395): bobin başına değer → (ham istek, GİDEN normalize değer). Aynı 422 kapısı, seans KURULMADAN.
+    _bobin_ham: dict = {}
+    _bobin_uyg: dict = {}
+    for _bp in payload.bobin_parametreleri:
+        _bobin_uyg[_bp.coil_id] = _surus_parametrelerini_dogrula_422(
+            _bp.frequency, _bp.duty, _bp.phase, payload.duration_minutes
+        )
+        _bobin_ham[_bp.coil_id] = (_bp.frequency, _bp.duty, _bp.phase)
+
+    def _bobin_degeri(coil_id: int):
+        """Bobinin (frekans, duty %, faz) isteği ve giden değeri — listede yoksa seans değeri."""
+        return (
+            _bobin_ham.get(coil_id, (payload.frequency, payload.duty, payload.phase)),
+            _bobin_uyg.get(coil_id, _s_uyg),
+        )
+
     # Derinlemesine savunma (Pydantic max_length=8 sinirda zaten reddeder): tekrarlari at ve
     # gecerli bobin araligina (1-8) filtrele → /api/coil/batch'teki `_seen[:8]` deseniyle ayni.
     _seen_coils = []
@@ -4531,7 +4577,7 @@ async def start_session(payload: SessionStartPayload, request: Request):
         # normalize; run-log da ESP'ye GIDEN degeri yazar (o iki yolun kuraliyla birebir).
         from utils.stm32_protocol_limits import normalize_esp_frequency_hz as _sess_nesp
 
-        _esp_sess_freq = _sess_nesp(payload.frequency)
+        _esp_sess_freq = _sess_nesp(payload.frequency)  # seans değeri (bobin başına değer aşağıda, döngüde)
         mqtt_duration_seconds = payload.duration_minutes * 60
         # [E1] (denetim 2026-08-24): NACK bekcisi yalniz broker CANLIYKEN baglanir. Broker oluyken NACK
         # gelemez (publish gitmedi) ve `esp_unreachable` (asagida) zaten uyarir; bekci timeout'u cift
@@ -4539,12 +4585,15 @@ async def start_session(payload: SessionStartPayload, request: Request):
         _esp_broker_ok = bool(esp_coils) and _broker_reachable()
         for coil_id in esp_coils:
             command_id = _komut_kimligi("sess", coil_id)  # D1.E10
+            # KT1 (Y395): bobinin KENDİ frekans / duty / fazı (listede yoksa seans değeri).
+            (_e_f, _e_d, _e_ph), _ = _bobin_degeri(coil_id)
+            _esp_sess_freq = _sess_nesp(_e_f)
             mqtt_payload = {
                 "command": "start",
                 "command_id": command_id,
                 "freq": _esp_sess_freq,
-                "duty": payload.duty,
-                "phase": payload.phase,
+                "duty": _e_d,
+                "phase": _e_ph,
                 "duration": mqtt_duration_seconds,
             }
             # [E1]: 18. parti ack-mimarisi tekil+batch yollarina baglandi ama SEANS yolu DISARIDA
@@ -4563,7 +4612,7 @@ async def start_session(payload: SessionStartPayload, request: Request):
             # KENDI dongusuyle baslattigindan control_single/batch hook'u buraya ULASMAZ → burada ac.
             # ⚠️ KOSULSUZ (8. parti bilincli karari: fire-and-forget publish → sonuc bilinemez; broker-olu
             # seans zaten esp_unreachable tasir). [4.4]: loglanan freq = ESP'ye GIDEN (normalize) deger.
-            _begin_coil_run(coil_id, _esp_sess_freq, payload.duty, payload.phase, payload.intensity, "esp")
+            _begin_coil_run(coil_id, _esp_sess_freq, _e_d, _e_ph, payload.intensity, "esp")
             _sess_run_id = _active_coil_runs.get(coil_id)  # D2: bekçiye BU start'ın run'ını taşı
             # NACK gelirse bekci bu kaydi kapatir (hayalet kayit) + operatore bildirir; ack TIMEOUT'unda
             # kayit KORUNUR (ack QoS-0, kayip ack gercek kosunun dozunu silmemeli). Tekil yolla ayni.
@@ -4597,21 +4646,32 @@ async def start_session(payload: SessionStartPayload, request: Request):
         deponun tekrar eden "kısmi düzeltme, düzeltilmemiş demektir" sınıfı.
         """
         kabul = []
-        for coil_id in stm_coils:
-            if state.hardware.update_coil(
-                coil_id, payload.frequency, payload.duty, payload.phase, payload.duration_minutes, start=True
-            ):
-                kabul.append(coil_id)
-                # ⚠️ KOŞU KAYDI YALNIZ KABULDE: reddedilen bobin için satır açmak, hiç
-                # uygulanmamış bir dozu tıbbi kayda yazmak olurdu.
-                # D1.99 (S-1.2): GİDEN (normalize) değer — update_coil aynı `surus_parametrelerini_hazirla`yı uygular.
-                _begin_coil_run(coil_id, _s_uyg["freq"], _s_uyg["duty_yuzde"], _s_uyg["faz"], payload.intensity, "stm")
-            else:
-                # D6.02 (S-1.7): reddin GERÇEK sebebi (aynı işçi iş parçacığında, `update_coil`'den hemen sonra okunur).
-                _sebep = _donanim_baslatma_reddi(state.hardware)
-                if _sebep:
-                    _stm_red_sebepleri.append(_sebep)
-                logging.getLogger(__name__).error("Seans: bobin %s komutu REDDEDILDI (surulmedi): %s", coil_id, _sebep)
+        kabul_uyg = []
+        # KT1 (Y395): bütün STM bobinleri TEK pakette, aynı anda (bkz. `HardwareController.tek_paket`). Sahte donanımda
+        # (testler) bağlam yoksa eski davranış.
+        _tek = getattr(state.hardware, "tek_paket", None)
+        try:
+            with _tek() if callable(_tek) else contextlib.nullcontext():
+                for coil_id in stm_coils:
+                    (_f, _d, _ph), _uyg = _bobin_degeri(coil_id)
+                    if state.hardware.update_coil(coil_id, _f, _d, _ph, payload.duration_minutes, start=True):
+                        kabul.append(coil_id)
+                        kabul_uyg.append(_uyg)
+                    else:
+                        # D6.02 (S-1.7): reddin GERÇEK sebebi (aynı işçi iş parçacığında, `update_coil`'den hemen sonra okunur).
+                        _sebep = _donanim_baslatma_reddi(state.hardware)
+                        if _sebep:
+                            _stm_red_sebepleri.append(_sebep)
+                        logging.getLogger(__name__).error(
+                            "Seans: bobin %s komutu REDDEDILDI (surulmedi): %s", coil_id, _sebep
+                        )
+        finally:
+            # ⚠️ KOŞU KAYDI YALNIZ KABULDE: reddedilen bobin için satır açmak, hiç uygulanmamış bir dozu tıbbi kayda
+            # yazmak olurdu. D1.99 (S-1.2): GİDEN (normalize) değer — update_coil aynı `surus_parametrelerini_hazirla`yı
+            # uygular. KT1: paket gittikten SONRA (DB yazımı durum kilidini tutmasın), bobinin KENDİ değeriyle; sürüş
+            # istisnasında da (blok çıkışı kabul edilenleri sürdü — İNC-2 §10 #2 onları durdurur, kayıt "İptal" kapanır).
+            for coil_id, _uyg in zip(kabul, kabul_uyg):
+                _begin_coil_run(coil_id, _uyg["freq"], _uyg["duty_yuzde"], _uyg["faz"], payload.intensity, "stm")
         return kabul
 
     _stm_red_sebepleri: list = []

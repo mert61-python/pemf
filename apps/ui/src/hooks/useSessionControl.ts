@@ -13,6 +13,14 @@ import { kritikMetin } from "@/i18n/kritik";
 import type { ActiveTreatment } from "@/types/domain";
 import { useTranslation } from "react-i18next";
 
+/** KT1 (istem 89 · Y395): seansta TEK bobinin frekans (Hz) / duty (%) / faz (°) — Kontrol sekmesinin bobin paneli. */
+export interface BobinParametresi {
+  coilId: number;
+  frequency: number;
+  duty: number;
+  phase: number;
+}
+
 export interface SessionStartParams {
   patientId?: string;
   patientName?: string;
@@ -24,6 +32,8 @@ export interface SessionStartParams {
   phase?: number;
   durationMinutes: number;
   coilIds?: number[];
+  /** KT1: her bobin KENDİ değeriyle, hepsi TEK pakette başlar (sunucu `bobin_parametreleri`); yoksa hepsi yukarıdaki değerle. */
+  bobinParametreleri?: BobinParametresi[];
   operatorEmail?: string;  // klinik-içi sahiplik — seansı başlatan hekim
 }
 
@@ -317,6 +327,14 @@ export function useSessionControl(): SessionControlResult {
         phase: params.phase ?? 0,
         duration_minutes: params.durationMinutes,
         coil_ids: params.coilIds ?? [],
+        // KT1 (Y395): yalnız verildiyse (Otomatik / eski çağıranların gövdesi DEĞİŞMEZ).
+        ...(params.bobinParametreleri
+          ? {
+              bobin_parametreleri: params.bobinParametreleri.map((b) => ({
+                coil_id: b.coilId, frequency: b.frequency, duty: b.duty, phase: b.phase,
+              })),
+            }
+          : {}),
         operator_email: params.operatorEmail ?? "",
       }, null, { onHttpError: (_s, detail) => { sunucuGerekce = detail || ""; } });
 

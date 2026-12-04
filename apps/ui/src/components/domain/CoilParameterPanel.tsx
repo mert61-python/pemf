@@ -50,6 +50,18 @@ interface Props {
   deviceAck?: CoilDeviceAck;
   /** CH4 · Y154: akım sensörü açık mı (backend bayrağı, `akimOlcumuAcik(snapshot)`). Kapalıyken "A" okuması ÇİZİLMEZ. */
   akimOlcumu?: boolean;
+  /** KT1 (Y395): kartın bildirdiği faz (°, STM ACK `P=` → canlı durum `phase`); bildirilmediyse "-". */
+  fazDerece?: number | null;
+  /** KT1 (Y395): girişlerdeki frekans / duty / faz METNİ her değişimde üst ekrana bildirilir — toplu "Başlat" her bobini
+   *  bu değerlerle sürer (eskiden panelleri hiç okumuyordu: sahip "0 faz ve 50 duty ile çalışıyor"). */
+  onDegerler?: (coilId: number, degerler: BobinPanelDegerleri) => void;
+}
+
+/** KT1: bobin panelinin giriş metinleri (ayrıştırma / doğrulama başlatan ekranda — boş alan toplu değere düşer). */
+export interface BobinPanelDegerleri {
+  freq: string;
+  duty: string;
+  phase: string;
 }
 
 export function CoilParameterPanel({
@@ -72,6 +84,8 @@ export function CoilParameterPanel({
   stmConnected = false,
   deviceAck,
   akimOlcumu = false,
+  fazDerece,
+  onDegerler,
 }: Props) {
   const { t } = useTranslation();
   const [freq, setFreq] = useState(String(defaultFreq));
@@ -110,6 +124,11 @@ export function CoilParameterPanel({
     if (defaultPhase !== s.phase) { s.phase = defaultPhase; setPhase(String(defaultPhase)); }
     if (defaultDuration !== s.duration) { s.duration = defaultDuration; setDuration(String(defaultDuration)); }
   }, [defaultFreq, defaultDuty, defaultPhase, defaultDuration]);
+
+  // KT1 (Y395): girişler (elle ya da toplu senkronla) değişince üst ekrana bildir — toplu "Başlat" bu değerleri okur.
+  useEffect(() => {
+    onDegerler?.(coilId, { freq, duty, phase });
+  }, [coilId, freq, duty, phase, onDegerler]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -327,6 +346,14 @@ export function CoilParameterPanel({
         <Reading
           label={t("kontrol.panel.uygYuzde")}
           value={typeof dutyEtkin === "number" && Number.isFinite(dutyEtkin) ? dutyEtkin.toFixed(1) : "-"}
+          active={running}
+        />
+        {/* KT1 (Y395, sahip: "UI da öyle göründü"): kartın UYGULADIĞI faz (ACK) — giriş kutusu değil. 0° gerçek değerdir;
+            yalnız sürülürken ve kart bildirdiyse yazılır. Etiket birim simgesi ("Hz" / "mT" gibi; giriş kutusunun
+            "Faz (°)" etiketiyle karışmasın). */}
+        <Reading
+          label="°"
+          value={running && typeof fazDerece === "number" && Number.isFinite(fazDerece) ? String(fazDerece) : "-"}
           active={running}
         />
       </View>

@@ -19,9 +19,9 @@ import {
 import { colors, spacing, typography, rf, rs, layoutMax, touch } from "@/theme/tokens";
 import type { CoilStatus } from "@/types/domain";
 import { useLiveData } from "@/context/LiveDataContext";
-import { useSessionControl } from "@/hooks/useSessionControl";
+import { useSessionControl, type BobinParametresi } from "@/hooks/useSessionControl";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
-import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
+import { CoilParameterPanel, type BobinPanelDegerleri } from "@/components/domain/CoilParameterPanel";
 import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
 import { clampTherapyParams } from "@/services/therapyLimits";
 import { useAppNav } from "@/context/AppNavContext";
@@ -148,6 +148,13 @@ export function ControlScreen() {
   const [selectedCoils, setSelectedCoils] = useState<Set<number>>(
     new Set(tumSlotIdleri())
   );
+  // KT1 (istem 89 · Y395): bobin panellerindeki frekans / duty / faz METNİ (panel her değişimde bildirir). Toplu "Başlat"
+  // her bobini BUNUNLA sürer — eskiden panelleri hiç okumuyor, hepsine toplu satırı gönderiyordu (sahip: "her bir bobine
+  // ayrı faz ve duty ayarlasam bile 0 faz ve 50 duty ile çalışıyor"). Ref: değer değişimi ekranı yeniden çizmesin.
+  const panelDegerleriRef = useRef<Record<number, BobinPanelDegerleri>>({});
+  const panelDegeriniKaydet = useCallback((id: number, d: BobinPanelDegerleri) => {
+    panelDegerleriRef.current[id] = d;
+  }, []);
 
   // ── AI Mod state ───────────────────────────────────────────────────────
 
@@ -318,20 +325,52 @@ export function ControlScreen() {
 
   // Manuel "Toplu Uygulama" → SEANS olarak başlat (ilerleme/timer/gözlem-notu/history +
   // 409 interlock kazanır). /session/start STM+ESP'yi faz dahil sürer.
-  const handleStartManual = async () => {
-    if (!(await requirePatient())) return;
-    const effective = resolveEffectiveCoils();
-    if (!effective) return;
+  /**
+   * KT1 (istem 89 · Y395): toplu satır + her bobinin KENDİ panel değeri. Sahip: "her bir bobine ayrı faz ve duty ayarlasam bile
+   * 0 faz ve 50 duty ile çalışıyor" — toplu Başlat ve "Parametreleri Uygula" panelleri HİÇ okumuyor, bütün bobinlere toplu
+   * satırı gönderiyordu. Boş bobin alanı → toplu değer; geçersiz metin → uyarı, null (hiçbir şey gönderilmez). Sınır uyarıları
+   * (faz 0–360, süre) TEK uyarıda toplanır. Duty / frekans sınırı EKLENMEZ (Ö.4-Y9): duty tavanını kart uygular (Y20 NACK).
+   */
+  const bobinDegerleriniOku = (
+    ids: number[],
+  ): { p: Record<string, number>; bobinler: BobinParametresi[] } | null => {
     const raw = readParams({
       freq: [masterFreq, 100], duty: [masterDuty, 25], phase: [masterPhase, 0],
     });
-    if (!raw) return;
-    const p = clampWithAlert({
+    if (!raw) return null;
+    const uyarilar = new Set<string>();
+    const sinirla = (girdi: Parameters<typeof clampTherapyParams>[0]) => {
+      const { values, warnings } = clampTherapyParams(girdi);
+      warnings.forEach((w) => uyarilar.add(w));
+      return values;
+    };
+    const p = sinirla({
       freq: raw.freq,
       duty: raw.duty,
       phase: raw.phase,
       duration: parseDurationMin(masterDuration),
     });
+    const bobinler: BobinParametresi[] = [];
+    for (const id of ids) {
+      const pd = panelDegerleriRef.current[id];
+      const b = pd
+        ? readParams({ freq: [pd.freq, p.freq], duty: [pd.duty, p.duty], phase: [pd.phase, p.phase] })
+        : { freq: p.freq, duty: p.duty, phase: p.phase };
+      if (!b) return null;
+      const s = sinirla({ freq: b.freq, duty: b.duty, phase: b.phase });
+      bobinler.push({ coilId: id, frequency: s.freq, duty: s.duty, phase: s.phase });
+    }
+    if (uyarilar.size) platformAlert(t("kontrol.ekran.parametreGuvenligi"), Array.from(uyarilar).join("\n"));
+    return { p, bobinler };
+  };
+
+  const handleStartManual = async () => {
+    if (!(await requirePatient())) return;
+    const effective = resolveEffectiveCoils();
+    if (!effective) return;
+    const okunan = bobinDegerleriniOku(effective);
+    if (!okunan) return;
+    const { p, bobinler: bobinParametreleri } = okunan;
     const ok = await startSession({
       patientId: selectedPatient?.id,
       patientName,
@@ -342,6 +381,7 @@ export function ControlScreen() {
       phase: p.phase,
       durationMinutes: p.duration,
       coilIds: effective,
+      bobinParametreleri,
       operatorEmail: operatorEmail,
     });
     if (!ok) platformAlert(t("ayarlar.sistemDurumu.hata"), lastError() ?? t("kontrol.ekran.manuelBaslatilamadi"));
@@ -370,13 +410,11 @@ export function ControlScreen() {
       platformAlert(t("kontrol.ekran.calisanYok"), t("kontrol.ekran.calisanYokGovde"));
       return;
     }
-    const raw = readParams({
-      freq: [masterFreq, 100], duty: [masterDuty, 25], phase: [masterPhase, 0],
-    });
-    if (!raw) return;
-    const p = clampWithAlert({
-      freq: raw.freq, duty: raw.duty, phase: raw.phase, duration: parseDurationMin(masterDuration),
-    });
+    // KT1 (Y395): her çalışan bobin KENDİ panel değeriyle (eskiden toplu satır hepsinin üstüne yazılıyordu).
+    const okunan = bobinDegerleriniOku(calisanlar);
+    if (!okunan) return;
+    const { p, bobinler } = okunan;
+    const degeri = new Map(bobinler.map((b) => [b.coilId, b]));
 
     const stm = calisanlar.filter((id) => id <= STM_BOBIN_SAYISI);
     const esp = calisanlar.filter((id) => id > STM_BOBIN_SAYISI);
@@ -384,11 +422,16 @@ export function ControlScreen() {
     if (stm.length > 0) {
       istekler.push(apiPost("/coil/batch", {
         coil_ids: stm, freq: p.freq, duty: p.duty, phase: p.phase, duration: p.duration * 60, start: true,
+        bobin_parametreleri: stm.map((id) => {
+          const b = degeri.get(id)!;
+          return { coil_id: id, frequency: b.frequency, duty: b.duty, phase: b.phase };
+        }),
       }, null));
     }
     for (const id of esp) {
+      const b = degeri.get(id)!;
       istekler.push(apiPost(`/coil/${id}/control`, {
-        freq: p.freq, duty: p.duty, phase: p.phase, duration: p.duration * 60, start: true,
+        freq: b.frequency, duty: b.duty, phase: b.phase, duration: p.duration * 60, start: true,
       }, null));
     }
     const sonuclar = await Promise.all(istekler);
@@ -410,20 +453,34 @@ export function ControlScreen() {
     }
     // Kart + doz kaydı. ⚠️ Donanım zaten güncellendi; bu adım başarısız olursa sürüş
     // ETKİLENMEZ, yalnız kart eski frekansı gösterir → operatöre açıkça söylenir.
-    const kayit = await apiPost<{ status?: string } | null>("/session/parametre_guncelle", {
-      frequency: p.freq, duty: p.duty, phase: p.phase, duration_minutes: p.duration, coil_ids: calisanlar,
-    }, null, { silent: true });
-    if (kayit?.status === "success") {
+    // KT1: aynı değeri alan bobinler TEK değişiklik satırı (kayıt bobin grubunu da yazar) — farklı değerler ayrı satırlarda.
+    const gruplar = new Map<string, BobinParametresi[]>();
+    for (const b of bobinler) {
+      const anahtar = `${b.frequency}|${b.duty}|${b.phase}`;
+      gruplar.set(anahtar, [...(gruplar.get(anahtar) ?? []), b]);
+    }
+    const kayitlar = await Promise.all(Array.from(gruplar.values()).map((g) =>
+      apiPost<{ status?: string } | null>("/session/parametre_guncelle", {
+        frequency: g[0].frequency, duty: g[0].duty, phase: g[0].phase, duration_minutes: p.duration,
+        coil_ids: g.map((b) => b.coilId),
+      }, null, { silent: true }),
+    ));
+    const tek = gruplar.size === 1 ? bobinler[0] : null;
+    if (kayitlar.every((k) => k?.status === "success")) {
       platformAlert(
         t("kontrol.ekran.uygulandi"),
-        t("kontrol.ekran.uygulandiGovde", { count: calisanlar.length, freq: p.freq, duty: p.duty, phase: p.phase, duration: p.duration }),
+        tek
+          ? t("kontrol.ekran.uygulandiGovde", { count: calisanlar.length, freq: tek.frequency, duty: tek.duty, phase: tek.phase, duration: p.duration })
+          : t("kontrol.ekran.uygulandiGovdeBobinBasina", { count: calisanlar.length, duration: p.duration }),
       );
     } else {
       // ⚠️ DONANIM GÜNCELLENDİ ama kayıt tazelenemedi — bu SESSİZ GEÇİLMEZ: üstteki kart
       // eski frekansı gösterir ve operatör uygulanan dozu yanlış okur.
       platformAlert(
         t("kontrol.ekran.kartTazelenemedi"),
-        t("kontrol.ekran.kartTazelenemediGovde", { freq: p.freq }),
+        tek
+          ? t("kontrol.ekran.kartTazelenemediGovde", { freq: tek.frequency })
+          : t("kontrol.ekran.kartTazelenemediGovdeBobinBasina"),
       );
     }
   };
@@ -599,6 +656,8 @@ export function ControlScreen() {
         dutyTemsilYuzde={wsSeans ? wsSeans.dutyTemsilYuzde ?? null : null}
         odakDozMt={wsSeans ? wsSeans.odakDozMt ?? null : null}
         odakBobinSayisi={wsSeans ? wsSeans.odakBobinSayisi ?? null : null}
+        // KT1 (Y395): bobinler farklı frekansta sürülebilir — çip kartın bildirdiği (ACK) çalışan bobin frekanslarından.
+        bobinFrekanslari={isActive ? coils.filter((c) => c?.running).map((c) => c.frequencyHz) : null}
         onStop={stopSession}
         onEmergencyStop={emergencyStop}
         loading={sessionStopping}
@@ -720,6 +779,8 @@ export function ControlScreen() {
           {/* Master controls */}
           <View style={styles.masterCard}>
             <Text style={styles.masterTitle}>{t("kontrol.ekran.topluUygulama")}</Text>
+            {/* KT1 (Y395): Başlat'ın NE ile sürdüğünü söyler (Düğme etiketi gerçeği söylesin) — bobin kartları, aynı anda. */}
+            <Text style={styles.hint}>{t("kontrol.ekran.topluBaslatAciklama")}</Text>
             <View style={styles.paramRow}>
               <ParamField label={t("kontrol.panel.frekansHz")} value={masterFreq} onChangeText={setMasterFreq} />
               <ParamField label={t("kontrol.panel.dutyYuzde")} value={masterDuty} onChangeText={setMasterDuty} />
@@ -795,6 +856,8 @@ export function ControlScreen() {
                 frequencyHz={coil.frequencyHz}
                 dutyCycle={coil.dutyCycle}
                 dutyEtkin={coil.dutyEtkin}
+                fazDerece={coil.phase}
+                onDegerler={panelDegeriniKaydet}
                 magneticMt={coil.magneticMt}
                 currentA={coil.currentA}
                 akimOlcumu={akimOlcumuAcik(snapshot)}
