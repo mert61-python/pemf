@@ -15,7 +15,9 @@
       "kalibrasyonYok": "Alan kalibrasyonu yok — harita çizilemez. Kalibrasyonu yapılmış bilgisayardan 'Kabin kalibrasyonu › Dışa aktar' ile alıp burada 'İçe aktar' ile yükleyin.",
       "modelBozuk": "Alan tablosu doğrulanamadı — AI model paketini yeniden kurun.",
       "modelYok": "Alan tablosu AI model paketinde yok — AI model paketini kurun ya da güncelleyin.",
-      "sifir": "Çalışan bobin yok — alan sıfır."
+      "sifir": "Çalışan bobin yok — alan sıfır.",
+      "tekYonluEgriBozuk": "Kalibrasyondaki tek yönlü duty eğrisi geçersiz — harita çizilemez. ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi doğru içeren kalibrasyonu yeniden içe aktarın.",
+      "tekYonluEgriYok": "Tek yönlü sürülen bobinler için kalibrasyonda tek yönlü duty eğrisi yok — harita çizilemez. ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi içeren kalibrasyonu 'Kabin kalibrasyonu › İçe aktar' ile yükleyin."
     },
     "enYuksek": "En yüksek: {{deger}} mT (konum {{x}}, {{y}}, {{z}} mm)",
     "kapali": "Kapalı — açınca çalışan bobinlerin kabinde oluşturduğu manyetik alan (model tahmini) saniyede bir güncellenir.",

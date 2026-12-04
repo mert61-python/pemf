@@ -68,6 +68,13 @@ def _canli_alan_bobinleri() -> dict:
     return hw.calisan_bobin_durumu() if hw is not None else {}
 
 
+def _canli_alan_surus_kipi() -> int:
+    """TY2b (Y404): Kontrol ⚡ Sürüş Kipi isteği (bit c = bobin c+1 tek yönlü; AI Pro ile AYNI tek kaynak) — harita tek yönlü bobinleri tek
+    yönlü alan modeliyle çizer. Donanım yoksa 0 (çalışan bobin de yok)."""
+    hw = state.hardware
+    return hw.surus_kipi_istegi() if hw is not None else 0
+
+
 def _canli_alan_gonder(ileti: dict, alicilar: list) -> None:
     _ws_broadcast_sync(ileti, alicilar=alicilar)
 
@@ -94,7 +101,10 @@ from servers import canli_alan as _canli_alan_modulu  # noqa: E402
 from servers.sensor_konumu import SensorKonumuGovde  # noqa: E402  Y308 canlı konum ucu gövdesi
 
 _canli_alan = _canli_alan_modulu.CanliAlan(
-    _canli_alan_bobinleri, _canli_alan_gonder, sensor_noktasi=_canli_alan_sensor_noktasi
+    _canli_alan_bobinleri,
+    _canli_alan_gonder,
+    sensor_noktasi=_canli_alan_sensor_noktasi,
+    surus_kipi=_canli_alan_surus_kipi,
 )
 update_live_stm_status = live_state.update_live_stm_status
 update_live_coil_from_stm = live_state.update_live_coil_from_stm
@@ -3904,6 +3914,13 @@ async def set_surus_kipi(payload: SurusKipiPayload):
             status_code=400,
             detail=ceviri.t("donanim.hata.unipolarDizisi", **_uni),
         )
+    # TY2b (istem 85 · Y404): seans SÜRERKEN (Kontrol ya da AI Pro) kip DEĞİŞMEZ — açık 409 + eylem metni (KT1 arayüz kilidiyle aynı anlam).
+    # Eskiden kabul ediliyordu: AI Pro döngüsü bir sonraki adımda mühürle eşleşmeyip SÜRMÜYOR, Kontrol seansı yarıda kip değiştiriyordu.
+    # Seans başlangıcıyla aradaki yarış payı TY2 kapılarında (AI Pro `/start` + döngü mühür kipi denetimi) kalır.
+    with _session_lock:
+        _seans_suruyor = bool(_active_session.get("is_active"))
+    if _seans_suruyor:
+        raise HTTPException(status_code=409, detail=ceviri.t("donanim.hata.surusKipiSeansta"))
     maske = 0
     for i, u in enumerate(payload.unipolar):
         if u:

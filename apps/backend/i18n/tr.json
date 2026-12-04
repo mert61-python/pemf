@@ -629,6 +629,7 @@
       "stmBagliDegil": "STM32 bağlı değil. USB (ST-Link) kablosunu takın; bağlantı gelince komutu yeniden verin.",
       "stmHazirDegil": "STM32 donanım kontrolcüsü hazır değil.",
       "stmYok": "STM kontrolcusu yok",
+      "surusKipiSeansta": "Seans sürerken sürüş kipi değiştirilemez — yeni kip için seansı durdurup yeniden başlatın.",
       "tamSayiGecersiz": "Geçersiz '{{ad}}': {{alt}}..{{ust}} arasında TAM sayı olmalı.",
       "unipolarDizisi": "unipolar dizisi {{n}} elemanli olmali (bobin {{ilk}}-{{son}}), {{gelen}} geldi"
     },

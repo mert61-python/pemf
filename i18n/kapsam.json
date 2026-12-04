@@ -10592,6 +10592,13 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "Canlı alan: sürüş kipi okunamadı",
+     "gerekce": "günlük / döngü hata etiketi (TY2b: kip okunamazsa harita çizilmez, durum `hata` — arayüz metni katalogdan) — geliştirici içindir, Türkçe kalır",
+     "turler": [
+      "cagri"
+     ]
     }
    ],
    "birlesikIstisna": [],

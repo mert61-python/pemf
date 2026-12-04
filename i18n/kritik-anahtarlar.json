@@ -2643,6 +2643,13 @@
   },
   {
    "yuzey": "sunucu",
+   "anahtar": "donanim.hata.surusKipiSeansta",
+   "tur": "bobin",
+   "kaynak": "apps/backend/servers/api_server.py",
+   "aciklama": "seans sürerken sürüş kipi değişikliği reddi"
+  },
+  {
+   "yuzey": "sunucu",
    "anahtar": "bildirim.dutyReddi.kipCift",
    "tur": "bobin",
    "kaynak": "apps/backend/servers/live_state.py",

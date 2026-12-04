@@ -629,6 +629,7 @@
       "stmBagliDegil": "The STM32 is not connected. Plug in the USB (ST-Link) cable; give the command again once it is connected.",
       "stmHazirDegil": "The STM32 hardware controller is not ready.",
       "stmYok": "There is no STM controller.",
+      "surusKipiSeansta": "The drive mode cannot be changed during a session — stop and restart the session to apply a new mode.",
       "tamSayiGecersiz": "Invalid '{{ad}}': must be a whole number from {{alt}} to {{ust}}.",
       "unipolarDizisi": "The unipolar array must have {{n}} elements (coils {{ilk}}-{{son}}); {{gelen}} received"
     },

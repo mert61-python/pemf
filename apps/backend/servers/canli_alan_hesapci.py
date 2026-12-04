@@ -18,11 +18,15 @@ base64, C sırası x-y-z, 255 = tablo dışı) × ölçek; ızgarada cam iç öl
 tablo yoksa durum kodu (`ai_hub.odak.alan.KalibrasyonHatasi` kodları, `modelYok`, `modelBozuk`) — ÇÖKME YOK.
 KK1 g (B11): istekte `nokta` (kabin mm) varsa yanıt `nokta` = {"konum", "mT"} taşır — Y308 seans detayının fiziğiyle AYNI
 (`sensor_konumu.nokta_tahmini`); tablo dışı / model yok → mT None.
+TY2b (istem 85 · Y404): istekte `kip` (bit c = bobin c+1 tek yönlü — Kontrol ⚡ Sürüş Kipi, yalnız çalışan bobinler) varsa o bobinler TEK
+YÖNLÜ alan modeliyle (`AlanModeli(bipolar=…)`, karışık dahil) çizilir; tek yönlü eğri yok / bozuk → `tekYonluEgriYok` / `tekYonluEgriBozuk`
+(çift yönlü harita ÇİZİLMEZ). `kip` yok / 0 → hesap ESKİSİYLE BİREBİR.
 """
 
 from __future__ import annotations
 
 import base64
+import functools
 import sys
 import time
 
@@ -71,13 +75,29 @@ def kodla(tepe: np.ndarray, ic: np.ndarray) -> tuple[str, float]:
     return base64.b64encode(kod.tobytes()).decode("ascii"), olcek
 
 
-def varsayilan_model(f_hz: float):
-    """Veri kökündeki kalibrasyonla frekans başına alan modeli (ODAK ile AYNI önbellek: `oneri.alan_modeli`)."""
+def varsayilan_model(f_hz: float, bipolar=None):
+    """Veri kökündeki kalibrasyonla frekans başına alan modeli (ODAK ile AYNI önbellek: `oneri.alan_modeli`). TY2b: `bipolar` (7,) bobin
+    başına sürüş kipi — None → çift yönlü (çağrı ESKİSİYLE BİREBİR)."""
     from utils.path_utils import get_app_data_directory
 
     from ai_hub.odak import oneri as odak_oneri
 
-    return odak_oneri.alan_modeli(get_app_data_directory(), f_hz)
+    if bipolar is None:
+        return odak_oneri.alan_modeli(get_app_data_directory(), f_hz)
+    return odak_oneri.alan_modeli(get_app_data_directory(), f_hz, bipolar=bipolar)
+
+
+def surus_kipi(kip) -> tuple | None:
+    """TY2b: istekteki kip maskesi (bit c = bobin c+1 tek yönlü; ana sunucu yalnız ÇALIŞAN bobinlerin bitini yollar) → `AlanModeli` bobin
+    başına kip; yok / 0 / yalnız donanımda zaten tek yönlü bobinler (6–7) → None (çift yönlü, eski hesap BİREBİR). Geçersiz → ValueError
+    (yanıt `hata`; yanlış kipte harita çizilmez)."""
+    from ai_hub.odak.alan import BIPOLAR
+
+    m = int(kip or 0)
+    if not 0 <= m <= (1 << N_BOBIN) - 1:
+        raise ValueError(m)  # yanıt yalnız tür adını taşır (`{"hata": "ValueError"}`)
+    bip = tuple(h and not (m >> c) & 1 for c, h in enumerate(BIPOLAR))
+    return None if bip == tuple(BIPOLAR) else bip
 
 
 class Hesapci:
@@ -98,8 +118,10 @@ class Hesapci:
 
         bobinler = [(int(b), float(f), float(d), float(p)) for b, f, d, p in istek["bobinler"]]
         frekanslar = sorted({f for _, f, _, _ in bobinler})
+        bip = surus_kipi(istek.get("kip"))  # TY2b: Kontrol ⚡ Sürüş Kipi (tek yönlü bobinler tek yönlü modelle)
+        model = self._model if bip is None else functools.partial(self._model, bipolar=bip)
         try:
-            modeller = {f: self._model(f) for f in frekanslar}
+            modeller = {f: model(f) for f in frekanslar}
         except KalibrasyonHatasi as e:
             return durum(e.kod)
         except FileNotFoundError:
@@ -113,16 +135,17 @@ class Hesapci:
             self._son_anahtar = anahtar
         if istek.get("nokta") is None:
             return self._son
-        return dict(self._son, nokta=self._nokta(istek["nokta"], kimlik, bobinler))
+        return dict(self._son, nokta=self._nokta(istek["nokta"], kimlik, bobinler, model))
 
-    def _nokta(self, P, kimlik: str, bobinler) -> dict:
-        """KK1 g: sensör konumunda model tepe |B| (mT) — bobinler / kalibrasyon / nokta değişmediyse son değer (hesap yok)."""
+    def _nokta(self, P, kimlik: str, bobinler, model) -> dict:
+        """KK1 g: sensör konumunda model tepe |B| (mT) — bobinler / kalibrasyon / nokta değişmediyse son değer (hesap yok). TY2b: haritayla
+        AYNI sürüş kipinin modeli (`kimlik` kipi taşır)."""
         P = [round(float(v), 1) for v in P]
         anahtar = (kimlik, tuple(bobinler), tuple(P))
         if anahtar != self._nokta_anahtar:
             from servers.sensor_konumu import nokta_tahmini
 
-            self._nokta_mt = nokta_tahmini(P, bobinler, self._model)
+            self._nokta_mt = nokta_tahmini(P, bobinler, model)
             self._nokta_anahtar = anahtar
         return {"konum": P, "mT": self._nokta_mt}
 
