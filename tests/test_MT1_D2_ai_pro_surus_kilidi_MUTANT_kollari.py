@@ -6,8 +6,8 @@ test açıkları (cosmic-ray 8.9.0, `DENETIM\\araclar\\mutasyon`).
 🔴 ÖLÇÜLEN (28-11):
   1. `odak_plani` KEDI_TV ↔ KEDI_ORGAN hedef seçimi (`kip == "KEDI_TV"` → `!=` / `not`) YAŞADI: Tüm Vücut planı gövde MERKEZİNE,
      organ planı organın KONUMUNA gitmeli — testler hangisine gittiğine bakmıyordu (ODAK yanlış noktaya odaklardı).
-  2. `_aralik_disi` (eğitim aralığı dışı / OOD işareti) hiç doğrudan sınanmıyordu: sınır eşitliği (`<` → `<=`, `>` → `>=`), `or` →
-     `and`, boş aralık kolu (kapsamsız), sıfır yinelemeli döngü ve `return True` → `False` YAŞADI.
+  2. (KU2 · Y369, 04-12: `_aralik_disi` — EM doz modelinin eğitim aralığı / OOD işareti — modelle birlikte koddan KALKTI; kolları ve
+     testleri de kaldırıldı, mutasyon listesi `moduller.json` D2 güncellendi.)
   3. `duzlem_surus_engeli` fantom kalınlığı `> 0` → `> 1` YAŞADI: 0 < kalınlık ≤ 1 mm geçerli ayar engellenirdi.
   4. `hedef_kabin_disi_nedeni` operatör / günlük gerekçesindeki koordinat yuvarlaması (1 ondalık) sınanmıyordu.
 Eşdeğerler `esdeger.json`'da (tip ek açıklaması ×3 · geçersiz kalınlığın 0,0 yerine −1,0 olması — ikisi de `> 0` değil).
@@ -17,8 +17,6 @@ from __future__ import annotations
 
 import pytest
 from servers import ai_pro_hedef
-
-ARALIK = ((-10.0, 10.0), (-20.0, 20.0), (0.0, 5.0))
 
 
 class _Kedi:
