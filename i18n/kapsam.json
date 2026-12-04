@@ -2111,7 +2111,7 @@
    "kritik": true,
    "muaf": [
     {
-     "metin": "{{frequencyHz}} Hz",
+     "metin": "{{frekans}} Hz",
      "gerekce": "birim biçimi (\"N Hz\") — sayı + birim, kullanıcı metni değil",
      "turler": [
       "oznitelik"

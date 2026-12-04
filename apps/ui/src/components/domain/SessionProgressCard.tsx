@@ -38,6 +38,8 @@ interface Props {
   /** ODD K-11: AI Pro ODAK seansında seçilen doz (mT) ve planın sürdüğü bobin sayısı — "DUTY (AI planı, bobin 1)" yerine. */
   odakDozMt?: number | null;
   odakBobinSayisi?: number | null;
+  /** KT1 (Y395): kartın SÜRDÜĞÜ bobinlerin frekansları (ACK) — bobinler farklı frekanstaysa çip aralığı gösterir. */
+  bobinFrekanslari?: number[] | null;
   onStop: () => void;
   onEmergencyStop: () => void;
   loading?: boolean;
@@ -64,6 +66,19 @@ const SURE_METNI = {
   maxFontSizeMultiplier: 1.1,
 } as const;
 
+/**
+ * KT1 (istem 89 · Y395): seans kartının frekans çipindeki SAYI (birim çağıranda). Sahip bobinlere farklı frekans verebiliyor;
+ * tek "100 Hz" yazmak, kart 76 / 107 / 147 Hz sürerken uygulanmayan değeri göstermek olurdu. Kart bobin frekansı bildirdiyse
+ * ONDAN (hepsi aynıysa tek değer, değilse "en küçük–en büyük"), bildirmediyse seans değeri.
+ */
+export function frekansDegeri(frequencyHz: number, bobinFrekanslari?: number[] | null): string {
+  const f = (bobinFrekanslari ?? []).filter((x) => Number.isFinite(x) && x > 0);
+  if (f.length === 0) return String(frequencyHz);
+  const enAz = Math.min(...f);
+  const enCok = Math.max(...f);
+  return enAz === enCok ? String(enAz) : `${enAz}–${enCok}`;
+}
+
 function formatTime(sec: number): string {
   const m = Math.floor(sec / 60);
   const s = sec % 60;
@@ -83,6 +98,7 @@ export function SessionProgressCard({
   dutyTemsilYuzde = null,
   odakDozMt = null,
   odakBobinSayisi = null,
+  bobinFrekanslari = null,
   onStop,
   onEmergencyStop,
   loading = false,
@@ -94,6 +110,7 @@ export function SessionProgressCard({
   const progress = durationSec > 0 ? Math.min(1, elapsedSec / durationSec) : 0;
   const indefinite = durationSec <= 0; // #72: süresiz seans → 00:00/%0 yerine "Süresiz"
   const pulseAnim = useR(new RNAnimated.Value(1)).current;
+  const frekans = frekansDegeri(frequencyHz, bobinFrekanslari); // KT1: kartın sürdüğü bobin frekansları
   const yogunluk = canliYogunluk({ intensityMt, measuredIntensityMt, dutyTemsilYuzde, odakDozMt, odakBobinSayisi });
 
   useEff(() => {
@@ -169,7 +186,7 @@ export function SessionProgressCard({
 
       {/* Params */}
       <View style={styles.paramRow}>
-        <ParamChip label={t("seans.kart.frekans")} value={`${frequencyHz} Hz`} />
+        <ParamChip label={t("seans.kart.frekans")} value={`${frekans} Hz`} />
         {/* ⚠️ İKİ FARKLI YOĞUNLUK — ETİKET HANGİSİ OLDUĞUNU SÖYLER.
             M3 (denetim 2026-09-03): reçete mT'si CIHAZA GÖNDERİLMEZ (STM/ESP paketi mT
             taşımaz), yalnız kayda yazılır; FREKANS ile yan yana eşit gösterilince operatör

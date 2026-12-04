@@ -168,6 +168,9 @@ export function SurusKipiSecici({
       <Text style={styles.altBaslik}>
         {t("kontrol.surus.aciklama")}
       </Text>
+      {/* KT1-f (istem 89 · Y395): seans sürerken kilit SESSİZ değil — kip ancak durdurup yeniden başlatınca değişir; seçilen kip
+          İLK Başlat'ın paketinde karta gider (sunucu kaydeder, başlatma paketi taşır). Kilit nedeni: tek çağıran `isActive` verir. */}
+      {disabled && <Text style={[styles.not, styles.durum]}>{t("kontrol.surus.seansKilitli")}</Text>}
 
       <View style={styles.hepsiSatir}>
         <TouchableOpacity

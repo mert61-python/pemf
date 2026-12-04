@@ -1,4 +1,5 @@
 # Author: mertaygn, cglrgrkn
+import contextlib
 import itertools
 import logging
 import queue
@@ -225,9 +226,14 @@ class HardwareController:
                 self.logger.info("Bobin(ler) %s sure limiti doldu → donanim-tarafi otomatik durduruldu.", expired)
 
             any_running = any(self.coils_state[i]["is_running"] for i in range(1, STM_BOBIN_SAYISI + 1))
+            _durdurma_tazelemesi = bool(expired) or self._force_send_left > 0
             need_send = any_running or self._force_send_left > 0
             if self._force_send_left > 0:
                 self._force_send_left -= 1
+            if need_send and getattr(self, "_tek_paket_suruyor", 0) and not _durdurma_tazelemesi:
+                # KT1 (Y395): bir `tek_paket` bloğu sürerken DÜZ tazeleme atlanır — yarım yazılmış başlatma (bobin 1 çalışır,
+                # 2-7 henüz yazılmadı) pakete girmesin; blok sonu tam paketi gönderir (ms). Durdurma tazelemesi ATLANMAZ (Ö.4-Y8).
+                need_send = False
             if need_send:
                 self._send_stm_manual_update()
         # ⚠️ D1.68 (B-1.6): süre kapağı bobini durdurdu → koşu kaydı da ŞİMDİ kapanmalı. Eskiden kayıt açık kalıyor,
@@ -528,7 +534,14 @@ class HardwareController:
             self.logger.info(
                 f"Coil {coil_id} durumu güncellendi: Start={start}, Freq={freq}, Duty={duty}, Phase={phase}, Dur={duration}"
             )
-            _kuyruga_verildi = self._send_stm_manual_update()
+            _tp = self._tek_paket_yerel()
+            if start and getattr(_tp, "derinlik", 0):
+                # KT1 (Y395): bu iş parçacığının `tek_paket()` bloğundaki START paketi blok SONUNDA tek seferde gider.
+                # STOP bu dala GİRMEZ — anında gider (Ö.4-Y8).
+                _tp.bekleyen = True
+                _kuyruga_verildi = True
+            else:
+                _kuyruga_verildi = self._send_stm_manual_update()
         # DENETIM 2. TUR [1.1] tamamlamasi (adversaryal review #1, 2026-08-20): STOP donusu artik
         # `stop_all_coils` (:268-279, E-stop yolu, 2026-08-09 denetimi) ile AYNI sozlesmeyi tasir —
         # "STOP paketi donanim kuyruguna VERILDI" (fiziksel teyit degil). False ise STOP su an
@@ -544,6 +557,47 @@ class HardwareController:
             # D1.53: 0 Hz isteğinde STOP gönderildi ama istenen START YAPILMADI → False.
             return False if _sifir_hz_durdurma else bool(_kuyruga_verildi)
         return True
+
+    @contextlib.contextmanager
+    def tek_paket(self):
+        """KT1 (istem 89 · Y395, sahip: "aynı anda başlatılmalıyım"): blok içindeki `update_coil(..., start=True)` çağrıları
+        karta TEK pakette, aynı anda gider.
+
+        ⚠️ NEDEN: `update_coil` her çağrıda tam paketi gönderir → seans 7 bobini 7 paketle başlatıyordu (bobin 1 ilk pakette
+        yalnız başına başlar, bobin 7 yedinci pakette). Bloğu açan İŞ PARÇACIĞININ START paketleri ertelenir; START'lar
+        durumu yazar, blok çıkışında (istisnada da) TEK paket gider — ref_ms ortak, faz hizası (Y280) değişmez. Blok
+        sürerken keep-alive'ın DÜZ tazelemesi atlanır (yarım yazılmış başlatma pakete girmesin; bkz. `_tick`). Her bobinin
+        kapıları (STM / gönderici / mandal / nesil / parametre) `update_coil`'de AYNEN koşar; reddedilen bobin pakete
+        çalışır girmez.
+        ⚠️ DURUM KİLİDİ blok boyunca TUTULMAZ: başka iş parçacığının durdurması / ACİL DURDUR'u bloğu BEKLEMEZ ve paketi
+        ANINDA gider (Ö.4-Y8); blok içindeki STOP da ertelenmez. Süre dolumu ve STOP tekrarı keep-alive'da atlanmaz.
+        Blok ortasında gelen tam durdurma nesli artırır → kalan bobinler reddedilir, blok sonu paketi durmuş durumu taşır."""
+        yerel = self._tek_paket_yerel()
+        derinlik = getattr(yerel, "derinlik", 0)
+        yerel.derinlik = derinlik + 1
+        if derinlik == 0:
+            yerel.bekleyen = False
+            with self._state_lock:
+                self._tek_paket_suruyor = getattr(self, "_tek_paket_suruyor", 0) + 1
+        try:
+            yield self
+        finally:
+            yerel.derinlik = derinlik
+            if derinlik == 0:
+                try:
+                    if yerel.bekleyen:
+                        yerel.bekleyen = False
+                        self._send_stm_manual_update()
+                finally:
+                    with self._state_lock:
+                        self._tek_paket_suruyor -= 1
+
+    def _tek_paket_yerel(self):
+        """`tek_paket` iş parçacığı-yerel durumu (`__new__` ile kurulan test örneklerinde yoksa oluşturulur)."""
+        yerel = self.__dict__.get("_tek_paket_yerel_")
+        if yerel is None:
+            yerel = self.__dict__.setdefault("_tek_paket_yerel_", threading.local())
+        return yerel
 
     def start_all_coils(self, freq=100.0, duty=25.0, phase=0.0, duration=30, nesil: int | None = None):
         """Tüm STM bobinlerini başlatır. duration birimi dakikadır. `nesil`: bkz. `update_coil` (D1.81)."""
