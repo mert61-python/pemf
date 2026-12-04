@@ -14,6 +14,12 @@ Başarılı yakma bandı temizler. ACİL DURDUR bu yolların hiçbirinde kapıla
 
 EN ALT kat sahte: yakıcı araması (`shutil.which` + `CLI_ARAMA` boş tmp, donmuş değil), indirme açıcısı `update_manager._pinli_ac`
 (KAYITÇI), yakıcı süreci `stm_yakma._kos` (prob listesi boş). Gerçek yakıcı ÇALIŞTIRILMAZ.
+
+TI1 (istem 90 · Y403): fikstür DONANIMDAN ve SIRADAN bağımsız — (1) her test canlı kart bandını (`kartGuncelleme`) BOŞ görerek başlar
+(önceden yalnız çıkışta geri konuyordu; KU2 CI eşinde `test_Tb_…::test_KRITIK_backend_yakmasi_iki_STLINKte_KARTA_DOKUNMAZ`ın sahte iki
+prob listesiyle bıraktığı `FW-STLINK` bandı `test_KARSIT_…_bant_YOK`'u kırmızı yaptı; kirletenin çıkışı OFD1 a2 `9d8bea89`'da düzeldi,
+bu kurban tarafıdır) · (2) ST-Link / USB sayımı EN ALT katta sahte: varsayılan `stm_yakma._kos` "prob yok" der (makinedeki kurulu
+CubeProgrammer + takılı ST-Link'ler hiç görülmez; testler kendi sahtesini üstüne kurar), seri port listesi (`list_ports.comports`) boş.
 """
 
 from __future__ import annotations
@@ -73,15 +79,24 @@ def z(monkeypatch, tmp_path):
     monkeypatch.setattr(sy.shutil, "which", lambda *_a, **_k: None)
     monkeypatch.setattr(sy, "CLI_ARAMA", (tmp_path / "ST_yok",))
     monkeypatch.delattr(sys, "frozen", raising=False)
+    # TI1: donanım sayımı EN ALT katta sahte — yakıcı süreci "prob yok" (gerçek `-l st-link` ÇALIŞMAZ), seri port listesi boş.
+    sayim: list[list[str]] = []
+    monkeypatch.setattr(
+        sy, "_kos", lambda _cli, arg, timeout=300.0: sayim.append(list(arg)) or (0, "No ST-Link detected!")
+    )
+    from serial.tools import list_ports
+
+    monkeypatch.setattr(list_ports, "comports", lambda *_a, **_k: [])
     monkeypatch.setitem(api._active_session, "is_active", False)
     monkeypatch.setattr(api.state, "hardware", None)
     with ls._live_state_lock:
         eski_kg = ls._live_state.get("kartGuncelleme", "YOK")
+        ls._live_state.pop("kartGuncelleme", None)  # TI1: önceki testin bandı bu testin ölçümüne SIZMAZ
         eski_bobin = copy.deepcopy(ls._live_state["coils"])
         for c in ls._live_state["coils"].values():
             c["running"] = False
     try:
-        yield {"fm": fm, "sy": sy, "ls": ls, "mp": monkeypatch, "acilan": acilan, "tmp": tmp_path}
+        yield {"fm": fm, "sy": sy, "ls": ls, "mp": monkeypatch, "acilan": acilan, "tmp": tmp_path, "sayim": sayim}
     finally:
         with ls._live_state_lock:
             ls._live_state["coils"].clear()
@@ -177,6 +192,44 @@ def test_KARSIT_OF1e_bayrak_KAPALIYKEN_Y81_geri_alma_AYNEN_bant_YOK(z):
     d = dict(z["fm"].acilis_denetimi(firmware_surum="2.4", stm_bagli=True, uygula=False))
     assert d["istemciGeriAlinmali"] is True and d["eylem"] == z["fm"].su.FIRMWARE_GUNCELLE, d
     assert not (_kg(z) or {}).get("kod"), _kg(z)
+    assert z["sayim"] == [], f"bayrak kapalıyken ST-Link sayıldı: {z['sayim']}"
+
+
+def test_KARSIT_TI1_onceki_testin_bandi_ve_GERCEK_STLINK_fiksture_SIZMAZ(request, tmp_path):
+    """TI1 (istem 90): (1) önceki testin bıraktığı `FW-STLINK` bandı (KU2 CI eşindeki iki-prob ayrıntısı) fikstür kurulunca GÖRÜNMEZ ve
+    çıkışta testin önceki hâline geri konur · (2) yakıcı BULUNSA da prob listesi fikstürün EN ALT kat sahtesinden gelir — makinedeki
+    CubeProgrammer / takılı ST-Link sayılmaz (sahte kaldırılırsa sahte `MZ` ikilisi çalıştırılamaz → "liste alınamadı", sayım boş)."""
+    from servers import live_state as ls
+
+    kalan = {
+        "kod": "FW-STLINK",
+        "ayrinti": "2 ST-Link takılı (066DFF565251887067064422, 0671FF484851897167154333) — önceki test",
+    }
+    with ls._live_state_lock:
+        once = ls._live_state.get("kartGuncelleme", "YOK")
+        ls._live_state["kartGuncelleme"] = dict(kalan)
+
+    def _geri():
+        with ls._live_state_lock:
+            sizan = ls._live_state.get("kartGuncelleme", "YOK")
+            if once == "YOK":
+                ls._live_state.pop("kartGuncelleme", None)
+            else:
+                ls._live_state["kartGuncelleme"] = once
+        assert sizan == kalan, f"fikstür çıkışta testin önceki bandını geri koymadı: {sizan}"
+
+    request.addfinalizer(_geri)  # `z`'nin yıkımından SONRA koşar (sonlandırıcılar ters sırada)
+    z = request.getfixturevalue("z")
+    assert _kg(z) is None or not _kg(z).get("kod"), f"önceki testin bandı fikstüre SIZDI: {_kg(z)}"
+    sahte = tmp_path / "ST2" / "bin" / "STM32_Programmer_CLI.exe"
+    sahte.parent.mkdir(parents=True)
+    sahte.write_bytes(b"MZ")
+    z["mp"].setattr(z["sy"], "CLI_ARAMA", (tmp_path / "ST2",))
+    d = dict(z["fm"].acilis_denetimi(firmware_surum="2.4", stm_bagli=True, uygula=True))
+    assert z["sayim"] == [["-l", "st-link"]], f"prob listesi fikstürün sahtesinden gelmedi: {z['sayim']}"
+    assert d["hata"].startswith(f"[{z['sy'].STLINK_SECILEMEDI}]") and "bulunamadı" in d["hata"], d["hata"]
+    kg = _kg(z)
+    assert kg["kod"] == "FW-STLINK" and "bulunamadı" in kg["ayrinti"] and "066DFF" not in kg["ayrinti"], kg
 
 
 def test_KRITIK_OF1e_bant_yayini_DUSERSE_acilis_DUSMEZ(z):
