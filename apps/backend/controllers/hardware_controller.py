@@ -243,6 +243,12 @@ class HardwareController:
     def stop(self):
         self._keep_alive_stop.set()
 
+    def surus_kipi_istegi(self) -> int:
+        """TY2: kayıtlı sürüş kipi İSTEĞİ (bit i = bobin i+1 unipolar; yetenek OR'u firmware'de). AI Pro ODAK planı bununla eşleşir —
+        Kontrol sekmesi ile AI Pro AYNI maskeyi gönderir (tek kaynak bu alan)."""
+        with self._state_lock:
+            return int(self._unipolar_maskesi)
+
     def surus_kipi_ayarla(self, unipolar_maskesi: int) -> int:
         """Sürüş kipi İSTEĞİNİ ayarlar (bit i set = bobin i+1 unipolar). @return uygulanan istek.
 

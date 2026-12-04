@@ -359,19 +359,53 @@ def _odak_engeli(kip: str, kod: str, doz_mT, ek=None) -> dict:
     return {"kip": kip, "doz_mT": doz_mT, "engel": kod, "engel_ek": dict(ek or {}), "duty": [0.0] * 7, "faz": [0.0] * 7}
 
 
+def surus_kipi_maskesi() -> int:
+    """TY2 (istem 85): karta giden ETKİN sürüş kipi maskesi = Kontrol sekmesi ⚡ Sürüş Kipi isteği (donanım denetleyicisinde TEK kaynak — AI Pro
+    ve Kontrol AYNI maskeyi gönderir) | donanımın tek yönlü bobinleri (6–7). Denetleyici yok (STM bağlı değil) ya da istek tamsayı değil
+    (yalnız test sahtesi) → istek 0 (çift yönlü, ürün varsayılanı)."""
+    from ai_hub.odak.alan import CIFT_YONLU_MASKE, TEK_YONLU_MASKE
+    from servers import api_server as _api
+
+    oku = getattr(getattr(getattr(_api, "state", None), "hardware", None), "surus_kipi_istegi", None)
+    istek = oku() if callable(oku) else 0
+    if isinstance(istek, bool) or not isinstance(istek, int):
+        istek = 0
+    return (istek & TEK_YONLU_MASKE) | CIFT_YONLU_MASKE
+
+
+def surus_kipi_engeli(odak, dil: str | None = None) -> str | None:
+    """TY2: mühürdeki ODAK planının sürüş kipi (eski mühür → çift yönlü) şimdiki kipten farklıysa eylem söyleyen metin (`/start` 409); aynıysa
+    ya da ODAK'sız mühürse None."""
+    from ai_hub.odak.alan import CIFT_YONLU_MASKE
+
+    if not odak:
+        return None
+    if surus_kipi_maskesi() == int(odak.get("kip_maskesi", CIFT_YONLU_MASKE)):
+        return None
+    return odak_engel_metni({"engel": "surusKipiDegisti"}, dil=dil)
+
+
 def odak_plani(
     saglayici, konum: dict, hedef_id: int, doz_mT, istenen_kip: str = "", frek_hz: float | None = None
 ) -> dict:
     """Lokalizasyon (`konum`: x_mm / y_mm / z_mm / target_label, BACKEND kabin çerçevesi) + doz → ODAK planı (`ai_hub.odak.oneri.oner`).
-    Kalibrasyon yok / bozuk / eski / eşleme doğrulanmamış → engelli plan (duty 0). `doz_mT` None → tavanın %80'i (başlangıç önerisi)."""
+    Kalibrasyon yok / bozuk / eski / eşleme doğrulanmamış → engelli plan (duty 0). `doz_mT` None → tavanın %80'i (başlangıç önerisi).
+    TY2: sürüş kipi Kontrol sekmesinden (`surus_kipi_maskesi`): hepsi çift yönlü → çift yönlü modeller (eski davranış), hepsi tek yönlü →
+    tek yönlü modeller; karışık maske `surusKipiKarma` — SÜRMEZ (döngü mühürdeki kiple ayrıca eşler: `_odak_predict`)."""
     from ai_hub.odak import alan as odak_alan
     from ai_hub.odak import oneri as odak_oneri
 
     kip = odak_kipi(saglayici, hedef_id, istenen_kip)
     if kip == "FANTOM" and FANTOM_ODAK_ERTELENDI:
         return _odak_engeli(kip, "fantomErtelendi", doz_mT)  # Y283: fantom ertelendi — SÜRMEZ
+    maske = surus_kipi_maskesi()
+    if maske not in (odak_alan.CIFT_YONLU_MASKE, odak_alan.TEK_YONLU_MASKE):
+        return _odak_engeli(kip, "surusKipiKarma", doz_mT)
     try:
-        A = odak_oneri.alan_modeli(duzlem_veri_koku(), frek_hz)
+        if maske == odak_alan.TEK_YONLU_MASKE:
+            A = odak_oneri.alan_modeli(duzlem_veri_koku(), frek_hz, tek=True)
+        else:
+            A = odak_oneri.alan_modeli(duzlem_veri_koku(), frek_hz)
     except odak_alan.KalibrasyonHatasi as e:
         return _odak_engeli(kip, e.kod, doz_mT)
     except FileNotFoundError:
@@ -411,10 +445,14 @@ def odak_tavanlari(saglayici, frek_hz: float | None = None) -> dict | None:
     her kuyu için MODELİN ulaşabildiği tavan (`oneri.petri_tavanlari`). Petri dışı ya da hesaplanamazsa None (pencere sayı göstermez)."""
     if getattr(saglayici, "ad", "") != "petri":
         return None
+    from ai_hub.odak import alan as odak_alan
     from ai_hub.odak import oneri as odak_oneri
 
     try:
-        A = odak_oneri.alan_modeli(duzlem_veri_koku(), frek_hz)
+        if surus_kipi_maskesi() == odak_alan.TEK_YONLU_MASKE:
+            A = odak_oneri.alan_modeli(duzlem_veri_koku(), frek_hz, tek=True)
+        else:
+            A = odak_oneri.alan_modeli(duzlem_veri_koku(), frek_hz)
         return odak_oneri.petri_tavanlari(A, saglayici.son_lokalizasyon_meta().get("odak_adaylar") or [])
     except Exception:
         import logging
@@ -427,7 +465,15 @@ def _odak_predict(saglayici, x_mm: float, y_mm: float, z_mm: float, hedef_id: in
     """Döngü sürüşü (mühürlü ODAK ayarıyla): AYNI dozla yeniden hesap; plan ENGELLİ → SIFIR (bobin sürülmez)."""
     ayar = saglayici.odak_ayari
     konum = {"x_mm": x_mm, "y_mm": y_mm, "z_mm": z_mm, "target_label": ayar.get("hedef_etiket")}
-    plan = odak_plani(saglayici, konum, hedef_id, ayar["doz_mT"], ayar.get("kip", ""), ayar.get("frek_hz"))
+    # TY2: döngü her adımda MÜHÜRDEKİ sürüş kipini (eski ayar → çift yönlü 0x60) şimdikiyle eşler — Kontrol'den kip değişirse ENGELLİ
+    # (sürülmez): plandan ÖNCE (kesin neden) ve plandaki maskeyle SONRA (iki okuma arasında değişirse)
+    muhur_maske = int(ayar.get("kip_maskesi", 0x60))
+    if surus_kipi_maskesi() != muhur_maske:
+        plan = _odak_engeli(ayar.get("kip", ""), "surusKipiDegisti", ayar["doz_mT"])
+    else:
+        plan = odak_plani(saglayici, konum, hedef_id, ayar["doz_mT"], ayar.get("kip", ""), ayar.get("frek_hz"))
+        if not plan.get("engel") and int(plan.get("kip_maskesi", 0x60)) != muhur_maske:
+            plan = _odak_engeli(ayar.get("kip", ""), "surusKipiDegisti", ayar["doz_mT"])
     if plan.get("engel"):
         from servers import ai_router as air
 
@@ -515,6 +561,8 @@ def odak_ayarla(saglayici, odak, hedef_etiket: str = "") -> None:
         "hedef_etiket": str(hedef_etiket or ""),
         # ODK8: mühürdeki frekans (yoksa 100 Hz — eski mühür)
         "frek_hz": float(odak.get("frek_hz") or 100.0),
+        # TY2: mühürdeki sürüş kipi maskesi (yoksa çift yönlü 0x60 — eski mühürler çift yönlü planlandı)
+        "kip_maskesi": int(odak.get("kip_maskesi", 0x60)),
     }
 
 
