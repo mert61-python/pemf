@@ -33,6 +33,7 @@
   "tur": "ai_pro"
  },
  "aktifElle": {
+  "baslatma_turu": "",
   "baslatma_ucusta": false,
   "coil_ids": [
    1,
@@ -166,6 +167,9 @@
   ],
   "session": {
    "alan_notu": "",
+   "baslatma_turu": null,
+   "bobin_ayar_araligi": null,
+   "bobin_ayarlari": null,
    "duration_minutes": 0,
    "durdurma_nedeni": null,
    "end_time": "SABIT",
@@ -183,6 +187,8 @@
   }
  },
  "listeOgesi": {
+  "baslatma_turu": null,
+  "bobin_ayar_araligi": null,
   "duration_minutes": 0,
   "durdurma_nedeni": null,
   "end_time": "SABIT",

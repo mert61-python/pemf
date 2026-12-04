@@ -55,6 +55,9 @@ interface Props {
   /** KT1 (Y395): girişlerdeki frekans / duty / faz METNİ her değişimde üst ekrana bildirilir — toplu "Başlat" her bobini
    *  bu değerlerle sürer (eskiden panelleri hiç okumuyordu: sahip "0 faz ve 50 duty ile çalışıyor"). */
   onDegerler?: (coilId: number, degerler: BobinPanelDegerleri) => void;
+  /** KT1b (Y402): `disabled` olsa da (seans sürerken) GİRİŞLER düzenlenebilir — "Bobin Ayarlarıyla Başlat" seansında
+   *  "Parametreleri Uygula" kartları okur. Kartın KENDİ Başlat / Güncelle düğmesi `disabled` ile kilitli KALIR. */
+  girisAcik?: boolean;
 }
 
 /** KT1: bobin panelinin giriş metinleri (ayrıştırma / doğrulama başlatan ekranda — boş alan toplu değere düşer). */
@@ -62,6 +65,8 @@ export interface BobinPanelDegerleri {
   freq: string;
   duty: string;
   phase: string;
+  /** KT1b (Y402): kartın SÜRE alanı (dk) — "Bobin Ayarlarıyla Başlat" bobini bu süre dolunca durdurur. */
+  duration: string;
 }
 
 export function CoilParameterPanel({
@@ -86,6 +91,7 @@ export function CoilParameterPanel({
   akimOlcumu = false,
   fazDerece,
   onDegerler,
+  girisAcik = false,
 }: Props) {
   const { t } = useTranslation();
   const [freq, setFreq] = useState(String(defaultFreq));
@@ -127,8 +133,8 @@ export function CoilParameterPanel({
 
   // KT1 (Y395): girişler (elle ya da toplu senkronla) değişince üst ekrana bildir — toplu "Başlat" bu değerleri okur.
   useEffect(() => {
-    onDegerler?.(coilId, { freq, duty, phase });
-  }, [coilId, freq, duty, phase, onDegerler]);
+    onDegerler?.(coilId, { freq, duty, phase, duration });
+  }, [coilId, freq, duty, phase, duration, onDegerler]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -247,6 +253,8 @@ export function CoilParameterPanel({
   const sicaklikUyarisi = olcum("objectTemp") && objectTemp > SICAKLIK_UYARI_ESIGI_C;
 
   const isDisabled = disabled || !connected || (stm32Driven && !stmConnected);
+  // KT1b: girişler — seans kilidi (`disabled`) `girisAcik` ile kalkar; bağlantı kilidi kalkmaz.
+  const girisKilitli = (disabled && !girisAcik) || !connected || (stm32Driven && !stmConnected);
 
   // Cihaz onayı metni: YALNIZ bekleyen START'ın command_id'siyle eşleşen ack sayılır (eski/başka
   // komutun onayı sahte güvence olmasın). ok=true → PWM cihazda uygulandı; false → cihaz reddetti
@@ -364,28 +372,28 @@ export function CoilParameterPanel({
           label={t("kontrol.panel.frekansHz")}
           value={freq}
           onChangeText={setFreq}
-          disabled={isDisabled}
+          disabled={girisKilitli}
           keyboardType="numeric"
         />
         <ParamInput
           label={t("kontrol.panel.dutyYuzde")}
           value={duty}
           onChangeText={setDuty}
-          disabled={isDisabled}
+          disabled={girisKilitli}
           keyboardType="numeric"
         />
         <ParamInput
           label={t("kontrol.panel.fazDerece")}
           value={phase}
           onChangeText={setPhase}
-          disabled={isDisabled}
+          disabled={girisKilitli}
           keyboardType="numeric"
         />
         <ParamInput
           label={t("kontrol.panel.sureDk")}
           value={duration}
           onChangeText={setDuration}
-          disabled={isDisabled}
+          disabled={girisKilitli}
           keyboardType="numeric"
         />
       </View>

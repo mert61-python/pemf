@@ -739,6 +739,20 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.topluBaslat",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "KT1b (Y402): seans başlat düğmesi — ▶ Toplu Başlat"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.bobinAyarlariylaBaslat",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "KT1b (Y402): seans başlat düğmesi — 🎛 Bobin Ayarlarıyla Başlat"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "kontrol.ekran.manuelBaslik",
    "tur": "bobin",
    "kaynak": "apps/ui/src/screens/ControlScreen.tsx",

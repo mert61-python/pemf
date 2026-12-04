@@ -12,6 +12,7 @@ import { modEtiketi } from "@/utils/seansDegerEtiketi";
 import { useTranslation } from "react-i18next";
 import { kritikMetin, useKritikDil } from "@/i18n/kritik";
 import { ondalikMetni } from "@/i18n/dil";
+import type { BaslatmaTuru } from "@/types/domain";
 
 interface Props {
   isActive: boolean;
@@ -40,6 +41,8 @@ interface Props {
   odakBobinSayisi?: number | null;
   /** KT1 (Y395): kartın SÜRDÜĞÜ bobinlerin frekansları (ACK) — bobinler farklı frekanstaysa çip aralığı gösterir. */
   bobinFrekanslari?: number[] | null;
+  /** KT1b (istem 89 · Y402): seans hangi Kontrol düğmesiyle başladı — "Başlatma: Toplu Başlat / Bobin Ayarlarıyla Başlat". */
+  baslatmaTuru?: BaslatmaTuru | null;
   onStop: () => void;
   onEmergencyStop: () => void;
   loading?: boolean;
@@ -99,6 +102,7 @@ export function SessionProgressCard({
   odakDozMt = null,
   odakBobinSayisi = null,
   bobinFrekanslari = null,
+  baslatmaTuru = null,
   onStop,
   onEmergencyStop,
   loading = false,
@@ -151,6 +155,11 @@ export function SessionProgressCard({
         </View>
         <Text style={styles.modeText}>{modEtiketi(t, mode)}</Text>
       </View>
+      {baslatmaTuru && (
+        <Text style={styles.baslatmaTuruText} testID="seans-baslatma-turu">
+          {baslatmaTuru === "toplu" ? t("seans.kart.baslatmaToplu") : t("seans.kart.baslatmaBobin")}
+        </Text>
+      )}
 
       {stale && (
         <Text style={styles.staleNote}
@@ -291,6 +300,7 @@ const styles = StyleSheet.create({
   },
   activeBadgeText: { color: "#22c55e", fontWeight: "700", fontSize: typography.small },
   modeText: { color: colors.textMuted, fontSize: typography.small },
+  baslatmaTuruText: { color: colors.textMuted, fontSize: typography.small, marginBottom: spacing.xs },
   staleBadge: { backgroundColor: "#f59e0b22" },
   staleDot: { backgroundColor: "#f59e0b" },
   staleBadgeText: { color: "#f59e0b" },

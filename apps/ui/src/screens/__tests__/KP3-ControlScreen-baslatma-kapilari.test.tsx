@@ -107,7 +107,7 @@ describe("manuel başlatma kapıları", () => {
   it("hasta seçilmeden başlamaz; geçersiz sayıda uyarı ve başlamaz", async () => {
     let u = await ekran({ calisan: false });
     await bas(u, T("kontrol.sekme.manuel"));
-    await bas(u, T("kontrol.panel.baslat"));
+    await bas(u, T("kontrol.ekran.topluBaslat"));
     expect(basliklar()).toEqual([T("kontrol.ekran.hastaSecilmedi")]);
     expect(mockStart).not.toHaveBeenCalled();
     u.unmount();
@@ -115,7 +115,7 @@ describe("manuel başlatma kapıları", () => {
     u = await ekran({ calisan: false }, HASTA);
     await bas(u, T("kontrol.sekme.manuel"));
     await yaz(u, T("kontrol.panel.frekansHz"), "abc");
-    await bas(u, T("kontrol.panel.baslat"));
+    await bas(u, T("kontrol.ekran.topluBaslat"));
     expect(basliklar()).toEqual([T("kontrol.ekran.gecersizDeger")]);
     expect(mockStart).not.toHaveBeenCalled();
   });

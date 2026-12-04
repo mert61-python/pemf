@@ -91,8 +91,8 @@ async function yaz(u: ReturnType<typeof render>, anahtar: string, sira: number, 
   await act(async () => { fireEvent.changeText(girisler(u, anahtar)[sira], deger); });
 }
 async function baslat(u: ReturnType<typeof render>) {
-  // [0] = toplu "Başlat" (bobin panellerinin kendi tekil Başlat düğmeleri ondan SONRA çizilir)
-  await act(async () => { fireEvent.press(u.getAllByText(T("kontrol.panel.baslat"))[0]); });
+  // KT1b (Y402): her bobini KENDİ kartıyla başlatan düğme "Bobin Ayarlarıyla Başlat" (üst satırla başlatan: "Toplu Başlat").
+  await act(async () => { fireEvent.press(u.getByText(T("kontrol.ekran.bobinAyarlariylaBaslat"))); });
 }
 const sonBaslatma = () => mockStart.mock.calls[mockStart.mock.calls.length - 1]?.[0] as Record<string, any>;
 
@@ -120,7 +120,7 @@ it("KRITIK: 7 bobine 7 FARKLI frekans / duty / faz → TEK başlatma, her bobin 
   const p = sonBaslatma();
   expect(p.coilIds).toEqual([1, 2, 3, 4, 5, 6, 7]);
   expect(p.bobinParametreleri).toEqual(
-    [1, 2, 3, 4, 5, 6, 7].map((id, i) => ({ coilId: id, frequency: FREKANS[i], duty: DUTY[i], phase: FAZ[i] })),
+    [1, 2, 3, 4, 5, 6, 7].map((id, i) => ({ coilId: id, frequency: FREKANS[i], duty: DUTY[i], phase: FAZ[i], durationMinutes: 20 })),
   );
   expect(mockApiPost).not.toHaveBeenCalledWith(expect.stringMatching(/^\/coil\//), expect.anything(), expect.anything());
   expect(mockAlert).not.toHaveBeenCalled();
@@ -134,7 +134,9 @@ it("KARŞIT: bobine özel değer girilmediyse panel toplu değeri izler → her 
   await baslat(u);
   const p = sonBaslatma();
   expect(p).toMatchObject({ frequency: 76, duty: 50, phase: 180 });
-  expect(p.bobinParametreleri).toEqual([1, 2, 3, 4, 5, 6, 7].map((id) => ({ coilId: id, frequency: 76, duty: 50, phase: 180 })));
+  expect(p.bobinParametreleri).toEqual(
+    [1, 2, 3, 4, 5, 6, 7].map((id) => ({ coilId: id, frequency: 76, duty: 50, phase: 180, durationMinutes: 20 })),
+  );
 });
 
 it("boş bobin alanı toplu değere düşer; geçersiz metin uyarır ve başlatmaz", async () => {
@@ -143,7 +145,7 @@ it("boş bobin alanı toplu değere düşer; geçersiz metin uyarır ve başlatm
   await yaz(u, "kontrol.panel.fazDerece", 0, "90"); // toplu değişince panel 3 de 90'a döner (senkron) → yeniden boşalt
   await yaz(u, "kontrol.panel.fazDerece", 3, "");
   await baslat(u);
-  expect(sonBaslatma().bobinParametreleri[2]).toEqual({ coilId: 3, frequency: 100, duty: 25, phase: 90 });
+  expect(sonBaslatma().bobinParametreleri[2]).toEqual({ coilId: 3, frequency: 100, duty: 25, phase: 90, durationMinutes: 20 });
   mockStart.mockClear();
   await yaz(u, "kontrol.panel.dutyYuzde", 5, "abc");
   await baslat(u);
@@ -192,7 +194,7 @@ it("KRITIK: Parametreleri Uygula her çalışan bobine KENDİ panel değerini g�
   const [batch] = cagrilar("/coil/batch");
   expect(batch.coil_ids).toEqual([1, 2, 3, 4, 5, 6, 7]);
   expect(batch.bobin_parametreleri).toEqual(
-    [1, 2, 3, 4, 5, 6, 7].map((id, i) => ({ coil_id: id, frequency: 100, duty: DUTY[i], phase: FAZ[i] })),
+    [1, 2, 3, 4, 5, 6, 7].map((id, i) => ({ coil_id: id, frequency: 100, duty: DUTY[i], phase: FAZ[i], duration_minutes: 20 })),
   );
   expect(cagrilar("/coil/8/control")[0]).toMatchObject({ freq: 100, duty: 25, phase: 210, start: true });
   // doz kaydı: farklı değerler AYRI değişiklik satırı (bobin grubu ile)
@@ -212,7 +214,7 @@ it("KARŞIT: bütün paneller aynıysa TEK kayıt satırı ve eski 'N bobin gün
   await yaz(u, "kontrol.panel.frekansHz", 0, "76");
   await uygula(u);
   expect(cagrilar("/session/parametre_guncelle")).toEqual([
-    { frequency: 76, duty: 25, phase: 0, duration_minutes: 20, coil_ids: [1, 2, 3, 4, 5, 6, 7] },
+    { frequency: 76, duty: 25, phase: 0, duration_minutes: 20, seans_kalan_dk: 20, coil_ids: [1, 2, 3, 4, 5, 6, 7] },
   ]);
   expect(mockAlert).toHaveBeenLastCalledWith(
     T("kontrol.ekran.uygulandi"),
@@ -254,7 +256,7 @@ it("seans kartına kartın sürdüğü bobin frekansları gider (yalnız seans a
   expect(mockKart.bobinFrekanslari).toEqual(FREKANS);
 });
 
-it("toplu kart Başlat'ın her bobini KENDİ kartıyla, aynı anda başlattığını söyler", async () => {
+it("KT1b: 'Bobin Ayarlarıyla Başlat' düğmesi her bobini KENDİ kartıyla, aynı anda başlattığını söyler", async () => {
   const u = await manuelEkran();
-  expect(u.getByText(T("kontrol.ekran.topluBaslatAciklama"))).toBeTruthy();
+  expect(u.getByText(T("kontrol.ekran.bobinAyarlariylaBaslatIpucu"))).toBeTruthy();
 });

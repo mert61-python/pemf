@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 43
+   "dosyaSayisi": 44
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -312,7 +312,7 @@
    "aciklama": "PDF raporu, seans durum etiketleri, dışa aktarma",
    "durum": "tamam",
    "metin": 108,
-   "dosyaSayisi": 3
+   "dosyaSayisi": 4
   },
   {
    "ad": "sunucu-10f-bildirim-ws",
@@ -14285,6 +14285,28 @@
    ],
    "birlesikIstisna": [],
    "not": "DK (istem 61) 5b GY-B1: baskı yardımcısı — metin çağırandan gelir (kendi metni YOK)"
+  },
+  "apps/backend/utils/bobin_ayarlari.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10e-pdf",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "KT1b (istem 89 · Y402) yeni dosya; KT1c'de deftere eklendi (commit'e dek git ls-files'ta görünmüyordu)"
+  },
+  "apps/ui/src/utils/bobinAyarAraligi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "KT1b (istem 89 · Y402) yeni dosya; KT1c'de deftere eklendi (commit'e dek git ls-files'ta görünmüyordu)"
   }
  }
 }

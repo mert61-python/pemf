@@ -268,6 +268,10 @@ class ParametreGuncellePayload(BaseModel):
     phase: float | None = None
     duration_minutes: int | None = None
     coil_ids: list[int] = []
+    # KT1b (istem 89 · Y402): "Bobin Ayarlarıyla Başlat" seansında her bobin grubunun KENDİ süresi `duration_minutes`
+    # (değişiklik satırına o yazılır); seansın KALAN süresi en uzun bobindir ve bu alanla gelir — gruplar ayrı isteklerle,
+    # paralel geldiğinde hepsi AYNI bitişi yazar (son gelen grubun süresi seansı kısaltmaz). Yoksa `duration_minutes` (Y5).
+    seans_kalan_dk: int | None = None
 
 
 @router.post("/api/session/parametre_guncelle")
@@ -304,8 +308,9 @@ def parametre_guncelle(payload: ParametreGuncellePayload):
     # yalnız parametre satırı yazılıp "success" dönülüyordu; seansın süresine ve süre bekçisine İŞLENMİYORDU:
     # kısaltmada bobinler yeni sürede durup seans eski sürede "completed 20" kapanıyor, uzatmada bekçi seansı eski
     # sürede kesiyordu. Kayda GERÇEK sürüş süresi yazılır (bekçi/durdurma `_kayit_suresi_dk` — monotonik geçen süre).
-    if payload.duration_minutes is not None:
-        if int(payload.duration_minutes) <= 0:
+    _kalan_dk = payload.seans_kalan_dk if payload.seans_kalan_dk is not None else payload.duration_minutes
+    if _kalan_dk is not None:
+        if int(_kalan_dk) <= 0 or (payload.duration_minutes is not None and int(payload.duration_minutes) <= 0):
             raise HTTPException(status_code=422, detail=ceviri.t("seans.hata.sureEnAz"))
         from servers.ai_router import _ai_seansi_mi
 
@@ -322,13 +327,13 @@ def parametre_guncelle(payload: ParametreGuncellePayload):
             if not (s.get("is_active") and s.get("session_id") == seans_kimligi):
                 raise HTTPException(status_code=409, detail=ceviri.t("seans.hata.seansDegisti"))
             _simdi = _tm.monotonic()
-            _kalan_s = int(payload.duration_minutes) * 60
+            _kalan_s = int(_kalan_dk) * 60
             s["bitis_mono"] = _simdi + _kalan_s
             _sm = s.get("start_mono")
             _gecen = (_simdi - _sm) if _sm is not None else 0.0
             # Planlanan TOPLAM (gösterim): geçen + kalan, dakikaya yukarı yuvarlı. Bekçi `bitis_mono`yu esas alır.
             s["duration_minutes"] = int(_m.ceil((_gecen + _kalan_s) / 60.0))
-            s["girilen_kalan_dk"] = int(payload.duration_minutes)
+            s["girilen_kalan_dk"] = int(_kalan_dk)
 
     # ── D1.99 (B-1.9 · S-1.2): kart ve doz kaydı donanıma GİDEN (normalize) değeri yazar ─────────────────
     # Bobinlere yeni parametre `/api/coil/batch`la gider ve orada protokol sınırından (Ö.4-Y9 — taşıyıcı,

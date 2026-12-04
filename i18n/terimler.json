@@ -85,6 +85,16 @@
    "tr": "\\bhasta(?!l[ıi]k|l[ıi]ğ|l[ıi]\\b|n[ıi]n hastal|ne)",
    "en": "patient",
    "not": "Hasta (hayvan) → Patient. 'Hastalık' / 'hastalığı' (disease; ğ yumuşaması dahil), 'hastane / hastanede' (hospital) ve 'hasta (riskli)' (sick) bu terim DEĞİL — istisnalarda anahtarıyla."
+  },
+  {
+   "tr": "toplu başlat",
+   "en": "bulk start",
+   "not": "KT1b (Y402): Kontrol'ün üst satırla başlatan düğmesi — 'Toplu Başlat' → 'Bulk Start'."
+  },
+  {
+   "tr": "bobin ayarlar[ıi]yla başlat",
+   "en": "start with coil settings",
+   "not": "KT1b (Y402): her bobini kendi kartıyla başlatan düğme — 'Bobin Ayarlarıyla Başlat' → 'Start with Coil Settings'."
   }
  ],
  "yasakEn": [
