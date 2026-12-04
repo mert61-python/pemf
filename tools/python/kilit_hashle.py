@@ -428,7 +428,13 @@ def main(argv: list[str] | None = None) -> int:
             hatalar = pip_check(a.kok, a.python)
         else:
             hatalar = sapma(a.kok, a.python, a.kati)
-    except (KilitHatasi, OSError, ValueError, KeyError) as e:
+    except (
+        KilitHatasi,
+        OSError,
+        ValueError,
+        KeyError,
+        ImportError,
+    ) as e:  # ImportError: packaging yok (pip / kilit kurulmamış)
         print(f"[HATA] {e}")
         return 1
     for h in hatalar:

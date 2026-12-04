@@ -126,7 +126,16 @@ function PaketBul {
         $hedef = Join-Path $Kok ".kur-paket\$sha8"
         if (-not (Test-Path (Join-Path $hedef 'paket.json'))) {
             New-Item -ItemType Directory -Force -Path $hedef | Out-Null
-            foreach ($z in $parcalar) { Write-Host "  parça açılıyor: $($z.Name)"; Expand-Archive -LiteralPath $z.FullName -DestinationPath $hedef -Force }
+            # Windows 10 1803+ yerleşik tar.exe (bsdtar) zip açar ve 27 bin dosyada Expand-Archive'den kat kat hızlıdır (ölçüldü: PS 5.1
+            # Expand-Archive ~6 dk); yoksa Expand-Archive.
+            $tar = Join-Path $env:SystemRoot 'System32\tar.exe'
+            foreach ($z in $parcalar) {
+                Write-Host "  parça açılıyor: $($z.Name)"
+                if (Test-Path $tar) {
+                    if ((Kos $tar @('-xf', $z.FullName, '-C', $hedef)) -ne 0) { throw "$($z.Name) açılamadı (tar.exe). EYLEM: parçayı yeniden indirin" }
+                }
+                else { Expand-Archive -LiteralPath $z.FullName -DestinationPath $hedef -Force }
+            }
         }
         return $hedef
     }
@@ -204,7 +213,10 @@ function PythonKur([string]$PaketDizini) {
     $pipVar = (Kos $Py @('-I', '-m', 'pip', '--version')) -eq 0
     if (-not $pipVar) {
         $whl = DosyaGetir $Surum.pip $PaketDizini (Join-Path $Kok '.kur-indir')
-        if ((Kos $Py @('-I', "$whl\pip", 'install', '--no-index', '--disable-pip-version-check', '--no-warn-script-location', $whl)) -ne 0) {
+        # `python <whl>\pip install` Windows'ta REDDEDİLİR (pip argv[0]='pip' görünce "python -m pip kullanın" der — temiz-oda provasında
+        # ölçüldü) → tekerlek sys.path'e konup pip runpy ile modül olarak koşulur (argv[0] = pip\__main__.py).
+        $onyukle = "import sys, runpy; w = sys.argv.pop(1); sys.path.insert(0, w); runpy.run_module('pip', run_name='__main__', alter_sys=True)"
+        if ((Kos $Py @('-I', '-c', $onyukle, $whl, 'install', '--no-index', '--disable-pip-version-check', '--no-warn-script-location', $whl)) -ne 0) {
             Satir 'pip' 'KIRMIZI' 'tekerlekten kurulamadı'; return $false
         }
         Satir 'pip' 'TAMAM' "$($Surum.pip.surum) (get-pip.py gerekmedi)"

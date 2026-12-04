@@ -337,3 +337,14 @@ def test_dogrudan_calistirma_main_bloku(kh, sahte_kok, monkeypatch):
     with pytest.raises(SystemExit) as e:
         runpy.run_path(str(ARAC), run_name="__main__")
     assert e.value.code == 0
+
+
+def test_main_packaging_yokken_iz_degil_EYLEMli_hata(kh, sahte_kok, monkeypatch, capsys):
+    """Temiz-oda provasında pip kurulamayınca `denetle` packaging'siz koştu ve iz (traceback) bastı → tek satır [HATA]."""
+
+    def yok(_kok):
+        raise ImportError("No module named 'packaging'")
+
+    monkeypatch.setattr(kh, "denetle", yok)
+    assert kh.main(["--kok", str(sahte_kok), "denetle"]) == 1
+    assert "[HATA] No module named 'packaging'" in capsys.readouterr().out
