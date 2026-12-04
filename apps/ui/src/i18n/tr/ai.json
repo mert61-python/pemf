@@ -1252,6 +1252,9 @@
         "oncekiPlan": "Önceki plan ({{hedef}}) — sayılar «Yeniden hesapla»dan sonra görünür.",
         "secilenKuyu": "Seçilen kuyu: {{etiket}} — öneriyi bu kuyu için almak üzere Yeniden hesapla'ya basın.",
         "secili": "seçili kuyu",
+        "surusCift": "Sürüş kipi: çift yönlü · doz = tepe alan (|B|)",
+        "surusTekAc": "Sürüş kipi: TEK YÖNLÜ (bütün bobinler) · doz = değişen alan (sabit kısım hariç) — hedefte tepe alan ≈ {{tepe}} mT",
+        "surusTekTepe": "Sürüş kipi: TEK YÖNLÜ (bütün bobinler) · doz = tepe alan (|B|, sabit kısım dahil) — hedefte değişen alan ≈ {{ac}} mT (tepe alanın %{{pay}} kadarı)",
         "yenidenHesapla": "Yeniden hesapla"
       },
       "onaylaBaslat": "Onayla ve Başlat",
