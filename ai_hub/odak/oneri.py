@@ -472,25 +472,26 @@ def hedef_tavani(kip: str, A: AlanModeli, **girdi) -> dict:
         return {"tavan_mT": None, "engel": e.kod, "engel_ek": e.ek}
 
 
-def alan_modeli(veri_koku, f_hz: float | None = None, tek: bool = False) -> AlanModeli:
+def alan_modeli(veri_koku, f_hz: float | None = None, tek: bool = False, bipolar=None) -> AlanModeli:
     """Veri kökündeki kalibrasyonla alan modeli. Kalibrasyon yok / bozuk / eski / eşleme doğrulanmamış → KalibrasyonHatasi (çağıran SÜRMEZ).
-    TY2: `tek` → bütün bobinler tek yönlü (kalibrasyonda tek yönlü eğri yok / bozuksa KalibrasyonHatasi `tekYonluEgriYok` / `…Bozuk`)."""
+    TY2: `tek` → bütün bobinler tek yönlü (kalibrasyonda tek yönlü eğri yok / bozuksa KalibrasyonHatasi `tekYonluEgriYok` / `…Bozuk`).
+    TY2b: `bipolar` (7,) → bobin başına kip (canlı alan haritası: Kontrol ⚡ Sürüş Kipi, karışık dahil); `tek` ile birlikte verilmez."""
     from ai_hub.odak.alan import kalibrasyon_oku
 
-    return _alan_modeli_onbellek(kalibrasyon_oku(veri_koku), f_hz, tek)
+    return _alan_modeli_onbellek(kalibrasyon_oku(veri_koku), f_hz, tek, bipolar)
 
 
 _SON: dict = {}
 
 
-def _alan_modeli_onbellek(K: dict, f_hz: float | None = None, tek: bool = False) -> AlanModeli:
+def _alan_modeli_onbellek(K: dict, f_hz: float | None = None, tek: bool = False, bipolar=None) -> AlanModeli:
     """Aynı kalibrasyon içeriği (ve sürüş kipi) için modeli yeniden kurmaz (RL dalga tablosu ~0,2 sn)."""
-    from ai_hub.odak.alan import TEK_YONLU_MASKE, kalibrasyon_kimligi
+    from ai_hub.odak.alan import kalibrasyon_kimligi, kip_maskesi
 
-    tek = bool(tek)
-    kim = (kalibrasyon_kimligi(K, TEK_YONLU_MASKE if tek else CIFT_YONLU_MASKE), float(f_hz) if f_hz else None, tek)
+    bip = TEK_YONLU if tek else (None if bipolar is None else tuple(bool(b) for b in bipolar))
+    kim = (kalibrasyon_kimligi(K, CIFT_YONLU_MASKE if bip is None else kip_maskesi(bip)), float(f_hz) if f_hz else None, bip)
     if kim not in _SON:
         if len(_SON) >= 8:
             _SON.clear()
-        _SON[kim] = AlanModeli(K, f_hz=f_hz, bipolar=TEK_YONLU if tek else None)
+        _SON[kim] = AlanModeli(K, f_hz=f_hz, bipolar=bip)
     return _SON[kim]

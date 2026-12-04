@@ -14,6 +14,9 @@ vermedi / öldü — sonraki turda yeniden başlatılır) — hiçbiri ÇÖKERTM
 KK1 g (istem 65, YG2 B11): aktif seansta Y308 sensör konumu girildiyse (`sensor_noktasi()` → {"konumCm", "konumMm"}) aynı alt süreç o
 noktadaki MODEL değerini de hesaplar ve ileti `sensor` alanını taşır ({konumCm, konumMm, mT}); konum kabin çerçevesine çevrilemiyorsa
 (kamera kalibrasyonu yok) `konumMm` / `mT` None. Konum okunamazsa harita AYNEN sürer (sensör alanı yok).
+
+TY2b (istem 85 · Y404): Kontrol ⚡ Sürüş Kipi'nde tek yönlü istenen ÇALIŞAN bobinler (1–5) alt sürece `kip` olarak gider → harita onları
+tek yönlü alan modeliyle çizer (`tekYonluEgriYok` / `tekYonluEgriBozuk` durumları); hepsi çift yönlüyken istek ESKİSİYLE BİREBİR.
 """
 
 from __future__ import annotations
@@ -49,10 +52,12 @@ class AltSurecHesap:
             surec = JsonSatirSureci(komut("canli-alan"), ad="canli-alan")
         self._surec = surec
 
-    def __call__(self, bobinler: list, nokta=None) -> dict | None:
+    def __call__(self, bobinler: list, nokta=None, kip: int = 0) -> dict | None:
         istek: dict = {"bobinler": [list(b) for b in bobinler]}
         if nokta is not None:  # KK1 g: Y308 sensör konumu (kabin mm) — o noktanın model değeri de döner
             istek["nokta"] = [float(v) for v in nokta]
+        if kip:  # TY2b: tek yönlü sürülen (çalışan) bobinler — yoksa istek ESKİSİYLE BİREBİR
+            istek["kip"] = int(kip)
         return self._surec.istek(istek, HESAP_ZAMAN_ASIMI_S)
 
     def kapat(self) -> None:
@@ -61,11 +66,15 @@ class AltSurecHesap:
 
 class CanliAlan:
     """`bobin_durumu()` → {bobin: {"freq", "duty" (oran), "phase" (derece)}} (yalnız ÇALIŞANLAR); `gonder(ileti, alicilar)` → yalnız
-    abonelere; `hesap(bobinler)` → harita verisi ya da None (yanıt yok) — varsayılan `AltSurecHesap` (ayrı süreç)."""
+    abonelere; `hesap(bobinler)` → harita verisi ya da None (yanıt yok) — varsayılan `AltSurecHesap` (ayrı süreç). TY2b:
+    `surus_kipi()` → Kontrol ⚡ Sürüş Kipi isteği (bit c = bobin c+1 tek yönlü; AI Pro ile AYNI kaynak)."""
 
-    def __init__(self, bobin_durumu, gonder, hesap=None, aralik_s: float = ARALIK_S, sensor_noktasi=None):
+    def __init__(
+        self, bobin_durumu, gonder, hesap=None, aralik_s: float = ARALIK_S, sensor_noktasi=None, surus_kipi=None
+    ):
         self._bobin_durumu = bobin_durumu
         self._sensor_noktasi = sensor_noktasi
+        self._surus_kipi = surus_kipi
         self._gonder = gonder
         self._hesap = hesap
         self._aralik = float(aralik_s)
@@ -142,16 +151,35 @@ class CanliAlan:
             return None
         return s if isinstance(s, dict) else None
 
+    def _kip(self, bobinler) -> int | None:
+        """TY2b: Sürüş Kipi isteğinin yalnız ÇALIŞAN ve donanımı çift yönlü sürebilen bobinlerdeki tek yönlü bitleri (0 → hesap isteği
+        ESKİSİYLE BİREBİR; bobin 6–7 donanımda zaten tek yönlü, model bunu kendisi bilir). Okunamazsa None: yanlış kipte harita ÇİZİLMEZ."""
+        if self._surus_kipi is None:
+            return 0
+        try:
+            istek = int(self._surus_kipi())
+        except Exception:
+            dongu_hatasini_bildir("Canlı alan: sürüş kipi okunamadı", logger=logger, seviye=logging.WARNING)
+            return None
+        from ai_hub.odak.alan import CIFT_YONLU_MASKE  # donanımda zaten tek yönlü bobinlerin maskesi (0x60)
+
+        calisan = sum(1 << (b - 1) for b, _, _, _ in bobinler)
+        return istek & calisan & ~CIFT_YONLU_MASKE
+
     def tur(self) -> dict:
         """Bir güncelleme: bobin durumu → hesap (alt süreç) → ileti verisi. Hata → durum kodu (fırlatmaz)."""
         bobinler = self._calisanlar()
         if not bobinler:
             return _durum("sifir")
+        kip = self._kip(bobinler)
+        if kip is None:
+            return _durum("hata")
         if self._hesap is None:
             self._hesap = AltSurecHesap()
         sensor = self._sensor()
         nokta = (sensor or {}).get("konumMm")
-        veri = self._hesap(bobinler, nokta) if nokta else self._hesap(bobinler)
+        arg = (bobinler, nokta) if nokta else (bobinler,)
+        veri = self._hesap(*arg, kip=kip) if kip else self._hesap(*arg)
         if not isinstance(veri, dict) or "durum" not in veri:
             logger.warning(
                 "Canlı alan hesabı yanıt vermedi / bozuk: %s",

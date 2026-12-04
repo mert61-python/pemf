@@ -55,6 +55,11 @@ function durumMetni(t: TFunction, durum: string): string {
       return t("kontrol.alanHaritasi.durum.modelYok");
     case "modelBozuk":
       return t("kontrol.alanHaritasi.durum.modelBozuk");
+    // TY2b (istem 85 · Y404): tek yönlü sürülen bobin var ama kalibrasyonda tek yönlü eğri yok / bozuk → harita çizilmez, eylem söylenir
+    case "tekYonluEgriYok":
+      return t("kontrol.alanHaritasi.durum.tekYonluEgriYok");
+    case "tekYonluEgriBozuk":
+      return t("kontrol.alanHaritasi.durum.tekYonluEgriBozuk");
     default:
       return t("kontrol.alanHaritasi.durum.hata");
   }

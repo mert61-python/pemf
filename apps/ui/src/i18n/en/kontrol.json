@@ -15,7 +15,9 @@
       "kalibrasyonYok": "No field calibration — the map cannot be drawn. Take it from the computer where the calibration was done with 'Cabin calibration › Export' and load it here with 'Import'.",
       "modelBozuk": "The field table could not be verified — reinstall the AI model package.",
       "modelYok": "The field table is not in the AI model package — install or update the AI model package.",
-      "sifir": "No coil is running — the field is zero."
+      "sifir": "No coil is running — the field is zero.",
+      "tekYonluEgriBozuk": "The one-way duty curve in the calibration is invalid — the map cannot be drawn. Choose 'All Bipolar' in ⚡ Drive Mode, or re-import a calibration that contains a valid one-way curve.",
+      "tekYonluEgriYok": "The calibration has no one-way duty curve for the coils driven one-way — the map cannot be drawn. Choose 'All Bipolar' in ⚡ Drive Mode, or load a calibration that includes the one-way curve with 'Cabin calibration › Import'."
     },
     "enYuksek": "Peak: {{deger}} mT (position {{x}}, {{y}}, {{z}} mm)",
     "kapali": "Off — when on, the magnetic field the running coils create in the cabin (model estimate) updates every second.",
