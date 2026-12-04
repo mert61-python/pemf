@@ -377,3 +377,15 @@ def test_tekerlek_esle_paket_olmayan_dosyayi_ATLAR(kh, tmp_path):
     for ad in ("python-3.10.2-embed-amd64.zip", "a-1.0-py3-none-any.whl", "b-2.0.tar.gz", "bozuk.whl", "dev.msi"):
         (tmp_path / ad).write_bytes(b"x")
     assert set(kh.tekerlek_esle(tmp_path)) == {("a", "1.0"), ("b", "2.0")}
+
+
+def test_pip_check_EKSIK_bicimde_A_B_istisnasi_yalniz_o_paket_icin(kh, sahte_kok):
+    """Temiz-oda provası: "celldetection 0.4.9 requires tensorboard, which is not installed." — "A->B" istisnası EKSİK biçiminde de
+    geçerli olmalı (ilk sürüm yalnız sürüm çatışması biçimini tanıyordu); başka bir paketin aynı eksiği KIRMIZI kalır."""
+    satirlar = (
+        "celldetection 0.4.9 requires tensorboard, which is not installed.\n"
+        "mediapipe 0.10.9 requires opencv-contrib-python, which is not installed.\n"
+    )
+    assert kh.pip_check(sahte_kok, "py", kosucu=_cevap(satirlar, rc=1)) == []
+    baska = "baska-paket 1.0 requires tensorboard, which is not installed.\n"
+    assert kh.pip_check(sahte_kok, "py", kosucu=_cevap(satirlar + baska, rc=1)) == [baska.strip()]

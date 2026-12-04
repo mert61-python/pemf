@@ -372,13 +372,17 @@ def sapma(kok: Path, python: str, kati: bool, kosucu=subprocess.run) -> list[str
     return hatalar
 
 
-_EKSIK = re.compile(r"requires ([A-Za-z0-9][A-Za-z0-9_.\-]*), which is not installed")
+_EKSIK = re.compile(
+    r"^([A-Za-z0-9][A-Za-z0-9_.\-]*) \S+ requires ([A-Za-z0-9][A-Za-z0-9_.\-]*), which is not installed"
+)
 _CATISMA = re.compile(r"^([A-Za-z0-9][A-Za-z0-9_.\-]*) \S+ has requirement ([A-Za-z0-9][A-Za-z0-9_.\-]*)")
 
 
 def _istisna_mi(satir: str, istisna: set[str]) -> bool:
-    if (m := _EKSIK.search(satir)) and ad(m.group(1)) in istisna:
-        return True
+    if m := _EKSIK.match(
+        satir
+    ):  # "A x.y requires B, which is not installed": istisna "B" (kim isterse) ya da "A->B" (yalnız A için)
+        return ad(m.group(2)) in istisna or f"{ad(m.group(1))}->{ad(m.group(2))}" in istisna
     return bool((m := _CATISMA.match(satir)) and f"{ad(m.group(1))}->{ad(m.group(2))}" in istisna)
 
 
