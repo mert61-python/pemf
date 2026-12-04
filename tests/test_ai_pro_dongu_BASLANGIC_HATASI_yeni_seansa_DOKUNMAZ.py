@@ -94,11 +94,24 @@ def d(monkeypatch, tmp_path):
         ns.geri()
 
 
+def _kayitlar_bitti(neden: str) -> None:
+    """TI1 (istem 90 · Y403): durdurmanın kayıt kapanışı (seans satırı + 8 bobin koşusu) FIFO kayıt işçisinde (`dongu_disi_yazim`,
+    `pemf-kayit-yazim`) koşar; durdurma yanıtı onu en çok 1 sn bekler. Yük / sayfalama altında kapanış yazarken takılırsa hemen
+    ardından gelen yeni seansın `start_session` INSERT'i bu testin KENDİ geçici DB'sinde 5 sn `busy_timeout`'u aşar → "database is
+    locked" → 503 (KU2 CI eşi N30[kamera]; ürünün TASARLANMIŞ "yeniden deneyin" yanıtı, kapının konusu değil). Aparat yeni seansı
+    kuyruk BOŞALINCA açar — projenin bekleme deseni (`bosalt`, conftest `_kosu_kaydi_sizmaz`), uyku değil. Ölçülen yarış (A'nın
+    döngüsü model / kamera adımında tutulurken B'nin açılması) değişmez: A'nın döngüsü kayıt kuyruğuna bağlı değil."""
+    from utils import dongu_disi_yazim
+
+    assert dongu_disi_yazim.bosalt(30), f"aparat: {neden} kayıt kapanışı 30 sn'de bitmedi (kayıt işçisi takıldı)"
+
+
 def _tur(d, tur: str, yaris: bool = True) -> dict:
     d.tahmin.engel = None
     ap.mandali_sifirla(d.c)
     d.air.stop_ai_pro()
     assert ap.bekle(lambda: d.canli["n"] == 0, 15), "aparat: önceki döngü bitmedi"
+    _kayitlar_bitti("önceki turun durdurmasının")
     ap.mandali_sifirla(d.c)
     ev = threading.Event()
     k = d.kanca
@@ -109,6 +122,7 @@ def _tur(d, tur: str, yaris: bool = True) -> dict:
     if yaris:
         assert k["girdi"].wait(8), f"aparat: A {tur} adımına ulaşmadı"
     assert d.c.post("/api/ai/pro/stop").status_code == 200  # operatör A'yı durdurur
+    _kayitlar_bitti("A'nın durdurmasının")  # A'nın döngüsü hâlâ engelde (ev) — yarış korunur
     pid_b, rb = ap.onayli_baslat(d)  # ... ve hemen yeni onaylı seans B
     assert rb.status_code == 200 and rb.json().get("status") == "success", f"aparat: B açılmadı {rb.text[:200]}"
     n1 = d.tahmin.sayi
