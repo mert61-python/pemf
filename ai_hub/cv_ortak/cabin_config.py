@@ -282,14 +282,6 @@ class CabinConfig:
             raise FileNotFoundError(f"Kalibrasyon .npz yok: {p}")
         return p
 
-    def marker_position_in_cabin_mm(self) -> np.ndarray:
-        """Marker merkezinin kabin frame'indeki konumu (mm).
-
-        qr_to_origin_cm: marker -> origin vektoru
-        marker_pos     = -qr_to_origin (mm)
-        """
-        return -self.geometry.qr_to_origin_mm
-
     def summary(self) -> str:
         g = self.geometry
         a = self.aruco

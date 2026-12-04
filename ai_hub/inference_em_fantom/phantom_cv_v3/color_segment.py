@@ -240,100 +240,6 @@ def find_phantom(image_bgr: np.ndarray,
     )
 
 
-def phantom_from_seed(image_bgr: np.ndarray,
-                      cfg: SegmentationCfg,
-                      seed_xy: tuple[int, int],
-                      *,
-                      roi_size_px: int = 250,
-                      ) -> PhantomDetection | None:
-    """Kullanici tikladi seed -> etrafindaki beyaz fantom mask.
-
-    Algoritma:
-        1. Seed konumu etrafinda ROI kutusu
-        2. ROI'de beyaz HSV + opening
-        3. Seed konumdaki komponent veya en yakin beyaz piksel
-        4. Convex hull
-    """
-    h, w = image_bgr.shape[:2]
-    sx, sy = seed_xy
-
-    x0 = max(0, int(sx - roi_size_px))
-    x1 = min(w, int(sx + roi_size_px))
-    y0 = max(0, int(sy - roi_size_px))
-    y1 = min(h, int(sy + roi_size_px))
-
-    roi = image_bgr[y0:y1, x0:x1]
-    hsv_roi = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
-    healthy_lo, healthy_hi = cfg.healthy_white.as_lower_upper()
-    roi_mask = cv2.inRange(hsv_roi, healthy_lo, healthy_hi)
-    k_open = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
-    roi_mask = cv2.morphologyEx(roi_mask, cv2.MORPH_OPEN, k_open,
-                                iterations=1)
-    k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
-    roi_mask = cv2.morphologyEx(roi_mask, cv2.MORPH_CLOSE, k_close,
-                                iterations=2)
-
-    sy_roi = sy - y0
-    sx_roi = sx - x0
-    n, lbl, stats, cents = cv2.connectedComponentsWithStats(roi_mask,
-                                                            connectivity=8)
-    if n <= 1:
-        return None
-    seed_label = (lbl[sy_roi, sx_roi]
-                  if 0 <= sy_roi < roi_mask.shape[0]
-                  and 0 <= sx_roi < roi_mask.shape[1] else 0)
-    if seed_label == 0:
-        ys_w, xs_w = np.where(roi_mask > 0)
-        if len(ys_w) == 0:
-            return None
-        d2 = (ys_w - sy_roi) ** 2 + (xs_w - sx_roi) ** 2
-        idx = int(np.argmin(d2))
-        seed_label = int(lbl[ys_w[idx], xs_w[idx]])
-        if seed_label == 0:
-            return None
-
-    area = int(stats[seed_label, cv2.CC_STAT_AREA])
-    if area < 1000:
-        return None
-
-    comp_roi = (lbl == seed_label).astype(np.uint8) * 255
-    comp = np.zeros((h, w), dtype=np.uint8)
-    comp[y0:y1, x0:x1] = comp_roi
-    area = int((comp > 0).sum())
-
-    contours, _ = cv2.findContours(comp, cv2.RETR_EXTERNAL,
-                                    cv2.CHAIN_APPROX_SIMPLE)
-    if not contours:
-        return None
-    cnt = max(contours, key=cv2.contourArea)
-    hull = cv2.convexHull(cnt)
-    hull_area = max(cv2.contourArea(hull), 1.0)
-    solidity = float(cv2.contourArea(cnt) / hull_area)
-    x, y, bw, bh = cv2.boundingRect(cnt)
-    aspect = bh / max(bw, 1)
-
-    # Mavi nokta sayisi fantom icinde
-    hsv = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2HSV)
-    blue_lo, blue_hi = cfg.cancer_blue.as_lower_upper()
-    blue_mask = cv2.inRange(hsv, blue_lo, blue_hi)
-    blue_mask = _morphology(blue_mask, 3, 3, 1)
-    inside = cv2.bitwise_and(blue_mask, comp)
-    nbc, _, bs, _ = cv2.connectedComponentsWithStats(inside, connectivity=8)
-    n_blue = sum(1 for i in range(1, nbc) if bs[i, cv2.CC_STAT_AREA] >= 15)
-
-    cx_full = float(cents[seed_label, 0] + x0)
-    cy_full = float(cents[seed_label, 1] + y0)
-
-    return PhantomDetection(
-        centroid_px=(cx_full, cy_full),
-        area_px=area, bbox_px=(int(x), int(y), int(bw), int(bh)),
-        contour_px=cnt, mask=comp,
-        solidity=solidity, aspect_ratio=float(aspect),
-        n_blue_inside=n_blue,
-        score=float(n_blue * 10 + solidity * 5 + 100),    # +100 manuel bonus
-    )
-
-
 def _white_mask_global(image_bgr: np.ndarray,
                        cfg: SegmentationCfg) -> np.ndarray:
     """Tum goruntu uzerinde beyaz HSV mask + temizlik."""
@@ -558,24 +464,6 @@ def segment_phantom(image_bgr: np.ndarray,
         mask=phantom.mask,
     )]
     return {"phantom": phantom, "tumor": tumors, "healthy": healthys}
-
-
-def segment_phantoms_multi(image_bgr: np.ndarray,
-                           cfg: SegmentationCfg,
-                           *,
-                           max_phantoms: int = 3,
-                           ) -> dict:
-    """Multi-fantom: 1-N fantom + her birinde tumor ara."""
-    phantoms = find_phantoms(image_bgr, cfg, max_phantoms=max_phantoms)
-    if not phantoms:
-        return {"phantoms": [], "tumor": [], "healthy": []}
-    all_tumors: list[Region] = []
-    all_healthy: list[Region] = []
-    for ph in phantoms:
-        segs = segment_phantom(image_bgr, cfg, phantom=ph)
-        all_tumors.extend(segs["tumor"])
-        all_healthy.extend(segs["healthy"])
-    return {"phantoms": phantoms, "tumor": all_tumors, "healthy": all_healthy}
 
 
 def draw_overlay(image_bgr, result, *, thickness=2):

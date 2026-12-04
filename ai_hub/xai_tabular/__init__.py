@@ -4,7 +4,6 @@ Kapsam:
   - shap_wrapper       : Tree / Deep / Linear / Kernel Explainer switcher
   - ig_torch           : Captum Integrated Gradients (PyTorch MLP/tabnet vb.)
   - feature_ranking    : top-N |attribution| CSV + bar plot
-  - gene_ranking       : RNA-seq ozel (gene symbol map + top-N gen listesi)
 
 Kullanim (PEMF vendored kopya, 2026-08-26 — ai_hub paketi icinden):
 

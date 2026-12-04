@@ -333,30 +333,6 @@ class CellSegmentationPredictor:
         return vis, overlay
 
 
-# ============================================================
-# POST-PROCESSING (v4 script'ten — SAF numpy/cv2, model/cell GEREKMEZ)
-# ============================================================
-def to_binary_mask(vis_labels: np.ndarray) -> np.ndarray:
-    """Renkli label/segmentation goruntusunden binary mask (0/255)."""
-    arr = np.asarray(vis_labels)
-    if arr.dtype != np.uint8:
-        if arr.max() <= 1.0:
-            arr = (arr * 255).astype(np.uint8)
-        else:
-            arr = arr.astype(np.uint8)
-    if arr.ndim == 3:
-        if arr.shape[2] == 4:
-            gray = cv2.cvtColor(arr, cv2.COLOR_RGBA2GRAY)
-        elif arr.shape[2] == 3:
-            gray = cv2.cvtColor(arr, cv2.COLOR_RGB2GRAY)
-        else:
-            gray = arr[:, :, 0]
-    else:
-        gray = arr
-    _, binary = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY)
-    return binary
-
-
 def _en_uzun_run(hat: np.ndarray) -> int:
     """Bir hat (satir ya da kolon) boyunca en uzun kesintisiz 1 dizisinin uzunlugu."""
     if hat.sum() == 0:

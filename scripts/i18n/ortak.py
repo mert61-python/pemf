@@ -205,10 +205,6 @@ _HARF = re.compile(r"[^\W\d_]")
 _HARF2 = re.compile(r"[^\W\d_]{2,}")
 
 
-def _harf_mi(c: str) -> bool:
-    return c.isalpha()
-
-
 def _alnum_mi(c: str) -> bool:
     return c.isalpha() or c.isdigit()
 

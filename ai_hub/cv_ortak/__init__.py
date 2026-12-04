@@ -5,7 +5,7 @@ NE OLDU. `inference_em_fantom/phantom_cv/` ile `inference_petri_dish/petri_cv/`
 altındaki üç dosya kopyaydı:
 
     coord_transform.py   326 satır  — MD5 BİREBİR aynı
-    mqtt_publish.py      144 satır  — MD5 BİREBİR aynı
+    mqtt_publish.py      144 satır  — MD5 BİREBİR aynı (KU2 · 7a: ürün çağırmıyordu → silindi)
     cabin_config.py      367 satır  — 366'sı aynı, tek fark `mqtt_client_id` varsayılanı
 
 `coord_transform` = **bobin/hedef geometrisi**. Bir taraftaki düzeltme diğerinde kalmazdı.
