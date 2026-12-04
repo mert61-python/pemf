@@ -1,0 +1,243 @@
+# -*- coding: utf-8 -*-
+"""C0 (istem 91 · Y364 · PLAN-C §b C0-2 / C0-3) — PAKET İÇİ YOLLAR TEK TABLODA + `KORUMALI_PAKET` TEK SABİT.
+
+ARIZA SINIFI (PLAN-C §b, ölçüldü @ 8cabb143): spec üç hedefi KAYNAK yolundan türetiyordu (config, ai_hub, D4.27 — `os.path.relpath(root,
+project_path)`) ve korumalı paketin adı 7 yerde literal yazılıydı. C taşımasında kaynak kayınca paket içi yol SESSİZCE değişir (sahadaki
+başlatıcı `_internal/frontend/dist/index.html`, `_internal/bin/mosquitto` arar); ad bir yerde değişip spec `a.pure` süzgecinde unutulursa
+korunan modüller PYZ'de okunur bytecode kalır ve eski adı arayan kapılar YEŞİL yanar.
+DÜZELTME: tek tablo `apps/backend/utils/paket_yollari.py` (çalışma anı okuyucuları da onu okur) · derleme tarafı
+`build_tools/paket_sozlesmesi.py` · kapılar sabiti okur ve boş hedefte KIRMIZI (ayrı dosya: test_C0_koruma_BOS_HEDEF_KIRMIZI.py).
+"""
+
+from __future__ import annotations
+
+import ast
+import importlib.util
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+KOK = Path(__file__).resolve().parents[1]
+if str(KOK) not in sys.path:
+    sys.path.insert(0, str(KOK))
+
+from utils import paket_yollari as py  # noqa: E402
+
+from build_tools import paket_sozlesmesi as ps  # noqa: E402
+
+#: Bugünkü (2.4.0 = Y1 uyum yayını) paket içi yollar — değişirse sahadaki güncelleme uyumu (PLAN-C §b tablo) YENİDEN kanıtlanır.
+BUGUNKU = {
+    "KORUMALI_PAKET": "ai_hub",
+    "ILERI_KORUMALI_PAKET": "pemf_ai",
+    "FRONTEND_DIST": "frontend/dist",
+    "DEMA_DIST": "dema-terapi-simülatörü/dist",
+    "MODEL_MANIFESTI": "ai_hub/ai_models_sha256.json",
+    "AI_MODELLERI": "ai_models",
+    "I18N": "i18n",
+    "SURUM_DOSYASI": "VERSION",
+    "FRONTEND_SURUM_DOSYASI": "frontend_version.json",
+    "CONFIG": "config",
+    "DEPLOY": "deploy",
+    "MOSQUITTO": "bin/mosquitto",
+    "CLOUDFLARED": "bin/cloudflared",
+    "NSSM": "bin/nssm",
+    "WEB_STATIC": "web_static",
+    "TEMPLATES": "templates",
+    "STATIK_PAROLA": "_static_password.py",
+}
+
+
+def test_KRITIK_tek_tablo_degerleri_BUGUNKU_paketle_BIREBIR():
+    tablo = {k: v for k, v in vars(py).items() if k.isupper()}
+    assert tablo == BUGUNKU, f"paket içi yol tablosu değişti (bilinçli değilse geri alın): {tablo}"
+
+
+def test_KRITIK_tek_tablo_ICE_AKTARMA_yapmaz_dosyadan_yuklenebilir():
+    agac = ast.parse((KOK / "apps" / "backend" / "utils" / "paket_yollari.py").read_text(encoding="utf-8"))
+    ice = [d for d in ast.walk(agac) if isinstance(d, (ast.Import, ast.ImportFrom))]
+    assert not ice, "paket_yollari.py içe aktarma yapmamalı (derleme araçları onu ürün paketini koşturmadan yükler)"
+    assert ps.PY.KORUMALI_PAKET == py.KORUMALI_PAKET and ps.KORUMALI_PAKET == py.KORUMALI_PAKET
+
+
+def test_sozlesme_ZORUNLU_ve_URETILEN_girdiler_tablodan():
+    assert dict(ps.ZORUNLU_GIRDILER) == {
+        "config": "config",
+        "deploy": "deploy",
+        "bin/mosquitto": "bin/mosquitto",
+        "bin/nssm": "bin/nssm",
+        "web_static": "web_static",
+        "templates": "templates",
+        "ai_hub": "ai_hub",
+        "VERSION": ".",
+        "frontend_version.json": ".",
+    }
+    assert dict(ps.URETILEN_GIRDILER) == {
+        "apps/ui/dist": "frontend/dist",
+        "dema-terapi-simülatörü/dist": "dema-terapi-simülatörü/dist",
+        "bin/cloudflared": "bin/cloudflared",
+    }
+    # Bugünkü depoda izlenen zorunlu girdilerin hepsi VAR (yoksa spec derlemeyi durdurur)
+    assert ps.zorunlu_eksikler(KOK) == []
+    assert ps.MODEL_DUZENI_ONEKI == "ai_hub" and ps.KORUMALI_KAYNAK == "ai_hub"
+
+
+def test_sozlesme_eksik_girdileri_ADLANDIRIR(tmp_path):
+    (tmp_path / "config").mkdir()
+    (tmp_path / "VERSION").write_text("1\n", encoding="utf-8")
+    eksik = ps.zorunlu_eksikler(tmp_path)
+    assert "config" not in eksik and "VERSION" not in eksik
+    assert {"deploy", "bin/mosquitto", "bin/nssm", "web_static", "templates", "ai_hub", "frontend_version.json"} <= set(
+        eksik
+    )
+    (tmp_path / "bin" / "cloudflared").mkdir(parents=True)
+    assert ps.uretilen_eksikler(tmp_path) == ["apps/ui/dist", "dema-terapi-simülatörü/dist"]
+    assert ps.kaynak(tmp_path, "bin/nssm") == os.path.join(str(tmp_path), "bin", "nssm")
+    assert ps.hedef("frontend/dist") == os.path.join("frontend", "dist") and ps.hedef(".") == "."
+    assert ps.korumali_hedef(tmp_path) == tmp_path / "_internal" / "ai_hub"
+
+
+def test_sozlesme_depo_koku_ISARETSIZ_dizinde_HATA(tmp_path):
+    with pytest.raises(RuntimeError, match="depo kökü bulunamadı"):
+        ps._depo_koku(tmp_path)
+
+
+def test_sozlesme_komut_satiri(tmp_path, capsys):
+    assert ps.main(["korumali-paket"]) == 0 and capsys.readouterr().out.strip() == "ai_hub"
+    assert ps.main([]) == 2 and "kullanım" in capsys.readouterr().out
+    assert ps.main(["koruma-denetle", str(tmp_path)]) == 1 and "hedefi YOK" in capsys.readouterr().out
+    (tmp_path / "_internal" / "ai_hub" / "alt").mkdir(parents=True)
+    (tmp_path / "_internal" / "ai_hub" / "alt" / "m.cp310-win_amd64.pyd").write_bytes(b"PYD")
+    (tmp_path / "_internal" / "ai_hub" / "__init__.py").write_text("", encoding="utf-8")
+    assert ps.main(["koruma-denetle", str(tmp_path)]) == 0 and "koruma tamam" in capsys.readouterr().out
+
+
+# ── spec: hedefler tablodan, kaynak yolundan TÜRETİLMEZ ────────────────────────────────────────────────────────────────────
+SPEC = KOK / "build_tools" / "PEMF_Backend_onedir.spec"
+
+
+def _spec_agaci() -> ast.Module:
+    return ast.parse(SPEC.read_text(encoding="utf-8"))
+
+
+def test_KRITIK_spec_hedefi_KAYNAK_YOLUNDAN_turetmez():
+    """`os.path.relpath(root, project_path)` hedefi C taşımasında sessizce kaydırırdı (config, ai_hub)."""
+    for d in ast.walk(_spec_agaci()):
+        if isinstance(d, ast.Call) and ast.unparse(d.func) == "os.path.relpath":
+            assert ast.unparse(d.args[1]) != "project_path", f"hedef kaynak yolundan türetiliyor: {ast.unparse(d)}"
+
+
+def test_KRITIK_spec_KORUMALI_PAKET_literali_YOK():
+    """Ad 7 yerde literaldi — spec'te kod olarak `'ai_hub'` dizesi kalmamalı (yorumlar serbest; model DÜZENİ öneki sabitten)."""
+    literaller = [
+        d.lineno
+        for d in ast.walk(_spec_agaci())
+        if isinstance(d, ast.Constant) and isinstance(d.value, str) and d.value == "ai_hub"
+    ]
+    assert not literaller, f"spec'te literal 'ai_hub' satır {literaller}"
+
+
+@pytest.mark.parametrize(
+    "dosya",
+    [
+        "build_tools/compile_pyd.py",
+        "build_tools/encrypt_sources.py",
+        "scripts/pyz_koruma_kapisi.py",
+        "scripts/sevk_agaci_ai_hub_kapisi.py",
+    ],
+)
+def test_KRITIK_koruma_zinciri_KORUMALI_PAKET_literali_YOK(dosya):
+    agac = ast.parse((KOK / dosya).read_text(encoding="utf-8"))
+    literaller = [
+        d.lineno for d in ast.walk(agac) if isinstance(d, ast.Constant) and d.value in ("ai_hub", "_internal/ai_hub")
+    ]
+    assert not literaller, (
+        f"{dosya}: korumalı paket adı literal (satır {literaller}) — paket_sozlesmesi.KORUMALI_PAKET okunmalı"
+    )
+    assert "KORUMALI_PAKET" in (KOK / dosya).read_text(encoding="utf-8")
+
+
+def test_KRITIK_make_base_zip_korumasiz_kapisi_SABITTEN():
+    src = (KOK / "build_tools" / "make_base_zip.py").read_text(encoding="utf-8")
+    assert "from paket_sozlesmesi import KORUMALI_PAKET, KORUMALI_UZANTILAR" in src
+    assert "'/_internal/ai_hub/' in" not in src and "f'/_internal/{KORUMALI_PAKET}/' in" in src
+    assert "'korumali paket BOS DEGIL (.pyd / .pyenc > 0)'" in src
+
+
+def test_KRITIK_build_betigi_KORUMALI_PAKET_literali_YOK():
+    ps1 = (KOK / "scripts" / "build_backend_exe.ps1").read_text(encoding="utf-8-sig")
+    assert "_internal\\ai_hub" not in ps1, "build_backend_exe.ps1 korumalı paket yolunu literal yazıyor"
+    assert "paket_sozlesmesi.py\" korumali-paket" in ps1 and "--paket $kp" in ps1
+
+
+# ── çalışma anı okuyucuları aynı sabitleri kullanır ────────────────────────────────────────────────────────────────────────
+def test_KRITIK_calisma_ani_model_manifesti_TABLODAKI_yerde(monkeypatch, tmp_path):
+    from utils import model_downloader as md
+
+    assert py.MODEL_MANIFESTI.rsplit("/", 1)[1] == md._MANIFEST_ADI
+    (tmp_path / "ai_hub").mkdir()
+    (tmp_path / "ai_hub" / md._MANIFEST_ADI).write_text(
+        '{"dosyalar": {"ai_hub/x/m.onnx": {"sha256": "' + "a" * 64 + '"}}}', encoding="utf-8"
+    )
+    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
+    monkeypatch.setattr(md, "kaynak_kokunu_bul", lambda _f: tmp_path / "yok")
+    ozet = md._manifest_ozetleri()
+    assert ozet.get("ai_hub/x/m.onnx") == "a" * 64, ozet
+
+
+def test_KRITIK_calisma_ani_i18n_TABLODAKI_yerde(monkeypatch, tmp_path):
+    from utils import ceviri
+
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
+    assert ceviri.katalog_dizini() == tmp_path / py.I18N
+
+
+def test_KRITIK_calisma_ani_surum_TABLODAKI_yerde(monkeypatch, tmp_path):
+    from utils import path_utils
+
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
+    monkeypatch.setattr(path_utils, "_APP_VERSION", None)
+    (tmp_path / py.SURUM_DOSYASI).write_text("9.8.7\n", encoding="utf-8")
+    assert path_utils.get_app_version() == "9.8.7"
+    monkeypatch.setattr(path_utils, "_APP_VERSION", None)
+    (tmp_path / py.SURUM_DOSYASI).write_text("", encoding="utf-8")
+    monkeypatch.setattr(path_utils, "kaynak_kokunu_bul", lambda _f: tmp_path / "yok")
+    (tmp_path / py.FRONTEND_SURUM_DOSYASI).write_text('{"version": "1.4.9"}', encoding="utf-8")
+    assert path_utils.get_app_version() == "1.4.9"
+    monkeypatch.setattr(path_utils, "_APP_VERSION", None)
+
+
+def test_KRITIK_calisma_ani_web_ve_DEMA_TABLODAKI_yerde():
+    src = (KOK / "apps" / "backend" / "servers" / "api_server.py").read_text(encoding="utf-8")
+    assert "packaged_resource_path(_DEMA_DIST)" in src and "packaged_resource_path(_FRONTEND_DIST)" in src
+    assert 'packaged_resource_path("frontend", "dist")' not in src
+    import servers.api_server as api
+
+    assert api._FRONTEND_DIST == py.FRONTEND_DIST and api._DEMA_DIST == py.DEMA_DIST
+    assert Path(api.sim_path).as_posix().endswith(py.DEMA_DIST)
+
+
+def test_tablo_dosyadan_yuklenen_kopya_URUNLE_ayni():
+    tanim = importlib.util.spec_from_file_location("_c0_py", KOK / "apps" / "backend" / "utils" / "paket_yollari.py")
+    kopya = importlib.util.module_from_spec(tanim)
+    tanim.loader.exec_module(kopya)
+    assert {k: getattr(kopya, k) for k in BUGUNKU} == BUGUNKU
+
+
+def test_KRITIK_calisma_ani_model_koku_TABLODAKI_yerde(monkeypatch, tmp_path):
+    from utils import model_downloader as md
+
+    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
+    assert tmp_path / py.AI_MODELLERI in [Path(k) for k in md._candidate_model_roots()]
+
+
+def test_sozlesme_DOGRUDAN_kosu(monkeypatch, capsys):
+    import runpy
+
+    monkeypatch.setattr(sys, "argv", ["paket_sozlesmesi.py", "korumali-paket"])
+    with pytest.raises(SystemExit) as cikis:
+        runpy.run_path(str(KOK / "build_tools" / "paket_sozlesmesi.py"), run_name="__main__")
+    assert cikis.value.code == 0 and capsys.readouterr().out.strip() == "ai_hub"

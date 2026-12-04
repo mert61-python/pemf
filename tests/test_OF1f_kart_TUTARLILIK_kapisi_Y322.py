@@ -308,7 +308,10 @@ def test_KRITIK_OF1f_yayin_betigi_0c_BLOGU_kapi_DUSERSE_DURUR_surum_ve_dizin_GEC
 
     pwsh = _pwsh_gerekli()
     betik = (KOK / "scripts" / "katmanli_yayin_hazirla.ps1").read_text(encoding="utf-8-sig")
-    blok = betik[betik.index("# --- 0c)") : betik.index("# --- 1) MANIFEST ---")]
+    # C0 (istem 91): 0c'den sonra 0d (paket yol tabanı) geldi → blok bir SONRAKİ adım başlığında biter (yalnız 0c).
+    bas = betik.index("# --- 0c)")
+    blok = betik[bas : betik.index("# --- ", bas + 1)]
+    assert "kart_tutarlilik_kapisi.py" in blok and "paket_yol_tabani" not in blok
     (tmp_path / "kart_tutarlilik_kapisi.py").write_text(
         "import json, sys\nopen(sys.argv[0] + '.argv', 'w', encoding='utf-8').write(json.dumps(sys.argv[1:]))\n"
         f"sys.exit({cikis})\n",

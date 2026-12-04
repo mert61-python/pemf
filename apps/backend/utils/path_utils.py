@@ -852,7 +852,9 @@ def get_app_version() -> str:
         return _APP_VERSION
     import json as _json
 
-    for base in (packaged_resource_path("VERSION"), kaynak_kokunu_bul(__file__) / "VERSION"):
+    from utils.paket_yollari import FRONTEND_SURUM_DOSYASI, SURUM_DOSYASI  # C0: paket içi yer TEK tablodan
+
+    for base in (packaged_resource_path(SURUM_DOSYASI), kaynak_kokunu_bul(__file__) / "VERSION"):
         try:
             v = Path(base).read_text(encoding="utf-8").strip()
             if v:
@@ -861,7 +863,7 @@ def get_app_version() -> str:
         except Exception:
             pass
     for base in (
-        packaged_resource_path("frontend_version.json"),
+        packaged_resource_path(FRONTEND_SURUM_DOSYASI),
         kaynak_kokunu_bul(__file__) / "frontend_version.json",
     ):
         try:

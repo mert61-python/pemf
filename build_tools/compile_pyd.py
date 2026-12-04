@@ -33,6 +33,10 @@ import tempfile
 from pathlib import Path
 
 GUII = Path(__file__).resolve().parent.parent
+if str(GUII) not in sys.path:
+    sys.path.insert(0, str(GUII))
+# C0 (PLAN-C §b C0-3): korumalı paketin adı TEK sabitten — eskiden burada literal `"ai_hub"` idi (7 kopyadan biri).
+from build_tools.paket_sozlesmesi import KORUMALI_PAKET, koruma_denetle  # noqa: E402
 
 # Derlenmeyecekler: paket keşfi bunlara İSİMDEN bakar; .pyd'ye çevrilirse paket bozulur.
 SKIP_NAMES = {"__init__.py", "setup.py", "conftest.py"}
@@ -40,7 +44,7 @@ SKIP_DIRS = {"__pycache__", "PEMF_AI_Test_Girdileri", "results"}
 
 
 def hedefler(dist: Path) -> list[Path]:
-    base = dist / "_internal" / "ai_hub"
+    base = dist / "_internal" / KORUMALI_PAKET
     if not base.exists():
         return []
     out = []
@@ -102,10 +106,21 @@ def main() -> int:
         print("HATA: Cython kurulu değil.  python -m pip install Cython")
         return 2
 
+    # C0: BOŞ HEDEF KIRMIZI — dizin yoksa (yanlış KORUMALI_PAKET / spec paketlemedi) eskiden "derlenecek modül yok" deyip 0 dönerdi.
+    taban = dist / "_internal" / KORUMALI_PAKET
+    if not taban.is_dir():
+        print(
+            f"HATA: korumalı paket hedefi YOK: {taban} (KORUMALI_PAKET={KORUMALI_PAKET!r}) — boş hedef koruma SAYILMAZ, DURDUM."
+        )
+        return 2
     liste = hedefler(dist)
     if a.only:
         liste = [p for p in liste if a.only.lower() in p.name.lower()]
     if not liste:
+        sorunlar = [] if a.only else koruma_denetle(dist)
+        if sorunlar:
+            print("HATA: derlenecek .py yok ama hedef korumalı da değil: " + " · ".join(sorunlar))
+            return 2
         print("Derlenecek modül yok (zaten derlenmiş/şifrelenmiş olabilir).")
         return 0
 

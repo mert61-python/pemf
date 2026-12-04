@@ -57,6 +57,8 @@ fn zip_uret(girdiler: &BTreeMap<String, Vec<u8>>) -> Vec<u8> {
 const APP_ROOTS: &[&str] = &[
     "PEMF_Backend/PEMF_Backend.exe",
     "PEMF_Backend/_internal/ai_hub",
+    // C0 · Y1 uyum yayını ileri kökü (PLAN-C §b 5b) — bkz. `ileri_kok_Y2den_GERI_ALINAN_kurulumda_bayat_pemf_ai_TEMIZLENIR`.
+    "PEMF_Backend/_internal/pemf_ai",
     "PEMF_Backend/_internal/frontend",
     "PEMF_Backend/_internal/VERSION",
     "PEMF_Backend/_internal/data/cloud_mqtt_provision.json",
@@ -957,4 +959,74 @@ fn KRITIK_DK1_GOC_liste_yok_zip_var_LISTE_URETILIR() {
     vet2.onbellege_koy(kok, "vet");
     flow::update_installed(&manifest_profiller(&deps1, &app1, &[("vet", &vet2), ("home", &home1)]), kok, &mut sessiz(), &devam()).unwrap();
     assert!(!kok.join(VET_KALKAN).exists() && kok.join(ORTAK).is_file());
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// C0 · Y1 UYUM YAYINI İLERİ KÖKÜ (Y366-8 · PLAN-C §b 5b)
+// ═══════════════════════════════════════════════════════════════════════════
+
+/// Y2 "ad alanı yayını": korumalı paket `_internal/ai_hub` → `_internal/pemf_ai` (eski kök sınırda MEZAR TAŞI). `bayat` = yalnız bu
+/// sürümde bulunan bir modül (sonraki sürümde KALDIRILMIŞ olacak).
+fn y2_app_agaci(surum: &str, bayat: bool) -> BTreeMap<String, Vec<u8>> {
+    let mut m: BTreeMap<String, Vec<u8>> = app_agaci(surum, 0, true)
+        .into_iter()
+        .map(|(k, v)| (k.replace("/_internal/ai_hub/", "/_internal/pemf_ai/"), v))
+        .collect();
+    if bayat {
+        m.insert("PEMF_Backend/_internal/pemf_ai/bayat_y2.pyd".into(), format!("yalniz {surum}").into_bytes());
+    }
+    m
+}
+
+/// Y1 kur → Y2'ye yükselt → sağlık DÜŞTÜ, geri al → Y3'e yükselt. `ileri_kok_var` = kurulu Y1 sınırında `_internal/pemf_ai` var mı
+/// (yoksa: C0 öncesi 1.9.53 sınırı). Dönen: Y3 sonrası runtime ağacında Y2'nin bayat modülü KALDI mı.
+fn y2_geri_alma_sonrasi_bayat_kalir_mi(kok: &Path, ileri_kok_var: bool) -> bool {
+    let (deps1, _app1) = v1_kur(kok);
+    let rt = install::runtime_dir(kok);
+    if !ileri_kok_var {
+        let eski: Vec<&str> = APP_ROOTS.iter().copied().filter(|r| !r.ends_with("/pemf_ai")).collect();
+        fs::write(install::app_roots_path(kok), format!(r#"{{"roots":{}}}"#, serde_json::to_string(&eski).unwrap())).unwrap();
+    }
+    let app2 = Paket::yeni(zip_uret(&y2_app_agaci("y2", true)), "base-app.zip");
+    app2.onbellege_koy(kok, "app");
+    let geri = flow::update_installed(&manifest(&deps1, &app2), kok, &mut sessiz(), &devam()).unwrap();
+    assert!(geri.app_yedegi && !geri.tam_takas, "app-yolu beklenirken: {geri:?}");
+    assert!(rt.join("PEMF_Backend/_internal/pemf_ai/bayat_y2.pyd").is_file(), "Y2 açılmadı");
+    flow::guncellemeyi_geri_al(kok, &geri).unwrap();
+    assert_eq!(install::kurulu_surum(kok), "v1", "geri alma Y1'i getirmedi");
+    // 5b KIRILMA NOKTASI (bilinen, PLAN-C): geri alma yalnız YEDEKTEKİ kökleri geri koyar → yeni-yalnız `pemf_ai` diskte KALIR.
+    assert!(rt.join("PEMF_Backend/_internal/pemf_ai/bayat_y2.pyd").is_file(), "tatbikat varsayımı: geri alma pemf_ai'ye dokunmaz");
+    assert!(rt.join("PEMF_Backend/_internal/ai_hub/model0.onnx").is_file(), "Y1 ai_hub geri gelmedi");
+
+    let app3 = Paket::yeni(zip_uret(&y2_app_agaci("y3", false)), "base-app.zip");
+    app3.onbellege_koy(kok, "app");
+    let geri3 = flow::update_installed(&manifest(&deps1, &app3), kok, &mut sessiz(), &devam()).unwrap();
+    assert!(geri3.app_yedegi, "Y3 app-yolu beklenirken: {geri3:?}");
+    assert_eq!(install::kurulu_surum(kok), "y3");
+    agac_parmak_izi(&rt).keys().any(|k| k.ends_with("pemf_ai/bayat_y2.pyd"))
+}
+
+/// İLERİ KÖK İŞE YARIYOR: Y1 sınırı `_internal/pemf_ai`yi taşıdığı için Y2'den geri alınan kurulumda kalan bayat modül, sonraki
+/// güncellemede yedeğe TAŞINIR ve diskten kalkar (sınırın İÇİNDE).
+#[test]
+#[allow(non_snake_case)]
+fn KRITIK_C0_ileri_kok_Y2den_GERI_ALINAN_kurulumda_bayat_pemf_ai_TEMIZLENIR() {
+    let d = tempfile::tempdir().unwrap();
+    assert!(APP_ROOTS.contains(&"PEMF_Backend/_internal/pemf_ai"), "tatbikat sınırında ileri kök yok");
+    assert!(
+        !y2_geri_alma_sonrasi_bayat_kalir_mi(d.path(), true),
+        "ileri kök sınırdayken Y2'nin bayat modülü Y3'ten sonra diskte KALDI"
+    );
+}
+
+/// KARŞIT (C0 öncesi sınır, 1.9.53): ileri kök yoksa aynı akışta bayat modül sınırın DIŞINDA kalır ve Y3'ten sonra da diskte yaşar —
+/// ileri kökün var olma sebebi. Bu test yeşilken yukarıdaki test kırmızıya dönerse ileri kök sınırdan düşmüştür.
+#[test]
+#[allow(non_snake_case)]
+fn KARSIT_C0_ileri_kok_YOKKEN_bayat_pemf_ai_KALIR() {
+    let d = tempfile::tempdir().unwrap();
+    assert!(
+        y2_geri_alma_sonrasi_bayat_kalir_mi(d.path(), false),
+        "ileri kök yokken bayat modül temizlendi — tatbikat 5b kırılma noktasını ölçmüyor"
+    );
 }

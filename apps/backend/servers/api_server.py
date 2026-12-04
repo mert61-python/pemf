@@ -8212,14 +8212,18 @@ class OnbellekPolitikaliStatik(StaticFiles):
 
 
 # 2. DEMA Simülatörü host etme
-sim_path = str(packaged_resource_path("dema-terapi-simülatörü", "dist"))
+# C0: paket içi yerler TEK tablodan (`utils/paket_yollari.py`; spec aynı sabitlerle gömer, başlatıcı `frontend/dist/index.html` arar)
+from utils.paket_yollari import DEMA_DIST as _DEMA_DIST  # noqa: E402
+from utils.paket_yollari import FRONTEND_DIST as _FRONTEND_DIST  # noqa: E402
+
+sim_path = str(packaged_resource_path(_DEMA_DIST))
 if os.path.exists(sim_path):
     # Aynı politika: simülatör de hash'li varlıklı bir SPA, aynı karışık-yapı riskini taşır.
     app.mount("/simulator", OnbellekPolitikaliStatik(directory=sim_path, html=True), name="simulator")
 
 # 1. Ana React Arayüzünü host etme (frontend/dist)
 frontend_candidates = [
-    packaged_resource_path("frontend", "dist"),
+    packaged_resource_path(_FRONTEND_DIST),
     packaged_resource_path("frontend_temp"),
 ]
 frontend_path = next((str(path) for path in frontend_candidates if (path / "index.html").exists()), None)

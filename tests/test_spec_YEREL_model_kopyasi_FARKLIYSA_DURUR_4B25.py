@@ -22,6 +22,7 @@ KOK = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KOK / "tests"))
 
 import test_her_model_agirligi_bir_PAKETE_duser_D427 as d427  # noqa: E402
+from paket_sozlesmesi_aynasi import sozlesme_aynasi  # noqa: E402
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="spec yalnız Windows derlemesinde koşar")
 
@@ -45,7 +46,8 @@ def _ayna(tmp: Path, yerel: bytes | None) -> Path:
     shutil.copytree(KOK / "apps" / "backend" / "i18n", kok / "apps" / "backend" / "i18n")
     # D3.48: spec model bütünlük manifesti (release_assets/ai_models_sha256.json) YOKSA derlemeyi DURDURUR → ayna da taşır.
     shutil.copy2(KOK / "release_assets" / "ai_models_sha256.json", kok / "release_assets" / "ai_models_sha256.json")
-    return kok
+    # C0: spec paket içi yolları tek tablodan okur ve izlenen zorunlu girdi yoksa DURUR → ayna sözleşmeyi de taşır.
+    return sozlesme_aynasi(kok)
 
 
 def _kos(kok: Path, tmp: Path) -> tuple[subprocess.CompletedProcess, list]:
