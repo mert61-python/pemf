@@ -57,14 +57,32 @@
   klasörüne ya da USB belleğe kaydedilir; "Kaydettim" artık kodun rastgele bir grubu sorularak doğrulanır. Makine dışı yedek hedefi
   ilk kurulumda sorulur ve hedef kurulana dek görünür kartta hatırlatılır. Kurtarma aracı "uygulama önce açıldı" durumunu kendisi
   toparlar (`--ilk-acilis`) ve kod artık komut satırına yazdırılmaz (sorulduğunda gizli girilir).
+- **Kontrol: her bobin kendi ayarıyla başlar (düzeltme).** Kontrol sekmesinde "Başlat" artık her bobini kendi kartındaki frekans /
+  duty / faz ile sürer ve hepsini aynı anda başlatır; eskiden bobin kartlarına farklı değer girilse de bütün bobinlere aynı toplu
+  değer gidiyordu. Üstteki toplu değerler bütün bobin kartlarına yazılır. Seans sürerken ⚡ Sürüş Kipi değiştirilemez (yeni kip için
+  seansı durdurup yeniden başlatın).
+- **AI Pro: sürüş amacı seçilir.** Onay ekranında "Sürüş amacı": **Odaklı** (varsayılan; önceki davranış) ya da **Hedefte en yüksek
+  alan**. İkincisinde yön yalnız hedefteki alanı en büyük yapacak biçimde seçilir, çevre gözetilmez — çevre de güçlü alan alır ve
+  bobinler daha çok ısınır. Onay ekranı iki seçeneğin hedef / çevre değerlerini yan yana gösterir.
+- **AI Pro tek yönlü sürüş kipini tanır.** Kontrol › ⚡ Sürüş Kipi "Hepsi Unipolar" iken AI Pro planı tek yönlü sürüşe göre yapılır;
+  onay ekranı sürüş kipini ve dozun nasıl ölçüldüğünü yazar (tek yönlüde hedefteki değişen alan da yan yana). Kip karışıksa (bobinlerin
+  bir kısmı tek, bir kısmı çift yönlü) ya da onaydan sonra değiştirilirse AI Pro bobinleri sürmez ve nedenini söyler. Tek yönlü kipin
+  ODAK modelleri model paketiyle gelir: bu yayında model paketi değişmediği için tek yönlü kipte AI Pro "ODAK model dosyaları …
+  bulunamadı" der ve sürmez. Varsayılan "Hepsi Bipolar" bundan etkilenmez.
+- **Eski yapay zekâ doz tahminleri kaldırıldı.** AI Hub sonuçlarında eski modelin elektrik alanı (E) ve bobin duty (D1–D7) tahminleri
+  ile "dozu en çok belirleyen" açıklaması artık gösterilmez. AI Pro seans planı ve onay ekranındaki alan değerleri ODAK'tan gelir
+  (değişmedi); kuyu / tümör tespiti ve 3B konum aynen.
 - **Model paketleri bu yayında DEĞİŞMEDİ** (yeniden indirilmez). Bir sonraki model paketi yayınında (sahip kararı 28-11): araştırma paketinden petri modelinin bayt bayt
   aynı ikinci kopyası (89,7 MB) ve veteriner paketinden hiçbir yerde kullanılmayan eski kedi modeli `em_kedi_legacy` (49,7 MB;
   arşivde kalır) çıkarıldı — indirme, önbellek ve model klasörü bu kadar küçülür. Kurulu bilgisayarlarda bu dosyalar yeni
-  başlatıcıyla bir sonraki model güncellemesinde kendiliğinden silinir; kullanılan petri ve kedi modelleri DEĞİŞMEDİ.
+  başlatıcıyla bir sonraki model güncellemesinde kendiliğinden silinir; kullanılan petri ve kedi modelleri DEĞİŞMEDİ. Tek yönlü
+  kipin ODAK modelleri pakete ve eski doz modelleri paketten aynı yayınla girer / çıkar (o güne dek eski doz modelleri kurulu kalır,
+  kullanılmaz).
 
 **Telefon 2.4.0:** klinik ağında (internetsiz PEMF etkin noktası dahil) kodla eşleştirme doğrudan bağlı cihazla yapılır;
 eşleştirilmemiş telefonda rehber açılışta kendiliğinden açılır; bilgisayardaki 2.4.0 ile gelen ekran değişiklikleri (eşleşmiş
-cihazlar, silme kuralı, kabin kalibrasyonunu taşıma) telefonda da.
+cihazlar, silme kuralı, kabin kalibrasyonunu taşıma, Kontrol'de bobin başına başlatma, AI Pro onay ekranında sürüş amacı)
+telefonda da.
 
 **Sahibe (teknik):** `/api/auth/token` artık yalnız cihazın kendisine (loopback) anahtar verir; klinik ağı eşleştirme anahtarı ister
 (tünel kuralı aynı). Cihazın genel anahtarı sürüm geçişinde BİR KEZ yenilenir; eşleşme kaydı diskte yalnız özetle tutulur, en çok

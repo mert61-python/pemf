@@ -245,7 +245,8 @@ const ALTIN: Record<string, unknown> = {
   "date": "2 Ara 2026",
   "notes": [
    "Güncellemeden sonra her telefon bir kez cihazın Ayarlar ekranındaki eşleştirme koduyla yeniden eşleştirilir: klinik ağında hasta verisine yalnız eşleştirilmiş cihazlar erişir. ACİL DURDUR eşleştirme beklemez.",
-   "Kontrol kartının yazılımı gerekirse kendiliğinden güncellenir: karttaki yazılım önce yedeklenir, olmazsa eski sürüme dönülür."
+   "Kontrol kartının yazılımı gerekirse kendiliğinden güncellenir: karttaki yazılım önce yedeklenir, olmazsa eski sürüme dönülür.",
+   "Kontrol sekmesinde Başlat her bobini kendi kartındaki frekans / duty / faz ile sürer; AI Pro onay ekranında sürüş amacı seçilir: Odaklı ya da Hedefte en yüksek alan."
   ]
  },
  "COMPARE": [

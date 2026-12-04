@@ -575,6 +575,7 @@ export const PATCH = {
     return [
       i18n.t('icerik.surum.n1'),
       i18n.t('icerik.surum.n2'),
+      i18n.t('icerik.surum.n3'),
     ]
   },
 } as const
