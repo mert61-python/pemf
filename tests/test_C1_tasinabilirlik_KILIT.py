@@ -88,6 +88,7 @@ def test_kilitsha8_satir_sonundan_bagimsiz_icerige_duyarli(kh, sahte_kok):
     [
         ("tools/python/requirements-build.txt", "cython==", "cythonx==", "cython ZORUNLU"),
         ("tools/python/requirements-dev.txt", "pre-commit==", "precommitx==", "pre-commit ZORUNLU"),
+        ("tools/python/requirements-build.txt", "yt-dlp==", "ytdlpx==", "yt-dlp ZORUNLU"),
         ("tools/python/requirements-lock.txt", "numpy==1.26.4", "numpy==1.26.5", "numpy myenv 1.26.4"),
         (
             "build_tools/myenv-requirements.txt",
@@ -180,6 +181,10 @@ def _kurulu() -> dict:
         "cython": ("3.2.4", []),
         "setuptools": ("83.0.0", []),
         "wheel": ("0.47.0", ["a"]),
+        "yt-dlp": ("2026.6.9", []),
+        "aiohttp": ("3.13.5", ["frozenlist", "a"]),
+        "frozenlist": ("1.8.0", []),
+        "tornado": ("6.5.5", []),
     }
 
 
@@ -211,7 +216,7 @@ def test_uret_sahte_pip_ile_dort_kilit(kh, tmp_path):
         return SimpleNamespace(returncode=0)
 
     sayilar = kh.uret(k, tek, "py", _kurulu(), tmp_path / "yerel", kosucu=sahte_pip)
-    assert sayilar == {"lock": 1, "test": 4, "dev": 4, "build": 3}
+    assert sayilar == {"lock": 1, "test": 4, "dev": 4, "build": 7}
     assert all("--find-links" in c and "--prefer-binary" in c and "--only-binary=:all:" not in c for c in cagrilar)
     test = kh.hashli_oku(k / "tools/python/requirements-test.txt")
     assert set(test) == {"pytest", "iniconfig", "colorama", "tomli"}, (
@@ -221,7 +226,15 @@ def test_uret_sahte_pip_ile_dort_kilit(kh, tmp_path):
     assert "ekbag" in dev and "mypy" not in dev, (
         "ek (extra) bağımlılığı alınmalı; kurulu olmayan mypy dev kökünden düşmeli"
     )
-    assert set(kh.hashli_oku(k / "tools/python/requirements-build.txt")) == {"cython", "setuptools", "wheel"}
+    assert set(kh.hashli_oku(k / "tools/python/requirements-build.txt")) == {
+        "cython",
+        "setuptools",
+        "wheel",
+        "yt-dlp",
+        "aiohttp",
+        "frozenlist",
+        "tornado",
+    }
     satir = (k / "tools/python/requirements-lock.txt").read_text(encoding="utf-8")
     assert "A==1.0 \\\n    --hash=sha256:" in satir and satir.startswith("# ÜRETİLDİ")
 
@@ -348,3 +361,19 @@ def test_main_packaging_yokken_iz_degil_EYLEMli_hata(kh, sahte_kok, monkeypatch,
     monkeypatch.setattr(kh, "denetle", yok)
     assert kh.main(["--kok", str(sahte_kok), "denetle"]) == 1
     assert "[HATA] No module named 'packaging'" in capsys.readouterr().out
+
+
+def test_GERCEK_urune_giren_kilitsizler_build_kilidinde_S_C1_3(kh):
+    build = kh.hashli_oku(kh.yollar(KOK)["build"])
+    for ad in ("yt-dlp", "aiohttp", "tornado", "frozenlist", "aiosignal", "aiohappyeyeballs"):
+        assert ad in build, f"{ad} build kilidinde yok — temiz makine bugünkü üründen FARKLI base-deps üretir"
+    s = json.loads((KOK / "tools/python/python-surumu.json").read_text(encoding="utf-8"))
+    disarida = {x for k, v in s["bilerek_disarida"].items() if isinstance(v, list) for x in v}
+    assert not disarida & set(build), "build kilidindeki paket 'bilerek dışarıda' listesinde de duruyor"
+
+
+def test_tekerlek_esle_paket_olmayan_dosyayi_ATLAR(kh, tmp_path):
+    """Önbellek dizininde gömülü Python zip'i de durur (cevrimdisi_paket --onbellek ortak) — kaynak paket sanılıp üretim düşmemeli."""
+    for ad in ("python-3.10.2-embed-amd64.zip", "a-1.0-py3-none-any.whl", "b-2.0.tar.gz", "bozuk.whl", "dev.msi"):
+        (tmp_path / ad).write_bytes(b"x")
+    assert set(kh.tekerlek_esle(tmp_path)) == {("a", "1.0"), ("b", "2.0")}

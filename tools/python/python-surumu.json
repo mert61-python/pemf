@@ -37,18 +37,74 @@
  "pip_check_istisnasi": {
   "aciklama": "BİLEREK kurulmayan bağımlılıklar — `pip check`'in yalnız 'requires X, which is not installed' satırı sayılmaz (kilit_hashle.py pip-check).",
   "opencv-python-headless": "albumentations / albucore / grad-cam ister; cv2'yi opencv-python 4.11.0.86 sağlar — ikisi birlikte kurulursa cv2 dosyaları çakışır (build_tools/myenv-requirements.txt notu: kurulum sonrası headless kaldırılır). --no-deps kurulum onu hiç almaz.",
-  "tslearn->scikit-learn": "tslearn 0.6.4 scikit-learn<1.7 ister; kilit 1.7.2 (CKD modeli pickle'ı 1.7.2'de doğrulandı — requirements.txt notu, altın değer testleri). tslearn kodda içe aktarılmıyor (yalnız kurtarma kilidinde); 04-12 bugünkü ortamda da aynı satır."
+  "tslearn->scikit-learn": "tslearn 0.6.4 scikit-learn<1.7 ister; kilit 1.7.2 (CKD modeli pickle'ı 1.7.2'de doğrulandı — requirements.txt notu, altın değer testleri). tslearn kodda içe aktarılmıyor (yalnız kurtarma kilidinde); 04-12 bugünkü ortamda da aynı satır.",
+  "celldetection->tensorboard": "celldetection 0.4.9 tensorboard ister; ürün ve testler kullanmıyor (temiz-oda: tensorboard'suz tam süit + derleme; spec tensorboard'u excludes'ta tutar). Bilerek dışarıda.",
+  "mediapipe->opencv-contrib-python": "mediapipe 0.10.9 opencv-contrib-python ister; cv2'yi opencv-python 4.11.0.86 sağlar (contrib bayat ikiz, kilit_denetimi.py ISTISNA). Temiz-oda: contrib'siz tam süit + derleme yeşil."
  },
  "yalniz_kaynak_paket": {
   "grad-cam": "1.5.7 — PyPI'de win_amd64 tekerleği yok; kaynak paket (setuptools.build_meta) kurulumda build kilidindeki setuptools + wheel ile --no-build-isolation derlenir"
  },
  "bilerek_disarida": {
-  "aciklama": "04-12 bugünkü KÖK ortamında kurulu ama HİÇBİR kilitte olmayan paketler (kurulu 296 = kilit 236 + test 1 + dev 7 + build 3 + pip 1 + bunlar 48). Temiz kurulum bunları ALMAZ; ürün / test / derleme bunlara bağlı değil (C1 temiz-oda provası: tam süit + derleme + paket yol tabanı). `kilit_hashle.py sapma` bunları 'kilitsiz fazla' sayar (bilgi; --kati'de KIRMIZI).",
-  "eski_masaustu_GUI": ["pyqt6", "pyqt6-qt6", "pyqt6-sip", "pyqt6-webengine", "pyqt6-webengine-qt6", "pyqtgraph", "pyopengl", "pyopengl-accelerate"],
-  "ide_jupyter": ["asttokens", "comm", "debugpy", "executing", "ipykernel", "ipython", "jedi", "jupyter-client", "jupyter-core", "matplotlib-inline", "nest-asyncio", "parso", "prompt-toolkit", "pure-eval", "pyzmq", "spyder-kernels", "stack-data", "tornado", "traitlets", "wcwidth"],
-  "egitim_gorsellestirme": ["tensorboard", "tensorboard-data-server", "grpcio", "markdown"],
-  "bayat_ikiz": ["opencv-contrib-python"],
-  "kisisel_arac": ["yt-dlp", "deep-translator", "pypdf2", "lap", "winrt-windows-devices-radios", "aiohttp", "aiohappyeyeballs", "aiosignal", "frozenlist", "wsproto"],
-  "paket_derleme_arka_ucu": ["flit-core", "hatchling", "poetry-core", "pathspec", "trove-classifiers"]
+  "aciklama": "04-12 bugünkü KÖK ortamında kurulu ama HİÇBİR kilitte olmayan paketler. Temiz kurulum bunları ALMAZ; temiz-oda provası (kur → tam süit → derleme → paket yol tabanı) bunlarsız aynı ürünü üretti. `kilit_hashle.py sapma` bunları 'kilitsiz fazla' sayar (bilgi; --kati'de KIRMIZI). Ürüne GİRENLER (yt-dlp, aiohttp ailesi, tornado) buradan çıkıp build kilidine alındı (S-C1.3).",
+  "eski_masaustu_GUI": [
+   "pyqt6",
+   "pyqt6-qt6",
+   "pyqt6-sip",
+   "pyqt6-webengine",
+   "pyqt6-webengine-qt6",
+   "pyqtgraph",
+   "pyopengl",
+   "pyopengl-accelerate"
+  ],
+  "ide_jupyter": [
+   "asttokens",
+   "comm",
+   "debugpy",
+   "executing",
+   "ipykernel",
+   "ipython",
+   "jedi",
+   "jupyter-client",
+   "jupyter-core",
+   "matplotlib-inline",
+   "nest-asyncio",
+   "parso",
+   "prompt-toolkit",
+   "pure-eval",
+   "pyzmq",
+   "spyder-kernels",
+   "stack-data",
+   "traitlets",
+   "wcwidth"
+  ],
+  "egitim_gorsellestirme": [
+   "tensorboard",
+   "tensorboard-data-server",
+   "grpcio",
+   "markdown"
+  ],
+  "bayat_ikiz": [
+   "opencv-contrib-python"
+  ],
+  "kisisel_arac": [
+   "deep-translator",
+   "pypdf2",
+   "lap",
+   "winrt-windows-devices-radios",
+   "wsproto"
+  ],
+  "paket_derleme_arka_ucu": [
+   "flit-core",
+   "hatchling",
+   "poetry-core",
+   "pathspec",
+   "trove-classifiers"
+  ]
+ },
+ "urune_giren_kilitsiz": {
+  "aciklama": "S-C1.3 (temiz-oda provası 04-12): bugünkü base-deps'te derleme makinesinde kurulu oldukları için bulunan, kurtarma kilidinde olmayan paketler → build kilidinde (temiz makine AYNI ürünü üretsin). Y3 deps yayınında spec excludes ile üründen çıkarılması önerilir (o gün kilitten de düşer).",
+  "yt-dlp": "ultralytics'in isteğe bağlı YouTube akışı `import yt_dlp` → PyInstaller yt_dlp'yi PYZ'ye, onun içe aktardığı curl_cffi'yi (_wrapper.pyd + dist-info) dosya olarak ekler",
+  "aiohttp": "fsspec http / sentry entegrasyonu isteğe bağlı içe aktarır → aiohttp + frozenlist + aiosignal + aiohappyeyeballs (.pyd'ler dosya olarak)",
+  "tornado": "matplotlib webagg / sentry entegrasyonu isteğe bağlı içe aktarır → tornado/speedups.pyd"
  }
 }

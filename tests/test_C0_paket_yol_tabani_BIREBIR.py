@@ -234,3 +234,18 @@ def test_KRITIK_istege_bagli_desenler_SABIT_ve_GEREKCELI(taban):
     assert set(taban["istege_bagli_gerekce"]) == set(taban["istege_bagli_desenler"])
     assert all(len(g) > 40 for g in taban["istege_bagli_gerekce"].values())
     assert taban["izin_listesi"] == [], "Y1'de ad değişimi yok — izin listesi Y2 (C aşaması) ile dolar"
+
+
+def test_C1_REQUESTED_kurulum_isareti_SAYILMAZ_ama_dist_info_SAYILIR(pyt):
+    """S-C1.4: `pip install --no-deps -r <kilit>` her pakete REQUESTED yazar (temiz-oda provası 61 fark) — fark değil; METADATA düşerse KIRMIZI."""
+    eski = ["a/x-1.0.dist-info/METADATA", "a/y-2.0.dist-info/METADATA", "a/y-2.0.dist-info/REQUESTED"]
+    yeni = ["a/x-1.0.dist-info/METADATA", "a/x-1.0.dist-info/REQUESTED", "a/y-2.0.dist-info/METADATA"]
+    assert pyt.karsilastir(eski, yeni, [], []) == {"eksik": [], "fazla": []}
+    assert pyt.karsilastir(eski, yeni[:1] + ["a/y-2.0.dist-info/REQUESTED"], [], []) == {
+        "eksik": ["a/y-2.0.dist-info/METADATA"],
+        "fazla": [],
+    }
+    assert pyt.karsilastir([], ["a/REQUESTED.txt", "a/x.dist-info/REQUESTED.bak"], [], [])["fazla"] == [
+        "a/REQUESTED.txt",
+        "a/x.dist-info/REQUESTED.bak",
+    ]

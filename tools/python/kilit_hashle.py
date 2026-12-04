@@ -33,7 +33,12 @@ TORCH_DIZINI = "https://download.pytorch.org/whl/cpu"
 KILITLER = ("lock", "test", "dev", "build")
 DEV_KOKLER = ("pre-commit", "mypy", "ruff")
 BUILD_KOKLER = ("cython", "setuptools", "wheel")
-ZORUNLU = {"build": ("cython", "setuptools"), "dev": ("pre-commit",)}
+#: S-C1.3 (temiz-oda provası, 04-12): bugünkü ÜRÜNE (base-deps) derleme makinesinde kurulu oldukları için giren, kurtarma kilidinde OLMAYAN
+#: paketler — PyInstaller isteğe bağlı içe aktarmaları toplar: ultralytics → yt_dlp → curl_cffi · fsspec / sentry → aiohttp (+ frozenlist …)
+#: · matplotlib / sentry → tornado. Kilitlenmezlerse temiz makinenin derlemesi FARKLI ürün çıkarır (paket yol tabanı 15 fark). Üründen
+#: çıkarılmaları (spec `excludes`) ürün değişikliğidir → Y3 deps yayınına öneri; o gün buradan da düşer.
+URUN_KOKLERI = ("yt-dlp", "aiohttp", "tornado")
+ZORUNLU = {"build": ("cython", "setuptools", *URUN_KOKLERI), "dev": ("pre-commit",)}
 _PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9_.\-]*)\s*==\s*([^\s;#\\]+)")
 _HASH = re.compile(r"--hash=sha256:([0-9a-f]{64})\b")
 _ORTAM = {
@@ -145,7 +150,7 @@ def gruplar(y: dict[str, Path], kurulu: dict[str, tuple[str, list[str]]]) -> dic
     alinan = set(lock)
     out = {"lock": lock}
     dev_kok = [k for k in DEV_KOKLER if k in kurulu]
-    for grup, kokler in (("test", list(kok_test)), ("dev", dev_kok), ("build", list(BUILD_KOKLER))):
+    for grup, kokler in (("test", list(kok_test)), ("dev", dev_kok), ("build", [*BUILD_KOKLER, *URUN_KOKLERI])):
         k = kapanis(kokler, kurulu)
         out[grup] = {n: (n, v) for n, v in sorted(k.items()) if n not in alinan}
         alinan |= set(out[grup])
@@ -154,16 +159,19 @@ def gruplar(y: dict[str, Path], kurulu: dict[str, tuple[str, list[str]]]) -> dic
 
 def tekerlek_esle(dizin: Path) -> dict[tuple[str, str], list[Path]]:
     """Dizindeki tekerlek + kaynak paketler → {(normal ad, sürüm): [dosya …]}."""
-    from packaging.utils import parse_sdist_filename, parse_wheel_filename
+    from packaging.utils import InvalidSdistFilename, InvalidWheelFilename, parse_sdist_filename, parse_wheel_filename
 
     out: dict[tuple[str, str], list[Path]] = {}
     for p in sorted(dizin.iterdir()):
-        if p.name.endswith(".whl"):
-            n, v, _b, _t = parse_wheel_filename(p.name)
-        elif p.name.endswith((".tar.gz", ".zip")):
-            n, v = parse_sdist_filename(p.name)
-        else:
-            continue
+        try:
+            if p.name.endswith(".whl"):
+                n, v, _b, _t = parse_wheel_filename(p.name)
+            elif p.name.endswith((".tar.gz", ".zip")):
+                n, v = parse_sdist_filename(p.name)
+            else:
+                continue
+        except (InvalidSdistFilename, InvalidWheelFilename):
+            continue  # paket olmayan dosya (ör. aynı önbellekteki python-3.10.2-embed-amd64.zip) — kilide girmez
         out.setdefault((ad(str(n)), str(v)), []).append(p)
     return out
 
@@ -270,7 +278,9 @@ def denetle(kok: Path) -> list[str]:
     for grup, zorunlu in ZORUNLU.items():
         for n in zorunlu:
             if n not in kilit[grup]:
-                hatalar.append(f"{grup}: {n} ZORUNLU (compile_pyd kod koruması / sır kapısı) ama kilitte yok")
+                hatalar.append(
+                    f"{grup}: {n} ZORUNLU (compile_pyd kod koruması / sır kapısı / ürüne giren paket S-C1.3) ama kilitte yok"
+                )
     hatalar.extend(surum_denetle(y))
     hatalar.extend(pypi_disi_denetle(y, kilit))
     return hatalar
