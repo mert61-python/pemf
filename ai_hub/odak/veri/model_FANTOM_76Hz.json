@@ -2,6 +2,7 @@
  "kip": "FANTOM",
  "ozellik_ad": [
   "tumor_x",
+  "tumor_y",
   "tumor_z",
   "fantom_x",
   "fantom_z",
@@ -11,11 +12,11 @@
  ],
  "yerel_alan": "M (3×7, CST ekseni, kalibrasyonlu) + M / doz",
  "cikti": "doz başına genlik a / D",
- "sinir": 13.103237228042476,
- "n_egitim": 19817,
+ "sinir": 13.111549387420602,
+ "n_egitim": 29773,
  "kalibrasyon_kimligi": "5a248f7d6cc34afb@76Hz",
  "f16": true,
  "frek_hz": 76.0,
- "kaynak": "DENETIM/odak/model/a4_disa_aktar.py · veri veri_odm_td_f76 · A3 kazananı KNN k=1 + yerel alan",
- "onnx_sklearn_esit_oran": 0.999
+ "kaynak": "DENETIM/odak/fk1_model/a4_disa_aktar.py · FK1 gerçek fantom (128,3×73,4×30, tümör yüksekliği 10–32 mm öznitelik) · veri veri_fk1_td_f76 · A3 kazananı KNN k=1 + yerel alan",
+ "onnx_sklearn_esit_oran": 0.9995
 }
