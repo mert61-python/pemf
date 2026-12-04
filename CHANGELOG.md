@@ -57,10 +57,18 @@
   klasörüne ya da USB belleğe kaydedilir; "Kaydettim" artık kodun rastgele bir grubu sorularak doğrulanır. Makine dışı yedek hedefi
   ilk kurulumda sorulur ve hedef kurulana dek görünür kartta hatırlatılır. Kurtarma aracı "uygulama önce açıldı" durumunu kendisi
   toparlar (`--ilk-acilis`) ve kod artık komut satırına yazdırılmaz (sorulduğunda gizli girilir).
-- **Kontrol: her bobin kendi ayarıyla başlar (düzeltme).** Kontrol sekmesinde "Başlat" artık her bobini kendi kartındaki frekans /
-  duty / faz ile sürer ve hepsini aynı anda başlatır; eskiden bobin kartlarına farklı değer girilse de bütün bobinlere aynı toplu
-  değer gidiyordu. Üstteki toplu değerler bütün bobin kartlarına yazılır. Seans sürerken ⚡ Sürüş Kipi değiştirilemez (yeni kip için
-  seansı durdurup yeniden başlatın).
+- **Kontrol: iki Başlat düğmesi — toplu ya da her bobin kendi ayarıyla (düzeltme).** Eskiden bobin kartlarına farklı değer
+  girilse de bütün bobinlere aynı toplu değer gidiyordu. Artık Kontrol sekmesinde iki düğme var: **▶ Toplu Başlat** seçili
+  bobinlerin hepsini üst satırdaki frekans / duty / faz / süreyle başlatır (bobin kartları okunmaz); **🎛 Bobin Ayarlarıyla
+  Başlat** her bobini kendi kartındaki frekans / duty / faz / süreyle başlatır — hepsi aynı anda başlar, süresi dolan bobin
+  kendiliğinden durur, ötekiler sürer, seans en uzun bobinle biter. "Parametreleri Uygula" seansı başlatan düğmenin değerlerini
+  kullanır. Seans kartı, seans ayrıntısı ve PDF raporu seansın hangi düğmeyle başlatıldığını ve bobin ayarlarının aralığını yazar;
+  seans geçmişi listesinde her seansın yanında "Toplu" / "Bobin ayarlı" / "AI Pro" / "Otomatik" rozeti. Durdur ve ACİL DURDUR her
+  durumda bütün bobinleri hemen keser.
+- **Seans sürerken ⚡ Sürüş Kipi değiştirilemez** (yeni kip için seansı durdurup yeniden başlatın) — başka bir telefondan ya da
+  tarayıcıdan da: cihaz isteği reddeder ve nedenini söyler. Kontrol'deki canlı alan haritası seçili sürüş kipine göre çizilir; tek
+  yönlü sürülen bobinler için kalibrasyonda tek yönlü duty eğrisi yoksa harita çizilmez ve kart ne yapılacağını söyler (yanlış
+  harita gösterilmez).
 - **AI Pro: sürüş amacı seçilir.** Onay ekranında "Sürüş amacı": **Odaklı** (varsayılan; önceki davranış) ya da **Hedefte en yüksek
   alan**. İkincisinde yön yalnız hedefteki alanı en büyük yapacak biçimde seçilir, çevre gözetilmez — çevre de güçlü alan alır ve
   bobinler daha çok ısınır. Onay ekranı iki seçeneğin hedef / çevre değerlerini yan yana gösterir.
@@ -81,7 +89,8 @@
 
 **Telefon 2.4.0:** klinik ağında (internetsiz PEMF etkin noktası dahil) kodla eşleştirme doğrudan bağlı cihazla yapılır;
 eşleştirilmemiş telefonda rehber açılışta kendiliğinden açılır; bilgisayardaki 2.4.0 ile gelen ekran değişiklikleri (eşleşmiş
-cihazlar, silme kuralı, kabin kalibrasyonunu taşıma, Kontrol'de bobin başına başlatma, AI Pro onay ekranında sürüş amacı)
+cihazlar, silme kuralı, kabin kalibrasyonunu taşıma, Kontrol'deki iki Başlat düğmesi ve geçmişteki başlatma rozeti, AI Pro onay
+ekranında sürüş amacı)
 telefonda da.
 
 **Sahibe (teknik):** `/api/auth/token` artık yalnız cihazın kendisine (loopback) anahtar verir; klinik ağı eşleştirme anahtarı ister
