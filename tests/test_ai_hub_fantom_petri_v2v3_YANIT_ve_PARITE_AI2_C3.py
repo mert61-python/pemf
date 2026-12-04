@@ -42,11 +42,8 @@ def onbellek():
     """Router'ın KENDİ yükleyicileriyle (v3 / v2) gerçek önbellek — gömülü uç ve servis aynı nesneleri kullanır."""
     from golden.eser import atla, eser_var_mi
 
-    yollar = (
-        "ai_hub/inference_em_fantom/BiLSTM_XXL_Raw.onnx",
-        "ai_hub/inference_em_petri/BaggingRegressor.onnx",
-        "ai_hub/inference_petri_dish/yolo11m-seg.onnx",
-    )
+    # Y369: EM doz modelleri silindi — fantom klasik CV (ağırlıksız), petri yalnız YOLO ister.
+    yollar = ("ai_hub/inference_petri_dish/yolo11m-seg.onnx",)
     if not eser_var_mi(*yollar):
         atla(f"fantom / petri ağırlıkları ürün çözücüsünde yok {list(yollar)}")
     capraz.paket_yoksa_atla("ultralytics")
@@ -89,7 +86,8 @@ def test_KRITIK_fantom_ESKI_alanlar_KORUNUR_YENI_alanlar_EKLENIR(gomulu):
     assert _YENI_ORTAK | {"reliable", "layout"} <= set(j), sorted((_YENI_ORTAK | {"reliable"}) - set(j))
     assert j["n_tumor"] == 5 and [t["tumor_id"] for t in j["tumor_regions"]] == ["T1", "T2", "T3", "T4", "T5"]
     for t in j["tumor_regions"]:
-        assert len(t["centroid_cabin_mm"]) == 3 and len(t["D"]) == 7 and t["E_cancer"] is not None
+        # Y369: D / E artık HESAPLANMAZ (eski istemci için alan durur, boş / None).
+        assert len(t["centroid_cabin_mm"]) == 3 and t["D"] == [] and t["E_cancer"] is None
     assert j["reliable"] is True and j["pemf_valid"] is True and j["pemf_source"] == "cst_phantom_box"
     k = j["pemf_kapisi"]
     assert k["surulebilir"] is True and k["nedenler"] == []

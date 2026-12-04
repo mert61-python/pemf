@@ -28,7 +28,6 @@ import pytest
 
 KAHIN = Path(__file__).resolve().parent / "kahin" / "hoca_cv_2026_10"
 _YOLO = "ai_hub/inference_petri_dish/yolo11m-seg.onnx"
-_EM = "ai_hub/inference_em_petri/BaggingRegressor.onnx"
 #: 24'lük plaka kuyucuk aralığı (SBS/ANSI; hocanın PLATE_SPECS) — test kendi sabitini taşır, mutasyon hedefinden OKUMAZ.
 _ARALIK_MM = 19.3
 _KIMLIK = [f"{r}{c}" for r in "ABCD" for c in range(1, 7)]
@@ -60,8 +59,8 @@ def petri_v2():
     capraz.paket_yoksa_atla("ultralytics")
     from golden.eser import atla, eser_var_mi
 
-    if not eser_var_mi(_YOLO, _EM):
-        atla(f"petri ağırlıkları ürün çözücüsünde yok ({_YOLO}, {_EM})")
+    if not eser_var_mi(_YOLO):  # Y369: EM doz modeli (BaggingRegressor) silindi — yalnız YOLO
+        atla(f"petri ağırlığı ürün çözücüsünde yok ({_YOLO})")
     from utils.model_downloader import download_model_sync
 
     from ai_hub.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
@@ -141,7 +140,7 @@ def test_KRITIK_tekil_kap_fotografi_PLAKA_kipinde_REDDEDILIR_TEKIL_kipte_KABUL(p
     r, _ = petri_v2.process_image(img)
     assert r.error == pl.PETRI_REJECT and not r.success and r.wells == []
     tekil = PetriCvPipeline(petri_v2.cfg, plate_type=0, yolo_model_path=petri_v2.yolo.model_path, yolo_device="cpu")
-    tekil.yolo, tekil._predictor = petri_v2.yolo, petri_v2._predictor
+    tekil.yolo = petri_v2.yolo
     r0, _ = tekil.process_image(img)
     assert r0.success and r0.n_wells == 8 and r0.plausibility.get("kip") != "plaka", (r0.error, r0.n_wells)
     assert [w.well_id for w in r0.wells] == [f"W{i}" for i in range(1, 9)]
