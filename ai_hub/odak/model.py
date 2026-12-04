@@ -14,7 +14,7 @@ import os
 
 import numpy as np
 
-from ai_hub.odak.alan import TEMEL_FREKANS, VERI_DIZINI, model_katmani_yolu
+from ai_hub.odak.alan import CIFT_YONLU_MASKE, TEMEL_FREKANS, VERI_DIZINI, model_katmani_yolu
 
 KIPLER = ("TUM_PETRI", "KUYUCUK", "FANTOM", "KEDI_TV", "KEDI_ORGAN")
 #: Yerel alanın alındığı nokta (eğitimdeki `FizikOzellik._X` ile AYNI): kip → (temel öznitelik adlarından konum kuralı)
@@ -35,27 +35,31 @@ def yerel_nokta(kip: str, oz: dict, taban_y: float) -> np.ndarray:
     return np.array([oz["organ_x"], oz["organ_y"], oz["organ_z"]])
 
 
-def model_koku(kip: str, f_hz: float | None = None) -> str:
-    """ODK8: dosya kökü — temel frekansta (100 Hz) `model_<KIP>` (eskisiyle aynı), diğerlerinde `model_<KIP>_<f>Hz`."""
+def model_koku(kip: str, f_hz: float | None = None, tek: bool = False) -> str:
+    """ODK8: dosya kökü — temel frekansta (100 Hz) `model_<KIP>` (eskisiyle aynı), diğerlerinde `model_<KIP>_<f>Hz`. TY2: tek yönlü sürüş
+    kipinin modelleri AYRI dosyalar `model_<KIP>_tek[_<f>Hz]` (çift yönlü adlar değişmez)."""
+    kok = f"model_{kip}_tek" if tek else f"model_{kip}"
     if f_hz is None or abs(float(f_hz) - TEMEL_FREKANS) < 1e-9:
-        return f"model_{kip}"
-    return f"model_{kip}_{float(f_hz):g}Hz"
+        return kok
+    return f"{kok}_{float(f_hz):g}Hz"
 
 
 class OdakModeli:
     """Bir kipin ONNX KNN'i + üst verisi (`model_<KIP>.onnx` + `model_<KIP>.json`). Y282: `dizin` verilmezse üst veri depodaki
     `VERI_DIZINI`den, ONNX AI MODEL KATMANINDAN (`alan.model_katmani_yolu`; yoksa FileNotFoundError → ODAK engeli `modelYok`)."""
 
-    def __init__(self, kip: str, dizin: str | None = None, f_hz: float | None = None):
+    def __init__(self, kip: str, dizin: str | None = None, f_hz: float | None = None, tek: bool = False):
         if kip not in KIPLER:
             raise ValueError(kip)
         self.kip = kip
-        kok = model_koku(kip, f_hz)
+        kok = model_koku(kip, f_hz, tek)
         with open(os.path.join(dizin or VERI_DIZINI, f"{kok}.json"), encoding="utf-8") as fh:
             self.meta = json.load(fh)
         self.ozellik_ad = list(self.meta["ozellik_ad"])
         self.kalibrasyon_kimligi = str(self.meta["kalibrasyon_kimligi"])
         self.sinir = float(self.meta["sinir"])
+        # TY2: modelin eğitildiği sürüş kipi (eski / çift yönlü üst veride alan yok → çift yönlü); `oneri` sürüşteki kiple eşleştirir
+        self.kip_maskesi = int(self.meta.get("kip_maskesi", CIFT_YONLU_MASKE))
         self._yol = os.path.join(dizin, f"{kok}.onnx") if dizin else model_katmani_yolu(f"{kok}.onnx")
         self._oturum = None
 
@@ -82,5 +86,5 @@ class OdakModeli:
 
 
 @functools.lru_cache(maxsize=8)
-def model_al(kip: str, dizin: str | None = None, f_hz: float | None = None) -> OdakModeli:
-    return OdakModeli(kip, dizin, f_hz)
+def model_al(kip: str, dizin: str | None = None, f_hz: float | None = None, tek: bool = False) -> OdakModeli:
+    return OdakModeli(kip, dizin, f_hz, tek)

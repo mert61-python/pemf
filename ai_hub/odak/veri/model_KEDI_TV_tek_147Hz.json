@@ -1,0 +1,21 @@
+{
+ "kip": "KEDI_TV",
+ "surus_kipi": "tek_yonlu",
+ "kip_maskesi": 127,
+ "ozellik_ad": [
+  "kedi_x",
+  "kedi_z",
+  "sin2t",
+  "cos2t",
+  "doz_mT"
+ ],
+ "yerel_alan": "M (3×7, CST ekseni, kalibrasyonlu) + M / doz",
+ "cikti": "doz başına genlik a / D (işaret − = yarım periyot)",
+ "sinir": 17.20280184498689,
+ "n_egitim": 6693,
+ "kalibrasyon_kimligi": "e6b815a94577cfd7@147Hz",
+ "f16": true,
+ "frek_hz": 147.0,
+ "onnx_sklearn_esit_oran": 0.999407231772377,
+ "kaynak": "DENETIM/odak/tek_yonlu/ty1/ty_model.py · TY1 (istem 85) · KNN k=1 + yerel alan · TEK YÖNLÜ (0x7F) · TY2 üst veri: ürün tek yönlü kimliği (TY1 kimlik_ty e745644b5ea0a0c3)"
+}
