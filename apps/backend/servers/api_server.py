@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.gzip import GZipMiddleware
 from utils import (
+    bobin_ayarlari,  # KT1b (Y402): seansın bobin başına ayar kaydı (geçmiş / PDF ile tek biçim)
     ceviri,
     estop_mandali,  # D1.81 · Y4: acil durdurma mandalı + sürüş nesli
 )
@@ -2514,6 +2515,9 @@ class BobinParametresi(BaseModel):
     frequency: float
     duty: float
     phase: float = 0.0
+    # KT1b (istem 89 · Y402, sahip: "bobin kartındaki süre başlatta neden uygulanmıyor, uygulansın"): bobinin KENDİ süresi
+    # (dk). Verilmezse seansın / gövdenin süresi. Bobin kendi süresi dolunca durur (`HardwareController._coil_deadline`).
+    duration_minutes: int | None = Field(default=None, ge=1)
 
 
 class SessionStartPayload(BaseModel):
@@ -2549,6 +2553,9 @@ class SessionStartPayload(BaseModel):
     # satır bobin SÜRMEZ (kapsamı `coil_ids` belirler). Seans satırının frekans / duty / fazı "Toplu Uygulama" değeridir;
     # bobinin gerçek değeri koşu kaydına (`session_coil_runs`) yazılır.
     bobin_parametreleri: list[BobinParametresi] = Field(default_factory=list, max_length=8)
+    # KT1b (Y402): Kontrol sekmesinin hangi düğmesiyle başlatıldı — "toplu" (Toplu Başlat: üst satır) · "bobin" (Bobin
+    # Ayarlarıyla Başlat: kartlar) · "" (Otomatik / eski istemci). Seans kaydına, `/session/active`e ve geçmiş / PDF'e gider.
+    baslatma_turu: str = Field(default="", pattern=r"^(|toplu|bobin)$")
 
 
 # ⚠️ `duration` NEGATIF OLAMAZ (kampanya bulgusu S03, 2026-08-14). Eskiden dogrulama YOKTU:
@@ -3972,6 +3979,7 @@ async def control_batch_coils(payload: BatchCoilPayload):
     _b_uyg: dict = {}
     _b_bobin_ham: dict = {}  # KT1 (Y395): bobin → (frekans, duty %, faz) isteği
     _b_bobin_uyg: dict = {}  # KT1: bobin → GİDEN (normalize) değer
+    _b_bobin_sure_s: dict = {}  # KT1b (Y402): bobin → KENDİ süresi (sn; kalan süre, şimdiden itibaren)
     if payload.start:  # D1.95: taşan girdi HİÇBİR bobin sürülmeden 422 · D1.99: kayıt GİDEN değeri yazar
         _b_uyg = _surus_parametrelerini_dogrula_422(
             payload.freq,
@@ -3981,10 +3989,12 @@ async def control_batch_coils(payload: BatchCoilPayload):
             payload.duration,
         )
         for _bp in payload.bobin_parametreleri:
+            _bp_s = payload.duration if _bp.duration_minutes is None else int(_bp.duration_minutes) * 60
             _b_bobin_uyg[_bp.coil_id] = _surus_parametrelerini_dogrula_422(
-                _bp.frequency, _bp.duty, _bp.phase, _duration_seconds_to_stm_minutes(payload.duration), payload.duration
+                _bp.frequency, _bp.duty, _bp.phase, _duration_seconds_to_stm_minutes(_bp_s), _bp_s
             )
             _b_bobin_ham[_bp.coil_id] = (_bp.frequency, _bp.duty, _bp.phase)
+            _b_bobin_sure_s[_bp.coil_id] = _bp_s
 
     results = []
     # Audit P3: coil_ids'i max 8 BENZERSİZE sınırla — {coil_ids:[6]*5000} her ID için sıralı
@@ -4001,11 +4011,12 @@ async def control_batch_coils(payload: BatchCoilPayload):
         command_id = _komut_kimligi("react_batch", coil_id)  # D1.E10
         # KT1 (Y395): bobinin KENDİ değeri (listede yoksa ya da STOP'ta gövdenin değeri).
         _bf, _bd, _bph = _b_bobin_ham.get(coil_id, (payload.freq, payload.duty, payload.phase))
+        _b_sure_s = _b_bobin_sure_s.get(coil_id, payload.duration)  # KT1b: bobinin KENDİ süresi (yoksa gövdeninki)
         if coil_id in STM_COIL_IDS:
             if not state.hardware:
                 results.append({"coilId": coil_id, "status": "stm_unavailable"})
                 continue
-            stm_duration_min = _duration_seconds_to_stm_minutes(payload.duration)
+            stm_duration_min = _duration_seconds_to_stm_minutes(_b_sure_s)
             _b_stm_sonuc = state.hardware.update_coil(
                 coil_id,
                 _bf,
@@ -4017,7 +4028,7 @@ async def control_batch_coils(payload: BatchCoilPayload):
                 # donusumu YUKARI yuvarlanir (30 sn → 1 dk = 2x fazla tedavi). Firmware icin bu dogru
                 # (yarida kesmez); ama yazilim deadline'i monotonik SANIYE tuttugundan gercek sureyi
                 # tam uygulayabilir → hassas saniyeyi de gecir. Firmware 1 dk'lik yedek kapak kalir.
-                duration_seconds=payload.duration,
+                duration_seconds=_b_sure_s,
             )
             # Asama-2: per-bobin run logging.
             # [4.5]: kosu kaydi + satir durumu update_coil'in donusune bagli (tekil yolla ayni) —
@@ -4058,7 +4069,7 @@ async def control_batch_coils(payload: BatchCoilPayload):
                 "phase": _bph,
                 # Tek-bobin yoluyla AYNI kapak (bkz. _esp_duration_seconds). Batch'i atlamak, bu
                 # deponun bir kez yandigi "kismi duzeltme" desenini tekrarlamak olurdu.
-                "duration": _esp_duration_seconds(payload.duration),
+                "duration": _esp_duration_seconds(_b_sure_s),
             }
         else:
             _b_esp_freq = payload.freq
@@ -4169,11 +4180,15 @@ async def start_session(payload: SessionStartPayload, request: Request):
     # KT1 (Y395): bobin başına değer → (ham istek, GİDEN normalize değer). Aynı 422 kapısı, seans KURULMADAN.
     _bobin_ham: dict = {}
     _bobin_uyg: dict = {}
+    # KT1b (istem 89 · Y402): bobinin KENDİ süresi (dk) — "Bobin Ayarlarıyla Başlat". İstenen seans süresi AŞAĞIDA en uzun
+    # bobine göre değişebileceği için listede olmayan bobinin süresi İSTEĞİN değeridir (sonradan hesaplanan değil).
+    _bobin_dk: dict = {}
+    _istenen_dk = payload.duration_minutes
     for _bp in payload.bobin_parametreleri:
-        _bobin_uyg[_bp.coil_id] = _surus_parametrelerini_dogrula_422(
-            _bp.frequency, _bp.duty, _bp.phase, payload.duration_minutes
-        )
+        _bp_dk = _istenen_dk if _bp.duration_minutes is None else int(_bp.duration_minutes)
+        _bobin_uyg[_bp.coil_id] = _surus_parametrelerini_dogrula_422(_bp.frequency, _bp.duty, _bp.phase, _bp_dk)
         _bobin_ham[_bp.coil_id] = (_bp.frequency, _bp.duty, _bp.phase)
+        _bobin_dk[_bp.coil_id] = _bp_dk
 
     def _bobin_degeri(coil_id: int):
         """Bobinin (frekans, duty %, faz) isteği ve giden değeri — listede yoksa seans değeri."""
@@ -4181,6 +4196,10 @@ async def start_session(payload: SessionStartPayload, request: Request):
             _bobin_ham.get(coil_id, (payload.frequency, payload.duty, payload.phase)),
             _bobin_uyg.get(coil_id, _s_uyg),
         )
+
+    def _bobin_suresi(coil_id: int) -> int:
+        """KT1b: bobinin süresi (dk) — listede yoksa istenen seans süresi."""
+        return _bobin_dk.get(coil_id, _istenen_dk)
 
     # Derinlemesine savunma (Pydantic max_length=8 sinirda zaten reddeder): tekrarlari at ve
     # gecerli bobin araligina (1-8) filtrele → /api/coil/batch'teki `_seen[:8]` deseniyle ayni.
@@ -4213,6 +4232,11 @@ async def start_session(payload: SessionStartPayload, request: Request):
         coil_ids = [c for c in coil_ids if c not in ESP_COIL_IDS]
     if stm_coils and not state.hardware:
         raise HTTPException(status_code=503, detail=ceviri.t("donanim.hata.stmHazirDegil"))
+    # ⚠️ KT1b (Y402): bobin başına süre verildiyse seans EN UZUN bobin bitince biter — süre bekçisi, kayıt, canlı kart ve
+    # `/session/active` bu değeri okur. Her bobin KENDİ süresinde durur (`update_coil` bobin başına son tarih kurar), ötekiler
+    # sürer; Durdur / ACİL DURDUR hepsini anında keser (yollar DEĞİŞMEDİ). Kapsam `coil_ids` (listedeki fazla satır sayılmaz).
+    if _bobin_dk:
+        payload.duration_minutes = max((_bobin_suresi(c) for c in coil_ids), default=_istenen_dk)
 
     # ⚠️ SAHTE "BAŞARILI" SEANS KAPISI (sahip bildirimi 2026-09-12) ────────────────────
     # "bobinler komut almicak bildirimi gelmesine ... rağmen seans başlatınca gerçekten
@@ -4330,6 +4354,9 @@ async def start_session(payload: SessionStartPayload, request: Request):
                 # D1.80 (B-5.1): seansın TÜRÜ — `mode` serbest metindir ve YETKİ VERMEZ ("AI…" önekli elle seans
                 # `/frame`'i AÇMAZ). D1.81: niyet nesli (bu seansın sürüşleri ona bağlı).
                 "tur": "manuel",
+                # KT1b (Y402): Kontrol'ün hangi Başlat düğmesi ("toplu" / "bobin" / "") — seans kartı ve "Parametreleri
+                # Uygula"nın kaynağı (`/session/active` bu sözlüğü döndürür).
+                "baslatma_turu": payload.baslatma_turu,
                 "surus_nesli": _niyet_nesli,
                 # 1-C inceleme i1-F5: başlatma UÇUŞTA — bu seansın bobinine gelen STOP nesli artırır; sürüş sonrası
                 # denetimde `_session_lock` altında iner (bkz. `_ucustaki_baslatmayi_gecersiz_kil`).
@@ -4478,6 +4505,29 @@ async def start_session(payload: SessionStartPayload, request: Request):
                     db.set_session_parameter(_sid, "audit_ref", str(_ref), "")
             except Exception:
                 logging.getLogger(__name__).debug("set_session_parameter(audit_ref) hatasi", exc_info=True)
+            # KT1b (Y402 · KT1 S-KT.1): başlatma türü + bobin başına PLANLANAN frekans / duty / faz / süre (karta GİDEN normalize
+            # değer). Seans satırının frekansı toplu değerdir; geçmiş / PDF "bobin başına ayar" satırını buradan kurar. Gerçekte
+            # sürülen değer ve süre koşu kayıtlarındadır (reddedilen bobin koşu kaydı açmaz). Otomatik / eski istemci yazmaz.
+            if payload.baslatma_turu:
+                try:
+                    db.set_session_parameter(_sid, "baslatma_turu", payload.baslatma_turu, "")
+                    db.set_session_parameter(
+                        _sid,
+                        "bobin_ayarlari",
+                        bobin_ayarlari.json_yaz(
+                            {
+                                "coil_id": _c,
+                                "frequency": _bobin_degeri(_c)[1]["freq"],
+                                "duty": _bobin_degeri(_c)[1]["duty_yuzde"],
+                                "phase": _bobin_degeri(_c)[1]["faz"],
+                                "duration_minutes": _bobin_suresi(_c),
+                            }
+                            for _c in coil_ids
+                        ),
+                        "",
+                    )
+                except Exception:
+                    logging.getLogger(__name__).debug("set_session_parameter(bobin_ayarlari) hatasi", exc_info=True)
             return _sid, _pid
 
         sid = None
@@ -4578,7 +4628,6 @@ async def start_session(payload: SessionStartPayload, request: Request):
         from utils.stm32_protocol_limits import normalize_esp_frequency_hz as _sess_nesp
 
         _esp_sess_freq = _sess_nesp(payload.frequency)  # seans değeri (bobin başına değer aşağıda, döngüde)
-        mqtt_duration_seconds = payload.duration_minutes * 60
         # [E1] (denetim 2026-08-24): NACK bekcisi yalniz broker CANLIYKEN baglanir. Broker oluyken NACK
         # gelemez (publish gitmedi) ve `esp_unreachable` (asagida) zaten uyarir; bekci timeout'u cift
         # uyari uretmesin (8. parti bilincli karari: broker-olu yarisi snappy-start + esp_unreachable).
@@ -4594,7 +4643,7 @@ async def start_session(payload: SessionStartPayload, request: Request):
                 "freq": _esp_sess_freq,
                 "duty": _e_d,
                 "phase": _e_ph,
-                "duration": mqtt_duration_seconds,
+                "duration": _bobin_suresi(coil_id) * 60,  # KT1b: bobinin KENDİ süresi (ESP/MQTT saniye)
             }
             # [E1]: 18. parti ack-mimarisi tekil+batch yollarina baglandi ama SEANS yolu DISARIDA
             # kalmisti — termal-kilitli 8266 seans-start'i NACK'lerse (command_error) hayalet kosu kaydi
@@ -4654,7 +4703,9 @@ async def start_session(payload: SessionStartPayload, request: Request):
             with _tek() if callable(_tek) else contextlib.nullcontext():
                 for coil_id in stm_coils:
                     (_f, _d, _ph), _uyg = _bobin_degeri(coil_id)
-                    if state.hardware.update_coil(coil_id, _f, _d, _ph, payload.duration_minutes, start=True):
+                    # KT1b (Y402): bobinin KENDİ süresi → `HardwareController` bobin başına son tarih kurar; süresi dolan bobin
+                    # keep-alive'da tek başına kapatılır (pakette duty 0), ötekiler aynı paketle sürmeye devam eder.
+                    if state.hardware.update_coil(coil_id, _f, _d, _ph, _bobin_suresi(coil_id), start=True):
                         kabul.append(coil_id)
                         kabul_uyg.append(_uyg)
                     else:

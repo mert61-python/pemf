@@ -61,6 +61,9 @@
   ],
   "session": {
    "alan_notu": "düzeltildi (÷5, yaklaşık — tezgâhta 4–5× ölçüldü)",
+   "baslatma_turu": null,
+   "bobin_ayar_araligi": null,
+   "bobin_ayarlari": null,
    "duration_minutes": "SABIT",
    "durdurma_nedeni": null,
    "end_time": "SABIT",
@@ -105,6 +108,9 @@
   "sensor_samples": [],
   "session": {
    "alan_notu": "",
+   "baslatma_turu": null,
+   "bobin_ayar_araligi": null,
+   "bobin_ayarlari": null,
    "duration_minutes": null,
    "durdurma_nedeni": null,
    "end_time": null,

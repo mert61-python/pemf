@@ -116,7 +116,7 @@ describe("D1.98 — ESP bilerek kapalı: slot 8 teyit yorumu, başlatma seçimi,
   it("KRİTİK: Başlat gizli slot 8 için 'Bazı bobinler çevrimdışı' DEMEZ ve seansa 1-7'yi verir", async () => {
     const u = await ekran(false);
     await act(async () => {
-      fireEvent.press(u.getByText("▶ Başlat"));
+      fireEvent.press(u.getByText("▶ Toplu Başlat"));
     });
     expect(alarmlar()).not.toContain("Bazı bobinler çevrimdışı");
     expect(mockStart).toHaveBeenCalledTimes(1);
@@ -131,7 +131,7 @@ describe("D1.98 — ESP bilerek kapalı: slot 8 teyit yorumu, başlatma seçimi,
       });
     }
     await act(async () => {
-      fireEvent.press(u.getByText("▶ Başlat"));
+      fireEvent.press(u.getByText("▶ Toplu Başlat"));
     });
     expect(alarmlar()).toContain("Uyarı");
     expect(mockAlert.mock.calls.find((c) => c[0] === "Uyarı")?.[1]).toBe("En az bir bobin seçin.");

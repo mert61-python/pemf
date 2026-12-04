@@ -98,7 +98,7 @@ describe("D1.82 / Y47 — durdurma düğmeleri istek sürerken kilitlenmez", () 
   it("KRİTİK: /session/start ASKIDAYKEN ana '⏹ Durdur' basılabilir ve STOP istekleri gider", async () => {
     const u = await ekran();
     await act(async () => {
-      fireEvent.press(u.getByText("▶ Başlat"));
+      fireEvent.press(u.getByText("▶ Toplu Başlat"));
     });
     expect(say("/session/start")).toBe(1); // aparat: başlatma uçuşta
     expect(startCoz).not.toBeNull();
@@ -113,7 +113,7 @@ describe("D1.82 / Y47 — durdurma düğmeleri istek sürerken kilitlenmez", () 
   it("KRİTİK: başlatma uçuştayken Durdur verildiyse, başlatma yanıtı 'success' dönünce STOP YENİDEN gider", async () => {
     const u = await ekran();
     await act(async () => {
-      fireEvent.press(u.getByText("▶ Başlat"));
+      fireEvent.press(u.getByText("▶ Toplu Başlat"));
     });
     await act(async () => {
       fireEvent.press(u.getByText("⏹ Durdur"));
@@ -134,7 +134,7 @@ describe("D1.82 / Y47 — durdurma düğmeleri istek sürerken kilitlenmez", () 
     // sunucunun isteği işlemediği anlamına gelmez (geç işlenen START durdurmadan SONRA başlatabilir).
     const u = await ekran();
     await act(async () => {
-      fireEvent.press(u.getByText("▶ Başlat"));
+      fireEvent.press(u.getByText("▶ Toplu Başlat"));
     });
     await act(async () => {
       fireEvent.press(u.getByText("⏹ Durdur"));
@@ -152,7 +152,7 @@ describe("D1.82 / Y47 — durdurma düğmeleri istek sürerken kilitlenmez", () 
   it("KRİTİK: seans kartının '⏹ Durdur'u /session/stop ASKIDAYKEN de basılabilir (ikinci basış yeni istek)", async () => {
     const u = await ekran();
     await act(async () => {
-      fireEvent.press(u.getByText("▶ Başlat"));
+      fireEvent.press(u.getByText("▶ Toplu Başlat"));
     });
     await act(async () => {
       startCoz!({ status: "success", session: { id: 1 } });

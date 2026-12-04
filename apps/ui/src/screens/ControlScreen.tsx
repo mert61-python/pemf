@@ -17,7 +17,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { colors, spacing, typography, rf, rs, layoutMax, touch } from "@/theme/tokens";
-import type { CoilStatus } from "@/types/domain";
+import type { BaslatmaTuru, CoilStatus } from "@/types/domain";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useSessionControl, type BobinParametresi } from "@/hooks/useSessionControl";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
@@ -49,6 +49,8 @@ import { bobinOlcumAlanlari } from "@/utils/kabinSensoru";
 
 // ─── Tab types ────────────────────────────────────────────────────────────────
 type TabKey = "automatic" | "manual" | "aipro";
+/** KT1b (Y402): okunan bobin değeri — süre her zaman dolu (toplu kaynakta üst satırın süresi). */
+type BobinOkumasi = BobinParametresi & { durationMinutes: number };
 
 /**
  * ⚠️ "AI MODU" SEKMESİ KALDIRILDI (sahip kararı 2026-09-12):
@@ -331,9 +333,17 @@ export function ControlScreen() {
    * satırı gönderiyordu. Boş bobin alanı → toplu değer; geçersiz metin → uyarı, null (hiçbir şey gönderilmez). Sınır uyarıları
    * (faz 0–360, süre) TEK uyarıda toplanır. Duty / frekans sınırı EKLENMEZ (Ö.4-Y9): duty tavanını kart uygular (Y20 NACK).
    */
+  /**
+   * KT1b (Y402, sahip 04-12: "2 tane başlat olsun: biri toplu başlat — üstteki frekans / duty / faz / süreye göre toplu
+   * uygulama; 2. başlat alttaki bobin kartlarında yazan değerlere göre aynı anda 7'sini başlatma"): `kaynak` hangi değerlerin
+   * okunacağını SEÇER — "toplu": her bobin üst satırın frekans / duty / faz / SÜRESİYLE (bobin kartları OKUNMAZ) · "bobin":
+   * her bobin KENDİ kartındaki frekans / duty / faz / SÜRESİYLE (KT1 yolu + süre; boş alan → üst satır). Kartta geçersiz ya da
+   * 1 dk'dan kısa süre → uyarı, null (eskiden kart süresi başlatmada hiç uygulanmıyordu, Y399 madde 2 GEÇERSİZ).
+   */
   const bobinDegerleriniOku = (
     ids: number[],
-  ): { p: Record<string, number>; bobinler: BobinParametresi[] } | null => {
+    kaynak: BaslatmaTuru,
+  ): { p: Record<string, number>; bobinler: BobinOkumasi[] } | null => {
     const raw = readParams({
       freq: [masterFreq, 100], duty: [masterDuty, 25], phase: [masterPhase, 0],
     });
@@ -350,25 +360,37 @@ export function ControlScreen() {
       phase: raw.phase,
       duration: parseDurationMin(masterDuration),
     });
-    const bobinler: BobinParametresi[] = [];
+    const bobinler: BobinOkumasi[] = [];
     for (const id of ids) {
-      const pd = panelDegerleriRef.current[id];
+      const pd = kaynak === "bobin" ? panelDegerleriRef.current[id] : undefined;
       const b = pd
         ? readParams({ freq: [pd.freq, p.freq], duty: [pd.duty, p.duty], phase: [pd.phase, p.phase] })
         : { freq: p.freq, duty: p.duty, phase: p.phase };
       if (!b) return null;
+      let dk = p.duration;
+      if (pd) {
+        const ham = readNum(pd.duration, p.duration);
+        dk = ham === null ? 0 : Math.round(sinirla({ duration: ham }).duration);
+        if (dk < 1) {
+          platformAlert(t("kontrol.ekran.gecersizDeger"), t("kontrol.ekran.gecersizDegerGovde", { raw: pd.duration, key: "duration" }));
+          return null;
+        }
+      }
       const s = sinirla({ freq: b.freq, duty: b.duty, phase: b.phase });
-      bobinler.push({ coilId: id, frequency: s.freq, duty: s.duty, phase: s.phase });
+      bobinler.push({ coilId: id, frequency: s.freq, duty: s.duty, phase: s.phase, durationMinutes: dk });
     }
     if (uyarilar.size) platformAlert(t("kontrol.ekran.parametreGuvenligi"), Array.from(uyarilar).join("\n"));
     return { p, bobinler };
   };
 
-  const handleStartManual = async () => {
+  /** KT1b (Y402): iki Başlat düğmesinin ORTAK yolu — seçili bobinler TEK `/session/start` (tek paket, aynı an); seans süresi en
+   *  uzun bobinin süresi (sunucu da aynı kuralı uygular), her bobin kendi süresi dolunca durur. Duty tavanı / E-stop / ölü-adam
+   *  yolu iki düğmede AYNI (kart duty tavanını uygular — Y20 · Y221). */
+  const handleStart = async (tur: BaslatmaTuru) => {
     if (!(await requirePatient())) return;
     const effective = resolveEffectiveCoils();
     if (!effective) return;
-    const okunan = bobinDegerleriniOku(effective);
+    const okunan = bobinDegerleriniOku(effective, tur);
     if (!okunan) return;
     const { p, bobinler: bobinParametreleri } = okunan;
     const ok = await startSession({
@@ -379,13 +401,19 @@ export function ControlScreen() {
       duty: p.duty,
       intensity: 0, // Manuel'de hedef mT yok (parametre-temelli sürüş)
       phase: p.phase,
-      durationMinutes: p.duration,
+      durationMinutes: Math.max(...bobinParametreleri.map((b) => b.durationMinutes)),
       coilIds: effective,
       bobinParametreleri,
+      baslatmaTuru: tur,
       operatorEmail: operatorEmail,
     });
     if (!ok) platformAlert(t("ayarlar.sistemDurumu.hata"), lastError() ?? t("kontrol.ekran.manuelBaslatilamadi"));
   };
+  const handleStartToplu = () => handleStart("toplu");
+  const handleStartBobin = () => handleStart("bobin");
+  /** KT1b: "Parametreleri Uygula"nın kaynağı — seans "Toplu Başlat"la başladıysa üst satır, değilse (bobin kartlarıyla başladı
+   *  ya da seanssız / Otomatik sürüş) bobin kartları (KT1). Düğme altındaki satır bunu söyler. */
+  const uygulaKaynagi: BaslatmaTuru = isActive && treatment?.baslatmaTuru === "toplu" ? "toplu" : "bobin";
 
   /**
    * SEANS ORTASINDA PARAMETRE GÜNCELLE (sahip isteği 2026-09-11).
@@ -410,11 +438,14 @@ export function ControlScreen() {
       platformAlert(t("kontrol.ekran.calisanYok"), t("kontrol.ekran.calisanYokGovde"));
       return;
     }
-    // KT1 (Y395): her çalışan bobin KENDİ panel değeriyle (eskiden toplu satır hepsinin üstüne yazılıyordu).
-    const okunan = bobinDegerleriniOku(calisanlar);
+    // KT1 (Y395): her çalışan bobin KENDİ panel değeriyle (eskiden toplu satır hepsinin üstüne yazılıyordu). KT1b (Y402): seans
+    // "Toplu Başlat"la başladıysa kaynak ÜST SATIR (hepsi aynı değer + süre), değilse bobin kartları (bobin başına süre).
+    const okunan = bobinDegerleriniOku(calisanlar, uygulaKaynagi);
     if (!okunan) return;
     const { p, bobinler } = okunan;
     const degeri = new Map(bobinler.map((b) => [b.coilId, b]));
+    // KT1b · Y5: girilen süre KALAN süredir — her bobin kendi süresi dolunca durur, seans en uzun bobinle biter.
+    const kalanDk = Math.max(...bobinler.map((b) => b.durationMinutes));
 
     const stm = calisanlar.filter((id) => id <= STM_BOBIN_SAYISI);
     const esp = calisanlar.filter((id) => id > STM_BOBIN_SAYISI);
@@ -424,14 +455,14 @@ export function ControlScreen() {
         coil_ids: stm, freq: p.freq, duty: p.duty, phase: p.phase, duration: p.duration * 60, start: true,
         bobin_parametreleri: stm.map((id) => {
           const b = degeri.get(id)!;
-          return { coil_id: id, frequency: b.frequency, duty: b.duty, phase: b.phase };
+          return { coil_id: id, frequency: b.frequency, duty: b.duty, phase: b.phase, duration_minutes: b.durationMinutes };
         }),
       }, null));
     }
     for (const id of esp) {
       const b = degeri.get(id)!;
       istekler.push(apiPost(`/coil/${id}/control`, {
-        freq: b.frequency, duty: b.duty, phase: b.phase, duration: p.duration * 60, start: true,
+        freq: b.frequency, duty: b.duty, phase: b.phase, duration: b.durationMinutes * 60, start: true,
       }, null));
     }
     const sonuclar = await Promise.all(istekler);
@@ -454,14 +485,15 @@ export function ControlScreen() {
     // Kart + doz kaydı. ⚠️ Donanım zaten güncellendi; bu adım başarısız olursa sürüş
     // ETKİLENMEZ, yalnız kart eski frekansı gösterir → operatöre açıkça söylenir.
     // KT1: aynı değeri alan bobinler TEK değişiklik satırı (kayıt bobin grubunu da yazar) — farklı değerler ayrı satırlarda.
-    const gruplar = new Map<string, BobinParametresi[]>();
+    const gruplar = new Map<string, BobinOkumasi[]>();
     for (const b of bobinler) {
-      const anahtar = `${b.frequency}|${b.duty}|${b.phase}`;
+      const anahtar = `${b.frequency}|${b.duty}|${b.phase}|${b.durationMinutes}`;
       gruplar.set(anahtar, [...(gruplar.get(anahtar) ?? []), b]);
     }
     const kayitlar = await Promise.all(Array.from(gruplar.values()).map((g) =>
       apiPost<{ status?: string } | null>("/session/parametre_guncelle", {
-        frequency: g[0].frequency, duty: g[0].duty, phase: g[0].phase, duration_minutes: p.duration,
+        frequency: g[0].frequency, duty: g[0].duty, phase: g[0].phase, duration_minutes: g[0].durationMinutes,
+        seans_kalan_dk: kalanDk, // KT1b: paralel grup istekleri AYNI seans bitişini yazar (en uzun bobin)
         coil_ids: g.map((b) => b.coilId),
       }, null, { silent: true }),
     ));
@@ -470,8 +502,8 @@ export function ControlScreen() {
       platformAlert(
         t("kontrol.ekran.uygulandi"),
         tek
-          ? t("kontrol.ekran.uygulandiGovde", { count: calisanlar.length, freq: tek.frequency, duty: tek.duty, phase: tek.phase, duration: p.duration })
-          : t("kontrol.ekran.uygulandiGovdeBobinBasina", { count: calisanlar.length, duration: p.duration }),
+          ? t("kontrol.ekran.uygulandiGovde", { count: calisanlar.length, freq: tek.frequency, duty: tek.duty, phase: tek.phase, duration: tek.durationMinutes })
+          : t("kontrol.ekran.uygulandiGovdeBobinBasina", { count: calisanlar.length, duration: kalanDk }),
       );
     } else {
       // ⚠️ DONANIM GÜNCELLENDİ ama kayıt tazelenemedi — bu SESSİZ GEÇİLMEZ: üstteki kart
@@ -658,6 +690,8 @@ export function ControlScreen() {
         odakBobinSayisi={wsSeans ? wsSeans.odakBobinSayisi ?? null : null}
         // KT1 (Y395): bobinler farklı frekansta sürülebilir — çip kartın bildirdiği (ACK) çalışan bobin frekanslarından.
         bobinFrekanslari={isActive ? coils.filter((c) => c?.running).map((c) => c.frequencyHz) : null}
+        // KT1b (Y402): hangi Başlat düğmesiyle başladı (Toplu Başlat / Bobin Ayarlarıyla Başlat); bilinmiyorsa satır yok.
+        baslatmaTuru={treatment?.baslatmaTuru ?? null}
         onStop={stopSession}
         onEmergencyStop={emergencyStop}
         loading={sessionStopping}
@@ -779,8 +813,6 @@ export function ControlScreen() {
           {/* Master controls */}
           <View style={styles.masterCard}>
             <Text style={styles.masterTitle}>{t("kontrol.ekran.topluUygulama")}</Text>
-            {/* KT1 (Y395): Başlat'ın NE ile sürdüğünü söyler (Düğme etiketi gerçeği söylesin) — bobin kartları, aynı anda. */}
-            <Text style={styles.hint}>{t("kontrol.ekran.topluBaslatAciklama")}</Text>
             <View style={styles.paramRow}>
               <ParamField label={t("kontrol.panel.frekansHz")} value={masterFreq} onChangeText={setMasterFreq} />
               <ParamField label={t("kontrol.panel.dutyYuzde")} value={masterDuty} onChangeText={setMasterDuty} />
@@ -793,14 +825,30 @@ export function ControlScreen() {
                 aktifken kilitli: koşan sürüşün kipini ortasında değiştirmek doz
                 tanımını bozar. */}
             <SurusKipiSecici coils={coils} stmConnected={isStmConnected} disabled={isActive} />
+            {/* KT1b (Y402): İKİ Başlat — adı, rengi ve ikonu ayrı; altında NE ile sürdüğünü söyleyen satır (Düğme etiketi gerçeği
+                söylesin). İkisi de TEK `/session/start` (tek paket, aynı an); seans kartı hangisiyle başladığını yazar. */}
             <View style={styles.manualBtnRow}>
               <View style={{ flex: 1 }}>
                 <StartButton
-                  label={t("kontrol.panel.baslat")}
-                  onPress={handleStartManual}
+                  label={t("kontrol.ekran.topluBaslat")}
+                  onPress={handleStartToplu}
                   disabled={isActive || loading}
+                  testID="kontrol-toplu-baslat"
                 />
+                <Text style={styles.hint}>{t("kontrol.ekran.topluBaslatIpucu")}</Text>
               </View>
+              <View style={{ flex: 1 }}>
+                <StartButton
+                  label={t("kontrol.ekran.bobinAyarlariylaBaslat")}
+                  onPress={handleStartBobin}
+                  disabled={isActive || loading}
+                  color="#7c3aed"
+                  testID="kontrol-bobin-ayarlariyla-baslat"
+                />
+                <Text style={styles.hint}>{t("kontrol.ekran.bobinAyarlariylaBaslatIpucu")}</Text>
+              </View>
+            </View>
+            <View style={styles.manualBtnRow}>
               {/* PARAMETRE GÜNCELLE — yalnız donanım ÇALIŞIRKEN görünür.
                   ⚠️ Seans kapalıyken göstermek anlamsız (güncellenecek sürüş yok) ve
                   operatörü "başlat" ile karıştırırdı. */}
@@ -812,6 +860,10 @@ export function ControlScreen() {
                     disabled={loading}
                     color="#0ea5e9"
                   />
+                  {/* KT1b (Y402): Uygula'nın KAYNAĞI — seansı başlatan düğmeyle aynı (toplu → üst satır, bobin → kartlar). */}
+                  <Text style={styles.hint} testID="kontrol-uygula-kaynagi">
+                    {uygulaKaynagi === "toplu" ? t("kontrol.ekran.uygulaKaynakToplu") : t("kontrol.ekran.uygulaKaynakBobin")}
+                  </Text>
                 </View>
               )}
               <View style={{ flex: 1 }}>
@@ -873,6 +925,8 @@ export function ControlScreen() {
                 stm32Driven={coil.stm32Driven ?? stmBobiniMi(coil.id)}
                 stmConnected={isStmConnected}
                 disabled={isActive}
+                // KT1b (Y402): "Bobin Ayarlarıyla Başlat" seansında kart girişleri açık — Uygula onları okur (kartın Başlat'ı kilitli).
+                girisAcik={isActive && uygulaKaynagi === "bobin"}
               />
             ))}
           </ResponsiveGrid>
@@ -996,15 +1050,16 @@ function CoilSelector({
 }
 
 function StartButton({
-  label, onPress, disabled, color = "#22c55e",
+  label, onPress, disabled, color = "#22c55e", testID,
 }: {
-  label: string; onPress: () => void; disabled: boolean; color?: string;
+  label: string; onPress: () => void; disabled: boolean; color?: string; testID?: string;
 }) {
   return (
     <TouchableOpacity
       style={[styles.startBtn, { backgroundColor: color }, disabled && styles.startBtnDisabled]}
       onPress={onPress}
       disabled={disabled}
+      testID={testID}
     >
       <Text style={styles.startBtnText} numberOfLines={2}>{label}</Text>
     </TouchableOpacity>

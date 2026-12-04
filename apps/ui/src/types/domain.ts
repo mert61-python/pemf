@@ -145,6 +145,17 @@ export interface ActiveTreatment {
   elapsedSec: number;
   durationSec: number;
   isActive: boolean;
+  /** KT1b (istem 89 · Y402): Kontrol'ün hangi Başlat'ıyla başladı — "toplu" (üst satır) · "bobin" (bobin kartları). Yoksa
+   *  (Otomatik / AI Pro / eski sunucu) seans kartı satırı çizmez; "Parametreleri Uygula" bobin kartlarını uygular. */
+  baslatmaTuru?: BaslatmaTuru | null;
+}
+
+/** KT1b (Y402): Kontrol sekmesinin iki Başlat düğmesi — sunucu `baslatma_turu` değerleri. */
+export type BaslatmaTuru = "toplu" | "bobin";
+
+/** KT1b: sunucu / WS değerini doğrula — tanınmayan değer null (eski sunucu, bozuk veri). */
+export function baslatmaTuruOku(v: unknown): BaslatmaTuru | null {
+  return v === "toplu" || v === "bobin" ? v : null;
 }
 
 export interface TreatmentSession {

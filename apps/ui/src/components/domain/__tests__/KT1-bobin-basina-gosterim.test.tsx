@@ -66,11 +66,11 @@ describe("bobin paneli", () => {
   it("giriş metni (elle ve toplu senkronla) üst ekrana bildirilir", async () => {
     const bildir = jest.fn();
     const u = render(<CoilParameterPanel {...panel} running={false} onDegerler={bildir} />);
-    expect(bildir).toHaveBeenLastCalledWith(3, { freq: "100", duty: "25", phase: "0" });
+    expect(bildir).toHaveBeenLastCalledWith(3, { freq: "100", duty: "25", phase: "0", duration: "20" });
     await act(async () => { fireEvent.changeText(u.getByLabelText(T("kontrol.panel.fazDerece")), "135"); });
-    expect(bildir).toHaveBeenLastCalledWith(3, { freq: "100", duty: "25", phase: "135" });
+    expect(bildir).toHaveBeenLastCalledWith(3, { freq: "100", duty: "25", phase: "135", duration: "20" });
     u.rerender(<CoilParameterPanel {...panel} running={false} onDegerler={bildir} defaultDuty={50} />);
-    expect(bildir).toHaveBeenLastCalledWith(3, { freq: "100", duty: "50", phase: "135" });
+    expect(bildir).toHaveBeenLastCalledWith(3, { freq: "100", duty: "50", phase: "135", duration: "20" });
   });
 });
 

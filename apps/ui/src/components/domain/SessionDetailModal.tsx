@@ -30,6 +30,8 @@ import { apiGet } from "@/services/apiClient";
 import { kayitYogunlugu, olculenAlanOrt } from "@/utils/yogunlukGosterimi";
 import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
 import { hedefEtiketi, modEtiketi, nedenliDurum } from "@/utils/seansDegerEtiketi";
+import { bobinAyarOzeti, type BobinAyarAraligi } from "@/utils/bobinAyarAraligi";
+import { baslatmaTuruOku } from "@/types/domain";
 import { downloadFileWithAuth } from "@/services/dosyaIndir";
 import { serviceConfig } from "@/services/config";
 import { etkinBicimYereli, ondalikMetni } from "@/i18n/dil";
@@ -97,6 +99,10 @@ interface SessionInfo {
   durdurma_nedeni?: string | null;
   /** CH3 · Y152: seansın ölçülen alanı ÷5 düzeltildiyse not (backend `utils/mt_duzeltme.NOT_METNI`); değilse boş. */
   alan_notu?: string;
+  /** KT1b (istem 89 · Y402): Kontrol'ün hangi Başlat'ı ("toplu" / "bobin"); eski / Otomatik / AI Pro kaydında null. */
+  baslatma_turu?: string | null;
+  /** KT1b: bobin başına PLANLANAN frekans / duty / faz / süre aralıkları ([en az, en çok]); yoksa null. */
+  bobin_ayar_araligi?: BobinAyarAraligi | null;
 }
 
 interface CoilRunSummary {
@@ -330,6 +336,7 @@ function SummarySection({ session, adsizAd }: { session: SessionInfo | null; ads
     session.start_time || session.end_time
       ? `${session.start_time || "—"} – ${session.end_time || "—"}`
       : "—";
+  const baslatmaTuru = baslatmaTuruOku(session.baslatma_turu);
   return (
     <View style={styles.section}>
       <Text style={styles.patientName}>{session.patient_name || adsizAd || t("seans.gecmis.bilinmeyenHasta")}</Text>
@@ -344,6 +351,16 @@ function SummarySection({ session, adsizAd }: { session: SessionInfo | null; ads
         <SummaryItem label={t("ai.pro.adim.hedef")} value={hedefEtiketi(t, session.target_condition || "") || "—"} />
         <SummaryItem label={t("seans.detay.operator")} value={session.operator_name || "—"} />
         <SummaryItem label={t("seans.detay.durum")} value={statusEtiketi(session.session_status, session.durdurma_nedeni)} />
+        {/* KT1b (Y402 · KT1 S-KT.1): seans hangi Başlat'la başladı + bobin başına ayar aralıkları (PDF ile aynı kaynak). */}
+        {baslatmaTuru ? (
+          <SummaryItem
+            label={t("seans.detay.baslatma")}
+            value={baslatmaTuru === "toplu" ? t("seans.detay.baslatmaToplu") : t("seans.detay.baslatmaBobin")}
+          />
+        ) : null}
+        {session.bobin_ayar_araligi ? (
+          <SummaryItem label={t("seans.detay.bobinAyari")} value={bobinAyarOzeti(t, session.bobin_ayar_araligi)} />
+        ) : null}
       </View>
       {/* Y207 (S-D5.3): kanıtı 3 açılış boyunca okunamayan seans "süre bilinmiyor" kapanır — süre / doz uydurulmadığı söylenir. */}
       {(session.session_status || "").toLowerCase() === "aborted_duration_unknown" ? (

@@ -10,7 +10,7 @@ import { apiPost, apiGet, platformAlert } from "@/services/apiClient";
 import { emitToast } from "@/services/toastBridge";
 import { performEmergencyStop } from "@/services/emergencyStop";
 import { kritikMetin } from "@/i18n/kritik";
-import type { ActiveTreatment } from "@/types/domain";
+import { baslatmaTuruOku, type ActiveTreatment, type BaslatmaTuru } from "@/types/domain";
 import { useTranslation } from "react-i18next";
 
 /** KT1 (istem 89 · Y395): seansta TEK bobinin frekans (Hz) / duty (%) / faz (°) — Kontrol sekmesinin bobin paneli. */
@@ -19,6 +19,8 @@ export interface BobinParametresi {
   frequency: number;
   duty: number;
   phase: number;
+  /** KT1b (Y402): bobinin KENDİ süresi (dk) — "Bobin Ayarlarıyla Başlat"; yoksa seans süresi. */
+  durationMinutes?: number;
 }
 
 export interface SessionStartParams {
@@ -34,6 +36,8 @@ export interface SessionStartParams {
   coilIds?: number[];
   /** KT1: her bobin KENDİ değeriyle, hepsi TEK pakette başlar (sunucu `bobin_parametreleri`); yoksa hepsi yukarıdaki değerle. */
   bobinParametreleri?: BobinParametresi[];
+  /** KT1b (Y402): Kontrol'ün hangi Başlat'ı ("toplu" / "bobin") — seans kaydına ve seans kartına gider. */
+  baslatmaTuru?: BaslatmaTuru;
   operatorEmail?: string;  // klinik-içi sahiplik — seansı başlatan hekim
 }
 
@@ -79,6 +83,8 @@ interface SessionActiveResponse {
   remaining_sec?: number;
   /** D1.66: seansın DB satır kimliği (gözlem notu O satıra yazılsın). */
   db_session_id?: number | null;
+  /** KT1b (Y402): Kontrol'ün hangi Başlat'ıyla başladı ("toplu" / "bobin"; yoksa boş). */
+  baslatma_turu?: string;
 }
 /** POST /api/session/start|stop + /api/hardware/command ortak yanıt zarfı. */
 interface SessionActionResponse {
@@ -88,6 +94,11 @@ interface SessionActionResponse {
   /** Denetim 2. tur [1.1]: /session/stop, donanım STOP'u DOĞRULANAMAYAN bobinleri listeler
    *  (broker ölü / STM erişilemez). Üst-seviye status "success" kalır — seans kaydı kapandı. */
   hardware_stop_unconfirmed?: number[];
+}
+
+/** KT1b (Y402): mutabakattan öğrenilen başlatma türünü seansa işle — değişmediyse (ya da seans yoksa) AYNI nesne döner. */
+export function turuIsle(prev: ActiveTreatment | null, tur: BaslatmaTuru): ActiveTreatment | null {
+  return prev && prev.baslatmaTuru !== tur ? { ...prev, baslatmaTuru: tur } : prev;
 }
 
 export function useSessionControl(): SessionControlResult {
@@ -181,6 +192,7 @@ export function useSessionControl(): SessionControlResult {
           elapsedSec: elapsed,
           durationSec: totalSec,
           isActive: true,
+          baslatmaTuru: baslatmaTuruOku(sess.baslatma_turu), // KT1b: yeniden açılışta da seans kartı ve Uygula kaynağı
         });
         startTimer(totalSec, elapsed);
       }
@@ -213,6 +225,9 @@ export function useSessionControl(): SessionControlResult {
       if (!sess) return; // bağlantı yok — yerel timer devam etsin
       // Y212 · S-D67.11: benimsenen (WS'ten gelen) seansın DB satırı mutabakattan öğrenilir — gözlem notu o satıra yazılır (D1.66).
       if (sess.is_active && typeof sess.db_session_id === "number") setDbSessionId(sess.db_session_id);
+      // KT1b (Y402): benimsenen seansın başlatma türü (WS taşımaz) mutabakattan öğrenilir — seans kartı + Uygula kaynağı.
+      const tur = baslatmaTuruOku(sess.baslatma_turu);
+      if (sess.is_active && tur) setTreatment((prev) => turuIsle(prev, tur));
       if (!sess.is_active) {
         stopTimer();
         setIsActive(false);
@@ -332,9 +347,12 @@ export function useSessionControl(): SessionControlResult {
           ? {
               bobin_parametreleri: params.bobinParametreleri.map((b) => ({
                 coil_id: b.coilId, frequency: b.frequency, duty: b.duty, phase: b.phase,
+                // KT1b (Y402): bobinin KENDİ süresi — yalnız verildiyse (KT1 gövdesi değişmez).
+                ...(b.durationMinutes !== undefined ? { duration_minutes: b.durationMinutes } : {}),
               })),
             }
           : {}),
+        ...(params.baslatmaTuru ? { baslatma_turu: params.baslatmaTuru } : {}),
         operator_email: params.operatorEmail ?? "",
       }, null, { onHttpError: (_s, detail) => { sunucuGerekce = detail || ""; } });
 
@@ -362,6 +380,7 @@ export function useSessionControl(): SessionControlResult {
           elapsedSec: 0,
           durationSec: totalSec,
           isActive: true,
+          baslatmaTuru: params.baslatmaTuru ?? null, // KT1b: seans kartı "Başlatma: …" + Uygula kaynağı
         });
         startTimer(totalSec);
         return true;

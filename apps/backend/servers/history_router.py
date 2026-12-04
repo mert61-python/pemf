@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 from starlette.background import BackgroundTask
-from utils import ceviri, mt_duzeltme
+from utils import bobin_ayarlari, ceviri, mt_duzeltme
 from utils.akim_olcumu import akim_olcumu_acik
 from utils.kabin_sensoru import kabin_sensoru_kanali_mi
 from utils.path_utils import get_app_data_directory
@@ -694,6 +694,12 @@ def get_session_full_details(session_id: int, db=Depends(get_db)):
             # YS2 a (B1): AI Pro durdurma nedeni (plaka kaydı / plaka doğrulanamadı / hedef kaybı) — kod; gösterim istemcide.
             "durdurma_nedeni": ((raw.get("parameters") or {}).get("durdurma_nedeni") or {}).get("value"),
         }
+        # KT1b (istem 89 · Y402): Kontrol'ün hangi Başlat'ı + bobin başına PLANLANAN ayar ve aralıkları (PDF ile aynı kaynak).
+        # Eski / Otomatik / AI Pro kaydında üçü de None — ekran satırı çizmez, kayıt bozulmadan okunur.
+        _bobin_ayarlari = bobin_ayarlari.oku(raw.get("parameters"))
+        session["baslatma_turu"] = bobin_ayarlari.baslatma_turu(raw.get("parameters"))
+        session["bobin_ayarlari"] = _bobin_ayarlari
+        session["bobin_ayar_araligi"] = bobin_ayarlari.araliklar(_bobin_ayarlari)
 
         summaries = db.get_run_summaries(session_id)
         runs = db.get_session_coil_runs(session_id)

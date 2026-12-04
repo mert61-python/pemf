@@ -128,7 +128,7 @@ describe("BE 3 — ESP / MQTT yüzeyleri (Y230)", () => {
     const u = render(<ControlScreen />);
     await act(async () => {});
     await act(async () => {
-      fireEvent.press(u.getByText("▶ Başlat"));
+      fireEvent.press(u.getByText("▶ Toplu Başlat"));
     });
     const uyari = mockAlert.mock.calls.find((c) => c[0] === "Bağlantı yok");
     expect(uyari).toBeDefined();

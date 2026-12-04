@@ -46,7 +46,7 @@ except ImportError:
 
 from database.treatment_history_db import get_treatment_db
 
-from utils import ceviri
+from utils import bobin_ayarlari, ceviri
 from utils.seans_durum import durum_etiketi, hedef_etiketi, mod_etiketi
 
 # DENETIM P2: rapor sorgulari SABIT limit=1000 kullaniyordu → yogun bir klinikte en yeni 1000
@@ -732,6 +732,22 @@ class PDFReportGenerator:
                 ),
             ],
         ]
+        # KT1b (istem 89 · Y402 · KT1 S-KT.1): "Frekans" satırı seansın TOPLU değeridir; bobinler kendi kartındaki değerle
+        # sürüldüyse rapor bunu söyler — başlatma türü + bobin başına ayar aralıkları (geçmiş ekranıyla aynı kaynak). Eski kayıt
+        # (satırlar yok) bugünkü PDF'le BİREBİR. Frekans satırının hemen ardından (hasta bilgisi ekleri öndeki sırada kalır).
+        _tur = bobin_ayarlari.baslatma_turu(parameters)
+        _aralik = bobin_ayarlari.araliklar(bobin_ayarlari.oku(parameters))
+        _ek = []
+        if _tur:
+            _ek.append(
+                [
+                    ceviri.t("pdf.seans.baslatma"),
+                    ceviri.t("pdf.seans.baslatmaToplu") if _tur == "toplu" else ceviri.t("pdf.seans.baslatmaBobin"),
+                ]
+            )
+        if _aralik:
+            _ek.append([ceviri.t("pdf.seans.bobinAyari"), bobin_ayarlari.ozet_metni(_aralik)])
+        rows[8:8] = _ek
         if include_patient_info:
             # ⚠️ SEANS SATIRINA DÜŞ (kampanya bulgusu S18-EK, 2026-08-14). Eskiden ad YALNIZCA
             # `parameters`tan okunuyordu; oysa `patient_name` seans satırında ÜST DÜZEYDE durur

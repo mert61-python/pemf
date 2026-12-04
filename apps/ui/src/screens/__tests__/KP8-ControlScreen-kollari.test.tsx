@@ -141,6 +141,6 @@ it("servis nedensiz başarısız: otomatik → 'seans başlatılamadı', manuel 
   u.unmount();
   mockAlert.mockReset();
   u = await ekran({ calisan: false, espBagli: false }, HASTA);
-  await bas(u, T("kontrol.panel.baslat"));
+  await bas(u, T("kontrol.ekran.topluBaslat"));
   expect(mockAlert).toHaveBeenLastCalledWith(T("ayarlar.sistemDurumu.hata"), T("kontrol.ekran.manuelBaslatilamadi"));
 });
