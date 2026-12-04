@@ -187,6 +187,8 @@
   }
  },
  "listeOgesi": {
+  "baslatma_turu": null,
+  "bobin_ayar_araligi": null,
   "duration_minutes": 0,
   "durdurma_nedeni": null,
   "end_time": "SABIT",

@@ -172,7 +172,8 @@ def get_history(request: Request, limit: int = 100, cursor: int = None, db=Depen
 
     try:
         sessions = db.get_session_history(limit=limit, before_id=cursor, profil=istek_profili(request))
-        return sessions
+        # KT1c (istem 89 · Y411): satırın başlatma türü rozeti + bobin ayarlıysa değer aralığı (detay / PDF ile aynı kaynak).
+        return [bobin_ayarlari.liste_satiri(s) for s in sessions]
     except Exception as e:
         logger.error(f"Error fetching history: {e}")
         raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.islemBasarisiz"))

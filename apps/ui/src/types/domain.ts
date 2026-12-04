@@ -158,6 +158,14 @@ export function baslatmaTuruOku(v: unknown): BaslatmaTuru | null {
   return v === "toplu" || v === "bobin" ? v : null;
 }
 
+/** KT1c (Y411): geçmiş LİSTESİ rozeti — sunucu `/history/` `baslatma_turu` (iki Başlat + mod adından Otomatik / AI Pro). */
+export type GecmisBaslatmaTuru = BaslatmaTuru | "otomatik" | "ai_pro";
+
+/** KT1c: tanınmayan / eski kayıt (alan yok, null) → null: rozet çizilmez. */
+export function gecmisBaslatmaTuruOku(v: unknown): GecmisBaslatmaTuru | null {
+  return baslatmaTuruOku(v) ?? (v === "otomatik" || v === "ai_pro" ? v : null);
+}
+
 export interface TreatmentSession {
   id: string;
   date: string;

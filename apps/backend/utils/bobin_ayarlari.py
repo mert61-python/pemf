@@ -11,6 +11,9 @@ değer); bobinin planlanan değeri `session_parameters`te iki satırdır:
 
 Bu satırlar olmayan (eski / Otomatik / AI Pro) kayıt bozulmadan okunur: okuyucular ``None`` döner, satır çizilmez. Bozuk
 JSON da ``None`` — tıbbi raporda yarım / uydurma değer gösterilmez.
+
+KT1c (istem 89 · Y411): geçmiş LİSTESİ de aynı satırları okur (`liste_satiri`) — rozet türü (toplu / bobin / otomatik / ai_pro)
++ bobin ayarlıysa değer aralığı.
 """
 
 from __future__ import annotations
@@ -49,7 +52,11 @@ def baslatma_turu(parametreler) -> str | None:
 
 def oku(parametreler) -> list[dict] | None:
     """Kayıtlı bobin başına ayar listesi; yoksa / bozuksa / boşsa None (eski kayıt — satır gösterilmez)."""
-    ham = _deger(parametreler, "bobin_ayarlari")
+    return oku_ham(_deger(parametreler, "bobin_ayarlari"))
+
+
+def oku_ham(ham) -> list[dict] | None:
+    """`bobin_ayarlari` satırının HAM değerinden (JSON metni) bobin listesi; yoksa / bozuksa / boşsa None."""
     if not ham:
         return None
     try:
@@ -69,6 +76,29 @@ def araliklar(satirlar) -> dict | None:
     return {k: [min(s[k] for s in satirlar), max(s[k] for s in satirlar)] for k in ALANLAR}
 
 
+def liste_turu(kayit_turu, treatment_mode) -> str | None:
+    """KT1c (Y411): geçmiş LİSTESİ rozetinin türü — `toplu` / `bobin` (Kontrol'ün iki Başlat'ı, kayıttaki satır) ya da seansın mod
+    adından `otomatik` / `ai_pro` (o yollar kayda tür yazmaz). Eski Manuel, eski "AI" ve tanınmayan değer → None (rozet YOK)."""
+    if kayit_turu in BASLATMA_TURLERI:
+        return kayit_turu
+    mod = str(treatment_mode or "")
+    if mod == "Otomatik":
+        return "otomatik"
+    if mod.startswith("AI Pro"):
+        return "ai_pro"
+    return None
+
+
+def liste_satiri(seans: dict) -> dict:
+    """`get_session_history` satırını liste yanıtına çevir (YERİNDE): ham `baslatma_turu` → rozet türü; bobin ayarlıysa
+    `bobin_ayar_araligi` (detay / PDF ile aynı kaynak), değilse None. Ham `bobin_ayarlari` JSON'u listede taşınmaz."""
+    tur = liste_turu(seans.get("baslatma_turu"), seans.get("treatment_mode"))
+    ham = seans.pop("bobin_ayarlari", None)
+    seans["baslatma_turu"] = tur
+    seans["bobin_ayar_araligi"] = araliklar(oku_ham(ham)) if tur == "bobin" else None
+    return seans
+
+
 def _sayi(v: float) -> str:
     """Tam sayıysa ondalıksız, değilse 1 ondalık (PDF süre gösterimiyle aynı kural)."""
     return f"{v:.0f}" if float(v).is_integer() else f"{v:.1f}"
@@ -79,12 +109,8 @@ def _aralik(en_az: float, en_cok: float) -> str:
 
 
 def ozet_metni(aralik: dict, dil: str | None = None) -> str:
-    """Örnek: "63–147 Hz · %20–50 · 0–300° · 1–5 dk" (dil kataloğundan; birim ve yüzde yeri dile göre)."""
-    return ceviri.t(
-        "pdf.seans.bobinAyarAraligi",
-        dil=dil,
-        frekans=_aralik(*aralik["frequency"]),
-        duty=_aralik(*aralik["duty"]),
-        faz=_aralik(*aralik["phase"]),
-        sure=_aralik(*aralik["duration_minutes"]),
-    )
+    """Örnek: "63–147 Hz · %20–50 · 0–300° · 1–5 dk" (dil kataloğundan; birim ve yüzde yeri dile göre).
+
+    KT1c: çağrı TEK satırda — i18n K-3 kapısı satır satır bakar; anahtarı alt satıra düşen çağrı "dinamik" sayılır."""
+    f, d, p, s = (_aralik(*aralik[k]) for k in ALANLAR)
+    return ceviri.t("pdf.seans.bobinAyarAraligi", dil=dil, frekans=f, duty=d, faz=p, sure=s)

@@ -28,6 +28,9 @@ import { useUserMode } from "@/context/UserModeContext";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 import { etkinBicimYereli } from "@/i18n/dil";
 import i18n from "i18next";
+import type { TFunction } from "i18next";
+import { gecmisBaslatmaTuruOku, type GecmisBaslatmaTuru } from "@/types/domain";
+import { bobinAyarOzeti } from "@/utils/bobinAyarAraligi";
 
 /** D2.43: tekil silmede seans sunucuda yoksa (başka cihaz/hekim az önce silmiş) gösterilen metin. */
 export const zatenSilinmisSeans = (): string => i18n.t("seans.gecmis.zatenSilinmis");
@@ -501,6 +504,25 @@ export function TreatmentHistoryScreen() {
   );
 }
 
+/** KT1c (istem 89 · Y411): geçmiş satırındaki başlatma türü rozetinin rengi (Kontrol'deki düğmelerle aynı aile: Toplu yeşil,
+ *  Bobin Ayarlarıyla mor). */
+const BASLATMA_ROZETI_RENGI: Record<GecmisBaslatmaTuru, string> = {
+  toplu: colors.success,
+  bobin: colors.violet,
+  ai_pro: colors.primary,
+  otomatik: colors.cyan,
+};
+
+/** KT1c: rozet metni — anahtarlar DEĞİŞMEZ dizgi (i18n K-3 dinamik çağrı izni gerekmez). */
+function baslatmaRozetiMetni(t: TFunction, tur: GecmisBaslatmaTuru): string {
+  switch (tur) {
+    case "toplu": return t("seans.gecmis.rozetToplu");
+    case "bobin": return t("seans.gecmis.rozetBobin");
+    case "ai_pro": return t("seans.gecmis.rozetAiPro");
+    case "otomatik": return t("seans.gecmis.rozetOtomatik");
+  }
+}
+
 function SessionCard({
   session,
   onRefresh,
@@ -540,6 +562,11 @@ function SessionCard({
   if (s === "completed") state = "online";
   else if (s === "active" || s === "running") state = "warning";
   else if (s === "interrupted" || s === "error" || s === "aborted_recovered") state = "offline";
+  // KT1c (Y411): başlatma türü (sunucu `/history/` öğesi); bobin ayarlıysa değer aralığı ipucu (detay ve PDF ile aynı aralık).
+  // Eski / tanınmayan kayıtta tür null → rozet YOK; toplu türde gelen aralık gösterilmez (tek değer zaten satırda).
+  const baslatmaTuru = gecmisBaslatmaTuruOku(session.baslatma_turu);
+  const bobinAraligi =
+    baslatmaTuru === "bobin" && session.bobin_ayar_araligi ? bobinAyarOzeti(t, session.bobin_ayar_araligi) : null;
 
   const downloadPdf = () => {
     downloadFileWithAuth(`${serviceConfig.apiBaseUrl}/history/export_pdf?session_ids=${session.id}`, `PEMF_Rapor_${session.patient_name || "hasta"}_${session.id}.pdf`, showToast);
@@ -629,6 +656,18 @@ function SessionCard({
           </TouchableOpacity>
         </View>
       </View>
+      {baslatmaTuru ? (
+        <View style={styles.baslatmaSatiri} testID={`gecmis-baslatma-${session.id}`}>
+          <View style={[styles.baslatmaRozeti, { borderColor: BASLATMA_ROZETI_RENGI[baslatmaTuru] }]}>
+            <Text style={[styles.baslatmaRozetiMetni, { color: BASLATMA_ROZETI_RENGI[baslatmaTuru] }]} numberOfLines={1}>
+              {baslatmaRozetiMetni(t, baslatmaTuru)}
+            </Text>
+          </View>
+          {bobinAraligi ? (
+            <Text style={styles.baslatmaIpucu} numberOfLines={1} ellipsizeMode="tail">{bobinAraligi}</Text>
+          ) : null}
+        </View>
+      ) : null}
       <View style={styles.detailGrid}>
         <Detail label={t("seans.detay.mod")} value={modEtiketi(t, session.treatment_mode || "") || "-"} />
         <Detail label={t("ai.pro.adim.hedef")} value={hedefEtiketi(t, session.target_condition || "") || "-"} />
@@ -755,6 +794,27 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontSize: typography.caption,
     marginTop: spacing.xs
+  },
+  baslatmaSatiri: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: spacing.sm
+  },
+  baslatmaRozeti: {
+    borderWidth: 1,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: rs(2)
+  },
+  baslatmaRozetiMetni: {
+    fontSize: typography.small,
+    fontWeight: "800"
+  },
+  baslatmaIpucu: {
+    color: colors.textMuted,
+    fontSize: typography.caption,
+    flexShrink: 1
   },
   detailGrid: {
     flexDirection: "row",
