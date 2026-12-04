@@ -238,11 +238,22 @@ def e_tablosu(yol: str | None = None) -> dict:
     }
 
 
-@functools.lru_cache(maxsize=8)
+@functools.lru_cache(maxsize=2)
 def alan_tablosu(yol: str | None = None) -> dict:
-    """CST birim alan tablosu (CST bobin sırası, Eylül normalli, CST eksenleri, mT; 10 mm ızgara). `yol` yoksa AI model katmanından (Y282).
-    FT1: frekans tablosu (`alan_tablosu_f<f>.npz`) `f_hz` + `taban_kimlik` (türetildiği 100 Hz tablosu) taşır; 100 Hz tablosunda yok."""
-    z = np.load(yol or model_katmani_yolu(ALAN_TABLOSU))
+    """CST birim alan tablosu (CST bobin sırası, Eylül normalli, CST eksenleri, mT; 10 mm ızgara). `yol` yoksa AI model katmanından (Y282)."""
+    return _tablo_oku(yol or model_katmani_yolu(ALAN_TABLOSU))
+
+
+@functools.lru_cache(maxsize=4)
+def frekans_tablosu(yol: str) -> dict:
+    """FT1 · frekans tablosu (`alan_tablosu_f<f>.npz`) — 100 Hz yükleyicisinden AYRI önbellek (100 Hz tablosunu yamalayan / temizleyen
+    çağıran frekans tablolarını bozmaz)."""
+    return _tablo_oku(yol)
+
+
+def _tablo_oku(yol: str) -> dict:
+    """Tablo .npz → dict. FT1: frekans tablosu `f_hz` + `taban_kimlik` (türetildiği 100 Hz tablosu) taşır; 100 Hz tablosunda yok."""
+    z = np.load(yol)
     B = z["B"].astype(np.float32)
     return {
         "B": B,
@@ -275,14 +286,14 @@ def frekans_tablolari() -> dict:
     """{f: tablo} — 100 Hz tablosu (yoksa FileNotFoundError: ODAK `modelYok`) + model katmanında BULUNAN frekans tabloları. Bulunmayan
     frekans atlanır; ızgarası / frekansı / tabanı 100 Hz tablosuyla tutmayan tablo YOK SAYILIR (uyarı günlüğü; 100 Hz × RL'e düşer).
     Bütünlük reddi (`ModelButunlukHatasi`) yutulmaz (fail-closed). Yol her çağrıda çözülür (bütünlük denetimi; model kurulumu çağrı
-    başına ~10 ms / tablo — `AlanModeli` zaten kalibrasyon × frekans başına önbellekte), yükleme `alan_tablosu` önbelleğinde."""
+    başına ~10 ms / tablo — `AlanModeli` zaten kalibrasyon × frekans başına önbellekte), yükleme `frekans_tablosu` önbelleğinde."""
     import logging
 
     taban = alan_tablosu()
     out = {TEMEL_FREKANS: taban}
     for f in TABLO_FREKANSLARI:
         try:
-            T = alan_tablosu(model_katmani_yolu(frekans_tablosu_adi(f)))
+            T = frekans_tablosu(model_katmani_yolu(frekans_tablosu_adi(f)))
         except FileNotFoundError:
             continue
         if not (_ayni_izgara(T, taban) and abs(T.get("f_hz", TEMEL_FREKANS) - f) < 1e-9 and T.get("taban_kimlik") == taban.get("kimlik")):

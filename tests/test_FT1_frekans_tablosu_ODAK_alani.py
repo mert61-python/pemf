@@ -73,9 +73,11 @@ def katman(tmp_path, monkeypatch):
 
     monkeypatch.setattr(alan, "model_katmani_yolu", yol)
     alan.alan_tablosu.cache_clear()
+    alan.frekans_tablosu.cache_clear()
     getattr(alan, "_ARA", {}).clear()  # tabanda (FT1 öncesi) yok — önce-KIRMIZI davranıştan düşsün
     yield tmp_path
     alan.alan_tablosu.cache_clear()
+    alan.frekans_tablosu.cache_clear()
     getattr(alan, "_ARA", {}).clear()  # tabanda (FT1 öncesi) yok — önce-KIRMIZI davranıştan düşsün
 
 
@@ -129,6 +131,7 @@ def test_KRITIK_FT1_kimlik_TABLO_SETI_degisince_DEGISIR_100_Hz_AYNI(katman):
     T = _tablo(katman, "alan_tablosu.npz")["B"]
     _yaz(katman / "alan_tablosu_f76.npz", T * 1.01, "frek76yeni000000", 76.0, TABAN_KIM)
     alan.alan_tablosu.cache_clear()
+    alan.frekans_tablosu.cache_clear()
     B76 = AlanModeli(K, f_hz=76.0)
     assert (
         B76.kimlik != A76.kimlik
@@ -167,6 +170,7 @@ def test_FT1_tutarsiz_tablo_YOK_SAYILIR_uyari(katman, caplog):
     _yaz(katman / "alan_tablosu_f107.npz", T, "y" * 16, 107.0, "baska")  # başka 100 Hz tablosundan
     _yaz(katman / "alan_tablosu_f147.npz", T, "z" * 16, 147.0, TABAN_KIM, kok=(0.0, 0.0, 0.0))  # başka ızgara
     alan.alan_tablosu.cache_clear()
+    alan.frekans_tablosu.cache_clear()
     with caplog.at_level(logging.WARNING, logger="ai_hub.odak.alan"):
         tab = alan.frekans_tablolari()
     assert list(tab) == [100.0]
