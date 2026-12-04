@@ -440,10 +440,15 @@
           "kediGovdeYok": "The cat's body orientation could not be determined from the camera (at least one chest organ and the bladder or intestine must be visible) — not driven. Position the cat fully in view and recalculate.",
           "kuyuYok": "The selected well ({{hedef}}) is not in the plate grid — not driven. Select the well again on the frame.",
           "modelEski": "The ODAK model was not trained with this cabin calibration — not driven. Update the application or bring the field measurement (bench) to the model's version.",
+          "modelKipUyumsuz": "The ODAK model was not trained for the selected drive mode — not driven. Update the AI model package, or choose 'All Bipolar' in ⚡ Drive Mode on the Control tab.",
           "modelYok": "ODAK model files (field table / model) were not found on this computer — not driven. Install or update the app's AI model package (launcher → Updates).",
           "plakaKaydi": "The plate moved from where the session started ({{gorulen}} wells seen, median deviation {{sapma}} mm) — not driven. Put the plate back in place, or stop and restart the session.",
           "plakaUyumsuz": "The {{bulunan}} visible wells did not fit the 24-well plate layout (deviation {{sapma}} mm) — not driven. Check that the plate lies flat on the glass and that the cabin camera has not moved, then locate it again.",
-          "plakaYok": "The plate position and orientation could not be found: only {{bulunan}} wells were seen (at least {{beklenen}} wells, not all in one row or column) — not driven. Bring the whole plate into view and adjust the lighting; filled wells must span at least two rows and two columns."
+          "plakaYok": "The plate position and orientation could not be found: only {{bulunan}} wells were seen (at least {{beklenen}} wells, not all in one row or column) — not driven. Bring the whole plate into view and adjust the lighting; filled wells must span at least two rows and two columns.",
+          "surusKipiDegisti": "The drive mode changed after approval — the plan is not for this mode; not driven. Set ⚡ Drive Mode on the Control tab back to the approved mode, or request a new proposal.",
+          "surusKipiKarma": "The drive mode is mixed (some coils one-way, some two-way) — ODAK plans only with all coils two-way or all one-way; not driven. Choose 'All Bipolar' or 'All Unipolar' in ⚡ Drive Mode on the Control tab and recalculate.",
+          "tekYonluEgriBozuk": "The one-way duty curve in the calibration is invalid (format or scale) — not driven. Choose 'All Bipolar' in ⚡ Drive Mode on the Control tab, or re-import a calibration that contains a valid one-way curve.",
+          "tekYonluEgriYok": "The calibration has no one-way duty curve for the one-way drive mode — not driven. Choose 'All Bipolar' in ⚡ Drive Mode on the Control tab, or load a calibration that includes the one-way curve with 'Cabin calibration › Import'."
         }
       },
       "sabitNumune": {

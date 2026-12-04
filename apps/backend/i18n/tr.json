@@ -440,10 +440,15 @@
           "kediGovdeYok": "Kedinin gövde yönü kameradan çıkarılamadı (göğüs organlarından en az biri ve mesane / bağırsaktan biri görünmeli) — sürülmedi. Kediyi kamerada tam görünecek şekilde yerleştirip yeniden hesaplayın.",
           "kuyuYok": "Seçilen kuyu ({{hedef}}) plaka ızgarasında yok — sürülmedi. Kuyuyu kare üstünde yeniden seçin.",
           "modelEski": "ODAK modeli bu kabin kalibrasyonuyla eğitilmemiş — sürülmedi. Uygulamayı güncelleyin ya da alan ölçümünü (tezgâh) modelle aynı sürüme getirin.",
+          "modelKipUyumsuz": "ODAK modeli seçili sürüş kipi için eğitilmemiş — sürülmedi. AI model paketini güncelleyin ya da Kontrol sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin.",
           "modelYok": "ODAK model dosyaları (alan tablosu / model) bu bilgisayarda bulunamadı — sürülmedi. Uygulamanın AI model paketini kurun ya da güncelleyin (başlatıcı → Güncellemeler).",
           "plakaKaydi": "Plaka seansın başındaki yerinden kaydı (görülen {{gorulen}} kuyu, ortanca sapma {{sapma}} mm) — sürülmedi. Plakayı eski yerine koyun ya da seansı durdurup yeniden başlatın.",
           "plakaUyumsuz": "Görülen {{bulunan}} kuyu 24'lük plaka düzenine oturmadı (sapma {{sapma}} mm) — sürülmedi. Plakanın camda düz durduğunu ve kabin kamerasının oynamadığını kontrol edip konumu yeniden bulun.",
-          "plakaYok": "Plakanın yeri ve yönü bulunamadı: yalnız {{bulunan}} kuyu görüldü (en az {{beklenen}} kuyu, tek bir satır ya da sütunda olmayan) — sürülmedi. Plakayı kadraja tam alın, ışığı düzeltin; sıvılı kuyular en az iki satır ve iki sütunda olsun."
+          "plakaYok": "Plakanın yeri ve yönü bulunamadı: yalnız {{bulunan}} kuyu görüldü (en az {{beklenen}} kuyu, tek bir satır ya da sütunda olmayan) — sürülmedi. Plakayı kadraja tam alın, ışığı düzeltin; sıvılı kuyular en az iki satır ve iki sütunda olsun.",
+          "surusKipiDegisti": "Sürüş kipi onaydan sonra değişti — plan bu kip için değil, sürülmedi. Kontrol sekmesinde ⚡ Sürüş Kipi'ni onaydaki kipe geri alın ya da yeni öneri isteyin.",
+          "surusKipiKarma": "Sürüş kipi karışık (bobinlerin bir kısmı tek, bir kısmı çift yönlü) — ODAK yalnız hepsi çift ya da hepsi tek yönlüyle plan yapar, sürülmedi. Kontrol sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' ya da 'Hepsi Unipolar' seçip yeniden hesaplayın.",
+          "tekYonluEgriBozuk": "Kalibrasyondaki tek yönlü duty eğrisi geçersiz (biçim ya da ölçek) — sürülmedi. Kontrol sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi doğru içeren kalibrasyonu yeniden içe aktarın.",
+          "tekYonluEgriYok": "Tek yönlü sürüş kipi için kalibrasyonda tek yönlü duty eğrisi yok — sürülmedi. Kontrol sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi içeren kalibrasyonu 'Kabin kalibrasyonu › İçe aktar' ile yükleyin."
         }
       },
       "sabitNumune": {

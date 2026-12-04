@@ -2790,6 +2790,12 @@ _ODAK_OZET_ALANLARI = (
     "kuyular",
     "kalibrasyon",
     "model",
+    # TY2: sürüş kipi (maske + "tek" / "cift") ve doz tanımı; tek yönlüde hedefte tepe / değişen alan (AC)
+    "kip_maskesi",
+    "surus",
+    "doz_tanimi",
+    "tepe_mT",
+    "ac_mT",
 )
 
 
@@ -3246,6 +3252,10 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
     _kayit_ok, _kayit_sebep = _api_kayit._kayit_db_hazir()
     if not _kayit_ok:
         raise HTTPException(status_code=503, detail=ceviri.t("ai.pro.hata.baslatilmadiNeden", sebep=_kayit_sebep))
+    # TY2: onaydan sonra Kontrol'den sürüş kipi değiştiyse plan o kip için değil — BAŞLAMAZ (onay tüketilmez; yeni öneri ya da kipi geri al)
+    _kip_engeli = ai_pro_hedef.surus_kipi_engeli(_spec.get("odak"))
+    if _kip_engeli:
+        raise HTTPException(status_code=409, detail=_kip_engeli)
 
     # ── ATOMİK: döngü denetimi + mandal/nesil + onay TÜKETİMİ + globaller, AYNI kilit altında ──
     # İki eşzamanlı start ikinci loop'u AÇMAZ ve kaybedenin onayı tüketilmez (D1.E06 (c)).

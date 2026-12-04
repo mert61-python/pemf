@@ -26,7 +26,19 @@ import numpy as np
 N_BOBIN = 7
 #: Bobin 1–5 bipolar, 6–7 tek yönlü (firmware PEMF_BOBIN_UNIPOLAR_MASKESI 0x60).
 BIPOLAR = (True, True, True, True, True, False, False)
-#: Sahip (12 Kasım tezgâh): tedavide duty üst sınırı %50 — bütün bobinler (firmware bipolar tavanı da 0,5).
+#: TY2 (istem 85 · Y384): TEK YÖNLÜ sürüş kipi — bütün bobinler tek yönlü (kip maskesi 0x7F; bit c = bobin c+1 tek yönlü). Karma maske ürün
+#: kipi DEĞİL (TY1: getiri ~%2). Çift yönlü (varsayılan) kipin maskesi = donanımın tek yönlü bobinleri (0x60).
+TEK_YONLU = (False,) * N_BOBIN
+CIFT_YONLU_MASKE = 0x60
+TEK_YONLU_MASKE = 0x7F
+#: `duty_egrisi_olcum_tek` ölçeği (TY0): tek yönlü tepe ÷ ÇİFT YÖNLÜ 0,5 tepesi × çift yönlü 0,5 amperi. Ürün eğriyi çift yönlü eğrinin 0,5
+#: değerine böler; başka ölçekteki eğri tek / çift oranını (×1,09–1,18) sessizce silerdi → başka ölçek SÜRMEZ.
+TEK_EGRI_OLCEK = "cift_yonlu_05"
+#: S-TY.1 [SAHİBE] (TY1): tek yönlü kipte DOZ hangi büyüklük — "tepe" (i) tepe |B|, DC dahil (bugünkü tanım, MLX'in gösterdiği; VARSAYILAN,
+#: cevap gelene dek) · "ac" (ii) DC'siz yarı-salınım (`td_ac_tepe`; aynı sayı tek yönlüde ~2× tepe ister). Çift yönlü kip HER ZAMAN tepe |B|.
+DOZ_TANIMI_TEK = "tepe"
+#: Sahip (12 Kasım tezgâh): tedavide duty üst sınırı %50 — bütün bobinler, HER KİPTE (firmware bipolar tavanı da 0,5; tek yönlü protokol
+#: tavanı 0,99 olsa da ürün 0,5'i aşmaz — TY2 d).
 DUTY_AZAMI = 0.5
 VERI_DIZINI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "veri")
 ALAN_TABLOSU = "alan_tablosu.npz"
@@ -94,9 +106,46 @@ def bobin_otelemesi(K: dict) -> np.ndarray:
     return np.asarray(ham, dtype=float).reshape(N_BOBIN, 3)
 
 
-def kalibrasyon_kimligi(K: dict) -> str:
+def kip_maskesi(bipolar) -> int:
+    """Bobin başına sürüş kipi (True = çift yönlü) → firmware kip maskesi (bit c = bobin c+1 tek yönlü)."""
+    return sum(1 << c for c in range(N_BOBIN) if not bipolar[c])
+
+
+def _pozitif_sonlu(v) -> bool:
+    a = np.asarray(v, dtype=float)
+    return bool(a.size) and bool(np.all(np.isfinite(a))) and bool(np.all(a > 0))
+
+
+def tek_yonlu_egri(K: dict) -> dict:
+    """TY2 a: kalibrasyonun İSTEĞE BAĞLI tek yönlü duty eğrisi (`duty_egrisi_olcum_tek`: duty, 7 × tepe_akim_A, ölçek, isteğe bağlı
+    `sonum_kati_tek` / `frek_duzeltme`). Yok → `tekYonluEgriYok`, biçim / ölçek / değer bozuk → `tekYonluEgriBozuk` (tek yönlü kip SÜRMEZ;
+    çift yönlü kip bu alana hiç bakmaz)."""
+    tek = K.get("duty_egrisi_olcum_tek")
+    if not tek:
+        raise KalibrasyonHatasi("tekYonluEgriYok")
+    try:
+        duty = [float(v) for v in tek["duty"]]
+        tepe = [[float(v) for v in s] for s in tek["tepe_akim_A"]]
+        sonum = tek.get("sonum_kati_tek", 1.0)
+        frek = tek.get("frek_duzeltme") or {}
+        ok = (
+            tek.get("olcek") == TEK_EGRI_OLCEK
+            and len(duty) >= 2 and _pozitif_sonlu(duty) and max(duty) <= DUTY_AZAMI + 1e-9
+            and len(tepe) == N_BOBIN and all(len(s) == len(duty) and _pozitif_sonlu(s) for s in tepe)
+            and _pozitif_sonlu([sonum])
+            and all(len(v) == N_BOBIN and _pozitif_sonlu(v) for v in frek.values())
+        )
+    except (KeyError, TypeError, ValueError, AttributeError):
+        ok = False
+    if not ok:
+        raise KalibrasyonHatasi("tekYonluEgriBozuk")
+    return tek
+
+
+def kalibrasyon_kimligi(K: dict, maske: int = CIFT_YONLU_MASKE) -> str:
     """Modeli eğiten alan ile sürüşteki alanın AYNI olduğunu bağlayan kimlik: eşleme, kazanç, işaret, çerçeve, duty eğrisi, RL dalga biçimi,
-    bobin ötelemesi (yalnız sıfır değilse — ötelemesiz kalibrasyonların kimliği değişmez)."""
+    bobin ötelemesi (yalnız sıfır değilse — ötelemesiz kalibrasyonların kimliği değişmez). TY2: çift yönlü dışındaki kip maskesinde maske +
+    tek yönlü eğri / sönüm / frekans düzeltmesi de girer (çift yönlü kimlik BİREBİR aynı — tek yönlü alan eklemek onu değiştirmez)."""
     cer = K.get("cerceve") or {}
     alt = {
         "esleme": {str(k): int(v) for k, v in sorted((K.get("esleme_gercek_cst") or {}).items())},
@@ -109,6 +158,15 @@ def kalibrasyon_kimligi(K: dict) -> str:
     ote = [[round(float(v), 1) + 0.0 for v in s] for s in bobin_otelemesi(K)]
     if any(v != 0.0 for s in ote for v in s):
         alt["oteleme"] = ote
+    if int(maske) != CIFT_YONLU_MASKE:
+        tek = K.get("duty_egrisi_olcum_tek") or {}
+        alt["tek"] = {
+            "maske": int(maske),
+            "duty": tek.get("duty"),
+            "tepe": tek.get("tepe_akim_A"),
+            "sonum": tek.get("sonum_kati_tek"),
+            "frek": tek.get("frek_duzeltme"),
+        }
     return hashlib.sha256(json.dumps(alt, sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
 
@@ -233,12 +291,22 @@ class AlanModeli:
     N_DUTY = 51  # 0..0,5 duty ızgarası (dalga biçimi tablosu; aralar doğrusal ara değerlenir)
     N_ZAMAN = 1000  # periyot başına örnek (hizalama kayması çözünürlüğü %0,1 periyot = 10 µs @ 100 Hz)
 
-    def __init__(self, K: dict, tablo: dict | None = None, f_hz: float | None = None):
+    def __init__(self, K: dict, tablo: dict | None = None, f_hz: float | None = None, bipolar=None):
         self.K = K
+        # TY2 b: bobin başına sürüş kipi (None → `BIPOLAR`, eski davranış BİREBİR); donanımda tek yönlü bobin (6–7) çift yönlü yapılamaz
+        self.bip = tuple(bool(b) for b in (BIPOLAR if bipolar is None else bipolar))
+        if len(self.bip) != N_BOBIN or any(b and not h for b, h in zip(self.bip, BIPOLAR)):
+            raise ValueError("sürüş kipi: 7 bobin; bobin 6–7 yalnız tek yönlü")
+        self.cevrik = tuple(h and not b for b, h in zip(self.bip, BIPOLAR))  # çift yönlü donanımda TEK YÖNLÜ sürülen bobinler
+        self.kip_maskesi = kip_maskesi(self.bip)
+        self.tek_yonlu = any(self.cevrik)
+        tek = tek_yonlu_egri(K) if self.tek_yonlu else None  # yok / bozuk → KalibrasyonHatasi (fail-closed)
         self.f_cal = float(K["rl"].get("f_hz", TEMEL_FREKANS))
         self.f_hz = float(f_hz) if f_hz else self.f_cal
-        # ODK8: kimlik frekansı da taşır (100 Hz'de eskisiyle AYNI) — model meta'sı aynı frekansla eğitilmiş olmalı (`modelEski`)
-        self.kimlik = kalibrasyon_kimligi(K) if abs(self.f_hz - self.f_cal) < 1e-9 else f"{kalibrasyon_kimligi(K)}@{self.f_hz:g}Hz"
+        # ODK8: kimlik frekansı da taşır (100 Hz'de eskisiyle AYNI) — model meta'sı aynı frekansla eğitilmiş olmalı (`modelEski`);
+        # TY2: tek yönlü kipte maske + tek yönlü eğri de (çift yönlü model tek yönlü alanla ASLA eşleşmez)
+        kim = kalibrasyon_kimligi(K, self.kip_maskesi)
+        self.kimlik = kim if abs(self.f_hz - self.f_cal) < 1e-9 else f"{kim}@{self.f_hz:g}Hz"
         self.tablo = tablo if tablo is not None else alan_tablosu()
         es = K["esleme_gercek_cst"]
         self.cst_sira = [int(es[str(r + 1)]) - 1 for r in range(N_BOBIN)]
@@ -257,12 +325,20 @@ class AlanModeli:
         for c in range(N_BOBIN):
             Ic = np.concatenate([[0.0], np.asarray(eg["tepe_akim_A"][c], float)])
             a = np.interp(self.dg, d, Ic)
+            if self.cevrik[c]:  # TY2: tek yönlü eğri ÇİFT YÖNLÜ 0,5 tepesine bölünür → a(0,5) = tek / çift (> 1)
+                dt = np.concatenate([[0.0], np.asarray(tek["duty"], float)])
+                It = np.concatenate([[0.0], np.asarray(tek["tepe_akim_A"][c], float)])
+                a_tab.append(np.maximum.accumulate(np.interp(self.dg, dt, It) / max(a[-1], 1e-12) + np.linspace(0, 1e-9, len(self.dg))))
+                continue
             a_tab.append(np.maximum.accumulate(a / max(a[-1], 1e-12) + np.linspace(0, 1e-9, len(self.dg))))
         self.a_tab = np.array(a_tab)  # (7, 51) kesin artan
         rl = K["rl"]
         prm = (float(rl["V"]), float(rl["R_ohm"]), float(rl["L_mH"]), self.f_hz, float(rl.get("sonum_kati", 1.0)))
         bic_b, tepe_b = rl_dalga_bicimi(self.dg, True, *prm, n_kayit=self.N_ZAMAN, n_ince=self.N_ZAMAN, tepe_dondur=True)
         bic_u, tepe_u = rl_dalga_bicimi(self.dg, False, *prm, n_kayit=self.N_ZAMAN, n_ince=self.N_ZAMAN, tepe_dondur=True)
+        if tek:  # TY1: tek yönlü kapalı yarı sönümü ölçülen dip / tepeye uyduruldu (1,08; ürünün 1,5'i dibi yarı tahmin ediyordu)
+            prm_t = prm[:4] + (float(tek.get("sonum_kati_tek", prm[4])),)
+            bic_t, tepe_t = rl_dalga_bicimi(self.dg, False, *prm_t, n_kayit=self.N_ZAMAN, n_ince=self.N_ZAMAN, tepe_dondur=True)
         if abs(self.f_hz - self.f_cal) > 1e-9:
             # ODK8: ölçülen (kalibrasyon frekansı) duty → genlik eğrisi × RL tepe akımı oranı (f / f_cal), bobin başına bipolar / tek yönlü
             prm_cal = prm[:3] + (self.f_cal,) + prm[4:]
@@ -270,12 +346,19 @@ class AlanModeli:
             _, tu0 = rl_dalga_bicimi(self.dg, False, *prm_cal, n_kayit=self.N_ZAMAN, n_ince=self.N_ZAMAN, tepe_dondur=True)
             oran_b, oran_u = tepe_b / np.maximum(tb0, 1e-12), tepe_u / np.maximum(tu0, 1e-12)
             oran_b[0], oran_u[0] = oran_b[1], oran_u[1]  # duty 0: 0 / 0 → komşu
+            if tek:  # TY2: tek yönlü taşıma = tek yönlü RL oranı × ölçülen düzeltme (TY1 `frek_duzeltme`; yoksa 1)
+                _, tt0 = rl_dalga_bicimi(
+                    self.dg, False, *(prm_t[:3] + (self.f_cal,) + prm_t[4:]), n_kayit=self.N_ZAMAN, n_ince=self.N_ZAMAN, tepe_dondur=True
+                )
+                oran_t = tepe_t / np.maximum(tt0, 1e-12)
+                oran_t[0] = oran_t[1]
+                kd = (tek.get("frek_duzeltme") or {}).get(f"{self.f_hz:g}") or [1.0] * N_BOBIN
             for c in range(N_BOBIN):
-                a = self.a_tab[c] * (oran_b if BIPOLAR[c] else oran_u)
+                a = self.a_tab[c] * ((oran_t * float(kd[c])) if self.cevrik[c] else (oran_b if self.bip[c] else oran_u))
                 self.a_tab[c] = np.maximum.accumulate(a) + np.linspace(0, 1e-6, len(a))  # KESİN artan (ters çevrilebilir)
         # biçim[c, d] (kendi tepesine normalize); genlik td_tepe'de TAM a(d) ile (ızgaraya yuvarlama YOK — 12-11 ölçüldü: 0,01'lik ızgara küçük
         # duty'de bobin genliğini %5–10 kaydırıp doz denetimine yapay sapma katıyordu)
-        self.bicim = np.stack([bic_b if BIPOLAR[c] else bic_u for c in range(N_BOBIN)])  # (7, 51, Nt)
+        self.bicim = np.stack([bic_b if self.bip[c] else (bic_t if self.cevrik[c] else bic_u) for c in range(N_BOBIN)])  # (7, 51, Nt)
         self.f_hz = prm[3]
         self._etablo = None  # ODK6: CST E tablosu (ilk `e_alan` çağrısında; yoksa FileNotFoundError — yalnız E gösterimi eksik kalır)
 
@@ -411,8 +494,26 @@ class AlanModeli:
             W = np.stack([np.roll(W[c], kay[c]) for c in range(N_BOBIN)])
         for c in range(N_BOBIN):
             if sd[c] < 0:
-                W[c] = -W[c] if BIPOLAR[c] else np.roll(W[c], Nt // 2)
+                W[c] = -W[c] if self.bip[c] else np.roll(W[c], Nt // 2)
         return W
+
+    @property
+    def doz_tanimi(self) -> str:
+        """TY2: bu kipte doz ölçüsü — çift yönlüde HER ZAMAN "tepe"; tek yönlüde `DOZ_TANIMI_TEK` (S-TY.1)."""
+        return DOZ_TANIMI_TEK if self.tek_yonlu else "tepe"
+
+    def td_doz(self, M, sd, hizala: bool = True) -> np.ndarray:
+        """TY2: ODAK'ın DOZ ölçüsü (nT,) — çift yönlüde `td_tepe` (eski davranış birebir); tek yönlüde `doz_tanimi` (tepe | ac)."""
+        if self.doz_tanimi == "ac":
+            return self.td_ac_tepe(M, sd, hizala)
+        return self.td_tepe(M, sd, hizala)
+
+    def td_ac_tepe(self, M, sd, hizala: bool = True) -> np.ndarray:
+        """TY2 doz tanımı (ii): DC'siz yarı-salınım ‖(max_t B − min_t B) / 2‖ (eksen başına; MLX XP / XN ile aynı) (nT,). Tek yönlüde tepe
+        |B|'nin ~%45'i (TY1), çift yönlüde ~%93."""
+        W = self._td_dalga(sd, hizala)
+        Bt = np.einsum("tij,jk->tik", np.asarray(M, dtype=float), W)  # (nT, 3, Nt)
+        return np.linalg.norm((Bt.max(axis=2) - Bt.min(axis=2)) / 2.0, axis=1)
 
     def dogrusal_tepe(self, M, a) -> np.ndarray:
         """Tepe akımlar aynı anda varsayımıyla |Σ a_c M_c| (nT,) — çözücü / model ölçeği."""
@@ -448,7 +549,7 @@ def tavan_td(A: "AlanModeli", M) -> float:
     0,5 iken hedef kümesinin en zayıf noktasındaki tepe; en büyüğü. (Doğrusal tavandan tek yönlü 6–7'nin öbür yarım periyodu yüzünden ±%3–8
     farklı olabilir — ölçüldü 12-11.)"""
     M = np.asarray(M, dtype=float)
-    return float(max(A.td_tepe(M, DUTY_AZAMI * s).min() for s in ISARETLER))
+    return float(max(A.td_doz(M, DUTY_AZAMI * s).min() for s in ISARETLER))
 
 
 # ── GA (istem 53) canlı alan: farklı frekanslar + hızlı tepe ─────────────────────────────────────────

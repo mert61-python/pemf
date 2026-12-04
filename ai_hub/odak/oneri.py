@@ -21,8 +21,10 @@ import os
 import numpy as np
 
 from ai_hub.odak.alan import (
+    CIFT_YONLU_MASKE,
     DUTY_AZAMI,
     N_BOBIN,
+    TEK_YONLU,
     VERI_DIZINI,
     AlanModeli,
     backend_to_olcum,
@@ -258,16 +260,19 @@ def ulasilabilir_tavan(A: AlanModeli, MT, a) -> float:
     if not dolu.any():
         return 0.0
     k = float(np.min(A.a_azami[dolu] / np.abs(a[dolu])))
-    return float(A.td_tepe(MT, A.isaretli_duty(a * k)).min())
+    return float(A.td_doz(MT, A.isaretli_duty(a * k)).min())
 
 
 def _model_ve_tavan(kip: str, A: AlanModeli, g: dict, MT, model=None) -> tuple:
     """(model, Py, fizik tavanı, ULAŞILABİLİR tavan = min(fizik, model yönüyle)) — OTB T-2: "en çok" MODELİN verebildiği. Model yok /
-    eski → Engel (çağıran sürmez)."""
+    eski → Engel (çağıran sürmez). TY2: tek yönlü kipte YALNIZ tek yönlü model (`model_<KIP>_tek`); modelin sürüş kipi sürüştekinden farklıysa
+    `modelKipUyumsuz` (fail-closed — çift yönlü modelle tek yönlü plan YAPILMAZ: doz %28'e dek sapar, TY1)."""
     try:
-        m = model or model_al(kip, f_hz=A.f_hz)
+        m = model or (model_al(kip, f_hz=A.f_hz, tek=True) if A.tek_yonlu else model_al(kip, f_hz=A.f_hz))
     except FileNotFoundError:
         raise Engel("modelYok") from None
+    if getattr(m, "kip_maskesi", CIFT_YONLU_MASKE) != A.kip_maskesi:
+        raise Engel("modelKipUyumsuz")
     if m.kalibrasyon_kimligi != A.kimlik:
         raise Engel("modelEski")
     fizik = tavan_td(A, MT)
@@ -280,7 +285,10 @@ def oner(kip: str, A: AlanModeli, doz_mT, model=None, varsayilan_kesir: float = 
     """Plan (JSON'lanabilir). Engel varsa `plan["engel"]` dolu ve duty / faz SIFIR (sürülmez). `doz_mT` None → ulaşılabilir tavanın
     `varsayilan_kesir`i (başlangıç önerisi, Y273)."""
     plan = {"kip": kip, "doz_mT": None if doz_mT is None else _yuvarla(doz_mT), "duty": [0.0] * N_BOBIN, "faz": [0.0] * N_BOBIN,
-            "engel": None, "engel_ek": {}, "kalibrasyon": A.kimlik, "model": "KNN k=1 + yerel alan", "frek_hz": A.f_hz}
+            "engel": None, "engel_ek": {}, "kalibrasyon": A.kimlik, "model": "KNN k=1 + yerel alan", "frek_hz": A.f_hz,
+            # TY2: sürüş kipi (firmware kip maskesi) + doz tanımı — onay ekranı ikisini de açıkça yazar; döngü maskeyi sürüştekiyle eşler
+            "kip_maskesi": A.kip_maskesi, "surus": "tek" if A.tek_yonlu else "cift",
+            "doz_tanimi": A.doz_tanimi}
     try:
         g = kip_girdisi(kip, A, **girdi)
         T, C = g["T"], g["C"]
@@ -306,8 +314,8 @@ def oner(kip: str, A: AlanModeli, doz_mT, model=None, varsayilan_kesir: float = 
         X = m.ozellik(g["oz"], A.alan_olcum(Py[None])[0], D)
         a = np.clip(m.tahmin(X)[0] * D, -A.a_azami, A.a_azami)
         sd = A.isaretli_duty(a)
-        # FİZİK (karar vermez): zaman domeni, Y280 hizalı
-        BT = A.td_tepe(MT, sd)
+        # FİZİK (karar vermez): zaman domeni, Y280 hizalı; doz ölçüsü `td_doz` (çift yönlü = tepe |B|)
+        BT = A.td_doz(MT, sd)
         beklenen = float(BT.min())
         # OTB T-3: sapma sınırı aşılırsa FİZİK DÜZELTME adımı (genlik × istenen / beklenen, duty ≤ 0,5) + yeniden denetim
         ilk_beklenen = beklenen
@@ -316,7 +324,7 @@ def oner(kip: str, A: AlanModeli, doz_mT, model=None, varsayilan_kesir: float = 
                 break
             a = np.clip(a * (D / beklenen), -A.a_azami, A.a_azami)
             sd = A.isaretli_duty(a)
-            BT = A.td_tepe(MT, sd)
+            BT = A.td_doz(MT, sd)
             beklenen = float(BT.min())
         if beklenen != ilk_beklenen:
             plan["duzeltme"] = {"ilk_beklenen_mT": _yuvarla(ilk_beklenen), "kat": _yuvarla(beklenen / max(ilk_beklenen, 1e-9), 3)}
@@ -324,25 +332,28 @@ def oner(kip: str, A: AlanModeli, doz_mT, model=None, varsayilan_kesir: float = 
         plan["beklenen_mT"] = _yuvarla(beklenen)
         plan["dogrusal_mT"] = _yuvarla(float(A.dogrusal_tepe(MT, a).min()))
         if C is not None and len(C):
-            BC = A.td_tepe(A.alan(C), sd)
+            BC = A.td_doz(A.alan(C), sd)
             plan["cevre_mT"] = _yuvarla(float(BC.mean()))
             plan["oran"] = _yuvarla(float(BT.max()) / max(float(BC.mean()), 1e-9), 2)
         else:
             plan["cevre_mT"] = None
             plan["oran"] = _yuvarla(beklenen / max(float(BT.max()), 1e-9), 2)  # düzgünlük: en zayıf / en güçlü
         if g["kuyu"] is not None:
-            BK = A.td_tepe(A.alan(np.array([k["P"] for k in g["kuyu"]])), sd)
+            BK = A.td_doz(A.alan(np.array([k["P"] for k in g["kuyu"]])), sd)
             for k, v in zip(plan["kuyular"], BK):
                 k["mT"] = _yuvarla(v)
         # konum payı: hedef kümesi ±10 mm (6 yön) kayınca en zayıf noktanın değişimi
         sap = []
         for e in np.vstack([np.eye(3), -np.eye(3)]) * KONUM_PAYI_MM:
-            sap.append(float(A.td_tepe(A.alan(T + e[None]), sd).min()) / max(beklenen, 1e-9) - 1.0)
+            sap.append(float(A.td_doz(A.alan(T + e[None]), sd).min()) / max(beklenen, 1e-9) - 1.0)
         plan["pay_yuzde"] = _yuvarla(100.0 * max(abs(v) for v in sap), 1)
         plan["sapma_yuzde"] = _yuvarla(100.0 * (beklenen / D - 1.0), 1)
         if abs(beklenen / D - 1.0) > DOZ_SAPMA_SINIRI:
             raise Engel("dozSapmasi", beklenen=plan["beklenen_mT"], istenen=plan["doz_mT"])
         plan["e_hedef_Vm"], plan["e_cevre_Vm"], plan["e_ortam"] = _e_degerleri(A, T, C, sd, kip)
+        if A.tek_yonlu:  # TY2 (S-TY.1): hedefin en zayıf noktasında İKİ ölçü — tepe |B| (DC dahil) ve değişen alan (AC yarı-salınım)
+            plan["tepe_mT"] = _yuvarla(float(A.td_tepe(MT, sd).min()))
+            plan["ac_mT"] = _yuvarla(float(A.td_ac_tepe(MT, sd).min()))
         plan["duty"] = [round(float(v), 4) for v in np.abs(sd)]
         plan["faz"] = [round(float(v), 2) for v in faz]
     except Engel as e:
@@ -417,23 +428,25 @@ def hedef_tavani(kip: str, A: AlanModeli, **girdi) -> dict:
         return {"tavan_mT": None, "engel": e.kod, "engel_ek": e.ek}
 
 
-def alan_modeli(veri_koku, f_hz: float | None = None) -> AlanModeli:
-    """Veri kökündeki kalibrasyonla alan modeli. Kalibrasyon yok / bozuk / eski / eşleme doğrulanmamış → KalibrasyonHatasi (çağıran SÜRMEZ)."""
+def alan_modeli(veri_koku, f_hz: float | None = None, tek: bool = False) -> AlanModeli:
+    """Veri kökündeki kalibrasyonla alan modeli. Kalibrasyon yok / bozuk / eski / eşleme doğrulanmamış → KalibrasyonHatasi (çağıran SÜRMEZ).
+    TY2: `tek` → bütün bobinler tek yönlü (kalibrasyonda tek yönlü eğri yok / bozuksa KalibrasyonHatasi `tekYonluEgriYok` / `…Bozuk`)."""
     from ai_hub.odak.alan import kalibrasyon_oku
 
-    return _alan_modeli_onbellek(kalibrasyon_oku(veri_koku), f_hz)
+    return _alan_modeli_onbellek(kalibrasyon_oku(veri_koku), f_hz, tek)
 
 
 _SON: dict = {}
 
 
-def _alan_modeli_onbellek(K: dict, f_hz: float | None = None) -> AlanModeli:
-    """Aynı kalibrasyon içeriği için modeli yeniden kurmaz (RL dalga tablosu ~0,2 sn)."""
-    from ai_hub.odak.alan import kalibrasyon_kimligi
+def _alan_modeli_onbellek(K: dict, f_hz: float | None = None, tek: bool = False) -> AlanModeli:
+    """Aynı kalibrasyon içeriği (ve sürüş kipi) için modeli yeniden kurmaz (RL dalga tablosu ~0,2 sn)."""
+    from ai_hub.odak.alan import TEK_YONLU_MASKE, kalibrasyon_kimligi
 
-    kim = (kalibrasyon_kimligi(K), float(f_hz) if f_hz else None)
+    tek = bool(tek)
+    kim = (kalibrasyon_kimligi(K, TEK_YONLU_MASKE if tek else CIFT_YONLU_MASKE), float(f_hz) if f_hz else None, tek)
     if kim not in _SON:
         if len(_SON) >= 8:
             _SON.clear()
-        _SON[kim] = AlanModeli(K, f_hz=f_hz)
+        _SON[kim] = AlanModeli(K, f_hz=f_hz, bipolar=TEK_YONLU if tek else None)
     return _SON[kim]

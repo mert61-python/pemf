@@ -1,0 +1,24 @@
+{
+ "kip": "KEDI_ORGAN",
+ "surus_kipi": "tek_yonlu",
+ "kip_maskesi": 127,
+ "ozellik_ad": [
+  "organ_x",
+  "organ_y",
+  "organ_z",
+  "kedi_x",
+  "kedi_z",
+  "sin2t",
+  "cos2t",
+  "doz_mT"
+ ],
+ "yerel_alan": "M (3×7, CST ekseni, kalibrasyonlu) + M / doz",
+ "cikti": "doz başına genlik a / D (işaret − = yarım periyot)",
+ "sinir": 14.283758482112281,
+ "n_egitim": 19999,
+ "kalibrasyon_kimligi": "e6b815a94577cfd7@76Hz",
+ "f16": true,
+ "frek_hz": 76.0,
+ "onnx_sklearn_esit_oran": 1.0,
+ "kaynak": "DENETIM/odak/tek_yonlu/ty1/ty_model.py · TY1 (istem 85) · KNN k=1 + yerel alan · TEK YÖNLÜ (0x7F) · TY2 üst veri: ürün tek yönlü kimliği (TY1 kimlik_ty c254b4b49c3a4304)"
+}

@@ -1252,6 +1252,9 @@
         "oncekiPlan": "Previous plan ({{hedef}}) — the numbers appear after «Recalculate».",
         "secilenKuyu": "Selected well: {{etiket}} — press Recalculate to get the recommendation for this well.",
         "secili": "selected well",
+        "surusCift": "Drive mode: two-way · dose = peak field (|B|)",
+        "surusTekAc": "Drive mode: ONE-WAY (all coils) · dose = changing field (excluding the constant part) — peak field at the target ≈ {{tepe}} mT",
+        "surusTekTepe": "Drive mode: ONE-WAY (all coils) · dose = peak field (|B|, including the constant part) — changing field at the target ≈ {{ac}} mT (about {{pay}}% of the peak field)",
         "yenidenHesapla": "Recalculate"
       },
       "onaylaBaslat": "Approve and Start",

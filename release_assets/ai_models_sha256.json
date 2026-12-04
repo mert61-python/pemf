@@ -244,6 +244,22 @@
       "bayt": 2577098,
       "sha256": "32893d08945c5eb13098d7170d9c9d53b0da3c1d0c92ce2971fa3e369229a65b"
     },
+    "ai_hub/odak/veri/model_FANTOM_tek.onnx": {
+      "bayt": 2600242,
+      "sha256": "88dc84692f8d4d51099fa628a7e704ea432775d6b5f11bbacaf16a46c9467647"
+    },
+    "ai_hub/odak/veri/model_FANTOM_tek_107Hz.onnx": {
+      "bayt": 2589582,
+      "sha256": "e60959e47120d67fe16fdb26ad6cd1081dbac29f93a8d89ae60b230e7d934b80"
+    },
+    "ai_hub/odak/veri/model_FANTOM_tek_147Hz.onnx": {
+      "bayt": 2339332,
+      "sha256": "75d6b1620d498e63a8a51df55217f6de7638203e76ebe36d96f4e56077b826da"
+    },
+    "ai_hub/odak/veri/model_FANTOM_tek_76Hz.onnx": {
+      "bayt": 2599852,
+      "sha256": "90c9af1a91075692dfd02e698cf67a6f45a647f238de08e8b240312ed89bebc5"
+    },
     "ai_hub/odak/veri/model_KEDI_ORGAN.onnx": {
       "bayt": 2636280,
       "sha256": "87ee3bb9b3de0f2fbec59a85d780594c38650af7fb1a8a6e204308d359887929"
@@ -259,6 +275,22 @@
     "ai_hub/odak/veri/model_KEDI_ORGAN_76Hz.onnx": {
       "bayt": 2639580,
       "sha256": "1aaff5c60bf9759c09a25a21623c677b20858ddb8633fef744f55634905ebb99"
+    },
+    "ai_hub/odak/veri/model_KEDI_ORGAN_tek.onnx": {
+      "bayt": 2640772,
+      "sha256": "b1fb7500068192956b961841221e2d18c6d294cf90b9d31fc58642d33a06692b"
+    },
+    "ai_hub/odak/veri/model_KEDI_ORGAN_tek_107Hz.onnx": {
+      "bayt": 2626648,
+      "sha256": "a1cc5462125d36e484d94b665394e2c0f4b6941ba29151ed40c86556bda1604d"
+    },
+    "ai_hub/odak/veri/model_KEDI_ORGAN_tek_147Hz.onnx": {
+      "bayt": 2293744,
+      "sha256": "9338bd45f853eaa4292dc0a711024b08cb681d526adaa5fd851283aa89252963"
+    },
+    "ai_hub/odak/veri/model_KEDI_ORGAN_tek_76Hz.onnx": {
+      "bayt": 2640772,
+      "sha256": "6e00f4435e88d19adc38346d7f59150d5e4766f4ed63c83f80ae473280f77dca"
     },
     "ai_hub/odak/veri/model_KEDI_TV.onnx": {
       "bayt": 987449,
@@ -276,6 +308,22 @@
       "bayt": 1008617,
       "sha256": "6cade5ae055c73fc6e3ae4f43ff1216bbc661c429a5cb689c85b9b537eb2a6b1"
     },
+    "ai_hub/odak/veri/model_KEDI_TV_tek.onnx": {
+      "bayt": 958977,
+      "sha256": "7d7fef1648fba1d26366d004488720dae52731b4374f38e6ba71c72f947255f6"
+    },
+    "ai_hub/odak/veri/model_KEDI_TV_tek_107Hz.onnx": {
+      "bayt": 951291,
+      "sha256": "6f05cb13df44c4985f2f499badaabcb24699160ce331930617ba6b9c560e4570"
+    },
+    "ai_hub/odak/veri/model_KEDI_TV_tek_147Hz.onnx": {
+      "bayt": 844191,
+      "sha256": "b003bcfa5f086ac0dda529038c1ee48e62efa352d8a4a3173c6b194a993a349b"
+    },
+    "ai_hub/odak/veri/model_KEDI_TV_tek_76Hz.onnx": {
+      "bayt": 957843,
+      "sha256": "923c6a999e2cb35cf0c30b69234c1cd0d45e1b51c9822e5b74df3723372719d8"
+    },
     "ai_hub/odak/veri/model_KUYUCUK.onnx": {
       "bayt": 3889619,
       "sha256": "2b65f3138ad3efea93798f502d36b7cf8e84d9ff4ae9900cddde75142c983d1f"
@@ -292,6 +340,22 @@
       "bayt": 3922355,
       "sha256": "98fd20c8dcff23ccf2349a7ca83ea8c359e56c652ef45de02846fcdf06af0ddc"
     },
+    "ai_hub/odak/veri/model_KUYUCUK_tek.onnx": {
+      "bayt": 3957735,
+      "sha256": "b08deacf7ee14767ed938d41e331121567f12a6419cae89a4615e61250693a16"
+    },
+    "ai_hub/odak/veri/model_KUYUCUK_tek_107Hz.onnx": {
+      "bayt": 3911799,
+      "sha256": "d221cfc29cdfefd91f22bfb7da705de99db3fd1a1b33e4f54c921dbc71f53d7e"
+    },
+    "ai_hub/odak/veri/model_KUYUCUK_tek_147Hz.onnx": {
+      "bayt": 3404523,
+      "sha256": "63ee377e037b906789c258b6759a64aecb3f532114051b4a6bd31431525990d8"
+    },
+    "ai_hub/odak/veri/model_KUYUCUK_tek_76Hz.onnx": {
+      "bayt": 3954963,
+      "sha256": "49bf3e014f195a1ba2c98564390d7c95323d0598c8c3366a4f0d35b02bd385d2"
+    },
     "ai_hub/odak/veri/model_TUM_PETRI.onnx": {
       "bayt": 1487343,
       "sha256": "57ee91fa52920cf0dadc98f7bff102b387b2499065ed949fe21f71189b6b346a"
@@ -307,6 +371,22 @@
     "ai_hub/odak/veri/model_TUM_PETRI_76Hz.onnx": {
       "bayt": 1510255,
       "sha256": "5e28d9e4868394b4ecc77c2cd56e33325f574b3ab60b8119fbe6d8191579bf0a"
+    },
+    "ai_hub/odak/veri/model_TUM_PETRI_tek.onnx": {
+      "bayt": 1520883,
+      "sha256": "1af2f1441047e3df2bc285047021df8836d9a8bc6254c28aea9f234b2910e673"
+    },
+    "ai_hub/odak/veri/model_TUM_PETRI_tek_107Hz.onnx": {
+      "bayt": 1514227,
+      "sha256": "e12e1a271bf6a5d5981769d47a5df9ed504a7b83f16d6c22eb26be03b9c2240e"
+    },
+    "ai_hub/odak/veri/model_TUM_PETRI_tek_147Hz.onnx": {
+      "bayt": 1379443,
+      "sha256": "afaa84eb57446bb490fdd887f91f248c573f775a2e3aac058d393ab1df0edb0b"
+    },
+    "ai_hub/odak/veri/model_TUM_PETRI_tek_76Hz.onnx": {
+      "bayt": 1520755,
+      "sha256": "3f89688adbe8eb7a1e5fe5d97eafa99f926089159c2a291fd0fed308f7dcad6e"
     },
     "ai_hub/petri_dish/yolo11m-seg.onnx": {
       "bayt": 89662211,

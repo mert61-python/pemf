@@ -1,0 +1,111 @@
+{
+ "aciklama": "TY2 test girdisi: TY0 (03-12) ölçülen tek yönlü duty eğrisi + TY1 sönüm / frekans düzeltmesi — `odak_kalibrasyon_ornek.json` ile birleşince ürün tek yönlü modellerinin (model_<KIP>_tek*) eğitim kalibrasyonu (DENETIM/odak/tek_yonlu/ty1/kalibrasyon_ty1.json).",
+ "duty_egrisi_olcum_tek": {
+  "duty": [
+   0.05,
+   0.1,
+   0.2,
+   0.3,
+   0.4,
+   0.5
+  ],
+  "tepe_akim_A": [
+   [
+    0.5795,
+    1.0292,
+    1.8121,
+    2.3177,
+    2.6968,
+    2.8993
+   ],
+   [
+    0.5227,
+    1.0204,
+    1.8334,
+    2.3151,
+    2.7029,
+    2.9654
+   ],
+   [
+    0.4997,
+    0.9892,
+    1.7687,
+    2.2516,
+    2.6066,
+    2.8725
+   ],
+   [
+    0.5742,
+    1.0736,
+    1.8137,
+    2.2526,
+    2.58,
+    2.7517
+   ],
+   [
+    0.5643,
+    1.0737,
+    1.7918,
+    2.2804,
+    2.5572,
+    2.7675
+   ],
+   [
+    0.5712,
+    1.0676,
+    1.6745,
+    2.1763,
+    2.3837,
+    2.6405
+   ],
+   [
+    0.4903,
+    0.9922,
+    1.722,
+    2.1746,
+    2.4651,
+    2.6405
+   ]
+  ],
+  "olcek": "cift_yonlu_05",
+  "aciklama": "TY0 (03-12) MLX: bobin 1–5 TEK YÖNLÜ duty → tepe |B|, aynı noktadaki ÇİFT YÖNLÜ 0,5 tepesine bölünüp kalibrasyonun çift yönlü tepe_akim_A[0,5] ölçeğiyle çarpıldı (amper eşdeğeri; ürün KENDİ 0,5'ine bölerse tek/çift oranı kaybolur). Bobin 6–7 donanımda tek yönlü: kalibrasyondaki ölçülen eğri aynen.",
+  "sonum_kati_tek": 1.08,
+  "sonum_bobinler": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "frek_duzeltme": {
+   "76": [
+    0.982,
+    0.9902,
+    0.9835,
+    0.9841,
+    0.9809,
+    1.0,
+    1.0
+   ],
+   "107": [
+    0.9968,
+    0.9976,
+    0.9833,
+    1.0103,
+    1.0008,
+    1.0,
+    1.0
+   ],
+   "147": [
+    1.0032,
+    0.9965,
+    0.9933,
+    1.0144,
+    1.0024,
+    1.0,
+    1.0
+   ]
+  },
+  "kaynak_ty1": "TY1 ty0_uyum.py — TY0 egri_2026-12-03.json (bobin 1–5 MLX); 6–7 kalibrasyondan"
+ }
+}

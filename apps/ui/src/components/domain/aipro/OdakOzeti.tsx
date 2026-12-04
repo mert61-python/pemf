@@ -39,6 +39,11 @@ export type OdakOzet = {
   duzeltme?: { ilk_beklenen_mT?: number; kat?: number };
   /** OTB T-1: petride kip / kuyu başına ulaşılabilir tavan (sunucu) — seçim değişince "en çok" yeniden hesap beklemeden doğru. */
   tavanlar?: { TUM_PETRI?: number; KUYUCUK?: Record<string, number> };
+  /** TY2 (istem 85): sürüş kipi ("cift" | "tek") + doz tanımı ("tepe" | "ac"); tek yönlüde hedefte tepe / değişen alan (mT). Eski mühürde yok. */
+  surus?: string;
+  doz_tanimi?: string;
+  tepe_mT?: number;
+  ac_mT?: number;
 };
 
 /** OTB T-5: penceredeki SEÇİM (kip + kuyu) — üst bileşen başlık / mühür metnini kirliyken buna göre yazar. */
@@ -52,6 +57,19 @@ export const ODAK_YOK_ORANI = 1.1;
 export function sayi(n: number | null | undefined, basamak = 2): string {
   if (typeof n !== "number" || !Number.isFinite(n)) return "—";
   return n.toFixed(basamak).replace(".", i18n.language === "en" ? "." : ",");
+}
+
+/** TY2: onay özetinin sürüş kipi satırı türü — çift yönlü · tek yönlü + doz tepe |B| · tek yönlü + doz değişen alan; eski mühür (`surus`
+ *  yok) → null (satır çizilmez). */
+export function surusTuru(odak: OdakOzet): "cift" | "tekTepe" | "tekAc" | null {
+  if (odak.surus === "cift") return "cift";
+  if (odak.surus !== "tek") return null;
+  return odak.doz_tanimi === "ac" ? "tekAc" : "tekTepe";
+}
+
+/** TY2: tek yönlüde hedefte değişen alanın (AC) tepe alana oranı, yüzde; hesaplanamazsa NaN ("—"). */
+export function acPayi(odak: OdakOzet): number {
+  return typeof odak.ac_mT === "number" && typeof odak.tepe_mT === "number" && odak.tepe_mT > 0 ? (100 * odak.ac_mT) / odak.tepe_mT : NaN;
 }
 
 /** Kullanıcının yazdığı doz ("1,2" / "1.2") → sayı; geçersiz → NaN. */
@@ -237,6 +255,7 @@ export function OdakOzeti({
   }, [kip, secimKuyusu, onSecim]);
   const petri = (PETRI_KIPLERI as readonly string[]).includes(odak.kip);
   const duzgunluk = odak.kip === "TUM_PETRI" || odak.kip === "KEDI_TV";
+  const surus = surusTuru(odak);
 
   return (
     <View testID="odak-ozeti" style={s.wrap}>
@@ -250,6 +269,15 @@ export function OdakOzeti({
       <Text testID="odak-frekans" style={s.satir}>
         {t("ai.pro.onay.odak.frekans", { f: odak.frek_hz ?? 100 })}
       </Text>
+      {surus ? (
+        <Text testID="odak-surus-kipi" style={s.satir}>
+          {surus === "cift"
+            ? t("ai.pro.onay.odak.surusCift")
+            : surus === "tekAc"
+              ? t("ai.pro.onay.odak.surusTekAc", { tepe: sayi(odak.tepe_mT) })
+              : t("ai.pro.onay.odak.surusTekTepe", { ac: sayi(odak.ac_mT), pay: sayi(acPayi(odak), 0) })}
+        </Text>
+      ) : null}
       <Text style={s.satir}>
         {t("ai.pro.onay.odak.beklenen", { beklenen: sayi(odak.beklenen_mT), tavan: sayi(odak.tavan_mT) })}
       </Text>
