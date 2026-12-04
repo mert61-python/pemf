@@ -15,7 +15,9 @@
 #   .\build_tools\build_apk.ps1 -RemoveScratch  # build sonrası C:\pb'yi sil (C: temiz kalsın; sonraki build yavaş)
 # =============================================================================
 param(
-    [string]$ShortDir = "C:\pb",
+    # C1 (B §d-12): `PEMF_APK_KISA_DIZIN` ile değişir. Varsayılan C:\pb KALIR: amaç MAX_PATH (gradle / CMake derin node_modules
+    # yolları) — KÖK\is\pb (~50 karakter) bu amacı bozar; C:\pb her Windows makinesinde vardır, kullanıcıya özel değildir.
+    [string]$ShortDir = $(if ($env:PEMF_APK_KISA_DIZIN) { $env:PEMF_APK_KISA_DIZIN } else { "C:\pb" }),
     [switch]$Clean,
     [switch]$RemoveScratch
 )

@@ -21,12 +21,18 @@ DILLER = ("tr", "en")
 YEDEK_DIL = "tr"
 
 
+TABAN_GORELI = Path("DENETIM") / "I18N" / "taban-tr-metinler.json"
+
+
 def varsayilan_taban() -> Path:
-    """Göç öncesi TR tabanı (`cikar.py --taban` çıktısı) — depo DIŞINDA, denetim klasöründe. `PEMF_I18N_TABAN` ile değişir; sahte
-    evli kafes koşucusunda (ev / PEMF_* sıfırlanır) araçlara `--taban <yol>` AÇIKÇA verilir."""
-    return Path(
-        os.environ.get("PEMF_I18N_TABAN") or Path.home() / "Desktop" / "DENETIM" / "I18N" / "taban-tr-metinler.json"
-    )
+    """Göç öncesi TR tabanı (`cikar.py --taban` çıktısı) — depo DIŞINDA, denetim klasöründe. Sıra (C1 · B §d-1 · Y355 tek kök):
+    `PEMF_I18N_TABAN` > `<KÖK>/DENETIM/I18N/…` (KÖK = depo kökünün üstü; worktree `KÖK/is/<ad>` için bir üstü) > eski
+    `~/Desktop/DENETIM/I18N/…`. Hiçbiri yoksa KÖK adayı döner (kapı "yok" der — Y30'da KIRMIZI). Sahte evli kafes koşucusunda
+    (ev / PEMF_* sıfırlanır) araçlara `--taban <yol>` AÇIKÇA verilir."""
+    if os.environ.get("PEMF_I18N_TABAN"):
+        return Path(os.environ["PEMF_I18N_TABAN"])
+    adaylar = [KOK.parent / TABAN_GORELI, KOK.parent.parent / TABAN_GORELI, Path.home() / "Desktop" / TABAN_GORELI]
+    return next((a for a in adaylar if a.is_file()), adaylar[0])
 
 
 #: Yüzey → katalog düzeni. "dizin": {dil}/<ad-alanı>.json (ad alanı = dosya adı, kök anahtar) · "dosya": {dil}.json (tek dosya).

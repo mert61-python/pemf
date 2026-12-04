@@ -49,6 +49,7 @@ $ProgressPreference     = "SilentlyContinue"   # Invoke-WebRequest yavaslamasin
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $GuiRoot   = Split-Path -Parent $ScriptDir
 $EmbRoot   = Split-Path -Parent $GuiRoot
+$script:PythonEksik = $false
 
 # --- yardimcilar ---
 function Info($m){ Write-Host "[bootstrap] $m" -ForegroundColor Cyan }
@@ -254,7 +255,10 @@ if (Test-Path $embPy) {
     if ($LASTEXITCODE -eq 0) { OK "Build deps mevcut (PyInstaller $hasPyi + numpy/torch pinli)" }
     else { Warn "Embedded deps eksik -> $embPy -m pip install --no-deps -r build_tools\myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu" }
 } else {
-    Warn "Embedded python bulunamadi ($embPy). Betik `guii\scripts\` icinde durmali; embeddable kok = guii'nin ustu."
+    # C1 (B §d-6): eskiden yalniz uyari + exit 0 → 5 / 5b / 5c sessizce atlanip kurulum "basarili" gorunuyordu. Python'u kur.ps1 kurar
+    # (python.org gomulu zip, SHA-256 dogrulamali; internetsizse -Kaynak <cevrimdisi paket>).
+    Err "Embedded python yok ($embPy). EYLEM: depo kokunden .\kur.ps1 (internetsiz: .\kur.ps1 -Kaynak <paket> -Cevrimdisi), sonra bootstrap'i yeniden kosun."
+    $script:PythonEksik = $true
 }
 
 # --- 5b. SIR TARAMASI KAPISI (pre-commit + gitleaks) ---
@@ -356,16 +360,22 @@ if ($missing -eq 0) {
 }
 
 # --- 7. SONRAKI ADIMLAR ---
+if ($script:PythonEksik) {
+    Write-Host ""
+    Write-Host "  >> Gomulu Python YOK — 5 / 5b / 5c yapilamadi. EYLEM: .\kur.ps1 (cikis 1)" -ForegroundColor Red
+}
 Write-Host ""
 Write-Host "  SONRAKI ADIMLAR:" -ForegroundColor Cyan
 Write-Host "   1) YENI bir PowerShell terminali ac (PATH guncellemesi icin)." -ForegroundColor White
 Write-Host "   2) Yayin oturumu (makineye ozel, tasinmaz):" -ForegroundColor White
 Write-Host "        gh auth login          # GitHub Releases icin" -ForegroundColor DarkGray
 Write-Host "        npx vercel login       # (web deploy yapacaksan)" -ForegroundColor DarkGray
-Write-Host "   3) Build'ler (guii kokunden — detay: BUILD.md):" -ForegroundColor White
+Write-Host "   3) Python + paketler + npm + modeller: .\kur.ps1   (internetsiz: -Kaynak <cevrimdisi paket> -Cevrimdisi) · testler: .\test.ps1" -ForegroundColor White
+Write-Host "   4) Build'ler (guii kokunden — detay: BUILD.md):" -ForegroundColor White
 Write-Host "        .\scripts\build_backend_exe.ps1          # backend frozen EXE" -ForegroundColor DarkGray
 Write-Host "        python .\build_tools\make_base_zip.py    # base-app.zip + base-deps.zip" -ForegroundColor DarkGray
 Write-Host "        .\build_tools\build_installer.ps1        # offline installer" -ForegroundColor DarkGray
 Write-Host "        cd launcher\app; cargo tauri build       # launcher" -ForegroundColor DarkGray
 Write-Host "        .\build_tools\build_apk.ps1              # Android APK" -ForegroundColor DarkGray
 Write-Host ""
+if ($script:PythonEksik) { exit 1 }
