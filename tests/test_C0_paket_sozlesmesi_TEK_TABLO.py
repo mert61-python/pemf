@@ -241,3 +241,12 @@ def test_sozlesme_DOGRUDAN_kosu(monkeypatch, capsys):
     with pytest.raises(SystemExit) as cikis:
         runpy.run_path(str(KOK / "build_tools" / "paket_sozlesmesi.py"), run_name="__main__")
     assert cikis.value.code == 0 and capsys.readouterr().out.strip() == "ai_hub"
+
+
+def test_KRITIK_koruma_denetle_BOS_hedefi_KIRMIZI_sayar(tmp_path, capsys):
+    """Dizin VAR ama içinde korumalı modül yok (yalnız `__init__.py`): eskiden "düz .py yok" = yeşildi."""
+    (tmp_path / "_internal" / "ai_hub").mkdir(parents=True)
+    (tmp_path / "_internal" / "ai_hub" / "__init__.py").write_text("", encoding="utf-8")
+    sorun = ps.koruma_denetle(tmp_path)
+    assert len(sorun) == 1 and "hedefi BOŞ" in sorun[0], sorun
+    assert ps.main(["koruma-denetle", str(tmp_path)]) == 1 and "BOŞ" in capsys.readouterr().out

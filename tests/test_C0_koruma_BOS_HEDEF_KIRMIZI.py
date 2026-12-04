@@ -258,3 +258,11 @@ def test_KARSIT_pyz_kapisi_DOLU_hedefte_duz_py_olcutune_GECER(monkeypatch, tmp_p
         monkeypatch.setattr(sys, "argv", ["pyz_koruma_kapisi.py", str(exe), "--duz-py-de-kontrol", str(d)])
         assert pk.main() == rc, ad
         assert metin in capsys.readouterr().out, ad
+
+
+def test_KRITIK_compile_pyd_hedef_YOKKEN_only_suzgeci_de_KIRMIZI(cpyd, tmp_path, monkeypatch, capsys):
+    """`--only` daraltması boş listeyi meşru sayar (yukarıdaki KARŞIT) — ama hedef dizin HİÇ yoksa daraltma onu örtmemeli."""
+    d = _dist(tmp_path, hedef=False)
+    monkeypatch.setattr(sys, "argv", ["compile_pyd.py", "--dist", str(d), "--only", "yok"])
+    assert cpyd.main() == 2
+    assert "korumalı paket hedefi YOK" in capsys.readouterr().out
