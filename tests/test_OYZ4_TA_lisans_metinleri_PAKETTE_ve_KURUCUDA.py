@@ -104,6 +104,10 @@ def test_KRITIK_KARSIT_lisans_metni_YOKSA_paketleme_DURUR_ve_cikti_YAZILMAZ(tmp_
         "stlink_LICENSE.md",
     ):
         shutil.copy2(KOK / "build_tools" / ad, sahte_kok / "build_tools" / ad)
+    # C0 (istem 91): make_base_zip korumalı paket adını paket sözleşmesinden okur (tablo + depo kökü işareti de gerekir)
+    for rel in ("build_tools/paket_sozlesmesi.py", "apps/backend/utils/paket_yollari.py", "pyproject.toml"):
+        (sahte_kok / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(KOK / rel, sahte_kok / rel)
     shutil.copy2(KOK / "THIRD_PARTY_LICENSES.md", sahte_kok / "THIRD_PARTY_LICENSES.md")
     (sahte_kok / "licenses").mkdir()
     for ad in ("GPL-3.0.txt", "LGPL-3.0.txt"):  # LGPL-2.1 (soxr, zeroconf) EKSİK

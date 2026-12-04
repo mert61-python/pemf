@@ -3,7 +3,8 @@
  "surum": 1,
  "kaynak": "yayin/1.9.54 @ aeb3ad8d · YC0T derlemesi 2026-12-04 10:37 (base-app daf563ce4f72 · base-deps 12c172bd2a09; st-flash VAR, STM32CubeProgrammer izinsiz YOK) — yalniz okuma",
  "istege_bagli_desenler": [
-  "PEMF_Backend/tools/stm32prog/*"
+  "PEMF_Backend/tools/stm32prog/*",
+  "PEMF_Backend/_internal/ai_hub/PEMF_AI_Test_Girdileri/*"
  ],
  "izin_listesi": [],
  "baslatici_sozlesmesi": [
@@ -7772,5 +7773,9 @@
    "ai_models/ai_hub/inference_paper_dilek_hoca/ginoro_CpnResNeXt101UNet-fbe875f1a3e5ce2c.pt",
    "ai_models/ai_hub/inference_renal_histopath_kmc/v22_kmc_classictrio_kmc.pt"
   ]
+ },
+ "istege_bagli_gerekce": {
+  "PEMF_Backend/tools/stm32prog/*": "S-OF.7: STM32CubeProgrammer (SLA0048) paketleme izni yok — izin gelirse deps katmanina girer (Y321 OF1 b)",
+  "PEMF_Backend/_internal/ai_hub/PEMF_AI_Test_Girdileri/*": "C0 olcumu: git-ignored gelistirici test girdisi; derleme makinesinde varsa spec ai_hub yuruyusu README .txt dosyasini urune koyar (YC0T base-app 228 yol), temiz agacta yok (227). 2.4.0 birebir kalsin diye istege bagli; C2de spec bu dizini atlamali (compile_pyd SKIP_DIRS ile ayni) ve desen kalkmali."
  }
 }

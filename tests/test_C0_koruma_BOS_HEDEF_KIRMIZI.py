@@ -23,6 +23,7 @@ for _y in (KOK, KOK / "scripts", KOK / "tests"):
     if str(_y) not in sys.path:
         sys.path.insert(0, str(_y))
 
+import capraz  # noqa: E402
 import pyz_koruma_kapisi as pk  # noqa: E402
 import sevk_agaci_ai_hub_kapisi as sk  # noqa: E402
 
@@ -53,7 +54,7 @@ def _dist(tmp: Path, *, hedef: bool = True, pyd: bool = True, duz: bool = False)
 # ── 1) compile_pyd ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.fixture
 def cpyd():
-    pytest.importorskip("Cython")
+    capraz.paket_yoksa_atla("Cython", sebep="compile_pyd Cython ister (requirements-build, Y365)")
     return _modul("_c0_compile_pyd", KOK / "build_tools" / "compile_pyd.py")
 
 
@@ -230,7 +231,8 @@ def test_koruma_uzantilari_ve_sayim(tmp_path):
 )
 def test_betik_DOGRUDAN_kosulunca_depo_kokunu_yola_ekler_ve_sozlesmeyi_bulur(dosya, monkeypatch):
     """`python build_tools/compile_pyd.py` (PYTHONPATH'siz) → depo kökü sys.path'te değil: betik kendisi ekler, sözleşme bulunur."""
-    pytest.importorskip("Cython") if dosya.endswith("compile_pyd.py") else None
+    if dosya.endswith("compile_pyd.py"):
+        capraz.paket_yoksa_atla("Cython", sebep="compile_pyd Cython ister (requirements-build, Y365)")
     temiz = [p for p in sys.path if Path(p or ".").resolve() != KOK]
     monkeypatch.setattr(sys, "path", temiz)
     monkeypatch.delitem(sys.modules, "build_tools.paket_sozlesmesi", raising=False)

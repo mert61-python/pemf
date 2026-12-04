@@ -339,7 +339,7 @@
    "aciklama": "servisler, güncelleme, sırlar, kalan yardımcılar (çoğu muaf: iç / günlük)",
    "durum": "tamam",
    "metin": 136,
-   "dosyaSayisi": 49
+   "dosyaSayisi": 50
   },
   {
    "ad": "launcher-11a-ui",
@@ -10115,6 +10115,22 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "apps/backend/utils/paket_yollari.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "dema-terapi-simülatörü/dist",
+     "gerekce": "paket içi dizin yolu (DEMA simülatörü dist) — kullanıcıya gösterilmez, metin değil"
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "C0 (istem 91): paket içi yol sabitleri — kullanıcı metni yok"
   },
   "apps/backend/utils/path_utils.py": {
    "yuzey": "sunucu",

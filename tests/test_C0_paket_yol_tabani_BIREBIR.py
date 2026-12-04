@@ -223,3 +223,14 @@ def test_KRITIK_icerik_OZETI_degisimi_fark_DEGIL_ama_yeni_ekran_FARK(pyt, taban,
     assert pyt.denetle(taban, pyt.katmanlari_oku(d2), {**pyt.model_tarifleri()}) == ["app: FAZLA " + pyt.ozetsiz(ekran)]
     assert pyt.ozetsiz("a/close-icon.808e1b1b9b53114ec2838071a7e6daa7@2x.png") == "a/close-icon.<ozet>@2x.png"
     assert pyt.ozetsiz("a/torch_cpu.dll") == "a/torch_cpu.dll"
+
+
+def test_KRITIK_istege_bagli_desenler_SABIT_ve_GEREKCELI(taban):
+    """İsteğe bağlı desen fark yutar — listesi sessizce büyümesin: her desen gerekçeli ve küme birebir (eklemek bilinçli kararla)."""
+    assert taban["istege_bagli_desenler"] == [
+        "PEMF_Backend/tools/stm32prog/*",
+        "PEMF_Backend/_internal/ai_hub/PEMF_AI_Test_Girdileri/*",
+    ]
+    assert set(taban["istege_bagli_gerekce"]) == set(taban["istege_bagli_desenler"])
+    assert all(len(g) > 40 for g in taban["istege_bagli_gerekce"].values())
+    assert taban["izin_listesi"] == [], "Y1'de ad değişimi yok — izin listesi Y2 (C aşaması) ile dolar"
