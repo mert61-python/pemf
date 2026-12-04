@@ -127,7 +127,8 @@ def test_kur_ps1_parcalardan_acar_sonra_SHA_denetler(tmp_path):
 def test_kur_ps1_BAYAT_paket_ve_kaynaksiz_cevrimdisi_KIRMIZI(tmp_path):
     paket = _paket(tmp_path / "paket", "00000000", b"x")
     r = _ps(KOK / "kur.ps1", "-Kok", str(tmp_path / "k1"), "-Kaynak", str(paket), "-Cevrimdisi", "-YalnizPython")
-    assert r.returncode == 1 and "BAYAT" in r.stdout
+    # Yalnız "BAYAT" yetmez: pytest geçici dizini test adını taşır (…_BAYAT_…) ve kur.ps1 KÖK yolunu basar → mutant 23/24 sağ kalmıştı.
+    assert r.returncode == 1 and "BAYAT: paket kilitsha8=00000000" in r.stdout, r.stdout[-1200:]
     r = _ps(KOK / "kur.ps1", "-Kok", str(tmp_path / "k2"), "-Cevrimdisi", "-YalnizPython")
     assert r.returncode == 1 and "-Kaynak" in r.stdout
     r = _ps(KOK / "kur.ps1", "-Kok", str(tmp_path / "k3"), "-Kaynak", str(tmp_path / "bos"), "-YalnizPython")
