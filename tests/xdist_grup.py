@@ -38,7 +38,6 @@ GERCEK_MODEL_DOSYALARI = frozenset(
         "tests/test_renal_xai.py",
         "tests/test_scratch_gercek_model.py",
         "tests/test_xai_ckd_EGITIM_arka_plani_AI1_X4.py",
-        "tests/test_xai_em_DUYARLILIK_egitim_ref_AI1_X6.py",
         "tests/test_xai_faz2_kuyruk.py",
         "tests/test_xai_hucre_SKOR_hedefli_cam_AI1_X5.py",
         "tests/test_xai_ses_BOS_harita_AI1_X7.py",

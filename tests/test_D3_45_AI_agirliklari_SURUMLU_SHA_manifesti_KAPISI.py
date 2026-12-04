@@ -52,7 +52,8 @@ def test_KRITIK_D3_45_manifest_SURUMLU_Y33():
 def test_KRITIK_D3_45_her_takipli_agirlik_manifestte_ve_BAYT_BIREBIR(capsys):
     beklenen = __import__("json").loads(mb.MANIFEST.read_text(encoding="utf-8"))["dosyalar"]
     takipli = _takipli()
-    assert len(takipli) >= 10, f"takipli ağırlık sayısı düştü: {takipli}"
+    # KU2 · Y369 (sahip 04-12): izlenen 3 EM ölçekleyicisi (`inference_em_petri/scaler_*.pkl`) ürünle birlikte silindi → 10 − 3 = 7.
+    assert len(takipli) >= 7, f"takipli ağırlık sayısı düştü: {takipli}"
     assert not (set(takipli) - set(beklenen)), (
         f"manifestte olmayan takipli ağırlık: {sorted(set(takipli) - set(beklenen))}"
     )

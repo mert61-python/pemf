@@ -166,19 +166,6 @@ def test_KRITIK_ses_sessizlik_kapisi_XAIden_ONCE(cli, tmp_path, monkeypatch):
     assert cagrildi["explain"] and sonuc["method"] == "eigencam"
 
 
-def test_KRITIK_em_sample_id_sanitize(cli):
-    """Ham sample_id dosya adına gömülüyordu: path ayracı em_paket dışına yazar, NaN'ler
-    üst üste biner (ölçüldü)."""
-    import pandas as pd
-
-    df = pd.DataFrame({"sample_id": ["A/1", "A/1", float("nan"), "temiz-01"]})
-    idler = cli._guvenli_ornek_idler(df)
-    assert len(idler) == len(set(idler)), f"benzersiz değil: {idler}"
-    assert all("/" not in i and "\\" not in i for i in idler), idler
-    assert "temiz-01" in idler
-    assert not any(i.lower().startswith("nan") for i in idler), idler
-
-
 # ── 2) RNA işaretli CSV ──────────────────────────────────────────────────────
 def test_KRITIK_rna_imzali_csv_yon_oklari_DOGRU(cli, tmp_path, monkeypatch):
     import ai_hub.inference_human_kidney_rna.inference_human_kidney_rna as rna_mod
