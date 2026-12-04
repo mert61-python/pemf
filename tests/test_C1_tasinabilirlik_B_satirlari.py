@@ -19,6 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import capraz
 import pytest
 import yaml
 
@@ -101,8 +102,10 @@ def _gercek_python_kopyasi(hedef: Path) -> Path:
 BASH = shutil.which("bash")
 
 
-@pytest.mark.skipif(not BASH or sys.platform != "win32", reason="Git Bash + gömülü Python yalnız Windows")
+@pytest.mark.skipif(sys.platform != "win32", reason="Git Bash + gömülü Python yalnız Windows")
 def test_5_kanca_tek_cozucu_sessiz_dusus_yok(tmp_path):
+    if not BASH:
+        capraz.atla("bash (Git Bash) yok — pre-commit kancası bash -c ile koşar")  # ZORUNLU kipte DÜŞER (D5-F)
     kanca = _kanca()
     depo = tmp_path / "is" / "x" / "guii"
     (depo / "scripts").mkdir(parents=True)
@@ -163,8 +166,10 @@ def test_12_build_apk_kisa_kok_ortamdan_varsayilan_C_pb():
     assert '[string]$ShortDir = $(if ($env:PEMF_APK_KISA_DIZIN) { $env:PEMF_APK_KISA_DIZIN } else { "C:\\pb" }),' in s
 
 
-@pytest.mark.skipif(sys.platform != "win32" or not shutil.which("powershell.exe"), reason="PS 5.1")
+@pytest.mark.skipif(sys.platform != "win32", reason="PS 5.1 yalnız Windows")
 def test_12_build_apk_parametre_ifadesi_PS51de_degerlenir(tmp_path):
+    if not shutil.which("powershell.exe"):
+        capraz.atla("Windows PowerShell 5.1 yok")
     s = _ps1("build_tools/build_apk.ps1")
     param = s[s.index("param(") : s.index(")\n", s.index("[switch]$RemoveScratch")) + 2]
     surucu = tmp_path / "p.ps1"

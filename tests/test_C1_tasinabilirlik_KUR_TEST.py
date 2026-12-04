@@ -19,16 +19,19 @@ import sys
 import zipfile
 from pathlib import Path
 
+import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
 WF = KOK / ".github" / "workflows"
 CI = json.loads((KOK / "scripts" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
 PS51 = shutil.which("powershell.exe")
-pytestmark = pytest.mark.skipif(sys.platform != "win32" or not PS51, reason="Windows PowerShell 5.1 yalnız Windows")
+pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows PowerShell 5.1 yalnız Windows")
 
 
 def _ps(betik: Path, *arg: str, timeout: int = 300) -> subprocess.CompletedProcess:
+    if not PS51:
+        capraz.atla("Windows PowerShell 5.1 (powershell.exe) yok")  # ZORUNLU kipte DÜŞER (D5-F)
     ortam = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}  # pwsh 7'nin modül yolu 5.1'i bozar
     return subprocess.run([PS51, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(betik), *arg],
                           capture_output=True, text=True, encoding="utf-8", errors="replace", env=ortam, timeout=timeout)  # fmt: skip
