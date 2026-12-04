@@ -26,7 +26,7 @@ def o(monkeypatch):
     monkeypatch.setattr(hedef, "duzlem_surus_engeli", lambda _s: None)
     planlar = []
 
-    def _plan(sag, konum, hedef_id, doz, kip="", frek=None):
+    def _plan(sag, konum, hedef_id, doz, kip="", frek=None, **_k):
         planlar.append({"hedef_id": hedef_id, "etiket": konum.get("target_label"), "kip": kip})
         return {
             "kip": kip or "KUYUCUK",

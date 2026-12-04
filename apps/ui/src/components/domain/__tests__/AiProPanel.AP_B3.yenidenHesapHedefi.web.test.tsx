@@ -96,4 +96,7 @@ it("KRİTİK AP-20: otomatik öneriden (istek hedefi 0, mühür 11) sonra yenide
   const ikinci = govdeler("/ai/pro/propose")[1];
   expect(ikinci).toMatchObject({ organ_id: 0 });
   expect(ikinci).not.toHaveProperty("kuyu");
+  // IK1 · Y386: yeniden hesap penceredeki sürüş amacını gönderir (ilk öneri göndermez → sunucu odaklı)
+  expect(ikinci.odak_amac).toBe("odakli");
+  expect(govdeler("/ai/pro/propose")[0].odak_amac).toBeUndefined();
 });

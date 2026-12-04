@@ -128,14 +128,14 @@ export function AiSpecApprovalModal({
    *  Öneri yine incelenir ve reddedilebilir; onay düğmesi pasiftir ve bunu SÖYLER (düğme etiketi gerçeği söyler). */
   surusKapali?: string;
   /** ODAK: doz / petri kipi değişince yeni öneri iste (yeni mühür). Verilmezse doz seçici gösterilmez. */
-  onYenidenHesapla?: (doz: number, kip: string, kuyu?: string) => void;
+  onYenidenHesapla?: (doz: number, kip: string, kuyu?: string, amac?: string) => void;
   /** AP-B4: bu penceredeki isteğin (yeniden hesapla / onay / başlat) hatası — HER ZAMAN görünen alt şeritte, düğmelerin üstünde. */
   hata?: string;
   /** AP-22: hedefin İSTEK dilindeki gösterim adı (öneri yanıtı `hedefGosterim`). Boş / yoksa ham `specs.target_label` (eski backend, kedi). */
   hedefGosterim?: string;
   /** ODD B-3: konum ölçümü eskidi → ODAK özetinde "Konumu tazele ve yeniden hesapla". */
   konumEski?: boolean;
-  onKonumTazele?: (doz: number, kip: string, kuyu?: string) => void;
+  onKonumTazele?: (doz: number, kip: string, kuyu?: string, amac?: string) => void;
 }) {
   const { t } = useTranslation();
   const [rejecting, setRejecting] = useState(false);

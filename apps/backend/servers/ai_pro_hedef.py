@@ -348,6 +348,14 @@ def odak_kipi(saglayici, hedef_id: int, istenen: str = "") -> str:
     raise ValueError(ad)
 
 
+def odak_amaci(istenen: str = "") -> str:
+    """Y386: sürüş amacı — "odakli" (VARSAYILAN; boş / bilinmeyen de) | "en_yuksek" (hedefte en yüksek alan)."""
+    from ai_hub.odak import oneri as odak_oneri
+
+    a = str(istenen or "").strip().lower()
+    return a if a in odak_oneri.AMACLAR else odak_oneri.VARSAYILAN_AMAC
+
+
 def _etiket_eki(saglayici, etiket) -> str:
     """'Kuyu A1' → 'A1' (VERİ etiketi ön eki sağlayıcının `hedef_etiketi`)."""
     on = f"{getattr(saglayici, 'hedef_etiketi', '')} "
@@ -386,12 +394,20 @@ def surus_kipi_engeli(odak, dil: str | None = None) -> str | None:
 
 
 def odak_plani(
-    saglayici, konum: dict, hedef_id: int, doz_mT, istenen_kip: str = "", frek_hz: float | None = None
+    saglayici,
+    konum: dict,
+    hedef_id: int,
+    doz_mT,
+    istenen_kip: str = "",
+    frek_hz: float | None = None,
+    amac: str = "",
+    karsilastir: bool = False,
 ) -> dict:
     """Lokalizasyon (`konum`: x_mm / y_mm / z_mm / target_label, BACKEND kabin çerçevesi) + doz → ODAK planı (`ai_hub.odak.oneri.oner`).
     Kalibrasyon yok / bozuk / eski / eşleme doğrulanmamış → engelli plan (duty 0). `doz_mT` None → tavanın %80'i (başlangıç önerisi).
     TY2: sürüş kipi Kontrol sekmesinden (`surus_kipi_maskesi`): hepsi çift yönlü → çift yönlü modeller (eski davranış), hepsi tek yönlü →
-    tek yönlü modeller; karışık maske `surusKipiKarma` — SÜRMEZ (döngü mühürdeki kiple ayrıca eşler: `_odak_predict`)."""
+    tek yönlü modeller; karışık maske `surusKipiKarma` — SÜRMEZ (döngü mühürdeki kiple ayrıca eşler: `_odak_predict`).
+    Y386 `amac` (`odak_amaci`): odaklı (varsayılan) | hedefte en yüksek alan; `karsilastir` → onay penceresi için iki amacın özeti."""
     from ai_hub.odak import alan as odak_alan
     from ai_hub.odak import oneri as odak_oneri
 
@@ -436,7 +452,13 @@ def odak_plani(
         girdi = {"hedef_P": [float(konum["x_mm"]), float(konum["y_mm"]), float(konum["z_mm"])]}
     # OTB T-2: doz verilmezse başlangıç önerisi MODELİN ulaşabildiği tavanın %80'i (`oner` içinde; fizik tavanının değil).
     return odak_oneri.oner(
-        kip, A, None if doz_mT is None else float(doz_mT), varsayilan_kesir=ODAK_VARSAYILAN_DOZ_KESRI, **girdi
+        kip,
+        A,
+        None if doz_mT is None else float(doz_mT),
+        varsayilan_kesir=ODAK_VARSAYILAN_DOZ_KESRI,
+        amac=odak_amaci(amac),
+        karsilastir=karsilastir,
+        **girdi,
     )
 
 
@@ -471,7 +493,15 @@ def _odak_predict(saglayici, x_mm: float, y_mm: float, z_mm: float, hedef_id: in
     if surus_kipi_maskesi() != muhur_maske:
         plan = _odak_engeli(ayar.get("kip", ""), "surusKipiDegisti", ayar["doz_mT"])
     else:
-        plan = odak_plani(saglayici, konum, hedef_id, ayar["doz_mT"], ayar.get("kip", ""), ayar.get("frek_hz"))
+        plan = odak_plani(
+            saglayici,
+            konum,
+            hedef_id,
+            ayar["doz_mT"],
+            ayar.get("kip", ""),
+            ayar.get("frek_hz"),
+            amac=ayar.get("amac", ""),
+        )
         if not plan.get("engel") and int(plan.get("kip_maskesi", 0x60)) != muhur_maske:
             plan = _odak_engeli(ayar.get("kip", ""), "surusKipiDegisti", ayar["doz_mT"])
     if plan.get("engel"):
@@ -563,6 +593,8 @@ def odak_ayarla(saglayici, odak, hedef_etiket: str = "") -> None:
         "frek_hz": float(odak.get("frek_hz") or 100.0),
         # TY2: mühürdeki sürüş kipi maskesi (yoksa çift yönlü 0x60 — eski mühürler çift yönlü planlandı)
         "kip_maskesi": int(odak.get("kip_maskesi", 0x60)),
+        # Y386: mühürdeki sürüş amacı (yoksa odaklı — eski mühür)
+        "amac": odak_amaci(odak.get("amac")),
     }
 
 

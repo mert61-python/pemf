@@ -1216,6 +1216,12 @@
       "leadDeney": "Deney seansı <kalin>onaylanmadan başlamaz</kalin>. Aşağıdaki parametreleri inceleyip onaylayın veya gerekçesiyle reddedin.",
       "leadOtonom": "Otonom seans <kalin>onaylanmadan başlamaz</kalin>. Aşağıdaki parametreleri inceleyip onaylayın veya gerekçesiyle reddedin.",
       "odak": {
+        "amac": {
+          "en_yuksek": "Hedefte en yüksek alan",
+          "odakli": "Odaklı"
+        },
+        "amacEtiket": "Sürüş amacı",
+        "amacSatiri": "Sürüş: {{amac}}",
         "beklenen": "Beklenen (fizik denetimi): {{beklenen}} mT · tavan {{tavan}} mT",
         "bosKuyu": "Soluk kuyular boş ({{sayi}} kuyu; kamerada sıvı görülmedi) — yerleri plakanın görülen kuyularından hesaplandı.",
         "cevre": "Çevre ortalaması {{cevre}} mT · oran {{oran}}×",
@@ -1227,13 +1233,19 @@
         "dozSecKuyuSec": "Doz (mT) — önce haritadan bir kuyu seçin",
         "duzeltme": "Fizik düzeltmesi uygulandı: genlik ×{{kat}} (ilk beklenen {{ilk}} mT).",
         "duzgunluk": "Düzgünlük (en zayıf / en güçlü): {{oran}}",
+        "enYuksekUyari": "Hedefte en yüksek alan: yön yalnız hedefteki alanı en büyük yapacak biçimde seçilir, çevre gözetilmez — çevre de güçlü alan alır ve bobinler daha çok ısınır (tam güçte bütün bobinler %50).",
         "eskiPlan": "Önceki plan — yeniden hesaplanmadı",
         "fizikTavan": "Bu konumda modelin ulaşabildiği en çok {{tavan}} mT (fizik tavanı {{fizik}} mT).",
         "frekans": "Frekans: {{f}} Hz (öneri bu frekansın modeli ve kalibrasyonuyla)",
         "haritaBaslik": "24 kuyu — beklenen tepe alan (mT), plaka kameradaki yönüyle",
         "haritaBaslikDoz": "Kuyular — seçilen dozda ({{doz}} mT) beklenen tepe alan (mT), plaka kameradaki yönüyle",
         "haritaSecIpucu": "Hedefi değiştirmek için dolu bir kuyuya dokunun, sonra Yeniden hesapla'ya basın.",
+        "karsilastirmaBaslik": "İki kip (her biri kendi önerilen dozuyla):",
+        "karsilastirmaDuzgunluk": "{{amac}}: en zayıf noktada {{hedef}} mT · düzgünlük {{oran}}",
+        "karsilastirmaEngel": "{{amac}}: bu konumda hesaplanamadı.",
+        "karsilastirmaSatiri": "{{amac}}: hedefte {{hedef}} mT · çevre {{cevre}} mT · oran {{oran}}×",
         "kaynak": "Faz / duty: ODAK modeli (en yakın komşu + yerel alan), fizikle denetlendi",
+        "kaynakEnYuksek": "Faz / duty: hedefte en güçlü yön deseni (128 desen tarandı; model kullanılmadı), fizikle denetlendi",
         "kip": {
           "KUYUCUK": "Kuyucuk",
           "TUM_PETRI": "Tüm petri"

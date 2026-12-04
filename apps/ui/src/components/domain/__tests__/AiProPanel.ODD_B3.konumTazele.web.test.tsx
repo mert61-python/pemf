@@ -116,7 +116,7 @@ it("KRİTİK B-3: tazele → önizleme AYNI hedef / model / kiple açılır, taz
   expect(cagrilar("/ai/pro/hazirlik/durdur").length).toBe(durdurOnce + 1);
   const yeni = mockPost.mock.calls.slice(once).filter((k: unknown[]) => k[0] === "/ai/pro/propose");
   expect(yeni).toHaveLength(1);
-  expect(yeni[0][1]).toMatchObject({ doz_mT: 0.8, odak_kip: "TUM_PETRI", organ_id: 0 });
+  expect(yeni[0][1]).toMatchObject({ doz_mT: 0.8, odak_kip: "TUM_PETRI", organ_id: 0, odak_amac: "odakli" }); // IK1: amaç da
   expect(u.queryByTestId("odak-konum-tazele")).toBeNull(); // yeni ölçüm taze
 });
 

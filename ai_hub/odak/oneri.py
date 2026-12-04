@@ -23,6 +23,7 @@ import numpy as np
 from ai_hub.odak.alan import (
     CIFT_YONLU_MASKE,
     DUTY_AZAMI,
+    ISARETLER,
     N_BOBIN,
     TEK_YONLU,
     VERI_DIZINI,
@@ -49,6 +50,15 @@ SATIRLAR = "ABCD"
 IZGARA_EN_AZ = 3
 IZGARA_SAPMA_SINIRI_MM = 5.0
 DUZGUNLUK_KIPLERI = ("TUM_PETRI", "KEDI_TV")
+#: Y386 (sahip 03-12: "iki kip olsun"): sürüş AMACI. "odakli" (Y274: doz garanti, kalan güç odağa — model yön seçer) VARSAYILAN;
+#: "en_yuksek" = hedefte tepe |B| en büyük, çevre gözetilmez (`en_guclu_desen`; model yön SEÇMEZ, yeniden eğitim yok).
+AMACLAR = ("odakli", "en_yuksek")
+VARSAYILAN_AMAC = "odakli"
+#: "en_yuksek": istenen doz tavanın bu kadar altına kadar TAM GÜÇ (hepsi duty 0,5). Ölçüldü (03-12 kalibrasyonu, konum 2): duty → genlik
+#: eğrisi 0,5'e yakın düz — genliği %0,7 kısmak duty'yi %1,5–7 düşürüyordu; gösterimdeki 2 basamaklı doz tam gücü bozmasın.
+EN_YUKSEK_TAM_PAYI = 0.005
+#: Onay penceresinde iki amacın yan yana karşılaştırması (`oner(karsilastir=True)` → plan["kipler"][amac]).
+KIP_OZETI_ALANLARI = ("doz_mT", "beklenen_mT", "tavan_mT", "cevre_mT", "oran", "engel")
 
 
 @functools.lru_cache(maxsize=1)
@@ -263,6 +273,20 @@ def ulasilabilir_tavan(A: AlanModeli, MT, a) -> float:
     return float(A.td_doz(MT, A.isaretli_duty(a * k)).min())
 
 
+def en_guclu_desen(A: AlanModeli, MT) -> tuple:
+    """Y386 "en_yuksek": hedef kümesi MT (nT, 3, 7) → (işaret deseni (7,), tepe) — bütün bobinler duty 0,5 iken hedef kümesinin EN ZAYIF
+    noktasındaki zaman domeni tepe |B|'yi (Y280 hizalı) en büyük yapan desen; tepe `tavan_td` ile AYNI tanım (TÜM PETRİ: en zayıf kuyunun
+    en büyüğü). Eşitlikte ilk desen."""
+    deger = [float(A.td_tepe(MT, DUTY_AZAMI * s).min()) for s in ISARETLER]
+    i = int(np.argmax(deger))
+    return ISARETLER[i].copy(), deger[i]
+
+
+def _kip_ozeti(plan: dict) -> dict:
+    """Onay penceresinin iki amaç karşılaştırması için planın özeti (`KIP_OZETI_ALANLARI`)."""
+    return {k: plan.get(k) for k in KIP_OZETI_ALANLARI}
+
+
 def _model_ve_tavan(kip: str, A: AlanModeli, g: dict, MT, model=None) -> tuple:
     """(model, Py, fizik tavanı, ULAŞILABİLİR tavan = min(fizik, model yönüyle)) — OTB T-2: "en çok" MODELİN verebildiği. Model yok /
     eski → Engel (çağıran sürmez). TY2: tek yönlü kipte YALNIZ tek yönlü model (`model_<KIP>_tek`); modelin sürüş kipi sürüştekinden farklıysa
@@ -281,11 +305,18 @@ def _model_ve_tavan(kip: str, A: AlanModeli, g: dict, MT, model=None) -> tuple:
     return m, Py, fizik, min(fizik, ulasilabilir_tavan(A, MT, at))
 
 
-def oner(kip: str, A: AlanModeli, doz_mT, model=None, varsayilan_kesir: float = 0.8, **girdi) -> dict:
+def oner(kip: str, A: AlanModeli, doz_mT, model=None, varsayilan_kesir: float = 0.8, amac: str = VARSAYILAN_AMAC,
+         karsilastir: bool = False, **girdi) -> dict:
     """Plan (JSON'lanabilir). Engel varsa `plan["engel"]` dolu ve duty / faz SIFIR (sürülmez). `doz_mT` None → ulaşılabilir tavanın
-    `varsayilan_kesir`i (başlangıç önerisi, Y273)."""
+    `varsayilan_kesir`i (başlangıç önerisi, Y273).
+    Y386 `amac`: "odakli" (bugünkü davranış) | "en_yuksek" — yön `en_guclu_desen`, "en çok" fizik tavanı, doz verilmezse tavan (tam güç:
+    hepsi duty 0,5); istenen doz tavanın altındaysa AYNI yönle genlik ölçeklenir (duty ≤ 0,5; `EN_YUKSEK_TAM_PAYI` içinde tam güç), tavanı
+    en çok `DOZ_SAPMA_SINIRI` aşan doz tam güçle sürülür (döngüde hedef kayınca tavan biraz düşebilir — sapma denetimi aynen). `karsilastir` (onay penceresi): engelsiz planda iki
+    amacın özeti yan yana (`plan["kipler"]`; öbür amaç varsayılan dozuyla)."""
+    if amac not in AMACLAR:
+        raise ValueError(amac)
     plan = {"kip": kip, "doz_mT": None if doz_mT is None else _yuvarla(doz_mT), "duty": [0.0] * N_BOBIN, "faz": [0.0] * N_BOBIN,
-            "engel": None, "engel_ek": {}, "kalibrasyon": A.kimlik, "model": "KNN k=1 + yerel alan", "frek_hz": A.f_hz,
+            "engel": None, "engel_ek": {}, "kalibrasyon": A.kimlik, "model": "KNN k=1 + yerel alan", "frek_hz": A.f_hz, "amac": amac,
             # TY2: sürüş kipi (firmware kip maskesi) + doz tanımı — onay ekranı ikisini de açıkça yazar; döngü maskeyi sürüştekiyle eşler
             "kip_maskesi": A.kip_maskesi, "surus": "tek" if A.tek_yonlu else "cift",
             "doz_tanimi": A.doz_tanimi}
@@ -303,16 +334,25 @@ def oner(kip: str, A: AlanModeli, doz_mT, model=None, varsayilan_kesir: float = 
         m, Py, fizik, ulasilabilir = _model_ve_tavan(kip, A, g, MT, model)
         # OTB T-2: "en çok" = modelin ulaşabildiği (fizik tavanıyla sınırlı); fizik tavanı ayrıca söylenir.
         plan["fizik_tavan_mT"] = _yuvarla(fizik)
-        plan["tavan_mT"] = _yuvarla(ulasilabilir)
-        if doz_mT is None:
-            plan["doz_mT"] = max(0.01, round(varsayilan_kesir * float(plan["tavan_mT"]), 2))
+        if amac == "en_yuksek":
+            s_en, tavan_en = en_guclu_desen(A, MT)
+            plan["tavan_mT"] = _yuvarla(tavan_en)
+            if doz_mT is None:
+                plan["doz_mT"] = plan["tavan_mT"]
+        else:
+            plan["tavan_mT"] = _yuvarla(ulasilabilir)
+            if doz_mT is None:
+                plan["doz_mT"] = max(0.01, round(varsayilan_kesir * float(plan["tavan_mT"]), 2))
         D = float(plan["doz_mT"])
         if not np.isfinite(D) or D <= 0:
             raise Engel("dozGecersiz")
-        if D > plan["tavan_mT"] * (1 + 1e-6):
+        if D > plan["tavan_mT"] * (1 + (DOZ_SAPMA_SINIRI if amac == "en_yuksek" else 1e-6)):
             raise Engel("dozTavanUstu", tavan=plan["tavan_mT"])
-        X = m.ozellik(g["oz"], A.alan_olcum(Py[None])[0], D)
-        a = np.clip(m.tahmin(X)[0] * D, -A.a_azami, A.a_azami)
+        if amac == "en_yuksek":
+            a = s_en * A.a_azami * (1.0 if D >= tavan_en * (1 - EN_YUKSEK_TAM_PAYI) else D / tavan_en)
+        else:
+            X = m.ozellik(g["oz"], A.alan_olcum(Py[None])[0], D)
+            a = np.clip(m.tahmin(X)[0] * D, -A.a_azami, A.a_azami)
         sd = A.isaretli_duty(a)
         # FİZİK (karar vermez): zaman domeni, Y280 hizalı; doz ölçüsü `td_doz` (çift yönlü = tepe |B|)
         BT = A.td_doz(MT, sd)
@@ -360,6 +400,10 @@ def oner(kip: str, A: AlanModeli, doz_mT, model=None, varsayilan_kesir: float = 
         plan["engel"], plan["engel_ek"] = e.kod, e.ek
         plan["duty"], plan["faz"] = [0.0] * N_BOBIN, [0.0] * N_BOBIN
     assert max(plan["duty"]) <= DUTY_AZAMI + 1e-9
+    if karsilastir and plan["engel"] is None:
+        plan["kipler"] = {
+            a: _kip_ozeti(plan if a == amac else oner(kip, A, None, model, varsayilan_kesir, amac=a, **girdi)) for a in AMACLAR
+        }
     return plan
 
 

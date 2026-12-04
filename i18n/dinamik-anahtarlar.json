@@ -59,6 +59,14 @@
   },
   {
    "yuzey": "arayuz",
+   "dosya": "apps/ui/src/components/domain/aipro/OdakOzeti.tsx",
+   "ifade": "t(`ai.pro.onay.odak.amac.${a}`)",
+   "onek": "ai.pro.onay.odak.amac.",
+   "degerler": ["odakli", "en_yuksek"],
+   "gerekce": "IK1 · Y386: onay ekranındaki sürüş amacı (Odaklı / Hedefte en yüksek alan) — değer kümesi KAPALI (`AMACLAR` + `amacOku`, sunucu `oneri.AMACLAR` ile aynı), kullanıcı girdisi değil"
+  },
+  {
+   "yuzey": "arayuz",
    "dosya": "apps/ui/src/screens/AiHubScreen.tsx",
    "ifade": "i18n.t(k as never)",
    "onek": "",
