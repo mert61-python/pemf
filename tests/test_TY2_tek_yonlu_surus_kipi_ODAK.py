@@ -76,7 +76,7 @@ class _Model:
         self.A, self.MT = A, A.alan(np.asarray(P, float).reshape(-1, 3))
         B = [A.td_tepe(self.MT, 0.5 * s).min() for s in ISARETLER]
         self.u = ISARETLER[int(np.argmax(B))]
-        self.kalibrasyon_kimligi = A.kimlik if kimlik is None else kimlik
+        self.kalibrasyon_kimligi = A.kalibrasyon_kimlik if kimlik is None else kimlik  # FT1: tablo kimliği ayrı
         if kip_maskesi is not None:
             self.kip_maskesi = kip_maskesi
 

@@ -238,9 +238,10 @@ def e_tablosu(yol: str | None = None) -> dict:
     }
 
 
-@functools.lru_cache(maxsize=2)
+@functools.lru_cache(maxsize=8)
 def alan_tablosu(yol: str | None = None) -> dict:
-    """CST birim alan tablosu (CST bobin sırası, Eylül normalli, CST eksenleri, mT; 10 mm ızgara). `yol` yoksa AI model katmanından (Y282)."""
+    """CST birim alan tablosu (CST bobin sırası, Eylül normalli, CST eksenleri, mT; 10 mm ızgara). `yol` yoksa AI model katmanından (Y282).
+    FT1: frekans tablosu (`alan_tablosu_f<f>.npz`) `f_hz` + `taban_kimlik` (türetildiği 100 Hz tablosu) taşır; 100 Hz tablosunda yok."""
     z = np.load(yol or model_katmani_yolu(ALAN_TABLOSU))
     B = z["B"].astype(np.float32)
     return {
@@ -249,7 +250,82 @@ def alan_tablosu(yol: str | None = None) -> dict:
         "adim": float(z["adim_mm"]),
         "boyut": np.array(B.shape[:3]),
         "kimlik": str(z["kimlik"]),
+        "f_hz": float(z["f_hz"]) if "f_hz" in z.files else TEMEL_FREKANS,
+        "taban_kimlik": str(z["taban_kimlik"]) if "taban_kimlik" in z.files else None,
     }
+
+
+#: FT1 (istem 92 · Y418, sahip 04-12: "frekans başına CST tablosu eklensin"): AI model katmanındaki (Y282) frekans tabloları
+#: `alan_tablosu_f<f>.npz` = 100 Hz tablosu + CST'nin bobin akımı BAŞINA frekans farkı (çerçeve girdabı; üretici
+#: `tools/odak_frekans_tablosu.py`). Genlik tarafı DEĞİŞMEZ: gerçek bobinin akım oranı yine RL modelinden (ODK8). Tablo yoksa / 100 Hz
+#: tablosuyla tutarsızsa sürüş 100 Hz tablosuyla (bugünkü davranış BİREBİR). E tablosu frekans başına YOK: CST'de kabin geneli hava E'si
+#: dışa aktarılmadı → E = 100 Hz E tablosu × akım türevi (f × RL akım oranı; `td_e_tepe`), CF4: hava E'de ±%4,75, iletkende ±%1,4.
+TABLO_FREKANSLARI = (76.0, 107.0, 147.0)
+
+
+def frekans_tablosu_adi(f: float) -> str:
+    return f"alan_tablosu_f{float(f):g}.npz"
+
+
+def _ayni_izgara(a: dict, b: dict) -> bool:
+    return bool(np.allclose(a["kok"], b["kok"]) and a["adim"] == b["adim"] and np.array_equal(a["boyut"], b["boyut"]))
+
+
+def frekans_tablolari() -> dict:
+    """{f: tablo} — 100 Hz tablosu (yoksa FileNotFoundError: ODAK `modelYok`) + model katmanında BULUNAN frekans tabloları. Bulunmayan
+    frekans atlanır; ızgarası / frekansı / tabanı 100 Hz tablosuyla tutmayan tablo YOK SAYILIR (uyarı günlüğü; 100 Hz × RL'e düşer).
+    Bütünlük reddi (`ModelButunlukHatasi`) yutulmaz (fail-closed). Yol her çağrıda çözülür (bütünlük denetimi; model kurulumu çağrı
+    başına ~10 ms / tablo — `AlanModeli` zaten kalibrasyon × frekans başına önbellekte), yükleme `alan_tablosu` önbelleğinde."""
+    import logging
+
+    taban = alan_tablosu()
+    out = {TEMEL_FREKANS: taban}
+    for f in TABLO_FREKANSLARI:
+        try:
+            T = alan_tablosu(model_katmani_yolu(frekans_tablosu_adi(f)))
+        except FileNotFoundError:
+            continue
+        if not (_ayni_izgara(T, taban) and abs(T.get("f_hz", TEMEL_FREKANS) - f) < 1e-9 and T.get("taban_kimlik") == taban.get("kimlik")):
+            logging.getLogger(__name__).warning(
+                "ODAK frekans tablosu %s 100 Hz tablosuyla (%s) tutarsız — yok sayıldı, %g Hz 100 Hz tablo × RL ile",
+                frekans_tablosu_adi(f), taban["kimlik"], f,
+            )
+            continue
+        out[f] = T
+    return out
+
+
+#: ara frekans tabloları — anahtar iki tablonun KİMLİĞİ + frekans (tablo seti değişirse eski ara tablo eşleşmez); en çok 4 (her biri ~8 MB)
+_ARA: dict = {}
+
+
+def _ara_tablo(a: dict, b: dict, f: float, taban_kimlik: str) -> dict:
+    """İki frekans tablosu arası DOĞRUSAL (FT1: bir-dışarıda sınamada akım oranı kuralından ~4–5× küçük hata)."""
+    kim = hashlib.sha256(f"{a['kimlik']}|{b['kimlik']}|{f:g}".encode("ascii")).hexdigest()[:16]
+    if kim not in _ARA:
+        if len(_ARA) >= 4:
+            _ARA.clear()
+        w = (f - a["f_hz"]) / (b["f_hz"] - a["f_hz"])
+        _ARA[kim] = dict(a, B=((1.0 - w) * a["B"] + w * b["B"]).astype(np.float32), kimlik=kim, f_hz=f, taban_kimlik=taban_kimlik)
+    return _ARA[kim]
+
+
+def alan_tablosu_frekans(f_hz: float) -> dict:
+    """FT1 · sürüş frekansının alan tablosu: tam eşleşen tablo → o · tablolar arası → en yakın iki tablo arası DOĞRUSAL · tablo aralığı dışı →
+    kenar tablosu (aralık dışında ürün zaten `frekansKalibrasyonDisi` uyarır; eğilim tekdüze → kenar, 100 Hz'den iyi) · yalnız 100 Hz
+    varsa 100 Hz (bugünkü davranış)."""
+    T = frekans_tablolari()
+    fs = sorted(T)
+    f = float(f_hz)
+    for g in fs:
+        if abs(g - f) < 1e-6:
+            return T[g]
+    if f < fs[0]:
+        return T[fs[0]]
+    if f > fs[-1]:
+        return T[fs[-1]]
+    i = int(np.searchsorted(fs, f))
+    return _ara_tablo(T[fs[i - 1]], T[fs[i]], round(f, 4), T[TEMEL_FREKANS]["kimlik"])
 
 
 def rl_dalga_bicimi(
@@ -306,8 +382,15 @@ class AlanModeli:
         # ODK8: kimlik frekansı da taşır (100 Hz'de eskisiyle AYNI) — model meta'sı aynı frekansla eğitilmiş olmalı (`modelEski`);
         # TY2: tek yönlü kipte maske + tek yönlü eğri de (çift yönlü model tek yönlü alanla ASLA eşleşmez)
         kim = kalibrasyon_kimligi(K, self.kip_maskesi)
-        self.kimlik = kim if abs(self.f_hz - self.f_cal) < 1e-9 else f"{kim}@{self.f_hz:g}Hz"
-        self.tablo = tablo if tablo is not None else alan_tablosu()
+        #: eğitim ↔ sürüş kalibrasyonu (ODAK model meta'sıyla eşlenir — `oneri` `modelEski`); tablodan BAĞIMSIZ
+        self.kalibrasyon_kimlik = kim if abs(self.f_hz - self.f_cal) < 1e-9 else f"{kim}@{self.f_hz:g}Hz"
+        # FT1: sürüş frekansının CST tablosu (yoksa 100 Hz tablosu — bugünkü davranış BİREBİR)
+        self.tablo = tablo if tablo is not None else alan_tablosu_frekans(self.f_hz)
+        self.tablo_kimlik = str(self.tablo.get("kimlik"))
+        # FT1: kimlik tablo setini de taşır (frekans tablosu kullanılınca `#<tablo>`) → eski tabloyla kurulmuş önbellek / plan eşleşmez;
+        # 100 Hz tablosuyla (tablo yok / 100 Hz) kimlik eskisiyle AYNI
+        frek_tablosu = self.tablo.get("taban_kimlik") is not None
+        self.kimlik = f"{self.kalibrasyon_kimlik}#{self.tablo_kimlik}" if frek_tablosu else self.kalibrasyon_kimlik
         es = K["esleme_gercek_cst"]
         self.cst_sira = [int(es[str(r + 1)]) - 1 for r in range(N_BOBIN)]
         self.olcek = np.asarray(K["kazanc"], float) * np.asarray(K["isaret"], float)

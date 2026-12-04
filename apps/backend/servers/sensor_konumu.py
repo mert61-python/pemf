@@ -102,7 +102,7 @@ def nokta_tahmini(P_mm: list, bobinler: list, model_saglayici: Callable | None =
         P = np.asarray([P_mm], dtype=float)
         if not bool(h.tablo_icinde(A0, P)[0]):
             return None
-        G = gram(A0.alan(P))
+        G = gram(h.karma_alan(h.bobin_modelleri(bobinler, modeller), P))  # FT1: bobin başına kendi frekansının tablosu
         parcalar = []
         for f in frek:
             duty, faz = np.zeros(h.N_BOBIN), np.zeros(h.N_BOBIN)

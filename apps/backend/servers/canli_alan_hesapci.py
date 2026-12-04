@@ -75,6 +75,26 @@ def kodla(tepe: np.ndarray, ic: np.ndarray) -> tuple[str, float]:
     return base64.b64encode(kod.tobytes()).decode("ascii"), olcek
 
 
+def bobin_modelleri(bobinler, modeller: dict) -> list:
+    """FT1 (istem 92): her bobinin alanı KENDİ sürüş frekansının tablosundan (`AlanModeli.tablo`) — bobin c → o frekansın modeli;
+    sürülmeyen bobin (dalgası 0) en düşük frekansın modeli (bugünkü tek tablo yolu)."""
+    sec = [modeller[min(modeller)]] * N_BOBIN
+    for b, f, _, _ in bobinler:
+        if 1 <= b <= N_BOBIN:
+            sec[b - 1] = modeller[f]
+    return sec
+
+
+def karma_alan(sec: list, P) -> np.ndarray:
+    """Bobin başına seçilen modellerle M (n, 3, 7): bütün bobinler AYNI tabloda → tek `alan` çağrısı (bugünkü yol); farklı tablodaki
+    bobinin sütunu kendi modelinden (kalibrasyon ortak — alan frekanstan değil yalnız tablodan değişir)."""
+    M = sec[0].alan(P)
+    for c, A in enumerate(sec):
+        if A.tablo_kimlik != sec[0].tablo_kimlik:
+            M[:, :, c] = A.alan(P)[:, :, c]
+    return M
+
+
 def varsayilan_model(f_hz: float, bipolar=None):
     """Veri kökündeki kalibrasyonla frekans başına alan modeli (ODAK ile AYNI önbellek: `oneri.alan_modeli`). TY2b: `bipolar` (7,) bobin
     başına sürüş kipi — None → çift yönlü (çağrı ESKİSİYLE BİREBİR)."""
@@ -129,9 +149,12 @@ class Hesapci:
         except ModelButunlukHatasi:
             return durum("modelBozuk")
         kimlik = str(modeller[frekanslar[0]].kimlik).split("@", 1)[0]
-        anahtar = (kimlik, tuple(bobinler))
+        sec = bobin_modelleri(bobinler, modeller)
+        # FT1: Gram / sonuç önbelleği bobin başına TABLO atamasıyla anahtarlı (frekans tabloları varken başka tabloyla kurulmuş Gram kullanılmaz)
+        izgara_anahtari = (kimlik, tuple(A.tablo_kimlik for A in sec))
+        anahtar = (izgara_anahtari, tuple(bobinler))
         if anahtar != self._son_anahtar or self._son is None:
-            self._son = self._hesapla(kimlik, bobinler, modeller)
+            self._son = self._hesapla(kimlik, izgara_anahtari, bobinler, modeller, sec)
             self._son_anahtar = anahtar
         if istek.get("nokta") is None:
             return self._son
@@ -149,28 +172,29 @@ class Hesapci:
             self._nokta_anahtar = anahtar
         return {"konum": P, "mT": self._nokta_mt}
 
-    def _izgara_al(self, kimlik: str, A) -> dict:
-        if self._izgara is None or self._izgara["kimlik"] != kimlik:
+    def _izgara_al(self, anahtar, sec: list) -> dict:
+        if self._izgara is None or self._izgara["kimlik"] != anahtar:
             from ai_hub.odak.alan import gram
 
+            A = sec[0]
             kok, boyut, P = izgara(A.cam)
             ic = tablo_icinde(A, P)
             self._izgara = {
-                "kimlik": kimlik,
+                "kimlik": anahtar,
                 "kok": kok,
                 "boyut": boyut,
                 "cam": np.asarray(A.cam, dtype=float),
                 "P": P,
                 "ic": ic,
-                "G": gram(A.alan(P[ic])),
+                "G": gram(karma_alan(sec, P[ic])),
             }
         return self._izgara
 
-    def _hesapla(self, kimlik: str, bobinler, modeller) -> dict:
+    def _hesapla(self, kimlik: str, izgara_anahtari, bobinler, modeller, sec: list) -> dict:
         from ai_hub.odak.alan import FREKANSLAR, gram_tepe, ortak_dalga
 
         t0 = time.perf_counter()
-        Z = self._izgara_al(kimlik, modeller[min(modeller)])
+        Z = self._izgara_al(izgara_anahtari, sec)
         parcalar = []
         for f, A in sorted(modeller.items()):
             duty, faz = np.zeros(N_BOBIN), np.zeros(N_BOBIN)

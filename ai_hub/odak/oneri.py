@@ -297,7 +297,12 @@ def _model_ve_tavan(kip: str, A: AlanModeli, g: dict, MT, model=None) -> tuple:
         raise Engel("modelYok") from None
     if getattr(m, "kip_maskesi", CIFT_YONLU_MASKE) != A.kip_maskesi:
         raise Engel("modelKipUyumsuz")
-    if m.kalibrasyon_kimligi != A.kimlik:
+    # FT1: model kalibrasyonla (+ frekans) eşlenir — frekans tablosu kimliği AYRI: eski modeller tablo kimliği taşımaz (100 Hz × RL alanıyla
+    # eğitildi; fark ≤ %2–3, fizik denetimi yeni tabloyla); meta'sına eğitim tablosunu yazan model (`tablo_kimligi`) yalnız o tabloyla sürer
+    if m.kalibrasyon_kimligi != A.kalibrasyon_kimlik:
+        raise Engel("modelEski")
+    tablo_kimligi = (getattr(m, "meta", None) or {}).get("tablo_kimligi")
+    if tablo_kimligi is not None and tablo_kimligi != A.tablo_kimlik:
         raise Engel("modelEski")
     fizik = tavan_td(A, MT)
     Py = yerel_nokta(kip, g["oz"], A.taban_y)
