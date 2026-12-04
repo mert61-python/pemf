@@ -41,7 +41,11 @@ def test_K6_sunucu_spec_datas_ve_app_katmani():
         and isinstance(n.args[0], ast.Tuple)
         and len(n.args[0].elts) == 2
     }
-    assert ("_i18n_dir", "'i18n'") in eklenen
+    # C0 (PLAN-C §b C0-2): hedef tek tablodan (`utils/paket_yollari.I18N`) — biçim literal ya da sabit; DEĞER `i18n` olmalı.
+    from utils import paket_yollari
+
+    assert paket_yollari.I18N == "i18n"
+    assert ("_i18n_dir", "'i18n'") in eklenen or ("_i18n_dir", "_ps.PY.I18N") in eklenen
     zipb = ast.parse((KOK / "build_tools" / "make_base_zip.py").read_text(encoding="utf-8"))
     kokler = []
     for n in zipb.body:

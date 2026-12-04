@@ -37,6 +37,7 @@ for _yol in (GUII, GUII / "apps" / "backend"):
     if str(_yol) not in sys.path:
         sys.path.insert(0, str(_yol))
 
+from build_tools.paket_sozlesmesi import KORUMALI_PAKET, koruma_denetle  # noqa: E402
 from build_tools.source_crypto import (  # noqa: E402
     ENC_SUFFIX,
     decrypt_bytes,
@@ -47,7 +48,8 @@ from build_tools.source_crypto import (  # noqa: E402
 # Şifrelenecek klasörler (build çıktısı içindeki GÖRELİ yollar).
 # ÖLÇÜLDÜ 2026-08-06: yalnız `ai_hub` düz .py olarak diske kopyalanıyor; apps/backend/servers/database/utils
 # zaten EXE'ye gömülü .pyc. Bu yüzden varsayılan kapsam ai_hub'tır (gerçek açık orası).
-DEFAULT_TARGETS = ["_internal/ai_hub"]
+# C0 (PLAN-C §b C0-3): ad TEK sabitten (`paket_sozlesmesi.KORUMALI_PAKET`).
+DEFAULT_TARGETS = [f"_internal/{KORUMALI_PAKET}"]
 
 # ŞifrelenMEyecekler: paket keşfi ve dinamik import bunlara İSİMDEN bakar; şifrelenirse
 # Python paketi bulamaz ve uygulama açılmaz.
@@ -86,6 +88,13 @@ def main() -> int:
     if not dist.exists():
         print(f"HATA: build çıktısı yok: {dist}\n      Önce scripts/build_backend_exe.ps1 çalıştırın.")
         return 2
+    # C0: BOŞ HEDEF KIRMIZI — hedef yoksa eskiden "[atla]" deyip "şifrelenecek dosya yok" ile 0 dönerdi (yanlış ad = yeşil).
+    yok = [t for t in DEFAULT_TARGETS if not (dist / t).is_dir()]
+    if yok:
+        print(
+            f"HATA: şifreleme hedefi YOK: {yok} ({dist}; KORUMALI_PAKET={KORUMALI_PAKET!r}) — boş hedef koruma SAYILMAZ, DURDUM."
+        )
+        return 2
 
     pw = read_password()
     if not pw:
@@ -98,6 +107,10 @@ def main() -> int:
 
     dosyalar = toplanan(dist, DEFAULT_TARGETS)
     if not dosyalar:
+        sorunlar = koruma_denetle(dist)
+        if sorunlar:
+            print("HATA: şifrelenecek .py yok ama hedef korumalı da değil: " + " · ".join(sorunlar))
+            return 2
         print("Şifrelenecek dosya bulunamadı (hedefler zaten şifreli olabilir).")
         return 0
 

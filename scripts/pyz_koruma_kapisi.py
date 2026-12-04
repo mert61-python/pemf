@@ -34,6 +34,12 @@ import struct
 import sys
 from pathlib import Path
 
+# C0 (PLAN-C §b C0-3): varsayilan paket adi TEK sabitten (`build_tools/paket_sozlesmesi.KORUMALI_PAKET`); eskiden literal "ai_hub".
+_DEPO = Path(__file__).resolve().parents[1]
+if str(_DEPO) not in sys.path:
+    sys.path.insert(0, str(_DEPO))
+from build_tools.paket_sozlesmesi import KORUMALI_PAKET, KORUMALI_UZANTILAR  # noqa: E402
+
 
 def pyz_toc(exe: Path) -> dict:
     """EXE'nin CArchive'indan PYZ'yi cek ve TOC'unu dondur (ad -> (tip, offset, boyut))."""
@@ -53,6 +59,22 @@ def pyz_toc(exe: Path) -> dict:
     return dict(toc) if isinstance(toc, list) else toc
 
 
+def hedef_bos_mu(dist_dizini: Path, paket: str) -> str | None:
+    """C0: BOS HEDEF KIRMIZI. Sevk agacinda paket dizini yoksa ya da icinde korumali (.pyd / .pyenc / .so) modul yoksa sebep dondurur.
+
+    Eskiden `duz_py_var_mi` dizin yokken [] donuyordu → yanlis ad / tasinmis hedef / paketlenmemis kaynak "duz .py yok" diye YESILDI."""
+    kok = dist_dizini / "_internal" / paket
+    if not kok.is_dir():
+        kok = dist_dizini / paket
+    if not kok.is_dir():
+        return f"sevk agacinda '{paket}' hedefi YOK ({dist_dizini}) - yanlis ad ya da paketlenmemis"
+    if not any(p.name.endswith(KORUMALI_UZANTILAR) for p in kok.rglob("*") if p.is_file()):
+        if any(p.suffix == ".py" and p.name != "__init__.py" for p in kok.rglob("*.py")):
+            return None  # korumasiz .py var: duz-py olcutu zaten KIRMIZI verir (Linux / macOS "Yakinda" iletisiyle)
+        return f"sevk agacinda '{paket}' hedefi BOS ({kok}) - korumali modul 0, kapi bir sey olcmuyor"
+    return None
+
+
 def duz_py_var_mi(dist_dizini: Path, paket: str) -> list[str]:
     """Sevk agacinda korumasiz duz .py kaldi mi (mevcut kapilarin olcutu)."""
     kok = dist_dizini / "_internal" / paket
@@ -67,7 +89,7 @@ def duz_py_var_mi(dist_dizini: Path, paket: str) -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("exe", type=Path, nargs="?", default=None, help="uretilen PEMF_Backend.exe")
-    ap.add_argument("--paket", default="ai_hub", help="PYZ'de bulunmamasi gereken paket koku")
+    ap.add_argument("--paket", default=KORUMALI_PAKET, help="PYZ'de bulunmamasi gereken paket koku")
     ap.add_argument(
         "--duz-py-de-kontrol",
         type=Path,
@@ -89,6 +111,10 @@ def main() -> int:
     if a.yalniz_duz_py is not None:
         if not a.yalniz_duz_py.is_dir():
             print(f"[pyz-kapi] HATA: sevk agaci yok: {a.yalniz_duz_py}")
+            return 1
+        bos = hedef_bos_mu(a.yalniz_duz_py, a.paket)
+        if bos:
+            print(f"[pyz-kapi] KIRMIZI: {bos}")
             return 1
         kalan = duz_py_var_mi(a.yalniz_duz_py, a.paket)
         if kalan:
@@ -125,6 +151,10 @@ def main() -> int:
     print(f"[pyz-kapi] PYZ temiz: '{a.paket}' girisi yok ({len(toc)} toplam giris tarandi).")
 
     if a.duz_py_de_kontrol is not None:
+        bos = hedef_bos_mu(a.duz_py_de_kontrol, a.paket)
+        if bos:
+            print(f"[pyz-kapi] KIRMIZI: {bos}")
+            return 1
         kalan = duz_py_var_mi(a.duz_py_de_kontrol, a.paket)
         if kalan:
             print(f"[pyz-kapi] KIRMIZI: sevk agacinda {len(kalan)} korumasiz duz .py var: {kalan[:5]}")

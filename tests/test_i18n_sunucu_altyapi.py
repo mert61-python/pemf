@@ -144,7 +144,14 @@ def test_spec_katalogu_paketler_ve_APP_katmaninda():
     import ast
 
     spec = ast.parse((KOK / "build_tools" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8"))
-    assert ("_i18n_dir", "'i18n'") in _datas_ekleri(spec), "spec katalog dizinini `_internal/i18n`e paketlemiyor"
+    # C0 (PLAN-C §b C0-2): hedef tek tablodan (`utils/paket_yollari.I18N`) — biçim literal ya da sabit; DEĞER `i18n` olmalı.
+    from utils import paket_yollari
+
+    assert paket_yollari.I18N == "i18n"
+    ekler = _datas_ekleri(spec)
+    assert ("_i18n_dir", "'i18n'") in ekler or ("_i18n_dir", "_ps.PY.I18N") in ekler, (
+        "spec katalog dizinini `_internal/i18n`e paketlemiyor"
+    )
     atamalar = {
         n.targets[0].id: ast.unparse(n.value)
         for n in ast.walk(spec)

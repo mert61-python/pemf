@@ -36,6 +36,12 @@ import argparse
 import sys
 from pathlib import Path
 
+# C0 (PLAN-C §b C0-3): paket / kaynak adlari TEK sabitten (bu betigin KENDI deposundaki sozlesme; --kok yalniz kaynak agacini secer).
+_DEPO = Path(__file__).resolve().parents[1]
+if str(_DEPO) not in sys.path:
+    sys.path.insert(0, str(_DEPO))
+from build_tools.paket_sozlesmesi import KORUMALI_KAYNAK, KORUMALI_PAKET  # noqa: E402
+
 # compile_pyd.py ile AYNI kurallar (sapma olmasin diye oradan okunur; okunamazsa kopya kullanilir).
 _YEDEK_SKIP_NAMES = {"__init__.py", "setup.py", "conftest.py"}
 _YEDEK_SKIP_DIRS = {"__pycache__", "PEMF_AI_Test_Girdileri", "results"}
@@ -65,7 +71,7 @@ def _skip_kurallari(kok: Path) -> tuple[set[str], set[str]]:
 
 def kaynak_modulleri(kok: Path, skip_names: set[str], skip_dirs: set[str]) -> set[str]:
     """Kaynak ai_hub'daki is-mantigi modulleri (goreli yol, uzantisiz)."""
-    base = kok / "ai_hub"
+    base = kok / KORUMALI_KAYNAK
     out = set()
     for p in base.rglob("*.py"):
         if p.name in skip_names or any(d in p.parts for d in skip_dirs):
@@ -79,9 +85,9 @@ def sevk_modulleri(dist: Path) -> set[str]:
 
     Burada AMAC koruma olcmek DEGIL, KAYBI olcmek: modul hangi bicimde olursa olsun MEVCUT
     olmali. Koruma ayri kapilarin isi (pyz_koruma_kapisi.py + mevcut duz-.py kapilari)."""
-    base = dist / "_internal" / "ai_hub"
+    base = dist / "_internal" / KORUMALI_PAKET
     if not base.is_dir():
-        base = dist / "ai_hub"
+        base = dist / KORUMALI_PAKET
     out = set()
     if not base.is_dir():
         return out
@@ -117,10 +123,12 @@ def main() -> int:
     sevk = sevk_modulleri(a.dist)
 
     if not kaynak:
-        print(f"[sevk-kapi] HATA: kaynak ai_hub bos okundu ({kok / 'ai_hub'}) — kapi hicbir sey olcmuyor.")
+        print(
+            f"[sevk-kapi] HATA: kaynak {KORUMALI_KAYNAK} bos okundu ({kok / KORUMALI_KAYNAK}) — kapi hicbir sey olcmuyor."
+        )
         return 1
     if not sevk:
-        print(f"[sevk-kapi] HATA: sevk agacinda ai_hub yok ({a.dist}) — build eksik mi?")
+        print(f"[sevk-kapi] HATA: sevk agacinda {KORUMALI_PAKET} yok ({a.dist}) — build eksik mi?")
         return 1
 
     eksik = sorted(kaynak - sevk)

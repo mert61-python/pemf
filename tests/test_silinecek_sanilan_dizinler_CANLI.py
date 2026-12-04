@@ -90,7 +90,11 @@ def test_KRITIK_frontend_URUNUN_ANA_ARAYUZU():
     Silinirse backend `/` adresinde BOS SAYFA sunar (kendi `else` dalinda uyariyor).
     """
     kod = _kod(_API)
-    assert 'packaged_resource_path("frontend", "dist")' in kod, (
+    # C0 (PLAN-C §b C0-2): paket içi yer TEK tablodan (`utils/paket_yollari.FRONTEND_DIST` = 'frontend/dist').
+    from utils import paket_yollari
+
+    assert paket_yollari.FRONTEND_DIST == "frontend/dist"
+    assert "packaged_resource_path(_FRONTEND_DIST)" in kod and "import FRONTEND_DIST as _FRONTEND_DIST" in kod, (
         "api_server artik `frontend/dist`i aramiyor -> ana arayuz sunum yolu degismis; "
         "bu kapi guncellenmeli (ya da arayuz gercekten kaldirildi)"
     )
@@ -100,7 +104,11 @@ def test_KRITIK_frontend_URUNUN_ANA_ARAYUZU():
 def test_KRITIK_dema_simulatoru_CANLI_ve_EXEye_GIRIYOR():
     """⚠️ "ayri bir calisma, ayri depoya" diye isaretlenmisti — oysa URUN sunuyor."""
     kod = _kod(_API)
-    assert 'packaged_resource_path("dema-terapi-simülatörü", "dist")' in kod, (
+    # C0 (PLAN-C §b C0-2): paket içi yer TEK tablodan (`utils/paket_yollari.DEMA_DIST` = 'dema-terapi-simülatörü/dist').
+    from utils import paket_yollari
+
+    assert paket_yollari.DEMA_DIST == "dema-terapi-simülatörü/dist"
+    assert "packaged_resource_path(_DEMA_DIST)" in kod and "import DEMA_DIST as _DEMA_DIST" in kod, (
         "api_server artik DEMA simulatorunu sunmuyor -> denetim tavsiyesi uygulanmis olabilir"
     )
     assert 'name="simulator"' in kod, "/simulator mount'u kaybolmus"

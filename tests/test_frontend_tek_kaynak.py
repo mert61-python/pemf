@@ -133,7 +133,11 @@ def test_paket_ICI_yolu_frontend_dist_OLARAK_KALIR():
     """
     for spec in ("PEMF_Backend_onedir.spec",):
         metin = (_KOK / "build_tools" / spec).read_text(encoding="utf-8")
-        assert "os.path.join('frontend', 'dist')" in metin, (
+        # C0 (PLAN-C §b C0-2): hedef TEK tablodan (`utils/paket_yollari.FRONTEND_DIST`) — biçim sabit, DEĞER 'frontend/dist' kalmalı.
+        from utils import paket_yollari
+
+        assert paket_yollari.FRONTEND_DIST == "frontend/dist", paket_yollari.FRONTEND_DIST
+        assert "datas.append((frontend_dir, _ps.hedef(_ps.PY.FRONTEND_DIST)))" in metin, (
             f"{spec}: paket İÇİ hedef yolu 'frontend/dist' olmaktan çıkmış — backend ve "
             "launcher orayı arar, kurulum arayüzsüz kalır."
         )

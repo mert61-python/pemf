@@ -274,7 +274,15 @@ $exe = Join-Path $dist "PEMF_Backend\PEMF_Backend.exe"
 # ai_hub kaynağı DÜZ .py olarak dağıtılıyordu ve bu ancak sahada fark edilirdi.
 # `-SkipProtect` yalnız hata ayıklama içindir; make_base_zip zaten korumasız paketi REDDEDER.
 if (-not $SkipProtect -and (Test-Path $exe)) {
-    Info "Kod koruması: ai_hub .py -> .pyd (Cython) derleniyor..."
+    # C0 (PLAN-C §b C0-3): korumalı paketin adı TEK sabitten (`build_tools/paket_sozlesmesi.py` KORUMALI_PAKET) — eskiden bu betikte
+    # literal `ai_hub` idi; ad bir yerde değişip burada unutulsaydı `$kalan` boş dizini sayıp 0 der, koruma sessizce atlanırdı.
+    $kp = (& $PY "$GuiRoot\build_tools\paket_sozlesmesi.py" korumali-paket | Select-Object -Last 1)
+    if ($LASTEXITCODE -ne 0 -or -not $kp) { Die "paket_sozlesmesi.py korumalı paket adını veremedi (çıkış $LASTEXITCODE)." }
+    $kp = "$kp".Trim()
+    if (-not (Test-Path -LiteralPath "$dist\PEMF_Backend\_internal\$kp" -PathType Container)) {
+        Die "Korumalı paket hedefi YOK: $dist\PEMF_Backend\_internal\$kp — spec paketlemedi ya da ad yanlış (boş hedef koruma SAYILMAZ)."
+    }
+    Info "Kod koruması: $kp .py -> .pyd (Cython) derleniyor..."
     $vcv = Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft Visual Studio\*\*\VC\Auxiliary\Build\vcvarsall.bat",
                          "$env:ProgramFiles\Microsoft Visual Studio\*\*\VC\Auxiliary\Build\vcvarsall.bat" -EA 0 |
            Select-Object -First 1
@@ -289,7 +297,7 @@ if (-not $SkipProtect -and (Test-Path $exe)) {
         cmd /c $c
         $ozet = (Select-String -Path $protLog -Pattern "^Derlendi|^Başarısız" -EA 0 | ForEach-Object { $_.Line }) -join "  "
         if ($ozet) { Info "Kod koruması: $ozet" } else { Warn "Kod koruması çıktısı okunamadı → $protLog" }
-        $kalan = @(Get-ChildItem "$dist\PEMF_Backend\_internal\ai_hub" -Recurse -Filter *.py -EA 0 |
+        $kalan = @(Get-ChildItem "$dist\PEMF_Backend\_internal\$kp" -Recurse -Filter *.py -EA 0 |
                    Where-Object { $_.Name -ne "__init__.py" }).Count
         if ($kalan -gt 0) {
             Warn "$kalan modül derlenemedi → şifreleme uygulanıyor (yedek katman)..."
@@ -303,8 +311,16 @@ if (-not $SkipProtect -and (Test-Path $exe)) {
     # okunabilir bytecode olarak duruyordu; çalışan süreçte yüklü ai_hub .pyd sayısı 1/65 idi
     # (o tek modül de PYZ'de ikizi olmayan tek modül). Cython katmanının katkısı SIFIRDI.
     # PYZ'de ai_hub kalırsa import diskteki .pyd'yi ATLAR — koruma etkisizdir.
-    Info "Koruma kapısı: EXE'nin PYZ arşivinde ai_hub var mı?"
-    & $PY "$GuiRoot\scripts\pyz_koruma_kapisi.py" $exe --duz-py-de-kontrol "$dist\PEMF_Backend"
+    # C0: korumalı paket hedefi DOLU mu (.pyd / .pyenc > 0) ve düz .py yok mu — boş hedef KIRMIZI (PLAN-C §b C0-3).
+    Info "Koruma kapısı: _internal\$kp dolu ve korumalı mı?"
+    & $PY "$GuiRoot\build_tools\paket_sozlesmesi.py" koruma-denetle "$dist\PEMF_Backend"
+    if ($LASTEXITCODE -ne 0) {
+        Die ("KORUMA KAPISI KIRMIZI: _internal\$kp yok, boş ya da düz .py taşıyor (paket_sozlesmesi.py koruma-denetle). " +
+             "Boş hedef koruma SAYILMAZ: KORUMALI_PAKET ile spec / compile_pyd hedefi aynı mı?")
+    }
+
+    Info "Koruma kapısı: EXE'nin PYZ arşivinde $kp var mı?"
+    & $PY "$GuiRoot\scripts\pyz_koruma_kapisi.py" $exe --paket $kp --duz-py-de-kontrol "$dist\PEMF_Backend"
     if ($LASTEXITCODE -ne 0) {
         Die ("KOD KORUMASI KAPISI KIRMIZI: ai_hub PYZ arşivinde (ya da diskte düz .py olarak) " +
              "duruyor. Bu EXE'de Cython koruması ETKİSİZDİR — import .pyd'yi atlar. " +

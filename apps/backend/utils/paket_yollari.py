@@ -1,0 +1,48 @@
+# -*- coding: utf-8 -*-
+"""PAKET İÇİ YOLLAR — TEK TABLO (C0 · Y364 · PLAN-C §b C0-2).
+
+Donmuş EXE'de (`PEMF_Backend/_internal/` = `sys._MEIPASS`) neyin NEREDE durduğunu söyleyen tek kaynak. İki taraf AYNI sabitleri okur:
+  * derleme: `build_tools/PEMF_Backend_onedir.spec` (datas HEDEFLERİ) + kod koruma zinciri (`build_tools/paket_sozlesmesi.py` üzerinden)
+  * çalışma anı: `utils/model_downloader.py` · `utils/ceviri.py` · `utils/path_utils.py` · `servers/api_server.py`
+
+NEDEN: C planı kaynak klasörlerini taşıyacak. Eskiden spec bazı hedefleri KAYNAK yolundan türetiyordu (`os.path.relpath(root, project_path)`)
+→ kaynak taşınınca paket içi yol SESSİZCE değişir, sahadaki başlatıcı (`_internal/frontend/dist/index.html`, `_internal/bin/mosquitto`) ve
+çalışma anı okuyucusu eski yolu arar. Paket içi yol artık kaynak düzeninden BAĞIMSIZ sabittir; değişmesi bilinçli bir karardır ve
+`tools/ci/paket_yol_tabani.json` (paket yol tabanı) farkı İZİN LİSTESİ olmadan kabul etmez.
+
+⚠️ Bu modül içe aktarma YAPMAZ (yalnız sabit): derleme araçları onu dosya yolundan yükler (`paket_sozlesmesi.py`), ürün paketi
+`utils` olarak toplanır. Değer değiştirmek = paket içi yol değiştirmek = sahadaki güncelleme uyumu (PLAN-C §b tablo) yeniden kanıtlanır.
+Kapı: tests/test_C0_paket_sozlesmesi_TEK_TABLO.py
+"""
+
+# Kod koruması uygulanan birinci taraf paket (PYZ DIŞI; diskte yalnız `.pyd` / `.pyenc`). Y2 "ad alanı yayını"nda `pemf_ai` olur.
+KORUMALI_PAKET = "ai_hub"
+# Y1 "uyum yayını" İLERİ KÖKÜ (PLAN-C §b 5b): bu sürümde pakette YOK; app sınırına (`make_base_zip.APP_ROOTS`) şimdiden girer ki Y2'den
+# geri alınan bir kurulumda kalan `_internal/pemf_ai` sonraki güncellemede sınırın İÇİNDE kalsın (silinsin, bayat .pyd birikmesin).
+ILERI_KORUMALI_PAKET = "pemf_ai"
+
+# Web arayüzü (FastAPI '/' + başlatıcının "kurulum sağlam mı" denetimi `flow.rs` → `_internal/frontend/dist/index.html`).
+FRONTEND_DIST = "frontend/dist"
+# DEMA simülatörü (FastAPI '/simulator'). DEPS katmanı — değişirse sahada ~1,49 GB yeniden iner (PLAN-C §b-11; yalnız Y3 deps yayınında).
+DEMA_DIST = "dema-terapi-simülatörü/dist"
+# Model bütünlük manifesti (D3.48) — korumalı paketin dizininde (APP katmanı).
+MODEL_MANIFESTI = KORUMALI_PAKET + "/ai_models_sha256.json"
+# Gömülü / çekirdek model ağacı (`release_assets/ai_models/**`).
+AI_MODELLERI = "ai_models"
+# Sunucu çeviri katalogları (`utils/ceviri.py`).
+I18N = "i18n"
+# Sürüm dosyaları (başlatıcı `install::kurulu_surum` → `_internal/VERSION`; `path_utils.get_app_version`).
+SURUM_DOSYASI = "VERSION"
+FRONTEND_SURUM_DOSYASI = "frontend_version.json"
+# Yapılandırma şablonları (credentials HARİÇ) · dağıtım profilleri (APP kökü).
+CONFIG = "config"
+DEPLOY = "deploy"
+# İkililer: mosquitto (başlatıcı güvenlik duvarı kuralı `firewall.rs` → `_internal\bin\mosquitto\mosquitto.exe`) · cloudflared · nssm.
+MOSQUITTO = "bin/mosquitto"
+CLOUDFLARED = "bin/cloudflared"
+NSSM = "bin/nssm"
+# Küçük statik kaynaklar (DEPS katmanı; Y3 deps yayınında kalkar — Y364-3).
+WEB_STATIC = "web_static"
+TEMPLATES = "templates"
+# Kaynak şifreleme parolası (`_internal/_static_password.py`, `source_crypto.read_password` İLK arar).
+STATIK_PAROLA = "_static_password.py"

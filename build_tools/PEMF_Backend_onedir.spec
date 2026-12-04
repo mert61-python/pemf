@@ -35,6 +35,23 @@ backend_path = os.path.join(project_path, 'apps', 'backend')
 if backend_path not in sys.path:
     sys.path.insert(0, backend_path)
 
+# ⚠️ C0 (Y364 · PLAN-C §b C0-2): PAKET İÇİ YOLLAR TEK TABLODA — `apps/backend/utils/paket_yollari.py` (çalışma anı okuyucusu da onu
+# okur), derleme tarafı `build_tools/paket_sozlesmesi.py`. Eskiden 10 girdi `if os.path.exists(...)` ile SESSİZCE atlanıyordu ve üç hedef
+# KAYNAK yolundan türetiliyordu (config, ai_hub, D4.27) → kaynak taşınınca paket içi yol sessizce değişirdi. Artık: git'te İZLENEN girdi
+# yoksa derleme DURUR; ÜRETİLEN girdi (web dışa aktarımı, DEMA dist, cloudflared) yoksa adı basılır — o paket yayınlanamaz, çünkü
+# `tools/ci/paket_yol_tabani.py` yol listesini birebir ister. Kapı: tests/test_C0_spec_ZORUNLU_girdi_YOKSA_DURUR.py
+from build_tools import paket_sozlesmesi as _ps
+
+_zorunlu_eksik = _ps.zorunlu_eksikler(project_path)
+if _zorunlu_eksik:
+    raise SystemExit(
+        f"[BUILD FAIL] C0: git'te izlenen ZORUNLU paket girdisi yok: {_zorunlu_eksik} ({project_path}) - paket eksik cikardi "
+        "(sahadaki baslatici / calisma ani bu yollari arar). Depo eksik klonlanmis ya da kaynak tasinmis: build_tools/paket_sozlesmesi.py"
+    )
+_uretilen_eksik = _ps.uretilen_eksikler(project_path)
+if _uretilen_eksik:
+    print(f"[UYARI] C0: URETILEN girdi yok -> bu derleme YAYINLANAMAZ (paket yol tabani KIRMIZI verir): {_uretilen_eksik}")
+
 version_file = os.path.join(project_path, 'VERSION')
 app_version = open(version_file, encoding='utf-8').read().strip() if os.path.exists(version_file) else '0.0.0'
 
@@ -170,24 +187,24 @@ except Exception as _e:
 # --- Proje veri dosyaları (headless için gerekli olanlar) ---
 # Config + credential dosyaları (ProductionConfigManager ilk açılışta üretir)
 config_dir = os.path.join(project_path, 'config')
-if os.path.exists(config_dir):
-    for root, dirs, files in os.walk(config_dir):
-        # GÜVENLİK (P0 audit 2026-06-28): config/credentials/ GERÇEK MQTT/HiveMQ/ESP
-        # şifrelerini içerir (hivemq_users.json, mosquitto_passwords.txt, secrets_coil_*.h,
-        # credentials.json). EXE'ye GÖMME → EXE/disk sızıntısı = tüm broker kimlikleri ele
-        # geçer = bobin topic'lerine publish = donanım kontrolü. Çalışma anında da paketten OKUNMAZ: bundled
-        # hivemq_users.json ile cloud-cred doldurma 2026-06-28'de KALDIRILDI (production_config_manager.py),
-        # services/credential_manager hiçbir yerden içe aktarılmıyor (D6.51 · B-10.186).
-        if 'credentials' in dirs:
-            dirs.remove('credentials')
-        for f in files:
-            # GÜVENLİK (P1): config.json GERÇEK Gmail App Password içerir; runtime'da
-            # %USERPROFILE%\.pemf_gui\config.json okunur (bu bundled dosya DEĞİL) → sırrı
-            # EXE'ye GÖMME. Yalnız config.json.template (boş şablon) ve diğer dosyalar bundle'lanır.
-            if f == 'config.json':
-                continue
-            if f.endswith(('.json', '.template', '.conf', '.txt', '.h')):
-                datas.append((os.path.join(root, f), os.path.relpath(root, project_path)))
+# C0: zorunlu girdi (yukarıda denetlendi); hedef KAYNAKTAN türetilmez → `_ps.PY.CONFIG` altına (DEPS yolu, PLAN-C §b-11)
+for root, dirs, files in os.walk(config_dir):
+    # GÜVENLİK (P0 audit 2026-06-28): config/credentials/ GERÇEK MQTT/HiveMQ/ESP
+    # şifrelerini içerir (hivemq_users.json, mosquitto_passwords.txt, secrets_coil_*.h,
+    # credentials.json). EXE'ye GÖMME → EXE/disk sızıntısı = tüm broker kimlikleri ele
+    # geçer = bobin topic'lerine publish = donanım kontrolü. Çalışma anında da paketten OKUNMAZ: bundled
+    # hivemq_users.json ile cloud-cred doldurma 2026-06-28'de KALDIRILDI (production_config_manager.py),
+    # services/credential_manager hiçbir yerden içe aktarılmıyor (D6.51 · B-10.186).
+    if 'credentials' in dirs:
+        dirs.remove('credentials')
+    for f in files:
+        # GÜVENLİK (P1): config.json GERÇEK Gmail App Password içerir; runtime'da
+        # %USERPROFILE%\.pemf_gui\config.json okunur (bu bundled dosya DEĞİL) → sırrı
+        # EXE'ye GÖMME. Yalnız config.json.template (boş şablon) ve diğer dosyalar bundle'lanır.
+        if f == 'config.json':
+            continue
+        if f.endswith(('.json', '.template', '.conf', '.txt', '.h')):
+            datas.append((os.path.join(root, f), os.path.normpath(os.path.join(_ps.PY.CONFIG, os.path.relpath(root, config_dir)))))
 
 # GÜVENLİK (P0 audit 2026-06-28): data/config.json ESP provisioning sırları içerir
 # (wifi_pass/mqtt_user/mqtt_pass DÜZ-METİN) ve runtime'da headless kodca OKUNMUYOR → EXE'ye
@@ -207,25 +224,24 @@ print('[spec] Y38: cloud_mqtt_provision.json PAKETE GOMULMEZ (bulut E-stop aynas
 # sınıfları kurar. Kapı: tests/test_spec_OLU_paket_girdisi_YOK_onefile_SILINDI_D236.py (depoda olmayan yere bakan girdi YOK).
 
 # Mosquitto broker (EXE içinde de bulunsun; ayrıca bağımsız servis de kurulabilir)
+# C0: zorunlu (başlatıcı güvenlik duvarı kuralı `_internal/bin/mosquitto/mosquitto.exe` — PLAN-C §b tablo #3).
 mosquitto_dir = os.path.join(project_path, 'bin', 'mosquitto')
-if os.path.exists(mosquitto_dir):
-    datas.append((mosquitto_dir, 'bin/mosquitto'))
+datas.append((mosquitto_dir, _ps.PY.MOSQUITTO))
 
 # Dağıtım profilleri (deploy/device.env, deploy/server.env) → setup_services.ps1 -Mode okur
 deploy_dir = os.path.join(project_path, 'deploy')
-if os.path.exists(deploy_dir):
-    datas.append((deploy_dir, 'deploy'))
+datas.append((deploy_dir, _ps.PY.DEPLOY))  # C0: zorunlu (APP kökü `_internal/deploy`)
 
 # cloudflared (opt-in uzaktan erişim tüneli) — REPODA varsa bundle (offline saha için elle eklenir)
+# C0: ÜRETİLEN / dış girdi (git dışı) — yoksa yukarıda adı basıldı; yayın paketinde paket yol tabanı KIRMIZI.
 cloudflared_dir = os.path.join(project_path, 'bin', 'cloudflared')
 if os.path.exists(cloudflared_dir):
-    datas.append((cloudflared_dir, 'bin/cloudflared'))
+    datas.append((cloudflared_dir, _ps.PY.CLOUDFLARED))
 
 # NSSM (Windows servis sarmalayıcı) — OFFLINE bundle: internetsiz klinikte servis kurulabilsin
 # (eskiden setup_services/install scriptleri nssm.cc'den indiriyordu → offline saha kuramıyordu).
 nssm_dir = os.path.join(project_path, 'bin', 'nssm')
-if os.path.exists(nssm_dir):
-    datas.append((nssm_dir, 'bin/nssm'))
+datas.append((nssm_dir, _ps.PY.NSSM))  # C0: zorunlu (git'te izlenen `bin/nssm/nssm.exe`)
 
 # React frontend (FastAPI '/' kökünden serve eder)
 # ⚠️ KAYNAK DİZİN = 'apps/ui' (2026-08-15; 2026-09-18'de `pf/`den taşındı). Eskiden 'frontend' okunuyordu ve `guii/` altında AYNI
@@ -234,22 +250,22 @@ if os.path.exists(nssm_dir):
 # arayüz düzeltmeleri masaüstü paketine HİÇ ulaşmıyordu. İkinci klon kaldırıldı,
 # tests/test_frontend_tek_kaynak.py tekrarını kilitliyor. (Paket İÇİ yol 'frontend/dist'
 # olarak KALIR — backend ve launcher orayı arar; değişen yalnız KAYNAK dizin.)
+# C0: ÜRETİLEN girdi (web dışa aktarımı) — yoksa adı basıldı; yayında make_base_zip 'web arayuzu APP katmaninda' + paket yol tabanı KIRMIZI.
 frontend_dir = os.path.join(project_path, 'apps/ui', 'dist')
 if os.path.exists(frontend_dir):
-    datas.append((frontend_dir, os.path.join('frontend', 'dist')))
+    datas.append((frontend_dir, _ps.hedef(_ps.PY.FRONTEND_DIST)))
 
 # Kurulu sürüm bilgisi (update_manager RUNTIME'da okur → oto-güncelleme sürüm karşılaştırması)
 # DENETİM 2026-08-04 (P2): `VERSION` (backend/installer KANALI) bundle EDİLMİYORDU → frozen EXE
 # kendi sürümünü okuyamıyor, update_manager `frontend_version.json`'a (frontendOta kanalı, 1.4.x)
 # düşüyordu ve bu değer exe kanalının latest.json'ıyla (1.9.x) KARŞILAŞTIRILIYORDU. İki dosya da
 # bundle edilir; okuma sırası apps/backend/servers/update_manager.py::_version_paths()'te VERSION önceliklidir.
-ver_txt = os.path.join(project_path, 'VERSION')
-if os.path.exists(ver_txt):
-    datas.append((ver_txt, '.'))
+# C0: ikisi de zorunlu (başlatıcı `install::kurulu_surum` → `_internal/VERSION`).
+ver_txt = os.path.join(project_path, _ps.PY.SURUM_DOSYASI)
+datas.append((ver_txt, '.'))
 
-ver_json = os.path.join(project_path, 'frontend_version.json')
-if os.path.exists(ver_json):
-    datas.append((ver_json, '.'))
+ver_json = os.path.join(project_path, _ps.PY.FRONTEND_SURUM_DOSYASI)
+datas.append((ver_json, '.'))
 
 # I18N-0 (Y157): sunucu çeviri katalogları — `utils/ceviri.py` donmuş EXE'de `_MEIPASS/i18n`'den okur (donmuş dal önce). Katalog YOKSA
 # derleme DURUR: sessizce paketlenmeyen katalog sahada her sunucu iletisini anahtar adıyla gösterirdi. App katmanı kökü:
@@ -257,16 +273,17 @@ if os.path.exists(ver_json):
 _i18n_dir = os.path.join(backend_path, 'i18n')
 if not (os.path.isfile(os.path.join(_i18n_dir, 'tr.json')) and os.path.isfile(os.path.join(_i18n_dir, 'en.json'))):
     raise SystemExit(f"apps/backend/i18n/{{tr,en}}.json yok ({_i18n_dir}) — sunucu çevirileri paketlenemez (I18N K-6)")
-datas.append((_i18n_dir, 'i18n'))
+datas.append((_i18n_dir, _ps.PY.I18N))
 
 # D3.48 (B-5.14 · Y18): model bütünlük manifesti (D3.45 takipli, `release_assets/ai_models_sha256.json`) → `_internal/ai_hub/` (APP katmanı —
 # her uygulama sürümüyle tazelenir; make_base_zip.APP_ROOTS). Yoksa derleme DURUR: manifestsiz paket yükleme-anı özet denetimini sessizce kapatırdı.
 _model_manifest = os.path.join(project_path, 'release_assets', 'ai_models_sha256.json')
 if not os.path.isfile(_model_manifest):
     raise SystemExit(f"release_assets/ai_models_sha256.json yok ({_model_manifest}) — model bütünlük manifesti paketlenemez (D3.48)")
-datas.append((_model_manifest, 'ai_hub'))
+datas.append((_model_manifest, os.path.dirname(_ps.PY.MODEL_MANIFESTI)))  # C0: hedef korumalı paketin dizini (tek tablo)
 
 # DEMA simülatör (FastAPI '/simulator')
+# C0: ÜRETİLEN girdi (DEMA derlemesi) — yoksa adı basıldı; DEPS katmanı → yayında paket yol tabanı KIRMIZI.
 sim_dir = os.path.join(project_path, 'dema-terapi-simülatörü', 'dist')
 if os.path.exists(sim_dir):
     # D1.91 · A-37 (sahip): dist depoda TAKİPSİZ (yerelde derlenir) — kaynak düzeltilse de bayat bir dist dayanaksız
@@ -279,13 +296,11 @@ if os.path.exists(sim_dir):
             "DEMA simülatör dist'i A-37 ile çelişiyor (dema-terapi-simülatörü içinde `npm run build` ile yeniden "
             "derleyin): " + "; ".join(_dema_sorun)
         )
-    datas.append((sim_dir, os.path.join('dema-terapi-simülatörü', 'dist')))
+    datas.append((sim_dir, _ps.hedef(_ps.PY.DEMA_DIST)))
 
-# web_static / templates (varsa servis edilebilir küçük kaynaklar)
-for dir_name in ('web_static', 'templates'):
-    d_path = os.path.join(project_path, dir_name)
-    if os.path.exists(d_path):
-        datas.append((d_path, dir_name))
+# web_static / templates (servis edilebilir küçük kaynaklar; DEPS katmanı — Y364-3 ile Y3 deps yayınında kalkar). C0: zorunlu (izlenen).
+for dir_name, _hedef_ad in (('web_static', _ps.PY.WEB_STATIC), ('templates', _ps.PY.TEMPLATES)):
+    datas.append((os.path.join(project_path, dir_name), _hedef_ad))
 
 # AI HUB (inference KODU + küçük .pkl/.json). Büyük ONNX'ler aşağıda ai_models ağacıyla gömülür.
 # KAYNAK ŞİFRELEME PAROLASI (2026-08-06) — `build_tools/_static_password.py` varsa EXE'ye kök seviyede
@@ -321,7 +336,7 @@ _paketli_modeller = {_r for _tablo in (_PROFILLER, _PARCALAR) for _liste in _tab
 _Y369_SEVK_DISI = {_r for _r, (_p, _gerekce) in _PAKET_DISI.items() if _gerekce.startswith('Y369')}
 _app_modelleri = {}  # 'ai_hub/<modül>/<dosya>' -> izlenen release_assets kaynağı
 _ra_ai_models = os.path.join(project_path, 'release_assets', 'ai_models')
-for root, _, files in os.walk(os.path.join(_ra_ai_models, 'ai_hub')):
+for root, _, files in os.walk(os.path.join(_ra_ai_models, _ps.MODEL_DUZENI_ONEKI)):
     for f in files:
         full = os.path.join(root, f)
         _rel_ra = os.path.relpath(full, _ra_ai_models).replace(os.sep, '/')
@@ -336,31 +351,35 @@ for root, _, files in os.walk(os.path.join(_ra_ai_models, 'ai_hub')):
         _app_modelleri[_rel_ra] = full
 print(f"[D4.27] app katmanina release_assets'tan gomulen model dosyasi: {len(_app_modelleri)}")
 
-ai_hub_dir = os.path.join(project_path, 'ai_hub')
-_yerel_farkli = []  # 4B-2.5: modül dizinindeki yerel kopya izlenen kopyadan FARKLI → geliştirme ile sevk ayrışır
-if os.path.exists(ai_hub_dir):
-    import filecmp as _filecmp
+# C0: kaynak `_ps.KORUMALI_KAYNAK` (zorunlu — yukarıda denetlendi) · paket hedefi `_ps.KORUMALI_PAKET` altına SABİT: eskiden
+# `os.path.relpath(root, project_path)` idi → kaynak `backend/ai/src/...`ye taşınınca `_internal` yolu SESSİZCE değişirdi (PLAN-C §b).
+# Model düzeni anahtarı (`<MODEL_DUZENI_ONEKI>/<modül>/<dosya>`) D4.27 / Y369 tablolarının VERİ ad alanıdır (PLAN-C §b tablo #6, değişmez).
+import filecmp as _filecmp
+import posixpath as _posixpath
 
-    for root, _, files in os.walk(ai_hub_dir):
-        if 'results' in root.split(os.sep):
-            continue
-        for f in files:
-            full = os.path.join(root, f)
-            rel = os.path.relpath(root, project_path)
-            _rel_m = os.path.join(rel, f).replace(os.sep, '/')
-            if _rel_m in _Y369_SEVK_DISI:
-                continue  # KU2 · Y369: modül yanındaki EM kopyası sevk edilmez
-            if _rel_m in _app_modelleri:
-                if not _filecmp.cmp(full, _app_modelleri[_rel_m], shallow=False):
-                    _yerel_farkli.append(_rel_m)
-                continue  # D4.27: izlenen release_assets kopyası aşağıda gömülür (tek kaynak)
-            if f.endswith(('.py', '.json', '.txt', '.yaml', '.yml')):
-                datas.append((full, rel))
-            # ⚠️ .npz ŞART (düşman-doğrulama 2026-08-27): xai_ref_stats.npz'ler (EM canlı XAI
-            # referansları) bu listede olmadığı için frozen EXE'ye HİÇ girmiyordu → üretimde
-            # em_kedi/fantom/petri xaiSensitivity sessizce üretilemiyordu (zarif düşüş maskeledi).
-            elif f.endswith(('.pkl', '.onnx', '.npy', '.npz')) and os.path.getsize(full) < 5 * 1024 * 1024:
-                datas.append((full, rel))
+ai_hub_dir = os.path.join(project_path, _ps.KORUMALI_KAYNAK)
+_yerel_farkli = []  # 4B-2.5: modül dizinindeki yerel kopya izlenen kopyadan FARKLI → geliştirme ile sevk ayrışır
+for root, _, files in os.walk(ai_hub_dir):
+    if 'results' in root.split(os.sep):
+        continue
+    _alt = os.path.relpath(root, ai_hub_dir)
+    rel = os.path.normpath(os.path.join(_ps.KORUMALI_PAKET, _alt))
+    for f in files:
+        full = os.path.join(root, f)
+        _rel_m = _posixpath.normpath(_posixpath.join(_ps.MODEL_DUZENI_ONEKI, _alt.replace(os.sep, '/'), f))
+        if _rel_m in _Y369_SEVK_DISI:
+            continue  # KU2 · Y369: modül yanındaki EM kopyası sevk edilmez
+        if _rel_m in _app_modelleri:
+            if not _filecmp.cmp(full, _app_modelleri[_rel_m], shallow=False):
+                _yerel_farkli.append(_rel_m)
+            continue  # D4.27: izlenen release_assets kopyası aşağıda gömülür (tek kaynak)
+        if f.endswith(('.py', '.json', '.txt', '.yaml', '.yml')):
+            datas.append((full, rel))
+        # ⚠️ .npz ŞART (düşman-doğrulama 2026-08-27): xai_ref_stats.npz'ler (EM canlı XAI
+        # referansları) bu listede olmadığı için frozen EXE'ye HİÇ girmiyordu → üretimde
+        # em_kedi/fantom/petri xaiSensitivity sessizce üretilemiyordu (zarif düşüş maskeledi).
+        elif f.endswith(('.pkl', '.onnx', '.npy', '.npz')) and os.path.getsize(full) < 5 * 1024 * 1024:
+            datas.append((full, rel))
 if _yerel_farkli:
     raise SystemExit(
         "[BUILD FAIL] 4B-2.5: modul dizinindeki YEREL model kopyasi izlenen release_assets kopyasindan FARKLI — EXE izlenen "
@@ -368,7 +387,8 @@ if _yerel_farkli:
         "koyun (git'te izlenir) ya da yerel kopyayi silin."
     )
 for _rel_ra, _kaynak in sorted(_app_modelleri.items()):
-    datas.append((_kaynak, os.path.dirname(_rel_ra).replace('/', os.sep)))
+    # C0: model düzeni öneki atılır, hedef korumalı paketin altı (`_internal/<KORUMALI_PAKET>/<modül>`).
+    datas.append((_kaynak, os.path.join(_ps.KORUMALI_PAKET, *os.path.dirname(_rel_ra).split('/')[1:])))
 
 # TÜM AI MODELLERİNİ EXE'YE GÖM (Hugging Face KALDIRILDI → self-contained; ProgramData staging'e
 # bağımlı kalma). release_assets/ai_models/** → _internal/ai_models/** ; download_model_sync /
@@ -395,7 +415,7 @@ elif os.path.exists(ai_models_src):
             if os.path.relpath(full, ai_models_src).replace(os.sep, '/') in _Y369_SEVK_DISI:
                 continue  # KU2 · Y369: EM doz modeli gömülmez
             sub = os.path.relpath(root, ai_models_src)
-            rel = 'ai_models' if sub == '.' else os.path.join('ai_models', sub)
+            rel = _ps.PY.AI_MODELLERI if sub == '.' else os.path.join(_ps.PY.AI_MODELLERI, sub)
             datas.append((full, rel))
             _nmodel += 1
     print(f"[OK] ai_models EXE'ye gomuldu: {_nmodel} dosya ({ai_models_src})")
@@ -422,10 +442,10 @@ print(f"Toplam: {len(binaries)} binary, {len(datas)} data")
 
 # --- Hidden imports: SADECE headless paketler (GUI paketleri toplanmaz) ---
 hidden = []
-_BIRINCI_TARAF_PAKETLER = ('controllers', 'services', 'database', 'servers', 'utils', 'ai', 'ai_hub')
+_BIRINCI_TARAF_PAKETLER = ('controllers', 'services', 'database', 'servers', 'utils', 'ai', _ps.KORUMALI_PAKET)
 _PICKLE_ZORUNLU_UCUNCU_TARAF = ('sklearn',)
 for pkg in ('controllers', 'services', 'database', 'servers', 'utils', 'ai',
-            'ai_hub', 'cryptography', 'numpy',
+            _ps.KORUMALI_PAKET, 'cryptography', 'numpy',
             # sklearn: pickled preprocessor/scaler nesneleri unpickle'da sklearn.impute /
             # sklearn.compose / sklearn.pipeline gibi alt modülleri ister; statik import'ta
             # görünmediği için TÜM sklearn toplanmalı (CKD ColumnTransformer "No module
@@ -643,10 +663,13 @@ print(f"[Y177] api-ms-win-*.dll pakete ALINMADI: {len(_api_set_atilan)} dosya "
 # ⚠️ YERİNDE (dilim) atama ŞART: PYZ, kod önbelleğini `id(a.pure)` ile arar
 # (build_main.py:953 → api.py:109). Listeyi yeniden bağlarsan önbellek düşer ve tüm PYZ
 # kaynaklardan yeniden derlenir (build belirgin şekilde yavaşlar).
-a.pure[:] = [x for x in a.pure if x[0].split('.')[0] != 'ai_hub']
-_ai_kalan = [x[0] for x in a.pure if x[0].split('.')[0] == 'ai_hub']
-assert not _ai_kalan, f"ai_hub HALA PYZ'de ({len(_ai_kalan)} giris): {_ai_kalan[:5]}"
-print('[KORUMA] ai_hub PYZ disi birakildi -> import diskteki .pyd/.pyenc e duser')
+# C0: ad TEK sabitten (`_ps.KORUMALI_PAKET`) — eskiden 7 yerde literaldi; biri değişip bu satır unutulsaydı filtre HİÇBİR ŞEYİ
+# çıkarmaz, kapılar da eski adı aradığı için YEŞİL kalırdı (PLAN-C §b). Yanlış ad ayrıca D4.17'de durur (birinci taraf paket 0 modül).
+_ai_pyz_once = sum(1 for x in a.pure if x[0].split('.')[0] == _ps.KORUMALI_PAKET)
+a.pure[:] = [x for x in a.pure if x[0].split('.')[0] != _ps.KORUMALI_PAKET]
+_ai_kalan = [x[0] for x in a.pure if x[0].split('.')[0] == _ps.KORUMALI_PAKET]
+assert not _ai_kalan, f"{_ps.KORUMALI_PAKET} HALA PYZ'de ({len(_ai_kalan)} giris): {_ai_kalan[:5]}"
+print(f'[KORUMA] {_ps.KORUMALI_PAKET} PYZ disi birakildi ({_ai_pyz_once} giris) -> import diskteki .pyd/.pyenc e duser')
 
 pyz = PYZ(a.pure)
 

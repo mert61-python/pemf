@@ -75,7 +75,9 @@ def _spec_sim_blogu() -> ast.Module:
 
 
 def _spec_kos(sim_dir: Path) -> list:
-    ns = {"os": os, "sim_dir": str(sim_dir), "datas": []}
+    from build_tools import paket_sozlesmesi as _ps  # C0: blok hedefi tek tablodan okur (`_ps.PY.DEMA_DIST`)
+
+    ns = {"os": os, "sim_dir": str(sim_dir), "datas": [], "_ps": _ps}
     exec(compile(_spec_sim_blogu(), "PEMF_Backend_onedir.spec", "exec"), ns)  # noqa: S102 — spec'in GERÇEK blogu
     return ns["datas"]
 

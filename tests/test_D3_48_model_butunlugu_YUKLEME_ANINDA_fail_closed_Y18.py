@@ -129,7 +129,11 @@ def test_KRITIK_D3_48_Y18_AI_ucu_503_ve_ACIK_uyari_diger_hata_500(md):
 
 def test_D3_48_manifest_PAKETE_girer_APP_katmaninda_yoksa_derleme_DURUR():
     spec = (KOK / "build_tools" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8")
-    assert "datas.append((_model_manifest, 'ai_hub'))" in spec
+    # C0: hedef tek tablodan (`paket_yollari.MODEL_MANIFESTI`) — korumalı paketin dizini, yani APP kökü `_internal/ai_hub`.
+    assert "datas.append((_model_manifest, os.path.dirname(_ps.PY.MODEL_MANIFESTI)))" in spec
+    from build_tools import paket_sozlesmesi as _ps
+
+    assert _ps.PY.MODEL_MANIFESTI.rsplit("/", 1)[0] == _ps.KORUMALI_PAKET == "ai_hub", _ps.PY.MODEL_MANIFESTI
     assert "ai_models_sha256.json yok" in spec and "raise SystemExit" in spec[spec.find("_model_manifest =") :][:600]
     zip_ = (KOK / "build_tools" / "make_base_zip.py").read_text(encoding="utf-8")
     assert "'PEMF_Backend/_internal/ai_hub'," in zip_, "ai_hub APP katmanında değil — manifest bayatlar"

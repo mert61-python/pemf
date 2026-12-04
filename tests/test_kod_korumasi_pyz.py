@@ -73,7 +73,12 @@ def test_KRITIK_ai_hub_PYZden_cikariliyor(ad):
         f"{spec.name}: `a.pure[:] = [...]` temizliği YOK → ai_hub PYZ'ye gömülür ve import "
         f"diskteki .pyd'yi ATLAR (ölçüldü: 64/65 .pyd hiç yüklenmiyordu)"
     )
-    assert "ai_hub" in ast.unparse(d.value), f"{spec.name}: temizlik ai_hub'ı hedeflemiyor"
+    # C0: süzgeç adı TEK sabitten (`paket_sozlesmesi.KORUMALI_PAKET`) okur — literal ya da sabit; ikisinden biri ŞART ve sabit = ai_hub.
+    from build_tools import paket_sozlesmesi as _ps
+
+    govde = ast.unparse(d.value)
+    assert "_ps.KORUMALI_PAKET" in govde or "'ai_hub'" in govde, f"{spec.name}: temizlik ai_hub'ı hedeflemiyor: {govde}"
+    assert _ps.KORUMALI_PAKET == "ai_hub", _ps.KORUMALI_PAKET
 
 
 @pytest.mark.parametrize("ad", sorted(_SPECLER))

@@ -15,6 +15,7 @@ import os
 import sys
 from pathlib import Path
 
+from utils.paket_yollari import AI_MODELLERI, MODEL_MANIFESTI
 from utils.path_utils import get_app_data_directory, kaynak_kokunu_bul, resource_path
 
 logger = logging.getLogger(__name__)
@@ -46,7 +47,8 @@ def _manifest_ozetleri() -> dict[str, str]:
     yan dosyasıyla yapılır (manifestsiz eski paket: davranış ESKİSİ GİBİ, ama günlükte görünür)."""
     adaylar = []
     try:
-        adaylar.append(Path(resource_path(os.path.join("ai_hub", _MANIFEST_ADI))))
+        # C0: paket içi yer TEK tablodan (`utils/paket_yollari.py`; spec aynı sabitle gömer — Y2'de korumalı paketle birlikte taşınır)
+        adaylar.append(Path(resource_path(MODEL_MANIFESTI)))
     except Exception:
         logger.debug("model manifesti: paket yolu çözülemedi", exc_info=True)
     try:
@@ -175,7 +177,7 @@ def _candidate_model_roots():
         pass
 
     try:
-        roots.append(Path(resource_path("ai_models")))
+        roots.append(Path(resource_path(AI_MODELLERI)))  # C0: paket içi yer tek tablodan
     except Exception:
         pass
 

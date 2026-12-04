@@ -80,6 +80,17 @@ if ($kancaVar) {
   if ($LASTEXITCODE -ne 0) { throw "Kart tutarlilik kapisi GECMEDI (cikis=$LASTEXITCODE; bulgu yukarida) - manifest YAZILMADI, katmanli yayin DURDU (OF1 f / Y322)." }
 }
 
+# --- 0d) C0 (istem 91 · Y364 · PLAN-C §b C0-1): PAKET YOL TABANI — base-app / base-deps yol listeleri + model zip tarifleri + başlatıcı
+# sözleşmesi `tools/ci/paket_yol_tabani.json` ile BİREBİR (fark yalnız izin listesiyle). Kaynak taşıması paketin İÇİNİ sessizce
+# değiştirmesin: düşen kaynak, kayan hedef, deps'e geçen app dosyası (sahada her yayında ~1,49 GB). Denetim kancası kipinde damgalanır.
+# Kapı: tests/test_C0_paket_yol_tabani_BIREBIR.py
+if ($kancaVar) {
+  Write-Host "[KATMANLI-YAYIN] !!! PAKET YOL TABANI KAPISI ATLANDI (denetim kancasi) - bu manifest YAYINLANAMAZ !!!"
+} else {
+  & $Python (Join-Path $kok 'tools\ci\paket_yol_tabani.py') denetle --paket-dizini $kartPaket
+  if ($LASTEXITCODE -ne 0) { throw "Paket yol tabani BIREBIR degil (cikis=$LASTEXITCODE; fark yukarida) - manifest YAZILMADI, katmanli yayin DURDU (C0)." }
+}
+
 # --- 1) MANIFEST ---
 Write-Host "[KATMANLI-YAYIN] Y30 GECTI -> manifest uretiliyor: make_manifest.py $($ManifestArgs -join ' ')"
 & $Python (Join-Path $kok 'scripts\make_manifest.py') @ManifestArgs

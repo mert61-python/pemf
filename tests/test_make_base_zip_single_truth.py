@@ -343,14 +343,23 @@ def test_KRITIK_SURUM_ZINCIRINDEKI_HER_dosya_APP_kokunde():
     )
     assert govde is not None, "get_app_version bulunamadi — surum zinciri tasinmis, kapi guncellenmeli"
 
+    # C0 (PLAN-C §b C0-2): çalışma anı okuyucusu paket içi yolu TEK tablodan (`utils/paket_yollari`) adla verir → ad DEĞERİNE çözülür.
+    from utils import paket_yollari
+
+    def _deger(arg):
+        if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+            return arg.value
+        if isinstance(arg, ast.Name) and isinstance(getattr(paket_yollari, arg.id, None), str):
+            return getattr(paket_yollari, arg.id)
+        return None
+
     beklenen = {
-        c.args[0].value
+        _deger(c.args[0])
         for c in ast.walk(govde)
         if isinstance(c, ast.Call)
         and getattr(c.func, "id", None) == "packaged_resource_path"
         and c.args
-        and isinstance(c.args[0], ast.Constant)
-        and isinstance(c.args[0].value, str)
+        and _deger(c.args[0]) is not None
     }
     assert beklenen, "surum zinciri hicbir paket dosyasi okumuyor — kapi bos kalirdi"
 

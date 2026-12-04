@@ -179,7 +179,9 @@ def test_ITHAL_ANI_paketli_SIMULATOR_ve_ARAYUZ_onbellek_politikasiyla_mount(tmp_
         return tmp_path.joinpath(*p)
 
     app = _App()
-    _kos(a, 'sim_path = str(packaged_resource_path("dema-terapi', 2, app=app, packaged_resource_path=_yol)
+    # C0 (istem 91): paket içi yerler tek tablodan (`utils/paket_yollari`) — değerler bugünküyle AYNI kalmalı
+    assert (a._DEMA_DIST, a._FRONTEND_DIST) == ("dema-terapi-simülatörü/dist", "frontend/dist")
+    _kos(a, "sim_path = str(packaged_resource_path(_DEMA_DIST))", 2, app=app, packaged_resource_path=_yol)
     _kos(a, "frontend_candidates = [", 3, app=app, packaged_resource_path=_yol)
     assert app.cagri == [
         (
@@ -204,7 +206,7 @@ def test_ITHAL_ANI_paketli_SIMULATOR_ve_ARAYUZ_onbellek_politikasiyla_mount(tmp_
     caplog.set_level(logging.WARNING)
     _kos(
         a,
-        'sim_path = str(packaged_resource_path("dema-terapi',
+        "sim_path = str(packaged_resource_path(_DEMA_DIST))",
         2,
         app=bos,
         packaged_resource_path=lambda *p: tmp_path.joinpath("yok", *p),

@@ -7,7 +7,11 @@ __pycache__/
 *.so
 
 # Distribution / packaging
-build/
+# ⚠️ C0 (Y364 · PLAN-C §b C0-5): dizin kuralları KÖKE ÇAPALI — çapasız `build/` C ağacındaki KAYNAK klasörü `tools/build/`i (ve
+# sonradan eklenen her dosyasını) SESSİZCE yutardı (`git check-ignore` ile ölçüldü). Uygulamaların kendi derleme çıktıları kendi
+# `.gitignore`larında (apps/ui, apps/ui/android, apps/web, DEMA — uygulamayla birlikte taşınır). `dist/` bilinçli olarak ÇAPASIZ kalır:
+# dört uygulamanın çıktı adı ve C ağacında `dist` adlı KAYNAK klasörü yok. Kapı: tests/test_C0_gitignore_HEDEF_AGACI_yutmaz.py
+/build/
 dist/
 *.egg-info/
 .eggs/
@@ -95,7 +99,12 @@ dataset/
 myenv/
 
 # Frontend/mobil AYRI Expo projeleri (C:\Users\merta\pf junction + guii kopyalari) — backend repo'da izlenmez
-frontend/
+# C0 (PLAN-C §b C0-5): eski izlenmeyen kök `frontend/` AYNASI (bugün yalnız `frontend/dist`) yutulmaya devam eder; C ağacının
+# `frontend/{ui,web,dema-simulator}` KAYNAK klasörleri yutulmaz (eskiden çapasız `frontend/` hepsini SESSİZCE yutuyordu).
+/frontend/*
+!/frontend/ui/
+!/frontend/web/
+!/frontend/dema-simulator/
 frontend_temp/
 mobile/
 node_modules/
@@ -179,7 +188,9 @@ build_exe_*.txt
 *.plain.bak
 
 # ── guii → pemf-update (KOD-ONLY push): tum bundle binary'leri + calistirilabilirler haric ──
-bin/
+# C0 (PLAN-C §b C0-5): KÖKE ÇAPALI — çapasız `bin/` C ağacının `backend/server/bin/` klasörüne eklenen her dosyayı SESSİZCE yutardı.
+# İkililer yine aşağıdaki uzantı kurallarıyla (*.exe / *.dll …) dışarıda.
+/bin/
 *.exe
 *.dll
 *.pyd
@@ -298,6 +309,8 @@ data/cloud_mqtt_provision.json
 # yeniden commit'e sızdıracaktı (2026-08-22'de yaşanan arızanın aynısı). Taşımada .gitignore
 # desenleri de taşınır.
 apps/ui/modules/*/android/.gradle/
+# C0: kök `build/` çapalanınca yerel modüllerin Gradle çıktısı açıkta kalmasın (eskiden çapasız `build/` yakalıyordu).
+apps/ui/modules/*/android/build/
 
 # Unipolar (tek-bacak) ayna projesi — ayni kurallar (build ciktisi kaynak degil)
 firmware/stm32_pemf_unipolar/Debug/

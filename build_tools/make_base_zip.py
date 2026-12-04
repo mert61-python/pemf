@@ -50,6 +50,7 @@ sys.path.insert(0, HERE)
 import paket_sir_taramasi  # noqa: E402
 import stlink_paket  # noqa: E402 — OF1c: acik lisansli kart yazilimi yakicisi st-flash (deps katmani)
 import stm32prog_paket  # noqa: E402 — OF1 b: kart yazilimi yakicisi (deps katmani)
+from paket_sozlesmesi import KORUMALI_PAKET, KORUMALI_UZANTILAR  # noqa: E402 — C0: korumali paket adi TEK sabitten
 
 # Bulgu satırları Türkçe / "—" taşır: OEM 857 / cp1252 konsolda `print` UnicodeEncodeError ile düşmesin (make_manifest ile aynı).
 for _akis in (sys.stdout, sys.stderr):
@@ -119,6 +120,13 @@ APP_ROOTS_FILE = 'PEMF_Backend/_app_roots.json'
 APP_ROOTS = [
     'PEMF_Backend/PEMF_Backend.exe',
     'PEMF_Backend/_internal/ai_hub',
+    # C0 · Y1 "UYUM YAYINI" ILERI KOKU (Y366-8 · PLAN-C §b 5b): bu surumde pakette YOK → baslatici `if !src.exists() continue` ile
+    # ATLAR (zararsiz). Y2 "ad alani yayini" korumali paketi `_internal/pemf_ai`ye tasiyinca: Y2'den bu surume GERI ALINAN kurulumda
+    # yeni-yalniz `pemf_ai` diskte kalir (geri alma yalniz yedekteki kokleri geri koyar, flow.rs) — kok bu listede oldugu icin sonraki
+    # guncelleme onu yedege TASIR ve temizler; listede olmasaydi sinir disinda kalir, icinde bayat .pyd birikirdi. ESKI kok ONCE kalir
+    # (bugunku yukleme BIREBIR). Literal kalmali: upgrade_drill.rs + D4.29 kapisi listeyi metinden okur; deger
+    # `paket_sozlesmesi.ILERI_KORUMALI_PAKET`e kapida baglanir. Kapi: tests/test_C0_APP_ROOTS_ILERI_KOK_Y1.py
+    'PEMF_Backend/_internal/pemf_ai',
     'PEMF_Backend/_internal/frontend',
     # ⚠️ SURUM DOSYASI APP KATMANINDA OLMALI (2026-08-09 denetimi, Tier 3 tatbikati bulundu).
     # `_internal/VERSION` app kokleri arasinda DEGILDI → deps'e dusuyordu. Sonuc: siradan bir
@@ -425,7 +433,7 @@ def _korumasiz_ai_hub(names):
     kotu = [
         n
         for n in names
-        if '/_internal/ai_hub/' in n.replace('\\', '/').lower()
+        if f'/_internal/{KORUMALI_PAKET}/' in n.replace('\\', '/').lower()
         and n.lower().endswith('.py')
         and not n.replace('\\', '/').lower().endswith('/__init__.py')
     ]
@@ -648,7 +656,13 @@ try:
         # exe app katmaninda olmali; deps'e kacarsa siradan bir surum yine 1,19 GB indirir.
         'exe APP katmaninda': 'PEMF_Backend/PEMF_Backend.exe' in app_names,
         'web arayuzu APP katmaninda': any(n.startswith('PEMF_Backend/_internal/frontend/') for n in app_names),
-        'ai_hub APP katmaninda': any(n.startswith('PEMF_Backend/_internal/ai_hub/') for n in app_names),
+        'ai_hub APP katmaninda': any(n.startswith(f'PEMF_Backend/_internal/{KORUMALI_PAKET}/') for n in app_names),
+        # C0 (PLAN-C §b C0-3): BOS HEDEF KIRMIZI — korumali paket dizininde .pyd / .pyenc / .so modul 0 ise "duz .py yok" kapisi
+        # bir sey olcmuyordur (yanlis ad / tasinmis hedef / paketlenmemis kaynak eskiden YESILDI).
+        'korumali paket BOS DEGIL (.pyd / .pyenc > 0)': any(
+            n.startswith(f'PEMF_Backend/_internal/{KORUMALI_PAKET}/') and n.endswith(KORUMALI_UZANTILAR)
+            for n in app_names
+        ),
         'torch DEPS katmaninda': any(n.startswith('PEMF_Backend/_internal/torch/') for n in deps_names),
         'app sinir dosyasi (_app_roots.json) var': APP_ROOTS_FILE in app_names,
         # TA (i): LGPL / GPL tam metinleri + NOTICE exe'nin yaninda (kurulu dizinde `PEMF_Backend/licenses/`).
