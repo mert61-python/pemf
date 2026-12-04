@@ -115,7 +115,11 @@ describe("Parametreleri Uygula (seans dışında çalışan donanım)", () => {
     await yaz(u, T("kontrol.panel.fazDerece"), "90");
     await yaz(u, T("kontrol.panel.sureDk"), "15");
     await bas(u, T("kontrol.ekran.parametreleriUygula"));
-    expect(govde("/coil/batch")).toEqual({ coil_ids: [1, 2, 3, 4, 5, 6, 7], freq: 40, duty: 30, phase: 90, duration: 900, start: true });
+    // KT1 (istem 89 · Y395): gövde bobin başına değeri de taşır — bobin paneli yoksa (burada sahte) her bobin toplu değeri alır.
+    expect(govde("/coil/batch")).toEqual({
+      coil_ids: [1, 2, 3, 4, 5, 6, 7], freq: 40, duty: 30, phase: 90, duration: 900, start: true,
+      bobin_parametreleri: [1, 2, 3, 4, 5, 6, 7].map((id) => ({ coil_id: id, frequency: 40, duty: 30, phase: 90 })),
+    });
     expect(govde("/coil/8/control")).toEqual({ freq: 40, duty: 30, phase: 90, duration: 900, start: true });
     expect(govde("/session/parametre_guncelle")).toEqual({
       frequency: 40, duty: 30, phase: 90, duration_minutes: 15, coil_ids: [1, 2, 3, 4, 5, 6, 7, 8],
