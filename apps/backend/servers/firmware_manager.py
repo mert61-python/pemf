@@ -726,7 +726,10 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None) -> dict:
         if hedefe_ulasti:
             logger.info("donanım güncellemesi TAMAM → %s (kart yakmadan sonra %s bildirdi)", plan.hedef_surum, kart)
             _kart_guncelleme_bildir(None, "")  # OF1 e(i): yakıcı / ST-Link bandı (bu süreçte çıktıysa) kalkar
-            return _durum_yaz(uygulandi=True, hata="", firmwareSurum=kart)
+            # S-OF2.2 (OF2 tezgâhı, Y376): `uyum` karar anındaki ölçümdü (false) — kart artık hedefi bildiriyor ve plan hedefi YALNIZ
+            # kuralla uyumluysa seçer (`plan_yap`: FIRMWARE_GUNCELLE ⇔ client × yeni firmware uyumlu) → true. Başarısız / yarım
+            # yakmada (aşağıdaki dallar) DEĞİŞMEZ.
+            return _durum_yaz(uygulandi=True, hata="", firmwareSurum=kart, uyum=True)
         hata = (
             f"yakıldı ama kart hedef sürümü bildirmedi: kart {kart or '(sürüm ayrıştırılamadı)'}, hedef "
             f"{plan.hedef_surum} — yayınlanan ikilinin banner sürümü uyum varlığındaki sürümle UYUŞMUYOR (yayın hatası); "

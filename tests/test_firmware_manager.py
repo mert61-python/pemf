@@ -203,8 +203,13 @@ def test_KARSIT_H101_ILERI_gidilebiliyorsa_istemciGeriAlinmali_FALSE(fm, monkeyp
             adimlar=["sahte"],
         ),
     )
+    assert su.uyumlu_mu("1.9.51", "2.2", kurallar)[0] is False, "aparat: başlangıçta kart 2.2 kesin UYUMSUZ olmalı"
     d = fm.acilis_denetimi(firmware_surum="2.2", stm_bagli=True, uygula=True)
-    assert d["eylem"] == su.FIRMWARE_GUNCELLE and d.get("uyum") is False, f"aparat: plan {d}"
+    # OFD1 c · S-OF2.2 (Y376): başarılı ileri yakmadan SONRA `uyum` true (karar anındaki `false` güncellenir) — kesin uyumsuzluk
+    # yukarıda girdiden ölçülür.
+    assert d["eylem"] == su.FIRMWARE_GUNCELLE and d.get("uygulandi") is True and d.get("uyum") is True, (
+        f"aparat: plan {d}"
+    )
     assert d.get("istemciGeriAlinmali") is False, (
         f"ileri gidilebilir (firmware güncelleniyor) ama launcher'a client GERİ ALMA sinyali verildi: {d}"
     )

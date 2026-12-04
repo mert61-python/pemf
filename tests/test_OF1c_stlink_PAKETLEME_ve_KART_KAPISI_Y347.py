@@ -94,7 +94,17 @@ def test_KRITIK_OF1c_DEPODAKI_sabit_liste_1_9_0_resmi_zip_ve_EN_KUCUK_kume():
         "share/stlink/config/chips/F42x_F43x.chip",
     }
     assert sl.dagitim_izni(liste) is True, "BSD-3: yeniden dağıtım izinli"
-    assert sl.tezgah_dogrulandi(liste) is False, "Y347: tezgâhta (OF2) doğrulanmadan yayın paketine girmez"
+    # Y347 · OF2 (istem 64, 02-12, sahip başında LattePanda + NUCLEO-F429ZI / ST-LINK V2-1): bu listenin st-flash 1.9.0'ı gerçek kartta
+    # yazdı + doğruladı + geri okudu + resetledi ve ürünün otomatik yakmasını sürdü → yayın paketine girer. Bayrak KANITSIZ açılamaz:
+    # tarih + kanıt (rapor satırı) + doğrulanan st-flash'ın sha'sı listedekiyle AYNI olmalı (sürüm değişince yeniden false — `_aciklama`).
+    t = liste["tezgah_dogrulamasi"]
+    assert sl.tezgah_dogrulandi(liste) is True, "Y347: OF2'de tezgâhta doğrulandı (02-12)"
+    assert t.get("tarih") == "2026-12-02" and "OF2" in str(t.get("kanit", "")), (
+        "doğrulama tarihi + kanıt (OF2 rapor satırı) şart"
+    )
+    assert t.get("st_flash_sha256") == liste["dosyalar"][sl.EXE_REL]["sha256"], (
+        "doğrulanan ikili listedekiyle AYNI olmalı"
+    )
     assert hashlib.sha256(_lisans_lf()).hexdigest() == liste["dosyalar"][sl.LISANS_REL]["sha256"], (
         "BSD-3 metni listede sabit"
     )

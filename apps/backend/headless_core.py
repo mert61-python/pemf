@@ -887,6 +887,13 @@ class HeadlessCore:
         with self._stm_state_lock:
             return int(getattr(self, "_stm_banner_sayaci", 0))
 
+    def stm_sorgu_kimligi(self):
+        """S-OF2.1 (OF2 tezgâhı, Y376): bu bağlantıda kartın Y68 kimlik SORGUSUNA verdiği yanıt (`-> STM_ID: …`, `Stm32Kimlik`,
+        kaynak="sorgu"); görülmediyse None. Kart resetlenmeden bağlanınca `STM_READY` gelmez — oto-firmware açılış kararı sürümü o
+        zaman buradan alır (`backend_service._karar_surumu`)."""
+        with self._stm_state_lock:
+            return self._stm_kanit()["sorgu"]
+
     def stm_banner_bekle(self, isaret: int, sure: float) -> str | None:
         """D1.114 (B-4.6): `isaret`ten SONRA okunan ilk `STM_READY` satırını `sure` sn bekler (yoksa None).
 
@@ -1213,8 +1220,10 @@ class HeadlessCore:
 
     def _mlx_bekci_tikla(self) -> None:
         """Y285: `B=` eşik süresince gelmeyen bobin → telemetri olayı `alan_kayip` (arayüz uyarısı `api_server`da). Okuyucu döngüsü her
-        okumada (boş okuma dahil: port zaman aşımı 0,3 sn) çağırır."""
-        for coil_id in self._mlx_bekci().tikla():
+        okumada (boş okuma dahil: port zaman aşımı 0,3 sn) çağırır. S-OF2.3: oto-firmware yakma penceresinde kartın susması uyarı DEĞİL."""
+        from utils import firmware_yakma_penceresi as yakma_penceresi
+
+        for coil_id in self._mlx_bekci().tikla(yakma_acik=yakma_penceresi.acik_mi()):
             gecen, ara = self._mlx_bekci().tani(
                 coil_id
             )  # YS2 d (B5): kart mı sustu, okuyucu mu duraksadı (tezgâh tanısı)
