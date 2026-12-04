@@ -285,13 +285,6 @@ def test_bulut_seans_yuku_OLCULEN_ALAN_tasimaz():
     assert not {k for k in anahtarlar if "field" in k or "magnetic" in k or "alan" in k}, anahtarlar
 
 
-def test_ai_pro_achieved_B_OLCUMDEN_gelmez():
-    """TD2 notu yeniden ölçüldü: AI Pro dozunun `achieved_B`'si sabit (1 mT) / YAML — DB'deki ölçülen alandan beslenmez."""
-    from servers import ai_pro_hedef, ai_router
-
-    assert ai_router._AI_ACHIEVED_B == 0.001 and ai_pro_hedef.KEDI_ACHIEVED_B == 0.001
-
-
 # ── Cihaz taşıma: CH3 ÖNCESİ dışa aktarım dosyası içe aktarılınca da düzeltilir ─────────────────────────────────────────────
 
 

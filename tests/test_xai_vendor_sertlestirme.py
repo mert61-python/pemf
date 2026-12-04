@@ -30,13 +30,6 @@ import pytest
 KOK = Path(__file__).resolve().parents[1]
 
 
-# ── yardımcılar ───────────────────────────────────────────────────────────────
-def _lineer_predict(X: np.ndarray) -> np.ndarray:
-    """Basit deterministik (N,6)->(N,3) 'model': her çıktı girdilerin farklı ağırlıklı toplamı."""
-    W = np.arange(18, dtype=np.float64).reshape(6, 3) / 10.0
-    return np.asarray(X, dtype=np.float64) @ W
-
-
 def _kucuk_png(tmp_path: Path, ad: str) -> Path:
     import cv2
 
@@ -96,81 +89,6 @@ def test_KARSIT_KANIT_report_html_boyut_tavani(tmp_path):
             cam_images={"c": img},
             max_embed_bytes=10,  # kasıtlı küçük tavan
         )
-
-
-# ── (c) EM tek-örnek dejenerasyonu ────────────────────────────────────────────
-def test_KRITIK_em_tek_ornek_referanssiz_ACIK_HATA():
-    """N=1 + ref_std yok → sessiz ~0 raporu YERİNE açık ValueError (canlı seans güvencesi)."""
-    from ai_hub.xai_tabular.em_sensitivity import sensitivity_analysis
-
-    X = np.array([[78.0, 210.0, -57.85, 0.0, 0.001, 2.0]])
-    with pytest.raises(ValueError):
-        sensitivity_analysis(_lineer_predict, X)
-
-
-def test_KARSIT_KANIT_em_ref_std_ile_tek_ornek_ANLAMLI():
-    from ai_hub.xai_tabular.em_sensitivity import sensitivity_analysis
-
-    X = np.array([[78.0, 210.0, -57.85, 0.0, 0.001, 2.0]])
-    ref_std = np.array([10.0, 20.0, 15.0, 1.0, 0.0005, 0.5])
-    sens = sensitivity_analysis(_lineer_predict, X, ref_std=ref_std)
-    assert sens["delta_abs_mean"].shape == (6,)
-    # Zayıf `> 0` eşiği mutasyonu KAÇIRDI (dejenere 1e-9 std bile lineer modelde >0 üretir):
-    # ref_std=10 · delta=%10 · W~0-1.7 → beklenen mertebe ≥ 1e-2. Dejenere yol ~1e-10 üretir.
-    assert sens["delta_abs_mean"].max() > 1e-2, (
-        f"ref_std verildiği hâlde sensitivity dejenere mertebede: {sens['delta_abs_mean']!r}"
-    )
-
-
-def test_KARSIT_KANIT_em_batch_referanssiz_ESKISI_GIBI(tmp_path):
-    """Batch (N>1) yol referanssız ÇALIŞMAYA DEVAM etmeli (Mod 2 regresyonu yok)."""
-    from ai_hub.xai_tabular.em_sensitivity import sensitivity_analysis
-
-    rng = np.random.default_rng(7)
-    X = rng.normal(size=(4, 6)) * [50, 50, 30, 2, 0.001, 1.0] + [0, 100, -50, 3, 0.001, 2.0]
-    sens = sensitivity_analysis(_lineer_predict, X)
-    assert (sens["delta_abs_mean"] > 0).all()
-
-
-def test_KRITIK_run_em_xai_ref_stats_uctan_uca(tmp_path):
-    """Canlı-seans deseni: N=1 + ref_stats (std+background) → dosyalar üretilir, SHAP ~0 DEĞİL."""
-    from ai_hub.xai_tabular.em_sensitivity import run_em_xai
-
-    X = np.array([[78.0, 210.0, -57.85, 0.0, 0.001, 2.0]])
-    rng = np.random.default_rng(3)
-    bg = rng.normal(size=(8, 6)) * [50, 50, 30, 2, 0.001, 1.0] + [0, 100, -50, 3, 0.001, 2.0]
-    ref = {"std": np.array([10.0, 20.0, 15.0, 1.0, 0.0005, 0.5]), "background": bg}
-
-    res = run_em_xai(_lineer_predict, X, tmp_path, ref_stats=ref, shap_nsamples=40)
-    assert (tmp_path / "sensitivity.csv").exists() and (tmp_path / "shap_values.csv").exists()
-    assert res["sensitivity"]["delta_abs_mean"].max() > 1e-2, "ref_stats.std yok sayılmış (dejenere mertebe)"
-    assert np.abs(res["shap_values"]).sum() > 1e-6, (
-        "ref background verildiği hâlde SHAP ~0 — tek-örnek dejenerasyonu run_em_xai'de sürüyor"
-    )
-
-
-# ── (d) kernel-SHAP determinizmi ─────────────────────────────────────────────
-def test_KRITIK_em_kernel_shap_DETERMINISTIK():
-    from ai_hub.xai_tabular.em_sensitivity import shap_kernel_em
-
-    rng = np.random.default_rng(11)
-    X = rng.normal(size=(4, 6)) * [50, 50, 30, 2, 0.001, 1.0] + [0, 100, -50, 3, 0.001, 2.0]
-    a = shap_kernel_em(_lineer_predict, X, n_kernel_samples=40)
-    b = shap_kernel_em(_lineer_predict, X, n_kernel_samples=40)
-    assert np.array_equal(a, b), "aynı girdiye iki çağrıda FARKLI SHAP — klinik tekrarlanabilirlik yok"
-
-
-def test_KARSIT_KANIT_kernel_shap_global_rng_durumunu_BOZMAZ():
-    """Seed'leme çağıran sürecin RNG durumunu değiştirmemeli (save/restore)."""
-    from ai_hub.xai_tabular.em_sensitivity import shap_kernel_em
-
-    rng = np.random.default_rng(11)
-    X = rng.normal(size=(3, 6)) + [0, 100, -50, 3, 0.001, 2.0]
-    np.random.seed(1234)
-    beklenen = np.random.RandomState(1234).rand(3)  # aynı tohumun ilk 3 örneği
-    shap_kernel_em(_lineer_predict, X, n_kernel_samples=30)
-    sonra = np.random.rand(3)
-    assert np.allclose(sonra, beklenen), "kernel-SHAP global np.random durumunu kalıcı değiştirdi"
 
 
 # ── (e') torch'suz ortam dayanikliligi ───────────────────────────────────────

@@ -1,30 +1,17 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""CANLI E-ALANI — tedavi sürerken elektrik alanını gerçek zamanlı türetir (2026-08-06, hoca isteği).
 
-NEDEN BU TASARIM (uydurma katsayı YOK):
-`E_healthy` / `E_cancer` bir fizik formülüyle değil, eğitilmiş bir ONNX **vekil (surrogate)**
-modeliyle üretilir (`ai_hub/inference_em_fantom/inference_em_fantom.py::predict`). Model:
+"""CANLI E-ALANI — tedavi sürerken elektrik alanını gerçek zamanlı gösterir (2026-08-06, hoca isteği).
 
-    x, y, z (kabin mm) · organ_id · achieved_B (Tesla) · duty_sum  →  D1-7, faz, E_healthy, E_cancer
+KAYNAK (ODK6, istem 45): ODAK seansında canlı E = sürülen planın CST E'si (tepe |E|, V/m; hedef / çevre) — AI Pro döngüsü her
+sürüşten sonra yazar (`odak_guncelle`). B / Σduty yalnız şeffaflık için canlı telemetriden okunur.
 
-Bu girdilerden **konum ve organ seans boyunca DEĞİŞMEZ** (hasta/fantom yerinde durur); değişen
-yalnız `achieved_B` ve `duty_sum`'dır ve ikisi de canlı telemetride ZATEN vardır. Dolayısıyla
-canlı E'yi AYNI modeli canlı B/duty ile çağırarak elde ederiz.
+Y369 (sahip 01-12 / 04-12): eski VEKİL yol (hocanın EM doz modeli `PhantomPredictor` / `PetriPredictor`'ı canlı B / duty ile çağırıp
+E türetmek; analiz bağlamı + eğitim aralığı etiketleri İG-5.83 / Y51) modellerle birlikte SİLİNDİ — ODAK değeri yoksa E YOK (None,
+uydurma yok). Bağlam API'si (`set_context` / `seans_basladi` / `seans_bitti` / `temizle_degismediyse`) seans sınırlarında ODAK
+değerini ve son canlı değeri temizlemek için KALIR.
 
-Bunun alternatifi (Faraday'dan analitik bir E ≈ (r/2)·dB/dt bağıntısı uydurmak) İKİ nedenle
-reddedildi: (1) kalibrasyonsuz bir katsayı gerektirir — sayı "gerçek zamanlı" görünür ama
-doğruluğu bilinmez; (2) AI panelindeki E ile bar'daki E FARKLI yollardan gelir, birbirini
-tutmaz ve operatör hangisine güveneceğini bilemez. Aynı modeli kullanmak bu ikisini de çözer.
-
-ÖLÇEKLER (üretim varsayılanlarıyla doğrulandı — `ai_router._AI_ACHIEVED_B/_AI_DUTY_SUM`):
-  * ``achieved_B`` **Tesla** (varsayılan 0.001 T = 1 mT). Telemetri mT verir → /1000.
-  * ``duty_sum``   boyutsuz duty TOPLAMI (varsayılan 1.5 ≡ 5 bobin × %30). Telemetri yüzde
-    verir → Σ(dutyCycle/100). 5×30/100 = 1.5 ile birebir tutar.
-
-MALİYET: model küçük (23 çıktı) ve çağrı ~ms. Yine de istek yolunda ÇALIŞTIRILMAZ — ayrı bir
-düşük-frekanslı döngü hesaplayıp sonucu önbelleğe yazar, snapshot yalnız önbelleği okur.
-Böylece dashboard-snapshot / WS gecikmesi ARTMAZ.
+MALİYET: hesap istek yolunda ÇALIŞTIRILMAZ — ayrı bir düşük-frekanslı döngü sonucu önbelleğe yazar, snapshot yalnız önbelleği okur.
 """
 
 from __future__ import annotations
@@ -37,7 +24,7 @@ from utils.dongu_guvenligi import dongu_hatasini_bildir
 
 logger = logging.getLogger(__name__)
 
-# Analizden gelen SABİT bağlam (konum + organ). em_fantom/em_petri analizi çalışınca set edilir.
+# SABİT konum bağlamı (konum + organ). Y369: kuran AI Hub analizi kalktı — bugün yalnız seans sınırı temizliği.
 _ctx_lock = threading.Lock()
 _ctx: dict | None = None
 # O-A2-K.1 (2-A incelemesi): bağlam NESLİ — her kurma ve temizleme bir artırır. Biten AI Pro döngüsünün GEÇ kapanışı yalnız
@@ -45,7 +32,7 @@ _ctx: dict | None = None
 # 15,6 ms çözünürlüklü (ölçüldü) → döngü çıkışıyla aynı tikte kurulan yeni bağlam "eski" sayılırdı.
 _ctx_nesli = 0
 
-# ODK6 (istem 45): ODAK seansında canlı E = sürülen planın CST E'si (tepe |E|, V/m; hedef / çevre) — vekil modelin ÖNÜNDE.
+# ODK6 (istem 45): ODAK seansında canlı E = sürülen planın CST E'si (tepe |E|, V/m; hedef / çevre) — TEK kaynak (Y369).
 # AI Pro döngüsü her sürüşten sonra yazar (`odak_guncelle`); seans başı / sonu ve bağlam temizliği siler.
 _odak_lock = threading.Lock()
 _odak: dict | None = None
@@ -74,7 +61,7 @@ def odak_degeri() -> dict | None:
         return dict(_odak) if _odak else None
 
 
-# Son hesaplanan canlı değer (snapshot bunu okur — ONNX istek yolunda çalışmaz).
+# Son hesaplanan canlı değer (snapshot bunu okur — hesap istek yolunda çalışmaz).
 _live_lock = threading.Lock()
 _live: dict | None = None
 
@@ -86,8 +73,7 @@ def set_context(regions: list[dict], organ_id: int | None = None, model: str | N
     """Analiz/seans sonucundan konum bağlamını sakla. `regions`: her biri en az
     ``centroid_cabin_mm`` (x,y,z) taşıyan hedef bölgeleri. Boş liste → bağlamı TEMİZLE.
 
-    `model` (2026-09-09, yalnız-ek): bağlamı hangi hedef modeli kurdu ("fantom" | "petri" | ...).
-    Vekil E modeli seçimi buna göre yapılır; verilmezse eski davranış (fantom vekili) sürer.
+    `model` (2026-09-09, yalnız-ek): bağlamı hangi hedef modeli kurdu ("fantom" | "petri" | ...) — `seans_basladi` buna bakar.
     ⚠️ İmza GERİYE UYUMLU: mevcut çağrılar ve `tests/test_efield_live.py` etkilenmez."""
     global _ctx, _ctx_nesli
     if not regions:
@@ -151,8 +137,8 @@ def seans_basladi(tur: str = "", model: str | None = None) -> None:
     """D1.61 · B-1.25 — YENİ seans başlarken analiz bağlamı yalnız AYNI modelin araştırma AI Pro seansında KALIR.
 
     Bağlamı fantom/petri ANALİZİ kurar (bir tümör konumu). Ölçüldü (plan, 20 olayın 17'si): elle ya da kedi seansında
-    bağlam duruyordu → E barı BAŞKA hedefin (önceki analizin) E'sini "● canlı" gösteriyordu. Analiz ucu bağlamı modelsiz
-    kurar → fantom vekili (bkz. `_predictor`), bu yüzden modelsiz bağlam "fantom" sayılır."""
+    bağlam duruyordu → E barı BAŞKA hedefin (önceki analizin) E'sini "● canlı" gösteriyordu. Modelsiz bağlam "fantom" sayılır
+    (eski analiz ucu bağlamı modelsiz kurardı)."""
     global _ctx_nesli
     odak_guncelle(None)  # ODK6: önceki seansın ODAK E'si yeni seansa SIZMAZ (yeni döngü ilk sürüşte yazar)
     ctx = get_context()
@@ -171,43 +157,6 @@ def seans_basladi(tur: str = "", model: str | None = None) -> None:
 def seans_bitti() -> None:
     """D1.61: seans biterken (durdurma, acil durdurma) bağlam ve son değer TEMİZLENİR — sonraki seansa sızmaz."""
     set_context([])
-
-
-_aralik_lock = threading.Lock()
-_aralik: dict = {}
-
-
-def _egitim_sutun_araligi(model: str | None, sutun: int, ad: str) -> tuple[float, float] | None:
-    """Vekil modelin bir girdisinin EĞİTİM aralığı: modülün XAI referans örnekleminden (`xai_ref_stats`) OKUNUR, sabit
-    yazılmaz → model yeniden eğitilirse kendiliğinden güncellenir. Girdi sırası `x, y, z, organ_id, achieved_B, duty_sum`
-    (modül başlığı). Okunamazsa None."""
-    _anahtar = "petri" if (model or "").strip().lower() == "petri" else "fantom"
-    with _aralik_lock:
-        if (_anahtar, sutun) in _aralik:
-            return _aralik[(_anahtar, sutun)]
-    try:
-        if _anahtar == "petri":
-            from ai_hub.inference_em_petri import inference_em_petri as _mod
-        else:
-            from ai_hub.inference_em_fantom import inference_em_fantom as _mod
-        bg = _mod.xai_ref_stats()["background"]
-        deger = (float(bg[:, sutun].min()), float(bg[:, sutun].max()))
-    except Exception:
-        logger.warning("E-alanı: %s modelinin eğitim %s aralığı okunamadı", _anahtar, ad, exc_info=True)
-        deger = None
-    with _aralik_lock:
-        _aralik[(_anahtar, sutun)] = deger
-    return deger
-
-
-def egitim_b_araligi_T(model: str | None = None) -> tuple[float, float] | None:
-    """İG-5.83 — vekil modelin `achieved_B` EĞİTİM aralığı (Tesla; sütun 4). Okunamazsa None (E gösterilmez)."""
-    return _egitim_sutun_araligi(model, 4, "B")
-
-
-def egitim_duty_araligi(model: str | None = None) -> tuple[float, float] | None:
-    """Y51 (sahip) — vekil modelin `duty_sum` EĞİTİM aralığı (sütun 5; fantom ≈ 1,94–2,90). Okunamazsa None."""
-    return _egitim_sutun_araligi(model, 5, "duty_sum")
 
 
 def telemetry_inputs(coils: list[dict]) -> tuple[float | None, float, int]:
@@ -230,81 +179,14 @@ def telemetry_inputs(coils: list[dict]) -> tuple[float | None, float, int]:
 
 
 def compute(coils: list[dict]) -> dict | None:
-    """Canlı bobin durumundan E değerlerini üret. Bağlam yoksa/bobin çalışmıyorsa None.
-
-    E HESAPLANMAZ (değerler None, arayüz '—'; Ö.4-Y9: kıskaç/tavan DEĞİL, yalnız gösterim) — D1.76 · İG-5.83:
-      * alan hiçbir çalışan bobinde ölçülmüyorsa (`bOlculmuyor`),
-      * ölçülen B modelin eğitim aralığı dışındaysa (`egitimAraligiDisi`) — model orada anlamsız sayı üretir
-        (ölçüldü: E(0 mT)/E(1 mT) = 5,5, monoton değil),
-      * aralık okunamıyorsa (`egitimAraligiBilinmiyor`)."""
+    """Canlı bobin durumundan E değerlerini üret: ODAK değeri (ODK6) varsa planın CST E'si, yoksa None (Y369: vekil yol silindi —
+    E uydurulmaz, arayüz barı göstermez)."""
     od = odak_degeri()
-    if od is not None:
-        return _odak_hesabi(od, coils)
-    ctx = get_context()
-    if not ctx:
-        return None
-    achieved_b, duty_sum, n = telemetry_inputs(coils)
-    if n == 0:
-        return {
-            "healthy": 0.0,
-            "cancer": 0.0,
-            "avg": 0.0,
-            "activeCoils": 0,
-            "achievedB_T": 0.0,
-            "dutySum": 0.0,
-            "ts": time.time(),
-        }
-    _hesapsiz = None
-    if achieved_b is None:
-        _hesapsiz = "bOlculmuyor"
-    else:
-        _aralik_t = egitim_b_araligi_T((ctx or {}).get("model"))
-        if _aralik_t is None:
-            _hesapsiz = "egitimAraligiBilinmiyor"
-        elif not (_aralik_t[0] <= achieved_b <= _aralik_t[1]):
-            _hesapsiz = "egitimAraligiDisi"
-    if _hesapsiz is not None:
-        return {
-            "healthy": None,
-            "cancer": None,
-            "avg": None,
-            "activeCoils": n,
-            "achievedB_T": achieved_b,
-            "dutySum": duty_sum,
-            _hesapsiz: True,
-            "ts": time.time(),
-        }
-    try:
-        pred = _predictor((ctx or {}).get("model"))
-        if pred is None:
-            return None
-        out = pred.predict(ctx["x"], ctx["y"], ctx["z"], ctx["organ_id"], achieved_b, duty_sum)
-    except Exception:
-        logger.debug("canlı E hesabı başarısız", exc_info=True)
-        return None
-    sonuc = {
-        "healthy": float(out.get("result_E_healthy") or 0.0),
-        "cancer": float(out.get("result_E_cancer") or 0.0),
-        "avg": float(out.get("result_E_avg") or 0.0),
-        "activeCoils": n,
-        "achievedB_T": achieved_b,
-        "dutySum": duty_sum,
-        "ts": time.time(),
-    }
-    # Y51 (sahip): toplam duty modelin EĞİTİM aralığı DIŞINDAYSA E yine GÖSTERİLİR ama "eğitim aralığı dışı — güvenilmez"
-    # etiketi taşır (B kuralı — İG-5.83, E '—' — AYNEN kalır; bu yalnız gösterim etiketi, sürüş etkilenmez: araştırma hattı
-    # sürmez). Tipik seans (5 bobin × %30 = 1,5) fantom aralığının (≈1,94–2,90) dışındadır. Aralık okunamazsa etiket
-    # konmaz (bilinmiyor ≠ dışarıda; B okunamazsa zaten E hesaplanmaz).
-    _d_aralik = egitim_duty_araligi((ctx or {}).get("model"))
-    if _d_aralik is not None and not (_d_aralik[0] <= duty_sum <= _d_aralik[1]):
-        sonuc["dutyEgitimAraligiDisi"] = True
-        sonuc["dutyEgitimAraligi"] = [round(_d_aralik[0], 2), round(_d_aralik[1], 2)]
-    return sonuc
+    return _odak_hesabi(od, coils) if od is not None else None
 
 
 def _odak_hesabi(od: dict, coils: list[dict]) -> dict:
-    """ODK6: ODAK planının CST E'si — bobinler çalışmıyorsa SIFIR (alan üretilmiyor). B / Σduty şeffaflık için telemetriden (vekil
-    girdisi DEĞİL). `kaynak: "cst"` → arayüz "hesaplanan — CST + ölçülen B kalibrasyonu; E ölçülmedi" der; ODK10 `ortam` "kuyu" →
+    """ODK6: ODAK planının CST E'si — bobinler çalışmıyorsa SIFIR (alan üretilmiyor). B / Σduty şeffaflık için telemetriden. `kaynak: "cst"` → arayüz "hesaplanan — CST + ölçülen B kalibrasyonu; E ölçülmedi" der; ODK10 `ortam` "kuyu" →
     "kuyu sıvısı içinde", "hava" / yok → "havada (ortamsız)"."""
     achieved_b, duty_sum, n = telemetry_inputs(coils)
     if n == 0:
@@ -335,63 +217,6 @@ def _odak_hesabi(od: dict, coils: list[dict]) -> dict:
     }
 
 
-_pred_lock = threading.Lock()
-_pred = None
-#: D5.56 (B-10.106): vekil yüklenemediyse NEDEN — "agirlik_yok" (ağırlık dosyası yok: `FileNotFoundError`), "paket_yok" (üçüncü
-#: parti çalışma-zamanı paketi yok: depo dışı `ModuleNotFoundError`, ör. CI'da onnxruntime) ya da "hata" (her şey: kırık import /
-#: yanlış ad / kod hatası). Eskiden üçü tek `except Exception → False`du: ağırlıklar VARKEN import kırılsa da canlı bar sessizce
-#: kapalı kalıyor, kapılar "ağırlık yok" diye ATLIYORDU. Kapılar yalnız ilk ikisinde atlar.
-_pred_neden: dict = {}
-_DEPO_PAKETLERI = ("ai_hub", "servers", "utils", "database", "controllers", "services")
-
-
-def _yukleme_nedeni(hata: BaseException) -> str:
-    if isinstance(hata, FileNotFoundError):
-        return "agirlik_yok"
-    if isinstance(hata, ModuleNotFoundError) and (hata.name or "").split(".")[0] not in _DEPO_PAKETLERI:
-        return "paket_yok"
-    return "hata"
-
-
-def vekil_yuklenemedi_nedeni(model: str | None = None) -> str | None:
-    """`_predictor(model)` None döndüyse nedeni ("agirlik_yok" / "paket_yok" / "hata"); yüklendiyse ya da denenmediyse None."""
-    _anahtar = "petri" if (model or "").strip().lower() == "petri" else "fantom"
-    with _pred_lock:
-        return _pred_neden.get(_anahtar)
-
-
-def _predictor(model: str | None = None):
-    """Vekil E modelini BİR KEZ yükle (2 Hz döngüde her tikte yüklemek diski/CPU'yu boşa yorar).
-
-    `model="petri"` → PetriPredictor, aksi hâlde PhantomPredictor (eski davranış). Sözlükte
-    modele göre önbelleklenir; petri seansında fantom vekili kullanmak E barını yanlış ölçeğe
-    oturtuyordu (2026-09-09)."""
-    global _pred
-    _anahtar = "petri" if (model or "").strip().lower() == "petri" else "fantom"
-    with _pred_lock:
-        if isinstance(_pred, dict) and _anahtar in _pred:
-            return _pred[_anahtar] or None
-        if not isinstance(_pred, dict):
-            _pred = {}
-        _pred_neden.pop(_anahtar, None)  # D5.56: yeniden deneme (önbellek sıfırlandı) eski nedeni taşımasın
-        try:
-            if _anahtar == "petri":
-                from ai_hub.inference_em_petri.inference_em_petri import PetriPredictor
-
-                _pred[_anahtar] = PetriPredictor()
-            else:
-                from ai_hub.inference_em_fantom.inference_em_fantom import PhantomPredictor
-
-                _pred[_anahtar] = PhantomPredictor()
-        except Exception as e:
-            _pred_neden[_anahtar] = _yukleme_nedeni(e)
-            logger.warning(
-                "E-alanı vekil modeli yüklenemedi (%s); canlı bar kapalı kalacak", _pred_neden[_anahtar], exc_info=True
-            )
-            _pred[_anahtar] = False
-        return _pred[_anahtar] or None
-
-
 def get_live() -> dict | None:
     with _live_lock:
         return dict(_live) if _live else None
@@ -406,8 +231,7 @@ def _set_live(v: dict | None) -> None:
 def start_loop(read_coils, is_session_active, yayinla=None) -> threading.Thread:
     """2 Hz arka plan döngüsü. `read_coils()` canlı bobin listesi, `is_session_active()` bool.
 
-    Yalnız AKTİF seansta hesaplar — boştayken ONNX çağırmak anlamsız CPU yakar ve
-    bar'da eski değeri canlıymış gibi göstermek YANILTICI olur (o durumda None yazılır).
+    Yalnız AKTİF seansta hesaplar — bar'da eski değeri canlıymış gibi göstermek YANILTICI olur (o durumda None yazılır).
 
     `yayinla(deger)` (Y212 · S-D67.13): her yeni hesap istemcilere iletilir; hesap bitince BİR KEZ None (bar gizlenir). WS
     bağlıyken istemci HTTP yoklamasını atlar — değer yalnız ilk tam snapshot'la gidiyor, seans boyunca bar 5 sn sonra

@@ -343,19 +343,17 @@
     "wells": "Wells"
   },
   "fantom": {
-    "aciklama": "Detects blue tumor foci in a synthetic kidney phantom; produces a 3D position + PEMF coil / E-field estimate.",
+    "aciklama": "Detects blue tumor foci in a synthetic kidney phantom; produces a 3D position.",
     "analiziBaslat": "Start Phantom Analysis",
     "baslik": "Tumor Phantom Analysis",
     "boy": "Phantom length (cm)",
     "boyYerTutucu": "if no ring / marker · e.g. 10",
-    "hesaplandi": "An electric field (E) falling on cancerous and healthy tissue was calculated for each tumor; the duty settings (D1–D7) of the 7 PEMF coils were produced accordingly.",
+    "hesaplandi": "A 3D position was calculated for each tumor.",
     "ipucuBaslik": "📸 Phantom photo tips",
     "ipucuBoy": "• The phantom length (cm) is used only if the ring or the cabin marker is not visible",
     "ipucuHalka": "• <kalin>Most of the green coil ring</kalin> should be in the frame — the scale comes from it",
     "ipucuMavi": "• Blue tumor dots should be clearly visible; the phantom should be at least ~300 px in the frame",
     "ipucuUst": "• Photograph the phantom <kalin>straight from above</kalin>, sharp and well lit ",
-    "nokta1": "A higher E_cancer means the field is more focused on that region.",
-    "nokta2": "The D1–D7 bars show each coil's drive ratio (duty %).",
     "nokta3": "3D coordinate: the position of the tumor center within the scale / cabin frame.",
     "odak": {
       "baslik_one": "{{count}} tumor focus found",
@@ -778,7 +776,7 @@
       "ad": "Kidney RNA"
     },
     "fantomTumor": {
-      "aciklama": "Tumor + EM field estimate in a phantom",
+      "aciklama": "Tumor + 3D position in a phantom",
       "ad": "Tumor Phantom"
     },
     "hastalik": {
@@ -794,7 +792,7 @@
       "ad": "Cat Sound"
     },
     "petriKuyu": {
-      "aciklama": "Cancer + EM field estimate in wells",
+      "aciklama": "Cancer + 3D position in wells",
       "ad": "Well Plate"
     },
     "retikulosit": {
@@ -934,7 +932,7 @@
     },
     "a1KoseSecenek": "A1 corner {{secenek}}",
     "a1Notu": "The A1 corner is not read from the image (laboratory item): automatic = top-left for a horizontal plate, top-right for a vertical one. If the plate was rotated 180°, choose the opposite corner.",
-    "aciklama": "Detects wells in a well plate photo; produces a cancer classification for each well + a PEMF coil / E-field estimate.",
+    "aciklama": "Detects wells in a well plate photo; produces a cancer classification for each well.",
     "advNotPlaka": "In plate mode the plate geometry determines where the wells are; detection confidence and the \"not a petri dish\" thresholds do not change the result in this mode (they are shown only in single-dish mode). A field you leave empty stays at its default.",
     "advNotTekil": "If wells cannot be found, the first two levers to try: lowering detection confidence and turning on downscaling. A field you leave empty stays at its default.",
     "advNotYalnizPlaka": "The plate geometry determines where the wells are. A field you leave empty stays at its default.",
@@ -1024,9 +1022,9 @@
     "sonuc": {
       "baslik_one": "{{count}} well · {{nc}} cancer, {{n_healthy}} healthy",
       "baslik_other": "{{count}} wells · {{nc}} cancer, {{n_healthy}} healthy",
-      "kanserSiniflandi_one": "Cancer was classified in {{count}} well. A 3D position, electric field (E) and the duty settings (D1–D7) of the 7 coils are listed below for each well.",
-      "kanserSiniflandi_other": "Cancer was classified in {{count}} wells. A 3D position, electric field (E) and the duty settings (D1–D7) of the 7 coils are listed below for each well.",
-      "kanserYok": "No cancer finding was classified in the wells; the E-field and coil settings calculated for each well are still listed below."
+      "kanserSiniflandi_one": "Cancer was classified in {{count}} well. A 3D position is listed below for each well.",
+      "kanserSiniflandi_other": "Cancer was classified in {{count}} wells. A 3D position is listed below for each well.",
+      "kanserYok": "No cancer finding was classified in the wells."
     },
     "tekilKipNotu": "If the image shows single petri dishes rather than a 24-well plate, choose the \"Single petri dishes\" mode.",
     "tespitYokMetin": "Try photographing the plate so that it fills the frame, from directly above and well lit.",
@@ -1158,9 +1156,7 @@
     },
     "kapi": {
       "atlandi": " (unconditional: skipped)",
-      "baglamFantom": "The live E indicator and the “main dose determinant” explanation were not built from this result — the result is not drivable (reasons below).",
-      "baglamPetri": "The “main dose determinant” explanation was not produced from this result — the result is not drivable (reasons below).",
-      "esasAlinmaz": "The D / P / E values below are NOT used as the basis for coil driving:",
+      "esasAlinmaz": "This result is NOT used as the basis for coil driving:",
       "gecerli": "✔ PEMF input is valid",
       "gecersiz": "⛔ PEMF input is INVALID",
       "kosulsuzBaslik": "UNCONDITIONAL — unverified result; the skipped checks are listed below as warnings.",
@@ -1170,7 +1166,6 @@
       "tespitGuvenilirTik": "   ·   ✔ detection is reliable"
     },
     "kediSurusKapali": "Cat AI Pro driving is off until the cabin position is verified. You can review the analysis and the recommendation; start the session manually from the Control screen.",
-    "konumEgitimDisi": "The position may be outside the model's training range — the result is for research purposes.",
     "kosulsuzEtkin": "UNCONDITIONAL mode active: checks are skipped, the position may be unverified.",
     "metrik": {
       "bulundu": "✓ Found",
@@ -1197,8 +1192,6 @@
       "kediWebSeans": "📷 Live autonomous session from the server camera: feline organ localization → field calculation (CST simulation) → 7 coils."
     },
     "onay": {
-      "alan": "Estimated field (relative, unitless): at the target {{hedef}}",
-      "alanCevre": " · surroundings {{cevre}} (ratio {{oran}}×)",
       "altBaslik": "Model estimate for research purposes",
       "baslatiliyor": "Starting…",
       "baslik": "AI Session Recommendation",
@@ -1283,10 +1276,7 @@
       "surulenBobin": "Driven coils",
       "surusKapali": "Driving off",
       "surusKapaliEtiket": "Driving is off — approval does not start a session",
-      "surusKapaliLead": "You can review the parameters or reject with a reason; a session <kalin>cannot be started</kalin> from this screen.",
-      "xaiBelirleyen": "Main dose determinants: {{liste}}",
-      "xaiEgitimDisi": "⚠ A value in the explanation is outside the training range ({{liste}}) — the explanation extends into a region beyond the prediction; verify the position and the parameters.",
-      "xaiOgrenilmemis": "Unlearned input: {{liste}} — it was constant in the model training, does not affect the dose, and was excluded from the explanation."
+      "surusKapaliLead": "You can review the parameters or reject with a reason; a session <kalin>cannot be started</kalin> from this screen."
     },
     "planDisiBobin": "Coil {{id}} was removed from the AI Pro plan",
     "profil": {
@@ -1347,16 +1337,6 @@
       "sunucuReddetti": "The server rejected the request ({{durum}}).",
       "surusKapali": "Driving off",
       "yenidenKonumlanamadi": "Could not re-locate"
-    },
-    "xai": {
-      "dokuTipi": "tissue type",
-      "egitimDisiEk": " (outside the training range)",
-      "gucButcesi": "power budget",
-      "hedefAlan": "target field (B)",
-      "konumX": "position X",
-      "konumY": "position Y",
-      "konumZ": "position Z",
-      "organSecimi": "organ selection"
     },
     "yenidenKonumla": {
       "dugme": "🎯 Re-locate",

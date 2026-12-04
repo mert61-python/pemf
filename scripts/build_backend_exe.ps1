@@ -459,15 +459,13 @@ if ((Test-Path $exe) -and -not $SkipAiGate) {
                 Die "AI HAZIRLIK: yanıtta 'xai' bölümü yok — derin sorgu XAI zincirini ölçmüyor (denetim #03(b))."
             }
             if (-not $rapor.xai.hazir) {
-                Write-Host "   ✗ XAI: grad_cam=$($rapor.xai.grad_cam) pytorch_grad_cam=$($rapor.xai.pytorch_grad_cam) shap=$($rapor.xai.shap) captum=$($rapor.xai.captum) ttach=$($rapor.xai.ttach)" -ForegroundColor Red
-                if ($rapor.xai.em_ref_stats_eksik.Count -gt 0) {
-                    Write-Host "   ✗ EM referans istatistikleri EKSİK: $($rapor.xai.em_ref_stats_eksik -join ', ')" -ForegroundColor Red
-                }
-                Die ("XAI ZİNCİRİ KIRMIZI: açıklanabilirlik kütüphaneleri ya da EM referans " +
-                     "istatistikleri üretilen EXE'de eksik. Bu tam olarak 1.9.25'te yaşanan sessiz " +
-                     "ölümdür (.npz spec'te yoktu, EM XAI üretimde ölüydü, hiçbir kapı görmedi).")
+                Write-Host "   ✗ XAI: grad_cam=$($rapor.xai.grad_cam) pytorch_grad_cam=$($rapor.xai.pytorch_grad_cam) shap=$($rapor.xai.shap) captum=$($rapor.xai.captum) ttach=$($rapor.xai.ttach) ckd=$($rapor.xai.ckd_xai_referansi)" -ForegroundColor Red
+                # Y369 (sahip 04-12): hocanın EM doz modelleri ve EM referans istatistikleri (`em_ref_stats_eksik`) SİLİNDİ.
+                Die ("XAI ZİNCİRİ KIRMIZI: açıklanabilirlik kütüphaneleri ya da CKD açıklama referansı " +
+                     "üretilen EXE'de eksik. Bu tam olarak 1.9.25'te yaşanan sessiz " +
+                     "ölümdür (.npz spec'te yoktu, açıklama üretimde ölüydü, hiçbir kapı görmedi).")
             }
-            Info "XAI zinciri: grad_cam=$($rapor.xai.grad_cam), shap=$($rapor.xai.shap), captum=$($rapor.xai.captum), ttach=$($rapor.xai.ttach); EM ref-stats tam."
+            Info "XAI zinciri: grad_cam=$($rapor.xai.grad_cam), shap=$($rapor.xai.shap), captum=$($rapor.xai.captum), ttach=$($rapor.xai.ttach), ckd=$($rapor.xai.ckd_xai_referansi)."
 
             if ($null -eq $rapor.pip_yasagi -or -not $rapor.pip_yasagi.etkin) {
                 Die ("ÇALIŞMA-ANI PİP YASAĞI ETKİN DEĞİL: üretilen EXE çalışırken kendine paket " +

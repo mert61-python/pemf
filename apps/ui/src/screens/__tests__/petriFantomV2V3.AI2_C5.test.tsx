@@ -140,7 +140,10 @@ describe("AI-2 C5 · petri v2 kartı", () => {
     expect(u.getByText("⛔ PEMF girdisi GEÇERSİZ")).toBeTruthy();
     expect(u.getByTestId("pemf-kapisi-pemf_gecersiz").props.children.join("")).toContain(EYLEM);
     expect(u.getByTestId("pemf-varsayim-a1_kosesi")).toBeTruthy();
-    expect(u.getByText(/D \/ P \/ E değerleri bobin sürüşüne ESAS ALINMAZ/)).toBeTruthy();
+    expect(u.getByText(/Bu sonuç bobin sürüşüne ESAS ALINMAZ/)).toBeTruthy();
+    // Y369: yanıt eski D / E_cancer alanlarını taşısa da kuyu satırında E / D çubuğu YOK (hocanın EM doz vekil modeli silindi).
+    expect(u.queryByText(/E_kanser|D \/ P \/ E/)).toBeNull();
+    expect(u.queryAllByText("D1")).toHaveLength(0);
     expect(u.getAllByText(/^A1/).length).toBeGreaterThan(0);
     expect(u.getByText(/gerekçe: delta_b/)).toBeTruthy();
   });

@@ -140,7 +140,8 @@ def test_rf_9_ve_10_puntolari_azaliyor():
                 kalan.append(f"{p.relative_to(_PF).as_posix()}:{no}")
     # 2026-09-05: 17 → 9 (S6) → 7 (S7 adım 10: liveText, serverCamNote).
     # 2026-11-08 (KP-3 · Y242): 7 → 6 — Kontrol ekranının ÖLÜ `StatChip` bileşeni (hiç çizilmiyordu) silindi; `statChipLabel` rf(10) taşıyordu.
-    assert len(kalan) == 6, (
-        f"rf(9|10) punto sayısı {len(kalan)}, sabit 6.\nARTTIYSA: typography.small (11) kullanın.\n"
+    # 2026-12-04 (KU2 · Y369): 6 → 5 — AI Hub fantom / petri D1–D7 çubukları (EM doz modeli silindi) ve `dBarLabel` rf(9) kalktı.
+    assert len(kalan) == 5, (
+        f"rf(9|10) punto sayısı {len(kalan)}, sabit 5.\nARTTIYSA: typography.small (11) kullanın.\n"
         "AZALDIYSA: bu sabiti düşürün.\n" + "\n".join(kalan)
     )

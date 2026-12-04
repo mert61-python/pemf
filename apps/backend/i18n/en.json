@@ -204,7 +204,6 @@
       "bobrekHastalik": "The kidney disease analysis could not be performed — the model file or a dependency may be missing; check the server log (kidney_disease inference error).",
       "durumGecersiz": "status must be 'approved', 'rejected' or 'corrected'.",
       "fantomAnaliz": "Phantom analysis error",
-      "fantomAnalizi": "Phantom analysis: {{e}}",
       "gecersizParametre": "Invalid parameter",
       "gecmiseYazilamadi": "The AI analysis could not be saved to the history (the record could not be written to the database — the disk may be full or the database locked). The result is still on screen; fix the problem and run the analysis again to evaluate it and create the report.",
       "genSutunSayisi": "The number of gene columns does not match: expected {{beklenen}} (training/TCGA order), received {{gelen}}. The first column must be the patient ID.",
@@ -220,7 +219,6 @@
       "oneriHatasi": "AI recommendation error",
       "onericiYok": "The AI recommender was not found.",
       "petriAnaliz": "Well plate analysis error",
-      "petriAnalizi": "Well plate analysis: {{e}}",
       "petriGeometriYok": "This module expects a photo of a well plate; no well plate geometry was found in the uploaded image{{olcum}}. Upload the phantom photo to the 'Tumor Phantom' module and the animal photo to the relevant cat module — a result produced in the wrong module is misleading. If the image really is a well plate, try a photo that shows the wells from directly above and fully in frame. For research, the thresholds can be relaxed in the 'Advanced (research) settings' section of the Well Plate module, or the check can be turned off entirely.",
       "petriOlcum": " (measured: circularity {{c}} — expected ≥{{mc}}; detection confidence {{k}} — expected ≥{{mk}}; the largest detection covers {{a}}% of the frame — expected ≤{{ma}}%)",
       "petriPlakaDegil": "This module expects a photo of a well plate; no well plate geometry was found in the uploaded image. Upload the phantom photo to the 'Tumor Phantom' module and the animal photo to the relevant cat module — a result produced in the wrong module is misleading.",
@@ -356,7 +354,7 @@
         "plakaDogrulanmadi": "Plate not verified: the visible wells do not fit the 24-well plate layout (no targets are shown in an empty cabin or with a tilted plate). Place the plate flat in the centre of the cabin and make sure all wells are visible to the camera.",
         "plateCropped": "Part of the plate is outside the image — move the plate to the middle of the cabin camera's view."
       },
-      "gecerlilikHesaplanamadi": "PEMF validity could not be calculated — D/P/E values must not be used; repeat the analysis.",
+      "gecerlilikHesaplanamadi": "PEMF validity could not be calculated — the result must not be used; repeat the analysis.",
       "kapi": {
         "fantomAyariYok": "Phantom thickness / tumor depth has not been entered — enter it in the Cabin calibration section.",
         "fantomBoyuFarkli": "The detected phantom size is very different from the setting (no phantom in the cabin, or the thickness / size setting is wrong) — check the phantom and the setting.",

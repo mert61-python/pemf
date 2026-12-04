@@ -308,10 +308,17 @@ else:
 # kopyasıdır (bu makinede modül yanındakilerle bayt bayt aynı); modül dizinindeki aynı adlı kopya ATLANIR (aynı hedefe iki kaynak yok).
 # Kapı: tests/test_her_model_agirligi_bir_PAKETE_duser_D427.py
 from build_tools.make_model_zip import CEKIRDEK_HARIC as _CEKIRDEK_HARIC
+from build_tools.make_model_zip import PAKET_DISI as _PAKET_DISI
 from build_tools.make_model_zip import PARCALAR as _PARCALAR
 from build_tools.make_model_zip import PROFILLER as _PROFILLER
 
 _paketli_modeller = {_r for _tablo in (_PROFILLER, _PARCALAR) for _liste in _tablo.values() for _r in _liste}
+# KU2 · Y369 (sahip 01-12 / 04-12): hocanın EM doz modelleri SİLİNDİ — diskteki kopyaları (release_assets git dışı, modül yanı
+# ölçekleyiciler, CI model paketi) KU2b'ye dek durur ama SEVK EDİLMEZ: app katmanı, modül dizini ve gömülü ai_models üçünde de atlanır.
+# Ölçüldü (KU2 derleme dumanı 04-12): süzgeçsiz `_internal/ai_hub/inference_em_petri/scaler_*.pkl` ×3 sevk ağacına giriyordu (profil
+# tarifinden çıkan küçük EM dosyaları D4.27 döngüsüne de düşerdi). Kaynak tek: make_model_zip PAKET_DISI'nin Y369 kayıtları — o blok
+# KU2b'de silinince süzgeç kendiliğinden boşalır. Kapı: tests/test_spec_Y369_EM_dosyalari_SEVK_EDILMEZ_KU2.py
+_Y369_SEVK_DISI = {_r for _r, (_p, _gerekce) in _PAKET_DISI.items() if _gerekce.startswith('Y369')}
 _app_modelleri = {}  # 'ai_hub/<modül>/<dosya>' -> izlenen release_assets kaynağı
 _ra_ai_models = os.path.join(project_path, 'release_assets', 'ai_models')
 for root, _, files in os.walk(os.path.join(_ra_ai_models, 'ai_hub')):
@@ -320,6 +327,7 @@ for root, _, files in os.walk(os.path.join(_ra_ai_models, 'ai_hub')):
         _rel_ra = os.path.relpath(full, _ra_ai_models).replace(os.sep, '/')
         if (
             _rel_ra in _paketli_modeller
+            or _rel_ra in _Y369_SEVK_DISI
             or _rel_ra.startswith(_CEKIRDEK_HARIC)
             or not f.endswith(('.pkl', '.onnx', '.npy', '.npz', '.txt', '.json'))
             or os.path.getsize(full) >= 5 * 1024 * 1024
@@ -340,6 +348,8 @@ if os.path.exists(ai_hub_dir):
             full = os.path.join(root, f)
             rel = os.path.relpath(root, project_path)
             _rel_m = os.path.join(rel, f).replace(os.sep, '/')
+            if _rel_m in _Y369_SEVK_DISI:
+                continue  # KU2 · Y369: modül yanındaki EM kopyası sevk edilmez
             if _rel_m in _app_modelleri:
                 if not _filecmp.cmp(full, _app_modelleri[_rel_m], shallow=False):
                     _yerel_farkli.append(_rel_m)
@@ -382,6 +392,8 @@ elif os.path.exists(ai_models_src):
     for root, _, files in os.walk(ai_models_src):
         for f in files:
             full = os.path.join(root, f)
+            if os.path.relpath(full, ai_models_src).replace(os.sep, '/') in _Y369_SEVK_DISI:
+                continue  # KU2 · Y369: EM doz modeli gömülmez
             sub = os.path.relpath(root, ai_models_src)
             rel = 'ai_models' if sub == '.' else os.path.join('ai_models', sub)
             datas.append((full, rel))

@@ -126,9 +126,18 @@ def test_KRITIK_rust_tablosu_paket_listesiyle_AYNI():
 def test_KRITIK_paketten_CIKAN_modul_eski_kurulum_icin_tabloda_AYNI_profille_KALIR():
     """DK (sahip 28-11, istem 61 [SAHİBE] a / b): `petri_dish` (ikiz) ve `em_kedi_legacy` (arşiv) model paketlerinden çıktı. Eski
     kurulumun diskinde bu dizinler yetim temizliğine kadar kalabilir → launcher tablosu onları SON paketlendikleri profille tanımaya
-    devam eder (kayıtsız eski kurulumda "Onar" doğru profili çıkarsın). Liste açıkça sabit: yeni bir paket dışı modül bilinçli eklenir."""
+    devam eder (kayıtsız eski kurulumda "Onar" doğru profili çıkarsın). Liste açıkça sabit: yeni bir paket dışı modül bilinçli eklenir.
+    Y369 (sahip 04-12): hocanın EM doz modeli dizinleri de paketlerden çıktı — eski kurulum için AYNI profille tabloda kalırlar."""
     eski = _paket_disi_modulleri()
-    assert eski == {"em_kedi_legacy": "vet", "petri_dish": "research"}, eski
+    assert eski == {
+        "em_kedi_legacy": "vet",
+        "petri_dish": "research",
+        "em_kedi": "vet",
+        "em_petri": "research",
+        "em_phantom": "research",
+        "inference_em_fantom": "research",
+        "inference_em_petri": "research",
+    }, eski
     rust = _rust_haritasi()
     assert {m: rust.get(m) for m in eski} == eski, (
         f"paketten çıkan modül launcher tablosunda yok / yanlış profilde: {rust}"
@@ -181,7 +190,9 @@ def test_KRITIK_ai_hub_ADI_PROFIL_SAYILMIYOR():
 def test_ayristirma_gercekten_calisiyor_karsit_kanit():
     """Karşıt-kanıt: kapı boş kümeleri karşılaştırıp sahte yeşil vermiyor."""
     paket = _paket_haritasi()
-    assert "em_kedi" in paket and paket["em_kedi"] == "vet", f"beklenen bilinen eşleme yok: {paket.get('em_kedi')}"
+    assert "cat_thermal" in paket and paket["cat_thermal"] == "vet", (
+        f"beklenen bilinen eşleme yok: {paket.get('cat_thermal')}"
+    )
     assert "cat_disease" in paket and paket["cat_disease"] == "home"
 
 

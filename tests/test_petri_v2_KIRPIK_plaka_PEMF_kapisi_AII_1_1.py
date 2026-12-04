@@ -25,7 +25,6 @@ import pytest
 
 KAHIN = Path(__file__).resolve().parent / "kahin" / "hoca_cv_2026_10"
 _YOLO = "ai_hub/inference_petri_dish/yolo11m-seg.onnx"
-_EM = "ai_hub/inference_em_petri/BaggingRegressor.onnx"
 
 
 class _SahteEM:
@@ -144,8 +143,8 @@ def test_KRITIK_kirpik_plaka_GERCEK_ONNX_SURULEMEZ(ad):
     capraz.paket_yoksa_atla("ultralytics")
     from golden.eser import atla, eser_var_mi
 
-    if not eser_var_mi(_YOLO, _EM):
-        atla(f"petri ağırlıkları ürün çözücüsünde yok ({_YOLO}, {_EM})")
+    if not eser_var_mi(_YOLO):  # Y369: EM doz modeli (BaggingRegressor) silindi — yalnız YOLO
+        atla(f"petri ağırlığı ürün çözücüsünde yok ({_YOLO})")
     from utils.model_downloader import download_model_sync
 
     from ai_hub.cv_ortak import pemf_kapisi
@@ -161,7 +160,7 @@ def test_KRITIK_kirpik_plaka_GERCEK_ONNX_SURULEMEZ(ad):
     )
     r, _ = pl.process_image(_sag_yarim(ad))
     assert r.success and r.n_wells == 24 and r.pemf_valid is True, (r.error, r.n_wells)
-    assert all(w.E_cancer is not None for w in r.wells), "doz hesaplanmadı — karakterizasyon değişti"
+    assert all(w.E_cancer is None and w.D == [] for w in r.wells), "Y369: silinen EM doz modeli E / D üretti"
     k = pemf_kapisi.degerlendir(r, model="petri")
     assert k["surulebilir"] is False, f"{ad}: {k['nedenler']} / {r.warnings}"
     pl2 = PetriCvPipeline(load_cabin_config(None), yolo_model_path=yolo, yolo_device="cpu", a1_cabin_mm=[0.0, 0.0, 0.0])

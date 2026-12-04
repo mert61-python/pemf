@@ -5,11 +5,9 @@ ai_hub — Unified AI Model Registry
 ====================================
 Tüm inference modülleri bu paket altında toplanmıştır.
 
-Yapı:
-  em_kedi/          → BiLSTM_XXL_Raw (AI Pro, Combined R²=0.9481)
-  em_kedi_legacy/   → ResNet_kedi_v2 (eski model, arşiv — model paketine GİRMEZ, sahip 28-11)
-  em_petri/         → PetriNet_v3
-  em_phantom/       → PhantomNet_v3
+Yapı (Y369, sahip 04-12: hocanın EM doz modelleri em_kedi / em_kedi_legacy / em_petri / em_phantom / inference_em_* SİLİNDİ;
+AI Pro sürüşü ve canlı E `odak/` modellerinden):
+  odak/             → ODAK alan modeli (KNN + yerel alan, CST)
   cat_disease/      → XGBoost hastalık tahmini
   cat_landmark/     → YOLO-pose (FGS)
   cat_segmentation/ → YOLOv8m-seg

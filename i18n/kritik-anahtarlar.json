@@ -312,41 +312,6 @@
   },
   {
    "yuzey": "arayuz",
-   "anahtar": "kontrol.efield.egitimDisi",
-   "tur": "bobin",
-   "kaynak": "apps/ui/src/components/domain/EFieldBar.tsx",
-   "aciklama": "ölçülen B model eğitim aralığı dışında — E hesaplanmadı"
-  },
-  {
-   "yuzey": "arayuz",
-   "anahtar": "kontrol.efield.bOlculmuyor",
-   "tur": "bobin",
-   "kaynak": "apps/ui/src/components/domain/EFieldBar.tsx",
-   "aciklama": "alan (B) ölçülmüyor — E hesaplanmadı"
-  },
-  {
-   "yuzey": "arayuz",
-   "anahtar": "kontrol.efield.egitimBilinmiyor",
-   "tur": "bobin",
-   "kaynak": "apps/ui/src/components/domain/EFieldBar.tsx",
-   "aciklama": "model eğitim aralığı okunamadı"
-  },
-  {
-   "yuzey": "arayuz",
-   "anahtar": "kontrol.efield.dutyDisi",
-   "tur": "bobin",
-   "kaynak": "apps/ui/src/components/domain/EFieldBar.tsx",
-   "aciklama": "Σduty eğitim aralığı dışı — güvenilmez"
-  },
-  {
-   "yuzey": "arayuz",
-   "anahtar": "kontrol.efield.dutyDisiAralikli",
-   "tur": "bobin",
-   "kaynak": "apps/ui/src/components/domain/EFieldBar.tsx",
-   "aciklama": "Σduty eğitim aralığı dışı — güvenilmez (model aralığı)"
-  },
-  {
-   "yuzey": "arayuz",
    "anahtar": "kontrol.surus.tekYonluBaslik",
    "tur": "bobin",
    "kaynak": "apps/ui/src/components/domain/SurusKipiSecici.tsx",
@@ -708,13 +673,6 @@
    "tur": "bobin",
    "kaynak": "apps/ui/src/components/domain/EFieldBar.tsx",
    "aciklama": "K-5 bekleyen: {{label}} alan {{deger2}}"
-  },
-  {
-   "yuzey": "arayuz",
-   "anahtar": "kontrol.emDoz.satir",
-   "tur": "bobin",
-   "kaynak": "apps/ui/src/components/domain/EmDozSatiri.tsx",
-   "aciklama": "K-5 bekleyen: · Alan:"
   },
   {
    "yuzey": "arayuz",
@@ -1876,21 +1834,7 @@
    "anahtar": "ai.pro.kapi.esasAlinmaz",
    "tur": "bobin",
    "kaynak": "apps/ui/src/components/domain/PemfKapisiKutusu.tsx",
-   "aciklama": "D / P / E değerleri bobin sürüşüne esas alınmaz"
-  },
-  {
-   "yuzey": "arayuz",
-   "anahtar": "ai.pro.kapi.baglamFantom",
-   "tur": "bobin",
-   "kaynak": "apps/ui/src/components/domain/PemfKapisiKutusu.tsx",
-   "aciklama": "canlı E göstergesi ve açıklama kurulmadı (fantom)"
-  },
-  {
-   "yuzey": "arayuz",
-   "anahtar": "ai.pro.kapi.baglamPetri",
-   "tur": "bobin",
-   "kaynak": "apps/ui/src/components/domain/PemfKapisiKutusu.tsx",
-   "aciklama": "açıklama üretilmedi (petri)"
+   "aciklama": "sonuç bobin sürüşüne esas alınmaz"
   },
   {
    "yuzey": "arayuz",
@@ -3353,7 +3297,7 @@
    "anahtar": "kontrol.emDoz.pikselNotu",
    "tur": "bobin",
    "kaynak": "apps/ui/src/components/domain/EmDozSatiri.tsx",
-   "aciklama": "piksel kipi: doz (D1–D7) ve E hesaplanmadı"
+   "aciklama": "piksel kipi: koordinatlar piksel farkı (ölçek yok)"
   },
   {
    "yuzey": "arayuz",
@@ -4864,12 +4808,6 @@
   },
   {
    "dosya": "apps/ui/src/components/domain/EFieldBar.tsx",
-   "satir": 62,
-   "metin": "Çalışan bobinlerde alan (B) ölçülmüyor — E hesaplanmadı.",
-   "ham": "Çalışan bobinlerde alan (B) ölçülmüyor — E hesaplanmadı."
-  },
-  {
-   "dosya": "apps/ui/src/components/domain/EFieldBar.tsx",
    "satir": 68,
    "metin": "Canlı elektrik alanı göstergesi",
    "ham": "Canlı elektrik alanı göstergesi"
@@ -4897,12 +4835,6 @@
    "satir": 100,
    "metin": "{{label}} alan {{deger2}}",
    "ham": "{{label}} alan {{deger2}}"
-  },
-  {
-   "dosya": "apps/ui/src/components/domain/EmDozSatiri.tsx",
-   "satir": 52,
-   "metin": "· Alan:",
-   "ham": "   ·   Alan: "
   },
   {
    "dosya": "apps/ui/src/components/domain/SessionProgressCard.tsx",

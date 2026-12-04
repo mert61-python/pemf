@@ -3,7 +3,7 @@
  * ODK (istem 45 · Y273 / Y274) — AI Pro onay penceresi ODAK planını gösterir: seçilen DOZ ± konum payı, beklenen + TAVAN, çevre ortalaması
  * + oran (ya da düzgünlük), PETRİDE ZORUNLU 24 kuyu KÜÇÜK HARİTASI (kameradaki yön, seçili kuyu işaretli, her kuyuda mT, renk ölçeği +
  * "komşu kuyular da alan alır"), DOZ SEÇİCİ (üst sınır tavan) + petri kipi → "Yeniden hesapla". Eski "hedefte · çevrede · oran" satırı
- * (hoca modelinin birimsiz E'si) ODAK önerisinde GÖSTERİLMEZ. TR + EN. ⚠️ Beklenen metinler BURADA sabittir.
+ * (hoca modelinin birimsiz E'si) ODAK önerisinde GÖSTERİLMEZ (Y369: model silindi — hiçbir öneride yok). TR + EN. ⚠️ Beklenen metinler BURADA sabittir.
  */
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
@@ -132,10 +132,12 @@ it("KARŞIT ODK: düzgünlük kipinde (TÜM PETRİ) çevre yerine düzgünlük; 
   expect(ac(ODAK).queryByTestId("odak-doz-girdi")).toBeNull();
 });
 
-it("KARŞIT ODK: ODAK alanı olmayan (eski) öneride eski göreli alan satırı KALIR, ODAK özeti YOK", () => {
+it("KARŞIT ODK · Y369: ODAK alanı olmayan (eski) öneride ODAK özeti YOK; eski göreli alan satırı da artık YOK (e_cancer dolu olsa bile)", () => {
   const u = ac(undefined);
+  expect(u.getByLabelText("Öneriyi onayla ve seansı başlat")).toBeTruthy(); // ARA DOĞRULAMA: pencere çizildi
   expect(u.queryByTestId("odak-ozeti")).toBeNull();
-  expect(metin(u)).toContain("Tahmini alan (göreli, birimsiz)");
+  expect(metin(u)).not.toContain("Tahmini alan (göreli, birimsiz)");
+  expect(metin(u)).not.toContain("hedefte 0,90");
 });
 
 it("YAPISAL ODK: harita KAMERADAKİ yönü korur; px yoksa etiketten ızgara; renk ve sayı yardımcıları", () => {

@@ -10,8 +10,9 @@ Kullanım örnekleri:
     python scripts/xai_batch_rapor.py --modul ct --girdi foto_klasoru --cikti out_ct
     python scripts/xai_batch_rapor.py --modul termal --girdi t.jpg --cikti out_t --xai-method eigencam
     python scripts/xai_batch_rapor.py --modul rna --girdi hasta.csv --cikti out_rna --top-n 10
-    python scripts/xai_batch_rapor.py --modul em_fantom --girdi points.csv --cikti out_em
     (--pdf: çıktıdaki görselleri tek PDF'te toplar — ŞİMDİLİK KAPALI, İG-9.50; bkz. main())
+
+Y369 (sahip 04-12): hocanın EM doz modelleri (em_fantom / em_petri / em_kedi) silindi → EM sensitivity + SHAP kipi KALKTI.
 
 Çıkış kodu: kısmi hata 0 (zarif düşüş); TÜM kayıtlar HATA ya da modül yüklenemedi → ≠0.
 
@@ -358,91 +359,6 @@ def _kos_rna(girdi: Path, cikti: Path, args) -> tuple[list[dict], list[dict]]:
     return satirlar, kartlar
 
 
-# ── em üçlüsü ────────────────────────────────────────────────────────────────
-_EM_MODULLER = {
-    "em_fantom": ("ai_hub.inference_em_fantom.inference_em_fantom", "PhantomPredictor"),
-    "em_petri": ("ai_hub.inference_em_petri.inference_em_petri", "PetriPredictor"),
-    "em_kedi": ("ai_hub.em_kedi.inference_em_kedi", "KediPredictor"),
-}
-
-
-def _guvenli_ornek_idler(df) -> list[str]:
-    """sample_id'ler DOSYA ADINA gömülür (em_sensitivity bar_shap_<pid>.png) — ham geçirmek
-    geçersiz karakterde koşuyu düşürüyor, path ayracında em_paket DIŞINA yazıyordu, NaN'ler
-    tek 'nan' dosyada üst üste biniyordu (ölçüldü). Sanitize + benzersizleştir."""
-    ham = [str(v) for v in df["sample_id"]] if "sample_id" in df.columns else [f"nokta_{i}" for i in range(len(df))]
-    gorulen: dict[str, int] = {}
-    out = []
-    for i, h in enumerate(ham):
-        tmz = re.sub(r"[^0-9A-Za-z_.-]", "_", h)
-        if not tmz or tmz.lower() in ("nan", "none"):
-            tmz = f"nokta_{i}"
-        n = gorulen.get(tmz, 0)
-        gorulen[tmz] = n + 1
-        out.append(tmz if n == 0 else f"{tmz}_{n}")
-    return out
-
-
-def _kos_em(modul: str, girdi: Path, cikti: Path, args) -> tuple[list[dict], list[dict]]:
-    """points.csv (x,y,z,organ_id,achieved_B,duty_sum) → Mod-2 tam paket (_run_xai_em)."""
-    import importlib
-
-    from ai_hub.xai_tabular.em_sensitivity import EM_FEATURES
-
-    if girdi.is_dir():
-        raise SystemExit(f"HATA: {modul} modülü points.csv dosyası ister (klasör değil).")
-    df = _csv_oku(girdi, index_col=False)
-    eksik = [k for k in EM_FEATURES if k not in df.columns]
-    if eksik:
-        raise SystemExit(f"HATA: {girdi.name} kolonları eksik: {eksik} (beklenen: {EM_FEATURES})")
-    try:
-        X = df[list(EM_FEATURES)].astype(float).values
-    except (TypeError, ValueError) as e:
-        raise SystemExit(
-            f"HATA: {girdi.name} sayı olmayan hücre içeriyor ({e}) — {EM_FEATURES} kolonları sayısal olmalı."
-        ) from e
-    if args.limit and len(df) > args.limit:
-        print(f"NOT: {len(df)} noktadan ilk {args.limit} işlenecek (--limit); kalanı ATLANDI.")
-        df = df.iloc[: args.limit]
-        X = X[: args.limit]
-
-    mod_yolu, sinif_adi = _EM_MODULLER[modul]
-    m = importlib.import_module(mod_yolu)
-    pred = getattr(m, sinif_adi)()
-    ornek_idler = _guvenli_ornek_idler(df)
-    t0 = time.time()
-    paket = m._run_xai_em(pred, X, cikti / "em_paket", sample_ids=ornek_idler, run_shap=not args.no_shap)
-    sure = round(time.time() - t0, 2)
-
-    uretilen = sorted(x.name for x in (cikti / "em_paket").iterdir())
-    satirlar = [
-        {
-            "dosya": girdi.name,
-            "nokta_sayisi": len(df),
-            "paket": "em_paket/",
-            "shap": "hayır" if args.no_shap else "evet (D1-D7 duty-agg)",
-            "egitim_disi_nokta": sum(1 for d in (paket.get("alan_disi") or []) if d),
-            "sure_s": sure,
-            "hata": "",
-        }
-    ]
-    kartlar = [
-        {
-            "etiket": f"{modul} · {len(df)} nokta",
-            "gorseller": [(ad, f"em_paket/{ad}") for ad in uretilen if ad.endswith(".png")],
-            "not": f"tam paket: {', '.join(uretilen)} ({sure}s)"
-            + (
-                f" · ⚠ eğitim aralığı dışı nokta: {satirlar[0]['egitim_disi_nokta']} (domain_check.csv — açıklaması ekstrapolasyon)"
-                if satirlar[0].get('egitim_disi_nokta')
-                else ""
-            ),
-        }
-    ]
-    print(f"{modul}: {len(df)} nokta → em_paket/ ({sure}s); dosyalar: {uretilen}")
-    del paket
-    return satirlar, kartlar
-
-
 # ── pdf ──────────────────────────────────────────────────────────────────────
 def _pdf_yaz(cikti: Path, baslik: str, kartlar: list[dict]) -> None:
     """Opsiyonel: çıktı görsellerini tek PDF'te topla (utils.pdf_report_generator §KALAN B)."""
@@ -472,14 +388,14 @@ def _pdf_yaz(cikti: Path, baslik: str, kartlar: list[dict]) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(
         prog="xai_batch_rapor",
-        description="PEMF Mod-2 toplu XAI raporu (görüntü/ses CAM · RNA IG · EM sensitivity+SHAP)",
+        description="PEMF Mod-2 toplu XAI raporu (görüntü/ses CAM · RNA IG)",
     )
     ap.add_argument(
         "--modul",
         required=True,
-        choices=["ct", "histopat", "termal", "retikulosit", "ses", "rna", "em_fantom", "em_petri", "em_kedi"],
+        choices=["ct", "histopat", "termal", "retikulosit", "ses", "rna"],
     )
-    ap.add_argument("--girdi", required=True, help="dosya ya da klasör (rna/em: CSV dosyası)")
+    ap.add_argument("--girdi", required=True, help="dosya ya da klasör (rna: CSV dosyası)")
     ap.add_argument("--cikti", required=True, help="çıktı dizini (klasör girdisinde girdinin DIŞINDA olmalı)")
     ap.add_argument("--limit", type=int, default=None, help="en fazla N dosya/satır işle")
     ap.add_argument(
@@ -489,7 +405,6 @@ def main() -> int:
         help="termal/ses CAM yöntemi; verilmezse modülün doğrulanmış varsayılanı (termal hirescam, ses gradcam)",
     )
     ap.add_argument("--top-n", type=int, default=10, help="rna: hasta başına top-N gen")
-    ap.add_argument("--no-shap", action="store_true", help="em: SHAP'ı atla (yalnız sensitivity)")
     ap.add_argument("--embed", action="store_true", help="index.html'e görselleri data-URI göm (40MB tavanlı)")
     ap.add_argument("--pdf", action="store_true", help="çıktı görsellerinden tek PDF derle (şimdilik KAPALI — İG-9.50)")
     args = ap.parse_args()
@@ -519,8 +434,6 @@ def main() -> int:
     baslik = f"PEMF XAI Batch — {args.modul}"
     if args.modul == "rna":
         satirlar, kartlar = _kos_rna(girdi, cikti, args)
-    elif args.modul in _EM_MODULLER:
-        satirlar, kartlar = _kos_em(args.modul, girdi, cikti, args)
     else:
         satirlar, kartlar = _kos_gorsel(args.modul, girdi, cikti, args)
 

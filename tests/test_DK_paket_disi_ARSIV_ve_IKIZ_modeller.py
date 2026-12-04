@@ -9,6 +9,9 @@
 Bu kapı listenin GERÇEKTEN güvenli olduğunu ölçer: pakette YOK · arşiv kaydında (izlenen `release_assets/ai_models_sha256.json`) VAR ·
 ürün kodu OKUMAZ · ikiz paketteyse bayt aynı ve aynı profilde · paketleyici paket dışı yolu pakete KOYMAZ. Kayıt dosyası izlendiği için
 kapı worktree / CI'da da kör değildir (gitignore'lu `release_assets/ai_models` ağırlıklarına bakmaz).
+Y369 (sahip 01-12 / 04-12): hocanın EM doz modelleri (em_kedi + em_kedi_legacy · em_petri · em_phantom · inference_em_fantom ·
+inference_em_petri) paketlerden ÇIKTI ve projeden silinir; diskteki kopyalar (KU2b / CI model paketi yenilenince) kalkana dek PAKET_DISI'de
+`Y369:` türüyle durur (arşiv DEĞİL — geri dönüşsüz silinecek).
 """
 
 from __future__ import annotations
@@ -61,20 +64,29 @@ def _paketli(mmz) -> dict[str, str]:
     return sonuc
 
 
+_Y369_DIZINLERI = (
+    "ai_hub/em_kedi/",
+    "ai_hub/em_kedi_legacy/",
+    "ai_hub/em_petri/",
+    "ai_hub/em_phantom/",
+    "ai_hub/inference_em_fantom/",
+    "ai_hub/inference_em_petri/",
+)
+
+
 def test_KRITIK_sahip_karari_IKI_madde_de_paket_disinda(mmz):
-    beklenen = {
-        "ai_hub/petri_dish/yolo11m-seg.onnx",
-        "ai_hub/em_kedi_legacy/ResNet_kedi_v2.onnx",
-        "ai_hub/em_kedi_legacy/scaler_extra_kedi.pkl",
-        "ai_hub/em_kedi_legacy/scaler_X_kedi_v2.pkl",
-        "ai_hub/em_kedi_legacy/scaler_y_kedi_v2.pkl",
-    }
-    assert set(mmz.PAKET_DISI) == beklenen, sorted(mmz.PAKET_DISI)
+    beklenen = {"ai_hub/petri_dish/yolo11m-seg.onnx"}
+    y369 = {y for y, (_p, g) in mmz.PAKET_DISI.items() if g.startswith("Y369:")}
+    assert set(mmz.PAKET_DISI) == beklenen | y369, sorted(mmz.PAKET_DISI)
+    # Y369: yalnız EM doz modeli dizinleri; 26 ağırlık / ölçekleyici (vet 8 · research 18) — eski em_kedi_legacy arşivi de bunların içinde
+    assert all(y.startswith(_Y369_DIZINLERI) for y in y369), sorted(y369)
+    assert len(y369) == 26 and "ai_hub/em_kedi_legacy/ResNet_kedi_v2.onnx" in y369, sorted(y369)
+    beklenen |= y369
     paketli = _paketli(mmz)
     assert not beklenen & set(paketli), f"paket dışı yol hâlâ pakette: {sorted(beklenen & set(paketli))}"
     # karşıt kanıt: aynı profillerin ASIL modelleri pakette KALDI
     assert paketli["ai_hub/inference_petri_dish/yolo11m-seg.onnx"] == "research"
-    assert paketli["ai_hub/em_kedi/BiLSTM_XXL_Raw.onnx"] == "vet"
+    assert paketli["ai_hub/cat_thermal/GhostNetV2.onnx"] == "vet"
 
 
 def test_KRITIK_paket_disi_ARSIV_kaydinda_VAR_ve_gerekceli(mmz, kayit):
@@ -83,7 +95,7 @@ def test_KRITIK_paket_disi_ARSIV_kaydinda_VAR_ve_gerekceli(mmz, kayit):
             f"{yol} arşiv kaydında yok — paketten çıkan ağırlık arşivden de kayboldu"
         )
         assert profil in mmz.PROFILLER, f"{yol}: bilinmeyen profil {profil!r}"
-        assert len(gerekce) >= 20 and gerekce.split(":")[0] in ("ARSIV", "IKIZ"), (
+        assert len(gerekce) >= 20 and gerekce.split(":")[0] in ("ARSIV", "IKIZ", "Y369"), (
             f"{yol}: gerekçe yok / türsüz: {gerekce!r}"
         )
 

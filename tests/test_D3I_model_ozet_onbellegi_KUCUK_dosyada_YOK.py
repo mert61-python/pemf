@@ -53,7 +53,7 @@ def _yerinde_degistir(yol: Path) -> None:
 
 def test_KRITIK_D3I_A2_5_kucuk_DOZ_olcekleyici_yerinde_degisince_YAKALANIR(md, tmp_path):
     """MUTASYON: küçük dosya da önbelleklenir (= HEAD) → KIRMIZI."""
-    goreli = "ai_hub/em_kedi/scaler_X.pkl"
+    goreli = "ai_hub/cat_disease/scaler_X.pkl"  # Y369: eski örnek em_kedi ölçekleyicisiydi (model silindi)
     kopya = tmp_path / goreli
     kopya.parent.mkdir(parents=True)
     shutil.copy2(KOK / goreli, kopya)

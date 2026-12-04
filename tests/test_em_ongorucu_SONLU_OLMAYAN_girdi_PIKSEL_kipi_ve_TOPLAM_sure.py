@@ -15,6 +15,11 @@ KUSURLAR (D0 ölçümleri, bu dosya yeniden ölçer):
     uzatıyordu (ölçüldü: 20 sn'de tek istek bitmedi). Artık TOPLAM süre sınırı var (≤ 2T).
 
 ⚠️ Ö.4-Y9: hiçbiri doz kıskacı/tavanı değildir — geçersiz GİRDİ reddedilir, geçersiz sonuç sürülmez.
+
+Y369 (sahip 01-12 / 04-12): hocanın EM doz modelleri (öngörücüler, `/infer/em_kedi`, AI Hub D / P / E + XAI + canlı E bağlamı)
+SİLİNDİ — onlara ait kapılar kalktı. Kalanlar: İG-5.76 (piksel / ArUco alan dürüstlüğü — hat artık HİÇ doz üretmez), İG-5.15
+(sağlayıcı sürüş hatası seans ortasında SÜRÜLMEZ), İG-5.29 (AI servisi toplam süre), kabin YAML sonlu değer kapısı. Dosyanın
+fikstürleri (`fantom_hatti`, `petri_hatti`, `_KayitciDoz` …) başka kapılarca da içe aktarılır.
 """
 
 from __future__ import annotations
@@ -33,135 +38,10 @@ import pytest
 KOK = Path(__file__).resolve().parents[1]
 
 
-def _sonlu_degil_mi(e: BaseException) -> bool:
-    return type(e).__name__ == "SonluOlmayanGirdi" and isinstance(e, ValueError)
-
-
 # ── İG-5.80 / İG-5.15: öngörücü sonlu olmayan girdiyi REDDEDER ─────────────────────────────────────────────────────
 
 
-def _ongorucu(ad: str):
-    """Gerçek öngörücü sınıfı + gerçek paketli ölçekleyiciler (ONNX yüklenmeden: `__new__`)."""
-    import joblib
-
-    if ad == "fantom":
-        mod = importlib.import_module("ai_hub.inference_em_fantom.inference_em_fantom")
-        cls, kok = mod.PhantomPredictor, KOK / "ai_hub" / "inference_em_fantom"
-    elif ad == "kedi":
-        mod = importlib.import_module("ai_hub.em_kedi.inference_em_kedi")
-        cls, kok = mod.KediPredictor, KOK / "ai_hub" / "em_kedi"
-    else:  # petri ölçekleyicileri depoda yok → aynı boyutlu (3 + 2 özellik) fantom ölçekleyicileri; kural ölçekten bağımsız
-        mod = importlib.import_module("ai_hub.inference_em_petri.inference_em_petri")
-        cls, kok = mod.PetriPredictor, KOK / "ai_hub" / "inference_em_fantom"
-    p = cls.__new__(cls)
-    p.sx = joblib.load(kok / "scaler_X.pkl")
-    p.se = joblib.load(kok / "scaler_extra.pkl")
-    p.sy = joblib.load(kok / "scaler_y.pkl")
-    return p
-
-
-_GECERLI = {"x": -43.6, "y": 0.0, "z": 0.0, "organ_id": 1, "achieved_B": 0.001, "duty_sum": 2.4}
-
-
-@pytest.mark.parametrize("ad", ["fantom", "petri", "kedi"])
-@pytest.mark.parametrize(
-    ("alan", "deger"), [("x", math.nan), ("achieved_B", None), ("duty_sum", math.inf), ("z", None)]
-)
-def test_KRITIK_E07_ongorucu_SONLU_OLMAYAN_girdiyi_REDDEDER(ad, alan, deger):
-    p = _ongorucu(ad)
-    g = dict(_GECERLI, **{alan: deger})
-    with pytest.raises(ValueError) as e:
-        p._build_input(**g)
-    assert _sonlu_degil_mi(e.value), (
-        f"{ad}: {alan}={deger!r} için uç 422'ye eşleyemez (genel {type(e.value).__name__}: {e.value})"
-    )
-
-
-@pytest.mark.parametrize("ad", ["fantom", "petri", "kedi"])
-def test_KRITIK_IG515_BOZUK_olcekleyici_NaN_doz_uretmez(ad):
-    """Ölçekleyicinin ortalaması NaN (bozuk dosya) → ölçeklenmiş girdi NaN → REDDEDİLİR (eskiden "makul" D)."""
-    import copy
-
-    p = _ongorucu(ad)
-    p.sx = copy.deepcopy(p.sx)
-    p.sx.mean_ = np.full_like(p.sx.mean_, np.nan)
-    with pytest.raises(ValueError) as e:
-        p._build_input(**_GECERLI)
-    assert _sonlu_degil_mi(e.value), e.value
-
-
-@pytest.mark.parametrize(("ad", "n_cikti"), [("fantom", 23), ("petri", 23), ("kedi", 22)])
-def test_KRITIK_IG515_model_CIKTISI_sonlu_degilse_REDDEDILIR(ad, n_cikti):
-    p = _ongorucu(ad)
-
-    class _NaNOturum:
-        def run(self, *_a, **_k):
-            return [np.full((1, n_cikti), np.nan, dtype=np.float32)]
-
-    p.session, p.input_name = _NaNOturum(), "x"
-    with pytest.raises(ValueError) as e:
-        p.predict(**_GECERLI)
-    assert _sonlu_degil_mi(e.value), e.value
-
-
-def test_KARSIT_E07_gecerli_girdi_KABUL_edilir():
-    for ad in ("fantom", "petri", "kedi"):
-        X = _ongorucu(ad)._build_input(**_GECERLI)
-        assert X.shape == (1, 6) and np.isfinite(X).all(), ad
-
-
 # ── B-5.9: GPU servisi /infer/em_kedi eksik/sonlu olmayan girdiye 422 ───────────────────────────────────────────────
-
-
-class _SahteKedi:
-    session = None  # uç `_prov_dev(pred.session)` okur
-
-    def __init__(self):
-        self.cagri: list = []
-
-    def predict(self, **k):
-        self.cagri.append(k)
-        return {**{f"D{i}": 0.2 for i in range(1, 8)}, **{f"P{i}": 0.0 for i in range(1, 8)}, "result_E": 0.01}
-
-
-@pytest.fixture
-def servis(monkeypatch):
-    import ai_service.app as a
-
-    sahte = _SahteKedi()
-    monkeypatch.setattr(a.predictors, "get", lambda ad: sahte)
-    monkeypatch.setattr(a, "_prov_dev", lambda s: "cpu")
-    return a, sahte
-
-
-@pytest.mark.parametrize(
-    "govde",
-    [
-        {},
-        {"x": 1.0, "y": 2.0, "z": 3.0, "organ_id": 1, "achieved_B": 0.001},  # duty_sum yok → eskiden 2,0 (1,5 değil)
-        {"x": 1.0, "y": 2.0, "z": 3.0, "organ_id": 1, "duty_sum": 1.5},  # achieved_B yok
-        {"x": "nan", "y": 2.0, "z": 3.0, "organ_id": 1, "achieved_B": 0.001, "duty_sum": 1.5},
-        {"x": 1.0, "y": 2.0, "z": None, "organ_id": 1, "achieved_B": 0.001, "duty_sum": 1.5},
-    ],
-)
-def test_KRITIK_D186_em_kedi_EKSIK_ya_da_sonlu_olmayan_girdiye_422(servis, govde):
-    a, sahte = servis
-    r = a.infer_em_kedi(dict(govde))
-    assert getattr(r, "status_code", 200) == 422, (
-        f"{govde} → {getattr(r, 'status_code', 200)} (varsayılanla doz üretildi)"
-    )
-    assert sahte.cagri == [], f"eksik/geçersiz girdiyle model çağrıldı: {sahte.cagri}"
-    _eksik = [k for k in ("x", "y", "z", "organ_id", "achieved_B", "duty_sum") if k not in govde]
-    if _eksik:  # eksik alan "eksik" diye söylenir (sonlu-değer denetimi de 422 verir ama nedeni yanlış adlandırır)
-        hata = json.loads(r.body).get("error", "")
-        assert "eksik girdi" in hata and _eksik[0] in hata, f"eksik alan doğru adlandırılmadı: {hata!r}"
-
-
-def test_KARSIT_D186_em_kedi_TAM_girdiyle_calisir(servis):
-    a, sahte = servis
-    r = a.infer_em_kedi({"x": 1.0, "y": 2.0, "z": 3.0, "organ_id": 1, "achieved_B": 0.001, "duty_sum": 1.5})
-    assert isinstance(r, dict) and r["status"] == "success", r
-    assert sahte.cagri and sahte.cagri[0]["duty_sum"] == 1.5
 
 
 # ── İG-5.76: fantom CV piksel kipinde doz YOK, alan px² ────────────────────────────────────────────────────────────
@@ -234,12 +114,13 @@ def test_KRITIK_IG576_PIKSEL_kipinde_DOZ_hesaplanmaz_alan_mm2_SAYILMAZ(fantom_ha
     assert t.area_mm2 is None and t.area_px == 167, f"piksel alanı mm² diye etiketlendi: {t.area_mm2}"
 
 
-def test_KARSIT_IG576_fantom_boyu_VERILINCE_doz_ve_mm2_hesaplanir(fantom_hatti):
+def test_KARSIT_IG576_fantom_boyu_VERILINCE_mm2_hesaplanir_DOZ_YOK_Y369(fantom_hatti):
+    """Ölçekli kipte alan mm² hesaplanır; Y369: hat doz modelini (enjekte edilse bile) ÇAĞIRMAZ — D / E boş."""
     _pl, kos = fantom_hatti
     sonuc, ong = kos(phantom_length_cm=10.0)
-    assert sonuc.method == "phantom_length" and ong.cagri, "ölçekli kipte doz hesaplanmalı"
+    assert sonuc.method == "phantom_length" and ong.cagri == [], f"silinen doz modeli çağrıldı: {ong.cagri}"
     t = sonuc.tumor_regions[0]
-    assert t.area_mm2 == pytest.approx(167 * sonuc.mm_per_px**2) and t.E_cancer == pytest.approx(0.05)
+    assert t.area_mm2 == pytest.approx(167 * sonuc.mm_per_px**2) and t.D == [] and t.E_cancer is None
 
 
 def test_KRITIK_IG576_ArUco_kipinde_bilinmeyen_alan_SIFIR_yazilmaz(fantom_hatti, monkeypatch):
@@ -254,7 +135,7 @@ def test_KRITIK_IG576_ArUco_kipinde_bilinmeyen_alan_SIFIR_yazilmaz(fantom_hatti,
     monkeypatch.setattr(pl, "solve_cabin_pose", lambda *a, **k: _Poz())
     monkeypatch.setattr(pl, "pixel_to_cabin_mm", lambda px, *a, **k: np.array([-40.0, 1.0, 0.0]))
     sonuc, ong = kos()
-    assert sonuc.method == "aruco_pnp" and ong.cagri, "aparat: ArUco kipinde doz hesaplanmalı"
+    assert sonuc.method == "aruco_pnp" and ong.cagri == [], "Y369: ArUco kipinde de doz modeli çağrılmaz"
     assert sonuc.tumor_regions[0].area_mm2 is None, (
         f"bilinmeyen fiziksel alan {sonuc.tumor_regions[0].area_mm2} yazıldı"
     )
@@ -378,16 +259,14 @@ def damla_sunucu():
 def _ai_cagir(ac, cagri):
     import asyncio
 
-    if cagri == "json_sync":
-        return ac.delegate_json_sync("em_kedi", {"x": 1})
     if cagri == "infer_sync":
         return ac.delegate_infer_sync("cat_organ", bytes([0xFF, 0xD8, 0xFF, 0xD9]))
     if cagri == "json_async":
-        return asyncio.run(ac.delegate_json("em_kedi", {"x": 1}))
+        return asyncio.run(ac.delegate_json("disease", {"x": 1}))
     return asyncio.run(ac.delegate_infer("cat_organ", image_base64="/9j/2Q=="))
 
 
-_CAGRILAR = ["json_sync", "infer_sync", "json_async", "infer_async"]
+_CAGRILAR = ["infer_sync", "json_async", "infer_async"]  # Y369: `delegate_json_sync` (em_kedi sürüşü) silindi
 
 
 def _sureli_kos(fn, emniyet=8.0):
@@ -531,121 +410,6 @@ def test_KRITIK_IG515_DONGU_seans_ORTASINDA_bozulan_model_N_turda_STOP(monkeypat
         ns.geri()
 
 
-@pytest.fixture
-def fantom_ucu(fantom_hatti, monkeypatch):
-    from fastapi.testclient import TestClient
-    from servers import ai_router as air
-    from servers import api_server as api
-    from servers import efield_live as ef
-
-    from ai_hub.inference_em_fantom import inference_em_fantom as ief
-
-    # ⚠️ render_panels GERÇEK: hesaplanmamış (None) E ile biçimlendirme çökmesi de bu uçta ölçülür.
-    pl, _kos = fantom_hatti
-    monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
-    api.app.dependency_overrides[air.require_research] = lambda: None
-    kutu = {"ong": None, "xai": []}
-    monkeypatch.setattr(ief, "xai_hizli_sensitivity", lambda *a, **k: kutu["xai"].append(a) or {"sahte": 1})
-
-    def _yukle(ad, yukleyici):
-        return {
-            "cls": pl.PhantomCvPipeline,
-            "cfg": _kabin("inference_em_fantom.phantom_cv_v3"),
-            "predictor": kutu["ong"],
-        }
-
-    monkeypatch.setattr(air, "_get_or_load_model", _yukle)
-    ef.set_context([])
-    import base64
-
-    govde = base64.b64encode(_renkli_jpg()).decode()
-    try:
-        yield TestClient(api.app), ef, kutu, govde
-    finally:
-        api.app.dependency_overrides.pop(air.require_research, None)
-        ef.set_context([])
-
-
-class _KayitciFantom:
-    def __init__(self, hata=None):
-        self.cagri, self.hata = [], hata
-
-    def predict(self, **k):
-        self.cagri.append(k)
-        if self.hata is not None:
-            raise self.hata
-        return {
-            **{f"D{i}": 0.3 for i in range(1, 8)},
-            **{f"P{i}": 0.0 for i in range(1, 8)},
-            "result_E_healthy": 0.02,
-            "result_E_cancer": 0.05,
-            "result_E_avg": 0.035,
-        }
-
-
-def test_KRITIK_IG576_em_fantom_PIKSEL_kipinde_canli_E_baglami_KURULMAZ(fantom_ucu):
-    c, ef, kutu, govde = fantom_ucu
-    kutu["ong"] = _KayitciFantom()
-    r = c.post("/api/ai/vision/em_fantom", data={"image_base64": govde})
-    assert r.status_code == 200, r.text[:200]
-    assert r.json()["method"] == "pixel"
-    assert ef.get_context() is None, f"piksel koordinatıyla canlı E bağlamı kuruldu: {ef.get_context()}"
-    assert kutu["xai"] == [] and "xaiSensitivity" not in r.json(), "piksel kipinde XAI piksel koordinatıyla üretildi"
-    t = r.json()["tumor_regions"][0]
-    assert t["E_cancer"] is None and t["area_mm2"] is None, f"uç hesaplanmamış değeri sayı gibi döndü: {t}"
-
-
-def test_KRITIK_E07_em_fantom_SONLU_OLMAYAN_girdiye_422(fantom_ucu):
-    try:
-        from ai_hub.em_girdi import SonluOlmayanGirdi
-    except ImportError:  # düzeltme öncesi ağaç: modül yok; öngörücü hatası genel ValueError'dı
-
-        class SonluOlmayanGirdi(ValueError):
-            pass
-
-    c, ef, kutu, govde = fantom_ucu
-    kutu["ong"] = _KayitciFantom(hata=SonluOlmayanGirdi("sonlu olmayan girdi: achieved_B"))
-    r = c.post("/api/ai/vision/em_fantom", data={"image_base64": govde, "phantom_length_cm": "10", "achieved_B": "nan"})
-    assert r.status_code == 422, (
-        f"sonlu olmayan girdi {r.status_code} döndü (istemci girdisi 422 olmalı): {r.text[:160]}"
-    )
-
-
-def _aruco(mod, monkeypatch):
-    """Kabin (ArUco) çerçevesi: poz var, her piksel kabin içi noktaya çözülür (FIZIKSEL testinin aparatı)."""
-    from test_koordinat_donusumu_FIZIKSEL_poz_DOGRULUK_ve_RED import _aruco_yamala
-
-    _aruco_yamala(mod, monkeypatch, [])
-
-
-def test_KARSIT_E07_em_fantom_OLCEKLI_kipte_baglam_KURULUR(fantom_ucu, fantom_hatti, monkeypatch):
-    """AI-2 C7: "ölçekli" artık KABİN çerçevesi demek (ArUco; hocanın v3'ünde `pemf_valid` true). Fantom boyu / halka / yerleşim
-    ölçeği kabin konumu vermez → bar ve XAI KURULMAZ (aşağıdaki KRİTİK test)."""
-    c, ef, kutu, govde = fantom_ucu
-    _aruco(fantom_hatti[0], monkeypatch)
-    kutu["ong"] = _KayitciFantom()
-    r = c.post("/api/ai/vision/em_fantom", data={"image_base64": govde})
-    assert r.status_code == 200 and r.json()["method"] == "aruco_pnp" and r.json()["pemf_valid"] is True, r.text[:200]
-    assert ef.get_context() is not None, "kabin çerçevesinde canlı E bağlamı kurulmalı (bar meşru)"
-    assert kutu["xai"] and "xaiSensitivity" in r.json(), "kabin çerçevesinde XAI üretilmeli"
-
-
-def test_KRITIK_AI2_C7_em_fantom_OLCEKLI_ama_KABIN_DISI_cercevede_baglam_ve_XAI_KURULMAZ(fantom_ucu):
-    """S-AI2.5: fantom boyuyla ölçekli (mm) ama kabin konumu YOK (`pemf_valid` false, hocanın `pemf_frame_unknown`'ı) →
-    D/P/E fiziksel olarak geçersiz; etiketsiz canlı E barı bu konumdan kurulmaz, ÖNCEKİ bağlam da KALMAZ; XAI üretilmez."""
-    c, ef, kutu, govde = fantom_ucu
-    kutu["ong"] = _KayitciFantom()
-    ef.set_context([{"centroid_cabin_mm": [99.0, 99.0, 99.0], "organ_id": 1}])
-    r = c.post("/api/ai/vision/em_fantom", data={"image_base64": govde, "phantom_length_cm": "10"})
-    j = r.json()
-    assert r.status_code == 200 and j["method"] == "phantom_length" and j["pemf_valid"] is False, r.text[:200]
-    assert ef.get_context() is None, (
-        f"kabin dışı çerçevede canlı E bağlamı kuruldu / eski bağlam kaldı: {ef.get_context()}"
-    )
-    assert kutu["xai"] == [] and "xaiSensitivity" not in j, "kabin dışı çerçevede XAI üretildi"
-    assert j["tumor_regions"][0]["D"], "aparat: D / P / E yine HESAPLANIR (geçersiz etiketiyle gösterilir — C4)"
-
-
 # ── D1.E07 ek: kabin YAML'ında sonlu olmayan değer YÜKLEMEDE reddedilir (İG-5.80 BİLİNMİYOR kolu) ──────────────────
 
 # AI-2 C6: v1 `phantom_cv` / `petri_cv` emekli → hocanın v3 / v2 profil YAML'ları.
@@ -778,215 +542,21 @@ def test_KRITIK_IG576_petri_PIKSEL_kipinde_DOZ_hesaplanmaz_alan_mm2_SAYILMAZ(pet
     assert "06_predictions" in paneller
 
 
-def test_KARSIT_IG576_petri_capi_VERILINCE_doz_ve_mm2_hesaplanir(petri_hatti):
+def test_KARSIT_IG576_petri_capi_VERILINCE_mm2_hesaplanir_DOZ_YOK_Y369(petri_hatti):
+    """Ölçekli kipte alan mm² hesaplanır; Y369: hat doz modelini (enjekte edilse bile) ÇAĞIRMAZ — D / E boş."""
     _pp, kos, _y = petri_hatti
     hat, sonuc, ctx = kos(petri_diameter_cm=9.0)
-    assert sonuc.method == "petri_diameter" and len(hat._predictor.cagri) == 1
+    assert sonuc.method == "petri_diameter" and hat._predictor.cagri == []
     w = sonuc.wells[0]
-    assert len(w.D) == 7 and w.E_cancer == 0.05 and w.area_mm2 and w.area_mm2 > 0
+    assert w.D == [] and w.E_cancer is None and w.area_mm2 and w.area_mm2 > 0
     hat.render_panels(ctx, sonuc, lang="tr")
 
 
-def test_KRITIK_IG576_AI_Pro_petri_adayi_hesaplanmamis_E_SIFIR_yazmaz(petri_hatti):
+def test_KRITIK_Y369_AI_Pro_petri_adayi_E_TASIMAZ(petri_hatti):
+    """Y369: EM doz modeli silindi → AI Pro aday sözlüğü E alanı taşımaz (eskiden hesaplanmamış E None'du — İG-5.76)."""
     from servers import ai_pro_hedef
 
     _pp, kos, _y = petri_hatti
     _hat, sonuc, _ctx = kos()
     ad = ai_pro_hedef.PetriSaglayici()._adaylar(sonuc)
-    assert ad and ad[0]["E_cancer"] is None and ad[0]["E_healthy"] is None, (
-        f"hesaplanmamış E ölçülmüş 0 gibi aktarıldı: {ad[:1]}"
-    )
-
-
-@pytest.fixture
-def petri_ucu(petri_hatti, monkeypatch):
-    import base64
-
-    from fastapi.testclient import TestClient
-    from servers import ai_router as air
-    from servers import api_server as api
-
-    from ai_hub.inference_em_petri import inference_em_petri as iep
-
-    pp, _kos, _Yolo = petri_hatti
-    monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
-    api.app.dependency_overrides[air.require_research] = lambda: None
-    xai = []
-    monkeypatch.setattr(iep, "xai_hizli_sensitivity", lambda *a, **k: xai.append(a) or {"sahte": 1})
-    kutu = {"ong": _KayitciDoz()}
-
-    def _yukle(ad, yukleyici):
-        return {
-            "cls": pp.PetriCvPipeline,
-            "cfg": _kabin_petri_tekil(),
-            "yolo_path": None,
-            "yolo": _Yolo(),
-            "predictor": kutu["ong"],
-        }
-
-    monkeypatch.setattr(air, "_get_or_load_model", _yukle)
-    govde = base64.b64encode(_renkli_jpg()).decode()
-    try:
-        yield TestClient(api.app), kutu, govde, xai
-    finally:
-        api.app.dependency_overrides.pop(air.require_research, None)
-
-
-def test_KRITIK_IG576_em_petri_PIKSEL_kipinde_XAI_URETILMEZ(petri_ucu):
-    c, kutu, govde, xai = petri_ucu
-    r = c.post("/api/ai/vision/em_petri", data={"image_base64": govde})
-    assert r.status_code == 200, r.text[:200]
-    j = r.json()
-    assert j["method"] == "pixel" and j["wells"][0]["area_mm2"] is None and j["wells"][0]["E_cancer"] is None
-    assert xai == [] and "xaiSensitivity" not in j, "piksel kipinde XAI piksel koordinatıyla üretildi"
-
-
-def test_KARSIT_IG576_em_petri_OLCEKLI_kipte_XAI_uretilir(petri_ucu, petri_hatti, monkeypatch):
-    """AI-2 C7: "ölçekli" = KABİN çerçevesi (ArUco; hocanın v2'sinde `pemf_valid` true)."""
-    c, kutu, govde, xai = petri_ucu
-    _aruco(petri_hatti[0], monkeypatch)
-    r = c.post("/api/ai/vision/em_petri", data={"image_base64": govde})
-    assert r.status_code == 200, r.text[:200]
-    assert r.json()["method"] == "aruco_pnp" and r.json()["pemf_valid"] is True and xai, (
-        "kabin çerçevesinde XAI üretilmeli"
-    )
-
-
-def test_KRITIK_AI2_C7_em_petri_OLCEKLI_ama_KABIN_DISI_XAI_URETILMEZ(petri_ucu):
-    """S-AI2.5: petri çapıyla ölçekli ama kabin konumu yok (`pemf_valid` false) → XAI üretilmez (D / P / E geçersiz)."""
-    c, kutu, govde, xai = petri_ucu
-    r = c.post("/api/ai/vision/em_petri", data={"image_base64": govde, "petri_diameter_cm": "9"})
-    j = r.json()
-    assert r.status_code == 200 and j["method"] == "petri_diameter" and j["pemf_valid"] is False, r.text[:200]
-    assert xai == [] and "xaiSensitivity" not in j, "kabin dışı çerçevede XAI üretildi"
-
-
-def test_KRITIK_E07_em_petri_SONLU_OLMAYAN_girdiye_422(petri_ucu):
-    try:
-        from ai_hub.em_girdi import SonluOlmayanGirdi
-    except ImportError:  # düzeltme öncesi ağaç
-
-        class SonluOlmayanGirdi(ValueError):
-            pass
-
-    c, kutu, govde, _xai = petri_ucu
-    kutu["ong"] = _KayitciDoz(hata=SonluOlmayanGirdi("sonlu olmayan girdi: achieved_B"))
-    r = c.post("/api/ai/vision/em_petri", data={"image_base64": govde, "petri_diameter_cm": "9", "achieved_B": "nan"})
-    assert r.status_code == 422, f"sonlu olmayan girdi {r.status_code} döndü: {r.text[:160]}"
-
-
-# ── GPU servisi paritesi (fantom + petri): piksel kipinde XAI yok, sonlu olmayan girdi 422 ─────────────────────────
-
-
-class _Dosya:
-    def __init__(self, b: bytes):
-        import io
-
-        self.file = io.BytesIO(b)
-        self.filename = "kare.jpg"
-
-
-@pytest.fixture
-def servis_cv(fantom_hatti, petri_hatti, monkeypatch):
-    import ai_service.app as a
-    from ai_hub.inference_em_fantom import inference_em_fantom as ief
-    from ai_hub.inference_em_petri import inference_em_petri as iep
-
-    pl, _fk = fantom_hatti
-    pp, _pk, _Yolo = petri_hatti
-    xai = []
-    monkeypatch.setattr(ief, "xai_hizli_sensitivity", lambda *a, **k: xai.append("fantom") or {"sahte": 1})
-    monkeypatch.setattr(iep, "xai_hizli_sensitivity", lambda *a, **k: xai.append("petri") or {"sahte": 1})
-    monkeypatch.setattr(a, "_prov_dev", lambda s: "cpu")
-    kutu = {"ong": _KayitciDoz()}
-
-    def _al(ad):
-        if ad == "em_fantom":
-            return {
-                "cls": pl.PhantomCvPipeline,
-                "cfg": _kabin("inference_em_fantom.phantom_cv_v3"),
-                "predictor": kutu["ong"],
-            }
-        return {
-            "cls": pp.PetriCvPipeline,
-            "cfg": _kabin_petri_tekil(),
-            "yolo_path": None,
-            "yolo": _Yolo(),
-            "predictor": kutu["ong"],
-        }
-
-    monkeypatch.setattr(a.predictors, "get", _al)
-    return a, kutu, xai
-
-
-def _servis_cagir(a, uc, olcek=None, **k):
-    if uc == "em_fantom":
-        return a.infer_em_fantom(file=_Dosya(_renkli_jpg()), phantom_length_cm=olcek, achieved_B=None, duty_sum=None)
-    bos = dict.fromkeys(
-        ["yolo_conf", "yolo_iou", "resize_max", "plaus_circularity", "plaus_conf", "plaus_area_frac", "plaus_guard"]
-        # AI-2 (petri v2): kip + laboratuvar protokolü alanları; doğrudan çağrıda Form varsayılanı yerine None.
-        + ["plate_type", "control_healthy", "control_cancer", "a1_corner"]
-    )
-    return a.infer_em_petri(file=_Dosya(_renkli_jpg()), petri_diameter_cm=olcek, achieved_B=None, duty_sum=None, **bos)
-
-
-def _govde(r):
-    import json as _json
-
-    return (getattr(r, "status_code", 200), r if isinstance(r, dict) else _json.loads(r.body))
-
-
-@pytest.mark.parametrize("uc", ["em_fantom", "em_petri"])
-def test_KRITIK_IG576_servis_PIKSEL_kipinde_XAI_URETILMEZ(servis_cv, uc):
-    a, _kutu, xai = servis_cv
-    kod, j = _govde(_servis_cagir(a, uc))
-    assert kod == 200 and j.get("method") == "pixel", (kod, str(j)[:200])
-    assert xai == [] and "xaiSensitivity" not in j, f"servis ({uc}) piksel kipinde XAI üretti"
-
-
-@pytest.mark.parametrize("uc,olcek", [("em_fantom", 10.0), ("em_petri", 9.0)])
-def test_KRITIK_E07_servis_SONLU_OLMAYAN_girdiye_422(servis_cv, uc, olcek):
-    try:
-        from ai_hub.em_girdi import SonluOlmayanGirdi
-    except ImportError:  # düzeltme öncesi ağaç
-
-        class SonluOlmayanGirdi(ValueError):
-            pass
-
-    a, kutu, _xai = servis_cv
-    kutu["ong"] = _KayitciDoz(hata=SonluOlmayanGirdi("sonlu olmayan girdi: achieved_B"))
-    kod, j = _govde(_servis_cagir(a, uc, olcek))
-    assert kod == 422, f"servis ({uc}) sonlu olmayan girdiye {kod} döndü: {str(j)[:160]}"
-
-
-@pytest.mark.parametrize("uc,olcek", [("em_fantom", 10.0), ("em_petri", 9.0)])
-def test_KARSIT_E07_servis_OLCEKLI_kipte_XAI_uretilir(servis_cv, fantom_hatti, petri_hatti, monkeypatch, uc, olcek):
-    """AI-2 C7: "ölçekli" = KABİN çerçevesi (ArUco); `olcek` parametresi adı korunsun diye durur, kabin kipinde kullanılmaz."""
-    a, _kutu, xai = servis_cv
-    _aruco(fantom_hatti[0] if uc == "em_fantom" else petri_hatti[0], monkeypatch)
-    kod, j = _govde(_servis_cagir(a, uc))
-    assert kod == 200 and j.get("pemf_valid") is True and xai, (kod, str(j)[:200])
-
-
-@pytest.mark.parametrize("uc,olcek", [("em_fantom", 10.0), ("em_petri", 9.0)])
-def test_KRITIK_AI2_C7_servis_OLCEKLI_ama_KABIN_DISI_XAI_URETILMEZ(servis_cv, uc, olcek):
-    """S-AI2.5 (GPU servisi paritesi): ölçekli ama `pemf_valid` false → XAI üretilmez."""
-    a, _kutu, xai = servis_cv
-    kod, j = _govde(_servis_cagir(a, uc, olcek))
-    assert kod == 200 and j.get("pemf_valid") is False and j.get("method") != "pixel", (kod, str(j)[:200])
-    assert xai == [] and "xaiSensitivity" not in j, f"servis ({uc}) kabin dışı çerçevede XAI üretti"
-
-
-def _kabin(profil):
-    """Örnek kabin yapılandırması (uçlar XAI taban noktasını `cfg.phantom`dan okur)."""
-    return importlib.import_module(f"ai_hub.{profil}.cabin_config").load_cabin_config(None)
-
-
-def _kabin_petri_tekil():
-    """AI-2 C6: petri v2 ürün yapılandırması, TEKİL kap kipinde (`multiwell.plate_type = 0`) — uç `plate_type`
-    gönderilmeyince YAML'a düşer; bu dosyanın petri kapıları v1'in tekil (YOLO) yolunu ölçer. Kopya üzerinde (paylaşılan
-    nesne değişmez)."""
-    import dataclasses
-
-    cfg = _kabin("inference_petri_dish.petri_cv_v2")
-    return dataclasses.replace(cfg, multiwell=dataclasses.replace(cfg.multiwell, plate_type=0))
+    assert ad and not {"E_cancer", "E_healthy"} & set(ad[0]), ad[:1]

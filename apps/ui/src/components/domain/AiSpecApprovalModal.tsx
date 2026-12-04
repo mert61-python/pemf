@@ -41,10 +41,6 @@ export interface AiProposalSpecs {
   model?: string;
   /** Seçili hedefin adı ("Tümör 1", "Kuyu 3 · Kanserli"). */
   target_label?: string;
-  /** Hedefin (kanserli sınıf) göreli alan öngörüsü — birimsiz. */
-  e_cancer?: number | null;
-  /** Çevrenin (sağlıklı sınıf) göreli alan öngörüsü — seçiciliği gösterir. */
-  e_healthy?: number | null;
   /** D2.E15: MÜHÜRLENEN hasta (opak kimlik + ad) — `/start` seansı buna bağlar. Boş = hasta seçilmedi (sahipsiz). */
   patient_id?: string;
   patient_name?: string;
@@ -61,54 +57,14 @@ export interface AiProposalMeta {
   reliability?: number;
   /** 3B konum yöntemi — "aruco_pnp" = kabin işaretiyle ölçüldü (karar #4: zorunlu). */
   method?: string;
-  /** Konum modelin eğitim örnekleminin DIŞINDA mı — sürüşü engellemez, UYARIR. */
-  ood?: boolean;
   /** Y143: araştırmada "otomatik" hedef SEÇİLİ hedefin kimliğiyle mühürlendi (seans boyunca yalnız o sürülür). */
   otomatik_secim?: boolean;
   /** Kadrajda aranan özne ("hayvan" | "fantom" | "petri plakası"). */
   subject_label?: string;
-  /** Sunum-katmanı XAI (2026-08-26): "önerilen dozu en çok ne belirledi" — backend
-   *  hafif D-kanal duyarlılığı (|Δ| azalan). Alan yoksa (eski backend / XAI zarif
-   *  düşüşü) satır gizlenir. AI1.X6 (hoca XAI v3): yalnız etkisi > 0 olan ÖĞRENİLMİŞ girdiler "belirleyen"dir;
-   *  `ogrenilmemis` (eğitimde sabit — açıklamaya katılmaz) ve `egitim_disi` (değer eğitim aralığı dışında —
-   *  açıklama ekstrapolasyon) ayrı satırlarda gösterilir. */
-  xaiSensitivity?: XaiDuyarlilik[];
 }
-
-/** Canlı EM duyarlılık öğesi (backend `em_runtime.hizli_sensitivity`). */
-export type XaiDuyarlilik = {
-  feature: string;
-  etki: number | null;
-  egitim_disi?: boolean;
-  ogrenilmemis?: boolean;
-  surukleyen?: boolean;
-};
-
-/** AI1.X6: "dozu belirleyen" = öğrenilmiş + belirleyen işaretli öğeler (eski backend'in düz listesi de buraya düşer). */
-export function xaiSatirlari(liste: XaiDuyarlilik[] | undefined, etiket: Record<string, string>) {
-  const ad = (f: string) => etiket[f] ?? f;
-  const l = Array.isArray(liste) ? liste : [];
-  return {
-    belirleyen: l.filter((t) => !t.ogrenilmemis && t.surukleyen !== false)
-      .map((t) => ad(t.feature) + (t.egitim_disi ? i18n.t("ai.pro.xai.egitimDisiEk") : "")),
-    egitimDisi: l.filter((t) => t.egitim_disi).map((t) => ad(t.feature)),
-    ogrenilmemis: l.filter((t) => t.ogrenilmemis).map((t) => ad(t.feature)),
-  };
-}
-
-/** EM girdi adları → hekim diline (öneri ekranı). */
-const xaiEtiketleri = (arastirma: boolean): Record<string, string> => ({
-  x: i18n.t("ai.pro.xai.konumX"),
-  y: i18n.t("ai.pro.xai.konumY"),
-  z: i18n.t("ai.pro.xai.konumZ"),
-  // Araştırma hattında `organ_id` kanalı ORGAN değil DOKU SINIFIDIR (kanserli / sağlıklı).
-  organ_id: arastirma ? i18n.t("ai.pro.xai.dokuTipi") : i18n.t("ai.pro.xai.organSecimi"),
-  achieved_B: i18n.t("ai.pro.xai.hedefAlan"),
-  duty_sum: i18n.t("ai.pro.xai.gucButcesi"),
-});
 
 /** Dile uyan ondalık ayırıcı — TR ekranda "0,13" (klinik/akademik yazım), EN "0.13"; kodda nokta. */
-function tr(n: number, basamak = 2): string {
+function tr(n: number, basamak: number): string {
   return Number(n ?? 0).toFixed(basamak).replace(".", i18n.language === "en" ? "." : ",");
 }
 
@@ -178,8 +134,6 @@ export function AiSpecApprovalModal({
       : hedefAdi;
   // OTB T-13: konum ölçümü 2 dk'dan eskiyken onay PASİF — onaylanan plan, ekrandaki (eski konumla hesaplanmış) plan olmalı.
   const onayPasif = !!busy || kirli || !!konumEski;
-  const eHedef = Number(specs.e_cancer ?? specs.e_field);
-  const eCevre = Number(specs.e_healthy ?? 0);
   const konumVar =
     typeof meta?.x_mm === "number" && typeof meta?.y_mm === "number" && typeof meta?.z_mm === "number";
   const guven = typeof meta?.reliability === "number" ? meta.reliability : null;
@@ -334,7 +288,7 @@ export function AiSpecApprovalModal({
           ) : null}
 
           {/* ODAK (istem 45): faz / duty ODAK planından → doz ± konum payı, tavan, çevre / oran, petride 24 kuyu haritası + doz seçici.
-              Eski "hedefte · çevrede · oran" satırı (hoca modelinin birimsiz E'si) ODAK önerisinde GÖSTERİLMEZ. */}
+              Eski "hedefte · çevrede · oran" satırı (hoca modelinin birimsiz E'si) Y369 ile KALKTI (model silindi). */}
           {specs.odak ? (
             <OdakOzeti
               odak={specs.odak}
@@ -348,15 +302,6 @@ export function AiSpecApprovalModal({
             />
           ) : null}
 
-          {/* GÖRELİ ALAN: model birimsiz bir göreli değer üretir; "V/m" yazmak uydurma olurdu.
-              Çevre değeri ölçülebilir düzeydeyse (>0,01) SEÇİCİLİK oranı da gösterilir. */}
-          {arastirma && !specs.odak ? (
-            <Text style={s.konum}>
-              {t("ai.pro.onay.alan", { hedef: tr(eHedef) }) +
-                (eCevre > 0.01 ? t("ai.pro.onay.alanCevre", { cevre: tr(eCevre), oran: tr(eHedef / eCevre, 1) }) : "")}
-            </Text>
-          ) : null}
-
           {/* 3B konum rozeti: karar #4 (kabin işareti ZORUNLU) — işaretsiz öneri zaten üretilmez,
               rozet onaylayan kişiye konumun NEYE dayandığını söyler. */}
           {/* KD-3a: öneri YALNIZ lokalize karede üretilir → sabit düzlem kipinde "kabin kalibrasyonuyla ölçüldü" (tezgâhta ArUco metni çıkıyordu). */}
@@ -367,12 +312,6 @@ export function AiSpecApprovalModal({
           {arastirma && meta?.otomatik_secim && !kirli ? (
             <Text style={s.uyari} testID="ai-onay-otomatik-muhur">
               {t("ai.pro.onay.otomatikMuhur", { hedefAdi })}
-            </Text>
-          ) : null}
-
-          {arastirma && meta?.ood ? (
-            <Text style={s.uyari}>
-              {t("ai.pro.konumEgitimDisi")}
             </Text>
           ) : null}
 
@@ -393,26 +332,6 @@ export function AiSpecApprovalModal({
               {dusukGuven ? t("ai.pro.onay.guvenDusuk") : ""}
             </Text>
           )}
-
-          {/* Sunum-katmanı XAI (2026-08-26): hekim onaylamadan "dozu ne belirledi" görür. */}
-          {(() => {
-            const x = xaiSatirlari(meta?.xaiSensitivity, xaiEtiketleri(arastirma));
-            return (
-              <>
-                {x.belirleyen.length > 0 && <Text style={s.xai}>{t("ai.pro.onay.xaiBelirleyen", { liste: x.belirleyen.join(" · ") })}</Text>}
-                {x.egitimDisi.length > 0 && (
-                  <Text style={s.xai}>
-                    {t("ai.pro.onay.xaiEgitimDisi", { liste: x.egitimDisi.join(", ") })}
-                  </Text>
-                )}
-                {x.ogrenilmemis.length > 0 && (
-                  <Text style={s.xai}>
-                    {t("ai.pro.onay.xaiOgrenilmemis", { liste: x.ogrenilmemis.join(", ") })}
-                  </Text>
-                )}
-              </>
-            );
-          })()}
 
           {/* [S5 adım 10] İç ScrollView → View: iç içe kaydırıcı Android'de dokunuşu çalıyordu.
               Tablo artık tek kaydırıcının (kart gövdesi) parçası. */}
@@ -468,8 +387,6 @@ const s = StyleSheet.create({
   metaValue: { color: colors.text, fontSize: rf(13), fontWeight: "700" },
   rel: { color: colors.textMuted, fontSize: rf(11) },
   relWarn: { color: colors.warning, fontWeight: "700" },
-  // Sunum-katmanı XAI satırı (2026-08-26)
-  xai: { color: colors.textMuted, fontSize: rf(11), marginTop: 2 },
   // maxHeight kaldırıldı: tablo artık kart gövdesiyle birlikte kayıyor (iç içe kaydırıcı yok).
   tableWrap: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
   eski: { opacity: 0.4 }, // ODD B-2: önceki plan (yeniden hesaplanmadı)

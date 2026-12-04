@@ -287,7 +287,6 @@ def aipro(istemci, monkeypatch):
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
     monkeypatch.setattr(air, "_ai_pro_loop", lambda *a, **k: None)
     monkeypatch.setattr(air, "_predict_and_drive", lambda x, y, z, o: ([0.3] * 7, [0.0] * 7, 0.5))
-    monkeypatch.setattr(hedef.PetriSaglayici, "xai_sensitivity", lambda self, *a: {})
     ap.clear()
     istemci.post("/api/ai/pro/stop")
     yield istemci, air, ap

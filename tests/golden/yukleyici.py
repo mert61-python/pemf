@@ -13,6 +13,7 @@ hiç dokunulmaz.
 AI-2 C6 (2026-10-12): o üretim yolu (v1 `petri_cv`) emekli; hocanın v2'si (`petri_cv_v2`) `PetriPredictor`'ı PAKET yolundan
 alır ve `sys.path`e dokunmaz (`tests/test_petri_cv_v2_KAHIN_MAKULLIK_ONNX_AI2_C1.py` yapısal kapısı). Çakışmanın kaynağı
 kalktı; bu yükleyicinin `sys.path` temizliği ve `test_ai_golden_values` kapısı yine de korunur (ucuz sigorta).
+Y369 (sahip 04-12): hocanın EM doz modelleri (em_fantom / em_petri / em_kedi) SİLİNDİ — EM tahminci yükleyicisi kalktı.
 """
 
 import importlib.util
@@ -21,34 +22,6 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
 AI_HUB = KOK / "ai_hub"
-
-# ad -> (modül dosyası, sınıf)
-EM_TAHMINCILER = {
-    "em_fantom": ("inference_em_fantom/inference_em_fantom.py", "PhantomPredictor"),
-    "em_petri": ("inference_em_petri/inference_em_petri.py", "PetriPredictor"),
-    "em_kedi": ("em_kedi/inference_em_kedi.py", "KediPredictor"),
-}
-
-
-def _dosyadan_yukle(ad: str, yol: Path):
-    """Benzersiz modül adıyla dosyadan yükle — gerçek adı gölgeleme."""
-    spec = importlib.util.spec_from_file_location(ad, yol)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"{yol} yuklenemedi")
-    m = importlib.util.module_from_spec(spec)
-    sys.modules[ad] = m  # dataclass/pickle için gerekli, ad ÖN EKLİ
-    spec.loader.exec_module(m)
-    return m
-
-
-def em_tahminci(ad: str):
-    """`em_fantom` / `em_petri` / `em_kedi` örneği döndür."""
-    dosya, sinif = EM_TAHMINCILER[ad]
-    yol = AI_HUB / dosya
-    if not yol.exists():
-        raise FileNotFoundError(f"{yol} yok")
-    m = _dosyadan_yukle(f"_altin_{ad}", yol)
-    return getattr(m, sinif)()
 
 
 def ckd_modulu():

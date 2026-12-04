@@ -21,7 +21,7 @@ PEMF Vet projesinin teknik dokümanları. (Kod alt-sistemleri için ilgili klas�
 | `version_info.txt` | Windows EXE sürüm kaynağı (`sync_versions.ps1` yazar) | Build |
 | `screenshots/` | Arayüz ekran görüntüleri (kök README + TÜBİTAK raporu kullanır) | — |
 | `saha-test-listesi.html` | `SAHA-TEST-LISTESI.md`'nin tarayıcıda koşulan/yazdırılabilir sürümü (ürün tasarım dizgesiyle) | Saha/QA |
-| [`arsiv/`](arsiv/README.md) | ⚠️ **TARİHÇE** — bitmiş iş kayıtları; **bugünün kaynağı DEĞİLDİR**. Ölçüt "tarihli isim" değil, **kim atıf veriyor** | — |
+| `arsiv/` (KU2 · Y364-2: kaldırıldı — git geçmişi + SSD, `SSD-ARSIVI-ESKI-Y364.tsv`) | ⚠️ **TARİHÇE** — bitmiş iş kayıtları; **bugünün kaynağı DEĞİLDİR**. Ölçüt "tarihli isim" değil, **kim atıf veriyor** | — |
 
 ## Donanım / STM32 sözleşmeleri
 | Dosya | İçerik | Kime |
@@ -42,7 +42,7 @@ PEMF Vet projesinin teknik dokümanları. (Kod alt-sistemleri için ilgili klas�
 
 ## Denetim raporları — ⚠️ TARİHLİ KAYIT
 > Bunlar **o günün** ölçümüdür, bugünün durumu değil. `arsiv/`e taşınmadılar çünkü
-> kapılar ve kardeş belgeler onları **dosya adıyla pinliyor** (bkz. [`arsiv/README.md`](arsiv/README.md)).
+> kapılar ve kardeş belgeler onları **dosya adıyla pinliyor** (bkz. `arsiv/README.md` — KU2 · Y364-2 ile kaldırıldı, git geçmişinde).
 > Güncel açık işler: [`acik-isler-2026-09-12.md`](acik-isler-2026-09-12.md) ·
 > [`ARIZA-LISTESI.md`](ARIZA-LISTESI.md).
 

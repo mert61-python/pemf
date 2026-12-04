@@ -40,21 +40,3 @@ from utils.source_crypto import (  # noqa: F401
     encrypt_bytes,
     read_password,
 )
-
-
-def encrypt_file(src: str, dst: str, password: str) -> int:
-    with open(src, "rb") as f:
-        raw = f.read()
-    blob = encrypt_bytes(raw, password)
-    with open(dst, "wb") as f:
-        f.write(blob)
-    return len(blob)
-
-
-def decrypt_file(src: str, dst: str, password: str) -> int:
-    with open(src, "rb") as f:
-        blob = f.read()
-    raw = decrypt_bytes(blob, password)
-    with open(dst, "wb") as f:
-        f.write(raw)
-    return len(raw)

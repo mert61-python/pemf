@@ -115,6 +115,30 @@ def test_silinen_dosya_ve_calisma_agaci_degisikligi(depo, capsys):
     assert "paket/a.py: 6" in capsys.readouterr().out
 
 
+def test_KRITIK_UTF8_OLMAYAN_metin_dosyasi_farki_COKERTMEZ_KU2(tmp_path):
+    """KU2 (04-12): dal UTF-8 olmayan bir "metin" dosyasını siliyordu (`training_archive/…/mitbih/100.dat`) → `git diff` çıktısı UTF-8
+    çözülemedi, okuyucu iş parçacığı düştü, stdout None → fw işinin fark kapsamı adımı AttributeError ile ÇÖKTÜ. Çözülemeyen bayt yerine
+    konur; yol adları yine UTF-8 (core.quotepath=false — Türkçe adlı dosyanın değişen satırı DOĞRU anahtarla bulunur)."""
+    d = tmp_path / "d2"
+    (d / "paket").mkdir(parents=True)
+    _g(d, "init", "-q", "-b", "ana")
+    _g(d, "config", "user.email", "t@t.invalid")
+    _g(d, "config", "user.name", "t")
+    _g(d, "config", "core.autocrlf", "false")
+    (d / "paket" / "çalış.py").write_text("x = 1\n", encoding="utf-8")
+    (d / "veri.dat").write_bytes(b"caf\xe9 \xe3x\n" * 3)  # NUL yok → git metin sayar; geçersiz UTF-8
+    (d / "notlar.txt").write_bytes(b"bir\n")
+    _g(d, "add", "-A")
+    _g(d, "commit", "-q", "-m", "taban")
+    t = _g(d, "rev-parse", "HEAD").strip()
+    (d / "paket" / "çalış.py").write_text("x = 1\ny = 2\n", encoding="utf-8")
+    (d / "veri.dat").unlink()
+    (d / "notlar.txt").write_bytes(b"bir\nc\xe9\n")
+    _g(d, "add", "-A")
+    _g(d, "commit", "-q", "-m", "dal")
+    assert fk.degisen_satirlar(t, d) == {"paket/çalış.py": {2}, "notlar.txt": {2}}
+
+
 def test_rapor_argumani_ve_araliklar():
     assert fk._rapor(r"C:\a\cov.xml:C:\kok") == (Path(r"C:\a\cov.xml"), Path(r"C:\kok"))
     assert fk._rapor("apps/ui/coverage/lcov.info:apps/ui") == (Path("apps/ui/coverage/lcov.info"), Path("apps/ui"))

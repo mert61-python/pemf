@@ -54,7 +54,8 @@ def _uretimin_cozdugu() -> set[str]:
     for d in agac.body:
         if isinstance(d, ast.Assign) and any(getattr(h, "id", "") == "_AI_MODUL_ENVANTERI" for h in d.targets):
             envanter = {e.elts[2].value for e in d.value.elts}
-    assert len(envanter) >= 15, f"vakum: _AI_MODUL_ENVANTERI {len(envanter)} girdi"
+    # KU2 · Y369 (sahip 04-12): EM doz modülleri (em_kedi / em_fantom / em_petri) envanterden çıktı → 13 girdi.
+    assert len(envanter) >= 13, f"vakum: _AI_MODUL_ENVANTERI {len(envanter)} girdi"
     cagri = set(re.findall(r'download_model_sync\(\s*"([^"]+)"', src))
     assert len(cagri) >= 8, f"vakum: download_model_sync cagrisi {len(cagri)}"
     # ürün kodundaki (ai_hub + apps/backend; testler hariç) model-köküne göreli HER ağırlık yolu: `download_model_sync`,
@@ -79,7 +80,8 @@ def test_KRITIK_uretimin_cozdugu_HER_agirlik_bir_PAKETE_duser_agactan_BAGIMSIZ()
     paketli = {r for t in (mmz.PROFILLER, mmz.PARCALAR) for liste in t.values() for r in liste}
     cekirdek = _cekirdek()
     app = _izlenen_app_katmani()
-    assert len(app) >= 11, f"vakum: izlenen release_assets {len(app)}"
+    # KU2 · Y369: izlenen 3 EM ölçekleyicisi (`inference_em_petri/scaler_*.pkl`) silindi → 11 − 3 = 8.
+    assert len(app) >= 8, f"vakum: izlenen release_assets {len(app)}"
     disarda = sorted(
         m for m in _uretimin_cozdugu() if m not in paketli and not m.lower().startswith(cekirdek) and m not in app
     )

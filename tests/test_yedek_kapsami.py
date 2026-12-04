@@ -38,15 +38,14 @@ _DEPODA_DURMALI = (
     "ai_hub/inference_human_kidney_disease/preprocessor.pkl",
     "ai_hub/inference_human_kidney_rna/mlp_medium_kirc.onnx",
     "ai_hub/inference_human_kidney_rna/scaler.pkl",
-    "ai_hub/inference_em_petri/scaler_X.pkl",
-    "ai_hub/inference_em_petri/scaler_extra.pkl",
-    "ai_hub/inference_em_petri/scaler_y.pkl",
+    # Y369 (sahip 04-12): inference_em_petri ölçekleyicileri ×3 hocanın EM doz modeliyle birlikte SİLİNDİ (arşivsiz).
 )
 
 #: Git'e ASLA girmemesi gereken (100 MiB üstü) örnekler — karşıt-kanıt.
 _DEPODA_DURMAMALI = (
     "ai_hub/inference_renal_histopath_kmc/v22_kmc_classictrio_kmc.onnx",
-    "ai_hub/inference_em_petri/BaggingRegressor.onnx",
+    # Y369: eski ikinci örnek `inference_em_petri/BaggingRegressor.onnx` silindi → aynı sınıftan (>100 MiB, Releases'te) ikizi:
+    "ai_hub/inference_paper_dilek_hoca/ginoro_CpnResNeXt101UNet-fbe875f1a3e5ce2c.pt",
 )
 
 _SERT_SINIR = 100 * 1024 * 1024
@@ -133,16 +132,12 @@ def test_KARSIT_KANIT_buyuk_agirliklar_depoya_ALINMAZ(rel):
     assert p.stat().st_size > _SERT_SINIR, f"{rel} artik kucuk — bu karsit-kanit guncellenmeli"
 
 
-# ── training_archive/ — silinen `esp` dalindan kurtarilan egitim arsivi (2026-08-18) ──────────
-# `esp` dali silinmeden once bu 434 dosya (296 MB) production-hardening'e alindi: tek kopyasi
-# versiyonlanmayan yerel bir klasordeydi ve iki dalin ORTAK ATASI YOKTU, yani dal silinince
-# git tarafinda geri getirilemezlerdi. `models_em_kedi/scaler_{X,y}.pkl` uretimdekinden FARKLI
-# ozellik uzayina (10 vs 5) ait ve kaynak veri seti depoda olmadigi icin yeniden fit EDILEMEZ.
-#
-# pre-commit'in 2 MB `check-added-large-files` esigi bu yol icin muaf tutuldu; asagidaki test
-# GERCEK tavani (GitHub'in 100 MiB sert siniri) kilitler ki muafiyet sinirsiz sanilmasin.
-
-_ARSIV = _KOK / "training_archive"
+# ── training_archive/ + eski klasörler — YALNIZ SSD (KU2 · Y364-2 / Y364-4, sahip 01-12) ──────────
+# Eskiden (2026-08-18) `esp` dalından kurtarılan eğitim arşivi depodaydı ve bu bölüm onun depoda KALDIĞINI kilitliyordu. Sahip
+# Y364-4: arşiv YALNIZ SSD'de (ayrı özel depo YOK) — KU2 arşivi (+ `docs/arsiv`, `pemf_vet_landing`, `website`, `data`'nın bayat
+# dosyaları) SSD'ye dosya başına SHA-256 doğrulamasıyla kopyalayıp depodan kaldırdı; geri dönüş git geçmişi + SSD. Kalıcı kanıt
+# depoda: `docs/SSD-ARSIVI-ESKI-Y364.tsv` (yol · bayt · sha256). Y369: hoca EM eğitim dosyaları ARŞİVSİZ silindi — manifestte YOK.
+_MANIFEST = _KOK / "docs" / "SSD-ARSIVI-ESKI-Y364.tsv"
 
 
 def _izlenen_dosyalar(dizin: str) -> list[str]:
@@ -150,56 +145,36 @@ def _izlenen_dosyalar(dizin: str) -> list[str]:
     return [a for a in r.stdout.split(chr(0)) if a]
 
 
-# ⚠️ 4-A inc. 4A-2.11: bu üç kapı `skipif(not _ARSIV.is_dir())` taşıyordu — arşiv `git rm -r` ile SİLİNİNCE üçü de ATLANIYOR,
-# ZORUNLU=1'de bile rc 0 (ölçüldü). Arşiv İZLENEN ağaçtır: index'e bakan iki kapı koşulsuz koşar (silinmişse DÜŞER); diske bakan
-# boyut kapısı `capraz.atla_yoksa(izlenen=True)` (varsayılanda nedenle atlar, ZORUNLU=1'de düşer — D4.04 deseni).
-def test_KRITIK_egitim_arsivi_DEPODA():
-    """`esp` silindikten sonra tek kaynak burasi — arsiv sessizce dusmemeli."""
-    izlenen = _izlenen_dosyalar("training_archive")
-    assert len(izlenen) > 400, (
-        f"training_archive'da yalnizca {len(izlenen)} izlenen dosya var (>400 bekleniyor). "
-        "esp dali SILINDI; bu agac dusrse doktora/TUBITAK egitim artefaktlari geri getirilemez."
+def _manifest() -> list[tuple[str, int, str]]:
+    satirlar = []
+    for s in _MANIFEST.read_text(encoding="utf-8").splitlines():
+        if not s.strip() or s.startswith("#"):
+            continue
+        yol, bayt, ozet = s.split("\t")
+        satirlar.append((yol, int(bayt), ozet))
+    return satirlar
+
+
+def test_KRITIK_egitim_arsivi_YALNIZ_SSD_ve_MANIFESTI_DEPODA():
+    """Y364-4: arşiv depoda DEĞİL (geri eklenirse yine 300 MB blob) ama SSD kopyasının manifesti depoda — makine / SSD kaybında neyin
+    nerede olduğu bilinir. MUTASYON: manifesti silmek / kırpmak ya da arşivi geri eklemek → KIRMIZI."""
+    assert _izlenen_dosyalar("training_archive") == [], "training_archive yeniden depoya girmiş (Y364-4: YALNIZ SSD)"
+    m = _manifest()
+    arsiv = [y for y, _b, _s in m if y.startswith("training_archive/")]
+    assert len(arsiv) >= 250, f"SSD manifestinde yalnız {len(arsiv)} training_archive dosyası (≥ 250 bekleniyor)"
+    for kok in ("docs/arsiv/", "pemf_vet_landing/", "website/", "data/"):
+        assert any(y.startswith(kok) for y, _b, _s in m), f"{kok} SSD manifestinde yok"
+        assert _izlenen_dosyalar(kok.rstrip("/")) == [], f"{kok} yeniden depoya girmiş (Y364-2)"
+    assert all(b > 0 and len(s) == 64 and all(c in "0123456789abcdef" for c in s) for _y, b, s in m), (
+        "bozuk manifest satırı"
     )
-    for kritik in (
-        "training_archive/dr_calisma/models/models_em_kedi/scaler_X.pkl",
-        "training_archive/dr_calisma/models/models_em_kedi/scaler_y.pkl",
-    ):
-        assert kritik in izlenen, f"{kritik} izlenmiyor — yeniden fit EDILEMEZ, kaybi kalicidir"
-        assert (_KOK / kritik).is_file(), f"{kritik} izleniyor ama diskte YOK — calisma agacindan silinmis"
+    assert len({y for y, _b, _s in m}) == len(m), "manifestte yinelenen yol"
 
 
-def test_KRITIK_arsivdeki_hicbir_dosya_gitignore_ile_GIZLENMIYOR():
-    """`git checkout <dal> -- <yol>` gitignore'u ATLAR — dosyalar index'e girer ama gizli kalir.
-
-    Olculdu (2026-08-18): `*.pkl` (satir 186) ve `*.pdf` kurallari 434 dosyanin 65'ini
-    gizliyordu. Index dolu oldugu icin `git check-ignore` de sessizdi (`--no-index` sart).
-    Sonuc: sonraki bir `git add` o dosyalari ATLARDI ve arsiv sessizce eksilirdi.
-    """
-    gizli = [
-        a
-        for a in _izlenen_dosyalar("training_archive")
-        if _gitignore_disliyor_mu(a)  # 4A-2.10: yalnız deponun .gitignore'u (makineye özgü exclude sayılmaz)
-    ]
-    assert not gizli, (
-        f"{len(gizli)} arsiv dosyasi gitignore ile gizleniyor (ornek: {gizli[:3]}). "
-        "`!training_archive/**` negasyonu .gitignore'un EN SONUNDA durmali — git son eslesen "
-        "kurali uygular."
-    )
-
-
-def test_KARSIT_KANIT_arsivde_100MiB_ustu_dosya_YOK():
-    """Muafiyet sinirsiz degil: 100 MiB ustu bir dosya push'u tamamen kirar."""
-    capraz.atla_yoksa("training_archive", izlenen=True)
-    asan = [
-        (a, (_KOK / a).stat().st_size)
-        for a in _izlenen_dosyalar("training_archive")
-        if (_KOK / a).is_file() and (_KOK / a).stat().st_size > _SERT_SINIR
-    ]
-    assert not asan, (
-        "training_archive'da GitHub'in 100 MiB sert sinirini asan dosya var: "
-        + ", ".join(f"{a} ({b / 2**20:.0f} MB)" for a, b in asan)
-        + ". pre-commit muafiyeti 2 MB esigini kaldirdi ama GERCEK tavan bu — Releases'e tasiyin."
-    )
+def test_KRITIK_Y369_EM_egitim_dosyalari_ARSIVSIZ_manifestte_YOK():
+    """Y369 (sahip 01-12): hocanın EM doz modelleri ve eğitim çıktıları ARŞİVSİZ silindi — SSD manifestine girmemeli."""
+    em = [y for y, _b, _s in _manifest() if "em_kedi" in y or "/em_" in y or "_em_" in y.lower()]
+    assert em == [], f"Y369 EM dosyası SSD arşivine alınmış: {em[:5]}"
 
 
 if __name__ == "__main__":

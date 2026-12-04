@@ -366,24 +366,6 @@ def test_eszamanli_ilk_yuklemede_yukleyici_TEK_kez_ikinci_cagri_ayni_nesneyi_ali
 # ─────────────────────────────── _y51_devir_etiketi ───────────────────────────────
 
 
-def test_y51_devir_sozluk_OLMAYAN_yanit_AYNEN_doner():
-    """Servis yanıtı liste → etiket denenmez, aynı nesne döner."""
-    yanit = [{"x": 1}]
-    assert air._y51_devir_etiketi("fantom", yanit, None) is yanit
-
-
-def test_y51_devir_kabin_YAML_okunamazsa_yanit_ETIKETSIZ_doner(monkeypatch):
-    """duty_sum yok + kabin YAML'ı okunamaz (FileNotFoundError) → yanıt değişmeden döner (bilinmiyor ≠ eğitim aralığı dışı)."""
-    from ai_hub.inference_em_fantom import phantom_cv_v3
-
-    def _okunamaz(yol):
-        raise FileNotFoundError("cabin_config_v3.yaml")
-
-    monkeypatch.setattr(phantom_cv_v3, "load_cabin_config", _okunamaz)
-    yanit = {"status": "success", "D": [0.1] * 7}
-    assert air._y51_devir_etiketi("fantom", yanit, None) == {"status": "success", "D": [0.1] * 7}
-
-
 # ─────────────────────────────── AI Pro seans yardımcıları ───────────────────────────────
 
 
@@ -406,44 +388,6 @@ def test_kare_yabanci_seans_OKUNAMAZSA_bastirma_YOK(monkeypatch):
     monkeypatch.setattr(air, "_ai_owner_client", "sahip-1")
     monkeypatch.setattr(api_seans, "_active_session", None)
     assert air._ai_kare_yabanci("baska-istemci") is False
-
-
-def test_kiskac_izi_256_anahtari_asinca_TEMIZLENIR_yeni_iz_yazilir(monkeypatch, caplog):
-    """İz sözlüğü 256'yı aşmış → temizlenir, yalnız yeni (organ 2, 31 cm) anahtarı kalır ve UYARI yazılır."""
-    monkeypatch.setattr(air, "_kiskac_iz_son", {(1, (i, 0, 0)): -1e12 for i in range(300)})
-    with caplog.at_level("WARNING", logger="ai_router"):
-        air._kiskac_izi(2, (310.0, 0.0, 0.0), (300.0, 0.0, 0.0))
-    assert list(air._kiskac_iz_son) == [(2, (31, 0, 0))]
-    assert any("eğitim aralığı (±300 mm) DIŞINDA" in r.getMessage() for r in caplog.records)
-
-
-def test_kiskac_izi_AYNI_hedef_60_sn_icinde_IKINCI_iz_YAZILMAZ_baska_hedef_ve_sure_dolunca_yazilir(monkeypatch, caplog):
-    """İz hız sınırı (organ + cm değeri başına `_KISKAC_IZ_ARALIK_S`'de bir): aynı hedef ikinci kez → iz YOK; başka cm değeri ya da
-    başka organ → iz; süre dolunca aynı hedef yine iz. Y312 (PX): bu dal yalnız ÖNCEKİ dosyaların süreç geneli sözlükte bıraktığı
-    anahtarla koşuyordu (seri sıraya bağlı kapsam — paralel `--cov`da `ai_router` 1 satır eksik kaldı); burada kendi kurulumuyla."""
-    monkeypatch.setattr(air, "_kiskac_iz_son", {})
-
-    def _iz_sayisi(organ, ham_mm):
-        caplog.clear()
-        with caplog.at_level("WARNING", logger="ai_router"):
-            air._kiskac_izi(organ, ham_mm, (300.0, 0.0, 0.0))
-        return sum("eğitim aralığı (±300 mm) DIŞINDA" in r.getMessage() for r in caplog.records)
-
-    assert _iz_sayisi(2, (310.0, 0.0, 0.0)) == 1
-    assert _iz_sayisi(2, (310.0, 0.0, 0.0)) == 0, (
-        "aynı organ + aynı cm değeri süre içinde İKİNCİ kez iz bıraktı (hız sınırı yok)"
-    )
-    assert _iz_sayisi(2, (320.0, 0.0, 0.0)) == 1, "başka cm değeri bastırıldı"
-    assert _iz_sayisi(3, (310.0, 0.0, 0.0)) == 1, "başka organ bastırıldı"
-    air._kiskac_iz_son[(2, (31, 0, 0))] -= air._KISKAC_IZ_ARALIK_S + 1.0
-    assert _iz_sayisi(2, (310.0, 0.0, 0.0)) == 1, "süre dolduktan sonra aynı hedef yine iz bırakmadı"
-
-
-def test_kiskac_izi_BOZUK_organ_kimligi_istisna_YUKSELTMEZ(monkeypatch):
-    """organ_id 'x' (int'e çevrilemez) → iz yazılamaz ama çağırana istisna gitmez; sözlük değişmez."""
-    monkeypatch.setattr(air, "_kiskac_iz_son", {})
-    assert air._kiskac_izi("x", (310.0, 0.0, 0.0), (300.0, 0.0, 0.0)) is None
-    assert air._kiskac_iz_son == {}
 
 
 @pytest.mark.parametrize(

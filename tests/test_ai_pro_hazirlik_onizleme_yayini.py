@@ -50,7 +50,6 @@ def env(monkeypatch):
     air._ai_loop_active = False
     air._ai_hazirlik_active = False
     air._ai_hazirlik_hata = ""
-    monkeypatch.setattr(air, "_get_or_load_kedi", lambda: None)
     monkeypatch.setattr(air, "_get_or_load_catorgan", lambda: None)
     ov = np.full((8, 8, 3), 200, dtype=np.uint8)
     monkeypatch.setattr(air, "_localize_organ", lambda f, o: (True, 10.0, 20.0, 30.0, 0.9, ov, True))

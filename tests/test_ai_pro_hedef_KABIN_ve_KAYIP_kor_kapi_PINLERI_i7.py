@@ -10,7 +10,8 @@ i7 ölçtü: aşağıdaki mutantlar kapı + 68 dosyalık geniş kümede (666 tes
   F-6 teyitsiz hedef-kaybı STOP'unun operatöre bildirimi kapısızdı
   F-7 kabin boyutu doğrulaması (2 eleman / NaN / inf / 0 / negatif) ve sayı-olmayan koordinat (kabin merkezine sürülür)
 Ürün DÜZELTMESİ (aynı commit setinde): F-8 kabin okunamazken operatöre EYLEM söyleyen bildirim (seans başına bir kez);
-F-9 kabin içi ama em_kedi eğitim aralığı DIŞI x ∈ (300, 325] mm bandı kısılınca WARNING izi (Ö.4-Y9: YENİ kıskaç YOK).
+F-9 kabin içi ama em_kedi eğitim aralığı DIŞI x ∈ (300, 325] mm bandı kısılınca WARNING izi (Ö.4-Y9: YENİ kıskaç YOK) — Y369 · 4a
+(sahip 04-12): em_kedi silindi, ±300 kıskacı KALKTI → bant hedefi KISILMADAN döner (sınır = kabin + ODAK).
 GERÇEK `_extract_organ_target` / `ai_pro_hedef.hedef_kabin_disi_nedeni` / `kabin_yari_boyut_mm` ve GERÇEK `/frame`.
 """
 
@@ -119,22 +120,14 @@ def test_KRITIK_i7F7_KABIN_BOYUTU_GECERSIZ_FAIL_CLOSED(monkeypatch, ext, koord_c
 
 
 @pytest.mark.parametrize("x_cm", [30.5, 31.0, 32.5, -31.0, -32.5])
-def test_KRITIK_i7F9_BANT_kabin_ici_egitim_disi_x_kiskaci_IZ_BIRAKIR(x_cm, caplog, monkeypatch):
-    import servers.ai_router as air
-
-    # İz hız sınırlıdır (organ + cm değeri başına 60 sn'de bir); aynı değerleri işleyen önceki testin sınırlayıcı durumu
-    # bu ölçümü bastırmasın (ürün davranışı değil, testler arası sızıntı).
-    monkeypatch.setattr(air, "_kiskac_iz_son", {})
+def test_KRITIK_Y369_BANT_kabin_ici_hedef_KISILMADAN_doner(x_cm, caplog):
+    """Y369 · 4a: eski em_kedi ±300 mm kıskacı kalktı — kabin İÇİNDEKİ (300, 325] mm bant hedefi AYNEN döner, kıskaç izi YOK.
+    MUTASYON: kıskacı geri koymak → konum değişir → KIRMIZI."""
     caplog.set_level(logging.DEBUG)
     sonuc = _hedef((x_cm, 0.0, 0.0))
     assert sonuc[0] is True, "aparat: kabin içi hedef reddedildi"
-    gercek_mm = x_cm * 10.0
-    kisildi = sonuc[1] != gercek_mm
-    assert kisildi, "aparat: bant değeri kısılmadı (em_kedi ±300 kıskacı değişti mi?)"
-    assert _uyari_var(caplog, "kısıl"), (
-        f"x={gercek_mm} mm (kabin İÇİ, eğitim aralığı ±300 DIŞI) SESSİZCE {sonuc[1]} mm'ye kısıldı: WARNING izi yok. "
-        f"Kayıtlar: {[(r.levelname, r.getMessage()[:60]) for r in caplog.records]}"
-    )
+    assert sonuc[1:4] == (x_cm * 10.0, 0.0, 0.0), f"kabin içi hedef değişti: {sonuc[1:4]}"
+    assert not _uyari_var(caplog, "kısıl"), "kaldırılan ±300 kıskacının izi hâlâ yazılıyor"
 
 
 # ── /frame: kabin seans ortasında okunamaz / hedef kabin dışına çıkar / operatöre eylem ────────────────────────────

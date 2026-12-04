@@ -22,8 +22,9 @@ import pytest
 
 
 def _odak_plani_tahminciden(saglayici, konum, hedef_id, doz_mT, istenen_kip="", frek_hz=None, **_k):
-    """ODAK planı yerine testin doz sahtesi: yönlendiricinin SAHTELENMİŞ `_predict_and_drive`'ı varsa o; yoksa sağlayıcının sahte
-    `predictor.predict`'i; ikisi de yoksa her bobin 0,3 (kapı testleri dozun DEĞERİNE bakmaz)."""
+    """ODAK planı yerine testin doz sahtesi: yönlendiricinin SAHTELENMİŞ `_predict_and_drive`'ı varsa o; yoksa testin önbelleğe koyduğu
+    sahte `predictor.predict` (Y369: ürünün EM öngörücüsü silindi — bu yalnız TEST kanıt katı; ek girdiler None); ikisi de yoksa her
+    bobin 0,3 (kapı testleri dozun DEĞERİNE bakmaz). `**_k`: IK1 `amac` / `karsilastir` (yok sayılır)."""
     from servers import ai_pro_hedef
     from servers import ai_router as air
 
@@ -41,9 +42,7 @@ def _odak_plani_tahminciden(saglayici, konum, hedef_id, doz_mT, istenen_kip="", 
             cache = saglayici._onbellek()
             with saglayici._kilit:
                 sinif = int(saglayici._meta.get("secili_organ_id", 1))
-            out = cache["predictor"].predict(
-                x=x, y=y, z=z, organ_id=sinif, achieved_B=saglayici.achieved_B, duty_sum=saglayici.duty_sum
-            )
+            out = cache["predictor"].predict(x=x, y=y, z=z, organ_id=sinif, achieved_B=None, duty_sum=None)
             D = [float(out.get(f"D{i}", 0.0)) for i in range(1, 8)]
             P = [float(out.get(f"P{i}", 0.0)) for i in range(1, 8)]
         except (AttributeError, KeyError):

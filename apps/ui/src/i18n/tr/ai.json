@@ -343,19 +343,17 @@
     "wells": "Kuyular"
   },
   "fantom": {
-    "aciklama": "Sentetik böbrek fantomundan mavi tümör odaklarını tespit eder; 3B konum + PEMF bobin/E-alan tahmini üretir.",
+    "aciklama": "Sentetik böbrek fantomundan mavi tümör odaklarını tespit eder; 3B konum üretir.",
     "analiziBaslat": "Fantom Analizini Başlat",
     "baslik": "Fantom Tümör Analizi",
     "boy": "Fantom boyu (cm)",
     "boyYerTutucu": "halka/işaret yoksa · ör. 10",
-    "hesaplandi": "Her tümör için kanserli ve sağlıklı dokuya düşen elektrik alanı (E) hesaplandı; 7 PEMF bobininin duty ayarı (D1–D7) buna göre üretildi.",
+    "hesaplandi": "Her tümör için 3B konum hesaplandı.",
     "ipucuBaslik": "📸 Fantom fotoğraf ipuçları",
     "ipucuBoy": "• Fantom boyu (cm) yalnız halka ya da kabin işareti görünmüyorsa kullanılır",
     "ipucuHalka": "• <kalin>Yeşil bobin halkasının</kalin> büyük kısmı kadrajda olsun — ölçek ondan gelir",
     "ipucuMavi": "• Mavi tümör noktaları belirgin görünsün; fantom karede en az ~300 px olsun",
     "ipucuUst": "• Fantomu <kalin>tam tepeden</kalin>, net ve iyi aydınlatılmış çekin",
-    "nokta1": "E_kanser yüksekse alan o bölgeye daha odaklıdır.",
-    "nokta2": "D1–D7 çubukları her bobinin sürüş oranını (duty %) gösterir.",
     "nokta3": "3B koordinat: tümör merkezinin ölçek/kabin çerçevesindeki konumu.",
     "odak": {
       "baslik_one": "{{count}} tümör odağı bulundu",
@@ -778,7 +776,7 @@
       "ad": "Böbrek RNA"
     },
     "fantomTumor": {
-      "aciklama": "Fantomda tümör + EM alan tahmini",
+      "aciklama": "Fantomda tümör + 3B konum",
       "ad": "Fantom Tümör"
     },
     "hastalik": {
@@ -794,7 +792,7 @@
       "ad": "Kedi Sesi"
     },
     "petriKuyu": {
-      "aciklama": "Kuyularda kanser + EM alan tahmini",
+      "aciklama": "Kuyularda kanser + 3B konum",
       "ad": "Petri Kuyu"
     },
     "retikulosit": {
@@ -934,7 +932,7 @@
     },
     "a1KoseSecenek": "A1 köşesi {{secenek}}",
     "a1Notu": "A1 köşesi görüntüden okunmaz (laboratuvar maddesi): otomatik = yatay plakada sol-üst, dikeyde sağ-üst. Plaka 180° çevrildiyse karşı köşeyi seçin.",
-    "aciklama": "Petri fotoğrafından kuyucukları tespit eder, her kuyuda kanser sınıflandırması + PEMF bobin/E-alan tahmini üretir.",
+    "aciklama": "Petri fotoğrafından kuyucukları tespit eder, her kuyuda kanser sınıflandırması üretir.",
     "advNotPlaka": "Plaka kipinde kuyucuk yerlerini plakanın geometrisi belirler; tespit güveni ve \"petri değil\" eşikleri bu kipte sonucu değiştirmez (yalnız tekil kipte görünür). Boş bıraktığınız alan varsayılanda kalır.",
     "advNotTekil": "Kuyucuklar bulunamıyorsa ilk deneyeceğiniz iki kol: tespit güvenini düşürmek ve küçültmeyi açmak. Boş bıraktığınız alan varsayılanda kalır.",
     "advNotYalnizPlaka": "Kuyucuk yerlerini plakanın geometrisi belirler. Boş bıraktığınız alan varsayılanda kalır.",
@@ -1024,9 +1022,9 @@
     "sonuc": {
       "baslik_one": "{{count}} kuyu · {{nc}} kanser, {{n_healthy}} sağlıklı",
       "baslik_other": "{{count}} kuyu · {{nc}} kanser, {{n_healthy}} sağlıklı",
-      "kanserSiniflandi_one": "{{count}} kuyuda kanser sınıflandırıldı. Her kuyu için 3B konum, elektrik alanı (E) ve 7 bobinin duty ayarı (D1–D7) aşağıda listelenir.",
-      "kanserSiniflandi_other": "{{count}} kuyuda kanser sınıflandırıldı. Her kuyu için 3B konum, elektrik alanı (E) ve 7 bobinin duty ayarı (D1–D7) aşağıda listelenir.",
-      "kanserYok": "Kuyularda kanser bulgusu sınıflandırılmadı; yine de her kuyu için hesaplanan E-alanı ve bobin ayarı aşağıda."
+      "kanserSiniflandi_one": "{{count}} kuyuda kanser sınıflandırıldı. Her kuyu için 3B konum aşağıda listelenir.",
+      "kanserSiniflandi_other": "{{count}} kuyuda kanser sınıflandırıldı. Her kuyu için 3B konum aşağıda listelenir.",
+      "kanserYok": "Kuyularda kanser bulgusu sınıflandırılmadı."
     },
     "tekilKipNotu": "Görüntüde 24 kuyucuklu plaka değil tekil petri kapları varsa \"Tekil petri kapları\" kipini seçin.",
     "tespitYokMetin": "Plaka kareyi dolduracak şekilde, tam tepeden ve iyi aydınlatılmış çekmeyi deneyin.",
@@ -1158,9 +1156,7 @@
     },
     "kapi": {
       "atlandi": " (koşulsuz: atlandı)",
-      "baglamFantom": "Canlı E göstergesi ve “dozu en çok belirleyen” açıklaması bu sonuçtan kurulmadı — sonuç sürülebilir değil (nedenler aşağıda).",
-      "baglamPetri": "“Dozu en çok belirleyen” açıklaması bu sonuçtan üretilmedi — sonuç sürülebilir değil (nedenler aşağıda).",
-      "esasAlinmaz": "Aşağıdaki D / P / E değerleri bobin sürüşüne ESAS ALINMAZ:",
+      "esasAlinmaz": "Bu sonuç bobin sürüşüne ESAS ALINMAZ:",
       "gecerli": "✔ PEMF girdisi geçerli",
       "gecersiz": "⛔ PEMF girdisi GEÇERSİZ",
       "kosulsuzBaslik": "KOŞULSUZ — doğrulanmamış sonuç; atlanan engeller aşağıda uyarı olarak yazılıdır.",
@@ -1170,7 +1166,6 @@
       "tespitGuvenilirTik": "   ·   ✔ tespit güvenilir"
     },
     "kediSurusKapali": "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Kontrol ekranından elle başlatın.",
-    "konumEgitimDisi": "Konum, modelin eğitim aralığı dışında olabilir — sonuç araştırma amaçlıdır.",
     "kosulsuzEtkin": "KOŞULSUZ kip etkin: engeller atlanıyor, konum doğrulanmamış olabilir.",
     "metrik": {
       "bulundu": "✓ Bulundu",
@@ -1197,8 +1192,6 @@
       "kediWebSeans": "📷 Sunucu kamerasından canlı otonom seans: kedi organ lokalizasyonu → alan hesabı (CST simülasyonu) → 7 bobin."
     },
     "onay": {
-      "alan": "Tahmini alan (göreli, birimsiz): hedefte {{hedef}}",
-      "alanCevre": " · çevrede {{cevre}} (oran {{oran}}×)",
       "altBaslik": "Araştırma amaçlı model tahmini",
       "baslatiliyor": "Başlatılıyor…",
       "baslik": "AI Seans Önerisi",
@@ -1283,10 +1276,7 @@
       "surulenBobin": "Sürülen bobin",
       "surusKapali": "Sürüş kapalı",
       "surusKapaliEtiket": "Sürüş kapalı — onay seansı başlatmaz",
-      "surusKapaliLead": "Parametreleri inceleyebilir ya da gerekçesiyle reddedebilirsiniz; bu ekrandan <kalin>seans başlatılamaz</kalin>.",
-      "xaiBelirleyen": "Dozu en çok belirleyen: {{liste}}",
-      "xaiEgitimDisi": "⚠ Açıklamadaki değer eğitim aralığı dışında ({{liste}}) — açıklama tahmin dışı bölgeye uzanıyor; konumu ve parametreleri doğrulayın.",
-      "xaiOgrenilmemis": "Öğrenilmemiş girdi: {{liste}} — model eğitiminde sabitti, dozu etkilemez; açıklamaya katılmadı."
+      "surusKapaliLead": "Parametreleri inceleyebilir ya da gerekçesiyle reddedebilirsiniz; bu ekrandan <kalin>seans başlatılamaz</kalin>."
     },
     "planDisiBobin": "Bobin {{id}} AI Pro planından çıkarıldı",
     "profil": {
@@ -1347,16 +1337,6 @@
       "sunucuReddetti": "Sunucu isteği reddetti ({{durum}}).",
       "surusKapali": "Sürüş kapalı",
       "yenidenKonumlanamadi": "Yeniden konumlandırılamadı"
-    },
-    "xai": {
-      "dokuTipi": "doku tipi",
-      "egitimDisiEk": " (eğitim aralığı dışı)",
-      "gucButcesi": "güç bütçesi",
-      "hedefAlan": "hedef alan (B)",
-      "konumX": "konum X",
-      "konumY": "konum Y",
-      "konumZ": "konum Z",
-      "organSecimi": "organ seçimi"
     },
     "yenidenKonumla": {
       "dugme": "🎯 Yeniden Konumla",

@@ -3,7 +3,8 @@
 
 guii sertlestirmesi (v1'deki ata -> guii farki, elle ve ACIK uygulandi): D1.100 gecersiz ArUco kesisimi -> konum / doz
 YOK (`konum_hatasi`); D1.E07 piksel kipinde doz yok, fiziksel alan bilinmiyorsa (piksel / ArUco perspektifi) None;
-manuel tiklama (cv2 penceresi, `manual_select`) ALINMADI (headless — plan 3.3); PhantomPredictor guii PAKET yolundan.
+manuel tiklama (cv2 penceresi, `manual_select`) ALINMADI (headless — plan 3.3). Y369 (sahip 04-12): hocanin EM doz modeli
+(PhantomPredictor) projeden SILINDI — hat yalniz CV + koordinat uretir; D / P / E alanlari BOS kalir (eski istemci semasi).
 
 v3: paralaks duzeltmesi, tumor yerlesim referansi (sabit kimlik, dusuk cozunurlukte
 sablon fit, QC), fantom-sabit u/v cercevesi + CST egitim kutusuna PEMF yerlesimi.
@@ -19,7 +20,7 @@ v1 -> v2 (2026-10-02 goruntuleri ile):
 
 Adimlar:
   1. undistort   2. ArUco (varsa)   3. fantom + tumorler (v2)
-  4. olcek/cerceve   5. piksel -> mm   6. PhantomPredictor   7. JSON + 7 panel
+  4. olcek/cerceve   5. piksel -> mm   6. (Y369: doz modeli yok)   7. JSON + 7 panel
 """
 from __future__ import annotations
 import json
@@ -46,10 +47,6 @@ from .ring_calib import detect_ring
 from .layout import Layout, register, fit_template
 from . import render as rd
 
-
-# PhantomPredictor — AI-2: hocanin `..` sys.path hilesi (ve guii v1'deki kopyasi) yerine guii PAKET yolu: modul adi tek,
-# sinif tek (petri v2'de ayni hile PetriPredictor'i iki ayri sinifa boluyordu — olculdu).
-from ..inference_em_fantom import PhantomPredictor
 
 
 def _json_safe(o):
@@ -90,7 +87,7 @@ class RegionPrediction:
     phantom_uv_mm: tuple[float, float] | None = None # fantom-sabit (u=uzun, v=kisa eksen)
     D: list[float] = field(default_factory=list)
     P: list[float] = field(default_factory=list)
-    # D1.E07: doz hesaplanmadıysa (piksel kipi / konum yok) None — 0.0 "hesaplandı, sıfır" diye okunur (Y6).
+    # Y369: EM doz modeli silindi → D / P / E HİÇ hesaplanmaz (boş / None; 0.0 "hesaplandı, sıfır" diye okunurdu — Y6).
     E_healthy: float | None = None
     E_cancer: float | None = None
     E_avg: float | None = None
@@ -183,18 +180,6 @@ class PhantomCvPipeline:
         self._approx_intrinsics = False
         if self.cfg.has_intrinsics():
             self.intrinsics = CameraIntrinsics.from_npz(str(self.cfg.intrinsics_path()))
-        self._predictor: PhantomPredictor | None = None
-
-    @property
-    def predictor(self) -> PhantomPredictor:
-        if self._predictor is None:
-            try:                        # CUDA saglayici yoksa CPU'ya duser; gurultulu logu kapat
-                import onnxruntime as ort
-                ort.set_default_logger_severity(4)
-            except Exception:
-                pass
-            self._predictor = PhantomPredictor()
-        return self._predictor
 
     def _ensure_intrinsics(self, image_bgr: np.ndarray) -> None:
         if self.intrinsics is not None:
@@ -215,9 +200,7 @@ class PhantomCvPipeline:
         self._approx_intrinsics = True
 
     # ------------------------------------------------------------------ ana
-    def process_image(self, image_bgr: np.ndarray, *, image_name: str = "",
-                      achieved_B: float | None = None,
-                      duty_sum: float | None = None) -> tuple[PipelineResult, dict]:
+    def process_image(self, image_bgr: np.ndarray, *, image_name: str = "") -> tuple[PipelineResult, dict]:
         t0 = time.perf_counter()
         result = PipelineResult(timestamp=time.time(), cabin_id=self.cfg.cabin_id,
                                 image_name=image_name)
@@ -584,15 +567,11 @@ class PhantomCvPipeline:
                 return (float(v[0]), float(v[1]), float(v[2])), (fx, fy)
             return (fx, fy, 0.0), (fx, fy)
 
-        # 5-6) mm + PhantomPredictor
+        # 5-6) mm (Y369: doz modeli yok)
         t1 = time.perf_counter()
-        B = self.cfg.phantom.achieved_B if achieved_B is None else achieved_B
-        duty = self.cfg.phantom.duty_sum if duty_sum is None else duty_sum
 
-        # ⚠️ D1.E07 (İG-5.76): PİKSEL kipinde (ölçek yok) koordinat piksel farkıdır — doz modeline mm diye verilmez
-        # (ölçüldü: x=9,32 "mm" → eğitim dağılımının +6,8σ dışı) ve alan mm² sayılmaz. ArUco kipinde perspektif alanı
-        # hesaplanmaz (mm_per_px 0) → alan None (eskiden 0.0 "ölçüldü, sıfır").
-        _doz_hesaplanir = result.method != "pixel"
+        # ⚠️ D1.E07 (İG-5.76): PİKSEL kipinde (ölçek yok) koordinat piksel farkıdır — alan mm² sayılmaz. ArUco kipinde
+        # perspektif alanı hesaplanmaz (mm_per_px 0) → alan None (eskiden 0.0 "ölçüldü, sıfır").
         _olcekli_alan = result.method in ("phantom_length", "phantom_layout") and bool(result.mm_per_px)
         _duzlem_alan = kd is not None and kd.gecerli
 
@@ -630,13 +609,6 @@ class PhantomCvPipeline:
                 frame_mm=(tuple(round(v, 3) + 0.0 for v in fr) if fr else None),
                 phantom_uv_mm=(tuple(round(v, 3) + 0.0 for v in uvv) if uvv is not None else None),
                 konum_hatasi=konum_hatasi)
-            if _doz_hesaplanir and xyz is not None and r.organ_id in (0, 1):
-                pr = self.predictor.predict(x=xyz[0], y=xyz[1], z=xyz[2],
-                                            organ_id=r.organ_id, achieved_B=B, duty_sum=duty)
-                rp.D = [pr[f"D{i}"] for i in range(1, 8)]
-                rp.P = [pr[f"P{i}"] for i in range(1, 8)]
-                rp.E_healthy, rp.E_cancer = pr["result_E_healthy"], pr["result_E_cancer"]
-                rp.E_avg = pr["result_E_avg"]
             return rp
 
         ids = id_map or [f"T{i}" for i in range(1, len(tumors) + 1)]

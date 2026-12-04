@@ -148,69 +148,7 @@ def test_KRITIK_D176a_achieved_B_YALNIZ_alani_OLCULEN_bobinlerden(o):
     )
 
 
-def test_KRITIK_D176a_alan_HIC_olculmuyorsa_E_HESAPLANMAZ(o, monkeypatch):
-    _baglam(o.ef)
-    cagri = []
-    monkeypatch.setattr(o.ef, "_predictor", lambda model=None: _SahteVekil(cagri))
-    v = o.ef.compute([{"running": True, "magneticMt": 0.0, "dutyCycle": 30, "measuredFields": []}])
-    assert v is not None and v["cancer"] is None and v["healthy"] is None, v
-    assert cagri == [], "ölçülmeyen alanla vekil model çağrıldı (0.0 'ölçüldü' sayıldı)"
-    # Ayırt edici etki (katman maskesi: B=0,0 eğitim aralığı dışı olduğundan E yine '—' olurdu): B ÖLÇÜLMEDİ — arayüz
-    # "B=0,00 mT" (ölçüldü, sıfır) değil "alan ölçülmüyor" demeli.
-    assert v["achievedB_T"] is None and v.get("bOlculmuyor") is True and not v.get("egitimAraligiDisi"), v
-
-
 # ── İG-5.83: eğitim B aralığı dışında E '—' ───────────────────────────────────────────────────────────────────────────
-
-
-class _SahteVekil:
-    def __init__(self, kayit):
-        self.kayit = kayit
-
-    def predict(self, x, y, z, organ_id, achieved_B, duty_sum):
-        self.kayit.append(achieved_B)
-        return {"result_E_healthy": 0.021, "result_E_cancer": 0.055, "result_E_avg": 0.038}
-
-
-@pytest.mark.parametrize("b_mt", [0.0, 0.5, 2.0, 24.6])
-def test_KRITIK_IG583_egitim_B_araligi_DISINDA_E_GOSTERILMEZ(o, monkeypatch, b_mt):
-    _baglam(o.ef)
-    cagri = []
-    monkeypatch.setattr(o.ef, "_predictor", lambda model=None: _SahteVekil(cagri))
-    v = o.ef.compute([{"running": True, "magneticMt": b_mt, "dutyCycle": 30, "measuredFields": ["magneticMt"]}])
-    assert v is not None, "aparat: compute None döndü"
-    assert v["cancer"] is None and v["healthy"] is None and v["avg"] is None, (
-        f"B={b_mt} mT eğitim aralığı dışında ama E sayı olarak üretildi: {v}"
-    )
-    assert v.get("egitimAraligiDisi") is True, v
-    assert v["achievedB_T"] == pytest.approx(b_mt / 1000.0), "B şeffaflık alanı korunmalı"
-
-
-def test_KARSIT_IG583_egitim_araliginda_E_URETILIR(o, monkeypatch):
-    _baglam(o.ef)
-    cagri = []
-    monkeypatch.setattr(o.ef, "_predictor", lambda model=None: _SahteVekil(cagri))
-    v = o.ef.compute([{"running": True, "magneticMt": 1.0, "dutyCycle": 30, "measuredFields": ["magneticMt"]}])
-    assert v["cancer"] == pytest.approx(0.055) and v["healthy"] == pytest.approx(0.021), v
-    assert not v.get("egitimAraligiDisi"), v
-
-
-@pytest.mark.parametrize(
-    "model, sutun_mod",
-    [
-        ("fantom", "ai_hub.inference_em_fantom.inference_em_fantom"),
-        ("petri", "ai_hub.inference_em_petri.inference_em_petri"),
-    ],
-)
-def test_KRITIK_IG583_aralik_MODELIN_referans_orneklemiNDEN_okunur(model, sutun_mod):
-    """Aralık sabit değil: modelin XAI referans örnekleminin `achieved_B` sütunu (yeniden eğitimde kendiliğinden güncellenir)."""
-    import importlib
-
-    from servers import efield_live as ef
-
-    bg = importlib.import_module(sutun_mod).xai_ref_stats()["background"]
-    alt, ust = ef.egitim_b_araligi_T(model)
-    assert (alt, ust) == (pytest.approx(float(bg[:, 4].min())), pytest.approx(float(bg[:, 4].max())))
 
 
 # ── D1.76 c / B-1.26: seans alan kaydının son/zirve değeri seansa aittir ──────────────────────────────────────────────

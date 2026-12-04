@@ -204,7 +204,7 @@ def plaka_hatti(boru_hatti):
     from ai_hub.inference_petri_dish.petri_cv_v2 import PetriCvPipeline
 
     h = PetriCvPipeline(boru_hatti.cfg, yolo_model_path=_MODEL, yolo_device="cpu")
-    h.yolo, h._predictor = boru_hatti.yolo, boru_hatti._predictor
+    h.yolo = boru_hatti.yolo
     return h
 
 

@@ -46,7 +46,6 @@ def kedi(monkeypatch):
     monkeypatch.setattr(air, "_get_or_load_catorgan", lambda: _Clf())
     monkeypatch.setattr(air, "_ai_hedef_modeli", "kedi")
     monkeypatch.setattr(air, "_predict_and_drive", lambda x, y, z, oid: ([0.5] * 7, [0.0] * 7, 0.01))
-    monkeypatch.setattr(aph.KediSaglayici, "xai_sensitivity", lambda self, *a, **k: None)
     monkeypatch.setattr(ai_approval, "_store", {})
     monkeypatch.setattr(air, "_ai_organ_cache", dict(air._ai_organ_cache))
     sag = aph.saglayici_al("kedi")

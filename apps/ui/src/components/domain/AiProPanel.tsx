@@ -3,13 +3,13 @@
  * AiProPanel — AI Pro kapalı-döngü kontrol yüzeyi (Kontrol sekmesi).
  * ================================================================
  * Girdi = KEDİ ORGAN LOKALİZASYONU (cat_organ: YOLOseg+DLC+RTMPose+PnP ile seçili organın
- * 3B konumu) → em_kedi (KediPredictor) → bobin 1-7 PER-COIL AI duty/phase (D1-D7 / P1-P7,
+ * 3B konumu) → ODAK planı (Y369: hocanın em_kedi'si silindi) → bobin 1-7 PER-COIL AI duty/phase (D1-D7 / P1-P7,
  * P bobin-1 referanslı). Bobin 8 KAPALI → 7 bobin. (El takibi TAMAMEN SÖKÜLDÜ.)
  *
  * Web   (Platform.OS === "web"): sunucu kamerası (backend VideoCapture(0)).
  *   Canlı veri: WebSocket 'ai_vision' (LiveDataContext.aiVisionData).
  * Mobil (iOS/Android): telefon kamerası kareleri → POST /ai/ai_pro/frame
- *   (backend aynı organ-lokalizasyon + em_kedi + donanım sürüşünü çalıştırır) → tablo/metrikler
+ *   (backend aynı organ-lokalizasyon + ODAK + donanım sürüşünü çalıştırır) → tablo/metrikler
  *   HTTP yanıtından gelir. cat_organ ağır → backend periyodik lokalize + cache.
  *
  * Kontrol: /api/ai/pro/start | stop | organ | calibrate(=yeniden-konumla) | status
@@ -273,8 +273,6 @@ interface AiProStatus {
   kapiUyari?: string;
   /** Seçili hedefin adı ("Tümör 1", "Kuyu 3 · Kanserli"). */
   targetLabel?: string;
-  /** Konum modelin eğitim aralığı dışında mı (onay ekranı uyarısı). */
-  ood?: boolean;
   /** Kadrajda aranan öznenin adı ("fantom", "petri plakası"). */
   subjectLabel?: string;
   /** Özne kadrajda mı (kedi hattındaki `catDetected`in model-bağımsız adı). */
@@ -408,7 +406,7 @@ export function AiProPanel({
    * sebebi peşinen yazılır (kör "öneri gelmiyor" bekleyişi yerine).
    */
   const arastirmaMobilKapali = arastirmaKipi && !IS_WEB;
-  /** Kare üstü hedef adayları + kalibrasyon/ood alanları (status poll ve WS aynı kaynağı besler). */
+  /** Kare üstü hedef adayları + kalibrasyon alanları (status poll ve WS aynı kaynağı besler). */
   const [hedefler, setHedefler] = useState<HedefAdayi[]>([]);
   const [yontem, setYontem] = useState("");
   const [kapiEylem, setKapiEylem] = useState(""); // KD-3a: status poll'un `kapiEylem`i
@@ -416,7 +414,6 @@ export function AiProPanel({
   /** AP-B6: son kapı nedeni (fiziksel ya da değil) — 120 sn zaman aşımı iletisi NEDENİ söyler (zamanlayıcı kapanışı için ref). */
   const sonKapiNedeniRef = useRef("");
   const [hedefEtiket, setHedefEtiket] = useState("");
-  const [ood, setOod] = useState(false);
   /** T3 · Y189: backend'in ETKİN kipi (rozet bunu gösterir — panelin seçimi değil, sürülen kip). */
   const [sunucuKosulsuz, setSunucuKosulsuz] = useState(false);
   const [ozneVar, setOzneVar] = useState(false);
@@ -642,7 +639,6 @@ export function AiProPanel({
       setKapiUyari(typeof st.kapiUyari === "string" ? st.kapiUyari : "");
       if (st.kapiEylem || st.kapiUyari) sonKapiNedeniRef.current = String(st.kapiEylem || st.kapiUyari);
       setHedefEtiket(typeof st.targetLabel === "string" ? st.targetLabel : "");
-      setOod(Boolean(st.ood));
       setSunucuKosulsuz(st.kosulsuz === true);  // T3 · Y189
       setOzneVar(Boolean(st.subjectDetected ?? st.catDetected));
       setArastirmaAcik(typeof st.arastirmaAiProAcik === "boolean" ? st.arastirmaAiProAcik : null);
@@ -1612,11 +1608,6 @@ export function AiProPanel({
             localized={detected}
             kapiEylem={kapiEylemAktif}
           />
-          {ood ? (
-            <Text style={styles.note}>
-              {t("ai.pro.konumEgitimDisi")}
-            </Text>
-          ) : null}
           <HedefListesi
             hedefler={hedefAdaylari}
             seciliId={organId}

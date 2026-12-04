@@ -89,9 +89,7 @@ def test_KRITIK_T9_TUM_PETRI_onerisi_MUHUR_hedefi_BUTUN_PLAKA_tek_kuyu_DEGIL(o, 
     assert sp["target_label"] == "Tüm petri", f"TÜM PETRİ mührü tek kuyunun etiketini taşıyor: {sp['target_label']!r}"
     assert sp["organ_id"] == 0, f"TÜM PETRİ döngüsü tek kuyunun kimliğine bağlandı: {sp['organ_id']}"
     assert not me.get("otomatik_secim"), "TÜM PETRİ penceresi 'yalnız bu kuyu sürülür' diyecek (otomatik seçim işareti)"
-    assert sp["e_cancer"] is None and sp["e_healthy"] is None, (
-        "tek kuyunun E değeri bütün plakanın onay ekranına taşındı"
-    )
+    assert "e_cancer" not in sp and "e_healthy" not in sp, "Y369: silinen EM E alanları mühürde"
     assert sp["odak"]["kip"] == "TUM_PETRI" and planlar[-1] == {
         "hedef_id": 0,
         "etiket": "Tüm petri",

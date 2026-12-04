@@ -84,11 +84,7 @@ extend-exclude = [
     "dema-terapi-simülatörü", "web_static", "website", "templates",
     "frontend", "mobile", "bin", "data", "firmware", "lattekurulum",
     "__pycache__", ".pytest_cache",
-    # DONMUŞ ARŞİV — silinen `esp` dalından kurtarılan doktora/TÜBİTAK eğitim kodu.
-    # Değeri SADAKATİ: yayınlanmış sonuçları üreten kodun birebir hâli. Lint/format
-    # düzeltmesi burada iyileştirme değil KAYIPTIR (ilk geçişte 316 düzeltme + 49 dosya
-    # yeniden biçimlendirme ölçüldü).
-    "training_archive",
+    # (KU2 · Y364-4: eski DONMUŞ ARŞİV `training_archive` depodan kaldırıldı — YALNIZ SSD.)
 ]
 
 [tool.ruff.lint]

@@ -244,6 +244,27 @@ it("KRİTİK: model paketi eksikse kart PASİF ve sebebi yazılı", async () => 
   expect(govde("/ai/pro/hazirlik/baslat")).toBeUndefined();   // seçilemedi → başlatılamaz
 });
 
+it("KRİTİK Y369: envanterde em_* YOK (doz modelleri silindi) — fantom ağırlık istemez (hazır), petri YALNIZ petri_yolo ister", async () => {
+  // Yeni backend envanteri: em_kedi / em_fantom / em_petri hiç gelmez.
+  mockEnvanter = { moduller: [{ modul: "petri_yolo", hazir: true }, { modul: "cat_organ", hazir: true }] };
+  let u = ciz();
+  await act(async () => {});
+  await bekle(u);
+  expect(u.getAllByText("Model kurulu ✓")).toHaveLength(2);
+  expect(u.queryByText(/Araştırma model paketi bu cihazda kurulu değil/)).toBeNull();
+  expect(u.getByLabelText(/Fantom Tümör/).props.accessibilityState?.disabled).toBe(false);
+  expect(u.getByLabelText(/Petri Kuyu/).props.accessibilityState?.disabled).toBe(false);
+  u.unmount();
+  // Boş envanter: fantom (klasik CV) yine hazır; petri kuyucuk tespiti ağırlığı eksik → pasif.
+  mockEnvanter = { moduller: [] };
+  u = ciz();
+  await act(async () => {});
+  await bekle(u);
+  expect(u.getAllByText("Model kurulu ✓")).toHaveLength(1);
+  expect(u.getByLabelText(/Fantom Tümör/).props.accessibilityState?.disabled).toBe(false);
+  expect(u.getByLabelText(/Petri Kuyu/).props.accessibilityState?.disabled).toBe(true);
+});
+
 it("KRİTİK: seans sürerken model DEĞİŞTİRİLEMEZ (kart kilitli + sebep)", async () => {
   mockDurum = { active: true, localized: true, model: "fantom", method: "aruco_pnp" };
   const u = ciz();

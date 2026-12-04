@@ -80,4 +80,3 @@ export const Close = ({ className }: P) => (
 )
 
 export const ICONS = { wifi: Wifi, database: Database, refresh: Refresh, brain: Brain, shield: Shield, monitor: Monitor }
-export type IconName = keyof typeof ICONS

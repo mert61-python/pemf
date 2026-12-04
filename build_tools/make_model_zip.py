@@ -66,12 +66,8 @@ PROFILLER: dict[str, tuple[str, ...]] = {
     # alındı (home ile AYNI gerekçe — içerik elle/yazısızdı, v1.8.0'a pinliydi) + XAI PT
     # ikizleri eklendi. Sıra ve mevcut girdiler BİREBİR korunmuştur.
     "vet": (
-        "ai_hub/em_kedi/BiLSTM_XXL_Raw.onnx",
-        "ai_hub/em_kedi/scaler_extra.pkl",
-        "ai_hub/em_kedi/scaler_X.pkl",
-        "ai_hub/em_kedi/scaler_y.pkl",
-        # em_kedi_legacy (ResNet_kedi_v2, ~47 MB) ÇIKARILDI — sahip 28-11 (istem 61 DK [SAHİBE] b): hiçbir kod okumuyor;
-        # arşivde (release_assets) kalır, pakete girmez → aşağıdaki PAKET_DISI.
+        # Y369 (sahip 01-12 / 04-12): hocanın EM doz modelleri (em_kedi, em_kedi_legacy) ÇIKARILDI — ürün kodu okumuyor; sahaya
+        # bir SONRAKİ model paketiyle (EM'siz uygulama ÖNCE, EM'siz paket SONRA). Diskteki kopyalar → aşağıdaki PAKET_DISI (Y369).
         "ai_hub/cat_thermal/GhostNetV2.onnx",
         # XAI Faz 2: termal Grad-CAM PT ikizi. (xai_ref_stats.npz'ler BİLEREK YOK:
         # modül dizinlerinde commit'li → app katmanıyla/EXE-gömülü giderler.)
@@ -137,21 +133,8 @@ PROFILLER: dict[str, tuple[str, ...]] = {
         # FAZ 4.5 COZUMU (2026-08-26): iki buyuk PT artik `PARCALAR['research-2']`
         # ile AYRI zip'te gider (launcher 1.9.39 model_parts destegi); eski
         # launcher'larda davranis degismez (PT'siz research, zarif dusus).
-        "ai_hub/inference_em_petri/BaggingRegressor.onnx",
-        "ai_hub/em_petri/PetriNet_v3.onnx",
-        "ai_hub/em_petri/scaler_D_petri_v3.pkl",
-        "ai_hub/em_petri/scaler_extra_petri_v3.pkl",
-        "ai_hub/em_petri/scaler_E_petri_v3.pkl",
-        "ai_hub/em_petri/scaler_X_petri_v3.pkl",
-        "ai_hub/em_phantom/PhantomNet_v3.onnx",
-        "ai_hub/em_phantom/scaler_D_phantom_v3.pkl",
-        "ai_hub/em_phantom/scaler_extra_phantom_v3.pkl",
-        "ai_hub/em_phantom/scaler_E_phantom_v3.pkl",
-        "ai_hub/em_phantom/scaler_X_phantom_v3.pkl",
-        "ai_hub/inference_em_fantom/BiLSTM_XXL_Raw.onnx",
-        "ai_hub/inference_em_fantom/scaler_extra.pkl",
-        "ai_hub/inference_em_fantom/scaler_X.pkl",
-        "ai_hub/inference_em_fantom/scaler_y.pkl",
+        # Y369 (sahip 01-12 / 04-12): hocanın EM doz modelleri (inference_em_petri, em_petri, em_phantom, inference_em_fantom)
+        # ÇIKARILDI — ürün kodu okumuyor; sahaya bir SONRAKİ model paketiyle. Diskteki kopyalar → aşağıdaki PAKET_DISI (Y369).
         "ai_hub/inference_human_kidney_ct/yolov8s.onnx",
         # ai_hub/petri_dish/yolo11m-seg.onnx ÇIKARILDI — sahip 28-11 (istem 61 DK [SAHİBE] a): alttaki inference_petri_dish
         # ikiziyle BAYT BAYT aynı (~85,5 MB); kod yalnız ikizi okur → PAKET_DISI.
@@ -241,16 +224,47 @@ PARCALAR: dict[str, tuple[str, ...]] = {
 # güncellemesinde siler. Kapılar: D427 (her ağırlık bir pakete düşer — bunlar gerekçeli hariç) ·
 # `tests/test_DK_paket_disi_ARSIV_ve_IKIZ_modeller.py` (pakette YOK · arşiv kaydında VAR · ürün kodu OKUMAZ · ikizi pakette ve
 # bayt aynı).
-_ARSIV_KEDI = "ARSIV: eski kedi EM modeli ResNet_kedi_v2 (yerine em_kedi BiLSTM); hicbir kod okumuyor"
+# Y369 (sahip 01-12 / 04-12): hocanın EM doz modelleri projeden SİLİNİR (ARŞİVSİZ). Kod + paket tarifi KU2'de çıktı; diskteki
+# kopyalar (`release_assets`, CI model paketi) KU2b'de / CI paketi EM'siz yeniden üretilince kalkar — o güne dek D427 kapısı onları
+# "pakete düşmeyen ağırlık" saymasın diye burada GEREKÇELİ durur; dosyalar kalkınca bu blok ve manifest satırları da silinir.
+_Y369 = "Y369: hoca EM doz modeli SILINDI (sahip 04-12) — urun kodu okumuyor; KU2b'de diskten kalkar"
+_Y369_VET = (
+    "ai_hub/em_kedi/BiLSTM_XXL_Raw.onnx",
+    "ai_hub/em_kedi/scaler_X.pkl",
+    "ai_hub/em_kedi/scaler_extra.pkl",
+    "ai_hub/em_kedi/scaler_y.pkl",
+    "ai_hub/em_kedi_legacy/ResNet_kedi_v2.onnx",
+    "ai_hub/em_kedi_legacy/scaler_X_kedi_v2.pkl",
+    "ai_hub/em_kedi_legacy/scaler_extra_kedi.pkl",
+    "ai_hub/em_kedi_legacy/scaler_y_kedi_v2.pkl",
+)
+_Y369_RESEARCH = (
+    "ai_hub/em_petri/PetriNet_v3.onnx",
+    "ai_hub/em_petri/scaler_D_petri_v3.pkl",
+    "ai_hub/em_petri/scaler_E_petri_v3.pkl",
+    "ai_hub/em_petri/scaler_X_petri_v3.pkl",
+    "ai_hub/em_petri/scaler_extra_petri_v3.pkl",
+    "ai_hub/em_phantom/PhantomNet_v3.onnx",
+    "ai_hub/em_phantom/scaler_D_phantom_v3.pkl",
+    "ai_hub/em_phantom/scaler_E_phantom_v3.pkl",
+    "ai_hub/em_phantom/scaler_X_phantom_v3.pkl",
+    "ai_hub/em_phantom/scaler_extra_phantom_v3.pkl",
+    "ai_hub/inference_em_fantom/BiLSTM_XXL_Raw.onnx",
+    "ai_hub/inference_em_fantom/scaler_X.pkl",
+    "ai_hub/inference_em_fantom/scaler_extra.pkl",
+    "ai_hub/inference_em_fantom/scaler_y.pkl",
+    "ai_hub/inference_em_petri/BaggingRegressor.onnx",
+    "ai_hub/inference_em_petri/scaler_X.pkl",
+    "ai_hub/inference_em_petri/scaler_extra.pkl",
+    "ai_hub/inference_em_petri/scaler_y.pkl",
+)
 PAKET_DISI: dict[str, tuple[str, str]] = {
     "ai_hub/petri_dish/yolo11m-seg.onnx": (
         "research",
         "IKIZ: ai_hub/inference_petri_dish/yolo11m-seg.onnx ile bayt bayt ayni; kod yalniz ikizi okur",
     ),
-    "ai_hub/em_kedi_legacy/ResNet_kedi_v2.onnx": ("vet", _ARSIV_KEDI),
-    "ai_hub/em_kedi_legacy/scaler_extra_kedi.pkl": ("vet", _ARSIV_KEDI),
-    "ai_hub/em_kedi_legacy/scaler_X_kedi_v2.pkl": ("vet", _ARSIV_KEDI),
-    "ai_hub/em_kedi_legacy/scaler_y_kedi_v2.pkl": ("vet", _ARSIV_KEDI),
+    **{yol: ("vet", _Y369) for yol in _Y369_VET},
+    **{yol: ("research", _Y369) for yol in _Y369_RESEARCH},
 }
 #: PAKET_DISI ikizleri: paket dışı yol → paketteki BAYT AYNI ikizi (kapı manifest sha'larını karşılaştırır).
 PAKET_DISI_IKIZ: dict[str, str] = {

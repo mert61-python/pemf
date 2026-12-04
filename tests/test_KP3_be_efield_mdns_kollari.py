@@ -27,56 +27,6 @@ class _Dur(BaseException):
     """Sonsuz döngüyü ilk turdan sonra kesmek için (Exception DEĞİL — döngünün `except Exception`ı yakalamaz)."""
 
 
-def test_egitim_araligi_okunamazsa_none_ve_onbellege_alinir(monkeypatch, caplog):
-    sayac = {"n": 0}
-
-    def _patla():
-        sayac["n"] += 1
-        raise KeyError("background")
-
-    sahte = types.SimpleNamespace(xai_ref_stats=_patla)
-    import ai_hub.inference_em_fantom as paket
-
-    monkeypatch.setattr(paket, "inference_em_fantom", sahte, raising=False)
-    monkeypatch.setitem(sys.modules, "ai_hub.inference_em_fantom.inference_em_fantom", sahte)
-    monkeypatch.setattr(el, "_aralik", {})
-    with caplog.at_level(logging.WARNING, logger=el.logger.name):
-        assert el.egitim_b_araligi_T("fantom") is None
-        assert el.egitim_b_araligi_T("fantom") is None
-    assert sayac["n"] == 1, "okunamayan aralık her çağrıda yeniden denendi"
-    assert any("eğitim B aralığı okunamadı" in r.getMessage() for r in caplog.records)
-
-
-def test_aralik_bilinmiyorsa_e_hesaplanmaz_vekil_yok_ya_da_patlarsa_none(monkeypatch):
-    monkeypatch.setattr(el, "get_context", lambda: {"model": "fantom", "x": 0, "y": 0, "z": 0, "organ_id": 1})
-    monkeypatch.setattr(el, "telemetry_inputs", lambda coils: (0.004, 0.5, 2))
-    monkeypatch.setattr(el, "egitim_b_araligi_T", lambda model=None: None)
-    d = el.compute([{"id": 1}])
-    assert d["egitimAraligiBilinmiyor"] is True and d["healthy"] is None
-    monkeypatch.setattr(el, "egitim_b_araligi_T", lambda model=None: (0.0, 1.0))
-    monkeypatch.setattr(el, "_predictor", lambda model=None: None)
-    assert el.compute([{"id": 1}]) is None
-
-    class _Patlayan:
-        def predict(self, *a):
-            raise RuntimeError("onnx oturumu kapandı")
-
-    monkeypatch.setattr(el, "_predictor", lambda model=None: _Patlayan())
-    assert el.compute([{"id": 1}]) is None
-
-
-def test_vekil_yuklenemezse_neden_saklanir(monkeypatch, caplog):
-    monkeypatch.setattr(el, "_pred", {})
-    monkeypatch.setattr(el, "_pred_neden", {})
-    monkeypatch.setitem(sys.modules, "ai_hub.inference_em_petri.inference_em_petri", None)
-    with caplog.at_level(logging.WARNING, logger=el.logger.name):
-        assert el._predictor("petri") is None
-    assert el.vekil_yuklenemedi_nedeni("Petri ") == "hata"  # depo paketi (ai_hub) kırık = "hata", ağırlık yok DEĞİL
-    assert el.vekil_yuklenemedi_nedeni("fantom") is None
-    assert el._pred["petri"] is False, "başarısız yükleme önbelleğe alınmadı (her tikte yeniden denenir)"
-    assert any("vekil modeli yüklenemedi (hata)" in r.getMessage() for r in caplog.records)
-
-
 def test_dongu_hatasi_donguyu_dusurmez(monkeypatch, caplog):
     yakalanan: dict = {}
 

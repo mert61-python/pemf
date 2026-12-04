@@ -70,10 +70,6 @@ def olc() -> dict:
         "eksik": ckd.predict_one(G.CKD_EKSIK),
     }
 
-    for ad in sorted(Y.EM_TAHMINCILER):
-        p = Y.em_tahminci(ad)
-        sonuc[ad] = {"orta": p.predict(**G.EM_ORTA), "kose": p.predict(**G.EM_KOSE)}
-
     import pandas as pd
 
     df = pd.read_csv(KOK / G.RNA_CSV, index_col=0)

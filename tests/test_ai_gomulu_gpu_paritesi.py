@@ -71,12 +71,12 @@ BILINEN_KAYIP = {
     "infer_thermal": {"image_base64", "image_w", "image_h"},  # B-5.8 "termal görseli": GPU termal panelinde görsel yok
     "infer_landmark": {"hw_status", "hw_params"},  # B-5.8 landmark auto_adjust/hw_status (A-19 ile birlikte)
     "infer_kidney_disease": {"filled_fields", "imputed_fields", "low_evidence", "total_fields"},  # B-5.8 CKD şeffaflık
-    "infer_em_fantom": {"*_y51_duty_etiketi"},  # Y51 "eğitim aralığı dışı" etiketi GPU profilinde yok
-    "infer_em_petri": {"*_y51_duty_etiketi"},  # Y51 aynı
+    # Y369 (sahip 04-12): em_fantom / em_petri Y51 etiketi EM doz modeliyle birlikte silindi → o kayıp kapandı.
 }
 
 #: GPU yanıtını AYNEN geçirmeyen, içinde TÜKETEN çağıranlar (AI Pro). Yeni bir iç tüketici buraya bilinçli eklenir.
-IC_TUKETICILER = {"_localize_organ_gpu": "infer_cat_organ", "_predict_and_drive_gpu": "infer_em_kedi"}
+#: Y369: `_predict_and_drive_gpu` → `infer_em_kedi` (em_kedi sürüşü) silindi.
+IC_TUKETICILER = {"_localize_organ_gpu": "infer_cat_organ"}
 
 _DELEGE_CAGRILARI = {"_kapili_devret", "delegate_infer", "delegate_json", "delegate_infer_sync", "delegate_json_sync"}
 
@@ -366,7 +366,8 @@ def test_KRITIK_delegasyon_kumesi_ESLEMEYLE_TAM():
     """
     gpu = _gpu_infer_uclari()
     dl = _delegasyonlar()
-    assert len(dl) >= 16, f"kurulum: {len(dl)} devretme çağrısı bulundu (HEAD 5bc99be1: 16) — çıpa kaymış olabilir"
+    # Y369: em_kedi sürüş devri (`delegate_json_sync`) silindi → 16 − 1 = 15
+    assert len(dl) >= 15, f"kurulum: {len(dl)} devretme çağrısı bulundu (Y369 sonrası: 15) — çıpa kaymış olabilir"
     bos = sorted(k for k, v in UC_ESLEMESI.items() if v is None)
     assert not bos, f"eşlemede GPU karşılığı None olan uç(lar): {bos} -> kapı onları ÖLÇMÜYOR (İG-5.50 yanlış öncül)"
     devredilen = {ad for _, ad in dl}
@@ -425,8 +426,7 @@ def test_KRITIK_alan_paritesi_HER_gecis_delegasyonunda():
 def test_KRITIK_ic_tuketici_okudugu_alanlar_GPU_yanitinda():
     """`_localize_organ_gpu` GPU cat_organ yanıtından SABİT adla okuduğu her alanı orada bulmalı (yoksa `.get` None → sessiz
     "organ yok"). MUTASYON: GPU `infer_cat_organ`dan `pose_type` / `kabin_uyarisi` silmek → KIRMIZI.
-    ⚠️ DÜRÜST SINIR: `_predict_and_drive_gpu` `D{i}`/`P{i}`/`result_E`yi GPU'nun OPAK `**out` yayılımından okur (model çıktısı);
-    alan adları AST'den doğrulanamaz — davranış kapısı `tests/test_ai_servis_8100_kapisi.py`.
+    (Y369: `_predict_and_drive_gpu` — em_kedi sürüş devri — silindi; tek iç tüketici `_localize_organ_gpu`.)
     """
     rfn = _fonksiyonlar(ROUTER)
     okunan = set()

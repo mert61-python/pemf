@@ -64,10 +64,6 @@ CKD_SAGLIKLI = {
 # ısırdığı yer burasıdır (impute edilen değer ölçeklenir).
 CKD_EKSIK = dict(CKD_HASTA, sod=None, rc=None, rbc=None)
 
-# ── EM tahmincileri (x, y, z, organ_id, achieved_B, duty_sum) ───────────────
-EM_ORTA = dict(x=0.0, y=0.0, z=0.05, organ_id=1, achieved_B=0.001, duty_sum=2.0)
-EM_KOSE = dict(x=0.08, y=-0.06, z=0.12, organ_id=0, achieved_B=0.0025, duty_sum=3.5)
-
 # ── RNA ─────────────────────────────────────────────────────────────────────
 # Uç nokta `pd.read_csv(..., index_col=0)` kullanır; ölçüm de aynısını kullanmalı.
 RNA_CSV = "ai_hub/PEMF_AI_Test_Girdileri/11_BobrekRNA.csv"

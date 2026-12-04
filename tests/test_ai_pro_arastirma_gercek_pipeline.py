@@ -6,7 +6,7 @@ Stub kapıları sağlayıcı MANTIĞINI ölçer (tests/test_ai_pro_arastirma_sag
 GERÇEK `phantom_cv_v3` / `petri_cv_v2` boru hatlarını (AI-2: hocanın v3 / v2'si; v1 emekli) gerçek örnek fotoğraflarla koşturur:
 
   · sağlayıcı gerçek sonuç yapısından hedef çıkarabiliyor mu (alan adları sözleşmesi),
-  · EM predictor gerçek ağırlıkla D/P/E üretiyor mu ve e_field > 0 mu,
+  · mühürsüz (ODAK ayarı yok) sağlayıcı SÜRMÜYOR mu (Y369: hocanın EM doz öngörücüsü silindi — doz / E ölçümü kalktı),
   · KEDİ modeli hiç yüklenmiyor mu (araştırma-yalnız kurulumda em_kedi ağırlığı YOK),
   · ağır modeller kare başına YENİDEN yüklenmiyor mu,
   · bir karenin GERÇEK süresi ne (petri YOLO CPU tahmini "1-3 s"ti — ÖLÇÜM raporlanır).
@@ -30,9 +30,10 @@ _TEST_GIRDI = "ai_hub/PEMF_AI_Test_Girdileri"
 #: D4.09 (B-10.224): sağlayıcıların GERÇEKTEN yüklediği ağırlıklar (ürün envanteri `_AI_MODUL_ENVANTERI` ile aynı yollar).
 #: Ön-koşul eskiden `release_assets/ai_models` DİZİNİYDİ — dizin temiz klonda da var (izlenen küçük dosyalar), ağırlık
 #: yokken test atlanmak yerine FileNotFoundError ile KIRMIZI oluyordu.
+#: Y369: fantom tespiti klasik CV (ağırlıksız); petri yalnız kuyucuk tespiti için YOLO ister (EM doz modelleri silindi).
 _AGIRLIK = {
-    "fantom": ("ai_hub/inference_em_fantom/BiLSTM_XXL_Raw.onnx",),
-    "petri": ("ai_hub/inference_em_petri/BaggingRegressor.onnx", "ai_hub/inference_petri_dish/yolo11m-seg.onnx"),
+    "fantom": (),
+    "petri": ("ai_hub/inference_petri_dish/yolo11m-seg.onnx",),
 }
 
 
@@ -41,7 +42,7 @@ def _agirlik_gerekli(*saglayicilar: str) -> None:
     from golden import eser
 
     yollar = tuple(y for s in saglayicilar for y in _AGIRLIK[s])
-    if eser.eser_var_mi(*yollar):
+    if not yollar or eser.eser_var_mi(*yollar):
         return
     sebep = f"model agirligi urun cozucusunde yok: {list(yollar)}"
     if capraz.ZORUNLU:
@@ -70,7 +71,6 @@ def kedi_izi(monkeypatch):
     def _kedi_yasak(*a, **k):
         raise AssertionError("araştırma sağlayıcısı KEDİ modelini yükledi — araştırma-yalnız kurulumda çalışmaz")
 
-    monkeypatch.setattr(air, "_get_or_load_kedi", _kedi_yasak)
     monkeypatch.setattr(air, "_get_or_load_catorgan", _kedi_yasak)
     return True
 
@@ -129,26 +129,14 @@ def test_ENTEGRASYON_fantom_gercek_kareden_hedef_ve_doz(kedi_izi):
     assert meta["pemf_kapisi"]["surulebilir"] is True and lz is False and meta.get("method") == "coil_ring"
     assert "kabin işareti" in sag.ipucu(True, "Tümör T1")
 
-    D, P, e = _em_doz(sag, -43.645, 0.215, 3.335)  # CST fantom kutusu merkezi (eğitim aralığı içi)
-    print(f"[OLCUM] fantom doz: max(D)={max(D):.3f} · e_field={e:.4f} · ood={meta.get('ood')}")
-    assert len(D) == 7 and len(P) == 7
-    assert any(d > 0 for d in D), "gerçek ağırlıkla tüm duty 0 — sürülebilir parametre üretilmedi"
-    assert e > 0, "e_field 0 — E anahtarı eşlemesi gerçek çıktıda tutmuyor"
+    _muhursuz_SURMEZ(sag, -43.645, 0.215, 3.335)  # CST fantom kutusu merkezi
 
 
-def _em_doz(sag, x, y, z):
-    """Hocanın EM öngörücüsü GERÇEK ağırlıkla (AI Hub analizi bunu kullanır). ODAK (istem 45): sağlayıcının `predict`i artık ODAK sürüş
-    yoludur ve mühürsüz SIFIR döner — hoca modeli SÜRÜŞ KAYNAĞI DEĞİL (o sözleşme burada da denetlenir)."""
+def _muhursuz_SURMEZ(sag, x, y, z):
+    """ODAK (istem 45): sağlayıcının `predict`i ODAK sürüş yoludur ve mühürsüz SIFIR döner. Y369: hocanın EM öngörücüsü silindi —
+    önbellekte öngörücü YOK (sürüş / doz için başka kaynak kalmadı)."""
     assert sag.predict(x, y, z, 0) == ([0.0] * 7, [0.0] * 7, 0.0), "mühürsüz ODAK predict sürüş üretti"
-    with sag._kilit:
-        sinif = int(sag._meta.get("secili_organ_id", 1))
-    out = sag._onbellek()["predictor"].predict(
-        x=x, y=y, z=z, organ_id=sinif, achieved_B=sag.achieved_B, duty_sum=sag.duty_sum
-    )
-    D = [float(out.get(f"D{i}", 0.0)) for i in range(1, 8)]
-    P = [float(out.get(f"P{i}", 0.0)) for i in range(1, 8)]
-    e = float(out.get("result_E_cancer" if sinif == 1 else "result_E_healthy", out.get("result_E_avg", 0.0)) or 0.0)
-    return D, P, e
+    assert "predictor" not in sag._onbellek(), "silinen EM öngörücüsü önbelleğe yüklendi"
 
 
 def _sentetik_aruco_yapistir(kare, kenar_px: int = 300, konum: tuple = (700, 250), isaret_id: int = 0):
@@ -199,12 +187,7 @@ def test_ENTEGRASYON_fantom_SENTETIK_ArUco_karede_LOKALIZE_ve_doz_A21(kedi_izi):
     assert meta["pemf_kapisi"]["surulebilir"] is True, meta.get("pemf_kapisi")
     assert ozne is True and meta.get("targets"), "işaretli karede tümör hedefi üretilmedi"
     assert lz is True and guven >= hedef.MIN_GUVEN, f"ArUco'lu karede hedef lokalize SAYILMADI (lz={lz}, güven={guven})"
-    D, P, e = _em_doz(sag, x, y, z)  # LOKALİZE hedefin kabin koordinatında (sabit nokta DEĞİL)
-    print(f"[OLCUM] fantom doz (lokalize hedef): max(D)={max(D):.3f} · e_field={e:.4f}")
-    assert len(D) == 7 and any(d > 0 for d in D), (
-        "lokalize hedefte gerçek ağırlıkla tüm duty 0 — sürülebilir parametre yok"
-    )
-    assert e > 0, "lokalize hedefte e_field 0"
+    _muhursuz_SURMEZ(sag, x, y, z)  # LOKALİZE hedefin kabin koordinatında (sabit nokta DEĞİL)
 
 
 def test_ENTEGRASYON_petri_gercek_kareden_hedef_ve_SURE_olcumu(kedi_izi):
@@ -263,11 +246,7 @@ def test_ENTEGRASYON_petri_gercek_kareden_hedef_ve_SURE_olcumu(kedi_izi):
     assert lz is False and meta.get("method") == "plate_grid", meta.get("method")
     assert "pemf_gecersiz" in meta["pemf_kapisi"]["nedenler"], meta.get("pemf_kapisi")
 
-    # Doz adımı (gerçek ağırlık): kabin merkezinde, öngörücüyle doğrudan.
-    D, P, e = _em_doz(sag, 0.0, 0.0, 0.0)
-    print(f"[OLCUM] petri doz: max(D)={max(D):.3f} · e_field={e:.4f} · sinif={meta.get('secili_organ_id', 1)}")
-    assert len(D) == 7 and any(d > 0 for d in D), "gerçek ağırlıkla sürülebilir parametre üretilmedi"
-    assert e > 0, "e_field 0 — E anahtarı eşlemesi gerçek çıktıda tutmuyor"
+    _muhursuz_SURMEZ(sag, 0.0, 0.0, 0.0)
 
     # KARŞIT: tek kap + sentetik işaret (06b) plaka kipinde "plaka değil" → ÖZNE YOK (ipucu yerleşimi söyler).
     tek = _kare(f"{_TEST_GIRDI}/06b_PetriKuyu_aruco.jpg")

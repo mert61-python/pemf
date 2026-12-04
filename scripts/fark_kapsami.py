@@ -36,8 +36,16 @@ TABAN_ADAYLARI = ("origin/duzeltme/dalga-2", "duzeltme/dalga-2", "origin/product
 
 
 def _git(*a: str, kok: Path = KOK) -> str:
+    # errors="replace" (KU2): fark, UTF-8 olmayan "metin" dosyası içerebilir (silinen eğitim verisi) — katı çözüm okuyucu iş parçacığını
+    # düşürüp stdout'u None bırakıyordu; ölçülen dosyaların yolları / satır numaraları yine UTF-8 okunur.
     return subprocess.run(
-        ["git", "-c", "core.quotepath=false", *a], cwd=kok, capture_output=True, text=True, encoding="utf-8", check=True
+        ["git", "-c", "core.quotepath=false", *a],
+        cwd=kok,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=True,
     ).stdout
 
 

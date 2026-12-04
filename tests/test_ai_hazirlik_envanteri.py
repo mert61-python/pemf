@@ -145,8 +145,10 @@ def test_KRITIK_eksik_uclar_envantere_eklendi(modul):
 
 
 def test_envanter_kapsami_daralmadi():
-    """Regresyon: envanterden modül SİLİNMESİ sessizce kapsamı düşürür."""
-    assert len(_AI_MODUL_ENVANTERI) >= 15, (
+    """Regresyon: envanterden modül SİLİNMESİ sessizce kapsamı düşürür. (Y369, sahip 04-12: hocanın EM doz modelleri em_kedi /
+    em_fantom / em_petri BİLİNÇLİ çıktı → taban 15 − 3 = 13; başka bir düşüş yine kırmızı.)"""
+    assert {"em_kedi", "em_fantom", "em_petri"}.isdisjoint(ad for ad, _i, _m in _AI_MODUL_ENVANTERI)
+    assert len(_AI_MODUL_ENVANTERI) >= 13, (
         f"envanter {len(_AI_MODUL_ENVANTERI)} modüle düştü — kapsam daralması sessiz bir gerilemedir"
     )
 
@@ -158,7 +160,8 @@ def test_xai_probu_gercek_kutuphaneleri_olcuyor():
     durum = _xai_zinciri_durumu()
     for anahtar in ("grad_cam", "pytorch_grad_cam", "captum", "shap", "ttach"):
         assert anahtar in durum, f"XAI probu '{anahtar}' bileşenini hiç ölçmüyor"
-    assert "em_ref_stats_eksik" in durum, "EM referans istatistikleri (.npz) ölçülmüyor"
+    # Y369: EM referans istatistikleri modellerle birlikte kalktı; CKD SHAP arka planı ölçülmeye devam eder.
+    assert "em_ref_stats_eksik" not in durum and "ckd_xai_referansi" in durum
 
 
 def test_KRITIK_xai_probu_TORCH_XAI_AVAILABLE_kullanmiyor():

@@ -115,7 +115,6 @@ def air_env(monkeypatch):
     air._ai_loop_active = False
     air._ai_hazirlik_active = False
     monkeypatch.setattr(air.cv2, "VideoCapture", _FakeCap)
-    monkeypatch.setattr(air, "_get_or_load_kedi", lambda: None)
     monkeypatch.setattr(air, "_get_or_load_catorgan", lambda: None)
     monkeypatch.setattr(air, "_drive_coils_ai_pro", lambda D, P: None)
     yield air, TestClient(apis.app)

@@ -116,8 +116,7 @@ def test_KARSIT_KANIT_kapi_bos_gecmiyor():
     pp = _pyproject_muafiyetleri()
     pc = _precommit_ruff_muafiyetleri()
     assert len(pp) > 5, f"pyproject muafiyetleri okunamadı ({pp}) — kapı boş dönüyor"
-    assert pc, "pre-commit ruff muafiyetleri okunamadı — kapı boş dönüyor"
-    assert "training_archive" in pp, (
-        "training_archive pyproject'te muaf değil — donmuş arşiv lint'lenirse CI kırmızı döner"
-    )
-    assert "training_archive" in pc, "training_archive pre-commit'te muaf değil"
+    # KU2 · Y364-4 (sahip 01-12): pre-commit ruff'ın TEK muafiyeti `training_archive/` arşivle birlikte depodan kalktı → boş küme
+    # meşru (okuyucunun biçim kapsamı `test_KARSIT_KANIT_D5_32_exclude_bicimleri_OKUNUR`'da). Kalkan muafiyet geri GELMEMELİ.
+    assert isinstance(pc, set), "pre-commit ruff muafiyetleri okunamadı — kapı boş dönüyor"
+    assert "training_archive" not in pp and "training_archive" not in pc, "kaldırılan arşivin muafiyeti geri geldi"

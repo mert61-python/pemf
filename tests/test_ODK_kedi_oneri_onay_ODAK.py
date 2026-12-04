@@ -177,7 +177,7 @@ def test_KRITIK_kedi_predict_MUHURDE_ODAK_varsa_ODAK_yoksa_SURMEZ_AP17(monkeypat
     sag = hedef.KediSaglayici()
     cagri = []
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
-    monkeypatch.setattr(air, "_predict_and_drive_cpu", lambda *a: cagri.append("hoca") or ([0.4] * 7, [0.0] * 7, 1.0))
+    assert not hasattr(air, "_predict_and_drive_cpu"), "Y369: silinen em_kedi sürüş yolu geri geldi"
     plan = {"engel": None, "duty": [0.1, 0.2, 0.0, 0.0, 0.3, 0.0, 0.25], "faz": [0.0, 36.0, 0.0, 0.0, 180.0, 0.0, 18.0]}
     monkeypatch.setattr(hedef, "odak_plani", lambda *a, **k: cagri.append("odak") or dict(plan))
     hedef.odak_ayarla(sag, {"doz_mT": 0.4, "kip": "KEDI_TV"}, "Tüm Vücut")

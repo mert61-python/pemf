@@ -1,8 +1,9 @@
 // Author: mertaygn, cglrgrkn
 /**
- * Y144 (sahip 2026-10-13) — sürülemez sonuçta canlı E göstergesi ve "dozu en çok belirleyen" açıklaması KURULMAZ (backend);
- * arayüz bunun NEDENİNİ söyler: operatör AI Hub analizinden sonra seansta canlı E barını göremeyince "bozuk" sanmasın.
- * Neden metni kutunun kendi hükmünden türer (`surulebilir`); alan yoksa (eski backend) kutu hiç çizilmez (değişmedi).
+ * Y144 (sahip 2026-10-13) → Y369 (sahip 01-12 / 04-12) — eskiden sürülemez sonuçta "canlı E göstergesi ve 'dozu en çok belirleyen'
+ * açıklaması bu sonuçtan kurulmadı" NEDEN satırı çiziliyordu (backend o sonuçtan canlı E bağlamı / EM açıklaması kurmuyordu).
+ * Y369 ile hocanın EM doz vekil modelleri silindi: analiz artık HİÇBİR sonuçtan canlı E bağlamı ya da EM açıklaması kurmaz → satır
+ * kalktı (sürülemez sonuçta da, sürülebilirde de YOK). Kutunun hükmü ("ESAS ALINMAZ") AYNEN kalır.
  * ⚠️ Beklenen metin BURADA sabittir.
  */
 import { render } from "@testing-library/react-native";
@@ -10,9 +11,9 @@ import React from "react";
 
 import { PemfKapisiKutusu } from "../PemfKapisiKutusu";
 
-const NEDEN = "Canlı E göstergesi ve “dozu en çok belirleyen” açıklaması bu sonuçtan kurulmadı";
+const ESKI_NEDEN = /Canlı E göstergesi|dozu en çok belirleyen|açıklaması bu sonuçtan/i;
 
-it("KRİTİK Y144: sürülemez sonuçta (kabin konumu GEÇERLİ ama fantom güvenilmez) neden SATIRI görünür", () => {
+it("KRİTİK Y369: sürülemez sonuçta (kabin konumu GEÇERLİ ama fantom güvenilmez) eski Y144 neden satırı YOK, hüküm KALIR", () => {
   const u = render(
     <PemfKapisiKutusu
       model="fantom"
@@ -26,27 +27,24 @@ it("KRİTİK Y144: sürülemez sonuçta (kabin konumu GEÇERLİ ama fantom güve
       }}
     />,
   );
-  const satir = u.getByTestId("pemf-kapisi-baglam-kurulmadi");
-  const metin = Array.isArray(satir.props.children) ? satir.props.children.join("") : String(satir.props.children);
-  expect(metin).toContain(NEDEN);
-  expect(metin).toContain("sürülebilir değil");
+  expect(u.getByText("Bu sonuç bobin sürüşüne ESAS ALINMAZ:")).toBeTruthy(); // ARA DOĞRULAMA: sürülemez kolu çizildi
+  expect(u.queryByTestId("pemf-kapisi-baglam-kurulmadi")).toBeNull();
+  expect(u.queryByText(ESKI_NEDEN)).toBeNull();
 });
 
-it("KRİTİK Y144: PEMF girdisi GEÇERSİZ sonuçta da neden satırı görünür (petri)", () => {
+it("KRİTİK Y369: PEMF girdisi GEÇERSİZ sonuçta da (petri) neden satırı YOK", () => {
   const u = render(
     <PemfKapisiKutusu
       model="petri"
       kapi={{ surulebilir: false, pemf_gecerli: false, nedenler: ["pemf_gecersiz"], mesajlar: [], varsayimlar: [] }}
     />,
   );
-  const satir = u.getByTestId("pemf-kapisi-baglam-kurulmadi");
-  const metin = Array.isArray(satir.props.children) ? satir.props.children.join("") : String(satir.props.children);
-  expect(metin).toContain("açıklaması bu sonuçtan üretilmedi");
-  expect(metin).toContain("sürülebilir değil");
-  expect(metin).not.toContain("Canlı E"); // petri canlı E bağlamı kurmaz — satır olmayan bir şeyi "kurulmadı" demez
+  expect(u.getByText("⛔ PEMF girdisi GEÇERSİZ")).toBeTruthy();
+  expect(u.queryByTestId("pemf-kapisi-baglam-kurulmadi")).toBeNull();
+  expect(u.queryByText(ESKI_NEDEN)).toBeNull();
 });
 
-it("KARŞIT Y144: sürülebilir sonuçta neden satırı YOK", () => {
+it("KARŞIT: sürülebilir sonuçta 'ESAS ALINMAZ' ve neden satırı YOK", () => {
   const u = render(
     <PemfKapisiKutusu
       model="fantom"
@@ -54,5 +52,6 @@ it("KARŞIT Y144: sürülebilir sonuçta neden satırı YOK", () => {
       kapi={{ surulebilir: true, pemf_gecerli: true, nedenler: [], mesajlar: [], varsayimlar: [] }}
     />,
   );
+  expect(u.queryByText(/ESAS ALINMAZ/)).toBeNull();
   expect(u.queryByTestId("pemf-kapisi-baglam-kurulmadi")).toBeNull();
 });

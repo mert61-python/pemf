@@ -93,12 +93,3 @@ class GradCAMExplainer:
             targets = [ClassifierOutputTarget(int(class_idx))]
         cam_out = self._cam(input_tensor=input_tensor, targets=targets)
         return cam_out[0]
-
-    def explain_batch(self, input_tensor: torch.Tensor,
-                       class_indices: list[int] | None = None) -> np.ndarray:
-        """Batch icin (B, H, W)."""
-        input_tensor = input_tensor.to(self.device)
-        targets = None
-        if class_indices is not None:
-            targets = [ClassifierOutputTarget(int(c)) for c in class_indices]
-        return self._cam(input_tensor=input_tensor, targets=targets)

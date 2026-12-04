@@ -154,7 +154,6 @@ def test_KRITIK_D1100_ret_turu_ValueError_ALT_SINIFI_ve_ADLANDIRILMIS():
 from test_em_ongorucu_SONLU_OLMAYAN_girdi_PIKSEL_kipi_ve_TOPLAM_sure import (  # noqa: E402,F401 — aparat
     _KayitciDoz,
     fantom_hatti,
-    fantom_ucu,
     petri_hatti,
 )
 
@@ -227,159 +226,21 @@ def test_KRITIK_D1100_petri_ArUco_COZULEMEYEN_kuyu_konumsuz_alansiz_dozsuz(petri
     assert ai_pro_hedef.PetriSaglayici()._adaylar(sonuc) == [], "konumsuz kuyu AI Pro hedefi oldu"
 
 
-def test_KARSIT_D1100_petri_ArUco_COZULEN_kuyu_konumlu_ve_dozlu(petri_hatti, monkeypatch):
+def test_KARSIT_D1100_petri_ArUco_COZULEN_kuyu_konumlu_DOZSUZ_Y369(petri_hatti, monkeypatch):
+    """Çözülen kuyu konumludur; Y369: EM doz modeli silindi — hat doz modelini ÇAĞIRMAZ (D boş)."""
     pp, kos, _Yolo = petri_hatti
     _aruco_yamala(pp, monkeypatch, [])
     hat, sonuc, _ctx = kos()
     w = sonuc.wells[0]
-    assert w.centroid_cabin_mm is not None and len(hat._predictor.cagri) == 1 and w.konum_hatasi is None
-
-
-def test_KRITIK_D1100_em_fantom_XAI_ve_canli_E_KONUMSUZ_ilk_bolgeden_KURULMAZ(fantom_ucu, fantom_hatti, monkeypatch):
-    """İlk bölge çözülemiyor, ikinci çözülüyor: XAI ve canlı E bağlamı İKİNCİDEN; eski bağlam BAYAT kalmaz."""
-    from ai_hub.inference_em_fantom.phantom_cv_v3.color_segment import Region
-
-    c, ef, kutu, govde = fantom_ucu
-    pl, _kos = fantom_hatti
-    maske = np.zeros((480, 640), np.uint8)
-    t1 = Region(
-        organ_id=1,
-        label="tumor",
-        centroid_px=(330.0, 230.0),
-        area_px=167,
-        bbox_px=(320, 220, 20, 20),
-        contour_px=np.zeros((4, 1, 2), np.int32),
-        mask=maske,
-    )
-    t2 = Region(
-        organ_id=1,
-        label="tumor",
-        centroid_px=(300.0, 250.0),
-        area_px=120,
-        bbox_px=(290, 240, 20, 20),
-        contour_px=np.zeros((4, 1, 2), np.int32),
-        mask=maske,
-    )
-    monkeypatch.setattr(pl, "segment_phantom", lambda *a, **k: {"tumor": [t1, t2], "healthy": []})
-    _aruco_yamala(pl, monkeypatch, [(330.0, 230.0)])
-    kutu["ong"] = _KayitciDoz()
-    ef.set_context([{"centroid_cabin_mm": [99.0, 99.0, 99.0], "organ_id": 1}])  # önceki analizden kalan bağlam
-    r = c.post("/api/ai/vision/em_fantom", data={"image_base64": govde})
-    assert r.status_code == 200, r.text[:200]
-    bolgeler = r.json()["tumor_regions"]
-    assert bolgeler[0]["centroid_cabin_mm"] is None and bolgeler[1]["centroid_cabin_mm"] is not None
-    x2 = bolgeler[1]["centroid_cabin_mm"][0]
-    assert kutu["xai"] and abs(kutu["xai"][0][1] - x2) < 1e-9, (
-        f"XAI konumsuz bölgeden ya da (0,0,0)'dan: {kutu['xai'][:1]}"
-    )
-    bag = ef.get_context()
-    assert bag is not None and abs(bag["x"] - x2) < 1e-9, f"canlı E bağlamı yanlış/bayat: {bag}"
-
-
-def test_KRITIK_D1100_em_fantom_HIC_konum_yoksa_bayat_baglam_TEMIZLENIR(fantom_ucu, fantom_hatti, monkeypatch):
-    c, ef, kutu, govde = fantom_ucu
-    pl, _kos = fantom_hatti
-    _aruco_yamala(pl, monkeypatch, [(330.0, 230.0)])
-    kutu["ong"] = _KayitciDoz()
-    ef.set_context([{"centroid_cabin_mm": [99.0, 99.0, 99.0], "organ_id": 1}])
-    r = c.post("/api/ai/vision/em_fantom", data={"image_base64": govde})
-    assert r.status_code == 200, r.text[:200]
-    assert ef.get_context() is None, f"konumu çözülemeyen analizden sonra ÖNCEKİ bağlam kaldı: {ef.get_context()}"
-    assert kutu["xai"] == [] and "xaiSensitivity" not in r.json(), "konumsuz bölgede XAI üretildi"
+    assert w.centroid_cabin_mm is not None and hat._predictor.cagri == [] and w.D == [] and w.konum_hatasi is None
 
 
 def test_KRITIK_D1100_petri_kontur_noktasi_REDDEDILINCE_alan_mm2_YAZILMAZ(petri_hatti, monkeypatch):
-    """Merkez çözülür, kontur noktaları çözülemez: konum ve doz var, ALAN bilinmiyor (None) — kısmi konturla alan uydurulmaz."""
+    """Merkez çözülür, kontur noktaları çözülemez: konum var, ALAN bilinmiyor (None) — kısmi konturla alan uydurulmaz.
+    (Y369: doz modeli silindi — çağrılmaz.)"""
     pp, kos, _Yolo = petri_hatti
     _aruco_yamala(pp, monkeypatch, [], yalniz_kabul=(320.0, 240.0))
     hat, sonuc, _ctx = kos()
     w = sonuc.wells[0]
-    assert w.centroid_cabin_mm is not None and len(hat._predictor.cagri) == 1, "aparat: merkez çözülmeliydi"
+    assert w.centroid_cabin_mm is not None and hat._predictor.cagri == [], "aparat: merkez çözülmeliydi"
     assert w.area_mm2 is None, f"kontur noktaları kabin dışıyken alan yazıldı: {w.area_mm2}"
-
-
-@pytest.fixture
-def petri_ucu_d100(petri_hatti, monkeypatch):
-    import base64
-
-    from fastapi.testclient import TestClient
-    from servers import ai_router as air
-    from servers import api_server as api
-    from test_em_ongorucu_SONLU_OLMAYAN_girdi_PIKSEL_kipi_ve_TOPLAM_sure import _kabin_petri_tekil, _renkli_jpg
-
-    from ai_hub.inference_em_petri import inference_em_petri as iep
-
-    pp, _kos, _Yolo = petri_hatti
-    monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
-    api.app.dependency_overrides[air.require_research] = lambda: None
-    xai = []
-    monkeypatch.setattr(iep, "xai_hizli_sensitivity", lambda *a, **k: xai.append(a) or {"sahte": 1})
-
-    def _yukle(ad, yukleyici):
-        return {
-            "cls": pp.PetriCvPipeline,
-            "cfg": _kabin_petri_tekil(),
-            "yolo_path": None,
-            "yolo": _Yolo(),
-            "predictor": _KayitciDoz(),
-        }
-
-    monkeypatch.setattr(air, "_get_or_load_model", _yukle)
-    try:
-        yield TestClient(api.app), base64.b64encode(_renkli_jpg()).decode(), xai, pp
-    finally:
-        api.app.dependency_overrides.pop(air.require_research, None)
-
-
-def test_KRITIK_D1100_em_petri_KONUMSUZ_kuyuda_XAI_000da_URETILMEZ(petri_ucu_d100, monkeypatch):
-    c, govde, xai, pp = petri_ucu_d100
-    _aruco_yamala(pp, monkeypatch, [(320.0, 240.0)])
-    r = c.post("/api/ai/vision/em_petri", data={"image_base64": govde})
-    assert r.status_code == 200, r.text[:200]
-    assert r.json()["wells"][0]["centroid_cabin_mm"] is None
-    assert xai == [] and "xaiSensitivity" not in r.json(), f"konumsuz kuyuda XAI üretildi: {xai[:1]}"
-
-
-@pytest.mark.parametrize("uc", ["em_fantom", "em_petri"])
-def test_KRITIK_D1100_servis_KONUMSUZ_bolgede_XAI_000da_URETILMEZ(fantom_hatti, petri_hatti, monkeypatch, uc):
-    from test_em_ongorucu_SONLU_OLMAYAN_girdi_PIKSEL_kipi_ve_TOPLAM_sure import (
-        _govde,
-        _kabin,
-        _kabin_petri_tekil,
-        _servis_cagir,
-    )
-
-    import ai_service.app as a
-    from ai_hub.inference_em_fantom import inference_em_fantom as ief
-    from ai_hub.inference_em_petri import inference_em_petri as iep
-
-    pl, _fk = fantom_hatti
-    pp, _pk, _Yolo = petri_hatti
-    xai = []
-    monkeypatch.setattr(ief, "xai_hizli_sensitivity", lambda *a, **k: xai.append("fantom") or {"sahte": 1})
-    monkeypatch.setattr(iep, "xai_hizli_sensitivity", lambda *a, **k: xai.append("petri") or {"sahte": 1})
-    monkeypatch.setattr(a, "_prov_dev", lambda s: "cpu")
-
-    def _al(ad):
-        if ad == "em_fantom":
-            return {
-                "cls": pl.PhantomCvPipeline,
-                "cfg": _kabin("inference_em_fantom.phantom_cv_v3"),
-                "predictor": _KayitciDoz(),
-            }
-        return {
-            "cls": pp.PetriCvPipeline,
-            "cfg": _kabin_petri_tekil(),
-            "yolo_path": None,
-            "yolo": _Yolo(),
-            "predictor": _KayitciDoz(),
-        }
-
-    monkeypatch.setattr(a.predictors, "get", _al)
-    if uc == "em_fantom":
-        _aruco_yamala(pl, monkeypatch, [(330.0, 230.0)])
-    else:
-        _aruco_yamala(pp, monkeypatch, [(320.0, 240.0)])
-    kod, j = _govde(_servis_cagir(a, uc))
-    assert kod == 200, (kod, str(j)[:200])
-    assert xai == [] and "xaiSensitivity" not in j, f"servis ({uc}) konumsuz bölgede XAI üretti"

@@ -531,7 +531,11 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Fantom Tümör"));
     expect(u.getAllByText("Fantom Tümör Analizi").length).toBeGreaterThan(0);
-    expect(u.getByText("Sentetik böbrek fantomundan mavi tümör odaklarını tespit eder; 3B konum + PEMF bobin/E-alan tahmini üretir.")).toBeTruthy();
+    // Y369: açıklama ve modül kartı artık "PEMF bobin/E-alan" / "EM alan tahmini" demez (hocanın EM doz vekil modeli silindi).
+    expect(u.getByText("Sentetik böbrek fantomundan mavi tümör odaklarını tespit eder; 3B konum üretir.")).toBeTruthy();
+    expect(u.getByText("Fantomda tümör + 3B konum")).toBeTruthy();
+    expect(u.getByText("Kuyularda kanser + 3B konum")).toBeTruthy();
+    expect(u.queryByText(/EM alan tahmini/)).toBeNull();
     expect(u.getByText("📸 Fantom fotoğraf ipuçları")).toBeTruthy();
     expect(u.getByText("• Fantomu tam tepeden, net ve iyi aydınlatılmış çekin")).toBeTruthy();
     expect(u.getByText("• Yeşil bobin halkasının büyük kısmı kadrajda olsun — ölçek ondan gelir")).toBeTruthy();
@@ -547,7 +551,9 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Tumor Phantom"));
     expect(u.getAllByText("Tumor Phantom Analysis").length).toBeGreaterThan(0);
-    expect(u.getByText("Detects blue tumor foci in a synthetic kidney phantom; produces a 3D position + PEMF coil / E-field estimate.")).toBeTruthy();
+    expect(u.getByText("Detects blue tumor foci in a synthetic kidney phantom; produces a 3D position.")).toBeTruthy();
+    expect(u.getByText("Tumor + 3D position in a phantom")).toBeTruthy();
+    expect(u.getByText("Cancer + 3D position in wells")).toBeTruthy();
     expect(u.getByText("📸 Phantom photo tips")).toBeTruthy();
     expect(u.getByText("• Photograph the phantom straight from above, sharp and well lit")).toBeTruthy();
     expect(u.getByText("• Most of the green coil ring should be in the frame — the scale comes from it")).toBeTruthy();
@@ -565,6 +571,11 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     expect(tr.getByText("Tespit edilen tümör: 2 · Ölçek: 0.5 mm/px")).toBeTruthy();
     expect(tr.getByText("Tümör T1 · (1.0, 2.0, 3.0) mm")).toBeTruthy();
     expect(tr.getByText("Tümör 2 · (4.0, 5.0, 6.0) mm")).toBeTruthy();
+    // Y369: yanıt eski E_cancer / D taşısa da bölge satırında E ve D çubuğu YOK; açıklama yalnız 3B konumu söyler (nokta: yalnız 3B koordinat).
+    expect(tr.getByText("Her tümör için 3B konum hesaplandı.")).toBeTruthy();
+    expect(tr.getByText("• 3B koordinat: tümör merkezinin ölçek/kabin çerçevesindeki konumu.")).toBeTruthy();
+    expect(tr.queryByText(/E_kanser|D1–D7/)).toBeNull();
+    expect(tr.queryAllByText("D1")).toHaveLength(0);
     const kopru = tr.getByLabelText("Bu tümör için AI Pro seansı: Kontrol ekranına git");
     expect(kopru.props.accessibilityHint).toBe("Seans onaydan sonra başlar; bu düğme yalnız Kontrol ekranını açar");
     const trKayit = logKayitlari();
@@ -580,6 +591,8 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     expect(en.getByText("Detected tumors: 2 · Scale: 0.5 mm/px")).toBeTruthy();
     expect(en.getByText("Tumor T1 · (1.0, 2.0, 3.0) mm")).toBeTruthy();
     expect(en.getByText("Tumor 2 · (4.0, 5.0, 6.0) mm")).toBeTruthy();
+    expect(en.getByText("A 3D position was calculated for each tumor.")).toBeTruthy();
+    expect(en.queryByText(/E_cancer|D1–D7/)).toBeNull();
     const koprEn = en.getByLabelText("AI Pro session for this tumor: go to the Control screen");
     expect(koprEn.props.accessibilityHint).toBe("The session starts only after approval; this button only opens the Control screen.");
     const enKayit = logKayitlari();
@@ -595,7 +608,7 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     await fantomAnaliz(tr, "Fantom Tümör", "Galeriden Seç", "Fantom Analizini Başlat", piksel);
     expect(tr.getByText("Tespit edilen tümör: 1 · Ölçek: piksel")).toBeTruthy();
     expect(
-      tr.getByText("Ölçek yok (piksel kipi): koordinatlar piksel farkıdır; doz (D1–D7) ve E hesaplanmadı. Gerçek ölçek için fantom boyunu (cm) girip yeniden analiz edin."),
+      tr.getByText("Ölçek yok (piksel kipi): koordinatlar piksel farkıdır. Gerçek ölçek için fantom boyunu (cm) girip yeniden analiz edin."),
     ).toBeTruthy();
     tr.unmount();
     mockHastaNo += 1;
@@ -605,7 +618,7 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     expect(en.getByText(/1 tumor focus found$/)).toBeTruthy();
     expect(en.getByText("Detected tumors: 1 · Scale: pixel")).toBeTruthy();
     expect(
-      en.getByText("No scale (pixel mode): coordinates are pixel differences; dose (D1–D7) and E were not calculated. Enter the phantom length (cm) for the real scale and re-run the analysis."),
+      en.getByText("No scale (pixel mode): coordinates are pixel differences. Enter the phantom length (cm) for the real scale and re-run the analysis."),
     ).toBeTruthy();
   });
 });
@@ -642,6 +655,7 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Petri Kuyu"));
     expect(u.getAllByText("Petri Kuyu Analizi").length).toBeGreaterThan(0);
+    expect(u.getByText("Petri fotoğrafından kuyucukları tespit eder, her kuyuda kanser sınıflandırması üretir.")).toBeTruthy(); // Y369
     expect(u.getByText("📸 Petri fotoğraf ipuçları")).toBeTruthy();
     expect(u.getByText("• Plakayı tam tepeden, dik ve yakın çekin — plaka karenin en az yarısını kaplasın")).toBeTruthy();
     expect(u.getByText("• Her deneyde bilinen bir boyalı ve bir sağlıklı kontrol kuyucuğu çekin (Gelişmiş ayarlar)")).toBeTruthy();
@@ -676,6 +690,7 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Well Plate"));
     expect(u.getAllByText("Well Plate Analysis").length).toBeGreaterThan(0);
+    expect(u.getByText("Detects wells in a well plate photo; produces a cancer classification for each well.")).toBeTruthy(); // Y369
     expect(u.getByText("📸 Well plate photo tips")).toBeTruthy();
     expect(u.getByText("• Photograph the plate from directly above, upright and close — the plate should fill at least half of the frame")).toBeTruthy();
     expect(u.getByText("• In every experiment, photograph one known stained and one healthy control well (Advanced settings)")).toBeTruthy();
@@ -746,7 +761,7 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     const tr = render(<AiHubScreen />);
     await petriAnaliz(tr, "Petri Kuyu", "Galeriden Seç", "Petri Analizini Başlat", PETRI);
     expect(tr.getByText(/2 kuyu · 1 kanser, 1 sağlıklı$/)).toBeTruthy();
-    expect(tr.getByText(/1 kuyuda kanser sınıflandırıldı\. Her kuyu için 3B konum/)).toBeTruthy();
+    expect(tr.getByText("1 kuyuda kanser sınıflandırıldı. Her kuyu için 3B konum aşağıda listelenir.")).toBeTruthy(); // Y369: E / D1–D7 yok
     expect(tr.getByText("Kuyu: 2 · Kanser: 1 · Sağlıklı: 1")).toBeTruthy();
     expect(tr.getByText("Ölçek: 0.2 mm/px")).toBeTruthy();
     expect(tr.getByText(/A1 · Kanser · \(1\.0, 2\.0, 3\.0\) mm — gerekçe: mavi alan$/)).toBeTruthy();
@@ -765,7 +780,7 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     const en = render(<AiHubScreen />);
     await petriAnaliz(en, "Well Plate", "Choose from Gallery", "Start Well Plate Analysis", PETRI);
     expect(en.getByText(/2 wells · 1 cancer, 1 healthy$/)).toBeTruthy();
-    expect(en.getByText(/Cancer was classified in 1 well\. A 3D position/)).toBeTruthy();
+    expect(en.getByText("Cancer was classified in 1 well. A 3D position is listed below for each well.")).toBeTruthy();
     expect(en.getByText("Wells: 2 · Cancer: 1 · Healthy: 1")).toBeTruthy();
     expect(en.getByText("Scale: 0.2 mm/px")).toBeTruthy();
     expect(en.getByText(/A1 · Cancer · \(1\.0, 2\.0, 3\.0\) mm — reason: mavi alan$/)).toBeTruthy();

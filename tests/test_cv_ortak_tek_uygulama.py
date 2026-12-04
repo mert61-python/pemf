@@ -58,7 +58,8 @@ PROFILLER = {
     "ai_hub/inference_em_fantom/phantom_cv_v3": "phantom_cv_pipeline",
     "ai_hub/inference_petri_dish/petri_cv_v2": "petri_cv_pipeline",
 }
-ORTAK_MODULLER = ("coord_transform", "mqtt_publish", "cabin_config")
+#: KU2 ölü kod (7a, sahip 04-12): `mqtt_publish` (hocanın paho yayıncısı — ürün hiç çağırmıyordu) testleriyle birlikte silindi.
+ORTAK_MODULLER = ("coord_transform", "cabin_config")
 #: Profil başına kabuk modülleri. ⚠️ v2 / v3'te `mqtt_publish` YOK: hocanın paho yayıncısı ALINMADI (plan §3.3; guii
 #: bobini kendi yolundan sürer) — kabuğu da yok. Kopyası geri gelirse kopya taraması yakalar (muafiyet dışı).
 PROFIL_MODULLERI = {
@@ -228,41 +229,6 @@ def test_KRITIK_profil_client_id_KIMLIGI_korundu(tmp_path):
 # ═════════════════════════════════════════════════════════════════════════════════════════
 
 
-def test_KRITIK_mqtt_client_id_SABIT_DEGIL():
-    """⚠️ Kayıtlı karar: aynı kimlikle ikinci bağlantı brokerda birincisini DÜŞÜRÜR."""
-    from ai_hub.cv_ortak.mqtt_publish import benzersiz_client_id
-
-    taban = "phantom_cv_pipeline"
-    uretilen = benzersiz_client_id(taban)
-    assert uretilen != taban, "kimlik olduğu gibi geçiyor — SABİT client_id"
-    assert str(os.getpid() % 100000) in uretilen, f"süreç eki yok: {uretilen!r}"
-
-
-@pytest.mark.parametrize(
-    "taban", ["phantom_cv_pipeline", "petri_cv_pipeline", "cv", "a" * 60], ids=["fantom", "petri", "kisa", "cok_uzun"]
-)
-def test_KRITIK_client_id_23_KARAKTERI_ASMIYOR(taban: str):
-    """⚠️ Eski brokerların SERT sınırı. Aşılırsa bağlantı REDDEDİLİR ve yayıncı SESSİZCE ölür.
-
-    Backend `estop-cloud` rolünde bu tam olarak yaşandı: 24 karaktere taşıyordu.
-    """
-    from ai_hub.cv_ortak.mqtt_publish import benzersiz_client_id
-
-    u = benzersiz_client_id(taban)
-    assert len(u) <= 23, f"{taban!r} -> {u!r} ({len(u)} karakter) sınırı aşıyor"
-    assert u, "boş kimlik üretildi"
-
-
-def test_KRITIK_yayinci_HAM_kimligi_KULLANMIYOR():
-    """Yardımcı var ama çağrılmıyorsa hiçbir şey değişmemiştir — çağrıyı kaynağa pinle."""
-    kaynak = (KOK / "ai_hub" / "cv_ortak" / "mqtt_publish.py").read_text(encoding="utf-8")
-    kod = "\n".join(s.split("#")[0] for s in kaynak.splitlines())
-    assert "client_id=benzersiz_client_id(" in kod, (
-        "`mqtt.Client(client_id=...)` yardımcıdan GEÇMİYOR — sabit kimlik geri gelmiş"
-    )
-    assert "client_id=out_cfg.mqtt_client_id" not in kod, "ham kimlik hâlâ doğrudan veriliyor"
-
-
 # ═════════════════════════════════════════════════════════════════════════════════════════
 # 4. KARŞIT-KANITLAR
 # ═════════════════════════════════════════════════════════════════════════════════════════
@@ -307,4 +273,4 @@ def test_KARSIT_KANIT_sabit_esikler_SISIRILMEMIS():
     """ "Kırmızıyı sustur" diye tavanı/tabanı oynatan yamayı yakalar."""
     assert KABUK_TAVANI <= 70, f"kabuk tavanı şişmiş ({KABUK_TAVANI}) — gövde geri sızabilir"
     assert ASGARI_TARANAN >= 70, f"tarama tabanı düşürülmüş ({ASGARI_TARANAN})"
-    assert len(ORTAK_MODULLER) == 3, "ortak modül listesi değişmiş — bilinçliyse kapıyı güncelle"
+    assert len(ORTAK_MODULLER) == 2, "ortak modül listesi değişmiş — bilinçliyse kapıyı güncelle"

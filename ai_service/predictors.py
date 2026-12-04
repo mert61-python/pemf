@@ -96,41 +96,23 @@ def _load_reticulocytes():
     return _yolo("ai_hub/feline_reticulocytes/yolov8s.onnx", "detect")
 
 
-# ── kabin-CV pipeline'ları: predictor'ı explicit /models yoluyla kur → pipeline'a enjekte ──
+# ── kabin-CV pipeline'ları (Y369: hocanın EM doz modelleri silindi — yalnız CV; petri YOLO /models'ten) ──
 def _load_em_fantom():
-    from ai_hub.inference_em_fantom.inference_em_fantom import PhantomPredictor
-
     # AI-2 (2026-10-12): hocanın fantom v3'ü (router `_yukle_em_fantom_cv` paritesi) — v1 emekli.
     from ai_hub.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
 
     cfg = load_cabin_config(None)  # gömülü cabin_config_v3.yaml (imajda; yerleşim referansı JSON'u yanında)
-    predictor = PhantomPredictor(
-        onnx_path=_mp("ai_hub/inference_em_fantom/BiLSTM_XXL_Raw.onnx"), providers=gpu.onnx_providers()
-    )
-    return {"cfg": cfg, "predictor": predictor, "cls": PhantomCvPipeline}
+    return {"cfg": cfg, "cls": PhantomCvPipeline}
 
 
 def _load_em_petri():
-    from ai_hub.inference_em_petri.inference_em_petri import PetriPredictor
-
     # AI-2 (2026-10-12): hocanın petri v2'si (router `_yukle_em_petri_cv` paritesi) — v1 emekli.
     from ai_hub.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
 
     cfg = load_cabin_config(None)
-    predictor = PetriPredictor(
-        onnx_path=_mp("ai_hub/inference_em_petri/BaggingRegressor.onnx"), providers=gpu.onnx_providers()
-    )
     yolo_path = _mp("ai_hub/inference_petri_dish/yolo11m-seg.onnx")
     warm = PetriCvPipeline(cfg, yolo_model_path=yolo_path, yolo_device=gpu.yolo_device())  # YOLO'yu bir kez kur
-    return {"cfg": cfg, "predictor": predictor, "yolo": warm.yolo, "yolo_path": yolo_path, "cls": PetriCvPipeline}
-
-
-def _load_em_kedi():
-    # AI Pro bobin-sürüş modeli: em_kedi KediPredictor (BiLSTM_XXL_Raw ONNX, GPU). em_fantom şablonu:
-    # ONNX /models'ten explicit yol; scaler_X/extra/y küçük .pkl → imajda gömülü (KediPredictor _DIR default).
-    from ai_hub.em_kedi.inference_em_kedi import KediPredictor
-
-    return KediPredictor(onnx_path=_mp("ai_hub/em_kedi/BiLSTM_XXL_Raw.onnx"), providers=gpu.onnx_providers())
+    return {"cfg": cfg, "yolo": warm.yolo, "yolo_path": yolo_path, "cls": PetriCvPipeline}
 
 
 REGISTRY = {
@@ -144,13 +126,8 @@ REGISTRY = {
     "disease": {"loader": _load_cat_disease, "kind": "json", "title": "Kedi Hastalık (XGBoost)"},
     "kidney_rna": {"loader": _load_kidney_rna, "kind": "csv", "title": "Böbrek RNA-seq KIRC (MLP)"},
     "reticulocytes": {"loader": _load_reticulocytes, "kind": "image", "title": "Retikülosit Sayımı (YOLOv8s detect)"},
-    "em_fantom": {"loader": _load_em_fantom, "kind": "cv", "title": "Fantom Tümör (CV + BiLSTM)"},
-    "em_petri": {"loader": _load_em_petri, "kind": "cv", "title": "Petri Kuyu (YOLO-seg + CV + Bagging)"},
-    "em_kedi": {
-        "loader": _load_em_kedi,
-        "kind": "json",
-        "title": "AI Pro Bobin Sürüş (em_kedi BiLSTM: x/y/z/organ → D/P/E)",
-    },
+    "em_fantom": {"loader": _load_em_fantom, "kind": "cv", "title": "Fantom Tümör (CV)"},
+    "em_petri": {"loader": _load_em_petri, "kind": "cv", "title": "Petri Kuyu (YOLO-seg + CV)"},
 }
 
 

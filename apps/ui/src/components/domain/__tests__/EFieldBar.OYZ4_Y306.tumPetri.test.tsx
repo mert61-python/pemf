@@ -68,12 +68,13 @@ it("EN: 'All wells (avg.)', ondalık NOKTA, birim V/m", async () => {
   expect(u.getAllByTestId("efield-birim").map((x) => x.props.children)).toEqual(["V/m"]);
 });
 
-it("Y306 biçim kolları: ≥ 1 V/m 3 basamak virgüllü, Σduty yoksa '—', aralıksız duty uyarısı", () => {
+it("Y306 biçim kolları: ≥ 1 V/m 3 basamak virgüllü, Σduty yoksa '—'; Y369: eski `dutyEgitimAraligiDisi` gelse de duty uyarısı YOK", () => {
   mockLive.snapshot = {
     eField: { ...temel, kaynak: undefined, ortam: null, kip: null, cancer: 1.2345, healthy: 0.5, avg: 0.86, dutySum: Number.NaN, dutyEgitimAraligiDisi: true, ts: Date.now() / 1000 },
   };
   const u = render(<EFieldBar />);
   expect(u.getByText("1,235")).toBeTruthy();
   expect(u.getByText(/Σduty=—/)).toBeTruthy();
-  expect(u.getByTestId("efield-duty-araligi-disi").props.children).toBe("⚠️ Σduty eğitim aralığı dışı — güvenilmez");
+  expect(u.queryByTestId("efield-duty-araligi-disi")).toBeNull();
+  expect(u.queryByText(/eğitim aralığı/)).toBeNull();
 });

@@ -8,7 +8,8 @@ Hocanın kabul ölçütü (`smoke_test.py`): 9/9'da `success` + `reliable` + kim
 
 SERTLEŞTİRME (guii v1'deki ata → guii farkı v3'e açıkça uygulandı): ArUco kipinde geçersiz kesişim → konum / alan / doz YOK
 (D1.100); piksel kipinde doz yok, fiziksel alan bilinmiyorsa None (D1.E07); manuel tıklama (cv2 penceresi) YOK (headless,
-plan §3.3); PhantomPredictor paket yolundan.
+plan §3.3). Y369 (sahip 04-12): hocanın EM doz modeli (PhantomPredictor) SİLİNDİ — kâhinin `E_cancer` sütunu karşılaştırılmaz,
+hat doz / E üretmez; fantom tespiti klasik CV (ağırlıksız) → ağırlık ön koşulu YOK.
 
 KİMLİK KAYDI (ölçüldü): ArUco kipinde hocanın `_frame` ölçeği 0 → yerleşim referansına kayıt HİÇ yapılmıyor ve T1…T5 SESSİZCE
 konum sıralı kalıyordu (uyarı yok). Artık `layout_unregistered` uyarısı.
@@ -26,7 +27,6 @@ import numpy as np
 import pytest
 
 KAHIN = Path(__file__).resolve().parent / "kahin" / "hoca_cv_2026_10"
-_EM = "ai_hub/inference_em_fantom/BiLSTM_XXL_Raw.onnx"
 _FANTOMLAR = sorted(p.name for p in (KAHIN / "fantom").glob("*.jpeg"))
 _ESKI = sorted(p.name for p in (KAHIN / "fantom_eski").glob("*.jpeg"))
 
@@ -45,15 +45,9 @@ def _kod(u: str) -> str:
 
 @pytest.fixture(scope="module")
 def fantom_v3():
-    from golden.eser import atla, eser_var_mi
-
-    if not eser_var_mi(_EM):
-        atla(f"fantom EM ağırlığı ürün çözücüsünde yok ({_EM})")
     from ai_hub.inference_em_fantom.phantom_cv_v3 import PhantomCvPipeline, load_cabin_config
 
-    pl = PhantomCvPipeline(load_cabin_config(None))
-    _ = pl.predictor
-    return pl
+    return PhantomCvPipeline(load_cabin_config(None))
 
 
 def _beklenen():
@@ -80,7 +74,7 @@ def test_KRITIK_KAHIN_T1_T5_reliable_kabin_05mm(fantom_v3, ad):
         b = t[(ad, x.tumor_id)]
         sap = max(abs(a - float(v)) for a, v in zip(x.centroid_cabin_mm, (b["x_mm"], b["y_mm"], b["z_mm"])))
         assert sap <= 0.5, f"{ad} {x.tumor_id}: kabin koordinatı sapması {sap:.3f} mm > 0,5 (hocanın ölçütü)"
-        assert x.E_cancer is not None and abs(x.E_cancer - float(b["E_cancer"])) < 1e-6
+        assert x.E_cancer is None and x.D == [], "Y369: silinen EM doz modeli E / D üretti"
     assert r.method == o[ad]["method"] and r.pemf_source == o[ad]["pemf_source"] == "cst_phantom_box"
     assert sorted(_kod(u) for u in r.warnings) == sorted(_kod(u) for u in o[ad]["warnings"].split(" | ") if u)
     assert "pemf_axis_sign_assumed" in {_kod(u) for u in r.warnings}, "CST kutusu VARSAYIMI uyarısı kaybolmamalı (C8)"
@@ -165,11 +159,12 @@ def test_KRITIK_HEADLESS_manuel_secim_ve_pencere_YOK():
     assert PhantomCvPipeline(None, manual_fallback=True).manual_fallback is False
 
 
-def test_v3_EM_ongorucu_PAKET_yolundan():
-    from ai_hub.inference_em_fantom import inference_em_fantom as paket
+def test_v3_EM_ongorucusu_YOK_ve_sys_path_hilesi_YOK():
+    """Y369 (sahip 04-12): EM doz öngörücüsü (PhantomPredictor) silindi — hat onu ne içe aktarır ne çağırır."""
     from ai_hub.inference_em_fantom.phantom_cv_v3 import pipeline as pp
 
-    assert pp.PhantomPredictor is paket.PhantomPredictor
+    assert not hasattr(pp, "PhantomPredictor")
+    assert not re.search(r"^\s*(from|import)\s.*Predictor", Path(pp.__file__).read_text(encoding="utf-8"), re.M)
     # YAPISAL: paketin HİÇBİR modülü sys.path'e dokunmaz. (Süreç geneli sys.path bakılmaz — aynı koşumda v1 boru hatları
     # hâlâ yüklenebilir ve kendi eklemelerini yapar; ölçülen şey BU paketin davranışı.)
     paket_dizini = Path(pp.__file__).parent

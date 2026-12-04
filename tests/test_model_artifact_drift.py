@@ -48,12 +48,8 @@ BASELINE = {
     "cat_disease/XGBoost.pkl": "-",
     "cat_disease/label_encoder.pkl": "1.7.2",
     "cat_disease/scaler_X.pkl": "1.7.2",
-    "em_kedi/scaler_X.pkl": "1.8.0",
-    "em_kedi/scaler_extra.pkl": "1.8.0",
-    "em_kedi/scaler_y.pkl": "1.8.0",
-    "inference_em_fantom/scaler_X.pkl": "1.8.0",
-    "inference_em_fantom/scaler_extra.pkl": "1.8.0",
-    "inference_em_fantom/scaler_y.pkl": "1.8.0",
+    # Y369 (sahip 04-12): em_kedi / inference_em_fantom ölçekleyicileri modellerle SİLİNDİ. inference_em_petri ×3 yalnız CI model
+    # paketi (KORUNAN — EM'siz yeniden üretilene dek) `depo/` altına koyduğu için durur; ürün kodu okumaz.
     "inference_em_petri/scaler_X.pkl": "1.8.0",
     "inference_em_petri/scaler_extra.pkl": "1.8.0",
     "inference_em_petri/scaler_y.pkl": "1.8.0",

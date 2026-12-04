@@ -21,6 +21,9 @@ REFERANS taramasiyla olculdu; ALTIDAN BESI CANLI cikti:
     website/                   ⛔ KENDI README'si "silme, birak" DIYOR (2026-09-17)
                                           — referanssiz ama KARARA BAGLANMIS: v1.2
                                           installer indirme sayfasi, tarihsel referans
+                                          ➜ KU2 · Y364-2 (sahip 01-12): KARAR DEGISTI —
+                                          website/ + pemf_vet_landing/ depodan kalkti,
+                                          dosyalari SSD arsivinde (docs/SSD-ARSIVI-ESKI-Y364.tsv)
 
 Yani "0 takipli dosya" ya da "son commit eski" olmak OLU demek DEGILDIR: uretilen cikti
 dizinleri git'te gorunmez ama URUN onlari sunar. Denetimde bu ayrimi yapmamistim.
@@ -180,34 +183,22 @@ def test_KARSIT_KANIT_denetim_belgesi_DUZELTILDI():
             assert d in metin, f"{yol} duzeltmesi {d} dizininden soz etmiyor"
 
 
-def test_KRITIK_website_KENDI_KARARINI_tasiyor():
-    """⚠️ ONUNCU DENETIM HATASI — ve en utanc vericisi.
+def test_KRITIK_website_KALDIRILMASI_KAYITLI_karar_ve_SSD_manifesti():
+    """⚠️ ONUNCU DENETIM HATASI (2026-09-17) — `website/`i "donmus, silinecek" diye listelemistim ama README'si "silme, birak"
+    KARARINI tasiyordu; bu kapi o karari kilitliyordu: dizin karar kaydi OLMADAN sessizce silinmesin.
 
-    `website/`i denetimde "donmus, silinecek" diye listelemistim. Dizinde UC dosya var ve
-    BIRI tam da bu karari tasiyor:
-
-        website/README.md -> "Bugun nereye deploy ediliyor: hicbir yere. Tarihsel referans
-                              olarak duruyor — **silme, birak** (runtime ile ilgisi yok)."
-
-    Yani dizin ZATEN incelenmis, ZATEN karara baglanmis. Ben denetimi yazarken icindeki
-    README'yi OKUMAMISIM. "Referanssiz" olmasi onu silinebilir yapmiyor: karar kaydi da
-    bir referanstir.
-
-    Bu test o karari kilitler. Gercekten silinecekse ONCE README'deki karar degistirilmeli.
+    KU2 · Y364-2 (sahip 01-12, C plani C2): KARAR DEGISTI — `website/` depodan kaldirildi, dosyalari (karar kaydi README dahil)
+    SHA-256 dogrulamasiyla SSD arsivinde; kalici iz depoda `docs/SSD-ARSIVI-ESKI-Y364.tsv`. Kapi artik bu izi kilitler: dizin
+    depoda YOK ve README'si manifestte VAR — sessiz kayip degil, KAYITLI kaldirma. Dizin geri gelirse (karar yine degisirse)
+    bu kapi guncellenmeli.
     """
-    p = KOK / "website" / "README.md"
-    if not p.exists():
-        # ⚠️ SESSIZ `return` DEGIL: "dosya yoksa gecerim" diyen bir kapi, dizin bir gun
-        # sessizce silindiginde KIRMIZI donmez ve kaybi kimse gormez — tam da bu dosyanin
-        # anlattigi hatanin ta kendisi. Atlama GORUNUR olmali.
-        capraz.atla(
-            "website/README.md YOK -> dizin kaldirilmis olabilir. Icinde bir KARAR kaydi "
-            "vardi; kaldirma bilincliyse denetim belgesindeki satiri da guncelleyin."
-        )
-    metin = p.read_text(encoding="utf-8").lower()
-    assert "silme" in metin, (
-        "website/README.md artik 'silme, birak' kararini tasimiyor -> ya karar degisti "
-        "(o zaman bu kapi guncellenmeli) ya da karar kaydi kayboldu"
+    assert not (KOK / "website" / "README.md").exists(), (
+        "website/ geri gelmis — Y364-2 karari (depodan kaldir, SSD'de dursun) degistiyse bu kapiyi guncelleyin"
+    )
+    manifest = KOK / "docs" / "SSD-ARSIVI-ESKI-Y364.tsv"
+    yollar = {s.split("\t", 1)[0] for s in manifest.read_text(encoding="utf-8").splitlines() if s.strip()}
+    assert "website/README.md" in yollar, (
+        "website/README.md (karar kaydi) SSD manifestinde YOK — kaldirma kayitsiz kalmis"
     )
 
 

@@ -32,14 +32,15 @@ export const MODELLER_PROFILE_GORE: Record<string, HedefModeli[]> = {
 /**
  * Modelin ÇALIŞMASI için `GET /api/ai/hazirlik` envanterinde hazır olması gereken modüller.
  *
- * ⚠️ Petri İKİ ağırlık ister: doz modeli (`em_petri`) VE kuyucuk tespiti (`petri_yolo`, 85,5 MB).
- * İkincisi eksikken /api/ai/hazirlik eskiden yeşil kalıyor, ilk petri isteği FileNotFoundError ile
- * ölüyordu (2026-09-08 denetimi) — kart bu yüzden İKİSİNİ birlikte sorar.
+ * ⚠️ Y369 (sahip 01-12 / 04-12): hocanın EM doz vekil modelleri (`em_kedi` / `em_fantom` / `em_petri`) SİLİNDİ — envanterde
+ * YOKLAR; sürüş ODAK'tan. Kalan ağırlıklar yalnız LOKALİZASYON / tespit içindir: kedi organ (`cat_organ`), petri kuyucuk
+ * tespiti (`petri_yolo`, 85,5 MB — eksikken ilk petri isteği FileNotFoundError ile ölüyordu, 2026-09-08 denetimi). Fantom
+ * tümör tespiti klasik CV'dir (ağırlık istemez) → boş liste = her zaman hazır.
  */
 export const MODUL_GEREKSINIMI: Record<HedefModeli, string[]> = {
-  kedi: ["cat_organ", "em_kedi"],
-  fantom: ["em_fantom"],
-  petri: ["em_petri", "petri_yolo"],
+  kedi: ["cat_organ"],
+  fantom: [],
+  petri: ["petri_yolo"],
 };
 
 export const VARSAYILAN_MODEL: HedefModeli = "kedi";

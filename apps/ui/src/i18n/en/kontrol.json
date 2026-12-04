@@ -68,7 +68,6 @@
     "veriBekleniyor": "Waiting for data"
   },
   "efield": {
-    "bOlculmuyor": "Field (B) is not measured on the running coils — E was not calculated.",
     "baslik": "Live E-Field",
     "bobinlerDurdu": "Coils stopped — no field is being produced.",
     "canli": "● live",
@@ -76,10 +75,6 @@
     "cst": "Value computed in air (without medium) — the E inside tissue / tumor is much lower. E was not measured directly.",
     "cstKuyu": "Value computed inside the well liquid (measured B + well geometry; validated against the CST well-plate simulation). E was not measured directly.",
     "duraklandi": "paused",
-    "dutyDisi": "⚠️ Σduty is outside the training range — unreliable",
-    "dutyDisiAralikli": "⚠️ Σduty is outside the training range — unreliable (the model was trained on {{min}}–{{max}})",
-    "egitimBilinmiyor": "The model's training range could not be read — E was not calculated.",
-    "egitimDisi": "The measured B is outside the model's training range — E was not calculated (the model is not reliable there).",
     "etiket": "Live electric field indicator",
     "hedefKuyu": "Target well",
     "ozet_one": "{{count}} coil · B={{b}} mT · Σduty={{duty}}",
@@ -87,8 +82,7 @@
     "saglikli": "Healthy",
     "satirEtiketi": "{{label}} E-field {{deger}}",
     "tumKuyular": "All wells (avg.)",
-    "tumor": "Tumor",
-    "yaklasik": "Approximate value — from the AI analysis surrogate model (in an ODAK session E is computed from the CST simulation). For the dose, see the ODAK values on the approval screen."
+    "tumor": "Tumor"
   },
   "ekran": {
     "aiProFantomPetri": "AI Pro — Tumor Phantom / Well Plate Closed-Loop",
@@ -147,10 +141,10 @@
     "yogunlukKayit": "Intensity (mT, record only)"
   },
   "emDoz": {
+    "alanSatiri": "Area: {{alan}}",
     "konumYok": "position could not be resolved (outside the cabinet / invalid intersection)",
     "pikselAlan": "{{px}} px² (mm² not calculated)",
-    "pikselNotu": "No scale (pixel mode): coordinates are pixel differences; dose (D1–D7) and E were not calculated. Enter {{olcekGirdisi}} for the real scale and re-run the analysis.",
-    "satir": "E_cancer: <kalin>{{kanser}}</kalin>   ·   E_healthy: {{saglikli}}   ·   Area: {{alan}}"
+    "pikselNotu": "No scale (pixel mode): coordinates are pixel differences. Enter {{olcekGirdisi}} for the real scale and re-run the analysis."
   },
   "hedef": {
     "bagDokusuTamiri": "Connective Tissue Repair",

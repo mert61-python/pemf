@@ -22,8 +22,6 @@ export type AlanDurumu =
   | "modelBozuk"
   | "hata";
 
-export type AlanUyarisi = "dutyKirpildi" | "frekansKalibrasyonDisi";
-
 /** Sunucu iletisinin verisi (`alan_haritasi`, sürüm 1). Yalnız `tamam` durumunda ızgara alanları dolu. */
 export interface AlanHaritasiVerisi {
   surum: number;

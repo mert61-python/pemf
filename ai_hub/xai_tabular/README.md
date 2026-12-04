@@ -9,7 +9,6 @@
 | `shap_wrapper.py` | `explain_shap()` — TreeExplainer / DeepExplainer / LinearExplainer / KernelExplainer switcher (auto-detect) |
 | `ig_torch.py` | `integrated_gradients()` — Captum tabanlı, PyTorch MLP için |
 | `feature_ranking.py` | `top_features_csv`, `bar_plot` — attribution → top-N feature CSV + PNG |
-| `gene_ranking.py` | `top_genes_csv` — RNA-seq özel (pos/neg direction ayrık top-N) |
 
 ## Kullanım — Her inference CLI'den
 
@@ -46,7 +45,7 @@ bar_plot(res.values[0] if res.values.ndim == 2 else res.values[0, :, 1],
 
 ```python
 from xai_tabular.ig_torch import integrated_gradients
-from xai_tabular.gene_ranking import top_genes_csv
+from xai_tabular.feature_ranking import top_features_csv
 
 # model = PT nn.Module (eval), X_transformed = (N, K_selected) numpy
 attrs = integrated_gradients(model, X_transformed,
@@ -57,8 +56,7 @@ attrs = integrated_gradients(model, X_transformed,
 
 # RNA-seq: index -> gene symbol
 gene_symbols = [ALL_GENES[i] for i in feature_indices]  # (K_selected,)
-top_genes_csv(attrs, gene_symbols, "out/top_genes.csv",
-              top_n=30, direction="signed")
+top_features_csv(attrs, gene_symbols, "out/top_genes.csv", top_n=30)
 ```
 
 ## Auto-detect Kuralları

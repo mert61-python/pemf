@@ -2,10 +2,9 @@
 /**
  * CANLI E-ALANI BARI (2026-08-06)
  *
- * Tedavi sürerken elektrik alanını gerçek zamanlı gösterir. Değerler backend'de 2 Hz'de
- * eğitilmiş vekil modelden üretilir (`servers/efield_live.py`) — AI analiz panelindeki
- * `E_cancer`/`E_healthy` ile AYNI model, dolayısıyla iki ekran birbirini tutar (uydurma
- * katsayıyla türetilmiş ikinci bir sayı YOK).
+ * Tedavi sürerken elektrik alanını gerçek zamanlı gösterir. Değer backend'de 2 Hz'de yazılır (`servers/efield_live.py`):
+ * ODAK seansında sürülen planın CST E'si (`kaynak: "cst"`). Y369: eski vekil model yolu (hocanın EM doz modeli + eğitim
+ * aralığı etiketleri) silindi — ODAK değeri yoksa backend E göndermez (uydurma katsayıyla türetilmiş sayı YOK).
  *
  * GÖSTERİLMEME KURALLARI (kasıtlı — yanlış güvence vermemek için):
  *   * `eField` yoksa (analiz yapılmamış / seans pasif) bileşen HİÇ render olmaz.
@@ -36,8 +35,8 @@ export function EFieldBar() {
   // yüksek değeri tavan tut. Yalnız BÜYÜR; küçülürse bar her tikte zıplar ve okunamaz olur.
   const peakRef = useRef(0);
   const [, force] = useState(0);
-  // ⚠️ D1.76 · İG-5.83 · Y6: sayı OLMAYAN değer (backend E'yi hesaplamadı: B eğitim aralığı dışında / alan
-  // ölçülmüyor) `null` kalır ve '—' çizilir. Eskiden 0'a çevrilip "0.0000" yazılıyordu — "ölçüldü, sıfır" okunur.
+  // ⚠️ D1.76 · İG-5.83 · Y6: sayı OLMAYAN değer (backend E'yi hesaplamadı: ör. çevresi olmayan ODAK kipi) `null` kalır ve '—'
+  // çizilir. Eskiden 0'a çevrilip "0.0000" yazılıyordu — "ölçüldü, sıfır" okunur.
   const cancer = Number.isFinite(e?.cancer) ? (e as EFieldLive).cancer as number : null;
   const healthy = Number.isFinite(e?.healthy) ? (e as EFieldLive).healthy as number : null;
   useEffect(() => {
@@ -79,13 +78,6 @@ export function EFieldBar() {
   const dutyMetni = Number.isFinite(e.dutySum) ? ondalikMetni(e.dutySum, 2) : "—";
   // Y306 (tezgâh 4c): "Tüm petri"de hedef satırı TÜM kuyuların ortalaması ("Hedef kuyu" değil) ve çevre kuyu yoktur.
   const tumPetri = e.ortam === "kuyu" && e.kip === "TUM_PETRI";
-  const neden = e.egitimAraligiDisi
-    ? t("kontrol.efield.egitimDisi")
-    : e.bOlculmuyor
-      ? t("kontrol.efield.bOlculmuyor")
-      : e.egitimAraligiBilinmiyor
-        ? t("kontrol.efield.egitimBilinmiyor")
-        : null;
 
   return (
     <View style={styles.card} accessibilityLabel={t("kontrol.efield.etiket")}>
@@ -95,14 +87,12 @@ export function EFieldBar() {
         <Text style={stale ? styles.stale : styles.live}>{stale ? t("kontrol.efield.duraklandi") : t("kontrol.efield.canli")}</Text>
       </View>
       {/* ODK6 (istem 45): ODAK seansında E = sürülen planın E'si (hesaplanan; E ölçülmedi). ODK10: petri → kuyu SIVISI içinde; diğer → havada.
-          Analiz bağlamında vekil model → "yaklaşık". */}
+          Y369: eski vekil model ("yaklaşık") etiketi kalktı — backend yalnız `kaynak: "cst"` gönderir; kaynaksız değere kaynak etiketi YAZILMAZ. */}
       {e.kaynak === "cst" && e.ortam === "kuyu" ? (
         <Text testID="efield-cst-kuyu" style={styles.foot}>{t("kontrol.efield.cstKuyu")}</Text>
       ) : e.kaynak === "cst" ? (
         <Text testID="efield-cst" style={styles.foot}>{t("kontrol.efield.cst")}</Text>
-      ) : (
-        <Text testID="efield-yaklasik" style={styles.foot}>{t("kontrol.efield.yaklasik")}</Text>
-      )}
+      ) : null}
 
       {/* AP-15: petri ODAK (ortam "kuyu") E'si HEDEF kuyu ve ÇEVRE kuyulardır — "Tümör / Sağlıklı" yanıltıcıydı. */}
       <Row
@@ -125,13 +115,6 @@ export function EFieldBar() {
       <Text style={styles.foot}>
         {t("kontrol.efield.ozet", { count: e.activeCoils, b: bMetni, duty: dutyMetni })}
       </Text>
-      {/* Y51 (sahip): Σduty modelin eğitim aralığı dışında → değer GÖSTERİLİR, yanında güvenilmezlik etiketi. */}
-      {e.dutyEgitimAraligiDisi ? (
-        <Text style={styles.uyari} testID="efield-duty-araligi-disi" accessibilityRole="text">
-          {e.dutyEgitimAraligi ? t("kontrol.efield.dutyDisiAralikli", { min: ondalikMetni(e.dutyEgitimAraligi[0], 2), max: ondalikMetni(e.dutyEgitimAraligi[1], 2) }) : t("kontrol.efield.dutyDisi")}
-        </Text>
-      ) : null}
-      {neden ? <Text style={styles.foot}>{neden}</Text> : null}
       {e.activeCoils === 0 && (
         <Text style={styles.foot}>{t("kontrol.efield.bobinlerDurdu")}</Text>
       )}
@@ -185,5 +168,4 @@ const styles = StyleSheet.create({
   value: { width: rs(66), textAlign: "right", fontSize: rf(12), fontWeight: "700" },
   birim: { width: rs(30), color: colors.textMuted, fontSize: rf(11) }, // rf(9|10) cırcırı: en az 11
   foot: { color: colors.textMuted, fontSize: rf(11) },
-  uyari: { color: colors.warning, fontSize: rf(11), fontWeight: "700" },
 });
