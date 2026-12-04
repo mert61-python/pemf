@@ -123,10 +123,3 @@ def test_KRITIK_dogrulanmis_alandan_SONRA_isaretsiz_gelirse_alan_TAZE_SAYILMAZ(a
     coil = a._live_state["coils"][5]
     assert coil["alanDogrulanamadi"] is True and "magneticMt" not in coil["measuredFields"], coil
     assert "magneticMt" not in a._coil_olculen_alanlar[5], a._coil_olculen_alanlar[5]
-
-
-def test_AI_Pro_achieved_B_SENSORDEN_gelmez_sabit():
-    """Tezgâh "AI Pro achieved_B ~5×" dedi; kodda achieved_B sabit 1 mT (sensör ölçeği AI Pro dozunu ETKİLEMEZ)."""
-    from servers import ai_pro_hedef, ai_router
-
-    assert ai_router._AI_ACHIEVED_B == 0.001 and ai_pro_hedef.KEDI_ACHIEVED_B == 0.001

@@ -196,8 +196,6 @@ ESKI = [
         "Böbrek hastalığı analizi yapılamadı — model dosyası veya bağımlılık eksik olabilir; sunucu günlüğünü (kidney_disease inference error) kontrol edin.",
     ),
     ("ai.hata.xaiYontemi", {"xai_method": "foo"}, "xai_method geçersiz: foo"),
-    ("ai.hata.fantomAnalizi", {"e": "x"}, "Fantom analizi: x"),
-    ("ai.hata.petriAnalizi", {"e": "x"}, "Petri analizi: x"),
     (
         "ai.hata.genSutunSayisi",
         {"beklenen": 100, "gelen": 90},

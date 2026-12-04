@@ -133,7 +133,6 @@ def test_external_stop_runs_teardown_and_stops_coils(client, monkeypatch):
     import servers.api_server as api
 
     monkeypatch.setattr(air.cv2, "VideoCapture", _FakeCap)
-    monkeypatch.setattr(air, "_get_or_load_kedi", lambda: None)
     monkeypatch.setattr(air, "_get_or_load_catorgan", lambda: None)
 
     stopped = {"stm": 0, "esp": []}
@@ -181,7 +180,6 @@ def test_target_lost_stops_coils_after_streak(client, monkeypatch):
     surulen = []
     monkeypatch.setattr(api, "_stop_session_coils", lambda ids: stopped.append(list(ids)))
     monkeypatch.setattr(air.cv2, "VideoCapture", _FakeCap)
-    monkeypatch.setattr(air, "_get_or_load_kedi", lambda: None)
     monkeypatch.setattr(air, "_get_or_load_catorgan", lambda: None)
     # ⚠️ D1.39 (B-10.226): sahte lokalizatör eskiden 6'LI demet dönüyordu; gerçek çağıran en az 7 değer
     # açtığı için her tur `ValueError` → `except` yolu cache'i False yapıyordu — test "hedef kaybında dur"

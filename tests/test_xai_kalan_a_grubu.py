@@ -57,13 +57,6 @@ def test_KARSIT_KANIT_dosya_yokken_bos_dict_ZARIF(monkeypatch):
     air._FGS_BANTLARI_CACHE = None  # sonraki testler gerçek dosyayı görsün
 
 
-# ── D5.57 (B-10.172 · B-10.173) AST yardımcıları: yanıt sözlüğü anahtarları / `**` yayılımları / zarif XAI try'ı ──────────
-# Eski yapısal kapılar çıpayı YORUMLAR DAHİL ham metinde arıyordu: yanıt sözlüğündeki alan satırı `# ` ile yoruma alınınca dördü de
-# YEŞİL kalıyordu (ölçüldü, HEAD d38b0db5: router landmark `"fgs_bantlari"` satırı yoruma → 219 passed). AST yorumu görmez.
-def _sozlukler(dugum) -> list:
-    return [d for d in ast.walk(dugum) if isinstance(d, ast.Dict)]
-
-
 def _anahtarlar(sozluk: ast.Dict) -> dict:
     """Sözlük sabitinin dizge anahtarları → değer düğümü (yalnız KOD; yorumdaki satır sayılmaz)."""
     return {
@@ -83,74 +76,6 @@ def _cagri_adi(dugum) -> str | None:
         f = dugum.func
         return f.id if isinstance(f, ast.Name) else (f.attr if isinstance(f, ast.Attribute) else None)
     return None
-
-
-def _fonksiyon_dugumu(src: str, karakter_ofseti: int):
-    """`karakter_ofseti`ni İÇEREN en içteki fonksiyonun AST düğümü."""
-    satir = src.count("\n", 0, karakter_ofseti) + 1
-    en_iyi = None
-    for d in ast.walk(ast.parse(src)):
-        if isinstance(d, (ast.FunctionDef, ast.AsyncFunctionDef)) and d.lineno <= satir <= d.end_lineno:
-            if en_iyi is None or d.lineno > en_iyi.lineno:
-                en_iyi = d
-    assert en_iyi is not None, f"satır {satir} hiçbir fonksiyonda değil"
-    return en_iyi
-
-
-def _zarif_xai_denemesi(fn, etiket: str) -> None:
-    """B-10.173: `xai_hizli_sensitivity` çağrısını saran EN İÇTEKİ try'ın yakalayıcısı `Exception` (daraltılmamış) ve uyarısı
-    "analiz etkilenmedi" der. Eskiden ±800 karakterlik pencerede `"except Exception"` aranıyordu — komşu bir uç / blok pencereye
-    girince iç except `ValueError`a daraltılsa da YEŞİLDİ (DENETİM-10 ölçümü; HEAD'de konum şans eseri tutuyor)."""
-    denemeler = [
-        t
-        for t in ast.walk(fn)
-        if isinstance(t, ast.Try)
-        and any(isinstance(n, ast.Attribute) and n.attr == "xai_hizli_sensitivity" for b in t.body for n in ast.walk(b))
-    ]
-    assert denemeler, f"{etiket}: XAI meta çağrısı bir try İÇİNDE DEĞİL — açıklama hatası analizi düşürür"
-    ic = min(denemeler, key=lambda t: t.end_lineno - t.lineno)
-    turler = [ast.unparse(h.type) if h.type is not None else "<çıplak>" for h in ic.handlers]
-    assert any(isinstance(h.type, ast.Name) and h.type.id == "Exception" for h in ic.handlers), (
-        f"{etiket}: XAI meta except'i daraltılmış ({turler}) — başka bir istisna analizi düşürür"
-    )
-    uyari = [
-        c
-        for h in ic.handlers
-        for c in ast.walk(h)
-        if _cagri_adi(c) == "warning"
-        and c.args
-        and isinstance(c.args[0], ast.Constant)
-        and "analiz etkilenmedi" in str(c.args[0].value)
-    ]
-    assert uyari, f"{etiket}: XAI meta hatası uyarısız ya da 'analiz etkilenmedi' demiyor"
-    # TUR 2 (çürütücü ea / eb): `Exception` yakalayıcısının VARLIĞI yetmiyordu — (ea) yakalayıcı uyarı + xai_error yazıp YİNE `raise`
-    # ediyor (analiz 500) ve (eb) `Exception`dan ÖNCE `except RuntimeError: raise` geliyor (some ↔ every) → geniş kümede 320 passed.
-    # Artık HER yakalayıcı zarif: içinde `raise` / `return` YOK, "analiz etkilenmedi" uyarısı VAR ve `_xai_meta["xai_error"]` yazar.
-    for h in ic.handlers:
-        tur = ast.unparse(h.type) if h.type is not None else "<çıplak>"
-        kacis = sorted({type(n).__name__ for n in ast.walk(h) if isinstance(n, (ast.Raise, ast.Return))})
-        assert not kacis, (
-            f"{etiket}: XAI meta yakalayıcısı `except {tur}` hatayı ANALİZE taşıyor ({kacis}) — açıklama hatası analizi düşürür"
-        )
-        assert any(
-            _cagri_adi(c) == "warning"
-            and c.args
-            and isinstance(c.args[0], ast.Constant)
-            and "analiz etkilenmedi" in str(c.args[0].value)
-            for c in ast.walk(h)
-        ), f"{etiket}: `except {tur}` yakalayıcısı uyarısız / 'analiz etkilenmedi' demiyor (sessiz yutma)"
-        assert any(
-            isinstance(a, ast.Assign)
-            and any(
-                isinstance(t, ast.Subscript)
-                and isinstance(t.value, ast.Name)
-                and t.value.id == "_xai_meta"
-                and isinstance(t.slice, ast.Constant)
-                and t.slice.value == "xai_error"
-                for t in a.targets
-            )
-            for a in ast.walk(h)
-        ), f"{etiket}: `except {tur}` yakalayıcısı yanıta `xai_error` yazmıyor (D5.05 sözleşmesi)"
 
 
 def _donus_sozlukleri(fn) -> list:
@@ -191,48 +116,6 @@ def test_YAPISAL_landmark_yaniti_bantlari_tasir():
         assert "fgs_total" in a, "bant alanı landmark yanıt gövdesinden ayrı düşmüş"
 
 
-# ── A5: em_fantom/em_petri hafif sensitivity paritesi ────────────────────────
-class _Identity:
-    def inverse_transform(self, y):
-        return np.asarray(y, dtype=np.float64)
-
-
-def _sahte_em_predictor(n_out=22):
-    """test_em_xai_entegrasyon ile aynı sözleşme: duty_sum→D-kanallarına mühendislenmiş güçlü etki."""
-    rng = np.random.default_rng(9)
-    W = rng.normal(size=(6, n_out)) * 0.001
-    W[5, :7] = 5.0
-
-    p = SimpleNamespace(sy=_Identity())
-    p._build_input = lambda x, y, z, o, B, d: np.column_stack(
-        [np.atleast_1d(x), np.atleast_1d(y), np.atleast_1d(z), np.atleast_1d(o), np.atleast_1d(B), np.atleast_1d(d)]
-    ).astype(np.float32)
-    p._run_onnx = lambda X: (np.asarray(X, dtype=np.float64) @ W).astype(np.float32)
-    return p
-
-
-@pytest.mark.parametrize(
-    "modul_yolu",
-    [
-        "ai_hub.inference_em_fantom.inference_em_fantom",
-        "ai_hub.inference_em_petri.inference_em_petri",
-    ],
-)
-def test_KRITIK_em_modul_hizli_sensitivity_ANLAMLI(modul_yolu):
-    import importlib
-
-    m = importlib.import_module(modul_yolu)
-    p = _sahte_em_predictor()
-    a = m.xai_hizli_sensitivity(p, 10.0, 20.0, 5.0, 1, 0.001, 2.0)
-    b = m.xai_hizli_sensitivity(p, 10.0, 20.0, 5.0, 1, 0.001, 2.0)
-    assert a == b, f"{modul_yolu}: aynı girdiye farklı açıklama (deterministik değil)"
-    # AI1.X6: liste = belirleyenler + (eğitim aralığı dışı / öğrenilmemiş) işaret öğeleri — "belirleyen"ler süzülür
-    belirleyen = [t for t in a if not t.get("ogrenilmemis") and t.get("surukleyen", True)]
-    assert len(belirleyen) == 3 and all({"feature", "etki"} <= set(t) for t in belirleyen)
-    assert belirleyen[0]["feature"] == "duty_sum", f"{modul_yolu}: mühendislenmiş sinyal top-1 değil: {a!r}"
-    assert all(t["etki"] > 0 for t in belirleyen), f"{modul_yolu}: sensitivity ~0 (ref-stats bağlanmamış olabilir)"
-
-
 def _uc_dugumu(src: str, yol: str):
     """Route dekoratörünün ilk argümanı `yol` olan fonksiyonun AST düğümü.
 
@@ -247,72 +130,6 @@ def _uc_dugumu(src: str, yol: str):
                 if isinstance(dek, ast.Call) and dek.args and getattr(dek.args[0], "value", None) == yol:
                     return d
     raise AssertionError(f"{yol} rotasini tasiyan fonksiyon BULUNAMADI (uc silinmis olabilir)")
-
-
-def test_YAPISAL_router_fantom_ve_petri_meta_bagli():
-    """Gerçek çağrıya pinli: iki uç da xaiSensitivity'yi to_thread ile üretir ve
-    hata analizi DÜŞÜRMEZ (except + warning)."""
-    # ⚠️ çıpa TEK satıra pinli DEĞİL: ruff-format çağrıyı çok-satıra kırabiliyor (ölçüldü)
-    # — yapısal-çıpa kırılganlığı dersi. Fonksiyon-adı çıpası + pencere-içi parça kontrolü.
-    src = (KOK / "apps/backend/servers/ai_router.py").read_text(encoding="utf-8")
-    for modul, cagri in [
-        ("em_fantom", "_ief.xai_hizli_sensitivity,"),
-        ("em_petri", "_iep.xai_hizli_sensitivity,"),
-    ]:
-        assert cagri in src, f"{modul}: router meta çağrısı kayıp (A5 regresyonu)"
-        i = src.index(cagri)
-        # pencere ±800: ruff-format çok-satıra kırınca ±400 "analiz etkilenmedi"yi
-        # pencere dışında bırakıyordu (ölçüldü — sahte kırmızı)
-        blok = src[max(0, i - 800) : i + 800]
-        assert 'cache["predictor"]' in blok, f"{modul}: sensitivity önbellekli predictor'la çağrılmıyor"
-        # D5.57 (B-10.173): ±800 penceresinde "except Exception" aramak konuma bağlıydı → AST (en içteki try'ın yakalayıcısı).
-        fn = _fonksiyon_dugumu(src, i)
-        _zarif_xai_denemesi(fn, modul)
-        assert "asyncio.to_thread" in blok, f"{modul}: sensitivity event-loop üstünde koşuyor (bloklar)"
-        # WIRING kilidi (düşman-doğrulama 2026-08-27: **_xai_meta silinince eski test yeşil
-        # kalıyordu): meta gerçekten YANITA yayılıyor mu?
-        #
-        # ⚠️ KARAKTER PENCERESİ TERK EDİLDİ (2026-09-11): çıpa `src[i : i + 1600]` idi ve
-        # ADIM 2'de yanıt sözlüğüne üç satırlık bir yorum + `**_boyut,` eklenince
-        # `**_xai_meta,` pencerenin DIŞINA taştı → SAHTE KIRMIZI. Pencereyi büyütmek aynı
-        # kırılmayı yalnız erteler (bu depoda "yapısal çıpa kırılganlığı" olarak kayıtlı).
-        # Artık çıpa AST'ye pinli: meta'nın ÜRETİLDİĞİ fonksiyonun KENDİ gövdesinde
-        # `**_xai_meta` yayılımı aranır — araya kaç satır girdiği ÖNEMSİZ.
-        # ⚠️ D5.57 (B-10.172): fonksiyon gövdesi METİN olarak aranıyordu → `# **_xai_meta,` (yorum) da sayılıyordu. Artık
-        # KODDAKİ bir sözlük sabitinde `**_xai_meta` yayılımı (AST).
-        assert any("_xai_meta" in _yayilanlar(s) for s in _sozlukler(fn)), (
-            f"{modul}: _xai_meta üretiliyor ama YANITA yayılmıyor"
-        )
-        # Baz-nokta kilidi: açıklama tahminin FİİLEN kullandığı noktada (None → cfg.phantom
-        # default'ları; 'or 0.0' yanlış noktada açıklama üretiyordu — 8/8 noktada top-3 farklıydı)
-        assert 'cache["cfg"].phantom.achieved_B' in blok, f"{modul}: XAI baz-noktası cfg ikamesiz"
-        assert "achieved_B or 0.0" not in blok, f"{modul}: 'or 0.0' baz-nokta hatası geri geldi"
-
-
-def test_YAPISAL_ai_service_fantom_ve_petri_meta_PARITESI():
-    """Kapı-paritesi: :8100 devrindeyken de aynı meta dönmeli — app.py iki EM ucu da
-    xai_hizli_sensitivity'yi zarif (except + warning) bağlar."""
-    src = (KOK / "ai_service/app.py").read_text(encoding="utf-8")
-    for modul, cagri in [
-        ("em_fantom", "_ief.xai_hizli_sensitivity("),
-        ("em_petri", "_iep.xai_hizli_sensitivity("),
-    ]:
-        assert cagri in src, f"ai_service {modul}: xaiSensitivity paritesi kayıp (router dönerken :8100 dönmez)"
-        i = src.index(cagri)
-        blok = src[max(0, i - 800) : i + 800]
-        # D5.57 (B-10.173): pencere yerine AST — en içteki try'ın yakalayıcısı `Exception` + "analiz etkilenmedi" uyarısı.
-        fn = _fonksiyon_dugumu(src, i)
-        _zarif_xai_denemesi(fn, f"ai_service {modul}")
-        # ⚠️ KARAKTER PENCERESİ TERK EDİLDİ (2026-09-12): çıpa `src[i : i + 1600]` idi ve
-        # ADIM 3'te yanıt sözlüğüne `"paneller"` + dört satırlık gerekçe yorumu eklenince
-        # `**_xai_meta,` pencerenin DIŞINA taştı → SAHTE KIRMIZI. (Aynı kırılma ADIM 2'de
-        # router tarafında yaşanmış ve orada AST'ye pinlenmişti; bu ikizi atlanmış.)
-        # ⚠️ D5.57 (B-10.172): gövde METNİ yerine KODDAKİ sözlükte `**_xai_meta` yayılımı (yorum sayılmaz).
-        assert any("_xai_meta" in _yayilanlar(s) for s in _sozlukler(fn)), (
-            f"ai_service {modul}: _xai_meta üretiliyor ama YANITA yayılmıyor"
-        )
-        assert 'c["cfg"].phantom.achieved_B' in blok, f"ai_service {modul}: XAI baz-noktası cfg ikamesiz"
-        assert "achieved_B or 0.0" not in blok, f"ai_service {modul}: 'or 0.0' baz-nokta hatası geri geldi"
 
 
 # ── Kapı-paritesi (düşman-doğrulama 2026-08-27): landmark + cat_organ GPU yolu ──
@@ -517,38 +334,6 @@ def test_KRITIK_D557_landmark_IKI_tespitte_olcumler_ILK_tespitin_KUTUSUYLA(profi
     )
 
 
-# ── TUR 3 (çürütücü 2 y10): :8100 EM uçlarında XAI hatası ANALİZİ değiştirmez (davranış) ─────────────────────────────────────
-class _SahteEmSonuc:
-    """`process_image` sonucunun ucun okuduğu yüzeyi (fantom + petri alanları)."""
-
-    def __init__(self, yuk: dict):
-        self._yuk = yuk
-        self.success, self.method, self.error = True, "aruco", None
-        self.mm_per_px, self.timing_ms = 0.5, {"toplam": 1.0}
-        self.n_tumor, self.n_healthy = 1, 0
-        self.n_wells, self.n_cancer = 1, 1
-        self.yolo_ayar, self.resize = {}, None
-
-    def to_dict(self) -> dict:
-        import copy
-
-        return copy.deepcopy(self._yuk)  # her çağrıda TAZE kopya (uç yükü değiştirirse iki koşu birbirini etkilemesin)
-
-
-def _sahte_em_hatti(yuk: dict):
-    class _Hat:
-        def __init__(self, cfg, **kw):
-            self.cfg = cfg
-
-        def process_image(self, img, achieved_B=None, duty_sum=None):
-            return _SahteEmSonuc(yuk), None
-
-        def render_panels(self, ctx, result, lang="tr"):
-            return None  # panel yok → kök görsel orijinal kareden (yan yol; konu değil)
-
-    return _Hat
-
-
 _EM_UCLARI = {
     # uç: (predictors anahtarı, XAI modülü, sahte yük, analiz alanları)
     "em_fantom": (
@@ -595,78 +380,6 @@ _EM_UCLARI = {
 }
 
 
-@pytest.mark.parametrize("uc", sorted(_EM_UCLARI))
-def test_KRITIK_D557_ai_service_EM_XAI_hatasi_ANALIZI_DEGISTIRMEZ(uc, monkeypatch):
-    """TUR 3 (çürütücü 2 y10) — DAVRANIŞ: GERÇEK :8100 `/infer/em_fantom` · `/infer/em_petri` (süreç içi TestClient, port YOK) + sahte
-    hat / sahte predictor. Aynı girdi iki kez: (A) açıklama başarılı, (B) açıklama `RuntimeError` fırlatır. B'nin analiz alanları
-    (`tumor_regions` / `n_tumor` / `wells` …) A ile BİREBİR aynı; B'de `xai_error` var, `xaiSensitivity` yok. TUR 3b (e2): A ve B'nin
-    analiz alanları ayrıca HATTIN ürettiği XAI'siz yükle BİREBİR (XAI denemesi bölgeyi yerinde değiştirirse iki koşu birlikte bozulur). Tur 2'nin AST kolu
-    yakalayıcının biçimine bakıyordu: yakalayıcı içinde `payload["tumor_regions"] = []` (uyarı + xai_error + raise/return yok) geniş
-    kümede (325 passed) YEŞİLDİ — XAI hatası tümör bölgelerini yanıttan siliyordu (D5.05 sınıfı). Modalite kapısı / PEMF kapısı /
-    YOLO aygıtı bu kapının konusu değil (gölge). MUTASYON: yakalayıcıda analiz alanını boşaltmak / değiştirmek → KIRMIZI."""
-    import copy
-    import importlib
-
-    import ai_service.app as sapp
-
-    anahtar, xai_modulu, yuk, alanlar = _EM_UCLARI[uc]
-    xaisiz_taban = copy.deepcopy(yuk)  # TUR 3b (e2): hattın XAI'siz ürettiği yük — istekten ÖNCE
-    hat = {
-        "cls": _sahte_em_hatti(yuk),
-        "cfg": SimpleNamespace(phantom=SimpleNamespace(achieved_B=0.001, duty_sum=2.4)),
-        "predictor": SimpleNamespace(session=None),
-        "yolo_path": None,
-        "yolo": None,
-    }
-    monkeypatch.setattr(sapp, "_kapi", lambda *a, **k: None)
-    monkeypatch.setattr(sapp, "_yolo_device", lambda: "cpu")
-    monkeypatch.setattr(
-        sapp,
-        "_pemf_alanlari",
-        lambda *a, **k: {"pemf_valid": True, "pemf_kapisi": {"surulebilir": True, "pemf_gecerli": True}},
-    )
-    monkeypatch.setattr(
-        sapp.predictors, "get", lambda ad: hat if ad == anahtar else (_ for _ in ()).throw(KeyError(ad))
-    )
-    xmod = importlib.import_module(xai_modulu)
-    cagri: list = []
-
-    def _basarili(*a, **k):
-        cagri.append("A")
-        return [{"feature": "duty_sum", "etki": 1.0}]
-
-    def _patlayan(*a, **k):
-        cagri.append("B")
-        raise RuntimeError("D557 XAI SIMULE ARIZA")
-
-    istemci = TestClient(sapp.app)
-    jpg = _renkli_jpg()
-    yanitlar = {}
-    for kip, islev in (("A", _basarili), ("B", _patlayan)):
-        monkeypatch.setattr(xmod, "xai_hizli_sensitivity", islev)
-        r = istemci.post(f"/infer/{uc}", files={"file": ("e.jpg", jpg, "image/jpeg")})
-        assert r.status_code == 200, f"{uc} ({kip}): {r.status_code} {r.text[:200]}"
-        yanitlar[kip] = r.json()
-    assert cagri == ["A", "B"], f"aparat: açıklama yoluna iki koşuda da girilmedi ({cagri}) — kapı vakumda"
-    a, b = yanitlar["A"], yanitlar["B"]
-    assert a.get("xaiSensitivity") and "xai_error" not in a, f"aparat: başarılı koşuda açıklama yok: {sorted(a)}"
-    assert b.get("xai_error") and "xaiSensitivity" not in b, f"{uc}: XAI hatası yanıtta söylenmiyor: {sorted(b)}"
-    farkli = {k: (a.get(k), b.get(k)) for k in alanlar if a.get(k) != b.get(k)}
-    assert not farkli, f"{uc}: XAI hatası ANALİZ alanlarını DEĞİŞTİRDİ (açıklama ikincil olmalı): {farkli}"
-    # TUR 3b (çürütücü 3 e2): A ile B'yi karşılaştırmak, XAI DENEMESİNİN kendisi analizi bozuyorsa (iki koşuda da AYNI bozulma —
-    # ör. `_r0["centroid_cabin_mm"]` yerinde mm → cm) körüdür: ikisi de bozuk → eşit (geniş kümede 331 passed YEŞİLDİ; tümör konumu
-    # 10× kayar = PEMF hedefleme verisi). Taban XAI'SİZ gerçek: hattın ürettiği yük (`_SahteEmSonuc.to_dict()`), istekten ÖNCE alınan
-    # kopya. A ve B'nin analiz alanları bu yükle BİREBİR.
-    for kip, j in (("A_basarili", a), ("B_hata", b)):
-        hattan = {k: (j.get(k), v) for k, v in xaisiz_taban.items() if j.get(k) != v}
-        assert not hattan, (
-            f"{uc}: XAI denemesi ({kip}) analiz alanlarını HATTIN ürettiğinden (XAI'siz taban) FARKLI döndürdü: {hattan}"
-        )
-    assert all(k in a for k in alanlar), (
-        f"aparat: {uc} yanıtında analiz alanı eksik: {[k for k in alanlar if k not in a]}"
-    )
-
-
 def test_KRITIK_ai_service_termal_ses_allowlist_422():
     """A6 GERÇEK paritesi: :8100'e doğrudan geçersiz CAM yöntemi 422 almalı (eskiden zarif
     düşüşe yutuluyordu — çağıran yazım hatasını asla öğrenemiyordu)."""
@@ -679,59 +392,6 @@ def test_KRITIK_ai_service_termal_ses_allowlist_422():
         # KARŞIT: geçerli yöntem allowlist'e TAKILMAZ (girdi-kapısı vs. farklı hata dönebilir)
         r = svc.post(uc, files={"file": ("x.bin", b"0" * 400)}, data={"xai_method": "eigencam"})
         assert not (r.status_code == 422 and "xai_method" in r.text), f"{uc}: geçerli yöntem reddedildi"
-
-
-def test_KRITIK_batch_xai_SHAP_duty_agregasyonuyla():
-    """A7 wiring (düşman-doğrulama: varyant hiçbir üretim yolunda çağrılmıyordu): Mod-2
-    batch_xai SHAP'ı D1-D7 duty-agregasyonuyla istemeli."""
-    import ai_hub.xai_tabular.em_runtime as rt
-
-    yakalanan = {}
-
-    def _sahte_run(*a, **k):
-        yakalanan.update(k)
-        return {"sensitivity": None, "shap_values": None, "out_dir": "x"}
-
-    orijinal = rt.run_em_xai
-    rt.run_em_xai = _sahte_run
-    try:
-        rt.batch_xai(object(), {"std": np.ones(6), "background": np.zeros((4, 6))}, np.zeros((2, 6)), "cikti")
-    finally:
-        rt.run_em_xai = orijinal
-    assert yakalanan.get("shap_output_agg") == "duty", (
-        f"batch_xai SHAP agregasyonu duty değil: {yakalanan.get('shap_output_agg')!r}"
-    )
-
-
-# ── A7: shap_kernel_em output_agg='duty' ─────────────────────────────────────
-def test_KRITIK_shap_duty_agregasyonu_D_kanallarina_ODAKLANIR():
-    """Mühendislenmiş model: duty_sum YALNIZ D(7) kanallarını, y YALNIZ faz/E (16) kanallarını
-    sürer. 'duty' agregasyonu duty_sum'u top-1 yapmalı; 'mean' ise faz-sürücü y'yi öne çıkarır
-    (karşıt-kanıt: varyant gerçekten farklı soruyu yanıtlıyor)."""
-    from ai_hub.xai_tabular.em_sensitivity import shap_kernel_em
-
-    W = np.zeros((6, 23))  # EM çıktı yerleşimi: D(7)+sinP(7)+cosP(7)+E(2)
-    W[5, :7] = 5.0  # duty_sum → yalnız D-kanalları
-    W[1, 7:] = 5.0  # y → yalnız faz+E kanalları
-    fn = lambda X: np.asarray(X, dtype=np.float64) @ W  # noqa: E731
-
-    rng = np.random.default_rng(3)
-    bg = rng.normal(size=(24, 6))
-    X = np.array([[0.5, 1.5, -0.3, 1.0, 0.8, 2.0]])
-
-    sv_duty = np.abs(shap_kernel_em(fn, X, n_kernel_samples=64, output_agg="duty", background=bg))[0]
-    sv_mean = np.abs(shap_kernel_em(fn, X, n_kernel_samples=64, output_agg="mean", background=bg))[0]
-
-    assert int(np.argmax(sv_duty)) == 5, f"'duty' agregasyonu duty_sum'u top-1 yapmadı: {sv_duty}"
-    assert sv_duty[1] < 0.05 * sv_duty[5], "faz-sürücü y 'duty' görünümüne sızdı"
-    assert int(np.argmax(sv_mean)) == 1, f"karşıt-kanıt bozuldu: 'mean' görünümü y'yi öne çıkarmalıydı: {sv_mean}"
-
-
-def test_KARSIT_KANIT_gecersiz_output_agg_ACIK_hata():
-    from ai_hub.xai_tabular.em_sensitivity import shap_kernel_em
-
-    with pytest.raises(ValueError, match="output_agg"):
-        shap_kernel_em(lambda X: X, np.zeros((1, 6)), output_agg="hepsi", background=np.zeros((4, 6)))
 
 
 # ── A6: termal/ses xai_method allowlist ──────────────────────────────────────

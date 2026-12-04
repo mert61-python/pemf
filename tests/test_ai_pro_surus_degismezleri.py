@@ -95,7 +95,6 @@ def dongu(monkeypatch):
         seans_anlik = dict(apis._active_session)
     izler: dict = {"surus": [], "stop": []}
     monkeypatch.setattr(air, "cv2", _SahteCv2())
-    monkeypatch.setattr(air, "_get_or_load_kedi", lambda *a, **k: None)
     monkeypatch.setattr(air, "_get_or_load_catorgan", lambda *a, **k: None)
     monkeypatch.setattr(air, "_predict_and_drive", lambda *a, **k: ([0.5] * 7, [0.0] * 7, 1.0))
     monkeypatch.setattr(air, "_drive_coils_ai_pro", lambda D, P: izler["surus"].append((D, P)))

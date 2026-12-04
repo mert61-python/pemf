@@ -53,7 +53,6 @@ def hz_env(monkeypatch):
         sess_snap = dict(apis._active_session)
 
     monkeypatch.setattr(air.cv2, "VideoCapture", _FakeCap)
-    monkeypatch.setattr(air, "_get_or_load_kedi", lambda: None)
     monkeypatch.setattr(air, "_get_or_load_catorgan", lambda: None)
     monkeypatch.setattr(air, "_localize_organ", lambda f, o: air._extract_organ_target({}, o, None))
     monkeypatch.setattr(air, "_drive_coils_ai_pro", lambda D, P: None)

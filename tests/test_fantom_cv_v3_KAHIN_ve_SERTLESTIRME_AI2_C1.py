@@ -165,11 +165,12 @@ def test_KRITIK_HEADLESS_manuel_secim_ve_pencere_YOK():
     assert PhantomCvPipeline(None, manual_fallback=True).manual_fallback is False
 
 
-def test_v3_EM_ongorucu_PAKET_yolundan():
-    from ai_hub.inference_em_fantom import inference_em_fantom as paket
+def test_v3_EM_ongorucusu_YOK_ve_sys_path_hilesi_YOK():
+    """Y369 (sahip 04-12): EM doz öngörücüsü (PhantomPredictor) silindi — hat onu ne içe aktarır ne çağırır."""
     from ai_hub.inference_em_fantom.phantom_cv_v3 import pipeline as pp
 
-    assert pp.PhantomPredictor is paket.PhantomPredictor
+    assert not hasattr(pp, "PhantomPredictor")
+    assert not re.search(r"^\s*(from|import)\s.*Predictor", Path(pp.__file__).read_text(encoding="utf-8"), re.M)
     # YAPISAL: paketin HİÇBİR modülü sys.path'e dokunmaz. (Süreç geneli sys.path bakılmaz — aynı koşumda v1 boru hatları
     # hâlâ yüklenebilir ve kendi eklemelerini yapar; ölçülen şey BU paketin davranışı.)
     paket_dizini = Path(pp.__file__).parent

@@ -68,7 +68,6 @@
     "veriBekleniyor": "Veri bekleniyor"
   },
   "efield": {
-    "bOlculmuyor": "Çalışan bobinlerde alan (B) ölçülmüyor — E hesaplanmadı.",
     "baslik": "Canlı E-Alanı",
     "bobinlerDurdu": "Bobinler durdu — alan üretilmiyor.",
     "canli": "● canlı",
@@ -76,10 +75,6 @@
     "cst": "Havada (ortamsız) hesaplanan değer — doku / tümör içindeki E çok daha düşüktür. E doğrudan ölçülmedi.",
     "cstKuyu": "Kuyu sıvısı içinde hesaplanan değer (ölçülen B + kuyu geometrisi; CST petri benzetimiyle doğrulandı). E doğrudan ölçülmedi.",
     "duraklandi": "duraklandı",
-    "dutyDisi": "⚠️ Σduty eğitim aralığı dışı — güvenilmez",
-    "dutyDisiAralikli": "⚠️ Σduty eğitim aralığı dışı — güvenilmez (model {{min}}–{{max}} ile eğitildi)",
-    "egitimBilinmiyor": "Modelin eğitim aralığı okunamadı — E hesaplanmadı.",
-    "egitimDisi": "Ölçülen B, modelin eğitim aralığı dışında — E hesaplanmadı (model orada güvenilir değil).",
     "etiket": "Canlı elektrik alanı göstergesi",
     "hedefKuyu": "Hedef kuyu",
     "ozet_one": "{{count}} bobin · B={{b}} mT · Σduty={{duty}}",
@@ -87,8 +82,7 @@
     "saglikli": "Sağlıklı",
     "satirEtiketi": "{{label}} alan {{deger}}",
     "tumKuyular": "Tüm kuyular (ort.)",
-    "tumor": "Tümör",
-    "yaklasik": "Yaklaşık değer — AI analizinin vekil modelinden (ODAK seansında E, CST benzetiminden hesaplanır). Doz için onay ekranındaki ODAK değerlerine bakın."
+    "tumor": "Tümör"
   },
   "ekran": {
     "aiProFantomPetri": "AI Pro — Fantom / Petri Kapalı-Döngü",
@@ -143,10 +137,10 @@
     "yogunlukKayit": "Yoğunluk (mT, yalnız kayıt)"
   },
   "emDoz": {
+    "alanSatiri": "Alan: {{alan}}",
     "konumYok": "konum çözülemedi (kabin dışı / geçersiz kesişim)",
     "pikselAlan": "{{px}} px² (mm² hesaplanmadı)",
-    "pikselNotu": "Ölçek yok (piksel kipi): koordinatlar piksel farkıdır; doz (D1–D7) ve E hesaplanmadı. Gerçek ölçek için {{olcekGirdisi}} girip yeniden analiz edin.",
-    "satir": "E_kanser: <kalin>{{kanser}}</kalin>   ·   E_sağlıklı: {{saglikli}}   ·   Alan: {{alan}}"
+    "pikselNotu": "Ölçek yok (piksel kipi): koordinatlar piksel farkıdır. Gerçek ölçek için {{olcekGirdisi}} girip yeniden analiz edin."
   },
   "hedef": {
     "bagDokusuTamiri": "Bağ Dokusu Tamiri",

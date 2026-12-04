@@ -151,7 +151,8 @@ def test_KRITIK_KEDI_yolu_davranis_GOLDEN(air, monkeypatch):
 
     Golden: aynı sahte cat_organ çıktısı için lokalizasyon tuple'ı refaktör öncesiyle AYNI olmalı (cm→mm ×10, güven geçidi).
     AP-17 (sahip 14 Kasım, BİLİNÇLİ sözleşme değişikliği): sürüş kaynağı yalnız ODAK — mühürde ODAK ayarı YOKSA D/P/E SIFIR ve
-    hocanın em_kedi modeli ÇAĞRILMAZ (eski golden "em_kedi D=0,9 → 0,50 kırpma" idi; kırpma zarfta `..._ZARFTA_tek_yerde` ile ölçülür)."""
+    hocanın em_kedi modeli ÇAĞRILMAZ (eski golden "em_kedi D=0,9 → 0,50 kırpma" idi; kırpma zarfta `..._ZARFTA_tek_yerde` ile ölçülür).
+    Y369 (sahip 04-12): em_kedi ve yükleyicisi SİLİNDİ — yokluğu da doğrulanır."""
     import servers.ai_pro_hedef as hedef
 
     monkeypatch.setattr(air, "_ai_hedef_modeli", "kedi")
@@ -164,18 +165,7 @@ def test_KRITIK_KEDI_yolu_davranis_GOLDEN(air, monkeypatch):
                 "_overlay_bgr": None,
             }
 
-    em_kedi = []
-
-    class _SahteKedi:
-        def predict(self, x, y, z, organ_id, achieved_B, duty_sum):
-            em_kedi.append(organ_id)
-            out = {f"D{i}": 0.9 for i in range(1, 8)}  # kırpma sınırının üstünde HAM
-            out.update({f"P{i}": 30.0 for i in range(1, 8)})
-            out["result_E"] = 0.5
-            return out
-
     monkeypatch.setattr(air, "_get_or_load_catorgan", lambda: _SahteCatOrgan())
-    monkeypatch.setattr(air, "_get_or_load_kedi", lambda: _SahteKedi())
     monkeypatch.setattr(air.cv2, "imwrite", lambda *a, **k: True)
 
     lz, lx, ly, lzz, lrel, _lov, ozne, _dokum = air._localize_organ(np.zeros((4, 4, 3), np.uint8), 2)
@@ -184,18 +174,17 @@ def test_KRITIK_KEDI_yolu_davranis_GOLDEN(air, monkeypatch):
 
     hedef.odak_ayarla(hedef.saglayici_al("kedi"), None)
     D, P, e = air._predict_and_drive(lx, ly, lzz, 2)
-    assert em_kedi == [], "AP-17: ODAK'sız kedi sürüşü hocanın em_kedi modeline düştü"
+    assert not hasattr(air, "_get_or_load_kedi"), "Y369: silinen em_kedi yükleyicisi geri geldi"
     assert (D, P, e) == ([0.0] * 7, [0.0] * 7, 0.0), f"ODAK'sız kedi SÜRÜLDÜ: {D[:2]}"
-    assert hedef.saglayici_al("kedi").achieved_B == 0.001, "kedi ekstra girdileri (B) değişti"
-    assert hedef.saglayici_al("kedi").duty_sum == 1.5, "kedi ekstra girdileri (duty_sum) değişti"
 
 
 def test_KRITIK_kedi_hedef_kumesi_TEK_KAYNAK_ve_0_6(air):
-    """Dört doğrulama noktası bu kümeyi kullanacak (Faz 1 ikinci parça). Kedi kümesi 0-6:
-    cat_organ 7-10'u lokalize eder ama em_kedi onları tedavi etmez (Audit P2 sessiz-sıfır)."""
+    """Dört doğrulama noktası bu kümeyi kullanacak (Faz 1 ikinci parça). Kedi kümesi 0-6: Y369 · 4a (sahip 04-12) kaynağı ODAK kedi
+    modellerinin eğitildiği CST kedisinin organları (karaciğer, böbrek, mide, bağırsak, mesane, pankreas) + Tüm Vücut; cat_organ 7-10'u
+    (kalp, dalak, akciğer) lokalize eder ama ODAK kedi modeli onlar için eğitilmedi (eski kaynak em_kedi `ORGAN_IDS`'iydi)."""
     import servers.ai_pro_hedef as hedef
 
-    assert hedef.saglayici_al("kedi").hedef_idleri() == frozenset(range(0, 7))
+    assert hedef.saglayici_al("kedi").hedef_idleri() == frozenset(range(0, 7)) == hedef.KEDI_HEDEF_IDLERI
 
 
 def test_YAPISAL_ai_pro_hedef_modul_seviyesinde_ai_hub_IMPORT_ETMEZ():

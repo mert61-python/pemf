@@ -21,27 +21,6 @@ from servers import ai_pro_hedef
 ARALIK = ((-10.0, 10.0), (-20.0, 20.0), (0.0, 5.0))
 
 
-@pytest.mark.parametrize(
-    "x,y,z,beklenen",
-    [
-        (0.0, 0.0, 2.0, False),  # içeride
-        (-10.0, -20.0, 0.0, False),  # alt sınırlar DAHİL
-        (10.0, 20.0, 5.0, False),  # üst sınırlar DAHİL
-        (-10.01, 0.0, 2.0, True),  # x altında
-        (0.0, 20.01, 2.0, True),  # y üstünde
-        (0.0, 0.0, 5.01, True),  # yalnız SON eksen dışarıda
-        (0.0, 0.0, -0.01, True),
-    ],
-)
-def test_MT1_D2_aralik_disi_SINIRLAR_dahil_her_eksen_ayri(x, y, z, beklenen):
-    assert ai_pro_hedef._aralik_disi(ARALIK, x, y, z) is beklenen
-
-
-@pytest.mark.parametrize("aralik", [None, (), []])
-def test_MT1_D2_aralik_disi_ARALIK_YOKSA_disarida_SAYILMAZ(aralik):
-    assert ai_pro_hedef._aralik_disi(aralik, 1e6, -1e6, 1e6) is False
-
-
 class _Kedi:
     ad = "kedi"
 

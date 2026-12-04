@@ -129,8 +129,8 @@ async def delegate_json(name: str, payload: dict):
     return await _post_async(url, json=payload)
 
 
-# ── SENKRON varyantlar: AI Pro closed-loop (cat_organ + em_kedi) SENKRON fonksiyonlardan
-#    (_localize_organ/_predict_and_drive, to_thread ile thread'de) çağrılır → httpx.Client (bloklayan).
+# ── SENKRON varyant: AI Pro closed-loop lokalizasyonu (cat_organ) SENKRON fonksiyonlardan
+#    (_localize_organ, to_thread ile thread'de) çağrılır → httpx.Client (bloklayan).
 #    Böylece AI Pro'nun AĞIR inference'ı da GPU servisine devredilir (Hoca yönü). Bkz ai_router. ──
 def delegate_infer_sync(name: str, content: bytes, filename: str = "input.jpg", data: dict = None):
     """SENKRON multipart görüntü devri (pemf-ai `/infer/<name>` → JSON). content=ham bayt.
@@ -138,9 +138,3 @@ def delegate_infer_sync(name: str, content: bytes, filename: str = "input.jpg", 
     form = {k: str(v) for k, v in (data or {}).items() if v is not None}
     url = f"{AI_SERVICE_URL}/infer/{name}"
     return _post_sync(url, files={"file": (filename, content)}, data=form)
-
-
-def delegate_json_sync(name: str, payload: dict):
-    """SENKRON JSON devri (pemf-ai `/infer/<name>` → JSON). AI Pro em_kedi sürüşü için."""
-    url = f"{AI_SERVICE_URL}/infer/{name}"
-    return _post_sync(url, json=payload)

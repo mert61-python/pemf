@@ -64,7 +64,6 @@ def air_env(monkeypatch):
         apis._active_session.update({"is_active": False, "mode": "Sistem Hazır"})
 
     monkeypatch.setattr(air.cv2, "VideoCapture", _FakeCap)
-    monkeypatch.setattr(air, "_get_or_load_kedi", lambda: None)
     monkeypatch.setattr(air, "_get_or_load_catorgan", lambda: None)
     monkeypatch.setattr(air, "_localize_organ", lambda f, o: (True, 10.0, 20.0, 30.0, 0.9, None, True))
     driven = []

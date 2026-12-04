@@ -494,14 +494,9 @@ describe("AiSpecApprovalModal", () => {
       "Sürülen bobin",
       "2/3",
       "Konum (mm): x 1,5 · y 2,5 · z 3,0",
-      "Tahmini alan (göreli, birimsiz): hedefte 0,50 · çevrede 0,10 (oran 5,0×)",
       "3B konum: kabin işaretiyle doğrulandı ✓",
       "Otomatik seçim bu hedefe mühürlendi: seans boyunca yalnız «Tümör 1» sürülür; hedef kaybolursa sürüş durur.",
-      "Konum, modelin eğitim aralığı dışında olabilir — sonuç araştırma amaçlıdır.",
       "Lokalizasyon güveni: %40 — DÜŞÜK, konumu doğrulayın",
-      "Dozu en çok belirleyen: konum X · doku tipi (eğitim aralığı dışı)",
-      "⚠ Açıklamadaki değer eğitim aralığı dışında (doku tipi) — açıklama tahmin dışı bölgeye uzanıyor; konumu ve parametreleri doğrulayın.",
-      "Öğrenilmemiş girdi: güç bütçesi — model eğitiminde sabitti, dozu etkilemez; açıklamaya katılmadı.",
       "%30.0",
       "%12.5",
       "%0.0",
@@ -509,6 +504,11 @@ describe("AiSpecApprovalModal", () => {
       "Faz",
     ]) {
       expect(m).toContain(s);
+    }
+    // Y369: SPECS / META eski alanları (e_cancer / e_healthy / ood / xaiSensitivity) taşısa da göreli alan, eğitim aralığı ve
+    // "dozu en çok belirleyen" satırları ARTIK YOK (hocanın EM doz vekil modelleri silindi).
+    for (const s of ["Tahmini alan", "eğitim aralığı", "Dozu en çok belirleyen", "Öğrenilmemiş girdi"]) {
+      expect(m).not.toContain(s);
     }
   });
 
@@ -527,14 +527,9 @@ describe("AiSpecApprovalModal", () => {
       "Driven coils",
       "2/3",
       "Position (mm): x 1.5 · y 2.5 · z 3.0",
-      "Estimated field (relative, unitless): at the target 0.50 · surroundings 0.10 (ratio 5.0×)",
       "3D position: verified with the cabin marker ✓",
       "The automatic selection was sealed to this target: only «Tümör 1» is driven during the session; if the target is lost, driving stops.",
-      "The position may be outside the model's training range — the result is for research purposes.",
       "Localization confidence: 40% — LOW, verify the position",
-      "Main dose determinants: position X · tissue type (outside the training range)",
-      "⚠ A value in the explanation is outside the training range (tissue type) — the explanation extends into a region beyond the prediction; verify the position and the parameters.",
-      "Unlearned input: power budget — it was constant in the model training, does not affect the dose, and was excluded from the explanation.",
       "30.0%",
       "12.5%",
       "0.0%",
@@ -542,6 +537,9 @@ describe("AiSpecApprovalModal", () => {
       "Phase",
     ]) {
       expect(m).toContain(s);
+    }
+    for (const s of ["Estimated field", "training range", "Main dose determinants", "Unlearned input"]) {
+      expect(m).not.toContain(s); // Y369 (TR kolu ile aynı)
     }
     expect(u.getByLabelText("AI session recommendation approval dialog")).toBeTruthy();
     expect(u.getByLabelText("Reject the recommendation")).toBeTruthy();
@@ -651,33 +649,36 @@ describe("AiReviewControls / ReviewBadge", () => {
 describe("PemfKapisiKutusu", () => {
   const KAPI = (ek: object) => ({ surulebilir: false, pemf_gecerli: true, nedenler: ["n"], mesajlar: [], varsayimlar: [], ...ek });
 
-  it("TR: başlıklar, rozetler ve bağlam satırı göç öncesiyle aynı", () => {
+  it("TR: başlıklar ve rozetler göç öncesiyle aynı; Y369: bağlam satırı YOK", () => {
     let m = metin(render(<PemfKapisiKutusu model="fantom" reliable={false} kapi={KAPI({})} />));
     expect(m).toContain("⛔ Sonuç bobin sürüşüne KULLANILAMAZ (kabin konumu geçerli — nedenler aşağıda)");
     expect(m).toContain("   ·   ⛔ tespit güvenilir DEĞİL");
-    expect(m).toContain("Aşağıdaki D / P / E değerleri bobin sürüşüne ESAS ALINMAZ:");
-    expect(m).toContain("Canlı E göstergesi ve “dozu en çok belirleyen” açıklaması bu sonuçtan kurulmadı — sonuç sürülebilir değil (nedenler aşağıda).");
+    // Y369: "esas alınmaz" satırı artık D / P / E değerlerinden söz etmez (bölge satırında D / P / E yok); eski Y144 bağlam satırı YOK.
+    expect(m).toContain("Bu sonuç bobin sürüşüne ESAS ALINMAZ:");
+    expect(m).not.toContain("D / P / E");
+    expect(m).not.toContain("dozu en çok belirleyen");
     m = metin(render(<PemfKapisiKutusu model="petri" kapi={KAPI({ pemf_gecerli: false })} />));
     expect(m).toContain("⛔ PEMF girdisi GEÇERSİZ");
-    expect(m).toContain("“Dozu en çok belirleyen” açıklaması bu sonuçtan üretilmedi — sonuç sürülebilir değil (nedenler aşağıda).");
+    expect(m).toContain("Bu sonuç bobin sürüşüne ESAS ALINMAZ:");
+    expect(m).not.toContain("Dozu en çok belirleyen");
     m = metin(render(<PemfKapisiKutusu model="fantom" reliable kapi={KAPI({ surulebilir: true, mesajlar: [{ kod: "k", metin: "Sunucu metni" }] })} />));
     expect(m).toContain("✔ PEMF girdisi geçerli");
     expect(m).toContain("   ·   ✔ tespit güvenilir");
     expect(m).toContain("• Sunucu metni"); // sunucudan gelen metin AYNEN (sunucu dil katmanı ayrı grup)
   });
 
-  it("KRİTİK EN: başlıklar, rozetler ve bağlam satırı", async () => {
+  it("KRİTİK EN: başlıklar ve rozetler; Y369: bağlam satırı YOK", async () => {
     await enYap();
     let m = metin(render(<PemfKapisiKutusu model="fantom" reliable={false} kapi={KAPI({})} />));
     expect(m).toContain("⛔ The result CANNOT BE USED for coil driving (cabin position is valid — reasons below)");
     expect(m).toContain("   ·   ⛔ detection is NOT reliable");
-    expect(m).toContain("The D / P / E values below are NOT used as the basis for coil driving:");
-    expect(m).toContain(
-      "The live E indicator and the “main dose determinant” explanation were not built from this result — the result is not drivable (reasons below).",
-    );
+    expect(m).toContain("This result is NOT used as the basis for coil driving:");
+    expect(m).not.toContain("D / P / E");
+    expect(m).not.toContain("main dose determinant");
     m = metin(render(<PemfKapisiKutusu model="petri" kapi={KAPI({ pemf_gecerli: false })} />));
     expect(m).toContain("⛔ PEMF input is INVALID");
-    expect(m).toContain("The “main dose determinant” explanation was not produced from this result — the result is not drivable (reasons below).");
+    expect(m).toContain("This result is NOT used as the basis for coil driving:");
+    expect(m).not.toContain("main dose determinant");
     m = metin(render(<PemfKapisiKutusu model="fantom" reliable kapi={KAPI({ surulebilir: true })} />));
     expect(m).toContain("✔ PEMF input is valid");
     expect(m).toContain("   ·   ✔ detection is reliable");

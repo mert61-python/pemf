@@ -50,9 +50,10 @@ it("KRİTİK ODK10: 0,001 V/m altı kuyu E'si '0.0000' DEĞİL — 3 anlamlı ba
   expect(u.getByText("0,0000")).toBeTruthy(); // gerçek sıfır (çevre) — hesaplanan sıfır
 });
 
-it("YAPISAL ODK10: vekil (analiz bağlamı) ortam alanından ETKİLENMEZ — 'yaklaşık' kalır", () => {
+it("YAPISAL ODK10 · Y369: kaynaksız (eski vekil) değer ortam alanıyla 'kuyu sıvısı' (CST) etiketi ALMAZ; 'yaklaşık' etiketi de YOK", () => {
   mockLive.snapshot = { eField: { ...temel, kaynak: undefined, healthy: 0.02, cancer: 0.05, avg: 0.035, ortam: "kuyu" } };
   const u = render(<EFieldBar />);
-  expect(u.getByTestId("efield-yaklasik")).toBeTruthy();
+  expect(u.getByText("Hedef kuyu")).toBeTruthy(); // ARA DOĞRULAMA: bar çizildi (AP-15 kuyu etiketleri ortamdan)
   expect(u.queryByTestId("efield-cst-kuyu")).toBeNull();
+  expect(u.queryByTestId("efield-yaklasik")).toBeNull();
 });

@@ -614,7 +614,6 @@ def ai_pro_loop_ortami(api, monkeypatch):
 
     izler: dict = {"stop_session_coils": [], "surus": []}
     monkeypatch.setattr(ai_router, "cv2", _SahteCv2())
-    monkeypatch.setattr(ai_router, "_get_or_load_kedi", lambda *a, **k: None)
     monkeypatch.setattr(ai_router, "_get_or_load_catorgan", lambda *a, **k: None)
     monkeypatch.setattr(api, "_stop_session_coils", lambda c=None: izler["stop_session_coils"].append(list(c or [])))
     monkeypatch.setattr(api, "_ws_broadcast_sync", lambda *a, **k: None)

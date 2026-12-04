@@ -1,10 +1,9 @@
 // Author: mertaygn, cglrgrkn
 /**
- * HEKİM ONAY MODALI — XAI SATIRI (Faz 1 kalem 6, 2026-08-26).
+ * HEKİM ONAY MODALI — XAI SATIRI (Faz 1 kalem 6, 2026-08-26) · Y369.
  *
- * Backend /ai/pro/propose meta.xaiSensitivity taşıyor ("önerilen dozu en çok ne belirledi",
- * D-kanal hafif duyarlılık). Modal bunu Türkçe etiketlerle göstermeli; alan yoksa (eski
- * backend / XAI hatası zarif düşüşü) satır TAMAMEN gizli.
+ * Y369 (sahip 01-12 / 04-12): hocanın EM doz vekil modelleri silindi — backend /ai/pro/propose artık `meta.xaiSensitivity`
+ * ("önerilen dozu en çok ne belirledi") göndermez. Eski backend gönderse bile modal satırı GÖSTERMEZ (açıklanan model yok).
  */
 import { fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
@@ -22,29 +21,35 @@ const SPECS = {
 
 const bos = () => {};
 
-it("KRİTİK: meta.xaiSensitivity → 'Dozu en çok belirleyen' satırı TÜRKÇE etiketlerle görünür", () => {
-  const u = render(
-    <AiSpecApprovalModal
-      visible
-      specs={SPECS}
-      meta={{
-        reliability: 0.8,
-        xaiSensitivity: [
-          { feature: "duty_sum", etki: 0.148 },
-          { feature: "y", etki: 0.056 },
-          { feature: "achieved_B", etki: 0.054 },
-        ],
-      }}
-      organName="Karaciğer"
-      onApprove={bos}
-      onReject={bos}
-      onDismiss={bos}
-    />,
-  );
-  const satir = u.getByText(/Dozu en çok belirleyen/);
-  const metin = Array.isArray(satir.props.children) ? satir.props.children.join("") : String(satir.props.children);
-  expect(metin).toContain("güç bütçesi"); // duty_sum Türkçe etiketi
-  expect(metin).toContain("hedef alan"); // achieved_B Türkçe etiketi
+/** Y369 öncesi backend'in onay meta'sı — kalkan alanlar (xaiSensitivity / ood) DOLU. */
+const ESKI_META = {
+  reliability: 0.8,
+  method: "aruco_pnp",
+  ood: true,
+  xaiSensitivity: [
+    { feature: "duty_sum", etki: 0.148 },
+    { feature: "organ_id", etki: 0.06 },
+    { feature: "achieved_B", etki: 0.054, egitim_disi: true },
+    { feature: "x", etki: 0, ogrenilmemis: true },
+  ],
+};
+
+it("KRİTİK (Y369): eski backend meta.xaiSensitivity gönderse de 'Dozu en çok belirleyen' / eğitim dışı / öğrenilmemiş satırları YOK (kedi + araştırma)", () => {
+  const durumlar: { specs: typeof SPECS & { model?: string; target_label?: string }; organName?: string }[] = [
+    { specs: SPECS, organName: "Karaciğer" },
+    { specs: { ...SPECS, model: "fantom", target_label: "Tümör 1" } },
+  ];
+  for (const { specs, organName } of durumlar) {
+    const u = render(
+      <AiSpecApprovalModal visible specs={specs} meta={ESKI_META} organName={organName}
+        onApprove={bos} onReject={bos} onDismiss={bos} />,
+    );
+    expect(u.getByLabelText("Öneriyi onayla ve seansı başlat")).toBeTruthy(); // ARA DOĞRULAMA: modal çizildi
+    for (const yok of [/Dozu en çok belirleyen/, /güç bütçesi/, /hedef alan/, /doku tipi/, /organ seçimi/, /Öğrenilmemiş girdi/, /eğitim aralığı/]) {
+      expect(u.queryByText(yok)).toBeNull();
+    }
+    u.unmount();
+  }
 });
 
 it("KARŞIT-KANIT: alan yoksa (eski backend / XAI zarif düşüşü) satır GİZLİ", () => {
@@ -137,8 +142,6 @@ const FANTOM = {
   e_field: 0.13,
   model: "fantom",
   target_label: "Tümör 2",
-  e_cancer: 0.13,
-  e_healthy: 0.06,
 };
 
 it("KRİTİK: araştırma önerisinde başlık MODEL + HEDEF, alt satırda 'araştırma amaçlı'", () => {
@@ -154,28 +157,26 @@ it("KRİTİK: araştırma önerisinde başlık MODEL + HEDEF, alt satırda 'ara�
   expect(u.getByText("Tümör 2")).toBeTruthy();
 });
 
-it("KRİTİK: konum ve GÖRELİ alan Türkçe ondalıkla; birim UYDURULMAZ", () => {
+it("KRİTİK: konum Türkçe ondalıkla; Y369: eski e_cancer / e_healthy gelse de 'Tahmini alan' (göreli E) satırı YOK", () => {
+  // Y369 öncesi mühür: hedef / çevre göreli E'si dolu (hoca modelinin birimsiz E'si) — artık hesaplanmıyor, gösterilmez.
+  const eskiMuhur = { ...FANTOM, e_cancer: 0.13, e_healthy: 0.06 };
   const u = render(
-    <AiSpecApprovalModal visible specs={FANTOM}
+    <AiSpecApprovalModal visible specs={eskiMuhur}
       meta={{ reliability: 0.8, method: "aruco_pnp", x_mm: -42.5, y_mm: 7.25, z_mm: 0 }}
       onApprove={bos} onReject={bos} onDismiss={bos} />,
   );
   expect(u.getByText("Konum (mm): x -42,5 · y 7,3 · z 0,0")).toBeTruthy();
-  const e = u.getByText(/Tahmini alan/);
-  const metin = Array.isArray(e.props.children) ? e.props.children.join("") : String(e.props.children);
-  expect(metin).toContain("göreli, birimsiz");
-  expect(metin).toContain("hedefte 0,13");
-  expect(metin).toContain("çevrede 0,06");
-  expect(metin).not.toContain("V/m");
+  expect(u.queryByText(/Tahmini alan/)).toBeNull();
+  expect(u.queryByText(/hedefte|çevrede/)).toBeNull();
 });
 
-it("KRİTİK: kabin işareti rozeti + eğitim aralığı (ood) uyarısı görünür", () => {
+it("KRİTİK: kabin işareti rozeti görünür; Y369: eski `ood` gelse de eğitim aralığı uyarısı YOK", () => {
   const u = render(
-    <AiSpecApprovalModal visible specs={FANTOM} meta={{ reliability: 0.8, method: "aruco_pnp", ood: true }}
+    <AiSpecApprovalModal visible specs={FANTOM} meta={ESKI_META}
       onApprove={bos} onReject={bos} onDismiss={bos} />,
   );
   expect(u.getByText(/kabin işaretiyle doğrulandı/)).toBeTruthy();
-  expect(u.getByText(/eğitim aralığı dışında olabilir/)).toBeTruthy();
+  expect(u.queryByText(/eğitim aralığı dışında olabilir/)).toBeNull();
 });
 
 it("KRİTİK: petri önerisinde sınıf ayrımı çekincesi YAZILI (fantomda yok)", () => {
@@ -190,19 +191,6 @@ it("KRİTİK: petri önerisinde sınıf ayrımı çekincesi YAZILI (fantomda yok
       onApprove={bos} onReject={bos} onDismiss={bos} />,
   );
   expect(f.queryByText(/Kanserli\/sağlıklı ayrımı/)).toBeNull();
-});
-
-it("KRİTİK: XAI'da organ_id kanalı araştırmada 'doku tipi' der (kedide 'organ seçimi')", () => {
-  const xai = { reliability: 0.8, method: "aruco_pnp", xaiSensitivity: [{ feature: "organ_id", etki: 0.2 }] };
-  const a = render(
-    <AiSpecApprovalModal visible specs={FANTOM} meta={xai} onApprove={bos} onReject={bos} onDismiss={bos} />,
-  );
-  expect(a.getByText(/doku tipi/)).toBeTruthy();
-  const k = render(
-    <AiSpecApprovalModal visible specs={SPECS} meta={xai} organName="Karaciğer"
-      onApprove={bos} onReject={bos} onDismiss={bos} />,
-  );
-  expect(k.getByText(/organ seçimi/)).toBeTruthy();
 });
 
 it("KARŞIT-KANIT: kedi önerisi (model alanı YOK) ekranı BİREBİR eski hâlinde", () => {

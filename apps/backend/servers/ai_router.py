@@ -19,7 +19,6 @@ from servers.ai_client import (
     delegate_infer,
     delegate_infer_sync,  # mikroservis: AI'yı GPU servisine devret (bayraklı; sync=AI Pro loop)
     delegate_json,
-    delegate_json_sync,
 )
 from servers.entitlement import ai_queue_gate, require_research  # tier-enforcement (flag-gated, fail-open)
 
@@ -708,13 +707,6 @@ _AI_PRO_FREQ_HZ = 100.0
 # yazılır, `/start` seansın sürüş frekansını mühürden kurar (`_ai_pro_frek_hz`), durdurma 100'e döndürür. Varsayılan 100 (KD-3a kararı).
 AI_PRO_FREKANSLARI = (76.0, 100.0, 107.0, 147.0)
 _ai_pro_frek_hz = _AI_PRO_FREQ_HZ
-# em_kedi modelinin sabit ekstra girdileri (eski camera_ai_thread ile birebir: 0.001 T = 1 mT · 1.5).
-# ⚠️ D7.02 (DENETIM-12 P2): TEK KAYNAK `ai_pro_hedef.KEDI_*` — sürüş (`_predict_and_drive_cpu/_gpu`) bu adları, XAI açıklaması
-# ve onay metası `KediSaglayici.achieved_B/duty_sum`'ı okur; iki ayrı literal sahip kararı #9'u ("açıklama dozun FİİLEN
-# hesaplandığı girdilerle") yalnız TESADÜFEN tutuyordu. Adlar korunur (monkeypatch çıpaları). Kapı:
-# tests/test_kedi_ai_pro_ek_girdileri_TEK_KAYNAK_D7_02.py
-_AI_ACHIEVED_B = ai_pro_hedef.KEDI_ACHIEVED_B
-_AI_DUTY_SUM = ai_pro_hedef.KEDI_DUTY_SUM
 #: Organ kimliği → ad işlevi (`ai.organ.*`; anahtarlar AÇIK yazılır — dinamik anahtar yok). Ad `mode` VERİSİNE de girer (`AI Pro · model · organ`) → veri için `dil="tr"`.
 _ORGAN_ADLARI = {
     0: lambda dil: ceviri.t("ai.organ.tumVucut", dil=dil),
@@ -781,22 +773,6 @@ _ai_organ_cache = {
 # reliability'si baska koordinatla) + celiskili bobin komutu. Kisa kritik-bolumler icin tek kilit
 # (I/O kilit DISINDA → deadlock yok).
 _ai_cache_lock = _ai_threading.Lock()
-
-
-def _get_or_load_kedi():
-    """KediPredictor'ı (em_kedi BiLSTM_XXL_Raw) thread-safe önbellekle."""
-
-    def _load():
-        # ONNX dosyasını standart kurulum/release_assets yolundan hazırla (find_installed_model).
-        try:
-            download_model_sync("ai_hub/em_kedi/BiLSTM_XXL_Raw.onnx")
-        except Exception as _de:
-            logger.warning("em_kedi ONNX indirme/çözümleme uyarısı: %s", _de)
-        from ai_hub.em_kedi.inference_em_kedi import KediPredictor
-
-        return KediPredictor(providers=["CPUExecutionProvider"])
-
-    return _get_or_load_model("em_kedi", _load)
 
 
 def _get_or_load_catorgan():
@@ -891,45 +867,14 @@ def _extract_organ_target(organs_by_id, organ_id, overlay, hat=None):
         if _neden.startswith("kabin boyutu okunamadı"):
             _kabin_okunamaz_bildir()
         return False, 0.0, 0.0, 0.0, rel, overlay, kedi_var, dokum
-
-    def _mm(v):
-        # em_kedi eğitim aralığı ±300 mm. Kabin İÇİNDE kalan tek kısılan bant x ∈ (300, 325] mm (bkz. rapor, Açık).
-        return max(-300.0, min(300.0, v))
-
-    _kisik = (_mm(ham_mm[0]), _mm(ham_mm[1]), _mm(ham_mm[2]))
-    if _kisik != ham_mm:
-        _kiskac_izi(organ_id, ham_mm, _kisik)
-    return (rel >= _MIN_RELIABILITY), _kisik[0], _kisik[1], _kisik[2], rel, overlay, kedi_var, dokum
+    # Y369 · 4a (sahip 04-12): eski ±300 mm kıskacı hocanın em_kedi EĞİTİM aralığıydı (model silindi). Hedef sınırı artık KABİN
+    # (yukarıdaki D1.85 reddi — `kabin_yari_boyut_mm`, kabin yapılandırmasından) + ODAK planının kendi engelleri (ör. kabin dışı
+    # hedef) + ODAK kedi organ kümesi (`ai_pro_hedef.KEDI_HEDEF_IDLERI`) — kabin içindeki konum KISILMADAN aynen döner.
+    return (rel >= _MIN_RELIABILITY), ham_mm[0], ham_mm[1], ham_mm[2], rel, overlay, kedi_var, dokum
 
 
-#: 1-C inceleme i7-F-9: (300, 325] mm bandı kısma izi — organ + cm değeri başına bu aralıkta en çok BİR WARNING.
-_KISKAC_IZ_ARALIK_S = 60.0
-_kiskac_iz_son: dict = {}
 #: 1-C inceleme i7-F-8: kabin yapılandırması okunamazken eylem bildirimi — seans (onay) başına BİR KEZ.
 _kabin_okunamaz_bildirilen: dict = {"anahtar": None}
-
-
-def _kiskac_izi(organ_id, ham_mm, kisik_mm) -> None:
-    """i7-F-9: kabin İÇİ ama em_kedi eğitim aralığı (±300 mm) DIŞI hedef kısılınca İZ bırak. Ölçüldü: x ∈ (300, 325] mm
-    iz bırakmadan (WARNING yok, yanıtta kısılmış değer) ±300'e kısılıp sürülüyordu. Ö.4-Y9: YENİ kıskaç DEĞİL —
-    mevcut ±300 kıskacının görünürlüğü (kısma kararı sahip/model işi, rapor "Açık")."""
-    try:
-        anahtar = (int(organ_id), tuple(round(a / 10.0) for a in ham_mm))
-        simdi = time.monotonic()
-        if simdi - _kiskac_iz_son.get(anahtar, -1e9) < _KISKAC_IZ_ARALIK_S:
-            return
-        if len(_kiskac_iz_son) > 256:
-            _kiskac_iz_son.clear()
-        _kiskac_iz_son[anahtar] = simdi
-        logger.warning(
-            "AI Pro hedefi (organ %s) kabin İÇİNDE ama em_kedi eğitim aralığı (±300 mm) DIŞINDA: %s mm → %s mm'ye "
-            "kısıldı (doz tahmini kısılmış konumla yapılır).",
-            organ_id,
-            tuple(round(a, 1) for a in ham_mm),
-            tuple(round(a, 1) for a in kisik_mm),
-        )
-    except Exception:
-        logger.debug("kıskaç izi yazılamadı", exc_info=True)
 
 
 def _kabin_okunamaz_bildir() -> None:
@@ -1264,8 +1209,9 @@ def _duzlem_kalibrasyonu_kapisi(saglayici) -> None:
 
 
 #: Y142 (S-AI1.5, sahip 2026-10-13): KEDİ AI Pro kapalı döngü SÜRÜŞÜ — VARSAYILAN KAPALI.
-#: Neden: hocanın uyarısı "EM'e henüz güvenme, bobine gönderme" — kedi kabin çerçevesi ↔ em_kedi EĞİTİM çerçevesinin aynı
-#: olduğu hiçbir ölçümle kanıtlanmadı (AI-1 K2: kabin içi eğitim DIŞI hedef yalnız `ood` ile işaretlenip SÜRÜLÜYORDU).
+#: Neden (Y369 · 4a, sahip 04-12 — bayrak KALIR): kedi sürüşü ODAK kedi planıyla (KEDI_TV / KEDI_ORGAN) yapılır ve kedi kabin
+#: çerçevesi ↔ ODAK kedi gövde modelinin aynı olduğu tezgâhta hiçbir ölçümle kanıtlanmadı (eski gerekçe hocanın em_kedi EĞİTİM
+#: çerçevesiydi — model Y369 ile silindi).
 #: Kapalıyken analiz, hazırlık, öneri ve onay ekranı GÖRÜNÜR kalır; AI Pro'dan BAŞLATMA, onay mührü ve BOBİN SÜRÜŞÜ eylem
 #: söyleyen iletiyle reddedilir. Elle seans (Kontrol), araştırma sağlayıcıları (kendi bayrakları) ve ACİL DURDUR ETKİLENMEZ
 #: (Ö.4-Y8). Anlam araştırma bayrağıyla AYNI: yok / boş / bozuk = KAPALI; yalnız `1|true|yes|on` açar. Tezgâhta kabin → EM
@@ -1306,18 +1252,11 @@ def otomatik_hedef_secilemedi_mesaji() -> str:
 
 
 def _yukle_em_fantom_cv() -> dict:
-    """phantom_cv_v3 boru hattı + PhantomPredictor'ı BİR KEZ ısıt → `_get_or_load_model` önbelleğine.
+    """phantom_cv_v3 boru hattını BİR KEZ kur → `_get_or_load_model` önbelleğine (anahtar "em_fantom_cv"; ad tarihsel).
 
-    ⚠️ MODÜL SEVİYESİNE TAŞINDI (2026-09-09): eskiden `analyze_em_fantom` içinde bir kapanıştı.
-    Araştırma AI Pro fantom sağlayıcısı AYNI önbelleği kullanacağı için (anahtar "em_fantom_cv")
-    yükleyici de tek olmalı — aksi halde 60 MB ONNX + scaler'lar analiz ve seans yolları için İKİ
-    KEZ yüklenirdi. Dönen sözlük sözleşmesi DEĞİŞMEDİ: {cfg, predictor, cls}.
+    Araştırma AI Pro fantom sağlayıcısı ve AI Hub analizi AYNI önbelleği kullanır. Y369 (sahip 04-12): hocanın EM doz modeli
+    (PhantomPredictor / BiLSTM ONNX) SİLİNDİ — sözlük {cfg, cls}; tümör tespiti klasik CV (ağırlıksız).
     """
-    # Büyük ONNX runtime'da indirilir (ProgramData/HF); yerel dev'de mevcut.
-    try:
-        download_model_sync("ai_hub/inference_em_fantom/BiLSTM_XXL_Raw.onnx")
-    except Exception as _de:
-        logger.warning("em_fantom ONNX indirme/çözümleme uyarısı: %s", _de)
     # AI-2 (2026-10-12): hocanın fantom v3'ü (T1–T5 sabit kimlik, halka ölçeği, `reliable`, `pemf_valid`) — v1 emekli.
     from ai_hub.inference_em_fantom.phantom_cv_v3 import (
         PhantomCvPipeline,
@@ -1325,17 +1264,14 @@ def _yukle_em_fantom_cv() -> dict:
     )
 
     cfg = load_cabin_config(None)  # gömülü cabin_config_v3.yaml (saha kabin ölçüsü + hocanın phantom_v2 bölümü)
-    warm = PhantomCvPipeline(cfg, manual_fallback=False)
-    _ = warm.predictor  # ONNX + scaler'ları bir kez yükle
-    return {"cfg": cfg, "predictor": warm._predictor, "cls": PhantomCvPipeline}
+    return {"cfg": cfg, "cls": PhantomCvPipeline}
 
 
 def _yukle_em_petri_cv() -> dict:
-    """petri_cv_v2 boru hattı + YOLO11m-seg + PetriPredictor'ı BİR KEZ ısıt → önbelleğe.
+    """petri_cv_v2 boru hattı + YOLO11m-seg'i BİR KEZ ısıt → önbelleğe (anahtar "em_petri_cv"; ad tarihsel).
 
-    ⚠️ MODÜL SEVİYESİNE TAŞINDI (2026-09-09; fantomla aynı gerekçe): 239 MB BaggingRegressor +
-    90 MB YOLO analiz ve seans yolları için iki kez yüklenmesin. Sözleşme DEĞİŞMEDİ:
-    {cfg, cls, yolo, predictor, yolo_path}.
+    90 MB YOLO analiz ve seans yolları için iki kez yüklenmesin. Y369 (sahip 04-12): hocanın EM doz modeli (PetriPredictor /
+    BaggingRegressor) SİLİNDİ — sözlük {cfg, cls, yolo, yolo_path}.
     """
     # AI-2 (2026-10-12): hocanın petri v2'si (24'lük plaka ızgarası A1–D6, `pemf_valid`, kontrol kuyucuklu sınıflama) — v1 emekli.
     from ai_hub.inference_petri_dish.petri_cv_v2 import (
@@ -1354,7 +1290,6 @@ def _yukle_em_petri_cv() -> dict:
     cfg = load_cabin_config(None)  # gömülü cabin_config_v2.yaml (saha kabin ölçüsü + hocanın multiwell bölümü)
     # yolo_device="cpu" ŞART (headless — CUDA yok).
     warm = PetriCvPipeline(cfg, yolo_model_path=yolo_path, yolo_device="cpu")
-    _ = warm.predictor  # BaggingRegressor ONNX (kendi fallback'i)
     try:
         warm.process_image(np.zeros((640, 640, 3), dtype=np.uint8))  # YOLO modelini ısıt
     except Exception:
@@ -1363,7 +1298,6 @@ def _yukle_em_petri_cv() -> dict:
         "cfg": cfg,
         "cls": PetriCvPipeline,
         "yolo": warm.yolo,
-        "predictor": warm._predictor,
         "yolo_path": yolo_path,
     }
 
@@ -1400,7 +1334,7 @@ def _pemf_alanlari(payload: dict, model: str, kosulsuz: bool = False) -> dict:
 
 
 def _saglayici_meta() -> dict:
-    """Aktif sağlayıcının SON lokalizasyon meta'sı (hedef adayları, kalibrasyon yöntemi, E, ood).
+    """Aktif sağlayıcının SON lokalizasyon meta'sı (hedef adayları, kalibrasyon yöntemi, kapı).
 
     Kedi hattı BOŞ döndürür (kare üstü aday üretmez; organ çiplerden seçilir) → yalnız-ek alanlar
     boş kalır ve veteriner tel sözleşmesi DEĞİŞMEZ."""
@@ -1416,16 +1350,13 @@ def _saglayici_cache_alanlari() -> dict:
 
     Üç lokalizasyon yolu (hazırlık / seans / mobil kare) aynı alanları yazar → /status, WS
     `ai_vision` ve /frame yanıtları tek kaynaktan beslenir (kare üstü hedef seçimi + kalibrasyon
-    rozeti + onay ekranı E/ood satırları)."""
+    rozeti)."""
     m = _saglayici_meta()
     return {
         "targets": m.get("targets") or [],
         "method": m.get("method") or "",
         "mm_per_px": m.get("mm_per_px"),
         "target_label": m.get("target_label") or "",
-        "e_cancer": m.get("e_cancer"),
-        "e_healthy": m.get("e_healthy"),
-        "ood": bool(m.get("ood")),
         # Y143: lokalizasyonun SEÇTİĞİ hedefin kalıcı kimliği (araştırma; kedide yok → None). Otomatik (0) öneri bunu mühürler.
         "secili_id": m.get("secili_id"),
         # T3 · Y189: bu konum KOŞULSUZ kipte mi bulundu (öneri tazelik denetimi ve mühür buna bakar; kedide hep False).
@@ -1675,50 +1606,10 @@ def _localize_organ(frame, organ_id):
     return _aktif_saglayici().localize(frame, organ_id)
 
 
-def _predict_and_drive_cpu(x_mm, y_mm, z_mm, organ_id):
-    """em_kedi'yi YEREL (in-process CPU) çalıştır → D[7]/P[7]/e_field. (tek-EXE + GPU-fallback yolu).
-    Eski PyQt davranışı: duty 0..0.50 clip (modelin kendi politikası); EK clamp yok."""
-    predictor = _get_or_load_kedi()
-    result = predictor.predict(
-        x=x_mm,
-        y=y_mm,
-        z=z_mm,
-        organ_id=organ_id,
-        achieved_B=_AI_ACHIEVED_B,
-        duty_sum=_AI_DUTY_SUM,
-    )
-    # ⚠️ HAM: duty kirpmasi `_predict_and_drive` ZARFINDA (2026-09-08, tek kaynak).
-    D = [float(result.get(f"D{i}", 0.0)) for i in range(1, 8)]
-    P = [float(result.get(f"P{i}", 0.0)) for i in range(1, 8)]  # zaten bobin-1 referanslı
-    e_field = float(max(0.0, result.get("result_E", 0.0)))
-    return D, P, e_field
-
-
-def _predict_and_drive_gpu(x_mm, y_mm, z_mm, organ_id):
-    """em_kedi sürüş inference'ını GPU servisine DEVRET (delegate_json_sync; zaten to_thread'de) → D/P/E.
-    (Hoca yönü: AI Pro'nun bobin-sürüş modeli de Docker/GPU'da.) Aynı duty-clip(0..0.50) + faz-referansı."""
-    resp = delegate_json_sync(
-        "em_kedi",
-        {
-            "x": x_mm,
-            "y": y_mm,
-            "z": z_mm,
-            "organ_id": int(organ_id),
-            "achieved_B": _AI_ACHIEVED_B,
-            "duty_sum": _AI_DUTY_SUM,
-        },
-    )
-    # ⚠️ HAM: duty kirpmasi `_predict_and_drive` ZARFINDA (2026-09-08, tek kaynak).
-    D = [float(resp.get(f"D{i}", 0.0)) for i in range(1, 8)]
-    P = [float(resp.get(f"P{i}", 0.0)) for i in range(1, 8)]
-    e_field = float(max(0.0, resp.get("result_E", 0.0)))
-    return D, P, e_field
-
-
 def _predict_and_drive(x_mm, y_mm, z_mm, organ_id):
-    """EM doz modeli → D[7]/P[7]/e_field — AKTİF SAĞLAYICIYA delege eder (Faz 1, 2026-09-08).
+    """Sürüş planı (ODAK duty / faz) → D[7]/P[7]/e_field — AKTİF SAĞLAYICIYA delege eder (Faz 1, 2026-09-08).
 
-    ⚠️ DUTY KIRPMASI ARTIK TEK YERDE: burada. Eskiden `_predict_and_drive_cpu`/`_gpu` içinde iki
+    ⚠️ DUTY KIRPMASI ARTIK TEK YERDE: burada. Eskiden kedi yolunun eski sürüş işlevlerinde iki
     kez yazılıydı (0..0.50 literali) ve YALNIZ kedi yolunu kapsıyordu; sağlayıcı arayüzü gelince
     yeni bir model kırpmasız kalabilirdi. Kırpma zarfa alınınca HER sağlayıcı aynı politikadan
     geçer ve onay ekranında gösterilen D ile donanıma giden D aynı olur (`_drive_coils_ai_pro` ve
@@ -1742,7 +1633,7 @@ def _predict_and_drive(x_mm, y_mm, z_mm, organ_id):
 
 
 def _ai_pro_bobinleri() -> list:
-    """D1.83 (S-1.1 · Y25): AI Pro planının (em_kedi D[7]) SÜRÜLEBİLİR bobinleri — TEK KAYNAK `live_state.STM_COIL_IDS`
+    """D1.83 (S-1.1 · Y25): AI Pro planının (ODAK D[7]) SÜRÜLEBİLİR bobinleri — TEK KAYNAK `live_state.STM_COIL_IDS`
     (faz 4'ten beri 1-7 STM'de, 8 ESP'de). Topoloji değişirse plan bobini burada görünmez → "sürülmedi" (ölü yayın YOK)."""
     from servers.live_state import STM_COIL_IDS
 
@@ -1819,7 +1710,7 @@ def _canli_e_odak() -> None:
 
 def _drive_coils_ai_pro(D, P) -> list:
     """
-    em_kedi çıktısı D[7]/P[7] ile bobin 1-7'yi PER-COIL sürer (paylaşımlı tek faz YOK) → GERÇEKTEN sürülen bobinler.
+    ODAK planı D[7]/P[7] ile bobin 1-7'yi PER-COIL sürer (paylaşımlı tek faz YOK) → GERÇEKTEN sürülen bobinler.
       - Bobin 1-7: `STM_COIL_IDS` tek kaynağından `hardware_controller.update_coil` (duty yüzde, freq=`_AI_PRO_FREQ_HZ` 100 Hz, per-coil faz).
         ⚠️ D1.83/D1.84 (S-1.1 · B-5.2 · Y25): 6-7 eskiden `for idx in (5, 6)` → MQTT `pemf/coil/{6,7}/control`
         yayınıyla "sürülüyordu"; faz 4'ten beri 6-7 STM'de → telde duty 0, konular ÖLÜ (1-C §9 #3), panel/kayıt ise 7
@@ -2402,7 +2293,7 @@ def _ai_pro_loop(dongu_muhru=None):
             _odak_engeli = None  # Y300: bu turda doz planı ENGELLİ ise sağlayıcının engeli (panel nedeni)
             _dogrulama_kalan = None  # Y300: tolerans penceresinde kalan sn (yalnız doğrulanamayan turda; panel)
 
-            # ── em_kedi → per-coil → sür (YALNIZCA organ bulunduysa; el yerine organ-tespiti koşulu) ──
+            # ── ODAK planı → per-coil → sür (YALNIZCA hedef bulunduysa; el yerine organ-tespiti koşulu) ──
             if _surulebilir_hedef:
                 # Audit P1: E-stop/stop lokalizasyon (~1-4s) sırasında gelmiş olabilir → SÜRMEDEN ÖNCE
                 # is_active'i yeniden doğrula (E-stop'un ~1 iterasyon geçersiz kılınmasını engelle).
@@ -2816,7 +2707,7 @@ def propose_ai_pro(request: Request, payload: AiProProposePayload = AiProPropose
     """AI'ın önerdiği tedavi parametrelerini ÜRET — DONANIMA DOKUNMADAN.
 
     SAHİP KARARI (2026-08-06, sert kapı): hekim önce ne uygulanacağını görür, sonra onaylar.
-    Bu uç yalnız HESAPLAR: organ konumu (taze lokalizasyon önbelleğinden) → em_kedi → D[7]/P[7].
+    Bu uç yalnız HESAPLAR: hedef konumu (taze lokalizasyon önbelleğinden) → ODAK → D[7]/P[7].
     Dönen `proposalId` onaylanmadan `/api/ai/pro/start` çalışmaz.
 
     ⚠️ DÜRÜSTLÜK: AI Pro KAPALI DÖNGÜdür — onay TEDAVİNİN BAŞLAMASINI kapıya bağlar, sonraki
@@ -2895,7 +2786,7 @@ def propose_ai_pro(request: Request, payload: AiProProposePayload = AiProPropose
     )
     if _tum_petri:
         _muhur_hedefi = 0
-        c = {**c, "target_label": ai_pro_hedef.TUM_PETRI_ETIKETI, "e_cancer": None, "e_healthy": None}
+        c = {**c, "target_label": ai_pro_hedef.TUM_PETRI_ETIKETI}
     elif _kuyu and _saglayici.ad == ai_pro_hedef.PetriSaglayici.ad:
         # AP-B3: tazelik yukarıda İSTEĞİN hedefiyle (önizlemenin lokalize ettiği) denetlendi; seçilen kuyu AYNI lokalizasyonun adayıdır.
         _aday = next(
@@ -2917,8 +2808,6 @@ def propose_ai_pro(request: Request, payload: AiProProposePayload = AiProPropose
             "x_mm": float(_aday.get("x", c["x_mm"])),
             "y_mm": float(_aday.get("y", c["y_mm"])),
             "z_mm": float(_aday.get("z", c["z_mm"])),
-            "e_cancer": None,
-            "e_healthy": None,
         }
         _muhur_hedefi = int(_aday["id"])
     elif oid == 0 and not _kedi_modeli_mi(_saglayici):
@@ -2961,22 +2850,6 @@ def propose_ai_pro(request: Request, payload: AiProProposePayload = AiProPropose
         )
     from servers import ai_approval
 
-    # Sunum-katmanı XAI (Faz 1.2, 2026-08-26): hekim onay ekranına "önerilen dozu en çok
-    # ne belirledi" satırı — 7+1 ONNX forward'lık HAFİF duyarlılık (D-kanalları; eğitim-
-    # dağılımı ref_std ile tek-örnek dejenerasyonu yok; SHAP/PNG YOK — kapalı-döngü kuralı).
-    # ⚠️ Açıklama İKİNCİL: hatası ÖNERİYİ asla düşürmez (zarif düşüş).
-    xai_meta = {}
-    try:
-        # ODAK önerisinde hoca modelinin duyarlılığı dozu AÇIKLAMAZ (sürüş kaynağı değil) → gösterilmez.
-        _duyarlilik = None if _odak is not None else _saglayici.xai_sensitivity(c["x_mm"], c["y_mm"], c["z_mm"], oid)
-        if _duyarlilik:
-            xai_meta["xaiSensitivity"] = _duyarlilik
-    except Exception as xe:
-        # D5.05 (B-5.15): kök neden tam zincirle loglanır VE yanıtta söylenir — eskiden exc_info'suz uyarı + alan yok: hekim onay
-        # ekranında "dozu ne belirledi" satırının NEDEN olmadığı bilinmiyordu (XAI sessizce kayıp).
-        logger.warning("AI Pro öneri XAI üretilemedi (öneri etkilenmedi): %s", xe, exc_info=True)
-        xai_meta["xai_error"] = ceviri.t("ai.sonuc.aciklamaUretilemedi")
-
     sure = max(1, min(_AI_PRO_MAX_DURATION_MIN, int(payload.duration_minutes)))
     _hasta_id = str(payload.patient_id or "").strip()[:64]
     _hasta_adi = str(payload.patient_name or "").strip()[:120]
@@ -2993,9 +2866,6 @@ def propose_ai_pro(request: Request, payload: AiProProposePayload = AiProPropose
             # MÜHÜRLÜ MODEL (Faz 1): /start bunu okur, gövdedeki `model` yok sayılır.
             "model": _saglayici.ad,
             "target_label": (c.get("target_label") or _saglayici.hedef_adi(_muhur_hedefi)),
-            # Onay ekranı (Faz 2): hedef sınıfının ve çevresinin E'si — onaylayan kişi seçiciliği görsün.
-            "e_cancer": c.get("e_cancer"),
-            "e_healthy": c.get("e_healthy"),
             "coil_ids": list(range(1, 8)),
             "D": [round(float(d), 4) for d in D],
             "P": [round(float(p), 2) for p in P],
@@ -3018,15 +2888,9 @@ def propose_ai_pro(request: Request, payload: AiProProposePayload = AiProPropose
             "subject_label": _saglayici.subject_label,
             "method": c.get("method") or "",
             "mm_per_px": c.get("mm_per_px"),
-            # Konum modelin eğitim örnekleminin DIŞINDA mı? "Araştırma amaçlı model tahmini"
-            # uyarısını besler; sürüşü ENGELLEMEZ.
-            "ood": bool(c.get("ood")),
             "client_mode": str(payload.client_mode or "")[:32],
             # Y143: hedef otomatik seçimden mühürlendi (onay ekranı "seans boyunca yalnız bu hedef sürülür" der).
             **({"otomatik_secim": True} if _otomatik_secim else {}),
-            "achieved_B": _saglayici.achieved_B,
-            "duty_sum": _saglayici.duty_sum,
-            **xai_meta,
         },
     )
     # Y142: öneri GÖRÜNÜR kalır ama onay ekranı sürüşün kapalı olduğunu SÖYLER (mühüre/denetim izine girmez — yanıt alanı).
@@ -3192,9 +3056,7 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
         raise HTTPException(status_code=428, detail=str(e)) from None
     _spec = _onay.get("specs") or {}
 
-    # Audit P2: em_kedi yalnız organ 0-6'yı TEDAVİ eder; 7-10 (Kalp/Dalak/Akciğer) cat_organ ile
-    # lokalize olur ama _build_input ValueError→D=P=0 (sessiz sıfır-tedavi) YİNE 'aktif+lokalize·Kalp'
-    # gösterir → klinisyeni 'kalp tedavi ediliyor' diye yanıltır. Desteklenmeyeni reddet.
+    # Audit P2: sağlayıcının hedef kümesi DIŞINDAKİ hedef reddedilir (kedi: `KEDI_HEDEF_IDLERI` — Y369 · 4a ODAK kedi kümesi).
     # Organ ve süre ONAYLANAN mühürden okunur; istemcinin gövdede gönderdiği değer YOK SAYILIR
     # (aksi halde "organ 2'yi onaylat, organ 5'i başlat" mümkün olurdu — enerji YANLIŞ ORGANA).
     # MODEL de MÜHÜRDEN okunur (Faz 1, 2026-09-08): gövdedeki `model` YOK SAYILIR — "fantom
@@ -3293,7 +3155,7 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
             _ai_organ_cache["localized"] = False
 
     # Seansı baştan _active_session'a yaz → süre-watchdog + emergency-stop AI Pro'yu da kapsar.
-    # 1-7: STM (D1.83: `STM_COIL_IDS` tek kaynak; bobin 8 KAPALI; em_kedi 7 bobinlik per-coil duty/phase üretir).
+    # 1-7: STM (D1.83: `STM_COIL_IDS` tek kaynak; bobin 8 KAPALI; ODAK planı 7 bobinlik per-coil duty/phase üretir).
     from servers.api_server import KayitAcilamadi
 
     try:
@@ -3526,8 +3388,7 @@ def set_ai_pro_organ(payload: AiProStartPayload = AiProStartPayload()):
     if _ai_kare_yabanci(payload.client_id):
         raise HTTPException(status_code=403, detail=ceviri.t("ai.pro.hata.sahipDegilOrgan"))
     _organ_req = int(payload.organ_id)
-    # Hedef kümesi AKTİF sağlayıcıdan (Faz 1) — kedi için 0-6 (Audit P2: em_kedi yalnız 0-6
-    # TEDAVİ eder; 7-10 lokalize olur ama _build_input ValueError → sessiz sıfır-tedavi).
+    # Hedef kümesi AKTİF sağlayıcıdan (Faz 1) — kedi için `KEDI_HEDEF_IDLERI` (Y369 · 4a ODAK kedi kümesi).
     _saglayici = _aktif_saglayici()
     _bekleyen = False  # AP-B5: boşta İSTENEN modelin seçimi — etkin model ve küresel hedef DEĞİŞMEZ
     if payload.model and payload.model.strip().lower() != _saglayici.ad:
@@ -3745,7 +3606,6 @@ def ai_pro_status():
         "kapiUyari": _ai_organ_cache.get("kapi_uyari") or "",
         "mmPerPx": _ai_organ_cache.get("mm_per_px"),
         "targetLabel": _ai_organ_cache.get("target_label") or "",
-        "ood": bool(_ai_organ_cache.get("ood")),
         "subjectLabel": _aktif_saglayici().subject_label,
         "subjectDetected": bool(_ai_organ_cache.get("kedi_var")),
         "targetName": ai_pro_hedef.hedef_gosterim_adi(_aktif_saglayici(), _ai_organ_id),
@@ -3845,7 +3705,7 @@ async def ai_pro_frame(
 ):
     """
     MOBİL AI Pro karesi: telefon kamerasından gelen TEK kareyi işler.
-    cat_organ organ-lokalizasyon + em_kedi KediPredictor → bobin 1-7 PER-COIL sürüş
+    cat_organ organ-lokalizasyon + ODAK kedi planı → bobin 1-7 PER-COIL sürüş
     (loop ile AYNI donanım yolu; el takibi SÖKÜLDÜ) → organ overlay + per-coil/metrik döner.
     cat_organ ağır (~1-4sn) → periyodik lokalize + cache (mobil akıcı kalsın).
 
@@ -4341,47 +4201,6 @@ async def analyze_reticulocytes(
                 pass
 
 
-def _y51_duty_etiketi(model: str, duty_sum, cfg) -> dict:
-    """1-E inceleme i-15.1 · Y51 (sahip): araştırma ucuna verilen (ya da kabin YAML'ından gelen) `duty_sum` vekil modelin
-    EĞİTİM aralığı DIŞINDAYSA sonuç "eğitim aralığı dışı — güvenilmez" etiketi taşır (canlı E barıyla AYNI yardımcı ve
-    alanlar: `efield_live.egitim_duty_araligi`). Değer gizlenmez/kırpılmaz (Ö.4-Y9: kıskaç değil, gösterim). Aralık
-    okunamazsa etiket konmaz (bilinmiyor ≠ dışarıda)."""
-    try:
-        from servers.efield_live import egitim_duty_araligi
-
-        etkin = float(duty_sum) if duty_sum is not None else float(cfg.phantom.duty_sum)
-        aralik = egitim_duty_araligi(model)
-    except Exception:
-        logger.debug("Y51 duty etiketi hesaplanamadi (%s)", model, exc_info=True)
-        return {}
-    if aralik is None or aralik[0] <= etkin <= aralik[1]:
-        return {}
-    return {"dutyEgitimAraligiDisi": True, "dutyEgitimAraligi": [round(aralik[0], 2), round(aralik[1], 2)]}
-
-
-def _kabin_cfg_hafif(model: str):
-    """L1-7.18: mikroservis devrinde etkin varsayılan `duty_sum` için kabin YAML'ı — MODEL YÜKLENMEDEN (yalnız yapılandırma; servis
-    istek değeri yoksa aynı gömülü YAML'ı kullanır)."""
-    if model == "fantom":
-        from ai_hub.inference_em_fantom.phantom_cv_v3 import load_cabin_config
-    else:
-        from ai_hub.inference_petri_dish.petri_cv_v2 import load_cabin_config
-    return load_cabin_config(None)
-
-
-def _y51_devir_etiketi(model: str, yanit, duty_sum):
-    """L1-7.18 · i-15.1 açığı: GPU mikroservisine DEVREDİLEN yanıt da Y51 etiketini taşır (gömülü yolla AYNI yardımcı). Eskiden servis
-    yanıtı geldiği gibi dönüyordu — aynı istek GPU profilinde etiketsizdi. Kabin YAML'ı okunamazsa etiket konmaz (bilinmiyor ≠ dışarıda)."""
-    if not isinstance(yanit, dict):
-        return yanit
-    try:
-        cfg = _kabin_cfg_hafif(model) if duty_sum is None else None
-    except Exception:
-        logger.debug("Y51 devir etiketi: kabin YAML okunamadi (%s)", model, exc_info=True)
-        return yanit
-    return {**yanit, **_y51_duty_etiketi(model, duty_sum, cfg)}
-
-
 @ai_router.post("/api/ai/vision/em_fantom")
 @sonuc_izle  # T3 · Y190e: canlı kipte "tümör / fantom bulunamadı" (no_detection) karesi dakikayı ücretlendirmez
 async def analyze_em_fantom(
@@ -4389,26 +4208,23 @@ async def analyze_em_fantom(
     file: UploadFile = File(None),
     image_base64: str = Form(None),
     phantom_length_cm: float = Form(None),
-    achieved_B: float = Form(None),
-    duty_sum: float = Form(None),
     # T3 · Y189 (sahip + Çağlar Hoca): KOŞULSUZ kip — PEMF kapısının engelleyici / yeniden-çekim / güvenilmez nedenleri
     # sonucu "kullanılamaz" yapmaz, uyarı olarak gösterilir (`pemf_kapisi.atlanan`). Varsayılan KOŞULLU.
     kosulsuz: bool = Form(False),
 ):
-    """Fantom Tümör Analizi (phantom_cv_v3 — hocanın v3'ü, AI-2 — + BiLSTM_XXL_Raw ONNX).
+    """Fantom Tümör Analizi (phantom_cv_v3 — hocanın v3'ü, AI-2).
 
     Sentetik böbrek fantomu fotoğrafından: fantomu tespit et → mavi tümör
     odaklarını bul → 3B mm koordinatı (phantom_length_cm verilirse gerçek mm,
-    yoksa piksel) → PhantomPredictor ile her tümör için D1-7/P1-7 + E_cancer.
-    Klasik CV (headless-güvenli), 6-panel annotated görsel döner.
+    yoksa piksel). Klasik CV (headless-güvenli), annotated paneller döner.
+    Y369 · 3a (sahip 04-12): hocanın EM doz modeli silindi — D / P / E, açıklama (XAI) ve Y51 etiketi YOK; CV tespiti kalır.
     """
     # T3 · Y189: YALNIZ gerçek True açar — doğrudan çağrıda (test / iç çağıran) Form varsayılanı FieldInfo'dur (truthy).
     kosulsuz = kosulsuz is True
     try:
         if ai_service_enabled():
             # I18NI-A3.2: GPU servisi katalog taşımaz (yaprak modül) → panel adları burada İSTEK dilinde kurulur.
-            # L1-7.18: devir yanıtı da Y51 etiketini taşır (gömülü yolla aynı).
-            _devir = _panel_adlarini_cevir(
+            return _panel_adlarini_cevir(
                 await _kapili_devret(
                     "em_fantom",
                     file=file,
@@ -4416,8 +4232,6 @@ async def analyze_em_fantom(
                     # I18NI-A3.3: panel GÖRSELİNE yazılan metnin dili (servis katalog taşımaz; alanı bilmeyen eski servis yok sayar → tr)
                     data={
                         "phantom_length_cm": phantom_length_cm,
-                        "achieved_B": achieved_B,
-                        "duty_sum": duty_sum,
                         "dil": ceviri.etkin_dil(),
                         # T3 · Y189 (None = gönderilmez; eski servis etkilenmez)
                         "kosulsuz": True if kosulsuz else None,
@@ -4425,16 +4239,12 @@ async def analyze_em_fantom(
                 ),
                 _PANEL_ADLARI,
             )
-            return _y51_devir_etiketi("fantom", _devir, duty_sum)
         img = await _decode_image(file, image_base64, label="em_fantom")
 
-        # Yükleyici MODÜL SEVİYESİNDE (`_yukle_em_fantom_cv`): araştırma AI Pro fantom sağlayıcısı
-        # aynı önbelleği paylaşır → ağır ONNX iki kez yüklenmez.
+        # Yükleyici MODÜL SEVİYESİNDE (`_yukle_em_fantom_cv`): araştırma AI Pro fantom sağlayıcısı aynı önbelleği paylaşır.
         cache = await asyncio.to_thread(_get_or_load_model, "em_fantom_cv", _yukle_em_fantom_cv)
-        # Her istekte hafif pipeline (taze intrinsics), önbellekli predictor enjekte.
-        # manual_fallback=False ŞART — headless serviste GUI açmamalı.
+        # Her istekte hafif pipeline (taze intrinsics). manual_fallback=False ŞART — headless serviste GUI açmamalı.
         pl = cache["cls"](cache["cfg"], phantom_length_cm=phantom_length_cm, manual_fallback=False)
-        pl._predictor = cache["predictor"]
         # KD · Y258: veri kökünde sabit düzlem kalibrasyonu VARSA ArUco aranmaz (kare kalibrasyon kamerası / çözünürlüğünde değilse konum yok).
         pl.duzlem, pl.kamera_indeksi, pl.kamera_kimligi = (
             ai_pro_hedef.duzlem_durumu(),
@@ -4442,7 +4252,7 @@ async def analyze_em_fantom(
             ai_pro_hedef.secili_kamera_kimligi(),
         )
 
-        result, ctx = await asyncio.to_thread(lambda: pl.process_image(img, achieved_B=achieved_B, duty_sum=duty_sum))
+        result, ctx = await asyncio.to_thread(lambda: pl.process_image(img))
 
         if result.success:
             # I18NI-A3.3: görsele yazılan başlık / not İSTEK dilinde (çizici iki dili taşır; `lang="tr"` sabiti EN arayüzde Türkçe çiziyordu).
@@ -4469,55 +4279,6 @@ async def analyze_em_fantom(
         payload = result.to_dict()
         # Y144: tüketim kapısı BİR KEZ hesaplanır — hem yanıta eklenir hem bağlam / açıklama kararını verir (tek kaynak).
         _pemf = _pemf_alanlari(payload, "fantom", kosulsuz)
-        # CANLI E-ALANI bağlamı (2026-08-06): tümör konumu + organ seans boyunca DEĞİŞMEZ.
-        # Bunu saklarsak tedavi sürerken E'yi AYNI vekil modelle canlı B/duty'den türetebiliriz
-        # → bar'daki değer bu paneldeki E ile aynı kaynaktan gelir (bkz. servers/efield_live.py).
-        # ⚠️ D1.E07 (İG-5.76): PİKSEL kipinde koordinat piksel farkıdır (mm DEĞİL) ve doz hesaplanmaz → canlı E bağlamı
-        # ve XAI duyarlılığı KURULMAZ (bağlam piksel konumuyla kurulsaydı E barı anlamsız konumdan E üretirdi).
-        # ⚠️ AI-2 C7 (S-AI2.5): hocanın v2 / v3 kuralı — kabin konumu bilinmeyen çerçevede (`pemf_valid` false: fantom boyu /
-        # halka / yerleşim ya da petri çapı / plaka çerçevesi — mm ama KABİN DEĞİL) D / P / E fiziksel olarak geçersiz. Etiketsiz
-        # canlı E barı ve "dozu belirleyen" açıklaması bu konumdan KURULMAZ (D1.E07 piksel kuralıyla aynı sınıf); D / P / E yine
-        # gösterilir, `pemf_kapisi` eylemiyle (C4).
-        # ⚠️ Y144 (S-AII.7, sahip 2026-10-13): `pemf_valid` YETMEZ — kabin konumu geçerli ama fantom tespiti güvenilmez
-        # (`reliable=false`), yerleşim referansla uyuşmuyor (`layout_mismatch`) ya da sonucu kullanılamaz / yeniden çekim isteyen
-        # uyarı varken (`control_*`, `oblique_view`, `ring_partial` …) bağlam ve açıklama bu konumdan KURULMAZ: bobin sürüşüne esas
-        # alınamayan sonuç seans boyunca "canlı" görünmesin. Ölçüt TEK KAYNAK `pemf_kapisi.surulebilir` (AI Pro sürüş kapısıyla aynı).
-        _fiziksel = result.method != "pixel" and _pemf["pemf_kapisi"].get("surulebilir") is True
-        try:
-            from servers import efield_live as _ef
-
-            # D1.100: konumu çözülemeyen bölge bağlam kuramaz; ilk bölge çözülemediyse eski bağlam KALMAZ (boş → temizler).
-            _konumlu = [r for r in (payload.get("tumor_regions") or []) if r.get("centroid_cabin_mm")]
-            _ef.set_context(_konumlu if _fiziksel else [])
-        except Exception:
-            logger.debug("canlı E-alanı bağlamı kurulamadı", exc_info=True)
-        # §KALAN A5 (em_kedi paritesi): "tahmini en cok ne surukledi" meta'si — ILK
-        # tumor bolgesi icin hafif duyarlilik. Aciklama IKINCIL: hatasi analizi dusurmez.
-        _xai_meta = {}
-        # D1.100: XAI yalnız konumu ÇÖZÜLMÜŞ ilk bölgede (eskiden konum yoksa (0, 0, 0)'da üretilirdi).
-        _xai_r0 = next((r for r in (payload.get("tumor_regions") or []) if r.get("centroid_cabin_mm")), None)
-        if result.success and _fiziksel and _xai_r0 is not None:
-            try:
-                from ai_hub.inference_em_fantom import inference_em_fantom as _ief
-
-                _r0 = _xai_r0
-                _c = list(_r0["centroid_cabin_mm"])
-                _xai_meta["xaiSensitivity"] = await asyncio.to_thread(
-                    _ief.xai_hizli_sensitivity,
-                    cache["predictor"],
-                    _c[0],
-                    _c[1],
-                    _c[2],
-                    _r0.get("organ_id", 1),
-                    # Baz-nokta = pipeline'in FIILEN kullandigi (None -> cfg.phantom
-                    # default'lari; dusman-dogrulama 2026-08-27 — 'or 0.0' yanlis noktada
-                    # aciklama uretiyordu, 8/8 test noktasinda top-3 farkliydi).
-                    achieved_B if achieved_B is not None else float(cache["cfg"].phantom.achieved_B),
-                    duty_sum if duty_sum is not None else float(cache["cfg"].phantom.duty_sum),
-                )
-            except Exception as xe:
-                logger.warning("em_fantom XAI meta üretilemedi (analiz etkilenmedi): %s", xe, exc_info=True)
-                _xai_meta["xai_error"] = ceviri.t("ai.sonuc.aciklamaUretilemedi")  # D5.05 (B-5.15)
         return {
             "status": status,
             "image_base64": b64_image,
@@ -4535,20 +4296,11 @@ async def analyze_em_fantom(
             "tumor_regions": payload["tumor_regions"],
             "healthy_regions": payload["healthy_regions"],
             "timing_ms": result.timing_ms,
-            **_xai_meta,
-            **_y51_duty_etiketi("fantom", duty_sum, cache["cfg"]),  # i-15.1 · Y51
             # AI-2 (hoca fantom v3): `reliable`, `pemf_valid`, `pemf_source`, `coord_frame`, `warnings`, kayıt / halka özeti
             # + tüketim kapısının eylem metinleri (`pemf_kapisi`). YALNIZ EK — eski istemci etkilenmez. Tek kaynak: ai_hub.
             **_pemf,
         }
     except Exception as e:
-        # D1.E07 (İG-5.80): sonlu olmayan girdi (ör. achieved_B=nan) ya da bozuk ölçekleyici → 422 (istemci girdisi;
-        # eskiden "makul" bir doz dönüyordu). Metin yalnız hangi alanın geçersiz olduğunu söyler (iç ayrıntı yok).
-        from ai_hub.em_girdi import SonluOlmayanGirdi as _SonluDegil
-
-        if isinstance(e, _SonluDegil):
-            logger.warning("em_fantom: geçersiz girdi reddedildi: %s", e)
-            raise HTTPException(status_code=422, detail=ceviri.t("ai.hata.fantomAnalizi", e=e)) from None
         logger.error(f"em_fantom inference error: {e}", exc_info=True)
         raise _ai_fail(lambda d: ceviri.t("ai.hata.fantomAnaliz", dil=d), e)
 
@@ -4560,8 +4312,6 @@ async def analyze_em_petri(
     file: UploadFile = File(None),
     image_base64: str = Form(None),
     petri_diameter_cm: float = Form(None),
-    achieved_B: float = Form(None),
-    duty_sum: float = Form(None),
     # ── ARAYÜZDEN AYARLANABİLİR (sahip talebi 2026-09-09) ───────────────────────────────
     # Hepsi opsiyonel; verilmeyen alan boru hattı varsayılanında kalır. Sınırlar ve çözüm
     # TEK KAYNAK: ai_hub/inference_petri_dish/petri_ayar.py (mikroservis ucu da onu kullanır).
@@ -4584,12 +4334,12 @@ async def analyze_em_petri(
     # PEMF kapısının nedenleri uyarıya döner. Varsayılan KOŞULLU = davranış AYNI.
     kosulsuz: bool = Form(False),
 ):
-    """Petri Kuyu Analizi (petri_cv_v2 — hocanın v2'si: 24'lük plaka ızgarası / tekil kap YOLO11m-seg + BaggingRegressor ONNX).
+    """Petri Kuyu Analizi (petri_cv_v2 — hocanın v2'si: 24'lük plaka ızgarası / tekil kap YOLO11m-seg).
 
     Petri fotoğrafından: YOLO ile N kuyucuk tespit → her kuyuda HSV kanser
-    sınıflandırma → 3B mm koordinat (petri_diameter_cm verilirse gerçek mm) →
-    PetriPredictor ile D1-7/P1-7 + E_cancer. Klasik CV + YOLO (headless-güvenli),
-    7-panel annotated görsel döner.
+    sınıflandırma → 3B mm koordinat (petri_diameter_cm verilirse gerçek mm).
+    Klasik CV + YOLO (headless-güvenli), annotated paneller döner.
+    Y369 · 3a (sahip 04-12): hocanın EM doz modeli silindi — D / P / E, açıklama (XAI) ve Y51 etiketi YOK; CV tespiti kalır.
 
     AYARLANABİLİR PARAMETRELER (hepsi opsiyonel; hiçbiri verilmezse davranış BİT-BİT eskisi):
       · yolo_conf (0.6 — T3 · Y191 sahip 2026-10-24; önce 0.25) / yolo_iou (0.7) — tespit eşikleri. ÖLÇÜLDÜ (2026-09-09):
@@ -4647,8 +4397,6 @@ async def analyze_em_petri(
                 # delegate_infer None alanları atar → gönderilmeyen alan varsayılanda kalır.
                 data={
                     "petri_diameter_cm": petri_diameter_cm,
-                    "achieved_B": achieved_B,
-                    "duty_sum": duty_sum,
                     "yolo_conf": yolo_conf,
                     "yolo_iou": yolo_iou,
                     "resize_max": resize_max,
@@ -4671,15 +4419,14 @@ async def analyze_em_petri(
             # aksi halde GPU dağıtımında kullanıcı yine sessiz bir "no_detection" görürdü.
             if isinstance(_remote, dict) and _remote.get("error") == _PETRI_NOT_PLATE:
                 raise HTTPException(status_code=422, detail=_petri_reject_message(_remote.get("plausibility")))
-            # I18NI-A3.2 · L1-7.18 (devir yanıtı da Y51 etiketini taşır)
-            return _y51_devir_etiketi("petri", _panel_adlarini_cevir(_remote, _PETRI_PANEL_ADLARI), duty_sum)
+            return _panel_adlarini_cevir(_remote, _PETRI_PANEL_ADLARI)  # I18NI-A3.2
         img = await _decode_image(file, image_base64, label="em_petri")
 
         # Yükleyici MODÜL SEVİYESİNDE (`_yukle_em_petri_cv`): araştırma AI Pro petri sağlayıcısı
-        # aynı önbelleği paylaşır → 239 MB ONNX + 90 MB YOLO iki kez yüklenmez.
+        # aynı önbelleği paylaşır → 90 MB YOLO iki kez yüklenmez.
         cache = await asyncio.to_thread(_get_or_load_model, "em_petri_cv", _yukle_em_petri_cv)
-        # Her istekte hafif pipeline (taze intrinsics); önbellekli YOLO + predictor enjekte
-        # (ağır modeller yeniden yüklenmez, yarış yok). yolo_device="cpu" ŞART.
+        # Her istekte hafif pipeline (taze intrinsics); önbellekli YOLO enjekte
+        # (ağır model yeniden yüklenmez, yarış yok). yolo_device="cpu" ŞART.
         pl = cache["cls"](
             cache["cfg"],
             petri_diameter_cm=petri_diameter_cm,
@@ -4689,7 +4436,6 @@ async def analyze_em_petri(
             **_ayar,
         )
         pl.yolo = cache["yolo"]
-        pl._predictor = cache["predictor"]
         # KD · Y258: veri kökünde sabit düzlem kalibrasyonu VARSA ArUco aranmaz (kare kalibrasyon kamerası / çözünürlüğünde değilse konum yok).
         pl.duzlem, pl.kamera_indeksi, pl.kamera_kimligi = (
             ai_pro_hedef.duzlem_durumu(),
@@ -4697,7 +4443,7 @@ async def analyze_em_petri(
             ai_pro_hedef.secili_kamera_kimligi(),
         )
 
-        result, ctx = await asyncio.to_thread(lambda: pl.process_image(img, achieved_B=achieved_B, duty_sum=duty_sum))
+        result, ctx = await asyncio.to_thread(lambda: pl.process_image(img))
 
         # MAKULLİK REDDİ ≠ "tespit yok". `success=False` dalı 200 + status="no_detection" döner;
         # yanlış modülün fotoğrafı için bu SESSİZ bir başarısızlıktır (kullanıcı neden sonuç
@@ -4737,40 +4483,6 @@ async def analyze_em_petri(
         wells = _payload["wells"]
         # Y144: tüketim kapısı BİR KEZ hesaplanır (yanıt + açıklama kararı — tek kaynak).
         _pemf = _pemf_alanlari(_payload, "petri", kosulsuz)
-        # §KALAN A5: em_kedi paritesi — ilk kuyu icin hafif duyarlilik meta'si (zarif).
-        _xai_meta = {}
-        # ⚠️ D1.E07 (İG-5.76): PİKSEL kipinde koordinat piksel farkıdır → XAI duyarlılığı üretilmez (fantomla aynı).
-        _xai_w0 = next((w for w in wells if w.get("centroid_cabin_mm")), None)  # D1.100: konumu çözülmüş ilk kuyu
-        # ⚠️ AI-2 C7 (S-AI2.5): hocanın v2 / v3 kuralı — kabin konumu bilinmeyen çerçevede (`pemf_valid` false: fantom boyu /
-        # halka / yerleşim ya da petri çapı / plaka çerçevesi — mm ama KABİN DEĞİL) D / P / E fiziksel olarak geçersiz. Etiketsiz
-        # canlı E barı ve "dozu belirleyen" açıklaması bu konumdan KURULMAZ (D1.E07 piksel kuralıyla aynı sınıf); D / P / E yine
-        # gösterilir, `pemf_kapisi` eylemiyle (C4).
-        # ⚠️ Y144 (S-AII.7): `pemf_valid` YETMEZ — açıklama yalnız SÜRÜLEBİLİR sonuçta (kontrol kuyucuğu / kırpık plaka / az aday …
-        # varken "dozu belirleyen" satırı üretilmez). Ölçüt TEK KAYNAK `pemf_kapisi.surulebilir`.
-        if (
-            result.success
-            and _xai_w0 is not None
-            and result.method != "pixel"
-            and _pemf["pemf_kapisi"].get("surulebilir") is True
-        ):
-            try:
-                from ai_hub.inference_em_petri import inference_em_petri as _iep
-
-                _w0 = _xai_w0
-                _c = list(_w0["centroid_cabin_mm"])
-                _xai_meta["xaiSensitivity"] = await asyncio.to_thread(
-                    _iep.xai_hizli_sensitivity,
-                    cache["predictor"],
-                    _c[0],
-                    _c[1],
-                    _c[2],
-                    _w0.get("organ_id", 1),
-                    achieved_B if achieved_B is not None else float(cache["cfg"].phantom.achieved_B),
-                    duty_sum if duty_sum is not None else float(cache["cfg"].phantom.duty_sum),
-                )
-            except Exception as xe:
-                logger.warning("em_petri XAI meta üretilemedi (analiz etkilenmedi): %s", xe, exc_info=True)
-                _xai_meta["xai_error"] = ceviri.t("ai.sonuc.aciklamaUretilemedi")  # D5.05 (B-5.15)
         return {
             "status": status,
             "image_base64": b64_image,
@@ -4793,19 +4505,11 @@ async def analyze_em_petri(
             "yolo_ayar": result.yolo_ayar,
             "resize": result.resize,
             "plausibility": _payload.get("plausibility") or {},
-            **_xai_meta,
-            **_y51_duty_etiketi("petri", duty_sum, cache["cfg"]),  # i-15.1 · Y51
             # AI-2 (hoca petri v2): `pemf_valid`, `coord_frame`, `warnings`, plaka ızgarası özeti (ONNX aday sayısı dahil),
             # sınıflama / kontrol QC + tüketim kapısının eylem metinleri (`pemf_kapisi`). YALNIZ EK. Tek kaynak: ai_hub.
             **_pemf,
         }
     except Exception as e:
-        # D1.E07 (İG-5.80): sonlu olmayan girdi / bozuk ölçekleyici → 422 (fantomla aynı sözleşme).
-        from ai_hub.em_girdi import SonluOlmayanGirdi as _SonluDegil
-
-        if isinstance(e, _SonluDegil):
-            logger.warning("em_petri: geçersiz girdi reddedildi: %s", e)
-            raise HTTPException(status_code=422, detail=ceviri.t("ai.hata.petriAnalizi", e=e)) from None
         logger.error(f"em_petri inference error: {e}", exc_info=True)
         raise _ai_fail(lambda d: ceviri.t("ai.hata.petriAnaliz", dil=d), e)
 
@@ -5650,17 +5354,10 @@ _AI_MODUL_ENVANTERI = [
         "ai_hub.inference_renal_histopath_kmc.inference_renal_histopath_kmc",
         "ai_hub/inference_renal_histopath_kmc/v22_kmc_classictrio_kmc.onnx",
     ),
-    ("em_kedi", "ai_hub.em_kedi.inference_em_kedi", "ai_hub/em_kedi/BiLSTM_XXL_Raw.onnx"),
-    (
-        "em_fantom",
-        "ai_hub.inference_em_fantom.inference_em_fantom",
-        "ai_hub/inference_em_fantom/BiLSTM_XXL_Raw.onnx",
-    ),
-    ("em_petri", "ai_hub.inference_em_petri.inference_em_petri", "ai_hub/inference_em_petri/BaggingRegressor.onnx"),
-    # Denetim 2026-09-08: em_petri ANALİZİ iki ağırlık ister — doz modeli (üstteki BaggingRegressor)
-    # VE kuyucuk tespiti için petri_cv_v2'nin YOLO11m-seg'i (85,5 MB, research.zip). İkincisi
-    # envanterde HİÇ YOKTU: dosya eksikken /api/ai/hazirlik YEŞİL kalıyor, ilk petri isteği (ve
-    # araştırma AI Pro hazırlığı) FileNotFoundError ile ölüyordu. Kapı:
+    # Y369 (sahip 04-12): hocanın EM doz modelleri (em_kedi / em_fantom / em_petri) SİLİNDİ → envanterden çıktı. Fantom tespiti
+    # klasik CV (ağırlıksız); petri ANALİZİ yalnız kuyucuk tespiti için petri_cv_v2'nin YOLO11m-seg'ini (85,5 MB, research.zip)
+    # ister. Denetim 2026-09-08: bu ağırlık envanterde HİÇ YOKTU — dosya eksikken /api/ai/hazirlik YEŞİL kalıyor, ilk petri isteği
+    # (ve araştırma AI Pro hazırlığı) FileNotFoundError ile ölüyordu. Kapı:
     # tests/test_ai_hazirlik_envanteri.py::test_KRITIK_URETIMDE_cozulen_her_agirlik_envanterde_OLCULUYOR
     (
         "petri_yolo",
@@ -5831,23 +5528,7 @@ def _xai_zinciri_durumu() -> dict:
             durum[ad] = "yok"
             durum[f"{ad}_sebep"] = _kok_neden_zinciri(e)[:200]
 
-    # EM XAI referans istatistikleri: `.npz` bir kez spec'te yoktu → EM XAI 1.9.25'ten beri
-    # üretimde SESSİZ ölüydü ve kapı görmedi (denetim #03'ün kendi örneği).
-    eksik_npz = []
-    for modul in ("em_kedi", "inference_em_fantom", "em_petri", "em_phantom", "inference_em_petri"):
-        try:
-            spec = importlib.util.find_spec(f"ai_hub.{modul}")
-            if spec is None or not spec.submodule_search_locations:
-                continue
-            from pathlib import Path as _P
-
-            # AI1.X6: canlı duyarlılığın eğitim referansı (xai_train_ref.npz) da aynı sınıfta — biri yoksa modül eksik
-            _kok = _P(list(spec.submodule_search_locations)[0])
-            if not all((_kok / ad).exists() for ad in ("xai_ref_stats.npz", "xai_train_ref.npz")):
-                eksik_npz.append(modul)
-        except Exception:
-            continue
-    durum["em_ref_stats_eksik"] = eksik_npz
+    # Y369: EM XAI referans istatistikleri (`em_ref_stats_eksik`) EM doz modelleriyle birlikte KALKTI.
     # AI1.X4: CKD Kernel SHAP eğitim arka planı (`xai_train_ref_v2.npz`) — yoksa CKD açıklaması üretilmez (zarif düşüş);
     # aynı "spec'te yok → üretimde sessiz ölü" sınıfı burada görünür olsun. Ürünün KENDİ yükleyicisi ölçülür (varlık + biçim).
     try:
@@ -5859,7 +5540,7 @@ def _xai_zinciri_durumu() -> dict:
     except Exception as e:
         durum["ckd_xai_referansi"] = "eksik"
         durum["ckd_xai_referansi_sebep"] = _kok_neden_zinciri(e)[:200]
-    durum["hazir"] = durum.get("grad_cam") == "ok" and not eksik_npz and durum["ckd_xai_referansi"] == "ok"
+    durum["hazir"] = durum.get("grad_cam") == "ok" and durum["ckd_xai_referansi"] == "ok"
     return durum
 
 

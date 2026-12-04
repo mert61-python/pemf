@@ -38,15 +38,14 @@ _DEPODA_DURMALI = (
     "ai_hub/inference_human_kidney_disease/preprocessor.pkl",
     "ai_hub/inference_human_kidney_rna/mlp_medium_kirc.onnx",
     "ai_hub/inference_human_kidney_rna/scaler.pkl",
-    "ai_hub/inference_em_petri/scaler_X.pkl",
-    "ai_hub/inference_em_petri/scaler_extra.pkl",
-    "ai_hub/inference_em_petri/scaler_y.pkl",
+    # Y369 (sahip 04-12): inference_em_petri ölçekleyicileri ×3 hocanın EM doz modeliyle birlikte SİLİNDİ (arşivsiz).
 )
 
 #: Git'e ASLA girmemesi gereken (100 MiB üstü) örnekler — karşıt-kanıt.
 _DEPODA_DURMAMALI = (
     "ai_hub/inference_renal_histopath_kmc/v22_kmc_classictrio_kmc.onnx",
-    "ai_hub/inference_em_petri/BaggingRegressor.onnx",
+    # Y369: eski ikinci örnek `inference_em_petri/BaggingRegressor.onnx` silindi → aynı sınıftan (>100 MiB, Releases'te) ikizi:
+    "ai_hub/inference_paper_dilek_hoca/ginoro_CpnResNeXt101UNet-fbe875f1a3e5ce2c.pt",
 )
 
 _SERT_SINIR = 100 * 1024 * 1024

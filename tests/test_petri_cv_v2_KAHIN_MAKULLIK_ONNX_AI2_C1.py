@@ -224,12 +224,13 @@ def test_KRITIK_YOLO_aday_hatasi_izgarayi_OLDURMEZ_ama_GORUNUR():
 # ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
 
-def test_v2_EM_ongorucu_PAKET_yolundan_sys_path_hilesi_YOK():
-    """Hocanın `../../inference_em_petri` sys.path hilesi alınmadı: modül adı TEK (paket), sys.path'e ai_hub alt dizini girmez."""
-    from ai_hub.inference_em_petri import inference_em_petri as paket
+def test_v2_EM_ongorucusu_YOK_ve_sys_path_hilesi_YOK():
+    """Hocanın `../../inference_em_petri` sys.path hilesi alınmadı (sys.path'e ai_hub alt dizini girmez). Y369 (sahip 04-12): EM doz
+    öngörücüsü (PetriPredictor) silindi — hat onu ne içe aktarır ne çağırır."""
     from ai_hub.inference_petri_dish.petri_cv_v2 import pipeline as pp
 
-    assert pp.PetriPredictor is paket.PetriPredictor
+    assert not hasattr(pp, "PetriPredictor")
+    assert not re.search(r"^\s*(from|import)\s.*Predictor", Path(pp.__file__).read_text(encoding="utf-8"), re.M)
     # YAPISAL: paketin HİÇBİR modülü sys.path'e dokunmaz. (Süreç geneli sys.path bakılmaz — aynı koşumda v1 boru hatları
     # hâlâ yüklenebilir ve kendi eklemelerini yapar; ölçülen şey BU paketin davranışı.)
     paket_dizini = Path(pp.__file__).parent

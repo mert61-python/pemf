@@ -164,25 +164,6 @@ def test_canli_uyari_ECC_ve_KIRPIK_plaka_KENDI_eylemini_iki_dilde_soyler(dil, ne
     assert h.kapi_uyari_metni(kapi).startswith(en_bas)
 
 
-def test_arastirma_XAI_dozun_BAZ_noktasini_ve_SECILI_hedefi_kullanir(monkeypatch):
-    """Karar #9 (2026-09-09): açıklama dozun FİİLEN üretildiği ekstra girdilerle (kabin yapılandırmasının achieved_B / duty_sum) ve
-    mühürlenen SEÇİLİ hedefle üretilir. Petri modülü gerçek `inference_em_petri`."""
-    from servers import ai_pro_hedef as aph
-
-    from ai_hub.inference_em_petri import inference_em_petri as iep
-
-    s = aph.PetriSaglayici()
-    assert s._xai_modulu() is iep
-    ongorucu = object()
-    cfg = types.SimpleNamespace(phantom=types.SimpleNamespace(achieved_B=0.0031, duty_sum=1.7))
-    s._onbellek = lambda: {"predictor": ongorucu, "cfg": cfg}
-    s._meta = {"secili_organ_id": 4}
-    cagri: list = []
-    monkeypatch.setattr(iep, "xai_hizli_sensitivity", lambda *a, **k: cagri.append((a, k)) or [{"feature": "D3"}])
-    assert s.xai_sensitivity(1.0, 2.0, 3.0, 9) == [{"feature": "D3"}]
-    assert cagri == [((ongorucu, 1.0, 2.0, 3.0, 4), {"achieved_B": 0.0031, "duty_sum": 1.7})], cagri
-
-
 # ── ai_router ─────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_canli_E_yazilamazsa_SURUS_etkilenmez(monkeypatch, caplog):
     from servers import ai_router as air
@@ -206,54 +187,6 @@ def _oner(client, dil_: str):
         json={"organ_id": 1, "duration_minutes": 5, "model": "sahte"},
         headers={"X-PEMF-Dil": dil_},
     )
-
-
-def test_ODAK_DISI_saglayicida_XAI_duyarliligi_onay_meta_sina_GIRER(muhur_env, monkeypatch):  # noqa: F811
-    import servers.ai_pro_hedef as hedef
-
-    air, _apis, client, taze_cache, _izler = muhur_env
-    assert not hedef.odak_destekli(hedef.SAGLAYICILAR["sahte"]), "aparat: sahte sağlayıcı ODAK'lı — XAI yolu denenmez"
-    monkeypatch.setattr(
-        hedef.SAGLAYICILAR["sahte"], "xai_sensitivity", lambda *a, **k: [{"feature": "D3", "etki": 0.7}]
-    )
-    monkeypatch.setattr(
-        hedef, "duzlem_surus_engeli", lambda _s: None
-    )  # KD · Y259 ön koşulu sağlanmış (başka kural ölçülür)
-    taze_cache("sahte")
-    r = _oner(client, "tr")
-    assert r.status_code == 200, r.text[:200]
-    meta = r.json()["meta"]
-    assert meta.get("xaiSensitivity") == [{"feature": "D3", "etki": 0.7}], meta
-    assert "xai_error" not in meta
-
-
-@pytest.mark.parametrize(
-    "dil_, beklenen", [("tr", "Açıklama üretilemedi"), ("en", "Explanation could not be generated")]
-)
-def test_ODAK_DISI_saglayicida_XAI_hatasi_ONERIYI_dusurmez_xai_error_ve_TAM_ZINCIR(
-    muhur_env,  # noqa: F811
-    monkeypatch,
-    caplog,
-    dil_,
-    beklenen,
-):
-    import servers.ai_pro_hedef as hedef
-
-    air, _apis, client, taze_cache, izler = muhur_env
-    sayac: list = []
-    monkeypatch.setattr(hedef.SAGLAYICILAR["sahte"], "xai_sensitivity", _patlayan(sayac))
-    monkeypatch.setattr(
-        hedef, "duzlem_surus_engeli", lambda _s: None
-    )  # KD · Y259 ön koşulu sağlanmış (başka kural ölçülür)
-    taze_cache("sahte")
-    with caplog.at_level(logging.WARNING, logger=air.logger.name):
-        r = _oner(client, dil_)
-    assert r.status_code == 200, f"XAI hatası ÖNERİYİ düşürdü: {r.text[:200]}"
-    assert sayac == [1] and izler["predict"] == [1], "aparat: XAI / doz yoluna girilmedi"
-    meta = r.json()["meta"]
-    assert "xaiSensitivity" not in meta
-    assert meta.get("xai_error") == beklenen, meta.get("xai_error")
-    _zincirli(caplog, "AI Pro öneri XAI üretilemedi")
 
 
 @pytest.mark.parametrize(

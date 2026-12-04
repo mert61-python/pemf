@@ -76,24 +76,21 @@ def _onayli_kayit(model: str = "kedi", organ: int = 2) -> str:
 
 
 def _gpu_kolu(o, monkeypatch):
-    """GPU servisi kolu: `ai_service_enabled()` True + EN ALT ağ katı (`delegate_json_sync`) sahte → doz servisten gelir.
-    Kolun gerçekten koştuğu çağrı sayacıyla kanıtlanır (`gpu["em_kedi"]`)."""
+    """GPU servisi kolu: `ai_service_enabled()` True + EN ALT ağ katı (`ai_client._post_sync`) sahte. Y369 (sahip 04-12): hocanın
+    em_kedi doz modeli ve GPU servisindeki `/infer/em_kedi` ucu SİLİNDİ — kedi dozu hiçbir koşulda servisten istenmez; sayaç
+    (`gpu["em_kedi"]`) bunu ölçer (GPU açıkken de ODAK / Y142 kuralları AYNEN)."""
     gpu = {"em_kedi": 0}
 
-    def _servis(ad, govde, *a, **k):
-        assert ad == "em_kedi", f"aparat: beklenmeyen GPU çağrısı {ad!r}"
-        gpu["em_kedi"] += 1
-        return {
-            **{f"D{i}": D7[i - 1] for i in range(1, 8)},
-            **{f"P{i}": P7[i - 1] for i in range(1, 8)},
-            "result_E": 0.5,
-        }
+    def _servis(url, *a, **k):
+        if "/infer/em_kedi" in str(url):
+            gpu["em_kedi"] += 1
+        raise AssertionError(f"aparat: beklenmeyen senkron GPU çağrısı {url!r}")
 
-    from servers import ai_pro_hedef
+    from servers import ai_client, ai_pro_hedef
 
     monkeypatch.setattr(o.air, "ai_service_enabled", lambda: True)
-    monkeypatch.setattr(o.air, "delegate_json_sync", _servis)
-    # Doz yolu GERÇEK sağlayıcıdan geçsin (aparatın üst kat sahtesi kaldırılır): kedi → `_predict_and_drive_gpu`.
+    monkeypatch.setattr(ai_client, "_post_sync", _servis)
+    # Doz yolu GERÇEK sağlayıcıdan geçsin (aparatın üst kat sahtesi kaldırılır).
     monkeypatch.setattr(o.air, "_predict_and_drive", _URUN["_predict_and_drive"])
     monkeypatch.setattr(o.air, "_ai_hedef_modeli", ai_pro_hedef.KediSaglayici.ad)
     return gpu

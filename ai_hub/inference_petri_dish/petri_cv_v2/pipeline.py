@@ -19,7 +19,7 @@ Kedi `inference_cat_organ` paterniyle birebir:
          B) --petri-diameter-cm verilirse -> cap * 10 / bbox_max
          C) Default -> piksel mod (referans: en buyuk kuyucuk merkezi)
     5. Her kuyucuk icin organ_id (HSV mavi varsa kanser, yoksa saglikli)
-    6. Her kuyucuga PetriPredictor.predict -> D[7], P[7], E
+    6. (Y369, sahip 04-12: hocanin EM doz modeli PetriPredictor SILINDI — D / P / E alanlari BOS kalir)
     7. JSON + 7-panel TR/EN overlay (her kuyucuk numarali: W1, W2, ...)
 """
 from __future__ import annotations
@@ -54,10 +54,6 @@ from . import render as rd
 from .. import plausibility as _plaus
 
 
-# PetriPredictor — AI-2: hocanin `../../inference_em_petri` sys.path hilesi (ve guii v1'deki kopyasi) yerine guii PAKET
-# yolu. sys.path'e `ai_hub/inference_em_petri` eklemek `inference_em_petri` adini iki modüle bölüyordu (aynı sınıfın
-# iki kopyası; bkz. tests/golden/yukleyici.py) — paket yolu tek modül, tek sınıf.
-from ...inference_em_petri.inference_em_petri import PetriPredictor
 
 
 def _json_safe(o):
@@ -100,7 +96,7 @@ class WellPrediction:
     mask_xy: list[list[float]] = field(default_factory=list)
     D: list[float] = field(default_factory=list)
     P: list[float] = field(default_factory=list)
-    # D1.E07: doz hesaplanmadıysa (piksel kipi) None — 0.0 "hesaplandı, sıfır" diye okunur (Y6).
+    # Y369: EM doz modeli silindi → D / P / E HİÇ hesaplanmaz (boş / None; 0.0 "hesaplandı, sıfır" diye okunurdu — Y6).
     E_healthy: float | None = None
     E_cancer: float | None = None
     E_avg: float | None = None
@@ -251,14 +247,6 @@ class PetriCvPipeline:
             imgsz=yolo_imgsz, device=yolo_device,
         )
 
-        self._predictor: PetriPredictor | None = None
-
-    @property
-    def predictor(self) -> PetriPredictor:
-        if self._predictor is None:
-            self._predictor = PetriPredictor()
-        return self._predictor
-
     def _olcekli_intrinsics(self, w: int, h: int) -> None:
         """Yuklenen K matrisini goruntu cozunurlugune OLCEKLE.
 
@@ -342,8 +330,6 @@ class PetriCvPipeline:
 
     def process_image(self, image_bgr: np.ndarray,
                       *, image_name: str = "",
-                      achieved_B: float | None = None,
-                      duty_sum: float | None = None,
                       ) -> tuple[PipelineResult, dict]:
         t0 = time.perf_counter()
         result = PipelineResult(success=False, timestamp=time.time(),
@@ -615,12 +601,10 @@ class PetriCvPipeline:
             arr = np.array(pts_cabin, dtype=np.float32)
             return float(abs(cv2.contourArea(arr)))
 
-        # 5+6) HER KUYUCUK icin: HSV kanser kontrol + PetriPredictor
+        # 5+6) HER KUYUCUK icin: HSV kanser kontrol (Y369: doz modeli yok)
         t1 = time.perf_counter()
-        B = self.cfg.phantom.achieved_B if achieved_B is None else achieved_B
-        duty = self.cfg.phantom.duty_sum if duty_sum is None else duty_sum
-        # ⚠️ D1.E07 (İG-5.76): PİKSEL kipinde (ölçek yok) koordinat piksel farkıdır — doz modeline mm diye verilmez,
-        # doz/E hesaplanmaz (None) ve alan mm² sayılmaz. ArUco ve petri çapı kipleri fiziksel ölçek taşır.
+        # ⚠️ D1.E07 (İG-5.76): PİKSEL kipinde (ölçek yok) koordinat piksel farkıdır — alan mm² sayılmaz. ArUco ve petri
+        # çapı kipleri fiziksel ölçek taşır.
         _fiziksel_olcek = result.method != "pixel"
 
         # YOLO sonuclari sol-ust -> sag-alt sirala (well_id atamasi icin)
@@ -666,16 +650,6 @@ class PetriCvPipeline:
             except KesisimGecersiz:
                 area_mm2 = None
 
-            # PetriPredictor
-            pr = (
-                self.predictor.predict(
-                    x=xyz[0], y=xyz[1], z=xyz[2],
-                    organ_id=organ_id, achieved_B=B, duty_sum=duty,
-                )
-                if _fiziksel_olcek and xyz is not None
-                else None
-            )
-
             x1, y1, x2, y2 = det.bbox_xyxy
             # Reliability: kedi `reliability` analoji — solidity (mask kalitesi) * YOLO conf
             hull = cv2.convexHull(det.contour)
@@ -698,11 +672,6 @@ class PetriCvPipeline:
                 area_px=det.area_px, area_mm2=area_mm2,
                 n_cancer_pixels=n_cancer,
                 mask_xy=mask_xy,
-                D=[pr[f"D{k}"] for k in range(1, 8)] if pr else [],
-                P=[pr[f"P{k}"] for k in range(1, 8)] if pr else [],
-                E_healthy=pr["result_E_healthy"] if pr else None,
-                E_cancer=pr["result_E_cancer"] if pr else None,
-                E_avg=pr["result_E_avg"] if pr else None,
                 source=grid.sources[i - 1] if grid is not None else "yolo",
             )
             if grid is not None:

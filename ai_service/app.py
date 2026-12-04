@@ -1189,15 +1189,6 @@ def _panel_dili(dil) -> str:
     return dil if dil in ("tr", "en") else "tr"
 
 
-def _sonlu_degilse_422(e):
-    """D1.E07 (İG-5.80, router paritesi): sonlu olmayan girdi / bozuk ölçekleyici → 422 (500 değil)."""
-    from ai_hub.em_girdi import SonluOlmayanGirdi
-
-    if isinstance(e, SonluOlmayanGirdi):
-        return JSONResponse({"error": str(e)}, status_code=422)
-    return None
-
-
 def _pemf_alanlari(payload: dict, model: str, kosulsuz: bool = False) -> dict:
     """AI-2 router paritesi (`ai_router._pemf_alanlari`): hocanın v2/v3 alanları + tüketim kapısı; üretilemezse FAIL-CLOSED.
     T3 · Y189: `kosulsuz` router paritesi (GPU dağıtımında arayüzün düğmesi sessizce ÖLÜ kalmasın)."""
@@ -1211,7 +1202,7 @@ def _pemf_alanlari(payload: dict, model: str, kosulsuz: bool = False) -> dict:
         _lg.getLogger("ai_service").warning(
             "%s PEMF kapısı alanları üretilemedi → geçersiz işaretlendi", model, exc_info=True
         )
-        _m = "PEMF geçerliliği hesaplanamadı — D/P/E değerleri kullanılmamalı; analizi yineleyin."
+        _m = "PEMF geçerliliği hesaplanamadı — sonuç kullanılmamalı; analizi yineleyin."
         return {
             "pemf_valid": False,
             "pemf_kapisi": {
@@ -1229,12 +1220,10 @@ def _pemf_alanlari(payload: dict, model: str, kosulsuz: bool = False) -> dict:
 def infer_em_fantom(
     file: UploadFile = File(...),
     phantom_length_cm: float = Form(None),
-    achieved_B: float = Form(None),
-    duty_sum: float = Form(None),
     dil: str = Form(None),
     kosulsuz: bool = Form(False),
 ):
-    """Fantom tümör: klasik CV + BiLSTM (D/P/E). phantom_length_cm ile gerçek-mm ölçek."""
+    """Fantom tümör: klasik CV (Y369: EM doz modeli silindi — D / P / E, XAI YOK). phantom_length_cm ile gerçek-mm ölçek."""
     kosulsuz = (
         kosulsuz is True
     )  # T3 · Y189: doğrudan çağrıda Form varsayılanı FieldInfo'dur (truthy) — yalnız gerçek True
@@ -1246,9 +1235,8 @@ def infer_em_fantom(
         img = _read_bgr(data)
         c = predictors.get("em_fantom")
         pl = c["cls"](c["cfg"], phantom_length_cm=phantom_length_cm, manual_fallback=False)
-        pl._predictor = c["predictor"]  # önbellekli predictor enjekte (router deseni)
         t0 = time.time()
-        result, ctx = pl.process_image(img, achieved_B=achieved_B, duty_sum=duty_sum)
+        result, ctx = pl.process_image(img)
         infer_ms = round((time.time() - t0) * 1000, 1)
         # ⚠️ ÇOKLU PANEL (ADIM 3): `render_panels` zaten 7 panel üretiyor ve 6'sı AYNI
         # SATIRDA çöpe atılıyordu. Artık hepsi yayına çıkıyor (ek CPU YOK — üretim zaten
@@ -1260,45 +1248,11 @@ def infer_em_fantom(
         # ayrışmasına kapı açardı. Tespit yoksa orijinal kare kodlanır (yedek yol).
         _b64, _boyut = _kok_gorseli_sec(_paneller, _kapakli_kodla_servis, img)
         payload = result.to_dict()
-        # Y144: tek hesap — yanıt + açıklama kararı (router paritesi)
+        # Y144: tek hesap (router paritesi)
         _pemf = _pemf_alanlari(payload, "fantom", kosulsuz)
-        # §KALAN A5 (router paritesi): ilk tumor bolgesi icin hafif duyarlilik meta'si.
-        # Aciklama IKINCIL — hatasi analizi ASLA dusurmez (zarif). Sync uc (threadpool)
-        # oldugundan dogrudan cagri yeterli; 7+1 ONNX forward ~ms mertebesi.
-        _xai_meta = {}
-        # D1.E07 (İG-5.76, router paritesi): piksel kipinde XAI üretilmez.
-        # D1.100 (router paritesi): XAI yalnız konumu ÇÖZÜLMÜŞ ilk bölgede.
-        _xai_r0 = next((r for r in (payload.get("tumor_regions") or []) if r.get("centroid_cabin_mm")), None)
-        # AI-2 C7 (S-AI2.5) + Y144 (S-AII.7), router paritesi: XAI yalnız SÜRÜLEBİLİR sonuçta (`pemf_kapisi.surulebilir`:
-        # kabin konumu geçerli + fantom güvenilir + engelleyen / yeniden çekim uyarısı yok).
-        if (
-            result.success
-            and result.method != "pixel"
-            and _xai_r0 is not None
-            and _pemf["pemf_kapisi"].get("surulebilir") is True
-        ):
-            try:
-                from ai_hub.inference_em_fantom import inference_em_fantom as _ief
-
-                _r0 = _xai_r0
-                _c = list(_r0["centroid_cabin_mm"])
-                # Baz-nokta = tahminin FIILEN kullandigi nokta (dusman-dogrulama 2026-08-27:
-                # 'or 0.0' cfg-default'la [B=0.001, duty=2.4] celisiyordu — pipeline ikamesiyle birebir).
-                _B = achieved_B if achieved_B is not None else float(c["cfg"].phantom.achieved_B)
-                _D = duty_sum if duty_sum is not None else float(c["cfg"].phantom.duty_sum)
-                _xai_meta["xaiSensitivity"] = _ief.xai_hizli_sensitivity(
-                    c["predictor"], _c[0], _c[1], _c[2], _r0.get("organ_id", 1), _B, _D
-                )
-            except Exception as xe:
-                import logging as _lg
-
-                _lg.getLogger("ai_service").warning(
-                    "em_fantom XAI meta uretilemedi (analiz etkilenmedi): %s", xe, exc_info=True
-                )
-                _xai_meta["xai_error"] = "Açıklama üretilemedi"  # D5.05 (B-5.15): gömülü yolla parite
         return {
             "status": "success" if result.success else "no_detection",
-            "device": _prov_dev(c["predictor"].session),
+            "device": "cpu",  # Y369: fantom tespiti klasik CV (ağırlıksız)
             "inference_ms": infer_ms,
             "paneller": _paneller,
             "success": result.success,
@@ -1316,20 +1270,17 @@ def infer_em_fantom(
             # Ayni analiz artik iki dagitimda BIT-BIT ayni kok gorseli donuyor.
             "image_base64": _b64,
             **_boyut,
-            **_xai_meta,
             # AI-2 router paritesi: hocanın v3 alanları + tüketim kapısı (TEK KAYNAK ai_hub.cv_ortak.pemf_kapisi).
             **_pemf,
         }
     except Exception as e:
-        return _sonlu_degilse_422(e) or _err500(e)
+        return _err500(e)
 
 
 @app.post("/infer/em_petri")
 def infer_em_petri(
     file: UploadFile = File(...),
     petri_diameter_cm: float = Form(None),
-    achieved_B: float = Form(None),
-    duty_sum: float = Form(None),
     # ── ROUTER PARİTESİ (2026-09-09): arayüzden ayarlanabilir 6 parametre + denetim anahtarı.
     # ⚠️ Bu alanlar OLMADAN GPU dağıtımında ayarlar SESSİZCE ölü kalırdı: `apps/backend/servers/ai_client.py`
     # onları multipart form'da gönderiyor, FastAPI tanımadığı form alanını sessizce ATAR —
@@ -1351,7 +1302,7 @@ def infer_em_petri(
     dil: str = Form(None),
     kosulsuz: bool = Form(False),
 ):
-    """Petri kuyu (hocanın v2'si): 24'lük plaka ızgarası / tekil kap YOLO-seg + klasik CV + BaggingRegressor.
+    """Petri kuyu (hocanın v2'si): 24'lük plaka ızgarası / tekil kap YOLO-seg + klasik CV (Y369: EM doz modeli silindi).
 
     Ayarlanabilir parametreler ve sınırları TEK KAYNAK:
     `ai_hub/inference_petri_dish/petri_ayar.py` (gömülü uç `apps/backend/servers/ai_router.py` da onu
@@ -1398,9 +1349,8 @@ def infer_em_petri(
             **_ayar,
         )
         pl.yolo = c["yolo"]
-        pl._predictor = c["predictor"]
         t0 = time.time()
-        result, ctx = pl.process_image(img, achieved_B=achieved_B, duty_sum=duty_sum)
+        result, ctx = pl.process_image(img)
         infer_ms = round((time.time() - t0) * 1000, 1)
         # ⚠️ PETRİ AYRI AD TABLOSU (`02_yolo_dets`/`03_yolo_masks`) — fantom tablosu
         # kullanılsaydı o paneller "bilinmeyen" dalına düşer ve SIRALARI bozulurdu.
@@ -1413,39 +1363,11 @@ def infer_em_petri(
         # AI-2 router paritesi: kuyucuklar `to_dict()`ten (NaN → None; v2 alanları NaN taşıyabilir).
         _payload = result.to_dict()
         wells = _payload["wells"]
-        # Y144: tek hesap — yanıt + açıklama kararı (router paritesi)
+        # Y144: tek hesap (router paritesi)
         _pemf = _pemf_alanlari(_payload, "petri", kosulsuz)
-        # §KALAN A5 (router paritesi): ilk kuyu icin hafif duyarlilik meta'si (zarif).
-        _xai_meta = {}
-        # D1.E07 (İG-5.76, router paritesi): piksel kipinde XAI üretilmez.
-        _xai_w0 = next((w for w in wells if w.get("centroid_cabin_mm")), None)  # D1.100: konumu çözülmüş ilk kuyu
-        # AI-2 C7 (S-AI2.5) + Y144 (S-AII.7), router paritesi: XAI yalnız SÜRÜLEBİLİR sonuçta (`pemf_kapisi.surulebilir`).
-        if (
-            result.success
-            and _xai_w0 is not None
-            and result.method != "pixel"
-            and _pemf["pemf_kapisi"].get("surulebilir") is True
-        ):
-            try:
-                from ai_hub.inference_em_petri import inference_em_petri as _iep
-
-                _w0 = _xai_w0
-                _c = list(_w0["centroid_cabin_mm"])
-                _B = achieved_B if achieved_B is not None else float(c["cfg"].phantom.achieved_B)
-                _D = duty_sum if duty_sum is not None else float(c["cfg"].phantom.duty_sum)
-                _xai_meta["xaiSensitivity"] = _iep.xai_hizli_sensitivity(
-                    c["predictor"], _c[0], _c[1], _c[2], _w0.get("organ_id", 1), _B, _D
-                )
-            except Exception as xe:
-                import logging as _lg
-
-                _lg.getLogger("ai_service").warning(
-                    "em_petri XAI meta uretilemedi (analiz etkilenmedi): %s", xe, exc_info=True
-                )
-                _xai_meta["xai_error"] = "Açıklama üretilemedi"  # D5.05 (B-5.15): gömülü yolla parite
         return {
             "status": "success" if result.success else "no_detection",
-            "device": _prov_dev(c["predictor"].session),
+            "device": _yolo_device(),
             "inference_ms": infer_ms,
             "paneller": _paneller,
             "success": result.success,
@@ -1468,61 +1390,7 @@ def infer_em_petri(
             # Ayni analiz artik iki dagitimda BIT-BIT ayni kok gorseli donuyor.
             "image_base64": _b64,
             **_boyut,
-            **_xai_meta,
             **_pemf,
-        }
-    except Exception as e:
-        return _sonlu_degilse_422(e) or _err500(e)
-
-
-@app.post("/infer/em_kedi")
-def infer_em_kedi(payload: dict = Body(...)):
-    """AI Pro bobin-sürüş: em_kedi (BiLSTM_XXL_Raw ONNX, GPU) → D1-7/P1-7/result_E.
-    JSON: x,y,z (mm) + organ_id + achieved_B + duty_sum — HEPSİ ZORUNLU. AI Pro loop/frame'in AĞIR
-    sürüş-inference'ını GPU'ya devreder (çekirdek _predict_and_drive ai_service_enabled'da çağırır).
-
-    ⚠️ D1.86 (B-5.9): eksik alan eskiden VARSAYILANLA dolduruluyordu (`duty_sum` 2,0 — çekirdeğin 1,5'i DEĞİL; `{}` →
-    konum (0,0,0)) ve 200 dönüyordu: doz ölçeği sessizce 2×. Artık eksik / sonlu olmayan alan → 422, model çağrılmaz."""
-    _gerekli = ("x", "y", "z", "organ_id", "achieved_B", "duty_sum")
-    _eksik = [k for k in _gerekli if k not in (payload or {})]
-    if _eksik:
-        return JSONResponse({"error": f"eksik girdi: {', '.join(_eksik)}"}, status_code=422)
-    try:
-        from ai_hub.em_girdi import SonluOlmayanGirdi, sonlu_dogrula
-
-        _g = {k: payload.get(k) for k in _gerekli}
-        try:
-            _g = {k: (None if v is None else float(v)) for k, v in _g.items()}
-            sonlu_dogrula(**_g)
-        except (TypeError, ValueError) as _ge:
-            return JSONResponse(
-                {"error": str(_ge) if isinstance(_ge, SonluOlmayanGirdi) else "girdi sayı değil"}, status_code=422
-            )
-        pred = predictors.get("em_kedi")
-        t0 = time.time()
-        try:
-            result = pred.predict(
-                x=_g["x"],
-                y=_g["y"],
-                z=_g["z"],
-                organ_id=int(_g["organ_id"]),
-                achieved_B=_g["achieved_B"],
-                duty_sum=_g["duty_sum"],
-            )
-        except SonluOlmayanGirdi as _se:  # bozuk ölçekleyici / sonlu olmayan model çıktısı (İG-5.15)
-            return JSONResponse({"error": str(_se)}, status_code=422)
-        # numpy skalerlerini JSON-serileştirilebilir float'a çevir (aksi halde json.dumps patlar).
-        out = {}
-        for k, v in result.items():
-            try:
-                out[k] = float(v)
-            except (TypeError, ValueError):
-                out[k] = v
-        return {
-            "status": "success",
-            "device": _prov_dev(pred.session),
-            "inference_ms": round((time.time() - t0) * 1000, 1),
-            **out,
         }
     except Exception as e:
         return _err500(e)

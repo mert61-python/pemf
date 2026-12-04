@@ -41,7 +41,8 @@ def _izlenen_npz() -> list[str]:
 
 def test_KRITIK_izlenen_her_ai_hub_npz_spec_datasinda(spec_datas):
     npzler = _izlenen_npz()
-    assert len(npzler) >= 7, f"senaryo: izlenen ai_hub npz sayısı beklenenden az ({npzler})"
+    # Y369 (sahip 04-12): EM XAI referansları (em_kedi / inference_em_fantom / inference_em_petri ×2 npz) modellerle silindi → 7 − 6 = 1+
+    assert len(npzler) >= 2, f"senaryo: izlenen ai_hub npz sayısı beklenenden az ({npzler})"
     eksik, yanlis = [], []
     for rel in npzler:
         eslesen = [(s, d) for s, d in spec_datas if s.replace("\\", "/").endswith(rel)]
@@ -56,9 +57,8 @@ def test_KRITIK_izlenen_her_ai_hub_npz_spec_datasinda(spec_datas):
 def test_KARSIT_AI1_yeni_npzleri_listede():
     npzler = set(_izlenen_npz())
     for rel in (
-        "ai_hub/em_kedi/xai_train_ref.npz",
-        "ai_hub/inference_em_fantom/xai_train_ref.npz",
-        "ai_hub/inference_em_petri/xai_train_ref.npz",
         "ai_hub/inference_human_kidney_disease/xai_train_ref_v2.npz",
+        "ai_hub/cv_ortak/kalibrasyon/pusat_fhd_1920x1080_M2.npz",
     ):
         assert rel in npzler, rel
+    assert not any("em_" in r for r in npzler), f"Y369: silinen EM XAI referansı hâlâ izleniyor: {sorted(npzler)}"

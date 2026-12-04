@@ -201,7 +201,6 @@ def test_yan_dosya_cozucusu_HICBIR_KOSULDA_patlamaz():
     "modul,degiskenler",
     [
         ("ai_hub/cat_disease/inference_cat_disease.py", ["SCALER_PATH", "ENCODER_PATH"]),
-        ("ai_hub/em_kedi/inference_em_kedi.py", ["SCALER_X_PATH", "SCALER_EXTRA_PATH", "SCALER_Y_PATH"]),
     ],
 )
 def test_KRITIK_yan_dosyalar_cozucuye_BAGLI(modul, degiskenler):

@@ -22,20 +22,16 @@ Kapı: tests/test_ai_pro_saglayici_delegasyon.py
 SÖZLEŞMELER (kedi yolundan türetildi, DEĞİŞTİRİLMEDİ):
   localize(frame_bgr, hedef_id) -> (localized, x_mm, y_mm, z_mm, guven, overlay_bgr,
                                     ozne_var, guven_dokumu)   ← 8'li; ÇAĞIRANLAR YILDIZLI AÇAR
-  predict(x_mm, y_mm, z_mm, hedef_id) -> (D[7], P[7], e_field)   ← HAM; duty kırpması
-      `_predict_and_drive` ZARFINDA yapılır (tek yer, tüm sağlayıcılar için aynı).
+  predict(x_mm, y_mm, z_mm, hedef_id) -> (duty[7], faz[7], 0.0)   ← ODAK (mühürdeki doz + kip); duty kırpması
+      `_predict_and_drive` ZARFINDA yapılır (tek yer, tüm sağlayıcılar için aynı). Y369 (sahip 01-12 / 04-12): hocanın EM doz
+      vekil modelleri (em_kedi / em_fantom / em_petri) projeden SİLİNDİ — sağlayıcılar yalnız LOKALİZASYON (kedi organ / CV) yapar.
 """
 
 from __future__ import annotations
 
-import functools
 from typing import Protocol, runtime_checkable
 
 from utils import ceviri
-
-# Kedi kapalı döngüsünün ekstra EM girdileri (ai_router'daki tarihsel sabitler; DEĞİŞMEDİ).
-KEDI_ACHIEVED_B = 0.001  # Tesla (1 mT)
-KEDI_DUTY_SUM = 1.5
 
 
 @runtime_checkable
@@ -57,7 +53,7 @@ class HedefSaglayici(Protocol):
     """Kadrajda aranan ÖZNE ('hayvan' | 'fantom' | 'petri plakası') — ipucu metinleri için."""
 
     def hedef_idleri(self) -> "frozenset[int]":
-        """Geçerli hedef kimlikleri. Kedi: 0-6 (0 = Tüm Vücut). Dört doğrulama noktası
+        """Geçerli hedef kimlikleri. Kedi: `KEDI_HEDEF_IDLERI` (0 = Tüm Vücut). Dört doğrulama noktası
         (propose/start/organ/hazirlik) bu kümeyi TEK KAYNAK olarak kullanır."""
         ...
 
@@ -70,7 +66,7 @@ class HedefSaglayici(Protocol):
         ...
 
     def predict(self, x_mm: float, y_mm: float, z_mm: float, hedef_id: int) -> tuple:
-        """EM doz modeli → (D[7], P[7], e_field). HAM değer döner; kırpma zarfta."""
+        """ODAK → (duty[7], faz[7], 0.0). HAM değer döner; kırpma zarfta."""
         ...
 
     def hedef_adi(self, hedef_id: int) -> str:
@@ -81,13 +77,9 @@ class HedefSaglayici(Protocol):
         """409/şerit metni: operatöre NE YAPACAĞINI söyler (eylem söyleyen hata kuralı)."""
         ...
 
-    def xai_sensitivity(self, x_mm: float, y_mm: float, z_mm: float, hedef_id: int):
-        """Onay ekranı için hafif duyarlılık dökümü; hata öneriyi DÜŞÜRMEZ (zarif düşüş)."""
-        ...
-
 
 class KediSaglayici:
-    """Mevcut kedi yolu (`cat_organ` lokalizasyon) — sürüş ODAK'tan; ODAK ayarı yoksa SÜRMEZ (AP-17, `em_kedi` sürüş kaynağı değil).
+    """Mevcut kedi yolu (`cat_organ` lokalizasyon) — sürüş ODAK'tan; ODAK ayarı yoksa SÜRMEZ (AP-17; hocanın `em_kedi`'si Y369 ile silindi).
 
     Her çağrı `ai_router`daki üretim fonksiyonlarına gider; bu dosyada kedi mantığının KOPYASI
     YOKTUR. `ai_router` importu fonksiyon içindedir (döngüsel import: ai_router bu modülü modül
@@ -97,20 +89,15 @@ class KediSaglayici:
     ad = "kedi"
     title = "Kedi Organ"
     subject_label = "hayvan"
-    achieved_B = KEDI_ACHIEVED_B
-    duty_sum = KEDI_DUTY_SUM
     join_timeout_s = 6.0
     varsayilan_hedef = 0
 
     def hedef_idleri(self) -> "frozenset[int]":
-        # em_kedi ORGAN_IDS = 0-6. cat_organ 7-10'u da lokalize eder ama em_kedi onları TEDAVİ
-        # etmez (Audit P2: sessiz-sıfır) → kapalı döngüde 0-6 dışı reddedilir.
-        return frozenset(range(0, 7))
+        return KEDI_HEDEF_IDLERI
 
     def yukle(self) -> None:
         from servers import ai_router as air
 
-        air._get_or_load_kedi()
         air._get_or_load_catorgan()
 
     #: ODK (istem 45): mühürdeki ODAK ayarı (`odak_ayarla`) — varsa sürüş faz / duty'si ODAK'tan, YOKSA sürülmez (AP-17; Y142 kapalıyken
@@ -121,7 +108,7 @@ class KediSaglayici:
         """cat_organ ile lokalize et (GPU servisi açıksa oraya devret, hata → CPU-yerel).
         ⚠️ Gövde `_localize_organ`ın 2026-08-25'teki hâlidir; fallback deseni korunmuştur.
         ODK5: aynı karedeki organlardan ODAK kedi girdisi (gövde merkezi + yönü) `odak_kedi_girdisi()`nde (yoksa None). Veteriner META'SINA
-        GİRMEZ (panel sözleşmesi: kedi meta'sı yalnız `ood`)."""
+        GİRMEZ (panel sözleşmesi: kedi meta'sı BOŞ)."""
         from servers import ai_router as air
 
         air._kedi_organ_izi.organlar = None
@@ -134,7 +121,7 @@ class KediSaglayici:
                 air.logger.warning("AI Pro cat_organ GPU delegasyonu başarısız → CPU-yerel: %s", e)
         if sonuc is None:
             sonuc = air._localize_organ_cpu(frame_bgr, hedef_id)
-        self._ood_isaretle(sonuc)
+        self._kabin_disi_isaretle(sonuc)
         # FK · K1: sabit düzlem engeli (ilk kod) — ipucu "organ görünmüyor" yerine kalibrasyonun EYLEMİNİ söyler. Engel yoksa None.
         self._duzlem_engeli = next(
             iter((getattr(air._kedi_organ_izi, "duzlem", None) or {}).get("engeller") or []), None
@@ -150,24 +137,14 @@ class KediSaglayici:
         """ODK5: son lokalizasyonun gövde merkezi + yönü (`kedi_govde_geometrisi`); yoksa None → öneri `kediGovdeYok`."""
         return getattr(self, "_odak_kedi", None)
 
-    def _ood_isaretle(self, sonuc) -> None:
-        """İG-5.22: hedef em_kedi'nin eğitim aralığı DIŞINDA mı? Eskiden kedi meta'sı hep boştu → `/propose` `ood` kedi
-        hattında HEP false (D0: 50 rastgele hedefin 36'sı |z| > 2,5 iken). ⚠️ Y49: yalnız GÖSTERİM/İZ — `sonuc` değişmez,
-        hedef aynen sürülür (yeni red ya da kıskaç YOK, Ö.4-Y9). Lokalize edilemeyen karede işaret YOK (bayat kalmaz)."""
-        try:
-            ood = bool(sonuc[0]) and _aralik_disi(
-                _kedi_egitim_araligi(), float(sonuc[1]), float(sonuc[2]), float(sonuc[3])
-            )
-        except Exception:
-            ood = False
-        # AII-2.6 (yalnız METİN): organ bulundu (güven > 0) ama konum reddedildi — `_extract_organ_target` kabin DIŞI / geçersiz
-        # konumda (0, 0, 0) + güven döner (düşük güvende kısılmış konum, organ yoksa güven 0) → ipucu açıyı değil KABİN İŞARETİNİ
-        # söyler. Eşik OKUNMAZ (A-23 bağımsızlığı); meta'ya yazılmaz (veteriner sözleşmesi: yalnız `ood`). Sürüş değişmez.
+    def _kabin_disi_isaretle(self, sonuc) -> None:
+        """AII-2.6 (yalnız METİN): organ bulundu (güven > 0) ama konum reddedildi — `_extract_organ_target` kabin DIŞI / geçersiz
+        konumda (0, 0, 0) + güven döner (organ yoksa güven 0) → ipucu açıyı değil KABİN İŞARETİNİ söyler. Eşik OKUNMAZ (A-23
+        bağımsızlığı); meta'ya yazılmaz. Sürüş değişmez. Y369: eski `ood` (em_kedi eğitim aralığı) işareti model silindiği için KALKTI."""
         try:
             self._kabin_disi = not bool(sonuc[0]) and float(sonuc[4]) > 0.0 and not any(float(v) for v in sonuc[1:4])
         except Exception:
             self._kabin_disi = False
-        self._meta = {"ood": ood}
 
     def predict(self, x_mm: float, y_mm: float, z_mm: float, hedef_id: int) -> tuple:
         """ODK: mühürdeki ODAK ayarıyla (`odak_ayarla`) faz / duty ODAK'tan (CST alan tablosu). Duty kırpması ZARFTA yapılır.
@@ -202,28 +179,9 @@ class KediSaglayici:
         return ceviri.t("ai.pro.ipucu.hayvanYok")
 
     def son_lokalizasyon_meta(self) -> dict:
-        """Kedi hattı kare üstü HEDEF ADAYI üretmez (organ seçimi çiplerden yapılır) → targets/method/E YOK.
-        İG-5.22: yalnız `ood` (eğitim aralığı dışı — onay ekranı uyarısı) taşınır; veteriner sözleşmesi değişmez."""
-        return dict(getattr(self, "_meta", None) or {})
-
-    def xai_sensitivity(self, x_mm: float, y_mm: float, z_mm: float, hedef_id: int):
-        from ai_hub.em_kedi import inference_em_kedi as _iek
-        from servers import ai_router as air
-
-        # ⚠️ BAZ NOKTASI DÜZELTMESİ (sahip kararı #9, 2026-09-09): açıklama, dozun FİİLEN
-        # hesaplandığı ekstra girdilerle üretilmeli. Eskiden bu çağrı achieved_B/duty_sum
-        # vermiyordu → modülün varsayılanları (0.001 / 2.0) kullanılıyor, oysa doz 1.5 duty_sum
-        # ile üretiliyordu. "Dozu en çok ne belirledi" satırı başka bir çalışma noktasını
-        # açıklıyordu (XAI vekil-nokta kayması).
-        return _iek.xai_hizli_sensitivity(
-            air._get_or_load_kedi(),
-            x_mm,
-            y_mm,
-            z_mm,
-            hedef_id,
-            achieved_B=self.achieved_B,
-            duty_sum=self.duty_sum,
-        )
+        """Kedi hattı kare üstü HEDEF ADAYI üretmez (organ seçimi çiplerden yapılır) → targets/method/E YOK; meta BOŞ (Y369: eski
+        em_kedi `ood` işareti kalktı)."""
+        return {}
 
 
 # Kayıt: anahtar = tel sözleşmesindeki `model` değeri. Araştırma sağlayıcıları dosyanın
@@ -266,7 +224,7 @@ def hedef_gosterim_adi(saglayici, hedef_id: int) -> str:
 
 # ══════════════════════════════════════════════════════════════════════════════════════════
 # ODAK (istem 45 · Y268–Y274 · Y280): petri / fantom / kedi faz + duty'si ODAK modelinden (KNN + yerel alan, fizik denetimli).
-# Hoca modelleri (em_fantom / em_petri / em_kedi) SİLİNMEZ ama SÜRÜŞ KAYNAĞI OLMAZ. ai_hub importu fonksiyon içinde (kod koruması).
+# Hocanın EM doz modelleri (em_fantom / em_petri / em_kedi) Y369 ile SİLİNDİ. ai_hub importu fonksiyon içinde (kod koruması).
 # ══════════════════════════════════════════════════════════════════════════════════════════
 ODAK_PETRI_KIPLERI = ("TUM_PETRI", "KUYUCUK")
 #: OTB T-9: TÜM PETRİ önerisinin mühür / seans kaydı hedefi (VERİ, Türkçe saklanır — `kayit.hedef`); gösterim `seans.aiProMod.tumPetri`.
@@ -287,6 +245,11 @@ FANTOM_ODAK_ERTELENDI = True
 #: ODK5 · kedi gövde ekseni organlardan: kranial grup (kalp, sağ / sol akciğer, karaciğer) ortalaması → kaudal grup (mesane, bağırsak)
 #: ortalaması. Organ kimlikleri `ai_router._ORGAN_ADLARI` ile aynı. Güven eşiği kedi hattıyla aynı (0,3).
 KEDI_KRANIAL = (7, 9, 10, 3)
+#: Y369 · 4a (sahip 04-12): kedi HEDEF kümesi ODAK kedi organ kümesinden — ODAK kedi modellerinin EĞİTİLDİĞİ CST kedisinin organları
+#: (`DENETIM\odak\model\onbellek\kedi_organ.npz`: karaciğer, böbrek, mide, bağırsak, mesane, pankreas → `ai_router._ORGAN_ADLARI` 1–6)
+#: + 0 = Tüm Vücut (KEDI_TV). `cat_organ` 7–10'u (kalp, dalak, akciğer) da lokalize eder ama ODAK kedi modeli onlar için eğitilmedi →
+#: kapalı döngüde reddedilir. (Eski 0–6 kısıtının kaynağı hocanın em_kedi `ORGAN_IDS`'iydi — model silindi; küme aynı kaldı.)
+KEDI_HEDEF_IDLERI = frozenset(range(0, 7))
 KEDI_KAUDAL = (4, 6)
 KEDI_GUVEN_ESIGI = 0.3
 #: Kranial–kaudal yatay uzaklık bunun altındaysa yön belirsiz (aynı bölgedeki organlar) → geometri YOK.
@@ -570,17 +533,6 @@ def _yontem_tavani(method: str) -> float:
     return YONTEM_TAVANI.get((method or "").strip().lower(), YONTEM_TAVANI_VARSAYILAN)
 
 
-def _sayi_ya_da_none(v):
-    """D1.E07: hesaplanmamış (None) ya da sonlu olmayan değer None kalır; sayı float'a çevrilir (0.0 uydurulmaz, Y6)."""
-    import math
-
-    try:
-        f = float(v)
-    except (TypeError, ValueError):
-        return None
-    return f if math.isfinite(f) else None
-
-
 # ── KD · SABİT DÜZLEM KALİBRASYONU (Y258–Y259, sahip 2026-11-10) ───────────────────────────────────────────────────────────────
 # Kalibrasyon VERİ KÖKÜNDE (`cv_ortak.sabit_duzlem`, uygulama katmanı değil — güncelleme ezmez). Dosya varsa hatlar ArUco ARAMAZ.
 # Araştırma sürüşü (petri / fantom) YALNIZ geçerli kalibrasyonla başlar ve sürer (`ai_router._duzlem_kalibrasyonu_kapisi`); kare başına
@@ -799,27 +751,6 @@ def kabin_yari_boyut_mm():
     return yari
 
 
-def _aralik_disi(aralik, x_mm: float, y_mm: float, z_mm: float) -> bool:
-    """Konum (x, y, z) verilen [(alt, üst)] eğitim aralığının DIŞINDA mı? Aralık yoksa False (bilinmiyor ≠ dışarıda).
-    TEK ölçüt: araştırma sağlayıcıları ve (İG-5.22) kedi hattı aynı kuralı kullanır. Sürüşü ENGELLEMEZ (gösterim/iz)."""
-    if not aralik:
-        return False
-    for deger, (alt, ust) in zip((x_mm, y_mm, z_mm), aralik):
-        if deger < alt or deger > ust:
-            return True
-    return False
-
-
-@functools.lru_cache(maxsize=1)
-def _kedi_egitim_araligi():
-    """em_kedi'nin (x, y, z) eğitim aralığı — modülün `xai_ref_stats()` referans örnekleminden OKUNUR (sabit yazılmaz;
-    model yeniden eğitilirse kendiliğinden güncellenir)."""
-    from ai_hub.em_kedi import inference_em_kedi as iek
-
-    bg = iek.xai_ref_stats()["background"]
-    return tuple((float(bg[:, i].min()), float(bg[:, i].max())) for i in range(3))
-
-
 def hedef_kabin_disi_nedeni(x_mm, y_mm, z_mm) -> str:
     """D1.85 (B-5.11): 3B hedef sürülebilir mi? "" = sonlu ve kabin İÇİNDE; değilse operatöre/günlüğe NEDEN.
 
@@ -895,15 +826,14 @@ def _yaricap_px(bbox) -> float:
 
 
 class _EmCvSaglayici:
-    """phantom_cv_v3 / petri_cv_v2 ortak sağlayıcı iskeleti (hedef bulma + doz + takip).
+    """phantom_cv_v3 / petri_cv_v2 ortak sağlayıcı iskeleti (hedef bulma + takip; sürüş ODAK'tan). Ad tarihsel: Y369 ile hocanın
+    EM doz modelleri (PhantomPredictor / PetriPredictor) silindi — sağlayıcı yalnız CV LOKALİZASYONU yapar.
 
-    Alt sınıflar `_yukleyici`, `_pipeline_kur`, `_adaylar`, `_ozne_yok_hatalari`,
-    `_ipucu_ozne_yok`, `_egitim_araligi` ve `_xai_modulu`nu verir.
+    Alt sınıflar `_yukleyici`, `_pipeline_kur`, `_adaylar`, `_ozne_yok_hatalari` ve `_ipucu_ozne_yok`u verir.
 
     ⚠️ ÖNBELLEK PAYLAŞIMI ZORUNLU: `localize` her karede HAFİF bir pipeline kurar ama ağır modelleri
-    (ONNX / YOLO) `ai_router._get_or_load_model` önbelleğinden ENJEKTE eder. Enjeksiyon olmazsa
-    `PhantomCvPipeline.predictor` lazy property'si her karede 60 MB ONNX'i, petri her karede 90 MB
-    YOLO'yu yeniden açar → kareler saniyelere çıkar. Analiz uçları da AYNI önbelleği kullanır.
+    (YOLO) `ai_router._get_or_load_model` önbelleğinden ENJEKTE eder. Enjeksiyon olmazsa petri her karede
+    90 MB YOLO'yu yeniden açar → kareler saniyelere çıkar. Analiz uçları da AYNI önbelleği kullanır.
     """
 
     ad = ""
@@ -962,28 +892,7 @@ class _EmCvSaglayici:
     def _ipucu_ozne_yok(self) -> str:
         raise NotImplementedError
 
-    def _egitim_araligi(self):
-        raise NotImplementedError
-
-    def _xai_modulu(self):
-        raise NotImplementedError
-
     # ── ortak ──────────────────────────────────────────────────────────────────────────
-    @property
-    def achieved_B(self) -> float:
-        """Ekstra EM girdisi — kabin yapılandırmasından (karar #5: analiz paneliyle AYNI)."""
-        try:
-            return float(self._onbellek()["cfg"].phantom.achieved_B)
-        except Exception:
-            return 0.001
-
-    @property
-    def duty_sum(self) -> float:
-        try:
-            return float(self._onbellek()["cfg"].phantom.duty_sum)
-        except Exception:
-            return 2.4
-
     def hedef_idleri(self) -> "frozenset[int]":
         # ⚠️ AIK (Y143 eki): takip kimliği BAŞKA hedefe yeniden verilmez (AII-2.1) ve sayaç geri dönmez → fantom kaydırılınca
         # kimlikler `azami_hedef`i aşar (ÖLÇÜLDÜ: ~35 px kaydırma → 1–5 → 6–10; fantom tavanı 8) ve kimliği 9 / 10 olan hedef
@@ -1147,18 +1056,6 @@ class _EmCvSaglayici:
                 return a
         return None
 
-    def _egitim_araligi_disi(self, x_mm: float, y_mm: float, z_mm: float) -> bool:
-        """Konum, modelin XAI referans dağılımının (eğitim örnekleminin) DIŞINDA mı?
-
-        Onay ekranındaki "araştırma amaçlı model tahmini" uyarısını besler; sürüşü ENGELLEMEZ.
-        Aralık testte/sabitte YAZILMAZ, modülün `xai_ref_stats()` background örnekleminden OKUNUR →
-        model yeniden eğitilirse kendiliğinden güncellenir."""
-        try:
-            arali = self._egitim_araligi()
-        except Exception:
-            return False
-        return _aralik_disi(arali, x_mm, y_mm, z_mm)  # İG-5.22: kedi hattıyla TEK ölçüt
-
     def localize(self, frame_bgr, hedef_id: int) -> tuple:
         """Kareden hedefi bul → kedi ile AYNI 8'li tuple sözleşmesi."""
         from servers import ai_router as air
@@ -1166,7 +1063,7 @@ class _EmCvSaglayici:
         cache = self._onbellek()
         pl = self._pipeline_kur(cache)
         try:
-            result, ctx = pl.process_image(frame_bgr, achieved_B=self.achieved_B, duty_sum=self.duty_sum)
+            result, ctx = pl.process_image(frame_bgr)
         except Exception as e:
             air.logger.error("%s lokalizasyon hatası: %s", self.ad, e)
             with self._kilit:
@@ -1294,9 +1191,6 @@ class _EmCvSaglayici:
                 "secili_id": secili.get("id"),
                 "target_label": secili.get("label"),
                 "secili_organ_id": int(secili.get("organ_id", 1)),
-                "e_cancer": _sayi_ya_da_none(secili.get("E_cancer")),
-                "e_healthy": _sayi_ya_da_none(secili.get("E_healthy")),
-                "ood": self._egitim_araligi_disi(x_mm, y_mm, z_mm),
                 "guven_ham": ham,
             }
         )
@@ -1378,25 +1272,15 @@ class _EmCvSaglayici:
 
     def predict(self, x_mm: float, y_mm: float, z_mm: float, hedef_id: int) -> tuple:
         """ODAK (istem 45) → (duty[7], faz[7], 0.0). Faz / duty MÜHÜRDEKİ doz + kiple ODAK modelinden (`odak_plani`; seans
-        başlangıcında `odak_ayarla`). Hoca modeli (`cache["predictor"]`) SÜRÜŞ KAYNAĞI OLMAZ. Ayar YOK ya da plan ENGELLİ
+        başlangıcında `odak_ayarla`). Ayar YOK ya da plan ENGELLİ
         (fizik denetimi / kalibrasyon) → SIFIR (bobin sürülmez — `_predict_and_drive` sıfırı "doz yok" sayar)."""
         if not self.odak_ayari:
             return [0.0] * 7, [0.0] * 7, 0.0
         return _odak_predict(self, x_mm, y_mm, z_mm, hedef_id)
 
-    def xai_sensitivity(self, x_mm: float, y_mm: float, z_mm: float, hedef_id: int):
-        """Onay ekranı için hafif duyarlılık — dozun FİİLEN kullandığı baz noktasıyla (karar #9)."""
-        modul = self._xai_modulu()
-        cache = self._onbellek()
-        with self._kilit:
-            sinif = int(self._meta.get("secili_organ_id", 1))
-        return modul.xai_hizli_sensitivity(
-            cache["predictor"], x_mm, y_mm, z_mm, sinif, achieved_B=self.achieved_B, duty_sum=self.duty_sum
-        )
-
 
 class FantomSaglayici(_EmCvSaglayici):
-    """Silikon fantomdaki tümör odakları (`phantom_cv_v3` — hocanın v3'ü, AI-2 — + `PhantomPredictor`)."""
+    """Silikon fantomdaki tümör odakları (`phantom_cv_v3` — hocanın v3'ü, AI-2; Y369: EM doz modeli yok)."""
 
     ad = "fantom"
     kapi_modeli = "fantom"
@@ -1417,7 +1301,6 @@ class FantomSaglayici(_EmCvSaglayici):
         # ⚠️ manual_fallback=False ŞART: True olsa `manual_select` cv2 penceresi açıp headless
         # serviste bloklardı (döngü donar, E-stop ayrı yoldan çalışsa da sürüş güncellenmez).
         pl = cache["cls"](cache["cfg"], manual_fallback=False)
-        pl._predictor = cache["predictor"]  # ENJEKSİYON: her karede ONNX yüklenmesin
         # KD · Y258: veri kökündeki sabit düzlem kalibrasyonu (varsa ArUco ARANMAZ) + karenin geldiği kabin kamerası.
         pl.duzlem, pl.kamera_indeksi, pl.kamera_kimligi = (
             duzlem_durumu(),
@@ -1433,17 +1316,6 @@ class FantomSaglayici(_EmCvSaglayici):
 
     def _ipucu_ozne_yok(self) -> str:
         return ceviri.t("ai.pro.ipucu.fantomYok") + kor_bolge_ipucu()
-
-    def _egitim_araligi(self):
-        from ai_hub.inference_em_fantom import inference_em_fantom as ief
-
-        bg = ief.xai_ref_stats()["background"]
-        return [(float(bg[:, i].min()), float(bg[:, i].max())) for i in range(3)]
-
-    def _xai_modulu(self):
-        from ai_hub.inference_em_fantom import inference_em_fantom as ief
-
-        return ief
 
     def _adaylar(self, result) -> list:
         """Tümör odakları. Güven vekili (karar #7): fantom tespitinin `solidity` × mavi-nokta
@@ -1474,9 +1346,6 @@ class FantomSaglayici(_EmCvSaglayici):
                     "organ_id": int(r.organ_id or 1),
                     "reliability": ham,
                     "oncelik": float(r.area_px or 0),  # otomatik seçim: EN BÜYÜK odak
-                    # D1.E07 (İG-5.76): doz hesaplanmadıysa (piksel kipi) None kalır — 0.0 "hesaplandı, sıfır" okunur.
-                    "E_cancer": _sayi_ya_da_none(getattr(r, "E_cancer", None)),
-                    "E_healthy": _sayi_ya_da_none(getattr(r, "E_healthy", None)),
                     "label": f"{self.hedef_etiketi} {tid}" if (kayitli and tid) else "",
                     "id": 0,
                 }
@@ -1485,7 +1354,7 @@ class FantomSaglayici(_EmCvSaglayici):
 
 
 class PetriSaglayici(_EmCvSaglayici):
-    """Petri plakasındaki kuyucuklar (`petri_cv_v2` — hocanın v2'si, AI-2: 24'lük plaka ızgarası, A1–D6 — + `PetriPredictor`)."""
+    """Petri plakasındaki kuyucuklar (`petri_cv_v2` — hocanın v2'si, AI-2: 24'lük plaka ızgarası, A1–D6; Y369: EM doz modeli yok)."""
 
     ad = "petri"
     kapi_modeli = "petri"
@@ -1516,10 +1385,9 @@ class PetriSaglayici(_EmCvSaglayici):
         return air._yukle_em_petri_cv
 
     def _pipeline_kur(self, cache):
-        # yolo_device="cpu" ŞART (headless, CUDA yok). YOLO + predictor ENJEKTE edilir. T3 · Y189: koşulsuz kip hatta da geçer.
+        # yolo_device="cpu" ŞART (headless, CUDA yok). YOLO ENJEKTE edilir. T3 · Y189: koşulsuz kip hatta da geçer.
         pl = cache["cls"](cache["cfg"], yolo_model_path=cache["yolo_path"], yolo_device="cpu", kosulsuz=self.kosulsuz)
         pl.yolo = cache["yolo"]
-        pl._predictor = cache["predictor"]
         # KD · Y258: veri kökündeki sabit düzlem kalibrasyonu (varsa ArUco ARANMAZ) + karenin geldiği kabin kamerası.
         pl.duzlem, pl.kamera_indeksi, pl.kamera_kimligi = (
             duzlem_durumu(),
@@ -1545,17 +1413,6 @@ class PetriSaglayici(_EmCvSaglayici):
         # "modüle yükleyin", ortam değişkeni adı) — canlı kamera için ayrı, eylem söyleyen metin.
         return ceviri.t("ai.pro.ipucu.petriYok") + kor_bolge_ipucu()
 
-    def _egitim_araligi(self):
-        from ai_hub.inference_em_petri import inference_em_petri as iep
-
-        bg = iep.xai_ref_stats()["background"]
-        return [(float(bg[:, i].min()), float(bg[:, i].max())) for i in range(3)]
-
-    def _xai_modulu(self):
-        from ai_hub.inference_em_petri import inference_em_petri as iep
-
-        return iep
-
     def _adaylar(self, result) -> list:
         """Kuyucuklar. Güven `WellPrediction.reliability` (solidity × YOLO conf) — hazır geliyor.
         Otomatik seçim EN YÜKSEK güvenli KANSERLİ kuyu; sağlıklı kuyular yalnız ELLE seçilebilir
@@ -1577,8 +1434,6 @@ class PetriSaglayici(_EmCvSaglayici):
                     "organ_id": 1 if kanser else 0,
                     "reliability": guven,
                     "oncelik": (1000.0 if kanser else 0.0) + guven,
-                    "E_cancer": _sayi_ya_da_none(getattr(w, "E_cancer", None)),
-                    "E_healthy": _sayi_ya_da_none(getattr(w, "E_healthy", None)),
                     # AI-2: plaka kipinde kuyucuk kimliği ızgaradan (A1–D6) — etiket odur; tekil kipte (W1…) sıra
                     # karede değişebilir → etiket verilmez, takip kimliği geçerli.
                     "label": f"{self.hedef_etiketi} {wid}" if (wid and not wid.startswith("W")) else "",

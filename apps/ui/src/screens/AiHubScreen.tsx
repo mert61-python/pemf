@@ -16,7 +16,7 @@ import { GorselSahne } from "@/components/ui/GorselSahne";
 import { sahneSayfalari } from "@/utils/gorselSahneSayfalari";
 import { kameraKutusu, kareOrani } from "@/utils/kameraKutusu";
 import { colors, radius, spacing, typography, rf, rs, layoutMax, touch } from "@/theme/tokens";
-import { EmDozSatiri, konumMetni, pikselKipiNotu } from "@/components/domain/EmDozSatiri";
+import { AlanSatiri, konumMetni, pikselKipiNotu } from "@/components/domain/EmDozSatiri";
 import { PemfKapisiKutusu, type PemfKapisi } from "@/components/domain/PemfKapisiKutusu";
 import {
   KabinKamerasiHatasi,
@@ -207,9 +207,9 @@ function errorMessage(e: unknown): string {
 // audit B-2.4: AI-sonuç eleman şekilleri — .map/.filter/.reduce callback'lerini tiplemek için
 // (display render; tsc-doğrulanabilir). Sonuç CONTAINER state'i (useState) heterojen per-model
 // backend yanıtı olduğundan permissive bırakıldı (tam tipleme backend response-sözleşmesi ister).
-// D1.E07 (İG-5.76): piksel kipinde E/alan hesaplanmaz → null (bkz. EmDozSatiri).
-interface AiTumorRegion { area_mm2?: number | null; area_px?: number; centroid_cabin_mm?: number[] | null; konum_hatasi?: string | null; D?: number[]; E_cancer?: number | null; E_healthy?: number | null; tumor_id?: string; }
-interface AiWell { area_mm2?: number | null; area_px?: number; centroid_cabin_mm?: number[] | null; konum_hatasi?: string | null; D?: number[]; label?: string; organ_id?: number; well_id?: string | number; E_cancer?: number | null; E_healthy?: number | null; cancer_reasons?: string[]; source?: string; }
+// Y369: hocanın EM doz vekil modelleri silindi — bölge / kuyu öğelerindeki eski `D` / `P` / `E_*` alanları (boş / null) OKUNMAZ.
+interface AiTumorRegion { area_mm2?: number | null; area_px?: number; centroid_cabin_mm?: number[] | null; konum_hatasi?: string | null; tumor_id?: string; }
+interface AiWell { area_mm2?: number | null; area_px?: number; centroid_cabin_mm?: number[] | null; konum_hatasi?: string | null; label?: string; organ_id?: number; well_id?: string | number; cancer_reasons?: string[]; source?: string; }
 interface AiPrediction { confidence?: number; patient_id?: string; prediction?: string; [k: `prob_${string}`]: number | undefined; }
 interface AiTopK { class: string; prob: number; }
 interface AiDetection { class_name: string; conf?: number; bbox_xyxy?: number[]; index?: number; }
@@ -238,13 +238,6 @@ interface FgsRaw {
  * `any` yerine bu tip → alan-adı typo'ları derleme-zamanı yakalanır + autocomplete.
  * (disease modülü DİZİ döndürür → DiseasePrediction[], AiResult değil.)
  */
-/**
- * [S7 adım 8 / aihub-3] Duty çubuğu dolgusu YÜZDE ile. Eskiden `26 px` sabitine göre hesaplanıyordu:
- * kap yüksekliği ölçekle değişince (rs) dolgu kabın dışına taşıyor ya da yarısında kalıyordu.
- * Yüzde dolgu `soundBarFill` deseniyle aynı ve her ölçekte doğru.
- */
-const dutyYuzde = (d: number) => `${Math.max(4, Math.round((Math.min(Math.max(d, 0), 0.5) / 0.5) * 100))}%` as const;
-
 interface AiResult {
   status?: string; success?: boolean; method?: string; image_base64?: string;
   /** [S7 adım 4] Kodlanan karenin gerçek boyutu — önizleme kutusunun oran kilidi.
@@ -2511,8 +2504,8 @@ function EmCanliKutusu({ c, yukseklik }: { c: ReturnType<typeof useEmCanli>; yuk
 
 /**
  * Fantom Tümör Analizi — sentetik böbrek fantomu fotoğrafından mavi tümör odaklarını
- * tespit eder (klasik CV), 3B konum + PhantomPredictor (BiLSTM ONNX) ile her tümör için
- * PEMF bobin duty (D1-7) + E-alan (E_cancer/E_healthy) tahmini üretir.
+ * tespit eder (klasik CV) ve her tümörün 3B konumunu üretir. Y369: hocanın EM doz vekil modeli
+ * (PhantomPredictor) silindi — bölgede duty (D1-7) / E-alan GÖSTERİLMEZ (backend hesaplamaz).
  * Backend: POST /api/ai/vision/em_fantom (phantom_cv_v3 — hocanın v3'ü). Otonom YOK; tek foto ya da canlı kamera (T3 · Y190).
  */
 function PhantomModule({ patientName }: { patientName: string }) {
@@ -2641,8 +2634,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
       if (response.ok && (data.status === "success" || data.status === "no_detection")) {
         setResult(data);
         if (data.status === "success") {
-          const ec = data.tumor_regions?.[0]?.E_cancer;
-          logAiResult(hasta, "Fantom Tümör Analizi", `${data.n_tumor} tümör${ec != null ? `, E_c≈${Number(ec).toFixed(3)}` : ""}`, { moduleId: "em_fantom", inputType: "image", detail: data });
+          logAiResult(hasta, "Fantom Tümör Analizi", `${data.n_tumor} tümör`, { moduleId: "em_fantom", inputType: "image", detail: data });
         }
       } else {
         showToast(aiDetayCumlesi(data?.detail, t("ai.hata.analizSirasinda")), "error");
@@ -2745,29 +2737,16 @@ function PhantomModule({ patientName }: { patientName: string }) {
                 const n = result.n_tumor || 0;
                 return <ResultInterpretation tone={n > 0 ? "alert" : "info"} emoji="🎯" title={t("ai.fantom.odak.baslik", { count: n })}
                   text={method === "pixel" ? pikselKipiNotu(t("ai.fantom.olcekGirdisi")) : t("ai.fantom.hesaplandi")}
-                  points={[t("ai.fantom.nokta1"), t("ai.fantom.nokta2"), t("ai.fantom.nokta3")]} />;
+                  points={[t("ai.fantom.nokta3")]} />;
               })()}
               <Text style={styles.resultText}><Trans i18nKey="ai.fantom.ozet" values={{ n: result.n_tumor ?? "", olcek: method === "pixel" ? t("ai.ortak.piksel") : `${result.mm_per_px} mm/px` }} components={{ kalin: <Text style={{ fontWeight: "bold" }} /> }} /></Text>
               {/* AI-2: hocanın tüketim kontrolleri (pemf_valid / reliable / uyarılar / VARSAYIMLAR) — metin backend'den. */}
               <PemfKapisiKutusu kapi={result.pemf_kapisi} reliable={result.reliable} model="fantom" kalibrasyonUyarisi={result.kalibrasyon_uyarisi} />
               {(result.tumor_regions || []).map((bolge: AiTumorRegion, i: number) => {
-                const D: number[] = Array.isArray(bolge.D) ? bolge.D : [];
                 return (
                   <View key={i} style={styles.tumorRow}>
                     <Text style={styles.tumorHeader}>{bolge.tumor_id ? t("ai.fantom.tumorBaslik", { id: bolge.tumor_id }) : t("ai.fantom.tumorBaslik", { id: i + 1 })}   ·   {konumMetni(bolge.centroid_cabin_mm, unit)}</Text>
-                    <EmDozSatiri r={bolge} style={[styles.resultText, { fontSize: typography.small }]} />
-                    {D.length > 0 && (
-                      <View style={styles.dBarRow}>
-                        {D.map((d: number, j: number) => (
-                          <View key={j} style={styles.dBarWrap}>
-                            <View style={styles.dBarTrack}>
-                              <View style={[styles.dBarFill, { height: dutyYuzde(d) }]} />
-                            </View>
-                            <Text style={styles.dBarLabel}>D{j + 1}</Text>
-                          </View>
-                        ))}
-                      </View>
-                    )}
+                    <AlanSatiri r={bolge} style={[styles.resultText, { fontSize: typography.small }]} />
                   </View>
                 );
               })}
@@ -2829,8 +2808,8 @@ const a1KoseAdi = (k: "auto" | "tl" | "tr" | "br" | "bl"): string =>
 
 /**
  * Petri Kuyu Analizi — petri fotoğrafından YOLO11m-seg ile N kuyucuk tespit eder,
- * her kuyuda HSV kanser sınıflandırması yapar, 3B konum + PetriPredictor (BaggingRegressor
- * ONNX) ile kuyu başına PEMF bobin duty (D1-7) + E-alan (E_cancer/E_healthy) tahmini üretir.
+ * her kuyuda HSV kanser sınıflandırması yapar ve kuyu başına 3B konum üretir. Y369: hocanın EM doz
+ * vekil modeli (PetriPredictor) silindi — kuyuda duty (D1-7) / E-alan GÖSTERİLMEZ (backend hesaplamaz).
  * Backend: POST /api/ai/vision/em_petri (petri_cv_v2 — hocanın v2'si). Otonom YOK; tek foto ya da canlı kamera (T3 · Y190).
  */
 function PetriModule({ patientName }: { patientName: string }) {
@@ -3183,7 +3162,7 @@ function PetriModule({ patientName }: { patientName: string }) {
                   text={method === "pixel" ? pikselKipiNotu(t("ai.petri.olcekGirdisi")) : nc > 0
                     ? t("ai.petri.sonuc.kanserSiniflandi", { count: nc })
                     : t("ai.petri.sonuc.kanserYok")}
-                  points={[t("ai.petri.nokta1"), t("ai.fantom.nokta2")]} />;
+                  points={[t("ai.petri.nokta1")]} />;
               })()}
               <Text style={styles.resultText}>
                 <Trans i18nKey="ai.petri.ozet" values={{ n: result.n_wells ?? "", kanser: result.n_cancer ?? "", saglikli: result.n_healthy ?? "" }} components={{ kalin: <Text style={{ fontWeight: "bold" }} />, kanser: <Text style={{ fontWeight: "bold", color: colors.danger }} />, saglikli: <Text style={{ fontWeight: "bold", color: colors.success }} /> }} />
@@ -3208,7 +3187,6 @@ function PetriModule({ patientName }: { patientName: string }) {
               {/* AI-2: hocanın tüketim kontrolleri — pemf_valid / kontrol QC / çekim uyarıları / VARSAYIMLAR (metin backend'den). */}
               <PemfKapisiKutusu kapi={result.pemf_kapisi} model="petri" kalibrasyonUyarisi={result.kalibrasyon_uyarisi} />
               {(result.wells || []).map((w: AiWell, i: number) => {
-                const D: number[] = Array.isArray(w.D) ? w.D : [];
                 const isCancer = w.label === "cancer" || w.organ_id === 1;
                 return (
                   <View key={i} style={styles.tumorRow}>
@@ -3217,19 +3195,7 @@ function PetriModule({ patientName }: { patientName: string }) {
                       {isCancer && Array.isArray(w.cancer_reasons) && w.cancer_reasons.length > 0 ? <Text style={{ color: colors.textMuted, fontSize: typography.small }}>{t("ai.petri.gerekce", { neden: w.cancer_reasons.join(", ") })}</Text>
                         : isCancer && (w as any).n_cancer_pixels != null ? <Text style={{ color: colors.textMuted, fontSize: typography.small }}>{t("ai.petri.gerekceMavi", { n: (w as any).n_cancer_pixels })}</Text> : null}
                     </Text>
-                    <EmDozSatiri r={w} style={[styles.resultText, { fontSize: typography.small }]} />
-                    {D.length > 0 && (
-                      <View style={styles.dBarRow}>
-                        {D.map((d: number, j: number) => (
-                          <View key={j} style={styles.dBarWrap}>
-                            <View style={styles.dBarTrack}>
-                              <View style={[styles.dBarFill, { height: dutyYuzde(d) }]} />
-                            </View>
-                            <Text style={styles.dBarLabel}>D{j + 1}</Text>
-                          </View>
-                        ))}
-                      </View>
-                    )}
+                    <AlanSatiri r={w} style={[styles.resultText, { fontSize: typography.small }]} />
                   </View>
                 );
               })}
@@ -5046,11 +5012,6 @@ const styles = StyleSheet.create({
   soundBarPct: { color: colors.textMuted, fontSize: typography.small, width: rs(40), textAlign: "right" },
   tumorRow: { marginTop: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.primarySoft },
   tumorHeader: { color: colors.text, fontSize: typography.body, fontWeight: "700" },
-  dBarRow: { flexDirection: "row", alignItems: "flex-end", gap: spacing.xs, marginTop: spacing.sm },
-  dBarWrap: { flex: 1, alignItems: "center", justifyContent: "flex-end" },
-  dBarTrack: { width: "100%", height: rs(26), justifyContent: "flex-end", backgroundColor: colors.primarySoft + "44", borderRadius: 2, overflow: "hidden" },
-  dBarFill: { width: "100%", backgroundColor: colors.primary, borderRadius: 2 },
-  dBarLabel: { color: colors.textMuted, fontSize: rf(9), marginTop: 2 },
   actions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
   bigActionBtn: { flex: 1, backgroundColor: colors.primary, borderRadius: radius.md, alignItems: 'center', padding: spacing.xl, gap: spacing.sm },
   bigActionText: { color: '#fff', fontSize: typography.subtitle, fontWeight: '800' },

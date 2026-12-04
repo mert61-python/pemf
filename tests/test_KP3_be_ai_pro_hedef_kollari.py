@@ -29,30 +29,26 @@ def test_kedi_gpu_devri_patlarsa_cpu_yerel_yol(monkeypatch, caplog):
     def _patla(*a):
         raise ConnectionError("GPU servisi yanıt vermiyor")
 
-    em_kedi = []
     monkeypatch.setattr(air, "_localize_organ_gpu", _patla)
     monkeypatch.setattr(air, "_localize_organ_cpu", lambda kare, hid: (True, 1.0, 2.0, 3.0, 0.9))
-    monkeypatch.setattr(air, "_predict_and_drive_gpu", lambda *a: em_kedi.append("gpu") or _patla())
-    monkeypatch.setattr(air, "_predict_and_drive_cpu", lambda x, y, z, hid: em_kedi.append("cpu") or ("D", "P", "E"))
-    monkeypatch.setattr(aph, "_kedi_egitim_araligi", lambda: ((0.0, 10.0),) * 3)
     k = aph.KediSaglayici()
     with caplog.at_level(logging.WARNING, logger=air.logger.name):
         assert k.localize("kare", 2) == (True, 1.0, 2.0, 3.0, 0.9)
-        # AP-17: ODAK ayarı yoksa sürüş SIFIR — em_kedi (GPU ya da CPU) sürüş kaynağı değil
-        assert k.predict(1.0, 2.0, 3.0, 2) == ([0.0] * 7, [0.0] * 7, 0.0) and em_kedi == []
+        # AP-17: ODAK ayarı yoksa sürüş SIFIR (Y369: hocanın em_kedi'si silindi — başka sürüş kaynağı yok)
+        assert k.predict(1.0, 2.0, 3.0, 2) == ([0.0] * 7, [0.0] * 7, 0.0)
     mesajlar = [r.getMessage() for r in caplog.records]
     assert any("cat_organ GPU delegasyonu başarısız → CPU-yerel" in m for m in mesajlar)
-    assert k._meta == {"ood": False}
+    assert k.son_lokalizasyon_meta() == {}
 
 
-def test_bozuk_lokalizasyonda_ood_ve_kabin_disi_kapali(monkeypatch):
-    monkeypatch.setattr(aph, "_kedi_egitim_araligi", lambda: ((0.0, 10.0),) * 3)
+def test_bozuk_lokalizasyonda_kabin_disi_kapali():
+    """Y369: eski em_kedi `ood` işareti kalktı — kedi meta'sı BOŞ; kabin dışı metin işareti aynen."""
     k = aph.KediSaglayici()
-    k._ood_isaretle((True, "olculmedi", 99.0, 99.0, 0.8))
-    assert k._meta == {"ood": False} and k._kabin_disi is False
-    k._ood_isaretle((False, 0.0, 0.0, 0.0, "guven-okunamadi"))  # konumsuz + güven OKUNAMAZ → kabin dışı DENMEZ
+    k._kabin_disi_isaretle((True, "olculmedi", 99.0, 99.0, 0.8))
+    assert k.son_lokalizasyon_meta() == {} and k._kabin_disi is False
+    k._kabin_disi_isaretle((False, 0.0, 0.0, 0.0, "guven-okunamadi"))  # konumsuz + güven OKUNAMAZ → kabin dışı DENMEZ
     assert k._kabin_disi is False
-    k._ood_isaretle((False, 0.0, 0.0, 0.0, 0.8))
+    k._kabin_disi_isaretle((False, 0.0, 0.0, 0.0, 0.8))
     assert k._kabin_disi is True, "güvenli ama konumsuz sonuç kabin dışı işaretlenmedi (karşıt kanıt)"
 
 
@@ -69,8 +65,6 @@ def test_iskelet_kancalari_alt_sinifa_birakilir():
         ("_pipeline_kur", (None,)),
         ("_adaylar", (None,)),
         ("_ipucu_ozne_yok", ()),
-        ("_egitim_araligi", ()),
-        ("_xai_modulu", ()),
     ):
         with pytest.raises(NotImplementedError):
             getattr(s, kanca)(*arg)
@@ -90,9 +84,3 @@ def test_gosterim_etiketi_ipucu_ve_bindirme_hatasi(caplog):
     with caplog.at_level(logging.DEBUG, logger=air.logger.name):
         assert s._overlay(_Hat(), None, None) is None
     assert any("overlay üretilemedi" in r.getMessage() for r in caplog.records)
-
-
-def test_fantom_xai_modulu_gercek_modul():
-    from ai_hub.inference_em_fantom import inference_em_fantom as ief
-
-    assert aph.FantomSaglayici()._xai_modulu() is ief

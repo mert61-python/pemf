@@ -261,23 +261,9 @@ def test_KRITIK_fantom_ozne_yok_ile_hedef_yok_AYRILIR(sag):
     assert "fantom" in fantom.ipucu(False, "Tümör 1").lower()
 
 
-def test_KRITIK_egitim_araligi_DISINDA_ood_isaretlenir(sag):
-    """Onay ekranındaki "araştırma amaçlı" uyarısını besler; sürüşü ENGELLEMEZ. Aralık sabit
-    yazılmaz, modülün referans örnekleminden okunur."""
-    hedef, fantom, petri, pred, izler = sag
-    ic = _SahteBolge((10, 10), (-40.0, 0.0, 0.0), organ_id=1)  # fantom aralığı x∈[-56,6; -30,6]
-    dis = _SahteBolge((10, 10), (250.0, 0.0, 0.0), organ_id=1)
-    _sonuc_kuyruguna(izler, _SahteSonuc(tumor=[ic]), _SahteSonuc(tumor=[dis]))
-
-    fantom.localize("kare", 0)
-    assert fantom.son_lokalizasyon_meta()["ood"] is False, "aralık içindeki konum OOD işaretlendi"
-    fantom.localize("kare", 0)
-    assert fantom.son_lokalizasyon_meta()["ood"] is True, "aralık dışındaki konum OOD işaretlenmedi"
-
-
 def test_KRITIK_agir_modeller_ENJEKTE_edilir(sag):
-    """Pipeline her karede kurulur; ağır modeller enjekte edilmezse her karede 60-90 MB yeniden
-    açılır (pipeline lazy property'leri). MUTASYON: `pl._predictor = ...` satırını silin → KIRMIZI."""
+    """Pipeline her karede kurulur; ağır model (petri YOLO) enjekte edilmezse her karede 90 MB yeniden açılır. MUTASYON:
+    `pl.yolo = ...` satırını silin → KIRMIZI. Y369: EM doz öngörücüsü silindi — hatta öngörücü ENJEKTE EDİLMEZ."""
     hedef, fantom, petri, pred, izler = sag
     _sonuc_kuyruguna(izler, _SahteSonuc(tumor=[_SahteBolge((10, 10), (-40.0, 0.0, 0.0))]), _SahteSonuc(wells=[]))
 
@@ -285,8 +271,7 @@ def test_KRITIK_agir_modeller_ENJEKTE_edilir(sag):
     petri.localize("kare", 0)
 
     f_kayit, p_kayit = izler["process"][0], izler["process"][1]
-    assert f_kayit["predictor"] is pred, "fantom pipeline'a önbellekli predictor enjekte edilmedi"
-    assert p_kayit["predictor"] is pred, "petri pipeline'a önbellekli predictor enjekte edilmedi"
+    assert f_kayit["predictor"] is None and p_kayit["predictor"] is None, "silinen EM öngörücüsü hatta enjekte edildi"
     assert p_kayit["yolo"] == "SAHTE_YOLO", "petri pipeline'a önbellekli YOLO enjekte edilmedi"
     assert izler["kurulum"][0].get("manual_fallback") is False, (
         "fantom pipeline manual_fallback=True kuruldu — headless serviste cv2 penceresi açıp döngüyü dondurur"
@@ -331,7 +316,6 @@ def test_KRITIK_saglayici_metasi_STATUS_ucuna_akar(monkeypatch):
                     "method": "aruco_pnp",
                     "mm_per_px": 0.42,
                     "target_label": "Kuyu 3",
-                    "ood": True,
                 }
             )
         st = TestClient(apis.app).get("/api/ai/pro/status").json()
@@ -342,7 +326,7 @@ def test_KRITIK_saglayici_metasi_STATUS_ucuna_akar(monkeypatch):
     assert st.get("targets") and st["targets"][0]["label"] == "Kuyu 3", f"hedef adayları status'a akmıyor: {st}"
     assert st.get("method") == "aruco_pnp", "kalibrasyon yöntemi status'a akmıyor (rozet çizilemez)"
     assert st.get("mmPerPx") == 0.42 and st.get("targetLabel") == "Kuyu 3"
-    assert st.get("ood") is True, "eğitim-aralığı işareti status'a akmıyor (onay uyarısı çizilemez)"
+    assert "ood" not in st, "Y369: silinen eğitim-aralığı (ood) işareti status'ta"
 
 
 def test_KRITIK_kedi_hattinda_meta_alanlari_BOS_kalir():
@@ -389,21 +373,6 @@ def test_YAPISAL_petri_dedektoru_SystemExit_FIRLATMAZ():
                     )
 
 
-def test_YAPISAL_EM_scaler_yollari_MODEL_DIZINININ_disinda_da_aranir():
-    """Docker imajında ai_hub'ın küçük .pkl dosyaları elenir; ONNX ProgramData'dan çözülürken
-    scaler'lar modül dizininde aranıp predictor SESSİZCE ölüyordu (em_kedi'de çözülmüş desen).
-    MUTASYON: `_yan(...)` çağrılarını `os.path.join(_DIR, ...)`a döndürün → KIRMIZI."""
-    from pathlib import Path
-
-    kok = Path(__file__).resolve().parents[1]
-    for modul in ("inference_em_fantom", "inference_em_petri"):
-        src = (kok / "ai_hub" / modul / f"{modul}.py").read_text(encoding="utf-8")
-        assert "yan_dosya_coz" in src, f"{modul}: scaler yolu çözücüsü yok (Docker'da sessiz ölüm)"
-        for sabit in ("SCALER_X_PATH", "SCALER_EXTRA_PATH", "SCALER_Y_PATH"):
-            satir = [s for s in src.splitlines() if s.startswith(f"{sabit} = ")]
-            assert satir and "_yan(" in satir[0], f"{modul}: {sabit} çözücüsüz ({satir})"
-
-
 def test_KRITIK_meta_UC_lokalizasyon_yolunda_da_cache_e_YAZILIR(sag, monkeypatch):
     """Önceki test status→cache OKUMASINI ölçüyor; bu test cache'e YAZIMI ölçer.
 
@@ -427,7 +396,9 @@ def test_KRITIK_meta_UC_lokalizasyon_yolunda_da_cache_e_YAZILIR(sag, monkeypatch
     assert alanlar.get("targets"), f"yardımcı aktif sağlayıcının hedeflerini eşlemiyor: {alanlar}"
     assert alanlar.get("method") == "aruco_pnp", "kalibrasyon yöntemi eşlenmiyor"
     assert alanlar.get("target_label"), "seçili hedef etiketi eşlenmiyor"
-    assert "ood" in alanlar and "e_cancer" in alanlar, f"onay ekranı alanları eksik: {sorted(alanlar)}"
+    assert not {"ood", "e_cancer", "e_healthy"} & set(alanlar), (
+        f"Y369: silinen EM alanları hâlâ eşleniyor: {sorted(alanlar)}"
+    )
 
     src = (Path(air.__file__)).read_text(encoding="utf-8")
     say = src.count("**_saglayici_cache_alanlari(),")

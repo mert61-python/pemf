@@ -164,7 +164,7 @@ def test_KRITIK_hazirlik_ucu_gercek_envanterde_SCRATCH_var():
 
     adlar = {ad for ad, _i, _m in _AI_MODUL_ENVANTERI}
     assert "scratch" in adlar, "saha arızasının modülü envanterde YOK"
-    assert {"histopath", "kidney_ct", "cat_organ", "em_kedi"} <= adlar
+    assert {"histopath", "kidney_ct", "cat_organ", "petri_yolo"} <= adlar  # Y369: em_kedi envanterden çıktı
     # scratch satırı model yolunu TAŞIMALI (yalnız kodu değil, PT'yi de sınasın)
     scratch = next(s for s in _AI_MODUL_ENVANTERI if s[0] == "scratch")
     assert scratch[2] and scratch[2].endswith(".pt")

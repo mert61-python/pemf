@@ -1851,14 +1851,7 @@
      ]
     }
    ],
-   "birlesikIstisna": [
-    {
-     "once": "· Alan:",
-     "sonra": [
-      "kontrol.emDoz.satir"
-     ]
-    }
-   ],
+   "birlesikIstisna": [],
    "not": ""
   },
   "apps/ui/src/components/domain/EslesmisCihazlarKarti.tsx": {
@@ -2559,7 +2552,7 @@
      ]
     },
     {
-     "metin": "{{n_tumor}} tümör{{deger2}}",
+     "metin": "{{n_tumor}} tümör",
      "gerekce": "AI geçmişi kaydına giden özet — veri",
      "turler": [
       "cagri"
@@ -2570,13 +2563,6 @@
      "gerekce": "birim biçimi (\"N mm/px\") — sayı + birim, dilden bağımsız",
      "turler": [
       "nesne"
-     ]
-    },
-    {
-     "metin": "D",
-     "gerekce": "bobin etiketi kodu (\"D1…D7\") — dilden bağımsız",
-     "turler": [
-      "jsx-metin"
      ]
     },
     {

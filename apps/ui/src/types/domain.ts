@@ -181,9 +181,8 @@ export interface SystemInfo {
   totalSessions: number;
 }
 
-/** CANLI E-ALANI (2026-08-06) — tedavi sürerken vekil modelin canlı B/duty'den türettiği
- *  elektrik alanı. AI panelindeki E_cancer/E_healthy ile AYNI modelden gelir (tutarlılık).
- *  `null` = analiz bağlamı yok ya da seans pasif → UI bar'ı HİÇ göstermez (uydurma değer yok). */
+/** CANLI E-ALANI (2026-08-06) — tedavi sürerken ODAK planının CST elektrik alanı (Y369: eski vekil model yolu silindi).
+ *  `null` = ODAK değeri yok ya da seans pasif → UI bar'ı HİÇ göstermez (uydurma değer yok). */
 export interface EFieldLive {
   /** Sağlıklı dokuda öngörülen alan. `null` = HESAPLANMADI (aşağıdaki neden alanları) → UI '—' (Y6). */
   healthy: number | null;
@@ -193,26 +192,17 @@ export interface EFieldLive {
   avg: number | null;
   /** Hesaba giren ÇALIŞAN bobin sayısı (0 → bobinler durdu, değerler sıfır) */
   activeCoils: number;
-  /** Modele verilen canlı girdiler — şeffaflık/teşhis için. B yalnız alanı ÖLÇÜLEN bobinlerden; `null` = ölçülmüyor. */
+  /** Canlı telemetri — şeffaflık/teşhis için. B yalnız alanı ÖLÇÜLEN bobinlerden; `null` = ölçülmüyor. */
   achievedB_T: number | null;
   dutySum: number;
-  /** ODK6: "cst" = ODAK seansında sürülen planın CST E'si (tepe |E|, V/m; hesaplanan, E ölçülmedi); yoksa vekil model ("yaklaşık"). */
-  kaynak?: "cst" | "vekil";
+  /** ODK6: "cst" = ODAK seansında sürülen planın CST E'si (tepe |E|, V/m; hesaplanan, E ölçülmedi). Y369: TEK kaynak (eski vekil
+   *  model yolu silindi — backend kaynaksız değer göndermez). */
+  kaynak?: "cst";
   /** ODK10: `kaynak: "cst"` iken E'nin hesaplandığı ortam — "kuyu" = petri kuyusu SIVISI içinde (CST petri benzetimiyle doğrulandı),
    *  "hava" / yok = havada (ortamsız; doku içinde çok daha düşük). */
   ortam?: "kuyu" | "hava" | null;
   /** Y306 (tezgâh 4c): ODAK kipi (`TUM_PETRI` → hedef satırı tüm kuyuların ortalaması, "Hedef kuyu" değil; `KUYUCUK` → seçili kuyu). */
   kip?: string | null;
-  /** D1.76 · İG-5.83: E neden hesaplanmadı (yalnız-ek alanlar; eski backend göndermez). */
-  egitimAraligiDisi?: boolean;
-  bOlculmuyor?: boolean;
-  egitimAraligiBilinmiyor?: boolean;
-  /**
-   * Y51 (sahip): toplam duty vekil modelin eğitim aralığı DIŞINDA — E yine gösterilir, yanında "eğitim aralığı dışı —
-   * güvenilmez" etiketi. `dutyEgitimAraligi` = [alt, üst] (modelin referans örnekleminden). Eski backend göndermez.
-   */
-  dutyEgitimAraligiDisi?: boolean;
-  dutyEgitimAraligi?: [number, number];
   /** Hesap zamanı (epoch sn) — tazelik denetimi için */
   ts: number;
 }

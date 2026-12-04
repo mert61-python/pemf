@@ -10,22 +10,15 @@ Kullanim (PEMF vendored kopya, 2026-08-26 — ai_hub paketi icinden):
 
     from ai_hub.xai_tabular.shap_wrapper import explain_shap
     from ai_hub.xai_tabular.feature_ranking import top_features_csv, bar_plot
-    from ai_hub.xai_tabular.em_sensitivity import run_em_xai
+
+Y369 (sahip 04-12): hocanin EM doz modelleriyle birlikte `em_sensitivity` / `em_runtime` SILINDI.
 """
 from .shap_wrapper import explain_shap, ShapResult
 from .feature_ranking import top_features_csv, bar_plot
-from .em_sensitivity import (
-    run_em_xai, sensitivity_analysis, shap_kernel_em, EM_FEATURES,
-)
 
 __all__ = [
     "explain_shap",
     "ShapResult",
     "top_features_csv",
     "bar_plot",
-    # EM helpers
-    "run_em_xai",
-    "sensitivity_analysis",
-    "shap_kernel_em",
-    "EM_FEATURES",
 ]

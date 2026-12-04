@@ -11,8 +11,8 @@ ColumnTransformer) **sklearn 1.8.0** ile serileştirilmiş; `requirements.txt` r
 diyor. Buna karşı tek savunma "sayılar hâlâ aynı mı" sorusunu soran bir testtir; yoksa
 ölçeklemede yarım standart sapmalık bir kayma teşhisi kaydırır ve süit yeşil kalır.
 
-KAPSAM: sapmalı bir sklearn eseri kullanan ve API'den erişilebilen 5 tahminci —
-CKD (ColumnTransformer boru hattı), em_fantom, em_petri, em_kedi, RNA.
+KAPSAM: sapmalı bir sklearn eseri kullanan ve API'den erişilebilen tahminciler — CKD (ColumnTransformer boru hattı), RNA.
+(Y369, sahip 04-12: hocanın EM doz modelleri em_fantom / em_petri / em_kedi SİLİNDİ — altın değerleri de kalktı.)
 
 TOLERANS: sınıf/etiket ve sıralama TAM eşleşmeli. Sayılarda `rel=1e-4` — ONNX Runtime
 sürümleri arası float32 gürültüsü ~1e-6'dır, ölçekleme kayması ise 1e-1 mertebesinde;
@@ -44,11 +44,6 @@ from golden import yukleyici as Y  # noqa: E402
 REL = 1e-4
 
 #: D3.03: her tahmincinin ANA eseri (canlı çıkarımın yüklediği dosya; ürün envanteriyle aynı yollar).
-EM_ESERLERI = {
-    "em_fantom": ("ai_hub/inference_em_fantom/BiLSTM_XXL_Raw.onnx",),
-    "em_petri": ("ai_hub/inference_em_petri/BaggingRegressor.onnx",),
-    "em_kedi": ("ai_hub/em_kedi/BiLSTM_XXL_Raw.onnx",),
-}
 RNA_ESERLERI = ("ai_hub/inference_human_kidney_rna/mlp_medium_kirc.onnx",)
 
 
@@ -103,22 +98,6 @@ def test_KRITIK_CKD_eksik_alan_yolu_IMPUTER_calistirir(ckd):
     assert a != b, "eksik alan hicbir sey degistirmedi — imputer yolu hic calismamis olabilir"
 
 
-# ── EM tahmincileri ─────────────────────────────────────────────────────────
-
-
-@pytest.fixture(scope="module", params=sorted(Y.EM_TAHMINCILER), ids=lambda a: a)
-def em(request):
-    ad = request.param
-    return ad, _yukle(lambda: Y.em_tahminci(ad), ad, EM_ESERLERI[ad])
-
-
-@pytest.mark.parametrize("nokta", ["orta", "kose"])
-def test_KRITIK_EM_altin_degerleri(em, nokta):
-    ad, p = em
-    girdi = G.EM_ORTA if nokta == "orta" else G.EM_KOSE
-    _karsilastir(p.predict(**girdi), ALTIN[ad][nokta], f"{ad}[{nokta}]")
-
-
 # ── RNA ─────────────────────────────────────────────────────────────────────
 
 
@@ -153,11 +132,6 @@ def test_KRITIK_yukleyici_sys_pathi_KIRLETMEZ():
     assert str(KOK / "ai_hub") not in sys.path, (
         "ai_hub sys.path'e eklenmis — em_petri ad cakismasi baska testleri kirar (bkz. tests/golden/yukleyici.py)"
     )
-    paket = sys.modules.get("inference_em_petri")
-    assert paket is None or getattr(paket, "PetriPredictor", None) is not None, (
-        "`inference_em_petri` adi PetriPredictor'i OLMAYAN pakete cozulmus — "
-        "eski petri_cv/pipeline.py (AI-2'de emekli) bu adi modul dosyasi saniyordu; kirli ad baska tuketiciyi de bozar"
-    )
 
 
 def test_altin_dosyasi_olcum_ortamini_KAYDEDIYOR():
@@ -172,16 +146,15 @@ def test_altin_dosyasi_TUM_tahmincileri_kapsiyor():
     `test_model_artifact_drift.BASELINE` ile çapraz kontrol."""
     from test_model_artifact_drift import BASELINE, BEKLENEN_RUNTIME_SKLEARN
 
-    # sapmalı eseri olan dizinler → tahminci adı
+    # sapmalı eseri olan dizinler → tahminci adı. Y369: `inference_em_petri` tahmincisi SİLİNDİ (None) — dizin BASELINE'da yalnız
+    # CI model paketinin (KORUNAN, EM'siz yeniden üretilene dek) `depo/` ölçekleyicileri için durur; altın değer BEKLENMEZ.
     dizin_tahminci = {
-        "em_kedi": "em_kedi",
-        "inference_em_fantom": "em_fantom",
-        "inference_em_petri": "em_petri",
+        "inference_em_petri": None,
         "inference_human_kidney_disease": "ckd",
         "inference_human_kidney_rna": "rna",
     }
     sapmali_dizinler = {ad.split("/")[0] for ad, s in BASELINE.items() if s not in ("-", BEKLENEN_RUNTIME_SKLEARN)}
-    beklenen = {dizin_tahminci[d] for d in sapmali_dizinler if d in dizin_tahminci}
+    beklenen = {dizin_tahminci[d] for d in sapmali_dizinler if dizin_tahminci.get(d)}
     kapsanmayan = sorted(beklenen - set(ALTIN))
     assert not kapsanmayan, (
         f"sapmali eser kullanan ama altin degeri OLMAYAN tahminci: {kapsanmayan} — "

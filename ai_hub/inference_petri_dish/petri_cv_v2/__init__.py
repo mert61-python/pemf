@@ -11,7 +11,8 @@ guii'de ALINMAYANLAR (plan §3.3): `api.py` (uvicorn 8765), `cli.py`, `mqtt_publ
 Kabin yapılandırması ve koordinat dönüşümü TEK uygulamadadır (`ai_hub/cv_ortak`, A2); YOLO yalnız ONNX (640 sabit giriş).
 
 Akış: görüntü → (küçültme) → undistort → ArUco PnP (varsa) → plaka ızgarası | YOLO → MAKULLİK → kalibrasyon →
-kuyucuk başına kanser sınıfı + kabin/plaka mm → PetriPredictor (D[7], P[7], E) → 7 panel (TR).
+kuyucuk başına kanser sınıfı + kabin/plaka mm → 7 panel (TR). Y369 (sahip 04-12): hocanın EM doz modeli (PetriPredictor)
+SİLİNDİ — D / P / E üretilmez; sürüş / E ODAK'tan.
 """
 
 from .cabin_config import CabinConfig, load_cabin_config  # noqa: F401

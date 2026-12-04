@@ -104,8 +104,6 @@ def o(monkeypatch, tmp_path):
     ns.doz = _Doz()
     cache = {"cls": _Hat, "cfg": _Cfg(), "predictor": ns.doz, "yolo": None, "yolo_path": "y.onnx"}
     monkeypatch.setattr(ns.air, "_get_or_load_model", lambda ad, y: cache)
-    # Öneri ekranı XAI'si (hafif duyarlılık) bu kapının konusu değil ve doz modelini sarsılmış noktalarda çağırır → kapatılır.
-    monkeypatch.setattr(hedef.FantomSaglayici, "xai_sensitivity", lambda self, *a, **k: None)
     monkeypatch.setattr(ns.air, "_ORGAN_LOCALIZE_INTERVAL_S", 0.0)  # her kare yeniden lokalize (kare yolu)
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")  # Y145: ürün varsayılanı KAPALI — kapı açık kolla sınar
     # T-f (Y195): FANTOM sürüşü AYRI bayrakta (varsayılan KAPALI) — bu kapı fantomla sınar, açık kol.

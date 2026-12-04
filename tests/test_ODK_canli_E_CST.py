@@ -129,15 +129,15 @@ _CALISAN = [
 ]
 
 
-def test_KRITIK_efield_live_ODAK_kaynagi_VEKILIN_ONUNDE_ve_TEMIZLENIR(monkeypatch):
+def test_KRITIK_efield_live_ODAK_TEK_kaynak_ve_TEMIZLENIR():
+    """Y369 (sahip 04-12): vekil E yolu (hocanın EM doz modeli) SİLİNDİ — canlı E yalnız ODAK'tan; bağlam olsa da ODAK değeri yoksa
+    E YOK (uydurma yok)."""
     from servers import efield_live as ef
 
-    def patla(*a, **k):
-        raise AssertionError("ODAK seansında vekil model çağrıldı")
-
-    monkeypatch.setattr(ef, "_predictor", patla)
+    assert not hasattr(ef, "_predictor") and not hasattr(ef, "egitim_b_araligi_T"), "silinen vekil yol geri geldi"
     ef.set_context([{"centroid_cabin_mm": [0.0, 0.0, 0.0]}], 1, "fantom")
     try:
+        assert ef.compute(_CALISAN) is None, "ODAK değeri yokken (yalnız bağlam) E üretildi"
         ef.odak_guncelle({"cancer": 0.05, "healthy": 0.01})
         v = ef.compute(_CALISAN)
         assert v["kaynak"] == "cst" and v["cancer"] == 0.05 and v["healthy"] == 0.01 and v["activeCoils"] == 1

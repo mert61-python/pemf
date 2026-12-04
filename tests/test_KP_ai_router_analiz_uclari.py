@@ -3,7 +3,7 @@
 
 Uçlar: disease, vision/landmark, vision/segmentation, vision/thermal, vision/reticulocytes, rna/kidney, disease/kidney,
 sound/cat, vision/kidney_ct, vision/histopath, vision/scratch, vision/cat_organ, vision/em_fantom ve model yükleyicileri
-(`_get_or_load_kedi`, `_yukle_em_fantom_cv`, `_yukle_em_petri_cv`).
+(`_yukle_em_fantom_cv`, `_yukle_em_petri_cv`; Y369: em_kedi yükleyicisi silindi).
 
 İddialar: mikroservis kipinde istek GPU servisine (doğru `/infer/<ad>` + aynı baytlar) gider ve yanıt AYNEN döner; ilk istekte
 model İNDİRİCİDEN doğru göreli yolla istenir ve önbelleğe alınır; indirici bütünlük DIŞI hata verirse modül-yanı yola düşülür,
@@ -925,9 +925,9 @@ def test_fantom_boru_hatti_HATASI_500_uc_etiketiyle(istemci, monkeypatch):
     assert "GIZLI" not in r.text
 
 
-def test_fantom_TESPIT_YOK_ve_canli_E_baglami_KURULAMASA_da_yanit_doner(istemci, monkeypatch):
-    """Boru hattı tespit edemedi (piksel kipi) → status 'no_detection', orijinal kare boyutu; canlı E bağlamı temizliği hata
-    verse de yanıt 200 ve PEMF alanları (geçersiz) taşır."""
+def test_fantom_TESPIT_YOK_yanit_doner_ve_canli_E_baglamina_DOKUNMAZ(istemci, monkeypatch):
+    """Boru hattı tespit edemedi (piksel kipi) → status 'no_detection', orijinal kare boyutu; yanıt 200 ve PEMF alanları (geçersiz)
+    taşır. Y369: AI Hub fantom analizi canlı E bağlamı KURMAZ / temizlemez (vekil E yolu silindi)."""
     from servers import efield_live as ef
 
     class _Sonuc:
@@ -940,68 +940,42 @@ def test_fantom_TESPIT_YOK_ve_canli_E_baglami_KURULAMASA_da_yanit_doner(istemci,
 
     class _Hat:
         def __init__(self, cfg, **k):
-            self._predictor = None
+            pass
 
         def process_image(self, img, **k):
             return _Sonuc(), None
 
     baglam = []
-
-    def _set(bolgeler, *a, **k):
-        baglam.append(list(bolgeler))
-        raise RuntimeError("E bağlam kilidi")
-
-    monkeypatch.setattr(ef, "set_context", _set)
-    air._models["em_fantom_cv"] = {"cfg": object(), "predictor": None, "cls": _Hat}
+    monkeypatch.setattr(ef, "set_context", lambda bolgeler, *a, **k: baglam.append(list(bolgeler)))
+    air._models["em_fantom_cv"] = {"cfg": object(), "cls": _Hat}
     r = istemci.post("/api/ai/vision/em_fantom", data={"image_base64": _b64(_jpg(48, 64))})
     assert r.status_code == 200, r.text[:300]
     j = r.json()
     assert j["status"] == "no_detection" and j["n_tumor"] == 0 and j["paneller"] == []
     assert (j["image_w"], j["image_h"]) == (64, 48)
     assert j["pemf_valid"] is False and j["pemf_kapisi"]["surulebilir"] is False
-    assert baglam == [[]]
+    assert baglam == []
+    assert not {"xaiSensitivity", "xai_error", "dutyEgitimAraligiDisi"} & set(j)
 
 
 # ───────────────────────────── yükleyiciler ─────────────────────────────
 
 
-def test_kedi_yukleyici_indirici_UYARISINDA_yine_CPU_ongorucu_kurar(monkeypatch):
-    """em_kedi indirici hata verir → uyarı; KediPredictor(providers=['CPUExecutionProvider']) yine kurulur ve önbelleğe girer."""
-    from ai_hub.em_kedi import inference_em_kedi as iek
-
-    istenen = _indirici(monkeypatch, hata=RuntimeError("HF erişilemedi"))
-    kurulan = []
-
-    class _Kedi:
-        def __init__(self, providers=None):
-            kurulan.append(providers)
-
-    monkeypatch.setattr(iek, "KediPredictor", _Kedi)
-    m = air._get_or_load_kedi()
-    assert isinstance(m, _Kedi) and air._models["em_kedi"] is m
-    assert istenen == ["ai_hub/em_kedi/BiLSTM_XXL_Raw.onnx"] and kurulan == [["CPUExecutionProvider"]]
-
-
-def test_fantom_yukleyici_indirici_UYARISINDA_boru_hatti_kurulur(monkeypatch):
-    """em_fantom indirici hata → uyarı; PhantomCvPipeline(cfg, manual_fallback=False) kurulur, {cfg, predictor, cls} döner."""
+def test_fantom_yukleyici_MODEL_INDIRMEZ_yalniz_yapilandirma_ve_sinif(monkeypatch):
+    """Y369: fantom tespiti klasik CV (ağırlıksız) → yükleyici model İNDİRMEZ, hattı ısıtmaz; {cfg, cls} döner."""
     from ai_hub.inference_em_fantom import phantom_cv_v3 as pc3
 
-    _indirici(monkeypatch, hata=RuntimeError("HF erişilemedi"))
+    istenen = _indirici(monkeypatch, hata=RuntimeError("HF erişilemedi"))
     kurulan = []
 
     class _Hat:
         def __init__(self, cfg, manual_fallback=None):
             kurulan.append((cfg, manual_fallback))
-            self._predictor = "ONGORUCU"
-
-        @property
-        def predictor(self):
-            return self._predictor
 
     monkeypatch.setattr(pc3, "PhantomCvPipeline", _Hat)
     monkeypatch.setattr(pc3, "load_cabin_config", lambda yol: "CFG")
     d = air._yukle_em_fantom_cv()
-    assert d == {"cfg": "CFG", "predictor": "ONGORUCU", "cls": _Hat} and kurulan == [("CFG", False)]
+    assert d == {"cfg": "CFG", "cls": _Hat} and kurulan == [] and istenen == []
 
 
 @pytest.fixture(autouse=True)
@@ -1047,13 +1021,13 @@ def _petri_hatti(monkeypatch, isit_hatasi=None):
 
 def test_petri_yukleyici_indirici_HATASINDA_modul_yani_YOLO_isitma_hatasi_yuklemeyi_DUSURMEZ(monkeypatch):
     """İndirici RuntimeError → yolo_path = <kök>/ai_hub/inference_petri_dish/yolo11m-seg.onnx (cpu); ısıtma karesi hata verse de
-    sözlük {cfg, cls, yolo, predictor, yolo_path} döner."""
+    sözlük {cfg, cls, yolo, yolo_path} döner (Y369: EM doz öngörücüsü YOK)."""
     _indirici(monkeypatch, hata=RuntimeError("HF erişilemedi"))
     kurulan, hat = _petri_hatti(monkeypatch, isit_hatasi=RuntimeError("ısıtma"))
     d = air._yukle_em_petri_cv()
     yol = os.path.join(air.project_root, "ai_hub", "inference_petri_dish", "yolo11m-seg.onnx")
     assert kurulan == [("CFG", yol, "cpu")]
-    assert d == {"cfg": "CFG", "cls": hat, "yolo": "YOLO", "predictor": "BAGGING", "yolo_path": yol}
+    assert d == {"cfg": "CFG", "cls": hat, "yolo": "YOLO", "yolo_path": yol}
 
 
 def test_petri_yukleyici_BUTUNLUK_reddini_YUTMAZ(monkeypatch):

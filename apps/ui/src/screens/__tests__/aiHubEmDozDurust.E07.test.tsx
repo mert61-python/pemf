@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * D1.E07 · İG-5.76 · Y6 — Fantom/Petri sonuç kartı HESAPLANMAYAN doz ve alanı sayı gibi göstermez.
+ * D1.E07 · İG-5.76 · Y6 — Fantom/Petri sonuç kartı HESAPLANMAYAN doz ve alanı sayı gibi göstermez. Y369: doz / E HİÇ gösterilmez (aşağıda).
  *
  * Backend PİKSEL kipinde (ölçek yok: fantom boyu / petri çapı girilmedi) koordinatı piksel farkı olarak bilir;
  * doz modelini ÇAĞIRMAZ ve `E_cancer/E_healthy/area_mm2 = null` döner. Eski kart `Number(null).toFixed(4)` ile
@@ -125,27 +125,31 @@ function duz(d: any): string {
 
 const metin = (u: ReturnType<typeof render>) => duz(u.toJSON());
 
+// Y369 (sahip 01-12 / 04-12): hocanın EM doz vekil modelleri silindi — bölge / kuyu satırında E_kanser · E_sağlıklı ve D1–D7 çubukları
+// KALKTI (backend `D: []`, `E_*: null` döner). Yanıt eski dolu alanları taşısa bile kart E / doz sayısı GÖSTERMEZ. ALAN (CV ölçümü) KALIR:
+// ölçekli kipte mm², piksel kipinde px² (mm² etiketi YOK — D1.E07).
 describe.each([
-  ["Fantom Tümör", fantomYaniti, "167 px²", "fantom boyunu"],
-  ["Petri Kuyu", petriYaniti, "31400 px²", "petri çapını"],
-] as const)("%s sonuç kartı", (modul, yanit, pxAlan, olcekAlani) => {
-  it("KRİTİK: piksel kipinde E '—', alan px² (mm² DEĞİL), açıklama doz hesaplanmadı der", async () => {
+  ["Fantom Tümör", fantomYaniti, "fantom boyunu"],
+  ["Petri Kuyu", petriYaniti, "petri çapını"],
+] as const)("%s sonuç kartı", (modul, yanit, olcekAlani) => {
+  it("KRİTİK: piksel kipinde açıklama ölçeğin hangi alandan geldiğini söyler; E / doz YOK, alan px² (mm² değil)", async () => {
     const u = await analizEt(modul, yanit(true));
     const m = metin(u);
-    expect(m).not.toMatch(/0\.0000/);
-    expect(m).toContain("—");
-    expect(m).toContain(pxAlan);
-    expect(m).not.toMatch(/\d mm²/); // hiçbir sayı mm² diye etiketlenmez (eskiden "0.0 mm²")
-    expect(m).toContain("doz (D1–D7) ve E hesaplanmadı");
+    expect(m).toContain("Ölçek yok (piksel kipi): koordinatlar piksel farkıdır.");
     expect(m).toContain(olcekAlani);
-    expect(m).not.toMatch(/E\) hesaplandı|hesaplanan E-alanı/);
+    expect(m).toMatch(/Alan: \d+ px² \(mm² hesaplanmadı\)/);
+    expect(m).not.toMatch(/0\.0000|E_kanser|E_sağlıklı|\d mm²/);
+    expect(m).not.toMatch(/D1–D7|E\) hesaplandı|hesaplanan E-alanı/);
   });
 
-  it("KARŞIT: ölçekli kipte E ve mm² sayı olarak gösterilir", async () => {
+  it("KRİTİK: ölçekli kipte (yanıtta eski E / D dolu) E ve D çubukları GÖSTERİLMEZ; açıklama yalnız 3B konumu söyler", async () => {
     const u = await analizEt(modul, yanit(false));
     const m = metin(u);
-    expect(m).toContain("0.0500");
-    expect(m).toMatch(/(33\.9|6358\.5) mm²/);
+    expect(m).toContain("3B konum");
+    expect(m).toMatch(/Alan: (33\.9|6358\.5) mm²/);
+    expect(m).not.toMatch(/0\.0500|0\.0200|E_kanser|E_sağlıklı/);
+    expect(u.queryAllByText("D1")).toHaveLength(0);
+    expect(m).not.toMatch(/D1–D7|duty|elektrik alanı/);
     expect(m).not.toContain("hesaplanmadı");
   });
 });

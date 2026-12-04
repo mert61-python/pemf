@@ -4,7 +4,7 @@
 ÖLÇÜLEN (HEAD `fc7bcd6d` + KI): altı yükleme yeri ağırlığı `os.path.exists(<modül>/<ağırlık>)` ise DOĞRUDAN yüklüyor, bütünlük denetimli
 `download_model_sync` yalnız modül yanında dosya YOKSA çağrılıyordu: `cat_disease` (XGBoost.pkl — git'te İZLENEN 53 MB, her kaynak koşusunda
 modül yanında), `cat_thermal` (GhostNetV2.onnx), `em_kedi` / `inference_em_fantom` (BiLSTM_XXL_Raw.onnx), `inference_em_petri`
-(BaggingRegressor.onnx), `inference_human_kidney_rna` XAI (mlp_medium_kirc.pt). Yönlendirici yalnız `release_assets` kopyasını denetliyordu →
+(BaggingRegressor.onnx), `inference_human_kidney_rna` XAI (mlp_medium_kirc.pt). Y369 (sahip 04-12): üç EM modülü silindi → üç yer kaldı. Yönlendirici yalnız `release_assets` kopyasını denetliyordu →
 modül yanındaki kurcalanmış / başka sürüm ağırlık uyarısız yükleniyordu. Donmuş pakette ≥ 5 MB ağırlık modül yanına gömülmez (spec) — yol hep
 çözücüden geçer (kurulu 1.9.51 `_internal/ai_hub`: modül yanında yalnız ölçekleyiciler / küçük ONNX, hepsi `yan_dosya_coz` ile denetimli).
 
@@ -35,9 +35,6 @@ MANIFEST = KOK / "release_assets" / "ai_models_sha256.json"
 YERLER = {
     "ai_hub/cat_disease/inference_cat_disease.py": "ai_hub/cat_disease/XGBoost.pkl",
     "ai_hub/cat_thermal/inference_cat_thermal.py": "ai_hub/cat_thermal/GhostNetV2.onnx",
-    "ai_hub/em_kedi/inference_em_kedi.py": "ai_hub/em_kedi/BiLSTM_XXL_Raw.onnx",
-    "ai_hub/inference_em_fantom/inference_em_fantom.py": "ai_hub/inference_em_fantom/BiLSTM_XXL_Raw.onnx",
-    "ai_hub/inference_em_petri/inference_em_petri.py": "ai_hub/inference_em_petri/BaggingRegressor.onnx",
     "ai_hub/inference_human_kidney_rna/inference_human_kidney_rna.py": "ai_hub/inference_human_kidney_rna/mlp_medium_kirc.pt",
 }
 _KURCALANMIS = (
@@ -179,7 +176,7 @@ def donmus(md, tmp_path, monkeypatch):
 
 def test_KRITIK_KI_G5_DONMUS_modul_yani_agirlik_AYNEN_doner_ozet_HESAPLANMAZ(donmus, tmp_path, monkeypatch):
     md = donmus
-    agirlik = tmp_path / "ai_hub" / "em_kedi" / "BiLSTM_XXL_Raw.onnx"
+    agirlik = tmp_path / "ai_hub" / "cat_thermal" / "GhostNetV2.onnx"
     agirlik.parent.mkdir(parents=True)
     agirlik.write_bytes(_KURCALANMIS)
 
@@ -187,7 +184,7 @@ def test_KRITIK_KI_G5_DONMUS_modul_yani_agirlik_AYNEN_doner_ozet_HESAPLANMAZ(don
         raise AssertionError("donmuş pakette modül-yanı ağırlığın özeti hesaplandı (davranış değişti)")
 
     monkeypatch.setattr(md, "_dosya_ozeti", _ozet_yasak)
-    assert md.modul_yani_agirlik(agirlik, "ai_hub/em_kedi/BiLSTM_XXL_Raw.onnx") == str(agirlik)
+    assert md.modul_yani_agirlik(agirlik, "ai_hub/cat_thermal/GhostNetV2.onnx") == str(agirlik)
 
 
 def test_KRITIK_KI_G5_DONMUS_modul_yaninda_agirlik_YOKSA_cozucu_AYNEN_cagrilir(donmus, tmp_path, monkeypatch):
@@ -195,19 +192,15 @@ def test_KRITIK_KI_G5_DONMUS_modul_yaninda_agirlik_YOKSA_cozucu_AYNEN_cagrilir(d
     md = donmus
     cagri = []
     monkeypatch.setattr(md, "download_model_sync", lambda rel: cagri.append(rel) or f"COZULDU:{rel}")
-    mod = _yukle(_kopya(tmp_path, "ai_hub/em_kedi/inference_em_kedi.py", None))
-    assert (
-        cagri == ["ai_hub/em_kedi/BiLSTM_XXL_Raw.onnx"]
-        and mod.ONNX_PATH == "COZULDU:ai_hub/em_kedi/BiLSTM_XXL_Raw.onnx"
-    )
-    assert mod.MODEL_DOWNLOAD_ERROR is None
+    mod = _yukle(_kopya(tmp_path, "ai_hub/cat_disease/inference_cat_disease.py", None))  # Y369: eski örnek em_kedi'ydi
+    assert cagri == ["ai_hub/cat_disease/XGBoost.pkl"] and mod.MODEL_PATH == "COZULDU:ai_hub/cat_disease/XGBoost.pkl"
 
 
 def test_KRITIK_KI_G5_DONMUS_modul_yaninda_kurcalanmis_agirlik_eski_davranis_YUKLENIR(donmus, tmp_path):
     """Donmuşta modül yanında ağırlık olsa bile (spec gömmez; elle bırakılmış) davranış HEAD'dekiyle AYNI: yol aynen kullanılır."""
-    yol = _kopya(tmp_path, "ai_hub/em_kedi/inference_em_kedi.py", _KURCALANMIS)
+    yol = _kopya(tmp_path, "ai_hub/cat_disease/inference_cat_disease.py", _KURCALANMIS)
     mod = _yukle(yol)
-    assert Path(mod.ONNX_PATH) == yol.parent / "BiLSTM_XXL_Raw.onnx"
+    assert Path(mod.MODEL_PATH) == yol.parent / "XGBoost.pkl"
 
 
 # ── 4) Yokluk kapısı: "modül yanında varsa DENETİMSİZ yükle" kalıbı ai_hub'da kalmadı (yeni modül de yakalanır) ──────────────────────
