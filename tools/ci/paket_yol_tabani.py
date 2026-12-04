@@ -84,12 +84,23 @@ def _istege_bagli_mi(yol: str, desenler: list[str]) -> bool:
     return any(fnmatch.fnmatchcase(yol, d) for d in desenler)
 
 
+#: İçerik özeti taşıyan ad parçası (web paketi: `index-<32 hex>.js`, `icon.<32 hex>.png`, `close-icon.<32 hex>@2x.png`). Özet her arayüz
+#: değişikliğinde değişir; YOL değişimi sayılmaz (yoksa kapı her yayında boşuna kırmızı olur, taban körlemesine yenilenmeye alışılırdı).
+#: Dosyanın kendisi (ekran / varlık adı, dizini, sayısı) karşılaştırmada KALIR.
+_ICERIK_OZETI = re.compile(r"([-.])[0-9a-f]{32}(?=[.@])")
+
+
+def ozetsiz(yol: str) -> str:
+    return _ICERIK_OZETI.sub(r"\1<ozet>", yol)
+
+
 def karsilastir(
     beklenen: list[str], gercek: list[str], istege_bagli: list[str], izinler: list[dict]
 ) -> dict[str, list[str]]:
-    """Eksik / fazla yollar. İsteğe bağlı desenler iki yönde de fark sayılmaz; izin listesi (`eski_onek` → `yeni_onek`) eşleşen
-    eksik / fazla ÇİFTİNİ kabul eder (yalnız biri varsa — ör. yeni ad var ama eski yok değil de taşınan dosya düştüyse — KIRMIZI kalır)."""
-    b, g = set(beklenen), set(gercek)
+    """Eksik / fazla yollar (içerik özeti normalleştirilmiş — `ozetsiz`). İsteğe bağlı desenler iki yönde de fark sayılmaz; izin
+    listesi (`eski_onek` → `yeni_onek`) eşleşen eksik / fazla ÇİFTİNİ kabul eder (yalnız biri varsa — ör. yeni ad var ama eski yok
+    değil de taşınan dosya düştüyse — KIRMIZI kalır)."""
+    b, g = {ozetsiz(y) for y in beklenen}, {ozetsiz(y) for y in gercek}
     eksik = {y for y in b - g if not _istege_bagli_mi(y, istege_bagli)}
     fazla = {y for y in g - b if not _istege_bagli_mi(y, istege_bagli)}
     for iz in izinler:
@@ -117,9 +128,9 @@ def denetle(taban: dict, katmanlar: dict[str, list[str]] | None, modeller: dict[
                 sorunlar.append(f"{k}: EKSIK {y}")
             for y in f["fazla"]:
                 sorunlar.append(f"{k}: FAZLA {y}")
-        gecen = set(katmanlar["app"]) & set(ac(taban["katmanlar"]["deps"])) | set(katmanlar["deps"]) & set(
-            ac(taban["katmanlar"]["app"])
-        )
+        oz = {k: {ozetsiz(y) for y in katmanlar[k]} for k in KATMAN_ZIPLERI}
+        tb = {k: {ozetsiz(y) for y in ac(taban["katmanlar"][k])} for k in KATMAN_ZIPLERI}
+        gecen = oz["app"] & tb["deps"] | oz["deps"] & tb["app"]
         for y in sorted(gecen):
             sorunlar.append(
                 f"KATMAN DEGISTI {y} (app <-> deps; deps'e gecen app dosyasi sahada her yayinda ~1,49 GB indirtir)"

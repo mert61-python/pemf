@@ -207,3 +207,19 @@ def test_komut_satiri_AZ_fark_ve_dogrudan_kosu(pyt, taban, tmp_path, capsys, mon
     with pytest.raises(SystemExit) as cikis:
         runpy.run_path(str(ARAC), run_name="__main__")
     assert cikis.value.code == 0 and "BIREBIR" in capsys.readouterr().out
+
+
+def test_KRITIK_icerik_OZETI_degisimi_fark_DEGIL_ama_yeni_ekran_FARK(pyt, taban, tmp_path):
+    """Web paketinin dosya adları içerik özeti taşır (`index-<32 hex>.js`): her arayüz değişikliği adı değiştirir. Bu YOL değişimi
+    sayılırsa kapı her yayında boşuna kırmızı olur ve taban körlemesine yenilenmeye alışılır. Özet normalleşir; ekran / varlık KALIR."""
+    app = pyt.ac(taban["katmanlar"]["app"])
+    eski = next(y for y in app if "/_expo/static/js/web/index-" in y)
+    yeni_ad = pyt._ICERIK_OZETI.sub(lambda m: m.group(1) + "f" * 32, eski)
+    assert yeni_ad != eski and pyt.ozetsiz(yeni_ad) == pyt.ozetsiz(eski)
+    d = _paket(tmp_path, taban, pyt, app_cikar=[eski], app_ek=[yeni_ad])
+    assert pyt.denetle(taban, pyt.katmanlari_oku(d), pyt.model_tarifleri()) == []
+    ekran = "PEMF_Backend/_internal/frontend/dist/_expo/static/js/web/YeniEkran-" + "a" * 32 + ".js"
+    d2 = _paket(tmp_path / "b", taban, pyt, app_ek=[ekran])
+    assert pyt.denetle(taban, pyt.katmanlari_oku(d2), {**pyt.model_tarifleri()}) == ["app: FAZLA " + pyt.ozetsiz(ekran)]
+    assert pyt.ozetsiz("a/close-icon.808e1b1b9b53114ec2838071a7e6daa7@2x.png") == "a/close-icon.<ozet>@2x.png"
+    assert pyt.ozetsiz("a/torch_cpu.dll") == "a/torch_cpu.dll"
