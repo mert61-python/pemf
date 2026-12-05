@@ -21,6 +21,7 @@ MUTASYON: iki betikten birinde `PEMF_FW_AUTO_UPDATE` satırını silmek → KIRM
 
 from __future__ import annotations
 
+from pathlib import Path
 from types import SimpleNamespace
 
 import capraz
@@ -68,6 +69,7 @@ def _yakma_zinciri(monkeypatch, fw_otomatik) -> tuple[list, dict]:
     "plan FIRMWARE_GUNCELLE ama uygulanmadı" olduğu ayırt edilebilsin."""
     import backend_service as bs
     from servers import firmware_manager as fm
+    from utils import stm_yakma as sy
     from utils.stm32_kimlik import banner_ayristir
     from utils.surum_uyumu import surum_demeti
 
@@ -83,6 +85,9 @@ def _yakma_zinciri(monkeypatch, fw_otomatik) -> tuple[list, dict]:
     monkeypatch.setattr(fm, "_durum", {})
     monkeypatch.setattr(fm, "manifest_oku", lambda *a, **k: manifest)
     monkeypatch.setattr(fm, "_firmware_uygula", lambda girdi, plan, *a, **k: yakilan.append(plan.hedef_surum) or {})
+    # OF1 e(i): ön kontrol yakıcıyı VAR görmeli (yokken BEKLE → kontrol senaryosu yakmaya ulaşmaz). YC1b (CI tam kip 3e4ae26d): yama
+    # yokken yakıcı GELİŞTİRİCİ makinesindeki CubeProgrammer'dan (C:\ST) bulunuyordu — koşucuda "senaryo yakmaya ULAŞMADI".
+    monkeypatch.setattr(sy, "programmer_cli", lambda: Path("sahte_yakici.exe"))
     if fw_otomatik is None:
         monkeypatch.delenv("PEMF_FW_AUTO_UPDATE", raising=False)
     else:
