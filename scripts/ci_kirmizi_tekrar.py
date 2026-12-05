@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """KIRMIZI SONRASI HIZLI DOĞRULAMA (istem 99 CH2 · Y438) — kırmızı CI koşusunun düşen testlerini birkaç dakikada yeniden koşturur.
 
-Kaynak: koşunun birleşik junit eseri (`pytest-junit-windows-latest`, `gh run download`) ya da yerel bir junit (`--junit`). Kırmızı / hatalı
+Kaynak: koşunun EN YENİ birleşik junit eseri (`pytest-junit-windows-latest`, `gh api`; yeniden koşturmada denemeler) ya da yerel bir junit (`--junit`). Kırmızı / hatalı
 her testcase pytest düğüm kimliğine çevrilir (`tests/<dosya>.py::[Sınıf::]ad`; xdist `@grup` soneki atılır; toplama hatası → dosya;
 boşluk taşıyan parametre kimliği → dosya). Sonra:
   --liste  düğümleri basar (varsayılan)
@@ -25,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
@@ -75,13 +76,18 @@ def ci_girdisi(hedefler: list[str]) -> str:
     return " ".join(dict.fromkeys(h.split("::", 1)[0] for h in hedefler))
 
 
-def _gh(args: list[str]) -> str:
+def _gh(args: list[str], ikili: bool = False):
+    """gh çıktısı: metin (UTF-8) ya da `ikili=True` ile bayt (eser zip'i)."""
     gh = shutil.which("gh")
     if not gh:
         raise RuntimeError("gh (GitHub CLI) bulunamadı — kurun ve `gh auth login` ile giriş yapın")
-    r = subprocess.run([gh, *args], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+    metin = {} if ikili else {"text": True, "encoding": "utf-8", "errors": "replace"}
+    r = subprocess.run([gh, *args], capture_output=True, timeout=600, **metin)
     if r.returncode != 0:
-        raise RuntimeError(f"gh düştü (çıkış {r.returncode}): {(r.stderr or r.stdout).strip()[:300]}")
+        hata = r.stderr or r.stdout
+        if isinstance(hata, bytes):
+            hata = hata.decode("utf-8", "replace")
+        raise RuntimeError(f"gh düştü (çıkış {r.returncode}): {hata.strip()[:300]}")
     return r.stdout
 
 
@@ -91,12 +97,22 @@ def kosu_bilgisi(kosu: str, depo: str | None) -> dict:
 
 
 def junit_indir(kosu: str, depo: str | None, hedef: Path) -> Path:
-    d = ["--repo", depo] if depo else []
-    _gh(["run", "download", kosu, *d, "-n", ESER, "-D", str(hedef)])
-    yol = hedef / "pytest-junit.xml"
-    if not yol.is_file():
-        raise RuntimeError(f"eser {ESER} içinde pytest-junit.xml yok")
-    return yol
+    """Koşunun EN YENİ `pytest-junit-windows-latest` eseri. Yalnız düşen işler yeniden koşturulunca (`gh run rerun --failed`)
+    her deneme aynı adla AYRI eser bırakır; `gh run download -n` ESKİSİNİ indirebiliyor (ölçüldü 47570052269: yeşile dönen
+    koşuda 1. denemenin kırmızısı listelendi) ve eser kimliği zamanla artmıyor → `created_at`'i en yeni, süresi dolmamış eser."""
+    r = f"repos/{depo or '{owner}/{repo}'}/actions"
+    eserler = json.loads(_gh(["api", f"{r}/runs/{kosu}/artifacts?name={ESER}&per_page=100"])).get("artifacts") or []
+    canli = [e for e in eserler if not e.get("expired")]
+    if not canli:
+        raise RuntimeError(f"koşuda {ESER} eseri yok (ya da süresi dolmuş)")
+    son = max(canli, key=lambda e: e.get("created_at") or "")
+    zip_yol = hedef / f"{ESER}.zip"
+    zip_yol.write_bytes(_gh(["api", f"{r}/artifacts/{son['id']}/zip"], ikili=True))
+    with zipfile.ZipFile(zip_yol) as z:
+        if "pytest-junit.xml" not in z.namelist():
+            raise RuntimeError(f"eser {ESER} içinde pytest-junit.xml yok")
+        z.extract("pytest-junit.xml", hedef)
+    return hedef / "pytest-junit.xml"
 
 
 def _konsol_utf8() -> None:
@@ -129,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
                 hedefler = kirmizilar(junit_indir(a.kosu, a.depo, Path(g)))
         else:
             hedefler = kirmizilar(a.junit)
-    except (RuntimeError, OSError, ValueError, ET.ParseError, subprocess.TimeoutExpired) as e:
+    except (RuntimeError, OSError, ValueError, ET.ParseError, zipfile.BadZipFile, subprocess.TimeoutExpired) as e:
         print(f"!!! kırmızı listesi okunamadı: {e}")
         return 2
     if not hedefler:
