@@ -60,6 +60,10 @@ def test_KRITIK_T1_T5_kimligi_GORUNTUDEKI_lekeyle_eslesir(fantom, ad):
     import cv2
 
     img = cv2.imdecode(np.fromfile(str(KAHIN / "fantom" / ad), dtype=np.uint8), cv2.IMREAD_COLOR)
+    # YC1b (CI tam kip 59596293, ölçüldü): v3 `tumor_detect` GrabCut / kmeans'i TOHUMSUZ çağırır → sonuç sürecin OpenCV RNG durumuna
+    # (önceki testlerin tüketimine) bağlı: "(3).jpeg" T1 alanı tohum 0 / 1 / 7 / 99 → 2256 (hocanınki), 12345 → 2220 (%1,6 — CI kırmızısı).
+    # Kapı KİMLİĞİ ölçer, RNG'yi değil → her kare taze süreç durumuyla (tohum 0 = OpenCV varsayılan durumu). Ürünün tohumsuzluğu ayrı madde.
+    cv2.setRNGSeed(0)
     r, _ = fantom.process_image(img, image_name=ad)
     b = _beklenen()[ad]
     assert r.success and [x.tumor_id for x in r.tumor_regions] == ["T1", "T2", "T3", "T4", "T5"], r.error
