@@ -1,5 +1,5 @@
 {
-  "_aciklama": "PEMF kart yazılımı uyum varlığı (Y17 / Y75; biçim docs/stm32-uzaktan-guncelleme-plani.md Faz 4 · firmware_manager.manifest_oku). Yayın 2026-11-25 (istem 59 YG1 madde 3). Kural: istemci 1.9.51 ve üstü, kart yazılımı DDS v2.5 ve üstüyle çalışır (v2.5 / v2.6 protokolü aynı: proto=3 pkt=121). Önerilen kart yazılımı DDS v2.6 (Y309: -O2, tezgâhta 25-11 doğrulandı). Otomatik yakma varsayılan KAPALI (Y1: yalnız PEMF_FW_AUTO_UPDATE=1).",
+  "_aciklama": "PEMF kart yazılımı uyum varlığı (Y17 / Y75; biçim docs/stm32-uzaktan-guncelleme-plani.md Faz 4 · firmware_manager.manifest_oku). Yayın 2026-11-25 (istem 59 YG1 madde 3); 2.4.0'da (istem 77 YC1, Y375) kural ve girdi AYNEN. Kural: istemci 1.9.51 ve üstü, kart yazılımı DDS v2.5 ve üstüyle çalışır (v2.5 / v2.6 protokolü aynı: proto=3 pkt=121). Önerilen kart yazılımı DDS v2.6 (Y309: -O2, tezgâhta 25-11 doğrulandı). Otomatik yakma 2.4.0'dan itibaren kurulu üründe varsayılan AÇIK (Y321; kapatma PEMF_FW_AUTO_UPDATE=0): yalnız kurala uymayan (< 2.5) kart v2.6'ya yazılır; v2.5 / v2.6 kartlara dokunulmaz, v2.7 bu yayında dağıtılmaz (Y375).",
   "firmware": {
     "stm32": {
       "version": "2.6",

@@ -28,7 +28,8 @@
 - **Kontrol kartı yazılımı otomatik güncellenir.** Kurulu uygulama, bağlı kontrol kartının yazılımı uygulamayla uyumsuzsa onu
   kendiliğinden günceller: kart takılıyken açılışta sürüm denetlenir, gerekirse karttaki yazılım önce yedeklenir, sonra yenisi
   yazılır; olmazsa eski sürüme dönülür. Kart yazıcısı ya da ST-Link bulunamazsa ekrandaki sarı bant ne yapılacağını söyler.
-  Güncelleme sırasında da ACİL DURDUR çalışır. Bu yayının kart kuralı: <<KART-KURALI>>
+  Güncelleme sırasında da ACİL DURDUR çalışır. Bu yayının kart kuralı: kart yazılımı **v2.5 ve üstü** uyumludur — sahadaki
+  v2.5 / v2.6 kartlar olduğu gibi kalır (yazılmaz); yalnız daha eski, uyumsuz bir kart v2.6'ya güncellenir.
 - **Kabin kalibrasyonunu başka bilgisayara taşımak:** AI Pro › Kabin kalibrasyonu › "Kalibrasyonu taşı" › Dışa aktar / İçe aktar.
   Bozuk ya da değiştirilmiş paket reddedilir, eski kalibrasyon önce yedeklenir. Kalibrasyon kartın kimliğiyle işaretlenir; bağlı kart
   farklıysa "Bu kalibrasyon başka bir kabine ait olabilir" uyarısı çıkar ve "Aynı kabin — onaylıyorum" denene kadar AI Pro alan
@@ -75,8 +76,7 @@
 - **AI Pro tek yönlü sürüş kipini tanır.** Kontrol › ⚡ Sürüş Kipi "Hepsi Unipolar" iken AI Pro planı tek yönlü sürüşe göre yapılır;
   onay ekranı sürüş kipini ve dozun nasıl ölçüldüğünü yazar (tek yönlüde hedefteki değişen alan da yan yana). Kip karışıksa (bobinlerin
   bir kısmı tek, bir kısmı çift yönlü) ya da onaydan sonra değiştirilirse AI Pro bobinleri sürmez ve nedenini söyler. Tek yönlü kipin
-  ODAK modelleri model paketiyle gelir: bu yayında model paketi değişmediği için tek yönlü kipte AI Pro "ODAK model dosyaları …
-  bulunamadı" der ve sürmez. Varsayılan "Hepsi Bipolar" bundan etkilenmez.
+  ODAK modelleri 2.4.0 model paketleriyle (Veteriner ve Araştırma) geldi.
 - **Eski yapay zekâ doz tahminleri kaldırıldı.** AI Hub sonuçlarında eski modelin elektrik alanı (E) ve bobin duty (D1–D7) tahminleri
   ile "dozu en çok belirleyen" açıklaması artık gösterilmez. AI Pro seans planı ve onay ekranındaki alan değerleri ODAK'tan gelir
   (değişmedi); kuyu / tümör tespiti ve 3B konum aynen.
@@ -93,12 +93,21 @@
 - **ODAK alanı sürüş frekansının kendi tablosuyla.** 76 / 107 / 147 Hz'de alan, o frekansın CST alan tablosundan hesaplanır (önceden
   100 Hz tablosu frekansa göre ölçekleniyordu; fark en çok ~%3). Ara frekansta iki tablo arası kullanılır. Tablolar model paketiyle
   gelir; yoksa önceki hesap sürer.
-- **Model paketleri bu yayında DEĞİŞMEDİ** (yeniden indirilmez). Bir sonraki model paketi yayınında (sahip kararı 28-11): araştırma paketinden petri modelinin bayt bayt
-  aynı ikinci kopyası (89,7 MB) ve veteriner paketinden hiçbir yerde kullanılmayan eski kedi modeli `em_kedi_legacy` (49,7 MB;
-  arşivde kalır) çıkarıldı — indirme, önbellek ve model klasörü bu kadar küçülür. Kurulu bilgisayarlarda bu dosyalar yeni
-  başlatıcıyla bir sonraki model güncellemesinde kendiliğinden silinir; kullanılan petri ve kedi modelleri DEĞİŞMEDİ. Tek yönlü
-  kipin ODAK modelleri pakete ve eski doz modelleri paketten aynı yayınla girer / çıkar (o güne dek eski doz modelleri kurulu kalır,
-  kullanılmaz).
+- **Kontrol'de 0 Hz = durdurma: iletiler ve kayıt düzeltildi.** "Bobin Ayarlarıyla Başlat"ta bütün bobin kartları 0 Hz ise hiçbir
+  bobin sürülmez; ekran "bobinler park edildi (durduruldu), seans başlatılmadı" der (eskiden "donanım komutu kabul etmedi") ve
+  geçmişte bu deneme "İptal Edildi" görünür (eskiden "Donanım Reddetti"). Seans sürerken bir bobinin frekansı 0 Hz yapılıp
+  "Parametreleri Uygula"ya basılırsa o bobin durur, ötekiler yeni değerleriyle sürer ve ekran durdurulan bobini söyler (eskiden
+  "Parametre güncellenemedi"); seans kaydında ve PDF'te durdurulan bobin "0 Hz" yazılır (eskiden "1 Hz").
+- **Seans ayrıntısındaki model tahmini sürüş kipine göre.** Tek yönlü sürülen seansta Geçmiş › seans ayrıntısı, CSV ve PDF'teki
+  sensör noktası model tahmini artık tek yönlü modelle hesaplanır — canlı karttaki değerle aynı (eskiden çift yönlü modelle
+  hesaplanıyordu). Kalibrasyonda tek yönlü eğri yoksa tahmin "-" gösterilir; çift yönlü ve eski seanslar aynen.
+- **Model paketleri 2.4.0 ile yenilendi** (Veteriner ve Araştırma; güncellemede bir kez yeniden iner — Veteriner 157 MB, Araştırma
+  1,24 GB; Araştırma'nın büyük ikinci parçası ve Ev Sahibi paketi değişmedi). Giren: tek yönlü sürüş kipinin ODAK modelleri, gerçek
+  fantoma göre yeniden eğitilen Fantom Tümör ODAK modelleri ve 76 / 107 / 147 Hz alan tabloları. Çıkan (sahip kararı 28-11):
+  araştırma paketinden petri modelinin bayt bayt aynı ikinci kopyası (89,7 MB), veteriner paketinden hiçbir yerde kullanılmayan
+  eski kedi modeli `em_kedi_legacy` (49,7 MB; arşivde kalır) ve artık kullanılmayan eski yapay zekâ doz modelleri. Kurulu
+  bilgisayarlarda artık pakette olmayan dosyalar yeni paket kurulurken kendiliğinden silinir; kullanılan petri ve kedi modelleri
+  DEĞİŞMEDİ.
 
 **Telefon 2.4.0:** klinik ağında (internetsiz PEMF etkin noktası dahil) kodla eşleştirme doğrudan bağlı cihazla yapılır;
 eşleştirilmemiş telefonda rehber açılışta kendiliğinden açılır; bilgisayardaki 2.4.0 ile gelen ekran değişiklikleri (eşleşmiş
