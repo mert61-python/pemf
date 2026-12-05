@@ -57,11 +57,19 @@ function sayfaKur(dil: "tr" | "en", updateUserHatasi: string | null) {
   new Function(katalog)();
   expect((window as unknown as { PEMF_DIL?: string }).PEMF_DIL).toBe(dil); // aparat: sayfa istenen dilde
   const w = window as unknown as Record<string, unknown>;
+  // GI3 GB-A5: sayfa şifreyi YALNIZ kurtarma bağlantısıyla doğrulanan oturumda günceller → aparat gerçek bağlantı açılışını taklit eder
+  // (PASSWORD_RECOVERY olayı + aynı kullanıcının oturumu); bu süitin konusu kural / çeviri, kurtarma kanıtı GI3-GB-A5 süitinde.
+  const kurtarma = { user: { id: "u-kurtarma" } };
   w.supabase = {
     createClient: () => ({
       auth: {
-        onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
+        onAuthStateChange: (f: (olay: string, oturum: unknown) => void) => {
+          f("PASSWORD_RECOVERY", kurtarma);
+          return { data: { subscription: { unsubscribe: () => undefined } } };
+        },
+        getSession: async () => ({ data: { session: kurtarma }, error: null }),
         updateUser: jest.fn(async () => ({ error: updateUserHatasi ? { message: updateUserHatasi } : null })),
+        signOut: async () => ({ error: null }),
       },
     }),
   };
