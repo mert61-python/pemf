@@ -72,6 +72,11 @@ YAKMA_ADRESI = "0x08000000"
 UYGULAMA_ALANI_BAYT = 2048 * 1024
 #: CubeIDE sürüm dizini değişir → yakıcı GLOB ile aranır, yol SABİT YAZILMAZ.
 CLI_ARAMA = (Path(r"C:\ST"), Path(r"C:\Program Files\STMicroelectronics"))
+#: ⚠️ GI3 GI2-A.2: standart kullanıcının YAZABİLDİĞİ arama kökleri — `C:\` kökünde `Authenticated Users:(AD)` + alt klasörlere devralınan
+#: `(M)` (`icacls C:\ST` → `Authenticated Users:(I)(M)`, ölçüldü). Kurulu üründe (`_paket_koku()` dolu) bunlarda yakıcı ARANMAZ: başka bir
+#: hesabın bıraktığı ikili SHA doğrulamasız çalıştırılırdı. Kaynak / tezgâh koşusunda (CubeIDE) AYNEN aranır. `Program Files` yalnız yönetici.
+#: Kapı: tests/test_GI3_GI2A2_kurulu_urunde_C_ST_yakicisi_CALISTIRILMAZ.py
+KULLANICI_YAZILIR_KOKLER = (Path(r"C:\ST"),)
 #: OF1 b · Y321 (sahip 25-11: "kurulum paketimize ekleyelim"): kurulu üründe yakıcı PAKETİN içinde — `<PEMF_Backend>\tools\stm32prog\`
 #: (base-deps katmanı; `build_tools/stm32prog_paket.py`). Sürüm SABİT: aynı klasördeki liste exe'nin sha256'sını taşır; liste / exe yoksa
 #: ya da sha tutmazsa (bozuk / elle değiştirilmiş) paketteki DENENMEZ, bugünkü sıraya (PATH → `CLI_ARAMA`) düşülür.
@@ -223,7 +228,8 @@ def paketteki_stflash() -> tuple[Path | None, str]:
 
 def yakici_bul() -> tuple[Path | None, str]:
     """(yakıcı | None, açıklama) — TEK yer (OF1c · Y347): ÖNCE paketteki açık lisanslı `st-flash`, sonra bugünkü sıra AYNEN: paketteki sabit
-    sürüm CubeProgrammer (OF1 b; yalnız iç test kiti taşır) → PATH → CubeIDE / CubeProgrammer kurulum kökleri (glob). Paketteki
+    sürüm CubeProgrammer (OF1 b; yalnız iç test kiti taşır) → PATH → CubeIDE / CubeProgrammer kurulum kökleri (glob; kurulu üründe
+    `KULLANICI_YAZILIR_KOKLER` hariç — GI2-A.2). Paketteki
     kullanılamadıysa açıklama nedenini taşır (destek: hangi yakıcı, neden)."""
     st, st_bilgi = paketteki_stflash()
     if st is not None:
@@ -235,12 +241,14 @@ def yakici_bul() -> tuple[Path | None, str]:
     yol = shutil.which("STM32_Programmer_CLI")
     if yol:
         return Path(yol), f"PATH'teki yakıcı ({neden})"
-    for kok in CLI_ARAMA:
+    # GI3 GI2-A.2: kurulu üründe standart kullanıcının yazabildiği kökler (`KULLANICI_YAZILIR_KOKLER`) aranmaz.
+    kokler = CLI_ARAMA if _paket_koku() is None else tuple(k for k in CLI_ARAMA if k not in KULLANICI_YAZILIR_KOKLER)
+    for kok in kokler:
         if not kok.is_dir():
             continue
         for aday in kok.rglob("STM32_Programmer_CLI.exe"):
             return aday, f"{kok} altındaki yakıcı ({neden})"
-    return None, f"yakıcı bulunamadı ({neden}; PATH'te ve {', '.join(str(k) for k in CLI_ARAMA)} altında da yok)"
+    return None, f"yakıcı bulunamadı ({neden}; PATH'te ve {', '.join(str(k) for k in kokler)} altında da yok)"
 
 
 def programmer_cli() -> Path | None:

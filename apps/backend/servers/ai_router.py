@@ -228,6 +228,9 @@ def _get_or_load_model(key: str, loader_fn):
 
 _MAX_IMAGE_BYTES = 25 * 1024 * 1024  # 25 MB — tek görüntü üst sınırı (sınırsız upload = RAM DoS koruması)
 _MAX_IMAGE_PIXELS = 50_000_000  # 50 MP — dekompresyon-bombası koruması (küçük dosya → dev BGR ayırma → OOM)
+#: GI2-A.4 (S-GI2.5): `_decode_image`in kabul ettiği biçimler (PIL AÇMA kimlikleri — izin listesi). Telefonların çok kareli MPO'su
+#: JPEG eklentisiyle açılır (`im.format == "MPO"`); "MPO" bir açma kimliği DEĞİL — listede olsa tanınmayan her girdide KeyError verir.
+_IZINLI_GORSEL_BICIMLERI = ("JPEG", "PNG", "WEBP", "BMP", "TIFF")
 
 
 async def _decode_image(file, image_base64, *, label: str) -> np.ndarray:
@@ -256,7 +259,9 @@ async def _decode_image(file, image_base64, *, label: str) -> np.ndarray:
 
         from PIL import Image as _PILImage
 
-        with _PILImage.open(_io.BytesIO(content)) as _im:
+        # GI2-A.4 (S-GI2.5 · Y362): kimliksiz `/api/ai/vision/*` yüklemesi YALNIZ izinli biçimlerin ayrıştırıcısına girer — PIL'in öteki
+        # biçim eklentileri (TGA / PCX / SGI …) anahtarsız LAN girdisiyle koşmaz.
+        with _PILImage.open(_io.BytesIO(content), formats=_IZINLI_GORSEL_BICIMLERI) as _im:
             _w, _h = _im.size
             if _w * _h > _MAX_IMAGE_PIXELS:
                 raise ValueError(
@@ -265,13 +270,20 @@ async def _decode_image(file, image_base64, *, label: str) -> np.ndarray:
     except ValueError:
         raise
     except Exception:
-        pass  # PIL header okuyamazsa cv2'ye bırak (bozuk/desteklenmeyen format zaten reddedilir)
+        # GI2-A.4: izin listesi DIŞI / tanınmayan girdi cv2'ye de BIRAKILMAZ (eskiden bırakılıyordu): cv2'nin PNM / JPEG 2000 / EXR …
+        # çözücüleri yukarıdaki 50 MP başlık denetimi OLMADAN koşardı (64 MP PBM ölçüldü). 500 değil, anlamlı 415.
+        logger.error(
+            "%s: görüntü biçimi tanınmadı / izinli değil (boyut=%d, baş=%r)", label, len(content), content[:40]
+        )
+        stripped = content.strip()
+        if stripped.startswith(b"<!DOCTYPE html>") or stripped.startswith(b"<html"):
+            raise ValueError("Görüntü yerine HTML (index.html) alındı. React paketini kontrol edin.") from None
+        raise HTTPException(
+            status_code=415, detail=ceviri.t("ai.hata.gorselBicimDesteklenmiyor", boyut=len(content))
+        ) from None
     img = cv2.imdecode(np.frombuffer(content, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
-        stripped = content.strip()
         logger.error("%s: görüntü decode edilemedi (boyut=%d, baş=%r)", label, len(content), content[:40])
-        if stripped.startswith(b"<!DOCTYPE html>") or stripped.startswith(b"<html"):
-            raise ValueError("Görüntü yerine HTML (index.html) alındı. React paketini kontrol edin.")
         raise ValueError(f"Geçersiz görüntü verisi. Alınan boyut: {len(content)} bytes.")
     # ALAN (modalite) DENETİMİ — 2026-08-06: sınıflandırıcılar eğitim dağılımının DIŞINDAKİ bir
     # girdiye de softmax ile %100 "güvenir" (Böbrek Patoloji'ye CT kesiti → "Grade 4 · %100").
@@ -2081,6 +2093,31 @@ def _ai_hazirlik_durdur_ic():
     _ai_hazirlik_thread = None
 
 
+def _kamera_kaybi_stopu(seri: int) -> None:
+    """GB-B1 (GI3): kabin kamerası `seri` ardışık okumadır kare vermiyor (USB çekildi / sürücü dondu ya da istisna) = hedef
+    GÖRÜLMÜYOR → hedef kaybıyla AYNI STOP: kayıp nesli artar (uçuştaki "bulundu" gözlemi süremez), AI'nın sürdüğü bobinlere STOP,
+    kayıt nedeni hedef kaybı. Her hatalı okumada yinelenir (idempotent; Ö.4-Y8: STOP yalnız artar); teyitsiz bildirimi + günlük N
+    okumada bir. Seans bitmez: kamera dönüp hedef bulununca sürüş sürer. ASLA fırlatmaz (döngü iş parçacığı ölmesin)."""
+    _bildir = seri % _AI_LOST_STOP_STREAK == 0
+    try:
+        estop_mandali.kayip_nesli_artir()
+    except Exception:
+        logger.exception("AI Pro: kayıp nesli artırılamadı (kamera kaybı STOP'u yine gönderilir)")
+    try:
+        import servers.api_server as _apx
+
+        _teyitsiz = _apx._stop_session_coils(range(1, 8))
+        _surus_muhasebesi.durdu(_muhasebe_sid(), _surus_muhasebesi.NEDEN_HEDEF_KAYBI)
+        if _bildir:
+            _apx._bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.aiProHedefKaybi", dil=d))
+            logger.warning(
+                "AI Pro: kabin kamerası %d ardışık okumadır kare vermiyor → bobinler DURDURULDU (kamera dönüp hedef bulununca sürüş sürer).",
+                seri,
+            )
+    except Exception:
+        logger.exception("AI Pro: kamera kaybı STOP hatası")
+
+
 def _ai_pro_loop(dongu_muhru=None):
     """Sunucu kameralı AI Pro kapalı döngüsü.
 
@@ -2144,6 +2181,7 @@ def _ai_pro_loop(dongu_muhru=None):
         return
 
     _lost_streak = 0  # ardisik hedef-kaybi sayaci (bkz. _AI_LOST_STOP_STREAK)
+    _okuma_hatasi = 0  # GB-B1 (GI3): ardışık kamera okuma hatası (False ya da istisna) sayacı
     # C2-1.1: döngü KENDİ süre sayacıyla bittiyse kapanış "Tamamlandı" yazar (kesinti DEĞİL; süre bekçisiyle aynı sebep).
     _sure_doldu = False
     # Y300 (ODD B-1): sabit numune toleransı — kedi hattında `_sabit_numune` False, aşağıdaki değişkenler KULLANILMAZ.
@@ -2177,10 +2215,25 @@ def _ai_pro_loop(dongu_muhru=None):
             dongu_hatasini_bildir(  # B-4.2 · D1.19 (B-10.121)
                 "AI Pro loop: seans durum kontrolü hatası (yok sayıldı)", logger=logger, seviye=logging.DEBUG
             )
-        ret, frame = cap.read()
+        try:
+            ret, frame = cap.read()
+        except Exception:
+            # GB-B1 kol 2 (GI3): sürücü istisnası (cv2.error / OSError) = okuma hatası. Eskiden `read()` iç `try`ın DIŞINDAYDI →
+            # döngü iş parçacığı ölüyor, teardown (STOP, seans kapanışı, `_ai_loop_active`) HİÇ koşmuyordu.
+            if _okuma_hatasi == 0:
+                logger.warning("AI Pro: kabin kamerası okuma istisnası (okuma hatası sayılır)", exc_info=True)
+            ret, frame = False, None
         if not ret:
+            # GB-B1 (GI3): kare yok = hedef GÖRÜLMÜYOR → hedef kaybıyla AYNI kural: N ardışık hatalı okumada STOP, kamera dönünce
+            # İLK karede yeniden konumla (eski konum kayıp STOP'undan sonra bayat). Eskiden bu dal kayıp sayacına uğramıyordu →
+            # bobinler son planla keep-alive'da seans sonuna dek (≤ 120 dk) sürüyordu.
+            _okuma_hatasi += 1
+            if _okuma_hatasi >= _AI_LOST_STOP_STREAK:
+                _ai_relocalize = True
+                _kamera_kaybi_stopu(_okuma_hatasi)
             time.sleep(0.5)
             continue
+        _okuma_hatasi = 0
 
         try:
             from servers.api_server import _ws_broadcast_sync, update_live_session_state
@@ -3265,11 +3318,17 @@ def stop_ai_pro():
     # döngünün teardown'ı bayrak iner inmez koşabilir; işaret olmasa operatör durdurmasını kendi kesintisi ("Kesintiye
     # Uğradı") sayardı. Bobin STOP'u bundan ETKİLENMEZ (aşağıda, sırası değişmeden).
     _kapanacak = None
+    # GB-B3 (GI3): AI seansı YOKKEN süren ELLE (Manuel / Otomatik) seans. Aşağıdaki STOP onun bobinlerini de durdurur (Ö.4-Y8: STOP
+    # AI seansına BAĞLANMAZ — bayat panel / mobil söküm / ikinci istemci); "bobin durdu, seans aktif" ayrışması olmasın diye o seans
+    # da KAPANIR ("Kesintiye Uğradı"). Eskiden aktif kalıyor, süre bekçisi uygulanmamış dozu "Tamamlandı" mühürlüyordu.
+    _elle_kapanacak = None
     try:
         with _api._session_lock:
             if _ai_seansi_mi(_api._active_session) and _api._active_session.get("is_active"):
                 _api._active_session["ai_pro_durduruluyor"] = True
                 _kapanacak = dict(_api._active_session)
+            elif _api._active_session.get("is_active"):
+                _elle_kapanacak = dict(_api._active_session)
     except Exception:
         logger.exception("stop_ai_pro: durdurma niyeti işlenemedi (STOP etkilenmez)")
     with _ai_loop_lock:
@@ -3326,6 +3385,14 @@ def stop_ai_pro():
         with _api._session_lock:
             if _ai_seansi_mi(_api._active_session):
                 _api._active_session["is_active"] = False
+            elif (
+                _elle_kapanacak is not None
+                and _api._active_session.get("is_active")
+                and _api._active_session.get("session_id") == _elle_kapanacak.get("session_id")
+            ):
+                # GB-B3: yalnız STOP anındaki AYNI elle seans pasife alınır (TOCTOU: arada başlayan YENİ seans bu durdurmanın
+                # değildir). Eski seansın satırı ise her durumda (hâlâ açıksa) aşağıda kapanır — bobinleri bu STOP'la durdu.
+                _api._active_session["is_active"] = False
     except Exception:
         logger.exception("stop_ai_pro: _active_session reset hatası")
     _api.update_live_session_state(is_active=False, mode="Sistem Hazır")
@@ -3349,7 +3416,12 @@ def stop_ai_pro():
         # 35 sn'nin çok üstünde tutuyordu (`test_seans_KAPANISI_uzun_kilitte_DUSMEZ_D5` KARŞIT kırmızıydı). Kapanış bütçesi
         # (`KAPANIS_KILIT_SURESI_SN`) tükendiyse kalan koşular DB'ye yazılmadan bellekten düşer (satırla kapandı / açılış kurtarması).
         _bas = time.monotonic()
-        _ai_pro_satirini_kapat(_kapanacak, "ai-pro-durdurma")
+        if _elle_kapanacak is not None:
+            # GB-B3: bobinleri durdurulan elle seansın satırı (yalnız hâlâ açıksa — acil durdurma mührü ezilmez) "Kesintiye Uğradı".
+            # İkisi birlikte olamaz (anlık görüntü ya AI ya elle seans) → satır yine koşulardan ÖNCE, TEK kez (OYZ4).
+            _ai_pro_satirini_kapat(_elle_kapanacak, "ai-pro-elle-kesinti")
+        else:
+            _ai_pro_satirini_kapat(_kapanacak, "ai-pro-durdurma")
         for _cid in range(1, 9):
             try:
                 if time.monotonic() - _bas > _api.KAPANIS_KILIT_SURESI_SN:

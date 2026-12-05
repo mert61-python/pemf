@@ -22,6 +22,7 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { platformAlert } from "@/services/apiClient";
 import { performEmergencyStop } from "@/services/emergencyStop";
 import { emitToast } from "@/services/toastBridge";
+import { useModulSuruyor } from "@/services/moduller";
 // I18N (T11a): metinler `kritikMetin` ile — katalog bozuk / anahtar eksik / i18n başlatılamamış olsa da sabit iki dilli yedek;
 // react-i18next'e (Suspense / hazır-değil) BAĞLANMAZ. Kapı: tests/test_i18n_kritik_K5.py + GlobalEmergencyStop.I18N0.kritik.test.tsx.
 import { kritikMetin, useKritikDil } from "@/i18n/kritik";
@@ -88,9 +89,12 @@ export function GlobalEmergencyStop({
   // Y227 (BE 2b · sahip): teyitsiz durdurma düğmeyi YALNIZ durdurma ANINDA bobin / seans varsa ya da durum okunamadıysa tutar
   // (`calisiyordu !== false`; alan yoksa = eski backend → eski davranış). Boştayken verilen durdurmanın teyitsizliği düğmeyi tutmaz.
   const teyitsiz = (snapshot.estopTeyit?.teyitli === false && snapshot.estopTeyit?.calisiyordu !== false) || yerelTeyitsiz;
+  // GI3 GI2-B.2: geliştirici modülü sürerken de görünür — modül sürüşü canlı anlık görüntüde YOK (panel Kontrol'den çıkınca sökülür,
+  // modül sürmeye devam eder). Yalnız GÖRÜNÜRLÜK: basış aynı `performEmergencyStop` (sunucu modüllere de yayar).
+  const modulSuruyor = useModulSuruyor();
 
   if (gizle) return null;
-  if (!running && !active && !belirsiz && !teyitsiz) return null;
+  if (!running && !active && !belirsiz && !teyitsiz && !modulSuruyor) return null;
 
   const onPress = async () => {
     // Çift-tık koruması YOK (bilinçli): panik anındaki ikinci dokunuş yutulmamalı. `busy` yalnız

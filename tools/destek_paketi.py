@@ -86,10 +86,19 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
 
     kok = _veri_koku_sec(a.veri_dizini)
+    # GI3 GB-C2: bu AYRI süreç tedavi DB'sini SALT OKUMA açar. Eskiden `olustur` → `get_treatment_db` yazan kurucuyu çağırıyordu:
+    # backend AYAKTAYKEN açılış kurtarması SÜREN seansı `ABORTED_DUE_TO_POWER` mühürlüyor, DB yoksa yeni DB kuruyordu.
+    from database.treatment_history_db import salt_okuma_ornegi_kur
+
+    db = salt_okuma_ornegi_kur(kok)
 
     hedef = Path(a.cikti) if a.cikti else (Path.home() / "Desktop" / dosya_adi())
     hedef.parent.mkdir(parents=True, exist_ok=True)
-    _, ozet = olustur(kok, hedef, log_tavani=a.log_tavani)
+    try:
+        _, ozet = olustur(kok, hedef, log_tavani=a.log_tavani)
+    finally:
+        if db is not None:
+            db.close_connections()
 
     print(f"Destek paketi yazildi: {hedef}")
     print(

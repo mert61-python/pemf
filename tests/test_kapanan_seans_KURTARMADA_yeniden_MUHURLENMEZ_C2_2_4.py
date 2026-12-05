@@ -30,6 +30,7 @@ BEKLENEN = {
     "iptal:surus-oncesi-durdurma": "cancelled",
     "ai-pro-kesinti": "interrupted",
     "ai-devralma": "interrupted",
+    "ai-pro-elle-kesinti": "interrupted",  # GI3 GB-B3: AI Pro durdurma ucu AI seansı yokken süren elle seansı durdurdu
     "kapanis": "interrupted",
     "ai-pro-durdurma": "stopped",  # ODD B-4 (ODK-B 18-11): operatörün elle durdurması — eskiden "completed"
     "sure-doldu": "completed",

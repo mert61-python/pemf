@@ -143,12 +143,12 @@ def test_benzer_protokoller_ESIK_ve_SIRA():
 
 
 def test_interpolasyon_AGIRLIKLI_ortalama_ve_top_n():
-    """'akut kronik': iki eşit-ağırlıklı protokol → freq int(77.5)=77, duty 52.5, süre int(25.0)=25, yoğunluk 1.625,
-    evidence 'interpolated', kaynaklar sıralı; top_n=1 → yalnız 'kronik artrit' değerleri."""
+    """'akut kronik': iki eşit-ağırlıklı protokol → freq int(77.5)=77, duty 50 (GI3 GB-B2: 'akut ağrı' %55 → %50; ikisi de 50),
+    süre int(25.0)=25, yoğunluk 1.625, evidence 'interpolated', kaynaklar sıralı; top_n=1 → yalnız 'kronik artrit' değerleri."""
     ip = hr.ParameterInterpolator()
     r = ip.interpolate("akut kronik")
     assert r["freq"] == 77 and r["duration"] == 25
-    assert r["duty"] == pytest.approx(52.5) and r["intensity"] == pytest.approx(1.625)
+    assert r["duty"] == pytest.approx(50.0) and r["intensity"] == pytest.approx(1.625)
     assert r["evidence"] == "interpolated" and r["source_protocols"] == ["kronik artrit", "akut ağrı"]
     r1 = ip.interpolate("akut kronik", top_n=1)
     assert (r1["freq"], r1["duration"], r1["source_protocols"]) == (70, 30, ["kronik artrit"])

@@ -250,6 +250,67 @@ pub fn read_backend_port(install_root: &Path) -> Option<u16> {
     txt.trim().parse::<u16>().ok().filter(|p| *p > 0)
 }
 
+/// GI3 GB-A3: sahiplik sırrının dosyası — KULLANICIYA ÖZEL kurulum kökünde (`%LOCALAPPDATA%\PEMF Vet Client\backend.sahiplik`).
+pub const SAHIPLIK_DOSYASI: &str = "backend.sahiplik";
+
+/// HMAC-SHA256 (RFC 2104), onaltılık küçük harf — yeni bağımlılık YOK (`sha2`). Backend aynı değeri Python `hmac` ile üretir.
+pub fn hmac_sha256_hex(anahtar: &[u8], ileti: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    const BLOK: usize = 64;
+    let mut k = [0u8; BLOK];
+    if anahtar.len() > BLOK {
+        k[..32].copy_from_slice(&Sha256::digest(anahtar));
+    } else {
+        k[..anahtar.len()].copy_from_slice(anahtar);
+    }
+    let mut ic = Sha256::new();
+    ic.update(k.map(|b| b ^ 0x36));
+    ic.update(ileti);
+    let mut dis = Sha256::new();
+    dis.update(k.map(|b| b ^ 0x5c));
+    dis.update(ic.finalize());
+    dis.finalize().iter().fold(String::with_capacity(64), |mut s, b| {
+        use std::fmt::Write;
+        let _ = write!(s, "{b:02x}");
+        s
+    })
+}
+
+/// Sahiplik sırrını kullanıcıya özel kökten oku (dosya yok / boş → `None`: hiçbir çalışan backend sahiplenilmez).
+pub fn sahiplik_sirrini_oku(install_root: &Path) -> Option<String> {
+    let s = std::fs::read_to_string(install_root.join(SAHIPLIK_DOSYASI)).ok()?;
+    let s = s.trim().to_string();
+    (!s.is_empty()).then_some(s)
+}
+
+/// GI3 GB-A3: başlatılacak backend için TAZE sahiplik sırrı üretir, kullanıcıya özel köke yazar ve çocuk ortamına koyar. Dosya
+/// yazılamasa da ortam verilir: süreç bu oturumda zaten izlenir (`tracked` — health-nonce ile kanıtlı); yalnız SONRAKİ açılışta
+/// sahiplenilemez → launcher kendi backend'ini başlatır (sırsız sahiplenme / jeton devri YOK).
+pub fn sahiplik_sirrini_hazirla(install_root: &Path, mut cocuk_env: BTreeMap<String, String>) -> BTreeMap<String, String> {
+    let sir = generate_health_nonce();
+    let _ = std::fs::write(install_root.join(SAHIPLIK_DOSYASI), &sir);
+    cocuk_env.insert(install::ENV_SAHIPLIK_SIRRI.to_string(), sir);
+    cocuk_env
+}
+
+/// GI3 GB-A3: bu porttaki backend sahiplik SIRRINI biliyor mu? Taze meydan okuma (`launcherChallenge`) gönderilir; backend
+/// `HMAC-SHA256(sır, "<meydan>:<dinlediği port>")` döner (`launcherProof`, yalnız loopback). Sır hiçbir yanıtta görünmez (ham
+/// `launcherNonce` gibi toplanıp tekrar oynatılamaz); port bağı, başka porttaki dinleyicinin meydan okumayı gerçek backend'e
+/// AKTARMASINI boşa çıkarır. Ulaşılamaz / 200 dışı / alan yok / tutmuyor → `false`.
+pub fn sahipligi_kanitlar(port: u16, sir: &str) -> bool {
+    let meydan = generate_health_nonce();
+    let beklenen = hmac_sha256_hex(sir.as_bytes(), format!("{meydan}:{port}").as_bytes());
+    ureq::get(&format!("{}?launcherChallenge={meydan}", health_url(port)))
+        .timeout(Duration::from_secs(2))
+        .call()
+        .ok()
+        .filter(|r| r.status() == 200)
+        .and_then(|r| r.into_string().ok())
+        .and_then(|b| serde_json::from_str::<serde_json::Value>(&b).ok())
+        .and_then(|v| v.get("launcherProof").and_then(|k| k.as_str().map(str::to_owned)))
+        .is_some_and(|k| k == beklenen)
+}
+
 /// Bu portta GERÇEKTEN bir PEMF backend'i mi var? (`/api/health` gövdesinde `"service":"PEMF-Vet"`)
 ///
 /// `wait_for_health` yalnız HTTP 200'e bakar; KENDİ başlattığımız süreci beklerken bu yeterlidir.
@@ -351,6 +412,11 @@ pub fn backend_is_definitely_gone(port: u16) -> bool {
 /// SÜREMEZ ama UI'yı "boşta/temiz" gösterir → veteriner donanımı KONTROL ETMEYEN bir ekrana bakar.
 /// Üstelik `backend.port` üzerine yazılıp ilk sürecin E-stop adresi kayboluyordu.
 /// Artık: çalışan varsa İKİNCİSİNİ BAŞLATMA, mevcut olanı SAHİPLEN.
+///
+/// ⚠️ GI3 GB-A3: "çalışıyor" = sahiplik SIRRINI kanıtlayan backend (`sahipligi_kanitlar`). Sabit `"service":"PEMF-Vet"` gövdesi
+/// SIR DEĞİLDİ: aynı PC'deki ikinci Windows hesabı loopback portunu (bayat `backend.port` / varsayılan) önce bağlayıp onu dönünce
+/// launcher onu sahipleniyor, pencereyi ona açıyor ve Supabase access + refresh jetonunu ONA devrediyordu. Kanıtlayamayan
+/// (başka hesabın / sırrı olmayan eski sürümün) backend'i sahiplenilmez; launcher kendi backend'ini boş portta başlatır.
 pub fn detect_running_backend(install_root: &Path) -> Option<u16> {
     detect_running_backend_with(install_root, install::DEFAULT_PORT)
 }
@@ -359,14 +425,16 @@ pub fn detect_running_backend(install_root: &Path) -> Option<u16> {
 /// `orphan_durdurma_hedefleri`). Testler GERÇEK 8000'e `GET /api/health` ATMAZ — geliştiricinin / kliniğin çalışan backend'ine
 /// istek gitmesin ve sonucu ortamın o anki durumuna bağlı olmasın.
 pub fn detect_running_backend_with(install_root: &Path, varsayilan_port: u16) -> Option<u16> {
+    // GI3 GB-A3: sır yoksa (bu kullanıcı bu kökte hiç backend başlatmadı) hiçbir dinleyici sahiplenilmez.
+    let sir = sahiplik_sirrini_oku(install_root)?;
     // 1) Kayıtlı port — kim başlattıysa yazmıştır.
     if let Some(port) = read_backend_port(install_root) {
-        if probe_pemf_backend(port) {
+        if sahipligi_kanitlar(port, &sir) {
             return Some(port);
         }
     }
     // 2) Port dosyası silinmiş/bayat olabilir → varsayılan portu da yokla.
-    if probe_pemf_backend(varsayilan_port) {
+    if sahipligi_kanitlar(varsayilan_port, &sir) {
         return Some(varsayilan_port);
     }
     None
@@ -583,6 +651,9 @@ pub fn push_desktop_session(port: u16, session: &crate::auth::Session) -> Result
 /// `tracked` = BU launcher'ın başlattığı süreç; kimliği başlatırken health-nonce ile
 /// kanıtlanmıştır → yeniden yoklanmaz (yük altındaki backend'de yanlış-negatif üretip
 /// "çift giriş"e düşmeyelim).
+///
+/// ⚠️ GI3 GB-A3: izlenen yoksa hedef YALNIZ sahiplik sırrını kanıtlayan backend'dir (`detect_running_backend_with`); imza
+/// (`"service":"PEMF-Vet"`) sırsızdı — başka hesabın dinleyicisi jetonları alıyordu. Kanıt yoksa devir YAPILMAZ.
 pub fn session_target_port(tracked: Option<u16>, install_root: &Path) -> Option<u16> {
     session_target_port_with(tracked, install_root, install::DEFAULT_PORT)
 }
@@ -647,6 +718,8 @@ pub fn start_and_wait_kimlikli(
     // `PEMF_DATA_DIR`/`PEMF_LOG_DIR` ile çözülsün (bkz. read_tail'deki arıza notu).
     let cocuk_env = install::backend_env(install_root, port, &nonce);
     let cocuk_env = install::paket_kimligini_uygula(cocuk_env, paket_kimligi);
+    // GI3 GB-A3: sahiplik sırrı (kullanıcıya özel kökte kopya) — sonraki açılışta sahiplenme / jeton devri YALNIZ ona.
+    let cocuk_env = sahiplik_sirrini_hazirla(install_root, cocuk_env);
     for (k, v) in &cocuk_env {
         cmd.env(k, v);
     }
@@ -1700,6 +1773,7 @@ mod tests {
 
         let d = tempfile::tempdir().unwrap();
         std::fs::write(d.path().join("backend.port"), yabanci.to_string()).unwrap();
+        std::fs::write(d.path().join(SAHIPLIK_DOSYASI), KANIT_SIRRI).unwrap(); // GI3 GB-A3: sır varken de yabancıya devir YOK
         // DEV-C1 (ORTAK §10): varsayılan port ENJEKTE — gerçek 8000'e istek YOK. Enjekte port da yanıt veren (sayan) bir yabancı:
         // varsayılan-port kolunun GERÇEKTEN o porta gittiği (8000'e değil) ölçülür.
         let (varsayilan, sayac) = sayan_yabanci_servis();
@@ -2583,10 +2657,12 @@ mod tests {
             port
         }
 
-        let pemf = serve(br#"{"status":"online","service":"PEMF-Vet"}"#);
+        // GI3 GB-A3: gerçek backend = sahiplik sırrını KANITLAYAN dinleyici (sabit imza artık yetmez — KRITIK_GI3_GBA3_*).
+        let pemf = kanitli_dinleyici(KANIT_SIRRI, None);
         let other = serve(br#"{"status":"online","service":"BaskaServis"}"#);
 
         let tmp = tempfile::tempdir().unwrap();
+        std::fs::write(tmp.path().join(SAHIPLIK_DOSYASI), KANIT_SIRRI).unwrap();
         // DEV-C1 (ORTAK §10): varsayılan port ENJEKTE (sayan yabancı) — gerçek 8000'e `GET /api/health` YOK.
         let (varsayilan, sayac) = sayan_yabanci_servis();
         // backend.port GERÇEK backend'i gösteriyor → tespit edilmeli (ikinci süreç açılmaz).
@@ -2762,5 +2838,160 @@ mod tests {
             assert_ne!(bulunan, p, "meşgul port döndürüldü");
         }
         drop(dolu);
+    }
+
+    // ═══ GI3 GB-A3 · sahiplenme / jeton devri SIRLA kanıtlanmış kimliğe bağlı ═══
+    /// Tek bağlantıda okuyup sabit gövde döndüren yerel dinleyici (127.0.0.1:0 — yasak port / gerçek backend YOK).
+    fn sabit_govdeli_dinleyici(govde: &'static str) -> u16 {
+        use std::io::Read;
+        let l = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let port = l.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for stream in l.incoming() {
+                let Ok(mut s) = stream else { continue };
+                let mut buf = [0u8; 2048];
+                let _ = s.read(&mut buf);
+                let _ = write!(s, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{govde}", govde.len());
+            }
+        });
+        port
+    }
+
+    /// GI3 GB-A3 (ORTA): aynı PC'deki ikinci Windows hesabı launcher'ın portunu (bayat `backend.port` ya da varsayılan) önce bağlayıp
+    /// SIRSIZ `"service":"PEMF-Vet"` gövdesini (hatta canlı backend'den topladığı `launcherNonce`u) dönerse launcher onu SAHİPLENMEMELİ
+    /// ve Supabase access + refresh jetonunu ONA DEVRETMEMELİ. Kullanıcıya özel kökte sahiplik sırrı (`backend.sahiplik`) olsa da sırrı
+    /// bilmeyen dinleyici kanıt üretemez.
+    #[test]
+    fn KRITIK_GI3_GBA3_sirsiz_PEMF_imzasi_SAHIPLENILMEZ_jeton_DEVREDILMEZ() {
+        let sahte = sabit_govdeli_dinleyici(r#"{"status":"online","service":"PEMF-Vet","launcherNonce":"toplanmis-nonce"}"#);
+        let kok = tempfile::tempdir().unwrap();
+        std::fs::write(kok.path().join("backend.sahiplik"), "kullaniciya-ozel-sir").unwrap();
+        std::fs::write(kok.path().join("backend.port"), sahte.to_string()).unwrap();
+        let (varsayilan, _sayac) = sayan_yabanci_servis();
+        assert_eq!(detect_running_backend_with(kok.path(), varsayilan), None, "sırsız PEMF imzası (bayat backend.port) SAHİPLENİLDİ");
+        assert_eq!(session_target_port_with(None, kok.path(), varsayilan), None, "sırsız PEMF imzasına (bayat backend.port) JETON devredilirdi");
+        // Port dosyası yok / ölü → varsayılan portu kapan sırsız dinleyici.
+        let bos = tempfile::tempdir().unwrap();
+        std::fs::write(bos.path().join("backend.sahiplik"), "kullaniciya-ozel-sir").unwrap();
+        assert_eq!(detect_running_backend_with(bos.path(), sahte), None, "varsayılan portu kapan sırsız dinleyici SAHİPLENİLDİ");
+        assert_eq!(session_target_port_with(None, bos.path(), sahte), None, "varsayılan portu kapan dinleyiciye JETON devredilirdi");
+    }
+
+    const KANIT_SIRRI: &str = "kullaniciya-ozel-sahiplik-sirri";
+
+    /// GI3 GB-A3: `launcherChallenge` meydan okumasına `HMAC(sır, "<meydan>:<port>")` dönen dinleyici (gerçek backend'in sözleşmesi —
+    /// system_router `_sahiplik_kaniti`). `yalan_port`: kanıtı BAŞKA portla üretir (aktarma — gerçek backend kendi portunu imzalar).
+    fn kanitli_dinleyici(sir: &'static str, yalan_port: Option<u16>) -> u16 {
+        use std::io::Read;
+        let l = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let port = l.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for stream in l.incoming() {
+                let Ok(mut s) = stream else { continue };
+                let mut buf = [0u8; 2048];
+                let n = s.read(&mut buf).unwrap_or(0);
+                let istek = String::from_utf8_lossy(&buf[..n]).to_string();
+                let meydan = istek
+                    .lines()
+                    .next()
+                    .and_then(|l| l.split("launcherChallenge=").nth(1))
+                    .map(|m| m.split([' ', '&']).next().unwrap_or("").to_string());
+                let kanit = match meydan {
+                    Some(m) => format!("\"{}\"", hmac_sha256_hex(sir.as_bytes(), format!("{m}:{}", yalan_port.unwrap_or(port)).as_bytes())),
+                    None => "null".to_string(),
+                };
+                let govde = format!(r#"{{"status":"online","service":"PEMF-Vet","launcherNonce":"ham-nonce","launcherProof":{kanit}}}"#);
+                let _ = write!(s, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{govde}", govde.len());
+            }
+        });
+        port
+    }
+
+    /// GI3 GB-A3 (karşıt): SIRRI kanıtlayan backend — kayıtlı portta da varsayılan portta da — sahiplenilir ve jeton ONA devredilir
+    /// (çalışan backend'in yanına ikinci süreç açılmaz; DENETİM 2026-08-04 kuralı AYNEN). İzlenen (kendi başlattığımız) süreç yoklanmaz.
+    #[test]
+    fn KRITIK_GI3_GBA3_SIRRI_kanitlayan_backend_SAHIPLENILIR_jeton_ONA() {
+        let gercek = kanitli_dinleyici(KANIT_SIRRI, None);
+        let kok = tempfile::tempdir().unwrap();
+        std::fs::write(kok.path().join(SAHIPLIK_DOSYASI), format!("  {KANIT_SIRRI}\r\n")).unwrap(); // kırpılır
+        std::fs::write(kok.path().join("backend.port"), gercek.to_string()).unwrap();
+        let (varsayilan, _s) = sayan_yabanci_servis();
+        assert_eq!(detect_running_backend_with(kok.path(), varsayilan), Some(gercek), "sırrı kanıtlayan backend sahiplenilmedi (ikinci süreç açılırdı)");
+        assert_eq!(session_target_port_with(None, kok.path(), varsayilan), Some(gercek));
+        let bos = tempfile::tempdir().unwrap(); // port dosyası yok → varsayılan port
+        std::fs::write(bos.path().join(SAHIPLIK_DOSYASI), KANIT_SIRRI).unwrap();
+        assert_eq!(detect_running_backend_with(bos.path(), gercek), Some(gercek), "varsayılan porttaki kanıtlı backend sahiplenilmedi");
+        assert_eq!(session_target_port_with(Some(4321), bos.path(), gercek), Some(4321), "izlenen süreç yeniden yoklandı");
+    }
+
+    /// GI3 GB-A3: AKTARMA (başka porttaki dinleyici meydan okumayı gerçek backend'e iletip kanıtı döner — port tutmaz), YANLIŞ sır ve
+    /// sırsız kök (bu kullanıcı bu kökte hiç backend başlatmadı) → sahiplenme / jeton devri YOK.
+    #[test]
+    fn KRITIK_GI3_GBA3_aktarma_yanlis_sir_ve_SIRSIZ_kok_SAHIPLENILMEZ() {
+        let gercek = kanitli_dinleyici(KANIT_SIRRI, None);
+        let aktaran = kanitli_dinleyici(KANIT_SIRRI, Some(gercek));
+        let yanlis = kanitli_dinleyici("baska-hesabin-sirri", None);
+        let kok = tempfile::tempdir().unwrap();
+        std::fs::write(kok.path().join(SAHIPLIK_DOSYASI), KANIT_SIRRI).unwrap();
+        for (ad, p) in [("aktarma", aktaran), ("yanlış sır", yanlis)] {
+            std::fs::write(kok.path().join("backend.port"), p.to_string()).unwrap();
+            assert_eq!(detect_running_backend_with(kok.path(), p), None, "{ad}: sahiplenildi");
+            assert_eq!(session_target_port_with(None, kok.path(), p), None, "{ad}: jeton devredilirdi");
+        }
+        let sirsiz = tempfile::tempdir().unwrap();
+        std::fs::write(sirsiz.path().join("backend.port"), gercek.to_string()).unwrap();
+        assert_eq!(detect_running_backend_with(sirsiz.path(), gercek), None, "sırsız kökte sahiplenildi");
+        // Sır yokken BOŞ anahtarla kanıt üreten dinleyici de sahiplenilmez (boş sır = herkesin bildiği sır).
+        let bos_sirli = kanitli_dinleyici("", None);
+        std::fs::write(sirsiz.path().join("backend.port"), bos_sirli.to_string()).unwrap();
+        assert_eq!(detect_running_backend_with(sirsiz.path(), bos_sirli), None, "sırsız kökte boş-anahtar kanıtı kabul edildi");
+        std::fs::write(sirsiz.path().join(SAHIPLIK_DOSYASI), " \r\n").unwrap();
+        assert_eq!(sahiplik_sirrini_oku(sirsiz.path()), None, "boş sır dosyası sır sayıldı");
+        assert_eq!(detect_running_backend_with(sirsiz.path(), gercek), None, "boş sırla sahiplenildi");
+    }
+
+    /// GI3 GB-A3: HMAC-SHA256 RFC 4231 sınama vektörleri (1: kısa anahtar · 2: "Jefe" · 6: bloktan UZUN anahtar önce özetlenir).
+    #[test]
+    fn KRITIK_GI3_GBA3_hmac_sha256_RFC4231() {
+        assert_eq!(hmac_sha256_hex(&[0x0b; 20], b"Hi There"), "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7");
+        assert_eq!(
+            hmac_sha256_hex(b"Jefe", b"what do ya want for nothing?"),
+            "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"
+        );
+        assert_eq!(
+            hmac_sha256_hex(&[0xaa; 131], b"Test Using Larger Than Block-Size Key - Hash Key First"),
+            "60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54"
+        );
+        // Sınır: TAM blok boyu (64) anahtar özetlenmez, 65 özetlenir (Python `hmac` ile aynı — backend kanıtı onunla üretir).
+        assert_eq!(hmac_sha256_hex(&[1; 64], "blok boyu anahtar".as_bytes()), "44ab5545aa476365da57f1e9ee76720ce4c68aa1e0fa95b69987ab9ab945df82");
+        assert_eq!(hmac_sha256_hex(&[1; 65], "blok boyu anahtar".as_bytes()), "4e766f485d1cec3fb7a63f38830931a3bfeb7246568930feac5c1862596dc2c8");
+    }
+
+    /// GI3 GB-A3: başlatmada TAZE sır üretilir, kullanıcıya özel köke yazılır ve çocuk ortamına AYNI değer konur; başlatma bunu paket
+    /// kimliğinden SONRA, ortam çocuğa verilmeden ÖNCE yapar. Kök yazılamasa da ortam verilir (süreç izlenir).
+    #[test]
+    fn KRITIK_GI3_GBA3_baslatma_sirri_KOKE_ve_COCUGA_ayni_verir() {
+        let kok = tempfile::tempdir().unwrap();
+        let mut env = BTreeMap::new();
+        env.insert("PEMF_X".to_string(), "1".to_string());
+        let e1 = sahiplik_sirrini_hazirla(kok.path(), env.clone());
+        let s1 = e1.get(install::ENV_SAHIPLIK_SIRRI).cloned().expect("çocuğa sır verilmedi");
+        assert_eq!(s1.len(), 64);
+        assert_eq!(e1.get("PEMF_X").map(String::as_str), Some("1"), "mevcut ortam bozuldu");
+        assert_eq!(sahiplik_sirrini_oku(kok.path()).as_deref(), Some(s1.as_str()), "köke yazılan sır çocuğunkiyle aynı değil");
+        let e2 = sahiplik_sirrini_hazirla(kok.path(), env.clone());
+        assert_ne!(e2.get(install::ENV_SAHIPLIK_SIRRI), Some(&s1), "sır her başlatmada tazelenmiyor");
+        let yazilamaz = kok.path().join("yok").join("alt");
+        let e3 = sahiplik_sirrini_hazirla(&yazilamaz, env);
+        assert!(e3.contains_key(install::ENV_SAHIPLIK_SIRRI) && !yazilamaz.join(SAHIPLIK_DOSYASI).exists());
+
+        let src = include_str!("backend.rs").replace("\r\n", "\n");
+        let g = &src[src.find("pub fn start_and_wait_kimlikli(").expect("kimlikli başlatma yok")..];
+        let (u, h, d) = (
+            g.find("let cocuk_env = install::paket_kimligini_uygula(cocuk_env, paket_kimligi);").expect("kimlik yok"),
+            g.find("let cocuk_env = sahiplik_sirrini_hazirla(install_root, cocuk_env);").expect("başlatmada sahiplik sırrı HAZIRLANMIYOR"),
+            g.find("for (k, v) in &cocuk_env").expect("ortam çocuğa verilmiyor"),
+        );
+        assert!(u < h && h < d, "sır paket kimliğinden önce ya da çocuğa verildikten sonra hazırlanıyor");
     }
 }

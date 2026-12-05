@@ -269,14 +269,17 @@ class HeadlessDBMaintenance:
     def _yedek_acilir_mi(self, yol: Path) -> bool:
         """Yedek dosyası bu kurulumun anahtarıyla AÇILIYOR mu? Hasta yedekleri hasta DB'siyle, yoksa tedavi DB'siyle (iki DB
         aynı birincil anahtarı kullanır) doğrulanır. Doğrulayıcı yoksa AÇILAMAZ sayılır. ASLA istisna atmaz.
-        D2.51: hesap yedekleri de tedavi DB'siyle (aynı birincil anahtar); ayar yedekleri (`.json`) kökü sözlük olan geçerli JSON ise."""
+        D2.51: hesap yedekleri de tedavi DB'siyle (aynı birincil anahtar); ayar yedekleri (`.json`) kökü sözlük olan geçerli JSON ise.
+        ⚠️ GI3 GI2-C.2: doğrulama TAM (`quick_check`). Eskiden yalnız şema okunuyordu (`tam=False`): diskte SONRADAN sayfası bozulan
+        yedek geçerli sayılıp rotasyonda son N yuvasını alıyor (en eski SAĞLAM yedek siliniyordu), en yeniyse tazelikte 24 sa yeni
+        yedeği bastırıyordu (ölçüldü). Kapı: tests/test_GI3_GI2C2_rotasyon_tazelik_bozuk_sayfali_yedek_SAYILMAZ.py"""
         if yol.suffix == ".json":
             from database.yedek_dosyasi import json_yedegi_gecerli_mi
 
             return json_yedegi_gecerli_mi(yol)
         db = self.patient_db if yol.name.startswith("pemf_patients_") and self.patient_db is not None else self.db
         try:
-            return bool(db.yedek_acilir_mi(yol))
+            return bool(db.yedek_acilir_mi(yol, tam=True))
         except Exception:
             logger.warning("Yedek dogrulanamadi: %s", yol, exc_info=True)
             return False

@@ -64,7 +64,8 @@
     // Supabase (publishable/anon — istemci-güvenli). Kendi projene göre değiştir.
     const SUPABASE_URL = "https://wmsxonunkphjeregpvuj.supabase.co";
     const SUPABASE_KEY = "sb_publishable_D2SaRML_PIhRtr3kqlXxaw_1cS75GKT";
-    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { detectSessionInUrl: true, flowType: "implicit" } });
+    // GI3 GB-A5: persistSession:false — kurtarma oturumu kökenin (github.io, ortak) localStorage'ına YAZILMAZ / oradan OKUNMAZ.
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { detectSessionInUrl: true, flowType: "implicit", persistSession: false } });
 
     const msg = document.getElementById("msg");
     const setMsg = (t, ok) => { msg.textContent = t; msg.className = "msg " + (ok ? "ok" : "err"); };
@@ -81,9 +82,14 @@
       return tf("authSayfa.reset.hata.basarisiz");
     }
 
-    // Recovery token'ı URL'den okuyup (detectSessionInUrl) oturum kurulur; sonra updateUser çalışır.
-    let ready = false;
-    sb.auth.onAuthStateChange((event) => { if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") ready = true; });
+    // GI3 GB-A5 (Y292-3, sitedeki `kurtarmaKullanicisi` deseni): kurtarma kanıtı YALNIZ `PASSWORD_RECOVERY` olayındaki kullanıcı kimliği —
+    // düz SIGNED_IN / var olan oturum SAYILMAZ (eskiden kanıt aranmadan updateUser çağrılıyordu → ortak tarayıcıda önceki oturumun
+    // şifresi değiştirilebiliyordu). SIGNED_OUT unutturur.
+    let kurtarmaKimligi = null;
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") kurtarmaKimligi = (session && session.user && session.user.id) || null;
+      else if (event === "SIGNED_OUT") kurtarmaKimligi = null;
+    });
 
     document.getElementById("go").onclick = async () => {
       const pw = document.getElementById("pw").value, pw2 = document.getElementById("pw2").value;
@@ -95,6 +101,10 @@
         return setMsg(tf("authSayfa.reset.hata.kurallar"), false);
       }
       if (pw !== pw2) return setMsg(tf("authSayfa.reset.hata.eslesmiyor"), false);
+      // Gönderim anında oturum HÂLÂ kurtarma bağlantısının kullanıcısı mı? Değilse güncelleme YOK.
+      const { data } = await sb.auth.getSession();
+      const oturumKimligi = data && data.session && data.session.user ? data.session.user.id : null;
+      if (!kurtarmaKimligi || oturumKimligi !== kurtarmaKimligi) return setMsg(tf("authSayfa.reset.hata.sureDolmus"), false);
       setMsg(tf("authSayfa.reset.guncelleniyor"), true);
       const { error } = await sb.auth.updateUser({ password: pw });
       if (error) return setMsg(mapErr(error.message), false);
@@ -105,6 +115,8 @@
         '<p data-i18n="authSayfa.reset.guncellendiAciklama"></p>' +
         '<a class="btn-link" href="pemfvet://" data-i18n="authSayfa.ortak.uygulamayaDon"></a>';
       uygulaDil();
+      // Kurtarma oturumu işini bitirdi: YALNIZ bu oturumdan çık (scope local — uygulamadaki oturumlar düşmez).
+      await sb.auth.signOut({ scope: "local" });
     };
   </script>
 </body>

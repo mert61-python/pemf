@@ -83,3 +83,23 @@ fn KARSIT_KANIT_yapilacak_is_YOKKEN_hata_verilmez() {
     flow::guncellemeyi_geri_al(kok, &flow::GeriAlmaBilgisi::default())
         .expect("bos geri alma bilgisi hata uretti — kapi asiri genis");
 }
+
+/// GI3 GI2-C.3: `_app_roots.json` kayıp / bozuk kurulumda app katmanı YEDEKSİZ açıldı (`app_degisti: true`, `app_yedegi: false`) ve
+/// sağlık kapısı düştü → geri alma HİÇBİR ŞEY yapmadan `Ok` dönüyordu; launcher "eski sürüme dönüldü" diyordu (`rollback_error`
+/// yok → arayüz `rtRollback` notu) — cihaz doğrulanmamış yeni app'te kalıyordu. Geri alma yapamadığını SÖYLER, canlı ağaca dokunmaz.
+#[test]
+fn KRITIK_GI3_GI2C3_yedeksiz_DEGISMIS_app_geri_alma_BASARILI_DEMEZ() {
+    let d = tempfile::tempdir().unwrap();
+    let kok = d.path();
+    let rt = install::runtime_dir(kok);
+    runtime_kur(&rt, "YENI-DOGRULANMAMIS");
+    let b = flow::GeriAlmaBilgisi { app_degisti: true, app_sha: "a".repeat(64), ..Default::default() };
+
+    let hata = flow::guncellemeyi_geri_al(kok, &b)
+        .expect_err("yedeksiz DEĞİŞMİŞ app'te geri alma 'başarılı' döndü — kullanıcıya 'eski sürüme dönüldü' denir (yanlış güvence)");
+
+    let metin = hata.to_string();
+    assert!(metin.contains(&pemf_launcher_core::dil::t("rust.kurulum.appYedegiYok")), "geri alınamadığı söylenmiyor: {metin}");
+    let imza = fs::read_to_string(rt.join("PEMF_Backend").join(exe_adi())).unwrap();
+    assert_eq!(imza, "YENI-DOGRULANMAMIS", "yedek yokken canlı ağaca dokunuldu");
+}

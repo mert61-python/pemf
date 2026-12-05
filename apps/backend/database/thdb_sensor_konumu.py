@@ -9,8 +9,9 @@ girişi (konumsuz dilim). Her giriş bir sonrakine (ya da seans sonuna) kadar ge
 
 VERİ: mevcut tablolara ALTER YOK — AYRI tablo `sensor_konumlari`; mevcut göç düzeneğinde (`_semayi_kur`, tek işlem) idempotent
 `CREATE TABLE IF NOT EXISTS`; şifreli DB'nin kendi bağlantı yolundan. Eski sürüm bu tabloyu tanımaz ve YOK SAYAR. Buluta senkron
-kapsamına ALINMAZ (outbox'a yazılmaz — yerel). Seans silinince kayıtları da silinir (`delete_session` / toplu silme); yedek ve veri
-taşıma DB dosyasının bütünüyle çalıştığı için tabloyu kendiliğinden kapsar (ölçüldü: testler).
+kapsamına ALINMAZ (outbox'a yazılmaz — yerel). Seans silinince kayıtları da silinir (`delete_session` / toplu silme). Günlük DB dosyası
+yedeği tabloyu kendiliğinden kapsar; Ayarlar → Veri taşıma (`export_rows` / `import_rows`) ise TABLO LİSTESİYLE çalışır — GI3 · GI2-C.4'e
+dek bu tablo listede YOKTU ("kendiliğinden kapsar" iddiası yanlıştı); şimdi `_TASINAN_TABLOLAR`'da, seans kimliği yeniden bağlanarak.
 
 `self` uzerinden kullandigi ve ANA SINIFTA kalan uyeler: `_ensure_write_guardrail`, `_get_connection`."""
 

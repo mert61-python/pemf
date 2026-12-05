@@ -426,13 +426,13 @@ def test_bakim_adimi_PATLARSA_saklama_UYGULANMAZ_istisna_SIZMAZ_ERROR_iziyle(app
 
 
 class _DogrulamasiPatlayanHastaDB:
-    """Hasta DB'si yedek doğrulamasında gerçek arıza biçimiyle düşer; sorulan yollar kaydedilir."""
+    """Hasta DB'si yedek doğrulamasında gerçek arıza biçimiyle düşer; sorulan (yol, tam) çiftleri kaydedilir."""
 
     def __init__(self):
         self.sorulan = []
 
-    def yedek_acilir_mi(self, yol):
-        self.sorulan.append(Path(yol))
+    def yedek_acilir_mi(self, yol, tam=False):  # gerçek imza (PatientDatabase.yedek_acilir_mi)
+        self.sorulan.append((Path(yol), tam))
         raise sqlite3.OperationalError("unable to open database file")
 
 
@@ -448,7 +448,7 @@ def test_hasta_yedegi_DOGRULANAMAZSA_ACILAMAZ_sayilir_uyari_TEDAVI_yedegi_tedavi
 
     assert w._yedek_acilir_mi(hasta) is False
     assert w._yedek_acilir_mi(tedavi) is True
-    assert hdb.sorulan == [hasta]
+    assert hdb.sorulan == [(hasta, True)]  # GI3 GI2-C.2: rotasyon / tazelik TAM doğrular
     assert _kayitlar(caplog) == [("WARNING", f"Yedek dogrulanamadi: {hasta}", sqlite3.OperationalError)]
 
 

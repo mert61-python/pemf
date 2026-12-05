@@ -22,7 +22,7 @@
 #
 # Y176 (S-YH.7 = S-4BI.9) YEŞİL-SÜİT DAMGASI — yalnız TAM kipte (kancasız: -PytestOnek YOK, -Hedef 'tests'):
 #   koşu BAŞINDA eski damga silinir (kırmızı / yarıda kesilen koşu eski damgayı bırakmaz), süit GEÇİNCE
-#   `<git-dizini>\pemf-y30-damga.json` yazılır (koşu başındaki HEAD · UTC zaman · kip TAM). `make_manifest.py` yayın
+#   `<git-dizini>\pemf-y30-damga.json` yazılır (koşu başındaki HEAD · izlenen ağaç özeti `agac` (GI3 · GI2-C.1) · UTC zaman · kip TAM). `make_manifest.py` yayın
 #   dizinine (`pemf-app-packages`) yazarken HEAD'i tutan, ≤ 24 sa, TAM damga ister; tek istisna paket / sha değiştirmeyen
 #   ve rollout'u DÜŞÜREN "acil fren" çağrısıdır. Kancalı (denetim / sandbox) koşu damgaya DOKUNMAZ.
 #   Kapı: tests/test_Y176_yesil_suit_damgasi.py
@@ -56,6 +56,18 @@ function Get-Y30Head([string]$Kok) {
   try { $h = (& git -C $Kok rev-parse HEAD 2>$null) } catch { return $null }
   if ($LASTEXITCODE -ne 0 -or -not $h) { return $null }
   return ([string]$h).Trim()
+}
+# GI3 · GI2-C.1: izlenen calisma agaci ozeti = sha256(`git diff HEAD --binary`) - make_manifest._agac_ozeti ile AYNI bayt dizisi
+# (`--output` dosyaya yazar; PowerShell boru hatti baytlari metne cevirirdi). Okunamazsa $null -> damga YAZILMAZ.
+function Get-Y30Agac([string]$Kok) {
+  $tmp = [IO.Path]::GetTempFileName()
+  try {
+    try { & git -C $Kok diff HEAD --binary --no-color --no-ext-diff "--output=$tmp" 2>$null } catch { return $null }
+    if ($LASTEXITCODE -ne 0) { return $null }
+    return (Get-FileHash -Algorithm SHA256 -LiteralPath $tmp).Hash.ToLowerInvariant()
+  } finally {
+    Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+  }
 }
 # `pwsh -File … -PytestOnek "a,-m,pytest"` dizi sözdizimini çözmez, TEK dize verir → virgülden böl.
 if ($PytestOnek.Count -eq 1 -and $PytestOnek[0] -like '*,*') { $PytestOnek = @($PytestOnek[0] -split ',') }
@@ -121,9 +133,11 @@ if (-not $env:PEMF_TAURI_NSIS_DIZINI) {
 # Y176: TAM kipte eski damga koşu BAŞINDA silinir; silinemezse süit KOŞMAZ (bayat damga bir kırmızı koşudan sağ çıkmasın).
 $damgaYolu = $null
 $basHead = $null
+$basAgac = $null
 if ($tamKip) {
   $damgaYolu = Get-Y30DamgaYolu $kok
   $basHead = Get-Y30Head $kok
+  $basAgac = Get-Y30Agac $kok
   if ($damgaYolu -and (Test-Path -LiteralPath $damgaYolu)) {
     Remove-Item -LiteralPath $damgaYolu -Force
     if (Test-Path -LiteralPath $damgaYolu) {
@@ -169,12 +183,15 @@ if ($rc -ne 0) {
 # Y176: yalnız TAM kipte ve süit GEÇTİYSE damga yazılır — koşu başındaki HEAD için (süit sırasında HEAD değiştiyse YAZILMAZ).
 if ($tamKip) {
   $sonHead = Get-Y30Head $kok
-  if (-not $damgaYolu -or -not $basHead) {
-    Write-Host "[YAYIN-ONCESI] UYARI: git dizini / HEAD okunamadi - Y30 damgasi YAZILMADI; make_manifest yayin dizinine YAZMAZ (Y176)."
+  $sonAgac = Get-Y30Agac $kok
+  if (-not $damgaYolu -or -not $basHead -or -not $basAgac) {
+    Write-Host "[YAYIN-ONCESI] UYARI: git dizini / HEAD / calisma agaci okunamadi - Y30 damgasi YAZILMADI; make_manifest yayin dizinine YAZMAZ (Y176)."
   } elseif ($sonHead -ne $basHead) {
     Write-Host "[YAYIN-ONCESI] UYARI: suit sirasinda HEAD degisti ($basHead -> $sonHead) - Y30 damgasi YAZILMADI (Y176)."
+  } elseif ($sonAgac -ne $basAgac) {
+    Write-Host "[YAYIN-ONCESI] UYARI: suit sirasinda izlenen calisma agaci degisti (git diff HEAD) - Y30 damgasi YAZILMADI (GI3 / GI2-C.1)."
   } else {
-    $damga = [ordered]@{ head = $basHead; zaman = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds(); kip = 'TAM'; betik = 'scripts/yayin_oncesi_suit.ps1' }
+    $damga = [ordered]@{ head = $basHead; agac = $basAgac; zaman = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds(); kip = 'TAM'; betik = 'scripts/yayin_oncesi_suit.ps1' }
     $gecici = "$damgaYolu.tmp"
     [IO.File]::WriteAllText($gecici, ($damga | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
     Move-Item -LiteralPath $gecici -Destination $damgaYolu -Force

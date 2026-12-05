@@ -65,8 +65,9 @@ def test_KRITIK_kayan_estop_stm_belirsizken_gizlenmez():
     assert "stmBelirsiz" in kanca and "setKilit(true)" in kanca, (
         "Kalıcılık (bir kez çalışır görüldüyse düğme kalır) kaldırılmış: kancada kilit yok"
     )
-    assert "if (!running && !active && !belirsiz && !teyitsiz) return null;" in src, (
-        "Erken dönüş belirsizlik/teyitsizlik durumunu KAPSAMIYOR → STM koptuğunda düğme yine gizlenir"
+    # GI3 GI2-B.2: erken dönüş modül sürüşünü de kapsar (geliştirici modülü sürerken de görünür) — ölçüt aynı TAM satır, yalnız terim eklendi.
+    assert "if (!running && !active && !belirsiz && !teyitsiz && !modulSuruyor) return null;" in src, (
+        "Erken dönüş belirsizlik/teyitsizlik/modül sürüşü durumunu KAPSAMIYOR → STM koptuğunda ya da modül sürerken düğme gizlenir"
     )
 
 

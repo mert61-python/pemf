@@ -1406,6 +1406,9 @@ export function AiProPanel({
    * kapılar KALDIRILMADI: düğme pasif olsa da (klavye/otomasyon) çağrı gelebilir.
    */
   const baslatKapali = !running && (arastirmaMobilKapali || (arastirmaKipi && !hedefModeli));
+  /** ⚠️ GI3 GB-B5 · D1.82 · Y47 (sahip): ana düğmenin kilidi YALNIZ başlatma yönünde. Çalışırken `busy` (kendi `/ai/pro/stop` isteği
+   *  askıda, ≤ 8 sn) yalnız görünümdür — eskiden `disabled={busy || baslatKapali}` ikinci Durdur basışını yutuyordu (idempotent STOP). */
+  const toggleKilitli = !running && (busy || baslatKapali);
   /** Y142: kedi panelinde sürüş KAPALI (durum ucu söyledi) → başlatma düğmesi yalnız analiz + öneri yapar ve bunu SÖYLER. */
   const kediSurusKapali = !arastirmaKipi && kediSurusAcik === false;
   const baslatKapaliNedeni = arastirmaMobilKapali
@@ -1714,9 +1717,9 @@ export function AiProPanel({
           (busy || baslatKapali) && { opacity: 0.5 },
         ]}
         onPress={running ? stop : start}
-        disabled={busy || baslatKapali}
+        disabled={toggleKilitli}
         accessibilityRole="button"
-        accessibilityState={{ busy, selected: running, disabled: busy || baslatKapali }}
+        accessibilityState={{ busy, selected: running, disabled: toggleKilitli }}
         accessibilityLabel={
           running
             ? t("ai.pro.dugme.durdurEtiket")

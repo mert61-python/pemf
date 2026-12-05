@@ -12,6 +12,7 @@ import contextvars
 import ipaddress
 import logging
 import os
+import re
 import secrets
 import sys
 from pathlib import Path
@@ -358,6 +359,21 @@ def durdurma_komutu_mu(govde: bytes) -> bool:
         return False
 
 
+#: GI3 · GI2-A.1 / GB-A1: cihazın KENDİ ekranının kökenleri (`auth_router._LOOPBACK_ORIGIN_RE` — desktop-session — ile aynı).
+_LOOPBACK_KOKENI = re.compile(r"^https?://(localhost|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|\[::1\])(:\d+)?$", re.IGNORECASE)
+
+
+def capraz_kokenli_mi(headers) -> bool:
+    """Tarayıcı isteği loopback DIŞI bir kökenden mi geliyor (cihazdaki tarayıcıda açılmış LAN / `*.local` / `null` sayfası)?
+
+    Loopback soketi tek başına "cihazın kendisi" DEĞİL: LAN'daki bir sayfa cihazın tarayıcısında `fetch("http://127.0.0.1:…")` atar,
+    varsayılan CORS LAN kökenine yanıt okuma izni verir → genel anahtar / kurtarma kodu / hasta listesi okunurdu (Y329 LAN sınırı
+    aşılırdı). Origin YOKSA (launcher reqwest, yerel istemci, aynı kökenli GET) ya da loopback kökeniyse False — davranış AYNEN.
+    Kapı: tests/test_GI3_A1_capraz_koken_cihaz_ekrani_sayilmaz.py"""
+    o = ((headers.get("origin") if headers is not None else "") or "").strip()
+    return bool(o) and not _LOOPBACK_KOKENI.match(o)
+
+
 def is_loopback_request(client_host, via_proxy: bool = False) -> bool:
     """SIKI loopback denetimi: YALNIZ 127.0.0.1 / ::1 — LAN DEĞİL.
 
@@ -473,7 +489,7 @@ def is_privileged_request(request) -> bool:
         h = request.headers
         via_proxy = bool(h.get("cf-connecting-ip") or h.get("cf-ray") or h.get("x-forwarded-for"))
         host = request.client.host if request.client else ""
-        if is_loopback_request(host, via_proxy):
+        if is_loopback_request(host, via_proxy) and not capraz_kokenli_mi(h):
             return True
         t = _istek_tokeni(request)
         return bool(t) and check_token(t)
@@ -492,7 +508,7 @@ def cihazin_kendisinden_mi(request) -> bool:
         h = request.headers
         via_proxy = bool(h.get("cf-connecting-ip") or h.get("cf-ray") or h.get("x-forwarded-for"))
         host = request.client.host if request.client else ""
-        return is_loopback_request(host, via_proxy)
+        return is_loopback_request(host, via_proxy) and not capraz_kokenli_mi(h)
     except Exception:
         logger.exception("cihaz-kendisi denetimi hatasi → REDDEDILDI (fail-closed)")
         return False

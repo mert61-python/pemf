@@ -608,6 +608,7 @@ async def _auth_middleware(request: Request, call_next):
     try:
         from servers.auth import (
             arayuz_statik_yolu_mu,
+            capraz_kokenli_mi,
             check_token,
             durdurma_komutu_mu,
             is_exempt,
@@ -626,7 +627,8 @@ async def _auth_middleware(request: Request, call_next):
             _h = request.headers
             _via_proxy = bool(_h.get("cf-connecting-ip") or _h.get("cf-ray") or _h.get("x-forwarded-for"))
             _host = request.client.host if request.client else ""
-            if is_loopback_request(_host, _via_proxy):
+            # GI3 · GI2-A.1 / GB-A1: loopback soketi + loopback DIŞI Origin (cihazın tarayıcısında açılmış LAN sayfası) cihaz DEĞİL.
+            if is_loopback_request(_host, _via_proxy) and not capraz_kokenli_mi(_h):
                 exempt = True
             else:
                 lan = lan_istegi_mi(_host, _via_proxy)
@@ -4052,6 +4054,8 @@ async def control_batch_coils(payload: BatchCoilPayload):
             # "başlamadı" (False) döner — STOP'un kuyruğa verilip verilmediği kaybolur. Aynı STOP doğrudan istenir (donanım
             # davranışı AYNI): dönüş STOP teyidi olur → satır "stopped" ("bobin durduruldu"); teyitsizse "invalid" kalır.
             _b_sifir = bool(payload.start) and sifir_hz_durdurma_mi(_bf)
+            # GI2-B.3: kart yanıtı sayacı komuttan ÖNCE (TD6 · K3) — yalnız START; STOP / 0 Hz için None (bekleme yok).
+            _b_taban = _stm_yanit_tabani() if (payload.start and not _b_sifir) else None
             _b_stm_sonuc = state.hardware.update_coil(
                 coil_id,
                 _bf,
@@ -4069,6 +4073,14 @@ async def control_batch_coils(payload: BatchCoilPayload):
             # [4.5]: kosu kaydi + satir durumu update_coil'in donusune bagli (tekil yolla ayni) —
             # reddedilen start batch satirinda "success" gorunmesin, gecmise "kostu" yazilmasin.
             _b_stm_kabul = bool(_b_stm_sonuc)
+            # GI2-B.3 (Y74 · TD6 · K3): kart bu bobinin duty'sini REDDETTİYSE satır tekil uçla AYNI biçimde (`error` + `kartReddetti` +
+            # eylem `mesaj`ı) ve koşu kaydı açılmaz — eskiden "success" dönüp kayda "koştu" yazılıyordu. Yalnız START bekler (≤ 0,5 sn;
+            # ACK erken bitirir); STOP / 0 Hz DURDURMA ASLA beklemez (Ö.4-Y8). Kıskaç YOK (Ö.4-Y9): reddi kart verir, uç yalnız okur.
+            _b_red = ""
+            if payload.start and not _b_sifir and _b_stm_kabul:
+                _b_red = await _stm_baslatma_kart_yaniti(coil_id, _bd, _b_taban)
+                if _b_red:
+                    _b_stm_kabul = False
             # BI-A3 (istem 94): bobin başına 0 Hz = o bobin için DURDURMA (A-05; `update_coil` bobini durdurdu) → koşu kaydı
             # STOP'taki gibi kapanır. Eskiden yalnız gövde 0 Hz'i kapatıyordu → geçmiş / PDF durmuş bobini sürülmüş gösteriyordu.
             if payload.start and not _b_sifir:
@@ -4080,7 +4092,10 @@ async def control_batch_coils(payload: BatchCoilPayload):
             _b_durum = "invalid"
             if _b_stm_kabul:
                 _b_durum = "stopped" if _b_sifir else "success"
-            results.append({"coilId": coil_id, "status": _b_durum, "transport": "stm32"})
+            _b_satir = {"coilId": coil_id, "status": _b_durum, "transport": "stm32"}
+            if _b_red:
+                _b_satir.update(status="error", kartReddetti=True, mesaj=_b_red)
+            results.append(_b_satir)
             continue
         if payload.start:
             # D-3 batch tamamlayıcısı (review, 2026-08-19 akşam): tek-bobin yolu normalize
@@ -5507,6 +5522,10 @@ def _finalize_session_db(db_session_id, started_epoch, coil_ids=None, reason: st
                 elif _sebep.startswith("ai-devralma"):
                     # D2.E06 (YA-2) · sahip kararı Y90: AI seansının DEVRALDIĞI (planlanan süresi dolmadan kapatılan) elle
                     # seans → "Kesintiye Uğradı" (D1.75 ile aynı ilke; "completed" verilmemiş süreyi tamamlanmış gösterirdi).
+                    _durum = "interrupted"
+                elif _sebep.startswith("ai-pro-elle-kesinti"):
+                    # GB-B3 (GI3): `/api/ai/pro/stop` AI seansı YOKKEN süren ELLE seansın bobinlerini durdurdu → o seans da kapanır;
+                    # operatör o seansı durdurmadı, planlanan süre dolmadı → "Kesintiye Uğradı" (ai-devralma / D1.75 ile aynı ilke).
                     _durum = "interrupted"
                 elif _sebep.startswith("kapanis"):
                     # D1.75 (B-1.22): backend seans ortasında KAPANDI (servis durdurma / Ctrl+C) → "Kesintiye Uğradı".

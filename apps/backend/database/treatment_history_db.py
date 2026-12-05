@@ -114,14 +114,19 @@ class TreatmentHistoryDB(
     # kapat) düşer — yavaş ama doğru. 24 × ~2 MB sayfa önbelleği ≈ 48 MB tavan.
     MAX_POOLED_CONNECTIONS = 24
 
-    def __init__(self, app_data_dir):
+    def __init__(self, app_data_dir, salt_okuma: bool = False):
         """
         Veritabanı bağlantısını başlat
 
         Args:
             app_data_dir: Uygulama veri dizini (Path). Veritabanı dosyası bu dizinde oluşturulur.
+            salt_okuma: GI3 GB-C2 — AYRI süreçte yalnız okuyan araç (destek paketi CLI'ı) için. Açılış kurtarması / göç / şema
+                yazımı KOŞMAZ, bağlantı yazamaz (`PRAGMA query_only`), DB yoksa yeni DB KURULMAZ. Eskiden CLI kurucuyla açıyordu:
+                backend AYAKTAYKEN `recover_stale_active_sessions(max_age_hours=0)` SÜREN seansı `ABORTED_DUE_TO_POWER` mühürlüyordu.
         """
-        app_data_dir.mkdir(parents=True, exist_ok=True)
+        self._salt_okuma = salt_okuma
+        if not salt_okuma:
+            app_data_dir.mkdir(parents=True, exist_ok=True)
         self.app_data_dir = app_data_dir
         self.db_path = app_data_dir / "pemf_treatment_history.db"
         from utils.path_utils import goc_engelini_denetle
@@ -145,6 +150,13 @@ class TreatmentHistoryDB(
         self._conn_generation = 0
         self._live_conns = {}
         self._pool_lock = threading.Lock()
+
+        if salt_okuma:
+            if not self.db_path.is_file():
+                raise FileNotFoundError(f"Tedavi DB'si yok (salt okuma: yeni DB kurulmaz): {self.db_path}")
+            with self._get_connection() as conn:  # anahtar / dosya burada doğrulanır; at_rest_encrypted yazılır
+                conn.execute("SELECT count(*) FROM sqlite_master").fetchone()
+            return
 
         # SQLCipher anahtarı yapılandırılmışsa ve mevcut DB düz-metinse → şifreliye MIGRATE et.
         self._migrate_to_encrypted_if_needed()
@@ -412,6 +424,8 @@ class TreatmentHistoryDB(
                         "baglanti WAL'de acik olabilir; zararsiz).",
                         fallback_err,
                     )
+            if getattr(self, "_salt_okuma", False):
+                conn.execute("PRAGMA query_only=ON")  # GI3 GB-C2: salt-okuma örneğinin hiçbir bağlantısı yazamaz
         except BaseException:
             if conn is not None:
                 try:
@@ -732,7 +746,28 @@ class TreatmentHistoryDB(
         "sensor_samples",
         "session_events",
         "ai_analyses",
+        # GI3 · GI2-C.4 = GB-C1: Y308 sensör konumları (seansa bağlı) + Y119 hekimin AI Pro onay / ret gerekçesi — eskiden pakete
+        # girmiyordu (eski cihaz silinince geri dönüşsüz kayıp). Eski paket bu anahtarları taşımaz → boş geçilir; 1.9.53 bilmediği
+        # anahtarı yok sayar. Kapı: tests/test_GI3_C4_veri_tasima_YENI_tablolari_tasir.py
+        "sensor_konumlari",
+        "ai_pro_kararlari",
     )
+
+    #: GI3 · S-GI2.2 (a): REPLACE_ALL bu tabloları SİLMEZ — Y131 kritik olay deseni: yedekten SONRA verilen hekim kararı kaybolmaz.
+    _REPLACE_ALL_KORUNAN = ("ai_pro_kararlari",)
+
+    #: Doğal UNIQUE anahtarı olmayan tablo: hedefte bu kolonları AYNI satır varsa yedekteki ÇİFTLENMEZ. Gerekçe metni anahtar DEĞİL —
+    #: KVKK maskesiyle (`thdb_pii`) değişmiş satır, yedekteki maskesiz kopyasıyla yeniden eklenmesin.
+    _ICERIK_ANAHTARI = {"ai_pro_kararlari": ("created_at", "proposal_id", "karar", "operator_email", "patient_uuid")}
+
+    #: Tedavi DB'sinde olup TAŞINMAYAN tablolar — gerekçesiyle. Kapı: şemadaki her tablo ya taşınan ya da burada (yeni tablo sessizce
+    #: dışarıda kalamaz).
+    _TASINMAYAN_TABLOLAR = {
+        "schema_migrations": "şema sürüm kaydı — hedef cihaz kendi göçlerini uygular; taşınırsa göç durumu bozulur",
+        "system_settings": "cihaza özgü ayar / göç işaretleri — başka cihaza geçerse göçler atlanır ya da yinelenir",
+        "outbox_messages": "bulut senkron kuyruğu (A-15 uykuda) — cihaza özgü teslim durumu; taşınırsa iletiler yeniden gönderilir",
+        "audit_events": "cihazın kendi değişmez denetim izi (zincirli) — başka cihaza kopyalanırsa zincir ve kaynak karışır",
+    }
 
     #: Tablo -> hedefte AYNI kaydı bulmaya yarayan UNIQUE doğal anahtar. Mükerrer bir satırda
     #: (aynı hasta / aynı olay) INSERT patlar; bu anahtarla mevcut kaydın id'si bulunup eşlemeye
@@ -747,6 +782,7 @@ class TreatmentHistoryDB(
         ("sensor_samples", "session_id"): "treatment_sessions",
         ("session_events", "session_id"): "treatment_sessions",
         ("sensor_run_summary", "coil_run_id"): "session_coil_runs",
+        ("sensor_konumlari", "session_id"): "treatment_sessions",  # GI3 · GI2-C.4
     }
 
     @staticmethod
@@ -824,6 +860,22 @@ def get_treatment_db(app_data_dir):
                 except Exception:
                     logging.getLogger(__name__).warning("eski tedavi DB ornegi kapatilamadi", exc_info=True)
     return _treatment_db_instance
+
+
+def salt_okuma_ornegi_kur(app_data_dir):
+    """GI3 GB-C2: AYRI süreçte yalnız okuyan araç (destek paketi CLI'ı) bu sürecin tekil örneğini SALT OKUMA kurar — sonraki
+    `get_treatment_db` (aynı yol) yazan kurucuyu (açılış kurtarması) HİÇ çağırmaz. Açılamazsa (DB yok / anahtar açmadı) açılış kilidi
+    kurulur: `get_treatment_db` hemen `RuntimeError` verir, yazan kurucuya DÜŞÜLMEZ; None döner."""
+    global _treatment_db_instance
+    try:
+        orn = TreatmentHistoryDB(Path(app_data_dir), salt_okuma=True)
+    except Exception as exc:
+        logging.getLogger(__name__).warning("Tedavi DB'si salt okuma acilamadi: %s", exc)
+        acilis_hatasini_kilitle(app_data_dir, exc)
+        return None
+    with _treatment_db_lock:
+        _treatment_db_instance = orn
+    return orn
 
 
 def acilista_acilamayani_yeniden_ac(app_data_dir):

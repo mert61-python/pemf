@@ -35,6 +35,14 @@ export function isPrivateHost(host: string): boolean {
   return false;
 }
 
+/** GI3 GB-A4: adresin YETKİ kısmında (şema sonrası, ilk `/ ? #`'ye kadar) kullanıcı bilgisi (`kullanıcı:parola@`) var mı?
+ *  `http://192.168.1.5:1@evil.example:8000`'in GERÇEK host'u `evil.example` — host'u ilk `:`'ye kadar okuyan denetimler onu "özel ağ"
+ *  sanıyordu. Uygulamanın hiçbir meşru adresi kullanıcı bilgisi taşımaz → böyle adres REDDEDİLİR. Yol / sorgu içindeki `@` sayılmaz. */
+export function kullaniciBilgisiVar(adres: string): boolean {
+  const yetki = String(adres || "").replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").split(/[/?#]/)[0];
+  return yetki.includes("@");
+}
+
 /** Bu tabana DÜZ HTTP ile istek atmak güvenli mi?
  *
  *  Android manifest'inde uygulama GENELİNDE `usesCleartextTraffic="true"`. Bunu manifest'ten
@@ -46,6 +54,7 @@ export function isPrivateHost(host: string): boolean {
  *  zorunludur. Böylece bozuk/zehirli bir keşif kaydı cihaz token'ını ve hasta telemetrisini
  *  şifresiz olarak public bir host'a taşıyamaz. */
 export function isCleartextAllowed(baseUrl: string): boolean {
+  if (kullaniciBilgisiVar(baseUrl)) return false;
   const m = String(baseUrl || "").match(/^(https?):\/\/([^/:]+)/i);
   if (!m) return false;
   if (m[1].toLowerCase() === "https") return true;

@@ -41,6 +41,10 @@ from pydantic import BaseModel
 
 _SAHTE_TOKEN = "kapi-sahte-basit-post-tokeni"
 _KOTU = {"Origin": "http://kotu.example"}
+#: GI3 · GI2-A.1: loopback DIŞI köken (cihazın tarayıcısında açılmış LAN / internet sayfası) loopback soketinden gelse de cihaz
+#: SAYILMAZ → korunan uçlar kimlik katmanında 401. Uçların KENDİ basit-POST sınıfı, kalan tek ortam yetkisiyle — cihazdaki YEREL
+#: kökenli sayfa (başka bir yerel uygulama) — ölçülür; `_KOTU` her kolda ayrıca 401 ile ölçülür.
+_YEREL_SAYFA = {"Origin": "http://localhost:3000"}
 _LAN = ("192.168.1.50", 50123)
 _LOOPBACK = ("127.0.0.1", 50124)
 
@@ -731,8 +735,8 @@ def _istemci(o, adres=_LOOPBACK):
     return TestClient(o.api.app, client=adres)
 
 
-def _duz_metin(c, yol, govde=b""):
-    return c.post(yol, headers={**_KOTU, "Content-Type": "text/plain"}, content=govde)
+def _duz_metin(c, yol, govde=b"", koken=_KOTU):
+    return c.post(yol, headers={**koken, "Content-Type": "text/plain"}, content=govde)
 
 
 def _fastapi_dogrulama_reddi(r) -> bool:
@@ -764,17 +768,20 @@ def test_KRITIK_dinamik_a_JSON_zorunlu_uclar_basit_POSTu_REDDEDER(ortam, yol, ge
 
     dil_once = ceviri.cihaz_dili_ayarli_mi()
     c = _istemci(ortam)
+    assert _duz_metin(c, yol, json.dumps(gecerli_json_karsit).encode()).status_code == 401, (
+        "GI3-A1: çapraz köken kimliksiz"
+    )
     yanitlar = {
-        "text/plain gövdesiz": _duz_metin(c, yol),
-        "text/plain {}": _duz_metin(c, yol, b"{}"),
-        "text/plain JSON": _duz_metin(c, yol, json.dumps(gecerli_json_karsit).encode()),
-        "içerik türsüz Blob JSON": c.post(yol, headers=_KOTU, content=json.dumps(gecerli_json_karsit).encode()),
-        "form": c.post(yol, headers=_KOTU, data={"dil": "tr"}),
+        "text/plain gövdesiz": _duz_metin(c, yol, koken=_YEREL_SAYFA),
+        "text/plain {}": _duz_metin(c, yol, b"{}", koken=_YEREL_SAYFA),
+        "text/plain JSON": _duz_metin(c, yol, json.dumps(gecerli_json_karsit).encode(), koken=_YEREL_SAYFA),
+        "içerik türsüz Blob JSON": c.post(yol, headers=_YEREL_SAYFA, content=json.dumps(gecerli_json_karsit).encode()),
+        "form": c.post(yol, headers=_YEREL_SAYFA, data={"dil": "tr"}),
     }
     kabul = {ad: r.status_code for ad, r in yanitlar.items() if not _fastapi_dogrulama_reddi(r)}
     assert not kabul, f"{yol}: (a) sınıfı uç basit POST'u FastAPI doğrulamasında REDDETMEDİ: {kabul}"
     # KARŞIT: aynı uç gerçek JSON'la handler'a ULAŞIR (422 içerik türünden; handler'ın kendi 400'ü, durum değişmez)
-    karsit = c.post(yol, json=gecerli_json_karsit, headers=_KOTU)
+    karsit = c.post(yol, json=gecerli_json_karsit, headers=_YEREL_SAYFA)
     assert karsit.status_code == 400 and not _fastapi_dogrulama_reddi(karsit), (
         f"aparat: {yol} JSON'la handler'a ulaşmadı ({karsit.status_code} {karsit.text[:120]})"
     )
@@ -809,7 +816,8 @@ def test_KRITIK_dinamik_b_GOVDESIZ_ICERIK_TURU_KAPILI_uc_basit_POSTu_REDDEDER_bi
         eski = list(api._live_state["notifications"])
         api._live_state["notifications"].append({"message": "kapi-sahte-guvenlik-bildirimi", "type": "error"})
     try:
-        r = _duz_metin(_istemci(ortam), "/api/notifications/clear", b"{}")
+        capraz = _duz_metin(_istemci(ortam), "/api/notifications/clear", b"{}")
+        r = _duz_metin(_istemci(ortam), "/api/notifications/clear", b"{}", koken=_YEREL_SAYFA)
         with api._live_state_lock:
             kalan = list(api._live_state["notifications"])
     finally:
@@ -817,7 +825,8 @@ def test_KRITIK_dinamik_b_GOVDESIZ_ICERIK_TURU_KAPILI_uc_basit_POSTu_REDDEDER_bi
             api._live_state["notifications"][:] = eski
     # 22-SON kapanış: süitte önceki dosyaların bildirimleri listede durabilir → ölçüt "eski + sahte AYNEN kaldı" (sayı 1 değil).
     assert (
-        r.status_code == 415
+        capraz.status_code == 401
+        and r.status_code == 415
         and kalan[: len(eski)] == eski
         and [b.get("message") for b in kalan[len(eski) :]] == ["kapi-sahte-guvenlik-bildirimi"]
     ), f"çapraz kökenli basit POST güvenlik bildirimlerini SİLMEMELİ (Y204) — {r.status_code}, kalan {kalan}"
@@ -849,7 +858,9 @@ def test_dinamik_d_HAM_uclar_icerik_turune_BAKMADAN_yurutur(ortam, monkeypatch):
     from utils import secrets_manager
 
     c = _istemci(ortam)
-    r = _duz_metin(c, "/api/client/error", json.dumps({"message": "kapi-kotu-sayfa-izi"}).encode())
+    capraz = _duz_metin(c, "/api/client/error", json.dumps({"message": "kapi-capraz-izi"}).encode())
+    assert capraz.status_code == 401, f"GI3-A1: çapraz kökenli sayfa kimliksiz günlüğe yazdı ({capraz.status_code})"
+    r = _duz_metin(c, "/api/client/error", json.dumps({"message": "kapi-kotu-sayfa-izi"}).encode(), koken=_YEREL_SAYFA)
     yol = ortam.api._app_data_dir() / "client_errors.jsonl"
     icerik = yol.read_text(encoding="utf-8") if yol.exists() else ""
     assert r.status_code == 200 and "kapi-kotu-sayfa-izi" in icerik, (
@@ -874,14 +885,17 @@ def test_KRITIK_dinamik_d_icerik_turu_ve_KOKEN_kapili_uclar_basit_POSTu_REDDEDER
     from utils import estop_mandali as m
 
     m.mandalla("manual")
-    r = _duz_metin(_istemci(ortam), "/api/hardware/estop_mandali/sifirla", b'{"onay": true}')
+    capraz = _duz_metin(_istemci(ortam), "/api/hardware/estop_mandali/sifirla", b'{"onay": true}')
+    assert capraz.status_code == 401 and m.mandalli_mi(), f"GI3-A1: çapraz kökenli Sıfırla {capraz.status_code}"
+    r = _duz_metin(_istemci(ortam), "/api/hardware/estop_mandali/sifirla", b'{"onay": true}', koken=_YEREL_SAYFA)
     kalkti = not m.mandalli_mi()
     assert r.status_code == 415 and not kalkti, (
         f"Sıfırla çapraz kökenli düz metin basit POST'u REDDETMEDİ ({r.status_code}, mandal kalktı={kalkti}) — i3-F-6"
     )
     once = dict(auth_router._desktop_session)
     r = _duz_metin(_istemci(ortam, _LOOPBACK), "/api/auth/desktop-session", b'{"access_token": "kapi-sahte-oturum"}')
-    assert r.status_code == 403 and dict(auth_router._desktop_session) == once, (
+    # GI3 · GI2-A.1: çapraz köken artık kimlik katmanında (401) durur; ucun KENDİ Origin kapısı (403) test_desktop_session'da ölçülür.
+    assert r.status_code in (401, 403) and dict(auth_router._desktop_session) == once, (
         f"desktop-session çapraz kökenli basit POST'u REDDETMEDİ ({r.status_code}) — envanter gerekçesi (Origin) geçersiz"
     )
     _statik_tutarli("POST /api/hardware/estop_mandali/sifirla", "d_HAM_ICERIK_TURU_KAPILI")

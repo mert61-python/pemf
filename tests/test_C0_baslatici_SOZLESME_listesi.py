@@ -74,8 +74,20 @@ def test_KRITIK_rust_kaynagi_DEGISIRSE_ya_da_YALNIZ_YORUMDA_kalirsa_KIRMIZI(pyt,
     ]
 
 
+#: Y433 (sahip 2026-12-05, "hepsi 2.4.0'a" — GB-A3 DAHİL): GI3'ün başlatıcı düzeltmeleri. Kurucu dondurması YALNIZ bu dosyalar için
+#: kalktı → 2.4.0 başlatıcısı / kurucusu bunlarla YENİDEN üretilir. Liste DAR: başka her başlatıcı ürün dosyası hâlâ KIRMIZI.
+_Y433_GI3_BASLATICI = {
+    "launcher/core/src/install.rs",  # GB-A2 (yalnız yorum) + GB-A3 ENV_SAHIPLIK_SIRRI
+    "launcher/core/src/backend.rs",  # GB-A3 sahiplenme / jeton devri SIRLA
+    "launcher/core/src/extract.rs",  # GB-A3 backend.sahiplik profil paketi yasak listesinde
+    "launcher/app/windows/hooks.nsi",  # GB-A3 backend.sahiplik kaldırmada silinir
+    "launcher/core/src/flow.rs",  # GI2-C.3 yedeksiz değişmiş app'te geri alma "dönüldü" demez
+}
+
+
 def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
-    """Bu dalda launcher altında değişen tek dosya Rust TEST dosyası olmalı (ikili + kurucu değişmez — 2.4.0 kurucusu donduruldu)."""
+    """Bu dalda launcher altında değişen dosyalar Rust TEST dosyaları ya da Y433 dar listesi olmalı (2.4.0 kurucusu donduruldu;
+    Y433 ile yalnız GI3 düzeltme dosyaları için kalktı)."""
     r = subprocess.run(
         ["git", "diff", "--name-only", "yayin/1.9.54...HEAD", "--", "launcher"],
         cwd=KOK,
@@ -86,7 +98,8 @@ def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
     if r.returncode != 0:
         pytest.skip(f"yayin/1.9.54 referansı yok (klon / CI): {r.stderr.strip()[:120]}")
     degisen = [s for s in r.stdout.splitlines() if s]
-    assert all(s.startswith("launcher/core/tests/") for s in degisen), f"başlatıcı ÜRÜN kodu değişti: {degisen}"
+    disarida = [s for s in degisen if not s.startswith("launcher/core/tests/") and s not in _Y433_GI3_BASLATICI]
+    assert not disarida, f"başlatıcı ÜRÜN kodu Y433 listesi DIŞINDA değişti: {disarida}"
 
 
 def test_rust_yorum_soyucu_tam_satir_yorumlari_atar(pyt):

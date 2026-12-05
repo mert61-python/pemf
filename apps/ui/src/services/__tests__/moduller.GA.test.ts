@@ -73,6 +73,13 @@ describe("GA modül istemcisi", () => {
     expect(k("etkinModulYok")).toBe(i18n.t("kontrol.modul.hata.etkinModulYok"));
     expect(k("baglanamadi", "kartBulunamadi")).toBe(i18n.t("kontrol.modul.hata.baglanamadi", { neden: "kartBulunamadi" }));
     expect(k("surucuOldu")).toBe(i18n.t("kontrol.modul.hata.surucuOldu"));
+    // GI3 · GI2-A.3: ACİL DURDUR mandalı kuruluyken modül başlatma 409 — eylem söyleyen metin (Sıfırla), genel "bağlantı" metnine DÜŞMEZ.
+    expect(k("acilDurdurMandali")).toBe(i18n.t("kontrol.modul.hata.acilDurdurMandali"));
+    expect(k("acilDurdurMandali")).not.toBe(i18n.t("kontrol.modul.hata.baglanti"));
+    expect(k("acilDurdurMandali")).not.toBe("kontrol.modul.hata.acilDurdurMandali"); // anahtar katalogda
+    expect(k("baslatmaIptal")).toBe(i18n.t("kontrol.modul.hata.baslatmaIptal"));
+    expect(k("baslatmaIptal")).not.toBe(i18n.t("kontrol.modul.hata.acilDurdurMandali"));
+    expect(k("baslatmaIptal")).not.toBe("kontrol.modul.hata.baslatmaIptal");
     expect(k("surucuYanitsiz")).toBe(i18n.t("kontrol.modul.hata.surucuYanitsiz"));
     expect(k("surucuHatasi", "ayarYok")).toBe(i18n.t("kontrol.modul.hata.surucuHatasi", { neden: "ayarYok" }));
     expect(k("ayarSinirDisi")).toBe(i18n.t("kontrol.modul.hata.ayarSinirDisi", { alan: "frekans_hz" }));

@@ -14,6 +14,7 @@ gerçek pytest ile (geçici `tests/`) TAM kipte koşar.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -92,8 +93,27 @@ def _damga_yolu(d: Path) -> Path:
     return Path(_git(d, "rev-parse", "--absolute-git-dir")) / "pemf-y30-damga.json"
 
 
+def _agac(d: Path) -> str:
+    """GI3 · GI2-C.1: damganın `agac` alanı = sha256(`git diff HEAD --binary`) — make_manifest'ten BAĞIMSIZ hesap."""
+    r = subprocess.run(
+        [GIT, "-C", str(d), "diff", "HEAD", "--binary", "--no-color", "--no-ext-diff"],
+        capture_output=True,
+        timeout=60,
+        env=_ortam(),
+    )
+    assert r.returncode == 0, r.stderr[-300:]
+    return hashlib.sha256(r.stdout).hexdigest()
+
+
 def _damga_yaz(d: Path, **ek) -> Path:
-    veri = {"head": _head(d), "zaman": int(time.time()), "kip": "TAM", "betik": "scripts/yayin_oncesi_suit.ps1", **ek}
+    veri = {
+        "head": _head(d),
+        "agac": _agac(d),
+        "zaman": int(time.time()),
+        "kip": "TAM",
+        "betik": "scripts/yayin_oncesi_suit.ps1",
+        **ek,
+    }
     y = _damga_yolu(d)
     y.write_text(json.dumps(veri), encoding="utf-8")
     return y

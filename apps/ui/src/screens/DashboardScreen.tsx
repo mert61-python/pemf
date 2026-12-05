@@ -11,7 +11,7 @@ import { StatusPill } from "@/components/ui/StatusPill";
 import { NotificationCenter } from "@/components/ui/NotificationCenter";
 import { SystemInfoPanel } from "@/components/domain/SystemInfoPanel";
 import { GatewayStatusPanel } from "@/components/domain/GatewayStatusPanel";
-import { colors, spacing, typography, rf, rs, layoutMax, radius } from "@/theme/tokens";
+import { colors, spacing, typography, rf, rs, layoutMax, radius, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useSessionControl } from "@/hooks/useSessionControl";
 import { espEtkinMi, gorunurBobinler } from "@/services/bobinGorunurlugu";
@@ -136,31 +136,37 @@ export function DashboardScreen() {
                 : t("ana.sistemHazir")}
           </Text>
           {hardwareRunning ? (
-            <>
-              <Text style={styles.body}>
-                {at.isActive
-                  ? t("ana.calisanBobinKalan", { count: runningCount, kalan: at.remainingMin })
-                  : t("ana.calisanBobinDisi", { count: runningCount })}
-              </Text>
-              {/* F-1 a11y: ekran-okuyucu için rol+etiket+ipucu (WCAG 4.1.2). Çift-tık koruması BİLEREK YOK —
-                  acil-durdurma her dokunuşta anında ateşlenmeli (panik çift-dokunuş yutulmamalı). */}
-              <TouchableOpacity
-                style={styles.emergencyBtn}
-                onPress={emergencyStop}
-                accessibilityRole="button"
-                accessibilityLabel={kritikMetin("guvenlik.acilDurdur.erisimEtiketi")}
-                accessibilityHint={kritikMetin("guvenlik.acilDurdur.erisimIpucu")}
-              >
-                <Text style={styles.emergencyBtnText}>{kritikMetin("guvenlik.acilDurdur.dugme")}</Text>
-              </TouchableOpacity>
-              {/* D1.E02 · A-51: düğme ÇİZİLDİĞİ sürece kayan ACİL DURDUR gizlenir (aynı koşulun içinde). */}
-              <KendiDurdurmaIsareti />
-            </>
+            <Text style={styles.body}>
+              {at.isActive
+                ? t("ana.calisanBobinKalan", { count: runningCount, kalan: at.remainingMin })
+                : t("ana.calisanBobinDisi", { count: runningCount })}
+            </Text>
           ) : (
             <Text style={styles.body}>{t("ana.kontrolPanelinden")}</Text>
           )}
         </Card>
       </View>
+
+      {/* GI3 GB-B4 · Y330 deseni: ACİL DURDUR aşağı kaydırırken görünür alanda KALIR (yapışkan, web). Eskiden "Aktif Seans" kartının
+          İÇİNDEYDİ: yapışkan stil yoktu, olsa da sticky kartın kutusundan çıkamazdı → bobin ızgarasına inince ekranda durdurma kalmıyordu
+          (kayan düğme A-51 ile gizli). Artık ekran kabının DOĞRUDAN çocuğu (yeni düğme YOK; aynı koşul, aynı `emergencyStop`). */}
+      {hardwareRunning ? (
+        <>
+          {/* F-1 a11y: ekran-okuyucu için rol+etiket+ipucu (WCAG 4.1.2). Çift-tık koruması BİLEREK YOK —
+              acil-durdurma her dokunuşta anında ateşlenmeli (panik çift-dokunuş yutulmamalı). */}
+          <TouchableOpacity
+            style={[styles.emergencyBtn, YAPISKAN_ACIL_DURDUR]}
+            onPress={emergencyStop}
+            accessibilityRole="button"
+            accessibilityLabel={kritikMetin("guvenlik.acilDurdur.erisimEtiketi")}
+            accessibilityHint={kritikMetin("guvenlik.acilDurdur.erisimIpucu")}
+          >
+            <Text style={styles.emergencyBtnText}>{kritikMetin("guvenlik.acilDurdur.dugme")}</Text>
+          </TouchableOpacity>
+          {/* D1.E02 · A-51: düğme ÇİZİLDİĞİ sürece kayan ACİL DURDUR gizlenir (aynı koşulun içinde). */}
+          <KendiDurdurmaIsareti />
+        </>
+      ) : null}
 
       {/* Coil grid */}
       <View style={styles.sectionHeader}>

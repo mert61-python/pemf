@@ -5,14 +5,18 @@
 `scripts/ci_sozlesmesi.json` → `gerekli_isler` (TEK liste; CT3 dal koruması da bunu kullanır). Uç commit'in check-run'ları
 `gh api repos/<depo>/commits/<sha>/check-runs` ile okunur; her ad için EN SON check-run (yeniden koşu yeni kayıt açar) değerlendirilir:
   · gerekli iş hiç koşmadı / sürüyor / başarısız → DUR (iş adı + bağlantı)
-  · yol süzgeçli iş (`kosulluysa_gerekli`) koştuysa yeşil olmalı; koşmadıysa engel değil
+  · yol süzgeçli iş (`kosulluysa_gerekli`) uçta koştuysa yeşil olmalı. GI3 · GB-C3: koşmadıysa "alan değişmedi" VARSAYILMAZ (önceki
+    commit'te kırmızı kalan jest / vitest yayına geçiyordu) — daldaki SON tamamlanmış koşu sorulur (`--dal`, varsayılan geçerli dal):
+    yok / yeşil değil / ondan sonra alanı (`yollar`, `git diff`) değişmiş → DUR (uçta workflow_dispatch); yeşil + alan aynı → geçer.
+    git / gh hatası fail-closed (çıkış 2).
   · gece tam koşusunun (cron) son sonucu kırmızıysa UYARI (yayın commit'ine durum yazmaz — gerekli DEĞİL)
   · CY2 c3 (Y353-8, sahip 30-11): gece iş akışı varsayılan dalda KAYITLI DEĞİLSE (GitHub 404) de UYARI — yayın DURMAZ. 404
     gevşemesi YALNIZ gece sorgusu içindir; check-run sorgusunun 404'ü ve gecenin 404 DIŞI hataları fail-closed kalır.
     Gece uyarıları TR + EN (yayın betiklerinin çıktısı).
 ÇIKIŞ: 0 = yeşil · 1 = DUR · 2 = durum OKUNAMADI (gh yok / oturum yok / ağ) — fail-closed, yayın yine DURUR.
 Kullanım: python scripts/ci_durum.py [--sha <commit>] [--depo <sahip/ad>]   (yayın betikleri: scripts/yayin_ci_kapisi.ps1)
-Testler için: --checks-json / --gece-json (gh yanıtının yerine dosya).
+Testler için: --checks-json / --gece-json / --onceki-json (gh yanıtının yerine dosya; --checks-json verilince ağa ÇIKILMAZ —
+--onceki-json yoksa uçta koşmayan yol süzgeçli iş için "son koşu yok" sayılır → DUR).
 """
 
 from __future__ import annotations
@@ -22,6 +26,7 @@ import json
 import shutil
 import subprocess
 import sys
+import urllib.parse
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
@@ -82,6 +87,35 @@ def gece_son_kosu(depo: str, dosya: str) -> dict | None:
     return json.loads(s) if s and s != "null" else None
 
 
+def is_akisi_son_kosu(depo: str, dosya: str, dal: str | None) -> dict | None:
+    """GI3 · GB-C3: iş akışının (daldaki) SON tamamlanmış koşusu → {conclusion, html_url, head_sha} ya da None (hiç yok)."""
+    dal_q = f"branch={urllib.parse.quote(dal, safe='')}&" if dal else ""
+    s = _gh(
+        [
+            "api",
+            f"repos/{depo}/actions/workflows/{dosya}/runs?{dal_q}per_page=1&status=completed",
+            "--jq",
+            ".workflow_runs[0] | {conclusion, html_url, head_sha}",
+        ]
+    ).strip()
+    return json.loads(s) if s and s != "null" else None
+
+
+def alan_degisti(onceki_sha: str, sha: str, yollar: list[str]) -> bool:
+    """`onceki_sha`..`sha` arasında iş akışının süzgeç yollarından biri değişti mi (git; hata → RuntimeError, fail-closed)."""
+    r = subprocess.run(
+        ["git", "diff", "--name-only", onceki_sha, sha, "--", *[f":(glob){y}" for y in yollar]],
+        cwd=KOK,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if r.returncode != 0:
+        raise RuntimeError(f"git diff düştü (çıkış {r.returncode}): {(r.stderr or '').strip()[:200]}")
+    return bool(r.stdout.strip())
+
+
 def en_sonlar(kosular: list[dict]) -> dict[str, dict]:
     """ad → en son check-run (en büyük kimlik; yeniden koşu yeni kimlik alır)."""
     son: dict[str, dict] = {}
@@ -92,8 +126,11 @@ def en_sonlar(kosular: list[dict]) -> dict[str, dict]:
     return son
 
 
-def degerlendir(sozlesme: dict, kosular: list[dict], gece: dict | None) -> tuple[list[str], list[str], list[str]]:
-    """→ (dur_nedenleri, uyarilar, yesiller)."""
+def degerlendir(
+    sozlesme: dict, kosular: list[dict], gece: dict | None, onceki: dict | None = None
+) -> tuple[list[str], list[str], list[str]]:
+    """→ (dur_nedenleri, uyarilar, yesiller). `onceki`: uçta koşmayan yol süzgeçli iş adı → daldaki son koşusu
+    {conclusion, html_url, head_sha, alan_degisti} (yoksa anahtar yok → "son koşu yok" → DUR)."""
     son = en_sonlar(kosular)
     dur, uyari, yesil = [], [], []
     for g in sozlesme["gerekli_isler"]:
@@ -110,10 +147,25 @@ def degerlendir(sozlesme: dict, kosular: list[dict], gece: dict | None) -> tuple
     for g in sozlesme.get("kosulluysa_gerekli", []):
         k = son.get(g["ad"])
         if k is None:
-            uyari.append(
-                f"'{g['ad']}' bu commit'te koşmadı (yol süzgeci — alan değişmedi) / "
-                f"WARNING: '{g['ad']}' did not run for this commit (path filter — area unchanged)"
-            )
+            o = (onceki or {}).get(g["ad"])
+            if o is None:
+                dur.append(
+                    f"'{g['ad']}' uç commit'te KOŞMADI ve dalda tamamlanmış koşusu YOK — iş akışını uçta elle başlatın "
+                    f"(workflow_dispatch) / '{g['ad']}' did not run on the tip and has no completed run on the branch — "
+                    "start it manually (workflow_dispatch)"
+                )
+            elif o.get("alan_degisti"):
+                dur.append(
+                    f"'{g['ad']}' son koşusundan ({str(o.get('head_sha', ''))[:12]}) SONRA alanı değişti, yeni koşu bitmedi — "
+                    f"bekleyin ya da uçta workflow_dispatch / its area changed after the last run; wait or dispatch it on the tip"
+                )
+            elif o.get("conclusion") not in YESIL:
+                dur.append(
+                    f"'{g['ad']}' uç commit'te koşmadı; alanı aynı olan SON koşusu YEŞİL DEĞİL ({o.get('conclusion')}) — "
+                    f"{o.get('html_url', '')} / its last run (same area) is not green"
+                )
+            else:
+                yesil.append(f"{g['ad']} (son koşu {str(o.get('head_sha', ''))[:12]} — alan o koşudan beri aynı)")
         elif k.get("status") != "completed":
             dur.append(f"iş SÜRÜYOR: '{g['ad']}' — bitmesini bekleyin: {k.get('html_url', '')}")
         elif k.get("conclusion") not in YESIL:
@@ -149,6 +201,21 @@ def _git(*a: str) -> str:
     return subprocess.run(["git", *a], cwd=KOK, capture_output=True, text=True, encoding="utf-8").stdout.strip()
 
 
+def _onceki_kosular(sozlesme: dict, kosular: list[dict], depo: str, sha: str, dal: str | None) -> dict:
+    """GI3 · GB-C3: uçta koşmayan her yol süzgeçli iş için daldaki son koşu + o koşudan beri alanı değişti mi."""
+    son = en_sonlar(kosular)
+    eksik = [g for g in sozlesme.get("kosulluysa_gerekli", []) if g["ad"] not in son]
+    if eksik and not dal:
+        dal = _git("rev-parse", "--abbrev-ref", "HEAD")
+    dal = None if dal in (None, "", "HEAD") else dal
+    onceki: dict = {}
+    for g in eksik:
+        o = is_akisi_son_kosu(depo, g["dosya"], dal)
+        if o is not None:
+            onceki[g["ad"]] = {**o, "alan_degisti": alan_degisti(str(o.get("head_sha") or ""), sha, g["yollar"])}
+    return onceki
+
+
 def main(argv: list[str] | None = None) -> int:
     _konsol_utf8()
     ap = argparse.ArgumentParser(description="Yayın CI kapısı — uç commit'in gerekli CI işleri yeşil mi?")
@@ -157,6 +224,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sozlesme", type=Path, default=SOZLESME)
     ap.add_argument("--checks-json", type=Path, help="test: gh check-runs yanıtı yerine (JSON satırları ya da liste)")
     ap.add_argument("--gece-json", type=Path, help="test: gece son koşu yanıtı yerine ('null' = hiç yok)")
+    ap.add_argument(
+        "--dal", help="yol süzgeçli işlerin son koşusu bu dalda aranır (varsayılan: geçerli dal; ayrık HEAD → dalsız)"
+    )
+    ap.add_argument("--onceki-json", type=Path, help="test: iş adı → {conclusion, html_url, head_sha, alan_degisti}")
     a = ap.parse_args(argv)
     sozlesme = sozlesme_oku(a.sozlesme)
     depo = a.depo or sozlesme["depo"]
@@ -175,10 +246,16 @@ def main(argv: list[str] | None = None) -> int:
             gece = None if g in ("", "null") else json.loads(g)
         else:
             gece = gece_son_kosu(depo, sozlesme["gece"]["dosya"])
+        if a.onceki_json:
+            onceki = json.loads(a.onceki_json.read_text(encoding="utf-8"))
+        elif a.checks_json:
+            onceki = {}  # test kipi: ağa çıkılmaz → uçta koşmayan yol süzgeçli iş "son koşu yok" (DUR)
+        else:
+            onceki = _onceki_kosular(sozlesme, kosular, depo, sha, a.dal)
     except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired) as e:
         print(f"!!! CI durumu OKUNAMADI: {e} — yayın DURDU (fail-closed)")
         return 2
-    dur, uyari, yesil = degerlendir(sozlesme, kosular, gece)
+    dur, uyari, yesil = degerlendir(sozlesme, kosular, gece, onceki)
     print(f"CI durumu · {depo}@{sha[:12]} · yeşil {len(yesil)} / gerekli {len(sozlesme['gerekli_isler'])}")
     for s in yesil:
         print(f"  ✓ {s}")

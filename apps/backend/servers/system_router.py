@@ -12,8 +12,11 @@ davranış-koruyan ARTIMLI extraction için lazy-import deseni kullanılıyor.
 
 import asyncio
 import concurrent.futures
+import hashlib
+import hmac
 import logging
 import os
+import re
 import threading
 import time
 from datetime import datetime
@@ -175,6 +178,27 @@ async def clear_notifications(request: Request):
     return {"status": "success"}
 
 
+#: GI3 GB-A3: launcher meydan okuması — onaltılık küçük harf, 32-128 hane (launcher 64 hane üretir; başka biçim kanıt ALMAZ).
+_MEYDAN_OKUMA = re.compile(r"[0-9a-f]{32,128}")
+
+
+def _sahiplik_kaniti(request: Request, loopback_only: bool) -> Optional[str]:
+    """GI3 GB-A3: launcher'ın "bu backend'i BEN mi başlattım?" sorusunun SIRLA kanıtı. Launcher çocuğa `PEMF_SAHIPLIK_SIRRI` verir
+    (kopyası yalnız kullanıcıya özel kurulum kökünde); sır HİÇBİR yanıtta görünmez. `?launcherChallenge=<hex>` gelirse YALNIZ loopback'e
+    `HMAC-SHA256(sır, "<meydan>:<dinlenen port>")` döner. Ham `launcherNonce` sahiplenmeye yetmiyordu: her yerel sürece (başka Windows
+    hesabı dahil) yansıtılır, toplanıp sahte dinleyiciden tekrar oynatılabilirdi. Port = bu sürecin DİNLEDİĞİ soket (`scope["server"]`,
+    Host başlığı DEĞİL) → başka porttaki dinleyici meydan okumayı buraya aktarsa da kanıt onun portunu tutmaz."""
+    sir = os.getenv("PEMF_SAHIPLIK_SIRRI", "").strip()
+    meydan = request.query_params.get("launcherChallenge", "")
+    if not (sir and loopback_only and _MEYDAN_OKUMA.fullmatch(meydan)):
+        return None
+    sunucu = request.scope.get("server") or ()
+    port = sunucu[1] if len(sunucu) > 1 else None
+    if not isinstance(port, int):  # soket portu yoksa (unix soketi / ASGI `server` alanı boş) kanıt YOK — fail-closed
+        return None
+    return hmac.new(sir.encode("utf-8"), f"{meydan}:{port}".encode("utf-8"), hashlib.sha256).hexdigest()
+
+
 @router.get("/api/health")
 async def health_check(request: Request):
     """Sistemin ayakta olup olmadığını kontrol eder. Otomatik keşf için de kullanılır."""
@@ -305,6 +329,8 @@ async def health_check(request: Request):
         "paketIcerigi": (get_paket_icerigi() or None),
         # Launcher'ın "bu port GERÇEKTEN benim başlattığım backend mi?" doğrulaması (bkz. üstteki not).
         "launcherNonce": (_health_nonce if (_health_nonce and _loopback_only) else None),
+        # GI3 GB-A3: sahiplenme / jeton devri kanıtı (HMAC, yalnız loopback + meydan okuma; sır ASLA yanıtta değil).
+        "launcherProof": _sahiplik_kaniti(request, _loopback_only),
         # ── DENETİM 2026-08-04: AKTİF TEDAVİ BAYRAĞI (launcher oto-güncellemesi için) ─────────
         # Launcher açılışta manifest'e bakıp yeni sürümü SESSİZCE indirip `/S` ile kurar. NSIS
         # yükseltme kancası `taskkill /F /IM PEMF_Backend.exe` çalıştırır → HASTA ÜZERİNDE SÜREN
@@ -814,11 +840,12 @@ _KURTARMA_YANLIS_PENCERE_SN = 600.0
 
 def _loopback_mu(request: Request) -> bool:
     """SADECE 127.0.0.1/::1. `is_local_request` KULLANILMAZ — o LAN'ı da yerel sayar."""
-    from servers.auth import is_loopback_request
+    from servers.auth import capraz_kokenli_mi, is_loopback_request
 
     h = request.headers
     via_proxy = bool(h.get("cf-connecting-ip") or h.get("cf-ray") or h.get("x-forwarded-for"))
-    return is_loopback_request(request.client.host if request.client else "", via_proxy)
+    # GI3 · GI2-A.1: LAN kökenli sayfa cihazın tarayıcısından loopback'e gelse de kurtarma kodu VERİLMEZ.
+    return is_loopback_request(request.client.host if request.client else "", via_proxy) and not capraz_kokenli_mi(h)
 
 
 def _kurtarma_durumu():

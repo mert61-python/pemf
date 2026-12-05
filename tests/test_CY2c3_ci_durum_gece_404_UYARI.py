@@ -42,7 +42,8 @@ def _kayitlar(kirmizi: str | None = None) -> list[dict]:
             "conclusion": "failure" if g["ad"] == kirmizi else "success",
             "html_url": f"u{i}",
         }
-        for i, g in enumerate(SOZ["gerekli_isler"])
+        # GI3 · GB-C3: yol süzgeçli işler de uçta koştu → son-koşu sorgusu yapılmaz (bu dosya yalnız gece 404'ünü ölçer)
+        for i, g in enumerate(SOZ["gerekli_isler"] + SOZ["kosulluysa_gerekli"])
     ]
 
 

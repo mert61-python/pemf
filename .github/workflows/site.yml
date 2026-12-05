@@ -16,9 +16,10 @@ on:
     # izlemiyordu -> kapi betigini bozan bir degisiklik CI'da hic gorunmuyordu (2026-09-05'te
     # tam bu oldu: kapi ubuntu-24.04'te tarayiciyi acamiyordu ve kirmizi ancak ALAKASIZ bir
     # site degisikligiyle ortaya cikti). Bir isin CALISTIRDIGI her dosya tetikleyicisindedir.
-    paths: [ "apps/web/**", ".github/workflows/site.yml", "scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json" ]
+    # GI3 · GB-C3: vitest esigi tests/kapsam_tabani.json + scripts/fark_kapsami.py de (ci_sozlesmesi.json `yollar` ile AYNI).
+    paths: [ "apps/web/**", ".github/workflows/site.yml", "scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py" ]
   pull_request:
-    paths: [ "apps/web/**", ".github/workflows/site.yml", "scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json" ]
+    paths: [ "apps/web/**", ".github/workflows/site.yml", "scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py" ]
   workflow_dispatch:
 
 concurrency:

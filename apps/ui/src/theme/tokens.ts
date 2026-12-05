@@ -121,6 +121,27 @@ export const spacing = {
   xxl: rs(32)
 };
 
+/**
+ * Y330 (sahip 26-11; Y60 DEĞİŞTİ): ekranın KENDİ ACİL DURDUR düğmesi aşağı kaydırırken görünür alanda KALIR — YENİ düğme eklenmez.
+ * Masaüstü (WebView2), telefon (Chrome) ve web istemcisi react-native-web'dir (APK derlenmez — hoca kararı) → CSS `position: sticky`:
+ * AppShell'in içerik ScrollView'ı kaydırma kabıdır. Düğme akıştaki YERİNİ korur (sabit / fixed DEĞİL) → hiçbir denetimi kalıcı örtmez.
+ * ⚠️ sticky öğeyi yalnız KENDİ ebeveyninin kutusunda tutar → düğme ekran kabının DOĞRUDAN çocuğu olmalı (kart içinde kalırsa kartla gider).
+ * A-51 aynen (ekran düğmeyi çizdikçe kayan ACİL DURDUR gizli); Y221 profil barı ayrı bileşen — DEĞİŞMEZ. Yerelde (yapışkan yok) akışta.
+ * GI3 GB-B4: Kontrol + Ana Ekran TEK kaynak (eskiden yalnız ControlScreen'deydi; Ana Ekran düğmesi kaydırınca görünür alandan çıkıyordu).
+ */
+export const YAPISKAN_ACIL_DURDUR: ViewStyle | null =
+  Platform.OS === "web"
+    ? ({
+        position: "sticky",
+        top: spacing.sm,
+        zIndex: 50,
+        shadowColor: "#000",
+        shadowOpacity: 0.5,
+        shadowRadius: 10,
+        shadowOffset: { width: 0, height: 4 },
+      } as unknown as ViewStyle)
+    : null;
+
 export const radius = {
   sm: rs(6),
   md: rs(8),

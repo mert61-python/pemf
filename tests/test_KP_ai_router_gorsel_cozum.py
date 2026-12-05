@@ -116,11 +116,17 @@ def test_decode_goruntu_yerine_HTML_gelirse_eylem_soyleyen_ileti():
 
 
 def test_decode_bozuk_bayt_GECERSIZ_goruntu_ve_boyutu_soyler():
-    """Ne görüntü ne HTML olan 37 bayt → ValueError('Geçersiz görüntü verisi. Alınan boyut: 37 bytes.')."""
+    """Ne görüntü ne HTML olan 37 bayt → 415 + boyutu söyleyen katalog iletisi (GI3 GI2-A.4: tanınmayan girdi cv2'ye BIRAKILMAZ —
+    eskiden cv2 çözemeyince ValueError → uçta 500). Başlığı tanınıp pikselleri çözülemeyen girdinin 'Geçersiz görüntü verisi…'
+    iletisi `test_GI3_GI2A4_gorsel_cozum_BICIM_izin_listesi.py`de."""
+    from utils import ceviri
+
     veri = b"bu bir goruntu degil, duz metin 1234"
     veri = veri + b"!" * (37 - len(veri))
-    with pytest.raises(ValueError, match=r"^Geçersiz görüntü verisi\. Alınan boyut: 37 bytes\.$"):
+    with pytest.raises(HTTPException) as ex:
         _kos(air._decode_image(None, base64.b64encode(veri).decode("ascii"), label="landmark"))
+    assert ex.value.status_code == 415
+    assert ex.value.detail == ceviri.t("ai.hata.gorselBicimDesteklenmiyor", boyut=37) and "37" in ex.value.detail
 
 
 def test_decode_modalite_kapisi_HTTPException_firlatirsa_AYNEN_iletilir(monkeypatch):

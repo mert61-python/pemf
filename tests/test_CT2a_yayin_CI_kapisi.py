@@ -31,7 +31,8 @@ SOZ = cd.sozlesme_oku()
 def _hepsi_yesil(ek: list[dict] | None = None) -> list[dict]:
     kayit = [
         {"id": 100 + i, "name": g["ad"], "status": "completed", "conclusion": "success", "html_url": f"u{i}"}
-        for i, g in enumerate(SOZ["gerekli_isler"])
+        # GI3 · GB-C3: "hepsi yeşil" = yol süzgeçli işler de UÇTA yeşil koştu (koşmayanın son koşusu ayrıca sorulur)
+        for i, g in enumerate(SOZ["gerekli_isler"] + SOZ["kosulluysa_gerekli"])
     ]
     return kayit + (ek or [])
 
@@ -41,7 +42,7 @@ GECE_YESIL = {"conclusion": "success", "html_url": "g", "created_at": "t"}
 
 def test_KRITIK_hepsi_yesil_DURMAZ():
     dur, uyari, yesil = cd.degerlendir(SOZ, _hepsi_yesil(), GECE_YESIL)
-    assert not dur and len(yesil) == len(SOZ["gerekli_isler"])
+    assert not dur and len(yesil) == len(SOZ["gerekli_isler"]) + len(SOZ["kosulluysa_gerekli"])
 
 
 @pytest.mark.parametrize("bozuk", ["eksik", "suruyor", "kirmizi", "iptal"])
@@ -69,10 +70,14 @@ def test_yeniden_kosu_EN_SON_kayit_gecerli():
     assert cd.degerlendir(SOZ, kayit, GECE_YESIL)[0], "son koşu kırmızıyken yayın geçti"
 
 
-def test_KRITIK_kosulluysa_gerekli_KOSMADIYSA_engel_degil_KOSTUYSA_yesil_olmali():
+def test_KRITIK_kosulluysa_gerekli_KOSMADIYSA_SON_KOSUSUNA_bakilir_KOSTUYSA_yesil_olmali():
+    """GI3 · GB-C3: eskiden uçta koşmayan yol süzgeçli iş yalnız UYARI'ydı (önceki commit'in kırmızısı kör geçiyordu). Artık bilgisiz
+    → DUR; daldaki son koşu yeşil + alan aynı → geçer. Ayrıntı: tests/test_GI3_GBC3_yayin_CI_kapisi_yol_suzgecli_is_KORE_GECMEZ.py"""
     ad = SOZ["kosulluysa_gerekli"][0]["ad"]
-    dur, uyari, _ = cd.degerlendir(SOZ, _hepsi_yesil(), GECE_YESIL)
-    assert not dur and any(ad in u for u in uyari)
+    eksik = [k for k in _hepsi_yesil() if k["name"] != ad]
+    assert any(ad in d for d in cd.degerlendir(SOZ, eksik, GECE_YESIL)[0])
+    son = {ad: {"conclusion": "success", "html_url": "r", "head_sha": "e" * 40, "alan_degisti": False}}
+    assert not cd.degerlendir(SOZ, eksik, GECE_YESIL, son)[0]
     kirmizi = _hepsi_yesil([{"id": 5000, "name": ad, "status": "completed", "conclusion": "failure", "html_url": "x"}])
     assert any(ad in d for d in cd.degerlendir(SOZ, kirmizi, GECE_YESIL)[0])
 

@@ -138,7 +138,9 @@ CLINICAL_PROTOCOLS = {
     'kronik artrit': {'freq': 70, 'duty': 50, 'duration': 30, 'intensity': 1.75, 'evidence': 'high'},
     'osteoartrit': {'freq': 80, 'duty': 50, 'duration': 30, 'intensity': 1.75, 'evidence': 'high'},
     'ağrı': {'freq': 70, 'duty': 50, 'duration': 30, 'intensity': 1.75, 'evidence': 'high'},
-    'akut ağrı': {'freq': 85, 'duty': 55, 'duration': 20, 'intensity': 1.5, 'evidence': 'medium'},
+    # GB-B2 (GI3 · [SAHİBE] önerilen): %55 → %50 — öneri tablosu çift yönlü kartın reddettiği (Y74) duty'yi ÖNERMEZ. YALNIZ öneri
+    # katmanı: kart / backend kıskacı YOK, manuel Kontrol'ün duty serbestliği AYNEN (kapı: test_GI3_GBB2_*). Geri alma: bu satır.
+    'akut ağrı': {'freq': 85, 'duty': 50, 'duration': 20, 'intensity': 1.5, 'evidence': 'medium'},
     'inflamasyon': {'freq': 87, 'duty': 47, 'duration': 27, 'intensity': 1.25, 'evidence': 'high'},
     # Arayüz yazımı 'Enflamasyon' (E-) — 'inflamasyon' (İ-) ile eşleşmiyordu → sessizce wellness
     # dozu dönüyordu. Denetim 2026-08-28 #01; kapı: test_literatur_hedef_sozlesmesi.py.

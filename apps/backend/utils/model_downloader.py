@@ -99,8 +99,10 @@ def _dosya_ozeti(yol: Path) -> str:
 
 def butunluk_sebebi(path, goreli=None) -> str | None:
     """D3.48: ağırlığın bütünlük kararı — None (geçer) · `kucuk` (asgari boyutun altında: kesik / yarım) · `ozet` (beklenen SHA-256
-    tutmuyor) · `dogrulanamadi` (beklenen özet VAR ama dosya / özet okunamadı). Beklenen özet: `<dosya>.sha256` yan dosyası, yoksa
-    takipli manifestte `goreli` (`ai_hub/<modül>/<dosya>`). Hiçbiri yoksa yalnız asgari boyut."""
+    tutmuyor) · `dogrulanamadi` (beklenen özet VAR ama dosya / özet okunamadı). Beklenen özet: takipli manifestte `goreli`
+    (`ai_hub/<modül>/<dosya>`), manifestte kaydı YOKSA `<dosya>.sha256` yan dosyası. Hiçbiri yoksa yalnız asgari boyut.
+    ⚠️ GI3 GB-A2: yan dosya eskiden manifestten ÖNCE okunuyordu — ağırlığı değiştirebilen yanına tutarlı bir `.sha256` bırakıp
+    takipli manifesti tamamen atlıyordu. Manifestte kaydı olan dosyada yan dosya artık YOK SAYILIR."""
     path = Path(path)
     try:
         size = path.stat().st_size
@@ -114,10 +116,9 @@ def butunluk_sebebi(path, goreli=None) -> str | None:
         return "kucuk"
     sha_file = path.with_name(path.name + ".sha256")
     try:
-        if sha_file.exists():
+        beklenen = _manifest_ozetleri().get(_goreli_anahtar(goreli)) if goreli else None
+        if not beklenen and sha_file.exists():
             beklenen = sha_file.read_text(encoding="utf-8").split()[0].strip().lower()
-        else:
-            beklenen = _manifest_ozetleri().get(_goreli_anahtar(goreli)) if goreli else None
         if not beklenen:
             return None
         if _dosya_ozeti(path).lower() != beklenen:
@@ -154,20 +155,20 @@ def _candidate_model_roots():
     """
     Model arama önceliği:
     1. PEMF_AI_MODELS_DIR ile verilen klasör
-    2. Inno Setup ile kurulabilecek ortak ProgramData klasörü
-    3. Kullanıcı AppData cache klasörü
-    4. proje-yanı release_assets\\ai_models
-    5. PyInstaller bundle içindeki ai_models klasörü (EXE'ye gömülü modeller)
+    2. Kullanıcı AppData cache klasörü
+    3. proje-yanı release_assets\\ai_models
+    4. PyInstaller bundle içindeki ai_models klasörü (EXE'ye gömülü modeller)
+    5. Inno Setup ile kurulabilecek ortak ProgramData klasörü (EN SON)
+
+    ⚠️ GI3 GB-A2: ProgramData kökü eskiden #2'ydi (kullanıcı kökünden ve paketten ÖNCE). ProgramData mirasıyla her yerel hesap oraya
+    YENİ dosya ekleyebilir → başka hesabın bıraktığı ağırlık paketteki modeli gölgeliyordu. Artık yalnız başka hiçbir kökte olmayan
+    dosya için bakılır (eski Inno kurulumu modelleri yalnız orada taşır — bulunmaya devam eder).
     """
     roots = []
 
     env_dir = os.environ.get("PEMF_AI_MODELS_DIR", "").strip()
     if env_dir:
         roots.append(Path(env_dir))
-
-    program_data = os.environ.get("PROGRAMDATA")
-    if program_data:
-        roots.append(Path(program_data) / "PEMF_GUI" / "ai_models")
 
     roots.append(get_persistent_model_dir())
 
@@ -180,6 +181,10 @@ def _candidate_model_roots():
         roots.append(Path(resource_path(AI_MODELLERI)))  # C0: paket içi yer tek tablodan
     except Exception:
         pass
+
+    program_data = os.environ.get("PROGRAMDATA")
+    if program_data:
+        roots.append(Path(program_data) / "PEMF_GUI" / "ai_models")
 
     seen = set()
     unique_roots = []

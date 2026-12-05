@@ -159,7 +159,22 @@ def _git_bilgisi(kok: Path) -> tuple[Path, str] | None:
     return Path(gd.stdout.strip()), hd.stdout.strip()
 
 
-def damga_hatasi(kok: Path, simdi: float, git_bilgisi=None) -> str | None:
+def _agac_ozeti(kok: Path) -> str | None:
+    """GI3 · GI2-C.1: İZLENEN dosyalardaki commit'lenmemiş farkın sha256'sı (`git diff HEAD --binary`; temiz ağaç = boş farkın özeti).
+    `yayin_oncesi_suit.ps1` süit BAŞINDA aynı bayt dizisini (`--output`) özetleyip damgaya `agac` yazar. Okunamazsa None (fail-closed).
+    İzlenmeyen dosyalar (derleme çıktısı) özete girmez."""
+    try:
+        r = subprocess.run(
+            ["git", "-C", str(kok), "diff", "HEAD", "--binary", "--no-color", "--no-ext-diff"],
+            capture_output=True,
+            timeout=120,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return None if r.returncode else hashlib.sha256(r.stdout).hexdigest()
+
+
+def damga_hatasi(kok: Path, simdi: float, git_bilgisi=None, git_agaci=None) -> str | None:
     """Y30 yeşil-süit damgası geçerli mi — geçerliyse None, değilse NEDEN (eylem söyleyen ileti çağıranda)."""
     bilgi = (git_bilgisi or _git_bilgisi)(kok)
     if bilgi is None:
@@ -186,6 +201,12 @@ def damga_hatasi(kok: Path, simdi: float, git_bilgisi=None) -> str | None:
         return "damga zamani GELECEKTE (saat?)"
     if yas > DAMGA_AZAMI_SN:
         return f"damga BAYAT ({int(yas // 3600)} sa > {DAMGA_AZAMI_SN // 3600} sa)"
+    # GI3 · GI2-C.1: süitten SONRA izlenen dosya değiştiyse paket test edilmemiş kodla derlenmiş olabilir (eskiden yalnız HEAD bakılıyordu).
+    agac = (git_agaci or _agac_ozeti)(kok)
+    if agac is None:
+        return "calisma agaci farki okunamadi (git diff HEAD)"
+    if d.get("agac") != agac:
+        return "calisma agaci (izlenen dosyalar) suitteki halinden FARKLI ya da damgada yok - degisikligi commit'leyip suiti yeniden kosun"
     return None
 
 

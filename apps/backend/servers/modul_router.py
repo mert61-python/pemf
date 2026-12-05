@@ -92,6 +92,14 @@ def baslat(request: Request):
         raise HTTPException(status_code=415, detail={"kod": "jsonGerekli", "alan": ""})
     if not modul_kayit.gorunur_mu():
         raise _hata(ModulHatasi("gizli"))
+    # GI3 · GI2-A.3 (Y4 / Ö.4-Y8): ACİL DURDUR mandalı (ya da kapanış mandalı) kuruluyken modül bobini de Sıfırla'sız BAŞLAMAZ — HC'nin
+    # START kapısıyla (`hardware_command`) aynı karar. STOP / durdur / bırak kapılanmaz. Kapı: tests/test_GI3_A3_modul_baslat_ACIL_DURDUR_mandali.py
+    from utils import estop_mandali
+
+    if estop_mandali.baslatma_engeli(estop_mandali.niyet_nesli()):
+        # Mandal / kapanış → "önce Sıfırla"; yalnız bayat niyet (istek uçuştayken STOP geldi) → "başlatma iptal edildi".
+        kod = "acilDurdurMandali" if estop_mandali.mandalli_mi() else "baslatmaIptal"
+        raise HTTPException(status_code=409, detail={"kod": kod, "alan": ""})
     return _calistir(modul_yonetici.yonetici().baslat)
 
 

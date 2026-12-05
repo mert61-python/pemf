@@ -18,8 +18,9 @@ use std::path::{Path, PathBuf};
 /// Backend'in modelleri aradığı köklerden #1 (`PEMF_AI_MODELS_DIR`).
 ///
 /// Neden env ile veriyoruz: `apps/backend/utils/model_downloader.py::_candidate_model_roots()`
-/// sıralaması → 1) `$PEMF_AI_MODELS_DIR`  2) `%PROGRAMDATA%\PEMF_GUI\ai_models`
-/// 3) app_data/.ai_models  4) proje-yanı  5) bundle. Kök #2 YALNIZ Windows'ta var
+/// sıralaması → 1) `$PEMF_AI_MODELS_DIR`  2) app_data/.ai_models  3) proje-yanı
+/// 4) bundle  5) `%PROGRAMDATA%\PEMF_GUI\ai_models` (GI3 GB-A2: her hesabın yazabildiği
+/// ortak kök EN SONA alındı — paketi gölgeleyemez). Kök #5 YALNIZ Windows'ta var
 /// (`PROGRAMDATA` yoksa atlanır) → macOS/Linux'ta hiç devreye girmez. Kök #1 üç
 /// platformda da aynı çalışır ve en yüksek önceliklidir.
 pub const ENV_MODELS_DIR: &str = "PEMF_AI_MODELS_DIR";
@@ -41,6 +42,10 @@ pub const ENV_REQUIRE_AUTH: &str = "PEMF_REQUIRE_AUTH";
 /// dinleyicisine gider, gerçek bobinler hastanın üzerinde çalışmaya devam ederdi.
 /// Backend bu değeri `/api/health` yanıtında YALNIZ loopback'e yansıtır (bkz. system_router).
 pub const ENV_HEALTH_NONCE: &str = "PEMF_HEALTH_NONCE";
+/// GI3 GB-A3: SAHİPLİK SIRRI — launcher'ın başlattığı backend'e verilir, kopyası yalnız kullanıcıya özel kurulum kökünde
+/// (`backend::SAHIPLIK_DOSYASI`). Backend onu HİÇBİR yanıtta göstermez; yalnız `/api/health?launcherChallenge=` meydan okumasına
+/// HMAC ile kanıt döner (bkz. `backend::sahipligi_kanitlar`, system_router `_sahiplik_kaniti`).
+pub const ENV_SAHIPLIK_SIRRI: &str = "PEMF_SAHIPLIK_SIRRI";
 
 /// AT-REST ŞİFRELEME (SQLCipher) — hasta verisi diske ŞİFRELİ yazılsın.
 ///

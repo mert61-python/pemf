@@ -200,9 +200,16 @@ def test_KRITIK_iptal_edilen_eslestirmenin_anahtari_ANINDA_401(o):
     basit = o.c(YEREL).post(
         f"/api/auth/eslesmis-cihazlar/{adlar['Telefon A']}/kaldir",
         content=b"{}",
+        headers={"Content-Type": "text/plain", "Origin": "http://localhost:3000"},
+    )
+    assert basit.status_code == 415, "yerel kökenli basit POST eşleştirme kaldırdı (CSRF)"
+    # GI3 · GI2-A.1: loopback DIŞI kökenli sayfa (cihazın tarayıcısında açılmış) kimlik katmanında durur.
+    capraz = o.c(YEREL).post(
+        f"/api/auth/eslesmis-cihazlar/{adlar['Telefon A']}/kaldir",
+        content=b"{}",
         headers={"Content-Type": "text/plain", "Origin": "http://kotu.example"},
     )
-    assert basit.status_code == 415, "çapraz köken basit POST eşleştirme kaldırdı (CSRF)"
+    assert capraz.status_code == 401, "çapraz köken basit POST eşleştirme kaldırdı (CSRF)"
     assert o.c(LAN).get("/api/patients", headers={"X-API-Key": a["token"]}).status_code == 200
     r = o.c(YEREL).post(f"/api/auth/eslesmis-cihazlar/{adlar['Telefon A']}/kaldir", json={})
     assert r.status_code == 200, r.text[:200]

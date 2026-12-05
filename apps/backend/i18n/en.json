@@ -208,6 +208,7 @@
       "gecmiseYazilamadi": "The AI analysis could not be saved to the history (the record could not be written to the database — the disk may be full or the database locked). The result is still on screen; fix the problem and run the analysis again to evaluate it and create the report.",
       "genSutunSayisi": "The number of gene columns does not match: expected {{beklenen}} (training/TCGA order), received {{gelen}}. The first column must be the patient ID.",
       "gerekceZorunlu": "A reason/explanation is required for rejection and correction.",
+      "gorselBicimDesteklenmiyor": "Unsupported image format or corrupted file ({{boyut}} bytes). Supported formats: JPEG, PNG, WEBP, BMP, TIFF.",
       "hastalikAnalizi": "Disease analysis error",
       "histopatoloji": "Histopathology analysis error",
       "kayitDbAcilamadi": "The record database could not be opened.",

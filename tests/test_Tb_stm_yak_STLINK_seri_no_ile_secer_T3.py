@@ -178,11 +178,16 @@ def test_KRITIK_elle_kurtarma_da_iki_STLINKte_secim_ister_ve_SN_ile_yazar(ortaml
     eski.write_bytes(b"SAHA-IMAJI-" * 12)
     d["tur"] = "eski"
     y = kur((SN1, SN2))
-    rc = _cli(["--kurtarma", "--bin", str(eski), "--sha256", sy.sha256(eski), "--port", "COM_TB"])
+    # GI3: geri okuma `--yedek-dizin`e yazılır — verilmezse CLI varsayılanı göreli `firmware_yedek` = depo kökü (artık bırakıyordu)
+    yd = ["--yedek-dizin", str(tmp_path / "fy")]
+    rc = _cli(["--kurtarma", "--bin", str(eski), "--sha256", sy.sha256(eski), "--port", "COM_TB", *yd])
     assert rc == sy.STLINK_SECILEMEDI and not y.baglantilar(), (rc, y.cagri, capsys.readouterr().out)
     y = kur((SN1, SN2))
-    rc = _cli(["--kurtarma", "--bin", str(eski), "--sha256", sy.sha256(eski), "--port", "COM_TB", "--stlink-sn", SN1])
+    rc = _cli(
+        ["--kurtarma", "--bin", str(eski), "--sha256", sy.sha256(eski), "--port", "COM_TB", "--stlink-sn", SN1, *yd]
+    )
     assert rc == 0, capsys.readouterr().out
+    assert list((tmp_path / "fy").glob("kurtarma_okuma_*.bin")), "kurtarma geri okuması test dizinine yazılmadı"
     _hepsi_sn(y, SN1)
 
 

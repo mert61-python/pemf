@@ -5,6 +5,7 @@
  * Modüller varsayılan GİZLİ (Y299); bir anda TEK etkin modül; sınırlar SUNUCUDA zorlanır. Sunucu hatayı `{"detail": {"kod", "alan"}}`
  * gövdesiyle döner → `modulHataMetni` iki dilde eylem söyler. ACİL DURDUR modüllere SUNUCUDA yayılır (bu istemciden bağımsız).
  */
+import { useEffect, useState } from "react";
 import type { TFunction } from "i18next";
 import { apiGet, apiPost } from "@/services/apiClient";
 
@@ -52,16 +53,82 @@ async function cagir<T>(yol: string, govde: unknown | undefined, oku: boolean): 
   return { tamam: true, veri };
 }
 
+/*
+ * GI3 GI2-B.2: MODÜL SÜRÜŞÜ bu istemcide izlenir → kayan ACİL DURDUR (`GlobalEmergencyStop`) modül sürerken HER ekranda görünür.
+ * Canlı anlık görüntüde modül sürüşü YOK (bobin `running` yalnız STM); panel Kontrol'den çıkınca sökülür ama modül sürmeye devam eder.
+ * Kaynak: başlat (sürüyor) · durdur / bırak / seç / gizle (sürmüyor) yanıtları + `/moduller/durum` (`surucu.bobin` ya da etkin / canlı
+ * modül yok). Yalnız GÖRÜNÜRLÜK — ACİL DURDUR yolu bu bayrağa bağlı DEĞİL (sunucu modüllere her koşulda yayar).
+ */
+let _modulSuruyor = false;
+const _surusIzleyicileri = new Set<() => void>();
+function surusYaz(suruyor: boolean): void {
+  if (_modulSuruyor === suruyor) return;
+  _modulSuruyor = suruyor;
+  _surusIzleyicileri.forEach((f) => f());
+}
+
+type ModulDurumu = { etkin: string | null; canli: boolean; hata: string | null; surucu?: Record<string, unknown> };
+
 export const modulApi = {
   listele: () => cagir<ModulListesi>("/moduller", undefined, true),
-  gorunurlukYaz: (gorunur: boolean) => cagir<{ gorunur: boolean }>("/moduller/gorunurluk", { gorunur }, false),
-  sec: (kimlik: string) => cagir<Record<string, unknown>>(`/moduller/${encodeURIComponent(kimlik)}/sec`, {}, false),
-  birak: () => cagir<Record<string, unknown>>("/moduller/birak", {}, false),
+  gorunurlukYaz: async (gorunur: boolean) => {
+    const r = await cagir<{ gorunur: boolean }>("/moduller/gorunurluk", { gorunur }, false);
+    if (r.tamam && !r.veri.gorunur) surusYaz(false); // gizlenince sunucu etkin modülü BIRAKIR
+    return r;
+  },
+  sec: async (kimlik: string) => {
+    const r = await cagir<Record<string, unknown>>(`/moduller/${encodeURIComponent(kimlik)}/sec`, {}, false);
+    if (r.tamam) surusYaz(false); // önceki modül bırakıldı; yeni sürücü bağlı ama başlatılmadı
+    return r;
+  },
+  birak: async () => {
+    const r = await cagir<Record<string, unknown>>("/moduller/birak", {}, false);
+    if (r.tamam) surusYaz(false);
+    return r;
+  },
   uygula: (ayar: Record<string, number>) => cagir<{ uygulandi: Record<string, number> }>("/moduller/uygula", { ayar }, false),
-  baslat: () => cagir<Record<string, unknown>>("/moduller/baslat", {}, false),
-  durdur: () => cagir<Record<string, unknown>>("/moduller/durdur", {}, false),
-  durum: () => cagir<{ etkin: string | null; canli: boolean; hata: string | null; surucu?: Record<string, unknown> }>("/moduller/durum", undefined, true),
+  baslat: async () => {
+    const r = await cagir<Record<string, unknown>>("/moduller/baslat", {}, false);
+    if (r.tamam) surusYaz(true);
+    return r;
+  },
+  durdur: async () => {
+    const r = await cagir<Record<string, unknown>>("/moduller/durdur", {}, false);
+    if (r.tamam) surusYaz(false);
+    return r;
+  },
+  durum: async () => {
+    const r = await cagir<ModulDurumu>("/moduller/durum", undefined, true);
+    if (r.tamam) {
+      const bobin = r.veri.surucu?.bobin;
+      if (!r.veri.etkin || !r.veri.canli) surusYaz(false); // etkin modül yok / sürücü süreci öldü (kart bekçisi keser)
+      else if (typeof bobin === "boolean") surusYaz(bobin);
+    } else if (r.hata.kod === "etkinModulYok") surusYaz(false);
+    return r;
+  },
 };
+
+/** Kayan ACİL DURDUR için yoklama aralığı (yalnız modül sürerken). */
+export const MODUL_SURUS_YOKLAMA_MS = 2000;
+
+/** Bu istemcinin başlattığı modül sürüyor mu? Sürerken `/moduller/durum`u yoklar (panel sökülmüş olsa da sürüş bitince kalkar). */
+export function useModulSuruyor(): boolean {
+  const [suruyor, setSuruyor] = useState(_modulSuruyor);
+  useEffect(() => {
+    const guncelle = () => setSuruyor(_modulSuruyor);
+    _surusIzleyicileri.add(guncelle);
+    guncelle();
+    return () => {
+      _surusIzleyicileri.delete(guncelle);
+    };
+  }, []);
+  useEffect(() => {
+    if (!suruyor) return;
+    const id = setInterval(() => void modulApi.durum(), MODUL_SURUS_YOKLAMA_MS);
+    return () => clearInterval(id);
+  }, [suruyor]);
+  return suruyor;
+}
 
 /** Modülün görünen adı (kişinin adı) etkin dilde; ad yoksa kimlik. */
 export function modulAdi(m: ModulOzeti, dil: string): string {
@@ -79,6 +146,10 @@ export function modulHataMetni(t: TFunction, h: ModulHata): string {
       return t("kontrol.modul.hata.etkinModulYok");
     case "baglanamadi":
       return t("kontrol.modul.hata.baglanamadi", { neden: h.alan });
+    case "acilDurdurMandali":
+      return t("kontrol.modul.hata.acilDurdurMandali");
+    case "baslatmaIptal":
+      return t("kontrol.modul.hata.baslatmaIptal");
     case "surucuOldu":
       return t("kontrol.modul.hata.surucuOldu");
     case "surucuYanitsiz":
