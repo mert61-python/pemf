@@ -593,7 +593,11 @@ class HardwareController:
                 try:
                     if yerel.bekleyen:
                         yerel.bekleyen = False
-                        self._send_stm_manual_update()
+                        # BI-B1 (istem 94): kur + kuyruğa ver DURUM KİLİDİ altında (öteki bütün gönderenler gibi). Kilitsiz
+                        # gönderimde paket kurulduktan sonra gelen ACİL DURDUR STOP'u kuyruğa ÖNCE girer, bayat RUN ARKASINDAN
+                        # giderdi (bobinler E-stop'tan sonra yeniden enerjilenir). Kilit yalnız bu gönderimde — blok boyunca DEĞİL.
+                        with self._state_lock:
+                            self._send_stm_manual_update()
                 finally:
                     with self._state_lock:
                         self._tek_paket_suruyor -= 1
