@@ -1017,6 +1017,7 @@
       "seansBelirsiz": "The session the note belongs to could not be determined — the note was not saved (a new session record is NOT opened).",
       "seansDegisti": "The session changed in the meantime — the duration change was NOT APPLIED.",
       "sifirHz": "Frequency 0 Hz = STOP (A-05): the coils were stopped and the session was NOT STARTED. Enter a frequency.",
+      "sifirHzBobinler": "Every coil card has frequency 0 Hz: 0 Hz = STOP (A-05) — the coils were parked (stopped) and the session was NOT STARTED. Enter a frequency on the card of each coil you want to drive.",
       "stopDogrulanamadi": "{{neden}}. The STOP of the driven coils could NOT be VERIFIED — they may STILL BE RUNNING. Press EMERGENCY STOP or use the device's physical power button.",
       "sureEnAz": "The remaining time must be at least 1 minute — the duration change was NOT APPLIED.",
       "surusEk": "the coils that were driven were stopped. Check the connection and try again.",

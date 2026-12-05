@@ -480,6 +480,20 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.bobinlerDurduruldu",
+   "tur": "bobin",
+   "kaynak": "apps/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "KT1d S-BI.2: 0 Hz girilen bobinler durduruldu (başlık)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.bobinDurdurulduGovde",
+   "tur": "bobin",
+   "kaynak": "apps/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "KT1d S-BI.2: 0 Hz = durdurma — hangi bobinlerin durdurulduğu"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "kontrol.ekran.uygulandi",
    "tur": "bobin",
    "kaynak": "apps/ui/src/screens/ControlScreen.tsx",
@@ -2241,6 +2255,13 @@
    "tur": "seans",
    "kaynak": "apps/backend/servers/api_server.py",
    "aciklama": "0 Hz = durdurma; seans başlatılmadı"
+  },
+  {
+   "yuzey": "sunucu",
+   "anahtar": "seans.hata.sifirHzBobinler",
+   "tur": "seans",
+   "kaynak": "apps/backend/servers/api_server.py",
+   "aciklama": "KT1d S-BI.1: bütün bobin kartları 0 Hz — bobinler park edildi, seans başlatılmadı"
   },
   {
    "yuzey": "sunucu",

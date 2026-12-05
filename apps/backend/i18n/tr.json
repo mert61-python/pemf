@@ -1017,6 +1017,7 @@
       "seansBelirsiz": "Notun ait olduğu seans belirlenemedi — not kaydedilmedi (yeni seans kaydı AÇILMAZ).",
       "seansDegisti": "Seans bu sırada değişti — süre değişikliği UYGULANMADI.",
       "sifirHz": "Frekans 0 Hz = DURDURMA (A-05): bobinler durduruldu, seans BAŞLATILMADI. Frekans girin.",
+      "sifirHzBobinler": "Bütün bobin kartlarında frekans 0 Hz: 0 Hz = DURDURMA (A-05) — bobinler park edildi (durduruldu), seans BAŞLATILMADI. Sürmek istediğiniz bobinin kartına frekans girin.",
       "stopDogrulanamadi": "{{neden}}. Sürülen bobinlerin STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da cihazın fiziksel güç düğmesini kullanın.",
       "sureEnAz": "Kalan süre en az 1 dakika olmalı — süre değişikliği UYGULANMADI.",
       "surusEk": "sürülen bobinler durduruldu. Bağlantıyı kontrol edip yeniden deneyin.",

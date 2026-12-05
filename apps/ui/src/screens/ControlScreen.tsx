@@ -444,12 +444,11 @@ export function ControlScreen() {
     if (!okunan) return;
     const { p, bobinler } = okunan;
     const degeri = new Map(bobinler.map((b) => [b.coilId, b]));
-    // KT1b · Y5: girilen süre KALAN süredir — her bobin kendi süresi dolunca durur, seans en uzun bobinle biter.
-    const kalanDk = Math.max(...bobinler.map((b) => b.durationMinutes));
 
     const stm = calisanlar.filter((id) => id <= STM_BOBIN_SAYISI);
     const esp = calisanlar.filter((id) => id > STM_BOBIN_SAYISI);
-    const istekler: Promise<{ status?: string; results?: ({ status?: string } | null)[] } | null>[] = [];
+    type Satir = { status?: string; coilId?: number } | null;
+    const istekler: Promise<{ status?: string; results?: Satir[]; sifirHzDurdurma?: boolean } | null>[] = [];
     if (stm.length > 0) {
       istekler.push(apiPost("/coil/batch", {
         coil_ids: stm, freq: p.freq, duty: p.duty, phase: p.phase, duration: p.duration * 60, start: true,
@@ -470,10 +469,13 @@ export function ControlScreen() {
     // "success" der ve satır sonuçlarını `results[]` içinde taşır. Yalnız üst seviyeye
     // bakmak, hiçbir bobine ulaşmamış bir güncellemeyi "uygulandı" göstermek olurdu.
     const satirOk = (r: { status?: string } | null | undefined) => !!r && r.status === "success";
+    // KT1d (S-BI.2): 0 Hz = DURDURMA (A-05) — sunucu o bobini durdurur ve STOP kuyruğa verildiyse satırı "stopped" döner. Bu bir
+    // güncelleme HATASI değildir; "güncellenemedi" yalnız gerçekten ulaşmayan satırda ("invalid" vb.) kalır.
+    const satirDurdu = (r: Satir | undefined) => !!r && r.status === "stopped";
     const hepsiOk = sonuclar.every((r) => {
       if (!satirOk(r)) return false;
       const satirlar = r?.results;
-      return !Array.isArray(satirlar) || satirlar.every(satirOk);
+      return !Array.isArray(satirlar) || satirlar.every((s) => satirOk(s) || satirDurdu(s));
     });
     if (!hepsiOk) {
       platformAlert(
@@ -482,11 +484,31 @@ export function ControlScreen() {
       );
       return;
     }
+    // KT1d: durdurulan bobinler — satırı "stopped" olan (kimliği yoksa sıradan: sunucu satırları istek sırasıyla döner) ya da
+    // yanıtı `sifirHzDurdurma` taşıyan isteğin bütün bobinleri (gövde 0 Hz batch / ESP tekil ucu). İstek sırası: [STM batch] + ESP.
+    const hedefler = [...(stm.length > 0 ? [stm] : []), ...esp.map((id) => [id])];
+    const durdurulan = new Set<number>();
+    sonuclar.forEach((r, i) => {
+      if (r?.sifirHzDurdurma) hedefler[i].forEach((id) => durdurulan.add(id));
+      (r?.results ?? []).forEach((s, j) => { if (satirDurdu(s)) durdurulan.add(s?.coilId ?? hedefler[i][j]); });
+    });
+    const durduEki = durdurulan.size > 0
+      ? t("kontrol.ekran.bobinDurdurulduGovde", { bobinler: Array.from(durdurulan).sort((a, b) => a - b).join(", ") })
+      : "";
+    // Durdurulan bobin parametre KAYDINA girmez: koşu kaydı sunucuda kapandı (BI-A3); 0 Hz'i kayıt "1 Hz" diye yazardı (BI-A5).
+    const surulen = bobinler.filter((b) => !durdurulan.has(b.coilId));
+    if (surulen.length === 0) {
+      platformAlert(t("kontrol.ekran.bobinlerDurduruldu"), durduEki);
+      return;
+    }
+    const ekle = (govde: string) => (durduEki ? `${govde}\n${durduEki}` : govde);
+    // KT1b · Y5: girilen süre KALAN süredir — her bobin kendi süresi dolunca durur, seans en uzun (sürülen) bobinle biter.
+    const kalanDk = Math.max(...surulen.map((b) => b.durationMinutes));
     // Kart + doz kaydı. ⚠️ Donanım zaten güncellendi; bu adım başarısız olursa sürüş
     // ETKİLENMEZ, yalnız kart eski frekansı gösterir → operatöre açıkça söylenir.
     // KT1: aynı değeri alan bobinler TEK değişiklik satırı (kayıt bobin grubunu da yazar) — farklı değerler ayrı satırlarda.
     const gruplar = new Map<string, BobinOkumasi[]>();
-    for (const b of bobinler) {
+    for (const b of surulen) {
       const anahtar = `${b.frequency}|${b.duty}|${b.phase}|${b.durationMinutes}`;
       gruplar.set(anahtar, [...(gruplar.get(anahtar) ?? []), b]);
     }
@@ -497,22 +519,22 @@ export function ControlScreen() {
         coil_ids: g.map((b) => b.coilId),
       }, null, { silent: true }),
     ));
-    const tek = gruplar.size === 1 ? bobinler[0] : null;
+    const tek = gruplar.size === 1 ? surulen[0] : null;
     if (kayitlar.every((k) => k?.status === "success")) {
       platformAlert(
         t("kontrol.ekran.uygulandi"),
-        tek
-          ? t("kontrol.ekran.uygulandiGovde", { count: calisanlar.length, freq: tek.frequency, duty: tek.duty, phase: tek.phase, duration: tek.durationMinutes })
-          : t("kontrol.ekran.uygulandiGovdeBobinBasina", { count: calisanlar.length, duration: kalanDk }),
+        ekle(tek
+          ? t("kontrol.ekran.uygulandiGovde", { count: surulen.length, freq: tek.frequency, duty: tek.duty, phase: tek.phase, duration: tek.durationMinutes })
+          : t("kontrol.ekran.uygulandiGovdeBobinBasina", { count: surulen.length, duration: kalanDk })),
       );
     } else {
       // ⚠️ DONANIM GÜNCELLENDİ ama kayıt tazelenemedi — bu SESSİZ GEÇİLMEZ: üstteki kart
       // eski frekansı gösterir ve operatör uygulanan dozu yanlış okur.
       platformAlert(
         t("kontrol.ekran.kartTazelenemedi"),
-        tek
+        ekle(tek
           ? t("kontrol.ekran.kartTazelenemediGovde", { freq: tek.frequency })
-          : t("kontrol.ekran.kartTazelenemediGovdeBobinBasina"),
+          : t("kontrol.ekran.kartTazelenemediGovdeBobinBasina")),
       );
     }
   };
