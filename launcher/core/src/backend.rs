@@ -2994,4 +2994,35 @@ mod tests {
         );
         assert!(u < h && h < d, "sır paket kimliğinden önce ya da çocuğa verildikten sonra hazırlanıyor");
     }
+
+    /// YC1c (CI fark kapsamı — GI3 GB-A3'ün `start_and_wait_kimlikli` satırı): GERÇEK başlatma yolu sahiplik sırrını kullanıcıya özel
+    /// köke YAZAR (sonraki açılış ancak onunla sahiplenir) ve veri kökünü kaydeder; hazır olmayan süreç hatayla döner (izlenmez).
+    /// Sahte backend = bu test ikilisinin KOPYASI (KP5 / CY1 sahte süreç deseni): `--port` bilinmeyen seçenek → hemen çıkar; gizli
+    /// pencere (`gizli_komut`), gerçek backend / yasak port YOK — port bırakılmış geçici port (kimse dinlemiyor).
+    #[test]
+    fn KRITIK_YC1c_GBA3_GERCEK_baslatma_yolu_SIRRI_koke_yazar_hazir_olmayani_reddeder() {
+        let kok = tempfile::tempdir().unwrap();
+        let exe = install::backend_path(kok.path());
+        std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+        std::fs::copy(std::env::current_exe().unwrap(), &exe).unwrap();
+        let port = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)).unwrap().local_addr().unwrap().port();
+        assert_eq!(sahiplik_sirrini_oku(kok.path()), None, "senaryo: sır baştan var");
+        assert_eq!(install::veri_kokunu_oku(kok.path()), None, "senaryo: veri kökü kaydı baştan var");
+        let err = start_and_wait(kok.path(), port, Duration::from_secs(1)).expect_err("hazır olmayan süreç kabul edildi");
+        assert!(matches!(err, BackendError::Exited { .. } | BackendError::Timeout { .. }), "beklenmeyen hata: {err:?}");
+        let sir = sahiplik_sirrini_oku(kok.path()).expect("başlatma sahiplik sırrını köke YAZMADI (sonraki açılış sahiplenemez)");
+        assert_eq!(sir.len(), 64, "sır taze nonce değil");
+        assert!(install::veri_kokunu_oku(kok.path()).is_some(), "başlatma veri kökünü kaydetmedi");
+    }
+
+    /// YC1c (CI fark kapsamı — kanıtlı sahte backend'in meydan okumasız kolu): meydan okumasız kimlik yoklaması (`probe_pemf_backend`)
+    /// GB-A3'lü backend'i PEMF olarak TANIR (kimlik ≠ sahiplik); meydan yoksa kanıt alanı `null` → sır kanıtı yerine geçmez.
+    #[test]
+    fn YC1c_GBA3_meydan_okumasiz_yoklama_kimligi_TANIR_kanit_NULL() {
+        let p = kanitli_dinleyici(KANIT_SIRRI, None);
+        assert!(probe_pemf_backend(p), "GB-A3'lü backend kimlik yoklamasında tanınmadı");
+        let govde = ureq::get(&health_url(p)).timeout(Duration::from_secs(2)).call().unwrap().into_string().unwrap();
+        let v: serde_json::Value = serde_json::from_str(&govde).unwrap();
+        assert!(v.get("launcherProof").is_some_and(serde_json::Value::is_null), "meydan okumasız istekte kanıt üretildi: {govde}");
+    }
 }
