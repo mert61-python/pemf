@@ -322,10 +322,10 @@ def _seans_kaydi_zinciri(o) -> tuple[float, dict]:
     return t0, s
 
 
-def _pdf_metni(o, sid) -> list[str]:
+def _pdf_metni(o, sid, yol: str | None = None) -> list[str]:
     import fitz
 
-    r = o.c.get(f"/api/history/export_pdf?session_ids={sid}")
+    r = o.c.get(yol or f"/api/history/export_pdf?session_ids={sid}")
     assert r.status_code == 200 and r.headers.get("content-type") == "application/pdf", (r.status_code, r.text[:200])
     with fitz.open(stream=r.content, filetype="pdf") as doc:
         return [s.strip() for sayfa in doc for s in sayfa.get_text().split("\n") if s.strip()]
@@ -371,27 +371,71 @@ def test_DT_akis7_gecmis_AYRINTI_ve_PDF_KARTA_GIDEN_degerleri_gosterir(ortam):
     assert pdf_kosu == {b: [v[:2] for v in deg] for b, deg in beklenen.items()}, f"PDF koşu tablosu: {pdf_kosu}"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="DT kusur DT-K2: Bobin Ayarlarıyla seansta geçmiş satırı ve PDF 'Frekans' alanı üst satırın 60 Hz'ini gösteriyor — "
-    "hiçbir bobine gitmedi (Y395 ekran = kartın aldığı)",
-)
-def test_DT_akis7_KUSUR_DT_K2_gecmis_ve_PDF_Frekans_alani_KARTA_GITMEMIS_degeri_gostermez(ortam):
+def test_DT_akis7_DT_K2_gecmis_CSV_seans_ve_hasta_PDF_Frekans_alani_KARTA_GIDEN_bobin_frekanslari(ortam):
+    """DT-K2 (DT2 kusuru, DT3 düzeltmesi): "Bobin Ayarlarıyla Başlat"ta üst satırın frekansı (60 Hz) HİÇBİR bobine gitmez —
+    geçmiş kaydı, seans CSV'si, seans PDF'i ve hasta raporu PDF'i "Frekans" alanında onu göstermez; karta giden bobin
+    frekanslarının aralığını gösterir (Y395: ekran = kartın aldığı; tıbbi kayıt uygulanan doz)."""
+    import csv
+    import io
     import re
 
     from utils import ceviri
 
     o = ortam
     t0, s = _seans_kaydi_zinciri(o)
+    k2 = s["kusur_DT_K2"]
     surulen_hz = {v[0] for deg in _karta_giden_sira(o, t0).values() for v in deg}
-    assert s["kusur_DT_K2"]["surulmemis_frekans_hz"] not in surulen_hz  # sözleşmenin ön koşulu
+    assert k2["surulmemis_frekans_hz"] not in surulen_hz  # sözleşmenin ön koşulu
+
+    def _karta_gitmis(metin: str) -> set:
+        return {round(float(x)) for x in re.findall(r"\d+(?:[.,]\d+)?", metin.replace(",", "."))} - surulen_hz
+
     liste = o.c.get("/api/history/").json()
     f = liste[0].get("frequency_hz")
-    assert f is None or round(f) in surulen_hz, f"geçmiş satırı Frekans {f} Hz — bu değer hiçbir bobine gitmedi"
+    assert f is None or round(f) in surulen_hz, f"geçmiş kaydı Frekans {f} Hz — bu değer hiçbir bobine gitmedi"
+    # Seans PDF'i: "Frekans" satırı = karta giden bobin frekanslarının aralığı (geçmiş satırıyla AYNI metin).
     t = _pdf_metni(o, liste[0]["id"])
     i = t.index(ceviri.t("pdf.seans.frekans"))
-    sayilar = {round(float(x)) for x in re.findall(r"\d+(?:[.,]\d+)?", t[i + 1].replace(",", "."))}
-    assert sayilar <= surulen_hz, f"PDF Frekans satırı {t[i + 1]!r} — karta gitmemiş değer"
+    assert t[i + 1] == k2["frekans_metni"] and not _karta_gitmis(t[i + 1]), f"PDF Frekans satırı {t[i + 1]!r}"
+    # Seans CSV'si: "Frekans" sütunu.
+    r = o.c.get("/api/history/export_csv")
+    assert r.status_code == 200, r.text[:200]
+    tablo = list(csv.reader(io.StringIO(r.content.decode("utf-8-sig"))))
+    j = tablo[0].index(ceviri.t("gecmis.csv.frekans"))
+    assert tablo[1][j] == k2["csv_frekans"] and not _karta_gitmis(tablo[1][j]), f"CSV Frekans hücresi {tablo[1][j]!r}"
+    # Hasta raporu PDF'i: tedavi geçmişi tablosunda bu seansın satırı (Tarih · Süre · Mod · Frekans · Hedef).
+    t = _pdf_metni(o, None, f"/api/history/export_patient_pdf?patient_name={liste[0]['patient_name']}")
+    h = t.index(ceviri.t("pdf.hasta.frekansHz"))
+    d = t.index(liste[0]["session_date"], h)
+    assert t[d + 3] == k2["hasta_raporu_frekans"] and not _karta_gitmis(t[d + 3]), (
+        f"hasta raporu Frekans hücresi {t[d + 3]!r} (satır {t[d : d + 5]})"
+    )
+
+
+def test_DT_akis7_DT_K2_bobinler_AYNI_frekanstaysa_kayit_ve_PDF_O_frekansi_yazar_ust_satiri_DEGIL(ortam):
+    """DT-K2 (DT3): "Bobin Ayarlarıyla Başlat"ta yedi kartın frekansı AYNI (100 Hz), üst satır 60 Hz → kartlara 100 Hz gider; kayıt ve
+    PDF 'Frekans' 100 Hz (tek değer), 60 Hz DEĞİL — 60 hiçbir bobine gitmedi."""
+    import copy
+
+    from utils import ceviri
+
+    o = ortam
+    on = sozlesme("bobinAyarlariylaBaslat")
+    govde = copy.deepcopy(on["istek"]["govde"])
+    for b in govde["bobin_parametreleri"]:
+        b["frequency"] = 100
+    assert govde["frequency"] != 100  # üst satır farklı (ön koşul)
+    t0 = time.monotonic()
+    assert o.c.post("/api" + on["istek"]["yol"], json=govde).status_code == 200
+    p = ilk_calisan(o, t0)
+    assert {paket_alanlari(p)[b][0] for b in calisan_bobinler(p)} == {100.0}, "kartlara 100 Hz gitmedi (ön koşul)"
+    assert o.c.post("/api/session/stop").status_code == 200
+    assert bekle(lambda: not o.c.get("/api/session/active").json().get("is_active"), 3.0)
+    liste = o.c.get("/api/history/").json()
+    assert liste[0]["frequency_hz"] == 100, liste[0]["frequency_hz"]
+    t = _pdf_metni(o, liste[0]["id"])
+    i = t.index(ceviri.t("pdf.seans.frekans"))
+    assert t[i + 1] == "100 Hz", t[i : i + 2]
 
 
 # ── Akış 8 · 🤖 Otomatik (hedef → literatür önerisi → Başlat) ─────────────────────────────────────────────────────────────

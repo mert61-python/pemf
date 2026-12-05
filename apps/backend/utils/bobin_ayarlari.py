@@ -76,6 +76,22 @@ def araliklar(satirlar) -> dict | None:
     return {k: [min(s[k] for s in satirlar), max(s[k] for s in satirlar)] for k in ALANLAR}
 
 
+def seans_frekansi(kayit_frekansi, tur, aralik):
+    """DT-K2 (istem 100 · Y440 · Y395): seansın "Frekans" alanı — bobin ayarlı seansta karta GİDEN bobin frekanslarının aralığı
+    ("63–147"; hepsi aynıysa tek değer): üst satırın frekansı hiçbir bobine gitmez. Öteki kayıtta kaydın değeri AYNEN (toplu /
+    Otomatik / AI Pro / eski kayıt bugünkü gibi). Geçmiş ekranı aynı kuralı uygular (`TreatmentHistoryScreen`)."""
+    if tur == "bobin" and aralik:
+        return _aralik(*aralik["frequency"])
+    return kayit_frekansi
+
+
+def satir_frekansi(seans: dict):
+    """Ham `get_session_history` satırı (`baslatma_turu` + `bobin_ayarlari` JSON'u) için `seans_frekansi` — CSV ve hasta raporu."""
+    return seans_frekansi(
+        seans.get("frequency_hz"), seans.get("baslatma_turu"), araliklar(oku_ham(seans.get("bobin_ayarlari")))
+    )
+
+
 def liste_turu(kayit_turu, treatment_mode) -> str | None:
     """KT1c (Y411): geçmiş LİSTESİ rozetinin türü — `toplu` / `bobin` (Kontrol'ün iki Başlat'ı, kayıttaki satır) ya da seansın mod
     adından `otomatik` / `ai_pro` (o yollar kayda tür yazmaz). Eski Manuel, eski "AI" ve tanınmayan değer → None (rozet YOK)."""

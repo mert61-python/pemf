@@ -25,12 +25,12 @@ import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
 import { sahteAg, T } from "./davranisAparati";
 
-type Satir = Record<string, unknown> & { id: number; frequency_hz: number };
+type Satir = Record<string, unknown> & { id: number; frequency_hz: number | null };
 type Kayit = {
   surulen: Record<string, number[][] | string>;
   liste: { yol: string; yanit: Satir[]; ekran: { rozet: string; aralik_metni: string } };
   ayrinti: { yol: string; yanit: unknown; ekran: { baslatma: string; aralik_metni: string } };
-  kusur_DT_K2: { surulmemis_frekans_hz: number };
+  kusur_DT_K2: { surulmemis_frekans_hz: number; frekans_metni: string };
 };
 const S = require("./__fixtures__/davranis/seansKaydi.json") as Kayit;
 const surulen = Object.entries(S.surulen).filter(([k]) => !k.startsWith("_")) as [string, number[][]][];
@@ -50,12 +50,14 @@ it("KRITIK akış 7 — geçmiş satırı: 'Bobin ayarlı' rozeti + karta giden 
   expect(satir.getByText(S.liste.ekran.aralik_metni)).toBeTruthy();
 });
 
-// DT kusur DT-K2 (DT2 · önem ORTA): Bobin Ayarlarıyla seansta geçmiş satırının 'Frekans' alanı üst satırın değerini (60 Hz) gösteriyor —
-// o değer HİÇBİR bobine gitmedi (Y395: ekran = kartın aldığı). pytest yarısı aynı alanı liste ve PDF'te xfail(strict) ile sınar.
-it.failing("KRITIK akış 7 — geçmiş satırı 'Frekans' alanı karta GİTMEMİŞ bir değer göstermez (DT kusur DT-K2)", async () => {
+// DT-K2 (DT2 kusuru, DT3 düzeltmesi): Bobin Ayarlarıyla seansta geçmiş satırının 'Frekans' alanı üst satırın değerini (60 Hz) gösteriyordu —
+// o değer HİÇBİR bobine gitmedi (Y395: ekran = kartın aldığı). Alan karta giden bobin frekanslarının aralığını gösterir (PDF / CSV ile AYNI);
+// pytest yarısı kayıt, seans PDF'i, CSV ve hasta raporu PDF'inde aynı alanı sınar.
+it("KRITIK akış 7 — geçmiş satırı 'Frekans' alanı karta GİDEN bobin frekanslarının aralığı, karta gitmemiş değer DEĞİL (DT-K2)", async () => {
   const u = await gecmisEkrani();
   const hz = new Set(surulen.flatMap(([, d]) => d.map((v) => v[0])));
   expect(hz.has(S.kusur_DT_K2.surulmemis_frekans_hz)).toBe(false); // sözleşmenin ön koşulu
+  expect(u.getByText(S.kusur_DT_K2.frekans_metni)).toBeTruthy();
   expect(u.queryByText(`${S.kusur_DT_K2.surulmemis_frekans_hz} Hz`)).toBeNull();
   expect(u.queryByText("0 Hz")).toBeNull();
 });

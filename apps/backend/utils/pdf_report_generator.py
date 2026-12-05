@@ -696,6 +696,12 @@ class PDFReportGenerator:
 
     def _session_info_rows(self, session: dict, parameters: dict, include_patient_info: bool):
         """Seans bilgi tablosunun satırları; istenirse hasta bilgileri araya eklenir (aynı sıra)."""
+        _tur = bobin_ayarlari.baslatma_turu(parameters)
+        _aralik = bobin_ayarlari.araliklar(bobin_ayarlari.oku(parameters))
+        # DT-K2 (istem 100 · Y395): bobin ayarlı seansta "Frekans" karta GİDEN bobin frekanslarının aralığı (geçmiş ekranıyla aynı).
+        _frekans = bobin_ayarlari.seans_frekansi(
+            parameters.get('frequency', {}).get('value', session.get('frequency_hz', 0)), _tur, _aralik
+        )
         rows = [
             [ceviri.t("gecmis.csv.tarih"), session.get('session_date', ceviri.t("ai.deger.unknown"))],
             [ceviri.t("pdf.seans.baslangicSaati"), session.get('start_time', ceviri.t("ai.deger.unknown"))],
@@ -716,7 +722,7 @@ class PDFReportGenerator:
             ],
             [
                 ceviri.t("pdf.seans.frekans"),
-                f"{parameters.get('frequency', {}).get('value', session.get('frequency_hz', 0)) or 0} Hz",
+                f"{_frekans or 0} Hz",
             ],
             # ⚠️ DENETİM 2026-08-09 (Tier 2) — "Yoğunluk: X mT" SATIRI KALDIRILDI.
             # Operatörün girdiği mT değeri CİHAZA HİÇ ULAŞMIYOR: STM binary paketi
@@ -735,8 +741,6 @@ class PDFReportGenerator:
         # KT1b (istem 89 · Y402 · KT1 S-KT.1): "Frekans" satırı seansın TOPLU değeridir; bobinler kendi kartındaki değerle
         # sürüldüyse rapor bunu söyler — başlatma türü + bobin başına ayar aralıkları (geçmiş ekranıyla aynı kaynak). Eski kayıt
         # (satırlar yok) bugünkü PDF'le BİREBİR. Frekans satırının hemen ardından (hasta bilgisi ekleri öndeki sırada kalır).
-        _tur = bobin_ayarlari.baslatma_turu(parameters)
-        _aralik = bobin_ayarlari.araliklar(bobin_ayarlari.oku(parameters))
         _ek = []
         if _tur:
             _ek.append(
@@ -1079,7 +1083,7 @@ class PDFReportGenerator:
                 session.get('session_date', ceviri.t("ai.deger.unknown")),
                 str(session.get('duration_minutes', 0) or 0),
                 mod_etiketi(session.get('treatment_mode', ceviri.t("ai.deger.unknown"))),
-                str(session.get('frequency_hz', 0) or 0),
+                str(bobin_ayarlari.satir_frekansi(session) or 0),  # DT-K2: bobin ayarlı seansta karta giden aralık
                 hedef_etiketi(session.get('target_condition', ceviri.t("pdf.belirtilmemis"))),
             ]
             table_data.append(row)

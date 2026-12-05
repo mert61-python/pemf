@@ -78,7 +78,8 @@
       "patient_name",
       "operator_email",
       "baslatma_turu",
-      "bobin_ayar_araligi"
+      "bobin_ayar_araligi",
+      "frequency_hz"
     ],
     "yanit": [
       {
@@ -89,7 +90,7 @@
         "duration_minutes": 0,
         "treatment_mode": "Manuel",
         "target_condition": null,
-        "frequency_hz": 60.0,
+        "frequency_hz": null,
         "intensity_mt": null,
         "pulse_duration_ms": null,
         "operator_name": null,
@@ -403,7 +404,10 @@
     "aralik_metni": "63–147 Hz · %20–50 · 0–300° · 2–15 dk"
   },
   "kusur_DT_K2": {
-    "_aciklama": "Bobin Ayarlarıyla başlayan seansta geçmiş satırı ve PDF 'Frekans' alanı üst satırın 60 Hz'ini gösteriyor — 60 Hz HİÇBİR bobine gitmedi (Y395: ekran = kartın aldığı). Beklenen: bu alan karta gitmemiş bir değer GÖSTERMEZ.",
-    "surulmemis_frekans_hz": 60
+    "_aciklama": "DT-K2 (DT2 kusuru, DT3 düzeltmesi): Bobin Ayarlarıyla başlayan seansta üst satırın 60 Hz'i HİÇBİR bobine gitmedi (Y395: ekran = kartın aldığı; tıbbi kayıt uygulanan doz). Geçmiş kaydı Frekans alanını boş tutar (bobinler farklı frekansta; hepsi aynıysa o değer); geçmiş satırı, seans PDF'i, seans CSV'si ve hasta raporu PDF'i 'Frekans'ta karta giden bobin frekanslarının ARALIĞINI gösterir.",
+    "surulmemis_frekans_hz": 60,
+    "frekans_metni": "63–147 Hz",
+    "csv_frekans": "63–147",
+    "hasta_raporu_frekans": "63–147"
   }
 }
