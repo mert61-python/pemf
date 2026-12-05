@@ -24,6 +24,9 @@ SÖZLEŞME:
     (`kamera_kimligi`). Açılışta MSMF sırası yeniden okunur: önce aygıt yolu, yol değişmişse (başka USB girişi) ad + VID/PID'i TEK
     olan aygıt; bulunamazsa kamera AÇILMAZ (`KameraBulunamadi`) — MSMF sırası değişince (KD-1: Pusat 1 → 0) yanlış kameraya düşülmez.
     Aygıt listesi okunamıyorsa (Windows dışı / MF hatası) saklı indeks kullanılır ve günlüğe yazılır.
+  * DİJİTAL İKİZ (DI3 · Y436): canlı oturumun tüketicisi olabilir (`canli_baslat(sahip=…)` / `canli_birak`) ve AI Pro sürerken
+    kamerayı ikinci kez açmadan AI Pro döngüsünün paylaştığı kareyi okur (`paylasilan_kare_yaz` / `paylasilan_kare`). Kare yalnız
+    bellekte — diske / günlüğe yazılmaz.
 """
 
 from __future__ import annotations
@@ -368,11 +371,16 @@ def _canli_okuyucu(d: dict, cap) -> None:
             pass
 
 
-def canli_baslat(cv2=None, mesgul=None) -> dict | None:
+#: DI3 (istem 98 · Y436): canlı oturumun tüketicileri — petri / fantom önizlemesi (`ONIZLEME`, varsayılan) ve dijital ikiz kamera akışı
+#: (`servers.ikiz_kamera`). Oturumu YALNIZ ikiz tutuyorsa ikiz ayrılınca kapanır; önizlemeninkini ikiz kapatmaz (`canli_birak`).
+ONIZLEME = "onizleme"
+
+
+def canli_baslat(cv2=None, mesgul=None, sahip: str = ONIZLEME) -> dict | None:
     """Seçili kamerayı AÇIK tutan okuyucuyu başlatır (açıksa aynısı). Seçim yok → `KameraSecilmedi`; açılamaz → None.
     Eşzamanlı iki başlatma (çift dokunuş, iki sekme) İKİ `VideoCapture` açmaz (`_canli_baslat_kilit`).
     D3I-A3.2: `mesgul` (çağıranın AI Pro denetimi) KİLİT ALTINDA yeniden sorulur — istek girişte geçip AI Pro kamerayı bu arada
-    devraldıysa canlı AÇILMAZ (`KameraMesgul`)."""
+    devraldıysa canlı AÇILMAZ (`KameraMesgul`). DI3: `sahip` oturumun tüketicilerine eklenir (açık oturuma katılmak da dahil)."""
     global _canli
     if cv2 is None:
         import cv2
@@ -382,6 +390,7 @@ def canli_baslat(cv2=None, mesgul=None) -> dict | None:
         with _canli_kilit:
             if canli_acik():
                 _canli["son_erisim"] = time.monotonic()
+                _canli["tuketiciler"].add(sahip)
                 return {"indeks": _canli["indeks"], "acik": True}
         cap, indeks = kamera_ac(cv2, canliyi_kapat=False)
         if not cap.isOpened():
@@ -394,6 +403,7 @@ def canli_baslat(cv2=None, mesgul=None) -> dict | None:
             "son_erisim": time.monotonic(),
             "indeks": indeks,
             "cv2": cv2,
+            "tuketiciler": {sahip},
         }
         d["is"] = threading.Thread(target=_canli_okuyucu, args=(d, cap), name="kabin-canli", daemon=True)
         with _canli_kilit:
@@ -447,11 +457,71 @@ def canli_durdur(bekle_sn: float = 3.0) -> None:
     global _canli
     with _canli_kilit:
         d, _canli = _canli, None
+    _okuyucuyu_bitir(d, bekle_sn)
+
+
+def _okuyucuyu_bitir(d: dict | None, bekle_sn: float) -> None:
     if d is None:
         return
     d["dur"].set()
     if d["is"].is_alive() and d["is"] is not threading.current_thread():
         d["is"].join(timeout=bekle_sn)
+
+
+def canli_birak(sahip: str, bekle_sn: float = 3.0) -> None:
+    """DI3: `sahip` tüketicisi canlı oturumdan ayrılır; oturumu başka tüketici (petri / fantom önizlemesi) tutmuyorsa oturum kapanır ve
+    kamera bırakılır. `sahip` oturumun tüketicisi değilse (hiç katılmadı / oturum başkasının) hiçbir şey yapılmaz."""
+    global _canli
+    with _canli_kilit:
+        d = _canli
+        if d is None or sahip not in d["tuketiciler"]:
+            return
+        d["tuketiciler"].discard(sahip)
+        if d["tuketiciler"]:
+            return
+        _canli = None
+    _okuyucuyu_bitir(d, bekle_sn)
+
+
+def canli_son_kare() -> tuple | None:
+    """DI3: canlı oturumun SON ham karesi (BGR, KOPYA YOK — okuyucu her okumada YENİ dizi atar, yerindekini değiştirmez) + monotonik
+    alınma zamanı. Oturum yoksa None; ilk kare henüz yoksa `(None, 0.0)`. Her çağrı oturumu canlı tutar (zaman aşımı sayacı sıfırlanır).
+    Kodlama / küçültme çağıranın iş parçacığında (`servers.ikiz_kamera`)."""
+    d = _canli
+    if d is None or not canli_acik():
+        return None
+    d["son_erisim"] = time.monotonic()
+    with _canli_kilit:
+        return d["kare"], d["zaman"]
+
+
+# ── AI Pro kare PAYLAŞIMI (DI3 · Y436 "AI Pro okuyucusunu paylaşır") ────────────────────────────────────────────────────────
+# AI Pro hazırlık / seans döngüsü kamerayı KENDİ `VideoCapture`ıyla tutar (`kamera_ac`; canlı oturumu kapatır — öncelik AI Pro'da).
+# Döngü okuduğu karenin REFERANSINI buraya TEK ATAMAYLA yazar (kopya / kodlama yok); dijital ikiz kamera ucu kamerayı ikinci kez açmadan
+# buradan okur. Yalnız ikiz son `PAYLASIM_ISTEK_SN` içinde kare istediyse saklanır — istenmiyorsa yuva boşalır (eski kare bellekte kalmaz).
+#: İkizin son kare isteğinden sonra AI Pro karelerinin yuvaya yazılmaya devam ettiği süre (canlı oturum zaman aşımıyla aynı).
+PAYLASIM_ISTEK_SN = CANLI_ZAMAN_ASIMI_SN
+_paylasilan: tuple | None = None
+_paylasim_istegi = float("-inf")
+
+
+def paylasilan_kare_yaz(kare) -> None:
+    """AI Pro döngüsünün kancası (µs): ikiz yakın zamanda istediyse `(kare, zaman)`, istemediyse yuva boş — tek atama, kilit yok."""
+    global _paylasilan
+    simdi = time.monotonic()
+    _paylasilan = (kare, simdi) if simdi - _paylasim_istegi <= PAYLASIM_ISTEK_SN else None
+
+
+def paylasilan_kare(tazelik_sn: float) -> tuple | None:
+    """İkiz kamera ucu: AI Pro'nun paylaştığı son kare `(kare, zaman)` — `tazelik_sn`'den eskiyse (AI Pro kare almıyor) ya da yoksa None.
+    Her çağrı "ikiz istiyor" damgasını tazeler (AI Pro sonraki karesinden itibaren yuvaya yazar)."""
+    global _paylasim_istegi
+    simdi = time.monotonic()
+    _paylasim_istegi = simdi
+    p = _paylasilan
+    if p is None or simdi - p[1] > tazelik_sn:
+        return None
+    return p
 
 
 def kameralari_tara(cv2=None, sayi: int = TARAMA_INDEKS_SAYISI) -> list[dict]:

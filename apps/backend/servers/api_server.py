@@ -954,6 +954,10 @@ app.include_router(auth_router)
 from servers.modul_router import router as modul_router  # noqa: E402
 
 app.include_router(modul_router)
+# DI3 (istem 98 · Y436): dijital ikize canlı kabin kamerası — KİMLİKLİ `/api/ikiz/kamera/*` (kimliksiz `/ikiz/` kökünde DEĞİL).
+from servers.ikiz_kamera import router as ikiz_kamera_router  # noqa: E402
+
+app.include_router(ikiz_kamera_router)
 
 
 # (audit B-2.2) /api/update/* uçları servers/update_router.py'ye taşındı (modüler ayrım).

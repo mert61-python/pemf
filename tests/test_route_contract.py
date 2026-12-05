@@ -215,6 +215,10 @@ GOLDEN_ROUTES = {
     ("/api/history/{session_id}/sensor_konumu/{kayit_id}", "PUT"),
     ("/api/history/{session_id}/sensor_konumu/{kayit_id}", "DELETE"),
     ("/api/ikiz/arsiv", "GET"),  # DI2 (istem 98 · Y436): dijital ikiz ölçüm arşivi — KİMLİKLİ (muaf değil)
+    # DI3 (istem 98 · Y436 "ayarla açılan"): dijital ikize canlı kabin kamerası — KİMLİKLİ (muaf değil; kimliksiz `/ikiz/` kökünde DEĞİL)
+    ("/api/ikiz/kamera/baslat", "POST"),
+    ("/api/ikiz/kamera/kare", "GET"),
+    ("/api/ikiz/kamera/durdur", "POST"),
     ("/api/update/apply", "POST"),
     ("/api/update/rollback", "POST"),
     ("/api/update/status", "GET"),
@@ -309,4 +313,5 @@ def test_route_contract_unchanged():
     # → 149 (+3 LE1: auth/eslesmis-cihazlar GET + {kimlik}/kaldir POST · S-LE.3 auth/eslestirme-kodu/yenile POST), 2026-12-01 (istem 77 YC0: dalga-2 146 + LE 3)
     # → 150 (+1 KI1: ai/pro/kalibrasyon/isaret POST — kabin konumu kabin İŞARETLERİNDEN, istem 83 · Y381), 2026-12-03
     # → 152 (+1 DI2 dijital ikiz arşivi: ikiz/arsiv GET · +1 KOŞULLU `/ikiz` statik kökü — paket yoksa düşülür), 2026-12-06 (istem 98)
-    assert len(current) == len(beklenen) == 152 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)
+    # → 155 (+3 DI3 dijital ikize canlı kabin kamerası: ikiz/kamera/{baslat POST, kare GET, durdur POST}), 2026-12-06 (istem 98)
+    assert len(current) == len(beklenen) == 155 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)

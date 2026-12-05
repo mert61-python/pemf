@@ -339,7 +339,7 @@
    "aciklama": "servisler, güncelleme, sırlar, kalan yardımcılar (çoğu muaf: iç / günlük)",
    "durum": "tamam",
    "metin": 136,
-   "dosyaSayisi": 53
+   "dosyaSayisi": 54
   },
   {
    "ad": "launcher-11a-ui",
@@ -14383,6 +14383,17 @@
    ],
    "birlesikIstisna": [],
    "not": "DI2 (istem 98): yeni dosya — kullanıcı metni YOK"
+  },
+  "apps/backend/servers/ikiz_kamera.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DI3 (istem 98): yeni dosya — kullanıcı metni YOK (ikiz sözleşmesi durum kodları; ikiz kendi dilinde gösterir)"
   }
  }
 }
