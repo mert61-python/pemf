@@ -4807,22 +4807,27 @@ async def start_session(payload: SessionStartPayload, request: Request):
         # ⚠️ 1-C §9 #5: sürüş penceresinde, İLK bobinden önce gelen durdurma (bobin STOP'u / acil durdurma) nesli artırır
         # ve TÜM bobinler reddedilir — donanım REDDETMEDİ, başlatma İPTAL edildi → satır "İptal Edildi" (eskiden
         # "Donanım Reddetti"; yanıt zaten 409'du). Engel yoksa gerçek donanım reddidir.
-        await asyncio.to_thread(
-            _seansi_geri_al,
-            "iptal:surus-oncesi-durdurma" if _surus_engeli else "donanim-reddi:hicbir-bobin-surulmedi",
-            _benim_seans,
-        )
-        if _surus_engeli:
-            # D1.81: neden firmware DEĞİL — başlatma sürerken durdurma / acil durdurma geldi.
-            raise HTTPException(status_code=409, detail=_surus_engeli)
         # KT1d (S-BI.1): park kararı BOBİNİN KENDİ frekansına bakar (KT1: bobin başına değer). Eskiden yalnız gövdeye (üst satır)
         # bakılıyordu → "Bobin Ayarlarıyla Başlat"ta kartların HEPSİ 0 Hz iken "donanım reddetti", üst satır 0 / kartlar dolu
         # iken donanım reddinde (kopuk kablo) "0 Hz = durdurma" deniyordu. Kapsamda STM bobini yoksa (yalnız ESP slotu istendi,
         # ESP kapalı → kapsamdan çıktı) eski kural: gövde frekansı.
+        # S-KT1d.3 (Y425): BÜTÜN bobinler 0 Hz = kullanıcı DURDURMA değeri girdi (A-05), donanım reddetmedi → geri alınan
+        # satır da "İptal Edildi" (eskiden "Donanım Reddetti"; yanıt iletisi KT1d'den beri zaten "park edildi").
         from controllers.hardware_controller import sifir_hz_durdurma_mi
 
         _kartlar = bool(stm_coils)
-        if all(_bobin_parkta(_c) for _c in stm_coils) if _kartlar else sifir_hz_durdurma_mi(payload.frequency):
+        _park = all(_bobin_parkta(_c) for _c in stm_coils) if _kartlar else sifir_hz_durdurma_mi(payload.frequency)
+        if _surus_engeli:
+            _geri_alma_sebebi = "iptal:surus-oncesi-durdurma"
+        elif _park:
+            _geri_alma_sebebi = "iptal:sifir-hz-park"
+        else:
+            _geri_alma_sebebi = "donanim-reddi:hicbir-bobin-surulmedi"
+        await asyncio.to_thread(_seansi_geri_al, _geri_alma_sebebi, _benim_seans)
+        if _surus_engeli:
+            # D1.81: neden firmware DEĞİL — başlatma sürerken durdurma / acil durdurma geldi.
+            raise HTTPException(status_code=409, detail=_surus_engeli)
+        if _park:
             # D1.53 (A-05): 0 Hz = DURDURMA — bobinler durduruldu; neden firmware DEĞİL, girilen frekans.
             if _kartlar and payload.baslatma_turu == "bobin":
                 raise HTTPException(status_code=503, detail=ceviri.t("seans.hata.sifirHzBobinler"))
