@@ -1895,6 +1895,16 @@ def _build_ai_pro_percoil(D, P, surulen=(), teldeki=None):
     return out
 
 
+def _ikize_paylas(frame) -> None:
+    """DI3 (istem 98 · Y436 "AI Pro okuyucusunu paylaşır"): AI Pro'nun okuduğu karenin REFERANSI dijital ikiz kamera ucuyla paylaşılır
+    (`kabin_kamerasi.paylasilan_kare_yaz` — tek atama, kopya / kodlama YOK; kamera ikinci kez AÇILMAZ, öncelik AI Pro'da). Kanca ne olursa
+    olsun hazırlık / seans döngüsünü durdurmaz."""
+    try:
+        kabin_kamerasi.paylasilan_kare_yaz(frame)
+    except Exception:
+        logger.debug("ikiz kare paylasimi atlandi", exc_info=True)
+
+
 def _ai_hazirlik_loop():
     """WEB/sunucu-kameralı HAZIRLIK önizlemesi: kamerayı açar, seçili organı periyodik LOKALİZE eder
     (cache'i günceller) ama BOBİN SÜRMEZ ve SEANS BAŞLATMAZ (`_active_session`e / `_ai_loop_active`e
@@ -1962,6 +1972,7 @@ def _ai_hazirlik_loop():
             if not ret:
                 time.sleep(0.3)
                 continue
+            _ikize_paylas(frame)  # DI3: dijital ikiz kamerası AI Pro'nun karesini okur (ikinci VideoCapture yok)
             now = time.time()
             need_localize = (
                 _ai_relocalize
@@ -2181,6 +2192,7 @@ def _ai_pro_loop(dongu_muhru=None):
         if not ret:
             time.sleep(0.5)
             continue
+        _ikize_paylas(frame)  # DI3: dijital ikiz kamerası AI Pro'nun karesini okur (ikinci VideoCapture yok)
 
         try:
             from servers.api_server import _ws_broadcast_sync, update_live_session_state
