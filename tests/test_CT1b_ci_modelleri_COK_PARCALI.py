@@ -216,10 +216,11 @@ def test_main_cok_parcali_yerel_ve_onbellek_secenekleri(tmp_path, monkeypatch):
 def test_KRITIK_depodaki_liste_TAM_agac_ve_test_girdileri_PARCALAR_2GiB_altinda():
     veri = cm.liste_oku()
     yollar = {d["yol"] for d in veri["dosyalar"]}
+    # YC1 1b (Y401 · Y369): hocanın EM doz modelleri paketten ÇIKTI (aşağıdaki kapı); TY2 tek yönlü ODAK + FT1 alan tabloları GİRDİ.
     for gerekli in (
-        "modeller/ai_hub/inference_em_fantom/BiLSTM_XXL_Raw.onnx",
-        "modeller/ai_hub/inference_em_petri/BaggingRegressor.onnx",
-        "modeller/ai_hub/em_kedi/BiLSTM_XXL_Raw.onnx",
+        "modeller/ai_hub/odak/veri/model_TUM_PETRI_tek.onnx",
+        "modeller/ai_hub/odak/veri/model_FANTOM_tek_147Hz.onnx",
+        "modeller/ai_hub/odak/veri/alan_tablosu_f76.npz",
         "modeller/ai_hub/inference_petri_dish/yolo11m-seg.onnx",
         "modeller/ai_hub/inference_paper_dilek_hoca/ginoro_CpnResNeXt101UNet-fbe875f1a3e5ce2c.pt",
         "modeller/ai_hub/inference_renal_histopath_kmc/v22_kmc_classictrio_kmc.pt",
@@ -233,6 +234,22 @@ def test_KRITIK_depodaki_liste_TAM_agac_ve_test_girdileri_PARCALAR_2GiB_altinda(
     assert parcalar and all(0 < p["bayt"] < GIB2 for p in parcalar), "GitHub sürüm varlığı 2 GiB / dosya"
     assert sum(p["dosya"] for p in parcalar) == len(veri["dosyalar"])
     assert all(d.get("bayt", 0) > 0 for d in veri["dosyalar"])
+
+
+def test_KRITIK_depodaki_liste_Y369_EM_dosyasi_TASIMAZ_ODAK_veri_dosyalari_TAM():
+    """YC1 1b (Y401 · Y369): CI paketi = dalın SON model listesi — hocanın EM doz modelleri (make_model_zip `PAKET_DISI` Y369 kayıtları;
+    ne `modeller/` ne modül yanı `depo/` kopyası) GİRMEZ; bütünlük listesindeki (`release_assets/ai_models_sha256.json`) BÜTÜN ODAK
+    veri dosyaları (tek / çift yönlü ONNX + frekans alan tabloları) GİRER. Eski paket 26 EM girdisi taşıyor, 23 ODAK dosyası eksikti."""
+    _mspec = importlib.util.spec_from_file_location("make_model_zip_ct1b", KOK / "build_tools" / "make_model_zip.py")
+    mmz = importlib.util.module_from_spec(_mspec)
+    _mspec.loader.exec_module(mmz)
+    y369 = {r for r, (_p, gerekce) in mmz.PAKET_DISI.items() if gerekce.startswith("Y369")}
+    assert len(y369) == 26, sorted(y369)
+    yollar = {d["yol"] for d in cm.liste_oku()["dosyalar"]}
+    assert not {y for y in yollar if y.partition("/")[2] in y369}, "CI paketinde Y369 EM dosyası var"
+    butunluk = json.loads((KOK / "release_assets" / "ai_models_sha256.json").read_text(encoding="utf-8"))["dosyalar"]
+    odak = {f"modeller/{r}" for r in butunluk if r.startswith("ai_hub/odak/veri/")}
+    assert len(odak) >= 45 and odak <= yollar, sorted(odak - yollar)
 
 
 def _backend_isi() -> str:

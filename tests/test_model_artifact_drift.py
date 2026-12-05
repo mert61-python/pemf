@@ -48,8 +48,9 @@ BASELINE = {
     "cat_disease/XGBoost.pkl": "-",
     "cat_disease/label_encoder.pkl": "1.7.2",
     "cat_disease/scaler_X.pkl": "1.7.2",
-    # Y369 (sahip 04-12): em_kedi / inference_em_fantom ölçekleyicileri modellerle SİLİNDİ. inference_em_petri ×3 yalnız CI model
-    # paketi (KORUNAN — EM'siz yeniden üretilene dek) `depo/` altına koyduğu için durur; ürün kodu okumaz.
+    # Y369 (sahip 04-12): em_kedi / inference_em_fantom ölçekleyicileri modellerle SİLİNDİ. inference_em_petri ×3: CI model paketi
+    # YC1 1b'de (Y401) EM'siz yeniden üretildi → artık pakette YOK; yalnız eski geliştirici ağaçlarında diskte kalabilir (ürün kodu
+    # okumaz). Kayıt durur: diskteyse sürümü bilinen eser sayılır (yeni sürüm uyuşmazlığı kapısı sessiz yanlış kırmızı vermesin).
     "inference_em_petri/scaler_X.pkl": "1.8.0",
     "inference_em_petri/scaler_extra.pkl": "1.8.0",
     "inference_em_petri/scaler_y.pkl": "1.8.0",
@@ -176,12 +177,10 @@ def beklenen_eserler(baseline: set, izlenen, mevcut: set, ci_paketi: set) -> set
 def test_KP6_ci_paketi_eserleri_BASELINEin_izlenmeyen_eserleri():
     """Listedeki `.pkl` eserleri BASELINE'da olmalı (olmayan bir ad `beklenen_eserler`de sessizce etkisiz kalırdı)."""
     ci = _ci_paketi_eserleri()
-    # CT1 b (istem 66): paket genişledi — modül yanı izlenmeyen BÜTÜN .pkl eserleri (em_petri ×3 + kidney_disease + kidney_rna)
+    # CT1 b (istem 66): paket genişledi — modül yanı izlenmeyen .pkl eserleri (kidney_disease + kidney_rna). YC1 1b (Y401 · Y369):
+    # inference_em_petri ×3 EM ölçekleyicisi paketten ÇIKTI.
     assert ci == {
         "inference_human_kidney_rna/scaler.pkl",
-        "inference_em_petri/scaler_X.pkl",
-        "inference_em_petri/scaler_extra.pkl",
-        "inference_em_petri/scaler_y.pkl",
         "inference_human_kidney_disease/preprocessor.pkl",
     }, ci
     assert ci <= set(BASELINE)

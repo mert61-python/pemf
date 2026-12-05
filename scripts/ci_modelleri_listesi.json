@@ -117,13 +117,13 @@
   },
   {
    "yol": "depo/ai_hub/PEMF_AI_Test_Girdileri/12a_YaraKapanma_0H.tif",
-   "sha256": "590037fb713694be900983992e6bb61d158aaf4d47a3e7c0b8bbdc505f065896",
-   "bayt": 5760192
+   "sha256": "f7a2d59c040310ef428491b5dae7d6a78e5aa31fd28c343a44a2f62baa627079",
+   "bayt": 5870974
   },
   {
    "yol": "depo/ai_hub/PEMF_AI_Test_Girdileri/12b_YaraKapanma_24H.tif",
-   "sha256": "7cbd8b2bdaa597ce3087ac66a2a3e3dd47febbde24da7f2b5569478c1b8d0a18",
-   "bayt": 5760192
+   "sha256": "a4c7241bea73694a6ce21cd0d48b33726c04019844f6e8111cf237c934e1b59b",
+   "bayt": 5870986
   },
   {
    "yol": "depo/ai_hub/PEMF_AI_Test_Girdileri/90_Batch_XAI/em_fantom_points.csv",
@@ -139,21 +139,6 @@
    "yol": "depo/ai_hub/PEMF_ArUco_Marker_5X5_50_ID0_15cm_A4.pdf",
    "sha256": "228cd465e97391abf397acf7bf37de1f37540c89b0408aa04181369b9fd7ed6e",
    "bayt": 290904
-  },
-  {
-   "yol": "depo/ai_hub/inference_em_petri/scaler_X.pkl",
-   "sha256": "8dede5ec860282a83def7bb793ec823c10c04c5ecb6504e85ee306ed91182d33",
-   "bayt": 639
-  },
-  {
-   "yol": "depo/ai_hub/inference_em_petri/scaler_extra.pkl",
-   "sha256": "57db6271af5ef3fbe98945a9016ed757fc873530103da884d5e0bcad9c3c29fe",
-   "bayt": 631
-  },
-  {
-   "yol": "depo/ai_hub/inference_em_petri/scaler_y.pkl",
-   "sha256": "5015a1215ce16f39d4905521376ca35d50596d21ef3ff71310bc4e6954f560ce",
-   "bayt": 1119
   },
   {
    "yol": "depo/ai_hub/inference_human_kidney_disease/CatBoost.onnx",
@@ -241,96 +226,6 @@
    "bayt": 21324220
   },
   {
-   "yol": "modeller/ai_hub/em_kedi/BiLSTM_XXL_Raw.onnx",
-   "sha256": "1af478b7ea4989c1734160f0af02813e35d4ec02fe1b282b153826f4b672d70c",
-   "bayt": 60367988
-  },
-  {
-   "yol": "modeller/ai_hub/em_kedi/scaler_X.pkl",
-   "sha256": "13d046db1f9b2622662df413665efe65377a89e3cdae0e8970888b9ac545c9bd",
-   "bayt": 639
-  },
-  {
-   "yol": "modeller/ai_hub/em_kedi/scaler_extra.pkl",
-   "sha256": "7e7af489ff9466efc6270b21e1f1bf308a254207d271e16719d26dedb01b4b43",
-   "bayt": 631
-  },
-  {
-   "yol": "modeller/ai_hub/em_kedi/scaler_y.pkl",
-   "sha256": "2c7bf85f347384e97ad69b455116a27517f8cc87682b1f7a38c48e17f2e88dee",
-   "bayt": 1111
-  },
-  {
-   "yol": "modeller/ai_hub/em_kedi_legacy/ResNet_kedi_v2.onnx",
-   "sha256": "4bcddb3efb79c55abd823e0b87f52ab4a27926439be8bd2670973048c10581fb",
-   "bayt": 49703686
-  },
-  {
-   "yol": "modeller/ai_hub/em_kedi_legacy/scaler_X_kedi_v2.pkl",
-   "sha256": "99c9e4746963d8feaa2ead0c7112623f08c5199a6ffa816ebae8303b0079018a",
-   "bayt": 671
-  },
-  {
-   "yol": "modeller/ai_hub/em_kedi_legacy/scaler_extra_kedi.pkl",
-   "sha256": "3796b0f3a78ef81fddd347043241566de0e96e7a34fd661285b7987ce041a230",
-   "bayt": 663
-  },
-  {
-   "yol": "modeller/ai_hub/em_kedi_legacy/scaler_y_kedi_v2.pkl",
-   "sha256": "009ab135d670035d7210b2672d10b3a9f343c2b0c273708ad9c39cddd59d76b7",
-   "bayt": 1143
-  },
-  {
-   "yol": "modeller/ai_hub/em_petri/PetriNet_v3.onnx",
-   "sha256": "b3c2b2665619ac4af80bf132ec0ce7b43f7a9fa0575d1c925af010cab5ebec6b",
-   "bayt": 50882534
-  },
-  {
-   "yol": "modeller/ai_hub/em_petri/scaler_D_petri_v3.pkl",
-   "sha256": "1906083a7504c39eed5bf3d54a31e2dd2b929c43c50987fb14d7eb7a3d9edecf",
-   "bayt": 767
-  },
-  {
-   "yol": "modeller/ai_hub/em_petri/scaler_E_petri_v3.pkl",
-   "sha256": "c0aaa1ce4c2ba75ecf9561fc449b981b2091880f4bc5fc76c43df8162ff88840",
-   "bayt": 663
-  },
-  {
-   "yol": "modeller/ai_hub/em_petri/scaler_X_petri_v3.pkl",
-   "sha256": "b1f64fdca47a527058a9db2ba2621aafe94e88d430d56d10287ab84164a2078c",
-   "bayt": 711
-  },
-  {
-   "yol": "modeller/ai_hub/em_petri/scaler_extra_petri_v3.pkl",
-   "sha256": "88ff14bd286c9b9d3ce79546e74546685c37d7d40a4908f49884ff1483634ec5",
-   "bayt": 663
-  },
-  {
-   "yol": "modeller/ai_hub/em_phantom/PhantomNet_v3.onnx",
-   "sha256": "1f9f7a07ad1198c225e4b698958b278e3ac15b7745fc6ddf75087b13e572161d",
-   "bayt": 50879462
-  },
-  {
-   "yol": "modeller/ai_hub/em_phantom/scaler_D_phantom_v3.pkl",
-   "sha256": "c015fa8b50b260ada17bad20cfb297b929f01422a95724460725508d2012f328",
-   "bayt": 767
-  },
-  {
-   "yol": "modeller/ai_hub/em_phantom/scaler_E_phantom_v3.pkl",
-   "sha256": "9e328fffd03283b2ccf0314c702765d602436b14358f482eb90fd958dbec73fd",
-   "bayt": 663
-  },
-  {
-   "yol": "modeller/ai_hub/em_phantom/scaler_X_phantom_v3.pkl",
-   "sha256": "573d9c47de2d6c930e3e3eddbb22c35d035af3ad809042a72197dba4623847df",
-   "bayt": 671
-  },
-  {
-   "yol": "modeller/ai_hub/em_phantom/scaler_extra_phantom_v3.pkl",
-   "sha256": "de79d03014f27ee112998a5be9cd6226385567c30d472f7db6f9b8b57e692b16",
-   "bayt": 663
-  },
-  {
    "yol": "modeller/ai_hub/feline_reticulocytes/yolov8s.onnx",
    "sha256": "f6b90f4bb24e11895e6ebb0904909a313beab8c90b2545d842b91fd5b441cd68",
    "bayt": 44749108
@@ -364,31 +259,6 @@
    "yol": "modeller/ai_hub/inference_cat_sound/EfficientNet_Lite0.pt",
    "sha256": "8b073ac2a5bc171cfe592e9082acb1824498958428aeb98886e564ec9d5d5a0e",
    "bayt": 15074593
-  },
-  {
-   "yol": "modeller/ai_hub/inference_em_fantom/BiLSTM_XXL_Raw.onnx",
-   "sha256": "949837ef4344021620929801681e20baafef0c8c4394a33c63bf752c2a139479",
-   "bayt": 60368248
-  },
-  {
-   "yol": "modeller/ai_hub/inference_em_fantom/scaler_X.pkl",
-   "sha256": "1e14e674f216b9eab2879c2765ac556e1d547f62dae173407e12f437dbc4be26",
-   "bayt": 639
-  },
-  {
-   "yol": "modeller/ai_hub/inference_em_fantom/scaler_extra.pkl",
-   "sha256": "149b3dea86b0272f261145fe9797a2953ab66803c49cca51b835ef9644f41e1a",
-   "bayt": 631
-  },
-  {
-   "yol": "modeller/ai_hub/inference_em_fantom/scaler_y.pkl",
-   "sha256": "ff98086f5177cc99ee4c27ef84458f45019b547d8064164db8f7878991aed247",
-   "bayt": 1119
-  },
-  {
-   "yol": "modeller/ai_hub/inference_em_petri/BaggingRegressor.onnx",
-   "sha256": "9b359f0d1102b528342f36bff86c22857541c18244bd789bd35d3b03603bd6ac",
-   "bayt": 238769699
   },
   {
    "yol": "modeller/ai_hub/inference_human_kidney_ct/yolov8s.onnx",
@@ -437,23 +307,23 @@
   },
   {
    "yol": "modeller/ai_hub/odak/veri/model_FANTOM.onnx",
-   "sha256": "9d0c2b470f41ab0849267a3c10b02509c142d33599ac5e21a4ab7da72dec9406",
-   "bayt": 2578398
+   "sha256": "921667ecd5a9cef56ca8341cd4a29787fd16716a9791d934eb31db85eead0706",
+   "bayt": 3879982
   },
   {
    "yol": "modeller/ai_hub/odak/veri/model_FANTOM_107Hz.onnx",
-   "sha256": "e96e1e36e42cf06d2c28c404a34fba5d2185aef2987ed8a4adee734e867e34ee",
-   "bayt": 2293178
+   "sha256": "48f0a8b1f4c5371ebb9d92d485a65893a545c4eecc31bd348bff222eee74861e",
+   "bayt": 3411778
   },
   {
    "yol": "modeller/ai_hub/odak/veri/model_FANTOM_147Hz.onnx",
-   "sha256": "aea16d95070b526520632d8ffa0c42df51ae07e0f1fad360f3145b977d933e7f",
-   "bayt": 1650974
+   "sha256": "35090280509ae457ebdafec76ed5f0f05fd072670519371dfbdba0ca7c5792dc",
+   "bayt": 2240804
   },
   {
    "yol": "modeller/ai_hub/odak/veri/model_FANTOM_76Hz.onnx",
-   "sha256": "32893d08945c5eb13098d7170d9c9d53b0da3c1d0c92ce2971fa3e369229a65b",
-   "bayt": 2577098
+   "sha256": "b20671e554199783119c343b82d8451e3dde0902688d97b08fd821961a52a2f5",
+   "bayt": 3930934
   },
   {
    "yol": "modeller/ai_hub/odak/veri/model_KEDI_ORGAN.onnx",
@@ -539,28 +409,137 @@
    "yol": "modeller/ai_hub/petri_dish/yolo11m-seg.onnx",
    "sha256": "1fe920ff22dedf2e1f43e1eeb472d25d5eece0c1c9b278ed15e1b428475ea181",
    "bayt": 89662211
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/alan_tablosu_f107.npz",
+   "sha256": "157d8e01a96dbf9189269022eadac115cae47589f2c2c87fa872583777c7673f",
+   "bayt": 3881646
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/alan_tablosu_f147.npz",
+   "sha256": "1ae28df44a7e8496d7736266a349d26054d39d976c34510c9919e5fa6a939cb0",
+   "bayt": 3878634
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/alan_tablosu_f76.npz",
+   "sha256": "7e5e827b3a14939698af4dc74ccc4a206c3a9a4b7fbdbf5af4db9e38132b9087",
+   "bayt": 3883854
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_FANTOM_tek.onnx",
+   "sha256": "5235b8ff5e98282e470531f48379da8f482e1a1ddcc88db2bc57b3000ce7b0bc",
+   "bayt": 3956546
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_FANTOM_tek_107Hz.onnx",
+   "sha256": "d2b257940ece59ca0676a64d6c8a6dd981747e21db2f374389d36d35b80e9e7d",
+   "bayt": 3921302
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_FANTOM_tek_147Hz.onnx",
+   "sha256": "a2e9a30971c184a78b829f3b11dd7a4573aea1e276fc1e80c08f8914105982e3",
+   "bayt": 3456266
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_FANTOM_tek_76Hz.onnx",
+   "sha256": "192b57a663109d3f2c99d366f34a7ecb5581dc31178ec3130f5049cc7f018b02",
+   "bayt": 3954566
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_KEDI_ORGAN_tek.onnx",
+   "sha256": "b1fb7500068192956b961841221e2d18c6d294cf90b9d31fc58642d33a06692b",
+   "bayt": 2640772
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_KEDI_ORGAN_tek_107Hz.onnx",
+   "sha256": "a1cc5462125d36e484d94b665394e2c0f4b6941ba29151ed40c86556bda1604d",
+   "bayt": 2626648
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_KEDI_ORGAN_tek_147Hz.onnx",
+   "sha256": "9338bd45f853eaa4292dc0a711024b08cb681d526adaa5fd851283aa89252963",
+   "bayt": 2293744
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_KEDI_ORGAN_tek_76Hz.onnx",
+   "sha256": "6e00f4435e88d19adc38346d7f59150d5e4766f4ed63c83f80ae473280f77dca",
+   "bayt": 2640772
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_KEDI_TV_tek.onnx",
+   "sha256": "7d7fef1648fba1d26366d004488720dae52731b4374f38e6ba71c72f947255f6",
+   "bayt": 958977
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_KEDI_TV_tek_107Hz.onnx",
+   "sha256": "6f05cb13df44c4985f2f499badaabcb24699160ce331930617ba6b9c560e4570",
+   "bayt": 951291
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_KEDI_TV_tek_147Hz.onnx",
+   "sha256": "b003bcfa5f086ac0dda529038c1ee48e62efa352d8a4a3173c6b194a993a349b",
+   "bayt": 844191
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_KEDI_TV_tek_76Hz.onnx",
+   "sha256": "923c6a999e2cb35cf0c30b69234c1cd0d45e1b51c9822e5b74df3723372719d8",
+   "bayt": 957843
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_KUYUCUK_tek.onnx",
+   "sha256": "b08deacf7ee14767ed938d41e331121567f12a6419cae89a4615e61250693a16",
+   "bayt": 3957735
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_KUYUCUK_tek_107Hz.onnx",
+   "sha256": "d221cfc29cdfefd91f22bfb7da705de99db3fd1a1b33e4f54c921dbc71f53d7e",
+   "bayt": 3911799
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_KUYUCUK_tek_147Hz.onnx",
+   "sha256": "63ee377e037b906789c258b6759a64aecb3f532114051b4a6bd31431525990d8",
+   "bayt": 3404523
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_KUYUCUK_tek_76Hz.onnx",
+   "sha256": "49bf3e014f195a1ba2c98564390d7c95323d0598c8c3366a4f0d35b02bd385d2",
+   "bayt": 3954963
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_TUM_PETRI_tek.onnx",
+   "sha256": "1af2f1441047e3df2bc285047021df8836d9a8bc6254c28aea9f234b2910e673",
+   "bayt": 1520883
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_TUM_PETRI_tek_107Hz.onnx",
+   "sha256": "e12e1a271bf6a5d5981769d47a5df9ed504a7b83f16d6c22eb26be03b9c2240e",
+   "bayt": 1514227
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_TUM_PETRI_tek_147Hz.onnx",
+   "sha256": "afaa84eb57446bb490fdd887f91f248c573f775a2e3aac058d393ab1df0edb0b",
+   "bayt": 1379443
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/model_TUM_PETRI_tek_76Hz.onnx",
+   "sha256": "3f89688adbe8eb7a1e5fe5d97eafa99f926089159c2a291fd0fed308f7dcad6e",
+   "bayt": 1520755
   }
  ],
  "paket": {
   "parca_ust_bayt": 1992294400,
   "parcalar": [
    {
-    "ad": "pemf_ci_modelleri_2026-11-27_1.zip",
-    "sha256": "24ede8497cfd5968a04103c89ffbc0cb0400fba9af0276e782cbd999a117da84",
-    "bayt": 1826120107,
-    "dosya": 9
+    "ad": "pemf_ci_modelleri_2026-12-05_1.zip",
+    "sha256": "fbad586ec3f77ebc281a58c6c69da7f39d1435f14d59c5f2b87a22e9754a6b8e",
+    "bayt": 1802765080,
+    "dosya": 11
    },
    {
-    "ad": "pemf_ci_modelleri_2026-11-27_2.zip",
-    "sha256": "c9ec160987a91ca326fd76ac518a266fe237dcbe477d223afa2ae6fc2bf89056",
-    "bayt": 1559986737,
-    "dosya": 22
-   },
-   {
-    "ad": "pemf_ci_modelleri_2026-11-27_3.zip",
-    "sha256": "a135a9de37722d1afc6bf7d42a1a8a1b8e5308aa041f4b109feb642f5a1bfe37",
-    "bayt": 191085935,
-    "dosya": 76
+    "ad": "pemf_ci_modelleri_2026-12-05_2.zip",
+    "sha256": "dc5b8e460d31f3b266e2ef60aaae469340edd65a5e240bf8482e6078493239e2",
+    "bayt": 1549529237,
+    "dosya": 93
    }
   ]
  }
