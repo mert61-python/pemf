@@ -3306,11 +3306,17 @@ def stop_ai_pro():
     # döngünün teardown'ı bayrak iner inmez koşabilir; işaret olmasa operatör durdurmasını kendi kesintisi ("Kesintiye
     # Uğradı") sayardı. Bobin STOP'u bundan ETKİLENMEZ (aşağıda, sırası değişmeden).
     _kapanacak = None
+    # GB-B3 (GI3): AI seansı YOKKEN süren ELLE (Manuel / Otomatik) seans. Aşağıdaki STOP onun bobinlerini de durdurur (Ö.4-Y8: STOP
+    # AI seansına BAĞLANMAZ — bayat panel / mobil söküm / ikinci istemci); "bobin durdu, seans aktif" ayrışması olmasın diye o seans
+    # da KAPANIR ("Kesintiye Uğradı"). Eskiden aktif kalıyor, süre bekçisi uygulanmamış dozu "Tamamlandı" mühürlüyordu.
+    _elle_kapanacak = None
     try:
         with _api._session_lock:
             if _ai_seansi_mi(_api._active_session) and _api._active_session.get("is_active"):
                 _api._active_session["ai_pro_durduruluyor"] = True
                 _kapanacak = dict(_api._active_session)
+            elif _api._active_session.get("is_active"):
+                _elle_kapanacak = dict(_api._active_session)
     except Exception:
         logger.exception("stop_ai_pro: durdurma niyeti işlenemedi (STOP etkilenmez)")
     with _ai_loop_lock:
@@ -3367,6 +3373,14 @@ def stop_ai_pro():
         with _api._session_lock:
             if _ai_seansi_mi(_api._active_session):
                 _api._active_session["is_active"] = False
+            elif (
+                _elle_kapanacak is not None
+                and _api._active_session.get("is_active")
+                and _api._active_session.get("session_id") == _elle_kapanacak.get("session_id")
+            ):
+                # GB-B3: yalnız STOP anındaki AYNI elle seans pasife alınır (TOCTOU: arada başlayan YENİ seans bu durdurmanın
+                # değildir). Eski seansın satırı ise her durumda (hâlâ açıksa) aşağıda kapanır — bobinleri bu STOP'la durdu.
+                _api._active_session["is_active"] = False
     except Exception:
         logger.exception("stop_ai_pro: _active_session reset hatası")
     _api.update_live_session_state(is_active=False, mode="Sistem Hazır")
@@ -3390,7 +3404,12 @@ def stop_ai_pro():
         # 35 sn'nin çok üstünde tutuyordu (`test_seans_KAPANISI_uzun_kilitte_DUSMEZ_D5` KARŞIT kırmızıydı). Kapanış bütçesi
         # (`KAPANIS_KILIT_SURESI_SN`) tükendiyse kalan koşular DB'ye yazılmadan bellekten düşer (satırla kapandı / açılış kurtarması).
         _bas = time.monotonic()
-        _ai_pro_satirini_kapat(_kapanacak, "ai-pro-durdurma")
+        if _elle_kapanacak is not None:
+            # GB-B3: bobinleri durdurulan elle seansın satırı (yalnız hâlâ açıksa — acil durdurma mührü ezilmez) "Kesintiye Uğradı".
+            # İkisi birlikte olamaz (anlık görüntü ya AI ya elle seans) → satır yine koşulardan ÖNCE, TEK kez (OYZ4).
+            _ai_pro_satirini_kapat(_elle_kapanacak, "ai-pro-elle-kesinti")
+        else:
+            _ai_pro_satirini_kapat(_kapanacak, "ai-pro-durdurma")
         for _cid in range(1, 9):
             try:
                 if time.monotonic() - _bas > _api.KAPANIS_KILIT_SURESI_SN:
