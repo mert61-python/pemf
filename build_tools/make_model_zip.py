@@ -77,6 +77,11 @@ PROFILLER: dict[str, tuple[str, ...]] = {
         # İki pakette de: profiller bağımsız kurulabilir; aynı yola aynı bayt açılır.
         "ai_hub/odak/veri/alan_tablosu.npz",
         "ai_hub/odak/veri/e_tablosu.npz",
+        # FT1 (istem 92 · Y418, sahip 04-12): frekans başına CST alan tabloları (100 Hz tablosu + CST frekans farkı) — yoksa ODAK
+        # 100 Hz tablo × RL akım oranıyla sürer (bugünkü davranış); aynı yola aynı bayt (iki pakette de).
+        "ai_hub/odak/veri/alan_tablosu_f76.npz",
+        "ai_hub/odak/veri/alan_tablosu_f107.npz",
+        "ai_hub/odak/veri/alan_tablosu_f147.npz",
         "ai_hub/odak/veri/model_TUM_PETRI.onnx",
         "ai_hub/odak/veri/model_KUYUCUK.onnx",
         "ai_hub/odak/veri/model_FANTOM.onnx",
@@ -155,6 +160,11 @@ PROFILLER: dict[str, tuple[str, ...]] = {
         # İki pakette de: profiller bağımsız kurulabilir; aynı yola aynı bayt açılır.
         "ai_hub/odak/veri/alan_tablosu.npz",
         "ai_hub/odak/veri/e_tablosu.npz",
+        # FT1 (istem 92 · Y418, sahip 04-12): frekans başına CST alan tabloları (100 Hz tablosu + CST frekans farkı) — yoksa ODAK
+        # 100 Hz tablo × RL akım oranıyla sürer (bugünkü davranış); aynı yola aynı bayt (iki pakette de).
+        "ai_hub/odak/veri/alan_tablosu_f76.npz",
+        "ai_hub/odak/veri/alan_tablosu_f107.npz",
+        "ai_hub/odak/veri/alan_tablosu_f147.npz",
         "ai_hub/odak/veri/model_TUM_PETRI.onnx",
         "ai_hub/odak/veri/model_KUYUCUK.onnx",
         "ai_hub/odak/veri/model_FANTOM.onnx",

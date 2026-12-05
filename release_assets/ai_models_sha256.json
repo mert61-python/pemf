@@ -224,6 +224,18 @@
       "bayt": 3879705,
       "sha256": "d67fb41812755ae75ba997666dd2948d9aeca60baae978e94654f43c9360af56"
     },
+    "ai_hub/odak/veri/alan_tablosu_f107.npz": {
+      "bayt": 3881646,
+      "sha256": "157d8e01a96dbf9189269022eadac115cae47589f2c2c87fa872583777c7673f"
+    },
+    "ai_hub/odak/veri/alan_tablosu_f147.npz": {
+      "bayt": 3878634,
+      "sha256": "1ae28df44a7e8496d7736266a349d26054d39d976c34510c9919e5fa6a939cb0"
+    },
+    "ai_hub/odak/veri/alan_tablosu_f76.npz": {
+      "bayt": 3883854,
+      "sha256": "7e5e827b3a14939698af4dc74ccc4a206c3a9a4b7fbdbf5af4db9e38132b9087"
+    },
     "ai_hub/odak/veri/e_tablosu.npz": {
       "bayt": 3956929,
       "sha256": "d2ce87eb68b953f5c399fcb1fdda54fc3705673f56381b39fc1fc4d378a6d1ca"

@@ -63,7 +63,13 @@ def test_KRITIK_kimlik_FREKANSI_tasir_ve_dalga_O_frekansta(AA):
     from ai_hub.odak.alan import kalibrasyon_kimligi
 
     base = kalibrasyon_kimligi(_K())
-    assert AA[100.0].kimlik == base and AA[147.0].kimlik == f"{base}@147Hz" and AA[76.0].kimlik == f"{base}@76Hz"
+    # FT1 (istem 92): model eşlemesi kalibrasyon + frekans kimliğiyle; frekans tablosu varsa tam kimlik `#<tablo>` da taşır
+    assert (
+        AA[100.0].kimlik == base
+        and AA[147.0].kalibrasyon_kimlik == f"{base}@147Hz"
+        and AA[76.0].kalibrasyon_kimlik == f"{base}@76Hz"
+    )
+    assert all(AA[f].kimlik.split("#")[0] == AA[f].kalibrasyon_kimlik for f in AA)
     assert AA[147.0].f_hz == 147.0 and AA[147.0].f_cal == 100.0
     # duty → genlik dönüşümü frekansın azami genliğine kırpılır (76 Hz'de > 1 kullanılabilir, 147 Hz'de < 1'de doyar)
     assert np.allclose(AA[76.0].duty(AA[76.0].a_azami), 0.5) and AA[76.0].a_azami.min() > 1.0
@@ -81,7 +87,9 @@ def test_KRITIK_model_DOSYASI_frekansla_ve_YANLIS_frekans_modeli_SURMEZ(AA, tmp_
     assert model_koku("FANTOM", 147.0) == "model_FANTOM_147Hz" and model_koku("KEDI_TV", 76) == "model_KEDI_TV_76Hz"
     d147 = tmp_path / "f147"
     d147.mkdir()
-    _kucuk_onnx(str(d147), "FANTOM", kimlik=AA[147.0].kimlik)
+    _kucuk_onnx(
+        str(d147), "FANTOM", kimlik=AA[147.0].kalibrasyon_kimlik
+    )  # FT1: meta kalibrasyon kimliği (tablo kimliği ayrı)
     for ek in (".onnx", ".json"):
         os.replace(d147 / f"model_FANTOM{ek}", d147 / f"model_FANTOM_147Hz{ek}")
     assert OdakModeli("FANTOM", str(d147), 147.0).kalibrasyon_kimligi.endswith("@147Hz")
@@ -119,7 +127,9 @@ def test_KRITIK_ONERI_147_Hz_MUHURE_SURUS_karta_147_DURDURMA_100(o, monkeypatch)
     od = r.json()["specs"]["odak"]
     assert (
         od["frek_hz"] == 147.0
-        and od["kalibrasyon"].endswith("@147Hz")
+        and od["kalibrasyon"]
+        .split("#")[0]
+        .endswith("@147Hz")  # FT1: 147 Hz tablosu varsa plan kimliği `#<tablo>` da taşır
         and od["beklenen_mT"] == pytest.approx(0.4, rel=0.02)
     )
     ai_approval.approve(r.json()["proposalId"], "arastirmaci@test.local")
@@ -166,7 +176,7 @@ def test_YAPISAL_FREKANS_MODELLERI_o_frekansin_kimligiyle_ve_AI_MODEL_KATMANINDA
     from ai_hub.odak.alan import VERI_DIZINI, AlanModeli, model_katmani_yolu
     from ai_hub.odak.model import KIPLER, model_al, model_koku
 
-    kim = AlanModeli(_K(), f_hz=f).kimlik
+    kim = AlanModeli(_K(), f_hz=f).kalibrasyon_kimlik  # FT1: tablo kimliğinden bağımsız
     for kip in KIPLER:
         kok = model_koku(kip, f)
         assert os.path.isfile(os.path.join(VERI_DIZINI, f"{kok}.json")), kok

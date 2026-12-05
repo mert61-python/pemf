@@ -78,7 +78,9 @@ class _DogruModel:
         self.A, self.MT = A, A.alan(np.asarray(P_hedef_b, float).reshape(-1, 3))
         B = np.linalg.norm(np.einsum("tij,vj->vti", self.MT, ISARETLER), axis=2).min(axis=1)
         self.u = ISARETLER[int(np.argmax(B))]
-        self.kalibrasyon_kimligi = A.kimlik
+        self.kalibrasyon_kimligi = (
+            A.kalibrasyon_kimlik
+        )  # FT1: model eşlemesi kalibrasyon + frekansla (tablo kimliği ayrı)
         self.cagri = 0
 
     def ozellik(self, oz, M, doz_mT):
