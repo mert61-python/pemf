@@ -445,7 +445,7 @@ export function ControlScreen() {
 
     const stm = calisanlar.filter((id) => id <= STM_BOBIN_SAYISI);
     const esp = calisanlar.filter((id) => id > STM_BOBIN_SAYISI);
-    type Satir = { status?: string; coilId?: number } | null;
+    type Satir = { status?: string; coilId?: number; kartReddetti?: boolean; mesaj?: string } | null;
     const istekler: Promise<{ status?: string; results?: Satir[]; sifirHzDurdurma?: boolean } | null>[] = [];
     if (stm.length > 0) {
       istekler.push(apiPost("/coil/batch", {
@@ -476,10 +476,18 @@ export function ControlScreen() {
       return !Array.isArray(satirlar) || satirlar.every((s) => satirOk(s) || satirDurdu(s));
     });
     if (!hepsiOk) {
-      platformAlert(
-        t("kontrol.ekran.guncellenemedi"),
-        t("kontrol.ekran.guncellenemediGovde"),
-      );
+      // DT-K1 (istem 100 · Y74 · TD6 K3): kart bobinin duty'sini REDDETTİYSE satır kartın nedenini + eylemini (`mesaj`) taşır — uyarı
+      // onu söyler. Seansta ret ACİL DURDUR yolundan BÜTÜN bobinleri durdurur ve mandalı kurar → "ESKİ parametrelerle sürülmeye devam
+      // ediyor olabilir" gerçeğe aykırı; mandal + "önce Sıfırla" söylenir. Seanssız ret mandal kurmaz, reddedilen değer karta
+      // uygulanmaz (bobin eski değerinde sürebilir) → genel uyarı doğru, neden önüne eklenir.
+      const kartRedleri = sonuclar
+        .flatMap((r) => r?.results ?? [])
+        .map((s) => (s?.kartReddetti ? s.mesaj?.trim() : ""))
+        .filter((m): m is string => !!m);
+      const sonuc = kartRedleri.length > 0 && isActive
+        ? [t("guvenlik.mandal.baslik"), t("guvenlik.mandal.onceSifirla")]
+        : [t("kontrol.ekran.guncellenemediGovde")];
+      platformAlert(t("kontrol.ekran.guncellenemedi"), [...kartRedleri, ...sonuc].join("\n"));
       return;
     }
     // KT1d: durdurulan bobinler — satırı "stopped" olan (kimliği yoksa sıradan: sunucu satırları istek sırasıyla döner) ya da

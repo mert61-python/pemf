@@ -142,7 +142,11 @@
       "sonuc_degil": "guvenlik.mandal.onceSifirla",
       "uyari_icerir": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi",
       "uyari_degil": "kontrol.ekran.guncellenemediGovde",
-      "_not": "Uygula uyarısı kartın NEDENİNİ söylemeli (TD6 K3 · Y74) ve gerçeğe aykırı \"bobinler ESKİ parametrelerle sürülmeye devam ediyor olabilir\" DEMEMELİ (ret ACİL DURDUR yolundan bütün bobinleri durdurdu, seans kapandı)."
+      "_not": "Uygula uyarısı kartın NEDENİNİ söyler (TD6 K3 · Y74), durumu (ACİL DURDURMA mandallı — ret bütün bobinleri durdurdu, seans kapandı) ve eylemi ('Sıfırla' önce) söyler; gerçeğe aykırı \"bobinler ESKİ parametrelerle sürülmeye devam ediyor olabilir\" DEMEZ (DT-K1, DT3).",
+      "uyari_sonuc": [
+        "guvenlik.mandal.baslik",
+        "guvenlik.mandal.onceSifirla"
+      ]
     },
     "yanit": {
       "_not": "GERÇEK uçtan ölçülen (DT2): kart ACK/NACK beklenir; reddedilen bobinin satırı kartın nedeni + eylemiyle döner, paketin geri kalanı uygulanmadı.",
@@ -233,6 +237,81 @@
     "ekran": {
       "hata": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirip yeniden başlatın (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın).",
       "_not": "bobin kartı kartın nedenini + eylemini AYNEN gösterir (TD6 K3)"
+    }
+  },
+  "seanssiz_uygula": {
+    "_aciklama": "(C) Seans YOKKEN bobin 3 kartından başlatılmış bobin (bobinKartiTekil: 107 Hz / %30 / 90° / 8 dk) — kartına %60 yazılıp '🔄 Parametreleri Uygula'ya basılır → kart reddeder; mandal KURULMAZ (Y74); ekran kartın nedenini + 'bobinler ESKİ parametrelerle sürülmeye devam ediyor olabilir' der — kart reddedilen değeri HİÇ uygulamaz, bobin ya eski değerinde sürer ya durur (DT-K1 seanssız kolu, DT3).",
+    "on_kosul": "bobinKartiTekil",
+    "girdi": {
+      "hasta": {
+        "id": "p-dt-1",
+        "ad": "Pamuk"
+      },
+      "operator_eposta": "vet@klinik.test",
+      "ust_satir": {
+        "frekans": "60",
+        "duty": "10",
+        "faz": "30",
+        "sure_dk": "7"
+      },
+      "kartlar": {
+        "3": {
+          "frekans": "107",
+          "duty": "60",
+          "faz": "90",
+          "sure_dk": "8"
+        }
+      },
+      "dugme": "kontrol.ekran.parametreleriUygula"
+    },
+    "istek": {
+      "yol": "/coil/batch",
+      "govde": {
+        "coil_ids": [
+          3
+        ],
+        "freq": 60,
+        "duty": 10,
+        "phase": 30,
+        "duration": 420,
+        "start": true,
+        "bobin_parametreleri": [
+          {
+            "coil_id": 3,
+            "frequency": 107,
+            "duty": 60,
+            "phase": 90,
+            "duration_minutes": 8
+          }
+        ]
+      }
+    },
+    "yanit": {
+      "status": "success",
+      "results": [
+        {
+          "coilId": 3,
+          "status": "error",
+          "transport": "stm32",
+          "kartReddetti": true,
+          "mesaj": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirip yeniden başlatın (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın)."
+        }
+      ],
+      "_not": "GERÇEK uçtan ölçülen (DT3): seanssız ret — reddedilen satır kartın nedeni + eylemiyle döner; mandal kurulmaz."
+    },
+    "mandal_aktif": false,
+    "kart": {
+      "reddedilen_bobin": 3,
+      "eski": [
+        107,
+        30,
+        90
+      ]
+    },
+    "ekran": {
+      "uyari_icerir": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi",
+      "uyari_sonuc": "kontrol.ekran.guncellenemediGovde",
+      "uyari_degil": "guvenlik.mandal.onceSifirla"
     }
   }
 }

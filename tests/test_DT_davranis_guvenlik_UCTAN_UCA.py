@@ -24,6 +24,7 @@ from sanal_kart import (
     gecis_dogru,
     gonder,
     ilk_calisan,
+    paket_alanlari,
     paket_farki,
     sozlesme,
     yanit_uyar,
@@ -228,3 +229,36 @@ def test_DT_akis9_seanssiz_kart_REDDI_mandal_KURMAZ_bildirim_SIFIRLA_demez_bobin
     assert [calisan_bobinler(p) for p in o.kart.cozulmus(t0, reddedileni_atla=True) if calisan_bobinler(p)] == [], (
         "reddedilen bobin kartça sürüldü"
     )
+
+
+def test_DT_akis9_seanssiz_UYGULA_kart_REDDI_mandal_KURMAZ_yanit_NEDENI_tasir_reddedilen_deger_KARTA_ULASMAZ(ortam):
+    """DT-K1'in seanssız kolu (DT3): bobin kartından başlatılmış bobin (seans YOK) %60'a çekilip "Parametreleri Uygula" → kart
+    reddeder; mandal KURULMAZ (Y74), sunucu yanıtı reddedilen satırda kartın nedenini + eylemini taşır (ekran onu gösterir) ve
+    reddedilen değer karta HİÇ uygulanmaz — bobin ya ESKİ değerinde sürer ya durur ("ESKİ parametrelerle sürülmeye devam ediyor
+    olabilir" uyarısı doğru)."""
+    from servers import api_server as api
+
+    o = ortam
+    s = sozlesme("kartReddi")["seanssiz_uygula"]
+    on = sozlesme(s["on_kosul"])["baslat"]
+    assert bilinmeyen_alanlar(api.BatchCoilPayload, s["istek"]["govde"]) == []
+    t_bas = time.monotonic()
+    yanit_uyar(o.c.post("/api" + on["istek"]["yol"], json=on["istek"]["govde"]), on["yanit"], on["istek"]["yol"])
+    ilk_calisan(o, t_bas)
+    assert not o.c.get("/api/session/active").json().get("is_active"), "ön koşul: seans YOK"
+    t0 = time.monotonic()
+    r = o.c.post("/api" + s["istek"]["yol"], json=s["istek"]["govde"])
+    beklenen_yanit = {k: v for k, v in s["yanit"].items() if not k.startswith("_")}
+    assert r.status_code == 200 and r.json() == beklenen_yanit, (
+        f"/coil/batch GERÇEK yanıtı sözleşmeden farklı (arayüz uyarısını bu yanıttan kurar): {r.status_code} {r.text[:600]}"
+    )
+    assert bekle(lambda: o.kart.yanitlar("-> STM_NACK", t0), 3.0), "kart %60 duty paketini reddetmedi (NACK yok)"
+    time.sleep(0.8)  # en az bir keep-alive turu daha
+    assert (o.c.get("/api/dashboard-snapshot").json().get("estopMandali") or {}).get("aktif") is s["mandal_aktif"], (
+        "seanssız kart reddi mandal KURDU (Y74 kapsamı dışı)"
+    )
+    b = s["kart"]["reddedilen_bobin"]
+    eski = tuple(float(x) for x in s["kart"]["eski"])
+    for p in o.kart.cozulmus(t0, reddedileni_atla=True):
+        f, d, ph, _t = paket_alanlari(p)[b]
+        assert d == 0 or (f, d, ph) == eski, f"bobin {b} kartta ne ESKİ değerinde ne durmuş: {(f, d, ph)} (eski {eski})"

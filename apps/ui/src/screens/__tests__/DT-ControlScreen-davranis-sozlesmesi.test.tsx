@@ -328,12 +328,19 @@ type KartReddi = {
     istek: { yol: string; govde: unknown };
     yanit: Record<string, unknown>;
     mandal: Record<string, unknown> & { eylemler: Record<string, string> };
-    ekran: { neden: string; sonuc: string; sonuc_degil: string; uyari_icerir: string; uyari_degil: string };
+    ekran: {
+      neden: string; sonuc: string; sonuc_degil: string; uyari_icerir: string; uyari_degil: string; uyari_sonuc: string[];
+    };
   };
   seanssiz: Sozlesme & {
     girdi: { bobin: number };
     yanit: Record<string, unknown>;
     ekran: { hata: string };
+  };
+  seanssiz_uygula: Sozlesme & {
+    kart: { reddedilen_bobin: number };
+    yanit: Record<string, unknown>;
+    ekran: { uyari_icerir: string; uyari_sonuc: string; uyari_degil: string };
   };
 };
 
@@ -363,14 +370,31 @@ it("KRITIK akış 9 — seansta %60 duty: ekran SINIRLAMADAN gönderir (manuel s
   expect(uyari.mock.calls.map((c) => c[0])).not.toContain(T("kontrol.ekran.uygulandi"));
 });
 
-// DT kusur DT-K1 (DT2 · önem ORTA): `ControlScreen.handleParametreGuncelle` kart reddinde satırın `mesaj`ını (neden + eylem) okumaz;
-// genel "güncellenemedi — bobinler ESKİ parametrelerle sürülmeye devam ediyor olabilir" der. Gerçekte ret ACİL DURDUR yolundan
-// bütün bobinleri durdurdu ve seansı kapattı (pytest yarısı ölçer). DT3 düzeltince `it.failing` → `it`.
-it.failing("KRITIK akış 9 — seansta kart reddi: Uygula uyarısı kartın NEDENİNİ söyler, 'eski parametrelerle sürülüyor olabilir' DEMEZ (DT kusur DT-K1)", async () => {
+// DT-K1 (DT2 kusuru, DT3 düzeltmesi): kart reddinde Uygula uyarısı satırın `mesaj`ını (kartın nedeni + eylem) söyler. Seansta ret ACİL
+// DURDUR yolundan bütün bobinleri durdurdu, seansı kapattı ve mandalı kurdu (pytest yarısı ölçer) → uyarı mandalı ve "önce Sıfırla"yı
+// söyler; gerçeğe aykırı "bobinler ESKİ parametrelerle sürülmeye devam ediyor olabilir" DEMEZ.
+it("KRITIK akış 9 — seansta kart reddi: Uygula uyarısı kartın NEDENİNİ + mandalı + 'önce Sıfırla'yı söyler, 'eski parametrelerle sürülüyor olabilir' DEMEZ (DT-K1)", async () => {
   const { s } = await seanstaKartReddi();
   const gosterilen = uyari.mock.calls.map((c) => `${c[0]}\n${c[1]}`).join(" | ");
   expect(gosterilen).toContain(s.seansta.ekran.uyari_icerir);
+  for (const k of s.seansta.ekran.uyari_sonuc) expect(gosterilen).toContain(T(k));
   expect(gosterilen).not.toContain(T(s.seansta.ekran.uyari_degil));
+});
+
+it("KRITIK akış 9 — seanssız Uygula kart reddi: uyarı kartın NEDENİNİ + 'eski parametrelerle sürülüyor olabilir' der, 'Sıfırla' DEMEZ (DT-K1 seanssız)", async () => {
+  const s = (SOZLESME("kartReddi") as unknown as KartReddi).seanssiz_uygula;
+  mockSnap = { ...SNAP, coils: SNAP.coils.map((c) => ({ ...c, running: c.id === s.kart.reddedilen_bobin })) };
+  const yanit = Object.fromEntries(Object.entries(s.yanit).filter(([k]) => !k.startsWith("_")));
+  const ag = sahteAg((yol) => (yol === s.istek.yol ? { govde: yanit } : undefined));
+  const u = await manuelEkran(s);
+  await girdiyiYaz(u, s.girdi);
+  await bas(u, s.girdi.dugme);
+  await act(async () => {});
+  expect(ag.istekler.filter((i) => i.yontem === "POST").map((i) => ({ yol: i.yol, govde: i.govde }))).toEqual([s.istek]);
+  const gosterilen = uyari.mock.calls.map((c) => `${c[0]}\n${c[1]}`).join(" | ");
+  expect(gosterilen).toContain(s.ekran.uyari_icerir);
+  expect(gosterilen).toContain(T(s.ekran.uyari_sonuc));
+  expect(gosterilen).not.toContain(T(s.ekran.uyari_degil));
 });
 
 it("KRITIK akış 9 — seansta kart reddi: mandal bandı sunucunun durumuyla nedeni + EYLEMİ söyler, 'Sıfırla'yı iki kez yazmaz", async () => {
