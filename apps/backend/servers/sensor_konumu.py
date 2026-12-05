@@ -7,7 +7,9 @@ fark %. Serbest dilimde tahmin YOK. Giriş HİÇ yoksa dilim de yok → seans de
 
 Konum çevirisi Doğrula'nın kullandığı kabin kalibrasyonu kuralıyla AYNI (`sabit_duzlem.kabin_noktasi_mm`, ölçü kabin kalibrasyonunun
 iç ölçüsünden; ikinci bir çerçeve YOK). Model: canlı alan haritasıyla AYNI fizik (`canli_alan_hesapci` — `AlanModeli.td_dalga_faz` +
-`gram_tepe`, ortak dalga). YALNIZ GÖSTERİM — sürüşe ve ACİL DURDUR'a hiçbir koşul eklemez."""
+`gram_tepe`, ortak dalga). YALNIZ GÖSTERİM — sürüşe ve ACİL DURDUR'a hiçbir koşul eklemez.
+TY2d (istem 85 · Y424 · BI-A4): tahmin seansın KAYITLI Sürüş Kipi'yle (`SURUS_KIPI_PARAMETRESI`, seans başında yazılır) — tek yönlü sürülen
+bobin tek yönlü modelle (canlı alanla aynı kural); kayıt yoksa çift yönlü (eski davranış BİREBİR)."""
 
 from __future__ import annotations
 
@@ -22,6 +24,9 @@ SINIR_CM = (0.0, 100.0)
 NOT_AZAMI = 200
 #: Seans dışı zamanda giriş: başlangıç / bitiş damgasına bu kadar pay (saat yuvarlaması).
 ZAMAN_PAYI_SN = 5.0
+#: TY2d: seansın Sürüş Kipi kaydı (`session_parameters`; değer = Kontrol ⚡ Sürüş Kipi isteği, bit c = bobin c+1 tek yönlü). Kip seans içinde
+#: 409 ile sabit (TY2b) → seans başında bir kez yazılır.
+SURUS_KIPI_PARAMETRESI = "surus_kipi"
 
 from pydantic import BaseModel  # noqa: E402
 
@@ -83,9 +88,27 @@ def kabin_noktasi(sol_cm: float, on_cm: float, yukseklik_cm: float) -> list | No
     return [float(v) for v in sd.kabin_noktasi_mm(sol_cm, on_cm, yukseklik_cm, hm.ext_cm)]
 
 
-def nokta_tahmini(P_mm: list, bobinler: list, model_saglayici: Callable | None = None) -> float | None:
+def kip_kaydi(istek) -> str | None:
+    """TY2d: seans başında kayda yazılacak Sürüş Kipi değeri — 1–5'ten biri tek yönlüyse maskenin metni, değilse None (YAZILMAZ: çift yönlü
+    seansın kaydı BİREBİR; 6–7 donanımda zaten tek yönlü)."""
+    from servers import canli_alan_hesapci as h
+
+    m = int(istek or 0)
+    return None if h.surus_kipi(m) is None else str(m)
+
+
+def seans_surus_kipi(parametreler) -> str | None:
+    """`get_session_details()['parameters']` (`{ad: {"value": …}}`) → kayıtlı Sürüş Kipi ham değeri; yoksa None (eski / çift yönlü kayıt)."""
+    satir = (parametreler or {}).get(SURUS_KIPI_PARAMETRESI)
+    return satir.get("value") if isinstance(satir, dict) else None
+
+
+def nokta_tahmini(P_mm: list, bobinler: list, model_saglayici: Callable | None = None, bipolar=None) -> float | None:
     """`bobinler` = [(bobin, frekans_hz, duty_oran, faz_derece)] ile `P_mm` noktasında tepe |B| (mT) — canlı alan haritasının fiziği.
-    Model / kalibrasyon yoksa, nokta tablo dışındaysa ya da bobin yoksa None."""
+    Model / kalibrasyon yoksa, nokta tablo dışındaysa ya da bobin yoksa None. TY2d: `bipolar` (7,) bobin başına sürüş kipi → sağlayıcıya
+    iletilir (`varsayilan_model(f, bipolar=…)`; tek yönlü eğri yoksa hata → None); None → çağrı ESKİSİYLE BİREBİR."""
+    import functools
+
     import numpy as np
 
     from servers import canli_alan_hesapci as h
@@ -93,6 +116,8 @@ def nokta_tahmini(P_mm: list, bobinler: list, model_saglayici: Callable | None =
     if not bobinler:
         return None
     model = model_saglayici or h.varsayilan_model
+    if bipolar is not None:
+        model = functools.partial(model, bipolar=bipolar)
     try:
         from ai_hub.odak.alan import gram, gram_tepe, ortak_dalga
 
@@ -137,6 +162,26 @@ def _surus(kosular: list, t0: float, t1: float) -> list:
     ]
 
 
+def _kipli_tahmin(tahmin: Callable, P, surus: list, kip):
+    """TY2d: kayıtlı kip yok → `tahmin(P, surus)` (ESKİSİYLE BİREBİR, çift yönlü). Varsa dilimde SÜRÜLEN bobinlerin tek yönlü bitleri (canlı
+    alanın kuralı: istek & çalışan; `canli_alan_hesapci.surus_kipi`) → o kipin modeli. Kayıt bozuksa tahmin YOK (yanlış modelle sayı yazılmaz)."""
+    if kip is None:
+        return tahmin(P, surus)
+    from servers import canli_alan_hesapci as h
+
+    try:
+        m = int(kip)
+        h.surus_kipi(m)  # aralık denetimi (0..127)
+    except (TypeError, ValueError):
+        import logging
+
+        logging.getLogger(__name__).warning("sensör konumu: seansın sürüş kipi kaydı bozuk — model tahmini yok (TY2d)")
+        return None
+    calisan = sum(1 << (b - 1) for b, _, _, _ in surus if 1 <= b <= h.N_BOBIN)
+    bip = h.surus_kipi(m & calisan)
+    return tahmin(P, surus) if bip is None else tahmin(P, surus, bipolar=bip)
+
+
 def cm_metni(v) -> str:
     """YS2 d (B7, YG0 25-11): konum sayısı — en çok 2 ondalık, sondaki sıfırlar atılır, ondalık ayırıcı istek dilinde (TR "0,75" ·
     EN "0.75"). Arayüz `KabinSensoruKarti.konumOzeti` ile AYNI kural (eskiden detay "0,8", PDF / CSV "0.75" yazıyordu)."""
@@ -162,8 +207,10 @@ def dilimler(
     *,
     nokta: Callable | None = None,
     tahmin: Callable | None = None,
+    surus_kipi=None,
 ) -> list:
-    """Girişler → zaman dilimleri (giriş yoksa BOŞ liste — çıktı bugünküyle birebir). İlk girişten önceki süre "serbest" dilimdir."""
+    """Girişler → zaman dilimleri (giriş yoksa BOŞ liste — çıktı bugünküyle birebir). İlk girişten önceki süre "serbest" dilimdir.
+    TY2d: `surus_kipi` = seansın kayıtlı Sürüş Kipi (`seans_surus_kipi`); None → tahmin eskisiyle BİREBİR."""
     if not konumlar:
         return []
     nokta = nokta or kabin_noktasi
@@ -214,7 +261,7 @@ def dilimler(
         if not serbest and _sonlu(d["sol_cm"], d["on_cm"], d["yukseklik_cm"]):
             P = nokta(float(d["sol_cm"]), float(d["on_cm"]), float(d["yukseklik_cm"]))
             if P is not None:
-                d["tahmin_mt"] = tahmin(P, _surus(kosular, t0, t1))
+                d["tahmin_mt"] = _kipli_tahmin(tahmin, P, _surus(kosular, t0, t1), surus_kipi)
         if d["tahmin_mt"] and d["ortalama_mt"] is not None:
             d["fark_yuzde"] = round((d["ortalama_mt"] - d["tahmin_mt"]) / d["tahmin_mt"] * 100.0, 1)
         sonuc.append(d)

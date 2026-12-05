@@ -77,6 +77,20 @@ def _canli_alan_surus_kipi() -> int:
     return hw.surus_kipi_istegi() if hw is not None else 0
 
 
+def _seans_surus_kipi_yaz(db, sid) -> None:
+    """TY2d (istem 85 · Y424 · BI-A4): seansın Sürüş Kipi'ni (canlı alanla AYNI tek kaynak; seans içinde 409 ile sabit — TY2b) kayda
+    yazar → detay / CSV / PDF model tahmini seansın SÜRÜLDÜĞÜ kiple (`sensor_konumu.dilimler`). Yalnız 1–5'ten biri tek yönlüyse yazılır
+    (çift yönlü seansın kaydı BİREBİR). Yazılamazsa seans etkilenmez (yalnız gösterim)."""
+    from servers import sensor_konumu as sk
+
+    try:
+        deger = sk.kip_kaydi(_canli_alan_surus_kipi())
+        if deger is not None:
+            db.set_session_parameter(sid, sk.SURUS_KIPI_PARAMETRESI, deger, "")
+    except Exception:
+        logging.getLogger(__name__).warning("seans sürüş kipi kayda yazılamadı (TY2d)", exc_info=True)
+
+
 def _canli_alan_gonder(ileti: dict, alicilar: list) -> None:
     _ws_broadcast_sync(ileti, alicilar=alicilar)
 
@@ -4524,6 +4538,7 @@ async def start_session(payload: SessionStartPayload, request: Request):
                     db.set_session_parameter(_sid, "audit_ref", str(_ref), "")
             except Exception:
                 logging.getLogger(__name__).debug("set_session_parameter(audit_ref) hatasi", exc_info=True)
+            _seans_surus_kipi_yaz(db, _sid)  # TY2d: tek yönlü seansın ayrıntısı tek yönlü modelle
             # KT1b (Y402 · KT1 S-KT.1): başlatma türü + bobin başına PLANLANAN frekans / duty / faz / süre (karta GİDEN normalize
             # değer). Seans satırının frekansı toplu değerdir; geçmiş / PDF "bobin başına ayar" satırını buradan kurar. Gerçekte
             # sürülen değer ve süre koşu kayıtlarındadır (reddedilen bobin koşu kaydı açmaz). Otomatik / eski istemci yazmaz.
@@ -5331,6 +5346,7 @@ def start_ai_session(
                 # Y386: ODAK sürüş amacı (odaklı / hedefte en yüksek alan) — VERİ (kod), çevrilmez
                 if (kayit or {}).get("amac"):
                     _db.set_session_parameter(_ai_sid, "odak_amac", str(kayit["amac"]), "")
+                _seans_surus_kipi_yaz(_db, _ai_sid)  # TY2d: tek yönlü seansın ayrıntısı tek yönlü modelle
         except Exception:
             logging.getLogger(__name__).debug("AI set_session_meta hatasi", exc_info=True)
     # 1-C inceleme i1-F3: çağıran geri almayı bu kimliğe bağlar (`_seansi_geri_al(..., kimlik)`; bugün AI Pro `/start`,
