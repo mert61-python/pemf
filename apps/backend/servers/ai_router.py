@@ -228,6 +228,9 @@ def _get_or_load_model(key: str, loader_fn):
 
 _MAX_IMAGE_BYTES = 25 * 1024 * 1024  # 25 MB — tek görüntü üst sınırı (sınırsız upload = RAM DoS koruması)
 _MAX_IMAGE_PIXELS = 50_000_000  # 50 MP — dekompresyon-bombası koruması (küçük dosya → dev BGR ayırma → OOM)
+#: GI2-A.4 (S-GI2.5): `_decode_image`in kabul ettiği biçimler (PIL AÇMA kimlikleri — izin listesi). Telefonların çok kareli MPO'su
+#: JPEG eklentisiyle açılır (`im.format == "MPO"`); "MPO" bir açma kimliği DEĞİL — listede olsa tanınmayan her girdide KeyError verir.
+_IZINLI_GORSEL_BICIMLERI = ("JPEG", "PNG", "WEBP", "BMP", "TIFF")
 
 
 async def _decode_image(file, image_base64, *, label: str) -> np.ndarray:
@@ -256,7 +259,9 @@ async def _decode_image(file, image_base64, *, label: str) -> np.ndarray:
 
         from PIL import Image as _PILImage
 
-        with _PILImage.open(_io.BytesIO(content)) as _im:
+        # GI2-A.4 (S-GI2.5 · Y362): kimliksiz `/api/ai/vision/*` yüklemesi YALNIZ izinli biçimlerin ayrıştırıcısına girer — PIL'in öteki
+        # biçim eklentileri (TGA / PCX / SGI …) anahtarsız LAN girdisiyle koşmaz.
+        with _PILImage.open(_io.BytesIO(content), formats=_IZINLI_GORSEL_BICIMLERI) as _im:
             _w, _h = _im.size
             if _w * _h > _MAX_IMAGE_PIXELS:
                 raise ValueError(
@@ -265,13 +270,20 @@ async def _decode_image(file, image_base64, *, label: str) -> np.ndarray:
     except ValueError:
         raise
     except Exception:
-        pass  # PIL header okuyamazsa cv2'ye bırak (bozuk/desteklenmeyen format zaten reddedilir)
+        # GI2-A.4: izin listesi DIŞI / tanınmayan girdi cv2'ye de BIRAKILMAZ (eskiden bırakılıyordu): cv2'nin PNM / JPEG 2000 / EXR …
+        # çözücüleri yukarıdaki 50 MP başlık denetimi OLMADAN koşardı (64 MP PBM ölçüldü). 500 değil, anlamlı 415.
+        logger.error(
+            "%s: görüntü biçimi tanınmadı / izinli değil (boyut=%d, baş=%r)", label, len(content), content[:40]
+        )
+        stripped = content.strip()
+        if stripped.startswith(b"<!DOCTYPE html>") or stripped.startswith(b"<html"):
+            raise ValueError("Görüntü yerine HTML (index.html) alındı. React paketini kontrol edin.") from None
+        raise HTTPException(
+            status_code=415, detail=ceviri.t("ai.hata.gorselBicimDesteklenmiyor", boyut=len(content))
+        ) from None
     img = cv2.imdecode(np.frombuffer(content, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
-        stripped = content.strip()
         logger.error("%s: görüntü decode edilemedi (boyut=%d, baş=%r)", label, len(content), content[:40])
-        if stripped.startswith(b"<!DOCTYPE html>") or stripped.startswith(b"<html"):
-            raise ValueError("Görüntü yerine HTML (index.html) alındı. React paketini kontrol edin.")
         raise ValueError(f"Geçersiz görüntü verisi. Alınan boyut: {len(content)} bytes.")
     # ALAN (modalite) DENETİMİ — 2026-08-06: sınıflandırıcılar eğitim dağılımının DIŞINDAKİ bir
     # girdiye de softmax ile %100 "güvenir" (Böbrek Patoloji'ye CT kesiti → "Grade 4 · %100").

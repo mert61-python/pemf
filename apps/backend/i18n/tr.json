@@ -208,6 +208,7 @@
       "gecmiseYazilamadi": "AI analizi geçmişe kaydedilemedi (kayıt veritabanına yazılamadı — disk dolu ya da veritabanı kilitli olabilir). Sonuç ekranda duruyor; değerlendirme ve rapor için sorunu giderip analizi yeniden çalıştırın.",
       "genSutunSayisi": "Gen sütun sayısı uyuşmuyor: beklenen {{beklenen}} (eğitim/TCGA sırası), gelen {{gelen}}. 1. sütun hasta ID olmalı.",
       "gerekceZorunlu": "Red ve düzeltme için gerekçe/açıklama zorunludur.",
+      "gorselBicimDesteklenmiyor": "Görüntü biçimi desteklenmiyor ya da dosya bozuk ({{boyut}} bayt). Desteklenen biçimler: JPEG, PNG, WEBP, BMP, TIFF.",
       "hastalikAnalizi": "Hastalık analizi hatası",
       "histopatoloji": "Histopatoloji analiz hatası",
       "kayitDbAcilamadi": "Kayıt veritabanı açılamadı.",
