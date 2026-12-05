@@ -50,7 +50,6 @@ jest.mock("@/context/UserModeContext", () => ({
 jest.mock("@/components/ui/NotificationCenter", () => ({ NotificationCenter: () => null }));
 
 import { act, fireEvent, render } from "@testing-library/react-native";
-import type { ReactTestInstance } from "react-test-renderer";
 import React from "react";
 import { StyleSheet } from "react-native";
 import { DashboardScreen } from "@/screens/DashboardScreen";
@@ -68,7 +67,8 @@ const snap = (running: boolean) => ({
 const ETIKET = "Acil durdur"; // guvenlik.acilDurdur.erisimEtiketi (kritik metin)
 
 /** DOM'da düğmenin ebeveyni olacak EN YAKIN yerel (host) ata — CSS sticky'nin kapsayıcı bloğu. */
-function hostEbeveyn(n: ReactTestInstance): ReactTestInstance | null {
+type Dugum = ReturnType<ReturnType<typeof render>["getByLabelText"]>;
+function hostEbeveyn(n: Dugum): Dugum | null {
   let p = n.parent;
   while (p && typeof p.type !== "string") p = p.parent;
   return p;
