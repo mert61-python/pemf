@@ -31,10 +31,22 @@ LAUNCHER = "PEMF_LAUNCHER_VERSION"
 
 
 @pytest.fixture()
-def fm(monkeypatch):
+def fm(monkeypatch, tmp_path):
     m = importlib.import_module("servers.firmware_manager")
     importlib.reload(m)
     monkeypatch.setattr(m.um, "get_current_version", lambda: "1.9.53")
+    # GI3 GI2-A.2: yakıcı aramasının EN ALT katı (dosya sistemi) sahte — sonuç makinedeki gerçek `C:\ST` (CubeIDE) / PATH'e bağlı
+    # kalmasın (kurulu üründe `C:\ST` artık aranmıyor). Yakıcı ÇALIŞTIRILMAZ (`_firmware_uygula` kayıtçı).
+    from utils import stm_yakma as sy
+
+    cli = tmp_path / "STMicroelectronics" / "STM32CubeProgrammer" / "bin" / "STM32_Programmer_CLI.exe"
+    cli.parent.mkdir(parents=True)
+    cli.write_bytes(b"MZ-sahte-kurulu-CubeProgrammer")
+    monkeypatch.setattr(sy, "CLI_ARAMA", (tmp_path / "STMicroelectronics",))
+    gercek_which = sy.shutil.which
+    monkeypatch.setattr(
+        sy.shutil, "which", lambda ad, *a, **k: None if ad == "STM32_Programmer_CLI" else gercek_which(ad, *a, **k)
+    )
     return m
 
 
