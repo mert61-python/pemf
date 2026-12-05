@@ -75,14 +75,20 @@ def test_KRITIK_rust_kaynagi_DEGISIRSE_ya_da_YALNIZ_YORUMDA_kalirsa_KIRMIZI(pyt,
 
 
 def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
-    """Bu dalda launcher altında değişen tek dosya Rust TEST dosyası olmalı (ikili + kurucu değişmez — 2.4.0 kurucusu donduruldu)."""
-    r = subprocess.run(
-        ["git", "diff", "--name-only", "yayin/1.9.54...HEAD", "--", "launcher"],
-        cwd=KOK,
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
+    """Bu dalda launcher altında değişen tek dosya Rust TEST dosyası olmalı (ikili + kurucu değişmez — 2.4.0 kurucusu donduruldu).
+
+    CI (CH2): başka dalın koşusunda yerel `yayin/1.9.54` dalı yok, tam geçmişle gelen `origin/yayin/1.9.54` var → ona düşülür
+    (yalnız ikisi de yoksa atlanır; atlama defterde değil = atlanan kapısı kırmızı)."""
+    for ref in ("yayin/1.9.54", "origin/yayin/1.9.54"):
+        r = subprocess.run(
+            ["git", "diff", "--name-only", f"{ref}...HEAD", "--", "launcher"],
+            cwd=KOK,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        if r.returncode == 0:
+            break
     if r.returncode != 0:
         pytest.skip(f"yayin/1.9.54 referansı yok (klon / CI): {r.stderr.strip()[:120]}")
     degisen = [s for s in r.stdout.splitlines() if s]
