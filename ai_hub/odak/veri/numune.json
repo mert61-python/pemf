@@ -1,6 +1,6 @@
 {
  "surum": 1,
- "kaynak": "ODK eğitim varsayımları (DENETIM/odak/model/numune_on.json); fantom KD-3b ölçüleriyle güncellenir",
+ "kaynak": "ODK eğitim varsayımları (DENETIM/odak/model/numune_on.json); fantom FK1 (05-12) gerçek ölçüleri (DENETIM/odak/fk1_model/numune_fk1.json)",
  "plaka": {
   "satir": 4,
   "sutun": 6,
@@ -9,11 +9,15 @@
  },
  "fantom": {
   "boyut_mm": [
-   150.0,
-   100.0,
+   128.3,
+   73.4,
    30.0
   ],
   "tumor_yukseklik_mm": 15.0,
+  "tumor_yukseklik_aralik_mm": [
+   10.0,
+   32.0
+  ],
   "cevre_haric_yaricap_mm": 25.0
  },
  "kedi": {

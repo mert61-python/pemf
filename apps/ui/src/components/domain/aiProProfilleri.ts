@@ -13,7 +13,7 @@
  * VERMEZ; kısıt yalnız arayüzdedir. Güvenlik onay mührüyle sağlanır: `/propose` modeli mühürler,
  * `/start` onu mühürden okur (bkz. servers/ai_pro_hedef.py).
  *
- * ⚠️ Araştırma modelleriyle SÜRÜŞ ayrıca `PEMF_ARASTIRMA_AIPRO` bayrağına bağlıdır (tezgâh
+ * ⚠️ Petri ile SÜRÜŞ ayrıca `PEMF_ARASTIRMA_AIPRO` bayrağına bağlıdır (fantom FK1b · Y422 ile bayraksız; tezgâh
  * doğrulaması bekliyor). Panel bunu `/ai/pro/status` yanıtındaki `arastirmaAiProAcik` alanından
  * okur ve kartı "Deneysel" olarak pasifleştirir.
  */

@@ -12,8 +12,9 @@
  * ölçümü (plan kararı #6: hedef düzlemini ölçüp yazmak) tam bu önizlemeyi gerektirir. Öneri/sürüş
  * yolunu backend 409 ile kapatır ve kart bunu peşinen söyler.
  *
- * ⚠️ T-f (Y195, GÜVENLİK): FANTOM sürüşü AYRI bayrakta (`PEMF_ARASTIRMA_AIPRO_FANTOM`, varsayılan KAPALI) — petri için açılan bayrak
- * fantomu açmaz. Fantom kartı kendi bayrağına göre "AI Pro sürüşü KAPALI" der (eski backend alanı göndermezse genel bayrağa düşer).
+ * FK1b · Y422 (sahip 05-12): FANTOM sürüşü üründe AÇIK — backend `arastirmaAiProFantomAcik: true` gönderir; genel bayrak yalnız petriyi
+ * kapatır ve not yalnız petriyi söyler. Eski backend alanı göndermezse fantom genel bayrağa düşer (eski "fantom/petri" notu);
+ * T-f dönemi backend fantomu kapalı bildirirse kart genel "Deneysel" rozetini taşır (fantoma özel kilit metni kaldırıldı).
  */
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { colors, spacing, typography, touch } from "@/theme/tokens";
@@ -42,11 +43,11 @@ export function ModelSecimKartlari({
   kurulum?: Partial<Record<HedefModeli, KurulumDurumu>>;
   /** `arastirmaAiProAcik`: null = bilinmiyor (eski sunucu / durum okunamadı). */
   arastirmaAcik?: boolean | null;
-  /** T-f `arastirmaAiProFantomAcik`: null = bilinmiyor (eski sunucu) → `arastirmaAcik`. */
+  /** `arastirmaAiProFantomAcik` (FK1b · Y422: yeni backend hep true): null = bilinmiyor (eski sunucu) → `arastirmaAcik`. */
   fantomAcik?: boolean | null;
 }) {
   const { t } = useTranslation();
-  // T-f: modelin SÜRÜŞ bayrağı — fantom kendi bayrağına, öteki araştırma modelleri genel bayrağa bağlı.
+  // Modelin SÜRÜŞ durumu — fantom backend'in bildirdiğine, öteki araştırma modelleri (petri) genel bayrağa bağlı.
   const surusAcik = (m: HedefModeli): boolean | null => (m === "fantom" && fantomAcik !== null ? fantomAcik : arastirmaAcik);
   const fantomKapali = modeller.includes("fantom") && surusAcik("fantom") === false;
   return (
@@ -84,9 +85,7 @@ export function ModelSecimKartlari({
               ) : (
                 <Text style={styles.rozet}>{t("ai.pro.model.kurulumBilinmiyor")}</Text>
               )}
-              {m === "fantom" && fantomKapali && arastirmaAcik !== false ? (
-                <Text style={[styles.rozet, styles.rozetKotu]}>{t("ai.pro.model.fantomKapali")}</Text>
-              ) : surusAcik(m) === false ? (
+              {surusAcik(m) === false ? (
                 <Text style={[styles.rozet, styles.rozetUyari]}>{t("ai.pro.model.deneysel")}</Text>
               ) : null}
             </View>
@@ -96,10 +95,8 @@ export function ModelSecimKartlari({
       {kilitli && kilitNedeni ? <Text style={styles.kilit}>{kilitNedeni}</Text> : null}
       {arastirmaAcik === false ? (
         <Text style={styles.note}>
-          {t("ai.pro.model.dozOnaylanamaz")}
+          {fantomKapali ? t("ai.pro.model.dozOnaylanamaz") : t("ai.pro.model.petriDozOnaylanamaz")}
         </Text>
-      ) : fantomKapali ? (
-        <Text style={styles.note}>{t("ai.pro.model.fantomDozOnaylanamaz")}</Text>
       ) : null}
     </View>
   );

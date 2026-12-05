@@ -5316,7 +5316,14 @@
     },
     {
      "metin": "Fantom/petri 3B konum dönüşümü tezgâhta doğrulanmadı (plan kararı #6).",
-     "gerekce": "tanılama çıktısı (destek alanı `arastirmaAiPro.neden`) — saha destek sorusuna tek istekle yanıt",
+     "gerekce": "tanılama çıktısı (destek alanı `arastirmaAiPro.neden`) — FK1b · Y422 öncesi metin; paylaşılan TR tabanında (DENETIM\\I18N) durur, kaynakta yok — taban güncellenince silinir",
+     "turler": [
+      "sozluk"
+     ]
+    },
+    {
+     "metin": "Petri 3B konum dönüşümü tezgâhta doğrulanmadı (plan kararı #6).",
+     "gerekce": "tanılama çıktısı (destek alanı `arastirmaAiPro.neden`) — saha destek sorusuna tek istekle yanıt (FK1b · Y422: fantom bayraksız)",
      "turler": [
       "sozluk"
      ]

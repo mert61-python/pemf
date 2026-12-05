@@ -113,8 +113,10 @@ PLAKA_DIS_MM = {12: (127.76, 85.48), 24: (127.76, 85.48), 48: (127.76, 85.48), 9
 #: Kuyu ızgarasının görüldüğü düzlem = plaka ÜST yüzü (analiz de aynı düzlemi kullanır → kalibrasyonla tutarlı). Tabandan; 24'lük
 #: plaka (kapaksız) ~20 mm — sahip ölçüp ekranda değiştirebilir.
 VARSAYILAN_PLAKA_YUKSEKLIGI_MM = 20.0
-#: Fantom ayarı yoksa referans yerleşimin kutu ölçüsü (`phantom_layout_2026-10-02.json` → `phantom_box.size_mm`).
-VARSAYILAN_FANTOM_BOY_MM = (104.1, 65.0)
+#: Fantom ayarında boy / en yoksa: tezgâhtaki fantomun ölçüsü (FK0 03-12 kamera P2 ortancası + kalibrasyon, sahip cetveli 13 cm; FK1).
+#: Eskiden hocanın referans yerleşim kutusuydu (104,1 × 65) — FK1 c ölçtü: boy girilmeyince gerçek fantom P1'de 0 / 30, P2'de 4 / 30 karede
+#: "fantom boyu farklı" ile REDDEDİLİYORDU (ekran boy / eni "isteğe bağlı" diyor).
+VARSAYILAN_FANTOM_BOY_MM = (128.3, 73.4)
 
 #: Köşe adları — ekran ve API bu sırayı kullanır.
 KOSE_ADLARI = ("on_sol", "on_sag", "arka_sag", "arka_sol")

@@ -22,13 +22,17 @@ YEREL_Y_SABIT = {"FANTOM": 15.0, "KEDI_TV": 73.7}  # taban camından mm (eğitim
 SIVI_ORTA_PAYI = 5.0  # petri: taban + altlık + 5 mm (eğitimle aynı)
 
 
-def yerel_nokta(kip: str, oz: dict, taban_y: float) -> np.ndarray:
-    """Temel öznitelikler (ölçüm çerçevesi) → yerel alan noktası (ölçüm çerçevesi, mm)."""
+def yerel_nokta(kip: str, oz: dict, taban_y: float, ozellik_ad=None) -> np.ndarray:
+    """Temel öznitelikler (ölçüm çerçevesi) → yerel alan noktası (ölçüm çerçevesi, mm). `ozellik_ad`: modelin üst verisindeki öznitelik
+    adları — FK1: FANTOM modeli tümör yüksekliğiyle eğitildiyse (`tumor_y`, ölçüm çerçevesi mutlak) yerel nokta hedefin KENDİ yüksekliği
+    (eğitimle aynı); yükseklik özniteliği olmayan model (ODM / tek yönlü TY1) eğitildiği sabit yükseklikte (BİREBİR eskisi)."""
     if kip == "TUM_PETRI":
         return np.array([oz["plaka_x"], taban_y + oz["altlik"] + SIVI_ORTA_PAYI, oz["plaka_z"]])
     if kip == "KUYUCUK":
         return np.array([oz["hedef_x"], taban_y + oz["altlik"] + SIVI_ORTA_PAYI, oz["hedef_z"]])
     if kip == "FANTOM":
+        if ozellik_ad is not None and "tumor_y" in ozellik_ad:
+            return np.array([oz["tumor_x"], oz["tumor_y"], oz["tumor_z"]])
         return np.array([oz["tumor_x"], taban_y + YEREL_Y_SABIT["FANTOM"], oz["tumor_z"]])
     if kip == "KEDI_TV":
         return np.array([oz["kedi_x"], taban_y + YEREL_Y_SABIT["KEDI_TV"], oz["kedi_z"]])

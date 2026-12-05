@@ -223,33 +223,23 @@ def test_kosulsuz_petri_BAYRAK_KAPALI_baslatma_409_ve_muhurlu_karede_SURMEZ(o, m
     assert not surdu
 
 
-def test_kosulsuz_FANTOM_genel_bayrak_ACIK_fantom_bayragi_KAPALI_UCTAN_UCA_SURMEZ(o, monkeypatch):
-    from servers import ai_pro_hedef as hedef
-
-    monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
+def test_KARSIT_kosulsuz_FANTOM_BAYRAKSIZ_SURER_FK1b_Y422(o, monkeypatch):
+    """FK1b · Y422 (sahip 05-12): fantom AI Pro sürüşü üründe AÇIK — eski T-f testi (genel bayrak açık + fantom bayrağı kapalı →
+    öneri / başlatma / sürüş anı SÜRMEZ) tersine döndü. Bayrak YOK; koşulsuz kipte fantom petri (+ bayrak) gibi SÜRER."""
     o.fantom.sonuc_fn = lambda: _sonuc(warnings=("layout_mismatch: x",), reliable=False)
-    # (a) öneri: önizleme koşulsuz kipte taze konum bulmuş olsun
-    o.air._ai_hedef_modeli = "fantom"
-    o.air._ai_organ_id = 1
-    hedef.kosulsuz_ayarla(o.fantom, True)
-    o.air._ai_relocalize = True
-    ap.kare(o)  # mühürsüz kare: önbelleği koşulsuz damgasıyla doldurur (sürmez)
-    rp = o.c.post(
-        "/api/ai/pro/propose", json={"organ_id": 1, "duration_minutes": 5, "model": "fantom", "kosulsuz": True}
-    )
-    assert rp.status_code == 409, rp.text[:200]
-    # (b) başlatma (mühür doğrudan yazılmış onay)
-    assert _muhurlu_baslat(o, "fantom", kosulsuz=True).status_code == 409
-    # (c) sürüş anı (mühürlü seans başka yoldan)
-    hedef.kosulsuz_ayarla(o.fantom, True)
-    ap.muhurlu_seans_yaz(o.api, model="fantom", onay_hedefi=1)
-    surdu, _ = _kare_surdu_mu(o)
-    assert not surdu
-    # (d) takma ad: model adı büyük harf / boşluklu
-    rp2 = o.c.post(
-        "/api/ai/pro/propose", json={"organ_id": 1, "duration_minutes": 5, "model": " FANTOM ", "kosulsuz": True}
-    )
-    assert rp2.status_code in (409, 422), rp2.text[:200]
+    r = _muhurlu_baslat(o, "fantom", kosulsuz=True)
+    assert r.status_code == 200, r.text[:300]
+    assert o.fantom.kosulsuz is True
+    surdu, j = _kare_surdu_mu(o)
+    assert surdu and j.get("driven") is True, j
+
+
+def test_kosulsuz_FANTOM_bayraksiz_pemf_valid_YOK_SURMEZ(o, monkeypatch):
+    """FK1b · Y422: bayrak kalktı ama koşulsuzun KALAN kapıları fantomda da keser (konum kabin çerçevesinde değil → SÜRMEZ)."""
+    o.fantom.sonuc_fn = lambda: _sonuc(pemf_valid=False, warnings=("layout_mismatch: x",))
+    assert _muhurlu_baslat(o, "fantom", kosulsuz=True).status_code == 200
+    surdu, j = _kare_surdu_mu(o)
+    assert not surdu and j.get("driven") is not True
 
 
 def test_kosulsuz_ACIL_DURDUR_mandali_SURUSU_ENGELLER(o, monkeypatch):

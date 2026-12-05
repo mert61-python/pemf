@@ -43,6 +43,7 @@ from ...cv_ortak.pemf_kapisi import ISARET_TERS_METNI
 from ...cv_ortak import sabit_duzlem as _sd
 from .color_segment import segment_phantom, find_phantoms, Region, TUMOR, HEALTHY
 from .tumor_detect import TumorDetectCfg, detect_phantom_tumors
+from . import ayar_gudumlu as _ag
 from .ring_calib import detect_ring
 from .layout import Layout, register, fit_template
 from . import render as rd
@@ -262,6 +263,13 @@ class PhantomCvPipeline:
         # v2 hale/cekirdek yapisi yok -> v1 HSV algoritmasi (o fantomda dogrulanmis)
         structured = det.success and any(k in det.split_method
                                           for k in ("hole", "core", "log"))
+        if not structured and kd is not None and kd.harita is not None:
+            # FK1: sabit duzlem + fantom ayari varken cekirdeksiz / aralikli tumorler AYAR GUDUMLU (mm olcekli kume + GrabCut govde);
+            # bulunamazsa hocanin v1 yedegi AYNEN. Karari yine 3c denetimleri verir (koyuluk / boy / kor bolge / sahne).
+            kd_det = self._ayar_gudumlu(kd, img, orijinal_wh)
+            if kd_det is not None:
+                det, phantom, tumors, healthy = kd_det, kd_det.phantom, kd_det.tumors, kd_det.healthy
+                detect_method, structured = "kd_ayar_gudumlu", True
         if not structured:
             v1 = find_phantoms(img, self.cfg.segmentation, max_phantoms=1)
             if v1:
@@ -634,6 +642,20 @@ class PhantomCvPipeline:
         npz = _sd.npz_sha256(self.cfg.intrinsics_path()) if self.cfg.has_intrinsics() else None
         return _sd.kare_hazirla(d, kare_boyutu=orijinal_wh, kamera_indeksi=self.kamera_indeksi, npz_sha=npz,
                                  kamera_kimligi=self.kamera_kimligi)
+
+    def _ayar_gudumlu(self, kd, img, orijinal_wh):
+        """FK1: fantom ayarı (kalınlık; boy yoksa varsayılan) ile `ayar_gudumlu.tespit` → TumorDetectResult | None. Ayar yok / geçersiz →
+        None (hocanın yolu; 3c `fantom_ayari_yok` engeli AYNEN)."""
+        ayar = dict((kd.kal or {}).get("fantom") or {})
+        try:
+            kalinlik = float(ayar.get("kalinlik_mm"))
+        except (TypeError, ValueError):
+            return None
+        if not (np.isfinite(kalinlik) and kalinlik > 0):
+            return None
+        boy = ayar.get("boy_mm") or list(_sd.VARSAYILAN_FANTOM_BOY_MM)
+        olcek = float(img.shape[1]) / float(orijinal_wh[0]) if orijinal_wh[0] else 1.0
+        return _ag.tespit(img, kd.harita, float(kd.harita.taban_y_mm) + kalinlik, boy, olcek)
 
     def _duzlem_denetle(self, kd, img, phantom, olcek: float, tumors=()):
         """Fantom makullugu (tumorler govdeden koyu) + fantom ayari + sabit sahne + fantom boyu. @return (ust_y_mm, hedef_y_mm) —

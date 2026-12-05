@@ -230,7 +230,8 @@ def kip_girdisi(kip: str, A: AlanModeli, hedef_P=None, kuyular=None, hedef_etike
         gu, gv = _dondur(U.ravel(), V.ravel(), th)
         Cm = np.stack([merkez_m[0] + gu, ty + Y.ravel(), merkez_m[2] + gv], 1)
         Cm = Cm[np.linalg.norm(Cm - Tm[None], axis=1) > float(f["cevre_haric_yaricap_mm"])]
-        oz = {"tumor_x": Tm[0], "tumor_z": Tm[2], "fantom_x": merkez_m[0], "fantom_z": merkez_m[2],
+        # FK1: tumor_y = hedefin kendi yüksekliği (ölçüm çerçevesi mutlak; yalnız yükseklik öznitelikli model kullanır)
+        oz = {"tumor_x": Tm[0], "tumor_y": Tm[1], "tumor_z": Tm[2], "fantom_x": merkez_m[0], "fantom_z": merkez_m[2],
               "sin2t": float(np.sin(2 * th)), "cos2t": float(np.cos(2 * th))}
         return {"oz": oz, "T": T, "C": olcum_to_backend(Cm), "kuyu": None, "secili": None}
     if kip in ("KEDI_TV", "KEDI_ORGAN"):
@@ -305,7 +306,7 @@ def _model_ve_tavan(kip: str, A: AlanModeli, g: dict, MT, model=None) -> tuple:
     if tablo_kimligi is not None and tablo_kimligi != A.tablo_kimlik:
         raise Engel("modelEski")
     fizik = tavan_td(A, MT)
-    Py = yerel_nokta(kip, g["oz"], A.taban_y)
+    Py = yerel_nokta(kip, g["oz"], A.taban_y, getattr(m, "ozellik_ad", None))
     at = np.clip(m.tahmin(m.ozellik(g["oz"], A.alan_olcum(Py[None])[0], fizik))[0] * fizik, -A.a_azami, A.a_azami)
     return m, Py, fizik, min(fizik, ulasilabilir_tavan(A, MT, at))
 
