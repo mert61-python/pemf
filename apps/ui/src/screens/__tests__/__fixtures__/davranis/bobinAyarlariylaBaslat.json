@@ -1,0 +1,64 @@
+{
+  "_aciklama": "DT (istem 100 · Y440) ORTAK SÖZLEŞME — Kontrol > Manuel: 7 bobin kartına 7 FARKLI frekans / duty / faz / süre yazılır, '🎛 Bobin Ayarlarıyla Başlat'a basılır. Jest yarısı: ekran GERÇEK kanca + GERÇEK apiClient ile bu girdilerden 'istek'i gönderir (sahte yalnız fetch). Pytest yarısı: 'istek.govde' GERÇEK uca → sanal karta yazılan BAYTLAR 'kart' alanlarına eşit. Beklenen değerler KULLANICI GÖZÜYLE (sahip kararları), koddan DEĞİL.",
+  "kaynak": [
+    "Y395 KT1 — 'her bir bobine farklı frekans farklı duty farklı faz ayarlayıp aynı anda başlatılmalıyım' → TEK istek, TEK paket, her bobin KENDİ değeri",
+    "Y402 KT1b — 'alttaki bobin kartlarında yazan değerlere göre aynı anda 7'sini başlatma' + bobin başına süre; seans süresi = en uzun bobin; süresi dolan bobin kendi anında durur",
+    "ekran: kontrol.ekran.bobinAyarlariylaBaslat · kontrol.ekran.bobinAyarlariylaBaslatIpucu",
+    "Y221 · Y20: çift yönlü duty ≤ %50 (kart reddeder) — bu senaryo tavanın altında"
+  ],
+  "girdi": {
+    "hasta": { "id": "p-dt-1", "ad": "Pamuk" },
+    "operator_eposta": "vet@klinik.test",
+    "ust_satir": { "frekans": "60", "duty": "10", "faz": "30", "sure_dk": "7" },
+    "kartlar": {
+      "1": { "frekans": "76", "duty": "20", "faz": "0", "sure_dk": "3" },
+      "2": { "frekans": "100", "duty": "25", "faz": "45", "sure_dk": "5" },
+      "3": { "frekans": "107", "duty": "30", "faz": "90", "sure_dk": "8" },
+      "4": { "frekans": "147", "duty": "35", "faz": "135", "sure_dk": "10" },
+      "5": { "frekans": "63", "duty": "40", "faz": "180", "sure_dk": "12" },
+      "6": { "frekans": "88", "duty": "45", "faz": "225", "sure_dk": "15" },
+      "7": { "frekans": "121", "duty": "50", "faz": "300", "sure_dk": "2" }
+    },
+    "dugme": "kontrol.ekran.bobinAyarlariylaBaslat"
+  },
+  "istek": {
+    "yol": "/session/start",
+    "govde": {
+      "patient_id": "p-dt-1",
+      "patient_name": "Pamuk",
+      "mode": "Manuel",
+      "target_condition": "",
+      "frequency": 60,
+      "duty": 10,
+      "intensity": 0,
+      "phase": 30,
+      "duration_minutes": 15,
+      "coil_ids": [1, 2, 3, 4, 5, 6, 7],
+      "bobin_parametreleri": [
+        { "coil_id": 1, "frequency": 76, "duty": 20, "phase": 0, "duration_minutes": 3 },
+        { "coil_id": 2, "frequency": 100, "duty": 25, "phase": 45, "duration_minutes": 5 },
+        { "coil_id": 3, "frequency": 107, "duty": 30, "phase": 90, "duration_minutes": 8 },
+        { "coil_id": 4, "frequency": 147, "duty": 35, "phase": 135, "duration_minutes": 10 },
+        { "coil_id": 5, "frequency": 63, "duty": 40, "phase": 180, "duration_minutes": 12 },
+        { "coil_id": 6, "frequency": 88, "duty": 45, "phase": 225, "duration_minutes": 15 },
+        { "coil_id": 7, "frequency": 121, "duty": 50, "phase": 300, "duration_minutes": 2 }
+      ],
+      "baslatma_turu": "bobin",
+      "operator_email": "vet@klinik.test"
+    }
+  },
+  "kart": {
+    "_aciklama": "İstekten sonra porta yazılan İLK çalıştırma paketi (tek paket = aynı anda). duty_yuzde kartın kesir alanının yüzdesi; sure_dk paketin T alanı. kip_istegi = Sürüş Kipi seçimi (hepsi çift yönlü = 0).",
+    "bobinler": [
+      { "bobin": 1, "frekans_hz": 76, "duty_yuzde": 20, "faz_derece": 0, "sure_dk": 3 },
+      { "bobin": 2, "frekans_hz": 100, "duty_yuzde": 25, "faz_derece": 45, "sure_dk": 5 },
+      { "bobin": 3, "frekans_hz": 107, "duty_yuzde": 30, "faz_derece": 90, "sure_dk": 8 },
+      { "bobin": 4, "frekans_hz": 147, "duty_yuzde": 35, "faz_derece": 135, "sure_dk": 10 },
+      { "bobin": 5, "frekans_hz": 63, "duty_yuzde": 40, "faz_derece": 180, "sure_dk": 12 },
+      { "bobin": 6, "frekans_hz": 88, "duty_yuzde": 45, "faz_derece": 225, "sure_dk": 15 },
+      { "bobin": 7, "frekans_hz": 121, "duty_yuzde": 50, "faz_derece": 300, "sure_dk": 2 }
+    ],
+    "kip_istegi": 0
+  },
+  "seans": { "baslatma_turu": "bobin", "sure_dk": 15 }
+}

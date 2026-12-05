@@ -1,0 +1,238 @@
+{
+  "_aciklama": "DT (istem 100 · Y440) ORTAK SÖZLEŞME — KART REDDİ (Y74). (A) Seans 'Bobin Ayarlarıyla Başlat'la (bobinAyarlariylaBaslat.json) sürerken kullanıcı bobin 3'ün duty'sini %60 yapar (çift yönlü kipte kartın tavanı %50) ve '🔄 Parametreleri Uygula'ya basar → ekran değeri SINIRLAMADAN gönderir (manuel serbestlik sahip kararı), kart paketi REDDEDER → bütün bobinler DURUR, seans kapanır, mandal kurulur, bant ve bildirim operatöre EYLEMİ söyler (duty'yi indir / Unipolar, sonra Sıfırla). (B) Seans YOKKEN bobin 3 kartı %60 ile '▶ Başlat' → kart reddeder → mandal KURULMAZ, bildirim 'Sıfırla' DEMEZ. Jest: ekran → giden gövdeler + sunucunun mandal durumuyla bant metni; pytest: aynı gövdeler GERÇEK uca → sanal kartın GERÇEK NACK'i → STOP baytları, mandal, bildirim, kayıt.",
+  "kaynak": [
+    "Y74 (sahip, 1-G S-İG1) — seansta firmware duty reddi ACİL DURDUR yolundan durdurur, mandal KURULU kalır; metin: 'Duty'yi %50 ya da altına indirin (ya da bobini Unipolar yapın), sonra Sıfırla'ya basın'",
+    "Y74 — seanssız ret mandal KURMAZ ve bildirim 'Sıfırla' DEMEZ (yanlış eylem olurdu)",
+    "Y20 · Y221 · CLAUDE.md — çift yönlüde > %50'yi KART reddeder; üründe manuel duty serbestliği sahip kararı (arayüz / sunucu sınırlamaz, clamp EKLENMEZ)",
+    "Y4 — mandal: Sıfırla'ya dek START yok · TD6 K3 / K12 — bant nedeni ve EYLEMİ söyler; eylem 'Sıfırla'yı söylüyorsa bant ikinci kez söylemez (I18N-P1)",
+    "ekran: guvenlik.mandal.neden.komutReddi · guvenlik.mandal.sifirlamaBaslatmaz"
+  ],
+  "on_kosul": "bobinAyarlariylaBaslat",
+  "aktif_seans": {
+    "is_active": true,
+    "mode": "Manuel",
+    "baslatma_turu": "bobin",
+    "duration_minutes": 15,
+    "coil_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "seansta": {
+    "girdi": {
+      "kartlar": {
+        "3": {
+          "duty": "60"
+        }
+      },
+      "dugme": "kontrol.ekran.parametreleriUygula"
+    },
+    "istek": {
+      "yol": "/coil/batch",
+      "govde": {
+        "coil_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "freq": 60,
+        "duty": 10,
+        "phase": 30,
+        "duration": 420,
+        "start": true,
+        "bobin_parametreleri": [
+          {
+            "coil_id": 1,
+            "frequency": 76,
+            "duty": 20,
+            "phase": 0,
+            "duration_minutes": 3
+          },
+          {
+            "coil_id": 2,
+            "frequency": 100,
+            "duty": 25,
+            "phase": 45,
+            "duration_minutes": 5
+          },
+          {
+            "coil_id": 3,
+            "frequency": 107,
+            "duty": 60,
+            "phase": 90,
+            "duration_minutes": 8
+          },
+          {
+            "coil_id": 4,
+            "frequency": 147,
+            "duty": 35,
+            "phase": 135,
+            "duration_minutes": 10
+          },
+          {
+            "coil_id": 5,
+            "frequency": 63,
+            "duty": 40,
+            "phase": 180,
+            "duration_minutes": 12
+          },
+          {
+            "coil_id": 6,
+            "frequency": 88,
+            "duty": 45,
+            "phase": 225,
+            "duration_minutes": 15
+          },
+          {
+            "coil_id": 7,
+            "frequency": 121,
+            "duty": 50,
+            "phase": 300,
+            "duration_minutes": 2
+          }
+        ]
+      }
+    },
+    "kart": {
+      "_aciklama": "Kart bobin 3 %60 paketini REDDEDER (NACK, alan duty); reddedilen değer karta HİÇ uygulanmaz. Sonra karta giden: bütün bobinler duty 0 ve bir daha çalıştırma YOK.",
+      "reddedilen_bobin": 3,
+      "red_alani": "duty",
+      "sonra": {
+        "bobinler": [],
+        "kip_istegi": 0
+      }
+    },
+    "mandal": {
+      "aktif": true,
+      "neden": "stm_komut_reddi",
+      "eylem": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirin (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Sıfırla'ya basın ve yeniden başlatın.",
+      "eylemSifirlaSoyler": true,
+      "eylemler": {
+        "tr": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirin (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Sıfırla'ya basın ve yeniden başlatın.",
+        "en": "Coil 3 can run at most 50% in two-way mode; 60% was not accepted. Lower the duty to 50% or below (or set this coil to Unipolar in ⚡ Drive Mode), then press 'Reset' and start again."
+      },
+      "bostaKapanis": false,
+      "eylem_icerir": [
+        "%50",
+        "Unipolar",
+        "'Sıfırla'"
+      ]
+    },
+    "bildirim_icerir": [
+      "Bobin 3",
+      "%60",
+      "%50",
+      "Unipolar",
+      "'Sıfırla'"
+    ],
+    "seans_aktif": false,
+    "acik_kosu": 0,
+    "ekran": {
+      "neden": "guvenlik.mandal.neden.komutReddi",
+      "sonuc": "guvenlik.mandal.sifirlamaBaslatmaz",
+      "sonuc_degil": "guvenlik.mandal.onceSifirla",
+      "uyari_icerir": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi",
+      "uyari_degil": "kontrol.ekran.guncellenemediGovde",
+      "_not": "Uygula uyarısı kartın NEDENİNİ söylemeli (TD6 K3 · Y74) ve gerçeğe aykırı \"bobinler ESKİ parametrelerle sürülmeye devam ediyor olabilir\" DEMEMELİ (ret ACİL DURDUR yolundan bütün bobinleri durdurdu, seans kapandı)."
+    },
+    "yanit": {
+      "_not": "GERÇEK uçtan ölçülen (DT2): kart ACK/NACK beklenir; reddedilen bobinin satırı kartın nedeni + eylemiyle döner, paketin geri kalanı uygulanmadı.",
+      "status": "success",
+      "results": [
+        {
+          "coilId": 1,
+          "status": "success",
+          "transport": "stm32"
+        },
+        {
+          "coilId": 2,
+          "status": "success",
+          "transport": "stm32"
+        },
+        {
+          "coilId": 3,
+          "status": "error",
+          "transport": "stm32",
+          "kartReddetti": true,
+          "mesaj": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirip yeniden başlatın (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın)."
+        },
+        {
+          "coilId": 4,
+          "status": "invalid",
+          "transport": "stm32"
+        },
+        {
+          "coilId": 5,
+          "status": "invalid",
+          "transport": "stm32"
+        },
+        {
+          "coilId": 6,
+          "status": "invalid",
+          "transport": "stm32"
+        },
+        {
+          "coilId": 7,
+          "status": "invalid",
+          "transport": "stm32"
+        }
+      ]
+    }
+  },
+  "seanssiz": {
+    "girdi": {
+      "hasta": {
+        "id": "p-dt-1",
+        "ad": "Pamuk"
+      },
+      "operator_eposta": "vet@klinik.test",
+      "kartlar": {
+        "3": {
+          "frekans": "107",
+          "duty": "60",
+          "faz": "90",
+          "sure_dk": "8"
+        }
+      },
+      "bobin": 3
+    },
+    "istek": {
+      "yol": "/coil/3/control",
+      "govde": {
+        "freq": 107,
+        "duty": 60,
+        "phase": 90,
+        "duration": 480,
+        "start": true
+      }
+    },
+    "mandal_aktif": false,
+    "bildirim_icerir": [
+      "Bobin 3",
+      "%60",
+      "%50"
+    ],
+    "bildirim_icermez": [
+      "Sıfırla"
+    ],
+    "yanit": {
+      "status": "error",
+      "transport": "stm32",
+      "kartReddetti": true,
+      "mesaj": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirip yeniden başlatın (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın)."
+    },
+    "ekran": {
+      "hata": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirip yeniden başlatın (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın).",
+      "_not": "bobin kartı kartın nedenini + eylemini AYNEN gösterir (TD6 K3)"
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "_aciklama": "DT (istem 100 · Y440) ORTAK SÖZLEŞME — Kontrol > Otomatik: kullanıcı 'Kırık İyileşmesi' hedefini seçer → ekran literatür önerisini (sunucu) alanlara yazar ve kaynağını söyler → '🤖 Otomatik Başlat'. Jest: ekran → öneri isteği + sözleşmedeki öneriyle başlatma gövdesi; pytest: öneri ucunun GERÇEK yanıtı = sözleşme (tablo değişirse iki yarı da kırmızı) ve başlatma gövdesi → karta giden baytlar.",
+  "kaynak": [
+    "Denetim #01 — doz kaynağı görünür: literatürde tam karşılık → kontrol.ekran.literaturUygulandi; yoksa genel doz uyarısı",
+    "Otomatik = protokol / preset yolu (ayrı 'protokol' ucu yok — DT1): seçili bütün bobinler öneri f / duty, faz 0, öneri süresi",
+    "Tier 2 — yoğunluk (mT) karta GİTMEZ, yalnız kayda yazılır (kontrol.ekran.yogunlukKayit)"
+  ],
+  "girdi": {
+    "hasta": {
+      "id": "p-dt-1",
+      "ad": "Pamuk"
+    },
+    "operator_eposta": "vet@klinik.test",
+    "sekme": "kontrol.sekme.otomatik",
+    "hedef": "Kırık İyileşmesi",
+    "dugme": "kontrol.ekran.otomatikBaslat"
+  },
+  "oneri": {
+    "istek": {
+      "yol": "/hardware/auto_preset",
+      "govde": {
+        "target_condition": "Kırık İyileşmesi"
+      }
+    },
+    "yanit": {
+      "status": "success",
+      "parameters": {
+        "freq": 60.0,
+        "duty": 37.0,
+        "duration": 52.0,
+        "source": "literature_exact"
+      }
+    },
+    "ekran": "kontrol.ekran.literaturUygulandi"
+  },
+  "istek": {
+    "yol": "/session/start",
+    "govde": {
+      "patient_id": "p-dt-1",
+      "patient_name": "Pamuk",
+      "mode": "Otomatik",
+      "target_condition": "Kırık İyileşmesi",
+      "frequency": 60,
+      "duty": 37,
+      "intensity": 1,
+      "phase": 0,
+      "duration_minutes": 52,
+      "coil_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "operator_email": "vet@klinik.test"
+    }
+  },
+  "kart": {
+    "bobinler": [
+      {
+        "bobin": 1,
+        "frekans_hz": 60,
+        "duty_yuzde": 37,
+        "faz_derece": 0,
+        "sure_dk": 52
+      },
+      {
+        "bobin": 2,
+        "frekans_hz": 60,
+        "duty_yuzde": 37,
+        "faz_derece": 0,
+        "sure_dk": 52
+      },
+      {
+        "bobin": 3,
+        "frekans_hz": 60,
+        "duty_yuzde": 37,
+        "faz_derece": 0,
+        "sure_dk": 52
+      },
+      {
+        "bobin": 4,
+        "frekans_hz": 60,
+        "duty_yuzde": 37,
+        "faz_derece": 0,
+        "sure_dk": 52
+      },
+      {
+        "bobin": 5,
+        "frekans_hz": 60,
+        "duty_yuzde": 37,
+        "faz_derece": 0,
+        "sure_dk": 52
+      },
+      {
+        "bobin": 6,
+        "frekans_hz": 60,
+        "duty_yuzde": 37,
+        "faz_derece": 0,
+        "sure_dk": 52
+      },
+      {
+        "bobin": 7,
+        "frekans_hz": 60,
+        "duty_yuzde": 37,
+        "faz_derece": 0,
+        "sure_dk": 52
+      }
+    ],
+    "kip_istegi": 0
+  },
+  "seans": {
+    "mode": "Otomatik",
+    "target_condition": "Kırık İyileşmesi",
+    "duration_minutes": 52
+  }
+}

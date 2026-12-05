@@ -1,0 +1,344 @@
+{
+  "_aciklama": "DT (istem 100 · Y440) ORTAK SÖZLEŞME — seans 'Bobin Ayarlarıyla Başlat'la (bobinAyarlariylaBaslat.json) sürerken kullanıcı bobin 2'nin frekansını 0 yapar (= o bobini DURDUR), bobin 4'ü 130 Hz / %33 / 60° / 6 dk yapar, '🔄 Parametreleri Uygula'ya basar. Jest: ekran → giden istekler + sunucunun yanıtına göre ekranda görünen ileti; pytest: aynı gövdeler GERÇEK uca → karta giden baytlar + GERÇEK yanıt = 'yanitlar' + kayıt.",
+  "kaynak": [
+    "Y395 KT1 — 'Parametreleri Uygula' her çalışan bobine KENDİ kart değerini gönderir (toplu değer ezmez)",
+    "Y402 KT1b — seans bobin kartlarıyla başladıysa kaynak kartlar; girilen süre KALAN süredir, seans en uzun bobinle biter (Y5)",
+    "A-05 · BI-A3 · KT1d S-BI.2 — 0 Hz = o bobin DURUR, satır 'stopped', 'güncellenemedi' DENMEZ, koşu kaydı kapanır; kayıtta 0 Hz / %0 (1 Hz DEĞİL — BI-A5)",
+    "ekran: kontrol.ekran.parametreleriUygula · kontrol.ekran.uygulandi · kontrol.ekran.uygulandiGovdeBobinBasina · kontrol.ekran.bobinDurdurulduGovde"
+  ],
+  "on_kosul": "bobinAyarlariylaBaslat",
+  "aktif_seans": {
+    "is_active": true,
+    "mode": "Manuel",
+    "baslatma_turu": "bobin",
+    "duration_minutes": 15,
+    "coil_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "girdi": {
+    "kartlar": {
+      "2": {
+        "frekans": "0"
+      },
+      "4": {
+        "frekans": "130",
+        "duty": "33",
+        "faz": "60",
+        "sure_dk": "6"
+      }
+    },
+    "dugme": "kontrol.ekran.parametreleriUygula"
+  },
+  "istekler": [
+    {
+      "yol": "/coil/batch",
+      "govde": {
+        "coil_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "freq": 60,
+        "duty": 10,
+        "phase": 30,
+        "duration": 420,
+        "start": true,
+        "bobin_parametreleri": [
+          {
+            "coil_id": 1,
+            "frequency": 76,
+            "duty": 20,
+            "phase": 0,
+            "duration_minutes": 3
+          },
+          {
+            "coil_id": 2,
+            "frequency": 0,
+            "duty": 25,
+            "phase": 45,
+            "duration_minutes": 5
+          },
+          {
+            "coil_id": 3,
+            "frequency": 107,
+            "duty": 30,
+            "phase": 90,
+            "duration_minutes": 8
+          },
+          {
+            "coil_id": 4,
+            "frequency": 130,
+            "duty": 33,
+            "phase": 60,
+            "duration_minutes": 6
+          },
+          {
+            "coil_id": 5,
+            "frequency": 63,
+            "duty": 40,
+            "phase": 180,
+            "duration_minutes": 12
+          },
+          {
+            "coil_id": 6,
+            "frequency": 88,
+            "duty": 45,
+            "phase": 225,
+            "duration_minutes": 15
+          },
+          {
+            "coil_id": 7,
+            "frequency": 121,
+            "duty": 50,
+            "phase": 300,
+            "duration_minutes": 2
+          }
+        ]
+      }
+    },
+    {
+      "yol": "/session/parametre_guncelle",
+      "govde": {
+        "frequency": 76,
+        "duty": 20,
+        "phase": 0,
+        "duration_minutes": 3,
+        "seans_kalan_dk": 15,
+        "coil_ids": [
+          1
+        ]
+      }
+    },
+    {
+      "yol": "/session/parametre_guncelle",
+      "govde": {
+        "frequency": 107,
+        "duty": 30,
+        "phase": 90,
+        "duration_minutes": 8,
+        "seans_kalan_dk": 15,
+        "coil_ids": [
+          3
+        ]
+      }
+    },
+    {
+      "yol": "/session/parametre_guncelle",
+      "govde": {
+        "frequency": 130,
+        "duty": 33,
+        "phase": 60,
+        "duration_minutes": 6,
+        "seans_kalan_dk": 15,
+        "coil_ids": [
+          4
+        ]
+      }
+    },
+    {
+      "yol": "/session/parametre_guncelle",
+      "govde": {
+        "frequency": 63,
+        "duty": 40,
+        "phase": 180,
+        "duration_minutes": 12,
+        "seans_kalan_dk": 15,
+        "coil_ids": [
+          5
+        ]
+      }
+    },
+    {
+      "yol": "/session/parametre_guncelle",
+      "govde": {
+        "frequency": 88,
+        "duty": 45,
+        "phase": 225,
+        "duration_minutes": 15,
+        "seans_kalan_dk": 15,
+        "coil_ids": [
+          6
+        ]
+      }
+    },
+    {
+      "yol": "/session/parametre_guncelle",
+      "govde": {
+        "frequency": 121,
+        "duty": 50,
+        "phase": 300,
+        "duration_minutes": 2,
+        "seans_kalan_dk": 15,
+        "coil_ids": [
+          7
+        ]
+      }
+    }
+  ],
+  "yanitlar": {
+    "/coil/batch": {
+      "status": "success",
+      "results": [
+        {
+          "coilId": 1,
+          "status": "success",
+          "transport": "stm32"
+        },
+        {
+          "coilId": 2,
+          "status": "stopped",
+          "transport": "stm32"
+        },
+        {
+          "coilId": 3,
+          "status": "success",
+          "transport": "stm32"
+        },
+        {
+          "coilId": 4,
+          "status": "success",
+          "transport": "stm32"
+        },
+        {
+          "coilId": 5,
+          "status": "success",
+          "transport": "stm32"
+        },
+        {
+          "coilId": 6,
+          "status": "success",
+          "transport": "stm32"
+        },
+        {
+          "coilId": 7,
+          "status": "success",
+          "transport": "stm32"
+        }
+      ]
+    },
+    "/session/parametre_guncelle": {
+      "status": "success"
+    }
+  },
+  "ekran": {
+    "baslik": "kontrol.ekran.uygulandi",
+    "govde": [
+      {
+        "anahtar": "kontrol.ekran.uygulandiGovdeBobinBasina",
+        "degerler": {
+          "count": 6,
+          "duration": 15
+        }
+      },
+      {
+        "anahtar": "kontrol.ekran.bobinDurdurulduGovde",
+        "degerler": {
+          "bobinler": "2"
+        }
+      }
+    ]
+  },
+  "kart": {
+    "_aciklama": "Uygula'dan sonra karta giden İLK paket: bobin 2 DURDU (duty 0), bobin 4 yeni değerinde, ötekiler kendi değerinde ve KALAN süreleriyle.",
+    "bobinler": [
+      {
+        "bobin": 1,
+        "frekans_hz": 76,
+        "duty_yuzde": 20,
+        "faz_derece": 0,
+        "sure_dk": 3
+      },
+      {
+        "bobin": 3,
+        "frekans_hz": 107,
+        "duty_yuzde": 30,
+        "faz_derece": 90,
+        "sure_dk": 8
+      },
+      {
+        "bobin": 4,
+        "frekans_hz": 130,
+        "duty_yuzde": 33,
+        "faz_derece": 60,
+        "sure_dk": 6
+      },
+      {
+        "bobin": 5,
+        "frekans_hz": 63,
+        "duty_yuzde": 40,
+        "faz_derece": 180,
+        "sure_dk": 12
+      },
+      {
+        "bobin": 6,
+        "frekans_hz": 88,
+        "duty_yuzde": 45,
+        "faz_derece": 225,
+        "sure_dk": 15
+      },
+      {
+        "bobin": 7,
+        "frekans_hz": 121,
+        "duty_yuzde": 50,
+        "faz_derece": 300,
+        "sure_dk": 2
+      }
+    ],
+    "kip_istegi": 0
+  },
+  "kayit": {
+    "_aciklama": "Uygula anında bobin 2'nin koşu kaydı KAPANIR (o bobin artık sürülmüyor); açık koşular = karta giden değerler (bobin 4 yeni değeriyle).",
+    "kapanan_bobinler": [
+      2
+    ],
+    "acik_kosular": [
+      {
+        "bobin": 1,
+        "frekans_hz": 76,
+        "duty_yuzde": 20,
+        "faz_derece": 0
+      },
+      {
+        "bobin": 3,
+        "frekans_hz": 107,
+        "duty_yuzde": 30,
+        "faz_derece": 90
+      },
+      {
+        "bobin": 4,
+        "frekans_hz": 130,
+        "duty_yuzde": 33,
+        "faz_derece": 60
+      },
+      {
+        "bobin": 5,
+        "frekans_hz": 63,
+        "duty_yuzde": 40,
+        "faz_derece": 180
+      },
+      {
+        "bobin": 6,
+        "frekans_hz": 88,
+        "duty_yuzde": 45,
+        "faz_derece": 225
+      },
+      {
+        "bobin": 7,
+        "frekans_hz": 121,
+        "duty_yuzde": 50,
+        "faz_derece": 300
+      }
+    ]
+  }
+}

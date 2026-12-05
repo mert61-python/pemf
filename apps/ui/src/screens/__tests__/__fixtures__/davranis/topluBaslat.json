@@ -1,0 +1,56 @@
+{
+  "_aciklama": "DT (istem 100 · Y440) ORTAK SÖZLEŞME — Kontrol > Manuel: üst satıra (Toplu Uygulama) frekans / duty / faz / süre yazılır; bobin kartlarında FARKLI değerler durur; '▶ Toplu Başlat'a basılır → bütün seçili bobinler ÜST SATIRLA sürülür, kart değerleri OKUNMAZ. Jest: ekran → gövde; pytest: gövde → karta giden baytlar.",
+  "kaynak": [
+    "Y402 KT1b — 'biri toplu başlat — üstteki frekans / duty / faz / süreye göre toplu uygulama'",
+    "ekran: kontrol.ekran.topluBaslat · kontrol.ekran.topluBaslatIpucu"
+  ],
+  "girdi": {
+    "hasta": { "id": "p-dt-1", "ad": "Pamuk" },
+    "operator_eposta": "vet@klinik.test",
+    "ust_satir": { "frekans": "76", "duty": "30", "faz": "90", "sure_dk": "12" },
+    "kartlar": {
+      "3": { "frekans": "147", "duty": "45", "faz": "180", "sure_dk": "5" },
+      "5": { "frekans": "63", "duty": "40", "faz": "270", "sure_dk": "9" }
+    },
+    "dugme": "kontrol.ekran.topluBaslat"
+  },
+  "istek": {
+    "yol": "/session/start",
+    "govde": {
+      "patient_id": "p-dt-1",
+      "patient_name": "Pamuk",
+      "mode": "Manuel",
+      "target_condition": "",
+      "frequency": 76,
+      "duty": 30,
+      "intensity": 0,
+      "phase": 90,
+      "duration_minutes": 12,
+      "coil_ids": [1, 2, 3, 4, 5, 6, 7],
+      "bobin_parametreleri": [
+        { "coil_id": 1, "frequency": 76, "duty": 30, "phase": 90, "duration_minutes": 12 },
+        { "coil_id": 2, "frequency": 76, "duty": 30, "phase": 90, "duration_minutes": 12 },
+        { "coil_id": 3, "frequency": 76, "duty": 30, "phase": 90, "duration_minutes": 12 },
+        { "coil_id": 4, "frequency": 76, "duty": 30, "phase": 90, "duration_minutes": 12 },
+        { "coil_id": 5, "frequency": 76, "duty": 30, "phase": 90, "duration_minutes": 12 },
+        { "coil_id": 6, "frequency": 76, "duty": 30, "phase": 90, "duration_minutes": 12 },
+        { "coil_id": 7, "frequency": 76, "duty": 30, "phase": 90, "duration_minutes": 12 }
+      ],
+      "baslatma_turu": "toplu",
+      "operator_email": "vet@klinik.test"
+    }
+  },
+  "kart": {
+    "bobinler": [
+      { "bobin": 1, "frekans_hz": 76, "duty_yuzde": 30, "faz_derece": 90, "sure_dk": 12 },
+      { "bobin": 2, "frekans_hz": 76, "duty_yuzde": 30, "faz_derece": 90, "sure_dk": 12 },
+      { "bobin": 3, "frekans_hz": 76, "duty_yuzde": 30, "faz_derece": 90, "sure_dk": 12 },
+      { "bobin": 4, "frekans_hz": 76, "duty_yuzde": 30, "faz_derece": 90, "sure_dk": 12 },
+      { "bobin": 5, "frekans_hz": 76, "duty_yuzde": 30, "faz_derece": 90, "sure_dk": 12 },
+      { "bobin": 6, "frekans_hz": 76, "duty_yuzde": 30, "faz_derece": 90, "sure_dk": 12 },
+      { "bobin": 7, "frekans_hz": 76, "duty_yuzde": 30, "faz_derece": 90, "sure_dk": 12 }
+    ],
+    "kip_istegi": 0
+  },
+  "seans": { "baslatma_turu": "toplu", "sure_dk": 12 }
+}
