@@ -126,10 +126,25 @@ jobs:
       # YS1g (sahip 26-11: "başka eksik varsa CI'da kuralım hepsini … koşmamış hiç test olmamalı"): ÜRÜN ortamı = DERLEME KİLİDİ
       # (build_tools/myenv-requirements.txt, 237 sabit; scripts/bootstrap.ps1 ile AYNI komut: --no-deps + PyTorch CPU dizini), sonra
       # test eklentileri. Eskiden ağır AI hariçti → ~300 test "paket yok" diye ATLANIYOR, 114'ü kırmızıydı (0cf83c06).
+      # S-YC1.1 (istem 77 YC1b · Y429, 05-12): `mediapipe==0.10.9` PyPI'den KALDIRILDI → kilit kurulamıyor, `cv2` yok, backend +
+      # firmware kırmızı (önceden yalnız DAL KAPSAMLI pip önbelleği kurtarıyordu — ona güvenilmez). ORİJİNAL tekerlek (C1 çevrimdışı
+      # paketi; sha = C1 tools/python/requirements-lock.txt) özel depoda (`pemf-ci-modelleri` sürüm `ci-tekerlekler-2026-12-05`) →
+      # gizli anahtarla indirilir, SHA-256 doğrulanır (tutmazsa iş KIRMIZI), pip `--find-links` ile ORADAN kurar. Ürün bağımlılık
+      # paketi DEĞİŞMEZ (aynı tekerlek). Kapı: tests/test_YC1b_ci_mediapipe_tekerlegi_OZEL_DEPODAN.py
+      - name: PyPI'den kalkan ürün tekerleği (özel depo + SHA-256)
+        shell: bash
+        env:
+          PEMF_CI_MODEL_ANAHTARI: ${{ secrets.PEMF_CI_MODEL_ANAHTARI }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/ci-tekerlek"; mkdir -p "$d"
+          f="$d/mediapipe-0.10.9-cp310-cp310-win_amd64.whl"
+          curl -fsSL --retry 3 -H "Authorization: Bearer $PEMF_CI_MODEL_ANAHTARI" -H "Accept: application/octet-stream" -o "$f" https://api.github.com/repos/mert61-python/pemf-ci-modelleri/releases/assets/836410796
+          echo "fcf2ff891171c1c704a28cad16e9af31121d85468f87c46c277aa5ac86f96bcf  $f" | sha256sum -c -
       - name: Test bağımlılıkları
         run: |
           python -m pip install --upgrade pip
-          pip install --no-deps -r build_tools/myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+          pip install --no-deps -r build_tools/myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu --find-links "$env:RUNNER_TEMP/ci-tekerlek"
           pip install -r requirements-test.txt
 
       # YS1g: TypeScript isteyen pytest kapıları (i18n K-2 metin çıkarıcı `scripts/i18n/cikar_ts.cjs`, arayüz / site kaynak kapıları)
@@ -501,11 +516,23 @@ jobs:
           cygpath -w "$b" >> "$GITHUB_PATH"
           echo "PEMF_CC=$(cygpath -w "$b/gcc.exe")" >> "$GITHUB_ENV"
           echo "PEMF_GCOV=$(cygpath -w "$b/gcov.exe")" >> "$GITHUB_ENV"
+      - name: PyPI'den kalkan ürün tekerleği (özel depo + SHA-256)
+        # S-YC1.1 (YC1b · Y429): backend işindeki adımın AYNISI — kapı iki işin adımını birebir karşılaştırır.
+        if: env.CI_ALAN == '1'
+        shell: bash
+        env:
+          PEMF_CI_MODEL_ANAHTARI: ${{ secrets.PEMF_CI_MODEL_ANAHTARI }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/ci-tekerlek"; mkdir -p "$d"
+          f="$d/mediapipe-0.10.9-cp310-cp310-win_amd64.whl"
+          curl -fsSL --retry 3 -H "Authorization: Bearer $PEMF_CI_MODEL_ANAHTARI" -H "Accept: application/octet-stream" -o "$f" https://api.github.com/repos/mert61-python/pemf-ci-modelleri/releases/assets/836410796
+          echo "fcf2ff891171c1c704a28cad16e9af31121d85468f87c46c277aa5ac86f96bcf  $f" | sha256sum -c -
       - name: Test bağımlılıkları (koşum takımı testleri — ürün kilidi)
         if: env.CI_ALAN == '1'
         run: |
           python -m pip install --upgrade pip
-          pip install --no-deps -r build_tools/myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+          pip install --no-deps -r build_tools/myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu --find-links "$env:RUNNER_TEMP/ci-tekerlek"
           pip install -r requirements-test.txt
       - name: Kart yazılımı bilgisayar testleri (gcc + gcov)
         if: env.CI_ALAN == '1'

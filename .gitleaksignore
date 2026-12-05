@@ -16,3 +16,11 @@
 e3b95daac510d09263c61def7525e846e7c54982:tests/test_cloud_provision.py:pemf-firmware-secrets-h-gercek-deger:24
 e3b95daac510d09263c61def7525e846e7c54982:tests/test_cloud_provision.py:pemf-firmware-secrets-h-gercek-deger:26
 e3b95daac510d09263c61def7525e846e7c54982:tests/test_cloud_provision.py:pemf-firmware-secrets-h-gercek-deger:27
+#
+# ⚠️ AŞAĞIDAKİ SATIR YANLIŞ-POZİTİF DEĞİLDİR (YC1b, istem 77 · Y426 / Y429, 2026-12-05): ESKİ commit c7cb255d'deki
+# (2026-08-13) A-18 yorumu GERÇEK bir kimlikti. Sahip kararları: A-18 / Y198 — açık depoda geçmiş TEMİZLENMEZ
+# (commit zaten herkese açık dallarda) · Y332 — parola sahip tarafından DEĞİŞTİRİLDİ → değer artık GEÇERSİZ kimlik.
+# Kural (pemf-canli-dogrulanmis-parola-yorumu, D3.16) sonradan eklendiği için yalnız TAM GEÇMİŞ taramasında
+# (workflow_dispatch / gece) çıkıyor; yeni commit'lerde aynı desen YİNE yakalanır (muafiyet yalnız bu commit:satır).
+# Değer hiçbir yere yazılmadı. Geri alma = bu satırı silmek.
+c7cb255d013c0229973768ae91ae3b31dda90483:src/screens/AuthScreen.tsx:pemf-canli-dogrulanmis-parola-yorumu:265

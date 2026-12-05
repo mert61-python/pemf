@@ -52,7 +52,7 @@ pakette bulunamayan satırlarda doğrulanmış sabit tablodan gelir.
 | `audioread` | 3.1.0 | MIT |
 | `captum` | 0.8.0 | BSD-3 |
 | `celldetection` | 0.4.9 | Apache License, Version 2.0 |
-| `certifi` | 2026.4.22 | MPL-2.0 |
+| `certifi` | 2026.10.18 | MPL-2.0 |
 | `cffi` | 2.0.0 | MIT |
 | `charset-normalizer` | 3.4.7 | MIT |
 | `click` | 8.3.3 | BSD-3-Clause |
@@ -72,13 +72,13 @@ pakette bulunamayan satırlarda doğrulanmış sabit tablodan gelir.
 | `fsspec` | 2026.4.0 | BSD-3-Clause |
 | `grad-cam` | 1.5.7 | MIT License |
 | `h11` | 0.16.0 | MIT |
-| `h2` | 4.3.0 | The MIT License (MIT) |
+| `h2` | 4.4.1 | MIT |
 | `hf-xet` | 1.5.0 | Apache-2.0 |
 | `httpcore` | 1.0.9 | BSD-3-Clause |
 | `httpx` | 0.28.1 | BSD-3-Clause |
 | `huggingface-hub` | 1.14.0 | Apache-2.0 |
 | `humanfriendly` | 10.0 | MIT |
-| `idna` | 3.13 | BSD-3-Clause |
+| `idna` | 3.15 | BSD-3-Clause |
 | `imageio` | 2.37.4 | BSD-2-Clause |
 | `imageio-ffmpeg` | 0.6.0 | BSD-2-Clause |
 | `importlib-metadata` | 9.0.0 | Apache-2.0 |
@@ -151,7 +151,7 @@ pakette bulunamayan satırlarda doğrulanmış sabit tablodan gelir.
 | `typing-extensions` | 4.15.0 | PSF-2.0 |
 | `tzdata` | 2026.2 | Apache-2.0 |
 | `ultralytics` | 8.4.47 | AGPL-3.0 |
-| `urllib3` | 2.6.3 | MIT |
+| `urllib3` | 2.8.0 | MIT |
 | `uvicorn` | — | BSD-3-Clause |
 | `websockets` | 15.0.1 | BSD-3-Clause |
 | `werkzeug` | 3.1.8 | BSD-3-Clause |
@@ -778,8 +778,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `mime-types` | 3.0.2 | MIT | arayüz |
 | `mimic-fn` | 1.2.0 | MIT | arayüz |
 | `min-indent` | 1.0.1 | MIT | arayüz |
-| `minimatch` | 10.2.5 | BlueOak-1.0.0 | arayüz |
-| `minimatch` | 11.0.9 | BlueOak-1.0.0 | arayüz |
+| `minimatch` | 11.0.10 | BlueOak-1.0.0 | arayüz |
 | `minipass` | 7.1.3 | BlueOak-1.0.0 | arayüz |
 | `mkdirp` | 1.0.4 | MIT | arayüz |
 | `motion` | 12.38.0 | MIT | DEMA |
@@ -794,7 +793,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `negotiator` | 0.6.4 | MIT | arayüz |
 | `negotiator` | 1.0.0 | MIT | arayüz |
 | `node-fetch` | 2.7.0 | MIT | arayüz |
-| `node-forge` | 1.4.0 | (BSD-3-Clause OR GPL-2.0) | arayüz |
+| `node-forge` | 1.4.4 | (BSD-3-Clause OR GPL-2.0) | arayüz |
 | `node-int64` | 0.4.0 | MIT | arayüz |
 | `node-releases` | 2.0.37 | MIT | DEMA |
 | `node-releases` | 2.0.46 | MIT | arayüz |
@@ -945,7 +944,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `tailwindcss` | 4.2.2 | MIT | DEMA |
 | `tapable` | 2.3.2 | MIT | DEMA |
 | `terminal-link` | 2.1.1 | MIT | arayüz |
-| `terser` | 5.48.0 | BSD-2-Clause | arayüz |
+| `terser` | 5.51.4 | BSD-2-Clause | arayüz |
 | `throat` | 5.0.0 | MIT | arayüz |
 | `tinyglobby` | 0.2.16 | MIT | DEMA |
 | `tinyglobby` | 0.2.17 | MIT | arayüz |
@@ -992,8 +991,8 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `whatwg-url-minimum` | 0.1.2 | MIT | arayüz |
 | `which` | 2.0.2 | ISC | arayüz |
 | `wrap-ansi` | 7.0.0 | MIT | arayüz |
-| `ws` | 7.5.11 | MIT | arayüz |
-| `ws` | 8.21.0 | MIT | arayüz |
+| `ws` | 7.5.14 | MIT | arayüz |
+| `ws` | 8.23.1 | MIT | arayüz |
 | `xcode` | 3.0.1 | Apache-2.0 | arayüz |
 | `xml2js` | 0.6.0 | MIT | arayüz |
 | `xmlbuilder` | 11.0.1 | MIT | arayüz |
@@ -1230,7 +1229,7 @@ kopyleft: değiştirilmeden kullanılır, kaynakları crates.io'daki aynı sür�
 | `phf_generator` | 0.13.1 | MIT |
 | `phf_macros` | 0.13.1 | MIT |
 | `phf_shared` | 0.13.1 | MIT |
-| `pin-project-lite` | 0.2.17 | Apache-2.0 OR MIT |
+| `pin-project-lite` | 0.2.19 | Apache-2.0 OR MIT |
 | `pkg-config` | 0.3.33 | MIT OR Apache-2.0 |
 | `plist` | 1.10.0 | MIT |
 | `png` | 0.17.16 | MIT OR Apache-2.0 |
