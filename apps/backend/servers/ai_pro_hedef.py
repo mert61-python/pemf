@@ -237,10 +237,9 @@ ODAK_VARSAYILAN_DOZ_KESRI = 0.8
 #: KEDI_ORGAN); kedi SÜRÜŞÜ Y142 gereği KAPALI kalır (onay / başlatma / sürüş katı ayrı kapılarla).
 ODAK_MODELLERI = ("petri", "fantom", "kedi")
 
-#: Y283 (sahip 13 Kasım 2026): fantom çalışması İPTAL / ERTELENDİ — fantom AI Pro önerisi / sürüşü ODAK katmanında FAIL-CLOSED kapalı
-#: (araştırma bayrağından BAĞIMSIZ; engel `fantomErtelendi`, TR + EN eylem söyler). Fantom yeniden eğitim / doğrulama / E-ortamı
-#: benzetimi istem 45 "F"de; açmak bu sabiti değiştiren bir commit ister.
-FANTOM_ODAK_ERTELENDI = True
+#: FK1b · Y422 (sahip 05-12 — "2.4.0'da açılsın"): Y283'ün fantom FAIL-CLOSED kilidi (`FANTOM_ODAK_ERTELENDI`, engel `fantomErtelendi`)
+#: KALDIRILDI — fantom var (FK0 ölçüldü), FK1 tespiti (ayar güdümlü) ve FANTOM ODAK modellerini (gerçek fantom) düzeltti. FANTOM kipi
+#: ODAK planıyla sürer; plan engelleri (doz tavanı / sapması, kalibrasyon, kabin kimliği, sürüş kipi), duty ≤ %50 ve kedi Y142 AYNEN.
 
 #: ODK5 · kedi gövde ekseni organlardan: kranial grup (kalp, sağ / sol akciğer, karaciğer) ortalaması → kaudal grup (mesane, bağırsak)
 #: ortalaması. Organ kimlikleri `ai_router._ORGAN_ADLARI` ile aynı. Güven eşiği kedi hattıyla aynı (0,3).
@@ -375,8 +374,6 @@ def odak_plani(
     from ai_hub.odak import oneri as odak_oneri
 
     kip = odak_kipi(saglayici, hedef_id, istenen_kip)
-    if kip == "FANTOM" and FANTOM_ODAK_ERTELENDI:
-        return _odak_engeli(kip, "fantomErtelendi", doz_mT)  # Y283: fantom ertelendi — SÜRMEZ
     maske = surus_kipi_maskesi()
     if maske not in (odak_alan.CIFT_YONLU_MASKE, odak_alan.TEK_YONLU_MASKE):
         return _odak_engeli(kip, "surusKipiKarma", doz_mT)
@@ -587,8 +584,8 @@ def saglayici_al(model: "str | None"):
 # ══════════════════════════════════════════════════════════════════════════════════════════
 # ARAŞTIRMA SAĞLAYICILARI — Fantom Tümör / Petri Kuyu (Faz 2, 2026-09-09)
 # ══════════════════════════════════════════════════════════════════════════════════════════
-# ⚠️ SÜRÜŞ BAYRAK ARKASINDA: `PEMF_ARASTIRMA_AIPRO` kapalıyken bu sağlayıcılarla ÖNERİ ve SEANS
-# reddedilir (ai_router `_arastirma_aipro_kapisi`). Neden: phantom_cv_v3/petri_cv_v2 koordinat dönüşümü
+# ⚠️ PETRİ SÜRÜŞÜ BAYRAK ARKASINDA: `PEMF_ARASTIRMA_AIPRO` kapalıyken petri ile ÖNERİ ve SEANS reddedilir (ai_router
+# `_arastirma_aipro_kapisi`). FANTOM bayraktan BAĞIMSIZ (FK1b · Y422: üründe açık; sabit düzlem kalibrasyonu + PEMF kapısı yine şart). Eski neden: phantom_cv_v3/petri_cv_v2 koordinat dönüşümü
 # marker→kabin ROTASYONUNU uygulamıyor ve kesişimi kabin Z=plate_z düzleminde alıyor; kedi hattı
 # kabin-merkezli PnP kullanıyor → iki hattın AYNI çerçeveyi ürettiği KANITLANMADI (plan kararı #6).
 # Hazırlık/önizleme ve AI Hub tek-foto analizi bayraktan BAĞIMSIZ çalışır.
@@ -1444,7 +1441,8 @@ class PetriSaglayici(_EmCvSaglayici):
     hedef_etiketi = "Kuyu"
     hedef_etiketi_anahtari = "ai.pro.hedefOnek.kuyu"
     #: Y300 (ODD B-1): SABİT NUMUNE — seans döngüsünde doğrulanamayan yeniden ölçüm son onaylı planı `_SABIT_NUMUNE_TOLERANS_S`
-    #: boyunca sürdürür (kedi: N turda STOP). Fantom bu işareti TAŞIMAZ (Y283: sürüşü fail-closed kapalı).
+    #: boyunca sürdürür (kedi: N turda STOP). Fantom bu işareti TAŞIMAZ: hedef kaybında kedi gibi N turda STOP (daha erken durur;
+    #: FK1b · Y422 sürüşü açtı — fantoma tolerans gerekip gerekmediği FK2 tezgâh ölçümünden sonra).
     sabit_numune = True
     #: ODD B-5: koşulsuz kipte plaka ODAK ızgara oturtmasıyla doğrulanır (boş kabinde sahte kuyu → hedef YOK).
     plaka_dogrulamasi = True

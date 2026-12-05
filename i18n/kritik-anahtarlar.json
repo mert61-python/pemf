@@ -1841,7 +1841,14 @@
    "anahtar": "ai.pro.model.dozOnaylanamaz",
    "tur": "seans",
    "kaynak": "apps/ui/src/components/domain/aipro/ModelSecimKartlari.tsx",
-   "aciklama": "fantom / petri hedefine doz ONAYLANAMAZ"
+   "aciklama": "fantom / petri hedefine doz ONAYLANAMAZ (eski backend — fantom alanı yok)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ai.pro.model.petriDozOnaylanamaz",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/components/domain/aipro/ModelSecimKartlari.tsx",
+   "aciklama": "FK1b · Y422: fantom sürüşü açık, petri hedefine doz ONAYLANAMAZ"
   },
   {
    "yuzey": "arayuz",
@@ -3512,13 +3519,6 @@
   {
    "yuzey": "sunucu",
    "anahtar": "ai.pro.odak.engel.kediGovdeYok",
-   "tur": "bobin",
-   "kaynak": "apps/backend/servers/ai_pro_hedef.py",
-   "aciklama": "ODAK (istem 45): fizik denetimi / kalibrasyon kapısı bobini SÜRMEDİ — neden + eylem"
-  },
-  {
-   "yuzey": "sunucu",
-   "anahtar": "ai.pro.odak.engel.fantomErtelendi",
    "tur": "bobin",
    "kaynak": "apps/backend/servers/ai_pro_hedef.py",
    "aciklama": "ODAK (istem 45): fizik denetimi / kalibrasyon kapısı bobini SÜRMEDİ — neden + eylem"

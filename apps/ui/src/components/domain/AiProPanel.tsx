@@ -279,7 +279,7 @@ interface AiProStatus {
   subjectDetected?: boolean;
   /** Araştırma modelleriyle SÜRÜŞ açık mı (`PEMF_ARASTIRMA_AIPRO`). Alan yoksa bilinmiyor. */
   arastirmaAiProAcik?: boolean;
-  /** T-f (Y195): FANTOM AI Pro sürüşü açık mı (`PEMF_ARASTIRMA_AIPRO_FANTOM`, ayrı bayrak). Alan yoksa (eski backend) `arastirmaAiProAcik`. */
+  /** FANTOM AI Pro sürüşü açık mı (FK1b · Y422: üründe AÇIK, bayrak yok — yeni backend hep true). Alan yoksa (eski backend) `arastirmaAiProAcik`. */
   arastirmaAiProFantomAcik?: boolean;
   /** Hazırlık hatasının SINIFI (kamera / model_paketi / model_yukleme / zaman_asimi). */
   hazirlikHataKodu?: string;
@@ -419,7 +419,7 @@ export function AiProPanel({
   const [ozneVar, setOzneVar] = useState(false);
   /** `PEMF_ARASTIRMA_AIPRO`: null = bilinmiyor (alan yok / durum okunamadı). */
   const [arastirmaAcik, setArastirmaAcik] = useState<boolean | null>(null);
-  /** T-f `PEMF_ARASTIRMA_AIPRO_FANTOM`: null = bilinmiyor (eski backend) → kart `arastirmaAcik`e düşer. */
+  /** `arastirmaAiProFantomAcik` (FK1b · Y422): null = bilinmiyor (eski backend) → kart `arastirmaAcik`e düşer. */
   const [fantomAcik, setFantomAcik] = useState<boolean | null>(null);
   /** Y142 `PEMF_KEDI_AIPRO_SURUS`: null = bilinmiyor (alan yok / durum okunamadı) → eski davranış. */
   const [kediSurusAcik, setKediSurusAcik] = useState<boolean | null>(null);
