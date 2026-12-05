@@ -4034,13 +4034,17 @@ async def control_batch_coils(payload: BatchCoilPayload):
                 results.append({"coilId": coil_id, "status": "stm_unavailable"})
                 continue
             stm_duration_min = _duration_seconds_to_stm_minutes(_b_sure_s)
+            # KT1d (S-BI.2): bobin başına 0 Hz = o bobin için DURDURMA (A-05). `update_coil` 0 Hz START'ı zaten STOP'a çevirir ama
+            # "başlamadı" (False) döner — STOP'un kuyruğa verilip verilmediği kaybolur. Aynı STOP doğrudan istenir (donanım
+            # davranışı AYNI): dönüş STOP teyidi olur → satır "stopped" ("bobin durduruldu"); teyitsizse "invalid" kalır.
+            _b_sifir = bool(payload.start) and sifir_hz_durdurma_mi(_bf)
             _b_stm_sonuc = state.hardware.update_coil(
                 coil_id,
                 _bf,
                 _bd,
                 _bph,
                 stm_duration_min,
-                start=payload.start,
+                start=payload.start and not _b_sifir,
                 # DENETIM P3: STM firmware suresi DAKIKA granulerliginde oldugundan saniye→dakika
                 # donusumu YUKARI yuvarlanir (30 sn → 1 dk = 2x fazla tedavi). Firmware icin bu dogru
                 # (yarida kesmez); ama yazilim deadline'i monotonik SANIYE tuttugundan gercek sureyi
@@ -4053,15 +4057,16 @@ async def control_batch_coils(payload: BatchCoilPayload):
             _b_stm_kabul = bool(_b_stm_sonuc)
             # BI-A3 (istem 94): bobin başına 0 Hz = o bobin için DURDURMA (A-05; `update_coil` bobini durdurdu) → koşu kaydı
             # STOP'taki gibi kapanır. Eskiden yalnız gövde 0 Hz'i kapatıyordu → geçmiş / PDF durmuş bobini sürülmüş gösteriyordu.
-            if payload.start and not sifir_hz_durdurma_mi(_bf):
+            if payload.start and not _b_sifir:
                 if _b_stm_kabul:
                     _bu = _b_bobin_uyg.get(coil_id, _b_uyg)  # KT1: bobinin GİDEN değeri
                     _begin_coil_run(coil_id, _bu["freq"], _bu["duty_yuzde"], _bu["faz"], None, "stm")  # D1.99
             else:
                 _finish_coil_run(coil_id)
-            results.append(
-                {"coilId": coil_id, "status": "success" if _b_stm_kabul else "invalid", "transport": "stm32"}
-            )
+            _b_durum = "invalid"
+            if _b_stm_kabul:
+                _b_durum = "stopped" if _b_sifir else "success"
+            results.append({"coilId": coil_id, "status": _b_durum, "transport": "stm32"})
             continue
         if payload.start:
             # D-3 batch tamamlayıcısı (review, 2026-08-19 akşam): tek-bobin yolu normalize
@@ -4219,6 +4224,12 @@ async def start_session(payload: SessionStartPayload, request: Request):
     def _bobin_suresi(coil_id: int) -> int:
         """KT1b: bobinin süresi (dk) — listede yoksa istenen seans süresi."""
         return _bobin_dk.get(coil_id, _istenen_dk)
+
+    def _bobin_parkta(coil_id: int) -> bool:
+        """KT1d (S-BI.1 · BI-A5): bobinin İSTENEN frekansı tam 0 Hz → park (A-05: `update_coil` o bobini DURDURUR)."""
+        from controllers.hardware_controller import sifir_hz_durdurma_mi
+
+        return sifir_hz_durdurma_mi(_bobin_degeri(coil_id)[0][0])
 
     # Derinlemesine savunma (Pydantic max_length=8 sinirda zaten reddeder): tekrarlari at ve
     # gecerli bobin araligina (1-8) filtrele → /api/coil/batch'teki `_seen[:8]` deseniyle ayni.
@@ -4527,6 +4538,7 @@ async def start_session(payload: SessionStartPayload, request: Request):
             # KT1b (Y402 · KT1 S-KT.1): başlatma türü + bobin başına PLANLANAN frekans / duty / faz / süre (karta GİDEN normalize
             # değer). Seans satırının frekansı toplu değerdir; geçmiş / PDF "bobin başına ayar" satırını buradan kurar. Gerçekte
             # sürülen değer ve süre koşu kayıtlarındadır (reddedilen bobin koşu kaydı açmaz). Otomatik / eski istemci yazmaz.
+            # KT1d (BI-A5): 0 Hz bobin park edilir (A-05 DURDURMA) → karta giden STOP: 0 Hz, %0 (eskiden protokol tabanı "1 Hz").
             if payload.baslatma_turu:
                 try:
                     db.set_session_parameter(_sid, "baslatma_turu", payload.baslatma_turu, "")
@@ -4536,8 +4548,8 @@ async def start_session(payload: SessionStartPayload, request: Request):
                         bobin_ayarlari.json_yaz(
                             {
                                 "coil_id": _c,
-                                "frequency": _bobin_degeri(_c)[1]["freq"],
-                                "duty": _bobin_degeri(_c)[1]["duty_yuzde"],
+                                "frequency": 0.0 if _bobin_parkta(_c) else _bobin_degeri(_c)[1]["freq"],
+                                "duty": 0.0 if _bobin_parkta(_c) else _bobin_degeri(_c)[1]["duty_yuzde"],
                                 "phase": _bobin_degeri(_c)[1]["faz"],
                                 "duration_minutes": _bobin_suresi(_c),
                             }
@@ -4773,8 +4785,6 @@ async def start_session(payload: SessionStartPayload, request: Request):
     # ⚠️ `stm_coils` KOŞULU YOK: ESP kapalıyken yalnız bobin 8 istenen bir seansta
     # `stm_coils` boştur ve eski koşul HİÇ tetiklenmezdi — seans yine sahte başarılı olurdu.
     if not _stm_kabul and not esp_coils:
-        from controllers.hardware_controller import sifir_hz_durdurma_mi
-
         _surus_engeli = estop_mandali.baslatma_engeli(_niyet_nesli)
         # ⚠️ `to_thread`: `_finalize_session_db` SENKRONDUR ve kendi sözleşmesinde "yalnız
         # thread'lerden çağrılır, event-loop'tan DEĞİL" der (SQLite yazımları event-loop'u
@@ -4790,8 +4800,17 @@ async def start_session(payload: SessionStartPayload, request: Request):
         if _surus_engeli:
             # D1.81: neden firmware DEĞİL — başlatma sürerken durdurma / acil durdurma geldi.
             raise HTTPException(status_code=409, detail=_surus_engeli)
-        if sifir_hz_durdurma_mi(payload.frequency):
+        # KT1d (S-BI.1): park kararı BOBİNİN KENDİ frekansına bakar (KT1: bobin başına değer). Eskiden yalnız gövdeye (üst satır)
+        # bakılıyordu → "Bobin Ayarlarıyla Başlat"ta kartların HEPSİ 0 Hz iken "donanım reddetti", üst satır 0 / kartlar dolu
+        # iken donanım reddinde (kopuk kablo) "0 Hz = durdurma" deniyordu. Kapsamda STM bobini yoksa (yalnız ESP slotu istendi,
+        # ESP kapalı → kapsamdan çıktı) eski kural: gövde frekansı.
+        from controllers.hardware_controller import sifir_hz_durdurma_mi
+
+        _kartlar = bool(stm_coils)
+        if all(_bobin_parkta(_c) for _c in stm_coils) if _kartlar else sifir_hz_durdurma_mi(payload.frequency):
             # D1.53 (A-05): 0 Hz = DURDURMA — bobinler durduruldu; neden firmware DEĞİL, girilen frekans.
+            if _kartlar and payload.baslatma_turu == "bobin":
+                raise HTTPException(status_code=503, detail=ceviri.t("seans.hata.sifirHzBobinler"))
             raise HTTPException(status_code=503, detail=sifir_hz_seans_mesaji())
         raise HTTPException(
             status_code=503,
