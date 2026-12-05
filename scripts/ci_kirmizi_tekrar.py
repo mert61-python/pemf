@@ -1,0 +1,193 @@
+# -*- coding: utf-8 -*-
+# Author: mertaygn, cglrgrkn
+"""KIRMIZI SONRASI HIZLI DOĞRULAMA (istem 99 CH2 · Y438) — kırmızı CI koşusunun düşen testlerini birkaç dakikada yeniden koşturur.
+
+Kaynak: koşunun birleşik junit eseri (`pytest-junit-windows-latest`, `gh run download`) ya da yerel bir junit (`--junit`). Kırmızı / hatalı
+her testcase pytest düğüm kimliğine çevrilir (`tests/<dosya>.py::[Sınıf::]ad`; xdist `@grup` soneki atılır; toplama hatası → dosya;
+boşluk taşıyan parametre kimliği → dosya). Sonra:
+  --liste  düğümleri basar (varsayılan)
+  --yerel  düğümleri `ci_kirmizi.txt`ye yazar ve BU depoda `python -m pytest @ci_kirmizi.txt -n auto --dist loadgroup -rfEs` koşar
+           (CI eşi ortamında koşturun — DENETIM\\araclar\\ci-esi; çıkış = pytest çıkışı)
+  --ci     `gh workflow run tests.yml --ref <dal> -f kip=hedefli -f testler="…" -f taban=<koşunun commit'i>` — CI hedefli kipte düşen
+           testler + o commit'ten bu yana değişen dosyaların testleri (scripts/ci_hizli_kume.py hedefli). Hedefli yeşil yayın kapısını
+           GEÇMEZ (scripts/ci_durum.py `ci-kip-tam`); kapı için tam tur yine ŞART.
+Kullanım: python scripts/ci_kirmizi_tekrar.py (--kosu <run id> | --junit <dosya>) [--liste | --yerel | --ci [--ref <dal>]] [--depo o/r]
+ÇIKIŞ: 0 tamam (kırmızı yoksa da 0 — "kırmızı yok") · 2 girdi okunamadı / gh yok · --yerel'de pytest'in çıkışı.
+Kapı: tests/test_ci_kirmizi_tekrar_CH2.py
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[1]
+ESER = "pytest-junit-windows-latest"
+#: GitHub elle tetikleme girdisi sınırı (65 535) altında güvenli pay — aşılırsa düğüm yerine DOSYA listesi gönderilir
+AZAMI_GIRDI = 8000
+
+
+def _dosya(sinif: str, kok: Path) -> tuple[str | None, list[str]]:
+    """junit classname → (depo yolu, sınıf zinciri). `tests.test_x.Sinif` → ('tests/test_x.py', ['Sinif'])."""
+    parca = [p for p in sinif.split(".") if p]
+    for n in range(len(parca), 0, -1):
+        aday = "/".join(parca[:n]) + ".py"
+        if (kok / aday).is_file():
+            return aday, parca[n:]
+    return None, []
+
+
+def _grupsuz(ad: str) -> str:
+    i = ad.rfind("@")
+    return ad[:i] if i > ad.rfind("]") else ad
+
+
+def kirmizilar(junit: Path, kok: Path = KOK) -> list[str]:
+    """Kırmızı / hatalı testlerin pytest hedefleri (sıralı, tekrarsız)."""
+    hedefler: dict[str, None] = {}
+    for tc in ET.parse(junit).getroot().iter("testcase"):
+        if not any(c.tag in ("failure", "error") for c in tc):
+            continue
+        sinif, ad = tc.get("classname") or "", _grupsuz(tc.get("name") or "")
+        if not sinif:  # toplama hatası: classname yok, ad = modül yolu (noktalı)
+            dosya, _ = _dosya(ad, kok)
+            if dosya:
+                hedefler[dosya] = None
+            continue
+        dosya, siniflar = _dosya(sinif, kok)
+        if dosya is None:
+            continue
+        dugum = "::".join([dosya, *siniflar, ad])
+        hedefler[dosya if any(c.isspace() for c in dugum) else dugum] = None
+    return list(hedefler)
+
+
+def ci_girdisi(hedefler: list[str]) -> str:
+    metin = " ".join(hedefler)
+    if len(metin) <= AZAMI_GIRDI:
+        return metin
+    return " ".join(dict.fromkeys(h.split("::", 1)[0] for h in hedefler))
+
+
+def _gh(args: list[str]) -> str:
+    gh = shutil.which("gh")
+    if not gh:
+        raise RuntimeError("gh (GitHub CLI) bulunamadı — kurun ve `gh auth login` ile giriş yapın")
+    r = subprocess.run([gh, *args], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+    if r.returncode != 0:
+        raise RuntimeError(f"gh düştü (çıkış {r.returncode}): {(r.stderr or r.stdout).strip()[:300]}")
+    return r.stdout
+
+
+def kosu_bilgisi(kosu: str, depo: str | None) -> dict:
+    d = ["--repo", depo] if depo else []
+    return json.loads(_gh(["run", "view", kosu, *d, "--json", "headSha,headBranch,conclusion"]))
+
+
+def junit_indir(kosu: str, depo: str | None, hedef: Path) -> Path:
+    d = ["--repo", depo] if depo else []
+    _gh(["run", "download", kosu, *d, "-n", ESER, "-D", str(hedef)])
+    yol = hedef / "pytest-junit.xml"
+    if not yol.is_file():
+        raise RuntimeError(f"eser {ESER} içinde pytest-junit.xml yok")
+    return yol
+
+
+def _konsol_utf8() -> None:
+    for akis in (sys.stdout, sys.stderr):
+        if hasattr(akis, "reconfigure"):
+            akis.reconfigure(encoding="utf-8", errors="replace")
+
+
+def main(argv: list[str] | None = None) -> int:
+    _konsol_utf8()
+    ap = argparse.ArgumentParser(
+        description="Kırmızı CI koşusunun düşen testlerini yeniden koştur (yerel / CI hedefli kip)"
+    )
+    kaynak = ap.add_mutually_exclusive_group(required=True)
+    kaynak.add_argument("--kosu", help="GitHub Actions run id")
+    kaynak.add_argument("--junit", type=Path, help="yerel birleşik junit")
+    kip = ap.add_mutually_exclusive_group()
+    kip.add_argument("--liste", action="store_true")
+    kip.add_argument("--yerel", action="store_true")
+    kip.add_argument("--ci", action="store_true")
+    ap.add_argument("--ref", help="--ci: dal (varsayılan: koşunun dalı)")
+    ap.add_argument("--taban", help="--ci: değişen dosyaların tabanı (varsayılan: koşunun commit'i)")
+    ap.add_argument("--depo")
+    a = ap.parse_args(argv)
+    bilgi: dict = {}
+    try:
+        if a.kosu:
+            bilgi = kosu_bilgisi(a.kosu, a.depo)
+            with tempfile.TemporaryDirectory() as g:
+                hedefler = kirmizilar(junit_indir(a.kosu, a.depo, Path(g)))
+        else:
+            hedefler = kirmizilar(a.junit)
+    except (RuntimeError, OSError, ValueError, ET.ParseError, subprocess.TimeoutExpired) as e:
+        print(f"!!! kırmızı listesi okunamadı: {e}")
+        return 2
+    if not hedefler:
+        print("kırmızı yok — yeniden koşturulacak test yok")
+        return 0
+    print(f"{len(hedefler)} kırmızı hedef" + (f" · koşu {a.kosu} @ {bilgi.get('headSha', '')[:12]}" if a.kosu else ""))
+    for h in hedefler:
+        print(f"  {h}")
+    if a.yerel:
+        liste = KOK / "ci_kirmizi.txt"
+        liste.write_text("".join(f"{h}\n" for h in hedefler), encoding="utf-8")
+        komut = [
+            sys.executable,
+            "-m",
+            "pytest",
+            f"@{liste.name}",
+            "-n",
+            "auto",
+            "--dist",
+            "loadgroup",
+            "-rfEs",
+            "-p",
+            "no:cacheprovider",
+        ]
+        print("yerel:", " ".join(komut))
+        return subprocess.call(komut, cwd=KOK)
+    if a.ci:
+        ref = a.ref or bilgi.get("headBranch")
+        taban = a.taban if a.taban is not None else bilgi.get("headSha", "")
+        if not ref:
+            print("!!! --ci: dal bilinmiyor (--ref verin)")
+            return 2
+        d = ["--repo", a.depo] if a.depo else []
+        args = [
+            "workflow",
+            "run",
+            "tests.yml",
+            *d,
+            "--ref",
+            ref,
+            "-f",
+            "kip=hedefli",
+            "-f",
+            f"testler={ci_girdisi(hedefler)}",
+        ]
+        if taban:
+            args += ["-f", f"taban={taban}"]
+        try:
+            _gh(args)
+        except (RuntimeError, subprocess.TimeoutExpired) as e:
+            print(f"!!! CI hedefli koşu başlatılamadı: {e}")
+            return 2
+        print(
+            f"CI hedefli koşu istendi: {ref} (taban {taban[:12] or 'yok'}) — `gh run list --workflow tests.yml --branch {ref}`"
+        )
+        print("NOT: hedefli yeşil yayın kapısını GEÇMEZ — kapı için tam tur (kip=tam) şart.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

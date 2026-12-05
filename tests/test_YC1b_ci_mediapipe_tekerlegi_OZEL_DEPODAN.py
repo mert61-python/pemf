@@ -21,7 +21,7 @@ import yaml
 KOK = Path(__file__).resolve().parents[1]
 WF = KOK / ".github" / "workflows" / "tests.yml"
 KILIT = KOK / "build_tools" / "myenv-requirements.txt"
-ISLER = ("backend", "firmware")
+ISLER = ("backend-parca", "firmware")  # CH2 (istem 99): backend kurulumu parça işinde
 KURULUM = "pip install --no-deps -r build_tools/myenv-requirements.txt"
 FIND_LINKS = '--find-links "$env:RUNNER_TEMP/ci-tekerlek"'
 _VARLIK = re.compile(r"https://api\.github\.com/repos/mert61-python/pemf-ci-modelleri/releases/assets/(\d+)(\s|$)")
@@ -98,7 +98,7 @@ def test_KRITIK_SHA_C1_hashli_kilidiyle_AYNI():
     """C1 (`tools/python/requirements-lock.txt`, hash'li kilit) bu dala girmişse özet ORAYLA birebir; girmemişse sabit özet."""
     run = next(
         str(a["run"])
-        for a in _yukle()["jobs"]["backend"]["steps"]
+        for a in _yukle()["jobs"]["backend-parca"]["steps"]
         if "ci-tekerlek" in str(a.get("run", "")) and "curl" in str(a.get("run", ""))
     )
     sha = _SHA.search(run).group(1)

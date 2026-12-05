@@ -162,7 +162,9 @@ def test_KRITIK_her_GEREKLI_is_HER_pushta_kosan_gercek_is():
         )
         eslesen = [(i, j) for i, j in d["jobs"].items() if g["ad"] in _is_adlari(i, j)]
         assert len(eslesen) == 1, f"{dosya}: '{g['ad']}' adlı iş {len(eslesen)} (tam bir olmalı)"
-        assert "if" not in eslesen[0][1], (
+        # CH2 (istem 99): parçalı backend'in birleştirme işi `needs` zincirinde → `if: always()` ŞART (kırmızı parçada atlanırsa durum
+        # "skipped" olur ve dal korumasında BAŞARILI sayılır). İzin verilen TEK koşul `always()` — hiçbir durumda atlamaz.
+        assert eslesen[0][1].get("if", "always()") == "always()", (
             f"{dosya}: gerekli iş '{g['ad']}' iş düzeyinde koşullu (atlanırsa durum yazmaz)"
         )
 

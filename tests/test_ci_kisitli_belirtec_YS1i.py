@@ -131,10 +131,19 @@ def test_main_dogrudan_kol_ve_zorla_ayristirma(monkeypatch):
 
 
 def test_KRITIK_CI_pytest_adimi_KISITLI_belirtecle_ve_bash_altinda_kosar():
-    is_ = yaml.safe_load((KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8"))["jobs"]["backend"]
-    adim = [a for a in is_["steps"] if "pytest tests" in str(a.get("run", ""))]
+    # CH2 (istem 99): süit parça işinde (`pytest @ci_parca.txt`); TOPLAMA da aynı belirteçle (modül düzeyi atlamalar aynı karar)
+    is_ = yaml.safe_load((KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8"))["jobs"][
+        "backend-parca"
+    ]
+    adim = [a for a in is_["steps"] if "pytest @ci_parca.txt" in str(a.get("run", ""))]
     assert len(adim) == 1, adim
-    assert str(adim[0]["run"]).startswith("python scripts/ci_kisitli_belirtec.py pytest tests "), adim[0]["run"]
+    assert str(adim[0]["run"]).startswith("python scripts/ci_kisitli_belirtec.py pytest @ci_parca.txt "), adim[0]["run"]
+    toplama = [a for a in is_["steps"] if "ci_junit_birlestir.py toplama" in str(a.get("run", ""))]
+    assert (
+        len(toplama) == 1
+        and "python scripts/ci_kisitli_belirtec.py python scripts/ci_junit_birlestir.py toplama" in toplama[0]["run"]
+    )
+    assert toplama[0].get("shell") == "bash"
     assert adim[0].get("shell") == "bash", (
         "pytest adımı pwsh altında — PSModulePath alt powershell.exe 5.1'e sızar (Get-Acl)"
     )

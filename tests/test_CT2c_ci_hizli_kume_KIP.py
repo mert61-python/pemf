@@ -162,52 +162,75 @@ def test_firmware_testleri_APARAT_kullananlar_CT1g_haric(tmp_path):
 
 
 def _backend() -> list[dict]:
+    """CH2 (istem 99 · Y438): kip + parça listesi + süit adımı PARÇA işinde."""
+    return yaml.safe_load((W / "tests.yml").read_text(encoding="utf-8"))["jobs"]["backend-parca"]["steps"]
+
+
+def _birlestirme() -> list[dict]:
+    """CH2: kapsam ratcheti / kapsam kilidi / atlanan defteri BİRLEŞTİRME işinde (`backend (windows-latest)`)."""
     return yaml.safe_load((W / "tests.yml").read_text(encoding="utf-8"))["jobs"]["backend"]["steps"]
 
 
-def _adim(ad: str) -> dict:
-    a = [s for s in _backend() if s.get("name") == ad]
+def _adim(ad: str, adimlar: list[dict] | None = None) -> dict:
+    a = [s for s in (_backend() if adimlar is None else adimlar) if s.get("name") == ad]
     assert len(a) == 1, ad
     return a[0]
 
 
+_KIP_ADIMI = "CI kipi (hızlı küme / tam süit / hedefli)"
+
+
 def test_KRITIK_tam_ve_hizli_adim_AYRIMI():
-    kip_i = next(i for i, s in enumerate(_backend()) if s.get("name") == "CI kipi (hızlı küme / tam süit)")
-    tam = _adim("Kritik-yol testleri + kapsam ratcheti")
-    hizli = _adim("Hızlı küme testleri (değişen alanlar — paket toplamı ölçülmez)")
-    assert kip_i < _backend().index(tam) < _backend().index(hizli)
-    assert tam["if"] == "runner.os == 'Windows' && env.CI_KIP == 'tam'"
-    assert hizli["if"] == "runner.os == 'Windows' && env.CI_KIP == 'hizli'"
-    assert "--cov-fail-under" not in tam["run"] and "--cov " in tam["run"]
-    assert (
-        "@ci_kume.txt" in hizli["run"]
-        and "--cov-fail-under=0" in hizli["run"]
-        and "--junitxml=pytest-junit.xml" in hizli["run"]
+    """CH2: kip PARÇA LİSTESİNİ belirler (tam → bütün süit, hızlı / hedefli → `ci_kume.txt`); süit adımı tek ve her kipte aynı ortamla
+    koşar. Paket toplamı (pyproject fail_under = 100) YALNIZ tam kipte, birleştirme işinde ölçülür; parça adımında `=0` (parça toplamı
+    anlamsız), birleştirmenin hızlı / hedefli kolunda `--fail-under=0`."""
+    adimlar = _backend()
+    kip_i = next(i for i, s in enumerate(adimlar) if s.get("name") == _KIP_ADIMI)
+    liste = _adim("Parça listesi (dosya düzeyi, belirlenimci)")
+    test = _adim("Kritik-yol testleri (parça)")
+    assert kip_i < adimlar.index(liste) < adimlar.index(test)
+    assert '[ "$CI_KIP" = tam ] || kume=(--kume ci_kume.txt)' in liste["run"], "hızlı / hedefli kip kümeyi parçalamıyor"
+    assert test["if"] == "runner.os == 'Windows' && matrix.parca != 0 && env.CI_PARCA_BOS != '1'"
+    assert "@ci_parca.txt" in test["run"] and "--cov " in test["run"] and "--cov-fail-under=0" in test["run"]
+    assert "--junitxml=pytest-junit-parca${{ matrix.parca }}.xml" in test["run"]
+    toplama = _adim("Toplama (düğüm listesi — KAYBOLAN test denetimi girdisi)")
+    assert 'hedef=(tests); [ "$CI_KIP" = tam ] || hedef=(@ci_kume.txt)' in toplama["run"], (
+        "toplama kipin kümesini toplamıyor"
     )
-    assert tam["env"] == hizli["env"], "iki kip farklı ortam bayraklarıyla koşuyor (ZORUNLU kip ayrışır)"
+    assert {k: v for k, v in test["env"].items() if k != "COVERAGE_FILE"} == toplama["env"], (
+        "toplama ve süit farklı ortam bayraklarıyla koşuyor (ZORUNLU kip ayrışır, toplanan düğümler farklı olur)"
+    )
     disari = [
-        s.get("name")
-        for s in _backend()
-        if "--cov-fail-under" in str(s.get("run", "")) and s.get("name") != hizli["name"]
+        s.get("name") for s in adimlar if "--cov-fail-under" in str(s.get("run", "")) and s.get("name") != test["name"]
     ]
-    assert not disari, f"fail_under hızlı adım DIŞINDA eziliyor: {disari}"
+    assert not disari, f"fail_under parça adımı DIŞINDA eziliyor: {disari}"
+    ratchet = _adim("Kapsam birleştirme + ratchet (pyproject fail_under)", _birlestirme())
+    assert (
+        'if [ "$CI_KIP" = tam ]; then python -m coverage report; else python -m coverage report --fail-under=0; fi'
+        in ratchet["run"]
+    ), "tam kipte paket toplamı (pyproject fail_under) uygulanmıyor ya da hızlı kipte eziliyor"
 
 
 def test_KRITIK_fark_kapsami_IKI_kipte_paket_toplami_YALNIZ_tamda():
-    k = _adim("Kapsam kilidi (taban + fark kapsamı)")
-    assert "if" not in k
+    k = _adim("Kapsam kilidi (taban + fark kapsamı)", _birlestirme())
+    assert k["if"] == "${{ !cancelled() }}", "kapsam kilidi kırmızı parçada da (teşhis) koşmalı"
     satirlar = [s for s in k["run"].splitlines() if s.strip()]
     assert re.search(
         r'if \[ "\$CI_KIP" = tam \]; then python scripts/kapsam_tabani_kapisi\.py --json coverage\.json; else .*--yalniz-json; fi',
         satirlar[0],
     )
-    assert satirlar[1].strip() == "python scripts/fark_kapsami.py --covjson coverage.json"
+    # fark kapsamı tam + hızlı kipte ENGELLEYİCİ; YALNIZ hedefli kipte (düşen testler) rapor — CH2
+    assert re.fullmatch(
+        r'python scripts/fark_kapsami\.py --covjson coverage\.json \|\| \{ \[ "\$CI_KIP" = hedefli \] && echo "[^"]*"; \}',
+        satirlar[1].strip(),
+    ), satirlar[1]
 
 
 def test_KRITIK_defter_TAMDA_tam_HIZLIDA_kismi():
-    assert _adim("Atlanan defteri kapısı (CT1 c)")["if"] == "env.CI_KIP == 'tam'"
-    h = _adim("Atlanan defteri kapısı — hızlı küme (kısmi)")
-    assert h["if"] == "env.CI_KIP == 'hizli'" and h["run"].endswith("--kismi")
+    b = _birlestirme()
+    assert _adim("Atlanan defteri kapısı (CT1 c)", b)["if"] == "${{ !cancelled() && env.CI_KIP == 'tam' }}"
+    h = _adim("Atlanan defteri kapısı — hızlı küme (kısmi)", b)
+    assert h["if"] == "${{ !cancelled() && env.CI_KIP != 'tam' }}" and h["run"].endswith("--kismi")
 
 
 def test_KRITIK_gece_TAM_kipte_cagirir_ve_tests_yml_cagrilabilir():
@@ -228,9 +251,96 @@ def test_KRITIK_gece_TAM_kipte_cagirir_ve_tests_yml_cagrilabilir():
 
 
 def test_kip_adimi_olay_dal_istek_gecirir():
-    run = _adim("CI kipi (hızlı küme / tam süit)")["run"]
-    for parca in ("${{ github.event_name }}", "${{ github.ref_name }}", "${{ inputs.kip }}", '"$GITHUB_ENV"'):
+    a = _adim(_KIP_ADIMI)
+    run = a["run"]
+    for parca in (
+        "${{ github.event_name }}",
+        "${{ github.ref_name }}",
+        "${{ inputs.kip }}",
+        '"$GITHUB_ENV"',
+        '"$GITHUB_OUTPUT"',
+    ):
         assert parca in run, parca
+    # CH2: serbest metin girdileri (testler / taban) komut satırına GÖMÜLMEZ — ortamdan (betik enjeksiyonu yok)
+    assert "inputs.testler" not in run and "inputs.taban" not in run
+    assert a["env"] == {"CI_TESTLER": "${{ inputs.testler }}", "CI_TABAN": "${{ inputs.taban }}"}
+    assert '--testler "$CI_TESTLER" --taban "$CI_TABAN"' in run
+
+
+# ── CH2 (istem 99 · Y438): HEDEFLİ kip — kırmızı sonrası hızlı doğrulama ─────────────────────────────────────────────────────────
+
+
+def test_KRITIK_hedefli_kip_testler_ve_TABANDAN_beri_degisenler(sahte_git, tmp_path):
+    (tmp_path / "tests").mkdir()
+    for ad in ("test_a.py", "test_b.py", "test_ci_x.py", "test_c.py"):
+        (tmp_path / "tests" / ad).write_text("import modul_c\n" if ad == "test_c.py" else "x = 1\n", encoding="utf-8")
+    sahte_git["degisen"] = ["apps/backend/modul_c.py"]
+    neden, degisen, kume = hk.hedefli_kume("tests/test_a.py::test_bir tests/test_b.py", "b" * 40, tmp_path)
+    assert kume == ["tests/test_a.py::test_bir", "tests/test_b.py", "tests/test_c.py", "tests/test_ci_x.py"], kume
+    assert degisen == ["apps/backend/modul_c.py"] and "2 hedef" in neden
+    _, degisen, kume = hk.hedefli_kume("tests/test_b.py tests/test_b.py", "", tmp_path)
+    assert degisen == [] and kume == ["tests/test_b.py", "tests/test_ci_x.py"], (
+        "taban yoksa yalnız testler + sabit kapılar"
+    )
+
+
+@pytest.mark.parametrize(
+    "testler",
+    [
+        "tests/test_yok.py",
+        "../dis/test_a.py",
+        "tests/test_a.py;rm",
+        "tests/test_a.txt",
+        "C:/test_a.py",
+        "tests/test_a.py::",
+    ],
+)
+def test_KRITIK_hedefli_kip_GECERSIZ_hedef_REDDEDILIR(sahte_git, tmp_path, testler):
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_a.py").write_text("x = 1\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="geçersiz / bulunamayan"):
+        hk.hedefli_kume(testler, "", tmp_path)
+
+
+def test_KRITIK_hedefli_kip_BOS_girdide_DUSER_ve_main_2_doner(sahte_git, tmp_path, capsys):
+    with pytest.raises(ValueError, match="gerekli"):
+        hk.hedefli_kume("", "", tmp_path)
+    assert hk.main(["kip", "--istek", "hedefli", "--github-env", str(tmp_path / "e")]) == 2
+    assert "!!! hedefli kip" in capsys.readouterr().out and not (tmp_path / "e").exists()
+
+
+def test_KRITIK_hedefli_kip_KUME_ve_CIKTI_yazar_kip_istekten(sahte_git, tmp_path):
+    hedef = sorted((KOK / "tests").glob("test_CT2c_*.py"))[0].relative_to(KOK).as_posix()
+    env, cikti, kume = tmp_path / "env", tmp_path / "out", tmp_path / "kume.txt"
+    kod = hk.main(
+        ["kip", "--olay", "workflow_dispatch", "--dal", "production-hardening", "--istek", "hedefli", "--testler", hedef,
+         "--github-env", str(env), "--github-output", str(cikti), "--kume-dosyasi", str(kume)]
+    )  # fmt: skip
+    assert kod == 0
+    assert env.read_text(encoding="utf-8") == "CI_KIP=hedefli\n", "hedefli istek yayın dalında bile TAM'a dönmemeli"
+    assert cikti.read_text(encoding="utf-8") == "kip=hedefli\n"
+    assert hedef in kume.read_text(encoding="utf-8").splitlines()
+
+
+def test_main_github_output_TAM_kipte_de_yazilir(sahte_git, tmp_path):
+    assert (
+        hk.main(
+            ["kip", "--istek", "tam", "--github-output", str(tmp_path / "o"), "--kume-dosyasi", str(tmp_path / "k")]
+        )
+        == 0
+    )
+    assert (tmp_path / "o").read_text(encoding="utf-8") == "kip=tam\n" and not (tmp_path / "k").exists()
+
+
+def test_KRITIK_is_akisi_hedefli_girdileri_ve_KARSILASTIRMA_parca_sayisi():
+    t = yaml.safe_load((W / "tests.yml").read_text(encoding="utf-8"))
+    g = t.get("on", t.get(True))["workflow_dispatch"]["inputs"]
+    assert g["kip"]["options"] == ["otomatik", "tam", "hedefli"] and g["kip"]["default"] == "otomatik"
+    assert (
+        g["testler"]["type"] == g["taban"]["type"] == "string"
+        and g["testler"]["default"] == g["taban"]["default"] == ""
+    )
+    assert g["parca_sayisi"]["options"] == ["6", "1"] and g["parca_sayisi"]["default"] == "6"
 
 
 def test_sozlesme_gece_dosyasi_ayni():

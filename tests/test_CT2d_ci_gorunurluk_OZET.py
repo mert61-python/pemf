@@ -74,5 +74,9 @@ def test_KRITIK_is_akisinda_ozet_ve_ESER_adimlari_kirmizida_da_kosar():
     eser = [s for s in b if "coverage.json" in str((s.get("with") or {}).get("path", ""))]
     assert eser and eser[0]["if"] == "always()", "kapsam raporu eser olarak (kırmızıda da) yüklenmiyor"
     ozet = _isler()["ozet"]
-    assert set(ozet["needs"]) == {"backend", "sir-taramasi", "launcher", "firmware"} and ozet["if"] == "always()"
+    # CH2 (istem 99): parça işleri de tabloda (hangi parça kırmızı)
+    assert (
+        set(ozet["needs"]) == {"backend-parca", "backend", "sir-taramasi", "launcher", "firmware"}
+        and ozet["if"] == "always()"
+    )
     assert "toJSON(needs)" in str(ozet["steps"][-1]["env"]["SONUCLAR"])

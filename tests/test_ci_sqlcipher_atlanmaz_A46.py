@@ -37,7 +37,16 @@ _ISLETIM = {"ubuntu-latest": "Linux", "windows-latest": "Windows"}
 
 
 def _backend():
+    """CH2 (istem 99): kurulum + test adımları parça işinde (`backend-parca`); atlama kapısı birleştirme işinde (`_birlestirme`)."""
+    return yaml.safe_load(IS_AKISI.read_text(encoding="utf-8"))["jobs"]["backend-parca"]
+
+
+def _birlestirme():
     return yaml.safe_load(IS_AKISI.read_text(encoding="utf-8"))["jobs"]["backend"]
+
+
+#: CH2: parça testi adımı (tek satır)
+_TEST = "python scripts/ci_kisitli_belirtec.py pytest @ci_parca.txt"
 
 
 def _kapsar(adim: dict, isletim: str) -> bool:
@@ -47,7 +56,21 @@ def _kapsar(adim: dict, isletim: str) -> bool:
     if not kosul or kosul in ("always()", "${{ always() }}"):
         return True
     # CT2 c: kip / alan koşulları (`env.CI_KIP == 'tam'` …) işletim sisteminden BAĞIMSIZ — OS kısmı ayrıca değerlendirilir.
+    # CH2: parça (`matrix.parca`), boş parça (`env.CI_PARCA_BOS`) ve önbellek isabeti (`steps.pyortam…`) koşulları da OS'tan bağımsız;
+    # birleştirme işinin `${{ !cancelled() … }}` biçimi (iptal dışında her durumda — kırmızı parçada da) sarmalından çıkarılır.
+    kosul = re.sub(r"^\$\{\{\s*(.*?)\s*\}\}$", r"\1", kosul)
+    kosul = re.sub(
+        r"\s*&&\s*(?:matrix\.parca\s*(?:==|!=)\s*0|env\.CI_PARCA_BOS\s*!=\s*'1'|steps\.pyortam\.outputs\.cache-hit\s*!=\s*'true')",
+        "",
+        kosul,
+    )
     kosul = re.sub(r"\s*&&\s*env\.CI_(?:KIP|ALAN)\s*(?:==|!=)\s*'\w+'\s*$", "", kosul)
+    if re.fullmatch(
+        r"env\.CI_PARCA_BOS\s*!=\s*'1'(?:\s*&&\s*steps\.pyortam\.outputs\.cache-hit\s*!=\s*'true')?", kosul
+    ):
+        return True
+    if kosul == "!cancelled()":
+        return True
     if re.fullmatch(r"env\.CI_(?:KIP|ALAN)\s*(?:==|!=)\s*'\w+'", kosul):
         return True
     m = re.fullmatch(r"runner\.os\s*(==|!=)\s*'(\w+)'", kosul)
@@ -56,7 +79,8 @@ def _kapsar(adim: dict, isletim: str) -> bool:
 
 
 def _isletimler() -> list[str]:
-    os_listesi = _backend()["strategy"]["matrix"]["os"]
+    os_listesi = _birlestirme()["strategy"]["matrix"]["os"]
+    assert [_backend()["runs-on"]] == os_listesi, "parça ve birleştirme işleri aynı işletim sisteminde değil"
     return [_ISLETIM[o] for o in os_listesi]
 
 
@@ -74,7 +98,18 @@ def test_KRITIK_windows_isinde_sqlcipher3_KURULUR_ICE_AKTARILIR_dusus_YOK():
         ]
         assert kurulum, f"{isletim} işinde sqlcipher3 KURULMUYOR -> şifreleme/göç/karantina kapıları CI'da atlanır"
         test_adimi = next(
-            i for i, a in enumerate(adimlar) if _kapsar(a, isletim) and "pytest tests" in str(a.get("run", ""))
+            i for i, a in enumerate(adimlar) if _kapsar(a, isletim) and str(a.get("run", "")).startswith(_TEST)
+        )
+        # CH2 (önbellek): kurulum önbellek ISKASINDA koşar; İSABETTE de bağlayıcı test adımından ÖNCE, önbellek koşulsuz İÇE AKTARILIR.
+        dogrula = [
+            i
+            for i, a in enumerate(adimlar)
+            if "from sqlcipher3 import dbapi2" in str(a.get("run", ""))
+            and "cache-hit" not in str(a.get("if", ""))
+            and a.get("continue-on-error") is not True
+        ]
+        assert dogrula and min(dogrula) < test_adimi, (
+            f"{isletim}: önbellekten gelen ortamda sqlcipher3 İÇE AKTARILARAK doğrulanmıyor"
         )
         for i, adim in kurulum:
             run = str(adim.get("run", ""))
@@ -94,12 +129,32 @@ def test_KRITIK_test_adimi_JUNIT_uretir_ve_atlama_kapisi_ARDINDAN_kosar():
     adimlar = _backend()["steps"]
     for isletim in _isletimler():
         testler = [
-            (i, a) for i, a in enumerate(adimlar) if _kapsar(a, isletim) and "pytest tests" in str(a.get("run", ""))
+            (i, a) for i, a in enumerate(adimlar) if _kapsar(a, isletim) and str(a.get("run", "")).startswith(_TEST)
         ]
         assert len(testler) == 1, f"{isletim}: tam olarak bir test adımı bekleniyordu, bulunan {len(testler)}"
         i_test, test = testler[0]
-        m = re.search(r"--junitxml[= ](\S+)", str(test["run"]))
+        m = re.search(
+            r"--junitxml[= ]((?:\$\{\{[^}]*\}\}|\S)+)", str(test["run"])
+        )  # CH2: `${{ matrix.parca }}` boşluk taşır
         assert m, f"{isletim}: test adımı junit ÜRETMİYOR -> atlama sayılamaz"
+        # CH2: parça junit'i eser olur → birleştirme işi `parcalar/` altında birleştirir → kapı BİRLEŞİK junit'i okur
+        parca_junit = m.group(1)
+        assert any(
+            str(a.get("uses", "")).startswith("actions/upload-artifact")
+            and parca_junit in str((a.get("with") or {}).get("path", ""))
+            for a in adimlar[i_test:]
+        ), f"{isletim}: parça junit'i ({parca_junit}) eser olarak yüklenmiyor"
+        b_adimlar = _birlestirme()["steps"]
+        birlestir = [
+            (i, a)
+            for i, a in enumerate(b_adimlar)
+            if "scripts/ci_junit_birlestir.py birlestir" in str(a.get("run", ""))
+            and "parcalar/" + parca_junit.replace("${{ matrix.parca }}", "*") in str(a.get("run", ""))
+        ]
+        assert len(birlestir) == 1, f"{isletim}: parça junit'leri birleştirilmiyor"
+        i_test, adimlar = birlestir[0][0], b_adimlar
+        m = re.search(r"--cikti[= ](\S+)", str(birlestir[0][1]["run"]))
+        assert m, "birleştirme çıktısı yok"
         junit = m.group(1)
         kapi = [
             (i, a)

@@ -38,7 +38,12 @@ _ISLETIM = {"ubuntu-latest": "Linux", "windows-latest": "Windows"}
 
 
 def _backend() -> dict:
-    return yaml.safe_load(IS_AKISI.read_text(encoding="utf-8"))["jobs"]["backend"]
+    """CH2 (istem 99 · Y438): süit parça işinde koşar (`backend-parca`; her parça kendi makinesinde `-n auto --dist loadgroup`)."""
+    return yaml.safe_load(IS_AKISI.read_text(encoding="utf-8"))["jobs"]["backend-parca"]
+
+
+#: CH2: parça işinin süit adımı (kendi dosya listesi — tam süitin birleşimi toplama + sayım denetimiyle kilitli)
+_PARCA_TESTI = "python scripts/ci_kisitli_belirtec.py pytest @ci_parca.txt"
 
 
 def _kapsar(adim: dict, isletim: str) -> bool:
@@ -48,6 +53,14 @@ def _kapsar(adim: dict, isletim: str) -> bool:
     if not kosul or kosul in ("always()", "${{ always() }}"):
         return True
     # CT2 c: kip / alan koşulları (`env.CI_KIP == 'tam'` …) işletim sisteminden BAĞIMSIZ — OS kısmı ayrıca değerlendirilir.
+    # CH2: parça indisi, boş parça ve önbellek isabeti koşulları da OS'tan bağımsız.
+    kosul = re.sub(
+        r"\s*&&\s*(?:matrix\.parca\s*(?:==|!=)\s*0|env\.CI_PARCA_BOS\s*!=\s*'1'|steps\.\w+\.outputs\.cache-hit\s*!=\s*'true')",
+        "",
+        kosul,
+    )
+    if re.fullmatch(r"env\.CI_PARCA_BOS\s*!=\s*'1'", kosul):
+        return True
     kosul = re.sub(r"\s*&&\s*env\.CI_(?:KIP|ALAN)\s*(?:==|!=)\s*'\w+'\s*$", "", kosul)
     if re.fullmatch(r"env\.CI_(?:KIP|ALAN)\s*(?:==|!=)\s*'\w+'", kosul):
         return True
@@ -78,10 +91,10 @@ def _oneksiz(a: list[str]) -> list[str]:
 def _pytest_adimlari() -> dict[str, list[str]]:
     is_ = _backend()
     sonuc: dict[str, list[str]] = {}
-    for os_adi in is_["strategy"]["matrix"]["os"]:
+    for os_adi in [is_["runs-on"]]:
         isletim = _ISLETIM[os_adi]
-        adimlar = [a for a in is_["steps"] if _kapsar(a, isletim) and "pytest tests" in str(a.get("run", ""))]
-        assert len(adimlar) == 1, f"{isletim}: tam olarak bir `pytest tests` adımı bekleniyordu, bulunan {len(adimlar)}"
+        adimlar = [a for a in is_["steps"] if _kapsar(a, isletim) and str(a.get("run", "")).startswith(_PARCA_TESTI)]
+        assert len(adimlar) == 1, f"{isletim}: tam olarak bir parça pytest adımı bekleniyordu, bulunan {len(adimlar)}"
         sonuc[isletim] = _oneksiz(shlex.split(str(adimlar[0]["run"])))
     return sonuc
 
@@ -92,7 +105,7 @@ def test_KRITIK_CI_pytest_adimi_PARALEL_loadgroup_YALNIZ_windowsta_Y320():
     adimlar = _pytest_adimlari()
     assert set(adimlar) == {"Windows"}, f"backend matrisi yalnız windows-latest olmalı (Y320): {sorted(adimlar)}"
     for isletim, a in adimlar.items():
-        assert a[:2] == ["pytest", "tests"], f"{isletim}: {a[:4]}"
+        assert a[:2] == ["pytest", "@ci_parca.txt"], f"{isletim}: {a[:4]}"
         assert _deger(a, "-n") == "auto", f"{isletim}: `-n auto` yok — CI SERİ koşar (YGH)"
         assert _deger(a, "--dist") == "loadgroup", (
             f"{isletim}: `--dist loadgroup` değil ({_deger(a, '--dist')!r}) — depo zamanlayıcısı (dosya birimi + seri grubu, "
@@ -115,7 +128,7 @@ def test_KRITIK_xdist_ve_execnet_SABIT_surumle_ve_CI_pytestten_ONCE_kurar():
     assert re.search(r"^execnet==\d", req, re.M), "execnet (xdist süreç köprüsü) test bağımlılıklarında SABİT değil"
     adimlar = _backend()["steps"]
     kur = [i for i, a in enumerate(adimlar) if "pip install -r requirements-test.txt" in str(a.get("run", ""))]
-    pyt = [i for i, a in enumerate(adimlar) if "pytest tests" in str(a.get("run", ""))]
+    pyt = [i for i, a in enumerate(adimlar) if str(a.get("run", "")).startswith(_PARCA_TESTI)]
     assert kur and pyt, f"kurulum {kur} / pytest {pyt} adımı bulunamadı"
     assert max(kur) < min(pyt), "test bağımlılıkları (xdist) pytest adımından SONRA kuruluyor"
 

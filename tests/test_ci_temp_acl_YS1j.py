@@ -240,10 +240,17 @@ def test_komut_satiri_cp1252_konsolda_DUSMEZ(tmp_path):
 
 
 def test_KRITIK_CI_TEMP_olaganlastirma_PYTESTTEN_ONCE_kosar_YS1j():
-    is_ = yaml.safe_load((KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8"))["jobs"]["backend"]
+    # CH2 (istem 99): süit parça işinde; ACL adımı boş parçada (pytest de koşmaz) atlanır — Windows koşulu AYNEN
+    is_ = yaml.safe_load((KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8"))["jobs"][
+        "backend-parca"
+    ]
     adimlar = [str(a.get("run", "")) for a in is_["steps"]]
     acl = [i for i, r in enumerate(adimlar) if r.strip().startswith("python scripts/ci_temp_acl.py")]
-    pt = [i for i, r in enumerate(adimlar) if "pytest tests" in r]
-    assert len(acl) == 1 and len(pt) == 1 and acl[0] < pt[0], (acl, pt)
+    pt = [
+        i for i, r in enumerate(adimlar) if "ci_kisitli_belirtec.py pytest" in r or "ci_junit_birlestir.py toplama" in r
+    ]
+    assert len(acl) == 1 and len(pt) == 2 and acl[0] < min(pt), (acl, pt)
     adim = is_["steps"][acl[0]]
-    assert adim.get("if") == "runner.os == 'Windows'" and not adim.get("continue-on-error"), adim
+    assert adim.get("if") == "runner.os == 'Windows' && env.CI_PARCA_BOS != '1'" and not adim.get(
+        "continue-on-error"
+    ), adim

@@ -194,7 +194,7 @@ def _izlenen_dosyalar() -> list[str]:
 
 def test_KRITIK_is_akisi_adimi_testlerden_ONCE_gizli_anahtarla_hata_YUTMAZ():
     yml = (KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
-    bas = yml.index("  backend:\n")
+    bas = yml.index("  backend-parca:\n")  # CH2 (istem 99): parça işi (testler) + birleştirme işi (kapılar)
     is_ = yml[bas : yml.index("\n  sir-taramasi:", bas)]
     adim = re.search(r"- name: AI modelleri[^\n]*\n(?:\s{8}.*\n)+", is_)
     assert adim, "backend işinde AI model adımı yok"

@@ -334,3 +334,11 @@ ci_kume.txt
 fw_testleri.txt
 firmware.info
 firmware-junit.xml
+# CH2 (istem 99): parçalı backend — parça listesi / parça junit + kapsam verisi / toplama listesi / indirilen parça eserleri / kırmızı tekrarı
+ci_parca.txt
+pytest-junit-parca*.xml
+kapsam-parca*.dat
+toplama.json
+parcalar/
+ci-kip.txt
+ci_kirmizi.txt
