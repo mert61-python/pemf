@@ -50,6 +50,11 @@ GOLDEN_SHAPES = {
         # kaliyordu. Deger YALNIZ loopback'e verilir (tunele/LAN'a sizarsa dogrulama anlamsiz);
         # `PEMF_HEALTH_NONCE` verilmemisse None doner. Bkz. launcher/core/src/backend.rs.
         "launcherNonce",
+        # GI3 GB-A3 (BILINCLI sekil degisikligi): launcher'in calisan backend'i SAHIPLENME / Supabase jetonunu DEVRETME kaniti.
+        # Sabit `service` imzasi sirsizdi (ayni PC'deki ikinci Windows hesabi portu kapip jetonlari aliyordu); ham launcherNonce her
+        # yerel surece yansidigi icin toplanip tekrar oynatilabilirdi. `?launcherChallenge=<hex>` ile YALNIZ loopback'e
+        # HMAC(PEMF_SAHIPLIK_SIRRI, meydan:port) doner; aksi halde None. Bkz. tests/test_GI3_GBA3_saglik_SAHIPLIK_KANITI_sir_sizdirmaz.py
+        "launcherProof",
         # DENETIM 2026-08-04 (BILINCLI sekil degisikligi): launcher oto-guncellemesi acilista
         # SESSIZCE `/S` kurulum yapar; NSIS yukseltme kancasi PEMF_Backend.exe'yi oldurur →
         # HASTA UZERINDE SUREN seans yarida kesilirdi. Launcher artik guncellemeden ONCE bunu

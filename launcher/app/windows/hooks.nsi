@@ -349,6 +349,8 @@ LangString PEMF_yukseltmeKorunuyor 1033 "PEMF: upgrade — downloaded models and
     Delete "$INSTDIR\model_listeleri.json"
     Delete "$INSTDIR\model_listeleri.json.yaziliyor"
     Delete "$INSTDIR\backend.port"
+    ; GI3 GB-A3: sahiplik sırrı (backend::SAHIPLIK_DOSYASI — aynı küme: extract.rs::PROFILE_FORBIDDEN_TOP).
+    Delete "$INSTDIR\backend.sahiplik"
     ; DENETİM 2026-08-06: "Beni hatırla" oturumu (DPAPI ile şifreli Supabase access+refresh
     ; jetonu) bu denetimde eklendi ve listeye ALINMAMIŞTI. İki sonucu vardı: (1) özyinelemesiz
     ; `RMDir "$INSTDIR"` dolu dizinde başarısız olup kurulum kökünü artıkla geride bırakıyordu

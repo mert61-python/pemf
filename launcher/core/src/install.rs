@@ -42,6 +42,10 @@ pub const ENV_REQUIRE_AUTH: &str = "PEMF_REQUIRE_AUTH";
 /// dinleyicisine gider, gerçek bobinler hastanın üzerinde çalışmaya devam ederdi.
 /// Backend bu değeri `/api/health` yanıtında YALNIZ loopback'e yansıtır (bkz. system_router).
 pub const ENV_HEALTH_NONCE: &str = "PEMF_HEALTH_NONCE";
+/// GI3 GB-A3: SAHİPLİK SIRRI — launcher'ın başlattığı backend'e verilir, kopyası yalnız kullanıcıya özel kurulum kökünde
+/// (`backend::SAHIPLIK_DOSYASI`). Backend onu HİÇBİR yanıtta göstermez; yalnız `/api/health?launcherChallenge=` meydan okumasına
+/// HMAC ile kanıt döner (bkz. `backend::sahipligi_kanitlar`, system_router `_sahiplik_kaniti`).
+pub const ENV_SAHIPLIK_SIRRI: &str = "PEMF_SAHIPLIK_SIRRI";
 
 /// AT-REST ŞİFRELEME (SQLCipher) — hasta verisi diske ŞİFRELİ yazılsın.
 ///
