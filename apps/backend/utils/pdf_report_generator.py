@@ -833,6 +833,7 @@ class PDFReportGenerator:
             det.get("ended_epoch"),
             self.db.get_sensor_samples(session_id),
             self.db.get_session_coil_runs(session_id),
+            surus_kipi=sk.seans_surus_kipi(det.get("parameters")),  # TY2d: tek yönlü seans → tek yönlü model
         )
 
         def _s(v, b):

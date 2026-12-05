@@ -758,7 +758,12 @@ def get_session_full_details(session_id: int, db=Depends(get_db)):
 
             yanit["sensor_konumlari"] = konumlar
             yanit["konum_dilimleri"] = sk.dilimler(
-                konumlar, raw.get("started_epoch"), raw.get("ended_epoch"), sensor_samples, runs
+                konumlar,
+                raw.get("started_epoch"),
+                raw.get("ended_epoch"),
+                sensor_samples,
+                runs,
+                surus_kipi=sk.seans_surus_kipi(raw.get("parameters")),  # TY2d: tek yönlü seans → tek yönlü model
             )
         return _json_sonlu(yanit)
     except HTTPException:
@@ -911,7 +916,12 @@ def export_coil_runs_csv(
                 ]
             )
             for d in sk.dilimler(
-                konumlar, _det.get("started_epoch"), _det.get("ended_epoch"), db.get_sensor_samples(session_id), runs
+                konumlar,
+                _det.get("started_epoch"),
+                _det.get("ended_epoch"),
+                db.get_sensor_samples(session_id),
+                runs,
+                surus_kipi=sk.seans_surus_kipi(_det.get("parameters")),  # TY2d
             ):
                 writer.writerow(
                     [
