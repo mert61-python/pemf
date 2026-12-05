@@ -814,11 +814,12 @@ _KURTARMA_YANLIS_PENCERE_SN = 600.0
 
 def _loopback_mu(request: Request) -> bool:
     """SADECE 127.0.0.1/::1. `is_local_request` KULLANILMAZ — o LAN'ı da yerel sayar."""
-    from servers.auth import is_loopback_request
+    from servers.auth import capraz_kokenli_mi, is_loopback_request
 
     h = request.headers
     via_proxy = bool(h.get("cf-connecting-ip") or h.get("cf-ray") or h.get("x-forwarded-for"))
-    return is_loopback_request(request.client.host if request.client else "", via_proxy)
+    # GI3 · GI2-A.1: LAN kökenli sayfa cihazın tarayıcısından loopback'e gelse de kurtarma kodu VERİLMEZ.
+    return is_loopback_request(request.client.host if request.client else "", via_proxy) and not capraz_kokenli_mi(h)
 
 
 def _kurtarma_durumu():

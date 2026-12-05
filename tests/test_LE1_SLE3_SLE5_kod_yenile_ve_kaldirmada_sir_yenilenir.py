@@ -56,7 +56,15 @@ def test_KRITIK_SLE3_kod_yenileme_YALNIZ_cihaz_ekranindan_ve_bilincli_JSON(o):
     eski = _kod(o)
     assert o.c(LAN).post(YOL, json={}, headers={"X-API-Key": a}).status_code == 403
     assert o.c(LAN).post(YOL, json={}).status_code == 401
-    basit = o.c(YEREL).post(YOL, content=b"{}", headers={"Content-Type": "text/plain", "Origin": "http://kotu.example"})
+    # GI3 · GI2-A.1: loopback DIŞI kökenli sayfa artık KİMLİK katmanında durur (401); içerik türü kapısı (415) cihazdaki yerel
+    # kökenli sayfa için ölçülür (tek kalan ortam yetkisi).
+    capraz = o.c(YEREL).post(
+        YOL, content=b"{}", headers={"Content-Type": "text/plain", "Origin": "http://kotu.example"}
+    )
+    assert capraz.status_code == 401
+    basit = o.c(YEREL).post(
+        YOL, content=b"{}", headers={"Content-Type": "text/plain", "Origin": "http://localhost:3000"}
+    )
     assert basit.status_code == 415
     assert _kod(o) == eski, "reddedilen istek kodu değiştirdi"
 

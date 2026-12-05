@@ -608,6 +608,7 @@ async def _auth_middleware(request: Request, call_next):
     try:
         from servers.auth import (
             arayuz_statik_yolu_mu,
+            capraz_kokenli_mi,
             check_token,
             durdurma_komutu_mu,
             is_exempt,
@@ -626,7 +627,8 @@ async def _auth_middleware(request: Request, call_next):
             _h = request.headers
             _via_proxy = bool(_h.get("cf-connecting-ip") or _h.get("cf-ray") or _h.get("x-forwarded-for"))
             _host = request.client.host if request.client else ""
-            if is_loopback_request(_host, _via_proxy):
+            # GI3 · GI2-A.1 / GB-A1: loopback soketi + loopback DIŞI Origin (cihazın tarayıcısında açılmış LAN sayfası) cihaz DEĞİL.
+            if is_loopback_request(_host, _via_proxy) and not capraz_kokenli_mi(_h):
                 exempt = True
             else:
                 lan = lan_istegi_mi(_host, _via_proxy)

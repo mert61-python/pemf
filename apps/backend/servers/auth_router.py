@@ -35,7 +35,13 @@ async def _get_auth_token(request: Request):
     UZAK (Cloudflare tünel) istek → 403: token YALNIZ yerel ağdan alınabilir = güvenli (operatör
     token girmez, vet-dostu). Auth alanı kaldırıldığından uzaktan auth aksi halde imkânsızdı."""
     try:
-        from servers.auth import eslesmemis_govdesi, get_api_token, is_local_request, is_loopback_request
+        from servers.auth import (
+            capraz_kokenli_mi,
+            eslesmemis_govdesi,
+            get_api_token,
+            is_local_request,
+            is_loopback_request,
+        )
 
         _h = request.headers
         _via_proxy = bool(_h.get("cf-connecting-ip") or _h.get("cf-ray") or _h.get("x-forwarded-for"))
@@ -49,7 +55,8 @@ async def _get_auth_token(request: Request):
         # ⚠️ LE1 c1 (istem 68 · Y329): genel anahtar YALNIZ cihazın kendi ekranına (loopback). Eskiden klinik ağındaki HER cihaz bu
         # uçtan anahtarı sessizce alıyordu (yayındaki üç istemci sağlık yoklamasında — ölçüldü). LAN cihazı anahtarı yalnız
         # EŞLEŞTİRMEYLE (`/api/auth/exchange`, cihaz ekranındaki kod) alır; ileti eylem söyler, `kod` arayüzde rehberi açar.
-        if not is_loopback_request(_host, _via_proxy):
+        # GI3 · GI2-A.1 / GB-A1: loopback DIŞI Origin'li tarayıcı isteği (LAN sayfası cihazda açılmış) anahtarı ALAMAZ.
+        if not is_loopback_request(_host, _via_proxy) or capraz_kokenli_mi(_h):
             return Response(
                 status_code=403,
                 content=json.dumps(eslesmemis_govdesi(ceviri.istekten_dil(request)), ensure_ascii=False),
