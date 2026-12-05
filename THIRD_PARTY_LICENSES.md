@@ -1230,7 +1230,7 @@ kopyleft: değiştirilmeden kullanılır, kaynakları crates.io'daki aynı sür�
 | `phf_generator` | 0.13.1 | MIT |
 | `phf_macros` | 0.13.1 | MIT |
 | `phf_shared` | 0.13.1 | MIT |
-| `pin-project-lite` | 0.2.17 | Apache-2.0 OR MIT |
+| `pin-project-lite` | 0.2.19 | Apache-2.0 OR MIT |
 | `pkg-config` | 0.3.33 | MIT OR Apache-2.0 |
 | `plist` | 1.10.0 | MIT |
 | `png` | 0.17.16 | MIT OR Apache-2.0 |
