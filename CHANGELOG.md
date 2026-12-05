@@ -80,6 +80,19 @@
 - **Eski yapay zekâ doz tahminleri kaldırıldı.** AI Hub sonuçlarında eski modelin elektrik alanı (E) ve bobin duty (D1–D7) tahminleri
   ile "dozu en çok belirleyen" açıklaması artık gösterilmez. AI Pro seans planı ve onay ekranındaki alan değerleri ODAK'tan gelir
   (değişmedi); kuyu / tümör tespiti ve 3B konum aynen.
+- **Kabin kalibrasyonu kendiliğinden — kabin işaretleri.** AI Pro › Kabin kalibrasyonu kameranın konumunu artık kabinin sabit
+  işaretlerinden (iki yeşil halka ve taban çerçevesindeki siyah klipsler) kendisi bulur: cetvel kutusu, köşe sürükleme, iki konum ve
+  lens ölçüsü gerekmez. Kartta "Kabin işaretleri: … görünüyor · konum hazır" satırı, **İşaretleri denetle** düğmesi ve bulunan
+  işaretleri yeşil gösteren kare var. Kamera oynarsa konum işaretlerden kendiliğinden yenilenir ve "Kamera oynamış" kaydı düşer.
+  İşaretler görünmüyorsa ve kayıtlı konum yoksa AI Pro alan sürüşü kilitli kalır; kart ne yapılacağını söyler. Eski cetvelli yöntem
+  "Elle kalibrasyon" bölümünde (yalnız işaretler hiç bulunamıyorsa).
+- **Fantom AI Pro sürüşü açıldı.** AI Pro'da Fantom Tümör modeli artık ayrı bir araştırma ayarı gerektirmeden öneri, onay ve seans
+  yapar (kabin kalibrasyonu, doz sınırları ve ACİL DURDUR aynen). Tezgâh fantomu kabin kalibrasyonundaki Fantom ayarlarıyla
+  (kalınlık, tümör derinliği, boy / en) bulunur; fantomun ODAK modelleri gerçek fantoma göre (tümör yüksekliği dahil, tek yönlü kip
+  de) yeniden eğitildi ve model paketiyle gelir. Kedi AI Pro sürüşü kapalı kalır.
+- **ODAK alanı sürüş frekansının kendi tablosuyla.** 76 / 107 / 147 Hz'de alan, o frekansın CST alan tablosundan hesaplanır (önceden
+  100 Hz tablosu frekansa göre ölçekleniyordu; fark en çok ~%3). Ara frekansta iki tablo arası kullanılır. Tablolar model paketiyle
+  gelir; yoksa önceki hesap sürer.
 - **Model paketleri bu yayında DEĞİŞMEDİ** (yeniden indirilmez). Bir sonraki model paketi yayınında (sahip kararı 28-11): araştırma paketinden petri modelinin bayt bayt
   aynı ikinci kopyası (89,7 MB) ve veteriner paketinden hiçbir yerde kullanılmayan eski kedi modeli `em_kedi_legacy` (49,7 MB;
   arşivde kalır) çıkarıldı — indirme, önbellek ve model klasörü bu kadar küçülür. Kurulu bilgisayarlarda bu dosyalar yeni
@@ -90,7 +103,7 @@
 **Telefon 2.4.0:** klinik ağında (internetsiz PEMF etkin noktası dahil) kodla eşleştirme doğrudan bağlı cihazla yapılır;
 eşleştirilmemiş telefonda rehber açılışta kendiliğinden açılır; bilgisayardaki 2.4.0 ile gelen ekran değişiklikleri (eşleşmiş
 cihazlar, silme kuralı, kabin kalibrasyonunu taşıma, Kontrol'deki iki Başlat düğmesi ve geçmişteki başlatma rozeti, AI Pro onay
-ekranında sürüş amacı)
+ekranında sürüş amacı, kabin işaretleri kartı, fantom AI Pro sürüşü)
 telefonda da.
 
 **Sahibe (teknik):** `/api/auth/token` artık yalnız cihazın kendisine (loopback) anahtar verir; klinik ağı eşleştirme anahtarı ister

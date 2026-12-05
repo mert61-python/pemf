@@ -223,7 +223,8 @@
   "surum": {
     "n1": "After the update every phone is re-paired once with the pairing code on the device's Settings screen: on the clinic network only paired devices can reach patient data. EMERGENCY STOP does not wait for pairing.",
     "n2": "The control board's firmware is updated automatically when needed: the board's firmware is backed up first, and the previous version is restored if it fails.",
-    "n3": "The Control tab has two Start buttons: Bulk Start, or each coil with the frequency / duty / phase / duration on its own card; on the AI Pro approval screen you choose the drive goal: Focused or Highest field at target."
+    "n3": "The Control tab has two Start buttons: Bulk Start, or each coil with the frequency / duty / phase / duration on its own card; on the AI Pro approval screen you choose the drive goal: Focused or Highest field at target.",
+    "n4": "AI Pro cabin calibration finds the camera position from the cabin's fixed markers by itself: no ruler or corner marking is needed, and the position is renewed automatically if the camera moves."
   },
   "uyari": {
     "tibbi": "PEMF Vet is clinical support software designed to be used under the supervision of a veterinarian. Smart diagnosis and AI analysis outputs are for information only; they do not replace the veterinarian’s medical diagnosis, decisions and treatment. Autonomous session (AI Pro) features are used under the veterinarian’s responsibility."

@@ -223,7 +223,8 @@
   "surum": {
     "n1": "Güncellemeden sonra her telefon bir kez cihazın Ayarlar ekranındaki eşleştirme koduyla yeniden eşleştirilir: klinik ağında hasta verisine yalnız eşleştirilmiş cihazlar erişir. ACİL DURDUR eşleştirme beklemez.",
     "n2": "Kontrol kartının yazılımı gerekirse kendiliğinden güncellenir: karttaki yazılım önce yedeklenir, olmazsa eski sürüme dönülür.",
-    "n3": "Kontrol sekmesinde iki Başlat düğmesi: Toplu Başlat ya da her bobin kendi kartındaki frekans / duty / faz / süreyle; AI Pro onay ekranında sürüş amacı seçilir: Odaklı ya da Hedefte en yüksek alan."
+    "n3": "Kontrol sekmesinde iki Başlat düğmesi: Toplu Başlat ya da her bobin kendi kartındaki frekans / duty / faz / süreyle; AI Pro onay ekranında sürüş amacı seçilir: Odaklı ya da Hedefte en yüksek alan.",
+    "n4": "AI Pro kabin kalibrasyonu kameranın konumunu kabinin sabit işaretlerinden kendiliğinden bulur: cetvel ve köşe işaretleme gerekmez, kamera oynarsa konum kendiliğinden yenilenir."
   },
   "uyari": {
     "tibbi": "PEMF Vet, veteriner hekim gözetiminde kullanılmak üzere tasarlanmış klinik destek yazılımıdır. Akıllı teşhis ve AI analiz çıktıları bilgilendirme amaçlıdır; veteriner hekimin tıbbi teşhis, karar ve tedavisinin yerine geçmez. Otonom seans (AI Pro) özellikleri veteriner hekim sorumluluğunda kullanılır."

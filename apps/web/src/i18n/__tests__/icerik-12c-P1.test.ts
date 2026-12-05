@@ -246,7 +246,8 @@ const ALTIN: Record<string, unknown> = {
   "notes": [
    "Güncellemeden sonra her telefon bir kez cihazın Ayarlar ekranındaki eşleştirme koduyla yeniden eşleştirilir: klinik ağında hasta verisine yalnız eşleştirilmiş cihazlar erişir. ACİL DURDUR eşleştirme beklemez.",
    "Kontrol kartının yazılımı gerekirse kendiliğinden güncellenir: karttaki yazılım önce yedeklenir, olmazsa eski sürüme dönülür.",
-   "Kontrol sekmesinde iki Başlat düğmesi: Toplu Başlat ya da her bobin kendi kartındaki frekans / duty / faz / süreyle; AI Pro onay ekranında sürüş amacı seçilir: Odaklı ya da Hedefte en yüksek alan."
+   "Kontrol sekmesinde iki Başlat düğmesi: Toplu Başlat ya da her bobin kendi kartındaki frekans / duty / faz / süreyle; AI Pro onay ekranında sürüş amacı seçilir: Odaklı ya da Hedefte en yüksek alan.",
+   "AI Pro kabin kalibrasyonu kameranın konumunu kabinin sabit işaretlerinden kendiliğinden bulur: cetvel ve köşe işaretleme gerekmez, kamera oynarsa konum kendiliğinden yenilenir."
   ]
  },
  "COMPARE": [
