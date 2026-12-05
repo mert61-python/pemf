@@ -1030,3 +1030,44 @@ fn KARSIT_C0_ileri_kok_YOKKEN_bayat_pemf_ai_KALIR() {
         "ileri kök yokken bayat modül temizlendi — tatbikat 5b kırılma noktasını ölçmüyor"
     );
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GI3 GI2-C.3 — sınır dosyası (`_app_roots.json`) KAYIPKEN eksik app katmanı: "eski sürüme dönüldü" DENMEZ
+// ═══════════════════════════════════════════════════════════════════════════
+
+/// Kurulu app işaretsiz (`_app_roots.json` AV karantinası / yarım açılım) ve arayüz girişi (`index.html`) de kayıpken onu taşımayan yeni
+/// app paketi gelir: app yedeksiz açılır, yapısal kapı düşer, geri alma yapılamaz (exe silinemez — `pending_updates` exe'siz kurulumu
+/// "kurulu değil" sayar). Eskiden yapısal kapı `{app_yedegi: false}` ile geri alıyor, `Ok` alıp
+/// `katmanEksikDonuldu` ("eski sürüme dönüldü") diyordu. Artık `katmanEksikGeriAlinamadi` ("GERİ ALINAMADI … 'Onar'"). Karşıt: sınır
+/// dosyası varken (yedek alınır) aynı bozuk paket gerçekten geri alınır ve "dönüldü" doğrudur.
+#[test]
+fn KRITIK_GI3_GI2C3_sinirsiz_kurulumda_eksik_app_katmani_DONULDU_DEMEZ() {
+    let dondu = pemf_launcher_core::dil::t("rust.kurulum.katmanEksikDonuldu");
+    let alinamadi = pemf_launcher_core::dil::t("rust.kurulum.katmanEksikGeriAlinamadi");
+
+    let d = tempfile::tempdir().unwrap();
+    let kok = d.path();
+    let (deps1, _app1) = v1_kur(kok);
+    let rt = install::runtime_dir(kok);
+    fs::remove_file(install::app_roots_path(kok)).unwrap();
+    let giris = "PEMF_Backend/_internal/frontend/dist/index.html";
+    fs::remove_file(rt.join(giris.replace('/', std::path::MAIN_SEPARATOR_STR))).unwrap();
+    let mut bozuk_agac = app_agaci("v2-BOZUK", 0, true);
+    bozuk_agac.remove(giris).expect("aparat: app ağacında giriş yok");
+    let bozuk = Paket::yeni(zip_uret(&bozuk_agac), "base-app.zip");
+    bozuk.onbellege_koy(kok, "app");
+    let hata = flow::update_installed(&manifest(&deps1, &bozuk), kok, &mut sessiz(), &devam())
+        .expect_err("girişsiz yeni app kabul edildi");
+    let metin = hata.to_string();
+    assert!(!metin.contains(&dondu), "yedeksiz kurulumda 'eski sürüme dönüldü' dendi (hiçbir şey geri alınmadı): {metin}");
+    assert!(metin.contains(&alinamadi), "geri alınamadığı ve 'Onar' gerektiği söylenmiyor: {metin}");
+
+    let d2 = tempfile::tempdir().unwrap();
+    let kok2 = d2.path();
+    let (deps1, _app1) = v1_kur(kok2);
+    bozuk.onbellege_koy(kok2, "app");
+    let metin2 = flow::update_installed(&manifest(&deps1, &bozuk), kok2, &mut sessiz(), &devam())
+        .expect_err("girişsiz yeni app kabul edildi")
+        .to_string();
+    assert!(metin2.contains(&dondu) && !metin2.contains(&alinamadi), "yedekli kurulumda geri alma doğru söylenmiyor: {metin2}");
+}

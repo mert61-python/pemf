@@ -1305,6 +1305,15 @@ pub fn guncellemeyi_geri_al(install_root: &Path, b: &GeriAlmaBilgisi) -> Result<
             }
             let _ = fs::remove_dir_all(&yedek);
         }
+    } else if b.app_degisti {
+        // ⚠️ GI3 GI2-C.3: app katmanı DEĞİŞTİ ama yedek ALINAMADI (`_app_roots.json` yok / bozuk → `app_katmanini_degistir` yeni
+        // app'i canlı ağacın ÜSTÜNE açtı). Geri konacak bir şey yok; eskiden buradan sessiz `Ok` dönüyor, launcher "eski sürüme
+        // dönüldü" diyordu (`rollback_error` yok → arayüz `rtRollback`) — cihaz doğrulanmamış yeni app'te kalıyordu. Canlı ağaca
+        // DOKUNULMAZ; çağıran gerçeği söyler (`rtRollbackFail` / `katmanEksikGeriAlinamadi` — "Onar").
+        return Err(FlowError::Io(std::io::Error::new(
+            std::io::ErrorKind::NotFound,
+            crate::dil::t("rust.kurulum.appYedegiYok"),
+        )));
     }
     Ok(())
 }
@@ -1673,7 +1682,8 @@ pub fn update_installed(
             // kayıp/bozuksa yedek alınamaz; o durumda geri alma sözü VERİLMEZ.
             let yedek_alindi = app_katmanini_degistir(&az, install_root, &mut extract_budget, on, control)?;
             if !agac_yapisal_gecerli_mi(&install::runtime_dir(install_root)) {
-                let b = GeriAlmaBilgisi { app_yedegi: yedek_alindi, ..Default::default() };
+                // GI3 GI2-C.3: app DEĞİŞTİ — yedek alınamadıysa geri alma bunu söyler ("dönüldü" demez).
+                let b = GeriAlmaBilgisi { app_yedegi: yedek_alindi, app_degisti: true, ..Default::default() };
                 let geri_hata = guncellemeyi_geri_al(install_root, &b).err();
                 return Err(FlowError::Io(std::io::Error::new(
                     std::io::ErrorKind::InvalidData,

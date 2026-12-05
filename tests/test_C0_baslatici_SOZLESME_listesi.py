@@ -81,6 +81,7 @@ _Y433_GI3_BASLATICI = {
     "launcher/core/src/backend.rs",  # GB-A3 sahiplenme / jeton devri SIRLA
     "launcher/core/src/extract.rs",  # GB-A3 backend.sahiplik profil paketi yasak listesinde
     "launcher/app/windows/hooks.nsi",  # GB-A3 backend.sahiplik kaldırmada silinir
+    "launcher/core/src/flow.rs",  # GI2-C.3 yedeksiz değişmiş app'te geri alma "dönüldü" demez
 }
 
 
