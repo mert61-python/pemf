@@ -17,9 +17,11 @@ on:
     # ⚠️ ISTISNA (D1.105, Y8 bekcisi): acil durdurma TEYIT sozlesmesini tasiyan backend dosyalari (api_server: confirmed /
     # ESP satiri; live_state: WS) degisince istemcinin "yedek adimlar teyitten bagimsiz" jest kapisi KOSMALI.
     # Kapi: tests/test_D1105_Y8_jest_bekcisi_backend_teyit_degisince_KOSAR.py
-    paths: [ "apps/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py" ]
+    # GI3 · GB-C3: isin OKUDUGU depo dosyalari (jest esigi tests/kapsam_tabani.json, fark kapsami betigi) da suzgecte; liste
+    # scripts/ci_sozlesmesi.json `yollar` ile AYNI. Kapi: tests/test_GI3_GBC3_yayin_CI_kapisi_yol_suzgecli_is_KORE_GECMEZ.py
+    paths: [ "apps/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py" ]
   pull_request:
-    paths: [ "apps/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py" ]
+    paths: [ "apps/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py" ]
   workflow_dispatch:
 
 # Ayni dal icin eski kosuyu iptal et (tests.yml'de zaten vardi, burada YOKTU).
