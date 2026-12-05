@@ -10,10 +10,11 @@
   · CY2 c3 (Y353-8, sahip 30-11): gece iş akışı varsayılan dalda KAYITLI DEĞİLSE (GitHub 404) de UYARI — yayın DURMAZ. 404
     gevşemesi YALNIZ gece sorgusu içindir; check-run sorgusunun 404'ü ve gecenin 404 DIŞI hataları fail-closed kalır.
     Gece uyarıları TR + EN (yayın betiklerinin çıktısı).
-  · CH2 · S-CH1.1 (istem 99 · Y438): sözleşmenin `tam_kip_isareti` işi (`backend (windows-latest)`) için yalnız koşusunda
-    `ci-kip-tam` eseri bulunan check-run'lar sayılır (o koşu TAM süiti koştu) — aynı commit'e sonradan düşen hızlı / HEDEFLİ (kırmızı
-    sonrası alt küme) yeşili tam süitin yerine GEÇMEZ; tam koşu yoksa DUR. Eser adları check-run'ın koşusundan (`details_url` →
-    run id → `actions/runs/<id>/artifacts`) okunur; testlerde kayıt `eserler` alanını taşır.
+  · CH2 · S-CH1.1 (istem 99 · Y438): sözleşmenin `tam_kip_isareti` işinin (`backend (windows-latest)`) İŞ AKIŞINDAKİ bütün gerekli
+    işler (backend, sır taraması, launcher, firmware) için yalnız koşusunda `ci-kip-tam` eseri bulunan check-run'lar sayılır (o koşu TAM
+    süiti koştu) — aynı commit'e sonradan düşen hızlı / HEDEFLİ (kırmızı sonrası alt küme; launcher / firmware alanı değişmediyse ağır
+    adımları ATLAR) yeşili tam koşunun yerine GEÇMEZ; tam koşu yoksa DUR. Eser adları check-run'ın koşusundan (`details_url` → run
+    id → `actions/runs/<id>/artifacts`) okunur; testlerde kayıt `eserler` alanını taşır.
 ÇIKIŞ: 0 = yeşil · 1 = DUR · 2 = durum OKUNAMADI (gh yok / oturum yok / ağ) — fail-closed, yayın yine DURUR.
 Kullanım: python scripts/ci_durum.py [--sha <commit>] [--depo <sahip/ad>]   (yayın betikleri: scripts/yayin_ci_kapisi.ps1)
 Testler için: --checks-json / --gece-json (gh yanıtının yerine dosya).
@@ -86,14 +87,23 @@ def kosu_eserleri(depo: str, kosu: str) -> list[str]:
     return [s.strip() for s in cikti.splitlines() if s.strip()]
 
 
-def eserleri_ekle(sozlesme: dict, depo: str, kosular: list[dict]) -> list[dict]:
-    """Tam kip işareti taşıyan işin check-run'larına koşularının eser adlarını (`eserler`) ekler (koşu başına bir sorgu)."""
+def tam_kip_isleri(sozlesme: dict) -> set[str]:
+    """Tam kip işaretine tabi gerekli işler: işaret işinin İŞ AKIŞINDAKİ hepsi. Eser koşu başınadır; hızlı / hedefli koşuda launcher /
+    firmware alanı değişmediyse ağır adımlarını ATLAYIP yeşil biter (ölçüldü: hedefli koşu 47583352343) — o yeşil de tam koşunun
+    yerine geçmez."""
     isaret = sozlesme.get("tam_kip_isareti")
     if not isaret:
-        return kosular
+        return set()
+    akis = {g["ad"]: g["is_akisi"] for g in sozlesme["gerekli_isler"]}
+    return {ad for ad, a in akis.items() if a == akis.get(isaret["ad"])} | {isaret["ad"]}
+
+
+def eserleri_ekle(sozlesme: dict, depo: str, kosular: list[dict]) -> list[dict]:
+    """Tam kip işaretine tabi işlerin check-run'larına koşularının eser adlarını (`eserler`) ekler (koşu başına bir sorgu)."""
+    isler = tam_kip_isleri(sozlesme)
     onbellek: dict[str, list[str]] = {}
     for k in kosular:
-        if k.get("name") != isaret["ad"] or "eserler" in k:
+        if k.get("name") not in isler or "eserler" in k:
             continue
         kosu = kosu_kimligi(k)
         if kosu is None:
@@ -105,13 +115,19 @@ def eserleri_ekle(sozlesme: dict, depo: str, kosular: list[dict]) -> list[dict]:
     return kosular
 
 
-def tam_kip_suz(sozlesme: dict, kosular: list[dict]) -> tuple[list[dict], int]:
-    """İşaretli işin YALNIZ tam kip koşularından gelen check-run'larını bırakır → (kayıtlar, elenen sayısı)."""
-    isaret = sozlesme.get("tam_kip_isareti")
-    if not isaret:
-        return kosular, 0
-    kalan = [k for k in kosular if k.get("name") != isaret["ad"] or isaret["eser"] in (k.get("eserler") or [])]
-    return kalan, len(kosular) - len(kalan)
+def tam_kip_suz(sozlesme: dict, kosular: list[dict]) -> tuple[list[dict], dict[str, int]]:
+    """Tam kip işaretine tabi işlerin YALNIZ tam kip koşularından gelen check-run'larını bırakır → (kayıtlar, ad → elenen sayısı)."""
+    isler = tam_kip_isleri(sozlesme)
+    if not isler:
+        return kosular, {}
+    eser = sozlesme["tam_kip_isareti"]["eser"]
+    kalan, elenen = [], {}
+    for k in kosular:
+        if k.get("name") not in isler or eser in (k.get("eserler") or []):
+            kalan.append(k)
+        else:
+            elenen[k["name"]] = elenen.get(k["name"], 0) + 1
+    return kalan, elenen
 
 
 #: `gece_son_kosu` dönüşü: gece iş akışı varsayılan dalda kayıtlı değil (GitHub 404) — CY2 c3: UYARI, yayın durmaz.
@@ -147,15 +163,15 @@ def en_sonlar(kosular: list[dict]) -> dict[str, dict]:
 def degerlendir(sozlesme: dict, kosular: list[dict], gece: dict | None) -> tuple[list[str], list[str], list[str]]:
     """→ (dur_nedenleri, uyarilar, yesiller)."""
     kosular, elenen = tam_kip_suz(sozlesme, kosular)
-    isaret = (sozlesme.get("tam_kip_isareti") or {}).get("ad")
     son = en_sonlar(kosular)
     dur, uyari, yesil = [], [], []
     for g in sozlesme["gerekli_isler"]:
         ad = g["ad"]
         k = son.get(ad)
-        if k is None and ad == isaret and elenen:
+        if k is None and elenen.get(ad):
             dur.append(
-                f"GEREKLİ iş TAM KİPTE KOŞMADI: '{ad}' — bu commit'te yalnız hızlı / hedefli koşu var ({elenen}); tam süit: "
+                f"GEREKLİ iş TAM KİPTE KOŞMADI: '{ad}' — bu commit'te `ci-kip-tam` işaretli koşu yok ({elenen[ad]} kayıt: hızlı / "
+                "hedefli ya da işareti henüz yüklenmemiş, SÜREN koşu — bitmesini bekleyin); tam süit: "
                 "`gh workflow run tests.yml --ref <dal> -f kip=tam` (S-CH1.1)"
             )
         elif k is None:
