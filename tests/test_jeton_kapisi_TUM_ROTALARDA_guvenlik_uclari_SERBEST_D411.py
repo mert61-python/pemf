@@ -159,6 +159,7 @@ _JETONLU_ROTA_SINIFI = {
     "/api/ai/pro/kalibrasyon": None,  # KD · Y260 kabin kalibrasyonu (kurulum, bobin sürmez)
     "/api/ai/pro/kalibrasyon/kare": None,  # KD · Y260 kabin kalibrasyonu (kurulum, bobin sürmez)
     "/api/ai/pro/kalibrasyon/hesapla": None,  # KD · Y260 kabin kalibrasyonu (kurulum, bobin sürmez)
+    "/api/ai/pro/kalibrasyon/isaret": None,  # KI1 · Y381 kabin konumu işaretlerden (kurulum, bobin sürmez)
     "/api/ai/pro/kalibrasyon/kaydet": None,  # KD · Y260 kabin kalibrasyonu (kurulum, bobin sürmez)
     "/api/ai/pro/kalibrasyon/dogrula": None,  # KD · Y260 kabin kalibrasyonu (kurulum, bobin sürmez)
     "/api/ai/pro/kalibrasyon/fantom": None,  # KD · Y260 kabin kalibrasyonu (kurulum, bobin sürmez)

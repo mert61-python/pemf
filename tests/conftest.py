@@ -607,6 +607,21 @@ def _operator_kaydi_dosyadan_sizmaz(request):
     _operator_sizintisini_geri_al(once, request, "dosya")
 
 
+# KI1 (istem 83, Y381): kabin işaret hizmetinin BELLEK durumu (son denetim özeti + aralık sayacı) süreç-tekildir. Bir testin işaret
+# denetimi sonrakinin kilit metnine ("kalibrasyon yok" + neden) SIZMASIN ve sürüş kapısı / AI Pro karesi her testte kameradan işaret
+# denemesin: her test başında özet boşaltılır, sayaç "az önce denendi"ye kurulur (`ISARET_ARALIGI_SN` içinde yeniden denenmez). İşaret
+# yolunu sınayan testler sayacı açıkça sıfırlar (tests/test_KI1_*). Modül içe aktarılmadıysa dokunulmaz (hafif).
+@pytest.fixture(autouse=True)
+def _kabin_isaret_durumu_sizmaz():
+    m = sys.modules.get("servers.kabin_isaret_konumu")
+    if m is not None:
+        import time as _time
+
+        m._son.clear()
+        m._son_deneme["zaman"] = _time.monotonic()
+    yield
+
+
 # ⚠️ D5 (ortam sızıntısı envanteri · D1B gözcü eklentisi): `PEMF_*` ortam değişkenleri süreç-tekildir; bir test dosyası `os.environ`a
 # DOĞRUDAN yazıp bırakırsa sonraki dosyalar o kipte koşar — ölçüldü: `test_jeton_kullandikca_ode` → `PEMF_JETON_ENFORCED=1` +
 # `PEMF_JETON_BORC_TAVANI`; `test_jeton_yoneticisi` → `PEMF_JETON_ENFORCED`; `test_kesif_gercek_port` → `PEMF_API_PORT=8123`

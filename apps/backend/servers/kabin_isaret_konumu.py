@@ -1,0 +1,393 @@
+# -*- coding: utf-8 -*-
+# Author: mertaygn, cglrgrkn
+"""KABİN KONUMU KABİNİN SABİT İŞARETLERİNDEN (KI1 · istem 83 · sahip kararı Y381, 2026-12-03) — arka uç hizmeti.
+
+Kamera duruşu kabin kamerasının karesindeki iki yeşil halka + taban profillerindeki siyah klipslerden (`ai_hub.cv_ortak.kabin_isaret`)
+kendiliğinden bulunur; kullanıcıdan ölçü / köşe / lens İSTENMEZ, ayrı "kalibre et" adımı YOKTUR.
+
+  * İYİ poz bulununca kalibrasyon dosyası (`sabit_duzlem.kaydet`) SÜRÜM 3, `kaynak: isaret` olarak kendiliğinden yazılır: dosya yoksa,
+    eski (sürüm 2) elle kalibrasyon ya da bozuk dosya varsa, ya da kayıtlı pozdan ANLAMLI fark varsa (numune düzleminde
+    `POZ_FARK_MM`) — fark = "kamera oynamış" günlüğü + denetim izi + yeni poz. Fark yoksa diske yazılmaz.
+  * Sürüm 2 dosya ilk üzerine yazımdan ÖNCE `kabin_kalibrasyonu_yedek/<zaman>-elle/` altına bayt bayt yedeklenir (geri dönüş yolu).
+    Fantom ayarı, numune tabanı yükseltmesi ve plaka yüksekliği (sahibin ölçüleri; kamera duruşuyla ilgisiz) yeni pozda KORUNUR.
+  * İşaret pozu bulunamazsa / kalitesi eşiğin altındaysa hiçbir şey yazılmaz: kayıtlı poz (sürüm 2 ya da 3) kullanılmaya devam eder
+    (kamera oynadıysa kare başına sabit sahne denetimi `kamera_oynamis` ile keser); dosya hiç yoksa AI Pro alan sürüşü bugünkü
+    "kalibrasyon yok" kilidinde kalır ve kilit metni EYLEM söyler (`eylem_metni`).
+  * AI Pro sürüşünde kare başına ÇÖZÜLMEZ (bu PC'de ~150 ms, LattePanda ~3×): `ISARET_ARALIGI_SN`'de bir — son iyi poz dosyada
+    (yükleyici önbellekli). Ekrandan "İşaretleri denetle" anında çözer.
+ACİL DURDUR bu yola bağlı DEĞİL (Ö.4-Y8); poz kendi başına bobin sürmez."""
+
+from __future__ import annotations
+
+import logging
+import shutil
+import threading
+import time
+from pathlib import Path
+
+from utils import ceviri
+
+logger = logging.getLogger(__name__)
+
+#: AI Pro sürüşünde işaret pozu en çok bu aralıkta bir çözülür (kamera oynarsa en geç bu kadar sonra düzelir; arada sabit sahne
+#: denetimi keser).
+ISARET_ARALIGI_SN = 10.0
+#: Sürüm 2 dosyanın yedeklendiği klasör (KK1 içe aktarma yedeğiyle AYNI kök).
+YEDEK_DIZINI = "kabin_kalibrasyonu_yedek"
+#: Dosyada tutulan "kamera oynamış" kayıtları.
+AZAMI_OYNAMA_KAYDI = 20
+
+_kilit = threading.Lock()
+_kilit_son = threading.Lock()
+_son: dict = {}
+#: Aralık sayacı süreç açılışından başlar (açılışın ilk `ISARET_ARALIGI_SN`'sinde kapı kamerayı açmaz — kamera sürücüsü / AI ısınması
+#: sürerken; sonra ilk istekte denenir).
+_son_deneme = {"zaman": time.monotonic()}
+_model_onbellek: dict = {}
+
+
+def _sd():
+    from ai_hub.cv_ortak import sabit_duzlem
+
+    return sabit_duzlem
+
+
+def _ki():
+    from ai_hub.cv_ortak import kabin_isaret
+
+    return kabin_isaret
+
+
+def _veri_koku():
+    from servers import ai_pro_hedef
+
+    return ai_pro_hedef.duzlem_veri_koku()
+
+
+def _cfg():
+    from ai_hub.inference_petri_dish.petri_cv_v2 import load_cabin_config
+
+    return load_cabin_config(None)
+
+
+def model():
+    """Paketteki kabin tanımı → işaret modeli (kabin iç ölçüsüyle; önbellekli). Tanım okunamazsa `TanimHatasi`."""
+    ki = _ki()
+    ext = tuple(float(v) for v in _cfg().geometry.cabin_extent_cm)
+    if ext not in _model_onbellek:
+        _model_onbellek.clear()
+        _model_onbellek[ext] = ki.model_kur(ki.tanim_oku(), ext)
+    return _model_onbellek[ext], ext
+
+
+def _ic_parametre(w: int, h: int):
+    """Paketteki npz → kare boyutuna ölçekli iç parametre + yol; okunamazsa (None, None)."""
+    from ai_hub.cv_ortak.coord_transform import CameraIntrinsics, olcekli_intrinsics
+
+    try:
+        yol = _cfg().intrinsics_path()
+        return olcekli_intrinsics(CameraIntrinsics.from_npz(str(yol)), w, h), yol
+    except Exception:
+        logger.warning("kabin işaretleri: iç parametre okunamadı", exc_info=True)
+        return None, None
+
+
+def _denetim_izi(olay: str, yuk: dict) -> bool:
+    from servers import kabin_kalibrasyonu
+
+    return kabin_kalibrasyonu._denetim_izi(olay, yuk)
+
+
+def eylem_metni(neden: str | None) -> str | None:
+    """İşaret pozunun neden kodu → istek dilinde EYLEM metni (değişmez anahtarlar — K-3). None → None."""
+    if neden == "isaret_yok":
+        return ceviri.t("ai.kalibrasyon.isaret.neden.isaretYok")
+    if neden == "isaret_az":
+        return ceviri.t("ai.kalibrasyon.isaret.neden.isaretAz")
+    if neden == "artik_yuksek":
+        return ceviri.t("ai.kalibrasyon.isaret.neden.artikYuksek")
+    if neden == "cozum_yok":
+        return ceviri.t("ai.kalibrasyon.isaret.neden.cozumYok")
+    if neden == "tanim_yok":
+        return ceviri.t("ai.kalibrasyon.isaret.neden.tanimYok")
+    if neden == "ic_parametre_yok":
+        return ceviri.t("ai.kalibrasyon.isaret.neden.icParametreYok")
+    if neden == "yazilamadi":
+        return ceviri.t("ai.kalibrasyon.kaydedilemedi", neden="OSError")
+    return None
+
+
+def son_durum() -> dict:
+    """Son işaret denetiminin özeti (bellekte; uygulama yeniden başlayınca boş). `eylem` OKUNURKEN istek dilinde üretilir (TR denetim
+    sonrası EN istekte karışık dil olmasın)."""
+    with _kilit_son:
+        d = dict(_son)
+    if d:
+        d["eylem"] = eylem_metni(d.get("neden"))
+    return d
+
+
+def _onceki_poz(kal, w: int, h: int):
+    """Kayıtlı poz (aynı kare boyutu) → çözücünün başlangıcı (rvec + tvec); yoksa None."""
+    import numpy as np
+
+    if not kal:
+        return None
+    try:
+        if (int(kal["kamera"]["genislik"]), int(kal["kamera"]["yukseklik"])) != (w, h):
+            return None
+        import cv2
+
+        rv, _ = cv2.Rodrigues(np.asarray(kal["R"], np.float64).reshape(3, 3))
+        return np.concatenate([rv.ravel(), np.asarray(kal["t_mm"], np.float64).ravel()])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def _v2_yedekle(kok, kal) -> str | None:
+    """Sürüm 2 (elle) dosyayı + referans karesini bayt bayt yedekle → yedek klasörü."""
+    sd = _sd()
+    k = sd.klasor(kok)
+    hedef = Path(kok) / YEDEK_DIZINI / (time.strftime("%Y%m%d-%H%M%S") + "-elle")
+    n = 1
+    while hedef.exists():
+        n += 1
+        hedef = Path(kok) / YEDEK_DIZINI / (time.strftime("%Y%m%d-%H%M%S") + f"-elle_{n}")
+    hedef.mkdir(parents=True)
+    for ad in (sd.DOSYA_ADI, str((kal.get("referans") or {}).get("dosya") or sd.REFERANS_ADI)):
+        if (k / ad).is_file():
+            shutil.copy2(k / ad, hedef / ad)
+    return str(hedef)
+
+
+def kal_kur(sonuc: dict, *, und, intr, yol, kare: dict, ext, eski: dict | None) -> dict:
+    """İyi işaret pozu → sürüm 3 kalibrasyon sözlüğü (`sd.kaydet` sürümü ve bütünlüğü ekler). Sahibin ölçüleri (fantom, numune
+    tabanı, plaka yüksekliği) eski dosyadan KORUNUR; elle kalibrasyonun konum / ölçü / doğrulama alanları TAŞINMAZ."""
+    import numpy as np
+
+    sd = _sd()
+    h, w = und.shape[:2]
+    eski = eski or {}
+    try:
+        ph = float((eski.get("plaka") or {}).get("yukseklik_mm"))
+    except (TypeError, ValueError):
+        ph = sd.VARSAYILAN_PLAKA_YUKSEKLIGI_MM
+    if not (sd._sonlu(ph) and 0.0 <= ph <= 100.0):
+        ph = sd.VARSAYILAN_PLAKA_YUKSEKLIGI_MM
+    duzlem_y = -float(ext[1]) * 10.0 / 2.0 + ph
+    C = [float(v) for v in sonuc["kamera_konumu_mm"]]
+    lens_cm = {
+        "sol": round(float(ext[0]) / 2.0 - C[0] / 10.0, 2),
+        "on": round(C[2] / 10.0 + float(ext[2]) / 2.0, 2),
+        "taban": round(C[1] / 10.0 + float(ext[1]) / 2.0, 2),
+    }
+    kal = {
+        "kaynak": sd.KAYNAK_ISARET,
+        "tarih": sd.zaman_damgasi(),
+        "kamera": {"indeks": kare.get("indeks"), "kimlik": kare.get("kimlik"), "genislik": int(w), "yukseklik": int(h)},
+        "ic_parametre": {
+            "npz": getattr(yol, "name", None),
+            "sha256": sd.npz_sha256(yol) if yol else None,
+            "K": np.asarray(intr.K).tolist(),
+            "D": np.asarray(intr.D).ravel().tolist(),
+        },
+        "kabin_ext_cm": [float(v) for v in ext],
+        "plaka": {"tur": 24, "dis_mm": list(sd.PLAKA_DIS_MM[24]), "yukseklik_mm": ph},
+        "duzlem_y_mm": round(duzlem_y, 3),
+        "R": sonuc["R"],
+        "rvec": sonuc["rvec"],
+        "t_mm": sonuc["t_mm"],
+        "kamera_konumu_mm": sonuc["kamera_konumu_mm"],
+        # Numune tabanı ayarı (lens → taban uzaklığı) bu yüksekliği kullanır — işaret pozunda HESAPLANAN lens (ölçü istenmez).
+        "olculen_lens_cm": lens_cm,
+        "lens_kaynagi": "isaret",
+        "isaret": {
+            k: sonuc[k]
+            for k in ("gorunen", "toplam", "rms_px", "azami_px", "halkalar", "centikler", "tanim_sha256", "sure_ms")
+        },
+        "oynamalar": list(eski.get("oynamalar") or [])[-AZAMI_OYNAMA_KAYDI:]
+        if eski.get("kaynak") == sd.KAYNAK_ISARET
+        else [],
+    }
+    hm = sd.DuzlemHaritasi(kal)
+    kal["gorus_alani"] = sd.gorus_alani(hm, hm.numune_y_mm)
+    oz = sd.sahne_ozniteligi_say(und)
+    kal["referans"] = {"sahne_denetimi": bool(oz >= sd.SAHNE_ASGARI_OZNITELIK), "oznitelik": int(oz)}
+    for alan in ("fantom", "numune_tabani"):
+        if eski.get(alan):
+            kal[alan] = eski[alan]
+    return kal
+
+
+def _ayni_kamera(a: dict, b: dict) -> bool:
+    """İki kayıt aynı kamera + çözünürlük + iç parametre mi (kimlik biliniyorsa kimlik, bilinmiyorsa indeks)."""
+    sd = _sd()
+    ka, kb = a.get("kamera") or {}, b.get("kamera") or {}
+    ayni = sd.kimlik_ayni(ka.get("kimlik"), kb.get("kimlik"))
+    if ayni is None:
+        ayni = ka.get("indeks") == kb.get("indeks")
+    return bool(
+        ayni
+        and (ka.get("genislik"), ka.get("yukseklik")) == (kb.get("genislik"), kb.get("yukseklik"))
+        and (a.get("ic_parametre") or {}).get("sha256") == (b.get("ic_parametre") or {}).get("sha256")
+    )
+
+
+def _sec(sonuclar: list) -> dict:
+    """Birden çok karenin çözümünden: geçerlilerin lens konumu ORTANCASINA en yakın olan (tek karelik sapmayı eler); geçerli yoksa
+    en çok işaret görülen."""
+    import numpy as np
+
+    gecerli = [s for s in sonuclar if s["gecerli"]]
+    if not gecerli:
+        return max(sonuclar, key=lambda s: s["gorunen"])
+    orta = np.median([s["kamera_konumu_mm"] for s in gecerli], axis=0)
+    return min(gecerli, key=lambda s: float(np.linalg.norm(np.asarray(s["kamera_konumu_mm"]) - orta)))
+
+
+def guncelle(bgrler: list, kare: dict, *, kaynak: str = "ekran", gosterim: int | None = None) -> dict:
+    """Ham kabin kamerası kare(ler)i → işaret pozu → (iyiyse ve gerekiyorsa) sürüm 3 dosya. Eşzamanlı ikinci çağrı beklemez, None
+    özetiyle döner. @return özet {"gecerli", "neden", "eylem", "gorunen", "toplam", "rmsPx", "azamiPx", "yazildi", "farkMm",
+    "kameraOynadi", "sureMs", "yedek", "_gosterim" (istenirse işaretli BGR)}."""
+    if not _kilit.acquire(blocking=False):
+        return {"gecerli": False, "neden": "mesgul", "eylem": None, "yazildi": False}
+    try:
+        return _guncelle(bgrler, kare, kaynak, gosterim)
+    finally:
+        _kilit.release()
+
+
+def _guncelle(bgrler, kare, kaynak, gosterim):
+    import numpy as np
+
+    from ai_hub.cv_ortak.coord_transform import undistort_image
+
+    sd, ki = _sd(), _ki()
+    _son_deneme["zaman"] = time.monotonic()
+    h, w = bgrler[0].shape[:2]
+    ozet: dict = {
+        "zaman": sd.zaman_damgasi(),
+        "kaynak": kaynak,
+        "yazildi": False,
+        "farkMm": None,
+        "kameraOynadi": False,
+    }
+    try:
+        mdl, ext = model()
+    except ki.TanimHatasi as e:
+        logger.error("kabin tanımı okunamadı: %s", e)
+        ozet.update({"gecerli": False, "neden": "tanim_yok"})
+        return _bitir(ozet)
+    intr, yol = _ic_parametre(w, h)
+    if intr is None:
+        ozet.update({"gecerli": False, "neden": "ic_parametre_yok"})
+        return _bitir(ozet)
+    K = sd._yeni_K(intr.K, intr.D, (w, h))
+    kok = _veri_koku()
+    eski, eski_hata = sd.yukle(kok)
+    onceki = _onceki_poz(eski, w, h)
+    unds = [undistort_image(b, intr) for b in bgrler]
+    sonuclar = [ki.poz_coz(u, K, mdl, onceki=onceki) for u in unds]
+    s = _sec(sonuclar)
+    und = unds[sonuclar.index(s)]
+    ozet.update(
+        {
+            "gecerli": bool(s["gecerli"]),
+            "neden": s["neden"],
+            "gorunen": s["gorunen"],
+            "toplam": s["toplam"],
+            "rmsPx": s["rms_px"],
+            "azamiPx": s["azami_px"],
+            "sureMs": round(float(np.median([x["sure_ms"] for x in sonuclar])), 1),
+            "halkalar": {a: bool(v["gorundu"]) for a, v in s["halkalar"].items()},
+            "centikler": {a: bool(v["gorundu"]) for a, v in s["centikler"].items()},
+        }
+    )
+    if gosterim:
+        ozet["_gosterim"] = ki.isaretli_kare(und, K, mdl, s, gosterim)
+    if not s["gecerli"]:
+        return _bitir(ozet)
+    yeni = kal_kur(s, und=und, intr=intr, yol=yol, kare=kare, ext=ext, eski=eski)
+    fark = None
+    if eski is not None:
+        try:
+            fark = ki.harita_farki_mm(eski, yeni)
+        except Exception:  # eski dosya başka boyutta / bozuk alan — karşılaştırılamaz, yine de yazılır
+            logger.info("kabin işaretleri: kayıtlı pozla karşılaştırılamadı", exc_info=True)
+    ozet["farkMm"] = None if fark is None else round(fark, 2)
+    ayni_kaynak = eski is not None and eski.get("kaynak") == sd.KAYNAK_ISARET
+    if ayni_kaynak and _ayni_kamera(eski, yeni) and fark is not None and fark <= ki.POZ_FARK_MM:
+        return _bitir(ozet)  # kayıtlı işaret pozu güncel — diske yazılmaz
+    if fark is not None and fark > ki.POZ_FARK_MM:
+        ozet["kameraOynadi"] = True
+        kayit = {
+            "tarih": ozet["zaman"],
+            "fark_mm": round(fark, 2),
+            "onceki_kaynak": eski.get("kaynak") or "elle",
+            "onceki_tarih": eski.get("tarih"),
+        }
+        yeni["oynamalar"] = (list(yeni.get("oynamalar") or []) + [kayit])[-AZAMI_OYNAMA_KAYDI:]
+        logger.warning(
+            "Kabin kamerası OYNAMIŞ: kayıtlı pozdan %.1f mm fark — yeni işaret pozu yazılıyor (%s)", fark, kaynak
+        )
+        _denetim_izi("kabin_kamerasi_oynadi", kayit)
+    try:
+        if eski is not None and not ayni_kaynak:
+            ozet["yedek"] = _v2_yedekle(kok, eski)
+        elif eski is None and eski_hata:
+            ozet["yedek"] = _v2_yedekle(kok, {})  # bozuk dosya da ezilmeden önce saklanır
+        sd.kaydet(kok, yeni, referans_bgr=und)
+    except OSError as e:
+        logger.warning("kabin işaret pozu yazılamadı: %r", e)
+        ozet["neden"] = "yazilamadi"
+        return _bitir(ozet)
+    ozet["yazildi"] = True
+    _denetim_izi(
+        "kabin_isaret_pozu_yazildi",
+        {
+            "kaynak": kaynak,
+            "kamera_konumu_mm": yeni["kamera_konumu_mm"],
+            "isaret": yeni["isaret"],
+            "fark_mm": ozet["farkMm"],
+        },
+    )
+    return _bitir(ozet)
+
+
+def _bitir(ozet: dict) -> dict:
+    ozet["eylem"] = eylem_metni(ozet.get("neden"))
+    with _kilit_son:
+        _son.clear()
+        _son.update({k: v for k, v in ozet.items() if not k.startswith("_") and k != "eylem"})
+    return ozet
+
+
+def surus_karesi(frame_bgr, kare: dict) -> None:
+    """AI Pro kare döngüsünden (hedef bulmadan ÖNCE): `ISARET_ARALIGI_SN`'de bir işaret pozunu tazele. Hata sürüşü DURDURMAZ (günlük);
+    poz bulunamazsa kayıtlı poz / kilit AYNEN."""
+    if time.monotonic() - _son_deneme["zaman"] < ISARET_ARALIGI_SN:
+        return
+    try:
+        if frame_bgr is None or getattr(frame_bgr, "ndim", 0) != 3:
+            return
+        guncelle([frame_bgr], kare, kaynak="surus")
+    except Exception:
+        logger.warning("kabin işaretleri: sürüş karesinde poz tazelenemedi", exc_info=True)
+
+
+def kameradan_dene() -> bool:
+    """Kalibrasyon dosyası yok / bozukken (sürüş kapısı): seçili kabin kamerasından bir kare → işaret pozu (aralıklı — kapı her
+    istekte kamera açmasın). Kamera meşgul / seçili değil / kare yok → False (kilit AYNEN). @return dosya yazıldı mı."""
+    if time.monotonic() - _son_deneme["zaman"] < ISARET_ARALIGI_SN:
+        return False
+    try:
+        from servers import kabin_kalibrasyonu
+
+        bgrler, kare = kabin_kalibrasyonu._kamera_karesi(1)
+    except Exception:
+        _son_deneme["zaman"] = time.monotonic()
+        logger.info("kabin işaretleri: kapı denemesinde kare alınamadı", exc_info=True)
+        return False
+    return bool(
+        guncelle(bgrler, {"indeks": kare.get("indeks"), "kimlik": kare.get("kimlik")}, kaynak="kapi").get("yazildi")
+    )

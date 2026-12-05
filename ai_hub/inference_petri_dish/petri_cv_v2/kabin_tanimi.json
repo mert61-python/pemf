@@ -1,0 +1,41 @@
+{
+ "sema": "pemf.kabin_tanimi",
+ "surum": 1,
+ "kaynak": "sahip olcusu 2026-12-03 (KI0 tezgahi, istem 83 / Y381; serit metre - kisa mesafeler yarim cm; CAD yok)",
+ "olcu_sifiri": "isaretler cam ic yuzunden (sol cam, on cam) ve taban cami ust yuzunden olculdu; urun cercevesi profil CIKINTISININ kenarindan (cetvel / sensor / Dogrula kurali) - cevirme: sol_urun = sol - cikinti.sol, on_urun = on - cikinti.on, sonra sabit_duzlem.kabin_noktasi_mm(sol_urun, on_urun, taban, cabin_extent_cm)",
+ "cikinti_cm": {"sol": 1.5, "on": 1.5, "kaynak": "18-11 profiller arasi 54 x 40 cm <-> KI0 camdan cama 57 x 43 cm: (57 - 54) / 2 = (43 - 40) / 2 = 1,5"},
+ "donusum": "sagdan olcu -> sol = en - sag; arkadan olcu -> on = derinlik - arka (en / derinlik = olculen_ic_olcu_cm)",
+ "olculen_ic_olcu_cm": {"en": 57.0, "derinlik": 43.0, "yukseklik": 37.0},
+ "halkalar": [
+  {
+   "ad": "H1",
+   "bobin": 2,
+   "merkez_cm": {"sol": 14.5, "on": 28.0},
+   "ust_yuz_taban_cm": -3.0,
+   "yukseklik_mm": 20.0,
+   "dis_yaricap_mm": {"x": 125.0, "z": 127.5},
+   "bant_mm": 10.0,
+   "belirsizlik_mm": {"merkez": 3.0, "yaricap": 2.5, "ust_yuz": 5.0}
+  },
+  {
+   "ad": "H2",
+   "bobin": 1,
+   "merkez_cm": {"sol": 42.5, "on": 27.5},
+   "ust_yuz_taban_cm": -3.0,
+   "yukseklik_mm": 20.0,
+   "dis_yaricap_mm": {"x": 125.0, "z": 127.5},
+   "bant_mm": 10.0,
+   "belirsizlik_mm": {"merkez": 3.0, "yaricap": 2.5, "ust_yuz": 5.0}
+  }
+ ],
+ "centikler": [
+  {"ad": "C1", "profil": "sol", "sol_cm": 0.0, "on_cm": 20.0, "taban_cm": 1.0, "belirsizlik_mm": 5.0},
+  {"ad": "C2", "profil": "sol", "sol_cm": 0.5, "on_cm": 35.0, "taban_cm": 0.0, "belirsizlik_mm": 5.0},
+  {"ad": "C3", "profil": "arka", "sol_cm": 6.5, "on_cm": 42.0, "taban_cm": 0.0, "belirsizlik_mm": 5.0},
+  {"ad": "C4", "profil": "arka", "sol_cm": 47.0, "on_cm": 42.0, "taban_cm": 0.0, "belirsizlik_mm": 5.0},
+  {"ad": "C5", "profil": "sag", "sol_cm": 56.0, "on_cm": 32.5, "taban_cm": 0.0, "belirsizlik_mm": 5.0},
+  {"ad": "C6", "profil": "sag", "sol_cm": 57.0, "on_cm": 24.5, "taban_cm": 1.0, "belirsizlik_mm": 5.0},
+  {"ad": "C7", "profil": "sag", "sol_cm": 56.0, "on_cm": 8.5, "taban_cm": 0.0, "belirsizlik_mm": 5.0}
+ ],
+ "kamera_tahmini_cm": {"sol": 27.0, "on": 12.5, "taban": 39.0}
+}

@@ -45,7 +45,8 @@ BEKLENEN: dict[str, list[tuple[str, str]]] = {
     "apps/ui/src/components/domain/KabinKalibrasyonPaketi.tsx": [
         ("if", "ULASILAMAZ")
     ],  # KK1: İçe aktar onayı — düğme yalnız özetle çizilir, kimlik onayı gerekirken PASİF
-    "apps/ui/src/components/domain/KabinKalibrasyonuKarti.tsx": [("if", "ULASILAMAZ")] * 9,
+    "apps/ui/src/components/domain/KabinKalibrasyonuKarti.tsx": [("if", "ULASILAMAZ")]
+    * 10,  # KI1: İşaretleri denetle (aynı koşulla pasif)
     "apps/ui/src/components/domain/KabinKamerasiKarti.tsx": [("if", "ULASILAMAZ")]
     * 2,  # KP-7 B2: tara / seç kilitliyken pasif
     "apps/ui/src/components/domain/ObservationNotesModal.tsx": [("next", "ULASILAMAZ")],
@@ -159,7 +160,7 @@ def test_KRITIK_istemci_site_etiketleri_GEREKCELI_ve_SAYILI():
 def test_etiket_toplami_ve_sinif_dagilimi_SABIT():
     toplam = Counter(e for v in BEKLENEN.values() for _, e in v)
     # KP-5 kapanış: 27 = ULASILAMAZ 13 + SAVUNMA 13 + PLATFORM 1 (sayı yalnız BİLİNÇLİ değişir)
-    assert toplam == Counter({"ULASILAMAZ": 46, "SAVUNMA": 29, "PLATFORM": 2}), (
+    assert toplam == Counter({"ULASILAMAZ": 47, "SAVUNMA": 29, "PLATFORM": 2}), (  # KI1 +1 (İşaretleri denetle)
         toplam
     )  # KP-7 B: SAVUNMA 13 → 21 · B2: ULASILAMAZ 13 → 31 · KP-8 D: ULASILAMAZ 31 → 45, SAVUNMA 21 → 29 · GA B3: PLATFORM 1 → 2 · KK1: ULASILAMAZ 45 → 46
     assert set(toplam) <= set(ETIKETLER)

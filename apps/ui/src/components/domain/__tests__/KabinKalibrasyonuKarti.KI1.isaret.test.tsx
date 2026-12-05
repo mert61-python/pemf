@@ -1,0 +1,185 @@
+/**
+ * KI1 (istem 83 · sahip kararı Y381) — kabin konumu kabinin SABİT işaretlerinden (iki yeşil halka + taban klipsleri) KENDİLİĞİNDEN:
+ * normal ekranda cetvel kutuları / köşe / iki konum / lens / Hesapla / Doğrula / "kalibre etmeden devam" YOK; yerine durum ("Kabin
+ * işaretleri: n / N görünüyor · konum hazır" ya da "konum hazır değil — <sunucunun EYLEM metni>"), "İşaretleri denetle" ve işaretli
+ * kare. Eski elle akış yalnız "Elle kalibrasyon" açılınca. Bütün nedenler / eylemler SUNUCUDAN. TR + EN. Sahte yalnız ağ sınırında.
+ */
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import i18n from "i18next";
+
+jest.mock("@/services/apiClient", () => ({
+  apiGet: (...a: unknown[]) => mockGet(...a),
+  apiPost: (...a: unknown[]) => mockPost(...a),
+  KAMERA_TIMEOUT_MS: 120000,
+  AI_TIMEOUT_MS: 120000,
+}));
+const mockGet = jest.fn();
+const mockPost = jest.fn();
+
+import { KabinKalibrasyonuKarti } from "@/components/domain/KabinKalibrasyonuKarti";
+import { EN, TR } from "@/i18n/__tests__/kaynakMetni";
+
+const doldur = (m: string, p: Record<string, string | number>) => Object.entries(p).reduce((s, [k, v]) => s.split(`{{${k}}}`).join(String(v)), m);
+
+const ISARET = { gecerli: true, neden: null, eylem: null, gorunen: 8, toplam: 9, rmsPx: 5.1, zaman: "2026-12-03T22:00:00", sonOynama: null };
+const HAZIR = { var: true, gecerli: true, kaynak: "isaret", tarih: "2026-12-03T22:00:00+0300", isaret: ISARET, olculenLensTabanCm: 38.8, tabanYukseltmesiCm: 0 };
+const YOK = {
+  var: false,
+  gecerli: false,
+  kaynak: null,
+  hataMetni: "SUNUCU: konum hazır değil",
+  isaret: { ...ISARET, gecerli: false, neden: "isaret_yok", eylem: "SUNUCU: kameranın önünü kontrol edin", gorunen: 0 },
+};
+
+beforeEach(() => {
+  mockGet.mockReset().mockResolvedValue(HAZIR);
+  mockPost.mockReset();
+});
+afterEach(async () => {
+  await act(async () => {
+    await i18n.changeLanguage("tr");
+  });
+});
+
+it("KRİTİK: normal ekranda ÖLÇÜ İSTENMEZ — cetvel / Kalibre et / Doğrula / Devam yok; işaret durumu + İşaretleri denetle var", async () => {
+  const e = render(<KabinKalibrasyonuKarti model="petri" />);
+  expect((await e.findByTestId("kabin-kalibrasyonu-isaret-durum")).props.children).toBe(
+    doldur(TR["ai.kalibrasyon.isaret.durumHazir"], { n: 8, toplam: 9 }),
+  );
+  for (const id of ["baslat", "dogrula-baslat", "devam-et", "sol-0", "lens-sol", "hesapla", "durum", "elle"]) {
+    expect(e.queryByTestId(`kabin-kalibrasyonu-${id}`)).toBeNull();
+  }
+  expect(e.getByTestId("kabin-kalibrasyonu-isaret-denetle")).toBeTruthy();
+  expect(e.getByText(TR["ai.kalibrasyon.isaret.aciklama"])).toBeTruthy();
+  expect(e.getByTestId("kabin-kalibrasyonu-taban")).toBeTruthy(); // numune tabanı (sahibin ayarı) normal ekranda KALIR
+  expect(mockPost).not.toHaveBeenCalled(); // açılışta kamera açılmaz
+});
+
+it("KRİTİK: İşaretleri denetle → sunucu (KAMERA süresi) → işaretli kare + 'kaydedildi' · sonra 'güncel' · konum yoksa EYLEM", async () => {
+  mockGet.mockResolvedValue(YOK);
+  let cevap: unknown = {
+    isaret: { gecerli: true, yazildi: true, eylem: null },
+    image_base64: "QUJD",
+    kareBoyutu: [1280, 720],
+    durum: HAZIR,
+  };
+  let bitir: () => void = () => undefined;
+  mockPost.mockImplementation(
+    (yol: string) =>
+      new Promise((coz) => {
+        bitir = () => coz(yol === "/ai/pro/kalibrasyon/isaret" ? cevap : null);
+      }),
+  );
+  const e = render(<KabinKalibrasyonuKarti model="petri" />);
+  expect((await e.findByTestId("kabin-kalibrasyonu-isaret-durum")).props.children).toBe(
+    doldur(TR["ai.kalibrasyon.isaret.durumHazirDegil"], { n: 0, toplam: 9, eylem: "SUNUCU: kameranın önünü kontrol edin" }),
+  );
+  expect(e.getByTestId("kabin-kalibrasyonu-durum").props.children).toBe("SUNUCU: konum hazır değil");
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-isaret-denetle"));
+  expect(await e.findByTestId("kabin-kalibrasyonu-isaret-araniyor")).toBeTruthy();
+  expect(e.getByTestId("kabin-kalibrasyonu-isaret-denetle").props.accessibilityState?.disabled).toBe(true);
+  expect(mockPost.mock.calls[0][0]).toBe("/ai/pro/kalibrasyon/isaret");
+  expect(mockPost.mock.calls[0][3].timeoutMs).toBe(120000);
+  await act(async () => bitir());
+  const kare = await e.findByTestId("kabin-kalibrasyonu-isaret-kare");
+  expect(kare.props.source.uri).toBe("data:image/jpeg;base64,QUJD");
+  expect(e.getByTestId("kabin-kalibrasyonu-mesaj").props.children).toBe(TR["ai.kalibrasyon.isaret.yazildi"]);
+  expect(e.getByTestId("kabin-kalibrasyonu-isaret-durum").props.children).toBe(doldur(TR["ai.kalibrasyon.isaret.durumHazir"], { n: 8, toplam: 9 }));
+  expect(e.queryByTestId("kabin-kalibrasyonu-durum")).toBeNull(); // işaret kaynağında eski durum satırı yok
+  // ikinci denetim: aynı poz → güncel; görüntüsüz yanıt → kare kalkar
+  cevap = { isaret: { gecerli: true, yazildi: false, eylem: null }, image_base64: null, kareBoyutu: null, durum: HAZIR };
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-isaret-denetle"));
+  await act(async () => bitir());
+  await waitFor(() => expect(e.getByTestId("kabin-kalibrasyonu-mesaj").props.children).toBe(TR["ai.kalibrasyon.isaret.guncel"]));
+  expect(e.queryByTestId("kabin-kalibrasyonu-isaret-kare")).toBeNull();
+  // bulunamadı: sunucunun EYLEM metni; eylemsiz yanıt → genel hata metni
+  cevap = { isaret: { gecerli: false, yazildi: false, eylem: "SUNUCU: halkalar kapalı" }, image_base64: null, kareBoyutu: null, durum: YOK };
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-isaret-denetle"));
+  await act(async () => bitir());
+  await waitFor(() => expect(e.getByTestId("kabin-kalibrasyonu-mesaj").props.children).toBe("SUNUCU: halkalar kapalı"));
+  cevap = { isaret: { gecerli: false, yazildi: false, eylem: null }, image_base64: "QUJD", kareBoyutu: null, durum: YOK };
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-isaret-denetle"));
+  await act(async () => bitir());
+  await waitFor(() => expect(e.getByTestId("kabin-kalibrasyonu-mesaj").props.children).toBe(TR["ai.kalibrasyon.hata"]));
+  // ağ hatası (null) → durum değişmez
+  cevap = null;
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-isaret-denetle"));
+  await act(async () => bitir());
+  await waitFor(() => expect(e.getByTestId("kabin-kalibrasyonu-isaret-denetle").props.accessibilityState?.disabled).toBe(false));
+});
+
+it("durum satırları: denetlenmedi · elle kalibrasyon kaynağı · kamera oynamış · durum yokken satır yok", async () => {
+  mockGet.mockResolvedValueOnce({ ...YOK, isaret: { ...YOK.isaret, gorunen: null, toplam: null } });
+  const e = render(<KabinKalibrasyonuKarti model="petri" />);
+  await waitFor(() =>
+    expect(e.getByTestId("kabin-kalibrasyonu-isaret-durum").props.children).toBe(TR["ai.kalibrasyon.isaret.durumBilinmiyor"]),
+  );
+  e.unmount();
+  mockGet.mockResolvedValueOnce({ var: true, gecerli: true, kaynak: "elle", tarih: "2026-11-13T14:45:00", konumSayisi: 2, izdusumHatasiPx: 1.2, isaret: { ...ISARET, gorunen: null, toplam: null } });
+  const e2 = render(<KabinKalibrasyonuKarti model="petri" />);
+  expect((await e2.findByTestId("kabin-kalibrasyonu-elle-kaynak")).props.children).toBe(
+    doldur(TR["ai.kalibrasyon.isaret.elleKalibrasyon"], { tarih: "2026-11-13 14:45" }),
+  );
+  expect(e2.getByTestId("kabin-kalibrasyonu-isaret-durum").props.children).toBe(TR["ai.kalibrasyon.isaret.durumBilinmiyor"]);
+  e2.unmount();
+  mockGet.mockResolvedValueOnce({ var: true, gecerli: true, kaynak: "elle", isaret: null });
+  const e7 = render(<KabinKalibrasyonuKarti model="petri" />);
+  expect((await e7.findByTestId("kabin-kalibrasyonu-elle-kaynak")).props.children).toBe(doldur(TR["ai.kalibrasyon.isaret.elleKalibrasyon"], { tarih: "" }));
+  e7.unmount();
+  mockGet.mockResolvedValueOnce({ ...HAZIR, isaret: { ...ISARET, sonOynama: { tarih: "2026-12-03T21:10:00", fark_mm: 4.25 } } });
+  const e3 = render(<KabinKalibrasyonuKarti model="petri" />);
+  expect((await e3.findByTestId("kabin-kalibrasyonu-oynadi")).props.children).toBe(
+    doldur(TR["ai.kalibrasyon.isaret.oynadi"], { tarih: "2026-12-03 21:10", mm: "4,3" }),
+  );
+  e3.unmount();
+  mockGet.mockResolvedValueOnce({ ...HAZIR, isaret: { ...ISARET, sonOynama: {} } });
+  const e5 = render(<KabinKalibrasyonuKarti model="petri" />);
+  expect((await e5.findByTestId("kabin-kalibrasyonu-oynadi")).props.children).toBe(doldur(TR["ai.kalibrasyon.isaret.oynadi"], { tarih: "", mm: "0,0" }));
+  e5.unmount();
+  mockGet.mockResolvedValueOnce({ var: false, gecerli: false, kaynak: null, isaret: { ...ISARET, gecerli: false, eylem: null } });
+  const e6 = render(<KabinKalibrasyonuKarti model="petri" />);
+  await waitFor(() =>
+    expect(e6.getByTestId("kabin-kalibrasyonu-isaret-durum").props.children).toBe(
+      doldur(TR["ai.kalibrasyon.isaret.durumHazirDegil"], { n: 8, toplam: 9, eylem: TR["ai.kalibrasyon.durumYok"] }),
+    ),
+  );
+  e6.unmount();
+  mockGet.mockResolvedValueOnce(null);
+  const e4 = render(<KabinKalibrasyonuKarti model="petri" />);
+  await waitFor(() => expect(mockGet).toHaveBeenCalledTimes(7));
+  expect(e4.queryByTestId("kabin-kalibrasyonu-isaret-durum")).toBeNull();
+});
+
+it("KRİTİK: son denetimde işaretler KAPALI ama kayıtlı poz geçerli → konum HAZIR (sürüş açık) · elle kalibrasyonda da", async () => {
+  mockGet.mockResolvedValueOnce({ ...HAZIR, isaret: { ...ISARET, gecerli: false, neden: "isaret_az", eylem: "SUNUCU: kapalı", gorunen: 2 } });
+  const e = render(<KabinKalibrasyonuKarti model="petri" />);
+  await waitFor(() =>
+    expect(e.getByTestId("kabin-kalibrasyonu-isaret-durum").props.children).toBe(doldur(TR["ai.kalibrasyon.isaret.durumHazir"], { n: 2, toplam: 9 })),
+  );
+  e.unmount();
+  mockGet.mockResolvedValueOnce({ var: true, gecerli: true, kaynak: "elle", tarih: "2026-11-13T14:45:00", isaret: { ...ISARET, gecerli: false, gorunen: 3 } });
+  const e2 = render(<KabinKalibrasyonuKarti model="petri" />);
+  await waitFor(() =>
+    expect(e2.getByTestId("kabin-kalibrasyonu-isaret-durum").props.children).toBe(doldur(TR["ai.kalibrasyon.isaret.durumHazir"], { n: 3, toplam: 9 })),
+  );
+  expect(e2.getByTestId("kabin-kalibrasyonu-elle-kaynak")).toBeTruthy();
+});
+
+it("Elle kalibrasyon bölümü aç / kapa · kilitliyken İşaretleri denetle PASİF · EN", async () => {
+  await act(async () => {
+    await i18n.changeLanguage("en");
+  });
+  const e = render(<KabinKalibrasyonuKarti model="petri" kilitli />);
+  await e.findByTestId("kabin-kalibrasyonu-isaret-durum");
+  expect(e.getByText(EN["ai.kalibrasyon.isaret.aciklama"])).toBeTruthy();
+  expect(e.getByTestId("kabin-kalibrasyonu-isaret-durum").props.children).toBe(doldur(EN["ai.kalibrasyon.isaret.durumHazir"], { n: 8, toplam: 9 }));
+  expect(e.getByTestId("kabin-kalibrasyonu-isaret-denetle").props.accessibilityState?.disabled).toBe(true);
+  expect(e.getByText(EN["ai.kalibrasyon.isaret.elleAc"])).toBeTruthy();
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac"));
+  expect(e.getByTestId("kabin-kalibrasyonu-elle")).toBeTruthy();
+  expect(e.getByText(EN["ai.kalibrasyon.isaret.elleAciklama"])).toBeTruthy();
+  expect(e.getByText(EN["ai.kalibrasyon.isaret.elleKapat"])).toBeTruthy();
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac"));
+  expect(e.queryByTestId("kabin-kalibrasyonu-elle")).toBeNull();
+  expect(mockPost).not.toHaveBeenCalled();
+});

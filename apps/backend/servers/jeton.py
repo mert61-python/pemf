@@ -815,6 +815,8 @@ _SERBEST_AI_UCLARI: frozenset = frozenset(
         # KD-2 (sahip): numune tabanı yükseltmesi + "kalibre etmeden devam" — ayar adımları, ücretlenmez.
         "/api/ai/pro/kalibrasyon/taban",
         "/api/ai/pro/kalibrasyon/sahne-yenile",
+        # KI1 (istem 83, Y381): kabin İŞARETLERİNDEN konum ("İşaretleri denetle") — kurulum adımı, bobin sürmez, ücretlenmez.
+        "/api/ai/pro/kalibrasyon/isaret",
         # KK1 (istem 65): kalibrasyonu başka bilgisayara TAŞIMA (dışa / içe aktarma) + kabin kimliği onayı — kurulum, ücretlenmez.
         "/api/ai/pro/kalibrasyon/paket/disa-aktar",
         "/api/ai/pro/kalibrasyon/paket/incele",

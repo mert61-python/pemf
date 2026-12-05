@@ -61,6 +61,8 @@ GOLDEN_ROUTES = {
     # 2026-11-10 — KD-2 (sahip): numune tabanı yükseltmesi + kalibre etmeden devam:
     ("/api/ai/pro/kalibrasyon/taban", "POST"),
     ("/api/ai/pro/kalibrasyon/sahne-yenile", "POST"),
+    # 2026-12-03 — KI1 (istem 83, Y381) kabin konumu kabin İŞARETLERİNDEN (araştırma, bobin sürmez, ölçü istemez):
+    ("/api/ai/pro/kalibrasyon/isaret", "POST"),
     # 2026-11-27 — KK1 (istem 65, Y323) kabin kalibrasyonu DIŞA / İÇE AKTARMA + kabin kimliği onayı (araştırma, bobin sürmez):
     ("/api/ai/pro/kalibrasyon/paket/disa-aktar", "POST"),
     ("/api/ai/pro/kalibrasyon/paket/incele", "POST"),
@@ -296,4 +298,5 @@ def test_route_contract_unchanged():
     # → 142 (+2 GY-B1 / B2 kurtarma kodu: system/recovery-challenge GET + system/recovery-code/kaydet POST), 2026-11-28 (istem 61 DK 5b)
     # → 146 (+4 KK1 kabin kalibrasyonu paketi: /api/ai/pro/kalibrasyon/paket/{disa-aktar, incele, ice-aktar} + /kimlik-onayla POST), 2026-11-27 (istem 64 OF1b birleşimi: 142 + 4)
     # → 149 (+3 LE1: auth/eslesmis-cihazlar GET + {kimlik}/kaldir POST · S-LE.3 auth/eslestirme-kodu/yenile POST), 2026-12-01 (istem 77 YC0: dalga-2 146 + LE 3)
-    assert len(current) == len(beklenen) == 149 - (0 if _simulator_mountlu() else 1)
+    # → 150 (+1 KI1: ai/pro/kalibrasyon/isaret POST — kabin konumu kabin İŞARETLERİNDEN, istem 83 · Y381), 2026-12-03
+    assert len(current) == len(beklenen) == 150 - (0 if _simulator_mountlu() else 1)

@@ -242,6 +242,17 @@
     "kalibrasyon": {
       "fantomGecersiz": "Invalid phantom values — the thickness must be greater than 0 and at most 20 cm, the tumor depth smaller than the thickness; length and width are entered together.",
       "icParametreYok": "There are no camera intrinsics for this resolution ({{genislik}}×{{yukseklik}}) — use the cabin camera at its highest 16:9 resolution.",
+      "isaret": {
+        "mesgul": "The cabin markers are being checked right now — try again in a few seconds.",
+        "neden": {
+          "artikYuksek": "The visible markers do not match the cabin definition — the camera may have come loose or this is a different cabin; seat the camera back in place and try again.",
+          "cozumYok": "The camera position could not be found — check that the camera is mounted on the cabin's top cover, facing down.",
+          "icParametreYok": "The camera intrinsics file could not be read — reinstall or update the application.",
+          "isaretAz": "Most cabin markers are covered — remove objects lying over the rings and the floor clips and try again.",
+          "isaretYok": "The cabin markers are not visible — check that nothing blocks the camera and that the cabin light is on (the two green rings and the black clips on the floor frame must be visible).",
+          "tanimYok": "The cabin definition could not be read — reinstall or update the application."
+        }
+      },
       "kareYok": "The calibration frame was not found or has expired — take a new frame.",
       "kaydedilemedi": "The calibration could not be written to disk ({{neden}}) — check that the data folder is writable and try again.",
       "lensOnayGerekli": "The calculated camera position differs from the lens position you measured ({{yatay}} cm horizontally, {{dikey}} cm in height; limits 2 cm horizontal, 3 cm height) — check the measurements; confirm to save anyway.",
@@ -272,6 +283,7 @@
           "kunyeSurum": "The package was created by a newer version than this app (package format {{neden}}) — update the app and try again.",
           "kunyeYok": "The package has no manifest ({{neden}}) — this is not a cabin calibration package. Select the file created with 'Export'.",
           "planGecersiz": "The sensor measurement plan in the package ({{neden}}) is damaged or has no usable points — the package was not imported. Export again from the computer the calibration came from.",
+          "yalnizIsaret": "There is no calibration to export: on this computer the cabin position is found automatically from the cabin markers (it does not need to be moved) and there is no field calibration.",
           "yazilamadi": "The calibration could not be written ({{neden}}) — the previous calibration was left in place. Check that there is free disk space and try again.",
           "yedeklenemedi": "The current calibration could not be backed up ({{neden}}) — nothing was changed. Check that there is free disk space and try again.",
           "yol": "A file name in the package is not safe (folder, parent directory or absolute path: {{neden}}) — the package was rejected. Export again from the computer where the calibration was done.",
@@ -359,11 +371,11 @@
         "fantomAyariYok": "Phantom thickness / tumor depth has not been entered — enter it in the Cabin calibration section.",
         "fantomBoyuFarkli": "The detected phantom size is very different from the setting (no phantom in the cabin, or the thickness / size setting is wrong) — check the phantom and the setting.",
         "fantomDegil": "The detected region does not look like a phantom (light reflection or empty cabin) — place the phantom in the cabin; if there is glare, change the lighting.",
-        "kalibrasyonBozuk": "The cabin calibration could not be read or is corrupt — calibrate the cabin again.",
+        "kalibrasyonBozuk": "The cabin position file cannot be read or is corrupt — with the cabin markers visible, press 'Check markers' in the Cabin calibration section (the position is found again).",
         "kalibrasyonEski": "Outdated calibration: work continued without calibrating after the camera moved — positions may be off by ~1–2 cm; run Verify or calibrate again.",
-        "kalibrasyonYok": "No cabin calibration — calibrate in the Cabin calibration section by measuring the plate at two positions.",
+        "kalibrasyonYok": "The cabin position is not ready — the cabin markers were not found. Empty the cabin, turn on the cabin light and press 'Check markers' in the Cabin calibration section.",
         "kameraFarkli": "The camera or resolution differs from the calibration — select the cabin camera used for the calibration or calibrate again.",
-        "kameraOynamis": "The camera may have moved or the base height setting is wrong — calibrate again or (if the shift is small) continue without calibrating.",
+        "kameraOynamis": "The camera may have moved or the floor height setting is wrong — while the cabin markers are visible the position is renewed automatically within a few seconds; if not, press 'Check markers' in the Cabin calibration section.",
         "korBolgeArka": "The sample is in the blind zone at the back glass (partly visible) — move it forward, inside the ring.",
         "korBolgeOn": "The sample is in the blind zone at the front glass (partly visible) — move it back, inside the ring.",
         "korBolgeOnSerit": "The camera does not see the first ~{{cm}} cm from the front glass.",
