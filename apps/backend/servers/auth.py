@@ -46,6 +46,8 @@ _EXEMPT_PREFIXES = (
     "/api/ai/sound",
     "/favicon",
     "/simulator",
+    # DI2 (istem 98): dijital ikiz statik kökü (yalıtılmış çerçeve anahtar taşıyamaz) — sondaki `/` ile: `/ikizler` ya da `/api/ikiz/…` DEĞİL.
+    "/ikiz/",
     "/static",
     "/docs",
     "/openapi",

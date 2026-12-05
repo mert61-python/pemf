@@ -93,6 +93,69 @@ def _seans_surus_kipi_yaz(db, sid) -> None:
 
 def _canli_alan_gonder(ileti: dict, alicilar: list) -> None:
     _ws_broadcast_sync(ileti, alicilar=alicilar)
+    _ikiz_alan_kaydet(ileti.get("data"))
+
+
+# ── DI2 (istem 98 · Y436) DİJİTAL İKİZ v2 — geometri / sensör / hedef yayını (`servers/ikiz_yayini.py`) + arşiv ucu ──────────────
+# YALNIZ GÖSTERİM; sürüş / ACİL DURDUR ile ortak kilit YOK. Sağlayıcılar ikiz yayın iş parçacığında koşar (olay döngüsünde DEĞİL).
+#: Son canlı alan haritasının sensör noktası (konumMm, model mT) — ikiz sensör iletisinin `modelMt`'si (aynı nokta ise).
+_ikiz_alan_sensoru: tuple = (None, None)
+
+
+def _ikiz_alan_kaydet(veri) -> None:
+    global _ikiz_alan_sensoru
+    s = veri.get("sensor") if isinstance(veri, dict) and veri.get("durum") == "tamam" else None
+    _ikiz_alan_sensoru = (s.get("konumMm"), s.get("mT")) if isinstance(s, dict) else (None, None)
+
+
+def _ikiz_geometri() -> tuple[dict, str]:
+    """Veri kökündeki alan kalibrasyonu → `ikiz_geometri` gövdesi + değişim kimliği (kalibrasyon kimliği ya da durum kodu)."""
+    from utils.path_utils import get_app_data_directory
+
+    from ai_hub.odak.alan import KALIBRASYON_DIZINI, KALIBRASYON_DOSYASI, KalibrasyonHatasi, kalibrasyon_oku
+
+    zaman = time.time()
+    try:
+        kok = get_app_data_directory()
+        try:
+            K = kalibrasyon_oku(kok)
+        except KalibrasyonHatasi as e:
+            return _ikiz_veri.geometri_verisi(None, e.kod, zaman), e.kod
+        yol = os.path.join(str(kok), KALIBRASYON_DIZINI, KALIBRASYON_DOSYASI)
+        tarih = datetime.fromtimestamp(os.path.getmtime(yol)).date().isoformat()
+        govde = _ikiz_veri.geometri_verisi(K, None, zaman, kaynak_tarihi=tarih)
+        return govde, govde["kalibrasyon"]
+    except Exception:
+        logging.getLogger(__name__).warning("ikiz geometrisi kurulamadı", exc_info=True)
+        return _ikiz_veri.geometri_hatasi(zaman), "hata"
+
+
+def _ikiz_hedef() -> dict:
+    """AI Pro hedefi + sürülen bobinler + aktif seans → `ikiz_hedef` gövdesi (BEYAZ LİSTE — `ikiz_veri.hedef_verisi`)."""
+    from servers import ai_router as _air
+
+    with _air._ai_cache_lock:
+        ai_hedef = {k: _air._ai_organ_cache.get(k) for k in ("localized", "x_mm", "y_mm", "z_mm")}
+    with _live_state_lock:
+        at = dict(_live_state.get("activeTreatment") or {})
+    seans = (
+        {"tur": at.get("mode"), "sureSn": at.get("durationSec"), "gecenSn": at.get("elapsedSec")}
+        if at.get("isActive")
+        else None
+    )
+    return _ikiz_veri.hedef_verisi(
+        bool(_air._ai_loop_active), str(_air._ai_hedef_modeli), ai_hedef, _canli_alan_bobinleri(), seans, time.time()
+    )
+
+
+def _ikiz_sensor_baglami() -> tuple:
+    """Sensörün kabin konumu (Y308 seans konumu; yoksa None) + aynı noktada son canlı alan haritasının model değeri (1 Hz)."""
+    nokta = _canli_alan_sensor_noktasi()
+    konum = (nokta or {}).get("konumMm")
+    if not konum:
+        return None, None
+    akonum, amt = _ikiz_alan_sensoru
+    return konum, (amt if akonum == konum else None)
 
 
 def _canli_alan_sensor_noktasi() -> dict | None:
@@ -122,6 +185,16 @@ _canli_alan = _canli_alan_modulu.CanliAlan(
     sensor_noktasi=_canli_alan_sensor_noktasi,
     surus_kipi=_canli_alan_surus_kipi,
 )
+# DI2 (istem 98): dijital ikiz v2 gövdeleri + yayını
+from servers import ikiz_veri as _ikiz_veri  # noqa: E402
+from servers.ikiz_yayini import IkizYayini  # noqa: E402
+
+
+def _ikiz_gonder(ileti: dict, alicilar: list) -> None:
+    _ws_broadcast_sync(ileti, alicilar=alicilar)
+
+
+_ikiz_yayini = IkizYayini(_ikiz_gonder, _ikiz_geometri, _ikiz_hedef, sensor_baglami=_ikiz_sensor_baglami)
 update_live_stm_status = live_state.update_live_stm_status
 update_live_coil_from_stm = live_state.update_live_coil_from_stm
 update_live_coil_kip = live_state.update_live_coil_kip
@@ -513,6 +586,26 @@ async def _validation_exception_handler(request: Request, exc: RequestValidation
     )
 
 
+def _ikiz_csp(request: Request) -> str:
+    """DI2: `/ikiz/` yanıtlarının içerik güvenlik politikası — kaynaklar isteğin kökeninin `/ikiz/` yoluyla sınırlı (http kaynağı https'i de
+    karşılar — tünel). Host başlığı yoksa hiçbir kaynağa izin yok."""
+    _host = request.headers.get("host", "")
+    _sema = (request.headers.get("x-forwarded-proto") or request.url.scheme or "http").split(",")[0].strip().lower()
+    k = f"{_sema}://{_host}/ikiz/" if _host else "'none'"
+    ata = f"{_sema}://{_host}" if _host else "'none'"
+    return (
+        "default-src 'none'; "
+        f"script-src {k}; "
+        f"style-src {k} 'unsafe-inline'; "
+        f"img-src {k} blob: data:; "
+        f"font-src {k} data:; "
+        f"media-src {k} blob: data:; "
+        f"connect-src {k} blob: data:; "
+        f"worker-src {k} blob:; "
+        f"frame-ancestors {ata}; base-uri 'none'; form-action 'none'"
+    )
+
+
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
     """
@@ -552,7 +645,12 @@ async def add_security_headers(request: Request, call_next):
     # DIŞ sunucuya sızdıramaz (self + Supabase + aynı-origin ws dışına ağ isteği bloklanır). script/
     # style/asset yönergeleri Expo-web'i kırmayacak kadar geniş; object/base/frame-ancestors kilitli.
     _ctype = response.headers.get("content-type", "")
-    if _ctype.startswith("text/html"):
+    if request.url.path.startswith("/ikiz/"):
+        # DI2 (istem 98 · sözleşme v2 §2): dijital ikiz YALITILMIŞ çerçevede (`sandbox="allow-scripts"`, köken "null") — her kaynak
+        # AÇIK kökenle ve yalnız `/ikiz/` altına (yalıtılmış belgede 'self' güvenilmez): ikiz `/api` ve `/ws`'e istek ATAMAZ, satır içi
+        # betik çalışmaz, başka siteye gömülemez.
+        response.headers["Content-Security-Policy"] = _ikiz_csp(request)
+    elif _ctype.startswith("text/html"):
         _host = _h.get("host", "")
         # SAHA 2026-09-08 (masaüstü, WebView2): connect-src'de `blob:`/`data:` YOKTU. Arayüz seçilen
         # görseli/sesi `fetch(blob:…)` / `fetch(data:…)` ile okuyup form-data'ya koyar (AiHub: imageFile
@@ -641,7 +739,10 @@ async def _auth_middleware(request: Request, call_next):
         logging.exception("auth katmani yuklenemedi (FAIL-CLOSED)")
         p = request.url.path
         # LE1: `/api/session/stop` da fail-safe (Ö.4-Y8 · A-25 — kimlik katmanı yüklenemese de seans DURDURULUR).
-        if any(s in p for s in ("emergency_stop", "/api/session/stop", "/health", "/discovery", "/simulator")):
+        # DI2 (istem 98): dijital ikiz statik kökü yalnız ÖNEKLE muaf — alt dize DEĞİL (`/api/ikiz/…` kimlik katmanı çökünce açılmasın).
+        if any(
+            s in p for s in ("emergency_stop", "/api/session/stop", "/health", "/discovery", "/simulator")
+        ) or p.startswith("/ikiz/"):
             return await call_next(request)
         return Response(
             status_code=503,
@@ -2138,6 +2239,8 @@ def _handle_backend_event(event) -> None:
         if _t_alan_degisti:
             if _t_snap.get("alanDogrulanamadi"):
                 _bildir(lambda d: ceviri.t("bildirim.alanDogrulanamadi", dil=d, coil=_t_coil_id), "warning")
+        # DI2 (istem 98): dijital ikiz v2 sensör akışı — yalnız kopya + bayrak (µs; abone yoksa hiçbir şey), kurma / gönderme ikiz iş parçacığında.
+        _ikiz_yayini.telemetri(_t_coil_id, data)
         if not _t_yazildi:
             return
         _coil_last_telemetry[_t_idx] = time.monotonic()
@@ -2466,6 +2569,9 @@ async def websocket_endpoint(websocket: WebSocket):
                 elif msg.get("type") == "alan_abone":
                     # GA (istem 53): canlı alan haritası aboneliği (kart açıkken) — hesap yalnız abone varken koşar.
                     _canli_alan.abone(websocket, bool(msg.get("acik")))
+                elif msg.get("type") == "ikiz_abone":
+                    # DI2 (istem 98): dijital ikiz v2 yayını (geometri / sensör / hedef) — yalnız v2 ikiz `hazir` dedikten sonra.
+                    _ikiz_yayini.abone(websocket, bool(msg.get("acik")))
             except Exception:
                 pass
     except WebSocketDisconnect:
@@ -2477,6 +2583,7 @@ async def websocket_endpoint(websocket: WebSocket):
             except ValueError:
                 pass
         _canli_alan.abone(websocket, False)
+        _ikiz_yayini.abone(websocket, False)
 
 
 # --- REACT NATIVE (EXPO) ENDPOINT'LERİ ---
@@ -8330,6 +8437,49 @@ sim_path = str(packaged_resource_path(_DEMA_DIST))
 if os.path.exists(sim_path):
     # Aynı politika: simülatör de hash'li varlıklı bir SPA, aynı karışık-yapı riskini taşır.
     app.mount("/simulator", OnbellekPolitikaliStatik(directory=sim_path, html=True), name="simulator")
+
+
+# 2b. DI2 (istem 98 · Y436) DİJİTAL İKİZ — ölçüm arşivi (kimlikli) + öğrencinin çevrimdışı derlemesi '/ikiz' (APP katmanı `ikiz/dist`)
+@app.get("/api/ikiz/arsiv")
+def ikiz_arsivi(request: Request):
+    """`pemf.ikiz.arsiv` gövdesi — ürünle gelen sabit ölçüm arşivi (`ai_hub/odak/veri/ikiz_arsivi.json`; canlı değil). Kimlik ister (muaf
+    DEĞİL); ETag ile koşullu istek 304."""
+    govde, etag = _ikiz_veri.arsiv()
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers={"ETag": etag})
+    return Response(content=govde, media_type="application/json", headers={"ETag": etag, "Cache-Control": "no-cache"})
+
+
+class IkizStatik(OnbellekPolitikaliStatik):
+    """İkiz statik kökü: yalıtılmış çerçeve (köken "null") kendi dosyalarını CORS kipinde ister → YALNIZ bu kökte `Access-Control-Allow-Origin:
+    *` (kimlik / çerez taşımaz; API yanıtlarına sızmaz). İçerik güvenlik politikası `add_security_headers`'ta (`_ikiz_csp`)."""
+
+    async def get_response(self, path, scope):  # type: ignore[override]
+        yanit = await super().get_response(path, scope)
+        yanit.headers["Access-Control-Allow-Origin"] = "*"
+        return yanit
+
+
+def _ikiz_kokunu_bagla(uygulama, adaylar) -> str | None:
+    """`index.html`'i olan ilk adayı '/ikiz'e bağlar — '/' (arayüz) bağlamasından ÖNCE (sonrası hiç eşleşmez). Paket yoksa None: Simülasyon
+    sekmesi DEMA'yı açar (`GET /ikiz/ikiz-paketi.json` 404)."""
+    from starlette.routing import Mount
+
+    yol = next((str(p) for p in adaylar if os.path.isfile(os.path.join(str(p), "index.html"))), None)
+    if yol is None:
+        return None
+    rotalar = uygulama.router.routes
+    sira = next((i for i, r in enumerate(rotalar) if isinstance(r, Mount) and r.path == ""), len(rotalar))
+    rotalar.insert(sira, Mount("/ikiz", app=IkizStatik(directory=yol, html=True), name="ikiz"))
+    return yol
+
+
+from utils.paket_yollari import IKIZ_DIST as _IKIZ_DIST  # noqa: E402
+
+# Paket: `_internal/ikiz/dist` · kaynaktan koşu: `apps/ikiz/dist` (öğrencinin derlemesi — depoda yok, bkz. apps/ikiz/README.md).
+ikiz_path = _ikiz_kokunu_bagla(
+    app, [packaged_resource_path(_IKIZ_DIST), packaged_resource_path("apps", "ikiz", "dist")]
+)
 
 # 1. Ana React Arayüzünü host etme (frontend/dist)
 frontend_candidates = [
