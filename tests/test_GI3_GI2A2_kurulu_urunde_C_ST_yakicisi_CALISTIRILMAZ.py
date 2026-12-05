@@ -41,7 +41,14 @@ def dunya(monkeypatch, tmp_path):
         return subprocess.CompletedProcess(argv, 1, "", "sahte: yakıcı çalıştırılmadı")
 
     monkeypatch.setattr(sy.subprocess, "run", _run)
-    return {"tmp": tmp_path, "st": st_kok, "pf": pf_kok, "which": which, "calisan": calisan, "mp": monkeypatch}
+    return {
+        "tmp": tmp_path,
+        "st": st_kok,
+        "program_files": pf_kok,
+        "which": which,
+        "calisan": calisan,
+        "mp": monkeypatch,
+    }
 
 
 def _kurulu(d, paket: str = "yok") -> Path:
@@ -96,17 +103,19 @@ def test_GI2A2_kurulu_urunde_C_ST_altina_birakilan_yakici_CALISTIRILMAZ(dunya, p
     assert dunya["calisan"] == []
     yol, aciklama = sy.yakici_bul()
     assert yol is None
-    assert str(dunya["st"]) not in aciklama and str(dunya["pf"]) in aciklama, aciklama  # aranan kökler DOĞRU söylenir
+    assert str(dunya["st"]) not in aciklama and str(dunya["program_files"]) in aciklama, (
+        aciklama
+    )  # aranan kökler DOĞRU söylenir
 
 
 def test_GI2A2_KARSIT_kurulu_urunde_ProgramFiles_CubeProgrammer_KULLANILIR_C_ST_ATLANIR(dunya):
     """Y347 geçici yolu: st.com'dan kurulan CubeProgrammer (yönetici kökü) kullanılır — `C:\\ST`'deki ikili ondan ÖNCE sıralansa da seçilmez."""
     _kurulu(dunya)
     ekilen = _ek(dunya["st"], "x", "bin")
-    kurulu = _ek(dunya["pf"], "STM32Cube", "STM32CubeProgrammer", "bin")
+    kurulu = _ek(dunya["program_files"], "STM32Cube", "STM32CubeProgrammer", "bin")
 
     yol, aciklama = sy.yakici_bul()
-    assert yol == kurulu and str(dunya["pf"]) in aciklama, (yol, aciklama)
+    assert yol == kurulu and str(dunya["program_files"]) in aciklama, (yol, aciklama)
     sy.yakma_akisi(
         _ikili(dunya["tmp"]), guvenlik_kontrolu=lambda: (True, "sahte: seans yok"), yedek_dizin=dunya["tmp"] / "y"
     )
@@ -127,7 +136,7 @@ def test_GI2A2_KARSIT_kaynaktan_kosuda_C_ST_AYNEN_aranir(dunya):
     """Kaynak / tezgâh koşusu (donmuş değil, CubeIDE `C:\\ST`): bugünkü sıra AYNEN — paket yok, `C:\\ST` ilk kök."""
     dunya["mp"].delattr(sys, "frozen", raising=False)
     ekilen = _ek(dunya["st"], "STM32CubeIDE", "bin")
-    _ek(dunya["pf"], "STM32CubeProgrammer", "bin")
+    _ek(dunya["program_files"], "STM32CubeProgrammer", "bin")
     yol, aciklama = sy.yakici_bul()
     assert yol == ekilen and str(dunya["st"]) in aciklama
     dunya["mp"].setattr(sy, "CLI_ARAMA", (dunya["tmp"] / "hic",))
