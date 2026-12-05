@@ -178,7 +178,8 @@ def test_KRITIK_tam_ve_hizli_adim_AYRIMI():
     assert kip_i < _backend().index(tam) < _backend().index(hizli)
     assert tam["if"] == "runner.os == 'Windows' && env.CI_KIP == 'tam'"
     assert hizli["if"] == "runner.os == 'Windows' && env.CI_KIP == 'hizli'"
-    assert "--cov-fail-under" not in tam["run"] and "--cov " in tam["run"]
+    # Y439 (istem 77 YC1c): tam kipte de pytest adımı kapsam yüzünden düşmez — toplamı kapsam kilidi karşılaştırır
+    assert "--cov-fail-under=0" in tam["run"] and "--cov " in tam["run"]
     assert (
         "@ci_kume.txt" in hizli["run"]
         and "--cov-fail-under=0" in hizli["run"]
@@ -188,9 +189,9 @@ def test_KRITIK_tam_ve_hizli_adim_AYRIMI():
     disari = [
         s.get("name")
         for s in _backend()
-        if "--cov-fail-under" in str(s.get("run", "")) and s.get("name") != hizli["name"]
+        if "--cov-fail-under" in str(s.get("run", "")) and s.get("name") not in (hizli["name"], tam["name"])
     ]
-    assert not disari, f"fail_under hızlı adım DIŞINDA eziliyor: {disari}"
+    assert not disari, f"fail_under iki pytest adımı DIŞINDA eziliyor: {disari}"
 
 
 def test_KRITIK_fark_kapsami_IKI_kipte_paket_toplami_YALNIZ_tamda():

@@ -124,12 +124,14 @@ def test_KRITIK_her_is_akisinda_FARK_KAPSAMI_adimi_ve_TAM_gecmis():
 
 
 def test_KRITIK_karsilastir_TABAN_ALTI_kirmizi_yuz_tabanda_yuvarlama_PAYI_YOK():
+    # Y439: karşılaştırma kapsanmayan SATIR sayısıyla — %100 tabanda izin 0 (yuvarlama payı yok); tolerans 0 = eski katı kural
     t = {"sunucu": {"satir": 100.0}, "ai_hub": {"satir": 61.37}}
-    assert ktk.karsilastir({"sunucu": 100.0, "ai_hub": 61.37}, t) == []
-    assert ktk.karsilastir({"sunucu": 100.0, "ai_hub": 61.374}, t) == []
-    assert ktk.karsilastir({"sunucu": 99.996, "ai_hub": 70.0}, t)[0].startswith("sunucu:")
-    s = ktk.karsilastir({"sunucu": 100.0, "ai_hub": 61.36}, t)
-    assert len(s) == 1 and "ai_hub" in s[0] and "DÜŞÜRÜLMEZ" in s[0]
+    o = ktk.Olcum
+    assert ktk.karsilastir({"sunucu": o(100.0, 30000, 0), "ai_hub": o(61.37, 10000, 3863)}, t, 0) == ([], [])
+    k, _ = ktk.karsilastir({"sunucu": o(99.997, 30000, 1), "ai_hub": o(70.0, 10000, 3000)}, t, 0)
+    assert len(k) == 1 and k[0].startswith("sunucu:")
+    k, _ = ktk.karsilastir({"sunucu": o(100.0, 30000, 0), "ai_hub": o(61.36, 10000, 3864)}, t, 0)
+    assert len(k) == 1 and "ai_hub" in k[0] and "DÜŞÜRÜLMEZ" in k[0]
 
 
 _OLCUM_BETIGI = """
@@ -191,14 +193,14 @@ def test_KRITIK_olc_GERCEK_veride_sunucu_ve_ai_hub_AYRI_taban_alti_KIRMIZI(tmp_p
     ayar = _kapsam_verisi(tmp_path, kos_b=False)
     monkeypatch.chdir(tmp_path)
     olcum = ktk.olc(tmp_path / ".coverage", tmp_path / "c.json", ayar)
-    assert olcum["sunucu"] == 100.0, "ai_hub sunucu toplamına karıştı"
-    assert 0 < olcum["ai_hub"] < 100.0
+    assert olcum["sunucu"].yuzde == 100.0 and olcum["sunucu"].eksik == 0, "ai_hub sunucu toplamına karıştı"
+    assert 0 < olcum["ai_hub"].yuzde < 100.0 and olcum["ai_hub"].satirlar == ("ai_hub/b.py:4",)
     dosyalar = {Path(k).as_posix() for k in json.loads((tmp_path / "c.json").read_text(encoding="utf-8"))["files"]}
     assert {"ai_hub/__init__.py", "ai_hub/b.py", "paket/__init__.py", "paket/a.py"} <= dosyalar, (
         f"birleşik raporda yol TEK anlamlı değil / ai_hub yok: {dosyalar}"
     )
     taban = {"sunucu": {"satir": 100.0}, "ai_hub": {"satir": 100.0}}
-    assert ktk.karsilastir(olcum, taban), "taban altı ai_hub YEŞİL geçti"
+    assert ktk.karsilastir(olcum, taban, 0)[0], "taban altı ai_hub YEŞİL geçti"
 
 
 def test_main_kor_ve_kirmizi_ve_yesil(tmp_path, monkeypatch, capsys):
@@ -206,11 +208,15 @@ def test_main_kor_ve_kirmizi_ve_yesil(tmp_path, monkeypatch, capsys):
     assert ktk.main(["--veri", str(tmp_path / "yok")]) == 2
     (tmp_path / "bozuk").write_bytes(b"bozuk")
     assert ktk.main(["--veri", str(tmp_path / "bozuk")]) == 2
-    monkeypatch.setattr(ktk, "olc", lambda v, x: {"sunucu": 100.0, "ai_hub": 50.0})
+    monkeypatch.setattr(
+        ktk, "olc", lambda v, x: {"sunucu": ktk.Olcum(100.0, 1000, 0), "ai_hub": ktk.Olcum(50.0, 1000, 500)}
+    )
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     t = tmp_path / "t.json"
-    t.write_text(json.dumps({"paketler": {"sunucu": {"satir": 100}, "ai_hub": {"satir": 60}}}), encoding="utf-8")
+    tol = {ktk.TOLERANS_ANAHTARI: {"kapsanmayan_satir": 10}}
+    t.write_text(json.dumps({"paketler": {"sunucu": {"satir": 100}, "ai_hub": {"satir": 60}}, **tol}), encoding="utf-8")
     assert ktk.main(["--veri", str(tmp_path / "bozuk"), "--taban", str(t)]) == 1
-    t.write_text(json.dumps({"paketler": {"sunucu": {"satir": 100}, "ai_hub": {"satir": 50}}}), encoding="utf-8")
+    t.write_text(json.dumps({"paketler": {"sunucu": {"satir": 100}, "ai_hub": {"satir": 50}}, **tol}), encoding="utf-8")
     assert ktk.main(["--veri", str(tmp_path / "bozuk"), "--taban", str(t)]) == 0
     assert "tamam" in capsys.readouterr().out
 

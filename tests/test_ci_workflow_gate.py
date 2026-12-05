@@ -572,25 +572,29 @@ def test_KRITIK_Windows_ratchet_adimi_KAPSAMI_OLCER():
     assert re.search(r"(^|\s)--cov(\s|=|$)", komut), f"Windows ratchet adımı kapsamı ÖLÇMÜYOR: {komut}"
     assert "--cov-report" in komut, f"Windows ratchet adımında --cov-report yok: {komut}"
     # 4-A inc. 4A-2.8: komut satırı `--cov-fail-under` pyproject eşiğini EZER, `--cov-config` başka ayar dosyasına yönlendirir.
-    # CT2 c (Y326 katman 6) TEK istisna: tests.yml backend HIZLI küme adımı — alt kümede paket toplamı anlamsız, `=0` YALNIZ orada,
-    # YALNIZ hızlı kipte; tam kipte (production-hardening push + gece) fail_under AYNEN uygulanır (test_CT2c_ci_hizli_kume_KIP.py).
+    # CT2 c (Y326 katman 6) + Y439 (istem 77 YC1c) İKİ istisna: tests.yml backend'in iki pytest adımı (hızlı küme + tam süit) `=0` —
+    # pytest adımı kapsam yüzünden düşmez; paket toplamını "Kapsam kilidi" adımı (scripts/kapsam_tabani_kapisi.py, taban + ≤ 10 satır
+    # tolerans) karşılaştırır (tests/test_YC1c_Y439_kapsam_TOLERANSI.py). Başka hiçbir adım / değer ezemez.
     istisna = 0
     for dosya in _is_akislari():
         for is_adi, is_ in (_yukle(dosya).get("jobs") or {}).items():
             for a in is_.get("steps") or []:
                 ez = re.findall(r"--cov-(?:fail-under|config)\b\S*", str(a.get("run", "")))
-                if (
-                    ez == ["--cov-fail-under=0"]
-                    and (dosya, is_adi, _adim_adi(a)) == _HIZLI_ADIM
-                    and str(a.get("if", "")).endswith("&& env.CI_KIP == 'hizli'")
-                ):
+                if ez == ["--cov-fail-under=0"] and (dosya, is_adi, _adim_adi(a)) in _CIFT_ADIM:
+                    kip = "hizli" if (dosya, is_adi, _adim_adi(a)) == _HIZLI_ADIM else "tam"
+                    assert str(a.get("if", "")).endswith(f"&& env.CI_KIP == '{kip}'"), _adim_adi(a)
                     istisna += 1
                     continue
                 assert not ez, f"{dosya}/{_adim_adi(a)}: {ez} — pyproject fail_under eşiğini EZER (sahip kararı #20)"
-    assert istisna <= 1
+    assert istisna <= 2
+    kilit = [a for a in adimlar if _adim_adi(a) == "Kapsam kilidi (taban + fark kapsamı)"]
+    assert len(kilit) == 1 and "kapsam_tabani_kapisi.py --json coverage.json;" in str(kilit[0].get("run", "")), (
+        "fail_under ezildi ama paket toplamını karşılaştıran kapsam kilidi yok (Y439)"
+    )
 
 
 _HIZLI_ADIM = ("tests.yml", "backend", "Hızlı küme testleri (değişen alanlar — paket toplamı ölçülmez)")
+_CIFT_ADIM = (_HIZLI_ADIM, ("tests.yml", "backend", "Kritik-yol testleri + kapsam ratcheti"))
 
 
 def _fail_under() -> float:

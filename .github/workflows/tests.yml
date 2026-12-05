@@ -270,6 +270,11 @@ jobs:
       # ikinci-hesap benzetimleri ölçülemedi (24 kırmızı + 3 hata, kapsam %99,98). Süit, ürünün ve geliştiricinin koştuğu gibi
       # UAC-SÜZGEÇLİ belirteçle koşar (scripts/ci_kisitli_belirtec.py: Administrators yalnız-ret, bütünlük orta). `shell: bash`:
       # pwsh 7 açılışta PSModulePath'e kendi yollarını ekleyip alt powershell.exe 5.1'e sızdırıyordu → Get-Acl yüklenemiyordu (5).
+      # ⚠️ Y439 (sahip 05-12 "Değişende %100, toplamda tolerans"; istem 77 YC1c): pytest adımı kapsam yüzünden DÜŞMEZ — iki kipte
+      # `--cov-fail-under=0` (pyproject fail_under tabanın AYNASI). Paket toplamını aşağıdaki "Kapsam kilidi" karşılaştırır: tabana göre
+      # kapsanmayan satır artışı ≤ 10 (tests/kapsam_tabani.json → python_tolerans) GEÇER + UYARI (iş özetinde satırlar), fazlası KIRMIZI;
+      # değişen satırlar (fark kapsamı) %100 AYNEN. Önceki hâl: 1ee58ff1'de sıraya bağlı 2 satır (%99,99) pytest adımını düşürdü, kilit
+      # adımı hiç koşmadı, satırlar yazılmadı. Kapı: tests/test_YC1c_Y439_kapsam_TOLERANSI.py
       - name: Kritik-yol testleri + kapsam ratcheti
         if: runner.os == 'Windows' && env.CI_KIP == 'tam'
         shell: bash
@@ -280,11 +285,11 @@ jobs:
           # CT1 b (istem 66): model paketi TAM → eser / ağırlık yokluğu ATLAMA değil KIRMIZI (Y sınıfı yayın makinesi eserleri
           # `capraz.atla(…, yalniz_yayin=True)` ile gerekçeli atlar — tests/ci_atlanan_defteri.json). Kapı: test_CT1b_ci_modelleri_COK_PARCALI.py
           PEMF_CAPRAZ_KAYNAK_ZORUNLU: "1"
-        run: python scripts/ci_kisitli_belirtec.py pytest tests -n auto --dist loadgroup -v -rfEs --no-header --cov --cov-report=term --junitxml=pytest-junit.xml
+        run: python scripts/ci_kisitli_belirtec.py pytest tests -n auto --dist loadgroup -v -rfEs --no-header --cov --cov-report=term --cov-fail-under=0 --junitxml=pytest-junit.xml
 
       # CT2 c (Y326 katman 6): HIZLI küme — değişen test dosyaları + değişen dosyaların adını anan testler + sabit CI / i18n kapıları
-      # (scripts/ci_hizli_kume.py; pytest `@dosya` argüman okuması). Alt kümede PAKET TOPLAMI anlamsız → `--cov-fail-under=0` YALNIZ
-      # bu adımda (pyproject fail_under = 100 tam kipte AYNEN uygulanır: production-hardening push'u + gece); dalın değiştirdiği her
+      # (scripts/ci_hizli_kume.py; pytest `@dosya` argüman okuması). Alt kümede PAKET TOPLAMI anlamsız → `--cov-fail-under=0` (Y439'dan beri
+      # tam kipte de; tam kipte toplamı kapsam kilidi tabanla karşılaştırır: production-hardening push'u + gece); dalın değiştirdiği her
       # satırın testle koşması (fark kapsamı %100) aşağıdaki kapsam kilidinde BU kipte de zorunlu. Kapı: test_CT2c_ci_hizli_kume_KIP.py
       - name: Hızlı küme testleri (değişen alanlar — paket toplamı ölçülmez)
         if: runner.os == 'Windows' && env.CI_KIP == 'hizli'
@@ -332,7 +337,7 @@ jobs:
         run: python scripts/ci_atlanan_kapisi.py pytest-junit.xml --kismi
 
       # CT1 f / g (istem 66 · Y311 / Y325 / Y326): KAPSAM KİLİDİ — (1) Python paketleri tabanın ALTINA inemez (sunucu %100 +
-      # ai_hub tabanı, tests/kapsam_tabani.json; pyproject fail_under yalnız sunucuyu görür) · (2) dalın değiştirdiği ölçülen her
+      # ai_hub tabanı, tests/kapsam_tabani.json; Y439: kapsanmayan satır artışı ≤ python_tolerans → GEÇER + UYARI) · (2) dalın değiştirdiği ölçülen her
       # satır (sunucu + ai_hub) testle koşmuş olmalı — fark kapsamı %100 (taban: dalga-2, yoksa production-hardening).
       # Kapı: tests/test_CT1f_kapsam_tabani_KILIDI.py
       - name: Kapsam kilidi (taban + fark kapsamı)

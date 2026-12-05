@@ -25,8 +25,10 @@ Ayrıntı, örnek dönüşümler ve sık hatalar: **`i18n/KURALLAR.md`**.
    yalnız yarış / platform kolu, kanıtlanmış ulaşılamaz kol — kodda gerekçeli etiketle (`# pragma: no cover — <neden>`,
    `/* istanbul ignore next — <neden> */`, `// LCOV_EXCL_LINE — <neden>`). "Test yazmak zor" istisna DEĞİL.
 4. **Paket toplamı tabanın altına inemez:** taban `tests/kapsam_tabani.json` (insan okur tablo: `DENETIM\KAPSAM-TABANI.md`); CI
-   eşikleri oradan okunur (pytest `fail_under` + `scripts/kapsam_tabani_kapisi.py`, jest / vitest yapılandırması, cargo
-   `--fail-under-lines`). Taban YALNIZ yukarı gider; düşüş test eklenerek kapatılır, eşik DÜŞÜRÜLMEZ.
+   eşikleri oradan okunur (`scripts/kapsam_tabani_kapisi.py` — pyproject `fail_under` onun aynası, jest / vitest yapılandırması, cargo
+   `--fail-under-lines`). Taban YALNIZ yukarı gider; düşüş test eklenerek kapatılır, eşik DÜŞÜRÜLMEZ. Y439: Python paket TOPLAMINDA
+   tabana göre ≤ 10 kapsanmayan satır artışı (`python_tolerans` — sıraya / ortama bağlı ölçüm gürültüsü) GEÇER + UYARI (iş özetinde
+   satırlar; düzeltilir), fazlası KIRMIZI; CI pytest adımı kapsam yüzünden düşmez. DEĞİŞEN satırlarda tolerans YOK (madde 1).
 5. **Ölçü için test silinmez, etiket yayılmaz;** ölü kod silinirse testleri de temizlenir.
 6. **Atlama da sessiz değil:** CI'da atlanan her test `tests/ci_atlanan_defteri.json`'da gerekçeli (yalnız Y = yalnız yayın makinesi
    eseri, P = platform / ortam). Eksik model / test girdisi CI model paketine girer (`scripts/ci_modelleri.py`), deftere GİRMEZ.
