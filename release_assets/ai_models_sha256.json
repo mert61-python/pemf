@@ -257,20 +257,20 @@
       "sha256": "b20671e554199783119c343b82d8451e3dde0902688d97b08fd821961a52a2f5"
     },
     "ai_hub/odak/veri/model_FANTOM_tek.onnx": {
-      "bayt": 2600242,
-      "sha256": "88dc84692f8d4d51099fa628a7e704ea432775d6b5f11bbacaf16a46c9467647"
+      "bayt": 3956546,
+      "sha256": "5235b8ff5e98282e470531f48379da8f482e1a1ddcc88db2bc57b3000ce7b0bc"
     },
     "ai_hub/odak/veri/model_FANTOM_tek_107Hz.onnx": {
-      "bayt": 2589582,
-      "sha256": "e60959e47120d67fe16fdb26ad6cd1081dbac29f93a8d89ae60b230e7d934b80"
+      "bayt": 3921302,
+      "sha256": "d2b257940ece59ca0676a64d6c8a6dd981747e21db2f374389d36d35b80e9e7d"
     },
     "ai_hub/odak/veri/model_FANTOM_tek_147Hz.onnx": {
-      "bayt": 2339332,
-      "sha256": "75d6b1620d498e63a8a51df55217f6de7638203e76ebe36d96f4e56077b826da"
+      "bayt": 3456266,
+      "sha256": "a2e9a30971c184a78b829f3b11dd7a4573aea1e276fc1e80c08f8914105982e3"
     },
     "ai_hub/odak/veri/model_FANTOM_tek_76Hz.onnx": {
-      "bayt": 2599852,
-      "sha256": "90c9af1a91075692dfd02e698cf67a6f45a647f238de08e8b240312ed89bebc5"
+      "bayt": 3954566,
+      "sha256": "192b57a663109d3f2c99d366f34a7ecb5581dc31178ec3130f5049cc7f018b02"
     },
     "ai_hub/odak/veri/model_KEDI_ORGAN.onnx": {
       "bayt": 2636280,

@@ -7,7 +7,8 @@ SÖZLEŞME:
     tek yönlü TY1) eğitildiği sabit yükseklikte (taban + 15 mm) — BİREBİR eskisi.
   - `kip_girdisi("FANTOM")` hedefin ölçüm çerçevesi yüksekliğini `tumor_y` olarak verir.
   - Çevre ızgarası gerçek fantom ölçüsüyle (`numune.json`).
-  - Dört frekansın çift yönlü FANTOM modeli yükseklik öznitelikli + 5a248f7d kalibrasyon kimliği; tek yönlü modeller DEĞİŞMEDİ.
+  - Dört frekansın çift yönlü FANTOM modeli yükseklik öznitelikli + 5a248f7d kalibrasyon kimliği (tek yönlü FANTOM modelleri TY2c'de aynı
+    geometriyle yeniden eğitildi — `test_TY2c_tek_yonlu_FANTOM_GERCEK_fantom.py`).
 ÖLÇÜ (DENETIM\\odak\\fk1_model\\fk1_degerlendir.py, gerçek fantom test kümesi 600 konum, 100 Hz): ODM modeli doz hatası medyanı %6,8 /
 sürme engeli %32,8 (üst yüz bandı 20–30 mm: %9,5 / %45,4) → FK1 %3,7 / %12,7 (%4,1 / %13,7); 76 / 107 / 147 Hz aynı yönde.
 Test kendi sayılarını taşır (mutasyon hedefinden OKUMAZ).
@@ -109,7 +110,7 @@ def test_KRITIK_FK1_numune_FANTOM_GERCEK_olculer():
 
 
 @pytest.mark.parametrize("f", FREKANSLAR)
-def test_KRITIK_FK1_FANTOM_modelleri_YUKSEKLIK_oznitelikli_tek_yonlu_DEGISMEDI(f):
+def test_KRITIK_FK1_FANTOM_cift_yonlu_modelleri_YUKSEKLIK_oznitelikli(f):
     from ai_hub.odak.alan import VERI_DIZINI
     from ai_hub.odak.model import model_koku
 
@@ -118,9 +119,6 @@ def test_KRITIK_FK1_FANTOM_modelleri_YUKSEKLIK_oznitelikli_tek_yonlu_DEGISMEDI(f
     assert meta["ozellik_ad"][:3] == ["tumor_x", "tumor_y", "tumor_z"] and meta["ozellik_ad"][-1] == "doz_mT", meta
     assert meta["kalibrasyon_kimligi"].split("@")[0] == KIMLIK and meta["n_egitim"] >= 15000, meta
     assert "fk1_model" in meta["kaynak"], meta["kaynak"]
-    with open(os.path.join(VERI_DIZINI, f"{model_koku('FANTOM', f, tek=True)}.json"), encoding="utf-8") as fh:
-        tek = json.load(fh)
-    assert "tumor_y" not in tek["ozellik_ad"] and tek["kip_maskesi"] == 0x7F
 
 
 @pytest.mark.parametrize("f", FREKANSLAR)

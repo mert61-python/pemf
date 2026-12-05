@@ -4,6 +4,7 @@
  "kip_maskesi": 127,
  "ozellik_ad": [
   "tumor_x",
+  "tumor_y",
   "tumor_z",
   "fantom_x",
   "fantom_z",
@@ -13,11 +14,11 @@
  ],
  "yerel_alan": "M (3×7, CST ekseni, kalibrasyonlu) + M / doz",
  "cikti": "doz başına genlik a / D (işaret − = yarım periyot)",
- "sinir": 12.050758691965388,
- "n_egitim": 19913,
+ "sinir": 14.60395611295788,
+ "n_egitim": 29700,
  "kalibrasyon_kimligi": "e6b815a94577cfd7@107Hz",
  "f16": true,
  "frek_hz": 107.0,
- "onnx_sklearn_esit_oran": 1.0,
- "kaynak": "DENETIM/odak/tek_yonlu/ty1/ty_model.py · TY1 (istem 85) · KNN k=1 + yerel alan · TEK YÖNLÜ (0x7F) · TY2 üst veri: ürün tek yönlü kimliği (TY1 kimlik_ty 1f5ab3d5ade2b690)"
+ "onnx_sklearn_esit_oran": 0.9989914271306102,
+ "kaynak": "DENETIM/odak/tek_yonlu/ty2c/ty2c_kos.py · TY2c (istem 85, Y421) · FK1 gerçek fantom (128,3×73,4×30, tümör yüksekliği 10–32 mm öznitelik) · KNN k=1 + yerel alan · TEK YÖNLÜ (0x7F) · ürün tek yönlü kimliği (TY1 hattı kimlik_ty 1f5ab3d5ade2b690)"
 }
