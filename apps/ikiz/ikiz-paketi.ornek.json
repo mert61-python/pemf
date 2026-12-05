@@ -1,0 +1,12 @@
+{
+ "surum": "v2.0.0",
+ "kaynakDepo": "https://github.com/<sahip>/pemf-dijital-ikiz",
+ "kaynakCommit": "<40 haneli commit>",
+ "tarih": "2026-12-31",
+ "lisanslar": ["three (MIT)"],
+ "dosyalar": {
+  "index.html": "<sha256>",
+  "assets/index-XXXXXXXX.js": "<sha256>",
+  "PEMF_Kabin_Govde.glb": "<sha256>"
+ }
+}

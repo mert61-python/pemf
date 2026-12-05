@@ -128,6 +128,9 @@ APP_ROOTS = [
     # `paket_sozlesmesi.ILERI_KORUMALI_PAKET`e kapida baglanir. Kapi: tests/test_C0_APP_ROOTS_ILERI_KOK_Y1.py
     'PEMF_Backend/_internal/pemf_ai',
     'PEMF_Backend/_internal/frontend',
+    # DI2 (istem 98 · Y436): dijital ikiz (ogrencinin cevrimdisi derlemesi, '/ikiz') APP katmaninda — DEPS'e duserse her ikiz surumu
+    # sahada ~1,4 GB indirtirdi. Pakette yoksa (ikiz kabul edilmeden once) baslatici koku atlar (pemf_ai ileri koku deseni).
+    'PEMF_Backend/_internal/ikiz',
     # ⚠️ SURUM DOSYASI APP KATMANINDA OLMALI (2026-08-09 denetimi, Tier 3 tatbikati bulundu).
     # `_internal/VERSION` app kokleri arasinda DEGILDI → deps'e dusuyordu. Sonuc: siradan bir
     # yayin (yalniz app katmani, ~71 MB) surum dosyasini TAZELEMIYORDU. Launcher'in

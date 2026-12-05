@@ -13,6 +13,9 @@ __pycache__/
 # dört uygulamanın çıktı adı ve C ağacında `dist` adlı KAYNAK klasörü yok. Kapı: tests/test_C0_gitignore_HEDEF_AGACI_yutmaz.py
 /build/
 dist/
+# DI2 (istem 98): `apps/ikiz/dist/` derleme ÇIKTISI DEĞİL — öğrenciden TESLİM ALINAN, kabul edilmiş ikiz derlemesi (sürümlü, incelenir;
+# `apps/ikiz/README.md`). Yutulursa commit'lenemez ve yerelde izlenmeyen dosya olarak pakete girer. Kapı: test_DI2_ikiz_paketi_ve_APP_katmani.py
+!apps/ikiz/dist/
 *.egg-info/
 .eggs/
 eggs/

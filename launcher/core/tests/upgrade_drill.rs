@@ -60,6 +60,8 @@ const APP_ROOTS: &[&str] = &[
     // C0 · Y1 uyum yayını ileri kökü (PLAN-C §b 5b) — bkz. `ileri_kok_Y2den_GERI_ALINAN_kurulumda_bayat_pemf_ai_TEMIZLENIR`.
     "PEMF_Backend/_internal/pemf_ai",
     "PEMF_Backend/_internal/frontend",
+    // DI2 (istem 98): dijital ikiz '/ikiz' (APP katmanı; pakette yoksa başlatıcı atlar).
+    "PEMF_Backend/_internal/ikiz",
     "PEMF_Backend/_internal/VERSION",
     "PEMF_Backend/_internal/data/cloud_mqtt_provision.json",
     "PEMF_Backend/_internal/deploy",

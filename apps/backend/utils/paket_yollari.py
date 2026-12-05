@@ -25,6 +25,9 @@ ILERI_KORUMALI_PAKET = "pemf_ai"
 FRONTEND_DIST = "frontend/dist"
 # DEMA simülatörü (FastAPI '/simulator'). DEPS katmanı — değişirse sahada ~1,49 GB yeniden iner (PLAN-C §b-11; yalnız Y3 deps yayınında).
 DEMA_DIST = "dema-terapi-simülatörü/dist"
+# DI2 (istem 98 · Y436): dijital ikiz — öğrencinin çevrimdışı derlemesi (FastAPI '/ikiz'). APP katmanı (`make_base_zip.APP_ROOTS`
+# `_internal/ikiz`): DEMA'nın DEPS yolu DEĞİŞMEZ. Kaynak `apps/ikiz/dist` varsa ve `ikiz-paketi.json` tutarsa gömülür; yoksa pakette yok.
+IKIZ_DIST = "ikiz/dist"
 # Model bütünlük manifesti (D3.48) — korumalı paketin dizininde (APP katmanı).
 MODEL_MANIFESTI = KORUMALI_PAKET + "/ai_models_sha256.json"
 # Gömülü / çekirdek model ağacı (`release_assets/ai_models/**`).
