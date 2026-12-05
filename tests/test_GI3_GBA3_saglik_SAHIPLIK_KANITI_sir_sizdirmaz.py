@@ -72,3 +72,28 @@ def test_GBA3_kanit_YALNIZ_sir_meydan_okuma_ve_loopback_varken(monkeypatch, duru
     assert govde.get("launcherProof") is None, f"{durum}: kanıt üretildi"
     assert SIR not in ham
     assert govde.get("status") == "online" and govde.get("service") == "PEMF-Vet"  # karşıt: sağlık AYNEN
+
+
+@pytest.mark.parametrize("sunucu", [None, (), ("127.0.0.1",), ("127.0.0.1", "8123"), ("127.0.0.1", None)])
+def test_GBA3_dinlenen_PORT_bilinmezse_kanit_YOK_fail_closed(monkeypatch, sunucu):
+    """GI3 (Y242 — test yazılabilen satıra pragma YASAK): ASGI `scope["server"]` yoksa / portu tamsayı değilse (unix soketi,
+    eksik sunucu bilgisi) kanıt ÜRETİLMEZ — port bağı olmadan HMAC aktarmaya açık olurdu. Karşıt: aynı istek portla kanıt alır."""
+    from servers import system_router
+    from starlette.requests import Request
+
+    monkeypatch.setenv("PEMF_SAHIPLIK_SIRRI", SIR)
+
+    def _istek(srv):
+        kapsam = {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/health",
+            "headers": [],
+            "query_string": f"launcherChallenge={MEYDAN}".encode(),
+        }
+        if srv is not None:
+            kapsam["server"] = srv
+        return Request(kapsam)
+
+    assert system_router._sahiplik_kaniti(_istek(sunucu), True) is None
+    assert system_router._sahiplik_kaniti(_istek(("127.0.0.1", 8123)), True) == _beklenen()

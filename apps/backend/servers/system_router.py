@@ -194,7 +194,7 @@ def _sahiplik_kaniti(request: Request, loopback_only: bool) -> Optional[str]:
         return None
     sunucu = request.scope.get("server") or ()
     port = sunucu[1] if len(sunucu) > 1 else None
-    if not isinstance(port, int):  # pragma: no cover — uvicorn / TestClient soket portunu HEP verir (unix soketi yok)
+    if not isinstance(port, int):  # soket portu yoksa (unix soketi / ASGI `server` alanı boş) kanıt YOK — fail-closed
         return None
     return hmac.new(sir.encode("utf-8"), f"{meydan}:{port}".encode("utf-8"), hashlib.sha256).hexdigest()
 
