@@ -114,14 +114,19 @@ class TreatmentHistoryDB(
     # kapat) düşer — yavaş ama doğru. 24 × ~2 MB sayfa önbelleği ≈ 48 MB tavan.
     MAX_POOLED_CONNECTIONS = 24
 
-    def __init__(self, app_data_dir):
+    def __init__(self, app_data_dir, salt_okuma: bool = False):
         """
         Veritabanı bağlantısını başlat
 
         Args:
             app_data_dir: Uygulama veri dizini (Path). Veritabanı dosyası bu dizinde oluşturulur.
+            salt_okuma: GI3 GB-C2 — AYRI süreçte yalnız okuyan araç (destek paketi CLI'ı) için. Açılış kurtarması / göç / şema
+                yazımı KOŞMAZ, bağlantı yazamaz (`PRAGMA query_only`), DB yoksa yeni DB KURULMAZ. Eskiden CLI kurucuyla açıyordu:
+                backend AYAKTAYKEN `recover_stale_active_sessions(max_age_hours=0)` SÜREN seansı `ABORTED_DUE_TO_POWER` mühürlüyordu.
         """
-        app_data_dir.mkdir(parents=True, exist_ok=True)
+        self._salt_okuma = salt_okuma
+        if not salt_okuma:
+            app_data_dir.mkdir(parents=True, exist_ok=True)
         self.app_data_dir = app_data_dir
         self.db_path = app_data_dir / "pemf_treatment_history.db"
         from utils.path_utils import goc_engelini_denetle
@@ -145,6 +150,13 @@ class TreatmentHistoryDB(
         self._conn_generation = 0
         self._live_conns = {}
         self._pool_lock = threading.Lock()
+
+        if salt_okuma:
+            if not self.db_path.is_file():
+                raise FileNotFoundError(f"Tedavi DB'si yok (salt okuma: yeni DB kurulmaz): {self.db_path}")
+            with self._get_connection() as conn:  # anahtar / dosya burada doğrulanır; at_rest_encrypted yazılır
+                conn.execute("SELECT count(*) FROM sqlite_master").fetchone()
+            return
 
         # SQLCipher anahtarı yapılandırılmışsa ve mevcut DB düz-metinse → şifreliye MIGRATE et.
         self._migrate_to_encrypted_if_needed()
@@ -412,6 +424,8 @@ class TreatmentHistoryDB(
                         "baglanti WAL'de acik olabilir; zararsiz).",
                         fallback_err,
                     )
+            if getattr(self, "_salt_okuma", False):
+                conn.execute("PRAGMA query_only=ON")  # GI3 GB-C2: salt-okuma örneğinin hiçbir bağlantısı yazamaz
         except BaseException:
             if conn is not None:
                 try:
@@ -846,6 +860,22 @@ def get_treatment_db(app_data_dir):
                 except Exception:
                     logging.getLogger(__name__).warning("eski tedavi DB ornegi kapatilamadi", exc_info=True)
     return _treatment_db_instance
+
+
+def salt_okuma_ornegi_kur(app_data_dir):
+    """GI3 GB-C2: AYRI süreçte yalnız okuyan araç (destek paketi CLI'ı) bu sürecin tekil örneğini SALT OKUMA kurar — sonraki
+    `get_treatment_db` (aynı yol) yazan kurucuyu (açılış kurtarması) HİÇ çağırmaz. Açılamazsa (DB yok / anahtar açmadı) açılış kilidi
+    kurulur: `get_treatment_db` hemen `RuntimeError` verir, yazan kurucuya DÜŞÜLMEZ; None döner."""
+    global _treatment_db_instance
+    try:
+        orn = TreatmentHistoryDB(Path(app_data_dir), salt_okuma=True)
+    except Exception as exc:
+        logging.getLogger(__name__).warning("Tedavi DB'si salt okuma acilamadi: %s", exc)
+        acilis_hatasini_kilitle(app_data_dir, exc)
+        return None
+    with _treatment_db_lock:
+        _treatment_db_instance = orn
+    return orn
 
 
 def acilista_acilamayani_yeniden_ac(app_data_dir):
