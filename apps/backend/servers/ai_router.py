@@ -2081,6 +2081,31 @@ def _ai_hazirlik_durdur_ic():
     _ai_hazirlik_thread = None
 
 
+def _kamera_kaybi_stopu(seri: int) -> None:
+    """GB-B1 (GI3): kabin kamerası `seri` ardışık okumadır kare vermiyor (USB çekildi / sürücü dondu ya da istisna) = hedef
+    GÖRÜLMÜYOR → hedef kaybıyla AYNI STOP: kayıp nesli artar (uçuştaki "bulundu" gözlemi süremez), AI'nın sürdüğü bobinlere STOP,
+    kayıt nedeni hedef kaybı. Her hatalı okumada yinelenir (idempotent; Ö.4-Y8: STOP yalnız artar); teyitsiz bildirimi + günlük N
+    okumada bir. Seans bitmez: kamera dönüp hedef bulununca sürüş sürer. ASLA fırlatmaz (döngü iş parçacığı ölmesin)."""
+    _bildir = seri % _AI_LOST_STOP_STREAK == 0
+    try:
+        estop_mandali.kayip_nesli_artir()
+    except Exception:
+        logger.exception("AI Pro: kayıp nesli artırılamadı (kamera kaybı STOP'u yine gönderilir)")
+    try:
+        import servers.api_server as _apx
+
+        _teyitsiz = _apx._stop_session_coils(range(1, 8))
+        _surus_muhasebesi.durdu(_muhasebe_sid(), _surus_muhasebesi.NEDEN_HEDEF_KAYBI)
+        if _bildir:
+            _apx._bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.aiProHedefKaybi", dil=d))
+            logger.warning(
+                "AI Pro: kabin kamerası %d ardışık okumadır kare vermiyor → bobinler DURDURULDU (kamera dönüp hedef bulununca sürüş sürer).",
+                seri,
+            )
+    except Exception:
+        logger.exception("AI Pro: kamera kaybı STOP hatası")
+
+
 def _ai_pro_loop(dongu_muhru=None):
     """Sunucu kameralı AI Pro kapalı döngüsü.
 
@@ -2144,6 +2169,7 @@ def _ai_pro_loop(dongu_muhru=None):
         return
 
     _lost_streak = 0  # ardisik hedef-kaybi sayaci (bkz. _AI_LOST_STOP_STREAK)
+    _okuma_hatasi = 0  # GB-B1 (GI3): ardışık kamera okuma hatası (False ya da istisna) sayacı
     # C2-1.1: döngü KENDİ süre sayacıyla bittiyse kapanış "Tamamlandı" yazar (kesinti DEĞİL; süre bekçisiyle aynı sebep).
     _sure_doldu = False
     # Y300 (ODD B-1): sabit numune toleransı — kedi hattında `_sabit_numune` False, aşağıdaki değişkenler KULLANILMAZ.
@@ -2177,10 +2203,25 @@ def _ai_pro_loop(dongu_muhru=None):
             dongu_hatasini_bildir(  # B-4.2 · D1.19 (B-10.121)
                 "AI Pro loop: seans durum kontrolü hatası (yok sayıldı)", logger=logger, seviye=logging.DEBUG
             )
-        ret, frame = cap.read()
+        try:
+            ret, frame = cap.read()
+        except Exception:
+            # GB-B1 kol 2 (GI3): sürücü istisnası (cv2.error / OSError) = okuma hatası. Eskiden `read()` iç `try`ın DIŞINDAYDI →
+            # döngü iş parçacığı ölüyor, teardown (STOP, seans kapanışı, `_ai_loop_active`) HİÇ koşmuyordu.
+            if _okuma_hatasi == 0:
+                logger.warning("AI Pro: kabin kamerası okuma istisnası (okuma hatası sayılır)", exc_info=True)
+            ret, frame = False, None
         if not ret:
+            # GB-B1 (GI3): kare yok = hedef GÖRÜLMÜYOR → hedef kaybıyla AYNI kural: N ardışık hatalı okumada STOP, kamera dönünce
+            # İLK karede yeniden konumla (eski konum kayıp STOP'undan sonra bayat). Eskiden bu dal kayıp sayacına uğramıyordu →
+            # bobinler son planla keep-alive'da seans sonuna dek (≤ 120 dk) sürüyordu.
+            _okuma_hatasi += 1
+            if _okuma_hatasi >= _AI_LOST_STOP_STREAK:
+                _ai_relocalize = True
+                _kamera_kaybi_stopu(_okuma_hatasi)
             time.sleep(0.5)
             continue
+        _okuma_hatasi = 0
 
         try:
             from servers.api_server import _ws_broadcast_sync, update_live_session_state
