@@ -79,6 +79,10 @@ export function modulHataMetni(t: TFunction, h: ModulHata): string {
       return t("kontrol.modul.hata.etkinModulYok");
     case "baglanamadi":
       return t("kontrol.modul.hata.baglanamadi", { neden: h.alan });
+    case "acilDurdurMandali":
+      return t("kontrol.modul.hata.acilDurdurMandali");
+    case "baslatmaIptal":
+      return t("kontrol.modul.hata.baslatmaIptal");
     case "surucuOldu":
       return t("kontrol.modul.hata.surucuOldu");
     case "surucuYanitsiz":

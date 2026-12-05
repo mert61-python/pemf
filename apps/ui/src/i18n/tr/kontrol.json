@@ -189,10 +189,12 @@
   },
   "modul": {
     "hata": {
+      "acilDurdurMandali": "ACİL DURDUR kilitli — önce \"Sıfırla\"ya basın, sonra modülü yeniden başlatın.",
       "ayarGecersiz": "{{alan}} değeri geçersiz — sayı girin.",
       "ayarSinirDisi": "{{alan}} değeri modülün sınırları dışında — değeri sınırlar içine alın.",
       "baglanamadi": "Modül kartına bağlanılamadı ({{neden}}) — kartın takılı ve açık olduğunu denetleyin.",
       "baglanti": "Sunucuya ulaşılamadı — bağlantıyı denetleyip yeniden deneyin.",
+      "baslatmaIptal": "Başlatma iptal edildi — bu sırada bir durdurma komutu geldi; gerekirse modülü yeniden başlatın.",
       "etkinModulYok": "Seçili modül yok — önce bir modül seçin.",
       "gizli": "Geliştirici modülleri kapalı — Ayarlar → Geliştirici modülleri'nden açın.",
       "modulYok": "Modül bulunamadı — modül klasörünü ve modul.json dosyasını denetleyin.",

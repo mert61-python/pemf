@@ -3357,6 +3357,20 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "kontrol.modul.hata.acilDurdurMandali",
+   "tur": "donanim",
+   "kaynak": "apps/ui/src/services/moduller.ts",
+   "aciklama": "ACİL DURDUR mandalı kuruluyken modül başlatılamaz — önce Sıfırla (GI3 · GI2-A.3)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.modul.hata.baslatmaIptal",
+   "tur": "donanim",
+   "kaynak": "apps/ui/src/services/moduller.ts",
+   "aciklama": "modül başlatma isteği işlenirken STOP geldi — başlatma iptal (GI3 · GI2-A.3)"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "bant.alanSensoru.baslik",
    "tur": "bobin",
    "kaynak": "apps/ui/src/components/domain/AlanSensoruBandi.tsx",
