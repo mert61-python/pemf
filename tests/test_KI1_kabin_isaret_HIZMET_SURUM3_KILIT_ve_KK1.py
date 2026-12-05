@@ -107,6 +107,10 @@ def ortam(monkeypatch, tmp_path):
 
     monkeypatch.setitem(hedef.SAGLAYICILAR, "fantom", _sag("fantom"))
     monkeypatch.setitem(hedef.SAGLAYICILAR, "petri", _sag("petri"))
+    # GI3 hijyen: `taze()` modül küresellerine DOĞRUDAN yazar — geri yükleme kaydı olmadan hedef modeli "petri" sızıyordu; aynı
+    # xdist işçisinde sonra koşan AI Pro sahiplik testleri (mühür "kedi") "etkin model mühürdeki değil" diye KIRMIZI (tam süit, 05-12).
+    monkeypatch.setattr(air, "_ai_hedef_modeli", air._ai_hedef_modeli)
+    monkeypatch.setattr(air, "_ai_organ_id", air._ai_organ_id)
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO_FANTOM", "1")
     monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: tmp_path)
