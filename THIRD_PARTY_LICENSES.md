@@ -52,7 +52,7 @@ pakette bulunamayan satırlarda doğrulanmış sabit tablodan gelir.
 | `audioread` | 3.1.0 | MIT |
 | `captum` | 0.8.0 | BSD-3 |
 | `celldetection` | 0.4.9 | Apache License, Version 2.0 |
-| `certifi` | 2026.4.22 | MPL-2.0 |
+| `certifi` | 2026.10.18 | MPL-2.0 |
 | `cffi` | 2.0.0 | MIT |
 | `charset-normalizer` | 3.4.7 | MIT |
 | `click` | 8.3.3 | BSD-3-Clause |
@@ -72,13 +72,13 @@ pakette bulunamayan satırlarda doğrulanmış sabit tablodan gelir.
 | `fsspec` | 2026.4.0 | BSD-3-Clause |
 | `grad-cam` | 1.5.7 | MIT License |
 | `h11` | 0.16.0 | MIT |
-| `h2` | 4.3.0 | The MIT License (MIT) |
+| `h2` | 4.4.1 | MIT |
 | `hf-xet` | 1.5.0 | Apache-2.0 |
 | `httpcore` | 1.0.9 | BSD-3-Clause |
 | `httpx` | 0.28.1 | BSD-3-Clause |
 | `huggingface-hub` | 1.14.0 | Apache-2.0 |
 | `humanfriendly` | 10.0 | MIT |
-| `idna` | 3.13 | BSD-3-Clause |
+| `idna` | 3.15 | BSD-3-Clause |
 | `imageio` | 2.37.4 | BSD-2-Clause |
 | `imageio-ffmpeg` | 0.6.0 | BSD-2-Clause |
 | `importlib-metadata` | 9.0.0 | Apache-2.0 |
@@ -151,7 +151,7 @@ pakette bulunamayan satırlarda doğrulanmış sabit tablodan gelir.
 | `typing-extensions` | 4.15.0 | PSF-2.0 |
 | `tzdata` | 2026.2 | Apache-2.0 |
 | `ultralytics` | 8.4.47 | AGPL-3.0 |
-| `urllib3` | 2.6.3 | MIT |
+| `urllib3` | 2.8.0 | MIT |
 | `uvicorn` | — | BSD-3-Clause |
 | `websockets` | 15.0.1 | BSD-3-Clause |
 | `werkzeug` | 3.1.8 | BSD-3-Clause |
