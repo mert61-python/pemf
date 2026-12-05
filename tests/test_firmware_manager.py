@@ -21,6 +21,7 @@ manifest ve yakma YAMALANIR, ölçülen şey SIRA ve KARAR.
 from __future__ import annotations
 
 import importlib
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -36,6 +37,11 @@ def fm(monkeypatch):
     importlib.reload(m)  # modül-global durum testler arasında sızmasın
     monkeypatch.setattr(m.um, "get_current_version", lambda: "1.9.51")
     monkeypatch.setattr(m.um, "get_status", lambda: {"previousStable": {"version": "1.9.20"}})
+    # OF1 e(i): açılış ön kontrolü yakıcıyı VAR görmeli (yokken BEKLE — ayrı kapı test_OF1e_*); yakma her testte SAHTE. YC1b (CI tam kip
+    # 3e4ae26d): yama yokken yakıcı GELİŞTİRİCİ makinesindeki kurulu CubeProgrammer'dan (C:\ST) bulunuyordu — koşucuda yok → 6 kırmızı.
+    import utils.stm_yakma as sy
+
+    monkeypatch.setattr(sy, "programmer_cli", lambda: Path("sahte_yakici.exe"))
     return m
 
 
