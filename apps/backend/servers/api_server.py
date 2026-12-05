@@ -4051,7 +4051,9 @@ async def control_batch_coils(payload: BatchCoilPayload):
             # [4.5]: kosu kaydi + satir durumu update_coil'in donusune bagli (tekil yolla ayni) —
             # reddedilen start batch satirinda "success" gorunmesin, gecmise "kostu" yazilmasin.
             _b_stm_kabul = bool(_b_stm_sonuc)
-            if payload.start:
+            # BI-A3 (istem 94): bobin başına 0 Hz = o bobin için DURDURMA (A-05; `update_coil` bobini durdurdu) → koşu kaydı
+            # STOP'taki gibi kapanır. Eskiden yalnız gövde 0 Hz'i kapatıyordu → geçmiş / PDF durmuş bobini sürülmüş gösteriyordu.
+            if payload.start and not sifir_hz_durdurma_mi(_bf):
                 if _b_stm_kabul:
                     _bu = _b_bobin_uyg.get(coil_id, _b_uyg)  # KT1: bobinin GİDEN değeri
                     _begin_coil_run(coil_id, _bu["freq"], _bu["duty_yuzde"], _bu["faz"], None, "stm")  # D1.99
