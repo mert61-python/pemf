@@ -339,7 +339,7 @@
    "aciklama": "servisler, güncelleme, sırlar, kalan yardımcılar (çoğu muaf: iç / günlük)",
    "durum": "tamam",
    "metin": 136,
-   "dosyaSayisi": 50
+   "dosyaSayisi": 51
   },
   {
    "ad": "launcher-11a-ui",
@@ -9462,6 +9462,17 @@
    "not": ""
   },
   "apps/backend/servers/kabin_kalibrasyonu.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "apps/backend/servers/kabin_isaret_konumu.py": {
    "yuzey": "sunucu",
    "grup": "sunucu-10h-servis",
    "sira": 10,
