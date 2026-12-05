@@ -10,9 +10,9 @@
    "olcu": "apps/ui jest --coverage (global)",
    "satir": 100.0,
    "deyim": 99.3,
-   "dal": 94.7,
+   "dal": 94.73,
    "islev": 100.0,
-   "kaynak": "CT1 (27-11) @ 78685622 + backendKonumu.CT1 testi — CI eşi Node 22 tam jest: satır 9199 / 9199 · deyim 11084 / 11162 · dal 10377 / 10992 · işlev 2295 / 2295 (önceki YGK 21-11 @ b42bac89) · CY1 d (30-11, istem 70): dal 94,40 → 94,46 = GitHub (run 46486479757 frontend, eser istemci-jest-kapsam: 10 426 / 11 036 = %94,47) ile yerel CI eşinin (558 süit / 4 240 test: 10 429 / 11 040 = %94,4656) DÜŞÜĞÜ (aşağı yuvarlandı); RecoveryCodeModal düzeltmesinden (8961fb93) sonra iki ölçüm aynı ağaçta birebir · YC0T b (04-12, istem 77 · S-KU2.4): OFD + KT1 + TY2 + IK1 + KU2 birleşik yayın dalı @ f8d1c283 tam jest Node 22.23.5 575 süit / 4 351 test: dal 10 759 / 11 361 = %94,7012 → 94,46 → 94,70 (aşağı yuvarlandı; KU2 kendi dalında CI eşi %94,65)"
+   "kaynak": "CT1 (27-11) @ 78685622 + backendKonumu.CT1 testi — CI eşi Node 22 tam jest: satır 9199 / 9199 · deyim 11084 / 11162 · dal 10377 / 10992 · işlev 2295 / 2295 (önceki YGK 21-11 @ b42bac89) · CY1 d (30-11, istem 70): dal 94,40 → 94,46 = GitHub (run 46486479757 frontend, eser istemci-jest-kapsam: 10 426 / 11 036 = %94,47) ile yerel CI eşinin (558 süit / 4 240 test: 10 429 / 11 040 = %94,4656) DÜŞÜĞÜ (aşağı yuvarlandı); RecoveryCodeModal düzeltmesinden (8961fb93) sonra iki ölçüm aynı ağaçta birebir · YC0T b (04-12, istem 77 · S-KU2.4): OFD + KT1 + TY2 + IK1 + KU2 birleşik yayın dalı @ f8d1c283 tam jest Node 22.23.5 575 süit / 4 351 test: dal 10 759 / 11 361 = %94,7012 → 94,46 → 94,70 (aşağı yuvarlandı; KU2 kendi dalında CI eşi %94,65) · YC0P b (05-12, istem 77 · Y418): C0 + TI1 + KT1b / KT1c + TY2b birleşik yayın dalı @ c6dab294 tam jest Node 22.23.5 580 süit / 4 390 test: dal 10 838 / 11 440 = %94,7378 → 94,70 → 94,73 (aşağı yuvarlandı)"
   },
   "site_vitest": {
    "olcu": "apps/web vitest --coverage (v8)",
