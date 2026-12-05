@@ -163,6 +163,9 @@ def ortam(monkeypatch, tmp_path):
             )
 
     snap = dict(air._ai_organ_cache)
+    # YC1b (CI tam kip 59596293): `taze()` etkin modeli / organı modül global'ine yazar; geri ALINMIYORDU → aynı işçide sonra koşan
+    # test_ai_pro_sahiplik_kare "etkin model 'petri' mühürdeki 'kedi' değil → SÜRÜLMEZ" ile kırmızı (sıra bağımlı; yerelde üretildi).
+    model_snap = (air._ai_hedef_modeli, air._ai_organ_id)
     yield {
         "air": air,
         "hedef": hedef,
@@ -178,6 +181,7 @@ def ortam(monkeypatch, tmp_path):
     air._ai_loop_active = False
     air._ai_organ_cache.clear()
     air._ai_organ_cache.update(snap)
+    air._ai_hedef_modeli, air._ai_organ_id = model_snap
 
 
 def _sd():
