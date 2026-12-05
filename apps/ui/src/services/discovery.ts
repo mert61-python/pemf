@@ -27,7 +27,7 @@ import {
 } from "@/services/config";
 import { getRemoteUrlForDevice } from "@/services/deviceRegistry";
 import { ipv4Oktetleri, isPrivateHost } from "@/services/apiClient";
-import { korunanFetch } from "@/services/duzHttpKapisi";
+import { korunanFetch, kullaniciBilgisiVar } from "@/services/duzHttpKapisi";
 import { eslesmeGerekli, eslesmemisYanitMi } from "@/services/eslesmeDurumu";
 
 const ADDR_KEY = "@pemf_server_address";
@@ -47,8 +47,10 @@ function toBase(addr: string): string {
   return addr.startsWith("http") ? addr.replace(/\/$/, "") : `http://${addr}:8000`;
 }
 
-/** Adresin host kısmı (şema/port/yol olmadan). */
+/** Adresin host kısmı (şema/port/yol olmadan). GI3 GB-A4: kullanıcı bilgili adres (`http://192.168.1.5:1@evil:8000`) → "" — özel ağ
+ *  SAYILMAZ (eskiden `192.168.1.5` dönüp tünel / genel adres için ZORUNLU cihaz kimliği denetimini atlatıyordu). */
 function hostOf(addr: string): string {
+  if (kullaniciBilgisiVar(addr)) return "";
   return String(addr || "")
     .replace(/^https?:\/\//i, "")
     .split("/")[0]
