@@ -284,9 +284,12 @@ def test_KRITIK_KURTARMA_kipi_eski_imaji_yazar_ve_GERI_ALMAZ(yakma, kart, tmp_pa
     eski = tmp_path / "saha_yedek_1.bin"
     eski.write_bytes(b"SAHA-IMAJI-" * 12)
     kart["tur"] = "eski"
-    rc = _cli(["--kurtarma", "--bin", str(eski), "--sha256", sy.sha256(eski), "--port", "COM_TA"])
+    # GI3: geri okuma `--yedek-dizin`e yazılır — verilmezse CLI varsayılanı göreli `firmware_yedek` = depo kökü (artık bırakıyordu)
+    yd = ["--yedek-dizin", str(tmp_path / "fy")]
+    rc = _cli(["--kurtarma", "--bin", str(eski), "--sha256", sy.sha256(eski), "--port", "COM_TA", *yd])
     out = capsys.readouterr().out
     assert rc == 0, out
+    assert list((tmp_path / "fy").glob("kurtarma_okuma_*.bin")), "kurtarma geri okuması test dizinine yazılmadı"
     assert flash.yazim() == 1, f"kurtarma yazımı geri alındı ya da tekrarlandı: {flash.cagri}"
     assert bytes(flash.flash[:11]) == b"SAHA-IMAJI-", "eski imaj karta yazılmadı"
 
@@ -298,7 +301,8 @@ def test_KRITIK_KURTARMA_sha_TUTMAZSA_yazmaz(yakma, kart, tmp_path, monkeypatch,
     monkeypatch.setattr(sy, "seans_ve_bobin_kontrolu", lambda _b: (True, "test: backend kapalı"))
     eski = tmp_path / "saha_yedek_1.bin"
     eski.write_bytes(b"SAHA-IMAJI-" * 12)
-    rc = _cli(["--kurtarma", "--bin", str(eski), "--sha256", "0" * 64, "--port", "COM_TA"])
+    yd = ["--yedek-dizin", str(tmp_path / "fy")]
+    rc = _cli(["--kurtarma", "--bin", str(eski), "--sha256", "0" * 64, "--port", "COM_TA", *yd])
     assert rc == sy.BUTUNLUK and flash.yazim() == 0, (rc, flash.cagri, capsys.readouterr().out)
 
 
