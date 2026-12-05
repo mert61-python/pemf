@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 44
+   "dosyaSayisi": 48
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -14394,6 +14394,50 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "DI3 (istem 98): yeni dosya — kullanıcı metni YOK (ikiz sözleşmesi durum kodları; ikiz kendi dilinde gösterir)"
+  },
+  "apps/ui/src/services/ikizKameraAyari.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DI3 (istem 98): yeni dosya — kullanıcı metni yok"
+  },
+  "apps/ui/src/hooks/useSayfaGorunur.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DI3 (istem 98): yeni dosya — kullanıcı metni yok"
+  },
+  "apps/ui/src/hooks/useIkizKamerasi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DI3 (istem 98): yeni dosya — kullanıcı metni yok"
+  },
+  "apps/ui/src/components/domain/IkizKamerasiKarti.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DI3 (istem 98): yeni dosya — bütün kullanıcı metni katalogdan (ayarlar.ikizKamerasi.*)"
   }
  }
 }

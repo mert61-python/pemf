@@ -171,6 +171,12 @@
     "unvan": "Title",
     "unvanOrnek": "e.g. Veterinarian"
   },
+  "ikizKamerasi": {
+    "aciklama": "When on and the Simulation tab is visible, the cabin camera's live image is sent to the digital twin; the image is never recorded. While AI Pro is using the camera, AI Pro has priority.",
+    "anahtar": "Send the live camera image to the digital twin",
+    "baslik": "Live camera image in the digital twin",
+    "hata": "The setting could not be saved  try again."
+  },
   "iptal": "Cancel",
   "kabinKamerasi": {
     "aciklama": "The camera that sees the cabin for analysis (Take Photo, Live Camera) and AI Pro. Your choice is remembered on this device; the camera opens at its highest resolution (at the cabin calibration's resolution if one exists).",

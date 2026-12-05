@@ -5,10 +5,12 @@
  * Çerçeve değişince (yeniden yükleme / dil) `hazir` sıfırlanır → abonelik biter. Gönderim hatası (çerçeve gitmiş) yutulur.
  * DI2 (istem 98 · sözleşme v2): ikiz `hazir`'da `surum: 2` derse sunucunun ikiz yayınına abone olunur (`ikiz_abone`) ve `yetenekler`e göre
  * `pemf.ikiz.geometri` / `sensor` / `hedef` iletilir + bir kez `pemf.ikiz.arsiv` (kimlikli `GET /api/ikiz/arsiv`). v1 ikize v2 GİTMEZ.
+ * DI3 (Y436): v2 ikiz `kamera` yeteneğini isterse canlı kabin kamerası `useIkizKamerasi` ile (Ayarlar anahtarı AÇIKSA; varsayılan KAPALI).
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useAlanHaritasi } from "@/hooks/useAlanHaritasi";
+import { useIkizKamerasi } from "@/hooks/useIkizKamerasi";
 import { apiGet } from "@/services/apiClient";
 import {
   DURUM_ARALIK_MS,
@@ -98,6 +100,12 @@ export function useIkizKoprusu(gonder: ((metin: string) => void) | null): {
       }
     };
   }, [gonder, hazirBilgi, ikizAbone, ikizDinle, guvenliGonder]);
+
+  // DI3: kamera akışı — çerçeve yüklü + v2 ikiz `kamera` istedi (anahtar / görünürlük kancanın içinde).
+  useIkizKamerasi(
+    gonder !== null && hazirBilgi !== null && hazirBilgi.surum >= IKIZ_V2 && hazirBilgi.yetenekler.includes("kamera"),
+    guvenliGonder,
+  );
 
   const gelen = useCallback((veri: unknown) => {
     const b = hazirBilgisi(veri);

@@ -176,6 +176,22 @@ export function arsivIletisi(veri: unknown, zaman: number = Date.now() / 1000): 
   return v2Iletisi("pemf.ikiz.arsiv", ARSIV, veri, zaman);
 }
 
+// DI3 (istem 98 · Y436 "ayarla açılan") — sözleşme v2 §9 `pemf.ikiz.kamera`: sunucunun kimlikli `GET /api/ikiz/kamera/kare` gövdesi BEYAZ
+// LİSTEYLE (durum · kare · duzeltilmis · poz). Kare yalnız bellekte geçer (kayıt yok).
+const KAMERA: Kural = [
+  "durum",
+  ["kare", ["bicim", "veri", "genislik", "yukseklik", "yasMs"]],
+  "duzeltilmis",
+  ["poz", ["kalibrasyon", "konumMm", "R", ["ic", ["fx", "fy", "cx", "cy"]]]],
+];
+export function kameraIletisi(veri: unknown): Record<string, unknown> {
+  return v2Iletisi("pemf.ikiz.kamera", KAMERA, veri);
+}
+/** Sunucu gövdesinin `durum`u (bilinmeyen / gövde yok → "hata"). */
+export function kameraDurumu(veri: unknown): string {
+  return nesneMi(veri) && typeof veri.durum === "string" ? veri.durum : "hata";
+}
+
 /** İkiz paketi keşfi (DI2): `GET <taban>/ikiz/ikiz-paketi.json` (kimliksiz statik) 200 + geçerli bildirim → true; 404 / ağ hatası / zaman
  *  aşımı / bozuk → false (Simülasyon sekmesi DEMA'yı açar). */
 export const IKIZ_KESIF_ZAMAN_ASIMI_MS = 5000;

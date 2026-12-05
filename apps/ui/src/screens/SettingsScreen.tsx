@@ -35,6 +35,7 @@ import {
 } from "@/services/veriTasima";
 import { useTranslation } from "react-i18next";
 import { GelistiriciModulleriKarti } from "@/components/domain/GelistiriciModulleriKarti";
+import { IkizKamerasiKarti } from "@/components/domain/IkizKamerasiKarti";
 
 
 /** S-F2-1.1: denetim izinin UTC ISO zamanını yerel tarih-saate çevirir; okunamazsa ham metin; YOKSA `bilinmiyor` (çevrilmiş metin).
@@ -1043,6 +1044,9 @@ export function SettingsScreen() {
 
       {/* GA (istem 53) B3 · Y299: geliştirici modülleri anahtarı — varsayılan KAPALI (satılan üründe görünmez). */}
       <GelistiriciModulleriKarti />
+
+      {/* DI3 (istem 98 · Y436): dijital ikize canlı kamera — varsayılan KAPALI; yalnız ikiz paketi kuruluyken görünür. */}
+      <IkizKamerasiKarti />
 
       {/* KÜNYE (2026-08-07): üretici/satıcı kimliği uygulamada da görünür olmalı — tıbbi
           cihaz yazılımında kullanıcı hangi tüzel kişiye ulaşacağını bilmeli (site künyesiyle
