@@ -109,18 +109,45 @@
   bilgisayarlarda artık pakette olmayan dosyalar yeni paket kurulurken kendiliğinden silinir; kullanılan petri ve kedi modelleri
   DEĞİŞMEDİ.
 
+- **Yayın öncesi bağımsız inceleme düzeltmeleri (GI3):**
+  - **ACİL DURDUR her ekranda erişilebilir:** Ana Ekran'daki ACİL DURDUR düğmesi "Aktif Seans" kartının hemen altına alındı ve
+    sayfa kaydırılınca üstte kalır (aynı düğme, aynı koşul). Bir geliştirici modülü bobin sürerken kayan ACİL DURDUR her ekranda
+    görünür. AI Pro'nun Durdur düğmesi kendi isteği yanıt beklerken de basılabilir.
+  - **ACİL DURDUR kilitliyken geliştirici modülü başlamaz:** ekran "ACİL DURDUR kilitli — önce "Sıfırla"ya basın, sonra modülü
+    yeniden başlatın." der; başlatma sürerken bir durdurma komutu gelirse başlatma iptal edilir.
+  - **AI Pro sürerken kabin kamerası koparsa bobinler durur:** kamera görüntü veremezse (USB çekildi, okuma hatası) bobinler en geç
+    3 karede durdurulur; kamera dönünce hedef yeniden bulunur.
+  - **AI Pro Durdur, Kontrol'den süren seansı da doğru kapatır:** AI seansı yokken AI Pro'nun Durdur'u (her zaman olduğu gibi bütün
+    bobinleri durdurur) süren elle başlatılmış seansı geçmişte "Kesintiye Uğradı" olarak kapatır (eskiden süre dolunca "Tamamlandı"
+    yazılabiliyordu).
+  - **AI önerisi:** öneri tablosunda "akut ağrı" önerisinin duty'si %55 → %50 (öneriler %50'yi aşmaz). Kontrol'de elle girilen
+    değerler etkilenmez.
+  - **AI Hub görsel yükleme:** yalnız JPEG, PNG, WEBP, BMP ve TIFF kabul edilir; başka biçim ya da bozuk dosya "Görüntü biçimi
+    desteklenmiyor ya da dosya bozuk" iletisiyle reddedilir.
+  - **Veri taşıma:** Ayarlar › Veri taşıma artık seansların sensör konumlarını ve AI Pro karar kayıtlarını da taşır (eskiden pakete
+    girmiyordu; eski cihaz silinince kayboluyordu). İçe aktarma, hedefteki karar kayıtlarını silmez.
+  - **Toplu başlatma:** kart bir bobinin duty'sini reddederse ileti, tekil başlatmadaki gibi kartın reddettiğini ve ne yapılacağını
+    söyler.
+  - **Başlatıcı:** yalnız kendi başlattığı arka uca bağlanır ve oturum anahtarını yalnız ona verir — başka bir Windows hesabının ya da
+    eski sürümün çalışan arka ucu sahiplenilmez (güncellemede eski sürümün kalan arka ucu yine güvenle durdurulur). Bir güncelleme geri
+    alınamadığında (uygulama yedeği yoksa) başlatıcı "geri alındı" demez, geri alınamadığını söyler.
+
 **Telefon 2.4.0:** klinik ağında (internetsiz PEMF etkin noktası dahil) kodla eşleştirme doğrudan bağlı cihazla yapılır;
 eşleştirilmemiş telefonda rehber açılışta kendiliğinden açılır; bilgisayardaki 2.4.0 ile gelen ekran değişiklikleri (eşleşmiş
 cihazlar, silme kuralı, kabin kalibrasyonunu taşıma, Kontrol'deki iki Başlat düğmesi ve geçmişteki başlatma rozeti, AI Pro onay
-ekranında sürüş amacı, kabin işaretleri kartı, fantom AI Pro sürüşü)
-telefonda da.
+ekranında sürüş amacı, kabin işaretleri kartı, fantom AI Pro sürüşü, Ana Ekran'da kaydırınca üstte kalan ACİL DURDUR,
+geliştirici modülü sürerken her ekranda kayan ACİL DURDUR, yanıt beklerken de basılabilen AI Pro Durdur) telefonda da.
 
 **Sahibe (teknik):** `/api/auth/token` artık yalnız cihazın kendisine (loopback) anahtar verir; klinik ağı eşleştirme anahtarı ister
 (tünel kuralı aynı). Cihazın genel anahtarı sürüm geçişinde BİR KEZ yenilenir; eşleşme kaydı diskte yalnız özetle tutulur, en çok
 50 cihaz eşleşebilir (dolunca yeni eşleştirme reddedilir). Bulutta kimlikle uzaktan çözümleme eşleştirme sırrı ister — Supabase SQL'i
 (`supabase/eslesme_sirri_ve_tekil_kod.sql`) canlıya LE2'de uygulanır; o güne dek eski davranış sürer. Kart yazılımı otomatik
 güncellemesini sahada yeniden derlemeden kapatmak: `PEMF_FW_AUTO_UPDATE=0`. CI / test altyapısı (tam kapsam, derleyici rustc 1.99.1
-sabit, mutasyon kapısı) yalnız geliştirmeyi etkiler. Eski frontend OTA kanalı sürümü 1.4.5 (kullanım dışı; yalnız sürüm dosyası).
+sabit, mutasyon kapısı) yalnız geliştirmeyi etkiler. GI3 (teknik): klinik ağındaki başka bir kökenden (tarayıcı sayfası) gelen
+istek, cihazın kendi ekranı sayılmaz — eşleştirme anahtarı ister (Origin'siz yerel istemciler aynen) · kurulu üründe kart yazıcısı
+`C:\ST` altında aranmaz (Program Files CubeProgrammer / PATH aynen) · `--destek-paketi` tedavi veritabanını salt okur açar
+(süren seans mühürlenmez) · otomatik yedek tam bütünlük denetimiyle (`quick_check`) · model kökü sırasında ProgramData en sona ·
+parola sıfırlama sayfası (GitHub Pages `reset.html`) yalnız e-postadaki kurtarma bağlantısıyla açıldığında parola değiştirir. Eski frontend OTA kanalı sürümü 1.4.5 (kullanım dışı; yalnız sürüm dosyası).
 
 ## app 2.4.0 — 2026-12-02 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.0 bölümünde)
 
