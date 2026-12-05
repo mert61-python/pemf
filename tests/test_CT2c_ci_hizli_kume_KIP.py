@@ -332,6 +332,28 @@ def test_main_github_output_TAM_kipte_de_yazilir(sahte_git, tmp_path):
     assert (tmp_path / "o").read_text(encoding="utf-8") == "kip=tam\n" and not (tmp_path / "k").exists()
 
 
+@pytest.mark.parametrize(
+    "is_adi,alan_adi", [("launcher", "launcher"), ("firmware", "firmware")]
+)  # fmt: skip
+def test_KRITIK_hedefli_kipte_ALAN_adimi_testler_ve_TABAN_alir_is_DUSMEZ(sahte_git, tmp_path, is_adi, alan_adi):
+    """CH2 (ölçüldü: hedefli koşu 47582067706) — launcher / firmware işlerinin `alan` adımı hedefli girdileri almıyordu → betik
+    "--testler ya da --taban gerekli" diye 2 ile çıktı, iki iş 20–65 sn'de KIRMIZI (backend yeşilken koşu kırmızı). Adım kip adımıyla
+    AYNI girdileri ortamdan alır (komut satırına gömülmez); hedefli kipte alan, kırmızı koşunun commit'inden beri değiştiyse koşar."""
+    adimlar = yaml.safe_load((W / "tests.yml").read_text(encoding="utf-8"))["jobs"][is_adi]["steps"]
+    a = next(s for s in adimlar if f"ci_hizli_kume.py alan {alan_adi}" in str(s.get("run", "")))
+    assert a.get("env") == {"CI_TESTLER": "${{ inputs.testler }}", "CI_TABAN": "${{ inputs.taban }}"}, a
+    assert '--testler "$CI_TESTLER" --taban "$CI_TABAN"' in a["run"]
+    assert "inputs.testler" not in a["run"] and "inputs.taban" not in a["run"]
+    hedef = sorted((KOK / "tests").glob("test_CT2c_*.py"))[0].relative_to(KOK).as_posix()
+    yol = {"launcher": "launcher/core/src/lib.rs", "firmware": "firmware/stm32_pemf/Core/Src/main.c"}[alan_adi]
+    for degisen, beklenen in (([], "0"), ([yol], "1")):
+        sahte_git["degisen"] = degisen
+        env = tmp_path / f"env_{beklenen}"
+        argv = ["alan", alan_adi, "--olay", "workflow_dispatch", "--dal", "duzeltme/x", "--istek", "hedefli"]
+        assert hk.main([*argv, "--testler", hedef, "--taban", "b" * 40, "--github-env", str(env)]) == 0
+        assert env.read_text(encoding="utf-8") == f"CI_KIP=hedefli\nCI_ALAN={beklenen}\n", degisen
+
+
 def test_KRITIK_is_akisi_hedefli_girdileri_ve_KARSILASTIRMA_parca_sayisi():
     t = yaml.safe_load((W / "tests.yml").read_text(encoding="utf-8"))
     g = t.get("on", t.get(True))["workflow_dispatch"]["inputs"]

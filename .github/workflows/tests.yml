@@ -595,9 +595,14 @@ jobs:
           fetch-depth: 0        # CT1 f-3: fark kapsamı tabanı (birleşme tabanı) için tam geçmiş
       # CT2 c (katman 6): launcher/ (ya da fark kapsamı / taban / bu iş akışı) değişmediyse HIZLI kipte cargo adımları atlanır — iş yine
       # koşar ve yeşil biter (gerekli durum denetimi her push'ta yazılır); tam kipte (production-hardening / gece) her zaman koşar.
+      # CH2 (ölçüldü 47582067706): hedefli kipte alan adımı da `testler` / `taban` alır — almazsa betik 2 ile çıkar ve iş KIRMIZI olur;
+      # alan, kırmızı koşunun commit'inden (`taban`) beri değiştiyse koşar. Serbest metin ortamdan (komut satırına gömülmez).
       - name: Alan (başlatıcı değişti mi?)
         shell: bash
-        run: python scripts/ci_hizli_kume.py alan launcher --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --github-env "$GITHUB_ENV"
+        env:
+          CI_TESTLER: ${{ inputs.testler }}
+          CI_TABAN: ${{ inputs.taban }}
+        run: python scripts/ci_hizli_kume.py alan launcher --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --github-env "$GITHUB_ENV"
       - name: Başlatıcı değişmedi — cargo adımları atlandı
         if: env.CI_ALAN != '1'
         shell: bash
@@ -699,7 +704,10 @@ jobs:
           cache: pip
       - name: Alan (kart yazılımı değişti mi?)
         shell: bash
-        run: python scripts/ci_hizli_kume.py alan firmware --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --github-env "$GITHUB_ENV"
+        env:  # CH2: hedefli kipte testler / taban (launcher işindeki nota bakın)
+          CI_TESTLER: ${{ inputs.testler }}
+          CI_TABAN: ${{ inputs.taban }}
+        run: python scripts/ci_hizli_kume.py alan firmware --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --github-env "$GITHUB_ENV"
       - name: Arm GNU araç zinciri (12.3.rel1, sabit özet)
         shell: bash
         run: |
