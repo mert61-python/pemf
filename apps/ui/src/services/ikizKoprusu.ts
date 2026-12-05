@@ -82,13 +82,114 @@ export function alanIletisi(veri: AlanHaritasiVerisi): Record<string, unknown> {
 
 /** Gömülü sayfadan gelen ileti: YALNIZ `pemf.ikiz.hazir` tanınır (JSON metni ya da nesne); gerisi null. */
 export function hazirMi(veri: unknown): boolean {
-  let o: unknown = veri;
-  if (typeof veri === "string") {
-    try {
-      o = JSON.parse(veri);
-    } catch {
-      return false;
-    }
+  return hazirBilgisi(veri) !== null;
+}
+
+// ─── DI2 (istem 98 · Y436) — SÖZLEŞME v2 (`ikiz-sozlesmesi-v2.md`): ikiz `hazir`'da `surum: 2` (+ `yetenekler`) derse sunucunun v2
+// gövdeleri (`servers/ikiz_veri.py`) BEYAZ LİSTEYLE kopyalanıp `surum: 2` ile gönderilir. `durum` / `alan` v1 biçiminde (`surum: 1`) AYNEN.
+export const IKIZ_V2 = 2;
+export const V2_YETENEKLERI = ["geometri", "sensor", "hedef", "arsiv", "kamera"] as const;
+export type IkizYetenegi = (typeof V2_YETENEKLERI)[number];
+/** Sözleşme v2 §1: `yetenekler` yoksa kamera HARİÇ dördü (kamera her zaman açıkça istenir). */
+const VARSAYILAN_YETENEKLER: IkizYetenegi[] = ["geometri", "sensor", "hedef", "arsiv"];
+export type HazirBilgisi = { surum: number; yetenekler: IkizYetenegi[] };
+
+type Nesne = Record<string, unknown>;
+const nesneMi = (v: unknown): v is Nesne => !!v && typeof v === "object" && !Array.isArray(v);
+
+function coz(veri: unknown): Nesne | null {
+  if (typeof veri !== "string") return nesneMi(veri) ? veri : null;
+  try {
+    const o: unknown = JSON.parse(veri);
+    return nesneMi(o) ? o : null;
+  } catch {
+    return null;
   }
-  return !!o && typeof o === "object" && (o as { tur?: unknown }).tur === "pemf.ikiz.hazir";
+}
+
+/** `pemf.ikiz.hazir` → {surum, yetenekler}; başka ileti null. v1 ikiz (`surum` yok / 1) → surum 1, yetenek yok (yalnız durum + alan). */
+export function hazirBilgisi(veri: unknown): HazirBilgisi | null {
+  const o = coz(veri);
+  if (!o || o.tur !== "pemf.ikiz.hazir") return null;
+  const surum = typeof o.surum === "number" && Number.isFinite(o.surum) ? Math.floor(o.surum) : 1;
+  if (surum < IKIZ_V2) return { surum: 1, yetenekler: [] };
+  const yetenekler = Array.isArray(o.yetenekler)
+    ? V2_YETENEKLERI.filter((y) => (o.yetenekler as unknown[]).includes(y))
+    : [...VARSAYILAN_YETENEKLER];
+  return { surum, yetenekler };
+}
+
+/** Beyaz liste: yalnız `alanlar` (iç içe kurallarla); sözleşmede olmayan alan GEÇMEZ. */
+type Kural = readonly (string | readonly [string, Kural | "dizi", Kural?])[];
+function sec(o: unknown, kural: Kural): Nesne | null {
+  if (!nesneMi(o)) return null;
+  const out: Nesne = {};
+  for (const k of kural) {
+    if (typeof k === "string") {
+      if (k in o) out[k] = o[k];
+      continue;
+    }
+    const [ad, alt, ogeKurali] = k;
+    if (!(ad in o)) continue;
+    const v = o[ad];
+    out[ad] = alt === "dizi" ? (Array.isArray(v) ? v.map((x) => sec(x, ogeKurali as Kural)) : null) : sec(v, alt);
+  }
+  return out;
+}
+
+const GEOMETRI: Kural = [
+  "durum", "kalibrasyon", "kaynakTarihi",
+  ["cerceve", ["ad", "birim", "eksenler", "camIc", "tabanY"]],
+  ["bobinler", "dizi", ["bobin", "merkez", "normal", "yaricapMm", "kalinlikMm", "kaynak", "dogrulandi", "cetvelFarkMm"]],
+  ["alanIzgarasi", ["cerceve", "kok", "adim", "boyut"]],
+];
+const SENSOR: Kural = [
+  ["sensorler", "dizi", ["kanal", "bobin", "bMt", "eksenler", "sensorYonu", "konumMm", "modelMt", "doygun", "pencereMs"]],
+  ["bobinAkimlari", "dizi", ["bobin", "tepeA", "doygun"]],
+];
+const HEDEF: Kural = [
+  "kaynak", "hedefTuru",
+  ["hedefler", "dizi", ["tur", "konumMm", "yaricapMm"]],
+  ["plan", ["durum", "frekansHz", ["bobinler", "dizi", ["bobin", "dutyYuzde", "fazDerece"]], "tahminiMt"]],
+  ["seans", ["tur", "sureSn", "gecenSn"]],
+];
+const ARSIV: Kural = [
+  "arsivSurumu", "olusturma",
+  ["kaynaklar", "dizi", ["kimlik", "tarih", "aciklama", "olcer", "cerceve"]],
+  ["noktalar", "dizi", ["kaynak", "tarih", "frekansHz", "dutyYuzde", "fazDerece", "kipMaskesi", "konumMm", "bMt", "eksenler", "n"]],
+  ["akimEgrisi", "dizi", ["bobin", "dutyYuzde", "tepeA", "kaynak"]],
+];
+
+function v2Iletisi(tur: string, kural: Kural, veri: unknown, zaman?: number): Record<string, unknown> {
+  const o = nesneMi(veri) ? veri : {};
+  return { ...sec(o, kural), tur, surum: IKIZ_V2, zaman: sayi(o.zaman) ?? zaman ?? Date.now() / 1000 };
+}
+
+/** Sunucu WS türü → (ikiz yeteneği, ileti yapıcı). Tanınmayan tür null. */
+export const V2_SUNUCU_TURLERI: Record<string, { yetenek: IkizYetenegi; yap: (veri: unknown) => Record<string, unknown> }> = {
+  ikiz_geometri: { yetenek: "geometri", yap: (v) => v2Iletisi("pemf.ikiz.geometri", GEOMETRI, v) },
+  ikiz_sensor: { yetenek: "sensor", yap: (v) => v2Iletisi("pemf.ikiz.sensor", SENSOR, v) },
+  ikiz_hedef: { yetenek: "hedef", yap: (v) => v2Iletisi("pemf.ikiz.hedef", HEDEF, v) },
+};
+
+export function arsivIletisi(veri: unknown, zaman: number = Date.now() / 1000): Record<string, unknown> {
+  return v2Iletisi("pemf.ikiz.arsiv", ARSIV, veri, zaman);
+}
+
+/** İkiz paketi keşfi (DI2): `GET <taban>/ikiz/ikiz-paketi.json` (kimliksiz statik) 200 + geçerli bildirim → true; 404 / ağ hatası / zaman
+ *  aşımı / bozuk → false (Simülasyon sekmesi DEMA'yı açar). */
+export const IKIZ_KESIF_ZAMAN_ASIMI_MS = 5000;
+export async function ikizPaketiVarMi(taban: string): Promise<boolean> {
+  const ctrl = new AbortController();
+  const zamanlayici = setTimeout(() => ctrl.abort(), IKIZ_KESIF_ZAMAN_ASIMI_MS);
+  try {
+    const r = await fetch(`${taban}/ikiz/ikiz-paketi.json`, { cache: "no-store", signal: ctrl.signal });
+    if (!r.ok) return false;
+    const o: unknown = await r.json();
+    return nesneMi(o) && typeof o.surum === "string" && nesneMi(o.dosyalar);
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(zamanlayici);
+  }
 }

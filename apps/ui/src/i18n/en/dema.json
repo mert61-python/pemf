@@ -1,6 +1,10 @@
 {
   "baslik": "DEMA Therapy Simulator",
   "egitimEtiketi": "For demonstration/training purposes only; does not represent the device's behavior.",
+  "ikizBaslik": "Digital twin",
+  "ikizEtiketi": "3D view driven by live device data — display only; field values are model estimates.",
+  "ikizYenidenYukle": "Reload the digital twin",
+  "ikizYukleniyor": "Loading the digital twin…",
   "ilkAcilis": "The first load may take a few seconds",
   "yenidenYukleEtiketi": "Reload the simulator",
   "yukleniyor": "Loading the simulator…"

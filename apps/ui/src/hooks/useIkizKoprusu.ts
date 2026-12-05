@@ -3,21 +3,41 @@
  * GA (istem 53) A4 — dijital ikiz köprüsü kancası (`services/ikizKoprusu.ts`). `gonder` (çerçeve yüklenince dolu, yeniden yüklemede null)
  * verildikçe 2 Hz `pemf.ikiz.durum`; ikiz `pemf.ikiz.hazir` deyince alan haritasına abone olur ve her yeni haritada `pemf.ikiz.alan`.
  * Çerçeve değişince (yeniden yükleme / dil) `hazir` sıfırlanır → abonelik biter. Gönderim hatası (çerçeve gitmiş) yutulur.
+ * DI2 (istem 98 · sözleşme v2): ikiz `hazir`'da `surum: 2` derse sunucunun ikiz yayınına abone olunur (`ikiz_abone`) ve `yetenekler`e göre
+ * `pemf.ikiz.geometri` / `sensor` / `hedef` iletilir + bir kez `pemf.ikiz.arsiv` (kimlikli `GET /api/ikiz/arsiv`). v1 ikize v2 GİTMEZ.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useAlanHaritasi } from "@/hooks/useAlanHaritasi";
-import { DURUM_ARALIK_MS, alanIletisi, durumIletisi, hazirMi } from "@/services/ikizKoprusu";
+import { apiGet } from "@/services/apiClient";
+import {
+  DURUM_ARALIK_MS,
+  IKIZ_V2,
+  V2_SUNUCU_TURLERI,
+  alanIletisi,
+  arsivIletisi,
+  durumIletisi,
+  hazirBilgisi,
+  type HazirBilgisi,
+} from "@/services/ikizKoprusu";
 
-export function useIkizKoprusu(gonder: ((metin: string) => void) | null): { gelen: (veri: unknown) => void; hazir: boolean } {
-  const { snapshot, wsConnected } = useLiveData();
+const ayniHazir = (a: HazirBilgisi | null, b: HazirBilgisi) =>
+  !!a && a.surum === b.surum && a.yetenekler.join(",") === b.yetenekler.join(",");
+
+export function useIkizKoprusu(gonder: ((metin: string) => void) | null): {
+  gelen: (veri: unknown) => void;
+  hazir: boolean;
+  hazirBilgi: HazirBilgisi | null;
+} {
+  const { snapshot, wsConnected, ikizAbone, ikizDinle } = useLiveData();
   const anlikRef = useRef(snapshot);
   anlikRef.current = snapshot;
   // Sunucu bağlantısı yokken (wsConnected false) anlık görüntü BAYATTIR → durum gönderilmez; sözleşme v1: 3 sn `pemf.ikiz.durum`
   // gelmezse ikiz çevrimdışı simülasyona geçer. (Kit canlı denemesinde ölçüldü: sunucu kapanınca ikiz "Cihaz bağlı" kalıyordu.)
   const bagliRef = useRef(wsConnected);
   bagliRef.current = wsConnected;
-  const [hazir, setHazir] = useState(false);
+  const [hazirBilgi, setHazirBilgi] = useState<HazirBilgisi | null>(null);
+  const hazir = hazirBilgi !== null;
   const harita = useAlanHaritasi(hazir && gonder !== null);
 
   const guvenliGonder = useCallback(
@@ -36,7 +56,7 @@ export function useIkizKoprusu(gonder: ((metin: string) => void) | null): { gele
     // çerçevenin `load` olayından ÖNCE gönderir; `gonder` load'dan SONRA dolar → dolarken sıfırlamak el sıkışmayı siliyordu ve ikize
     // alan haritası HİÇ gitmiyordu (kit uçtan uca denemesinde ölçüldü). Eski çerçeveden gelen ileti zaten kaynak denetiminde düşer.
     if (!gonder) {
-      setHazir(false);
+      setHazirBilgi(null);
       return undefined;
     }
     const durumGonder = () => {
@@ -51,8 +71,37 @@ export function useIkizKoprusu(gonder: ((metin: string) => void) | null): { gele
     if (hazir && harita) guvenliGonder(alanIletisi(harita));
   }, [hazir, harita, guvenliGonder]);
 
+  // DI2: v2 ikiz — sunucu yayınına abone + yeteneğe göre ilet + bir kez arşiv. Çerçeve / hazır değişince abonelik biter.
+  useEffect(() => {
+    if (!gonder || !hazirBilgi || hazirBilgi.surum < IKIZ_V2) return undefined;
+    const istenen = new Set(hazirBilgi.yetenekler);
+    let iptal = false;
+    let birak: (() => void) | null = null;
+    const canli = Object.values(V2_SUNUCU_TURLERI).some((t) => istenen.has(t.yetenek));
+    if (canli && ikizAbone && ikizDinle) {
+      birak = ikizDinle((tur, veri) => {
+        const t = V2_SUNUCU_TURLERI[tur];
+        if (t && istenen.has(t.yetenek)) guvenliGonder(t.yap(veri));
+      });
+      ikizAbone(true);
+    }
+    if (istenen.has("arsiv")) {
+      void apiGet<unknown>("/ikiz/arsiv", null, { silent: true }).then((v) => {
+        if (!iptal && v) guvenliGonder(arsivIletisi(v));
+      });
+    }
+    return () => {
+      iptal = true;
+      if (birak) {
+        birak();
+        ikizAbone?.(false);
+      }
+    };
+  }, [gonder, hazirBilgi, ikizAbone, ikizDinle, guvenliGonder]);
+
   const gelen = useCallback((veri: unknown) => {
-    if (hazirMi(veri)) setHazir(true);
+    const b = hazirBilgisi(veri);
+    if (b) setHazirBilgi((once) => (ayniHazir(once, b) ? once : b));
   }, []);
-  return { gelen, hazir };
+  return { gelen, hazir, hazirBilgi };
 }
