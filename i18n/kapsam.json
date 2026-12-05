@@ -8265,6 +8265,13 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "{{k}} IS ?",
+     "gerekce": "SQL parçası (sütun adı + yer tutucu) — kullanıcıya gösterilmez (GI3 · GI2-C.4)",
+     "turler": [
+      "dizgi"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -8924,6 +8931,41 @@
      "gerekce": "iç istisna iletisi — çağıran günlüğe yazar / genel 500 döner; DB açılış nedeninde operatöre YALNIZ istisna sınıf adı gider (`headless_core.db_acilis_metni`)",
      "turler": [
       "istisna"
+     ]
+    },
+    {
+     "metin": "Tedavi DB'si yok (salt okuma: yeni DB kurulmaz): {{db_path}}",
+     "gerekce": "iç istisna iletisi — `salt_okuma_ornegi_kur` yakalar, günlüğe yazar; destek paketi CLI'si DB'siz sürer, operatöre gitmez (GI3 · GB-C2)",
+     "turler": [
+      "istisna"
+     ]
+    },
+    {
+     "metin": "şema sürüm kaydı — hedef cihaz kendi göçlerini uygular; taşınırsa göç durumu bozulur",
+     "gerekce": "kod içi gerekçe sözlüğü (`_TASINMAYAN_TABLOLAR`) — geliştirici belgesi, yalnız şema kapısı testi okur; kullanıcıya gösterilmez (GI3 · GI2-C.4)",
+     "turler": [
+      "sozluk?"
+     ]
+    },
+    {
+     "metin": "cihaza özgü ayar / göç işaretleri — başka cihaza geçerse göçler atlanır ya da yinelenir",
+     "gerekce": "kod içi gerekçe sözlüğü (`_TASINMAYAN_TABLOLAR`) — geliştirici belgesi, yalnız şema kapısı testi okur; kullanıcıya gösterilmez (GI3 · GI2-C.4)",
+     "turler": [
+      "sozluk?"
+     ]
+    },
+    {
+     "metin": "bulut senkron kuyruğu (A-15 uykuda) — cihaza özgü teslim durumu; taşınırsa iletiler yeniden gönderilir",
+     "gerekce": "kod içi gerekçe sözlüğü (`_TASINMAYAN_TABLOLAR`) — geliştirici belgesi, yalnız şema kapısı testi okur; kullanıcıya gösterilmez (GI3 · GI2-C.4)",
+     "turler": [
+      "sozluk?"
+     ]
+    },
+    {
+     "metin": "cihazın kendi değişmez denetim izi (zincirli) — başka cihaza kopyalanırsa zincir ve kaynak karışır",
+     "gerekce": "kod içi gerekçe sözlüğü (`_TASINMAYAN_TABLOLAR`) — geliştirici belgesi, yalnız şema kapısı testi okur; kullanıcıya gösterilmez (GI3 · GI2-C.4)",
+     "turler": [
+      "sozluk?"
      ]
     }
    ],
@@ -11706,6 +11748,13 @@
     {
      "metin": "HTTP/1.1 {{kod}} X Content-Type: application/json Content-Length: {{deger2}} Connection: close {{govde}}",
      "gerekce": "Rust birim testinin sahte HTTP yanıtı — metin değil",
+     "turler": [
+      "rust-sablon"
+     ]
+    },
+    {
+     "metin": "{{deger1}}?launcherChallenge={{meydan}}",
+     "gerekce": "URL (sağlık ucu + meydan okuma sorgusu) — kullanıcı metni değil (GI3 · GB-A3)",
      "turler": [
       "rust-sablon"
      ]
