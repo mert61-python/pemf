@@ -293,8 +293,14 @@ def test_KRITIK_IG529_damla_servis_TOPLAM_sureyi_ASAMAZ(damla_sunucu, monkeypatc
     from servers import ai_client as ac
 
     T = 1.0
-    monkeypatch.setattr(ac, "AI_SERVICE_URL", f"{damla_sunucu}/{kip}")
     monkeypatch.setattr(ac, "_TIMEOUT", T)
+    # Isınma (ölçüm DIŞI, sınır DEĞİŞMEDİ): aynı çağrı yolu hızlı servise bir kez — soğuk İLK çağrı maliyeti (tembel içe
+    # aktarma, TLS bağlamı / sertifika dosyası okuma) zaman penceresine girmesin; ürünün süre bütçesi isteğin kendisidir.
+    # Ölçüldü (CH2 · CI 47570052269 / 47575039252, parça 6): yalnız modülün İLK kolu (infer_sync-govde) 1,8 / 2,1 sn sürdü —
+    # komşu işçi o anda ağır içe aktarma yapıyordu; aynı yük sürerken sonraki 5 kol ~1,03 sn (tek iş tabanı: ilk kol 1,08–1,42).
+    monkeypatch.setattr(ac, "AI_SERVICE_URL", f"{damla_sunucu}/hizli")
+    assert _ai_cagir(ac, cagri) == {"tamam": 1}, f"{cagri}: ısınma çağrısı hızlı servisten sonuç almadı"
+    monkeypatch.setattr(ac, "AI_SERVICE_URL", f"{damla_sunucu}/{kip}")
     asili, kutu = _sureli_kos(lambda: _ai_cagir(ac, cagri))
     assert not asili, f"{cagri}/{kip}: damla serviste istek 8 sn'de BİTMEDİ (toplam süre sınırı yok)"
     assert "hata" in kutu, f"{cagri}/{kip}: istek hata vermeden bitti: {kutu}"
