@@ -18,8 +18,9 @@ use std::path::{Path, PathBuf};
 /// Backend'in modelleri aradığı köklerden #1 (`PEMF_AI_MODELS_DIR`).
 ///
 /// Neden env ile veriyoruz: `apps/backend/utils/model_downloader.py::_candidate_model_roots()`
-/// sıralaması → 1) `$PEMF_AI_MODELS_DIR`  2) `%PROGRAMDATA%\PEMF_GUI\ai_models`
-/// 3) app_data/.ai_models  4) proje-yanı  5) bundle. Kök #2 YALNIZ Windows'ta var
+/// sıralaması → 1) `$PEMF_AI_MODELS_DIR`  2) app_data/.ai_models  3) proje-yanı
+/// 4) bundle  5) `%PROGRAMDATA%\PEMF_GUI\ai_models` (GI3 GB-A2: her hesabın yazabildiği
+/// ortak kök EN SONA alındı — paketi gölgeleyemez). Kök #5 YALNIZ Windows'ta var
 /// (`PROGRAMDATA` yoksa atlanır) → macOS/Linux'ta hiç devreye girmez. Kök #1 üç
 /// platformda da aynı çalışır ve en yüksek önceliklidir.
 pub const ENV_MODELS_DIR: &str = "PEMF_AI_MODELS_DIR";
