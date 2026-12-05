@@ -778,8 +778,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `mime-types` | 3.0.2 | MIT | arayüz |
 | `mimic-fn` | 1.2.0 | MIT | arayüz |
 | `min-indent` | 1.0.1 | MIT | arayüz |
-| `minimatch` | 10.2.5 | BlueOak-1.0.0 | arayüz |
-| `minimatch` | 11.0.9 | BlueOak-1.0.0 | arayüz |
+| `minimatch` | 11.0.10 | BlueOak-1.0.0 | arayüz |
 | `minipass` | 7.1.3 | BlueOak-1.0.0 | arayüz |
 | `mkdirp` | 1.0.4 | MIT | arayüz |
 | `motion` | 12.38.0 | MIT | DEMA |
@@ -794,7 +793,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `negotiator` | 0.6.4 | MIT | arayüz |
 | `negotiator` | 1.0.0 | MIT | arayüz |
 | `node-fetch` | 2.7.0 | MIT | arayüz |
-| `node-forge` | 1.4.0 | (BSD-3-Clause OR GPL-2.0) | arayüz |
+| `node-forge` | 1.4.4 | (BSD-3-Clause OR GPL-2.0) | arayüz |
 | `node-int64` | 0.4.0 | MIT | arayüz |
 | `node-releases` | 2.0.37 | MIT | DEMA |
 | `node-releases` | 2.0.46 | MIT | arayüz |
@@ -945,7 +944,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `tailwindcss` | 4.2.2 | MIT | DEMA |
 | `tapable` | 2.3.2 | MIT | DEMA |
 | `terminal-link` | 2.1.1 | MIT | arayüz |
-| `terser` | 5.48.0 | BSD-2-Clause | arayüz |
+| `terser` | 5.51.4 | BSD-2-Clause | arayüz |
 | `throat` | 5.0.0 | MIT | arayüz |
 | `tinyglobby` | 0.2.16 | MIT | DEMA |
 | `tinyglobby` | 0.2.17 | MIT | arayüz |
@@ -992,8 +991,8 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `whatwg-url-minimum` | 0.1.2 | MIT | arayüz |
 | `which` | 2.0.2 | ISC | arayüz |
 | `wrap-ansi` | 7.0.0 | MIT | arayüz |
-| `ws` | 7.5.11 | MIT | arayüz |
-| `ws` | 8.21.0 | MIT | arayüz |
+| `ws` | 7.5.14 | MIT | arayüz |
+| `ws` | 8.23.1 | MIT | arayüz |
 | `xcode` | 3.0.1 | Apache-2.0 | arayüz |
 | `xml2js` | 0.6.0 | MIT | arayüz |
 | `xmlbuilder` | 11.0.1 | MIT | arayüz |

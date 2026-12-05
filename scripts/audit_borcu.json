@@ -1,5 +1,5 @@
 {
- "aciklama": "BAĞIMLILIK DENETİMİ LİSTESİ (istem 66 CT2 e · Y326 katman 8) — scripts/ci_audit.py + .github/workflows/security.yml okur. POLİTİKA (launcher/.cargo/audit.toml ile TUTARLI): `uygulanamaz` YALNIZ bu üründe erişilemeyen / platform dışı tavsiyeler içindir (gerekçe zorunlu) — GERÇEK açık oraya ASLA eklenmez. `bilinen_borc` 28-11 ölçümünde VAR olan gerçek açıklardır: yükseltme kararı [SAHİBE] (Y3: onnx / torch / torchvision sabit — kabul edilmiş risk). CIRCIR: liste yalnız KÜÇÜLÜR (paket yükseltilince satır silinir); listede olmayan YENİ açık CI'ı KIRMIZI yapar.",
+ "aciklama": "BAĞIMLILIK DENETİMİ LİSTESİ (istem 66 CT2 e · Y326 katman 8) — scripts/ci_audit.py + .github/workflows/security.yml okur. POLİTİKA (launcher/.cargo/audit.toml ile TUTARLI): `uygulanamaz` YALNIZ bu üründe erişilemeyen / platform dışı tavsiyeler içindir (gerekçe zorunlu) — GERÇEK açık oraya ASLA eklenmez. `bilinen_borc` 28-11 ölçümünde VAR olan gerçek açıklardır: yükseltme kararı [SAHİBE] (Y3: onnx / torch / torchvision sabit — kabul edilmiş risk). CIRCIR: liste yalnız KÜÇÜLÜR (paket yükseltilince satır silinir); listede olmayan YENİ açık CI'ı KIRMIZI yapar. `npm_uygulanamaz` (YC1b) aynı politika: yalnız ERİŞİLEMEZLİK KANITIYLA (`kanit` zorunlu) ve yamalı sürüm tüketiciyle uyumsuzken; her satırın erişilemezlik koşulunu tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py denetler.",
  "pip": {
   "uygulanamaz": [],
   "bilinen_borc": [
@@ -378,100 +378,12 @@
     "tavsiye": "GHSA-5p4m-2wfm-xmqj"
    },
    {
-    "paket": "minimatch",
-    "tavsiye": "GHSA-g3hv-75wg-m249"
-   },
-   {
     "paket": "nanoid",
     "tavsiye": "GHSA-28wg-ghj8-5hjv"
    },
    {
     "paket": "nanoid",
     "tavsiye": "GHSA-2v37-7h3g-55p8"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-2vgq-wchc-25w7"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-4487-j8r4-4g2f"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-4642-5mcj-2rqw"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-525v-9gp9-w22h"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-5cwg-6vw7-rj6p"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-5x38-2vff-x55p"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-6889-vf6x-f3g5"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-6cv4-p8m7-4r25"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-6qrw-m8cv-hcxf"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-6wvx-3r32-xmcg"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-7wch-p9px-956x"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-86w9-cpqp-85rv"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-8hrf-8g6f-7xwp"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-9wg5-mj3p-v49q"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-h46v-rmh6-fq4f"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-h6cr-wjv9-3cpp"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-hqq3-7jhf-c5jx"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-j8rw-jp99-435v"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-jc66-7q78-782g"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-rhr8-3pm8-cq29"
-   },
-   {
-    "paket": "node-forge",
-    "tavsiye": "GHSA-w4xr-hqv8-ch44"
    },
    {
     "paket": "postcss",
@@ -590,22 +502,6 @@
    {
     "paket": "js-yaml",
     "tavsiye": "GHSA-h67p-54hq-rp68"
-   },
-   {
-    "paket": "minimatch",
-    "tavsiye": "GHSA-23c5-xmqv-rm74"
-   },
-   {
-    "paket": "minimatch",
-    "tavsiye": "GHSA-3ppc-4f35-3m26"
-   },
-   {
-    "paket": "minimatch",
-    "tavsiye": "GHSA-7r86-cg39-jmmj"
-   },
-   {
-    "paket": "minimatch",
-    "tavsiye": "GHSA-g3hv-75wg-m249"
    },
    {
     "paket": "nanoid",
@@ -868,6 +764,195 @@
    {
     "paket": "vite",
     "tavsiye": "GHSA-v6wh-96g9-6wx3"
+   }
+  ]
+ },
+ "npm_uygulanamaz": {
+  "apps/ui": [
+   {
+    "paket": "glob",
+    "tavsiye": "GHSA-c6wh-w8c3-cv3g",
+    "surum": "7.2.3",
+    "ebeveynler": [
+     "@jest/reporters",
+     "jest-config",
+     "jest-runtime",
+     "test-exclude"
+    ],
+    "gerekce": "jest geliştirme aracının glob 7.x'i — ürüne girmez, açık özelliği (ignore) çağrılmaz, yamalı 14.x jest 29 ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açık yalnız `ignore` seçeneğinde (mutlak ignore deseni, kökte süslü parantez). glob 7.2.3'ün dört kopyası YALNIZ jest geliştirme ağacında (kilitte `dev: true`; APK / web paketi / EXE'ye girmez): @jest/reporters CoverageReporter.js:374 `glob.sync(desen)`, jest-config normalize.js:785 `glob.sync(proje)`, jest-runtime helpers.js:109 `glob.sync(yol.*)` — ÜÇÜ DE seçeneksiz (ignore YOK); test-exclude'un ignore geçen glob() / globSync()'i ÇAĞRILMAZ (tek tüketicisi babel-plugin-istanbul yalnız shouldInstrument kullanır, lib/index.js:108). (2) YAMALI SÜRÜM UYUMSUZ — yama yalnız glob 14.0.6+; 7.x çizgisine yama yok. glob 14 CJS `default` vermez ve fonksiyon değildir: @jest/reporters / jest-runtime `_interopRequireDefault(require('glob')).default.sync` → TypeError; test-exclude `promisify(require('glob'))` yüklemede ERR_INVALID_ARG_TYPE → jest --coverage tümden çöker (jest 30 da glob 10 kullanır — yine açık aralıkta). Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (kilitte 14.0.6 altı her glob kopyası dev + yalnız bu dört jest ebeveynli olmalı; değilse bu satır geçersiz → KIRMIZI)."
+   }
+  ],
+  "apps/web": [
+   {
+    "paket": "tar",
+    "tavsiye": "GHSA-3wwj-8j6r-q339",
+    "surum": "7.5.20",
+    "ebeveynler": [
+     "@mapbox/node-pre-gyp"
+    ],
+    "gerekce": "yalnız tür içe aktarılan @vercel/node'un geliştirme zinciri — tar kodu çağrılmaz; yamalı 8.x node-pre-gyp ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açıklar tar'ın ARŞİV AÇMA / AYRIŞTIRMA kodunda. apps/web'de tar'ın TEK tüketicisi @mapbox/node-pre-gyp 2.0.3, onun TEK tüketicisi @vercel/nft, onun TEK tüketicisi @vercel/node (kök devDependency; zincirin tamamı kilitte `dev: true`). @vercel/node sitede YALNIZ `import type { VercelRequest, VercelResponse }` olarak kullanılır (api/*.ts) — derlemede silinir, vite paketine ve Vercel işlevlerine çalışma kodu girmez. @vercel/nft node-pre-gyp'i yalnız ikili bulucu (`find`, lib/pre-binding.js) için yükler; tar yalnız node-pre-gyp'in install / package / testpackage CLI komutlarında (lib/node-pre-gyp.js:71 tembel require) — hiçbiri çağrılmaz. (2) YAMALI SÜRÜM UYUMSUZ — 7.x'in tamamı açık (7.5.22+ dört yeni gerileme ekler: 7.5.24'te 20 tavsiye, 7.5.20'de 18); temiz olan yalnız 8.x. tar 8.1.3 `create(opts, files, cb)` geri çağrısını HİÇ çağırmaz (Promise döner) → node-pre-gyp lib/package.js `tar.create({...}, files, cb)` sonsuza dek bekler; üst akış (@mapbox/node-pre-gyp 2.0.3 = son sürüm, tar ^7.4.0) yükseltme sunmuyor. Uyum betiği DENETIM/ZINCIR/yayin-1954/araclar/yc1b/uyum_web.cjs. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (tar zinciri yalnız bu üç dev ebeveyn + @vercel/node yalnız `import type` olmalı; değilse bu satırlar geçersiz → KIRMIZI)."
+   },
+   {
+    "paket": "tar",
+    "tavsiye": "GHSA-4pf9-5fpx-xmr6",
+    "surum": "7.5.20",
+    "ebeveynler": [
+     "@mapbox/node-pre-gyp"
+    ],
+    "gerekce": "yalnız tür içe aktarılan @vercel/node'un geliştirme zinciri — tar kodu çağrılmaz; yamalı 8.x node-pre-gyp ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açıklar tar'ın ARŞİV AÇMA / AYRIŞTIRMA kodunda. apps/web'de tar'ın TEK tüketicisi @mapbox/node-pre-gyp 2.0.3, onun TEK tüketicisi @vercel/nft, onun TEK tüketicisi @vercel/node (kök devDependency; zincirin tamamı kilitte `dev: true`). @vercel/node sitede YALNIZ `import type { VercelRequest, VercelResponse }` olarak kullanılır (api/*.ts) — derlemede silinir, vite paketine ve Vercel işlevlerine çalışma kodu girmez. @vercel/nft node-pre-gyp'i yalnız ikili bulucu (`find`, lib/pre-binding.js) için yükler; tar yalnız node-pre-gyp'in install / package / testpackage CLI komutlarında (lib/node-pre-gyp.js:71 tembel require) — hiçbiri çağrılmaz. (2) YAMALI SÜRÜM UYUMSUZ — 7.x'in tamamı açık (7.5.22+ dört yeni gerileme ekler: 7.5.24'te 20 tavsiye, 7.5.20'de 18); temiz olan yalnız 8.x. tar 8.1.3 `create(opts, files, cb)` geri çağrısını HİÇ çağırmaz (Promise döner) → node-pre-gyp lib/package.js `tar.create({...}, files, cb)` sonsuza dek bekler; üst akış (@mapbox/node-pre-gyp 2.0.3 = son sürüm, tar ^7.4.0) yükseltme sunmuyor. Uyum betiği DENETIM/ZINCIR/yayin-1954/araclar/yc1b/uyum_web.cjs. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (tar zinciri yalnız bu üç dev ebeveyn + @vercel/node yalnız `import type` olmalı; değilse bu satırlar geçersiz → KIRMIZI)."
+   },
+   {
+    "paket": "tar",
+    "tavsiye": "GHSA-7c32-79xj-j3jp",
+    "surum": "7.5.20",
+    "ebeveynler": [
+     "@mapbox/node-pre-gyp"
+    ],
+    "gerekce": "yalnız tür içe aktarılan @vercel/node'un geliştirme zinciri — tar kodu çağrılmaz; yamalı 8.x node-pre-gyp ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açıklar tar'ın ARŞİV AÇMA / AYRIŞTIRMA kodunda. apps/web'de tar'ın TEK tüketicisi @mapbox/node-pre-gyp 2.0.3, onun TEK tüketicisi @vercel/nft, onun TEK tüketicisi @vercel/node (kök devDependency; zincirin tamamı kilitte `dev: true`). @vercel/node sitede YALNIZ `import type { VercelRequest, VercelResponse }` olarak kullanılır (api/*.ts) — derlemede silinir, vite paketine ve Vercel işlevlerine çalışma kodu girmez. @vercel/nft node-pre-gyp'i yalnız ikili bulucu (`find`, lib/pre-binding.js) için yükler; tar yalnız node-pre-gyp'in install / package / testpackage CLI komutlarında (lib/node-pre-gyp.js:71 tembel require) — hiçbiri çağrılmaz. (2) YAMALI SÜRÜM UYUMSUZ — 7.x'in tamamı açık (7.5.22+ dört yeni gerileme ekler: 7.5.24'te 20 tavsiye, 7.5.20'de 18); temiz olan yalnız 8.x. tar 8.1.3 `create(opts, files, cb)` geri çağrısını HİÇ çağırmaz (Promise döner) → node-pre-gyp lib/package.js `tar.create({...}, files, cb)` sonsuza dek bekler; üst akış (@mapbox/node-pre-gyp 2.0.3 = son sürüm, tar ^7.4.0) yükseltme sunmuyor. Uyum betiği DENETIM/ZINCIR/yayin-1954/araclar/yc1b/uyum_web.cjs. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (tar zinciri yalnız bu üç dev ebeveyn + @vercel/node yalnız `import type` olmalı; değilse bu satırlar geçersiz → KIRMIZI)."
+   },
+   {
+    "paket": "tar",
+    "tavsiye": "GHSA-9239-v992-p74f",
+    "surum": "7.5.20",
+    "ebeveynler": [
+     "@mapbox/node-pre-gyp"
+    ],
+    "gerekce": "yalnız tür içe aktarılan @vercel/node'un geliştirme zinciri — tar kodu çağrılmaz; yamalı 8.x node-pre-gyp ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açıklar tar'ın ARŞİV AÇMA / AYRIŞTIRMA kodunda. apps/web'de tar'ın TEK tüketicisi @mapbox/node-pre-gyp 2.0.3, onun TEK tüketicisi @vercel/nft, onun TEK tüketicisi @vercel/node (kök devDependency; zincirin tamamı kilitte `dev: true`). @vercel/node sitede YALNIZ `import type { VercelRequest, VercelResponse }` olarak kullanılır (api/*.ts) — derlemede silinir, vite paketine ve Vercel işlevlerine çalışma kodu girmez. @vercel/nft node-pre-gyp'i yalnız ikili bulucu (`find`, lib/pre-binding.js) için yükler; tar yalnız node-pre-gyp'in install / package / testpackage CLI komutlarında (lib/node-pre-gyp.js:71 tembel require) — hiçbiri çağrılmaz. (2) YAMALI SÜRÜM UYUMSUZ — 7.x'in tamamı açık (7.5.22+ dört yeni gerileme ekler: 7.5.24'te 20 tavsiye, 7.5.20'de 18); temiz olan yalnız 8.x. tar 8.1.3 `create(opts, files, cb)` geri çağrısını HİÇ çağırmaz (Promise döner) → node-pre-gyp lib/package.js `tar.create({...}, files, cb)` sonsuza dek bekler; üst akış (@mapbox/node-pre-gyp 2.0.3 = son sürüm, tar ^7.4.0) yükseltme sunmuyor. Uyum betiği DENETIM/ZINCIR/yayin-1954/araclar/yc1b/uyum_web.cjs. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (tar zinciri yalnız bu üç dev ebeveyn + @vercel/node yalnız `import type` olmalı; değilse bu satırlar geçersiz → KIRMIZI)."
+   },
+   {
+    "paket": "tar",
+    "tavsiye": "GHSA-9hmx-4f52-v64x",
+    "surum": "7.5.20",
+    "ebeveynler": [
+     "@mapbox/node-pre-gyp"
+    ],
+    "gerekce": "yalnız tür içe aktarılan @vercel/node'un geliştirme zinciri — tar kodu çağrılmaz; yamalı 8.x node-pre-gyp ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açıklar tar'ın ARŞİV AÇMA / AYRIŞTIRMA kodunda. apps/web'de tar'ın TEK tüketicisi @mapbox/node-pre-gyp 2.0.3, onun TEK tüketicisi @vercel/nft, onun TEK tüketicisi @vercel/node (kök devDependency; zincirin tamamı kilitte `dev: true`). @vercel/node sitede YALNIZ `import type { VercelRequest, VercelResponse }` olarak kullanılır (api/*.ts) — derlemede silinir, vite paketine ve Vercel işlevlerine çalışma kodu girmez. @vercel/nft node-pre-gyp'i yalnız ikili bulucu (`find`, lib/pre-binding.js) için yükler; tar yalnız node-pre-gyp'in install / package / testpackage CLI komutlarında (lib/node-pre-gyp.js:71 tembel require) — hiçbiri çağrılmaz. (2) YAMALI SÜRÜM UYUMSUZ — 7.x'in tamamı açık (7.5.22+ dört yeni gerileme ekler: 7.5.24'te 20 tavsiye, 7.5.20'de 18); temiz olan yalnız 8.x. tar 8.1.3 `create(opts, files, cb)` geri çağrısını HİÇ çağırmaz (Promise döner) → node-pre-gyp lib/package.js `tar.create({...}, files, cb)` sonsuza dek bekler; üst akış (@mapbox/node-pre-gyp 2.0.3 = son sürüm, tar ^7.4.0) yükseltme sunmuyor. Uyum betiği DENETIM/ZINCIR/yayin-1954/araclar/yc1b/uyum_web.cjs. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (tar zinciri yalnız bu üç dev ebeveyn + @vercel/node yalnız `import type` olmalı; değilse bu satırlar geçersiz → KIRMIZI)."
+   },
+   {
+    "paket": "tar",
+    "tavsiye": "GHSA-ffhw-4r4q-5cwv",
+    "surum": "7.5.20",
+    "ebeveynler": [
+     "@mapbox/node-pre-gyp"
+    ],
+    "gerekce": "yalnız tür içe aktarılan @vercel/node'un geliştirme zinciri — tar kodu çağrılmaz; yamalı 8.x node-pre-gyp ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açıklar tar'ın ARŞİV AÇMA / AYRIŞTIRMA kodunda. apps/web'de tar'ın TEK tüketicisi @mapbox/node-pre-gyp 2.0.3, onun TEK tüketicisi @vercel/nft, onun TEK tüketicisi @vercel/node (kök devDependency; zincirin tamamı kilitte `dev: true`). @vercel/node sitede YALNIZ `import type { VercelRequest, VercelResponse }` olarak kullanılır (api/*.ts) — derlemede silinir, vite paketine ve Vercel işlevlerine çalışma kodu girmez. @vercel/nft node-pre-gyp'i yalnız ikili bulucu (`find`, lib/pre-binding.js) için yükler; tar yalnız node-pre-gyp'in install / package / testpackage CLI komutlarında (lib/node-pre-gyp.js:71 tembel require) — hiçbiri çağrılmaz. (2) YAMALI SÜRÜM UYUMSUZ — 7.x'in tamamı açık (7.5.22+ dört yeni gerileme ekler: 7.5.24'te 20 tavsiye, 7.5.20'de 18); temiz olan yalnız 8.x. tar 8.1.3 `create(opts, files, cb)` geri çağrısını HİÇ çağırmaz (Promise döner) → node-pre-gyp lib/package.js `tar.create({...}, files, cb)` sonsuza dek bekler; üst akış (@mapbox/node-pre-gyp 2.0.3 = son sürüm, tar ^7.4.0) yükseltme sunmuyor. Uyum betiği DENETIM/ZINCIR/yayin-1954/araclar/yc1b/uyum_web.cjs. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (tar zinciri yalnız bu üç dev ebeveyn + @vercel/node yalnız `import type` olmalı; değilse bu satırlar geçersiz → KIRMIZI)."
+   },
+   {
+    "paket": "tar",
+    "tavsiye": "GHSA-gvrf-jx37-rjv5",
+    "surum": "7.5.20",
+    "ebeveynler": [
+     "@mapbox/node-pre-gyp"
+    ],
+    "gerekce": "yalnız tür içe aktarılan @vercel/node'un geliştirme zinciri — tar kodu çağrılmaz; yamalı 8.x node-pre-gyp ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açıklar tar'ın ARŞİV AÇMA / AYRIŞTIRMA kodunda. apps/web'de tar'ın TEK tüketicisi @mapbox/node-pre-gyp 2.0.3, onun TEK tüketicisi @vercel/nft, onun TEK tüketicisi @vercel/node (kök devDependency; zincirin tamamı kilitte `dev: true`). @vercel/node sitede YALNIZ `import type { VercelRequest, VercelResponse }` olarak kullanılır (api/*.ts) — derlemede silinir, vite paketine ve Vercel işlevlerine çalışma kodu girmez. @vercel/nft node-pre-gyp'i yalnız ikili bulucu (`find`, lib/pre-binding.js) için yükler; tar yalnız node-pre-gyp'in install / package / testpackage CLI komutlarında (lib/node-pre-gyp.js:71 tembel require) — hiçbiri çağrılmaz. (2) YAMALI SÜRÜM UYUMSUZ — 7.x'in tamamı açık (7.5.22+ dört yeni gerileme ekler: 7.5.24'te 20 tavsiye, 7.5.20'de 18); temiz olan yalnız 8.x. tar 8.1.3 `create(opts, files, cb)` geri çağrısını HİÇ çağırmaz (Promise döner) → node-pre-gyp lib/package.js `tar.create({...}, files, cb)` sonsuza dek bekler; üst akış (@mapbox/node-pre-gyp 2.0.3 = son sürüm, tar ^7.4.0) yükseltme sunmuyor. Uyum betiği DENETIM/ZINCIR/yayin-1954/araclar/yc1b/uyum_web.cjs. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (tar zinciri yalnız bu üç dev ebeveyn + @vercel/node yalnız `import type` olmalı; değilse bu satırlar geçersiz → KIRMIZI)."
+   },
+   {
+    "paket": "tar",
+    "tavsiye": "GHSA-hqgx-p3r3-2cfg",
+    "surum": "7.5.20",
+    "ebeveynler": [
+     "@mapbox/node-pre-gyp"
+    ],
+    "gerekce": "yalnız tür içe aktarılan @vercel/node'un geliştirme zinciri — tar kodu çağrılmaz; yamalı 8.x node-pre-gyp ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açıklar tar'ın ARŞİV AÇMA / AYRIŞTIRMA kodunda. apps/web'de tar'ın TEK tüketicisi @mapbox/node-pre-gyp 2.0.3, onun TEK tüketicisi @vercel/nft, onun TEK tüketicisi @vercel/node (kök devDependency; zincirin tamamı kilitte `dev: true`). @vercel/node sitede YALNIZ `import type { VercelRequest, VercelResponse }` olarak kullanılır (api/*.ts) — derlemede silinir, vite paketine ve Vercel işlevlerine çalışma kodu girmez. @vercel/nft node-pre-gyp'i yalnız ikili bulucu (`find`, lib/pre-binding.js) için yükler; tar yalnız node-pre-gyp'in install / package / testpackage CLI komutlarında (lib/node-pre-gyp.js:71 tembel require) — hiçbiri çağrılmaz. (2) YAMALI SÜRÜM UYUMSUZ — 7.x'in tamamı açık (7.5.22+ dört yeni gerileme ekler: 7.5.24'te 20 tavsiye, 7.5.20'de 18); temiz olan yalnız 8.x. tar 8.1.3 `create(opts, files, cb)` geri çağrısını HİÇ çağırmaz (Promise döner) → node-pre-gyp lib/package.js `tar.create({...}, files, cb)` sonsuza dek bekler; üst akış (@mapbox/node-pre-gyp 2.0.3 = son sürüm, tar ^7.4.0) yükseltme sunmuyor. Uyum betiği DENETIM/ZINCIR/yayin-1954/araclar/yc1b/uyum_web.cjs. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (tar zinciri yalnız bu üç dev ebeveyn + @vercel/node yalnız `import type` olmalı; değilse bu satırlar geçersiz → KIRMIZI)."
+   },
+   {
+    "paket": "tar",
+    "tavsiye": "GHSA-jmj2-9c5q-vw73",
+    "surum": "7.5.20",
+    "ebeveynler": [
+     "@mapbox/node-pre-gyp"
+    ],
+    "gerekce": "yalnız tür içe aktarılan @vercel/node'un geliştirme zinciri — tar kodu çağrılmaz; yamalı 8.x node-pre-gyp ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açıklar tar'ın ARŞİV AÇMA / AYRIŞTIRMA kodunda. apps/web'de tar'ın TEK tüketicisi @mapbox/node-pre-gyp 2.0.3, onun TEK tüketicisi @vercel/nft, onun TEK tüketicisi @vercel/node (kök devDependency; zincirin tamamı kilitte `dev: true`). @vercel/node sitede YALNIZ `import type { VercelRequest, VercelResponse }` olarak kullanılır (api/*.ts) — derlemede silinir, vite paketine ve Vercel işlevlerine çalışma kodu girmez. @vercel/nft node-pre-gyp'i yalnız ikili bulucu (`find`, lib/pre-binding.js) için yükler; tar yalnız node-pre-gyp'in install / package / testpackage CLI komutlarında (lib/node-pre-gyp.js:71 tembel require) — hiçbiri çağrılmaz. (2) YAMALI SÜRÜM UYUMSUZ — 7.x'in tamamı açık (7.5.22+ dört yeni gerileme ekler: 7.5.24'te 20 tavsiye, 7.5.20'de 18); temiz olan yalnız 8.x. tar 8.1.3 `create(opts, files, cb)` geri çağrısını HİÇ çağırmaz (Promise döner) → node-pre-gyp lib/package.js `tar.create({...}, files, cb)` sonsuza dek bekler; üst akış (@mapbox/node-pre-gyp 2.0.3 = son sürüm, tar ^7.4.0) yükseltme sunmuyor. Uyum betiği DENETIM/ZINCIR/yayin-1954/araclar/yc1b/uyum_web.cjs. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (tar zinciri yalnız bu üç dev ebeveyn + @vercel/node yalnız `import type` olmalı; değilse bu satırlar geçersiz → KIRMIZI)."
+   },
+   {
+    "paket": "tar",
+    "tavsiye": "GHSA-mhqm-9wj8-w7r4",
+    "surum": "7.5.20",
+    "ebeveynler": [
+     "@mapbox/node-pre-gyp"
+    ],
+    "gerekce": "yalnız tür içe aktarılan @vercel/node'un geliştirme zinciri — tar kodu çağrılmaz; yamalı 8.x node-pre-gyp ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açıklar tar'ın ARŞİV AÇMA / AYRIŞTIRMA kodunda. apps/web'de tar'ın TEK tüketicisi @mapbox/node-pre-gyp 2.0.3, onun TEK tüketicisi @vercel/nft, onun TEK tüketicisi @vercel/node (kök devDependency; zincirin tamamı kilitte `dev: true`). @vercel/node sitede YALNIZ `import type { VercelRequest, VercelResponse }` olarak kullanılır (api/*.ts) — derlemede silinir, vite paketine ve Vercel işlevlerine çalışma kodu girmez. @vercel/nft node-pre-gyp'i yalnız ikili bulucu (`find`, lib/pre-binding.js) için yükler; tar yalnız node-pre-gyp'in install / package / testpackage CLI komutlarında (lib/node-pre-gyp.js:71 tembel require) — hiçbiri çağrılmaz. (2) YAMALI SÜRÜM UYUMSUZ — 7.x'in tamamı açık (7.5.22+ dört yeni gerileme ekler: 7.5.24'te 20 tavsiye, 7.5.20'de 18); temiz olan yalnız 8.x. tar 8.1.3 `create(opts, files, cb)` geri çağrısını HİÇ çağırmaz (Promise döner) → node-pre-gyp lib/package.js `tar.create({...}, files, cb)` sonsuza dek bekler; üst akış (@mapbox/node-pre-gyp 2.0.3 = son sürüm, tar ^7.4.0) yükseltme sunmuyor. Uyum betiği DENETIM/ZINCIR/yayin-1954/araclar/yc1b/uyum_web.cjs. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (tar zinciri yalnız bu üç dev ebeveyn + @vercel/node yalnız `import type` olmalı; değilse bu satırlar geçersiz → KIRMIZI)."
+   },
+   {
+    "paket": "tar",
+    "tavsiye": "GHSA-mpg7-vg3p-wc3m",
+    "surum": "7.5.20",
+    "ebeveynler": [
+     "@mapbox/node-pre-gyp"
+    ],
+    "gerekce": "yalnız tür içe aktarılan @vercel/node'un geliştirme zinciri — tar kodu çağrılmaz; yamalı 8.x node-pre-gyp ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açıklar tar'ın ARŞİV AÇMA / AYRIŞTIRMA kodunda. apps/web'de tar'ın TEK tüketicisi @mapbox/node-pre-gyp 2.0.3, onun TEK tüketicisi @vercel/nft, onun TEK tüketicisi @vercel/node (kök devDependency; zincirin tamamı kilitte `dev: true`). @vercel/node sitede YALNIZ `import type { VercelRequest, VercelResponse }` olarak kullanılır (api/*.ts) — derlemede silinir, vite paketine ve Vercel işlevlerine çalışma kodu girmez. @vercel/nft node-pre-gyp'i yalnız ikili bulucu (`find`, lib/pre-binding.js) için yükler; tar yalnız node-pre-gyp'in install / package / testpackage CLI komutlarında (lib/node-pre-gyp.js:71 tembel require) — hiçbiri çağrılmaz. (2) YAMALI SÜRÜM UYUMSUZ — 7.x'in tamamı açık (7.5.22+ dört yeni gerileme ekler: 7.5.24'te 20 tavsiye, 7.5.20'de 18); temiz olan yalnız 8.x. tar 8.1.3 `create(opts, files, cb)` geri çağrısını HİÇ çağırmaz (Promise döner) → node-pre-gyp lib/package.js `tar.create({...}, files, cb)` sonsuza dek bekler; üst akış (@mapbox/node-pre-gyp 2.0.3 = son sürüm, tar ^7.4.0) yükseltme sunmuyor. Uyum betiği DENETIM/ZINCIR/yayin-1954/araclar/yc1b/uyum_web.cjs. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (tar zinciri yalnız bu üç dev ebeveyn + @vercel/node yalnız `import type` olmalı; değilse bu satırlar geçersiz → KIRMIZI)."
+   },
+   {
+    "paket": "tar",
+    "tavsiye": "GHSA-p96f-8xj2-g85p",
+    "surum": "7.5.20",
+    "ebeveynler": [
+     "@mapbox/node-pre-gyp"
+    ],
+    "gerekce": "yalnız tür içe aktarılan @vercel/node'un geliştirme zinciri — tar kodu çağrılmaz; yamalı 8.x node-pre-gyp ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açıklar tar'ın ARŞİV AÇMA / AYRIŞTIRMA kodunda. apps/web'de tar'ın TEK tüketicisi @mapbox/node-pre-gyp 2.0.3, onun TEK tüketicisi @vercel/nft, onun TEK tüketicisi @vercel/node (kök devDependency; zincirin tamamı kilitte `dev: true`). @vercel/node sitede YALNIZ `import type { VercelRequest, VercelResponse }` olarak kullanılır (api/*.ts) — derlemede silinir, vite paketine ve Vercel işlevlerine çalışma kodu girmez. @vercel/nft node-pre-gyp'i yalnız ikili bulucu (`find`, lib/pre-binding.js) için yükler; tar yalnız node-pre-gyp'in install / package / testpackage CLI komutlarında (lib/node-pre-gyp.js:71 tembel require) — hiçbiri çağrılmaz. (2) YAMALI SÜRÜM UYUMSUZ — 7.x'in tamamı açık (7.5.22+ dört yeni gerileme ekler: 7.5.24'te 20 tavsiye, 7.5.20'de 18); temiz olan yalnız 8.x. tar 8.1.3 `create(opts, files, cb)` geri çağrısını HİÇ çağırmaz (Promise döner) → node-pre-gyp lib/package.js `tar.create({...}, files, cb)` sonsuza dek bekler; üst akış (@mapbox/node-pre-gyp 2.0.3 = son sürüm, tar ^7.4.0) yükseltme sunmuyor. Uyum betiği DENETIM/ZINCIR/yayin-1954/araclar/yc1b/uyum_web.cjs. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (tar zinciri yalnız bu üç dev ebeveyn + @vercel/node yalnız `import type` olmalı; değilse bu satırlar geçersiz → KIRMIZI)."
+   },
+   {
+    "paket": "tar",
+    "tavsiye": "GHSA-ph3c-p786-j4rp",
+    "surum": "7.5.20",
+    "ebeveynler": [
+     "@mapbox/node-pre-gyp"
+    ],
+    "gerekce": "yalnız tür içe aktarılan @vercel/node'un geliştirme zinciri — tar kodu çağrılmaz; yamalı 8.x node-pre-gyp ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açıklar tar'ın ARŞİV AÇMA / AYRIŞTIRMA kodunda. apps/web'de tar'ın TEK tüketicisi @mapbox/node-pre-gyp 2.0.3, onun TEK tüketicisi @vercel/nft, onun TEK tüketicisi @vercel/node (kök devDependency; zincirin tamamı kilitte `dev: true`). @vercel/node sitede YALNIZ `import type { VercelRequest, VercelResponse }` olarak kullanılır (api/*.ts) — derlemede silinir, vite paketine ve Vercel işlevlerine çalışma kodu girmez. @vercel/nft node-pre-gyp'i yalnız ikili bulucu (`find`, lib/pre-binding.js) için yükler; tar yalnız node-pre-gyp'in install / package / testpackage CLI komutlarında (lib/node-pre-gyp.js:71 tembel require) — hiçbiri çağrılmaz. (2) YAMALI SÜRÜM UYUMSUZ — 7.x'in tamamı açık (7.5.22+ dört yeni gerileme ekler: 7.5.24'te 20 tavsiye, 7.5.20'de 18); temiz olan yalnız 8.x. tar 8.1.3 `create(opts, files, cb)` geri çağrısını HİÇ çağırmaz (Promise döner) → node-pre-gyp lib/package.js `tar.create({...}, files, cb)` sonsuza dek bekler; üst akış (@mapbox/node-pre-gyp 2.0.3 = son sürüm, tar ^7.4.0) yükseltme sunmuyor. Uyum betiği DENETIM/ZINCIR/yayin-1954/araclar/yc1b/uyum_web.cjs. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (tar zinciri yalnız bu üç dev ebeveyn + @vercel/node yalnız `import type` olmalı; değilse bu satırlar geçersiz → KIRMIZI)."
+   },
+   {
+    "paket": "tar",
+    "tavsiye": "GHSA-qv2w-fc3h-pm27",
+    "surum": "7.5.20",
+    "ebeveynler": [
+     "@mapbox/node-pre-gyp"
+    ],
+    "gerekce": "yalnız tür içe aktarılan @vercel/node'un geliştirme zinciri — tar kodu çağrılmaz; yamalı 8.x node-pre-gyp ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açıklar tar'ın ARŞİV AÇMA / AYRIŞTIRMA kodunda. apps/web'de tar'ın TEK tüketicisi @mapbox/node-pre-gyp 2.0.3, onun TEK tüketicisi @vercel/nft, onun TEK tüketicisi @vercel/node (kök devDependency; zincirin tamamı kilitte `dev: true`). @vercel/node sitede YALNIZ `import type { VercelRequest, VercelResponse }` olarak kullanılır (api/*.ts) — derlemede silinir, vite paketine ve Vercel işlevlerine çalışma kodu girmez. @vercel/nft node-pre-gyp'i yalnız ikili bulucu (`find`, lib/pre-binding.js) için yükler; tar yalnız node-pre-gyp'in install / package / testpackage CLI komutlarında (lib/node-pre-gyp.js:71 tembel require) — hiçbiri çağrılmaz. (2) YAMALI SÜRÜM UYUMSUZ — 7.x'in tamamı açık (7.5.22+ dört yeni gerileme ekler: 7.5.24'te 20 tavsiye, 7.5.20'de 18); temiz olan yalnız 8.x. tar 8.1.3 `create(opts, files, cb)` geri çağrısını HİÇ çağırmaz (Promise döner) → node-pre-gyp lib/package.js `tar.create({...}, files, cb)` sonsuza dek bekler; üst akış (@mapbox/node-pre-gyp 2.0.3 = son sürüm, tar ^7.4.0) yükseltme sunmuyor. Uyum betiği DENETIM/ZINCIR/yayin-1954/araclar/yc1b/uyum_web.cjs. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (tar zinciri yalnız bu üç dev ebeveyn + @vercel/node yalnız `import type` olmalı; değilse bu satırlar geçersiz → KIRMIZI)."
+   },
+   {
+    "paket": "tar",
+    "tavsiye": "GHSA-rgjp-p5j7-w36x",
+    "surum": "7.5.20",
+    "ebeveynler": [
+     "@mapbox/node-pre-gyp"
+    ],
+    "gerekce": "yalnız tür içe aktarılan @vercel/node'un geliştirme zinciri — tar kodu çağrılmaz; yamalı 8.x node-pre-gyp ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açıklar tar'ın ARŞİV AÇMA / AYRIŞTIRMA kodunda. apps/web'de tar'ın TEK tüketicisi @mapbox/node-pre-gyp 2.0.3, onun TEK tüketicisi @vercel/nft, onun TEK tüketicisi @vercel/node (kök devDependency; zincirin tamamı kilitte `dev: true`). @vercel/node sitede YALNIZ `import type { VercelRequest, VercelResponse }` olarak kullanılır (api/*.ts) — derlemede silinir, vite paketine ve Vercel işlevlerine çalışma kodu girmez. @vercel/nft node-pre-gyp'i yalnız ikili bulucu (`find`, lib/pre-binding.js) için yükler; tar yalnız node-pre-gyp'in install / package / testpackage CLI komutlarında (lib/node-pre-gyp.js:71 tembel require) — hiçbiri çağrılmaz. (2) YAMALI SÜRÜM UYUMSUZ — 7.x'in tamamı açık (7.5.22+ dört yeni gerileme ekler: 7.5.24'te 20 tavsiye, 7.5.20'de 18); temiz olan yalnız 8.x. tar 8.1.3 `create(opts, files, cb)` geri çağrısını HİÇ çağırmaz (Promise döner) → node-pre-gyp lib/package.js `tar.create({...}, files, cb)` sonsuza dek bekler; üst akış (@mapbox/node-pre-gyp 2.0.3 = son sürüm, tar ^7.4.0) yükseltme sunmuyor. Uyum betiği DENETIM/ZINCIR/yayin-1954/araclar/yc1b/uyum_web.cjs. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (tar zinciri yalnız bu üç dev ebeveyn + @vercel/node yalnız `import type` olmalı; değilse bu satırlar geçersiz → KIRMIZI)."
+   },
+   {
+    "paket": "tar",
+    "tavsiye": "GHSA-wpwg-r92p-fjjh",
+    "surum": "7.5.20",
+    "ebeveynler": [
+     "@mapbox/node-pre-gyp"
+    ],
+    "gerekce": "yalnız tür içe aktarılan @vercel/node'un geliştirme zinciri — tar kodu çağrılmaz; yamalı 8.x node-pre-gyp ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açıklar tar'ın ARŞİV AÇMA / AYRIŞTIRMA kodunda. apps/web'de tar'ın TEK tüketicisi @mapbox/node-pre-gyp 2.0.3, onun TEK tüketicisi @vercel/nft, onun TEK tüketicisi @vercel/node (kök devDependency; zincirin tamamı kilitte `dev: true`). @vercel/node sitede YALNIZ `import type { VercelRequest, VercelResponse }` olarak kullanılır (api/*.ts) — derlemede silinir, vite paketine ve Vercel işlevlerine çalışma kodu girmez. @vercel/nft node-pre-gyp'i yalnız ikili bulucu (`find`, lib/pre-binding.js) için yükler; tar yalnız node-pre-gyp'in install / package / testpackage CLI komutlarında (lib/node-pre-gyp.js:71 tembel require) — hiçbiri çağrılmaz. (2) YAMALI SÜRÜM UYUMSUZ — 7.x'in tamamı açık (7.5.22+ dört yeni gerileme ekler: 7.5.24'te 20 tavsiye, 7.5.20'de 18); temiz olan yalnız 8.x. tar 8.1.3 `create(opts, files, cb)` geri çağrısını HİÇ çağırmaz (Promise döner) → node-pre-gyp lib/package.js `tar.create({...}, files, cb)` sonsuza dek bekler; üst akış (@mapbox/node-pre-gyp 2.0.3 = son sürüm, tar ^7.4.0) yükseltme sunmuyor. Uyum betiği DENETIM/ZINCIR/yayin-1954/araclar/yc1b/uyum_web.cjs. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (tar zinciri yalnız bu üç dev ebeveyn + @vercel/node yalnız `import type` olmalı; değilse bu satırlar geçersiz → KIRMIZI)."
+   },
+   {
+    "paket": "tar",
+    "tavsiye": "GHSA-xm6h-2993-3ch9",
+    "surum": "7.5.20",
+    "ebeveynler": [
+     "@mapbox/node-pre-gyp"
+    ],
+    "gerekce": "yalnız tür içe aktarılan @vercel/node'un geliştirme zinciri — tar kodu çağrılmaz; yamalı 8.x node-pre-gyp ile uyumsuz",
+    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açıklar tar'ın ARŞİV AÇMA / AYRIŞTIRMA kodunda. apps/web'de tar'ın TEK tüketicisi @mapbox/node-pre-gyp 2.0.3, onun TEK tüketicisi @vercel/nft, onun TEK tüketicisi @vercel/node (kök devDependency; zincirin tamamı kilitte `dev: true`). @vercel/node sitede YALNIZ `import type { VercelRequest, VercelResponse }` olarak kullanılır (api/*.ts) — derlemede silinir, vite paketine ve Vercel işlevlerine çalışma kodu girmez. @vercel/nft node-pre-gyp'i yalnız ikili bulucu (`find`, lib/pre-binding.js) için yükler; tar yalnız node-pre-gyp'in install / package / testpackage CLI komutlarında (lib/node-pre-gyp.js:71 tembel require) — hiçbiri çağrılmaz. (2) YAMALI SÜRÜM UYUMSUZ — 7.x'in tamamı açık (7.5.22+ dört yeni gerileme ekler: 7.5.24'te 20 tavsiye, 7.5.20'de 18); temiz olan yalnız 8.x. tar 8.1.3 `create(opts, files, cb)` geri çağrısını HİÇ çağırmaz (Promise döner) → node-pre-gyp lib/package.js `tar.create({...}, files, cb)` sonsuza dek bekler; üst akış (@mapbox/node-pre-gyp 2.0.3 = son sürüm, tar ^7.4.0) yükseltme sunmuyor. Uyum betiği DENETIM/ZINCIR/yayin-1954/araclar/yc1b/uyum_web.cjs. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (tar zinciri yalnız bu üç dev ebeveyn + @vercel/node yalnız `import type` olmalı; değilse bu satırlar geçersiz → KIRMIZI)."
    }
   ]
  }
