@@ -1,7 +1,305 @@
 {
  "aciklama": "BAĞIMLILIK DENETİMİ LİSTESİ (istem 66 CT2 e · Y326 katman 8) — scripts/ci_audit.py + .github/workflows/security.yml okur. POLİTİKA (launcher/.cargo/audit.toml ile TUTARLI): `uygulanamaz` YALNIZ bu üründe erişilemeyen / platform dışı tavsiyeler içindir (gerekçe zorunlu) — GERÇEK açık oraya ASLA eklenmez. `bilinen_borc` 28-11 ölçümünde VAR olan gerçek açıklardır: yükseltme kararı [SAHİBE] (Y3: onnx / torch / torchvision sabit — kabul edilmiş risk). CIRCIR: liste yalnız KÜÇÜLÜR (paket yükseltilince satır silinir); listede olmayan YENİ açık CI'ı KIRMIZI yapar. `npm_uygulanamaz` (YC1b) aynı politika: yalnız ERİŞİLEMEZLİK KANITIYLA (`kanit` zorunlu) ve yamalı sürüm tüketiciyle uyumsuzken; her satırın erişilemezlik koşulunu tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py denetler.",
  "pip": {
-  "uygulanamaz": [],
+  "uygulanamaz": [
+   {
+    "kimlik": "CVE-2026-144333",
+    "takma_ad": "GHSA-f65c-c2qh-wf3m",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock StrictSoftFileLock (platformdan bağımsız) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144334",
+    "takma_ad": "GHSA-fmp2-7mgr-gp5h",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock SoftFileLock / MarkerSoftFileLock (Windows kolu) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144335",
+    "takma_ad": "GHSA-cx2x-xp53-fq3w",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock AsyncReadWriteLock (POSIX kolu) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144336",
+    "takma_ad": "GHSA-qg3h-xpfc-449f",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock AsyncReadWriteLock (platformdan bağımsız) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144338",
+    "takma_ad": "GHSA-5qxg-3g64-7g62",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock AsyncReadWriteLock (POSIX kolu) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144339",
+    "takma_ad": "GHSA-57mc-wxv7-332q",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock FileLock / AsyncFileLock (yerel kilit) (Windows kolu) — üründe FileLock yalnız huggingface_hub indirme / torch Inductor yolunda oluşur — ürün bu yolları çağırmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144340",
+    "takma_ad": "GHSA-c7vg-7rqj-fjhq",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock AsyncSoftReadWriteLock (platformdan bağımsız) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144342",
+    "takma_ad": "GHSA-jcqr-c9r9-vgjh",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock StrictSoftFileLock (Windows kolu) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144352",
+    "takma_ad": "GHSA-v72p-9mx4-gh3c",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock ReadWriteLock (platformdan bağımsız) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144353",
+    "takma_ad": "GHSA-hjx8-83j4-9x3q",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock ReadWriteLock (platformdan bağımsız) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144381",
+    "takma_ad": "GHSA-gqj6-5294-r46r",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock StrictSoftFileLock (platformdan bağımsız) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144382",
+    "takma_ad": "GHSA-7mx6-8qvh-pvc4",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock SoftReadWriteLock (Linux kolu) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144383",
+    "takma_ad": "GHSA-8gxc-gmm5-cjc4",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock async kilitler (yürütücüye bırakma) (platformdan bağımsız) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144384",
+    "takma_ad": "GHSA-h4mc-mqxc-5vrm",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock SoftFileLock ailesi (yumuşak kilit) (Linux kolu) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144385",
+    "takma_ad": "GHSA-vggp-mrgc-7g8j",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock ReadWriteLock (platformdan bağımsız) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144386",
+    "takma_ad": "GHSA-x3f4-g3q6-f985",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock SoftReadWriteLock (platformdan bağımsız) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144387",
+    "takma_ad": "GHSA-j77v-qg7h-37qr",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock SoftReadWriteLock (platformdan bağımsız) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144388",
+    "takma_ad": "GHSA-8f2v-28m2-26xx",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock StrictSoftFileLock (Unix kolu) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144389",
+    "takma_ad": "GHSA-6hxh-7x44-pwfg",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock MarkerSoftFileLock / SoftFileLease (Windows kolu) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144391",
+    "takma_ad": "GHSA-q5j8-xrw5-8mhf",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock StrictSoftFileLock (POSIX kolu) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144392",
+    "takma_ad": "GHSA-f37p-fqrx-f498",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock StrictSoftFileLock (Windows kolu) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144393",
+    "takma_ad": "GHSA-jw9g-h6rh-jp8v",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock SoftReadWriteLock (POSIX kolu) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144394",
+    "takma_ad": "GHSA-fff3-xpx8-wvvv",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock SoftReadWriteLock (Linux kolu) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144395",
+    "takma_ad": "GHSA-22wc-j8c9-7gxg",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock ReadWriteLock (POSIX kolu) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144403",
+    "takma_ad": "GHSA-6w8w-m5rc-xhvp",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock StrictSoftFileLock (POSIX kolu) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144404",
+    "takma_ad": "GHSA-qhq2-c99f-cqjv",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.3.0"
+    ],
+    "gerekce": "filelock StrictSoftFileLock (Windows kolu) — üründe bu bileşen hiç oluşturulmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   },
+   {
+    "kimlik": "CVE-2026-144405",
+    "takma_ad": "GHSA-386w-3w6q-9c53",
+    "paket": "filelock",
+    "surum": "3.29.0",
+    "yamali": [
+     "4.2.12"
+    ],
+    "gerekce": "filelock FileLock / UnixFileLock (Unix kolu) — üründe FileLock yalnız huggingface_hub indirme / torch Inductor yolunda oluşur — ürün bu yolları çağırmaz; yaması yalnız Python ≥ 3.11 filelock'ta (ürün CPython 3.10)",
+    "kanit": "YC1c (istem 77 · Y442, 06-12): (1) YAMALI SÜRÜM UYUMSUZ — bu tavsiyelerin yaması filelock 4.2.12 / 4.3.0'da; filelock 4.1.1 ve sonrası `Requires-Python >=3.11`, ürünün yorumlayıcısı gömülü CPython 3.10 (son 3.10 uyumlu sürüm 4.1.0 bu açıkları KAPATMAZ); ayrıca geliştirme aracı virtualenv 21.3.1 `filelock<4` ister. (2) ERİŞİLEMEZ — sevk ağacında filelock'u içe aktaran YALNIZ iki dağıtım var: huggingface_hub (`utils/_fixes.py`; kilit nesneleri yalnız hf_hub_download / snapshot_download / yerel klasör indirmesinde) ve torch (`_inductor/codecache.py`, işlev içinde; yalnız torch.compile / Inductor). Ürün kodu (apps, ai_hub, ai, ai_service, moduller, pemf_gui) filelock / huggingface_hub / torch.compile / torch.hub / cpp_extension kullanmaz; timm.create_model çağrılarının hepsi pretrained=False (modeller yerel dosyadan). Tavsiyelerin bileşenleri (SQLite ReadWriteLock / AsyncReadWriteLock, SoftFileLock / MarkerSoftFileLock / SoftFileLease / StrictSoftFileLock / SoftReadWriteLock, async kilitler, POSIX / Linux kolları) ürün sürecinde HİÇ oluşturulmaz; Windows yerel FileLock tavsiyesi (CVE-2026-144339) de yalnız o indirme / derleme yollarında ve yalnız kilit dosyasına okuma erişimi olan başka yerel hesabın edinmeyi geciktirmesidir. Kapı: tests/test_YC1c_filelock_uygulanamaz_ERISILEMEZ_KAPI.py (koşullardan biri bozulursa KIRMIZI → satır artık uygulanamaz değildir)."
+   }
+  ],
   "bilinen_borc": [
    {
     "paket": "anyio",
