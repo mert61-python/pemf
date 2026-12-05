@@ -18,8 +18,8 @@ kalir, disa aktarma OPERATORUN acik eylemidir).
 
 ⚠️ GOVDELER DEGISTIRILMEDI — AST ile bayt bayt tasindi.
 
-`self` uzerinden kullandigi ve ANA SINIFTA kalan uyeler: `MIN_FREE_DISK_MB`, `_DOGAL_ANAHTAR`, `_ILISKILER`,
-`_TASINAN_TABLOLAR`, `_disk_usage_provider`, `_get_connection`, `_get_sqlcipher_key`, `_import_sqlcipher`, `db_path`,
+`self` uzerinden kullandigi ve ANA SINIFTA kalan uyeler: `MIN_FREE_DISK_MB`, `_DOGAL_ANAHTAR`, `_ICERIK_ANAHTARI`, `_ILISKILER`,
+`_REPLACE_ALL_KORUNAN`, `_TASINAN_TABLOLAR`, `_disk_usage_provider`, `_get_connection`, `_get_sqlcipher_key`, `_import_sqlcipher`, `db_path`,
 `logger`.
 """
 
@@ -461,7 +461,7 @@ class BakimKarisimi:
         bobin-koşuları/telemetrisi hedefte BAŞKA bir seansa bağlanırdı — hastanın verisi başka
         hastanın kaydında görünürdü (bkz. `_ILISKILER` üstündeki denetim notu).
 
-        ⚠️ `replace=True` hedefteki TÜM taşınan tabloları SİLER. Varsayılan `False` EKLER —
+        ⚠️ `replace=True` hedefteki taşınan tabloları SİLER (`_REPLACE_ALL_KORUNAN` hariç — GI3 · S-GI2.2). Varsayılan `False` EKLER —
         aynı dosyayı iki kez içe aktarmak KAYITLARI ÇOĞALTIR; çağıran (API) bunu boş-hedef
         kuralıyla engeller.
 
@@ -499,7 +499,7 @@ class BakimKarisimi:
                 # Çocuktan ebeveyne doğru sil (FK ihlali olmasın). Hata YUTULMAZ (yukarıdaki not); yalnız bu sürümde
                 # olmayan tablo atlanır.
                 for tablo in reversed(self._TASINAN_TABLOLAR):
-                    if tablo in var_olan_tablolar:
+                    if tablo in var_olan_tablolar and tablo not in self._REPLACE_ALL_KORUNAN:  # GI3 · S-GI2.2 (a)
                         cursor.execute(f"DELETE FROM {tablo}")
 
             for tablo in self._TASINAN_TABLOLAR:
@@ -535,6 +535,15 @@ class BakimKarisimi:
                         alan[kol] = yeni
                     if atla:
                         continue
+                    icerik = self._ICERIK_ANAHTARI.get(tablo)
+                    if (
+                        icerik
+                        and cursor.execute(
+                            f"SELECT 1 FROM {tablo} WHERE " + " AND ".join(f"{k} IS ?" for k in icerik),
+                            [alan.get(k) for k in icerik],
+                        ).fetchone()
+                    ):
+                        continue  # GI3 · GI2-C.4: aynı kayıt hedefte var (korunan tablo) → çiftlenmez
                     ph = ", ".join("?" for _ in alan)
                     try:
                         cursor.execute(f"INSERT INTO {tablo} ({', '.join(alan)}) VALUES ({ph})", list(alan.values()))

@@ -732,7 +732,28 @@ class TreatmentHistoryDB(
         "sensor_samples",
         "session_events",
         "ai_analyses",
+        # GI3 · GI2-C.4 = GB-C1: Y308 sensör konumları (seansa bağlı) + Y119 hekimin AI Pro onay / ret gerekçesi — eskiden pakete
+        # girmiyordu (eski cihaz silinince geri dönüşsüz kayıp). Eski paket bu anahtarları taşımaz → boş geçilir; 1.9.53 bilmediği
+        # anahtarı yok sayar. Kapı: tests/test_GI3_C4_veri_tasima_YENI_tablolari_tasir.py
+        "sensor_konumlari",
+        "ai_pro_kararlari",
     )
+
+    #: GI3 · S-GI2.2 (a): REPLACE_ALL bu tabloları SİLMEZ — Y131 kritik olay deseni: yedekten SONRA verilen hekim kararı kaybolmaz.
+    _REPLACE_ALL_KORUNAN = ("ai_pro_kararlari",)
+
+    #: Doğal UNIQUE anahtarı olmayan tablo: hedefte bu kolonları AYNI satır varsa yedekteki ÇİFTLENMEZ. Gerekçe metni anahtar DEĞİL —
+    #: KVKK maskesiyle (`thdb_pii`) değişmiş satır, yedekteki maskesiz kopyasıyla yeniden eklenmesin.
+    _ICERIK_ANAHTARI = {"ai_pro_kararlari": ("created_at", "proposal_id", "karar", "operator_email", "patient_uuid")}
+
+    #: Tedavi DB'sinde olup TAŞINMAYAN tablolar — gerekçesiyle. Kapı: şemadaki her tablo ya taşınan ya da burada (yeni tablo sessizce
+    #: dışarıda kalamaz).
+    _TASINMAYAN_TABLOLAR = {
+        "schema_migrations": "şema sürüm kaydı — hedef cihaz kendi göçlerini uygular; taşınırsa göç durumu bozulur",
+        "system_settings": "cihaza özgü ayar / göç işaretleri — başka cihaza geçerse göçler atlanır ya da yinelenir",
+        "outbox_messages": "bulut senkron kuyruğu (A-15 uykuda) — cihaza özgü teslim durumu; taşınırsa iletiler yeniden gönderilir",
+        "audit_events": "cihazın kendi değişmez denetim izi (zincirli) — başka cihaza kopyalanırsa zincir ve kaynak karışır",
+    }
 
     #: Tablo -> hedefte AYNI kaydı bulmaya yarayan UNIQUE doğal anahtar. Mükerrer bir satırda
     #: (aynı hasta / aynı olay) INSERT patlar; bu anahtarla mevcut kaydın id'si bulunup eşlemeye
@@ -747,6 +768,7 @@ class TreatmentHistoryDB(
         ("sensor_samples", "session_id"): "treatment_sessions",
         ("session_events", "session_id"): "treatment_sessions",
         ("sensor_run_summary", "coil_run_id"): "session_coil_runs",
+        ("sensor_konumlari", "session_id"): "treatment_sessions",  # GI3 · GI2-C.4
     }
 
     @staticmethod
