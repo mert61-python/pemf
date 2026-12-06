@@ -1,62 +1,62 @@
 {
   "schema": 2,
-  "version": "1.9.53",
-  "tag": "client-app-v1.9.53",
+  "version": "2.4.0",
+  "tag": "client-app-v2.4.0",
   "runtimes": {},
   "layers": {
     "win-x64": {
       "app": {
-        "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v1.9.53/base-app.zip",
-        "sha256": "d70902ec9b96326a14962e7a7bfb2652cdda78058d1dcd2fc32823cc8a7c5418",
-        "size": 85532917,
+        "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.0/base-app.zip",
+        "sha256": "6898052f61f95edd72abdac2b2f5c7a96990f89bf4cecde22e721833e548419f",
+        "size": 85100272,
         "kind": "zip"
       },
       "deps": {
-        "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v1.9.53/base-deps.zip",
-        "sha256": "720a60be1bb752c4ea9df3f26f065e6734ef7541a6b9f379547d22a738eff773",
-        "size": 1486502160,
+        "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.0/base-deps.zip",
+        "sha256": "5bf8741e237da4f697a297995aff82e585f21d4d748532d34cc0b05613e1cf73",
+        "size": 1473913914,
         "kind": "zip"
       },
       "rollout": 100
     }
   },
   "models": {
+    "vet": {
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.0/vet.zip",
+      "sha256": "b87f121320ce6829d3fccfdd0cfe0ea4ae0bcd40cda2428dbf2a3e991a70c173",
+      "size": 157115727,
+      "kind": "zip"
+    },
+    "research": {
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.0/research.zip",
+      "sha256": "f795623be14170ef941f719b48a1ad2ac4de07421e601238845e09f0671c5e91",
+      "size": 1239497234,
+      "kind": "zip"
+    },
     "home": {
       "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v1.9.25/home.zip",
       "sha256": "dacd4b90814e34f62053eec7ae4a205f079abc00775898e8c2d7122f79268db6",
       "size": 333465719,
-      "kind": "zip"
-    },
-    "vet": {
-      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v1.9.53/vet.zip",
-      "sha256": "6ff9b90f095e537a28b1c015a3b930885eb2e86422c412ae4aa01bc8fa88bca8",
-      "size": 200814175,
-      "kind": "zip"
-    },
-    "research": {
-      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v1.9.53/research.zip",
-      "sha256": "6b120a691f1962a202d524b1dfe9f8a763366f9c88624f114cf72b0e7f01fb8f",
-      "size": 1663690727,
       "kind": "zip"
     }
   },
   "profiles": {
+    "vet": {
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.0/vet.zip",
+      "sha256": "b87f121320ce6829d3fccfdd0cfe0ea4ae0bcd40cda2428dbf2a3e991a70c173",
+      "size": 157115727,
+      "kind": "zip"
+    },
+    "research": {
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.0/research.zip",
+      "sha256": "f795623be14170ef941f719b48a1ad2ac4de07421e601238845e09f0671c5e91",
+      "size": 1239497234,
+      "kind": "zip"
+    },
     "home": {
       "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v1.9.25/home.zip",
       "sha256": "dacd4b90814e34f62053eec7ae4a205f079abc00775898e8c2d7122f79268db6",
       "size": 333465719,
-      "kind": "zip"
-    },
-    "vet": {
-      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v1.9.53/vet.zip",
-      "sha256": "6ff9b90f095e537a28b1c015a3b930885eb2e86422c412ae4aa01bc8fa88bca8",
-      "size": 200814175,
-      "kind": "zip"
-    },
-    "research": {
-      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v1.9.53/research.zip",
-      "sha256": "6b120a691f1962a202d524b1dfe9f8a763366f9c88624f114cf72b0e7f01fb8f",
-      "size": 1663690727,
       "kind": "zip"
     }
   },
@@ -74,24 +74,24 @@
   "_layers_note": "KATMANLI PAKET (2026-08-08): client >=1.9.13 'layers' bolumunu OKUR ve tek parca 'runtimes'i YOK SAYAR. Siradan bir surumde yalniz base-app.zip (~71 MB) iner; base-deps.zip (~1,19 GB) yalniz bagimliliklar degisince yenilenir. 'runtimes'/'base' girdileri ESKI launcher'lar (<=1.9.12) icin DURUYOR ve o yayindaki base.zip'i gosterir — DOKUNMAYIN, silerseniz eski client'lar kurulum yapamaz. Eski client acilista zaten kendini gunceller, sonra katmanli yola gecer.",
   "_rollout_note": "GERI CEKME ANAHTARI: layers.<platform>.rollout = 0-100 (varsayilan 100 = herkes). Bozuk bir yayin fark edilirse 0 yazip manifest'i yeniden yukleyin — henuz guncellememis HICBIR cihaz almaz. Kademeli acmak icin once 10, sonra 50, sonra 100. Cihaz dilimi kurulum kimliginden turer, KARARLIDIR (ayni cihaz zaman icinde zipilamaz).",
   "launcher": {
-    "version": "1.9.55",
-    "url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v1.9.55/PEMFVetClient-Setup.exe",
-    "installer_url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v1.9.55/PEMFVetClient-Setup-1.9.55.exe",
-    "sha256": "4883ba02434a11530226d59cb8d29e986222f92869279d3947e658ef540c25e2",
-    "size": 301181214,
+    "version": "2.4.0",
+    "url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.0/PEMFVetClient-Setup.exe",
+    "installer_url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.0/PEMFVetClient-Setup-2.4.0.exe",
+    "sha256": "0d55e46017abd03fcd6fd70cbbaaddb8bf5311fd3bc7ac437bd1c6f81ad5a4e9",
+    "size": 301832571,
     "rollout": 100,
-    "notes": "İnternetsiz açılan PEMF Vet Client, bağlantı gelince kendiliğinden çevrimiçine döner. Bilgisayar ikinci bir Windows hesabıyla da kullanılıyorsa paylaşım kartı açılışta kaybolmaz; \"İzin ver\" PEMF'in kendi programlarının Windows güvenlik duvarı engelini kaldırır. Kurulum bitince durum satırı \"uygulama penceresi açıldı\" der.",
-    "notes_en": "PEMF Vet Client opened without internet now goes back online by itself when the connection returns. If the computer is also used from a second Windows account, the sharing card no longer disappears at startup, and \"Allow\" removes the Windows Firewall block on PEMF's own programs. After setup the status line says \"app window opened\"."
+    "notes": "Başlatıcının paket açma ve bağlantı kütüphaneleri yamalı sürümlere yükseltildi. Uygulama penceresi kapatılıp hemen \"Başlat\"a basıldığında pencere artık hata sayfasında kalmaz: önce kapanış biter, sonra uygulama yeniden açılır. Disk darsa kurulum ya da güncelleme bitince indirilen paketlerin kopyaları silinir; Hazır ekranında Depolama satırı ve \"Önbelleği temizle\" düğmesi var. Başlatıcı yalnız kendi başlattığı uygulama arka ucuna bağlanır (başka bir Windows hesabının ya da eski sürümün arka ucu sahiplenilmez). Bir güncelleme geri alınamadığında başlatıcı bunu açıkça söyler.",
+    "notes_en": "The launcher's package-extraction and connection libraries were updated to patched versions. Pressing \"Start\" right after closing the app window no longer leaves the window on an error page: closing finishes first, then the app opens again. If the disk is low, downloaded package copies are deleted when an install or update finishes; the Ready screen shows a Storage line and a \"Clear cache\" button. The launcher connects only to the app back end it started itself (a back end started by another Windows account or an older version is not taken over). When an update cannot be rolled back, the launcher says so clearly."
   },
   "mobile": {
     "android": {
-      "version": "2.3.36",
-      "versionCode": 43,
-      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v1.9.53/PEMF_Vet_Mobil-2.3.36.apk",
-      "sha256": "1f12d4d546c1f110fd97f003ca41964dca273f6e892e001f7e1467370783b654",
-      "size": 129371983,
-      "notes": "Bilgisayardaki PEMF 1.9.53 ile gelen ekran değişiklikleri telefonda da: sensör grafiğinde saat ekseni ve yakınlaştırma, hasta listesinde erişim sorununun nedeni ve yapılacak adım, AI Pro'da frekans seçimi ve kuyu haritası. Kabin sensörü kartı, sensör konumu girişi ve seans detayındaki alan grafiği telefonda da.",
-      "notes_en": "Screen changes that come with PEMF 1.9.53 on the computer are on the phone too: a clock axis and zoom on the sensor chart, the reason and next step when the patient list cannot be accessed, and frequency selection and the well map in AI Pro. The cabin sensor card, sensor position entry and the field chart in session details are on the phone too."
+      "version": "2.4.0",
+      "versionCode": 45,
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.0/PEMF_Vet_Mobil-2.4.0.apk",
+      "sha256": "8e0c69add85058429b738595ad75fe34f964646f531e5bf25ba2a0aef20e6a86",
+      "size": 129451047,
+      "notes": "Klinik ağında (internetsiz PEMF etkin noktası dahil) kodla eşleştirme doğrudan bağlı cihazla yapılır; eşleştirilmemiş telefonda eşleştirme rehberi kendiliğinden açılır. Bilgisayardaki PEMF 2.4.0 ile gelen ekran değişiklikleri (eşleşmiş cihazlar, silme kuralı, kabin kalibrasyonunu taşıma) telefonda da. Kontrol'deki iki Başlat düğmesi (Toplu / Bobin Ayarlarıyla), geçmişteki başlatma türü ve AI Pro onay ekranındaki sürüş amacı telefonda da. Kabin kalibrasyonu kartındaki kabin işaretleri durumu ve İşaretleri denetle düğmesi ile fantom AI Pro sürüşü telefonda da. Kontrol'deki 0 Hz iletileri (bobinler park edildi / bobin durduruldu) telefonda da. Ana Ekran'da kaydırınca üstte kalan ACİL DURDUR, geliştirici modülü sürerken her ekranda kayan ACİL DURDUR ve yanıt beklerken de basılabilen AI Pro Durdur telefonda da.",
+      "notes_en": "On the clinic network (including the offline PEMF hotspot) pairing with the code is done directly with the connected device; on an unpaired phone the pairing guide opens by itself. Screen changes that come with PEMF 2.4.0 on the computer (paired devices, the deletion rule, moving the cabin calibration) are on the phone too. The two Start buttons on the Control tab (Bulk / With Coil Settings), the start type in the history and the drive goal on the AI Pro approval screen are on the phone too. The cabin markers status and the Check markers button on the cabin calibration card, and phantom AI Pro driving, are on the phone too. The 0 Hz messages on the Control tab (coils parked / coil stopped) are on the phone too. The Home screen EMERGENCY STOP that stays at the top while scrolling, the floating EMERGENCY STOP on every screen while a developer module is driving, and AI Pro Stop that can be pressed while its request is pending are on the phone too."
     }
   }
 }

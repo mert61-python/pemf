@@ -6,7 +6,7 @@
 > başına değil, *birlikte* kötüdür: bir davranış değiştiğinde veteriner bunu arıza sanar, destek de
 > hangi sürümün ne yaptığını bilemez. (2026-08-09 denetimi, Tier 3.)
 
-## launcher 2.4.0 — 2026-12-02 · app 2.4.0 · mobile 2.4.0
+## launcher 2.4.0 — 2026-12-06 · app 2.4.0 · mobile 2.4.0
 
 > ⚠️ **Güncellemeden sonra her telefon BİR KEZ yeniden eşleştirilmelidir.** Önce telefon uygulamasını **2.4.0**'a güncelleyin
 > (internet varken uygulama güncellemeyi kendisi önerir). Sonra "Bu cihaz eşleştirilmemiş" yazısına dokunup cihazın (klinik
@@ -149,10 +149,10 @@ istek, cihazın kendi ekranı sayılmaz — eşleştirme anahtarı ister (Origin
 (süren seans mühürlenmez) · otomatik yedek tam bütünlük denetimiyle (`quick_check`) · model kökü sırasında ProgramData en sona ·
 parola sıfırlama sayfası (GitHub Pages `reset.html`) yalnız e-postadaki kurtarma bağlantısıyla açıldığında parola değiştirir. Eski frontend OTA kanalı sürümü 1.4.5 (kullanım dışı; yalnız sürüm dosyası).
 
-## app 2.4.0 — 2026-12-02 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.0 bölümünde)
+## app 2.4.0 — 2026-12-06 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.0 bölümünde)
 
-Paket kimliği yayın günü (YC1) manifestle birlikte yazılır. Tek-parça `base.zip` YAYINLANMADI. Bağımlılık katmanı DEĞİŞTİ (bağımlılık
-yamaları; yeni URL `client-app-v2.4.0`).
+Paket kimliği (`buildId` — zip sha 12 hane; içerik kimliği `icerik`[:12] ayrı): `6898052f61f9` · içerik kimliği `199cd3ab7058`.
+Tek-parça `base.zip` YAYINLANMADI. Bağımlılık katmanı DEĞİŞTİ (`5bf8741e237d`, bağımlılık yamaları; yeni URL `client-app-v2.4.0`).
 
 ## launcher 1.9.55 — 2026-11-25 · app 1.9.53 · mobile 2.3.36 (yayın adayı: tarih PLANLANAN yayın günü — yayın başka gün olursa bu tarih ve sitedeki sürüm tarihi o gün yazılır; paket kimliği yayın günü)
 

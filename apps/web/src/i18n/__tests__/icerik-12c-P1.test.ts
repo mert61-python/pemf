@@ -63,7 +63,7 @@ const ALTIN: Record<string, unknown> = {
  },
  "CLIENT": {
   "channel": "Sürüm 2026.1",
-  "releaseDate": "2 Ara 2026",
+  "releaseDate": "6 Ara 2026",
   "androidOs": "Android 8.0 ve üzeri · telefona doğrudan kurulur"
  },
  "MODULES": [
@@ -242,7 +242,7 @@ const ALTIN: Record<string, unknown> = {
   }
  ],
  "PATCH": {
-  "date": "2 Ara 2026",
+  "date": "6 Ara 2026",
   "notes": [
    "Güncellemeden sonra her telefon bir kez cihazın Ayarlar ekranındaki eşleştirme koduyla yeniden eşleştirilir: klinik ağında hasta verisine yalnız eşleştirilmiş cihazlar erişir. ACİL DURDUR eşleştirme beklemez.",
    "Kontrol kartının yazılımı gerekirse kendiliğinden güncellenir: karttaki yazılım önce yedeklenir, olmazsa eski sürüme dönülür.",
