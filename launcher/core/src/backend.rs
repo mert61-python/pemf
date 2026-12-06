@@ -2572,7 +2572,6 @@ mod tests {
     /// durdurma yolu broker'a ulaşan STOP publish'idir.
     #[test]
     fn dogrulanmayan_estop_yeniden_denenir() {
-        use std::io::Read;
         use std::sync::atomic::{AtomicUsize, Ordering};
         use std::sync::Arc;
 
@@ -2580,17 +2579,22 @@ mod tests {
         let port = listener.local_addr().unwrap().port();
         let hits = Arc::new(AtomicUsize::new(0));
         let hits2 = hits.clone();
+        let istekler = Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
+        let istekler2 = istekler.clone();
         std::thread::spawn(move || {
             for stream in listener.incoming() {
                 let Ok(mut s) = stream else { continue };
-                let mut buf = [0u8; 1024];
-                let read = s.read(&mut buf).unwrap_or(0);
+                // YC1c (R1-E15 kararsızlığı): `tam_istegi_oku` başlık + `Content-Length` kadar gövdeyi okur — ureq ikisini AYRI yazabilir; tek `read`
+                // gövdeyi okumadan yanıtlayıp kapatınca istemci bağlantı sıfırlaması görür → `Yanitsiz` → ACİL DURDUR yedeği ikinci
+                // isteği atar ve sayaç, ikinci KAPANIŞ denemesi silinse de 2 olurdu (mutant zamanlamaya bağlı hayatta kalıyordu).
+                let al = tam_istegi_oku(&mut s);
                 // ⚠️ Yalnız GERÇEK istekleri say. `find_free_port`'un boşluk yoklaması (ve paralel
                 // koşan komşu testler) bağlanıp hiçbir şey göndermeden kapatabilir; ham `accept`
                 // sayılırsa bu test port-uzayı yarışına bağlı hale gelir (flaky).
-                if read == 0 {
+                if al.is_empty() {
                     continue;
                 }
+                istekler2.lock().unwrap().push(String::from_utf8_lossy(&al).lines().next().unwrap_or("").to_string());
                 let n = hits2.fetch_add(1, Ordering::SeqCst);
                 // 1. istek: partial/confirmed=false → yeniden denenmeli. 2. istek: confirmed=true.
                 let body: &[u8] = if n == 0 {
@@ -2613,6 +2617,68 @@ mod tests {
             2,
             "confirmed=false yaniti YENIDEN DENENMEDI — ESP bobinleri durdurulmadan kalabilir"
         );
+        let goruldu = istekler.lock().unwrap().clone();
+        assert!(
+            goruldu.iter().all(|l| l.starts_with(&format!("POST {KAPANIS_DURDUR_YOLU} "))),
+            "ikinci deneme KAPANIŞ ucuna değil (bağlantı hatası → ACİL DURDUR yedeği ölçüldü): {goruldu:?}"
+        );
+    }
+
+    /// Sahte sunucu: başlık + `Content-Length` kadar gövdeyi okur. ureq başlığı ve gövdeyi AYRI yazabilir — tek `read` gövdeyi kaçırır,
+    /// sunucu gövdeyi okumadan yanıtlayıp kapatınca istemci bağlantı sıfırlaması görür (YC1c R1-E15 kararsızlığı). Boş bağlantı → boş.
+    fn tam_istegi_oku(s: &mut TcpStream) -> Vec<u8> {
+        use std::io::Read;
+        let mut al: Vec<u8> = Vec::new();
+        let mut buf = [0u8; 2048];
+        loop {
+            let n = s.read(&mut buf).unwrap_or(0);
+            if n == 0 {
+                break;
+            }
+            al.extend_from_slice(&buf[..n]);
+            let metin = String::from_utf8_lossy(&al).to_string();
+            if let Some(son) = metin.find("\r\n\r\n") {
+                let uzunluk = metin[..son]
+                    .lines()
+                    .find_map(|l| l.to_ascii_lowercase().strip_prefix("content-length:").map(|v| v.trim().to_string()))
+                    .and_then(|v| v.parse::<usize>().ok())
+                    .unwrap_or(0);
+                if al.len() >= son + 4 + uzunluk {
+                    break;
+                }
+            }
+        }
+        al
+    }
+
+    /// YC1c: `tam_istegi_oku` — başlık ile gövde AYRI yazılsa da gövdeyi bekler; gövdesiz istek başlık sonunda biter; veri göndermeden
+    /// kapanan (yoklama) bağlantı boş döner. Başlık da parçalı gelebilir.
+    #[test]
+    fn tam_istegi_oku_AYRI_yazilan_govdeyi_BEKLER_govdesiz_ve_bos_baglanti() {
+        let l = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let port = l.local_addr().unwrap().port();
+        let istemci = std::thread::spawn(move || {
+            let mut a = TcpStream::connect(("127.0.0.1", port)).unwrap();
+            a.write_all(b"POST /x HTTP/1.1\r\nContent-Le").unwrap(); // başlık da parçalı gelebilir
+            a.flush().unwrap();
+            std::thread::sleep(Duration::from_millis(200));
+            a.write_all(b"ngth: 5\r\n\r\n").unwrap();
+            a.flush().unwrap();
+            std::thread::sleep(Duration::from_millis(200));
+            a.write_all(b"govde").unwrap();
+            let mut b = TcpStream::connect(("127.0.0.1", port)).unwrap();
+            b.write_all(b"GET /y HTTP/1.1\r\nHost: z\r\n\r\n").unwrap();
+            drop(TcpStream::connect(("127.0.0.1", port)).unwrap());
+            (a, b)
+        });
+        let oku = || {
+            let (mut s, _) = l.accept().unwrap();
+            String::from_utf8(tam_istegi_oku(&mut s)).unwrap()
+        };
+        assert_eq!(oku(), "POST /x HTTP/1.1\r\nContent-Length: 5\r\n\r\ngovde", "ayrı yazılan gövde beklenmedi");
+        assert_eq!(oku(), "GET /y HTTP/1.1\r\nHost: z\r\n\r\n", "gövdesiz istek başlık sonunda bitmedi");
+        assert_eq!(oku(), "", "veri göndermeden kapanan bağlantı boş dönmeli");
+        let _ = istemci.join().unwrap();
     }
 
     /// `backend.port` KULLANICI-YAZILABİLİR bir dizindedir → içeriği asla ham güvenilmez.
