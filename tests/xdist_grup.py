@@ -12,6 +12,9 @@ Seri koşuda ve başka dağıtım kiplerinde HİÇBİR şey yapmaz (None → xdi
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 SERI = "seri"
 #: CY2 (istem 70; koordinatör 01-12): GERÇEK model ağırlığı yükleyen test dosyaları TEK zamanlama birimi → ağırlıkları yalnız BİR işçi
 #: yükler. GitHub koşucusu 16 GB: iki işçi gerçek-model testlerini aynı anda koşunca sayfalama (run 46524565199: CPN XAI 41 sn → 971 sn,
@@ -59,6 +62,31 @@ def kapsam(nodeid: str) -> str:
     return GERCEK_MODEL if dosya.replace("\\", "/") in GERCEK_MODEL_DOSYALARI else dosya
 
 
+#: CH3 (istem 99 · Y438): parça içi birim SIRASI için dosya süre tablosu (scripts/ci_parca.py ile ORTAK) ve tabloda olmayan dosyanın süresi
+SURE_TABLOSU = Path(__file__).with_name("ci_parca_sureleri.json")
+VARSAYILAN_SN = 1.0
+
+
+def sure_tablosu(yol: Path = SURE_TABLOSU) -> dict[str, float]:
+    """Dosya → sn. Okunamazsa boş (her birim VARSAYILAN_SN → sıra xdist'inki kalır; koşu düşmez)."""
+    try:
+        return {k: float(v) for k, v in json.loads(yol.read_text(encoding="utf-8"))["dosyalar"].items()}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
+
+
+def birim_sirasi(workqueue, sureler: dict[str, float]) -> list[str]:
+    """Birimler tahmini süreye göre AZALAN (LPT); eşitlikte mevcut sıra (kararlı sıralama). Birim süresi = içerdiği dosyaların süresi.
+    Tablo boşsa (okunamadı) sıra AYNEN (xdist'inki)."""
+    if not sureler:
+        return list(workqueue)
+
+    def agirlik(dugumler) -> float:
+        return sum(sureler.get(d, VARSAYILAN_SN) for d in {n.split("::", 1)[0].replace("\\", "/") for n in dugumler})
+
+    return sorted(workqueue, key=lambda birim: -agirlik(workqueue[birim]))
+
+
 def zamanlayici(config, log):
     """`--dist loadgroup` ise dosya birimli grup zamanlayıcısı; değilse None (xdist kendi varsayılanını seçer)."""
     if config.getvalue("dist") != "loadgroup":
@@ -66,7 +94,19 @@ def zamanlayici(config, log):
     from xdist.scheduler import LoadGroupScheduling
 
     class DosyaGrubuZamanlayici(LoadGroupScheduling):
+        #: CH3: xdist 3.8 birimleri TEST SAYISINA göre dizer (`loadscopereorder`) → 3–4 testlik 180–265 sn'lik dosya sona kalıp tek
+        #: işçide kuyruk yapıyordu (47605079598 parça 5: işçiler 808 / 713 sn). İlk atamadan önce iş kuyruğu süre tablosuna göre
+        #: azalan sıraya alınır (benzetim, aynı koşu: en yüklü işçi 769 → 696 sn). Birimler ve düğüm kimlikleri DEĞİŞMEZ.
+        _sirali = False
+
         def _split_scope(self, nodeid: str) -> str:
             return kapsam(nodeid)
+
+        def _assign_work_unit(self, node) -> None:
+            if not self._sirali:
+                self._sirali = True
+                for birim in reversed(birim_sirasi(self.workqueue, sure_tablosu())):
+                    self.workqueue.move_to_end(birim, last=False)
+            super()._assign_work_unit(node)
 
     return DosyaGrubuZamanlayici(config, log)
