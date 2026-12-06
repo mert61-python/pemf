@@ -292,6 +292,14 @@ def metin_tarayan_testler(kok: Path) -> list[tuple[str, list[str], bool]]:
     """[(test, [andığı yüzey dosyaları], çevrildi mi)] — çevrildi: `i18n_yardimci` kullanıyor."""
     kaynaklar = sorted({f for y in ortak.YUZEYLER for f in ortak.yuzey_dosyalari(y, kok)})
     ad_sayisi = Counter(f.rsplit("/", 1)[-1] for f in kaynaklar)
+    # CH3 (istem 99): ~400 kaynak × ~300 test metninde her çift için üç tam tarama + her seferinde derlenen düzenli ifade (CI'da 63 sn).
+    # Üç koşulun ÜÇÜ de dosya ADININ metinde geçmesini gerektirir (tam yol ve son iki parça adla biter; `\bad\b` adı içerir) →
+    # ad yoksa çift atlanır (sonuç BİREBİR aynı); düzenli ifade kaynak başına bir kez derlenir.
+    hazir = []
+    for f in kaynaklar:
+        parca = f.split("/")
+        ad = parca[-1]
+        hazir.append((f, "/".join(parca[-2:]), ad, re.compile(rf"\b{re.escape(ad)}\b") if ad_sayisi[ad] == 1 else None))
     testler = subprocess.run(
         ["git", "-C", str(kok), "-c", "core.quotepath=off", "ls-files", "-z", "tests"], capture_output=True, check=True
     ).stdout.decode("utf-8")
@@ -301,14 +309,11 @@ def metin_tarayan_testler(kok: Path) -> list[tuple[str, list[str], bool]]:
         if not _OKUMA.search(metin):
             continue
         andigi = []
-        for f in kaynaklar:
-            parca = f.split("/")
+        for f, son_iki, ad, desen in hazir:
+            if ad not in metin:
+                continue
             # tam yol > son iki parça > (yalnız eşsizse) dosya adı — `App.tsx` / `index.html` gibi ortak adlar yanlış eşleşmesin
-            if (
-                f in metin
-                or "/".join(parca[-2:]) in metin
-                or (ad_sayisi[parca[-1]] == 1 and re.search(rf"\b{re.escape(parca[-1])}\b", metin))
-            ):
+            if f in metin or son_iki in metin or (desen is not None and desen.search(metin)):
                 andigi.append(f)
         if andigi:
             sonuc.append((t, andigi, "i18n_yardimci" in metin))

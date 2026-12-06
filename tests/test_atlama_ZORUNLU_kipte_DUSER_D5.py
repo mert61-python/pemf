@@ -802,8 +802,15 @@ IZIN: dict[str, tuple[int | None, str]] = {
 }
 
 
+#: CH3 (istem 99): iki kapı aynı tam ağaç taramasını (~30 sn, CI) ayrı ayrı yapıyordu — süreç içinde BİR kez (ağaç koşu boyunca
+#: değişmez; yalnız okunur, her çağrı kopya Counter alır). Sentetik karşıt kollar `tara(...)`yı doğrudan çağırır, önbelleğe girmez.
+_TARAMA: list = []
+
+
 def _say() -> Counter:
-    return Counter(a.dosya for a in tara_hepsi())
+    if not _TARAMA:
+        _TARAMA.append(tuple(tara_hepsi()))
+    return Counter(a.dosya for a in _TARAMA[0])
 
 
 def test_KRITIK_izin_listesi_DISINDA_ham_eser_atlamasi_YOK():
@@ -811,7 +818,7 @@ def test_KRITIK_izin_listesi_DISINDA_ham_eser_atlamasi_YOK():
     disarida = {d: n for d, n in sayim.items() if d not in IZIN}
     asan = {d: (n, IZIN[d][0]) for d, n in sayim.items() if d in IZIN and IZIN[d][0] is not None and n > IZIN[d][0]}
     if disarida or asan:
-        ayrinti = [a for a in tara_hepsi() if a.dosya in disarida or a.dosya in asan]
+        ayrinti = [a for a in _TARAMA[0] if a.dosya in disarida or a.dosya in asan]
         pytest.fail(
             "eser yokluğuna bağlı HAM atlama (ZORUNLU kipte de ATLAR): capraz.atla_yoksa / capraz.atla / capraz.paket_yoksa_atla "
             f"kullanın.\nlistede olmayan: {disarida}\nsayısı aşan: {asan}\n"
