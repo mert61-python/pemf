@@ -525,3 +525,54 @@ def test_DI2_uretec_BELIRLENIMCI_filtreler_ve_cerceve_donusumu(tmp_path, K):
     assert (
         n[1][0] > 0.97 and n[1][1] > 0.2 and n[3][0] < -0.97 and n[3][1] < -0.2
     )  # alt yukarı + merkeze, üst aşağı + merkeze
+
+
+def test_DI2_uretec_BETIK_olarak_calisir_cikis_0(tmp_path, K, monkeypatch, capsys):
+    """DI3 kapı turu: `tools/ikiz_veri_uret.py` doğrudan betik koşumu (`__main__`) — etiketsiz `pragma: no cover` yerine (KP2-A4: test
+    yazılabilen satıra etiket YASAK) gerçek koşum: argümanlar `sys.argv`'den, çıkış kodu 0, iki dosya yazılır."""
+    import runpy
+    import sys
+
+    veri = tmp_path / "veri"
+    veri.mkdir()
+    satir = {
+        "zaman": "2026-11-12 10:00:00",
+        "adim": "1",
+        "nokta": "merkez",
+        "konum_mm": [1, 2, 3],
+        "sahte": False,
+        "ozet": {"n": 1, "B": 0.4},
+        "duty": [0.5, 0, 0, 0, 0, 0, 0],
+        "faz": [0] * 7,
+        "frek": 100.0,
+        "kip": 0,
+    }
+    (veri / "olcum_20261112.jsonl").write_text(json.dumps(satir) + "\n", encoding="utf-8")
+    kal = tmp_path / "kal.json"
+    kal.write_text(json.dumps(K), encoding="utf-8")
+    cet = tmp_path / "cetvel.json"
+    cet.write_text(json.dumps({"bobin": {}}), encoding="utf-8")
+    cikti = tmp_path / "cikti"
+    cikti.mkdir()
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "ikiz_veri_uret.py",
+            "--olcum-dizini",
+            str(veri),
+            "--kalibrasyon",
+            str(kal),
+            "--cetvel",
+            str(cet),
+            "--cikti",
+            str(cikti),
+            "--tarih",
+            "2026-12-06",
+        ],
+    )
+    with pytest.raises(SystemExit) as cikis:
+        runpy.run_path(os.path.join(KOK, "tools", "ikiz_veri_uret.py"), run_name="__main__")
+    assert cikis.value.code == 0
+    assert sorted(p.name for p in cikti.iterdir()) == ["bobin_geometrisi.json", "ikiz_arsivi.json"]
+    assert "1 nokta" in capsys.readouterr().out
