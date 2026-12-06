@@ -470,11 +470,12 @@ def _okuyucuyu_bitir(d: dict | None, bekle_sn: float) -> None:
 
 def canli_birak(sahip: str, bekle_sn: float = 3.0) -> None:
     """DI3: `sahip` tüketicisi canlı oturumdan ayrılır; oturumu başka tüketici (petri / fantom önizlemesi) tutmuyorsa oturum kapanır ve
-    kamera bırakılır. `sahip` oturumun tüketicisi değilse (hiç katılmadı / oturum başkasının) hiçbir şey yapılmaz."""
+    kamera bırakılır. `sahip` oturumun tüketicisi değilse (hiç katılmadı / oturum başkasının) oturum SÜRER — açık oturumun tüketici kümesi
+    hiç boş olmaz (`canli_baslat` her zaman ekler; boşalınca oturum burada kapanır)."""
     global _canli
     with _canli_kilit:
         d = _canli
-        if d is None or sahip not in d["tuketiciler"]:
+        if d is None:
             return
         d["tuketiciler"].discard(sahip)
         if d["tuketiciler"]:

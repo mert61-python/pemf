@@ -324,7 +324,8 @@ def test_KRITIK_DI3_kamera_uclari_KIMLIK_ister_FAIL_CLOSED_503(api, kimlikli, kk
     for yontem, yol in UCLAR:
         assert getattr(uzak, yontem)(yol, headers=TUNEL).status_code == 401, yol
         assert getattr(lan, yontem)(yol).status_code == 401, yol
-        assert getattr(uzak, yontem)(yol, headers=dict(TUNEL, **{"X-API-Key": DOGRU})).status_code == 200, yol
+        govde = {"json": {}} if yontem == "post" else {}
+        assert getattr(uzak, yontem)(yol, headers=dict(TUNEL, **{"X-API-Key": DOGRU}), **govde).status_code == 200, yol
     assert kk.kam.acilan == [0], "kimliksiz istek kamera açtı"
     monkeypatch.setattr(api, "_RL_REMOTE_MAX", 0)
     monkeypatch.setitem(sys.modules, "servers.auth", None)  # kimlik katmanı yüklenemiyor
@@ -336,44 +337,44 @@ def test_KRITIK_DI3_uc_akisi_baslat_kare_durdur_TEK_VideoCapture_ve_durum_kodlar
     c = TestClient(api.app, client=("127.0.0.1", 51449))
     kk.kam.izin.clear()
     assert c.get("/api/ikiz/kamera/kare").json()["durum"] == "kapali"
-    b = c.post("/api/ikiz/kamera/baslat").json()
+    b = c.post("/api/ikiz/kamera/baslat", json={}).json()
     assert b["durum"] == "tamam" and b["poz"] is None and kk.canli_acik()
     assert c.get("/api/ikiz/kamera/kare").json()["durum"] == "bekliyor"
     kk.kam.izin.set()
     assert _bekle(lambda: c.get("/api/ikiz/kamera/kare").json()["durum"] == "tamam")
     g = c.get("/api/ikiz/kamera/kare").json()
     assert (g["kare"]["genislik"], g["kare"]["yukseklik"]) == (640, 360) and g["duzeltilmis"] is False
-    assert c.post("/api/ikiz/kamera/baslat").json()["durum"] == "tamam"
+    assert c.post("/api/ikiz/kamera/baslat", json={}).json()["durum"] == "tamam"
     assert kk.kam.acilan == [0], "ikinci başlatma kamerayı yeniden açtı"
-    assert c.post("/api/ikiz/kamera/durdur").json()["durum"] == "kapali"
+    assert c.post("/api/ikiz/kamera/durdur", json={}).json()["durum"] == "kapali"
     assert not kk.canli_acik() and _bekle(lambda: kk.kam.birakilan == 1)
     # petri / fantom önizlemesi açıkken ikiz katılıp ayrılınca önizlemenin oturumu SÜRER (kamera açık kalır)
     kk.canli_baslat()
-    assert c.post("/api/ikiz/kamera/baslat").json()["durum"] == "tamam"
-    assert c.post("/api/ikiz/kamera/durdur").json()["durum"] == "kapali"
+    assert c.post("/api/ikiz/kamera/baslat", json={}).json()["durum"] == "tamam"
+    assert c.post("/api/ikiz/kamera/durdur", json={}).json()["durum"] == "kapali"
     assert kk.canli_acik() and kk.kam.acilan == [0, 0] and kk.kam.birakilan == 1
 
 
 def test_DI3_baslat_SECIMSIZ_MESGUL_ACILAMAZ_ve_beklenmeyen_hata_durumlari(api, kk, ik, monkeypatch, caplog):
     c = TestClient(api.app, client=("127.0.0.1", 51450))
     monkeypatch.delenv("PEMF_KABIN_KAMERASI")
-    assert c.post("/api/ikiz/kamera/baslat").json()["durum"] == "secilmedi"
+    assert c.post("/api/ikiz/kamera/baslat", json={}).json()["durum"] == "secilmedi"
     monkeypatch.setenv("PEMF_KABIN_KAMERASI", "0")
 
     def _mesgul(*a, **k):
         raise kk.KameraMesgul()
 
     monkeypatch.setattr(kk, "canli_baslat", _mesgul)
-    assert c.post("/api/ikiz/kamera/baslat").json()["durum"] == "aiPro"
+    assert c.post("/api/ikiz/kamera/baslat", json={}).json()["durum"] == "aiPro"
     monkeypatch.setattr(kk, "canli_baslat", lambda *a, **k: None)
-    assert c.post("/api/ikiz/kamera/baslat").json()["durum"] == "hata"
+    assert c.post("/api/ikiz/kamera/baslat", json={}).json()["durum"] == "hata"
 
     def _patla(*a, **k):
         raise OSError("sürücü gizli-ayrinti")
 
     monkeypatch.setattr(kk, "canli_baslat", _patla)
     with caplog.at_level(logging.WARNING):
-        assert c.post("/api/ikiz/kamera/baslat").json()["durum"] == "hata"
+        assert c.post("/api/ikiz/kamera/baslat", json={}).json()["durum"] == "hata"
     assert "OSError" in caplog.text and "gizli-ayrinti" not in caplog.text
     assert kk.kam.acilan == []
 
@@ -383,7 +384,7 @@ def test_KRITIK_DI3_AI_Pro_SURERKEN_kamera_ACILMAZ_kare_YALNIZ_paylasilan_yuvada
 
     c = TestClient(api.app, client=("127.0.0.1", 51451))
     monkeypatch.setattr(air, "_ai_loop_active", True)
-    assert c.post("/api/ikiz/kamera/baslat").json()["durum"] == "aiPro"
+    assert c.post("/api/ikiz/kamera/baslat", json={}).json()["durum"] == "aiPro"
     assert c.get("/api/ikiz/kamera/kare").json()["durum"] == "aiPro"  # yuva boş (ikiz şimdi istedi)
     ai_karesi = _desen(1920, 1080)
     once = ai_karesi.copy()
@@ -435,12 +436,26 @@ def test_KRITIK_DI3_KAYIT_YOK_dosya_yazilmaz_TEMPte_veri_kokunde_yeni_dosya_yok_
     monkeypatch.setattr(builtins, "open", _izle)
     monkeypatch.setattr(cv2, "imwrite", lambda *a, **k: yazilan.append(("imwrite", a[0])) or True)
     with caplog.at_level(logging.DEBUG):
-        c.post("/api/ikiz/kamera/baslat")
+        c.post("/api/ikiz/kamera/baslat", json={})
         assert _bekle(lambda: c.get("/api/ikiz/kamera/kare").json()["durum"] == "tamam")
         g = c.get("/api/ikiz/kamera/kare").json()
-        c.post("/api/ikiz/kamera/durdur")
+        c.post("/api/ikiz/kamera/durdur", json={})
     assert g["duzeltilmis"] is True and len(g["kare"]["veri"]) > 1000
     assert yazilan == [], f"kare akışı dosyaya yazdı: {yazilan}"
     assert sorted(str(p) for p in tmp_path.rglob("*")) == once, "veri kökünde / TEMP'te yeni dosya"
     assert "/9j/" not in caplog.text and g["kare"]["veri"][:40] not in caplog.text, "günlükte kare"
     assert os.listdir(gecici) == []
+
+
+def test_KRITIK_DI3_D5_basit_POST_REDDEDILIR_kamera_ACILMAZ_akis_KESILMEZ(api, kk, ik):
+    """D5 (CSRF benzeri basit POST): loopback / LAN jetonsuz yetkili → başka bir sayfanın ön-uçuşsuz POST'u (gövdesiz, text/plain, form)
+    kamerayı AÇAMAZ ve ikizin akışını KESEMEZ (415 `jsonGerekli`); arayüzün JSON isteği çalışır."""
+    c = TestClient(api.app, client=("127.0.0.1", 51454))
+    for govde in ({}, {"content": b"{}", "headers": {"Content-Type": "text/plain"}}, {"data": {"a": "1"}}):
+        r = c.post("/api/ikiz/kamera/baslat", **govde)
+        assert r.status_code == 415 and r.json()["detail"] == {"kod": "jsonGerekli", "alan": ""}, govde
+    assert kk.kam.acilan == [] and not kk.canli_acik(), "basit POST kamerayı açtı"
+    assert c.post("/api/ikiz/kamera/baslat", json={}).json()["durum"] == "tamam"
+    r = c.post("/api/ikiz/kamera/durdur", content=b"", headers={"Content-Type": "text/plain"})
+    assert r.status_code == 415 and kk.canli_acik(), "basit POST ikiz akışını kesti"
+    assert c.post("/api/ikiz/kamera/durdur", json={}).json()["durum"] == "kapali" and not kk.canli_acik()

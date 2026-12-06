@@ -15,6 +15,7 @@ Döngüler test iş parçacığında eşzamanlı; kamera sahte (`ai_router.cv2.V
 from __future__ import annotations
 
 import base64
+import time
 import types
 
 import ai_pro_aparati as ap
@@ -69,8 +70,6 @@ def _sahte_zaman(monkeypatch, uykular, her_uykuda=None):
         uykular.append(round(float(s), 2))
         if her_uykuda is not None:
             her_uykuda(len(uykular))
-
-    import time
 
     monkeypatch.setattr(air, "time", types.SimpleNamespace(time=time.time, monotonic=time.monotonic, sleep=_uyu))
 
@@ -216,14 +215,17 @@ def test_KRITIK_DI3_SEANS_dongusu_kareyi_PAYLASIR_kanca_HATA_verse_de_surer(ns, 
     kk.paylasilan_kare(1.0)  # ikiz istiyor
     uykular = []
 
-    def _her_uykuda(n):
-        if n >= 2:
+    def _her_uykuda(n):  # iki kare okununca döngü biter (uyku sayısına bağlı değil)
+        if kamera.okunan >= 2:
             ns.air._ai_loop_active = False
 
     _sahte_zaman(monkeypatch, uykular, _her_uykuda)
     monkeypatch.setattr(ns.air, "_ai_organ_id", 2)
     monkeypatch.setattr(ns.air, "_ai_relocalize", True)
     monkeypatch.setattr(ns.air, "_ai_hedef_modeli", "kedi")
+    # süre bekçisi: başka testten kalan başlangıç / süre "süre doldu" çıkışı yaptırmasın (kümede ölçüldü — sıra bağımsız)
+    monkeypatch.setattr(ns.air, "_ai_duration_min", 5)
+    monkeypatch.setattr(ns.air, "_ai_started_at", time.monotonic())
     monkeypatch.setattr(ns.air, "_ai_dongu_no", 44)
     monkeypatch.setattr(ns.air, "_ai_loop_active", True)
     muhur = {"nesil": estop_mandali.nesil(), "onay": "test-onay", "dongu": 44, "hedef": 0}

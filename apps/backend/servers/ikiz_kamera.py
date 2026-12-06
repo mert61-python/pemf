@@ -25,7 +25,7 @@ import logging
 import threading
 import time
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, Request
 
 router = APIRouter(prefix="/api/ikiz/kamera", tags=["ikiz"])
 logger = logging.getLogger(__name__)
@@ -153,12 +153,14 @@ def ikiz_karesi(kare_bgr, zaman_mono: float, kal: dict | None) -> dict:
 
 
 @router.post("/baslat")
-def ikiz_kamera_baslat() -> dict:
-    """İkiz canlı oturuma katılır / açar. AI Pro kamerayı tutuyorsa kamera açılmaz (`aiPro` — kare AI Pro'nun yuvasından)."""
+def ikiz_kamera_baslat(request: Request) -> dict:
+    """İkiz canlı oturuma katılır / açar. AI Pro kamerayı tutuyorsa kamera açılmaz (`aiPro` — kare AI Pro'nun yuvasından): denetim
+    `canli_baslat` içinde başlatma KİLİDİ ALTINDA (`KameraMesgul`) — istek girişte geçip AI Pro bu arada kamerayı alsa da açılmaz.
+    D5 (basit POST): yalnız `Content-Type: application/json` — başka sayfadan ön-uçuşsuz istek kamerayı AÇAMAZ (415)."""
     from utils import kabin_kamerasi as kk
 
-    if _ai_mesgul():
-        return _durum("aiPro")
+    if "application/json" not in (request.headers.get("content-type") or "").lower():
+        raise HTTPException(status_code=415, detail={"kod": "jsonGerekli", "alan": ""})
     try:
         d = kk.canli_baslat(mesgul=_ai_mesgul, sahip=TUKETICI)
     except kk.KameraSecilmedi:
@@ -195,9 +197,12 @@ def ikiz_kamera_karesi() -> dict:
 
 
 @router.post("/durdur")
-def ikiz_kamera_durdur() -> dict:
-    """İkiz tüketicisi ayrılır — oturumu yalnız ikiz tutuyorsa kamera kapanır."""
+def ikiz_kamera_durdur(request: Request) -> dict:
+    """İkiz tüketicisi ayrılır — oturumu yalnız ikiz tutuyorsa kamera kapanır. D5: yalnız JSON (415) — başka sayfa ikizin akışını kesemez;
+    arayüz durduramazsa oturum `CANLI_ZAMAN_ASIMI_SN` sonra kendiliğinden kapanır."""
     from utils import kabin_kamerasi as kk
 
+    if "application/json" not in (request.headers.get("content-type") or "").lower():
+        raise HTTPException(status_code=415, detail={"kod": "jsonGerekli", "alan": ""})
     kk.canli_birak(TUKETICI)
     return _durum("kapali")
