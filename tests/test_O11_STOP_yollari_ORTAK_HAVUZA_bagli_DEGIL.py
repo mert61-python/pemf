@@ -260,29 +260,44 @@ def _ilk_stop_esp(o, t0: float):
     return None
 
 
+#: aparat: havuz işçilerinin kilide girmesini en çok bu kadar bekle (tipik ~0,05 sn; yalnız DOLMAYAN havuzda dolar → aparat kırmızısı)
+DOLUM_S = 10.0
+
+
 async def _havuzlari_doldur():
     """İki ORTAK havuzu asılı işlerle doldurur (asılı disk / DB benzeri). @return (olay, isler, dolu_mu).
-    İşler `olay` açılana dek BİTMEZ (kilit; güvenlik süresinden uzun bekler). Aparat kanıtı: iki havuzda da kısa bir iş
-    0,3 sn'de BAŞLAMAZ — işçilerin hepsi kilitte, sonraki iş kuyrukta (yükten bağımsız)."""
+    İşler `olay` açılana dek BİTMEZ (kilit; güvenlik süresinden uzun bekler). Aparat kanıtı SAYIMLA (CH3 · istem 99 — eskiden iki havuzda
+    kısa bir işin 0,3 sn'de başlamadığını ZAMAN AŞIMIYLA ölçüyordu: deneme başına 0,6 sn, dosyada ~220 sn; yükte de sahte "dolu"
+    diyebilirdi): asyncio varsayılan yürütücüsünün `_max_workers` işçisinin HEPSİ ve anyio varsayılan sınırlayıcısının `total_tokens`
+    jetonunun HEPSİ kilidin İÇİNDE (giren iş sayısı = kapasite, sınırlayıcıda boş jeton 0); fazladan ikişer iş kuyrukta → o havuzda
+    yeni bir iş kilit açılmadan BAŞLAYAMAZ (yükten bağımsız, beklemesiz)."""
     import anyio.to_thread
 
     loop = asyncio.get_running_loop()
     await asyncio.to_thread(lambda: None)  # varsayılan yürütücü kurulsun
     n_asyncio = int(loop._default_executor._max_workers)
-    n_anyio = int(anyio.to_thread.current_default_thread_limiter().total_tokens)
+    sinirlayici = anyio.to_thread.current_default_thread_limiter()
+    n_anyio = int(sinirlayici.total_tokens)
     olay = threading.Event()
     kilit_s = GUVENLIK_S + 30.0
-    isler = [asyncio.ensure_future(asyncio.to_thread(olay.wait, kilit_s)) for _ in range(n_asyncio + 2)]
-    isler += [asyncio.ensure_future(anyio.to_thread.run_sync(olay.wait, kilit_s)) for _ in range(n_anyio + 2)]
-    await asyncio.sleep(0.05)
-    dolu = []
-    for deneme in (lambda: asyncio.to_thread(lambda: None), lambda: anyio.to_thread.run_sync(lambda: None)):
-        try:
-            await asyncio.wait_for(deneme(), 0.3)
-            dolu.append(False)
-        except asyncio.TimeoutError:
-            dolu.append(True)
-    return olay, isler, all(dolu)
+    giren = {"asyncio": 0, "anyio": 0}
+    sayac_kilidi = threading.Lock()
+
+    def _kilitte(havuz: str) -> None:
+        with sayac_kilidi:
+            giren[havuz] += 1
+        olay.wait(kilit_s)
+
+    isler = [asyncio.ensure_future(asyncio.to_thread(_kilitte, "asyncio")) for _ in range(n_asyncio + 2)]
+    isler += [asyncio.ensure_future(anyio.to_thread.run_sync(_kilitte, "anyio")) for _ in range(n_anyio + 2)]
+
+    def _dolu() -> bool:
+        return giren["asyncio"] == n_asyncio and giren["anyio"] == n_anyio and sinirlayici.available_tokens == 0
+
+    son = time.monotonic() + DOLUM_S
+    while time.monotonic() < son and not _dolu():
+        await asyncio.sleep(0.005)
+    return olay, isler, _dolu()
 
 
 def _bir_deneme(o, ad: str, deneme: int, havuz_dolu: bool, kilit_en_cok_s: float = GUVENLIK_S):
