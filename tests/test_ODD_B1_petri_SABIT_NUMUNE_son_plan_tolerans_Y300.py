@@ -170,6 +170,8 @@ def test_KRITIK_petri_pencere_DOLUNCA_STOP_ve_panelde_NEDEN_sonra_dogrulaninca_S
         durum["mod"] = "engel"
         durdu = ap.bekle(lambda: ap.calisan(ns) == [], 6)
         ap.bekle(lambda: False, 1.2)  # STOP'tan sonra bir tur daha
+        # YC1c: Y30 tam süitte (yük) nedenli kare 1,2 sn'de gelmeyebiliyordu → koşula bağlı bekle (üst sınır 5 sn; iddia aynen)
+        ap.bekle(lambda: bool(_son_ws(ns).get("surusDurduNeden")), 5)
         ws = _son_ws(ns)
         stop_sonrasi = ap.paket_sayisi(ns)
         ap.bekle(lambda: False, 1.5)
@@ -178,6 +180,7 @@ def test_KRITIK_petri_pencere_DOLUNCA_STOP_ve_panelde_NEDEN_sonra_dogrulaninca_S
         durum["mod"] = "bulundu"
         surdu = ap.bekle(lambda: _teldeki_duty(ns) == tuple(D_PLAN) and bool(ap.calisan(ns)), 5)
         ap.bekle(lambda: False, 1.2)
+        ap.bekle(lambda: not _son_ws(ns).get("surusDurduNeden"), 5)  # YC1c: yükte yeni kare gecikebilir (iddia aynen)
         ws_sonra = _son_ws(ns)
         with ns.api._session_lock:
             aktif = ns.api._active_session.get("is_active")
