@@ -163,7 +163,10 @@ def test_KRITIK_bol_CLI_bos_parca_0_testli_junit_ve_BOS_bayragi(tmp_path, capsys
         argv = ["bol", "--parca", str(n), "--toplam", "3", "--kume", str(kume), "--cikti", str(cikti)]
         assert cp.main([*argv, "--bos-junit", str(junit), "--github-env", str(env)]) == 0
         sonuc[n] = (cikti.read_text(encoding="utf-8").split(), env.read_text(encoding="utf-8"))
-    assert sonuc[1] == (hedef, "CI_PARCA_BOS=0\n")
+    # CH3: yalnız dosya hedefi → `tests` + süzgeç seçeneği (liste `<çıktı>_dosyalar.txt`; tests/test_ci_parca_SUZGECI_CH3.py)
+    liste = cikti.with_name("p_dosyalar.txt")
+    assert sonuc[1] == (["tests", f"--ci-parca-dosyalari={liste.resolve()}"], "CI_PARCA_BOS=0\n")
+    assert liste.read_text(encoding="utf-8").split() == hedef
     assert sonuc[2] == ([], "CI_PARCA_BOS=1\n") and sonuc[3] == ([], "CI_PARCA_BOS=1\n")
     import xml.etree.ElementTree as ET
 

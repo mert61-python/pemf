@@ -12,6 +12,8 @@ hedef listesi + JSON → aynı commit'te HER ZAMAN aynı dağılım (rastgelelik
 HEDEFLER: tam kip → `tests/` altındaki bütün test dosyaları (pytest varsayılan keşfi: `test_*.py` / `*_test.py`, gizli / araç dizinleri
 hariç) · hızlı / hedefli kip → `--kume` dosyasındaki satırlar (dosya ya da `dosya::düğüm`). KAYBOLAN test olmasın diye birleştirme işi
 parçaların junit'ini ayrı bir toplama koşusunun (`pytest tests --collect-only`) düğüm listesiyle karşılaştırır (scripts/ci_junit_birlestir.py).
+ÇIKTI (CH3): `--cikti` pytest @-argüman dosyasıdır — yalnız dosya hedefleri varsa `tests` + `--ci-parca-dosyalari=<çıktı>_dosyalar.txt`
+(tests/ci_parca_suzgeci.py; dosya argümanları pytest'te parça açılışını ~3,5 dk yapıyordu), düğüm kimliği varsa hedefler argüman olarak.
 Kullanım:
   python scripts/ci_parca.py bol --parca N --toplam K [--kume ci_kume.txt] --cikti ci_parca.txt [--bos-junit X.xml] [--github-env F]
   python scripts/ci_parca.py denetle --toplam K [--kume ci_kume.txt]
@@ -191,6 +193,20 @@ def junit_sureleri(yollar: list[Path], kok: Path = KOK) -> dict[str, float]:
     return {a: round(statistics.median([k.get(a, 0.0) for k in kosular]), 1) for a in adlar}
 
 
+#: CH3: dosya listesi süzgecinin seçeneği (tests/ci_parca_suzgeci.py — conftest)
+SUZGEC_SECENEGI = "--ci-parca-dosyalari"
+
+
+def arguman_satirlari(hedefler: list[str], liste: Path) -> list[str]:
+    """`pytest @<çıktı>` satırları. CH3: hedeflerin HEPSİ dosyaysa `tests` + süzgeç seçeneği (liste dosyasına yazılır) — pytest 9.1.1
+    dosya ARGÜMANI başına `tests/` dizinini önbelleksiz yeniden toplar (245 argümanda açılış ~3,5 dk; tests/ci_parca_suzgeci.py).
+    Düğüm kimliği (`dosya::test`, hedefli kip) varsa hedefler argüman olarak kalır (pytest'in kendi düğüm eşleştirmesi)."""
+    if not hedefler or any("::" in h for h in hedefler):
+        return list(hedefler)
+    liste.write_text("".join(f"{h}\n" for h in hedefler), encoding="utf-8")
+    return ["tests", f"{SUZGEC_SECENEGI}={liste.resolve()}"]
+
+
 def _hedefler(kume: Path | None) -> list[str]:
     return kume_oku(kume) if kume is not None else tum_testler()
 
@@ -262,7 +278,8 @@ def main(argv: list[str] | None = None) -> int:
     if not a.parca or not 1 <= a.parca <= a.toplam or a.cikti is None:
         ap.error("bol: 1 ≤ --parca ≤ --toplam ve --cikti gerekli")
     benim = parcalar[a.parca - 1]
-    a.cikti.write_text("".join(f"{h}\n" for h in benim), encoding="utf-8")
+    satirlar = arguman_satirlari(benim, a.cikti.with_name(f"{a.cikti.stem}_dosyalar.txt"))
+    a.cikti.write_text("".join(f"{s}\n" for s in satirlar), encoding="utf-8")
     sn = sum(sureler.get(d, VARSAYILAN_SN) for d in {dosyasi(h) for h in benim})
     print(f"parça {a.parca}/{a.toplam}: {len(benim)} / {len(hedefler)} hedef · tahmini {sn:.0f} sn → {a.cikti.name}")
     if not benim and a.bos_junit is not None:

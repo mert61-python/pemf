@@ -128,6 +128,18 @@ def pytest_xdist_make_scheduler(config, log):
     return xdist_grup.zamanlayici(config, log)
 
 
+def pytest_addoption(parser):
+    import ci_parca_suzgeci
+
+    ci_parca_suzgeci.ekle(parser)
+
+
+def pytest_ignore_collect(collection_path, config):
+    import ci_parca_suzgeci
+
+    return ci_parca_suzgeci.yoksay(collection_path, config)
+
+
 def pytest_report_header(config):
     if _PEMF_SIMULATE_DISARIDAN:
         return f"UYARI: dis ortamdan PEMF_SIMULATE={_PEMF_SIMULATE_DISARIDAN!r} geldi; conftest SILDI (D0O.11)"
@@ -151,6 +163,11 @@ def pytest_configure(config):
     import yayin_makinesi_kapisi
 
     yayin_makinesi_kapisi.kur(config)
+    # CH3 (istem 99 · Y438): CI parçası `tests` + `--ci-parca-dosyalari` ile toplanır (245 dosya ARGÜMANI pytest'te açılışı ~3,5 dk
+    # yapıyordu). Kapı: tests/test_ci_parca_SUZGECI_CH3.py
+    import ci_parca_suzgeci
+
+    ci_parca_suzgeci.kur(config)
     # Başlık `-q`/`--no-header` altında basılmaz → silme uyarı özetinde de görünsün (her kipte).
     if _PEMF_SIMULATE_DISARIDAN:
         config.issue_config_time_warning(
