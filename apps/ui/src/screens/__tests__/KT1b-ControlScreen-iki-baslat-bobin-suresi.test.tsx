@@ -298,3 +298,21 @@ it("seans kartına başlatma türü gider (seans yoksa null)", async () => {
   await manuelEkran();
   expect(mockKart.baslatmaTuru).toBe("bobin");
 });
+
+it("S-KT1d.4 (istem 110 R1): 0 Hz ile PARK edilen bobinin uzun kart süresi seans süresini UZATMAZ (sunucuyla aynı kural)", async () => {
+  const u = await manuelEkran();
+  await kartlariDoldur(u); // en uzun sürülen kart 3 dk
+  await yaz(u, "kontrol.panel.frekansHz", 4, "0"); // bobin 4 park
+  await yaz(u, "kontrol.panel.sureDk", 4, "9");
+  await bas(u, "kontrol.ekran.bobinAyarlariylaBaslat");
+  expect(sonBaslatma()).toMatchObject({ baslatmaTuru: "bobin", durationMinutes: 3 });
+  expect(sonBaslatma().bobinParametreleri[3]).toMatchObject({ coilId: 4, frequency: 0, durationMinutes: 9 }); // park satırı gider (KT1d)
+});
+
+it("S-KT1d.4 KARŞIT: hepsi parktaysa süre yine en uzun kart (sunucu seansı geri alır — KT1d3)", async () => {
+  const u = await manuelEkran();
+  await kartlariDoldur(u);
+  for (let i = 0; i < 7; i++) await yaz(u, "kontrol.panel.frekansHz", i + 1, "0");
+  await bas(u, "kontrol.ekran.bobinAyarlariylaBaslat");
+  expect(sonBaslatma()?.durationMinutes).toBe(3);
+});

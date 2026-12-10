@@ -4405,8 +4405,12 @@ async def start_session(payload: SessionStartPayload, request: Request):
     # ⚠️ KT1b (Y402): bobin başına süre verildiyse seans EN UZUN bobin bitince biter — süre bekçisi, kayıt, canlı kart ve
     # `/session/active` bu değeri okur. Her bobin KENDİ süresinde durur (`update_coil` bobin başına son tarih kurar), ötekiler
     # sürer; Durdur / ACİL DURDUR hepsini anında keser (yollar DEĞİŞMEDİ). Kapsam `coil_ids` (listedeki fazla satır sayılmaz).
+    # S-KT1d.4 (istem 110 R1 · Y425): 0 Hz ile PARK edilen bobin (A-05: o bobin için STOP) sürülmez → kart süresi seansı UZATMAZ
+    # (eskiden park bobin 5 dk, sürülen 2 dk → seans 5 dk, son 3 dk bobinsiz "aktif"). Hepsi parktaysa seans zaten geri alınır (KT1d3).
     if _bobin_dk:
-        payload.duration_minutes = max((_bobin_suresi(c) for c in coil_ids), default=_istenen_dk)
+        payload.duration_minutes = max(
+            (_bobin_suresi(c) for c in coil_ids if not _bobin_parkta(c)), default=_istenen_dk
+        )
 
     # ⚠️ SAHTE "BAŞARILI" SEANS KAPISI (sahip bildirimi 2026-09-12) ────────────────────
     # "bobinler komut almicak bildirimi gelmesine ... rağmen seans başlatınca gerçekten

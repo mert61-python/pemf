@@ -403,6 +403,9 @@ export function ControlScreen() {
     const okunan = bobinDegerleriniOku(effective, tur);
     if (!okunan) return;
     const { p, bobinler: bobinParametreleri } = okunan;
+    // S-KT1d.4 (istem 110 R1 · Y425): 0 Hz ile PARK edilen bobin sürülmez → kart süresi seansı UZATMAZ (sunucuyla aynı kural); hepsi
+    // parktaysa en uzun kart (sunucu seansı zaten geri alır — KT1d3).
+    const surulenler = bobinParametreleri.filter((b) => b.frequency !== 0);
     const ok = await startSession({
       patientId: selectedPatient?.id,
       patientName,
@@ -411,7 +414,7 @@ export function ControlScreen() {
       duty: p.duty,
       intensity: 0, // Manuel'de hedef mT yok (parametre-temelli sürüş)
       phase: p.phase,
-      durationMinutes: Math.max(...bobinParametreleri.map((b) => b.durationMinutes)),
+      durationMinutes: Math.max(...(surulenler.length ? surulenler : bobinParametreleri).map((b) => b.durationMinutes)),
       coilIds: effective,
       bobinParametreleri,
       baslatmaTuru: tur,
