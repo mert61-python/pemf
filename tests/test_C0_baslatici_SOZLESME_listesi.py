@@ -88,6 +88,16 @@ _Y433_GI3_BASLATICI = {
 #: DAR kalır (her madde kendi satırıyla); burada olmayan başlatıcı ürün dosyası hâlâ KIRMIZI.
 _R241_BASLATICI = {
     "launcher/Cargo.lock",  # S-CI0912 (R0): serde_json 1.0.151 → 1.0.157 (RUSTSEC-2026-0649 / 0650 / 0659) + serde ailesi 1.0.229 yanked → 1.0.230
+    "launcher/core/src/disk.rs",  # DK (R1 b295eedf): Depolama satırı silinebilir miktar (kuru hesap = temizlik)
+    "launcher/core/src/onbellek.rs",  # DK (R1 b295eedf): önbellek temizliği meşgul / manifestsiz NEDEN döndürür
+    "launcher/app/src/kabuk.rs",  # GI4-D1 (R1 9707c4ce) Onar / profil kaldır / öz-güncelleme seans kapısı + DK komutları
+    "launcher/app/src/main.rs",  # GI4-D1 (R1 9707c4ce) + DK (R1 b295eedf) komut kaydı
+    "launcher/app/ui/index.html",  # DK neden satırı + pasif görünüm (b295eedf) · Y445 adım adım güncelleme ilerlemesi (R1 a7d6bda4)
+    "launcher/app/ui/i18n_katalog.js",  # DK + Y445 yeni metinler (launcher_uret.py çıktısı)
+    "launcher/i18n/tr.json",  # DK + Y445 yeni metinler (TR)
+    "launcher/i18n/en.json",  # DK + Y445 yeni metinler (EN)
+    "launcher/Cargo.toml",  # R3: sürüm 2.4.1 (sync_versions; Y370 — başlatıcı değişti)
+    "launcher/app/tauri.conf.json",  # R3: sürüm 2.4.1 (sync_versions)
 }
 
 
