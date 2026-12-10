@@ -71,6 +71,13 @@ def _senaryo(senaryo: str, tmp_path: Path) -> dict:
             "const KAPI_ZAMAN_ASIMI_MS = 25000; let startKapiTimer = null;",
             _fonksiyon(ham, "function startKapisiKapat()"),
             _fonksiyon(ham, "function startKapisiAc()"),
+            # Y445 (istem 110 R1): trySelfUpdate adım listesini açar / kapatır — yardımcılar GERÇEK
+            next(s for s in ham.splitlines() if s.strip().startswith("const GUNC_ADIMLARI = ")),
+            "let guncAdimKutusu = null;",
+            _fonksiyon(ham, "function guncAdimNo(step)"),
+            _fonksiyon(ham, "function guncAdimlariCiz(kutu, aktif)"),
+            _fonksiyon(ham, "function guncAdimBaslat()"),
+            _fonksiyon(ham, "function guncAdimBitir()"),
             _fonksiyon(ham, "async function trySelfUpdate(u)"),
         ]
     )
@@ -89,6 +96,7 @@ def _senaryo(senaryo: str, tmp_path: Path) -> dict:
         };
         global.curScreen = () => SCREENS.find((s) => !EKRAN[s]) || null;
         global.resetInstallUI = () => {};
+        global.tf = (k) => k;
         global.startPolling = () => {};
         global.stopPolling = () => {};
         global.indet = () => {};

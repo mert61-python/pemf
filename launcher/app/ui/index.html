@@ -211,6 +211,11 @@
       .link[aria-disabled="true"] { opacity: .5; cursor: help; }
       .link:disabled { opacity: .45; cursor: default; }
       .storage-neden { flex-basis: 100%; font-size: 12px; opacity: .8; }
+      /* Y445 (istem 110 R1): güncelleme arası adım adım ilerleme. */
+      .gunc-adimlar { list-style: none; padding: 0; margin: 12px auto 0; display: grid; gap: 4px; text-align: left; max-width: 360px; }
+      .gunc-adimlar li.tamam { opacity: .7; }
+      .gunc-adimlar li.aktif { font-weight: 700; color: var(--teal-l); }
+      .gunc-adimlar li.bekliyor { opacity: .45; }
       .link.danger:hover { color: var(--err); }
       .link .icon { width: 15px; height: 15px; }
 
@@ -613,6 +618,9 @@
             <button class="ctlbtn primary" id="btn-resume" hidden><svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7 5.5v13l11-6.5z"/></svg><span id="t-resume">Devam Et</span></button>
             <button class="ctlbtn danger" id="btn-cancel"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg><span id="t-cancel">İptal</span></button>
           </div>
+          <ol class="gunc-adimlar" id="inst-adimlar" hidden>
+            <li id="inst-adimlar-1"></li><li id="inst-adimlar-2"></li><li id="inst-adimlar-3"></li><li id="inst-adimlar-4"></li>
+          </ol>
         </section>
 
         <!-- self-update bilgilendirme penceresi: --guncelleme-ekrani kipinde TEK ekran budur -->
@@ -620,7 +628,11 @@
           <h2 class="title" id="gunc-title">Başlatıcı güncelleniyor…</h2>
           <div class="progress indet" id="gunc-bar"><i></i></div>
           <p id="gunc-lead" style="margin-top:14px;line-height:1.55;opacity:.92"></p>
+          <ol class="gunc-adimlar" id="gunc-adimlar">
+            <li id="gunc-adimlar-1"></li><li id="gunc-adimlar-2"></li><li id="gunc-adimlar-3"></li><li id="gunc-adimlar-4"></li>
+          </ol>
           <p id="gunc-slow" style="margin-top:10px;line-height:1.5;opacity:.75" hidden></p>
+          <p id="gunc-hata" style="margin-top:10px;line-height:1.5;color:var(--err)" hidden></p>
         </section>
 
         <!-- ready -->
@@ -1876,10 +1888,41 @@
         finally { busy = false; depolamaCiz(); }
       }
 
+      // ---------- Y445: güncelleme arası adım adım ilerleme (sahip 06-12 · istem 110 R1) ----------
+      // "Güncelleme sırasında uygulama kapanıp açılıyor, aradaki boşlukta ne olduğu anlaşılmıyor": güncelleme akışlarında dört adım
+      // görünür (çekirdeğin ilerleme olaylarıyla ilerler); boşluk penceresi 3. adımdan sürer, gecikirse eylem söyleyen hata metni.
+      const GUNC_ADIMLARI = ["guncAdimIndir", "guncAdimDogrula", "guncAdimKur", "guncAdimYeniden"];
+      const GUNC_HATA_MS = 150000; // boşluk penceresi Rust'ta 180 sn'de kapanır (GUNCELLEME_EKRANI_AZAMI_S) — ondan önce eylemi söyle
+      let guncAdimKutusu = null; // güncelleme akışı sürerken "inst-adimlar"
+      /** Çekirdek ilerleme olayı → adım (1 indir · 2 doğrula · 3 kur · 4 yeniden başlat · 5 bitti; tanınmayan 0). */
+      function guncAdimNo(step) {
+        return { manifest_fetched: 1, downloading: 1, reconnecting: 1, cached: 1, verifying: 2, extracting: 3,
+          starting_backend: 4, ready: 5 }[step] || 0;
+      }
+      function guncAdimlariCiz(kutu, aktif) {
+        const x = t();
+        GUNC_ADIMLARI.forEach((ad, i) => {
+          const n = i + 1, li = $(`${kutu}-${n}`);
+          li.className = n < aktif ? "tamam" : n === aktif ? "aktif" : "bekliyor";
+          li.textContent = tf("guncAdimSatiri", { isaret: n < aktif ? "✓" : n === aktif ? "…" : "", n, toplam: 4, ad: x[ad] });
+        });
+      }
+      function guncAdimBaslat() {
+        guncAdimKutusu = "inst-adimlar"; $("inst-adimlar").hidden = false; guncAdimlariCiz("inst-adimlar", 1);
+      }
+      function guncAdimBitir() {
+        guncAdimKutusu = null; $("inst-adimlar").hidden = true;
+      }
+      function guncAdimIlerle(step) {
+        const n = guncAdimNo(step);
+        if (guncAdimKutusu && n) guncAdimlariCiz(guncAdimKutusu, n);
+      }
+
       // ---------- progress events ----------
       const indet = (on) => { const b = $("bar"); b.classList.toggle("indet", on); if (on) b.querySelector("i").style.width = "34%"; };
       function applyProgress(p) {
         if (!p) return;
+        guncAdimIlerle(p.step); // Y445: güncelleme akışı sürüyorsa adım listesi ilerler
         const x = t(), fill = $("bar").querySelector("i");
         switch (p.step) {
           case "manifest_fetched":
@@ -2167,7 +2210,7 @@
 
         busy = true; resumeOp = tryRuntimeUpdate;
         clearErr(); clearNotice();
-        show("s-install"); resetInstallUI(); setInstallControls("running"); startPolling();
+        show("s-install"); resetInstallUI(); setInstallControls("running"); guncAdimBaslat(); startPolling();
         $("inst-title").textContent = t().rtTitle; $("status").textContent = t().rtLead;
         try {
           const r = await invoke("apply_runtime_update", { manifestRaw });
@@ -2193,7 +2236,7 @@
           const m = String(e || "");
           if (/seans|session/i.test(m)) notice(t().rtBusy); else fail(e);
         }
-        finally { busy = false; stopPolling(); }
+        finally { guncAdimBitir(); busy = false; stopPolling(); }
         return true;
       }
 
@@ -2373,6 +2416,7 @@
           $("btn-pause").hidden = true; $("btn-resume").hidden = true;
           $("btn-cancel").hidden = false; $("btn-cancel").disabled = false;
           $("inst-title").textContent = t().updatingTitle; $("status").textContent = t().updatingLead;
+          guncAdimBaslat(); // Y445
           startPolling();
           await invoke("apply_self_update", { url: u.installer_url, sha256: u.sha256, size: u.size || 0, version: u.version || "" });
           // Normalde buraya gelinmez (Rust app.exit yapar); gelinirse "uygulanıyor/yeniden başlıyor" göster.
@@ -2381,6 +2425,7 @@
           return true;
         } catch (e) {
           stopPolling();
+          guncAdimBitir(); // Y445: başarısız / iptal → adım listesi kalkar
           // EKRANI GERİ AL (bkz. yukarıdaki `oncekiEkran` notu): "normal boot sürer" niyeti ancak
           // kullanıcının ekranı geri gelirse gerçekleşir. İptal de buraya düşer ve iptalin ekranı
           // geri alması, 2026-08-04'te eklenen İptal düğmesinin yarım kalan yarısıdır.
@@ -2692,9 +2737,13 @@
         $("gunc-title").textContent = t().guncTitle;
         $("gunc-lead").textContent = t().guncLead;
         $("gunc-slow").textContent = t().guncSlow;
+        // Y445: indirme + doğrulama başlatıcıda bitti; bu pencere kurulum (3) ve yeniden başlatma (4) boyunca açık.
+        guncAdimlariCiz("gunc-adimlar", 3);
+        $("gunc-hata").textContent = t().guncHata;
         document.documentElement.classList.add("gunc");
         show("s-guncelleme");
         setTimeout(() => { $("gunc-slow").hidden = false; }, 90000);
+        setTimeout(() => { $("gunc-hata").hidden = false; }, GUNC_HATA_MS);
       }
 
       async function boot() {

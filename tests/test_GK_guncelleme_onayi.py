@@ -67,6 +67,10 @@ _ISLEVLER = [
     "async function seansBitenekadarBekle()",
     "async function baslaticiyiGuncelle(b)",
     "async function guncellemeyiUygula(oz, kip)",
+    # Y445 (istem 110 R1): güncelleme akışlarının adım listesi yardımcıları (GERÇEK)
+    "function guncAdimlariCiz(kutu, aktif)",
+    "function guncAdimBaslat()",
+    "function guncAdimBitir()",
     "async function tryRuntimeUpdate()",
     "async function trySelfUpdate(u)",
 ]
@@ -140,6 +144,8 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
         _satir(ham, "const HATIRLATMA_MS ="),
         _satir(ham, "const ENGEL_YOKLAMA_MS ="),
         "const KAPI_ZAMAN_ASIMI_MS = 25000; let startKapiTimer = null;",
+        _satir(ham, "const GUNC_ADIMLARI = "),
+        "let guncAdimKutusu = null;",
     ] + [_fonksiyon(ham, imza) for imza in _ISLEVLER]
     kod = "\n".join(parcalar)
     for imza in (

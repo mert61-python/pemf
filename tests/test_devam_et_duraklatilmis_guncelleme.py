@@ -80,6 +80,12 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
             "let sonOnaySorusu = 0, onayAkisiSuruyor = false;",
             karar,
             recheck,
+            # Y445 (istem 110 R1): tryRuntimeUpdate adım listesini açar / kapatır — yardımcılar GERÇEK
+            _satir(ham, "const GUNC_ADIMLARI = "),
+            "let guncAdimKutusu = null; const tf = (k) => k;",
+            _fonksiyon(ham, "function guncAdimlariCiz(kutu, aktif)"),
+            _fonksiyon(ham, "function guncAdimBaslat()"),
+            _fonksiyon(ham, "function guncAdimBitir()"),
             try_rt,
         ]
     )
