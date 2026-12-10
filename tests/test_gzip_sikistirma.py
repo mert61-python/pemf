@@ -21,7 +21,7 @@ kapının değeri, ÜRETİMDEKİ yükün sıkıştığını göstermesinde.
 
 Ölçülenler:
   · gerçek AI yanıtı sıkışır ve gövde GERÇEKTEN gzip'tir (açılıp aslıyla karşılaştırılır),
-  · küçük yanıt (`/api/session/active` — canlı durum anlık görüntüsü) sıkışmaz — küçük yanıtta gzip saf CPU kaybı,
+  · küçük yanıt (`/api/discovery` — keşif, sabit alan kümesi) sıkışmaz — küçük yanıtta gzip saf CPU kaybı,
   · `accept-encoding` göndermeyen istemci BOZULMADAN çalışır,
   · WebSocket ETKİLENMEZ (Starlette gzip'i `http` olmayan scope'a dokunmaz).
 """
@@ -176,11 +176,13 @@ def test_KRITIK_accept_encoding_YOKSA_duz_yanit(client, sahte_boru):
 # ============================================================================
 
 
-#: Küçük yanıt çapası: canlı durum anlık görüntüsü (saniyede birkaç kez çekilir; en çok 7 bobin kimliği → ~100 bayt, DURUMDAN
-#: BAĞIMSIZ küçük). R241 R3: çapa eskiden `/api/health`'ti — sağlık yanıtı temiz durumda 963 bayt (eşik 1024), kart / uyum / E-stop
-#: alanları dolunca büyür; Y30 tam süitinde önceki testlerin bıraktığı durumla 1086 bayta çıkıp bu testi SIRAYA BAĞLI kırmızı yaptı
-#: (tek başına yeşil). Gerçek kullanımda (kart bağlı) sağlık yanıtı zaten eşiğin üstündedir ve sıkıştırılması doğrudur.
-KUCUK_CAPA = "/api/session/active"
+#: Küçük yanıt çapası: keşif yanıtı — SABİT alan kümesi (servis, sürüm, yerel IP, port, tünel adresi, yetenek listesi) ~150–300 bayt,
+#: seans / kart / E-stop DURUMUNDAN BAĞIMSIZ; telefon keşifte sık çeker. R241 R3: çapa eskiden `/api/health`'ti — sağlık yanıtı temiz
+#: durumda 963 bayt (eşik 1024), kart / uyum / E-stop alanları dolunca büyür; Y30 tam süitinde önceki testlerin bıraktığı durumla 1086
+#: bayta çıkıp bu testi SIRAYA BAĞLI kırmızı yaptı (tek başına yeşil). `/api/session/active` da durumdan bağımsız DEĞİL: modül geneli
+#: `_active_session` biten seansın kaydını taşır (Y30 2. koşu: başka testin bıraktığı AI seansıyla 414 bayt). Gerçek kullanımda sağlık
+#: yanıtı zaten eşiğin üstündedir ve sıkıştırılması doğrudur.
+KUCUK_CAPA = "/api/discovery"
 
 
 def test_KRITIK_KUCUK_yanit_sikistirilmaz(client):
@@ -191,14 +193,15 @@ def test_KRITIK_KUCUK_yanit_sikistirilmaz(client):
     """
     r = client.get(KUCUK_CAPA, headers={"accept-encoding": "gzip"})
     assert r.status_code == 200, r.text
-    assert len(r.content) < _asgari() // 4, f"capa yaniti beklenenden buyuk ({len(r.content)} bayt) — capa bayat"
+    assert len(r.content) < _asgari() // 2, f"capa yaniti beklenenden buyuk ({len(r.content)} bayt) — capa bayat"
     assert "content-encoding" not in {k.lower() for k in r.headers}, "kucuk yanit da sikistiriliyor -> saf CPU kaybi"
 
 
 def test_capa_SAGLIK_ucunun_durumuna_BAGLI_DEGIL(client, monkeypatch):
-    """R241 R3: sağlık yanıtı durumla eşiğin ÜSTÜNE çıkınca (kart yazılımı durumu dolu — gerçek kullanım) küçük yanıt kapısı
+    """R241 R3: sağlık yanıtı durumla eşiğin ÜSTÜNE çıkınca (kart yazılımı durumu dolu — gerçek kullanım) ve biten bir AI seansının
+    kaydı modül genelinde dururken (Y30 2. koşudaki sızıntının aynısı) küçük yanıt kapısı
     yine aynı sonucu verir; büyüyen sağlık yanıtı gzip gider (istemci açınca aynı içerik — TestClient gövdeyi kendisi açar)."""
-    from servers import system_router
+    from servers import api_server, system_router
 
     dolu = {
         "kontrol_edildi": True,
@@ -207,6 +210,17 @@ def test_capa_SAGLIK_ucunun_durumuna_BAGLI_DEGIL(client, monkeypatch):
         "uygulandi": False,
     }
     monkeypatch.setattr(system_router, "_firmware_guncelleme_durumu", lambda: dict(dolu))
+    biten = {
+        "is_active": False,
+        "session_id": "ai_1796934329769_283",
+        "mode": "AI · Test",
+        "model": "x" * 700,
+        "running_coil_ids": [],
+    }
+    monkeypatch.setattr(api_server, "_active_session", {**api_server._active_session, **biten})
+    assert (
+        len(client.get("/api/session/active").content) > _asgari() // 2
+    )  # sızıntı kurgusu gerçekten büyük kayıt üretir
     h = client.get("/api/health", headers={"accept-encoding": "gzip"})
     assert h.status_code == 200, h.text
     assert h.json()["firmwareGuncelleme"]["gerekce"] == dolu["gerekce"]
@@ -216,7 +230,7 @@ def test_capa_SAGLIK_ucunun_durumuna_BAGLI_DEGIL(client, monkeypatch):
     assert "content-encoding" not in {k.lower() for k in ham.headers}
     assert h.json()["firmwareGuncelleme"] == ham.json()["firmwareGuncelleme"] == dolu
     r = client.get(KUCUK_CAPA, headers={"accept-encoding": "gzip"})
-    assert r.status_code == 200 and len(r.content) < _asgari() // 4
+    assert r.status_code == 200 and len(r.content) < _asgari() // 2
     assert "content-encoding" not in {k.lower() for k in r.headers}
 
 
