@@ -72,3 +72,31 @@ it("KRITIK: detay penceresinde < 1 dk seansın süresi saniye (eskiden '—')", 
   await act(async () => {});
   expect(u.getByText(T("seans.detay.sureSn", { s: 16 }))).toBeTruthy();
 });
+
+// ── Y472 (4) (istem 110 R1 · TK1 eki): bobin ayarlı seans kartında Frekans = karta giden ARALIK (DT-K2, R0 birleşimi) ve gösterilecek
+// reçete yoğunluğu YOKSA "Yoğunluk (kayıt) —" satırı GİZLENİR (bobin başına sürüşte reçete mT yok; boş satır yanıltıyordu).
+const bobinAyarli = (ek: Record<string, unknown>) =>
+  seans({
+    id: 9, patient_name: "Boncuk", duration_minutes: 4, start_time: "15:10:00", end_time: "15:14:00", baslatma_turu: "bobin",
+    bobin_ayar_araligi: { frequency: [76, 147], duty: [20, 50], phase: [0, 300], duration_minutes: [1, 4] }, frequency_hz: null, ...ek,
+  });
+
+it("Y472 (4) KRITIK: bobin ayarlı + reçetesiz seansta 'Yoğunluk (kayıt)' satırı YOK; Frekans aralık", async () => {
+  mockApiGet.mockImplementation(async (yol: string) => (yol.startsWith("/history/?limit=") ? [bobinAyarli({ intensity_mt: null })] : null));
+  const u = render(<TreatmentHistoryScreen />);
+  await act(async () => {});
+  expect(u.getByText("76–147 Hz")).toBeTruthy();
+  expect(u.queryByText(T("kontrol.yogunluk.kayit"))).toBeNull();
+});
+
+it("Y472 (4) KARŞIT: toplu / reçeteli seansta 'Yoğunluk (kayıt)' satırı AYNEN (değer ya da —)", async () => {
+  mockApiGet.mockImplementation(async (yol: string) =>
+    yol.startsWith("/history/?limit=")
+      ? [bobinAyarli({ intensity_mt: 1.5 }), seans({ id: 3, duration_minutes: 5, start_time: "10:00:00", end_time: "10:05:00", baslatma_turu: "toplu", intensity_mt: null })]
+      : null,
+  );
+  const u = render(<TreatmentHistoryScreen />);
+  await act(async () => {});
+  expect(u.getAllByText(T("kontrol.yogunluk.kayit"))).toHaveLength(2);
+  expect(u.getByText("1.5 mT")).toBeTruthy();
+});

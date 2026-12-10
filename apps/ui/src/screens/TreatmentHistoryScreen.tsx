@@ -710,8 +710,11 @@ function SessionCard({
         {/* DT-K2 (istem 100 · Y395): bobin ayarlı seansta "Frekans" karta GİDEN bobin frekanslarıdır (aralık; PDF / CSV ile aynı) — üst
             satırın frekansı hiçbir bobine gitmedi (kayıt onu artık yazmaz). Öteki seanslarda kaydın tek frekansı. */}
         <Detail label={t("kontrol.bobin.frekans")} value={`${aralik ? aralikMetni(aralik.frequency) : session.frequency_hz || 0} Hz`} />
-        {/* D1.89 · B-6.27: reçete CİHAZA GÖNDERİLMEZ → "(kayıt)"; reçetesiz seans "0 mT" değil "—". */}
-        <Detail label={t("kontrol.yogunluk.kayit")} value={kayitYogunlugu(session.intensity_mt)} />
+        {/* D1.89 · B-6.27: reçete CİHAZA GÖNDERİLMEZ → "(kayıt)"; reçetesiz seans "0 mT" değil "—". Y472 (4) (istem 110 R1 · TK1): bobin
+            ayarlı seansta reçete mT YOK (her bobin kendi f / duty / fazıyla) → gösterilecek değer yoksa satır GİZLENİR (boş "—" yanıltıyordu). */}
+        {aralik && kayitYogunlugu(session.intensity_mt) === "—" ? null : (
+          <Detail label={t("kontrol.yogunluk.kayit")} value={kayitYogunlugu(session.intensity_mt)} />
+        )}
       </View>
       <View style={styles.notesContainer}>
         <View style={styles.notesHeader}>
