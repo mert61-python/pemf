@@ -26,6 +26,9 @@ BORC = KOK / "scripts" / "audit_borcu.json"
 GLOB_EBEVEYN = {"@jest/reporters", "jest-config", "jest-runtime", "test-exclude"}
 # tar 7.x → yalnız bu tek yollu geliştirme zinciri (her halkanın TEK tüketicisi bir üstteki)
 TAR_ZINCIR = {"tar": {"@mapbox/node-pre-gyp"}, "@mapbox/node-pre-gyp": {"@vercel/nft"}, "@vercel/nft": {"@vercel/node"}}
+# R241 (istem 110 R0): css-what 6.x (yaması yalnız ESM-only 8.1.0) → yalnız react-native-svg'nin AYRI `react-native-svg/css` alt yolu
+CSSWHAT_ZINCIR = {"css-what": {"css-select"}, "css-select": {"react-native-svg"}}
+_SVG_CSS = re.compile(r"""['"]react-native-svg/css(?:/[^'"]*)?['"]""")
 
 
 def _surum(s: str) -> tuple[int, ...]:
@@ -103,6 +106,34 @@ def web_yama_hatalari(kilit: dict) -> list[str]:
     return h
 
 
+def ui_csswhat_hatalari(kilit: dict, kaynak: dict[str, str]) -> list[str]:
+    """css-what / css-select YALNIZ react-native-svg zincirinde VE uygulama `react-native-svg/css` alt yolunu (SvgCss / SvgCssUri /
+    inlineStyles — css-select'i yükleyen TEK giriş) hiç içe aktarmıyor; biri bozulursa css-what npm_uygulanamaz GEÇERSİZ."""
+    h = []
+    for ad, izinli in CSSWHAT_ZINCIR.items():
+        fazla = _tuketiciler(kilit, ad) - izinli
+        if fazla:
+            h.append(f"{ad}'a zincir dışı tüketici {sorted(fazla)} — css-what npm_uygulanamaz GEÇERSİZ")
+    for ad, metin in kaynak.items():
+        if _SVG_CSS.search(metin):
+            h.append(
+                f"{ad}: react-native-svg/css içe aktarımı — css-what çalışma koduna girer, npm_uygulanamaz GEÇERSİZ"
+            )
+    return h
+
+
+def _ui_kaynaklari() -> dict[str, str]:
+    ui = KOK / "apps" / "ui"
+    out = {}
+    for alt in ("src", "app"):
+        for p in (ui / alt).rglob("*"):
+            if p.suffix in {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"} and "node_modules" not in p.parts:
+                out[p.relative_to(ui).as_posix()] = p.read_text(encoding="utf-8")
+    for p in list(ui.glob("*.js")) + list(ui.glob("*.ts")) + list(ui.glob("*.tsx")):
+        out[p.name] = p.read_text(encoding="utf-8")
+    return out
+
+
 _VERCEL_ICE = re.compile(
     r"""^\s*(import|export)\b([^'"\n]*)from\s+['"]@vercel/node['"]|require\(\s*['"]@vercel/node['"]\s*\)""", re.M
 )
@@ -145,6 +176,12 @@ def test_KRITIK_apps_web_kilidi_YAMALI_ve_tar_zinciri_yalniz_dev():
     assert web_yama_hatalari(_oku(WEB_KILIT)) == []
 
 
+def test_KRITIK_apps_ui_css_what_YALNIZ_react_native_svg_css_alt_yolunda_ve_ALT_YOL_ICE_AKTARILMAZ():
+    kaynak = _ui_kaynaklari()
+    assert sum("react-native-svg" in m for m in kaynak.values()) >= 1, "tarayıcı kör — apps/ui kaynakları okunmadı"
+    assert ui_csswhat_hatalari(_oku(UI_KILIT), kaynak) == []
+
+
 def test_KRITIK_vercel_node_YALNIZ_import_type():
     kaynak = _web_kaynaklari()
     assert sum("@vercel/node" in m for m in kaynak.values()) >= 1, "tarayıcı kör — api/*.ts okunmadı"
@@ -169,7 +206,7 @@ def test_KRITIK_npm_uygulanamaz_satirlari_KANITLI_ve_kilitle_TUTARLI():
             assert k["surum"] in surumler, (
                 f"{proje} {k['paket']} {k['surum']} kilitte yok ({surumler}) — satırı güncelleyin / silin"
             )
-    assert {k["paket"] for k in uyg.get("apps/ui", [])} <= {"glob"}
+    assert {k["paket"] for k in uyg.get("apps/ui", [])} <= {"glob", "css-what"}
     assert {k["paket"] for k in uyg.get("apps/web", [])} <= {"tar"}
 
 
@@ -275,3 +312,40 @@ def test_KARSIT_web_kosul_bozulursa_KIRMIZI(ek, beklenen):
 )
 def test_KARSIT_vercel_deger_ice_aktarimi(metin, kirmizi):
     assert bool(vercel_deger_ice_aktarimlari({"api/x.ts": metin})) is kirmizi
+
+
+# ---------------------------------------------------------------- R241: css-what (apps/ui)
+
+
+def _ui_svg_zinciri(**ek) -> dict:
+    return _kilit(
+        **{
+            "node_modules/css-what": {"version": "6.2.2"},
+            "node_modules/css-select": {"version": "5.2.2", "dependencies": {"css-what": "^6.1.0"}},
+            "node_modules/react-native-svg": {"version": "15.15.4", "dependencies": {"css-select": "^5.1.0"}},
+            **ek,
+        }
+    )
+
+
+def test_KARSIT_css_what_zincir_ici_ve_ana_giris_YESIL():
+    kaynak = {"src/x.tsx": 'import Svg, { Circle, Rect } from "react-native-svg";\n'}
+    assert ui_csswhat_hatalari(_ui_svg_zinciri(), kaynak) == []
+
+
+@pytest.mark.parametrize(
+    ("ek", "kaynak", "beklenen"),
+    [
+        (
+            {"node_modules/cheerio": {"version": "1.0.0", "dependencies": {"css-select": "^5"}}},
+            {},
+            "css-select'a zincir dışı",
+        ),
+        ({"node_modules/svgo": {"version": "3.0.0", "dependencies": {"css-what": "^6"}}}, {}, "css-what'a zincir dışı"),
+        ({}, {"src/a.tsx": 'import { SvgCss } from "react-native-svg/css";'}, "react-native-svg/css içe aktarımı"),
+        ({}, {"app/b.js": "const c = require('react-native-svg/css/index');"}, "react-native-svg/css içe aktarımı"),
+    ],
+)
+def test_KARSIT_css_what_kosul_bozulursa_KIRMIZI(ek, kaynak, beklenen):
+    h = ui_csswhat_hatalari(_ui_svg_zinciri(**ek), kaynak)
+    assert len(h) == 1 and beklenen in h[0], h
