@@ -58,6 +58,9 @@ interface Props {
   /** KT1b (Y402): `disabled` olsa da (seans sürerken) GİRİŞLER düzenlenebilir — "Bobin Ayarlarıyla Başlat" seansında
    *  "Parametreleri Uygula" kartları okur. Kartın KENDİ Başlat / Güncelle düğmesi `disabled` ile kilitli KALIR. */
   girisAcik?: boolean;
+  /** Y469 (istem 110 R1): kart KURULURKEN son bilinen giriş metinlerini verir (Kontrol belleği) — hasta seçimi / rota dönüşünde
+   *  kart yeniden kurulsa da operatörün girdiği değerler silinmez. Yalnız başlangıç durumunda okunur; yoksa toplu satır değeri. */
+  baslangicAl?: (coilId: number) => BobinPanelDegerleri | undefined;
 }
 
 /** KT1: bobin panelinin giriş metinleri (ayrıştırma / doğrulama başlatan ekranda — boş alan toplu değere düşer). */
@@ -92,12 +95,13 @@ export function CoilParameterPanel({
   fazDerece,
   onDegerler,
   girisAcik = false,
+  baslangicAl,
 }: Props) {
   const { t } = useTranslation();
-  const [freq, setFreq] = useState(String(defaultFreq));
-  const [duty, setDuty] = useState(String(defaultDuty));
-  const [duration, setDuration] = useState(String(defaultDuration));
-  const [phase, setPhase] = useState(String(defaultPhase));
+  const [freq, setFreq] = useState(() => baslangicAl?.(coilId)?.freq ?? String(defaultFreq));
+  const [duty, setDuty] = useState(() => baslangicAl?.(coilId)?.duty ?? String(defaultDuty));
+  const [duration, setDuration] = useState(() => baslangicAl?.(coilId)?.duration ?? String(defaultDuration));
+  const [phase, setPhase] = useState(() => baslangicAl?.(coilId)?.phase ?? String(defaultPhase));
 
   // ══════════════════════════════════════════════════════════════════════════
   // ⚠️ SAHA ARIZASI 2026-09-11 — "TOPLU UYGULAMA" DEĞERLERİ PANELLERE GEÇMİYORDU

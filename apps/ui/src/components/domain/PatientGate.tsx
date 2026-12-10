@@ -126,6 +126,10 @@ export function PatientGate({ children, soft = false }: { children: React.ReactN
     </View>
   );
 
+  // ⚠️ Y469 (istem 110 R1 · tezgâh 09-12 A1, sahip: "silinmemeli"): çocuklar HER İKİ durumda parçanın AYNI sırasında (2.) çizilir.
+  // Eskiden hasta yokken 2., varken 3. sıradaydı → hasta seçilince React çocuk ağacını SÖKÜP yeniden kuruyordu: Kontrol'deki bobin
+  // kartlarına girilen değerler "hasta seçin" uyarısından sonra hasta seçilince siliniyordu. Üst kısım (kart / şerit) tek öğe.
+  // Kapı: screens/__tests__/Y469-ControlScreen-hasta-secimi-bobin-ayarlari.test.tsx.
   // ── Seçili hasta yok → KAPI (soft kipte çocuklar yine render edilir) ────────
   if (!selectedPatient?.name) {
     return (
@@ -159,14 +163,16 @@ export function PatientGate({ children, soft = false }: { children: React.ReactN
   // ── Seçili hasta var → üstte ince şerit + içerik ────────────────────────────
   return (
     <>
-      <TouchableOpacity style={styles.bar} onPress={() => setAcik((v) => !v)}
-        accessibilityRole="button" accessibilityLabel={t("hasta.kapi.degistirEtiketi", { tekil: S.tekil, name: selectedPatient.name })}>
-        <PawPrint color={colors.primary} size={rs(15)} />
-        <Text style={styles.barLabel}>{S.tekil}:</Text>
-        <Text style={styles.barValue} numberOfLines={1}>{selectedPatient.name}</Text>
-        <ChevronDown color={colors.textMuted} size={rs(15)} />
-      </TouchableOpacity>
-      {acik ? <Card style={styles.gate}>{secici}</Card> : null}
+      <>
+        <TouchableOpacity style={styles.bar} onPress={() => setAcik((v) => !v)}
+          accessibilityRole="button" accessibilityLabel={t("hasta.kapi.degistirEtiketi", { tekil: S.tekil, name: selectedPatient.name })}>
+          <PawPrint color={colors.primary} size={rs(15)} />
+          <Text style={styles.barLabel}>{S.tekil}:</Text>
+          <Text style={styles.barValue} numberOfLines={1}>{selectedPatient.name}</Text>
+          <ChevronDown color={colors.textMuted} size={rs(15)} />
+        </TouchableOpacity>
+        {acik ? <Card style={styles.gate}>{secici}</Card> : null}
+      </>
       {children}
     </>
   );

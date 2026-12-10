@@ -141,20 +141,32 @@ export function ControlScreen() {
   const [autoKaynak, setAutoKaynak] = useState<string | null>(null);
 
   // ── Manuel Mod state ───────────────────────────────────────────────────
-  const [masterFreq, setMasterFreq] = useState("100");
-  const [masterDuty, setMasterDuty] = useState("25");
-  const [masterPhase, setMasterPhase] = useState("0");
-  const [masterDuration, setMasterDuration] = useState("20");
+  // Y469 (istem 110 R1 · tezgâh 09-12, sahip: "silinmemeli"): toplu satır, bobin seçimi ve kart değerleri Kontrol belleğinden (AP-B1:
+  // oturum içi, KALICI DEĞİL, kimlik değişince silinir) — hasta seçmek için Hastalar'a gidip dönünce ekran sökülse de geri gelir.
+  const [masterFreq, setMasterFreq] = useState(() => kontrolHafizasi?.current.manuel?.freq ?? "100");
+  const [masterDuty, setMasterDuty] = useState(() => kontrolHafizasi?.current.manuel?.duty ?? "25");
+  const [masterPhase, setMasterPhase] = useState(() => kontrolHafizasi?.current.manuel?.phase ?? "0");
+  const [masterDuration, setMasterDuration] = useState(() => kontrolHafizasi?.current.manuel?.duration ?? "20");
   const [selectedCoils, setSelectedCoils] = useState<Set<number>>(
-    new Set(tumSlotIdleri())
+    () => new Set(kontrolHafizasi?.current.manuel?.secili ?? tumSlotIdleri())
   );
+  useEffect(() => {
+    kontrolHafizasinaYaz(kontrolHafizasi, "manuel", {
+      freq: masterFreq, duty: masterDuty, phase: masterPhase, duration: masterDuration, secili: Array.from(selectedCoils),
+    });
+  }, [kontrolHafizasi, masterFreq, masterDuty, masterPhase, masterDuration, selectedCoils]);
   // KT1 (istem 89 · Y395): bobin panellerindeki frekans / duty / faz METNİ (panel her değişimde bildirir). Toplu "Başlat"
   // her bobini BUNUNLA sürer — eskiden panelleri hiç okumuyor, hepsine toplu satırı gönderiyordu (sahip: "her bir bobine
   // ayrı faz ve duty ayarlasam bile 0 faz ve 50 duty ile çalışıyor"). Ref: değer değişimi ekranı yeniden çizmesin.
-  const panelDegerleriRef = useRef<Record<number, BobinPanelDegerleri>>({});
+  // Y469: kart değerleri de bellekten başlar ve her bildirimde belleğe yazılır (kart yeniden kurulunca `baslangic` ile geri gelir).
+  const [ilkKartDegerleri] = useState(() => ({ ...kontrolHafizasi?.current.bobinKartlari }));
+  const panelDegerleriRef = useRef<Record<number, BobinPanelDegerleri>>(ilkKartDegerleri);
   const panelDegeriniKaydet = useCallback((id: number, d: BobinPanelDegerleri) => {
     panelDegerleriRef.current[id] = d;
-  }, []);
+    kontrolHafizasinaYaz(kontrolHafizasi, "bobinKartlari", { ...panelDegerleriRef.current });
+  }, [kontrolHafizasi]);
+  // Kart kurulurken (ilk açılış / sekme dönüşü / hasta kapısı) SON bilinen değerini ister — yalnız kartın başlangıç durumunda okunur.
+  const kartBaslangici = useCallback((id: number): BobinPanelDegerleri | undefined => panelDegerleriRef.current[id], []);
 
   // ── AI Mod state ───────────────────────────────────────────────────────
 
@@ -938,6 +950,7 @@ export function ControlScreen() {
                 dutyEtkin={coil.dutyEtkin}
                 fazDerece={coil.phase}
                 onDegerler={panelDegeriniKaydet}
+                baslangicAl={kartBaslangici}
                 magneticMt={coil.magneticMt}
                 currentA={coil.currentA}
                 akimOlcumu={akimOlcumuAcik(snapshot)}
