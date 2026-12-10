@@ -156,6 +156,8 @@ export function SurusKipiSecici({
   );
 
   const kilitli = disabled || gonderiliyor || !stmConnected;
+  // Y472 (2) (sahip, tezgâh 09-12): seans DIŞI sürüşte kip değişikliği SERBEST (KT1 f: karta anında uygulanır) — operatöre söylenir.
+  const surusVar = stmCoils.some((c) => c.running === true);
 
   // T-c: kartın UYGULADIĞI kip seçimden farklı olan bobinler (kart bildirmediyse karşılaştırılmaz) — metinle söylenir.
   const farkli = stmCoils
@@ -171,6 +173,7 @@ export function SurusKipiSecici({
       {/* KT1-f (istem 89 · Y395): seans sürerken kilit SESSİZ değil — kip ancak durdurup yeniden başlatınca değişir; seçilen kip
           İLK Başlat'ın paketinde karta gider (sunucu kaydeder, başlatma paketi taşır). Kilit nedeni: tek çağıran `isActive` verir. */}
       {disabled && <Text style={[styles.not, styles.durum]}>{t("kontrol.surus.seansKilitli")}</Text>}
+      {!disabled && surusVar && <Text style={[styles.not, styles.durum]}>{t("kontrol.surus.seansDisiAninda")}</Text>}
 
       <View style={styles.hepsiSatir}>
         <TouchableOpacity

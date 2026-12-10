@@ -282,6 +282,7 @@
     "kutuKilitli": ", sürücüsü yalnız unipolar — değiştirilemez",
     "kutuUyguladi": ", kartın uyguladığı {{tip}}",
     "kutuYetenekBildirilmedi": ", sürücü yeteneği bildirilmedi — bipolar kilitli",
+    "seansDisiAninda": "Seans dışı sürüş: kip değişikliği karta anında uygulanır.",
     "seansKilitli": "Seans sürerken sürüş kipi değiştirilemez — yeni kip için seansı durdurup yeniden başlatın.",
     "sonuc": "{{kisim}} sürüşe alındı — bir sonraki başlatmada uygulanır.",
     "stmBagliDegil": "STM32 bağlı değil — kip değiştirilemez.",
