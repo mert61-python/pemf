@@ -52,6 +52,8 @@ interface IsaretOzeti {
   rmsPx?: number | null;
   zaman?: string | null;
   sonOynama?: { tarih?: string; fark_mm?: number } | null;
+  /** KA KP11: son denetimin görüntü kalitesi kararı (karanlik / parlak / bulanik; geçtiyse null). Neden metni `eylem`de (sunucu dili). */
+  kalite?: string | null;
 }
 interface Durum {
   var: boolean;
@@ -351,9 +353,14 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
   const ga = durum?.gorusAlani;
   const isr = durum?.isaret;
   const isaretSayili = isr?.gorunen != null && isr?.toplam != null;
+  // KA KP11 (istem 112): dosyada son iyi poz var (sürüş onu kullanır) ama SON denetim geçersiz (0 / 9, kalite, yetersiz …) → yeşil "konum
+  // hazır" DEĞİL, sarı "son geçerli konum kullanılıyor" + sunucunun neden / eylem metni (kalite kaldıysa `ai.kalite.*` metni).
+  const sonGecersiz = !!durum?.gecerli && isr?.gecerli === false;
   const isaretMetni = !durum
     ? null
-    : isaretSayili && durum.gecerli // konum hazır = SUNUCU durumu geçerli (son iyi poz kayıtlı) — son denetimde işaret kapalı olsa da
+    : isaretSayili && sonGecersiz
+      ? t("ai.kalibrasyon.isaret.durumSonGecerli", { n: isr?.gorunen, toplam: isr?.toplam, neden: isr?.eylem ?? "" })
+    : isaretSayili && durum.gecerli // konum hazır = SUNUCU durumu geçerli (son iyi poz kayıtlı) ve son denetim geçersiz değil
       ? t("ai.kalibrasyon.isaret.durumHazir", { n: isr?.gorunen, toplam: isr?.toplam })
       : isaretSayili
         ? t("ai.kalibrasyon.isaret.durumHazirDegil", {
@@ -375,7 +382,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
       <Text style={styles.aciklama}>{t("ai.kalibrasyon.isaret.aciklama")}</Text>
       {isaretMetni ? (
         <Text
-          style={[styles.durum, durum?.gecerli ? styles.iyi : styles.uyari]}
+          style={[styles.durum, durum?.gecerli ? (sonGecersiz ? styles.dikkat : styles.iyi) : styles.uyari]}
           testID="kabin-kalibrasyonu-isaret-durum"
         >
           {isaretMetni}

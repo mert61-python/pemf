@@ -658,6 +658,7 @@
       "durumBilinmiyor": "Kabin işaretleri henüz denetlenmedi — 'İşaretleri denetle'ye basın.",
       "durumHazir": "Kabin işaretleri: {{n}} / {{toplam}} görünüyor · konum hazır",
       "durumHazirDegil": "Kabin işaretleri: {{n}} / {{toplam}} görünüyor · konum hazır değil — {{eylem}}",
+      "durumSonGecerli": "Kabin işaretleri: {{n}} / {{toplam}} görünüyor — {{neden}} Son geçerli konum kullanılıyor.",
       "elleAc": "Elle kalibrasyon (eski yöntem — yalnız işaretler bulunamıyorsa)",
       "elleAciklama": "Normalde gerekmez: konum kabin işaretlerinden bulunur. Bu bölüm yalnız işaretler hiç görünmüyorsa cetvelle kalibrasyon içindir.",
       "elleKalibrasyon": "Konum elle (cetvelle) yapılmış kalibrasyondan ({{tarih}}). Kabin işaretleri görününce konum kendiliğinden işaretlerden bulunur.",

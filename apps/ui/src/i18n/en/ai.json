@@ -658,6 +658,7 @@
       "durumBilinmiyor": "The cabin markers have not been checked yet — press 'Check markers'.",
       "durumHazir": "Cabin markers: {{n}} / {{toplam}} visible · position ready",
       "durumHazirDegil": "Cabin markers: {{n}} / {{toplam}} visible · position not ready — {{eylem}}",
+      "durumSonGecerli": "Cabin markers: {{n}} / {{toplam}} visible — {{neden}} The last valid position is used.",
       "elleAc": "Manual calibration (old method — only if the markers cannot be found)",
       "elleAciklama": "Normally not needed: the position is found from the cabin markers. This section is only for a ruler calibration when the markers are not visible at all.",
       "elleKalibrasyon": "Position from a manual (ruler) calibration ({{tarih}}). Once the cabin markers are visible, the position is found from the markers automatically.",

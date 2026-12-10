@@ -478,7 +478,8 @@ def _kabin_ozeti(kok) -> dict:
 
 
 def _isaret_ozeti(kal) -> dict:
-    """KI1: kabin işaretlerinin son denetimi (bellekte) ya da yoksa dosyadaki işaret pozunun özeti → ekran sözleşmesi (camelCase)."""
+    """KI1: kabin işaretlerinin son denetimi (bellekte) ya da yoksa dosyadaki işaret pozunun özeti → ekran sözleşmesi (camelCase).
+    KA KP11 (istem 112): son denetimin görüntü kalitesi kararı (`kalite` — KP2) de taşınır; arayüz son denetim geçersizken sarı uyarı verir."""
     from servers import kabin_isaret_konumu as kik
 
     son = kik.son_durum()
@@ -487,7 +488,18 @@ def _isaret_ozeti(kal) -> dict:
     if son:
         oz = {
             a: son.get(a)
-            for a in ("gecerli", "neden", "eylem", "gorunen", "toplam", "rmsPx", "zaman", "kameraOynadi", "farkMm")
+            for a in (
+                "gecerli",
+                "neden",
+                "eylem",
+                "gorunen",
+                "toplam",
+                "rmsPx",
+                "zaman",
+                "kameraOynadi",
+                "farkMm",
+                "kalite",
+            )
         }
     elif dosya:
         oz = {
@@ -500,6 +512,7 @@ def _isaret_ozeti(kal) -> dict:
             "zaman": (kal or {}).get("tarih"),
             "kameraOynadi": False,
             "farkMm": None,
+            "kalite": None,
         }
     else:
         oz = {
@@ -512,6 +525,7 @@ def _isaret_ozeti(kal) -> dict:
             "zaman": None,
             "kameraOynadi": False,
             "farkMm": None,
+            "kalite": None,
         }
     oz["sonOynama"] = oyn[-1] if oyn else None
     return oz
