@@ -84,6 +84,12 @@ _Y433_GI3_BASLATICI = {
     "launcher/core/src/flow.rs",  # GI2-C.3 yedeksiz değişmiş app'te geri alma "dönüldü" demez
 }
 
+#: R241 (istem 110 · 2.4.1): yayın dalı `yayin/2.4.1` ← `yayin/1.9.54` (= yayındaki 2.4.0). 2.4.1'in BİLİNÇLİ başlatıcı değişiklikleri — liste
+#: DAR kalır (her madde kendi satırıyla); burada olmayan başlatıcı ürün dosyası hâlâ KIRMIZI.
+_R241_BASLATICI = {
+    "launcher/Cargo.lock",  # S-CI0912 (R0): serde_json 1.0.151 → 1.0.157 (RUSTSEC-2026-0649 / 0650 / 0659) + serde ailesi 1.0.229 yanked → 1.0.230
+}
+
 
 def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
     """Bu dalda launcher altında değişen dosyalar Rust TEST dosyaları ya da Y433 dar listesi olmalı (2.4.0 kurucusu donduruldu;
@@ -104,8 +110,9 @@ def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
     if r.returncode != 0:
         pytest.skip(f"yayin/1.9.54 referansı yok (klon / CI): {r.stderr.strip()[:120]}")
     degisen = [s for s in r.stdout.splitlines() if s]
-    disarida = [s for s in degisen if not s.startswith("launcher/core/tests/") and s not in _Y433_GI3_BASLATICI]
-    assert not disarida, f"başlatıcı ÜRÜN kodu Y433 listesi DIŞINDA değişti: {disarida}"
+    izinli = _Y433_GI3_BASLATICI | _R241_BASLATICI
+    disarida = [s for s in degisen if not s.startswith("launcher/core/tests/") and s not in izinli]
+    assert not disarida, f"başlatıcı ÜRÜN kodu Y433 / R241 listesi DIŞINDA değişti: {disarida}"
 
 
 def test_rust_yorum_soyucu_tam_satir_yorumlari_atar(pyt):
