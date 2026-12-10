@@ -335,6 +335,8 @@ jobs:
       # ister; koşucuda NSIS YOK ("makensis yok" diye ATLIYORLARDI). Ürün kurucusunu derleyen Tauri CLI 2.11.4'ün sabitlediği dağıtım
       # (nsis-3.11.zip SHA1 ef7ff767… · nsis_tauri_utils v0.5.3 SHA1 75197fee… — ikili, yerel Tauri önbelleğiyle bayt bayt aynı) SHA-256
       # ile doğrulanır, Tauri düzeninde açılır; yol testlere `PEMF_MAKENSIS` ile verilir. Kapı: test_ci_workflow_gate.py (…NSIS_YS1k).
+      # R241 R3: arşivler `python -m zipfile -e` ile açılır — `windows-latest` yeni imajında (win25-vs2026) Git Bash'te `unzip` YOK (çıkış 127,
+      # koşu 48613047517). Kapı: tests/test_R241_ci_windows_unzip_YOK.py.
       - name: NSIS (Tauri kurucu derleyicisi, sabit özet)
         if: runner.os == 'Windows' && env.CI_PARCA_BOS != '1'
         shell: bash
@@ -343,7 +345,7 @@ jobs:
           z="$RUNNER_TEMP/nsis-3.11.zip"; d="$RUNNER_TEMP/tauri/NSIS"; e="$d/Plugins/x86-unicode/additional"
           curl -fsSL --retry 3 -o "$z" https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.11/nsis-3.11.zip
           echo "c7d27f780ddb6cffb4730138cd1591e841f4b7edb155856901cdf5f214394fa1  $z" | sha256sum -c -
-          mkdir -p "$RUNNER_TEMP/tauri" && unzip -q "$z" -d "$RUNNER_TEMP/tauri" && mv "$RUNNER_TEMP/tauri/nsis-3.11" "$d"
+          mkdir -p "$RUNNER_TEMP/tauri" && python -m zipfile -e "$z" "$RUNNER_TEMP/tauri" && mv "$RUNNER_TEMP/tauri/nsis-3.11" "$d"
           mkdir -p "$e"
           curl -fsSL --retry 3 -o "$e/nsis_tauri_utils.dll" https://github.com/tauri-apps/nsis-tauri-utils/releases/download/nsis_tauri_utils-v0.5.3/nsis_tauri_utils.dll
           echo "5ba143b5db4a87d32d6e7802e033330aae56cbceabe0d1e3ba41948385ad4709  $e/nsis_tauri_utils.dll" | sha256sum -c -
@@ -722,7 +724,7 @@ jobs:
           z="$RUNNER_TEMP/arm-gnu-12.3.rel1.zip"; d="$RUNNER_TEMP/arm"
           curl -fsSL --retry 3 -o "$z" https://developer.arm.com/-/media/Files/downloads/gnu/12.3.rel1/binrel/arm-gnu-toolchain-12.3.rel1-mingw-w64-i686-arm-none-eabi.zip
           echo "d52888bf59c5262ebf3e6b19b9f9e6270ecb60fd218cf81a4e793946e805a654  $z" | sha256sum -c -
-          mkdir -p "$d" && unzip -q -o "$z" -d "$d"
+          mkdir -p "$d" && python -m zipfile -e "$z" "$d"
           b="$d/arm-gnu-toolchain-12.3.rel1-mingw-w64-i686-arm-none-eabi/bin"
           "$b/arm-none-eabi-gcc.exe" --version
           cygpath -w "$b" >> "$GITHUB_PATH"
@@ -740,7 +742,7 @@ jobs:
           z="$RUNNER_TEMP/winlibs-gcc-16.2.0.zip"
           curl -fsSL --retry 3 -o "$z" https://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-23.1.3-14.0.0-ucrt-r3/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.zip
           echo "3c69305081e4a647144339a936244fcf7d3d9e558319e1ad7be2cd2886d4b6a1  $z" | sha256sum -c -
-          unzip -q -o "$z" -d "$RUNNER_TEMP/winlibs"
+          python -m zipfile -e "$z" "$RUNNER_TEMP/winlibs"
           b="$RUNNER_TEMP/winlibs/mingw64/bin"
           "$b/gcc.exe" --version
           cygpath -w "$b" >> "$GITHUB_PATH"
