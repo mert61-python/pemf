@@ -1023,6 +1023,9 @@ impl KomutOrtami for tauri::AppHandle {
     fn calisan_backend(&self, root: &std::path::Path) -> Option<u16> {
         backend::detect_running_backend(root)
     }
+    fn seans_kapisi_backendi(&self, root: &std::path::Path) -> Option<u16> {
+        backend::guncelleme_kapisi_backendi(root, install::DEFAULT_PORT) // GI4-D1: güncelleme kapısıyla AYNI kimlik yoklaması
+    }
     fn rotasyonu_baslat(&self, state: &AppState, port: u16) {
         oturum_rotasyon_senkronu_baslat(state.rotasyon_senkronu_aktif.clone(), port, state.session.clone());
     }

@@ -364,6 +364,10 @@ trait KomutOrtami: Clone + Send + Sync + 'static {
     fn baslat_sokum_azami(&self) -> std::time::Duration;
     /// Kurulu backend zaten çalışıyor mu (üretim: `backend::detect_running_backend` — port dosyası / varsayılan port).
     fn calisan_backend(&self, root: &std::path::Path) -> Option<u16>;
+    /// GI4-D1 (istem 110 R1): seansı SORULACAK backend — sırrı kanıtlayamayan GERÇEK PEMF backend'i de (eski runtime geçiş penceresi /
+    /// `backend.sahiplik` yazılamadı / başka Windows hesabı) kimlik yoklamasıyla görür (üretim: `backend::guncelleme_kapisi_backendi`,
+    /// güncelleme kapısıyla AYNI). Yalnız seans sorusu içindir — SAHİPLENME / jeton devri `calisan_backend` (kanıtlı) ile kalır.
+    fn seans_kapisi_backendi(&self, root: &std::path::Path) -> Option<u16>;
     /// Sahiplenilen backend'in rotasyon senkronu (üretim: `oturum_rotasyon_senkronu_baslat`).
     fn rotasyonu_baslat(&self, state: &AppState, port: u16);
     /// Profil kurulumu (üretim: `flow::install_profiles`).
@@ -1037,7 +1041,9 @@ async fn repair_ile<O: KomutOrtami>(
     // tam da onarıma ihtiyaç duyulan anda (backend asılı) kullanıcıyı kalıcı olarak kilitlerdi.
     // Bu yüzden burada YALNIZ KESİN bilgiyle (`Some(true)`) durulur. Hasta güvenliği yine korunur:
     // `stop_tracked_backend` her iki yolda da kill'den ÖNCE `safe_stop_coils` gönderir.
-    if let Some(p) = ortam.calisan_backend(&root) {
+    // GI4-D1 (istem 110 R1): kanıtlı backend yoksa seans, güncelleme kapısıyla AYNI kimlik yoklamasının bulduğu backend'e sorulur
+    // (sırrı kanıtlayamayan GERÇEK PEMF backend'inin süren seansı "seans sürüyor" denmeden kesiliyordu).
+    if let Some(p) = ortam.calisan_backend(&root).or_else(|| ortam.seans_kapisi_backendi(&root)) {
         if backend::session_active(p) == Some(true) {
             return Err(pemf_launcher_core::dil::t("rust.hata.onarimSeansSuruyor"));
         }
@@ -1118,7 +1124,8 @@ async fn remove_profiles_ile<O: KomutOrtami>(
     profiles: Vec<String>,
 ) -> Result<serde_json::Value, String> {
     let _kilit = install::kurulum_kilidi_al(&root)?;
-    if let Some(p) = ortam.calisan_backend(&root) {
+    // GI4-D1 (istem 110 R1): kanıtsız ama kimliği tanınan backend'in seansı da sorulur (Onar ile aynı kural).
+    if let Some(p) = ortam.calisan_backend(&root).or_else(|| ortam.seans_kapisi_backendi(&root)) {
         if backend::session_active(p) == Some(true) {
             return Err(
                 pemf_launcher_core::dil::t("rust.hata.profilKaldirmaSeansSuruyor"),
@@ -2062,7 +2069,8 @@ async fn apply_self_update_ile<O: KomutOrtami>(
     // kapının engellemek için var olduğu sonucun aynısı. Yıkıcı adımdan HEMEN ÖNCE tekrar bak.
     {
         let root = kurulum_koku.clone();
-        if let Some(p) = ortam.calisan_backend(&root) {
+        // GI4-D1 (istem 110 R1): yıkıcı adımdan hemen önceki seans sorusu kanıtsız ama kimliği tanınan backend'e de gider.
+        if let Some(p) = ortam.calisan_backend(&root).or_else(|| ortam.seans_kapisi_backendi(&root)) {
             match backend::session_active(p) {
                 Some(true) => {
                     return Err(
@@ -5234,6 +5242,8 @@ Connection: close
             ("fn oturum_hedef_portu(", "backend::session_target_port(izlenen, root)"),
             ("fn backend_oturumunu_temizle(", "backend::clear_desktop_session(port)"),
             ("fn aga_cikis_bildir(", "let _ = auth::logout(jeton);"),
+            // GI4-D1 (istem 110 R1): seans sorusunun backend'i güncelleme kapısıyla AYNI kimlik yoklaması
+            ("fn seans_kapisi_backendi(", "backend::guncelleme_kapisi_backendi(root, install::DEFAULT_PORT)"),
         ] {
             let j = imp.find(yontem).unwrap_or_else(|| panic!("{yontem} üretim bağı yok"));
             let g = &imp[j..j + imp[j..].find("\n    }\n").unwrap()];
@@ -5763,6 +5773,8 @@ Connection: close
         basilan: Arc<Mutex<Option<(Arc<AtomicU8>, u8)>>>,
         /// YS3 d · B12: Başlat'ın söküm bekleme azamisi (None → 5 sn).
         sokum_azami: Option<std::time::Duration>,
+        /// GI4-D1 (istem 110 R1): sırrı KANITLAYAMAYAN ama kimlik yoklamasında tanınan backend'in portu (`seans_kapisi_backendi`).
+        seans_backendi: Option<u16>,
         /// DK (istem 61) madde 3: zip saklama kuralının çağrıldığı an — AYRI kayıt (mevcut `iz` sıra iddiaları değişmesin): her çağrıda
         /// o anki `iz` uzunluğu (hangi adımdan SONRA çağrıldığı) + kilit tutuluyor muydu.
         saklama: Arc<Mutex<Vec<(usize, bool)>>>,
@@ -5845,6 +5857,9 @@ Connection: close
         fn calisan_backend(&self, _root: &std::path::Path) -> Option<u16> {
             self.yaz("calisan?".into());
             self.calisan
+        }
+        fn seans_kapisi_backendi(&self, _root: &std::path::Path) -> Option<u16> {
+            self.seans_backendi // GI4-D1: iz YAZMAZ (mevcut sıra iddiaları değişmesin); kanıtsız ama kimliği tanınan backend
         }
         fn rotasyonu_baslat(&self, _state: &AppState, port: u16) {
             self.yaz(format!("rotasyon:{port}"));
@@ -6159,6 +6174,46 @@ Connection: close
         assert_eq!(install::read_pending(&kok), vec!["vet".to_string()], "kilit doluyken öteki pencerenin kaydı ezildi");
         drop(kilit);
         let _ = std::fs::remove_dir_all(&kok);
+    }
+
+    /// GI4-D1 (istem 110 R1 · GENEL-INCELEME GI4, DÜŞÜK): GB-A3'ten sonra `calisan_backend` yalnız SIRRI KANITLAYAN backend'i görüyor;
+    /// kanıtlayamayan GERÇEK PEMF backend'inde (eski runtime geçiş penceresi / `backend.sahiplik` yazılamadı / başka Windows hesabı) üç
+    /// seans kapısı (Onar · profil kaldır · öz-güncelleme indirme sonrası) seansı HİÇ SORMADAN STOP → kill yoluna gidiyordu (süren seans
+    /// kesilir). Artık seans, güncelleme kapısıyla aynı kimlik yoklamasıyla bulunan backend'e de sorulur; kanıtlı backend önce.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_R241_GI4D1_kanitsiz_PEMF_backendinde_UC_seans_kapisi_SEANSI_SORAR() {
+        let st = AppState::default();
+        let (port, kapat, _y, h) = kp5_yanitlayan(|yol, _| if yol == "/api/health" { r#"{"sessionActive":true}"#.into() } else { "{}".into() });
+        let kok = kp6_kok("gi4d1");
+        let o = Kp6Ortam { calisan: None, seans_backendi: Some(port), ..Default::default() };
+        let e = tauri::async_runtime::block_on(repair_ile(&o, &st, kok.clone(), kp6_bos_manifest())).unwrap_err();
+        assert_eq!(e, pemf_launcher_core::dil::t("rust.hata.onarimSeansSuruyor"), "Onar kanıtsız backend'in seansını kesti");
+        assert!(!o.izler().iter().any(|x| x.starts_with("durdur")), "etkin seansta backend durduruldu: {:?}", o.izler());
+        let e = tauri::async_runtime::block_on(remove_profiles_ile(&o, &st, kok.clone(), kp6_bos_manifest(), vec!["vet".into()]))
+            .unwrap_err();
+        assert_eq!(e, pemf_launcher_core::dil::t("rust.hata.profilKaldirmaSeansSuruyor"));
+        let tmp = kp6_kok("gi4d1_tmp");
+        let icerik = b"KURUCU-GI4".to_vec();
+        let sha = kp6_kurucu_sha(&icerik, &tmp);
+        let o = Kp6Ortam { kurucu: Some(icerik), calisan: None, seans_backendi: Some(port), ..Default::default() };
+        let e = tauri::async_runtime::block_on(apply_self_update_ile(&o, &st, kok.clone(), tmp.clone(), "u".into(), sha, 10, "3.0.0".into()))
+            .unwrap_err();
+        assert_eq!(e, pemf_launcher_core::dil::t("rust.hata.seansBasladiGuncellemeErtelendi"));
+        assert!(!o.izler().iter().any(|x| x.starts_with("pencere") || x.starts_with("batch") || x == "cik"));
+        kapat.store(true, Ordering::SeqCst);
+        let _ = h.join();
+        // KARŞIT: kanıtsız backend seanssızsa Onar SÜRER (kesin bilgiyle durma kuralı AYNEN); kanıtlı backend varsa önce o sorulur.
+        let (port2, kapat2, _y2, h2) = kp5_yanitlayan(|yol, _| if yol == "/api/health" { r#"{"sessionActive":false}"#.into() } else { "{}".into() });
+        let o = Kp6Ortam { calisan: None, seans_backendi: Some(port2), ..Default::default() };
+        let r = tauri::async_runtime::block_on(repair_ile(&o, &st, kok.clone(), kp6_bos_manifest())).expect("seanssız kanıtsız backend Onar'ı kilitledi");
+        assert_eq!(r["status"], serde_json::json!("ready"));
+        let o = Kp6Ortam { calisan: Some(port2), seans_backendi: Some(port), ..Default::default() };
+        tauri::async_runtime::block_on(repair_ile(&o, &st, kok.clone(), kp6_bos_manifest())).expect("kanıtlı (seanssız) backend yerine kapalı yoklama soruldu");
+        kapat2.store(true, Ordering::SeqCst);
+        let _ = h2.join();
+        let _ = std::fs::remove_dir_all(&kok);
+        let _ = std::fs::remove_dir_all(&tmp);
     }
 
     /// KRİTİK (DENETİM 2026-08-09 · KATILIK FARKI): onarım YALNIZ kesin etkin seansta (`sessionActive: true`) durur — backend yanıtsızken
