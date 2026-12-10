@@ -2005,6 +2005,10 @@ def _ai_hazirlik_loop():
         from servers.api_server import _ws_broadcast_sync as _yayinla
     except Exception:  # api_server yoksa (izole test) yayın atlanır
         _yayinla = None
+    _okuma_hatasi = (
+        0  # KA KP4: ardışık okuma hatası (kopuk kamera iletisi + yeniden açma; hazırlıkta STOP yok — sürüş yok)
+    )
+    _acma = {"son": 0.0}
     try:
         while _ai_hazirlik_active:
             if _ai_hazirlik_started_at and (time.monotonic() - _ai_hazirlik_started_at) >= _AI_HAZIRLIK_TAVAN_S:
@@ -2012,8 +2016,14 @@ def _ai_hazirlik_loop():
                 break
             ret, frame = cap.read()
             if not ret:
+                _okuma_hatasi += 1
+                if _okuma_hatasi >= _AI_LOST_STOP_STREAK:
+                    _kamera_koptu_isaretle()
+                    cap = _kamera_yeniden_ac(cap, _acma)
                 time.sleep(0.3)
                 continue
+            _okuma_hatasi = 0
+            _kamera_kare_verdi()
             _ikize_paylas(frame)  # DI3: dijital ikiz kamerası AI Pro'nun karesini okur (ikinci VideoCapture yok)
             now = time.time()
             need_localize = (
@@ -2103,6 +2113,7 @@ def _ai_hazirlik_loop():
                                 "targets": _ai_organ_cache.get("targets") or [],
                                 "method": _ai_organ_cache.get("method") or "",
                                 "kapiEylem": _ai_organ_cache.get("kapi_eylem") or "",  # YALNIZ-EK (KD-3a · B-KD3a.1)
+                                "kameraKoptu": bool(_ai_organ_cache.get("kamera_koptu")),  # YALNIZ-EK (KA KP4)
                                 "targetLabel": _ai_organ_cache.get("target_label") or "",
                                 "perCoil": [],
                                 "remainingSec": 0,
@@ -2159,6 +2170,67 @@ def _kamera_kaybi_stopu(seri: int) -> None:
             )
     except Exception:
         logger.exception("AI Pro: kamera kaybı STOP hatası")
+
+
+#: KA KP4 (istem 112): kopuk kabin kamerası bu aralıkla bırakılıp YENİDEN AÇILIR — USB geri takılınca OpenCV aynı `VideoCapture`
+#: nesnesinden kare vermez (eskiden "hiçbir şey olmuyor"). Açma denemesi `kamera_ac`ın sınırlı kilidiyle (`KAMERA_DEVIR_BEKLE_SN`).
+KAMERA_YENIDEN_ACMA_SN = 2.0
+
+
+def _kamera_koptu_isaretle() -> None:
+    """KA KP4: kamera ardışık kare vermiyor → ekrandaki son overlay / "Konumlandı" / güven / kapı nedeni BAYAT: önbellek geçersiz,
+    `kamera_koptu` (panel iletisi). Seans döngüsünde STOP'tan SONRA çağrılır — bobin durdurma bu işaretten bağımsız."""
+    with _ai_cache_lock:
+        if not _ai_organ_cache.get("kamera_koptu"):
+            _ai_organ_cache["kamera_koptu_at"] = time.time()
+        _ai_organ_cache.update(
+            {
+                "localized": False,
+                "reliability": 0.0,
+                "overlay_bgr": None,
+                "targets": [],
+                "kapi_eylem": "",
+                "kapi_uyari": "",
+                "kedi_var": False,  # görüntü yok → özne görülmüyor (E3 paritesi: her güncelleme kedi_var yazar)
+                "kamera_koptu": True,
+            }
+        )
+
+
+def _kamera_kare_verdi() -> None:
+    """KA KP4: kamera kare verdi → önceki döngüden / kopukluktan kalan `kamera_koptu` işareti iner."""
+    if _ai_organ_cache.get("kamera_koptu"):
+        with _ai_cache_lock:
+            _ai_organ_cache["kamera_koptu"] = False
+
+
+def _kamera_yeniden_ac(cap, acma: dict):
+    """KA KP4: kopuk kamerayı en çok `KAMERA_YENIDEN_ACMA_SN`'de bir bırak ve seçili kabin kamerasını yeniden aç. Açılınca
+    `_ai_relocalize` kurulur — yeniden açma kendi başına bobin SÜRMEZ (sürüş yeniden lokalizasyon + mevcut kapılardan geçince).
+    `kamera_koptu` İLK GERÇEK KAREDE iner (`_kamera_kare_verdi`): açılıp kare vermeyen sürücüde ileti titremez.
+    @return döngünün kullanacağı kamera (açılamadıysa eskisi — sonraki okuma yine hata sayılır)."""
+    global _ai_relocalize
+    simdi = time.monotonic()
+    if simdi - acma["son"] < KAMERA_YENIDEN_ACMA_SN:
+        return cap
+    acma["son"] = simdi
+    try:
+        cap.release()
+    except Exception:
+        logger.debug("AI Pro: kopuk kamera bırakılamadı", exc_info=True)
+    try:
+        yeni, no = kabin_kamerasi.kamera_ac(cv2)
+    except Exception:
+        logger.warning("AI Pro: kabin kamerası yeniden açılamadı (seçim / sürücü)", exc_info=True)
+        return cap
+    if not yeni.isOpened():
+        yeni.release()
+        return cap
+    logger.info("AI Pro: kabin kamerası YENİDEN AÇILDI (indeks %s) — konum yeniden ölçülecek.", no)
+    with _ai_cache_lock:
+        _ai_organ_cache["localized"] = False
+    _ai_relocalize = True
+    return yeni
 
 
 def _ai_pro_loop(dongu_muhru=None):
@@ -2225,6 +2297,7 @@ def _ai_pro_loop(dongu_muhru=None):
 
     _lost_streak = 0  # ardisik hedef-kaybi sayaci (bkz. _AI_LOST_STOP_STREAK)
     _okuma_hatasi = 0  # GB-B1 (GI3): ardışık kamera okuma hatası (False ya da istisna) sayacı
+    _acma = {"son": 0.0}  # KA KP4: kopuk kamerayı yeniden açma kısıtı (döngüye yerel)
     # C2-1.1: döngü KENDİ süre sayacıyla bittiyse kapanış "Tamamlandı" yazar (kesinti DEĞİL; süre bekçisiyle aynı sebep).
     _sure_doldu = False
     # Y300 (ODD B-1): sabit numune toleransı — kedi hattında `_sabit_numune` False, aşağıdaki değişkenler KULLANILMAZ.
@@ -2274,9 +2347,13 @@ def _ai_pro_loop(dongu_muhru=None):
             if _okuma_hatasi >= _AI_LOST_STOP_STREAK:
                 _ai_relocalize = True
                 _kamera_kaybi_stopu(_okuma_hatasi)
+                # KA KP4: STOP ÖNCE (değişmez); sonra ekran bayat konumu göstermesin + kamera yeniden açılsın
+                _kamera_koptu_isaretle()
+                cap = _kamera_yeniden_ac(cap, _acma)
             time.sleep(0.5)
             continue
         _okuma_hatasi = 0
+        _kamera_kare_verdi()
         _ikize_paylas(frame)  # DI3: dijital ikiz kamerası AI Pro'nun karesini okur (ikinci VideoCapture yok)
 
         try:
@@ -2554,6 +2631,7 @@ def _ai_pro_loop(dongu_muhru=None):
                 "targets": _ai_organ_cache.get("targets") or [],
                 "method": _ai_organ_cache.get("method") or "",
                 "kapiEylem": _ai_organ_cache.get("kapi_eylem") or "",  # YALNIZ-EK (KD-3a · B-KD3a.1)
+                "kameraKoptu": bool(_ai_organ_cache.get("kamera_koptu")),  # YALNIZ-EK (KA KP4)
                 "targetLabel": _ai_organ_cache.get("target_label") or "",
                 "perCoil": per_coil,
                 "remainingSec": remaining,
@@ -3739,6 +3817,8 @@ def ai_pro_status():
         "kapiEylem": _ai_organ_cache.get("kapi_eylem") or "",
         # YALNIZ-EK (AP-B6): kapının fiziksel OLMAYAN nedeni / makullik reddi (neden + eylem; kesmediyse "") — hazırlık şeridi ve zaman aşımı iletisi.
         "kapiUyari": _ai_organ_cache.get("kapi_uyari") or "",
+        # YALNIZ-EK (KA KP4): kabin kamerası kare vermiyor (bobinler durduruldu, konum bayat) — panel iletisi
+        "kameraKoptu": bool(_ai_organ_cache.get("kamera_koptu")),
         "mmPerPx": _ai_organ_cache.get("mm_per_px"),
         "targetLabel": _ai_organ_cache.get("target_label") or "",
         "subjectLabel": _aktif_saglayici().subject_label,

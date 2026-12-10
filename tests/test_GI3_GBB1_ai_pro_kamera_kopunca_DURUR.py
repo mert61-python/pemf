@@ -31,15 +31,20 @@ class _DesenliKamera:
 
     desen = "GGG"
     son = "F"
+    acilis = 0
 
     def __init__(self, *a, **k):
         self.n = 0
+        # KA KP4: kopuk kamera döngüde YENİDEN AÇILIR — kamera hâlâ yokken yeniden açılan nesne desensiz (hep `son`) verir
+        type(self).acilis += 1
+        self.ilk = type(self).acilis == 1
 
     def isOpened(self):  # noqa: N802
         return True
 
     def read(self):
-        tur = self.desen[self.n] if self.n < len(self.desen) else self.son
+        desen = self.desen if self.ilk else ""
+        tur = desen[self.n] if self.n < len(desen) else self.son
         self.n += 1
         if tur == "G":
             return _iyi_kare()
@@ -52,7 +57,7 @@ class _DesenliKamera:
 
 
 def _kamera(desen: str, son: str):
-    return type("_K", (_DesenliKamera,), {"desen": desen, "son": son})
+    return type("_K", (_DesenliKamera,), {"desen": desen, "son": son, "acilis": 0})
 
 
 def _dongu_canli() -> bool:

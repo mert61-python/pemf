@@ -1168,7 +1168,9 @@
       "durduBaslat": "AI Pro durdu. Başlat → kamera açılır.",
       "goruntuBekleniyor": "Görüntü bekleniyor…",
       "izinBekleniyor": "Kamera izni bekleniyor…",
-      "sunucuAciliyor": "Sunucu kamerası açılıyor… görüntü bekleniyor"
+      "koptu": "Kabin kamerası bağlantısı koptu — bobinler durduruldu. Kamerayı yeniden takın; görüntü gelince konum yeniden ölçülür.",
+      "sunucuAciliyor": "Sunucu kamerası açılıyor… görüntü bekleniyor",
+      "yenidenBaglandi": "Kamera yeniden bağlandı — konum yeniden ölçülüyor."
     },
     "kapi": {
       "atlandi": " (koşulsuz: atlandı)",

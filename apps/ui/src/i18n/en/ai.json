@@ -1168,7 +1168,9 @@
       "durduBaslat": "AI Pro stopped. Start → the camera opens.",
       "goruntuBekleniyor": "Waiting for image…",
       "izinBekleniyor": "Waiting for camera permission…",
-      "sunucuAciliyor": "Opening the server camera… waiting for image"
+      "koptu": "The cabin camera disconnected — the coils were stopped. Reconnect the camera; the position is measured again when the image returns.",
+      "sunucuAciliyor": "Opening the server camera… waiting for image",
+      "yenidenBaglandi": "Camera reconnected — measuring the position again."
     },
     "kapi": {
       "atlandi": " (unconditional: skipped)",
