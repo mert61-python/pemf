@@ -96,12 +96,23 @@ def test_KARSIT_KANIT_GET_salt_okunur_kalir(api, client, temiz_durum):
 
 
 def test_seans_aktifken_alanlar_yine_dolu(api, client, temiz_durum):
-    """Aktif seans yolunda da alanlar tutarlı (istemci tek yüklemle ikisine bakar)."""
+    """Aktif seans yolunda da alanlar tutarlı (istemci tek yüklemle ikisine bakar).
+
+    S-YC2.3 (Y444; istem 110 R0): süre alanları AÇIKÇA verilir — önceki testten kalan `bitis_mono` (kesin bitiş, esas alınır) ya da
+    `start_mono` (DST-güvenli başlangıç) `update()` ile EZİLMEDİĞİ için kalan süre 0 sayılıyor, GET `is_active` False dönüyordu
+    (ph tam CI 47622674187; ürün doğru). Önce-KIRMIZI: DENETIM yc2 `yc2_bayat_alan` eklentisi (YC2_ALAN=bitis_mono / start_mono)."""
     import time as _t
 
     with api._session_lock:
         api._active_session.update(
-            {"is_active": True, "session_id": "t", "duration_minutes": 10, "start_time": _t.time()}
+            {
+                "is_active": True,
+                "session_id": "t",
+                "duration_minutes": 10,
+                "start_time": _t.time(),
+                "start_mono": _t.monotonic(),
+                "bitis_mono": None,
+            }
         )
     with api._live_state_lock:
         api._live_state["coils"][0]["running"] = True  # bobin 1
