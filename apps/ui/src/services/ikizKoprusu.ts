@@ -33,10 +33,26 @@ type Anlik = {
   stm?: string;
   estopMandali?: { aktif?: boolean } | null;
   coils?: Bobin[];
-  activeTreatment?: { isActive?: boolean; mode?: string; durationSec?: number; elapsedSec?: number } | null;
+  activeTreatment?: {
+    isActive?: boolean;
+    mode?: string;
+    durationSec?: number;
+    elapsedSec?: number;
+    baslangicEpoch?: number | null;
+  } | null;
 } | null;
 
 const sayi = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+/** S-DI.13 (istem 110 R1): geçen süre (sn) — sunucu `baslangicEpoch` verdiyse gönderim ANINDA (0 … seans süresi; eskiden sunucunun
+ *  hiç güncellenmeyen `elapsedSec`i → hep 0), vermediyse (eski sunucu) `elapsedSec`. */
+function gecenSn(at: NonNullable<NonNullable<Anlik>["activeTreatment"]>, zaman: number): number | null {
+  const bas = sayi(at.baslangicEpoch);
+  if (bas === null) return sayi(at.elapsedSec);
+  const gecen = Math.max(0, Math.floor(zaman - bas));
+  const sure = sayi(at.durationSec);
+  return sure !== null && sure > 0 ? Math.min(gecen, sure) : gecen;
+}
 
 /** Bobin alanı GERÇEKTEN ölçülüyor mu (yalnız `measuredFields`'te bildirilen ve kazancı doğrulanmış MLX). */
 function olculenMt(c: Bobin): number | null {
@@ -72,7 +88,7 @@ export function durumIletisi(anlik: unknown, zaman: number = Date.now() / 1000):
     acilDurdur: snapshot?.estopMandali?.aktif === true,
     bobinler,
     olculenAlan: olculen,
-    seans: at?.isActive ? { tur: String(at.mode ?? ""), sureSn: sayi(at.durationSec), gecenSn: sayi(at.elapsedSec) } : null,
+    seans: at?.isActive ? { tur: String(at.mode ?? ""), sureSn: sayi(at.durationSec), gecenSn: gecenSn(at, zaman) } : null,
   };
 }
 

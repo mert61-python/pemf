@@ -370,7 +370,7 @@ def parametre_guncelle(payload: ParametreGuncellePayload):
         at = _api._live_state["activeTreatment"]
         if frekans is not None:
             at["frequencyHz"] = frekans
-        anlik = dict(at)
+        anlik = _api.live_state._aktif_tedavi_locked()  # S-DI.13: geçen süre hesaplanmış kopya
     _api.live_state._ws_broadcast_sync({"type": "session_update", "data": anlik})
 
     # ── 2) Doz kaydı (best-effort: DB hatası sürüşü/seansı DURDURMAZ) ───────────────

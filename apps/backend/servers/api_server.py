@@ -136,8 +136,7 @@ def _ikiz_hedef() -> dict:
 
     with _air._ai_cache_lock:
         ai_hedef = {k: _air._ai_organ_cache.get(k) for k in ("localized", "x_mm", "y_mm", "z_mm")}
-    with _live_state_lock:
-        at = dict(_live_state.get("activeTreatment") or {})
+    at = live_state.aktif_tedavi_kopyasi()  # S-DI.13: geçen süre O ANDA hesaplanır (eskiden hep 0)
     seans = (
         {"tur": at.get("mode"), "sureSn": at.get("durationSec"), "gecenSn": at.get("elapsedSec")}
         if at.get("isActive")

@@ -319,6 +319,10 @@ _live_state = {
     },
 }
 _live_state_lock = threading.Lock()
+#: S-DI.13 (istem 110 R1): aktif seansın GEÇEN süre tabanı — (monotonik an, o andaki geçen sn, duvar saati başlangıcı). Seans AKTİF
+#: olurken (ya da çağıran geçen süreyi verince) kurulur, bitince düşer. `elapsedSec` eskiden yalnız başlat / durdur'da yazılıyordu
+#: (hep 0 — ikiz `seans.gecenSn`, Y212 benimseme); artık canlı durum KOPYASI onu O ANDA hesaplar (`_aktif_tedavi_locked`).
+_gecen_taban: tuple[float, int, float] | None = None
 #: Bildirim kimliği SÜREÇLER ARASI benzersiz (1-G inceleme G-13.1): arayüz yerel "okundu" işaretini KİMLİĞE göre oturum
 #: boyu saklar ve yeniden bağlanmada gelen snapshot'a uygular (`LiveDataContext` `readIdsRef`, #46). Sayaç her süreçte
 #: 0'dan başlıyordu → arayüz açıkken backend yeniden başlayınca yeni süreçteki bildirimler (Y64 açılış bildirimi dahil)
@@ -674,6 +678,25 @@ def _efield_snapshot():
         return None
 
 
+def _aktif_tedavi_locked() -> dict:
+    """S-DI.13: kilit ALTINDA `activeTreatment` KOPYASI — aktifse `elapsedSec` seans tabanından O ANDA hesaplanır ve `baslangicEpoch`
+    (yalnız-ek; duvar saati, sn) verilir; aktif değilse `baslangicEpoch` None (ölçülmeyen null)."""
+    d = dict(_live_state["activeTreatment"])
+    if d.get("isActive") and _gecen_taban is not None:
+        mono, gecen, epoch = _gecen_taban
+        d["elapsedSec"] = gecen + max(0, int(time.monotonic() - mono))
+        d["baslangicEpoch"] = epoch
+    else:
+        d["baslangicEpoch"] = None
+    return d
+
+
+def aktif_tedavi_kopyasi() -> dict:
+    """S-DI.13: canlı `activeTreatment` kopyası (geçen süre hesaplanmış) — kilidi kendisi alır."""
+    with _live_state_lock:
+        return _aktif_tedavi_locked()
+
+
 def _build_ws_snapshot() -> dict:
     """Anlık durum özeti (WebSocket'e ilk bağlanıldığında gönderilir)."""
     with _live_state_lock:
@@ -684,7 +707,7 @@ def _build_ws_snapshot() -> dict:
             "mqtt": _live_state["mqtt"],
             "internet": _live_state["internet"],
             "stm": _live_state["stm"],
-            "activeTreatment": _live_state["activeTreatment"],
+            "activeTreatment": _aktif_tedavi_locked(),
             "coils": coils_list,
             "notifications": _live_state["notifications"][:10],
             "system": _live_state["system"],
@@ -856,6 +879,13 @@ def update_live_session_state(
             return False
         if not is_active and mode == "Sistem Hazır" and estop_mandali.mandalli_mi():
             mode = "Acil Durdurma"
+        # S-DI.13: geçen süre tabanı — seans AKTİF olurken (ya da çağıran geçen süreyi verince) kurulur; AI Pro'nun her tur yazımı
+        # (geçen süre vermez) tabanı SIFIRLAMAZ; seans bitince düşer.
+        global _gecen_taban
+        if not is_active:
+            _gecen_taban = None
+        elif elapsed_sec or _gecen_taban is None or not _live_state["activeTreatment"].get("isActive"):
+            _gecen_taban = (time.monotonic(), int(elapsed_sec or 0), time.time() - int(elapsed_sec or 0))
         _live_state["activeTreatment"].update(
             {
                 "isActive": bool(is_active),
@@ -881,7 +911,7 @@ def update_live_session_state(
             # Seans bitti (durdur/watchdog/acil) → Hasta Özeti "Aktif hasta yok"a dönsün. TÜM stop
             # yolları buradan geçtiği için hasta temizliği tek noktada garanti (kilit içinde, hafif).
             _live_state["patient"] = None
-        snapshot = dict(_live_state["activeTreatment"])
+        snapshot = _aktif_tedavi_locked()
         # ⚠️ 1-C inceleme i2-F4: yayın YAZIMLA AYNI kilit altında PLANLANIR (`call_soon_threadsafe` FIFO + gönderim kilidi
         # FIFO → istemci yazım sırasını görür). Eskiden kilit bırakıldıktan SONRA planlanıyordu: E-stop'tan ÖNCE denetimi
         # geçen bir "aktif" yazımının yayını E-stop'un "Acil Durdurma" yayınından SONRAYA kalabiliyor, istemcinin aldığı
@@ -929,7 +959,7 @@ def update_measured_intensity(mt: float | None, coil_id: int | None, tepe: float
         at["measuredIntensityMt"] = yeni
         at["measuredIntensityCoil"] = None if yeni is None else coil_id
         at["measuredPeakMt"] = yeni_tepe
-        snapshot = dict(at)
+        snapshot = _aktif_tedavi_locked()
     _ws_broadcast_sync({"type": "session_update", "data": snapshot})
     return True
 

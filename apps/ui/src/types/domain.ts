@@ -143,6 +143,8 @@ export interface ActiveTreatment {
   odakBobinSayisi?: number | null;
   remainingMin: number;
   elapsedSec: number;
+  /** S-DI.13 (yalnız-ek): aktif seansın sunucu duvar saatiyle başlangıcı (epoch sn) — ikiz köprüsü geçen süreyi bundan hesaplar; aktif değilken null. */
+  baslangicEpoch?: number | null;
   durationSec: number;
   isActive: boolean;
   /** KT1b (istem 89 · Y402): Kontrol'ün hangi Başlat'ıyla başladı — "toplu" (üst satır) · "bobin" (bobin kartları). Yoksa
