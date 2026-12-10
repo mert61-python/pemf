@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View, TouchableOpacity, ActivityIndicator, TextInput, Platform } from "react-native";
 import { Edit3, Trash2, Check } from "lucide-react-native";
 import { Card } from "@/components/ui/Card";
@@ -10,6 +10,7 @@ import { apiGet, apiPost, platformConfirm, platformAlert } from "@/services/apiC
 import { useToast } from "@/components/ui/ToastProvider";
 import { ResponsiveGrid } from "@/components/ui/ResponsiveGrid";
 import { useAppNav } from "@/context/AppNavContext";
+import { useLiveData } from "@/context/LiveDataContext";
 import { useAuth } from "@/context/AuthContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
@@ -93,6 +94,9 @@ function statusEtiketi(status?: string, neden?: string | null): string {
   // Bilinmeyen durumu en azından okunaklı göster (ilk harf büyük).
   return status.charAt(0).toUpperCase() + status.slice(1);
 }
+
+/** İstem 110 R1: listede aktif seans varken yedek sessiz yenileme aralığı (canlı bitiş olayı kaçarsa — WS kopuk / başka cihaz). */
+export const GECMIS_YENILEME_MS = 30_000;
 
 export function TreatmentHistoryScreen() {
   const { t } = useTranslation();
@@ -202,6 +206,31 @@ export function TreatmentHistoryScreen() {
   useEffect(() => {
     fetchHistory();
   }, []);
+
+  // İstem 110 R1 (tezgâh 09-12 A1): geçmiş AÇIKKEN biten seans "Aktif · 0 dk" kalıyordu — liste yalnız açılışta yükleniyordu (kayıt doğru,
+  // görünüm bayat). Canlı veride seans AKTİF → BİTTİ geçişinde ve (yedek) listede aktif satır varken her `GECMIS_YENILEME_MS`'de liste
+  // SESSİZ tazelenir: yükleniyor göstergesi yok, ilk sayfa yenisiyle değişir, yüklü ESKİ sayfalar (keyset: daha küçük id) korunur;
+  // okunamayan yanıt listeyi SİLMEZ (hata göstergesi yalnız elle / açılış yüklemesinde).
+  const sessizTazele = async () => {
+    const data = await apiGet<any[] | null>(`/history/?limit=${PAGE_SIZE}`, null, { silent: true });
+    if (!Array.isArray(data)) return;
+    const enKucuk = data.length === PAGE_SIZE ? Number(data[data.length - 1]?.id) : -Infinity;
+    setSessions((once) => [...data, ...once.filter((x) => Number(x.id) < enKucuk)]);
+  };
+  const { snapshot } = useLiveData();
+  const canliAktif = snapshot?.activeTreatment?.isActive === true;
+  const canliAktifRef = useRef(canliAktif);
+  useEffect(() => {
+    const bitti = canliAktifRef.current && !canliAktif;
+    canliAktifRef.current = canliAktif;
+    if (bitti) void sessizTazele();
+  }, [canliAktif]);
+  const aktifSatirVar = sessions.some((x) => ["active", "running", "in_progress"].includes(String(x.session_status ?? "").toLowerCase()));
+  useEffect(() => {
+    if (!aktifSatirVar) return undefined;
+    const id = setInterval(() => void sessizTazele(), GECMIS_YENILEME_MS);
+    return () => clearInterval(id);
+  }, [aktifSatirVar]);
 
   const filteredSessions = sessions.filter((s) => {
     // "Benim Seanslarım" = operator_email eşleşen VEYA sahipsiz (eski/migrasyon) kayıtlar → hiçbiri kaybolmaz.
