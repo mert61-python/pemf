@@ -8,7 +8,8 @@
 
 ## launcher 2.4.1 — 2026-12-11 · app 2.4.1 · mobile 2.4.1
 
-> **Düzeltme güncellemesi.** Telefonları yeniden eşleştirmek GEREKMEZ. Model paketleri bu yayında DEĞİŞMEDİ. Kontrol kartının
+> **Düzeltme güncellemesi.** Telefonları yeniden eşleştirmek GEREKMEZ. Model paketleri ve bağımlılık katmanı bu yayında DEĞİŞMEDİ
+> (güncellemede yalnız uygulama paketi, ~85 MB, iner). Kontrol kartının
 > yazılımı olduğu gibi kalır (kural aynı: kart yazılımı v2.5 ve üstü uyumlu; kart yazılmaz).
 
 - **Kontrol: bobin kartlarına girilen değerler hasta seçince artık silinmiyor.** "Bobin Ayarlarıyla Başlat" hasta isteyince üstteki
@@ -62,7 +63,7 @@ koşar; gece tam testi kod değişmediyse atlanır. Eski frontend OTA kanalı s�
 ## app 2.4.1 — 2026-12-11 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.1 bölümünde)
 
 Paket kimliği yayın günü manifestle yazılır. Tek-parça `base.zip` YAYINLANMADI. Model paketleri DEĞİŞMEDİ (2.4.0 varlıkları, URL
-korunur).
+korunur). Bağımlılık katmanı DEĞİŞMEDİ (`5bf8741e237d`, URL korunur) — güncellemede yalnız uygulama paketi (~85 MB) iner.
 
 ## launcher 2.4.0 — 2026-12-06 · app 2.4.0 · mobile 2.4.0
 
