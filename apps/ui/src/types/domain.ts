@@ -285,6 +285,8 @@ export interface StmUyum {
   mesaj?: string;
   /** Destek / servis ayrıntısı (teknik) — yalnız "Teknik ayrıntı" açılınca gösterilir. */
   ayrinti?: string;
+  /** İstem 110 R1 (yalnız-ek): kartın beyan ettiği yazılım sürümü (ör. "DDS v2.6"); bilinmiyorsa "" / yok — Ayarlar "Kart yazılımı". */
+  surum?: string;
 }
 
 /** D1.E04: "durdu" (`running:false`) ile "teyit edildi" AYRI — teyit yalnız backend'in teyidi ya da kartın tüm-sıfır ACK'i. */

@@ -835,6 +835,7 @@ class HeadlessCore:
                 getattr(self, "stm_uyumlu", None),
                 getattr(self, "stm_uyum_kodu", None),
                 getattr(self, "stm_uyumsuzluk_sebebi", ""),
+                getattr(self, "stm_uyum_surum", ""),
             )
             # TD1-d/e: karar TEK KAYNAKTA (servis betiği ve yakma akışı da `uyum_karari`yı çağırır).
             uyumlu, sebep, kod = uyum_karari(
@@ -843,7 +844,11 @@ class HeadlessCore:
             self.stm_uyumlu = uyumlu
             self.stm_uyumsuzluk_sebebi = sebep
             self.stm_uyum_kodu = kod
-            degisti = (uyumlu, kod, sebep) != onceki
+            # İstem 110 R1 (tezgâh 09-12: "DDS v2.6 nerede?"): kartın beyan ettiği sürüm (yalnız-ek; kimlik yoksa "") — Ayarlar
+            # "Kart yazılımı" satırı. Aynı uyumda sürüm değişirse (yakma sonrası) olay yeniden yayınlanır.
+            surum = str(getattr(kimlik, "surum", "") or "") if kimlik is not None else ""
+            self.stm_uyum_surum = surum
+            degisti = (uyumlu, kod, sebep, surum) != onceki
             ham = kimlik.ham if kimlik is not None else ""
         if not degisti:
             return
@@ -875,6 +880,7 @@ class HeadlessCore:
             ),  # durum alanı Türkçe VERİ; arayüz `kod`a göre kendi metnini gösterir
             "banner": ham,
             "neden": neden,
+            "surum": surum,
         }
         self._publish_event("hardware.stm.uyum", veri, priority=EventPriority.HIGH)
         if uyumlu is not True:

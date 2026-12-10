@@ -401,6 +401,7 @@ def test_uyum_olayi_CANLI_DURUMA_ve_WS_e_gider(monkeypatch):
         "kod": "FW-PAKET",
         "mesaj": "operatör",
         "ayrinti": "teknik",
+        "surum": "",  # istem 110 R1 (yalnız-ek): olay sürüm taşımıyorsa boş
     }
     assert any(m.get("type") == "stm_uyum" and m["data"]["kod"] == "FW-PAKET" for m in yayin), yayin
 

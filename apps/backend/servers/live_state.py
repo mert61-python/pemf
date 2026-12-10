@@ -741,6 +741,8 @@ def stm_uyum_yaz(veri: dict) -> dict:
         "kod": v.get("kod") or None,
         "mesaj": str(v.get("mesaj") or ""),
         "ayrinti": str(v.get("sebep") or ""),
+        # İstem 110 R1 (yalnız-ek): kartın beyan ettiği yazılım sürümü (ör. "DDS v2.6"); bilinmiyorsa "" — Ayarlar "Kart yazılımı".
+        "surum": str(v.get("surum") or ""),
     }
     with _live_state_lock:
         _live_state["stmUyum"] = durum

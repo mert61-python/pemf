@@ -23,6 +23,16 @@ export function SystemInfoPanel() {
   const stmConnected = !stale && snapshot.stm === "online";
   // TD1: "bağlı" ile "uyumlu" AYRI — bağlı ama kartın yazılımı uyumsuzsa yeşil "Bağlı ✅" YALAN olurdu (tezgâh ölçtü).
   const stmUyumsuz = stmConnected && snapshot.stmUyum?.uyumlu === false;
+  // İstem 110 R1 (tezgâh 09-12: "DDS v2.6 / uyum satırı nerede?"): kartın beyan ettiği sürüm + uyum durumu (saha desteği). Kart bağlı
+  // değilse / bağlantı bayatsa / sürüm bilinmiyorsa "—" (yanlış güvence yok).
+  const kartSurum = stmConnected ? snapshot.stmUyum?.surum || "" : "";
+  const kartYazilimi = !kartSurum
+    ? "—"
+    : snapshot.stmUyum?.uyumlu === true
+      ? t("ayarlar.sistemBilgi.kartYazilimiUyumlu", { surum: kartSurum })
+      : snapshot.stmUyum?.uyumlu === false
+        ? t("ayarlar.sistemBilgi.kartYazilimiUyumsuz", { surum: kartSurum })
+        : t("ayarlar.sistemBilgi.kartYazilimiDogrulaniyor", { surum: kartSurum });
 
   // Çalışma süresi: WS snapshot'taki startTime'dan (process başlangıcı) her saniye hesaplanır.
   // (/api/system/info `uptime` DÖNDÜRMÜYOR → eski `d.uptime` hep undefined idi, panel "00:00:00"
@@ -55,19 +65,20 @@ export function SystemInfoPanel() {
         }
         valueColor={stale ? "#94a3b8" : stmUyumsuz ? "#ef4444" : stmConnected ? "#22c55e" : "#f59e0b"}
       />
+      <InfoRow label={t("ayarlar.sistemBilgi.kartYazilimi")} value={kartYazilimi} valueTestID="sistem-kart-yazilimi" />
     </View>
   );
 }
 
 function InfoRow({
-  label, value, accent = false, valueColor,
+  label, value, accent = false, valueColor, valueTestID,
 }: {
-  label: string; value: string; accent?: boolean; valueColor?: string;
+  label: string; value: string; accent?: boolean; valueColor?: string; valueTestID?: string;
 }) {
   return (
     <View style={styles.row}>
       <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={[styles.rowValue, accent && styles.rowValueAccent, valueColor ? { color: valueColor } : {}]}>
+      <Text style={[styles.rowValue, accent && styles.rowValueAccent, valueColor ? { color: valueColor } : {}]} testID={valueTestID}>
         {value}
       </Text>
     </View>
