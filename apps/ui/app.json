@@ -2,7 +2,7 @@
   "expo": {
     "name": "PEMF Vet Mobil",
     "slug": "pemf-vet-responsive",
-    "version": "2.4.0",
+    "version": "2.4.1",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "scheme": "pemfvet",
@@ -32,7 +32,7 @@
       },
       "package": "com.pemf.vet",
       "softwareKeyboardLayoutMode": "resize",
-      "versionCode": 45,
+      "versionCode": 46,
       "allowBackup": false,
       "usesCleartextTraffic": true,
       "blockedPermissions": [

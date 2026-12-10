@@ -34,7 +34,7 @@
     "androidRol": "Kliniğinizdeki cihaza bağlanır: seans başlatıp durdurabilir, bobin ayarlarını değiştirebilir, sensörleri izleyebilir ve hasta kayıtlarına bakabilirsiniz. Cihazın bağlı olduğu klinik bilgisayarı açık olmalıdır.",
     "androidSurumNotu": "Telefon uygulamasının sürüm numarası bilgisayar uygulamasından ayrıdır; ikisi bağımsız güncellenir.",
     "kanal": "Sürüm 2026.1",
-    "surumTarihi": "6 Ara 2026"
+    "surumTarihi": "11 Ara 2026"
   },
   "karsilastir": {
     "aiPro": "AI Pro otomatik seans",
@@ -221,10 +221,10 @@
     }
   },
   "surum": {
-    "n1": "Güncellemeden sonra her telefon bir kez cihazın Ayarlar ekranındaki eşleştirme koduyla yeniden eşleştirilir: klinik ağında hasta verisine yalnız eşleştirilmiş cihazlar erişir. ACİL DURDUR eşleştirme beklemez.",
-    "n2": "Kontrol kartının yazılımı gerekirse kendiliğinden güncellenir: karttaki yazılım önce yedeklenir, olmazsa eski sürüme dönülür.",
-    "n3": "Kontrol sekmesinde iki Başlat düğmesi: Toplu Başlat ya da her bobin kendi kartındaki frekans / duty / faz / süreyle; AI Pro onay ekranında sürüş amacı seçilir: Odaklı ya da Hedefte en yüksek alan.",
-    "n4": "AI Pro kabin kalibrasyonu kameranın konumunu kabinin sabit işaretlerinden kendiliğinden bulur: cetvel ve köşe işaretleme gerekmez, kamera oynarsa konum kendiliğinden yenilenir."
+    "n1": "Kontrol'de bobin kartlarına girilen değerler hasta seçince artık silinmiyor; seans dışı sürerken kip değişikliği karta anında uygulanır.",
+    "n2": "Seans Geçmişi açıkken biten seans kendiliğinden Tamamlandı olur; 1 dakikadan kısa seans saniye olarak, bobin ayarlı seansın frekansı gerçek aralık olarak görünür.",
+    "n3": "AI Pro kalibrasyonunda yanlış plaka dörtgeni çizilmez; görüntü karanlık ya da bulanıksa ölçüm yapılmaz ve nedeni yazılır; AI Pro sürerken kamera kablosu çıkarsa bobinler durur ve ekranda yazar.",
+    "n4": "Başlatıcı güncelleme sırasında adımları (indiriliyor / doğrulanıyor / kuruluyor / yeniden başlatılıyor) gösterir; Önbelleği temizle çalışamadığında nedenini söyler."
   },
   "uyari": {
     "tibbi": "PEMF Vet, veteriner hekim gözetiminde kullanılmak üzere tasarlanmış klinik destek yazılımıdır. Akıllı teşhis ve AI analiz çıktıları bilgilendirme amaçlıdır; veteriner hekimin tıbbi teşhis, karar ve tedavisinin yerine geçmez. Otonom seans (AI Pro) özellikleri veteriner hekim sorumluluğunda kullanılır."

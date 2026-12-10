@@ -6,6 +6,64 @@
 > başına değil, *birlikte* kötüdür: bir davranış değiştiğinde veteriner bunu arıza sanar, destek de
 > hangi sürümün ne yaptığını bilemez. (2026-08-09 denetimi, Tier 3.)
 
+## launcher 2.4.1 — 2026-12-11 · app 2.4.1 · mobile 2.4.1
+
+> **Düzeltme güncellemesi.** Telefonları yeniden eşleştirmek GEREKMEZ. Model paketleri bu yayında DEĞİŞMEDİ. Kontrol kartının
+> yazılımı olduğu gibi kalır (kural aynı: kart yazılımı v2.5 ve üstü uyumlu; kart yazılmaz).
+
+- **Kontrol: bobin kartlarına girilen değerler hasta seçince artık silinmiyor.** "Bobin Ayarlarıyla Başlat" hasta isteyince üstteki
+  karttan ya da menüden hasta seçmek, Hastalar sekmesine gidip dönmek bobin kartlarındaki frekans / duty / faz / süreyi ve bobin
+  seçimini silmez (değerler yalnız bu oturum boyunca tutulur; kullanıcı değişince silinir).
+- **Sürüş Kipi:** seans dışı sürerken kartta "kip değişikliği karta anında uygulanır" notu görünür; seans sürerken kip yine
+  değiştirilemez. Sürüş yokken kart ile seçili kip farklıysa kırmızı hata yerine sade "kaydedildi, başlatınca uygulanır" yazar;
+  kırmızı uyarı yalnız sürüş sırasında uyuşmazlık sürerse çıkar.
+- **Park edilen (0 Hz) bobin seansı uzatmaz:** seans süresi yalnız sürülen bobinlerden hesaplanır. Başka bir telefondan ya da
+  tarayıcıdan 0 Hz girilen bobin kayıtta "0 Hz" yazılır (eskiden "1 Hz").
+- **Parametreleri Uygula:** kart bir değeri reddederse ileti kartın nedenini ve bobinlerin gerçek durumunu söyler.
+- **Seans Geçmişi:** Seans Geçmişi açıkken biten seans kendiliğinden "Tamamlandı" olur (eskiden "Aktif · 0 dk" kalıyordu);
+  1 dakikadan kısa seans saniye olarak görünür (ör. "16 sn"); bobin ayarlı seansın kartında, ayrıntısında, PDF ve CSV'de Frekans
+  bobinlere giden gerçek aralığı gösterir (ör. 76–147 Hz) ve boş "Yoğunluk —" satırı çıkmaz. AI Pro seansının sürüş amacı
+  (Odaklı / Hedefte en yüksek alan) geçmişte, ayrıntıda, PDF ve CSV'de yazar; plaka kaydıyla duran seansı sonra operatör
+  kapattıysa durum "Durduruldu (plaka kaydı → operatör durdurdu)".
+- **Ayarlar › Sistem Bilgisi:** "Kart yazılımı: DDS v2.6 (uyumlu)" satırı — bağlı kontrol kartının yazılım sürümü ve uygulamayla
+  uyumu.
+- **AI Pro kabin kamerası ve kalibrasyon:**
+  - Doğrula'da ışık ya da yansıma plakayı yanlış ayırırsa yanlış plaka dörtgeni çizilmez; ekran bulunan ölçüyü ve olması
+    gerekeni yazar (ör. "bulunan dörtgen 97 × 60 mm — 128 × 85 olmalı").
+  - Görüntü çok karanlık, çok parlak ya da bulanıksa ölçüm yapılmaz; nedeni ve ne yapılacağı yazılır (Doğrula ve AI Pro).
+  - Kamera konumu tek karelik bir sıçramayla değişmez (iki ölçüm ister); kabin işaretleri örtülünce kart sarıya döner ve
+    "son geçerli konum kullanılıyor" der.
+  - AI Pro sürerken kamera kablosu çıkarsa bobinler eskisi gibi durur ve ekranda "Kabin kamerası bağlantısı koptu — bobinler
+    durduruldu" yazar; kamera takılınca kendiliğinden yeniden açılır ve konumu yeniden ölçer.
+  - Doğrula ve İşaretleri denetle, ışık oturana dek en çok 4 sn bekler (tek basışta doğru sonuç); kamera açılışta sabit odağa
+    alınır. Plakanın orta bölgesindeki gereksiz "Kamera oynamış olabilir" uyarısı kalktı.
+  - Petri seansında plaka doğrulanamazsa bobinler 30 sn yerine 8 sn sonra durur ve nedeni ekranda yazar.
+  - AI Pro hazırlığında her seferinde çıkan geçici "Konum ölçülemedi" uyarısı kalktı (uyarı ancak aynı engel iki ölçümde sürerse
+    görünür); konum bulunamazsa 2 sn'de bir yeniden ölçülür. Öneri penceresi X ile kapatılınca hazırlık durmaz; pencerede
+    "Konumu tazele ve yeniden hesapla" her zaman var.
+  - Kalibrasyon kartı sadeleşti: üstte işaret durumu ve yan yana İşaretleri denetle / Doğrula; numune ayarları ve gelişmiş (elle
+    kalibrasyon, paket) bölümleri katlanır — hiçbir işlev kalkmadı. Ölçü kutuları "Sol / Ön — profilin iç çıkıntısına (cm)" diye
+    sorar (hesap ve kayıtlı kalibrasyon değişmedi). Bozuk (kırpık) kalibrasyon paketi reddedilirken nedeni yazılır.
+- **Başlatıcı (PEMF Vet Client):** güncelleme sırasında adımları (indiriliyor / doğrulanıyor / kuruluyor / yeniden başlatılıyor)
+  gösterir; uygulama kapanmadan önce "Güncelleniyor — uygulama birazdan yeniden açılacak" der, uzarsa ya da hata olursa ne
+  yapılacağını yazar. "Önbelleği temizle" çalışamadığında nedenini söyler (güncel paket listesi alınamadı — internet / başka işlem
+  sürüyor); Depolama satırı silinebilecek miktarı gösterir. Seans sürerken "Onar" ve profil kaldırma her durumda seansı sorar.
+  Başlatıcının bir kütüphanesine (serde_json) güvenlik yaması.
+
+**Telefon 2.4.1:** Kontrol'deki silinmeyen bobin değerleri ve Sürüş Kipi notları, Seans Geçmişi'ndeki düzeltmeler (kendiliğinden
+tamamlanan seans, saniye, frekans aralığı, sürüş amacı), Ayarlar'daki kart yazılımı satırı ve AI Pro kalibrasyon kartının yeni
+düzeni ile iletileri telefonda da.
+
+**Sahibe (teknik):** dijital ikiz (Simülasyon sekmesi) altyapısı geldi ama ikiz paketi bu yayında YOK; Ayarlar'daki "Dijital ikize
+canlı kamera görüntüsü" anahtarı varsayılan KAPALI; ikiz köprüsü iletiyi yalnız kendi kökenine gönderir, çerçeve başka sayfaya
+giderse köprü kapanır. Kamera sabit pozlama varsayılan KAPALI (sabit odak açık). Model ölçeği (doz gösterimi) DEĞİŞMEDİ. CI parçalı
+koşar; gece tam testi kod değişmediyse atlanır. Eski frontend OTA kanalı sürümü 1.4.6 (kullanım dışı; yalnız sürüm dosyası).
+
+## app 2.4.1 — 2026-12-11 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.1 bölümünde)
+
+Paket kimliği yayın günü manifestle yazılır. Tek-parça `base.zip` YAYINLANMADI. Model paketleri DEĞİŞMEDİ (2.4.0 varlıkları, URL
+korunur).
+
 ## launcher 2.4.0 — 2026-12-06 · app 2.4.0 · mobile 2.4.0
 
 > ⚠️ **Güncellemeden sonra her telefon BİR KEZ yeniden eşleştirilmelidir.** Önce telefon uygulamasını **2.4.0**'a güncelleyin
