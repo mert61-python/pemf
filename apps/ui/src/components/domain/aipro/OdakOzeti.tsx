@@ -479,9 +479,10 @@ export function OdakOzeti({
           {kirli ? (
             <Text testID="odak-kirli" style={s.uyari} accessibilityLiveRegion="polite">{t("ai.pro.onay.odak.kirliUyari")}</Text>
           ) : null}
-          {konumEski && onKonumTazele ? (
+          {/* KA KP10 (istem 112): "Konumu tazele" ölçüm taze iken de GÖRÜNÜR (kaydırılan numune / hayvan için); eski uyarısı yalnız eskiyken. */}
+          {onKonumTazele ? (
             <>
-              <Text testID="odak-konum-eski" style={s.uyari}>{t("ai.pro.onay.odak.konumEskiUyari")}</Text>
+              {konumEski ? <Text testID="odak-konum-eski" style={s.uyari}>{t("ai.pro.onay.odak.konumEskiUyari")}</Text> : null}
               <TouchableOpacity
                 testID="odak-konum-tazele"
                 style={[s.dugme, s.dugmeGenis, (!dozGecerli || busy) && s.dugmePasif, { minHeight: touch.min }]}

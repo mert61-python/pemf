@@ -762,6 +762,37 @@ export function AiProPanel({
     setHazirlik(true);   // status /localized görününce web-öneri efekti propose'u tetikler
   }, [organId, duration, permission, requestPermission, arastirmaKipi, arastirmaMobilKapali]);
 
+  /** KA KP10 (istem 112, tezgâh 09-12): öneri penceresi X ile kapatılınca hazırlık SÜRER — öneri gelince önizleme duruyordu, X yalnız
+   *  pencereyi kapatıyor, canlı analiz / kaydırma tepkisi görülmüyordu. `start()`un sıfırlamaları (web: `/ai/pro/hazirlik/baslat`, mobil:
+   *  taze lokalizasyon + kare akışı); hastasız onay sorusu YENİDEN sorulmaz (başlatırken onaylandı). Komut sunucuya ulaşmazsa hazırlığa
+   *  girilmez (B3 kapısı). Y142: kedi sürüşü kapalı kalır (pencere "Onayla" göstermez — aynen). */
+  const hazirligiSurdur = useCallback(async () => {
+    oneriIstendiRef.current = false;
+    oneriBeklemeRef.current = 0;
+    ardisikRef.current = 0;
+    sonDamgaRef.current = null;
+    webLokalizeSayacRef.current = 0;
+    setArdisik(0);
+    setOneriHatasi("");
+    if (!IS_WEB) {
+      await apiPost<AiProAction | null>("/ai/pro/calibrate", { client_id: clientIdRef.current }, null);
+      setHazirlik(true);
+      return;
+    }
+    setHazirlikHata("");
+    setLocalized(false);
+    const hz = await apiPost<AiProAction | null>(
+      "/ai/pro/hazirlik/baslat",
+      { organ_id: organId, client_id: clientIdRef.current, model: hedefModeliRef.current, kosulsuz: kosulsuzRef.current },
+      null
+    );
+    if (!hz) {
+      setHazirlikHata(i18n.t("ai.pro.hata.hazirlikKomutu"));
+      return;
+    }
+    setHazirlik(true);
+  }, [organId]);
+
   /**
    * HAZIRLIK: organ lokalize edilir edilmez öneriyi OTOMATİK iste.
    *
@@ -1456,7 +1487,7 @@ export function AiProPanel({
         surusKapali={oneriSurusuKapali(proposal, kediSurusAcik)}
         onApprove={approveAndStart}
         onReject={rejectProposal}
-        onDismiss={() => { setProposal(null); setPencereHatasi(""); }}
+        onDismiss={() => { setProposal(null); setPencereHatasi(""); void hazirligiSurdur(); }}
         onYenidenHesapla={yenidenHesapla}
         konumEski={IS_WEB && konumEski}
         onKonumTazele={IS_WEB ? konumTazele : undefined}
