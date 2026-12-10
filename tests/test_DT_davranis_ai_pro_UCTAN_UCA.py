@@ -94,11 +94,11 @@ def test_DT_akis5_fantom_ONAYLANAN_plan_KARTA_aynen_gider_duty_TAVAN_ve_frekans(
         f, d, ph, _t = g[i + 1]
         if plan_kart[i] is None:
             return d == 0
-        pf, pd, pph = plan_kart[i]
+        plan_f, plan_d, plan_ph = plan_kart[i]
         return (
-            math.isclose(f, pf, abs_tol=tol["frekans_hz"])
-            and math.isclose(d, pd, abs_tol=tol["duty_yuzde"])
-            and math.isclose(ph, pph, abs_tol=tol["faz_derece"])
+            math.isclose(f, plan_f, abs_tol=tol["frekans_hz"])
+            and math.isclose(d, plan_d, abs_tol=tol["duty_yuzde"])
+            and math.isclose(ph, plan_ph, abs_tol=tol["faz_derece"])
         )
 
     def _plan_mi(p) -> bool:
