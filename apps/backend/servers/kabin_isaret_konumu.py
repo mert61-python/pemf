@@ -36,6 +36,9 @@ ISARET_ARALIGI_SN = 10.0
 YEDEK_DIZINI = "kabin_kalibrasyonu_yedek"
 #: Dosyada tutulan "kamera oynamış" kayıtları.
 AZAMI_OYNAMA_KAYDI = 20
+#: KA KP3 (istem 112): kayıtlıdan farklı yeterli poz "aday"dır; ikinci uyumlu çözüm onu doğrular. Aday doluyken sürüş / kapı denemesi
+#: `ISARET_ARALIGI_SN` yerine bu aralıkla yeniden dener (gerçek kamera kayması en geç ~2 + 2 sn gecikir; arada sabit sahne keser).
+ISARET_ONAY_ARALIGI_SN = 2.0
 
 _kilit = threading.Lock()
 _kilit_son = threading.Lock()
@@ -44,6 +47,8 @@ _son: dict = {}
 #: sürerken; sonra ilk istekte denenir).
 _son_deneme = {"zaman": time.monotonic()}
 _model_onbellek: dict = {}
+#: KA KP3: doğrulama bekleyen poz {"poz": kalibrasyon sözlüğü, "zaman": monotonic} — yetersiz / kalite kalan çözüm SİLER.
+_aday: dict = {}
 
 
 def _sd():
@@ -98,8 +103,17 @@ def _denetim_izi(olay: str, yuk: dict) -> bool:
     return kabin_kalibrasyonu._denetim_izi(olay, yuk)
 
 
-def eylem_metni(neden: str | None) -> str | None:
-    """İşaret pozunun neden kodu → istek dilinde EYLEM metni (değişmez anahtarlar — K-3). None → None."""
+def eylem_metni(neden: str | None, kalite: str | None = None) -> str | None:
+    """İşaret pozunun neden kodu → istek dilinde EYLEM metni (değişmez anahtarlar — K-3). None → None. KA KP2 / KP3: `kalite` (görüntü
+    kalitesi kalan kare — kalite eylemi) · `yetersiz` (yazıma yetmeyen işaret) · `aday` (ikinci ölçümle doğrulanıyor)."""
+    if neden == "kalite":
+        from servers import ai_pro_hedef
+
+        return ai_pro_hedef.kalite_metni(kalite)
+    if neden == "yetersiz":
+        return ceviri.t("ai.kalibrasyon.isaret.neden.yetersiz")
+    if neden == "aday":
+        return ceviri.t("ai.kalibrasyon.isaret.neden.aday")
     if neden == "isaret_yok":
         return ceviri.t("ai.kalibrasyon.isaret.neden.isaretYok")
     if neden == "isaret_az":
@@ -123,7 +137,7 @@ def son_durum() -> dict:
     with _kilit_son:
         d = dict(_son)
     if d:
-        d["eylem"] = eylem_metni(d.get("neden"))
+        d["eylem"] = eylem_metni(d.get("neden"), d.get("kalite"))
     return d
 
 
@@ -257,9 +271,18 @@ def guncelle(bgrler: list, kare: dict, *, kaynak: str = "ekran", gosterim: int |
         _kilit.release()
 
 
+def _poz_farki(a: dict, b: dict) -> float:
+    """İki kalibrasyon sözlüğünün eşleme farkı (mm); karşılaştırılamazsa (boyut farklı) sonsuz."""
+    try:
+        return float(_ki().harita_farki_mm(a, b))
+    except ValueError:
+        return float("inf")
+
+
 def _guncelle(bgrler, kare, kaynak, gosterim):
     import numpy as np
 
+    from ai_hub.cv_ortak import goruntu_kalitesi
     from ai_hub.cv_ortak.coord_transform import undistort_image
 
     sd, ki = _sd(), _ki()
@@ -288,6 +311,9 @@ def _guncelle(bgrler, kare, kaynak, gosterim):
     onceki = _onceki_poz(eski, w, h)
     unds = [undistort_image(b, intr) for b in bgrler]
     sonuclar = [ki.poz_coz(u, K, mdl, onceki=onceki) for u in unds]
+    # KA KP2: kalite kalan kare poz YAZDIRMAZ (çözüm yine gösterilir); hiçbir kare geçmediyse özet kaliteyi söyler
+    kaliteler = [goruntu_kalitesi.kare_karari(b) for b in bgrler]
+    ozet["kalite"] = None if any(q is None for q in kaliteler) else kaliteler[0]
     s = _sec(sonuclar)
     und = unds[sonuclar.index(s)]
     ozet.update(
@@ -305,8 +331,19 @@ def _guncelle(bgrler, kare, kaynak, gosterim):
     )
     if gosterim:
         ozet["_gosterim"] = ki.isaretli_kare(und, K, mdl, s, gosterim)
-    if not s["gecerli"]:
+    if ozet["kalite"] or not s["gecerli"]:
+        _aday.clear()
+        if ozet["kalite"]:
+            ozet.update({"gecerli": False, "neden": "kalite"})
         return _bitir(ozet)
+    # KA KP3: yalnız kaliteden geçen ve YAZIMA yeterli (`yazim_yeterli`) çözümler dosyaya gidebilir; yoksa son geçerli konum kalır
+    yeterli = [(x, u) for x, u, q in zip(sonuclar, unds, kaliteler) if q is None and ki.yazim_yeterli(x)]
+    if not yeterli:
+        _aday.clear()
+        ozet.update({"gecerli": False, "neden": "yetersiz"})
+        return _bitir(ozet)
+    s = _sec([x for x, _u in yeterli])
+    und = next(u for x, u in yeterli if x is s)
     yeni = kal_kur(s, und=und, intr=intr, yol=yol, kare=kare, ext=ext, eski=eski)
     fark = None
     if eski is not None:
@@ -317,7 +354,18 @@ def _guncelle(bgrler, kare, kaynak, gosterim):
     ozet["farkMm"] = None if fark is None else round(fark, 2)
     ayni_kaynak = eski is not None and eski.get("kaynak") == sd.KAYNAK_ISARET
     if ayni_kaynak and _ayni_kamera(eski, yeni) and fark is not None and fark <= ki.POZ_FARK_MM:
+        _aday.clear()
         return _bitir(ozet)  # kayıtlı işaret pozu güncel — diske yazılmaz
+    # KA KP3 ARDIŞIK DOĞRULAMA: yazım için ya bu çağrıdaki ≥ 2 yeterli kare birbirine ≤ POZ_FARK_MM (İşaretleri denetle, 3 kare) ya da
+    # bir önceki çağrının adayı yeni çözüme ≤ POZ_FARK_MM. Değilse yeni çözüm ADAY olur (dosya yazılmaz; tek karelik sıçrama yazılmaz).
+    pozlar = [dict(yeni, R=x["R"], t_mm=x["t_mm"], kamera_konumu_mm=x["kamera_konumu_mm"]) for x, _u in yeterli]
+    uyumlu = sum(1 for p in pozlar if _poz_farki(yeni, p) <= ki.POZ_FARK_MM)
+    if uyumlu < 2 and not (_aday.get("poz") is not None and _poz_farki(_aday["poz"], yeni) <= ki.POZ_FARK_MM):
+        _aday.clear()
+        _aday.update({"poz": yeni, "zaman": time.monotonic()})
+        ozet["neden"] = "aday"
+        return _bitir(ozet)
+    _aday.clear()
     if fark is not None and fark > ki.POZ_FARK_MM:
         ozet["kameraOynadi"] = True
         kayit = {
@@ -355,17 +403,22 @@ def _guncelle(bgrler, kare, kaynak, gosterim):
 
 
 def _bitir(ozet: dict) -> dict:
-    ozet["eylem"] = eylem_metni(ozet.get("neden"))
+    ozet["eylem"] = eylem_metni(ozet.get("neden"), ozet.get("kalite"))
     with _kilit_son:
         _son.clear()
         _son.update({k: v for k, v in ozet.items() if not k.startswith("_") and k != "eylem"})
     return ozet
 
 
+def _deneme_araligi() -> float:
+    """KA KP3: aday doğrulama beklerken kısa aralık, yoksa olağan aralık."""
+    return ISARET_ONAY_ARALIGI_SN if _aday else ISARET_ARALIGI_SN
+
+
 def surus_karesi(frame_bgr, kare: dict) -> None:
     """AI Pro kare döngüsünden (hedef bulmadan ÖNCE): `ISARET_ARALIGI_SN`'de bir işaret pozunu tazele. Hata sürüşü DURDURMAZ (günlük);
     poz bulunamazsa kayıtlı poz / kilit AYNEN."""
-    if time.monotonic() - _son_deneme["zaman"] < ISARET_ARALIGI_SN:
+    if time.monotonic() - _son_deneme["zaman"] < _deneme_araligi():
         return
     try:
         if frame_bgr is None or getattr(frame_bgr, "ndim", 0) != 3:
@@ -378,7 +431,7 @@ def surus_karesi(frame_bgr, kare: dict) -> None:
 def kameradan_dene() -> bool:
     """Kalibrasyon dosyası yok / bozukken (sürüş kapısı): seçili kabin kamerasından bir kare → işaret pozu (aralıklı — kapı her
     istekte kamera açmasın). Kamera meşgul / seçili değil / kare yok → False (kilit AYNEN). @return dosya yazıldı mı."""
-    if time.monotonic() - _son_deneme["zaman"] < ISARET_ARALIGI_SN:
+    if time.monotonic() - _son_deneme["zaman"] < _deneme_araligi():
         return False
     try:
         from servers import kabin_kalibrasyonu

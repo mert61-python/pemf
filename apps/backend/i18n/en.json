@@ -246,12 +246,14 @@
       "isaret": {
         "mesgul": "The cabin markers are being checked right now — try again in a few seconds.",
         "neden": {
+          "aday": "The camera position seems to have changed — confirming with a second measurement.",
           "artikYuksek": "The visible markers do not match the cabin definition — the camera may have come loose or this is a different cabin; seat the camera back in place and try again.",
           "cozumYok": "The camera position could not be found — check that the camera is mounted on the cabin's top cover, facing down.",
           "icParametreYok": "The camera intrinsics file could not be read — reinstall or update the application.",
           "isaretAz": "Most cabin markers are covered — remove objects lying over the rings and the floor clips and try again.",
           "isaretYok": "The cabin markers are not visible — check that nothing blocks the camera and that the cabin light is on (the two green rings and the black clips on the floor frame must be visible).",
-          "tanimYok": "The cabin definition could not be read — reinstall or update the application."
+          "tanimYok": "The cabin definition could not be read — reinstall or update the application.",
+          "yetersiz": "Not enough markers were visible (the plate / sample may be covering them) — the last valid position is used."
         }
       },
       "kareYok": "The calibration frame was not found or has expired — take a new frame.",

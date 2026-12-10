@@ -246,12 +246,14 @@
       "isaret": {
         "mesgul": "Kabin işaretleri şu an denetleniyor — birkaç saniye sonra yeniden deneyin.",
         "neden": {
+          "aday": "Kamera konumu değişmiş görünüyor — ikinci ölçümle doğrulanıyor.",
           "artikYuksek": "Görünen işaretler kabin tanımıyla uyuşmuyor — kamera yerinden çıkmış ya da kabin farklı olabilir; kamerayı yerine oturtup yeniden deneyin.",
           "cozumYok": "Kamera konumu bulunamadı — kameranın kabinin üst kapağında, aşağı bakacak şekilde takılı olduğunu kontrol edin.",
           "icParametreYok": "Kamera iç parametre dosyası okunamadı — uygulamayı yeniden kurun ya da güncelleyin.",
           "isaretAz": "Kabin işaretlerinin çoğu kapalı — halkaların ve taban klipslerinin üstündeki nesneleri kaldırıp yeniden deneyin.",
           "isaretYok": "Kabin işaretleri görünmüyor — kameranın önünü ve kabin ışığını kontrol edin (iki yeşil halka ve taban çerçevesindeki siyah klipsler görünmeli).",
-          "tanimYok": "Kabin tanımı okunamadı — uygulamayı yeniden kurun ya da güncelleyin."
+          "tanimYok": "Kabin tanımı okunamadı — uygulamayı yeniden kurun ya da güncelleyin.",
+          "yetersiz": "Yeterli işaret görülmedi (plaka / numune işaretleri örtüyor olabilir) — son geçerli konum kullanılıyor."
         }
       },
       "kareYok": "Kalibrasyon karesi bulunamadı ya da süresi doldu — yeni kare alın.",

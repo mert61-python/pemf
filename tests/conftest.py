@@ -636,6 +636,7 @@ def _kabin_isaret_durumu_sizmaz():
 
         m._son.clear()
         m._son_deneme["zaman"] = _time.monotonic()
+        m._aday.clear()  # KA KP3: doğrulama bekleyen poz da sızmaz
     yield
 
 
