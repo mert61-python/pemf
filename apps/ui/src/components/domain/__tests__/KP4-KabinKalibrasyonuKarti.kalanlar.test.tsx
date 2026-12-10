@@ -91,7 +91,9 @@ it("KRİTİK: fantom ayarı kayıtlı değerlerle (sunucudan) dolu gelir; taban 
   durum = { ...GECERLI, olculenLensTabanCm: 36.5, tabanYukseltmesiCm: 2,
     fantom: { kalinlikCm: 1.5, tumorDerinligiCm: 0.4, boyCm: [6, 4.5] } };
   const e = render(<KabinKalibrasyonuKarti model="fantom" />);
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
+  fireEvent.press(await e.findByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15: fantom / taban "Numune ayarları" katında
   await waitFor(() => expect(e.getByTestId("kabin-kalibrasyonu-fantom-kalinlik").props.value).toBe("1.5"));
   expect(e.getByTestId("kabin-kalibrasyonu-fantom-derinlik").props.value).toBe("0.4");
   expect(e.getByTestId("kabin-kalibrasyonu-fantom-boy").props.value).toBe("6");
@@ -102,7 +104,9 @@ it("KRİTİK: fantom ayarı kayıtlı değerlerle (sunucudan) dolu gelir; taban 
 it("KARŞIT: kayıtta fantom boyutu yoksa (yalnız kalınlık) diğer alanlar BOŞ kalır", async () => {
   durum = { ...GECERLI, fantom: { kalinlikCm: 2, tumorDerinligiCm: null, boyCm: null } };
   const e = render(<KabinKalibrasyonuKarti model="fantom" />);
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
+  fireEvent.press(await e.findByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15
   await waitFor(() => expect(e.getByTestId("kabin-kalibrasyonu-fantom-kalinlik").props.value).toBe("2"));
   expect(e.getByTestId("kabin-kalibrasyonu-fantom-derinlik").props.value).toBe("");
   expect(e.getByTestId("kabin-kalibrasyonu-fantom-boy").props.value).toBe("");
@@ -111,6 +115,7 @@ it("KARŞIT: kayıtta fantom boyutu yoksa (yalnız kalınlık) diğer alanlar BO
 
 it("KRİTİK: kare kartın ölçülen genişliğinde (iç boşluk düşülür), karenin oranında; 960 px tavan", async () => {
   const e = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   await act(async () => { fireEvent.press(await e.findByTestId("kabin-kalibrasyonu-baslat")); });
   const boyut = () => {
@@ -131,6 +136,7 @@ it("KRİTİK: kare kartın ölçülen genişliğinde (iç boşluk düşülür), 
 it("KRİTİK: eklenen konum SİLİNİR — liste kısalır, eski sonuç düşer, Hesapla yalnız kalanları gönderir", async () => {
   rota = (yol) => (yol === "/ai/pro/kalibrasyon/hesapla" ? [200, SONUC] : undefined);
   const e = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   await act(async () => { fireEvent.press(await e.findByTestId("kabin-kalibrasyonu-baslat")); });
   await konumEkle(e, [0, 2], 10); // k1
@@ -157,6 +163,7 @@ it("KRİTİK: eklenen konum SİLİNİR — liste kısalır, eski sonuç düşer,
 
 it("KRİTİK: 'Yeniden kare' yeni kare ister; girilen köşe ölçüleri SIFIRLANIR", async () => {
   const e = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   await act(async () => { fireEvent.press(await e.findByTestId("kabin-kalibrasyonu-baslat")); });
   await e.findByTestId("kabin-kalibrasyonu-kare");
@@ -172,6 +179,7 @@ it("KRİTİK: 'Yeniden kare' yeni kare ister; girilen köşe ölçüleri SIFIRLA
 it("KRİTİK: sonuçta çapraz doğrulama listesi ('—' ölçülemeyen) ve ölçülen lens yoksa 'lens ölçümsüz' satırı", async () => {
   rota = (yol) => (yol === "/ai/pro/kalibrasyon/hesapla" ? [200, SONUC] : undefined);
   const e = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   await act(async () => { fireEvent.press(await e.findByTestId("kabin-kalibrasyonu-baslat")); });
   await konumEkle(e, [0, 2], 10);
@@ -190,6 +198,7 @@ it("KRİTİK: doğrulama KALDI — merkez farkı, ölçülen köşelerin farkı 
   rota = (yol) =>
     yol === "/ai/pro/kalibrasyon/dogrula" ? [200, { farkCm: [2.14, null, null, 4], merkezFarkCm: 3.36, gecti: false, esikCm: 1 }] : undefined;
   const e = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   const dogrulaBaslat = await e.findByTestId("kabin-kalibrasyonu-dogrula-baslat");
   await act(async () => { fireEvent.press(dogrulaBaslat); });
@@ -202,6 +211,7 @@ it("KRİTİK: doğrulama KALDI — merkez farkı, ölçülen köşelerin farkı 
 
 it("KRİTİK: kalibrasyon sürerken kart kilitlenirse 'Yeniden kare' kamera isteği GÖNDERMEZ", async () => {
   const e = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   await act(async () => { fireEvent.press(await e.findByTestId("kabin-kalibrasyonu-baslat")); });
   await e.findByTestId("kabin-kalibrasyonu-kare");

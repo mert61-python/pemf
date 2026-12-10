@@ -648,6 +648,10 @@
       "kaydedildi": "Fantom ayarı kaydedildi.",
       "kaydet": "Fantom ayarını kaydet"
     },
+    "gelismis": {
+      "ac": "Gelişmiş (elle kalibrasyon, paket) ▸",
+      "kapat": "Gelişmiş ▾"
+    },
     "gorusAlani": "Kamera tabanda ön profil çıkıntısından ilk ~{{on}} cm'yi görmüyor (kör bölge) — numuneyi halkaların içine koyun.",
     "hata": "Kalibrasyon isteği başarısız — yeniden deneyin.",
     "hesapla": "Hesapla",
@@ -705,6 +709,12 @@
     },
     "lensBaslik": "Lens konumu ve yüksekliği (ölçü, cm) — kalibrasyonu denetler; taban yüksekliği ayarı da buna göre",
     "lensSonKalibrasyondan": "Son kalibrasyondan (ölçülen değerler) — kamera oynamadıysa aynen kullanın.",
+    "numune": {
+      "ac": "Numune ayarları ▸",
+      "kapat": "Numune ayarları ▾",
+      "ozetFantom": "Fantom {{kalinlik}} cm",
+      "ozetTaban": "Numune tabanı +{{cm}} cm"
+    },
     "olcuAciklama": "Görüntüdeki numaralı köşelerden en az ikisinin (tercihen çapraz: 1 ve 3 ya da 2 ve 4) sol ve ön alüminyum profilin İÇ ÇIKINTISINA uzaklığını cm olarak girin (cama değil — cama ölçmek her eksende ~1,5 cm fark verir).",
     "onCm": "Ön — profilin iç çıkıntısına (cm)",
     "paket": {

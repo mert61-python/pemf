@@ -648,6 +648,10 @@
       "kaydedildi": "Phantom setting saved.",
       "kaydet": "Save phantom setting"
     },
+    "gelismis": {
+      "ac": "Advanced (manual calibration, package) ▸",
+      "kapat": "Advanced ▾"
+    },
     "gorusAlani": "On the floor the camera does not see the first ~{{on}} cm from the front profile lip (blind zone) — place the sample inside the rings.",
     "hata": "The calibration request failed — try again.",
     "hesapla": "Calculate",
@@ -705,6 +709,12 @@
     },
     "lensBaslik": "Lens position and height (measured, cm) — checks the calibration; the base height setting uses it too",
     "lensSonKalibrasyondan": "From the last calibration (measured values) — use them as they are if the camera has not moved.",
+    "numune": {
+      "ac": "Sample settings ▸",
+      "kapat": "Sample settings ▾",
+      "ozetFantom": "Phantom {{kalinlik}} cm",
+      "ozetTaban": "Sample floor +{{cm}} cm"
+    },
     "olcuAciklama": "Enter the distance in cm to the INNER LIP of the left and front aluminium profiles for at least two of the numbered corners in the image (preferably diagonal: 1 and 3 or 2 and 4) (not the glass — measuring to the glass adds ~1.5 cm per axis).",
     "onCm": "Front — to the profile's inner lip (cm)",
     "paket": {

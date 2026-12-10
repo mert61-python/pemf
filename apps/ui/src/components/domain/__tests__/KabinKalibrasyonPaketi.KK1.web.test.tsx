@@ -414,6 +414,8 @@ describe("KK1 KabinKalibrasyonPaketi (web)", () => {
       durum: { var: false, gecerli: false, kabinKimligi: { ...farkli, onaylandi: true }, alanKalibrasyonu: { var: false, gecerli: false } },
     });
     const u = render(<KabinKalibrasyonuKarti model="petri" />);
+    expect(u.queryByTestId("kabin-kalibrasyonu-alan")).toBeNull(); // KA KP15: paket "Gelişmiş" katında (kapalı)
+    fireEvent.press(u.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
     expect((await u.findByTestId("kabin-kalibrasyonu-alan")).props.children).toBe(t("ai.kalibrasyon.alan.yok"));
     expect(u.getByTestId("kabin-kalibrasyonu-kimlik").props.children).toBe(t("ai.kalibrasyon.kimlik.farkli", { kal: "K1", bagli: "K2" }));
     await act(async () => fireEvent.press(u.getByTestId("kabin-kalibrasyonu-kimlik-onayla")));

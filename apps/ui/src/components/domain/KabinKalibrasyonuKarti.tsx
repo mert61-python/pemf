@@ -107,6 +107,8 @@ const gecerliSayi = (s: string) => s.trim() !== "" && Number.isFinite(sayi(s));
 const bosOlcu = (): Olcu[] => Array.from({ length: 4 }, () => ({ sol: "", on: "" }));
 const olculen = (o: Olcu[]) => o.filter((x) => gecerliSayi(x.sol) && gecerliSayi(x.on)).length;
 const cm = (v: number | null | undefined) => (v == null ? "—" : v.toFixed(1));
+/** KA KP15: "son oynama" notunun temel akışta gösterildiği süre (ms) — 24 saat. */
+const SON_OYNAMA_GOSTERIM_MS = 24 * 3600 * 1000;
 
 export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "petri" | "fantom"; kilitli?: boolean }) {
   const { t } = useTranslation();
@@ -130,6 +132,9 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
   const [lensSon, setLensSon] = useState<{ sol: string; on: string; taban: string } | null>(null);
   // KI1: işaret denetimi (normal ekran) + eski elle kalibrasyon bölümü (kapalı başlar)
   const [elleAcik, setElleAcik] = useState(false);
+  // KA KP15 (istem 112 · Y473): "Numune ayarları" ve "Gelişmiş" katları kapalı başlar; açık / kapalı durumu bellekte (kart açık kaldıkça).
+  const [numuneAcik, setNumuneAcik] = useState(false);
+  const [gelismisAcik, setGelismisAcik] = useState(false);
   const [denetleniyor, setDenetleniyor] = useState(false);
   const [isaretKare, setIsaretKare] = useState<{ b64: string; w: number; h: number } | null>(null);
 
@@ -369,9 +374,106 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
             eylem: isr?.eylem ?? durum.hataMetni ?? t("ai.kalibrasyon.durumYok"),
           })
         : t("ai.kalibrasyon.isaret.durumBilinmiyor");
+  // KA KP15: "son oynama" notu yalnız son 24 saatteyse (eski oynama temel akışı kalabalıklaştırmasın; kayıt dosyada kalır)
+  const oynamaZamani = isr?.sonOynama?.tarih ? Date.parse(String(isr.sonOynama.tarih)) : NaN;
+  const oynamaYakin = Number.isFinite(oynamaZamani) && Date.now() - oynamaZamani <= SON_OYNAMA_GOSTERIM_MS;
+  // KA KP15: "Numune ayarları" katının başlık özeti (kapalıyken de görülür)
+  const numuneOzeti = [
+    t("ai.kalibrasyon.numune.ozetTaban", { cm: cm(durum?.tabanYukseltmesiCm ?? 0) }),
+    ...(model === "fantom" && durum?.fantom?.kalinlikCm != null ? [t("ai.kalibrasyon.numune.ozetFantom", { kalinlik: cm(durum.fantom.kalinlikCm) })] : []),
+  ].join(" · ");
   const isaretGosterim = isaretKare
     ? { w: Math.min(genislik || 320, 960), h: (Math.min(genislik || 320, 960) * isaretKare.h) / isaretKare.w }
     : null;
+
+  // KA KP15: kare bölümü (kare alınıyor · kare · köşe girişleri · Konum ekle / Doğrula hesapla) — Doğrula temel akışta, kalibrasyon elle katında.
+  const kareBolumu = (
+    <>
+        {aliniyor ? (
+          <View style={styles.satir} testID="kabin-kalibrasyonu-kare-aliniyor">
+            <ActivityIndicator color={colors.primary} />
+            <Text style={styles.not}>{t("ai.kalibrasyon.kareAliniyor")}</Text>
+          </View>
+        ) : null}
+
+        {kip && kare && gosterim ? (
+          <View style={styles.adimlar}>
+            <Image
+              source={{ uri: `data:image/jpeg;base64,${kare.image_base64}` }}
+              style={{ width: gosterim.w, height: gosterim.h }}
+              accessibilityLabel={t("ai.kalibrasyon.kareEtiketi")}
+              testID="kabin-kalibrasyonu-kare"
+            />
+            {plakaVar ? (
+              <Text style={styles.not}>{kip === "kalibrasyon" ? t("ai.kalibrasyon.olcuAciklama") : t("ai.kalibrasyon.dogrulaAciklama")}</Text>
+            ) : (
+              <Text style={[styles.not, styles.uyari]} testID="kabin-kalibrasyonu-plaka-yok">
+                {kare.plaka?.metin ?? t("ai.kalibrasyon.hata")}
+              </Text>
+            )}
+            {plakaVar
+              ? olcum.map((o, i) => (
+                  <View key={i} style={styles.koseSatiri} testID={`kabin-kalibrasyonu-kose-${i}`}>
+                    <Text style={styles.koseAdi}>
+                      {i + 1} · {koseAdlari[i]}
+                    </Text>
+                    <TextInput
+                      style={styles.giris}
+                      keyboardType="decimal-pad"
+                      value={o.sol}
+                      onChangeText={(s) => setOlcum((p) => p.map((x, j) => (j === i ? { ...x, sol: s } : x)))}
+                      placeholder={t("ai.kalibrasyon.solCm")}
+                      accessibilityLabel={`${i + 1} ${koseAdlari[i]} ${t("ai.kalibrasyon.solCm")}`}
+                      testID={`kabin-kalibrasyonu-sol-${i}`}
+                    />
+                    <TextInput
+                      style={styles.giris}
+                      keyboardType="decimal-pad"
+                      value={o.on}
+                      onChangeText={(s) => setOlcum((p) => p.map((x, j) => (j === i ? { ...x, on: s } : x)))}
+                      placeholder={t("ai.kalibrasyon.onCm")}
+                      accessibilityLabel={`${i + 1} ${koseAdlari[i]} ${t("ai.kalibrasyon.onCm")}`}
+                      testID={`kabin-kalibrasyonu-on-${i}`}
+                    />
+                  </View>
+                ))
+              : null}
+            <View style={styles.satir}>
+              {kip === "kalibrasyon" ? (
+                <TouchableOpacity
+                  style={[styles.dugme, !eklenebilir && styles.kilitli]}
+                  onPress={konumEkle}
+                  disabled={!eklenebilir}
+                  accessibilityRole="button"
+                  testID="kabin-kalibrasyonu-konum-ekle"
+                >
+                  <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.konum.ekle")}</Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  style={[styles.dugme, (!dogrulanabilir || mesgul) && styles.kilitli]}
+                  onPress={() => void dogrula()}
+                  disabled={!dogrulanabilir || mesgul}
+                  accessibilityRole="button"
+                  testID="kabin-kalibrasyonu-dogrula"
+                >
+                  {mesgul ? <ActivityIndicator color="#fff" /> : <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.dogrulaHesapla")}</Text>}
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity
+                style={[styles.dugme, styles.ikincil, (kilitli || aliniyor) && styles.kilitli]}
+                onPress={() => void kareAl()}
+                disabled={kilitli || aliniyor}
+                accessibilityRole="button"
+                testID="kabin-kalibrasyonu-yeniden-kare"
+              >
+                <Text style={[styles.dugmeMetni, styles.ikincilMetin]}>{t("ai.kalibrasyon.yenidenKare")}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        ) : null}
+    </>
+  );
 
   return (
     <View style={styles.kutu} testID="kabin-kalibrasyonu" onLayout={(e) => setGenislik(Math.round(e.nativeEvent.layout.width) - 2 * spacing.md)}>
@@ -393,7 +495,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
           {t("ai.kalibrasyon.isaret.elleKalibrasyon", { tarih: String(durum.tarih ?? "").slice(0, 16).replace("T", " ") })}
         </Text>
       ) : null}
-      {isr?.sonOynama ? (
+      {isr?.sonOynama && oynamaYakin ? (
         <Text style={[styles.not, styles.dikkat]} testID="kabin-kalibrasyonu-oynadi">
           {t("ai.kalibrasyon.isaret.oynadi", {
             tarih: String(isr.sonOynama.tarih ?? "").slice(0, 16).replace("T", " "),
@@ -411,80 +513,6 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
         >
           <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.isaret.denetle")}</Text>
         </TouchableOpacity>
-      </View>
-      {denetleniyor ? (
-        <View style={styles.satir} testID="kabin-kalibrasyonu-isaret-araniyor">
-          <ActivityIndicator color={colors.primary} />
-          <Text style={styles.not}>{t("ai.kalibrasyon.isaret.denetleniyor")}</Text>
-        </View>
-      ) : null}
-      {isaretKare && isaretGosterim ? (
-        <Image
-          source={{ uri: `data:image/jpeg;base64,${isaretKare.b64}` }}
-          style={{ width: isaretGosterim.w, height: isaretGosterim.h }}
-          accessibilityLabel={t("ai.kalibrasyon.isaret.kareEtiketi")}
-          testID="kabin-kalibrasyonu-isaret-kare"
-        />
-      ) : null}
-      {durum && durum.kaynak !== "isaret" ? (
-        durum.gecerli ? (
-          <Text style={styles.durum} testID="kabin-kalibrasyonu-durum">
-            {t("ai.kalibrasyon.durumVar", {
-              tarih: String(durum.tarih ?? "").slice(0, 16).replace("T", " "),
-              n: durum.konumSayisi ?? 0,
-              px: (durum.izdusumHatasiPx ?? 0).toFixed(2),
-              cm: cm(durum.lensFarkiCm),
-            })}
-          </Text>
-        ) : (
-          <Text style={[styles.durum, styles.uyari]} testID="kabin-kalibrasyonu-durum">
-            {durum.hataMetni ?? t("ai.kalibrasyon.durumYok")}
-          </Text>
-        )
-      ) : null}
-      {durum?.gecerli && durum.kameraAdi ? (
-        <Text style={styles.not} testID="kabin-kalibrasyonu-kamera">
-          {t("ai.kalibrasyon.kamera", { ad: durum.kameraAdi, vidpid: durum.kameraVidPid ?? "?" })}
-        </Text>
-      ) : null}
-      {durum?.gecerli && ga?.on ? (
-        <Text style={styles.not} testID="kabin-kalibrasyonu-gorus">
-          {t("ai.kalibrasyon.gorusAlani", { on: cm(ga.on) })}
-        </Text>
-      ) : null}
-      {durum?.gecerli && durum.eski ? (
-        <Text style={[styles.not, styles.dikkat]} testID="kabin-kalibrasyonu-eski">
-          {t("ai.kalibrasyon.eski", { tarih: String(durum.eskiTarih ?? "").slice(0, 16).replace("T", " ") })}
-        </Text>
-      ) : null}
-      {durum?.gecerli && durum.sahneDenetimi === false ? (
-        <Text style={[styles.not, styles.uyari]} testID="kabin-kalibrasyonu-sahne-yok">
-          {t("ai.kalibrasyon.sahneYok")}
-        </Text>
-      ) : null}
-
-      <TouchableOpacity
-        onPress={() => setElleAcik((a) => !a)}
-        accessibilityRole="button"
-        style={styles.silDugmesi}
-        testID="kabin-kalibrasyonu-elle-ac"
-      >
-        <Text style={styles.baglanti}>{elleAcik ? t("ai.kalibrasyon.isaret.elleKapat") : t("ai.kalibrasyon.isaret.elleAc")}</Text>
-      </TouchableOpacity>
-      {elleAcik ? (
-      <View style={styles.adimlar} testID="kabin-kalibrasyonu-elle">
-      <Text style={styles.not}>{t("ai.kalibrasyon.isaret.elleAciklama")}</Text>
-      <Text style={styles.not}>{t("ai.kalibrasyon.aciklama")}</Text>
-      <View style={styles.satir}>
-        <TouchableOpacity
-          style={[styles.dugme, (kilitli || aliniyor) && styles.kilitli]}
-          onPress={() => baslat("kalibrasyon")}
-          disabled={kilitli || aliniyor}
-          accessibilityRole="button"
-          testID="kabin-kalibrasyonu-baslat"
-        >
-          <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.kalibreEt")}</Text>
-        </TouchableOpacity>
         {durum?.gecerli ? (
           <TouchableOpacity
             style={[styles.dugme, styles.ikincil, (kilitli || aliniyor) && styles.kilitli]}
@@ -499,249 +527,26 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
       </View>
       {kilitli ? <Text style={styles.not}>{t("ai.kalibrasyon.kilitli")}</Text> : null}
 
-      {kip === "kalibrasyon" ? (
-        <View style={styles.adimlar} testID="kabin-kalibrasyonu-konumlar">
-          <Text style={styles.altBaslik}>{t("ai.kalibrasyon.konum.baslik", { n: konumlar.length, asgari })}</Text>
-          <Text style={styles.not}>{t("ai.kalibrasyon.konum.ipucu")}</Text>
-          {konumlar.map((k, i) => (
-            <View key={k.kareKimligi} style={styles.satir} testID={`kabin-kalibrasyonu-konum-${i}`}>
-              <Text style={styles.durum}>{t("ai.kalibrasyon.konum.satir", { n: i + 1, kose: olculen(k.olcum) })}</Text>
-              <TouchableOpacity
-                onPress={() => {
-                  setKonumlar((p) => p.filter((_, j) => j !== i));
-                  setSonuc(null);
-                }}
-                accessibilityRole="button"
-                style={styles.silDugmesi}
-                testID={`kabin-kalibrasyonu-konum-sil-${i}`}
-              >
-                <Text style={styles.baglanti}>{t("ai.kalibrasyon.konum.sil")}</Text>
-              </TouchableOpacity>
-            </View>
-          ))}
-          {!kare ? (
-            <TouchableOpacity
-              style={[styles.dugme, styles.ikincil, (kilitli || aliniyor) && styles.kilitli]}
-              onPress={() => void kareAl()}
-              disabled={kilitli || aliniyor}
-              accessibilityRole="button"
-              testID="kabin-kalibrasyonu-kare-al"
-            >
-              <Text style={[styles.dugmeMetni, styles.ikincilMetin]}>{t("ai.kalibrasyon.konum.kareAl", { n: konumlar.length + 1 })}</Text>
-            </TouchableOpacity>
-          ) : null}
-        </View>
-      ) : null}
-
-      {aliniyor ? (
-        <View style={styles.satir} testID="kabin-kalibrasyonu-kare-aliniyor">
+      {denetleniyor ? (
+        <View style={styles.satir} testID="kabin-kalibrasyonu-isaret-araniyor">
           <ActivityIndicator color={colors.primary} />
-          <Text style={styles.not}>{t("ai.kalibrasyon.kareAliniyor")}</Text>
+          <Text style={styles.not}>{t("ai.kalibrasyon.isaret.denetleniyor")}</Text>
         </View>
       ) : null}
-
-      {kip && kare && gosterim ? (
-        <View style={styles.adimlar}>
-          <Image
-            source={{ uri: `data:image/jpeg;base64,${kare.image_base64}` }}
-            style={{ width: gosterim.w, height: gosterim.h }}
-            accessibilityLabel={t("ai.kalibrasyon.kareEtiketi")}
-            testID="kabin-kalibrasyonu-kare"
-          />
-          {plakaVar ? (
-            <Text style={styles.not}>{kip === "kalibrasyon" ? t("ai.kalibrasyon.olcuAciklama") : t("ai.kalibrasyon.dogrulaAciklama")}</Text>
-          ) : (
-            <Text style={[styles.not, styles.uyari]} testID="kabin-kalibrasyonu-plaka-yok">
-              {kare.plaka?.metin ?? t("ai.kalibrasyon.hata")}
-            </Text>
-          )}
-          {plakaVar
-            ? olcum.map((o, i) => (
-                <View key={i} style={styles.koseSatiri} testID={`kabin-kalibrasyonu-kose-${i}`}>
-                  <Text style={styles.koseAdi}>
-                    {i + 1} · {koseAdlari[i]}
-                  </Text>
-                  <TextInput
-                    style={styles.giris}
-                    keyboardType="decimal-pad"
-                    value={o.sol}
-                    onChangeText={(s) => setOlcum((p) => p.map((x, j) => (j === i ? { ...x, sol: s } : x)))}
-                    placeholder={t("ai.kalibrasyon.solCm")}
-                    accessibilityLabel={`${i + 1} ${koseAdlari[i]} ${t("ai.kalibrasyon.solCm")}`}
-                    testID={`kabin-kalibrasyonu-sol-${i}`}
-                  />
-                  <TextInput
-                    style={styles.giris}
-                    keyboardType="decimal-pad"
-                    value={o.on}
-                    onChangeText={(s) => setOlcum((p) => p.map((x, j) => (j === i ? { ...x, on: s } : x)))}
-                    placeholder={t("ai.kalibrasyon.onCm")}
-                    accessibilityLabel={`${i + 1} ${koseAdlari[i]} ${t("ai.kalibrasyon.onCm")}`}
-                    testID={`kabin-kalibrasyonu-on-${i}`}
-                  />
-                </View>
-              ))
-            : null}
-          <View style={styles.satir}>
-            {kip === "kalibrasyon" ? (
-              <TouchableOpacity
-                style={[styles.dugme, !eklenebilir && styles.kilitli]}
-                onPress={konumEkle}
-                disabled={!eklenebilir}
-                accessibilityRole="button"
-                testID="kabin-kalibrasyonu-konum-ekle"
-              >
-                <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.konum.ekle")}</Text>
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity
-                style={[styles.dugme, (!dogrulanabilir || mesgul) && styles.kilitli]}
-                onPress={() => void dogrula()}
-                disabled={!dogrulanabilir || mesgul}
-                accessibilityRole="button"
-                testID="kabin-kalibrasyonu-dogrula"
-              >
-                {mesgul ? <ActivityIndicator color="#fff" /> : <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.dogrulaHesapla")}</Text>}
-              </TouchableOpacity>
-            )}
-            <TouchableOpacity
-              style={[styles.dugme, styles.ikincil, (kilitli || aliniyor) && styles.kilitli]}
-              onPress={() => void kareAl()}
-              disabled={kilitli || aliniyor}
-              accessibilityRole="button"
-              testID="kabin-kalibrasyonu-yeniden-kare"
-            >
-              <Text style={[styles.dugmeMetni, styles.ikincilMetin]}>{t("ai.kalibrasyon.yenidenKare")}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+      {isaretKare && isaretGosterim ? (
+        <Image
+          source={{ uri: `data:image/jpeg;base64,${isaretKare.b64}` }}
+          style={{ width: isaretGosterim.w, height: isaretGosterim.h }}
+          accessibilityLabel={t("ai.kalibrasyon.isaret.kareEtiketi")}
+          testID="kabin-kalibrasyonu-isaret-kare"
+        />
       ) : null}
-
-      {kip === "kalibrasyon" && konumlar.length > 0 ? (
-        <View style={styles.adimlar}>
-          <Text style={styles.altBaslik}>{t("ai.kalibrasyon.lensBaslik")}</Text>
-          <View style={styles.satir}>
-            {(
-              [
-                ["sol", t("ai.kalibrasyon.lens.sol")],
-                ["on", t("ai.kalibrasyon.lens.on")],
-                ["taban", t("ai.kalibrasyon.lens.taban")],
-              ] as const
-            ).map(([a, etiket]) => (
-              <TextInput
-                key={a}
-                style={styles.giris}
-                keyboardType="decimal-pad"
-                value={lens[a]}
-                onChangeText={(s) => {
-                  setLens((p) => ({ ...p, [a]: s }));
-                  setSonuc(null);
-                }}
-                placeholder={etiket}
-                accessibilityLabel={etiket}
-                testID={`kabin-kalibrasyonu-lens-${a}`}
-              />
-            ))}
-          </View>
-          {lensSon && lens.sol === lensSon.sol && lens.on === lensSon.on && lens.taban === lensSon.taban ? (
-            <Text style={styles.not} testID="kabin-kalibrasyonu-lens-son">
-              {t("ai.kalibrasyon.lensSonKalibrasyondan")}
-            </Text>
-          ) : null}
-          <View style={styles.satir}>
-            <Text style={styles.not}>{t("ai.kalibrasyon.plakaYuksekligi")}</Text>
-            <TextInput
-              style={styles.giris}
-              keyboardType="decimal-pad"
-              value={plakaYuk}
-              onChangeText={setPlakaYuk}
-              accessibilityLabel={t("ai.kalibrasyon.plakaYuksekligi")}
-              testID="kabin-kalibrasyonu-plaka-yuksekligi"
-            />
-          </View>
-          <TouchableOpacity
-            style={[styles.dugme, (konumlar.length < 2 || mesgul) && styles.kilitli]}
-            onPress={() => void hesapla()}
-            disabled={konumlar.length < 2 || mesgul}
-            accessibilityRole="button"
-            testID="kabin-kalibrasyonu-hesapla"
-          >
-            {mesgul ? <ActivityIndicator color="#fff" /> : <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.hesapla")}</Text>}
-          </TouchableOpacity>
-        </View>
+      {durum?.gecerli && durum.eski ? (
+        <Text style={[styles.not, styles.dikkat]} testID="kabin-kalibrasyonu-eski">
+          {t("ai.kalibrasyon.eski", { tarih: String(durum.eskiTarih ?? "").slice(0, 16).replace("T", " ") })}
+        </Text>
       ) : null}
-
-      {sonuc ? (
-        <View style={styles.sonuc} testID="kabin-kalibrasyonu-sonuc">
-          <Text style={[styles.durum, sonuc.gecerli ? styles.iyi : styles.uyari]}>
-            {sonuc.gecerli ? t("ai.kalibrasyon.sonuc.gecerli") : t("ai.kalibrasyon.sonuc.gecersiz")}
-          </Text>
-          {sonuc.izdusumHatasiPx != null ? (
-            <Text style={styles.not} testID="kabin-kalibrasyonu-izdusum">
-              {t("ai.kalibrasyon.sonuc.izdusum", { px: sonuc.izdusumHatasiPx.toFixed(2), esik: sonuc.esikler.izdusumPx })}
-            </Text>
-          ) : null}
-          {sonuc.olcumUyumuMm != null ? (
-            <Text style={styles.not} testID="kabin-kalibrasyonu-uyum">
-              {t("ai.kalibrasyon.sonuc.uyum", { mm: sonuc.olcumUyumuMm.toFixed(1), esik: sonuc.esikler.olcumMm, cm: cm(sonuc.yayilimCm) })}
-            </Text>
-          ) : null}
-          {sonuc.konumlar.map((k, i) => (
-            <Text key={i} style={styles.not} testID={`kabin-kalibrasyonu-sapma-${i}`}>
-              {t("ai.kalibrasyon.sonuc.konumSapma", {
-                n: i + 1,
-                liste: k.koseSapmasiMm.map((v, j) => (v == null ? `${j + 1}: —` : `${j + 1}: ${v.toFixed(0)}`)).join(" · "),
-              })}
-            </Text>
-          ))}
-          {sonuc.caprazDogrulamaCm ? (
-            <Text style={styles.not} testID="kabin-kalibrasyonu-capraz">
-              {t("ai.kalibrasyon.sonuc.capraz", { liste: sonuc.caprazDogrulamaCm.map((v) => cm(v)).join(" / ") })}
-            </Text>
-          ) : null}
-          {sonuc.hesaplananLensCm ? (
-            <Text style={[styles.not, sonuc.lensUyarisi && styles.uyari]} testID="kabin-kalibrasyonu-lens">
-              {sonuc.olculenLensCm
-                ? t("ai.kalibrasyon.sonuc.lens", {
-                    h: sonuc.hesaplananLensCm.map((v) => v.toFixed(1)).join(" / "),
-                    o: sonuc.olculenLensCm.map((v) => v.toFixed(1)).join(" / "),
-                    yatay: cm(sonuc.lensYatayFarkiCm),
-                    dikey: cm(sonuc.lensDikeyFarkiCm),
-                  })
-                : t("ai.kalibrasyon.sonuc.lensOlcumsuz", { h: sonuc.hesaplananLensCm.map((v) => v.toFixed(1)).join(" / ") })}
-            </Text>
-          ) : null}
-          {sonuc.gorusAlani?.onCm != null ? (
-            <Text style={styles.not} testID="kabin-kalibrasyonu-sonuc-gorus">
-              {t("ai.kalibrasyon.gorusAlani", { on: cm(sonuc.gorusAlani.onCm) })}
-            </Text>
-          ) : null}
-          {sonuc.sahne && !sonuc.sahne.denetim ? <Text style={[styles.not, styles.uyari]}>{t("ai.kalibrasyon.sahneYok")}</Text> : null}
-          {sonuc.nedenler.map((n) => (
-            <Text key={n.kod} style={[styles.not, styles.uyari]} testID={`kabin-kalibrasyonu-neden-${n.kod}`}>
-              • {n.metin}
-            </Text>
-          ))}
-          {sonuc.gecerli && sonuc.lensUyarisi ? (
-            <View style={styles.satir}>
-              <Switch value={lensOnay} onValueChange={setLensOnay} testID="kabin-kalibrasyonu-lens-onay" />
-              <Text style={[styles.not, styles.uyari]}>{t("ai.kalibrasyon.sonuc.lensOnay")}</Text>
-            </View>
-          ) : null}
-          {sonuc.gecerli ? (
-            <TouchableOpacity
-              style={[styles.dugme, (mesgul || (sonuc.lensUyarisi && !lensOnay)) && styles.kilitli]}
-              onPress={() => void kaydet()}
-              disabled={mesgul || (sonuc.lensUyarisi && !lensOnay)}
-              accessibilityRole="button"
-              testID="kabin-kalibrasyonu-kaydet"
-            >
-              <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.kaydet")}</Text>
-            </TouchableOpacity>
-          ) : null}
-        </View>
-      ) : null}
-
+      {kip === "dogrulama" ? kareBolumu : null}
       {dogrulama ? (
         <Text style={[styles.durum, dogrulama.gecti ? styles.iyi : styles.uyari]} testID="kabin-kalibrasyonu-dogrulama-sonuc">
           {dogrulama.gecti
@@ -758,105 +563,352 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
         </Text>
       ) : null}
 
+      {/* KA KP15: "Numune ayarları" katı (kapalı; başlıkta özet) — numune tabanı + fantom ayarı (yalnız fantom modeli). */}
       {durum?.gecerli ? (
-        <View style={styles.adimlar} testID="kabin-kalibrasyonu-devam">
-          <Text style={styles.altBaslik}>{t("ai.kalibrasyon.devam.baslik")}</Text>
-          <Text style={styles.not}>{t("ai.kalibrasyon.devam.aciklama")}</Text>
-          <TouchableOpacity
-            style={[styles.dugme, styles.ikincil, (kilitli || mesgul) && styles.kilitli]}
-            onPress={() => void devamEt()}
-            disabled={kilitli || mesgul}
-            accessibilityRole="button"
-            testID="kabin-kalibrasyonu-devam-et"
-          >
-            <Text style={[styles.dugmeMetni, styles.ikincilMetin]}>{t("ai.kalibrasyon.devam.dugme")}</Text>
-          </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setNumuneAcik((a) => !a)}
+          accessibilityRole="button"
+          style={styles.silDugmesi}
+          testID="kabin-kalibrasyonu-numune-ac"
+        >
+          <Text style={styles.baglanti}>{numuneAcik ? t("ai.kalibrasyon.numune.kapat") : t("ai.kalibrasyon.numune.ac")}</Text>
+          <Text style={styles.not} testID="kabin-kalibrasyonu-numune-ozet">{numuneOzeti}</Text>
+        </TouchableOpacity>
+      ) : null}
+      {durum?.gecerli && numuneAcik ? (
+        <View style={styles.adimlar} testID="kabin-kalibrasyonu-numune">
+          {/* KA KP15: kat yalnız geçerli kalibrasyonda çizilir → numune tabanı / fantom için ayrıca `durum.gecerli` denetimi gerekmez. */}
+          <View style={styles.adimlar} testID="kabin-kalibrasyonu-taban">
+              <Text style={styles.altBaslik}>{t("ai.kalibrasyon.taban.baslik")}</Text>
+              {durum.olculenLensTabanCm != null ? (
+                <>
+                  <Text style={styles.not}>{t("ai.kalibrasyon.taban.aciklama", { lens: cm(durum.olculenLensTabanCm) })}</Text>
+                  <View style={styles.satir}>
+                    <TextInput
+                      style={styles.giris}
+                      keyboardType="decimal-pad"
+                      value={tabanUzaklik}
+                      onChangeText={setTabanUzaklik}
+                      placeholder={t("ai.kalibrasyon.taban.uzaklik")}
+                      accessibilityLabel={t("ai.kalibrasyon.taban.uzaklik")}
+                      editable={!kilitli}
+                      testID="kabin-kalibrasyonu-taban-uzaklik"
+                    />
+                    <TouchableOpacity
+                      style={[styles.dugme, (kilitli || mesgul || !gecerliSayi(tabanUzaklik)) && styles.kilitli]}
+                      onPress={() => void tabanUygula()}
+                      disabled={kilitli || mesgul || !gecerliSayi(tabanUzaklik)}
+                      accessibilityRole="button"
+                      testID="kabin-kalibrasyonu-taban-uygula"
+                    >
+                      <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.taban.uygula")}</Text>
+                    </TouchableOpacity>
+                  </View>
+                  <Text style={styles.not} testID="kabin-kalibrasyonu-taban-durum">
+                    {t("ai.kalibrasyon.taban.durum", { cm: cm(durum.tabanYukseltmesiCm ?? 0) })}
+                  </Text>
+                </>
+              ) : (
+                <Text style={[styles.not, styles.uyari]}>{t("ai.kalibrasyon.taban.lensYok")}</Text>
+              )}
+          </View>
+
+          {model === "fantom" ? (
+            <View style={styles.adimlar} testID="kabin-kalibrasyonu-fantom">
+              <Text style={styles.altBaslik}>{t("ai.kalibrasyon.fantom.baslik")}</Text>
+              <Text style={styles.not}>{t("ai.kalibrasyon.fantom.aciklama")}</Text>
+              <View style={styles.satir}>
+                {(
+                  [
+                    ["kalinlik", t("ai.kalibrasyon.fantom.kalinlik")],
+                    ["derinlik", t("ai.kalibrasyon.fantom.derinlik")],
+                    ["boy", t("ai.kalibrasyon.fantom.boy")],
+                    ["en", t("ai.kalibrasyon.fantom.en")],
+                  ] as const
+                ).map(([a, etiket]) => (
+                  <TextInput
+                    key={a}
+                    style={styles.giris}
+                    keyboardType="decimal-pad"
+                    value={fantom[a]}
+                    onChangeText={(s) => setFantom((p) => ({ ...p, [a]: s }))}
+                    placeholder={etiket}
+                    accessibilityLabel={etiket}
+                    editable={!kilitli}
+                    testID={`kabin-kalibrasyonu-fantom-${a}`}
+                  />
+                ))}
+              </View>
+              <TouchableOpacity
+                style={[styles.dugme, (kilitli || mesgul || !gecerliSayi(fantom.kalinlik)) && styles.kilitli]}
+                onPress={() => void fantomKaydet()}
+                disabled={kilitli || mesgul || !gecerliSayi(fantom.kalinlik)}
+                accessibilityRole="button"
+                testID="kabin-kalibrasyonu-fantom-kaydet"
+              >
+                <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.fantom.kaydet")}</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+
         </View>
       ) : null}
-      </View>
-      ) : null}
 
-      {durum?.gecerli ? (
-        <View style={styles.adimlar} testID="kabin-kalibrasyonu-taban">
-          <Text style={styles.altBaslik}>{t("ai.kalibrasyon.taban.baslik")}</Text>
-          {durum.olculenLensTabanCm != null ? (
-            <>
-              <Text style={styles.not}>{t("ai.kalibrasyon.taban.aciklama", { lens: cm(durum.olculenLensTabanCm) })}</Text>
+      {/* KA KP15: "Gelişmiş" katı (kapalı) — elle kalibrasyon, kalibre etmeden devam, elle kalibrasyon notları, paket dışa / içe aktar. */}
+      <TouchableOpacity
+        onPress={() => setGelismisAcik((a) => !a)}
+        accessibilityRole="button"
+        style={styles.silDugmesi}
+        testID="kabin-kalibrasyonu-gelismis-ac"
+      >
+        <Text style={styles.baglanti}>{gelismisAcik ? t("ai.kalibrasyon.gelismis.kapat") : t("ai.kalibrasyon.gelismis.ac")}</Text>
+      </TouchableOpacity>
+      {gelismisAcik ? (
+        <View style={styles.adimlar} testID="kabin-kalibrasyonu-gelismis">
+          {durum && durum.kaynak !== "isaret" ? (
+            durum.gecerli ? (
+              <Text style={styles.durum} testID="kabin-kalibrasyonu-durum">
+                {t("ai.kalibrasyon.durumVar", {
+                  tarih: String(durum.tarih ?? "").slice(0, 16).replace("T", " "),
+                  n: durum.konumSayisi ?? 0,
+                  px: (durum.izdusumHatasiPx ?? 0).toFixed(2),
+                  cm: cm(durum.lensFarkiCm),
+                })}
+              </Text>
+            ) : (
+              <Text style={[styles.durum, styles.uyari]} testID="kabin-kalibrasyonu-durum">
+                {durum.hataMetni ?? t("ai.kalibrasyon.durumYok")}
+              </Text>
+            )
+          ) : null}
+          {durum?.gecerli && durum.kameraAdi ? (
+            <Text style={styles.not} testID="kabin-kalibrasyonu-kamera">
+              {t("ai.kalibrasyon.kamera", { ad: durum.kameraAdi, vidpid: durum.kameraVidPid ?? "?" })}
+            </Text>
+          ) : null}
+          {durum?.gecerli && ga?.on ? (
+            <Text style={styles.not} testID="kabin-kalibrasyonu-gorus">
+              {t("ai.kalibrasyon.gorusAlani", { on: cm(ga.on) })}
+            </Text>
+          ) : null}
+          {durum?.gecerli && durum.sahneDenetimi === false ? (
+            <Text style={[styles.not, styles.uyari]} testID="kabin-kalibrasyonu-sahne-yok">
+              {t("ai.kalibrasyon.sahneYok")}
+            </Text>
+          ) : null}
+
+          <TouchableOpacity
+            onPress={() => setElleAcik((a) => !a)}
+            accessibilityRole="button"
+            style={styles.silDugmesi}
+            testID="kabin-kalibrasyonu-elle-ac"
+          >
+            <Text style={styles.baglanti}>{elleAcik ? t("ai.kalibrasyon.isaret.elleKapat") : t("ai.kalibrasyon.isaret.elleAc")}</Text>
+          </TouchableOpacity>
+          {elleAcik ? (
+          <View style={styles.adimlar} testID="kabin-kalibrasyonu-elle">
+          <Text style={styles.not}>{t("ai.kalibrasyon.isaret.elleAciklama")}</Text>
+          <Text style={styles.not}>{t("ai.kalibrasyon.aciklama")}</Text>
+          <View style={styles.satir}>
+            <TouchableOpacity
+              style={[styles.dugme, (kilitli || aliniyor) && styles.kilitli]}
+              onPress={() => baslat("kalibrasyon")}
+              disabled={kilitli || aliniyor}
+              accessibilityRole="button"
+              testID="kabin-kalibrasyonu-baslat"
+            >
+              <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.kalibreEt")}</Text>
+            </TouchableOpacity>
+          </View>
+
+          {kip === "kalibrasyon" ? (
+            <View style={styles.adimlar} testID="kabin-kalibrasyonu-konumlar">
+              <Text style={styles.altBaslik}>{t("ai.kalibrasyon.konum.baslik", { n: konumlar.length, asgari })}</Text>
+              <Text style={styles.not}>{t("ai.kalibrasyon.konum.ipucu")}</Text>
+              {konumlar.map((k, i) => (
+                <View key={k.kareKimligi} style={styles.satir} testID={`kabin-kalibrasyonu-konum-${i}`}>
+                  <Text style={styles.durum}>{t("ai.kalibrasyon.konum.satir", { n: i + 1, kose: olculen(k.olcum) })}</Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setKonumlar((p) => p.filter((_, j) => j !== i));
+                      setSonuc(null);
+                    }}
+                    accessibilityRole="button"
+                    style={styles.silDugmesi}
+                    testID={`kabin-kalibrasyonu-konum-sil-${i}`}
+                  >
+                    <Text style={styles.baglanti}>{t("ai.kalibrasyon.konum.sil")}</Text>
+                  </TouchableOpacity>
+                </View>
+              ))}
+              {!kare ? (
+                <TouchableOpacity
+                  style={[styles.dugme, styles.ikincil, (kilitli || aliniyor) && styles.kilitli]}
+                  onPress={() => void kareAl()}
+                  disabled={kilitli || aliniyor}
+                  accessibilityRole="button"
+                  testID="kabin-kalibrasyonu-kare-al"
+                >
+                  <Text style={[styles.dugmeMetni, styles.ikincilMetin]}>{t("ai.kalibrasyon.konum.kareAl", { n: konumlar.length + 1 })}</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          ) : null}
+
+          {kip === "kalibrasyon" ? kareBolumu : null}
+
+          {kip === "kalibrasyon" && konumlar.length > 0 ? (
+            <View style={styles.adimlar}>
+              <Text style={styles.altBaslik}>{t("ai.kalibrasyon.lensBaslik")}</Text>
               <View style={styles.satir}>
+                {(
+                  [
+                    ["sol", t("ai.kalibrasyon.lens.sol")],
+                    ["on", t("ai.kalibrasyon.lens.on")],
+                    ["taban", t("ai.kalibrasyon.lens.taban")],
+                  ] as const
+                ).map(([a, etiket]) => (
+                  <TextInput
+                    key={a}
+                    style={styles.giris}
+                    keyboardType="decimal-pad"
+                    value={lens[a]}
+                    onChangeText={(s) => {
+                      setLens((p) => ({ ...p, [a]: s }));
+                      setSonuc(null);
+                    }}
+                    placeholder={etiket}
+                    accessibilityLabel={etiket}
+                    testID={`kabin-kalibrasyonu-lens-${a}`}
+                  />
+                ))}
+              </View>
+              {lensSon && lens.sol === lensSon.sol && lens.on === lensSon.on && lens.taban === lensSon.taban ? (
+                <Text style={styles.not} testID="kabin-kalibrasyonu-lens-son">
+                  {t("ai.kalibrasyon.lensSonKalibrasyondan")}
+                </Text>
+              ) : null}
+              <View style={styles.satir}>
+                <Text style={styles.not}>{t("ai.kalibrasyon.plakaYuksekligi")}</Text>
                 <TextInput
                   style={styles.giris}
                   keyboardType="decimal-pad"
-                  value={tabanUzaklik}
-                  onChangeText={setTabanUzaklik}
-                  placeholder={t("ai.kalibrasyon.taban.uzaklik")}
-                  accessibilityLabel={t("ai.kalibrasyon.taban.uzaklik")}
-                  editable={!kilitli}
-                  testID="kabin-kalibrasyonu-taban-uzaklik"
+                  value={plakaYuk}
+                  onChangeText={setPlakaYuk}
+                  accessibilityLabel={t("ai.kalibrasyon.plakaYuksekligi")}
+                  testID="kabin-kalibrasyonu-plaka-yuksekligi"
                 />
-                <TouchableOpacity
-                  style={[styles.dugme, (kilitli || mesgul || !gecerliSayi(tabanUzaklik)) && styles.kilitli]}
-                  onPress={() => void tabanUygula()}
-                  disabled={kilitli || mesgul || !gecerliSayi(tabanUzaklik)}
-                  accessibilityRole="button"
-                  testID="kabin-kalibrasyonu-taban-uygula"
-                >
-                  <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.taban.uygula")}</Text>
-                </TouchableOpacity>
               </View>
-              <Text style={styles.not} testID="kabin-kalibrasyonu-taban-durum">
-                {t("ai.kalibrasyon.taban.durum", { cm: cm(durum.tabanYukseltmesiCm ?? 0) })}
+              <TouchableOpacity
+                style={[styles.dugme, (konumlar.length < 2 || mesgul) && styles.kilitli]}
+                onPress={() => void hesapla()}
+                disabled={konumlar.length < 2 || mesgul}
+                accessibilityRole="button"
+                testID="kabin-kalibrasyonu-hesapla"
+              >
+                {mesgul ? <ActivityIndicator color="#fff" /> : <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.hesapla")}</Text>}
+              </TouchableOpacity>
+            </View>
+          ) : null}
+
+          {sonuc ? (
+            <View style={styles.sonuc} testID="kabin-kalibrasyonu-sonuc">
+              <Text style={[styles.durum, sonuc.gecerli ? styles.iyi : styles.uyari]}>
+                {sonuc.gecerli ? t("ai.kalibrasyon.sonuc.gecerli") : t("ai.kalibrasyon.sonuc.gecersiz")}
               </Text>
-            </>
-          ) : (
-            <Text style={[styles.not, styles.uyari]}>{t("ai.kalibrasyon.taban.lensYok")}</Text>
-          )}
-        </View>
-      ) : null}
+              {sonuc.izdusumHatasiPx != null ? (
+                <Text style={styles.not} testID="kabin-kalibrasyonu-izdusum">
+                  {t("ai.kalibrasyon.sonuc.izdusum", { px: sonuc.izdusumHatasiPx.toFixed(2), esik: sonuc.esikler.izdusumPx })}
+                </Text>
+              ) : null}
+              {sonuc.olcumUyumuMm != null ? (
+                <Text style={styles.not} testID="kabin-kalibrasyonu-uyum">
+                  {t("ai.kalibrasyon.sonuc.uyum", { mm: sonuc.olcumUyumuMm.toFixed(1), esik: sonuc.esikler.olcumMm, cm: cm(sonuc.yayilimCm) })}
+                </Text>
+              ) : null}
+              {sonuc.konumlar.map((k, i) => (
+                <Text key={i} style={styles.not} testID={`kabin-kalibrasyonu-sapma-${i}`}>
+                  {t("ai.kalibrasyon.sonuc.konumSapma", {
+                    n: i + 1,
+                    liste: k.koseSapmasiMm.map((v, j) => (v == null ? `${j + 1}: —` : `${j + 1}: ${v.toFixed(0)}`)).join(" · "),
+                  })}
+                </Text>
+              ))}
+              {sonuc.caprazDogrulamaCm ? (
+                <Text style={styles.not} testID="kabin-kalibrasyonu-capraz">
+                  {t("ai.kalibrasyon.sonuc.capraz", { liste: sonuc.caprazDogrulamaCm.map((v) => cm(v)).join(" / ") })}
+                </Text>
+              ) : null}
+              {sonuc.hesaplananLensCm ? (
+                <Text style={[styles.not, sonuc.lensUyarisi && styles.uyari]} testID="kabin-kalibrasyonu-lens">
+                  {sonuc.olculenLensCm
+                    ? t("ai.kalibrasyon.sonuc.lens", {
+                        h: sonuc.hesaplananLensCm.map((v) => v.toFixed(1)).join(" / "),
+                        o: sonuc.olculenLensCm.map((v) => v.toFixed(1)).join(" / "),
+                        yatay: cm(sonuc.lensYatayFarkiCm),
+                        dikey: cm(sonuc.lensDikeyFarkiCm),
+                      })
+                    : t("ai.kalibrasyon.sonuc.lensOlcumsuz", { h: sonuc.hesaplananLensCm.map((v) => v.toFixed(1)).join(" / ") })}
+                </Text>
+              ) : null}
+              {sonuc.gorusAlani?.onCm != null ? (
+                <Text style={styles.not} testID="kabin-kalibrasyonu-sonuc-gorus">
+                  {t("ai.kalibrasyon.gorusAlani", { on: cm(sonuc.gorusAlani.onCm) })}
+                </Text>
+              ) : null}
+              {sonuc.sahne && !sonuc.sahne.denetim ? <Text style={[styles.not, styles.uyari]}>{t("ai.kalibrasyon.sahneYok")}</Text> : null}
+              {sonuc.nedenler.map((n) => (
+                <Text key={n.kod} style={[styles.not, styles.uyari]} testID={`kabin-kalibrasyonu-neden-${n.kod}`}>
+                  • {n.metin}
+                </Text>
+              ))}
+              {sonuc.gecerli && sonuc.lensUyarisi ? (
+                <View style={styles.satir}>
+                  <Switch value={lensOnay} onValueChange={setLensOnay} testID="kabin-kalibrasyonu-lens-onay" />
+                  <Text style={[styles.not, styles.uyari]}>{t("ai.kalibrasyon.sonuc.lensOnay")}</Text>
+                </View>
+              ) : null}
+              {sonuc.gecerli ? (
+                <TouchableOpacity
+                  style={[styles.dugme, (mesgul || (sonuc.lensUyarisi && !lensOnay)) && styles.kilitli]}
+                  onPress={() => void kaydet()}
+                  disabled={mesgul || (sonuc.lensUyarisi && !lensOnay)}
+                  accessibilityRole="button"
+                  testID="kabin-kalibrasyonu-kaydet"
+                >
+                  <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.kaydet")}</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          ) : null}
 
-      {model === "fantom" && durum?.gecerli ? (
-        <View style={styles.adimlar} testID="kabin-kalibrasyonu-fantom">
-          <Text style={styles.altBaslik}>{t("ai.kalibrasyon.fantom.baslik")}</Text>
-          <Text style={styles.not}>{t("ai.kalibrasyon.fantom.aciklama")}</Text>
-          <View style={styles.satir}>
-            {(
-              [
-                ["kalinlik", t("ai.kalibrasyon.fantom.kalinlik")],
-                ["derinlik", t("ai.kalibrasyon.fantom.derinlik")],
-                ["boy", t("ai.kalibrasyon.fantom.boy")],
-                ["en", t("ai.kalibrasyon.fantom.en")],
-              ] as const
-            ).map(([a, etiket]) => (
-              <TextInput
-                key={a}
-                style={styles.giris}
-                keyboardType="decimal-pad"
-                value={fantom[a]}
-                onChangeText={(s) => setFantom((p) => ({ ...p, [a]: s }))}
-                placeholder={etiket}
-                accessibilityLabel={etiket}
-                editable={!kilitli}
-                testID={`kabin-kalibrasyonu-fantom-${a}`}
-              />
-            ))}
+          {durum?.gecerli ? (
+            <View style={styles.adimlar} testID="kabin-kalibrasyonu-devam">
+              <Text style={styles.altBaslik}>{t("ai.kalibrasyon.devam.baslik")}</Text>
+              <Text style={styles.not}>{t("ai.kalibrasyon.devam.aciklama")}</Text>
+              <TouchableOpacity
+                style={[styles.dugme, styles.ikincil, (kilitli || mesgul) && styles.kilitli]}
+                onPress={() => void devamEt()}
+                disabled={kilitli || mesgul}
+                accessibilityRole="button"
+                testID="kabin-kalibrasyonu-devam-et"
+              >
+                <Text style={[styles.dugmeMetni, styles.ikincilMetin]}>{t("ai.kalibrasyon.devam.dugme")}</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
           </View>
-          <TouchableOpacity
-            style={[styles.dugme, (kilitli || mesgul || !gecerliSayi(fantom.kalinlik)) && styles.kilitli]}
-            onPress={() => void fantomKaydet()}
-            disabled={kilitli || mesgul || !gecerliSayi(fantom.kalinlik)}
-            accessibilityRole="button"
-            testID="kabin-kalibrasyonu-fantom-kaydet"
-          >
-            <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.fantom.kaydet")}</Text>
-          </TouchableOpacity>
+          ) : null}
+
+          <KabinKalibrasyonPaketi
+            alan={durum?.alanKalibrasyonu}
+            kimlik={durum?.kabinKimligi}
+            kilitli={kilitli}
+            onDurum={(d) => durumUygula(d as Durum)}
+          />
+
         </View>
       ) : null}
-
-      <KabinKalibrasyonPaketi
-        alan={durum?.alanKalibrasyonu}
-        kimlik={durum?.kabinKimligi}
-        kilitli={kilitli}
-        onDurum={(d) => durumUygula(d as Durum)}
-      />
 
       {mesaj ? (
         <Text style={styles.durum} testID="kabin-kalibrasyonu-mesaj">

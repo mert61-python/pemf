@@ -95,6 +95,7 @@ async function ikiKonum(ekran: ReturnType<typeof render>) {
 
 it("KRİTİK: kalibrasyon yoksa SUNUCUNUN eylem metni görünür (arayüz uydurmaz)", async () => {
   const ekran = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   expect((await ekran.findByTestId("kabin-kalibrasyonu-durum")).props.children).toBe("SUNUCU: kalibrasyon yok");
   expect(mockGet).toHaveBeenCalledWith("/ai/pro/kalibrasyon", null, { silent: true });
@@ -110,6 +111,7 @@ it("KRİTİK: akış — iki konum (KAMERA süresi, ≥ 2 köşe olmadan EKLENME
     return null;
   });
   const ekran = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   fireEvent.press(await ekran.findByTestId("kabin-kalibrasyonu-baslat"));
   await ekran.findByTestId("kabin-kalibrasyonu-kare");
@@ -156,6 +158,7 @@ it("KRİTİK: akış — iki konum (KAMERA süresi, ≥ 2 köşe olmadan EKLENME
 it("KRİTİK: plaka bulunamayan karede SUNUCUNUN eylem metni, köşe girişi ve ekleme YOK", async () => {
   mockPost.mockImplementation(async () => kare(false));
   const ekran = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   fireEvent.press(await ekran.findByTestId("kabin-kalibrasyonu-baslat"));
   expect((await ekran.findByTestId("kabin-kalibrasyonu-plaka-yok")).props.children).toBe("SUNUCU: plaka yok");
@@ -172,6 +175,7 @@ it("KRİTİK: lens uyarısı → Kaydet ONAYSIZ kapalı; onay gövdeye yazılır
         : { durum: GECERLI }
   );
   const ekran = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   await ikiKonum(ekran);
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-hesapla"));
@@ -196,6 +200,7 @@ it("KRİTİK: sunucu reddi (422) nedenleri SUNUCUNUN metniyle gösterilir, Kayde
     return null;
   });
   const ekran = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   await ikiKonum(ekran);
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-hesapla"));
@@ -211,6 +216,7 @@ it("Doğrula: numaralı köşelerden ölçülenler → MERKEZ farkı (geçti / k
     yol === "/ai/pro/kalibrasyon/kare" ? kare() : { farkCm: [0.4, null, 0.7, null], merkezFarkCm: 0.5, gecti: true, esikCm: 1 }
   );
   const ekran = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   fireEvent.press(await ekran.findByTestId("kabin-kalibrasyonu-dogrula-baslat"));
   await ekran.findByTestId("kabin-kalibrasyonu-kare");
@@ -231,7 +237,9 @@ it("KRİTİK: numune tabanı — lens yüksekliğiyle dolu alan, uzaklık gönde
   mockGet.mockResolvedValue(GECERLI);
   mockPost.mockResolvedValue({ durum: { ...GECERLI, tabanYukseltmesiCm: 5 } });
   const ekran = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
+  fireEvent.press(await ekran.findByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15: numune tabanı "Numune ayarları" katında
   const alan = await ekran.findByTestId("kabin-kalibrasyonu-taban-uzaklik");
   await waitFor(() => expect(ekran.getByTestId("kabin-kalibrasyonu-taban-uzaklik").props.value).toBe("36.5"));
   fireEvent.changeText(alan, "31,5");
@@ -248,6 +256,7 @@ it("KRİTİK: kalibre etmeden devam — KAMERA süresiyle istek, sonra kalıcı 
   mockGet.mockResolvedValue(GECERLI);
   mockPost.mockResolvedValueOnce({ durum: { ...GECERLI, eski: true, eskiTarih: "2026-11-10T22:00:00+0300" }, kaymaPx: 31 });
   const ekran = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   fireEvent.press(await ekran.findByTestId("kabin-kalibrasyonu-devam-et"));
   await ekran.findByTestId("kabin-kalibrasyonu-eski");
@@ -268,11 +277,16 @@ it("Fantom ayarı yalnız fantom modelinde ve geçerli kalibrasyonda; değerler 
   mockGet.mockResolvedValue(GECERLI);
   mockPost.mockResolvedValue({ durum: { ...GECERLI, fantom: { kalinlikCm: 3, tumorDerinligiCm: 0.5, boyCm: [10.4, 6.5] } } });
   const p = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(p.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(p.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   await p.findByTestId("kabin-kalibrasyonu-durum");
+  fireEvent.press(p.getByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15: petride Numune ayarları açıkken de fantom YOK
+  expect(p.getByTestId("kabin-kalibrasyonu-taban")).toBeTruthy();
   expect(p.queryByTestId("kabin-kalibrasyonu-fantom")).toBeNull();
   const ekran = render(<KabinKalibrasyonuKarti model="fantom" />);
+  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
+  fireEvent.press(await ekran.findByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15: fantom ayarı "Numune ayarları" katında
   await ekran.findByTestId("kabin-kalibrasyonu-fantom");
   fireEvent.changeText(ekran.getByTestId("kabin-kalibrasyonu-fantom-kalinlik"), "3");
   fireEvent.changeText(ekran.getByTestId("kabin-kalibrasyonu-fantom-derinlik"), "0,5");
@@ -287,9 +301,11 @@ it("Fantom ayarı yalnız fantom modelinde ve geçerli kalibrasyonda; değerler 
 it("KRİTİK: hazırlık / seans sürerken (kilitli) kalibre et, doğrula, taban ve devam ÇALIŞMAZ", async () => {
   mockGet.mockResolvedValue(GECERLI);
   const ekran = render(<KabinKalibrasyonuKarti model="petri" kilitli />);
+  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   fireEvent.press(await ekran.findByTestId("kabin-kalibrasyonu-baslat"));
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-dogrula-baslat"));
+  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-taban-uygula"));
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-devam-et"));
   expect(mockPost).not.toHaveBeenCalled();
@@ -307,6 +323,7 @@ it("TR + EN: başlık, köşe adları ve sabit metinler iki dilde (TR birebir)",
   });
   mockPost.mockResolvedValue(kare());
   const ekran = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   expect(await ekran.findByText("Cabin calibration")).toBeTruthy();
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-baslat"));

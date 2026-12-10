@@ -41,6 +41,7 @@ afterEach(async () => {
 
 async function kareliEkran() {
   const e = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon + notlar "Gelişmiş" katında
   await e.findByTestId("kabin-kalibrasyonu-gorus");
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac"));
   fireEvent.press(await e.findByTestId("kabin-kalibrasyonu-baslat"));
