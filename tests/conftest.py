@@ -640,6 +640,17 @@ def _kabin_isaret_durumu_sizmaz():
     yield
 
 
+# KA KP9 (istem 112): AI Pro kapı iletisi sayacı (`ai_router._kapi_ardisik` — aynı kodla art arda 2 lokalizasyonda göster) süreç-tekildir.
+# Bir testin engeli sonrakinin İLK lokalizasyonunu "ikinci" sayıp iletiyi hemen gösterirdi (SIRAYA bağlı) → her test başında sıfır.
+# Modül içe aktarılmadıysa dokunulmaz; `monkeypatch` istenmez (autouse sırası — hafıza).
+@pytest.fixture(autouse=True)
+def _ai_pro_kapi_ardisik_sizmaz():
+    m = sys.modules.get("servers.ai_router")
+    if m is not None and hasattr(m, "_kapi_ardisik"):
+        m._kapi_ardisik.update({"kod": None, "sayi": 0})
+    yield
+
+
 # ⚠️ D5 (ortam sızıntısı envanteri · D1B gözcü eklentisi): `PEMF_*` ortam değişkenleri süreç-tekildir; bir test dosyası `os.environ`a
 # DOĞRUDAN yazıp bırakırsa sonraki dosyalar o kipte koşar — ölçüldü: `test_jeton_kullandikca_ode` → `PEMF_JETON_ENFORCED=1` +
 # `PEMF_JETON_BORC_TAVANI`; `test_jeton_yoneticisi` → `PEMF_JETON_ENFORCED`; `test_kesif_gercek_port` → `PEMF_API_PORT=8123`

@@ -78,7 +78,10 @@ def _serit(s, meta):
         um.patch.object(air, "_saglayici_meta", return_value=meta),
         um.patch.object(air, "_aktif_saglayici", return_value=s),
     ):
-        return air._saglayici_cache_alanlari()
+        ilk = air._saglayici_cache_alanlari()  # KA KP9: ilk engel GÖSTERİLMEZ (aynı kodla art arda 2. lokalizasyonda)
+        a = air._saglayici_cache_alanlari()
+    assert ilk["kapi_eylem"] == "" and ilk["kapi_uyari"] == "", ilk
+    return a
 
 
 def test_KRITIK_T14b_kuyu_araligi_OLCULEN_karede_neden_PLAKA_YOK_degil_KAMERA_nedeni():

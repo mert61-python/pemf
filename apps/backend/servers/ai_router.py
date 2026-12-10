@@ -756,6 +756,13 @@ _ai_hazirlik_hata_saglayici = None  # hata anındaki sağlayıcı (model adı is
 _ai_hazirlik_hata_kamera: dict = {}
 
 _ORGAN_LOCALIZE_INTERVAL_S = 10.0
+#: KA KP9 (istem 112): HAZIRLIKTA son lokalizasyon konum bulamadıysa sonraki deneme bu kadar sn sonra (açılışın geçici engeli ~10 sn
+#: ekranda kalmasın). Seans döngüsü ve mobil kare yolu `_ORGAN_LOCALIZE_INTERVAL_S` ile AYNEN.
+_HAZIRLIK_YENIDEN_OLCUM_S = 2.0
+#: KA KP9: kapı iletisi (`kapi_eylem` / `kapi_uyari`) yalnız AYNI kodla ART ARDA 2 lokalizasyonda yayınlanır — tek karelik geçici engel
+#: (ısınmamış ilk kare) rozet + şeritte "Konum ölçülemedi" ikilisi olarak görünmesin. Hazırlık / seans başında sıfırlanır. YALNIZ GÖSTERİM:
+#: sürüş kararını ETKİLEMEZ (kapı kararı sağlayıcıda, `localized` / hedefler bu sayaçtan bağımsız).
+_kapi_ardisik: dict = {"kod": None, "sayi": 0}
 _AI_LOST_STOP_STREAK = 3  # DENETIM P2: bu kadar ARDISIK hedef-kaybindan sonra bobinleri durdur
 _MIN_RELIABILITY = 0.3  # organ güveni bu eşiğin altında → "bulunamadı" → coil SÜRÜLMEZ
 #: Y300 (ODD B-1): SABİT NUMUNE (sağlayıcıda `sabit_numune` — petri) seansında yeniden ölçüm hedefi doğrulayamazsa (ODAK ENGEL ör.
@@ -1357,6 +1364,11 @@ def _saglayici_cache_alanlari() -> dict:
     `ai_vision` ve /frame yanıtları tek kaynaktan beslenir (kare üstü hedef seçimi + kalibrasyon
     rozeti)."""
     m = _saglayici_meta()
+    eylem, uyari = _kapi_ardisik_suz(
+        m,
+        "" if m.get("plaka_dogrulanmadi") == "plakaYok" else _kapi_fiziksel_eylemi(m.get("pemf_kapisi")),
+        ai_pro_hedef.kapi_uyari_metni(m.get("pemf_kapisi"), m.get("hata") or "", m),
+    )
     return {
         "targets": m.get("targets") or [],
         "method": m.get("method") or "",
@@ -1368,10 +1380,47 @@ def _saglayici_cache_alanlari() -> dict:
         "kosulsuz": bool(getattr(_aktif_saglayici(), "kosulsuz", False)),
         # KD-3a (B-KD3a.1): kapı FİZİKSEL nedenle (kalibrasyon / kamera oynamış / kör bölge …) kestiyse ilk eylem metni (dile çevrilmiş).
         # OTB T-14: plaka görülmüyorsa (`plakaYok`) fiziksel konum nedeni GÖSTERİLMEZ — neden "plaka bulunamadı" (kapi_uyari)
-        "kapi_eylem": "" if m.get("plaka_dogrulanmadi") == "plakaYok" else _kapi_fiziksel_eylemi(m.get("pemf_kapisi")),
+        "kapi_eylem": eylem,
         # AP-B6 (S-AP.6): kapı FİZİKSEL OLMAYAN nedenle (kalite / yerleşim) ya da plaka makullik reddiyle kestiyse NEDEN + EYLEM (dile çevrilmiş).
-        "kapi_uyari": ai_pro_hedef.kapi_uyari_metni(m.get("pemf_kapisi"), m.get("hata") or "", m),
+        # KA KP9: ikisi de yalnız aynı kodla art arda 2. lokalizasyonda dolu (`_kapi_ardisik_suz`).
+        "kapi_uyari": uyari,
     }
+
+
+def _kapi_kodu(m: dict) -> tuple:
+    """KA KP9: kapı iletisinin KİMLİĞİ — metin değil kod (plaka geometrisi metni ölçülen mm'yi taşır, her karede değişir)."""
+    kapi = m.get("pemf_kapisi")
+    nedenler = ()
+    if isinstance(kapi, dict) and kapi.get("surulebilir") is False:
+        nedenler = tuple(str(n) for n in kapi.get("nedenler") or [])
+    return (str(m.get("plaka_dogrulanmadi") or ""), str(m.get("hata") or "").split(":", 1)[0].strip(), nedenler)
+
+
+def _kapi_ardisik_sifirla() -> None:
+    """KA KP9: hazırlık / seans başında sayaç sıfırlanır (önceki önizlemenin engeli yeni hazırlıkta ilk karede gösterilmesin)."""
+    _kapi_ardisik.update({"kod": None, "sayi": 0})
+
+
+def _kapi_ardisik_suz(m: dict, eylem: str, uyari: str) -> tuple:
+    """KA KP9: (eylem, uyari) yalnız AYNI kodla art arda 2. lokalizasyondan itibaren; ilk engelde ("", "") → rozet "ölçülüyor", şerit
+    "aranıyor". İleti yoksa sayaç sıfırlanır; farklı kod sayacı 1'den başlatır."""
+    if not (eylem or uyari):
+        _kapi_ardisik_sifirla()
+        return "", ""
+    kod = _kapi_kodu(m)
+    if _kapi_ardisik["kod"] == kod:
+        _kapi_ardisik["sayi"] += 1
+    else:
+        _kapi_ardisik.update({"kod": kod, "sayi": 1})
+    return (eylem, uyari) if _kapi_ardisik["sayi"] >= 2 else ("", "")
+
+
+def _hazirlik_olcum_araligi() -> float:
+    """KA KP9: hazırlık döngüsünün yeniden ölçüm aralığı — son lokalizasyon konum bulamadıysa `_HAZIRLIK_YENIDEN_OLCUM_S` (en çok
+    `_ORGAN_LOCALIZE_INTERVAL_S`), bulduysa `_ORGAN_LOCALIZE_INTERVAL_S`."""
+    if _ai_organ_cache.get("localized"):
+        return _ORGAN_LOCALIZE_INTERVAL_S
+    return min(_HAZIRLIK_YENIDEN_OLCUM_S, _ORGAN_LOCALIZE_INTERVAL_S)
 
 
 def _kalite_karari(frame) -> str | None:
@@ -2034,7 +2083,7 @@ def _ai_hazirlik_loop():
             need_localize = _izci.kare(frame) and (
                 _ai_relocalize
                 or _ai_organ_cache["organ_id"] != _ai_organ_id
-                or (now - _ai_organ_cache["at"]) >= _ORGAN_LOCALIZE_INTERVAL_S
+                or (now - _ai_organ_cache["at"]) >= _hazirlik_olcum_araligi()  # KA KP9: konumsuzsa 2 sn
             )
             if need_localize:
                 # ⚠️ _ai_pro_loop'un lokalizasyon bloğuyla BİREBİR (organ-snapshot + relocalize-ÖNCE-tüket,
@@ -3377,6 +3426,7 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
         # oldugundan monotonic'e gecildi (epoch olarak hicbir yerde gosterilmiyor).
         _ai_started_at = time.monotonic()
         _ai_relocalize = True  # başlangıçta hemen cat_organ lokalizasyonu yap
+        _kapi_ardisik_sifirla()  # KA KP9: seans başında kapı iletisi sayacı taze
         # Kilit sırası _ai_loop_lock → _ai_cache_lock (hazırlık ucuyla aynı; ters sıra depoda YOK).
         with _ai_cache_lock:
             _ai_organ_cache["localized"] = False
@@ -3793,6 +3843,7 @@ def ai_pro_hazirlik_baslat(payload: AiProStartPayload = AiProStartPayload()):
             # yaratma (panel modeli yeni seçmiş olabilir).
             _ai_organ_id = _saglayici.varsayilan_hedef
         _ai_relocalize = True  # yeni hazırlıkta taze lokalizasyon zorla
+        _kapi_ardisik_sifirla()  # KA KP9: önceki önizlemenin engeli yeni hazırlığın ilk karesinde gösterilmesin
         # MINOR (adversaryal inceleme): bayat `localized`=True bir önceki önizlemeden kalmış olabilir →
         # önizleme TAZE lokalize etmeden panel bayat ölçümden öneri istemesin. Cache'i geçersiz kıl;
         # /status 'localized' önizleme yeni kare üretene kadar False döner (start_ai_pro:1434 paritesi).
