@@ -153,4 +153,48 @@ describe("DI2 ikiz paketi — web", () => {
     await act(async () => coz(true));
     expect(ikizKesifOnbellegi.get(KOKEN)).toBe(true); // sonuç önbelleğe yine yazılır (sonraki açılış için)
   });
+  it("S-DI.11 GÜVENLİK: ikiz çerçevesi GEZİNİRSE (aynı anahtarda 2. load) köprü KAPANIR — ileti gitmez, gelen yok sayılır, abonelik biter, eylem iletisi", async () => {
+    mockKesif.mockResolvedValue(true);
+    const u = ciz();
+    await act(async () => {});
+    act(() => cerceve(u).props.onLoad());
+    const w = son();
+    const hazir = JSON.stringify({ tur: "pemf.ikiz.hazir", surum: 2, yetenekler: ["geometri"] });
+    await act(async () => dinleyiciler[0]({ source: w, origin: "null", data: hazir }));
+    expect((mockCtx.ikizAbone as jest.Mock).mock.calls).toEqual([[true]]);
+    expect(u.queryByText(T("dema.ikizGezindi"))).toBeNull();
+    act(() => cerceve(u).props.onLoad()); // çerçeve içindeki belge başka adrese gitti (sandbox çerçeve içi gezinmeyi engellemez)
+    const gidenOnce = w.postMessage.mock.calls.length;
+    act(() => jest.advanceTimersByTime(3000));
+    expect(w.postMessage.mock.calls.length).toBe(gidenOnce); // '*' hedefli ileti YENİ belgeye gitmez
+    expect((mockCtx.ikizAbone as jest.Mock).mock.calls).toEqual([[true], [false]]); // canlı yayın aboneliği biter
+    await act(async () => dinleyiciler[dinleyiciler.length - 1]({ source: w, origin: "null", data: hazir }));
+    act(() => jest.advanceTimersByTime(1000));
+    expect(w.postMessage.mock.calls.length).toBe(gidenOnce); // yeni belgenin "hazır"ı köprüyü yeniden AÇMAZ
+    expect(u.getByText(T("dema.ikizGezindi"))).toBeTruthy();
+    expect(T("dema.ikizGezindi")).not.toBe("dema.ikizGezindi");
+    // Yeniden yükle → yeni çerçeve anahtarı → köprü yeniden açılır, ileti kalkar
+    await act(async () => fireEvent.press(u.getByLabelText(T("dema.ikizYenidenYukle"))));
+    act(() => cerceve(u).props.onLoad());
+    expect(son().postMessage).toHaveBeenCalled();
+    expect(u.queryByText(T("dema.ikizGezindi"))).toBeNull();
+    // gezinen belgenin "hazır"ı yeni çerçeveye TAŞINMAZ: yeni ikiz kendi el sıkışmasını yapmadan canlı yayına abone olunmaz
+    expect((mockCtx.ikizAbone as jest.Mock).mock.calls).toEqual([[true], [false]]);
+    u.unmount();
+  });
+
+  it("S-DI.11 KARŞIT: DEMA çerçevesinde (köken hedefli, aynı köken) ikinci load köprüyü KAPATMAZ — davranış BİREBİR", async () => {
+    mockKesif.mockResolvedValue(false);
+    const u = ciz();
+    await act(async () => {});
+    act(() => cerceve(u).props.onLoad());
+    act(() => cerceve(u).props.onLoad());
+    const w = son();
+    const once = w.postMessage.mock.calls.length;
+    act(() => jest.advanceTimersByTime(1000));
+    expect(w.postMessage.mock.calls.length).toBeGreaterThan(once);
+    expect(w.postMessage.mock.calls[w.postMessage.mock.calls.length - 1][1]).toBe(KOKEN);
+    expect(u.queryByText(T("dema.ikizGezindi"))).toBeNull();
+    u.unmount();
+  });
 });

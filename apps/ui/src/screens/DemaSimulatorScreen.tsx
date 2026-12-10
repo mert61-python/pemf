@@ -68,6 +68,16 @@ export function DemaSimulatorScreen() {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const webViewRef = useRef<{ postMessage: (m: string) => void } | null>(null);
   const [yuklenen, setYuklenen] = useState<string | null>(null);
+  // S-DI.11 GÜVENLİK (istem 110 R1 · DI2 incelemesi): yalıtılmış ikiz çerçevesine ileti "*" hedefle gider ("null" köken hedeflenemez);
+  // `sandbox` çerçeve İÇİ gezinmeyi engellemez → ikiz belgesi başka adrese giderse durum / canlı yayın / KAMERA kareleri yeni belgeye
+  // giderdi. Aynı çerçeve anahtarında İKİNCİ yükleme (gezinme) köprüyü KAPATIR (gonder → null: durum turu, abonelik, kamera biter;
+  // gelen ileti yok sayılır) ve eylem söyleyen ileti görünür; "Yeniden yükle" yeni anahtar kurar. DEMA (köken hedefli) BİREBİR.
+  const [gezinen, setGezinen] = useState<string | null>(null);
+  const kopruKapali = ikiz && gezinen === cerceveAnahtari;
+  const yuklendi = () => {
+    if (ikiz && yuklenen === cerceveAnahtari) setGezinen(cerceveAnahtari);
+    else setYuklenen(cerceveAnahtari);
+  };
   const koken = useMemo(() => {
     try {
       return new URL(simulatorUrl).origin;
@@ -80,7 +90,7 @@ export function DemaSimulatorScreen() {
   const hedefKoken = ikiz ? "*" : koken;
   const beklenenKoken = ikiz ? "null" : koken;
   const gonder = useMemo(() => {
-    if (yuklenen !== cerceveAnahtari) return null;
+    if (yuklenen !== cerceveAnahtari || kopruKapali) return null;
     if (Platform.OS === "web") {
       return (m: string) => {
         const w = iframeRef.current?.contentWindow;
@@ -88,17 +98,17 @@ export function DemaSimulatorScreen() {
       };
     }
     return (m: string) => webViewRef.current?.postMessage(m);
-  }, [yuklenen, cerceveAnahtari, hedefKoken]);
+  }, [yuklenen, cerceveAnahtari, hedefKoken, kopruKapali]);
   const { gelen } = useIkizKoprusu(gonder);
   useEffect(() => {
     if (Platform.OS !== "web" || typeof window === "undefined" || typeof window.addEventListener !== "function") return undefined;
     const dinle = (e: MessageEvent) => {
-      if (!e.source || e.source !== iframeRef.current?.contentWindow || e.origin !== beklenenKoken) return;
+      if (kopruKapali || !e.source || e.source !== iframeRef.current?.contentWindow || e.origin !== beklenenKoken) return;
       gelen(e.data);
     };
     window.addEventListener("message", dinle);
     return () => window.removeEventListener("message", dinle);
-  }, [gelen, beklenenKoken]);
+  }, [gelen, beklenenKoken, kopruKapali]);
 
   return (
     <View style={styles.container}>
@@ -121,6 +131,7 @@ export function DemaSimulatorScreen() {
           </TouchableOpacity>
         </View>
         <Text style={styles.urlText}>{simulatorUrl}</Text>
+        {kopruKapali ? <Text style={styles.kopruKapali}>{t("dema.ikizGezindi")}</Text> : null}
       </Card>
 
       {/* CANLI E-ALANI (2026-08-06): simülatörün yanında gerçek cihazın ürettiği alan.
@@ -139,7 +150,7 @@ export function DemaSimulatorScreen() {
             ref={iframeRef}
             onLoad={() => {
               setLoading(false);
-              setYuklenen(cerceveAnahtari);
+              yuklendi();
             }}
           />
         ) : (
@@ -154,7 +165,7 @@ export function DemaSimulatorScreen() {
             onLoadStart={() => setLoading(true)}
             onLoadEnd={() => {
               setLoading(false);
-              setYuklenen(cerceveAnahtari);
+              yuklendi();
             }}
             scalesPageToFit={true}
             nestedScrollEnabled={true}
@@ -275,6 +286,12 @@ const styles = StyleSheet.create({
     color: colors.textSubtle,
     fontSize: rf(10),
     fontFamily: "monospace",
+    marginTop: spacing.xs,
+  },
+  kopruKapali: {
+    color: colors.warning,
+    fontSize: typography.caption,
+    fontWeight: "700",
     marginTop: spacing.xs,
   },
 });
