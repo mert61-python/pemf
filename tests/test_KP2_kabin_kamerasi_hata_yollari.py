@@ -44,6 +44,8 @@ class _SahteCv2:
             def set(self, prop, deger):
                 # KD madde 0: ölçülen sürücü davranışı — istek, desteklenen modlardan isteği AŞMAYAN en büyüğüne iner (9999 → 1920×1080).
                 self.sira.append(("set", prop, deger))
+                if prop not in (3, 4):  # KA KP7: odak / pozlama yazımı çözünürlüğü değiştirmez
+                    return True
                 self.istek[0 if prop == 3 else 1] = int(deger)
                 uygun = [
                     m
@@ -54,7 +56,7 @@ class _SahteCv2:
                 return True
 
             def get(self, prop):
-                return float(self.boyut[0 if prop == 3 else 1])
+                return float(self.boyut[0 if prop == 3 else 1]) if prop in (3, 4) else 0.0
 
             def read(self):
                 self.sira.append(("read",))
