@@ -502,12 +502,15 @@ def _canli_tedavi_durumu_sizmaz():
     "[4] AKTİF TEDAVİ … yakılmaz"a düşüyordu — D1.112 3 + D1.115 2 + H-5.1 kolu SIRAYA bağlı KIRMIZI (alt küme / mutasyon
     koşuları); tam süitte arada başka bir seans testi alanı sıfırladığı için MASKELİ. Ters yönde "aktif tedavi varken
     yakılmaz" kollarını sızıntıyla MASKELİ yeşil yapabilirdi. `_kosu_kaydi_sizmaz` ilkesi: her test alanı kendinden
-    ÖNCEKİ hâline YERİNDE geri alarak biter. Kapı: tests/test_canli_tedavi_durumu_testler_arasi_SIZMAZ_H52.py"""
+    ÖNCEKİ hâline YERİNDE geri alarak biter. Kapı: tests/test_canli_tedavi_durumu_testler_arasi_SIZMAZ_H52.py
+    istem 110 R2: S-DI.13'ün geçen süre tabanı (`_gecen_taban`) da aynı alanın parçası — birlikte geri alınır (H52 3–4. kollar)."""
     ls = sys.modules.get("servers.live_state")
     once = None
+    taban = None
     if ls is not None:
         with ls._live_state_lock:
             once = dict(ls._live_state.get("activeTreatment") or {})
+            taban = ls._gecen_taban
     yield
     ls = sys.modules.get("servers.live_state")
     if ls is None or once is None:
@@ -517,6 +520,7 @@ def _canli_tedavi_durumu_sizmaz():
         if isinstance(alan, dict):
             alan.clear()
             alan.update(once)
+        ls._gecen_taban = taban
 
 
 @pytest.fixture(autouse=True)

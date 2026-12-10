@@ -35,3 +35,32 @@ def test_2_SONRAKI_test_TEMIZ_baslar():
         "önceki testin bıraktığı activeTreatment.isActive=True bu teste SIZDI — firmware kapıları '[4] AKTİF TEDAVİ' ile "
         "sıraya bağlı kırmızı (ya da maskeli yeşil) olur"
     )
+
+
+# istem 110 R2 (birleşim etkileşimi): S-DI.13'ün (R1 09234966) GEÇEN SÜRE TABANI `live_state._gecen_taban` da modül-geneldir.
+# Ölçüldü (R2 hedefli küme, 790 dosya, xdist gw5): seansı GERÇEK yazıcıyla açan bir test tabanı kurup bitiyor, fikstür yalnız
+# `activeTreatment`'ı geri alıyordu → sonra koşan `test_DI2_*_BEYAZ_LISTE` (alanı doğrudan `elapsedSec=5` ile yazar) `gecenSn`'yi
+# BAYAT tabandan 1.0 okudu. Tek başına yeşil; kamera dalının testleri sırayı değiştirince ortaya çıktı.
+
+
+def test_3_SIZDIRAN_kol_GECEN_SURE_tabanini_KURUP_birakir():
+    from servers import api_server  # noqa: F401 — canlı durum modülü süreçte yüklü olsun
+    from servers import live_state as ls
+
+    _BASTA["taban"] = ls._gecen_taban
+    yazildi = ls.update_live_session_state(True, "H52 sızıntı taklidi", elapsed_sec=0, duration_sec=600)
+    assert _BASTA["taban"] is None, f"aparat: test zaten kurulu geçen süre tabanıyla başladı: {_BASTA}"
+    assert yazildi is True and ls._gecen_taban is not None, "aparat: gerçek yazıcı tabanı kurmadı (mandal?)"
+
+
+def test_4_SONRAKI_test_GECEN_SUREYI_bayat_tabandan_OKUMAZ():
+    from servers import live_state as ls
+
+    taban = ls._gecen_taban
+    with ls._live_state_lock:
+        ls._live_state["activeTreatment"].update(isActive=True, elapsedSec=5)  # DI2 deseni: alan doğrudan yazılır
+    gecen = ls.aktif_tedavi_kopyasi()["elapsedSec"]
+    assert taban is None and gecen == 5, (
+        f"önceki testin kurduğu geçen süre tabanı bu teste SIZDI (taban={taban}, elapsedSec={gecen} ≠ 5) — ikiz `gecenSn` / Y212 "
+        "benimseme testleri sıraya bağlı kırmızı olur"
+    )
