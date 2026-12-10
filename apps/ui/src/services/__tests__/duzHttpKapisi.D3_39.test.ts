@@ -154,6 +154,8 @@ const IZINLI: Record<string, Sayim & { gerekce: string; kapi?: string }> = {
   "services/mobileUpdate.ts": { fetch: 1, fs: 1, gerekce: "sabit https manifest + kaynakGuvenli pinli APK (D3.19)" },
   "utils/sesYukleme.ts": { fetch: 1, gerekce: "yalnız yerel kayıt URI'si (blob: / file:) — ağ değil" },
   "services/dosyaIndir.ts": { fetch: 2, fs: 1, gerekce: "işlev başında isCleartextAllowed kapısı", kapi: "isCleartextAllowed(url)" },
+  // İstem 110 R1: DI2 birleşimi (R0 `e65d237d`) bu kapıdan ÖNCE açılmış daldan geldi → kapı R0 ucunda kırmızıydı (birleşim etkileşimi).
+  "services/ikizKoprusu.ts": { fetch: 1, gerekce: "DI2: kimliksiz statik ikiz paketi keşfi (GET /ikiz/ikiz-paketi.json — jeton / başlık YOK, yanıt yalnız bildirim şekli)" },
 };
 
 const KOK = path.resolve(__dirname, "../..");
