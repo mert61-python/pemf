@@ -32,6 +32,7 @@ import i18n from "i18next";
 import type { TFunction } from "i18next";
 import { gecmisBaslatmaTuruOku, type GecmisBaslatmaTuru } from "@/types/domain";
 import { aralikMetni, bobinAyarOzeti } from "@/utils/bobinAyarAraligi";
+import { kisaSeansSaniyesi } from "@/utils/seansSuresi";
 
 /** D2.43: tekil silmede seans sunucuda yoksa (başka cihaz/hekim az önce silmiş) gösterilen metin. */
 export const zatenSilinmisSeans = (): string => i18n.t("seans.gecmis.zatenSilinmis");
@@ -596,6 +597,7 @@ function SessionCard({
   const baslatmaTuru = gecmisBaslatmaTuruOku(session.baslatma_turu);
   const aralik = baslatmaTuru === "bobin" ? session.bobin_ayar_araligi : null;
   const bobinAraligi = aralik ? bobinAyarOzeti(t, aralik) : null;
+  const kisaSn = kisaSeansSaniyesi(session);
 
   const downloadPdf = () => {
     downloadFileWithAuth(`${serviceConfig.apiBaseUrl}/history/export_pdf?session_ids=${session.id}`, `PEMF_Rapor_${session.patient_name || "hasta"}_${session.id}.pdf`, showToast);
@@ -700,7 +702,11 @@ function SessionCard({
       <View style={styles.detailGrid}>
         <Detail label={t("seans.detay.mod")} value={modEtiketi(t, session.treatment_mode || "") || "-"} />
         <Detail label={t("ai.pro.adim.hedef")} value={hedefEtiketi(t, session.target_condition || "") || "-"} />
-        <Detail label={t("kontrol.sinir.sure")} value={t("seans.gecmis.sureDk", { sure: session.duration_minutes || 0 })} />
+        {/* İstem 110 R1: < 1 dk biten seans "0 dk" değil SANİYE (kayıt dakikayı aşağı yuvarlar) — `kisaSeansSaniyesi`. */}
+        <Detail
+          label={t("kontrol.sinir.sure")}
+          value={kisaSn !== null ? t("seans.detay.sureSn", { s: kisaSn }) : t("seans.gecmis.sureDk", { sure: session.duration_minutes || 0 })}
+        />
         {/* DT-K2 (istem 100 · Y395): bobin ayarlı seansta "Frekans" karta GİDEN bobin frekanslarıdır (aralık; PDF / CSV ile aynı) — üst
             satırın frekansı hiçbir bobine gitmedi (kayıt onu artık yazmaz). Öteki seanslarda kaydın tek frekansı. */}
         <Detail label={t("kontrol.bobin.frekans")} value={`${aralik ? aralikMetni(aralik.frequency) : session.frequency_hz || 0} Hz`} />

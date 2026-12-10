@@ -31,6 +31,7 @@ import { kayitYogunlugu, olculenAlanOrt } from "@/utils/yogunlukGosterimi";
 import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
 import { hedefEtiketi, modEtiketi, nedenliDurum } from "@/utils/seansDegerEtiketi";
 import { bobinAyarOzeti, type BobinAyarAraligi } from "@/utils/bobinAyarAraligi";
+import { kisaSeansSaniyesi } from "@/utils/seansSuresi";
 import { baslatmaTuruOku } from "@/types/domain";
 import { downloadFileWithAuth } from "@/services/dosyaIndir";
 import { serviceConfig } from "@/services/config";
@@ -337,6 +338,7 @@ function SummarySection({ session, adsizAd }: { session: SessionInfo | null; ads
       ? `${session.start_time || "—"} – ${session.end_time || "—"}`
       : "—";
   const baslatmaTuru = baslatmaTuruOku(session.baslatma_turu);
+  const kisaSn = kisaSeansSaniyesi(session);
   return (
     <View style={styles.section}>
       <Text style={styles.patientName}>{session.patient_name || adsizAd || t("seans.gecmis.bilinmeyenHasta")}</Text>
@@ -345,7 +347,12 @@ function SummarySection({ session, adsizAd }: { session: SessionInfo | null; ads
         <SummaryItem label={t("seans.detay.saat")} value={timeRange} />
         <SummaryItem
           label={t("kontrol.sinir.sure")}
-          value={session.duration_minutes ? t("ai.pro.onay.sureDk", { duration_minutes: session.duration_minutes }) : "—"}
+          value={
+            // İstem 110 R1: < 1 dk biten seans "—" değil SANİYE (kayıt dakikayı aşağı yuvarlar) — `kisaSeansSaniyesi`.
+            kisaSn !== null
+              ? t("seans.detay.sureSn", { s: kisaSn })
+              : session.duration_minutes ? t("ai.pro.onay.sureDk", { duration_minutes: session.duration_minutes }) : "—"
+          }
         />
         <SummaryItem label={t("seans.detay.mod")} value={modEtiketi(t, session.treatment_mode || "") || "—"} />
         <SummaryItem label={t("ai.pro.adim.hedef")} value={hedefEtiketi(t, session.target_condition || "") || "—"} />
