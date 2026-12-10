@@ -7,6 +7,9 @@ name: gece-tam-suit
 # yapılsaydı yayın dalı KİLİTLENİRDİ. Gece kırmızısını yayın betiği (scripts/ci_durum.py) UYARI olarak gösterir.
 # İş adları "tam / backend (windows-latest)" … biçimindedir (çağrılan iş akışı) — push işlerinin adlarıyla KARIŞMAZ.
 # Elle tetikleme: Actions → gece-tam-suit → Run workflow (CT3 bir kez elle koşturur). Kapı: tests/test_CT2c_ci_hizli_kume_KIP.py
+# S-CI0912b (Y470, istem 110 R0): dal günlerce aynı uçta kalsa da her gece ~1 sa 20 dk tam süit koşuyordu → `degisti-mi` işi zamanlanmış
+# koşuda dal ucunu son BAŞARILI gece koşusunun sha'sıyla karşılaştırır; AYNIYSA `tam` atlanır (koşu yeşil biter). Elle tetikleme her
+# zaman koşar; son başarılı koşu sorulamazsa koşar (fail-safe). Kapı: tests/test_CT2c_gece_degismemis_dalda_ATLAR.py
 
 on:
   schedule:
@@ -22,7 +25,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  degisti-mi:
+    name: dal değişti mi (son başarılı gece koşusu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      kos: ${{ steps.karar.outputs.kos }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Karar (uç ↔ son başarılı gece koşusu)
+        id: karar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OLAY: ${{ github.event_name }}
+          UC_SHA: ${{ github.sha }}
+          DEPO: ${{ github.repository }}
+        run: python3 scripts/ci_gece_atla.py --olay "$OLAY" --sha "$UC_SHA" --depo "$DEPO" --dosya gece.yml --cikti "$GITHUB_OUTPUT"
+
   tam:
+    needs: degisti-mi
+    if: needs.degisti-mi.outputs.kos == 'true'
     uses: ./.github/workflows/tests.yml
     with:
       kip: tam
