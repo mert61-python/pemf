@@ -762,7 +762,10 @@ _MIN_RELIABILITY = 0.3  # organ güveni bu eşiğin altında → "bulunamadı" �
 #: `plakaUyumsuz` / kuyu bulunamadı) bobinler HEMEN durmaz: son DOĞRULANMIŞ turda sürülen plan bu süre boyunca sürmeye devam eder ve
 #: her turda yeniden ölçülür; süre dolunca STOP + panelde NEDEN. Seans başında ilk ölçüm beklenir (pencere başlangıçtan sayılır;
 #: doğrulanmadan sürüş YOK, kayıp SAYILMAZ). Kedi hattı (P2, N turda STOP) DEĞİŞMEZ. Sürüş kapıları (mandal / nesil / kayıp nesli) AYNEN.
-_SABIT_NUMUNE_TOLERANS_S = 30.0
+#: KA KP8 (istem 112 · Y472 (3), sahip "5–10 sn"): 30 → 8 sn. ÖLÇÜLDÜ (KA1): ızgara + işaret pozu bu PC'de ortanca 0,49 + 0,21 sn, %90'lık
+#: 1,8 + 0,5 sn; LattePanda ~3 kat → ortanca ~2,1 sn, %90'lık ~7 sn → 8 sn tipik 3, en kötü 1 yeniden ölçüme yer bırakır (el / gölge
+#: geçişi 1–3 sn STOP'suz atlatılır); 5 sn LattePanda'nın %90'lık turuna yetmez (sahte STOP). FK2p "plaka çekildi, 30 sn daha sürdü" → ≤ 8 sn.
+_SABIT_NUMUNE_TOLERANS_S = 8.0
 _ai_relocalize = True  # bir sonraki karede zorla yeniden-lokalize (start/organ-değişim/yeniden-konumla)
 _ai_organ_cache = {
     "x_mm": 0.0,
