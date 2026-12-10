@@ -415,10 +415,10 @@ def _deneme_araligi() -> float:
     return ISARET_ONAY_ARALIGI_SN if _aday else ISARET_ARALIGI_SN
 
 
-def surus_karesi(frame_bgr, kare: dict) -> None:
+def surus_karesi(frame_bgr, kare: dict, *, zorla: bool = False) -> None:
     """AI Pro kare döngüsünden (hedef bulmadan ÖNCE): `ISARET_ARALIGI_SN`'de bir işaret pozunu tazele. Hata sürüşü DURDURMAZ (günlük);
-    poz bulunamazsa kayıtlı poz / kilit AYNEN."""
-    if time.monotonic() - _son_deneme["zaman"] < _deneme_araligi():
+    poz bulunamazsa kayıtlı poz / kilit AYNEN. KA KP5: `zorla` aralık beklemeden dener (kalite engeli kalkınca)."""
+    if not zorla and time.monotonic() - _son_deneme["zaman"] < _deneme_araligi():
         return
     try:
         if frame_bgr is None or getattr(frame_bgr, "ndim", 0) != 3:

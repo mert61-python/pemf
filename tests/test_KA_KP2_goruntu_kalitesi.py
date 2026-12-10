@@ -179,6 +179,7 @@ def test_KRITIK_hazirlikta_kalite_kalan_kare_LOKALIZE_EDILMEZ_kapiUyari_KALITE_e
     gercek = air._kalite_alanlari
     monkeypatch.setattr(air, "_kalite_alanlari", lambda k: onbellek.append(k) or gercek(k))
     monkeypatch.setattr(air, "_ORGAN_LOCALIZE_INTERVAL_S", 0.0)
+    monkeypatch.setattr(air.kabin_kamerasi, "KARE_KARARLILIK_SN", 0.0)  # KP5 açılış beklemesi bu testin konusu değil
     monkeypatch.setattr(air, "_ai_organ_cache", {**air._ai_organ_cache, "localized": True, "organ_id": -1, "at": 0.0})
     monkeypatch.setattr(air, "_ai_hazirlik_active", True)
     monkeypatch.setattr(air, "_ai_hazirlik_started_at", 0.0)
@@ -261,6 +262,7 @@ def test_KRITIK_seansta_kalite_kalan_turlar_KAYIP_sayilir_STOP_AYNEN_kalite_donu
 
     _sahte_zaman(monkeypatch, uykular, _her_uykuda)
     monkeypatch.setattr(ns.air, "_ORGAN_LOCALIZE_INTERVAL_S", 0.0)
+    monkeypatch.setattr(ns.air.kabin_kamerasi, "KARE_KARARLILIK_SN", 0.0)  # KP5 açılış beklemesi bu testin konusu değil
     monkeypatch.setattr(
         ns.air, "_ai_organ_cache", {**air._ai_organ_cache, "localized": True, "organ_id": -1, "at": 0.0}
     )

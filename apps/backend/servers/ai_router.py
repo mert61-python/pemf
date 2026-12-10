@@ -2005,10 +2005,10 @@ def _ai_hazirlik_loop():
         from servers.api_server import _ws_broadcast_sync as _yayinla
     except Exception:  # api_server yoksa (izole test) yayın atlanır
         _yayinla = None
-    _okuma_hatasi = (
-        0  # KA KP4: ardışık okuma hatası (kopuk kamera iletisi + yeniden açma; hazırlıkta STOP yok — sürüş yok)
-    )
+    # KA KP4: ardışık okuma hatası (kopuk kamera iletisi + yeniden açma; hazırlıkta STOP yok — sürüş yok)
+    _okuma_hatasi = 0
     _acma = {"son": 0.0}
+    _izci = kabin_kamerasi.KararlilikIzci()  # KA KP5: açılış kararlılığı (ısınmasız ilk kare lokalize edilmez)
     try:
         while _ai_hazirlik_active:
             if _ai_hazirlik_started_at and (time.monotonic() - _ai_hazirlik_started_at) >= _AI_HAZIRLIK_TAVAN_S:
@@ -2019,14 +2019,16 @@ def _ai_hazirlik_loop():
                 _okuma_hatasi += 1
                 if _okuma_hatasi >= _AI_LOST_STOP_STREAK:
                     _kamera_koptu_isaretle()
-                    cap = _kamera_yeniden_ac(cap, _acma)
+                    cap, _izci = _yeniden_ac_izle(cap, _acma, _izci)
                 time.sleep(0.3)
                 continue
             _okuma_hatasi = 0
             _kamera_kare_verdi()
+            if _kalite_dondu_mu(frame):
+                _ai_relocalize = True  # KA KP5: kalite engeli kalktı → aralık beklemeden yeniden ölç
             _ikize_paylas(frame)  # DI3: dijital ikiz kamerası AI Pro'nun karesini okur (ikinci VideoCapture yok)
             now = time.time()
-            need_localize = (
+            need_localize = _izci.kare(frame) and (
                 _ai_relocalize
                 or _ai_organ_cache["organ_id"] != _ai_organ_id
                 or (now - _ai_organ_cache["at"]) >= _ORGAN_LOCALIZE_INTERVAL_S
@@ -2233,6 +2235,31 @@ def _kamera_yeniden_ac(cap, acma: dict):
     return yeni
 
 
+def _yeniden_ac_izle(cap, acma: dict, izci):
+    """KA KP4 + KP5: kopuk kamerayı yeniden aç; yeni kamera açıldıysa kararlılık izcisi de baştan (ısınmasız ilk kare ölçülmez)."""
+    yeni = _kamera_yeniden_ac(cap, acma)
+    return yeni, (izci if yeni is cap else kabin_kamerasi.KararlilikIzci())
+
+
+def _kalite_dondu_mu(frame) -> bool:
+    """KA KP5: önceki ölçüm görüntü kalitesi engeliyle (KP2) kaldıysa ve bu kare kaliteden geçiyorsa True."""
+    return bool(_ai_organ_cache.get("kalite_engeli")) and _kalite_karari(frame) is None
+
+
+def _isaret_zorla(frame) -> None:
+    """KA KP5: seans döngüsünde kalite dönünce kabin işaret pozunu aralık beklemeden dene (hata sürüşü DURDURMAZ)."""
+    try:
+        from servers import kabin_isaret_konumu
+
+        kabin_isaret_konumu.surus_karesi(
+            frame,
+            {"indeks": ai_pro_hedef.secili_kamera_indeksi(), "kimlik": ai_pro_hedef.secili_kamera_kimligi()},
+            zorla=True,
+        )
+    except Exception:
+        logger.warning("AI Pro: kalite dönünce işaret pozu tazelenemedi", exc_info=True)
+
+
 def _ai_pro_loop(dongu_muhru=None):
     """Sunucu kameralı AI Pro kapalı döngüsü.
 
@@ -2298,6 +2325,7 @@ def _ai_pro_loop(dongu_muhru=None):
     _lost_streak = 0  # ardisik hedef-kaybi sayaci (bkz. _AI_LOST_STOP_STREAK)
     _okuma_hatasi = 0  # GB-B1 (GI3): ardışık kamera okuma hatası (False ya da istisna) sayacı
     _acma = {"son": 0.0}  # KA KP4: kopuk kamerayı yeniden açma kısıtı (döngüye yerel)
+    _izci = kabin_kamerasi.KararlilikIzci()  # KA KP5: açılış kararlılığı
     # C2-1.1: döngü KENDİ süre sayacıyla bittiyse kapanış "Tamamlandı" yazar (kesinti DEĞİL; süre bekçisiyle aynı sebep).
     _sure_doldu = False
     # Y300 (ODD B-1): sabit numune toleransı — kedi hattında `_sabit_numune` False, aşağıdaki değişkenler KULLANILMAZ.
@@ -2349,11 +2377,15 @@ def _ai_pro_loop(dongu_muhru=None):
                 _kamera_kaybi_stopu(_okuma_hatasi)
                 # KA KP4: STOP ÖNCE (değişmez); sonra ekran bayat konumu göstermesin + kamera yeniden açılsın
                 _kamera_koptu_isaretle()
-                cap = _kamera_yeniden_ac(cap, _acma)
+                cap, _izci = _yeniden_ac_izle(cap, _acma, _izci)
             time.sleep(0.5)
             continue
         _okuma_hatasi = 0
         _kamera_kare_verdi()
+        if _kalite_dondu_mu(frame):
+            # KA KP5: kalite engeli kalktı → işaret pozu aralık beklemeden tazelenir ve hemen yeniden ölçülür
+            _ai_relocalize = True
+            _isaret_zorla(frame)
         _ikize_paylas(frame)  # DI3: dijital ikiz kamerası AI Pro'nun karesini okur (ikinci VideoCapture yok)
 
         try:
@@ -2362,7 +2394,7 @@ def _ai_pro_loop(dongu_muhru=None):
             now = time.time()
 
             # ── cat_organ periyodik organ-lokalizasyon (HER KARE DEĞİL: ~1-4sn → cache) ──
-            need_localize = (
+            need_localize = _izci.kare(frame) and (
                 _ai_relocalize
                 or _ai_organ_cache["organ_id"] != _ai_organ_id
                 or (now - _ai_organ_cache["at"]) >= _ORGAN_LOCALIZE_INTERVAL_S

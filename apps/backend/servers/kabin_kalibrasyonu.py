@@ -615,6 +615,12 @@ def kalibrasyon_karesi(_g: BosGovde):
     bgrler, kare = _kamera_karesi(KARE_ADEDI)
     h, w = bgrler[0].shape[:2]
     intr, _yol = _ic_parametre(w, h)
+    # KA KP5: Doğrula her basışta O ANKİ işaret pozuyla hesaplar — ızgaradan ÖNCE aynı karelerle işaret pozu tazelenir (KP3 kurallarıyla)
+    from servers import kabin_isaret_konumu
+
+    isaret = kabin_isaret_konumu.guncelle(
+        bgrler, {"indeks": kare.get("indeks"), "kimlik": kare.get("kimlik")}, kaynak="dogrula"
+    )
     # KA KP2: çok karanlık / parlak / bulanık kare ızgaraya GİRMEZ; hiçbiri geçmezse ızgara ARANMAZ (neden + eylem söylenir)
     from ai_hub.cv_ortak import goruntu_kalitesi
     from ai_hub.cv_ortak.coord_transform import undistort_image
@@ -651,6 +657,7 @@ def kalibrasyon_karesi(_g: BosGovde):
         "genislik": int(w),
         "yukseklik": int(h),
         "image_base64": gosterim,
+        "isaret": {k: v for k, v in isaret.items() if not str(k).startswith("_")},
         "plaka": {
             "bulundu": konum is not None,
             "kuyuSayisi": 0 if konum is None else len(konum["kuyu_px"]),

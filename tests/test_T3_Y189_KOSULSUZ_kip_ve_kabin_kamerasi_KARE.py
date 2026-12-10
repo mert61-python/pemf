@@ -221,8 +221,10 @@ def test_KRITIK_fantom_ucu_KOSULSUZ_isareti_ve_GPU_servisi_AYNI_kapi(gomulu, ser
 # ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
 
-def test_KRITIK_kare_al_SECILI_kameradan_1080p_ve_HER_durumda_birakir(veri):
+def test_KRITIK_kare_al_SECILI_kameradan_1080p_ve_HER_durumda_birakir(veri, monkeypatch):
     kk, _ = veri
+    # KA KP5: sabit ısınma yerine kararlılık beklemesi (`KararlilikIzci`, test_KA_KP5) — burada süre 0: ilk kare alınır
+    monkeypatch.setattr(kk, "KARE_KARARLILIK_SN", 0.0)
     cv = _SahteCv2()
     with pytest.raises(kk.KameraSecilmedi):
         kk.kare_al(cv)
@@ -233,7 +235,7 @@ def test_KRITIK_kare_al_SECILI_kameradan_1080p_ve_HER_durumda_birakir(veri):
     # KD madde 0 (b): kalibrasyon yokken kameranın EN YÜKSEK modu istenir (9999 → sürücü 1920×1080 verir).
     assert cv.acilan == [1] and cap.sira[:2] == [("set", 3, 9999.0), ("set", 4, 9999.0)], cap.sira
     assert (k["indeks"], k["genislik"], k["yukseklik"]) == (1, 1920, 1080) and base64.b64decode(k["image_base64"])
-    assert cap.sira[-1] == ("release",) and cap.sira.count(("read",)) == kk.KARE_ISINMA + 1
+    assert cap.sira[-1] == ("release",) and cap.sira.count(("read",)) == 1
     cv2 = _SahteCv2(acik=())
     kk.kamera_sec(0)
     assert kk.kare_al(cv2) is None and cv2.capler[-1].sira[-1] == ("release",)

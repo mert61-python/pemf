@@ -268,8 +268,48 @@ def kamera_ac(cv2=None, *, canliyi_kapat: bool = True):
     return cap, indeks
 
 
-#: T3 · Y189: tek karede otomatik pozlama / beyaz dengesi oturana dek atılan ilk kare sayısı.
+#: T3 · Y189: kare vermeyen kamerada denenen okuma sayısı (adet + bu kadar; eskiden ilk bu kadar kare atılırdı — KA KP5'te kararlılık
+#: beklemesi aldı).
 KARE_ISINMA = 5
+#: KA KP5 (istem 112): sabit ısınma (5 kare ≈ 0,2 sn) yerine KARARLILIK BEKLEMESİ. ÖLÇÜLDÜ (KA1): ışık değişiminden / otomatiğe dönüşten
+#: sonra parlaklık 3–5 sn, otomatik odak 6–20 sn toparlanıyor (`d_donus` 0,75 sn arayla plaka doğru 0 / 7 → 8 sn'de 3 / 7); sürücü ayarı
+#: açılışlar arasında taşıdığından art arda basışlar "bir sonrakinde düzelir" etkisi yapıyordu. Son `KARARLILIK_KARE` karenin orta
+#: parlaklığı birbirine `KARARLILIK_ORANI` içinde VE görüntü kalitesi (KP2) geçince kare alınır; `KARE_KARARLILIK_SN` dolunca beklenmez.
+KARE_KARARLILIK_SN = 4.0
+KARARLILIK_KARE = 3
+KARARLILIK_ORANI = 0.03
+
+
+class KararlilikIzci:
+    """KA KP5: açılıştan sonra kareler kararlı mı (`kare(bgr)` → True = ölçüme hazır). Ölçülemeyen (dar / boş) kare beklemez; süre dolunca
+    beklenmez (son `kalite` bilgisiyle — çağıran KP2 iletisini verir)."""
+
+    def __init__(self, sure: float | None = None):
+        self.bas = time.monotonic()
+        self.sure = KARE_KARARLILIK_SN if sure is None else float(sure)
+        self.parlak: list = []
+        self.kalite = None
+        self.tamam = False
+
+    def kare(self, bgr) -> bool:
+        if self.tamam:
+            return True
+        from ai_hub.cv_ortak import goruntu_kalitesi
+
+        o = goruntu_kalitesi.olc(bgr)
+        if o is None:
+            self.tamam = True
+            return True
+        self.kalite = goruntu_kalitesi.karar(o)
+        self.parlak = (self.parlak + [float(o["parlak"])])[-KARARLILIK_KARE:]
+        kararli = (
+            len(self.parlak) == KARARLILIK_KARE
+            and max(self.parlak) - min(self.parlak) <= KARARLILIK_ORANI * max(self.parlak)
+            and self.kalite is None
+        )
+        if kararli or time.monotonic() - self.bas >= self.sure:
+            self.tamam = True
+        return self.tamam
 
 
 def kare_al(cv2=None, adet: int = 1) -> dict | None:
@@ -300,10 +340,16 @@ def _kare_al(cv2=None, adet: int = 1) -> dict | None:
     try:
         if not cap.isOpened():
             return None
-        kareler = []
-        for _ in range(KARE_ISINMA + adet):
+        # KA KP5: önce kararlılık (parlaklık oturdu + kalite geçti ya da süre doldu), sonra istenen `adet` kare. Kare vermeyen kamera
+        # ardışık `KARE_ISINMA + adet` hatalı okumada bırakılır (None).
+        izci, kareler, hata = KararlilikIzci(), [], 0
+        while len(kareler) < adet and hata < KARE_ISINMA + adet:
             ok, k = cap.read()
-            if ok and k is not None:
+            if not ok or k is None:
+                hata += 1
+                continue
+            hata = 0
+            if izci.tamam or izci.kare(k):
                 kareler.append(k)
         if not kareler:
             return None
@@ -320,6 +366,7 @@ def _kare_al(cv2=None, adet: int = 1) -> dict | None:
             "genislik": int(kw),
             "yukseklik": int(kh),
             "image_base64": kodlu[-1],
+            "kalite": izci.kalite,  # KA KP5: süre dolduysa kararlılık beklenmeden alınan karelerin kalite kararı (yoksa None)
         }
         if adet > 1:
             sonuc["ek_kareler"] = kodlu[:-1]
