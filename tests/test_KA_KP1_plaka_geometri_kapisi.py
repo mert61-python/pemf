@@ -190,7 +190,10 @@ def test_KRITIK_kalibrasyonsuz_elle_akista_YALNIZ_skor_denetlenir(env):
 
 
 def test_plaka_HIC_bulunamayan_karede_neden_YOK_bulunamadi_eylemi(env):
-    pl = env["kare"](bgr=np.zeros((1080, 1920, 3), np.uint8))["plaka"]
+    # kaliteden (KP2) geçen ama plakasız kare: gri dama tahtası (orta parlaklık 130, keskin kenar, sıvı rengi yok)
+    yy, xx = np.mgrid[0:1080, 0:1920]
+    dama = np.where(((yy // 60) + (xx // 60)) % 2 == 0, 100, 160).astype(np.uint8)
+    pl = env["kare"](bgr=np.dstack([dama] * 3))["plaka"]
     assert pl["bulundu"] is False and pl["neden"] is None and pl["olcu"] is None
     assert pl["metin"] == _m("tr", "ai.kalibrasyon.plakaBulunamadi")
 

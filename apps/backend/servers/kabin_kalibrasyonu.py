@@ -615,7 +615,17 @@ def kalibrasyon_karesi(_g: BosGovde):
     bgrler, kare = _kamera_karesi(KARE_ADEDI)
     h, w = bgrler[0].shape[:2]
     intr, _yol = _ic_parametre(w, h)
-    und, konum, neden, n, red = _kare_isle(bgrler, intr, sd, _gecerli_harita(sd, kare, w, h), geometri=True)
+    # KA KP2: çok karanlık / parlak / bulanık kare ızgaraya GİRMEZ; hiçbiri geçmezse ızgara ARANMAZ (neden + eylem söylenir)
+    from ai_hub.cv_ortak import goruntu_kalitesi
+    from ai_hub.cv_ortak.coord_transform import undistort_image
+
+    kaliteler = [goruntu_kalitesi.kare_karari(b) for b in bgrler]
+    gecen = [b for b, k in zip(bgrler, kaliteler) if k is None]
+    kalite = None if gecen else kaliteler[0]
+    if gecen:
+        und, konum, neden, n, red = _kare_isle(gecen, intr, sd, _gecerli_harita(sd, kare, w, h), geometri=True)
+    else:
+        und, konum, neden, n, red = undistort_image(bgrler[0], intr), None, f"kalite:{kalite}", 0, None
     if neden:
         logger.info("kalibrasyon karesi: plaka bulunamadı (%s)", neden)
     ref, ref_maske = _kucuk_referans(und, konum, sd)
@@ -646,7 +656,7 @@ def kalibrasyon_karesi(_g: BosGovde):
             "kuyuSayisi": 0 if konum is None else len(konum["kuyu_px"]),
             "kareSayisi": n,
             "kosePx": kose_gosterim,
-            **_plaka_red_alanlari(konum, red),
+            **_plaka_red_alanlari(konum, red, kalite),
         },
     }
 
@@ -662,11 +672,15 @@ def _gecerli_harita(sd, kare: dict, w: int, h: int):
     return sd.DuzlemHaritasi(kal)
 
 
-def _plaka_red_alanlari(konum, red) -> dict:
+def _plaka_red_alanlari(konum, red, kalite=None) -> dict:
     """KA KP1: plaka yanıtının neden / ölçü / metin alanları. Geometri reddinde ölçü (mm) ve eylem; ölçü yoksa (kalibrasyonsuz skor
-    reddi) "bulunamadı" eylemi."""
+    reddi) "bulunamadı" eylemi. KA KP2: kalite kapısı kestiyse `kalite:<karar>` + kalite eylemi."""
     if konum is not None:
         return {"neden": None, "olcu": None, "metin": None}
+    if kalite:
+        from servers import ai_pro_hedef
+
+        return {"neden": f"kalite:{kalite}", "olcu": None, "metin": ai_pro_hedef.kalite_metni(kalite)}
     if red is None:
         return {"neden": None, "olcu": None, "metin": ceviri.t("ai.kalibrasyon.plakaBulunamadi")}
     if red.get("uzun_mm") is None:

@@ -308,6 +308,11 @@
       "seansSuruyor": "The cabin calibration cannot be changed while an AI Pro session is running — stop the session first.",
       "tabanGecersiz": "Invalid distance — the lens → sample base distance must be at most {{lens}} cm (cabin floor) and small enough to raise the base by at most {{azami}} cm."
     },
+    "kalite": {
+      "bulanik": "The image is blurred — the camera may be focusing; wait a few seconds, and reconnect the camera if it persists.",
+      "karanlik": "The image is too dark — turn on the cabin light; measuring resumes when there is light.",
+      "parlak": "The image is too bright (overexposed / reflection) — dim the room light or move the plate away from the reflection."
+    },
     "kimlik": {
       "degerlendirme": "Select an operator — to review, first choose which veterinarian you are from the top bar.",
       "oncekiDegerlendirmeler": "Select an operator — to see earlier reviews, first choose which veterinarian you are from the top bar."

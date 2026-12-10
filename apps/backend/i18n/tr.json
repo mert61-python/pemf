@@ -308,6 +308,11 @@
       "seansSuruyor": "AI Pro seansı sürerken kabin kalibrasyonu değiştirilemez — önce seansı durdurun.",
       "tabanGecersiz": "Uzaklık geçersiz — lens → numune tabanı uzaklığı en çok {{lens}} cm (kabin tabanı) ve tabanı en çok {{azami}} cm yükseltecek kadar küçük olmalı."
     },
+    "kalite": {
+      "bulanik": "Görüntü bulanık — kamera odaklanıyor olabilir; birkaç saniye bekleyin, sürerse kamerayı yeniden takın.",
+      "karanlik": "Görüntü çok karanlık — kabin ışığını açın; ölçüm ışık gelince sürer.",
+      "parlak": "Görüntü çok parlak (patlama / yansıma) — oda ışığını azaltın ya da plakayı yansımadan uzaklaştırın."
+    },
     "kimlik": {
       "degerlendirme": "Operatör seçin — değerlendirme için önce üst bardan hangi hekim olduğunuzu seçin.",
       "oncekiDegerlendirmeler": "Operatör seçin — önceki değerlendirmeleri görmek için üst bardan hangi hekim olduğunuzu seçin."

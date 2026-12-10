@@ -1371,6 +1371,36 @@ def _saglayici_cache_alanlari() -> dict:
     }
 
 
+def _kalite_karari(frame) -> str | None:
+    """KA KP2 (istem 112): AI Pro karesinin görüntü kalitesi (`goruntu_kalitesi`) — None (geçti / ölçülemedi) ya da karanlik / parlak /
+    bulanik. Ölçüm hatası lokalizasyonu ENGELLEMEZ (kapı bugünkü gibi yalnız hattın kendi kapılarıyla — günlüğe düşer)."""
+    try:
+        from ai_hub.cv_ortak import goruntu_kalitesi
+
+        return goruntu_kalitesi.kare_karari(frame)
+    except Exception:
+        logger.warning("AI Pro: görüntü kalitesi ölçülemedi (kapı uygulanmadı)", exc_info=True)
+        return None
+
+
+def _localize_organ_kalite_kapili(frame, organ_id, kalite):
+    """KA KP2: hazırlık / seans döngüsünün lokalizasyonu — kalite kalan kare (`kalite` dolu) LOKALİZE EDİLMEZ, yerine konumsuz sonuç."""
+    return _localize_organ(frame, organ_id) if not kalite else _kalite_engel_sonucu()
+
+
+def _kalite_engel_sonucu() -> tuple:
+    """KA KP2: kalite kalan karenin lokalizasyon yerine geçen sonucu — konum YOK, overlay YOK (ham kare), özne bilgisi önceki ölçümden."""
+    return (False, 0.0, 0.0, 0.0, 0.0, None, bool(_ai_organ_cache.get("kedi_var")), None)
+
+
+def _kalite_alanlari(kalite) -> dict:
+    """KA KP2: önbelleğe yazılan kalite alanları — kalite kaldıysa hedef / kapı nedeni bu karenin DEĞİL: hedefler boş, fiziksel eylem yok,
+    uyarı kalite eylemi (`kapiUyari`). Geçtiyse yalnız `kalite_engeli` temizlenir."""
+    if not kalite:
+        return {"kalite_engeli": None}
+    return {"kalite_engeli": kalite, "targets": [], "kapi_eylem": "", "kapi_uyari": ai_pro_hedef.kalite_metni(kalite)}
+
+
 def _kapi_fiziksel_eylemi(kapi) -> str:
     """KD-3a (B-KD3a.1, tezgâh 11 Kasım): sabit düzlem kipinde kapı FİZİKSEL nedenle kestiğinde panel nedeni göremiyor, rozet ArUco
     metnine ("kabin işareti … kare kod … görünmüyor") düşüyordu. Kapı kestiyse İLK fiziksel mesajın (sağlayıcıda `kapi_cevir` ile
@@ -2000,7 +2030,8 @@ def _ai_hazirlik_loop():
                 try:
                     # *l_ek: 8. eleman guven_dokumu (2026-08-26) — eski 7'li tuple'lar (test
                     # mock'lari dahil) KIRILMADAN acilir (l_ek bos kalir, dokum None yazilir).
-                    lz, lx, ly, lzz, lrel, lov, lkedi, *l_ek = _localize_organ(frame, _oid)
+                    _kalite = _kalite_karari(frame)  # KA KP2: kalite kalan kare LOKALİZE EDİLMEZ
+                    lz, lx, ly, lzz, lrel, lov, lkedi, *l_ek = _localize_organ_kalite_kapili(frame, _oid, _kalite)
                     with _ai_cache_lock:
                         _ai_organ_cache.update(
                             {
@@ -2021,6 +2052,7 @@ def _ai_hazirlik_loop():
                                 # yöntemi, seçili hedefin E'leri, eğitim-aralığı işareti. Kedi'de BOŞ.
                                 **_saglayici_cache_alanlari(),
                                 "guven_dokumu": (l_ek[0] if l_ek else None),
+                                **_kalite_alanlari(_kalite),
                             }
                         )
                 except Exception as le:
@@ -2286,7 +2318,9 @@ def _ai_pro_loop(dongu_muhru=None):
                     # Kapı: tests/test_ai_pro_seans_dongusu_lokalizasyon.py (yıldızsız açılım → KIRMIZI).
                     # 1-C inceleme i7-F-1: gözlem LOKALİZASYON BAŞINDAKİ kayıp nesliyle damgalanır (kare bu andan).
                     _kayip_damgasi = estop_mandali.kayip_nesli()
-                    lz, lx, ly, lzz, lrel, lov, lkedi, *l_ek = _localize_organ(frame, _oid)
+                    # KA KP2: kalite kalan kare LOKALİZE EDİLMEZ = doğrulanamayan tur (tolerans / kayıp / STOP kuralı AYNEN)
+                    _kalite = _kalite_karari(frame)
+                    lz, lx, ly, lzz, lrel, lov, lkedi, *l_ek = _localize_organ_kalite_kapili(frame, _oid, _kalite)
                     with _ai_cache_lock:
                         _ai_organ_cache.update(
                             {
@@ -2315,6 +2349,7 @@ def _ai_pro_loop(dongu_muhru=None):
                                 # boyunca /status ve WS `guvenDokumu` hazırlıktan kalan BAYAT değeri
                                 # (ya da None) taşıyordu. Panel "Güven %X"in nedenini yanlış gösterir.
                                 "guven_dokumu": (l_ek[0] if l_ek else None),
+                                **_kalite_alanlari(_kalite),
                             }
                         )
                 except Exception as le:

@@ -733,6 +733,16 @@ def duzlem_surus_engeli(saglayici) -> str | None:
     return None
 
 
+def kalite_metni(karar: str) -> str:
+    """KA KP2 (istem 112): görüntü kalitesi kapısının kararı (`goruntu_kalitesi.karar`: karanlik / parlak / bulanik) → istek / cihaz
+    dilinde NEDEN + EYLEM metni."""
+    if karar == "karanlik":
+        return ceviri.t("ai.kalite.karanlik")
+    if karar == "parlak":
+        return ceviri.t("ai.kalite.parlak")
+    return ceviri.t("ai.kalite.bulanik")
+
+
 def kapi_metni(kod: str) -> str | None:
     """KD: PEMF kapısının FİZİKSEL (kalibrasyon) nedeni → istek / cihaz dilinde EYLEM metni. ai_hub metni Türkçe TABANDIR (ai_hub
     backend'i içe aktarmaz); arayüze giden metin buradan. Bilinmeyen kod → None (hocanın metni olduğu gibi kalır)."""
