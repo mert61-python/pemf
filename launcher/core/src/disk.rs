@@ -138,11 +138,24 @@ pub fn insan_okur(bayt: u64) -> String {
 /// boş liste "hiçbiri geçerli değil" değil, "bilmiyoruz" demektir — yanlış yorumlarsak
 /// kullanıcının yeni indirdiği 1,2 GB'ı silip yeniden indirtiriz.
 pub fn olu_onbellek_temizle(cache: &Path, korunacak: &[String]) -> u64 {
+    olu_onbellek_adaylari(cache, korunacak)
+        .into_iter()
+        .filter(|(yol, _)| std::fs::remove_file(yol).is_ok())
+        .fold(0u64, |t, (_, boyut)| t.saturating_add(boyut))
+}
+
+/// İstem 110 R1 (DK, tezgâh 09-12): `olu_onbellek_temizle`in SİLECEĞİ toplam bayt — KURU hesap (hiçbir şey silinmez). Aynı aday kuralı.
+pub fn olu_onbellek_boyutu(cache: &Path, korunacak: &[String]) -> u64 {
+    olu_onbellek_adaylari(cache, korunacak).iter().fold(0u64, |t, (_, boyut)| t.saturating_add(*boyut))
+}
+
+/// Ölü önbellek adayları (yol, bayt) — temizlik ve kuru hesap AYNI kuralı kullanır. Liste BOŞSA aday yok ("bilmiyoruz").
+fn olu_onbellek_adaylari(cache: &Path, korunacak: &[String]) -> Vec<(std::path::PathBuf, u64)> {
     if korunacak.is_empty() {
-        return 0;
+        return Vec::new();
     }
-    let mut silinen = 0u64;
-    let Ok(girdiler) = std::fs::read_dir(cache) else { return 0 };
+    let Ok(girdiler) = std::fs::read_dir(cache) else { return Vec::new() };
+    let mut adaylar = Vec::new();
     for e in girdiler.flatten() {
         let yol = e.path();
         if !yol.is_file() {
@@ -156,11 +169,9 @@ pub fn olu_onbellek_temizle(cache: &Path, korunacak: &[String]) -> u64 {
             continue;
         }
         let boyut = e.metadata().map(|m| m.len()).unwrap_or(0);
-        if std::fs::remove_file(&yol).is_ok() {
-            silinen = silinen.saturating_add(boyut);
-        }
+        adaylar.push((yol, boyut));
     }
-    silinen
+    adaylar
 }
 
 #[cfg(test)]

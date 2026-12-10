@@ -2304,15 +2304,16 @@ fn yedek_hedefi_durumu_ile(root: &std::path::Path) -> serde_json::Value {
     })
 }
 
-/// DK (istem 61) madde 4: `depolama_ozeti_blocking`'in gövdesi — kök ENJEKTE. Bayt olarak (arayüz biçimler).
-fn depolama_ozeti_ile(root: &std::path::Path) -> serde_json::Value {
-    serde_json::to_value(pemf_launcher_core::onbellek::depolama_ozeti(root)).unwrap_or(serde_json::Value::Null)
+/// DK (istem 61) madde 4: `depolama_ozeti_blocking`'in gövdesi — kök ENJEKTE. Bayt olarak (arayüz biçimler). İstem 110 R1: manifest
+/// verilirse "Önbelleği temizle"nin silebileceği miktar da (`silinebilir`, kuru hesap).
+fn depolama_ozeti_ile(root: &std::path::Path, manifest_raw: Option<&str>) -> serde_json::Value {
+    serde_json::to_value(pemf_launcher_core::onbellek::depolama_ozeti(root, manifest_raw)).unwrap_or(serde_json::Value::Null)
 }
 
 /// DK madde 4: `onbellegi_temizle_blocking`'in gövdesi — kök ENJEKTE. Kilit / manifest hatası metin olarak döner (arayüz gösterir).
 fn onbellegi_temizle_ile(root: &std::path::Path, manifest_raw: &str) -> Result<serde_json::Value, String> {
     let r = pemf_launcher_core::onbellek::onbellegi_temizle(manifest_raw, root)?;
-    Ok(serde_json::json!({ "silinen": r.silinen_bayt, "ozet": depolama_ozeti_ile(root) }))
+    Ok(serde_json::json!({ "silinen": r.silinen_bayt, "ozet": depolama_ozeti_ile(root, Some(manifest_raw)) }))
 }
 
 /// Klasör seçicinin (PowerShell + WinForms) çıktısını yorumla — SAF, tablo-testli.
@@ -6793,7 +6794,9 @@ Connection: close
             std::fs::create_dir_all(y.parent().unwrap()).unwrap();
             std::fs::write(y, vec![0u8; n]).unwrap();
         }
-        assert_eq!(depolama_ozeti_ile(&kok), serde_json::json!({ "uygulama": 3, "modeller": 5, "onbellek": 7 }));
+        assert_eq!(depolama_ozeti_ile(&kok, None), serde_json::json!({ "uygulama": 3, "modeller": 5, "onbellek": 7 }));
+        // istem 110 R1: manifestle silinebilir miktar (boş manifest: kurulu paket yok, koruma listesi boş → 0)
+        assert_eq!(depolama_ozeti_ile(&kok, Some(&kp6_bos_manifest()))["silinebilir"], serde_json::json!(0));
         {
             let _kilit = install::kurulum_kilidi_al(&kok).unwrap();
             assert!(onbellegi_temizle_ile(&kok, &kp6_bos_manifest()).is_err(), "kurulum kilidi doluyken temizlendi");
@@ -6801,7 +6804,7 @@ Connection: close
         assert!(onbellegi_temizle_ile(&kok, "{bozuk").is_err());
         let r = onbellegi_temizle_ile(&kok, &kp6_bos_manifest()).unwrap();
         // boş manifest: kurulu paket yok, koruma listesi boş → ölü temizliği "bilmiyoruz" der, HİÇBİR şey silinmez
-        assert_eq!(r, serde_json::json!({ "silinen": 0, "ozet": { "uygulama": 3, "modeller": 5, "onbellek": 7 } }));
+        assert_eq!(r, serde_json::json!({ "silinen": 0, "ozet": { "uygulama": 3, "modeller": 5, "onbellek": 7, "silinebilir": 0 } }));
         let _ = std::fs::remove_dir_all(&kok);
     }
 

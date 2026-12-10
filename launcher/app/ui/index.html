@@ -207,6 +207,10 @@
         padding: 6px 4px; border-radius: 8px;
       }
       .link:hover { color: var(--teal-l); }
+      /* İstem 110 R1 (DK): şu an çalışamayan eylem pasif görünür ama TIKLANIR — tıklayınca nedenini söyler (sessiz çıkış yok). */
+      .link[aria-disabled="true"] { opacity: .5; cursor: help; }
+      .link:disabled { opacity: .45; cursor: default; }
+      .storage-neden { flex-basis: 100%; font-size: 12px; opacity: .8; }
       .link.danger:hover { color: var(--err); }
       .link .icon { width: 15px; height: 15px; }
 
@@ -652,6 +656,7 @@
             <span class="storage-title" id="t-storage"></span>
             <span id="st-app"></span><span id="st-models"></span><span id="st-cache"></span>
             <button class="link" id="btn-cache-clear"><span id="t-cache-clear"></span></button>
+            <span class="storage-neden" id="st-cache-neden" hidden></span>
           </div>
         </section>
 
@@ -1836,11 +1841,28 @@
         if (!d) return;
         $("st-app").textContent = tf("storageApp", { boyut: fmtBytes(d.uygulama) });
         $("st-models").textContent = tf("storageModels", { boyut: fmtBytes(d.modeller) });
-        $("st-cache").textContent = tf("storageCache", { boyut: fmtBytes(d.onbellek) });
-        $("btn-cache-clear").disabled = busy || !manifestRaw || !(d.onbellek > 0);
+        // İstem 110 R1 (DK, tezgâh 09-12 LattePanda): satır SİLİNEBİLİR miktarı söyler (çekirdeğin kuru hesabı — temizliğin sileceğiyle
+        // aynı kural); alan yoksa (eski çekirdek / manifest yok) eski satır.
+        $("st-cache").textContent = typeof d.silinebilir === "number"
+          ? tf("storageCacheSilinebilir", { boyut: fmtBytes(d.onbellek), silinebilir: fmtBytes(d.silinebilir) })
+          : tf("storageCache", { boyut: fmtBytes(d.onbellek) });
+        // Eskiden `busy || !manifestRaw` iken düğme disabled + `.link` biçimi etkin görünüyordu ve tıklama SESSİZDİ (onay bile çıkmıyordu).
+        // Artık: çalışamıyorsa düğme TIKLANIR ama pasif görünür, altında NEDEN; gerçekten silinecek bir şey yoksa disabled + neden.
+        const engel = onbellekEngeli();
+        const bos = typeof d.silinebilir === "number" ? !(d.silinebilir > 0) : !(d.onbellek > 0);
+        $("btn-cache-clear").disabled = !engel && bos;
+        $("btn-cache-clear").ariaDisabled = engel || bos ? "true" : "false";
+        $("st-cache-neden").textContent = engel || (bos ? x.cacheNothing : "");
+        $("st-cache-neden").hidden = !(engel || bos);
+      }
+      /** İstem 110 R1 (DK): "Önbelleği temizle" şu an neden çalışamaz — yoksa "". (Tıklamada da AYNI neden söylenir.) */
+      function onbellekEngeli() {
+        if (busy) return t().cacheBusy;
+        if (!manifestRaw) return t().cacheNoManifest;
+        return "";
       }
       async function depolamaYenile() {
-        try { depolamaSon = await invoke("depolama_ozeti"); } catch (_) { depolamaSon = null; }
+        try { depolamaSon = await invoke("depolama_ozeti", { manifestRaw }); } catch (_) { depolamaSon = null; }
         depolamaCiz();
       }
       async function onbellegiTemizle() {
@@ -2221,7 +2243,8 @@
       $("btn-repair").onclick = () => askConfirm(t().repairTitle, t().repairBody, doRepair);
       // DK madde 4: onay metni "onarım için internet gerekir" der; güvenli varsayılan "Vazgeç".
       $("btn-cache-clear").onclick = () => {
-        if (busy || !manifestRaw) return;
+        const engel = onbellekEngeli(); // istem 110 R1: SESSİZ çıkış yok — nedeni söyle
+        if (engel) { notice(engel); return; }
         askConfirm(t().cacheClearTitle, t().cacheClearBody, onbellegiTemizle, { yesLabel: t().cacheClear, danger: true });
       };
 

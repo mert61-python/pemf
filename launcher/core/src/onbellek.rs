@@ -110,15 +110,38 @@ pub struct DepolamaOzeti {
     pub uygulama: u64,
     pub modeller: u64,
     pub onbellek: u64,
+    /// İstem 110 R1 (DK, tezgâh 09-12 LattePanda: 5 GB önbellek, "Önbelleği temizle" ne sileceğini söylemiyordu): "Önbelleği temizle"nin
+    /// SİLECEĞİ bayt (kuru hesap). Manifest yoksa / okunamazsa yok (JSON'da alan YAZILMAZ — arayüz eski satırı gösterir).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub silinebilir: Option<u64>,
 }
 
-/// Bağları (junction / symlink) İZLEMEZ (`install::kurulum_boyutu` kuralı). Arka planda çağrılmalı (GB'lık ağaç).
-pub fn depolama_ozeti(install_root: &Path) -> DepolamaOzeti {
+/// Bağları (junction / symlink) İZLEMEZ (`install::kurulum_boyutu` kuralı). Arka planda çağrılmalı (GB'lık ağaç). `manifest_raw` varsa
+/// silinebilir miktar da hesaplanır (`silinebilir_bayt`).
+pub fn depolama_ozeti(install_root: &Path, manifest_raw: Option<&str>) -> DepolamaOzeti {
     DepolamaOzeti {
         uygulama: install::kurulum_boyutu(&install::runtime_dir(install_root)),
         modeller: install::kurulum_boyutu(&install::models_dir(install_root)),
         onbellek: install::kurulum_boyutu(&install::cache_dir(install_root)),
+        silinebilir: manifest_raw.and_then(|m| silinebilir_bayt(m, install_root)),
     }
+}
+
+/// İstem 110 R1 (DK): `onbellegi_temizle`in SİLECEĞİ bayt — KURU hesap (silmez, kilit ALMAZ). Aynı kurallar: kurulu paketlerin zip'leri
+/// (`saklama_adaylari`) + manifestten düşmüş ölü zip'ler (koruma listesi boşsa ölü yok — "bilmiyoruz"); `.part`, bekleyen güncelleme,
+/// listesi yazılmamış profil korunur. Bir dosya iki kez sayılmaz. Manifest okunamazsa `None`.
+pub fn silinebilir_bayt(manifest_raw: &str, install_root: &Path) -> Option<u64> {
+    let manifest = Manifest::parse(manifest_raw).ok()?;
+    let adaylar = saklama_adaylari(&manifest, install_root);
+    let cache = install::cache_dir(install_root);
+    let mut koru = flow::cihazin_guncel_paket_adlari(&manifest, install_root, &cache);
+    let mut toplam = adaylar.iter().fold(0u64, |t, a| t.saturating_add(a.boyut));
+    if !koru.is_empty() {
+        // temizlikte adaylar ÖNCE silinir → ölü taramasında görünmezler; kuru hesapta çift sayılmasın diye korunanlara eklenir
+        koru.extend(adaylar.iter().filter_map(|a| a.yol.file_name().map(|n| n.to_string_lossy().into_owned())));
+        toplam = toplam.saturating_add(crate::disk::olu_onbellek_boyutu(&cache, &koru));
+    }
+    Some(toplam)
 }
 
 #[allow(non_snake_case)]
@@ -240,12 +263,43 @@ mod tests {
     fn DK4_depolama_ozeti_uc_kok() {
         let d = tempfile::tempdir().unwrap();
         let r = d.path();
-        assert_eq!(depolama_ozeti(r), DepolamaOzeti { uygulama: 0, modeller: 0, onbellek: 0 });
+        assert_eq!(depolama_ozeti(r, None), DepolamaOzeti { uygulama: 0, modeller: 0, onbellek: 0, silinebilir: None });
         for (p, n) in [("runtime/PEMF_Backend/a.exe", 7usize), ("runtime/x", 3), ("ai_models/vet/m.onnx", 11), ("cache/vet.zip", 13)] {
             let y = r.join(p);
             fs::create_dir_all(y.parent().unwrap()).unwrap();
             fs::write(y, vec![0u8; n]).unwrap();
         }
-        assert_eq!(depolama_ozeti(r), DepolamaOzeti { uygulama: 10, modeller: 11, onbellek: 13 });
+        assert_eq!(depolama_ozeti(r, None), DepolamaOzeti { uygulama: 10, modeller: 11, onbellek: 13, silinebilir: None });
+        assert_eq!(depolama_ozeti(r, Some("bozuk")).silinebilir, None, "okunamayan manifestle silinebilir uyduruldu");
+    }
+
+    /// İstem 110 R1 (DK, tezgâh 09-12): "Depolama" satırı silinebilir miktarı söyler — temizliğin GERÇEKTEN sildiğiyle AYNI sayı
+    /// (kuru hesap ile `onbellegi_temizle` aynı kural; çift sayım yok; `.part` / bekleyen güncelleme sayılmaz).
+    #[test]
+    fn R241_DK_silinebilir_KURU_hesap_TEMIZLIGIN_sildigine_ESIT() {
+        let d = tempfile::tempdir().unwrap();
+        let r = d.path();
+        let raw = kurulu_cihaz(r);
+        let c = install::cache_dir(r);
+        fs::write(c.join("ESKI-surum.zip"), vec![0u8; 3]).unwrap(); // manifestten düşmüş ölü zip
+        fs::write(c.join(format!("vet.zip.{}.part", h('9'))), b"yarim").unwrap();
+        install::record_model_sha(r, "vet", &h('6')); // vet = bekleyen güncelleme → korunur
+        let once = install::kurulum_boyutu(&c);
+        let oz = depolama_ozeti(r, Some(&raw));
+        assert_eq!(oz.silinebilir, Some(10 + 20 + 40 + 50 + 3), "{oz:?}");
+        assert_eq!(install::kurulum_boyutu(&c), once, "kuru hesap dosya sildi");
+        assert_eq!(onbellegi_temizle(&raw, r).unwrap().silinen_bayt, oz.silinebilir.unwrap());
+        assert_eq!(silinebilir_bayt(&raw, r), Some(0), "temizlikten sonra silinebilir kaldı");
+        assert_eq!(silinebilir_bayt("bozuk", r), None);
+        // kurulu paketi olmayan cihaz: ölü zip kuralı (çekirdeğin koruma listesi) neyi siliyorsa kuru hesap da AYNISINI söyler
+        let d2 = tempfile::tempdir().unwrap();
+        let r2 = d2.path();
+        fs::create_dir_all(install::cache_dir(r2)).unwrap();
+        fs::write(install::cache_dir(r2).join("x.zip"), vec![0u8; 9]).unwrap();
+        fs::write(install::cache_dir(r2).join(format!("x.zip.{}.part", h('9'))), b"yarim").unwrap();
+        let raw2 = manifest((&h('1'), 10), (&h('2'), 20), (&h('3'), 30), [(&h('4'), 40), (&h('5'), 50)]);
+        let kuru = silinebilir_bayt(&raw2, r2).unwrap();
+        assert_eq!(onbellegi_temizle(&raw2, r2).unwrap().silinen_bayt, kuru, "kuru hesap temizlikten farklı");
+        assert!(install::cache_dir(r2).join(format!("x.zip.{}.part", h('9'))).is_file(), ".part sayıldı / silindi");
     }
 }

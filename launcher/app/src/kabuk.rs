@@ -628,10 +628,13 @@ async fn yedek_hedefi_durumu() -> serde_json::Value {
 }
 
 /// DK (istem 61) madde 4: "Depolama" satırı — uygulama / modeller / indirme önbelleği boyutu. GB'lık ağaç dolaşılır → ayrı iş
-/// parçacığı (senkron komut pencereyi dondurur). Görev çökerse `null` (arayüz satırı göstermez).
+/// parçacığı (senkron komut pencereyi dondurur). Görev çökerse `null` (arayüz satırı göstermez). İstem 110 R1: manifest verilirse
+/// silinebilir miktar da.
 #[tauri::command]
-async fn depolama_ozeti() -> serde_json::Value {
-    tauri::async_runtime::spawn_blocking(depolama_ozeti_blocking).await.unwrap_or(serde_json::Value::Null)
+async fn depolama_ozeti(manifest_raw: Option<String>) -> serde_json::Value {
+    tauri::async_runtime::spawn_blocking(move || depolama_ozeti_blocking(manifest_raw))
+        .await
+        .unwrap_or(serde_json::Value::Null)
 }
 
 /// DK madde 4: "Önbelleği temizle" — kurulum kilidiyle (kurulum / güncelleme sürerken reddeder), ayrı iş parçacığında.
@@ -1274,8 +1277,8 @@ fn yedek_hedefi_durumu_blocking() -> serde_json::Value {
     yedek_hedefi_durumu_ile(&install::default_install_root(&home_dir()))
 }
 
-fn depolama_ozeti_blocking() -> serde_json::Value {
-    depolama_ozeti_ile(&install::default_install_root(&home_dir()))
+fn depolama_ozeti_blocking(manifest_raw: Option<String>) -> serde_json::Value {
+    depolama_ozeti_ile(&install::default_install_root(&home_dir()), manifest_raw.as_deref())
 }
 
 fn onbellegi_temizle_blocking(manifest_raw: String) -> Result<serde_json::Value, String> {
