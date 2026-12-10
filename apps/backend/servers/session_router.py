@@ -349,7 +349,16 @@ def parametre_guncelle(payload: ParametreGuncellePayload):
     _hedef = [int(c) for c in (payload.coil_ids or seans_bobinleri)] or list(_api.STM_COIL_IDS)
     _stm_hedef = any(c in _api.STM_COIL_IDS for c in _hedef)
     _f_norm = normalize_frequency_hz if _stm_hedef else normalize_esp_frequency_hz
-    frekans = None if payload.frequency is None else float(_f_norm(payload.frequency))
+    # S-KT1d.5 (istem 110 R1 · Y425): tam 0 Hz = o bobin için STOP (A-05 · `sifir_hz_durdurma_mi`) — telde 1 Hz sürüş YOK, kayıt "0"
+    # yazar (eskiden protokol tabanıyla "1 Hz": uygulanmamış doz). Sıfır olmayan her değer protokol sınırından AYNEN geçer (Ö.4-Y9).
+    from controllers.hardware_controller import sifir_hz_durdurma_mi
+
+    if payload.frequency is None:
+        frekans = None
+    elif sifir_hz_durdurma_mi(payload.frequency):
+        frekans = 0.0
+    else:
+        frekans = float(_f_norm(payload.frequency))
     duty = None if payload.duty is None else float(duty_percent_to_ratio(payload.duty) * 100.0)
     faz = None if payload.phase is None else float(normalize_phase_deg(payload.phase))
 
