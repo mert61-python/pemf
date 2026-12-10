@@ -294,6 +294,10 @@
         "kimlikOnayGerekli": "Bu kalibrasyon başka bir kabine ait olabilir — bobin / kart değiştiyse yeniden kalibre edin. Aynı kabinse içe aktarmak için uyarıyı açıkça onaylayın.",
         "kimlikOnaylanacakYok": "Onaylanacak kabin kimliği uyuşmazlığı yok — kart bağlı değil ya da kalibrasyon bu karta ait.",
         "kimlikUyari": "Bu kalibrasyon başka bir kabine ait olabilir — bobin / kart değiştiyse yeniden kalibre edin.",
+        "neden": {
+          "aktarimBozuk": "dosya içeriği uygulamaya bozuk ulaştı",
+          "zipYapisiBozuk": "dosya yarım kalmış ya da zip yapısı bozuk"
+        },
         "onayYok": "İçe aktarma onaylanmadı — özeti okuyup içe aktarmayı onaylayın.",
         "suruyor": "Başka bir kabin kalibrasyonu içe aktarması sürüyor — bitmesini bekleyip yeniden deneyin.",
         "yedekAtlandi": "Yedekteki kabin kalibrasyonu yüklenmedi — bu bilgisayarda zaten bir kabin kalibrasyonu var. Gerekirse 'Kabin kalibrasyonu › İçe aktar' ile yükleyin.",

@@ -78,12 +78,21 @@ _degistir = os.replace
 
 
 class PaketHatasi(Exception):
-    """Paket reddi. `kod` → i18n `ai.kalibrasyon.paket.hata.<kod>` (eylem söyleyen metin); `neden` = ayrıntı (okuyucu hata kodu)."""
+    """Paket reddi. `kod` → i18n `ai.kalibrasyon.paket.hata.<kod>` (eylem söyleyen metin); `neden` = ayrıntı (okuyucu hata kodu);
+    `neden_anahtari` = ayrıntı KATALOGDAN (seçili dilde; ör. kırpık zip — istem 110 R1: tezgâh 09-12'de neden alanı "(—)" boştu)."""
 
-    def __init__(self, kod: str, neden: str = ""):
-        super().__init__(f"{kod}: {neden}" if neden else kod)
+    def __init__(self, kod: str, neden: str = "", neden_anahtari: str = ""):
+        super().__init__(f"{kod}: {neden or neden_anahtari}" if (neden or neden_anahtari) else kod)
         self.kod = kod
         self.neden = neden
+        self.neden_anahtari = neden_anahtari
+
+
+def _neden_metni(e: PaketHatasi) -> str:
+    """Ret iletisinin `{{neden}}` alanı: katalog nedeni (seçili dil) → ayrıntı → "—" (gerçekten ayrıntısız ret)."""
+    if e.neden_anahtari:
+        return ceviri.t(e.neden_anahtari)
+    return e.neden or "—"
 
 
 def _sd():
@@ -348,7 +357,7 @@ def paket_coz(ham: bytes) -> tuple[dict, dict[str, bytes]]:
         z = zipfile.ZipFile(io.BytesIO(ham))
         bilgiler = z.infolist()
     except (zipfile.BadZipFile, zipfile.LargeZipFile, OSError, ValueError, EOFError):
-        raise PaketHatasi("zipDegil") from None
+        raise PaketHatasi("zipDegil", neden_anahtari="ai.kalibrasyon.paket.neden.zipYapisiBozuk") from None
     if len(bilgiler) > AZAMI_GIRDI:
         raise PaketHatasi("girdiSayisi", str(len(bilgiler)))
     izinli = set(paket_uyeleri()) | {KUNYE_ADI}
@@ -563,7 +572,7 @@ def _veri_koku():
 def _hata(e: PaketHatasi, durum: int = 422) -> HTTPException:
     return HTTPException(
         status_code=durum,
-        detail={"kod": e.kod, "mesaj": ceviri.t(f"ai.kalibrasyon.paket.hata.{e.kod}", neden=e.neden or "—")},
+        detail={"kod": e.kod, "mesaj": ceviri.t(f"ai.kalibrasyon.paket.hata.{e.kod}", neden=_neden_metni(e))},
     )
 
 
@@ -572,7 +581,7 @@ def _paket_baytlari(b64: str) -> bytes:
     try:
         return base64.b64decode(b64, validate=True)
     except (binascii.Error, ValueError):
-        raise PaketHatasi("zipDegil") from None
+        raise PaketHatasi("zipDegil", neden_anahtari="ai.kalibrasyon.paket.neden.aktarimBozuk") from None
 
 
 class DisaAktarGirdisi(BaseModel):
@@ -774,6 +783,6 @@ def yedekten_yukle(veri_koku, bolum) -> dict:
         )
     except PaketHatasi as e:
         logger.warning("veri yedeğindeki kabin kalibrasyonu yüklenmedi: %s", e)
-        neden = ceviri.t(f"ai.kalibrasyon.paket.hata.{e.kod}", neden=e.neden or "—")
+        neden = ceviri.t(f"ai.kalibrasyon.paket.hata.{e.kod}", neden=_neden_metni(e))
         return {"durum": "gecersiz", "mesaj": ceviri.t("ai.kalibrasyon.paket.yedekGecersiz", neden=neden)}
     return {"durum": "yuklendi", "mesaj": ceviri.t("ai.kalibrasyon.paket.yedektenYuklendi")}

@@ -1073,3 +1073,35 @@ def test_yedekten_yukle_GECERSIZ_bolum_eylem_metni_ve_yok_kollari(tmp_path):
     s = pk.yedekten_yukle(tmp_path / "h", {"paketB64": b64})
     assert s["durum"] == "gecersiz" and "referans_butunluk" in s["mesaj"]
     assert not (tmp_path / "h" / "kabin_kalibrasyonu" / "duzlem_kalibrasyonu.json").exists()
+
+
+@pytest.mark.parametrize(
+    ("dil", "neden"),
+    [
+        ("tr", "dosya yarım kalmış ya da zip yapısı bozuk"),
+        ("en", "the file is incomplete or its zip structure is damaged"),
+    ],
+)
+def test_R241_KIRPIK_paket_reddi_NEDENI_soyler_bos_tire_YOK(uc, dil, neden):
+    """İstem 110 R1 (tezgâh 09-12 KI2 `KI2-BOZUK-kirpik.zip`): kırpık paketin reddinde neden alanı "(—)" BOŞ kalıyordu (zip okunamayınca
+    `PaketHatasi("zipDegil")` ayrıntısızdı). Artık neden katalogdan, seçili dilde; base64 bozuksa ayrı neden."""
+    c = uc["c"]
+    kaynak = uc["tmp"] / "kaynak"
+    _tam(kaynak)
+    ham = base64.b64decode(_paket_b64(kaynak))
+    kirpik = base64.b64encode(ham[: len(ham) // 2]).decode()
+    r = c.post("/api/ai/pro/kalibrasyon/paket/incele", json={"paketB64": kirpik}, headers={"X-PEMF-Dil": dil})
+    assert r.status_code == 422 and r.json()["detail"]["kod"] == "zipDegil", r.text
+    mesaj = r.json()["detail"]["mesaj"]
+    assert f"({neden})" in mesaj and "(—)" not in mesaj, mesaj
+    r = c.post(
+        "/api/ai/pro/kalibrasyon/paket/incele", json={"paketB64": "!!bu base64 degil!!"}, headers={"X-PEMF-Dil": dil}
+    )
+    assert r.status_code == 422 and "(—)" not in r.json()["detail"]["mesaj"], r.text
+
+
+def test_R241_KARSIT_ayrintili_ret_nedeni_AYNEN_ve_neden_yoksa_tire(tmp_path):
+    pk = _pk()
+    e = pk.PaketHatasi("yol", "../x.json")
+    assert pk._neden_metni(e) == "../x.json"
+    assert pk._neden_metni(pk.PaketHatasi("boyut")) == "—"
