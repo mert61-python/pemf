@@ -517,10 +517,16 @@ _PLAKA_EK_ALANLARI = {
 
 
 def plaka_engel_plani(meta) -> dict | None:
-    """OTB T-6 / T-12: son lokalizasyonun plaka engeli → `odak_engel_metni` girdisi ({"engel", "engel_ek"}); engel yoksa None."""
+    """OTB T-6 / T-12: son lokalizasyonun plaka engeli → `odak_engel_metni` girdisi ({"engel", "engel_ek"}); engel yoksa None.
+    KA KP1 (istem 112): hattın `plate_geometry` hatası (dış dörtgen 24'lük plaka ölçüsünde değil) mevcut `plakaUyumsuz` engelidir;
+    metni ölçüleri söyler (`ai.pemf.canliUyari.plakaGeometri`)."""
     kod = str((meta or {}).get("plaka_dogrulanmadi") or "")
     if kod not in _PLAKA_EK_ALANLARI:
-        return None
+        if str((meta or {}).get("hata") or "") != "plate_geometry":
+            return None
+        geo = dict((meta or {}).get("plaka_geometri") or {})
+        olcu = {a: ("?" if geo.get(f"{a}_mm") is None else str(round(float(geo[f"{a}_mm"])))) for a in ("uzun", "kisa")}
+        return {"engel": "plakaUyumsuz", "engel_ek": olcu, "geometri": True}
     ek = dict((meta or {}).get("plaka_ayrinti") or {})
     return {"engel": kod, "engel_ek": {a: ("?" if ek.get(a) is None else ek[a]) for a in _PLAKA_EK_ALANLARI[kod]}}
 
@@ -531,6 +537,8 @@ def odak_engel_metni(plan: dict, dil: str | None = None) -> str:
         k: (ceviri.sayi_metni(v, 2, dil=dil) if isinstance(v, float) else v)
         for k, v in (plan.get("engel_ek") or {}).items()
     }
+    if plan.get("geometri"):
+        return ceviri.t("ai.pemf.canliUyari.plakaGeometri", dil=dil, **ek)  # KA KP1: ölçüyü söyleyen metin
     return ceviri.t(f"ai.pro.odak.engel.{plan.get('engel')}", dil=dil, **ek)
 
 
@@ -725,9 +733,28 @@ def duzlem_surus_engeli(saglayici) -> str | None:
     return None
 
 
-def kapi_metni(kod: str) -> str | None:
+def kalite_metni(karar: str) -> str:
+    """KA KP2 (istem 112): görüntü kalitesi kapısının kararı (`goruntu_kalitesi.karar`: karanlik / parlak / bulanik) → istek / cihaz
+    dilinde NEDEN + EYLEM metni."""
+    if karar == "karanlik":
+        return ceviri.t("ai.kalite.karanlik")
+    if karar == "parlak":
+        return ceviri.t("ai.kalite.parlak")
+    return ceviri.t("ai.kalite.bulanik")
+
+
+def kapi_metni(kod: str, olcum=None) -> str | None:
     """KD: PEMF kapısının FİZİKSEL (kalibrasyon) nedeni → istek / cihaz dilinde EYLEM metni. ai_hub metni Türkçe TABANDIR (ai_hub
-    backend'i içe aktarmaz); arayüze giden metin buradan. Bilinmeyen kod → None (hocanın metni olduğu gibi kalır)."""
+    backend'i içe aktarmaz); arayüze giden metin buradan. Bilinmeyen kod → None (hocanın metni olduğu gibi kalır). `olcum`: hattın
+    kalibrasyon ölçümü (`result.kalibrasyon["olcum"]`) — KA KP6 kuyu aralığı sapmasını söyler."""
+    if kod == "kuyu_araligi_sapti":
+        ka = olcum.get("kuyu_araligi") if isinstance(olcum, dict) else None
+        sapma = (
+            "?"
+            if not isinstance(ka, dict) or ka.get("sapma") is None
+            else ceviri.sayi_metni(100.0 * float(ka["sapma"]), 1)
+        )
+        return ceviri.t("ai.pemf.kapi.kuyuAraligiSapti", sapma=sapma)
     if kod == "kalibrasyon_yok":
         from servers import kabin_isaret_konumu
 
@@ -769,15 +796,16 @@ def kalibrasyon_eski_metni(payload) -> str | None:
     return None
 
 
-def kapi_cevir(kapi):
-    """PEMF kapısı sözlüğünün FİZİKSEL kod mesajlarını (ve ilk eylemi) dile çevir; diğerleri AYNEN (hocanın metni)."""
+def kapi_cevir(kapi, olcum=None):
+    """PEMF kapısı sözlüğünün FİZİKSEL kod mesajlarını (ve ilk eylemi) dile çevir; diğerleri AYNEN (hocanın metni). `olcum`: hattın
+    kalibrasyon ölçümü (KA KP6 kuyu aralığı sapması metne girer)."""
     if not isinstance(kapi, dict):
         return kapi
     mesajlar = []
     for m in kapi.get("mesajlar") or []:
         m = dict(m) if isinstance(m, dict) else m
         if isinstance(m, dict):
-            metin = kapi_metni(str(m.get("kod") or ""))
+            metin = kapi_metni(str(m.get("kod") or ""), olcum)
             if metin:
                 m["metin"] = metin
         mesajlar.append(m)
@@ -1197,6 +1225,10 @@ class _EmCvSaglayici:
             "frame_h": _kare_h,
             "targets": [_hedef_tel(a, _kare_w, _kare_h) for a in adaylar],
             "hata": hata,
+            # KA KP1: geometri reddinin ölçüsü (uzun / kısa mm) — panel metni ölçüyü söyler (`plaka_engel_plani`)
+            "plaka_geometri": (getattr(result, "plate", None) or {}).get("geometri")
+            if hata == "plate_geometry"
+            else None,
             # ODAK (istem 45): bütün adaylar kabin konumuyla — petride 24 kuyu (TÜM PETRİ hedefi / KUYUCUK çevresi + onay haritası).
             "odak_adaylar": [
                 {
@@ -1220,7 +1252,10 @@ class _EmCvSaglayici:
 
         fiziksel_hata = not basarili and any(k in pemf_kapisi.FIZIKSEL for k in pemf_kapisi.uyari_kodlari([hata]))
         if basarili or fiziksel_hata:
-            kapi = kapi_cevir(pemf_kapisi.degerlendir(result, model=self.kapi_modeli, kosulsuz=self.kosulsuz))
+            kapi = kapi_cevir(
+                pemf_kapisi.degerlendir(result, model=self.kapi_modeli, kosulsuz=self.kosulsuz),
+                (getattr(result, "kalibrasyon", None) or {}).get("olcum"),
+            )
             meta["pemf_kapisi"] = kapi
             if not kapi["surulebilir"]:
                 air.logger.warning("%s karesi tüketim kapısında REDDEDİLDİ: %s", self.ad, kapi["nedenler"])

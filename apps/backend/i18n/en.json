@@ -246,12 +246,14 @@
       "isaret": {
         "mesgul": "The cabin markers are being checked right now — try again in a few seconds.",
         "neden": {
+          "aday": "The camera position seems to have changed — confirming with a second measurement.",
           "artikYuksek": "The visible markers do not match the cabin definition — the camera may have come loose or this is a different cabin; seat the camera back in place and try again.",
           "cozumYok": "The camera position could not be found — check that the camera is mounted on the cabin's top cover, facing down.",
           "icParametreYok": "The camera intrinsics file could not be read — reinstall or update the application.",
           "isaretAz": "Most cabin markers are covered — remove objects lying over the rings and the floor clips and try again.",
           "isaretYok": "The cabin markers are not visible — check that nothing blocks the camera and that the cabin light is on (the two green rings and the black clips on the floor frame must be visible).",
-          "tanimYok": "The cabin definition could not be read — reinstall or update the application."
+          "tanimYok": "The cabin definition could not be read — reinstall or update the application.",
+          "yetersiz": "Not enough markers were visible (the plate / sample may be covering them) — the last valid position is used."
         }
       },
       "kareYok": "The calibration frame was not found or has expired — take a new frame.",
@@ -306,10 +308,16 @@
         "yok": "There is no cabin calibration to export — this computer has no calibration files. Export it from the computer where the calibration was done."
       },
       "plakaBulunamadi": "No 24-well plate was found in the frame — place the plate with filled wells flat inside the ring, fully visible (not in the blind zone at the front glass), and take a new frame.",
+      "plakaGeometri": "The detected plate outline is {{uzun}} × {{kisa}} mm — a 24-well plate is 128 × 85 mm; the image separated the plate incorrectly (light / reflection). Reduce the light or move the plate and press 'Retake'.",
       "reddedildi": "The calibration was not saved — see the reasons below; correct them and calculate again.",
       "sahneYenilemeBuyuk": "The camera has moved too much (the fixed scene shifted {{px}} px; the continue-without-calibrating limit is {{esik}} px ≈ 2 cm) — calibrate the cabin again.",
       "seansSuruyor": "The cabin calibration cannot be changed while an AI Pro session is running — stop the session first.",
       "tabanGecersiz": "Invalid distance — the lens → sample base distance must be at most {{lens}} cm (cabin floor) and small enough to raise the base by at most {{azami}} cm."
+    },
+    "kalite": {
+      "bulanik": "The image is blurred — the camera may be focusing; wait a few seconds, and reconnect the camera if it persists.",
+      "karanlik": "The image is too dark — turn on the cabin light; measuring resumes when there is light.",
+      "parlak": "The image is too bright (overexposed / reflection) — dim the room light or move the plate away from the reflection."
     },
     "kimlik": {
       "degerlendirme": "Select an operator — to review, first choose which veterinarian you are from the top bar.",
@@ -369,6 +377,7 @@
         "layoutMismatch": "The tumor layout does not match the reference — place the correct phantom in the cabin.",
         "obliqueView": "The plate does not appear square to the camera — place the plate flat on the tray.",
         "plakaDogrulanmadi": "Plate not verified: the visible wells do not fit the 24-well plate layout (no targets are shown in an empty cabin or with a tilted plate). Place the plate flat in the centre of the cabin and make sure all wells are visible to the camera.",
+        "plakaGeometri": "Plate not verified: detected outline {{uzun}} × {{kisa}} mm (expected 128 × 85 mm) — no target is shown. Reduce light / reflection and place the plate flat on the glass floor.",
         "plateCropped": "Part of the plate is outside the image — move the plate to the middle of the cabin camera's view."
       },
       "gecerlilikHesaplanamadi": "PEMF validity could not be calculated — the result must not be used; repeat the analysis.",
@@ -380,12 +389,13 @@
         "kalibrasyonEski": "Outdated calibration: work continued without calibrating after the camera moved — positions may be off by ~1–2 cm; run Verify or calibrate again.",
         "kalibrasyonYok": "The cabin position is not ready — the cabin markers were not found. Empty the cabin, turn on the cabin light and press 'Check markers' in the Cabin calibration section.",
         "kameraFarkli": "The camera or resolution differs from the calibration — select the cabin camera used for the calibration or calibrate again.",
-        "kameraOynamis": "The camera may have moved or the floor height setting is wrong — while the cabin markers are visible the position is renewed automatically within a few seconds; if not, press 'Check markers' in the Cabin calibration section.",
+        "kameraOynamis": "The camera may have moved — while the cabin markers are visible the position is renewed automatically within a few seconds; if not, press 'Check markers' in the Cabin calibration section.",
         "korBolgeArka": "The sample is in the blind zone at the back glass (partly visible) — move it forward, inside the ring.",
         "korBolgeOn": "The sample is in the blind zone at the front glass (partly visible) — move it back, inside the ring.",
-        "korBolgeOnSerit": "The camera does not see the first ~{{cm}} cm from the front glass.",
+        "korBolgeOnSerit": "The camera does not see the first ~{{cm}} cm from the front profile lip.",
         "korBolgeSag": "The sample is in the blind zone at the right glass (partly visible) — move it left, inside the ring.",
-        "korBolgeSol": "The sample is in the blind zone at the left glass (partly visible) — move it right, inside the ring."
+        "korBolgeSol": "The sample is in the blind zone at the left glass (partly visible) — move it right, inside the ring.",
+        "kuyuAraligiSapti": "The well spacing differs from the expected value ({{sapma}}%) — the plate may be tilted or the sample floor setting may be wrong. Place the plate flat on the glass floor; if you use a riser, enter its height under Cabin calibration › Sample settings."
       }
     },
     "pro": {
@@ -432,7 +442,7 @@
         "hedefSecilemedi": "{{hedef_adi}} could not be selected — move the target to the middle of the tray, increase the cabin light and make sure there is no glare on the marker.",
         "kabinDisi": "The position of {{ad}} was measured OUTSIDE the cabin — changing the angle will not fix this: check that the cabin marker (the square code on the back wall) is in frame, flat and free of glare; if it persists, have the cabin configuration checked by technical support.",
         "konumOlculemedi": "The position could not be measured: the cabin marker (the square code on the back wall) is not visible in frame. Adjust the camera so that the marker and the target stay in the SAME frame.",
-        "korBolge": "The camera does not see the first ~{{cm}} cm from the front glass — the sample may have been placed there; move it inside the rings.",
+        "korBolge": "The camera does not see the first ~{{cm}} cm from the front profile lip — the sample may have been placed there; move it inside the rings.",
         "petriYok": "The well plate is not visible in frame — place the plate flat on the tray, bring the camera directly overhead so the plate is fully in frame, and make sure the cabin marker stays visible."
       },
       "mesaj": {
@@ -952,6 +962,7 @@
       "serbest": "free",
       "sure": "Duration",
       "sureSn": "Duration (s)",
+      "surusAmaci": "Drive goal",
       "tahminMt": "Model estimate (mT)",
       "tedaviModu": "Session Mode",
       "tedaviSeanslari": "SESSIONS",
@@ -981,6 +992,7 @@
       "plaka_dogrulanamadi": "plate not verified",
       "plaka_kaydi": "plate moved"
     },
+    "durdurmaZinciri": "{{neden}} → {{kapanis}}",
     "durum": {
       "aborted_due_to_power": "Power Outage",
       "aborted_duration_unknown": "Duration Unknown",
@@ -1040,6 +1052,9 @@
       "odemAzaltma": "Edema Reduction",
       "sinirRejenerasyonu": "Nerve Regeneration"
     },
+    "kapanisNedeni": {
+      "operator": "stopped by the operator"
+    },
     "kimlik": {
       "guncelleEki": " If your app does not offer veterinarian selection, update it.",
       "notKaydet": "Select an operator — to save the session note, choose which veterinarian you are; your note is still on screen."
@@ -1055,6 +1070,10 @@
     },
     "sonuc": {
       "baslatilmadi": "the session was NOT STARTED"
+    },
+    "surusAmaci": {
+      "en_yuksek": "Highest field at target",
+      "odakli": "Focused"
     },
     "uyari": {
       "espErisilemez": "No system connection — the ESP coils {{esp_coils}} may NOT be active (the STM coils are running).",

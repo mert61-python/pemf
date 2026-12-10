@@ -83,14 +83,15 @@ def _tablo(r) -> list[list[str]]:
 def test_KRITIK_seans_csv_DUTY_sutunu_SONDA_eski_11_sutun_AYNI(o):
     t = _tablo(o.c.get("/api/history/export_csv"))
     assert t[0][:11] == ESKI_TR, f"eski sütunların sırası / başlığı değişti (eski okuyucu kırılır): {t[0]}"
-    assert t[0][11:] == ["Duty(%)"], t[0]
+    # KA KP13 (istem 112): "Sürüş amacı" Duty'nin ARDINA eklendi — eski 11 sütun + Duty(%) yeri AYNEN
+    assert t[0][11:] == ["Duty(%)", "Sürüş amacı"], t[0]
     satir = {r[0]: r for r in t[1:]}
     assert satir["5"][6] == "" and satir["5"][11] == "50.0", (
         f"reçetesiz elle seansta duty mT sütununda / eksik: {satir['5']}"
     )
     assert satir["6"][6] == "2.5" and satir["6"][11] == "25.0/50.0", satir["6"]
     assert satir["7"][11] == "", "koşusuz seansa duty uyduruldu"
-    assert all(len(r) == 12 for r in t), "satır / başlık sütun sayısı tutmuyor"
+    assert all(len(r) == 13 for r in t), "satır / başlık sütun sayısı tutmuyor"
 
 
 def test_KRITIK_EN_baslik_eski_11_sutun_AYNI_ve_Duty_sonda(o):

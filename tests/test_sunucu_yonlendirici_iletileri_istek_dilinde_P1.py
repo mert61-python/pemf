@@ -161,6 +161,7 @@ def test_CSV_basliklari_istek_dilinde_TR_bayt_bayt_ayni(istemci, dolu_db):
         "Durum",
         "Notlar",
         "Duty(%)",  # T-d (Tezgâh-2 #9): SONA eklendi — ilk 11 sütun bayt bayt aynı
+        "Sürüş amacı",  # KA KP13 (istem 112): Duty'nin ardına — önceki 12 sütun aynen
     ]
     en = istemci.get("/api/history/export_csv", headers={"X-PEMF-Dil": "en"})
     assert en.status_code == 200, en.text
@@ -178,6 +179,7 @@ def test_CSV_basliklari_istek_dilinde_TR_bayt_bayt_ayni(istemci, dolu_db):
         "Status",
         "Notes",
         "Duty(%)",  # T-d
+        "Drive goal",  # KA KP13
     ]
     # VERİ: satır sayısı ve kimlik / hasta adı değerleri dilden bağımsız
     assert len(satirlar_en) == len(satirlar)

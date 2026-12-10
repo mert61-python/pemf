@@ -3641,6 +3641,13 @@
    "tur": "bobin",
    "kaynak": "apps/backend/servers/ai_pro_hedef.py",
    "aciklama": "KK1 (istem 65): kalibrasyon başka bir kabine (karta) ait, onay yok → bobin SÜRÜLMEDİ — neden + eylem"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ai.pro.kamera.koptu",
+   "tur": "bobin",
+   "kaynak": "apps/ui/src/components/domain/AiProPanel.tsx",
+   "aciklama": "KA KP4: kabin kamerası koptu — bobinler durduruldu (bobin uyarısı; yumuşatılmaz)"
   }
  ],
  "bekleyen": [

@@ -205,7 +205,7 @@ def _sonlu(*d) -> bool:
 
 
 def _cm_olcu(ext, p_mm) -> list[float]:
-    """Kabin mm (X, Y, Z) → sahibin ölçü dili (sol cama, ön cama, taban camına; cm)."""
+    """Kabin mm (X, Y, Z) → sahibin ölçü dili (sol / ön alüminyum profilin iç çıkıntısına, taban camına; cm — KO2 / KI2 çerçevesi, Y472 (1))."""
     return [
         round(float(ext[0]) / 2.0 - float(p_mm[0]) / 10.0, 2),
         round(float(p_mm[2]) / 10.0 + float(ext[2]) / 2.0, 2),
@@ -213,21 +213,30 @@ def _cm_olcu(ext, p_mm) -> list[float]:
     ]
 
 
-def _plaka_bul(und, sd):
-    """DÜZELTİLMİŞ karede 24'lük plaka ızgarası → `sd.konum_hazirla` sözlüğü ya da None (+ ham neden, yalnız günlük)."""
+def _plaka_bul(und, sd, harita=None, geometri: bool = False):
+    """DÜZELTİLMİŞ karede 24'lük plaka ızgarası → (`sd.konum_hazirla` sözlüğü ya da None, ham neden (yalnız günlük), geometri ölçümü).
+    KA KP1 (istem 112): `geometri` açıkken dış dörtgen `sd.plaka_geometrisi` kapısından geçmezse konum YOK, neden `geometri:<neden>`,
+    ölçüm (uzun / kısa mm) döner — yanlış dörtgen ekrana ve hesaba GİRMEZ. `harita` None (elle kalibrasyon akışı) → yalnız skor."""
     from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
 
     try:
         g = plate_grid.detect_plate_wells(und, 24, yolo=None)
     except Exception as e:  # ızgara kendi hatasını `error`a yazar; beklenmeyen istisna günlüğe (KP-4 B3 testi)
         logger.warning("kalibrasyon: plaka ızgarası istisnası", exc_info=True)
-        return None, type(e).__name__
+        return None, type(e).__name__, None
     if not g.success or not g.wells_plate_mm:
-        return None, str(g.error or "bulunamadi")
+        return None, str(g.error or "bulunamadi"), None
     H = g.H_ransac if getattr(g, "H_ransac", None) is not None else g.H_img_from_plate
     if H is None:
-        return None, "homografi_yok"
-    return sd.konum_hazirla(H, g.wells_plate_mm, sd.PLAKA_DIS_MM[24]), None
+        return None, "homografi_yok", None
+    konum = sd.konum_hazirla(H, g.wells_plate_mm, sd.PLAKA_DIS_MM[24])
+    if not geometri:
+        return konum, None, None
+    y_mm = harita.duzlem_y_mm if harita is not None else 0.0
+    geo = sd.plaka_geometrisi(harita, konum["kose_px"], y_mm, skor=g.fit_score)
+    if not geo["gecti"]:
+        return None, f"geometri:{geo['neden']}", geo
+    return konum, None, geo
 
 
 def _isaretle(und, konum, genislik: int):
@@ -291,23 +300,25 @@ def _kamera_karesi(adet: int):
     return bgrler, kare
 
 
-def _kare_isle(bgrler, intr, sd):
-    """Kareleri düzelt, her birinde ızgarayı bul, AYNI kuyu sayısıyla bulunanların kuyu / köşe piksellerini ORTALA.
-    @return (ilk düzeltilmiş kare, ortalanmış konum | None, ham neden | None, kullanılan kare sayısı)."""
+def _kare_isle(bgrler, intr, sd, harita=None, geometri: bool = False):
+    """Kareleri düzelt, her birinde ızgarayı bul, AYNI kuyu sayısıyla bulunanların kuyu / köşe piksellerini ORTALA. KA KP1: `geometri`
+    açıkken yalnız geometri kapısından GEÇEN kareler ortalanır; hiçbiri geçmezse ilk geometri ölçümü döner.
+    @return (ilk düzeltilmiş kare, ortalanmış konum | None, ham neden | None, kullanılan kare sayısı, ilk geometri reddi | None)."""
     import numpy as np
 
     from ai_hub.cv_ortak.coord_transform import undistort_image
 
     unds = [undistort_image(b, intr) for b in bgrler]
-    bulunan, neden = [], None
+    bulunan, neden, red = [], None, None
     for u in unds:
-        k, n = _plaka_bul(u, sd)
+        k, n, geo = _plaka_bul(u, sd, harita, geometri)
         if k is not None:
             bulunan.append(k)
         else:
             neden = neden or n
+            red = red or geo
     if not bulunan:
-        return unds[0], None, neden, 0
+        return unds[0], None, neden, 0, red
     n0 = len(bulunan[0]["kuyu_px"])
     ayni = [
         k for k in bulunan if len(k["kuyu_px"]) == n0 and np.allclose(k["kuyu_plaka_mm"], bulunan[0]["kuyu_plaka_mm"])
@@ -315,7 +326,7 @@ def _kare_isle(bgrler, intr, sd):
     konum = dict(ayni[0])
     konum["kuyu_px"] = np.mean([k["kuyu_px"] for k in ayni], axis=0)
     konum["kose_px"] = np.mean([k["kose_px"] for k in ayni], axis=0)
-    return unds[0], konum, None, len(ayni)
+    return unds[0], konum, None, len(ayni), None
 
 
 def _kucuk_referans(und, konum, sd):
@@ -467,7 +478,8 @@ def _kabin_ozeti(kok) -> dict:
 
 
 def _isaret_ozeti(kal) -> dict:
-    """KI1: kabin işaretlerinin son denetimi (bellekte) ya da yoksa dosyadaki işaret pozunun özeti → ekran sözleşmesi (camelCase)."""
+    """KI1: kabin işaretlerinin son denetimi (bellekte) ya da yoksa dosyadaki işaret pozunun özeti → ekran sözleşmesi (camelCase).
+    KA KP11 (istem 112): son denetimin görüntü kalitesi kararı (`kalite` — KP2) de taşınır; arayüz son denetim geçersizken sarı uyarı verir."""
     from servers import kabin_isaret_konumu as kik
 
     son = kik.son_durum()
@@ -476,7 +488,18 @@ def _isaret_ozeti(kal) -> dict:
     if son:
         oz = {
             a: son.get(a)
-            for a in ("gecerli", "neden", "eylem", "gorunen", "toplam", "rmsPx", "zaman", "kameraOynadi", "farkMm")
+            for a in (
+                "gecerli",
+                "neden",
+                "eylem",
+                "gorunen",
+                "toplam",
+                "rmsPx",
+                "zaman",
+                "kameraOynadi",
+                "farkMm",
+                "kalite",
+            )
         }
     elif dosya:
         oz = {
@@ -489,6 +512,7 @@ def _isaret_ozeti(kal) -> dict:
             "zaman": (kal or {}).get("tarih"),
             "kameraOynadi": False,
             "farkMm": None,
+            "kalite": None,
         }
     else:
         oz = {
@@ -501,6 +525,7 @@ def _isaret_ozeti(kal) -> dict:
             "zaman": None,
             "kameraOynadi": False,
             "farkMm": None,
+            "kalite": None,
         }
     oz["sonOynama"] = oyn[-1] if oyn else None
     return oz
@@ -604,7 +629,23 @@ def kalibrasyon_karesi(_g: BosGovde):
     bgrler, kare = _kamera_karesi(KARE_ADEDI)
     h, w = bgrler[0].shape[:2]
     intr, _yol = _ic_parametre(w, h)
-    und, konum, neden, n = _kare_isle(bgrler, intr, sd)
+    # KA KP5: Doğrula her basışta O ANKİ işaret pozuyla hesaplar — ızgaradan ÖNCE aynı karelerle işaret pozu tazelenir (KP3 kurallarıyla)
+    from servers import kabin_isaret_konumu
+
+    isaret = kabin_isaret_konumu.guncelle(
+        bgrler, {"indeks": kare.get("indeks"), "kimlik": kare.get("kimlik")}, kaynak="dogrula"
+    )
+    # KA KP2: çok karanlık / parlak / bulanık kare ızgaraya GİRMEZ; hiçbiri geçmezse ızgara ARANMAZ (neden + eylem söylenir)
+    from ai_hub.cv_ortak import goruntu_kalitesi
+    from ai_hub.cv_ortak.coord_transform import undistort_image
+
+    kaliteler = [goruntu_kalitesi.kare_karari(b) for b in bgrler]
+    gecen = [b for b, k in zip(bgrler, kaliteler) if k is None]
+    kalite = None if gecen else kaliteler[0]
+    if gecen:
+        und, konum, neden, n, red = _kare_isle(gecen, intr, sd, _gecerli_harita(sd, kare, w, h), geometri=True)
+    else:
+        und, konum, neden, n, red = undistort_image(bgrler[0], intr), None, f"kalite:{kalite}", 0, None
     if neden:
         logger.info("kalibrasyon karesi: plaka bulunamadı (%s)", neden)
     ref, ref_maske = _kucuk_referans(und, konum, sd)
@@ -630,13 +671,46 @@ def kalibrasyon_karesi(_g: BosGovde):
         "genislik": int(w),
         "yukseklik": int(h),
         "image_base64": gosterim,
+        "isaret": {k: v for k, v in isaret.items() if not str(k).startswith("_")},
         "plaka": {
             "bulundu": konum is not None,
             "kuyuSayisi": 0 if konum is None else len(konum["kuyu_px"]),
             "kareSayisi": n,
             "kosePx": kose_gosterim,
-            "metin": None if konum is not None else ceviri.t("ai.kalibrasyon.plakaBulunamadi"),
+            **_plaka_red_alanlari(konum, red, kalite),
         },
+    }
+
+
+def _gecerli_harita(sd, kare: dict, w: int, h: int):
+    """KA KP1: kayıtlı kalibrasyon geçerli ve AYNI kamera / boyutsa düzlem haritası (geometri kapısı plakayı mm'de ölçer); yoksa None
+    (elle kalibrasyon akışı — yalnız ızgara skoru denetlenir)."""
+    kal, _hata = sd.yukle(_veri_koku())
+    if kal is None or (w, h) != (kal["kamera"]["genislik"], kal["kamera"]["yukseklik"]):
+        return None
+    if sd.kimlik_ayni(kare.get("kimlik"), kal["kamera"].get("kimlik")) is False:
+        return None
+    return sd.DuzlemHaritasi(kal)
+
+
+def _plaka_red_alanlari(konum, red, kalite=None) -> dict:
+    """KA KP1: plaka yanıtının neden / ölçü / metin alanları. Geometri reddinde ölçü (mm) ve eylem; ölçü yoksa (kalibrasyonsuz skor
+    reddi) "bulunamadı" eylemi. KA KP2: kalite kapısı kestiyse `kalite:<karar>` + kalite eylemi."""
+    if konum is not None:
+        return {"neden": None, "olcu": None, "metin": None}
+    if kalite:
+        from servers import ai_pro_hedef
+
+        return {"neden": f"kalite:{kalite}", "olcu": None, "metin": ai_pro_hedef.kalite_metni(kalite)}
+    if red is None:
+        return {"neden": None, "olcu": None, "metin": ceviri.t("ai.kalibrasyon.plakaBulunamadi")}
+    if red.get("uzun_mm") is None:
+        return {"neden": "geometri", "olcu": None, "metin": ceviri.t("ai.kalibrasyon.plakaBulunamadi")}
+    uzun, kisa = round(float(red["uzun_mm"])), round(float(red["kisa_mm"]))
+    return {
+        "neden": "geometri",
+        "olcu": {"uzunMm": uzun, "kisaMm": kisa},
+        "metin": ceviri.t("ai.kalibrasyon.plakaGeometri", uzun=str(uzun), kisa=str(kisa)),
     }
 
 
@@ -878,7 +952,7 @@ def kalibrasyon_sahne_yenile(_g: BosGovde):
     ) is False:
         raise HTTPException(status_code=409, detail=ceviri.t("ai.pemf.kapi.kameraFarkli"))
     intr, _yol = _ic_parametre(w, h)
-    und, konum, _neden, _n = _kare_isle(bgrler, intr, sd)
+    und, konum, _neden, _n, _red = _kare_isle(bgrler, intr, sd)
     ref, ref_maske = _kucuk_referans(und, konum, sd)
     eski_ref = kal.get("_referans_gri")
     s = {"olculdu": False, "neden": "referans_yok"}

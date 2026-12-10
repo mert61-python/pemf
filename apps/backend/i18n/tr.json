@@ -246,12 +246,14 @@
       "isaret": {
         "mesgul": "Kabin işaretleri şu an denetleniyor — birkaç saniye sonra yeniden deneyin.",
         "neden": {
+          "aday": "Kamera konumu değişmiş görünüyor — ikinci ölçümle doğrulanıyor.",
           "artikYuksek": "Görünen işaretler kabin tanımıyla uyuşmuyor — kamera yerinden çıkmış ya da kabin farklı olabilir; kamerayı yerine oturtup yeniden deneyin.",
           "cozumYok": "Kamera konumu bulunamadı — kameranın kabinin üst kapağında, aşağı bakacak şekilde takılı olduğunu kontrol edin.",
           "icParametreYok": "Kamera iç parametre dosyası okunamadı — uygulamayı yeniden kurun ya da güncelleyin.",
           "isaretAz": "Kabin işaretlerinin çoğu kapalı — halkaların ve taban klipslerinin üstündeki nesneleri kaldırıp yeniden deneyin.",
           "isaretYok": "Kabin işaretleri görünmüyor — kameranın önünü ve kabin ışığını kontrol edin (iki yeşil halka ve taban çerçevesindeki siyah klipsler görünmeli).",
-          "tanimYok": "Kabin tanımı okunamadı — uygulamayı yeniden kurun ya da güncelleyin."
+          "tanimYok": "Kabin tanımı okunamadı — uygulamayı yeniden kurun ya da güncelleyin.",
+          "yetersiz": "Yeterli işaret görülmedi (plaka / numune işaretleri örtüyor olabilir) — son geçerli konum kullanılıyor."
         }
       },
       "kareYok": "Kalibrasyon karesi bulunamadı ya da süresi doldu — yeni kare alın.",
@@ -306,10 +308,16 @@
         "yok": "Dışa aktarılacak kabin kalibrasyonu yok — bu bilgisayarda kalibrasyon dosyası bulunmuyor. Kalibrasyonu yapılmış bilgisayardan dışa aktarın."
       },
       "plakaBulunamadi": "Karede 24'lük plaka bulunamadı — kuyuları dolu plakayı halkanın içine düz koyun, tamamı görünsün (ön camın dibindeki kör bölgeye değil) ve yeniden kare alın.",
+      "plakaGeometri": "Bulunan plaka dörtgeni {{uzun}} × {{kisa}} mm — 24'lük plaka 128 × 85 mm olmalı; görüntü plakayı yanlış ayırdı (ışık / yansıma). Işığı azaltın ya da plakayı kaydırıp 'Yeniden çek'e basın.",
       "reddedildi": "Kalibrasyon kaydedilmedi — nedenleri aşağıda; düzeltip yeniden hesaplayın.",
       "sahneYenilemeBuyuk": "Kamera fazla oynamış (sabit sahne {{px}} px kaymış, kalibre etmeden devam sınırı {{esik}} px ≈ 2 cm) — kabin kalibrasyonunu yeniden yapın.",
       "seansSuruyor": "AI Pro seansı sürerken kabin kalibrasyonu değiştirilemez — önce seansı durdurun.",
       "tabanGecersiz": "Uzaklık geçersiz — lens → numune tabanı uzaklığı en çok {{lens}} cm (kabin tabanı) ve tabanı en çok {{azami}} cm yükseltecek kadar küçük olmalı."
+    },
+    "kalite": {
+      "bulanik": "Görüntü bulanık — kamera odaklanıyor olabilir; birkaç saniye bekleyin, sürerse kamerayı yeniden takın.",
+      "karanlik": "Görüntü çok karanlık — kabin ışığını açın; ölçüm ışık gelince sürer.",
+      "parlak": "Görüntü çok parlak (patlama / yansıma) — oda ışığını azaltın ya da plakayı yansımadan uzaklaştırın."
     },
     "kimlik": {
       "degerlendirme": "Operatör seçin — değerlendirme için önce üst bardan hangi hekim olduğunuzu seçin.",
@@ -369,6 +377,7 @@
         "layoutMismatch": "Tümör yerleşimi referansla uyuşmuyor — doğru fantomu kabine koyun.",
         "obliqueView": "Plaka kameraya dik görünmüyor — plakayı tepsiye düz yerleştirin.",
         "plakaDogrulanmadi": "Plaka doğrulanmadı: görülen kuyular 24'lük plaka düzenine oturmadı (boş kabinde ya da plaka eğikken hedef gösterilmez). Plakayı kabinin ortasına düz yerleştirin ve tüm kuyuların kamerada göründüğünden emin olun.",
+        "plakaGeometri": "Plaka doğrulanmadı: bulunan dörtgen {{uzun}} × {{kisa}} mm (beklenen 128 × 85 mm) — hedef gösterilmez. Işığı / yansımayı azaltın, plakayı cam tabana düz koyun.",
         "plateCropped": "Plakanın bir kısmı görüntünün dışında — plakayı kabin kamerasının görüş alanının ortasına kaydırın."
       },
       "gecerlilikHesaplanamadi": "PEMF geçerliliği hesaplanamadı — sonuç kullanılmamalı; analizi yineleyin.",
@@ -380,12 +389,13 @@
         "kalibrasyonEski": "Kalibrasyon eski: kamera oynadıktan sonra kalibre etmeden devam edildi — konum ~1–2 cm sapabilir; Doğrula ya da yeniden kalibre edin.",
         "kalibrasyonYok": "Kabin konumu hazır değil — kabin işaretleri bulunamadı. Kabini boşaltın, kabin ışığını açın ve Kabin kalibrasyonu bölümünde 'İşaretleri denetle'ye basın.",
         "kameraFarkli": "Kamera ya da çözünürlük kalibrasyondakinden farklı — kalibrasyon yapılan kabin kamerasını seçin ya da yeniden kalibre edin.",
-        "kameraOynamis": "Kamera oynamış olabilir ya da taban yüksekliği ayarı yanlış — kabin işaretleri görünürken konum birkaç saniye içinde kendiliğinden yenilenir; yenilenmezse Kabin kalibrasyonu bölümünde 'İşaretleri denetle'ye basın.",
+        "kameraOynamis": "Kamera oynamış olabilir — kabin işaretleri görünürken konum birkaç saniye içinde kendiliğinden yenilenir; yenilenmezse Kabin kalibrasyonu bölümünde 'İşaretleri denetle'ye basın.",
         "korBolgeArka": "Numune arka camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi öne, halkanın içine kaydırın.",
         "korBolgeOn": "Numune ön camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi arkaya, halkanın içine kaydırın.",
-        "korBolgeOnSerit": "Kamera ön camdan ilk ~{{cm}} cm'yi görmüyor.",
+        "korBolgeOnSerit": "Kamera ön profil çıkıntısından ilk ~{{cm}} cm'yi görmüyor.",
         "korBolgeSag": "Numune sağ camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi sola, halkanın içine kaydırın.",
-        "korBolgeSol": "Numune sol camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi sağa, halkanın içine kaydırın."
+        "korBolgeSol": "Numune sol camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi sağa, halkanın içine kaydırın.",
+        "kuyuAraligiSapti": "Kuyu aralığı beklenenden farklı ölçüldü (%{{sapma}}) — plaka eğik ya da numune tabanı ayarı yanlış olabilir. Plakayı cam tabana düz koyun; altlık kullanıyorsanız Kabin kalibrasyonu › Numune ayarları'ndan yüksekliği girin."
       }
     },
     "pro": {
@@ -432,7 +442,7 @@
         "hedefSecilemedi": "{{hedef_adi}} seçilemedi — hedefi tepsinin ortasına alın, kabin ışığını artırın ve işaret üzerinde parlama olmadığından emin olun.",
         "kabinDisi": "{{ad}} konumu kabin DIŞINDA ölçüldü — açıyı değiştirmek çözmez: kabin işaretinin (arka duvardaki kare kod) kadrajda, düz ve parlamasız göründüğünü kontrol edin; sürerse kabin yapılandırmasını teknik desteğe doğrulatın.",
         "konumOlculemedi": "Konum ölçülemedi: kabin işareti (arka duvardaki kare kod) kadrajda görünmüyor. Kamerayı işaret ve hedef AYNI karede kalacak şekilde ayarlayın.",
-        "korBolge": "Kamera ön camdan ilk ~{{cm}} cm'yi görmez — numune oraya konmuş olabilir; halkaların içine kaydırın.",
+        "korBolge": "Kamera ön profil çıkıntısından ilk ~{{cm}} cm'yi görmez — numune oraya konmuş olabilir; halkaların içine kaydırın.",
         "petriYok": "Kadrajda petri plakası görünmüyor — plakayı tepsiye düz yerleştirin, kamerayı tepeden tam kadraja alın ve kabin işaretinin görünür kaldığından emin olun."
       },
       "mesaj": {
@@ -952,6 +962,7 @@
       "serbest": "serbest",
       "sure": "Süre",
       "sureSn": "Süre (sn)",
+      "surusAmaci": "Sürüş amacı",
       "tahminMt": "Model tahmini (mT)",
       "tedaviModu": "Seans Modu",
       "tedaviSeanslari": "SEANSLAR",
@@ -981,6 +992,7 @@
       "plaka_dogrulanamadi": "plaka doğrulanamadı",
       "plaka_kaydi": "plaka kaydı"
     },
+    "durdurmaZinciri": "{{neden}} → {{kapanis}}",
     "durum": {
       "aborted_due_to_power": "Elektrik Kesintisi",
       "aborted_duration_unknown": "Süre Bilinmiyor",
@@ -1040,6 +1052,9 @@
       "odemAzaltma": "Ödem Azaltma",
       "sinirRejenerasyonu": "Sinir Rejenerasyonu"
     },
+    "kapanisNedeni": {
+      "operator": "operatör durdurdu"
+    },
     "kimlik": {
       "guncelleEki": " Uygulamanız hekim seçimi sunmuyorsa güncelleyin.",
       "notKaydet": "Operatör seçin — seans notunu kaydetmek için hangi hekim olduğunuzu seçin; notunuz ekranda duruyor."
@@ -1055,6 +1070,10 @@
     },
     "sonuc": {
       "baslatilmadi": "seans BAŞLATILMADI"
+    },
+    "surusAmaci": {
+      "en_yuksek": "Hedefte en yüksek alan",
+      "odakli": "Odaklı"
     },
     "uyari": {
       "espErisilemez": "Sistem bağlantısı yok — ESP bobinleri {{esp_coils}} aktif OLMAYABİLİR (STM bobinleri çalışıyor).",

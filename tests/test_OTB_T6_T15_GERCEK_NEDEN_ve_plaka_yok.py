@@ -113,7 +113,9 @@ def test_KRITIK_T14_bos_kabinde_FIZIKSEL_kamera_nedeni_yerine_PLAKA_YOK_ve_ham_k
         um.patch.object(air, "_saglayici_meta", return_value=meta),
         um.patch.object(air, "_aktif_saglayici", return_value=s),
     ):
+        ilk = air._saglayici_cache_alanlari()  # KA KP9: ilk engel GÖSTERİLMEZ (aynı kodla art arda 2. lokalizasyonda)
         a = air._saglayici_cache_alanlari()
+    assert ilk["kapi_eylem"] == "" and ilk["kapi_uyari"] == "", ilk
     assert a["kapi_eylem"] == "" and a["kapi_uyari"] == metin, a
 
 

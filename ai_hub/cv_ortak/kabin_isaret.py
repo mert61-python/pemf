@@ -70,6 +70,13 @@ YALNIZ_CENTIK_ASGARI = 5
 #: Kayıtlı pozdan "anlamlı fark" (kamera oynamış): piksel → kabin eşlemesinin tabanda / 10 cm yukarıda en büyük farkı (mm). Ölçüldü
 #: (KO2 kareleri, kamera sabit): tahminci titreşimi ≤ 0,7 mm → 3 mm (KI0 Bulgu 2'deki 0,22° gün içi oynamayı yakalar).
 POZ_FARK_MM = 3.0
+#: KA KP3 (istem 112): dosyaya KENDİLİĞİNDEN yazım için daha sıkı yeterlik (okuma / `gecerli` anlamı DEĞİŞMEZ). ÖLÇÜLDÜ (KA1, ürünün
+#: geçerli saydığı 737 tek-kare poz): 25'i REF'ten > 30 mm (en çok 91 mm), "1 halka + 2–4 klips" sınıfında ortanca 17–39 mm; plaka
+#: halkaları örtünce bu pozlar yazılıyordu (09-12 `oynamalar`: 40 mm+ sıçramalar). Yazım için: rms ≤ 7 px VE (2 halka + ≥ 5 klips ya da
+#: 1 halka + ≥ 6 klips) — artı hizmette iki ardışık uyumlu çözüm (`kabin_isaret_konumu`): 18 sahnede yazım 323 → 18, en kötü 91 → 5,6 mm.
+OTOMATIK_YAZIM_RMS_PX = 7.0
+YAZIM_IKI_HALKA_ASGARI_CENTIK = 5
+YAZIM_TEK_HALKA_ASGARI_CENTIK = 6
 
 #: Neden kodları (arayüz / sürüş kilidi metni bunlardan): `isaret_yok` (hiç işaret görünmedi) · `isaret_az` (görünen yetmiyor) ·
 #: `artik_yuksek` (işaretler tanımla uyuşmuyor) · `cozum_yok` (duruş bulunamadı / kamera tabanın altında).
@@ -593,6 +600,18 @@ def kalite(p, K, model: IsaretModeli, gozlem: dict, centik_px: dict, *, olcek: f
 
 def _yeterli(nh: int, nc: int) -> bool:
     return nh >= 2 or (nh == 1 and nc >= TEK_HALKA_ASGARI_CENTIK) or nc >= YALNIZ_CENTIK_ASGARI
+
+
+def yazim_yeterli(sonuc: dict) -> bool:
+    """KA KP3: çözüm dosyaya kendiliğinden YAZILACAK kadar iyi mi (`gecerli` + rms ≤ `OTOMATIK_YAZIM_RMS_PX` + işaret sayısı)."""
+    if not sonuc.get("gecerli"):
+        return False
+    rms = sonuc.get("rms_px")
+    if rms is None or not float(rms) <= OTOMATIK_YAZIM_RMS_PX:
+        return False
+    nh = sum(1 for v in (sonuc.get("halkalar") or {}).values() if v.get("gorundu"))
+    nc = sum(1 for v in (sonuc.get("centikler") or {}).values() if v.get("gorundu"))
+    return (nh >= 2 and nc >= YAZIM_IKI_HALKA_ASGARI_CENTIK) or (nh == 1 and nc >= YAZIM_TEK_HALKA_ASGARI_CENTIK)
 
 
 def kayitli_kalite_yeterli(isaret) -> bool:

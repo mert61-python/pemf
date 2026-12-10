@@ -5566,6 +5566,8 @@ def _ai_pro_duzeltmesini_yaz(db, db_session_id, duzeltme) -> None:
         db.set_session_meta(db_session_id, intensity_mt=0.0)
     if duzeltme["neden"]:
         db.set_session_parameter(db_session_id, ai_pro_surus_muhasebesi.PARAMETRE, duzeltme["neden"], "")
+    if duzeltme.get("kapanis"):  # KA KP14: "plaka kaydı → operatör durdurdu" zincirinin ikinci halkası
+        db.set_session_parameter(db_session_id, ai_pro_surus_muhasebesi.KAPANIS_PARAMETRE, duzeltme["kapanis"], "")
 
 
 def _finalize_session_db(db_session_id, started_epoch, coil_ids=None, reason: str = "auto", start_mono=None) -> int:

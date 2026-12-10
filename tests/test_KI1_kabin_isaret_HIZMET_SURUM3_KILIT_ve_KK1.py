@@ -117,6 +117,11 @@ def ortam(monkeypatch, tmp_path):
     secim = {"indeks": 1, "kimlik": None}
     monkeypatch.setattr(kk, "secili_kamera", lambda: dict(secim, kaynak="ayar"))
     monkeypatch.setattr(sr, "_ai_kamerasi_mesgul", lambda: False)
+    # KA KP2: sentetik işaret karesi DÜZ gri zemindir (dokusuz → normalize netlik ~0 → "bulanık"); gerçek kabin zemini dokulu (KA1: boş
+    # kabin kareleri kaliteden geçer). Bu dosya poz / yazım / kilit sözleşmesini ölçer — kalite kapısı gerçek karelerle test_KA_KP2 / KP3.
+    from ai_hub.cv_ortak import goruntu_kalitesi
+
+    monkeypatch.setattr(goruntu_kalitesi, "kare_karari", lambda bgr: None)
     izler: list = []
 
     class _DB:
@@ -393,10 +398,15 @@ def test_surum3_alan_eksikse_ve_kaynaksiz_surum3_BOZUK(ortam):
 
 
 def test_KRITIK_kapi_dosya_yokken_ISARETLERDEN_dener_ve_acilir(ortam):
+    """KA KP3: dosya yokken de ilk yazım İKİ uyumlu çözüm ister — kapının ilk denemesi aday kurar (409 + "doğrulanıyor"), aday
+    doluyken kısa aralıkla (`ISARET_ONAY_ARALIGI_SN`) ikinci deneme yazar ve kapı açılır."""
     ortam["taze"]("petri")
     r = ortam["client"].post("/api/ai/pro/propose", json={"organ_id": 1, "model": "petri"})
+    assert r.status_code == 409 and _tr("ai.kalibrasyon.isaret.neden.aday") in r.text, r.text
+    ortam["kik"]._son_deneme["zaman"] -= ortam["kik"].ISARET_ONAY_ARALIGI_SN + 0.5
+    r = ortam["client"].post("/api/ai/pro/propose", json={"organ_id": 1, "model": "petri"})
     assert r.status_code == 200, r.text
-    assert _sd().yukle(ortam["kok"])[0]["kaynak"] == "isaret" and ortam["alinan"] == [1]
+    assert _sd().yukle(ortam["kok"])[0]["kaynak"] == "isaret" and ortam["alinan"] == [1, 1]
 
 
 def test_KRITIK_isaret_yokken_kilit_EYLEM_metni_TR_ve_EN_karisik_dil_yok(ortam):
@@ -456,7 +466,7 @@ def test_tanim_ic_parametre_ve_yazim_hatalari_eylem_soyler(ortam, monkeypatch):
     assert o["neden"] == "ic_parametre_yok" and o["eylem"] == _tr("ai.kalibrasyon.isaret.neden.icParametreYok")
     with monkeypatch.context() as m:
         m.setattr(_sd(), "kaydet", lambda *a, **k: (_ for _ in ()).throw(OSError("disk")))
-        o = kik.guncelle(bgr, kare)
+        o = kik.guncelle(bgr * 2, kare)  # KA KP3: iki uyumlu kare → yazım denenir
     assert (
         o["neden"] == "yazilamadi"
         and o["yazildi"] is False
@@ -533,7 +543,15 @@ def test_eski_dosya_karsilastirilamazsa_yine_yazilir_ve_yedek_ad_cakismasi(ortam
     kik = ortam["kik"]
     _v2_yaz(ortam["kok"])
     ki = __import__("ai_hub.cv_ortak.kabin_isaret", fromlist=["x"])
-    monkeypatch.setattr(ki, "harita_farki_mm", lambda a, b: (_ for _ in ()).throw(ValueError("boyut")))
+    gercek = ki.harita_farki_mm
+
+    def _fark(a, b):
+        # eski (elle) dosyayla karşılaştırılamaz; KA KP3'ün yeni kareler arası uyum denetimi gerçek fonksiyonla
+        if a.get("kaynak") != "isaret" or b.get("kaynak") != "isaret":
+            raise ValueError("boyut")
+        return gercek(a, b)
+
+    monkeypatch.setattr(ki, "harita_farki_mm", _fark)
     monkeypatch.setattr(kik.time, "strftime", lambda f, *a: "20261203-220000")
     (ortam["kok"] / "kabin_kalibrasyonu_yedek" / "20261203-220000-elle").mkdir(parents=True)
     j = _isaret(ortam).json()["isaret"]

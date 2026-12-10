@@ -102,6 +102,9 @@ def test_KRITIK_kapi_FIZIKSEL_nedenle_kestiyse_durum_ucu_EYLEMI_tasir(monkeypatc
     from servers import ai_router as air
 
     monkeypatch.setattr(air, "_saglayici_meta", lambda: _meta("kamera_oynamis"))
+    assert air._saglayici_cache_alanlari()["kapi_eylem"] == "", (
+        "KA KP9: ilk engel GÖSTERİLMEZ (art arda 2. lokalizasyonda)"
+    )
     alan = air._saglayici_cache_alanlari()
     beklenen = ai_pro_hedef.kapi_metni("kamera_oynamis")
     assert beklenen and alan["kapi_eylem"] == beklenen, alan

@@ -89,9 +89,10 @@ async function oneriPenceresi() {
 }
 const cagrilar = (yol: string) => mockPost.mock.calls.filter((k: unknown[]) => k[0] === yol);
 
-it("KRİTİK B-3: ölçüm taze iken 'Konumu tazele' YOK; 2 dk'yı geçince GÖRÜNÜR", async () => {
+it("KRİTİK B-3: ölçüm taze iken 'konum eski' uyarısı YOK (KA KP10: 'Konumu tazele' her zaman görünür); 2 dk'yı geçince uyarı GÖRÜNÜR", async () => {
   const u = await oneriPenceresi();
-  expect(u.queryByTestId("odak-konum-tazele")).toBeNull();
+  expect(u.queryByTestId("odak-konum-eski")).toBeNull();
+  expect(u.getByTestId("odak-konum-tazele")).toBeTruthy();
   await ilerle(115000, 5000);
   expect(u.getByTestId("odak-konum-tazele")).toBeTruthy();
   expect(u.getByTestId("odak-konum-eski")).toBeTruthy();
@@ -117,7 +118,7 @@ it("KRİTİK B-3: tazele → önizleme AYNI hedef / model / kiple açılır, taz
   const yeni = mockPost.mock.calls.slice(once).filter((k: unknown[]) => k[0] === "/ai/pro/propose");
   expect(yeni).toHaveLength(1);
   expect(yeni[0][1]).toMatchObject({ doz_mT: 0.8, odak_kip: "TUM_PETRI", organ_id: 0, odak_amac: "odakli" }); // IK1: amaç da
-  expect(u.queryByTestId("odak-konum-tazele")).toBeNull(); // yeni ölçüm taze
+  expect(u.queryByTestId("odak-konum-eski")).toBeNull(); // yeni ölçüm taze (KA KP10: tazele düğmesi her zaman görünür)
 });
 
 it("KRİTİK B-3: taze konum 30 sn'de gelmezse önizleme bırakılır, öneri İSTENMEZ, pencere hatası eylem söyler", async () => {

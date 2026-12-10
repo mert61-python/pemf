@@ -423,6 +423,38 @@
   },
   {
    "yuzey": "sunucu",
+   "dosya": "apps/backend/utils/seans_durum.py",
+   "ifade": "ceviri.t(amac_anahtari)",
+   "onek": "seans.surusAmaci.",
+   "degerler": ["en_yuksek", "odakli"],
+   "gerekce": "KA KP13 (istem 112): AI Pro sürüş amacı KODU (`session_parameters.odak_amac`, Y386 `ai_pro_hedef.odak_amaci`) SURUS_AMACLARI'nda ANAHTARA eşlenir; değer kümesi KAPALI (2 kod), bilinmeyen kod → boş (satır gösterilmez)"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "apps/ui/src/utils/seansDegerEtiketi.ts",
+   "ifade": "t(amacAnahtari as never)",
+   "onek": "ai.pro.onay.odak.amac.",
+   "degerler": ["en_yuksek", "odakli"],
+   "gerekce": "KA KP13 (istem 112): AI Pro sürüş amacı KODU (backend `odak_amac`) SURUS_AMACLARI'nda onay penceresinin ad ANAHTARINA eşlenir (sunucu `utils/seans_durum.SURUS_AMACLARI` ile aynı); değer kümesi KAPALI, bilinmeyen kod → boş"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "apps/backend/utils/seans_durum.py",
+   "ifade": "ceviri.t(kapanis_anahtari)",
+   "onek": "seans.kapanisNedeni.",
+   "degerler": ["operator"],
+   "gerekce": "KA KP14 (istem 112): durdurmadan sonraki kapanış KODU (`session_parameters.kapanis_nedeni`, `ai_pro_surus_muhasebesi.KAPANIS_OPERATOR`) KAPANIS_NEDENLERI'nde ANAHTARA eşlenir; değer kümesi KAPALI (1 kod), bilinmeyen kod zincire eklenmez"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "apps/ui/src/utils/seansDegerEtiketi.ts",
+   "ifade": "t(kapanisAnahtari as never)",
+   "onek": "seans.kapanisNedeni.",
+   "degerler": ["operator"],
+   "gerekce": "KA KP14 (istem 112): durdurmadan sonraki kapanış KODU (backend `kapanis_nedeni`) KAPANIS_NEDENLERI'nde ANAHTARA eşlenir (sunucu `utils/seans_durum.KAPANIS_NEDENLERI` ile aynı); değer kümesi KAPALI, bilinmeyen kod zincire eklenmez"
+  },
+  {
+   "yuzey": "sunucu",
    "dosya": "apps/backend/servers/kabin_kalibrasyon_paketi.py",
    "ifade": "ceviri.t(f\"ai.kalibrasyon.paket.hata.",
    "onek": "ai.kalibrasyon.paket.hata.",

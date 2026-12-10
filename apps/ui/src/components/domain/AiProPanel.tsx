@@ -271,6 +271,8 @@ interface AiProStatus {
   kapiEylem?: string;
   /** AP-B6 (yalnız-ek): kapının fiziksel OLMAYAN nedeni / plaka makullik reddi — neden + eylem (eski backend göndermez). */
   kapiUyari?: string;
+  /** KA KP4 (yalnız-ek): kabin kamerası kare vermiyor — bobinler durduruldu, konum bayat (eski backend göndermez). */
+  kameraKoptu?: boolean;
   /** Seçili hedefin adı ("Tümör 1", "Kuyu 3 · Kanserli"). */
   targetLabel?: string;
   /** Kadrajda aranan öznenin adı ("fantom", "petri plakası"). */
@@ -411,6 +413,11 @@ export function AiProPanel({
   const [yontem, setYontem] = useState("");
   const [kapiEylem, setKapiEylem] = useState(""); // KD-3a: status poll'un `kapiEylem`i
   const [kapiUyari, setKapiUyari] = useState(""); // AP-B6: status poll'un `kapiUyari`ı
+  /** KA KP4: kabin kamerası kare vermiyor (status poll'un `kameraKoptu`ı; ikinci kaynak WS `ai_vision`). */
+  const [webKameraKoptu, setWebKameraKoptu] = useState(false);
+  /** KA KP4: kamera kopukluktan döndü → 5 sn "yeniden bağlandı" iletisi. */
+  const [yenidenBaglandi, setYenidenBaglandi] = useState(false);
+  const oncekiKoptuRef = useRef(false);
   /** AP-B6: son kapı nedeni (fiziksel ya da değil) — 120 sn zaman aşımı iletisi NEDENİ söyler (zamanlayıcı kapanışı için ref). */
   const sonKapiNedeniRef = useRef("");
   const [hedefEtiket, setHedefEtiket] = useState("");
@@ -637,6 +644,7 @@ export function AiProPanel({
       setYontem(typeof st.method === "string" ? st.method : "");
       setKapiEylem(typeof st.kapiEylem === "string" ? st.kapiEylem : "");
       setKapiUyari(typeof st.kapiUyari === "string" ? st.kapiUyari : "");
+      setWebKameraKoptu(st.kameraKoptu === true); // KA KP4
       if (st.kapiEylem || st.kapiUyari) sonKapiNedeniRef.current = String(st.kapiEylem || st.kapiUyari);
       setHedefEtiket(typeof st.targetLabel === "string" ? st.targetLabel : "");
       setSunucuKosulsuz(st.kosulsuz === true);  // T3 · Y189
@@ -753,6 +761,37 @@ export function AiProPanel({
     }
     setHazirlik(true);   // status /localized görününce web-öneri efekti propose'u tetikler
   }, [organId, duration, permission, requestPermission, arastirmaKipi, arastirmaMobilKapali]);
+
+  /** KA KP10 (istem 112, tezgâh 09-12): öneri penceresi X ile kapatılınca hazırlık SÜRER — öneri gelince önizleme duruyordu, X yalnız
+   *  pencereyi kapatıyor, canlı analiz / kaydırma tepkisi görülmüyordu. `start()`un sıfırlamaları (web: `/ai/pro/hazirlik/baslat`, mobil:
+   *  taze lokalizasyon + kare akışı); hastasız onay sorusu YENİDEN sorulmaz (başlatırken onaylandı). Komut sunucuya ulaşmazsa hazırlığa
+   *  girilmez (B3 kapısı). Y142: kedi sürüşü kapalı kalır (pencere "Onayla" göstermez — aynen). */
+  const hazirligiSurdur = useCallback(async () => {
+    oneriIstendiRef.current = false;
+    oneriBeklemeRef.current = 0;
+    ardisikRef.current = 0;
+    sonDamgaRef.current = null;
+    webLokalizeSayacRef.current = 0;
+    setArdisik(0);
+    setOneriHatasi("");
+    if (!IS_WEB) {
+      await apiPost<AiProAction | null>("/ai/pro/calibrate", { client_id: clientIdRef.current }, null);
+      setHazirlik(true);
+      return;
+    }
+    setHazirlikHata("");
+    setLocalized(false);
+    const hz = await apiPost<AiProAction | null>(
+      "/ai/pro/hazirlik/baslat",
+      { organ_id: organId, client_id: clientIdRef.current, model: hedefModeliRef.current, kosulsuz: kosulsuzRef.current },
+      null
+    );
+    if (!hz) {
+      setHazirlikHata(i18n.t("ai.pro.hata.hazirlikKomutu"));
+      return;
+    }
+    setHazirlik(true);
+  }, [organId]);
 
   /**
    * HAZIRLIK: organ lokalize edilir edilmez öneriyi OTOMATİK iste.
@@ -1280,13 +1319,25 @@ export function AiProPanel({
   }, []);
 
   // ── Görüntülenecek değerler: web = WS (aiVisionData), mobil = HTTP yanıtı ──
+  // KA KP4: kabin kamerası koptuysa son kare / "Konumlandı" / güven / rozet BAYAT — gösterilmez, yerine ileti (bobinler durduruldu).
+  const kameraKoptu = IS_WEB && (webKameraKoptu || (v as any)?.kameraKoptu === true);
   // B3: web hazırlıkta lokalizasyon /status'tan gelir (WS yoksa da) → şerit "konumlandı"ya geçebilsin.
-  const detected = IS_WEB ? Boolean(v?.detected) || (hazirlik && localized) : Boolean(mobileResult?.detected);
+  const detected =
+    !kameraKoptu && (IS_WEB ? Boolean(v?.detected) || (hazirlik && localized) : Boolean(mobileResult?.detected));
   const reliability = IS_WEB ? (v as any)?.reliability : mobileResult?.reliability;
   const targetX = IS_WEB ? v?.target?.x : mobileResult?.target?.x;
   const targetY = IS_WEB ? v?.target?.y : mobileResult?.target?.y;
   const targetZ = IS_WEB ? v?.target?.z : mobileResult?.target?.z;
   const overlayB64 = IS_WEB ? v?.imageBase64 : mobileResult?.image_base64;
+  useEffect(() => {
+    // KA KP4: kopuk → bağlı geçişinde 5 sn "yeniden bağlandı" (konum yeniden ölçülüyor)
+    const once = oncekiKoptuRef.current;
+    oncekiKoptuRef.current = kameraKoptu;
+    if (!once || kameraKoptu) return undefined;
+    setYenidenBaglandi(true);
+    const z = setTimeout(() => setYenidenBaglandi(false), 5000);
+    return () => clearTimeout(z);
+  }, [kameraKoptu]);
 
   /**
    * [S7 adım 6 / aihub-2] KAMERA KUTUSU ORAN KİLİDİ.
@@ -1436,7 +1487,7 @@ export function AiProPanel({
         surusKapali={oneriSurusuKapali(proposal, kediSurusAcik)}
         onApprove={approveAndStart}
         onReject={rejectProposal}
-        onDismiss={() => { setProposal(null); setPencereHatasi(""); }}
+        onDismiss={() => { setProposal(null); setPencereHatasi(""); void hazirligiSurdur(); }}
         onYenidenHesapla={yenidenHesapla}
         konumEski={IS_WEB && konumEski}
         onKonumTazele={IS_WEB ? konumTazele : undefined}
@@ -1506,6 +1557,15 @@ export function AiProPanel({
           setKutuW((eski) => (eski > 0 ? eski : w));
         }}
       >
+        {kameraKoptu ? (
+          <View style={styles.kameraIleti} testID="aipro-kamera-koptu" accessibilityRole="alert">
+            <Text style={styles.kameraIletiMetin}>{t("ai.pro.kamera.koptu")}</Text>
+          </View>
+        ) : yenidenBaglandi ? (
+          <View style={styles.kameraIleti} testID="aipro-kamera-yeniden-baglandi">
+            <Text style={styles.kameraIletiMetin}>{t("ai.pro.kamera.yenidenBaglandi")}</Text>
+          </View>
+        ) : null}
         {IS_WEB ? (
           overlayB64 ? (
             <Image source={{ uri: `data:image/jpeg;base64,${overlayB64}` }} style={styles.cam} resizeMode="contain" />
@@ -1559,7 +1619,7 @@ export function AiProPanel({
       {/* Canlı metrikler */}
       <View style={styles.metricRow}>
         <Metric label={arastirmaKipi ? modelProf.hedefEtiketi : t("ai.pro.metrik.organ")} value={detected ? t("ai.pro.metrik.bulundu") : "—"} />
-        <Metric label={t("ai.pro.metrik.guven")} value={typeof reliability === "number" ? t("ai.ortak.yuzde", { deger: Math.round(reliability * 100) }) : "—"} />
+        <Metric label={t("ai.pro.metrik.guven")} value={!kameraKoptu && typeof reliability === "number" ? t("ai.ortak.yuzde", { deger: Math.round(reliability * 100) }) : "—"} />
         <Metric label="X (mm)" value={`${targetX ?? "—"}`} />
         <Metric label="Y (mm)" value={`${targetY ?? "—"}`} />
         <Metric label="Z (mm)" value={`${targetZ ?? "—"}`} />
@@ -1606,7 +1666,7 @@ export function AiProPanel({
         <>
           <KalibrasyonRozeti
             yontem={yontemAktif}
-            gorunur={hazirlik || running}
+            gorunur={(hazirlik || running) && !kameraKoptu}
             kameraAcik={hazirlik || running}
             localized={detected}
             kapiEylem={kapiEylemAktif}
@@ -1822,6 +1882,12 @@ const styles = StyleSheet.create({
   cam: { width: "100%", height: "100%" },
   camOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, width: "100%", height: "100%" },
   camPlaceholder: { color: colors.textMuted, fontSize: typography.small },
+  // KA KP4: kamera koptu / yeniden bağlandı — kare alanının ÜSTÜNDE koyu zeminli ileti
+  kameraIleti: {
+    position: "absolute", top: 0, left: 0, right: 0, zIndex: 2,
+    backgroundColor: "rgba(0,0,0,0.82)", paddingVertical: spacing.sm, paddingHorizontal: spacing.md,
+  },
+  kameraIletiMetin: { color: "#fff", fontSize: typography.body, fontWeight: "600" },
   // [S3/S7] 32 px dokunma hedefi 320 px'te 27 px'e düşüyordu; taban ölçekle küçülmeyen touch.min.
   flipBtn: {
     position: "absolute", top: 8, right: 8, backgroundColor: "rgba(0,0,0,0.5)",

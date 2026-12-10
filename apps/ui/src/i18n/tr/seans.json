@@ -55,6 +55,7 @@
     "sureBilinmiyorNotu": "Bu seansın bitiş kanıtı üç açılış boyunca okunamadı; seansın süresi ve uygulanan doz bilinmiyor — kayda tahmini bir değer yazılmadı.",
     "sureDkSn": "{{m}}dk {{s}}sn",
     "sureSn": "{{s}}sn",
+    "surusAmaci": "Sürüş amacı",
     "tarih": "Tarih",
     "yuklenemedi": "Seans detayları yüklenemedi.",
     "yukleniyor": "Detaylar yükleniyor…"
@@ -64,6 +65,7 @@
     "plaka_dogrulanamadi": "plaka doğrulanamadı",
     "plaka_kaydi": "plaka kaydı"
   },
+  "durdurmaZinciri": "{{neden}} → {{kapanis}}",
   "durum": {
     "aborted_due_to_power": "Elektrik Kesintisi",
     "aborted_duration_unknown": "Süre Bilinmiyor",
@@ -159,6 +161,9 @@
     "kaydedilemediDurum": "Kaydedilemedi ({{status}}).",
     "raporlaraKaydedildi": "Raporlar klasörüne kaydedildi: {{ad}} — Seans Geçmişi'ndeki «📂 Raporlar klasörü» ile açın.",
     "sunucuBeklenmeyen": "Kaydedilemedi — sunucu beklenmeyen yanıt verdi."
+  },
+  "kapanisNedeni": {
+    "operator": "operatör durdurdu"
   },
   "kart": {
     "aktifSeans": "AKTİF SEANS",

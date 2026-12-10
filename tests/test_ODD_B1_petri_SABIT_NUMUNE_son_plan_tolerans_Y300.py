@@ -339,9 +339,10 @@ def test_neden_metni_ENGEL_metni_uretilemezse_GENEL_nedene_duser_iki_dilde():
     tr = air._sabit_numune_neden_metni(
         {"engel": "plakaUyumsuz", "engel_ek": {}}, dil="tr"
     )  # eksik yer tutucu (bulunan)
-    assert "Plaka ya da kuyular kamerada tanınmadı" in tr and tr.startswith("Plaka 30 sn boyunca doğrulanamadı"), tr
+    # KA KP8 (Y472 (3)): pencere 30 → 8 sn; metin süreyi ürün sabitinden söyler
+    assert "Plaka ya da kuyular kamerada tanınmadı" in tr and tr.startswith("Plaka 8 sn boyunca doğrulanamadı"), tr
     en = air._sabit_numune_neden_metni(None, dil="en")
-    assert en.startswith("The plate could not be verified for 30 s") and "not recognised" in en, en
+    assert en.startswith("The plate could not be verified for 8 s") and "not recognised" in en, en
 
 
 def test_STOP_kayip_nesli_ya_da_STOP_hata_verse_de_STOP_gider_ve_neden_doner(monkeypatch):

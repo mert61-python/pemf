@@ -187,6 +187,84 @@ def _cozunurluk_iste(cap, cv2) -> None:
         logging.getLogger(__name__).warning("kabin kamerasi: %sx%s istegi uygulanamadi", w, h, exc_info=True)
 
 
+#: KA KP7 (istem 112): SABİT ODAK. ÖLÇÜLDÜ (KA1, elle odak taraması `b_odak` 0–255): 150 aydınlık 13 sahnenin 13'ünde en net (sahnenin
+#: en iyisine oran 1,00; diğerleri ≤ 0,87; 200 → 0,56; 255 → 0,37); otomatik odak P sahnelerinde 4–5 kat bulanık. Ayar sürücüde KALICI.
+SABIT_ODAK = 150
+#: Odak geri okuması bu kadar saparsa kamera sabit odağı desteklemiyor sayılır (otomatik odağa dönülür).
+ODAK_GERI_OKUMA_PAYI = 5
+#: Pozlama: önceki programın bıraktığı ELLE pozlama sıfırlanır → otomatik (MSMF / DSHOW 0.75; tutmazsa 1). Sabit pozlama bu sürümde
+#: VARSAYILAN KAPALI (KA1: −4 → orta parlaklık ~102–105, karanlık eşiğinin yalnız ~17 puan üstü; loş odada AI Pro'yu kilitlerdi) —
+#: `kabin_kamerasi.json` içinde `"ayar": {"pozlama": −11…0}` verilirse elle (0.25) + EXPOSURE.
+OTOMATIK_POZLAMA = (0.75, 1.0)
+ELLE_POZLAMA = 0.25
+_CAP_AUTOFOCUS, _CAP_FOCUS, _CAP_AUTO_EXPOSURE, _CAP_EXPOSURE = 39, 28, 21, 15
+
+
+def _sayi_araliginda(deger, alt: float, ust: float) -> float | None:
+    if isinstance(deger, bool) or not isinstance(deger, (int, float)) or not alt <= float(deger) <= ust:
+        return None
+    return float(deger)
+
+
+def kamera_ayari() -> dict:
+    """KA KP7: `kabin_kamerasi.json` → `"ayar": {"odak": 0–255, "pozlama": −11…0}` (ikisi de isteğe bağlı; geçersiz değer yok sayılır)."""
+    try:
+        veri = json.loads((_veri_koku() / KAMERA_DOSYASI).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    a = veri.get("ayar") if isinstance(veri, dict) else None
+    if not isinstance(a, dict):
+        return {}
+    out = {}
+    odak, pozlama = _sayi_araliginda(a.get("odak"), 0.0, 255.0), _sayi_araliginda(a.get("pozlama"), -11.0, 0.0)
+    if odak is not None:
+        out["odak"] = odak
+    if pozlama is not None:
+        out["pozlama"] = pozlama
+    return out
+
+
+def _sabit_ayar_uygula(cap, cv2) -> dict:
+    """KA KP7: İLK okumadan ÖNCE (`kamera_ac`) otomatik odak KAPALI + sabit odak (`SABIT_ODAK` ya da ayar), pozlama otomatiğe (ayar
+    verilmişse elle + değer). Odak geri okuması `SABIT_ODAK ± ODAK_GERI_OKUMA_PAYI` değilse günlük + otomatik odağa dönüş (KP5
+    kararlılık beklemesi + KP2 kalite kapısı geri dönüş yoludur). Hata kamerayı DÜŞÜRMEZ. @return uygulanan durum."""
+    log = logging.getLogger(__name__)
+    ayar = kamera_ayari()
+    odak = ayar.get("odak", float(SABIT_ODAK))
+    af = getattr(cv2, "CAP_PROP_AUTOFOCUS", _CAP_AUTOFOCUS)
+    fo = getattr(cv2, "CAP_PROP_FOCUS", _CAP_FOCUS)
+    ae = getattr(cv2, "CAP_PROP_AUTO_EXPOSURE", _CAP_AUTO_EXPOSURE)
+    ex = getattr(cv2, "CAP_PROP_EXPOSURE", _CAP_EXPOSURE)
+    durum: dict = {}
+    try:
+        cap.set(af, 0.0)
+        cap.set(fo, odak)
+        if "pozlama" in ayar:
+            cap.set(ae, ELLE_POZLAMA)
+            cap.set(ex, ayar["pozlama"])
+            durum["pozlama"] = ayar["pozlama"]
+        else:
+            cap.set(ae, OTOMATIK_POZLAMA[0])
+            if abs(float(cap.get(ae)) - OTOMATIK_POZLAMA[0]) > 1e-3:
+                cap.set(ae, OTOMATIK_POZLAMA[1])
+            durum["pozlama"] = "otomatik"
+        geri = float(cap.get(fo))
+        if abs(geri - odak) > ODAK_GERI_OKUMA_PAYI:
+            log.warning(
+                "kabin kamerasi: kamera sabit odagi desteklemiyor (istenen %s, geri okunan %s) — otomatik odaga donuldu",
+                odak,
+                geri,
+            )
+            cap.set(af, 1.0)
+            durum["odak"] = "otomatik"
+        else:
+            durum["odak"] = odak
+    except Exception:
+        log.warning("kabin kamerasi: sabit odak / pozlama uygulanamadi", exc_info=True)
+        durum["hata"] = True
+    return durum
+
+
 def acilacak_indeks(secim: dict) -> int:
     """KD-2: saklı KİMLİĞİ bugünkü MSMF listesinde bul → açılacak indeks. Kimlik yoksa (eski seçim / ortam değişkeni) ya da liste
     okunamıyorsa saklı indeks. Liste okunup kimlik BULUNAMAZSA `KameraBulunamadi` (kamera açılmaz)."""
@@ -265,11 +343,53 @@ def kamera_ac(cv2=None, *, canliyi_kapat: bool = True):
     cap = cv2.VideoCapture(indeks)
     if cap.isOpened():
         _cozunurluk_iste(cap, cv2)
+        # KA KP7: sabit odak + pozlama sıfırlama — tek giriş noktası (kare_al / canlı / AI Pro)
+        _sabit_ayar_uygula(cap, cv2)
     return cap, indeks
 
 
-#: T3 · Y189: tek karede otomatik pozlama / beyaz dengesi oturana dek atılan ilk kare sayısı.
+#: T3 · Y189: kare vermeyen kamerada denenen okuma sayısı (adet + bu kadar; eskiden ilk bu kadar kare atılırdı — KA KP5'te kararlılık
+#: beklemesi aldı).
 KARE_ISINMA = 5
+#: KA KP5 (istem 112): sabit ısınma (5 kare ≈ 0,2 sn) yerine KARARLILIK BEKLEMESİ. ÖLÇÜLDÜ (KA1): ışık değişiminden / otomatiğe dönüşten
+#: sonra parlaklık 3–5 sn, otomatik odak 6–20 sn toparlanıyor (`d_donus` 0,75 sn arayla plaka doğru 0 / 7 → 8 sn'de 3 / 7); sürücü ayarı
+#: açılışlar arasında taşıdığından art arda basışlar "bir sonrakinde düzelir" etkisi yapıyordu. Son `KARARLILIK_KARE` karenin orta
+#: parlaklığı birbirine `KARARLILIK_ORANI` içinde VE görüntü kalitesi (KP2) geçince kare alınır; `KARE_KARARLILIK_SN` dolunca beklenmez.
+KARE_KARARLILIK_SN = 4.0
+KARARLILIK_KARE = 3
+KARARLILIK_ORANI = 0.03
+
+
+class KararlilikIzci:
+    """KA KP5: açılıştan sonra kareler kararlı mı (`kare(bgr)` → True = ölçüme hazır). Ölçülemeyen (dar / boş) kare beklemez; süre dolunca
+    beklenmez (son `kalite` bilgisiyle — çağıran KP2 iletisini verir)."""
+
+    def __init__(self, sure: float | None = None):
+        self.bas = time.monotonic()
+        self.sure = KARE_KARARLILIK_SN if sure is None else float(sure)
+        self.parlak: list = []
+        self.kalite = None
+        self.tamam = False
+
+    def kare(self, bgr) -> bool:
+        if self.tamam:
+            return True
+        from ai_hub.cv_ortak import goruntu_kalitesi
+
+        o = goruntu_kalitesi.olc(bgr)
+        if o is None:
+            self.tamam = True
+            return True
+        self.kalite = goruntu_kalitesi.karar(o)
+        self.parlak = (self.parlak + [float(o["parlak"])])[-KARARLILIK_KARE:]
+        kararli = (
+            len(self.parlak) == KARARLILIK_KARE
+            and max(self.parlak) - min(self.parlak) <= KARARLILIK_ORANI * max(self.parlak)
+            and self.kalite is None
+        )
+        if kararli or time.monotonic() - self.bas >= self.sure:
+            self.tamam = True
+        return self.tamam
 
 
 def kare_al(cv2=None, adet: int = 1) -> dict | None:
@@ -300,10 +420,16 @@ def _kare_al(cv2=None, adet: int = 1) -> dict | None:
     try:
         if not cap.isOpened():
             return None
-        kareler = []
-        for _ in range(KARE_ISINMA + adet):
+        # KA KP5: önce kararlılık (parlaklık oturdu + kalite geçti ya da süre doldu), sonra istenen `adet` kare. Kare vermeyen kamera
+        # ardışık `KARE_ISINMA + adet` hatalı okumada bırakılır (None).
+        izci, kareler, hata = KararlilikIzci(), [], 0
+        while len(kareler) < adet and hata < KARE_ISINMA + adet:
             ok, k = cap.read()
-            if ok and k is not None:
+            if not ok or k is None:
+                hata += 1
+                continue
+            hata = 0
+            if izci.tamam or izci.kare(k):
                 kareler.append(k)
         if not kareler:
             return None
@@ -320,6 +446,7 @@ def _kare_al(cv2=None, adet: int = 1) -> dict | None:
             "genislik": int(kw),
             "yukseklik": int(kh),
             "image_base64": kodlu[-1],
+            "kalite": izci.kalite,  # KA KP5: süre dolduysa kararlılık beklenmeden alınan karelerin kalite kararı (yoksa None)
         }
         if adet > 1:
             sonuc["ek_kareler"] = kodlu[:-1]

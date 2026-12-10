@@ -118,7 +118,7 @@ def test_plaka_izgarasi_ISTISNA_atarsa_konum_YOK_neden_turu(monkeypatch, caplog)
 
     monkeypatch.setattr(plate_grid, "detect_plate_wells", _patlar)
     with caplog.at_level(logging.WARNING):
-        konum, neden = _kk()._plaka_bul(np.zeros((40, 40, 3), np.uint8), _sd())
+        konum, neden, _geo = _kk()._plaka_bul(np.zeros((40, 40, 3), np.uint8), _sd())
     assert (konum, neden) == (None, "ValueError")
     assert any("plaka ızgarası istisnası" in r.getMessage() for r in caplog.records)
 
@@ -130,7 +130,7 @@ def test_plaka_bulundu_ama_HOMOGRAFI_yoksa_konum_YOK(monkeypatch):
 
     g = SimpleNamespace(success=True, wells_plate_mm=[(0.0, 0.0)], error=None, H_ransac=None, H_img_from_plate=None)
     monkeypatch.setattr(plate_grid, "detect_plate_wells", lambda *a, **k: g)
-    assert _kk()._plaka_bul(np.zeros((40, 40, 3), np.uint8), _sd()) == (None, "homografi_yok")
+    assert _kk()._plaka_bul(np.zeros((40, 40, 3), np.uint8), _sd()) == (None, "homografi_yok", None)
 
 
 def test_isaretli_kare_KODLANAMAZSA_503(monkeypatch):

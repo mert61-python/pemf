@@ -55,6 +55,7 @@
     "sureBilinmiyorNotu": "This session's end evidence could not be read across three app starts; the session duration and the applied dose are unknown — no estimated value was recorded.",
     "sureDkSn": "{{m}}min {{s}}s",
     "sureSn": "{{s}}s",
+    "surusAmaci": "Drive goal",
     "tarih": "Date",
     "yuklenemedi": "Session details could not be loaded.",
     "yukleniyor": "Loading details…"
@@ -64,6 +65,7 @@
     "plaka_dogrulanamadi": "plate not verified",
     "plaka_kaydi": "plate moved"
   },
+  "durdurmaZinciri": "{{neden}} → {{kapanis}}",
   "durum": {
     "aborted_due_to_power": "Power Outage",
     "aborted_duration_unknown": "Duration Unknown",
@@ -159,6 +161,9 @@
     "kaydedilemediDurum": "Could not be saved ({{status}}).",
     "raporlaraKaydedildi": "Saved to the Reports folder: {{ad}} — open it with “📂 Reports folder” in Session History.",
     "sunucuBeklenmeyen": "Could not be saved — the server returned an unexpected response."
+  },
+  "kapanisNedeni": {
+    "operator": "stopped by the operator"
   },
   "kart": {
     "aktifSeans": "ACTIVE SESSION",

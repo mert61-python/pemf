@@ -71,6 +71,7 @@ async function lensAdimi(ekran: ReturnType<typeof render>) {
 it("KRİTİK İ2: lens kutuları SON kalibrasyonun ölçülen değerleriyle dolu + 'son kalibrasyondan' etiketi; değiştirince etiket kalkar", async () => {
   mockGet.mockResolvedValue(DURUM());
   const ekran = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   await lensAdimi(ekran);
   expect(ekran.getByTestId("kabin-kalibrasyonu-lens-sol").props.value).toBe("26,0");
@@ -89,6 +90,7 @@ it("İngilizce: lens kutuları EN ondalık biçimiyle ('26.0'), etiket EN", asyn
   });
   mockGet.mockResolvedValue(DURUM());
   const ekran = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   await lensAdimi(ekran);
   expect(ekran.getByTestId("kabin-kalibrasyonu-lens-sol").props.value).toBe("26.0");
@@ -100,6 +102,7 @@ it("İngilizce: lens kutuları EN ondalık biçimiyle ('26.0'), etiket EN", asyn
 it("ölçülen lens YOKSA kutular boş ve etiketsiz (bugünkü gibi); taşıma bölümü telefonda ÇİZİLMEZ", async () => {
   mockGet.mockResolvedValue(DURUM({ olculenLensCm: null }));
   const ekran = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   await lensAdimi(ekran);
   expect(ekran.getByTestId("kabin-kalibrasyonu-lens-sol").props.value).toBe("");
@@ -113,6 +116,7 @@ it("kullanıcının yazdığı lens değeri durum yenilenince EZİLMEZ", async (
     yol === "/ai/pro/kalibrasyon/kare" ? kare() : yol === "/ai/pro/kalibrasyon/dogrula" ? { farkCm: [0.5], merkezFarkCm: 0.5, gecti: true, esikCm: 2 } : null,
   );
   const ekran = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   await lensAdimi(ekran);
   fireEvent.changeText(ekran.getByTestId("kabin-kalibrasyonu-lens-sol"), "30");

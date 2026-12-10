@@ -73,13 +73,15 @@ class _SahteCv2:
                 if self.okundu:
                     raise RuntimeError("(-215) _step >= minstep — akış başladıktan sonra çözünürlük değişimi")
                 self.sira.append(("set", prop, deger))
+                if prop not in (3, 4):  # KA KP7: odak / pozlama yazımı çözünürlüğü değiştirmez
+                    return True
                 self.istek[0 if prop == 3 else 1] = int(deger)
                 uygun = [m for m in cv.MODLAR if m[0] <= self.istek[0] and m[1] <= self.istek[1]]
                 self.boyut = list(max(uygun) if uygun else cv.MODLAR[0])
                 return True
 
             def get(self, prop):
-                return float(self.boyut[0 if prop == 3 else 1])
+                return float(self.boyut[0 if prop == 3 else 1]) if prop in (3, 4) else 0.0
 
             def read(self):
                 self.okundu = True
@@ -132,7 +134,10 @@ def test_KRITIK_secilen_indeks_acilir_ve_EN_YUKSEK_mod_ILK_okumadan_ONCE_istenir
     cap, indeks = kk.kamera_ac(cv)
     assert (indeks, cv.acilan) == (1, [1]), cv.acilan
     ok, kare = cap.read()
-    assert cap.sira[:3] == [("set", 3, 9999.0), ("set", 4, 9999.0), ("read",)], cap.sira
+    # KA KP7: çözünürlükten sonra sabit odak / pozlama yazımları da İLK okumadan ÖNCE (test_KA_KP7)
+    oku = cap.sira.index(("read",))
+    assert cap.sira[:2] == [("set", 3, 9999.0), ("set", 4, 9999.0)], cap.sira
+    assert all(a[0] == "set" for a in cap.sira[:oku]), cap.sira
     assert kare.shape[:2] == (1080, 1920), "sürücünün en yüksek modu gelmeli"
 
 
