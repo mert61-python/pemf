@@ -98,6 +98,8 @@ function statusEtiketi(status?: string, neden?: string | null): string {
 
 /** İstem 110 R1: listede aktif seans varken yedek sessiz yenileme aralığı (canlı bitiş olayı kaçarsa — WS kopuk / başka cihaz). */
 export const GECMIS_YENILEME_MS = 30_000;
+/** Sürmekte olan seans durumları (ASCII kodlar; arama süzgeci DEĞİL — aramalar `aramaEslesir`le). */
+const AKTIF_SEANS_DURUMLARI = new Set(["active", "running", "in_progress"]);
 
 export function TreatmentHistoryScreen() {
   const { t } = useTranslation();
@@ -226,7 +228,7 @@ export function TreatmentHistoryScreen() {
     canliAktifRef.current = canliAktif;
     if (bitti) void sessizTazele();
   }, [canliAktif]);
-  const aktifSatirVar = sessions.some((x) => ["active", "running", "in_progress"].includes(String(x.session_status ?? "").toLowerCase()));
+  const aktifSatirVar = sessions.some((x) => AKTIF_SEANS_DURUMLARI.has(String(x.session_status ?? "").toLowerCase()));
   useEffect(() => {
     if (!aktifSatirVar) return undefined;
     const id = setInterval(() => void sessizTazele(), GECMIS_YENILEME_MS);
