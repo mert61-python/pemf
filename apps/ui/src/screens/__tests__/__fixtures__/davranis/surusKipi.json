@@ -1,0 +1,130 @@
+{
+  "_aciklama": "DT (istem 100 · Y440) ORTAK SÖZLEŞME — Kontrol > Manuel '⚡ Sürüş Kipi': seans YOKKEN kullanıcı bobin 2'yi, sonra bobin 5'i 'Tek yönlü' yapar (her birinde onay). Sonra 'Bobin Ayarlarıyla Başlat' (bobinAyarlariylaBaslat.json). Jest: seçici → giden gövdeler + sonuç satırı; seans sürerken seçici kilitli + ileti, istek GİTMEZ. Pytest: gövdeler GERÇEK uca → ilk Başlat'ta karta giden pakette istek bitleri, kartın ACK'inde ETKİN kip; seans sürerken uç 409.",
+  "kaynak": [
+    "TY2 / Y424 — seçilen kip İLK Başlat paketinin kip alanında karta gider; gösterilen = kartın ACK'indeki ETKİN kip (istek değil)",
+    "A-65 — bipolar yeteneği YALNIZ sunucunun bildirdiği alandan (bobin 6-7 donanımsal tek yönlü — kilitli)",
+    "K8 — çift yönlüden tek yönlüye geçiş onay ister; TY2b — seans sürerken kip değiştirilemez (kontrol.surus.seansKilitli)",
+    "Y20 · Y221 — tek yönlü kipte duty tavanı kartta farklıdır (bu senaryo tavanın altında)"
+  ],
+  "canli_bobinler": [
+    {
+      "id": 1,
+      "bipolarYetenek": true
+    },
+    {
+      "id": 2,
+      "bipolarYetenek": true
+    },
+    {
+      "id": 3,
+      "bipolarYetenek": true
+    },
+    {
+      "id": 4,
+      "bipolarYetenek": true
+    },
+    {
+      "id": 5,
+      "bipolarYetenek": true
+    },
+    {
+      "id": 6,
+      "bipolarYetenek": false
+    },
+    {
+      "id": 7,
+      "bipolarYetenek": false
+    }
+  ],
+  "girdi": {
+    "tek_yonlu_yapilan": [
+      2,
+      5
+    ]
+  },
+  "istekler": [
+    {
+      "yol": "/coil/surus_kipi",
+      "govde": {
+        "unipolar": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      "yanit": {
+        "status": "success",
+        "etkin": [
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "yol": "/coil/surus_kipi",
+      "govde": {
+        "unipolar": [
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true
+        ]
+      },
+      "yanit": {
+        "status": "success",
+        "etkin": [
+          false,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true
+        ]
+      }
+    }
+  ],
+  "ekran": {
+    "sonuc": {
+      "anahtar": "kontrol.surus.sonuc",
+      "kisim": {
+        "anahtar": "kontrol.surus.tekYonluParca",
+        "degerler": {
+          "count": 1,
+          "liste": "5"
+        }
+      }
+    }
+  },
+  "baslat": "bobinAyarlariylaBaslat",
+  "kart": {
+    "_aciklama": "İlk Başlat paketinde bobin 2 ve 5 TEK YÖNLÜ istenir; kartın ACK'indeki etkin kip = istek | donanım (6-7). kip_etkin = bit i → bobin i+1.",
+    "istek_tek_yonlu": [
+      2,
+      5
+    ],
+    "kip_etkin": 114,
+    "etkin_tek_yonlu": [
+      2,
+      5,
+      6,
+      7
+    ]
+  },
+  "seans_kilidi": {
+    "durum": 409,
+    "ekran": "kontrol.surus.seansKilitli"
+  }
+}

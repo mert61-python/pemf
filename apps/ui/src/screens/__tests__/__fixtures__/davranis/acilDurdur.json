@@ -1,0 +1,105 @@
+{
+  "_aciklama": "DT (istem 100 · Y440) ORTAK SÖZLEŞME — seans 'Bobin Ayarlarıyla Başlat'la sürerken Kontrol ekranının yapışkan '🚨 ACİL DURDUR' düğmesine basılır. Jest: ekran → giden DÖRT istek (köprü + yetkili uç + stop_all + seans kapat) ve teyitli yanıtta 'durduruldu' bildirimi; pytest: aynı istekler GERÇEK uca → karta TÜM duty 0, bir daha çalıştırma YOK (yavaş kabloda da STOP en son), mandal kurulu, mandallıyken Başlat 409 (eylem: Sıfırla), Sıfırla hiçbir şeyi başlatmaz, sonra yeni Başlat çalışır.",
+  "kaynak": [
+    "Ö.4-Y8 — ACİL DURDUR / STOP hiçbir kapıya bağlanmaz, her ekrandan erişilir; A-63 / D1.105 — yedek adımlar teyitten BAĞIMSIZ hep gider",
+    "BI-B1 — STOP bekleyen RUN'dan SONRA gitmez (karta son giden STOP'tur)",
+    "Y4 · D1.81 — mandal: Sıfırla'ya dek hiçbir START geçmez; Sıfırla hiçbir şeyi başlatmaz, sonra yeni Başlat çalışır",
+    "D1.105 — teyit = STM onayı VE (ESP kapalıyken 'devre_disi') — ekran teyitsizde fiziksel güç uyarısı gösterir",
+    "Y330 — Kontrol ekranında yapışkan ACİL DURDUR; ekran: guvenlik.acilDurdur.tumBobinlerEtiketi · guvenlik.acilDurdur.durduruldu"
+  ],
+  "on_kosul": "bobinAyarlariylaBaslat",
+  "aktif_seans": {
+    "is_active": true,
+    "mode": "Manuel",
+    "baslatma_turu": "bobin",
+    "duration_minutes": 15,
+    "coil_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "girdi": {
+    "kritik_etiket": "guvenlik.acilDurdur.tumBobinlerEtiketi"
+  },
+  "istekler": [
+    {
+      "yol": "/hardware/emergency_stop",
+      "govde": null,
+      "_not": "1. adım: köprü (ham fetch, gövdesiz)",
+      "yanit": {
+        "status": "success",
+        "confirmed": true,
+        "stmKartYaniti": "kabul"
+      }
+    },
+    {
+      "yol": "/hardware/emergency_stop",
+      "govde": {},
+      "_not": "2. adım: yetkili uç (apiPost)",
+      "yanit": {
+        "status": "success",
+        "confirmed": true,
+        "stmKartYaniti": "kabul"
+      }
+    },
+    {
+      "yol": "/hardware/command",
+      "govde": {
+        "command": "stop_all_coils",
+        "params": {}
+      },
+      "yanit": {
+        "status": "success"
+      }
+    },
+    {
+      "yol": "/session/stop",
+      "govde": {},
+      "yanit": {
+        "status": "ok"
+      },
+      "_not": "3. adım: seans kapat — E-stop seansı zaten kapattı (yanıt 'ok' + 'Aktif seans yok'); arayüz bu yanıtı teyit saymaz (A-63)"
+    }
+  ],
+  "ekran": {
+    "bildirim": "guvenlik.acilDurdur.durduruldu",
+    "uyari_yok": [
+      "guvenlik.acilDurdur.teyitsizBaslik",
+      "guvenlik.acilDurdur.kartRedBaslik"
+    ]
+  },
+  "kart": {
+    "_aciklama": "ACİL DURDUR'dan sonra karta giden: bütün bobinler duty 0; sonra hiç çalıştırma paketi yok.",
+    "bobinler": [],
+    "kip_istegi": 0
+  },
+  "mandal": {
+    "anlik": {
+      "aktif": true,
+      "neden": "manual"
+    },
+    "baslat_reddi": {
+      "durum": 409,
+      "detail": "ACİL DURDURMA MANDALLI — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Sıfırla' ile mandalı kaldırın ve başlatmayı yeniden verin.",
+      "_not": "Ekranda görünen ret metni (sunucunun TR iletisi, arayüz AYNEN gösterir) — eylem söyler: Sıfırla (Y4 · 'Hata mesajı EYLEM')."
+    },
+    "sifirla": {
+      "istek": {
+        "yol": "/hardware/estop_mandali/sifirla",
+        "govde": {
+          "onay": true
+        }
+      },
+      "yanit": {
+        "status": "success",
+        "mandalKuruluydu": true
+      },
+      "bildirim": "guvenlik.mandal.sifirlandi"
+    }
+  }
+}

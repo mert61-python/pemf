@@ -366,7 +366,7 @@ def export_csv(
                     _csv_safe(hedef_etiketi(s.get("target_condition", ""))),
                     _csv_safe(mod_etiketi(s.get("treatment_mode", ""))),
                     s.get("duration_minutes", ""),
-                    s.get("frequency_hz", ""),
+                    bobin_ayarlari.satir_frekansi(s),  # DT-K2: bobin ayarlı seansta karta giden frekans aralığı
                     s.get("intensity_mt", ""),
                     s.get("session_date", ""),
                     s.get("start_time", ""),

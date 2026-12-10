@@ -1,0 +1,70 @@
+{
+  "_aciklama": "DT (istem 100 · Y440) ORTAK SÖZLEŞME — seans YOKKEN bobin 3'ün kartına 107 Hz / %30 / 90° / 8 dk yazılır, o kartın '▶ Başlat'ına basılır → YALNIZ bobin 3 kendi değeriyle sürülür (ötekiler sürülmez); sonra aynı kartın '⏹ Durdur'una basılır → bobin 3 durur. Jest: kart → giden gövdeler; pytest: gövdeler GERÇEK uca → karta giden baytlar.",
+  "kaynak": [
+    "bobin kartı tekil sürüş: yalnız o bobin, kendi f / duty / faz / süresiyle; ötekiler değişmez",
+    "Y4 — mandallıyken START reddedilir (akış 4 sözleşmesi); D182 — durdurma kilitlenmez",
+    "ekran: kontrol.panel.baslat · kontrol.panel.durdur (bobin kartı)"
+  ],
+  "girdi": {
+    "hasta": {
+      "id": "p-dt-1",
+      "ad": "Pamuk"
+    },
+    "operator_eposta": "vet@klinik.test",
+    "kartlar": {
+      "3": {
+        "frekans": "107",
+        "duty": "30",
+        "faz": "90",
+        "sure_dk": "8"
+      }
+    },
+    "bobin": 3
+  },
+  "baslat": {
+    "istek": {
+      "yol": "/coil/3/control",
+      "govde": {
+        "freq": 107,
+        "duty": 30,
+        "phase": 90,
+        "duration": 480,
+        "start": true
+      }
+    },
+    "yanit": {
+      "status": "success"
+    },
+    "kart": {
+      "bobinler": [
+        {
+          "bobin": 3,
+          "frekans_hz": 107,
+          "duty_yuzde": 30,
+          "faz_derece": 90,
+          "sure_dk": 8
+        }
+      ],
+      "kip_istegi": 0
+    }
+  },
+  "durdur": {
+    "istek": {
+      "yol": "/coil/3/control",
+      "govde": {
+        "freq": 107,
+        "duty": 30,
+        "phase": 90,
+        "duration": 480,
+        "start": false
+      }
+    },
+    "yanit": {
+      "status": "success"
+    },
+    "kart": {
+      "bobinler": [],
+      "kip_istegi": 0
+    }
+  }
+}

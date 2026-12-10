@@ -1,0 +1,161 @@
+{
+  "_aciklama": "DT (istem 100 · Y440) ORTAK SÖZLEŞME — AI Pro: hekim öneri ister (AiProPanel gövdesi), onay penceresinde bobin başına duty / faz'ı GÖRÜR, onaylar, başlatır. Pytest (test_DT_davranis_ai_pro_UCTAN_UCA.py): aynı gövdeler GERÇEK uçlara → GERÇEK ODAK planı → karta giden paket = ONAYLANAN plan. Jest (DT-AiPro-davranis-sozlesmesi.test.tsx): sunucunun GERÇEK öneri yanıtıyla onay penceresi her bobinin duty / faz'ını gösterir (karta gidecek olanı).",
+  "kaynak": [
+    "Y422 FK1b — fantom AI Pro sürüşü üründe AÇIK (bayraksız)",
+    "CLAUDE.md · AI_PRO_DUTY_MAX_RATIO — plan duty ≤ %50 (plan kuralı; manuel serbestlik ayrı)",
+    "ODK8 — seçilen AI Pro frekansı (76 / 100 / 107 / 147) mühürde ve pakette",
+    "ODD B-2 — onaylanan = ekranda görünen plan",
+    "Y142 kedi sürüşü KAPALI — bu sözleşmede değil (kedi gövde yönü çıkarımı aparatta yok); tests/test_ai_pro_KEDI_surus_KAPALI_varsayilan_Y142.py"
+  ],
+  "fantom": {
+    "oneri": {
+      "yol": "/ai/pro/propose",
+      "govde": {
+        "organ_id": 0,
+        "duration_minutes": 5,
+        "model": "fantom",
+        "client_mode": "veterinarian",
+        "patient_id": "p-dt-1",
+        "patient_name": "Pamuk",
+        "kosulsuz": false,
+        "frek_hz": 100
+      },
+      "yanit": {
+        "status": "success",
+        "specs": {
+          "organ_id": 1,
+          "duration_minutes": 5,
+          "model": "fantom",
+          "target_label": "Tümör 1",
+          "coil_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "D": [
+            0.279,
+            0.2949,
+            0.2647,
+            0.303,
+            0.3011,
+            0.2918,
+            0.2913
+          ],
+          "P": [
+            8.63,
+            182.89,
+            193.78,
+            0.0,
+            0.68,
+            184.0,
+            184.18
+          ],
+          "e_field": 0.0,
+          "patient_id": "p-dt-1",
+          "patient_name": "Pamuk",
+          "odak": {
+            "kip": "FANTOM",
+            "doz_mT": 1.12,
+            "beklenen_mT": 1.12,
+            "tavan_mT": 1.399,
+            "fizik_tavan_mT": 1.399,
+            "cevre_mT": 1.388,
+            "oran": 0.81,
+            "frek_hz": 100.0,
+            "e_hedef_Vm": 0.123229,
+            "e_cevre_Vm": 0.145233,
+            "pay_yuzde": 15.2,
+            "sapma_yuzde": 0.0,
+            "kalibrasyon": "5a248f7d6cc34afb",
+            "model": "KNN k=1 + yerel alan",
+            "kip_maskesi": 96,
+            "surus": "cift",
+            "doz_tanimi": "tepe",
+            "amac": "odakli",
+            "kipler": {
+              "odakli": {
+                "doz_mT": 1.12,
+                "beklenen_mT": 1.12,
+                "tavan_mT": 1.399,
+                "cevre_mT": 1.388,
+                "oran": 0.81,
+                "engel": null
+              },
+              "en_yuksek": {
+                "doz_mT": 1.399,
+                "beklenen_mT": 1.399,
+                "tavan_mT": 1.399,
+                "cevre_mT": 1.734,
+                "oran": 0.81,
+                "engel": null
+              }
+            }
+          }
+        },
+        "hedefGosterim": "Tümör 1",
+        "meta": {
+          "x_mm": -40.0,
+          "y_mm": -140.0,
+          "z_mm": 0.0,
+          "reliability": 0.9,
+          "localized_at": 1796506747.4591956,
+          "subject_label": "fantom",
+          "method": "aruco_pnp",
+          "mm_per_px": 1.0,
+          "client_mode": "veterinarian",
+          "otomatik_secim": true
+        },
+        "surusAcik": true,
+        "surusKapaliNedeni": "",
+        "_not": "GERÇEK /ai/pro/propose yanıtı (sahte yalnız ODAK modeli — fizikle tutan, belirlenimci). proposalId / expiresAt her öneride değişir: jest yarısı kendi kimliğini koyar."
+      },
+      "karsilastirilan_specs": [
+        "organ_id",
+        "duration_minutes",
+        "model",
+        "coil_ids",
+        "D",
+        "P",
+        "patient_id",
+        "patient_name"
+      ]
+    },
+    "onay": {
+      "yol": "/ai/pro/approve",
+      "govde": {
+        "operator_email": "vet@klinik.test"
+      }
+    },
+    "baslat": {
+      "yol": "/ai/pro/start",
+      "govde": {
+        "patient_name": "Pamuk",
+        "client_id": "dt-istemci"
+      },
+      "durum": 200,
+      "yok_sayilan_alanlar": {
+        "patient_name": "D2.E15 (İG-5.14): /start hastayı ONAY MÜHRÜNDEN okur (\"A için onaylat, B'ye başlat\" yapısal olarak imkânsız) — istemcinin gönderdiği ad bilinçli yok sayılır; seans kaydının hastası mühürdeki hasta"
+      }
+    },
+    "kart": {
+      "_aciklama": "Kareden sonra karta giden: planda duty > 0 olan her bobin seçilen frekansta, ONAYLANAN duty / faz ile; planda 0 olan bobin sürülmez. Bobinler pakete sırayla girer (D1.83 bobin başına sürüş) — geçiş gecis_sn içinde biter, arada planda olmayan değer GİTMEZ.",
+      "duty_tavan_orani": 0.5,
+      "frekans_hz": 100,
+      "kip_istegi": 0,
+      "gecis_sn": 1.0,
+      "tolerans": {
+        "_not": "kart paketinin sayı çözünürlüğü (firmware milli birim / float32)",
+        "frekans_hz": 0.001,
+        "duty_yuzde": 0.06,
+        "faz_derece": 0.06
+      }
+    },
+    "ekran": {
+      "_not": "Onay penceresi (AiSpecApprovalModal) her bobinin duty (%, 1 ondalık) ve faz (°, tam sayı) değerini gösterir — karta giden bunlar."
+    }
+  }
+}

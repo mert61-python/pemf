@@ -4528,12 +4528,18 @@ async def start_session(payload: SessionStartPayload, request: Request):
             # ⚠️ Y116: seansın REÇETESİ (frekans / şiddet) de BURADA, sunucunun bildiği değerle yazılır — doz kaydı seansın
             # kendi kaydıdır; `/api/session/notes` artık hiçbir dalda doz yazmaz (eskiden reçete satıra yalnız oradan,
             # istemcinin gövdesinden giriyordu — bitmiş seansta kimliksiz LAN isteği 50 → 999 Hz yapabiliyordu).
+            # DT-K2 (istem 100 · Y395): kaydın frekansı karta GİDEN değerdir — "Bobin Ayarlarıyla Başlat"ta üst satırın frekansı
+            # HİÇBİR bobine gitmez → sürülen bobinlerin frekansı tekse o, farklıysa BOŞ (geçmiş / PDF / CSV bobin aralığını gösterir).
+            _kayit_hz = payload.frequency or None
+            if payload.baslatma_turu == "bobin":
+                _giden_hz = {_bobin_degeri(_c)[1]["freq"] for _c in coil_ids if not _bobin_parkta(_c)}
+                _kayit_hz = _giden_hz.pop() if len(_giden_hz) == 1 else None
             try:
                 db.set_session_meta(
                     _sid,
                     started_epoch=_started_epoch_snap,
                     patient_id=_pid,
-                    frequency_hz=(payload.frequency or None),
+                    frequency_hz=_kayit_hz,
                     intensity_mt=(payload.intensity or None),
                 )
             except Exception:

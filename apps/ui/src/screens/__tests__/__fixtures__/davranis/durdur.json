@@ -1,0 +1,126 @@
+{
+  "_aciklama": "DT (istem 100 · Y440) ORTAK SÖZLEŞME — seans 'Bobin Ayarlarıyla Başlat'la sürerken Kontrol > Manuel '⏹ Durdur'a basılır → seans kapanır ve ÇALIŞAN bütün bobinler (bobin başına sürede de) AYNI ANDA durur. Jest: ekran → giden istekler (seans kapat + bütün çalışan bobinlere STOP) ve teyitli yanıtta uyarı YOK; pytest: aynı istekler GERÇEK uca → karta TÜM duty 0 paketi, sonra bir daha çalıştırma paketi YOK, koşu kayıtları kapalı.",
+  "kaynak": [
+    "Y63 — seans Durdur ÇALIŞAN bütün bobinleri durdurur (seçimden çıkarılmış çalışan bobin dahil)",
+    "D1.98 · Ö.4-Y8 — ESP slotu 8 STOP kümesinde seçimden BAĞIMSIZ, koşulsuz kalır; ESP bilerek kapalıyken yanıt 'devre_disi' (alarm sebebi değil — A-63)",
+    "Y402 KT1b — bobin başına sürede de Durdur hepsini ANINDA keser",
+    "D182 · Y47 — durdurma kontrolü kilitlenmez; #74 — durdurma yanıtı teyit edilmezse ekran açıkça uyarır",
+    "ekran: kontrol.panel.durdur · kontrol.ekran.durdurmaOnaylanamadi"
+  ],
+  "on_kosul": "bobinAyarlariylaBaslat",
+  "aktif_seans": {
+    "is_active": true,
+    "mode": "Manuel",
+    "baslatma_turu": "bobin",
+    "duration_minutes": 15,
+    "coil_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "girdi": {
+    "dugme": "kontrol.panel.durdur"
+  },
+  "istekler": [
+    {
+      "yol": "/session/stop",
+      "govde": {}
+    },
+    {
+      "yol": "/coil/batch",
+      "govde": {
+        "coil_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "freq": 0,
+        "duty": 0,
+        "phase": 0,
+        "duration": 0,
+        "start": false
+      }
+    },
+    {
+      "yol": "/coil/8/control",
+      "govde": {
+        "freq": 0,
+        "duty": 0,
+        "phase": 0,
+        "duration": 0,
+        "start": false
+      }
+    }
+  ],
+  "yanitlar": {
+    "/session/stop": {
+      "status": "success"
+    },
+    "/coil/batch": {
+      "status": "success",
+      "results": [
+        {
+          "coilId": 1,
+          "status": "success",
+          "transport": "stm32"
+        },
+        {
+          "coilId": 2,
+          "status": "success",
+          "transport": "stm32"
+        },
+        {
+          "coilId": 3,
+          "status": "success",
+          "transport": "stm32"
+        },
+        {
+          "coilId": 4,
+          "status": "success",
+          "transport": "stm32"
+        },
+        {
+          "coilId": 5,
+          "status": "success",
+          "transport": "stm32"
+        },
+        {
+          "coilId": 6,
+          "status": "success",
+          "transport": "stm32"
+        },
+        {
+          "coilId": 7,
+          "status": "success",
+          "transport": "stm32"
+        }
+      ]
+    },
+    "/coil/8/control": {
+      "status": "devre_disi"
+    }
+  },
+  "ekran": {
+    "uyari_yok": [
+      "kontrol.ekran.durdurmaOnaylanamadi"
+    ]
+  },
+  "kart": {
+    "_aciklama": "Durdur'dan sonra karta giden paket: bütün bobinler duty 0 (sürülmüyor).",
+    "bobinler": [],
+    "kip_istegi": 0
+  },
+  "kayit": {
+    "acik_kosu": 0,
+    "aktif_seans": false
+  }
+}

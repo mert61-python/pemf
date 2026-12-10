@@ -1,0 +1,413 @@
+{
+  "_aciklama": "DT (istem 100 · Y440) ORTAK SÖZLEŞME — SEANS KAYDI → GEÇMİŞ / AYRINTI / PDF. Seans 'Bobin Ayarlarıyla Başlat'la (bobinAyarlariylaBaslat.json) başlar, 'Parametreleri Uygula'yla (parametreleriUygula.json: bobin 2 DURUR, bobin 4 → 130 Hz / %33 / 60°) değişir, 'Durdur'la (durdur.json) biter. Beklenen: geçmiş satırı rozeti + aralık, ayrıntıdaki bobin koşuları ve PDF'teki koşu tablosu = KARTA GERÇEKTEN GİDEN değerler (kullanıcı gözüyle). Pytest: zinciri GERÇEK uçlarla oynatır, karta giden baytlardan sürülen değerleri çıkarır, liste / ayrıntı / PDF (GERÇEK export_pdf + metin) bununla ve sözleşmeyle eşleşir. Jest: aynı liste / ayrıntı yanıtıyla (sunucunun GERÇEK çıktısı) geçmiş ekranı ve ayrıntı penceresi bu değerleri gösterir.",
+  "kaynak": [
+    "Y395 KT1 — ekran = kartın aldığı; tıbbi kayıt uygulanan doz",
+    "Y402 KT1b — seans kaydı / geçmiş / PDF: başlatma türü + bobin başına değerler",
+    "Y411 KT1c — geçmiş liste satırında başlatma türü rozeti + bobin ayarlıysa değer aralığı (detay ve PDF ile aynı)",
+    "A-05 · BI-A3 / BI-A5 — 0 Hz ile durdurulan bobin o an durur, kaydı kapanır, kayda 1 Hz / sürülmeyen değer yazılmaz",
+    "ekran: seans.gecmis.rozetBobin · seans.detay.baslatmaBobin · pdf.seans.baslatmaBobin"
+  ],
+  "on_kosul": [
+    "bobinAyarlariylaBaslat",
+    "parametreleriUygula",
+    "durdur"
+  ],
+  "surulen": {
+    "_aciklama": "Bobin başına, karta SIRAYLA giden farklı (Hz, duty %, faz °) değerleri — kullanıcının girdikleri: başlangıç kartları, sonra bobin 4 yeni değeri; bobin 2 Uygula'da durdu.",
+    "1": [
+      [
+        76,
+        20,
+        0
+      ]
+    ],
+    "2": [
+      [
+        100,
+        25,
+        45
+      ]
+    ],
+    "3": [
+      [
+        107,
+        30,
+        90
+      ]
+    ],
+    "4": [
+      [
+        147,
+        35,
+        135
+      ],
+      [
+        130,
+        33,
+        60
+      ]
+    ],
+    "5": [
+      [
+        63,
+        40,
+        180
+      ]
+    ],
+    "6": [
+      [
+        88,
+        45,
+        225
+      ]
+    ],
+    "7": [
+      [
+        121,
+        50,
+        300
+      ]
+    ]
+  },
+  "liste": {
+    "yol": "/history/",
+    "karsilastirilan": [
+      "id",
+      "treatment_mode",
+      "session_status",
+      "patient_name",
+      "operator_email",
+      "baslatma_turu",
+      "bobin_ayar_araligi",
+      "frequency_hz"
+    ],
+    "yanit": [
+      {
+        "id": 1,
+        "session_date": "2026-12-06",
+        "start_time": "00:30:36",
+        "end_time": "00:30:38",
+        "duration_minutes": 0,
+        "treatment_mode": "Manuel",
+        "target_condition": null,
+        "frequency_hz": null,
+        "intensity_mt": null,
+        "pulse_duration_ms": null,
+        "operator_name": null,
+        "operator_email": "vet@klinik.test",
+        "patient_notes": null,
+        "session_status": "stopped",
+        "patient_name": "Pamuk",
+        "patient_surname": null,
+        "patient_age": null,
+        "patient_species": null,
+        "patient_breed": null,
+        "patient_weight": null,
+        "patient_owner": null,
+        "patient_vet_contact": null,
+        "patient_veteriner": null,
+        "treatment_duration": null,
+        "owner_email": null,
+        "durdurma_nedeni": null,
+        "baslatma_turu": "bobin",
+        "bobin_ayar_araligi": {
+          "frequency": [
+            63.0,
+            147.0
+          ],
+          "duty": [
+            20.0,
+            50.0
+          ],
+          "phase": [
+            0.0,
+            300.0
+          ],
+          "duration_minutes": [
+            2.0,
+            15.0
+          ]
+        }
+      }
+    ],
+    "ekran": {
+      "rozet": "seans.gecmis.rozetBobin",
+      "aralik_metni": "63–147 Hz · %20–50 · 0–300° · 2–15 dk"
+    }
+  },
+  "ayrinti": {
+    "yol": "/history/1/details",
+    "karsilastirilan": [
+      "id",
+      "treatment_mode",
+      "session_status",
+      "patient_name",
+      "baslatma_turu",
+      "bobin_ayarlari",
+      "bobin_ayar_araligi"
+    ],
+    "yanit": {
+      "session": {
+        "id": 1,
+        "session_date": "2026-12-06",
+        "start_time": "00:30:36",
+        "end_time": "00:30:38",
+        "duration_minutes": 0,
+        "started_epoch": 1796506236.5294766,
+        "ended_epoch": 1796506238.0233016,
+        "treatment_mode": "Manuel",
+        "target_condition": null,
+        "operator_name": null,
+        "patient_name": "Pamuk",
+        "patient_notes": null,
+        "session_status": "stopped",
+        "durdurma_nedeni": null,
+        "baslatma_turu": "bobin",
+        "bobin_ayarlari": [
+          {
+            "coil_id": 1,
+            "frequency": 76.0,
+            "duty": 20.0,
+            "phase": 0.0,
+            "duration_minutes": 3.0
+          },
+          {
+            "coil_id": 2,
+            "frequency": 100.0,
+            "duty": 25.0,
+            "phase": 45.0,
+            "duration_minutes": 5.0
+          },
+          {
+            "coil_id": 3,
+            "frequency": 107.0,
+            "duty": 30.0,
+            "phase": 90.0,
+            "duration_minutes": 8.0
+          },
+          {
+            "coil_id": 4,
+            "frequency": 147.0,
+            "duty": 35.0,
+            "phase": 135.0,
+            "duration_minutes": 10.0
+          },
+          {
+            "coil_id": 5,
+            "frequency": 63.0,
+            "duty": 40.0,
+            "phase": 180.0,
+            "duration_minutes": 12.0
+          },
+          {
+            "coil_id": 6,
+            "frequency": 88.0,
+            "duty": 45.0,
+            "phase": 225.0,
+            "duration_minutes": 15.0
+          },
+          {
+            "coil_id": 7,
+            "frequency": 121.0,
+            "duty": 50.0,
+            "phase": 300.0,
+            "duration_minutes": 2.0
+          }
+        ],
+        "bobin_ayar_araligi": {
+          "frequency": [
+            63.0,
+            147.0
+          ],
+          "duty": [
+            20.0,
+            50.0
+          ],
+          "phase": [
+            0.0,
+            300.0
+          ],
+          "duration_minutes": [
+            2.0,
+            15.0
+          ]
+        },
+        "alan_notu": ""
+      },
+      "coil_runs": [
+        {
+          "coil_id": 1,
+          "hw_type": "stm",
+          "started_epoch": 1796506236.7746508,
+          "ended_epoch": 1796506237.2596507,
+          "duration_seconds": 0.4849998950958252,
+          "frequency_hz": 76.0,
+          "duty_percent": 20.0,
+          "phase": 0.0,
+          "intensity_mt": 0.0,
+          "summary": null
+        },
+        {
+          "coil_id": 2,
+          "hw_type": "stm",
+          "started_epoch": 1796506236.7751565,
+          "ended_epoch": 1796506237.2601564,
+          "duration_seconds": 0.4849998950958252,
+          "frequency_hz": 100.0,
+          "duty_percent": 25.0,
+          "phase": 45.0,
+          "intensity_mt": 0.0,
+          "summary": null
+        },
+        {
+          "coil_id": 3,
+          "hw_type": "stm",
+          "started_epoch": 1796506236.7751565,
+          "ended_epoch": 1796506237.2911565,
+          "duration_seconds": 0.5160000324249268,
+          "frequency_hz": 107.0,
+          "duty_percent": 30.0,
+          "phase": 90.0,
+          "intensity_mt": 0.0,
+          "summary": null
+        },
+        {
+          "coil_id": 4,
+          "hw_type": "stm",
+          "started_epoch": 1796506236.7751565,
+          "ended_epoch": 1796506237.3221564,
+          "duration_seconds": 0.5469999313354492,
+          "frequency_hz": 147.0,
+          "duty_percent": 35.0,
+          "phase": 135.0,
+          "intensity_mt": 0.0,
+          "summary": null
+        },
+        {
+          "coil_id": 5,
+          "hw_type": "stm",
+          "started_epoch": 1796506236.7751565,
+          "ended_epoch": 1796506237.3541565,
+          "duration_seconds": 0.5789999961853027,
+          "frequency_hz": 63.0,
+          "duty_percent": 40.0,
+          "phase": 180.0,
+          "intensity_mt": 0.0,
+          "summary": null
+        },
+        {
+          "coil_id": 6,
+          "hw_type": "stm",
+          "started_epoch": 1796506236.7751565,
+          "ended_epoch": 1796506237.3851564,
+          "duration_seconds": 0.6099998950958252,
+          "frequency_hz": 88.0,
+          "duty_percent": 45.0,
+          "phase": 225.0,
+          "intensity_mt": 0.0,
+          "summary": null
+        },
+        {
+          "coil_id": 7,
+          "hw_type": "stm",
+          "started_epoch": 1796506236.7769291,
+          "ended_epoch": 1796506237.4179292,
+          "duration_seconds": 0.6410000324249268,
+          "frequency_hz": 121.0,
+          "duty_percent": 50.0,
+          "phase": 300.0,
+          "intensity_mt": 0.0,
+          "summary": null
+        },
+        {
+          "coil_id": 1,
+          "hw_type": "stm",
+          "started_epoch": 1796506237.2584746,
+          "ended_epoch": 1796506238.0084746,
+          "duration_seconds": 0.75,
+          "frequency_hz": 76.0,
+          "duty_percent": 20.0,
+          "phase": 0.0,
+          "intensity_mt": null,
+          "summary": null
+        },
+        {
+          "coil_id": 3,
+          "hw_type": "stm",
+          "started_epoch": 1796506237.289887,
+          "ended_epoch": 1796506238.023887,
+          "duration_seconds": 0.7339999675750732,
+          "frequency_hz": 107.0,
+          "duty_percent": 30.0,
+          "phase": 90.0,
+          "intensity_mt": null,
+          "summary": null
+        },
+        {
+          "coil_id": 4,
+          "hw_type": "stm",
+          "started_epoch": 1796506237.3199039,
+          "ended_epoch": 1796506238.022904,
+          "duration_seconds": 0.7030000686645508,
+          "frequency_hz": 130.0,
+          "duty_percent": 33.0,
+          "phase": 60.0,
+          "intensity_mt": null,
+          "summary": null
+        },
+        {
+          "coil_id": 5,
+          "hw_type": "stm",
+          "started_epoch": 1796506237.350373,
+          "ended_epoch": 1796506238.021373,
+          "duration_seconds": 0.6710000038146973,
+          "frequency_hz": 63.0,
+          "duty_percent": 40.0,
+          "phase": 180.0,
+          "intensity_mt": null,
+          "summary": null
+        },
+        {
+          "coil_id": 6,
+          "hw_type": "stm",
+          "started_epoch": 1796506237.3810298,
+          "ended_epoch": 1796506238.02103,
+          "duration_seconds": 0.6400001049041748,
+          "frequency_hz": 88.0,
+          "duty_percent": 45.0,
+          "phase": 225.0,
+          "intensity_mt": null,
+          "summary": null
+        },
+        {
+          "coil_id": 7,
+          "hw_type": "stm",
+          "started_epoch": 1796506237.4138086,
+          "ended_epoch": 1796506238.0228086,
+          "duration_seconds": 0.6089999675750732,
+          "frequency_hz": 121.0,
+          "duty_percent": 50.0,
+          "phase": 300.0,
+          "intensity_mt": null,
+          "summary": null
+        }
+      ],
+      "sensor_samples": []
+    },
+    "ekran": {
+      "baslatma": "seans.detay.baslatmaBobin",
+      "aralik_metni": "63–147 Hz · %20–50 · 0–300° · 2–15 dk"
+    }
+  },
+  "pdf": {
+    "baslatma": "pdf.seans.baslatmaBobin",
+    "aralik_metni": "63–147 Hz · %20–50 · 0–300° · 2–15 dk"
+  },
+  "kusur_DT_K2": {
+    "_aciklama": "DT-K2 (DT2 kusuru, DT3 düzeltmesi): Bobin Ayarlarıyla başlayan seansta üst satırın 60 Hz'i HİÇBİR bobine gitmedi (Y395: ekran = kartın aldığı; tıbbi kayıt uygulanan doz). Geçmiş kaydı Frekans alanını boş tutar (bobinler farklı frekansta; hepsi aynıysa o değer); geçmiş satırı, seans PDF'i, seans CSV'si ve hasta raporu PDF'i 'Frekans'ta karta giden bobin frekanslarının ARALIĞINI gösterir.",
+    "surulmemis_frekans_hz": 60,
+    "frekans_metni": "63–147 Hz",
+    "csv_frekans": "63–147",
+    "hasta_raporu_frekans": "63–147"
+  }
+}

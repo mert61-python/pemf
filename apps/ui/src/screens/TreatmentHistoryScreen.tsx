@@ -30,7 +30,7 @@ import { etkinBicimYereli } from "@/i18n/dil";
 import i18n from "i18next";
 import type { TFunction } from "i18next";
 import { gecmisBaslatmaTuruOku, type GecmisBaslatmaTuru } from "@/types/domain";
-import { bobinAyarOzeti } from "@/utils/bobinAyarAraligi";
+import { aralikMetni, bobinAyarOzeti } from "@/utils/bobinAyarAraligi";
 
 /** D2.43: tekil silmede seans sunucuda yoksa (başka cihaz/hekim az önce silmiş) gösterilen metin. */
 export const zatenSilinmisSeans = (): string => i18n.t("seans.gecmis.zatenSilinmis");
@@ -565,8 +565,8 @@ function SessionCard({
   // KT1c (Y411): başlatma türü (sunucu `/history/` öğesi); bobin ayarlıysa değer aralığı ipucu (detay ve PDF ile aynı aralık).
   // Eski / tanınmayan kayıtta tür null → rozet YOK; toplu türde gelen aralık gösterilmez (tek değer zaten satırda).
   const baslatmaTuru = gecmisBaslatmaTuruOku(session.baslatma_turu);
-  const bobinAraligi =
-    baslatmaTuru === "bobin" && session.bobin_ayar_araligi ? bobinAyarOzeti(t, session.bobin_ayar_araligi) : null;
+  const aralik = baslatmaTuru === "bobin" ? session.bobin_ayar_araligi : null;
+  const bobinAraligi = aralik ? bobinAyarOzeti(t, aralik) : null;
 
   const downloadPdf = () => {
     downloadFileWithAuth(`${serviceConfig.apiBaseUrl}/history/export_pdf?session_ids=${session.id}`, `PEMF_Rapor_${session.patient_name || "hasta"}_${session.id}.pdf`, showToast);
@@ -672,7 +672,9 @@ function SessionCard({
         <Detail label={t("seans.detay.mod")} value={modEtiketi(t, session.treatment_mode || "") || "-"} />
         <Detail label={t("ai.pro.adim.hedef")} value={hedefEtiketi(t, session.target_condition || "") || "-"} />
         <Detail label={t("kontrol.sinir.sure")} value={t("seans.gecmis.sureDk", { sure: session.duration_minutes || 0 })} />
-        <Detail label={t("kontrol.bobin.frekans")} value={`${session.frequency_hz || 0} Hz`} />
+        {/* DT-K2 (istem 100 · Y395): bobin ayarlı seansta "Frekans" karta GİDEN bobin frekanslarıdır (aralık; PDF / CSV ile aynı) — üst
+            satırın frekansı hiçbir bobine gitmedi (kayıt onu artık yazmaz). Öteki seanslarda kaydın tek frekansı. */}
+        <Detail label={t("kontrol.bobin.frekans")} value={`${aralik ? aralikMetni(aralik.frequency) : session.frequency_hz || 0} Hz`} />
         {/* D1.89 · B-6.27: reçete CİHAZA GÖNDERİLMEZ → "(kayıt)"; reçetesiz seans "0 mT" değil "—". */}
         <Detail label={t("kontrol.yogunluk.kayit")} value={kayitYogunlugu(session.intensity_mt)} />
       </View>
