@@ -276,6 +276,8 @@
     "hepsiBipolarEtiketi": "Drive all capable coils bipolar",
     "hepsiUnipolar": "All Unipolar",
     "hepsiUnipolarEtiketi": "Drive all coils unipolar",
+    "kayitliBaslatincaUygulanir_one": "Selection saved: coil {{liste}} — applied to the board when driving starts.",
+    "kayitliBaslatincaUygulanir_other": "Selection saved: coils {{liste}} — applied to the board when driving starts.",
     "kipDegismedi": "The mode did not change — saved.",
     "kutuBildirmedi": ", the board has not reported yet",
     "kutuEtiketi": "Coil {{id}}, {{tip}}",

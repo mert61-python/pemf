@@ -40,6 +40,9 @@ import { useTranslation } from "react-i18next";
 
 /** TD6 · K8 (tezgâh Oturum 13): tek dokunuş, tam köprülü bobini DC bileşenli tek yönlü sürüşe KALICI geçiriyordu — onay ister.
  *  Ters yön (tek yönlüden çift yönlüye) firmware varsayılanına dönüştür; onay istemez. */
+/** Sürüş sırasında kip uyuşmazlığının kırmızıya dönmesi için kesintisiz sürmesi gereken süre (kart yeni kipi bir sonraki ACK'te bildirir). */
+export const UYUSMAZLIK_KALICI_MS = 3000;
+
 export const tekYonluOnayBaslik = (): string => i18n.t("kontrol.surus.tekYonluBaslik");
 export const tekYonluOnayMetni = (): string => i18n.t("kontrol.surus.tekYonluMetni");
 
@@ -163,6 +166,20 @@ export function SurusKipiSecici({
   const farkli = stmCoils
     .filter((c, i) => typeof c.unipolar === "boolean" && c.unipolar !== (bipolarYetenek(c) ? istek[i] : true))
     .map((c) => c.id);
+  // İstem 110 R1 (tezgâh 09-12, sahip "neden hata"): kip karta sürüş paketiyle gider → sürüş YOKKEN uyuşmazlık beklenen durumdur:
+  // NÖTR "kaydedildi, başlatınca uygulanır". Kırmızı (metin + çerçeve) YALNIZ sürüş sırasında aynı uyuşmazlık
+  // `UYUSMAZLIK_KALICI_MS`'den uzun SÜRERSE (geçişte kart yeni kipi bir sonraki ACK'te bildirir). Küme / sürüş değişince süre baştan.
+  const farkliAnahtar = farkli.join(", ");
+  const [kaliciAnahtar, setKaliciAnahtar] = useState<string | null>(null);
+  useEffect(() => {
+    if (!surusVar || !farkliAnahtar) return undefined;
+    const id = setTimeout(() => setKaliciAnahtar(farkliAnahtar), UYUSMAZLIK_KALICI_MS);
+    return () => {
+      clearTimeout(id);
+      setKaliciAnahtar(null);
+    };
+  }, [surusVar, farkliAnahtar]);
+  const uyusmazlikKalici = surusVar && farkli.length > 0 && kaliciAnahtar === farkliAnahtar;
 
   return (
     <View style={styles.kok}>
@@ -202,7 +219,7 @@ export function SurusKipiSecici({
           const uni = yetenekli ? istek[i] : true;
           // Kartın bildirdiği ETKİN kip. null/undefined → henüz bildirmedi.
           const etkin = typeof c.unipolar === "boolean" ? c.unipolar : null;
-          const uyusmazlik = etkin !== null && etkin !== uni;
+          const uyusmazlik = uyusmazlikKalici && etkin !== null && etkin !== uni;
           return (
             <TouchableOpacity
               key={c.id}
@@ -245,9 +262,14 @@ export function SurusKipiSecici({
             .join("  ")}
         </Text>
       )}
-      {farkli.length > 0 && (
+      {uyusmazlikKalici && (
         <Text style={[styles.not, styles.uyusmazlik]}>
-          {t("kontrol.surus.uyusmazlik", { count: farkli.length, liste: farkli.join(", ") })}
+          {t("kontrol.surus.uyusmazlik", { count: farkli.length, liste: farkliAnahtar })}
+        </Text>
+      )}
+      {!surusVar && farkli.length > 0 && (
+        <Text style={[styles.not, styles.durum]}>
+          {t("kontrol.surus.kayitliBaslatincaUygulanir", { count: farkli.length, liste: farkliAnahtar })}
         </Text>
       )}
       {durum && <Text style={[styles.not, styles.durum]}>{durum}</Text>}

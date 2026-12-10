@@ -71,13 +71,17 @@ test("KRITIK: kart henuz bildirmediyse kayitli istekten baslar (bir sonraki suru
 });
 
 test("KRITIK: kartin UYGULADIGI kip secimden farkliysa METINLE soylenir (bobin listesi)", () => {
-  // Kayıtlı istek BİP (değişiklik bekliyor), kart henüz eski kipte (UNİ) → çerçeve TEK BAŞINA yetmez.
+  // Kayıtlı istek BİP, kart eski kipte (UNİ) → çerçeve TEK BAŞINA yetmez. İstem 110 R1: kırmızı metin SÜRÜŞ sırasında uyuşmazlık
+  // 3 sn'den uzun sürerse (sürüş yokken nötr metin — SurusKipiSecici.R241.uyusmazlikRengi).
+  jest.useFakeTimers();
   const coils = bobinler([
-    { unipolarIstek: false, unipolar: true },
+    { unipolarIstek: false, unipolar: true, running: true },
     { unipolarIstek: false, unipolar: true },
     { unipolarIstek: false, unipolar: false },
   ]);
   const { getByText } = render(<SurusKipiSecici coils={coils} stmConnected />);
+  act(() => { jest.advanceTimersByTime(3000); });
+  jest.useRealTimers();
   const metin = getByText(/seçiminizden farklı/);
   expect(metin.props.children).toBe(
     "⚠️ Kartın şu an uyguladığı kip seçiminizden farklı: bobin 1, 2. Seçim kayıtlı; karta bir sonraki sürüşte (bobin başlatılınca) gider.",
@@ -88,11 +92,14 @@ test("EN: uyusmazlik metni Ingilizce ve cogul", async () => {
   await act(async () => {
     await i18n.changeLanguage("en");
   });
+  jest.useFakeTimers();
   const coils = bobinler([
-    { unipolarIstek: false, unipolar: true },
+    { unipolarIstek: false, unipolar: true, running: true },
     { unipolarIstek: false, unipolar: true },
   ]);
   const { getByText, getByLabelText } = render(<SurusKipiSecici coils={coils} stmConnected />);
+  act(() => { jest.advanceTimersByTime(3000); });
+  jest.useRealTimers();
   expect(getByText(/different mode than your selection/).props.children).toBe(
     "⚠️ The board is currently applying a different mode than your selection: coils 1, 2. Your selection is saved and reaches the board on the next drive (when a coil starts).",
   );

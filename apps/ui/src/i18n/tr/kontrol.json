@@ -276,6 +276,8 @@
     "hepsiBipolarEtiketi": "Yetenekli tüm bobinleri bipolar sür",
     "hepsiUnipolar": "Hepsi Unipolar",
     "hepsiUnipolarEtiketi": "Tüm bobinleri unipolar sür",
+    "kayitliBaslatincaUygulanir_one": "Seçim kaydedildi: bobin {{liste}} — sürüş başlatılınca karta uygulanır.",
+    "kayitliBaslatincaUygulanir_other": "Seçim kaydedildi: bobin {{liste}} — sürüş başlatılınca karta uygulanır.",
     "kipDegismedi": "Kip değişmedi — kaydedildi.",
     "kutuBildirmedi": ", kart henüz bildirmedi",
     "kutuEtiketi": "Bobin {{id}}, {{tip}}",
