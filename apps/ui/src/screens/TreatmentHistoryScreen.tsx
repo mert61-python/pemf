@@ -14,7 +14,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
 import { aramaEslesir } from "@/utils/aramaNormalize";
-import { hedefEtiketi, modEtiketi, nedenliDurum } from "@/utils/seansDegerEtiketi";
+import { hedefEtiketi, modEtiketi, nedenliDurum, surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
 import {
   inScope,
   kimlikIstemiMetni,
@@ -635,6 +635,12 @@ function SessionCard({
         </TouchableOpacity>
         <View style={{flexShrink: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.sm}}>
           <StatusPill label={statusEtiketi(session.session_status, session.durdurma_nedeni)} state={state} />
+          {/* KA KP13 (istem 112): AI Pro sürüş amacı küçük ek ("Sürüş: Odaklı"); eski / AI Pro dışı kayıtta yok. */}
+          {surusAmaciEtiketi(t, session.odak_amac) ? (
+            <Text style={styles.muted} numberOfLines={1} testID={`gecmis-amac-${session.id}`}>
+              {t("ai.pro.onay.odak.amacSatiri", { amac: surusAmaciEtiketi(t, session.odak_amac) })}
+            </Text>
+          ) : null}
           {/* ⚠️ SAHİP BİLDİRİMİ (2026-09-12): "paylaşım seçeneği ve pdf butonu aynı işi
               yapıyor seans başına. birini tutalım birini kaldır."
               ÖLÇÜLDÜ — DOĞRUYDU: `handleShareReport` ile `downloadPdf` AYNI uca, AYNI dosya

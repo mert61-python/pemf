@@ -55,6 +55,7 @@
     "sureBilinmiyorNotu": "This session's end evidence could not be read across three app starts; the session duration and the applied dose are unknown — no estimated value was recorded.",
     "sureDkSn": "{{m}}min {{s}}s",
     "sureSn": "{{s}}s",
+    "surusAmaci": "Drive goal",
     "tarih": "Date",
     "yuklenemedi": "Session details could not be loaded.",
     "yukleniyor": "Loading details…"

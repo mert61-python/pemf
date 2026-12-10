@@ -29,7 +29,7 @@ import { colors, spacing, typography, rs, layoutMax, touch } from "@/theme/token
 import { apiGet } from "@/services/apiClient";
 import { kayitYogunlugu, olculenAlanOrt } from "@/utils/yogunlukGosterimi";
 import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
-import { hedefEtiketi, modEtiketi, nedenliDurum } from "@/utils/seansDegerEtiketi";
+import { hedefEtiketi, modEtiketi, nedenliDurum, surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
 import { bobinAyarOzeti, type BobinAyarAraligi } from "@/utils/bobinAyarAraligi";
 import { baslatmaTuruOku } from "@/types/domain";
 import { downloadFileWithAuth } from "@/services/dosyaIndir";
@@ -97,6 +97,8 @@ interface SessionInfo {
   session_status?: string;
   /** YS2 a (B1): AI Pro durdurma nedeni kodu (`plaka_kaydi` / `plaka_dogrulanamadi` / `hedef_kaybi`); yoksa null. */
   durdurma_nedeni?: string | null;
+  /** KA KP13 (istem 112): AI Pro sürüş amacı kodu (`odakli` / `en_yuksek`); eski / AI Pro dışı kayıtta null. */
+  odak_amac?: string | null;
   /** CH3 · Y152: seansın ölçülen alanı ÷5 düzeltildiyse not (backend `utils/mt_duzeltme.NOT_METNI`); değilse boş. */
   alan_notu?: string;
   /** KT1b (istem 89 · Y402): Kontrol'ün hangi Başlat'ı ("toplu" / "bobin"); eski / Otomatik / AI Pro kaydında null. */
@@ -351,6 +353,10 @@ function SummarySection({ session, adsizAd }: { session: SessionInfo | null; ads
         <SummaryItem label={t("ai.pro.adim.hedef")} value={hedefEtiketi(t, session.target_condition || "") || "—"} />
         <SummaryItem label={t("seans.detay.operator")} value={session.operator_name || "—"} />
         <SummaryItem label={t("seans.detay.durum")} value={statusEtiketi(session.session_status, session.durdurma_nedeni)} />
+        {/* KA KP13 (istem 112): AI Pro seansının sürüş amacı (onay penceresindeki ad); eski / AI Pro dışı kayıtta satır yok. */}
+        {surusAmaciEtiketi(t, session.odak_amac) ? (
+          <SummaryItem label={t("seans.detay.surusAmaci")} value={surusAmaciEtiketi(t, session.odak_amac)} />
+        ) : null}
         {/* KT1b (Y402 · KT1 S-KT.1): seans hangi Başlat'la başladı + bobin başına ayar aralıkları (PDF ile aynı kaynak). */}
         {baslatmaTuru ? (
           <SummaryItem

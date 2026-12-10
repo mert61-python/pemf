@@ -91,6 +91,18 @@ export const nedenliDurum = (t: TFunction, durum: string, neden?: string | null)
   return anahtar ? t("seans.durumNedenli", { durum, neden: t(anahtar as never) }) : durum;
 };
 
+/** KA KP13 (istem 112): AI Pro sürüş amacı KODU (backend `session_parameters.odak_amac`, `utils/seans_durum.SURUS_AMACLARI` ile AYNI) → onay
+ *  penceresindeki ad (`ai.pro.onay.odak.amac.*`). Boş / bilinmeyen kod (eski kayıt, AI Pro dışı seans) → "" (satır gösterilmez). */
+const SURUS_AMACLARI: Record<string, string> = {
+  odakli: "ai.pro.onay.odak.amac.odakli",
+  en_yuksek: "ai.pro.onay.odak.amac.en_yuksek",
+};
+
+export const surusAmaciEtiketi = (t: TFunction, kod?: string | null): string => {
+  const amacAnahtari = kod ? SURUS_AMACLARI[kod] : undefined;
+  return amacAnahtari ? (t(amacAnahtari as never) as string) : "";
+};
+
 /** Seans modunun GÖRÜNEN adı. ⚠️ Değer (`Manuel` / `Otomatik` / `AI` / `AI Pro · …`) seansa / DB'ye GİDER → DEĞİŞMEZ; "AI" iki dilde aynıdır. */
 export const modEtiketi = (t: TFunction, mod: string): string => {
   switch (mod) {

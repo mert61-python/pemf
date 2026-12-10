@@ -958,6 +958,7 @@
       "serbest": "free",
       "sure": "Duration",
       "sureSn": "Duration (s)",
+      "surusAmaci": "Drive goal",
       "tahminMt": "Model estimate (mT)",
       "tedaviModu": "Session Mode",
       "tedaviSeanslari": "SESSIONS",
@@ -1061,6 +1062,10 @@
     },
     "sonuc": {
       "baslatilmadi": "the session was NOT STARTED"
+    },
+    "surusAmaci": {
+      "en_yuksek": "Highest field at target",
+      "odakli": "Focused"
     },
     "uyari": {
       "espErisilemez": "No system connection — the ESP coils {{esp_coils}} may NOT be active (the STM coils are running).",

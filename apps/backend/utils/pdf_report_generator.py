@@ -47,7 +47,7 @@ except ImportError:
 from database.treatment_history_db import get_treatment_db
 
 from utils import bobin_ayarlari, ceviri
-from utils.seans_durum import durum_etiketi, hedef_etiketi, mod_etiketi
+from utils.seans_durum import durum_etiketi, hedef_etiketi, mod_etiketi, surus_amaci_etiketi
 
 # DENETIM P2: rapor sorgulari SABIT limit=1000 kullaniyordu → yogun bir klinikte en yeni 1000
 # seansin DISINDA kalan kayitlar rapora SESSIZCE girmiyordu (hasta raporunda eksik gecmis;
@@ -751,6 +751,10 @@ class PDFReportGenerator:
             )
         if _aralik:
             _ek.append([ceviri.t("pdf.seans.bobinAyari"), bobin_ayarlari.ozet_metni(_aralik)])
+        # KA KP13 (istem 112): AI Pro seansının sürüş amacı (odaklı / hedefte en yüksek alan); eski / AI Pro dışı kayıtta satır YOK.
+        _amac = surus_amaci_etiketi((parameters.get('odak_amac') or {}).get('value'))
+        if _amac:
+            _ek.append([ceviri.t("pdf.seans.surusAmaci"), _amac])
         rows[8:8] = _ek
         if include_patient_info:
             # ⚠️ SEANS SATIRINA DÜŞ (kampanya bulgusu S18-EK, 2026-08-14). Eskiden ad YALNIZCA

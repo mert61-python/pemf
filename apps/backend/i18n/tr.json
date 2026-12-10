@@ -958,6 +958,7 @@
       "serbest": "serbest",
       "sure": "Süre",
       "sureSn": "Süre (sn)",
+      "surusAmaci": "Sürüş amacı",
       "tahminMt": "Model tahmini (mT)",
       "tedaviModu": "Seans Modu",
       "tedaviSeanslari": "SEANSLAR",
@@ -1061,6 +1062,10 @@
     },
     "sonuc": {
       "baslatilmadi": "seans BAŞLATILMADI"
+    },
+    "surusAmaci": {
+      "en_yuksek": "Hedefte en yüksek alan",
+      "odakli": "Odaklı"
     },
     "uyari": {
       "espErisilemez": "Sistem bağlantısı yok — ESP bobinleri {{esp_coils}} aktif OLMAYABİLİR (STM bobinleri çalışıyor).",

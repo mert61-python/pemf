@@ -505,7 +505,8 @@ class SeansKarisimi:
                            COALESCE(NULLIF(sp_owner_email.parameter_value, ''), pt.owner_email) as owner_email,
                            sp_durdurma.parameter_value as durdurma_nedeni,
                            sp_baslatma.parameter_value as baslatma_turu,
-                           sp_bobin_ayar.parameter_value as bobin_ayarlari
+                           sp_bobin_ayar.parameter_value as bobin_ayarlari,
+                           sp_odak_amac.parameter_value as odak_amac
                     FROM treatment_sessions ts
                     LEFT JOIN session_parameters sp_name ON ts.id = sp_name.session_id AND sp_name.parameter_name = 'patient_name'
                     LEFT JOIN session_parameters sp_surname ON ts.id = sp_surname.session_id AND sp_surname.parameter_name = 'patient_surname'
@@ -521,6 +522,7 @@ class SeansKarisimi:
                     LEFT JOIN session_parameters sp_durdurma ON ts.id = sp_durdurma.session_id AND sp_durdurma.parameter_name = 'durdurma_nedeni'
                     LEFT JOIN session_parameters sp_baslatma ON ts.id = sp_baslatma.session_id AND sp_baslatma.parameter_name = 'baslatma_turu'
                     LEFT JOIN session_parameters sp_bobin_ayar ON ts.id = sp_bobin_ayar.session_id AND sp_bobin_ayar.parameter_name = 'bobin_ayarlari'
+                    LEFT JOIN session_parameters sp_odak_amac ON ts.id = sp_odak_amac.session_id AND sp_odak_amac.parameter_name = 'odak_amac'
                     LEFT JOIN patients pt ON ts.patient_id = pt.id
                     WHERE 1=1
                 '''

@@ -162,6 +162,20 @@ DURDURMA_NEDENLERI: dict[str, str] = {
 }
 
 
+#: KA KP13 (istem 112): AI Pro sürüş amacı kodu (`session_parameters.odak_amac`, Y386 `ai_pro_hedef.odak_amaci`) -> katalog ANAHTARI. TR metni
+#: onay penceresindeki adla bayt bayt aynı (arayüz `ai.pro.onay.odak.amac.*`).
+SURUS_AMACLARI: dict[str, str] = {
+    "odakli": "seans.surusAmaci.odakli",
+    "en_yuksek": "seans.surusAmaci.en_yuksek",
+}
+
+
+def surus_amaci_etiketi(kod) -> str:
+    """KA KP13: AI Pro sürüş amacı kodu → istek dilinde ad; boş / bilinmeyen kod (eski kayıt, AI Pro dışı seans) → "" (satır gösterilmez)."""
+    amac_anahtari = SURUS_AMACLARI.get(str(kod or ""))
+    return ceviri.t(amac_anahtari) if amac_anahtari else ""
+
+
 def durum_etiketi(durum, neden=None) -> str:
     """Ham seans durumunu Türkçe gösterim etiketine çevirir.
 
