@@ -14396,6 +14396,17 @@
    "birlesikIstisna": [],
    "not": "KT1b (istem 89 · Y402) yeni dosya; KT1c'de deftere eklendi (commit'e dek git ls-files'ta görünmüyordu)"
   },
+  "apps/ui/src/utils/seansSuresi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "İstem 110 R1 yeni dosya (< 1 dk seans süresi saniye; metin katalogdan `seans.detay.sureSn`)"
+  },
   "apps/backend/servers/ikiz_veri.py": {
    "yuzey": "sunucu",
    "grup": "sunucu-10h-servis",
