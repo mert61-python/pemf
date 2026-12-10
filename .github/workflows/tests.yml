@@ -110,6 +110,11 @@ jobs:
     env:
       PYTHONIOENCODING: utf-8
       CI_PARCA_TOPLAM: ${{ inputs.parca_sayisi || '6' }}
+      # R241 R3 (S-CH2.2 / S-R0.1 'dönen' kolu): gerçek-model süreci İKİ OpenMP çalışma zamanı yükler (Intel libiomp5md + MSVC vcomp140);
+      # meşgul beklemeleri 4 vCPU'da birbirini aç bırakıp testi 600 sn sınırına asıyordu (koşu 48619742338: tanı "dönen 3"). Yalnız CI —
+      # ürün bu değişkenleri ayarlamaz; iş parçacığı sayısı / sayısal sonuç aynı. Kapı: tests/test_R241_ci_openmp_PASIF_bekleme.py
+      OMP_WAIT_POLICY: PASSIVE
+      KMP_BLOCKTIME: "0"
     outputs:
       kip: ${{ steps.kip.outputs.kip }}
     strategy:
