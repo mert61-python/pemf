@@ -1313,8 +1313,8 @@ def _pemf_alanlari(payload: dict, model: str, kosulsuz: bool = False) -> dict:
 
         _d = _pk.yanit_alanlari(payload, model=model, kosulsuz=kosulsuz)  # T3 · Y189: koşulsuz kip (tek kaynak)
         _d["pemf_kapisi"] = ai_pro_hedef.kapi_cevir(
-            _d["pemf_kapisi"]
-        )  # KD: fiziksel (kalibrasyon) nedenleri istek dilinde
+            _d["pemf_kapisi"], (payload.get("kalibrasyon") or {}).get("olcum")
+        )  # KD: fiziksel (kalibrasyon) nedenleri istek dilinde (KA KP6: kuyu aralığı sapmasıyla)
         _eski = ai_pro_hedef.kalibrasyon_eski_metni(payload)  # KD-1 sahip: "kalibre etmeden devam" → kalıcı uyarı
         if _eski:
             _d["kalibrasyon_uyarisi"] = _eski

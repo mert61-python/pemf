@@ -401,13 +401,16 @@ def test_KRITIK_kamera_2cm_ASAGI_plaka_OLCUSU_tutmaz_GEOMETRI_kapisi(sentetik, t
 
 
 def test_KRITIK_kuyu_araligi_TEK_BASINA_yukseklik_degisimini_yakalar(sentetik, tmp_path):
-    """Referans karesiz kalibrasyon (sahne denetimi yok): 1,5 cm yükseklik değişimi YALNIZ kuyu aralığıyla yakalanır (2 cm'de plaka
-    ölçüsü %10'u aşar → KA KP1 geometri kapısı önce keser)."""
+    """Referans karesiz kalibrasyon (sahne denetimi yok): 1,5 cm yükseklik değişimi kuyu aralığını %3'ün üstünde saptırır. KA KP6 (istem
+    112): %3–%8 arası artık UYARI (`kuyu_araligi_sapti`, doğru plakada karelerin %16'sı %3'ü aşıyordu); ENGEL %8'de (≈ 3 cm taban) ve
+    kendi koduyla (test_KA_KP6); 2 cm'de plaka ölçüsü %10'u aşar → KA KP1 geometri kapısı keser. Kamera oynaması sabit sahne + işaret
+    pozuyla yakalanır (kabul edilen risk, plan KP6)."""
     duz = _sentetik_kayit(tmp_path, sentetik, referans=False)
     R2, t2 = sh.poz((27.5, 180.0, -122.5))
     res, _ = _petri(duz, tmp_path).process_image(sh.ciz(R2, t2, sentetik["K"], sentetik["D"], plaka=(60.0, 20.0)))
     ka = res.kalibrasyon["olcum"]["kuyu_araligi"]
-    assert ka["gecti"] is False and ka["sapma"] > 0.03 and res.pemf_valid is False, ka
+    assert ka["gecti"] is False and 0.03 < ka["sapma"] <= 0.08, ka
+    assert res.kalibrasyon["engeller"] == [] and any(str(w).startswith("kuyu_araligi_sapti") for w in res.warnings)
     assert "sahne" not in res.kalibrasyon["olcum"]
 
 

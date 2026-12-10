@@ -75,6 +75,10 @@ KUYU_PIKSEL_SIGMA = 0.7
 OLCU_SIGMA_MM = 6.0
 #: Sahip (istem 44 §1c): eşlenen kuyu aralığı 19,3 mm'den bundan fazla saparsa kamera oynamış sayılır.
 KUYU_ARALIGI_TOLERANSI = 0.03
+#: KA KP6 (istem 112): kuyu aralığı ENGEL eşiği — %3 (`KUYU_ARALIGI_TOLERANSI`) artık yalnız UYARI. ÖLÇÜLDÜ (KA1): köşeleri DOĞRU (≤ 12,5 mm)
+#: 166 karede Hough aralık sapması ortanca %2,1, %90'lık %3,4, en çok %7,1 → 26 / 166 (%16) %3'ü aşıyor, %8'i aşan YOK; orta bölgede
+#: "Konum ölçülemedi — kamera oynamış" bu yüzden çıkıyordu. %8 ≈ 3 cm taban hatası; kamera oynaması sabit sahne + işaret pozuyla yakalanır.
+KUYU_ARALIGI_ENGEL_TOLERANSI = 0.08
 #: Y306 (sahip 19-11, OTB [SAHİBE] 1): Hough kuyu aralığı kamera oynamadan hareketsiz plakada kareden kareye %0,2–7,4 salınıyor →
 #: kamera / taban yüksekliği kararı son bu kadar ölçümün ORTANCASIYLA verilir (tolerans aynı); pencere sağlayıcıda, seans başında ve
 #: sabit numune referansı kurulurken boşalır.

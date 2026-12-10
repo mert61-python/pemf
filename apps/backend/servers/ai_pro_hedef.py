@@ -743,9 +743,18 @@ def kalite_metni(karar: str) -> str:
     return ceviri.t("ai.kalite.bulanik")
 
 
-def kapi_metni(kod: str) -> str | None:
+def kapi_metni(kod: str, olcum=None) -> str | None:
     """KD: PEMF kapısının FİZİKSEL (kalibrasyon) nedeni → istek / cihaz dilinde EYLEM metni. ai_hub metni Türkçe TABANDIR (ai_hub
-    backend'i içe aktarmaz); arayüze giden metin buradan. Bilinmeyen kod → None (hocanın metni olduğu gibi kalır)."""
+    backend'i içe aktarmaz); arayüze giden metin buradan. Bilinmeyen kod → None (hocanın metni olduğu gibi kalır). `olcum`: hattın
+    kalibrasyon ölçümü (`result.kalibrasyon["olcum"]`) — KA KP6 kuyu aralığı sapmasını söyler."""
+    if kod == "kuyu_araligi_sapti":
+        ka = olcum.get("kuyu_araligi") if isinstance(olcum, dict) else None
+        sapma = (
+            "?"
+            if not isinstance(ka, dict) or ka.get("sapma") is None
+            else ceviri.sayi_metni(100.0 * float(ka["sapma"]), 1)
+        )
+        return ceviri.t("ai.pemf.kapi.kuyuAraligiSapti", sapma=sapma)
     if kod == "kalibrasyon_yok":
         from servers import kabin_isaret_konumu
 
@@ -787,15 +796,16 @@ def kalibrasyon_eski_metni(payload) -> str | None:
     return None
 
 
-def kapi_cevir(kapi):
-    """PEMF kapısı sözlüğünün FİZİKSEL kod mesajlarını (ve ilk eylemi) dile çevir; diğerleri AYNEN (hocanın metni)."""
+def kapi_cevir(kapi, olcum=None):
+    """PEMF kapısı sözlüğünün FİZİKSEL kod mesajlarını (ve ilk eylemi) dile çevir; diğerleri AYNEN (hocanın metni). `olcum`: hattın
+    kalibrasyon ölçümü (KA KP6 kuyu aralığı sapması metne girer)."""
     if not isinstance(kapi, dict):
         return kapi
     mesajlar = []
     for m in kapi.get("mesajlar") or []:
         m = dict(m) if isinstance(m, dict) else m
         if isinstance(m, dict):
-            metin = kapi_metni(str(m.get("kod") or ""))
+            metin = kapi_metni(str(m.get("kod") or ""), olcum)
             if metin:
                 m["metin"] = metin
         mesajlar.append(m)
@@ -1242,7 +1252,10 @@ class _EmCvSaglayici:
 
         fiziksel_hata = not basarili and any(k in pemf_kapisi.FIZIKSEL for k in pemf_kapisi.uyari_kodlari([hata]))
         if basarili or fiziksel_hata:
-            kapi = kapi_cevir(pemf_kapisi.degerlendir(result, model=self.kapi_modeli, kosulsuz=self.kosulsuz))
+            kapi = kapi_cevir(
+                pemf_kapisi.degerlendir(result, model=self.kapi_modeli, kosulsuz=self.kosulsuz),
+                (getattr(result, "kalibrasyon", None) or {}).get("olcum"),
+            )
             meta["pemf_kapisi"] = kapi
             if not kapi["surulebilir"]:
                 air.logger.warning("%s karesi tüketim kapısında REDDEDİLDİ: %s", self.ad, kapi["nedenler"])

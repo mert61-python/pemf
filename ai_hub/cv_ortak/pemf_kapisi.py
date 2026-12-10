@@ -57,6 +57,8 @@ FIZIKSEL = (
     "kalibrasyon_bozuk",
     "kalibrasyon_kamera_farkli",
     "kamera_oynamis",
+    # KA KP6: kuyu aralığı %8'den fazla sapıyor (plaka eğik / numune tabanı ayarı) — konum kabin çerçevesinde geçersiz.
+    "kuyu_araligi_sapti",
     "fantom_ayari_yok",
     "fantom_boyu_farkli",
     "fantom_degil",
@@ -112,6 +114,9 @@ _EYLEM = {
     ),
     "kamera_oynamis": (
         "Kamera oynamış olabilir ya da taban yüksekliği ayarı yanlış — yeniden kalibre edin ya da (kayma küçükse) kalibre etmeden devam edin."
+    ),
+    "kuyu_araligi_sapti": (
+        "Kuyu aralığı beklenenden farklı ölçüldü — plaka eğik ya da numune tabanı ayarı yanlış olabilir; plakayı cam tabana düz koyun."
     ),
     "kor_bolge_on": "Numune ön camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi arkaya kaydırın.",
     "kor_bolge_arka": "Numune arka camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi öne kaydırın.",

@@ -27,6 +27,13 @@ def _sd():
     return sd
 
 
+@pytest.fixture(autouse=True)
+def _engel_esigi_eski(monkeypatch):
+    """KA KP6: kuyu aralığı ENGELİ artık %8 (%3-%8 uyarı) ve kendi kodu `kuyu_araligi_sapti`. Bu dosya pencere ORTANCASI mekanizmasını
+    ölçer: sentetik kabinde %8'i aşan aralık sapması plaka geometri kapısını (KA KP1) da aşar → mekanizma %3 engel eşiğiyle sınanır."""
+    monkeypatch.setattr(_sd(), "KUYU_ARALIGI_ENGEL_TOLERANSI", 0.03)
+
+
 def _kareler(s):
     """İyi kare (kalibrasyon pozu) + kuyu aralığını %3'ün üstünde saptıran kare (1,5 cm yükseklik değişimi — gürültü yerine; 2 cm'de
     plaka ölçüsü %10'u aşar ve KA KP1 geometri kapısı ızgarayı aralıktan ÖNCE keser)."""
@@ -49,11 +56,11 @@ def test_KRITIK_tek_gurultulu_olcum_ENGEL_vermez_son_olcumlerin_ORTANCASI(sentet
     pencere: list = []
     for _ in range(2):
         r = _isle(duz, tmp_path, iyi, pencere)
-        assert "kamera_oynamis" not in r.kalibrasyon["engeller"], r.kalibrasyon
+        assert "kuyu_araligi_sapti" not in r.kalibrasyon["engeller"], r.kalibrasyon
     r = _isle(duz, tmp_path, sapan, pencere)
     ka = r.kalibrasyon["olcum"]["kuyu_araligi"]
     assert ka["kare_sapma"] > 0.03 and ka["sapma"] <= 0.03 and ka["pencere"] == 3, ka
-    assert ka["gecti"] is True and "kamera_oynamis" not in r.kalibrasyon["engeller"], r.kalibrasyon
+    assert ka["gecti"] is True and "kuyu_araligi_sapti" not in r.kalibrasyon["engeller"], r.kalibrasyon
     assert len(pencere) == 3
 
 
@@ -63,7 +70,7 @@ def test_KARSIT_pencere_YOKSA_ayni_kare_bugunku_gibi_ENGEL(sentetik, tmp_path): 
     r = _isle(duz, tmp_path, sapan, None)
     ka = r.kalibrasyon["olcum"]["kuyu_araligi"]
     assert "pencere" not in ka and "kare_sapma" not in ka and ka["gecti"] is False, ka
-    assert "kamera_oynamis" in r.kalibrasyon["engeller"] and r.pemf_valid is False
+    assert "kuyu_araligi_sapti" in r.kalibrasyon["engeller"] and r.pemf_valid is False
 
 
 def test_KRITIK_KALICI_sapma_pencerenin_YARISINI_gecince_ENGEL(sentetik, tmp_path):  # noqa: F811
@@ -74,7 +81,7 @@ def test_KRITIK_KALICI_sapma_pencerenin_YARISINI_gecince_ENGEL(sentetik, tmp_pat
     for _ in range(2):
         _isle(duz, tmp_path, iyi, pencere)
     sonuc = [_isle(duz, tmp_path, sapan, pencere) for _ in range(3)]
-    assert ["kamera_oynamis" in r.kalibrasyon["engeller"] for r in sonuc] == [False, False, True]
+    assert ["kuyu_araligi_sapti" in r.kalibrasyon["engeller"] for r in sonuc] == [False, False, True]
     son = sonuc[-1]
     assert son.pemf_valid is False and son.kalibrasyon["olcum"]["kuyu_araligi"]["sapma"] > 0.03
     assert any("son 5 olcumun ortancasi" in str(w) for w in son.warnings), son.warnings
@@ -85,7 +92,7 @@ def test_KRITIK_BOS_pencerede_ilk_sapan_olcum_ENGEL_seans_basinda_korunmaz(sente
     duz = _sentetik_kayit(tmp_path, sentetik, referans=False)
     _, sapan = _kareler(sentetik)
     r = _isle(duz, tmp_path, sapan, [])
-    assert "kamera_oynamis" in r.kalibrasyon["engeller"], r.kalibrasyon
+    assert "kuyu_araligi_sapti" in r.kalibrasyon["engeller"], r.kalibrasyon
 
 
 def test_ortanca_PENCERE_5_alt_ortanca_ve_TOLERANS_olcumun():

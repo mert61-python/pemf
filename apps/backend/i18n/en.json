@@ -385,12 +385,13 @@
         "kalibrasyonEski": "Outdated calibration: work continued without calibrating after the camera moved — positions may be off by ~1–2 cm; run Verify or calibrate again.",
         "kalibrasyonYok": "The cabin position is not ready — the cabin markers were not found. Empty the cabin, turn on the cabin light and press 'Check markers' in the Cabin calibration section.",
         "kameraFarkli": "The camera or resolution differs from the calibration — select the cabin camera used for the calibration or calibrate again.",
-        "kameraOynamis": "The camera may have moved or the floor height setting is wrong — while the cabin markers are visible the position is renewed automatically within a few seconds; if not, press 'Check markers' in the Cabin calibration section.",
+        "kameraOynamis": "The camera may have moved — while the cabin markers are visible the position is renewed automatically within a few seconds; if not, press 'Check markers' in the Cabin calibration section.",
         "korBolgeArka": "The sample is in the blind zone at the back glass (partly visible) — move it forward, inside the ring.",
         "korBolgeOn": "The sample is in the blind zone at the front glass (partly visible) — move it back, inside the ring.",
         "korBolgeOnSerit": "The camera does not see the first ~{{cm}} cm from the front glass.",
         "korBolgeSag": "The sample is in the blind zone at the right glass (partly visible) — move it left, inside the ring.",
-        "korBolgeSol": "The sample is in the blind zone at the left glass (partly visible) — move it right, inside the ring."
+        "korBolgeSol": "The sample is in the blind zone at the left glass (partly visible) — move it right, inside the ring.",
+        "kuyuAraligiSapti": "The well spacing differs from the expected value ({{sapma}}%) — the plate may be tilted or the sample floor setting may be wrong. Place the plate flat on the glass floor; if you use a riser, enter its height under Cabin calibration › Sample settings."
       }
     },
     "pro": {

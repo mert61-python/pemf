@@ -385,12 +385,13 @@
         "kalibrasyonEski": "Kalibrasyon eski: kamera oynadıktan sonra kalibre etmeden devam edildi — konum ~1–2 cm sapabilir; Doğrula ya da yeniden kalibre edin.",
         "kalibrasyonYok": "Kabin konumu hazır değil — kabin işaretleri bulunamadı. Kabini boşaltın, kabin ışığını açın ve Kabin kalibrasyonu bölümünde 'İşaretleri denetle'ye basın.",
         "kameraFarkli": "Kamera ya da çözünürlük kalibrasyondakinden farklı — kalibrasyon yapılan kabin kamerasını seçin ya da yeniden kalibre edin.",
-        "kameraOynamis": "Kamera oynamış olabilir ya da taban yüksekliği ayarı yanlış — kabin işaretleri görünürken konum birkaç saniye içinde kendiliğinden yenilenir; yenilenmezse Kabin kalibrasyonu bölümünde 'İşaretleri denetle'ye basın.",
+        "kameraOynamis": "Kamera oynamış olabilir — kabin işaretleri görünürken konum birkaç saniye içinde kendiliğinden yenilenir; yenilenmezse Kabin kalibrasyonu bölümünde 'İşaretleri denetle'ye basın.",
         "korBolgeArka": "Numune arka camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi öne, halkanın içine kaydırın.",
         "korBolgeOn": "Numune ön camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi arkaya, halkanın içine kaydırın.",
         "korBolgeOnSerit": "Kamera ön camdan ilk ~{{cm}} cm'yi görmüyor.",
         "korBolgeSag": "Numune sağ camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi sola, halkanın içine kaydırın.",
-        "korBolgeSol": "Numune sol camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi sağa, halkanın içine kaydırın."
+        "korBolgeSol": "Numune sol camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi sağa, halkanın içine kaydırın.",
+        "kuyuAraligiSapti": "Kuyu aralığı beklenenden farklı ölçüldü (%{{sapma}}) — plaka eğik ya da numune tabanı ayarı yanlış olabilir. Plakayı cam tabana düz koyun; altlık kullanıyorsanız Kabin kalibrasyonu › Numune ayarları'ndan yüksekliği girin."
       }
     },
     "pro": {

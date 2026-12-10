@@ -750,8 +750,12 @@ class PetriCvPipeline:
                     # OTB T-7: seansta SABIT NUMUNE referansi varken kamera / plaka yerinde mi sorusunu referans ortusmesi (mm) yanitlar;
                     # Hough araligi bu kabinde plaka oynamadan %0,2-7,4 saliniyor (olculdu) -> engel degil uyari.
                     kd.uyarilar.append("kuyu_araligi_sapti: " + neden + " - sabit numune referansi denetliyor")
+                elif float(ka["sapma"]) <= max(_sd.KUYU_ARALIGI_ENGEL_TOLERANSI, float(ka["tolerans"])):
+                    # KA KP6: %3-%8 arasi yalniz UYARI (dogru plakada %16 karede %3 asiliyor, %8 asilmiyor — KA1)
+                    kd.uyarilar.append("kuyu_araligi_sapti: " + neden)
                 else:
-                    kd.engel("kamera_oynamis", neden)
+                    # KA KP6: kendi kodu (eskiden `kamera_oynamis` — yaniltici: neden plaka egik / numune tabani ayari)
+                    kd.engel("kuyu_araligi_sapti", neden)
         elif grid is not None:
             kd.uyarilar.append("kuyu_araligi_olculemedi: izgarada yeterli Hough kuyu merkezi yok - kamera kaymasi yalniz sabit sahneden")
         if not aralik_olculdu and "sahne" not in kd.olcum:

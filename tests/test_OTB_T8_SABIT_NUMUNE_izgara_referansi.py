@@ -315,10 +315,17 @@ def test_KRITIK_T8_plate_grid_DENETIMDEN_gecmeyen_varsayimi_SECMEZ_hepsi_gecmezs
     assert r1.chosen != r0.chosen and r0.chosen in r1.olcek_elenen, (r0.chosen, r1.chosen, r1.olcek_elenen)
 
 
-def test_KRITIK_T7_seansta_kuyu_araligi_sapmasi_ENGEL_degil_UYARI_hazirlikta_ENGEL_AYNEN(sentetik, tmp_path):
-    """Gerçek pipeline + sentetik kabin: 2 cm yükseklik değişimi kuyu aralığını saptırır. Bayrak yokken (hazırlık) `kamera_oynamis`
-    ENGEL; seansta sabit numune referansı varken (sağlayıcı bayrağı açar) UYARI — konumlar hesaplanır, referans örtüşmesi denetler."""
+def test_KRITIK_T7_seansta_kuyu_araligi_sapmasi_ENGEL_degil_UYARI_hazirlikta_ENGEL_AYNEN(
+    sentetik, tmp_path, monkeypatch
+):
+    """Gerçek pipeline + sentetik kabin: yükseklik değişimi kuyu aralığını saptırır. Bayrak yokken (hazırlık) ENGEL (KA KP6: kodu
+    `kuyu_araligi_sapti`); seansta sabit numune referansı varken (sağlayıcı bayrağı açar) UYARI — konumlar hesaplanır, referans örtüşmesi
+    denetler. KA KP6 engel eşiği %8 — sentetik kabinde %8'i aşan sapma plaka geometri kapısını da aştığından bayrak ayrımı %3 eşikle."""
     import sabit_duzlem_sahne as sh
+
+    from ai_hub.cv_ortak import sabit_duzlem as sd
+
+    monkeypatch.setattr(sd, "KUYU_ARALIGI_ENGEL_TOLERANSI", 0.03)
     from test_KD_sabit_duzlem_kalibrasyonu import _petri, _sentetik_kayit
 
     duz = _sentetik_kayit(tmp_path, sentetik, referans=False)
@@ -327,12 +334,13 @@ def test_KRITIK_T7_seansta_kuyu_araligi_sapmasi_ENGEL_degil_UYARI_hazirlikta_ENG
     kare = sh.ciz(R2, t2, sentetik["K"], sentetik["D"], plaka=(60.0, 20.0))
     res, _ = _petri(duz, tmp_path).process_image(kare)
     assert (
-        res.kalibrasyon["olcum"]["kuyu_araligi"]["gecti"] is False and "kamera_oynamis" in res.kalibrasyon["engeller"]
+        res.kalibrasyon["olcum"]["kuyu_araligi"]["gecti"] is False
+        and "kuyu_araligi_sapti" in res.kalibrasyon["engeller"]
     )
     pl = _petri(duz, tmp_path)
     pl.kuyu_araligi_uyari = True
     res2, _ = pl.process_image(kare)
-    assert "kamera_oynamis" not in res2.kalibrasyon["engeller"], res2.kalibrasyon["engeller"]
+    assert "kuyu_araligi_sapti" not in res2.kalibrasyon["engeller"], res2.kalibrasyon["engeller"]
     assert any(str(w).startswith("kuyu_araligi_sapti") for w in res2.warnings), res2.warnings
 
 
