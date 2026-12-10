@@ -205,7 +205,7 @@ def _sonlu(*d) -> bool:
 
 
 def _cm_olcu(ext, p_mm) -> list[float]:
-    """Kabin mm (X, Y, Z) → sahibin ölçü dili (sol cama, ön cama, taban camına; cm)."""
+    """Kabin mm (X, Y, Z) → sahibin ölçü dili (sol / ön alüminyum profilin iç çıkıntısına, taban camına; cm — KO2 / KI2 çerçevesi, Y472 (1))."""
     return [
         round(float(ext[0]) / 2.0 - float(p_mm[0]) / 10.0, 2),
         round(float(p_mm[2]) / 10.0 + float(ext[2]) / 2.0, 2),

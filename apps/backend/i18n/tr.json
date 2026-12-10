@@ -388,7 +388,7 @@
         "kameraOynamis": "Kamera oynamış olabilir — kabin işaretleri görünürken konum birkaç saniye içinde kendiliğinden yenilenir; yenilenmezse Kabin kalibrasyonu bölümünde 'İşaretleri denetle'ye basın.",
         "korBolgeArka": "Numune arka camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi öne, halkanın içine kaydırın.",
         "korBolgeOn": "Numune ön camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi arkaya, halkanın içine kaydırın.",
-        "korBolgeOnSerit": "Kamera ön camdan ilk ~{{cm}} cm'yi görmüyor.",
+        "korBolgeOnSerit": "Kamera ön profil çıkıntısından ilk ~{{cm}} cm'yi görmüyor.",
         "korBolgeSag": "Numune sağ camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi sola, halkanın içine kaydırın.",
         "korBolgeSol": "Numune sol camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi sağa, halkanın içine kaydırın.",
         "kuyuAraligiSapti": "Kuyu aralığı beklenenden farklı ölçüldü (%{{sapma}}) — plaka eğik ya da numune tabanı ayarı yanlış olabilir. Plakayı cam tabana düz koyun; altlık kullanıyorsanız Kabin kalibrasyonu › Numune ayarları'ndan yüksekliği girin."
@@ -438,7 +438,7 @@
         "hedefSecilemedi": "{{hedef_adi}} seçilemedi — hedefi tepsinin ortasına alın, kabin ışığını artırın ve işaret üzerinde parlama olmadığından emin olun.",
         "kabinDisi": "{{ad}} konumu kabin DIŞINDA ölçüldü — açıyı değiştirmek çözmez: kabin işaretinin (arka duvardaki kare kod) kadrajda, düz ve parlamasız göründüğünü kontrol edin; sürerse kabin yapılandırmasını teknik desteğe doğrulatın.",
         "konumOlculemedi": "Konum ölçülemedi: kabin işareti (arka duvardaki kare kod) kadrajda görünmüyor. Kamerayı işaret ve hedef AYNI karede kalacak şekilde ayarlayın.",
-        "korBolge": "Kamera ön camdan ilk ~{{cm}} cm'yi görmez — numune oraya konmuş olabilir; halkaların içine kaydırın.",
+        "korBolge": "Kamera ön profil çıkıntısından ilk ~{{cm}} cm'yi görmez — numune oraya konmuş olabilir; halkaların içine kaydırın.",
         "petriYok": "Kadrajda petri plakası görünmüyor — plakayı tepsiye düz yerleştirin, kamerayı tepeden tam kadraja alın ve kabin işaretinin görünür kaldığından emin olun."
       },
       "mesaj": {

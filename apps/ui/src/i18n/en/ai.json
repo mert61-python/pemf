@@ -648,7 +648,7 @@
       "kaydedildi": "Phantom setting saved.",
       "kaydet": "Save phantom setting"
     },
-    "gorusAlani": "On the floor the camera does not see the first ~{{on}} cm from the front glass (blind zone) — place the sample inside the rings.",
+    "gorusAlani": "On the floor the camera does not see the first ~{{on}} cm from the front profile lip (blind zone) — place the sample inside the rings.",
     "hata": "The calibration request failed — try again.",
     "hesapla": "Calculate",
     "isaret": {
@@ -699,14 +699,14 @@
       "onSol": "Front-left"
     },
     "lens": {
-      "on": "To front glass (cm)",
-      "sol": "To left glass (cm)",
+      "on": "Front — to the profile's inner lip (cm)",
+      "sol": "Left — to the profile's inner lip (cm)",
       "taban": "To floor glass (cm)"
     },
     "lensBaslik": "Lens position and height (measured, cm) — checks the calibration; the base height setting uses it too",
     "lensSonKalibrasyondan": "From the last calibration (measured values) — use them as they are if the camera has not moved.",
-    "olcuAciklama": "Enter the distance to the left glass and to the front glass in cm for at least two of the numbered corners in the image (preferably diagonal: 1 and 3 or 2 and 4).",
-    "onCm": "To front glass (cm)",
+    "olcuAciklama": "Enter the distance in cm to the INNER LIP of the left and front aluminium profiles for at least two of the numbered corners in the image (preferably diagonal: 1 and 3 or 2 and 4) (not the glass — measuring to the glass adds ~1.5 cm per axis).",
+    "onCm": "Front — to the profile's inner lip (cm)",
     "paket": {
       "aciklama": "The calibration belongs to the cabin. 'Export' creates a single zip file; load it with 'Import' on the other computer that uses the cabin. Move the zip as it is — do not send the files inside it one by one.",
       "baslik": "Move the calibration (to another computer)",
@@ -738,7 +738,7 @@
     },
     "plakaYuksekligi": "Plate height (cm)",
     "sahneYok": "The fixed scene in the calibration frame is weak — camera movement is checked only by the well spacing and the phantom cannot be driven. Stick a patterned tape on the cabin floor and calibrate again.",
-    "solCm": "To left glass (cm)",
+    "solCm": "Left — to the profile's inner lip (cm)",
     "sonuc": {
       "capraz": "Cross-validation (each position from the others): {{liste}} cm",
       "gecerli": "Calibration is valid.",

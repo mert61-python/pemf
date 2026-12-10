@@ -388,7 +388,7 @@
         "kameraOynamis": "The camera may have moved — while the cabin markers are visible the position is renewed automatically within a few seconds; if not, press 'Check markers' in the Cabin calibration section.",
         "korBolgeArka": "The sample is in the blind zone at the back glass (partly visible) — move it forward, inside the ring.",
         "korBolgeOn": "The sample is in the blind zone at the front glass (partly visible) — move it back, inside the ring.",
-        "korBolgeOnSerit": "The camera does not see the first ~{{cm}} cm from the front glass.",
+        "korBolgeOnSerit": "The camera does not see the first ~{{cm}} cm from the front profile lip.",
         "korBolgeSag": "The sample is in the blind zone at the right glass (partly visible) — move it left, inside the ring.",
         "korBolgeSol": "The sample is in the blind zone at the left glass (partly visible) — move it right, inside the ring.",
         "kuyuAraligiSapti": "The well spacing differs from the expected value ({{sapma}}%) — the plate may be tilted or the sample floor setting may be wrong. Place the plate flat on the glass floor; if you use a riser, enter its height under Cabin calibration › Sample settings."
@@ -438,7 +438,7 @@
         "hedefSecilemedi": "{{hedef_adi}} could not be selected — move the target to the middle of the tray, increase the cabin light and make sure there is no glare on the marker.",
         "kabinDisi": "The position of {{ad}} was measured OUTSIDE the cabin — changing the angle will not fix this: check that the cabin marker (the square code on the back wall) is in frame, flat and free of glare; if it persists, have the cabin configuration checked by technical support.",
         "konumOlculemedi": "The position could not be measured: the cabin marker (the square code on the back wall) is not visible in frame. Adjust the camera so that the marker and the target stay in the SAME frame.",
-        "korBolge": "The camera does not see the first ~{{cm}} cm from the front glass — the sample may have been placed there; move it inside the rings.",
+        "korBolge": "The camera does not see the first ~{{cm}} cm from the front profile lip — the sample may have been placed there; move it inside the rings.",
         "petriYok": "The well plate is not visible in frame — place the plate flat on the tray, bring the camera directly overhead so the plate is fully in frame, and make sure the cabin marker stays visible."
       },
       "mesaj": {

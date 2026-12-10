@@ -648,7 +648,7 @@
       "kaydedildi": "Fantom ayarı kaydedildi.",
       "kaydet": "Fantom ayarını kaydet"
     },
-    "gorusAlani": "Kamera tabanda ön camdan ilk ~{{on}} cm'yi görmüyor (kör bölge) — numuneyi halkaların içine koyun.",
+    "gorusAlani": "Kamera tabanda ön profil çıkıntısından ilk ~{{on}} cm'yi görmüyor (kör bölge) — numuneyi halkaların içine koyun.",
     "hata": "Kalibrasyon isteği başarısız — yeniden deneyin.",
     "hesapla": "Hesapla",
     "isaret": {
@@ -699,14 +699,14 @@
       "onSol": "Ön-sol"
     },
     "lens": {
-      "on": "Ön cama (cm)",
-      "sol": "Sol cama (cm)",
+      "on": "Ön — profilin iç çıkıntısına (cm)",
+      "sol": "Sol — profilin iç çıkıntısına (cm)",
       "taban": "Taban camına (cm)"
     },
     "lensBaslik": "Lens konumu ve yüksekliği (ölçü, cm) — kalibrasyonu denetler; taban yüksekliği ayarı da buna göre",
     "lensSonKalibrasyondan": "Son kalibrasyondan (ölçülen değerler) — kamera oynamadıysa aynen kullanın.",
-    "olcuAciklama": "Görüntüdeki numaralı köşelerden en az ikisinin (tercihen çapraz: 1 ve 3 ya da 2 ve 4) sol cama ve ön cama uzaklığını cm olarak girin.",
-    "onCm": "Ön cama (cm)",
+    "olcuAciklama": "Görüntüdeki numaralı köşelerden en az ikisinin (tercihen çapraz: 1 ve 3 ya da 2 ve 4) sol ve ön alüminyum profilin İÇ ÇIKINTISINA uzaklığını cm olarak girin (cama değil — cama ölçmek her eksende ~1,5 cm fark verir).",
+    "onCm": "Ön — profilin iç çıkıntısına (cm)",
     "paket": {
       "aciklama": "Kalibrasyon kabine aittir. 'Dışa aktar' tek bir zip dosyası oluşturur; kabini kullanan öbür bilgisayarda 'İçe aktar' ile yükleyin. Zip'i olduğu gibi taşıyın — içindeki dosyaları ayrı ayrı göndermeyin.",
       "baslik": "Kalibrasyonu taşı (başka bilgisayara)",
@@ -738,7 +738,7 @@
     },
     "plakaYuksekligi": "Plaka yüksekliği (cm)",
     "sahneYok": "Kalibrasyon karesinde sabit sahne zayıf — kamera kayması yalnız kuyu aralığından denetlenir; fantom sürülemez. Kabin tabanına desenli bir bant yapıştırıp yeniden kalibre edin.",
-    "solCm": "Sol cama (cm)",
+    "solCm": "Sol — profilin iç çıkıntısına (cm)",
     "sonuc": {
       "capraz": "Çapraz doğrulama (her konum kalanlarla): {{liste}} cm",
       "gecerli": "Kalibrasyon geçerli.",

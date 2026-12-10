@@ -152,7 +152,8 @@ def dosya_sha256(yol) -> str:
 
 
 def kabin_noktasi_mm(sol_cm: float, on_cm: float, taban_cm: float, ext_cm) -> np.ndarray:
-    """Cam iç yüzünden ölçü (cm) → kabin çerçevesi (mm). +X = önden bakanın SOLU, +Z arkaya, +Y yukarı."""
+    """Alüminyum profilin İÇ ÇIKINTISINDAN ölçü (cm; KO2 / KI2 çerçevesi — Y472 (1): cama değil) → kabin çerçevesi (mm). +X = önden
+    bakanın SOLU, +Z arkaya, +Y yukarı."""
     ex, ey, ez = (float(v) for v in ext_cm)
     return np.array(
         [(ex / 2.0 - float(sol_cm)) * 10.0, (-ey / 2.0 + float(taban_cm)) * 10.0, (-ez / 2.0 + float(on_cm)) * 10.0],
