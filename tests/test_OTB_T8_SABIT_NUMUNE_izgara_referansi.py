@@ -292,7 +292,9 @@ def test_KRITIK_T8_pipeline_izgara_OLCEK_denetimi_SIKISIK_varsayimi_REDDEDER(sen
     assert denetle(_sentetik_H(s)) is False
 
 
-def test_KRITIK_T8_plate_grid_DENETIMDEN_gecmeyen_varsayimi_SECMEZ_hepsi_gecmezse_AYNEN(sentetik):
+def test_KRITIK_T8_plate_grid_DENETIMDEN_gecmeyen_varsayimi_SECMEZ_hepsi_gecmezse_IZGARA_KURULMAZ_KA_KP1(sentetik):
+    """KA KP1 (istem 112): hiçbir varsayım ölçek denetiminden geçmezse ızgara KURULMAZ (`plate_geometry`, fail-closed) — eskiden
+    bugünkü seçim AYNEN dönüyordu (aşırı ışıkta plakanın bir parçasına sığdırılan 24 kuyu)."""
     import sabit_duzlem_sahne as sh
     from test_KD_sabit_duzlem_kalibrasyonu import SOL_KONUM, _undistort
 
@@ -303,7 +305,9 @@ def test_KRITIK_T8_plate_grid_DENETIMDEN_gecmeyen_varsayimi_SECMEZ_hepsi_gecmezs
     r0 = detect_plate_wells(img, 24)
     assert r0.success and r0.olcek_elenen == []
     r_hepsi = detect_plate_wells(img, 24, izgara_denetimi=lambda H: False)
-    assert r_hepsi.chosen == r0.chosen and r_hepsi.olcek_elenen == [], "hiçbiri geçmezken seçim DEĞİŞTİ"
+    assert r_hepsi.success is False and r_hepsi.error == "plate_geometry" and not r_hepsi.detections, (
+        "hiçbiri geçmezken ızgara KURULDU"
+    )
     if len(r0.hypotheses) < 2:
         pytest.skip(f"tek varsayım: {r0.hypotheses}")
     secilen = np.asarray(r0.H_img_from_plate, float)
@@ -318,7 +322,8 @@ def test_KRITIK_T7_seansta_kuyu_araligi_sapmasi_ENGEL_degil_UYARI_hazirlikta_ENG
     from test_KD_sabit_duzlem_kalibrasyonu import _petri, _sentetik_kayit
 
     duz = _sentetik_kayit(tmp_path, sentetik, referans=False)
-    R2, t2 = sh.poz((27.5, 175.0, -122.5))
+    # KA KP1: 2 cm'de plaka ölçüsü %10'u aşar (geometri kapısı ızgarayı keser) → aralık davranışı 1,5 cm'de ölçülür
+    R2, t2 = sh.poz((27.5, 180.0, -122.5))
     kare = sh.ciz(R2, t2, sentetik["K"], sentetik["D"], plaka=(60.0, 20.0))
     res, _ = _petri(duz, tmp_path).process_image(kare)
     assert (

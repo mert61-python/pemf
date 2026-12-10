@@ -363,10 +363,12 @@ def test_KRITIK_petri_SABIT_DUZLEM_24_kuyu_KABIN_mm_ve_SURULEBILIR(sentetik, tmp
     [
         ("yatay_2cm", (47.5, 195.0, -122.5), 15.0),
         ("don_2derece", sh.KAMERA_MM, 17.0),
-        ("asagi_2cm", (27.5, 175.0, -122.5), 15.0),
+        ("asagi_15mm", (27.5, 180.0, -122.5), 15.0),
     ],
 )
 def test_KRITIK_kamera_2cm_2derece_OYNARSA_hedef_YOK_kosulsuzda_da(sentetik, tmp_path, ad, kamera, egim):
+    """KA KP1: 2 cm AŞAĞI inen kamerada plaka kabin düzleminde %10'dan büyük ölçülür → geometri kapısı ızgarayı önce keser (ayrı test
+    `test_KRITIK_kamera_2cm_ASAGI_plaka_OLCUSU_tutmaz_GEOMETRI_kapisi`); kuyu aralığının tek başına yakaladığı en büyük iniş 1,5 cm."""
     from ai_hub.cv_ortak import pemf_kapisi
 
     duz = _sentetik_kayit(tmp_path, sentetik)
@@ -383,10 +385,26 @@ def test_KRITIK_kamera_2cm_2derece_OYNARSA_hedef_YOK_kosulsuzda_da(sentetik, tmp
         assert "pemf_gecersiz" not in kapi["nedenler"], "ArUco öneren genel metin fiziksel nedenin yanına eklendi"
 
 
+def test_KRITIK_kamera_2cm_ASAGI_plaka_OLCUSU_tutmaz_GEOMETRI_kapisi(sentetik, tmp_path):
+    """KA KP1: kamera 2 cm aşağı → plaka eski düzlemde 138 × 94 mm ölçülür (> %10) → ızgara KURULMAZ (`plate_geometry`), koşulsuzda da
+    ham YOLO'ya düşülmez → kuyu / konum / hedef YOK."""
+    from ai_hub.cv_ortak import pemf_kapisi
+
+    duz = _sentetik_kayit(tmp_path, sentetik)
+    R2, t2 = sh.poz((27.5, 175.0, -122.5), 15.0)
+    kare = sh.ciz(R2, t2, sentetik["K"], sentetik["D"], plaka=(60.0, 20.0))
+    for kosulsuz in (False, True):
+        res, _ = _petri(duz, tmp_path, kosulsuz=kosulsuz).process_image(kare)
+        assert res.success is False and res.error == "plate_geometry" and not res.wells, (kosulsuz, res.error)
+        assert res.plate["geometri"]["neden"] == "boyut", res.plate["geometri"]
+        assert pemf_kapisi.degerlendir(res.to_dict(), model="petri", kosulsuz=kosulsuz)["surulebilir"] is False
+
+
 def test_KRITIK_kuyu_araligi_TEK_BASINA_yukseklik_degisimini_yakalar(sentetik, tmp_path):
-    """Referans karesiz kalibrasyon (sahne denetimi yok): 2 cm yükseklik değişimi YALNIZ kuyu aralığıyla yakalanır."""
+    """Referans karesiz kalibrasyon (sahne denetimi yok): 1,5 cm yükseklik değişimi YALNIZ kuyu aralığıyla yakalanır (2 cm'de plaka
+    ölçüsü %10'u aşar → KA KP1 geometri kapısı önce keser)."""
     duz = _sentetik_kayit(tmp_path, sentetik, referans=False)
-    R2, t2 = sh.poz((27.5, 175.0, -122.5))
+    R2, t2 = sh.poz((27.5, 180.0, -122.5))
     res, _ = _petri(duz, tmp_path).process_image(sh.ciz(R2, t2, sentetik["K"], sentetik["D"], plaka=(60.0, 20.0)))
     ka = res.kalibrasyon["olcum"]["kuyu_araligi"]
     assert ka["gecti"] is False and ka["sapma"] > 0.03 and res.pemf_valid is False, ka
@@ -691,7 +709,7 @@ def test_KRITIK_kalibre_etmeden_DEVAM_kaydi_KALICI_uyari_ve_tolerans_yuzde_10(se
 
 def test_KRITIK_numune_TABANI_yukseltmesi_petri_konum_ve_HEDEF_Y_yukari(sentetik, tmp_path):
     """Sahip (KD-1): plaka 5 cm altlık üstünde. Ayar doğruysa kuyular ≤ 2 mm ve hedef Y +50 mm; ayar YOKSA kuyu aralığı tutmaz
-    (kamera_oynamis — metin "ya da taban yüksekliği ayarı yanlış" der) ve konum ÜRETİLMEZ."""
+    (KA KP1: plaka ölçüsü %15 büyük → geometri kapısı ızgarayı kurmaz) ve konum ÜRETİLMEZ."""
     sd = _sd()
     kare = sh.ciz(sentetik["R"], sentetik["t"], sentetik["K"], sentetik["D"], plaka=BASKA, yukseltme=50.0)
     gercek = sh.kuyu_merkezleri(*BASKA, yukseltme=50.0)
@@ -706,8 +724,9 @@ def test_KRITIK_numune_TABANI_yukseltmesi_petri_konum_ve_HEDEF_Y_yukari(sentetik
     assert all(w.centroid_cabin_mm[1] == PETRI_HEDEF_Y + 50.0 for w in res.wells)
     duz0 = _sentetik_kayit(tmp_path / "ayarsiz", sentetik)
     res0, _ = _petri(duz0, tmp_path).process_image(kare)
-    assert res0.pemf_valid is False and "kamera_oynamis" in res0.kalibrasyon["engeller"], res0.kalibrasyon
-    assert all(w.centroid_cabin_mm is None for w in res0.wells)
+    # KA KP1: ayar yokken plaka taban düzleminde %15 büyük ölçülür → ızgara KURULMAZ (konum / hedef YOK)
+    assert res0.pemf_valid is False and res0.error == "plate_geometry", (res0.error, res0.kalibrasyon)
+    assert not res0.wells  # ölçek denetimi (fail-closed) ya da geometri kapısı — hangisi önce keserse
     assert sd.taban_yukseltmesi_mm({"numune_tabani": {"yukseltme_mm": 250.0}}) == 0.0  # sınır dışı değer YOK sayılır
 
 

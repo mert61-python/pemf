@@ -28,9 +28,10 @@ def _sd():
 
 
 def _kareler(s):
-    """İyi kare (kalibrasyon pozu) + kuyu aralığını %3'ün üstünde saptıran kare (2 cm yükseklik değişimi — gürültü yerine)."""
+    """İyi kare (kalibrasyon pozu) + kuyu aralığını %3'ün üstünde saptıran kare (1,5 cm yükseklik değişimi — gürültü yerine; 2 cm'de
+    plaka ölçüsü %10'u aşar ve KA KP1 geometri kapısı ızgarayı aralıktan ÖNCE keser)."""
     iyi = sh.ciz(s["R"], s["t"], s["K"], s["D"], plaka=(60.0, 20.0))
-    R2, t2 = sh.poz((27.5, 175.0, -122.5))
+    R2, t2 = sh.poz((27.5, 180.0, -122.5))
     sapan = sh.ciz(R2, t2, s["K"], s["D"], plaka=(60.0, 20.0))
     return iyi, sapan
 

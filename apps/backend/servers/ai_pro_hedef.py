@@ -517,10 +517,16 @@ _PLAKA_EK_ALANLARI = {
 
 
 def plaka_engel_plani(meta) -> dict | None:
-    """OTB T-6 / T-12: son lokalizasyonun plaka engeli → `odak_engel_metni` girdisi ({"engel", "engel_ek"}); engel yoksa None."""
+    """OTB T-6 / T-12: son lokalizasyonun plaka engeli → `odak_engel_metni` girdisi ({"engel", "engel_ek"}); engel yoksa None.
+    KA KP1 (istem 112): hattın `plate_geometry` hatası (dış dörtgen 24'lük plaka ölçüsünde değil) mevcut `plakaUyumsuz` engelidir;
+    metni ölçüleri söyler (`ai.pemf.canliUyari.plakaGeometri`)."""
     kod = str((meta or {}).get("plaka_dogrulanmadi") or "")
     if kod not in _PLAKA_EK_ALANLARI:
-        return None
+        if str((meta or {}).get("hata") or "") != "plate_geometry":
+            return None
+        geo = dict((meta or {}).get("plaka_geometri") or {})
+        olcu = {a: ("?" if geo.get(f"{a}_mm") is None else str(round(float(geo[f"{a}_mm"])))) for a in ("uzun", "kisa")}
+        return {"engel": "plakaUyumsuz", "engel_ek": olcu, "geometri": True}
     ek = dict((meta or {}).get("plaka_ayrinti") or {})
     return {"engel": kod, "engel_ek": {a: ("?" if ek.get(a) is None else ek[a]) for a in _PLAKA_EK_ALANLARI[kod]}}
 
@@ -531,6 +537,8 @@ def odak_engel_metni(plan: dict, dil: str | None = None) -> str:
         k: (ceviri.sayi_metni(v, 2, dil=dil) if isinstance(v, float) else v)
         for k, v in (plan.get("engel_ek") or {}).items()
     }
+    if plan.get("geometri"):
+        return ceviri.t("ai.pemf.canliUyari.plakaGeometri", dil=dil, **ek)  # KA KP1: ölçüyü söyleyen metin
     return ceviri.t(f"ai.pro.odak.engel.{plan.get('engel')}", dil=dil, **ek)
 
 
@@ -1197,6 +1205,10 @@ class _EmCvSaglayici:
             "frame_h": _kare_h,
             "targets": [_hedef_tel(a, _kare_w, _kare_h) for a in adaylar],
             "hata": hata,
+            # KA KP1: geometri reddinin ölçüsü (uzun / kısa mm) — panel metni ölçüyü söyler (`plaka_engel_plani`)
+            "plaka_geometri": (getattr(result, "plate", None) or {}).get("geometri")
+            if hata == "plate_geometry"
+            else None,
             # ODAK (istem 45): bütün adaylar kabin konumuyla — petride 24 kuyu (TÜM PETRİ hedefi / KUYUCUK çevresi + onay haritası).
             "odak_adaylar": [
                 {

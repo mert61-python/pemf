@@ -485,7 +485,9 @@ def detect_plate_wells(image_bgr: np.ndarray, plate_type: int = 24, *,
         yolo: PetriYoloDetector (opsiyonel; aday kaynagi olarak kullanilir)
         mask_frac: kuyucuk maskesi yaricapi / kuyucuk yaricapi (kenar yansimasi disarida)
         izgara_denetimi: (OTB T-8) opsiyonel `H -> bool` — sabit duzlem kipinde varsayimin kabin mm'de kuyu araligi fiziksel mi.
-            Gecmeyen varsayim SECILMEZ; hicbiri gecmezse bugunku secim AYNEN (verilmezse davranis AYNEN).
+            Gecmeyen varsayim SECILMEZ; KA KP1 (istem 112): hicbiri gecmezse izgara KURULMAZ (`plate_geometry`, fail-closed —
+            eskiden bugunku secim AYNEN donuyordu: asiri isikta sivi maskesi plakanin bir parcasina inince 24 kuyu o parcaya
+            sigdiriliyordu, olculdu KA1). Verilmezse davranis AYNEN.
     """
     if plate_type not in PLATE_SPECS:
         return PlateGridResult(False, error=f"unknown_plate_type:{plate_type}")
@@ -549,9 +551,10 @@ def detect_plate_wells(image_bgr: np.ndarray, plate_type: int = 24, *,
     elenen = []
     if izgara_denetimi is not None:
         gecen = [s for s in scored if izgara_denetimi(s[2])]
-        if gecen:
-            elenen = [s[1] for s in scored if all(s is not g for g in gecen)]
-            scored = gecen
+        if not gecen:
+            return PlateGridResult(False, spec=spec, error="plate_geometry")
+        elenen = [s[1] for s in scored if all(s is not g for g in gecen)]
+        scored = gecen
     best_score, chosen, H, ecc_ok = max(scored, key=lambda t: t[0])
     if not chosen.startswith("ransac"):
         rms = float("nan")              # rms sadece RANSAC tabanli hipotezde anlamli

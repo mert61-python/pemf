@@ -302,6 +302,7 @@
         "yok": "Dışa aktarılacak kabin kalibrasyonu yok — bu bilgisayarda kalibrasyon dosyası bulunmuyor. Kalibrasyonu yapılmış bilgisayardan dışa aktarın."
       },
       "plakaBulunamadi": "Karede 24'lük plaka bulunamadı — kuyuları dolu plakayı halkanın içine düz koyun, tamamı görünsün (ön camın dibindeki kör bölgeye değil) ve yeniden kare alın.",
+      "plakaGeometri": "Bulunan plaka dörtgeni {{uzun}} × {{kisa}} mm — 24'lük plaka 128 × 85 mm olmalı; görüntü plakayı yanlış ayırdı (ışık / yansıma). Işığı azaltın ya da plakayı kaydırıp 'Yeniden çek'e basın.",
       "reddedildi": "Kalibrasyon kaydedilmedi — nedenleri aşağıda; düzeltip yeniden hesaplayın.",
       "sahneYenilemeBuyuk": "Kamera fazla oynamış (sabit sahne {{px}} px kaymış, kalibre etmeden devam sınırı {{esik}} px ≈ 2 cm) — kabin kalibrasyonunu yeniden yapın.",
       "seansSuruyor": "AI Pro seansı sürerken kabin kalibrasyonu değiştirilemez — önce seansı durdurun.",
@@ -365,6 +366,7 @@
         "layoutMismatch": "Tümör yerleşimi referansla uyuşmuyor — doğru fantomu kabine koyun.",
         "obliqueView": "Plaka kameraya dik görünmüyor — plakayı tepsiye düz yerleştirin.",
         "plakaDogrulanmadi": "Plaka doğrulanmadı: görülen kuyular 24'lük plaka düzenine oturmadı (boş kabinde ya da plaka eğikken hedef gösterilmez). Plakayı kabinin ortasına düz yerleştirin ve tüm kuyuların kamerada göründüğünden emin olun.",
+        "plakaGeometri": "Plaka doğrulanmadı: bulunan dörtgen {{uzun}} × {{kisa}} mm (beklenen 128 × 85 mm) — hedef gösterilmez. Işığı / yansımayı azaltın, plakayı cam tabana düz koyun.",
         "plateCropped": "Plakanın bir kısmı görüntünün dışında — plakayı kabin kamerasının görüş alanının ortasına kaydırın."
       },
       "gecerlilikHesaplanamadi": "PEMF geçerliliği hesaplanamadı — sonuç kullanılmamalı; analizi yineleyin.",

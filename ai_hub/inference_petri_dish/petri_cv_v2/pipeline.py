@@ -423,7 +423,12 @@ class PetriCvPipeline:
             grid = detect_plate_wells(img_und, self.plate_type, yolo=self.yolo,
                                       a1_corner=self._a1_kosesi(kd),
                                       izgara_denetimi=self._izgara_olcek_denetimi(kd, olcek))
+            geometri = self._plaka_geometri_denetimi(kd, grid, olcek)
+            if geometri is not None and not geometri["gecti"]:
+                # KA KP1: dis dortgen 24'luk plaka olcusunde degil → izgara KURULMAMIS sayilir (kuyu / hedef URETILMEZ)
+                grid.success, grid.error, grid.detections = False, "plate_geometry", []
             result.plate = grid.to_dict()
+            result.plate["geometri"] = geometri
             dets = grid.detections
             timings["plate_grid"] = (time.perf_counter() - t1) * 1000
         else:
@@ -431,7 +436,8 @@ class PetriCvPipeline:
             # es-zamanli ikinci analizin esigini degistirirdi.
             dets = self.yolo.detect(img_und, conf=self._yolo_conf, iou=self._yolo_iou)
             timings["yolo_detect"] = (time.perf_counter() - t1) * 1000
-        if not dets and grid is not None and self.kosulsuz:
+        if not dets and grid is not None and self.kosulsuz and grid.error != "plate_geometry":
+            # KA KP1: geometri reddi KOSULSUZDA da kesin — ham YOLO'ya dusulmez (yanlis olcekli plakada kuyu araligi denetimi de kaybolurdu)
             # T3 · Y189 KOSULSUZ: plaka izgarasi kurulamadi (pembe bolge yok vb.) → modelin HAM kuyucuk tespiti (tekil kip yolu).
             result.warnings.append(f"kosulsuz_plaka_yok: {grid.error} - plaka izgarasi kurulamadi, ham YOLO kuyucuk tespiti")
             grid = None
@@ -773,6 +779,16 @@ class PetriCvPipeline:
             return abs(sutun - spec.pitch_mm) <= t and abs(satir - spec.pitch_mm) <= t
 
         return denetle
+
+    def _plaka_geometri_denetimi(self, kd, grid, olcek: float):
+        """KA KP1 (istem 112): sabit duzlem kalibrasyonu gecerliyken kurulan izgaranin SECILEN homografisiyle plakanin dis dortgeni
+        numune duzleminde 24'luk plaka olcusunde mi (`sabit_duzlem.plaka_geometrisi`, skor = izgara sivi skoru). Kalibrasyon yok /
+        gecersiz ya da izgara kurulmadi → None (denetim yok, AYNEN). → olcum sozlugu (`gecti`, `neden`, `uzun_mm`, `kisa_mm` …)."""
+        if kd is None or kd.harita is None or not kd.gecerli or not grid.success or not grid.wells_plate_mm:
+            return None
+        konum = _sd.konum_hazirla(grid.H_img_from_plate, grid.wells_plate_mm, _sd.PLAKA_DIS_MM[self.plate_type])
+        kose = np.asarray(konum["kose_px"], np.float64) / olcek
+        return _sd.plaka_geometrisi(kd.harita, kose, kd.harita.numune_y_mm, skor=grid.fit_score)
 
     def _a1_kosesi(self, kd):
         """KD-2: A1'in goruntu kosesi — YAML `auto` iken sabit duzlem kalibrasyonundan (kabinin arka-sol yonu); acik YAML degeri ya da

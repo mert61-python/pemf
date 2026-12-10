@@ -107,6 +107,15 @@ FANTOM_KOYULUK_ORANI = 0.85
 #: (KD-3a, 11 Kasım tezgâh — canlı doğrulama 1,01 cm KALDI, yeniden ölçünce 0,73): "ya 2 cm olsun fark eşiği" → 2 cm. Yalnız
 #: doğrulama geçti / kaldı sınırı; kalibrasyonun RET eşikleri (izdüşüm, ölçüm uyumu, lens) ve kamera-oynadı denetimleri DEĞİŞMEDİ.
 DOGRULAMA_ESIGI_MM = 20.0
+#: KA KP1 (istem 112 · Y476): plaka GEOMETRİ kapısı — ızgaradan türetilen dış dörtgen kabin düzleminde 24'lük plaka ölçüsünde mi.
+#: ÖLÇÜLDÜ (KA1, kamera_veri 488 dörtgen, GT köşe 1 + 3): köşe hatası doğrularda ≤ 12,5 mm, yanlışlarda ≥ 15 mm; doğruların
+#: |uzun / 127,76 − 1| en çok 0,049, yanlışların ortancası 0,17 → boy toleransı 0,10 · iç açıların 90°'den sapması 8° · boyutu doğru ama
+#: YERİ kaymış yanlışların hepsinde ızgara (sıvı) skoru ≤ 0,097, doğruların %5'liği 0,146 → skor eşiği 0,12. Yanlış kabul 254 / 254 red.
+PLAKA_BOY_TOLERANSI = 0.10
+PLAKA_ACI_TOLERANSI_DERECE = 8.0
+IZGARA_SKOR_ESIGI = 0.12
+#: Sınır karşılaştırmasında kayan nokta payı (tam sınır GEÇER).
+_SINIR_PAYI = 1e-9
 
 #: SBS / ANSI SLAS 1-2004 plaka DIŞ ölçüsü (mm, uzun × kısa) — kuyu ızgarası bu dikdörtgenin ortasındadır.
 PLAKA_DIS_MM = {12: (127.76, 85.48), 24: (127.76, 85.48), 48: (127.76, 85.48), 96: (127.76, 85.48)}
@@ -739,6 +748,53 @@ def cokgen_maskesi(boyut, cokgenler, *, genislet_px: int = 0) -> np.ndarray:
     if genislet_px > 0:
         m = cv2.erode(m, np.ones((2 * genislet_px + 1,) * 2, np.uint8))
     return m
+
+
+def plaka_geometri_karari(uzun_mm, kisa_mm, aci_sapma, skor, plaka_dis_mm=PLAKA_DIS_MM[24]) -> str | None:
+    """KA KP1: ölçülen plaka dörtgeni → ilk tutmayan neden (`boyut` | `aci` | `skor`) ya da None (geçti). Ölçü / açı None ise (kabin
+    düzlemi yok — elle kalibrasyon akışı) yalnız skor denetlenir; skor None ise skor denetlenmez. Tam sınır GEÇER."""
+    if uzun_mm is not None and kisa_mm is not None:
+        if (
+            abs(float(uzun_mm) / float(plaka_dis_mm[0]) - 1.0) > PLAKA_BOY_TOLERANSI + _SINIR_PAYI
+            or abs(float(kisa_mm) / float(plaka_dis_mm[1]) - 1.0) > PLAKA_BOY_TOLERANSI + _SINIR_PAYI
+        ):
+            return "boyut"
+    if aci_sapma is not None and float(aci_sapma) > PLAKA_ACI_TOLERANSI_DERECE + _SINIR_PAYI:
+        return "aci"
+    if skor is not None and float(skor) < IZGARA_SKOR_ESIGI - _SINIR_PAYI:
+        return "skor"
+    return None
+
+
+def plaka_geometrisi(harita, kose_px, y_mm: float, plaka_dis_mm=PLAKA_DIS_MM[24], skor=None) -> dict:
+    """KA KP1: `konum_hazirla`nın 4 dış köşesi (DÜZELTİLMİŞ kare pikseli, sıra `KOSE_ADLARI`) → `y_mm` düzleminde kabin mm →
+    karşılıklı kenar ortalamaları (uzun / kısa), dört iç açının 90°'den en büyük sapması, ızgara skoru → karar.
+    `harita` None: ölçü yok, yalnız skor (elle kalibrasyon akışı — kalibrasyon henüz yok).
+    @return {"uzun_mm", "kisa_mm", "aci_sapma", "skor", "gecti", "neden"} — `neden` ∈ boyut | aci | skor | kesisim | None."""
+    sonuc = {"uzun_mm": None, "kisa_mm": None, "aci_sapma": None, "skor": None if skor is None else float(skor)}
+    if harita is not None:
+        try:
+            C = np.array(
+                [
+                    harita.kabin_noktasi(p, y_mm, duzeltilmis=True, kabin_siniri=False)[[0, 2]]
+                    for p in np.asarray(kose_px, np.float64).reshape(4, 2)
+                ]
+            )
+        except KesisimGecersiz:
+            return {**sonuc, "gecti": False, "neden": "kesisim"}
+        s = [float(np.linalg.norm(C[(i + 1) % 4] - C[i])) for i in range(4)]
+        a, b = (s[0] + s[2]) / 2.0, (s[1] + s[3]) / 2.0
+        aci = []
+        for i in range(4):
+            u, v = C[(i - 1) % 4] - C[i], C[(i + 1) % 4] - C[i]
+            cos = float(u @ v) / max(1e-12, float(np.linalg.norm(u) * np.linalg.norm(v)))
+            aci.append(abs(float(np.degrees(np.arccos(np.clip(cos, -1.0, 1.0)))) - 90.0))
+        sonuc.update(uzun_mm=max(a, b), kisa_mm=min(a, b), aci_sapma=max(aci))
+    neden = plaka_geometri_karari(sonuc["uzun_mm"], sonuc["kisa_mm"], sonuc["aci_sapma"], sonuc["skor"], plaka_dis_mm)
+    for k in ("uzun_mm", "kisa_mm", "aci_sapma"):
+        if sonuc[k] is not None:
+            sonuc[k] = round(float(sonuc[k]), 2)
+    return {**sonuc, "gecti": neden is None, "neden": neden}
 
 
 def fantom_boyu(harita: DuzlemHaritasi, kontur_px, y_mm: float) -> tuple[float, float] | None:
