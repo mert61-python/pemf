@@ -30,9 +30,10 @@ const bobinler = (surus: boolean, kip1 = true): CoilStatus[] =>
   }));
 const KIRMIZI = /seçiminizden farklı/;
 const notr = () => T("kontrol.surus.kayitliBaslatincaUygulanir", { count: 2, liste: "1, 2" });
-const renk = (el: { props: { style: unknown } }) => StyleSheet.flatten(el.props.style as never)?.color;
+type Bicim = { color?: string; borderColor?: string };
+const renk = (el: { props: { style: unknown } }) => (StyleSheet.flatten(el.props.style as never) as Bicim | undefined)?.color;
 const cerceve = (u: ReturnType<typeof render>, id: number) =>
-  StyleSheet.flatten(u.getByLabelText(new RegExp(`^Bobin ${id},`)).props.style as never);
+  (StyleSheet.flatten(u.getByLabelText(new RegExp(`^Bobin ${id},`)).props.style as never) ?? {}) as Bicim;
 
 beforeEach(() => { jest.useFakeTimers(); mockApiPost.mockClear(); });
 afterEach(async () => { jest.useRealTimers(); await act(async () => { await i18n.changeLanguage("tr"); }); });
