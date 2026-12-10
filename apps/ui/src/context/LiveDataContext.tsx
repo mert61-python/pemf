@@ -206,7 +206,15 @@ export interface LiveDataContextValue {
   alanHaritasi?: AlanHaritasiVerisi | null;
   /** GA: alan haritası aboneliği — SAYAÇLI (Kontrol kartı + Simülasyon köprüsü birlikte); 0 → 1 sunucuya abone, 1 → 0 çık. */
   alanAbone?: (acik: boolean) => void;
+  /** DI2 (istem 98): dijital ikiz v2 yayını aboneliği (`ikiz_abone`) — SAYAÇLI, yeniden bağlanınca yenilenir. */
+  ikizAbone?: (acik: boolean) => void;
+  /** DI2: `ikiz_geometri` / `ikiz_sensor` / `ikiz_hedef` dinleyicisi — React durumuna YAZILMAZ (≤ 10 Hz uygulamayı yeniden çizmesin);
+   *  dönen işlev dinleyiciyi bırakır. */
+  ikizDinle?: (dinleyici: IkizDinleyici) => () => void;
 }
+
+export type IkizDinleyici = (tur: string, veri: unknown) => void;
+const IKIZ_WS_TURLERI = new Set(["ikiz_geometri", "ikiz_sensor", "ikiz_hedef"]);
 
 const LiveDataContext = createContext<LiveDataContextValue>({
   snapshot: normalizeStmCoils(mockSnapshot as DashboardSnapshot),
@@ -236,6 +244,9 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   // GA (istem 53): son canlı alan haritası + abone sayacı (`alanAbone`).
   const [alanHaritasi, setAlanHaritasi] = useState<AlanHaritasiVerisi | null>(null);
   const alanAboneSayisiRef = useRef(0);
+  // DI2 (istem 98): dijital ikiz v2 — abone sayacı + dinleyiciler (durumsuz).
+  const ikizAboneSayisiRef = useRef(0);
+  const ikizDinleyicileriRef = useRef(new Set<IkizDinleyici>());
   // Faz3 medikal-güvenlik: GERÇEK veri geldi mi + son veri zamanı → donmuş/örnek veriyi 'canlı' gösterme.
   const [haveRealData, setHaveRealData] = useState(false);
   const lastDataTsRef = useRef(0);
@@ -299,6 +310,19 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
     const TELEMETRY_TYPES = ["snapshot", "sensor_data", "coil_status", "stm_coil_update", "stm_status"];
     if (TELEMETRY_TYPES.includes(msg.type as string)) {
       markRealData(); // GERÇEK telemetri akıyor → 'canlı' say (mock/donmuş veri ayrımı için)
+    }
+    // DI2 (istem 98): dijital ikiz v2 iletileri yalnız dinleyicilere (abonelik bittiyse geç gelen yok sayılır); telemetri SAYILMAZ.
+    if (IKIZ_WS_TURLERI.has(msg.type as string)) {
+      if (ikizAboneSayisiRef.current > 0) {
+        for (const d of [...ikizDinleyicileriRef.current]) {
+          try {
+            d(msg.type as string, msg.data);
+          } catch {
+            /* bir dinleyicinin hatası diğerlerini ve canlı akışı bozmaz */
+          }
+        }
+      }
+      return;
     }
     switch (msg.type) {
       // Full snapshot on connect
@@ -620,11 +644,26 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
       setAlanHaritasi(null);
     }
   }, []);
+  // DI2 (istem 98): dijital ikiz v2 aboneliği — alan aboneliğiyle AYNI sayaç deseni (sunucu abone olunca geometri + hedefi yeniden yollar).
+  const ikizAbone = useCallback((acik: boolean) => {
+    const once = ikizAboneSayisiRef.current;
+    const sonra = Math.max(0, once + (acik ? 1 : -1));
+    ikizAboneSayisiRef.current = sonra;
+    if (once === 0 && sonra > 0) wsKontrolRef.current.gonder?.({ type: "ikiz_abone", acik: true });
+    if (once > 0 && sonra === 0) wsKontrolRef.current.gonder?.({ type: "ikiz_abone", acik: false });
+  }, []);
+  const ikizDinle = useCallback((dinleyici: IkizDinleyici) => {
+    ikizDinleyicileriRef.current.add(dinleyici);
+    return () => {
+      ikizDinleyicileriRef.current.delete(dinleyici);
+    };
+  }, []);
   useEffect(() => {
     if (!tokenLoaded) return;
     const kontrol: WsKontrol = {
       acilinca: () => {
         if (alanAboneSayisiRef.current > 0) kontrol.gonder?.({ type: "alan_abone", acik: true });
+        if (ikizAboneSayisiRef.current > 0) kontrol.gonder?.({ type: "ikiz_abone", acik: true });
       },
     };
     wsKontrolRef.current = kontrol;
@@ -775,10 +814,12 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
       donanimBelirsiz,
       alanHaritasi,
       alanAbone,
+      ikizAbone,
+      ikizDinle,
     }),
     [snapshot, sensorHistory, wsConnected, unreadCount, markAllRead,
      clearNotifications, refresh, connectionQuality, telemetryStale, haveRealData, reconnect,
-     aiVisionData, aiVisionFresh, donanimBelirsiz, alanHaritasi, alanAbone]
+     aiVisionData, aiVisionFresh, donanimBelirsiz, alanHaritasi, alanAbone, ikizAbone, ikizDinle]
   );
 
   return <LiveDataContext.Provider value={value}>{children}</LiveDataContext.Provider>;

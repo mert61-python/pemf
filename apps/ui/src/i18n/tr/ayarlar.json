@@ -171,6 +171,12 @@
     "unvan": "Ünvan",
     "unvanOrnek": "Örn. Vet. Hekim"
   },
+  "ikizKamerasi": {
+    "aciklama": "Açıkken ve Simülasyon sekmesi görünürken kabin kamerasının canlı görüntüsü dijital ikize aktarılır; görüntü hiçbir yere kaydedilmez. AI Pro kamerayı kullanırken öncelik AI Pro'dadır.",
+    "anahtar": "Canlı kamera görüntüsünü dijital ikize aktar",
+    "baslik": "Dijital ikize canlı kamera görüntüsü",
+    "hata": "Ayar kaydedilemedi — yeniden deneyin."
+  },
   "iptal": "İptal",
   "kabinKamerasi": {
     "aciklama": "Analizin (Fotoğraf Çek, Canlı Kamera) ve AI Pro'nun kabini gördüğü kamera. Seçiminiz bu cihazda hatırlanır; kamera en yüksek çözünürlüğünde (kabin kalibrasyonu varsa onun çözünürlüğünde) açılır.",

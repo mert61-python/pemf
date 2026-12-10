@@ -10,6 +10,10 @@ import { RefreshCcw } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { EFieldBar } from "@/components/domain/EFieldBar";
 import { useIkizKoprusu } from "@/hooks/useIkizKoprusu";
+import { ikizPaketiVarMi } from "@/services/ikizKoprusu";
+
+/** DI2: ikiz paketi keşif sonucu (adres → var mı) — oturum boyunca bellekte (sekmeye her dönüşte DEMA ↔ ikiz sıçraması olmasın). */
+export const ikizKesifOnbellegi = new Map<string, boolean>();
 
 export function DemaSimulatorScreen() {
   const { t } = useTranslation();
@@ -38,10 +42,26 @@ export function DemaSimulatorScreen() {
   const baseUrl = serviceConfig.apiBaseUrl
     .replace(/\/api\/?$/, "")       // /api sonunu kaldır
     .replace(/\/$/, "");            // trailing slash kaldır
-  const simulatorUrl = `${baseUrl}/simulator/index.html`;
+  // DI2 (istem 98 · sözleşme v2): ikiz paketi (`/ikiz/`) VARSA dijital ikiz, YOKSA DEMA (`/simulator/`). Paketsiz sürümde (bugün) DEMA yolu
+  // BİREBİR ve beklemesiz; keşif sonucu adres başına bellekte tutulur → sonraki açılışta doğru çerçeve hemen; her yeniden yüklemede yeniden
+  // sorulur (paket sonradan geldiyse / gittiyse çerçeve değişir).
+  const [ikiz, setIkiz] = useState<boolean>(() => ikizKesifOnbellegi.get(baseUrl) === true);
+  useEffect(() => {
+    let iptal = false;
+    void ikizPaketiVarMi(baseUrl).then((v) => {
+      ikizKesifOnbellegi.set(baseUrl, v);
+      if (!iptal) setIkiz(v);
+    });
+    return () => {
+      iptal = true;
+    };
+  }, [baseUrl, key]);
+  const simulatorUrl = ikiz ? `${baseUrl}/ikiz/index.html` : `${baseUrl}/simulator/index.html`;
   // Ekranda yazan adres AYNI kalır (parametresiz); çerçeve dil parametreli adresi yükler.
   const simulatorKaynak = dilParametresiEkle(simulatorUrl);
-  const cerceveAnahtari = `${key}:${i18n.language}`;
+  // İkiz çerçevesi DEMA'dan AYRI anahtar (paket keşfi sonradan gelince çerçeve yeniden kurulur, eski çerçeveye ileti gitmez); `ikiz:` öneki
+  // tanımlayıcıdır (K-2: sona eklenen sözcük ekran metni sayılıyordu).
+  const cerceveAnahtari = ikiz ? `ikiz:${key}:${i18n.language}` : `${key}:${i18n.language}`;
 
   // GA (istem 53) A4 — DİJİTAL İKİZ KÖPRÜSÜ (sözleşme v1): yüklenen çerçeveye SALT OKUR `pemf.ikiz.durum` (2 Hz) + ikiz `pemf.ikiz.hazir`
   // deyince `pemf.ikiz.alan`. Çerçeveden YALNIZ `hazir` tanınır — komut yolu YOK. DEMA iletileri yok sayar (hazir demez → alan hesabı başlamaz).
@@ -55,39 +75,48 @@ export function DemaSimulatorScreen() {
       return null;
     }
   }, [simulatorUrl]);
+  // DI2: ikiz web'de YALITILMIŞ çerçevede (`sandbox="allow-scripts"`, köken "null") → hedef köken "*" (ileti yalnız o çerçeve penceresine
+  // gider) ve gelen ileti KAYNAK pencereyle + "null" kökenle denetlenir. DEMA yolu BİREBİR (aynı köken + köken denetimi).
+  const hedefKoken = ikiz ? "*" : koken;
+  const beklenenKoken = ikiz ? "null" : koken;
   const gonder = useMemo(() => {
     if (yuklenen !== cerceveAnahtari) return null;
     if (Platform.OS === "web") {
       return (m: string) => {
         const w = iframeRef.current?.contentWindow;
-        if (w && koken) w.postMessage(m, koken);
+        if (w && hedefKoken) w.postMessage(m, hedefKoken);
       };
     }
     return (m: string) => webViewRef.current?.postMessage(m);
-  }, [yuklenen, cerceveAnahtari, koken]);
+  }, [yuklenen, cerceveAnahtari, hedefKoken]);
   const { gelen } = useIkizKoprusu(gonder);
   useEffect(() => {
     if (Platform.OS !== "web" || typeof window === "undefined" || typeof window.addEventListener !== "function") return undefined;
     const dinle = (e: MessageEvent) => {
-      if (!e.source || e.source !== iframeRef.current?.contentWindow || e.origin !== koken) return;
+      if (!e.source || e.source !== iframeRef.current?.contentWindow || e.origin !== beklenenKoken) return;
       gelen(e.data);
     };
     window.addEventListener("message", dinle);
     return () => window.removeEventListener("message", dinle);
-  }, [gelen, koken]);
+  }, [gelen, beklenenKoken]);
 
   return (
     <View style={styles.container}>
       <Card style={styles.headerCard}>
         <View style={styles.headerRow}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.title}>{t("dema.baslik")}</Text>
-            {/* D1.91 · A-37 (sahip): simülatör tanıtım/eğitim aracıdır — "canlı izleme" demez. */}
+            <Text style={styles.title}>{ikiz ? t("dema.ikizBaslik") : t("dema.baslik")}</Text>
+            {/* D1.91 · A-37 (sahip): simülatör tanıtım/eğitim aracıdır — "canlı izleme" demez. DI2: ikiz yalnız gösterim, alan model tahmini. */}
             <Text style={styles.muted}>
-              {t("dema.egitimEtiketi")}
+              {ikiz ? t("dema.ikizEtiketi") : t("dema.egitimEtiketi")}
             </Text>
           </View>
-          <TouchableOpacity style={styles.refreshBtn} onPress={reload} accessibilityRole="button" accessibilityLabel={t("dema.yenidenYukleEtiketi")}>
+          <TouchableOpacity
+            style={styles.refreshBtn}
+            onPress={reload}
+            accessibilityRole="button"
+            accessibilityLabel={ikiz ? t("dema.ikizYenidenYukle") : t("dema.yenidenYukleEtiketi")}
+          >
             <RefreshCcw color={colors.textMuted} size={18} />
           </TouchableOpacity>
         </View>
@@ -104,7 +133,9 @@ export function DemaSimulatorScreen() {
             key={cerceveAnahtari}
             src={simulatorKaynak}
             style={{ width: "100%", height: "100%", border: "none", borderRadius: 8 }}
-            title="DEMA Simulator"
+            title={ikiz ? t("dema.ikizBaslik") : "DEMA Simulator"}
+            // DI2 (sözleşme v2 §2): ikiz uygulama penceresine / depolarına / kimliğe erişemez (aynı köken izni YOK); DEMA BİREBİR.
+            sandbox={ikiz ? "allow-scripts" : undefined}
             ref={iframeRef}
             onLoad={() => {
               setLoading(false);
@@ -167,7 +198,7 @@ export function DemaSimulatorScreen() {
         {loading && (
           <View style={styles.loadingOverlay} pointerEvents="none">
             <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={styles.loadingText}>{t("dema.yukleniyor")}</Text>
+            <Text style={styles.loadingText}>{ikiz ? t("dema.ikizYukleniyor") : t("dema.yukleniyor")}</Text>
             <Text style={styles.loadingHint}>{t("dema.ilkAcilis")}</Text>
           </View>
         )}

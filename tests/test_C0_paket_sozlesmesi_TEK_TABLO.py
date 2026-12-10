@@ -33,6 +33,7 @@ BUGUNKU = {
     "ILERI_KORUMALI_PAKET": "pemf_ai",
     "FRONTEND_DIST": "frontend/dist",
     "DEMA_DIST": "dema-terapi-simülatörü/dist",
+    "IKIZ_DIST": "ikiz/dist",  # DI2 (istem 98): dijital ikiz APP katmanı — bilinçli yeni yol
     "MODEL_MANIFESTI": "ai_hub/ai_models_sha256.json",
     "AI_MODELLERI": "ai_models",
     "I18N": "i18n",

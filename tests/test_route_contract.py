@@ -214,12 +214,18 @@ GOLDEN_ROUTES = {
     ("/api/history/{session_id}/sensor_konumu", "POST"),
     ("/api/history/{session_id}/sensor_konumu/{kayit_id}", "PUT"),
     ("/api/history/{session_id}/sensor_konumu/{kayit_id}", "DELETE"),
+    ("/api/ikiz/arsiv", "GET"),  # DI2 (istem 98 · Y436): dijital ikiz ölçüm arşivi — KİMLİKLİ (muaf değil)
+    # DI3 (istem 98 · Y436 "ayarla açılan"): dijital ikize canlı kabin kamerası — KİMLİKLİ (muaf değil; kimliksiz `/ikiz/` kökünde DEĞİL)
+    ("/api/ikiz/kamera/baslat", "POST"),
+    ("/api/ikiz/kamera/kare", "GET"),
+    ("/api/ikiz/kamera/durdur", "POST"),
     ("/api/update/apply", "POST"),
     ("/api/update/rollback", "POST"),
     ("/api/update/status", "GET"),
     ("/favicon.ico", "GET"),
     ("/metrics", "GET"),
     ("/simulator", ""),
+    ("/ikiz", ""),  # DI2 (istem 98): öğrencinin çevrimdışı ikiz derlemesi — KOŞULLU (paket varsa), bkz. `_ikiz_mountlu`
     ("/ws", ""),
 }
 
@@ -251,14 +257,21 @@ def _simulator_mountlu() -> bool:
     return os.path.exists(str(packaged_resource_path("dema-terapi-simülatörü", "dist")))
 
 
-_KOSULLU_ROTALAR = {("/simulator", "")}
+def _ikiz_mountlu() -> bool:
+    """DI2: `/ikiz` YALNIZ ikiz paketi (`index.html`) varsa bağlanır — üretimin KENDİ kararı (`api_server.ikiz_path`, bağlanan yol ya da
+    None); depoda ikiz derlemesi yok → bugün CI'da da yerelde de bağlı DEĞİL."""
+    from servers.api_server import ikiz_path
+
+    return ikiz_path is not None
+
+
+#: Koşullu rota → bağlı mı (üretimin kendi koşuluyla).
+_KOSULLU_ROTALAR = {("/simulator", ""): _simulator_mountlu, ("/ikiz", ""): _ikiz_mountlu}
 
 
 def _beklenen_rotalar() -> set:
     """Golden sözleşme, bu ortamda gerçekten bağlanabilecek rotalara indirgenmiş hâli."""
-    if _simulator_mountlu():
-        return GOLDEN_ROUTES
-    return GOLDEN_ROUTES - _KOSULLU_ROTALAR
+    return {r for r in GOLDEN_ROUTES if r not in _KOSULLU_ROTALAR or _KOSULLU_ROTALAR[r]()}
 
 
 def test_route_contract_unchanged():
@@ -299,4 +312,6 @@ def test_route_contract_unchanged():
     # → 146 (+4 KK1 kabin kalibrasyonu paketi: /api/ai/pro/kalibrasyon/paket/{disa-aktar, incele, ice-aktar} + /kimlik-onayla POST), 2026-11-27 (istem 64 OF1b birleşimi: 142 + 4)
     # → 149 (+3 LE1: auth/eslesmis-cihazlar GET + {kimlik}/kaldir POST · S-LE.3 auth/eslestirme-kodu/yenile POST), 2026-12-01 (istem 77 YC0: dalga-2 146 + LE 3)
     # → 150 (+1 KI1: ai/pro/kalibrasyon/isaret POST — kabin konumu kabin İŞARETLERİNDEN, istem 83 · Y381), 2026-12-03
-    assert len(current) == len(beklenen) == 150 - (0 if _simulator_mountlu() else 1)
+    # → 152 (+1 DI2 dijital ikiz arşivi: ikiz/arsiv GET · +1 KOŞULLU `/ikiz` statik kökü — paket yoksa düşülür), 2026-12-06 (istem 98)
+    # → 155 (+3 DI3 dijital ikize canlı kabin kamerası: ikiz/kamera/{baslat POST, kare GET, durdur POST}), 2026-12-06 (istem 98)
+    assert len(current) == len(beklenen) == 155 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)

@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 44
+   "dosyaSayisi": 48
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -339,7 +339,7 @@
    "aciklama": "servisler, güncelleme, sırlar, kalan yardımcılar (çoğu muaf: iç / günlük)",
    "durum": "tamam",
    "metin": 136,
-   "dosyaSayisi": 51
+   "dosyaSayisi": 54
   },
   {
    "ad": "launcher-11a-ui",
@@ -4595,6 +4595,20 @@
      "gerekce": "paket kaynak dizin adı — metin değil",
      "turler": [
       "cagri"
+     ]
+    },
+    {
+     "metin": "{{_sema}}://{{_host}}/ikiz/",
+     "gerekce": "DI2 ikiz CSP kaynak kökü — protokol",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "default-src 'none'; script-src {{k}}; style-src {{k2}} 'unsafe-inline'; img-src {{k3}} blob: data:; font-src {{k4}} data:; media-src {{k5}} blob: data:; connect-src {{k6}} blob: data:; worker-src {{k7}} blob:; frame-ancestors {{ata}}; base-uri 'none'; form-action 'none'",
+     "gerekce": "DI2 ikiz CSP üst bilgisi değeri — protokol",
+     "turler": [
+      "donus"
      ]
     }
    ],
@@ -14381,6 +14395,98 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "KT1b (istem 89 · Y402) yeni dosya; KT1c'de deftere eklendi (commit'e dek git ls-files'ta görünmüyordu)"
+  },
+  "apps/backend/servers/ikiz_veri.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DI2 (istem 98): yeni dosya — kullanıcı metni YOK (ikiz sözleşmesi alan adları / durum kodları; ikiz kendi dilinde gösterir)"
+  },
+  "apps/backend/servers/ikiz_yayini.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "İkiz yayını döngü hatası",
+     "gerekce": "günlük / döngü hata etiketi — geliştirici içindir, Türkçe kalır",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "İkiz yayını: sensör konumu okunamadı",
+     "gerekce": "günlük / döngü hata etiketi — geliştirici içindir, Türkçe kalır",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "DI2 (istem 98): yeni dosya — kullanıcı metni YOK"
+  },
+  "apps/backend/servers/ikiz_kamera.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DI3 (istem 98): yeni dosya — kullanıcı metni YOK (ikiz sözleşmesi durum kodları; ikiz kendi dilinde gösterir)"
+  },
+  "apps/ui/src/services/ikizKameraAyari.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DI3 (istem 98): yeni dosya — kullanıcı metni yok"
+  },
+  "apps/ui/src/hooks/useSayfaGorunur.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DI3 (istem 98): yeni dosya — kullanıcı metni yok"
+  },
+  "apps/ui/src/hooks/useIkizKamerasi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DI3 (istem 98): yeni dosya — kullanıcı metni yok"
+  },
+  "apps/ui/src/components/domain/IkizKamerasiKarti.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DI3 (istem 98): yeni dosya — bütün kullanıcı metni katalogdan (ayarlar.ikizKamerasi.*)"
   }
  }
 }

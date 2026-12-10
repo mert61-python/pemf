@@ -298,6 +298,18 @@ if os.path.exists(sim_dir):
         )
     datas.append((sim_dir, _ps.hedef(_ps.PY.DEMA_DIST)))
 
+# DI2 (istem 98 · Y436) DİJİTAL İKİZ (FastAPI '/ikiz') — öğrencinin ÇEVRİMDIŞI derlemesi, APP katmanı (`_internal/ikiz`; DEMA'nın DEPS yolu
+# DEĞİŞMEZ). Kaynak `apps/ikiz/dist` İSTEĞE BAĞLI: yoksa paket bugünkü gibi (Simülasyon sekmesi DEMA'yı açar). Varsa `ikiz-paketi.json`
+# (sha256 listesi) + içerik kuralları (göreli yol, satır içi betik yok, dış adres yok, ≤ 20 MB) TUTMAZSA derleme DURUR.
+ikiz_dir = os.path.join(project_path, 'apps', 'ikiz', 'dist')
+if os.path.isfile(os.path.join(ikiz_dir, 'index.html')):
+    from build_tools.ikiz_paketi_denetimi import denetle as _ikiz_denetle
+
+    _ikiz_sorun = _ikiz_denetle(ikiz_dir)
+    if _ikiz_sorun:
+        raise SystemExit("dijital ikiz paketi (apps/ikiz/dist) reddedildi: " + "; ".join(_ikiz_sorun))
+    datas.append((ikiz_dir, _ps.hedef(_ps.PY.IKIZ_DIST)))
+
 # web_static / templates (servis edilebilir küçük kaynaklar; DEPS katmanı — Y364-3 ile Y3 deps yayınında kalkar). C0: zorunlu (izlenen).
 for dir_name, _hedef_ad in (('web_static', _ps.PY.WEB_STATIC), ('templates', _ps.PY.TEMPLATES)):
     datas.append((os.path.join(project_path, dir_name), _hedef_ad))
