@@ -29,6 +29,9 @@ NEDENLER = (NEDEN_PLAKA_KAYDI, NEDEN_PLAKA_DOGRULANAMADI, NEDEN_HEDEF_KAYBI)
 
 #: Kayda yazılan parametre adı.
 PARAMETRE = "durdurma_nedeni"
+#: KA KP14 (istem 112): durdurmadan SONRA seansı operatör kapattıysa zincirin ikinci halkası (`session_parameters.kapanis_nedeni`).
+KAPANIS_PARAMETRE = "kapanis_nedeni"
+KAPANIS_OPERATOR = "operator"
 
 #: Düzeltilen kapanış durumları; geri kalanı (acil durdurma, iptal, donanım reddi …) olduğu gibi yazılır.
 _DUZELTILEN_DURUMLAR = frozenset({"completed", "stopped", "interrupted"})
@@ -99,7 +102,9 @@ def kapanis_duzeltmesi(db_sid, durum: str, an: float | None = None) -> dict | No
     """Kapanışta: muhasebeyi KAPAT (kayıt silinir) ve gerekiyorsa düzeltmeyi döndür.
 
     @return None = satır olduğu gibi yazılır (muhasebe yok / kesintisiz sürülmüş / düzeltilmeyen durum). Aksi hâlde
-            `{"durum", "sure_dk", "doz_sifir", "neden"}` — `neden` None ise parametre YAZILMAZ."""
+            `{"durum", "sure_dk", "doz_sifir", "neden", "kapanis"}` — `neden` None ise parametre YAZILMAZ. KA KP14: kapanış operatörün
+            durdurmasıysa (`durum == "stopped"`) ve önceden bir durdurma nedeni varsa `kapanis = "operator"` ("plaka kaydı → operatör
+            durdurdu"); süre dolunca / kesintide None (zincir yok)."""
     a = _anahtar(db_sid)
     if a is None:
         return None
@@ -114,9 +119,11 @@ def kapanis_duzeltmesi(db_sid, durum: str, an: float | None = None) -> dict | No
     surus_s = k["toplam_s"] + (max(0.0, an - k["enerji_basi"]) if enerjili else 0.0)
     durmus = not enerjili  # kapanış anında bobinler durdurmayla duruyordu (ya da hiç sürülmedi)
     yeni = "stopped" if durum == "completed" and durmus else durum
+    neden = k["neden"] if durmus and yeni == "stopped" else None
     return {
         "durum": yeni,
         "sure_dk": int(surus_s // 60),
         "doz_sifir": not k["surudu"],
-        "neden": k["neden"] if durmus and yeni == "stopped" else None,
+        "neden": neden,
+        "kapanis": KAPANIS_OPERATOR if neden and str(durum or "").lower() == "stopped" else None,
     }

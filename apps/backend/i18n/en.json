@@ -988,6 +988,7 @@
       "plaka_dogrulanamadi": "plate not verified",
       "plaka_kaydi": "plate moved"
     },
+    "durdurmaZinciri": "{{neden}} → {{kapanis}}",
     "durum": {
       "aborted_due_to_power": "Power Outage",
       "aborted_duration_unknown": "Duration Unknown",
@@ -1046,6 +1047,9 @@
       "kirikIyilesmesi": "Fracture Healing",
       "odemAzaltma": "Edema Reduction",
       "sinirRejenerasyonu": "Nerve Regeneration"
+    },
+    "kapanisNedeni": {
+      "operator": "stopped by the operator"
     },
     "kimlik": {
       "guncelleEki": " If your app does not offer veterinarian selection, update it.",

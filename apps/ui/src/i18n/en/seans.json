@@ -65,6 +65,7 @@
     "plaka_dogrulanamadi": "plate not verified",
     "plaka_kaydi": "plate moved"
   },
+  "durdurmaZinciri": "{{neden}} → {{kapanis}}",
   "durum": {
     "aborted_due_to_power": "Power Outage",
     "aborted_duration_unknown": "Duration Unknown",
@@ -160,6 +161,9 @@
     "kaydedilemediDurum": "Could not be saved ({{status}}).",
     "raporlaraKaydedildi": "Saved to the Reports folder: {{ad}} — open it with “📂 Reports folder” in Session History.",
     "sunucuBeklenmeyen": "Could not be saved — the server returned an unexpected response."
+  },
+  "kapanisNedeni": {
+    "operator": "stopped by the operator"
   },
   "kart": {
     "aktifSeans": "ACTIVE SESSION",

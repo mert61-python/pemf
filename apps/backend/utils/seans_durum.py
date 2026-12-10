@@ -176,7 +176,11 @@ def surus_amaci_etiketi(kod) -> str:
     return ceviri.t(amac_anahtari) if amac_anahtari else ""
 
 
-def durum_etiketi(durum, neden=None) -> str:
+#: KA KP14 (istem 112): durdurmadan sonraki kapanış kodu (`session_parameters.kapanis_nedeni`) -> katalog ANAHTARI. Arayüzle AYNI.
+KAPANIS_NEDENLERI: dict[str, str] = {"operator": "seans.kapanisNedeni.operator"}
+
+
+def durum_etiketi(durum, neden=None, kapanis=None) -> str:
     """Ham seans durumunu Türkçe gösterim etiketine çevirir.
 
     ⚠️ BİLİNMEYEN DURUM SİLİNMEZ: ham değer (baş harfi büyütülerek) döner. Etiket
@@ -185,6 +189,8 @@ def durum_etiketi(durum, neden=None) -> str:
     `statusLabelTr()` ile AYNI kural.
 
     YS2 a (B1): `neden` (AI Pro durdurma nedeni kodu) biliniyorsa "Durduruldu (plaka kaydı)"; bilinmeyen / boş neden eklenmez.
+    KA KP14: `kapanis` (durdurmadan sonra seansı kim kapattı) biliniyorsa zincir "Durduruldu (plaka kaydı → operatör durdurdu)"; yoksa
+    bugünkü metin AYNEN.
     """
     if durum is None:
         return ""
@@ -195,5 +201,9 @@ def durum_etiketi(durum, neden=None) -> str:
     etiket = ceviri.t(durum_anahtari) if durum_anahtari else ham[0].upper() + ham[1:]
     neden_anahtari = DURDURMA_NEDENLERI.get(str(neden or ""))
     if neden_anahtari:
-        return ceviri.t("seans.durumNedenli", durum=etiket, neden=ceviri.t(neden_anahtari))
+        neden_metni = ceviri.t(neden_anahtari)
+        kapanis_anahtari = KAPANIS_NEDENLERI.get(str(kapanis or ""))
+        if kapanis_anahtari:
+            neden_metni = ceviri.t("seans.durdurmaZinciri", neden=neden_metni, kapanis=ceviri.t(kapanis_anahtari))
+        return ceviri.t("seans.durumNedenli", durum=etiket, neden=neden_metni)
     return etiket

@@ -85,10 +85,19 @@ const DURDURMA_NEDENLERI: Record<string, string> = {
   hedef_kaybi: "seans.durdurmaNedeni.hedef_kaybi",
 };
 
-/** Durum etiketine nedeni ekler: "Durduruldu" + `plaka_kaydi` → "Durduruldu (plaka kaydı)". Bilinmeyen / boş neden EKLENMEZ. */
-export const nedenliDurum = (t: TFunction, durum: string, neden?: string | null): string => {
+/** KA KP14 (istem 112): durdurmadan SONRA seansı kim kapattı (backend `session_parameters.kapanis_nedeni`, `utils/seans_durum.KAPANIS_NEDENLERI`
+ *  ile AYNI) → katalog anahtarı. */
+const KAPANIS_NEDENLERI: Record<string, string> = { operator: "seans.kapanisNedeni.operator" };
+
+/** Durum etiketine nedeni ekler: "Durduruldu" + `plaka_kaydi` → "Durduruldu (plaka kaydı)". Bilinmeyen / boş neden EKLENMEZ. KA KP14: kapanış
+ *  biliniyorsa zincir "Durduruldu (plaka kaydı → operatör durdurdu)"; yoksa bugünkü metin AYNEN. */
+export const nedenliDurum = (t: TFunction, durum: string, neden?: string | null, kapanis?: string | null): string => {
   const anahtar = neden ? DURDURMA_NEDENLERI[neden] : undefined;
-  return anahtar ? t("seans.durumNedenli", { durum, neden: t(anahtar as never) }) : durum;
+  if (!anahtar) return durum;
+  const kapanisAnahtari = kapanis ? KAPANIS_NEDENLERI[kapanis] : undefined;
+  const nedenMetni = t(anahtar as never) as string;
+  const zincir = kapanisAnahtari ? t("seans.durdurmaZinciri", { neden: nedenMetni, kapanis: t(kapanisAnahtari as never) }) : nedenMetni;
+  return t("seans.durumNedenli", { durum, neden: zincir });
 };
 
 /** KA KP13 (istem 112): AI Pro sürüş amacı KODU (backend `session_parameters.odak_amac`, `utils/seans_durum.SURUS_AMACLARI` ile AYNI) → onay

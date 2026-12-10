@@ -988,6 +988,7 @@
       "plaka_dogrulanamadi": "plaka doğrulanamadı",
       "plaka_kaydi": "plaka kaydı"
     },
+    "durdurmaZinciri": "{{neden}} → {{kapanis}}",
     "durum": {
       "aborted_due_to_power": "Elektrik Kesintisi",
       "aborted_duration_unknown": "Süre Bilinmiyor",
@@ -1046,6 +1047,9 @@
       "kirikIyilesmesi": "Kırık İyileşmesi",
       "odemAzaltma": "Ödem Azaltma",
       "sinirRejenerasyonu": "Sinir Rejenerasyonu"
+    },
+    "kapanisNedeni": {
+      "operator": "operatör durdurdu"
     },
     "kimlik": {
       "guncelleEki": " Uygulamanız hekim seçimi sunmuyorsa güncelleyin.",

@@ -347,6 +347,7 @@ def test_muhasebe_birim_kollari():
         "sure_dk": 1,
         "doz_sifir": False,
         "neden": m.NEDEN_HEDEF_KAYBI,
+        "kapanis": None,  # KA KP14: süre doldu kapanışında zincir YOK
     }
     m.basla(902)
     m.durdu(902, m.NEDEN_PLAKA_KAYDI, an=1.0)
@@ -360,6 +361,7 @@ def test_muhasebe_birim_kollari():
         "sure_dk": 3,
         "doz_sifir": False,
         "neden": None,
+        "kapanis": None,
     }
     for i in range(m._EN_COK_KAYIT + 3):
         m.basla(1000 + i)

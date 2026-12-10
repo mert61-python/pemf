@@ -71,12 +71,12 @@ const STATUS_ANAHTARLARI: Record<string, string> = {
   aborted_duration_unknown: "seans.durum.aborted_duration_unknown",
 };
 
-function statusEtiketi(status?: string, neden?: string | null): string {
+function statusEtiketi(status?: string, neden?: string | null, kapanis?: string | null): string {
   if (!status) return i18n.t("ai.deger.unknown");
   const key = status.toLowerCase();
   const anahtar = STATUS_ANAHTARLARI[key];
   // YS2 a (B1): AI Pro durdurma nedeni → "Durduruldu (plaka kaydı)" (PDF / CSV ile aynı kaynak ve etiket).
-  if (typeof anahtar === "string") return nedenliDurum(i18n.t, i18n.t(anahtar as never) as string, neden);
+  if (typeof anahtar === "string") return nedenliDurum(i18n.t, i18n.t(anahtar as never) as string, neden, kapanis);
   return status.charAt(0).toUpperCase() + status.slice(1);
 }
 
@@ -99,6 +99,8 @@ interface SessionInfo {
   durdurma_nedeni?: string | null;
   /** KA KP13 (istem 112): AI Pro sürüş amacı kodu (`odakli` / `en_yuksek`); eski / AI Pro dışı kayıtta null. */
   odak_amac?: string | null;
+  /** KA KP14 (istem 112): durdurmadan sonra seansı operatör kapattıysa "operator" (zincir); yoksa null. */
+  kapanis_nedeni?: string | null;
   /** CH3 · Y152: seansın ölçülen alanı ÷5 düzeltildiyse not (backend `utils/mt_duzeltme.NOT_METNI`); değilse boş. */
   alan_notu?: string;
   /** KT1b (istem 89 · Y402): Kontrol'ün hangi Başlat'ı ("toplu" / "bobin"); eski / Otomatik / AI Pro kaydında null. */
@@ -352,7 +354,7 @@ function SummarySection({ session, adsizAd }: { session: SessionInfo | null; ads
         <SummaryItem label={t("seans.detay.mod")} value={modEtiketi(t, session.treatment_mode || "") || "—"} />
         <SummaryItem label={t("ai.pro.adim.hedef")} value={hedefEtiketi(t, session.target_condition || "") || "—"} />
         <SummaryItem label={t("seans.detay.operator")} value={session.operator_name || "—"} />
-        <SummaryItem label={t("seans.detay.durum")} value={statusEtiketi(session.session_status, session.durdurma_nedeni)} />
+        <SummaryItem label={t("seans.detay.durum")} value={statusEtiketi(session.session_status, session.durdurma_nedeni, session.kapanis_nedeni)} />
         {/* KA KP13 (istem 112): AI Pro seansının sürüş amacı (onay penceresindeki ad); eski / AI Pro dışı kayıtta satır yok. */}
         {surusAmaciEtiketi(t, session.odak_amac) ? (
           <SummaryItem label={t("seans.detay.surusAmaci")} value={surusAmaciEtiketi(t, session.odak_amac)} />

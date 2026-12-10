@@ -439,6 +439,22 @@
   },
   {
    "yuzey": "sunucu",
+   "dosya": "apps/backend/utils/seans_durum.py",
+   "ifade": "ceviri.t(kapanis_anahtari)",
+   "onek": "seans.kapanisNedeni.",
+   "degerler": ["operator"],
+   "gerekce": "KA KP14 (istem 112): durdurmadan sonraki kapanış KODU (`session_parameters.kapanis_nedeni`, `ai_pro_surus_muhasebesi.KAPANIS_OPERATOR`) KAPANIS_NEDENLERI'nde ANAHTARA eşlenir; değer kümesi KAPALI (1 kod), bilinmeyen kod zincire eklenmez"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "apps/ui/src/utils/seansDegerEtiketi.ts",
+   "ifade": "t(kapanisAnahtari as never)",
+   "onek": "seans.kapanisNedeni.",
+   "degerler": ["operator"],
+   "gerekce": "KA KP14 (istem 112): durdurmadan sonraki kapanış KODU (backend `kapanis_nedeni`) KAPANIS_NEDENLERI'nde ANAHTARA eşlenir (sunucu `utils/seans_durum.KAPANIS_NEDENLERI` ile aynı); değer kümesi KAPALI, bilinmeyen kod zincire eklenmez"
+  },
+  {
+   "yuzey": "sunucu",
    "dosya": "apps/backend/servers/kabin_kalibrasyon_paketi.py",
    "ifade": "ceviri.t(f\"ai.kalibrasyon.paket.hata.",
    "onek": "ai.kalibrasyon.paket.hata.",

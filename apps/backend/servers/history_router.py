@@ -372,7 +372,9 @@ def export_csv(
                     s.get("intensity_mt", ""),
                     s.get("session_date", ""),
                     s.get("start_time", ""),
-                    _csv_safe(durum_etiketi(s.get("session_status", ""), s.get("durdurma_nedeni"))),  # YS2 a (B1)
+                    _csv_safe(
+                        durum_etiketi(s.get("session_status", ""), s.get("durdurma_nedeni"), s.get("kapanis_nedeni"))
+                    ),  # YS2 a · KP14
                     _csv_safe(s.get("patient_notes", "")),
                     _dutyler.get(s.get("id"), ""),
                     surus_amaci_etiketi(s.get("odak_amac")),
@@ -699,6 +701,8 @@ def get_session_full_details(session_id: int, db=Depends(get_db)):
             "durdurma_nedeni": ((raw.get("parameters") or {}).get("durdurma_nedeni") or {}).get("value"),
             # KA KP13 (istem 112): AI Pro sürüş amacı KODU (odakli / en_yuksek; eski / AI Pro dışı kayıtta None) — gösterim istemcide.
             "odak_amac": ((raw.get("parameters") or {}).get("odak_amac") or {}).get("value"),
+            # KA KP14 (istem 112): durdurmadan sonra seansı operatör kapattıysa "operator" (zincir "plaka kaydı → operatör durdurdu").
+            "kapanis_nedeni": ((raw.get("parameters") or {}).get("kapanis_nedeni") or {}).get("value"),
         }
         # KT1b (istem 89 · Y402): Kontrol'ün hangi Başlat'ı + bobin başına PLANLANAN ayar ve aralıkları (PDF ile aynı kaynak).
         # Eski / Otomatik / AI Pro kaydında üçü de None — ekran satırı çizmez, kayıt bozulmadan okunur.

@@ -84,12 +84,12 @@ export function seansTarihi(s: { started_epoch?: number | null; session_date?: s
   return d.toLocaleString(etkinBicimYereli(), { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-function statusEtiketi(status?: string, neden?: string | null): string {
+function statusEtiketi(status?: string, neden?: string | null, kapanis?: string | null): string {
   if (!status) return i18n.t("ai.deger.unknown");
   const key = status.toLowerCase();
   const anahtar = STATUS_ANAHTARLARI[key];
   // YS2 a (B1): AI Pro durdurma nedeni → "Durduruldu (plaka kaydı)" (PDF / CSV ile aynı kaynak ve etiket).
-  if (typeof anahtar === "string") return nedenliDurum(i18n.t, i18n.t(anahtar as never) as string, neden);
+  if (typeof anahtar === "string") return nedenliDurum(i18n.t, i18n.t(anahtar as never) as string, neden, kapanis);
   // Bilinmeyen durumu en azından okunaklı göster (ilk harf büyük).
   return status.charAt(0).toUpperCase() + status.slice(1);
 }
@@ -634,7 +634,7 @@ function SessionCard({
           {secimModu ? null : <Text style={styles.detailsHint} numberOfLines={1}>{t("seans.gecmis.bobinDetayi")}</Text>}
         </TouchableOpacity>
         <View style={{flexShrink: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.sm}}>
-          <StatusPill label={statusEtiketi(session.session_status, session.durdurma_nedeni)} state={state} />
+          <StatusPill label={statusEtiketi(session.session_status, session.durdurma_nedeni, session.kapanis_nedeni)} state={state} />
           {/* KA KP13 (istem 112): AI Pro sürüş amacı küçük ek ("Sürüş: Odaklı"); eski / AI Pro dışı kayıtta yok. */}
           {surusAmaciEtiketi(t, session.odak_amac) ? (
             <Text style={styles.muted} numberOfLines={1} testID={`gecmis-amac-${session.id}`}>

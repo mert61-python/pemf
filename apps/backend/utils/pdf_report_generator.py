@@ -710,7 +710,9 @@ class PDFReportGenerator:
             # YS2 a (B1): seansın durumu (+ AI Pro durdurma nedeni) — geçmiş listesi / detay / CSV ile AYNI kaynak ve etiket.
             [
                 ceviri.t("gecmis.csv.durum"),
-                durum_etiketi(session.get('session_status'), session.get('durdurma_nedeni')),
+                durum_etiketi(
+                    session.get('session_status'), session.get('durdurma_nedeni'), session.get('kapanis_nedeni')
+                ),
             ],
             [
                 ceviri.t("pdf.seans.tedaviModu"),
