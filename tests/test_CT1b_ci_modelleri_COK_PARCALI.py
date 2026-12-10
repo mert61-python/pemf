@@ -254,7 +254,7 @@ def test_KRITIK_depodaki_liste_Y369_EM_dosyasi_TASIMAZ_ODAK_veri_dosyalari_TAM()
 
 def _backend_isi() -> str:
     yml = (KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
-    bas = yml.index("  backend:\n")
+    bas = yml.index("  backend-parca:\n")  # CH2 (istem 99): parça işi (testler) + birleştirme işi (kapılar)
     return yml[bas : yml.index("\n  sir-taramasi:", bas)]
 
 

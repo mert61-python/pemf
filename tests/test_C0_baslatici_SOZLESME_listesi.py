@@ -87,14 +87,20 @@ _Y433_GI3_BASLATICI = {
 
 def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
     """Bu dalda launcher altında değişen dosyalar Rust TEST dosyaları ya da Y433 dar listesi olmalı (2.4.0 kurucusu donduruldu;
-    Y433 ile yalnız GI3 düzeltme dosyaları için kalktı)."""
-    r = subprocess.run(
-        ["git", "diff", "--name-only", "yayin/1.9.54...HEAD", "--", "launcher"],
-        cwd=KOK,
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
+    Y433 ile yalnız GI3 düzeltme dosyaları için kalktı).
+
+    CI (CH2): başka dalın koşusunda yerel `yayin/1.9.54` dalı yok, tam geçmişle gelen `origin/yayin/1.9.54` var → ona düşülür
+    (yalnız ikisi de yoksa atlanır; atlama defterde değil = atlanan kapısı kırmızı)."""
+    for ref in ("yayin/1.9.54", "origin/yayin/1.9.54"):
+        r = subprocess.run(
+            ["git", "diff", "--name-only", f"{ref}...HEAD", "--", "launcher"],
+            cwd=KOK,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        if r.returncode == 0:
+            break
     if r.returncode != 0:
         pytest.skip(f"yayin/1.9.54 referansı yok (klon / CI): {r.stderr.strip()[:120]}")
     degisen = [s for s in r.stdout.splitlines() if s]

@@ -9,10 +9,15 @@ KİP (`CI_KIP`, GITHUB_ENV'e yazılır):
   hizli — kalan push / PR: KÜME = değişen test dosyaları + değişen her dosyanın ADINI (Python modülünde kök adı) anan testler + sabit
           kapılar (CI / i18n). Paket toplamı (fail_under, kapsam tabanı) hızlı kipte ÖLÇÜLMEZ — alt küme toplamı anlamsızdır; dalın
           değiştirdiği satırların fark kapsamı (%100) ise HER kipte zorunludur. Tam süit + toplam: production-hardening push'u ve gece.
+  hedefli — YALNIZ elle (`workflow_dispatch` kip=hedefli · istem 99 CH2 · Y438): KIRMIZI SONRASI HIZLI DOĞRULAMA. KÜME = `--testler`
+          (boşlukla ayrılmış dosya / düğüm kimliği — kırmızı koşunun düşen testleri, scripts/ci_kirmizi_tekrar.py üretir) ∪ `--taban`
+          verildiyse o commit'ten bu yana değişen dosyaların hızlı kümesi (+ sabit kapılar). Paket toplamı ölçülmez; yayın kapısı TAM
+          koşu ister (scripts/ci_durum.py `ci-kip-tam` eseri) — hedefli yeşil yayın kapısını GEÇMEZ.
 ALAN (`alan <ad>`): launcher / firmware işleri kendi alanı değişmediyse hızlı kipte ağır adımları atlar (iş yine koşar ve yeşil biter →
 gerekli durum denetimi her push'ta durum yazar).
 Kullanım:
-  python scripts/ci_hizli_kume.py kip --olay <github.event_name> --dal <github.ref_name> [--istek <tam|hizli|>] --github-env <dosya>
+  python scripts/ci_hizli_kume.py kip --olay <github.event_name> --dal <github.ref_name> [--istek <tam|hedefli|>] [--testler "…"]
+         [--taban <commit>] --github-env <dosya> [--github-output <dosya>]
   python scripts/ci_hizli_kume.py alan <launcher|firmware> [--istek ...] [--olay ...] [--dal ...] --github-env <dosya>
 Kapı: tests/test_CT2c_ci_hizli_kume_KIP.py
 """
@@ -124,8 +129,30 @@ def kume(degisen: list[str], kok: Path = KOK) -> list[str]:
     return sorted(s for s in secilen if (kok / s).is_file())
 
 
-def kip_belirle(olay: str, dal: str, istek: str) -> tuple[str, str, list[str], list[str]]:
+#: hedefli kip hedefi: depo kökünden `tests/…py` dosyası, isteğe bağlı `::düğüm` (boşluksuz — girdi boşlukla bölünür)
+_HEDEF = re.compile(r"^tests/[^\s:]+\.py(::\S+)?$")
+
+
+def hedefli_kume(testler: str, taban: str, kok: Path = KOK) -> tuple[str, list[str], list[str]]:
+    """→ (neden, değişen dosyalar, küme). Geçersiz / bulunamayan hedef → ValueError (iş açık iletiyle düşer)."""
+    hedefler = list(dict.fromkeys(testler.split()))
+    kotu = [h for h in hedefler if not _HEDEF.match(h) or not (kok / h.split("::", 1)[0]).is_file()]
+    if kotu:
+        raise ValueError(f"hedefli kip: geçersiz / bulunamayan test hedefi: {', '.join(kotu[:10])}")
+    degisen = degisenler(taban) if taban else []
+    if not hedefler and not degisen:
+        raise ValueError("hedefli kip: --testler ya da --taban gerekli (ikisi de boş / değişiklik yok)")
+    secilen = sorted(set(hedefler) | set(kume(degisen, kok)))
+    return f"{len(hedefler)} hedef + {len(degisen)} değişen dosya (taban {taban[:12] or 'yok'})", degisen, secilen
+
+
+def kip_belirle(
+    olay: str, dal: str, istek: str, testler: str = "", taban: str = ""
+) -> tuple[str, str, list[str], list[str]]:
     """→ (kip, neden, değişen dosyalar, küme)."""
+    if istek == "hedefli":
+        neden, degisen, secilen = hedefli_kume(testler, taban)
+        return "hedefli", neden, degisen, secilen
     neden = zorunlu_tam(olay, dal, istek)
     if neden:
         return "tam", neden, [], []
@@ -185,6 +212,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dal", default="")
     ap.add_argument("--istek", default="")
     ap.add_argument("--github-env", type=Path)
+    ap.add_argument(
+        "--github-output", type=Path, help="adım çıktısı (kip=<kip>) — birleştirme işi parçaların kipini buradan okur"
+    )
+    ap.add_argument("--testler", default="", help="hedefli kip: boşlukla ayrılmış test dosyası / düğüm kimliği")
+    ap.add_argument(
+        "--taban", default="", help="hedefli kip: bu commit'ten bu yana değişenlerin hızlı kümesi de eklenir"
+    )
     ap.add_argument("--kume-dosyasi", type=Path, default=KOK / "ci_kume.txt")
     a = ap.parse_args(argv)
     if a.komut == "firmware-testleri":
@@ -192,7 +226,11 @@ def main(argv: list[str] | None = None) -> int:
         a.kume_dosyasi.write_text("".join(f"{s}\n" for s in liste), encoding="utf-8")
         print(f"kart yazılımı koşum takımı testleri: {len(liste)} dosya → {a.kume_dosyasi.name}")
         return 0 if liste else 2
-    kip, neden, degisen, secilen = kip_belirle(a.olay, a.dal, a.istek)
+    try:
+        kip, neden, degisen, secilen = kip_belirle(a.olay, a.dal, a.istek, a.testler, a.taban)
+    except (ValueError, subprocess.CalledProcessError) as e:
+        print(f"!!! {e}")
+        return 2
     if a.komut == "alan":
         if not a.alan_adi:
             ap.error("alan adı gerekli")
@@ -201,10 +239,13 @@ def main(argv: list[str] | None = None) -> int:
         _yaz(a.github_env, {"CI_KIP": kip, "CI_ALAN": "1" if acik else "0"})
         return 0
     print(f"CI kipi: {kip} — {neden}")
-    if kip == "hizli":
+    if kip != "tam":
         a.kume_dosyasi.write_text("".join(f"{s}\n" for s in secilen), encoding="utf-8")
-        print(f"hızlı küme: {len(secilen)} test dosyası → {a.kume_dosyasi.name}")
+        print(f"{'hızlı' if kip == 'hizli' else 'hedefli'} küme: {len(secilen)} test hedefi → {a.kume_dosyasi.name}")
     _yaz(a.github_env, {"CI_KIP": kip})
+    if a.github_output is not None:
+        with a.github_output.open("a", encoding="utf-8") as f:
+            f.write(f"kip={kip}\n")
     return 0
 
 

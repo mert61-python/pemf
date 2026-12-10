@@ -30,9 +30,17 @@ GECE = {"conclusion": "success", "html_url": "g", "created_at": "t"}
 KOSULLU = [g["ad"] for g in SOZ["kosulluysa_gerekli"]]
 
 
-def _gerekli_yesil() -> list[dict]:
+#: CH2 · S-CH1.1 (R241 birleşimi): tam kip işaretine tabi işlerin yeşili yalnız `ci-kip-tam` eserli koşudan sayılır — GI3 senaryoları
+#: TAM koşu üstünde kurulur (eser `degerlendir`e doğrudan, `main`de ise check-run'ın koşusundan sahte `artifacts` yanıtıyla gelir).
+TAM_ISLER = cd.tam_kip_isleri(SOZ)
+TAM_ESER = SOZ["tam_kip_isareti"]["eser"]
+
+
+def _gerekli_yesil(eserli: bool = True) -> list[dict]:
     return [
         {"id": 10 + i, "name": g["ad"], "status": "completed", "conclusion": "success", "html_url": f"u{i}"}
+        | ({"details_url": "https://github.com/x/y/actions/runs/777/job/1"} if g["ad"] in TAM_ISLER else {})
+        | ({"eserler": [TAM_ESER]} if eserli and g["ad"] in TAM_ISLER else {})
         for i, g in enumerate(SOZ["gerekli_isler"])
     ]
 
@@ -78,7 +86,11 @@ def _sahte_run(gh_cikti: dict, git_dosyalar: str, cagri: list):
         if args[0] == "git":
             return subprocess.CompletedProcess(args, 0, git_dosyalar, "")
         if "check-runs" in " ".join(args):
-            return subprocess.CompletedProcess(args, 0, "\n".join(json.dumps(x) for x in _gerekli_yesil()) + "\n", "")
+            return subprocess.CompletedProcess(
+                args, 0, "\n".join(json.dumps(x) for x in _gerekli_yesil(eserli=False)) + "\n", ""
+            )
+        if "actions/runs/777/artifacts" in " ".join(args):
+            return subprocess.CompletedProcess(args, 0, f"{TAM_ESER}\npytest-junit-windows-latest\n", "")
         anahtar = next((d for d in gh_cikti if f"/workflows/{d}/" in " ".join(args)), None)
         return subprocess.CompletedProcess(args, 0, json.dumps(gh_cikti[anahtar]) if anahtar else "null", "")
 

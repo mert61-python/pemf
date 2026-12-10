@@ -63,7 +63,7 @@ _AD_ESLEME = {
 def _ci_kurulan_dosyalar() -> list[str]:
     """YS1g: CI backend işinin `pip install … -r <dosya>` ile GERÇEKTEN kurduğu gereksinim dosyaları (derleme kilidi + test eklentileri)."""
     yml = (KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
-    bas = yml.index("  backend:")
+    bas = yml.index("  backend-parca:\n")  # CH2 (istem 99): parça işi (testler) + birleştirme işi (kapılar)
     dosyalar = re.findall(r"pip install[^\n]*?-r\s+(\S+)", yml[bas : yml.index("\n  sir-taramasi:", bas)])
     assert "requirements-test.txt" in dosyalar, f"CI backend işi requirements-test.txt kurmuyor: {dosyalar}"
     return dosyalar

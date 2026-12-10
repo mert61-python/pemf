@@ -24,6 +24,7 @@ _GECMIS_ANLATAN = {
     "tests/test_jeton_kapisi_TUM_ROTALARDA_guvenlik_uclari_SERBEST_D411.py",
     "tests/test_jeton_yoneticisi.py",
     "tests/test_GUVENLIK_YOLLARI_tasiyici_diye_ANILMAZ_4A14.py",  # bu kapının kendisi
+    "tests/ci_parca_sureleri.json",  # CI parça süre tablosu (CH2): yalnız bu kapının DOSYA ADINI taşır, anlatım değil
 }
 
 

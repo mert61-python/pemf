@@ -18,6 +18,7 @@
   {"is_akisi": "site-ci", "ad": "site (lint + tsc + vitest + build)", "dosya": "site.yml",
    "yollar": ["apps/web/**", ".github/workflows/site.yml", "scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py"]}
  ],
+ "tam_kip_isareti": {"ad": "backend (windows-latest)", "eser": "ci-kip-tam", "aciklama": "CH2 · S-CH1.1 (istem 99): bu işin İŞ AKIŞINDAKİ bütün gerekli işlerin (backend, sır taraması, launcher, firmware) yeşili yalnız koşusunda bu eser bulunan (TAM süit koşmuş) check-run'dan kabul edilir — hızlı / hedefli yeşil (alan değişmediyse ağır adımlar atlanır) tam koşunun yerine geçmez (scripts/ci_durum.py tam_kip_isleri / tam_kip_suz)"},
  "gece": {"is_akisi": "gece-tam-suit", "dosya": "gece.yml"},
  "on_denetim": [
   "uç commit GitHub'da (origin) var ve gerekli işlerin HEPSİ yeşil (scripts/ci_durum.py)",

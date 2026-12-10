@@ -28,9 +28,20 @@ _spec.loader.exec_module(cd)
 SOZ = cd.sozlesme_oku()
 
 
+#: CH2 · S-CH1.1 (istem 99): gerekli backend işinin yeşili yalnız TAM kip koşusundan (eser `ci-kip-tam`) sayılır
+ISARET = SOZ.get("tam_kip_isareti") or {}
+
+
+def _tam_akis(ad: str) -> bool:
+    """İşaret işiyle AYNI iş akışında mı (critical-path-tests: backend, sır taraması, launcher, firmware) — tam koşunun eserini taşır."""
+    akis = {g["ad"]: g["is_akisi"] for g in SOZ["gerekli_isler"]}
+    return akis.get(ad) is not None and akis.get(ad) == akis.get(ISARET.get("ad"))
+
+
 def _hepsi_yesil(ek: list[dict] | None = None) -> list[dict]:
     kayit = [
         {"id": 100 + i, "name": g["ad"], "status": "completed", "conclusion": "success", "html_url": f"u{i}"}
+        | ({"eserler": [ISARET["eser"], "pytest-junit-windows-latest"]} if _tam_akis(g["ad"]) else {})
         # GI3 · GB-C3: "hepsi yeşil" = yol süzgeçli işler de UÇTA yeşil koştu (koşmayanın son koşusu ayrıca sorulur)
         for i, g in enumerate(SOZ["gerekli_isler"] + SOZ["kosulluysa_gerekli"])
     ]
@@ -64,9 +75,11 @@ def test_KRITIK_gerekli_is_eksik_SURUYOR_kirmizi_ise_DURUR(bozuk):
 
 def test_yeniden_kosu_EN_SON_kayit_gecerli():
     hedef = SOZ["gerekli_isler"][0]["ad"]
-    kayit = _hepsi_yesil([{"id": 1, "name": hedef, "status": "completed", "conclusion": "failure"}])
+    # CH2 · S-CH1.1: tam kip işaretli işin kaydı koşusunun eserini taşır (yeniden koşu da tam kip)
+    tam = {"eserler": [ISARET["eser"]]} if _tam_akis(hedef) else {}
+    kayit = _hepsi_yesil([{"id": 1, "name": hedef, "status": "completed", "conclusion": "failure", **tam}])
     assert not cd.degerlendir(SOZ, kayit, GECE_YESIL)[0], "eski kırmızı, sonraki yeşil yeniden koşuyu gölgeledi"
-    kayit = _hepsi_yesil([{"id": 999, "name": hedef, "status": "completed", "conclusion": "failure"}])
+    kayit = _hepsi_yesil([{"id": 999, "name": hedef, "status": "completed", "conclusion": "failure", **tam}])
     assert cd.degerlendir(SOZ, kayit, GECE_YESIL)[0], "son koşu kırmızıyken yayın geçti"
 
 
@@ -167,7 +180,9 @@ def test_KRITIK_her_GEREKLI_is_HER_pushta_kosan_gercek_is():
         )
         eslesen = [(i, j) for i, j in d["jobs"].items() if g["ad"] in _is_adlari(i, j)]
         assert len(eslesen) == 1, f"{dosya}: '{g['ad']}' adlı iş {len(eslesen)} (tam bir olmalı)"
-        assert "if" not in eslesen[0][1], (
+        # CH2 (istem 99): parçalı backend'in birleştirme işi `needs` zincirinde → `if: always()` ŞART (kırmızı parçada atlanırsa durum
+        # "skipped" olur ve dal korumasında BAŞARILI sayılır). İzin verilen TEK koşul `always()` — hiçbir durumda atlamaz.
+        assert eslesen[0][1].get("if", "always()") == "always()", (
             f"{dosya}: gerekli iş '{g['ad']}' iş düzeyinde koşullu (atlanırsa durum yazmaz)"
         )
 
@@ -247,3 +262,156 @@ def test_sozlesme_bicimi():
     assert re.fullmatch(r"\d+\.\d+\.\d+", SOZ["urun_python"])
     adlar = [g["ad"] for g in SOZ["gerekli_isler"]]
     assert len(adlar) == len(set(adlar)) >= 5
+
+
+# ── CH2 · S-CH1.1 (istem 99 · Y438): hızlı / HEDEFLİ yeşil tam süitin yerine GEÇMEZ ───────────────────────────────────────────────
+
+
+def _backend(kimlik: int, sonuc: str, kip: str) -> dict:
+    return {
+        "id": kimlik, "name": ISARET["ad"], "status": "completed", "conclusion": sonuc,
+        "html_url": f"h{kimlik}", "eserler": [f"ci-kip-{kip}", "pytest-junit-windows-latest"],
+    }  # fmt: skip
+
+
+def _isaretsiz(kayit: list[dict]) -> list[dict]:
+    return [k for k in kayit if k["name"] != ISARET["ad"]]
+
+
+def test_KRITIK_tam_kip_isareti_SOZLESMEDE_gerekli_backend_isinde():
+    assert ISARET.get("ad") == "backend (windows-latest)" and ISARET.get("eser") == "ci-kip-tam", ISARET
+    assert ISARET["ad"] in {g["ad"] for g in SOZ["gerekli_isler"]}
+    birlestirme = yaml.safe_load((W / "tests.yml").read_text(encoding="utf-8"))["jobs"]["backend"]
+    eser = [a for a in birlestirme["steps"] if str((a.get("with") or {}).get("name", "")).startswith("ci-kip-")]
+    assert len(eser) == 1 and eser[0]["if"] == "always()", "kip işareti eseri kırmızıda da yüklenmeli"
+    assert eser[0]["with"]["name"] == "ci-kip-${{ env.CI_KIP || 'bilinmiyor' }}"
+    assert int(eser[0]["with"]["retention-days"]) >= 90, "işaret, yayın kapısı okuyana dek yaşamalı"
+    assert birlestirme["env"]["CI_KIP"] == "${{ needs.backend-parca.outputs.kip }}"
+
+
+@pytest.mark.parametrize("kip", ["hizli", "hedefli", "bilinmiyor"])
+def test_KRITIK_yalniz_HIZLI_ya_da_HEDEFLI_yesil_varken_DURUR(kip):
+    dur, _, yesil = cd.degerlendir(SOZ, _isaretsiz(_hepsi_yesil()) + [_backend(900, "success", kip)], GECE_YESIL)
+    assert any("TAM KİPTE KOŞMADI" in d and ISARET["ad"] in d for d in dur), dur
+    assert ISARET["ad"] not in yesil
+
+
+def test_KRITIK_eser_bilgisi_YOKSA_fail_closed_DURUR():
+    kayit = _isaretsiz(_hepsi_yesil()) + [
+        {"id": 901, "name": ISARET["ad"], "status": "completed", "conclusion": "success", "html_url": "h"}
+    ]
+    assert any(ISARET["ad"] in d for d in cd.degerlendir(SOZ, kayit, GECE_YESIL)[0])
+
+
+@pytest.mark.parametrize(
+    ("kayitlar", "durmali"),
+    [
+        ([("success", "tam", 200), ("failure", "hedefli", 300)], False),  # tam yeşil, sonra hedefli kırmızı → geçer
+        ([("failure", "tam", 200), ("success", "hedefli", 300)], True),  # tam kırmızı, hedefli yeşil onu ÖRTMEZ
+        ([("success", "tam", 200), ("failure", "tam", 300)], True),  # en son TAM koşu belirleyici
+        ([("failure", "tam", 200), ("success", "tam", 300)], False),  # tam yeniden koşu yeşil
+        ([("success", "hizli", 200), ("success", "tam", 150)], False),  # kimlik sırası: tek tam koşu yeşil
+    ],
+)
+def test_KRITIK_en_son_TAM_koşu_belirleyici_hizli_hedefli_sayilmaz(kayitlar, durmali):
+    kayit = _isaretsiz(_hepsi_yesil()) + [_backend(i, s, k) for s, k, i in kayitlar]
+    dur = cd.degerlendir(SOZ, kayit, GECE_YESIL)[0]
+    assert bool(dur) is durmali, (kayitlar, dur)
+
+
+def test_KRITIK_eserler_KOSUDAN_okunur_kosu_basina_bir_sorgu(monkeypatch):
+    cagri = []
+
+    def sahte(args, **k):
+        cagri.append(" ".join(args))
+        return subprocess.CompletedProcess(args, 0, "ci-kip-tam\npytest-junit-windows-latest\n", "")
+
+    monkeypatch.setattr(cd.shutil, "which", lambda ad: "gh")
+    monkeypatch.setattr(cd.subprocess, "run", sahte)
+    u = "https://github.com/o/r/actions/runs/{}/job/{}"
+    kayit = [
+        {"id": 1, "name": ISARET["ad"], "details_url": u.format(777, 1), "html_url": "x"},
+        {"id": 2, "name": ISARET["ad"], "details_url": u.format(777, 2), "html_url": "x"},
+        {"id": 3, "name": ISARET["ad"], "details_url": "https://example.invalid/baska", "html_url": "y"},
+        {"id": 4, "name": "ruff", "details_url": u.format(888, 4)},
+    ]
+    sonuc = cd.eserleri_ekle(SOZ, "o/r", kayit)
+    assert sonuc[0]["eserler"] == sonuc[1]["eserler"] == ["ci-kip-tam", "pytest-junit-windows-latest"]
+    assert sonuc[2]["eserler"] == [] and "eserler" not in sonuc[3], "koşu kimliği yoksa eser YOK (fail-closed)"
+    assert cagri == ["gh api --paginate repos/o/r/actions/runs/777/artifacts?per_page=100 --jq .artifacts[].name"], (
+        cagri
+    )
+    assert cd.kosu_kimligi({"details_url": "https://github.com/o/r/actions/runs/123"}) == "123"
+
+
+#: CH2 (ölçüldü: hedefli koşu 47583352343 @ f7dfbcb0) — hızlı / hedefli kipte launcher / firmware alanı değişmediyse ağır adımlarını
+#: ATLAYIP yeşil biter; `ci_durum` o yeşili ✓ saydı. Eser koşu başınadır → işaret işinin İŞ AKIŞINDAKİ bütün gerekli işler tam koşudan.
+AYNI_AKIS = [
+    g["ad"]
+    for g in SOZ["gerekli_isler"]
+    if g["is_akisi"] == next(x["is_akisi"] for x in SOZ["gerekli_isler"] if x["ad"] == ISARET["ad"])
+]
+
+
+def test_KRITIK_tam_kip_suzgeci_ISARET_isinin_akisindaki_TUM_gerekli_islere():
+    assert set(AYNI_AKIS) == {"backend (windows-latest)", "sır taraması (gitleaks)", "launcher (cargo)",
+                              "firmware (STM32 + bilgisayar)"}, AYNI_AKIS  # fmt: skip
+    assert cd.tam_kip_isleri(SOZ) == set(AYNI_AKIS)
+    assert cd.tam_kip_isleri({**SOZ, "tam_kip_isareti": {}}) == set()
+    # işaretsiz sözleşme (CH2 öncesi biçim): süzgeç yok, eser istenmez — eski davranış
+    isaretsiz = {k: v for k, v in SOZ.items() if k != "tam_kip_isareti"}
+    kayit = [{k: v for k, v in x.items() if k != "eserler"} for x in _hepsi_yesil()]
+    assert cd.tam_kip_suz(isaretsiz, kayit) == (kayit, {})
+    assert not cd.degerlendir(isaretsiz, kayit, GECE_YESIL)[0]
+
+
+@pytest.mark.parametrize("ad", ["launcher (cargo)", "firmware (STM32 + bilgisayar)", "sır taraması (gitleaks)"])
+def test_KRITIK_tam_kosuda_KIRMIZI_is_sonraki_HEDEFLI_yesille_ORTULMEZ(ad):
+    """Tam koşuda kırmızı launcher; sonra hedefli koşu (alan değişmedi → cargo ATLANDI) yeşil → yayın DURUR."""
+    kayit = _hepsi_yesil()
+    next(k for k in kayit if k["name"] == ad)["conclusion"] = "failure"
+    hedefli = {"id": 9000, "name": ad, "status": "completed", "conclusion": "success", "html_url": "hd",
+               "eserler": ["ci-kip-hedefli"]}  # fmt: skip
+    dur, _, yesil = cd.degerlendir(SOZ, [*kayit, hedefli], GECE_YESIL)
+    assert any("YEŞİL DEĞİL" in d and ad in d for d in dur), dur
+    assert ad not in yesil
+
+
+def test_KRITIK_yalniz_HEDEFLI_launcher_yesili_TAM_KIPTE_KOSMADI_der():
+    kayit = [k for k in _hepsi_yesil() if k["name"] != "launcher (cargo)"]
+    hedefli = {
+        "id": 9001,
+        "name": "launcher (cargo)",
+        "status": "completed",
+        "conclusion": "success",
+        "eserler": ["ci-kip-hedefli"],
+    }
+    dur = cd.degerlendir(SOZ, [*kayit, hedefli], GECE_YESIL)[0]
+    assert any("TAM KİPTE KOŞMADI" in d and "launcher (cargo)" in d for d in dur), dur
+
+
+def test_KARSIT_baska_akistaki_gerekli_is_ESER_istemez():
+    """lint / security-audit işleri kip işareti taşımaz (eser yalnız critical-path-tests koşusunda) — süzgeç onlara uygulanmaz."""
+    kayit = _hepsi_yesil()
+    disari = [k for k in kayit if k["name"] not in AYNI_AKIS]
+    assert disari and all("eserler" not in k for k in disari)
+    assert not cd.degerlendir(SOZ, kayit, GECE_YESIL)[0]
+
+
+def test_KRITIK_eserler_AYNI_AKISTAKI_her_is_icin_okunur(monkeypatch):
+    monkeypatch.setattr(cd.shutil, "which", lambda ad: "gh")
+    monkeypatch.setattr(cd.subprocess, "run", lambda a, **k: subprocess.CompletedProcess(a, 0, "ci-kip-hedefli\n", ""))
+    u = "https://github.com/o/r/actions/runs/{}/job/{}"
+    kayit = [{"id": i, "name": ad, "details_url": u.format(40 + i, i)} for i, ad in enumerate([*AYNI_AKIS, "ruff"])]
+    sonuc = cd.eserleri_ekle(SOZ, "o/r", kayit)
+    assert all(k["eserler"] == ["ci-kip-hedefli"] for k in sonuc[:-1]) and "eserler" not in sonuc[-1], sonuc
+
+
+def test_KRITIK_check_run_sorgusu_details_url_TASIR(monkeypatch):
+    cagri = []
+    monkeypatch.setattr(cd.shutil, "which", lambda ad: "gh")
+    monkeypatch.setattr(
+        cd.subprocess, "run", lambda a, **k: cagri.append(a) or subprocess.CompletedProcess(a, 0, "", "")
+    )
+    cd.check_runlari_getir("o/r", "e" * 40)
+    assert "details_url" in cagri[0][-1], "koşu kimliği details_url'den okunur — sorgu onu getirmeli"

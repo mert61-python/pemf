@@ -242,11 +242,13 @@ def test_KRITIK_CI_gitleaks_ikilisini_KURAR_ve_testleri_ZORUNLU_kosar():
     """CI pytest işi gitleaks'i kurmuyordu → özel kural testleri hep ATLANIYORDU (docstring "CI'da pre-commit indirir"
     diyordu, CI ölçümü tersini gösterdi). Artık: kurulum adımı pytest'ten ÖNCE, pytest adımlarında zorunlu kip."""
     yaml = capraz.paket_yoksa_atla("yaml", sebep="pyyaml yok")
+    # CH2 (istem 99): süit (ve toplama) parça işinde — ikisi de zorunlu kipte
     adimlar = yaml.safe_load((_KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8"))["jobs"][
-        "backend"
+        "backend-parca"
     ]["steps"]
     kur = [i for i, a in enumerate(adimlar) if "pre-commit install-hooks" in str(a.get("run", ""))]
-    pyt = [i for i, a in enumerate(adimlar) if "pytest tests" in str(a.get("run", ""))]
+    pyt = [i for i, a in enumerate(adimlar) if "scripts/ci_kisitli_belirtec.py" in str(a.get("run", ""))]
+    assert len(pyt) == 2, f"parça pytest + toplama adımı bekleniyordu: {pyt}"
     assert kur, "CI backend işinde gitleaks'i kuran `pre-commit install-hooks` adımı YOK"
     assert pyt and max(kur) < min(pyt), f"kurulum adımı pytest'ten SONRA ({kur} / {pyt})"
     for i in pyt:

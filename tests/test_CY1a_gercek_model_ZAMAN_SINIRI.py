@@ -46,6 +46,42 @@ def test_KRITIK_sure_asilinca_YALNIZ_o_test_KIRMIZI_ve_yigin_basilir():
     # yığın dökümü: asılan işin KENDİ çerçevesi iletide (kök neden görünür olmalı)
     assert "_asili_kalan_is_CY1a" in ileti, f"asılan iş parçacığının yığını iletide yok:\n{ileti[:1500]}"
     assert "agir_import" in ileti and "bellek" in ileti, f"kilit / bellek tanısı iletide yok:\n{ileti[:1500]}"
+    # CH3 (S-CH2.2): asılan iş dönüyor mu / kilitli mi — OS iş parçacığı CPU penceresi iletide
+    assert "iş parçacığı CPU" in ileti and "dönen" in ileti, f"iş parçacığı CPU tanısı iletide yok:\n{ileti[:1500]}"
+
+
+def test_KRITIK_tani_DONEN_is_parcacigini_gosterir_BEKLEYENI_gostermez():
+    """CH3 (istem 99 · S-CH2.2): CPU yakan (meşgul bekleme / hesap) iş parçacığı "dönen" listesinde, olayda bekleyen YOK — asılmanın
+    türü (yerli havuzda dönme ↔ kilitlenme) günlükten okunur."""
+    import re
+
+    dur, bekle = threading.Event(), threading.Event()
+    kimlik: dict = {}
+
+    def _donen():
+        kimlik["donen"] = threading.get_native_id()
+        while not dur.is_set():
+            pass
+
+    def _bekleyen():
+        kimlik["bekleyen"] = threading.get_native_id()
+        bekle.wait(30)
+
+    iplikler = [threading.Thread(target=_donen, daemon=True), threading.Thread(target=_bekleyen, daemon=True)]
+    try:
+        for t in iplikler:
+            t.start()
+        while len(kimlik) < 2:
+            time.sleep(0.01)
+        satir = sure_siniri._is_parcacigi_cpu(pencere=1.0)
+    finally:
+        dur.set()
+        bekle.set()
+        for t in iplikler:
+            t.join(5)
+    donen = {int(k) for k, _d in re.findall(r"\((\d+), ([\d.]+)\)", satir)}
+    assert kimlik["donen"] in donen, f"CPU yakan iş parçacığı 'dönen' listesinde yok: {satir}"
+    assert kimlik["bekleyen"] not in donen, f"bekleyen iş parçacığı 'dönen' sayıldı: {satir}"
 
 
 def test_KARSIT_zamaninda_biten_isin_DEGERI_doner_ve_HATASI_aynen_yukselir():

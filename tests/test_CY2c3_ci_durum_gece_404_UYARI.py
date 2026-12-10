@@ -41,6 +41,8 @@ def _kayitlar(kirmizi: str | None = None) -> list[dict]:
             "status": "completed",
             "conclusion": "failure" if g["ad"] == kirmizi else "success",
             "html_url": f"u{i}",
+            # CH2 · S-CH1.1: koşu kimliği → eser listesi (tam kip işareti `ci-kip-tam`)
+            "details_url": f"https://github.com/o/r/actions/runs/{500 + i}/job/{i}",
         }
         # GI3 · GB-C3: yol süzgeçli işler de uçta koştu → son-koşu sorgusu yapılmaz (bu dosya yalnız gece 404'ünü ölçer)
         for i, g in enumerate(SOZ["gerekli_isler"] + SOZ["kosulluysa_gerekli"])
@@ -60,6 +62,8 @@ def _sahte_gh(
             if checks_hata:
                 return subprocess.CompletedProcess(args, 1, "", checks_hata)
             return subprocess.CompletedProcess(args, 0, "\n".join(json.dumps(x) for x in kayitlar) + "\n", "")
+        if "/artifacts" in komut and "actions/runs/" in komut:
+            return subprocess.CompletedProcess(args, 0, "ci-kip-tam\npytest-junit-windows-latest\n", "")
         if "actions/workflows/" in komut:
             if gece_hata:
                 return subprocess.CompletedProcess(args, 1, '{"message":"Not Found","status":"404"}', gece_hata)

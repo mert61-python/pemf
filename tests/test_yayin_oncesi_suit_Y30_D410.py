@@ -49,10 +49,11 @@ def _yaz_bom(yol: Path, metin: str) -> None:
 
 def test_KRITIK_CI_pytest_satirlari_ATLAMA_NEDENINI_listeler():
     yaml = capraz.paket_yoksa_atla("yaml", sebep="pyyaml yok")
+    # CH2 (istem 99): süit parça işinde (`pytest @ci_parca.txt`)
     adimlar = yaml.safe_load((KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8"))["jobs"][
-        "backend"
+        "backend-parca"
     ]
-    pytestli = [str(a.get("run", "")) for a in adimlar["steps"] if "pytest tests" in str(a.get("run", ""))]
+    pytestli = [str(a.get("run", "")) for a in adimlar["steps"] if "pytest @ci_parca.txt" in str(a.get("run", ""))]
     # YS1b · Y320: backend matrisi yalnız windows-latest — Linux pytest adımı kalktı (2 → 1).
     assert len(pytestli) == 1, f"tek (Windows) pytest adımı bekleniyordu (Y320): {pytestli}"
     eksik = [r for r in pytestli if not re.search(r"(^|\s)-r[a-zA-Z]*s", r)]

@@ -188,25 +188,37 @@ def test_KRITIK_Y439_olc_GERCEK_veride_KAPSANMAYAN_satir_SAYISI_ve_YERI(tmp_path
     assert len(k) == 1 and k[0].startswith("sunucu:")
 
 
-def _backend() -> list[dict]:
-    return yaml.safe_load((KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8"))["jobs"]["backend"][
+def _is_adimlari(is_adi: str) -> list[dict]:
+    return yaml.safe_load((KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8"))["jobs"][is_adi][
         "steps"
     ]
 
 
 def test_KRITIK_Y439_CI_pytest_adimi_kapsam_yuzunden_DUSMEZ_kilit_TAM_kipte_KARSILASTIRIR():
-    adim = {s.get("name"): s for s in _backend()}
-    tam = adim["Kritik-yol testleri + kapsam ratcheti"]
-    hizli = adim["Hızlı küme testleri (değişen alanlar — paket toplamı ölçülmez)"]
-    for s in (tam, hizli):
-        assert "--cov-fail-under=0" in s["run"] and "--cov " in s["run"], s["name"]
+    # R241 (istem 110 R0): CH2 parçalı düzen — süit adımı `backend-parca` işinde TEK (her kip aynı adım), toplam birleştirme işinde
+    # (`backend`: `coverage combine` + rapor → kapsam kilidi). Y439 iki yerde: parça adımı ve birleştirme raporu kapsam yüzünden DÜŞMEZ.
+    test = {s.get("name"): s for s in _is_adimlari("backend-parca")}["Kritik-yol testleri (parça)"]
+    assert "--cov-fail-under=0" in test["run"] and "--cov " in test["run"], test["name"]
+    adim = {s.get("name"): s for s in _is_adimlari("backend")}
+    rapor = adim["Kapsam birleştirme + rapor (toplam kapsam kilidinde — Y439)"]
+    rapor_satir = [x.strip() for x in rapor["run"].splitlines() if x.strip()]
+    raporlar = [x for x in rapor_satir if "coverage report" in x]
+    assert raporlar == ["python -m coverage report --fail-under=0"], (
+        f"birleştirme raporu kapsam yüzünden düşebilir (Y439): {raporlar}"
+    )
     kilit = adim["Kapsam kilidi (taban + fark kapsamı)"]
-    assert "continue-on-error" not in kilit and "if" not in kilit, "kapsam kilidi koşulsuz / kırmızıyı yutmadan koşmalı"
+    assert "continue-on-error" not in kilit and kilit.get("if", "${{ !cancelled() }}") == "${{ !cancelled() }}", (
+        "kapsam kilidi koşulsuz (yalnız iptalde atlanır) / kırmızıyı yutmadan koşmalı"
+    )
     satirlar = [x.strip() for x in kilit["run"].splitlines() if x.strip()]
     tam_kol = 'if [ "$CI_KIP" = tam ]; then python scripts/kapsam_tabani_kapisi.py --json coverage.json; else'
     assert satirlar[0].startswith(tam_kol), satirlar[0]
-    assert "python scripts/fark_kapsami.py --covjson coverage.json" in satirlar, (
-        "fark kapsamı (toleranssız) adımdan çıkmış"
-    )
+    fark = [x for x in satirlar if x.startswith("python scripts/fark_kapsami.py --covjson coverage.json")]
+    assert len(fark) == 1, "fark kapsamı (toleranssız) adımdan çıkmış"
+    yutma = fark[0].partition("||")[2].strip()
+    assert yutma in (
+        "",
+        '{ [ "$CI_KIP" = hedefli ] && echo "hedefli kip: fark kapsamı yalnız rapor (engellemez)"; }',
+    ), f"fark kapsamı kırmızısı tam / hızlı kipte yutuluyor: {fark[0]}"
     sira = list(adim)
-    assert sira.index(tam["name"]) < sira.index(kilit["name"]) and sira.index(hizli["name"]) < sira.index(kilit["name"])
+    assert sira.index(rapor["name"]) < sira.index(kilit["name"])
