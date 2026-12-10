@@ -96,3 +96,25 @@ def test_cf_header_ignored_from_untrusted_source(api, monkeypatch):
     h2 = {"cf-connecting-ip": "198.51.100.2"}  # her istekte farkli "IP" uydur
     codes = [c.get("/api/system/info", headers=(h1 if i % 2 else h2)).status_code for i in range(6)]
     assert 429 in codes, "uydurma cf-connecting-ip ile rate-limit ATLANMAMALI (tek kova = soket IP)"
+
+
+def test_bellek_temizligi_SURESI_GECEN_pencereyi_siler_TAZEYI_birakir(client, api, monkeypatch):
+    """R241 R3: 5 dk'lık bellek temizliği (uzak IP birikimi olmasın) — süresi geçmiş pencere silinir, taze pencere kalır.
+
+    Önceden bu kol yalnız GERÇEK zamana bağlı koşuyordu (son temizlikten 300 sn geçmiş ve o an bayat pencere varsa): CI 5. tur
+    (48642568669) `api_server.py:851` kapsanmadı (Y439 uyarısı 1 / 31 388), 4. turda tesadüfen kapsanmıştı. Burada belirlenimci.
+    """
+    import time
+
+    monkeypatch.setattr(api, "_RL_REMOTE_MAX", 100)
+    api._rl_hits.clear()
+    simdi = time.time()
+    api._rl_hits["198.51.100.50"] = [simdi - api._RL_WINDOW_SEC - 5, 3]  # süresi geçmiş
+    api._rl_hits["198.51.100.51"] = [simdi - 1, 2]  # taze (pencere içinde)
+    monkeypatch.setattr(api, "_rl_last_purge", [simdi - 301])
+    r = client.get("/api/system/info", headers={"cf-connecting-ip": "203.0.113.60"})
+    assert r.status_code == 200, r.text
+    assert "198.51.100.50" not in api._rl_hits, "süresi geçmiş pencere temizlenmedi"
+    assert api._rl_hits["198.51.100.51"][1] == 2, "taze pencere silinmemeli / değişmemeli"
+    assert "203.0.113.60" in api._rl_hits
+    assert api._rl_last_purge[0] >= simdi, "temizlik zamanı ilerlemedi"
