@@ -62,8 +62,9 @@ koşar; gece tam testi kod değişmediyse atlanır. Eski frontend OTA kanalı s�
 
 ## app 2.4.1 — 2026-12-11 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.1 bölümünde)
 
-Paket kimliği yayın günü manifestle yazılır. Tek-parça `base.zip` YAYINLANMADI. Model paketleri DEĞİŞMEDİ (2.4.0 varlıkları, URL
-korunur). Bağımlılık katmanı DEĞİŞMEDİ (`5bf8741e237d`, URL korunur) — güncellemede yalnız uygulama paketi (~85 MB) iner.
+Paket kimliği (`buildId` — zip sha 12 hane; içerik kimliği `icerik`[:12] ayrı): `749b87268ba5` · içerik kimliği `0f1ead8e22ff`.
+Tek-parça `base.zip` YAYINLANMADI. Model paketleri DEĞİŞMEDİ (2.4.0 varlıkları, URL korunur). Bağımlılık katmanı DEĞİŞMEDİ
+(`5bf8741e237d`, URL korunur) — güncellemede yalnız uygulama paketi (~85 MB) iner.
 
 ## launcher 2.4.0 — 2026-12-06 · app 2.4.0 · mobile 2.4.0
 
