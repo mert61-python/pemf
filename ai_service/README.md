@@ -2,15 +2,15 @@
 
 `ai_hub` inference kodunu **GPU'da** servis eden ayrı bir FastAPI uygulaması. `onnxruntime-CUDA` +
 otomatik **CPU fallback**. Çekirdek backend bunu içeriden çağırır (core→GPU çağrıları auth-muaf;
-ör. GPU varsa analiz uçları). ⚠️ AI Pro **sürüşü** artık bu servisten gelmez: faz / duty backend içindeki ODAK'tan (`ai_hub/odak/`); `em_fantom` / `em_petri` / `em_kedi` uçları yalnız analiz / karşılaştırma içindir. İstemci tarafı: [`../servers/ai_client.py`](../apps/backend/servers/README.md).
+ör. GPU varsa analiz uçları). ⚠️ AI Pro **sürüşü** artık bu servisten gelmez: faz / duty backend içindeki ODAK'tan (`ai_hub/odak/`); `em_fantom` / `em_petri` uçları (CV tespiti; `em_kedi` Y369 ile silindi) yalnız analiz / karşılaştırma içindir. İstemci tarafı: [`../servers/ai_client.py`](../apps/backend/servers/README.md).
 
 ## Dosyalar
 | Dosya | Görev |
 |---|---|
 | `app.py` | FastAPI `PEMF AI Service (GPU) v0.3.0` — tüm uçlar, upload-boyut + eşzamanlılık DoS middleware, sertleştirilmiş ffmpeg (ses), genel hata yakalayıcı |
-| `predictors.py` | Lazy-yükle + thread-safe `REGISTRY` (13 predictor); her birini `ai_hub` sınıfına ve `MODELS_DIR` altındaki ağırlığına bağlar |
+| `predictors.py` | Lazy-yükle + thread-safe `REGISTRY` (12 predictor); her birini `ai_hub` sınıfına ve `MODELS_DIR` altındaki ağırlığına bağlar |
 | `gpu.py` | Tek-kaynak GPU algılama: torch-CUDA + **ayrı** onnxruntime-CUDA probe (Blackwell/sm_120 farkında); `torch_device()`/`yolo_device()`/`onnx_providers()`, hepsi cache'li, hata→CPU |
-| `requirements-ai.txt` | Kendi bağımlılıkları: `onnxruntime-gpu==1.19.2`, `ultralytics`, `librosa`, `xgboost`, `fastapi`… (torch/torchvision **cu128** burada DEĞİL — Dockerfile'da ayrı kurulur) |
+| `requirements-ai.txt` | Kendi bağımlılıkları: `onnxruntime-gpu==1.19.2`, `ultralytics`, `librosa`, `xgboost`, `fastapi`… (torch/torchvision **cu128** burada DEĞİL — ayrı index'ten kurulurdu; Dockerfile Y344 ile emekli) |
 
 ## Çalıştırma / dağıtım
 - **Docker:** EMEKLİ (Y344, 2026-11-27) — `docker/Dockerfile.ai` + `docker-compose.ai.yml` kaldırıldı (git geçmişinde).
@@ -20,11 +20,11 @@ otomatik **CPU fallback**. Çekirdek backend bunu içeriden çağırır (core→
 
 ## Uçlar (port 8100)
 - Keşif/sağlık: `GET /health`, `/models`, `/infer/models`, `/benchmark`.
-- **15 `POST /infer/*`**: `histopath`, `sound`, `kidney_ct`, `segmentation`, `landmark`, `thermal`,
-  `cat_organ`, `disease`, `kidney_disease`, `rna`, `reticulocytes`, `em_fantom`, `em_petri`, `em_kedi`,
+- **14 `POST /infer/*`**: `histopath`, `sound`, `kidney_ct`, `segmentation`, `landmark`, `thermal`,
+  `cat_organ`, `disease`, `kidney_disease`, `rna`, `reticulocytes`, `em_fantom`, `em_petri` (Y369 / KU2 04-12: `em_kedi` ucu silindi; `em_fantom` / `em_petri` yalnız CV),
   `scratch` (Yara Kapanma — CPN + closure metrikleri; startup'ta warmup, `PEMF_SCRATCH_WARMUP=0` kapatır).
   (`kidney_disease` ve `scratch` uçları `REGISTRY` dışıdır: kidney_disease gömülü ONNX'i `predict_one` ile,
-  scratch TEK-KAYNAK `scratch_analiz`'i kendi kilit/cache'iyle çağırır → `predictors.py` 13 predictor + bu 2 uç = 15.)
+  scratch TEK-KAYNAK `scratch_analiz`'i kendi kilit/cache'iyle çağırır → `predictors.py` 12 predictor + bu 2 uç = 14.)
 
 ## ⚠️ Dikkat
 - **GPU = RTX 5090 (Blackwell)** → CUDA **12.8 + PyTorch cu128 ŞART**; eski sürüm Docker AI'yı çökertir.

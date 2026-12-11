@@ -41,7 +41,7 @@ ArduinoJson · Adafruit MLX90614 · Adafruit MLX90393 (+bağımlılıkları).
 - **Donanım senkronu YOK**: eski tanım GPIO7 idi — 8266'da flash SPI hattı, kullanılamaz;
   bu bobin **tek faz** sürülür. STM'ye sync kablosu BAĞLAMAYIN.
 - **STOP hız sınırlayıcıdan muaf** + aynı `command_id`'li STOP tekrarına ACK yenilenir.
-- **Yerel termal kesme**: 48 °C durdur / 45 °C histerezisli kilit (`thermal_stop`/`thermal_lock` olayları).
+- **Yerel termal kesme**: 48 °C durdur / 45 °C histerezisli kilit (`thermal_stop`/`thermal_lock` olayları). **11-12 güncel:** eşik sahip kararıyla (2026-09-10) YALNIZ 8266 için 100 °C kesme / 97 °C dönüş oldu (`SharedDefs.h` `TERMAL_KESME_C` / `TERMAL_DONUS_C`; olay adları aynı) — S3 48 °C kaldı.
 - **Backend sözleşmesi**: `duration` SANİYE · `freq` float kabul · aktifken `start` = güncelle ·
   `duty<1` = STOP · status **efektif** duty raporlar (%50 donanım tavanı sonrası gerçek çıkış).
 - **LWT (D-4, 2026-08-19 akşam)**: iki broker bağlantısı da last-will'li — ani kopuşta broker
@@ -131,7 +131,7 @@ yalnız uyarı satırı gelir — PWM çalışmaya devam eder ama yön okunamaz.
 2. start (1 Hz, %30, 120 sn) → çıkışta 1 Hz, status `pwm_duration: 120` + efektif duty.
 3. Süre dolunca kendiliğinden durur; aktifken ikinci start parametre günceller (red YOK).
 4. Üst üste 8-10 STOP → hepsi işler.
-5. Sensörü 48 °C üstüne ısıt → kesme + kilit + `thermal_stop`; soğuyunca start serbest.
+5. Sensörü kesme eşiğinin (`TERMAL_KESME_C`, bugün 100 °C) üstüne ısıt → kesme + kilit + `thermal_stop`; soğuyunca start serbest.
 6. Reboot ortası seans → EEPROM'dan kalan süreyle devam.
 7. WiFi'yi ANİDEN kes (fişten çek) → backend ~keepalive süresinde `pemf/coil/8/events`
    üzerinden `offline` görmeli (LWT; eskiden ~30 sn staleness beklenirdi).

@@ -14,21 +14,17 @@
 ## Kullanım — Her inference CLI'den
 
 ```python
-# inference/inference_<X>/inference_<X>.py başında (Faz 0 patterni):
-import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # inference/ yola ekle
-
-from xai_utils.grad_cam import GradCAMExplainer
-from xai_utils.overlay import blend_and_save
-from xai_utils.report_html import build_report
+# ai_hub paketi içinden (sys.path oyunu gerekmez):
+from ai_hub.xai_utils.grad_cam import GradCAMExplainer
+from ai_hub.xai_utils.overlay import blend_and_save
+from ai_hub.xai_utils.report_html import build_report
 ```
 
 ## Örnek — Tek görüntü açıklama
 
 ```python
 import torch
-from xai_utils import GradCAMExplainer, blend_and_save, build_report
+from ai_hub.xai_utils import GradCAMExplainer, blend_and_save, build_report
 
 # model: PT nn.Module (eval), img_rgb: (H,W,3) uint8, x: (1,3,H',W') input tensor
 explainer = GradCAMExplainer(model, target_layer=model.features[-1],
@@ -63,7 +59,7 @@ pip install grad-cam matplotlib opencv-python numpy
 
 ## İkinci Mod — Kardeş `explain_<name>.py`
 
-Her inference klasörüne opsiyonel olarak batch/rapor odaklı ayrı script bırakılır (bkz. `inference_renal_histopath_kmc/explain_renal_histopath_kmc.py`). Aynı `xai_utils` API'yi kullanır ama yalnızca XAI amacına odaklıdır (predict + CAM + HTML rapor tek komutta).
+Eğitim deposunda her inference klasörüne opsiyonel olarak batch/rapor odaklı ayrı script (`explain_<name>.py`) bırakılırdı; bu depoda izlenen `explain_*.py` YOK. Aynı `xai_utils` API'yi kullanır ama yalnızca XAI amacına odaklıdır (predict + CAM + HTML rapor tek komutta).
 
 ---
 

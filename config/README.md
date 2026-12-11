@@ -21,7 +21,7 @@ kök `.env.example`'daki `PEMF_*` değişkenlerindedir.)
 ## Dosyalar
 | Yol | İçerik |
 |---|---|
-| `config.json` | Ana app config: MQTT `mode:local` (Mosquitto 127.0.0.1:1883, HiveMQ bulut kaldırıldı), zamanlayıcılar, performans (sensör penceresi, sqlite batch, bulut-sync temposu) |
+| `config.json` | ⚠️ **Git-dışı** (`.gitignore`; temiz klonda YOK — yalnız yerel kopya). Çalışan uygulamanın kullanıcı config'i `<PEMF_DATA_DIR>\PEMF_GUI\config.json` (yoksa `~/.pemf_gui`), varsayılanlar pakete gömülü `config.json.template`'ten gelir. Ana app config: MQTT `mode:local` (Mosquitto 127.0.0.1:1883, HiveMQ bulut kaldırıldı), zamanlayıcılar, performans (sensör penceresi, sqlite batch, bulut-sync temposu) |
 | `config.json.template` | Yukarıdakinin temizlenmiş şablonu |
 | `pemf_config.json` | ⚠️ **KULLANIM DIŞI** (denetim 2026-08-03: hiçbir kod okumuyor; dosyanın kendi `_DEPRECATED` notu var). Eski sunucu-ağ config'i (`http_port 5080`, `websocket_port 5555`, UDP keşif 5766, `max_esp_devices 8`, SSL kapalı) — değerleri CANLI YAPILANDIRMA DEĞİL. Gerçek ayarlar: CORS/host/auth → `deploy/*.env` (`PEMF_CORS_ORIGINS`/`PEMF_API_HOST`/`PEMF_REQUIRE_AUTH`); app ayarları → `config.json` + `apps/backend/utils/production_config_manager.py`. Yeni ayar EKLEME |
 | `credentials/` | **Sırlar** — depoda YOK (`.gitignore`). Elle koşulan `credential_manager` CLI'ı aynı adlı dosyaları `<veri kökü>/config/credentials/` altına yazar (`credentials.json`, `mosquitto_acl.conf`, `mosquitto_passwords.txt`, `hivemq_users.json`, `secrets_coil_<n>.h` ESP sır başlığı); çalışan backend bu dizini okumaz / yazmaz |

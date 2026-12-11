@@ -1,4 +1,4 @@
-# tests/
+# tests/ — Pytest Test Paketi (CI kritik-yol)
 
 > **2026-09-11'de eklenen kapılar** (hepsi mutasyonla kırmızı kanıtlandı):
 > | Dosya | Neyi kilitler |
@@ -8,14 +8,13 @@
 > | `test_disa_aktarim_diske_kaydet.py` | "Excel/CSV İndir" + "Tümünü PDF İndir" (WebView2'de `<a download>` ölü) |
 > | `test_internetsiz_ve_esp_kapali.py` | internet≠cihaz ağı · ESP `PEMF_ESP_ENABLED` ile kapalı, kod SİLİNMEZ |
 > | `test_stm_surus_kipi_ucu.py` | bipolar/unipolar kipi — yetenek tavanı delinemez |
- — Pytest Test Paketi (CI kritik-yol)
 
-Backend'in otomatik testleri. Her push/PR'da CI çalıştırır ([`../.github/`](../.github/README.md) `tests.yml`).
+Backend'in otomatik testleri. Dal push'larında (main / master / production-hardening / feature/** / fix/** / duzeltme/**) ve her PR'da CI çalıştırır ([`../.github/`](../.github/README.md) `tests.yml`).
 
 ## Çalıştırma
 ```bash
 ..\python.exe -m pytest tests -q -rfEs   # guii kökünden, gömülü build Python'ıyla (çıplak `pytest` PATH'te YOK)
-# CI: pytest tests -v -rfEs --no-header [--cov ...]   (.github/workflows/tests.yml)
+# CI: parçalara bölünmüş (scripts/ci_parca.py) — her parçada: pytest @ci_parca.txt -n auto --dist loadgroup -v -rfEs --no-header --cov ...   (.github/workflows/tests.yml)
 ```
 - `conftest.py`: `guii` kökünü VE `apps/backend`'i `sys.path`'e ekler. **Asıl izolasyon MODÜL düzeyindedir** (toplama ÖNCESİ,
   hiçbir fixture çalışmadan): oturum için `PEMF_DATA_DIR` + `APPDATA` geçici dizine ezilir (`conftest.py` "TOPLAMA-ZAMANI

@@ -47,7 +47,7 @@ değişkenleri** ile → `deploy/device.env` (klinik), `deploy/server.env` (sunu
 | `nssm.exe` | Windows servis sarmalayıcı (çökme→5sn restart) | **BOTH** |
 | `setup_services.ps1` | Üretim kurulum (`-Mode device|server`) | **BOTH** |
 | `install_mosquitto_service.ps1` | Mosquitto'yu ayrı servis yapar | DEVICE |
-| `PEMF_Backend_Setup.iss` → `PEMFBackendSetup.exe` | Tek-tık Inno installer (klinik) | DEVICE |
+| `PEMF_Backend_Setup.iss` (`build_tools\`) → `PEMFBackendSetup_<mod>_v<sürüm>.exe` | Tek-tık Inno installer (klinik; ALTERNATİF kanal — sahadaki asıl kurulum launcher, bkz. §8 ve `BUILD.md` §3b) | DEVICE |
 | `VC_redist.x64.exe` | VC++ 2015-2022 | **BOTH** |
 
 > 🔒 Supabase yalnız **anon (publishable)** key gömülür. `service_role` **ASLA** dağıtılmaz.
@@ -57,7 +57,7 @@ değişkenleri** ile → `deploy/device.env` (klinik), `deploy/server.env` (sunu
 ## 2) Klinik (device) — gerçek donanım, uzaktan erişim AÇIK
 
 1. **Ön koşul:** Windows 10/11, Administrator. STM32 USB sürücüsü kurulu (ST-Link VCP). VC++ redist.
-2. `PEMFBackendSetup.exe`'yi Administrator çalıştır → dosyalar `C:\Program Files\PEMF`'e kopyalanır.
+2. `PEMFBackendSetup_device_v<sürüm>.exe`'yi Administrator çalıştır → dosyalar `C:\Program Files\PEMF Backend`'e kopyalanır (`DefaultDirName={autopf}\PEMF Backend`).
 3. Installer `setup_services.ps1 -AppDir {app} -Mode device` çağırır:
    - Bundled **mosquitto** → Windows servisi (1883).
    - **PemfBackend** servisi (NSSM) + `deploy\device.env` env'leri.

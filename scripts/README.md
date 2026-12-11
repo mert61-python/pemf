@@ -31,6 +31,27 @@ Build, yayın, servis-kurulum, gateway/hotspot ve kaldırma scriptleri.
 | `vault_emanet.py` | **HashiCorp Vault** üzerinde hasta-anahtarı emaneti (yedek) yönetimi. ⚠️ Vault uygulamanın ÇALIŞMA-ANI kaynağı DEĞİLDİR (sahip kararı 2026-09-13): backend hâlâ yerel `pemf_secrets.json` (DPAPI) okur; Vault yalnız makine-dışı kopyayı tutar |
 | `model_butunluk.py` | **AI model bütünlüğü** — SHA256 manifesti üret / dağıtılan kopyayı doğrula. Ağırlıklar tek kaynakta durur (`release_assets/ai_models`) ama sahaya **kopyalanarak** gider (`%LOCALAPPDATA%\PEMF Vet Client\ai_models`) |
 
+## CI · kapılar · yayın kapıları
+| Script | Görev |
+|---|---|
+| `ci_sozlesmesi.json` | CI sözleşmesi — `gerekli_isler` (TEK liste; yayın betiği ve dal koruması aynısını okur) + yayın `on_denetim` maddeleri |
+| `ci_hizli_kume.py` | CI kipi (`CI_KIP`): tam süit mi (gece / yayın dalı / geniş etkili değişiklik) yoksa değişen alanlara göre HIZLI küme mi |
+| `ci_parca.py` | Backend süitini K paralel CI parçasına dosya düzeyinde, junit sürelerine göre dengeli ve belirlenimci böler (`tests/ci_parca_sureleri.json`) |
+| `ci_junit_birlestir.py` · `ci_junit_ozet.py` · `ci_kirmizi_tekrar.py` | parçalı süitte junit birleştirme + KAYBOLAN test denetimi · iş sayfası özeti · kırmızı koşunun düşen testlerini hızlı yeniden koşturma |
+| `ci_atlanan_kapisi.py` · `ci_sqlcipher_atlama_kapisi.py` · `ci_gece_atla.py` | sessiz atlama kapıları (atlanan her test gerekçeli defterde olmalı) · değişmemiş uçta gece koşusunu atlama kararı |
+| `ci_kisitli_belirtec.py` · `ci_temp_acl.py` | Windows CI koşucusunda yükseltilmemiş belirteç + ACL benzetimi ölçülebilen TEMP |
+| `ci_modelleri.py` (+ `ci_modelleri_listesi.json`) | CI'a gizli anahtarla indirilen AI model paketini SHA-256 doğrulamasıyla yerleştirir |
+| `ci_audit.py` (+ `audit_borcu.json`) | bağımlılık denetimi bloklayıcı — yalnız gerekçeli listedeki açıklar yoksayılır |
+| `fark_kapsami.py` · `kapsam_tabani_kapisi.py` · `firmware_kapsam.py` | değişen satırların %100 kapsamı · kapsam tabanı (`tests/kapsam_tabani.json`) altına inmeme · kart yazılımı (gcov) kapsamı |
+| `ci_durum.py` · `yayin_ci_kapisi.ps1` | YAYIN CI kapısı — uç commit'in gerekli işleri yeşil değilse yayın DURUR (`publish_release.ps1` + `katmanli_yayin_hazirla.ps1` çağırır) |
+| `mutasyon_kapisi.py` · `yayin_mutasyon_kapisi.ps1` | YAYIN mutasyon kapısı — güvenlik modüllerinin mutasyon skoru tabanın altındaysa yayın DURUR |
+| `kart_tutarlilik_kapisi.py` | yayın ön denetimi — `firmware-uyum` kuralı ↔ manifest `firmware.stm32` tutarlılığı (Y322) |
+| `katmanli_yayin_hazirla.ps1` | launcher KATMANLI yayın hazırlığı: önce `yayin_oncesi_suit.ps1`, sonra `make_manifest.py` (yükleme betikte YOK) |
+| `kilit_denetimi.py` | kurtarma kilidi (`build_tools/myenv-requirements.txt`) sevk paketiyle aynı mı |
+| `surum_notlari.py` | kullanıcıya görünen sürüm notları — iki dil, tek kaynak `docs/surum_notlari.json` |
+| `ka_fikstur.py` | kabin (KA) test fikstürü üreticisi — test dışı geliştirici aracı |
+| `i18n/` | i18n üretim / çıkarma araçları (`cikar.py`, `uygula.py`, `katalog.py` …) |
+
 ## Kurulum & kapılar
 | Script | Görev |
 |---|---|

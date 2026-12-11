@@ -60,12 +60,13 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 > (build başında otomatik). CHANGELOG'suz sürüm yükseltmeyi hem pre-commit kancası
 > (`scripts/check_changelog_surum.py`) hem CI (`tests/test_version_visibility.py`) durdurur.
 
-## Depo düzeni (2026-08-18'den beri: TEK depo · TEK dal)
+## Depo düzeni (2026-08-18'den beri: TEK depo)
 
 - **`mert61-python/pemf`** = bu depo. Eskiden ayrı depolarda duran **`apps/ui/`** (mobil/web istemci)
   ve **`apps/web/`** (ödeme/indirme sitesi) artık **burada izleniyor**; eski `pemf-frontend`
   ve `apps/web` depoları **silindi** (tam aynaları `../*-arsiv-2026-08-18.bundle` paketlerinde).
-- Tek dal: **`production-hardening`** (varsayılan). Eski `main`/`vet-client`/`upload-testflight`
+- Varsayılan dal: **`production-hardening`**. Aktif geliştirme dalı **`duzeltme/dalga-2`**; 2.4.1 yayın ucunda (`c8727638`)
+  ikisi AYNI commit'tir. Eski `main`/`vet-client`/`upload-testflight`
   uçları `arsiv/*-2026-08-18` etiketlerinde; `esp` dalı silindi — içindeki eğitim arşivi önce
   `training_archive/`'e kurtarıldı; KU2 (Y364-4, 2026-12) ile depodan kaldırıldı — yalnız SSD arşivinde (+ git geçmişi).
 - **Yayın varlıkları hâlâ [`pemf-update`](https://github.com/mert61-python/pemf-update)**
@@ -170,13 +171,13 @@ Tam adım-adım: **[`BUILD.md`](BUILD.md)**. En kısa hâli (guii kökünden):
 ---
 İlgili: [BUILD.md](BUILD.md) · [docs/ (doküman indeksi)](docs/README.md) · [ARCHITECTURE.md](docs/ARCHITECTURE.md) · [RUNBOOK.md](docs/RUNBOOK.md)
 
-## Son değişiklikler — Kasım 2026 (geliştirme dalı; bir kısmı henüz yayında değil)
+## Son değişiklikler — Kasım 2026 (06-12 yayınıyla yayında; sürüm için versions.json)
 
 Ayrıntı ve yayın durumu: [`CHANGELOG.md`](CHANGELOG.md). Eski "2026-08-06" tablosu CHANGELOG'da.
 
 | Alan | Değişiklik |
 |---|---|
-| **AI Pro → ODAK** | Petri (kuyucuk / tüm petri), fantom ve kedi için **faz + duty** artık `ai_hub/odak/` modelinden: CST bobin alanı × tezgâhta MLX ile ölçülen kalibrasyon (veri kökünde `kabin_kalibrasyonu/alan_kalibrasyonu.json`) → KNN (k = 1, yerel alan). Kullanıcı **dozu seçer** (tepe \|B\| mT; üst sınır o konumda duty ≤ %50 tavanı); her öneri **fizikle denetlenir** (zaman domeni tepe \|B\|, doz sapması > %10 → SÜRMEZ, eylem söyleyen neden). Onay ekranı: doz ± konum payı, tavan, çevre oranı, frekans seçici, petride 24 kuyu haritası. Hocanın em_* modelleri silinmedi ama **sürüş kaynağı değil**. Fantom sürüşü doğrulanana dek kapalı; kedi sürüşü bayrakla kapalı. |
+| **AI Pro → ODAK** | Petri (kuyucuk / tüm petri), fantom ve kedi için **faz + duty** artık `ai_hub/odak/` modelinden: CST bobin alanı × tezgâhta MLX ile ölçülen kalibrasyon (veri kökünde `kabin_kalibrasyonu/alan_kalibrasyonu.json`) → KNN (k = 1, yerel alan). Kullanıcı **dozu seçer** (tepe \|B\| mT; üst sınır o konumda duty ≤ %50 tavanı); her öneri **fizikle denetlenir** (zaman domeni tepe \|B\|, doz sapması > %10 → SÜRMEZ, eylem söyleyen neden). Onay ekranı: doz ± konum payı, tavan, çevre oranı, frekans seçici, petride 24 kuyu haritası. Hocanın em_* doz modelleri **Y369 / KU2 (04-12) ile koddan silindi** (CV tespiti kalır, doz / alan yalnız ODAK'tan). Fantom AI Pro sürüşü 06-12 yayınıyla açıldı; kedi sürüşü bayrakla kapalı kalır (Y142). |
 | **Kabin kamerası** | Üst kapağa sabit kamera + **sabit düzlem kalibrasyonu** (iki konumlu, ArUco'suz; araştırma profilinde kalibrasyon ekranı, "Doğrula" ≤ 2 cm), kör bölge uyarısı, numune altlığı, kamera kimliği ad + VID/PID ile (sıra değişse de doğru kamera). Kedi hattı ArUco'yu kullanmaya devam eder. |
 | **Manyetik alan sensörü** | MLX90393 sıfır kayması backend'de çıkarılır (bobinler kapalıyken ölçülen eksen merkezi); firmware kayıp sensörü kendisi yeniden arar, 10 sn içinde dönmezse uygulama bir kez "sensör düştü" uyarısı verir. |
 | **Güncelleme** | Yeni sürüm **kullanıcı onayıyla** iner ve kurulur (tek pencere, "Şimdi değil"); seans sürerken bekler, bitince bobinler durdurulup kurulur ve uygulama yeniden başlar. |

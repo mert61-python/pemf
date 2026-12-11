@@ -13,20 +13,16 @@
 ## Kullanım — Her inference CLI'den
 
 ```python
-# inference/inference_<X>/inference_<X>.py başında:
-import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # inference/ yola ekle
-
-from xai_tabular.shap_wrapper import explain_shap
-from xai_tabular.ig_torch import integrated_gradients   # PyTorch model için
-from xai_tabular.feature_ranking import top_features_csv, bar_plot
+# ai_hub paketi içinden (sys.path oyunu gerekmez):
+from ai_hub.xai_tabular.shap_wrapper import explain_shap
+from ai_hub.xai_tabular.ig_torch import integrated_gradients   # PyTorch model için
+from ai_hub.xai_tabular.feature_ranking import top_features_csv, bar_plot
 ```
 
 ## Örnek — Tree Ensemble (SHAP TreeExplainer)
 
 ```python
-from xai_tabular import explain_shap, top_features_csv, bar_plot
+from ai_hub.xai_tabular import explain_shap, top_features_csv, bar_plot
 
 # clf = ExtraTreesClassifier / XGBClassifier / CatBoostClassifier / ...
 res = explain_shap(clf, X_new,
@@ -44,8 +40,8 @@ bar_plot(res.values[0] if res.values.ndim == 2 else res.values[0, :, 1],
 ## Örnek — PyTorch MLP (Integrated Gradients)
 
 ```python
-from xai_tabular.ig_torch import integrated_gradients
-from xai_tabular.feature_ranking import top_features_csv
+from ai_hub.xai_tabular.ig_torch import integrated_gradients
+from ai_hub.xai_tabular.feature_ranking import top_features_csv
 
 # model = PT nn.Module (eval), X_transformed = (N, K_selected) numpy
 attrs = integrated_gradients(model, X_transformed,
@@ -81,7 +77,7 @@ pip install shap captum matplotlib pandas numpy
 
 ## İkinci Mod — Kardeş `explain_<name>.py`
 
-Her inference klasörüne opsiyonel batch/rapor odaklı ayrı script (bkz. `inference_human_kidney_rna/explain_human_kidney_rna.py`).
+Eğitim deposunda her inference klasörüne opsiyonel batch/rapor odaklı ayrı script konurdu (`explain_<name>.py`); bu depoda izlenen `explain_*.py` YOK — XAI backend içinden (`ai_router`) çağrılır.
 
 ---
 

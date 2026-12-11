@@ -19,6 +19,7 @@ PEMF Vet projesinin teknik dokümanları. (Kod alt-sistemleri için ilgili klas�
 | [`SAHA-ISLERI-REHBERI.md`](SAHA-ISLERI-REHBERI.md) | **Saha işleri indeksi** — sende kalan 8 iş; derin adımlar kendi belgelerinde durur (ikinci kaynak değildir) | Sahip/saha |
 | [`VAULT-ANAHTAR-EMANETI.md`](VAULT-ANAHTAR-EMANETI.md) | **Hasta anahtarı emaneti** — Vault kurulumu, kurtarma token'ı, disk kaybı sonrası adım adım kurtarma | Sahip |
 | `version_info.txt` | Windows EXE sürüm kaynağı (`sync_versions.ps1` yazar) | Build |
+| `surum_notlari.json` | Kullanıcıya görünen **sürüm notları** — TEK KAYNAK, iki dil (`notes` TR + `notes_en` EN); güncelleme onay penceresi (manifest) ve yayın betiği (`scripts/publish_release.ps1`) buradan okur | Yayın |
 | `screenshots/` | Arayüz ekran görüntüleri (kök README + TÜBİTAK raporu kullanır) | — |
 | `saha-test-listesi.html` | `SAHA-TEST-LISTESI.md`'nin tarayıcıda koşulan/yazdırılabilir sürümü (ürün tasarım dizgesiyle) | Saha/QA |
 | `arsiv/` (KU2 · Y364-2: kaldırıldı — git geçmişi + SSD, `SSD-ARSIVI-ESKI-Y364.tsv`) | ⚠️ **TARİHÇE** — bitmiş iş kayıtları; **bugünün kaynağı DEĞİLDİR**. Ölçüt "tarihli isim" değil, **kim atıf veriyor** | — |

@@ -4,8 +4,10 @@ Single-sample inference for the UCI-CKD classifier.
 
 ## Files
 
-The training pipeline exports an **ONNX zoo** (several checkpoints) into this directory
-alongside a fitted preprocessor and metadata:
+The training pipeline exports an **ONNX zoo** (several checkpoints) alongside a fitted preprocessor and metadata.
+In the repo the `.onnx` files and `preprocessor.pkl` are tracked under
+`release_assets/ai_models/ai_hub/inference_human_kidney_disease/` (resolved via `yan_dosya_coz`); the small
+metadata files live in this directory, and the frozen backend embeds all of them next to the module:
 
 | File | Purpose |
 |---|---|
@@ -42,5 +44,3 @@ Override the checkpoint with `predict_one(features, model_name="CatBoost")`.
 Companion API:
 - `predict_batch(records, model_name=None)` → `DataFrame` (accepts a list of dicts or a DataFrame).
 - `available_models()` → list of ONNX stems in this directory.
-
-Mirrors `inference/inference_em_fantom/`.

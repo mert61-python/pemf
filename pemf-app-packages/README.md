@@ -6,8 +6,8 @@ Launcher / güncelleme-sunucusunun tükettiği **manifest + runtime paketi**. Bu
 ## İçerik
 | Dosya | İçerik |
 |---|---|
-| `base-app.zip` | **Katmanlı paket — app katmanı** (~71 MB): istemci kodu; her sürümde iner (client ≥1.9.13). [`../build_tools/make_base_zip.py`](../build_tools/README.md) çıktısı |
-| `base-deps.zip` | **Katmanlı paket — deps katmanı** (~1.46 GB): torch/AI bağımlılıkları + çekirdek `cat_organ` modeli; yalnız bağımlılıklar değişince yenilenir |
+| `base-app.zip` | **Katmanlı paket — app katmanı** (boyut: `manifest.json` `layers.win-x64.app.size`; ~80 MiB): istemci kodu; her sürümde iner (client ≥1.9.13). [`../build_tools/make_base_zip.py`](../build_tools/README.md) çıktısı |
+| `base-deps.zip` | **Katmanlı paket — deps katmanı** (boyut: `layers.win-x64.deps.size`; ~1,4 GiB): torch/AI bağımlılıkları + çekirdek `cat_organ` modeli; yalnız bağımlılıklar değişince yenilenir |
 | `base.zip` | **TARİHSEL tek-parça runtime** — 1.9.48'den (2026-09-11, sahip kararı) beri **YAYINLANMAZ** (manifest `runtimes` boş, v1 `base` yok; client ≤1.9.12 kuramaz). [`../build_tools/make_base_zip.py`](../build_tools/README.md) varsayılan olarak üretmez ve bayat kopyayı siler; yalnız `--monolith` ile üretilir — **yüklemeyin** |
 | `home.zip` | `home` profil model paketi (~318 MB) — [`../build_tools/make_model_zip.py`](../build_tools/README.md) çıktısı (`vet.zip`/`research.zip` yalnız yayında tutulur) |
 | `manifest.json` | Şema v2 (+ v1 geriye-uyum). Anahtarlar: `launcher` (version/`installer_url`/sha256/size — self-update), `layers.win-x64.{app,deps,rollout}` (client ≥1.9.13 **birincil**), `runtimes` (**BOŞ** — Windows tek-parçası 1.9.48'den beri yok, `make_manifest.py` koymaz), `models`/`profiles` `{home,vet,research}`, `mobile.android` (APK oto-güncelleme). Tüm URL'ler sürüm-başına `mert61-python/pemf-update` etiketine |
