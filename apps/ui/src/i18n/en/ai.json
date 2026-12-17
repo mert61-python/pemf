@@ -669,7 +669,9 @@
       "elleKalibrasyon": "Position from a manual (ruler) calibration ({{tarih}}). Once the cabin markers are visible, the position is found from the markers automatically.",
       "elleKapat": "Hide manual calibration",
       "guncel": "The position is up to date — the saved position matches the markers.",
+      "kareEski": "⚠ OLD image — from the {{saat}} check, not live. Press \"{{denetle}}\" for a current image.",
       "kareEtiketi": "Cabin camera frame — markers found in green, not visible in grey",
+      "kareSaati": "Image from the moment of the check — {{saat}} (not live)",
       "oynadi": "The camera moved ({{tarih}}, {{mm}} mm) — the position was renewed from the markers automatically.",
       "yazildi": "The position was found from the cabin markers and saved."
     },

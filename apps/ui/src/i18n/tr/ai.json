@@ -669,7 +669,9 @@
       "elleKalibrasyon": "Konum elle (cetvelle) yapılmış kalibrasyondan ({{tarih}}). Kabin işaretleri görününce konum kendiliğinden işaretlerden bulunur.",
       "elleKapat": "Elle kalibrasyonu gizle",
       "guncel": "Konum güncel — kayıtlı konum işaretlerle uyuşuyor.",
+      "kareEski": "⚠ ESKİ görüntü — {{saat}} denetiminden, canlı değil. Güncel görüntü için \"{{denetle}}\" düğmesine basın.",
       "kareEtiketi": "Kabin kamerası karesi — bulunan işaretler yeşil, görünmeyenler gri",
+      "kareSaati": "Denetim anındaki görüntü — {{saat}} (canlı değil)",
       "oynadi": "Kamera oynamış ({{tarih}}, {{mm}} mm) — konum işaretlerden kendiliğinden yenilendi.",
       "yazildi": "Konum kabin işaretlerinden bulundu ve kaydedildi."
     },

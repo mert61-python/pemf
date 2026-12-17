@@ -33,7 +33,8 @@ interface Kare {
   genislik: number;
   yukseklik: number;
   image_base64: string;
-  plaka: { bulundu: boolean; kuyuSayisi: number; kareSayisi: number; metin: string | null };
+  /** `neden`: KA KP1 / KP2 makine kodu ("geometri" · "kalite:karanlik" …; eski backend göndermez). */
+  plaka: { bulundu: boolean; kuyuSayisi: number; kareSayisi: number; metin: string | null; neden?: string | null };
 }
 interface Olcu {
   sol: string;
@@ -115,6 +116,13 @@ const SON_OYNAMA_GOSTERIM_MS = 24 * 3600 * 1000;
  * okuyordu. Kart açıkken durum bu aralıkla yeniden okunur; sunucudaki SON denetim değiştiyse eski denetim iletisi kalkar.
  */
 export const ISARET_DURUM_YOKLAMA_MS = 5000;
+/**
+ * TE-14 (a) (tezgâh 15-12 16:16, `kam_4`): "İşaretleri denetle" karesi TEK karedir (canlı değil); ışık kapandıktan sonra da saatsiz ve
+ * işaretsiz duruyor, canlı görüntü sanılıyordu. Kare denetim saatiyle yazılır; bu süre dolunca ya da sunucuda daha yeni denetim olunca ESKİ.
+ */
+export const ISARET_KARE_TAZE_MS = 15000;
+/** Sunucunun yerel zaman damgasından ("2026-12-15T16:14:32+0300") saat. Damga yoksa (eski backend) karenin geldiği an. */
+const denetimSaati = (zaman: string | null | undefined) => (zaman ? zaman.slice(11, 19) : new Date().toTimeString().slice(0, 8));
 
 export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "petri" | "fantom"; kilitli?: boolean }) {
   const { t } = useTranslation();
@@ -144,7 +152,8 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
   const [numuneAcik, setNumuneAcik] = useState(false);
   const [gelismisAcik, setGelismisAcik] = useState(false);
   const [denetleniyor, setDenetleniyor] = useState(false);
-  const [isaretKare, setIsaretKare] = useState<{ b64: string; w: number; h: number } | null>(null);
+  const [isaretKare, setIsaretKare] = useState<{ b64: string; w: number; h: number; zaman: string | null; saat: string } | null>(null);
+  const [isaretKareSuresiDoldu, setIsaretKareSuresiDoldu] = useState(false);
 
   const durumUygula = useCallback((d: Durum | null) => {
     setDurum(d);
@@ -183,6 +192,14 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
     const id = setInterval(() => void yukle(), ISARET_DURUM_YOKLAMA_MS);
     return () => clearInterval(id);
   }, [yukle]);
+
+  useEffect(() => {
+    // TE-14 (a): kare tek karedir — kısa süre sonra ESKİ sayılır (ışık / plaka değişmiş olabilir); yeni denetim süreyi baştan başlatır
+    setIsaretKareSuresiDoldu(false);
+    if (!isaretKare) return undefined;
+    const id = setTimeout(() => setIsaretKareSuresiDoldu(true), ISARET_KARE_TAZE_MS);
+    return () => clearTimeout(id);
+  }, [isaretKare]);
 
   const hataYakala = (status: number, detail: string | undefined, govde: unknown) => {
     const d = (govde as { detail?: unknown } | null)?.detail;
@@ -362,7 +379,12 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
         mesajDenetimZamaniRef.current = undefined;
         durumUygula(r.durum);
         mesajDenetimZamaniRef.current = r.durum?.isaret?.zaman ?? null; // TE-14 (b): bu iletinin denetimi
-        setIsaretKare(r.image_base64 && r.kareBoyutu ? { b64: r.image_base64, w: r.kareBoyutu[0], h: r.kareBoyutu[1] } : null);
+        const zaman = r.durum?.isaret?.zaman ?? null;
+        setIsaretKare(
+          r.image_base64 && r.kareBoyutu
+            ? { b64: r.image_base64, w: r.kareBoyutu[0], h: r.kareBoyutu[1], zaman, saat: denetimSaati(zaman) }
+            : null,
+        );
         setMesaj(
           r.isaret.yazildi
             ? t("ai.kalibrasyon.isaret.yazildi")
@@ -403,6 +425,8 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
     t("ai.kalibrasyon.numune.ozetTaban", { cm: cm(durum?.tabanYukseltmesiCm ?? 0) }),
     ...(model === "fantom" && durum?.fantom?.kalinlikCm != null ? [t("ai.kalibrasyon.numune.ozetFantom", { kalinlik: cm(durum.fantom.kalinlikCm) })] : []),
   ].join(" · ");
+  // TE-14 (a): karenin denetiminden sonra sunucuda BAŞKA denetim varsa (sürüş döngüsü / AI Pro paneli) kare süre dolmadan da eskidir
+  const isaretKareEski = isaretKareSuresiDoldu || (!!durum && !!isaretKare && (isr?.zaman ?? null) !== isaretKare.zaman);
   const isaretGosterim = isaretKare
     ? { w: Math.min(genislik || 320, 960), h: (Math.min(genislik || 320, 960) * isaretKare.h) / isaretKare.w }
     : null;
@@ -428,7 +452,8 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
             {plakaVar ? (
               <Text style={styles.not}>{kip === "kalibrasyon" ? t("ai.kalibrasyon.olcuAciklama") : t("ai.kalibrasyon.dogrulaAciklama")}</Text>
             ) : (
-              <Text style={[styles.not, styles.uyari]} testID="kabin-kalibrasyonu-plaka-yok">
+              // TE-14 (a): görüntü kalitesi (karanlık / parlak / bulanık) hata DEĞİL, düzeltilebilir durum → sarı; plaka bulunamadı → kırmızı
+              <Text style={[styles.not, kare.plaka?.neden?.startsWith("kalite:") ? styles.dikkat : styles.uyari]} testID="kabin-kalibrasyonu-plaka-yok">
                 {kare.plaka?.metin ?? t("ai.kalibrasyon.hata")}
               </Text>
             )}
@@ -553,12 +578,19 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
         </View>
       ) : null}
       {isaretKare && isaretGosterim ? (
-        <Image
-          source={{ uri: `data:image/jpeg;base64,${isaretKare.b64}` }}
-          style={{ width: isaretGosterim.w, height: isaretGosterim.h }}
-          accessibilityLabel={t("ai.kalibrasyon.isaret.kareEtiketi")}
-          testID="kabin-kalibrasyonu-isaret-kare"
-        />
+        <>
+          <Text style={[styles.not, isaretKareEski && styles.dikkat]} testID="kabin-kalibrasyonu-isaret-kare-saati">
+            {isaretKareEski
+              ? t("ai.kalibrasyon.isaret.kareEski", { saat: isaretKare.saat, denetle: t("ai.kalibrasyon.isaret.denetle") })
+              : t("ai.kalibrasyon.isaret.kareSaati", { saat: isaretKare.saat })}
+          </Text>
+          <Image
+            source={{ uri: `data:image/jpeg;base64,${isaretKare.b64}` }}
+            style={[{ width: isaretGosterim.w, height: isaretGosterim.h }, isaretKareEski && styles.eskiKare]}
+            accessibilityLabel={t("ai.kalibrasyon.isaret.kareEtiketi")}
+            testID="kabin-kalibrasyonu-isaret-kare"
+          />
+        </>
       ) : null}
       {durum?.gecerli && durum.eski ? (
         <Text style={[styles.not, styles.dikkat]} testID="kabin-kalibrasyonu-eski">
@@ -981,6 +1013,7 @@ const styles = StyleSheet.create({
   durum: { fontSize: typography.small, color: colors.text },
   uyari: { color: colors.danger },
   dikkat: { color: colors.warning },
+  eskiKare: { opacity: 0.4 },
   iyi: { color: colors.success },
   dugme: {
     minHeight: touch.min,
