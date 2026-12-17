@@ -250,7 +250,11 @@ describe("Cihaza Bağlan (eşleştirme kodu) — başarılı yol", () => {
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.eslestirme.baglan"))); });
     await waitFor(() => expect(toastlar()).toEqual([[t("ayarlar.eslestirme.sonucOk"), "success"]]));
     expect(mockRpc).toHaveBeenCalledWith("resolve_device", { p_code: "ABC123" });
-    expect(cagrilar.find((c) => c.url === `${TUNEL}/api/auth/exchange`)?.govde).toEqual({ code: "ABC123" });
+    // S-242.4: takas gövdesi kodla birlikte telefonun adını da taşır (iOS'ta Brand / Model yok → katalogdaki varsayılan ad).
+    expect(cagrilar.find((c) => c.url === `${TUNEL}/api/auth/exchange`)?.govde).toEqual({
+      code: "ABC123",
+      ad: t("ayarlar.eslesmisCihazlar.varsayilanAd"),
+    });
     expect(serviceConfig.apiBaseUrl).toBe(`${TUNEL}/api`);
     expect(serviceConfig.apiToken).toBe("kp2-jeton");
     expect(mockReconnect).toHaveBeenCalledTimes(1);
