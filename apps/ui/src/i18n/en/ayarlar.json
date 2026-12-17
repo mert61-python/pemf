@@ -110,6 +110,7 @@
       "ulasilamiyor": "The device was found but is offline right now, or its identity could not be verified."
     },
     "sonucOk": "Device paired and connected ✓",
+    "tekKullanimlik": "The code is single-use: a new one is generated after each successful pairing and shown here.",
     "uzakBaglanBaslik": "Connect to a remote device (code or ID)",
     "uzakBaglanEtiketi": "Connect to a remote device: pairing code or device ID",
     "uzakBaglanIpucu": "Pairing code (e.g. A3F9K2) or device ID",

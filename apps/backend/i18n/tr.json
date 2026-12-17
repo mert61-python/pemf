@@ -640,7 +640,8 @@
     "termalKesme": "🔥 Bobin {{coil}} YEREL TERMAL KESME — PWM cihaz tarafından durduruldu{{ayrinti}}; 45°C altına soğuyunca start serbest",
     "termalKilit": "⚠️ Bobin {{coil}} sıcak: start reddedildi — soğuması bekleniyor{{ayrinti}}",
     "termalSogudu": "✅ Bobin {{coil}} soğudu — start yeniden serbest",
-    "teyitsizStop": "⚠️ {{kaynak}}: bobin(ler) {{bobinler}} için donanım STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da bobinleri elle kontrol edin."
+    "teyitsizStop": "⚠️ {{kaynak}}: bobin(ler) {{bobinler}} için donanım STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da bobinleri elle kontrol edin.",
+    "yeniEslesme": "Yeni cihaz eşleştirildi: {{ad}} ({{kimlik}}). Siz eşleştirmediyseniz Ayarlar → Eşleşmiş cihazlar'dan kaldırın. Eşleştirme kodu yenilendi."
   },
   "donanim": {
     "hata": {
@@ -886,6 +887,7 @@
       "cokFazlaBasarisiz": "Cok fazla basarisiz deneme. Lutfen biraz bekleyin.",
       "cokFazlaDeneme": "Cok fazla deneme, biraz bekleyin",
       "eslestirmeKodu": "Eşleştirme kodu hatalı — cihaz ekranındaki güncel kodu girin.",
+      "kodTuketilemedi": "Eşleştirme yapılmadı: cihaz eşleştirme kodunu yenileyemedi — cihazı yeniden başlatıp ekrandaki kodla tekrar deneyin.",
       "masaustuYerel": "Masaustu oturumu yalniz bu bilgisayardan (127.0.0.1) yonetilebilir",
       "tokenAlinamadi": "token alinamadi",
       "tokenYerel": "Token yalniz yerel agdan alinabilir"

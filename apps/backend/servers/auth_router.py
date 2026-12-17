@@ -317,14 +317,19 @@ async def _exchange_code_for_token(request: Request):
     except Exception:
         body = {}
     code = str((body or {}).get("code") or "").strip().upper()
-    try:
-        from utils.secrets_manager import get_secret
+    from servers import eslesme
 
-        # E2-4.1 (Ö.4-Y8): sır deposu okuması döngü dışında (bkz. `_get_auth_token`).
-        expected = (await asyncio.to_thread(get_secret, "pairing_code") or "").strip().upper()
+    # ⚠️ TE-8 (Y529-3, tezgâh 15-12: aynı kod 8 dk sonra ikinci istemciyi eşleştirdi): kod TEK KULLANIMLIK — karşılaştırma + tüketim
+    # (yeni kod: ekran + sır + bulut) `eslesme.kodu_tuket`te AYNI kilitte; LAN ve uzak (tünel) yolu bu uçtan geçer. Sır deposu okuması /
+    # yazımı olay döngüsü DIŞINDA (E2-4.1 · Ö.4-Y8). Kod harcanamıyorsa anahtar VERİLMEZ (fail-closed — yoksa kod yeniden kullanılırdı).
+    try:
+        tuketildi = await asyncio.to_thread(eslesme.kodu_tuket, code)
     except Exception:
-        expected = ""
-    if not _safe_compare(code, expected) or not expected or not code:
+        logging.exception("exchange: eslestirme kodu tuketilemedi — eslestirme YAPILMADI")
+        return Response(
+            status_code=503, content=_json_govde(ceviri.t("oturum.hata.kodTuketilemedi")), media_type="application/json"
+        )
+    if not tuketildi:
         _bkt["fails"] += 1
         if _bkt["fails"] >= 8:
             _bkt["until"] = now + 60.0
@@ -336,8 +341,6 @@ async def _exchange_code_for_token(request: Request):
     # ⚠️ LE1 (istem 68 · Y329): doğru kod artık CİHAZA ÖZEL anahtar verir (eskiden cihazın TEK genel anahtarı → bir telefonu
     # kaldırmak imkânsızdı). Kayıt (`servers.eslesme`) diske yalnız özet yazar; yazım `icacls` koşabilir → olay döngüsü DIŞINDA
     # (E2-4.1 · Ö.4-Y8). `ad`: istemcinin verdiği cihaz adı; eski istemci göndermez → tarayıcı / uygulama kimliği (yalnız liste için).
-    from servers import eslesme
-
     ad = _istemci_cihaz_adi((body or {}).get("ad")) or str(request.headers.get("user-agent") or "")
     try:
         anahtar, kayit = await asyncio.to_thread(eslesme.eslestir, ad)
@@ -364,7 +367,21 @@ async def _exchange_code_for_token(request: Request):
         cihaz_kimligi = str(get_unique_device_id() or "")
     except Exception:
         cihaz_kimligi = ""
+    _yeni_eslesme_bildir(kayit)
     return {"token": anahtar, "cihaz": kayit, "eslestirmeSirri": sir, "deviceId": cihaz_kimligi}
+
+
+def _yeni_eslesme_bildir(kayit: dict) -> None:
+    """TE-8 (Y529-3): HER yeni eşleşmede cihaz ekranında görünür UYARI bildirimi (iki dilde; kod / anahtar YOK) — sahibin haberi olmadan
+    cihaz eklenemesin. Günlük satırı `eslesme.eslestir`te ("Eşleştirildi: …", S-242.3 (e)). Bildirim takası ASLA düşürmez."""
+    try:
+        from servers import api_server
+
+        ad = str(kayit.get("ad") or "") or "-"
+        kimlik = str(kayit.get("kimlik") or "")[:8]
+        api_server._bildir(lambda d: ceviri.t("bildirim.yeniEslesme", dil=d, ad=ad, kimlik=kimlik), "warning")
+    except Exception:
+        logging.exception("yeni eslesme bildirimi gonderilemedi (eslesme TAMAM)")
 
 
 def _istemci_cihaz_adi(ad) -> str:
@@ -403,7 +420,7 @@ async def _eslesmis_cihazlar(request: Request):
     from servers import eslesme
 
     try:
-        return {"cihazlar": await asyncio.to_thread(eslesme.listele)}
+        cihazlar = await asyncio.to_thread(eslesme.listele)
     except Exception:
         logging.exception("eslesmis cihaz listesi okunamadi")
         return Response(
@@ -411,6 +428,16 @@ async def _eslesmis_cihazlar(request: Request):
             content=_json_govde(ceviri.t("kimlik.hata.eslesmeKaydiOkunamiyor")),
             media_type="application/json",
         )
+    # TE-8 (Y529-3): kod her başarılı eşleşmede yenilenir → cihaz ekranı (5 sn'lik liste yoklaması) güncel kodu buradan da alır (GEÇ GELEN
+    # VERİ). Bu uç YALNIZ cihazın kendi ekranına açık (kod `/api/health` `pairingCode` ile aynı kural); okunamazsa alan yok (liste AYNEN).
+    try:
+        from utils.path_utils import get_pairing_code
+
+        kod = await asyncio.to_thread(get_pairing_code)
+    except Exception:
+        logging.warning("eslestirme kodu okunamadi (liste yine doner)", exc_info=True)
+        return {"cihazlar": cihazlar}
+    return {"cihazlar": cihazlar, "kod": kod}
 
 
 @router.post("/api/auth/eslestirme-kodu/yenile")

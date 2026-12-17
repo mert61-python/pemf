@@ -7,7 +7,7 @@
  * Kaldırılan cihazın anahtarı sunucuda ANINDA geçersiz olur; o cihaz yeniden kod girmeden hasta verisine ulaşamaz. ACİL DURDUR her
  * cihazdan anahtarsız çalışmaya devam eder (metin bunu söyler — Ö.4-Y8). Liste alınamazsa sessiz kalınmaz: eylem söyleyen ileti.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -49,15 +49,21 @@ export function EslesmisCihazlarKarti({ onKodYenilendi }: { onKodYenilendi?: (ko
   const [cihazlar, setCihazlar] = useState<EslesmisCihaz[] | null>(null);
   const [hata, setHata] = useState(false);
   const [mesgul, setMesgul] = useState("");
+  // TE-8: geri çağırma ref'te — liste yoklaması (`yukle` + zamanlayıcı) çağıranın her çiziminde yeniden kurulmasın.
+  const kodGeriCagir = useRef(onKodYenilendi);
+  kodGeriCagir.current = onKodYenilendi;
 
   const yukle = useCallback(async () => {
-    const r = await apiGet<{ cihazlar?: EslesmisCihaz[] } | null>("/auth/eslesmis-cihazlar", null, { silent: true });
+    const r = await apiGet<{ cihazlar?: EslesmisCihaz[]; kod?: string } | null>("/auth/eslesmis-cihazlar", null, { silent: true });
     if (!r || !Array.isArray(r.cihazlar)) {
       setHata(true);
       return;
     }
     setHata(false);
     setCihazlar(r.cihazlar);
+    // TE-8 (Y529-3): kod her başarılı eşleşmede TÜKETİLİR → ekrandaki kod da her yoklamada tazelenir (GEÇ GELEN VERİ: telefon kodu
+    // girince ekran eski kodu göstermeye devam ediyordu; ikinci cihaz eski kodla 403 alırdı). Eski backend `kod` göndermez → dokunulmaz.
+    if (typeof r.kod === "string" && r.kod) kodGeriCagir.current?.(r.kod);
   }, []);
 
   useEffect(() => {

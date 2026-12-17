@@ -640,7 +640,8 @@
     "termalKesme": "🔥 Coil {{coil}} LOCAL THERMAL CUT-OFF — PWM was stopped by the device{{ayrinti}}; start is allowed again once it cools below 45°C",
     "termalKilit": "⚠️ Coil {{coil}} is hot: start rejected — waiting for it to cool down{{ayrinti}}",
     "termalSogudu": "✅ Coil {{coil}} has cooled down — start is allowed again",
-    "teyitsizStop": "⚠️ {{kaynak}}: the hardware STOP could NOT be VERIFIED for coil(s) {{bobinler}} — they may STILL BE RUNNING. Press EMERGENCY STOP or check the coils by hand."
+    "teyitsizStop": "⚠️ {{kaynak}}: the hardware STOP could NOT be VERIFIED for coil(s) {{bobinler}} — they may STILL BE RUNNING. Press EMERGENCY STOP or check the coils by hand.",
+    "yeniEslesme": "New device paired: {{ad}} ({{kimlik}}). If this was not you, remove it under Settings → Paired devices. The pairing code was renewed."
   },
   "donanim": {
     "hata": {
@@ -886,6 +887,7 @@
       "cokFazlaBasarisiz": "Too many failed attempts. Please wait a moment.",
       "cokFazlaDeneme": "Too many attempts, please wait a moment",
       "eslestirmeKodu": "The pairing code is wrong — enter the current code shown on the device screen.",
+      "kodTuketilemedi": "Pairing was not done: the device could not renew its pairing code — restart the device and try again with the code on its screen.",
       "masaustuYerel": "The desktop session can only be managed from this computer (127.0.0.1)",
       "tokenAlinamadi": "The token could not be obtained",
       "tokenYerel": "The token can only be obtained from the local network"

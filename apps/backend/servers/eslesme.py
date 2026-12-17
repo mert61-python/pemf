@@ -258,8 +258,51 @@ def kodu_yenile() -> str:
     (path_utils.get_app_data_directory() / "pairing_code.txt").unlink(missing_ok=True)
     yeni = path_utils.get_pairing_code()
     set_secret("pairing_code", yeni)
-    logger.info("Eşleştirme kodu yenilendi (%s…)", yeni[:1])
+    logger.info("Eşleştirme kodu yenilendi")  # TE-8: kodun hiçbir parçası günlüğe yazılmaz (eskiden ilk karakteri)
     return yeni
+
+
+#: TE-8 (Y529-3): kod karşılaştırması + tüketim (yenileme) AYNI kritik bölgede — eşzamanlı iki takastan yalnız biri geçer.
+_kod_kilidi = threading.Lock()
+
+
+def kodu_tuket(kod: str) -> bool:
+    """TE-8 (Y529-3, tezgâh 15-12: aynı kod 8 dk sonra ikinci istemciyi eşleştirdi): eşleştirme kodu TEK KULLANIMLIK. Kod sır deposundaki
+    güncel kodla (sabit zamanlı) eşleşirse HEMEN yenilenir (ekran + sır + bulut kaydı — `kodu_yenile`) ve True döner; eşleşmezse
+    hiçbir şey değişmez (False). LAN ve uzak (tünel / bulut) yolu AYNI takas ucundan geçer → kural tek yerde.
+
+    Yenileme hata verirse istisna ÇAĞIRANA gider (fail-closed: kod harcanamıyorsa anahtar verilmez — yoksa kod yeniden kullanılabilir
+    kalırdı). Bulut kaydı kalp atışı beklenmeden yeniden yayınlanır (`_bulutu_tazele`, kendi iş parçacığında; hatası takası etkilemez)."""
+    import hmac
+
+    from utils.secrets_manager import get_secret
+
+    kod = str(kod or "").strip().upper()
+    with _kod_kilidi:
+        try:
+            beklenen = str(get_secret("pairing_code") or "").strip().upper()
+        except Exception:
+            logger.warning("eşleştirme kodu okunamadı — takas reddedilir", exc_info=True)
+            return False
+        if not (kod and beklenen and hmac.compare_digest(kod.encode("utf-8"), beklenen.encode("utf-8"))):
+            return False
+        kodu_yenile()
+    logger.info("Eşleştirme kodu tüketildi (başarılı eşleşme) — yeni kod üretildi")
+    _bulutu_tazele()
+    return True
+
+
+def _bulutu_tazele() -> None:
+    """TE-8: yeni kod bulut kaydına (uzak eşleştirmenin `resolve_device(p_code)` yolu) HEMEN yazılsın — ağ çağrısı kendi iş
+    parçacığında (takas yanıtını bekletmez); bulut işçisi yoksa / hata verirse yalnız günlük (kalp atışı zaten yazar)."""
+    try:
+        from servers import sync_worker
+
+        isci = sync_worker.get_cloud_sync()
+        if isci is not None:
+            threading.Thread(target=isci.publish_now, name="eslesme-bulut-tazele", daemon=True).start()
+    except Exception:
+        logger.warning("eşleştirme kodu bulut kaydına hemen yazılamadı (kalp atışında yazılır)", exc_info=True)
 
 
 def cozumleme_sirri() -> str:

@@ -430,6 +430,19 @@ describe("eşleştirme kimliğini kopyalama (web)", () => {
       uyari.mockRestore();
     }
   });
+
+  test("TE-8 (Y529-3): kod varken 'tek kullanımlık — her eşleşmede yenilenir' notu görünür", async () => {
+    await ekran();
+    expect(t("ayarlar.eslestirme.tekKullanimlik")).toContain("tek kullanımlıktır");
+    expect(document.body.textContent).toContain(t("ayarlar.eslestirme.tekKullanimlik"));
+  });
+
+  test("KARŞIT TE-8: kod yokken (yalnız cihaz kimliği) not GÖRÜNMEZ", async () => {
+    ozel = (yol) => (yol === "/health" ? sahteYanit({ deviceId: "cihaz-kp2-0001", cloudRegistry: "ok" }) : undefined);
+    await ekran();
+    expect(document.body.textContent).toContain("cihaz-kp2-0001");
+    expect(document.body.textContent).not.toContain(t("ayarlar.eslestirme.tekKullanimlik"));
+  });
 });
 
 // ── Bakım (self-test / PWM) ─────────────────────────────────────────────────────────────────────────────────────────────────

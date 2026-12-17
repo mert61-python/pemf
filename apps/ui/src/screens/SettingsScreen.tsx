@@ -707,6 +707,11 @@ export function SettingsScreen() {
                       <Copy color={colors.primary} size={16} />
                     </TouchableOpacity>
                   ) : null}
+                  {pairingCode ? (
+                    <Text style={styles.helperText} testID="eslestirme-kodu-tek-kullanimlik">
+                      {t("ayarlar.eslestirme.tekKullanimlik")}
+                    </Text>
+                  ) : null}
                   {deviceId ? (
                     <TouchableOpacity
                       style={styles.copyRow}
