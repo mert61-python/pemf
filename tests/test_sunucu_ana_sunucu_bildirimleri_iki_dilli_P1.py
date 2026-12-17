@@ -193,7 +193,8 @@ BILDIRIMLER = [
     (
         "seans.hata.sifirHz",
         {},
-        "Frekans 0 Hz = DURDURMA (A-05): bobinler durduruldu, seans BAŞLATILMADI. Frekans girin.",
+        # TE-14 (d): iç kod (A-05) kullanıcıya gösterilmez
+        "Frekans 0 Hz = DURDURMA: bobinler durduruldu, seans BAŞLATILMADI. Frekans girin.",
     ),
     (
         "seans.hata.kayitAcilamadi",
@@ -418,12 +419,12 @@ def test_sabit_mesaj_islevleri_istek_dilinde():
 
     jeton = ceviri.istek_dili_var.set("en")
     try:
-        assert api_server.sifir_hz_seans_mesaji().startswith("Frequency 0 Hz = STOP (A-05)")
+        assert api_server.sifir_hz_seans_mesaji().startswith("Frequency 0 Hz = STOP: ")
         assert "NOT STARTED" in api_server.kayit_acilamadi_mesaji()
         assert "restore" in api_server.geri_yukleme_suruyor()
     finally:
         ceviri.istek_dili_var.reset(jeton)
-    assert api_server.sifir_hz_seans_mesaji().startswith("Frekans 0 Hz = DURDURMA (A-05)")
+    assert api_server.sifir_hz_seans_mesaji().startswith("Frekans 0 Hz = DURDURMA: ")
 
 
 # ── STM kart reddi ailesi: duty reddi metni (TR bayt bayt; EN İngilizce; mandal EYLEMİ Türkçe KALIR) ─────────────────────────────────

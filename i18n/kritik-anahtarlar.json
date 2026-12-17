@@ -3768,8 +3768,8 @@
   {
    "dosya": "apps/backend/servers/api_server.py",
    "satir": 867,
-   "metin": "Frekans 0 Hz = DURDURMA (A-05): bobinler durduruldu, seans BAŞLATILMADI. Frekans girin.",
-   "ham": "Frekans 0 Hz = DURDURMA (A-05): bobinler durduruldu, seans BAŞLATILMADI. Frekans girin."
+   "metin": "Frekans 0 Hz = DURDURMA: bobinler durduruldu, seans BAŞLATILMADI. Frekans girin.",
+   "ham": "Frekans 0 Hz = DURDURMA: bobinler durduruldu, seans BAŞLATILMADI. Frekans girin."
   },
   {
    "dosya": "apps/backend/servers/api_server.py",

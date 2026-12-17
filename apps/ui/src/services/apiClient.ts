@@ -86,6 +86,11 @@ export interface ApiOpts {
    *  (tek parametreli lambda'lar) etkilenmez.
    */
   onHttpError?: (status: number, detail?: string, govde?: unknown) => void;
+  /** TE-14 (d) (tezgâh 15-12 `kt_2_0hz_park`): HTTP ret gerekçesini ÇAĞIRAN gösterir (yalnız `apiPost`) — genel "Sunucu Hatası: …"
+   *  tostu ÇIKMAZ. 0 Hz seans reddi hem bu tostta hem Kontrol'ün "Hata" penceresinde (aynı metin, iki yer) görünüyordu ve kullanıcı
+   *  girdisi sorunu "Sunucu Hatası" diye başlıyordu. Gerekçe `onHttpError` ile alınır; 402 (jeton), eşleşmemiş ret, zaman aşımı ve
+   *  ağ hatası yolları AYNEN. EKLEMELİ: mevcut çağıranlar etkilenmez. */
+  gerekceyiCagiranGosterir?: boolean;
   /** Bu istek için zaman aşımı (ms). Verilmezse REQUEST_TIMEOUT_MS (8sn).
    *
    *  NEDEN GEREKLİ: 8sn, kontrol/telemetri uçları için doğru ama AI ÇIKARIMI için çok kısa.
@@ -488,7 +493,9 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
       }
       // Gerekçe varsa ONU göster: "veritabanı açılamadı, seans başlatılamaz" ile "bir hata oluştu"
       // arasındaki fark, veterinerin sorunu çözebilmesi ile çözememesi arasındaki farktır.
-      if (!opts?.silent) showError(i18n.t("ortak.hata.sunucuHatasi"), detail || i18n.t("ortak.hata.gondermeHatasi"));
+      if (!opts?.silent && !opts?.gerekceyiCagiranGosterir) {
+        showError(i18n.t("ortak.hata.sunucuHatasi"), detail || i18n.t("ortak.hata.gondermeHatasi"));
+      }
       return fallback;
     }
     const veri = await parseJsonSafe(response, fallback);

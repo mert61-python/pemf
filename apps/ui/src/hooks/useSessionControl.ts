@@ -354,7 +354,8 @@ export function useSessionControl(): SessionControlResult {
           : {}),
         ...(params.baslatmaTuru ? { baslatma_turu: params.baslatmaTuru } : {}),
         operator_email: params.operatorEmail ?? "",
-      }, null, { onHttpError: (_s, detail) => { sunucuGerekce = detail || ""; } });
+        // TE-14 (d): ret gerekçesi YALNIZ çağıranın penceresinde (`lastError()`) — genel "Sunucu Hatası" tostu ikinci kopya olurdu.
+      }, null, { onHttpError: (_s, detail) => { sunucuGerekce = detail || ""; }, gerekceyiCagiranGosterir: true });
 
       startUcustaRef.current = false;
       if (startSonrasiDurdurRef.current) {

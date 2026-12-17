@@ -95,7 +95,7 @@
     "bazilariCevrimdisi": "Bazı bobinler çevrimdışı",
     "bobinAyarlariylaBaslat": "🎛 Bobin Ayarlarıyla Başlat",
     "bobinAyarlariylaBaslatIpucu": "Her bobin kendi kartındaki frekans / duty / faz / süre ile; seçili bobinler aynı anda başlar, her bobin kendi süresi dolunca durur.",
-    "bobinDurdurulduGovde": "Frekansı 0 Hz girilen bobin durduruldu (0 Hz = DURDURMA, A-05): Bobin {{bobinler}}.",
+    "bobinDurdurulduGovde": "Frekansı 0 Hz girilen bobin durduruldu (0 Hz = DURDURMA): Bobin {{bobinler}}.",
     "bobinSecimEtiketi": "Bobin {{id}}, {{secim}}, {{baglanti}}",
     "bobinSecimi": "Bobin Seçimi",
     "bobinSecin": "En az bir bobin seçin.",
