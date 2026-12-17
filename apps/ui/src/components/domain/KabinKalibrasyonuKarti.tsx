@@ -14,7 +14,7 @@
  * lens, Hesapla / Kaydet, Doğrula ve "kalibre etmeden devam" normal kullanıcıdan KALKTI → "Elle kalibrasyon" açılır bölümünde (yalnız
  * işaretler hiç görünmüyorsa; uçlar geriye uyum için durur). Numune tabanı, fantom ve paket bölümleri AYNEN.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Image, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Crosshair } from "lucide-react-native";
@@ -109,6 +109,12 @@ const olculen = (o: Olcu[]) => o.filter((x) => gecerliSayi(x.sol) && gecerliSayi
 const cm = (v: number | null | undefined) => (v == null ? "—" : v.toFixed(1));
 /** KA KP15: "son oynama" notunun temel akışta gösterildiği süre (ms) — 24 saat. */
 const SON_OYNAMA_GOSTERIM_MS = 24 * 3600 * 1000;
+/**
+ * TE-14 (b) (tezgâh 15-12 16:20 → 16:28, `kam_12`): işaretler örtülüyken basılan "İşaretleri denetle"nin "çoğu kapalı" iletisi, sonraki
+ * denetimler (sürüş döngüsü, AI Pro'daki "İşaretleri denetle") bütün işaretleri görürken de ekranda KALIYORDU — kart durumu yalnız açılışta
+ * okuyordu. Kart açıkken durum bu aralıkla yeniden okunur; sunucudaki SON denetim değiştiyse eski denetim iletisi kalkar.
+ */
+export const ISARET_DURUM_YOKLAMA_MS = 5000;
 
 export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "petri" | "fantom"; kilitli?: boolean }) {
   const { t } = useTranslation();
@@ -124,6 +130,8 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
   const [lensOnay, setLensOnay] = useState(false);
   const [dogrulama, setDogrulama] = useState<Dogrulama | null>(null);
   const [mesaj, setMesaj] = useState<string | null>(null);
+  /** TE-14 (b): `mesaj` bir işaret denetiminin iletisiyse o denetimin sunucu zamanı (yoksa undefined) — daha yeni denetim gelince ileti kalkar. */
+  const mesajDenetimZamaniRef = useRef<string | null | undefined>(undefined);
   const [mesgul, setMesgul] = useState(false);
   const [genislik, setGenislik] = useState(0);
   const [fantom, setFantom] = useState({ kalinlik: "", derinlik: "", boy: "", en: "" });
@@ -140,6 +148,11 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
 
   const durumUygula = useCallback((d: Durum | null) => {
     setDurum(d);
+    if (mesajDenetimZamaniRef.current !== undefined && d && (d.isaret?.zaman ?? null) !== mesajDenetimZamaniRef.current) {
+      // TE-14 (b): sunucuda DAHA YENİ bir işaret denetimi var → eski denetimin iletisi bayat; güncel durum metni (isaretMetni) gösterilir
+      mesajDenetimZamaniRef.current = undefined;
+      setMesaj(null);
+    }
     const ol = d?.olculenLensCm;
     if (ol) {
       const o = { sol: ondalikMetni(ol.sol, 1), on: ondalikMetni(ol.on, 1), taban: ondalikMetni(ol.taban, 1) };
@@ -166,6 +179,9 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
 
   useEffect(() => {
     void yukle();
+    // TE-14 (b): kart açıkken işaret durumu yeniden okunur (denetim başka yerde yapılır — sürüş döngüsü / AI Pro paneli; geç gelen veri)
+    const id = setInterval(() => void yukle(), ISARET_DURUM_YOKLAMA_MS);
+    return () => clearInterval(id);
   }, [yukle]);
 
   const hataYakala = (status: number, detail: string | undefined, govde: unknown) => {
@@ -183,6 +199,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
     /* istanbul ignore if -- ULASILAMAZ: Kare Al düğmeleri aynı koşulla pasif; baslat kareAl'ı yalnız bu koşul yanlışken çağırır */
     if (kilitli || aliniyor) return;
     setMesaj(null);
+    mesajDenetimZamaniRef.current = undefined; // TE-14 (b): yeni eylem → önceki denetim iletisi bağı kalkar
     setDogrulama(null);
     setOlcum(bosOlcu());
     setAliniyor(true);
@@ -249,6 +266,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
   const istek = async <T,>(yol: string, b: unknown, zaman = AI_TIMEOUT_MS) => {
     setMesgul(true);
     setMesaj(null);
+    mesajDenetimZamaniRef.current = undefined; // TE-14 (b): yeni eylem → önceki denetim iletisi bağı kalkar
     try {
       return await apiPost<T | null>(yol, b, null, { timeoutMs: zaman, silent: true, onHttpError: hataYakala });
     } finally {
@@ -326,6 +344,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
     /* istanbul ignore if -- ULASILAMAZ: İşaretleri denetle düğmesi aynı koşulla pasif */
     if (kilitli || denetleniyor) return;
     setMesaj(null);
+    mesajDenetimZamaniRef.current = undefined; // TE-14 (b): yeni eylem → önceki denetim iletisi bağı kalkar
     setDenetleniyor(true);
     try {
       const r = await apiPost<{
@@ -340,7 +359,9 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
         onHttpError: hataYakala,
       });
       if (r) {
+        mesajDenetimZamaniRef.current = undefined;
         durumUygula(r.durum);
+        mesajDenetimZamaniRef.current = r.durum?.isaret?.zaman ?? null; // TE-14 (b): bu iletinin denetimi
         setIsaretKare(r.image_base64 && r.kareBoyutu ? { b64: r.image_base64, w: r.kareBoyutu[0], h: r.kareBoyutu[1] } : null);
         setMesaj(
           r.isaret.yazildi
