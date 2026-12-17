@@ -199,6 +199,9 @@ export function asamaMetniArastirma(a: {
   });
 }
 
+/** TE-1: panelden işaret denetimi — kamera açılır + 3 kare + çözüm (Kabin kalibrasyonu kartıyla aynı uç). */
+const ISARET_DENETIM_TIMEOUT_MS = 30000;
+
 function fmtSec(sec: number): string {
   const s0 = Math.max(0, Math.floor(sec));
   const m = Math.floor(s0 / 60);
@@ -271,6 +274,8 @@ interface AiProStatus {
   kapiEylem?: string;
   /** AP-B6 (yalnız-ek): kapının fiziksel OLMAYAN nedeni / plaka makullik reddi — neden + eylem (eski backend göndermez). */
   kapiUyari?: string;
+  /** TE-1 · Y522 (yalnız-ek): `kapiEylem`in makine kodu (ör. `kamera_oynamis`); eski backend göndermez → düğme çizilmez. */
+  kapiEylemKodu?: string;
   /** KA KP4 (yalnız-ek): kabin kamerası kare vermiyor — bobinler durduruldu, konum bayat (eski backend göndermez). */
   kameraKoptu?: boolean;
   /** Seçili hedefin adı ("Tümör 1", "Kuyu 3 · Kanserli"). */
@@ -416,6 +421,11 @@ export function AiProPanel({
   const [yontem, setYontem] = useState("");
   const [kapiEylem, setKapiEylem] = useState(""); // KD-3a: status poll'un `kapiEylem`i
   const [kapiUyari, setKapiUyari] = useState(""); // AP-B6: status poll'un `kapiUyari`ı
+  /** TE-1 (Y522): `kapiEylem`in makine kodu (status) — `kamera_oynamis` kilidinde "İşaretleri denetle" çıkış düğmesi. */
+  const [kapiEylemKodu, setKapiEylemKodu] = useState("");
+  /** TE-1: panelden başlatılan işaret denetimi sürüyor mu / sonucu (hazırlık yeniden başlayınca temizlenir). */
+  const [isaretDenetleniyor, setIsaretDenetleniyor] = useState(false);
+  const [isaretSonucu, setIsaretSonucu] = useState<string | null>(null);
   /** KA KP4: kabin kamerası kare vermiyor (status poll'un `kameraKoptu`ı; ikinci kaynak WS `ai_vision`). */
   const [webKameraKoptu, setWebKameraKoptu] = useState(false);
   /** TE-4 (Y521): sunucunun kayıp duraklatması (status poll'un `kayipDuraklatma`ı; null = duraklatma yok). */
@@ -649,6 +659,7 @@ export function AiProPanel({
       setYontem(typeof st.method === "string" ? st.method : "");
       setKapiEylem(typeof st.kapiEylem === "string" ? st.kapiEylem : "");
       setKapiUyari(typeof st.kapiUyari === "string" ? st.kapiUyari : "");
+      setKapiEylemKodu(typeof st.kapiEylemKodu === "string" ? st.kapiEylemKodu : ""); // TE-1: her okumada yeniden (geç gelen veri)
       setWebKameraKoptu(st.kameraKoptu === true); // KA KP4
       // TE-4 (Y521): her okumada YENİDEN hesaplanır (duraklatma sonradan gelir / Sürdür'le kalkar — geç gelen veri).
       setKayipNedeni(st.kayipDuraklatma?.aktif === true ? String(st.kayipDuraklatma.neden || "") : null);
@@ -1319,8 +1330,40 @@ export function AiProPanel({
     webLokalizeSayacRef.current = 0;
     setArdisik(0);
     setOneriHatasi("");
-    if (IS_WEB) apiPost<AiProAction | null>("/ai/pro/hazirlik/durdur", {}, null);
+    // TE-1: istek döndürülür — "İşaretleri denetle" kameranın bırakılmasını (sunucu önizlemeyi bitirene dek) bekler.
+    return IS_WEB ? apiPost<AiProAction | null>("/ai/pro/hazirlik/durdur", {}, null) : Promise.resolve(null);
   }, []);
+
+  /** TE-1 (Y522, tezgâh 15-12 16:54–19:09): kamera kayınca hazırlık `kamera_oynamis` ile KİLİTLENİYORDU — işaret pozu yalnız sürüş
+   *  döngüsünde tazelenir, önizleme kamerayı tuttuğu için Kabin kalibrasyonundaki "İşaretleri denetle" de meşgul dönüyordu (çıkış yolu
+   *  yok). Düğme: hazırlık durur (kamera bırakılır) → sunucu kabin işaretlerinden konumu yeniden bulur (iyi poz → yazılır, kilit kalkar)
+   *  → sonuç şeritte; operatör hazırlığı yeniden başlatır. Bobin SÜRMEZ. */
+  const isaretDenetle = useCallback(async () => {
+    setIsaretDenetleniyor(true);
+    setIsaretSonucu(null);
+    await vazgec();
+    const r = await apiPost<{ isaret?: { gecerli?: boolean; yazildi?: boolean; eylem?: string | null } } | null>(
+      "/ai/pro/kalibrasyon/isaret",
+      {},
+      null,
+      { timeoutMs: ISARET_DENETIM_TIMEOUT_MS, silent: true },
+    );
+    const i = r?.isaret;
+    setIsaretSonucu(
+      !i
+        ? i18n.t("ai.kalibrasyon.hata")
+        : i.yazildi
+          ? `${i18n.t("ai.kalibrasyon.isaret.yazildi")} ${i18n.t("ai.pro.isaretDenetle.yenidenBaslat")}`
+          : i.gecerli
+            ? `${i18n.t("ai.kalibrasyon.isaret.guncel")} ${i18n.t("ai.pro.isaretDenetle.yenidenBaslat")}`
+            : (i.eylem ?? i18n.t("ai.kalibrasyon.hata")),
+    );
+    setIsaretDenetleniyor(false);
+  }, [vazgec]);
+
+  useEffect(() => {
+    if (hazirlik) setIsaretSonucu(null); // TE-1: hazırlık yeniden başlayınca eski denetim sonucu kalmaz
+  }, [hazirlik]);
 
   // Unmount'ta: interval'i temizle.
   // AP-B1 (S-AP.1, sahip 13 Kasım 2026 "Seans sürsün"): WEB / masaüstünde (sunucu kameralı döngü) panel sökülünce (Sensörler'e ya da
@@ -1762,6 +1805,25 @@ export function AiProPanel({
           >
             <Text style={styles.hazirlikIptalMetin}>{t("ortak.vazgec")}</Text>
           </TouchableOpacity>
+        </View>
+      ) : null}
+      {/* TE-1 (Y522): `kamera_oynamis` kilidinden çıkış — yalnız web (sunucu kamerası) hazırlığında; sonuç hazırlık bitince şeritte. */}
+      {hazirlik && IS_WEB && kapiEylemKodu === "kamera_oynamis" ? (
+        <TouchableOpacity
+          style={styles.hazirlikDurdur}
+          onPress={isaretDenetle}
+          accessibilityRole="button"
+          accessibilityLabel={t("ai.pro.isaretDenetle.etiket")}
+          testID="aipro-isaret-denetle"
+        >
+          <Text style={styles.hazirlikDurdurMetin}>{t("ai.kalibrasyon.isaret.denetle")}</Text>
+        </TouchableOpacity>
+      ) : null}
+      {!hazirlik && (isaretDenetleniyor || isaretSonucu) ? (
+        <View style={styles.hazirlikKutu} testID="aipro-isaret-sonucu">
+          <Text style={[styles.hazirlikMetin, styles.hazirlikMetinKap]}>
+            {isaretDenetleniyor ? t("ai.kalibrasyon.isaret.denetleniyor") : isaretSonucu}
+          </Text>
         </View>
       ) : null}
 

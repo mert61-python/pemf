@@ -67,14 +67,26 @@ CENTIK_ARTIK_ESIGI_PX = 30.0
 #: Yeterli işaret: iki halka · ya da bir halka + bu kadar klips · ya da yalnız klipsle bu kadar klips.
 TEK_HALKA_ASGARI_CENTIK = 2
 YALNIZ_CENTIK_ASGARI = 5
-#: Kayıtlı pozdan "anlamlı fark" (kamera oynamış): piksel → kabin eşlemesinin tabanda / 10 cm yukarıda en büyük farkı (mm). Ölçüldü
-#: (KO2 kareleri, kamera sabit): tahminci titreşimi ≤ 0,7 mm → 3 mm (KI0 Bulgu 2'deki 0,22° gün içi oynamayı yakalar).
-POZ_FARK_MM = 3.0
+#: Kayıtlı pozdan "anlamlı fark" (KAMERA OYNAMIŞ — kayıt + poz yeniden yazımı): piksel → kabin eşlemesinin tabanda / 10 cm yukarıda en
+#: büyük farkı (mm). ⚠️ TE-3 (Y522, tezgâh 15-12): 3 mm işaret pozunun KENDİ tekrar gürültüsünün ALTINDAYDI — dokunulmamış kamerada 6
+#: "oynamış" kaydı (3,19–7,77 mm; 16:36:44 ↔ :52 aynı sahnede 8 sn arayla iki yazım), gerçek kaymalar ise 21–57 mm (19:09 yerine koyma
+#: 34,96 / 21,19 mm; 16:48 ~5,7 cm). KA1 (09-12, 16 sahne, kamera dokunulmadı; oto odak / pozlama / ışık değişen kareler dahil) sahne
+#: içi çift farkı p95 ortanca 6,6 mm (ışık geçişi + halka örtülen iki sahnede p95 13–15). → 10 mm: 15-12 gürültüsünün ~1,3 katı, en küçük
+#: gerçek kaymanın yarısı; KI köşe ölçütü (≤ 10 mm) ile aynı — altındaki fark konum doğruluğunu bozmaz. Ölçüm: `ZINCIR\R242\r1b\
+#: te1_te3_esik_olcum.json`.
+POZ_FARK_MM = 10.0
+#: KA KP3 ARDIŞIK DOĞRULAMA: yazım için iki çözümün birbirine uyumu (mm). KA1'de doğrulanan değer AYNEN (18 sahnede yazım 323 → 18, en
+#: kötü 91 → 5,6 mm) — "oynamış" eşiğinden AYRI (TE-3 o eşiği yükseltti, tek karelik sıçrama süzgeci gevşemedi).
+ARDISIK_UYUM_MM = 3.0
 #: KA KP3 (istem 112): dosyaya KENDİLİĞİNDEN yazım için daha sıkı yeterlik (okuma / `gecerli` anlamı DEĞİŞMEZ). ÖLÇÜLDÜ (KA1, ürünün
 #: geçerli saydığı 737 tek-kare poz): 25'i REF'ten > 30 mm (en çok 91 mm), "1 halka + 2–4 klips" sınıfında ortanca 17–39 mm; plaka
-#: halkaları örtünce bu pozlar yazılıyordu (09-12 `oynamalar`: 40 mm+ sıçramalar). Yazım için: rms ≤ 7 px VE (2 halka + ≥ 5 klips ya da
+#: halkaları örtünce bu pozlar yazılıyordu (09-12 `oynamalar`: 40 mm+ sıçramalar). Yazım için: rms ≤ sınır VE (2 halka + ≥ 5 klips ya da
 #: 1 halka + ≥ 6 klips) — artı hizmette iki ardışık uyumlu çözüm (`kabin_isaret_konumu`): 18 sahnede yazım 323 → 18, en kötü 91 → 5,6 mm.
-OTOMATIK_YAZIM_RMS_PX = 7.0
+#: ⚠️ TE-1 (Y522, tezgâh 15-12): 7,0 px kabin tanımının sistematik artığına çok yakındı — İYİ yerdeki kamera 5,54–6,81 px (KA1 sayı
+#: kuralını geçen 525 pozda p95 6,74 / p99 7,29), ~5,7 cm kaymış kamera 7,084 px → 0,08 px farkla YAZILMADI, konum yenilenmedi, AI Pro
+#: `kamera_oynamis` ile kilitlendi (LattePanda'da da). KA1 ölçümü: sınır 8,5 px'te sayı kuralını geçen pozların TAMAMI (525) yazılabilir,
+#: REF farkı en çok 9,45 → 10,93 mm, p99 7,30 → 7,95 mm (sayı kuralı + ardışık doğrulama AYNEN). İyi yer sınırın ≥ 1,2 px altında.
+OTOMATIK_YAZIM_RMS_PX = 8.5
 YAZIM_IKI_HALKA_ASGARI_CENTIK = 5
 YAZIM_TEK_HALKA_ASGARI_CENTIK = 6
 
@@ -604,14 +616,23 @@ def _yeterli(nh: int, nc: int) -> bool:
 
 def yazim_yeterli(sonuc: dict) -> bool:
     """KA KP3: çözüm dosyaya kendiliğinden YAZILACAK kadar iyi mi (`gecerli` + rms ≤ `OTOMATIK_YAZIM_RMS_PX` + işaret sayısı)."""
+    return yazim_red_nedeni(sonuc) is None
+
+
+def yazim_red_nedeni(sonuc: dict) -> str | None:
+    """TE-1 (Y522): çözüm neden YAZILAMAZ — None (yazılabilir) · "yetersiz" (geçersiz çözüm ya da halka / klips SAYISI yetmiyor —
+    işaretler gerçekten görünmüyor / örtülü) · "kamera_yeri" (işaretler YETERİNCE görünüyor ama artık (rms) yazım sınırının üstünde —
+    kamera kayıtlı yerinden oynamış / kabin tanımıyla uyuşmuyor). Tezgâh 15-12'de ikincisi "örtüyor olabilir" diye YANLIŞ söyleniyordu."""
     if not sonuc.get("gecerli"):
-        return False
-    rms = sonuc.get("rms_px")
-    if rms is None or not float(rms) <= OTOMATIK_YAZIM_RMS_PX:
-        return False
+        return "yetersiz"
     nh = sum(1 for v in (sonuc.get("halkalar") or {}).values() if v.get("gorundu"))
     nc = sum(1 for v in (sonuc.get("centikler") or {}).values() if v.get("gorundu"))
-    return (nh >= 2 and nc >= YAZIM_IKI_HALKA_ASGARI_CENTIK) or (nh == 1 and nc >= YAZIM_TEK_HALKA_ASGARI_CENTIK)
+    if not ((nh >= 2 and nc >= YAZIM_IKI_HALKA_ASGARI_CENTIK) or (nh == 1 and nc >= YAZIM_TEK_HALKA_ASGARI_CENTIK)):
+        return "yetersiz"
+    rms = sonuc.get("rms_px")
+    if rms is None or not float(rms) <= OTOMATIK_YAZIM_RMS_PX:
+        return "kamera_yeri"
+    return None
 
 
 def kayitli_kalite_yeterli(isaret) -> bool:

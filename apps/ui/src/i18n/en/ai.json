@@ -1163,6 +1163,10 @@
     },
     "hedefOrgan": "🧠 Target Organ",
     "hedefOrganEtiket": "Target organ: {{name}}",
+    "isaretDenetle": {
+      "etiket": "Stop the preparation and find the position again from the cabin markers",
+      "yenidenBaslat": "Start the preparation again."
+    },
     "kalan": "Remaining",
     "kalibrasyon": {
       "bekliyor": "3D position: not measured yet — it is measured once the camera opens.",

@@ -252,8 +252,9 @@
           "icParametreYok": "The camera intrinsics file could not be read — reinstall or update the application.",
           "isaretAz": "Most cabin markers are covered — remove objects lying over the rings and the floor clips and try again.",
           "isaretYok": "The cabin markers are not visible — check that nothing blocks the camera and that the cabin light is on (the two green rings and the black clips on the floor frame must be visible).",
+          "kameraYeri": "The camera position seems to have changed — the markers are visible but do not match the saved cabin position. Put the camera back in its place and press 'Check markers'; if that does not help, use 'Calibrate'.",
           "tanimYok": "The cabin definition could not be read — reinstall or update the application.",
-          "yetersiz": "Not enough markers were visible (the plate / sample may be covering them) — the last valid position is used."
+          "yetersiz": "Not enough markers were seen — the plate or sample may be covering the rings / floor clips; remove what is on them and press 'Check markers'."
         }
       },
       "kareYok": "The calibration frame was not found or has expired — take a new frame.",
@@ -389,7 +390,7 @@
         "kalibrasyonEski": "Outdated calibration: work continued without calibrating after the camera moved — positions may be off by ~1–2 cm; run Verify or calibrate again.",
         "kalibrasyonYok": "The cabin position is not ready — the cabin markers were not found. Empty the cabin, turn on the cabin light and press 'Check markers' in the Cabin calibration section.",
         "kameraFarkli": "The camera or resolution differs from the calibration — select the cabin camera used for the calibration or calibrate again.",
-        "kameraOynamis": "The camera may have moved — while the cabin markers are visible the position is renewed automatically within a few seconds; if not, press 'Check markers' in the Cabin calibration section.",
+        "kameraOynamis": "The camera may have moved — the saved cabin position does not match this image. Press 'Check markers' (the position is found again from the cabin markers); if that does not work, put the camera back in its place.",
         "korBolgeArka": "The sample is in the blind zone at the back glass (partly visible) — move it forward, inside the ring.",
         "korBolgeOn": "The sample is in the blind zone at the front glass (partly visible) — move it back, inside the ring.",
         "korBolgeOnSerit": "The camera does not see the first ~{{cm}} cm from the front profile lip.",

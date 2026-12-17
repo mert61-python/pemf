@@ -112,6 +112,8 @@ def eylem_metni(neden: str | None, kalite: str | None = None) -> str | None:
         return ai_pro_hedef.kalite_metni(kalite)
     if neden == "yetersiz":
         return ceviri.t("ai.kalibrasyon.isaret.neden.yetersiz")
+    if neden == "kamera_yeri":
+        return ceviri.t("ai.kalibrasyon.isaret.neden.kameraYeri")
     if neden == "aday":
         return ceviri.t("ai.kalibrasyon.isaret.neden.aday")
     if neden == "isaret_yok":
@@ -340,7 +342,9 @@ def _guncelle(bgrler, kare, kaynak, gosterim):
     yeterli = [(x, u) for x, u, q in zip(sonuclar, unds, kaliteler) if q is None and ki.yazim_yeterli(x)]
     if not yeterli:
         _aday.clear()
-        ozet.update({"gecerli": False, "neden": "yetersiz"})
+        # TE-1 (Y522): GERÇEK neden — işaret SAYISI yetmiyor ("yetersiz": örtülü / görünmüyor) mı, yoksa işaretler görünüyor ama artık
+        # sınırın üstünde mi ("kamera_yeri": kamera yerinden oynamış). 15-12'de ikincisi "örtüyor olabilir" diye söyleniyordu.
+        ozet.update({"gecerli": False, "neden": ki.yazim_red_nedeni(s) or "yetersiz"})
         return _bitir(ozet)
     s = _sec([x for x, _u in yeterli])
     und = next(u for x, u in yeterli if x is s)
@@ -356,11 +360,12 @@ def _guncelle(bgrler, kare, kaynak, gosterim):
     if ayni_kaynak and _ayni_kamera(eski, yeni) and fark is not None and fark <= ki.POZ_FARK_MM:
         _aday.clear()
         return _bitir(ozet)  # kayıtlı işaret pozu güncel — diske yazılmaz
-    # KA KP3 ARDIŞIK DOĞRULAMA: yazım için ya bu çağrıdaki ≥ 2 yeterli kare birbirine ≤ POZ_FARK_MM (İşaretleri denetle, 3 kare) ya da
-    # bir önceki çağrının adayı yeni çözüme ≤ POZ_FARK_MM. Değilse yeni çözüm ADAY olur (dosya yazılmaz; tek karelik sıçrama yazılmaz).
+    # KA KP3 ARDIŞIK DOĞRULAMA: yazım için ya bu çağrıdaki ≥ 2 yeterli kare birbirine ≤ ARDISIK_UYUM_MM (İşaretleri denetle, 3 kare) ya
+    # da bir önceki çağrının adayı yeni çözüme ≤ ARDISIK_UYUM_MM. Değilse yeni çözüm ADAY olur (dosya yazılmaz; tek karelik sıçrama
+    # yazılmaz). TE-3: "oynamış" eşiği (`POZ_FARK_MM`) yükseldi, bu süzgeç AYNEN (KA1 doğrulaması).
     pozlar = [dict(yeni, R=x["R"], t_mm=x["t_mm"], kamera_konumu_mm=x["kamera_konumu_mm"]) for x, _u in yeterli]
-    uyumlu = sum(1 for p in pozlar if _poz_farki(yeni, p) <= ki.POZ_FARK_MM)
-    if uyumlu < 2 and not (_aday.get("poz") is not None and _poz_farki(_aday["poz"], yeni) <= ki.POZ_FARK_MM):
+    uyumlu = sum(1 for p in pozlar if _poz_farki(yeni, p) <= ki.ARDISIK_UYUM_MM)
+    if uyumlu < 2 and not (_aday.get("poz") is not None and _poz_farki(_aday["poz"], yeni) <= ki.ARDISIK_UYUM_MM):
         _aday.clear()
         _aday.update({"poz": yeni, "zaman": time.monotonic()})
         ozet["neden"] = "aday"

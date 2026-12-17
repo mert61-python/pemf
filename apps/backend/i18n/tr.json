@@ -252,8 +252,9 @@
           "icParametreYok": "Kamera iç parametre dosyası okunamadı — uygulamayı yeniden kurun ya da güncelleyin.",
           "isaretAz": "Kabin işaretlerinin çoğu kapalı — halkaların ve taban klipslerinin üstündeki nesneleri kaldırıp yeniden deneyin.",
           "isaretYok": "Kabin işaretleri görünmüyor — kameranın önünü ve kabin ışığını kontrol edin (iki yeşil halka ve taban çerçevesindeki siyah klipsler görünmeli).",
+          "kameraYeri": "Kamera yeri değişmiş görünüyor — işaretler görünüyor ama kayıtlı kabin konumuyla uyuşmuyor. Kamerayı eski yerine oturtup 'İşaretleri denetle'ye basın; düzelmezse 'Kalibre et'.",
           "tanimYok": "Kabin tanımı okunamadı — uygulamayı yeniden kurun ya da güncelleyin.",
-          "yetersiz": "Yeterli işaret görülmedi (plaka / numune işaretleri örtüyor olabilir) — son geçerli konum kullanılıyor."
+          "yetersiz": "Yeterli işaret görülmedi — plaka ya da numune halkaları / taban klipslerini örtüyor olabilir; üstlerindekini kaldırıp 'İşaretleri denetle'ye basın."
         }
       },
       "kareYok": "Kalibrasyon karesi bulunamadı ya da süresi doldu — yeni kare alın.",
@@ -389,7 +390,7 @@
         "kalibrasyonEski": "Kalibrasyon eski: kamera oynadıktan sonra kalibre etmeden devam edildi — konum ~1–2 cm sapabilir; Doğrula ya da yeniden kalibre edin.",
         "kalibrasyonYok": "Kabin konumu hazır değil — kabin işaretleri bulunamadı. Kabini boşaltın, kabin ışığını açın ve Kabin kalibrasyonu bölümünde 'İşaretleri denetle'ye basın.",
         "kameraFarkli": "Kamera ya da çözünürlük kalibrasyondakinden farklı — kalibrasyon yapılan kabin kamerasını seçin ya da yeniden kalibre edin.",
-        "kameraOynamis": "Kamera oynamış olabilir — kabin işaretleri görünürken konum birkaç saniye içinde kendiliğinden yenilenir; yenilenmezse Kabin kalibrasyonu bölümünde 'İşaretleri denetle'ye basın.",
+        "kameraOynamis": "Kamera oynamış olabilir — kayıtlı kabin konumu bu görüntüyle uyuşmuyor. 'İşaretleri denetle'ye basın (konum kabin işaretlerinden yeniden bulunur); olmazsa kamerayı eski yerine oturtun.",
         "korBolgeArka": "Numune arka camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi öne, halkanın içine kaydırın.",
         "korBolgeOn": "Numune ön camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi arkaya, halkanın içine kaydırın.",
         "korBolgeOnSerit": "Kamera ön profil çıkıntısından ilk ~{{cm}} cm'yi görmüyor.",

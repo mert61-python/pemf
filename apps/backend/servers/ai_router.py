@@ -1381,6 +1381,9 @@ def _saglayici_cache_alanlari() -> dict:
         # KD-3a (B-KD3a.1): kapı FİZİKSEL nedenle (kalibrasyon / kamera oynamış / kör bölge …) kestiyse ilk eylem metni (dile çevrilmiş).
         # OTB T-14: plaka görülmüyorsa (`plakaYok`) fiziksel konum nedeni GÖSTERİLMEZ — neden "plaka bulunamadı" (kapi_uyari)
         "kapi_eylem": eylem,
+        # YALNIZ-EK (TE-1 · Y522): gösterilen fiziksel eylemin MAKİNE kodu (ör. `kamera_oynamis` → panel "İşaretleri
+        # denetle" düğmesi); eylem yoksa (ardışık süzgeç / plakaYok / kapı geçti) "".
+        "kapi_eylem_kodu": _kapi_fiziksel_kodu(m.get("pemf_kapisi")) if eylem else "",
         # AP-B6 (S-AP.6): kapı FİZİKSEL OLMAYAN nedenle (kalite / yerleşim) ya da plaka makullik reddiyle kestiyse NEDEN + EYLEM (dile çevrilmiş).
         # KA KP9: ikisi de yalnız aynı kodla art arda 2. lokalizasyonda dolu (`_kapi_ardisik_suz`).
         "kapi_uyari": uyari,
@@ -1460,7 +1463,13 @@ def _kalite_alanlari(kalite) -> dict:
     uyarı kalite eylemi (`kapiUyari`). Geçtiyse yalnız `kalite_engeli` temizlenir."""
     if not kalite:
         return {"kalite_engeli": None}
-    return {"kalite_engeli": kalite, "targets": [], "kapi_eylem": "", "kapi_uyari": ai_pro_hedef.kalite_metni(kalite)}
+    return {
+        "kalite_engeli": kalite,
+        "targets": [],
+        "kapi_eylem": "",
+        "kapi_eylem_kodu": "",  # TE-1: kalite kalan karede fiziksel eylem (ve düğmesi) yok
+        "kapi_uyari": ai_pro_hedef.kalite_metni(kalite),
+    }
 
 
 def _kapi_fiziksel_eylemi(kapi) -> str:
@@ -1475,6 +1484,19 @@ def _kapi_fiziksel_eylemi(kapi) -> str:
         if isinstance(m, dict) and str(m.get("kod") or "") in _pk.FIZIKSEL:
             metin = ai_pro_hedef.kapi_metni(str(m.get("kod")))
             return str(metin or m.get("metin") or "")
+    return ""
+
+
+def _kapi_fiziksel_kodu(kapi) -> str:
+    """TE-1 (Y522): `_kapi_fiziksel_eylemi`nin gösterdiği İLK fiziksel engelin MAKİNE kodu (ör. `kamera_oynamis`) — panel metne bakıp
+    dallanmasın (metin dile göre değişir); kapı geçtiyse / kod fiziksel değilse ""."""
+    if not isinstance(kapi, dict) or kapi.get("surulebilir") is not False:
+        return ""
+    from ai_hub.cv_ortak import pemf_kapisi as _pk
+
+    for m in kapi.get("mesajlar") or []:
+        if isinstance(m, dict) and str(m.get("kod") or "") in _pk.FIZIKSEL:
+            return str(m.get("kod"))
     return ""
 
 
@@ -2275,6 +2297,7 @@ def _kamera_koptu_isaretle() -> None:
                 "overlay_bgr": None,
                 "targets": [],
                 "kapi_eylem": "",
+                "kapi_eylem_kodu": "",  # TE-1: eylemle birlikte temizlenir (bayat "İşaretleri denetle" düğmesi kalmasın)
                 "kapi_uyari": "",
                 "kedi_var": False,  # görüntü yok → özne görülmüyor (E3 paritesi: her güncelleme kedi_var yazar)
                 "kamera_koptu": True,
@@ -4000,6 +4023,8 @@ def ai_pro_status():
         "method": _ai_organ_cache.get("method") or "",
         # YALNIZ-EK (KD-3a · B-KD3a.1): kapının FİZİKSEL eylem metni (kesmediyse ""). Panel rozeti / şeridi ArUco metni yerine bunu yazar.
         "kapiEylem": _ai_organ_cache.get("kapi_eylem") or "",
+        # YALNIZ-EK (TE-1 · Y522): `kapiEylem`in makine kodu (ör. `kamera_oynamis` → panel "İşaretleri denetle" düğmesi; metne bakılmaz)
+        "kapiEylemKodu": _ai_organ_cache.get("kapi_eylem_kodu") or "",
         # YALNIZ-EK (AP-B6): kapının fiziksel OLMAYAN nedeni / makullik reddi (neden + eylem; kesmediyse "") — hazırlık şeridi ve zaman aşımı iletisi.
         "kapiUyari": _ai_organ_cache.get("kapi_uyari") or "",
         # YALNIZ-EK (KA KP4): kabin kamerası kare vermiyor (bobinler durduruldu, konum bayat) — panel iletisi

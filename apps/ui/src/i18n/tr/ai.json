@@ -1163,6 +1163,10 @@
     },
     "hedefOrgan": "🧠 Hedef Organ",
     "hedefOrganEtiket": "Hedef organ: {{name}}",
+    "isaretDenetle": {
+      "etiket": "Hazırlığı durdurup kabin işaretlerinden konumu yeniden bul",
+      "yenidenBaslat": "Hazırlığı yeniden başlatın."
+    },
     "kalan": "Kalan",
     "kalibrasyon": {
       "bekliyor": "3B konum: henüz ölçülmedi — kamera açılınca ölçülür.",

@@ -327,15 +327,17 @@ def test_KRITIK_kayitli_kalite_ESIKLERDEN_yeniden_sayilir():
 
 def test_KRITIK_kalite_esikleri_GEREKCELI_degerlerde_SABIT():
     """Gerekçe raporda (KI1): halka iç-nokta RMS ≤ 8 px (doğru poz 4,8–7,6 · 1 cm kaydırılmış 7,7–8,5) · yarım halka görünür (kapsam
-    0,4) · klips ≤ 30 px (ölçü ±5 mm + tanım tutarsızlığı) · yeterlik 2 halka / 1 halka + 2 klips / 5 klips · kamera oynadı 3 mm.
+    0,4) · klips ≤ 30 px (ölçü ±5 mm + tanım tutarsızlığı) · yeterlik 2 halka / 1 halka + 2 klips / 5 klips · kamera oynadı 10 mm
+    (TE-3, 2.4.2: 3 mm, 15-12'de dokunulmamış kameranın 3,2–7,8 mm tekrar gürültüsünün ALTINDAYDI; ardışık doğrulama 3 mm AYNEN).
     Eşik değişikliği BİLİNÇLİ olmalı (gevşetmek kötü pozla sürüş kilidini açabilir)."""
     assert (ki.HALKA_ARTIK_ESIGI_PX, ki.HALKA_ASGARI_KAPSAM, ki.CENTIK_ARTIK_ESIGI_PX) == (8.0, 0.4, 30.0)
     assert (ki.TEK_HALKA_ASGARI_CENTIK, ki.YALNIZ_CENTIK_ASGARI, ki.POZ_FARK_MM, ki.TABAN_GENISLIK) == (
         2,
         5,
-        3.0,
+        10.0,
         1920.0,
     )
+    assert ki.ARDISIK_UYUM_MM == 3.0
     assert not ki.kayitli_kalite_yeterli({"halkalar": {"H1": {"gorundu": True, "rms_px": None}}, "centikler": {}})
     assert not ki.kayitli_kalite_yeterli(None)
 

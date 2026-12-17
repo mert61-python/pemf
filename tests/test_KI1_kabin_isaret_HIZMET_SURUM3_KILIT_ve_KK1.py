@@ -286,13 +286,15 @@ def test_KRITIK_ayni_poz_YENIDEN_YAZILMAZ_kamera_oynayinca_YAZILIR_ve_GUNLUK(ort
     once = yol.read_bytes()
     j = _isaret(ortam).json()["isaret"]
     assert j["yazildi"] is False and j["gecerli"] is True and j["farkMm"] <= 3.0 and yol.read_bytes() == once
-    # kamera 1° döndü + 4 mm kaydı
-    Rd, _ = cv2.Rodrigues(np.array([math.radians(1.0), 0.0, 0.0]))
+    # kamera 2° döndü + 12 mm kaydı (TE-3, 2.4.2: "oynamış" eşiği 10 mm — 1° + 4 mm artık dokunulmamış kamera gürültüsü aralığında)
+    Rd, _ = cv2.Rodrigues(np.array([math.radians(2.0), 0.0, 0.0]))
     ortam["sahne"]["R"] = Rd @ ortam["sahne"]["R"]
-    ortam["sahne"]["t"] = ortam["sahne"]["t"] + np.array([4.0, 0.0, 0.0])
+    ortam["sahne"]["t"] = ortam["sahne"]["t"] + np.array([12.0, 0.0, 0.0])
     with caplog.at_level(logging.WARNING, logger="servers.kabin_isaret_konumu"):
         j = _isaret(ortam).json()
-    assert j["isaret"]["yazildi"] is True and j["isaret"]["kameraOynadi"] is True and j["isaret"]["farkMm"] > 3.0
+    assert j["isaret"]["yazildi"] is True and j["isaret"]["kameraOynadi"] is True and j["isaret"]["farkMm"] > 10.0, j[
+        "isaret"
+    ]
     assert any("OYNAMIŞ" in r.getMessage() for r in caplog.records)
     kal, _h = _sd().yukle(ortam["kok"])
     assert len(kal["oynamalar"]) == 1 and kal["oynamalar"][0]["onceki_kaynak"] == "isaret"
