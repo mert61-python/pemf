@@ -1,6 +1,17 @@
 // Author: mertaygn, cglrgrkn
-import { useEffect, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { Link2, MonitorSmartphone, RefreshCcw, ShieldAlert, Wifi, X } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
@@ -9,6 +20,7 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { agTanisiYap, taniMesaji, type AgTanisi } from "@/services/agTanisi";
 import { cihazaBaglan, eslesmeMesaji, KOD_MAX_UZUNLUK } from "@/services/pairing";
 import { colors, radius, rf, rs, spacing } from "@/theme/tokens";
+import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
 import { Trans, useTranslation } from "react-i18next";
 
 /**
@@ -51,6 +63,20 @@ export function DevicePairingGuide({
   const [kod, setKod] = useState("");
   const [baglaniyor, setBaglaniyor] = useState(false);
   const [tani, setTani] = useState<AgTanisi | null>(null);
+  // S-242.2 (saha 11-12 + tezgâh 15-12 TE-14 h, S23 Ultra / Android 16): klavye kod alanını ve "Cihaza Bağlan"ı ÖRTÜYORDU. Uygulama
+  // edge-to-edge (`edgeToEdgeEnabled`, Android 11+): pencere — Modal'ınki dahil — klavyeyle DARALMAZ (`adjustResize` etkisiz) → sayfa
+  // klavye kadar yukarı itilir (KAV, normal ekranlarla aynı kural `KAV_BEHAVIOR_PENCERE`) ve kod alanı odaklanınca / klavye açılınca
+  // gövde sona kaydırılır (alan + düğme görünür). Web'de KAV no-op.
+  const kaydirRef = useRef<ScrollView>(null);
+  const kodOdakta = useRef(false);
+  const sonaKaydir = () => kaydirRef.current?.scrollToEnd({ animated: true });
+  useEffect(() => {
+    if (!visible) return;
+    const abone = Keyboard.addListener("keyboardDidShow", () => {
+      if (kodOdakta.current) sonaKaydir();
+    });
+    return () => abone.remove();
+  }, [visible]);
 
   // ⚠️ Rehber AÇILDIĞINDA sebebi araştır (2026-08-14 saha bildirimi: modemde istemci izolasyonu
   // açıktı; ekran yalnız "cihaz bulunamadı" diyordu ve kullanıcının bunu bulma şansı yoktu).
@@ -92,7 +118,7 @@ export function DevicePairingGuide({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <KeyboardAvoidingView style={styles.backdrop} behavior={KAV_BEHAVIOR_PENCERE} testID="eslesme-rehberi-klavye">
         <View style={styles.sheet}>
           <View style={styles.header}>
             <Link2 size={20} color={colors.primary} />
@@ -108,7 +134,7 @@ export function DevicePairingGuide({
             </Pressable>
           </View>
 
-          <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+          <ScrollView ref={kaydirRef} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
             <Text style={styles.lead}>
               {neden === "eslesmemis" ? (
                 t("ayarlar.eslestirmeRehberi.eslesmemis")
@@ -185,6 +211,14 @@ export function DevicePairingGuide({
                   accessibilityLabel={t("ayarlar.eslestirme.kod")}
                   onSubmitEditing={bagla}
                   returnKeyType="go"
+                  onFocus={() => {
+                    kodOdakta.current = true;
+                    sonaKaydir();
+                  }}
+                  onBlur={() => {
+                    kodOdakta.current = false;
+                  }}
+                  testID="eslesme-rehberi-kod"
                 />
                 <Text style={styles.ipucu}>
                   {t("ayarlar.eslestirmeRehberi.kimlikIpucu", { max: KOD_MAX_UZUNLUK })}
@@ -213,7 +247,7 @@ export function DevicePairingGuide({
             </View>
           </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
