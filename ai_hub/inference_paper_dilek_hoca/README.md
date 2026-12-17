@@ -8,7 +8,7 @@ Plan ve sahip kararları: `docs/scratch-entegrasyon-plani.md` (v3, kararlar KES�
 
 ## ✅ TESLİM TAMAMLANDI (2026-08-26 23:12 — cell.zip) + GERÇEK-MODEL DOĞRULAMASI
 
-`cpn.py`, `prep.py`, `util.py` geldi ve `cell/` altına kondu; celldetection==0.4.9
+`cpn.py`, `prep.py`, ~~`util.py`~~ geldi ve `cell/` altına kondu (util.py kullanılmıyordu — KU2 ile silindi, git geçmişinde); celldetection==0.4.9
 sahip onaylı. **Gerçek 872 MB CPN ile ölçüldü (bu makine, CPU!):** yükleme 7.0 sn,
 görüntü başına ~17.9 sn — CPU yolunda bile pratik.
 

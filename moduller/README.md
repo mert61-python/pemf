@@ -14,7 +14,7 @@ Her modül klasöründe şunlar bulunur:
 
 Panel kodu `apps/ui/src/moduller/<kimlik>/` altında bulunur.
 
-Kurallar (PLAN §2 A + B) kabul testleriyle ve sürücü denetleyicisiyle (`servers/modul_denetleyici.py`) ölçülür. Örnek ölçüm için
+Kurallar (PLAN §2 A + B) kabul testleriyle ve sürücü denetleyicisiyle (`apps/backend/servers/modul_denetleyici.py`) ölçülür. Örnek ölçüm için
 `tests/test_GA_B4_ornek_modul_KABUL.py` ve `tests/test_GA_B5_surucu_denetleyici.py` dosyalarına bakın. Kuralları geçmeyen modül
 birleştirilmez.
 

@@ -38,7 +38,7 @@ Bu dosyanın altı **STM32 firmware'ini** anlatır; kanonik kaynak
   (`0xAA 0x55` + duty/phase/freq/duration[7] + `ref_ms` + `unipolar_maskesi` + CRC32), yanıt
   `STM_OK`/`STM_NACK`/`STM_READY`. ⚠️ **ATOMİK SEVK:** 88 → 120 (2026-09-10, 7 bobin) → **121**
   (2026-09-11, kip alanı). Eski firmware yeni paketi CRC'den düşürür → `STM_NACK: CRC` seli ve
-  HİÇBİR bobin çalışmaz. Backend güncellenince kart MUTLAKA yeniden flaşlanır. Backend tarafı: [`../utils/stm32_transport.py`](../apps/backend/utils/README.md) + [`../controllers/hardware_controller.py`](../apps/backend/controllers/README.md).
+  HİÇBİR bobin çalışmaz. Backend güncellenince kart MUTLAKA yeniden flaşlanır. Backend tarafı: [`../apps/backend/utils/stm32_transport.py`](../apps/backend/utils/README.md) + [`../apps/backend/controllers/hardware_controller.py`](../apps/backend/controllers/README.md).
 - **ESP bobini (8) — bugün KAPALI** (`PEMF_ESP_ENABLED`; ESP kodu SİLİNMEZ): ESP8266 **slave**
   ([`esp8266_pemf_coil/`](esp8266_pemf_coil/README.md), tek faz — 8266'da GPIO7 flash hattı olduğu için sync
   KULLANILMAZ). Faz 4 (2026-09-10, 7 bobin): bobin 6-7 STM32'den sürülür (`apps/backend/servers/live_state.py`
@@ -159,7 +159,7 @@ düzeltmeden daha risklidir. Bu madde donanım erişimi olan bir oturuma bırak�
   > | Bobin | Sürücü | Sıcaklık ölçümü | Termal kesme |
   > |---|---|---|---|
   > | 1-5 | STM32 (seri, binary paket) | **YOK** — bobin 1-5'te sıcaklık sensörü yok (yalnız ACS712 akım, `STM_TELE` `I=`) | **YOK** (A-47) |
-  > | 6-7 | STM32 (seri) | var — I2C MLX90614, `STM_TELE` satırının `T=` alanı (`Core/Inc/pemf_sensor.h`) | **YOK** (A-47; 48 °C üstü yalnız görsel uyarı) |
+  > | 6-7 | STM32 (seri) | var — I2C MLX90614, `STM_TELE` satırının `T=` alanı (`stm32_pemf/Core/Inc/pemf_sensor.h`) | **YOK** (A-47; 48 °C üstü yalnız görsel uyarı) |
   > | 8 | ESP8266 (MQTT — ESP bugün kapalı) | var (`pemf/coil/8/sensors` → `object_temp`) | ESP8266 firmware'inin kendi 100 °C kesmesi (Y40 — A-47 kapsamı dışında) |
   >
   > TARİHÇE — 2026-08-09 ölçülen durum (o günün 5 STM + 3 ESP topolojisi):
@@ -190,8 +190,8 @@ düzeltmeden daha risklidir. Bu madde donanım erişimi olan bir oturuma bırak�
   >
   > ⛔ **KAPANDI — A-47 (sahip kapalı kararı, 2026-09-29): NTC termal kesme YOK, bayrak `0` kalır; üstü çizili "1 yapın"
   > önerisi UYGULANMAZ.** ADC1 kanalları (PA0/PA3/PA4/PC0/PC3) 2026-09-10'da ACS712 akım sensörlerine devredildi; bayrak 1
-  > yapılırsa `Core/Src/pemf_akim.c:35-36` `#error` ile derleme DURUR (D5.06'dan beri gerçekten — tek tanım ortak başlıkta
-  > `Core/Inc/pemf_akim.h:71-73`; önceden yalnız `main.c`'deydi ve korkuluk ölüydü, B-8.14). Kapılar:
+  > yapılırsa `stm32_pemf/Core/Src/pemf_akim.c:35-36` `#error` ile derleme DURUR (D5.06'dan beri gerçekten — tek tanım ortak başlıkta
+  > `stm32_pemf/Core/Inc/pemf_akim.h:71-73`; önceden yalnız `main.c`'deydi ve korkuluk ölüydü, B-8.14). Kapılar:
   > `tests/test_ntc_acs712_korkulugu_ONISLEMDE_D5_06.py` (önişlemci) · `tests/test_ntc_korkulugu_BELGESI_kaynakla_ayni_D6_35.py` (belge).
 - **DALGA SÖZLEŞMESİ DEĞİŞTİ (HG-2, 2026-08-19):** STM DDS artık **simetrik bipolar** —
   A darbesi `[0,duty)`, B darbesi `[yarım, yarım+duty)`, aralarda **ikisi de LOW** → her duty'de

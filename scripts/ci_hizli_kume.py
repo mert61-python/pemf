@@ -7,8 +7,10 @@ KİP (`CI_KIP`, GITHUB_ENV'e yazılır):
           push'u · birleşme tabanı bulunamadı · GENİŞ ETKİLİ dosya değişti (conftest, test yardımcıları, bağımlılık kilitleri, iş akışı,
           CI betikleri, defter / taban dosyaları, i18n katalogları) · değişen kaynak sayısı > SINIR
   hizli — kalan push / PR: KÜME = değişen test dosyaları + değişen her dosyanın ADINI (Python modülünde kök adı) anan testler + sabit
-          kapılar (CI / i18n). Paket toplamı (fail_under, kapsam tabanı) hızlı kipte ÖLÇÜLMEZ — alt küme toplamı anlamsızdır; dalın
-          değiştirdiği satırların fark kapsamı (%100) ise HER kipte zorunludur. Tam süit + toplam: production-hardening push'u ve gece.
+          kapılar (CI / i18n) + ESLEME tablosu (addan kestirilemeyen bağımlılık; ör. README değişince / izlenen dosya silinince ya da
+          adı değişince README yol kapısı — S-242.6). Paket toplamı (fail_under, kapsam tabanı) hızlı kipte ÖLÇÜLMEZ — alt küme
+          toplamı anlamsızdır; dalın değiştirdiği satırların fark kapsamı (%100) ise HER kipte zorunludur. Tam süit + toplam:
+          production-hardening push'u ve gece.
   hedefli — YALNIZ elle (`workflow_dispatch` kip=hedefli · istem 99 CH2 · Y438): KIRMIZI SONRASI HIZLI DOĞRULAMA. KÜME = `--testler`
           (boşlukla ayrılmış dosya / düğüm kimliği — kırmızı koşunun düşen testleri, scripts/ci_kirmizi_tekrar.py üretir) ∪ `--taban`
           verildiyse o commit'ten bu yana değişen dosyaların hızlı kümesi (+ sabit kapılar). Paket toplamı ölçülmez; yayın kapısı TAM
@@ -53,6 +55,18 @@ GENIS = [
 ]
 #: Her hızlı kümede koşan sabit kapılar (CI sözleşmesi, i18n K-kapıları).
 SABIT = ("tests/test_ci_*.py", "tests/test_CT1*.py", "tests/test_CT2*.py", "tests/test_i18n_*.py")
+#: CT EŞLEME TABLOSU — etkisi değişen dosyanın ADINDAN kestirilemeyen bağımlılık: (neden, değişen-yol deseni | None, izlenen dosya
+#: SİLİNİNCE / ADI DEĞİŞİNCE de mi, koşacak test). Silinme = değişen yolun ağaçta olmaması (`degisenler` ad değişikliğinde eski yolu da verir).
+ESLEME: tuple[tuple[str, re.Pattern[str] | None, bool, str], ...] = (
+    # S-242.6 (istem 120 R0): README'lerde anılan yol bayatlamasın — README değişince ya da anılan dosya silinince / taşınınca
+    (
+        "README değişti",
+        re.compile(r"(?:^|/)[^/]*readme[^/]*$", re.I),
+        False,
+        "tests/test_readme_tum_yollar_COZULUR_S242_6.py",
+    ),
+    ("izlenen dosya silindi / adı değişti", None, True, "tests/test_readme_tum_yollar_COZULUR_S242_6.py"),
+)
 ALANLAR = {
     "launcher": [
         r"^launcher/",
@@ -87,7 +101,8 @@ def birlesme_tabani() -> str | None:
 
 
 def degisenler(taban: str) -> list[str]:
-    return [s for s in _git("diff", "--name-only", taban, "HEAD").splitlines() if s.strip()]
+    # `--no-renames`: ad değişikliği eski yolun SİLİNMESİ + yeni yolun eklenmesi olarak gelir (ESLEME'nin silinme kolu eski yolu görür).
+    return [s for s in _git("diff", "--name-only", "--no-renames", taban, "HEAD").splitlines() if s.strip()]
 
 
 def zorunlu_tam(olay: str, dal: str, istek: str) -> str | None:
@@ -124,6 +139,10 @@ def kume(degisen: list[str], kok: Path = KOK) -> list[str]:
                 continue
             if desen.search((kok / t).read_text(encoding="utf-8", errors="replace")):
                 secilen.add(t)
+    silinen = any(not (kok / d).exists() for d in degisen)
+    for _, yol_deseni, silinmede, test in ESLEME:
+        if (silinmede and silinen) or (yol_deseni is not None and any(yol_deseni.search(d) for d in degisen)):
+            secilen.add(test)
     for d in SABIT:
         secilen.update(str(p.relative_to(kok)).replace("\\", "/") for p in kok.glob(d))
     return sorted(s for s in secilen if (kok / s).is_file())

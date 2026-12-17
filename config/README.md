@@ -30,7 +30,7 @@ kök `.env.example`'daki `PEMF_*` değişkenlerindedir.)
 ## Notlar
 - **Bobin GPIO haritası yalnız firmware'dedir** (`../firmware/stm32_pemf/Core/Src/main.c`), config'te değil.
 - `credentials/` dosyalarını yalnız **elle koşulan CLI** [`apps/backend/services/credential_manager.py`](../apps/backend/services/README.md) üretir (`python -m services.credential_manager …`); çalışan backend onu içe aktarmaz / çağırmaz. Yerel broker kimliğini bugün `PEMF_Backend.exe --mqtt-kimlik hazirla` (`apps/backend/utils/mqtt_kimlik.py`, A-04) hazırlar.
-- ⚠️ `credentials/` sır içerir → repoya girmemeli / ACL-kilitli olmalı (bkz. [`../utils/file_acl.py`](../apps/backend/utils/README.md)).
+- ⚠️ `credentials/` sır içerir → repoya girmemeli / ACL-kilitli olmalı (bkz. [`../apps/backend/utils/file_acl.py`](../apps/backend/utils/README.md)).
 
 ---
 İlgili: [apps/backend/services/ (credential_manager)](../apps/backend/services/README.md) · [apps/backend/utils/secrets_manager](../apps/backend/utils/README.md) · [deploy/ (env profilleri)](../deploy/README.md)
