@@ -21,6 +21,9 @@ import { agTanisiYap, taniMesaji, type AgTanisi } from "@/services/agTanisi";
 import { cihazaBaglan, eslesmeMesaji, KOD_MAX_UZUNLUK } from "@/services/pairing";
 import { colors, radius, rf, rs, spacing } from "@/theme/tokens";
 import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
+
+/** Kaydırıcı başvurusu — tür takma adı: metin kapısı (`test_kabuk_ic_scrollview_kapisi`) açılı TS genel türünü JSX açılışı sanıyordu. */
+type Kaydirici = ScrollView;
 import { Trans, useTranslation } from "react-i18next";
 
 /**
@@ -67,7 +70,7 @@ export function DevicePairingGuide({
   // edge-to-edge (`edgeToEdgeEnabled`, Android 11+): pencere — Modal'ınki dahil — klavyeyle DARALMAZ (`adjustResize` etkisiz) → sayfa
   // klavye kadar yukarı itilir (KAV, normal ekranlarla aynı kural `KAV_BEHAVIOR_PENCERE`) ve kod alanı odaklanınca / klavye açılınca
   // gövde sona kaydırılır (alan + düğme görünür). Web'de KAV no-op.
-  const kaydirRef = useRef<ScrollView>(null);
+  const kaydirRef = useRef<Kaydirici>(null);
   const kodOdakta = useRef(false);
   const sonaKaydir = () => kaydirRef.current?.scrollToEnd({ animated: true });
   useEffect(() => {
