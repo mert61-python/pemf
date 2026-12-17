@@ -1384,7 +1384,17 @@ def _saglayici_cache_alanlari() -> dict:
         # AP-B6 (S-AP.6): kapı FİZİKSEL OLMAYAN nedenle (kalite / yerleşim) ya da plaka makullik reddiyle kestiyse NEDEN + EYLEM (dile çevrilmiş).
         # KA KP9: ikisi de yalnız aynı kodla art arda 2. lokalizasyonda dolu (`_kapi_ardisik_suz`).
         "kapi_uyari": uyari,
+        # S-242.1 (Y499): kapıdan GEÇEN karenin sürüşü kesmeyen uyarıları (KA KP6 %3–%8 kuyu aralığı sapması; kod + ölçü, dile
+        # arayüzde çevrilir) — `/ai/pro/propose` mühür meta'sına taşır, onay penceresi gösterir.
+        "kapi_uyarilari": _kapi_uyarilari(m.get("pemf_kapisi")),
     }
+
+
+def _kapi_uyarilari(kapi) -> list:
+    """S-242.1: PEMF kapısının `uyarilar` listesi (yalnız sözlük öğeler; kapı yoksa / alan yoksa boş)."""
+    if not isinstance(kapi, dict):
+        return []
+    return [dict(u) for u in kapi.get("uyarilar") or [] if isinstance(u, dict)]
 
 
 def _kapi_kodu(m: dict) -> tuple:
@@ -3163,6 +3173,8 @@ def propose_ai_pro(request: Request, payload: AiProProposePayload = AiProPropose
             "client_mode": str(payload.client_mode or "")[:32],
             # Y143: hedef otomatik seçimden mühürlendi (onay ekranı "seans boyunca yalnız bu hedef sürülür" der).
             **({"otomatik_secim": True} if _otomatik_secim else {}),
+            # S-242.1 (Y499): konumu veren karenin kapı uyarıları (KA KP6 kuyu aralığı sapması) — onay penceresi gösterir; denetim izinde.
+            **({"kapi_uyarilari": list(c["kapi_uyarilari"])} if c.get("kapi_uyarilari") else {}),
         },
     )
     # Y142: öneri GÖRÜNÜR kalır ama onay ekranı sürüşün kapalı olduğunu SÖYLER (mühüre/denetim izine girmez — yanıt alanı).

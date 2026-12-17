@@ -1234,6 +1234,7 @@
       "konumEskidi": "Konum ölçümü iki dakikadan eski — pencereyi kapatıp hazırlığı yeniden başlatın, sonra yeniden hesaplayın.",
       "konumTazelenemedi": "Konum tazelenemedi: kamera 30 sn içinde hedefi yeniden bulamadı. Numunenin yerinde durduğunu kontrol edip yeniden deneyin ya da pencereyi kapatıp hazırlığı yeniden başlatın.",
       "kosulsuz": "⚠ KOŞULSUZ öneri: plaka, kalite ve güven engelleri atlandı; konum doğrulanmamış olabilir. Onaylarsanız seans bu kipte sürer.",
+      "kuyuAraligiUyari": "⚠ Kuyu aralığı %{{sapma}} saptı — hedef konumu kayık olabilir; plaka altlığı / numune tabanı yüksekliğini denetleyin.",
       "leadDeney": "Deney seansı <kalin>onaylanmadan başlamaz</kalin>. Aşağıdaki parametreleri inceleyip onaylayın veya gerekçesiyle reddedin.",
       "leadOtonom": "Otonom seans <kalin>onaylanmadan başlamaz</kalin>. Aşağıdaki parametreleri inceleyip onaylayın veya gerekçesiyle reddedin.",
       "odak": {

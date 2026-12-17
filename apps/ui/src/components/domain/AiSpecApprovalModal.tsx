@@ -61,6 +61,9 @@ export interface AiProposalMeta {
   otomatik_secim?: boolean;
   /** Kadrajda aranan özne ("hayvan" | "fantom" | "petri plakası"). */
   subject_label?: string;
+  /** S-242.1 (Y499): konumu veren karenin sürüşü KESMEYEN kapı uyarıları — `kuyu_araligi_sapti` = KA KP6 %3–%8 kuyu aralığı sapması
+   *  (`sapma` oran, 0.052 = %5,2). Bilinmeyen kod gösterilmez (metni katalogda yok). */
+  kapi_uyarilari?: { kod: string; sapma?: number }[];
 }
 
 /** Dile uyan ondalık ayırıcı — TR ekranda "0,13" (klinik/akademik yazım), EN "0.13"; kodda nokta. */
@@ -139,6 +142,10 @@ export function AiSpecApprovalModal({
   const guven = typeof meta?.reliability === "number" ? meta.reliability : null;
   // Düşük lokalizasyon güveni sessiz kalmamalı — hekim onaylarken bunu bilmeli.
   const dusukGuven = guven !== null && guven < 0.5;
+  // S-242.1 (Y499): kuyu aralığı %3–%8 saptıysa hedef konumu kayık olabilir — onaylayan kişi bunu görmeli (eşik %8 sunucuda AYNEN).
+  const kuyuAraligiUyarilari = (meta?.kapi_uyarilari ?? []).filter(
+    (u) => u?.kod === "kuyu_araligi_sapti" && typeof u.sapma === "number",
+  );
 
   const kapat = () => { setRejecting(false); setReason(""); onDismiss(); };
 
@@ -325,6 +332,12 @@ export function AiSpecApprovalModal({
               {t("ai.pro.onay.kosulsuz")}
             </Text>
           ) : null}
+
+          {kuyuAraligiUyarilari.map((u, i) => (
+            <Text key={`kapi-uyari-${i}`} style={s.uyari} testID="ai-onay-kapi-uyarisi">
+              {t("ai.pro.onay.kuyuAraligiUyari", { sapma: tr(100 * Number(u.sapma), 1) })}
+            </Text>
+          ))}
 
           {guven !== null && (
             <Text style={[s.rel, dusukGuven && s.relWarn]}>

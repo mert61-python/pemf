@@ -27,6 +27,7 @@ konum KABİN çerçevesinde (`pemf_valid`) — koordinat yoksa bobine gidecek he
 
 from __future__ import annotations
 
+import math
 import re
 
 #: TD4 (tezgâh 2026-10-14): işaret kâğıdı ters takılı — kabin X / Y aynalanır, konumlar yanlış. Hat uyarısı
@@ -46,7 +47,12 @@ ENGELLEYICI = ("layout_mismatch", "control_cancer_missed", "control_healthy_flag
 #: KD-2b · Y264: petri hattı `low_resolution` ÜRETMEZ (kuyu yarıçapı eşiği kaldırıldı — sabit kabin kamerasında kuyu 24 px);
 #: kod burada fantom tümör eşiği (`tumor_detect`, < 6 px) için KALIR.
 YENIDEN_CEKIM = (
-    "oblique_view", "low_resolution", "ring_partial", "plate_cropped", "few_candidates", "ecc_failed",
+    "oblique_view",
+    "low_resolution",
+    "ring_partial",
+    "plate_cropped",
+    "few_candidates",
+    "ecc_failed",
 )
 
 #: KD · Y258–Y259 (sahip 2026-11-10): SABİT DÜZLEM kalibrasyonunun fiziksel engelleri (`cv_ortak.sabit_duzlem.ENGEL_KODLARI` +
@@ -210,6 +216,24 @@ def varsayimlar(sonuc, *, model: str) -> list[dict]:
 KOSULSUZDA_KALAN = ("basarisiz", "pemf_gecersiz") + FIZIKSEL
 
 
+def _kuyu_araligi_uyarisi(sonuc, kodlar, hata_kodlari) -> list[dict]:
+    """S-242.1 (Y499; KA KP6 gerilemesi): hattın sabit düzlem denetimi `kuyu_araligi_sapti`yi hem UYARI (%3–%8 bandı ya da OTB T-7
+    sabit numune referansı) hem ENGEL (> %8; eski kalibrasyonda %10) olarak üretir — ikisi de `warnings`'e AYNI kodla düşer. Kararı
+    hat verir: kod kalibrasyon özetinin `engeller`inde değilse uyarıdır → `[{"kod", "sapma"}]` (kapı geçer, onay penceresi gösterir).
+    FAIL-CLOSED: özet yok / bozuk, sapma sayı değil ya da kod hata (`error`) olarak geldiyse `[]` → FİZİKSEL engel AYNEN."""
+    kod = "kuyu_araligi_sapti"
+    kal = _al(sonuc, "kalibrasyon")
+    if kod not in kodlar or kod in hata_kodlari or not isinstance(kal, dict):
+        return []
+    engeller, olcum = kal.get("engeller"), kal.get("olcum")
+    ka = olcum.get("kuyu_araligi") if isinstance(olcum, dict) else None
+    sapma = ka.get("sapma") if isinstance(ka, dict) else None
+    sayi = isinstance(sapma, (int, float)) and not isinstance(sapma, bool) and math.isfinite(sapma)
+    if not isinstance(engeller, list) or kod in engeller or not sayi:
+        return []
+    return [{"kod": kod, "sapma": float(sapma)}]
+
+
 def yanit_alanlari(sonuc, *, model: str, kosulsuz: bool = False) -> dict:
     """AI Hub analiz yanıtına EKLENEN v2/v3 alanları — gömülü uç (`ai_router`) ve GPU servisi (`ai_service`) AYNI kümeyi
     döndürsün diye tek yerde. Mevcut alanlar (`n_tumor`, `tumor_regions`, `n_wells`, `wells`, `centroid_cabin_mm`, `D`,
@@ -257,7 +281,10 @@ def degerlendir(sonuc, *, model: str, kosulsuz: bool = False) -> dict:
     # KD: hat hedef üretmeden durduysa (`error` fiziksel kodla başlar: fantom boyu farklı) neden O koddur — "analiz sonuç üretmedi"
     # değil; uyarılarda gelen fiziksel kodlar da AYNI listeye.
     hata_kodlari = uyari_kodlari([_al(sonuc, "error")]) if _al(sonuc, "error") else []
-    fiziksel = [k for k in FIZIKSEL if k in kodlar or k in hata_kodlari]
+    # S-242.1: hattın UYARI saydığı kuyu aralığı sapması kesmez (taşınır); engel saydığı AYNEN fiziksel engel.
+    uyarilar = _kuyu_araligi_uyarisi(sonuc, kodlar, hata_kodlari)
+    uyari_kodu = {u["kod"] for u in uyarilar}
+    fiziksel = [k for k in FIZIKSEL if (k in kodlar or k in hata_kodlari) and k not in uyari_kodu]
     nedenler: list[str] = []
     if _al(sonuc, "success") is not True and not any(k in hata_kodlari for k in FIZIKSEL):
         nedenler.append("basarisiz")
@@ -290,4 +317,6 @@ def degerlendir(sonuc, *, model: str, kosulsuz: bool = False) -> dict:
         "eylem": mesajlar[0]["metin"] if mesajlar else "",
         "mesajlar": mesajlar,
         "varsayimlar": varsayimlar(sonuc, model=model),
+        # S-242.1 (Y499): sürüşü KESMEYEN kapı uyarıları (kod + ölçü) — AI Pro onay penceresi gösterir.
+        "uyarilar": uyarilar,
     }
