@@ -105,7 +105,7 @@ it("KRİTİK KP10: X → hazırlık SÜRER (/hazirlik/baslat AYNI model / kip), 
   expect(mockConfirm).toHaveBeenCalledTimes(1);
 });
 
-it("KRİTİK KP10: X'ten sonra hazırlık start() ile AYNI sıfırlamalarla sürer — yeni konum ölçülünce öneri TAZE ölçümle yeniden istenir", async () => {
+it("KRİTİK KP10: X'ten sonra hazırlık start() ile AYNI sıfırlamalarla sürer — öneri TAZE ölçümle yeniden istenir (TE-9: konum anlamlı değişmedikçe 'Öneriyi göster' ile)", async () => {
   const u = await oneriPenceresi();
   const oneri0 = cagrilar("/ai/pro/propose").length;
   await act(async () => { fireEvent.press(u.getByLabelText("Kapat")); });
@@ -113,6 +113,10 @@ it("KRİTİK KP10: X'ten sonra hazırlık start() ile AYNI sıfırlamalarla sür
   expect(cagrilar("/ai/pro/propose").length).toBe(oneri0); // konum yokken istenmez
   mockDurum = { active: false, localized: true, hazirlikActive: true, model: "petri" };
   await ilerle(6000, 3000);
+  // TE-9 (tezgâh 15-12): kapatılan öneri konum değişmeden KENDİLİĞİNDEN açılmaz (konum değişince açılma: AiProPanel.TE9 testi)
+  expect(cagrilar("/ai/pro/propose").length).toBe(oneri0);
+  await act(async () => { fireEvent.press(u.getByTestId("aipro-oneriyi-goster")); });
+  await ilerle(3000, 1500);
   expect(cagrilar("/ai/pro/propose").length).toBe(oneri0 + 1);
   expect(u.getByTestId("odak-ozeti")).toBeTruthy();
 });

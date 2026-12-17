@@ -1326,6 +1326,11 @@
       "surusKapaliEtiket": "Driving is off — approval does not start a session",
       "surusKapaliLead": "You can review the parameters or reject with a reason; a session <kalin>cannot be started</kalin> from this screen."
     },
+    "oneriKapali": {
+      "goster": "Show proposal",
+      "gosterEtiket": "Show the closed proposal again",
+      "not": "Proposal closed — the live view continues. If the target position changes, the proposal opens again; press 'Show proposal' to see it now."
+    },
     "planDisiBobin": "Coil {{id}} was removed from the AI Pro plan",
     "profil": {
       "fantom": {

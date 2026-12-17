@@ -1326,6 +1326,11 @@
       "surusKapaliEtiket": "Sürüş kapalı — onay seansı başlatmaz",
       "surusKapaliLead": "Parametreleri inceleyebilir ya da gerekçesiyle reddedebilirsiniz; bu ekrandan <kalin>seans başlatılamaz</kalin>."
     },
+    "oneriKapali": {
+      "goster": "Öneriyi göster",
+      "gosterEtiket": "Kapatılan öneriyi yeniden göster",
+      "not": "Öneri kapatıldı — canlı görüntü sürüyor. Hedefin konumu değişirse öneri yeniden açılır; şimdi görmek için 'Öneriyi göster'e basın."
+    },
     "planDisiBobin": "Bobin {{id}} AI Pro planından çıkarıldı",
     "profil": {
       "fantom": {

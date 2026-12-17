@@ -81,6 +81,12 @@ const KARE_ARALIK_HAZIRLIK_MS = 1500;
 /** Öneri başarısız olduğunda en erken yeniden deneme aralığı (retry fırtınası koruması). */
 const ONERI_BEKLEME_MS = 5000;
 /**
+ * TE-9 (tezgâh 15-12: kapatılan öneri birkaç saniyede bir kendiliğinden yeniden açılıyordu — petri + kedi): X'ten sonra öneri yalnız hedef
+ * konumu bu kadar (mm) değişince kendiliğinden yeniden açılır (KP10 kaydırma tepkisi KALIR); daha azında "Öneriyi göster" düğmesi.
+ * ≈ 24'lük plakada bir kuyu aralığı (19,3 mm) — konum gürültüsü (KA1 / 15-12 ölçümleri cm altı) yeniden açmaz.
+ */
+export const ONERI_YENIDEN_ACILMA_MM = 20;
+/**
  * Öneri istenmeden önce gereken ARDIŞIK doğrulanmış ölçüm.
  *
  * ⚠️ NEDEN: tek bir şanslı kare tedavi parametrelerini tetikliyordu. Konumlandırma tıbbi bir
@@ -535,6 +541,12 @@ export function AiProPanel({
   const [oneriTekrar, setOneriTekrar] = useState(0);
   const oneriTekrarZamanRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [oneriHatasi, setOneriHatasi] = useState("");
+  /** TE-9: X ile kapatılan önerinin hedef konumu (mm; bilinmiyorsa null) + hedefi — konum anlamlı değişmedikçe öneri yeniden açılmaz. */
+  const kapatilanOneriRef = useRef<{ konum: [number, number, number] | null; organ: number } | null>(null);
+  /** TE-9: son çizimdeki hedef konumu (efektler render SONRASI okur). */
+  const sonHedefKonumRef = useRef<[number, number, number] | null>(null);
+  /** TE-9: kapatılan öneri bastırıldı → "Öneriyi göster" düğmesi. */
+  const [oneriBastirildi, setOneriBastirildi] = useState(false);
   /** Ardışık doğrulanmış ölçüm sayacı (bkz. ARDISIK_ONAY). */
   const ardisikRef = useRef(0);
   /** F2: son SAYILAN lokalizasyon damgası — aynı damga (eko kare) yeniden sayılmaz. */
@@ -697,6 +709,8 @@ export function AiProPanel({
   }, []);
 
   const start = useCallback(async () => {
+    kapatilanOneriRef.current = null; // TE-9: yeni hazırlık → kapatılan öneri bastırması kalkar
+    setOneriBastirildi(false);
     // ARAŞTIRMA KAPISI 1: model seçilmeden hazırlık başlatılamaz. Backend boş `model`i "kedi"
     // sayar (eski istemci uyumu) → seçim yapılmadan başlatmak SESSİZCE kedi hattını açardı.
     /* istanbul ignore if -- ULASILAMAZ: Başlat düğmesi model seçilmeden pasif (baslatKapali aynı koşul) */
@@ -785,6 +799,32 @@ export function AiProPanel({
     setHazirlik(true);   // status /localized görününce web-öneri efekti propose'u tetikler
   }, [organId, duration, permission, requestPermission, arastirmaKipi, arastirmaMobilKapali]);
 
+  /** TE-9: öneri istemeden önce — X ile kapatılan öneri varsa ve hedef aynı, konum `ONERI_YENIDEN_ACILMA_MM`'den az değiştiyse (ya da konum
+   *  bilinmiyorsa) İSTEME (true) + düğme; hedef değiştiyse / konum anlamlı değiştiyse bastırma kalkar (false → öneri kendiliğinden açılır). */
+  const oneriBastirilsinMi = useCallback((): boolean => {
+    const k = kapatilanOneriRef.current;
+    if (!k) return false;
+    const simdi = sonHedefKonumRef.current;
+    const tasindi =
+      k.organ !== organId ||
+      (k.konum !== null && simdi !== null && Math.hypot(simdi[0] - k.konum[0], simdi[1] - k.konum[1], simdi[2] - k.konum[2]) >= ONERI_YENIDEN_ACILMA_MM);
+    if (tasindi) {
+      kapatilanOneriRef.current = null;
+      setOneriBastirildi(false);
+      return false;
+    }
+    setOneriBastirildi(true);
+    return true;
+  }, [organId]);
+
+  /** TE-9: "Öneriyi göster" — bastırma kalkar, öneri taze ölçümle istenir (web: efekt yeniden koşar; mobil: sonraki kare). */
+  const oneriyiGoster = useCallback(() => {
+    kapatilanOneriRef.current = null;
+    setOneriBastirildi(false);
+    oneriIstendiRef.current = false;
+    setOneriTekrar((n) => n + 1);
+  }, []);
+
   /** KA KP10 (istem 112, tezgâh 09-12): öneri penceresi X ile kapatılınca hazırlık SÜRER — öneri gelince önizleme duruyordu, X yalnız
    *  pencereyi kapatıyor, canlı analiz / kaydırma tepkisi görülmüyordu. `start()`un sıfırlamaları (web: `/ai/pro/hazirlik/baslat`, mobil:
    *  taze lokalizasyon + kare akışı); hastasız onay sorusu YENİDEN sorulmaz (başlatırken onaylandı). Komut sunucuya ulaşmazsa hazırlığa
@@ -846,6 +886,7 @@ export function AiProPanel({
     setArdisik(ardisikRef.current);
     if (ardisikRef.current < ARDISIK_ONAY) return;
     if (Date.now() < oneriBeklemeRef.current) return;   // bekleme sürüyor → sessizce geç
+    if (oneriBastirilsinMi()) return; // TE-9: kapatılan öneri, konum anlamlı değişmedi → kendiliğinden açılmaz
     // AP-20: hedef, bayraktan ÖNCE (test_ai_pro_asamali_akis metin penceresi bekleme atamasını bayraktan sonra 1800 karakterde arar).
     oneriIstekHedefRef.current = organId;
     oneriIstendiRef.current = true;
@@ -903,6 +944,7 @@ export function AiProPanel({
   useEffect(() => {
     if (!IS_WEB || !hazirlik || oneriIstendiRef.current || !localized) return;
     if (Date.now() < oneriBeklemeRef.current) return;   // başarısız denemeden sonra aralıklı bekle
+    if (oneriBastirilsinMi()) return; // TE-9: kapatılan öneri, konum anlamlı değişmedi → kendiliğinden açılmaz
     // ⚠️ `localized` KARARLI bir boolean (false→true bir kez değişir, sonra sabit) → efekt bir
     // kez koşar. Bu yüzden web'de sayaç-tabanlı "iki ölçüm" İŞLEMEZ (mobildeki `mobileResult`
     // her karede yeni nesne olduğu için oradaki sayaç çalışır). Sunucu önizlemesi organı güvenilir
@@ -1400,6 +1442,13 @@ export function AiProPanel({
   const targetX = IS_WEB ? v?.target?.x : mobileResult?.target?.x;
   const targetY = IS_WEB ? v?.target?.y : mobileResult?.target?.y;
   const targetZ = IS_WEB ? v?.target?.z : mobileResult?.target?.z;
+  sonHedefKonumRef.current =
+    typeof targetX === "number" && typeof targetY === "number" && typeof targetZ === "number" ? [targetX, targetY, targetZ] : null;
+  // TE-9: bastırılmış öneride hedef konumu ANLAMLI değişince (KP10 kaydırma) web öneri efekti yeniden koşar — `localized` kararlı boolean.
+  useEffect(() => {
+    if (!IS_WEB || !oneriBastirildi) return;
+    if (!oneriBastirilsinMi()) setOneriTekrar((n) => n + 1);
+  }, [targetX, targetY, targetZ, oneriBastirildi, oneriBastirilsinMi]);
   const overlayB64 = IS_WEB ? v?.imageBase64 : mobileResult?.image_base64;
   useEffect(() => {
     // KA KP4: kopuk → bağlı geçişinde 5 sn "yeniden bağlandı" (konum yeniden ölçülüyor)
@@ -1568,7 +1617,13 @@ export function AiProPanel({
         surusKapali={oneriSurusuKapali(proposal, kediSurusAcik)}
         onApprove={approveAndStart}
         onReject={rejectProposal}
-        onDismiss={() => { setProposal(null); setPencereHatasi(""); void hazirligiSurdur(); }}
+        onDismiss={() => {
+          // TE-9: kapatılan önerinin konumu + hedefi — konum anlamlı değişmedikçe kendiliğinden yeniden açılmaz ("Öneriyi göster").
+          kapatilanOneriRef.current = { konum: sonHedefKonumRef.current, organ: organId };
+          setProposal(null);
+          setPencereHatasi("");
+          void hazirligiSurdur();
+        }}
         onYenidenHesapla={yenidenHesapla}
         konumEski={IS_WEB && konumEski}
         onKonumTazele={IS_WEB ? konumTazele : undefined}
@@ -1819,6 +1874,21 @@ export function AiProPanel({
             accessibilityLabel={t("ai.pro.hazirlikIptal")}
           >
             <Text style={styles.hazirlikIptalMetin}>{t("ortak.vazgec")}</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
+      {/* TE-9: kapatılan öneri bastırıldı — canlı görüntü sürer; konum değişince kendiliğinden, şimdi görmek için düğme. */}
+      {hazirlik && oneriBastirildi && !proposal ? (
+        <View testID="aipro-oneri-kapatildi">
+          <Text style={styles.note}>{t("ai.pro.oneriKapali.not")}</Text>
+          <TouchableOpacity
+            style={styles.hazirlikDurdur}
+            onPress={oneriyiGoster}
+            accessibilityRole="button"
+            accessibilityLabel={t("ai.pro.oneriKapali.gosterEtiket")}
+            testID="aipro-oneriyi-goster"
+          >
+            <Text style={styles.hazirlikDurdurMetin}>{t("ai.pro.oneriKapali.goster")}</Text>
           </TouchableOpacity>
         </View>
       ) : null}

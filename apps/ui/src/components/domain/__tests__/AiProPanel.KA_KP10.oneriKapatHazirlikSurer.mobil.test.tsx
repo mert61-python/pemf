@@ -97,6 +97,10 @@ it("KRİTİK KP10 mobil: X → kare akışı ve taze lokalizasyon yeniden başla
   await ilerlet();
   expect(cagrilar("/ai/pro/calibrate")).toHaveLength(kalibre0 + 1);
   expect((global.fetch as jest.Mock).mock.calls.length).toBeGreaterThan(kare0);
+  // TE-9 (tezgâh 15-12): kapatılan öneri konum değişmeden KENDİLİĞİNDEN açılmaz — "Öneriyi göster" ile taze ölçümle yeniden istenir
+  expect(cagrilar("/ai/pro/propose")).toHaveLength(1);
+  await act(async () => { fireEvent.press(u.getByTestId("aipro-oneriyi-goster")); });
+  await ilerlet();
   expect(cagrilar("/ai/pro/propose")).toHaveLength(2);
   expect(platformConfirm).toHaveBeenCalledTimes(1);
 });
