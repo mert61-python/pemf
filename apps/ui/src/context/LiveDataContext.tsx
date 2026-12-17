@@ -21,6 +21,7 @@ import { apiGet, apiPost } from "@/services/apiClient";
 import { connectPemfWebSocket, WsMessage, type WsKontrol } from "@/services/wsClient";
 import type { AlanHaritasiVerisi } from "@/services/alanHaritasi";
 import { discoverBackend } from "@/services/discovery";
+import { eslesmeDinle, eslesmeGerekliMi, eslesmeTamam } from "@/services/eslesmeDurumu";
 import { mockSnapshot } from "@/services/mockData";
 import { useNetworkReachability } from "@/hooks/useNetworkReachability";
 import { useForegroundReconnect } from "@/hooks/useForegroundReconnect";
@@ -50,6 +51,9 @@ const yerelMi = () => Platform.OS !== "web";
 const HAFIF_YOKLAMA_MS = 5000;
 /** Aynı adreste yoklamanın soketi yeniden kurdurma sıklığı tavanı — sağlık geçip soket reddedilirse (ör. 1008) sıcak döngü olmasın. */
 const YOKLAMA_YENIDEN_KURMA_ARALIGI_MS = 15000;
+/** TE-14 (i) (tezgâh 15-12): cihaz BULUNDU ama bu telefonu eşleşmemiş diye reddediyor → sorun keşif değil. Yoklama seyrekleşir (eskiden 5 sn'de
+ *  bir keşif + 15 sn'de bir yeni soket, hepsi ret). Ağ dönüşü / ön plan / elle yeniden bağlan / eşleşme BEKLEMEZ. */
+export const ESLESMEMIS_YOKLAMA_MS = 30000;
 
 // AI Pro kapalı-döngü canlı telemetrisi (backend ai_router._ai_pro_loop yayını).
 export interface AiVisionData {
@@ -294,6 +298,7 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
     snapshotRef.current = normalized;
     setSnapshot(normalized);
     markRealData(); // HTTP fallback başarılı → gerçek veri var
+    eslesmeTamam(); // TE-14 (i): korumalı uç yanıt verdi → bu cihazla eşleşik (ör. halkadaki anahtarla öteki cihaza dönüş); şerit kalkar
   }, [markRealData]);
 
   // ── WebSocket message handler ──────────────────────────────────────────
@@ -697,6 +702,11 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   // 4. soket hatasında + 20 sn soğumayla koşuyordu → PC'den önce açılan telefon ~96 sn yeşile dönmedi (31.10). Yoklama backend'i
   // bulunca soket HEMEN yeniden kurulur (geri çekilme / asılı bağlantı beklenmez). Ağır basamaklar (uzak + /24) tam merdivende kalır.
   const sonYoklamaKurulumuRef = useRef(0);
+  const [eslesmemis, setEslesmemis] = useState(eslesmeGerekliMi()); // TE-14 (i): sinyal sonradan gelir → yoklama aralığı yeniden kurulur
+  useEffect(() => {
+    setEslesmemis(eslesmeGerekliMi());
+    return eslesmeDinle(setEslesmemis);
+  }, []);
   const hafifYoklamaSonucu = useCallback((r: { address: string } | null, oncekiWs: string) => {
     if (!r || wsConnectedRef.current) return;
     lastFailedDiscoveryRef.current = 0;
@@ -716,9 +726,9 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   }, [hafifYoklamaSonucu]);
   useEffect(() => {
     if (!yerelMi() || !tokenLoaded || wsConnected) return;
-    const id = setInterval(() => hafifYokla(false), HAFIF_YOKLAMA_MS);
+    const id = setInterval(() => hafifYokla(false), eslesmemis ? ESLESMEMIS_YOKLAMA_MS : HAFIF_YOKLAMA_MS);
     return () => clearInterval(id);
-  }, [tokenLoaded, wsConnected, hafifYokla]);
+  }, [tokenLoaded, wsConnected, hafifYokla, eslesmemis]);
 
   // 3+4) Ağ değişimi (WiFi geçişi) + ön-plana dönüş → keşfi/yeniden-bağlanmayı tetikle.
   //      (audit B-2.4: NetInfo + AppState mantığı tiplenmiş, test-edilebilir hook'lara çıkarıldı →

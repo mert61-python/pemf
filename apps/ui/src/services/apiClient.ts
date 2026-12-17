@@ -6,7 +6,7 @@ import { uygulamaIciOnay } from "@/services/onayKoprusu";
 import { etkinDilDegeri } from "@/i18n/durum";
 import i18n from "i18next";
 import { isCleartextAllowed, isPrivateHost } from "@/services/duzHttpKapisi";
-import { eslesmeGerekli, eslesmemisYanitMi } from "@/services/eslesmeDurumu";
+import { eslesmeGerekli, eslesmemisRetKaydet, eslesmemisSonRet, eslesmemisYanitMi } from "@/services/eslesmeDurumu";
 // D3.39: düz-HTTP kapısı tek kaynak `duzHttpKapisi` — eski içe aktaranlar için buradan da dışa aktarılır.
 export {
   GuvensizBaglantiHatasi,
@@ -334,6 +334,13 @@ export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Prom
   // (400ms sonra). HTTP hatasında (sunucu yanıt verdi) TEKRAR DENENMEZ. POST asla denenmez.
   const MAX_ATTEMPTS = 2;
   const kusak = _hesapKusagi; // CH1: yanıt başka hesabın kuşağında dönerse atılır
+  // TE-14 (i): bu uç bu anahtarla az önce "eşleştirilmemiş" diye reddedildi → ağa çıkmadan aynı ret (yoklamalar durmadan 401 almasın)
+  const retAnahtari = `${url}|${serviceConfig.apiToken}`;
+  const sonRet = eslesmemisSonRet(retAnahtari);
+  if (sonRet) {
+    opts?.onHttpError?.(sonRet.durum, sonRet.detail, sonRet.govde);
+    return fallback;
+  }
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), opts?.timeoutMs ?? REQUEST_TIMEOUT_MS);
@@ -359,6 +366,7 @@ export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Prom
         }
         opts?.onHttpError?.(response.status, detail, govdeHam);
         if (eslesmemisYanitMi(response.status, govdeHam)) {
+          eslesmemisRetKaydet(retAnahtari, { durum: response.status, detail, govde: govdeHam }); // TE-14 (i)
           eslesmeGerekli(); // rehber açılır / şerit kalır — genel "Sunucu hatası" kutusu GÖSTERİLMEZ (ne yapılacağını rehber söyler)
           return fallback;
         }

@@ -10,6 +10,30 @@
  */
 export const ESLESMEMIS_KODU = "eslestirilmemis";
 
+/**
+ * TE-14 (i) (tezgâh 15-12 20:16, telefon günlüğü): eşleşmesiz telefonda ekranların yoklamaları AYNI korumalı uçları birkaç saniyede bir
+ * yineliyor, her biri 401 alıyordu (pil / ağ). Aynı adres + aynı anahtar + aynı uç reddedildiyse yanıt bu süre içinde değişmez: istek
+ * ağa ÇIKMAZ, son ret yinelenir. Anahtar ya da adres değişince (eşleşme, başka cihaz) anahtar farklıdır → istek HEMEN gider. YALNIZ GET;
+ * POST (ACİL DURDUR / STOP dahil) bu belleğe HİÇ bakmaz.
+ */
+export const ESLESMEMIS_TEKRAR_MS = 30000;
+export interface EslesmemisRet {
+  durum: number;
+  detail: string | undefined;
+  govde: unknown;
+}
+const retler = new Map<string, EslesmemisRet & { zaman: number }>();
+
+export function eslesmemisRetKaydet(anahtar: string, ret: EslesmemisRet): void {
+  retler.set(anahtar, { ...ret, zaman: Date.now() }); // uç başına tek kayıt; eşleşince hepsi silinir
+}
+
+/** Bu uç + anahtar az önce "eşleştirilmemiş" diye reddedildiyse o ret; süresi geçtiyse / yoksa null. */
+export function eslesmemisSonRet(anahtar: string): EslesmemisRet | null {
+  const r = retler.get(anahtar);
+  return r && Date.now() - r.zaman < ESLESMEMIS_TEKRAR_MS ? r : null;
+}
+
 type Dinleyici = (gerekli: boolean) => void;
 const dinleyiciler = new Set<Dinleyici>();
 let gerekli = false;
@@ -29,6 +53,7 @@ export function eslesmeGerekli(): void {
 }
 
 export function eslesmeTamam(): void {
+  retler.clear(); // eşleşme tamam → hiçbir uç eski reddi beklemez
   if (!gerekli) return;
   gerekli = false;
   bildir();
