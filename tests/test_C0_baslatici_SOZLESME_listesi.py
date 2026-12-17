@@ -100,6 +100,12 @@ _R241_BASLATICI = {
     "launcher/app/tauri.conf.json",  # R3: sürüm 2.4.1 (sync_versions)
 }
 
+#: R242 (istem 120 · 2.4.2): yayın dalı `yayin/2.4.2` ← yayındaki 2.4.1 (`c8727638`). 2.4.2'nin BİLİNÇLİ başlatıcı değişiklikleri — liste DAR.
+_R242_BASLATICI = {
+    "launcher/README.md",  # R0 (36727142 README tazelemesi + 789d30f5 S-242.6 yol düzeltmesi) — belge, ürün kodu değil
+    "launcher/app/ui/index.html",  # S-242.5 (R1 99fac88f): manifest geç gelince depolama satırı yeniden hesaplanır
+}
+
 
 def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
     """Bu dalda launcher altında değişen dosyalar Rust TEST dosyaları ya da Y433 dar listesi olmalı (2.4.0 kurucusu donduruldu;
@@ -120,7 +126,7 @@ def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
     if r.returncode != 0:
         pytest.skip(f"yayin/1.9.54 referansı yok (klon / CI): {r.stderr.strip()[:120]}")
     degisen = [s for s in r.stdout.splitlines() if s]
-    izinli = _Y433_GI3_BASLATICI | _R241_BASLATICI
+    izinli = _Y433_GI3_BASLATICI | _R241_BASLATICI | _R242_BASLATICI
     disarida = [s for s in degisen if not s.startswith("launcher/core/tests/") and s not in izinli]
     assert not disarida, f"başlatıcı ÜRÜN kodu Y433 / R241 listesi DIŞINDA değişti: {disarida}"
 
