@@ -288,6 +288,8 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
     })
   ).current;
 
+  const hekimCipi = <OperatorSwitcher onBaskaHesap={() => setHesapMenusuAcik(true)} kip={userMode} dar={responsive.isCompact} />;
+
   return (
     // [S5] Yatay çentik/kamera kesiği: insets.left/right hiç okunmuyordu.
     <View style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}>
@@ -340,20 +342,24 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
         enabled={responsive.isNative}
         {...(!desktop && responsive.isNative ? panResponder.panHandlers : {})}
       >
-        <View style={[styles.header, responsive.isShort && styles.headerShort]}>
+        {/* TE-14 (g) · HU-242.2 (c) (tezgâh 15-12, telefon Chrome): dar ekranda sağ blok (hekim çipi + 4 düğme ≈ 395 px) küçülmüyordu → sayfa
+            426 px oluyor, web arayüzü yatay kayıyor, başlık 0 px'e düşüyor, "Bağlantıyı yenile" ve zil ekran dışında kalıyordu. Darda hekim
+            çipi başlığın ALTINA iner (alt başlığın yerine; ad "…" ile kısalır, her zaman görünür), sağ blok sıkışır. */}
+        <View style={[styles.header, responsive.isShort && styles.headerShort, responsive.isCompact && styles.headerDar]} testID="kabuk-baslik">
           <View style={styles.headerLeft}>
             <Text style={styles.title} numberOfLines={1}>{title}</Text>
             {/* [S5] Yatay telefonda (360-430 px) iki satırlık alt başlık dikey alanın ~%15'ini
                 yiyordu; kısa ekranda gizlenir (bilgi başlıkta ve ekranda zaten var). */}
-            {!responsive.isShort && <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text>}
+            {!responsive.isShort && !responsive.isCompact && <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text>}
+            {responsive.isCompact && hekimCipi}
           </View>
-          <View style={styles.headerRight}>
+          <View style={[styles.headerRight, responsive.isCompact && styles.headerRightDar]} testID="kabuk-baslik-sag">
             {/* AKTİF OPERATÖR (2026-08-08): tek makineyi 3-4 veteriner paylaşıyor. Kayıtlara kimin
                 yazıldığı ÜST BARDA sürekli görünür olmalı — yanlış kimlikle çalışmak, kaydı
                 yanlış hekime atfeder (KVKK + klinik sorumluluk). Dokununca PIN ile hızlı geçiş. */}
             {/* SG.G7: "Başka hesapla giriş yap" MEVCUT çıkış akışını (teardown korumalı) çağırır; profil yalnız metin içindir. */}
             {/* CH1 · Y151: "E-posta hesapları" bağlantısı hesap menüsünü açar (geçiş / ekleme / hesap başına çıkış). */}
-            <OperatorSwitcher onBaskaHesap={() => setHesapMenusuAcik(true)} kip={userMode} />
+            {!responsive.isCompact && hekimCipi}
             {/* KALAN JETON (sahip isteği 2026-09-13): kullanıcı hakkının bittiğini, analiz
                 reddedilene kadar göremiyordu. ⚠️ Ücretlendirme KAPALIYKEN hiçbir şey çizmez
                 (karar backend'den gelir — arayüz "0" tahmin ETMEZ). Dar telefonda yalnız sayı. */}
@@ -801,6 +807,9 @@ const styles = StyleSheet.create({
   },
   headerLeft: { flex: 1, minWidth: 0, marginRight: spacing.sm },
   headerRight: { flexShrink: 0, flexDirection: "row", alignItems: "center", gap: spacing.md },
+  // TE-14 (g): dar ekran — kenar boşluğu ve düğme aralığı küçülür (dokunma hedefleri 44 px AYNEN)
+  headerDar: { paddingHorizontal: spacing.md },
+  headerRightDar: { gap: spacing.xs },
   // iconBtn KALDIRILDI: ölçüler IconButton ilkelinden (touch.min, ölçekle AŞAĞI inmez) geliyor.
   profileChip: {
     flexDirection: "row", alignItems: "center", gap: rs(5),

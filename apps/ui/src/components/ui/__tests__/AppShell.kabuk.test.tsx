@@ -172,7 +172,8 @@ describe("kısa ekran (yatay telefon)", () => {
     expect(u.getByText("T")).toBeTruthy(); // başlık kalır
   });
 
-  it("normal yükseklikte alt başlık görünür ve düğme kompakt değildir", () => {
+  it("normal yükseklikte (dar olmayan içerik) alt başlık görünür ve düğme kompakt değildir", () => {
+    mockEkstra = { isCompact: false }; // dar ekranda alt başlığın yerini hekim çipi alır: AppShell.TE14g.darBaslik.test.tsx
     const u = setup();
     expect(u.getByText("ALT-BASLIK")).toBeTruthy();
     expect(sonGes().compact).toBe(false);

@@ -45,12 +45,14 @@ const terimler = (t: TFunction) => ({
 
 type Kip = "veterinarian" | "researcher" | "pet_owner";
 
-export function OperatorSwitcher({ onBaskaHesap, kip }: {
+export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
+  /** TE-14 (g): dar ekran — çip başlığın altındaki sütuna sığar (genişliği aşmaz). */
+  dar?: boolean;
   /** CH1: e-posta hesapları menüsünü aç (AppShell → `HesapMenusu`) — "E-posta hesapları" bağlantısı onu çağırır. */
   onBaskaHesap?: () => void;
   /** Etkin arayüz profili (yalnız metin ve Ev Sahibi tek-kullanıcı sadeleştirmesi için; erişim kapısı DEĞİL). */
   kip?: Kip | null;
-} = {}) {
+}) {
   const { t } = useTranslation();
   const { session } = useAuth();
   // Sağlayıcı yoksa (ör. AppShell'i tek başına render eden testler) çip HİÇ çizilmez —
@@ -143,7 +145,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip }: {
 
   return (
     <>
-      <TouchableOpacity style={styles.cip} onPress={() => setAcik(true)}
+      <TouchableOpacity style={[styles.cip, dar && styles.cipDar]} testID="operator-cipi" onPress={() => setAcik(true)}
         accessibilityRole="button"
         accessibilityLabel={active ? t("hesap.operator.aktifOperatorEtiketi", { display_name: active.display_name })
           : kimlikDbOkunamiyor ? t("hesap.operator.kimlikDbEtiketi") : t("hesap.operator.operatorSecEtiketi")}>
@@ -295,6 +297,8 @@ const styles = StyleSheet.create({
   cip: { flexDirection: "row", alignItems: "center", gap: rs(5), paddingVertical: rs(5),
          paddingHorizontal: spacing.sm, borderRadius: radius.md, borderWidth: 1,
          borderColor: colors.border, backgroundColor: colors.panel, maxWidth: rs(190) },
+  // TE-14 (g): dar ekranda başlığın altında — sütunun genişliğini AŞMAZ, ad "…" ile kısalır
+  cipDar: { maxWidth: "100%", alignSelf: "flex-start" },
   cipText: { color: colors.text, fontSize: rf(11), fontWeight: "700", flexShrink: 1 },
   perde: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", alignItems: "center", justifyContent: "center",
            padding: spacing.md },
