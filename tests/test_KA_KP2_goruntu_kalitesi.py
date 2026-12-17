@@ -255,8 +255,15 @@ def test_KRITIK_seansta_kalite_kalan_turlar_KAYIP_sayilir_STOP_AYNEN_kalite_donu
     kamera = _Kamera([karanlik, karanlik, karanlik, iyi], lambda: None)
     _kamera_kur(monkeypatch, kamera)
     uykular = []
+    durak: dict = {}
 
     def _her_uykuda(n):
+        if n == 3:
+            # TE-4 (Y521, 2.4.2): 3 kalite kalan turun kayıp STOP'u sürüşü DURAKLATIR — kalite dönse de operatörün Sürdür'ü olmadan
+            # sürülmez. Operatör burada Sürdür'e basar (`/ai/pro/surdur` ile aynı: duraklatma kalkar + hemen yeniden ölç).
+            durak.update(estop_mandali.kayip_duraklatmasi())
+            estop_mandali.kayip_surdur()
+            ns.air._ai_relocalize = True
         if n >= 4:
             ns.air._ai_loop_active = False
 
@@ -279,4 +286,5 @@ def test_KRITIK_seansta_kalite_kalan_turlar_KAYIP_sayilir_STOP_AYNEN_kalite_donu
     stoplar = [c for c, s in hw.cagri if not s]
     baslatma = [c for c, s in hw.cagri if s]
     assert stoplar[:7] == [1, 2, 3, 4, 5, 6, 7], "3 doğrulanamayan turda hedef kaybı STOP'u gitmedi"
-    assert baslatma == [1, 2, 3, 4, 5, 6, 7], "kalite dönünce sürüş sürmedi"
+    assert durak.get("aktif") is True and durak.get("neden") == "hedef", f"TE-4: kayıp STOP'u duraklatmadı ({durak})"
+    assert baslatma == [1, 2, 3, 4, 5, 6, 7], "kalite dönünce (Sürdür'den sonra) sürüş sürmedi"

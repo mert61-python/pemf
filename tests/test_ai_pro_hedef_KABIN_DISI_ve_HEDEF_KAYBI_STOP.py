@@ -86,6 +86,8 @@ def test_KRITIK_IG51_frame_hedef_kaybinda_N_karede_STOP_ve_sonra_SURUS_YOK(o, mo
 
 
 def test_KARSIT_IG51_hedef_yeniden_bulununca_SURUS_SURER_seans_bitmez(o, monkeypatch):
+    """TE-4 (Y521, 2.4.2): hedef yeniden bulununca sürüş KENDİLİĞİNDEN dönmez (kayıp duraklatması); operatör Sürdür'e basınca sürer —
+    kayıp STOP'u seansı öldürmez."""
     durum = _yerellestirme(o, monkeypatch)
     _pid, r = ap.onayli_baslat(o)
     assert r.status_code == 200, r.text[:200]
@@ -94,9 +96,11 @@ def test_KARSIT_IG51_hedef_yeniden_bulununca_SURUS_SURER_seans_bitmez(o, monkeyp
     for _ in range(o.air._AI_LOST_STOP_STREAK):
         ap.kare(o)
     durum["mod"] = "bulundu"
+    assert ap.kare(o).json().get("driven") is not True and not ap.calisan(o), "TE-4: onaysız kendiliğinden sürdü"
+    assert o.c.post("/api/ai/pro/surdur", json={"onay": True}).status_code == 200
     j = ap.kare(o).json()
     assert j.get("driven") is True and ap.calisan(o), (
-        "hedef yeniden bulununca sürüş SÜRMEDİ (kayıp STOP'u seansı öldürdü)"
+        "Sürdür'den sonra hedef bulunmuşken sürüş SÜRMEDİ (kayıp STOP'u seansı öldürdü)"
     )
     with o.api._session_lock:
         assert o.api._active_session.get("is_active") is True

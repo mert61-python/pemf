@@ -171,8 +171,17 @@ def test_seans_dongusu_hedef_kaybi_STOP_HATASI_kendi_dalinda_yutulur_dongu_SURER
     with caplog.at_level(logging.ERROR, logger="ai_router"):
         dns.air._ai_pro_loop(muhur)
 
-    stop_hatalari = [r for r in caplog.records if r.getMessage() == "AI Pro: hedef-kayip STOP hatasi"]
-    assert len(stop_hatalari) == 2, [r.getMessage() for r in caplog.records]
+    # TE-4 (Y521, 2.4.2): 3. turun kayıp STOP'u sürüşü DURAKLATIR → 4. tur duraklatma dalında (arka kalkan STOP'u) — iki dalın
+    # STOP hatası da KENDİ dalında yutulur.
+    stop_hatalari = [
+        r
+        for r in caplog.records
+        if r.getMessage() in ("AI Pro: hedef-kayip STOP hatasi", "AI Pro: kayıp duraklatması STOP hatası")
+    ]
+    assert [r.getMessage() for r in stop_hatalari] == [
+        "AI Pro: hedef-kayip STOP hatasi",
+        "AI Pro: kayıp duraklatması STOP hatası",
+    ], [r.getMessage() for r in caplog.records]
     for r in stop_hatalari:
         assert r.exc_info and r.exc_info[0] is RuntimeError and "seri çekirdek" in str(r.exc_info[1])
     assert hw.core_okuma == 2
