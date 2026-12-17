@@ -880,7 +880,7 @@
       "alanlarBuyuk": "Oturum alanlari cok buyuk",
       "cokFazlaBasarisiz": "Cok fazla basarisiz deneme. Lutfen biraz bekleyin.",
       "cokFazlaDeneme": "Cok fazla deneme, biraz bekleyin",
-      "eslestirmeKodu": "Eslestirme kodu hatali",
+      "eslestirmeKodu": "Eşleştirme kodu hatalı — cihaz ekranındaki güncel kodu girin.",
       "masaustuYerel": "Masaustu oturumu yalniz bu bilgisayardan (127.0.0.1) yonetilebilir",
       "tokenAlinamadi": "token alinamadi",
       "tokenYerel": "Token yalniz yerel agdan alinabilir"

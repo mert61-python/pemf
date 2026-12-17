@@ -56,7 +56,9 @@ export function DevicePairingGuide({
   // açıktı; ekran yalnız "cihaz bulunamadı" diyordu ve kullanıcının bunu bulma şansı yoktu).
   // Tanı ağ isteği yapar → yalnız görünürken ve bir kez; sonuç yoksa hiçbir şey gösterilmez.
   useEffect(() => {
-    if (!visible) return;
+    // HU-242.2 (a) (LE2-2): "eşleştirilmemiş" nedeniyle açıldıysa cihaz YANIT VERDİ (401 / 403) — ağ tanısı ("cihaz çevrimdışı görünüyor",
+    // bulut kaydının bayatlığından) yanlış yönlendirirdi: cihaz açık, eksik olan kod. Tanı yalnız bağlantı kurulamadığında.
+    if (!visible || neden === "eslesmemis") return;
     let iptal = false;
     agTanisiYap()
       .then((t) => { if (!iptal) setTani(t); })
@@ -64,7 +66,7 @@ export function DevicePairingGuide({
     // ⚠️ Sıfırlama TEMİZLEMEDE: kapanışta eski teşhis silinmezse kullanıcı modemi düzeltip
     // rehberi yeniden açtığında BAYAT teşhisi görür (yeni tanı gelene kadar yanlış yönlendirme).
     return () => { iptal = true; setTani(null); };
-  }, [visible]);
+  }, [visible, neden]);
 
   const taniKutusu = tani ? taniMesaji(tani) : null;
 

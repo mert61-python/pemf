@@ -90,6 +90,7 @@
     "dahaFazlaEtiketi_one": "{{count}} hasta daha göster",
     "dahaFazlaEtiketi_other": "{{count}} hasta daha göster",
     "duzenleEtiketi": "{{name}} kaydını düzenle",
+    "eslesmeGerekli": "Bu cihaz eşleştirilmemiş — hastaları görmek için cihaz ekranındaki eşleştirme kodunu girin.",
     "gosterilenArastirma_one": "{{gosterilen}} / {{count}} örnek gösteriliyor",
     "gosterilenArastirma_other": "{{gosterilen}} / {{count}} örnek gösteriliyor",
     "gosterilen_one": "{{gosterilen}} / {{count}} hasta gösteriliyor",

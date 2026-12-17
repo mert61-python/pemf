@@ -37,6 +37,7 @@ import { TOPLU_SILME_ONAYI } from "@/services/topluSilme";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
+import { eslesmeDinle, eslesmeGerekliMi } from "@/services/eslesmeDurumu";
 
 /** Y108: tekil silmede sunucu 404 (başka cihazda / sekmede zaten silinmiş) → bilgi; liste yenilenir. */
 export const zatenSilinmisHasta = (): string => i18n.t("hasta.silme.zatenSilinmis");
@@ -67,6 +68,9 @@ export function PatientScreen() {
   /** KP-5 · 17: sunucunun 503 gerekçesi (DB'siz kip: erişimsiz Windows hesabı / veritabanı açılamıyor — sunucu istek dilinde yazar).
    *  Boşsa genel "yüklenemedi / bağlantıyı kontrol edin" iletisi (sunucuya ulaşılamadı ya da gerekçesiz hata). */
   const [loadErrorDetail, setLoadErrorDetail] = useState("");
+  /** HU-242.2 (b) (LE2-2): eşleştirilmemiş telefonda liste "Bağlantıyı kontrol edin" diyordu (yanıltıcı — bağlantı var, eksik olan kod).
+   *  Sinyal (`eslesmeDurumu`) listeden SONRA da gelebilir → dinlenir (geç gelen veri); eşleşme tamamlanınca liste kendiliğinden yüklenir. */
+  const [eslesmemis, setEslesmemis] = useState(eslesmeGerekliMi);
   const [saving, setSaving] = useState(false);
 
   const [form, setForm] = useState({
@@ -98,6 +102,15 @@ export function PatientScreen() {
   useEffect(() => {
     loadPatients();
   }, []);
+
+  useEffect(
+    () =>
+      eslesmeDinle((gerekli) => {
+        setEslesmemis(gerekli);
+        if (!gerekli) loadPatients(); // kodla eşleşildi → hastalar beklemeden gelir
+      }),
+    [],
+  );
 
   const handleAddOrEditPatient = async () => {
     if (saving) return; // çift-tık koruması (mükerrer kayıt önleme)
@@ -460,7 +473,9 @@ export function PatientScreen() {
           </View>
         ) : loadError ? (
           <View style={styles.stateBox}>
-            <Text style={styles.emptyText}>{loadErrorDetail || t("hasta.liste.yuklenemedi")}</Text>
+            <Text style={styles.emptyText}>
+              {loadErrorDetail || (eslesmemis ? t("hasta.liste.eslesmeGerekli") : t("hasta.liste.yuklenemedi"))}
+            </Text>
             <Button label={t("ortak.tekrarDene")} variant="secondary" onPress={loadPatients} />
           </View>
         ) : filteredPatients.length === 0 ? (
