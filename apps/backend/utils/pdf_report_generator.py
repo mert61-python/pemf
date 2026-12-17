@@ -790,8 +790,12 @@ class PDFReportGenerator:
             from database.patient_database import get_patient_database
 
             return get_patient_database().get_patient(kimlik) or {}
-        except Exception as e:
-            self.logger.warning("PDF: hasta kaydi okunamadi (session %s): %s", session_id, e)
+        except Exception:
+            self.logger.warning(
+                "PDF: hasta kaydi okunamadi (session %s) — raporda yas / tur / irk 'Belirtilmemis' cikar",
+                session_id,
+                exc_info=True,
+            )
             return {}
 
     def _session_info_rows(

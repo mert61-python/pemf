@@ -222,7 +222,8 @@ def test_TE7_hasta_kaydi_OKUNAMAZSA_rapor_yine_uretilir_ve_uyarir(o, caplog, mon
     monkeypatch.setattr(type(o.db), "seans_hasta_kimligi", _patla)
     with caplog.at_level(logging.WARNING, logger="utils.pdf_report_generator"):
         assert o.g._hasta_kaydi(sid) == {}
-    assert any("hasta kaydi okunamadi" in r.getMessage() for r in caplog.records)
+    kayit = [r for r in caplog.records if "hasta kaydi okunamadi" in r.getMessage()]
+    assert kayit and kayit[0].exc_info, "hata izi (traceback) günlükte yok — kök neden bulunamaz"
 
 
 def test_TE7_seans_hasta_kimligi_bagli_seansta_UUID_bagsizda_None(o):
