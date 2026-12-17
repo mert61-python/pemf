@@ -624,6 +624,7 @@
       "yok": "No field calibration — take it from the computer where the calibration was done with 'Export' and load it here with 'Import'."
     },
     "baslik": "Cabin calibration",
+    "birimCm": "cm",
     "devam": {
       "aciklama": "Only if the \"The camera may have moved\" warning appeared: calibrate again, or if the shift is small (up to ~2 cm) continue without calibrating — positions may be off by ~1–2 cm.",
       "baslik": "If the camera moved",

@@ -624,6 +624,7 @@
       "yok": "Alan kalibrasyonu yok — kalibrasyonu yapılmış bilgisayardan 'Dışa aktar' ile alıp burada 'İçe aktar' ile yükleyin."
     },
     "baslik": "Kabin kalibrasyonu",
+    "birimCm": "cm",
     "devam": {
       "aciklama": "Yalnız \"Kamera oynamış olabilir\" uyarısı çıktıysa: yeniden kalibre edin ya da kayma küçükse (~2 cm'ye kadar) kalibre etmeden devam edin — konumlar ~1–2 cm sapabilir.",
       "baslik": "Kamera oynadıysa",

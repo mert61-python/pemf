@@ -438,18 +438,16 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
                     <Text style={styles.koseAdi}>
                       {i + 1} · {koseAdlari[i]}
                     </Text>
-                    <TextInput
-                      style={styles.giris}
-                      keyboardType="decimal-pad"
+                    <OlcuGirisi
+                      birim={t("ai.kalibrasyon.birimCm")}
                       value={o.sol}
                       onChangeText={(s) => setOlcum((p) => p.map((x, j) => (j === i ? { ...x, sol: s } : x)))}
                       placeholder={t("ai.kalibrasyon.solCm")}
                       accessibilityLabel={`${i + 1} ${koseAdlari[i]} ${t("ai.kalibrasyon.solCm")}`}
                       testID={`kabin-kalibrasyonu-sol-${i}`}
                     />
-                    <TextInput
-                      style={styles.giris}
-                      keyboardType="decimal-pad"
+                    <OlcuGirisi
+                      birim={t("ai.kalibrasyon.birimCm")}
                       value={o.on}
                       onChangeText={(s) => setOlcum((p) => p.map((x, j) => (j === i ? { ...x, on: s } : x)))}
                       placeholder={t("ai.kalibrasyon.onCm")}
@@ -789,10 +787,9 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
                     ["taban", t("ai.kalibrasyon.lens.taban")],
                   ] as const
                 ).map(([a, etiket]) => (
-                  <TextInput
+                  <OlcuGirisi
                     key={a}
-                    style={styles.giris}
-                    keyboardType="decimal-pad"
+                    birim={t("ai.kalibrasyon.birimCm")}
                     value={lens[a]}
                     onChangeText={(s) => {
                       setLens((p) => ({ ...p, [a]: s }));
@@ -940,6 +937,33 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
   );
 }
 
+/**
+ * TE-14 (c) (tezgâh 15-12 `kam_14`): ölçü kutusunun birimi yalnız YER TUTUCUDAYDI — dar kutuda "(cm)" kesiliyor ("(cı"), değer
+ * yazılınca hiç görünmüyordu. Birim kutunun YANINDA ayrı ve her zaman görünür; kutu satırda esner (geniş kartta uzun yer tutucu sığar,
+ * dar ekranda taban `giris.minWidth` aynen). Yer tutucu / erişilebilir ad / testID DEĞİŞMEZ.
+ */
+function OlcuGirisi({
+  birim,
+  testID,
+  ...p
+}: {
+  birim: string;
+  testID: string;
+  value: string;
+  onChangeText: (s: string) => void;
+  placeholder: string;
+  accessibilityLabel: string;
+}) {
+  return (
+    <View style={styles.olcuKutusu} testID={`${testID}-olcu`}>
+      <TextInput {...p} style={[styles.giris, styles.olcuGirisi]} keyboardType="decimal-pad" testID={testID} />
+      <Text style={styles.birim} testID={`${testID}-birim`}>
+        {birim}
+      </Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   kutu: {
     marginVertical: spacing.sm,
@@ -982,6 +1006,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     color: colors.text,
   },
+  // TE-14 (c): kutu + birim tek parça (satır kayınca birim kutudan ayrılmaz); kutu satırda esner.
+  olcuKutusu: { flexDirection: "row", alignItems: "center", gap: spacing.xs, flexGrow: 1, flexShrink: 1, flexBasis: 220 },
+  olcuGirisi: { flexGrow: 1, flexShrink: 1 },
+  birim: { fontSize: typography.small, fontWeight: "700", color: colors.textMuted },
   baglanti: { color: colors.primary, fontSize: typography.small, fontWeight: "700" },
   // KP-4 B3: konum satırı "Sil" — asgari dokunma hedefi (dokunma hedefi kapısı; görünüm aynı metin bağlantısı)
   silDugmesi: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.xs },
