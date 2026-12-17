@@ -59,8 +59,10 @@ def test_Y163_anahtarlari_TR_SEANS_EN_session():
 def test_alt_bilgi_TEDAVI_yok_SEANS_var_EN_session():
     tr, en = _kat("tr")[ALT_BILGI], _kat("en")[ALT_BILGI]
     assert not TEDAVI.search(tr), tr
-    assert "seans cihazı" in tr and "Veteriner PEMF Seans Sistemi v1.0" in tr, tr
+    # TE-7 (istem 120): sürüm sabit "v1.0" değil — ürün sürümü `{{surum}}` (VERSION) ile gelir.
+    assert "seans cihazı" in tr and "Veteriner PEMF Seans Sistemi v{{surum}}" in tr, tr
     assert "{{tarih}}" in tr and "{{tarih}}" in en
+    assert "{{surum}}" in en and "v1.0" not in tr + en, (tr, en)
     assert not TREATMENT.search(en) and "Session System" in en, en
 
 

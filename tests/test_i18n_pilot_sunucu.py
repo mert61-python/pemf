@@ -75,6 +75,7 @@ def _dilde(dil: str):
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_pdf_baslik_bilgi_altbilgi_rapor_dilinde_iki_dil_KARISMAZ(pdf, dil):
     from utils import ceviri
+    from utils.path_utils import get_app_version
 
     jeton = _dilde(dil)
     try:
@@ -92,7 +93,7 @@ def test_pdf_baslik_bilgi_altbilgi_rapor_dilinde_iki_dil_KARISMAZ(pdf, dil):
             "Rapor Tarihi:",
             "Toplam Seans:",
             "Seans Geçmişi Raporu",
-            "Veteriner PEMF Seans Sistemi v1.0",
+            f"Veteriner PEMF Seans Sistemi v{get_app_version()}",  # TE-7: ürün sürümü (sabit "v1.0" değil)
             "Hasta: Pamuk. Rapor tarihi:",
         ):
             assert parca in m, parca
@@ -102,7 +103,7 @@ def test_pdf_baslik_bilgi_altbilgi_rapor_dilinde_iki_dil_KARISMAZ(pdf, dil):
             "Report Date:",
             "Total Sessions:",
             "Session History Report",
-            "Veterinary PEMF Session System v1.0",
+            f"Veterinary PEMF Session System v{get_app_version()}",
             "Hasta: Pamuk. Report date:",
         ):
             assert parca in m, parca

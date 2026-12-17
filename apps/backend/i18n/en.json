@@ -914,7 +914,7 @@
     },
     "altBilgi": {
       "tarihli": "{{metin}} Report date: {{tarih}}",
-      "varsayilan": "This report was generated automatically by the PEMF (Pulsed Electromagnetic Field) device. Report date: {{tarih}} Veterinary PEMF Session System v1.0"
+      "varsayilan": "This report was generated automatically by the PEMF (Pulsed Electromagnetic Field) device. Report date: {{tarih}} Veterinary PEMF Session System v{{surum}}"
     },
     "baslik": {
       "altVarsayilan": "Pulsed Electromagnetic Field Therapy - Veterinary Application",
@@ -992,7 +992,8 @@
       "veteriner": "Veterinarian"
     },
     "sure": {
-      "dakika": "{{n}} min"
+      "dakika": "{{n}} min",
+      "saniye": "{{n}} s"
     },
     "xai": {
       "goruntuOkunamadi": "(image could not be read: {{g}})"

@@ -1226,6 +1226,17 @@ class SeansKarisimi:
             self.logger.error(f"Hasta upsert hatası: {e}")
             return None
 
+    def seans_hasta_kimligi(self, session_id) -> Optional[str]:
+        """TE-7 (istem 120): seansın bağlı olduğu hastanın KİMLİĞİ (hasta DB'si `patients.id` = ayna satırın `patient_uuid`'i); bağ
+        yoksa (kimliksiz seans / eski kayıt) None. PDF'in yaş / tür / ırk satırları hasta KAYDINDAN okunur: bunları seansa yazan üretim
+        yolu yoktur, ayna satır (`upsert_patient`) da yalnız ad / kimlik / sahip e-postası taşır. Okuma hatası YUKARI gider."""
+        with self._get_connection() as conn:
+            satir = conn.execute(
+                'SELECT pt.patient_uuid FROM treatment_sessions ts JOIN patients pt ON pt.id = ts.patient_id WHERE ts.id = ?',
+                (int(session_id),),
+            ).fetchone()
+        return (satir[0] or None) if satir else None
+
     def set_session_meta(
         self, session_id, *, started_epoch=None, ended_epoch=None, patient_id=None, frequency_hz=None, intensity_mt=None
     ) -> None:

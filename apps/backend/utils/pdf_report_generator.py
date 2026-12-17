@@ -14,7 +14,7 @@ from typing import List
 # Add parent directory to path for imports
 # ⚠️ Depo koku SABIT DERINLIKLE bulunmaz (2026-09-18, F4): modul `apps/backend/utils/`
 # altina indi, "bir ust dizin" artik kok DEGIL.
-from utils.path_utils import kaynak_kokunu_bul
+from utils.path_utils import get_app_version, kaynak_kokunu_bul
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
 parent_dir = str(kaynak_kokunu_bul(__file__))
@@ -88,6 +88,59 @@ def _fmt_num(v, fmt: str = "{:.1f}") -> str:
         return fmt.format(float(v))
     except (ValueError, TypeError):
         return str(v)
+
+
+def _fmt_ayar(v) -> str:
+    """TE-7 (tezgâh 15-12): bobinin AYAR değeri (Hz / duty %) YUVARLANMAZ — en çok 2 ondalık, sondaki sıfırlar atılır (7.8 → "7.8",
+    100 → "100", 7.83 → "7.83"). Eskiden `{:.0f}` B5'in 7,8 Hz'ini "8" yazıyordu (aynı seansın özet satırı 7.8 derken).
+    None → "-", sayı olmayan AYNEN (`_fmt_num` gibi)."""
+    metin = _fmt_num(v, "{:.2f}")
+    return metin.rstrip("0").rstrip(".") if "." in metin else metin
+
+
+def _fmt_ayarlanan(v) -> str:
+    """TE-7: bobin koşusunun AYARLANAN mT'si. Duty'yle sürülen bobinde (ör. "Bobin Ayarlarıyla Başlat") mT hedefi girilmez → kayıt 0 /
+    boş; "0.0" yazmak bobin hiç alan üretmemiş gibi okutuyordu. Pozitif değer AYNEN (`_fmt_ayar`), öteki → tablonun boş gösterimi "-"."""
+    try:
+        if float(v) > 0:
+            return _fmt_ayar(v)
+    except (TypeError, ValueError):
+        pass
+    return "-"
+
+
+def _bos_mu(v) -> bool:
+    """Rapor hücresi için 'değer yok': None ya da yalnız boşluk olan metin (0 / False değerdir)."""
+    return v is None or (isinstance(v, str) and not v.strip())
+
+
+#: TE-7: PDF hasta satırı alanı (hasta DB'si `patients` sütunu) → eski seans parametresi adı. Parametre ÖNCE okunur (seans anının
+#: kaydı); hiçbir üretim yolu bunları seansa yazmadığı için asıl kaynak hasta KAYDIDIR (`PDFReportGenerator._hasta_kaydi`).
+_HASTA_PARAMETRESI = {
+    "age": "patient_age",
+    "species": "patient_species",
+    "breed": "patient_breed",
+    "weight": "patient_weight",
+    "owner": "patient_owner",
+    "vet_contact": "patient_vet_contact",
+}
+
+
+def _hasta_degeri(parameters: dict, hasta: dict, alan: str):
+    """Hasta alanının rapordaki değeri: seans parametresi → hasta kaydı → None (boş)."""
+    v = (parameters.get(_HASTA_PARAMETRESI[alan]) or {}).get('value')
+    if _bos_mu(v):
+        v = hasta.get(alan)
+    return None if _bos_mu(v) else v
+
+
+def _seans_saniyesi(details) -> float | None:
+    """Seansın gerçek süresi (sn) — başlangıç / bitiş duvar damgasından (`started_epoch` / `ended_epoch`); damga yoksa / bozuksa None."""
+    try:
+        sure = float((details or {}).get('ended_epoch')) - float((details or {}).get('started_epoch'))
+    except (TypeError, ValueError):
+        return None
+    return sure if sure >= 0 else None
 
 
 class PDFReportGenerator:
@@ -593,8 +646,7 @@ class PDFReportGenerator:
 
     def _build_stats_table(self, sessions) -> "Table":
         """Seans listesinden özet istatistik tablosu (toplam/ortalama süre + mod sayıları)."""
-        total_duration = sum(s.get('duration_minutes', 0) or 0 for s in sessions)
-        avg_duration = total_duration / len(sessions) if sessions else 0
+        toplam_metni, ortalama_metni = self._sure_ozeti(sessions)
         mode_counts = {}
         for session in sessions:
             mode = session.get('treatment_mode', ceviri.t("ai.deger.unknown"))
@@ -602,8 +654,8 @@ class PDFReportGenerator:
 
         stats_data = [
             [ceviri.t("pdf.seans.toplamSeansSayisi"), str(len(sessions))],
-            [ceviri.t("pdf.seans.toplamTedaviSuresi"), ceviri.t("pdf.sure.dakika", n=total_duration)],
-            [ceviri.t("pdf.seans.ortalamaSeansSuresi"), ceviri.t("pdf.sure.dakika", n=f"{avg_duration:.1f}")],
+            [ceviri.t("pdf.seans.toplamTedaviSuresi"), toplam_metni],
+            [ceviri.t("pdf.seans.ortalamaSeansSuresi"), ortalama_metni],
         ]
         for mode, count in mode_counts.items():
             stats_data.append(
@@ -644,7 +696,10 @@ class PDFReportGenerator:
 
         details = self.db.get_session_details(session.get('id'))
         parameters = details.get('parameters', {}) if details else {}
-        rows = self._session_info_rows(session, parameters, include_patient_info)
+        hasta = self._hasta_kaydi(session.get('id')) if include_patient_info else {}
+        rows = self._session_info_rows(
+            session, parameters, include_patient_info, hasta=hasta, saniye=_seans_saniyesi(details)
+        )
 
         session_table = Table(rows, colWidths=[4 * cm, 6 * cm])
         session_table.setStyle(
@@ -694,8 +749,58 @@ class PDFReportGenerator:
             return f"{d:.0f}" if d == int(d) else f"{d:.1f}"
         return "0"
 
-    def _session_info_rows(self, session: dict, parameters: dict, include_patient_info: bool):
-        """Seans bilgi tablosunun satırları; istenirse hasta bilgileri araya eklenir (aynı sıra)."""
+    @staticmethod
+    def _sure_metni(parameters: dict, session: dict, saniye=None) -> str:
+        """Seansın "Süre" hücresi (rapor dilinde). TE-7 (tezgâh 15-12): 1 dakikanın altındaki seans SANİYEYLE yazılır — dakika kaydı
+        tam sayıya kesildiği için 4 sn'lik seans "0 dakika" görünüyordu. Saniye gerçek başlangıç / bitiş damgasından; damgasız
+        (eski / kurtarılmış) kayıtta dakika gösterimi bugünkü gibi."""
+        dakika = PDFReportGenerator._format_duration(parameters, session)
+        if saniye is not None and float(dakika) < 1:
+            return ceviri.t("pdf.sure.saniye", n=f"{saniye:.0f}")
+        return ceviri.t("pdf.sure.dakika", n=dakika)
+
+    def _sure_ozeti(self, sessions) -> tuple:
+        """İstatistik tablosunun (toplam, ortalama) süre hücreleri. TE-7: toplam 1 dakikanın altındaysa (yalnız kısa seanslar) SANİYEYLE —
+        seansların gerçek damgalarından; damgası olmayan seans varsa dakika gösterimi bugünkü gibi."""
+        total_duration = sum(s.get('duration_minutes', 0) or 0 for s in sessions)
+        avg_duration = total_duration / len(sessions) if sessions else 0
+        if sessions and total_duration < 1:
+            saniyeler = [_seans_saniyesi(self.db.get_session_details(s.get('id'))) for s in sessions]
+            if None not in saniyeler:
+                toplam = sum(saniyeler)
+                ort = toplam / len(saniyeler)
+                return ceviri.t("pdf.sure.saniye", n=f"{toplam:.0f}"), ceviri.t("pdf.sure.saniye", n=f"{ort:.0f}")
+        return (
+            ceviri.t("pdf.sure.dakika", n=total_duration),
+            ceviri.t("pdf.sure.dakika", n=f"{avg_duration:.1f}"),
+        )
+
+    def _hasta_kaydi(self, session_id) -> dict:
+        """TE-7 (istem 120 · tezgâh 15-12): seansın hastasının KAYDI (hasta DB'si) — PDF'in yaş / tür / ırk / ağırlık / sahip satırları.
+
+        ⚠️ KÖK NEDEN: bu satırlar YALNIZ seans parametresinden (`patient_age` / `patient_species` / `patient_breed` …) okunuyordu; hiçbir
+        üretim yolu onları seansa YAZMAZ (başlatma yalnız ad + hasta kimliği + sahip e-postası kaydeder; tedavi DB'sindeki ayna `patients`
+        satırı da `upsert_patient` ile yalnız ad / kimlik / e-posta alır) → hasta kaydında DOLU olan bilgi PDF'te "Belirtilmemiş" / boş
+        çıkıyordu. Bağ yoksa (kimliksiz seans), hasta DB'si açılamazsa ya da hasta silinmişse boş sözlük: rapor yine üretilir, satır
+        "Belirtilmemiş" der (uydurma yok)."""
+        try:
+            kimlik = self.db.seans_hasta_kimligi(session_id)
+            if not kimlik:
+                return {}
+            from database.patient_database import get_patient_database
+
+            return get_patient_database().get_patient(kimlik) or {}
+        except Exception as e:
+            self.logger.warning("PDF: hasta kaydi okunamadi (session %s): %s", session_id, e)
+            return {}
+
+    def _session_info_rows(
+        self, session: dict, parameters: dict, include_patient_info: bool, hasta: dict | None = None, saniye=None
+    ):
+        """Seans bilgi tablosunun satırları; istenirse hasta bilgileri araya eklenir (aynı sıra).
+
+        `hasta`: seansın hasta kaydı (`_hasta_kaydi`; yaş / tür / ırk / ağırlık / sahip parametrede yoksa buradan). `saniye`: seansın
+        gerçek süresi (1 dk altı seans saniyeyle). TE-7: boş değer TEK biçimde — "Belirtilmemiş" (eskiden kimi hücre boş kalıyordu)."""
         _tur = bobin_ayarlari.baslatma_turu(parameters)
         _aralik = bobin_ayarlari.araliklar(bobin_ayarlari.oku(parameters))
         # DT-K2 (istem 100 · Y395): bobin ayarlı seansta "Frekans" karta GİDEN bobin frekanslarının aralığı (geçmiş ekranıyla aynı).
@@ -706,7 +811,7 @@ class PDFReportGenerator:
             [ceviri.t("gecmis.csv.tarih"), session.get('session_date', ceviri.t("ai.deger.unknown"))],
             [ceviri.t("pdf.seans.baslangicSaati"), session.get('start_time', ceviri.t("ai.deger.unknown"))],
             [ceviri.t("pdf.seans.bitisSaati"), session.get('end_time', ceviri.t("ai.deger.unknown"))],
-            [ceviri.t("pdf.seans.sure"), ceviri.t("pdf.sure.dakika", n=self._format_duration(parameters, session))],
+            [ceviri.t("pdf.seans.sure"), self._sure_metni(parameters, session, saniye)],
             # YS2 a (B1): seansın durumu (+ AI Pro durdurma nedeni) — geçmiş listesi / detay / CSV ile AYNI kaynak ve etiket.
             [
                 ceviri.t("gecmis.csv.durum"),
@@ -781,37 +886,16 @@ class PDFReportGenerator:
             )
             patient_full_name = f"{patient_name} {patient_surname}".strip()
             rows.insert(4, [ceviri.t("pdf.seans.hastaAdi"), patient_full_name or ceviri.t("ai.deger.unknown")])
-            rows.insert(
-                5,
-                [
-                    ceviri.t("pdf.seans.hastaYasi"),
-                    parameters.get('patient_age', {}).get('value', ceviri.t("pdf.belirtilmemis")),
-                ],
-            )
-            rows.insert(
-                6,
-                [
-                    ceviri.t("pdf.seans.turIrk"),
-                    f"{parameters.get('patient_species', {}).get('value', '')} / {parameters.get('patient_breed', {}).get('value', '')}".strip(
-                        ' /'
-                    ),
-                ],
-            )
-            rows.insert(
-                7,
-                [
-                    ceviri.t("pdf.seans.agirlik"),
-                    parameters.get('patient_weight', {}).get('value', ceviri.t("pdf.belirtilmemis")),
-                ],
-            )
-            rows.insert(
-                8,
-                [
-                    ceviri.t("pdf.seans.sahip"),
-                    parameters.get('patient_owner', {}).get('value', ceviri.t("pdf.belirtilmemis")),
-                ],
-            )
-        return rows
+            # TE-7: yaş / tür / ırk / ağırlık / sahip — seans parametresi → HASTA KAYDI (kök neden `_hasta_kaydi`te).
+            hasta = hasta or {}
+            tur_irk = [v for v in (_hasta_degeri(parameters, hasta, a) for a in ("species", "breed")) if v is not None]
+            rows.insert(5, [ceviri.t("pdf.seans.hastaYasi"), _hasta_degeri(parameters, hasta, "age")])
+            rows.insert(6, [ceviri.t("pdf.seans.turIrk"), " / ".join(str(v) for v in tur_irk)])
+            rows.insert(7, [ceviri.t("pdf.seans.agirlik"), _hasta_degeri(parameters, hasta, "weight")])
+            rows.insert(8, [ceviri.t("pdf.seans.sahip"), _hasta_degeri(parameters, hasta, "owner")])
+        # TE-7: boş değer TEK biçim — Tür/Irk, Hedef Durum, Veteriner … boş hücre kalmaz ("Belirtilmemiş" / "Not specified").
+        bos = ceviri.t("pdf.belirtilmemis")
+        return [[etiket, bos if _bos_mu(deger) else deger] for etiket, deger in rows]
 
     def _add_coil_runs_table(self, story, session_id):
         """Bir seansın bobin çalışmalarını PDF tablosu olarak ekle.
@@ -907,23 +991,27 @@ class PDFReportGenerator:
         story.append(tablo)
         story.append(Paragraph(ceviri.t("pdf.seans.konumNotu"), self.styles['UnicodeNormal']))
 
+    #: Bobin çalışmaları tablosu sütunlarının TABAN genişliği (cm; Bobin, Saat, Süre, Hz, Duty, Ayarlanan, Ort. / Maks. Sıc.).
+    _BOBIN_SUTUN_CM = (1.4, 2, 1.8, 1.4, 1.6, 2, 2.2, 2.2)
+    #: ReportLab hücre iç dolgusu (pt): sol 6 + sağ 6 + 1 pay — başlık metni bu kadar dar alana sığmalı.
+    _HUCRE_DOLGUSU = 13
+
     def _build_coil_runs_table(self, runs, summaries) -> "Table":
         """Bobin çalışması kayıtlarını başlıklı + stilli ReportLab Table'ına dönüştür."""
         # ⚠️ "Şiddet (mT)" → "Ayarlanan (mT)": değer operatörün GİRDİĞİ hedeftir, cihazın
         # uyguladığı ölçülmüş bir şiddet DEĞİLDİR (STM/ESP paketlerinde mT alanı yok).
         # Klinik-içi bir tabloda kaydı tutmak meşru; "şiddet" demek ölçülmüş gibi okutur.
-        table_data = [
-            [
-                ceviri.t("gecmis.csv.bobin"),
-                ceviri.t("pdf.seans.saat"),
-                ceviri.t("pdf.seans.sureSn"),
-                "Hz",
-                "Duty (%)",
-                ceviri.t("pdf.seans.ayarlananMt"),
-                ceviri.t("pdf.seans.ortSic"),
-                ceviri.t("pdf.seans.maksSic"),
-            ]
+        basliklar = [
+            ceviri.t("gecmis.csv.bobin"),
+            ceviri.t("pdf.seans.saat"),
+            ceviri.t("pdf.seans.sureSn"),
+            "Hz",
+            "Duty (%)",
+            ceviri.t("pdf.seans.ayarlananMt"),
+            ceviri.t("pdf.seans.ortSic"),
+            ceviri.t("pdf.seans.maksSic"),
         ]
+        table_data = [basliklar]
         for r in runs:
             summ = summaries.get(r.get('id')) or {}
             table_data.append(
@@ -931,22 +1019,27 @@ class PDFReportGenerator:
                     str(r.get('coil_id', '-')),
                     _fmt_hms(r.get('started_epoch')),
                     _fmt_num(r.get('duration_seconds'), "{:.0f}"),
-                    _fmt_num(r.get('frequency_hz'), "{:.0f}"),
-                    _fmt_num(r.get('duty_percent'), "{:.0f}"),
-                    _fmt_num(r.get('intensity_mt')),
+                    _fmt_ayar(r.get('frequency_hz')),  # TE-7: 7.8 Hz "8" değil
+                    _fmt_ayar(r.get('duty_percent')),
+                    _fmt_ayarlanan(r.get('intensity_mt')),  # TE-7: duty'li sürüşte "0.0" değil "-"
                     _fmt_num(summ.get('temp_avg')),
                     _fmt_num(summ.get('temp_max')),
                 ]
             )
 
-        table = Table(
-            table_data, colWidths=[1.4 * cm, 2 * cm, 1.8 * cm, 1.4 * cm, 1.6 * cm, 2 * cm, 2.2 * cm, 2.2 * cm]
-        )
+        # TE-7 (tezgâh 15-12): "Ayarlanan (mT)" başlığı 2 cm'lik sütuna SIĞMIYORDU (ReportLab düz metni hücrede sarmaz → komşu
+        # hücreye taşar). Sütun en az taban genişliğinde, başlık daha genişse başlığa göre açılır (iki dilde; toplam A4 metin alanında).
+        font_bold = getattr(self, 'unicode_font_bold', 'Helvetica-Bold')
+        genislikler = [
+            max(taban * cm, pdfmetrics.stringWidth(b, font_bold, 8) + self._HUCRE_DOLGUSU)
+            for b, taban in zip(basliklar, self._BOBIN_SUTUN_CM)
+        ]
+        table = Table(table_data, colWidths=genislikler)
         table.setStyle(
             TableStyle(
                 [
                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                    ('FONTNAME', (0, 0), (-1, 0), getattr(self, 'unicode_font_bold', 'Helvetica-Bold')),
+                    ('FONTNAME', (0, 0), (-1, 0), font_bold),
                     ('FONTNAME', (0, 1), (-1, -1), getattr(self, 'unicode_font', 'Helvetica')),
                     ('FONTSIZE', (0, 0), (-1, -1), 8),
                     ('GRID', (0, 0), (-1, -1), 1, colors.black),
@@ -974,6 +1067,14 @@ class PDFReportGenerator:
         # aynı sayfada iki farklı beyan. Sebep `_session_info_rows`takiyle AYNI — ad yalnızca
         # `session_parameters`tan okunuyordu, oysa hiçbir üretim yolu oraya `patient_name` yazmaz
         # (tek yazılan seans-parametresi `patient_owner_email`). Ad, seans satırında durur.
+        # TE-7: yaş / tür / ırk / ağırlık / sahip / veteriner aynı kökten boştu — seans parametresi → HASTA KAYDI (`_hasta_kaydi`).
+        hasta = self._hasta_kaydi(session.get('id'))
+        bos = ceviri.t("pdf.belirtilmemis")
+
+        def _alan(alan):
+            deger = _hasta_degeri(parameters, hasta, alan)
+            return bos if deger is None else deger
+
         patient_info = [
             [
                 ceviri.t("pdf.hasta.adi"),
@@ -987,27 +1088,12 @@ class PDFReportGenerator:
                 or session.get('patient_surname')
                 or ceviri.t("pdf.belirtilmemis"),
             ],
-            [ceviri.t("pdf.hasta.yas"), parameters.get('patient_age', {}).get('value', ceviri.t("pdf.belirtilmemis"))],
-            [
-                ceviri.t("pdf.hasta.tur"),
-                parameters.get('patient_species', {}).get('value', ceviri.t("pdf.belirtilmemis")),
-            ],
-            [
-                ceviri.t("pdf.hasta.irk"),
-                parameters.get('patient_breed', {}).get('value', ceviri.t("pdf.belirtilmemis")),
-            ],
-            [
-                ceviri.t("pdf.hasta.agirlik"),
-                parameters.get('patient_weight', {}).get('value', ceviri.t("pdf.belirtilmemis")),
-            ],
-            [
-                ceviri.t("pdf.hasta.sahip"),
-                parameters.get('patient_owner', {}).get('value', ceviri.t("pdf.belirtilmemis")),
-            ],
-            [
-                ceviri.t("pdf.hasta.veteriner"),
-                parameters.get('patient_vet_contact', {}).get('value', ceviri.t("pdf.belirtilmemis")),
-            ],
+            [ceviri.t("pdf.hasta.yas"), _alan("age")],
+            [ceviri.t("pdf.hasta.tur"), _alan("species")],
+            [ceviri.t("pdf.hasta.irk"), _alan("breed")],
+            [ceviri.t("pdf.hasta.agirlik"), _alan("weight")],
+            [ceviri.t("pdf.hasta.sahip"), _alan("owner")],
+            [ceviri.t("pdf.hasta.veteriner"), _alan("vet_contact")],
             [ceviri.t("pdf.hasta.ilkTedavi"), session.get('session_date', ceviri.t("ai.deger.unknown"))],
         ]
 
@@ -1032,8 +1118,7 @@ class PDFReportGenerator:
         story.append(Paragraph(ceviri.t("pdf.hasta.istatistikler"), self.styles['SectionHeader']))
 
         total_sessions = len(sessions)
-        total_duration = sum(s.get('duration_minutes', 0) or 0 for s in sessions)
-        avg_duration = total_duration / total_sessions if total_sessions else 0
+        toplam_metni, ortalama_metni = self._sure_ozeti(sessions)
 
         # Tarih aralığı
         dates = [s.get('session_date', '') for s in sessions if s.get('session_date')]
@@ -1042,8 +1127,8 @@ class PDFReportGenerator:
 
         stats_data = [
             [ceviri.t("pdf.seans.toplamSeansSayisi"), str(total_sessions)],
-            [ceviri.t("pdf.seans.toplamTedaviSuresi"), ceviri.t("pdf.sure.dakika", n=total_duration)],
-            [ceviri.t("pdf.seans.ortalamaSeansSuresi"), ceviri.t("pdf.sure.dakika", n=f"{avg_duration:.1f}")],
+            [ceviri.t("pdf.seans.toplamTedaviSuresi"), toplam_metni],
+            [ceviri.t("pdf.seans.ortalamaSeansSuresi"), ortalama_metni],
             [ceviri.t("pdf.hasta.ilkTedaviTarihi"), first_date],
             [ceviri.t("pdf.hasta.sonTedaviTarihi"), last_date],
         ]
@@ -1126,7 +1211,9 @@ class PDFReportGenerator:
             )
             return
 
-        footer_text = ceviri.t("pdf.altBilgi.varsayilan", tarih=datetime.now().strftime('%d/%m/%Y %H:%M'))
+        # TE-7 (tezgâh 15-12): ürün sürümü TEK kaynaktan (`VERSION` → `get_app_version`) — eskiden katalogda sabit "v1.0" yazıyordu.
+        tarih, surum = datetime.now().strftime('%d/%m/%Y %H:%M'), get_app_version()
+        footer_text = ceviri.t("pdf.altBilgi.varsayilan", tarih=tarih, surum=surum)
 
         footer = Paragraph(footer_text, self.styles['Footer'])
         story.append(footer)

@@ -914,7 +914,7 @@
     },
     "altBilgi": {
       "tarihli": "{{metin}} Rapor tarihi: {{tarih}}",
-      "varsayilan": "\n        Bu rapor PEMF (Pulsed Electromagnetic Field) seans cihazı tarafından otomatik olarak oluşturulmuştur.\n        Rapor tarihi: {{tarih}}\n\n        Veteriner PEMF Seans Sistemi v1.0\n        "
+      "varsayilan": "\n        Bu rapor PEMF (Pulsed Electromagnetic Field) seans cihazı tarafından otomatik olarak oluşturulmuştur.\n        Rapor tarihi: {{tarih}}\n\n        Veteriner PEMF Seans Sistemi v{{surum}}\n        "
     },
     "baslik": {
       "altVarsayilan": "Pulsed Electromagnetic Field Therapy - Veteriner Uygulaması",
@@ -992,7 +992,8 @@
       "veteriner": "Veteriner"
     },
     "sure": {
-      "dakika": "{{n}} dakika"
+      "dakika": "{{n}} dakika",
+      "saniye": "{{n}} saniye"
     },
     "xai": {
       "goruntuOkunamadi": "(görüntü okunamadı: {{g}})"
