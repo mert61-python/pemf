@@ -1353,6 +1353,12 @@ class _EmCvSaglayici:
             meta["pemf_kapisi"] = kapi
             if not kapi["surulebilir"]:
                 air.logger.warning("%s karesi tüketim kapısında REDDEDİLDİ: %s", self.ad, kapi["nedenler"])
+                if "fantom_ayari_yok" in (kapi.get("nedenler") or []):
+                    # TE-12 (tezgâh 15-12 FK2: boş kabinde "Tumor: 9" profilin üstünde): fantom kalınlığı / tümör derinliği girilmeden
+                    # bulunan "tümörler" ölçeksiz ve çoğu sahte — hocanın çizimi ve hedef halkaları GÖSTERİLMEZ (ham kare); neden + eylem
+                    # kapı metniyle ("Fantom kalınlığı / tümör derinliği girilmedi — …"). Sürme kapısı AYNEN (zaten kesiyor).
+                    meta["targets"] = []
+                    overlay = None
                 if (
                     self.kosulsuz
                     and getattr(self, "plaka_dogrulamasi", False)
