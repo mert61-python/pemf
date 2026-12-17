@@ -8,7 +8,7 @@ middleware bunu TÜM uçlara uygular. 2026-08-08'de eklenen uçlar niteliksel ol
   • /api/ai/log/delete_all → VACUUM'lu, geri dönülemez siler
   • /api/operators/enroll  → bir hekimin kimliğini devralmaya izin verir
 Bunlar LAN'a kimliksiz açıkken at-rest şifreleme HİÇBİR ŞEY korumaz — veriyi uygulamanın kendisi
-çözüp teslim eder. Klinik hotspot parolası da her makinede aynıdır (pemf1234) ve pakette dağıtılır.
+çözüp teslim eder. Klinik hotspot parolası 2.4.1'e dek her makinede aynıydı (2.4.2 HU-242.1: cihaz başına); LAN yine güvenilmez.
 
 KURAL: loopback (cihazın kendisi) VEYA geçerli cihaz token'ı. LAN TEK BAŞINA YETMEZ.
 """

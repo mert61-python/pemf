@@ -4,7 +4,7 @@
 # Windows Mobile Hotspot API KULLANICI OTURUMU ister (LocalSystem servisi/session-0
 # başlatamaz). Bu yüzden setup_services.ps1 bunu (1) logon Scheduled Task'a kaydeder
 # (her açılışta kullanıcı oturumunda çalışır) + (2) kurulumda bir kez çalıştırır.
-# SSID/şifre ESP firmware'i (secrets_coil_*.h) ile EŞLEŞMELİ → varsayılan sabit.
+# HU-242.1 (Y538): parola CİHAZ BAŞINA, ilk açılışta üretilir (aşağıdaki ÇÖZÜMLEME notu) — kodda açık değer YOK.
 # =============================================================================
 param(
     [string]$Ssid,
@@ -18,24 +18,15 @@ param(
 )
 $ErrorActionPreference = "Continue"
 
-# ── SSID/PAROLA ÇÖZÜMLEMESİ — ⚠️ BİLİNÇLİ SAHİP KARARI (2026-08-04) ───────────
-# VARSAYILAN SABİTTİR ve öyle KALACAKTIR: her kurulan makinede SSID `PEMF-Gateway`,
-# parola `pemf1234`. Sahip bunu bilerek böyle istiyor — sahadaki tüm cihazlar eskisi
-# gibi çalışmaya devam etmeli.
-#
-# NEDEN DEĞİŞTİRİLEMEZ: ESP bobinleri (6-8) SSID/parolayı KENDİ firmware'lerinde
-# (`config/credentials/secrets_coil_*.h`) taşır ve o firmware bu depoda DEĞİLDİR.
-# Parola değişirse o ESP'ler de YENİDEN FLASH'LANMAK zorundadır; aksi halde bobin 6-8
-# hotspot'a bağlanamaz. Bu yüzden burada rastgele üretim YAPILMAZ.
-#
-# Aşağıdaki param/env/hotspot.json zinciri yalnızca İLERİDE cihaz-başına parola
-# istenirse kullanılabilsin diye vardır (ESP reflash'ıyla BİRLİKTE). Hiçbiri
-# verilmezse davranış eski hâliyle BİREBİR aynıdır. Bunu "eksik" sanıp değiştirme.
-#
-# Çözümleme sırası: parametre → ortam değişkeni → hotspot.json → (eski varsayılan + UYARI)
-$LegacySsid = "PEMF-Gateway"
-$LegacyPass = "pemf1234"
+# ── SSID/PAROLA ÇÖZÜMLEMESİ — HU-242.1 (Y538, sahip 17-12): parola CİHAZ BAŞINA ──────────────────────
+# Eskiden (sahip 2026-08-04) her kurulumda AYNI sabit parola kodda açıktı (ESP bobinleri 6-8 firmware'lerinde aynısını taşıdığı
+# için). ESP alt sistemi KAPALI (7 bobin STM üzerinden; ESP kodu SİLİNMEDİ) → Y538: parola ilk açılışta kriptografik RASTGELE
+# üretilir ve hotspot.json'a yazılır; kodda / depoda açık değer YOK. Telefonlar parolayı CİHAZ EKRANINDAN okur (Ayarlar → Cihaz
+# Wi-Fi'si; yalnız cihazın kendi ekranı). ESP yeniden açılırsa hotspot.json'daki parola ESP firmware'ine yazılmalı (TEZGÂH).
+# Çözümleme: parametre → ortam değişkeni → hotspot.json (ProgramData, yazılamazsa kullanıcının LOCALAPPDATA'sı) → ÜRET + kaydet.
+$VarsayilanSsid = "PEMF-Gateway"
 $HotspotConf = Join-Path $env:ProgramData 'PEMF_System\hotspot.json'
+$HotspotConfKullanici = Join-Path $env:LOCALAPPDATA 'PEMF_System\hotspot.json'
 
 # Sessiz calisma (endustri-standardi): konsola HICBIR SEY yazma — bu script logon'da + her 3dk
 # calistigi icin konsola yazmak gorunur/flash pencereye yol acardi. Tani icin dosyaya logla (rotasyonlu).
@@ -87,24 +78,58 @@ if ($BekciKipi -and -not (Test-PemfBackendCalisiyor)) {
     exit 0
 }
 
-# ── SSID/parola çözümle (bkz. başlıktaki DENETİM notu) ──────────────────────
-if (-not $Ssid -and $env:PEMF_HOTSPOT_SSID) { $Ssid = $env:PEMF_HOTSPOT_SSID }
-if (-not $Pass -and $env:PEMF_HOTSPOT_PASS) { $Pass = $env:PEMF_HOTSPOT_PASS }
-if ((-not $Ssid -or -not $Pass) -and (Test-Path -LiteralPath $HotspotConf)) {
-    try {
-        $hc = Get-Content -LiteralPath $HotspotConf -Raw -Encoding UTF8 | ConvertFrom-Json
-        if (-not $Ssid -and $hc.ssid) { $Ssid = [string]$hc.ssid }
-        if (-not $Pass -and $hc.pass) { $Pass = [string]$hc.pass }
-    } catch { Log "hotspot.json okunamadi ($_) — varsayilana dusuluyor." }
+# HU-242.1 (Y538): cihaz başına hotspot parolası — 16 karakter, karışmayan harf + rakam (56 simge, ~92 bit), kriptografik RNG.
+function New-PemfHotspotParolasi {
+    $abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'
+    $b = New-Object byte[] 16
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($b) } finally { $rng.Dispose() }
+    return (-join ($b | ForEach-Object { $abc[[int]$_ % $abc.Length] }))
 }
-if (-not $Ssid) { $Ssid = $LegacySsid }
-if (-not $Pass) {
-    # Varsayilan yol (BEKLENEN DURUM — bkz. basliktaki SAHIP KARARI notu).
-    $Pass = $LegacyPass
-    Log "Hotspot kimligi: varsayilan SSID/parola kullaniliyor (ESP 6-8 firmware'iyle eslesir)."
+
+# HU-242.1: kimlik çözümü — parametre → ortam → hotspot.json (sırayla `Dosyalar`) → (`Uret` ise) ÜRET + ilk yazılabilir dosyaya kaydet.
+# Dönüş @{ Ssid; Pass; Kaynak } (parametre | ortam | dosya | uretildi | uretildi-kaydedilemedi | yok). Parola GÜNLÜĞE ASLA yazılmaz.
+function Get-PemfHotspotKimligi([string]$Ssid, [string]$Pass, [string[]]$Dosyalar, [string]$VarsayilanSsid, [switch]$Uret) {
+    $kaynak = $(if ($Pass) { 'parametre' } else { '' })
+    if (-not $Ssid -and $env:PEMF_HOTSPOT_SSID) { $Ssid = $env:PEMF_HOTSPOT_SSID }
+    if (-not $Pass -and $env:PEMF_HOTSPOT_PASS) { $Pass = $env:PEMF_HOTSPOT_PASS; $kaynak = 'ortam' }
+    foreach ($d in $Dosyalar) {
+        if ($Ssid -and $Pass) { break }
+        if (-not (Test-Path -LiteralPath $d)) { continue }
+        try {
+            $hc = Get-Content -LiteralPath $d -Raw -Encoding UTF8 | ConvertFrom-Json
+            if (-not $Ssid -and $hc.ssid) { $Ssid = [string]$hc.ssid }
+            if (-not $Pass -and $hc.pass) { $Pass = [string]$hc.pass; $kaynak = 'dosya' }
+        } catch { Log "hotspot.json okunamadi ($d): $($_.Exception.GetType().Name)" }
+    }
+    if (-not $Ssid) { $Ssid = $VarsayilanSsid }
+    if (-not $Pass -and $Uret) {
+        $Pass = New-PemfHotspotParolasi
+        $kaynak = 'uretildi-kaydedilemedi'
+        foreach ($d in $Dosyalar) {
+            try {
+                $klasor = Split-Path -Parent $d
+                if (-not (Test-Path -LiteralPath $klasor)) { New-Item -ItemType Directory -Path $klasor -Force -ErrorAction Stop | Out-Null }
+                (@{ ssid = $Ssid; pass = $Pass } | ConvertTo-Json -Compress) | Set-Content -LiteralPath $d -Encoding UTF8 -ErrorAction Stop
+                $kaynak = 'uretildi'
+                Log "Hotspot parolasi: cihaz basina URETILDI ve kaydedildi ($d) - telefonlar parolayi cihaz ekranindan okur."
+                break
+            } catch { Log "hotspot.json yazilamadi ($d): $($_.Exception.GetType().Name)" }
+        }
+        if ($kaynak -ne 'uretildi') { Log "UYARI: hotspot parolasi KAYDEDILEMEDI - bu acilis icin gecici (her acilista degisir)." }
+    }
+    if (-not $kaynak) { $kaynak = 'yok' }
+    return @{ Ssid = $Ssid; Pass = $Pass; Kaynak = $kaynak }
 }
+
+# ── SSID/parola çözümle (HU-242.1; bkz. başlık) — KAPAT / KONTROL parola ÜRETMEZ (yalnız SSID'ye bakar) ──────────────────
+$kimlik = Get-PemfHotspotKimligi -Ssid $Ssid -Pass $Pass -Dosyalar @($HotspotConf, $HotspotConfKullanici) `
+    -VarsayilanSsid $VarsayilanSsid -Uret:(-not ($Kapat -or $Kontrol))
+$Ssid = $kimlik.Ssid
+$Pass = $kimlik.Pass
+Log "Hotspot kimligi: SSID=$Ssid, parola kaynagi=$($kimlik.Kaynak)"
 # WPA2 asgari uzunluk (8) — kisa parola ConfigureAccessPointAsync'i sessizce dusurur.
-if ($Pass.Length -lt 8) { Log "UYARI: parola 8 karakterden kisa; WPA2 reddedebilir."; }
+if ($Pass -and $Pass.Length -lt 8) { Log "UYARI: parola 8 karakterden kisa; WPA2 reddedebilir."; }
 
 # ── KAPAT (baslatici backend'i durdurduktan sonra; bkz. "HOTSPOT YALNIZ PEMF ACIKKEN") ─────────────
 # Baska bir PEMF backend'i hala calisiyorsa (ikinci baslatici / servis kurulumu) hotspot ONUNDUR → acik kalir.

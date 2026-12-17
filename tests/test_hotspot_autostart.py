@@ -167,7 +167,7 @@ def test_KRITIK_SSID_parola_BACKENDDE_GECILMEZ(bs):
         f"komut hotspot betigini calistirmiyor: {komutlar}"
     )
 
-    for yasak in ("-Ssid", "-Pass", "PEMF-Gateway", "pemf1234"):
+    for yasak in ("-Ssid", "-Pass", "PEMF-Gateway"):  # HU-242.1: parola artık cihaz başına (kodda değeri YOK)
         eslesen = [k for k in komutlar if yasak in k]
         assert not eslesen, (
             f"backend hotspot kimligini KOMUTA gecirmis ({yasak} -> {eslesen}) — tek kaynak "

@@ -459,8 +459,8 @@ def istemci_adresi(request) -> str:
 # ÇAĞIRANIN SEÇTİĞİ parolayla tek dosyada dışarı verir; `/api/ai/log/delete_all` VACUUM'lu ve
 # geri dönülemez siler; `/api/operators/enroll` bir hekimin kimliğini devralmaya izin verir.
 # Bunlar LAN'a kimliksiz açıkken at-rest şifreleme HİÇBİR ŞEY korumaz — veriyi uygulamanın
-# kendisi çözüp teslim eder. Klinik hotspot parolası da her makinede aynıdır (`pemf1234`) ve
-# pakette dağıtılır → "güvenli yerel ağ" varsayımı bu uçlar için geçerli DEĞİLDİR.
+# kendisi çözüp teslim eder. Klinik hotspot parolası 2.4.1'e dek her makinede aynıydı ve pakette dağıtılıyordu (2.4.2 HU-242.1:
+# cihaz başına) → "güvenli yerel ağ" varsayımı bu uçlar için yine geçerli DEĞİLDİR.
 #
 # KURAL: loopback (cihazın KENDİSİ — fiziksel erişim zaten tam yetki demektir) VEYA geçerli
 # cihaz token'ı. Mobil uygulama LAN'dayken token'ı `/api/auth/token`'dan zaten alıp saklar →

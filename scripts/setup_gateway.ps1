@@ -15,10 +15,12 @@
 
 param(
     [string]$HotspotSSID = "PEMF-Gateway",
-    [string]$HotspotPassword = "pemf1234",
+    # HU-242.1 (Y538): kodda açık parola YOK — verilmezse hotspot adımı ATLANIR (desteklenen yol start_hotspot.ps1: cihaz başına).
+    [string]$HotspotPassword = "",
     [switch]$StartGUI,
     [switch]$SkipHotspot
 )
+if (-not $HotspotPassword) { $SkipHotspot = $true }  # HU-242.1: parolasız hotspot kurulmaz
 
 $ErrorActionPreference = "Continue"
 

@@ -13,11 +13,9 @@ param(
     [string]$Mode = "device",   # device=klinik (donanım+mosquitto) / server=demo (simülasyon) / staging=üretim-benzeri doğrulama (simülasyon, audit B-9.4)
     [switch]$Uninstall,
     [switch]$PurgeData,         # -Uninstall ile: hasta DB + şifreleme anahtarlarını da KALICI sil (KVKK; varsayılan KORU)
-    # ⚠️ BİLİNÇLİ SAHİP KARARI (2026-08-04): hotspot SSID/parolası SABİTTİR
-    # (`PEMF-Gateway` / `pemf1234`) ve her kurulan makinede AYNI kalacaktır — ESP bobin 8
-    # bu değerleri KENDİ firmware'inde (`secrets_coil_*.h`, bu depoda DEĞİL) taşır.
-    # Bu iki parametre VERİLMEZSE davranış eski hâliyle BİREBİR aynıdır; yalnızca ileride
-    # cihaz-başına parola istenirse (ESP reflash'ıyla BİRLİKTE) kullanılmak üzere vardır.
+    # HU-242.1 (Y538, sahip 17-12): hotspot parolası CİHAZ BAŞINA — verilmezse start_hotspot.ps1 ilk açılışta kriptografik
+    # rastgele üretir ve hotspot.json'a yazar (kodda / depoda açık değer YOK; eski sabit parola 2026-08-04 kararı ESP bobinleri
+    # içindi — ESP KAPALI). Verilirse (ör. ESP yeniden açılacaksa firmware'deki değer) aynen kullanılır.
     # Verilirse C:\ProgramData\PEMF_System\hotspot.json'a yazılır ve start_hotspot.ps1 oradan okur.
     [string]$HotspotSsid = "",
     [string]$HotspotPass = ""
@@ -751,7 +749,7 @@ if ($Mode -eq "device") {
                 Log "HATIRLATMA: parola değiştiyse ESP bobin 8 secrets_coil_*.h ile YENİDEN FLASH'LANMALI." "Yellow"
             } catch { Log "hotspot.json yazılamadı: $_" "Yellow" }
         } else {
-            Log "Hotspot kimliği verilmedi → varsayılan SSID/parola kullanılacak (bilinçli karar; ESP bobin 8 firmware'iyle eşleşir)." "Gray"
+            Log "Hotspot kimliği verilmedi → start_hotspot.ps1 ilk açılışta cihaz başına parola üretir (HU-242.1)." "Gray"
         }
         # LattePanda 3 = Intel AX201 → legacy hosted-network YOK (Intel SoftAP'yi AX2xx'te kaldırdı); tek yol WinRT
         # Mobile Hotspot, o da KULLANICI OTURUMU ister (LocalSystem servisi/session-0 AÇAMAZ). Bu yüzden logon-task +

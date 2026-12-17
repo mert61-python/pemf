@@ -281,6 +281,7 @@
     "devreDisi": "Devre dışı",
     "donanimSurucusu": "Donanım Sürücüsü",
     "hata": "Hata",
+    "hotspotParola": "Telefonu bu Wi-Fi'ye bağlamak için: ağ {{ssid}} · parola {{parola}} (bu cihaza özel)",
     "internetBaglantisi": "İnternet Bağlantısı",
     "kablosuzBaglanti": "Cihaz Wi-Fi'si (PEMF-Gateway)",
     "kuruluDegil": "Kurulu değil",

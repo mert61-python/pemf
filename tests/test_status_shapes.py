@@ -119,6 +119,10 @@ GOLDEN_SHAPES = {
         "espEtkin",
         "gatewayState",
         "hotspotActive",
+        # ⚠️ BILINCLI SEKIL DEGISIKLIGI 2026-12-17 (HU-242.1 · Y538; yalnız-ek): cihaz başına hotspot SSID / parolası — YALNIZ
+        # cihazın kendi ekranına dolu (LAN / tünel / doğrudan çağrı None); eski istemciler alanı yok sayar.
+        "hotspotParola",
+        "hotspotSsid",
         "internetBilinmiyor",
         "mosquitto",
         "mqttConnected",

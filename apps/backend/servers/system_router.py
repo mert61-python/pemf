@@ -20,6 +20,7 @@ import re
 import threading
 import time
 from datetime import datetime
+from pathlib import Path
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Request
@@ -104,8 +105,35 @@ async def system_info(request: Request):
     }
 
 
+def _hotspot_dosyalari() -> list:
+    """HU-242.1 (Y538): `scripts/start_hotspot.ps1`in hotspot kimliği dosyaları — AYNI sıra (ProgramData, yazılamazsa kullanıcının
+    LOCALAPPDATA'sı)."""
+    return [
+        Path(os.environ.get("ProgramData") or os.environ.get("PROGRAMDATA") or r"C:\ProgramData")
+        / "PEMF_System"
+        / "hotspot.json",
+        Path(os.environ.get("LOCALAPPDATA") or "") / "PEMF_System" / "hotspot.json",
+    ]
+
+
+def _hotspot_kimligi() -> tuple:
+    """HU-242.1: cihaz başına hotspot (SSID, parola) — ilk okunabilir dosyadan; yoksa (None, None). Parola GÜNLÜĞE yazılmaz."""
+    import json
+
+    for yol in _hotspot_dosyalari():
+        try:
+            if not yol.is_file():
+                continue
+            v = json.loads(yol.read_text(encoding="utf-8-sig"))
+            if isinstance(v, dict) and v.get("pass"):
+                return str(v.get("ssid") or "PEMF-Gateway"), str(v["pass"])
+        except Exception:
+            logger.warning("hotspot kimliği okunamadı (%s)", yol.name)
+    return None, None
+
+
 @router.get("/api/gateway/status")
-async def gateway_status():
+async def gateway_status(request: Request = None):  # HU-242.1: doğrudan çağrı (testler / iç) → cihaz ekranı değil
     """Return Mosquitto/Network/Bridge status."""
     from servers import api_server as _api
 
@@ -142,6 +170,13 @@ async def gateway_status():
         # ESP alt sistemi BİLİNÇLİ kapalı mı (`PEMF_ESP_ENABLED`, Ö.4-Y7: kod silinmez) — "Cihaz Köprüsü" arıza değil "Devre dışı".
         "espEtkin": _api.live_state.esp_etkin(),
         "hotspotActive": bool(network_status.get("hotspot_active")),
+        # YALNIZ-EK (HU-242.1 · Y538): cihaz başına hotspot SSID / parolası — telefon bu ağa bağlanmak için parolayı CİHAZ EKRANINDAN
+        # okur. YALNIZ cihazın kendi ekranına (loopback; LAN / tünel None — `pairingCode` ile aynı kural). Dosya okuması döngü dışında.
+        **(
+            dict(zip(("hotspotSsid", "hotspotParola"), await asyncio.to_thread(_hotspot_kimligi)))
+            if request is not None and _cihaz_ekrani(request)
+            else {"hotspotSsid": None, "hotspotParola": None}
+        ),
         "mosquitto": mosquitto_status,
         "network": network_status,
     }

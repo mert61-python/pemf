@@ -23,6 +23,9 @@ interface GatewayInfo {
   internetBilinmiyor?: boolean;
   /** T-e (yalnız-ek): ESP alt sistemi bilinçli kapalı mı (`PEMF_ESP_ENABLED`). Eski backend göndermez. */
   espEtkin?: boolean;
+  /** HU-242.1 · Y538 (yalnız-ek): cihaz başına hotspot SSID / parolası — YALNIZ cihazın kendi ekranına (LAN / tünel / eski backend: yok). */
+  hotspotSsid?: string | null;
+  hotspotParola?: string | null;
 }
 
 /** Satır durumu: bağlantı yokken bayat değeri yeşil göstermemek için "unknown" eklendi. */
@@ -108,6 +111,13 @@ export function GatewayStatusPanel() {
         label={t("ayarlar.sistemDurumu.kablosuzBaglanti")}
         state={stale ? "unknown" : gwInfo.hotspotActive ? "online" : "offline"}
       />
+      {/* HU-242.1 (Y538): parola artık CİHAZ BAŞINA (kurulumda üretilir) — telefon bu Wi-Fi'ye bağlanmak için onu buradan okur. Sunucu
+          yalnız cihazın kendi ekranına gönderir; yoksa (LAN / tünel / eski backend) satır çizilmez. */}
+      {gwInfo.hotspotParola ? (
+        <Text style={styles.hotspotParola} selectable testID="sistem-durumu-hotspot-parola">
+          {t("ayarlar.sistemDurumu.hotspotParola", { ssid: gwInfo.hotspotSsid || "PEMF-Gateway", parola: gwInfo.hotspotParola })}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -178,4 +188,5 @@ const styles = StyleSheet.create({
   rowRight: { flexShrink: 0, flexDirection: "row", alignItems: "center", gap: rs(6) },
   dot: { width: rs(8), height: rs(8), borderRadius: 4 },
   rowValue: { fontSize: typography.small, fontWeight: "700" },
+  hotspotParola: { color: colors.textMuted, fontSize: typography.small, paddingHorizontal: spacing.sm },
 });

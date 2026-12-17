@@ -119,7 +119,7 @@ namespace Windows.Networking.NetworkOperators {{
 function netsh {{ throw 'D6.58 aparat: netsh CAGRILMAMALI' }}
 function Start-Sleep {{ param([Parameter(ValueFromRemainingArguments=$true)]$Rest) }}
 Write-Output ("KOMUT netsh=" + (Get-Command netsh).CommandType + " Start-Sleep=" + (Get-Command Start-Sleep).CommandType)
-$Ssid = {_ps_lit(ISTENEN_SSID)}; $Pass = 'pemf1234'
+$Ssid = {_ps_lit(ISTENEN_SSID)}; $Pass = 'D658-test-parolasi'
 function Log([string]$m) {{ Add-Content -LiteralPath {_ps_lit(log)} -Value $m -Encoding UTF8 }}
 function AwaitAction($t) {{ }}
 function AwaitResult($t, $rt) {{ [pscustomobject]@{{ Status = 'Success'; AdditionalErrorMessage = '' }} }}

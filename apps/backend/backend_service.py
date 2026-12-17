@@ -752,8 +752,8 @@ def _start_update_checker_safe(logger: logging.Logger) -> None:
 # Eski servis kurulumunda ise `_oturum_var_mi()` False döner ve bu yol kendini devre dışı bırakır
 # — logon-task orada zaten işi yapıyor, iki başlatıcı çakışmasın.
 #
-# SSID/parola: `scripts/start_hotspot.ps1` içindeki TEK KAYNAKtan gelir (PEMF-Gateway/pemf1234).
-# ESP firmware'i bunları kendi içinde taşıdığı için DEĞİŞTİRİLEMEZ — burada parametre GEÇİLMEZ.
+# SSID/parola: `scripts/start_hotspot.ps1` TEK KAYNAK — HU-242.1 (Y538): parola cihaz başına (ilk açılışta üretilir, hotspot.json);
+# burada parametre GEÇİLMEZ (komut satırında sır olmasın).
 #
 # Kapatmak için: PEMF_HOTSPOT=0
 # ═════════════════════════════════════════════════════════════════════════════════════════════

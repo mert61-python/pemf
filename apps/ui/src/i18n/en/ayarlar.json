@@ -281,6 +281,7 @@
     "devreDisi": "Disabled",
     "donanimSurucusu": "Hardware Driver",
     "hata": "Error",
+    "hotspotParola": "To connect a phone to this Wi-Fi: network {{ssid}} · password {{parola}} (unique to this device)",
     "internetBaglantisi": "Internet Connection",
     "kablosuzBaglanti": "Device Wi-Fi (PEMF-Gateway)",
     "kuruluDegil": "Not installed",
