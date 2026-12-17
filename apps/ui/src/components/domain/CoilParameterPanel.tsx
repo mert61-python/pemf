@@ -58,6 +58,9 @@ interface Props {
   /** KT1b (Y402): `disabled` olsa da (seans sürerken) GİRİŞLER düzenlenebilir — "Bobin Ayarlarıyla Başlat" seansında
    *  "Parametreleri Uygula" kartları okur. Kartın KENDİ Başlat / Güncelle düğmesi `disabled` ile kilitli KALIR. */
   girisAcik?: boolean;
+  /** TE-14 (f) (tezgâh 15-12): seans yüzünden kilitli kartta NEDEN + ne yapılacağı (üst ekran seansın kaynağına göre verir). Yalnız
+   *  kilit seanstan geliyorsa çizilir; bağlantı kilidinin kendi iletisi var. Durdur düğmesi hiçbir zaman kilitlenmez. */
+  kilitNedeni?: string;
   /** Y469 (istem 110 R1): kart KURULURKEN son bilinen giriş metinlerini verir (Kontrol belleği) — hasta seçimi / rota dönüşünde
    *  kart yeniden kurulsa da operatörün girdiği değerler silinmez. Yalnız başlangıç durumunda okunur; yoksa toplu satır değeri. */
   baslangicAl?: (coilId: number) => BobinPanelDegerleri | undefined;
@@ -95,6 +98,7 @@ export function CoilParameterPanel({
   fazDerece,
   onDegerler,
   girisAcik = false,
+  kilitNedeni,
   baslangicAl,
 }: Props) {
   const { t } = useTranslation();
@@ -370,6 +374,11 @@ export function CoilParameterPanel({
         />
       </View>
 
+      {/* TE-14 (f): seans kilidinin nedeni — kilitli girişin / düğmenin hemen üstünde. */}
+      {kilitNedeni && disabled && connected && !(stm32Driven && !stmConnected) ? (
+        <Text style={styles.kilitText} testID={`bobin-kilit-nedeni-${coilId}`}>{kilitNedeni}</Text>
+      ) : null}
+
       {/* Parameter inputs */}
       <View style={styles.paramGrid}>
         <ParamInput
@@ -615,6 +624,7 @@ const styles = StyleSheet.create({
 
   errorText: { color: "#ef4444", fontSize: typography.small },
   ackText: { fontSize: typography.small, fontWeight: "600", marginTop: spacing.xs },
+  kilitText: { color: colors.textMuted, fontSize: typography.small, marginBottom: spacing.xs },
   offlineBanner: {
     backgroundColor: "#1e293b",
     borderRadius: 6,

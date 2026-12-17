@@ -208,7 +208,12 @@ it("yalnız ESP slotu çalışırken (STM isteği YOK) 0 Hz → istek sırası k
   expect(cagrilar("/coil/batch")).toEqual([]);
   expect(cagrilar("/session/parametre_guncelle")).toEqual([]);
   expect(mockAlert).toHaveBeenLastCalledWith(
-    T("kontrol.ekran.bobinlerDurduruldu"), T("kontrol.ekran.bobinDurdurulduGovde", { bobinler: "8" }),
+    T("kontrol.ekran.bobinlerDurduruldu"),
+    // TE-14 (e): seçili + bağlı ama önceden durmuş 1–7 de anılır (Uygula onları başlatmadı)
+    `${T("kontrol.ekran.bobinDurdurulduGovde", { bobinler: "8" })}\n${T("kontrol.ekran.durmusBobinSeansta", {
+      bobinler: IDLER.join(", "), uygula: T("kontrol.ekran.parametreleriUygula"),
+      durdur: T("kontrol.panel.durdur"), baslat: T("kontrol.ekran.bobinAyarlariylaBaslat"),
+    })}`,
   );
 });
 

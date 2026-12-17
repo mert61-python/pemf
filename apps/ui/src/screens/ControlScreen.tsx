@@ -457,6 +457,26 @@ export function ControlScreen() {
     if (!okunan) return;
     const { p, bobinler } = okunan;
     const degeri = new Map(bobinler.map((b) => [b.coilId, b]));
+    // TE-14 (e) (tezgâh 15-12, NOTLAR 19:34): seçili + bağlı ama DURMUŞ bobin bu düğmeyle başlamaz (tasarım: yalnız çalışan bobinler) —
+    // kullanıcı B5'in döneceğini sandı. Sonuç penceresi durmuş bobini ve GERÇEK yeniden başlatma yolunu (düğme adlarıyla) söyler. Durum
+    // basıldığı ANDAKİ canlı veriden (geç gelen telemetri: render'ın güncel `snapshot`'ı) okunur.
+    const durmuslar = snapshot.coils // yukarıda en az bir çalışan bobin bulundu → dizi var
+      .filter((c) => c && !c.running && selectedCoils.has(c.id) && isCoilConnected(c))
+      .map((c) => c.id);
+    const durmusEki = durmuslar.length === 0
+      ? ""
+      : isActive
+        ? t("kontrol.ekran.durmusBobinSeansta", {
+          bobinler: durmuslar.join(", "),
+          uygula: t("kontrol.ekran.parametreleriUygula"),
+          durdur: t("kontrol.panel.durdur"),
+          baslat: uygulaKaynagi === "toplu" ? t("kontrol.ekran.topluBaslat") : t("kontrol.ekran.bobinAyarlariylaBaslat"),
+        })
+        : t("kontrol.ekran.durmusBobinSeansDisi", {
+          bobinler: durmuslar.join(", "),
+          uygula: t("kontrol.ekran.parametreleriUygula"),
+          baslat: t("kontrol.panel.baslat"),
+        });
 
     const stm = calisanlar.filter((id) => id <= STM_BOBIN_SAYISI);
     const esp = calisanlar.filter((id) => id > STM_BOBIN_SAYISI);
@@ -518,11 +538,12 @@ export function ControlScreen() {
       : "";
     // Durdurulan bobin parametre KAYDINA girmez: koşu kaydı sunucuda kapandı (BI-A3); 0 Hz'i kayıt "1 Hz" diye yazardı (BI-A5).
     const surulen = bobinler.filter((b) => !durdurulan.has(b.coilId));
+    // TE-14 (e): durmuş bobin satırı her sonuç penceresinin SONUNA (boş ekler atlanır).
+    const ekle = (govde: string) => [govde, durduEki, durmusEki].filter(Boolean).join("\n");
     if (surulen.length === 0) {
-      platformAlert(t("kontrol.ekran.bobinlerDurduruldu"), durduEki);
+      platformAlert(t("kontrol.ekran.bobinlerDurduruldu"), ekle(""));
       return;
     }
-    const ekle = (govde: string) => (durduEki ? `${govde}\n${durduEki}` : govde);
     // KT1b · Y5: girilen süre KALAN süredir — her bobin kendi süresi dolunca durur, seans en uzun (sürülen) bobinle biter.
     const kalanDk = Math.max(...surulen.map((b) => b.durationMinutes));
     // Kart + doz kaydı. ⚠️ Donanım zaten güncellendi; bu adım başarısız olursa sürüş
@@ -971,6 +992,10 @@ export function ControlScreen() {
                 disabled={isActive}
                 // KT1b (Y402): "Bobin Ayarlarıyla Başlat" seansında kart girişleri açık — Uygula onları okur (kartın Başlat'ı kilitli).
                 girisAcik={isActive && uygulaKaynagi === "bobin"}
+                // TE-14 (f): kilitli kart nedenini ve gerçek yolu (düğme adlarıyla) yazar; kaynak her çizimde seanstan okunur.
+                kilitNedeni={uygulaKaynagi === "toplu"
+                  ? t("kontrol.ekran.kartKilidiToplu", { toplu: t("kontrol.ekran.topluBaslat"), uygula: t("kontrol.ekran.parametreleriUygula") })
+                  : t("kontrol.ekran.kartKilidiBobin", { uygula: t("kontrol.ekran.parametreleriUygula") })}
               />
             ))}
           </ResponsiveGrid>
