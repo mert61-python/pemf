@@ -190,12 +190,17 @@ def kabin_kamerasi_al():
     """Seçili kabin kamerası (`null` = seçilmedi → AI Pro kamerası açılmaz) ve istenen çözünürlük (KD madde 0: sabit düzlem
     kalibrasyonunun boyutu; `null` = kalibrasyon yok → kameranın en yüksek kendi modu).
     AP-23: `bagli` (seçili kamera bugün takılı mı; None = bilinmiyor) + `guncelIndeks` — kart "şu an kamera 0" yerine "BAĞLI DEĞİL"
-    diyebilsin. Kamera AÇILMAZ (yalnız aygıt listesi)."""
+    diyebilsin. Kamera AÇILMAZ (yalnız aygıt listesi). TE-5: `odak` = son açılışın odak durumu (kip None → henüz açılmadı)."""
     from utils import kabin_kamerasi as kk
 
     istenen = kk.istenen_cozunurluk()
     secili = kk.secili_kamera()
-    return {"secili": secili, "istenenCozunurluk": list(istenen) if istenen else None, **kk.secim_baglanti(secili)}
+    return {
+        "secili": secili,
+        "istenenCozunurluk": list(istenen) if istenen else None,
+        **kk.secim_baglanti(secili),
+        "odak": kk.odak_durumu(),
+    }
 
 
 @router.post("/kabin-kamerasi")

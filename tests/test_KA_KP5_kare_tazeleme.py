@@ -61,6 +61,9 @@ class _Cv2:
             def isOpened(self):  # noqa: N802
                 return True
 
+            def getBackendName(self):  # noqa: N802
+                return "MSMF"  # ürünün arka ucu (TE-5: `set` kabulü = sabit odak → bekleme KARE_KARARLILIK_SN)
+
             def set(self, *a):
                 return True
 

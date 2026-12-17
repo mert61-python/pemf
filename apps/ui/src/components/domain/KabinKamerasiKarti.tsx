@@ -30,6 +30,14 @@ interface Baglanti {
   bagli?: boolean | null;
   guncelIndeks?: number | null;
 }
+/** TE-5: kabin kamerasının odak durumu (kamera bu açılışta en az bir kez açıldıysa; `kip` null → bilinmiyor, satır yok). */
+interface OdakDurumu {
+  kip: "sabit" | "otomatik" | null;
+  deger?: number | null;
+  neden?: "desteklenmiyor" | "net_degil" | null;
+}
+/** TE-5 (GEÇ GELEN VERİ): odak durumu kamera AÇILINCA belli olur — kamera başka bölümde tutulurken (`kilitli`) bu aralıkla yeniden okunur. */
+export const ODAK_YOKLAMA_MS = 5000;
 interface Aday {
   indeks: number;
   ad?: string | null;
@@ -48,6 +56,7 @@ export function KabinKamerasiKarti({ kilitli = false }: { kilitli?: boolean }) {
   // AP-23: seçili kamera BUGÜN takılı mı (sunucu aygıt listesinden; null = bilinmiyor / eski sunucu → eski satır) + güncel indeks.
   const [bagli, setBagli] = useState<boolean | null>(null);
   const [guncelIndeks, setGuncelIndeks] = useState<number | null>(null);
+  const [odak, setOdak] = useState<OdakDurumu | null>(null);
 
   // AP-23: GET / tarama / seçim yanıtlarının hepsi sunucunun bağlantı durumunu taşır (alan yoksa — eski sunucu — bilinmiyor).
   const baglantiyiAl = (r: Baglanti | null | undefined) => {
@@ -56,11 +65,26 @@ export function KabinKamerasiKarti({ kilitli = false }: { kilitli?: boolean }) {
   };
 
   const yukle = useCallback(async () => {
-    const r = await apiGet<({ secili: Secim | null } & Baglanti) | null>("/settings/kabin-kamerasi", null, { silent: true });
+    const r = await apiGet<({ secili: Secim | null; odak?: OdakDurumu } & Baglanti) | null>("/settings/kabin-kamerasi", null, { silent: true });
     setSecili(r?.secili ?? null);
     baglantiyiAl(r);
+    setOdak(r?.odak ?? null);
     setYuklendi(r !== null);
   }, []);
+
+  // TE-5: kamera açılınca / bırakılınca odak durumu değişir; okunamayan tur eldekini SİLMEZ
+  const odakTazele = useCallback(async () => {
+    const r = await apiGet<{ odak?: OdakDurumu } | null>("/settings/kabin-kamerasi", null, { silent: true });
+    if (r) setOdak(r.odak ?? null);
+  }, []);
+  useEffect(() => {
+    if (!kilitli) return undefined;
+    const id = setInterval(() => void odakTazele(), ODAK_YOKLAMA_MS);
+    return () => {
+      clearInterval(id);
+      void odakTazele(); // kamera bırakıldı → son durum
+    };
+  }, [kilitli, odakTazele]);
 
   useEffect(() => {
     void yukle();
@@ -93,6 +117,7 @@ export function KabinKamerasiKarti({ kilitli = false }: { kilitli?: boolean }) {
     const r = await apiPost<({ secili: Secim } & Baglanti) | null>("/settings/kabin-kamerasi", { indeks }, null);
     if (r?.secili) {
       setSecili(r.secili);
+      setOdak(null); // yeni kamera henüz açılmadı → odak bilinmiyor
       emitToast(t("ayarlar.kabinKamerasi.secildi", { indeks }), "success");
       baglantiyiAl(r); // AP-23: yeni seçimin bağlantı durumu
     }
@@ -123,6 +148,15 @@ export function KabinKamerasiKarti({ kilitli = false }: { kilitli?: boolean }) {
             {t("ayarlar.kabinKamerasi.secilmedi")}
           </Text>
         )
+      ) : null}
+      {secili && odak?.kip ? (
+        <Text style={styles.aciklama} testID="kabin-kamerasi-odak">
+          {odak.kip === "sabit"
+            ? t("ayarlar.kabinKamerasi.odakSabit", { deger: odak.deger })
+            : odak.neden === "net_degil"
+              ? t("ayarlar.kabinKamerasi.odakOtomatikNetDegil")
+              : t("ayarlar.kabinKamerasi.odakOtomatik")}
+        </Text>
       ) : null}
       <TouchableOpacity
         style={[styles.dugme, kilitli && styles.kilitli]}

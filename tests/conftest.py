@@ -334,6 +334,8 @@ def _kabin_kamerasi_bugunku():
     `_kedi_aipro_surus_bugunku` deseni (`monkeypatch` İSTENMEZ)."""
     once = os.environ.get("PEMF_KABIN_KAMERASI")
     os.environ["PEMF_KABIN_KAMERASI"] = "0"
+    # TE-5: odak durumu süreç boyu tutulur — önceki testin sahte kamerası sonrakinin beklemesini değiştirmesin
+    getattr(sys.modules.get("utils.kabin_kamerasi"), "_odak", {}).update(kip=None, deger=None, neden=None)
     try:
         yield
     finally:

@@ -111,7 +111,7 @@ def test_KRITIK_odak_GERI_OKUNMAZSA_otomatik_odaga_DONER_ve_GUNLUK(kk, caplog):
     with caplog.at_level(logging.WARNING, logger="utils.kabin_kamerasi"):
         cap, _i = kk.kamera_ac(cv)
     assert ("set", 39, 1.0) in _setler(cap) and ("set", 21, 1.0) in _setler(cap), cap.sira
-    assert "sabit odagi desteklemiyor" in caplog.text
+    assert "OTOMATIK odak (desteklenmiyor)" in caplog.text  # TE-5: yalnız durum değişince tek satır
 
 
 def test_ayar_dosyasindan_ODAK_ve_ELLE_pozlama(kk, tmp_path):

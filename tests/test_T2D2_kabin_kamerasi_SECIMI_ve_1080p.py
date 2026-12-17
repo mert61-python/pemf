@@ -199,6 +199,7 @@ def test_uc_secim_yok_null_sonra_POST_ile_hatirlanir(ayar_istemcisi):
         "istenenCozunurluk": None,
         "bagli": None,
         "guncelIndeks": None,
+        "odak": {"kip": None, "deger": None, "neden": None},  # TE-5: yalnız-ek — kamera henüz açılmadı
     }
     r = ist.post("/api/settings/kabin-kamerasi", json={"indeks": 1})
     assert r.status_code == 200 and r.json()["secili"]["indeks"] == 1

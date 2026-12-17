@@ -150,6 +150,7 @@ def kamera_sec(indeks) -> dict:
         except OSError:
             pass
         raise
+    _odak_yaz(None)  # TE-5: yeni seçim → odak durumu bilinmiyor; sabit odak yeniden denenir
     return {"indeks": i, "kaynak": "ayar", **({"kimlik": kimlik} if kimlik else {})}
 
 
@@ -190,7 +191,8 @@ def _cozunurluk_iste(cap, cv2) -> None:
 #: KA KP7 (istem 112): SABİT ODAK. ÖLÇÜLDÜ (KA1, elle odak taraması `b_odak` 0–255): 150 aydınlık 13 sahnenin 13'ünde en net (sahnenin
 #: en iyisine oran 1,00; diğerleri ≤ 0,87; 200 → 0,56; 255 → 0,37); otomatik odak P sahnelerinde 4–5 kat bulanık. Ayar sürücüde KALICI.
 SABIT_ODAK = 150
-#: Odak geri okuması bu kadar saparsa kamera sabit odağı desteklemiyor sayılır (otomatik odağa dönülür).
+#: Odak geri okuması bu kadar saparsa kamera sabit odağı desteklemiyor sayılır (otomatik odağa dönülür). MSMF'de geri okumaya BAKILMAZ
+#: (`_odak_kilidi_tuttu`).
 ODAK_GERI_OKUMA_PAYI = 5
 #: Pozlama: önceki programın bıraktığı ELLE pozlama sıfırlanır → otomatik (MSMF / DSHOW 0.75; tutmazsa 1). Sabit pozlama bu sürümde
 #: VARSAYILAN KAPALI (KA1: −4 → orta parlaklık ~102–105, karanlık eşiğinin yalnız ~17 puan üstü; loş odada AI Pro'yu kilitlerdi) —
@@ -224,10 +226,65 @@ def kamera_ayari() -> dict:
     return out
 
 
+#: TE-5: son açılışın odak durumu (süreç boyu) — durum ekranı (`odak_durumu`) ve tek tanı satırı bundan. `kip`: None (kamera bu açılışta
+#: henüz açılmadı / ayar uygulanamadı) | "sabit" | "otomatik"; `neden`: otomatikse "desteklenmiyor" | "net_degil".
+_odak: dict = {"kip": None, "deger": None, "neden": None}
+#: TE-5: otomatik odakta TEK KARE alırken kararlılık beklemesinin üst sınırı (KA1: otomatik odak 6–20 sn'de toparlanıyor; net kare gelince
+#: hemen biter). Döngüler (hazırlık / seans / canlı) beklemez — kalite dönünce zaten hemen yeniden ölçerler.
+OTOMATIK_ODAK_KARARLILIK_SN = 10.0
+
+
+def odak_durumu() -> dict:
+    """TE-5: kabin kamerasının odak durumu (kopya) — `{"kip", "deger", "neden"}`."""
+    return dict(_odak)
+
+
+def _odak_yaz(kip: str | None, deger: float | None = None, neden: str | None = None) -> None:
+    """TE-5: odak durumunu yazar; günlüğe YALNIZ değişince (15-12'de her açılışta aynı uyarı: 19 / 19 satır)."""
+    yeni = {"kip": kip, "deger": deger, "neden": neden}
+    if yeni == _odak:
+        return
+    _odak.update(yeni)
+    if kip == "otomatik":
+        logging.getLogger(__name__).warning("kabin kamerasi: OTOMATIK odak (%s) — sabit odak kullanilmiyor", neden)
+    elif kip == "sabit":
+        logging.getLogger(__name__).info("kabin kamerasi: sabit odak %s", deger)
+
+
+def _odak_kilidi_tuttu(cap, fo: int, odak: float, yazildi: bool) -> bool:
+    """TE-5: sabit odak gerçekten tuttu mu. Sürücü yazmayı reddettiyse (`set` False) HAYIR. ÖLÇÜLDÜ (OpenCV 4.11 MSMF,
+    `CvCapture_MSMF::readComplexPropery` makine kodu): `get(CAP_PROP_FOCUS)` güncel değeri okusa da ardından `GetRange` aynı değişkene
+    VARSAYILANI yazıyor → her zaman varsayılan döner (bu kamerada 0). 2.4.1 bu yüzden tutan kilidi her açılışta kendisi geri alıyordu
+    (tezgâh 15-12: "istenen 150.0, geri okunan 0.0", 19 / 19; aynı kamera DirectShow'da 150'yi uygulayıp geri okuyor — KA1). MSMF'de
+    kanıt yazmanın kabulüdür; görüntü yine de netleşmezse `KararlilikIzci` otomatiğe döndürür. Öteki arka uçlarda geri okuma geçerli."""
+    if not yazildi:
+        return False
+    try:
+        if cap.getBackendName() == "MSMF":
+            return True
+    except Exception:
+        pass  # arka uç adı okunamadı → geri okuma denetimi (ihtiyatlı taraf)
+    return abs(float(cap.get(fo)) - odak) <= ODAK_GERI_OKUMA_PAYI
+
+
+def odagi_otomatige_al(cap, cv2=None) -> bool:
+    """TE-5: sabit odak kabul edildi ama görüntü NETLEŞMEDİ (kamera yüksekliği / merceği farklı) → otomatik odak. Bu süreçte sonraki
+    açılışlar da otomatik (kamera yeniden seçilince sabit odak yeniden denenir). @return dönüldü mü (zaten sabit değilse False)."""
+    if _odak["kip"] != "sabit":
+        return False
+    try:
+        cap.set(getattr(cv2, "CAP_PROP_AUTOFOCUS", _CAP_AUTOFOCUS), 1.0)
+    except Exception:
+        logging.getLogger(__name__).warning("kabin kamerasi: otomatik odaga donulemedi", exc_info=True)
+        return False
+    _odak_yaz("otomatik", neden="net_degil")
+    return True
+
+
 def _sabit_ayar_uygula(cap, cv2) -> dict:
     """KA KP7: İLK okumadan ÖNCE (`kamera_ac`) otomatik odak KAPALI + sabit odak (`SABIT_ODAK` ya da ayar), pozlama otomatiğe (ayar
-    verilmişse elle + değer). Odak geri okuması `SABIT_ODAK ± ODAK_GERI_OKUMA_PAYI` değilse günlük + otomatik odağa dönüş (KP5
-    kararlılık beklemesi + KP2 kalite kapısı geri dönüş yoludur). Hata kamerayı DÜŞÜRMEZ. @return uygulanan durum."""
+    verilmişse elle + değer). Kilit tutmadıysa (`_odak_kilidi_tuttu`) ya da bu süreçte sabit odakta görüntü netleşmediyse otomatik odak
+    (KP5 kararlılık beklemesi + KP2 kalite kapısı geri dönüş yoludur). Hata kamerayı DÜŞÜRMEZ. @return uygulanan durum."""
     log = logging.getLogger(__name__)
     ayar = kamera_ayari()
     odak = ayar.get("odak", float(SABIT_ODAK))
@@ -237,8 +294,10 @@ def _sabit_ayar_uygula(cap, cv2) -> dict:
     ex = getattr(cv2, "CAP_PROP_EXPOSURE", _CAP_EXPOSURE)
     durum: dict = {}
     try:
-        cap.set(af, 0.0)
-        cap.set(fo, odak)
+        yazildi = _odak["neden"] != "net_degil"
+        if yazildi:
+            # `set` sürücünün kabulünü döndürür; ikisi de kabul edilmeli (AF kapalı + değer)
+            yazildi = cap.set(af, 0.0) is not False and cap.set(fo, odak) is not False
         if "pozlama" in ayar:
             cap.set(ae, ELLE_POZLAMA)
             cap.set(ex, ayar["pozlama"])
@@ -248,20 +307,17 @@ def _sabit_ayar_uygula(cap, cv2) -> dict:
             if abs(float(cap.get(ae)) - OTOMATIK_POZLAMA[0]) > 1e-3:
                 cap.set(ae, OTOMATIK_POZLAMA[1])
             durum["pozlama"] = "otomatik"
-        geri = float(cap.get(fo))
-        if abs(geri - odak) > ODAK_GERI_OKUMA_PAYI:
-            log.warning(
-                "kabin kamerasi: kamera sabit odagi desteklemiyor (istenen %s, geri okunan %s) — otomatik odaga donuldu",
-                odak,
-                geri,
-            )
+        if _odak_kilidi_tuttu(cap, fo, odak, yazildi):
+            durum["odak"] = odak
+            _odak_yaz("sabit", odak)
+        else:
             cap.set(af, 1.0)
             durum["odak"] = "otomatik"
-        else:
-            durum["odak"] = odak
+            _odak_yaz("otomatik", neden=_odak["neden"] or "desteklenmiyor")
     except Exception:
         log.warning("kabin kamerasi: sabit odak / pozlama uygulanamadi", exc_info=True)
         durum["hata"] = True
+        _odak_yaz(None)
     return durum
 
 
@@ -362,9 +418,12 @@ KARARLILIK_ORANI = 0.03
 
 class KararlilikIzci:
     """KA KP5: açılıştan sonra kareler kararlı mı (`kare(bgr)` → True = ölçüme hazır). Ölçülemeyen (dar / boş) kare beklemez; süre dolunca
-    beklenmez (son `kalite` bilgisiyle — çağıran KP2 iletisini verir)."""
+    beklenmez (son `kalite` bilgisiyle — çağıran KP2 iletisini verir). TE-5: `cap` verilirse süre BULANIK dolduğunda sabit odak bırakılır
+    (`odagi_otomatige_al`; `odak_dondu`)."""
 
-    def __init__(self, sure: float | None = None):
+    def __init__(self, sure: float | None = None, cap=None):
+        self.cap = cap
+        self.odak_dondu = False
         self.bas = time.monotonic()
         self.sure = KARE_KARARLILIK_SN if sure is None else float(sure)
         self.parlak: list = []
@@ -389,6 +448,8 @@ class KararlilikIzci:
         )
         if kararli or time.monotonic() - self.bas >= self.sure:
             self.tamam = True
+            if not kararli and self.kalite == "bulanik" and self.cap is not None:
+                self.odak_dondu = odagi_otomatige_al(self.cap)
         return self.tamam
 
 
@@ -422,7 +483,9 @@ def _kare_al(cv2=None, adet: int = 1) -> dict | None:
             return None
         # KA KP5: önce kararlılık (parlaklık oturdu + kalite geçti ya da süre doldu), sonra istenen `adet` kare. Kare vermeyen kamera
         # ardışık `KARE_ISINMA + adet` hatalı okumada bırakılır (None).
-        izci, kareler, hata = KararlilikIzci(), [], 0
+        # TE-5: otomatik odakta bekleme üst sınırı uzun (odak arıyor); sabit odak bulanık çıkıp otomatiğe dönüldüyse yeniden beklenir.
+        otomatik = odak_durumu()["kip"] == "otomatik"
+        izci, kareler, hata = KararlilikIzci(OTOMATIK_ODAK_KARARLILIK_SN if otomatik else None, cap), [], 0
         while len(kareler) < adet and hata < KARE_ISINMA + adet:
             ok, k = cap.read()
             if not ok or k is None:
@@ -430,6 +493,9 @@ def _kare_al(cv2=None, adet: int = 1) -> dict | None:
                 continue
             hata = 0
             if izci.tamam or izci.kare(k):
+                if izci.odak_dondu:
+                    izci = KararlilikIzci(OTOMATIK_ODAK_KARARLILIK_SN)
+                    continue
                 kareler.append(k)
         if not kareler:
             return None
@@ -478,6 +544,9 @@ def canli_acik() -> bool:
 
 
 def _canli_okuyucu(d: dict, cap) -> None:
+    izci = KararlilikIzci(
+        cap=cap
+    )  # TE-5: canlıda yalnız "sabit odakta bulanık → otomatik odak" yedeği; kareler bekletilmez
     try:
         while not d["dur"].is_set():
             if time.monotonic() - d["son_erisim"] > CANLI_ZAMAN_ASIMI_SN:
@@ -487,6 +556,7 @@ def _canli_okuyucu(d: dict, cap) -> None:
             if ok and k is not None:
                 with _canli_kilit:
                     d["kare"], d["zaman"] = k, time.monotonic()
+                izci.kare(k)
             time.sleep(0.03)
     except Exception:
         logging.getLogger(__name__).warning("kabin kamerasi: canli okuyucu durdu", exc_info=True)

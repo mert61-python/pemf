@@ -225,6 +225,9 @@ def test_KRITIK_kare_al_SECILI_kameradan_1080p_ve_HER_durumda_birakir(veri, monk
     kk, _ = veri
     # KA KP5: sabit ısınma yerine kararlılık beklemesi (`KararlilikIzci`, test_KA_KP5) — burada süre 0: ilk kare alınır
     monkeypatch.setattr(kk, "KARE_KARARLILIK_SN", 0.0)
+    monkeypatch.setattr(
+        kk, "OTOMATIK_ODAK_KARARLILIK_SN", 0.0
+    )  # TE-5: sahte kamera odağı geri okutmuyor → otomatik odak süresi
     cv = _SahteCv2()
     with pytest.raises(kk.KameraSecilmedi):
         kk.kare_al(cv)

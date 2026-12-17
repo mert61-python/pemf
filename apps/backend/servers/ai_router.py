@@ -2109,7 +2109,8 @@ def _ai_hazirlik_loop():
     # KA KP4: ardışık okuma hatası (kopuk kamera iletisi + yeniden açma; hazırlıkta STOP yok — sürüş yok)
     _okuma_hatasi = 0
     _acma = {"son": 0.0}
-    _izci = kabin_kamerasi.KararlilikIzci()  # KA KP5: açılış kararlılığı (ısınmasız ilk kare lokalize edilmez)
+    # KA KP5: açılış kararlılığı (ısınmasız ilk kare lokalize edilmez); TE-5: sabit odakta bulanık kalırsa otomatik odak
+    _izci = kabin_kamerasi.KararlilikIzci(cap=cap)
     try:
         while _ai_hazirlik_active:
             if _ai_hazirlik_started_at and (time.monotonic() - _ai_hazirlik_started_at) >= _AI_HAZIRLIK_TAVAN_S:
@@ -2364,7 +2365,7 @@ def _kamera_yeniden_ac(cap, acma: dict):
 def _yeniden_ac_izle(cap, acma: dict, izci):
     """KA KP4 + KP5: kopuk kamerayı yeniden aç; yeni kamera açıldıysa kararlılık izcisi de baştan (ısınmasız ilk kare ölçülmez)."""
     yeni = _kamera_yeniden_ac(cap, acma)
-    return yeni, (izci if yeni is cap else kabin_kamerasi.KararlilikIzci())
+    return yeni, (izci if yeni is cap else kabin_kamerasi.KararlilikIzci(cap=yeni))
 
 
 def _kalite_dondu_mu(frame) -> bool:
@@ -2451,7 +2452,7 @@ def _ai_pro_loop(dongu_muhru=None):
     _lost_streak = 0  # ardisik hedef-kaybi sayaci (bkz. _AI_LOST_STOP_STREAK)
     _okuma_hatasi = 0  # GB-B1 (GI3): ardışık kamera okuma hatası (False ya da istisna) sayacı
     _acma = {"son": 0.0}  # KA KP4: kopuk kamerayı yeniden açma kısıtı (döngüye yerel)
-    _izci = kabin_kamerasi.KararlilikIzci()  # KA KP5: açılış kararlılığı
+    _izci = kabin_kamerasi.KararlilikIzci(cap=cap)  # KA KP5: açılış kararlılığı (TE-5: odak yedeği)
     # C2-1.1: döngü KENDİ süre sayacıyla bittiyse kapanış "Tamamlandı" yazar (kesinti DEĞİL; süre bekçisiyle aynı sebep).
     _sure_doldu = False
     # Y300 (ODD B-1): sabit numune toleransı — kedi hattında `_sabit_numune` False, aşağıdaki değişkenler KULLANILMAZ.
