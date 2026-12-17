@@ -17,6 +17,7 @@
  */
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import i18n from "i18next";
 import {
   updateServiceConfig,
   serviceConfig,
@@ -24,6 +25,7 @@ import {
   getStoredDeviceId,
   setStoredApiToken,
   setStoredEslestirmeSirri,
+  anahtariCihazaBagla,
 } from "@/services/config";
 import { getRemoteUrlForDevice } from "@/services/deviceRegistry";
 import { ipv4Oktetleri, isPrivateHost } from "@/services/apiClient";
@@ -89,6 +91,19 @@ async function provisionToken(base: string): Promise<void> {
 /** TEMASSIZ UZAKTAN PAIRING: 6-haneli eşleştirme kodunu cihaz api_token'ıyla takas eder (hiç
  *  LAN'a girmemiş telefon kod-yolu için — kodun kendisi kimlik; backend tünelden kabul eder,
  *  kaba-kuvvete karşı throttle'lı). Başarılıysa token saklanır → uzaktan HTTP + WS auth geçer. */
+/** S-242.4: eşleşmede cihaz ekranının "Eşleşmiş cihazlar" listesinde görünecek ad — Android'de üretici + model (yeni bağımlılık YOK:
+ *  `Platform.constants` Brand / Model), web'de "Tarayıcı", yoksa "Telefon" (istemci dilinde; cihazda VERİ olarak saklanır). Eskiden ad
+ *  gönderilmiyordu → kayıtta iki telefon da `okhttp/4.12.0` (User-Agent) adıyla ayırt edilemiyordu (11-12 / 15-12). */
+export function cihazAdi(): string {
+  if (Platform.OS === "web") return i18n.t("ayarlar.eslesmisCihazlar.varsayilanAdTarayici");
+  const c = (Platform as unknown as { constants?: { Brand?: unknown; Model?: unknown } }).constants ?? {};
+  const ad = [c.Brand, c.Model]
+    .filter((x): x is string => typeof x === "string" && !!x.trim())
+    .map((x) => x.trim())
+    .join(" ");
+  return (ad || i18n.t("ayarlar.eslesmisCihazlar.varsayilanAd")).slice(0, 64);
+}
+
 export async function exchangeCodeForToken(base: string, code: string): Promise<boolean> {
   try {
     const ctrl = new AbortController();
@@ -97,7 +112,7 @@ export async function exchangeCodeForToken(base: string, code: string): Promise<
     const res = await korunanFetch(`${toBase(base)}/api/auth/exchange`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code }),
+      body: JSON.stringify({ code, ad: cihazAdi() }),
       signal: ctrl.signal,
     });
     clearTimeout(t);
@@ -105,6 +120,8 @@ export async function exchangeCodeForToken(base: string, code: string): Promise<
     const d = await res.json();
     if (d?.token) {
       await setStoredApiToken(String(d.token));
+      // S-242.3 / TE-2: anahtar onu VEREN cihaza bağlanır (yeni backend `deviceId` döndürür; eskisi döndürmez → tek yuva davranışı)
+      if (typeof d.deviceId === "string" && d.deviceId) await anahtariCihazaBagla(d.deviceId, String(d.token));
       // LE1 f: uzaktan kimlikle çözümleme sırrı (yeni backend verir; eskisi vermez → kimlik yolu kodla eşleştirmeye düşer)
       if (typeof d.eslestirmeSirri === "string" && d.eslestirmeSirri) await setStoredEslestirmeSirri(d.eslestirmeSirri);
       return true;

@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { MonitorSmartphone } from "lucide-react-native";
 import { Card } from "@/components/ui/Card";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
@@ -20,6 +21,25 @@ export interface EslesmisCihaz {
   kimlik: string;
   ad: string;
   tarih: string;
+  /** S-242.4 · TE-13: bu eşleşmenin anahtarıyla son geçerli istek ("" = bu açılıştan beri görülmedi; eski backend alanı göndermez). */
+  sonGorulme?: string;
+}
+
+/** S-242.4 · TE-13: liste ekran açıkken kendiliğinden tazelenir — yeni eşleşme (telefonda kod girildi) çıkıp girmeden görünür (15-12
+ *  LattePanda: ikinci satır ancak Ayarlar'dan çıkıp girince gelmişti). Yalnız cihazın kendi ekranı (loopback) — ucuz. */
+export const LISTE_YENILEME_MS = 5000;
+const UA_TARAYICI = /^Mozilla\//;
+const UA_UYGULAMA = /^[A-Za-z][\w.-]*\/\d/;
+const kisaTarih = (iso: string) => (iso.length >= 16 ? `${iso.slice(8, 10)}-${iso.slice(5, 7)} ${iso.slice(11, 16)}` : iso);
+
+/** S-242.4: eski kayıtların adı istemcinin User-Agent'ıydı (`okhttp/4.12.0`, `Mozilla/5.0 …`) — iki telefon ayırt edilemiyordu. Böyle bir
+ *  ad listede "Telefon (<eşleşme tarihi>)" / "Tarayıcı (<eşleşme tarihi>)" görünür; kayıt DEĞİŞMEZ (VERİ). */
+export function gorunenAd(c: EslesmisCihaz, t: TFunction): string {
+  const ad = (c.ad || "").trim();
+  if (!ad) return t("ayarlar.eslesmisCihazlar.adsiz");
+  if (UA_TARAYICI.test(ad)) return t("ayarlar.eslesmisCihazlar.tarayiciTarihli", { tarih: kisaTarih(c.tarih) });
+  if (UA_UYGULAMA.test(ad)) return t("ayarlar.eslesmisCihazlar.telefonTarihli", { tarih: kisaTarih(c.tarih) });
+  return ad;
 }
 
 /** `onKodYenilendi`: S-LE.3 — yeni eşleştirme kodu (Ayarlar ekrandaki kodu günceller). */
@@ -42,6 +62,8 @@ export function EslesmisCihazlarKarti({ onKodYenilendi }: { onKodYenilendi?: (ko
 
   useEffect(() => {
     void yukle();
+    const zamanlayici = setInterval(() => void yukle(), LISTE_YENILEME_MS); // S-242.4 · TE-13: geç gelen eşleşme de görünür
+    return () => clearInterval(zamanlayici);
   }, [yukle]);
 
   const kaldir = async (c: EslesmisCihaz) => {
@@ -91,15 +113,22 @@ export function EslesmisCihazlarKarti({ onKodYenilendi }: { onKodYenilendi?: (ko
         (cihazlar ?? []).map((c) => (
           <View key={c.kimlik} style={styles.satir} testID={`eslesmis-${c.kimlik}`}>
             <View style={styles.satirMetin}>
-              <Text style={styles.ad} numberOfLines={1}>{c.ad || t("ayarlar.eslesmisCihazlar.adsiz")}</Text>
+              <Text style={styles.ad} numberOfLines={1}>{gorunenAd(c, t)}</Text>
               <Text style={styles.tarih}>{t("ayarlar.eslesmisCihazlar.tarih", { tarih: c.tarih.replace("T", " ") })}</Text>
+              {c.sonGorulme !== undefined ? (
+                <Text style={styles.tarih} testID={`eslesmis-gorulme-${c.kimlik}`}>
+                  {c.sonGorulme
+                    ? t("ayarlar.eslesmisCihazlar.sonGorulme", { tarih: c.sonGorulme.replace("T", " ") })
+                    : t("ayarlar.eslesmisCihazlar.sonGorulmeYok")}
+                </Text>
+              ) : null}
             </View>
             <TouchableOpacity
               style={styles.kaldir}
               onPress={() => void kaldir(c)}
               disabled={mesgul === c.kimlik}
               accessibilityRole="button"
-              accessibilityLabel={t("ayarlar.eslesmisCihazlar.kaldirEtiketi", { ad: c.ad || t("ayarlar.eslesmisCihazlar.adsiz") })}
+              accessibilityLabel={t("ayarlar.eslesmisCihazlar.kaldirEtiketi", { ad: gorunenAd(c, t) })}
               testID={`eslesmis-kaldir-${c.kimlik}`}
             >
               <Text style={styles.kaldirMetni}>{t("ayarlar.eslesmisCihazlar.kaldir")}</Text>

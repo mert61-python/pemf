@@ -38,8 +38,11 @@ KAYIT_ADI = "eslesmis_cihazlar.json"
 #: Kayıt üst sınırı — kod sızdıysa bile sınırsız kayıt (disk / önbellek büyümesi) olmasın. Dolunca yeni eşleştirme reddedilir; cihaz
 #: ekranından eski eşleştirme kaldırılır.
 AZAMI_CIHAZ = 50
-_AD_AZAMI = 60
+#: S-242.4: cihaz adı üst sınırı (istemcinin verdiği ad — `auth_router` 64'ü aşanı / denetim karakterlisini SAKLAMAZ).
+_AD_AZAMI = 64
 _YENIDEN_DENE_SN = 30.0
+#: S-242.4 · TE-13: "son görülme" bellekte (istek yolunda disk G/Ç'si YOK); diske liste okunurken en çok bu aralıkta bir yazılır.
+_SON_GORULME_YAZ_SN = 600.0
 
 _kilit = threading.RLock()
 #: Yalnız testler (conftest / kapı) geçici yola çevirir; üretimde None = veri kökü.
@@ -48,6 +51,9 @@ _onbellek: list | None = None
 _genel_yenilendi: str = ""
 _cozumleme_sirri: str = ""
 _okuma_hatasi_zamani = 0.0
+#: S-242.4 · TE-13: kimlik → son geçerli istek zamanı (yalnız bellek; `listele` aralıklı diske yazar).
+_son_gorulme: dict[str, str] = {}
+_son_gorulme_yazildi = 0.0
 
 
 class KayitDolu(Exception):
@@ -167,11 +173,14 @@ def anahtar_gecerli(anahtar) -> bool:
     if not anahtar or not isinstance(anahtar, str):
         return False
     oz = _ozet(anahtar)
-    gecerli = False
+    kimlik = ""
     for c in _liste():
         # Hepsiyle karşılaştır (erken çıkış yok) — süre, kaçıncı kayıt olduğunu sızdırmasın.
-        gecerli = secrets.compare_digest(c["ozet"], oz) or gecerli
-    return gecerli
+        if secrets.compare_digest(c["ozet"], oz):
+            kimlik = c["kimlik"]
+    if kimlik:
+        _son_gorulme[kimlik] = _simdi()  # S-242.4 · TE-13: yalnız bellek (disk G/Ç'si YOK)
+    return bool(kimlik)
 
 
 def eslestir(ad: str = "") -> tuple[str, dict]:
@@ -184,16 +193,40 @@ def eslestir(ad: str = "") -> tuple[str, dict]:
             raise KayitDolu()
         liste.append(kayit)
         _yaz(liste, _genel_yenilendi)
+    # S-242.3 (e): başarılı eşleşme günlükte (sahada "telefon ulaştı mı" sorusu kanıtsız kalıyordu). Anahtar / özet / kod YAZILMAZ;
+    # ad `_ad_temizle`den geçti (satır sonu / denetim karakteri yok — günlük satırı bölünemez).
+    logger.info("Eşleştirildi: %s %s", kayit["kimlik"][:8], kayit["ad"] or "-")
     return anahtar, _disa(kayit)
 
 
 def _disa(c: dict) -> dict:
-    return {"kimlik": c["kimlik"], "ad": c.get("ad") or "", "tarih": c.get("tarih") or ""}
+    return {
+        "kimlik": c["kimlik"],
+        "ad": c.get("ad") or "",
+        "tarih": c.get("tarih") or "",
+        # S-242.4 · TE-13: bu anahtarla son geçerli istek (bellek > disk); hiç görülmediyse "" — telefonun anahtarı başka cihazınkiyle
+        # ezildiyse kayıt "eşleşmiş" görünüp hiç görülmüyordu (15-12 LattePanda); liste bunu ayırt eder.
+        "sonGorulme": _son_gorulme.get(c["kimlik"]) or c.get("son_gorulme") or "",
+    }
 
 
 def listele() -> list:
-    """Cihaz ekranındaki "Eşleşmiş cihazlar" listesi — özet / anahtar DÖNMEZ."""
-    return [_disa(c) for c in _liste(yazmak_icin=True)]
+    """Cihaz ekranındaki "Eşleşmiş cihazlar" listesi — özet / anahtar DÖNMEZ. Bellekteki son görülme zamanları en çok
+    `_SON_GORULME_YAZ_SN`'de bir diske işlenir (yeniden başlatmada kaybolmasın; istek yolunda yazım yok)."""
+    global _son_gorulme_yazildi
+    with _kilit:
+        liste = _liste(yazmak_icin=True)
+        degisen = [
+            c for c in liste if _son_gorulme.get(c["kimlik"]) and _son_gorulme[c["kimlik"]] != c.get("son_gorulme")
+        ]
+        if degisen and time.monotonic() - _son_gorulme_yazildi >= _SON_GORULME_YAZ_SN:
+            yeni = [
+                {**c, "son_gorulme": _son_gorulme[c["kimlik"]]} if _son_gorulme.get(c["kimlik"]) else c for c in liste
+            ]
+            _yaz(yeni, _genel_yenilendi)
+            _son_gorulme_yazildi = time.monotonic()
+            liste = yeni
+        return [_disa(c) for c in liste]
 
 
 def kaldir(kimlik: str) -> bool:
@@ -210,6 +243,7 @@ def kaldir(kimlik: str) -> bool:
             return False
         _cozumleme_sirri = secrets.token_urlsafe(32)
         _yaz(kalan, _genel_yenilendi)
+        _son_gorulme.pop(str(kimlik or ""), None)
     logger.info("Eşleştirme kaldırıldı: %s", kimlik)
     return True
 
@@ -276,9 +310,11 @@ def genel_anahtari_bir_kez_yenile() -> str:
 
 def _sifirla_test_icin() -> None:
     """Yalnız testler: bellek önbelleğini boşalt (disk aynen)."""
-    global _onbellek, _genel_yenilendi, _okuma_hatasi_zamani, _cozumleme_sirri
+    global _onbellek, _genel_yenilendi, _okuma_hatasi_zamani, _cozumleme_sirri, _son_gorulme_yazildi
     with _kilit:
         _onbellek = None
         _genel_yenilendi = ""
         _cozumleme_sirri = ""
         _okuma_hatasi_zamani = 0.0
+        _son_gorulme.clear()
+        _son_gorulme_yazildi = 0.0

@@ -77,7 +77,13 @@
     "koduYenilendi": "Yeni eşleştirme kodu: {{kod}}",
     "koduYenilenemedi": "Kod yenilenemedi — cihazı yeniden başlatıp tekrar deneyin; eski kod geçerli kaldı.",
     "listeAlinamadi": "Eşleşmiş cihazlar listesi alınamadı — Ayarlar'ı kapatıp yeniden açın.",
-    "tarih": "Eşleştirildi: {{tarih}}"
+    "sonGorulme": "Son görülme: {{tarih}}",
+    "sonGorulmeYok": "Son görülme: bu açılıştan beri görülmedi",
+    "tarayiciTarihli": "Tarayıcı ({{tarih}})",
+    "tarih": "Eşleştirildi: {{tarih}}",
+    "telefonTarihli": "Telefon ({{tarih}})",
+    "varsayilanAd": "Telefon",
+    "varsayilanAdTarayici": "Tarayıcı"
   },
   "eslestirme": {
     "baglan": "Cihaza Bağlan",

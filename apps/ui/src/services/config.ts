@@ -20,6 +20,52 @@ export async function setStoredDeviceId(id: string): Promise<void> {
   } catch {
     /* ignore */
   }
+  // S-242.3 / TE-2: bağlanılan cihaz doğrulandı → halkada O cihazın anahtarı varsa o kullanılır.
+  await cihazinAnahtariniSec(id);
+}
+
+// S-242.3 / TE-2 (kök, tezgâh 15-12): ANAHTAR HALKASI — cihaz kimliği → o cihazın eşleştirme anahtarı. Eskiden TEK yuva vardı: telefon B
+// cihazıyla eşleşince A'nın anahtarı eziliyor, A'ya dönünce her istek 401 "eşleştirilmemiş" alıyordu (09-12 LattePanda eşleşmesi → 11-12
+// PC 401 → 12:01 PC eşleşmesi → 15-12 LattePanda 401; ne paket güncellemesi ne backend anahtarı geçersiz kılmıştı). Anahtar onu VEREN
+// cihazın kimliğine bağlanır (takas yanıtının `deviceId`si); bağlanılan cihaz doğrulanınca (`setStoredDeviceId`) o cihazın anahtarı
+// seçilir. Cihaz halkada yoksa (eski eşleşme / eski backend) davranış ESKİSİ gibi (tek yuva). Hangi cihaza bağlanıldığını DEĞİŞTİRMEZ —
+// yalnız doğrulanmış cihaza onun anahtarını verir (yanlış-cihaz koruması AYNEN).
+const ANAHTAR_HALKASI_KEY = "pemf_anahtar_halkasi"; // SecureStore ('@' yasak); web'de AsyncStorage "@" önekiyle
+const HALKA_AZAMI = 16;
+async function _halkaOku(): Promise<Record<string, string>> {
+  try {
+    const ham =
+      Platform.OS === "web"
+        ? await AsyncStorage.getItem("@" + ANAHTAR_HALKASI_KEY)
+        : await SecureStore.getItemAsync(ANAHTAR_HALKASI_KEY);
+    const h = ham ? JSON.parse(ham) : {};
+    return h && typeof h === "object" && !Array.isArray(h) ? (h as Record<string, string>) : {};
+  } catch {
+    return {}; // bozuk / okunamayan halka → tek yuva davranışı
+  }
+}
+/** Takasla alınan anahtarı VEREN cihaza bağla (en yeni sonda; en eski girdiler `HALKA_AZAMI`yı aşınca düşer). */
+export async function anahtariCihazaBagla(deviceId: string, token: string): Promise<void> {
+  if (!deviceId || !token) return;
+  try {
+    const h = await _halkaOku();
+    delete h[deviceId];
+    h[deviceId] = token;
+    const girdiler = Object.entries(h).slice(-HALKA_AZAMI);
+    const ham = JSON.stringify(Object.fromEntries(girdiler));
+    if (Platform.OS === "web") await AsyncStorage.setItem("@" + ANAHTAR_HALKASI_KEY, ham);
+    else await SecureStore.setItemAsync(ANAHTAR_HALKASI_KEY, ham);
+  } catch {
+    /* saklanamazsa tek yuva davranışı (bugünkü) */
+  }
+}
+/** Doğrulanmış cihazın halkadaki anahtarı geçerli anahtardan farklıysa onu seç. Dönüş: anahtar değişti mi. */
+export async function cihazinAnahtariniSec(deviceId: string): Promise<boolean> {
+  if (!deviceId) return false;
+  const anahtar = (await _halkaOku())[deviceId];
+  if (typeof anahtar !== "string" || !anahtar || anahtar === serviceConfig.apiToken) return false;
+  await setStoredApiToken(anahtar);
+  return true;
 }
 /** LE1 f (istem 68 · canlı denetim S1): kodla eşleştirmede cihazın verdiği EŞLEŞTİRME SIRRI — uzaktan KİMLİKLE çözümlemede
  *  (`resolve_device(p_device_id, p_sir)`) gösterilir. Cihazın bulut sırrı DEĞİLDİR. Okunamazsa / yoksa null (kimlik yolu kodla

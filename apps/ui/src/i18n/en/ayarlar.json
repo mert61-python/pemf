@@ -77,7 +77,13 @@
     "koduYenilendi": "New pairing code: {{kod}}",
     "koduYenilenemedi": "The code could not be renewed — restart the device and try again; the old code is still valid.",
     "listeAlinamadi": "The paired device list could not be loaded — close Settings and open it again.",
-    "tarih": "Paired: {{tarih}}"
+    "sonGorulme": "Last seen: {{tarih}}",
+    "sonGorulmeYok": "Last seen: not since this start",
+    "tarayiciTarihli": "Browser ({{tarih}})",
+    "tarih": "Paired: {{tarih}}",
+    "telefonTarihli": "Phone ({{tarih}})",
+    "varsayilanAd": "Phone",
+    "varsayilanAdTarayici": "Browser"
   },
   "eslestirme": {
     "baglan": "Connect to Device",

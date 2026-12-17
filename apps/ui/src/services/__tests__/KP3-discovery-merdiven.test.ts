@@ -67,7 +67,7 @@ jest.mock("@/services/deviceRegistry", () => ({ getRemoteUrlForDevice: jest.fn(a
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
-import { checkHealth, discoverBackend, exchangeCodeForToken, kimlikYoluErisimi } from "@/services/discovery";
+import { checkHealth, cihazAdi, discoverBackend, exchangeCodeForToken, kimlikYoluErisimi } from "@/services/discovery";
 import { getStoredDeviceId, serviceConfig, setStoredApiToken, setStoredDeviceId, updateServiceConfig } from "@/services/config";
 
 type Kayit = { url: string; init: { method?: string; body?: string; headers?: Record<string, string>; signal?: AbortSignal } };
@@ -122,7 +122,8 @@ describe("kod takası (exchangeCodeForToken)", () => {
     tablo[UC] = [200, { token: "T-1" }];
     await expect(exchangeCodeForToken("192.168.1.40", "AB12CD")).resolves.toBe(true);
     expect(serviceConfig.apiToken).toBe("T-1");
-    expect(JSON.parse(istekler[0].init.body!)).toEqual({ code: "AB12CD" });
+    // S-242.4 (istem 120 R1): gövde cihaz ADINI da taşır (cihaz ekranındaki "Eşleşmiş cihazlar" listesi ayırt etsin)
+    expect(JSON.parse(istekler[0].init.body!)).toEqual({ code: "AB12CD", ad: cihazAdi() });
     expect(istekler[0].init.method).toBe("POST");
     tablo[UC] = [200, {}];
     await expect(exchangeCodeForToken("192.168.1.40", "AB12CD")).resolves.toBe(false);

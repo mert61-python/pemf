@@ -338,7 +338,7 @@ async def _exchange_code_for_token(request: Request):
     # (E2-4.1 · Ö.4-Y8). `ad`: istemcinin verdiği cihaz adı; eski istemci göndermez → tarayıcı / uygulama kimliği (yalnız liste için).
     from servers import eslesme
 
-    ad = str((body or {}).get("ad") or "").strip() or str(request.headers.get("user-agent") or "")
+    ad = _istemci_cihaz_adi((body or {}).get("ad")) or str(request.headers.get("user-agent") or "")
     try:
         anahtar, kayit = await asyncio.to_thread(eslesme.eslestir, ad)
         sir = await asyncio.to_thread(
@@ -355,7 +355,29 @@ async def _exchange_code_for_token(request: Request):
         return Response(
             status_code=500, content=_json_govde(ceviri.t("oturum.hata.tokenAlinamadi")), media_type="application/json"
         )
-    return {"token": anahtar, "cihaz": kayit, "eslestirmeSirri": sir}
+    # S-242.3 / TE-2 (kök 15-12): telefon anahtarı CİHAZINA bağlayarak saklar (anahtar halkası) — tek yuvada başka cihazla eşleşmek
+    # öncekinin anahtarını eziyordu (09-12 LattePanda → 11-12 PC 401 → 15-12 LattePanda 401). Kimlik yalnız DOĞRU kodla gelen yanıtta:
+    # kodu çözen telefon onu zaten bilir (LAN `/api/health` · uzak kayıt çözümlemesi).
+    try:
+        from utils.path_utils import get_unique_device_id
+
+        cihaz_kimligi = str(get_unique_device_id() or "")
+    except Exception:
+        cihaz_kimligi = ""
+    return {"token": anahtar, "cihaz": kayit, "eslestirmeSirri": sir, "deviceId": cihaz_kimligi}
+
+
+def _istemci_cihaz_adi(ad) -> str:
+    """S-242.4: istemcinin verdiği cihaz adı YALNIZ geçerliyse (metin, kırpılmış 1–64 karakter, denetim / biçim karakteri YOK) — değilse ""
+    (çağıran eski davranışa, tarayıcı / uygulama kimliğine düşer; eşleşme adı yüzünden REDDEDİLMEZ)."""
+    import unicodedata
+
+    if not isinstance(ad, str):
+        return ""
+    ad = ad.strip()
+    if not ad or len(ad) > 64 or any(unicodedata.category(ch) in ("Cc", "Cf") for ch in ad):
+        return ""
+    return ad
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════
