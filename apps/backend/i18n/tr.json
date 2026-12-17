@@ -371,6 +371,7 @@
     },
     "pemf": {
       "canliUyari": {
+        "dogrulananSayi": "Doğrulanan kuyu: {{n}}.",
         "eccFailed": "Plaka ızgarası ince hizalanamadı — kabin ışığını ve plakanın düz durduğunu kontrol edin; kuyuları örten bir şey olmasın.",
         "fewCandidates": "Kuyu ızgarası doğrulanamadı — kuyular kamerada tanınmadı. Önce kuyuların açıkta (sensör ya da kablo örtmüyor), plakanın düz ve kabin ışığının açık olduğunu kontrol edin; bunlar yerindeyse bu kabinde kuyu tanıma şu an yetersiz (yeniden eğitim bekleniyor) — durumu teknik desteğe bildirin.",
         "guvenilirDegil": "Tümör tespiti güvenilir değil — fantomu kabinin ortasına düz yerleştirin ve kabin ışığını kontrol edin.",
@@ -396,7 +397,8 @@
         "korBolgeOnSerit": "Kamera ön profil çıkıntısından ilk ~{{cm}} cm'yi görmüyor.",
         "korBolgeSag": "Numune sağ camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi sola, halkanın içine kaydırın.",
         "korBolgeSol": "Numune sol camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi sağa, halkanın içine kaydırın.",
-        "kuyuAraligiSapti": "Kuyu aralığı beklenenden farklı ölçüldü (%{{sapma}}) — plaka eğik ya da numune tabanı ayarı yanlış olabilir. Plakayı cam tabana düz koyun; altlık kullanıyorsanız Kabin kalibrasyonu › Numune ayarları'ndan yüksekliği girin."
+        "kuyuAraligiSapti": "Kuyu aralığı beklenenden farklı ölçüldü (%{{sapma}}) — plaka eğik ya da numune tabanı ayarı yanlış olabilir. Plakayı cam tabana düz koyun; altlık kullanıyorsanız Kabin kalibrasyonu › Numune ayarları'ndan yüksekliği girin.",
+        "kuyuAraligiSaptiOlcusuz": "Kuyu aralığı beklenenden farklı ölçüldü — plaka eğik ya da numune tabanı ayarı yanlış olabilir. Plakayı cam tabana düz koyun; altlık kullanıyorsanız Kabin kalibrasyonu › Numune ayarları'ndan yüksekliği girin."
       }
     },
     "pro": {
@@ -461,6 +463,7 @@
           "dozTavanUstu": "Bu konumda en çok {{tavan}} mT verilebilir (bobinler %50) — sürülmedi. Dozu {{tavan}} mT ya da altına indirin ya da numuneyi kabin ortasına yaklaştırın.",
           "eslemeDogrulanmadi": "Bobin eşlemesi doğrulanmamış — sürülmedi. Tezgâhta bobin–alan eşlemesini MLX ile doğrulayın.",
           "hedefKabinDisi": "Hedef cam içi kabin kutusunun dışında — sürülmedi. Numuneyi kabinin ortasına doğru kaydırıp konumu yeniden bulun.",
+          "izgaraOturmadi": "Plaka ızgarası bu karede oturmadı ({{olcum}}) — seçilen kuyu ({{hedef}}) doğrulanamadı, sürülmedi. Kuyuyu yeniden seçmeniz gerekmez: plakayı kabinin ortasına düz yerleştirin; ışığı ve kapağı kontrol edin.",
           "kabinKimligiFarkli": "Kabin kalibrasyonu başka bir kabine (karta) ait olabilir — sürülmedi. Bobin / kart değiştiyse yeniden kalibre edin; aynı kabinse Kabin kalibrasyonu kartında uyarıyı onaylayın.",
           "kalibrasyonBozuk": "Alan kalibrasyonu okunamadı ya da bozuk — sürülmedi. Kalibrasyonu yapılmış bilgisayardan 'Kabin kalibrasyonu › Dışa aktar' ile yeniden alıp burada 'İçe aktar' ile yükleyin.",
           "kalibrasyonEski": "Alan kalibrasyonu eski sürümde — sürülmedi. Tezgâh ölçümünü bu sürümle yineleyin.",
@@ -477,9 +480,16 @@
           "surusKipiKarma": "Sürüş kipi karışık (bobinlerin bir kısmı tek, bir kısmı çift yönlü) — ODAK yalnız hepsi çift ya da hepsi tek yönlüyle plan yapar, sürülmedi. Kontrol sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' ya da 'Hepsi Unipolar' seçip yeniden hesaplayın.",
           "tekYonluEgriBozuk": "Kalibrasyondaki tek yönlü duty eğrisi geçersiz (biçim ya da ölçek) — sürülmedi. Kontrol sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi doğru içeren kalibrasyonu yeniden içe aktarın.",
           "tekYonluEgriYok": "Tek yönlü sürüş kipi için kalibrasyonda tek yönlü duty eğrisi yok — sürülmedi. Kontrol sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi içeren kalibrasyonu 'Kabin kalibrasyonu › İçe aktar' ile yükleyin."
+        },
+        "izgaraOlcum": {
+          "az": "yalnız {{eslesen}} kuyu doğrulandı, en az {{en_az}} gerekli",
+          "ecc": "ince hizalama başarısız",
+          "eccSayili": "ince hizalama başarısız; {{eslesen}} kuyu eşleşti",
+          "yok": "ızgara ölçümü okunamadı"
         }
       },
       "sabitNumune": {
+        "baslamadi": "Plaka {{sn}} sn boyunca doğrulanamadı — sürüş BAŞLAMADI (bu seansta bobin hiç sürülmedi). Neden: {{neden}} Ölçüm sürüyor; plakayı düzeltin, kabin güvenliyse Sürdür'e basın — sürüş plaka doğrulanınca başlar.",
         "durdu": "Plaka {{sn}} sn boyunca doğrulanamadı — bobinler durduruldu. Neden: {{neden}} Ölçüm sürüyor; sürüş kendiliğinden devam ETMEZ — plakayı düzeltin, kabin güvenliyse Sürdür'e basın.",
         "nedenBulunamadi": "Plaka ya da kuyular kamerada tanınmadı. Plakayı kabinin ortasına düz yerleştirin; kapağı ve ışığı kontrol edin."
       },

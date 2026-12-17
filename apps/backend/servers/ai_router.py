@@ -762,7 +762,7 @@ _HAZIRLIK_YENIDEN_OLCUM_S = 2.0
 #: KA KP9: kapı iletisi (`kapi_eylem` / `kapi_uyari`) yalnız AYNI kodla ART ARDA 2 lokalizasyonda yayınlanır — tek karelik geçici engel
 #: (ısınmamış ilk kare) rozet + şeritte "Konum ölçülemedi" ikilisi olarak görünmesin. Hazırlık / seans başında sıfırlanır. YALNIZ GÖSTERİM:
 #: sürüş kararını ETKİLEMEZ (kapı kararı sağlayıcıda, `localized` / hedefler bu sayaçtan bağımsız).
-_kapi_ardisik: dict = {"kod": None, "sayi": 0}
+_kapi_ardisik: dict = {"kod": None, "sayi": 0, "engelli": 0}
 _AI_LOST_STOP_STREAK = 3  # DENETIM P2: bu kadar ARDISIK hedef-kaybindan sonra bobinleri durdur
 _MIN_RELIABILITY = 0.3  # organ güveni bu eşiğin altında → "bulunamadı" → coil SÜRÜLMEZ
 #: Y300 (ODD B-1): SABİT NUMUNE (sağlayıcıda `sabit_numune` — petri) seansında yeniden ölçüm hedefi doğrulayamazsa (ODAK ENGEL ör.
@@ -955,6 +955,9 @@ def _sabit_numune_neden_metni(odak_engeli, dil: str | None = None) -> str:
             logger.debug("sabit numune: engel metni üretilemedi (%s)", odak_engeli.get("engel"), exc_info=True)
     if not neden:
         neden = ceviri.t("ai.pro.sabitNumune.nedenBulunamadi", dil=dil)
+    if _surus_muhasebesi.surdu_mu(_muhasebe_sid()) is False:
+        # TE-16 (15-12 #65): seansta bobin HİÇ sürülmediyse "durduruldu" YANLIŞ — "sürüş BAŞLAMADI" (TE-4: yine Sürdür ister)
+        return ceviri.t("ai.pro.sabitNumune.baslamadi", dil=dil, sn=int(_SABIT_NUMUNE_TOLERANS_S), neden=neden)
     return ceviri.t("ai.pro.sabitNumune.durdu", dil=dil, sn=int(_SABIT_NUMUNE_TOLERANS_S), neden=neden)
 
 
@@ -1390,6 +1393,9 @@ def _saglayici_cache_alanlari() -> dict:
         # S-242.1 (Y499): kapıdan GEÇEN karenin sürüşü kesmeyen uyarıları (KA KP6 %3–%8 kuyu aralığı sapması; kod + ölçü, dile
         # arayüzde çevrilir) — `/ai/pro/propose` mühür meta'sına taşır, onay penceresi gösterir.
         "kapi_uyarilari": _kapi_uyarilari(m.get("pemf_kapisi")),
+        # TE-16: bu karenin (ya da sabit numune referansının) plaka ızgarası DOĞRULANMADI (koşulsuz makullik reddi) — ölçüm sözlüğü ya
+        # da None. Panel "✓ Bulundu %99" yerine "Doğrulanmadı" gösterir; `/propose` `kuyuYok` yerine "ızgara oturmadı" der.
+        "izgara_dogrulanmadi": m.get("izgara_dogrulanmadi") if isinstance(m.get("izgara_dogrulanmadi"), dict) else None,
     }
 
 
@@ -1411,12 +1417,19 @@ def _kapi_kodu(m: dict) -> tuple:
 
 def _kapi_ardisik_sifirla() -> None:
     """KA KP9: hazırlık / seans başında sayaç sıfırlanır (önceki önizlemenin engeli yeni hazırlıkta ilk karede gösterilmesin)."""
-    _kapi_ardisik.update({"kod": None, "sayi": 0})
+    _kapi_ardisik.update({"kod": None, "sayi": 0, "engelli": 0})
+
+
+#: TE-6 (15-12 16:30, Koşullu kip): ret nedeni kare kare DEĞİŞİYORSA (`kuyu_araligi_sapti` ↔ `few_candidates`) "aynı kodla art arda 2"
+#: hiç tutmuyor → şerit 41 sn "kuyu aranıyor…" kaldı, neden görünmedi. Kod ne olursa olsun bu kadar ARDIŞIK engelli lokalizasyondan
+#: sonra SON karenin nedeni gösterilir (ilk engelde ileti yok kuralı AYNEN).
+_KAPI_ARDISIK_ENGELLI_ESIGI = 3
 
 
 def _kapi_ardisik_suz(m: dict, eylem: str, uyari: str) -> tuple:
     """KA KP9: (eylem, uyari) yalnız AYNI kodla art arda 2. lokalizasyondan itibaren; ilk engelde ("", "") → rozet "ölçülüyor", şerit
-    "aranıyor". İleti yoksa sayaç sıfırlanır; farklı kod sayacı 1'den başlatır."""
+    "aranıyor". İleti yoksa sayaç sıfırlanır; farklı kod sayacı 1'den başlatır. TE-6: kod değişse de art arda
+    `_KAPI_ARDISIK_ENGELLI_ESIGI` engelli lokalizasyondan sonra son karenin iletisi gösterilir."""
     if not (eylem or uyari):
         _kapi_ardisik_sifirla()
         return "", ""
@@ -1425,7 +1438,10 @@ def _kapi_ardisik_suz(m: dict, eylem: str, uyari: str) -> tuple:
         _kapi_ardisik["sayi"] += 1
     else:
         _kapi_ardisik.update({"kod": kod, "sayi": 1})
-    return (eylem, uyari) if _kapi_ardisik["sayi"] >= 2 else ("", "")
+    _kapi_ardisik["engelli"] = _kapi_ardisik.get("engelli", 0) + 1
+    if _kapi_ardisik["sayi"] >= 2 or _kapi_ardisik["engelli"] >= _KAPI_ARDISIK_ENGELLI_ESIGI:
+        return eylem, uyari
+    return "", ""
 
 
 def _hazirlik_olcum_araligi() -> float:
@@ -1469,6 +1485,7 @@ def _kalite_alanlari(kalite) -> dict:
         "kapi_eylem": "",
         "kapi_eylem_kodu": "",  # TE-1: kalite kalan karede fiziksel eylem (ve düğmesi) yok
         "kapi_uyari": ai_pro_hedef.kalite_metni(kalite),
+        "izgara_dogrulanmadi": None,  # TE-16: kalite kalan karede ızgara hiç değerlendirilmedi (önceki karenin bayrağı kalmasın)
     }
 
 
@@ -1482,7 +1499,7 @@ def _kapi_fiziksel_eylemi(kapi) -> str:
 
     for m in kapi.get("mesajlar") or []:
         if isinstance(m, dict) and str(m.get("kod") or "") in _pk.FIZIKSEL:
-            metin = ai_pro_hedef.kapi_metni(str(m.get("kod")))
+            metin = ai_pro_hedef.kapi_mesaj_metni(m)  # TE-6: ölçü mesajla taşınır ("%?" yok)
             return str(metin or m.get("metin") or "")
     return ""
 
@@ -2200,6 +2217,8 @@ def _ai_hazirlik_loop():
                                 "method": _ai_organ_cache.get("method") or "",
                                 "kapiEylem": _ai_organ_cache.get("kapi_eylem") or "",  # YALNIZ-EK (KD-3a · B-KD3a.1)
                                 "kameraKoptu": bool(_ai_organ_cache.get("kamera_koptu")),  # YALNIZ-EK (KA KP4)
+                                # YALNIZ-EK (TE-16): plaka ızgarası bu karede doğrulanmadı → panel "✓ Bulundu" demez
+                                "izgaraDogrulanmadi": bool(_ai_organ_cache.get("izgara_dogrulanmadi")),
                                 "targetLabel": _ai_organ_cache.get("target_label") or "",
                                 "perCoil": [],
                                 "remainingSec": 0,
@@ -2299,6 +2318,7 @@ def _kamera_koptu_isaretle() -> None:
                 "kapi_eylem": "",
                 "kapi_eylem_kodu": "",  # TE-1: eylemle birlikte temizlenir (bayat "İşaretleri denetle" düğmesi kalmasın)
                 "kapi_uyari": "",
+                "izgara_dogrulanmadi": None,  # TE-16
                 "kedi_var": False,  # görüntü yok → özne görülmüyor (E3 paritesi: her güncelleme kedi_var yazar)
                 "kamera_koptu": True,
             }
@@ -2793,6 +2813,8 @@ def _ai_pro_loop(dongu_muhru=None):
                 "method": _ai_organ_cache.get("method") or "",
                 "kapiEylem": _ai_organ_cache.get("kapi_eylem") or "",  # YALNIZ-EK (KD-3a · B-KD3a.1)
                 "kameraKoptu": bool(_ai_organ_cache.get("kamera_koptu")),  # YALNIZ-EK (KA KP4)
+                # YALNIZ-EK (TE-16): plaka ızgarası bu karede doğrulanmadı → panel "✓ Bulundu" demez
+                "izgaraDogrulanmadi": bool(_ai_organ_cache.get("izgara_dogrulanmadi")),
                 "targetLabel": _ai_organ_cache.get("target_label") or "",
                 "perCoil": per_coil,
                 "remainingSec": remaining,
@@ -3142,7 +3164,8 @@ def propose_ai_pro(request: Request, payload: AiProProposePayload = AiProPropose
         if _aday is None or isinstance(_aday.get("id"), bool) or not isinstance(_aday.get("id"), int):
             raise HTTPException(
                 status_code=409,
-                detail=ai_pro_hedef.odak_engel_metni({"engel": "kuyuYok", "engel_ek": {"hedef": _kuyu}}),
+                # TE-16: ızgara doğrulanmamış karede neden "ızgara oturmadı" (kuyuyu yeniden seçmek çözüm değil)
+                detail=ai_pro_hedef.odak_engel_metni(ai_pro_hedef.kuyu_yok_plani(c, _kuyu)),
             )
         c = {
             **c,
@@ -4029,6 +4052,8 @@ def ai_pro_status():
         "kapiUyari": _ai_organ_cache.get("kapi_uyari") or "",
         # YALNIZ-EK (KA KP4): kabin kamerası kare vermiyor (bobinler durduruldu, konum bayat) — panel iletisi
         "kameraKoptu": bool(_ai_organ_cache.get("kamera_koptu")),
+        # YALNIZ-EK (TE-16): plaka ızgarası son karede (ya da sabit numune referansında) DOĞRULANMADI — panel "✓ Bulundu" demez.
+        "izgaraDogrulanmadi": bool(_ai_organ_cache.get("izgara_dogrulanmadi")),
         # YALNIZ-EK (TE-4 · Y521): kayıp duraklatması — panel neden + "Sürdür" (operatör onayı) + "Bitir" gösterir.
         "kayipDuraklatma": _duraklatma_yuku(),
         "mmPerPx": _ai_organ_cache.get("mm_per_px"),

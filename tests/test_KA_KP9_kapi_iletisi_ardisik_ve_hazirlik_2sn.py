@@ -106,7 +106,7 @@ def ns(monkeypatch, tmp_path):
 
 
 def _kirli() -> dict:
-    return {"kod": ("", "", ("kamera_oynamis",)), "sayi": 1}
+    return {"kod": ("", "", ("kamera_oynamis",)), "sayi": 1, "engelli": 2}  # TE-6: engelli sayacı da sıfırlanmalı
 
 
 def test_KRITIK_yeni_HAZIRLIK_sayaci_SIFIRLAR(ns, monkeypatch):
@@ -115,7 +115,7 @@ def test_KRITIK_yeni_HAZIRLIK_sayaci_SIFIRLAR(ns, monkeypatch):
     ns.air._kapi_ardisik.update(_kirli())
     r = ns.c.post("/api/ai/pro/hazirlik/baslat", json={"organ_id": 0, "model": "kedi"})
     assert r.status_code == 200, r.text[:300]
-    assert ns.air._kapi_ardisik == {"kod": None, "sayi": 0}, (
+    assert ns.air._kapi_ardisik == {"kod": None, "sayi": 0, "engelli": 0}, (
         "önceki önizlemenin engeli yeni hazırlığın ilk karesinde gösterilirdi"
     )
 
@@ -124,7 +124,7 @@ def test_KRITIK_seans_BASLANGICI_sayaci_SIFIRLAR(ns):
     ns.air._kapi_ardisik.update(_kirli())
     _, r = ap.onayli_baslat(ns)
     assert r.status_code == 200, r.text[:300]
-    assert ns.air._kapi_ardisik == {"kod": None, "sayi": 0}
+    assert ns.air._kapi_ardisik == {"kod": None, "sayi": 0, "engelli": 0}
 
 
 # ── (2) hazırlıkta konumsuz ölçümden 2 sn sonra yeniden ölçüm ───────────────────────────────────────────────────────────────

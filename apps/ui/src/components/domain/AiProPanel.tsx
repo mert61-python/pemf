@@ -278,6 +278,8 @@ interface AiProStatus {
   kapiEylemKodu?: string;
   /** KA KP4 (yalnız-ek): kabin kamerası kare vermiyor — bobinler durduruldu, konum bayat (eski backend göndermez). */
   kameraKoptu?: boolean;
+  /** TE-16 (yalnız-ek): plaka ızgarası son karede DOĞRULANMADI (koşulsuz makullik reddi) — "✓ Bulundu" gösterilmez. */
+  izgaraDogrulanmadi?: boolean;
   /** Seçili hedefin adı ("Tümör 1", "Kuyu 3 · Kanserli"). */
   targetLabel?: string;
   /** Kadrajda aranan öznenin adı ("fantom", "petri plakası"). */
@@ -428,6 +430,8 @@ export function AiProPanel({
   const [isaretSonucu, setIsaretSonucu] = useState<string | null>(null);
   /** KA KP4: kabin kamerası kare vermiyor (status poll'un `kameraKoptu`ı; ikinci kaynak WS `ai_vision`). */
   const [webKameraKoptu, setWebKameraKoptu] = useState(false);
+  /** TE-16: status poll'un `izgaraDogrulanmadi`ı (WS de taşır) — her okumada yeniden (geç gelen veri). */
+  const [webIzgaraDogrulanmadi, setWebIzgaraDogrulanmadi] = useState(false);
   /** TE-4 (Y521): sunucunun kayıp duraklatması (status poll'un `kayipDuraklatma`ı; null = duraklatma yok). */
   const [kayipNedeni, setKayipNedeni] = useState<string | null>(null);
   /** KA KP4: kamera kopukluktan döndü → 5 sn "yeniden bağlandı" iletisi. */
@@ -661,6 +665,7 @@ export function AiProPanel({
       setKapiUyari(typeof st.kapiUyari === "string" ? st.kapiUyari : "");
       setKapiEylemKodu(typeof st.kapiEylemKodu === "string" ? st.kapiEylemKodu : ""); // TE-1: her okumada yeniden (geç gelen veri)
       setWebKameraKoptu(st.kameraKoptu === true); // KA KP4
+      setWebIzgaraDogrulanmadi(st.izgaraDogrulanmadi === true); // TE-16: makullik sonucu sonradan gelir → her okumada yeniden
       // TE-4 (Y521): her okumada YENİDEN hesaplanır (duraklatma sonradan gelir / Sürdür'le kalkar — geç gelen veri).
       setKayipNedeni(st.kayipDuraklatma?.aktif === true ? String(st.kayipDuraklatma.neden || "") : null);
       if (st.kapiEylem || st.kapiUyari) sonKapiNedeniRef.current = String(st.kapiEylem || st.kapiUyari);
@@ -1388,6 +1393,10 @@ export function AiProPanel({
   const detected =
     !kameraKoptu && (IS_WEB ? Boolean(v?.detected) || (hazirlik && localized) : Boolean(mobileResult?.detected));
   const reliability = IS_WEB ? (v as any)?.reliability : mobileResult?.reliability;
+  // TE-16 (15-12 #65): ızgarası DOĞRULANMAMIŞ karede (koşulsuz makullik reddi) "✓ Bulundu %99" gösterilmez — kuyular çizilse de
+  // konum doğrulanmadı; WS karesi ya da status hangisi önce gelirse (geç gelen veri) her çizimde yeniden hesaplanır. Kamera kopukken
+  // `detected` zaten false (metrik "—") ve güven gizli. Telefon araştırma modeli (petri ızgarası) sürmez → yalnız web.
+  const izgaraDogrulanmadi = IS_WEB && (webIzgaraDogrulanmadi || (v as any)?.izgaraDogrulanmadi === true);
   const targetX = IS_WEB ? v?.target?.x : mobileResult?.target?.x;
   const targetY = IS_WEB ? v?.target?.y : mobileResult?.target?.y;
   const targetZ = IS_WEB ? v?.target?.z : mobileResult?.target?.z;
@@ -1690,8 +1699,14 @@ export function AiProPanel({
 
       {/* Canlı metrikler */}
       <View style={styles.metricRow}>
-        <Metric label={arastirmaKipi ? modelProf.hedefEtiketi : t("ai.pro.metrik.organ")} value={detected ? t("ai.pro.metrik.bulundu") : "—"} />
-        <Metric label={t("ai.pro.metrik.guven")} value={!kameraKoptu && typeof reliability === "number" ? t("ai.ortak.yuzde", { deger: Math.round(reliability * 100) }) : "—"} />
+        <Metric
+          label={arastirmaKipi ? modelProf.hedefEtiketi : t("ai.pro.metrik.organ")}
+          value={detected ? (izgaraDogrulanmadi ? t("ai.pro.metrik.dogrulanmadi") : t("ai.pro.metrik.bulundu")) : "—"}
+        />
+        <Metric
+          label={t("ai.pro.metrik.guven")}
+          value={!kameraKoptu && !izgaraDogrulanmadi && typeof reliability === "number" ? t("ai.ortak.yuzde", { deger: Math.round(reliability * 100) }) : "—"}
+        />
         <Metric label="X (mm)" value={`${targetX ?? "—"}`} />
         <Metric label="Y (mm)" value={`${targetY ?? "—"}`} />
         <Metric label="Z (mm)" value={`${targetZ ?? "—"}`} />

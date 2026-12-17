@@ -1216,6 +1216,7 @@
     "kosulsuzEtkin": "UNCONDITIONAL mode active: checks are skipped, the position may be unverified.",
     "metrik": {
       "bulundu": "✓ Found",
+      "dogrulanmadi": "⚠ Not verified",
       "guven": "Confidence",
       "organ": "Organ"
     },

@@ -3007,6 +3007,13 @@
   },
   {
    "yuzey": "sunucu",
+   "anahtar": "ai.pro.sabitNumune.baslamadi",
+   "tur": "bobin",
+   "kaynak": "apps/backend/servers/ai_router.py",
+   "aciklama": "petri plakası 8 sn (KP8) doğrulanamadı ve seansta bobin HİÇ sürülmedi: sürüş BAŞLAMADI + neden; Sürdür ister (TE-16 · Y521)"
+  },
+  {
+   "yuzey": "sunucu",
    "anahtar": "ai.alan.denetimCalismadi",
    "tur": "seans",
    "kaynak": "apps/backend/servers/ai_router.py",

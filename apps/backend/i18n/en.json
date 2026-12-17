@@ -371,6 +371,7 @@
     },
     "pemf": {
       "canliUyari": {
+        "dogrulananSayi": "Verified wells: {{n}}.",
         "eccFailed": "The plate grid could not be fine-aligned — check the cabin light and that the plate lies flat; nothing should cover the wells.",
         "fewCandidates": "The well grid could not be verified — the wells were not recognised by the camera. First check that the wells are uncovered (no sensor or cable over them), the plate is flat and the cabin light is on; if all of this is in place, well recognition in this cabin is currently insufficient (retraining pending) — report it to technical support.",
         "guvenilirDegil": "The tumor detection is not reliable — place the phantom flat in the middle of the cabin and check the cabin light.",
@@ -396,7 +397,8 @@
         "korBolgeOnSerit": "The camera does not see the first ~{{cm}} cm from the front profile lip.",
         "korBolgeSag": "The sample is in the blind zone at the right glass (partly visible) — move it left, inside the ring.",
         "korBolgeSol": "The sample is in the blind zone at the left glass (partly visible) — move it right, inside the ring.",
-        "kuyuAraligiSapti": "The well spacing differs from the expected value ({{sapma}}%) — the plate may be tilted or the sample floor setting may be wrong. Place the plate flat on the glass floor; if you use a riser, enter its height under Cabin calibration › Sample settings."
+        "kuyuAraligiSapti": "The well spacing differs from the expected value ({{sapma}}%) — the plate may be tilted or the sample floor setting may be wrong. Place the plate flat on the glass floor; if you use a riser, enter its height under Cabin calibration › Sample settings.",
+        "kuyuAraligiSaptiOlcusuz": "The well spacing differs from the expected value — the plate may be tilted or the sample floor setting may be wrong. Place the plate flat on the glass floor; if you use a riser, enter its height under Cabin calibration › Sample settings."
       }
     },
     "pro": {
@@ -461,6 +463,7 @@
           "dozTavanUstu": "At most {{tavan}} mT can be delivered at this position (coils at 50%) — not driven. Lower the dose to {{tavan}} mT or less, or move the sample closer to the cabin centre.",
           "eslemeDogrulanmadi": "The coil mapping is not verified — not driven. Verify the coil–field mapping with the MLX at the bench.",
           "hedefKabinDisi": "The target is outside the inner glass box of the cabin — not driven. Move the sample toward the cabin centre and locate it again.",
+          "izgaraOturmadi": "The plate grid did not fit in this frame ({{olcum}}) — the selected well ({{hedef}}) could not be verified and was not driven. You do not need to select the well again: place the plate flat in the centre of the cabin; check the lighting and the lid.",
           "kabinKimligiFarkli": "The cabin calibration may belong to another cabin (board) — not driven. If a coil or the board was replaced, recalibrate; if it is the same cabin, confirm the warning on the Cabin calibration card.",
           "kalibrasyonBozuk": "The field calibration cannot be read or is damaged — not driven. Take it again from the computer where the calibration was done with 'Cabin calibration › Export' and load it here with 'Import'.",
           "kalibrasyonEski": "The field calibration is from an old version — not driven. Repeat the bench measurement with this version.",
@@ -477,9 +480,16 @@
           "surusKipiKarma": "The drive mode is mixed (some coils one-way, some two-way) — ODAK plans only with all coils two-way or all one-way; not driven. Choose 'All Bipolar' or 'All Unipolar' in ⚡ Drive Mode on the Control tab and recalculate.",
           "tekYonluEgriBozuk": "The one-way duty curve in the calibration is invalid (format or scale) — not driven. Choose 'All Bipolar' in ⚡ Drive Mode on the Control tab, or re-import a calibration that contains a valid one-way curve.",
           "tekYonluEgriYok": "The calibration has no one-way duty curve for the one-way drive mode — not driven. Choose 'All Bipolar' in ⚡ Drive Mode on the Control tab, or load a calibration that includes the one-way curve with 'Cabin calibration › Import'."
+        },
+        "izgaraOlcum": {
+          "az": "only {{eslesen}} wells verified, at least {{en_az}} needed",
+          "ecc": "fine alignment failed",
+          "eccSayili": "fine alignment failed; {{eslesen}} wells matched",
+          "yok": "the grid measurement could not be read"
         }
       },
       "sabitNumune": {
+        "baslamadi": "The plate could not be verified for {{sn}} s — driving has NOT STARTED (no coil has been driven in this session). Reason: {{neden}} Measurement continues; fix the plate and, if the cabin is safe, press Resume — driving starts once the plate is verified.",
         "durdu": "The plate could not be verified for {{sn}} s — the coils were stopped. Reason: {{neden}} Measurement continues; driving does NOT resume automatically — fix the plate and, if the cabin is safe, press Resume.",
         "nedenBulunamadi": "The plate or its wells were not recognised by the camera. Place the plate flat in the centre of the cabin and check the lid and the lighting."
       },

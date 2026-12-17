@@ -468,6 +468,9 @@ def _odak_predict(saglayici, x_mm: float, y_mm: float, z_mm: float, hedef_id: in
     if plan.get("engel"):
         from servers import ai_router as air
 
+        if plan.get("engel") == "kuyuYok":
+            # TE-16 (15-12 #65): ızgarası doğrulanmamış karede "kuyuyu yeniden seçin" YANLIŞ eylem — neden ızgaranın oturmaması
+            plan = kuyu_yok_plani(saglayici.son_lokalizasyon_meta(), (plan.get("engel_ek") or {}).get("hedef"), plan)
         air.logger.warning("%s ODAK planı ENGELLİ (%s) → sürülmez", saglayici.ad, plan.get("engel"))
         saglayici.son_odak_e = None
         # Y300 (ODD B-1): döngü sabit numunede tolerans STOP'unun NEDENİNİ buradan söyler (engel kodu + eki).
@@ -539,7 +542,61 @@ def odak_engel_metni(plan: dict, dil: str | None = None) -> str:
     }
     if plan.get("geometri"):
         return ceviri.t("ai.pemf.canliUyari.plakaGeometri", dil=dil, **ek)  # KA KP1: ölçüyü söyleyen metin
+    if plan.get("engel") == "izgaraOturmadi":
+        ek["olcum"] = izgara_olcum_metni(plan.get("engel_ek") or {}, dil=dil)  # TE-16: neden + sayı (dile göre)
     return ceviri.t(f"ai.pro.odak.engel.{plan.get('engel')}", dil=dil, **ek)
+
+
+def izgara_dogrulanmadi_olcumu(result) -> dict | None:
+    """TE-16 (sahip 16-12; 15-12 seans #65): KOŞULSUZ kipte plaka makullik reddi analizi BİTİRMEZ (hat `kosulsuz_makullik` uyarısı
+    olarak taşır) — kuyular çizilir, eşik altı hücre kuyu SAYILMAZ (`_kuyu_skoru_suz`) → seçili kuyu "yok" görünebilir. Bu karenin
+    ızgarası DOĞRULANMADI: {"eslesen": doğrulanan aday (int | None), "en_az": eşik (int | None), "ecc": ince hizalama (bool | None)};
+    reddedilmediyse None. Yalnız gösterim / engel metni içindir — sürme kapısı bundan bağımsız."""
+    if not any(str(u).startswith("kosulsuz_makullik") for u in (getattr(result, "warnings", None) or [])):
+        return None
+    m = getattr(result, "plausibility", None)
+    m = m if isinstance(m, dict) else {}
+
+    def _tam(v):
+        return v if isinstance(v, int) and not isinstance(v, bool) else None
+
+    ecc = m.get("ecc_ok")
+    return {
+        "eslesen": _tam(m.get("n_inliers")),
+        "en_az": _tam((m.get("thresholds") or {}).get("min_dogrulanmis"))
+        if isinstance(m.get("thresholds"), dict)
+        else None,
+        "ecc": ecc if isinstance(ecc, bool) else None,
+    }
+
+
+def _plaka_eslesen(result) -> int | None:
+    """TE-6: plaka kipinde ızgarayı doğrulayan kuyu adayı sayısı (`plausibility.n_inliers`); ölçüm yoksa None."""
+    m = getattr(result, "plausibility", None)
+    v = m.get("n_inliers") if isinstance(m, dict) and m.get("kip") == "plaka" else None
+    return v if isinstance(v, int) and not isinstance(v, bool) else None
+
+
+def kuyu_yok_plani(meta, hedef, plan: dict | None = None) -> dict:
+    """TE-16: seçili kuyu ODAK ızgarasında yok → ızgara bu karede (ya da sabit numune referansında) DOĞRULANMADIYSA neden
+    `izgaraOturmadi` (+ ölçüm; "kuyuyu yeniden seçin" DENMEZ), doğrulandıysa `kuyuYok` AYNEN. Sürme kapısı değişmez (ikisi de engel)."""
+    olcum = (meta or {}).get("izgara_dogrulanmadi")
+    if isinstance(olcum, dict):
+        return {"engel": "izgaraOturmadi", "engel_ek": {"hedef": hedef, **olcum}}
+    return dict(plan) if plan else {"engel": "kuyuYok", "engel_ek": {"hedef": hedef}}
+
+
+def izgara_olcum_metni(ek: dict, dil: str | None = None) -> str:
+    """TE-16 / TE-6: ızgara reddinin SAYILI nedeni (istek / cihaz dili) — ince hizalama başarısızsa onu, değilse doğrulanan kuyu
+    sayısını eşiğiyle; ölçüm yoksa bunu söyler ("?" basılmaz)."""
+    n, en_az, ecc = ek.get("eslesen"), ek.get("en_az"), ek.get("ecc")
+    if ecc is False:
+        if isinstance(n, int):
+            return ceviri.t("ai.pro.odak.izgaraOlcum.eccSayili", dil=dil, eslesen=n)
+        return ceviri.t("ai.pro.odak.izgaraOlcum.ecc", dil=dil)
+    if isinstance(n, int) and isinstance(en_az, int):
+        return ceviri.t("ai.pro.odak.izgaraOlcum.az", dil=dil, eslesen=n, en_az=en_az)
+    return ceviri.t("ai.pro.odak.izgaraOlcum.yok", dil=dil)
 
 
 def odak_ayarla(saglayici, odak, hedef_etiket: str = "") -> None:
@@ -549,6 +606,7 @@ def odak_ayarla(saglayici, odak, hedef_etiket: str = "") -> None:
         return
     if hasattr(saglayici, "_sabit_izgara"):
         saglayici._sabit_izgara = None  # OTB T-8: her seans (ve durdurma) kendi sabit numune referansıyla
+        saglayici._sabit_izgara_dogrulanmadi = None  # TE-16: referansın ızgara doğrulama durumu da
     if hasattr(saglayici, "_aralik_penceresi"):
         saglayici._aralik_penceresi.clear()  # Y306: seans başında ortanca penceresi boşalır
     if not odak or odak.get("doz_mT") is None:
@@ -748,13 +806,11 @@ def kapi_metni(kod: str, olcum=None) -> str | None:
     backend'i içe aktarmaz); arayüze giden metin buradan. Bilinmeyen kod → None (hocanın metni olduğu gibi kalır). `olcum`: hattın
     kalibrasyon ölçümü (`result.kalibrasyon["olcum"]`) — KA KP6 kuyu aralığı sapmasını söyler."""
     if kod == "kuyu_araligi_sapti":
-        ka = olcum.get("kuyu_araligi") if isinstance(olcum, dict) else None
-        sapma = (
-            "?"
-            if not isinstance(ka, dict) or ka.get("sapma") is None
-            else ceviri.sayi_metni(100.0 * float(ka["sapma"]), 1)
-        )
-        return ceviri.t("ai.pemf.kapi.kuyuAraligiSapti", sapma=sapma)
+        sapma = kuyu_araligi_sapmasi(olcum)
+        if sapma is None:
+            # TE-6 (15-12 `kam_13` "%?"): ölçü bu yola gelmediyse yüzde YAZILMAZ — neden + eylem aynı
+            return ceviri.t("ai.pemf.kapi.kuyuAraligiSaptiOlcusuz")
+        return ceviri.t("ai.pemf.kapi.kuyuAraligiSapti", sapma=ceviri.sayi_metni(100.0 * sapma, 1))
     if kod == "kalibrasyon_yok":
         from servers import kabin_isaret_konumu
 
@@ -796,6 +852,22 @@ def kalibrasyon_eski_metni(payload) -> str | None:
     return None
 
 
+def kuyu_araligi_sapmasi(olcum) -> float | None:
+    """TE-6: kalibrasyon ölçümündeki kuyu aralığı sapması (kesir) — sayı değilse / yoksa None."""
+    import math
+
+    ka = olcum.get("kuyu_araligi") if isinstance(olcum, dict) else None
+    v = ka.get("sapma") if isinstance(ka, dict) else None
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(float(v)):
+        return None
+    return float(v)
+
+
+def kapi_mesaj_metni(m: dict) -> str | None:
+    """TE-6: `kapi_cevir`in işlediği bir kapı mesajını (yeniden, o anki dilde) metne çevir — ölçüsü mesajla taşınır (`olcum`)."""
+    return kapi_metni(str(m.get("kod") or ""), m.get("olcum"))
+
+
 def kapi_cevir(kapi, olcum=None):
     """PEMF kapısı sözlüğünün FİZİKSEL kod mesajlarını (ve ilk eylemi) dile çevir; diğerleri AYNEN (hocanın metni). `olcum`: hattın
     kalibrasyon ölçümü (KA KP6 kuyu aralığı sapması metne girer)."""
@@ -808,6 +880,10 @@ def kapi_cevir(kapi, olcum=None):
             metin = kapi_metni(str(m.get("kod") or ""), olcum)
             if metin:
                 m["metin"] = metin
+            sapma = kuyu_araligi_sapmasi(olcum) if m.get("kod") == "kuyu_araligi_sapti" else None
+            if sapma is not None:
+                # TE-6: durum ucu metni CİHAZ dilinde yeniden kurar (`_kapi_fiziksel_eylemi`) — ölçü mesajla gider ("%?" olmasın)
+                m["olcum"] = {"kuyu_araligi": {"sapma": sapma}}
         mesajlar.append(m)
     out = dict(kapi)
     if "mesajlar" in kapi:
@@ -832,7 +908,8 @@ def kapi_uyari_metni(kapi, hata: str = "", meta=None) -> str:
         # OTB T-12 / T-14: plaka doğrulanmadıysa gerçek neden SAYILARIYLA (görülen kuyu, sapma mm) — "Tümünü gör" artık bunu açar
         return odak_engel_metni(_plaka)
     if str(hata or "").startswith(_pl.PETRI_REJECT):
-        return ceviri.t("ai.pemf.canliUyari.fewCandidates")  # plaka bölgesi var, ızgara (ECC + aday) doğrulanamadı
+        # plaka bölgesi var, ızgara (ECC + aday) doğrulanamadı — TE-6: doğrulanan kuyu sayısıyla
+        return _dogrulanan_sayili(ceviri.t("ai.pemf.canliUyari.fewCandidates"), meta)
     if not isinstance(kapi, dict) or kapi.get("surulebilir") is not False:
         return ""
     nedenler = [str(n) for n in kapi.get("nedenler") or []]
@@ -840,7 +917,7 @@ def kapi_uyari_metni(kapi, hata: str = "", meta=None) -> str:
         return ""
     for n in nedenler:
         if n == "few_candidates":
-            return ceviri.t("ai.pemf.canliUyari.fewCandidates")
+            return _dogrulanan_sayili(ceviri.t("ai.pemf.canliUyari.fewCandidates"), meta)
         if n == "ecc_failed":
             return ceviri.t("ai.pemf.canliUyari.eccFailed")
         if n == "plate_cropped":
@@ -856,6 +933,15 @@ def kapi_uyari_metni(kapi, hata: str = "", meta=None) -> str:
         if n == "plaka_dogrulanmadi":
             return ceviri.t("ai.pemf.canliUyari.plakaDogrulanmadi")  # ODD B-5: koşulsuz kipte ODAK ızgarası oturmadı
     return ""
+
+
+def _dogrulanan_sayili(metin: str, meta) -> str:
+    """TE-6 (15-12: Koşullu kipte 41 sn / 18 ret, ekranda sayı yok): ızgara reddi iletisine doğrulanan kuyu SAYISI eklenir (ölçüm
+    varsa; yoksa metin AYNEN)."""
+    n = (meta or {}).get("plaka_eslesen") if isinstance(meta, dict) else None
+    if not isinstance(n, int) or isinstance(n, bool):
+        return metin
+    return metin + " " + ceviri.t("ai.pemf.canliUyari.dogrulananSayi", n=n)
 
 
 def kabin_yari_boyut_mm():
@@ -1000,6 +1086,9 @@ class _EmCvSaglayici:
         self.odak_ayari: dict | None = None
         #: OTB T-8: seansın İLK doğrulanan petri ızgarası (ODAK aday listesi) — sabit numune REFERANSI; `odak_ayarla` sıfırlar.
         self._sabit_izgara: list | None = None
+        #: TE-16: referans KOŞULSUZ makullik reddi olan (ızgarası DOĞRULANMAMIŞ) kareden kurulduysa o karenin ölçümü — referanstan
+        #: kurulan ODAK planı `kuyuYok` derse neden "ızgara oturmadı" olur (gösterim; sürme kapısı AYNEN). `odak_ayarla` sıfırlar.
+        self._sabit_izgara_dogrulanmadi: dict | None = None
         #: Y306: kuyu aralığı kararının ORTANCA penceresi (son `KUYU_ARALIGI_PENCERESI` ölçüm); seans başında / durdurmada
         #: (`odak_ayarla`) ve sabit numune referansı kurulurken boşalır.
         self._aralik_penceresi: list = []
@@ -1225,6 +1314,11 @@ class _EmCvSaglayici:
             "frame_h": _kare_h,
             "targets": [_hedef_tel(a, _kare_w, _kare_h) for a in adaylar],
             "hata": hata,
+            # TE-16: KOŞULSUZ kipte makullik reddi analizi bitirmez — ızgara bu karede DOĞRULANMADI (ölçümüyle); None = doğrulandı /
+            # koşullu kip (orada ret kareyi zaten keser). Yalnız GÖSTERİM + engel metni: sürme kapısı AYNEN.
+            "izgara_dogrulanmadi": izgara_dogrulanmadi_olcumu(result),
+            # TE-6: plaka ızgarasının doğruladığı kuyu sayısı (canlı ret iletisi sayıyı söyler); ölçüm yoksa None.
+            "plaka_eslesen": _plaka_eslesen(result),
             # KA KP1: geometri reddinin ölçüsü (uzun / kısa mm) — panel metni ölçüyü söyler (`plaka_engel_plani`)
             "plaka_geometri": (getattr(result, "plate", None) or {}).get("geometri")
             if hata == "plate_geometry"
@@ -1368,12 +1462,16 @@ class _EmCvSaglayici:
         if self._sabit_izgara is None:
             if not engel:
                 self._sabit_izgara = [dict(k) for k in meta["odak_adaylar"]]
+                self._sabit_izgara_dogrulanmadi = meta.get("izgara_dogrulanmadi")  # TE-16
                 self._aralik_penceresi.clear()  # Y306: referans kurulurken ortanca penceresi boşalır
             return engel
         k = odak_oneri.sabit_numune_ortusmesi(self._sabit_izgara, meta["odak_adaylar"], etiketli=not engel)
         meta["sabit_numune"] = k
         if k["ortusuyor"]:
             meta["odak_adaylar"] = [dict(a) for a in self._sabit_izgara]
+            if self._sabit_izgara_dogrulanmadi and not meta.get("izgara_dogrulanmadi"):
+                # TE-16: plan REFERANSTAN — referansın ızgarası doğrulanmadıysa bu karenin planı da doğrulanmamış ızgaradan (gösterim)
+                meta["izgara_dogrulanmadi"] = dict(self._sabit_izgara_dogrulanmadi)
             return ""
         # plaka görülüyor ama referansın yerinde değil → KAYDI; hiç / 3'ten az kuyu → karenin kendi nedeni (plaka yok / kalktı)
         return "plakaKaydi" if (not engel or k["gorulen"] >= odak_oneri.IZGARA_EN_AZ) else engel

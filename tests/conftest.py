@@ -655,7 +655,7 @@ def _kabin_isaret_durumu_sizmaz():
 def _ai_pro_kapi_ardisik_sizmaz():
     m = sys.modules.get("servers.ai_router")
     if m is not None and hasattr(m, "_kapi_ardisik"):
-        m._kapi_ardisik.update({"kod": None, "sayi": 0})
+        m._kapi_ardisik.update({"kod": None, "sayi": 0, "engelli": 0})  # TE-6: kod değişse de art arda engelli sayacı
     yield
 
 

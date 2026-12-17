@@ -83,6 +83,17 @@ def surdu(db_sid, an: float | None = None) -> None:
             k["enerji_basi"] = an
 
 
+def surdu_mu(db_sid) -> bool | None:
+    """TE-16 (15-12 #65): bu seansta telde KABUL edilmiş en az bir sürüş oldu mu — panel "durduruldu" ile "sürüş BAŞLAMADI"yı ayırır.
+    Seans kimliği / kaydı yoksa None (bilinmiyor → çağıran eski metni kullanır)."""
+    a = _anahtar(db_sid)
+    if a is None:
+        return None
+    with _kilit:
+        k = _kayitlar.get(a)
+        return None if k is None else bool(k["surudu"])
+
+
 def durdu(db_sid, neden: str, an: float | None = None) -> None:
     """Tolerans / hedef-kaybı STOP'u: enerjili süre toplama eklenir, son neden saklanır (yinelenen STOP'ta süre ikinci kez sayılmaz)."""
     a = _anahtar(db_sid)

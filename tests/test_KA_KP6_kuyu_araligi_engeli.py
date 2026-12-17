@@ -108,7 +108,9 @@ def test_KRITIK_eylem_metni_SAPMAYI_soyler_istek_dilinde(dil, sapma):
     try:
         beklenen = k["ai.pemf.kapi.kuyuAraligiSapti"].replace("{{sapma}}", sapma)
         assert h.kapi_metni("kuyu_araligi_sapti", {"kuyu_araligi": {"sapma": 0.0912}}) == beklenen
-        assert h.kapi_metni("kuyu_araligi_sapti") == k["ai.pemf.kapi.kuyuAraligiSapti"].replace("{{sapma}}", "?")
+        # TE-6 (15-12 `kam_13` "%?"): ölçü gelmezse yüzde YAZILMAZ — ölçüsüz metin (neden + eylem aynı)
+        assert h.kapi_metni("kuyu_araligi_sapti") == k["ai.pemf.kapi.kuyuAraligiSaptiOlcusuz"]
+        assert "?" not in h.kapi_metni("kuyu_araligi_sapti")
         kapi = {"eylem": "x", "mesajlar": [{"kod": "kuyu_araligi_sapti", "metin": "taban"}]}
         assert h.kapi_cevir(kapi, {"kuyu_araligi": {"sapma": 0.0912}})["eylem"] == beklenen
     finally:

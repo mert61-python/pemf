@@ -1216,6 +1216,7 @@
     "kosulsuzEtkin": "KOŞULSUZ kip etkin: engeller atlanıyor, konum doğrulanmamış olabilir.",
     "metrik": {
       "bulundu": "✓ Bulundu",
+      "dogrulanmadi": "⚠ Doğrulanmadı",
       "guven": "Güven",
       "organ": "Organ"
     },
