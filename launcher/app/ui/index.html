@@ -1170,7 +1170,7 @@
         try { info = await invoke("fetch_profiles"); }        // çevrimdışıysa sessizce geç
         catch (_) { return; }
         if (!info || !info.raw) return;
-        manifestRaw = info.raw;
+        manifestiAta(info.raw); // S-242.5: depolama satırı da yeniden hesaplanır
         // GÜNCELLEME ONAYI (Y253 / Y254): başlatıcı + katman + profil kararı TEK yerde. Eskiden bu tur sormadan arka planda
         // indiriyordu (2026-08-08); artık normal güncelleme SORULUR (açıkken en çok günde bir), yalnız zorunlu olan sormadan iner.
         await guncellemeyiDegerlendir(info);
@@ -1873,9 +1873,24 @@
         if (!manifestRaw) return t().cacheNoManifest;
         return "";
       }
+      // S-242.5 (2.4.1 gerilemesi): `bootLocal`'ın manifestsiz hesabı (silinebilir YOK) manifestli hesaptan SONRA dönerse onu
+      // ezmesin — yalnız EN SON istenen hesabın sonucu çizilir.
+      let depolamaSira = 0;
       async function depolamaYenile() {
-        try { depolamaSon = await invoke("depolama_ozeti", { manifestRaw }); } catch (_) { depolamaSon = null; }
+        const sira = ++depolamaSira;
+        let d;
+        try { d = await invoke("depolama_ozeti", { manifestRaw }); } catch (_) { d = null; }
+        if (sira !== depolamaSira) return;
+        depolamaSon = d;
         depolamaCiz();
+      }
+      /** S-242.5 (2.4.1 gerilemesi, tezgâh 15-12 LattePanda'da da): manifest ATANDIĞI HER yerde (`bootNetwork` — ağ geri gelince de
+       *  oradan — ve `recheckUpdates`) depolama satırı + `silinebilir` YENİDEN hesaplanır. Eskiden yalnız `renderChips` (bootLocal,
+       *  manifest yokken) çiziyordu → internet varken "Güncel paket listesi alınamadı" kalıyordu. `manifestRaw`'a BAŞKA yerde atama
+       *  yapılmaz (kapı: tests/test_S242_5_baslatici_manifest_GEC_gelir.py). */
+      function manifestiAta(raw) {
+        manifestRaw = raw;
+        depolamaYenile();
       }
       async function onbellegiTemizle() {
         if (busy || !manifestRaw) return;
@@ -2657,7 +2672,7 @@
           return;
         }
         setOffline(false);
-        manifestRaw = info.raw;
+        manifestiAta(info.raw); // S-242.5: bootLocal'ın manifestsiz çizdiği depolama satırı yeniden hesaplanır
         ver = "v" + (info.current_launcher || info.version || "");
         pkgVersion = "v" + (info.version || "");
         $("ver").textContent = ver;

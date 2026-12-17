@@ -53,6 +53,8 @@ def _kos(senaryo: str, tmp_path: Path, dil: str = "tr") -> dict:
             next(s for s in ham.splitlines() if s.strip().startswith("const fmtBytes = ")),
             "const el = {}; const $ = (id) => (el[id] ||= { id, hidden: true, disabled: false, textContent: '' });",
             "let busy = false, manifestRaw = '{}', depolamaSon_kopya = null;",
+            # S-242.5: depolamaYenile yalnız EN SON istenen hesabı çizer — sıra sayacı GERÇEK kaynaktan
+            next(s for s in ham.splitlines() if s.strip().startswith("let depolamaSira = ")),
             "const kayit = { invoke: [], onay: [], bildirim: [], hata: [], temizHata: 0 };",
             "let yanit = {};",
             "async function invoke(ad, arg) { kayit.invoke.push([ad, arg ?? null]); const y = yanit[ad];"

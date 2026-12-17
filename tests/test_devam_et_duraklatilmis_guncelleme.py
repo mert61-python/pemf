@@ -79,6 +79,13 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
             ' let prefetchDuraklatildi = false, prefetchIptalEdildi = false;',
             "let sonOnaySorusu = 0, onayAkisiSuruyor = false;",
             karar,
+            # S-242.5 (istem 120 R1): periyodik tur manifesti `manifestiAta` ile atar → depolama satırı yeniden hesaplanır (GERÇEK)
+            _satir(ham, "let depolamaSon = null;"),
+            _satir(ham, "let depolamaSira = 0;"),
+            _fonksiyon(ham, "function manifestiAta(raw)"),
+            _fonksiyon(ham, "async function depolamaYenile()"),
+            _fonksiyon(ham, "function depolamaCiz()"),
+            _fonksiyon(ham, "function onbellekEngeli()"),
             recheck,
             # Y445 (istem 110 R1): tryRuntimeUpdate adım listesini açar / kapatır — yardımcılar GERÇEK
             _satir(ham, "const GUNC_ADIMLARI = "),

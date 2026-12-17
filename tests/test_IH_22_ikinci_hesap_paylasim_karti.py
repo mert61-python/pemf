@@ -53,6 +53,11 @@ _ISLEVLER = [
     "async function refreshEnv()",
     "async function bootLocal()",
     "async function bootNetwork(env)",
+    # S-242.5 (istem 120 R1): bootNetwork manifesti `manifestiAta` ile atar → depolama satırı yeniden hesaplanır (yardımcılar GERÇEK)
+    "function manifestiAta(raw)",
+    "async function depolamaYenile()",
+    "function depolamaCiz()",
+    "function onbellekEngeli()",
 ]
 # Düzeltmeyle gelen yardımcılar — ÖNCE-KIRMIZI koşusunda yoktur (yokluk davranış testinde kırmızı olur, çıkarımda değil).
 _SECMELI = ["function paylasimKartiCiz(d)", "function paylasimDiliYenile()"]
@@ -103,7 +108,10 @@ async function invoke(ad, args) {
 }
 const bekle = async () => { for (let i = 0; i < 400; i++) await Promise.resolve(); };
 // Görünen kutular: gizli olmayan ve metni olan her öğe (kart hangi kutuda çizilirse çizilsin) — başlıktaki sürüm rozeti hariç.
-const gorunur = () => Object.values(_el).filter((e) => !e.hidden && e.textContent && e.id !== "ver").map((e) => ({ id: e.id, metin: e.textContent }));
+// S-242.5: depolama satırının öğeleri gerçek HTML'de `#storage` kutusunun İÇİNDE — kutu gizliyken görünmezler.
+const DEPOLAMA_ICI = ["t-storage", "st-app", "st-models", "st-cache", "btn-cache-clear", "t-cache-clear", "st-cache-neden"];
+const gorunur = () => Object.values(_el).filter((e) => !e.hidden && e.textContent && e.id !== "ver"
+  && !(DEPOLAMA_ICI.includes(e.id) && $("storage").hidden)).map((e) => ({ id: e.id, metin: e.textContent }));
 const kartDugmesi = () => { for (const e of Object.values(_el)) { if (e.hidden) continue; for (const c of e.children) if (c.textContent === "paylasimKur") return c; } return null; };
 const durum = () => ({ gorunur: gorunur(), cagri: CAGRI.slice(), paylasimNotu, dugme: !!kartDugmesi() });
 __KOD__
@@ -118,7 +126,11 @@ __SENARYO__
 
 def _kos(senaryo: str, tmp_path: Path) -> dict:
     ham = _ham()
-    parcalar = [_satir(ham, "function clearNotice()")]
+    parcalar = [
+        _satir(ham, "function clearNotice()"),
+        _satir(ham, "let depolamaSon = null;"),
+        _satir(ham, "let depolamaSira = 0;"),
+    ]
     parcalar += [_fonksiyon(ham, imza) for imza in _ISLEVLER]
     parcalar += [_fonksiyon(ham, imza) for imza in _SECMELI if imza in ham]
     js = _SURUCU.replace("__KOD__", "\n".join(parcalar)).replace("__SENARYO__", senaryo)

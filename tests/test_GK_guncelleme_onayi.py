@@ -58,6 +58,11 @@ _ISLEVLER = [
     "function showPaused()",
     "function prefetchSonucIsle(r)",
     "async function recheckUpdates()",
+    # S-242.5 (istem 120 R1): periyodik tur manifesti `manifestiAta` ile atar → depolama satırı yeniden hesaplanır (yardımcılar GERÇEK)
+    "function manifestiAta(raw)",
+    "async function depolamaYenile()",
+    "function depolamaCiz()",
+    "function onbellekEngeli()",
     "function onaySorulmali(son, simdi)",
     "async function guncellemeyiDegerlendir(info)",
     "function onaySatirlari(oz)",
@@ -146,6 +151,8 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
         "const KAPI_ZAMAN_ASIMI_MS = 25000; let startKapiTimer = null;",
         _satir(ham, "const GUNC_ADIMLARI = "),
         "let guncAdimKutusu = null;",
+        _satir(ham, "let depolamaSon = null;"),
+        _satir(ham, "let depolamaSira = 0;"),
     ] + [_fonksiyon(ham, imza) for imza in _ISLEVLER]
     kod = "\n".join(parcalar)
     for imza in (
