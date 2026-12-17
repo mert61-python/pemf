@@ -1194,6 +1194,20 @@
       "tespitGuvenilirDegil": "   ·   ⛔ tespit güvenilir DEĞİL",
       "tespitGuvenilirTik": "   ·   ✔ tespit güvenilir"
     },
+    "kayip": {
+      "aciklama": "Görüntü geri gelse de bobinler kendiliğinden sürülmez. Kabinde el ya da nesne yoksa ve hedef doğru görünüyorsa Sürdür'e basın; seansı bitirmek için Bitir.",
+      "baslik": "⏸ Sürüş duraklatıldı — {{neden}}",
+      "bitir": "Bitir",
+      "bitirEtiket": "Seansı bitir",
+      "neden": {
+        "bilinmiyor": "hedef ya da kamera kaybı",
+        "hedef": "hedef görülmedi",
+        "kamera": "kabin kamerası görüntü vermedi",
+        "plaka": "plaka doğrulanamadı"
+      },
+      "surdur": "Sürdür",
+      "surdurEtiket": "Sürüşü sürdür (operatör onayı)"
+    },
     "kediSurusKapali": "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Kontrol ekranından elle başlatın.",
     "kosulsuzEtkin": "KOŞULSUZ kip etkin: engeller atlanıyor, konum doğrulanmamış olabilir.",
     "metrik": {
@@ -1364,6 +1378,8 @@
       "organDegistirilemedi": "Organ değiştirilemedi",
       "sunucuKamerasi": "Sunucu kamerası başlatılamadı",
       "sunucuReddetti": "Sunucu isteği reddetti ({{durum}}).",
+      "surdurulemedi": "Sürdürülemedi",
+      "surdurulemediGovde": "Sunucu sürdürme isteğini kabul etmedi. Durumu denetleyip yeniden deneyin ya da Bitir'e basın.",
       "surusKapali": "Sürüş kapalı",
       "yenidenKonumlanamadi": "Yeniden konumlandırılamadı"
     },

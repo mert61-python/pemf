@@ -24,6 +24,7 @@ BASLATMA = [
     ("POST", "/api/ai/pro/propose"),
     ("POST", "/api/ai/pro/approve"),
     ("POST", "/api/ai/pro/organ"),
+    ("POST", "/api/ai/pro/surdur"),  # TE-4 · Y521: sürdürme START tarafıdır → eşleştirme ister
     ("POST", "/api/ai/pro/calibrate"),
     ("POST", "/api/ai/pro/hazirlik/baslat"),
     ("POST", "/api/ai/ai_pro/frame"),

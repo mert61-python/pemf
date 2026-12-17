@@ -781,6 +781,7 @@ def _bearer_token(request: Request) -> str:
 # Kapılanmayan ai_router uçları (analiz DEĞİL):
 #   pro/stop            → seans DURDURMA: güvenlik sınıfı, hiçbir koşulda kapılanmaz
 #   pro/status          → durum okuma
+#   pro/surdur          → TE-4 · Y521: kayıp duraklatmasını kaldırır (seans ücreti pro/start'ta alındı)
 #   pro/approve|reject  → operatör onay kararı (analiz zaten propose aşamasında yapıldı)
 #   ai_pro/frame        → seans İÇİ kare akışı — ücret seans-başına (pro/start = 5) alınır;
 #                         kare başına almak 5 jetonluk seansı yüzlerce jetona çevirirdi
@@ -796,6 +797,8 @@ def _bearer_token(request: Request) -> str:
 _SERBEST_AI_UCLARI: frozenset = frozenset(
     {
         "/api/ai/pro/stop",
+        # TE-4 · Y521: kayıp duraklatmasını operatör onayıyla kaldırır — ücreti `pro/start`ta alınmış seansın devamı, analiz DEĞİL.
+        "/api/ai/pro/surdur",
         "/api/ai/pro/status",
         "/api/ai/pro/approve",
         "/api/ai/pro/reject",

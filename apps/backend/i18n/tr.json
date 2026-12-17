@@ -420,7 +420,11 @@
         "sahipDegil": "Bu AI Pro seansının sahibi değilsiniz.",
         "sahipDegilHedef": "Bu AI Pro seansının sahibi değilsiniz; hedef değiştirilemez.",
         "sahipDegilOrgan": "Bu AI Pro seansının sahibi değilsiniz; organ değiştirilemez.",
-        "seansSurerkenHedef": "Seans sürerken hedef değiştirilemez — önce AI Pro'yu durdurun."
+        "sahipDegilSurdur": "Bu seansı başka bir cihaz başlattı — sürüşü yalnız seansı başlatan cihaz sürdürebilir; seansı bitirmek için Durdur'u kullanın.",
+        "seansSurerkenHedef": "Seans sürerken hedef değiştirilemez — önce AI Pro'yu durdurun.",
+        "surdurDuraklatmaYok": "Sürüş duraklatılmamış — Sürdür gerekmiyor.",
+        "surdurOnayYok": "Sürdür isteği onay taşımıyor — ekrandaki Sürdür düğmesini kullanın.",
+        "surdurSeansYok": "Süren bir AI Pro seansı yok — sürdürülecek sürüş yok. Yeni seans için öneri alıp onaylayın."
       },
       "hazirlik": {
         "kamera": "Kamera açılamadı. Kablosunu ve başka bir uygulamanın kamerayı kullanmadığını kontrol edip hazırlığı yeniden başlatın.",
@@ -475,7 +479,7 @@
         }
       },
       "sabitNumune": {
-        "durdu": "Plaka {{sn}} sn boyunca doğrulanamadı — bobinler durduruldu. Neden: {{neden}} Ölçüm sürüyor; plaka yeniden doğrulanınca sürüş kendiliğinden devam eder.",
+        "durdu": "Plaka {{sn}} sn boyunca doğrulanamadı — bobinler durduruldu. Neden: {{neden}} Ölçüm sürüyor; sürüş kendiliğinden devam ETMEZ — plakayı düzeltin, kabin güvenliyse Sürdür'e basın.",
         "nedenBulunamadi": "Plaka ya da kuyular kamerada tanınmadı. Plakayı kabinin ortasına düz yerleştirin; kapağı ve ışığı kontrol edin."
       },
       "sonuc": {
@@ -665,6 +669,7 @@
     }
   },
   "estop": {
+    "duraklatmaMesaji": "AI Pro sürüşü kayıp nedeniyle duraklatıldı — operatör Sürdür'e basmadan bobin sürülmez.",
     "kapanisMesaji": "Backend KAPANIYOR — yeni başlatma reddedildi (bobinler durduruluyor).",
     "kayipMesaji": "Hedef gözlemi bir hedef-kaybı durdurmasından ÖNCEYE ait (bayat gözlem) — sürülmedi.",
     "mandalMesaji": "ACİL DURDURMA MANDALLI — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Sıfırla' ile mandalı kaldırın ve başlatmayı yeniden verin.",

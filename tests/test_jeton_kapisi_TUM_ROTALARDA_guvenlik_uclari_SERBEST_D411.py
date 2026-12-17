@@ -173,6 +173,7 @@ _JETONLU_ROTA_SINIFI = {
     "/api/ai/pro/reject": None,
     "/api/ai/pro/status": None,
     "/api/ai/pro/stop": None,
+    "/api/ai/pro/surdur": None,  # TE-4 · Y521: duraklatılan (ücreti alınmış) seansı sürdürür — analiz değil
     "/api/ai/pro/start": "ai_pro_seans",
     "/api/ai/pro/propose": "sensor",
     "/api/ai/rna/kidney": "agir_arastirma",

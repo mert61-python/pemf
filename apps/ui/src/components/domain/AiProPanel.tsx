@@ -289,6 +289,9 @@ interface AiProStatus {
   kediAiProSurusAcik?: boolean;
   /** T3 · Y189: etkin sağlayıcı KOŞULSUZ kipte mi. Alan yoksa (eski backend) koşullu. */
   kosulsuz?: boolean;
+  /** TE-4 · Y521 (yalnız-ek): kayıp (kamera / hedef / plaka) sonrası sürüş DURAKLATILDI — Sürdür (operatör onayı) bekleniyor.
+   *  Alan yoksa (eski backend) kutu çizilmez. */
+  kayipDuraklatma?: { aktif?: boolean; neden?: string } | null;
 }
 interface AiProAction {
   status?: string;
@@ -415,6 +418,8 @@ export function AiProPanel({
   const [kapiUyari, setKapiUyari] = useState(""); // AP-B6: status poll'un `kapiUyari`ı
   /** KA KP4: kabin kamerası kare vermiyor (status poll'un `kameraKoptu`ı; ikinci kaynak WS `ai_vision`). */
   const [webKameraKoptu, setWebKameraKoptu] = useState(false);
+  /** TE-4 (Y521): sunucunun kayıp duraklatması (status poll'un `kayipDuraklatma`ı; null = duraklatma yok). */
+  const [kayipNedeni, setKayipNedeni] = useState<string | null>(null);
   /** KA KP4: kamera kopukluktan döndü → 5 sn "yeniden bağlandı" iletisi. */
   const [yenidenBaglandi, setYenidenBaglandi] = useState(false);
   const oncekiKoptuRef = useRef(false);
@@ -645,6 +650,8 @@ export function AiProPanel({
       setKapiEylem(typeof st.kapiEylem === "string" ? st.kapiEylem : "");
       setKapiUyari(typeof st.kapiUyari === "string" ? st.kapiUyari : "");
       setWebKameraKoptu(st.kameraKoptu === true); // KA KP4
+      // TE-4 (Y521): her okumada YENİDEN hesaplanır (duraklatma sonradan gelir / Sürdür'le kalkar — geç gelen veri).
+      setKayipNedeni(st.kayipDuraklatma?.aktif === true ? String(st.kayipDuraklatma.neden || "") : null);
       if (st.kapiEylem || st.kapiUyari) sonKapiNedeniRef.current = String(st.kapiEylem || st.kapiUyari);
       setHedefEtiket(typeof st.targetLabel === "string" ? st.targetLabel : "");
       setSunucuKosulsuz(st.kosulsuz === true);  // T3 · Y189
@@ -1168,6 +1175,19 @@ export function AiProPanel({
     setBusy(false);
   }, []);
 
+  /** TE-4 (Y521): kayıp nedeniyle DURAKLATILAN sürüşü operatör onayıyla sürdür — sunucu duraklatmayı kaldırır, sürüş ancak bundan
+   *  SONRAKİ yeni gözlemle ve aynı kapılarla sürer. Kabul edilmezse kutu KALIR ve operatöre söylenir. */
+  const surdur = useCallback(async () => {
+    setBusy(true);
+    const res = await apiPost<AiProAction | null>("/ai/pro/surdur", { onay: true, client_id: clientIdRef.current }, null);
+    if (res && res.status === "success") {
+      setKayipNedeni(null);
+    } else {
+      platformAlert(i18n.t("ai.pro.uyari.surdurulemedi"), i18n.t("ai.pro.uyari.surdurulemediGovde"));
+    }
+    setBusy(false);
+  }, []);
+
   const changeOrgan = useCallback(async (id: number) => {
     const onceki = organIdRef.current;
     setOrganId(id);
@@ -1356,6 +1376,15 @@ export function AiProPanel({
   // sonra (sayfa değişse de) tablo %17–36 "sürülüyor" gösteriyordu, bobinler durmuşken. Seans sürmüyorsa tablo boş (0) satırlar.
   const tabloBobinleri: Coil[] = running ? perCoil : [];
   const remaining = IS_WEB ? (v?.remainingSec ?? 0) : remainingSec;
+  /** TE-4 (Y521): sunucunun duraklatma neden kodu → metin (bilinmeyen kod genel metne düşer; anahtarlar statik — K-3). */
+  const kayipNedenMetni =
+    kayipNedeni === "hedef"
+      ? t("ai.pro.kayip.neden.hedef")
+      : kayipNedeni === "kamera"
+        ? t("ai.pro.kayip.neden.kamera")
+        : kayipNedeni === "plaka"
+          ? t("ai.pro.kayip.neden.plaka")
+          : t("ai.pro.kayip.neden.bilinmiyor");
 
   /**
    * HAZIRLIK AŞAMA METNİ (sahip isteği 2026-08-24: "önce kedi tespiti ardından organ tespiti").
@@ -1648,7 +1677,38 @@ export function AiProPanel({
 
       {/* Y300 (ODD B-1): sabit numune seansında ölçüm doğrulanamadı → son onaylı plan sürüyor (kalan sn) ya da pencere doldu,
           bobinler durduruldu → sunucunun NEDENİ (eylem söyler). Yalnız seans sürerken; kedi hattında alanlar boş. */}
-      {running && IS_WEB && v?.surusDurduNeden ? (
+      {/* TE-4 (Y521): kayıp (kamera / hedef / plaka) sonrası sürüş DURAKLATILDI — kaynak dönse de kendiliğinden sürmez: neden + Sürdür
+          (operatör onayı) + Bitir (= Durdur; ASLA kilitlenmez). Sabit numunede sunucunun ayrıntılı nedeni de bu kutuda. */}
+      {running && kayipNedeni !== null ? (
+        <View style={[styles.hazirlikKutu, styles.hazirlikKutuUyari, styles.kayipKutu]} testID="aipro-kayip-duraklatildi" accessibilityRole="alert">
+          <Text style={styles.hazirlikMetin}>{t("ai.pro.kayip.baslik", { neden: kayipNedenMetni })}</Text>
+          {IS_WEB && v?.surusDurduNeden ? (
+            <Text style={styles.hazirlikMetin} testID="aipro-kayip-ayrinti">{v.surusDurduNeden}</Text>
+          ) : null}
+          <Text style={styles.kayipAciklama}>{t("ai.pro.kayip.aciklama")}</Text>
+          <View style={styles.kayipDugmeler}>
+            <TouchableOpacity
+              style={[styles.kayipSurdur, busy && styles.kayipSurdurPasif]}
+              onPress={surdur}
+              disabled={busy}
+              accessibilityRole="button"
+              accessibilityLabel={t("ai.pro.kayip.surdurEtiket")}
+              testID="aipro-kayip-surdur"
+            >
+              <Text style={styles.kayipSurdurMetin}>{t("ai.pro.kayip.surdur")}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.hazirlikIptal}
+              onPress={stop}
+              accessibilityRole="button"
+              accessibilityLabel={t("ai.pro.kayip.bitirEtiket")}
+              testID="aipro-kayip-bitir"
+            >
+              <Text style={styles.hazirlikIptalMetin}>{t("ai.pro.kayip.bitir")}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : running && IS_WEB && v?.surusDurduNeden ? (
         <View style={[styles.hazirlikKutu, styles.hazirlikKutuUyari]} testID="aipro-surus-durdu-neden" accessibilityRole="alert">
           <Text style={[styles.hazirlikMetin, styles.hazirlikMetinKap]}>{v.surusDurduNeden}</Text>
         </View>
@@ -1922,6 +1982,13 @@ const styles = StyleSheet.create({
   hazirlikMetin: { color: "#dbeafe", fontWeight: "700", fontSize: typography.small },
   hazirlikIptal: { paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: 6, backgroundColor: "#334155", flexShrink: 0 },
   hazirlikIptalMetin: { color: "#e2e8f0", fontWeight: "700", fontSize: typography.small },
+  // TE-4 (Y521): kayıp duraklatması kutusu — neden + açıklama + [Sürdür] [Bitir] alt alta
+  kayipKutu: { flexDirection: "column", alignItems: "stretch" },
+  kayipAciklama: { color: "#fde68a", fontSize: typography.small },
+  kayipDugmeler: { flexDirection: "row", justifyContent: "flex-end", gap: spacing.sm },
+  kayipSurdur: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: 6, backgroundColor: "#1d4ed8" },
+  kayipSurdurPasif: { opacity: 0.5 },
+  kayipSurdurMetin: { color: "#fff", fontWeight: "800", fontSize: typography.small },
   // ODD K-3: hazırlıkta görünür durdurma düğmesi (nötr — ACİL DURDUR ile karışmasın)
   hazirlikDurdur: { marginTop: spacing.xs, borderRadius: 10, borderWidth: 1, borderColor: "#64748b", backgroundColor: "#1e293b",
     alignItems: "center", justifyContent: "center", paddingVertical: spacing.xs },

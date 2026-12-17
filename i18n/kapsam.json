@@ -5348,6 +5348,13 @@
      "turler": [
       "sabit"
      ]
+    },
+    {
+     "metin": "kayıp duraklatması — Sürdür bekleniyor",
+     "gerekce": "günlük nedeni (`_frame_kayip_stopu` neden — yalnız logger; TE-4 · Y521)",
+     "turler": [
+      "cagri"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -6547,6 +6554,13 @@
      "gerekce": "mandal dosyası yazım yoklaması nedeni — yalnız günlük",
      "turler": [
       "donus"
+     ]
+    },
+    {
+     "metin": "AI Pro sürüşü kayıp nedeniyle duraklatıldı — operatör Sürdür'e basmadan bobin sürülmez.",
+     "gerekce": "ACİL DURDUR / başlatma kapısı metin SABİTİ: Türkçe kaynakta KALIR (fail-safe yedek); gösterim katalogdan istek dilinde üretilir (eşlik testi `test_TE4_*`; TE-4 · Y521)",
+     "turler": [
+      "sabit"
      ]
     }
    ],

@@ -1194,6 +1194,20 @@
       "tespitGuvenilirDegil": "   ·   ⛔ detection is NOT reliable",
       "tespitGuvenilirTik": "   ·   ✔ detection is reliable"
     },
+    "kayip": {
+      "aciklama": "The coils are not driven automatically even if the image returns. If there are no hands or objects in the cabin and the target looks right, press Resume; press End to finish the session.",
+      "baslik": "⏸ Driving paused — {{neden}}",
+      "bitir": "End",
+      "bitirEtiket": "End the session",
+      "neden": {
+        "bilinmiyor": "target or camera loss",
+        "hedef": "target not seen",
+        "kamera": "the cabin camera gave no image",
+        "plaka": "the plate could not be verified"
+      },
+      "surdur": "Resume",
+      "surdurEtiket": "Resume driving (operator approval)"
+    },
     "kediSurusKapali": "Cat AI Pro driving is off until the cabin position is verified. You can review the analysis and the recommendation; start the session manually from the Control screen.",
     "kosulsuzEtkin": "UNCONDITIONAL mode active: checks are skipped, the position may be unverified.",
     "metrik": {
@@ -1364,6 +1378,8 @@
       "organDegistirilemedi": "Could not change the organ",
       "sunucuKamerasi": "The server camera could not be started",
       "sunucuReddetti": "The server rejected the request ({{durum}}).",
+      "surdurulemedi": "Could not resume",
+      "surdurulemediGovde": "The server did not accept the resume request. Check the status and try again, or press End.",
       "surusKapali": "Driving off",
       "yenidenKonumlanamadi": "Could not re-locate"
     },

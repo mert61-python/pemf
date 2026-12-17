@@ -43,6 +43,7 @@ GOLDEN_ROUTES = {
     ("/api/ai/pro/start", "POST"),
     ("/api/ai/pro/status", "GET"),
     ("/api/ai/pro/stop", "POST"),
+    ("/api/ai/pro/surdur", "POST"),  # TE-4 · Y521 (istem 120 R1b): kayıp duraklatmasını operatör onayıyla sürdür
     # 2026-08-06 — hekim onay kapısı (sahip kararı: onaysız otonom tedavi başlamaz):
     ("/api/ai/pro/propose", "POST"),
     ("/api/ai/pro/approve", "POST"),
@@ -314,4 +315,5 @@ def test_route_contract_unchanged():
     # → 150 (+1 KI1: ai/pro/kalibrasyon/isaret POST — kabin konumu kabin İŞARETLERİNDEN, istem 83 · Y381), 2026-12-03
     # → 152 (+1 DI2 dijital ikiz arşivi: ikiz/arsiv GET · +1 KOŞULLU `/ikiz` statik kökü — paket yoksa düşülür), 2026-12-06 (istem 98)
     # → 155 (+3 DI3 dijital ikize canlı kabin kamerası: ikiz/kamera/{baslat POST, kare GET, durdur POST}), 2026-12-06 (istem 98)
-    assert len(current) == len(beklenen) == 155 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)
+    # → 156 (+1 TE-4 · Y521: ai/pro/surdur POST — kayıp nedeniyle duraklatılan AI Pro sürüşünü operatör onayıyla sürdür), 2026-12-17 (istem 120 R1b)
+    assert len(current) == len(beklenen) == 156 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)

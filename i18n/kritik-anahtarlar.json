@@ -3003,7 +3003,7 @@
    "anahtar": "ai.pro.sabitNumune.durdu",
    "tur": "bobin",
    "kaynak": "apps/backend/servers/ai_router.py",
-   "aciklama": "petri plakası 30 sn doğrulanamadı: bobinler durduruldu + neden (Y300)"
+   "aciklama": "petri plakası 8 sn (KP8) doğrulanamadı: bobinler durduruldu + neden; sürüş kendiliğinden DÖNMEZ, Sürdür ister (Y300 · Y521)"
   },
   {
    "yuzey": "sunucu",
@@ -3648,6 +3648,41 @@
    "tur": "bobin",
    "kaynak": "apps/ui/src/components/domain/AiProPanel.tsx",
    "aciklama": "KA KP4: kabin kamerası koptu — bobinler durduruldu (bobin uyarısı; yumuşatılmaz)"
+  },
+  {
+   "yuzey": "sunucu",
+   "anahtar": "estop.duraklatmaMesaji",
+   "tur": "seans",
+   "kaynak": "apps/backend/utils/estop_mandali.py",
+   "aciklama": "TE-4 · Y521: AI Pro kayıp duraklatmasında START reddi (operatör Sürdür'e basmadan bobin sürülmez)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ai.pro.kayip.baslik",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/components/domain/AiProPanel.tsx",
+   "aciklama": "TE-4 · Y521: kayıp (kamera / hedef / plaka) sonrası sürüş duraklatıldı — neden"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ai.pro.kayip.aciklama",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/components/domain/AiProPanel.tsx",
+   "aciklama": "TE-4 · Y521: görüntü dönse de bobinler kendiliğinden sürülmez; Sürdür / Bitir"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ai.pro.kayip.surdur",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/components/domain/AiProPanel.tsx",
+   "aciklama": "TE-4 · Y521: duraklatılan sürüşü operatör onayıyla sürdür düğmesi"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ai.pro.kayip.bitir",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/components/domain/AiProPanel.tsx",
+   "aciklama": "TE-4 · Y521: duraklatılan seansı bitir (= Durdur) düğmesi"
   }
  ],
  "bekleyen": [

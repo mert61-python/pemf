@@ -162,7 +162,11 @@ def test_KRITIK_petri_ENGEL_turlarinda_SURUS_KESINTISIZ_son_plan_ve_HEMEN_yenide
     assert not ws.get("surusDurduNeden"), ws.get("surusDurduNeden")
 
 
-def test_KRITIK_petri_pencere_DOLUNCA_STOP_ve_panelde_NEDEN_sonra_dogrulaninca_SURER(monkeypatch, tmp_path):
+def test_KRITIK_petri_pencere_DOLUNCA_STOP_ve_panelde_NEDEN_dogrulaninca_KENDILIGINDEN_SURMEZ_Surdur_ile_SURER(
+    monkeypatch, tmp_path
+):
+    """TE-4 (Y521, 2.4.2): pencere dolunca STOP + neden; plaka yeniden doğrulansa da sürüş KENDİLİĞİNDEN dönmez (kayıp
+    duraklatması — tezgâh 15-12 TY3 #66: sahip elini kabine sokacaktı); operatör Sürdür'e basınca sürer ve eski neden kalkar."""
     from servers import ai_pro_hedef
 
     with _calistir(monkeypatch, tmp_path, pencere_s=2.5) as (ns, durum):
@@ -178,6 +182,11 @@ def test_KRITIK_petri_pencere_DOLUNCA_STOP_ve_panelde_NEDEN_sonra_dogrulaninca_S
         yeniden = ap.surus_paketleri(ns, stop_sonrasi)
         neden_bildirimi = _bildirimler(ns, "doğrulanamadı")
         durum["mod"] = "bulundu"
+        donus_once = ap.paket_sayisi(ns)
+        kendiliginden = ap.bekle(lambda: bool(ap.calisan(ns)), 3.5)  # ≥ 3 tur: yeniden ölçüm (her tur) doğrular
+        donus_paketleri = ap.surus_paketleri(ns, donus_once)
+        ws_durak = _son_ws(ns)
+        r = ns.c.post("/api/ai/pro/surdur", json={"onay": True})
         surdu = ap.bekle(lambda: _teldeki_duty(ns) == tuple(D_PLAN) and bool(ap.calisan(ns)), 5)
         ap.bekle(lambda: False, 1.2)
         ap.bekle(lambda: not _son_ws(ns).get("surusDurduNeden"), 5)  # YC1c: yükte yeni kare gecikebilir (iddia aynen)
@@ -195,10 +204,16 @@ def test_KRITIK_petri_pencere_DOLUNCA_STOP_ve_panelde_NEDEN_sonra_dogrulaninca_S
     assert len(neden_bildirimi) == 1 and engel_metni in neden_bildirimi[0], (
         f"neden bildirimi tek değil / engel metni yok: {neden_bildirimi}"
     )
-    assert surdu and aktif is True, "plaka yeniden doğrulanınca sürüş SÜRMEDİ (seans bitmemeli)"
+    assert not kendiliginden and not donus_paketleri, (
+        f"TE-4: plaka yeniden doğrulanınca sürüş operatör onayı OLMADAN döndü ({len(donus_paketleri)} duty>0 paket)"
+    )
+    assert ws_durak.get("kayipDuraklatma") == {"aktif": True, "neden": "plaka"}, ws_durak.get("kayipDuraklatma")
+    assert r.status_code == 200, r.text[:300]
+    assert surdu and aktif is True, "Sürdür'den sonra sürüş SÜRMEDİ (seans bitmemeli)"
     assert not ws_sonra.get("surusDurduNeden"), (
         f"sürüş sürerken eski neden panelde kaldı: {ws_sonra.get('surusDurduNeden')!r}"
     )
+    assert ws_sonra.get("kayipDuraklatma") == {"aktif": False, "neden": ""}
 
 
 def test_KRITIK_petri_pencere_SON_BASARILI_plandan_sayilir_seans_basindan_DEGIL(monkeypatch, tmp_path):

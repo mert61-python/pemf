@@ -983,10 +983,10 @@ def _muhasebe_sid():
 def _sabit_numune_stopu(odak_engeli, bildir: bool) -> str:
     """Y300 (ODD B-1): sabit numunede tolerans penceresi doldu → kayıp nesli artar (uçuştaki "bulundu" gözlemi süremez) + STOP.
     STOP doğrulanamayan HER turda yinelenir (idempotent; Ö.4-Y8: STOP yalnız artar); bildirim + günlük yalnız pencerenin İLK
-    STOP'unda (`bildir`). Seans bitmez: plaka yeniden doğrulanınca sürüş sürer (kedi kayıp STOP'uyla aynı ilke).
-    Döner: panelde gösterilen neden (cihaz dili; boş DEĞİL)."""
+    STOP'unda (`bildir`). Seans bitmez; TE-4 (Y521): sürüş KAYIP DURAKLATMASINA girer — plaka yeniden doğrulansa da operatör
+    Sürdür'e basmadan sürülmez. Döner: panelde gösterilen neden (cihaz dili; boş DEĞİL)."""
     try:
-        estop_mandali.kayip_nesli_artir()
+        estop_mandali.kayip_nesli_artir(neden="plaka")
     except Exception:
         logger.exception("AI Pro (sabit numune): kayıp nesli artırılamadı (STOP yine gönderilir)")
     try:
@@ -999,7 +999,7 @@ def _sabit_numune_stopu(odak_engeli, bildir: bool) -> str:
             _apx._bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.aiProSabitNumuneDurdu", dil=d))
             _apx._bildir(lambda d: _sabit_numune_neden_metni(odak_engeli, dil=d), "warning")
             logger.warning(
-                "AI Pro (sabit numune): hedef %d sn doğrulanamadı → bobinler DURDURULDU (engel: %s; plaka doğrulanınca sürüş sürer).",
+                "AI Pro (sabit numune): hedef %d sn doğrulanamadı → bobinler DURDURULDU (engel: %s; sürüş operatör Sürdür'e basınca sürer — Y521).",
                 int(_SABIT_NUMUNE_TOLERANS_S),
                 (odak_engeli or {}).get("engel") if isinstance(odak_engeli, dict) else None,
             )
@@ -2215,10 +2215,11 @@ def _kamera_kaybi_stopu(seri: int) -> None:
     """GB-B1 (GI3): kabin kamerası `seri` ardışık okumadır kare vermiyor (USB çekildi / sürücü dondu ya da istisna) = hedef
     GÖRÜLMÜYOR → hedef kaybıyla AYNI STOP: kayıp nesli artar (uçuştaki "bulundu" gözlemi süremez), AI'nın sürdüğü bobinlere STOP,
     kayıt nedeni hedef kaybı. Her hatalı okumada yinelenir (idempotent; Ö.4-Y8: STOP yalnız artar); teyitsiz bildirimi + günlük N
-    okumada bir. Seans bitmez: kamera dönüp hedef bulununca sürüş sürer. ASLA fırlatmaz (döngü iş parçacığı ölmesin)."""
+    okumada bir. Seans bitmez; TE-4 (Y521): kamera dönse de sürüş operatör Sürdür'e basana dek DURAKLATILIR. ASLA fırlatmaz
+    (döngü iş parçacığı ölmesin)."""
     _bildir = seri % _AI_LOST_STOP_STREAK == 0
     try:
-        estop_mandali.kayip_nesli_artir()
+        estop_mandali.kayip_nesli_artir(neden="kamera")
     except Exception:
         logger.exception("AI Pro: kayıp nesli artırılamadı (kamera kaybı STOP'u yine gönderilir)")
     try:
@@ -2229,11 +2230,31 @@ def _kamera_kaybi_stopu(seri: int) -> None:
         if _bildir:
             _apx._bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.aiProHedefKaybi", dil=d))
             logger.warning(
-                "AI Pro: kabin kamerası %d ardışık okumadır kare vermiyor → bobinler DURDURULDU (kamera dönüp hedef bulununca sürüş sürer).",
+                "AI Pro: kabin kamerası %d ardışık okumadır kare vermiyor → bobinler DURDURULDU (sürüş operatör Sürdür'e basınca sürer — Y521).",
                 seri,
             )
     except Exception:
         logger.exception("AI Pro: kamera kaybı STOP hatası")
+
+
+def _duraklatma_yuku() -> dict:
+    """TE-4 (Y521): panelin okuduğu kayıp duraklatması — {aktif, neden (makine kodu: hedef / kamera / plaka)}."""
+    d = estop_mandali.kayip_duraklatmasi()
+    return {"aktif": bool(d["aktif"]), "neden": str(d["neden"] or "")}
+
+
+def _duraklatma_stopu(bildir: bool) -> None:
+    """TE-4 (Y521): KAYIP DURAKLATMASINDA her turda STOP yinelenir (i7-F-1 arka kalkanıyla AYNI: idempotent, Ö.4-Y8 STOP yalnız
+    artar); teyitsiz STOP bildirimi hedef kaybıyla AYNI sıklıkta (`bildir`: N turda bir). Duraklatmayı kuran kayıp STOP'u kaydı
+    zaten yaptı → kayıt / günlük YOK. ASLA fırlatmaz (döngü iş parçacığı ölmesin)."""
+    try:
+        import servers.api_server as _apx
+
+        _teyitsiz = _apx._stop_session_coils(range(1, 8))
+        if bildir:
+            _apx._bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.aiProHedefKaybi", dil=d))
+    except Exception:
+        logger.exception("AI Pro: kayıp duraklatması STOP hatası")
 
 
 #: KA KP4 (istem 112): kopuk kabin kamerası bu aralıkla bırakılıp YENİDEN AÇILIR — USB geri takılınca OpenCV aynı `VideoCapture`
@@ -2395,6 +2416,9 @@ def _ai_pro_loop(dongu_muhru=None):
     _son_plan = None  # (D, P, kayıp damgası): son DOĞRULANMIŞ turda telde sürülen plan
     _son_dogrulama = time.monotonic()  # seans başı = pencere başı (ilk ölçüm beklenir)
     _tolerans_neden = ""  # pencere doldu → STOP gönderildi; panelde gösterilen neden ("" = yok)
+    # TE-4 (Y521): operatörün Sürdür sayacı — değişince kayıp sayacı / sabit numune penceresi TAZE başlar.
+    _son_surdurme = estop_mandali.kayip_duraklatmasi()["surdurme"]
+    _duraklatma_turu = 0  # TE-4: duraklatmadaki tur sayısı (teyitsiz STOP bildirimi N turda bir)
     _surus_muhasebesi.basla(_muhasebe_sid())  # YS2 a (B1): seans kaydının gerçek sürüş süresi / dozu / durdurma nedeni
     while _ai_loop_active and _dongu_gecerli():
         start_time = time.time()
@@ -2544,12 +2568,25 @@ def _ai_pro_loop(dongu_muhru=None):
             kedi_var = bool(_ai_organ_cache.get("kedi_var"))
             # Gösterilen organ = sürülen organ (koordinat bulunduysa); yoksa seçili hedef.
             _gosterim_oid = _c_oid if (localized and isinstance(_c_oid, int) and _c_oid >= 0) else _ai_organ_id
+            # ⚠️ TE-4 (Y521): KAYIP DURAKLATMASI — kayıp STOP'undan sonra kaynak (kamera / hedef / plaka) dönse de sürülmez;
+            # yalnız operatörün Sürdür'ü kaldırır. Sürdür sonrası kayıp sayacı + sabit numune penceresi TAZE başlar.
+            _durak = estop_mandali.kayip_duraklatmasi()
+            if _durak["surdurme"] != _son_surdurme:
+                _son_surdurme = _durak["surdurme"]
+                _lost_streak = _duraklatma_turu = 0
+                _son_plan = None
+                _son_dogrulama = time.monotonic()
+                _tolerans_neden = ""
+            _duraklatildi = bool(_durak["aktif"])
             # ⚠️ 1-C inceleme i7-F-1: bir hedef-kaybı STOP'undan ESKİ "bulundu" gözlemi (ör. STOP'tan sonra biten uçuştaki
-            # lokalizasyon) BULUNDU SAYILMAZ: sürülmez, kayıp sayılır. Asıl kapı sürüşte (HC, durum kilidi altında).
+            # lokalizasyon) BULUNDU SAYILMAZ: sürülmez, kayıp sayılır. Asıl kapı sürüşte (HC, durum kilidi altında) — TE-4
+            # duraklatmasını da o kapı uygular (`gozlem_engeli`).
             _bulundu = bool(localized) and not estop_mandali.gozlem_engeli(kayip_damgasi)
             # ⚠️ D1.60 (A-16, 2. katman): yalnız ONAYLANAN hedef sürülür (`/start`ın döngü mührü). Mühür dışı hedefin
             # koordinatı "hedef yok" sayılır → sürülmez, N turda STOP. Mühürsüz eski çağıranlar (`dongu_muhru` None) aynen.
-            _surulebilir_hedef = _bulundu and (dongu_muhru is None or _c_oid == dongu_muhru.get("hedef"))
+            _surulebilir_hedef = (
+                _bulundu and not _duraklatildi and (dongu_muhru is None or _c_oid == dongu_muhru.get("hedef"))
+            )
             _surulen: list = []  # D1.84: bu turda telde GERÇEKTEN sürülen bobinler (perCoil `suruldu`)
             _odak_engeli = None  # Y300: bu turda doz planı ENGELLİ ise sağlayıcının engeli (panel nedeni)
             _dogrulama_kalan = None  # Y300: tolerans penceresinde kalan sn (yalnız doğrulanamayan turda; panel)
@@ -2598,7 +2635,13 @@ def _ai_pro_loop(dongu_muhru=None):
                         _son_plan = (list(D), list(P), kayip_damgasi)
                         _son_dogrulama = time.monotonic()
                         _tolerans_neden = ""
-            if not _surulebilir_hedef and _sabit_numune:
+            if _duraklatildi:
+                # TE-4: duraklatmada sürüş YOK ve kayıp SAYILMAZ (kayıt + ilk bildirim duraklatmayı kuran kayıpta gitti; panel
+                # nedeni `_tolerans_neden` korunur); arka kalkan STOP'u her turda, teyitsiz bildirimi N turda bir.
+                D, P, e_field = [0.0] * 7, [0.0] * 7, 0.0
+                _duraklatma_turu += 1
+                _duraklatma_stopu(bildir=_duraklatma_turu % _AI_LOST_STOP_STREAK == 0)
+            elif not _surulebilir_hedef and _sabit_numune:
                 # ── Y300 (ODD B-1): sabit numune — doğrulanamayan tur KAYIP SAYILMAZ; hemen yeniden ölç ──
                 D, P, e_field = [0.0] * 7, [0.0] * 7, 0.0
                 _ai_relocalize = True
@@ -2630,8 +2673,8 @@ def _ai_pro_loop(dongu_muhru=None):
                 # bobinleri kapali saniyordu. _MIN_RELIABILITY yorumunun NIYETI zaten
                 # "coil SURULMEZ"di; artik aktif olarak durduruluyor.
                 # Tek kare kaybinda durdurmak tedaviyi kirilgan yapar (tespit anlik sekebilir) →
-                # ARDISIK _AI_LOST_STOP_STREAK kayiptan sonra durdur, tekrar bulununca surmeye
-                # devam eder (seansi bitirmez; sure-watchdog + teardown kendi isini gorur).
+                # ARDISIK _AI_LOST_STOP_STREAK kayiptan sonra durdur (seansi bitirmez; sure-watchdog + teardown kendi isini
+                # gorur). TE-4 (Y521): tekrar bulununca KENDILIGINDEN SURMEZ — kayip duraklatmasi, operatorun Surdur'u ister.
                 _lost_streak += 1
                 # ⚠️ 1-C inceleme i7-F-1 (arka kalkan): STOP eskiden yalnız `== N` turunda gidiyordu — kayıp STOP'unu atlatan
                 # bir sürüşten sonra hedef kayıp kaldıkça bir daha STOP gelmiyordu. N ve sonrasındaki HER kayıp turunda STOP
@@ -2639,7 +2682,8 @@ def _ai_pro_loop(dongu_muhru=None):
                 if _lost_streak >= _AI_LOST_STOP_STREAK:
                     _bildir = _lost_streak % _AI_LOST_STOP_STREAK == 0
                     try:
-                        estop_mandali.kayip_nesli_artir()  # uçuştaki "bulundu" gözlemleri bu STOP'tan SONRA süremez
+                        # uçuştaki "bulundu" gözlemleri bu STOP'tan SONRA süremez + TE-4 duraklatması kurulur
+                        estop_mandali.kayip_nesli_artir(neden="hedef")
                     except Exception:
                         logger.exception("AI Pro: kayıp nesli artırılamadı (STOP yine gönderilir)")
                     try:
@@ -2655,7 +2699,7 @@ def _ai_pro_loop(dongu_muhru=None):
                             )
                             logger.warning(
                                 "AI Pro: hedef %d ardisik iterasyondur bulunamadi → bobinler DURDURULDU "
-                                "(hedef yeniden bulunursa surus devam eder).",
+                                "(surus operator Surdur'e basinca devam eder — Y521).",
                                 _lost_streak,
                             )
                     except Exception:
@@ -2734,6 +2778,8 @@ def _ai_pro_loop(dongu_muhru=None):
                 # pencere dolup bobinler durdurulduysa NEDEN (cihaz dili). Kedi hattında ikisi de boş.
                 "dogrulamaKalanSn": _dogrulama_kalan,
                 "surusDurduNeden": _tolerans_neden,
+                # YALNIZ-EK (TE-4 · Y521): kayıp duraklatması (panel "Sürdür / Bitir" kutusu) — /status ile AYNI biçim.
+                "kayipDuraklatma": _duraklatma_yuku(),
             }
             try:
                 _ws_broadcast_sync({"type": "ai_vision", "data": ws_data})
@@ -3439,6 +3485,8 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
         _ai_started_at = time.monotonic()
         _ai_relocalize = True  # başlangıçta hemen cat_organ lokalizasyonu yap
         _kapi_ardisik_sifirla()  # KA KP9: seans başında kapı iletisi sayacı taze
+        # TE-4 (Y521): önceki seansın kayıp duraklatması yeni (hekim onaylı) seansı kilitlemez.
+        estop_mandali.kayip_duraklatmasini_sifirla()
         # Kilit sırası _ai_loop_lock → _ai_cache_lock (hazırlık ucuyla aynı; ters sıra depoda YOK).
         with _ai_cache_lock:
             _ai_organ_cache["localized"] = False
@@ -3689,6 +3737,45 @@ def _ai_pro_satirini_kapat(seans: dict | None, sebep: str) -> None:
         logger.exception("AI Pro seans satırı kapatılamadı (%s)", sebep)
 
 
+class AiProSurdurPayload(BaseModel):
+    """TE-4 (Y521): operatörün Sürdür onayı. Gövde ZORUNLU JSON `{"onay": true}` (Sıfırla gibi; basit POST reddedilir — D5)."""
+
+    onay: bool
+    client_id: str = ""
+
+
+@ai_router.post("/api/ai/pro/surdur")
+def ai_pro_surdur(payload: AiProSurdurPayload):
+    """TE-4 (Y521): kayıp (kamera / hedef / plaka) nedeniyle DURAKLATILAN AI Pro sürüşünü OPERATÖR ONAYIYLA sürdür.
+
+    BOBİN SÜRMEZ: yalnız duraklatmayı kaldırır — sürüş ancak bundan SONRA alınan yeni gözlemle ve AYNI kapılarla (mühür, sürüş
+    nesli, mandal, onaylı hedef; HC durum kilidi altında) sürer. Seansı yalnız SAHİBİ sürdürür (yabancı 403 — [B1] deny-only);
+    "Bitir" = `/ai/pro/stop` (herkese açık, Ö.4-Y8). ACİL DURDUR mandalı / bayat seans 409."""
+    global _ai_relocalize
+    if payload.onay is not True:
+        raise HTTPException(status_code=422, detail=ceviri.t("ai.pro.hata.surdurOnayYok"))
+    if _ai_kare_yabanci(payload.client_id):
+        raise HTTPException(status_code=403, detail=ceviri.t("ai.pro.hata.sahipDegilSurdur"))
+    _muhur = _ai_pro_surus_muhru()
+    if _muhur is None:
+        raise HTTPException(status_code=409, detail=ceviri.t("ai.pro.hata.surdurSeansYok"))
+    _engel = estop_mandali.baslatma_engeli(_muhur["nesil"])
+    if _engel:
+        raise HTTPException(status_code=409, detail=_engel)
+    _onceki = estop_mandali.kayip_duraklatmasi()
+    if not estop_mandali.kayip_surdur():
+        raise HTTPException(status_code=409, detail=ceviri.t("ai.pro.hata.surdurDuraklatmaYok"))
+    # Mobil kare sayacı taze başlar (onaydan önceki "sürülemedi" kareleri yeni bir duraklatma kurmasın) + hemen yeniden ölç.
+    with _frame_kayip_kilit:
+        _frame_kayip["seri"] = 0
+    _ai_relocalize = True
+    logger.warning(
+        "AI Pro: kayıp duraklatması (neden %s) OPERATÖR ONAYIYLA kaldırıldı — yeni gözlemle sürüş sürer (Y521).",
+        _onceki.get("neden"),
+    )
+    return {"status": "success", "kayipDuraklatma": _duraklatma_yuku()}
+
+
 @ai_router.post("/api/ai/pro/organ")
 def set_ai_pro_organ(payload: AiProStartPayload = AiProStartPayload()):
     """Hedef organı değiştir (loop çalışırken de geçerli) + hemen yeniden-lokalize et."""
@@ -3917,6 +4004,8 @@ def ai_pro_status():
         "kapiUyari": _ai_organ_cache.get("kapi_uyari") or "",
         # YALNIZ-EK (KA KP4): kabin kamerası kare vermiyor (bobinler durduruldu, konum bayat) — panel iletisi
         "kameraKoptu": bool(_ai_organ_cache.get("kamera_koptu")),
+        # YALNIZ-EK (TE-4 · Y521): kayıp duraklatması — panel neden + "Sürdür" (operatör onayı) + "Bitir" gösterir.
+        "kayipDuraklatma": _duraklatma_yuku(),
         "mmPerPx": _ai_organ_cache.get("mm_per_px"),
         "targetLabel": _ai_organ_cache.get("target_label") or "",
         "subjectLabel": _aktif_saglayici().subject_label,
@@ -3985,11 +4074,12 @@ async def _frame_kayip_stopu(neden: str, seri: int = _AI_LOST_STOP_STREAK) -> No
     """İG-5.1: AI'nın sürdüğü bobinlere STOP (döngünün hedef-kaybı durdurmasıyla aynı kapsam). STOP yalnız artar (Ö.4-Y8).
 
     ⚠️ 1-C inceleme i7-F-1: STOP'tan ÖNCE hedef-kaybı nesli artar → bu STOP'tan önce başlamış bir "bulundu" gözlemi
-    (tahminde bekleyen uçuştaki kare) artık SÜREMEZ (`update_coil` kilit altında reddeder). Sürüş yetkisi KESİLMEZ:
-    hedef yeniden bulununca (yeni gözlem) sürüş sürer. Yinelenen STOP'ta bildirim/günlük N karede bir."""
+    (tahminde bekleyen uçuştaki kare) artık SÜREMEZ (`update_coil` kilit altında reddeder). Sürüş yetkisi KESİLMEZ, ama
+    TE-4 (Y521): hedef yeniden bulunsa da sürüş KAYIP DURAKLATMASINDA kalır — operatör Sürdür'e basınca (ondan sonraki yeni
+    gözlemle) sürer. Yinelenen STOP'ta bildirim/günlük N karede bir."""
     _bildir = seri % _AI_LOST_STOP_STREAK == 0
     try:
-        estop_mandali.kayip_nesli_artir()
+        estop_mandali.kayip_nesli_artir(neden="hedef")
     except Exception:
         logger.exception("AI Pro /frame: kayıp nesli artırılamadı (STOP yine gönderilir)")
     try:
@@ -4003,8 +4093,8 @@ async def _frame_kayip_stopu(neden: str, seri: int = _AI_LOST_STOP_STREAK) -> No
         logger.exception("AI Pro /frame: hedef-kayıp STOP hatası")
     if _bildir:
         logger.warning(
-            "AI Pro /frame: hedef %d ardışık karedir bulunamadı (%s) → bobinler DURDURULDU (hedef yeniden bulunursa "
-            "sürüş sürer).",
+            "AI Pro /frame: hedef %d ardışık karedir sürülemedi (%s) → bobinler DURDURULDU (sürüş operatör Sürdür'e "
+            "basınca sürer — Y521).",
             seri,
             neden,
         )
@@ -4135,10 +4225,15 @@ async def ai_pro_frame(
         # kayıp karede — i7-F-1 arka kalkanı) AI'nın sürdüğü bobinlere STOP. Yabancı kare sayılmaz.
         # D1.E07: "bulundu" sayacı sıfırlaması tahminden SONRA (aşağıda) — doz modeli her karede hata verirse sayaç
         # sıfırlanıp STOP hiç gelmezdi (önceki doz keep-alive ile sürerdi).
+        # TE-4 (Y521): KAYIP DURAKLATMASINDA taze gözlem de `gozlem_engeli`nde reddedilir → kare "sürülemedi" sayılır ve STOP
+        # N'de ve sonrasında yinelenir (arka kalkan; duraklatmanın İLK nedeni değişmez). Sürdür bu sayacı sıfırlar.
         if session_active and not is_foreign and not _surulebilir_hedef:
             _seri = _frame_hedef_durumu(_muhur, False)
             if _seri >= _AI_LOST_STOP_STREAK:
-                await _frame_kayip_stopu("hedef bulunamadı", _seri)
+                _durakta = estop_mandali.kayip_duraklatmasi()["aktif"]
+                await _frame_kayip_stopu(
+                    "kayıp duraklatması — Sürdür bekleniyor" if _durakta else "hedef bulunamadı", _seri
+                )
 
         D, P, e_field = [0.0] * 7, [0.0] * 7, 0.0
         _surdu = False

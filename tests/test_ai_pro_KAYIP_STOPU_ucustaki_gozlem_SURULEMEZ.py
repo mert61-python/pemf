@@ -97,11 +97,18 @@ def _kayip_suruyor_sonra_yeniden_bulma(o, durum, kol: str):
     for _ in range(2 * N_PIN):
         ap.kare(o)  # hedef HÂLÂ kayıp
     assert ap.calisan(o) == [], f"{kol}: hedef kayıpken bobinler yeniden çalışıyor {ap.calisan(o)}"
-    # KARŞIT: kayıp nesli aşırı engellemez — hedef YENİDEN bulununca (yeni gözlem) sürüş sürer, seans bitmez.
+    # TE-4 (Y521, 2.4.2): hedef YENİDEN bulunsa da sürüş KENDİLİĞİNDEN dönmez (kayıp duraklatması) — operatörün Sürdür'ü ister.
     durum["mod"] = "bulundu"
     j = ap.kare(o).json()
+    assert j.get("driven") is not True and ap.calisan(o) == [], (
+        f"{kol}: hedef yeniden bulununca sürüş operatör onayı OLMADAN döndü ({j.get('driven')})"
+    )
+    # KARŞIT: kayıp nesli aşırı engellemez — Sürdür'den sonra (yeni gözlem) sürüş sürer, seans bitmez.
+    r = o.c.post("/api/ai/pro/surdur", json={"onay": True})
+    assert r.status_code == 200, f"{kol}: Sürdür reddedildi {r.status_code} {r.text[:200]}"
+    j = ap.kare(o).json()
     assert j.get("driven") is True and ap.calisan(o), (
-        f"{kol}: hedef yeniden bulununca sürüş SÜRMEDİ ({j.get('driven')})"
+        f"{kol}: Sürdür'den sonra hedef bulunmuşken sürüş SÜRMEDİ ({j.get('driven')})"
     )
     with o.api._session_lock:
         assert o.api._active_session.get("is_active") is True, f"{kol}: kayıp STOP'u seansı bitirdi"

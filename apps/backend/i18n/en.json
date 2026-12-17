@@ -420,7 +420,11 @@
         "sahipDegil": "You are not the owner of this AI Pro session.",
         "sahipDegilHedef": "You are not the owner of this AI Pro session; the target cannot be changed.",
         "sahipDegilOrgan": "You are not the owner of this AI Pro session; the organ cannot be changed.",
-        "seansSurerkenHedef": "The target cannot be changed while a session is running — stop AI Pro first."
+        "sahipDegilSurdur": "This session was started from another device — only that device can resume driving; use Stop to end the session.",
+        "seansSurerkenHedef": "The target cannot be changed while a session is running — stop AI Pro first.",
+        "surdurDuraklatmaYok": "Driving is not paused — no need to resume.",
+        "surdurOnayYok": "The resume request carries no confirmation — use the Resume button on the screen.",
+        "surdurSeansYok": "There is no running AI Pro session — nothing to resume. For a new session, get a proposal and approve it."
       },
       "hazirlik": {
         "kamera": "The camera could not be opened. Check its cable and that no other app is using the camera, then restart the preparation.",
@@ -475,7 +479,7 @@
         }
       },
       "sabitNumune": {
-        "durdu": "The plate could not be verified for {{sn}} s — the coils were stopped. Reason: {{neden}} Measurement continues; driving resumes automatically once the plate is verified again.",
+        "durdu": "The plate could not be verified for {{sn}} s — the coils were stopped. Reason: {{neden}} Measurement continues; driving does NOT resume automatically — fix the plate and, if the cabin is safe, press Resume.",
         "nedenBulunamadi": "The plate or its wells were not recognised by the camera. Place the plate flat in the centre of the cabin and check the lid and the lighting."
       },
       "sonuc": {
@@ -665,6 +669,7 @@
     }
   },
   "estop": {
+    "duraklatmaMesaji": "AI Pro driving is paused after a loss — the coils are not driven until the operator presses Resume.",
     "kapanisMesaji": "The backend is SHUTTING DOWN — the new start was rejected (the coils are being stopped).",
     "kayipMesaji": "The target observation belongs to BEFORE a target-loss stop (stale observation) — the coils were not driven.",
     "mandalMesaji": "EMERGENCY STOP LATCHED — the new start was rejected. Check the coils, clear the latch with 'Reset' on the screen and give the start command again.",

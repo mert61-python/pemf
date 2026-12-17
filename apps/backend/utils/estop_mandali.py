@@ -75,6 +75,8 @@ NESIL_MESAJI = "Komut bir durdurma ya da acil durdurmadan ÖNCEYE ait (bayat sü
 
 KAYIP_MESAJI = "Hedef gözlemi bir hedef-kaybı durdurmasından ÖNCEYE ait (bayat gözlem) — sürülmedi."
 
+DURAKLATMA_MESAJI = "AI Pro sürüşü kayıp nedeniyle duraklatıldı — operatör Sürdür'e basmadan bobin sürülmez."
+
 KAPANIS_MESAJI = "Backend KAPANIYOR — yeni başlatma reddedildi (bobinler durduruluyor)."
 
 
@@ -96,6 +98,10 @@ def nesil_mesaji(dil: str | None = None) -> str:
 
 def kayip_mesaji(dil: str | None = None) -> str:
     return _metin(lambda: ceviri.t("estop.kayipMesaji", dil=dil), KAYIP_MESAJI)
+
+
+def duraklatma_mesaji(dil: str | None = None) -> str:
+    return _metin(lambda: ceviri.t("estop.duraklatmaMesaji", dil=dil), DURAKLATMA_MESAJI)
 
 
 def kapanis_mesaji(dil: str | None = None) -> str:
@@ -130,6 +136,8 @@ _baglam: contextvars.ContextVar = contextvars.ContextVar("pemf_surus_nesli", def
 # 1-C inceleme i7-F-1: HEDEF-KAYBI nesli (AI Pro) — sürüş neslinden AYRI (bkz. `kayip_nesli_artir`).
 _kayip_nesli = 0
 _kayip_baglam: contextvars.ContextVar = contextvars.ContextVar("pemf_kayip_damgasi", default=None)
+# TE-4 (Y521): KAYIP DURAKLATMASI — kayıp STOP'u kurar, yalnız operatörün Sürdür'ü (`kayip_surdur`) ya da yeni seans kaldırır.
+_kayip_duraklatma = {"aktif": False, "neden": "", "zaman": 0.0, "surdurme": 0}
 
 
 def nesil() -> int:
@@ -533,13 +541,47 @@ def kayip_nesli() -> int:
         return _kayip_nesli
 
 
-def kayip_nesli_artir() -> int:
+def kayip_nesli_artir(neden: str = "hedef") -> int:
     """Hedef-kaybı STOP'u: uçuştaki "bulundu" gözlemlerini geçersiz kıl. STOP'tan ÖNCE çağrılır; mandala ve sürüş
-    nesline dokunmaz; STOP'u kapılamaz (Ö.4-Y8)."""
+    nesline dokunmaz; STOP'u kapılamaz (Ö.4-Y8).
+
+    ⚠️ TE-4 (Y521, tezgâh 15-12: iki kez operatörün eli kabindeyken sürüş kendiliğinden döndü): aynı kritik bölgede KAYIP
+    DURAKLATMASI kurulur — kaynak (kamera / hedef / plaka) geri gelse de AI Pro sürüşü operatör Sürdür'e (`kayip_surdur`)
+    basana dek `gozlem_engeli`nde (HC durum kilidi altında) reddedilir. `neden` (makine kodu: hedef / kamera / plaka)
+    duraklatmanın İLK nedenidir; yinelenen STOP'lar onu değiştirmez."""
     global _kayip_nesli
     with _kilit:
         _kayip_nesli += 1
+        if not _kayip_duraklatma["aktif"]:
+            _kayip_duraklatma.update(aktif=True, neden=str(neden or "hedef")[:40], zaman=time.time())
         return _kayip_nesli
+
+
+def kayip_duraklatmasi() -> dict:
+    """TE-4: duraklatmanın anlık görüntüsü {aktif, neden, zaman, surdurme} (`surdurme` her Sürdür'de artar)."""
+    with _kilit:
+        return dict(_kayip_duraklatma)
+
+
+def kayip_surdur() -> bool:
+    """TE-4 (Y521): operatörün Sürdür onayı — duraklatmayı kaldırır. Duraklatma yoksa hiçbir şey yapmaz (False).
+
+    Kayıp nesli de artar: duraklatma SIRASINDA alınmış gözlemler (onaydan önce görülen kare) sürmez; yalnız onaydan SONRA
+    alınan yeni gözlem sürer. Yalnız START tarafını açar — STOP / ACİL DURDUR bundan bağımsız (Ö.4-Y8)."""
+    global _kayip_nesli
+    with _kilit:
+        if not _kayip_duraklatma["aktif"]:
+            return False
+        _kayip_nesli += 1
+        _kayip_duraklatma.update(aktif=False, neden="", zaman=0.0, surdurme=_kayip_duraklatma["surdurme"] + 1)
+        return True
+
+
+def kayip_duraklatmasini_sifirla() -> None:
+    """TE-4: YENİ seans (hekim onaylı `/ai/pro/start`) duraklatmayı kaldırır — önceki seansın kaybı yenisini kilitlemez.
+    Kayıp nesline DOKUNMAZ (seans başı bir kayıp STOP'u değildir; yeni seans konumu zaten baştan ölçer)."""
+    with _kilit:
+        _kayip_duraklatma.update(aktif=False, neden="", zaman=0.0)
 
 
 @contextlib.contextmanager
@@ -554,10 +596,14 @@ def gozlem_baglami(kayip_damgasi):
 
 def gozlem_engeli(kayip_damgasi=None, dil: str | None = None) -> str:
     """Hedef gözlemi bir kayıp STOP'undan ESKİYSE engel; "" = engel yok. Damga verilmezse bağlamdaki; ikisi de yoksa
-    denetim yok (AI Pro dışı sürüşler). ⚠️ YALNIZ START için çağrılır. STOP yolları bunu ÇAĞIRMAZ (Ö.4-Y8)."""
+    denetim yok (AI Pro dışı sürüşler). ⚠️ YALNIZ START için çağrılır. STOP yolları bunu ÇAĞIRMAZ (Ö.4-Y8).
+    TE-4 (Y521): KAYIP DURAKLATMASI kuruluyken TAZE gözlem de engellidir (operatör Sürdür'e basmadı)."""
     d = _kayip_baglam.get() if kayip_damgasi is None else kayip_damgasi
     if d is None:
         return ""
     with _kilit:
         eski = d != _kayip_nesli
-    return kayip_mesaji(dil) if eski else ""
+        duraklatildi = _kayip_duraklatma["aktif"]
+    if eski:
+        return kayip_mesaji(dil)
+    return duraklatma_mesaji(dil) if duraklatildi else ""

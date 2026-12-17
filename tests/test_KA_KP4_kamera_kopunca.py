@@ -128,8 +128,16 @@ def test_KRITIK_seansta_kamera_KOPUNCA_once_STOP_sonra_ileti_YENIDEN_ACILINCA_lo
         "STOP işaretten ÖNCE ve AYNEN gitmeli"
     )
     assert kopuk.birakildi and len(acilan) == 2, "kopuk kamera bırakılıp yeniden açılmadı"
-    ilk_surus = next(i for i, o in enumerate(olaylar) if o[0] == "surus")
-    assert ("lokalize", None) in olaylar[:ilk_surus], "yeniden açılınca lokalizasyondan ÖNCE bobin sürüldü"
+    # Yeniden açılınca konum YENİDEN ölçülür (panel hedefi görsün) ama TE-4 (Y521, 2.4.2): kamera dönüşü bobin SÜRMEZ — kayıp
+    # duraklatması operatörün Sürdür'ünü ister (eskiden lokalizasyondan sonra kendiliğinden sürüyordu).
+    sonrasi = olaylar[ilk_koptu:]
+    assert ("lokalize", None) in sonrasi, "kamera yeniden açılınca konum yeniden ölçülmedi"
+    assert not [o for o in sonrasi if o[0] == "surus"], (
+        f"TE-4: kamera dönünce bobin operatör onayı OLMADAN sürüldü: {sonrasi}"
+    )
+    assert (
+        estop_mandali.kayip_duraklatmasi()["aktif"] is True and estop_mandali.kayip_duraklatmasi()["neden"] == "kamera"
+    )
     assert air._ai_organ_cache["kamera_koptu"] is False and taze.birakildi
 
 

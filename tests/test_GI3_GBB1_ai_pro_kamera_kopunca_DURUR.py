@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """GI3 · GB-B1 (ORTA) KAPISI — AI Pro sunucu-kameralı döngüde kabin kamerası OKUNAMAZSA (USB çekildi / sürücü dondu → `cap.read()`
 False ya da İSTİSNA) hedef kaybıyla AYNI güvenli davranış: N (`_AI_LOST_STOP_STREAK`) ardışık hatalı okumada AI'nın sürdüğü bobinlere
-STOP; seans bitmez (kamera dönüp hedef bulununca sürüş sürer); istisna döngü iş parçacığını ÖLDÜRMEZ → döngü bitince teardown koşar.
+STOP; seans bitmez (TE-4 · Y521: kamera dönünce sürüş operatörün Sürdür'üyle sürer); istisna döngü iş parçacığını ÖLDÜRMEZ → döngü bitince teardown koşar.
 
 ÖLÇÜLDÜ (uç 3e4ae26d, önce-KIRMIZI): `if not ret: time.sleep(0.5); continue` dalı kayıp sayacına HİÇ uğramıyordu → kamera 6 sn kare
 vermediği hâlde bobinler [1..7] keep-alive'da sürülüyordu; `read()` istisnası iç `try`ın DIŞINDAYDI → döngü iş parçacığı ölüyor,
@@ -149,14 +149,22 @@ def test_KARSIT_GBB1_ara_sira_okuma_hatasi_N_ALTINDA_bobinleri_DURDURMAZ(d, monk
     assert sorted(ap.calisan(d)) == list(range(1, 8))
 
 
-def test_KARSIT_GBB1_kamera_DONUNCE_hemen_yeniden_konumlar_surus_SURER(d, monkeypatch):
-    """Hedef kaybıyla AYNI: kamera dönünce sürüş sürer; dönen ilk karede YENİDEN konumlanır (eski konum kayıp STOP'undan sonra
-    bayat). MUTASYON: `_ai_relocalize = True` satırını silmek → yeniden sürüş ≤ 10 sn'lik lokalizasyon aralığını bekler → KIRMIZI."""
+def test_KARSIT_GBB1_kamera_DONUNCE_hemen_yeniden_konumlar_SURMEZ_Surdur_ile_surus_SURER(d, monkeypatch):
+    """Kamera dönünce dönen ilk karede YENİDEN konumlanır (eski konum kayıp STOP'undan sonra bayat; panel hedefi görür) ama TE-4
+    (Y521, 2.4.2) sürüş KENDİLİĞİNDEN dönmez — operatör Sürdür'e basınca sürer (seans bitmez).
+    MUTASYON: `_ai_relocalize = True` satırını silmek → konum ≤ 10 sn'lik lokalizasyon aralığını bekler → KIRMIZI."""
     _baslat(d, monkeypatch, "GG" + "F" * 4, "G")
     assert ap.bekle(lambda: not ap.calisan(d), 8), "aparat: kamera kaybında bobinler durmadı"
-    assert ap.bekle(lambda: bool(ap.calisan(d)), 3.0), (
-        "kamera döndü ama sürüş 3 sn içinde sürmedi (yeniden konumlama yok)"
+    once = ap.paket_sayisi(d)
+    yeniden_olcu = ap.bekle(lambda: d.air._ai_organ_cache.get("localized") is True, 3.0)
+    ap.bekle(lambda: False, 1.5)  # dönüşten sonra birkaç tur daha
+    assert yeniden_olcu, "kamera döndü ama konum 3 sn içinde yeniden ölçülmedi (yeniden konumlama yok)"
+    assert not ap.calisan(d) and not ap.surus_paketleri(d, once), (
+        "TE-4: kamera dönünce sürüş operatör onayı OLMADAN döndü"
     )
+    r = d.c.post("/api/ai/pro/surdur", json={"onay": True})
+    assert r.status_code == 200, r.text[:300]
+    assert ap.bekle(lambda: bool(ap.calisan(d)), 3.0), "Sürdür'den sonra sürüş 3 sn içinde sürmedi"
     assert _seans_aktif(d)
 
 
@@ -169,11 +177,11 @@ def test_GBB1_kamera_kaybi_stopu_ASLA_firlatmaz_ve_bildirimi_N_okumada_bir(monke
 
     olay: list = []
 
-    def _nesil_patlar():
+    def _nesil_patlar(**k):
         olay.append(("nesil",))
         raise RuntimeError("sahte: nesil")
 
-    monkeypatch.setattr(estop_mandali, "kayip_nesli_artir", lambda: olay.append(("nesil",)))
+    monkeypatch.setattr(estop_mandali, "kayip_nesli_artir", lambda **k: olay.append(("nesil",)))
     monkeypatch.setattr(api, "_stop_session_coils", lambda ids: olay.append(("stop", list(ids))) or [3])
     monkeypatch.setattr(api, "_bildir_teyitsiz_stop", lambda t, k: olay.append(("bildir", t, k("tr"))))
     monkeypatch.setattr(air._surus_muhasebesi, "durdu", lambda sid, neden: olay.append(("muhasebe", neden)))
