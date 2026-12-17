@@ -182,7 +182,8 @@ ESKI = [
     (
         "ai.pro.sabitNumune.durdu",
         {"sn": 30, "neden": "X."},
-        "Plaka 30 sn boyunca doğrulanamadı — bobinler durduruldu. Neden: X. Ölçüm sürüyor; plaka yeniden doğrulanınca sürüş kendiliğinden devam eder.",
+        # TR DEĞİŞTİ (istem 120 R1b, TE-4 · Y521 — BEKLENEN fark): sürüş artık kendiliğinden DÖNMEZ, eski cümle yanlış olurdu.
+        "Plaka 30 sn boyunca doğrulanamadı — bobinler durduruldu. Neden: X. Ölçüm sürüyor; sürüş kendiliğinden devam ETMEZ — plakayı düzeltin, kabin güvenliyse Sürdür'e basın.",
     ),
     ("ai.model.kedi", {}, "Kedi Organ"),
     ("ai.model.fantom", {}, "Fantom Tümör"),

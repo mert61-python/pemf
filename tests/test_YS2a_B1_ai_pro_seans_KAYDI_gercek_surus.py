@@ -202,7 +202,8 @@ def test_KARSIT_B1_kesintisiz_surulen_seans_TAMAMLANDI_AYNEN_neden_yok(monkeypat
 
 
 def test_KARSIT_B1_durup_YENIDEN_surulen_seans_TAMAMLANDI_kalir(monkeypatch, tmp_path):
-    """Plaka bir süre doğrulanamadı (STOP) ama yeniden doğrulandı ve süre sonuna dek sürüldü → "Tamamlandı" (neden yok)."""
+    """Plaka bir süre doğrulanamadı (STOP) ama yeniden doğrulandı ve süre sonuna dek sürüldü → "Tamamlandı" (neden yok).
+    TE-4 (Y521, 2.4.2): STOP sürüşü DURAKLATIR — plaka doğrulanınca operatör Sürdür'e basar (`/api/ai/pro/surdur`), sonra sürer."""
 
     def _senaryo(ns, durum):
         assert ap.bekle(lambda: bool(ap.calisan(ns)) and _teldeki_duty(ns) == tuple(D_PLAN), 6), (
@@ -213,8 +214,8 @@ def test_KARSIT_B1_durup_YENIDEN_surulen_seans_TAMAMLANDI_kalir(monkeypatch, tmp
         # Pencere (3 sn) içinde son onaylı plan YENİDEN sürülür (sayılır), pencere dolunca STOP.
         _pencere_dolsun(ns, sure=10.0)
         durum["mod"] = "bulundu"
-        ns.air._ai_relocalize = True
-        assert ap.bekle(lambda: bool(ap.calisan(ns)), 6), "aparat: plaka doğrulanınca sürüş sürmedi"
+        assert ns.c.post("/api/ai/pro/surdur", json={"onay": True}).status_code == 200, "aparat: Sürdür reddedildi"
+        assert ap.bekle(lambda: bool(ap.calisan(ns)), 6), "aparat: plaka doğrulanıp Sürdür'e basılınca sürüş sürmedi"
 
     satir = _kos(monkeypatch, tmp_path, mod="bulundu", senaryo=_senaryo, pencere_s=3.0)
     assert satir["durum"] == "completed", satir
