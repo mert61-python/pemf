@@ -1141,7 +1141,7 @@
    "anahtar": "seans.kart.bekleniyorAlt",
    "tur": "seans",
    "kaynak": "apps/ui/src/components/domain/SessionProgressCard.tsx",
-   "aciklama": "K-5 bekleyen: Parametreleri ayarlayıp \"Seans Başlat\" butonuna basın."
+   "aciklama": "K-5 bekleyen: Parametreleri ayarlayıp seansı başlatın."
   },
   {
    "yuzey": "arayuz",
@@ -4950,8 +4950,8 @@
   {
    "dosya": "apps/ui/src/components/domain/SessionProgressCard.tsx",
    "satir": 109,
-   "metin": "Parametreleri ayarlayıp \"Seans Başlat\" butonuna basın.",
-   "ham": "Parametreleri ayarlayıp \"Seans Başlat\" butonuna basın."
+   "metin": "Parametreleri ayarlayıp seansı başlatın.",
+   "ham": "Parametreleri ayarlayıp seansı başlatın."
   },
   {
    "dosya": "apps/ui/src/components/domain/SessionProgressCard.tsx",

@@ -309,7 +309,7 @@
         "yok": "Dışa aktarılacak kabin kalibrasyonu yok — bu bilgisayarda kalibrasyon dosyası bulunmuyor. Kalibrasyonu yapılmış bilgisayardan dışa aktarın."
       },
       "plakaBulunamadi": "Karede 24'lük plaka bulunamadı — kuyuları dolu plakayı halkanın içine düz koyun, tamamı görünsün (ön camın dibindeki kör bölgeye değil) ve yeniden kare alın.",
-      "plakaGeometri": "Bulunan plaka dörtgeni {{uzun}} × {{kisa}} mm — 24'lük plaka 128 × 85 mm olmalı; görüntü plakayı yanlış ayırdı (ışık / yansıma). Işığı azaltın ya da plakayı kaydırıp 'Yeniden çek'e basın.",
+      "plakaGeometri": "Bulunan plaka dörtgeni {{uzun}} × {{kisa}} mm — 24'lük plaka 128 × 85 mm olmalı; görüntü plakayı yanlış ayırdı (ışık / yansıma). Işığı azaltın ya da plakayı kaydırıp 'Yeniden kare al'a basın.",
       "reddedildi": "Kalibrasyon kaydedilmedi — nedenleri aşağıda; düzeltip yeniden hesaplayın.",
       "sahneYenilemeBuyuk": "Kamera fazla oynamış (sabit sahne {{px}} px kaymış, kalibre etmeden devam sınırı {{esik}} px ≈ 2 cm) — kabin kalibrasyonunu yeniden yapın.",
       "seansSuruyor": "AI Pro seansı sürerken kabin kalibrasyonu değiştirilemez — önce seansı durdurun.",

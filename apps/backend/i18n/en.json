@@ -309,7 +309,7 @@
         "yok": "There is no cabin calibration to export — this computer has no calibration files. Export it from the computer where the calibration was done."
       },
       "plakaBulunamadi": "No 24-well plate was found in the frame — place the plate with filled wells flat inside the ring, fully visible (not in the blind zone at the front glass), and take a new frame.",
-      "plakaGeometri": "The detected plate outline is {{uzun}} × {{kisa}} mm — a 24-well plate is 128 × 85 mm; the image separated the plate incorrectly (light / reflection). Reduce the light or move the plate and press 'Retake'.",
+      "plakaGeometri": "The detected plate outline is {{uzun}} × {{kisa}} mm — a 24-well plate is 128 × 85 mm; the image separated the plate incorrectly (light / reflection). Reduce the light or move the plate and press 'Take the frame again'.",
       "reddedildi": "The calibration was not saved — see the reasons below; correct them and calculate again.",
       "sahneYenilemeBuyuk": "The camera has moved too much (the fixed scene shifted {{px}} px; the continue-without-calibrating limit is {{esik}} px ≈ 2 cm) — calibrate the cabin again.",
       "seansSuruyor": "The cabin calibration cannot be changed while an AI Pro session is running — stop the session first.",
