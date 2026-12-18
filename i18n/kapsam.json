@@ -10089,6 +10089,25 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "apps/backend/utils/yanit_onceligi.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "Version",
+     "gerekce": "ctypes yapı alan adı (Win32 PROCESS_POWER_THROTTLING_STATE.Version — ABI), kullanıcı metni değil (R4-B.4)",
+     "turler": [
+      "dizi"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "İstem 120 R2 R4-B.4 yeni dosya (AI Pro döngüsü sürerken API yanıt önceliği; kullanıcı metni yok — yalnız Türkçe günlük)"
+  },
   "apps/backend/utils/file_acl.py": {
    "yuzey": "sunucu",
    "grup": "sunucu-10h-servis",
