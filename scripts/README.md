@@ -35,7 +35,7 @@ Build, yayın, servis-kurulum, gateway/hotspot ve kaldırma scriptleri.
 | Script | Görev |
 |---|---|
 | `ci_sozlesmesi.json` | CI sözleşmesi — `gerekli_isler` (TEK liste; yayın betiği ve dal koruması aynısını okur) + yayın `on_denetim` maddeleri |
-| `ci_hizli_kume.py` | CI kipi (`CI_KIP`): tam süit mi (gece / yayın dalı / geniş etkili değişiklik) yoksa değişen alanlara göre HIZLI küme mi; `ESLEME` tablosu addan kestirilemeyen bağımlılığı ekler (README değişince ya da izlenen dosya silinince / adı değişince README yol kapısı `tests/test_readme_tum_yollar_COZULUR_S242_6.py` — S-242.6) |
+| `ci_hizli_kume.py` | CI kipi (`CI_KIP`): tam süit mi (gece / yayın dalı / geniş etkili değişiklik) yoksa değişen alanlara göre HIZLI küme mi; `ESLEME` tablosu addan kestirilemeyen bağımlılığı ekler (README değişince ya da izlenen dosya silinince / adı değişince README yol kapısı `tests/test_readme_tum_yollar_COZULUR_S242_6.py` — S-242.6; Rust crate lisans envanteri `rust_crate_lisanslari.json` tek başına değişince `tests/test_TA_T6_rust_crate_ve_LGPL_lisanslari.py` — R4-E.3, veri dosyası yetim kalmaz kapısı `tests/test_R4E3_hizli_kume_VERI_dosyasi_YETIM_kalmaz.py`) |
 | `ci_parca.py` | Backend süitini K paralel CI parçasına dosya düzeyinde, junit sürelerine göre dengeli ve belirlenimci böler (`tests/ci_parca_sureleri.json`) |
 | `ci_junit_birlestir.py` · `ci_junit_ozet.py` · `ci_kirmizi_tekrar.py` | parçalı süitte junit birleştirme + KAYBOLAN test denetimi · iş sayfası özeti · kırmızı koşunun düşen testlerini hızlı yeniden koşturma |
 | `ci_atlanan_kapisi.py` · `ci_sqlcipher_atlama_kapisi.py` · `ci_gece_atla.py` | sessiz atlama kapıları (atlanan her test gerekçeli defterde olmalı) · değişmemiş uçta gece koşusunu atlama kararı |
