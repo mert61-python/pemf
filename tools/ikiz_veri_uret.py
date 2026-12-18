@@ -68,7 +68,7 @@ def geometri(cetvel: dict, kalibrasyon: dict) -> dict:
         "aciklama": "Dijital ikiz v2 bobin geometrisi (DI2). cstBobinler: CST çerçevesi (X yükseklik, Y genişlik + sol, Z derinlik + ön), "
         "normal kabin içine doğru birim eksen. Kabin konumunu sunucu kalibrasyonla (eşleme, çerçeve, bobin ötelemesi) hesaplar. "
         "cetvel: sahibin cetvel ölçüsü, ölçüm çerçevesi (x sağ, y yukarı, z ön), gerçek bobin sırası.",
-        "kaynak": "DENETIM/odak/ON-ANALIZ.md (CST halka uydurması) · DENETIM/odak/kabin_olcu_2026-11-18.json (cetvel)",
+        "kaynak": "CST halka uydurması (ön analiz, 2026-11) · sahibin cetvel ölçüsü (2026-11-18)",
         "yaricapMm": YARICAP_MM,
         "kalinlikMm": KALINLIK_MM,
         "camIcVarsayilan": [float(v) for v in kalibrasyon["cerceve"]["cam_ic_mm"]],
