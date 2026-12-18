@@ -74,9 +74,24 @@ jobs:
 
       - name: npm audit (apps/ui · apps/web · DEMA — bloklayıcı; yalnız gerekçeli liste yoksayılır)
         shell: bash
+        # HU-242.3 (istem 120 R2): üç proje de denetlenir — eskiden `set -e` ilk kırmızı projede döngüyü durduruyor, apps/web (ödeme sitesi)
+        # ve DEMA hiç denetlenmiyordu. Kırmızılar toplanır, iş özetine yazılır, adım SONDA düşer; `npm audit` düşerse (denetim KÖR) o proje kırmızı.
         run: |
           set -euo pipefail
+          kirmizi=""
           for d in apps/ui apps/web "dema-terapi-simülatörü"; do
-            (cd "$d" && npm audit --package-lock-only --json --audit-level=none > "$RUNNER_TEMP/npm-audit.json")
-            python3 scripts/ci_audit.py npm "$d" "$RUNNER_TEMP/npm-audit.json"
+            rc=0
+            (cd "$d" && npm audit --package-lock-only --json --audit-level=none > "$RUNNER_TEMP/npm-audit.json") || rc=$?
+            if [ "$rc" -eq 0 ]; then
+              python3 scripts/ci_audit.py npm "$d" "$RUNNER_TEMP/npm-audit.json" || rc=$?
+            else
+              echo "::error::npm audit $d çıkış $rc — denetim KÖR"
+            fi
+            if [ "$rc" -ne 0 ]; then kirmizi="$kirmizi $d"; fi
           done
+          if [ -n "$kirmizi" ]; then
+            echo "npm audit kırmızı:$kirmizi" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::npm audit kırmızı projeler:$kirmizi"
+            exit 1
+          fi
+          echo "npm audit: apps/ui · apps/web · DEMA yeşil" >> "$GITHUB_STEP_SUMMARY"
