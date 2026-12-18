@@ -35,6 +35,8 @@ interface Kare {
   image_base64: string;
   /** `neden`: KA KP1 / KP2 makine kodu ("geometri" · "kalite:karanlik" …; eski backend göndermez). */
   plaka: { bulundu: boolean; kuyuSayisi: number; kareSayisi: number; metin: string | null; neden?: string | null };
+  /** R4-B.2: Doğrula karesinin işaret pozu tazelemesi (`neden` "hata" = beklenmeyen hata; eski backend göndermez). */
+  isaret?: { gecerli?: boolean; neden?: string | null; eylem?: string | null };
 }
 interface Olcu {
   sol: string;
@@ -457,6 +459,12 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
                 {kare.plaka?.metin ?? t("ai.kalibrasyon.hata")}
               </Text>
             )}
+            {kare.isaret?.neden === "hata" && kare.isaret.eylem ? (
+              // R4-B.2: işaret pozu beklenmeyen hatayla tazelenemedi → Doğrula son kayıtlı konumla; eylem sarı not (öteki nedenler üst satırda)
+              <Text style={[styles.not, styles.dikkat]} testID="kabin-kalibrasyonu-isaret-hata">
+                {kare.isaret.eylem}
+              </Text>
+            ) : null}
             {plakaVar
               ? olcum.map((o, i) => (
                   <View key={i} style={styles.koseSatiri} testID={`kabin-kalibrasyonu-kose-${i}`}>

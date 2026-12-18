@@ -249,6 +249,7 @@
           "aday": "Kamera konumu değişmiş görünüyor — ikinci ölçümle doğrulanıyor.",
           "artikYuksek": "Görünen işaretler kabin tanımıyla uyuşmuyor — kamera yerinden çıkmış ya da kabin farklı olabilir; kamerayı yerine oturtup yeniden deneyin.",
           "cozumYok": "Kamera konumu bulunamadı — kameranın kabinin üst kapağında, aşağı bakacak şekilde takılı olduğunu kontrol edin.",
+          "hata": "Kabin işaretleri bu karede hesaplanamadı (beklenmeyen hata) — Doğrula son kayıtlı kabin konumuyla yapıldı. 'İşaretleri denetle'ye basın; sürerse uygulamayı yeniden başlatın.",
           "icParametreYok": "Kamera iç parametre dosyası okunamadı — uygulamayı yeniden kurun ya da güncelleyin.",
           "isaretAz": "Kabin işaretlerinin çoğu kapalı — halkaların ve taban klipslerinin üstündeki nesneleri kaldırıp yeniden deneyin.",
           "isaretYok": "Kabin işaretleri görünmüyor — kameranın önünü ve kabin ışığını kontrol edin (iki yeşil halka ve taban çerçevesindeki siyah klipsler görünmeli).",

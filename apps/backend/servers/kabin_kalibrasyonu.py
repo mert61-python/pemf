@@ -632,9 +632,22 @@ def kalibrasyon_karesi(_g: BosGovde):
     # KA KP5: Doğrula her basışta O ANKİ işaret pozuyla hesaplar — ızgaradan ÖNCE aynı karelerle işaret pozu tazelenir (KP3 kurallarıyla)
     from servers import kabin_isaret_konumu
 
-    isaret = kabin_isaret_konumu.guncelle(
-        bgrler, {"indeks": kare.get("indeks"), "kimlik": kare.get("kimlik")}, kaynak="dogrula"
-    )
+    try:
+        isaret = kabin_isaret_konumu.guncelle(
+            bgrler, {"indeks": kare.get("indeks"), "kimlik": kare.get("kimlik")}, kaynak="dogrula"
+        )
+    except Exception:
+        # R4-B.2 (2.4.1 R4 mercek B): işaret tazeleme YARDIMCI adım — çözücü istisnası Doğrula karesini 500'e düşürmez (surus_karesi /
+        # kameradan_dene ile aynı kural); kare son kayıtlı kabin konumuyla işlenir, kullanıcıya eylem söylenir.
+        logger.warning(
+            "Doğrula: kabin işaret pozu tazelenemedi — kare son kayıtlı kabin konumuyla işleniyor", exc_info=True
+        )
+        isaret = {
+            "gecerli": False,
+            "neden": "hata",
+            "eylem": ceviri.t("ai.kalibrasyon.isaret.neden.hata"),
+            "yazildi": False,
+        }
     # KA KP2: çok karanlık / parlak / bulanık kare ızgaraya GİRMEZ; hiçbiri geçmezse ızgara ARANMAZ (neden + eylem söylenir)
     from ai_hub.cv_ortak import goruntu_kalitesi
     from ai_hub.cv_ortak.coord_transform import undistort_image
