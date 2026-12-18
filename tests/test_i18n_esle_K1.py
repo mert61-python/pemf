@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 import pytest
@@ -68,3 +69,32 @@ def test_K1_KARSIT_esle_eksik_ve_yer_tutucu_farkini_YAKALAR(tmp_path):
         and "yer tutucu farklı a.b" in s
         and "çoğul biçimi eksik: a.d_one" in s
     )
+
+
+def _kontrol_karakterleri(duz: dict) -> list[tuple[str, str]]:
+    return [
+        (a, f"U+{ord(c):04X}") for a, v in duz.items() for c in v if unicodedata.category(c) == "Cc" and c not in "\n\t"
+    ]
+
+
+@pytest.mark.parametrize("dil", ortak.DILLER)
+@pytest.mark.parametrize("yuzey", list(ortak.KATALOGLAR))
+def test_K1_katalogda_gorunmez_KONTROL_karakteri_yok(yuzey, dil):
+    """R4-D.1 (istem 120 R2 · 2.4.1 R4 mercek D): EN `ayarlar.ikizKamerasi.hata`da U+0097 vardı (cp1252 em dash'in latin-1 okunuşu —
+    mojibake) → ekranda "—" yerine boşluk / kutu ("could not be saved try again"); K-1 / K-2 / K-4 içeriğe bakmıyordu. Hiçbir katalog
+    değerinde Unicode Cc (\\n ve \\t dışı) karakter olmaz."""
+    duz = ortak.duzlestir(ortak.katalog_yukle(yuzey, dil))
+    assert duz, f"{yuzey}/{dil}: katalog boş — tarama kör"
+    kotu = _kontrol_karakterleri(duz)
+    assert not kotu, f"{yuzey}/{dil}: görünmez kontrol karakteri (mojibake?) — {kotu}"
+
+
+def test_K1_KARSIT_kontrol_karakteri_taramasi_YAKALAR():
+    """Kapının kör olmadığı: C1 (U+0097), C0 (U+0007) yakalanır; satır sonu / sekme ve düz em dash serbest."""
+    duz = {
+        "a": "could not be saved\u0097 try again",
+        "b": "zil\u0007",
+        "c": "iki\nsatır\tsekme",
+        "d": "kaydedilemedi — yeniden deneyin",
+    }
+    assert _kontrol_karakterleri(duz) == [("a", "U+0097"), ("b", "U+0007")]
