@@ -39,7 +39,8 @@ BASKA = "b" * 40
     ],
 )
 def test_KRITIK_karar_yalniz_zamanlanmis_ve_AYNI_ucta_atlar(olay, son, kos):
-    k, neden = ga.karar(olay, UC, son)
+    # R4-E.2: son tamamlanan koşu yeşil (atlama için ŞART — kırmızı / bilinmiyor kolu test_R4E2_*)
+    k, neden = ga.karar(olay, UC, son, (UC, "success"))
     assert k is kos, (olay, son, neden)
     assert neden and " / " in neden, "gerekçe TR + EN olmalı"
 
@@ -84,11 +85,12 @@ def test_son_basarili_sha_sorulamazsa_None_ve_karar_KOSAR(monkeypatch, kur):
     _sahte_gh(monkeypatch, **kur)
     son = ga.son_basarili_sha("sahip/depo", "gece.yml")
     assert son is None
-    assert ga.karar("schedule", UC, son)[0] is True
+    assert ga.karar("schedule", UC, son, (UC, "success"))[0] is True
 
 
 def test_main_ATLA_kararini_github_ciktisina_yazar(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(ga, "son_basarili_sha", lambda depo, dosya: UC)
+    monkeypatch.setattr(ga, "son_tamamlanan", lambda depo, dosya: (UC, "success"))  # R4-E.2
     cikti = tmp_path / "out.txt"
     cikti.write_text("onceki=1\n", encoding="utf-8")
     assert ga.main(["--olay", "schedule", "--sha", UC, "--depo", "s/d", "--cikti", str(cikti)]) == 0
