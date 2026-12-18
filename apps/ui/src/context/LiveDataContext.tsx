@@ -23,6 +23,7 @@ import type { AlanHaritasiVerisi } from "@/services/alanHaritasi";
 import { discoverBackend } from "@/services/discovery";
 import { eslesmeDinle, eslesmeGerekliMi, eslesmeTamam } from "@/services/eslesmeDurumu";
 import { mockSnapshot } from "@/services/mockData";
+import { gelisDamgala } from "@/services/ikizKoprusu";
 import { useNetworkReachability } from "@/hooks/useNetworkReachability";
 import { useForegroundReconnect } from "@/hooks/useForegroundReconnect";
 import { useStmBelirsiz } from "@/hooks/useStmBelirsiz";
@@ -295,6 +296,7 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
     const data = await apiGet<DashboardSnapshot | null>("/dashboard-snapshot", null, { silent: true });
     if (!data) return;
     const normalized = normalizeStmCoils(data);
+    gelisDamgala(normalized.activeTreatment); // R4-A.3: ikiz geçen süresi sunucu elapsedSec + gelişten bu yana
     snapshotRef.current = normalized;
     setSnapshot(normalized);
     markRealData(); // HTTP fallback başarılı → gerçek veri var
@@ -335,6 +337,7 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
         const raw = normalizeStmCoils(msg.data as DashboardSnapshot);
         // Yerel "okundu" işaretlerini koru → yeniden bağlanmada rozet geri dirilmesin.
         const data = { ...raw, notifications: applyLocalReads(raw.notifications) };
+        gelisDamgala(data.activeTreatment); // R4-A.3
         snapshotRef.current = data;
         setSnapshot(data);
         const unread = (data.notifications ?? []).filter((n) => !n.read).length;
@@ -431,6 +434,7 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
       // -- Control Session --
       case "session_control": {
         const data = msg.data as ActiveTreatment;
+        gelisDamgala(data); // R4-A.3
         updateSnapshot({ activeTreatment: data });
         break;
       }
@@ -463,6 +467,7 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
         let d = msg.data as ActiveTreatment;
         // E-stop sticky: acil-durdurmadan hemen sonra gelen geç tick, isActive'i yeniden true yapmasın.
         if (d?.isActive && Date.now() - emergencyStopTsRef.current < 3000) d = { ...d, isActive: false };
+        gelisDamgala(d); // R4-A.3
         updateSnapshot({ activeTreatment: d });
         break;
       }

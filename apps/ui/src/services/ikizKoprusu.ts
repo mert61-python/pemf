@@ -44,14 +44,26 @@ type Anlik = {
 
 const sayi = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
-/** S-DI.13 (istem 110 R1): geçen süre (sn) — sunucu `baslangicEpoch` verdiyse gönderim ANINDA (0 … seans süresi; eskiden sunucunun
- *  hiç güncellenmeyen `elapsedSec`i → hep 0), vermediyse (eski sunucu) `elapsedSec`. */
+/** R4-A.3 (2.4.1 R4 mercek A · istem 120 R2): `activeTreatment`in İSTEMCİ saatinde geliş anı (sn) — görünmez damga (WeakMap: nesne
+ *  eşitliğini, yayılımı ve karşılaştırmaları değiştirmez). `LiveDataContext` sunucudan gelen her `activeTreatment`i damgalar. */
+const gelisAnlari = new WeakMap<object, number>();
+export function gelisDamgala(o: unknown, an: number = Date.now() / 1000): void {
+  if (o !== null && typeof o === "object") gelisAnlari.set(o, an);
+}
+
+/** Geçen süre (sn, 0 … seans süresi). R4-A.3: damgalı `activeTreatment`te SUNUCUNUN kendi monotonik saatiyle hesapladığı `elapsedSec` +
+ *  gelişten bu yana İSTEMCİ saatiyle geçen (iki istemci okuması → istemci ↔ cihaz saat farkı sadeleşir; eskiden cihaz duvar saati
+ *  `baslangicEpoch` − istemci saati: telefon / tablet saati kayıksa hep kayık). Damgasız (yedek): S-DI.13 `baslangicEpoch`, o da yoksa
+ *  `elapsedSec` (eski sunucu). */
 function gecenSn(at: NonNullable<NonNullable<Anlik>["activeTreatment"]>, zaman: number): number | null {
-  const bas = sayi(at.baslangicEpoch);
-  if (bas === null) return sayi(at.elapsedSec);
-  const gecen = Math.max(0, Math.floor(zaman - bas));
   const sure = sayi(at.durationSec);
-  return sure !== null && sure > 0 ? Math.min(gecen, sure) : gecen;
+  const sinirla = (g: number) => (sure !== null && sure > 0 ? Math.min(g, sure) : g);
+  const sunucu = sayi(at.elapsedSec);
+  const gelis = gelisAnlari.get(at);
+  if (sunucu !== null && gelis !== undefined) return sinirla(Math.max(0, Math.floor(sunucu + Math.max(0, zaman - gelis))));
+  const bas = sayi(at.baslangicEpoch);
+  if (bas === null) return sunucu;
+  return sinirla(Math.max(0, Math.floor(zaman - bas)));
 }
 
 /** Bobin alanı GERÇEKTEN ölçülüyor mu (yalnız `measuredFields`'te bildirilen ve kazancı doğrulanmış MLX). */
