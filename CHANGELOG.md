@@ -16,7 +16,7 @@
   karttan ya da menüden hasta seçmek, Hastalar sekmesine gidip dönmek bobin kartlarındaki frekans / duty / faz / süreyi ve bobin
   seçimini silmez (değerler yalnız bu oturum boyunca tutulur; kullanıcı değişince silinir).
 - **Sürüş Kipi:** seans dışı sürerken kartta "kip değişikliği karta anında uygulanır" notu görünür; seans sürerken kip yine
-  değiştirilemez. Sürüş yokken kart ile seçili kip farklıysa kırmızı hata yerine sade "kaydedildi, başlatınca uygulanır" yazar;
+  değiştirilemez. Sürüş yokken kart ile seçili kip farklıysa kırmızı hata yerine seçimin kaydedildiğini ve sürüş başlatılınca karta uygulanacağını söyleyen sade bir not yazar;
   kırmızı uyarı yalnız sürüş sırasında uyuşmazlık sürerse çıkar.
 - **Park edilen (0 Hz) bobin seansı uzatmaz:** seans süresi yalnız sürülen bobinlerden hesaplanır. Başka bir telefondan ya da
   tarayıcıdan 0 Hz girilen bobin kayıtta "0 Hz" yazılır (eskiden "1 Hz").
@@ -46,7 +46,7 @@
     kalibrasyon, paket) bölümleri katlanır — hiçbir işlev kalkmadı. Ölçü kutuları "Sol / Ön — profilin iç çıkıntısına (cm)" diye
     sorar (hesap ve kayıtlı kalibrasyon değişmedi). Bozuk (kırpık) kalibrasyon paketi reddedilirken nedeni yazılır.
 - **Başlatıcı (PEMF Vet Client):** güncelleme sırasında adımları (indiriliyor / doğrulanıyor / kuruluyor / yeniden başlatılıyor)
-  gösterir; uygulama kapanmadan önce "Güncelleniyor — uygulama birazdan yeniden açılacak" der, uzarsa ya da hata olursa ne
+  gösterir; uygulama kapanmadan önce "Lütfen bekleyin — yeni sürüm kuruluyor" der (PEMF Vet birazdan kendiliğinden açılır), uzarsa ya da hata olursa ne
   yapılacağını yazar. "Önbelleği temizle" çalışamadığında nedenini söyler (güncel paket listesi alınamadı — internet / başka işlem
   sürüyor); Depolama satırı silinebilecek miktarı gösterir. Seans sürerken "Onar" ve profil kaldırma her durumda seansı sorar.
   Başlatıcının bir kütüphanesine (serde_json) güvenlik yaması.
