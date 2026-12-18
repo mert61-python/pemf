@@ -73,7 +73,11 @@ ai_router = APIRouter(
 )
 
 
-from utils import ceviri, kabin_kamerasi
+from utils import (
+    ceviri,
+    kabin_kamerasi,
+    yanit_onceligi,  # R4-B.4 / TE-10: CPU-yoğun AI döngüsü ACİL DURDUR'u bekletmesin
+)
 from utils.image_domain import DomainMismatch as _ImgDomainMismatch
 
 # ⚠️ ASGARİ GİRDİ KAPILARI — TEK KAYNAK `utils/klinik_asgari.py` (denetim 2026-08-17).
@@ -2048,6 +2052,7 @@ def _ikize_paylas(frame) -> None:
         logger.debug("ikiz kare paylasimi atlandi", exc_info=True)
 
 
+@yanit_onceligi.api_oncelikli  # R4-B.4 / TE-10 (Y524): GIL devri ~15,6 → ~1 ms (Windows zamanlayıcısı) — API beklemez
 def _ai_hazirlik_loop():
     """WEB/sunucu-kameralı HAZIRLIK önizlemesi: kamerayı açar, seçili organı periyodik LOKALİZE eder
     (cache'i günceller) ama BOBİN SÜRMEZ ve SEANS BAŞLATMAZ (`_active_session`e / `_ai_loop_active`e
@@ -2387,6 +2392,7 @@ def _isaret_zorla(frame) -> None:
         logger.warning("AI Pro: kalite dönünce işaret pozu tazelenemedi", exc_info=True)
 
 
+@yanit_onceligi.api_oncelikli  # R4-B.4 / TE-10: seans döngüsü de aynı (ACİL DURDUR seans sürerken en kritik)
 def _ai_pro_loop(dongu_muhru=None):
     """Sunucu kameralı AI Pro kapalı döngüsü.
 
