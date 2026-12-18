@@ -93,7 +93,7 @@ AI_PRO_ORGAN = {
 }
 AI_PRO_HEDEF_ETIKETI = {"Tümör": "seans.aiProMod.tumor", "Kuyu": "seans.aiProMod.kuyu"}
 _OTOMATIK = re.compile(r"^(.+) \(otomatik\)$")
-_NUMARALI = re.compile(r"^(.+) (\d+)$")
+_NUMARALI = re.compile(r"^(.+) ([A-Z]?\d+)$")  # R4-D.4: kuyu adları HARFLİ ("Kuyu D3")
 #: OTB T-9: AI Pro seans KAYDININ hedefi (`target_condition` — mühür etiketi): bütün plaka + "<Kuyu|Tümör> <C2|T1|3>".
 AI_PRO_KAYIT_HEDEFI = {"Tüm petri": "seans.aiProMod.tumPetri"}
 _AI_PRO_KAYIT_HEDEF_DESENI = re.compile(r"^(Kuyu|Tümör) ([A-Z]?\d+)$")

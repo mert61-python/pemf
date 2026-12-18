@@ -72,7 +72,7 @@ const aiProHedef = (t: TFunction, h: string): string => {
   }
   const oto = /^(.+) \(otomatik\)$/.exec(h);
   if (oto) return t("seans.aiProMod.otomatikHedef", { hedef: aiProHedefEtiketi(t, oto[1]) });
-  const no = /^(.+) (\d+)$/.exec(h);
+  const no = /^(.+) ([A-Z]?\d+)$/.exec(h); // R4-D.4: kuyu adları HARFLİ ("Kuyu D3") — sunucu `_NUMARALI` ile aynı
   if (no) return `${aiProHedefEtiketi(t, no[1])} ${no[2]}`;
   return h;
 };
