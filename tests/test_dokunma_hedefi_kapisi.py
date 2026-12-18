@@ -46,7 +46,9 @@ _PF = _KOK / "apps" / "ui" / "src"
 # 2026-11-08 (KP-3 · Y242): 116 → 115. Giriş ekranındaki ÖLÜ "Kayıt ol" öneri düğmesi (`suggestBtn`, hiç görünmeyen dal)
 # silindi; dokunma-hedefi tabanı taşımıyordu → ihlal kendiliğinden düştü.
 # Faz D hedefi: 0. Düşürdükçe bu sayıyı da düşürün.
-KALAN_IHLAL = 115
+# 2026-12-18 (istem 120 R2 izleme): 119 → 114. R1b / R1c'nin AI Pro düğmeleri (Sürdür, Bitir, Öneriyi göster, İşaretleri denetle) tabansız
+# girmişti (115 → 119, kapı aşama kümelerinde koşmamıştı); stillerine touch.min verildi — aynı stilli eski "Vazgeç" de düzeldi.
+KALAN_IHLAL = 114
 # Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular).
 MUAF_SAYISI = 2
 

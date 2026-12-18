@@ -2127,18 +2127,21 @@ const styles = StyleSheet.create({
   hazirlikKutuUyari: { backgroundColor: "#78350f" },   // sınırda güven → görsel uyarı
   hazirlikMetinKap: { flex: 1, minWidth: 0 },
   hazirlikMetin: { color: "#dbeafe", fontWeight: "700", fontSize: typography.small },
-  hazirlikIptal: { paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: 6, backgroundColor: "#334155", flexShrink: 0 },
+  // R242 R2 izleme (dokunma hedefi cırcırı): Vazgeç / Bitir / Sürdür / Öneriyi göster / İşaretleri denetle ölçekle küçülmeyen 44 px taban
+  hazirlikIptal: { paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: 6, backgroundColor: "#334155", flexShrink: 0,
+    minHeight: touch.min, justifyContent: "center" },
   hazirlikIptalMetin: { color: "#e2e8f0", fontWeight: "700", fontSize: typography.small },
   // TE-4 (Y521): kayıp duraklatması kutusu — neden + açıklama + [Sürdür] [Bitir] alt alta
   kayipKutu: { flexDirection: "column", alignItems: "stretch" },
   kayipAciklama: { color: "#fde68a", fontSize: typography.small },
   kayipDugmeler: { flexDirection: "row", justifyContent: "flex-end", gap: spacing.sm },
-  kayipSurdur: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: 6, backgroundColor: "#1d4ed8" },
+  kayipSurdur: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: 6, backgroundColor: "#1d4ed8", minHeight: touch.min,
+    justifyContent: "center" },
   kayipSurdurPasif: { opacity: 0.5 },
   kayipSurdurMetin: { color: "#fff", fontWeight: "800", fontSize: typography.small },
   // ODD K-3: hazırlıkta görünür durdurma düğmesi (nötr — ACİL DURDUR ile karışmasın)
   hazirlikDurdur: { marginTop: spacing.xs, borderRadius: 10, borderWidth: 1, borderColor: "#64748b", backgroundColor: "#1e293b",
-    alignItems: "center", justifyContent: "center", paddingVertical: spacing.xs },
+    alignItems: "center", justifyContent: "center", paddingVertical: spacing.xs, minHeight: touch.min },
   hazirlikDurdurMetin: { color: "#e2e8f0", fontWeight: "800", fontSize: typography.small },
   calBtn: { backgroundColor: "#334155", borderRadius: 8, padding: spacing.sm, alignItems: "center" },
   calBtnDone: { backgroundColor: "#15803d" },
