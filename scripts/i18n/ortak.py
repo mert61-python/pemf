@@ -21,12 +21,22 @@ DILLER = ("tr", "en")
 YEDEK_DIL = "tr"
 
 
-def varsayilan_taban() -> Path:
-    """Göç öncesi TR tabanı (`cikar.py --taban` çıktısı) — depo DIŞINDA, denetim klasöründe. `PEMF_I18N_TABAN` ile değişir; sahte
-    evli kafes koşucusunda (ev / PEMF_* sıfırlanır) araçlara `--taban <yol>` AÇIKÇA verilir."""
-    return Path(
-        os.environ.get("PEMF_I18N_TABAN") or Path.home() / "Desktop" / "DENETIM" / "I18N" / "taban-tr-metinler.json"
-    )
+#: TR tabanının denetim klasöründeki göreli yeri (depo DIŞINDA).
+TABAN_GORELI = Path("DENETIM") / "I18N" / "taban-tr-metinler.json"
+
+
+def varsayilan_taban(kok: Path | None = None) -> Path:
+    """Göç öncesi TR tabanı (`cikar.py --taban` çıktısı) — depo DIŞINDA, denetim klasöründe. Sıra: `PEMF_I18N_TABAN` > deponun ÜST
+    dizinlerinde (en çok 4 düzey — `KÖK\\guii`, `KÖK\\is\\<worktree>`) `DENETIM/I18N/taban-tr-metinler.json` > eski Masaüstü yolu.
+    HU-242.4 (istem 120 R2): DENETIM 01-12'de depo köküne taşındı, varsayılan hâlâ Masaüstü'nü gösteriyordu → ortam değişkeni verilmeyen
+    her yerel koşuda K4 SESSİZCE atlıyordu. Bulunamazsa (CI, TEMP klonu) K4 yolu söyleyerek atlar. Kullanıcı adı / mutlak yol gömülmez."""
+    acik = os.environ.get("PEMF_I18N_TABAN")
+    if acik:
+        return Path(acik)
+    for ust in list(Path(kok or KOK).resolve().parents)[:4]:
+        if (ust / TABAN_GORELI).is_file():
+            return ust / TABAN_GORELI
+    return Path.home() / "Desktop" / TABAN_GORELI
 
 
 #: Yüzey → katalog düzeni. "dizin": {dil}/<ad-alanı>.json (ad alanı = dosya adı, kök anahtar) · "dosya": {dil}.json (tek dosya).

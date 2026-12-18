@@ -4,8 +4,8 @@ ya kaynakta (muaf / genel / kod), ya dosyanın kullandığı bir anahtarın TR d
 (`katalog.py taban`). Göç sonunda dedektör kalıcı kapı DEĞİLDİ ve uçta 3 grupta 180 SAHTE kırmızı veriyordu (12 ara katman JSON gövdesi
 `{"detail":"…"}` → `_json_detay(ceviri.t(…))`, 168 launcher `index.html`'in yayındaki EN sözlük metni); argümansız çağrı `[OK] (0 dosya)`
 diyordu; `birlesikIstisna.sonra` doğrulanmıyordu (3 girdi ilgisiz anahtar gösteriyordu).
-Taban depo DIŞINDA: `PEMF_I18N_TABAN` ya da `ortak.varsayilan_taban()` (`~/Desktop/DENETIM/I18N/…`; kullanıcı adı GÖMÜLMEZ); yoksa gerekçeyle
-ATLANIR (CI'da koşmaz; göç / inceleme / yayın hazırlığı makinesinde koşar — kafesli koşucuda tabanı açıkça verin);
+Taban depo DIŞINDA: `PEMF_I18N_TABAN` ya da `ortak.varsayilan_taban()` (deponun üst dizinlerinde `DENETIM/I18N/…` — HU-242.4; yoksa eski
+`~/Desktop/DENETIM/I18N/…`; kullanıcı adı GÖMÜLMEZ); yoksa gerekçeyle ATLANIR (CI'da koşmaz; göç / inceleme / yayın hazırlığı makinesinde koşar);
 `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1` iken taban yoksa DÜŞER (Y205 · S-D5.19 — `capraz.atla`).
 """
 
@@ -35,7 +35,9 @@ from scripts.i18n import katalog, ortak  # noqa: E402
 
 # CT1 c (Y324): Y sınıfı modül — TR tabanı yalnız yayın / denetim makinesinde; CI'da gerekçeli atlar, Y30'da atlarsa KIRMIZI.
 pytestmark = pytest.mark.yalniz_yayin_makinesi
-TABAN = ortak.varsayilan_taban()  # PEMF_I18N_TABAN > ~/Desktop/DENETIM/I18N/taban-tr-metinler.json
+TABAN = (
+    ortak.varsayilan_taban()
+)  # PEMF_I18N_TABAN > üst dizinlerde DENETIM/I18N/… (HU-242.4) > ~/Desktop/DENETIM/I18N/…
 # Y205 · S-D5.19 (sahip): yayın hazırlığı makinesinde (ZORUNLU=1) taban yoksa koşu DÜŞER — sessiz atlama yok.
 if not TABAN.is_file():
     capraz.atla(f"TR tabanı yok ({TABAN}) — depo dışında", yalniz_yayin=True)
