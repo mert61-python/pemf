@@ -203,7 +203,7 @@ async def clear_notifications(request: Request):
 
     Y204 (S-D5.8): yalnız `application/json` isteği yürütülür (Sıfırla emsali) — basit (ön-uçuşsuz) çapraz kökenli POST güvenlik
     bildirimlerini (mandal yazılamadı, ACİL DURDUR uyarısı) silemesin. Arayüz ve APK 2.3.34 `apiPost(…, {})` ile JSON gönderir."""
-    if "application/json" not in (request.headers.get("content-type") or "").lower():
+    if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(status_code=415, detail=ceviri.t("sistem.hata.bildirimTemizleJson"))
     from servers import api_server as _api
 

@@ -186,7 +186,7 @@ def remove_patient_compat(patient_id: str, request: Request):
     Y204 (S-D5.8): yalnız `application/json` isteği yürütülür (Sıfırla emsali) — operatörsüz klinikte kimliği bilen bir sayfa basit
     (ön-uçuşsuz) çapraz kökenli POST'la hasta silemesin. Arayüz ve APK 2.3.34 `apiPost(…, {})` ile JSON gönderir; `DELETE` yöntemi
     zaten ön-uçuş ister."""
-    if "application/json" not in (request.headers.get("content-type") or "").lower():
+    if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(status_code=415, detail=ceviri.t("hasta.hata.silmeJson"))
     return remove_patient(patient_id, request)
 

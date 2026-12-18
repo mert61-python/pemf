@@ -159,7 +159,7 @@ def ikiz_kamera_baslat(request: Request) -> dict:
     D5 (basit POST): yalnız `Content-Type: application/json` — başka sayfadan ön-uçuşsuz istek kamerayı AÇAMAZ (415)."""
     from utils import kabin_kamerasi as kk
 
-    if "application/json" not in (request.headers.get("content-type") or "").lower():
+    if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(status_code=415, detail={"kod": "jsonGerekli", "alan": ""})
     try:
         d = kk.canli_baslat(mesgul=_ai_mesgul, sahip=TUKETICI)
@@ -202,7 +202,7 @@ def ikiz_kamera_durdur(request: Request) -> dict:
     arayüz durduramazsa oturum `CANLI_ZAMAN_ASIMI_SN` sonra kendiliğinden kapanır."""
     from utils import kabin_kamerasi as kk
 
-    if "application/json" not in (request.headers.get("content-type") or "").lower():
+    if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(status_code=415, detail={"kod": "jsonGerekli", "alan": ""})
     kk.canli_birak(TUKETICI)
     return _durum("kapali")

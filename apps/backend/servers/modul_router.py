@@ -88,7 +88,7 @@ def uygula(govde: AyarModel):
 
 @router.post("/baslat")
 def baslat(request: Request):
-    if "application/json" not in (request.headers.get("content-type") or "").lower():
+    if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(status_code=415, detail={"kod": "jsonGerekli", "alan": ""})
     if not modul_kayit.gorunur_mu():
         raise _hata(ModulHatasi("gizli"))
@@ -116,6 +116,6 @@ def durum():
 
 @router.post("/{kimlik}/sec")
 def sec(kimlik: str, request: Request):
-    if "application/json" not in (request.headers.get("content-type") or "").lower():
+    if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(status_code=415, detail={"kod": "jsonGerekli", "alan": ""})
     return _calistir(modul_yonetici.yonetici().sec, kimlik)

@@ -448,7 +448,7 @@ async def _eslestirme_kodunu_yenile(request: Request):
     red = _cihaz_ekrani_degil(request)
     if red is not None:
         return red
-    if "application/json" not in (request.headers.get("content-type") or "").lower():
+    if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(status_code=415, detail=ceviri.t("kimlik.hata.kaldirJson"))
     from servers import eslesme
 
@@ -469,7 +469,7 @@ async def _eslesmeyi_kaldir(kimlik: str, request: Request):
         return red
     # Çapraz köken (cihazdaki tarayıcıda açılmış kötü sayfa) "basit POST"la eşleştirme kaldıramasın: yalnız bilinçli JSON isteği
     # (Sıfırla emsali `estop_mandalini_sifirla`; envanter kapısı tests/test_basit_POST_kabul_eden_uclar_ENVANTERI_D5.py).
-    if "application/json" not in (request.headers.get("content-type") or "").lower():
+    if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(status_code=415, detail=ceviri.t("kimlik.hata.kaldirJson"))
     from servers import eslesme
 

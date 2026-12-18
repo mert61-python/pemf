@@ -802,7 +802,7 @@ def _klasoru_ac(request: Request, cozucu, acilamadi) -> dict:
 def seans_csv_klasorunu_ac(request: Request):
     """Y331: Seans CSV klasörünü açar (`_klasoru_ac`)."""
     # D5 · 1-C §9 #14 (Sıfırla emsali): basit (ön-uçuşsuz) POST kabul EDİLMEZ — başka bir sayfa cihazın tarayıcısından Gezgin açtıramaz.
-    if "application/json" not in (request.headers.get("content-type") or "").lower():
+    if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(status_code=415, detail=ceviri.t("gecmis.csvKlasoru.json"))
     from servers import seans_alan_kaydi
 
@@ -815,7 +815,7 @@ def seans_csv_klasorunu_ac(request: Request):
 def raporlar_klasorunu_ac(request: Request):
     """Y342: İndir düğmelerinin yazdığı Raporlar klasörünü açar (`_klasoru_ac`)."""
     # D5 · 1-C §9 #14 (Sıfırla emsali): basit (ön-uçuşsuz) POST kabul EDİLMEZ — başka bir sayfa cihazın tarayıcısından Gezgin açtıramaz.
-    if "application/json" not in (request.headers.get("content-type") or "").lower():
+    if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(status_code=415, detail=ceviri.t("gecmis.csvKlasoru.json"))
     from servers import seans_alan_kaydi
 

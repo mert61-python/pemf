@@ -8300,7 +8300,7 @@ async def kapanis_durdur(request: Request):
     _istemci = (getattr(getattr(request, "client", None), "host", "") or "").strip()
     if _istemci not in ("127.0.0.1", "::1"):
         raise HTTPException(status_code=403, detail=ceviri.t("sistem.hata.kapanisYalnizYerel"))
-    if "application/json" not in (request.headers.get("content-type") or "").lower():
+    if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(status_code=415, detail=ceviri.t("sistem.hata.kapanisJson"))
     try:
         _govde = await request.json()
@@ -8338,7 +8338,7 @@ async def estop_mandalini_sifirla(request: Request):
     `operator` boştur)."""
     from servers.auth import cozumlenmis_operator
 
-    if "application/json" not in (request.headers.get("content-type") or "").lower():
+    if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(status_code=415, detail=ceviri.t("sistem.hata.sifirlaJson"))
     try:
         _govde = await request.json()
