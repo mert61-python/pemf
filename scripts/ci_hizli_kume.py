@@ -66,6 +66,14 @@ ESLEME: tuple[tuple[str, re.Pattern[str] | None, bool, str], ...] = (
         "tests/test_readme_tum_yollar_COZULUR_S242_6.py",
     ),
     ("izlenen dosya silindi / adı değişti", None, True, "tests/test_readme_tum_yollar_COZULUR_S242_6.py"),
+    # R4-E.3 (istem 120 R2): Rust crate lisans envanteri — adı hiçbir testte geçmez (`scripts/lisans_envanteri_uret.py` okur); tek başına
+    # değişince envanter ↔ NOTICE ↔ Cargo.lock denetçisi koşmalı
+    (
+        "Rust crate lisans envanteri değişti",
+        re.compile(r"^scripts/rust_crate_lisanslari\.json$"),
+        False,
+        "tests/test_TA_T6_rust_crate_ve_LGPL_lisanslari.py",
+    ),
 )
 ALANLAR = {
     "launcher": [
