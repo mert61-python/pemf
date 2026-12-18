@@ -93,13 +93,19 @@ describe("DI2 ikiz paketi — web", () => {
     expect(u.getByText(`${KOKEN}/ikiz/index.html`)).toBeTruthy();
     expect(T("dema.ikizBaslik")).not.toBe("dema.ikizBaslik");
     act(() => cerceve(u).props.onLoad());
-    expect(son().postMessage.mock.calls[0][1]).toBe("*");
+    expect(son().postMessage).not.toHaveBeenCalled(); // R4-A.2: el sıkışmadan (hazir) önce ikize ileti YOK
     const hazir = JSON.stringify({ tur: "pemf.ikiz.hazir", surum: 2, yetenekler: ["geometri"] });
     act(() => dinleyiciler[0]({ source: son(), origin: KOKEN, data: hazir })); // yalıtılmış çerçeve kökeni "null" olmalı
     expect(mockCtx.alanAbone).not.toHaveBeenCalled();
     act(() => dinleyiciler[0]({ source: {}, origin: "null", data: hazir })); // başka pencere
     expect(mockCtx.alanAbone).not.toHaveBeenCalled();
+    expect(son().postMessage).not.toHaveBeenCalled(); // reddedilen hazir'lar kanal AÇMAZ
     await act(async () => dinleyiciler[0]({ source: son(), origin: "null", data: hazir }));
+    // R4-A.2: tek ileti — '*' hedefle kanal + aktarılan port (yalıtılmış "null" köken hedeflenemez); sonrası porttan
+    expect(son().postMessage.mock.calls).toHaveLength(1);
+    expect(son().postMessage.mock.calls[0][1]).toBe("*");
+    expect(JSON.parse(son().postMessage.mock.calls[0][0]).tur).toBe("pemf.ikiz.kanal");
+    expect(son().postMessage.mock.calls[0][2]).toHaveLength(1);
     expect((mockCtx.alanAbone as jest.Mock).mock.calls).toEqual([[true]]);
     expect((mockCtx.ikizAbone as jest.Mock).mock.calls).toEqual([[true]]);
     await act(async () => fireEvent.press(u.getByLabelText(T("dema.ikizYenidenYukle"))));
@@ -135,6 +141,11 @@ describe("DI2 ikiz paketi — web", () => {
     act(() => jest.advanceTimersByTime(2000));
     expect(ikizPencere.postMessage).not.toHaveBeenCalled(); // yüklenmeden (eski `yuklenen` ile) ileti YOK
     act(() => cerceve(u).props.onLoad());
+    act(() => jest.advanceTimersByTime(1000));
+    expect(ikizPencere.postMessage).not.toHaveBeenCalled(); // R4-A.2: yüklü ama el sıkışmadan ileti YOK
+    await act(async () =>
+      dinleyiciler[dinleyiciler.length - 1]({ source: ikizPencere, origin: "null", data: '{"tur":"pemf.ikiz.hazir","surum":2}' }),
+    );
     expect(ikizPencere.postMessage.mock.calls[0][1]).toBe("*");
     u.unmount();
   });
@@ -176,10 +187,13 @@ describe("DI2 ikiz paketi — web", () => {
     // Yeniden yükle → yeni çerçeve anahtarı → köprü yeniden açılır, ileti kalkar
     await act(async () => fireEvent.press(u.getByLabelText(T("dema.ikizYenidenYukle"))));
     act(() => cerceve(u).props.onLoad());
-    expect(son().postMessage).toHaveBeenCalled();
     expect(u.queryByText(T("dema.ikizGezindi"))).toBeNull();
-    // gezinen belgenin "hazır"ı yeni çerçeveye TAŞINMAZ: yeni ikiz kendi el sıkışmasını yapmadan canlı yayına abone olunmaz
+    // gezinen belgenin "hazır"ı yeni çerçeveye TAŞINMAZ: yeni ikiz kendi el sıkışmasını yapmadan canlı yayına abone olunmaz ve
+    // (R4-A.2) ona ileti gitmez; yeni ikiz el sıkışınca köprü açılır
     expect((mockCtx.ikizAbone as jest.Mock).mock.calls).toEqual([[true], [false]]);
+    expect(son().postMessage).not.toHaveBeenCalled();
+    await act(async () => dinleyiciler[dinleyiciler.length - 1]({ source: son(), origin: "null", data: hazir }));
+    expect(son().postMessage).toHaveBeenCalled();
     u.unmount();
   });
 

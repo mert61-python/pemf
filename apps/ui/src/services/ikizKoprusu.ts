@@ -210,6 +210,18 @@ export function kameraDurumu(veri: unknown): string {
 
 /** İkiz paketi keşfi (DI2): `GET <taban>/ikiz/ikiz-paketi.json` (kimliksiz statik) 200 + geçerli bildirim → true; 404 / ağ hatası / zaman
  *  aşımı / bozuk → false (Simülasyon sekmesi DEMA'yı açar). */
+/**
+ * R4-A.2 (2.4.1 R4 mercek A · istem 120 R2 · 2.4.2) — WEB KANALI: uygulama → ikiz iletileri YALNIZ el sıkışan belgeye devredilen
+ * `MessageChannel` portundan gider. İkizin İLK `pemf.ikiz.hazir`ına yanıt olarak çerçeveye BİR KEZ `pemf.ikiz.kanal` + port (aktarım)
+ * gönderilir; ikiz sonraki bütün iletileri (`durum`, `alan`, v2 türleri, `kamera`) `e.ports[0]`'dan alır. Gezinen yeni belge portu hiç
+ * almaz (`load`'u askıda tutsa da) → "*" hedefli yayın kalmadı. Yerel uygulama (WebView) port taşımaz: orada ikiz kökü dışına gezinme
+ * engellenir. İkiz → uygulama yönü (`hazir`) DEĞİŞMEDİ.
+ */
+export const KANAL_TURU = "pemf.ikiz.kanal";
+export function kanalIletisi(): Record<string, unknown> {
+  return { tur: KANAL_TURU, surum: IKIZ_V2 };
+}
+
 export const IKIZ_KESIF_ZAMAN_ASIMI_MS = 5000;
 export async function ikizPaketiVarMi(taban: string): Promise<boolean> {
   const ctrl = new AbortController();

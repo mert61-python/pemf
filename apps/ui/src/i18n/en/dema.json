@@ -4,6 +4,7 @@
   "ikizBaslik": "Digital twin",
   "ikizEtiketi": "3D view driven by live device data — display only; field values are model estimates.",
   "ikizGezindi": "The digital twin page moved to another address — the live data and camera link was closed for safety. Press the reload button to open it again.",
+  "ikizGezinmeEngellendi": "The digital twin page tried to go to another address — it was blocked, and the live data and camera link was closed for safety. Press the reload button to open it again.",
   "ikizYenidenYukle": "Reload the digital twin",
   "ikizYukleniyor": "Loading the digital twin…",
   "ilkAcilis": "The first load may take a few seconds",

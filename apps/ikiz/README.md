@@ -20,3 +20,17 @@ DI2 (istem 98 · Y436). Bu klasör, öğrencinin **çevrimdışı derlenmiş** d
 4. Bildirim biçimi: `ikiz-paketi.ornek.json`.
 
 Sözleşme: `DENETIM\GELISTIRICI-MODULLERI\ikiz-sozlesmesi-v2.md` (öğrenci paketinde de var).
+
+## Köprü — 2.4.2 eki (R4-A.2, ikiz paketi ürüne girmeden ÖNCE zorunlu)
+
+Ele geçirilmiş bir ikiz belgesi çerçeve içinde başka adrese gidip yükleme olayını askıda tutarsa uygulamanın iletilerini okuyabiliyordu.
+2.4.2'den itibaren:
+
+- Uygulama ikize HİÇBİR ileti göndermeden önce ikizin `pemf.ikiz.hazir`ını bekler (eskiden `pemf.ikiz.durum` çerçeve yüklenir yüklenmez gidiyordu).
+- **Web (yalıtılmış çerçeve):** ilk `hazir`a yanıt olarak çerçeveye TEK ileti `{"tur": "pemf.ikiz.kanal", "surum": 2}` + aktarılan bir
+  `MessagePort` (`olay.ports[0]`) gelir. İkiz sonraki BÜTÜN iletileri (`durum`, `alan`, v2 türleri, `kamera`) bu porttan alır
+  (`port.onmessage`); pencereye başka ileti gelmez. İkiz → uygulama yönü (`window.parent.postMessage` ile `hazir`) DEĞİŞMEDİ. Aynı
+  yüklemede ikinci `hazir` yeni kanal açmaz; sayfa kendini yeniden yüklerse köprü kapanır (Yenile düğmesi yeniden açar).
+- **Mobil uygulama (WebView):** port yok — iletiler `hazir`dan sonra pencereye (`message` olayı) gelir; ikiz kökü dışına üst çerçeve
+  gezinmesi engellenir ve köprü kapanır.
+- Sözleşme v2 bu ekle güncellenip öğrenci paketine iletilir (koordinatör); bu eki karşılamayan ikiz web'de veri ALAMAZ.

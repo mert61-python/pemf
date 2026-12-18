@@ -10,7 +10,7 @@ import { RefreshCcw } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { EFieldBar } from "@/components/domain/EFieldBar";
 import { useIkizKoprusu } from "@/hooks/useIkizKoprusu";
-import { ikizPaketiVarMi } from "@/services/ikizKoprusu";
+import { hazirMi, ikizPaketiVarMi, kanalIletisi } from "@/services/ikizKoprusu";
 
 /** DI2: ikiz paketi keşif sonucu (adres → var mı) — oturum boyunca bellekte (sekmeye her dönüşte DEMA ↔ ikiz sıçraması olmasın). */
 export const ikizKesifOnbellegi = new Map<string, boolean>();
@@ -73,7 +73,24 @@ export function DemaSimulatorScreen() {
   // giderdi. Aynı çerçeve anahtarında İKİNCİ yükleme (gezinme) köprüyü KAPATIR (gonder → null: durum turu, abonelik, kamera biter;
   // gelen ileti yok sayılır) ve eylem söyleyen ileti görünür; "Yeniden yükle" yeni anahtar kurar. DEMA (köken hedefli) BİREBİR.
   const [gezinen, setGezinen] = useState<string | null>(null);
-  const kopruKapali = ikiz && gezinen === cerceveAnahtari;
+  // R4-A.2 (2.4.1 R4 mercek A · istem 120 R2): kilit yalnız YENİ belgenin `load`'una bağlıydı → `load`'u askıda tutan gezinmiş (ele
+  // geçirilmiş) ikiz belgesi "*" hedefli durum / kamera iletilerini süresiz okurdu. Artık ikize HİÇBİR ileti el sıkışmadan (ilk
+  // `pemf.ikiz.hazir`) önce gitmez; web'de iletiler YALNIZ o belgeye devredilen MessageChannel portundan (aynı çerçevede ikinci `hazir`
+  // kanal AÇMAZ — gezinen belge port alamaz); yerelde ikiz kökü dışına gezinme ENGELLENİR ve köprü kapanır.
+  const [engellenen, setEngellenen] = useState<string | null>(null);
+  const kopruKapali = ikiz && (gezinen === cerceveAnahtari || engellenen === cerceveAnahtari);
+  const kanalRef = useRef<{ anahtar: string; port: MessagePort | null } | null>(null);
+  const [kanal, setKanal] = useState<{ anahtar: string; port: MessagePort | null } | null>(null);
+  const elSikisti = kanal !== null && kanal.anahtar === cerceveAnahtari;
+  const elSik = (port: MessagePort | null) => {
+    kanalRef.current = { anahtar: cerceveAnahtari, port };
+    setKanal(kanalRef.current);
+  };
+  useEffect(() => {
+    // Çerçeve değişince / köprü kapanınca / ekrandan çıkınca eski kanal kapanır (kapalı porta ileti gitmez).
+    const port = kanal?.port;
+    return port ? () => port.close() : undefined;
+  }, [kanal, cerceveAnahtari, kopruKapali]);
   const yuklendi = () => {
     if (ikiz && yuklenen === cerceveAnahtari) setGezinen(cerceveAnahtari);
     else setYuklenen(cerceveAnahtari);
@@ -87,28 +104,45 @@ export function DemaSimulatorScreen() {
   }, [simulatorUrl]);
   // DI2: ikiz web'de YALITILMIŞ çerçevede (`sandbox="allow-scripts"`, köken "null") → hedef köken "*" (ileti yalnız o çerçeve penceresine
   // gider) ve gelen ileti KAYNAK pencereyle + "null" kökenle denetlenir. DEMA yolu BİREBİR (aynı köken + köken denetimi).
-  const hedefKoken = ikiz ? "*" : koken;
   const beklenenKoken = ikiz ? "null" : koken;
   const gonder = useMemo(() => {
-    if (yuklenen !== cerceveAnahtari || kopruKapali) return null;
+    if (yuklenen !== cerceveAnahtari || kopruKapali || (ikiz && !elSikisti)) return null;
     if (Platform.OS === "web") {
+      if (ikiz) {
+        const port = (kanal as { port: MessagePort }).port;
+        return (m: string) => port.postMessage(m);
+      }
       return (m: string) => {
         const w = iframeRef.current?.contentWindow;
-        if (w && hedefKoken) w.postMessage(m, hedefKoken);
+        if (w && koken) w.postMessage(m, koken);
       };
     }
     return (m: string) => webViewRef.current?.postMessage(m);
-  }, [yuklenen, cerceveAnahtari, hedefKoken, kopruKapali]);
+  }, [yuklenen, cerceveAnahtari, koken, kopruKapali, ikiz, elSikisti, kanal]);
   const { gelen } = useIkizKoprusu(gonder);
   useEffect(() => {
     if (Platform.OS !== "web" || typeof window === "undefined" || typeof window.addEventListener !== "function") return undefined;
     const dinle = (e: MessageEvent) => {
-      if (kopruKapali || !e.source || e.source !== iframeRef.current?.contentWindow || e.origin !== beklenenKoken) return;
+      const w = iframeRef.current?.contentWindow;
+      if (kopruKapali || !e.source || e.source !== w || e.origin !== beklenenKoken) return;
+      if (ikiz && kanalRef.current?.anahtar !== cerceveAnahtari && hazirMi(e.data)) {
+        // R4-A.2: TEK el sıkışma — port yalnız bu belgeye aktarılır ("null" köken hedeflenemez; aktarılan port başka belgeye geçmez)
+        const k = new MessageChannel();
+        w.postMessage(JSON.stringify(kanalIletisi()), "*", [k.port2]);
+        elSik(k.port1);
+      }
       gelen(e.data);
     };
     window.addEventListener("message", dinle);
     return () => window.removeEventListener("message", dinle);
-  }, [gelen, beklenenKoken, kopruKapali]);
+  }, [gelen, beklenenKoken, kopruKapali, ikiz, cerceveAnahtari]);
+  const ikizKoku = `${baseUrl}/ikiz/`;
+  // R4-A.2 (yerel): ikiz kökü (`/ikiz/`) dışına ÜST çerçeve gezinmesi ENGELLENİR ve köprü kapanır (alt çerçeve köprüye erişemez — izinli)
+  const ikizGezinmeDenetimi = (r: { url: string; isTopFrame?: boolean }): boolean => {
+    if (!r.isTopFrame || r.url.startsWith(ikizKoku)) return true;
+    setEngellenen(cerceveAnahtari);
+    return false;
+  };
 
   return (
     <View style={styles.container}>
@@ -131,7 +165,11 @@ export function DemaSimulatorScreen() {
           </TouchableOpacity>
         </View>
         <Text style={styles.urlText}>{simulatorUrl}</Text>
-        {kopruKapali ? <Text style={styles.kopruKapali}>{t("dema.ikizGezindi")}</Text> : null}
+        {kopruKapali ? (
+          <Text style={styles.kopruKapali}>
+            {engellenen === cerceveAnahtari ? t("dema.ikizGezinmeEngellendi") : t("dema.ikizGezindi")}
+          </Text>
+        ) : null}
       </Card>
 
       {/* CANLI E-ALANI (2026-08-06): simülatörün yanında gerçek cihazın ürettiği alan.
@@ -172,8 +210,12 @@ export function DemaSimulatorScreen() {
             onMessage={(e) => {
               const h = parseInt(e.nativeEvent.data, 10);
               if (!isNaN(h) && h > 240 && h < 12000) setWebHeight(h);
+              // R4-A.2: yerelde de ikize ileti İLK `hazir`dan sonra (port yok — gezinme aşağıda engellenir)
+              if (ikiz && kanalRef.current?.anahtar !== cerceveAnahtari && hazirMi(e.nativeEvent.data)) elSik(null);
               gelen(e.nativeEvent.data); // GA: yalnız `pemf.ikiz.hazir` tanınır
             }}
+            // R4-A.2: ikizde gezinme denetimi (DEMA BİREBİR — engel yok)
+            {...(ikiz ? { onShouldStartLoadWithRequest: ikizGezinmeDenetimi } : {})}
             injectedJavaScriptBeforeContentLoaded={`
               (function(){
                 // Simülatör Tailwind-responsive (sm:640/md:768). device-width vererek app KENDİ
