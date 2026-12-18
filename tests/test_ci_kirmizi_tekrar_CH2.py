@@ -118,7 +118,8 @@ def sahte_gh(monkeypatch, tmp_path):
 
 
 def test_KRITIK_ci_kipi_HEDEFLI_kosu_ister_TABAN_kosunun_commiti(sahte_gh, capsys):
-    assert kt.main(["--kosu", "123", "--ci", "--depo", "o/r"]) == 0
+    # R4-E.1: fikstürdeki `tests.test_olmayan_dosya` kırmızısı dosyaya eşlenemez → adıyla listelenir, çıkış 3 (yeşil SAYILMAZ)
+    assert kt.main(["--kosu", "123", "--ci", "--depo", "o/r"]) == 3
     assert sahte_gh[0] == ["run", "view", "123", "--repo", "o/r", "--json", "headSha,headBranch,conclusion"]
     assert sahte_gh[1] == ["api", "repos/o/r/actions/runs/123/artifacts?name=pytest-junit-windows-latest&per_page=100"]
     assert sahte_gh[2] == ["api", f"repos/o/r/actions/artifacts/{SON_DENEME}/zip"]
@@ -128,11 +129,12 @@ def test_KRITIK_ci_kipi_HEDEFLI_kosu_ister_TABAN_kosunun_commiti(sahte_gh, capsy
     ]  # fmt: skip
     out = capsys.readouterr().out
     assert "4 kırmızı hedef" in out and "yayın kapısını GEÇMEZ" in out
+    assert "EŞLENEMEDİ" in out and "tests.test_olmayan_dosya::test_x" in out
 
 
 def test_KRITIK_yeniden_kosturulan_kosuda_EN_YENI_deneme_okunur_eski_kirmizi_DEGIL(sahte_gh, capsys):
     """`gh run rerun --failed` sonrası 1. denemenin kırmızısı (yeşile dönmüş test) yeniden listelenmez; süresi dolmuş eser atlanır."""
-    assert kt.main(["--kosu", "47570052269"]) == 0
+    assert kt.main(["--kosu", "47570052269"]) == 3  # R4-E.1: eşlenemeyen kırmızı (fikstür) → 3
     out = capsys.readouterr().out
     assert "4 kırmızı hedef" in out and all(f"  {h}\n" in out for h in BEKLENEN), out
     assert "ILK_deneme" not in out and "SURESI_DOLMUS" not in out, out
@@ -142,7 +144,9 @@ def test_KRITIK_yeniden_kosturulan_kosuda_EN_YENI_deneme_okunur_eski_kirmizi_DEG
 
 
 def test_KRITIK_ci_kipi_ref_ve_taban_ELLE(sahte_gh):
-    assert kt.main(["--kosu", "9", "--ci", "--ref", "duzeltme/y", "--taban", ""]) == 0
+    assert (
+        kt.main(["--kosu", "9", "--ci", "--ref", "duzeltme/y", "--taban", ""]) == 3
+    )  # R4-E.1: eşlenemeyen kırmızı (fikstür)
     assert sahte_gh[-1][-6:-2] == ["--ref", "duzeltme/y", "-f", "kip=hedefli"] and not any(
         "taban=" in a for a in sahte_gh[-1]
     )
@@ -203,8 +207,9 @@ def test_KRITIK_gh_hatasi_ve_eser_eksikligi_2(monkeypatch, tmp_path, capsys):
 
 
 def test_KRITIK_liste_kipi_varsayilan_ve_kaynak_ZORUNLU(tmp_path, capsys):
-    assert kt.main(["--junit", str(_junit(tmp_path / "j.xml"))]) == 0
+    assert kt.main(["--junit", str(_junit(tmp_path / "j.xml"))]) == 3  # R4-E.1: eşlenemeyen kırmızı (fikstür) → 3
     out = capsys.readouterr().out
     assert all(f"  {h}\n" in out for h in BEKLENEN), out
+    assert "  tests.test_olmayan_dosya::test_x\n" in out, out
     with pytest.raises(SystemExit):
         kt.main(["--liste"])

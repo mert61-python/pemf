@@ -12,7 +12,9 @@ boşluk taşıyan parametre kimliği → dosya). Sonra:
            testler + o commit'ten bu yana değişen dosyaların testleri (scripts/ci_hizli_kume.py hedefli). Hedefli yeşil yayın kapısını
            GEÇMEZ (scripts/ci_durum.py `ci-kip-tam`); kapı için tam tur yine ŞART.
 Kullanım: python scripts/ci_kirmizi_tekrar.py (--kosu <run id> | --junit <dosya>) [--liste | --yerel | --ci [--ref <dal>]] [--depo o/r]
-ÇIKIŞ: 0 tamam (kırmızı yoksa da 0 — "kırmızı yok") · 2 girdi okunamadı / gh yok · --yerel'de pytest'in çıkışı.
+ÇIKIŞ: 0 tamam (kırmızı yoksa da 0 — "kırmızı yok") · 2 girdi okunamadı / gh yok · 3 dosyaya EŞLENEMEYEN kırmızı var (R4-E.1: koşudan
+sonra yeniden adlandırılmış / silinmiş test — adıyla listelenir, eşlenenler yine koşar; yeşil SAYILMAZ) · --yerel'de pytest'in çıkışı
+(pytest yeşilse ve eşlenemeyen varsa 3).
 Kapı: tests/test_ci_kirmizi_tekrar_CH2.py
 """
 
@@ -49,8 +51,9 @@ def _grupsuz(ad: str) -> str:
     return ad[:i] if i > ad.rfind("]") else ad
 
 
-def kirmizilar(junit: Path, kok: Path = KOK) -> list[str]:
-    """Kırmızı / hatalı testlerin pytest hedefleri (sıralı, tekrarsız)."""
+def kirmizilar(junit: Path, kok: Path = KOK, eslenemeyen: list[str] | None = None) -> list[str]:
+    """Kırmızı / hatalı testlerin pytest hedefleri (sıralı, tekrarsız). R4-E.1: dosyaya eşlenemeyen kırmızı `eslenemeyen` listesine
+    (`<classname>::<ad>`) eklenir — sessiz DÜŞMEZ."""
     hedefler: dict[str, None] = {}
     for tc in ET.parse(junit).getroot().iter("testcase"):
         if not any(c.tag in ("failure", "error") for c in tc):
@@ -63,6 +66,8 @@ def kirmizilar(junit: Path, kok: Path = KOK) -> list[str]:
             continue
         dosya, siniflar = _dosya(sinif, kok)
         if dosya is None:
+            if eslenemeyen is not None:
+                eslenemeyen.append(f"{sinif}::{ad}")
             continue
         dugum = "::".join([dosya, *siniflar, ad])
         hedefler[dosya if any(c.isspace() for c in dugum) else dugum] = None
@@ -138,19 +143,29 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--depo")
     a = ap.parse_args(argv)
     bilgi: dict = {}
+    eslenemeyen: list[str] = []
     try:
         if a.kosu:
             bilgi = kosu_bilgisi(a.kosu, a.depo)
             with tempfile.TemporaryDirectory() as g:
-                hedefler = kirmizilar(junit_indir(a.kosu, a.depo, Path(g)))
+                hedefler = kirmizilar(junit_indir(a.kosu, a.depo, Path(g)), eslenemeyen=eslenemeyen)
         else:
-            hedefler = kirmizilar(a.junit)
+            hedefler = kirmizilar(a.junit, eslenemeyen=eslenemeyen)
     except (RuntimeError, OSError, ValueError, ET.ParseError, zipfile.BadZipFile, subprocess.TimeoutExpired) as e:
         print(f"!!! kırmızı listesi okunamadı: {e}")
         return 2
+    # R4-E.1: eşlenemeyen kırmızı yeşil SAYILMAZ (yalnız onlar kırmızıyken "kırmızı yok" + 0 yanlış yeşildi)
+    son = 3 if eslenemeyen else 0
+    if eslenemeyen:
+        print(
+            f"!!! {len(eslenemeyen)} kırmızı testcase dosyaya EŞLENEMEDİ (koşudan sonra yeniden adlandırılmış / silinmiş?) — yeniden koşturulamaz, elle bakın:"
+        )
+        for e in eslenemeyen:
+            print(f"  {e}")
     if not hedefler:
-        print("kırmızı yok — yeniden koşturulacak test yok")
-        return 0
+        if not eslenemeyen:
+            print("kırmızı yok — yeniden koşturulacak test yok")
+        return son
     print(f"{len(hedefler)} kırmızı hedef" + (f" · koşu {a.kosu} @ {bilgi.get('headSha', '')[:12]}" if a.kosu else ""))
     for h in hedefler:
         print(f"  {h}")
@@ -171,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
             "no:cacheprovider",
         ]
         print("yerel:", " ".join(komut))
-        return subprocess.call(komut, cwd=KOK)
+        return subprocess.call(komut, cwd=KOK) or son
     if a.ci:
         ref = a.ref or bilgi.get("headBranch")
         taban = a.taban if a.taban is not None else bilgi.get("headSha", "")
@@ -202,7 +217,7 @@ def main(argv: list[str] | None = None) -> int:
             f"CI hedefli koşu istendi: {ref} (taban {taban[:12] or 'yok'}) — `gh run list --workflow tests.yml --branch {ref}`"
         )
         print("NOT: hedefli yeşil yayın kapısını GEÇMEZ — kapı için tam tur (kip=tam) şart.")
-    return 0
+    return son
 
 
 if __name__ == "__main__":
