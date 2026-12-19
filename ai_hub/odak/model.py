@@ -48,23 +48,46 @@ def model_koku(kip: str, f_hz: float | None = None, tek: bool = False) -> str:
     return f"{kok}_{float(f_hz):g}Hz"
 
 
+#: R1d (istem 120 · Y529-1, 2.4.2): KALİBRASYON BAŞINA MODEL SETİ. Alan kalibrasyonu değişince (TA2 V13 kazancı) ODAK modelleri yeni
+#: kalibrasyonla yeniden eğitilir ve `veri/kal_<kalibrasyon_kimligi>/` altına (üst veri depoda, ONNX model katmanında aynı göreli yolda)
+#: konur; düz `veri/model_*` = önceki kalibrasyonun (5a248f7d) seti, BAYT BAYT aynı kalır. Kurulumdaki `alan_kalibrasyonu.json`'un
+#: kimliğine ait set varsa o, yoksa düz set seçilir → yeni kalibrasyon uygulanmamış makine (LattePanda / bu PC) 2.4.2'de ESKİ modellerle
+#: sürmeye devam eder, KK1 paketiyle yeni kalibrasyon uygulanınca yeni set kendiliğinden seçilir. Seçim yalnız ADAY bulur: kimlik
+#: eşleşmesi `oneri._model_ve_tavan`da AYNEN denetlenir (hiçbir sete uymayan kalibrasyon `modelEski` — fail-closed).
+SET_ONEKI = "kal_"
+
+
+def set_dizini(kalibrasyon_seti: str | None) -> str | None:
+    """Kalibrasyon dosyasının kimliği (`alan.kalibrasyon_kimligi(K)`, çift yönlü, frekanssız) → set alt dizini (`kal_<kimlik>`); boş → None."""
+    return f"{SET_ONEKI}{kalibrasyon_seti}" if kalibrasyon_seti else None
+
+
+def kalibrasyon_seti_var(kalibrasyon_seti: str | None, dizin: str | None = None) -> bool:
+    """Bu kalibrasyon için eğitilmiş model seti dizini var mı (üst veri tarafı; model başına dosya `model_al`da ayrıca aranır)."""
+    alt = set_dizini(kalibrasyon_seti)
+    return bool(alt) and os.path.isdir(os.path.join(dizin or VERI_DIZINI, alt))
+
+
 class OdakModeli:
     """Bir kipin ONNX KNN'i + üst verisi (`model_<KIP>.onnx` + `model_<KIP>.json`). Y282: `dizin` verilmezse üst veri depodaki
-    `VERI_DIZINI`den, ONNX AI MODEL KATMANINDAN (`alan.model_katmani_yolu`; yoksa FileNotFoundError → ODAK engeli `modelYok`)."""
+    `VERI_DIZINI`den, ONNX AI MODEL KATMANINDAN (`alan.model_katmani_yolu`; yoksa FileNotFoundError → ODAK engeli `modelYok`).
+    R1d: `alt` (kalibrasyon seti, `kal_<kimlik>`) verilirse ikisi de o alt dizinden."""
 
-    def __init__(self, kip: str, dizin: str | None = None, f_hz: float | None = None, tek: bool = False):
+    def __init__(self, kip: str, dizin: str | None = None, f_hz: float | None = None, tek: bool = False, alt: str | None = None):
         if kip not in KIPLER:
             raise ValueError(kip)
         self.kip = kip
+        self.model_seti = alt
         kok = model_koku(kip, f_hz, tek)
-        with open(os.path.join(dizin or VERI_DIZINI, f"{kok}.json"), encoding="utf-8") as fh:
+        ad = f"{alt}/{kok}" if alt else kok
+        with open(os.path.join(dizin or VERI_DIZINI, f"{ad}.json"), encoding="utf-8") as fh:
             self.meta = json.load(fh)
         self.ozellik_ad = list(self.meta["ozellik_ad"])
         self.kalibrasyon_kimligi = str(self.meta["kalibrasyon_kimligi"])
         self.sinir = float(self.meta["sinir"])
         # TY2: modelin eğitildiği sürüş kipi (eski / çift yönlü üst veride alan yok → çift yönlü); `oneri` sürüşteki kiple eşleştirir
         self.kip_maskesi = int(self.meta.get("kip_maskesi", CIFT_YONLU_MASKE))
-        self._yol = os.path.join(dizin, f"{kok}.onnx") if dizin else model_katmani_yolu(f"{kok}.onnx")
+        self._yol = os.path.join(dizin, f"{ad}.onnx") if dizin else model_katmani_yolu(f"{ad}.onnx")
         self._oturum = None
 
     def _sess(self):
@@ -90,5 +113,11 @@ class OdakModeli:
 
 
 @functools.lru_cache(maxsize=8)
-def model_al(kip: str, dizin: str | None = None, f_hz: float | None = None, tek: bool = False) -> OdakModeli:
+def model_al(
+    kip: str, dizin: str | None = None, f_hz: float | None = None, tek: bool = False, kalibrasyon_seti: str | None = None
+) -> OdakModeli:
+    """R1d: `kalibrasyon_seti` (kurulumdaki kalibrasyonun kimliği) için eğitilmiş set üst verisi varsa o set, yoksa düz (önceki) set."""
+    alt = set_dizini(kalibrasyon_seti)
+    if alt and os.path.isfile(os.path.join(dizin or VERI_DIZINI, alt, f"{model_koku(kip, f_hz, tek)}.json")):
+        return OdakModeli(kip, dizin, f_hz, tek, alt=alt)
     return OdakModeli(kip, dizin, f_hz, tek)

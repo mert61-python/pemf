@@ -32,7 +32,7 @@ from ai_hub.odak.alan import (
     olcum_to_backend,
     tavan_td,
 )
-from ai_hub.odak.model import model_al, yerel_nokta
+from ai_hub.odak.model import kalibrasyon_seti_var, model_al, yerel_nokta
 
 #: |beklenen / istenen − 1| bu sınırı aşarsa SÜRME (istem 45 A4).
 DOZ_SAPMA_SINIRI = 0.10
@@ -288,12 +288,20 @@ def _kip_ozeti(plan: dict) -> dict:
     return {k: plan.get(k) for k in KIP_OZETI_ALANLARI}
 
 
+def _set_argumani(A) -> dict:
+    """R1d: kurulumdaki kalibrasyon için eğitilmiş model seti (`veri/kal_<kimlik>/`) VARSA `model_al` argümanı; yoksa boş (düz set)."""
+    ks = getattr(A, "kalibrasyon_seti", None)
+    return {"kalibrasyon_seti": ks} if kalibrasyon_seti_var(ks) else {}
+
+
 def _model_ve_tavan(kip: str, A: AlanModeli, g: dict, MT, model=None) -> tuple:
     """(model, Py, fizik tavanı, ULAŞILABİLİR tavan = min(fizik, model yönüyle)) — OTB T-2: "en çok" MODELİN verebildiği. Model yok /
     eski → Engel (çağıran sürmez). TY2: tek yönlü kipte YALNIZ tek yönlü model (`model_<KIP>_tek`); modelin sürüş kipi sürüştekinden farklıysa
     `modelKipUyumsuz` (fail-closed — çift yönlü modelle tek yönlü plan YAPILMAZ: doz %28'e dek sapar, TY1)."""
     try:
-        m = model or (model_al(kip, f_hz=A.f_hz, tek=True) if A.tek_yonlu else model_al(kip, f_hz=A.f_hz))
+        # R1d: kurulumdaki kalibrasyonun model SETİ varsa o set (yoksa düz set, çağrı BİREBİR eskisi) — kimlik eşleşmesi aşağıda AYNEN
+        ek = _set_argumani(A)
+        m = model or (model_al(kip, f_hz=A.f_hz, tek=True, **ek) if A.tek_yonlu else model_al(kip, f_hz=A.f_hz, **ek))
     except FileNotFoundError:
         raise Engel("modelYok") from None
     if getattr(m, "kip_maskesi", CIFT_YONLU_MASKE) != A.kip_maskesi:
@@ -443,7 +451,7 @@ def petri_tavanlari(A: AlanModeli, kuyular: list, model_al_=None) -> dict:
     """OTB T-1: onay penceresinin "Doz (en çok X)"i SEÇİLİ kip / kuyuya göre — {"TUM_PETRI": mT, "KUYUCUK": {etiket: mT}}, her biri modelin
     ulaşabildiği (fizik tavanıyla sınırlı, `_model_ve_tavan`). Boş (görülmeyen) kuyu hedef olamaz → yok; hesaplanamayan hedef yok (pencere
     o seçimde sayı göstermez)."""
-    al = model_al_ or model_al
+    al = model_al_ or functools.partial(model_al, **_set_argumani(A))  # R1d: kalibrasyonun model seti (yoksa düz set)
     out: dict = {"KUYUCUK": {}}
     try:
         g = kip_girdisi("TUM_PETRI", A, kuyular=kuyular)

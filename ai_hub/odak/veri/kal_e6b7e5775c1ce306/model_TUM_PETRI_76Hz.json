@@ -1,0 +1,20 @@
+{
+ "kip": "TUM_PETRI",
+ "ozellik_ad": [
+  "plaka_x",
+  "plaka_z",
+  "altlik",
+  "sin2t",
+  "cos2t",
+  "doz_mT"
+ ],
+ "yerel_alan": "M (3×7, CST ekseni, kalibrasyonlu) + M / doz",
+ "cikti": "doz başına genlik a / D",
+ "sinir": 13.959115514265406,
+ "n_egitim": 11773,
+ "f16": true,
+ "frek_hz": 76.0,
+ "onnx_sklearn_esit_oran": 0.9995,
+ "kalibrasyon_kimligi": "e6b7e5775c1ce306@76Hz",
+ "kaynak": "DENETIM/ZINCIR/R242/r1d/egitim/odak/fk1_model/a4_disa_aktar.py (FK1 hattı: a2 → a5 td ölçek → a4) · R1d (istem 120, 2.4.2): kalibrasyon e6b7e5775c1ce306 (TA2 V13 kazancı) · yöntem düz setteki (DENETIM/odak/model/a4_disa_aktar.py) ile AYNI · KNN k=1 + yerel alan"
+}

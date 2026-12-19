@@ -524,6 +524,206 @@
    "yol": "modeller/ai_hub/odak/veri/model_TUM_PETRI_tek_76Hz.onnx",
    "sha256": "3f89688adbe8eb7a1e5fe5d97eafa99f926089159c2a291fd0fed308f7dcad6e",
    "bayt": 1520755
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_FANTOM.onnx",
+   "sha256": "6d6ac67192395a351d3e93c092b6becf847a65ce123a69a4ab8d45db4a3c24fa",
+   "bayt": 3888034
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_FANTOM_107Hz.onnx",
+   "sha256": "7dc2d594ee799c8dd5c9c443d91b8b96f49df65c197691af21c7694a12387bae",
+   "bayt": 3435142
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_FANTOM_147Hz.onnx",
+   "sha256": "d95fce805092a79e82e2283068d74bd0bd111c3000682f2ec6b328737bc71377",
+   "bayt": 2261792
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_FANTOM_76Hz.onnx",
+   "sha256": "7808338658e1681b4af5e3635bf3be24f1723b46e0230bb25954117d87e114c7",
+   "bayt": 3930934
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_FANTOM_tek.onnx",
+   "sha256": "21fc3d713fa369500d9fa768d05461e94450640751cc92cb9f8c237779db3dce",
+   "bayt": 3956150
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_FANTOM_tek_107Hz.onnx",
+   "sha256": "060601094d1d913e27c0aa0d333b66fb92b4fce52a614a06681b657f3226066a",
+   "bayt": 3928298
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_FANTOM_tek_147Hz.onnx",
+   "sha256": "b9b280cd9108ad489d068f8c2b57880a20c4f6a1dbc2518114b0d8bfd8525ef6",
+   "bayt": 3469994
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_FANTOM_tek_76Hz.onnx",
+   "sha256": "fa93ff1d046d6d47ee1d8b6395fba8aa275b2a688d838d6aac65ea5078222555",
+   "bayt": 3953246
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KEDI_ORGAN.onnx",
+   "sha256": "d94a420ea8d09f4b53197cfdc9a910520ece3e06dba6b1ea17533dcdf9f5f218",
+   "bayt": 2636280
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KEDI_ORGAN_107Hz.onnx",
+   "sha256": "95ba7f1a6182f0116a2d8196ab44a060a008b5ae47049861339b180bcc7f0a0b",
+   "bayt": 2364096
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KEDI_ORGAN_147Hz.onnx",
+   "sha256": "060136371cdf1b5685d28e5fb7652c50e2f26585563b49059bdd99acbe64ed12",
+   "bayt": 1706600
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KEDI_ORGAN_76Hz.onnx",
+   "sha256": "c82fe56a5a9161e69d2ca999f50039d8d8bf355068c8973345154a095f23acde",
+   "bayt": 2639844
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KEDI_ORGAN_tek.onnx",
+   "sha256": "f82583ea0730c9d0949382949228fc357ee2675ffa7d974781d3e00ca529225c",
+   "bayt": 2640904
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KEDI_ORGAN_tek_107Hz.onnx",
+   "sha256": "dc8d56dc4dd610430bf484f11b861e3ae1859d19bc0b297a558035c0453f2a21",
+   "bayt": 2630740
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KEDI_ORGAN_tek_147Hz.onnx",
+   "sha256": "06567e417593c7c9799b9ef5384ba1c32aad9a4b9470e4d923a5740180402012",
+   "bayt": 2311564
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KEDI_ORGAN_tek_76Hz.onnx",
+   "sha256": "37eb0f9ab9c20f815a83012c165efef9bba659ad55c647b8154774286cd44bc9",
+   "bayt": 2640904
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KEDI_TV.onnx",
+   "sha256": "368ef07dacbbc9a229e425867cae556e1cf4c69e9d955e1d5a3213a271b84208",
+   "bayt": 988961
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KEDI_TV_107Hz.onnx",
+   "sha256": "7cedb5507b64ae01a4e10302297eb78a1f3cc64facda72388783d097fd365a8c",
+   "bayt": 951413
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KEDI_TV_147Hz.onnx",
+   "sha256": "2557a729e1bed59482c792be73bf3a02afa505241b1b8046928d38207ca56442",
+   "bayt": 642461
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KEDI_TV_76Hz.onnx",
+   "sha256": "becfd2aea69198fb47e8d2b4ee8472aed790e342a7f2c82c7a8816f8eef74ac5",
+   "bayt": 1008617
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KEDI_TV_tek.onnx",
+   "sha256": "abaf8fb087601d965a587842b993065309437b941bca775679d4694a56cbf09c",
+   "bayt": 963513
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KEDI_TV_tek_107Hz.onnx",
+   "sha256": "c0643efaf9650ecfc4362c612f333a120d6b80e2abe9ba1d7f453c6e5e05a6a5",
+   "bayt": 953433
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KEDI_TV_tek_147Hz.onnx",
+   "sha256": "2505ad167be5e36584e4048a3ac5dff5778f0034d6c414ac870d0e46245fdd62",
+   "bayt": 849231
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KEDI_TV_tek_76Hz.onnx",
+   "sha256": "3fbf523d00809d077d322da10f98665f9e790877f91c85db442ddbe38ea5bdc4",
+   "bayt": 962631
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KUYUCUK.onnx",
+   "sha256": "bf2d6593a35c69bec86e341a79a0574fffb1a0966f8706dee05c65a0964924e8",
+   "bayt": 3900311
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KUYUCUK_107Hz.onnx",
+   "sha256": "dff75072907013a8edf4c6974d47e5022c9ef2541b7319eac599fe00b26ffd45",
+   "bayt": 3376535
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KUYUCUK_147Hz.onnx",
+   "sha256": "a0d5ecc57da474d0896e050edd596beabe7293a4bb22f9ae878bcf59fce331ef",
+   "bayt": 2259417
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KUYUCUK_76Hz.onnx",
+   "sha256": "6106d6e95ad759f32f53d3f9020f47a05af76aac5e49d6573de838b134ba7ec8",
+   "bayt": 3920111
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KUYUCUK_tek.onnx",
+   "sha256": "0a7128c82f0dc2f1c1fc42fd16391a4423916a2bca5bda9c6d3fb90f0a59002d",
+   "bayt": 3957603
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KUYUCUK_tek_107Hz.onnx",
+   "sha256": "d12d7a53073abf3355e128df17028cd15a34a741c4a59203103f734e0255c21e",
+   "bayt": 3914043
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KUYUCUK_tek_147Hz.onnx",
+   "sha256": "9500f14037984b03a5ace878a06b28c997780413705e4a805099f606608cec7b",
+   "bayt": 3419703
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KUYUCUK_tek_76Hz.onnx",
+   "sha256": "bb2cd648b1372d78ad2d5afe9eb2d7a4a905830a8015fe3bd8e53fe8e6836850",
+   "bayt": 3954171
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_TUM_PETRI.onnx",
+   "sha256": "44395fe8305026f095401040918d17c7875a1d347837cddd9a8458e6b6798128",
+   "bayt": 1490543
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_TUM_PETRI_107Hz.onnx",
+   "sha256": "8406313ab28a64597e93813cb55dd7d12525f8917d1523ca6a84186bb9bb0f26",
+   "bayt": 1361391
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_TUM_PETRI_147Hz.onnx",
+   "sha256": "1dccadf629b38b457042fcd737c3e3f084ebc1b4e3874495e1f9968f84261076",
+   "bayt": 924015
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_TUM_PETRI_76Hz.onnx",
+   "sha256": "5bf0f6c6191aea6e06e03b17c8425a4721e82bd31407d3f0bfe41de3e9e095aa",
+   "bayt": 1507823
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_TUM_PETRI_tek.onnx",
+   "sha256": "e36ef99bee8b644c09490bbffb354d987d30f138c67da10eca016e5980e9c66f",
+   "bayt": 1520243
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_TUM_PETRI_tek_107Hz.onnx",
+   "sha256": "8983633dca787eddfd5eed46395b7ba24ca1722f6e1ecf406d099a8ecf4426da",
+   "bayt": 1514099
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_TUM_PETRI_tek_147Hz.onnx",
+   "sha256": "638d61ca15c724a7db7296cca341dc029bb6cc3b4478e599823ae422c0f7a689",
+   "bayt": 1387763
+  },
+  {
+   "yol": "modeller/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_TUM_PETRI_tek_76Hz.onnx",
+   "sha256": "b4388c79c9d4db13aec1c26ce7365403b86f314af8e999b92c57166954e474fa",
+   "bayt": 1519859
   }
  ],
  "paket": {
@@ -540,6 +740,12 @@
     "sha256": "dc5b8e460d31f3b266e2ef60aaae469340edd65a5e240bf8482e6078493239e2",
     "bayt": 1549529237,
     "dosya": 93
+   },
+   {
+    "ad": "pemf_ci_modelleri_2026-12-19_3.zip",
+    "sha256": "097da960bde20c0edd0064e99fdb648dd67b163cf7c5d75e9fb286829b5d39d3",
+    "bayt": 84268726,
+    "dosya": 40
    }
   ]
  }

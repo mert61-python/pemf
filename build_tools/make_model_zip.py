@@ -47,6 +47,16 @@ CEKIRDEK_HARIC = ("ai_hub/inference_cat_organ/",)
 # Profil → paket içeriği. Yollar `release_assets/ai_models` köküne GÖRELİ ve zip içinde
 # `ai_models/<yol>` olarak yer alır (launcher `install_root/ai_models` altına açar;
 # bkz. launcher/core/src/install.rs::models_dir).
+#: R1d (istem 120 · Y529-1): kalibrasyon başına ODAK model seti — `veri/kal_<kalibrasyon kimliği>/` (ad kuralı `ai_hub.odak.model.SET_ONEKI`
+#: + `model_koku`); vet ve research paketlerinde düz setin YANINDA (aynı yola aynı bayt — profiller bağımsız kurulabilir).
+ODAK_R1D_KALIBRASYONU = "e6b7e5775c1ce306"
+_ODAK_R1D_SETI = tuple(
+    f"ai_hub/odak/veri/kal_{ODAK_R1D_KALIBRASYONU}/model_{kip}{yon}{frek}.onnx"
+    for yon in ("", "_tek")
+    for frek in ("", "_76Hz", "_107Hz", "_147Hz")
+    for kip in ("TUM_PETRI", "KUYUCUK", "FANTOM", "KEDI_TV", "KEDI_ORGAN")
+)
+
 PROFILLER: dict[str, tuple[str, ...]] = {
     # 2026-08-10 öncesi yayındaki home.zip 11 dosyaydı; 3 cat_organ ONNX'i ÇEKİRDEĞE taşındı.
     # 2026-08-26 (XAI Faz 2): EfficientNet_Lite0.pt eklendi — ses Grad-CAM ısı haritası
@@ -125,6 +135,9 @@ PROFILLER: dict[str, tuple[str, ...]] = {
         "ai_hub/odak/veri/model_FANTOM_tek_147Hz.onnx",
         "ai_hub/odak/veri/model_KEDI_TV_tek_147Hz.onnx",
         "ai_hub/odak/veri/model_KEDI_ORGAN_tek_147Hz.onnx",
+        # R1d (istem 120 · Y529-1, 2.4.2): TA2 V13 alan kalibrasyonuyla yeniden eğitilmiş ODAK SETİ (aynı 40 model) — düz set önceki
+        # kalibrasyonun (5a248f7d), KK1 paketi uygulanmamış makine onunla sürer; kurulumun kalibrasyonuna göre seçim `ai_hub.odak.model`
+        *_ODAK_R1D_SETI,
     ),
     "research": (
         "ai_hub/inference_renal_histopath_kmc/v22_kmc_classictrio_kmc.onnx",
@@ -208,6 +221,9 @@ PROFILLER: dict[str, tuple[str, ...]] = {
         "ai_hub/odak/veri/model_FANTOM_tek_147Hz.onnx",
         "ai_hub/odak/veri/model_KEDI_TV_tek_147Hz.onnx",
         "ai_hub/odak/veri/model_KEDI_ORGAN_tek_147Hz.onnx",
+        # R1d (istem 120 · Y529-1, 2.4.2): TA2 V13 alan kalibrasyonuyla yeniden eğitilmiş ODAK SETİ (aynı 40 model) — düz set önceki
+        # kalibrasyonun (5a248f7d), KK1 paketi uygulanmamış makine onunla sürer; kurulumun kalibrasyonuna göre seçim `ai_hub.odak.model`
+        *_ODAK_R1D_SETI,
     ),
 }
 

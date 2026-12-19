@@ -1,0 +1,23 @@
+{
+ "kip": "TUM_PETRI",
+ "surus_kipi": "tek_yonlu",
+ "kip_maskesi": 127,
+ "ozellik_ad": [
+  "plaka_x",
+  "plaka_z",
+  "altlik",
+  "sin2t",
+  "cos2t",
+  "doz_mT"
+ ],
+ "yerel_alan": "M (3×7, CST ekseni, kalibrasyonlu) + M / doz",
+ "cikti": "doz başına genlik a / D (işaret − = yarım periyot)",
+ "sinir": 20.609249412019576,
+ "n_egitim": 11870,
+ "f16": true,
+ "frek_hz": 100.0,
+ "onnx_sklearn_esit_oran": 0.9989878542510121,
+ "kalibrasyon_kimligi": "6f461d038f8678a8",
+ "tablo_kimligi": "50b8d2208c7b513b",
+ "kaynak": "DENETIM/ZINCIR/R242/r1d/egitim/odak/tek_yonlu/ty1/ty_model.py (TY1 hattı: ty_veri → ty_frekans → ty_model) · R1d (istem 120, 2.4.2): kalibrasyon e6b7e5775c1ce306 (TA2 V13 kazancı) · yöntem düz setteki (DENETIM/odak/tek_yonlu/ty1/ty_model.py) ile AYNI · KNN k=1 + yerel alan · ürün tek yönlü kimliği (TY1 kimlik_ty fbc6b498e243fa20)"
+}

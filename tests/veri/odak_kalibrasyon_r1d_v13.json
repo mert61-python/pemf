@@ -1,0 +1,934 @@
+{
+ "surum": 2,
+ "kaynak": "ODK 0. adım MLX tezgâh ölçümü 12 Kasım 2026 (DENETIM/odak/olcum) — eşleme / işaret / kazanç / kayma çözücüden · ODK12 13-11: kazanç plaka bölgesi ölçümüyle yeniden (sabit konum M0) · ODM 18-11: bobin 1 ötelemesi + kazancı (sargı yakını ölçümü) · TA2 V13 7 bobin kazancı (istem 127 TZ1, 15-12 tezgâhı) — 2.4.2 (istem 120 R1d): ODAK modelleri bu kalibrasyonla eğitildi · tek yönlü eğri TY1 (TY0 tezgâhı 03-12; TY3 15-12)",
+ "dogrulandi": false,
+ "alan_dosyasi": null,
+ "aciklama_olcek": "Kazanc 1 = CST birim alani, o bobin duty 0,5'teki tepe akimindayken hedefteki alan kabul edilir (mutlak olcek 0. adimdaki MLX'ten).",
+ "esleme_gercek_cst": {
+  "1": 1,
+  "2": 2,
+  "3": 5,
+  "4": 3,
+  "5": 4,
+  "6": 7,
+  "7": 6
+ },
+ "kazanc": [
+  0.5008,
+  0.5914,
+  0.8403,
+  0.8313,
+  0.8178,
+  0.5136,
+  0.4035
+ ],
+ "isaret": [
+  -1,
+  -1,
+  1,
+  -1,
+  -1,
+  -1,
+  -1
+ ],
+ "eylul_ref_yon_cst": {
+  "1": [
+   -1,
+   0,
+   0
+  ],
+  "2": [
+   -1,
+   0,
+   0
+  ],
+  "3": [
+   -1,
+   0,
+   0
+  ],
+  "4": [
+   -1,
+   0,
+   0
+  ],
+  "5": [
+   0,
+   0,
+   1
+  ],
+  "6": [
+   0,
+   1,
+   0
+  ],
+  "7": [
+   0,
+   1,
+   0
+  ]
+ },
+ "aciklama_eylul": "Eylul MLX: faz 0'da karsilikli ciftler kabin ORTASINDA toplanir - dikey dortlu asagi (CST -X), duvar cifti +Y, arka ice (+Z). Her CST bobininin alani kabin ortasinda bu yone bakacak isaretle alinir; 'isaret' bunun USTUNE gercek bobin basina ek carpan.",
+ "bipolar": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  0,
+  0
+ ],
+ "rl": {
+  "V": 24.0,
+  "R_ohm": 8.7,
+  "L_mH": 27.0,
+  "f_hz": 100.0,
+  "sonum_kati": 1.5,
+  "duty_azami": 0.5
+ },
+ "aciklama_rl": "0. adım: duty eğrisi biçimine RL uydurma L 21–39 mH (medyan ~27), sönüm ×0,5–3 (medyan 1,5) — yalnız td dalga BİÇİMİ için; tepe oranı ölçülen eğriden.",
+ "duty_egrisi_olcum": {
+  "duty": [
+   0.05,
+   0.1,
+   0.2,
+   0.3,
+   0.4,
+   0.5
+  ],
+  "tepe_akim_A": [
+   [
+    0.4649,
+    0.9266,
+    1.683,
+    2.1349,
+    2.4738,
+    2.5224
+   ],
+   [
+    0.4097,
+    0.8591,
+    1.517,
+    2.0678,
+    2.3694,
+    2.5224
+   ],
+   [
+    0.5449,
+    1.0375,
+    1.7463,
+    2.2002,
+    2.4342,
+    2.5224
+   ],
+   [
+    0.4928,
+    0.9527,
+    1.6168,
+    2.0304,
+    2.3505,
+    2.5224
+   ],
+   [
+    0.4953,
+    0.9384,
+    1.6111,
+    2.0369,
+    2.3134,
+    2.5224
+   ],
+   [
+    0.5712,
+    1.0676,
+    1.6745,
+    2.1763,
+    2.3837,
+    2.6405
+   ],
+   [
+    0.4903,
+    0.9922,
+    1.722,
+    2.1746,
+    2.4651,
+    2.6405
+   ]
+  ],
+  "aciklama": "Oran (a = tepe|B|(d) / tepe|B|(0,5)) MLX ölçümü; amper ölçeği kaba RL'nin 0,5'teki tepesi (yalnız oran kullanılır)."
+ },
+ "aciklama_duty_egrisi": "0. adim: {\"duty\": [0.05, ...], \"tepe_akim_A\": [[bobin1 ...], ..., [bobin7 ...]]} -> RL modeli yerine olcum kullanilir.",
+ "cerceve": {
+  "taban_cst_x": -118.0,
+  "yukseklik_ofset_mm": -12.4,
+  "cam_ic_mm": [
+   555.0,
+   350.0,
+   405.0
+  ],
+  "merkez_cst_y": 9.34,
+  "merkez_cst_z": 25.2,
+  "aciklama": "Kabin (ON tanimi): orijin cam ici kutunun merkezi; x = genislik (+ onden bakana SAG), y = yukseklik (+ yukari, taban cami ic yuzu y = -175), z = derinlik (+ ONE dogru). CST: X = yukseklik, Y = genislik (+ SOL), Z = derinlik (+ on). Donusum TEK yerde: ortak.kabin_to_cst. EV'de backend kabin cercevesiyle eslenir."
+ },
+ "alan_modeli": {
+  "surum": 5,
+  "secim": "ODM (18-11): ODK12 M0 + bobin 1 ÖTELEMESİ. 18-11 tezgâh: bobin 1 sargı yakınında ölçülen |B| merkezden sargıya ~sabit (1,08–1,20 mT), model 0,88 → 0,56 (A5 ×1,77) — tek kazançla düzelmez. Uydurma: bobin 1 için öteleme Δ (3) + kazanç; veri 12-11 + 13-11 + 18-11 tek bobin |B| normu (13 nokta ≥ 0,1 mT), konumlar ÖLÇÜLEN kabinle (profiller arası 540 × 400; sol / ön kenardan ölçülenler 7,5 / 2,5 mm), artık σ = √(5 %² + (0,02 mT / B)² + (|∇ln B| · 10 mm)²), ön bilgi = sahibin cetvel merkezi − CST merkezi (σ 15 mm). Bobin 2–7 DEĞİŞMEDİ (bobin 2 ölçülen farkı veriyle çelişiyor; 6 / 7 ötelemesi B3'ü bozuyor — rapor).",
+  "bobin1_oteleme_mm": [
+   -2.1,
+   21.8,
+   -13.8
+  ],
+  "bobin1_kazanc_carpani": 0.9632,
+  "on_bilgi_olculen_eksi_cst_mm": [
+   -8.3,
+   26.6,
+   -21.8
+  ],
+  "loo": {
+   "M0": {
+    "oran": [
+     1.345,
+     1.115,
+     0.819,
+     0.815,
+     1.164,
+     1.003,
+     1.648,
+     1.653,
+     1.238,
+     1.372,
+     1.923,
+     1.517,
+     1.787
+    ],
+    "tam": [
+     1.345,
+     1.115,
+     0.819,
+     0.815,
+     1.164,
+     1.003,
+     1.648,
+     1.653,
+     1.238,
+     1.372,
+     1.923,
+     1.517,
+     1.787
+    ]
+   },
+   "M0g": {
+    "oran": [
+     1.059,
+     0.869,
+     0.63,
+     0.623,
+     0.907,
+     0.763,
+     1.315,
+     1.319,
+     0.965,
+     1.087,
+     1.543,
+     1.205,
+     1.431
+    ],
+    "tam": [
+     1.056,
+     0.875,
+     0.643,
+     0.64,
+     0.914,
+     0.787,
+     1.294,
+     1.297,
+     0.972,
+     1.077,
+     1.509,
+     1.19,
+     1.403
+    ]
+   },
+   "M1o": {
+    "oran": [
+     1.445,
+     0.79,
+     0.572,
+     1.442,
+     0.802,
+     0.808,
+     0.969,
+     0.972,
+     1.096,
+     1.071,
+     1.057,
+     1.287,
+     0.955
+    ],
+    "tam": [
+     1.416,
+     0.798,
+     0.586,
+     1.412,
+     0.816,
+     0.828,
+     0.971,
+     0.974,
+     1.076,
+     1.062,
+     1.054,
+     1.266,
+     0.957
+    ]
+   },
+   "M1": {
+    "oran": [
+     1.694,
+     0.862,
+     0.58,
+     1.169,
+     0.866,
+     0.751,
+     1.062,
+     1.066,
+     1.06,
+     1.046,
+     1.28,
+     1.359,
+     1.077
+    ],
+    "tam": [
+     1.417,
+     0.886,
+     0.651,
+     1.099,
+     0.898,
+     0.794,
+     1.039,
+     1.042,
+     1.041,
+     1.038,
+     1.201,
+     1.109,
+     1.054
+    ]
+   }
+  },
+  "loo_noktalar": [
+   "K1_c6",
+   "merkez",
+   "merkez2",
+   "sag_on",
+   "yan_arka",
+   "yan_sag",
+   "tum_A5",
+   "tum_A5_2",
+   "R1_merkez",
+   "R2_sol6",
+   "R3_sol_sargi",
+   "R4_on_sargi",
+   "R5_solarka_capraz"
+  ],
+  "B3_18_11_olculen_bolu_model": {
+   "once": "12/14 ±%20 (|log| medyan %9,9; TÜM PETRİ A5 ×1,31 / ×1,35)",
+   "sonra": "14/14 ±%20 (|log| medyan %4,3; A5 ×0,99 / ×1,02; D4 ×0,81 / ×0,84)"
+  },
+  "kabin_kaydi": "cam_ic_mm DEĞİŞMEDİ (555 × 350 × 405; ölçülen profiller arası 540 × 370 × 400 — yalnız uydurmada nokta konumları düzeltildi)",
+  "gecmis": [
+   {
+    "surum": 4,
+    "secim": "ODK12 (13-11): M0 — CST birim alanı + ortak çerçeve kayması + bobin kazancı, ölçüm noktaları SABİT (12-11'in nokta yerleşim düzeltmesi KALDIRILDI: plaka bölgesi noktalarını 11–13 cm kaydırmak istiyordu → fiziksel değil; bobin 2 / 3 kazancını ~%34 düşük bırakmıştı). Veri: 12-11 haritası + 13-11 plaka bölgesi (K1 C6 / K2 A1 köşesi / K3 sol halka merkezi; kart dik, yalnız bipolar |b|, ağırlık 4). İşaret 12-11'den (değişmedi).",
+    "kazanc": [
+     0.4692,
+     0.6008,
+     0.9481,
+     0.697,
+     0.6633,
+     0.5282,
+     0.4793
+    ],
+    "agirlik_plaka_bolgesi": 4.0,
+    "uyum_goreli_hata_medyan": {
+     "12_11_noktalari": 0.1565,
+     "13_11_plaka_bolgesi": 0.0767
+    },
+    "B_13_11_C6_olculen_bolu_model": [
+     1.174,
+     1.248,
+     1.161,
+     1.153
+    ],
+    "not": "B (13-11, C6 hedef, 4 plan) eski kalibrasyonla ×1,53–1,68; bu kalibrasyonla tahmin ×1,15–1,25 — kalan yerel alan biçimi (CST) farkı; doğrulama bir sonraki tezgâhta FARKLI konumda (C6 uydurmada olduğu için döngüsel olmasın).",
+    "gecmis": [
+     {
+      "surum": 3,
+      "secim": "M0 — CST birim alanı + ortak çerçeve kayması + bobin kazancı (bobin başına öteleme ve Biot–Savart LOO'da üstün DEĞİL: medyan %23 / %27 / %28; a1_model.json). Kazanç ölçüm noktası yerleşim düzeltmeli ortak uydurmadan (σ 15 mm).",
+      "kazanc": [
+       0.4797,
+       0.43,
+       0.7653,
+       0.6392,
+       0.6034,
+       0.5894,
+       0.4782
+      ],
+      "isaret": [
+       -1,
+       -1,
+       1,
+       -1,
+       -1,
+       -1,
+       -1
+      ],
+      "tek_bip_olcek_orani": [
+       1.095,
+       1.232,
+       1.149,
+       1.155,
+       1.129,
+       null,
+       null
+      ],
+      "nokta_duzeltme_mm": {
+       "merkez": [
+        -1.7,
+        -0.2,
+        -10.9
+       ],
+       "merkez2": [
+        -13.0,
+        -2.5,
+        -4.8
+       ],
+       "sag_on": [
+        -10.4,
+        -16.7,
+        7.5
+       ],
+       "sol_arka": [
+        28.3,
+        -17.2,
+        9.0
+       ],
+       "sol_on": [
+        15.5,
+        -5.1,
+        11.3
+       ],
+       "sol_on2": [
+        10.5,
+        -7.2,
+        11.3
+       ],
+       "tavan_sag": [
+        14.9,
+        13.7,
+        27.0
+       ],
+       "tavan_sol": [
+        12.6,
+        9.5,
+        19.5
+       ],
+       "yan_arka": [
+        -6.2,
+        1.6,
+        -23.5
+       ],
+       "yan_sag": [
+        -13.8,
+        -3.0,
+        -10.4
+       ],
+       "yan_sol": [
+        -1.7,
+        -1.3,
+        -25.7
+       ]
+      },
+      "uyum_goreli_hata": {
+       "medyan": 0.10332765846546899,
+       "p90": 0.43223573017751454,
+       "en_cok": 0.48471559771020845
+      },
+      "loo": {
+       "M0_cst_ortak": {
+        "n": 20,
+        "medyan_hata": 0.22603129600263555,
+        "p90_hata": 0.4447944497661362,
+        "en_cok": 1.1465177918112688,
+        "aci_medyan": 12.292587168103529
+       },
+       "M1_cst_oteleme": {
+        "n": 20,
+        "medyan_hata": 0.26493315809837853,
+        "p90_hata": 0.5180914920429165,
+        "en_cok": 0.6945982254338978,
+        "aci_medyan": 14.041732142686655
+       },
+       "M2_biot_savart": {
+        "n": 20,
+        "medyan_hata": 0.2767877473974703,
+        "p90_hata": 0.416046812838969,
+        "en_cok": 0.6946759749399392,
+        "aci_medyan": 14.486617593440144
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "olcum": {
+  "cozucu": {
+   "esleme_gercek_cst": {
+    "1": 1,
+    "2": 2,
+    "3": 5,
+    "4": 3,
+    "5": 4,
+    "6": 7,
+    "7": 6
+   },
+   "isaret": [
+    -1,
+    -1,
+    1,
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   "kazanc": [
+    0.4578270316411757,
+    0.5179750661648502,
+    1.0577735709365312,
+    0.6988481001949352,
+    0.663316395341637,
+    0.5282106687473381,
+    0.4792539641415146
+   ],
+   "kayma_mm": [
+    -11.990141379736594,
+    -12.39078500954367,
+    36.202523795179246
+   ],
+   "sensor_duzeltme": "z180",
+   "atama_artik": 1.0841168609655187,
+   "ikinci_atama_artik": 2.8497925987375137,
+   "benzersiz": true,
+   "nokta_artik": {
+    "merkez": 0.18454707975219511,
+    "merkez2": 0.233861096957917,
+    "sag_on": 0.4010225951044282,
+    "sol_arka": 0.8296583612083857,
+    "sol_on": 0.47956499083143267,
+    "sol_on2": 0.43535208708976575,
+    "tavan_sag": 0.2058109239827303,
+    "tavan_sol": 0.1551449052201775,
+    "yan_arka": 0.19712303694290884,
+    "yan_sag": 0.32733076207941153,
+    "yan_sol": 0.25404306486521816
+   },
+   "bobin_kayma": [
+    {
+     "bobin": 1,
+     "kayma_mm": [
+      0.0,
+      -10.0,
+      -10.0
+     ],
+     "artik": 0.05131965023931636,
+     "artik_ortak": 0.09719477353040379,
+     "snr": 9.556064572496911,
+     "uyari_1cm": false
+    },
+    {
+     "bobin": 2,
+     "kayma_mm": [
+      15.0,
+      25.0,
+      25.0
+     ],
+     "artik": 0.16410114290824476,
+     "artik_ortak": 0.5413542249369536,
+     "snr": 19.135942717385554,
+     "uyari_1cm": false
+    },
+    {
+     "bobin": 3,
+     "kayma_mm": [
+      -15.0,
+      0.0,
+      -25.0
+     ],
+     "artik": 0.022537676196053003,
+     "artik_ortak": 0.10879052634875443,
+     "snr": 15.075172536128733,
+     "uyari_1cm": false
+    },
+    {
+     "bobin": 4,
+     "kayma_mm": [
+      15.0,
+      25.0,
+      10.0
+     ],
+     "artik": 0.0024550109271091916,
+     "artik_ortak": 0.05095597706791831,
+     "snr": 27.347877055691,
+     "uyari_1cm": true
+    },
+    {
+     "bobin": 5,
+     "kayma_mm": [
+      25.0,
+      25.0,
+      25.0
+     ],
+     "artik": 0.0019141561582736487,
+     "artik_ortak": 0.05345260686354863,
+     "snr": 26.096836774958163,
+     "uyari_1cm": true
+    },
+    {
+     "bobin": 6,
+     "kayma_mm": [
+      5.0,
+      -25.0,
+      -25.0
+     ],
+     "artik": 0.023667652911727764,
+     "artik_ortak": 0.1268455821710166,
+     "snr": 12.77458302173017,
+     "uyari_1cm": false
+    },
+    {
+     "bobin": 7,
+     "kayma_mm": [
+      -10.0,
+      -10.0,
+      -25.0
+     ],
+     "artik": 0.02063189059233461,
+     "artik_ortak": 0.10552317004692337,
+     "snr": 15.806211864614369,
+     "uyari_1cm": false
+    }
+   ],
+   "noktalar": [
+    "merkez",
+    "merkez2",
+    "sag_on",
+    "sol_arka",
+    "sol_on",
+    "sol_on2",
+    "tavan_sag",
+    "tavan_sol",
+    "yan_arka",
+    "yan_sag",
+    "yan_sol"
+   ],
+   "bobin_oteleme_mm": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     18.6,
+     46.8,
+     26.2
+    ],
+    [
+     -8.5,
+     5.1,
+     -59.7
+    ],
+    [
+     14.1,
+     23.9,
+     13.0
+    ],
+    [
+     26.2,
+     31.5,
+     44.3
+    ],
+    [
+     -5.3,
+     -34.4,
+     -28.2
+    ],
+    [
+     -10.2,
+     -8.5,
+     -37.7
+    ]
+   ],
+   "kazanc_otelemeli": [
+    0.4578270316411757,
+    1.0852378401201699,
+    0.5241148463060415,
+    0.5658538461705913,
+    0.5242503436196884,
+    0.67489975494424,
+    0.4531788327171475
+   ],
+   "artik_otelemeli": [
+    0.09719477353040379,
+    0.2585406387069682,
+    0.02520820972759002,
+    0.004188014200511525,
+    0.0021791127729029586,
+    0.016940062104986994,
+    0.010867138156302861
+   ],
+   "isaret_otelemeli": [
+    -1,
+    -1,
+    1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  "satirlar": [
+   {
+    "gercek": 1,
+    "cst": 1,
+    "isaret": -1,
+    "kazanc": 0.4578270316411757,
+    "artik": 0.09719477353040379,
+    "aday2": 2,
+    "aday2_artik": 1.1466045162510463
+   },
+   {
+    "gercek": 2,
+    "cst": 2,
+    "isaret": -1,
+    "kazanc": 0.5179750661648502,
+    "artik": 0.5413542249369536,
+    "aday2": 1,
+    "aday2_artik": 1.4878344258060108
+   },
+   {
+    "gercek": 3,
+    "cst": 5,
+    "isaret": 1,
+    "kazanc": 1.0577735709365312,
+    "artik": 0.10879052634875443,
+    "aday2": 2,
+    "aday2_artik": 1.9240972088537776
+   },
+   {
+    "gercek": 4,
+    "cst": 3,
+    "isaret": -1,
+    "kazanc": 0.6988481001949352,
+    "artik": 0.05095597706791831,
+    "aday2": 5,
+    "aday2_artik": 1.9656129863140417
+   },
+   {
+    "gercek": 5,
+    "cst": 4,
+    "isaret": -1,
+    "kazanc": 0.663316395341637,
+    "artik": 0.05345260686354863,
+    "aday2": 7,
+    "aday2_artik": 1.961021035292739
+   },
+   {
+    "gercek": 6,
+    "cst": 7,
+    "isaret": -1,
+    "kazanc": 0.5282106687473381,
+    "artik": 0.1268455821710166,
+    "aday2": 1,
+    "aday2_artik": 0.919890648825171
+   },
+   {
+    "gercek": 7,
+    "cst": 6,
+    "isaret": -1,
+    "kazanc": 0.4792539641415146,
+    "artik": 0.10552317004692337,
+    "aday2": 2,
+    "aday2_artik": 0.9906443030782859
+   }
+  ]
+ },
+ "esleme_dogrulandi": true,
+ "dogrulama_notu": "12 Kasım tezgâh: 0a MLX ölçek 0,94× GEÇTİ · 0b Biot–Savart 0,94× GEÇTİ · eşleme benzersiz (2. aday 2,4× kötü) ve 7 bobin tanıma ölçümüyle birebir · 3. adım doğrusallık medyan %5 GEÇTİ · 4. adım merkez tavan +%2. ALAN MODELİ (kazanç / bobin ötelemesi) EV A1'de kısıtlı uydurmayla kesinleşir, B'de MLX ±%20 ile onaylanır — o zamana kadar dogrulandi=false (backend SÜRMEZ).",
+ "mlx": {
+  "sifir_ofset_mT": {
+   "Y": 0.1816,
+   "Z": -0.2805,
+   "X_olculen_dunya_dahil": -0.0428
+  },
+  "gurultu_tepe_tepe_mT": [
+   0.056,
+   0.054,
+   0.084
+  ],
+  "not": "Uygulamadaki B (1 sn tepe |B|) bu ofseti İÇERİR; analiz eksen uçlarından ofsetsiz.",
+  "sensor_eksen_duzeltmesi": "z180"
+ },
+ "sahip_bilgisi": {
+  "cerceve": "alüminyum (sahip, 12 Kasım tezgâh) — ferromanyetik değil",
+  "duty_azami_tedavi": 0.5,
+  "bobin_merkezleri_sahip_cm": {
+   "1": "sağ camdan 15, ön camdan 23 (alt)",
+   "5": "sağ camdan 15, ön camdan 26 (üst)",
+   "4": "sol camdan 15, ön camdan 28 (üst)"
+  }
+ },
+ "kaynak_alan_dosyasi": "ai_hub/odak/veri/alan_tablosu.npz (kimlik 50b8d2208c7b513b)",
+ "bobin_oteleme_mm": [
+  [
+   -2.1,
+   21.8,
+   -13.8
+  ],
+  [
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "duty_egrisi_olcum_tek": {
+  "duty": [
+   0.05,
+   0.1,
+   0.2,
+   0.3,
+   0.4,
+   0.5
+  ],
+  "tepe_akim_A": [
+   [
+    0.5795,
+    1.0292,
+    1.8121,
+    2.3177,
+    2.6968,
+    2.8993
+   ],
+   [
+    0.5227,
+    1.0204,
+    1.8334,
+    2.3151,
+    2.7029,
+    2.9654
+   ],
+   [
+    0.4997,
+    0.9892,
+    1.7687,
+    2.2516,
+    2.6066,
+    2.8725
+   ],
+   [
+    0.5742,
+    1.0736,
+    1.8137,
+    2.2526,
+    2.58,
+    2.7517
+   ],
+   [
+    0.5643,
+    1.0737,
+    1.7918,
+    2.2804,
+    2.5572,
+    2.7675
+   ],
+   [
+    0.5712,
+    1.0676,
+    1.6745,
+    2.1763,
+    2.3837,
+    2.6405
+   ],
+   [
+    0.4903,
+    0.9922,
+    1.722,
+    2.1746,
+    2.4651,
+    2.6405
+   ]
+  ],
+  "olcek": "cift_yonlu_05",
+  "aciklama": "TY0 (03-12) MLX: bobin 1–5 TEK YÖNLÜ duty → tepe |B|, aynı noktadaki ÇİFT YÖNLÜ 0,5 tepesine bölünüp kalibrasyonun çift yönlü tepe_akim_A[0,5] ölçeğiyle çarpıldı (amper eşdeğeri; ürün KENDİ 0,5'ine bölerse tek/çift oranı kaybolur). Bobin 6–7 donanımda tek yönlü: kalibrasyondaki ölçülen eğri aynen.",
+  "sonum_kati_tek": 1.08,
+  "sonum_bobinler": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "frek_duzeltme": {
+   "76": [
+    0.982,
+    0.9902,
+    0.9835,
+    0.9841,
+    0.9809,
+    1.0,
+    1.0
+   ],
+   "107": [
+    0.9968,
+    0.9976,
+    0.9833,
+    1.0103,
+    1.0008,
+    1.0,
+    1.0
+   ],
+   "147": [
+    1.0032,
+    0.9965,
+    0.9933,
+    1.0144,
+    1.0024,
+    1.0,
+    1.0
+   ]
+  },
+  "kaynak_ty1": "TY1 ty0_uyum.py — TY0 egri_2026-12-03.json (bobin 1–5 MLX); 6–7 kalibrasyondan"
+ }
+}

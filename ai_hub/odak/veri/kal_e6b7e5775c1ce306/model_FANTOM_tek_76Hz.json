@@ -1,0 +1,24 @@
+{
+ "kip": "FANTOM",
+ "surus_kipi": "tek_yonlu",
+ "kip_maskesi": 127,
+ "ozellik_ad": [
+  "tumor_x",
+  "tumor_y",
+  "tumor_z",
+  "fantom_x",
+  "fantom_z",
+  "sin2t",
+  "cos2t",
+  "doz_mT"
+ ],
+ "yerel_alan": "M (3×7, CST ekseni, kalibrasyonlu) + M / doz",
+ "cikti": "doz başına genlik a / D (işaret − = yarım periyot)",
+ "sinir": 14.151192882591156,
+ "n_egitim": 29942,
+ "f16": true,
+ "frek_hz": 76.0,
+ "onnx_sklearn_esit_oran": 0.99949924887331,
+ "kalibrasyon_kimligi": "6f461d038f8678a8@76Hz",
+ "kaynak": "DENETIM/ZINCIR/R242/r1d/egitim/odak/tek_yonlu/ty2c/ty2c_kos.py (TY2c hattı, FK1 gerçek fantom geometrisi) · R1d (istem 120, 2.4.2): kalibrasyon e6b7e5775c1ce306 (TA2 V13 kazancı) · yöntem düz setteki (DENETIM/odak/tek_yonlu/ty2c/ty2c_kos.py) ile AYNI · KNN k=1 + yerel alan · ürün tek yönlü kimliği (TY1 kimlik_ty 59762fe367189643)"
+}
