@@ -75,6 +75,7 @@ class PlateGridResult:
     #: +%1,5 / +%3,5, RANSAC <= %0,8) — aralik OLCUMU buna dayanir; kuyu konumlari secilen hipotezden (hocanin kurali) DEGISMEDI.
     H_ransac: np.ndarray | None = None
     olcek_elenen: list = field(default_factory=list)       # OTB T-8: fiziksel olcegi tutmadigi icin elenen varsayimlar
+    pembe_kademesi: int = 0                                # TE-6b: izgarayi kuran besiyeri maskesi kademesi (0 = varsayilan esik)
 
     def to_dict(self) -> dict:
         return {
@@ -115,24 +116,35 @@ def _ideal_centers(spec: PlateSpec) -> np.ndarray:
                     dtype=np.float64)
 
 
-def pink_mask(image_bgr: np.ndarray) -> np.ndarray:
-    """Pembe/magenta besiyeri (fenol kirmizisi) maskesi."""
+#: Pembe besiyeri maskesinin (doygunluk, parlaklik) alt esikleri — VARSAYILAN (bugunku) ilk kademe.
+PEMBE_ESIGI = (35, 90)
+#: TE-6b (istem 120 R3 · Y541 / Y542): fazla isikta / yansimada besiyeri DOYGUNLUGUNU kaybeder → varsayilan maske plakanin bir parcasina
+#: iner (alt sira soluk), izgara o parcaya sigar, geometri kapisi (KA KP1) haklı olarak reddeder ve plaka "bulunamaz". Kademe: varsayilan
+#: maskeyle kurulan izgara kapidan GECMEZSE pembe esigi adim adim gevsetilip izgara YENIDEN kurulur; kabul YALNIZ ayni kapidan gecen
+#: izgaradir (kapi GEVSEMEZ). Olculdu (09-12 kamera_veri, kalite kapisindan gecen gercek kareler; KA1 REF pozuyla GT'ye ≤ 12,5 mm):
+#: P 16 → 58 / 62 · N 30 → 49 / 60 · N>P>N 75 → 110 / 118 dogru, yanlis kabul 0 (`ZINCIR\R242\r3\te6b\`).
+PEMBE_KADEMESI = ((35, 90), (25, 70), (18, 60), (12, 50))
+
+
+def pink_mask(image_bgr: np.ndarray, esik: tuple[int, int] = PEMBE_ESIGI) -> np.ndarray:
+    """Pembe/magenta besiyeri (fenol kirmizisi) maskesi. `esik` = (doygunluk, parlaklik) alt sinirlari."""
     hsv = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2HSV)
     h, s, v = cv2.split(hsv)
-    m = ((h >= 140) | (h <= 6)) & (s >= 35) & (v >= 90)
+    m = ((h >= 140) | (h <= 6)) & (s >= esik[0]) & (v >= esik[1])
     return m.astype(np.uint8) * 255
 
 
-def medium_mask(image_bgr: np.ndarray) -> np.ndarray:
+def medium_mask(image_bgr: np.ndarray, esik: tuple[int, int] = PEMBE_ESIGI) -> np.ndarray:
     """Kuyucuktaki sivi: pembe besiyeri VEYA mavi/mor boya.
 
     Boyali (kanser) kuyucuk pembeligini kaybeder; sadece pembe maske kullanilirsa
     izgara o kuyucuklardan kacar. Yesil bobin (H~60-90) disarida kalir.
+    `esik`: pembe besiyerinin (doygunluk, parlaklik) alt sinirlari (TE-6b kademesi); boya esigi DEGISMEZ.
     """
     hsv = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2HSV)
     h, s, v = cv2.split(hsv)
     dye = (h >= 95) & (h < 140) & (s >= 45) & (v >= 40)
-    return cv2.bitwise_or(pink_mask(image_bgr), dye.astype(np.uint8) * 255)
+    return cv2.bitwise_or(pink_mask(image_bgr, esik), dye.astype(np.uint8) * 255)
 
 
 def _order_quad(pts: np.ndarray) -> np.ndarray:
@@ -478,7 +490,8 @@ def detect_plate_wells(image_bgr: np.ndarray, plate_type: int = 24, *,
                        yolo=None, mask_frac: float = 0.8,
                        use_ecc: bool = True,
                        a1_corner: str = "auto",
-                       izgara_denetimi=None) -> PlateGridResult:
+                       izgara_denetimi=None,
+                       pembe_esigi: tuple[int, int] = PEMBE_ESIGI) -> PlateGridResult:
     """Goruntudeki cok kuyucuklu plakanin TUM kuyucuklarini dondur.
 
     Args:
@@ -488,13 +501,14 @@ def detect_plate_wells(image_bgr: np.ndarray, plate_type: int = 24, *,
             Gecmeyen varsayim SECILMEZ; KA KP1 (istem 112): hicbiri gecmezse izgara KURULMAZ (`plate_geometry`, fail-closed —
             eskiden bugunku secim AYNEN donuyordu: asiri isikta sivi maskesi plakanin bir parcasina inince 24 kuyu o parcaya
             sigdiriliyordu, olculdu KA1). Verilmezse davranis AYNEN.
+        pembe_esigi: besiyeri maskesinin (doygunluk, parlaklik) alt esikleri — varsayilan AYNEN; kademe `detect_plate_wells_kademeli`.
     """
     if plate_type not in PLATE_SPECS:
         return PlateGridResult(False, error=f"unknown_plate_type:{plate_type}")
     spec = PLATE_SPECS[plate_type]
     h, w = image_bgr.shape[:2]
 
-    pink = medium_mask(image_bgr)          # pembe besiyeri + mavi/mor boya
+    pink = medium_mask(image_bgr, pembe_esigi)  # pembe besiyeri + mavi/mor boya
     found = _find_plate_quad(pink)
     if found is None:
         return PlateGridResult(False, spec=spec, error="plate_not_found")
@@ -613,6 +627,22 @@ def detect_plate_wells(image_bgr: np.ndarray, plate_type: int = 24, *,
     if yolo_hata:
         res.warnings.append(f"yolo_candidates_failed: YOLO aday cagrisi dustu ({yolo_hata}) - izgara Hough + ECC ile kuruldu")
     return res
+
+
+def detect_plate_wells_kademeli(image_bgr: np.ndarray, plate_type: int = 24, *, kabul, **kw) -> PlateGridResult:
+    """TE-6b (istem 120 R3): `PEMBE_KADEMESI` sirasiyla izgara kur; `kabul(sonuc)` (cagiranin geometri kapisi — KA KP1 boyut / aci / skor,
+    AI Pro'da ayrica OTB T-8 olcek denetimi) True donen ILK izgara doner. Hicbiri gecmezse VARSAYILAN esikli sonuc AYNEN doner (bugunku
+    neden / olcu). Kapi GEVSEMEZ: gevsek maskeyle kurulan izgara da ayni kapidan gecmek ZORUNDA; ilk kademe gecerse ek kademe KOSMAZ
+    (normal isikta davranis + sure AYNEN). Secilen kademe `pembe_kademesi` (0 = varsayilan) alaninda."""
+    ilk = None
+    for i, esik in enumerate(PEMBE_KADEMESI):
+        g = detect_plate_wells(image_bgr, plate_type, pembe_esigi=esik, **kw)
+        g.pembe_kademesi = i
+        if ilk is None:
+            ilk = g
+        if g.success and kabul(g):
+            return g
+    return ilk
 
 
 def _quality_warnings(res: PlateGridResult, spec: PlateSpec,

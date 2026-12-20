@@ -146,11 +146,14 @@ def env(monkeypatch, tmp_path):
 
 def test_KRITIK_kalibrasyonlu_dogrula_karesi_YANLIS_dortgen_CIZILMEZ_olcu_ve_EYLEM_soyler(env):
     env["kalibre"]()
-    k = env["kare"](fy.YANLIS[2])  # boyutu doğru ama YERİ kaymış (skor 0,097)
+    # TE-6b (istem 120 R3): eski örnekler YANLIS[2] (yeri kaymış) ve YANLIS[0] (aşırı ışık) artık besiyeri maskesi kademesiyle DOĞRU plakayı
+    # bulur (aşağıda YANLIS[0] Doğrula'dan GEÇER); kademenin de kurtaramadığı, kalite kapısından GEÇEN yanlış dörtgen: SICRAMA[0]
+    # (N→P→N akışı, 15-12 ölçüm kümesinde "sonra" da `geometri:boyut` — `ZINCIR\R242\r3\te6b\sonuc\sonra_petri_dogrula.jsonl`).
+    k = env["kare"](fy.SICRAMA[0])
     pl = k["plaka"]
     assert pl["bulundu"] is False and pl["neden"] == "geometri" and pl["kosePx"] is None and pl["kuyuSayisi"] == 0, pl
-    assert pl["olcu"] == {"uzunMm": 130, "kisaMm": 89}, pl
-    assert pl["metin"] == _m("tr", "ai.kalibrasyon.plakaGeometri").replace("{{uzun}}", "130").replace("{{kisa}}", "89")
+    assert pl["olcu"] == {"uzunMm": 612, "kisaMm": 376}, pl
+    assert pl["metin"] == _m("tr", "ai.kalibrasyon.plakaGeometri").replace("{{uzun}}", "612").replace("{{kisa}}", "376")
     # Doğrula reddedilen karede 422 (mevcut yol) — yanlış dörtgenle merkez farkı HESAPLANMAZ
     r = env["client"].post(
         "/api/ai/pro/kalibrasyon/dogrula",
@@ -160,8 +163,19 @@ def test_KRITIK_kalibrasyonlu_dogrula_karesi_YANLIS_dortgen_CIZILMEZ_olcu_ve_EYL
         },
     )
     assert r.status_code == 422, r.text
-    k2 = env["kare"](fy.YANLIS[0])  # küçük dörtgen (aşırı ışık)
-    assert k2["plaka"]["neden"] == "geometri" and k2["plaka"]["olcu"] == {"uzunMm": 97, "kisaMm": 60}, k2["plaka"]
+    # TE-6b: aşırı ışıkta varsayılan maskeyle küçük dörtgen (97 × 60 mm) veren kare → kademe DOĞRU plakayı bulur, GT ile Doğrula GEÇER
+    k2 = env["kare"](fy.YANLIS[0])
+    assert k2["plaka"]["bulundu"] is True and k2["plaka"]["kuyuSayisi"] == 24 and k2["plaka"]["olcu"] is None, k2[
+        "plaka"
+    ]
+    r2 = env["client"].post(
+        "/api/ai/pro/kalibrasyon/dogrula",
+        json={
+            "kareKimligi": k2["kareKimligi"],
+            "olcumler": [{"solCm": 20.1, "onCm": 23.5}, None, {"solCm": 33.1, "onCm": 31.5}, None],
+        },
+    )
+    assert r2.status_code == 200 and r2.json()["gecti"] is True, r2.text
 
 
 def test_KRITIK_kalibrasyonlu_dogrula_karesi_DOGRU_plaka_bulunur_ve_DOGRULA_gecer(env):
@@ -220,7 +234,9 @@ def _hat(tmp_path):
 
 @pytest.mark.parametrize(
     "ad, gecer",
-    [(fy.DOGRU[0], True), (fy.YANLIS[1], False), (fy.YANLIS[0], False)],
+    # TE-6b (istem 120 R3): YANLIS[0] (aşırı ışık, varsayılan maskeyle 97 × 60 mm kısmi dörtgen) artık besiyeri maskesi kademesiyle DOĞRU
+    # plakayı bulur (GT ≤ 12,5 mm — `test_R242_TE6b_fazla_isik_plaka_kademesi.py`); yanlış dörtgen reddi YANLIS[1]'de AYNEN.
+    [(fy.DOGRU[0], True), (fy.YANLIS[1], False)],
 )
 def test_KRITIK_AI_PRO_hatti_YANLIS_dortgende_KUYU_URETMEZ_plate_geometry(tmp_path, ad, gecer):
     res, _ctx = _hat(tmp_path).process_image(fy.kare(ad))

@@ -45,7 +45,7 @@ from ...cv_ortak import sabit_duzlem as _sd
 from .petri_detector import PetriYoloDetector, PetriDetection
 from .color_segment import (segment_cancer_in_petri, classify_plate_wells,
                             Region, TUMOR, HEALTHY)
-from .plate_grid import PLATE_SPECS, detect_plate_wells
+from .plate_grid import PLATE_SPECS, detect_plate_wells, detect_plate_wells_kademeli
 from . import render as rd
 # MAKULLIK DENETIMI (2026-08-06, sahip bildirimi): fantom fotografi bu boru hattinda sessizce
 # "2 kuyucuk, 1 kanser" uretiyordu. Denetim ROUTER'da DEGIL burada durmali; cunku
@@ -420,9 +420,16 @@ class PetriCvPipeline:
         grid = None
         if self.plate_type:
             # Plaka modu: pembe bolge + YOLO/Hough adaylari + izgara homografisi
-            grid = detect_plate_wells(img_und, self.plate_type, yolo=self.yolo,
-                                      a1_corner=self._a1_kosesi(kd),
-                                      izgara_denetimi=self._izgara_olcek_denetimi(kd, olcek))
+            izgara_kw = dict(yolo=self.yolo, a1_corner=self._a1_kosesi(kd),
+                             izgara_denetimi=self._izgara_olcek_denetimi(kd, olcek))
+            if kd is not None and kd.harita is not None and kd.gecerli:
+                # TE-6b (istem 120 R3): fazla isikta besiyeri maskesi plakanin bir parcasina iner → varsayilan maskeli izgara geometri
+                # kapisindan (KA KP1) gecmezse gevsek maskeyle yeniden kurulur; kabul YALNIZ ayni kapidan gecen izgara (kapi AYNEN)
+                grid = detect_plate_wells_kademeli(
+                    img_und, self.plate_type,
+                    kabul=lambda g: self._plaka_geometri_denetimi(kd, g, olcek)["gecti"], **izgara_kw)
+            else:
+                grid = detect_plate_wells(img_und, self.plate_type, **izgara_kw)
             geometri = self._plaka_geometri_denetimi(kd, grid, olcek)
             if geometri is not None and not geometri["gecti"]:
                 # KA KP1: dis dortgen 24'luk plaka olcusunde degil → izgara KURULMAMIS sayilir (kuyu / hedef URETILMEZ)

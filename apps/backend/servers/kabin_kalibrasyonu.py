@@ -213,14 +213,27 @@ def _cm_olcu(ext, p_mm) -> list[float]:
     ]
 
 
-def _plaka_bul(und, sd, harita=None, geometri: bool = False):
+def _plaka_bul(und, sd, harita=None, geometri: bool = False, kademe: bool = False):
     """DÜZELTİLMİŞ karede 24'lük plaka ızgarası → (`sd.konum_hazirla` sözlüğü ya da None, ham neden (yalnız günlük), geometri ölçümü).
     KA KP1 (istem 112): `geometri` açıkken dış dörtgen `sd.plaka_geometrisi` kapısından geçmezse konum YOK, neden `geometri:<neden>`,
-    ölçüm (uzun / kısa mm) döner — yanlış dörtgen ekrana ve hesaba GİRMEZ. `harita` None (elle kalibrasyon akışı) → yalnız skor."""
+    ölçüm (uzun / kısa mm) döner — yanlış dörtgen ekrana ve hesaba GİRMEZ. `harita` None (elle kalibrasyon akışı) → yalnız skor.
+    TE-6b (istem 120 R3): `kademe` (Doğrula karesi) + geometri + kalibrasyon haritası varken varsayılan besiyeri maskesiyle kurulan ızgara
+    kapıdan geçmezse `plate_grid.detect_plate_wells_kademeli` gevşek maskeyle yeniden kurar — kabul YALNIZ aynı kapıdan (boyut / açı /
+    skor) geçen ızgara; hiçbiri geçmezse bugünkü neden / ölçü AYNEN. Haritasız (yalnız skor) akışta kademe YOK."""
     from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
 
+    y_mm = harita.duzlem_y_mm if harita is not None else 0.0
+
+    def _kapidan_gecer(g) -> bool:
+        H = g.H_ransac if getattr(g, "H_ransac", None) is not None else g.H_img_from_plate
+        konum = sd.konum_hazirla(H, g.wells_plate_mm, sd.PLAKA_DIS_MM[24])
+        return bool(sd.plaka_geometrisi(harita, konum["kose_px"], y_mm, skor=g.fit_score)["gecti"])
+
     try:
-        g = plate_grid.detect_plate_wells(und, 24, yolo=None)
+        if kademe and geometri and harita is not None:
+            g = plate_grid.detect_plate_wells_kademeli(und, 24, yolo=None, kabul=_kapidan_gecer)
+        else:
+            g = plate_grid.detect_plate_wells(und, 24, yolo=None)
     except Exception as e:  # ızgara kendi hatasını `error`a yazar; beklenmeyen istisna günlüğe (KP-4 B3 testi)
         logger.warning("kalibrasyon: plaka ızgarası istisnası", exc_info=True)
         return None, type(e).__name__, None
@@ -232,7 +245,6 @@ def _plaka_bul(und, sd, harita=None, geometri: bool = False):
     konum = sd.konum_hazirla(H, g.wells_plate_mm, sd.PLAKA_DIS_MM[24])
     if not geometri:
         return konum, None, None
-    y_mm = harita.duzlem_y_mm if harita is not None else 0.0
     geo = sd.plaka_geometrisi(harita, konum["kose_px"], y_mm, skor=g.fit_score)
     if not geo["gecti"]:
         return None, f"geometri:{geo['neden']}", geo
@@ -302,7 +314,8 @@ def _kamera_karesi(adet: int):
 
 def _kare_isle(bgrler, intr, sd, harita=None, geometri: bool = False):
     """Kareleri düzelt, her birinde ızgarayı bul, AYNI kuyu sayısıyla bulunanların kuyu / köşe piksellerini ORTALA. KA KP1: `geometri`
-    açıkken yalnız geometri kapısından GEÇEN kareler ortalanır; hiçbiri geçmezse ilk geometri ölçümü döner.
+    açıkken yalnız geometri kapısından GEÇEN kareler ortalanır; hiçbiri geçmezse ilk geometri ölçümü döner. TE-6b: geometri açıkken (Doğrula
+    karesi) ızgara besiyeri maskesi kademesiyle aranır (`_plaka_bul` `kademe`).
     @return (ilk düzeltilmiş kare, ortalanmış konum | None, ham neden | None, kullanılan kare sayısı, ilk geometri reddi | None)."""
     import numpy as np
 
@@ -311,7 +324,7 @@ def _kare_isle(bgrler, intr, sd, harita=None, geometri: bool = False):
     unds = [undistort_image(b, intr) for b in bgrler]
     bulunan, neden, red = [], None, None
     for u in unds:
-        k, n, geo = _plaka_bul(u, sd, harita, geometri)
+        k, n, geo = _plaka_bul(u, sd, harita, geometri, kademe=geometri)
         if k is not None:
             bulunan.append(k)
         else:
