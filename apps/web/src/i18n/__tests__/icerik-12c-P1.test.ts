@@ -63,7 +63,7 @@ const ALTIN: Record<string, unknown> = {
  },
  "CLIENT": {
   "channel": "Sürüm 2026.1",
-  "releaseDate": "11 Ara 2026",
+  "releaseDate": "21 Ara 2026",
   "androidOs": "Android 8.0 ve üzeri · telefona doğrudan kurulur"
  },
  "MODULES": [
@@ -242,12 +242,12 @@ const ALTIN: Record<string, unknown> = {
   }
  ],
  "PATCH": {
-  "date": "11 Ara 2026",
+  "date": "21 Ara 2026",
   "notes": [
-   "Kontrol'de bobin kartlarına girilen değerler hasta seçince artık silinmiyor; seans dışı sürerken kip değişikliği karta anında uygulanır.",
-   "Seans Geçmişi açıkken biten seans kendiliğinden Tamamlandı olur; 1 dakikadan kısa seans saniye olarak, bobin ayarlı seansın frekansı gerçek aralık olarak görünür.",
-   "AI Pro kalibrasyonunda yanlış plaka dörtgeni çizilmez; görüntü karanlık ya da bulanıksa ölçüm yapılmaz ve nedeni yazılır; AI Pro sürerken kamera kablosu çıkarsa bobinler durur ve ekranda yazar.",
-   "Başlatıcı güncelleme sırasında adımları (indiriliyor / doğrulanıyor / kuruluyor / yeniden başlatılıyor) gösterir; Önbelleği temizle çalışamadığında nedenini söyler."
+   "AI Pro kayıptan sonra kendiliğinden sürmez: duraklatılır, Sürdür ya da Bitir seçilir; ACİL DURDUR AI Pro sürerken de gecikmeden yanıt verir.",
+   "Eşleştirme kodu tek kullanımlık ve eşleşme cihaz başına: telefonu her cihazla bir kez yeniden eşleştirin; cihaz Wi-Fi şifresi artık cihaza özel.",
+   "Fazla ışıkta petri plakası daha sık doğru bulunur; AI Pro iletileri gerçek nedeni söyler; alan hesabı tezgâh ölçümleriyle yeniden ayarlandı.",
+   "PDF seans raporu hasta bilgilerini, ayarlanan mT'yi ve gerçek sürümü yazar; başlatıcı internet varken paket listesi uyarısı vermez."
   ]
  },
  "COMPARE": [

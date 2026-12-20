@@ -6,6 +6,64 @@
 > başına değil, *birlikte* kötüdür: bir davranış değiştiğinde veteriner bunu arıza sanar, destek de
 > hangi sürümün ne yaptığını bilemez. (2026-08-09 denetimi, Tier 3.)
 
+## launcher 2.4.2 — 2026-12-21 · app 2.4.2 · mobile 2.4.2
+
+> **Düzeltme güncellemesi — iki şey BİR KEZ yapılır:** (1) telefonu her cihazla (bu bilgisayar, LattePanda) bir kez yeniden eşleştirin —
+> eşleşme artık cihaz başına tutulur, sonra cihazlar arasında geçişte yeniden kod istenmez; (2) telefonu cihazın Wi-Fi'sine
+> (PEMF-Gateway) bir kez yeni parolayla yeniden bağlayın — parola artık her cihazda farklıdır ve Ayarlar › Sistem Durumu'nda yazar.
+> Model paketleri bu yayında DEĞİŞTİ (güncellemede Veteriner ve Araştırma model paketleri yeniden iner). Kontrol kartının yazılımı
+> olduğu gibi kalır (kural aynı: kart yazılımı v2.5 ve üstü uyumlu; kart yazılmaz).
+
+- **AI Pro kayıptan sonra kendiliğinden SÜRMEZ:** plaka / hedef görünmez olunca ya da kabin kamerası koptuğunda duran sürüş, görüntü
+  geri gelse de kendiliğinden başlamaz; ekranda sürüşün duraklatıldığı ve nedeni yazar, **Sürdür** (sizin onayınız) ya da **Bitir**
+  seçilir. ACİL DURDUR ve petri seansındaki 8 sn kuralı aynen.
+- **Eşleştirme kodu tek kullanımlık:** bir telefon ya da tarayıcı eşleşince kod hemen değişir (cihaz ekranında yenisi görünür); her
+  yeni eşleşmede cihaz ekranında "Yeni cihaz eşleştirildi" uyarısı çıkar. Aynı kodla ikinci bir cihaz eşleşemez.
+- **Telefon eşleşmesi cihaz başına:** telefon her cihazın anahtarını ayrı tutar (2.4.1'de başka bir cihazla eşleşmek öncekini
+  siliyordu — "eşleştirilmemiş" hatası buydu). Cihazdaki "Eşleşmiş cihazlar" listesi telefonun adını (eski kayıtlarda "Telefon" ve
+  eşleşme tarihi) ve son görülme zamanını gösterir, ekran açıkken kendiliğinden yenilenir.
+- **Cihaz Wi-Fi'si (PEMF-Gateway) parolası cihaza özel:** ilk açılışta üretilir; Ayarlar › Sistem Durumu'nda görünür.
+- **ACİL DURDUR, AI Pro önizlemesi ya da seansı sürerken de gecikmeden yanıt verir.**
+- **AI Pro:**
+  - Kuyu aralığı %3–%8 saptığında onay penceresinde uyarı görünür ve sürülür; %8 üstü yine durur (2.4.1'de bu aralık sürüşü kesiyordu).
+  - Fazla ışıkta / yansımada petri plakası Doğrula'da ve AI Pro'da daha sık doğru bulunur; yanlış plaka yine kabul edilmez.
+  - İletiler gerçeği söyler: plaka ızgarası bir karede oturmazsa bunu söyler (kuyuyu yeniden seçmek gerekmez); doğrulanmamış plakada
+    "Doğrulanmadı" yazar; hiç sürülmemiş seansta sürüşün BAŞLAMADIĞINI söyler; "%?" görünmez.
+  - Kapattığınız öneri penceresi konum değişmedikçe kendiliğinden açılmaz (**Öneriyi göster** ile açılır); fantom ayarı girilmeden tümör
+    çizimi gösterilmez.
+  - Kabin kamerası birkaç cm kayınca konum kendiliğinden yenilenebilir; dokunulmamış kamerada yanlış "kamera oynamış" kayıtları kesildi;
+    hazırlık "kamera oynamış" ile takılırsa **İşaretleri denetle** düğmesi çıkar. Kamera gerçekten sabit odakta açılır, görüntü
+    netleşmezse otomatik odağa döner; Ayarlar › Kabin kamerası hangi odakta olduğunu yazar.
+- **AI Pro alan hesabı tezgâh ölçümleriyle yeniden ayarlandı:** 15 Aralık tezgâhındaki MLX ölçümlerine göre yedi bobinin kazancı yeniden
+  hesaplandı; AI Pro'nun gösterdiği mT değeri sensörün ölçtüğüne yaklaştı (ölçülmeyen bir yer tahmin edildiğinde tipik fark %11'den
+  %7'ye indi; ölçümlerin üçte ikisi ±%10 içinde). **Yeni ayar ayrıca yüklenir:** kabin kalibrasyonu "Kalibrasyonu taşı (başka
+  bilgisayara)" › "İçe aktar" ile yeni pakete geçene kadar AI Pro eski ayarla (aynı sonuçlarla) çalışır; yeni paket yüklenince yeni ayara
+  göre eğitilmiş AI modelleri kendiliğinden seçilir. **Kalan fark (bilinen):** bobin 2 ve bobin 3'ün alanı kabin içindeki yere göre biçim
+  değiştiriyor; en büyük farklar sol arka bölgede, kabinin arkasında ve cama çok yakın yerlerde (0,75–1,75 cm). Kabin ortasında camın
+  hemen üstünde ekran ölçülenden yaklaşık %20 düşük gösterebilir; zayıf alanda (0,1–0,25 mT) sensör gürültüsü farkı büyütür.
+- **PDF seans raporu:** hasta kaydındaki yaş / tür / ırk yazar; "Ayarlanan (mT)" sütunu dolu; frekans yuvarlanmaz; alt bilgide gerçek
+  sürüm numarası; 1 dakikadan kısa seans saniyeyle.
+- **Küçük düzeltmeler:** eşleşmemiş telefonda Hastalar eşleştirme kodunun girilmesi gerektiğini söyler ve boşuna yoklamaz; yanlış kod
+  iletisi ne yapılacağını söyler; eşleştirme penceresinde klavye kod alanını ve "Cihaza Bağlan"ı örtmez; telefonda web arayüzü yana kaymaz;
+  kalibrasyon kartında plaka yanlış ayrıldığında ileti var olan **Yeniden kare al** düğmesini söyler; Doğrula sırasında beklenmedik bir hata
+  olursa ne yapılacağını söyleyen not çıkar; eski kalibrasyon karesinde saat ve "ESKİ"; ölçü kutularında birim; 0 Hz için tek ileti;
+  durmuş ya da kilitli bobin kartı nedenini yazar; İngilizce ekranda bozuk tire ve Türkçe kalan kuyu adı düzeltildi.
+- **Başlatıcı (PEMF Vet Client):** internet varken "Güncel paket listesi alınamadı" demez; Depolama satırı paket listesi geç gelse de doğru.
+
+**Telefon 2.4.2:** cihaz başına eşleşme (cihazlar arasında geçişte yeniden kod istenmez), eşleşirken telefonun adını gönderir,
+eşleştirme penceresinde klavye alanı örtmez, eşleşmemişken Hastalar'da doğru ileti, AI Pro ekranlarındaki yeni iletiler (duraklatma,
+Sürdür / Bitir, uyarılar) telefonda da.
+
+**Sahibe (teknik):** yeni alan kalibrasyonu (kimlik `e6b7e5775c1ce306`) kurulumla UYGULANMAZ — kalibrasyon paketi sahiple ayrıca içe
+aktarılır; yeni kalibrasyonun 40 ODAK modeli eskilerin yanına eklendi (eski kurulum eski modellerle sürer). Başka bir web sayfası "basit
+istekle" kamera / durdurma / silme uçlarını tetikleyemez; dijital ikiz köprüsü yalnız el sıkıştığı sayfayla konuşur (ikiz paketi bu
+yayında YOK). Eski frontend OTA kanalı sürümü 1.4.7 (kullanım dışı; yalnız sürüm dosyası).
+
+## app 2.4.2 — 2026-12-21 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.2 bölümünde)
+
+Paket kimliği manifestle yazılır. Tek-parça `base.zip` YAYINLANMADI. Model paketleri DEĞİŞTİ (Veteriner + Araştırma; yeni kalibrasyonun
+ODAK modelleri eklendi).
+
 ## launcher 2.4.1 — 2026-12-11 · app 2.4.1 · mobile 2.4.1
 
 > **Düzeltme güncellemesi.** Telefonları yeniden eşleştirmek GEREKMEZ. Model paketleri ve bağımlılık katmanı bu yayında DEĞİŞMEDİ
