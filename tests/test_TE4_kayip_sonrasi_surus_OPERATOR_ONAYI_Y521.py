@@ -351,3 +351,34 @@ def test_TE4_YANILTICI_metin_KALKTI_plaka_nedeni_kendiliginden_DEVAM_ETMEZ_der()
     en = ceviri.t("ai.pro.sabitNumune.durdu", dil="en", sn=8, neden="X.")
     assert "kendiliğinden devam ETMEZ" in tr and "Sürdür" in tr and "devam eder" not in tr, tr
     assert "does NOT resume automatically" in en and "Resume" in en, en
+
+
+def test_KRITIK_TE4_FRAME_kayip_STOP_gunlugu_NEDENI_duraklatmayi_ayirir(monkeypatch, tmp_path, caplog):
+    """Mobil `/frame` kayıp STOP günlüğü: İLK STOP (duraklatma henüz yok) "hedef bulunamadı"; duraklatma KURULDUKTAN sonraki yinelenen
+    STOP "kayıp duraklatması — Sürdür bekleniyor" der (operatöre / destek günlüğüne gerçek durum). R242 R3 mutasyon kapısı (D1): koşul
+    ters çevrilince iki neden yer değiştiriyordu ve hiçbir test görmüyordu."""
+    import logging
+
+    from kayitci_donanim import gercek_hc
+
+    ns = ap.kur(monkeypatch, tmp_path)
+    monkeypatch.setattr(ns.air, "_ORGAN_LOCALIZE_INTERVAL_S", 0.0)
+    durum = {"b": True}
+    monkeypatch.setattr(ns.air, "_localize_organ", lambda f, o: (durum["b"], 10.0, 20.0, 30.0, 0.9, None, True))
+    try:
+        with gercek_hc() as hc:
+            monkeypatch.setattr(ns.api.state, "hardware", hc)
+            _pid, r = ap.onayli_baslat(ns)
+            assert r.status_code == 200
+            assert ap.kare(ns).json().get("driven") is True
+            durum["b"] = False
+            caplog.clear()
+            with caplog.at_level(logging.WARNING, logger="ai_router"):
+                for _ in range(2 * N_PIN):
+                    ap.kare(ns)
+            stoplar = [k.getMessage() for k in caplog.records if "ardışık karedir sürülemedi" in k.getMessage()]
+            assert len(stoplar) == 2, stoplar
+            assert "(hedef bulunamadı)" in stoplar[0], stoplar
+            assert "(kayıp duraklatması — Sürdür bekleniyor)" in stoplar[1], stoplar
+    finally:
+        ns.geri()
