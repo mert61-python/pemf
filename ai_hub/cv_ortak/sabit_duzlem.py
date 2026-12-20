@@ -802,6 +802,29 @@ def plaka_geometrisi(harita, kose_px, y_mm: float, plaka_dis_mm=PLAKA_DIS_MM[24]
     return {**sonuc, "gecti": neden is None, "neden": neden}
 
 
+#: TE-6b (istem 120 R3): gevşek besiyeri maskesi kademesinin ÖN DENETİMİ (maliyet süzgeci, KARAR DEĞİL) — maskenin İLK homografisinden
+#: çıkan dış dörtgen plaka ölçüsünün ± bu oranında ve açısı bu dereceden küçük değilse o kademede pahalı ızgara (YOLO aday + RANSAC + ECC)
+#: KURULMAZ. Neden: kademe plakasız / yanlış dörtgenli karede ızgarayı 4 kez kurup AI Pro turunu uzatıyordu (bu PC plakasız kare ortanca
+#: 0,7 → 3,0 sn, en kötü 21,9 sn) — 8 sn tolerans STOP'u tur sonunda denetlendiği için gecikirdi. Ölçüldü (09-12, 351 kare): kapıdan geçen
+#: 96 gevşek kademenin ilk ölçüsü uzun -3…+8 %, kısa -14…+13 %, açı ≤ 9,3° (hepsi bantta); plakasız 333 denemenin 325'i atlanır.
+#: Kabul yine YALNIZ asıl geometri kapısıyla (`plaka_geometrisi`); `ZINCIR\R242\r3\te6b\`.
+PLAKA_ON_OLCU_ORANI = 0.20
+PLAKA_ON_OLCU_ACI_DERECE = 15.0
+
+
+def plaka_on_olcusu_makul(geo: dict, plaka_dis_mm=PLAKA_DIS_MM[24]) -> bool:
+    """TE-6b ön denetim: `plaka_geometrisi` ölçüsü (ilk homografiden) plaka ölçüsünün ±`PLAKA_ON_OLCU_ORANI`'nda ve açı sapması
+    ≤ `PLAKA_ON_OLCU_ACI_DERECE` mi? Ölçü yok (harita yok / kesişim yok) → False (gevşek kademe kurulmaz)."""
+    u, k, a = geo.get("uzun_mm"), geo.get("kisa_mm"), geo.get("aci_sapma")
+    if u is None or k is None or a is None:
+        return False
+    return (
+        abs(float(u) / float(plaka_dis_mm[0]) - 1.0) <= PLAKA_ON_OLCU_ORANI + _SINIR_PAYI
+        and abs(float(k) / float(plaka_dis_mm[1]) - 1.0) <= PLAKA_ON_OLCU_ORANI + _SINIR_PAYI
+        and float(a) <= PLAKA_ON_OLCU_ACI_DERECE + _SINIR_PAYI
+    )
+
+
 def fantom_boyu(harita: DuzlemHaritasi, kontur_px, y_mm: float) -> tuple[float, float] | None:
     """Fantom konturunu (DÜZELTİLMİŞ kare) üst yüzey düzlemine eşle → en küçük çevreleyen dikdörtgen (uzun, kısa) mm."""
     pts = np.asarray(kontur_px, dtype=np.float64).reshape(-1, 2)

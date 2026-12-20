@@ -229,9 +229,16 @@ def _plaka_bul(und, sd, harita=None, geometri: bool = False, kademe: bool = Fals
         konum = sd.konum_hazirla(H, g.wells_plate_mm, sd.PLAKA_DIS_MM[24])
         return bool(sd.plaka_geometrisi(harita, konum["kose_px"], y_mm, skor=g.fit_score)["gecti"])
 
+    # gevşek kademe ön denetimi: ilk homografi plaka ölçüsüne makul değilse o kademede ızgara kurulmaz (AI Pro tur süresi)
+    def _on_olcu_makul(H, kuyu) -> bool:
+        konum = sd.konum_hazirla(H, kuyu, sd.PLAKA_DIS_MM[24])
+        return sd.plaka_on_olcusu_makul(sd.plaka_geometrisi(harita, konum["kose_px"], y_mm))
+
     try:
         if kademe and geometri and harita is not None:
-            g = plate_grid.detect_plate_wells_kademeli(und, 24, yolo=None, kabul=_kapidan_gecer)
+            g = plate_grid.detect_plate_wells_kademeli(
+                und, 24, yolo=None, kabul=_kapidan_gecer, on_kabul=_on_olcu_makul
+            )
         else:
             g = plate_grid.detect_plate_wells(und, 24, yolo=None)
     except Exception as e:  # ızgara kendi hatasını `error`a yazar; beklenmeyen istisna günlüğe (KP-4 B3 testi)

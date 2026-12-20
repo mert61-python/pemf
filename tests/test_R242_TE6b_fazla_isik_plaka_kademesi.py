@@ -109,11 +109,12 @@ def test_KRITIK_kademe_KAPIDAN_gecmeyeni_KABUL_ETMEZ_varsayilan_sonuc_AYNEN(monk
     from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
 
     und = fy.duzelt(fy.kare(P_KARELER[0]))
-    cagri, sorulan = [], []
+    cagri, sorulan, on_denetimler = [], [], []
     asil = plate_grid.detect_plate_wells
 
     def _say(*a, **k):
         cagri.append(k.get("pembe_esigi"))
+        on_denetimler.append(k.get("on_denetim"))
         return asil(*a, **k)
 
     monkeypatch.setattr(plate_grid, "detect_plate_wells", _say)
@@ -122,8 +123,13 @@ def test_KRITIK_kademe_KAPIDAN_gecmeyeni_KABUL_ETMEZ_varsayilan_sonuc_AYNEN(monk
         sorulan.append(g.pembe_kademesi)
         return False
 
-    g = plate_grid.detect_plate_wells_kademeli(und, 24, yolo=None, kabul=_red)
+    def _on(H, kuyu):
+        return True
+
+    g = plate_grid.detect_plate_wells_kademeli(und, 24, yolo=None, kabul=_red, on_kabul=_on)
     assert cagri == list(plate_grid.PEMBE_KADEMESI), cagri
+    # ön denetim YALNIZ gevşek kademelerde: varsayılan (ilk) kademe 2.4.1 ile AYNI yoldan (süzgeçsiz) kurulur
+    assert on_denetimler == [None] + [_on] * (len(plate_grid.PEMBE_KADEMESI) - 1), on_denetimler
     assert g.pembe_kademesi == 0, "kapıdan geçen yokken VARSAYILAN (ilk) kademenin sonucu dönmeli"
     varsayilan = asil(und, 24, yolo=None)
     assert (
@@ -139,7 +145,7 @@ def test_kademe_ILK_kademe_gecerse_EK_KADEME_KOSMAZ_normal_isik_AYNEN(monkeypatc
     cagri = []
     asil = plate_grid.detect_plate_wells
     monkeypatch.setattr(plate_grid, "detect_plate_wells", lambda *a, **k: cagri.append(1) or asil(*a, **k))
-    g = plate_grid.detect_plate_wells_kademeli(und, 24, yolo=None, kabul=lambda _g: True)
+    g = plate_grid.detect_plate_wells_kademeli(und, 24, yolo=None, kabul=lambda _g: True, on_kabul=lambda H, k: False)
     assert len(cagri) == 1 and g.pembe_kademesi == 0 and g.success is True
 
 
@@ -172,3 +178,60 @@ def test_KRITIK_kalibrasyonsuz_elle_akista_KADEME_YOK_yalniz_skor():
 
     konum, neden, geo = kk._plaka_bul(fy.duzelt(fy.kare(P_KARELER[0])), _sd(), None, geometri=True, kademe=True)
     assert konum is None and neden == "geometri:skor" and geo["uzun_mm"] is None, (neden, geo)
+
+
+# ── TE-6b ön denetim: gevşek kademe plakasız / yanlış dörtgenli karede pahalı ızgarayı KURMAZ (AI Pro tur süresi → 8 sn tolerans STOP'u) ──
+# Ölçüldü (`ZINCIR/R242/r3/te6b/sonuc/sure_*.json`): ön denetimsiz kademe plakasız karede ızgarayı 4 kez kuruyordu (bu PC ortanca
+# 0,7 → 3,0 sn, en kötü 5,8 → 21,9 sn); tolerans STOP'u tur sonunda denetlendiği için plaka çekilince STOP gecikirdi (KP8 / FK2p geri gelirdi).
+def _pahali_adim_sayaci(monkeypatch):
+    from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
+
+    sayac = []
+    asil = plate_grid._ransac_refine
+    monkeypatch.setattr(plate_grid, "_ransac_refine", lambda *a, **k: sayac.append(1) or asil(*a, **k))
+    return sayac
+
+
+@pytest.mark.parametrize("ad", PLAKASIZ_P)
+def test_KRITIK_plakasiz_karede_GEVSEK_KADEME_IZGARA_KURMAZ_iki_yolda(monkeypatch, tmp_path, ad):
+    hat = _hat(tmp_path)
+    sayac = _pahali_adim_sayaci(monkeypatch)
+    _dogrula_karesi(ad)
+    assert len(sayac) <= 1, (
+        f"{ad}: Doğrula yolunda pahalı ızgara {len(sayac)} kez kuruldu (yalnız varsayılan kademe beklenir)"
+    )
+    sayac.clear()
+    res, _ctx = hat.process_image(fy.kare(ad))
+    assert res.success is False and len(sayac) <= 1, (
+        f"{ad}: AI Pro hattında pahalı ızgara {len(sayac)} kez kuruldu — tur uzar, 8 sn tolerans STOP'u gecikir"
+    )
+
+
+def test_KRITIK_on_denetim_REDDEDINCE_pahali_adim_KOSMAZ_ve_ILK_homografiyi_alir(monkeypatch):
+    from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
+
+    und = fy.duzelt(fy.kare(fy.DOGRU[0]))
+    sayac = _pahali_adim_sayaci(monkeypatch)
+    gorulen = []
+    r = plate_grid.detect_plate_wells(und, 24, yolo=None, on_denetim=lambda H, k: gorulen.append((H, k)) or False)
+    assert r.success is False and r.error == "plate_geometry" and sayac == [], (r.error, sayac)
+    H, kuyu = gorulen[0]
+    assert np.asarray(H).shape == (3, 3) and len(kuyu) == 24
+    # aynı kare ön denetim geçince izgara AYNEN kurulur (süzgeç sonucu değiştirmez)
+    r2 = plate_grid.detect_plate_wells(und, 24, yolo=None, on_denetim=lambda H, k: True)
+    r0 = plate_grid.detect_plate_wells(und, 24, yolo=None)
+    assert r2.success is True and r2.plate_quad_px == r0.plate_quad_px and r2.fit_score == r0.fit_score
+
+
+def test_KRITIK_on_olcu_BANDI_pinleri_ve_sinirlar():
+    """Bant (±%20, açı ≤ 15°) ölçümle seçildi; değiştirilirse gerekçe + yeni ölçüm. Ölçü yoksa (harita / kesişim yok) gevşek kademe KURULMAZ."""
+    sd = _sd()
+    assert sd.PLAKA_ON_OLCU_ORANI == 0.20 and sd.PLAKA_ON_OLCU_ACI_DERECE == 15.0
+    U, K = sd.PLAKA_DIS_MM[24]
+    ok = sd.plaka_on_olcusu_makul
+    assert ok({"uzun_mm": U, "kisa_mm": K, "aci_sapma": 0.0})
+    assert ok({"uzun_mm": U * 1.2, "kisa_mm": K * 0.8, "aci_sapma": 15.0}), "tam sınır geçer"
+    assert not ok({"uzun_mm": U * 1.21, "kisa_mm": K, "aci_sapma": 0.0})
+    assert not ok({"uzun_mm": U, "kisa_mm": K * 0.79, "aci_sapma": 0.0})
+    assert not ok({"uzun_mm": U, "kisa_mm": K, "aci_sapma": 15.1})
+    assert not ok({"uzun_mm": None, "kisa_mm": None, "aci_sapma": None, "neden": "kesisim"})

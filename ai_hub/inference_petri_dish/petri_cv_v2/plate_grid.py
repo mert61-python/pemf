@@ -491,7 +491,8 @@ def detect_plate_wells(image_bgr: np.ndarray, plate_type: int = 24, *,
                        use_ecc: bool = True,
                        a1_corner: str = "auto",
                        izgara_denetimi=None,
-                       pembe_esigi: tuple[int, int] = PEMBE_ESIGI) -> PlateGridResult:
+                       pembe_esigi: tuple[int, int] = PEMBE_ESIGI,
+                       on_denetim=None) -> PlateGridResult:
     """Goruntudeki cok kuyucuklu plakanin TUM kuyucuklarini dondur.
 
     Args:
@@ -502,6 +503,8 @@ def detect_plate_wells(image_bgr: np.ndarray, plate_type: int = 24, *,
             eskiden bugunku secim AYNEN donuyordu: asiri isikta sivi maskesi plakanin bir parcasina inince 24 kuyu o parcaya
             sigdiriliyordu, olculdu KA1). Verilmezse davranis AYNEN.
         pembe_esigi: besiyeri maskesinin (doygunluk, parlaklik) alt esikleri — varsayilan AYNEN; kademe `detect_plate_wells_kademeli`.
+        on_denetim: (TE-6b) opsiyonel `(H_ilk, kuyu_plaka_mm) -> bool` — maskenin ILK homografisi plaka olcusune makul degilse pahali
+            adim (YOLO aday + RANSAC + ECC) KOSMAZ, `plate_geometry` doner. Yalniz gevsek kademelerde verilir (maliyet suzgeci).
     """
     if plate_type not in PLATE_SPECS:
         return PlateGridResult(False, error=f"unknown_plate_type:{plate_type}")
@@ -516,6 +519,8 @@ def detect_plate_wells(image_bgr: np.ndarray, plate_type: int = 24, *,
     landscape = quad_is_landscape(rect)
     a1, a1_warn = resolve_a1_corner(landscape, a1_corner)
     H = _initial_homography(rect, spec, affine=True, a1=a1)
+    if on_denetim is not None and not on_denetim(H, [tuple(p) for p in _ideal_centers(spec)]):
+        return PlateGridResult(False, spec=spec, error="plate_geometry")
 
     # ROI: plaka dortgeni + %15 pay
     qx0, qy0 = quad.min(axis=0)
@@ -629,14 +634,17 @@ def detect_plate_wells(image_bgr: np.ndarray, plate_type: int = 24, *,
     return res
 
 
-def detect_plate_wells_kademeli(image_bgr: np.ndarray, plate_type: int = 24, *, kabul, **kw) -> PlateGridResult:
+def detect_plate_wells_kademeli(image_bgr: np.ndarray, plate_type: int = 24, *, kabul, on_kabul, **kw) -> PlateGridResult:
     """TE-6b (istem 120 R3): `PEMBE_KADEMESI` sirasiyla izgara kur; `kabul(sonuc)` (cagiranin geometri kapisi — KA KP1 boyut / aci / skor,
     AI Pro'da ayrica OTB T-8 olcek denetimi) True donen ILK izgara doner. Hicbiri gecmezse VARSAYILAN esikli sonuc AYNEN doner (bugunku
     neden / olcu). Kapi GEVSEMEZ: gevsek maskeyle kurulan izgara da ayni kapidan gecmek ZORUNDA; ilk kademe gecerse ek kademe KOSMAZ
-    (normal isikta davranis + sure AYNEN). Secilen kademe `pembe_kademesi` (0 = varsayilan) alaninda."""
+    (normal isikta davranis + sure AYNEN). Secilen kademe `pembe_kademesi` (0 = varsayilan) alaninda.
+    `on_kabul(H_ilk, kuyu_plaka_mm)` (ZORUNLU): gevsek kademelerde (i >= 1) maskenin ilk homografisi plaka olcusune makul degilse o kademe
+    pahali izgarayi KURMAZ (`detect_plate_wells` `on_denetim`) — plakasiz / yanlis dortgenli karede tur suresi (8 sn tolerans STOP'u tur
+    sonunda denetlenir) varsayilan kademeye yakin kalir."""
     ilk = None
     for i, esik in enumerate(PEMBE_KADEMESI):
-        g = detect_plate_wells(image_bgr, plate_type, pembe_esigi=esik, **kw)
+        g = detect_plate_wells(image_bgr, plate_type, pembe_esigi=esik, on_denetim=on_kabul if i else None, **kw)
         g.pembe_kademesi = i
         if ilk is None:
             ilk = g

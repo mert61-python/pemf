@@ -424,10 +424,12 @@ class PetriCvPipeline:
                              izgara_denetimi=self._izgara_olcek_denetimi(kd, olcek))
             if kd is not None and kd.harita is not None and kd.gecerli:
                 # TE-6b (istem 120 R3): fazla isikta besiyeri maskesi plakanin bir parcasina iner → varsayilan maskeli izgara geometri
-                # kapisindan (KA KP1) gecmezse gevsek maskeyle yeniden kurulur; kabul YALNIZ ayni kapidan gecen izgara (kapi AYNEN)
+                # kapisindan (KA KP1) gecmezse gevsek maskeyle yeniden kurulur; kabul YALNIZ ayni kapidan gecen izgara (kapi AYNEN).
+                # Gevsek kademe ilk homografisi plaka olcusune makul degilse pahali izgarayi kurmaz (tur suresi — 8 sn tolerans STOP'u).
                 grid = detect_plate_wells_kademeli(
                     img_und, self.plate_type,
-                    kabul=lambda g: self._plaka_geometri_denetimi(kd, g, olcek)["gecti"], **izgara_kw)
+                    kabul=lambda g: self._plaka_geometri_denetimi(kd, g, olcek)["gecti"],
+                    on_kabul=lambda H, kuyu: self._plaka_on_olcusu(kd, H, kuyu, olcek), **izgara_kw)
             else:
                 grid = detect_plate_wells(img_und, self.plate_type, **izgara_kw)
             geometri = self._plaka_geometri_denetimi(kd, grid, olcek)
@@ -800,6 +802,13 @@ class PetriCvPipeline:
         konum = _sd.konum_hazirla(grid.H_img_from_plate, grid.wells_plate_mm, _sd.PLAKA_DIS_MM[self.plate_type])
         kose = np.asarray(konum["kose_px"], np.float64) / olcek
         return _sd.plaka_geometrisi(kd.harita, kose, kd.harita.numune_y_mm, skor=grid.fit_score)
+
+    def _plaka_on_olcusu(self, kd, H, kuyu_plaka_mm, olcek: float) -> bool:
+        """TE-6b on denetim: gevsek kademede maskenin ILK homografisinden dis dortgen numune duzleminde plaka olcusune makul mu
+        (`_sd.plaka_on_olcusu_makul`) — degilse o kademede pahali izgara KURULMAZ. Karar degil maliyet suzgeci; kabul `_plaka_geometri_denetimi`."""
+        konum = _sd.konum_hazirla(H, kuyu_plaka_mm, _sd.PLAKA_DIS_MM[self.plate_type])
+        kose = np.asarray(konum["kose_px"], np.float64) / olcek
+        return _sd.plaka_on_olcusu_makul(_sd.plaka_geometrisi(kd.harita, kose, kd.harita.numune_y_mm), _sd.PLAKA_DIS_MM[self.plate_type])
 
     def _a1_kosesi(self, kd):
         """KD-2: A1'in goruntu kosesi — YAML `auto` iken sabit duzlem kalibrasyonundan (kabinin arka-sol yonu); acik YAML degeri ya da
