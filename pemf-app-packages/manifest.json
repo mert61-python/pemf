@@ -1,14 +1,14 @@
 {
   "schema": 2,
-  "version": "2.4.1",
-  "tag": "client-app-v2.4.1",
+  "version": "2.4.2",
+  "tag": "client-app-v2.4.2",
   "runtimes": {},
   "layers": {
     "win-x64": {
       "app": {
-        "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.1/base-app.zip",
-        "sha256": "749b87268ba57583feb504c5c72b98355b10b345ad6d9986a651cb25a81c9d6a",
-        "size": 85418414,
+        "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.2/base-app.zip",
+        "sha256": "d89103a70bcff6922fe6b319daff0e4f1e9557aab00f26d8940036513521a666",
+        "size": 85570792,
         "kind": "zip"
       },
       "deps": {
@@ -21,42 +21,42 @@
     }
   },
   "models": {
+    "vet": {
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.2/vet.zip",
+      "sha256": "0a5decabf2677b6bb7d0e6b402fd56b10506291413cc4f6285594d674e5518e6",
+      "size": 252767023,
+      "kind": "zip"
+    },
+    "research": {
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.2/research.zip",
+      "sha256": "0733c3fc9b58b0aad792e26a8f3bf4479dd944a9b3bc543d674d38f76787d1ab",
+      "size": 1335148530,
+      "kind": "zip"
+    },
     "home": {
       "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v1.9.25/home.zip",
       "sha256": "dacd4b90814e34f62053eec7ae4a205f079abc00775898e8c2d7122f79268db6",
       "size": 333465719,
-      "kind": "zip"
-    },
-    "vet": {
-      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.0/vet.zip",
-      "sha256": "b87f121320ce6829d3fccfdd0cfe0ea4ae0bcd40cda2428dbf2a3e991a70c173",
-      "size": 157115727,
-      "kind": "zip"
-    },
-    "research": {
-      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.0/research.zip",
-      "sha256": "f795623be14170ef941f719b48a1ad2ac4de07421e601238845e09f0671c5e91",
-      "size": 1239497234,
       "kind": "zip"
     }
   },
   "profiles": {
+    "vet": {
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.2/vet.zip",
+      "sha256": "0a5decabf2677b6bb7d0e6b402fd56b10506291413cc4f6285594d674e5518e6",
+      "size": 252767023,
+      "kind": "zip"
+    },
+    "research": {
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.2/research.zip",
+      "sha256": "0733c3fc9b58b0aad792e26a8f3bf4479dd944a9b3bc543d674d38f76787d1ab",
+      "size": 1335148530,
+      "kind": "zip"
+    },
     "home": {
       "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v1.9.25/home.zip",
       "sha256": "dacd4b90814e34f62053eec7ae4a205f079abc00775898e8c2d7122f79268db6",
       "size": 333465719,
-      "kind": "zip"
-    },
-    "vet": {
-      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.0/vet.zip",
-      "sha256": "b87f121320ce6829d3fccfdd0cfe0ea4ae0bcd40cda2428dbf2a3e991a70c173",
-      "size": 157115727,
-      "kind": "zip"
-    },
-    "research": {
-      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.0/research.zip",
-      "sha256": "f795623be14170ef941f719b48a1ad2ac4de07421e601238845e09f0671c5e91",
-      "size": 1239497234,
       "kind": "zip"
     }
   },
@@ -74,24 +74,24 @@
   "_layers_note": "KATMANLI PAKET (2026-08-08): client >=1.9.13 'layers' bolumunu OKUR ve tek parca 'runtimes'i YOK SAYAR. Siradan bir surumde yalniz base-app.zip (~71 MB) iner; base-deps.zip (~1,19 GB) yalniz bagimliliklar degisince yenilenir. 'runtimes'/'base' girdileri ESKI launcher'lar (<=1.9.12) icin DURUYOR ve o yayindaki base.zip'i gosterir — DOKUNMAYIN, silerseniz eski client'lar kurulum yapamaz. Eski client acilista zaten kendini gunceller, sonra katmanli yola gecer.",
   "_rollout_note": "GERI CEKME ANAHTARI: layers.<platform>.rollout = 0-100 (varsayilan 100 = herkes). Bozuk bir yayin fark edilirse 0 yazip manifest'i yeniden yukleyin — henuz guncellememis HICBIR cihaz almaz. Kademeli acmak icin once 10, sonra 50, sonra 100. Cihaz dilimi kurulum kimliginden turer, KARARLIDIR (ayni cihaz zaman icinde zipilamaz).",
   "launcher": {
-    "version": "2.4.1",
-    "url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.1/PEMFVetClient-Setup.exe",
-    "installer_url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.1/PEMFVetClient-Setup-2.4.1.exe",
-    "sha256": "f3b07ee9c4c60358918929fd57eaf90a40a5c73c2f6977b0f4b0e4916ae2e071",
-    "size": 301838241,
+    "version": "2.4.2",
+    "url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.2/PEMFVetClient-Setup.exe",
+    "installer_url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.2/PEMFVetClient-Setup-2.4.2.exe",
+    "sha256": "2910e5a8d7ca205088a217d9f3223ad09953d72e6c33a8bce88524a101320558",
+    "size": 302314208,
     "rollout": 100,
-    "notes": "Güncelleme sırasında adımlar (indiriliyor / doğrulanıyor / kuruluyor / yeniden başlatılıyor) görünür; uygulama kapanmadan önce \"Güncelleniyor — uygulama birazdan yeniden açılacak\" der, hata olursa ne yapılacağını yazar. \"Önbelleği temizle\" çalışamadığında nedenini söyler; Depolama satırı silinebilecek miktarı gösterir. Seans sürerken \"Onar\" ve profil kaldırma her durumda seansı sorar. Bir kütüphaneye (serde_json) güvenlik yaması.",
-    "notes_en": "During an update the steps (downloading / verifying / installing / restarting) are shown; before the app closes it says \"Updating — the app will reopen shortly\", and if something fails it says what to do. \"Clear cache\" says why when it cannot run; the Storage line shows how much can be deleted. While a session is running, \"Repair\" and profile removal always ask about the session. A security patch for one library (serde_json)."
+    "notes": "İnternet varken \"Güncel paket listesi alınamadı\" demez; Depolama satırı paket listesi geç gelse de doğru.",
+    "notes_en": "With an internet connection it no longer says \"Could not get the current package list\"; the Storage line is correct even when the package list arrives late."
   },
   "mobile": {
     "android": {
-      "version": "2.4.1",
-      "versionCode": 46,
-      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.1/PEMF_Vet_Mobil-2.4.1.apk",
-      "sha256": "5bde55f5d57edab7e510036e1e2f23ed9caac27815c0297cf91f3e5b8a98ec7f",
-      "size": 129484739,
-      "notes": "Bilgisayardaki PEMF 2.4.1 ile gelen ekran değişiklikleri telefonda da: Kontrol'de hasta seçince silinmeyen bobin değerleri ve Sürüş Kipi notları, Seans Geçmişi'nde kendiliğinden tamamlanan seans, saniye, frekans aralığı ve sürüş amacı, Ayarlar'daki kart yazılımı satırı, AI Pro kalibrasyon kartının yeni düzeni ve iletileri. Yeniden eşleştirme gerekmez.",
-      "notes_en": "Screen changes that come with PEMF 2.4.1 on the computer are on the phone too: coil values on the Control tab that are no longer cleared when a patient is selected and the drive mode notes, the session that completes by itself, seconds, frequency range and drive goal in Session History, the board firmware line in Settings, and the new layout and messages of the AI Pro calibration card. No re-pairing is needed."
+      "version": "2.4.2",
+      "versionCode": 47,
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.2/PEMF_Vet_Mobil-2.4.2.apk",
+      "sha256": "44b1d96884e9f610bd49e587bc8265c064fa9d7f6a17abd7eb59144bba2d6ccb",
+      "size": 129513795,
+      "notes": "Bilgisayardaki PEMF 2.4.2 ile gelen değişiklikler telefonda da: cihaz başına eşleşme (cihazlar arasında geçişte yeniden kod istenmez; her cihazla bir kez yeniden eşleştirin), eşleşirken telefonun adı gönderilir, eşleştirme penceresinde klavye kod alanını örtmez, eşleşmemişken Hastalar'da doğru ileti, AI Pro ekranlarındaki yeni iletiler (duraklatma, Sürdür / Bitir, uyarılar).",
+      "notes_en": "Changes that come with PEMF 2.4.2 on the computer are on the phone too: pairing per device (switching between devices no longer asks for a code; pair once again with each device), the phone name is sent when pairing, the keyboard no longer covers the code field in the pairing window, the right message in Patients while not paired, and the new messages on the AI Pro screens (pause, Resume / End, warnings)."
     }
   }
 }

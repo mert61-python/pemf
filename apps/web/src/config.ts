@@ -320,8 +320,9 @@ export const MODULES: Module[] = [
     },
     // D6.66 (B-7.14): profil paketi (`profiles.research` — 2.4.0'da 1.15 GiB, önceki 1,50) + AYRI model parçası (`model_parts.research`
     // research-2.zip 1.69 GiB) birlikte iner → 2.84 GiB (3.05 GB). Eskiden yalnız profil paketi yazılıyordu (1.5).
+    // 2.4.2 (istem 120 R3): research.zip 1.24 → 1.34 GB (R1d'nin yeni kalibrasyon ODAK seti) → toplam 2.93 GiB.
     // Kapı: tests/test_site_paket_boyutlari.py.
-    sizeGB: 2.8,
+    sizeGB: 2.9,
     included: FREE_MODE,
     addonMonthly: FREE_MODE ? 0 : 390,
     get includes() {

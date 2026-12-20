@@ -11,7 +11,7 @@
 > **Düzeltme güncellemesi — iki şey BİR KEZ yapılır:** (1) telefonu her cihazla (bu bilgisayar, LattePanda) bir kez yeniden eşleştirin —
 > eşleşme artık cihaz başına tutulur, sonra cihazlar arasında geçişte yeniden kod istenmez; (2) telefonu cihazın Wi-Fi'sine
 > (PEMF-Gateway) bir kez yeni parolayla yeniden bağlayın — parola artık her cihazda farklıdır ve Ayarlar › Sistem Durumu'nda yazar.
-> Model paketleri bu yayında DEĞİŞTİ (güncellemede Veteriner ve Araştırma model paketleri yeniden iner). Kontrol kartının yazılımı
+> Model paketleri bu yayında DEĞİŞTİ (güncellemede Veteriner ~253 MB ve Araştırma ~1,3 GB model paketleri yeniden iner). Kontrol kartının yazılımı
 > olduğu gibi kalır (kural aynı: kart yazılımı v2.5 ve üstü uyumlu; kart yazılmaz).
 
 - **AI Pro kayıptan sonra kendiliğinden SÜRMEZ:** plaka / hedef görünmez olunca ya da kabin kamerası koptuğunda duran sürüş, görüntü
@@ -61,8 +61,10 @@ yayında YOK). Eski frontend OTA kanalı sürümü 1.4.7 (kullanım dışı; yal
 
 ## app 2.4.2 — 2026-12-21 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.2 bölümünde)
 
-Paket kimliği manifestle yazılır. Tek-parça `base.zip` YAYINLANMADI. Model paketleri DEĞİŞTİ (Veteriner + Araştırma; yeni kalibrasyonun
-ODAK modelleri eklendi).
+Paket kimliği (`buildId` — zip sha 12 hane; içerik kimliği `icerik`[:12] ayrı): `d89103a70bcf` · içerik kimliği `39cb90f9c23e`.
+Tek-parça `base.zip` YAYINLANMADI. Model paketleri DEĞİŞTİ (yeni kalibrasyonun 40 ODAK modeli eklendi; geri kalanı 2.4.0 ile bayt bayt
+aynı): Veteriner `0a5decabf267` ~253 MB · Araştırma `0733c3fc9b58` ~1,34 GB (ev sahibi ve araştırma
+ek parçası değişmedi, URL korunur). Bağımlılık katmanı DEĞİŞMEDİ (`5bf8741e237d`, URL korunur).
 
 ## launcher 2.4.1 — 2026-12-11 · app 2.4.1 · mobile 2.4.1
 
