@@ -11,7 +11,8 @@
 > **Düzeltme güncellemesi — iki şey BİR KEZ yapılır:** (1) telefonu her cihazla (bu bilgisayar, LattePanda) bir kez yeniden eşleştirin —
 > eşleşme artık cihaz başına tutulur, sonra cihazlar arasında geçişte yeniden kod istenmez; (2) telefonu cihazın Wi-Fi'sine
 > (PEMF-Gateway) bir kez yeni parolayla yeniden bağlayın — parola artık her cihazda farklıdır ve CİHAZIN ekranında Ana Ekran ›
-> Sistem Durumu'nda yazar (telefonda görünmez). Güncellemeden hemen sonra kabul edilmezse PEMF Vet Client'ı kapatıp yeniden açın.
+> Sistem Durumu'nda yazar (telefonda görünmez). Uygulama açıkken güncellediyseniz orada önce "Bu Wi-Fi hâlâ önceki parolasıyla açık"
+> yazabilir: PEMF Vet Client'ı kapatıp yeniden açın, yeni parola üretilir ve orada görünür.
 > Model paketleri bu yayında DEĞİŞTİ (güncellemede Veteriner ~253 MB ve Araştırma ~1,3 GB model paketleri yeniden iner). Kontrol kartının yazılımı
 > olduğu gibi kalır (kural aynı: kart yazılımı v2.5 ve üstü uyumlu; kart yazılmaz).
 
@@ -24,7 +25,8 @@
 - **Telefon eşleşmesi cihaz başına:** telefon her cihazın anahtarını ayrı tutar (2.4.1'de başka bir cihazla eşleşmek öncekini
   siliyordu — "eşleştirilmemiş" hatası buydu). Cihazdaki "Eşleşmiş cihazlar" listesi telefonun adını (eski kayıtlarda "Telefon" ve
   eşleşme tarihi) ve son görülme zamanını gösterir, ekran açıkken kendiliğinden yenilenir.
-- **Cihaz Wi-Fi'si (PEMF-Gateway) parolası cihaza özel:** ilk açılışta üretilir; cihaz ekranında Ana Ekran › Sistem Durumu'nda görünür.
+- **Cihaz Wi-Fi'si (PEMF-Gateway) parolası cihaza özel:** ilk açılışta üretilir (güncelleme sırasında Wi-Fi açık kaldıysa uygulama kapanıp
+  açılınca); cihaz ekranında Ana Ekran › Sistem Durumu'nda görünür.
 - **ACİL DURDUR, AI Pro önizlemesi ya da seansı sürerken daha hızlı yanıt verir** (geliştirme bilgisayarında ölçüldü: STOP'un karta
   gidişi ~0,4 sn yerine ~0,04 sn; LattePanda'da henüz ölçülmedi).
 - **AI Pro:**
