@@ -221,10 +221,10 @@
     }
   },
   "surum": {
-    "n1": "AI Pro no longer resumes driving by itself after a loss: it is paused and you choose Resume or End; EMERGENCY STOP responds without delay while AI Pro is running too.",
+    "n1": "AI Pro no longer resumes driving by itself after a loss: it is paused and you choose Resume or End; EMERGENCY STOP responds faster while AI Pro is running.",
     "n2": "The pairing code is single-use and pairing is kept per device: pair the phone once again with each device; the device Wi-Fi password is now unique to each device.",
-    "n3": "In strong light the well plate is found correctly more often; AI Pro messages state the real reason; the field calculation was re-tuned with bench measurements.",
-    "n4": "The PDF session report shows the patient details, the set mT and the real version; the launcher no longer warns about the package list when online."
+    "n3": "In strong light the well plate is found correctly more often; AI Pro messages state the real reason; the field tuning renewed with bench measurements is installed separately with the calibration package.",
+    "n4": "The PDF session report shows the patient details and the real version; the launcher no longer warns about the package list when online."
   },
   "uyari": {
     "tibbi": "PEMF Vet is clinical support software designed to be used under the supervision of a veterinarian. Smart diagnosis and AI analysis outputs are for information only; they do not replace the veterinarian’s medical diagnosis, decisions and treatment. Autonomous session (AI Pro) features are used under the veterinarian’s responsibility."

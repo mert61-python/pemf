@@ -10,38 +10,44 @@
 
 > **Düzeltme güncellemesi — iki şey BİR KEZ yapılır:** (1) telefonu her cihazla (bu bilgisayar, LattePanda) bir kez yeniden eşleştirin —
 > eşleşme artık cihaz başına tutulur, sonra cihazlar arasında geçişte yeniden kod istenmez; (2) telefonu cihazın Wi-Fi'sine
-> (PEMF-Gateway) bir kez yeni parolayla yeniden bağlayın — parola artık her cihazda farklıdır ve Ayarlar › Sistem Durumu'nda yazar.
+> (PEMF-Gateway) bir kez yeni parolayla yeniden bağlayın — parola artık her cihazda farklıdır ve CİHAZIN ekranında Ana Ekran ›
+> Sistem Durumu'nda yazar (telefonda görünmez). Güncellemeden hemen sonra kabul edilmezse PEMF Vet Client'ı kapatıp yeniden açın.
 > Model paketleri bu yayında DEĞİŞTİ (güncellemede Veteriner ~253 MB ve Araştırma ~1,3 GB model paketleri yeniden iner). Kontrol kartının yazılımı
 > olduğu gibi kalır (kural aynı: kart yazılımı v2.5 ve üstü uyumlu; kart yazılmaz).
 
 - **AI Pro kayıptan sonra kendiliğinden SÜRMEZ:** plaka / hedef görünmez olunca ya da kabin kamerası koptuğunda duran sürüş, görüntü
   geri gelse de kendiliğinden başlamaz; ekranda sürüşün duraklatıldığı ve nedeni yazar, **Sürdür** (sizin onayınız) ya da **Bitir**
-  seçilir. ACİL DURDUR ve petri seansındaki 8 sn kuralı aynen.
+  seçilir. ACİL DURDUR aynen; petri seansında plaka 8 sn doğrulanamazsa bobinler yine durur (plaka görünüp okunamıyorsa o anki ölçüm
+  bitince — birkaç saniye geç olabilir).
 - **Eşleştirme kodu tek kullanımlık:** bir telefon ya da tarayıcı eşleşince kod hemen değişir (cihaz ekranında yenisi görünür); her
   yeni eşleşmede cihaz ekranında "Yeni cihaz eşleştirildi" uyarısı çıkar. Aynı kodla ikinci bir cihaz eşleşemez.
 - **Telefon eşleşmesi cihaz başına:** telefon her cihazın anahtarını ayrı tutar (2.4.1'de başka bir cihazla eşleşmek öncekini
   siliyordu — "eşleştirilmemiş" hatası buydu). Cihazdaki "Eşleşmiş cihazlar" listesi telefonun adını (eski kayıtlarda "Telefon" ve
   eşleşme tarihi) ve son görülme zamanını gösterir, ekran açıkken kendiliğinden yenilenir.
-- **Cihaz Wi-Fi'si (PEMF-Gateway) parolası cihaza özel:** ilk açılışta üretilir; Ayarlar › Sistem Durumu'nda görünür.
-- **ACİL DURDUR, AI Pro önizlemesi ya da seansı sürerken de gecikmeden yanıt verir.**
+- **Cihaz Wi-Fi'si (PEMF-Gateway) parolası cihaza özel:** ilk açılışta üretilir; cihaz ekranında Ana Ekran › Sistem Durumu'nda görünür.
+- **ACİL DURDUR, AI Pro önizlemesi ya da seansı sürerken daha hızlı yanıt verir** (geliştirme bilgisayarında ölçüldü: STOP'un karta
+  gidişi ~0,4 sn yerine ~0,04 sn; LattePanda'da henüz ölçülmedi).
 - **AI Pro:**
   - Kuyu aralığı %3–%8 saptığında onay penceresinde uyarı görünür ve sürülür; %8 üstü yine durur (2.4.1'de bu aralık sürüşü kesiyordu).
   - Fazla ışıkta / yansımada petri plakası Doğrula'da ve AI Pro'da daha sık doğru bulunur; yanlış plaka yine kabul edilmez.
   - İletiler gerçeği söyler: plaka ızgarası bir karede oturmazsa bunu söyler (kuyuyu yeniden seçmek gerekmez); doğrulanmamış plakada
     "Doğrulanmadı" yazar; hiç sürülmemiş seansta sürüşün BAŞLAMADIĞINI söyler; "%?" görünmez.
-  - Kapattığınız öneri penceresi konum değişmedikçe kendiliğinden açılmaz (**Öneriyi göster** ile açılır); fantom ayarı girilmeden tümör
+  - Kapattığınız öneri penceresi hedef yerinde görünürken kendiliğinden açılmaz (**Öneriyi göster** ile açılır; hedef bir an
+    kaybolursa yine açılabilir); fantom ayarı girilmeden tümör
     çizimi gösterilmez.
   - Kabin kamerası birkaç cm kayınca konum kendiliğinden yenilenebilir; dokunulmamış kamerada yanlış "kamera oynamış" kayıtları kesildi;
     hazırlık "kamera oynamış" ile takılırsa **İşaretleri denetle** düğmesi çıkar. Kamera gerçekten sabit odakta açılır, görüntü
-    netleşmezse otomatik odağa döner; Ayarlar › Kabin kamerası hangi odakta olduğunu yazar.
-- **AI Pro alan hesabı tezgâh ölçümleriyle yeniden ayarlandı:** 15 Aralık tezgâhındaki MLX ölçümlerine göre yedi bobinin kazancı yeniden
+    netleşmezse otomatik odağa döner; AI Pro ve analiz ekranlarındaki Kabin kamerası kartı hangi odakta olduğunu yazar.
+- **AI Pro alan hesabı tezgâh ölçümleriyle yeniden ayarlandı:** Aralık tezgâhlarındaki (çoğu 15 Aralık) MLX ölçümlerine göre yedi bobinin kazancı yeniden
   hesaplandı; AI Pro'nun gösterdiği mT değeri sensörün ölçtüğüne yaklaştı (ölçülmeyen bir yer tahmin edildiğinde tipik fark %11'den
   %7'ye indi; ölçümlerin üçte ikisi ±%10 içinde). **Yeni ayar ayrıca yüklenir:** kabin kalibrasyonu "Kalibrasyonu taşı (başka
   bilgisayara)" › "İçe aktar" ile yeni pakete geçene kadar AI Pro eski ayarla (aynı sonuçlarla) çalışır; yeni paket yüklenince yeni ayara
   göre eğitilmiş AI modelleri kendiliğinden seçilir. **Kalan fark (bilinen):** bobin 2 ve bobin 3'ün alanı kabin içindeki yere göre biçim
   değiştiriyor; en büyük farklar sol arka bölgede, kabinin arkasında ve cama çok yakın yerlerde (0,75–1,75 cm). Kabin ortasında camın
-  hemen üstünde ekran ölçülenden yaklaşık %20 düşük gösterebilir; zayıf alanda (0,1–0,25 mT) sensör gürültüsü farkı büyütür.
-- **PDF seans raporu:** hasta kaydındaki yaş / tür / ırk yazar; "Ayarlanan (mT)" sütunu dolu; frekans yuvarlanmaz; alt bilgide gerçek
+  hemen üstünde ekran ölçülenden yaklaşık %20 düşük gösterebilir (eski ayarda ~%15); zayıf alanda (0,1–0,25 mT) sensör gürültüsü farkı
+  büyütür. Tek tek noktalarda fark %50'yi bulabilir; aynı noktanın ayrı günlerdeki ölçümü de tipik olarak ~%6 oynar.
+- **PDF seans raporu:** hasta kaydındaki yaş / tür / ırk yazar; mT hedefi girilmeyen sürüşte (Kontrol, AI Pro)
+  "Ayarlanan (mT)" yanıltıcı 0.0 yerine "-" yazar; bobin tablosunda frekans yuvarlanmaz; alt bilgide gerçek
   sürüm numarası; 1 dakikadan kısa seans saniyeyle.
 - **Küçük düzeltmeler:** eşleşmemiş telefonda Hastalar eşleştirme kodunun girilmesi gerektiğini söyler ve boşuna yoklamaz; yanlış kod
   iletisi ne yapılacağını söyler; eşleştirme penceresinde klavye kod alanını ve "Cihaza Bağlan"ı örtmez; telefonda web arayüzü yana kaymaz;
@@ -61,7 +67,7 @@ yayında YOK). Eski frontend OTA kanalı sürümü 1.4.7 (kullanım dışı; yal
 
 ## app 2.4.2 — 2026-12-21 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.2 bölümünde)
 
-Paket kimliği (`buildId` — zip sha 12 hane; içerik kimliği `icerik`[:12] ayrı): `d89103a70bcf` · içerik kimliği `39cb90f9c23e`.
+Paket kimliği (`buildId` — zip sha 12 hane; içerik kimliği `icerik`[:12] ayrı): `76ec8d08c07d` · içerik kimliği `572ed86a7f11`.
 Tek-parça `base.zip` YAYINLANMADI. Model paketleri DEĞİŞTİ (yeni kalibrasyonun 40 ODAK modeli eklendi; geri kalanı 2.4.0 ile bayt bayt
 aynı): Veteriner `0a5decabf267` ~253 MB · Araştırma `0733c3fc9b58` ~1,34 GB (ev sahibi ve araştırma
 ek parçası değişmedi, URL korunur). Bağımlılık katmanı DEĞİŞMEDİ (`5bf8741e237d`, URL korunur).

@@ -221,10 +221,10 @@
     }
   },
   "surum": {
-    "n1": "AI Pro kayıptan sonra kendiliğinden sürmez: duraklatılır, Sürdür ya da Bitir seçilir; ACİL DURDUR AI Pro sürerken de gecikmeden yanıt verir.",
+    "n1": "AI Pro kayıptan sonra kendiliğinden sürmez: duraklatılır, Sürdür ya da Bitir seçilir; ACİL DURDUR AI Pro sürerken daha hızlı yanıt verir.",
     "n2": "Eşleştirme kodu tek kullanımlık ve eşleşme cihaz başına: telefonu her cihazla bir kez yeniden eşleştirin; cihaz Wi-Fi şifresi artık cihaza özel.",
-    "n3": "Fazla ışıkta petri plakası daha sık doğru bulunur; AI Pro iletileri gerçek nedeni söyler; alan hesabı tezgâh ölçümleriyle yeniden ayarlandı.",
-    "n4": "PDF seans raporu hasta bilgilerini, ayarlanan mT'yi ve gerçek sürümü yazar; başlatıcı internet varken paket listesi uyarısı vermez."
+    "n3": "Fazla ışıkta petri plakası daha sık doğru bulunur; AI Pro iletileri gerçek nedeni söyler; tezgâh ölçümleriyle yenilenen alan ayarı kalibrasyon paketiyle ayrıca yüklenir.",
+    "n4": "PDF seans raporu hasta bilgilerini ve gerçek sürümü yazar; başlatıcı internet varken paket listesi uyarısı vermez."
   },
   "uyari": {
     "tibbi": "PEMF Vet, veteriner hekim gözetiminde kullanılmak üzere tasarlanmış klinik destek yazılımıdır. Akıllı teşhis ve AI analiz çıktıları bilgilendirme amaçlıdır; veteriner hekimin tıbbi teşhis, karar ve tedavisinin yerine geçmez. Otonom seans (AI Pro) özellikleri veteriner hekim sorumluluğunda kullanılır."

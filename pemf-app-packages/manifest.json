@@ -2,13 +2,15 @@
   "schema": 2,
   "version": "2.4.2",
   "tag": "client-app-v2.4.2",
+  "notes": "Telefonu her cihazla bir kez yeniden eşleştirin; cihazın Wi-Fi'sine (PEMF-Gateway) yeni parolayla bağlanın — parola cihaz ekranında Ana Ekran › Sistem Durumu'nda yazar. AI Pro kayıptan sonra duraklatılır: Sürdür ya da Bitir seçilir.",
+  "notes_en": "Pair the phone once again with each device; connect to the device Wi-Fi (PEMF-Gateway) with the new password, shown on the device screen under Home > System Status. After a loss AI Pro is paused: choose Resume or End.",
   "runtimes": {},
   "layers": {
     "win-x64": {
       "app": {
         "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.2/base-app.zip",
-        "sha256": "d89103a70bcff6922fe6b319daff0e4f1e9557aab00f26d8940036513521a666",
-        "size": 85570792,
+        "sha256": "76ec8d08c07dc86a2274dbb6110d22047829f8920bcbaf345bb58e2b27f9886d",
+        "size": 85571460,
         "kind": "zip"
       },
       "deps": {
@@ -81,7 +83,7 @@
     "size": 302314208,
     "rollout": 100,
     "notes": "İnternet varken \"Güncel paket listesi alınamadı\" demez; Depolama satırı paket listesi geç gelse de doğru.",
-    "notes_en": "With an internet connection it no longer says \"Could not get the current package list\"; the Storage line is correct even when the package list arrives late."
+    "notes_en": "With an internet connection it no longer says \"The current package list could not be fetched\"; the Storage line is correct even when the package list arrives late."
   },
   "mobile": {
     "android": {

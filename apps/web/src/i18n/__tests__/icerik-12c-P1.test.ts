@@ -244,10 +244,10 @@ const ALTIN: Record<string, unknown> = {
  "PATCH": {
   "date": "21 Ara 2026",
   "notes": [
-   "AI Pro kayıptan sonra kendiliğinden sürmez: duraklatılır, Sürdür ya da Bitir seçilir; ACİL DURDUR AI Pro sürerken de gecikmeden yanıt verir.",
+   "AI Pro kayıptan sonra kendiliğinden sürmez: duraklatılır, Sürdür ya da Bitir seçilir; ACİL DURDUR AI Pro sürerken daha hızlı yanıt verir.",
    "Eşleştirme kodu tek kullanımlık ve eşleşme cihaz başına: telefonu her cihazla bir kez yeniden eşleştirin; cihaz Wi-Fi şifresi artık cihaza özel.",
-   "Fazla ışıkta petri plakası daha sık doğru bulunur; AI Pro iletileri gerçek nedeni söyler; alan hesabı tezgâh ölçümleriyle yeniden ayarlandı.",
-   "PDF seans raporu hasta bilgilerini, ayarlanan mT'yi ve gerçek sürümü yazar; başlatıcı internet varken paket listesi uyarısı vermez."
+   "Fazla ışıkta petri plakası daha sık doğru bulunur; AI Pro iletileri gerçek nedeni söyler; tezgâh ölçümleriyle yenilenen alan ayarı kalibrasyon paketiyle ayrıca yüklenir.",
+   "PDF seans raporu hasta bilgilerini ve gerçek sürümü yazar; başlatıcı internet varken paket listesi uyarısı vermez."
   ]
  },
  "COMPARE": [
