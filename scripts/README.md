@@ -73,7 +73,7 @@ Build, yayın, servis-kurulum, gateway/hotspot ve kaldırma scriptleri.
 | Script | Görev |
 |---|---|
 | `setup_gateway.ps1` | ⛔ **KULLANIMDAN KALKTI** (Y205 · S-D5.15) — eski açılış betiği (hotspot + Mosquitto + GUI); desteklenen yol başlatıcıdır. Dosya silinmedi; sahada açılışa bağlanmışsa kaldırılması sahibin işi |
-| `start_hotspot.ps1` | `PEMF-Gateway` Wi-Fi hotspot'unu başlat (mobil istemciler katılır; ESP kartları 2026-09-11'de söküldü); logon Scheduled Task. Parola CİHAZ BAŞINA (HU-242.1 · Y538): ilk açılışta rastgele üretilir, cihazın hotspot.json dosyasına (ProgramData, yazılamazsa LOCALAPPDATA) yazılır; telefon onu cihaz ekranındaki Sistem Durumu'ndan okur |
+| `start_hotspot.ps1` | `PEMF-Gateway` Wi-Fi hotspot'unu başlat (mobil istemciler katılır; ESP kartları 2026-09-11'de söküldü); logon Scheduled Task. Parola CİHAZ BAŞINA (HU-242.1 · Y538): hotspot kapalıyken ilk açılışta rastgele üretilir (açık hotspot'ta üretilmez — kapandıktan sonraki koşu üretir ve uygular; R4-A.1), cihazın hotspot.json dosyasına (ProgramData, yazılamazsa LOCALAPPDATA) yazılır; telefon onu cihaz ekranındaki Sistem Durumu'ndan okur |
 
 ## Kaldırma / teardown (KVKK-farkında)
 | Script | Görev |
