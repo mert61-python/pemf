@@ -111,6 +111,11 @@ def _oku() -> list:
 
 def _liste(yazmak_icin: bool = False) -> list:
     """Önbellek; yoksa diskten. Okuma hatasında: sorguda BOŞ (fail-closed), yazımda KayitOkunamiyor."""
+    # Ö.4-Y8: kimlik ara katmanı bunu OLAY DÖNGÜSÜNDE çağırır — `_yaz` (fsync + icacls, ≤ 10 sn) kilidi tutarken beklerse ACİL DURDUR
+    # da bekler. Önbellek başvurusu atomik okunur; yazım bitince yenisiyle değişir.
+    onbellek = _onbellek
+    if onbellek is not None and not yazmak_icin:
+        return onbellek
     with _kilit:
         if _onbellek is not None:
             return _onbellek
