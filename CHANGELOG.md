@@ -69,7 +69,7 @@ yayında YOK). Eski frontend OTA kanalı sürümü 1.4.7 (kullanım dışı; yal
 
 ## app 2.4.2 — 2026-12-21 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.2 bölümünde)
 
-Paket kimliği (`buildId` — zip sha 12 hane; içerik kimliği `icerik`[:12] ayrı): `76ec8d08c07d` · içerik kimliği `572ed86a7f11`.
+Paket kimliği (`buildId` — zip sha 12 hane; içerik kimliği `icerik`[:12] ayrı): `e05519c72b27` · içerik kimliği `f3f89ae5224f`.
 Tek-parça `base.zip` YAYINLANMADI. Model paketleri DEĞİŞTİ (yeni kalibrasyonun 40 ODAK modeli eklendi; geri kalanı 2.4.0 ile bayt bayt
 aynı): Veteriner `0a5decabf267` ~253 MB · Araştırma `0733c3fc9b58` ~1,34 GB (ev sahibi ve araştırma
 ek parçası değişmedi, URL korunur). Bağımlılık katmanı DEĞİŞMEDİ (`5bf8741e237d`, URL korunur).

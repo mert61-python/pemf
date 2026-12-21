@@ -2,15 +2,15 @@
   "schema": 2,
   "version": "2.4.2",
   "tag": "client-app-v2.4.2",
-  "notes": "Telefonu her cihazla bir kez yeniden eşleştirin; cihazın Wi-Fi'sine (PEMF-Gateway) yeni parolayla bağlanın — parola cihaz ekranında Ana Ekran › Sistem Durumu'nda yazar. AI Pro kayıptan sonra duraklatılır: Sürdür ya da Bitir seçilir.",
-  "notes_en": "Pair the phone once again with each device; connect to the device Wi-Fi (PEMF-Gateway) with the new password, shown on the device screen under Home > System Status. After a loss AI Pro is paused: choose Resume or End.",
+  "notes": "Telefonu her cihazla bir kez yeniden eşleştirin; cihazın Wi-Fi'sine (PEMF-Gateway) yeni parolayla bağlanın — parola cihaz ekranında Ana Ekran › Sistem Durumu'nda yazar (görünmüyorsa PEMF Vet Client'ı kapatıp yeniden açın). AI Pro kayıptan sonra duraklatılır: Sürdür ya da Bitir seçilir.",
+  "notes_en": "Pair the phone once again with each device; connect to the device Wi-Fi (PEMF-Gateway) with the new password, shown on the device screen under Home > System Status (if it is not there, close PEMF Vet Client and open it again). After a loss AI Pro is paused: choose Resume or End.",
   "runtimes": {},
   "layers": {
     "win-x64": {
       "app": {
         "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.2/base-app.zip",
-        "sha256": "76ec8d08c07dc86a2274dbb6110d22047829f8920bcbaf345bb58e2b27f9886d",
-        "size": 85571460,
+        "sha256": "e05519c72b27ed40df2c9feb69fef59a559cc072d426c456dadbc0d8041046cc",
+        "size": 85573281,
         "kind": "zip"
       },
       "deps": {
@@ -90,8 +90,8 @@
       "version": "2.4.2",
       "versionCode": 47,
       "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.2/PEMF_Vet_Mobil-2.4.2.apk",
-      "sha256": "44b1d96884e9f610bd49e587bc8265c064fa9d7f6a17abd7eb59144bba2d6ccb",
-      "size": 129513795,
+      "sha256": "60e290403b137011ba994f957c6cc9c8bc39507f877395595b897860e9e285e7",
+      "size": 129514807,
       "notes": "Bilgisayardaki PEMF 2.4.2 ile gelen değişiklikler telefonda da: cihaz başına eşleşme (cihazlar arasında geçişte yeniden kod istenmez; her cihazla bir kez yeniden eşleştirin), eşleşirken telefonun adı gönderilir, eşleştirme penceresinde klavye kod alanını örtmez, eşleşmemişken Hastalar'da doğru ileti, AI Pro ekranlarındaki yeni iletiler (duraklatma, Sürdür / Bitir, uyarılar).",
       "notes_en": "Changes that come with PEMF 2.4.2 on the computer are on the phone too: pairing per device (switching between devices no longer asks for a code; pair once again with each device), the phone name is sent when pairing, the keyboard no longer covers the code field in the pairing window, the right message in Patients while not paired, and the new messages on the AI Pro screens (pause, Resume / End, warnings)."
     }
