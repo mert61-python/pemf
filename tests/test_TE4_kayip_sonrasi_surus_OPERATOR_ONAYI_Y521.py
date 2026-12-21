@@ -382,3 +382,35 @@ def test_KRITIK_TE4_FRAME_kayip_STOP_gunlugu_NEDENI_duraklatmayi_ayirir(monkeypa
             assert "(kayıp duraklatması — Sürdür bekleniyor)" in stoplar[1], stoplar
     finally:
         ns.geri()
+
+
+def test_KRITIK_TE4_kayip_STOPu_NESLI_artirir_YENI_seansta_kayip_ONCESI_gozlem_SURMEZ():
+    """Kayıp STOP'u nesli de ARTIRIR (yalnız duraklatma kurmaz): yeni onaylı seans duraklatmayı kaldırır ama nesle dokunmaz — kayıptan
+    ÖNCE alınıp uçuşta kalmış gözlemi reddeden TEK savunma bu artıştır. MUTASYON (R242 R3 kapısı A1): `_kayip_nesli += 0` hayatta
+    kalıyordu — öteki testlerde duraklatma da kurulu olduğu için eksik artış görünmüyordu."""
+    from kayitci_donanim import gercek_hc
+    from utils import estop_mandali as m
+
+    with gercek_hc() as hc:
+        n0 = len(hc.core._hw_send_queue.paketler)
+        ucusta = m.kayip_nesli()  # lokalizasyon başladı ("bulundu" dönecek)
+        assert m.kayip_nesli_artir(neden="hedef") != ucusta, "kayıp STOP'u nesli artırmadı"
+        m.kayip_duraklatmasini_sifirla()  # yeni onaylı seans (`/api/ai/pro/start`)
+        assert m.gozlem_engeli(ucusta, dil="tr") == m.kayip_mesaji("tr"), "kayıptan ÖNCEKİ gözlem taze sayıldı"
+        with m.gozlem_baglami(ucusta):
+            assert hc.update_coil(1, 1.0, 30.0, 0.0, 5, start=True) is False, "kayıptan ÖNCEKİ gözlem bobini SÜRDÜ"
+        assert len(hc.core._hw_send_queue.paketler) == n0, "kayıptan önceki gözlemle STM'ye paket gitti"
+        with m.gozlem_baglami(m.kayip_nesli()):
+            assert hc.update_coil(1, 1.0, 30.0, 0.0, 5, start=True) is True, "yeni seansın taze gözlemi sürmedi"
+        hc.stop_all_coils()
+
+
+def test_TE4_duraklatma_nedeni_40_karakterde_kirpilir():
+    """`neden` makine kodudur (hedef / kamera / plaka) ve durum yanıtına girer: beklenmedik uzun metin 40 karakterde kesilir."""
+    from utils import estop_mandali as m
+
+    m.kayip_nesli_artir(neden="x" * 60)
+    try:
+        assert m.kayip_duraklatmasi()["neden"] == "x" * 40
+    finally:
+        m.kayip_duraklatmasini_sifirla()

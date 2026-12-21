@@ -109,3 +109,30 @@ def test_KRITIK_kapanis_durdurmasi_sizan_icerik_turuyle_YURUTULMEZ(monkeypatch, 
         estop_mandali.sifirla()
         o.geri()
         o.c.close()
+
+
+def test_KRITIK_ESTOP_SIFIRLA_sizan_icerik_turuyle_KALKMAZ_parametreli_JSON_ile_kalkar(monkeypatch, tmp_path):
+    """Acil durdurma mandalını kaldıran uç (1-C inceleme i3-F-6): ortam türü `;` ÖNCESİDİR. MUTASYON (R242 R3 kapısı A2):
+    `split(";")[-1]` hayatta kalıyordu → `text/plain;application/json` (ön-uçuşsuz) mandalı kaldırır, `application/json; charset=utf-8`
+    reddedilirdi."""
+    from utils import estop_mandali
+
+    o = ap.kur(monkeypatch, tmp_path)
+    try:
+        c = TestClient(o.api.app, client=("127.0.0.1", 51456))
+        estop_mandali.mandalla("test")
+        for tur in SIZAN_TURLER:
+            r = c.post("/api/hardware/estop_mandali/sifirla", content=b'{"onay": true}', headers={"Content-Type": tur})
+            assert r.status_code == 415, f"{tur}: {r.status_code} {r.text}"
+            assert estop_mandali.mandalli_mi(), f"{tur}: basit POST acil durdurma mandalını KALDIRDI"
+        r = c.post(
+            "/api/hardware/estop_mandali/sifirla",
+            content=b'{"onay": true}',
+            headers={"Content-Type": "application/json; charset=utf-8"},
+        )
+        assert r.status_code == 200, f"parametreli JSON Sıfırla reddedildi: {r.status_code} {r.text}"
+        assert not estop_mandali.mandalli_mi()
+    finally:
+        estop_mandali.sifirla()
+        o.geri()
+        o.c.close()
