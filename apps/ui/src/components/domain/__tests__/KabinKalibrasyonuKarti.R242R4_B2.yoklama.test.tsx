@@ -113,6 +113,16 @@ it("KRİTİK R4-B.2: silinen boy / en 5 sn sonra Kaydet'te null gider (eski öl�
   expect(kutular(e)).toEqual(["3", "0", "9.9", "8.6", "38.8"]);
 });
 
+it("KRİTİK R4-B.2: boy silinip yalnız en değiştirilince sunucu ikisini de eski ölçüde tutar → Kaydet sonrası DOLU en kutusu da kayıtlı değere döner", async () => {
+  const e = await numuneAcik();
+  await yaz(e, "fantom-boy", "");
+  await yaz(e, "fantom-en", "7");
+  mockPost.mockResolvedValue({ durum: DURUM });
+  await bas(e, "fantom-kaydet");
+  expect(mockPost.mock.calls.find((c) => c[0] === "/ai/pro/kalibrasyon/fantom")?.[1]).toMatchObject({ boyCm: null, enCm: null });
+  expect(kutular(e)).toEqual(["3", "1.5", "9.9", "8.6", "38.8"]); // "7" kalsaydı kaydedildi sanılırdı
+});
+
 it("R4-B.2: Uygula (numune tabanı) sonrası kutu sunucudaki değerden; o sırada yazılmış fantom değeri EZİLMEZ", async () => {
   const e = await numuneAcik();
   await yaz(e, "fantom-kalinlik", "4");
