@@ -653,6 +653,10 @@ export function ControlScreen() {
       return !Array.isArray(satirlar) || satirlar.every(satirOnaylandi);
     });
     if (!allOk && istekler.length > 0) {
+      // UX-001 · Y562 karar 5: teyitsiz durdurmada gözlem notu penceresi AÇILMAZ (uyarının üstünü örtüyordu). Seans SONRA kapansa
+      // da (WS geç gelir) açılmasın diye bayrak; yeni seans başlayınca sıfırlanır.
+      teyitsizDurdurmaRef.current = true;
+      setObsSession(null);
       platformAlert(
         t("kontrol.ekran.durdurmaOnaylanamadi"),
         t("kontrol.ekran.durdurmaOnaylanamadiGovde"),
@@ -678,6 +682,14 @@ export function ControlScreen() {
   const [stopRound, setStopRound] = useState(false);
   const lastSessionRef = useRef<ObsSess | null>(null);
   const prevActiveRef = useRef(isActive);
+  /** UX-001: bu seansın durdurma turu teyitsiz bitti → gözlem notu sorulmaz (seans yeniden başlayınca sıfırlanır). */
+  const teyitsizDurdurmaRef = useRef(false);
+  // UX-001 · Y562 karar 5: ACİL DURDUR'dan sonra (mandal kurulu) gözlem notu penceresi AÇILMAZ — mandal seans kapanmadan ÖNCE de
+  // SONRA da gelebilir (geç gelen veri); bekleyen not düşer, "Sıfırla" pencereyi geri getirmez. Her E-stop mandalı kurar (D1.81).
+  const mandalAktif = snapshot.estopMandali?.aktif === true;
+  useEffect(() => {
+    if (mandalAktif && obsSession) setObsSession(null);
+  }, [mandalAktif, obsSession]);
 
   // Denetim 2. tur [4.1]: her seansa (isActive YÜKSELEN kenarı) benzersiz obsKey — modal'ın
   // sıfırlama anahtarı; aynı isimli iki hastada A'nın notu B'ye bulaşmasın (modal sözleşmesi
@@ -685,7 +697,10 @@ export function ControlScreen() {
   const seansSayacRef = useRef(0);
   const sayacOncekiAktifRef = useRef(false);
   useEffect(() => {
-    if (isActive && !sayacOncekiAktifRef.current) seansSayacRef.current += 1;
+    if (isActive && !sayacOncekiAktifRef.current) {
+      seansSayacRef.current += 1;
+      teyitsizDurdurmaRef.current = false; // UX-001: yeni seans — önceki seansın teyitsizliği bunun notunu kapatmaz
+    }
     sayacOncekiAktifRef.current = isActive;
     if (isActive && treatment) {
       lastSessionRef.current = {
@@ -701,7 +716,7 @@ export function ControlScreen() {
   }, [isActive, treatment, patientName, dbSessionId]);
 
   useEffect(() => {
-    if (prevActiveRef.current && !isActive && lastSessionRef.current) {
+    if (prevActiveRef.current && !isActive && lastSessionRef.current && !teyitsizDurdurmaRef.current) {
       setObsSession(lastSessionRef.current);
     }
     prevActiveRef.current = isActive;
@@ -1021,9 +1036,10 @@ export function ControlScreen() {
 
       {/* Gözlem notu modalı seans BİTİNCE otomatik açılır ve tam ekranı kaplar → o sırada donanım
           hâlâ enerjiliyse (yerel sayaç bitti ama backend/bobin durmadıysa) ACİL DURDUR'a erişimi
-          kapatıyordu. Bobin çalışırken modalı AÇMA; önce durdurma erişimi kalsın, not sonra alınır. */}
+          kapatıyordu. Bobin çalışırken modalı AÇMA; önce durdurma erişimi kalsın, not sonra alınır.
+          UX-001: durdurma turu sürerken (bobin STOP'larının teyidi gelmeden) de AÇMA — teyitsiz biterse hiç açılmaz. */}
       <ObservationNotesModal
-        visible={obsSession !== null && !hardwareRunningOutOfSession}
+        visible={obsSession !== null && !hardwareRunningOutOfSession && !stopRound}
         session={obsSession}
         onClose={() => setObsSession(null)}
         numune={userMode === "researcher"}
