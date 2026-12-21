@@ -107,6 +107,7 @@ interface Dogrulama {
 
 const sayi = (s: string) => Number(String(s).replace(",", "."));
 const gecerliSayi = (s: string) => s.trim() !== "" && Number.isFinite(sayi(s));
+const BOS_FANTOM = { kalinlik: "", derinlik: "", boy: "", en: "" };
 const bosOlcu = (): Olcu[] => Array.from({ length: 4 }, () => ({ sol: "", on: "" }));
 const olculen = (o: Olcu[]) => o.filter((x) => gecerliSayi(x.sol) && gecerliSayi(x.on)).length;
 const cm = (v: number | null | undefined) => (v == null ? "—" : v.toFixed(1));
@@ -144,7 +145,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
   const mesajDenetimZamaniRef = useRef<string | null | undefined>(undefined);
   const [mesgul, setMesgul] = useState(false);
   const [genislik, setGenislik] = useState(0);
-  const [fantom, setFantom] = useState({ kalinlik: "", derinlik: "", boy: "", en: "" });
+  const [fantom, setFantom] = useState(BOS_FANTOM);
   const [tabanUzaklik, setTabanUzaklik] = useState("");
   // KK1 f (İ2): son kalibrasyonda ÖLÇÜLEN lens (dile göre ondalık) — kutular boşsa bununla dolar; eşitken "son kalibrasyondan" etiketi
   const [lensSon, setLensSon] = useState<{ sol: string; on: string; taban: string } | null>(null);
@@ -157,41 +158,57 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
   const [isaretKare, setIsaretKare] = useState<{ b64: string; w: number; h: number; zaman: string | null; saat: string } | null>(null);
   const [isaretKareSuresiDoldu, setIsaretKareSuresiDoldu] = useState(false);
 
-  const durumUygula = useCallback((d: Durum | null) => {
+  /** R4-B.2: kutusuna sunucudan EN AZ BİR KEZ değer gelmiş alanlar (kart açık kaldıkça). */
+  const gelenAlanlarRef = useRef(new Set<string>());
+  /**
+   * R4-B.2: `yoklama` (açılış + 5 sn'lik arka plan okuması) kutuya yalnız sunucudan İLK KEZ gelen değeri yazar (GEÇ GELEN VERİ); bir kez gelmiş
+   * alana dokunmaz — yoksa kullanıcının değiştirmek için SİLDİĞİ değer geri geliyordu. Kullanıcı eylemi boş kutuyu her zaman doldurur.
+   */
+  const durumUygula = useCallback((d: Durum | null, yoklama = false) => {
     setDurum(d);
-    if (mesajDenetimZamaniRef.current !== undefined && d && (d.isaret?.zaman ?? null) !== mesajDenetimZamaniRef.current) {
+    if (!d) return;
+    const kutuya = <T,>(alan: string, v: T | null | undefined): T | null => {
+      if (v == null) return null;
+      const ilk = !gelenAlanlarRef.current.has(alan);
+      gelenAlanlarRef.current.add(alan);
+      return ilk || !yoklama ? v : null;
+    };
+    if (mesajDenetimZamaniRef.current !== undefined && (d.isaret?.zaman ?? null) !== mesajDenetimZamaniRef.current) {
       // TE-14 (b): sunucuda DAHA YENİ bir işaret denetimi var → eski denetimin iletisi bayat; güncel durum metni (isaretMetni) gösterilir
       mesajDenetimZamaniRef.current = undefined;
       setMesaj(null);
     }
-    const ol = d?.olculenLensCm;
+    const ol = d.olculenLensCm;
     if (ol) {
       const o = { sol: ondalikMetni(ol.sol, 1), on: ondalikMetni(ol.on, 1), taban: ondalikMetni(ol.taban, 1) };
       setLensSon(o);
-      setLens((p) => (p.sol || p.on || p.taban ? p : o)); // kullanıcının yazdığı EZİLMEZ
+      if (kutuya("lens", o)) setLens((p) => (p.sol || p.on || p.taban ? p : o)); // kullanıcının yazdığı EZİLMEZ
     }
-    if (d?.fantom) {
-      setFantom((f) => ({
-        kalinlik: f.kalinlik || (d.fantom?.kalinlikCm != null ? String(d.fantom.kalinlikCm) : ""),
-        derinlik: f.derinlik || (d.fantom?.tumorDerinligiCm != null ? String(d.fantom.tumorDerinligiCm) : ""),
-        boy: f.boy || (d.fantom?.boyCm?.[0] != null ? String(d.fantom.boyCm[0]) : ""),
-        en: f.en || (d.fantom?.boyCm?.[1] != null ? String(d.fantom.boyCm[1]) : ""),
-      }));
+    if (d.fantom) {
+      const metin = (alan: string, v: number | null | undefined) => String(kutuya(alan, v) ?? "");
+      const g = {
+        kalinlik: metin("kalinlik", d.fantom.kalinlikCm),
+        derinlik: metin("derinlik", d.fantom.tumorDerinligiCm),
+        boy: metin("boy", d.fantom.boyCm?.[0]),
+        en: metin("en", d.fantom.boyCm?.[1]),
+      };
+      setFantom((f) => ({ kalinlik: f.kalinlik || g.kalinlik, derinlik: f.derinlik || g.derinlik, boy: f.boy || g.boy, en: f.en || g.en }));
     }
-    if (d?.olculenLensTabanCm != null) {
+    const lensTaban = kutuya("taban", d.olculenLensTabanCm);
+    if (lensTaban != null) {
       const yuk = d.tabanYukseltmesiCm ?? 0;
-      setTabanUzaklik((s) => s || String(Math.round((d.olculenLensTabanCm! - yuk) * 10) / 10));
+      setTabanUzaklik((s) => s || String(Math.round((lensTaban - yuk) * 10) / 10));
     }
   }, []);
 
-  const yukle = useCallback(async () => {
-    durumUygula(await apiGet<Durum | null>("/ai/pro/kalibrasyon", null, { silent: true }));
+  const yukle = useCallback(async (yoklama = false) => {
+    durumUygula(await apiGet<Durum | null>("/ai/pro/kalibrasyon", null, { silent: true }), yoklama);
   }, [durumUygula]);
 
   useEffect(() => {
-    void yukle();
+    void yukle(true);
     // TE-14 (b): kart açıkken işaret durumu yeniden okunur (denetim başka yerde yapılır — sürüş döngüsü / AI Pro paneli; geç gelen veri)
-    const id = setInterval(() => void yukle(), ISARET_DURUM_YOKLAMA_MS);
+    const id = setInterval(() => void yukle(true), ISARET_DURUM_YOKLAMA_MS);
     return () => clearInterval(id);
   }, [yukle]);
 
@@ -334,7 +351,9 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
       enCm: boyVar ? sayi(fantom.en) : null,
     });
     if (r?.durum) {
-      setDurum(r.durum);
+      // R4-B.2: kutular SUNUCUDA KAYITLI değeri gösterir (boş boy / en'de sunucu eski ölçüyü korur — kutu boş kalıp "kaldırıldı" demesin)
+      if (r.durum.fantom) setFantom(BOS_FANTOM);
+      durumUygula(r.durum);
       setMesaj(t("ai.kalibrasyon.fantom.kaydedildi"));
     }
   };
@@ -344,7 +363,8 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
     if (mesgul || !gecerliSayi(tabanUzaklik)) return;
     const r = await istek<{ durum: Durum }>("/ai/pro/kalibrasyon/taban", { lensUzaklikCm: sayi(tabanUzaklik) });
     if (r?.durum) {
-      setDurum(r.durum);
+      if (r.durum.olculenLensTabanCm != null) setTabanUzaklik(""); // R4-B.2: kutu sunucuda kayıtlı uzaklığı gösterir
+      durumUygula(r.durum);
       setMesaj(t("ai.kalibrasyon.taban.kaydedildi", { cm: cm(r.durum.tabanYukseltmesiCm ?? 0) }));
     }
   };
