@@ -926,26 +926,6 @@
     "tavsiye": "GHSA-w5hq-g745-h8pq"
    },
    {
-    "paket": "vite",
-    "tavsiye": "GHSA-587h-7wmj-h5pm"
-   },
-   {
-    "paket": "vite",
-    "tavsiye": "GHSA-698v-4r3x-3vcv"
-   },
-   {
-    "paket": "vite",
-    "tavsiye": "GHSA-9jrq-w75r-8gcw"
-   },
-   {
-    "paket": "vite",
-    "tavsiye": "GHSA-r825-w8mm-5pxw"
-   },
-   {
-    "paket": "vite",
-    "tavsiye": "GHSA-rq7h-c2jc-7f22"
-   },
-   {
     "paket": "vitest",
     "tavsiye": "GHSA-82fw-gwwq-j7x9"
    },
@@ -1034,34 +1014,6 @@
    {
     "paket": "source-map-js",
     "tavsiye": "GHSA-68fv-2mgg-jv7q"
-   },
-   {
-    "paket": "vite",
-    "tavsiye": "GHSA-587h-7wmj-h5pm"
-   },
-   {
-    "paket": "vite",
-    "tavsiye": "GHSA-698v-4r3x-3vcv"
-   },
-   {
-    "paket": "vite",
-    "tavsiye": "GHSA-9jrq-w75r-8gcw"
-   },
-   {
-    "paket": "vite",
-    "tavsiye": "GHSA-fx2h-pf6j-xcff"
-   },
-   {
-    "paket": "vite",
-    "tavsiye": "GHSA-r825-w8mm-5pxw"
-   },
-   {
-    "paket": "vite",
-    "tavsiye": "GHSA-rq7h-c2jc-7f22"
-   },
-   {
-    "paket": "vite",
-    "tavsiye": "GHSA-v6wh-96g9-6wx3"
    }
   ]
  },

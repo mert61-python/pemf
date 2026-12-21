@@ -888,8 +888,8 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `safer-buffer` | 2.1.2 | MIT | site, DEMA |
 | `sax` | 1.6.0 | BlueOak-1.0.0 | arayüz |
 | `scheduler` | 0.27.0 | MIT | arayüz, site, DEMA |
-| `semver` | 6.3.1 | ISC | arayüz, DEMA |
-| `semver` | 7.8.1 | ISC | arayüz |
+| `semver` | 6.3.2 | ISC | arayüz, DEMA |
+| `semver` | 7.8.6 | ISC | arayüz |
 | `send` | 0.19.2 | MIT | arayüz, DEMA |
 | `serialize-error` | 2.1.0 | MIT | arayüz |
 | `serve-static` | 1.16.3 | MIT | arayüz, DEMA |
@@ -980,7 +980,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `vary` | 1.1.2 | MIT | arayüz, DEMA |
 | `vaul` | 1.1.2 | MIT | arayüz |
 | `verror` | 1.10.0 | MIT | site |
-| `vite` | 6.4.2 | MIT | DEMA |
+| `vite` | 6.4.6 | MIT | DEMA |
 | `vlq` | 1.0.1 | MIT | arayüz |
 | `walker` | 1.0.8 | Apache-2.0 | arayüz |
 | `warn-once` | 0.1.1 | MIT | arayüz |

@@ -9,6 +9,8 @@ Yaması tüketiciyle UYUMSUZ iki çizgi (apps/ui jest'in glob 7.x'i · apps/web 
 YALNIZ erişilemezlik koşulları sürdükçe geçerli: bu kapı o koşulları kilit dosyasından / kaynaktan denetler; koşul bozulursa (ör. eski glob
 üretim ağacına girer, tar'a yeni tüketici gelir, @vercel/node değer olarak içe aktarılır) KIRMIZI → satır artık "uygulanamaz" değildir.
 Önce-KIRMIZI: `ead8144f` kilitleri `ui_yama_hatalari` / `web_yama_hatalari`'nda 9 + 2 hata verir (rapor YC1b).
+R242 R3b (istem 120, 21-12): `semver` GHSA-rfgr-cjwv-66j6 (< 6.3.2 · 7.x < 7.8.6) + `vite` GHSA-p4f5-76q4-ffq7 (4.x–6.x < 6.4.6 · 8.x < 8.1.7;
+ağa açık geliştirme sunucusu — DEMA `npm run dev` `--host=0.0.0.0` ile açar) üç kilitte de yamalı. Önce-KIRMIZI: `b3ac5339` kilitleri 11 + 2 + 2 hata.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ import pytest
 KOK = Path(__file__).resolve().parents[1]
 UI_KILIT = KOK / "apps" / "ui" / "package-lock.json"
 WEB_KILIT = KOK / "apps" / "web" / "package-lock.json"
+DEMA_KILIT = KOK / "dema-terapi-simülatörü" / "package-lock.json"
 BORC = KOK / "scripts" / "audit_borcu.json"
 GLOB_EBEVEYN = {"@jest/reporters", "jest-config", "jest-runtime", "test-exclude"}
 # tar 7.x → yalnız bu tek yollu geliştirme zinciri (her halkanın TEK tüketicisi bir üstteki)
@@ -56,6 +59,20 @@ def _tuketiciler(kilit: dict, ad: str) -> set[str]:
             if ad in (v.get(alan) or {}):
                 out.add(yol.rsplit("node_modules/", 1)[-1] if yol else "(kök)")
     return out
+
+
+def semver_vite_hatalari(kilit: dict) -> list[str]:
+    """R242 R3b: tavsiye aralıkları (npm audit `range`, 21-12) — iç içe kopyalar DAHİL."""
+    h = []
+    for yol, v in _ornekler(kilit, "semver"):
+        s = _surum(v["version"])
+        if (6,) <= s < (6, 3, 2) or (7,) <= s < (7, 8, 6):
+            h.append(f"semver {v['version']} yamasız ({yol}) — GHSA-rfgr")
+    for yol, v in _ornekler(kilit, "vite"):
+        s = _surum(v["version"])
+        if (4,) <= s < (6, 4, 6) or (8,) <= s < (8, 1, 7):
+            h.append(f"vite {v['version']} yamasız ({yol}) — GHSA-p4f5")
+    return h
 
 
 def ui_yama_hatalari(kilit: dict) -> list[str]:
@@ -176,6 +193,16 @@ def test_KRITIK_apps_web_kilidi_YAMALI_ve_tar_zinciri_yalniz_dev():
     assert web_yama_hatalari(_oku(WEB_KILIT)) == []
 
 
+@pytest.mark.parametrize(
+    ("kilit_yolu", "aranan"),
+    [(UI_KILIT, {"semver"}), (WEB_KILIT, {"semver", "vite"}), (DEMA_KILIT, {"semver", "vite"})],
+)
+def test_KRITIK_uc_kilitte_semver_ve_vite_YAMALI(kilit_yolu, aranan):
+    kilit = _oku(kilit_yolu)
+    assert all(_ornekler(kilit, ad) for ad in aranan), f"tarayıcı kör — {aranan} kilitte yok ({kilit_yolu})"
+    assert semver_vite_hatalari(kilit) == []
+
+
 def test_KRITIK_apps_ui_css_what_YALNIZ_react_native_svg_css_alt_yolunda_ve_ALT_YOL_ICE_AKTARILMAZ():
     kaynak = _ui_kaynaklari()
     assert sum("react-native-svg" in m for m in kaynak.values()) >= 1, "tarayıcı kör — apps/ui kaynakları okunmadı"
@@ -252,6 +279,26 @@ def test_KARSIT_ui_yamali_ve_kosul_ici_YESIL():
         }
     )
     assert ui_yama_hatalari(k) == []
+
+
+@pytest.mark.parametrize(
+    ("ad", "surum", "kirmizi"),
+    [
+        ("semver", "6.3.1", True),
+        ("semver", "6.3.2", False),
+        ("semver", "7.8.5", True),
+        ("semver", "7.8.6", False),
+        ("vite", "6.4.5", True),
+        ("vite", "6.4.6", False),
+        ("vite", "8.1.6", True),
+        ("vite", "8.1.7", False),
+    ],
+)
+def test_KARSIT_semver_vite_yama_siniri(ad, surum, kirmizi):
+    """Kökteki ve İÇ İÇE kopya aynı kurala girer (10 iç içe semver kopyası gözden kaçmasın)."""
+    for yol in (f"node_modules/{ad}", f"node_modules/@babel/core/node_modules/{ad}"):
+        h = semver_vite_hatalari(_kilit(**{yol: {"version": surum}}))
+        assert (len(h) == 1 and f"{ad} {surum}" in h[0]) if kirmizi else h == [], (yol, h)
 
 
 def _web_zincir(**ek) -> dict:
