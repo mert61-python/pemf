@@ -7,7 +7,8 @@ kendiliğinden bulunur; kullanıcıdan ölçü / köşe / lens İSTENMEZ, ayrı 
 
   * İYİ poz bulununca kalibrasyon dosyası (`sabit_duzlem.kaydet`) SÜRÜM 3, `kaynak: isaret` olarak kendiliğinden yazılır: dosya yoksa,
     eski (sürüm 2) elle kalibrasyon ya da bozuk dosya varsa, ya da kayıtlı pozdan ANLAMLI fark varsa (numune düzleminde
-    `POZ_FARK_MM`) — fark = "kamera oynamış" günlüğü + denetim izi + yeni poz. Fark yoksa diske yazılmaz.
+    `POZ_FARK_MM`) — fark = "kamera oynamış" günlüğü + denetim izi + yeni poz. Fark yoksa diske yazılmaz; fark küçük ama SABİT SAHNE kare
+    denetimini kesecek kadar kaymışsa (R4-B.3) poz + referans kare yine tazelenir ("oynamış" kaydı olmadan).
   * Sürüm 2 dosya ilk üzerine yazımdan ÖNCE `kabin_kalibrasyonu_yedek/<zaman>-elle/` altına bayt bayt yedeklenir (geri dönüş yolu).
     Fantom ayarı, numune tabanı yükseltmesi ve plaka yüksekliği (sahibin ölçüleri; kamera duruşuyla ilgisiz) yeni pozda KORUNUR.
   * İşaret pozu bulunamazsa / kalitesi eşiğin altındaysa hiçbir şey yazılmaz: kayıtlı poz (sürüm 2 ya da 3) kullanılmaya devam eder
@@ -273,6 +274,23 @@ def guncelle(bgrler: list, kare: dict, *, kaynak: str = "ekran", gosterim: int |
         _kilit.release()
 
 
+def _sahne_kaymis(kal: dict, und) -> bool:
+    """R4-B.3 (2.4.2): sabit sahne, kare başına denetimin KESTİĞİ kadar (`SAHNE_KAYMA_ESIGI_PX` 12 px ≈ 5–6 mm) kaymış mı. "Oynamış" eşiği
+    (`POZ_FARK_MM` 10 mm) bunun ÜSTÜNDE: aradaki küçük kaymada kayıt "güncel" sayılıp yenilenmezse `kamera_oynamis` kilidi "İşaretleri
+    denetle" ile hiç AÇILMAZ. Dokunulmamış kamerada (ışık / plaka değişse de) ölçülen kayma ≤ 3,3 px (KA1 kareleri) → gürültü yazdırmaz.
+    Referans kare yok / sahne ölçülemiyor → False (karar yalnız poz farkında)."""
+    import cv2
+    import numpy as np
+
+    ref = kal.get("_referans_gri")
+    if ref is None:
+        return False
+    sd = _sd()
+    maske = cv2.erode((ref > 0).astype(np.uint8) * 255, np.ones((7, 7), np.uint8))
+    s = sd.sahne_kaymasi(ref, und, referans_maske=maske, tam_genislik=int(kal["kamera"]["genislik"]))
+    return bool(s.get("olculdu")) and not s.get("gecti")
+
+
 def _poz_farki(a: dict, b: dict) -> float:
     """İki kalibrasyon sözlüğünün eşleme farkı (mm); karşılaştırılamazsa (boyut farklı) sonsuz."""
     try:
@@ -357,9 +375,15 @@ def _guncelle(bgrler, kare, kaynak, gosterim):
             logger.info("kabin işaretleri: kayıtlı pozla karşılaştırılamadı", exc_info=True)
     ozet["farkMm"] = None if fark is None else round(fark, 2)
     ayni_kaynak = eski is not None and eski.get("kaynak") == sd.KAYNAK_ISARET
-    if ayni_kaynak and _ayni_kamera(eski, yeni) and fark is not None and fark <= ki.POZ_FARK_MM:
+    if (
+        ayni_kaynak
+        and _ayni_kamera(eski, yeni)
+        and fark is not None
+        and fark <= ki.POZ_FARK_MM
+        and not _sahne_kaymis(eski, und)
+    ):
         _aday.clear()
-        return _bitir(ozet)  # kayıtlı işaret pozu güncel — diske yazılmaz
+        return _bitir(ozet)  # kayıtlı işaret pozu güncel (R4-B.3: sahne de kaymamış) — diske yazılmaz
     # KA KP3 ARDIŞIK DOĞRULAMA: yazım için ya bu çağrıdaki ≥ 2 yeterli kare birbirine ≤ ARDISIK_UYUM_MM (İşaretleri denetle, 3 kare) ya
     # da bir önceki çağrının adayı yeni çözüme ≤ ARDISIK_UYUM_MM. Değilse yeni çözüm ADAY olur (dosya yazılmaz; tek karelik sıçrama
     # yazılmaz). TE-3: "oynamış" eşiği (`POZ_FARK_MM`) yükseldi, bu süzgeç AYNEN (KA1 doğrulaması).
