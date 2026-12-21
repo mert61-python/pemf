@@ -285,6 +285,7 @@
     "donanimSurucusu": "Donanım Sürücüsü",
     "hata": "Hata",
     "hotspotParola": "Telefonu bu Wi-Fi'ye bağlamak için: ağ {{ssid}} · parola {{parola}} (bu cihaza özel)",
+    "hotspotParolaBekliyor": "Bu Wi-Fi hâlâ önceki parolasıyla açık. Bu cihaza özel yeni parola için PEMF Vet Client'ı kapatıp yeniden açın; parola burada görünür.",
     "internetBaglantisi": "İnternet Bağlantısı",
     "kablosuzBaglanti": "Cihaz Wi-Fi'si (PEMF-Gateway)",
     "kuruluDegil": "Kurulu değil",

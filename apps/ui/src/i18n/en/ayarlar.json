@@ -285,6 +285,7 @@
     "donanimSurucusu": "Hardware Driver",
     "hata": "Error",
     "hotspotParola": "To connect a phone to this Wi-Fi: network {{ssid}} · password {{parola}} (unique to this device)",
+    "hotspotParolaBekliyor": "This Wi-Fi is still on with its previous password. For the new password unique to this device, close PEMF Vet Client and open it again; the password will appear here.",
     "internetBaglantisi": "Internet Connection",
     "kablosuzBaglanti": "Device Wi-Fi (PEMF-Gateway)",
     "kuruluDegil": "Not installed",

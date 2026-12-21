@@ -122,9 +122,33 @@ function Get-PemfHotspotKimligi([string]$Ssid, [string]$Pass, [string[]]$Dosyala
     return @{ Ssid = $Ssid; Pass = $Pass; Kaynak = $kaynak }
 }
 
+# ── Hotspot bizde mi? ────────────────────────────────────────────────────────
+# SAHA 2026-09-08: iki klinik makinesi AYNI SSID'yi yayinlar (sahip karari — ESP firmware sabit).
+# Ikinci makine, Windows'un kayitli "PEMF-Gateway" istemci profiliyle BIRINCININ hotspot'una
+# katilinca 192.168.137.x'i DHCP'DEN alir; eski kontrol ("192.168.137.* var mi") bunu KENDI
+# hotspot'u sanip atliyordu -> o makinenin bobinleri oteki makineye bagalaniyor, mDNS adi
+# cakisiyordu ("mDNS adi cakisti" uyarisi). Hotspot'un BIZDE oldugunun kaniti YALNIZ ICS ana
+# bilgisayar adresidir: 192.168.137.1 ve DHCP-DISI (Manual/WellKnown) kaynak. DHCP kaynakli
+# 192.168.137.x = bu makine baska bir PEMF-Gateway'e ISTEMCI. Kapi: tests/test_hotspot_kardes_istemci_tespiti.py
+function Test-PemfHotspotDurumu {
+    $adresler = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -like '192.168.137.*' })
+    $sahip = @($adresler | Where-Object { $_.IPAddress -eq '192.168.137.1' -and "$($_.PrefixOrigin)" -ne 'Dhcp' })
+    if ($sahip.Count -gt 0) { return [pscustomobject]@{ Durum = 'sahip'; Ip = [string]$sahip[0].IPAddress; Arayuz = "$($sahip[0].InterfaceAlias)" } }
+    $istemci = @($adresler | Where-Object { "$($_.PrefixOrigin)" -eq 'Dhcp' })
+    if ($istemci.Count -gt 0) { return [pscustomobject]@{ Durum = 'istemci'; Ip = [string]$istemci[0].IPAddress; Arayuz = "$($istemci[0].InterfaceAlias)" } }
+    return [pscustomobject]@{ Durum = 'yok'; Ip = ''; Arayuz = '' }
+}
+# R4-A.1: parola çözümünden ÖNCE ve TEK KEZ ölçülür (üretim ile uygulama aynı ölçüme bakar). -Kapat duruma bakmaz.
+$durum = $(if ($Kapat) { $null } else { Test-PemfHotspotDurumu })
+
 # ── SSID/parola çözümle (HU-242.1; bkz. başlık) — KAPAT / KONTROL parola ÜRETMEZ (yalnız SSID'ye bakar) ──────────────────
+# R4-A.1: hotspot BİZDE açıkken de ÜRETİLMEZ. Açık AP aşağıda atlanır (yeniden yapılandırılmaz); güncelleme eski parolayla açık hotspot
+# bırakabilir → üretilseydi cihaz ekranı ÇALIŞMAYAN parolayı gösterirdi. Hotspot kapanınca (PEMF kapanışı / boşta kalma) sonraki koşu
+# üretir ve AYNI koşuda uygular; ekran o ana dek nedeni söyler (`/api/gateway/status` hotspotParolaBekliyor).
+# Kapı: tests/test_R242R4_A1_acik_hotspotta_parola_URETILMEZ_PS51.py
+$parolaUret = -not ($Kapat -or $Kontrol) -and $durum.Durum -ne 'sahip'
 $kimlik = Get-PemfHotspotKimligi -Ssid $Ssid -Pass $Pass -Dosyalar @($HotspotConf, $HotspotConfKullanici) `
-    -VarsayilanSsid $VarsayilanSsid -Uret:(-not ($Kapat -or $Kontrol))
+    -VarsayilanSsid $VarsayilanSsid -Uret:$parolaUret
 $Ssid = $kimlik.Ssid
 $Pass = $kimlik.Pass
 Log "Hotspot kimligi: SSID=$Ssid, parola kaynagi=$($kimlik.Kaynak)"
@@ -157,25 +181,10 @@ if ($Kapat) {
     exit 0
 }
 
-# ── Zaten aktif mi? ──────────────────────────────────────────────────────────
-# SAHA 2026-09-08: iki klinik makinesi AYNI SSID'yi yayinlar (sahip karari — ESP firmware sabit).
-# Ikinci makine, Windows'un kayitli "PEMF-Gateway" istemci profiliyle BIRINCININ hotspot'una
-# katilinca 192.168.137.x'i DHCP'DEN alir; eski kontrol ("192.168.137.* var mi") bunu KENDI
-# hotspot'u sanip atliyordu -> o makinenin bobinleri oteki makineye bagalaniyor, mDNS adi
-# cakisiyordu ("mDNS adi cakisti" uyarisi). Hotspot'un BIZDE oldugunun kaniti YALNIZ ICS ana
-# bilgisayar adresidir: 192.168.137.1 ve DHCP-DISI (Manual/WellKnown) kaynak. DHCP kaynakli
-# 192.168.137.x = bu makine baska bir PEMF-Gateway'e ISTEMCI. Kapi: tests/test_hotspot_kardes_istemci_tespiti.py
-function Test-PemfHotspotDurumu {
-    $adresler = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -like '192.168.137.*' })
-    $sahip = @($adresler | Where-Object { $_.IPAddress -eq '192.168.137.1' -and "$($_.PrefixOrigin)" -ne 'Dhcp' })
-    if ($sahip.Count -gt 0) { return [pscustomobject]@{ Durum = 'sahip'; Ip = [string]$sahip[0].IPAddress; Arayuz = "$($sahip[0].InterfaceAlias)" } }
-    $istemci = @($adresler | Where-Object { "$($_.PrefixOrigin)" -eq 'Dhcp' })
-    if ($istemci.Count -gt 0) { return [pscustomobject]@{ Durum = 'istemci'; Ip = [string]$istemci[0].IPAddress; Arayuz = "$($istemci[0].InterfaceAlias)" } }
-    return [pscustomobject]@{ Durum = 'yok'; Ip = ''; Arayuz = '' }
-}
-$durum = Test-PemfHotspotDurumu
+# ── Zaten aktif mi? (ölçüm yukarıda, parola çözümünden önce) ──────────────────
 if ($durum.Durum -eq 'sahip') {
     Log "Hotspot zaten aktif ($($durum.Ip)) — atlandı."
+    if (-not $Pass) { Log "Cihaza ozel parola henuz URETILMEDI: acik hotspot onceki parolasiyla surer; kapandiktan sonraki acilista uretilir ve uygulanir." }
     if ($Kontrol) { Write-Output "DURUM=sahip" }
     exit 0
 }

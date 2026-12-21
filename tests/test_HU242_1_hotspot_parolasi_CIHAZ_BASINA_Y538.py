@@ -155,9 +155,13 @@ def test_KAPAT_KONTROL_kipi_parola_URETMEZ_dosya_YAZMAZ_parametre_ortam_onceligi
 def test_KRITIK_betik_ana_akisi_ISLEVI_kullanir_KAPAT_KONTROLde_uretmez_ve_eski_sabit_YOK():
     t = PS1.read_text(encoding="utf-8-sig")
     assert "LegacyPass" not in t and ESKI not in t
-    assert re.search(
-        r"\$kimlik = Get-PemfHotspotKimligi .*-Uret:\(-not \(\$Kapat -or \$Kontrol\)\)", t.replace("`\n", " ")
-    ), "ana akış Kapat / Kontrol kipinde de parola ÜRETİYOR (ya da kimlik işlevini kullanmıyor)"
+    assert re.search(r"\$kimlik = Get-PemfHotspotKimligi .*-Uret:\$parolaUret\n", t.replace("`\n", " ")), (
+        "ana akış kimlik işlevini kullanmıyor"
+    )
+    # R4-A.1: açık hotspot'ta da üretilmez (davranış: test_R242R4_A1_acik_hotspotta_parola_URETILMEZ_PS51.py)
+    assert "$parolaUret = -not ($Kapat -or $Kontrol) -and $durum.Durum -ne 'sahip'\n" in t, (
+        "ana akış Kapat / Kontrol kipinde ya da açık hotspot'ta parola ÜRETİYOR"
+    )
     assert "$Pass = $kimlik.Pass" in t and "RandomNumberGenerator" in t
 
 

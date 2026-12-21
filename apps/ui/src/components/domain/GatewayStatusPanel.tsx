@@ -26,6 +26,8 @@ interface GatewayInfo {
   /** HU-242.1 · Y538 (yalnız-ek): cihaz başına hotspot SSID / parolası — YALNIZ cihazın kendi ekranına (LAN / tünel / eski backend: yok). */
   hotspotSsid?: string | null;
   hotspotParola?: string | null;
+  /** R4-A.1 (yalnız-ek): hotspot önceki parolasıyla açık, cihaza özel parola henüz üretilmedi — YALNIZ cihazın kendi ekranında true. */
+  hotspotParolaBekliyor?: boolean;
 }
 
 /** Satır durumu: bağlantı yokken bayat değeri yeşil göstermemek için "unknown" eklendi. */
@@ -116,6 +118,11 @@ export function GatewayStatusPanel() {
       {gwInfo.hotspotParola ? (
         <Text style={styles.hotspotParola} selectable testID="sistem-durumu-hotspot-parola">
           {t("ayarlar.sistemDurumu.hotspotParola", { ssid: gwInfo.hotspotSsid || "PEMF-Gateway", parola: gwInfo.hotspotParola })}
+        </Text>
+      ) : gwInfo.hotspotParolaBekliyor ? (
+        // R4-A.1: güncellemede hotspot önceki parolasıyla açık kaldıysa parola satırı yerine neden + yapılacak
+        <Text style={styles.hotspotParola} testID="sistem-durumu-hotspot-parola-bekliyor">
+          {t("ayarlar.sistemDurumu.hotspotParolaBekliyor")}
         </Text>
       ) : null}
     </View>

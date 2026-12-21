@@ -122,6 +122,8 @@ GOLDEN_SHAPES = {
         # ⚠️ BILINCLI SEKIL DEGISIKLIGI 2026-12-17 (HU-242.1 · Y538; yalnız-ek): cihaz başına hotspot SSID / parolası — YALNIZ
         # cihazın kendi ekranına dolu (LAN / tünel / doğrudan çağrı None); eski istemciler alanı yok sayar.
         "hotspotParola",
+        # ⚠️ BILINCLI SEKIL DEGISIKLIGI 2026-12-21 (R4-A.1; yalnız-ek): hotspot önceki parolasıyla açık, yeni parola henüz üretilmedi.
+        "hotspotParolaBekliyor",
         "hotspotSsid",
         "internetBilinmiyor",
         "mosquitto",

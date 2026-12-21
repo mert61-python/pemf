@@ -148,6 +148,11 @@ async def gateway_status(request: Request = None):  # HU-242.1: doğrudan çağr
     )
     mosquitto_status = service_status.get("mosquitto", {})
     network_status = service_status.get("network", {})
+    hotspot_acik = bool(network_status.get("hotspot_active"))
+    # HU-242.1 · Y538: hotspot kimliği YALNIZ cihazın kendi ekranına (loopback; LAN / tünel None — `pairingCode` ile aynı kural).
+    # Dosya okuması döngü dışında.
+    ekran = request is not None and _cihaz_ekrani(request)
+    hotspot_ssid, hotspot_parola = await asyncio.to_thread(_hotspot_kimligi) if ekran else (None, None)
     return {
         "mqttConnected": mqtt_state == "online" or bool(mosquitto_status.get("port_open")),
         "brokerRunning": bool(mosquitto_status.get("running") or mosquitto_status.get("port_open")),
@@ -169,14 +174,13 @@ async def gateway_status(request: Request = None):  # HU-242.1: doğrudan çağr
         or network_status.get("gateway_mode") == "unknown",
         # ESP alt sistemi BİLİNÇLİ kapalı mı (`PEMF_ESP_ENABLED`, Ö.4-Y7: kod silinmez) — "Cihaz Köprüsü" arıza değil "Devre dışı".
         "espEtkin": _api.live_state.esp_etkin(),
-        "hotspotActive": bool(network_status.get("hotspot_active")),
-        # YALNIZ-EK (HU-242.1 · Y538): cihaz başına hotspot SSID / parolası — telefon bu ağa bağlanmak için parolayı CİHAZ EKRANINDAN
-        # okur. YALNIZ cihazın kendi ekranına (loopback; LAN / tünel None — `pairingCode` ile aynı kural). Dosya okuması döngü dışında.
-        **(
-            dict(zip(("hotspotSsid", "hotspotParola"), await asyncio.to_thread(_hotspot_kimligi)))
-            if request is not None and _cihaz_ekrani(request)
-            else {"hotspotSsid": None, "hotspotParola": None}
-        ),
+        "hotspotActive": hotspot_acik,
+        # YALNIZ-EK (HU-242.1 · Y538): cihaz başına hotspot SSID / parolası — telefon bu ağa bağlanmak için parolayı CİHAZ EKRANINDAN okur.
+        "hotspotSsid": hotspot_ssid,
+        "hotspotParola": hotspot_parola,
+        # YALNIZ-EK (R4-A.1): hotspot açık ama cihaza özel parola henüz üretilmedi (güncellemede önceki parolasıyla açık kaldı; betik açık
+        # hotspot'ta üretmez) → ekran satırı sessizce boş bırakmaz, nedeni ve yapılacağı yazar.
+        "hotspotParolaBekliyor": ekran and hotspot_acik and hotspot_parola is None,
         "mosquitto": mosquitto_status,
         "network": network_status,
     }
