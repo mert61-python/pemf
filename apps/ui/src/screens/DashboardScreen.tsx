@@ -1,4 +1,5 @@
 // Author: mertaygn, cglrgrkn
+import { useRef } from "react";
 import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
 import { Clock, HeartPulse, RadioTower, Wifi } from "lucide-react-native";
 import { CoilCard } from "@/components/domain/CoilCard";
@@ -31,6 +32,8 @@ export function DashboardScreen() {
   const { userMode } = useUserMode();
   const arastirmaProfili = userMode === "researcher"; // ODD K-2: «Hasta Özeti» → araştırmada «Örnek Özeti»
   const { emergencyStop } = useSessionControl();
+  // UX-098: kendi düğmesi telefonda sayfanın çok altında (1 034 px) — işaret yalnız düğme görünür alandayken kayan çubuğu gizler.
+  const acilDurdurRef = useRef<View>(null);
 
   // CRASH-GUARD: `snapshot` bir WS `snapshot` mesajı ya da HTTP fallback ile TÜMÜYLE değiştirilir
   // (merge değil). Gövde `activeTreatment` içermezse `at.isActive` TypeError atıyor, ErrorBoundary
@@ -155,6 +158,7 @@ export function DashboardScreen() {
           {/* F-1 a11y: ekran-okuyucu için rol+etiket+ipucu (WCAG 4.1.2). Çift-tık koruması BİLEREK YOK —
               acil-durdurma her dokunuşta anında ateşlenmeli (panik çift-dokunuş yutulmamalı). */}
           <TouchableOpacity
+            ref={acilDurdurRef}
             style={[styles.emergencyBtn, YAPISKAN_ACIL_DURDUR]}
             onPress={emergencyStop}
             accessibilityRole="button"
@@ -163,8 +167,8 @@ export function DashboardScreen() {
           >
             <Text style={styles.emergencyBtnText}>{kritikMetin("guvenlik.acilDurdur.dugme")}</Text>
           </TouchableOpacity>
-          {/* D1.E02 · A-51: düğme ÇİZİLDİĞİ sürece kayan ACİL DURDUR gizlenir (aynı koşulun içinde). */}
-          <KendiDurdurmaIsareti />
+          {/* D1.E02 · A-51: düğme ÇİZİLDİĞİ ve (UX-098) GÖRÜNÜR ALANDA olduğu sürece kayan ACİL DURDUR gizlenir (aynı koşulun içinde). */}
+          <KendiDurdurmaIsareti hedef={acilDurdurRef} />
         </>
       ) : null}
 

@@ -64,6 +64,7 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: 
 import React from "react";
 import { render } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
+import { kendiDugmeGorunurOlcusu } from "@/components/ui/__tests__/gorunurAlanOlcusu";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 import { ROUTE_ACCESS } from "@/config/access";
@@ -95,8 +96,13 @@ const durdurmaSayisi = (u: ReturnType<typeof render>) => u.queryAllByLabelText(/
 let hataSus: jest.SpyInstance;
 beforeEach(() => {
   hataSus = jest.spyOn(console, "error").mockImplementation(() => undefined);
+  // UX-098: bu kapı Ana Ekran düğmesinin GÖRÜNÜR alanda olduğu senaryoyu ölçer (görünmeyen: AppShell.UX098.anaEkranAcilDurdur).
+  kendiDugmeGorunurOlcusu();
 });
-afterEach(() => hataSus.mockRestore());
+afterEach(() => {
+  hataSus.mockRestore();
+  jest.restoreAllMocks();
+});
 
 describe("D1.E02 / A-51 — kayan ACİL DURDUR gizlemesi görünür durdurma kontrolüne bağlı", () => {
   it("KRİTİK (A): Kontrol ekranı hata kartına düşerse bobin çalışırken ≥1 durdurma kontrolü kalır", () => {

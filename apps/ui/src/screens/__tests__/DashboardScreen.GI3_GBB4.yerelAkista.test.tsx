@@ -58,6 +58,7 @@ import { render } from "@testing-library/react-native";
 import React from "react";
 import { StyleSheet } from "react-native";
 import { AppShell } from "@/components/ui/AppShell";
+import { kendiDugmeGorunurOlcusu } from "@/components/ui/__tests__/gorunurAlanOlcusu";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 import { YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
 
@@ -80,8 +81,13 @@ const kabuk = () => (
 let hataSus: jest.SpyInstance;
 beforeEach(() => {
   hataSus = jest.spyOn(console, "error").mockImplementation(() => undefined);
+  // UX-098: bu kapı Ana Ekran düğmesinin GÖRÜNÜR alanda olduğu senaryoyu ölçer (görünmeyen: AppShell.UX098.anaEkranAcilDurdur).
+  kendiDugmeGorunurOlcusu();
 });
-afterEach(() => hataSus.mockRestore());
+afterEach(() => {
+  hataSus.mockRestore();
+  jest.restoreAllMocks();
+});
 
 it("yerelde yapışkan stil YOK (akışta), düğme çizilir; kabukta TEK durdurma kontrolü (kayan düğme A-51 ile gizli)", () => {
   expect(YAPISKAN_ACIL_DURDUR).toBeNull();

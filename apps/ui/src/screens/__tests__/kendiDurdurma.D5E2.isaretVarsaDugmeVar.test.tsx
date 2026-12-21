@@ -71,6 +71,7 @@ import React from "react";
 import { Alert, Text } from "react-native";
 import * as ts from "typescript";
 import { useKendiDurdurmaKaydi } from "@/components/ui/KendiDurdurmaKontrolu";
+import { kendiDugmeGorunurOlcusu } from "@/components/ui/__tests__/gorunurAlanOlcusu";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 
@@ -115,8 +116,10 @@ function kur(stm: Stm, durum: Durum, bobin: Bobin = "dolu") {
   if (bobin === "yok") delete mockSnap.coils;
 }
 
+const KAYDIRMA_ALANI = { measureInWindow: (cb: (x: number, y: number, g: number, h: number) => void) => cb(0, 0, 400, 10000) };
 function Kabuk({ ekran }: { ekran: Ekran }) {
-  const { takili, Saglayici } = useKendiDurdurmaKaydi();
+  // UX-098: kabuğun kaydırma alanı (ölçüsü `kendiDugmeGorunurOlcusu`) — Ana Ekran işareti yalnız düğme bu alanda görünürken sayılır.
+  const { takili, Saglayici } = useKendiDurdurmaKaydi(() => ({ alan: KAYDIRMA_ALANI, altPay: 0 }));
   return (
     <>
       <Text testID="d5e2-isaret">{takili ? "takili" : "yok"}</Text>
@@ -158,6 +161,8 @@ async function olc(ekran: Ekran, stm: Stm, durum: Durum, bobin: Bobin = "dolu") 
 }
 
 beforeEach(() => {
+  // UX-098: bu kapı Ana Ekran düğmesinin GÖRÜNÜR alanda olduğu senaryoyu ölçer (görünmeyen: AppShell.UX098.anaEkranAcilDurdur).
+  kendiDugmeGorunurOlcusu();
   cagrilar.length = 0;
   seansAktif = false;
   beklet = false;

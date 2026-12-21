@@ -34,6 +34,7 @@ import { VeriKokuAgBandi } from "@/components/domain/VeriKokuAgBandi";
 import { EstopMandalBandi } from "@/components/ui/EstopMandalBandi";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { useKendiDurdurmaKaydi } from "@/components/ui/KendiDurdurmaKontrolu";
+import type { Olculebilir } from "@/utils/gorunurAlan";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { HesapMenusu } from "@/components/domain/HesapMenusu";
 import { JetonRozeti } from "@/components/ui/JetonRozeti";
@@ -160,7 +161,15 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   const { showToast } = useToast();
   const guardTeardown = useTeardownGuard();
   // D1.E02 · A-51: içerikteki ekran kendi acil durdurma düğmesini GERÇEKTEN çiziyor mu (işaret takılı mı).
-  const { takili: kendiDurdurmasiVar, Saglayici: KendiDurdurmaSaglayici } = useKendiDurdurmaKaydi();
+  // UX-098: işaret `hedef` verdiyse (Ana Ekran) yalnız düğme bu kaydırma alanının görünür kısmındayken sayılır; alanın altını örten
+  // bant (alt menü / klavye) `altOrtuRef`. Kaydırma, içerik ve boyut değişiminde `gorunurAlanDegisti` yeniden ölçtürür.
+  const kaydirmaRef = useRef<ScrollView>(null);
+  const altOrtuRef = useRef(0);
+  const {
+    takili: kendiDurdurmasiVar,
+    Saglayici: KendiDurdurmaSaglayici,
+    degisti: gorunurAlanDegisti,
+  } = useKendiDurdurmaKaydi(() => ({ alan: kaydirmaRef.current as unknown as Olculebilir, altPay: altOrtuRef.current }));
   // Masaüstü client'ın kurduğu profiller (WelcomeScreen ile AYNI kaynak). null → kısıt yok (mobil).
   const installed = installedModes();
   // [S2/S5] Kabuk türü artık İÇERİK ve YÜKSEKLİK farkında: bottom (telefon) · rail (ikon şeridi:
@@ -171,6 +180,10 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   const rail = shellKind === "rail";
   // [S4] Klavye açıkken alt bar gizlenir ve ACİL DURDUR klavyenin ÜSTÜNE taşınır (gizlenmez).
   const klavye = useKeyboard();
+  // Kaydırma alanının altını örten bant: telefonda alt menü (kısa ekranda alçak), klavye açıkken klavye; masaüstünde yok. Kayan ACİL
+  // DURDUR'un ofseti ve UX-098 görünürlük ölçümü (`altOrtuRef`) AYNI değeri kullanır.
+  const altOrtu = desktop ? 0 : klavye.acik ? klavye.yukseklik : responsive.isShort ? rs(60) : rs(76);
+  altOrtuRef.current = altOrtu;
   // [S2] Ölçülen içerik genişliği → ResponsiveGrid/isCompact gerçek alandan karar verir.
   const [icerikGenislik, setIcerikGenislik] = useState<number | null>(null);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -542,8 +555,16 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               : { paddingBottom: rs(84) },
           ]}
           keyboardShouldPersistTaps="handled"
+          ref={kaydirmaRef}
+          // UX-098: kaydırma / içerik boyu / kabuk boyutu değişince "ekranın kendi ACİL DURDUR'u görünür mü" yeniden ölçülür.
+          onScroll={gorunurAlanDegisti}
+          scrollEventThrottle={100}
+          onContentSizeChange={gorunurAlanDegisti}
           // [S2] Gerçek içerik genişliği (kap − iki kat iç boşluk) ölçülür ve aşağı taşınır.
-          onLayout={(e) => setIcerikGenislik(Math.max(0, Math.round(e.nativeEvent.layout.width) - 2 * spacing.xl))}
+          onLayout={(e) => {
+            setIcerikGenislik(Math.max(0, Math.round(e.nativeEvent.layout.width) - 2 * spacing.xl));
+            gorunurAlanDegisti();
+          }}
         >
           <ShellLayoutProvider value={icerikGenislik}>
             <KendiDurdurmaSaglayici>{children}</KendiDurdurmaSaglayici>
@@ -556,9 +577,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
       {/* ⚠️ HASTA GÜVENLİĞİ — ofset önceliği: klavye > kısa ekran > varsayılan. Klavye açıkken
           düğme GİZLENMEZ, klavyenin ÜSTÜNE taşınır (sahip kararı 2026-09-04). */}
       <GlobalEmergencyStop
-        bottomOffset={
-          desktop ? 0 : klavye.acik ? klavye.yukseklik : responsive.isShort ? rs(60) : rs(76)
-        }
+        bottomOffset={altOrtu}
         compact={responsive.isShort}
         gizle={kendiDurdurmasiVar}
       />
