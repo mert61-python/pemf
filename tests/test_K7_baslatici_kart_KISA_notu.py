@@ -209,3 +209,25 @@ def test_K7_eylem_karti_YOKKEN_ya_da_kutu_GIZLIYKEN_kaydirmaz(tmp_path):
         ad="k7kart2",
     )
     assert out["bilgi"] == [] and out["gizli"] == [], out
+
+
+@_node_gerek
+@pytest.mark.parametrize("ekran", ["s-select", "s-install", "s-login"])
+def test_KRITIK_INC_C10_eylem_karti_kaydirmasi_YALNIZ_hazir_ekraninda(tmp_path, ekran):
+    """INC-C-10 (R243 erken inceleme C-G3-5 test + P3, DÜŞÜK): `#notice` bütün ekranların dışında; K7'nin kaydırması ekran denetimi
+    yapmıyordu → "Profilleri değiştir" ekranında kart listesini okurken dil değişimi / geç gelen boyut hesabı / 6 saatlik tur
+    (depolamaCiz) sayfayı alttaki onay / indirme kartına kaydırıyor, kullanıcının yeri kayboluyordu. Artık yalnız Hazır ekranında."""
+    out = d.kos(
+        _KART_KUR
+        + f"""
+  eylemKarti("onay-evet"); EKRAN = "{ekran}"; globalThis.KAYDIRILAN = [];
+  depolamaSon = {{ uygulama: GB, modeller: GB, onbellek: 5 * GB, silinebilir: 3 * GB }}; depolamaCiz();
+  yedekSorusuSon = {{ ilk: true }}; yedekSorusuCiz(); OUT.baska = globalThis.KAYDIRILAN.slice();
+  EKRAN = "s-ready"; globalThis.KAYDIRILAN = []; depolamaCiz(); OUT.hazir = globalThis.KAYDIRILAN.slice();
+""",
+        _kart_parcalari(),
+        tmp_path,
+        ad="inc10",
+    )
+    assert out["baska"] == [], f"INC-C-10: {ekran} ekranında sayfa karta kaydırıldı (kullanıcının yeri kayboldu): {out}"
+    assert out["hazir"] == [["notice", "nearest"]], out

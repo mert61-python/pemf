@@ -1946,6 +1946,8 @@
        *  eylem düğmeli kart (onay / duraklatılmış indirme) en az kaydırmayla yeniden görünür alana getirilir. */
       function eylemKartiGorunsun() {
         const box = $("notice");
+        // INC-C-10: `#notice` bütün ekranların dışında — kaydırma YALNIZ Hazır ekranında ("Profilleri değiştir"de kullanıcının yerini kaydırmaz).
+        if (curScreen() !== "s-ready") return;
         if (box.hidden || !($("onay-evet") || $("bg-pause"))) return;
         if (typeof box.scrollIntoView === "function") box.scrollIntoView({ block: "nearest" });
       }
