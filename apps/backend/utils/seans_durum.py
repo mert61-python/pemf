@@ -163,6 +163,7 @@ DURDURMA_NEDENLERI: dict[str, str] = {
     "operator_acil": "seans.durdurmaNedeni.operator_acil",
     "kart_koptu": "seans.durdurmaNedeni.kart_koptu",
     "kart_zaman_asimi": "seans.durdurmaNedeni.kart_zaman_asimi",
+    "uyku": "seans.durdurmaNedeni.uyku",  # SHP-21
 }
 
 

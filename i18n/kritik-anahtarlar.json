@@ -2741,6 +2741,13 @@
   },
   {
    "yuzey": "sunucu",
+   "anahtar": "bildirim.uykuSeansKesildi",
+   "tur": "seans",
+   "kaynak": "apps/backend/servers/api_server.py",
+   "aciklama": "SHP-21: uyku / donma boşluğunda kart ölü-adamı: seans N. dakikada kesildi (watchdog iletisinin yerine)"
+  },
+  {
+   "yuzey": "sunucu",
    "anahtar": "bildirim.stmWatchdogSeanssiz",
    "tur": "firmware",
    "kaynak": "apps/backend/servers/api_server.py",

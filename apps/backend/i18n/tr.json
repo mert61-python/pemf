@@ -657,6 +657,7 @@
     "termalKilit": "⚠️ Bobin {{coil}} sıcak: start reddedildi — soğuması bekleniyor{{ayrinti}}",
     "termalSogudu": "✅ Bobin {{coil}} soğudu — start yeniden serbest",
     "teyitsizStop": "⚠️ {{kaynak}}: bobin(ler) {{bobinler}} için donanım STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da bobinleri elle kontrol edin.",
+    "uykuSeansKesildi": "⚠️ Seans {{dakika}}. dakikada kesildi — bilgisayar uykuya geçti ya da yanıt vermedi; kart bobinleri güvenle durdurdu",
     "yeniEslesme": "Yeni cihaz eşleştirildi: {{ad}} ({{kimlik}}). Siz eşleştirmediyseniz Ayarlar → Eşleşmiş cihazlar'dan kaldırın. Eşleştirme kodu yenilendi."
   },
   "donanim": {
@@ -1017,7 +1018,8 @@
       "kart_zaman_asimi": "kart güvenlik zaman aşımı",
       "operator_acil": "operatör",
       "plaka_dogrulanamadi": "plaka doğrulanamadı",
-      "plaka_kaydi": "plaka kaydı"
+      "plaka_kaydi": "plaka kaydı",
+      "uyku": "bilgisayar uykuya geçti / yanıt vermedi"
     },
     "durdurmaZinciri": "{{neden}} → {{kapanis}}",
     "durum": {

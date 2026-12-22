@@ -15266,6 +15266,25 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "apps/backend/utils/uyku_onleyici.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "cagri 0 dondu",
+     "gerekce": "SHP-21 uyku engeli çağrısının başarısızlık nedeni — yalnız günlüğe yazılır (operatöre gitmez), Türkçe kalır",
+     "turler": [
+      "sabit"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "SHP-21 (R243 D:G2a) yeni dosya — yalnız günlük iletisi"
+  },
   "apps/ui/src/utils/bobinAyarAraligi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",

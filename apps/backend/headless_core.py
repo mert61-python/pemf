@@ -1396,6 +1396,7 @@ class HeadlessCore:
                 veri = {"message": decoded}
                 if bekci is not None:
                     veri["surus_bitti_mono"] = bekci.surus_bitti_mono  # DY-3: kayıt süresi kartın sürdüğü ana dek
+                    veri["bosluk_ms"] = int(round(bekci.son_bosluk_s * 1000))  # SHP-21: uyku / donma ayrımı
                 self._publish_event(
                     "hardware.stm.watchdog_timeout",
                     veri,

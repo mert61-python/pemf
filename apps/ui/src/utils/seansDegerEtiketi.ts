@@ -87,6 +87,8 @@ const DURDURMA_NEDENLERI: Record<string, string> = {
   operator_acil: "seans.durdurmaNedeni.operator_acil",
   kart_koptu: "seans.durdurmaNedeni.kart_koptu",
   kart_zaman_asimi: "seans.durdurmaNedeni.kart_zaman_asimi",
+  // SHP-21: kartın ölü-adamı uyku / donma boşluğundan (≥ 10 sn) — "Acil Durduruldu (bilgisayar uykuya geçti / yanıt vermedi)".
+  uyku: "seans.durdurmaNedeni.uyku",
 };
 
 /** KA KP14 (istem 112): durdurmadan SONRA seansı kim kapattı (backend `session_parameters.kapanis_nedeni`, `utils/seans_durum.KAPANIS_NEDENLERI`

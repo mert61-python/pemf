@@ -657,6 +657,7 @@
     "termalKilit": "⚠️ Coil {{coil}} is hot: start rejected — waiting for it to cool down{{ayrinti}}",
     "termalSogudu": "✅ Coil {{coil}} has cooled down — start is allowed again",
     "teyitsizStop": "⚠️ {{kaynak}}: the hardware STOP could NOT be VERIFIED for coil(s) {{bobinler}} — they may STILL BE RUNNING. Press EMERGENCY STOP or check the coils by hand.",
+    "uykuSeansKesildi": "⚠️ Session interrupted at minute {{dakika}} — the computer went to sleep or stopped responding; the board stopped the coils safely",
     "yeniEslesme": "New device paired: {{ad}} ({{kimlik}}). If this was not you, remove it under Settings → Paired devices. The pairing code was renewed."
   },
   "donanim": {
@@ -1017,7 +1018,8 @@
       "kart_zaman_asimi": "board safety timeout",
       "operator_acil": "operator",
       "plaka_dogrulanamadi": "plate not verified",
-      "plaka_kaydi": "plate moved"
+      "plaka_kaydi": "plate moved",
+      "uyku": "computer went to sleep / stopped responding"
     },
     "durdurmaZinciri": "{{neden}} → {{kapanis}}",
     "durum": {

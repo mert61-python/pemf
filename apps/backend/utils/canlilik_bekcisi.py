@@ -25,6 +25,8 @@ from __future__ import annotations
 import threading
 import time
 
+from utils import uyku_onleyici
+
 ESIK_S = 1.2
 #: Firmware ölü-adam süresi (main.c `last_communication_ms > 1500`; `HardwareController._FIRMWARE_DEADMAN_MS` ile eşlik testi).
 OLU_ADAM_S = 1.5
@@ -111,7 +113,9 @@ class CanlilikBekcisi:
                 self._kesik = False
                 self._olay_yayinlandi = False
                 self._surus_bitti = None
-            return aralik
+        if run:  # SHP-21: bobin sürülüyor → uyku / ekran kapanması engeli (kilit dışında; fırlatmaz, beklemez)
+            uyku_onleyici.surus_goruldu()
+        return aralik
 
     def olay_yayinlanacak_mi(self) -> bool:
         """Bu kesik için watchdog olayı henüz yayınlanmadıysa True döner ve yayınlandı işaretler (tek yayın)."""
@@ -131,6 +135,8 @@ class CanlilikBekcisi:
                 simdi = _saat()
                 # DY-3: kartın ölü-adamı son yazımdan ölü-adam süresi sonra keser (satır donma / uykudan sonra işlenebilir).
                 self._surus_bitti = simdi if self._son_yazim is None else min(simdi, self._son_yazim + OLU_ADAM_S)
+                # SHP-21: satır uykudan / donmadan sonra işlenir → boşluk uyku ayrımı için olay yüküne gider.
+                self._son_bosluk_s = 0.0 if self._son_yazim is None else simdi - self._son_yazim
             if self._olay_yayinlandi:
                 return False
             self._olay_yayinlandi = True

@@ -66,7 +66,8 @@
     "kart_zaman_asimi": "kart güvenlik zaman aşımı",
     "operator_acil": "operatör",
     "plaka_dogrulanamadi": "plaka doğrulanamadı",
-    "plaka_kaydi": "plaka kaydı"
+    "plaka_kaydi": "plaka kaydı",
+    "uyku": "bilgisayar uykuya geçti / yanıt vermedi"
   },
   "durdurmaZinciri": "{{neden}} → {{kapanis}}",
   "durum": {

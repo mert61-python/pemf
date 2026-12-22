@@ -23,6 +23,7 @@ from utils import (
     bobin_ayarlari,  # KT1b (Y402): seansın bobin başına ayar kaydı (geçmiş / PDF ile tek biçim)
     ceviri,
     estop_mandali,  # D1.81 · Y4: acil durdurma mandalı + sürüş nesli
+    uyku_onleyici,  # SHP-21: uyku / donma kesintisi ayrımı
 )
 from utils import stm32_kimlik as _stm32_kimlik  # TD1: operatör metinleri (K1 / K2) tek kaynak
 from utils.path_utils import get_app_version, get_build_id  # audit B-8.1: tek versiyon kaynağı
@@ -2340,7 +2341,15 @@ def _handle_backend_event(event) -> None:
         with _session_lock:
             _sess_active = bool(_active_session.get("is_active"))
             _sess_coils = _active_session.get("coil_ids") or list(range(1, 9))
+            _sess_start_mono = _active_session.get("start_mono")
+            _sess_db_id = _active_session.get("db_session_id")
         _seans_durduruluyor = _sess_active and any(c in STM_COIL_IDS for c in _sess_coils)
+        # SHP-21: boşluk uyku / donma sınıfındaysa (≥ 10 sn) operatöre "Seans N. dakikada kesildi" + kayıtta neden "uyku".
+        _uyku_dakikasi = (
+            _uyku_kesinti_dakikasi(_sess_start_mono, data.get("surus_bitti_mono"))
+            if _seans_durduruluyor and uyku_onleyici.uyku_kesintisi_mi(data.get("bosluk_ms"))
+            else None
+        )
         # ⚠️ Y45: bobin çalışırken (seans olsun olmasın) mandal — STOP'tan ÖNCE, HC sıfırlanmadan okunarak.
         _y45_mandal = _y45_mandal_kur("stm_watchdog_timeout")
         # ⚠️ D1.73 (B-1.18): firmware watchdog'u çıkışları SIFIRLADI ama HardwareController durumu "çalışıyor" kalıyordu →
@@ -2354,19 +2363,25 @@ def _handle_backend_event(event) -> None:
                 logging.exception("STM watchdog sonrasi HC sifirlama basarisiz")
         if _y45_mandal:
             _y45_mandal_sonrasi("stm_watchdog_timeout")
-        _bildir(
-            lambda d: (
-                ceviri.t("bildirim.stmWatchdogSeansDurdu", dil=d)
-                if _seans_durduruluyor
-                else ceviri.t("bildirim.stmWatchdogSeanssiz", dil=d)
-            ),
-            "error",
-        )
+        if _uyku_dakikasi is not None:
+            _uyku_kesintisi_bildir(_uyku_dakikasi, data.get("bosluk_ms"), _sess_db_id)
+        else:
+            _bildir(
+                lambda d: (
+                    ceviri.t("bildirim.stmWatchdogSeansDurdu", dil=d)
+                    if _seans_durduruluyor
+                    else ceviri.t("bildirim.stmWatchdogSeanssiz", dil=d)
+                ),
+                "error",
+            )
         if _seans_durduruluyor:
             _kart_bitti = data.get("surus_bitti_mono")
             if isinstance(_kart_bitti, (int, float)) and not isinstance(_kart_bitti, bool):
                 with _session_lock:  # DY-3: kayıt süresi kartın sürdüğü ana dek (donma / uyku sonrası ölü-adam)
                     _active_session["kart_surus_bitti_mono"] = float(_kart_bitti)
+            if _uyku_dakikasi is not None:
+                with _session_lock:  # SHP-21: kapanış nedeni "uyku" (mandal nedeni AYNEN stm_watchdog_timeout)
+                    _active_session["kesinti_uyku"] = True
             try:
                 _emergency_stop_async(reason="stm_watchdog_timeout", mode="STM Watchdog")
             except Exception:
@@ -5616,7 +5631,32 @@ ACIL_DURDURMA_NEDENLERI: dict[str, str] = {
     "manual": "operator_acil",
     "stm_disconnected": "kart_koptu",
     "stm_watchdog_timeout": "kart_zaman_asimi",
+    "stm_watchdog_uyku": "uyku",  # SHP-21: kartın ölü-adamı uyku / donma boşluğundan (≥ 10 sn) — kapanış nedeni, mandal nedeni DEĞİL
 }
+
+
+def _uyku_kesinti_dakikasi(start_mono, surus_bitti_mono):
+    """SHP-21: seansın kesildiği dakika (1'den; kartın sürüşü bittiği an, yoksa şimdi). Başlangıç bilinmiyorsa None (eski ileti)."""
+    if isinstance(start_mono, bool) or not isinstance(start_mono, (int, float)):
+        return None
+    return int((_kart_surus_bitisi(surus_bitti_mono, start_mono) - start_mono) // 60) + 1
+
+
+def _uyku_kesintisi_bildir(dakika: int, bosluk_ms, db_session_id) -> None:
+    """SHP-21: "seans kesildi (uyku)" TEK kaynağı — operatöre iki dilli bildirim + olay `session.sleep_interrupted` (G6 telefon bildirimi buna
+    abone olur). Olay hasta adı / profil TAŞIMAZ (kilit ekranı). Watchdog dalında STOP'tan ÖNCE koşar → HİÇBİR koşulda fırlatmaz."""
+    _bildir(lambda d: ceviri.t("bildirim.uykuSeansKesildi", dil=d, dakika=dakika), "error")
+    try:
+        from event_bus import EventPriority, publish
+
+        publish(
+            "session.sleep_interrupted",
+            {"dakika": dakika, "bosluk_ms": bosluk_ms, "db_session_id": db_session_id},
+            priority=EventPriority.HIGH,
+            source="api_server",
+        )
+    except Exception:
+        logging.getLogger(__name__).exception("SHP-21: session.sleep_interrupted olayi yayinlanamadi (STOP SURUYOR)")
 
 
 def _acil_durdurma_nedeni(sebep: str):
@@ -8055,6 +8095,7 @@ def _emergency_stop_all(reason: str = "manual", mode: str = "Acil Durdurma", kal
         _started_ep = _active_session.get("started_epoch")
         _start_mono_es = _active_session.get("start_mono")  # kayıt süresi DST-güvenli
         _kart_bitti_es = _active_session.pop("kart_surus_bitti_mono", None)  # DY-3 (watchdog olayı yazar)
+        _uyku_es = _active_session.pop("kesinti_uyku", False)  # SHP-21 (watchdog dalı uyku boşluğunda yazar)
         _active_session["is_active"] = False
     # Y227: durdurma ANINDA bir şey çalışıyor muydu (teyit iletisine) — STOP'tan ÖNCE okunur, hiçbir şey BEKLEMEZ (Ö.4-Y8).
     _calisiyordu = _durdurma_aninda_calisiyor_mu(_was_active)
@@ -8190,7 +8231,11 @@ def _emergency_stop_all(reason: str = "manual", mode: str = "Acil Durdurma", kal
                 _db_sid,
                 _started_ep,
                 coil_ids=coil_ids,
-                reason=f"acil-durdurma:{reason}",
+                reason=(
+                    "acil-durdurma:stm_watchdog_uyku"
+                    if _uyku_es and reason == "stm_watchdog_timeout"
+                    else f"acil-durdurma:{reason}"
+                ),
                 start_mono=_start_mono_es,
                 bitis_mono=_kart_bitti_es,
             )
