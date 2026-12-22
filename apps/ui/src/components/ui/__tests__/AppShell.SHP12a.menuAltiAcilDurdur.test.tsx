@@ -1,0 +1,123 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * SHP-12 a + SHP-14 l (Y551) · SHP-13 g (istem 136 G5-K) — KABUĞUN ACİL DURDUR YERLEŞİM KARARI.
+ * Y551: masaüstü genişliğinde yüzen çubuk sol menünün ALTINA alınır — aynı yükseklik + renk, her ekranda ve kaydırırken hep görünür,
+ * içeriği örtmez; dizüstü 1366×768'de menü + çubuk birlikte sığar ("Çıkış Yap" örtülmez). Telefon / tablet yeri ayrı: yan telefonda
+ * (ray) çubuk menü simgelerini örtmez.
+ * SÖZLEŞME:
+ *  1. sidebar: GES'e `sol` = güvenli alan + boşluk, `genislik` = menü genişliği − 2 boşluk; GES'in bildirdiği yükseklik kadar yer menü
+ *     listesinin ALTINDA ayrılır (`kabuk-acil-durdur-yeri`); çubuk görünmezken yer YOK.
+ *  2. rail: `sol` = güvenli alan + ray genişliği + boşluk (menünün sağı), `genislik` YOK.
+ *  3. bottom (telefon): eski yüzen yerleşim — `sol` / `genislik` YOK.
+ */
+jest.mock("@/services/apiClient", () => ({
+  platformAlert: jest.fn(),
+  platformConfirm: jest.fn(async () => true),
+  apiGet: jest.fn(async () => null),
+  apiPost: jest.fn(async () => null),
+}));
+jest.mock("@/services/installedProfiles", () => ({ installedModes: () => null }));
+jest.mock("@/components/ui/AuroraBackground", () => ({ AuroraBackground: () => null }));
+jest.mock("@/components/ui/NotificationCenter", () => ({ NotificationCenter: () => null }));
+jest.mock("@/components/ui/UpdateBanner", () => ({ UpdateBanner: () => null }));
+jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
+jest.mock("expo-blur", () => ({ BlurView: () => null }));
+jest.mock("expo-linear-gradient", () => ({ LinearGradient: () => null }));
+let mockInsets = { top: 0, bottom: 0, left: 0, right: 0 };
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => mockInsets,
+}));
+
+type GesProps = { sol?: number; genislik?: number; onYukseklik?: (h: number) => void; gizle?: boolean };
+const mockGes: GesProps[] = [];
+jest.mock("@/components/ui/GlobalEmergencyStop", () => ({
+  GlobalEmergencyStop: (p: GesProps) => {
+    mockGes.push(p);
+    return null;
+  },
+}));
+
+let mockKabuk: "bottom" | "rail" | "sidebar" = "sidebar";
+jest.mock("@/hooks/useResponsive", () => ({
+  useResponsive: () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const m = require("@/hooks/__tests__/responsiveMock");
+    return mockKabuk === "sidebar" ? m.sahteMasaustu() : mockKabuk === "rail" ? m.sahteRay() : m.sahteTelefon();
+  },
+}));
+jest.mock("@/context/LiveDataContext", () => ({
+  useLiveData: () => ({
+    snapshot: { coils: [], activeTreatment: { isActive: false } },
+    connectionQuality: "live",
+    unreadCount: 0,
+    reconnect: jest.fn(),
+  }),
+}));
+jest.mock("@/context/UserModeContext", () => ({
+  useUserMode: () => ({ userMode: "veterinarian", setUserMode: jest.fn() }),
+}));
+jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn() }) }));
+
+import React from "react";
+import { StyleSheet, Text } from "react-native";
+import { act, render, within } from "@testing-library/react-native";
+import { AppShell } from "@/components/ui/AppShell";
+import { spacing } from "@/theme/tokens";
+
+const setup = () =>
+  render(
+    <AppShell activeRoute="dashboard" title="T" subtitle="S" onRouteChange={jest.fn()}>
+      <Text>içerik</Text>
+    </AppShell>
+  );
+const son = () => mockGes[mockGes.length - 1];
+
+beforeEach(() => {
+  mockGes.length = 0;
+  mockKabuk = "sidebar";
+  mockInsets = { top: 0, bottom: 0, left: 0, right: 0 };
+});
+
+describe("SHP-12 a — masaüstü: çubuk sol menünün altında", () => {
+  it("KRİTİK: GES menü sütununa yerleşir (sol + menü genişliği)", () => {
+    mockInsets = { top: 0, bottom: 0, left: 10, right: 0 };
+    setup();
+    expect(son().sol).toBe(10 + spacing.md);
+    expect(son().genislik).toBe(240 - 2 * spacing.md);
+  });
+
+  it("KRİTİK (SHP-14 l): çubuğun yüksekliği kadar yer menü listesinin ALTINDA ayrılır — 'Çıkış Yap' örtülmez; görünmezken yer yok", () => {
+    const u = setup();
+    expect(u.queryByTestId("kabuk-acil-durdur-yeri")).toBeNull();
+    act(() => son().onYukseklik?.(64));
+    const yer = u.queryByTestId("kabuk-acil-durdur-yeri");
+    expect(yer).not.toBeNull();
+    expect((StyleSheet.flatten(yer!.props.style) as { height: number }).height).toBe(64);
+    // yer kenar çubuğu sütununun SON çocuğu: kaydırılan menü listesi (Çıkış Yap dahil) onun ÜSTÜNDE biter
+    const kenar = u.getByTestId("kabuk-kenar-cubugu");
+    const cocuklar = kenar.children as { props: { testID?: string } }[];
+    expect(cocuklar[cocuklar.length - 1].props.testID).toBe("kabuk-acil-durdur-yeri");
+    expect(within(kenar).queryByLabelText("Çıkış Yap")).not.toBeNull();
+    act(() => son().onYukseklik?.(0));
+    expect(u.queryByTestId("kabuk-acil-durdur-yeri")).toBeNull();
+  });
+});
+
+describe("SHP-13 g — ray: çubuk menünün sağından başlar", () => {
+  it("KRİTİK: sol = güvenli alan + ray genişliği + boşluk; genişlik verilmez", () => {
+    mockKabuk = "rail";
+    mockInsets = { top: 0, bottom: 0, left: 30, right: 0 };
+    setup();
+    expect(son().sol).toBe(30 + 72 + spacing.md);
+    expect(son().genislik).toBeUndefined();
+  });
+});
+
+describe("telefon (alt menü): eski yüzen yerleşim", () => {
+  it("sol / genişlik verilmez", () => {
+    mockKabuk = "bottom";
+    setup();
+    expect(son().sol).toBeUndefined();
+    expect(son().genislik).toBeUndefined();
+  });
+});

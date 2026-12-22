@@ -179,6 +179,10 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   const { shellKind } = responsive;
   const desktop = shellKind !== "bottom";
   const rail = shellKind === "rail";
+  // SHP-12 a + SHP-14 l (Y551): tam kenar çubuğunda ACİL DURDUR çubuğu sol menünün ALTINDA; GES'in bildirdiği yükseklik kadar yer menü
+  // listesinin altında ayrılır (dizüstü 768'de "Çıkış Yap" örtülmez — liste kaydırılır). Çubuk görünmezken yer 0.
+  const menuAltiCubuk = shellKind === "sidebar";
+  const [acilDurdurYeri, setAcilDurdurYeri] = useState(0);
   // [S4] Klavye açıkken alt bar gizlenir ve ACİL DURDUR klavyenin ÜSTÜNE taşınır (gizlenmez).
   const klavye = useKeyboard();
   // Kaydırma alanının altını örten bant: telefonda alt menü (kısa ekranda alçak), klavye açıkken klavye; masaüstünde yok. Kayan ACİL
@@ -309,7 +313,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
     <View style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}>
       <AuroraBackground intensity={0.4} />
       {desktop ? (
-        <View style={[styles.sidebar, rail && styles.sidebarRail, { width: responsive.sidebarWidth }]}>
+        <View style={[styles.sidebar, rail && styles.sidebarRail, { width: responsive.sidebarWidth }]} testID="kabuk-kenar-cubugu">
           <View style={[styles.brand, rail && styles.brandRail]}>
             {/* Marka ikonu = UYGULAMA İKONU. Önceden jenerik bir `Gauge` (gösterge) ikonu
                 gradyan kutu içinde duruyordu; giriş ekranı, masaüstü kısayolu, APK ve tarayıcı
@@ -344,6 +348,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               onPress={handleLogout}
             />
           </ScrollView>
+          {menuAltiCubuk && acilDurdurYeri > 0 ? <View style={{ height: acilDurdurYeri }} testID="kabuk-acil-durdur-yeri" /> : null}
         </View>
       ) : null}
 
@@ -577,10 +582,17 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
           üstünde konumlanır (mobil); masaüstünde alt bar yok. */}
       {/* ⚠️ HASTA GÜVENLİĞİ — ofset önceliği: klavye > kısa ekran > varsayılan. Klavye açıkken
           düğme GİZLENMEZ, klavyenin ÜSTÜNE taşınır (sahip kararı 2026-09-04). */}
+      {/* SHP-12 a (Y551): masaüstünde sol menünün altında, menü genişliğinde. SHP-13 g: rayda (yan telefon / tablet) rayın SAĞINDAN
+          başlar — menü simgelerini örtmez. Telefonda eski yüzen yerleşim. Görünme koşulu / davranış / STOP yolu DEĞİŞMEZ. */}
       <GlobalEmergencyStop
         bottomOffset={altOrtu}
         compact={responsive.isShort}
         gizle={kendiDurdurmasiVar}
+        {...(menuAltiCubuk
+          ? { sol: insets.left + spacing.md, genislik: responsive.sidebarWidth - 2 * spacing.md, onYukseklik: setAcilDurdurYeri }
+          : rail
+            ? { sol: insets.left + responsive.sidebarWidth + spacing.md }
+            : {})}
       />
 
       {/* [S4] Klavye açıkken alt bar UNMOUNT edilir: edge-to-edge'de zaten klavyenin altında

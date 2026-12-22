@@ -42,8 +42,23 @@ export function GlobalEmergencyStop({
   bottomOffset = 0,
   compact = false,
   gizle = false,
+  sol,
+  genislik,
+  onYukseklik,
 }: {
   bottomOffset?: number;
+  /**
+   * SHP-12 a / SHP-13 g (Y551 — YALNIZ YERLEŞİM; görünme koşulu, davranış, STOP yolu DEĞİŞMEZ): sol kenar. Verilmezse güvenli alan +
+   * boşluk (telefon, Y221 profil ekranı). Rayda (yan telefon / tablet) kabuk ray genişliğini ekler → çubuk menü simgelerini örtmez.
+   */
+  sol?: number;
+  /**
+   * SHP-12 a (Y551): masaüstünde çubuk SOL MENÜNÜN ALTINDA, menü genişliğinde — `sol`dan başlar, sağa yayılmaz; metin dar sütunda
+   * KESİLMEZ (iki satır, Y222). Konum yine sabit + web'de body portalı (D1.E05: her Modal'ın üstünde).
+   */
+  genislik?: number;
+  /** Çizilen yükseklik (görünmezken 0): kabuk menü listesinin altında bu kadar yer ayırır → menü ("Çıkış Yap") ÖRTÜLMEZ (SHP-14 l). */
+  onYukseklik?: (h: number) => void;
   /** Kısa ekranda (yatay telefon) dar ve sağa hizalı çizilir — ASLA gizlenmez/küçülmez. */
   compact?: boolean;
   /**
@@ -92,9 +107,15 @@ export function GlobalEmergencyStop({
   // GI3 GI2-B.2: geliştirici modülü sürerken de görünür — modül sürüşü canlı anlık görüntüde YOK (panel Kontrol'den çıkınca sökülür,
   // modül sürmeye devam eder). Yalnız GÖRÜNÜRLÜK: basış aynı `performEmergencyStop` (sunucu modüllere de yayar).
   const modulSuruyor = useModulSuruyor();
+  const gorunur = !gizle && (running > 0 || active || belirsiz || teyitsiz || modulSuruyor);
+  // SHP-14 l: çubuk kalkınca kabuğun ayırdığı yer de kalkar (yükseklik bildirimi yalnız çizilirken gelir).
+  useEffect(() => {
+    if (!gorunur) onYukseklik?.(0);
+  }, [gorunur, onYukseklik]);
 
   if (gizle) return null;
   if (!running && !active && !belirsiz && !teyitsiz && !modulSuruyor) return null;
+  const menuAlti = genislik !== undefined;
 
   const onPress = async () => {
     // Çift-tık koruması YOK (bilinçli): panik anındaki ikinci dokunuş yutulmamalı. `busy` yalnız
@@ -120,23 +141,25 @@ export function GlobalEmergencyStop({
         style={[
           styles.wrap,
           compact && styles.wrapCompact,
+          menuAlti && styles.wrapMenuAlti,
           Platform.OS === "web" && webUstKatman,
           {
             bottom: bottomOffset + insets.bottom + spacing.md,
-            left: Math.max(spacing.md, insets.left),
-            right: Math.max(spacing.md, insets.right),
+            left: sol ?? Math.max(spacing.md, insets.left),
+            ...(menuAlti ? { width: genislik } : { right: Math.max(spacing.md, insets.right) }),
           },
         ]}
         pointerEvents="box-none"
+        onLayout={onYukseklik ? (e) => onYukseklik(Math.ceil(e.nativeEvent.layout.height)) : undefined}
       >
         <Pressable
           onPress={onPress}
-          style={[styles.btn, compact && styles.btnCompact]}
+          style={[styles.btn, compact && styles.btnCompact, menuAlti && styles.btnMenuAlti]}
           accessibilityRole="button"
           accessibilityLabel={kritikMetin("guvenlik.acilDurdur.erisimEtiketi")}
           accessibilityHint={kritikMetin("guvenlik.acilDurdur.erisimIpucu")}
         >
-          <Text style={styles.text} numberOfLines={1} adjustsFontSizeToFit>
+          <Text style={styles.text} numberOfLines={menuAlti ? 2 : 1} adjustsFontSizeToFit>
             {busy
               ? kritikMetin("guvenlik.acilDurdur.durduruluyor")
               : teyitsiz
@@ -182,5 +205,8 @@ const styles = StyleSheet.create({
   },
   // Kısa ekranda dar ama TAM metinli (adjustsFontSizeToFit sığdırır); asla gizlenmez.
   btnCompact: { maxWidth: rs(260), paddingHorizontal: spacing.md },
+  // SHP-12 a: menü sütununda düğme sütunu DOLDURUR (aynı yükseklik + renk); dar sütunda yatay iç boşluk küçülür, metin iki satıra iner.
+  wrapMenuAlti: { alignItems: "stretch" },
+  btnMenuAlti: { maxWidth: "100%", paddingHorizontal: spacing.md },
   text: { color: "#fff", fontWeight: "800", fontSize: rf(15), letterSpacing: 0.4 },
 });
