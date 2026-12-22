@@ -38,11 +38,12 @@ jest.mock("@/components/ui/GlobalEmergencyStop", () => ({
 }));
 
 let mockKabuk: "bottom" | "rail" | "sidebar" = "sidebar";
+let mockYukseklik = 800;
 jest.mock("@/hooks/useResponsive", () => ({
   useResponsive: () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const m = require("@/hooks/__tests__/responsiveMock");
-    return mockKabuk === "sidebar" ? m.sahteMasaustu() : mockKabuk === "rail" ? m.sahteRay() : m.sahteTelefon();
+    return mockKabuk === "sidebar" ? m.sahteMasaustu({ height: mockYukseklik }) : mockKabuk === "rail" ? m.sahteRay() : m.sahteTelefon();
   },
 }));
 jest.mock("@/context/LiveDataContext", () => ({
@@ -62,7 +63,7 @@ import React from "react";
 import { StyleSheet, Text } from "react-native";
 import { act, render, within } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
-import { spacing } from "@/theme/tokens";
+import { rf, rs, spacing, touch } from "@/theme/tokens";
 
 const setup = () =>
   render(
@@ -75,6 +76,7 @@ const son = () => mockGes[mockGes.length - 1];
 beforeEach(() => {
   mockGes.length = 0;
   mockKabuk = "sidebar";
+  mockYukseklik = 800;
   mockInsets = { top: 0, bottom: 0, left: 0, right: 0 };
 });
 
@@ -119,5 +121,30 @@ describe("telefon (alt menü): eski yüzen yerleşim", () => {
     setup();
     expect(son().sol).toBeUndefined();
     expect(son().genislik).toBeUndefined();
+  });
+});
+
+describe("SHP-14 l — dizüstü 1366 × 768: menü + çubuk BİRLİKTE sığar (kaydırmadan 'Çıkış Yap' görünür)", () => {
+  /** Kenar çubuğunun dikey bütçesi: iç boşluk + marka + 11 öğe (10 rota + Çıkış) + aralıklar + çubuk yeri (iki satırlık çubuk). */
+  function butce(u: ReturnType<typeof setup>) {
+    const kenar = StyleSheet.flatten(u.getByTestId("kabuk-kenar-cubugu").props.style) as Record<string, number>;
+    const liste = StyleSheet.flatten(u.getByTestId("kabuk-menu-listesi").props.contentContainerStyle) as Record<string, number>;
+    const pv = kenar.paddingVertical ?? kenar.padding;
+    const cubuk = Math.max(touch.min, rs(52)) + rf(15) * 1.4;
+    return 2 * pv + rs(40) + 2 * kenar.gap + 11 * touch.min + spacing.sm + 10 * liste.gap + cubuk;
+  }
+
+  it("KRİTİK: 768 yükseklikte kenar çubuğu bütçesi ≤ 768 (sıkı aralık)", () => {
+    mockYukseklik = 768;
+    const u = setup();
+    act(() => son().onYukseklik?.(64));
+    expect(butce(u)).toBeLessThanOrEqual(768);
+  });
+
+  it("KARŞIT: yüksek ekranda (≥ 900) ferah aralık AYNEN", () => {
+    mockYukseklik = 1080;
+    const u = setup();
+    const kenar = StyleSheet.flatten(u.getByTestId("kabuk-kenar-cubugu").props.style) as Record<string, number>;
+    expect(kenar.gap).toBe(spacing.xl);
   });
 });

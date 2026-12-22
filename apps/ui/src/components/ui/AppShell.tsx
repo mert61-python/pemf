@@ -184,6 +184,9 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   // SHP-12 a + SHP-14 l (Y551): tam kenar çubuğunda ACİL DURDUR çubuğu sol menünün ALTINDA; GES'in bildirdiği yükseklik kadar yer menü
   // listesinin altında ayrılır (dizüstü 768'de "Çıkış Yap" örtülmez — liste kaydırılır). Çubuk görünmezken yer 0.
   const menuAltiCubuk = shellKind === "sidebar";
+  // SHP-14 l: kısa masaüstünde (dizüstü 1366 × 768) menü + çubuk BİRLİKTE sığsın — kenar çubuğu iç boşluğu ve öğe aralığı sıkılaşır
+  // (dokunma hedefleri touch.min AYNEN). Yüksek ekranda ferah düzen aynen.
+  const sikMenu = menuAltiCubuk && responsive.height < 900;
   const [acilDurdurYeri, setAcilDurdurYeri] = useState(0);
   // [S4] Klavye açıkken alt bar gizlenir ve ACİL DURDUR klavyenin ÜSTÜNE taşınır (gizlenmez).
   const klavye = useKeyboard();
@@ -397,7 +400,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
     <View style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}>
       <AuroraBackground intensity={0.4} />
       {desktop ? (
-        <View style={[styles.sidebar, rail && styles.sidebarRail, { width: responsive.sidebarWidth }]} testID="kabuk-kenar-cubugu">
+        <View style={[styles.sidebar, rail && styles.sidebarRail, sikMenu && styles.sidebarSik, { width: responsive.sidebarWidth }]} testID="kabuk-kenar-cubugu">
           <View style={[styles.brand, rail && styles.brandRail]}>
             {/* Marka ikonu = UYGULAMA İKONU. Önceden jenerik bir `Gauge` (gösterge) ikonu
                 gradyan kutu içinde duruyordu; giriş ekranı, masaüstü kısayolu, APK ve tarayıcı
@@ -409,7 +412,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               </View>
             )}
           </View>
-          <ScrollView style={styles.navScroll} contentContainerStyle={styles.navList} showsVerticalScrollIndicator={false}>
+          <ScrollView style={styles.navScroll} contentContainerStyle={[styles.navList, sikMenu && styles.navListSik]} showsVerticalScrollIndicator={false} testID="kabuk-menu-listesi">
             {navItems.map((item) => (
               <NavButton
                 key={item.key}
@@ -826,6 +829,8 @@ const styles = StyleSheet.create({
     // Eski `rs(248)` PC'de 322 px'e çıkıp içeriği daraltıyordu (ekranA-3 / ekranC-1 kökeni).
   },
   // UX-108: ray iç boşluğu daraldı (72 px şeritte ada 64 px kalır); öğe şeridin genişliğini doldurur, ad simgenin altında.
+  sidebarSik: { paddingVertical: spacing.md, gap: spacing.md },
+  navListSik: { gap: spacing.xs },
   sidebarRail: { paddingHorizontal: spacing.xs, alignItems: "center", gap: spacing.md },
   railItem: {
     alignItems: "center",
