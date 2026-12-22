@@ -6,7 +6,8 @@
  *  - Bağlantı yokken şerit eşleştirme rehberini açar; rehber kapatılınca kapanır.
  *  - İçerik genişliği ölçülür ve iki yan iç boşluk düşülerek ekranlara taşınır (ilk ölçümden önce `null`).
  *  - Ev Sahibi tek-kullanıcı operatör penceresindeki "E-posta hesapları" hesap menüsünü açar.
- * SAHTE: canlı veri, servisler, kabuk süsleri (KP-3 ile aynı); operatör bağlamı yalnız son testte (sağlayıcı değeri girdi).
+ *  - INC-A-24: BAŞLIKTAKİ hekim çipinin (aktif operatör / çok kullanıcılı / kimlik DB arızası — Y103) penceresindeki "E-posta hesapları" da açar.
+ * SAHTE: canlı veri, servisler, kabuk süsleri (KP-3 ile aynı); operatör bağlamı yalnız son testlerde (sağlayıcı değeri girdi).
  */
 jest.mock("@/services/apiClient", () => ({
   platformAlert: jest.fn(),
@@ -61,7 +62,7 @@ jest.mock("@/context/OperatorContext", () => ({
 
 import React from "react";
 import { Modal, ScrollView, Text } from "react-native";
-import { act, fireEvent, render, type RenderResult } from "@testing-library/react-native";
+import { act, fireEvent, render, within, type RenderResult } from "@testing-library/react-native";
 import i18n from "i18next";
 import { AppShell } from "@/components/ui/AppShell";
 import { useShellLayout } from "@/context/ShellLayoutContext";
@@ -211,4 +212,23 @@ it("KRİTİK: Ev Sahibi tek-kullanıcı operatör penceresindeki 'E-posta hesapl
   const pencereBaglantisi = u.getAllByLabelText(T("kabuk.profil.epostaHesaplari")).find((e) => e.props.testID !== "profil-menu-hesaplar");
   await act(async () => { fireEvent.press(pencereBaglantisi!); });
   expect(u.getByTestId("hesap-menusu-aciklama")).toBeTruthy();
+});
+
+// INC-A-24 (Bİ-3c 22-12, jest işlev kapsamı %99,96): SHP-13 a'dan sonra hekim çipi başlıkta YALNIZ aktif operatör / çok kullanıcılı / kimlik DB
+// arızasında kalır (Y103); o çipin `onBaskaHesap` geri çağrısını (AppShell `hekimCipi`) hiçbir test tetiklemiyordu — yukarıdaki test profil menüsü yolunu sınar.
+it.each([
+  ["çok kullanıcılı (operatör seçilmemiş)", { active: null, multiUser: true, kimlikDbOkunamiyor: false }],
+  ["aktif operatör", { active: { email: "ayse@x.com", display_name: "Dr. Ayşe" }, multiUser: true, kimlikDbOkunamiyor: false }],
+  ["kimlik DB okunamıyor", { active: null, multiUser: false, kimlikDbOkunamiyor: true }],
+])("KRİTİK (INC-A-24): %s → BAŞLIKTAKİ hekim çipinin penceresindeki 'E-posta hesapları' hesap menüsünü açar (profil menüsü açılmadan)", async (_ad, op) => {
+  mockOperator = { operators: [], lock: jest.fn(), refresh: jest.fn(async () => undefined), operatorEmail: "", ...op };
+  const { u } = await kur();
+  expect(u.queryByTestId("hesap-menusu-aciklama")).toBeNull();
+  await act(async () => { fireEvent.press(within(u.getByTestId("kabuk-baslik")).getByTestId("operator-cipi")); });
+  expect(u.queryByTestId("profil-menu-kart")).toBeNull(); // yol profil menüsünden GEÇMİYOR (o satırın kendi bağlantısı yok)
+  // Bağlantı ve pencere assert ile aranır (getBy… istisnası "kırmızı" sayılmaz — mutant yalnız assert'le öldürülür).
+  const baglanti = u.queryByLabelText(T("kabuk.profil.epostaHesaplari"));
+  expect(baglanti).not.toBeNull();
+  await act(async () => { fireEvent.press(baglanti!); });
+  expect(u.queryByTestId("hesap-menusu-aciklama")).not.toBeNull();
 });
