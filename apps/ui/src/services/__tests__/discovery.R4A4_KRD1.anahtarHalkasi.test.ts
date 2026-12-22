@@ -52,7 +52,7 @@ import {
 } from "@/services/config";
 import { eslesmeGerekliMi, eslesmeTamam } from "@/services/eslesmeDurumu";
 
-type Kayit = { url: string; init: { method?: string; headers?: Record<string, string> } };
+type Kayit = { url: string; init: { method?: string; headers?: Record<string, string>; signal?: AbortSignal } };
 let istekler: Kayit[] = [];
 let tablo: Record<string, unknown> = {};
 const PEMF = (deviceId: string) => [200, { service: "PEMF-Vet", deviceId }];
@@ -210,6 +210,30 @@ describe("KRD-1 — eski tek yuvadaki anahtar ilk doğrulanmış bağlantıda ha
     await discoverBackend("tam");
     expect(bilgiIstekleri(A)).toHaveLength(0);
     expect(await halka()).toEqual({ "cihaz-B": "anahtar-B" });
+  });
+
+  it("KARŞIT: sınama ASILI kalırsa sağlık süresinde (2,5 sn) iptal edilir → yazılmaz, keşif bağlı kalır", async () => {
+    jest.useFakeTimers();
+    try {
+      await setStoredApiToken("eski-A");
+      await AsyncStorage.setItem("@pemf_server_address", A);
+      tablo[`${A}/api/health`] = PEMF("cihaz-A");
+      let iptal = false;
+      tablo[`${A}/api/system/info`] = (k: Kayit) =>
+        new Promise((_coz, red) =>
+          k.init.signal?.addEventListener("abort", () => {
+            iptal = true;
+            red(new Error("AbortError"));
+          }),
+        );
+      const tur = discoverBackend("tam");
+      for (let i = 0; i < 4 && !iptal; i++) await jest.advanceTimersByTimeAsync(2600);
+      expect(await tur).toEqual({ address: A, source: "saved" });
+      expect(iptal).toBe(true); // aparat: zaman aşımı GERÇEKTEN iptal etti
+      expect(await halka()).toEqual({});
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it("KARŞIT: sınama ağ hatası → yazılmaz, keşif yine bağlanır; anahtar yoksa hiç sınanmaz", async () => {
