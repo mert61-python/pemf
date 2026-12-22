@@ -80,6 +80,7 @@ export function EFieldBar() {
   const fmt = (v: number | null) =>
     v === null ? "—" : v >= 1 ? ondalikMetni(v, 3) : v >= 0.001 || v === 0 ? ondalikMetni(v, 4) : ondalikMetni(v, { anlamli: 3 });
   const bMetni = Number.isFinite(e.achievedB_T) ? ondalikMetni((e.achievedB_T as number) * 1000, 2) : "—";
+  const dutyMetni = Number.isFinite(e.dutySum) ? ondalikMetni(e.dutySum, 2) : "—";
   // Y306 (tezgâh 4c): "Tüm petri"de hedef satırı TÜM kuyuların ortalaması ("Hedef kuyu" değil) ve çevre kuyu yoktur.
   const tumPetri = e.ortam === "kuyu" && e.kip === "TUM_PETRI";
 
@@ -125,9 +126,10 @@ export function EFieldBar() {
             : t("ai.efield.oranOdakYok", { oran: ondalikMetni(oranYuvarla(cancer / healthy), 2) })}
         </Text>
       ) : null}
-      {/* UX-038: Σduty (iç model girdisi) GİZLİ — özet yalnız bobin sayısı + B. */}
+      {/* Özet KRİTİK metin (`kontrol.efield.ozet`, i18n/kritik-anahtarlar.json — değeri yalnız D değiştirir): UX-038'in "Σduty gizli"
+          kolu ayrı anahtarla YAPILMAZ (kritik metni listeden kaçırırdı) → KRİTİK-ADAY (Σduty'siz değer) raporda; D değiştirene dek AYNEN. */}
       <Text style={styles.foot}>
-        {t("ai.efield.ozet", { count: e.activeCoils, b: bMetni })}
+        {t("kontrol.efield.ozet", { count: e.activeCoils, b: bMetni, duty: dutyMetni })}
       </Text>
       {e.activeCoils === 0 && (
         <Text style={styles.foot}>{t("kontrol.efield.bobinlerDurdu")}</Text>

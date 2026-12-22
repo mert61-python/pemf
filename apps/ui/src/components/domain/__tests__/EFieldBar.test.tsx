@@ -84,10 +84,11 @@ describe("EFieldBar", () => {
     expect(getByText("Bobinler durdu — alan üretilmiyor.")).toBeTruthy();
   });
 
-  it("canlı model girdilerini gösterir (B; UX-038: Σduty gizli)", () => {
+  it("canlı model girdilerini şeffaf gösterir (B ve Σduty)", () => {
     mockLive.snapshot = { eField: efield() };
     const { getByText } = render(<EFieldBar />);
-    expect(getByText("5 bobin · B=2,50 mT")).toBeTruthy(); // UX-038: Σduty gizli
+    // özet KRİTİK `kontrol.efield.ozet` — UX-038'in Σduty gizleme kolu KRİTİK-ADAY (D değiştirene dek AYNEN)
+    expect(getByText("5 bobin · B=2,50 mT · Σduty=1,50")).toBeTruthy();
   });
 
   it("bozuk sayıda ÇÖKMEZ (NaN/undefined → '—')", () => {

@@ -238,9 +238,7 @@
   },
   "efield": {
     "oranOdak": "Target / surroundings = {{oran}} (concentrated on the target)",
-    "oranOdakYok": "Target / surroundings = {{oran}} (no focus)",
-    "ozet_one": "{{count}} coil · B={{b}} mT",
-    "ozet_other": "{{count}} coils · B={{b}} mT"
+    "oranOdakYok": "Target / surroundings = {{oran}} (no focus)"
   },
   "etiket": {
     "E_avg": "Average EM field",

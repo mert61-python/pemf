@@ -238,9 +238,7 @@
   },
   "efield": {
     "oranOdak": "Hedef / çevre = {{oran}} (hedefte yoğun)",
-    "oranOdakYok": "Hedef / çevre = {{oran}} (odak yok)",
-    "ozet_one": "{{count}} bobin · B={{b}} mT",
-    "ozet_other": "{{count}} bobin · B={{b}} mT"
+    "oranOdakYok": "Hedef / çevre = {{oran}} (odak yok)"
   },
   "etiket": {
     "E_avg": "Ortalama EM alanı",
