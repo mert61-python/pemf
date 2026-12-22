@@ -52,11 +52,15 @@ describe("SHP-12 a — masaüstü: çubuk sol menünün ALTINDA", () => {
     expect(stil.right).toBeUndefined();
   });
 
-  it("KRİTİK (Y222): menü altında metin KESİLMEZ — iki satıra izin, düğme sütunu doldurur", () => {
+  it("KRİTİK (Y222): menü altında metin KESİLMEZ — satır sınırı yok (sarar), düğme sütunu doldurur", () => {
     mockSnapshot = CALISIYOR;
     const u = render(<GlobalEmergencyStop sol={12} genislik={216} />);
     const metin = u.getByText(/ACİL DURDUR/);
-    expect(metin.props.numberOfLines).toBe(2);
+    // INC-A-7 (A-G5K-7 / A-G5K-8 / A-PLT-9 · Y222): web'de `adjustsFontSizeToFit` UYGULANMAZ → 2 satır kilidi 200 px menüde (pencere 900–1023)
+    // İngilizce niteleyiciyi ("(no connection)") "…" ile kesiyordu. Menü altında satır SINIRI YOK (sarar; kabuk yeri ölçülen yüksekliğe göre ayırır),
+    // küçültme de yok (yalnız yerelde çalışırdı — iki yüzey farklı davranmasın).
+    expect(metin.props.numberOfLines).toBeUndefined();
+    expect(metin.props.adjustsFontSizeToFit).toBeFalsy();
     const dugmeStil = StyleSheet.flatten(u.getByLabelText("Acil durdur").props.style) as Record<string, unknown>;
     expect(dugmeStil.maxWidth).toBe("100%");
   });

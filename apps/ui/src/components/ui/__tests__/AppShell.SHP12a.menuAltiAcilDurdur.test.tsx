@@ -148,3 +148,20 @@ describe("SHP-14 l — dizüstü 1366 × 768: menü + çubuk BİRLİKTE sığar 
     expect(kenar.gap).toBe(spacing.xl);
   });
 });
+
+// INC-A-7 (erken inceleme A-G5K-7 test + A-PLT-8, DÜŞÜK · SHP-12 a / SHP-14 l): çubuk `bottom = güvenli alan + boşluk`ta durur ama menü listesinin
+// altında ayrılan yer YALNIZ çubuk yüksekliğiydi → alt güvenli alanı olan yerel tablette (3 tuşlu gezinme ≈ 48 px) çubuk listenin son öğesine
+// ("Çıkış Yap") biniyordu. Yer = çubuk yüksekliği + alt güvenli alan.
+describe("INC-A-7 — menü altında ayrılan yer alt güvenli alanı da sayar", () => {
+  it("KRİTİK: güvenli alan 48 → yer = 64 + 48; güvenli alan 0 → 64 (web / masaüstü AYNEN)", () => {
+    mockInsets = { top: 0, bottom: 48, left: 0, right: 0 };
+    const u = setup();
+    act(() => son().onYukseklik?.(64));
+    expect((StyleSheet.flatten(u.getByTestId("kabuk-acil-durdur-yeri").props.style) as { height: number }).height).toBe(64 + 48);
+    u.unmount();
+    mockInsets = { top: 0, bottom: 0, left: 0, right: 0 };
+    const w = setup();
+    act(() => son().onYukseklik?.(64));
+    expect((StyleSheet.flatten(w.getByTestId("kabuk-acil-durdur-yeri").props.style) as { height: number }).height).toBe(64);
+  });
+});

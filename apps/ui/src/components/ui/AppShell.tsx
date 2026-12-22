@@ -454,7 +454,8 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               testID="menu-cikis"
             />
           </ScrollView>
-          {menuAltiCubuk && acilDurdurYeri > 0 ? <View style={{ height: acilDurdurYeri }} testID="kabuk-acil-durdur-yeri" /> : null}
+          {/* INC-A-7: çubuk `bottom = güvenli alan + boşluk`ta durur → yer = yükseklik + alt güvenli alan (yerel tablette "Çıkış Yap"a binmez). */}
+          {menuAltiCubuk && acilDurdurYeri > 0 ? <View style={{ height: acilDurdurYeri + insets.bottom }} testID="kabuk-acil-durdur-yeri" /> : null}
         </View>
       ) : null}
 
