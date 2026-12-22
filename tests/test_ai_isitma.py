@@ -134,16 +134,34 @@ def test_KRITIK_MODELIN_KENDI_on_islemesini_cagirir(bs):
     # değiştirildi ama `from ... import audio_to_mel_image` satırı kaldığı için dize eşleşmesi
     # testi GEÇTİ. İddia ÇAĞRININ KENDİSİNE bağlanmalı (aynı tuzağa `test_ai_zaman_asimi` ve
     # `test_hotspot_autostart` SSID testinde de düşülmüştü).
+    #
+    # INC-D-35 (R243 D:G2a2, Y616): SHP-15 (D:G2a) çağrıyı A9 kilit sarmalayıcısına aldı —
+    # `_a9_kilidinde(_ses.audio_to_mel_image, yol, logger=…)`. Bu da modelin KENDİ ön-işlemesinin
+    # ÇAĞRISIDIR, ama YALNIZ şu ikisi birlikte doğruysa: (1) sarmalayıcının İLK konumsal argümanı
+    # `audio_to_mel_image`'ın kendisi (başka işlev / kopya / ikinci argüman SAYILMAZ); (2) sarmalayıcı
+    # ilk parametresini her dönüş yolunda gerçekten ÇAĞIRIR (çağırmayan sarmalayıcı = çağrı yok).
+    def _ad(dugum):
+        return dugum.id if isinstance(dugum, ast.Name) else getattr(dugum, "attr", "")
+
     agac = ast.parse(src)
-    cagrilar = {
-        n.func.id if isinstance(n.func, ast.Name) else getattr(n.func, "attr", "")
-        for n in ast.walk(agac)
-        if isinstance(n, ast.Call)
-    }
-    assert "audio_to_mel_image" in cagrilar, (
+    cagri_dugumleri = [n for n in ast.walk(agac) if isinstance(n, ast.Call)]
+    cagrilar = {_ad(n.func) for n in cagri_dugumleri}
+    dogrudan = "audio_to_mel_image" in cagrilar
+    kilit_sarmalayicisinda = any(
+        _ad(n.func) == "_a9_kilidinde" and n.args and _ad(n.args[0]) == "audio_to_mel_image" for n in cagri_dugumleri
+    )
+    assert dogrudan or kilit_sarmalayicisinda, (
         "isitma modelin KENDI on-islemesini CAGIRMIYOR (yalniz import etmis olabilir) — "
         f"isitilan yol cikarim yoluyla ayrisir; bulunan cagrilar: {sorted(cagrilar)}"
     )
+    if kilit_sarmalayicisinda:
+        sarmalayici = ast.parse(textwrap.dedent(inspect.getsource(bs._a9_kilidinde))).body[0]
+        islev_param = sarmalayici.args.args[0].arg
+        donusler = [n for n in ast.walk(sarmalayici) if isinstance(n, ast.Return)]
+        assert donusler and all(isinstance(r.value, ast.Call) and _ad(r.value.func) == islev_param for r in donusler), (
+            f"_a9_kilidinde ilk parametresini ({islev_param}) her donus yolunda CAGIRMIYOR — "
+            "sarmalayiciya verilen audio_to_mel_image hic kosmayabilir (isitma sessizce bos)"
+        )
     # Uç de aynı fonksiyonu kullanmalı; biri değişip diğeri kalırsa kapı burada kırılır.
     router = (KOK / "ai_hub" / "inference_cat_sound" / "inference_cat_sound.py").read_text(encoding="utf-8")
     assert "def audio_to_mel_image" in router, (
