@@ -1393,9 +1393,12 @@ class HeadlessCore:
             # DY-1: kesik kurulur (kuyruktaki gecikmiş RUN artık yazılmaz); gönderici bu kesik için olayı zaten yayınladıysa TEKRAR yok.
             bekci = getattr(self, "_canlilik_bekcisi", None)
             if bekci is None or bekci.kart_watchdog(getattr(self, "_hw_son_kuyruk_sira", 0)):
+                veri = {"message": decoded}
+                if bekci is not None:
+                    veri["surus_bitti_mono"] = bekci.surus_bitti_mono  # DY-3: kayıt süresi kartın sürdüğü ana dek
                 self._publish_event(
                     "hardware.stm.watchdog_timeout",
-                    {"message": decoded},
+                    veri,
                     priority=EventPriority.CRITICAL,
                 )
             self._tum_bobinleri_sifirla_yayinla()
@@ -1448,7 +1451,7 @@ class HeadlessCore:
         if bekci.olay_yayinlanacak_mi():
             self._publish_event(
                 "hardware.stm.watchdog_timeout",
-                {"kaynak": "uygulama_canlilik", "bosluk_ms": bosluk_ms},
+                {"kaynak": "uygulama_canlilik", "bosluk_ms": bosluk_ms, "surus_bitti_mono": bekci.surus_bitti_mono},
                 priority=EventPriority.CRITICAL,
             )
             self._tum_bobinleri_sifirla_yayinla()

@@ -226,7 +226,7 @@ def test_kesik_isleme_STOP_yazar_olayi_bir_kez_yayinlar(cb):
     assert o.olay == [
         (
             "hardware.stm.watchdog_timeout",
-            {"kaynak": "uygulama_canlilik", "bosluk_ms": 1400},
+            {"kaynak": "uygulama_canlilik", "bosluk_ms": 1400, "surus_bitti_mono": 101.4},
         )
     ]
     assert o.sifirla == [1]

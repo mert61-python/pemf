@@ -2363,6 +2363,10 @@ def _handle_backend_event(event) -> None:
             "error",
         )
         if _seans_durduruluyor:
+            _kart_bitti = data.get("surus_bitti_mono")
+            if isinstance(_kart_bitti, (int, float)) and not isinstance(_kart_bitti, bool):
+                with _session_lock:  # DY-3: kayıt süresi kartın sürdüğü ana dek (donma / uyku sonrası ölü-adam)
+                    _active_session["kart_surus_bitti_mono"] = float(_kart_bitti)
             try:
                 _emergency_stop_async(reason="stm_watchdog_timeout", mode="STM Watchdog")
             except Exception:
@@ -5544,7 +5548,7 @@ def start_ai_session(
     return _new_session_id
 
 
-def _kayit_suresi_dk(start_mono, started_epoch):
+def _kayit_suresi_dk(start_mono, started_epoch, bitis_mono=None):
     """Seans KAYIT süresini (dakika) hesapla — MONOTONIC öncelikli, wall-clock geri-çekilmeli.
 
     ⚠️ DST/SAAT-DEĞİŞİMİ (denetim 2026-08-30): kayıt süresi `time.time()` farkından hesaplanıyordu.
@@ -5552,10 +5556,13 @@ def _kayit_suresi_dk(start_mono, started_epoch):
     negatifi engelliyordu ama değeri yanlış). Gerçek tedavi zaten monotonic watchdog'la
     güvencedeydi (bkz. start_mono, hardware_controller deadline) — bu yalnız KAYDI düzeltir.
     `start_mono` varsa ondan (saat-değişiminden bağımsız); yoksa eski wall-clock yolu (geriye
-    uyumlu: recovery gibi monotonic snapshot'ı olmayan yollar). Negatif clamp korunur."""
+    uyumlu: recovery gibi monotonic snapshot'ı olmayan yollar). Negatif clamp korunur.
+
+    DY-3: `bitis_mono` (kartın sürüşünün bittiği an, `_kart_surus_bitisi`) verilirse süre ona dek — donma / uyku sonrası kart ölü-adamla
+    durduğunda kayıt duvar saatini değil kartın sürdüğü süreyi yazar."""
     if start_mono is not None:
         try:
-            return max(0, int((time.monotonic() - float(start_mono)) / 60))
+            return max(0, int((_kart_surus_bitisi(bitis_mono, start_mono) - float(start_mono)) / 60))
         except (TypeError, ValueError):
             pass
     if started_epoch:
@@ -5618,7 +5625,20 @@ def _acil_durdurma_nedeni(sebep: str):
     return ACIL_DURDURMA_NEDENLERI.get(kaynak) if onek == "acil-durdurma" else None
 
 
-def _finalize_session_db(db_session_id, started_epoch, coil_ids=None, reason: str = "auto", start_mono=None) -> int:
+def _kart_surus_bitisi(bitis_mono, start_mono=None) -> float:
+    """DY-3: kayıt kapanışının monotonik bitiş anı — kartın sürüşünün bittiği an (verildiyse) ya da şimdi; [seans başı, şimdi]
+    aralığına kırpılır (gelecek / başlangıçtan önceki an kaydı bozmaz)."""
+    simdi = time.monotonic()
+    try:
+        an = min(simdi, float(bitis_mono)) if bitis_mono is not None else simdi
+        return max(an, float(start_mono)) if start_mono is not None else an
+    except (TypeError, ValueError):
+        return simdi
+
+
+def _finalize_session_db(
+    db_session_id, started_epoch, coil_ids=None, reason: str = "auto", start_mono=None, bitis_mono=None
+) -> int:
     """Seansi DB'de KAPAT: kismi dakika-ortalamasi + sensor buffer flush + end_session/ended_epoch.
 
     DENETIM P2: /api/session/stop DISINDAKI bitis yollari DB'ye HIC dokunmuyordu:
@@ -5633,9 +5653,10 @@ def _finalize_session_db(db_session_id, started_epoch, coil_ids=None, reason: st
     if not db_session_id:
         return 0
     # Acik coil-run'lari kapat (watchdog yolunda _stop_session_coils zaten yapar; e-stop yapmaz).
+    # DY-3: kart donma / uykuda ölü-adamla durduysa koşular da o anda biter (`bitis_mono`).
     for _cid in coil_ids or []:
         try:
-            _finish_coil_run(_cid)
+            _finish_coil_run(_cid, bitis_mono=bitis_mono)
         except Exception:
             logging.getLogger(__name__).debug("finalize: _finish_coil_run(%s) hatasi", _cid, exc_info=True)
     flushed = 0
@@ -5662,8 +5683,10 @@ def _finalize_session_db(db_session_id, started_epoch, coil_ids=None, reason: st
                         _sensor_sample_buffer[:0] = pending
                     logging.warning("finalize: %d sensor ornegi yazilamadi → buffer'a geri konuldu.", len(pending))
             try:
-                _now = time.time()
-                dur_min = _kayit_suresi_dk(start_mono, started_epoch)
+                _now = time.time() - (
+                    time.monotonic() - _kart_surus_bitisi(bitis_mono, start_mono)
+                )  # DY-3: kart durduğu an
+                dur_min = _kayit_suresi_dk(start_mono, started_epoch, bitis_mono)
                 # ⚠️ SEBEP ARTIK KAYDA DA GECER (kampanya bulgusu S09). `reason` buraya zaten
                 # tasiniyordu ama YALNIZ loglaniyordu → acil durdurma ile biten seans gecmiste
                 # normal bitenden ayirt EDILEMIYORDU ("bu hastada e-stop yasandi mi?" cevapsiz).
@@ -8031,6 +8054,7 @@ def _emergency_stop_all(reason: str = "manual", mode: str = "Acil Durdurma", kal
         _db_sid = _active_session.get("db_session_id")
         _started_ep = _active_session.get("started_epoch")
         _start_mono_es = _active_session.get("start_mono")  # kayıt süresi DST-güvenli
+        _kart_bitti_es = _active_session.pop("kart_surus_bitti_mono", None)  # DY-3 (watchdog olayı yazar)
         _active_session["is_active"] = False
     # Y227: durdurma ANINDA bir şey çalışıyor muydu (teyit iletisine) — STOP'tan ÖNCE okunur, hiçbir şey BEKLEMEZ (Ö.4-Y8).
     _calisiyordu = _durdurma_aninda_calisiyor_mu(_was_active)
@@ -8163,7 +8187,12 @@ def _emergency_stop_all(reason: str = "manual", mode: str = "Acil Durdurma", kal
             except Exception:
                 logging.getLogger(__name__).warning("estop: session_event yazilamadi", exc_info=True)
             _finalize_session_db(
-                _db_sid, _started_ep, coil_ids=coil_ids, reason=f"acil-durdurma:{reason}", start_mono=_start_mono_es
+                _db_sid,
+                _started_ep,
+                coil_ids=coil_ids,
+                reason=f"acil-durdurma:{reason}",
+                start_mono=_start_mono_es,
+                bitis_mono=_kart_bitti_es,
             )
         # ⚠️ D1.68 (B-1.6): finalize kapsamı STOP kapsamıyla EŞLEŞİR — `stop_all_coils` TÜM bobinleri durdurdu; seansın bobin
         # listesi dışındaki (seans sırasında tekil başlatılmış) bobinlerin AÇIK koşuları da kapanır. Eskiden yalnız seansın

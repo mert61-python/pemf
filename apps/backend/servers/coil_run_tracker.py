@@ -128,7 +128,7 @@ def _begin_coil_run_govde(coil_id, freq, duty, phase, intensity, hw_type, _basla
         logging.getLogger(__name__).debug("_begin_coil_run hatasi (coil=%s)", coil_id, exc_info=True)
 
 
-def _finish_coil_run(coil_id, only_run_id=None):
+def _finish_coil_run(coil_id, only_run_id=None, bitis_mono=None):
     """Acik bobin calismasini kapat: end_coil_run + run-ozetini (add_sensor_run_summary) yaz.
     Run-map ve istatistik akumulatorundan siler. Best-effort (hata seansi durdurmaz).
 
@@ -138,14 +138,20 @@ def _finish_coil_run(coil_id, only_run_id=None):
     kosulsuz kapat (stop / begin-ici eski-run kapatma / seans finalize — mevcut davranis).
 
     ⚠️ C2-4.1: `_begin_coil_run` ile aynı — döngüde FIFO işçide (başlatmadan SONRA koşar: sıra korunur), bitiş damgası ÇAĞRI
-    ANINDA alınır."""
+    ANINDA alınır.
+
+    DY-3: `bitis_mono` (time.monotonic) verilirse bitiş o an — kartın sürüşünün bittiği an (donma / uyku sonrası ölü-adam); geleceği
+    gösteremez (şimdiye kırpılır)."""
     from utils import dongu_disi_yazim
 
+    _simdi = (time.time(), time.monotonic())
+    if bitis_mono is not None and bitis_mono < _simdi[1]:
+        _simdi = (_simdi[0] - (_simdi[1] - bitis_mono), bitis_mono)
     return dongu_disi_yazim.calistir(
         _finish_coil_run_govde,
         coil_id,
         only_run_id,
-        _bitis_an=(time.time(), time.monotonic()),
+        _bitis_an=_simdi,
         ad=f"bobin kosu kaydi bitir (bobin {coil_id})",
     )
 

@@ -26,6 +26,8 @@ import threading
 import time
 
 ESIK_S = 1.2
+#: Firmware ölü-adam süresi (main.c `last_communication_ms > 1500`; `HardwareController._FIRMWARE_DEADMAN_MS` ile eşlik testi).
+OLU_ADAM_S = 1.5
 UYARI_S = 1.0
 OZET_ARALIGI_S = 60.0
 _OZET_AZAMI = 2000
@@ -69,6 +71,7 @@ class CanlilikBekcisi:
         self._kesik_sira = 0
         self._olay_yayinlandi = False
         self._son_bosluk_s = 0.0
+        self._surus_bitti: float | None = None
         self._araliklar: list[float] = []
         self._son_ozet = _saat()
 
@@ -89,6 +92,8 @@ class CanlilikBekcisi:
                 self._kesik = True
                 self._kesik_sira = int(sira or 0)
                 self._son_bosluk_s = simdi - self._son_yazim
+                # DY-3: kart en geç son RUN + ölü-adam süresinde durdu (boşluk daha kısaysa ŞİMDİ — STOP şimdi yazılıyor).
+                self._surus_bitti = min(simdi, self._son_yazim + OLU_ADAM_S)
                 return KES
             return YAZ
 
@@ -105,6 +110,7 @@ class CanlilikBekcisi:
             if not run and self._kesik and int(sira or 0) > self._kesik_sira:
                 self._kesik = False
                 self._olay_yayinlandi = False
+                self._surus_bitti = None
             return aralik
 
     def olay_yayinlanacak_mi(self) -> bool:
@@ -122,6 +128,9 @@ class CanlilikBekcisi:
             if not self._kesik:
                 self._kesik = True
                 self._kesik_sira = int(son_sira or 0)
+                simdi = _saat()
+                # DY-3: kartın ölü-adamı son yazımdan ölü-adam süresi sonra keser (satır donma / uykudan sonra işlenebilir).
+                self._surus_bitti = simdi if self._son_yazim is None else min(simdi, self._son_yazim + OLU_ADAM_S)
             if self._olay_yayinlandi:
                 return False
             self._olay_yayinlandi = True
@@ -131,6 +140,12 @@ class CanlilikBekcisi:
     def kesik(self) -> bool:
         with self._kilit:
             return self._kesik
+
+    @property
+    def surus_bitti_mono(self) -> float | None:
+        """DY-3: bu kesikte kartın bobin sürüşünün bittiği an (time.monotonic); kesik yoksa None."""
+        with self._kilit:
+            return self._surus_bitti
 
     @property
     def son_bosluk_s(self) -> float:
