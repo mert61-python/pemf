@@ -167,8 +167,10 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
    * kutuları sunucudaki değeri gösterir, öteki bölümde silinmiş değer geri gelmez.
    */
   const durumUygula = useCallback((d: Durum | null, yoklama = false) => {
-    setDurum(d);
+    // R4b-1: BAŞARISIZ okuma (null — yoklama / yeniden okuma zaman aşımı, ağ) son iyi durumu SİLMEZ: bölüm kaybolup klavye kapanıyordu.
+    // Sunucu "kalibrasyon yok"u null ile değil `{ var: false }` ile söyler.
     if (!d) return;
+    setDurum(d);
     const kutuya = <T,>(alan: string, v: T | null | undefined): T | null => {
       if (v == null) return null;
       const ilk = !gelenAlanlarRef.current.has(alan);
