@@ -23,6 +23,7 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { AuroraBackground } from "@/components/ui/AuroraBackground";
 import { NotificationCenter } from "@/components/ui/NotificationCenter";
 import { useToast } from "@/components/ui/ToastProvider";
+import { useAltTostBandi } from "@/components/ui/altTostBandi";
 import { UpdateBanner } from "@/components/ui/UpdateBanner";
 import { MobileUpdateBanner } from "@/components/domain/MobileUpdateBanner";
 import { RecoveryCodeBanner } from "@/components/domain/RecoveryCodeBanner";
@@ -168,11 +169,21 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   // bant (alt menü / klavye) `altOrtuRef`. Kaydırma, içerik ve boyut değişiminde `gorunurAlanDegisti` yeniden ölçtürür.
   const kaydirmaRef = useRef<ScrollView>(null);
   const altOrtuRef = useRef(0);
+  // INC-A-1: telefonda altta görünen tostun bandı da alanın altını örter (tost düğmeyi 3–4 sn gizler) → ölçü payı ikisinin büyüğü.
+  const tostBandi = useAltTostBandi();
+  const tostBandiRef = useRef(0);
+  tostBandiRef.current = tostBandi;
   const {
     takili: kendiDurdurmasiVar,
     Saglayici: KendiDurdurmaSaglayici,
     degisti: gorunurAlanDegisti,
-  } = useKendiDurdurmaKaydi(() => ({ alan: kaydirmaRef.current as unknown as Olculebilir, altPay: altOrtuRef.current }));
+  } = useKendiDurdurmaKaydi(() => ({
+    alan: kaydirmaRef.current as unknown as Olculebilir,
+    altPay: Math.max(altOrtuRef.current, tostBandiRef.current),
+  }));
+  useEffect(() => {
+    gorunurAlanDegisti(); // tost çıkınca / kalkınca yeniden ölç
+  }, [tostBandi, gorunurAlanDegisti]);
   // Masaüstü client'ın kurduğu profiller (WelcomeScreen ile AYNI kaynak). null → kısıt yok (mobil).
   const installed = installedModes();
   // [S2/S5] Kabuk türü artık İÇERİK ve YÜKSEKLİK farkında: bottom (telefon) · rail (ikon şeridi:

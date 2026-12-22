@@ -6,6 +6,7 @@ import { CheckCircle, AlertCircle, Info } from "lucide-react-native";
 import { colors, radius, spacing, typography, rs, touch } from "@/theme/tokens";
 import { useResponsive } from "@/hooks/useResponsive";
 import { setToastHandler } from "@/services/toastBridge";
+import { AltTostBandi } from "@/components/ui/altTostBandi";
 
 type ToastType = "success" | "error" | "info";
 
@@ -33,10 +34,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   // menünün ve yüzen ACİL DURDUR yerinin üstünde (çubuğu örtmez). Masaüstü / rayda (alt menü yok) üstte kalır.
   const responsive = useResponsive();
   const altta = responsive.shellKind === "bottom";
-  const kayma = altta ? 20 : -20;
+  // INC-A-1 (G5K-GY-1): altta giriş / çıkış kayması tost ile ACİL DURDUR çubuğu arasındaki boşluğu (spacing.md) AŞMAZ — +20 tostu
+  // çubuğun üst ≈ 8 px'ine bindiriyordu.
+  const kayma = altta ? spacing.md : -20;
   const kaymaRef = useRef(kayma);
   kaymaRef.current = kayma;
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  // INC-A-1: altta tostun ölçülen yüksekliği (bant = alt boşluk + yükseklik; ölçülmeden önce en az dokunma hedefi kadar sayılır).
+  const [tostYukseklik, setTostYukseklik] = useState(0);
   // useRef: Animated.Value'lar her render'da YENİDEN oluşturulmasın (eskiden her render'da
   // new Animated.Value → animasyon stale değerlere bağlanıyor + gereksiz alokasyon).
   const opacity = useRef(new Animated.Value(0)).current;
@@ -92,10 +97,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, [showToast]);
 
   const contextValue = useMemo(() => ({ showToast }), [showToast]);
+  const altBosluk = insets.bottom + (responsive.isShort ? rs(60) : rs(76)) + Math.max(touch.min, rs(52)) + 2 * spacing.md;
+  const bant = toast && altta ? altBosluk + Math.max(tostYukseklik, touch.min) : 0;
 
   return (
     <ToastContext.Provider value={contextValue}>
-      {children}
+      <AltTostBandi.Provider value={bant}>{children}</AltTostBandi.Provider>
       {toast && (
         // pointerEvents="box-none": konteyner tam genişlikte ve absolute konumlu; ayarlanmadığında
         // 3+ saniye boyunca altındaki AppShell başlık kontrollerini (profil çipi, bildirimler,
@@ -103,14 +110,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         // [S5 adım 6] Konum güvenli alandan hesaplanır: rs(40) sabiti çentikli telefonda (inset 47-59)
         // toast'ı çentiğin ALTINA sokuyordu, yatayda ise sol/sağ çentik metni kırpıyordu. Yaylanma
         // hedefi de 20 → 0: eski değer toast'ı her açılışta 20 px aşağı bırakıyordu.
+        // INC-A-1: gövde de `none` — tost bilgi verir, dokunuş ALMAZ; altında kalan ACİL DURDUR (ve her düğme) basılabilir kalır.
         <Animated.View
           pointerEvents="box-none"
+          onLayout={(e) => setTostYukseklik(e.nativeEvent.layout.height)}
           style={[
             styles.toastContainer,
             {
-              ...(altta
-                ? { bottom: insets.bottom + (responsive.isShort ? rs(60) : rs(76)) + Math.max(touch.min, rs(52)) + 2 * spacing.md }
-                : { top: insets.top + spacing.md }),
+              ...(altta ? { bottom: altBosluk } : { top: insets.top + spacing.md }),
               left: Math.max(spacing.md, insets.left),
               right: Math.max(spacing.md, insets.right),
             },
@@ -118,6 +125,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           ]}
         >
           <View
+            pointerEvents="none"
             style={[styles.toast, styles[toast.type]]}
             accessibilityRole="alert"
             accessibilityLiveRegion={toast.type === "error" ? "assertive" : "polite"}

@@ -67,10 +67,10 @@ describe("UX-107 — telefonda tost altta, alt menünün ve ACİL DURDUR yerinin
     expect(konum().bottom).toBe(20 + rs(60) + Math.max(touch.min, rs(52)) + 2 * spacing.md);
   });
 
-  it("KRİTİK: giriş kayması aşağıdan (+20 → 0), üstten değil", () => {
+  it("KRİTİK: giriş kayması aşağıdan (+spacing.md → 0; INC-A-1: ACİL DURDUR çubuğuna binmez), üstten değil", () => {
     const deger = jest.spyOn(Animated.Value.prototype, "setValue");
     konum();
-    expect(deger.mock.calls.map((c) => c[0])).toContain(20);
+    expect(deger.mock.calls.map((c) => c[0])).toContain(spacing.md);
     expect(deger.mock.calls.map((c) => c[0])).not.toContain(-20);
     deger.mockRestore();
   });
