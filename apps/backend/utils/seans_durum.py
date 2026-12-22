@@ -155,10 +155,14 @@ def hedef_etiketi(hedef):
 
 
 #: YS2 a (B1): AI Pro durdurma nedeni kodu (`session_parameters.durdurma_nedeni`) -> katalog ANAHTARI. Arayüz `durdurmaNedeni.*` ile AYNI.
+#: DY-2: ACİL DURDUR kesinti nedenleri (`api_server.ACIL_DURDURMA_NEDENLERI`) — "Acil Durduruldu (kart bağlantısı koptu)".
 DURDURMA_NEDENLERI: dict[str, str] = {
     "plaka_kaydi": "seans.durdurmaNedeni.plaka_kaydi",
     "plaka_dogrulanamadi": "seans.durdurmaNedeni.plaka_dogrulanamadi",
     "hedef_kaybi": "seans.durdurmaNedeni.hedef_kaybi",
+    "operator_acil": "seans.durdurmaNedeni.operator_acil",
+    "kart_koptu": "seans.durdurmaNedeni.kart_koptu",
+    "kart_zaman_asimi": "seans.durdurmaNedeni.kart_zaman_asimi",
 }
 
 

@@ -1013,6 +1013,9 @@
     },
     "durdurmaNedeni": {
       "hedef_kaybi": "hedef kaybı",
+      "kart_koptu": "kart bağlantısı koptu",
+      "kart_zaman_asimi": "kart güvenlik zaman aşımı",
+      "operator_acil": "operatör",
       "plaka_dogrulanamadi": "plaka doğrulanamadı",
       "plaka_kaydi": "plaka kaydı"
     },

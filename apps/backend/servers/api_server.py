@@ -5601,6 +5601,23 @@ def _ai_pro_duzeltmesini_yaz(db, db_session_id, duzeltme) -> None:
         db.set_session_parameter(db_session_id, ai_pro_surus_muhasebesi.KAPANIS_PARAMETRE, duzeltme["kapanis"], "")
 
 
+#: DY-2 (istem 135 DY1 / DY2): ACİL DURDUR'la kapanan seansın KESİNTİ NEDENİ (`session_parameters.durdurma_nedeni`; geçmiş / detay /
+#: PDF / CSV aynı satırdan, `utils/seans_durum.DURDURMA_NEDENLERI`). Eskiden operatörün düğmesi, kart kablosunun çıkması ve kartın
+#: canlılık zaman aşımı (uyku / donma / DY-1 bekçisi dahil) hepsi yalın "Acil Durduruldu"ydu; neden yalnız günlükteydi.
+#: Anahtar `_emergency_stop_all(reason)`; listede olmayan kaynak (ESP alarmı, komut reddi, kapanış) neden YAZMAZ (bugünkü metin).
+ACIL_DURDURMA_NEDENLERI: dict[str, str] = {
+    "manual": "operator_acil",
+    "stm_disconnected": "kart_koptu",
+    "stm_watchdog_timeout": "kart_zaman_asimi",
+}
+
+
+def _acil_durdurma_nedeni(sebep: str):
+    """DY-2: "acil-durdurma:<kaynak>" → neden kodu (bilinmeyen kaynak / başka kapanış → None)."""
+    onek, _, kaynak = str(sebep or "").partition(":")
+    return ACIL_DURDURMA_NEDENLERI.get(kaynak) if onek == "acil-durdurma" else None
+
+
 def _finalize_session_db(db_session_id, started_epoch, coil_ids=None, reason: str = "auto", start_mono=None) -> int:
     """Seansi DB'de KAPAT: kismi dakika-ortalamasi + sensor buffer flush + end_session/ended_epoch.
 
@@ -5692,6 +5709,9 @@ def _finalize_session_db(db_session_id, started_epoch, coil_ids=None, reason: st
                 _duzeltme = _ai_pro_kapanis_duzeltmesi(db_session_id, _durum)
                 if _duzeltme:
                     _durum, dur_min = _duzeltme["durum"], _duzeltme["sure_dk"]
+                _neden_kodu = _acil_durdurma_nedeni(
+                    _sebep
+                )  # DY-2: yalnız "acil-durdurma:<kaynak>" (durum ACİL) kod verir
                 _son = time.monotonic() + KAPANIS_KILIT_SURESI_SN  # D5: kilitte sınırlı yeniden deneme (yukarıdaki not)
                 _satir_kapandi = False
                 # Sınırlı döngü (sonsuz `while True` DEĞİL — daemon döngüsü kapısı `test_dongu_hata_bildirimi_OLDURMEZ`).
@@ -5702,6 +5722,8 @@ def _finalize_session_db(db_session_id, started_epoch, coil_ids=None, reason: st
                             db.end_session(db_session_id, duration_minutes=dur_min, session_status=_durum)
                             db.set_session_meta(db_session_id, ended_epoch=_now)
                             _ai_pro_duzeltmesini_yaz(db, db_session_id, _duzeltme)
+                            if _neden_kodu:  # DY-2
+                                db.set_session_parameter(db_session_id, "durdurma_nedeni", _neden_kodu, "")
                             _satir_kapandi = True
                         # OYZ4 (D5 kalıcı kilit): satırla birlikte seansın HÂLÂ AÇIK bobin çalışma kayıtları da kapanır (açılış
                         # kurtarmasıyla aynı kural) — kilitte bütçesi tükenen çağıran koşu kayıtlarını tek tek yazamadıysa açık kalmaz.

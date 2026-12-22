@@ -1013,6 +1013,9 @@
     },
     "durdurmaNedeni": {
       "hedef_kaybi": "target lost",
+      "kart_koptu": "board connection lost",
+      "kart_zaman_asimi": "board safety timeout",
+      "operator_acil": "operator",
       "plaka_dogrulanamadi": "plate not verified",
       "plaka_kaydi": "plate moved"
     },

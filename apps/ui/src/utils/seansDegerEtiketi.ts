@@ -83,6 +83,10 @@ const DURDURMA_NEDENLERI: Record<string, string> = {
   plaka_kaydi: "seans.durdurmaNedeni.plaka_kaydi",
   plaka_dogrulanamadi: "seans.durdurmaNedeni.plaka_dogrulanamadi",
   hedef_kaybi: "seans.durdurmaNedeni.hedef_kaybi",
+  // DY-2: ACİL DURDUR kesinti nedeni (backend `api_server.ACIL_DURDURMA_NEDENLERI`) — "Acil Durduruldu (kart bağlantısı koptu)".
+  operator_acil: "seans.durdurmaNedeni.operator_acil",
+  kart_koptu: "seans.durdurmaNedeni.kart_koptu",
+  kart_zaman_asimi: "seans.durdurmaNedeni.kart_zaman_asimi",
 };
 
 /** KA KP14 (istem 112): durdurmadan SONRA seansı kim kapattı (backend `session_parameters.kapanis_nedeni`, `utils/seans_durum.KAPANIS_NEDENLERI`
