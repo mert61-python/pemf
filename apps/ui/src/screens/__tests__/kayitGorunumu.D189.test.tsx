@@ -40,6 +40,8 @@ jest.mock("@/hooks/useSessionControl", () => ({
     isActive: false, treatment: null, elapsedSec: 0, remainingSec: 0,
     loading: false, stopping: false, error: null, lastError: () => null,
     startSession: jest.fn(), stopSession: jest.fn(), emergencyStop: jest.fn(),
+    // UX-098 (G5b): Ana Ekran da Kontrol gibi WS'te sonradan beliren seansı BENİMSER — sahte kanca arayüzü tamamlandı (seans kartı bu süitte konu değil).
+    benimse: jest.fn(),
   }),
 }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian" }) }));

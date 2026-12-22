@@ -1,8 +1,9 @@
 // Author: mertaygn, cglrgrkn
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
 import { Clock, HeartPulse, RadioTower, Wifi } from "lucide-react-native";
 import { CoilCard } from "@/components/domain/CoilCard";
+import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
 import { bobinKartiVerisi } from "@/utils/kabinSensoru";
 import { Card } from "@/components/ui/Card";
@@ -29,7 +30,7 @@ import { etkinBicimYereli } from "@/i18n/dil";
 export function DashboardScreen() {
   const { t } = useTranslation();
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir
-  const { snapshot, wsConnected, eslesmemis, sonVeriZamani } = useLiveData();
+  const { snapshot, wsConnected, eslesmemis, sonVeriZamani, telemetryStale } = useLiveData();
   // UX-101: bağlantı yokken eski değerler "gerçek" gibi sunulmaz — soluk + "son bilinen HH:MM"; "Sistem Hazır" yerine "Cihaza bağlı
   // değil". Bağlantı / zaman her çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince gösterge kalkar). Kırmızı bant kabukta KALIR.
   const baglantiYok = !wsConnected;
@@ -41,9 +42,25 @@ export function DashboardScreen() {
   const eslesmemisGoster = eslesmemis === true && !wsConnected;
   const { userMode } = useUserMode();
   const arastirmaProfili = userMode === "researcher"; // ODD K-2: «Hasta Özeti» → araştırmada «Örnek Özeti»
-  const { emergencyStop } = useSessionControl();
+  const {
+    emergencyStop, isActive: seansAktif, treatment, elapsedSec, remainingSec, stopSession, sessionStopping, stopping, loading, benimse,
+  } = useSessionControl();
   // UX-098: kendi düğmesi telefonda sayfanın çok altında (1 034 px) — işaret yalnız düğme görünür alandayken kayan çubuğu gizler.
   const acilDurdurRef = useRef<View>(null);
+  // UX-098 (G5b, Y562 karar 6) + UX-010: seans sürerken Ana Ekran'ın EN ÜSTÜNDE Kontrol'deki seans kartının AYNISI (geçen / kalan, çubuk,
+  // Durdur + ACİL DURDUR) — aynı kanca, aynı sayaç: Ana Ekran "KALAN 30 dk" derken Kontrol 29:13 demez. Davranış aynen, yalnız yer.
+  const kartAcilDurdurRef = useRef<View>(null);
+  // Y212 · S-D67.11 (Kontrol ile AYNI kural): açılıştan SONRA başka istemcide / AI Pro'da başlatılan seans (WS'te YOK → VAR geçişi) benimsenir
+  // — geç gelen veri: kart, seans sonradan gelince de çizilir. Açılıştaki seans kancanın `/session/active` okumasından gelir.
+  const wsSeans = snapshot.activeTreatment?.isActive === true ? snapshot.activeTreatment : null;
+  const wsSeansVardiRef = useRef(wsSeans !== null);
+  useEffect(() => {
+    const gecis = wsSeans !== null && !wsSeansVardiRef.current;
+    wsSeansVardiRef.current = wsSeans !== null;
+    if (gecis && wsSeans && !seansAktif && !loading && !stopping) benimse(wsSeans);
+  }, [wsSeans, seansAktif, loading, stopping, benimse]);
+  // Kart TEK değere bağlı: kanca seansı açarken değerleri de aynı anda kurar (`isActive` ⇒ `treatment`); UX-010 gizlemeleri de buna bakar.
+  const seansKarti = seansAktif && treatment ? treatment : null;
 
   // CRASH-GUARD: `snapshot` bir WS `snapshot` mesajı ya da HTTP fallback ile TÜMÜYLE değiştirilir
   // (merge değil). Gövde `activeTreatment` içermezse `at.isActive` TypeError atıyor, ErrorBoundary
@@ -73,6 +90,40 @@ export function DashboardScreen() {
   keyboardShouldPersistTaps='handled' taşıyor. İç ScrollView'ın yükseklik sınırı
   olmadığı için kendi kaydırmasını hiç üretmiyordu; ama klavye açıkken dokunuşu
   yutup 'Kaydet/Bağlan' düğmelerini İKİ dokunuş gerektiriyordu. */}
+      {/* UX-098 / UX-010: seans sürerken EN ÜSTTE seans kartı (hasta · geçen / kalan · [Durdur] [ACİL DURDUR]). Kartın ACİL DURDUR'u kendi
+          işaretini taşır (görünür alandayken kayan çubuk gizlenir — Kontrol'deki UX-023 yöntemi). Aşağıdaki yapışkan ACİL DURDUR AYNEN kalır. */}
+      {seansKarti ? (
+        <View style={styles.seansKartiKap} testID="ana-seans-karti">
+          {snapshot.patient?.name ? (
+            <Text style={styles.seansHasta} numberOfLines={2} testID="ana-seans-hasta">
+              {[snapshot.patient.name, snapshot.patient.species].filter(Boolean).join(" · ")}
+            </Text>
+          ) : null}
+          <SessionProgressCard
+            isActive
+            mode={seansKarti.mode}
+            elapsedSec={elapsedSec}
+            remainingSec={remainingSec}
+            durationSec={seansKarti.durationSec}
+            frequencyHz={seansKarti.frequencyHz}
+            intensityMt={seansKarti.intensityMt}
+            measuredIntensityMt={seansKarti.measuredIntensityMt ?? (wsSeans ? wsSeans.measuredIntensityMt ?? null : null)}
+            measuredPeakMt={seansKarti.measuredPeakMt ?? (wsSeans ? wsSeans.measuredPeakMt ?? null : null)}
+            dutyTemsilYuzde={wsSeans ? wsSeans.dutyTemsilYuzde ?? null : null}
+            odakDozMt={wsSeans ? wsSeans.odakDozMt ?? null : null}
+            odakBobinSayisi={wsSeans ? wsSeans.odakBobinSayisi ?? null : null}
+            bobinFrekanslari={coils.filter((c) => c.running).map((c) => c.frequencyHz)}
+            baslatmaTuru={seansKarti.baslatmaTuru ?? null}
+            onStop={stopSession}
+            onEmergencyStop={emergencyStop}
+            loading={sessionStopping}
+            stopping={stopping}
+            stale={telemetryStale}
+            acilDurdurRef={kartAcilDurdurRef}
+          />
+          <KendiDurdurmaIsareti hedef={kartAcilDurdurRef} />
+        </View>
+      ) : null}
       {/* Connection status row */}
       <View style={styles.statusRow}>
         {/* INC-A-5 (UX-101): bağlantı yokken ağ geçidinin durumu da bilinmez — bayat "online" YEŞİL kalmaz (Donanım rozetiyle aynı). */}
@@ -112,7 +163,8 @@ export function DashboardScreen() {
         <MetricCard label={t("ana.aktifFrekans")} value={`${at.frequencyHz || 0} Hz`} tone={colors.primary} />
         {/* D1.89 · B-6.27: etiket HANGİ sayının gösterildiğini söyler (ölçülen / kayıt / AI Pro duty); yoksa "—". */}
         <MetricCard label={YOGUNLUK_ETIKETI[yogunluk.tur]} value={yogunluk.deger} tone={colors.warning} />
-        <MetricCard label={t("ana.kalanSure")} value={t("ana.dakika", { dk: at.remainingMin || 0 })} tone={colors.success} />
+        {/* UX-010: seans kartı çiziliyken kalan süre YALNIZ kartta (aynı sayaç) — ikinci, yuvarlanmış "30 dk" çelişmesin. */}
+        {seansKarti ? null : <MetricCard label={t("ana.kalanSure")} value={t("ana.dakika", { dk: at.remainingMin || 0 })} tone={colors.success} />}
         <MetricCard label={t("ana.bagliBobin")} value={`${connectedCount} / ${coilTotal}`} tone={colors.magenta} />
       </ResponsiveGrid>
       </View>
@@ -138,7 +190,9 @@ export function DashboardScreen() {
           )}
         </Card>
 
-        {/* Active session card */}
+        {/* Active session card — UX-010: seans kartı üstteyken çizilmez (aynı seansın ikinci, farklı sayaçlı özeti); donanım seanssız
+            çalışırken ve boşta AYNEN. */}
+        {seansKarti ? null : (
         <Card style={styles.treatmentCard}>
           <View style={styles.cardHeader}>
             <Clock color={hardwareRunning ? colors.success : colors.textMuted} size={22} />
@@ -166,6 +220,7 @@ export function DashboardScreen() {
             <Text style={styles.body}>{baglantiYok ? t("ana.onceBaglanin") : t("ana.kontrolPanelinden")}</Text>
           )}
         </Card>
+        )}
       </View>
 
       {/* GI3 GB-B4 · Y330 deseni: ACİL DURDUR aşağı kaydırırken görünür alanda KALIR (yapışkan, web). Eskiden "Aktif Seans" kartının
@@ -179,6 +234,8 @@ export function DashboardScreen() {
             ref={acilDurdurRef}
             style={[styles.emergencyBtn, YAPISKAN_ACIL_DURDUR]}
             onPress={emergencyStop}
+            // TESTID-G8: öğretici (G8) ve ekran taraması hedefleri ADA değil kalıcı kimliğe bağlanır.
+            testID="ana-acil-durdur"
             accessibilityRole="button"
             accessibilityLabel={kritikMetin("guvenlik.acilDurdur.erisimEtiketi")}
             accessibilityHint={kritikMetin("guvenlik.acilDurdur.erisimIpucu")}
@@ -229,6 +286,9 @@ export function DashboardScreen() {
 const styles = StyleSheet.create({
   // UX-101: bağlantı yokken eski değerler soluk + son bilinen zaman satırı.
   soluk: { opacity: 0.45 },
+  // UX-098 / UX-010: üstteki seans kartının kabı (hasta satırı + kart).
+  seansKartiKap: { gap: spacing.xs },
+  seansHasta: { color: colors.text, fontSize: typography.subtitle, fontWeight: "800" },
   sonBilinen: { color: colors.warning, fontSize: typography.small, fontWeight: "700" },
   internetYok: {
     paddingHorizontal: spacing.sm,
