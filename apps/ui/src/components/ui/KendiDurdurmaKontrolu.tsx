@@ -13,8 +13,9 @@
  *
  * UX-098 · Y561 · Y562 karar 6 (istem 136 G1): düğmesi uzun bir sayfanın AŞAĞISINDA olan ekran (Ana Ekran: telefonda 1 034 px'te)
  * işarete `hedef` (düğmenin ref'i) verir → işaret YALNIZ düğme görünür alandayken sayılır; kaydırınca / ölçüm yokken kayan düğme
- * GERİ GELİR. Kabuk kaydırma / içerik / boyut değişiminde `degisti()` ile yeniden ölçtürür. `hedef` verilmezse eski davranış
- * (düğmesi hep görünür alanda olan ekran: Kontrol, Y330 yapışkan + sayfanın başında).
+ * GERİ GELİR. Kabuk kaydırma / içerik / boyut değişiminde `degisti()` ile yeniden ölçtürür. `hedef` verilmezse işaret KOŞULSUZ sayılır
+ * (eski davranış) — ⚠️ kaydırılabilen ekranda KULLANILMAZ: Y330 yapışkanlığı YALNIZ web'de (yerelde / APK'da düğme akışla yukarı çıkar),
+ * Kontrol de bu yüzden iki düğmesine `hedef` verir (UX-023 · INC-G1-1; dik telefonda kaydırılmış durum kapısı ControlScreen.UX023.raydaAcilDurdur).
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { dugmeAlandaMi, type Olculebilir } from "@/utils/gorunurAlan";

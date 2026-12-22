@@ -172,4 +172,20 @@ describe("UX-023 gizle mantığı — Kontrol'de kendi ACİL DURDUR'u görünür
     await ciz();
     expect(sonGizle()).toBe(true);
   });
+
+  // INC-G1-1 (erken inceleme G1-DG-1 / G1-PLT-2, YÜKSEK): DİK telefonda (APK — yerelde yapışkanlık YOK) Kontrol > Manuel'de bobin kartlarına
+  // kaydırınca kartın ACİL DURDUR'u da "TÜM BOBİNLERİ" de görünür alanın ÜSTÜNDE kalır → kayan çubuk GERİ GELMELİ (hedefsiz işaret onu
+  // koşulsuz gizliyordu). Alt kenara taşma kolu yukarıda; bu, ÜST kenar (y < alan başı) kolu.
+  it("KRİTİK INC-G1-1 (dik telefon, aşağı kaydırılmış): iki düğme de görünür alanın ÜSTÜNDE → kayan çubuk GİZLİ DEĞİL; geri kaydırınca gizlenir", async () => {
+    mockKabuk = "bottom";
+    Object.assign(olcu, { alanY: 120, alanH: 600, kartY: 400, tumY: 760 });
+    const u = await ciz();
+    expect(sonGizle()).toBe(true); // aparat: ilk görünümde kart düğmesi görünür
+    await kaydir(u, -900, -800);
+    expect(sonGizle()).toBe(false);
+    await kaydir(u, olcu.alanY - 10, olcu.alanY + 200); // kartın üst kenarı alanın 10 px üstünde (yarım) — yapışkan düğme görünür
+    expect(sonGizle()).toBe(true);
+    await kaydir(u, olcu.alanY - 10, -800); // yalnız yarım kart düğmesi → görünür SAYILMAZ
+    expect(sonGizle()).toBe(false);
+  });
 });
