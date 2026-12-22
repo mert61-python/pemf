@@ -1873,14 +1873,22 @@
     {
      "once": "bobin · B=",
      "sonra": [
-      "kontrol.efield.ozet"
-     ]
+      "ai.efield.ozet"
+     ],
+     "gerekce": "UX-038 (istem 136B G5-AI): özet ai.efield.ozet'e taşındı (Σduty gizli)"
     },
     {
      "once": "{{label}} alan {{deger2}}",
      "sonra": [
       "kontrol.efield.satirEtiketi"
      ]
+    },
+    {
+     "once": "mT · Σduty=",
+     "sonra": [
+      "ai.efield.ozet"
+     ],
+     "gerekce": "UX-038 (istem 136B G5-AI): Σduty (iç model girdisi) sürüş çubuğunda GİZLİ — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""
