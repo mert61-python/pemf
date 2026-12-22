@@ -428,3 +428,8 @@ def test_c_ortam_ADI_dosya_PAROLASI_ve_bos_ortam_degeri_YOK_sayilir(uc):
     )  # parolasız ilk dosya: ad oradan, parola ikinciden (betik döngüsü)
     d = uc.durum()
     assert (d["hotspotSsid"], d["hotspotParola"]) == ("Ilk-AP", "DosyaParolasi1"), d
+    uc.yaz(
+        uc.pd / "hotspot.json", '["sozluk", "degil"]'
+    )  # JSON ama sözlük değil → yok sayılır, sonraki dosyaya geçilir
+    d = uc.durum()
+    assert (d["hotspotSsid"], d["hotspotParola"]) == ("Dosya-AP", "DosyaParolasi1"), d
