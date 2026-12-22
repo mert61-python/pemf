@@ -250,8 +250,14 @@ backend açılış kararını STM el sıkışmasından sonra verdiği için (`ko
 eski sürüme dönüş; yanıt `{"status":"rolled_back","kod":"firmware_uyumsuz"}`, arayüz "kart yazılımıyla uyumlu değil — teknik destek"
 notunu gösterir. Geri alma YOK: alan yok (eski backend) · `null` (tünel) · dizge / sayı değer · bozuk gövde · bütçe içinde karar gelmedi.
 **S-YLI.4 (YH B2):** `yedekOlcum` JSON `true` (STM 20 sn'de bağlanmadı) iken `kontrol_edildi=true` de `Bekliyor` sayılır — bekleyici
-bütçe içinde yoklamayı sürdürür; kart geç takılırsa el sıkışmadaki gerçek karar (gerekirse `istemciGeriAlinmali=true`) alınır, hiç
-takılmazsa bütçe sonunda onaylanır (geri alma YOK — eskisi gibi; yalnız onay en çok bütçe sonuna kayar). Alan yok / `false` → eskisi gibi.
+bütçe içinde yoklamayı sürdürür; kart takılıysa el sıkışmadaki gerçek karar (gerekirse `istemciGeriAlinmali=true`) alınır, karar
+gelmezse bütçe sonunda onaylanır (geri alma YOK). Alan yok / `false` → eskisi gibi.
+**SHP-3 (R243, sahip 21-12 — ölçüm 51 sn; INC-C-3 / INC-C-7):** ilk yoklamada karar yoksa başlatıcı kartın varlığını BİR KEZ sorar
+(`backend::kart_varligi` — seri port yoklaması, backend'in port seçiminin aynası `stm32_transport._select_candidate`; en çok 3 sn
+`KART_YOKLAMA_AZAMI`, aşımda / yoklanamazsa `Bilinmiyor`). Kart KESİN takılı değilse (`Yok`) beklenmez → onay (geri alma YOK);
+takılıysa (`Var`) ya da bilinemediyse yukarıdaki gibi bütçe içinde beklenir; kart sorusu bütçeyi tükettiyse `Bilinmiyor` dönmeden önce
+son bir yoklama yapılır (o arada gelen geri alma kaçmaz; bütçe kaldıysa yoklama sayısı değişmez). Bilinçli sınır: bütçe içinde GEÇ takılan kart artık BEKLENMEZ — oturum yine `stmUyumlu` kapısıyla korunur
+(uyumsuz kartta seans reddedilir).
 ⚠️ Sınır: onaylanmış (önceki açılışta kurulmuş) bir sürümde `runtime.old` yoktur — sonradan gelen `istemciGeriAlinmali=true` geri
 alamaz; oturum yine `stmUyumlu` kapısıyla korunur (kanal / paket uyumsuzsa seans reddedilir).
 
