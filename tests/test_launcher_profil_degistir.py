@@ -106,6 +106,11 @@ def _kos(
         _satir(ham, "function clearErr()"),
         _fonksiyon(ham, "function notice(msg, onRetry)"),
         _satir(ham, "function clearNotice()"),
+        # UX-062: haftalık hatırlatma kuralı (kalıcı depo yoksa — bu düzenekte — her açılışta hatırlatır: eski davranış)
+        _satir(ham, "const YEDEK_HATIRLATMA_MS = "),
+        _satir(ham, "const YEDEK_HATIRLATMA_ANAHTARI = "),
+        _fonksiyon(ham, "function yedekHatirlatmaZamaniMi(simdi)"),
+        _fonksiyon(ham, "function yedekHatirlatildi(simdi)"),
         _fonksiyon(ham, "function yedekNotuCiz(d)"),
         _fonksiyon(ham, "function yedekNotuDiliYenile()"),
         _fonksiyon(ham, "async function yedekHedefiKontrol()"),

@@ -225,6 +225,7 @@
     "backupLater": "Remind me later",
     "backupSameDisk": "Backups are currently on the SAME disk as patient data. A disk failure would lose both; choose an external drive or a network share.",
     "backupUnreachable": "Backup destination is currently unreachable: {{yol}} — plug in the external drive or choose a new destination.",
+    "bakim": "Settings",
     "bgCancel": "Cancel",
     "bgCancelConfirm": "Cancel the download?\n\nThe part downloaded so far will be DELETED and the update will start OVER on the next launch.\n\nIf you only want a break, use \"Pause\" — the downloaded part is kept and resumes where it left off.",
     "bgCancelNo": "Keep downloading",

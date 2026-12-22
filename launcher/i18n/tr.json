@@ -225,6 +225,7 @@
     "backupLater": "Sonra hatırlat",
     "backupSameDisk": "Yedekler şu anda hasta verisiyle AYNI diskte. Disk arızasında ikisi de kaybolur; harici bir disk ya da ağ paylaşımı seçin.",
     "backupUnreachable": "Yedek hedefi şu an erişilemiyor: {{yol}} — harici diski takın ya da yeni bir hedef seçin.",
+    "bakim": "Ayarlar",
     "bgCancel": "İptal",
     "bgCancelConfirm": "İndirmeyi iptal etmek istiyor musunuz?\n\nŞu ana kadar inen kısım SİLİNİR ve güncelleme bir sonraki açılışta BAŞTAN indirilir.\n\nSadece ara vermek istiyorsanız \"Duraklat\" kullanın — inen kısım korunur ve kaldığı yerden devam eder.",
     "bgCancelNo": "İndirmeye devam et",

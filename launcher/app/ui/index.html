@@ -253,6 +253,8 @@
         background: rgba(125, 211, 252, 0.07); border: 1px solid rgba(125, 211, 252, 0.25);
         color: var(--muted); font-size: 12.5px; line-height: 1.5; text-align: left;
       }
+      .bakim { margin-top: 2px; padding-top: 4px; border-top: 1px solid var(--line); }
+      .bakim .subactions { margin-top: 6px; }
       .remember { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--muted); cursor: pointer; min-height: 44px; }
       .remember input { width: 20px; height: 20px; accent-color: var(--teal); cursor: pointer; } /* UX-063: 16 → 20 px, satır 44 px */
       .remember.off { opacity: 0.45; cursor: default; }
@@ -674,22 +676,31 @@
               <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>
               <span id="t-change">Profilleri değiştir</span>
             </button>
-            <button class="link" id="btn-repair">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-6 6 2 2 6-6a4 4 0 0 0 5.4-5.4l-2.5 2.5-2-2 2.5-2.5z"/></svg>
-              <span id="t-repair">Onar</span>
-            </button>
-            <button class="link danger" id="btn-uninstall">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
-              <span id="t-uninstall">Uygulamayı kaldır</span>
+            <!-- UX-062 (Y562): bakım (Onar / Kaldır / Depolama / Önbellek) her açılışta açıkta değil — "Ayarlar" altında, kapalı başlar. -->
+            <button class="link" id="btn-bakim" aria-expanded="false" aria-controls="bakim">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+              <span id="t-bakim">Ayarlar</span>
             </button>
           </div>
-          <!-- DK (istem 61) madde 4: DEPOLAMA — boyutlar ARKA PLANDA hesaplanır (`depolama_ozeti`); "Önbelleği temizle" onaylı + kilitli. -->
-          <div class="storage" id="storage" hidden>
-            <span class="storage-title" id="t-storage"></span>
-            <span id="st-app"></span><span id="st-models"></span><span id="st-cache"></span>
-            <button class="link" id="btn-cache-clear"><span id="t-cache-clear"></span></button>
-            <span class="storage-neden" id="st-cache-neden" hidden></span>
-          </div>
+          <div class="bakim" id="bakim" hidden>
+            <div class="subactions">
+              <button class="link" id="btn-repair">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-6 6 2 2 6-6a4 4 0 0 0 5.4-5.4l-2.5 2.5-2-2 2.5-2.5z"/></svg>
+                <span id="t-repair">Onar</span>
+              </button>
+              <button class="link danger" id="btn-uninstall">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                <span id="t-uninstall">Uygulamayı kaldır</span>
+              </button>
+            </div>
+            <!-- DK (istem 61) madde 4: DEPOLAMA — boyutlar ARKA PLANDA hesaplanır (`depolama_ozeti`); "Önbelleği temizle" onaylı + kilitli. -->
+            <div class="storage" id="storage" hidden>
+              <span class="storage-title" id="t-storage"></span>
+              <span id="st-app"></span><span id="st-models"></span><span id="st-cache"></span>
+              <button class="link" id="btn-cache-clear"><span id="t-cache-clear"></span></button>
+              <span class="storage-neden" id="st-cache-neden" hidden></span>
+            </div>
+          </div><!-- /bakim -->
         </section>
 
         <div id="paylasim" hidden></div>
@@ -1478,12 +1489,30 @@
           } catch (e) { p1.textContent = String(e); b.disabled = false; }
         };
         box.appendChild(b);
+        // UX-062: [Sonra hatırlat] — kutu kapanır, bir hafta sorulmaz.
+        const sonra = document.createElement("button");
+        sonra.className = "nbtn"; sonra.textContent = x.backupLater;
+        sonra.onclick = () => { yedekHatirlatildi(Date.now()); clearNotice(); };
+        box.appendChild(sonra);
         box.hidden = false;
         yedekNotuDurum = d;
       }
       /** Dil değişti: yedek notu ekrandaysa aynı durumla YENİDEN çiz (EN'de Türkçe kalmasın). */
       function yedekNotuDiliYenile() {
         if (yedekNotuDurum && !$("notice").hidden) yedekNotuCiz(yedekNotuDurum);
+      }
+      // UX-062 (Y562, sahip "hepsi önerilen"; SERIT-ATAMA "yedek uyarısı KALIR, haftada bir"): hatırlatma her açılışta DEĞİL, haftada bir;
+      // [Sonra hatırlat] bir hafta erteler. Kayıt WebView'in kalıcı deposunda; okunamaz / yazılamazsa her açılışta hatırlatılır (eski
+      // davranış — güvenli yön: ertelemenin maliyeti klinik geçmişidir). İlk kurulumun sorusu bu kurala BAĞLI DEĞİL (her zaman sorulur).
+      const YEDEK_HATIRLATMA_MS = 7 * 24 * 60 * 60 * 1000;
+      const YEDEK_HATIRLATMA_ANAHTARI = "pemf.yedekHatirlatmaSon";
+      function yedekHatirlatmaZamaniMi(simdi) {
+        let son = 0;
+        try { son = Number(localStorage.getItem(YEDEK_HATIRLATMA_ANAHTARI)) || 0; } catch (_) { return true; }
+        return !son || simdi < son || simdi - son >= YEDEK_HATIRLATMA_MS; // saat geri alındıysa da hatırlat
+      }
+      function yedekHatirlatildi(simdi) {
+        try { localStorage.setItem(YEDEK_HATIRLATMA_ANAHTARI, String(simdi)); } catch (_) {}
       }
       async function yedekHedefiKontrol() {
         // GY-B3: ilk kurulumun sorusu kendi kartında (aynı soru iki yerde çıkmasın).
@@ -1492,7 +1521,9 @@
         try { d = await invoke("yedek_hedefi_durumu"); } catch (_) { return; }
         if (!d) return;
         if (d.yol && d.erisilebilir) return;                 // yapılandırılmış ve erişilebilir
+        if (!yedekHatirlatmaZamaniMi(Date.now())) return;     // UX-062: haftada bir
         yedekNotuCiz(d);
+        yedekHatirlatildi(Date.now());
       }
 
       /**
@@ -1679,6 +1710,7 @@
         // (2026-08-06'da `t-start` için yazılan o düzeltme fiilen ÖLÜYDÜ; ölçüldü).
         $("t-start").textContent = startEtiketi(x); $("t-change").textContent = x.change;
         $("t-repair").textContent = x.repair; $("t-uninstall").textContent = x.uninstall;
+        $("t-bakim").textContent = x.bakim; // UX-062
         if (typeof yedekSorusuCiz === "function") yedekSorusuCiz(); // GY-B3: kart dil değişince yeniden çizilir
         if (typeof depolamaCiz === "function") depolamaCiz(); // DK madde 4: dil değişince satır backend'e sormadan yeniden çizilir
         $("t-foot-support").textContent = x.footSupport;
@@ -1920,7 +1952,7 @@
         };
         const sonra = document.createElement("button");
         sonra.className = "nbtn"; sonra.textContent = x.backupLater;
-        sonra.onclick = () => { yedekSorusuErtelendi = true; yedekSorusuCiz(); };
+        sonra.onclick = () => { yedekSorusuErtelendi = true; yedekHatirlatildi(Date.now()); yedekSorusuCiz(); }; // UX-062: bir hafta
         kart.appendChild(sec); kart.appendChild(sonra);
         kart.hidden = false;
         if (typeof eylemKartiGorunsun === "function") eylemKartiGorunsun(); // K7: yedek kartı da onay kartının üstünde
@@ -1929,6 +1961,11 @@
         let d;
         try { d = await invoke("yedek_hedefi_durumu"); } catch (_) { return; }
         yedekSorusuSon = d && !(d.yol && d.erisilebilir) ? { yol: d.yol || null, ilk: !!ilk } : null;
+        // UX-062: kutu doluyken refreshEnv'in hatırlatması da haftada bir; İLK kurulumun sorusu her zaman.
+        if (yedekSorusuSon && !ilk) {
+          if (!yedekHatirlatmaZamaniMi(Date.now())) yedekSorusuSon = null;
+          else yedekHatirlatildi(Date.now());
+        }
         yedekSorusuCiz();
       }
 
@@ -2447,6 +2484,13 @@
       window.addEventListener("focus", syncRunningState);
       syncRunningState();
 
+      // UX-062: "Ayarlar" bakım panelini açar / kapatır (ekran okuyucu durumu aria-expanded'den okur).
+      $("btn-bakim").onclick = () => {
+        const ac = $("bakim").hidden;
+        $("bakim").hidden = !ac; $("btn-bakim").setAttribute("aria-expanded", String(ac));
+        // Başsız Edge 700 × 540: açılan panel alt çubuğun 19 px altına iniyordu → en az kaydırmayla görünür alana.
+        if (ac && typeof $("bakim").scrollIntoView === "function") $("bakim").scrollIntoView({ block: "nearest" });
+      };
       $("btn-change").onclick = () => {
         if (busy) return;
         selected.clear(); installed.forEach((k) => selected.add(k));

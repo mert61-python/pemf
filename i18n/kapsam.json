@@ -11573,6 +11573,13 @@
      "turler": [
       "nesne"
      ]
+    },
+    {
+     "metin": "Ayarlar",
+     "gerekce": "HTML'deki varsayılan Türkçe metin — `applyLang()` çalışma anında `ui.bakim` ile dile göre ÜZERİNE YAZAR (UX-062 Y562; TR bayt bayt katalogla aynı)",
+     "turler": [
+      "html-metin"
+     ]
     }
    ],
    "birlesikIstisna": [],

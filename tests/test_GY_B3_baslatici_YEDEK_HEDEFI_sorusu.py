@@ -52,6 +52,11 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
             "function notice() {} function clearNotice() {}",
             "const cagri = []; let yanit = {};",
             "async function invoke(ad) { cagri.push(ad); const y = yanit[ad]; if (y instanceof Error) throw y; return typeof y === 'function' ? y() : y; }",
+            # UX-062: haftalık hatırlatma kuralı (kalıcı depo yoksa — bu düzenekte — her açılışta hatırlatır: eski davranış)
+            next(s for s in ham.splitlines() if s.strip().startswith("const YEDEK_HATIRLATMA_MS = ")),
+            next(s for s in ham.splitlines() if s.strip().startswith("const YEDEK_HATIRLATMA_ANAHTARI = ")),
+            _fonksiyon(ham, "function yedekHatirlatmaZamaniMi(simdi)"),
+            _fonksiyon(ham, "function yedekHatirlatildi(simdi)"),
             _fonksiyon(ham, "function yedekSorusuCiz()"),
             _fonksiyon(ham, "async function yedekSorusuGoster(ilk)"),
             _fonksiyon(ham, "function yedekNotuCiz(d)").replace('$("notice")', '$("notice")'),
