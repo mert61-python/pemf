@@ -6,7 +6,8 @@
  * SÖZLEŞME:
  *  1. Cihazın kendi ekranında (backend bu makinede) bant içeriğin ÜSTÜNDE kalır ("bilgisayarda AYNEN"), kabuk etkin rotayı verir
  *     (bant yalnız Ana Ekran + Ayarlar'da çizilir — bileşen kapısı RecoveryCodeBanner.UX066…).
- *  2. Telefon / LAN ekranında bant İÇERİĞİN içinde (kaydırmayla gider); kabuk profil (ev sahibi) ve klavye durumunu verir.
+ *  2. Telefon / LAN ekranında bant İÇERİĞİN içinde (kaydırmayla gider); kabuk klavye durumunu verir — profil VERMEZ (INC-A-3: satır
+ *     HER PROFİLDE, Y562 karar 7 (a)).
  *  3. UX-097 KAPISI: klavye açıkken (yerel uygulama) alt menü YOK ve telefon satırı gizli — kutu + alanlar görünür kalır.
  */
 jest.mock("@/services/apiClient", () => ({
@@ -26,7 +27,7 @@ jest.mock("expo-linear-gradient", () => ({ LinearGradient: () => null }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 let mockYerel = true;
 jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => mockYerel }));
-type BantProps = { rota?: string; evSahibi?: boolean; klavyeAcik?: boolean };
+type BantProps = { rota?: string; evSahibi?: unknown; klavyeAcik?: boolean };
 const mockBant: BantProps[] = [];
 jest.mock("@/components/domain/RecoveryCodeBanner", () => {
   const { Text } = jest.requireActual("react-native");
@@ -88,14 +89,15 @@ describe("UX-066 — cihazın kendi ekranında bant içeriğin ÜSTÜNDE, rota v
 });
 
 describe("UX-096 — telefon / LAN ekranında bant İÇERİKTE (kaydırmayla gider)", () => {
-  it("KRİTİK: bant içerik kaydırıcısının İÇİNDE, tek örnek; profil + klavye bilgisi verilir", () => {
+  it("KRİTİK: bant içerik kaydırıcısının İÇİNDE, tek örnek; klavye bilgisi verilir, ev sahibine gizleme YOK (INC-A-3)", () => {
     mockYerel = false;
     mockMasaustu = false;
     mockMod = "pet_owner";
     const u = ciz();
     expect(u.queryAllByTestId("kurtarma-bant")).toHaveLength(1);
     expect(within(icerik(u)).queryByTestId("kurtarma-bant")).not.toBeNull();
-    expect(son()).toEqual(expect.objectContaining({ rota: "patients", evSahibi: true, klavyeAcik: false }));
+    expect(son()).toEqual(expect.objectContaining({ rota: "patients", klavyeAcik: false }));
+    expect(son()?.evSahibi).toBeUndefined();
   });
 });
 

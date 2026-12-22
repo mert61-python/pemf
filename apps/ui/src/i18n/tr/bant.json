@@ -28,6 +28,7 @@
     "pdfKaydet": "PDF olarak kaydet",
     "pencereBaslik": "Kurtarma kodu",
     "sonraHatirlat": "Sonra hatırlat",
+    "sonraHatirlatEtiketi": "Sonra hatırlat: bu açılışta gizler, uygulama yeniden açılınca geri gelir",
     "soruAlinamadi": "Doğrulama sorusu alınamadı — pencereyi kapatıp yeniden açın.",
     "talimat": "Bu kodu parola yöneticinize kaydedin ya da kâğıda yazıp kasada saklayın. Kodu yalnızca bu bilgisayarda bırakmayın.",
     "telefonSatiri": "Bilgisayarda bekleyen güvenlik işi var ›",

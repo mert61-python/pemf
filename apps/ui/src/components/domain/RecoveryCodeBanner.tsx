@@ -11,8 +11,8 @@
  * gider. Yani kurtarma mekanizması vardı ama operatör varlığını hiç öğrenmediği için pratikte
  * HİÇBİR ŞEY korumuyordu.
  *
- * Bant, operatör "makine dışına kopyaladım" diyene kadar KALICI kalır (kapatma düğmesi YOK):
- * bu, ertelenirse maliyeti tüm klinik geçmişi olan tek seferlik bir iştir.
+ * Bant, operatör "makine dışına kopyaladım" diyene kadar KALICI kalır (KALICI kapatma YOK; tek erteleme UX-066 "Sonra hatırlat" —
+ * yalnız bu açılış): bu, ertelenirse maliyeti tüm klinik geçmişi olan tek seferlik bir iştir.
  *
  * ⚠️ HASTA GÜVENLİĞİ: donanım çalışırken gösterilmez — bobinler hastanın üzerindeyken operatörün
  * ekranını yönetimsel bir uyarıyla bölmek kabul edilemez (MobileUpdateBanner ile aynı ilke).
@@ -27,7 +27,10 @@
  * yalnız Ana Ekran + Ayarlar'da (Kontrol / Teşhis düğmelerini örtmez), dil sade, dosya yolu yalnız "Göster" penceresinde; "Sonra
  * hatırlat" yalnız BU açılış için gizler (kalıcı kapatma YOK — yeniden açılışta geri gelir). Telefon / LAN ekranında tek satır
  * ("Bilgisayarda bekleyen güvenlik işi var ›", dokununca açıklama + "Kaydettim"); kabuk onu içerikte çizer → kaydırmayla gider;
- * ev sahibinde hiç, klavye açıkken gizli (UX-097: kutu + alanlar görünür kalır).
+ * klavye açıkken satır gizli (UX-097: kutu + alanlar görünür kalır).
+ * INC-A-3 (Y562 karar 7 (a), erken inceleme A-G5K-1 / 5 / 9 · A-PLT-2 / 7): satır HER PROFİLDE (ev sahibinde de — sahip "ev sahibinde hiç"
+ * seçeneğini REDDETTİ) · klavye açıkken AÇIK doğrulama penceresi sökülmez (yazılan grup kaybolmazdı) · satır metni kırpılmaz (büyük yazı /
+ * İngilizce iki satıra iner) · "Sonra hatırlat" erişilebilir adıyla ne yaptığını söyler.
  */
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -49,12 +52,10 @@ interface KurtarmaDurumu {
 /** UX-066: cihazın kendi ekranında bandın göründüğü rotalar. */
 const BANT_ROTALARI: ReadonlySet<RouteKey> = new Set<RouteKey>(["dashboard", "settings"]);
 
-export function RecoveryCodeBanner({ rota, evSahibi = false, klavyeAcik = false }: {
+export function RecoveryCodeBanner({ rota, klavyeAcik = false }: {
   /** Kabuğun etkin rotası — cihazın kendi ekranında bant yalnız Ana Ekran + Ayarlar'da (verilmezse rota kısıtı yok). */
   rota?: RouteKey;
-  /** UX-096: telefon / LAN ekranında ev sahibine hiç gösterilmez. */
-  evSahibi?: boolean;
-  /** UX-097: telefon / LAN ekranında klavye açıkken gizli. */
+  /** UX-097: telefon / LAN ekranında klavye açıkken satır gizli (açık doğrulama penceresi KALIR — INC-A-3). */
   klavyeAcik?: boolean;
 }) {
   const { t } = useTranslation();
@@ -91,13 +92,13 @@ export function RecoveryCodeBanner({ rota, evSahibi = false, klavyeAcik = false 
   );
 
   if (!ekranda) {
-    if (evSahibi || klavyeAcik) return null;
+    if (klavyeAcik) return pencere;
     return (
       <View style={styles.satirKap} testID="kurtarma-telefon-satiri">
         <Pressable style={styles.satir} onPress={() => setSatirAcik((a) => !a)} accessibilityRole="button"
           accessibilityState={{ expanded: satirAcik }}>
           <ShieldAlert color={colors.warning} size={rs(14)} />
-          <Text style={styles.satirMetin} numberOfLines={1}>{t("bant.kurtarma.telefonSatiri")}</Text>
+          <Text style={styles.satirMetin}>{t("bant.kurtarma.telefonSatiri")}</Text>
         </Pressable>
         {satirAcik ? (
           <View style={styles.satirGovde}>
@@ -124,7 +125,8 @@ export function RecoveryCodeBanner({ rota, evSahibi = false, klavyeAcik = false 
           <Text style={styles.btnIkincilText}>{t("bant.kurtarma.koduGoster")}</Text>
         </TouchableOpacity>
         {kaydettim}
-        <TouchableOpacity style={styles.btnIkincil} onPress={() => setErtelendi(true)} accessibilityRole="button">
+        <TouchableOpacity style={styles.btnIkincil} onPress={() => setErtelendi(true)} accessibilityRole="button"
+          accessibilityLabel={t("bant.kurtarma.sonraHatirlatEtiketi")}>
           <Text style={styles.btnIkincilText}>{t("bant.kurtarma.sonraHatirlat")}</Text>
         </TouchableOpacity>
       </View>
@@ -147,7 +149,7 @@ const styles = StyleSheet.create({
                 paddingVertical: rs(9), paddingHorizontal: spacing.md, minHeight: touch.min, justifyContent: "center" },
   btnIkincilText: { color: colors.textMuted, fontWeight: "700", fontSize: rf(12) },
   dugmeler: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  // UX-096: telefon satırı — içerikte, tek satır, 44 px dokunma hedefi.
+  // UX-096: telefon satırı — içerikte, tek satır (sığmazsa iki satır — INC-A-3), 44 px dokunma hedefi.
   satirKap: { borderWidth: 1, borderColor: colors.warning, borderRadius: radius.md, backgroundColor: colors.panel },
   satir: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: touch.min, paddingHorizontal: spacing.md },
   satirMetin: { flex: 1, color: colors.text, fontSize: rf(12), fontWeight: "700" },

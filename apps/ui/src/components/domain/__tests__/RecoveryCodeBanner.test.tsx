@@ -7,7 +7,7 @@
  * ve dosyaya yazılıyordu ama operatöre YALNIZCA log'dan söyleniyordu — yani hiç söylenmiyordu.
  *
  * Kilitlenen davranışlar:
- *   - backend `warn:true` derse bant GÖRÜNÜR ve kapatma düğmesi YOKTUR (onaya kadar kalıcı),
+ *   - backend `warn:true` derse bant GÖRÜNÜR ve KALICI kapatma YOKTUR (onaya kadar kalıcı; UX-066 "Sonra hatırlat" yalnız bu açılış),
  *   - onaydan sonra SUSAR,
  *   - ⚠️ SEANS SÜRERKEN gösterilmez (hasta üzerindeyken ekranı bölme),
  *   - kod YALNIZ cihazın kendi ekranında, "Göster" penceresinde (GY-B1; sunucu da yalnız loopback'e verir),
@@ -81,11 +81,16 @@ it("KARŞIT D5.08: bobin DURURKEN (running:false) bant görünür", async () => 
   await waitFor(() => expect(getByText(/yedek anahtarını saklayın/)).toBeTruthy());
 });
 
-it("KRİTİK: KAPATMA düğmesi YOK — ertelemenin bedeli tüm klinik geçmişi", async () => {
+// INC-A-3 (A-G5K-5): UX-066 "Sonra hatırlat" eklenince bu kapı yalnız /kapat/ etiketini aradığından etiketsiz yeni düğmeyle sessizce yeşil
+// kalıyordu. Sözleşme açıkça: KALICI kapatma YOK; TEK erteleme düğmesi var ve erişilebilir adı "bu açılışta" (yeniden açılışta geri gelir).
+it("KRİTİK: KALICI kapatma YOK — tek erteleme 'Sonra hatırlat' yalnız BU açılış (ertelemenin bedeli tüm klinik geçmişi)", async () => {
   mockGet.mockResolvedValue({ warn: true });
-  const { getByText, queryByLabelText } = render(<RecoveryCodeBanner />);
+  const { getByText, queryByLabelText, getAllByRole } = render(<RecoveryCodeBanner />);
   await waitFor(() => expect(getByText(/yedek anahtarını saklayın/)).toBeTruthy());
   expect(queryByLabelText(/kapat/i)).toBeNull();
+  const ertele = getAllByRole("button").filter((b) => /sonra|later/i.test(String(b.props.accessibilityLabel ?? "")));
+  expect(ertele).toHaveLength(1);
+  expect(String(ertele[0].props.accessibilityLabel)).toMatch(/bu açılışta/);
 });
 
 /** GY-B2: "Kaydettim" → doğrulama penceresi → sorulan grubu yaz → Doğrula. */

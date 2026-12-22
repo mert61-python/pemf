@@ -8,7 +8,8 @@
  *  1. GÜVENLİK UYARISI KALIR (backend `warn` iken; seans / bobin sürerken gizli — D5.08 aynen; kalıcı kapatma YOK).
  *  2. Cihazın kendi ekranı (bilgisayar): yalnız Ana Ekran + Ayarlar'da; sade dil, yol bantta DEĞİL — yalnız "Göster" penceresinde;
  *     [Göster] [Kaydettim] [Sonra hatırlat] — "Sonra hatırlat" yalnız bu açılış için gizler (yeniden açılışta bant geri gelir).
- *  3. Telefon / LAN ekranı: tek satır; dokununca açıklama + "Kaydettim"; ev sahibinde hiç; klavye açıkken gizli (UX-097).
+ *  3. Telefon / LAN ekranı: tek satır; dokununca açıklama + "Kaydettim"; HER PROFİLDE (Y562 karar 7 (a) — INC-A-3); klavye açıkken
+ *     satır gizli (UX-097) ama açık doğrulama penceresi SÖKÜLMEZ (INC-A-3 / A-PLT-2); satır metni kırpılmaz (A-PLT-7).
  */
 jest.mock("@/services/apiClient", () => ({ apiGet: jest.fn(), apiPost: jest.fn() }));
 let mockEkranda = true;
@@ -99,11 +100,34 @@ describe("UX-096 / UX-097 — telefon / LAN ekranında tek satır", () => {
     expect(u.queryByText("Bilgisayarda bekleyen güvenlik işi var ›")).toBeNull();
   });
 
-  it("KRİTİK (UX-096): ev sahibinde telefonda HİÇ yok", async () => {
+  // INC-A-3 (erken inceleme A-G5K-1 dogruluk, ORTA): ev sahibinde satır HİÇ yoktu — sahibin REDDETTİĞİ seçenek (b) "ev sahibinde hiç";
+  // seçilen (a) "Telefonda HER PROFİLDE tek satır". Kabuk düzeyindeki kapı: AppShell.INCA3.kurtarmaHerProfilde.
+  it("KRİTİK INC-A-3 (A-PLT-2 / A-G5K-9): klavye açılınca AÇIK doğrulama penceresi SÖKÜLMEZ (yazılan grup kaybolmaz)", async () => {
     mockEkranda = false;
-    const u = render(<RecoveryCodeBanner rota="ai" evSahibi />);
-    await act(async () => {});
-    expect(u.queryByText("Bilgisayarda bekleyen güvenlik işi var ›")).toBeNull();
+    const u = render(<RecoveryCodeBanner rota="patients" />);
+    await waitFor(() => expect(u.queryByText("Bilgisayarda bekleyen güvenlik işi var ›")).not.toBeNull());
+    fireEvent.press(u.getByText("Bilgisayarda bekleyen güvenlik işi var ›"));
+    await act(async () => { fireEvent.press(u.getByText("Kaydettim")); });
+    expect(u.queryByText("Kaydettiğinizi doğrulayın")).not.toBeNull(); // aparat: pencere açık
+    await act(async () => { u.rerender(<RecoveryCodeBanner rota="patients" klavyeAcik />); });
+    expect(u.queryByText("Kaydettiğinizi doğrulayın")).not.toBeNull();
+    expect(u.queryByText("Bilgisayarda bekleyen güvenlik işi var ›")).toBeNull(); // satır yine gizli (UX-097)
+  });
+
+  it("INC-A-3 (A-PLT-7): satır metni tek satıra KİLİTLİ DEĞİL — büyük yazıda / İngilizcede '›' ve son sözcük kesilmez", async () => {
+    mockEkranda = false;
+    const u = render(<RecoveryCodeBanner rota="patients" />);
+    await waitFor(() => expect(u.queryByText("Bilgisayarda bekleyen güvenlik işi var ›")).not.toBeNull());
+    const n = u.getByText("Bilgisayarda bekleyen güvenlik işi var ›").props.numberOfLines;
+    expect(n === undefined || n >= 2).toBe(true);
+  });
+});
+
+describe("INC-A-3 (A-G5K-5) — 'Sonra hatırlat' erişilebilir adıyla ne yaptığını söyler (kalıcı kapatma değil)", () => {
+  it("KRİTİK: ekran okuyucu etiketi 'bu açılışta gizler, yeniden açılınca geri gelir'", async () => {
+    const u = render(<RecoveryCodeBanner rota="dashboard" />);
+    await waitFor(() => expect(u.queryByText("Sonra hatırlat")).not.toBeNull());
+    expect(u.queryByLabelText("Sonra hatırlat: bu açılışta gizler, uygulama yeniden açılınca geri gelir")).not.toBeNull();
   });
 });
 

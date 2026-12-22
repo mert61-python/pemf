@@ -353,7 +353,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   const operatorBaslikta = !!op && (op.active != null || op.multiUser || op.kimlikDbOkunamiyor);
   const dar = responsive.isCompact;
   // UX-066 / UX-096 (Y562 karar 7): cihazın kendi ekranında kurtarma bandı içeriğin ÜSTÜNDE (yalnız Ana Ekran + Ayarlar); telefon / LAN
-  // ekranında İÇERİKTE tek satır — kaydırmayla gider, ev sahibinde yok, klavye açıkken gizli (UX-097). Tek örnek: yer buna göre seçilir.
+  // ekranında İÇERİKTE tek satır — kaydırmayla gider, HER profilde (INC-A-3 · Y562 karar 7 a), klavye açıkken gizli (UX-097). Tek örnek: yer buna göre seçilir.
   const kurtarmaYerel = backendBuMakinede();
 
   // Başlığın sağ bloğu (jeton · profil · ayar · bağlantı · zil): geniş ekranda başlıkla aynı satırda, darda alttaki satırda (SHP-13 a).
@@ -659,7 +659,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
           }}
         >
           {!kurtarmaYerel && (
-            <RecoveryCodeBanner rota={activeRoute} evSahibi={userMode === "pet_owner"} klavyeAcik={klavye.acik} />
+            <RecoveryCodeBanner rota={activeRoute} klavyeAcik={klavye.acik} />
           )}
           <ShellLayoutProvider value={icerikGenislik}>
             <KendiDurdurmaSaglayici>{children}</KendiDurdurmaSaglayici>
