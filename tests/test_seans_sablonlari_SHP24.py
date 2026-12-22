@@ -110,6 +110,28 @@ def test_KRITIK_SHP24_kaydet_listele_YUKLE_degerler_aynen_doner(ortam):
     assert d["surum"] == 1 and d["sablonlar"][0]["kullanim_sayisi"] == 2, "sayaç diske yazılmadı"
 
 
+@pytest.mark.parametrize("alan", ["frequency", "duty"])
+@pytest.mark.parametrize("deger", [-1.0, 0.0, 0.01, 0.5, 99.5, 100.0, 150.0, 1e6])
+def test_KRITIK_INCE5_frekans_duty_seans_baslatmayla_ESLIK_iki_ucta_da_sinir_YOK(ortam, alan, deger):
+    """G7a-4: sahip kuralı testi yalnız ÜST ucu (5000 Hz / %99,5) ölçüyordu → alt sınırın (eski 1–100 Hz / 1–50 % klempinin alt yarısı)
+    ya da yüksek bir üst sınırın geri eklenmesi kaçıyordu. Eşlik: `/api/session/start` gövdesinin (`SessionStartPayload`) kabul ettiği
+    değeri şablon da kabul eder (ve tersi) — bobin satırı (`BobinParametresi`) dahil."""
+    from pydantic import ValidationError
+    from servers.api_server import BobinParametresi, SessionStartPayload
+
+    c, _, _ = ortam
+    try:
+        SessionStartPayload.model_validate({alan: deger})
+        BobinParametresi.model_validate({"coil_id": 1, "frequency": 10.0, "duty": 10.0, alan: deger})
+        seans_kabul = True
+    except ValidationError:
+        seans_kabul = False
+    satir = {"coil_id": 1, "frequency": 10.0, "duty": 10.0, alan: deger}
+    r = c.post(KOK, json={"ad": f"{alan} {deger}", "ayar": _ayar(**{alan: deger}, bobin_parametreleri=[satir])})
+    assert (r.status_code == 201) == seans_kabul, (alan, deger, r.status_code, seans_kabul)
+    assert seans_kabul, "sahip kararı: frekans / duty SINIRLANMAZ (seans başlatmada sınır geri gelmiş)"
+
+
 def test_KRITIK_SHP24_frekans_duty_SINIRLANMAZ_sahip_karari(ortam):
     """Sahip kararı 2026-09-08: frekans / duty arayüzde ve sunucuda SINIRLANMAZ — şablon ucu sınır GERİ EKLEMEZ."""
     c, _, _ = ortam
@@ -118,17 +140,49 @@ def test_KRITIK_SHP24_frekans_duty_SINIRLANMAZ_sahip_karari(ortam):
 
 
 def test_SHP24_liste_SON_KULLANILAN_once_sonra_yeni_olusturulan(ortam, monkeypatch):
-    c, _, m = ortam
+    c, tmp_path, m = ortam
     saat = iter(f"2026-12-22T10:00:0{i}+00:00" for i in range(9))
     monkeypatch.setattr(m, "_simdi", lambda: next(saat))
     a = _kaydet(c, ad="a")
     b = _kaydet(c, ad="b")
-    d = _kaydet(c, ad="d")
+    _kaydet(c, ad="d")
     assert [x["ad"] for x in _liste(c)] == ["d", "b", "a"], "kullanılmamışlar yeni oluşturulan önce"
     c.post(f"{KOK}/{a['kimlik']}/yukle", json={})
     c.post(f"{KOK}/{b['kimlik']}/yukle", json={})
-    assert [x["ad"] for x in _liste(c)] == ["b", "a", "d"], "son kullanılan EN ÜSTTE olmalı"
-    assert d["kullanim_sayisi"] == 0
+    liste = _liste(c)
+    assert [x["ad"] for x in liste] == ["b", "a", "d"], "son kullanılan EN ÜSTTE olmalı"
+    # INC-E-5 (G7a-2): sayaç SUNUCUDAKİ güncel durumdan ölçülür (eskiden oluşturma yanıtının 0'ı — totoloji): yalnız yüklenen artar.
+    assert {x["ad"]: x["kullanim_sayisi"] for x in liste} == {"a": 1, "b": 1, "d": 0}
+    assert {x["ad"]: x["kullanim_sayisi"] for x in _disk(tmp_path)["sablonlar"]} == {"a": 1, "b": 1, "d": 0}
+
+
+def test_KRITIK_INCE5_ayni_ANDA_olusturma_ve_yukleme_sirayi_BOZMAZ(ortam, monkeypatch):
+    """G7a-6: saat çözünürlüğünde EŞİT damga (aynı saniye / aynı saat tıkı) → eskiden dosya sırası (ESKİ öne) kazanıyordu."""
+    c, _, m = ortam
+    monkeypatch.setattr(m, "_simdi", lambda: "2026-12-22T10:00:00+00:00")  # duran saat
+    a = _kaydet(c, ad="a")
+    b = _kaydet(c, ad="b")
+    _kaydet(c, ad="d")
+    assert [x["ad"] for x in _liste(c)] == ["d", "b", "a"], "aynı anda oluşturulanlarda YENİ olan önce olmalı"
+    c.post(f"{KOK}/{b['kimlik']}/yukle", json={})
+    c.post(f"{KOK}/{a['kimlik']}/yukle", json={})
+    assert [x["ad"] for x in _liste(c)] == ["a", "b", "d"], "aynı anda yüklenenlerde SON yüklenen önce olmalı"
+
+
+@pytest.mark.parametrize(
+    ("deger", "beklenen"),
+    [
+        (None, "2026-12-22T10:00:00.000000+00:00"),
+        ("bozuk", "2026-12-22T10:00:00.000000+00:00"),
+        ("2026-12-22T10:00:00", "2026-12-22T10:00:00.000001+00:00"),
+    ],
+    ids=["yok", "bicimsiz", "saat_dilimsiz_esit"],
+)
+def test_INCE5_sonraki_an_bicimsiz_ve_saat_dilimsiz_damgada_DUSMEZ(ortam, monkeypatch, deger, beklenen):
+    _, _, m = ortam
+    monkeypatch.setattr(m, "_simdi", lambda: "2026-12-22T10:00:00+00:00")
+    kayit = type("K", (), {"son_kullanim": deger})()
+    assert m._sonraki_an([kayit], "son_kullanim") == beklenen
 
 
 # ── hasta verisi taşımaz ────────────────────────────────────────────────────────────────────────────────────────────
@@ -252,21 +306,37 @@ def test_KRITIK_SHP24_router_SURUS_SEANS_DONANIM_modulu_ICE_ALMAZ_ve_YALNIZ_kend
             alinan |= {a.name for a in d.names}
         elif isinstance(d, ast.ImportFrom):
             alinan.add(d.module or "")
-            alinan |= {f"{d.module}.{a.name}" for a in d.names}
-    yasak = (
-        "api_server",
-        "hardware",
-        "coil",
-        "session",
-        "live_state",
-        "estop",
-        "stm",
-        "modul_yonetici",
-        "ai_router",
-        "serial",
+    # INC-E-5 (G7a-3): YASAK listesi (alt dize) `servers.modul_router` gibi bobin süren yolu kaçırıyordu → İZİN listesi: yalnız standart
+    # kitaplık + çerçeve + veri kökü. Yeni içe alma bilinçli olarak buraya eklenir (incelemede görünür).
+    izinli = {
+        "__future__",
+        "json",
+        "logging",
+        "os",
+        "secrets",
+        "shutil",
+        "tempfile",
+        "threading",
+        "unicodedata",
+        "datetime",
+        "typing",
+        "fastapi",
+        "pydantic",
+        "utils.path_utils",
+    }
+    sizan = sorted(alinan - izinli)
+    assert not sizan, (
+        f"şablon modülü izin listesi dışında modül içe alıyor (sürüş / seans / donanım yolu olabilir): {sizan}"
     )
-    sizan = sorted(a for a in alinan if any(y in a.lower() for y in yasak))
-    assert not sizan, f"şablon modülü sürüş / seans / donanım katmanını içe alıyor: {sizan}"
+    dinamik = sorted(
+        {
+            d.id
+            for d in ast.walk(agac)
+            if isinstance(d, ast.Name) and d.id in {"__import__", "importlib", "exec", "eval"}
+        }
+        | {d.attr for d in ast.walk(agac) if isinstance(d, ast.Attribute) and d.attr in {"import_module", "__import__"}}
+    )
+    assert not dinamik, f"şablon modülü dinamik içe alma / kod çalıştırma kullanıyor (izin listesini atlar): {dinamik}"
     yollar = {(r.path, ",".join(sorted(r.methods))) for r in m.router.routes}
     assert yollar == {
         (KOK, "GET"),

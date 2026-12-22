@@ -33,7 +33,7 @@ import shutil
 import tempfile
 import threading
 import unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Path, Request
@@ -158,6 +158,26 @@ class Sablon(BaseModel):
 
 def _simdi() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _zaman(deger: str | None) -> datetime | None:
+    try:
+        d = datetime.fromisoformat(deger) if deger else None
+    except ValueError:
+        return None
+    return d.replace(tzinfo=timezone.utc) if d is not None and d.tzinfo is None else d
+
+
+def _sonraki_an(sablonlar: list[Sablon], alan: str) -> str:
+    """INC-E-5 (E:G7a G7a-6): yeni zaman damgası listedeki aynı alanın en büyük değerinden KESİN büyük — sıralama ("son kullanılan
+    önce; kullanılmamışlar yeni oluşturulan önce") eşit damgada dosya sırasına (ESKİYİ öne) düşmesin. Saniye çözünürlüğünde aynı saniyedeki
+    iki yükleme / oluşturma ters sıralanıyordu; kesin artış (gerekirse +1 µs) saat çözünürlüğüne bağlı değil."""
+    an = _zaman(_simdi()) or datetime.now(timezone.utc)
+    for s in sablonlar:
+        d = _zaman(getattr(s, alan))
+        if d is not None and d >= an:
+            an = d + timedelta(microseconds=1)
+    return an.isoformat(timespec="microseconds")
 
 
 def _hata(durum: int, kod: str, alan: str = "") -> HTTPException:
@@ -310,7 +330,9 @@ def sablon_kaydet(govde: SablonGovdesi):
             raise _hata(409, "sinirDolu")
         if _ad_cakisiyor(sablonlar, govde.ad):
             raise _hata(409, "adKullaniliyor", "ad")
-        yeni = Sablon(kimlik=secrets.token_hex(6), ad=govde.ad, ayar=govde.ayar, olusturma=_simdi())
+        yeni = Sablon(
+            kimlik=secrets.token_hex(6), ad=govde.ad, ayar=govde.ayar, olusturma=_sonraki_an(sablonlar, "olusturma")
+        )
         _yaz([*sablonlar, yeni])
     return {"sablon": yeni.model_dump()}
 
@@ -349,6 +371,6 @@ def sablon_yukle(request: Request, kimlik: _Kimlik):
         sablonlar = _oku()
         s = _bul(sablonlar, kimlik)
         s.kullanim_sayisi += 1
-        s.son_kullanim = _simdi()
+        s.son_kullanim = _sonraki_an(sablonlar, "son_kullanim")
         _yaz(sablonlar)
     return {"sablon": s.model_dump()}
