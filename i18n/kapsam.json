@@ -4680,6 +4680,20 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "WIFI:T:WPA;S:{{deger1}};P:{{deger2}};;",
+     "gerekce": "Wi-Fi karekodu protokol biçimi (telefon kamerası okur; SHP-4) — kod değeri, kullanıcıya metin olarak gösterilmez",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
+     "metin": "png kodlanamadı",
+     "gerekce": "yalnız geliştiriciye giden iç istisna (ulaşılamaz kol; yanıt `karekodUretilemedi` kodu) — kullanıcıya gösterilmez",
+     "turler": [
+      "istisna"
+     ]
     }
    ],
    "birlesikIstisna": [],

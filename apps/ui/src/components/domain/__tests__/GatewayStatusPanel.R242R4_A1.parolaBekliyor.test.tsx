@@ -5,7 +5,7 @@
  * buraya yolluyor): sunucu `hotspotParolaBekliyor` der, panel nedeni ve yapılacağı yazar. GEÇ GELEN VERİ: parola üretilince metin KALKAR,
  * parola satırı gelir; hotspot kapanınca da kalkar. Sunucu alanı yalnız cihazın kendi ekranına true yollar (LAN / eski backend: yok).
  */
-import { act, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import i18n from "i18next";
 
 const mockGet = jest.fn();
@@ -55,10 +55,15 @@ test("KRİTİK R4-A.1 GEÇ GELEN VERİ: yeniden açılınca parola gelir → bek
     });
   await yokla();
   expect(ekran.queryByTestId(BEKLIYOR_ID)).toBeNull();
+  // SHP-4: parola "Telefonu bu Wi-Fi'ye bağla" düğmesinin arkasında
+  await act(async () => {
+    fireEvent.press(ekran.getByTestId("sistem-durumu-wifi-bagla"));
+  });
   expect(ekran.queryByText(/parola Kx7mQ2vR9tLp4Wn8/)).not.toBeNull();
   await yokla();
   expect(ekran.queryByTestId(BEKLIYOR_ID)).toBeNull();
   expect(ekran.queryByTestId(PAROLA_ID)).toBeNull();
+  expect(ekran.queryByTestId("sistem-durumu-wifi-bagla")).toBeNull();
 });
 
 test("KARŞIT R4-A.1: LAN / eski backend (alan yok) → bekleme metni YOK", async () => {

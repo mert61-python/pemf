@@ -5,7 +5,7 @@
 (2026-08-04 kararı: ESP bobinleri 6-8 firmware'lerinde aynısını taşıyordu); ayrıca `setup_gateway.ps1` varsayılanı, `setup_services.ps1` /
 `backend_service.py` / `auth.py` yorumları ve 3 testte aynı değer. Depo açık → kodu gören herkes kliniğin cihaz Wi-Fi'sine girebilir
 (LAN'dan ACİL DURDUR uçları anahtarsız — tasarım gereği; eşleşmesiz LAN veri uçları LE1 ile kapalı).
-KURAL: parola ilk açılışta KRİPTOGRAFİK rastgele üretilir (16 karakter, karışmayan harf + rakam) ve hotspot.json'a yazılır (ProgramData,
+KURAL: parola ilk açılışta KRİPTOGRAFİK rastgele üretilir (SHP-4: okunur — 5 kelime + 2 rakam; 2.4.2'de 16 karakter) ve hotspot.json'a yazılır (ProgramData,
 yazılamazsa kullanıcının LOCALAPPDATA'sı); sonraki açılışlar dosyadan okur; parametre / ortam değişkeni önceliği AYNEN; Kapat / Kontrol
 kipleri parola ÜRETMEZ; parola günlüğe ASLA yazılmaz. Cihaz ekranı (`/api/gateway/status`, YALNIZ loopback) SSID + parolayı gösterir —
 telefon bu ağa onu girerek bağlanır. ESP firmware / telefon tarafı → TEZGÂH (ESP KAPALI; kodu silinmedi).
@@ -28,7 +28,8 @@ REPO = Path(__file__).resolve().parent.parent
 PS1 = REPO / "scripts" / "start_hotspot.ps1"
 PWSH = shutil.which("pwsh")
 ESKI = "pemf" + "1234"  # 2.4.1'e dek kodda açık duran değer — kaynakta parçalı tutulur (bu testin kendisi de taşımaz)
-ABC = set("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789")
+# SHP-4 (2.4.3): okunur biçim — 5 sık Türkçe kelime + 2 rakam (ayrıntı: test_SHP4_hotspot_okunur_parola_ve_karekod.py)
+OKUNUR = re.compile(r"^[a-z]{3,8}(-[a-z]{3,8}){4}-[0-9]{2}$")
 
 pwsh_gerek = pytest.mark.skipif(
     (PWSH is None) and not capraz.ZORUNLU, reason="pwsh (PowerShell 7) yok — PS parçaları koşturulamaz"
@@ -102,7 +103,7 @@ def test_KRITIK_ilk_acilista_RASTGELE_uretilir_KAYDEDILIR_sonra_dosyadan_okunur_
     b = tmp_path / "lad" / "PEMF_System" / "hotspot.json"
     k1, log1 = _coz(tmp_path, [a, b])
     assert k1["kaynak"] == "uretildi" and k1["ssid"] == "PEMF-Gateway", k1
-    assert len(k1["pass"]) == 16 and set(k1["pass"]) <= ABC and k1["pass"] != ESKI, k1
+    assert OKUNUR.fullmatch(k1["pass"]) and k1["pass"] != ESKI, k1
     assert a.is_file(), "üretilen parola hotspot.json'a KAYDEDİLMEDİ (her açılışta değişirdi)"
     assert (
         json.loads(a.read_text(encoding="utf-8-sig")) == {"ssid": "PEMF-Gateway", "pass": k1["pass"]} and not b.exists()
@@ -133,7 +134,7 @@ def test_ProgramData_YAZILAMAZSA_kullanici_dosyasina_ikisi_de_yazilamazsa_GECICI
     assert k["kaynak"] == "uretildi" and b.is_file(), (k, "ikinci dosyaya KAYDEDİLMEDİ")
     assert json.loads(b.read_text(encoding="utf-8-sig"))["pass"] == k["pass"]
     k2, log = _coz(tmp_path, [yazilamaz, engel / "baska" / "hotspot.json"])
-    assert k2["kaynak"] == "uretildi-kaydedilemedi" and len(k2["pass"]) == 16
+    assert k2["kaynak"] == "uretildi-kaydedilemedi" and OKUNUR.fullmatch(k2["pass"])
     assert any("KAYDEDILEMEDI" in s for s in log) and not [s for s in log if k2["pass"] in s]
 
 

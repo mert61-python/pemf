@@ -284,7 +284,7 @@
     "devreDisi": "Disabled",
     "donanimSurucusu": "Hardware Driver",
     "hata": "Error",
-    "hotspotParola": "To connect a phone to this Wi-Fi: network {{ssid}} · password {{parola}} (unique to this device)",
+    "hotspotParola": "To type it by hand: network {{ssid}} · password {{parola}} (unique to this device)",
     "hotspotParolaBekliyor": "This Wi-Fi is still on with its previous password. For the new password unique to this device, close PEMF Vet Client and open it again; the password will appear here.",
     "hotspotPemfAcmiyor": "In this setup PEMF does not start the device Wi-Fi; the open hotspot's name and password are in Windows settings (Network & internet › Mobile hotspot).",
     "hotspotYabanci": "This computer is already sharing another Wi-Fi hotspot ({{ssid}}), so PEMF's Wi-Fi was not started. Connect the phone to that network, or first turn that hotspot off in Windows settings, then close PEMF Vet Client and open it again.",
@@ -294,6 +294,12 @@
     "sistemBaglantisi": "System Connection",
     "uyari": "Warning",
     "uygulamaBaglantisi": "App Connection",
+    "wifiBagla": "Connect a phone to this Wi-Fi",
+    "wifiGizle": "Hide",
+    "wifiKarekodEtiketi": "Device Wi-Fi QR code",
+    "wifiKarekodYok": "The QR code could not be shown — type the password below by hand.",
+    "wifiKarekodYonerge": "Scan this QR code with the phone's camera; the phone joins the network by itself.",
+    "wifiTelefonBagli": "This phone is already connected to the device — no need to join the Wi-Fi separately.",
     "yenileEtiketi": "Refresh system status"
   },
   "uzakErisim": {

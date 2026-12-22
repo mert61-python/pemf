@@ -3,7 +3,7 @@
  * GatewayStatusPanel — Python gateway_status_widget.py'nin React karşılığı.
  * Mosquitto broker, MQTT, Network, Bridge durumunu gösterir.
  */
-import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
+import { Image, Platform, StyleSheet, Text, View, TouchableOpacity } from "react-native";
 import { useState, useEffect, useCallback } from "react";
 import { colors, spacing, typography, rf, rs, radius, touch } from "@/theme/tokens";
 import { useLiveData } from "@/context/LiveDataContext";
@@ -117,8 +117,9 @@ export function GatewayStatusPanel() {
         label={t("ayarlar.sistemDurumu.kablosuzBaglanti")}
         state={stale ? "unknown" : gwInfo.hotspotActive ? "online" : "offline"}
       />
-      {/* HU-242.1 (Y538): parola artık CİHAZ BAŞINA (kurulumda üretilir) — telefon bu Wi-Fi'ye bağlanmak için onu buradan okur. Sunucu
-          yalnız cihazın kendi ekranına gönderir; yoksa (LAN / tünel / eski backend) satır çizilmez. */}
+      {/* HU-242.1 (Y538): parola artık CİHAZ BAŞINA (kurulumda üretilir) — sunucu yalnız cihazın kendi ekranına gönderir; yoksa (LAN /
+          tünel / eski backend) çizilmez. SHP-4 (sahip 21-12): parola SÜREKLİ yazılı durmaz — "Telefonu bu Wi-Fi'ye bağla" düğmesi; basınca
+          karekod + elle yazmak için okunur parola. Hotspot kapalıyken düğme yok (bağlanılacak ağ yok). */}
       {/* R4b-F.1: hotspot'u PEMF açmadıysa "kapatıp yeniden açın" (R4-A.1) sonuç vermez → nedeni ve DOĞRU yolu yaz. Sunucu alanları
           karşılıklı dışlar; sıra yine de güvenli olandan: (a) başka adla açık AP → (b) PEMF açmıyor → parola → bekliyor. */}
       {gwInfo.hotspotYabanciSsid ? (
@@ -130,15 +131,77 @@ export function GatewayStatusPanel() {
           {t("ayarlar.sistemDurumu.hotspotPemfAcmiyor")}
         </Text>
       ) : gwInfo.hotspotParola ? (
-        <Text style={styles.hotspotParola} selectable testID="sistem-durumu-hotspot-parola">
-          {t("ayarlar.sistemDurumu.hotspotParola", { ssid: gwInfo.hotspotSsid || "PEMF-Gateway", parola: gwInfo.hotspotParola })}
-        </Text>
+        gwInfo.hotspotActive ? <WifiBaglaKutusu ssid={gwInfo.hotspotSsid || "PEMF-Gateway"} parola={gwInfo.hotspotParola} /> : null
       ) : gwInfo.hotspotParolaBekliyor ? (
         // R4-A.1: güncellemede hotspot önceki parolasıyla açık kaldıysa parola satırı yerine neden + yapılacak
         <Text style={styles.hotspotParola} testID="sistem-durumu-hotspot-parola-bekliyor">
           {t("ayarlar.sistemDurumu.hotspotParolaBekliyor")}
         </Text>
+      ) : Platform.OS !== "web" && wsConnected ? (
+        // SHP-4: telefon uygulaması cihaza ZATEN bağlı (aynı Wi-Fi, klinik ağı ya da tünel) → Wi-Fi'ye ayrıca bağlanmak gerekmez.
+        <Text style={styles.hotspotParola} testID="sistem-durumu-wifi-telefon-bagli">
+          {t("ayarlar.sistemDurumu.wifiTelefonBagli")}
+        </Text>
       ) : null}
+    </View>
+  );
+}
+
+/**
+ * SHP-4: "Telefonu bu Wi-Fi'ye bağla" — basılınca karekod (telefonun kamerasıyla okutulur, parola yazılmaz; uç yalnız cihazın kendi ekranına
+ * açık) + elle yazmak için okunur parola. Parola basılmadan GÖRÜNMEZ. GEÇ GELEN VERİ: kutu açıkken parola / ad değişirse (2.4.2 parolasının
+ * göçü) karekod YENİDEN alınır; aynı değerle gelen yoklama yeniden istemez.
+ */
+function WifiBaglaKutusu({ ssid, parola }: { ssid: string; parola: string }) {
+  const { t } = useTranslation();
+  const [acik, setAcik] = useState(false);
+  // undefined = alınıyor · null = alınamadı (eski backend / hata) · dizge = data URI
+  const [karekod, setKarekod] = useState<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    if (!acik) return;
+    let gecersiz = false;
+    setKarekod(undefined);
+    apiGet<{ karekod?: string } | null>("/gateway/hotspot-karekod", null, { silent: true }).then((d) => {
+      if (!gecersiz) setKarekod(d?.karekod ?? null);
+    });
+    return () => {
+      gecersiz = true;
+    };
+  }, [acik, ssid, parola]);
+
+  return (
+    <View style={styles.wifiKutu}>
+      <TouchableOpacity
+        onPress={() => setAcik((a) => !a)}
+        style={styles.wifiDugme}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: acik }}
+        testID="sistem-durumu-wifi-bagla"
+      >
+        <Text style={styles.wifiDugmeMetni}>{acik ? t("ayarlar.sistemDurumu.wifiGizle") : t("ayarlar.sistemDurumu.wifiBagla")}</Text>
+      </TouchableOpacity>
+      {acik && (
+        <View style={styles.wifiIcerik}>
+          <Text style={styles.hotspotParola}>{t("ayarlar.sistemDurumu.wifiKarekodYonerge")}</Text>
+          {karekod ? (
+            <Image
+              source={{ uri: karekod }}
+              style={styles.karekod}
+              resizeMode="contain"
+              accessibilityLabel={t("ayarlar.sistemDurumu.wifiKarekodEtiketi")}
+              testID="sistem-durumu-wifi-karekod"
+            />
+          ) : karekod === null ? (
+            <Text style={styles.hotspotParola} testID="sistem-durumu-wifi-karekod-yok">
+              {t("ayarlar.sistemDurumu.wifiKarekodYok")}
+            </Text>
+          ) : null}
+          <Text style={styles.hotspotParola} selectable testID="sistem-durumu-hotspot-parola">
+            {t("ayarlar.sistemDurumu.hotspotParola", { ssid, parola })}
+          </Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -211,4 +274,18 @@ const styles = StyleSheet.create({
   dot: { width: rs(8), height: rs(8), borderRadius: 4 },
   rowValue: { fontSize: typography.small, fontWeight: "700" },
   hotspotParola: { color: colors.textMuted, fontSize: typography.small, paddingHorizontal: spacing.sm },
+  // SHP-4: "Telefonu bu Wi-Fi'ye bağla" — dokunma hedefi touch.min (44 px); karekod beyaz zeminde (kamera okusun), sabit boyut.
+  wifiKutu: { gap: spacing.xs },
+  wifiDugme: {
+    minHeight: touch.min,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.primary,
+  },
+  wifiDugmeMetni: { color: colors.primary, fontSize: typography.small, fontWeight: "700", textAlign: "center" },
+  wifiIcerik: { gap: spacing.xs, alignItems: "center" },
+  karekod: { width: rs(200), height: rs(200), backgroundColor: "#ffffff", borderRadius: radius.md },
 });

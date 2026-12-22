@@ -130,7 +130,8 @@ def test_KRITIK_guncelleme_sirasi_acik_KAPANIR_sonraki_kosu_uretir_ve_AYNI_kosud
     assert pc.parola() is None
     cagri, gunluk, _ = pc.kos("yok")  # PEMF kapanıp açıldı / Windows boşta kapattı
     p = pc.parola()
-    assert p and len(p) == 16, "hotspot kapandıktan sonra parola ÜRETİLMEDİ"
+    # SHP-4: okunur biçim (5 kelime + 2 rakam)
+    assert p and re.fullmatch(r"[a-z]{3,8}(-[a-z]{3,8}){4}-[0-9]{2}", p), "hotspot kapandıktan sonra parola ÜRETİLMEDİ"
     assert _uygulanan(cagri) == [p], f"üretilen parola AYNI koşuda uygulanmadı: {cagri}"
     assert "URETILDI ve kaydedildi" in gunluk and p not in gunluk
     once = pc.dosya.read_bytes()

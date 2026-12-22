@@ -5,6 +5,7 @@
 # başlatamaz). Bu yüzden setup_services.ps1 bunu (1) logon Scheduled Task'a kaydeder
 # (her açılışta kullanıcı oturumunda çalışır) + (2) kurulumda bir kez çalıştırır.
 # HU-242.1 (Y538): parola CİHAZ BAŞINA, ilk açılışta üretilir (aşağıdaki ÇÖZÜMLEME notu) — kodda açık değer YOK.
+# SHP-4: parola OKUNUR (5 sık kelime + 2 rakam; New-PemfHotspotParolasi); telefon cihaz ekranındaki karekodu okutur (parola yazılmaz).
 # =============================================================================
 param(
     [string]$Ssid,
@@ -120,17 +121,86 @@ if ($BekciKipi -and -not (Test-PemfBackendCalisiyor)) {
     exit 0
 }
 
-# HU-242.1 (Y538): cihaz başına hotspot parolası — 16 karakter, karışmayan harf + rakam (56 simge, ~92 bit), kriptografik RNG.
+# HU-242.1 (Y538): cihaz başına hotspot parolası, kriptografik RNG. SHP-4 (sahip 21-12: "bu şifre ne Allah aşkına, hiç kullanıcı dostu
+# değil"): 2.4.2'nin 16 karakterlik rastgele parolası yerine OKUNUR parola — 5 sık Türkçe kelime (Türkçe karaktersiz, küçük harf; 1024
+# kelimelik liste = kelime başına 10 bit) + 2 rakam, tireyle: ör. "kedi-limon-bulut-elma-defne-47". Birincil yol karekod (parola yazılmaz,
+# cihaz ekranı "Telefonu bu Wi-Fi'ye bağla"); okunur biçim elle yazmak içindir. UZUNLUK WPA2 ÇEVRİMDIŞI KIRMA HESABIYLA: yakalanan el
+# sıkışması / PMKID ile her deneme PBKDF2-SHA1 4096 tur; tek üst düzey GPU ≈ 2,5 milyon deneme / sn (2^21,3). 1024^5 × 100 = 2^56,6
+# olasılık → ortalama ~450 GPU-yılı. YETMEYENLER (bu ağda düz HTTP LAN trafiği var): 8 haneli rakam 2^26,6 (~40 sn) · 3 kelime + 2 rakam
+# 2^36,6 (~10 sa) · 4 kelime + 2 rakam 2^46,6 (~1,3 GPU-yılı; 100 GPU ile ~5 gün). Seçim YANSIZ: kelime = 2 bayt % 1024 (65536 tam
+# bölünür), rakam = bayt < 200 reddederek örnekleme. Kapı: tests/test_SHP4_hotspot_okunur_parola_ve_karekod.py
 function New-PemfHotspotParolasi {
-    $abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'
-    $b = New-Object byte[] 16
+    $kelimeler = @(@'
+abajur abant abla ada adana adres aerobik afyon ahenk ahtapot ahududu aile akasya akbaba akdeniz akik akordeon akraba aksaray
+alageyik alanya albatros alev alfabe alp alpaka amasra amasya amazon ambar amber amca ametist ampul anahtar ananas anka ankara
+anne antalya anten antik antilop ardahan armut aroma arp artvin asa asil aslan assos asteroit astronot atina atlas atmaca avize
+avlu avokado avukat ayder ayna ayran ayva baba badem bahar bakkal bakla baklava bal bale balina balkon balon bambu bamya banjo
+banka banyo barbunya bardak basit basket batman bavul bayburt bayrak bayram bebek bej benzin berber bere berjer berlin bern
+berrak beste besteci beton beyaz beyzbol bez bezelye biber biberiye bilardo bilecik bilet bilezik bilge bilgi bilim bilmece
+bilye bitlis bizon bodrum boks bolu bora borazan bordo bornoz bostan bot boya boza brokoli bronz buhar bulgur bulut bulutlu
+bulvar burdur bursa burun buz buzlu buzul cadde cam ceket cenevre cevap ceviz ceyhan ceylan cezve cin cips cirit civciv cuma
+daire dakika dal dalga dama dana dans dantel dar darbuka dart davet davul dede define defne defter delta demir demirci demlik
+denge dengeli deniz denizci denizli depo dere derece dereotu dergi deri derin ders destan deterjan dev deve dicle dil diploma
+divan dokuma dolap dolma dolu domates dondurma dost dostluk dublin duman durak dut duvar ebru eczane edirne efe efes eflatun
+efsane ege egzotik ejderha ekim ekmek ekran ekvator elbise eldiven elma elmas emek enerji enginar erciyes erik erzincan erzurum
+eski eskrim espri etek etiket ezgi ezogelin fabrika far fare fasulye fayans fener feribot fermuar festival fethiye fidan fikir
+fil file filiz film fincan firuze fiskiye flama flamingo fok fren frezya frizbi futbol galaksi gar garson gaz gazete gazoz gece
+gediz gelincik gemi gergedan geyik gezegen gezi giresun gitar gizli gofret gol golf gong grafit gram granit greyfurt gri hacivat
+hafif hafta hakem haki hakim hala halat halay hamak hamam hamsi hamur han hareket harf harika harita harran hat hatay havlu
+havuz hayal hazine haziran hece hedef hediye helva hentbol hesap heykel hikaye himalaya hindi horon horoz hortum hurma ibrik
+iguana ihlamur iklim iletki ilgaz ilham ilkbahar imbat ince incelik inci incir inek ipek iplik iris iskele iskender ispanak
+isparta ispinoz istakoz istanbul istasyon itfaiye ivme izmir jaguar judo kabak kablo kadeh kadife kafe kahire kahkaha kahraman
+kahve kaju kakao kalamar kalay kale kalem kalfa kalkan kamelya kamera kamp kamyon kanal kanarya kanca kanepe kanguru kano kantar
+kanun kanyon kaplan kaptan kar karaca karaman karanfil karate karayel karbon kardelen kare karga karides karnaval karne karpuz
+kars kart kartal karton kasaba kase kasiyer katmer kavak kaval kavanoz kavun kavurma kaya kayak kaykay kaymak kaynak kayseri kaz
+kazak kazma kebap kedi kefal kefir kehribar kek kekik keklik kelebek kelime keman kemer kent kereviz kermes kervan kese kesir
+keskin kestane keten kevgir keyif kibar kibrit kil kilim kilis kilit kimyon kiraz kiremit kirpi kitap kivi klarnet klavye koala
+kocaeli koku kolay kolon kolonya koltuk kolye komodin komposto konak koni konser konsol konya kor korna koro kova koy koyun
+kraker kravat krem krep kriket kristal krom kubbe kukla kule kum kumbara kumlu kumpir kumru kumsal kunduz kupa kurabiye kurdele
+kurt kutlama kutu kutup kuvars kuvvet kuyumcu kuzen kuzgun kuzu labirent lacivert ladin lahana lahmacun lale lama lamba lastik
+lav lavanta leblebi leopar levrek leylak leylek lezzet lila liman limon limonata litre lizbon lodos lokanta lokum londra lor
+losyon lotus macera madalya madenci madrid mahalle makara makarna makas malatya manav manda mandolin mango manisa manolya mantar
+marangoz maraton mardin marimba market marmara marmaris marmelat mars mart marul masa masal mat matara matkap mavi maya maymun
+mektup melodi meltem memur menderes mendil menemen menzil merak mercan mercek mercimek merdane merdiven mermer mersin meteor
+metre metro mevsim mey meydan meyve mezgit midyat midye milano mimar mimoza minder minik misket mizah model modern mont mor
+morina mors moskova motor mozaik mum muson mutfak mutlu muz nadir nakarat nane napoli nar nazik nebula nehir nemrut nergis net
+ney nezaket nikel nil nine nisan nohut nokta nota numara ocak oda oduncu oklava okul okyanus olgun olta omlet opal opera orak
+oran ordu orka orkestra orkide orkinos orman ortanca oslo osmaniye otel otlak otopark otoyol ova oyun oyuncak oyuncu paket
+palamut palmiye palto pamuk pancar panda pantolon papatya para paris park parke parlak pasta patates paten patika pazar pekin
+pekmez pelikan pembe pencere penguen pense perde pergel peri pervane peynir pide pijama piknik pil pilates pilav pilot piramit
+piyano pizza plan plastik platin polis polka polo porselen porsuk portakal posta postane poyraz prag pratik priz prizma proje
+puding puf pul puma pusula radar radyo raf rakam raket rakun rehber rende renk renkli resim ressam revani reyhan ringa ritim
+rize robot roka roket roma roman rota rozet rumba saat sabah sabit sabun sade safir safran sahan sahil sahne sahra sakarya sakin
+salam salata salep salon salsa samba samsun samur sanat sancak sandal sandalet sandalye saniye sansar santur sapanca saray
+sardalya sardunya sarma saten saz sazan sebze sedir sehpa sekreter semaver sepet sera seramik sergi serin sert servi ses sessiz
+sevgi sevgili sevilla sevimli seyhan side sihir sihirbaz siirt silecek silgi silindir simit sincap sinema sinop sirk sirke sis
+sistem sivas sivri siyah soda sofra sokak solo solucan somon somun sonar sonbahar soru soylu sporcu stadyum sucuk susam tabak
+tablo tabure tahin taht tahta taksi takvim talih tan tanbur tango tantuni tarak tarhana tarih tarla tat tatil tava tavan tavla
+tavuk tavus tay tayfun taze tef teke tekerlek tekne telefon teleskop temel temiz temmuz tencere tenis tepe tepsi terazi tere
+terlik terminal termos terzi testere testi teyze tilki timsah titan tiyatro tohum toka tokat tokyo tombul ton top topaz toplama
+toprak torba tornado toros torun tost tozlu trabzon tramvay tren trompet tropik truva tuba tulum tulumba tuna turkuaz turna turp
+turuncu tutulma tuval tuz tuzlu ufuk ulu umut uskumru uslu usta uydu uyum uzay uzun vadi vaha valiz vals van vanilya vapur vasak
+vazo venedik vida vites vitrin viyana viyola voleybol volga volkan yakut yalova yapboz yaprak yarasa yasemin yat yatak yay yayla
+yaz yazar yelek yelken yem yeni yetkin yoga yol yolculuk yorgan yosun yozgat yumurta yunus yuvarlak zafer zambak zar zarafet
+zarf zarif zebra zeka zeki zemin zencefil zengin zeplin zevk zeybek zeytin zil zincir zinde zirve zurna
+'@ -split '\s+' | Where-Object { $_ })
     $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
-    try { $rng.GetBytes($b) } finally { $rng.Dispose() }
-    return (-join ($b | ForEach-Object { $abc[[int]$_ % $abc.Length] }))
+    try {
+        $parca = New-Object System.Collections.Generic.List[string]
+        $b = New-Object byte[] 2
+        for ($i = 0; $i -lt 5; $i++) {
+            $rng.GetBytes($b)
+            $parca.Add($kelimeler[((([int]$b[0]) -shl 8) -bor [int]$b[1]) % $kelimeler.Count])
+        }
+        $r = New-Object byte[] 1
+        do { $rng.GetBytes($r) } while ($r[0] -ge 200)
+        $parca.Add(('{0:D2}' -f ([int]$r[0] % 100)))
+    } finally { $rng.Dispose() }
+    return ($parca -join '-')
 }
 
 # HU-242.1: kimlik çözümü — parametre → ortam → hotspot.json (sırayla `Dosyalar`) → (`Uret` ise) ÜRET + ilk yazılabilir dosyaya kaydet.
-# Dönüş @{ Ssid; Pass; Kaynak } (parametre | ortam | dosya | uretildi | uretildi-kaydedilemedi | yok). Parola GÜNLÜĞE ASLA yazılmaz.
+# Dönüş @{ Ssid; Pass; Kaynak } (parametre | ortam | dosya | goc | uretildi | uretildi-kaydedilemedi | yok). Parola GÜNLÜĞE ASLA yazılmaz.
 function Get-PemfHotspotKimligi([string]$Ssid, [string]$Pass, [string[]]$Dosyalar, [string]$VarsayilanSsid, [switch]$Uret) {
     $kaynak = $(if ($Pass) { 'parametre' } else { '' })
     if (-not $Ssid -and $env:PEMF_HOTSPOT_SSID) { $Ssid = $env:PEMF_HOTSPOT_SSID }
@@ -141,10 +211,24 @@ function Get-PemfHotspotKimligi([string]$Ssid, [string]$Pass, [string[]]$Dosyala
         try {
             $hc = Get-Content -LiteralPath $d -Raw -Encoding UTF8 | ConvertFrom-Json
             if (-not $Ssid -and $hc.ssid) { $Ssid = [string]$hc.ssid }
-            if (-not $Pass -and $hc.pass) { $Pass = [string]$hc.pass; $kaynak = 'dosya' }
+            if (-not $Pass -and $hc.pass) { $Pass = [string]$hc.pass; $kaynak = 'dosya'; $parolaDosyasi = $d; $dosyaSsid = [string]$hc.ssid }
         } catch { Log "hotspot.json okunamadi ($d): $($_.Exception.GetType().Name)" }
     }
     if (-not $Ssid) { $Ssid = $VarsayilanSsid }
+    # SHP-4 GÖÇÜ: 2.4.2'nin rastgele parolası (16 karakter, karışmayan harf + rakam) BİR KEZ okunur biçime çevrilir — YALNIZ üretim izni
+    # varken (hotspot bizde açık DEĞİL — R4-A.1; Kapat / Kontrol değil) ve parola DOSYADAN geldiyse (parametre / ortam / başka biçimdeki
+    # elle konmuş parolaya dokunulmaz). Yeni parola AYNI koşuda uygulanır (ana akış); bağlı telefonların Wi-Fi'si bir kez düşer, karekodla
+    # yeniden bağlanırlar (sürüm notu, K6). Kaydedilemezse eski parola SÜRER (her açılışta değişen geçici parola daha kötü). Parola GÜNLÜĞE yazılmaz.
+    if ($kaynak -eq 'dosya' -and $Uret -and $Pass -cmatch '^[ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789]{16}$') {
+        $yeni = New-PemfHotspotParolasi
+        try {
+            $dSsid = $(if ($dosyaSsid) { $dosyaSsid } else { $Ssid })
+            (@{ ssid = $dSsid; pass = $yeni } | ConvertTo-Json -Compress) | Set-Content -LiteralPath $parolaDosyasi -Encoding UTF8 -ErrorAction Stop
+            $Pass = $yeni
+            $kaynak = 'goc'
+            Log "Hotspot parolasi: 2.4.2 bicimi OKUNUR bicime cevrildi (bir kez; $parolaDosyasi) - bagli telefonlar karekodla yeniden baglanir."
+        } catch { Log "UYARI: hotspot parolasi okunur bicime CEVRILEMEDI ($parolaDosyasi): $($_.Exception.GetType().Name) - eski parola surer." }
+    }
     if (-not $Pass -and $Uret) {
         $Pass = New-PemfHotspotParolasi
         $kaynak = 'uretildi-kaydedilemedi'

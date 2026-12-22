@@ -108,6 +108,7 @@ GOLDEN_ROUTES = {
     ("/api/dashboard-snapshot", "GET"),
     ("/api/discovery", "GET"),
     ("/api/gateway/status", "GET"),
+    ("/api/gateway/hotspot-karekod", "GET"),
     ("/api/hardware/auto_preset", "POST"),
     ("/api/hardware/cleanup_esp", "POST"),
     ("/api/hardware/command", "POST"),
@@ -324,4 +325,5 @@ def test_route_contract_unchanged():
     # → 155 (+3 DI3 dijital ikize canlı kabin kamerası: ikiz/kamera/{baslat POST, kare GET, durdur POST}), 2026-12-06 (istem 98)
     # → 156 (+1 TE-4 · Y521: ai/pro/surdur POST — kayıp nedeniyle duraklatılan AI Pro sürüşünü operatör onayıyla sürdür), 2026-12-17 (istem 120 R1b)
     # → 161 (+5 SHP-24 seans şablonları: seans-sablonlari GET+POST, /{kimlik} PUT+DELETE, /{kimlik}/yukle POST), 2026-12-22 (R243 E:G7a)
-    assert len(current) == len(beklenen) == 161 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)
+    # → 162 (+1 SHP-4 cihaz Wi-Fi karekodu: gateway/hotspot-karekod GET — yalnız cihazın kendi ekranı), 2026-12-22 (R243 E:G4a)
+    assert len(current) == len(beklenen) == 162 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)

@@ -240,6 +240,54 @@ async def gateway_status(request: Request = None):  # HU-242.1: doğrudan çağr
     }
 
 
+def _wifi_karekod_dizgesi(ssid: str, parola: str) -> str:
+    """SHP-4: telefon kameralarının tanıdığı Wi-Fi karekodu metni (`WIFI:T:WPA;S:<ad>;P:<parola>;;`); ad / parolada `\\ ; , " :` ters
+    bölüyle kaçar (biçimin kuralı — kaçmazsa `;` içeren ad / parola yanlış ağa / parolaya okunur)."""
+
+    def kac(s: str) -> str:
+        return re.sub(r'([\\;,":])', r"\\\1", s)
+
+    return f"WIFI:T:WPA;S:{kac(ssid)};P:{kac(parola)};;"
+
+
+def _karekod_png(metin: str) -> bytes:
+    """SHP-4 · K1: karekod OpenCV ile (`cv2.QRCodeEncoder`, deps'te var — yeni bağımlılık YOK); modül başına 8 px, en yakın komşu ile büyütülür
+    (ekranda bulanıklaşmaz). İçerik GÜNLÜĞE yazılmaz."""
+    import cv2
+
+    kare = cv2.QRCodeEncoder.create().encode(metin)
+    ok, png = cv2.imencode(".png", cv2.resize(kare, None, fx=8, fy=8, interpolation=cv2.INTER_NEAREST))
+    # Ulaşılamaz kol (kanıt): cv2'nin PNG kodlayıcısı geçerli 2B uint8 görüntüde düşmez.
+    if not ok:  # pragma: no cover — ulaşılamaz (yukarıdaki not)
+        raise RuntimeError("png kodlanamadı")
+    return png.tobytes()
+
+
+@router.get("/api/gateway/hotspot-karekod")
+async def hotspot_karekod(request: Request):
+    """SHP-4: cihaz Wi-Fi'sinin karekodu — telefonun kamerasıyla okutulur, parola elle yazılmaz. YALNIZ cihazın kendi ekranına (loopback; LAN /
+    tünel 403 — `hotspotParola` ile aynı kural); PEMF'in açmadığı ağda (R4b-F.1 a / b) ya da parola yokken 404. Parola / karekod GÜNLÜĞE ve
+    önbelleğe GİRMEZ (`no-store`). Yanıt `{"karekod": "data:image/png;base64,…"}` — arayüz kimlik başlıklı `apiGet` ile alır."""
+    import base64
+
+    from fastapi.responses import JSONResponse
+
+    if not _cihaz_ekrani(request):
+        raise HTTPException(status_code=403, detail={"kod": "yalnizCihazEkrani"})
+    ssid, parola = await asyncio.to_thread(_hotspot_kimligi)
+    if not parola or _hotspot_pemf_acmiyor() or await asyncio.to_thread(_hotspot_yabanci_ssid):
+        raise HTTPException(status_code=404, detail={"kod": "parolaYok"})
+    try:
+        png = await asyncio.to_thread(_karekod_png, _wifi_karekod_dizgesi(ssid, parola))
+    except Exception:
+        logger.warning("hotspot karekodu üretilemedi")  # içerik (parola) bilerek YAZILMAZ
+        raise HTTPException(status_code=503, detail={"kod": "karekodUretilemedi"}) from None
+    return JSONResponse(
+        {"karekod": "data:image/png;base64," + base64.b64encode(png).decode("ascii")},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 @router.get("/api/dashboard-snapshot")
 async def get_dashboard_snapshot():
     """Donanımdan ve broker'dan alınan gerçek zamanlı veriler (React Native için)."""
