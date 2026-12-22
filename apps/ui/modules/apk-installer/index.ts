@@ -23,11 +23,6 @@ interface ApkInstallerNative {
 const yerli =
   Platform.OS === "android" ? requireOptionalNativeModule<ApkInstallerNative>("ApkInstaller") : null;
 
-/** Native modül gerçekten yüklü mü? (Yedek yola düşmek gerekip gerekmediğini söyler.) */
-export function apkKuruculVarMi(): boolean {
-  return yerli !== null;
-}
-
 /**
  * "Bilinmeyen kaynaklardan uygulama yükleme" izni verilmiş mi?
  * Modül yoksa `true` döner — izinsizliği varsaymak, yükleyiciyi hiç denememeye yol açardı.

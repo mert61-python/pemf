@@ -25,7 +25,6 @@ function yukle(os: string, yerli: unknown): Mod {
 
 it("yerel modül yoksa (iOS) hiçbir işlev atmaz; güvenli varsayılanlar", async () => {
   const m = yukle("ios", { apkKur: jest.fn(async () => true) });
-  expect(m.apkKuruculVarMi()).toBe(false);
   expect(m.kurulumIzniVarMi()).toBe(true);
   await expect(m.izinEkraniniAc()).resolves.toBe(false);
   await expect(m.apkKur("file:///a.apk")).resolves.toBe(false);
@@ -52,7 +51,6 @@ it("yerel modül varsa çağrılar aynen iletilir", async () => {
     indirmeServisiniDurdur: jest.fn(async () => true),
   };
   const m = yukle("android", yerli);
-  expect(m.apkKuruculVarMi()).toBe(true);
   expect(m.kurulumIzniVarMi()).toBe(false);
   await expect(m.izinEkraniniAc()).resolves.toBe(true);
   await expect(m.apkKur("file:///cache/pemf-vet-14.apk")).resolves.toBe(true);

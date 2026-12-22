@@ -14,7 +14,6 @@ jest.mock("../../../modules/apk-installer", () => ({
   apkKur: (...a: unknown[]) => mockApkKur(...(a as [])),
   kurulumIzniVarMi: () => mockIzinVarMi(),
   izinEkraniniAc: () => mockIzinEkrani(),
-  apkKuruculVarMi: () => true,
   // ⚠️ Yerel modul YOKMUS gibi bos dize doner (eski APK davranisi): akis SURMELI.
   // Gercek dogrulama vakalari `sha256Hesapla` enjeksiyonuyla ayri testlerde olculuyor.
   dosyaSha256: jest.fn(async () => ""),

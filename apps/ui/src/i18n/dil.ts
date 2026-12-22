@@ -13,7 +13,6 @@ import { I18N_EN_ACIK } from "./bayrak";
 import { etkinDilDegeri, type Dil } from "./durum";
 
 export type { Dil };
-export const DILLER: readonly Dil[] = ["tr", "en"];
 export const YEDEK_DIL: Dil = "tr";
 export const DIL_DEPO_ANAHTARI = "pemf.dil";
 
