@@ -1054,6 +1054,15 @@ function MedicalDisclaimer() {
  * sınıfı `xai_hedef` ile döner (harita artık tahmin edilen sınıfın kanıtı; eskiden "Sağlıklı" sonuçta bile "Hasta"
  * kararının kanıtı gösteriliyordu). `xai_hedef` yoksa (retikülosit ya da eski sunucu) genel başlık kalır.
  */
+/** UX-028: model güveni NİTEL düzeyle (yüzde kesinlik izlenimi verir): ≥ %90 yüksek · ≥ %70 orta · altı düşük. `guven` 0–1;
+ *  ayrıntıda gösterilen yüzdeyle AYNI yuvarlama (bir ondalık — 0,9 × 100 kayan noktada 90,000…01 olur). */
+function guvenDuzeyi(guven: number): string {
+  const yuzde = Math.round(guven * 1000) / 10;
+  if (yuzde >= 90) return i18n.t("ai.termal.guvenYuksek");
+  if (yuzde >= 70) return i18n.t("ai.termal.guvenOrta");
+  return i18n.t("ai.termal.guvenDusuk");
+}
+
 function isiHaritasiBasligi(r: { xai_hedef?: string; xai_gosterim?: string }): string {
   // UX-022: konturlu harita (2.4.3 sunucusu) → kısa başlık; "kırmızı = …" açıklaması kontur için YANLIŞ olurdu.
   if (r.xai_gosterim === "kontur") {
@@ -2053,11 +2062,11 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
             // ── Termal ──
             if (result.prediction) {
               const sick = result.prediction.label === "Sick";
-              const prob = result.prediction.confidence !== undefined ? Math.round(result.prediction.confidence * 100) : null;
+              const duzey = result.prediction.confidence !== undefined ? guvenDuzeyi(result.prediction.confidence) : null;
               return sick
-                ? <ResultInterpretation tone="alert" emoji="🌡️" title={prob != null ? t("ai.termal.anormallikGuven", { prob }) : t("ai.termal.anormallik")}
+                ? <ResultInterpretation tone="alert" emoji="🌡️" title={duzey != null ? t("ai.termal.anormallikGuven", { duzey }) : t("ai.termal.anormallik")}
                     text={t("ai.termal.anormallikMetin")} />
-                : <ResultInterpretation tone="positive" emoji="🌡️" title={prob != null ? t("ai.termal.anormallikYokGuven", { prob }) : t("ai.termal.anormallikYok")}
+                : <ResultInterpretation tone="positive" emoji="🌡️" title={duzey != null ? t("ai.termal.anormallikYokGuven", { duzey }) : t("ai.termal.anormallikYok")}
                     text={t("ai.termal.anormallikYokMetin")} />;
             }
             // ── Segmentasyon ──
@@ -2146,8 +2155,10 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
           {result.prediction && (() => {
              const lbl = result.prediction.label === "Sick" ? t("ai.termal.hastaRiskli") : t("kontrol.efield.saglikli");
              const prob = result.prediction.confidence !== undefined ? (result.prediction.confidence * 100).toFixed(1) : "?";
+             // UX-028: düzey yüzdeden ÖNCE (yüzde yalnız ayrıntıda); güven yoksa düzey uydurulmaz ("?").
+             const duzey = result.prediction.confidence !== undefined ? guvenDuzeyi(result.prediction.confidence) : "?";
              // SG.G4-3: model güveni DOĞRULUK DEĞİLDİR (softmax alakasız girdide de %95 verir) — eski etiket "Doğruluk" yanıltıyordu.
-             return <Text style={styles.resultText}><Trans i18nKey="ai.termal.tespitSatiri" values={{ etiket: lbl, oran: prob }} components={{ kalin: <Text style={{fontWeight:'bold', color: result.prediction.label === "Sick" ? colors.danger : colors.success}} /> }} /></Text>;
+             return <Text style={styles.resultText}><Trans i18nKey="ai.termal.tespitSatiri" values={{ etiket: lbl, oran: prob, duzey }} components={{ kalin: <Text style={{fontWeight:'bold', color: result.prediction.label === "Sick" ? colors.danger : colors.success}} /> }} /></Text>;
           })()}
           {result.counts && (
             <>

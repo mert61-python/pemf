@@ -462,8 +462,9 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     mockHastaNo += 1;
     const tr = render(<AiHubScreen />);
     await gorselAnaliz(tr, "Termal", "Galeriden Seç", "AI Analizini Başlat", termal);
-    expect(tr.getByText(/Termal anormallik · model güveni %95$/)).toBeTruthy();
-    expect(tr.getByText("Termal Tespit: Hasta (Riskli) (Model güveni: %95.3 — modelin kendi tahminine güveni; doğruluk değildir)")).toBeTruthy();
+    // UX-028: eylem söyleyen başlık + nitel güven; ayrıntıda "Riskli" + düzey + yüzde
+    expect(tr.getByText(/Sıcaklık farkı var — iltihap olabilir, bölgeyi muayene edin · model güveni yüksek$/)).toBeTruthy();
+    expect(tr.getByText("Termal Tespit: Riskli (model güveni yüksek, %95.3 — modelin kendi tahminine güveni; doğruluk değildir)")).toBeTruthy();
     tr.unmount();
     mockHastaNo += 1;
     const tr2 = render(<AiHubScreen />);
@@ -483,8 +484,8 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     mockHastaNo += 1;
     const en = render(<AiHubScreen />);
     await gorselAnaliz(en, "Thermal", "Choose from Gallery", "Start AI Analysis", termal);
-    expect(en.getByText(/Thermal anomaly · model confidence 95%$/)).toBeTruthy();
-    expect(en.getByText("Thermal Detection: Sick (At Risk) (Model confidence: 95.3% — the model's own confidence in its prediction; not accuracy)")).toBeTruthy();
+    expect(en.getByText(/Temperature difference — may be inflammation, examine the area · model confidence high$/)).toBeTruthy();
+    expect(en.getByText("Thermal Detection: At risk (model confidence high, 95.3% — the model's own confidence in its prediction; not accuracy)")).toBeTruthy();
     en.unmount();
     mockHastaNo += 1;
     const en2 = render(<AiHubScreen />);

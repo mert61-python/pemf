@@ -140,10 +140,10 @@ it("KRİTİK G4-2: termal canlıda kapı 422 → ESKİ teşhis ekrandan KALKAR, 
   kuyruk = [TERMAL_HASTA, TERMAL_RED];
   const u = await canliAc(/^Termal/);
   await ilerle(1100);
-  expect(u.queryByText(/Termal anormallik ·/)).toBeTruthy();
+  expect(u.queryByText(/Sıcaklık farkı var — iltihap olabilir, bölgeyi muayene edin ·/)).toBeTruthy();
   await ilerle(1100);
   expect(fetchMock).toHaveBeenCalledTimes(2);
-  expect(u.queryByText(/Termal anormallik ·/)).toBeNull();
+  expect(u.queryByText(/Sıcaklık farkı var — iltihap olabilir, bölgeyi muayene edin ·/)).toBeNull();
   expect(u.getByTestId("canli-durum").props.children).toMatch(/^Seçili kamera termal görüntü vermiyor — termal kamerayı seçin\./);
 });
 
@@ -175,7 +175,7 @@ it("KRİTİK G4-3: termal sonuç 'Doğruluk' DEMEZ, 'Model güveni' der; girdi d
   await act(async () => { fireEvent.press(u.getByRole("button", { name: "AI Analizini Başlat" })); });
   for (let i = 0; i < 12; i++) await act(async () => { await Promise.resolve(); });
   expect(u.queryByText(/Doğruluk/)).toBeNull();
-  expect(u.getByText(/Model güveni: %95\.3 — modelin kendi tahminine güveni; doğruluk değildir/)).toBeTruthy();
+  expect(u.getByText(/model güveni yüksek, %95\.3 — modelin kendi tahminine güveni; doğruluk değildir/)).toBeTruthy(); // UX-028
   expect(u.getByTestId("termal-girdi-uyarisi")).toBeTruthy();
 });
 
@@ -199,7 +199,7 @@ it("KRİTİK S-SGI.4: 'doğrulandı' termal sonuçta da palet YÖNÜ notu görü
   })];
   const u = await canliAc(/^Termal/);
   await ilerle(1100);
-  expect(u.queryByText(/Termal anormallik ·/)).toBeTruthy();
+  expect(u.queryByText(/Sıcaklık farkı var — iltihap olabilir, bölgeyi muayene edin ·/)).toBeTruthy();
   expect(u.getByTestId("termal-yon-notu").props.children.join("")).toBe(`ⓘ ${YON_NOTU}`);
   expect(u.queryByTestId("termal-girdi-uyarisi")).toBeNull();
 });
@@ -208,6 +208,6 @@ it("KARŞIT S-SGI.4: notu taşımayan (eski) yanıtta yön notu satırı ÇİZİ
   kuyruk = [TERMAL_HASTA];
   const u = await canliAc(/^Termal/);
   await ilerle(1100);
-  expect(u.queryByText(/Termal anormallik ·/)).toBeTruthy();
+  expect(u.queryByText(/Sıcaklık farkı var — iltihap olabilir, bölgeyi muayene edin ·/)).toBeTruthy();
   expect(u.queryByTestId("termal-yon-notu")).toBeNull();
 });

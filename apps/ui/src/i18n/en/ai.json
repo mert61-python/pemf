@@ -1588,14 +1588,17 @@
     "yorumBaslik": "AI Interpretation"
   },
   "termal": {
-    "anormallik": "Thermal anomaly",
-    "anormallikGuven": "Thermal anomaly · model confidence {{prob}}%",
+    "anormallik": "Temperature difference — may be inflammation, examine the area",
+    "anormallikGuven": "Temperature difference — may be inflammation, examine the area · model confidence {{duzey}}",
     "anormallikMetin": "A possible temperature anomaly (may be a focus of inflammation / infection) was detected in the thermal image. Have the area evaluated by a veterinarian.",
-    "anormallikYok": "No significant thermal anomaly",
-    "anormallikYokGuven": "No significant thermal anomaly · model confidence {{prob}}%",
+    "anormallikYok": "No notable temperature difference",
+    "anormallikYokGuven": "No notable temperature difference · model confidence {{duzey}}",
     "anormallikYokMetin": "No notable anomaly was seen in the thermal distribution.",
-    "hastaRiskli": "Sick (At Risk)",
-    "tespitSatiri": "Thermal Detection: <kalin>{{etiket}}</kalin> (Model confidence: {{oran}}% — the model's own confidence in its prediction; not accuracy)"
+    "guvenDusuk": "low",
+    "guvenOrta": "medium",
+    "guvenYuksek": "high",
+    "hastaRiskli": "At risk",
+    "tespitSatiri": "Thermal Detection: <kalin>{{etiket}}</kalin> (model confidence {{duzey}}, {{oran}}% — the model's own confidence in its prediction; not accuracy)"
   },
   "xai": {
     "isiHaritasiGenel": "🔍 Heat map — the regions the model looked at (red = strong influence on the decision)",

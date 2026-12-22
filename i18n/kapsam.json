@@ -2812,7 +2812,31 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "· model güveni %{{prob}}",
+     "sonra": [
+      "ai.termal.anormallikGuven",
+      "ai.termal.anormallikYokGuven"
+     ],
+     "gerekce": "UX-028 (istem 136B G5-AI, LİSTE-243-TAMAM): termal güven yüzdesi başlıkta nitel düzeye ('yüksek / orta / düşük') döndü, metin eylem söyler — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Belirgin termal anormallik yok{{deger1}}",
+     "sonra": [
+      "ai.termal.anormallikYok",
+      "ai.termal.anormallikYokGuven"
+     ],
+     "gerekce": "UX-028 (istem 136B G5-AI, LİSTE-243-TAMAM): termal güven yüzdesi başlıkta nitel düzeye ('yüksek / orta / düşük') döndü, metin eylem söyler — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "(Model güveni: %",
+     "sonra": [
+      "ai.termal.tespitSatiri"
+     ],
+     "gerekce": "UX-028 (istem 136B G5-AI, LİSTE-243-TAMAM): termal güven yüzdesi başlıkta nitel düzeye ('yüksek / orta / düşük') döndü, metin eylem söyler — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/components/domain/AiProPanel.tsx": {
