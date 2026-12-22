@@ -46,6 +46,7 @@ _YENI = [
     "function bgDuraklatildiYaz()",
     "function agNotunuKaldir()",
     "function duraklatilmisKartCizilebilir()",  # INC-C-6
+    "function agNotuYaz(msg, onRetry)",  # INC-C-9
 ]
 
 
@@ -66,6 +67,7 @@ def _parcalar() -> list[str]:
     ]
     p = [d.satir(h, s) for s in satirlar]
     p += [d.fonksiyon(h, imza) for imza in _ISLEVLER]
+    p.append(d.varsa_satir(h, "let agNotuGorunur = false;"))  # INC-C-9
     p += [d.varsa_islev(h, imza) for imza in _YENI]
     p.append(d.atama(h, '$("btn-offline-start").onclick = async () => {'))
     p.append(d.atama(h, '$("btn-start").onclick = async () => {'))
@@ -153,7 +155,8 @@ def test_R4C2_giris_ekraninda_da_temizlenir_manifest_atanir(tmp_path):
     """Eski davranışın kapsadığı yol (giriş ekranındayken ağ döner) bozulmaz: bildirim kalkar; manifest artık o yolda da atanır."""
     out = _kos(
         """
-  authed = false; OTURUM = { logged_in: false }; netOffline = true; EKRAN = "s-login"; notice(t().offlineLogin);
+  authed = false; OTURUM = { logged_in: false }; netOffline = true; EKRAN = "s-login";
+  (typeof agNotuYaz === "function" ? agNotuYaz : notice)(t().offlineLogin); // doLogin / boot'un çevrimdışı kolu
   CEVAP.fetch_profiles = { raw: '{"m":7}', platform_supported: true, profiles: [], version: "2.4.3" };
   await agiYenidenDene(); await bekle(); OUT.sonra = durum();
 """,
@@ -301,3 +304,41 @@ def test_R4C4_tur_desteklenmeyen_platformda_kartlari_CIZMEZ_ve_mesgulken_karisma
 
 # bootNetwork'ün çağırdığı, bu testin ölçmediği yardımcılar (başka testlerin konusu).
 _BOYUT_SONRA = "function renderCards() { KAYIT.kart = (KAYIT.kart || 0) + 1; }"
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C9_ag_donunce_YALNIZ_internet_yok_notu_kalkar_guvenlik_duvari_uyarisi_KALIR(tmp_path, dil):
+    """INC-C-9 (R243 erken inceleme C-G3-5 / P2, DÜŞÜK): oturumsuz "Çevrimdışı başlat" → Başlat → güvenlik duvarı uyarısı ("mobil erişim
+    engelli" + İzin ver) AYNI kutuya yazılır; ağ dönünce R4-C.2'nin temizliği kutudaki HER notu siliyordu (oturumsuz kolda uyarıyı yeniden
+    üreten yol yok → telefonun neden bağlanamadığı ekranda kalmıyordu; kapanıştaki "bilgisayarı kapatmayın" notu da gidiyordu).
+    Artık YALNIZ "İnternet bağlantısı yok" notu kalkar."""
+    out = _kos(
+        _CEVRIMDISI_BASLAT
+        + """
+  firewallKontrol = async () => { notice("GUVENLIK-DUVARI: mobil erişim engelli"); };
+  CEVAP.start_installed = { status: "ok" }; await $("btn-start").onclick(); await bekle(); OUT.baslatSonra = durum();
+  CEVAP.fetch_profiles = { raw: '{"m":1}', platform_supported: true, profiles: [], version: "2.4.3" };
+  await agiYenidenDene(); await bekle(); OUT.agSonra = durum();
+  // kapanış ertelendi notu ("bilgisayarı kapatmayın") da ağ dönüşünde KALIR
+  notice(t().kapanisYakmaBekleniyor); netOffline = true; await agiYenidenDene(); await bekle(); OUT.kapanis = durum();
+""",
+        tmp_path,
+        dil,
+    )
+    x = _katalog(dil)
+    assert out["baslatSonra"]["bildirim"] == "GUVENLIK-DUVARI: mobil erişim engelli", out["baslatSonra"]
+    a = out["agSonra"]
+    assert a["rozet"] is False and a["manifest"] == '{"m":1}', a
+    assert a["bildirim"] == "GUVENLIK-DUVARI: mobil erişim engelli", (
+        f"INC-C-9: ağ dönünce güvenlik duvarı uyarısı da silindi (yalnız 'İnternet yok' notu kalkmalı): {a}"
+    )
+    assert out["kapanis"]["bildirim"] == x["kapanisYakmaBekleniyor"], out["kapanis"]
+
+
+def test_INC_C9_kaynak_SOZLESMESI_cevrimdisi_notlari_agNotuYaz_ile():
+    """Tamamlayıcı: "İnternet yok" notlarının HEPSİ `agNotuYaz` ile yazılır (düz `notice` ile yazılırsa ağ dönünce kalkmaz)."""
+    h = d.ham()
+    for anahtar in ("offlineReady", "offlineLogin", "offlineSelect"):
+        assert f"notice(t().{anahtar}" not in h, f"{anahtar} düz notice ile yazılıyor"
+        assert f"agNotuYaz(t().{anahtar}" in h, anahtar

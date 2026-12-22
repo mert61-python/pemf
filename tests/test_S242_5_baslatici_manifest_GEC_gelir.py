@@ -84,6 +84,7 @@ const profName = (k) => k;
 const kayit = { cagri: [], bildirim: [], hata: [], karar: 0, guncTuru: 0 };
 function notice(m) { kayit.bildirim.push(String(m)); } function clearNotice() {} function fail(e) { kayit.hata.push(String(e)); }
 function agNotunuKaldir() {} // SHP-1: ağ notu temizliği (duraklatılmış indirme kartı ayrı testte: test_SHP1_…)
+function agNotuYaz(m) { notice(m); } // INC-C-9: "İnternet yok" notu (yalnız o kaldırılır — test_R4C_…)
 function setOffline(on) { netOffline = !!on; }
 function startKapisiKapat() {} function startKapisiAc() {} function startUpdateWatch() { kayit.guncTuru++; } function renderCards() {}
 function askConfirm() {}

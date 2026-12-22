@@ -47,6 +47,7 @@ _YENI = [
     "function bgDuraklatildiYaz()",
     "function agNotunuKaldir()",
     "function duraklatilmisKartCizilebilir()",  # INC-C-6
+    "function agNotuYaz(msg, onRetry)",  # INC-C-9
 ]
 
 
@@ -69,6 +70,7 @@ def _parcalar() -> list[str]:
     p = [d.satir(h, s) for s in satirlar]
     p.append(d.varsa_satir(h, "let prefetchSonIlerleme = null;"))
     p.append(d.varsa_satir(h, "let prefetchOturumIptal = false;"))  # INC-C-8
+    p.append(d.varsa_satir(h, "let agNotuGorunur = false;"))  # INC-C-9
     p.append(d.atama(h, "const fmtEta = (sec) => {"))
     p += [d.fonksiyon(h, imza) for imza in _ISLEVLER]
     p += [d.varsa_islev(h, imza) for imza in _YENI]

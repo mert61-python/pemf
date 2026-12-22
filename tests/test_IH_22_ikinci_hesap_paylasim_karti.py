@@ -56,6 +56,7 @@ _ISLEVLER = [
     # SHP-1 (R243 G3): bootNetwork ağ notunu `agNotunuKaldir` ile kaldırır (duraklatılmış indirme kartı korunur; burada duraklatma yok)
     "function agNotunuKaldir()",
     "function duraklatilmisKartCizilebilir()",  # INC-C-6: kart yalnız Hazır ekranında + akış yokken
+    "function agNotuYaz(msg, onRetry)",  # INC-C-9: ağ notu yalnız kendisi kaldırılır
     # R4-C.4 (R243 G3): profil sırası + kart boyutları `boyutlariAta`da (periyodik tur da çağırır)
     "function boyutlariAta(info)",
     # S-242.5 (istem 120 R1): bootNetwork manifesti `manifestiAta` ile atar → depolama satırı yeniden hesaplanır (yardımcılar GERÇEK)
@@ -87,7 +88,7 @@ let LANG = "tr";
 let installed = [], baseInstalled = true, platform = "windows", ver = "", pkgVersion = "", manifestRaw = "", profileKeys = [];
 let sizes = {}, baseBytes = 0, busy = false, envCache = null;
 let yedekNotuDurum = null, paylasimNotu = false, paylasimDurum = null;
-let prefetchDuraklatildi = false, prefetchIptalEdildi = false;
+let prefetchDuraklatildi = false, prefetchIptalEdildi = false, agNotuGorunur = false;
 let EKRAN = "s-ready";
 function show(id) { EKRAN = id; }
 function curScreen() { return EKRAN; }

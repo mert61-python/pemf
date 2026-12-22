@@ -974,9 +974,13 @@
       }
       function clearErr() { $("error").hidden = true; }
 
+      // INC-C-9 (R243 erken inceleme C-G3-5 / P2): kutuda "İnternet bağlantısı yok" notu mu duruyor — ağ dönünce YALNIZ o kalkar
+      // (`agNotunuKaldir`); `notice` / `clearNotice` başka nota geçince düşer.
+      let agNotuGorunur = false;
       /** Çevrimdışı bilgi kutusu — HATA DEĞİL. İsteğe bağlı "Tekrar dene" düğmesi taşır. */
       function notice(msg, onRetry) {
         yedekNotuDurum = null; // kutu başka bir nota geçti → dil değişiminde yedek notu geri gelmesin
+        agNotuGorunur = false;
         const box = $("notice"); box.textContent = "";
         const p = document.createElement("div"); p.className = "nmsg"; p.textContent = msg; box.appendChild(p);
         if (onRetry) {
@@ -987,7 +991,11 @@
         }
         box.hidden = false;
       }
-      function clearNotice() { yedekNotuDurum = null; $("notice").hidden = true; $("notice").textContent = ""; stopPrefetchPoll(); }
+      function clearNotice() { yedekNotuDurum = null; agNotuGorunur = false; $("notice").hidden = true; $("notice").textContent = ""; stopPrefetchPoll(); }
+      /** INC-C-9: "İnternet bağlantısı yok" notu (çevrimdışı açılış / giriş / seçim) — ağ dönünce `agNotunuKaldir` yalnız bunu kaldırır. */
+      function agNotuYaz(msg, onRetry) {
+        notice(msg, onRetry); agNotuGorunur = true;
+      }
 
       // ── ARKA PLAN İNDİRME GÖSTERGESİ (2026-08-16, sahip isteği: "yüzdelik real-time bar") ──
       // Ön-indirme SESSİZ tasarlanmıştı (kullanıcıyı bekletmemek için ekran ele geçirilmiyor),
@@ -1076,7 +1084,10 @@
 
       /// SHP-1: ağ / oturum notunu kaldır — DURAKLATILMIŞ indirmenin kartı (Devam et + İptal) KALIR (eskiden `bootNetwork`'ün
       /// `clearNotice()`'ı ağ geri gelince kartı siliyordu).
+      /// INC-C-9 (R243 erken inceleme C-G3-5 / P2): YALNIZ "İnternet bağlantısı yok" notu kaldırılır — kutudaki başka not (Başlat sonrası
+      /// güvenlik duvarı uyarısı + "İzin ver", kapanışta "bilgisayarı kapatmayın", onay kartı) KALIR; eskiden kutunun tamamı siliniyordu.
       function agNotunuKaldir() {
+        if (!agNotuGorunur) return;
         if (duraklatilmisKartCizilebilir()) bgDuraklatildiYaz();
         else clearNotice();
       }
@@ -2706,7 +2717,7 @@
             setOffline(true);
             if (envCache && envCache.already_installed) {
               $("btn-offline-start").hidden = false;
-              notice(t().offlineLogin);
+              agNotuYaz(t().offlineLogin);
             }
           }
         } finally {
@@ -2749,7 +2760,7 @@
       // Kurulum/onarım bu yolda da KAPALI kalır (doInstall/doRepair `authed` ister).
       $("btn-offline-start").onclick = async () => {
         clearErr(); clearNotice();
-        if (envCache && envCache.already_installed) { renderChips(); show("s-ready"); notice(t().offlineReady); }
+        if (envCache && envCache.already_installed) { renderChips(); show("s-ready"); agNotuYaz(t().offlineReady); }
       };
 
       // ---------- boot ----------
@@ -2794,8 +2805,8 @@
           // (2026-08-16'da kapatılan "hep-açık makine güncelleme almıyor" boşluğunun ikiz dalı.)
           // Güvenli: `recheckUpdates` ağ hatasını sessizce yutar ve `busy || !baseInstalled` kapılı.
           startUpdateWatch();
-          if (curScreen() === "s-ready") notice(t().offlineReady);
-          else if (curScreen() === "s-select") notice(t().offlineSelect, () => bootNetwork(env));
+          if (curScreen() === "s-ready") agNotuYaz(t().offlineReady);
+          else if (curScreen() === "s-select") agNotuYaz(t().offlineSelect, () => bootNetwork(env));
           return;
         }
         setOffline(false);
@@ -2944,7 +2955,7 @@
           try { envCache = await refreshEnv(); } catch (_) {}
           if (st && st.offline && envCache && envCache.already_installed) {
             $("btn-offline-start").hidden = false;
-            notice(t().offlineLogin);
+            agNotuYaz(t().offlineLogin);
           }
           show("s-login");
           $("login-email").focus();
