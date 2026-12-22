@@ -1,0 +1,139 @@
+# -*- coding: utf-8 -*-
+# Author: mertaygn, cglrgrkn
+"""SHP-13 KAPI (istem 136 G5-K) — `scripts/ekran_taramasi.py` (tara.py'nin depo hâli) tarayıcısız kolları + gezinme sözleşmesi.
+
+KİLİTLENEN: (1) gezinme MENÜ ADIYLA DEĞİL `menu-<rota>` testID ile (AppShell bu kimlikleri taşır) ve profil kartı katalog ANAHTARIYLA;
+(2) 10 ekran × 7 boyut (21-12 ekran turunun ölçüsü); (3) bulgu anahtarı piksel sayısından arınmış, KARARLI (ölçekle oynamaz);
+(4) çıkış sözleşmesi: 0 yalnız tabandakiler · 1 YENİ bulgu · 2 kullanım / gezinme kimliği bulunamadı (sahte boş ölçü olmasın).
+Gerçek tarayıcı kolu (`tara`) kum243 ölçümünde koşar (pragma: no cover — gerekçeli).
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import re
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parent.parent
+_spec = importlib.util.spec_from_file_location("ekran_taramasi_shp13", KOK / "scripts" / "ekran_taramasi.py")
+et = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(et)
+
+
+def _olc(ekran="control", boyut="telefon", **k):
+    return {
+        "ekran": ekran,
+        "boyut": boyut,
+        "tik": True,
+        "tasma": 0,
+        "disari": [],
+        "kesik": [],
+        "binen": [],
+        "kucuk": [],
+        "son": {},
+        **k,
+    }
+
+
+def test_KRITIK_gezinme_testID_ile_menu_adiyla_DEGIL():
+    assert 'data-testid="' in et.TIK_KIMLIK
+    assert "innerText" not in et.TIK_KIMLIK  # menü ADI aranmaz
+    kabuk = (KOK / "apps/ui/src/components/ui/AppShell.tsx").read_text(encoding="utf-8")
+    assert "testID={`menu-${item.key}`}" in kabuk, "AppShell menü öğeleri menu-<rota> testID taşımıyor — ölçü gezinemez"
+    rota_tipi = re.search(
+        r"export type RouteKey\s*=([^;]+);", (KOK / "apps/ui/src/types/domain.ts").read_text(encoding="utf-8")
+    ).group(1)
+    for e in et.EKRANLAR:
+        assert f'"{e}"' in rota_tipi, e
+
+
+def test_KRITIK_10_ekran_x_7_boyut_ve_profil_katalog_anahtarindan():
+    assert len(et.EKRANLAR) == 10 and len(set(et.EKRANLAR)) == 10
+    assert [b[0] for b in et.BOYUTLAR] == [
+        "telefon",
+        "telefon-yan",
+        "tablet",
+        "tablet-yan",
+        "dizustu",
+        "fullhd",
+        "buyuk",
+    ]
+    assert (360, 800) in [(w, h) for _, w, h in et.BOYUTLAR]
+    etiket = et.katalog_degeri(*et.PROFIL_ANAHTARI)
+    assert etiket and isinstance(etiket, str)
+    giris = json.loads((KOK / "apps/ui/src/i18n/tr/giris.json").read_text(encoding="utf-8"))
+    assert etiket == giris["hosGeldin"]["veterinerProfilEtiketi"]
+    plan = et.plan(["control"])
+    assert any("[data-testid=menu-control]" in s and "telefon 360×800" in s and "buyuk 2560×1340" in s for s in plan)
+    assert plan[0].startswith("profil: aria-label")
+
+
+def test_KRITIK_bulgu_anahtari_piksel_sayisindan_arinmis_ve_kararli():
+    o = _olc(
+        tasma=12,
+        kesik=["Hoş Geldiniz (113/162)", "175:17 (81/91)"],
+        disari=["Yeni Hasta [-4–380]"],
+        binen=["7 / 7 ⨯ Ana Ekran"],
+        kucuk=["aygun@x.com 113×29"],
+        son={"orten": True},
+    )
+    b = et.bulgular(o)
+    assert "control|telefon|tasma" in b
+    assert "control|telefon|kesik|Hoş Geldiniz" in b
+    assert "control|telefon|kesik|175:17" in b
+    assert "control|telefon|disari|Yeni Hasta" in b
+    assert "control|telefon|binen|7 / 7 ⨯ Ana Ekran" in b
+    assert "control|telefon|kucuk|aygun@x.com" in b
+    assert "control|telefon|acil-durdur-ortuyor" in b
+    # aynı kusur farklı piksel ölçüsüyle AYNI anahtar
+    assert et.bulgular(_olc(kesik=["Hoş Geldiniz (90/170)"])) == ["control|telefon|kesik|Hoş Geldiniz"]
+    assert et.bulgular(_olc(tasma=1)) == []  # 1 px tolerans
+
+
+def test_degerlendir_yeni_ve_duzelmis():
+    taban = ["control|telefon|kesik|Hoş Geldiniz", "kpi|tablet|tasma"]
+    yeni, giden = et.degerlendir([_olc(kesik=["Hoş Geldiniz (1/2)", "Başlık (3/4)"])], taban)
+    assert yeni == ["control|telefon|kesik|Başlık"]
+    assert giden == ["kpi|tablet|tasma"]
+
+
+def test_KRITIK_cikis_sozlesmesi(tmp_path, capsys):
+    olc = tmp_path / "olcum.json"
+    taban = tmp_path / "taban.json"
+    olc.write_text(json.dumps([_olc(kesik=["Hoş Geldiniz (113/162)"])]), encoding="utf-8")
+    assert et.main(["--olcum", str(olc), "--taban", str(taban)]) == 1  # taban boş → YENİ
+    assert "YENİ: control|telefon|kesik|Hoş Geldiniz" in capsys.readouterr().out
+    taban.write_text(json.dumps({"aciklama": "x"}), encoding="utf-8")
+    assert et.main(["--olcum", str(olc), "--taban", str(taban), "--taban-yaz"]) == 0
+    assert json.loads(taban.read_text(encoding="utf-8")) == {
+        "aciklama": "x",
+        "bulgular": ["control|telefon|kesik|Hoş Geldiniz"],
+    }
+    assert et.main(["--olcum", str(olc), "--taban", str(taban)]) == 0
+    olc.write_text(json.dumps([_olc()]), encoding="utf-8")
+    assert et.main(["--olcum", str(olc), "--taban", str(taban)]) == 0
+    assert "düzelmiş" in capsys.readouterr().out
+    yeni_taban = tmp_path / "yok.json"
+    assert et.main(["--olcum", str(olc), "--taban", str(yeni_taban), "--taban-yaz"]) == 0
+    assert json.loads(yeni_taban.read_text(encoding="utf-8")) == {"bulgular": []}
+
+
+def test_KRITIK_gezinme_kimligi_bulunamazsa_2_sahte_bos_olcu_yok(tmp_path, capsys):
+    olc = tmp_path / "olcum.json"
+    olc.write_text(json.dumps([_olc(tik=False), _olc(ekran="kpi")]), encoding="utf-8")
+    assert et.main(["--olcum", str(olc), "--taban", str(tmp_path / "t.json")]) == 2
+    assert "gezinme kimliği bulunamadı" in capsys.readouterr().out
+
+
+def test_kullanim_hatasi_ve_kuru(capsys):
+    assert et.main([]) == 2
+    assert et.main(["--kuru", "--ekranlar", "dashboard"]) == 0
+    assert "menu-dashboard" in capsys.readouterr().out
+
+
+def test_depo_tabani_gecerli_ve_aciklamali():
+    d = json.loads((KOK / "tests/ekran_taramasi_taban.json").read_text(encoding="utf-8"))
+    assert "aciklama" in d and isinstance(d["bulgular"], list)
+    assert et.taban_oku(KOK / "tests/ekran_taramasi_taban.json") == d["bulgular"]
+    assert et.taban_oku(KOK / "tests/YOK_ekran_taramasi.json") == []

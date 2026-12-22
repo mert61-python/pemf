@@ -1,0 +1,295 @@
+# -*- coding: utf-8 -*-
+# Author: mertaygn, cglrgrkn
+"""EKRAN TARAMASI KAPISI (SHP-13 KAPI · istem 136 G5-K) — çalışan arayüzde N ekran × 7 boyut (Veteriner, TR).
+
+Kaynak: istem 136 ekran turu (21-12) `araclar/kum243/tara.py` — DEPOYA kapı olarak alındı. Fark: gezinme MENÜ ADIYLA DEĞİL kalıcı testID ile
+(`menu-<rota>`, AppShell; UX-072 / UX-078 adları değişince ölçü sahte boş dönmesin), profil kartı katalog anahtarının değeriyle
+(`giris.hosGeldin.veterinerProfilEtiketi`), bulgular piksel sayısından arındırılmış KARARLI anahtarla tabanla (`tests/ekran_taramasi_taban.json`)
+karşılaştırılır. Ölçü (tarayıcıda, her ekran × boyut): yatay taşma · ekran dışına çıkan yazı · kesik yazı · üst üste binen yazı · dokunma
+hedefi < 40 px (kısa kenar < 800: telefon / tablet / dizüstü) · sayfa sonu yazısı ACİL DURDUR çubuğunun ALTINDA mı.
+Ortam: `kum243` (gerçek backend + sahte kart; seans sürerken) — ⚠️ R243 ORTAK §5: ölçü paralel ya da DY2 sürerken ALINMAZ (SESSİZ-ÖLÇÜM).
+
+Kullanım:
+    python scripts/ekran_taramasi.py --url http://127.0.0.1:<port>/ [--ekranlar dashboard,control] [--cikti DİZİN] [--taban-yaz]
+    python scripts/ekran_taramasi.py --olcum OLCUM.json            # ölçülmüş sonucu tabanla yeniden değerlendir (tarayıcısız)
+    python scripts/ekran_taramasi.py --kuru                        # plan: ekranlar × boyutlar + gezinme kimlikleri (tarayıcısız)
+Çıkış: 0 temiz (yalnız tabandakiler) · 1 YENİ bulgu · 2 kullanım / altyapı hatası (tarayıcı / sayfa yok)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parent.parent
+TABAN = KOK / "tests" / "ekran_taramasi_taban.json"
+KATALOG = KOK / "apps" / "ui" / "src" / "i18n" / "tr"
+
+#: (ad, genişlik, yükseklik) — 21-12 ekran turunun 7 boyutu (SURUM-243 SHP-13).
+BOYUTLAR = [
+    ("telefon", 360, 800),
+    ("telefon-yan", 800, 360),
+    ("tablet", 768, 1024),
+    ("tablet-yan", 1024, 768),
+    ("dizustu", 1366, 768),
+    ("fullhd", 1920, 1080),
+    ("buyuk", 2560, 1340),
+]
+#: Veteriner profilinin 10 ekranı (RouteKey) — AppShell `menu-<rota>` testID'leri.
+EKRANLAR = [
+    "ai",
+    "dashboard",
+    "control",
+    "patients",
+    "sensors",
+    "history",
+    "kpi",
+    "simulator",
+    "ai_history",
+    "settings",
+]
+#: Profil kartının erişim adı — katalog anahtarı (metin değişse de kapı bağlı kalır).
+PROFIL_ANAHTARI = ("giris", "hosGeldin.veterinerProfilEtiketi")
+
+#: testID ile tıklama (react-native-web testID → `data-testid`).
+TIK_KIMLIK = r"""((k) => { const e = document.querySelector('[data-testid="' + k + '"]'); if (!e) return false; e.click(); return true; })(%s)"""
+#: erişim adıyla tıklama (profil kartı).
+TIK_ETIKET = r"""((a) => { for (const e of document.querySelectorAll('[aria-label]')) if (e.getAttribute('aria-label') === a) { e.click(); return true; }
+  return false; })(%s)"""
+
+OLC = r"""(() => {
+  const W = innerWidth, H = innerHeight, o = {W, H, tasma: 0, disari: [], kesik: [], binen: [], kucuk: []};
+  o.tasma = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - W;
+  const gor = (e) => { const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity === 0) return false;
+    const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+  const yatayKayar = (e) => { for (let p = e.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p);
+      if ((s.overflowX === 'auto' || s.overflowX === 'scroll') && p.scrollWidth > p.clientWidth + 2) return true; } return false; };
+  const ad = (e) => (e.innerText || e.getAttribute('aria-label') || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 60);
+  const yazi = [];
+  for (const e of document.querySelectorAll('body *')) {
+    const kendi = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length); if (!kendi || !gor(e)) continue;
+    const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
+    if ((r.right > W + 1 || r.left < -1) && !yatayKayar(e)) o.disari.push(ad(e) + ' [' + Math.round(r.left) + '–' + Math.round(r.right) + ']');
+    if (e.scrollWidth > e.clientWidth + 1 && s.overflowX !== 'visible' && e.clientWidth > 0) o.kesik.push(ad(e) + ' (' + e.clientWidth + '/' + e.scrollWidth + ')');
+    yazi.push({e, r});
+  }
+  for (let i = 0; i < yazi.length; i++) for (let j = i + 1; j < yazi.length; j++) { const a = yazi[i], b = yazi[j];
+    if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
+    const x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+    if (x > 3 && y > 4 && x * y > 0.15 * Math.min(a.r.width * a.r.height, b.r.width * b.r.height)) {
+      const oa = document.elementFromPoint(Math.max(a.r.left, b.r.left) + x / 2, Math.max(a.r.top, b.r.top) + y / 2);
+      const gorunur = oa && (a.e.contains(oa) || b.e.contains(oa) || oa.contains(a.e) || oa.contains(b.e));
+      if (gorunur) o.binen.push(ad(a.e) + ' ⨯ ' + ad(b.e)); } }
+  if (Math.min(W, H) < 800) for (const e of document.querySelectorAll('[role=button],[role=tab],button,a[href]')) { if (!gor(e)) continue;
+    const r = e.getBoundingClientRect(); if (r.height < 39 || r.width < 32) o.kucuk.push(ad(e) + ' ' + Math.round(r.width) + '×' + Math.round(r.height)); }
+  return o; })()"""
+
+SON = r"""(() => { let k = null, en = 0; for (const e of document.querySelectorAll('body *')) { const s = getComputedStyle(e);
+    if ((s.overflowY === 'auto' || s.overflowY === 'scroll') && e.scrollHeight > e.clientHeight + 4 && e.clientHeight * e.clientWidth > en) { en = e.clientHeight * e.clientWidth; k = e; } }
+  if (!k) return {kaydir: false}; k.scrollTop = k.scrollHeight; let alt = 0, metin = '';
+  for (const e of k.querySelectorAll('*')) { if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue; const r = e.getBoundingClientRect();
+    if (r.height > 1 && r.bottom > alt) { alt = r.bottom; metin = e.innerText.trim().slice(0, 40); } }
+  let ust = null; for (const e of document.querySelectorAll('[role=button]')) if (/ACİL DURDUR/.test(e.innerText || '') && !k.contains(e)) { const r = e.getBoundingClientRect(); if (r.height > 5) ust = r.top; }
+  const orten = ust !== null && alt > ust + 2; k.scrollTop = 0; return {kaydir: true, sonYazi: metin, orten}; })()"""
+
+_SAYI = re.compile(r"\s*[\[(]?-?\d+(?:[–/×x]-?\d+)?[\])]?\s*$")
+
+
+def katalog_degeri(ad_alani: str, anahtar: str, kok: Path = KATALOG) -> str:
+    """TR kataloğundan `ad_alani.anahtar` değeri (noktalı yol)."""
+    d = json.loads((kok / f"{ad_alani}.json").read_text(encoding="utf-8"))
+    for parca in anahtar.split("."):
+        d = d[parca]
+    return d
+
+
+def _metin(s: str) -> str:
+    """Bulgu metnini piksel sayılarından arındır ("Hoş Geldiniz (113/162)" → "Hoş Geldiniz") — taban anahtarı ölçekten bağımsız."""
+    return _SAYI.sub("", s).strip()
+
+
+def bulgular(olcum: dict) -> list[str]:
+    """Tek ölçüden (ekran × boyut) kararlı bulgu anahtarları: `ekran|boyut|tür|metin`."""
+    on = f"{olcum['ekran']}|{olcum['boyut']}"
+    b = []
+    if olcum.get("tasma", 0) > 1:
+        b.append(f"{on}|tasma")
+    for tur in ("disari", "kesik", "binen", "kucuk"):
+        b.extend(f"{on}|{tur}|{_metin(x)}" for x in olcum.get(tur, []))
+    if (olcum.get("son") or {}).get("orten"):
+        b.append(f"{on}|acil-durdur-ortuyor")
+    return sorted(set(b))
+
+
+def degerlendir(olcumler: list[dict], taban: list[str]) -> tuple[list[str], list[str]]:
+    """(yeni bulgular, artık görülmeyen taban girdileri)."""
+    hepsi = sorted({x for o in olcumler for x in bulgular(o)})
+    bilinen = set(taban)
+    return [x for x in hepsi if x not in bilinen], sorted(bilinen - set(hepsi))
+
+
+def taban_oku(yol: Path = TABAN) -> list[str]:
+    return json.loads(yol.read_text(encoding="utf-8")).get("bulgular", []) if yol.exists() else []
+
+
+def taban_yaz(olcumler: list[dict], yol: Path = TABAN) -> None:
+    eski = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {}
+    eski["bulgular"] = sorted({x for o in olcumler for x in bulgular(o)})
+    yol.write_text(json.dumps(eski, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+def plan(ekranlar: list[str]) -> list[str]:
+    """Kuru plan: her ekranın gezinme kimliği + boyutlar (tarayıcı açmadan)."""
+    satir = [f"profil: aria-label = {katalog_degeri(*PROFIL_ANAHTARI)!r}"]
+    satir += [
+        f"ekran {e}: [data-testid=menu-{e}] × " + ", ".join(f"{a} {w}×{h}" for a, w, h in BOYUTLAR) for e in ekranlar
+    ]
+    return satir
+
+
+def tara(
+    url: str, ekranlar: list[str], cikti: Path
+) -> list[dict]:  # pragma: no cover — gerçek başsız tarayıcı (kum243 ölçümünde koşar)
+    import base64
+    import shutil
+    import subprocess
+    import time
+    import urllib.request
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import responsive_kapisi as rk
+
+    exe = rk.tarayici_bul(None)
+    if not exe:
+        raise RuntimeError("tarayıcı yok (Edge / Chrome)")
+    cdp = rk.bos_port()
+    prof = cikti / "profil"
+    br = subprocess.Popen(
+        [
+            exe,
+            "--headless=new",
+            "--disable-gpu",
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--lang=tr",
+            "--disable-extensions",
+            "--window-size=1707,890",
+            "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1",
+            "--disable-background-networking",
+            "--disable-sync",
+            f"--remote-debugging-port={cdp}",
+            f"--user-data-dir={prof}",
+            "about:blank",
+        ],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        for _ in range(60):
+            try:
+                urllib.request.urlopen(f"http://127.0.0.1:{cdp}/json/version", timeout=2).read()
+                break
+            except Exception:  # noqa: BLE001
+                time.sleep(0.25)
+        ws = rk.CdpWs(rk.sekme_ac(cdp)["webSocketDebuggerUrl"], zaman_asimi=60)
+        ws.cagir("Page.enable")
+
+        def js(ifade: str):
+            r = ws.cagir("Runtime.evaluate", {"expression": ifade, "returnByValue": True})
+            return None if r.get("exceptionDetails") else (r.get("result") or {}).get("value")
+
+        def boy(w: int, h: int) -> None:
+            ws.cagir(
+                "Emulation.setDeviceMetricsOverride",
+                {"width": w, "height": h, "deviceScaleFactor": 1, "mobile": min(w, h) < 800},
+            )
+
+        boy(1707, 890)
+        ws.cagir("Page.navigate", {"url": url})
+        etiket = katalog_degeri(*PROFIL_ANAHTARI)
+        for _ in range(40):
+            time.sleep(0.5)
+            if js(TIK_ETIKET % json.dumps(etiket)):
+                break
+        time.sleep(3)
+        sonuc = []
+        for ek in ekranlar:
+            boy(1707, 890)
+            time.sleep(0.6)
+            ok = js(TIK_KIMLIK % json.dumps(f"menu-{ek}"))
+            time.sleep(2.5)
+            for ad, w, h in BOYUTLAR:
+                boy(w, h)
+                onceki = None
+                for _ in range(12):
+                    time.sleep(0.35)
+                    su = js(
+                        "[document.documentElement.scrollWidth, document.body.innerText.length, document.querySelectorAll('*').length].join()"
+                    )
+                    if su == onceki:
+                        break
+                    onceki = su
+                o = js(OLC) or {}
+                o.update(ekran=ek, boyut=ad, tik=ok, son=js(SON))
+                sonuc.append(o)
+                png = ws.cagir("Page.captureScreenshot", {"format": "jpeg", "quality": 70})
+                (cikti / f"{ek}__{ad}.jpg").write_bytes(base64.b64decode(png["data"]))
+        return sonuc
+    finally:
+        br.kill()
+        time.sleep(0.5)
+        shutil.rmtree(prof, ignore_errors=True)
+
+
+def main(argv: list[str] | None = None) -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(description="Ekran taraması kapısı (SHP-13)")
+    ap.add_argument("--url")
+    ap.add_argument("--olcum", help="önceden ölçülmüş sonuç (JSON listesi) — tarayıcısız değerlendirme")
+    ap.add_argument("--ekranlar", default=",".join(EKRANLAR))
+    ap.add_argument("--cikti", default=str(Path(tempfile.gettempdir()) / "ekran_taramasi"))  # depo DIŞI (porcelain 0)
+    ap.add_argument("--taban", default=str(TABAN))
+    ap.add_argument("--taban-yaz", action="store_true")
+    ap.add_argument("--kuru", action="store_true")
+    a = ap.parse_args(argv)
+    ekranlar = [e for e in a.ekranlar.split(",") if e]
+    if a.kuru:
+        print("\n".join(plan(ekranlar)))
+        return 0
+    if a.olcum:
+        olcumler = json.loads(Path(a.olcum).read_text(encoding="utf-8"))
+    elif a.url:  # pragma: no cover — gerçek tarayıcı kolu
+        cikti = Path(a.cikti)
+        cikti.mkdir(parents=True, exist_ok=True)
+        try:
+            olcumler = tara(a.url, ekranlar, cikti)
+        except Exception as e:  # noqa: BLE001
+            print(f"!!! altyapı: {e}")
+            return 2
+        (cikti / "olcum.json").write_text(json.dumps(olcumler, ensure_ascii=False, indent=1), encoding="utf-8")
+    else:
+        print("!!! --url, --olcum ya da --kuru gerekli")
+        return 2
+    tikmayan = [o["ekran"] for o in olcumler if o.get("tik") is False]
+    if tikmayan:
+        print(f"!!! gezinme kimliği bulunamadı (menu-<rota>): {sorted(set(tikmayan))} — ölçü sahte boş olurdu")
+        return 2
+    if a.taban_yaz:
+        taban_yaz(olcumler, Path(a.taban))
+        print(f"[OK] taban yazıldı: {Path(a.taban)}")
+        return 0
+    yeni, giden = degerlendir(olcumler, taban_oku(Path(a.taban)))
+    for x in giden:
+        print(f"  ✓ düzelmiş (tabandan çıkarılabilir): {x}")
+    for x in yeni:
+        print(f"  ✗ YENİ: {x}")
+    print(f"{len(olcumler)} ölçü · yeni {len(yeni)} · düzelmiş {len(giden)}")
+    return 1 if yeni else 0
+
+
+if __name__ == "__main__":  # pragma: no cover — betik girişi
+    sys.exit(main())

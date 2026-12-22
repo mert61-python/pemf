@@ -421,6 +421,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
                 compact={false}
                 rail={rail}
                 onPress={() => onRouteChange(item.key)}
+                testID={`menu-${item.key}`}
               />
             ))}
             {/* Ayarlar'dan SONRA: Çıkış Yap. Yıkıcı stille ayrıldı (yanlış tıklama riski). */}
@@ -432,6 +433,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               rail={rail}
               danger
               onPress={handleLogout}
+              testID="menu-cikis"
             />
           </ScrollView>
           {menuAltiCubuk && acilDurdurYeri > 0 ? <View style={{ height: acilDurdurYeri }} testID="kabuk-acil-durdur-yeri" /> : null}
@@ -684,6 +686,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               active={activeRoute === item.key}
               compact
               onPress={() => onRouteChange(item.key)}
+              testID={`menu-${item.key}`}
             />
           ))}
           <Pressable
@@ -691,6 +694,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
             accessibilityRole="button"
             onPress={() => setShowMore(true)}
             style={[styles.bottomItem, moreActive && styles.navItemActive]}
+            testID="menu-daha-fazla"
           >
             <MoreHorizontal size={18} color={moreActive ? colors.primary : colors.textMuted} />
             <Text style={[styles.bottomLabel, moreActive && styles.navLabelActive]} numberOfLines={2}>{t("kabuk.menu.dahaFazla")}</Text>
@@ -723,6 +727,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
                       key={entry.id}
                       onPress={handleLogout}
                       style={[styles.moreRow, styles.profileMenuDanger]}
+                      testID="menu-cikis"
                       accessibilityRole="button"
                       accessibilityLabel={t("kabuk.cikis.etiket")}
                     >
@@ -739,6 +744,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
                     key={item.key}
                     onPress={() => { onRouteChange(item.key); setShowMore(false); }}
                     style={[styles.moreRow, active && styles.navItemActive]}
+                    testID={`menu-${item.key}`}
                   >
                     <Icon size={20} color={active ? colors.primary : colors.textMuted} />
                     <Text style={[styles.moreRowLabel, active && styles.navLabelActive]}>{item.label}</Text>
@@ -765,8 +771,10 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
 
 // `item` yerine label+icon alır: rota ögeleri kadar AKSİYON ögesi (Çıkış) de aynı düğmeyle
 // çizilebilsin — aksiyonun RouteKey'i yoktur. `danger` yıkıcı ögeyi görsel olarak ayırır.
-function NavButton({ label, text, icon: Icon, active, compact, rail, danger, onPress }: {
+function NavButton({ label, text, icon: Icon, active, compact, rail, danger, onPress, testID }: {
   label: string;
+  /** SHP-13 KAPI: kalıcı gezinme kimliği (`menu-<rota>`) — ekran taraması ve öğretici menü ADINA bağlanmaz. */
+  testID: string;
   /** Ekranda GÖRÜNEN metin (kısaltılmış olabilir); `label` ekran okuyucuya gider. */
   text?: string;
   icon: LucideIcon; active: boolean; compact: boolean; rail?: boolean; danger?: boolean; onPress: () => void;
@@ -778,6 +786,7 @@ function NavButton({ label, text, icon: Icon, active, compact, rail, danger, onP
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       onPress={onPress}
+      testID={testID}
       style={[
         compact ? styles.bottomItem : rail ? styles.railItem : styles.navItem,
         active && styles.navItemActive,
