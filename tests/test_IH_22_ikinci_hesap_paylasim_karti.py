@@ -47,6 +47,7 @@ def _satir(ham: str, parca: str) -> str:
 
 # Çok satırlı gerçek işlevler (gövde 6 boşluklu `}` ile kapanır).
 _ISLEVLER = [
+    "function kutuyuDevral()",  # INC-C-14: notice / clearNotice kutuyu bununla devralır
     "function notice(msg, onRetry)",
     "async function paylasimKontrol()",
     "async function firewallKontrol(backendCalisti)",

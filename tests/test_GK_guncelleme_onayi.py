@@ -67,6 +67,7 @@ _ISLEVLER = [
     "async function guncellemeyiDegerlendir(info)",
     "function onaySatirlari(oz)",
     "function onayNotu(oz)",
+    "function kutuyuDevral()",  # INC-C-14: onay kartı kutuyu bununla devralır
     "function onayKartiGoster(oz)",
     "async function katmanlariIndir()",
     "async function seansBitenekadarBekle()",
@@ -98,7 +99,7 @@ function bul(id, kok) { for (const c of (kok || $("notice")).children) { if (c.i
 const t = () => new Proxy({}, { get: (_, k) => (typeof k === "string" ? k : undefined) });
 let LANG = "tr";
 let busy = false, baseInstalled = true, manifestRaw = "m1", sonBildirim = "", guncellemeTimer = null;
-let prefetchDuraklatildi = false, prefetchIptalEdildi = false, prefetchOturumIptal = false, yedekNotuDurum = null, paylasimNotu = false;
+let prefetchDuraklatildi = false, prefetchIptalEdildi = false, prefetchOturumIptal = false, yedekNotuDurum = null, paylasimNotu = false, agNotuGorunur = false;
 let resumeOp = null, pausedOp = false, appRunning = false;
 let sonOnaySorusu = 0, onayAkisiSuruyor = false, onayDevam = null;
 const NOT = [];

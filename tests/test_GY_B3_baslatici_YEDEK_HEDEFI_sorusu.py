@@ -48,7 +48,7 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
             next(s for s in ham.splitlines() if s.strip().startswith("const tf = ")),
             _DOM,
             next(s for s in ham.splitlines() if s.strip().startswith("let yedekIlkSoru = false")),
-            "let yedekNotuDurum = null; const kutu = [];",
+            "let yedekNotuDurum = null, agNotuGorunur = false; const kutu = [];",
             "function notice() {} function clearNotice() {}",
             "const cagri = []; let yanit = {};",
             "async function invoke(ad) { cagri.push(ad); const y = yanit[ad]; if (y instanceof Error) throw y; return typeof y === 'function' ? y() : y; }",
@@ -59,6 +59,7 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
             _fonksiyon(ham, "function yedekHatirlatildi(simdi)"),
             _fonksiyon(ham, "function yedekSorusuCiz()"),
             _fonksiyon(ham, "async function yedekSorusuGoster(ilk)"),
+            _fonksiyon(ham, "function kutuyuDevral()"),  # INC-C-14: yedek notu kutuyu bununla devralır
             _fonksiyon(ham, "function yedekNotuCiz(d)").replace('$("notice")', '$("notice")'),
             _fonksiyon(ham, "async function yedekHedefiKontrol()"),
             "function kart() { const k = $('yedek-soru'); return { gizli: k.hidden, metin: k.children[0] ? k.children[0].textContent : null,"

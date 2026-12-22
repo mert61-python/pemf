@@ -31,6 +31,7 @@ _ISLEVLER = [
     "function stopPolling()",
     "function setInstallControls(mode)",
     "async function tryRuntimeUpdate()",
+    "function kutuyuDevral()",  # INC-C-14: notice / clearNotice kutuyu bununla devralır
     "function notice(msg, onRetry)",
     "function clearNotice()",
     "function stopPrefetchPoll()",

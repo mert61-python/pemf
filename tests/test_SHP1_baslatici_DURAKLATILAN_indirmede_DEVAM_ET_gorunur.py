@@ -18,6 +18,7 @@ import pytest
 _node_gerek = pytest.mark.skipif((d.NODE is None) and not capraz.ZORUNLU, reason="node yok")
 
 _ISLEVLER = [
+    "function kutuyuDevral()",  # INC-C-14: notice / clearNotice kutuyu bununla devralır
     "function notice(msg, onRetry)",
     "function clearNotice()",
     "function stopPrefetchPoll()",

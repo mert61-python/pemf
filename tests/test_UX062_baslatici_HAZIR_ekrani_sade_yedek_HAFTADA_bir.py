@@ -60,6 +60,7 @@ def _yedek_parcalari() -> list[str]:
         d.fonksiyon(h, "async function yedekSorusuGoster(ilk)"),
         d.fonksiyon(h, "function yedekNotuCiz(d)"),
         d.fonksiyon(h, "async function yedekHedefiKontrol()"),
+        d.fonksiyon(h, "function kutuyuDevral()"),  # INC-C-14
         d.fonksiyon(h, "function notice(msg, onRetry)"),
         d.fonksiyon(h, "function clearNotice()"),
         "let agNotuGorunur = false; function stopPrefetchPoll() {}",

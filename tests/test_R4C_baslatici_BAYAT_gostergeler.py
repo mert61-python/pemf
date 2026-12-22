@@ -47,6 +47,7 @@ _YENI = [
     "function agNotunuKaldir()",
     "function duraklatilmisKartCizilebilir()",  # INC-C-6
     "function agNotuYaz(msg, onRetry)",  # INC-C-9
+    "function kutuyuDevral()",  # INC-C-14
 ]
 
 
@@ -306,34 +307,123 @@ def test_R4C4_tur_desteklenmeyen_platformda_kartlari_CIZMEZ_ve_mesgulken_karisma
 _BOYUT_SONRA = "function renderCards() { KAYIT.kart = (KAYIT.kart || 0) + 1; }"
 
 
+def _kutu_yazicilari() -> list[str]:
+    """INC-C-14 (R243 erken inceleme C:G5-L — C-G5L-1 / GY-1 / P3): #notice'e DOĞRUDAN yazan GERÇEK yazıcılar (güvenlik duvarı uyarısı ·
+    onay kartı · yedek notu). INC-C-9'un testi `firewallKontrol`'ü `notice()` çağıran bir SAHTEYLE değiştiriyordu; `notice()` ağ notu
+    bayrağını kendisi düşürdüğü için test SAHTE YEŞİLDİ — gerçek yazıcı bayrağa dokunmuyor, ağ dönünce uyarı siliniyordu."""
+    h = d.ham()
+    return _parcalar() + [
+        d.satir(h, "let paylasimNotu = false;"),
+        d.fonksiyon(h, "async function firewallKontrol(backendCalisti)"),
+        d.fonksiyon(h, "function onayKartiGoster(oz)"),
+        d.fonksiyon(h, "function onayNotu(oz)"),
+        d.fonksiyon(h, "function yedekNotuCiz(d)"),
+        # onay kartının satır listesi bu testin konusu değil (GK testleri ölçer)
+        "function onaySatirlari() { return ['ONAY-SATIRI']; }",
+    ]
+
+
+# kol → (kutuya yazan GERÇEK yol, beklenen metnin katalog anahtarları)
+_KUTU_KOLLARI = {
+    # Başlat → start_installed → firewallKontrol(true): kural yok (Windows izin penceresi onaylanmamış) → uyarı + "İzin ver"
+    "guvenlik_duvari_kural_yok": (
+        'CEVAP.firewall_durumu = { kural_yok: true }; CEVAP.start_installed = { status: "ok" }; await $("btn-start").onclick();',
+        ("fwKuralYok", "fwIzinVer"),
+    ),
+    "guvenlik_duvari_engelli": (
+        'CEVAP.firewall_durumu = { engelli: true }; CEVAP.start_installed = { status: "ok" }; await $("btn-start").onclick();',
+        ("fwEngel", "fwIzinVer"),
+    ),
+    # çevrimdışıyken 6 saatlik tur güncelleme sorusunu çizer
+    "onay_karti": ("onayKartiGoster({ toplamBayt: 1 });", ("onayBaslik", "onayGuncelle")),
+    "yedek_notu": ("yedekNotuCiz({ yol: null, erisilebilir: false });", ("backupSameDisk", "backupChoose")),
+}
+
+
 @_node_gerek
 @pytest.mark.parametrize("dil", ["tr", "en"])
-def test_KRITIK_INC_C9_ag_donunce_YALNIZ_internet_yok_notu_kalkar_guvenlik_duvari_uyarisi_KALIR(tmp_path, dil):
-    """INC-C-9 (R243 erken inceleme C-G3-5 / P2, DÜŞÜK): oturumsuz "Çevrimdışı başlat" → Başlat → güvenlik duvarı uyarısı ("mobil erişim
-    engelli" + İzin ver) AYNI kutuya yazılır; ağ dönünce R4-C.2'nin temizliği kutudaki HER notu siliyordu (oturumsuz kolda uyarıyı yeniden
-    üreten yol yok → telefonun neden bağlanamadığı ekranda kalmıyordu; kapanıştaki "bilgisayarı kapatmayın" notu da gidiyordu).
-    Artık YALNIZ "İnternet bağlantısı yok" notu kalkar."""
-    out = _kos(
-        _CEVRIMDISI_BASLAT
-        + """
-  firewallKontrol = async () => { notice("GUVENLIK-DUVARI: mobil erişim engelli"); };
-  CEVAP.start_installed = { status: "ok" }; await $("btn-start").onclick(); await bekle(); OUT.baslatSonra = durum();
-  CEVAP.fetch_profiles = { raw: '{"m":1}', platform_supported: true, profiles: [], version: "2.4.3" };
+@pytest.mark.parametrize("kol", sorted(_KUTU_KOLLARI))
+def test_KRITIK_INC_C14_GERCEK_yazici_kutuyu_devralinca_ag_donusu_onu_SILMEZ(tmp_path, kol, dil):
+    """INC-C-9 → INC-C-14: oturumsuz "Çevrimdışı başlat" ("İnternet bağlantısı yok" notu) → kutuyu GERÇEK bir yazıcı devralır → ağ döner:
+    yalnız "İnternet yok" notu kalkar, yazıcının notu (güvenlik duvarı uyarısı + "İzin ver" · onay kartı · yedek notu) KALIR. Eskiden
+    bayrak yalnız notice() / clearNotice()'te düşüyordu: doğrudan yazan yazıcıdan sonra ağ dönüşü kutuyu siliyordu (oturumsuz kolda
+    güvenlik duvarı uyarısını yeniden çizen yol yok — telefonun neden bağlanamadığı ekrandan gidiyordu)."""
+    yaz, anahtarlar = _KUTU_KOLLARI[kol]
+    out = d.kos(
+        _GOZ
+        + _CEVRIMDISI_BASLAT
+        + f"""
+  {yaz} await bekle(); OUT.yazSonra = durum();
+  CEVAP.fetch_profiles = {{ raw: '{{"m":1}}', platform_supported: true, profiles: [], version: "2.4.3" }};
   await agiYenidenDene(); await bekle(); OUT.agSonra = durum();
-  // kapanış ertelendi notu ("bilgisayarı kapatmayın") da ağ dönüşünde KALIR
-  notice(t().kapanisYakmaBekleniyor); netOffline = true; await agiYenidenDene(); await bekle(); OUT.kapanis = durum();
 """,
+        _kutu_yazicilari(),
         tmp_path,
-        dil,
+        dil=dil,
+        ad="r4c_c14",
     )
     x = _katalog(dil)
-    assert out["baslatSonra"]["bildirim"] == "GUVENLIK-DUVARI: mobil erişim engelli", out["baslatSonra"]
-    a = out["agSonra"]
-    assert a["rozet"] is False and a["manifest"] == '{"m":1}', a
-    assert a["bildirim"] == "GUVENLIK-DUVARI: mobil erişim engelli", (
-        f"INC-C-9: ağ dönünce güvenlik duvarı uyarısı da silindi (yalnız 'İnternet yok' notu kalkmalı): {a}"
+    once = out["yazSonra"]["bildirim"]
+    assert once and all(x[k] in once for k in anahtarlar) and x["offlineReady"] not in once, (
+        f"{kol}: yazıcı kutuyu devralmadı: {out['yazSonra']}"
     )
+    a = out["agSonra"]
+    assert a["rozet"] is False and a["manifest"] == '{"m":1}', f"ağ dönüşü gerçekleşmedi: {a}"
+    assert a["bildirim"] == once, f"INC-C-14 ({kol}): ağ dönünce kutuyu devralan not da silindi: {a}"
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C9_ag_donunce_internet_yok_notu_KALKAR_kapanis_notu_KALIR(tmp_path, dil):
+    """INC-C-9'un iki yanı (sahtesiz): "İnternet yok" notunun kendisi ağ dönünce kalkar; notice() ile yazılan kapanış notu
+    ("bilgisayarı kapatmayın") KALIR."""
+    out = d.kos(
+        _GOZ
+        + _CEVRIMDISI_BASLAT
+        + """
+  CEVAP.fetch_profiles = { raw: '{"m":1}', platform_supported: true, profiles: [], version: "2.4.3" };
+  await agiYenidenDene(); await bekle(); OUT.agSonra = durum();
+  notice(t().kapanisYakmaBekleniyor); netOffline = true; await agiYenidenDene(); await bekle(); OUT.kapanis = durum();
+""",
+        _kutu_yazicilari(),
+        tmp_path,
+        dil=dil,
+        ad="r4c_c9",
+    )
+    x = _katalog(dil)
+    assert x["offlineReady"] in (out["once"]["bildirim"] or ""), out["once"]
+    assert out["agSonra"]["bildirim"] is None, f"'İnternet yok' notu ağ dönünce kalkmadı: {out['agSonra']}"
     assert out["kapanis"]["bildirim"] == x["kapanisYakmaBekleniyor"], out["kapanis"]
+
+
+def test_KRITIK_INC_C14_kaynak_SOZLESMESI_kutuyu_bastan_yazan_HER_yol_kutuyuDevral_ile():
+    """Tamamlayıcı (yeni yazıcı aynı hatayı yapmasın): #notice'i baştan yazan / temizleyen tek yer `kutuyuDevral`; notice / clearNotice /
+    firewallKontrol / onayKartiGoster / yedekNotuCiz onu çağırır."""
+    h = d.ham()
+    assert "function kutuyuDevral()" in h, "INC-C-14: ortak 'kutuyu devral' yardımcısı yok"
+    govde = d.fonksiyon(h, "function kutuyuDevral()")
+    assert "agNotuGorunur = false" in govde and "yedekNotuDurum = null" in govde, govde
+    disarisi = h.replace(govde, "")
+    dogrudan = [
+        s.strip()
+        for s in disarisi.splitlines()
+        if re.search(r'\$\("notice"\)', s) and re.search(r'textContent\s*=\s*""', s)
+    ]
+    dogrudan += [
+        m.group(0)
+        for m in re.finditer(
+            r'const (\w+) = \$\("notice"\);(?:(?!\n      \}).)*?\b\1\.textContent = ""', disarisi, re.S
+        )
+    ]
+    assert not dogrudan, f"kutuyu kutuyuDevral() dışında baştan yazan yol: {dogrudan}"
+    for imza in (
+        "function notice(msg, onRetry)",
+        "function clearNotice()",
+        "async function firewallKontrol(backendCalisti)",
+        "function onayKartiGoster(oz)",
+        "function yedekNotuCiz(d)",
+    ):
+        assert "kutuyuDevral()" in d.fonksiyon(h, imza), f"{imza} kutuyu kutuyuDevral() ile devralmıyor"
 
 
 def test_INC_C9_kaynak_SOZLESMESI_cevrimdisi_notlari_agNotuYaz_ile():

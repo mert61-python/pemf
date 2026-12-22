@@ -1005,13 +1005,21 @@
       function clearErr() { $("error").hidden = true; }
 
       // INC-C-9 (R243 erken inceleme C-G3-5 / P2): kutuda "İnternet bağlantısı yok" notu mu duruyor — ağ dönünce YALNIZ o kalkar
-      // (`agNotunuKaldir`); `notice` / `clearNotice` başka nota geçince düşer.
+      // (`agNotunuKaldir`); kutu başka nota geçince (`kutuyuDevral`) düşer.
       let agNotuGorunur = false;
-      /** Çevrimdışı bilgi kutusu — HATA DEĞİL. İsteğe bağlı "Tekrar dene" düğmesi taşır. */
-      function notice(msg, onRetry) {
+      /** INC-C-14 (R243 erken inceleme C:G5-L — C-G5L-1 / GY-1 / P3): #notice'i BAŞTAN yazan ya da temizleyen HER yol kutuyu bununla
+       *  devralır — önceki notun durumu (ağ notu bayrağı · yedek notu) kutuyla birlikte düşer. Eskiden yalnız notice() / clearNotice()
+       *  düşürüyordu; kutuya doğrudan yazan güvenlik duvarı uyarısı / onay kartı / yedek notu bayrağı TRUE bırakıyor, ağ dönünce
+       *  `agNotunuKaldir` onları ("İzin ver" düğmesiyle) siliyordu. Yeni yazıcı da bunu kullanır (kaynak kapısı test_R4C_… INC_C14). */
+      function kutuyuDevral() {
         yedekNotuDurum = null; // kutu başka bir nota geçti → dil değişiminde yedek notu geri gelmesin
         agNotuGorunur = false;
         const box = $("notice"); box.textContent = "";
+        return box;
+      }
+      /** Çevrimdışı bilgi kutusu — HATA DEĞİL. İsteğe bağlı "Tekrar dene" düğmesi taşır. */
+      function notice(msg, onRetry) {
+        const box = kutuyuDevral();
         const p = document.createElement("div"); p.className = "nmsg"; p.textContent = msg; box.appendChild(p);
         if (onRetry) {
           const b = document.createElement("button");
@@ -1021,7 +1029,7 @@
         }
         box.hidden = false;
       }
-      function clearNotice() { yedekNotuDurum = null; agNotuGorunur = false; $("notice").hidden = true; $("notice").textContent = ""; stopPrefetchPoll(); }
+      function clearNotice() { kutuyuDevral().hidden = true; stopPrefetchPoll(); }
       /** INC-C-9: "İnternet bağlantısı yok" notu (çevrimdışı açılış / giriş / seçim) — ağ dönünce `agNotunuKaldir` yalnız bunu kaldırır. */
       function agNotuYaz(msg, onRetry) {
         notice(msg, onRetry); agNotuGorunur = true;
@@ -1331,8 +1339,7 @@
       /// Onay kartı — BLOKLAMAZ (modal değil): "Başlat" açık kalır, kullanıcı uygulamayı kullanmaya devam eder.
       function onayKartiGoster(oz) {
         const x = t();
-        yedekNotuDurum = null;
-        const box = $("notice"); box.textContent = "";
+        const box = kutuyuDevral();
         const ekle = (sinif, metin) => { const d = document.createElement("div"); d.className = sinif; d.textContent = metin; box.appendChild(d); return d; };
         ekle("onay-baslik", x.onayBaslik);
         const liste = document.createElement("ul"); liste.className = "onay-liste";
@@ -1472,10 +1479,10 @@
        * hatırlatma KALICIDIR: ertelenirse maliyeti tüm klinik geçmişidir.
        */
       // Gösterilen yedek notunun backend durumu `yedekNotuDurum` (uygulama durumu bloğunda):
-      // dil değişince not BACKEND'E SORMADAN yeniden çizilir; `notice()`/`clearNotice()` sıfırlar.
+      // dil değişince not BACKEND'E SORMADAN yeniden çizilir; kutu başka nota geçince `kutuyuDevral()` sıfırlar (INC-C-14).
       function yedekNotuCiz(d) {
         const x = t();
-        const box = $("notice"); box.textContent = "";
+        const box = kutuyuDevral();
         const p1 = document.createElement("div");
         p1.textContent = d.yol ? tf("backupUnreachable", { yol: d.yol }) : x.backupSameDisk;
         box.appendChild(p1);
@@ -1552,7 +1559,7 @@
         const engel = !!d.engelli;
         const kuralYok = !!d.kural_yok && backendCalisti === true;
         if (!engel && !kuralYok) return;
-        const box = $("notice"); box.textContent = "";
+        const box = kutuyuDevral();
         const p1 = document.createElement("div");
         p1.textContent = engel ? t().fwEngel : t().fwKuralYok;
         box.appendChild(p1);

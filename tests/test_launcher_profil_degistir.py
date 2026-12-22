@@ -104,6 +104,7 @@ def _kos(
         _fonksiyon(ham, "function hataCumlesi(msg)"),
         _fonksiyon(ham, "function fail(msg)"),
         _satir(ham, "function clearErr()"),
+        _fonksiyon(ham, "function kutuyuDevral()"),  # INC-C-14
         _fonksiyon(ham, "function notice(msg, onRetry)"),
         _satir(ham, "function clearNotice()"),
         # UX-062: haftalık hatırlatma kuralı (kalıcı depo yoksa — bu düzenekte — her açılışta hatırlatır: eski davranış)
