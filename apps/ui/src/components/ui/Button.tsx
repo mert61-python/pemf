@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
   content: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, flexShrink: 1, minWidth: 0 },
   // boyutlar
   // [S3] Tabanlar ölçekle KÜÇÜLMEZ: 320 px'te rs(38)=32 / rs(46)=39 idi (44 px hedefin altı).
-  size_sm: { minHeight: touch.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  size_sm: { minHeight: touch.min, paddingHorizontal: spacing.md, paddingVertical: spacing.sm }, // UX-076: ≥ 44 (40 idi)
   size_md: { minHeight: Math.max(touch.min, rs(46)), paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   size_lg: { minHeight: Math.max(touch.min, rs(54)), paddingHorizontal: spacing.xl, paddingVertical: spacing.md },
   block: { alignSelf: "stretch", width: "100%" },

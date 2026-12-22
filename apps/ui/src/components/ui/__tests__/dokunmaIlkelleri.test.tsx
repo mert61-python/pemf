@@ -102,9 +102,10 @@ describe("IconButton", () => {
 });
 
 describe("Chip", () => {
-  it("KRİTİK: dar telefonda çip 40 px'in altına inmez", () => {
+  // UX-076 (Y562): çip tabanı 40 → 44 (birincil hedef tabanı).
+  it("KRİTİK: dar telefonda çip 44 px'in altına inmez", () => {
     const { stil } = olc(320, 568, (m) => cipCiz(m), "Uyudu");
-    expect(stil.minHeight).toBeGreaterThanOrEqual(40);
+    expect(stil.minHeight).toBeGreaterThanOrEqual(44);
   });
 
   it("KRİTİK: geçilen stil rengi taşır, tabanı düşüremez (görsel değişiklik yok ilkesi)", () => {
@@ -115,7 +116,7 @@ describe("Chip", () => {
       "Uyudu"
     );
     expect(stil.backgroundColor).toBe("#1e293b");
-    expect(stil.minHeight).toBeGreaterThanOrEqual(40);
+    expect(stil.minHeight).toBeGreaterThanOrEqual(44);
   });
 
   it("seçili durum ekran okuyucuya bildirilir (renk tek başına yetmez)", () => {

@@ -554,7 +554,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   fieldIcon: { marginRight: spacing.sm },
-  input: { flex: 1, color: colors.text, fontSize: typography.body, paddingVertical: spacing.md },
+  // UX-076 (Y562): kutu ≥ 44 px dokunma hedefi (39 px idi; 320 px telefonda daha az) — taban ölçekle aşağı inmez.
+  input: { flex: 1, color: colors.text, fontSize: typography.body, paddingVertical: spacing.md, minHeight: touch.min },
   row: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
   sectionLabel: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase", marginTop: spacing.xs },
   eyeBtn: { position: "absolute", right: spacing.md, height: "100%", justifyContent: "center", paddingLeft: spacing.sm },

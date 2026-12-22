@@ -8,7 +8,8 @@
  * Yan yana dizildiklerinde aralarındaki boşluk da 4 px olduğu için komşu çipe basılıyordu.
  *
  * SÖZLEŞME:
- *  1. Yükseklik ÖLÇEKTEN BAĞIMSIZ en az `touch.sm` (40) — çipler ikincil hedeftir, 44 değil 40.
+ *  1. Yükseklik ÖLÇEKTEN BAĞIMSIZ en az `touch.min` (44) — UX-076 (Y562): çipler de birincil hedef tabanında
+ *     (40 px tabanla hedef çipleri çağıran stiliyle 25 px'e iniyordu; ölçü istem 134).
  *  2. GÖRSEL DEĞİŞİKLİK YOK ilkesi: `style` / `activeStyle` / `textStyle` / `activeTextStyle`
  *     geçişiyle mevcut renkler aynen taşınır; göç = stil objesini prop'a taşımak.
  *  3. `accessibilityState.selected` seçili durumu ekran okuyucuya bildirir (renk tek başına yetmez).
@@ -82,7 +83,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
   },
   // Taban SONRA uygulanır → çağıranın stili yüksekliği düşüremez.
-  olcu: { minHeight: touch.sm },
+  olcu: { minHeight: touch.min }, // UX-076: ≥ 44 (40 idi)
   metin: { fontSize: typography.small, fontWeight: "600" },
   satir: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
 });
