@@ -11447,6 +11447,76 @@
      "turler": [
       "dizi"
      ]
+    },
+    {
+     "metin": "Veteriner PEMF seans + yapay zekâ ile ön değerlendirme platformu",
+     "gerekce": "HTML'deki varsayılan Türkçe metin — `applyLang()` çalışma anında `ui.tagline` ile dile göre ÜZERİNE YAZAR (UX-078 Y562: 'teşhis' → 'ön değerlendirme'; TR bayt bayt katalogla aynı)",
+     "turler": [
+      "html-metin"
+     ]
+    },
+    {
+     "metin": "Veterinary PEMF session + AI diagnostics platform",
+     "gerekce": "UX-078 (Y562) öncesi sloganın EN sözlük değeri — TR taban karşılığı; ekranda artık ui.tagline (\"AI preliminary assessment\")",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Kedinizin kamera görüntüsüyle yapay zekâ ön-teşhisi yapar: hastalık, organ, görüntü ve ses analizi. Cihaz veya seans İÇERMEZ.",
+     "gerekce": "UX-078 / UX-061 (Y562) öncesi kılavuz metni — TR taban karşılığı; ekranda artık ui.kilavuz.profiles.p01.does ('ön değerlendirme'; organ modeli yok)",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "‘Akıllı Teşhis’ ekranına gidin.",
+     "gerekce": "UX-078 (Y562 karar 8) öncesi kılavuz adımı — TR taban karşılığı; uygulamada ev sahibi menüsü artık 'Kedim' (A:G5-K) → ui.kilavuz.profiles.p01.use.u02",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Teşhis + PEMF cihazıyla seans uygulama + hasta kaydı, seans geçmişi, sensör takibi, klinik istatistikleri (‘Raporlar’) ve simülatör. Evcil Hayvan Sahibi teşhis modelleri ayrı profildedir; gerekiyorsa o profili de seçin.",
+     "gerekce": "UX-078 (Y562) öncesi kılavuz metni — TR taban karşılığı; ekranda artık ui.kilavuz.profiles.p02.does ('Yapay zekâ ile ön değerlendirme')",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "‘Akıllı Teşhis’ten ilgili araştırma modelini seçin.",
+     "gerekce": "UX-078 (Y562 karar 8) öncesi kılavuz adımı — TR taban karşılığı; uygulamada menü artık 'Yapay zekâ' (A:G5-K) → ui.kilavuz.profiles.p03.use.u02",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Runs AI pre-diagnosis from your cat's camera image: disease, organ, imaging and sound analysis. Does NOT include a device or session.",
+     "gerekce": "UX-078 / UX-061 (Y562) öncesi kılavuz metninin EN sözlük değeri — TR taban karşılığı; ekranda artık ui.kilavuz.profiles.p01.does",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Go to the ‘Smart Diagnosis’ screen.",
+     "gerekce": "UX-078 (Y562) öncesi kılavuz adımının EN sözlük değeri — TR taban karşılığı; ekranda artık ui.kilavuz.profiles.p01.use.u02 ('My cat')",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Diagnosis + PEMF device sessions + patient records, session history, sensor tracking, clinic statistics (‘Reports’) and simulator. The Pet Owner diagnostic models are in a separate profile; select it too if you need them.",
+     "gerekce": "UX-078 (Y562) öncesi kılavuz metninin EN sözlük değeri — TR taban karşılığı; ekranda artık ui.kilavuz.profiles.p02.does",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Pick the relevant research model from ‘Smart Diagnosis’.",
+     "gerekce": "UX-078 (Y562) öncesi kılavuz adımının EN sözlük değeri — TR taban karşılığı; ekranda artık ui.kilavuz.profiles.p03.use.u02 ('AI')",
+     "turler": [
+      "dizi"
+     ]
     }
    ],
    "birlesikIstisna": [],

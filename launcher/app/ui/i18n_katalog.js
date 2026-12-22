@@ -79,22 +79,22 @@ window.PEMF_I18N_KATALOG = {
   "kilavuz": {
    "connect": "In veterinary mode the PEMF device (coils 1-7) connects to the computer with a USB cable; the app finds the board automatically, no network setup needed. In a hybrid installation (ESP enabled), coil 8 also joins the computer's PEMF-Gateway Wi-Fi access point.",
    "connectTitle": "Connecting to the device (Vet)",
-   "intro": "PEMF Vet is a platform for AI-assisted diagnosis and PEMF (pulsed magnetic field) sessions in cats. This launcher downloads, installs and starts the app on your computer. The steps below are written for someone with no prior experience — just follow them in order.",
+   "intro": "PEMF Vet is a platform for AI preliminary assessment and PEMF (pulsed magnetic field) sessions in cats. This launcher downloads, installs and starts the app on your computer. The steps below are written for someone with no prior experience — just follow them in order.",
    "profTitle": "3 Profiles — which one is for you?",
    "profiles": {
     "p01": {
-     "does": "Runs AI pre-diagnosis from your cat's camera image: disease, organ, imaging and sound analysis. Does NOT include a device or session.",
+     "does": "Runs an AI preliminary assessment from your cat's camera image: signs of disease, imaging and sound analysis. Does NOT include a device or session.",
      "key": "home",
      "use": {
       "u01": "When the app opens, choose ‘Pet Owner’ and sign in.",
-      "u02": "Go to the ‘Smart Diagnosis’ screen.",
+      "u02": "Go to the ‘My cat’ screen.",
       "u03": "Point your camera at the cat or upload a photo/sound file.",
       "u04": "Read the result and suggestions — always consult a veterinarian for a definitive diagnosis."
      },
      "who": "For pet (cat) owners"
     },
     "p02": {
-     "does": "Diagnosis + PEMF device sessions + patient records, session history, sensor tracking, clinic statistics (‘Reports’) and simulator. The Pet Owner diagnostic models are in a separate profile; select it too if you need them.",
+     "does": "AI preliminary assessment + PEMF device sessions + patient records, session history, sensor tracking, clinic statistics (‘Reports’) and simulator. The Pet Owner preliminary assessment models are in a separate profile; select it too if you need them.",
      "key": "vet",
      "use": {
       "u01": "Choose ‘Veterinarian’ and sign in.",
@@ -109,7 +109,7 @@ window.PEMF_I18N_KATALOG = {
      "key": "research",
      "use": {
       "u01": "Choose ‘Research’ and sign in.",
-      "u02": "Pick the relevant research model from ‘Smart Diagnosis’.",
+      "u02": "Pick the relevant research model from the ‘AI’ screen.",
       "u03": "Upload your image or data file.",
       "u04": "Review the results and save them to ‘History’."
      },
@@ -263,7 +263,7 @@ window.PEMF_I18N_KATALOG = {
   "storageCacheSilinebilir": "Download cache: {{boyut}} (can be freed: {{silinebilir}})",
   "storageModels": "Models: {{boyut}}",
   "storageTitle": "Storage",
-  "tagline": "Veterinary PEMF session + AI diagnostics platform",
+  "tagline": "Veterinary PEMF session + AI preliminary assessment platform",
   "uninAyrica": "\nThis computer also has other records (older version or another Windows account) — they are kept too:\n{{yollar}}",
   "uninBody": "The downloaded app and AI models are deleted only if you check 'Delete the application data' in the uninstall window; if you leave it unchecked they are kept (they will not be downloaded again when you reinstall).\n\nDATA THAT IS KEPT (medical records — NOT deleted by uninstall):\n• Patient records\n• Session history\n• AI analysis history\nLocation: {{konum}}{{ayrica}}\n\nIf you also want these deleted, delete them from inside the app BEFORE uninstalling (Patients → \"Delete All\", AI History → \"Delete History\").\n\nContinue?",
   "uninKonumBilinmiyor": "%PROGRAMDATA%\\PEMF_System\\PEMF_GUI (if it is not writable: %APPDATA%\\PEMF_GUI)",
@@ -355,22 +355,22 @@ window.PEMF_I18N_KATALOG = {
   "kilavuz": {
    "connect": "Veteriner modunda PEMF cihazı (bobin 1-7) bilgisayara USB kablosuyla bağlanır; uygulama kartı otomatik bulur, ağ ayarı gerekmez. Karma kurulumda (ESP etkin) bobin 8 ayrıca bilgisayarın PEMF-Gateway Wi-Fi erişim noktasına bağlanır.",
    "connectTitle": "Cihaza bağlanma (Veteriner)",
-   "intro": "PEMF Vet; kedilerde yapay zekâ ile teşhis ve PEMF (darbeli manyetik alan) ile seans uygulayan bir platformdur. Bu başlatıcı, uygulamayı bilgisayarınıza indirir, kurar ve başlatır. Aşağıdaki adımlar hiç deneyimi olmayan biri için hazırlanmıştır — sırayla takip etmeniz yeterli.",
+   "intro": "PEMF Vet; kedilerde yapay zekâ ile ön değerlendirme ve PEMF (darbeli manyetik alan) ile seans uygulayan bir platformdur. Bu başlatıcı, uygulamayı bilgisayarınıza indirir, kurar ve başlatır. Aşağıdaki adımlar hiç deneyimi olmayan biri için hazırlanmıştır — sırayla takip etmeniz yeterli.",
    "profTitle": "3 Profil — hangisi sizin için?",
    "profiles": {
     "p01": {
-     "does": "Kedinizin kamera görüntüsüyle yapay zekâ ön-teşhisi yapar: hastalık, organ, görüntü ve ses analizi. Cihaz veya seans İÇERMEZ.",
+     "does": "Kedinizin kamera görüntüsüyle yapay zekâ ile ön değerlendirme yapar: hastalık belirtisi, görüntü ve ses analizi. Cihaz veya seans İÇERMEZ.",
      "key": "home",
      "use": {
       "u01": "Uygulama açılınca ‘Evcil Hayvan Sahibi’ profilini seçip hesabınızla girin.",
-      "u02": "‘Akıllı Teşhis’ ekranına gidin.",
+      "u02": "‘Kedim’ ekranına gidin.",
       "u03": "Kameranızı kediye doğrultun ya da bir fotoğraf/ses dosyası yükleyin.",
       "u04": "Sonucu ve önerileri okuyun — kesin tanı için mutlaka bir veteriner hekime danışın."
      },
      "who": "Evcil hayvan (kedi) sahipleri için"
     },
     "p02": {
-     "does": "Teşhis + PEMF cihazıyla seans uygulama + hasta kaydı, seans geçmişi, sensör takibi, klinik istatistikleri (‘Raporlar’) ve simülatör. Evcil Hayvan Sahibi teşhis modelleri ayrı profildedir; gerekiyorsa o profili de seçin.",
+     "does": "Yapay zekâ ile ön değerlendirme + PEMF cihazıyla seans uygulama + hasta kaydı, seans geçmişi, sensör takibi, klinik istatistikleri (‘Raporlar’) ve simülatör. Evcil Hayvan Sahibi ön değerlendirme modelleri ayrı profildedir; gerekiyorsa o profili de seçin.",
      "key": "vet",
      "use": {
       "u01": "‘Veteriner Hekim’ profilini seçip girin.",
@@ -385,7 +385,7 @@ window.PEMF_I18N_KATALOG = {
      "key": "research",
      "use": {
       "u01": "‘Araştırma’ profilini seçip girin.",
-      "u02": "‘Akıllı Teşhis’ten ilgili araştırma modelini seçin.",
+      "u02": "‘Yapay zekâ’ ekranından ilgili araştırma modelini seçin.",
       "u03": "Görüntü veya veri dosyanızı yükleyin.",
       "u04": "Sonuçları inceleyip ‘Geçmiş’e kaydedin."
      },
@@ -539,7 +539,7 @@ window.PEMF_I18N_KATALOG = {
   "storageCacheSilinebilir": "İndirme önbelleği: {{boyut}} (silinebilir: {{silinebilir}})",
   "storageModels": "Modeller: {{boyut}}",
   "storageTitle": "Depolama",
-  "tagline": "Veteriner PEMF seans + yapay zekâ teşhis platformu",
+  "tagline": "Veteriner PEMF seans + yapay zekâ ile ön değerlendirme platformu",
   "uninAyrica": "\nAyrıca bu bilgisayarda başka kayıtlar da var (eski sürüm ya da başka Windows hesabı) — onlar da korunur:\n{{yollar}}",
   "uninBody": "İndirilen uygulama ve AI modelleri yalnız kaldırma penceresinde 'Uygulama verilerini sil' kutusunu işaretlerseniz silinir; işaretlemezseniz korunur (yeniden kurulumda tekrar inmez).\n\nKORUNAN VERİLER (tıbbi kayıt — kaldırma ile SİLİNMEZ):\n• Hasta kayıtları\n• Seans geçmişi\n• AI analiz geçmişi\nKonum: {{konum}}{{ayrica}}\n\nBunları da silmek istiyorsanız KALDIRMADAN ÖNCE uygulama içinden silin (Hastalar → \"Tümünü Sil\", AI Geçmişi → \"Geçmişi Sil\").\n\nDevam edilsin mi?",
   "uninKonumBilinmiyor": "%PROGRAMDATA%\\PEMF_System\\PEMF_GUI (yazılamıyorsa %APPDATA%\\PEMF_GUI)",
