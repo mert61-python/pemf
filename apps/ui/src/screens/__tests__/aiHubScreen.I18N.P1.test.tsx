@@ -119,7 +119,7 @@ describe("bölüm 1 — modül ızgarası ve karşılama", () => {
   it("İngilizce: başlık / karşılama / modül adı ve açıklaması / erişim ipucu; açınca 'Tap to close'", async () => {
     await enYap();
     const u = render(<AiHubScreen />);
-    expect(u.getByText("AI pre-assessment")).toBeTruthy();
+    expect(u.getByText("AI preliminary assessment")).toBeTruthy();
     expect(u.getByText("👋 How it works")).toBeTruthy();
     expect(
       u.getByText(
@@ -173,7 +173,7 @@ describe("bölüm 2 — evcil hayvan sahibi ekranı (FGS + ses) ve ortak metinle
     mockMode = "pet_owner";
     await enYap();
     const u = render(<AiHubScreen />);
-    expect(u.getByText("AI pre-assessment")).toBeTruthy();
+    expect(u.getByText("AI preliminary assessment")).toBeTruthy();
     expect(u.getByText("Take a photo of your furry friend and let the AI instantly analyze their pain and stress level. If needed, consult your veterinarian.")).toBeTruthy();
     expect(u.getByText("📸 For a clear result")).toBeTruthy();
     expect(u.getByText("• Photograph your furry friend's face straight on, close up and in focus")).toBeTruthy();
@@ -255,7 +255,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     await enYap();
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Disease"));
-    expect(u.getByText("Pre-assessment from symptoms")).toBeTruthy();
+    expect(u.getByText("Preliminary assessment from symptoms")).toBeTruthy();
     for (const p of ["Age", "Weight", "Heart rate", "Temperature", "Duration"]) expect(u.getByPlaceholderText(p)).toBeTruthy();
     expect(u.getByLabelText("Weight (kg)")).toBeTruthy();
     expect(u.getByLabelText("Heart rate (beats/min)")).toBeTruthy();

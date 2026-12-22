@@ -538,7 +538,7 @@
     }
   },
   "hastalik": {
-    "baslik": "Pre-assessment from symptoms",
+    "baslik": "Preliminary assessment from symptoms",
     "enAz2Semptom": "Please select at least 2 signs.",
     "form": {
       "ates": "Temperature",
@@ -609,7 +609,7 @@
   "hayvanSahibi": {
     "aciklama": "Take a photo of your furry friend and let the AI instantly analyze their pain and stress level. If needed, consult your veterinarian.",
     "agriSkoru": "Pain Score (FGS):",
-    "baslik": "AI pre-assessment",
+    "baslik": "AI preliminary assessment",
     "ipucuIsik": "• Use good lighting; eyes, ears and whiskers should be visible",
     "ipucuTekKedi": "• Keep only one cat in the frame and avoid blur",
     "ipucuYuz": "• Photograph your furry friend's face <kalin>straight on</kalin>, close up and in focus ",
@@ -633,7 +633,7 @@
   },
   "hub": {
     "acmakIcin": "Tap to open",
-    "baslik": "AI pre-assessment",
+    "baslik": "AI preliminary assessment",
     "eklenti": "🔒 Locked",
     "eklentiAciklama": "🔒 Locked modules open with the Research add-on — it is not installed on this account. Tap a lock for details.",
     "eklentiGerekli": "Research add-on required",

@@ -70,11 +70,11 @@ describe("UX-055 — belirti kartı metinleri", () => {
     expect(u.queryByText("En az 2 belirti seçmeniz yeterli. Nabız, ateş ve kilo zorunlu değildir — bilmiyorsanız boş bırakın; girerseniz değerlendirme belirginleşir.")).not.toBeNull();
   });
 
-  it("İngilizce: 'Pre-assessment from symptoms', 'leave it blank'", async () => {
+  it("İngilizce: 'Preliminary assessment from symptoms' (K-4 sözlüğü, INC-B-7), 'leave it blank'", async () => {
     await act(async () => { await i18n.changeLanguage("en"); });
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getAllByLabelText("Disease")[0]);
-    expect(u.queryByText("Pre-assessment from symptoms")).not.toBeNull();
+    expect(u.queryByText("Preliminary assessment from symptoms")).not.toBeNull();
     expect(u.queryAllByText(/Cat Disease Prediction/)).toHaveLength(0);
     expect(u.queryAllByText(/leave it blank/).length).toBe(1);
   });

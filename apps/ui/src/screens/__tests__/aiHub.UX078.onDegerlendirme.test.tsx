@@ -70,10 +70,10 @@ describe("UX-078 — 'Teşhis' yerine 'Yapay zekâ ile ön değerlendirme'", () 
     expect(u.queryAllByText(/Teşhis/)).toHaveLength(0);
   });
 
-  it("İngilizce: 'AI pre-assessment' + 'Evaluate'; 'Diagnos' YOK", async () => {
+  it("İngilizce: 'AI preliminary assessment' (K-4 sözlüğü, INC-B-7) + 'Evaluate'; 'Diagnos' YOK", async () => {
     await act(async () => { await i18n.changeLanguage("en"); });
     const u = render(<AiHubScreen />);
-    expect(u.queryByText("AI pre-assessment")).not.toBeNull();
+    expect(u.queryByText("AI preliminary assessment")).not.toBeNull();
     fireEvent.press(u.getAllByLabelText("Disease")[0]);
     expect(u.queryAllByText("Evaluate signs")).toHaveLength(1);
     expect(u.queryAllByText(/Diagnos/)).toHaveLength(0);
