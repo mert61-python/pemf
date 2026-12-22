@@ -454,7 +454,12 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
             {/* Kart, backdrop Pressable'ının ÇOCUĞU: düz `View` dokunuşu YUTMADIĞINDAN kart içindeki
                 boşluğa (başlık, ayraç, satır aralıkları) dokunmak menüyü kapatıyordu. Bildirim
                 sayfasında doğru desen (`onPress={() => {}}` ile Pressable) zaten kullanılıyordu. */}
-            <Pressable onPress={() => {}} style={[styles.profileMenuCard, { marginTop: insets.top + rs(52) }]} testID="profil-menu-kart">
+            {/* SHP-14 h: kart ekran − 2 kenar boşluğunu AŞMAZ (uzun e-posta kartı genişletip sol kenarı ekran dışına itiyordu); satır "…" ile kısalır. */}
+            <Pressable
+              onPress={() => {}}
+              style={[styles.profileMenuCard, { marginTop: insets.top + rs(52), maxWidth: responsive.width - 2 * spacing.md }]}
+              testID="profil-menu-kart"
+            >
               <Text style={styles.profileMenuTitle}>{t("kabuk.profil.degistir")}</Text>
               {/* Açık-erişim (bilinçli): entitlement gating kapalı. ANCAK `installedModes()`
                   filtresi WelcomeScreen'de vardı, BURADA YOKTU → yalnız "Ev Sahibi" profili kurulu
