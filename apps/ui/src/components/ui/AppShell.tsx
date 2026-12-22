@@ -666,7 +666,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
             style={[styles.bottomItem, moreActive && styles.navItemActive]}
           >
             <MoreHorizontal size={18} color={moreActive ? colors.primary : colors.textMuted} />
-            <Text style={[styles.bottomLabel, moreActive && styles.navLabelActive]} numberOfLines={1}>{t("kabuk.menu.dahaFazla")}</Text>
+            <Text style={[styles.bottomLabel, moreActive && styles.navLabelActive]} numberOfLines={2}>{t("kabuk.menu.dahaFazla")}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -765,7 +765,8 @@ function NavButton({ label, text, icon: Icon, active, compact, rail, danger, onP
           active && styles.navLabelActive,
           danger && { color: colors.danger },
         ]}
-        numberOfLines={rail ? 2 : 1}
+        // SHP-13 e + SHP-20: alt menüde ("Daha Fa…", büyük yazıda "Ana Ekra…") ve rayda ad iki satıra iner — kesilmez.
+        numberOfLines={rail || compact ? 2 : 1}
       >
         {text ?? label}
       </Text>
@@ -992,7 +993,8 @@ const styles = StyleSheet.create({
   bottomLabel: {
     color: colors.textMuted,
     fontSize: typography.small,
-    fontWeight: "700"
+    fontWeight: "700",
+    textAlign: "center"
   },
   moreBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
   moreSheet: {
