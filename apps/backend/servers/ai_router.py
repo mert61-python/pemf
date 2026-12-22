@@ -2285,9 +2285,13 @@ def _kamera_kaybi_stopu(seri: int) -> None:
 
 
 def _duraklatma_yuku() -> dict:
-    """TE-4 (Y521): panelin okuduğu kayıp duraklatması — {aktif, neden (makine kodu: hedef / kamera / plaka)}."""
+    """TE-4 (Y521): panelin okuduğu kayıp duraklatması — {aktif, neden (makine kodu: hedef / kamera / plaka), surusBaslamadi}.
+    R4-D.10: `surusBaslamadi` — duraklatma etkin VE bu seansta bobin HİÇ sürülmedi (muhasebe biliyorsa) → panel "Sürüş duraklatıldı"
+    yerine nötr başlık gösterir (ayrıntı zaten "sürüş BAŞLAMADI" diyordu); bilinmiyorsa False (eski başlık)."""
     d = estop_mandali.kayip_duraklatmasi()
-    return {"aktif": bool(d["aktif"]), "neden": str(d["neden"] or "")}
+    aktif = bool(d["aktif"])
+    baslamadi = aktif and _surus_muhasebesi.surdu_mu(_muhasebe_sid()) is False
+    return {"aktif": aktif, "neden": str(d["neden"] or ""), "surusBaslamadi": baslamadi}
 
 
 def _duraklatma_stopu(bildir: bool) -> None:

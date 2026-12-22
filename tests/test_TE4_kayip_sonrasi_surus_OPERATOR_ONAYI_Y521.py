@@ -95,17 +95,17 @@ def test_KRITIK_TE4_DONGU_hedef_kaybi_sonra_hedef_DONER_STMye_surus_YOK_Surdur_i
         f"TE-4: hedef dönünce STM'ye operatör onayı OLMADAN sürüş komutu gitti ({len(ap.surus_paketleri(d, once))} paket)"
     )
     assert d.tahmin.sayi == tahmin_once, "duraklatmada doz modeli (tahmin) çağrıldı — sürüş yolu açılmamalı"
-    assert _durak(d) == {"aktif": True, "neden": "hedef"}
+    assert _durak(d) == {"aktif": True, "neden": "hedef", "surusBaslamadi": False}  # R4-D.10: sürüldükten sonraki kayıp
     assert d.air._ai_organ_cache["localized"] is True, "duraklatmada konum ölçülmeye devam etmeli (panel hedefi görsün)"
     with d.api._session_lock:
         assert d.api._active_session.get("is_active") is True, "duraklatma seansı BİTİRMEZ (operatör Bitir'e basar)"
     r = d.c.post("/api/ai/pro/surdur", json={"onay": True})
     assert r.status_code == 200 and r.json() == {
         "status": "success",
-        "kayipDuraklatma": {"aktif": False, "neden": ""},
+        "kayipDuraklatma": {"aktif": False, "neden": "", "surusBaslamadi": False},
     }, r.text
     assert ap.bekle(lambda: sorted(ap.calisan(d)) == list(range(1, 8)), 3), "Sürdür'den sonra sürüş SÜRMEDİ"
-    assert _durak(d) == {"aktif": False, "neden": ""}
+    assert _durak(d) == {"aktif": False, "neden": "", "surusBaslamadi": False}
 
 
 def test_KRITIK_TE4_DONGU_Surdur_sonrasi_YENI_kayip_yeniden_DURAKLATIR(d):
@@ -321,7 +321,7 @@ def test_KRITIK_TE4_YENI_onayli_seans_onceki_duraklatmayi_KALDIRIR(d):
     m.kayip_nesli_artir(neden="kamera")
     assert _durak(d)["aktif"] is True
     _baslat_sur(d)
-    assert _durak(d) == {"aktif": False, "neden": ""}
+    assert _durak(d) == {"aktif": False, "neden": "", "surusBaslamadi": False}
 
 
 def test_TE4_duraklatma_stopu_ASLA_firlatmaz_bildirim_yalniz_istenince(monkeypatch):

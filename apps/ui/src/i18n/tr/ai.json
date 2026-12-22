@@ -1204,6 +1204,7 @@
     "kayip": {
       "aciklama": "Görüntü geri gelse de bobinler kendiliğinden sürülmez. Kabinde el ya da nesne yoksa ve hedef doğru görünüyorsa Sürdür'e basın; seansı bitirmek için Bitir.",
       "baslik": "⏸ Sürüş duraklatıldı — {{neden}}",
+      "baslikBaslamadi": "⏸ Sürüş bekliyor — {{neden}}",
       "bitir": "Bitir",
       "bitirEtiket": "Seansı bitir",
       "neden": {

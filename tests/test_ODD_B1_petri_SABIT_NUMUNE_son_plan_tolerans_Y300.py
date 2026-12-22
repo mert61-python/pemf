@@ -207,13 +207,16 @@ def test_KRITIK_petri_pencere_DOLUNCA_STOP_ve_panelde_NEDEN_dogrulaninca_KENDILI
     assert not kendiliginden and not donus_paketleri, (
         f"TE-4: plaka yeniden doğrulanınca sürüş operatör onayı OLMADAN döndü ({len(donus_paketleri)} duty>0 paket)"
     )
-    assert ws_durak.get("kayipDuraklatma") == {"aktif": True, "neden": "plaka"}, ws_durak.get("kayipDuraklatma")
+    # R4-D.10: seans SÜRÜLDÜKTEN sonra kayıp → başlık "duraklatıldı" (surusBaslamadi False)
+    assert ws_durak.get("kayipDuraklatma") == {"aktif": True, "neden": "plaka", "surusBaslamadi": False}, ws_durak.get(
+        "kayipDuraklatma"
+    )
     assert r.status_code == 200, r.text[:300]
     assert surdu and aktif is True, "Sürdür'den sonra sürüş SÜRMEDİ (seans bitmemeli)"
     assert not ws_sonra.get("surusDurduNeden"), (
         f"sürüş sürerken eski neden panelde kaldı: {ws_sonra.get('surusDurduNeden')!r}"
     )
-    assert ws_sonra.get("kayipDuraklatma") == {"aktif": False, "neden": ""}
+    assert ws_sonra.get("kayipDuraklatma") == {"aktif": False, "neden": "", "surusBaslamadi": False}
 
 
 def test_KRITIK_petri_pencere_SON_BASARILI_plandan_sayilir_seans_basindan_DEGIL(monkeypatch, tmp_path):

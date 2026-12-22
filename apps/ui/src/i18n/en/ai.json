@@ -1204,6 +1204,7 @@
     "kayip": {
       "aciklama": "The coils are not driven automatically even if the image returns. If there are no hands or objects in the cabin and the target looks right, press Resume; press End to finish the session.",
       "baslik": "⏸ Driving paused — {{neden}}",
+      "baslikBaslamadi": "⏸ Driving on hold — {{neden}}",
       "bitir": "End",
       "bitirEtiket": "End the session",
       "neden": {

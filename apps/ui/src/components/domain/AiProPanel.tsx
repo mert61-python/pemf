@@ -304,7 +304,7 @@ interface AiProStatus {
   kosulsuz?: boolean;
   /** TE-4 · Y521 (yalnız-ek): kayıp (kamera / hedef / plaka) sonrası sürüş DURAKLATILDI — Sürdür (operatör onayı) bekleniyor.
    *  Alan yoksa (eski backend) kutu çizilmez. */
-  kayipDuraklatma?: { aktif?: boolean; neden?: string } | null;
+  kayipDuraklatma?: { aktif?: boolean; neden?: string; surusBaslamadi?: boolean } | null;
 }
 interface AiProAction {
   status?: string;
@@ -440,6 +440,8 @@ export function AiProPanel({
   const [webIzgaraDogrulanmadi, setWebIzgaraDogrulanmadi] = useState(false);
   /** TE-4 (Y521): sunucunun kayıp duraklatması (status poll'un `kayipDuraklatma`ı; null = duraklatma yok). */
   const [kayipNedeni, setKayipNedeni] = useState<string | null>(null);
+  /** R4-D.10: duraklatma bu seansta bobin HİÇ sürülmeden geldi (sunucu muhasebesi) → başlık "duraklatıldı" değil nötr "bekliyor". */
+  const [kayipBaslamadi, setKayipBaslamadi] = useState(false);
   /** KA KP4: kamera kopukluktan döndü → 5 sn "yeniden bağlandı" iletisi. */
   const [yenidenBaglandi, setYenidenBaglandi] = useState(false);
   const oncekiKoptuRef = useRef(false);
@@ -680,6 +682,7 @@ export function AiProPanel({
       setWebIzgaraDogrulanmadi(st.izgaraDogrulanmadi === true); // TE-16: makullik sonucu sonradan gelir → her okumada yeniden
       // TE-4 (Y521): her okumada YENİDEN hesaplanır (duraklatma sonradan gelir / Sürdür'le kalkar — geç gelen veri).
       setKayipNedeni(st.kayipDuraklatma?.aktif === true ? String(st.kayipDuraklatma.neden || "") : null);
+      setKayipBaslamadi(st.kayipDuraklatma?.surusBaslamadi === true); // R4-D.10: her okumada yeniden (kutu `aktif`e bağlı)
       if (st.kapiEylem || st.kapiUyari) sonKapiNedeniRef.current = String(st.kapiEylem || st.kapiUyari);
       setHedefEtiket(typeof st.targetLabel === "string" ? st.targetLabel : "");
       setSunucuKosulsuz(st.kosulsuz === true);  // T3 · Y189
@@ -1799,7 +1802,11 @@ export function AiProPanel({
           (operatör onayı) + Bitir (= Durdur; ASLA kilitlenmez). Sabit numunede sunucunun ayrıntılı nedeni de bu kutuda. */}
       {running && kayipNedeni !== null ? (
         <View style={[styles.hazirlikKutu, styles.hazirlikKutuUyari, styles.kayipKutu]} testID="aipro-kayip-duraklatildi" accessibilityRole="alert">
-          <Text style={styles.hazirlikMetin}>{t("ai.pro.kayip.baslik", { neden: kayipNedenMetni })}</Text>
+          <Text style={styles.hazirlikMetin} testID="aipro-kayip-baslik">
+            {kayipBaslamadi
+              ? t("ai.pro.kayip.baslikBaslamadi", { neden: kayipNedenMetni })
+              : t("ai.pro.kayip.baslik", { neden: kayipNedenMetni })}
+          </Text>
           {IS_WEB && v?.surusDurduNeden ? (
             <Text style={styles.hazirlikMetin} testID="aipro-kayip-ayrinti">{v.surusDurduNeden}</Text>
           ) : null}
