@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Keyboard,
@@ -24,6 +24,8 @@ import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
 
 /** Kaydırıcı başvurusu — tür takma adı: metin kapısı (`test_kabuk_ic_scrollview_kapisi`) açılı TS genel türünü JSX açılışı sanıyordu. */
 type Kaydirici = ScrollView;
+/** SHP-5: klavye açıldıktan sonra yerleşim değişmezse (dolgu gerekmedi / iOS) bekleyen kaydırmanın yedeği (ms). */
+export const YEDEK_KAYDIRMA_MS = 400;
 import { Trans, useTranslation } from "react-i18next";
 
 /**
@@ -72,14 +74,36 @@ export function DevicePairingGuide({
   // gövde sona kaydırılır (alan + düğme görünür). Web'de KAV no-op.
   const kaydirRef = useRef<Kaydirici>(null);
   const kodOdakta = useRef(false);
+  const bekleyenKaydirma = useRef(false);
   const sonaKaydir = () => kaydirRef.current?.scrollToEnd({ animated: true });
+  // SHP-5 (sahip 21-12, S23 Ultra / Android 16 oturmuş kare `7_klavye_oturmus.png`): S-242.2'nin kaydırması YARIM kalıyordu — "Cihaza Bağlan"
+  // klavyenin ALTINDA. KÖK: KeyboardAvoidingView alt dolgusunu klavye olayından SONRA (yükseklik ölçümü `await` + setState) uygular; bizim
+  // `keyboardDidShow` dinleyicimiz aynı olayda eşzamanlı koşup DARALMAMIŞ alana göre kaydırıyordu, dolgu gelince görünür alan alttan kısalıp
+  // düğme klavyenin altında kalıyordu. Artık klavye olayı yalnız kaydırmayı BEKLETİR; kaydırma kaydırıcının yerleşimi bitince (`onLayout` —
+  // dolgu onu daraltır) yapılır; yerleşim değişmezse (dolgu gerekmedi) yedek zamanlayıcı. Düğme de kod alanının hemen altında.
+  const kaydiriciYerlesti = useCallback(() => {
+    if (!bekleyenKaydirma.current) return;
+    bekleyenKaydirma.current = false;
+    kaydirRef.current?.scrollToEnd({ animated: true });
+  }, []);
   useEffect(() => {
     if (!visible) return;
+    let yedek: ReturnType<typeof setTimeout> | undefined;
     const abone = Keyboard.addListener("keyboardDidShow", () => {
-      if (kodOdakta.current) sonaKaydir();
+      if (!kodOdakta.current) return;
+      bekleyenKaydirma.current = true;
+      clearTimeout(yedek);
+      yedek = setTimeout(kaydiriciYerlesti, YEDEK_KAYDIRMA_MS);
     });
-    return () => abone.remove();
-  }, [visible]);
+    return () => {
+      abone.remove();
+      clearTimeout(yedek);
+      bekleyenKaydirma.current = false;
+    };
+  }, [visible, kaydiriciYerlesti]);
+  // SHP-5: eşleştirilmemiş nedenle açıldıysa cihaz YANIT VERDİ — eksik olan KOD. "Aynı Wi-Fi'de misiniz? … kod gerekmez" kutusu ve
+  // "farklı ağdaysanız" ayracı yanıltıcıydı ve kod alanını aşağı itiyordu → bu durumda yalnız kod girişi.
+  const eslesmemis = neden === "eslesmemis";
 
   // ⚠️ Rehber AÇILDIĞINDA sebebi araştır (2026-08-14 saha bildirimi: modemde istemci izolasyonu
   // açıktı; ekran yalnız "cihaz bulunamadı" diyordu ve kullanıcının bunu bulma şansı yoktu).
@@ -137,9 +161,15 @@ export function DevicePairingGuide({
             </Pressable>
           </View>
 
-          <ScrollView ref={kaydirRef} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            ref={kaydirRef}
+            contentContainerStyle={styles.body}
+            keyboardShouldPersistTaps="handled"
+            onLayout={kaydiriciYerlesti}
+            testID="eslesme-rehberi-kaydirici"
+          >
             <Text style={styles.lead}>
-              {neden === "eslesmemis" ? (
+              {eslesmemis ? (
                 t("ayarlar.eslestirmeRehberi.eslesmemis")
               ) : (
                 <Trans i18nKey="ayarlar.eslestirmeRehberi.bulunamadi" components={{ kalin: <Text style={styles.bold} /> }} />
@@ -162,27 +192,31 @@ export function DevicePairingGuide({
                 ETMİYOR (ilk tasarım "daha önce eşleşilmiş mi" diye bakıyordu ve o sinyal
                 yanlıştı — bkz. AppShell notu). Aynı ağdaki geçici kopma için "yeniden dene",
                 farklı ağ için kod girişi; kullanıcı hangisinin geçerli olduğunu kendisi bilir. */}
-            <View style={styles.hizli}>
-              <Text style={styles.hizliBaslik}>{t("ayarlar.eslestirmeRehberi.ayniWifi")}</Text>
-              <Text style={styles.hizliMetin}>
-                {t("ayarlar.eslestirmeRehberi.gecici")}
-              </Text>
-              <Button
-                label={t("ayarlar.eslestirmeRehberi.yenidenDene")}
-                variant="secondary"
-                onPress={() => {
-                  reconnect();
-                  onClose();
-                }}
-                icon={<RefreshCcw size={16} color={colors.primary} />}
-              />
-            </View>
+            {!eslesmemis && (
+              <>
+                <View style={styles.hizli} testID="eslesme-rehberi-ayni-wifi">
+                  <Text style={styles.hizliBaslik}>{t("ayarlar.eslestirmeRehberi.ayniWifi")}</Text>
+                  <Text style={styles.hizliMetin}>
+                    {t("ayarlar.eslestirmeRehberi.gecici")}
+                  </Text>
+                  <Button
+                    label={t("ayarlar.eslestirmeRehberi.yenidenDene")}
+                    variant="secondary"
+                    onPress={() => {
+                      reconnect();
+                      onClose();
+                    }}
+                    icon={<RefreshCcw size={16} color={colors.primary} />}
+                  />
+                </View>
 
-            <View style={styles.ayirac}>
-              <View style={styles.ayiracCizgi} />
-              <Text style={styles.ayiracMetin}>{t("ayarlar.eslestirmeRehberi.farkliAg")}</Text>
-              <View style={styles.ayiracCizgi} />
-            </View>
+                <View style={styles.ayirac} testID="eslesme-rehberi-ayirac">
+                  <View style={styles.ayiracCizgi} />
+                  <Text style={styles.ayiracMetin}>{t("ayarlar.eslestirmeRehberi.farkliAg")}</Text>
+                  <View style={styles.ayiracCizgi} />
+                </View>
+              </>
+            )}
 
             <View style={styles.adim}>
               <View style={styles.adimNo}>
@@ -223,18 +257,18 @@ export function DevicePairingGuide({
                   }}
                   testID="eslesme-rehberi-kod"
                 />
+                {/* SHP-5: düğme kod alanının HEMEN altında (klavye itince alanla birlikte kalkar; ipucu düğmeden sonra). */}
+                <Button
+                  label={baglaniyor ? t("ayarlar.eslestirmeRehberi.baglaniyor") : t("ayarlar.eslestirme.baglan")}
+                  onPress={bagla}
+                  disabled={baglaniyor || !kod.trim()}
+                  icon={baglaniyor ? <ActivityIndicator size="small" color={colors.white} /> : <Link2 size={16} color={colors.white} />}
+                />
                 <Text style={styles.ipucu}>
                   {t("ayarlar.eslestirmeRehberi.kimlikIpucu", { max: KOD_MAX_UZUNLUK })}
                 </Text>
               </View>
             </View>
-
-            <Button
-              label={baglaniyor ? t("ayarlar.eslestirmeRehberi.baglaniyor") : t("ayarlar.eslestirme.baglan")}
-              onPress={bagla}
-              disabled={baglaniyor || !kod.trim()}
-              icon={baglaniyor ? <ActivityIndicator size="small" color={colors.white} /> : <Link2 size={16} color={colors.white} />}
-            />
 
             <View style={styles.altBilgi}>
               <Wifi size={14} color={colors.textMuted} />

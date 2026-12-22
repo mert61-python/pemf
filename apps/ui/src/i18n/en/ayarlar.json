@@ -123,14 +123,14 @@
     "baslik": "Connect to the device",
     "birKezEslesme": "Once paired, this screen won't appear again — the app connects automatically on later launches.",
     "bulunamadi": "Device not found. This is normal if your phone is <kalin>not on the same Wi-Fi as the device</kalin> (mobile data or another network).",
-    "ekranAciklama": "In the PEMF Vet app, the <kalin>8- or 6-character pairing code</kalin> appears under <kalin>Settings → Remote Access Connection</kalin>.",
+    "ekranAciklama": "In the PEMF Vet app, the <kalin>8-character pairing code</kalin> appears under <kalin>Settings → Remote Access Connection</kalin>.",
     "ekranaBakin": "Check the device screen",
     "eslesmemis": "This device is not paired — enter the pairing code shown on the device screen below. It is needed once on the same Wi-Fi too; EMERGENCY STOP works without pairing.",
     "farkliAg": "if you're on a different network",
     "gecici": "If the connection dropped briefly, searching again is enough — no code needed.",
     "kimlikIpucu": "You can also paste the device ID instead of the code (longer than {{max}} characters).",
     "kodGirin": "Enter the code here",
-    "kodOrnek": "E.G.: A3F9K2",
+    "kodOrnek": "E.G.: A3F9K2MP",
     "yenidenDene": "Try Again"
   },
   "gelistiriciModulleri": {

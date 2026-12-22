@@ -5,6 +5,9 @@
  * SÖZLEŞME (düzen): sayfa KeyboardAvoidingView içinde ve davranışı normal ekranlarla AYNI tek kaynak (`KAV_BEHAVIOR_PENCERE`; jest = iOS →
  * "padding"); kod alanı odaklanınca ve klavye açıldığında (alan odaktayken) gövde SONA kaydırılır (alan + düğme görünür); alan odakta
  * değilken klavye olayı kaydırmaz; rehber kapanınca abonelik kalkar. Gerçek cihaz (adb) doğrulaması → [KOORDİNATÖR] (R5 sonrası).
+ * SHP-5 (R243 E:G4b; gerçek telefonda S-242.2 YARIM — düğme klavyenin altında): klavye olayı kaydırmayı yalnız BEKLETİR — KAV'ın alt dolgusu
+ * olaydan SONRA gelir; kaydırma kaydırıcının yerleşimi (dolgu onu daraltır → `onLayout`) bitince ya da yerleşim değişmezse yedek
+ * zamanlayıcıyla (`YEDEK_KAYDIRMA_MS`) yapılır. Kapanış ölçütü jest DEĞİL, bağlı telefonda adb karesi (TELEFONDA-BAK-e).
  */
 jest.mock("@/services/pairing", () => ({ cihazaBaglan: jest.fn(), eslesmeMesaji: jest.fn(() => "m"), KOD_MAX_UZUNLUK: 8 }));
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: false }) }));
@@ -15,7 +18,7 @@ import React from "react";
 import { Keyboard, KeyboardAvoidingView, ScrollView } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
 
-import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
+import { DevicePairingGuide, YEDEK_KAYDIRMA_MS } from "@/components/domain/DevicePairingGuide";
 import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
 
 type Dinleyici = () => void;
@@ -45,21 +48,59 @@ it("KRİTİK S-242.2: sayfa KeyboardAvoidingView içinde, davranış tek kaynak 
   expect(u.UNSAFE_getAllByType(ScrollView).length).toBeGreaterThan(0);
 });
 
-it("KRİTİK S-242.2: kod alanı odaklanınca ve klavye açılınca gövde SONA kaydırılır; odak yokken klavye kaydırmaz", async () => {
+it("KRİTİK S-242.2 + SHP-5: odakta SONA kaydırılır; klavye olayı kaydırmayı BEKLETİR, kaydırıcı yerleşince (KAV dolgusu sonrası) kaydırır", async () => {
   const u = render(<DevicePairingGuide visible onClose={jest.fn()} neden="eslesmemis" />);
   await act(async () => {});
   const kaydirici = u.UNSAFE_getByType(ScrollView).instance as { scrollToEnd: jest.Mock };
+  const yerles = () => fireEvent(u.getByTestId("eslesme-rehberi-kaydirici"), "layout", { nativeEvent: { layout: { height: 300 } } });
   kaydirici.scrollToEnd.mockClear();
   await klavyeAcildi();
+  yerles();
   expect(kaydirici.scrollToEnd).not.toHaveBeenCalled(); // alan odakta değil
   fireEvent(u.getByTestId("eslesme-rehberi-kod"), "focus");
   expect(kaydirici.scrollToEnd).toHaveBeenCalledTimes(1);
-  await klavyeAcildi(); // klavye odaktan SONRA açılır (Android) → yine sona
+  await klavyeAcildi(); // klavye odaktan SONRA açılır (Android) — dolgu henüz YOK
+  expect(kaydirici.scrollToEnd).toHaveBeenCalledTimes(1); // SHP-5: daralmamış alana göre kaydırma YOK (eskiden burada kaydırıyordu)
+  yerles(); // KAV alt dolgusu geldi → kaydırıcı daraldı
   expect(kaydirici.scrollToEnd).toHaveBeenCalledTimes(2);
   expect(kaydirici.scrollToEnd).toHaveBeenLastCalledWith({ animated: true });
+  yerles(); // bekleyen yoksa yerleşim kaydırmaz (kullanıcı kaydırmasını ezmez)
+  expect(kaydirici.scrollToEnd).toHaveBeenCalledTimes(2);
   fireEvent(u.getByTestId("eslesme-rehberi-kod"), "blur");
   await klavyeAcildi();
+  yerles();
   expect(kaydirici.scrollToEnd).toHaveBeenCalledTimes(2);
+});
+
+it("SHP-5: yerleşim DEĞİŞMEZSE (dolgu gerekmedi) yedek zamanlayıcı kaydırır; yerleşim önce gelirse yedek ikinci kez KAYDIRMAZ", async () => {
+  jest.useFakeTimers();
+  try {
+    const u = render(<DevicePairingGuide visible onClose={jest.fn()} neden="eslesmemis" />);
+    await act(async () => {});
+    const kaydirici = u.UNSAFE_getByType(ScrollView).instance as { scrollToEnd: jest.Mock };
+    fireEvent(u.getByTestId("eslesme-rehberi-kod"), "focus");
+    kaydirici.scrollToEnd.mockClear();
+    await klavyeAcildi();
+    act(() => jest.advanceTimersByTime(YEDEK_KAYDIRMA_MS - 1));
+    expect(kaydirici.scrollToEnd).not.toHaveBeenCalled();
+    act(() => jest.advanceTimersByTime(1));
+    expect(kaydirici.scrollToEnd).toHaveBeenCalledTimes(1);
+    await klavyeAcildi();
+    fireEvent(u.getByTestId("eslesme-rehberi-kaydirici"), "layout", { nativeEvent: { layout: { height: 280 } } });
+    expect(kaydirici.scrollToEnd).toHaveBeenCalledTimes(2);
+    act(() => jest.advanceTimersByTime(YEDEK_KAYDIRMA_MS));
+    expect(kaydirici.scrollToEnd).toHaveBeenCalledTimes(2);
+    await klavyeAcildi(); // bekleyen kaydırma varken rehber kapanır → bekleyen + zamanlayıcı temizlenir
+    u.rerender(<DevicePairingGuide visible={false} onClose={jest.fn()} neden="eslesmemis" />);
+    u.rerender(<DevicePairingGuide visible onClose={jest.fn()} neden="eslesmemis" />); // yeniden açılış: eski klavyenin kaydırması TAŞINMAZ
+    const yeni = u.UNSAFE_getByType(ScrollView).instance as { scrollToEnd: jest.Mock };
+    yeni.scrollToEnd.mockClear();
+    fireEvent(u.getByTestId("eslesme-rehberi-kaydirici"), "layout", { nativeEvent: { layout: { height: 300 } } });
+    act(() => jest.advanceTimersByTime(YEDEK_KAYDIRMA_MS));
+    expect(yeni.scrollToEnd).not.toHaveBeenCalled();
+  } finally {
+    jest.useRealTimers();
+  }
 });
 
 it("S-242.2: rehber kapalıyken klavye dinlenmez; kapanınca abonelik kalkar", async () => {

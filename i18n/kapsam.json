@@ -1311,7 +1311,15 @@
    "metin": 24,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "6 karakterlik eşleştirme kodu",
+     "sonra": [
+      "ayarlar.eslestirmeRehberi.ekranAciklama"
+     ],
+     "gerekce": "SHP-5 (R243 E:G4b, sahip 21-12): kod 8 karakter — rehber tek sayı söyler (8 karakterlik eşleştirme kodu); eski 6 karakterlik kod sunucuda geçerli kalır, ilk eşleşmede yenilenir"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/components/domain/GatewayStatusPanel.tsx": {

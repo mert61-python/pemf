@@ -119,5 +119,6 @@ def test_mobil_istemci_8_karakterliyi_KOD_sayar_ve_rehber_metni_iki_dilde_dogru(
     en = json.loads((KOK / "apps/ui/src/i18n/en/ayarlar.json").read_text(encoding="utf-8"))["eslestirmeRehberi"][
         "ekranAciklama"
     ]
-    assert "8 ya da 6 karakterlik eşleştirme kodu" in tr
-    assert "8- or 6-character pairing code" in en
+    # SHP-5 (R243 E:G4b): rehber TEK sayı söyler (kod 8 karakter; eski 6 karakterlik kod sunucuda geçerli kalır ama ilk eşleşmede yenilenir)
+    assert "8 karakterlik eşleştirme kodu" in tr and "ya da 6" not in tr
+    assert "8-character pairing code" in en and "or 6" not in en

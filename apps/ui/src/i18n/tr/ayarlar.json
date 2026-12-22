@@ -123,14 +123,14 @@
     "baslik": "Cihaza bağlanın",
     "birKezEslesme": "Bir kez eşleştikten sonra bu ekran bir daha çıkmaz — sonraki açılışlarda otomatik bağlanır.",
     "bulunamadi": "Cihaz bulunamadı. Telefonunuz cihazla <kalin>aynı Wi-Fi'de değilse</kalin> (mobil veri ya da başka bir ağ) bu normaldir.",
-    "ekranAciklama": "PEMF Vet uygulamasında <kalin>Ayarlar → Uzaktan Erişim Bağlantısı</kalin> bölümünde <kalin>8 ya da 6 karakterlik eşleştirme kodu</kalin> yazar.",
+    "ekranAciklama": "PEMF Vet uygulamasında <kalin>Ayarlar → Uzaktan Erişim Bağlantısı</kalin> bölümünde <kalin>8 karakterlik eşleştirme kodu</kalin> yazar.",
     "ekranaBakin": "Cihazın ekranına bakın",
     "eslesmemis": "Bu cihaz eşleştirilmemiş — cihaz ekranındaki eşleştirme kodunu aşağıya girin. Aynı Wi-Fi'de de bir kez gerekir; ACİL DURDUR eşleştirmesiz de çalışır.",
     "farkliAg": "farklı ağdaysanız",
     "gecici": "Bağlantı geçici koptuysa yeniden aramak yeterlidir — kod gerekmez.",
     "kimlikIpucu": "Kod yerine cihaz kimliğini de yapıştırabilirsiniz ({{max}} karakterden uzun).",
     "kodGirin": "Kodu buraya girin",
-    "kodOrnek": "ÖRN: A3F9K2",
+    "kodOrnek": "ÖRN: A3F9K2MP",
     "yenidenDene": "Yeniden Dene"
   },
   "gelistiriciModulleri": {
