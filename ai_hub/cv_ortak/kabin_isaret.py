@@ -90,8 +90,9 @@ OTOMATIK_YAZIM_RMS_PX = 8.5
 YAZIM_IKI_HALKA_ASGARI_CENTIK = 5
 YAZIM_TEK_HALKA_ASGARI_CENTIK = 6
 
-# Neden kodları (arayüz / sürüş kilidi metni bunlardan): `isaret_yok` (hiç işaret görünmedi) · `isaret_az` (görünen yetmiyor) ·
-# `artik_yuksek` (işaretler tanımla uyuşmuyor) · `cozum_yok` (duruş bulunamadı / kamera tabanın altında).
+#: Neden kodları (arayüz / sürüş kilidi metni bunlardan): `isaret_yok` (hiç işaret görünmedi) · `isaret_az` (görünen yetmiyor) ·
+#: `artik_yuksek` (işaretler tanımla uyuşmuyor) · `cozum_yok` (duruş bulunamadı / kamera tabanın altında).
+NEDEN_KODLARI = ("isaret_yok", "isaret_az", "artik_yuksek", "cozum_yok")
 
 
 class TanimHatasi(ValueError):
