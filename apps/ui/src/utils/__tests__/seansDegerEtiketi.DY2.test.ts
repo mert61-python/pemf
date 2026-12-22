@@ -18,7 +18,7 @@ afterEach(async () => {
   await dilSec("tr", depo);
 });
 
-const t = ((k: string, o?: Record<string, unknown>) => i18n.t(k, o)) as never;
+const t = i18n.t;
 
 describe("DY-2 ACİL DURDUR kesinti nedeni", () => {
   it("TR: üç neden durum etiketine eklenir", async () => {

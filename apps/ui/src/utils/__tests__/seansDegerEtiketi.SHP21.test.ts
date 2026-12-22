@@ -17,7 +17,7 @@ afterEach(async () => {
   await dilSec("tr", depo);
 });
 
-const t = ((k: string, o?: Record<string, unknown>) => i18n.t(k, o)) as never;
+const t = i18n.t;
 
 describe("SHP-21 uyku kesintisi nedeni", () => {
   it("TR", async () => {
