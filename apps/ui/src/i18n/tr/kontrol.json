@@ -63,7 +63,7 @@
     "hazir": "Hazır",
     "kablolu": "Kablolu senkron",
     "kablosuz": "Kablosuz senkron",
-    "offline": "Offline",
+    "offline": "Bağlı değil",
     "sensorDogrulanamadi": "sensör doğrulanamadı",
     "sicaklik": "Sıcaklık",
     "uygulanan": "uygulanan {{uygulanan}}",
