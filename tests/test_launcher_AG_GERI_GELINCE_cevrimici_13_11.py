@@ -66,6 +66,10 @@ async function invoke(ad) {{
 async function refreshAuth() {{ kayit.auth++; authed = !!SEN.oturum_acik; return {{ logged_in: authed, offline: false }}; }}
 function curScreen() {{ return ekran; }}
 function clearNotice() {{ kayit.temizle++; }}
+// SHP-1 / R4-C.2 (R243 G3): ağ notu `agNotunuKaldir` ile kalkar (duraklatılmış indirme kartı korunur — test_SHP1_…); oturumsuzken
+// alınan manifest atanır (test_R4C_…). Burada yalnız "temizlendi" sayılır.
+function agNotunuKaldir() {{ kayit.temizle++; }}
+function manifestiAta(raw) {{}}
 async function bootNetwork(env) {{ kayit.boot++; }}
 {_blok()}
 (async () => {{

@@ -312,5 +312,8 @@ def test_SHP1_kaynak_SOZLESMESI_paused_kolu_kutuyu_YENIDEN_yazmaz():
     isle = d.fonksiyon(h, "function prefetchSonucIsle(r)")
     paused = next(s for s in isle.splitlines() if '"paused"' in s)
     assert "notice(" not in paused and "bgDuraklatildiYaz()" in paused, paused
-    for imza in ("async function bootNetwork(env)",):
+    for imza in (
+        "async function bootNetwork(env)",
+        "async function agiYenidenDene()",
+    ):  # agiYenidenDene: R4-C.2 (ortak sıra)
         assert "agNotunuKaldir()" in d.fonksiyon(h, imza), f"{imza} duraklatılmış kartı koruyan yolu kullanmıyor"

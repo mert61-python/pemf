@@ -2527,8 +2527,9 @@
         if (busy) { agDenemeyiPlanla(false); return; }
         agDeneniyor = true;
         try {
+          let info;
           try {
-            await invoke("fetch_profiles"); // sunucuya ulaşılıyor mu (çevrimdışıysa fırlatır)
+            info = await invoke("fetch_profiles"); // sunucuya ulaşılıyor mu (çevrimdışıysa fırlatır)
           } catch (_) {
             agDenemeSayac++;
             agDenemeyiPlanla(false);
@@ -2539,7 +2540,9 @@
           const st = await refreshAuth(); // oturum çevrimiçi yeniden doğrulanır (st.offline → rozet yeniden açılır)
           if (netOffline) return;
           $("btn-offline-start").hidden = true;
-          if (!authed) { if (curScreen() === "s-login") clearNotice(); return; }
+          // R4-C.2 (2.4.2 incelemesi): oturumsuz "Çevrimdışı başlat"tan sonra hazır ekranında da "İnternet bağlantısı yok" bildirimi kalkar ve
+          // alınan manifest ATANIR (depolama satırındaki "alınamadı" uyarısı yeniden hesaplanır); duraklatılmış indirme kartı kalır (SHP-1).
+          if (!authed) { agNotunuKaldir(); if (info && info.raw) manifestiAta(info.raw); return; }
           if (curScreen() !== "s-login") await bootNetwork(envCache || {});
         } finally {
           agDeneniyor = false;
