@@ -162,7 +162,9 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
   const gelenAlanlarRef = useRef(new Set<string>());
   /**
    * R4-B.2: `yoklama` (açılış + 5 sn'lik arka plan okuması) kutuya yalnız sunucudan İLK KEZ gelen değeri yazar (GEÇ GELEN VERİ); bir kez gelmiş
-   * alana dokunmaz — yoksa kullanıcının değiştirmek için SİLDİĞİ değer geri geliyordu. Kullanıcı eylemi boş kutuyu her zaman doldurur.
+   * alana dokunmaz — yoksa kullanıcının değiştirmek için SİLDİĞİ değer geri geliyordu. Kullanıcı eylemi (İşaretleri denetle, içe aktarma) boş
+   * kutuyu doldurur. R4b-F.2: bölüm KAYDI (fantom Kaydet, taban Uygula) bu kipte; kendi alanlarını önce "gelmemiş" sayar → yalnız KENDİ
+   * kutuları sunucudaki değeri gösterir, öteki bölümde silinmiş değer geri gelmez.
    */
   const durumUygula = useCallback((d: Durum | null, yoklama = false) => {
     setDurum(d);
@@ -352,9 +354,13 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
       enCm: gecerliSayi(fantom.en) ? sayi(fantom.en) : null,
     });
     if (r?.durum) {
-      // R4-B.2: kutular SUNUCUDA KAYITLI değeri gösterir (R4b-2: boş boy / en → sunucuda ölçü yok → kutular boş)
-      if (r.durum.fantom) setFantom(BOS_FANTOM);
-      durumUygula(r.durum);
+      // R4-B.2: kutular SUNUCUDA KAYITLI değeri gösterir (R4b-2: boş boy / en → sunucuda ölçü yok → kutular boş). R4b-F.2: yanıt YALNIZ
+      // bu bölümün kutularını yazar — öteki bölümde silinmiş değer (taban uzaklığı, lens) geri gelmez
+      if (r.durum.fantom) {
+        setFantom(BOS_FANTOM);
+        for (const a of Object.keys(BOS_FANTOM)) gelenAlanlarRef.current.delete(a);
+      }
+      durumUygula(r.durum, true);
       setMesaj(t("ai.kalibrasyon.fantom.kaydedildi"));
     }
   };
@@ -364,8 +370,11 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
     if (mesgul || !gecerliSayi(tabanUzaklik)) return;
     const r = await istek<{ durum: Durum }>("/ai/pro/kalibrasyon/taban", { lensUzaklikCm: sayi(tabanUzaklik) });
     if (r?.durum) {
-      if (r.durum.olculenLensTabanCm != null) setTabanUzaklik(""); // R4-B.2: kutu sunucuda kayıtlı uzaklığı gösterir
-      durumUygula(r.durum);
+      if (r.durum.olculenLensTabanCm != null) {
+        setTabanUzaklik(""); // R4-B.2: kutu sunucuda kayıtlı uzaklığı gösterir
+        gelenAlanlarRef.current.delete("taban");
+      }
+      durumUygula(r.durum, true); // R4b-F.2: yalnız bu bölümün kutusu — silinmiş fantom değeri geri gelmez
       setMesaj(t("ai.kalibrasyon.taban.kaydedildi", { cm: cm(r.durum.tabanYukseltmesiCm ?? 0) }));
     }
   };
@@ -671,7 +680,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
                       onChangeText={setTabanUzaklik}
                       placeholder={t("ai.kalibrasyon.taban.uzaklik")}
                       accessibilityLabel={t("ai.kalibrasyon.taban.uzaklik")}
-                      editable={!kilitli}
+                      editable={!kilitli && !mesgul /* R4b-F.2: istek sürerken yazılan yanıtla ezilmesin */}
                       testID="kabin-kalibrasyonu-taban-uzaklik"
                     />
                     <TouchableOpacity
@@ -714,7 +723,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
                     onChangeText={(s) => setFantom((p) => ({ ...p, [a]: s }))}
                     placeholder={etiket}
                     accessibilityLabel={etiket}
-                    editable={!kilitli}
+                    editable={!kilitli && !mesgul /* R4b-F.2: istek sürerken yazılan yanıtla ezilmesin */}
                     testID={`kabin-kalibrasyonu-fantom-${a}`}
                   />
                 ))}
