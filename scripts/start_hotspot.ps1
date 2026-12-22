@@ -219,14 +219,18 @@ function Get-PemfHotspotKimligi([string]$Ssid, [string]$Pass, [string[]]$Dosyala
     # varken (hotspot bizde açık DEĞİL — R4-A.1; Kapat / Kontrol değil) ve parola DOSYADAN geldiyse (parametre / ortam / başka biçimdeki
     # elle konmuş parolaya dokunulmaz). Yeni parola AYNI koşuda uygulanır (ana akış); bağlı telefonların Wi-Fi'si bir kez düşer, karekodla
     # yeniden bağlanırlar (sürüm notu, K6). Kaydedilemezse eski parola SÜRER (her açılışta değişen geçici parola daha kötü). Parola GÜNLÜĞE yazılmaz.
+    # INC-E-7 (E:G4a erken incelemesi G4a-2): yeni parola dosyaya AP'ye UYGULANDIKTAN SONRA yazılır (`Save-PemfHotspotGocu`) — eskiden önce
+    # yazılıyordu; ConfigureAccessPointAsync düşerse (D6.58) AP eski parolayla açılır, ekran / karekod ÇALIŞMAYAN yeni parolayı verirdi. Burada
+    # yalnız dosyanın YAZILABİLİR olduğu yoklanır (değişmez); yazılamazsa göç hiç başlamaz (eski parola sürer).
+    $goc = $null
     if ($kaynak -eq 'dosya' -and $Uret -and $Pass -cmatch '^[ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789]{16}$') {
-        $yeni = New-PemfHotspotParolasi
         try {
+            $akis = [System.IO.File]::Open($parolaDosyasi, 'Open', 'ReadWrite')
+            $akis.Dispose()
             $dSsid = $(if ($dosyaSsid) { $dosyaSsid } else { $Ssid })
-            (@{ ssid = $dSsid; pass = $yeni } | ConvertTo-Json -Compress) | Set-Content -LiteralPath $parolaDosyasi -Encoding UTF8 -ErrorAction Stop
-            $Pass = $yeni
+            $goc = @{ Dosya = $parolaDosyasi; Ssid = $dSsid; EskiPass = $Pass }
+            $Pass = New-PemfHotspotParolasi
             $kaynak = 'goc'
-            Log "Hotspot parolasi: 2.4.2 bicimi OKUNUR bicime cevrildi (bir kez; $parolaDosyasi) - bagli telefonlar karekodla yeniden baglanir."
         } catch { Log "UYARI: hotspot parolasi okunur bicime CEVRILEMEDI ($parolaDosyasi): $($_.Exception.GetType().Name) - eski parola surer." }
     }
     if (-not $Pass -and $Uret) {
@@ -245,7 +249,19 @@ function Get-PemfHotspotKimligi([string]$Ssid, [string]$Pass, [string[]]$Dosyala
         if ($kaynak -ne 'uretildi') { Log "UYARI: hotspot parolasi KAYDEDILEMEDI - bu acilis icin gecici (her acilista degisir)." }
     }
     if (-not $kaynak) { $kaynak = 'yok' }
-    return @{ Ssid = $Ssid; Pass = $Pass; Kaynak = $kaynak }
+    return @{ Ssid = $Ssid; Pass = $Pass; Kaynak = $kaynak; Goc = $goc }
+}
+
+# INC-E-7: göçün yeni parolası AP'ye UYGULANDIKTAN sonra dosyaya yazılır (bir kez). Yazılamazsa AP yeni parolada kalır → uyarı (dosya yoklandığı
+# için nadir; sonraki koşu göçü yeniden dener ve dosyayla AP'yi eşitler). Parola GÜNLÜĞE yazılmaz.
+function Save-PemfHotspotGocu($Kimlik) {
+    $g = $Kimlik.Goc
+    if (-not $g -or $g.Kaydedildi) { return }
+    try {
+        (@{ ssid = $g.Ssid; pass = $Kimlik.Pass } | ConvertTo-Json -Compress) | Set-Content -LiteralPath $g.Dosya -Encoding UTF8 -ErrorAction Stop
+        $g.Kaydedildi = $true
+        Log "Hotspot parolasi: 2.4.2 bicimi OKUNUR bicime cevrildi (bir kez; $($g.Dosya)) - bagli telefonlar karekodla yeniden baglanir."
+    } catch { Log "UYARI: okunur parola AP'ye uygulandi ama dosyaya YAZILAMADI ($($g.Dosya)): $($_.Exception.GetType().Name)." }
 }
 
 # ── Hotspot bizde mi? ────────────────────────────────────────────────────────
@@ -263,6 +279,17 @@ function Test-PemfHotspotDurumu {
     $istemci = @($adresler | Where-Object { "$($_.PrefixOrigin)" -eq 'Dhcp' })
     if ($istemci.Count -gt 0) { return [pscustomobject]@{ Durum = 'istemci'; Ip = [string]$istemci[0].IPAddress; Arayuz = "$($istemci[0].InterfaceAlias)" } }
     return [pscustomobject]@{ Durum = 'yok'; Ip = ''; Arayuz = '' }
+}
+# INC-E-7: bekçi (3 dk) ile açılış koşusu AYNI ANDA dosyayı okuyup iki ayrı parola üretmesin / AP'yi çapraz yapılandırmasın — aynı
+# hotspot.json için TEK koşu (adlandırılmış mutex; ad dosya yolundan). Kontrol (yalnız tespit) ve Kapat almaz. Süreç bitince işletim sistemi
+# bırakır (terk edilmiş mutex sonraki koşuda alınmış sayılır). 130 sn'de alınamazsa (backend'in 120 sn bekleme sınırından uzun) bu koşu atlanır.
+if (-not ($Kontrol -or $Kapat)) {
+    $kilitOzeti = [BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash(
+        [System.Text.Encoding]::UTF8.GetBytes($HotspotConf.ToLowerInvariant()))).Replace('-', '').Substring(0, 16)
+    $script:HotspotKilidi = New-Object System.Threading.Mutex($false, "Local\PEMF-Hotspot-$kilitOzeti")
+    $alindi = $false
+    try { $alindi = $script:HotspotKilidi.WaitOne(130000) } catch [System.Threading.AbandonedMutexException] { $alindi = $true }
+    if (-not $alindi) { Log "Baska bir hotspot kosusu 130 sn'dir suruyor - bu kosu atlandi."; exit 0 }
 }
 # R4-A.1: parola çözümünden ÖNCE ve TEK KEZ ölçülür (üretim ile uygulama aynı ölçüme bakar). -Kapat duruma bakmaz.
 $durum = $(if ($Kapat) { $null } else { Test-PemfHotspotDurumu })
@@ -370,10 +397,18 @@ try {
                 if ($null -ne $wantBand) { try { $cfg.Band = $wantBand } catch {} }  # ESP32 = 2.4GHz
                 AwaitAction ($mgr.ConfigureAccessPointAsync($cfg))
                 Log "AP yapilandirmasi guncellendi (SSID=$Ssid, band-duzeltme=$bandYanlis)."
+                Save-PemfHotspotGocu $kimlik
             } else { Log "AP yapilandirmasi zaten dogru — dokunulmadi." }
         } catch {
             # D6.58: eskiden BOS catch — hata kayboluyor, hotspot Windows'taki eski SSID / bantla aciliyordu.
             Log "UYARI: AP yapilandirmasi okunamadi / uygulanamadi ($_) — hotspot Windows'taki MEVCUT SSID / bantla acilacak; ESP bobini baglanamayabilir. Elle: Ayarlar > Ag ve Internet > Mobil erisim noktasi (SSID=$Ssid, bant 2.4 GHz)."
+            # INC-E-7: göçün yeni parolası UYGULANAMADI → dosya ESKİ parolada kalır (yazılmadı), bu koşu da eskisiyle sürer (netsh yedeği dahil).
+            if ($kimlik.Goc -and -not $kimlik.Goc.Kaydedildi) {
+                $Pass = $kimlik.Goc.EskiPass
+                $kimlik.Pass = $Pass
+                $kimlik.Goc = $null
+                Log "UYARI: okunur parola AP'ye UYGULANAMADI - eski parola surer (dosya degismedi); sonraki acilista yeniden denenir."
+            }
         }
         if ($mgr.TetheringOperationalState -ne 'On') {
             # LattePanda 3 = Intel AX201 → WinRT TEK yol (hosted-network YOK). Radyo init / internet-profili
@@ -397,6 +432,7 @@ catch { Log "Mobile Hotspot API hatası: $_ → netsh denenecek."; $useNetsh = $
 # Eski WiFi sürücüleri için HostedNetwork fallback (modern sürücülerde desteklenmeyebilir)
 if ($useNetsh) {
     netsh wlan set hostednetwork mode=allow ssid="$Ssid" key="$Pass" | Out-Null
+    Save-PemfHotspotGocu $kimlik  # INC-E-7: barındırılan ağ yeni parolayla kuruldu → dosyaya yaz
     $res = (netsh wlan start hostednetwork 2>&1) -join ' '
     Log "netsh hostednetwork: $res"
     # R4b-F.1 (a): barındırılan ağ PEMF'in adıyla kurulur → önceki "başka ad" kaydı kalkar.

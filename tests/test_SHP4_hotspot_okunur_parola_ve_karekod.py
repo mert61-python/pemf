@@ -80,12 +80,14 @@ function Log([string]$m) {{ Add-Content -LiteralPath {_lit(log)} -Value $m -Enco
 $t = $null; $e = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile({_lit(BETIK)}, [ref]$t, [ref]$e)
 if ($e.Count) {{ Write-Output 'PARSE-ERROR'; exit 3 }}
-$adlar = @('New-PemfHotspotParolasi', 'Get-PemfHotspotKimligi')
+$adlar = @('New-PemfHotspotParolasi', 'Get-PemfHotspotKimligi', 'Save-PemfHotspotGocu')
 $f = @($ast.FindAll({{ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -in $adlar }}, $true))
-if ($f.Count -ne 2) {{ Write-Output ('ISLEV-SAYISI=' + $f.Count); exit 4 }}
+if ($f.Count -ne 3) {{ Write-Output ('ISLEV-SAYISI=' + $f.Count); exit 4 }}
 foreach ($x in $f) {{ . ([scriptblock]::Create($x.Extent.Text)) }}
-function Coz([string[]]$Dosyalar, [switch]$Uret, [string]$Pass = '') {{
+function Coz([string[]]$Dosyalar, [switch]$Uret, [string]$Pass = '', [switch]$Uygula) {{
   $k = Get-PemfHotspotKimligi -Ssid '' -Pass $Pass -Dosyalar $Dosyalar -VarsayilanSsid 'PEMF-Gateway' -Uret:$Uret
+  # INC-E-7: göçün yeni parolası dosyaya AP'ye uygulandıktan SONRA yazılır — `-Uygula` ana akıştaki başarılı yapılandırmayı taklit eder.
+  if ($Uygula) {{ Save-PemfHotspotGocu $k }}
   Write-Output ('SONUC=' + (@{{ ssid = $k.Ssid; pass = $k.Pass; kaynak = $k.Kaynak }} | ConvertTo-Json -Compress))
 }}
 {govde}
@@ -164,13 +166,53 @@ def _yaz(yol: Path, veri: dict) -> None:
 def test_KRITIK_goc_242_parolasi_BIR_KEZ_okunura_cevrilir_ad_KORUNUR_gunlukte_YOK(tmp_path):
     a = tmp_path / "pd" / "PEMF_System" / "hotspot.json"
     _yaz(a, {"ssid": "Klinik-AP", "pass": ESKI_242})
-    sonuc, log = _islevle(tmp_path, f"Coz -Dosyalar @({_lit(a)}) -Uret\nCoz -Dosyalar @({_lit(a)}) -Uret")
+    sonuc, log = _islevle(
+        tmp_path, f"Coz -Dosyalar @({_lit(a)}) -Uret -Uygula\nCoz -Dosyalar @({_lit(a)}) -Uret -Uygula"
+    )
     k1, k2 = (json.loads(s) for s in sonuc)
     assert k1["kaynak"] == "goc" and OKUNUR.fullmatch(k1["pass"]) and k1["ssid"] == "Klinik-AP", k1
     assert json.loads(a.read_text(encoding="utf-8-sig")) == {"ssid": "Klinik-AP", "pass": k1["pass"]}
     assert k2 == {"ssid": "Klinik-AP", "pass": k1["pass"], "kaynak": "dosya"}, "göç İKİNCİ kez yapıldı"
     assert any("OKUNUR bicime cevrildi" in s for s in log)
     assert not [s for s in log if k1["pass"] in s or ESKI_242 in s], log
+
+
+@ps51_gerek
+def test_KRITIK_INCE7_goc_parolasi_AP_ye_UYGULANMADAN_dosyaya_YAZILMAZ(tmp_path):
+    """INC-E-7 (G4a-2): göç kararı verilir (bu koşunun parolası yeni), ama dosya AP'ye uygulanana dek ESKİ parolada kalır — eskiden önce
+    yazılıyordu; yapılandırma düşerse ekran / karekod AP'de olmayan parolayı verirdi. Uygulandıktan sonra BİR kez yazılır."""
+    a = tmp_path / "hotspot.json"
+    _yaz(a, {"ssid": "Klinik-AP", "pass": ESKI_242})
+    sonuc, log = _islevle(tmp_path, f"Coz -Dosyalar @({_lit(a)}) -Uret")
+    k = json.loads(sonuc[0])
+    assert k["kaynak"] == "goc" and OKUNUR.fullmatch(k["pass"]), k
+    assert json.loads(a.read_text(encoding="utf-8-sig")) == {"ssid": "Klinik-AP", "pass": ESKI_242}, (
+        "AP'ye uygulanmadan YAZILDI"
+    )
+    assert not any("OKUNUR bicime cevrildi" in s for s in log)
+    sonuc, log = _islevle(tmp_path, f"Coz -Dosyalar @({_lit(a)}) -Uret -Uygula")
+    k = json.loads(sonuc[0])
+    assert json.loads(a.read_text(encoding="utf-8-sig")) == {"ssid": "Klinik-AP", "pass": k["pass"]}
+    assert sum("OKUNUR bicime cevrildi" in s for s in log) == 1
+
+
+@ps51_gerek
+def test_INCE7_goc_KAYDI_yazilamazsa_UYARI_parola_gunlukte_YOK(tmp_path):
+    """Yoklamadan sonra dosya kilitlenirse (nadir): AP yeni parolada, dosya yazılamadı → uyarı; sonraki koşu göçü yeniden dener."""
+    a = tmp_path / "hotspot.json"
+    _yaz(a, {"ssid": "PEMF-Gateway", "pass": ESKI_242})
+    sonuc, log = _islevle(
+        tmp_path,
+        f"$k = Get-PemfHotspotKimligi -Ssid '' -Pass '' -Dosyalar @({_lit(a)}) -VarsayilanSsid 'PEMF-Gateway' -Uret\n"
+        f"Set-ItemProperty -LiteralPath {_lit(a)} -Name IsReadOnly -Value $true\n"
+        "Save-PemfHotspotGocu $k\nSave-PemfHotspotGocu $k\n"
+        f"Set-ItemProperty -LiteralPath {_lit(a)} -Name IsReadOnly -Value $false\n"
+        "Write-Output ('SONUC=' + (@{ pass = $k.Pass } | ConvertTo-Json -Compress))",
+    )
+    yeni = json.loads(sonuc[0])["pass"]
+    assert json.loads(a.read_text(encoding="utf-8-sig"))["pass"] == ESKI_242
+    assert sum("dosyaya YAZILAMADI" in s for s in log) == 2
+    assert not [s for s in log if yeni in s or ESKI_242 in s], log
 
 
 @ps51_gerek
@@ -217,7 +259,7 @@ def test_goc_ORTAM_ve_PARAMETRE_parolasina_DOKUNMAZ_dosya_YAZILMAZ(tmp_path):
 def test_goc_ORTAM_ADI_dosyaya_SIZMAZ_dosyanin_kendi_adi_korunur(tmp_path):
     a = tmp_path / "hotspot.json"
     _yaz(a, {"ssid": "Klinik-AP", "pass": ESKI_242})
-    sonuc, _ = _islevle(tmp_path, f"Coz -Dosyalar @({_lit(a)}) -Uret", {"PEMF_HOTSPOT_SSID": "Ortam-AP"})
+    sonuc, _ = _islevle(tmp_path, f"Coz -Dosyalar @({_lit(a)}) -Uret -Uygula", {"PEMF_HOTSPOT_SSID": "Ortam-AP"})
     k = json.loads(sonuc[0])
     assert k["kaynak"] == "goc" and k["ssid"] == "Ortam-AP"
     assert json.loads(a.read_text(encoding="utf-8-sig")) == {"ssid": "Klinik-AP", "pass": k["pass"]}
@@ -227,7 +269,7 @@ def test_goc_ORTAM_ADI_dosyaya_SIZMAZ_dosyanin_kendi_adi_korunur(tmp_path):
 def test_goc_parolanin_BULUNDUGU_dosyaya_yazilir_adsiz_dosyada_cozulen_ad(tmp_path):
     a, b = tmp_path / "pd" / "hotspot.json", tmp_path / "lad" / "hotspot.json"
     _yaz(b, {"pass": ESKI_242})
-    sonuc, _ = _islevle(tmp_path, f"Coz -Dosyalar @({_lit(a)}, {_lit(b)}) -Uret")
+    sonuc, _ = _islevle(tmp_path, f"Coz -Dosyalar @({_lit(a)}, {_lit(b)}) -Uret -Uygula")
     k = json.loads(sonuc[0])
     assert k["kaynak"] == "goc" and not a.exists()
     assert json.loads(b.read_text(encoding="utf-8-sig")) == {"ssid": "PEMF-Gateway", "pass": k["pass"]}

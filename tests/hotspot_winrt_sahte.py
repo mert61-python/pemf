@@ -67,9 +67,10 @@ namespace Windows.Networking.NetworkOperators {
     public static TetheringWiFiBand ApBant = TetheringWiFiBand.TwoPointFourGigahertz;
     public static TetheringOperationalState Durum = TetheringOperationalState.Off;
     public static bool YapilandirmaHatasi = false;
+    public static bool BaslatmaHatasi = false;
     public static void Yaz(string m) { File.AppendAllText(KayitYolu, "winrt " + m + "\n"); }
-    public static void Kur(string kayit, string ssid, string parola, string durum, bool hata) {
-      KayitYolu = kayit; ApSsid = ssid; ApParola = parola; YapilandirmaHatasi = hata;
+    public static void Kur(string kayit, string ssid, string parola, string durum, bool hata, bool baslatHata) {
+      KayitYolu = kayit; ApSsid = ssid; ApParola = parola; YapilandirmaHatasi = hata; BaslatmaHatasi = baslatHata;
       Durum = (TetheringOperationalState)Enum.Parse(typeof(TetheringOperationalState), durum);
     }
     public static NetworkOperatorTetheringManager CreateFromConnectionProfile(object profil) { Yaz("create"); return new NetworkOperatorTetheringManager(); }
@@ -85,7 +86,9 @@ namespace Windows.Networking.NetworkOperators {
       return null;
     }
     public NetworkOperatorTetheringOperationResult StartTetheringAsync() {
-      Yaz("baslat"); Durum = TetheringOperationalState.On;
+      Yaz("baslat");
+      if (BaslatmaHatasi) { return new NetworkOperatorTetheringOperationResult { Status = TetheringOperationStatus.Unknown, AdditionalErrorMessage = "sahte" }; }
+      Durum = TetheringOperationalState.On;
       return new NetworkOperatorTetheringOperationResult { Status = TetheringOperationStatus.Success, AdditionalErrorMessage = "" };
     }
     public NetworkOperatorTetheringOperationResult StopTetheringAsync() {
@@ -112,7 +115,7 @@ Add-Type -TypeDefinition ([System.IO.File]::ReadAllText($Sahte))
 $y = [Windows.Networking.NetworkOperators.NetworkOperatorTetheringManager]
 if (-not $y::SAHTE) { Write-Output 'SAHTE YUKLENMEDI'; exit 99 }
 $apIlk = [System.IO.File]::ReadAllText($Ap) | ConvertFrom-Json  # ($ap DEĞİL: PS değişkenleri harf duyarsız — [string]$Ap parametresine yazılırdı)
-$y::Kur($Kayit, [string]$apIlk.ssid, [string]$apIlk.parola, [string]$apIlk.durum, [bool]$apIlk.hata)
+$y::Kur($Kayit, [string]$apIlk.ssid, [string]$apIlk.parola, [string]$apIlk.durum, [bool]$apIlk.hata, [bool]$apIlk.baslat_hata)
 function global:Add-Type { FYaz 'winrt-yukle' }
 function global:AwaitAction($t) { }
 function global:AwaitResult($t, $rt) { $t }
@@ -120,9 +123,14 @@ function global:Start-Sleep { }
 function global:Get-NetIPAddress {
   [CmdletBinding()] param($AddressFamily)
   FYaz "durum-olcumu $Durum"
+  FYaz ("an " + [DateTime]::UtcNow.Ticks)  # INC-E-7 kilit sırası kanıtı (durum ölçümü kilitten SONRA)
   if ($Durum -eq 'sahip') { return [pscustomobject]@{ IPAddress = '192.168.137.1'; PrefixOrigin = 'Manual'; InterfaceAlias = 'f1' } }
 }
-function global:netsh { FYaz ('netsh ' + (($args -join ' ') -replace 'key=\S+', 'key=<P>')); 'taklit' }
+function global:netsh {
+  $a = ($args -join ' ')
+  if ($env:SAHTE_ESKI_PAROLA -and $a.Contains('key=' + $env:SAHTE_ESKI_PAROLA)) { FYaz 'netsh-anahtar ESKI' } elseif ($a -match 'key=') { FYaz 'netsh-anahtar YENI' }
+  FYaz ('netsh ' + ($a -replace 'key=\S+', 'key=<P>')); 'taklit'
+}
 function global:Get-Process { [CmdletBinding()] param($Name) if ($env:SAHTE_BACKEND -eq '1') { [pscustomobject]@{ Name = 'PEMF_Backend' } } }
 foreach ($ad in 'Get-NetIPAddress', 'Add-Type', 'netsh', 'Get-Process', 'AwaitAction', 'AwaitResult') {
   if (@(Get-Command $ad)[0].CommandType -ne 'Function') { Write-Output "GOLGE DEVREDE DEGIL: $ad"; exit 99 }
@@ -179,7 +187,8 @@ class SahteMakine:
         kayit.write_text("", encoding="utf-8")
         ap_yolu = self.tmp / f"ap{self.no}.json"
         ap_yolu.write_text(
-            json.dumps({"ssid": "", "parola": "", "durum": "Off", "hata": False, **(ap or {})}), encoding="utf-8"
+            json.dumps({"ssid": "", "parola": "", "durum": "Off", "hata": False, "baslat_hata": False, **(ap or {})}),
+            encoding="utf-8",
         )
         self.gunluk_yolu.unlink(missing_ok=True)
         ortam = {k: v for k, v in os.environ.items() if k.upper() not in ORTAM_ATLA}

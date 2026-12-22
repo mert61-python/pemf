@@ -61,7 +61,7 @@ def _betik_parcalari(tmp_path: Path) -> tuple[str, str]:
 $tokens = $null; $errors = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile({_ps_lit(PS1)}, [ref]$tokens, [ref]$errors)
 if ($errors.Count) {{ Write-Output ("PARSE-ERROR: " + (($errors | ForEach-Object {{ $_.Message }}) -join ' | ')); exit 3 }}
-$f = @($ast.FindAll({{ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Get-PemfUygulananAp' }}, $true))
+$f = @($ast.FindAll({{ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -in @('Get-PemfUygulananAp', 'Save-PemfHotspotGocu') }}, $true))  # INC-E-7: başarılı yapılandırma göçü kaydeder
 [System.IO.File]::WriteAllText({_ps_lit(fonk)}, (($f | ForEach-Object {{ $_.Extent.Text }}) -join "`n"), [System.Text.UTF8Encoding]::new($false))
 $d = @($ast.FindAll({{ param($n) $n -is [System.Management.Automation.Language.TryStatementAst] -and
     $n.Body.Extent.Text -match 'ConfigureAccessPointAsync' -and $n.Body.Extent.Text -notmatch 'CreateFromConnectionProfile' }}, $true))
