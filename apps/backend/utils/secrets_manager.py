@@ -902,6 +902,14 @@ def get_secret(key: str, default: str = "", generate: bool = True) -> str:
                             "device_registry_secret AYRIŞMASI: veri kökü ile makine deposu farklı — "
                             "makine deposu kullanılıyor (kaldır-kur'da korunan kaynak odur)."
                         )
+                        # SHP-19 (istem 136 G1): veri kökü kopyası makine deposuna EŞİTLENİR — eskiden eşitlenmediği için aynı ayrışma
+                        # ve uyarı HER açılışta yineleniyordu (11-12'den beri 11 kez). Bulut sırrı DEĞİŞMEZ (makine deposu otorite);
+                        # yazım düşerse yalnız günlük (sonraki açılışta yeniden denenir), dönen değer yine makine deposununki.
+                        try:
+                            _diske_yaz_sonra_onbellege(doc, section, key, _enc(_makinedeki, critical=True))
+                            logger.info("device_registry_secret: veri kökü kopyası makine deposuna eşitlendi")
+                        except Exception:
+                            logger.warning("device_registry_secret: veri kökü kopyası eşitlenemedi", exc_info=True)
                         return _makinedeki
                 return _cozulen
             except Exception as e:
