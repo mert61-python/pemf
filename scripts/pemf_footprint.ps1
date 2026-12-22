@@ -43,6 +43,7 @@ function Get-PemfFootprint {
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_System\logs';             Owner = 'shared';  Kvkk = $false }
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_System\mosquitto';        Owner = 'shared';  Kvkk = $false }
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_System\hotspot.json';     Owner = 'shared';  Kvkk = $false }
+        @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_System\hotspot_durum.json'; Owner = 'shared';  Kvkk = $false }  # R4b-F.1: acik yabanci AP adi (INC-E-9)
         # staging profili (deploy/staging.env: PEMF_DATA_DIR=C:\ProgramData\PEMF_Staging) —
         # footprint'te HİÇ yoktu → kaldırma sonrası kalıntı kalıyordu (KVKK "sildim" raporu eksik).
         @{ Kind = 'Abs';     Path = 'C:\ProgramData\PEMF_Staging\logs';            Owner = 'shared';  Kvkk = $false }

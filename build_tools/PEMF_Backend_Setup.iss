@@ -146,6 +146,7 @@ Type: filesandordirs; Name: "{app}"
 Type: filesandordirs; Name: "{commonappdata}\PEMF_System\logs"
 Type: filesandordirs; Name: "{commonappdata}\PEMF_System\mosquitto"
 Type: files;          Name: "{commonappdata}\PEMF_System\hotspot.json"
+Type: files;          Name: "{commonappdata}\PEMF_System\hotspot_durum.json"
 Type: filesandordirs; Name: "{commonappdata}\PEMF_GUI\ai_models"
 
 [Registry]
