@@ -62,6 +62,11 @@ MUAF_DOSYALAR = {
     "scripts/responsive_kapisi.py",  # `--hedef pf` = KİMLİK (baseline anahtarı), dizin değil
 }
 
+# SHP-13 KAPI (istem 136 G5-K): `frontend.yml` uygulamanın görünüm kapısını `responsive_kapisi.py --hedef pf` ile koşar. Dosyayı MUAF
+# yapmak (CI dosyası = eski `cd pf` gerilemesinin en olası yeri) kapıyı boşaltırdı → yalnız bu CLI SÖZCÜĞÜ satırdan ayıklanır; arkasından
+# yol gelen biçim (`--hedef pf/dist`) ve satırın geri kalanı (`&& cd pf`) AYNEN aranır.
+CLI_KIMLIGI = re.compile(r"--hedef[ =]pf(?![\w./\\-])")
+
 
 def _izlenen_dosyalar() -> list[str]:
     """İzlenen TÜM dosyalar. D5.30 (B-10.262): `git ls-files` (`-z`siz) aksanlı yolu TIRNAKLI + sekizli kaçışlı verir
@@ -166,6 +171,11 @@ def docstring_satirlari(metin: str) -> set[int]:
     return satirlar
 
 
+def taranan_kod(satir: str, kabuk: bool) -> str:
+    """Satırın aranan kısmı: yorumsuz KOD, `--hedef pf` CLI sözcüğü ayıklanmış (bkz. `CLI_KIMLIGI`)."""
+    return CLI_KIMLIGI.sub("--hedef <kimlik>", yorumsuz(satir, kabuk=kabuk))
+
+
 def _ihlaller() -> dict[str, list[str]]:
     bulgu: dict[str, list[str]] = {}
     for rel in _izlenen_calisan_dosyalar():
@@ -182,7 +192,7 @@ def _ihlaller() -> dict[str, list[str]]:
         for no, satir in enumerate(metin.splitlines(), 1):
             if no in atlanan:
                 continue
-            kod = yorumsuz(satir, kabuk=kabuk)
+            kod = taranan_kod(satir, kabuk)
             if any(d.search(kod) for d in desenler):
                 bulgu.setdefault(rel, []).append(f"{no}: {satir.strip()[:100]}")
     return bulgu
@@ -299,6 +309,26 @@ def test_KARSIT_KANIT_D5_30_aksanli_yollar_COZULUR():
         "aksanlı yol çözülmüyor (tırnaklı / kaçışlı) — o ağaç kapı dışı kalır"
     )
     assert not [y for y in izlenen if y.startswith('"')], "tırnaklı (kaçışlı) yol kaldı"
+
+
+def test_KARSIT_KANIT_SHP13_hedef_CLI_kimligi_ayiklanir_YOL_ve_satirin_kalani_YAKALANIR():
+    """SHP-13 KAPI: `--hedef pf` (responsive_kapisi CLI kimliği) CI satırında yanlış kırmızı vermez; ama ayıklama yalnız O SÖZCÜK."""
+    d = _desen("pf")
+    for temiz in (
+        "run: python3 scripts/responsive_kapisi.py --hedef pf --zorunlu --png-yok --pf-dist apps/ui/dist",
+        "python scripts/responsive_kapisi.py --hedef=pf",
+        "x --hedef pf",
+    ):
+        assert not d.search(taranan_kod(temiz, kabuk=True)), f"YANLIŞ KIRMIZI (CLI kimliği): {temiz}"
+    for bozuk in (
+        "python3 scripts/responsive_kapisi.py --hedef pf --pf-dist pf/dist",  # kimlik ayıklanır, YOL kalır
+        "python3 scripts/responsive_kapisi.py --hedef pf && cd pf",
+        "--hedef pf/dist",
+        "--hedef pf\\dist",
+        "--hedefx pf",
+        "cd pf",
+    ):
+        assert d.search(taranan_kod(bozuk, kabuk=True)), f"KAÇTI: {bozuk}"
 
 
 def test_KARSIT_KANIT_esleme_tablosu_BOSALTILMAMIS():

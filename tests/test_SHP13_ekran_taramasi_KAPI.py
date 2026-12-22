@@ -137,3 +137,60 @@ def test_depo_tabani_gecerli_ve_aciklamali():
     assert "aciklama" in d and isinstance(d["bulgular"], list)
     assert et.taban_oku(KOK / "tests/ekran_taramasi_taban.json") == d["bulgular"]
     assert et.taban_oku(KOK / "tests/YOK_ekran_taramasi.json") == []
+
+
+# ── SHP-13 KAPI · CI kolu (K1, koordinatör 22-12): frontend-ci uygulamanın GERÇEK web dışa aktarımını tarayıcıda ölçer ──────────────
+# `ekran_taramasi.py` 10 ekranı gerçek backend + sahte kartla (kum243) ölçer — CI'da backend yok. CI'da backend'siz açılan ekranlar
+# (giriş + kayıt) `responsive_kapisi.py --hedef pf` ile 8 görünüm alanında ölçülür: yatay taşma · dokunma hedefi · kritik düğme görünür.
+
+
+def _frontend_adimlari() -> list[dict]:
+    import yaml
+
+    return yaml.safe_load((KOK / ".github/workflows/frontend.yml").read_text(encoding="utf-8"))["jobs"]["test"]["steps"]
+
+
+def _sira(adimlar: list[dict], kosul, ad: str) -> int:
+    i = next((i for i, a in enumerate(adimlar) if kosul(a)), None)
+    assert i is not None, f"frontend.yml `test` işinde adım YOK: {ad}"
+    return i
+
+
+def test_KRITIK_frontend_isi_pf_gorunum_kapisini_dis_aktarimdan_sonra_ZORUNLU_kosar():
+    adimlar = _frontend_adimlari()
+    i_disa = _sira(adimlar, lambda a: "npm run export:web" in str(a.get("run", "")), "web dışa aktarımı")
+    i_tar = _sira(adimlar, lambda a: "setup-chrome" in str(a.get("uses", "")), "tarayıcı kurulumu")
+    i_kapi = _sira(
+        adimlar, lambda a: "scripts/responsive_kapisi.py" in str(a.get("run", "")), "uygulama görünüm kapısı"
+    )
+    kapi, tar = adimlar[i_kapi], adimlar[i_tar]
+    assert i_disa < i_kapi and i_tar < i_kapi, (
+        "ölçü dışa aktarımdan ve tarayıcı kurulumundan ÖNCE koşamaz (boş dist → sahte yeşil)"
+    )
+    assert "working-directory" not in adimlar[i_disa], "dışa aktarım apps/ui'de (iş varsayılanı) koşmalı"
+    komut = f" {' '.join(str(kapi['run']).split())} "
+    assert " --hedef pf " in komut and " --pf-dist apps/ui/dist " in komut, komut
+    assert " --zorunlu " in komut, "tarayıcı / dist yoksa kapı ATLANMAZ (zorunlu kipte 2 → kırmızı)"
+    assert kapi.get("working-directory") == "."
+    kimlik = tar.get("id")
+    assert kimlik and kapi.get("env", {}).get("PEMF_TARAYICI") == "${{ steps.%s.outputs.chrome-path }}" % kimlik, (
+        "kurulan Chrome açıkça verilmeli — runner'daki Edge CDP portunu açamıyor (site.yml 2026-09-18 dersi)"
+    )
+    for a in (kapi, tar):
+        assert not a.get("continue-on-error") and "if" not in a, f"kapı yumuşatılamaz: {a.get('name')}"
+    assert "||" not in komut, "kapının çıkış kodu yutulamaz"
+
+
+def test_KRITIK_gorunum_kapisinin_okudugu_TABAN_da_suzgecte_ve_sozlesmede():
+    """GI3 · GB-C3 kapısı yalnız `run:` metnindeki dosyaları görür; `responsive_kapisi.py` tabanı (baseline) DOLAYLI okur → burada kilitli."""
+    import yaml
+
+    soz = json.loads((KOK / "scripts/ci_sozlesmesi.json").read_text(encoding="utf-8"))
+    yollar = next(g["yollar"] for g in soz["kosulluysa_gerekli"] if g["dosya"] == "frontend.yml")
+    d = yaml.safe_load((KOK / ".github/workflows/frontend.yml").read_text(encoding="utf-8"))
+    tetik = d.get("on") or d.get(True)
+    for f in ("scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json"):
+        assert f in yollar, f"sözleşme (frontend.yml yollar) {f} içermiyor"
+        assert f in tetik["push"]["paths"] and f in tetik["pull_request"]["paths"], (
+            f"frontend.yml süzgeci {f} içermiyor"
+        )

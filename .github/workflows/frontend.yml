@@ -19,9 +19,11 @@ on:
     # Kapi: tests/test_D1105_Y8_jest_bekcisi_backend_teyit_degisince_KOSAR.py
     # GI3 · GB-C3: isin OKUDUGU depo dosyalari (jest esigi tests/kapsam_tabani.json, fark kapsami betigi) da suzgecte; liste
     # scripts/ci_sozlesmesi.json `yollar` ile AYNI. Kapi: tests/test_GI3_GBC3_yayin_CI_kapisi_yol_suzgecli_is_KORE_GECMEZ.py
-    paths: [ "apps/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py" ]
+    # SHP-13 KAPI (istem 136 G5-K): pf gorunum kapisi `scripts/responsive_kapisi.py` + tabani `tests/responsive_kapisi_baseline.json`
+    # (DOLAYLI okunur) da suzgecte. Kapi: tests/test_SHP13_ekran_taramasi_KAPI.py
+    paths: [ "apps/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py", "scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json" ]
   pull_request:
-    paths: [ "apps/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py" ]
+    paths: [ "apps/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py", "scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json" ]
   workflow_dispatch:
 
 # Ayni dal icin eski kosuyu iptal et (tests.yml'de zaten vardi, burada YOKTU).
@@ -38,7 +40,8 @@ jobs:
     # CT2 a: iş adı scripts/ci_sozlesmesi.json `kosulluysa_gerekli` ile AYNI (yol süzgeçli — koştuysa yeşil olmalı)
     name: frontend (lint + tsc + jest)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # SHP-13 KAPI: + web dis aktarimi (~2 dk) + pf olcumu (16 olcum, ~1-2 dk) -> 15 -> 20
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -87,3 +90,30 @@ jobs:
             apps/ui/coverage/lcov.info
             apps/ui/coverage/coverage-final.json
           if-no-files-found: warn
+
+      # SHP-13 KAPI (istem 136 G5-K · K1): uygulamanin GERCEK web dis aktarimi TARAYICIDA olculur — yatay tasma, dokunma hedefi,
+      # kritik dugme gorunur (giris + kayit; 8 gorunum alani). Jest kaynak / DOM olcer, piksel olcmez (21-12 dersi: jest yesil,
+      # telefonda dugme ekran disi). Backend isteyen 10 ekran x 7 boyut taramasi `scripts/ekran_taramasi.py` kum243'te kosar.
+      # Kapi: tests/test_SHP13_ekran_taramasi_KAPI.py
+      - name: Web dis aktarimi (uygulama gorunum kapisi icin)
+        run: npm run export:web
+
+      # Kurulan Chrome ACIKCA verilir: runner'daki Edge CDP portunu acamiyor (site.yml 2026-09-18 dersi). Kurulum duserse is
+      # o adimda KIRMIZI biter (continue-on-error YOK); kapi da `--zorunlu` ile tarayicisiz / dist'siz ortamda 2 dondurur.
+      - name: Tarayici (uygulama gorunum olcumu icin)
+        id: tarayici
+        uses: browser-actions/setup-chrome@c785b87e244131f27c9f19c1a33e2ead956ab7ce  # v1.7.3
+
+      - name: Gorunum alani + dokunma hedefi kapisi (uygulama)
+        working-directory: .
+        env:
+          PEMF_TARAYICI: ${{ steps.tarayici.outputs.chrome-path }}
+        run: python3 scripts/responsive_kapisi.py --hedef pf --zorunlu --png-yok --pf-dist apps/ui/dist --cikti /tmp/responsive-pf
+
+      - name: Olcum raporu (uygulama gorunum bulgusu varsa)
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: responsive-pf-raporu
+          path: /tmp/responsive-pf
+          if-no-files-found: ignore
