@@ -318,9 +318,10 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `@expo/devtools` | 56.0.2 | MIT | arayüz |
 | `@expo/dom-webview` | 56.0.5 | MIT | arayüz |
 | `@expo/env` | 2.3.0 | MIT | arayüz |
+| `@expo/env` | 2.3.1 | MIT | arayüz |
 | `@expo/expo-modules-macros-plugin` | 0.2.2 | MIT | arayüz |
 | `@expo/fingerprint` | 0.19.4 | MIT | arayüz |
-| `@expo/image-utils` | 0.10.1 | MIT | arayüz |
+| `@expo/image-utils` | 0.10.6 | MIT | arayüz |
 | `@expo/inline-modules` | 0.0.11 | MIT | arayüz |
 | `@expo/json-file` | 10.2.0 | MIT | arayüz |
 | `@expo/local-build-cache-provider` | 56.0.8 | MIT | arayüz |
@@ -333,7 +334,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `@expo/package-manager` | 1.12.1 | MIT | arayüz |
 | `@expo/plist` | 0.7.0 | MIT | arayüz |
 | `@expo/prebuild-config` | 56.0.15 | MIT | arayüz |
-| `@expo/require-utils` | 56.1.3 | MIT | arayüz |
+| `@expo/require-utils` | 56.1.8 | MIT | arayüz |
 | `@expo/router-server` | 56.0.14 | MIT | arayüz |
 | `@expo/schema-utils` | 56.0.1 | MIT | arayüz |
 | `@expo/sdk-runtime-versions` | 1.0.0 | MIT | arayüz |
@@ -499,6 +500,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `babel-plugin-syntax-hermes-parser` | 0.33.3 | MIT | arayüz |
 | `babel-plugin-transform-flow-enums` | 0.0.2 | MIT | arayüz |
 | `babel-preset-expo` | 56.0.15 | MIT | arayüz |
+| `badgin` | 1.2.3 | MIT | arayüz |
 | `balanced-match` | 4.0.4 | MIT | arayüz |
 | `barcode-detector` | 3.1.3 | MIT | arayüz |
 | `base64-js` | 1.5.1 | MIT | arayüz |
@@ -606,12 +608,13 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `event-target-shim` | 5.0.1 | MIT | arayüz |
 | `events` | 3.3.0 | MIT | arayüz |
 | `expo` | 56.0.11 | MIT | arayüz |
+| `expo-application` | 56.0.3 | MIT | arayüz |
 | `expo-asset` | 56.0.17 | MIT | arayüz |
 | `expo-audio` | 56.0.12 | MIT | arayüz |
 | `expo-blur` | 56.0.3 | MIT | arayüz |
 | `expo-build-properties` | 56.0.18 | MIT | arayüz |
 | `expo-camera` | 56.0.8 | MIT | arayüz |
-| `expo-constants` | 56.0.18 | MIT | arayüz |
+| `expo-constants` | 56.0.27 | MIT | arayüz |
 | `expo-document-picker` | 56.0.4 | MIT | arayüz |
 | `expo-file-system` | 56.0.8 | MIT | arayüz |
 | `expo-font` | 56.0.7 | MIT | arayüz |
@@ -626,6 +629,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `expo-modules-autolinking` | 56.0.15 | MIT | arayüz |
 | `expo-modules-core` | 56.0.16 | MIT | arayüz |
 | `expo-modules-jsi` | 56.0.9 | MIT | arayüz |
+| `expo-notifications` | 56.0.26 | MIT | arayüz |
 | `expo-router` | 56.2.10 | MIT | arayüz |
 | `expo-secure-store` | 56.0.4 | MIT | arayüz |
 | `expo-server` | 56.0.5 | MIT | arayüz |
