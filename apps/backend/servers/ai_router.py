@@ -5013,9 +5013,10 @@ async def analyze_kidney_rna(
             # yalnız non-file form alanlarını sınırlar; file part sınır-kontrolsüz spool edilir). RNA CSV ~60MB.
             content = await file.read(60 * 1024 * 1024 + 1)
             if len(content) > 60 * 1024 * 1024:
-                raise ValueError("CSV çok büyük (> 60 MB sınırı).")
+                # UX-067: girdi sorunu 400 + nedenli EYLEM iletisi (eskiden ValueError → 500 "RNA analiz hatası", neden kayboluyordu)
+                raise HTTPException(status_code=400, detail=ceviri.t("ai.hata.rnaCsvBuyuk"))
         else:
-            raise ValueError("CSV verisi bulunamadı.")
+            raise HTTPException(status_code=400, detail=ceviri.t("ai.hata.rnaCsvYok"))
 
         import io as _io
 
@@ -5028,9 +5029,11 @@ async def analyze_kidney_rna(
         try:
             df = await asyncio.to_thread(_parse_csv)
         except Exception as pe:
-            raise ValueError(f"CSV okunamadı ({pe}). Beklenen: satır=hasta, sütun=gen, 1. sütun hasta ID.")
+            # B-4.1: ayrıştırıcının ham iletisi YALNIZ günlüğe — istemciye beklenen biçim + eylem
+            logger.warning("RNA CSV okunamadı: %s", pe)
+            raise HTTPException(status_code=400, detail=ceviri.t("ai.hata.rnaCsvOkunamadi"))
         if df.shape[0] == 0:
-            raise ValueError("CSV boş — hasta satırı yok.")
+            raise HTTPException(status_code=400, detail=ceviri.t("ai.hata.rnaCsvBos"))
 
         def _load_kidney_rna():
             from ai_hub.inference_human_kidney_rna import KidneyRnaPredictor

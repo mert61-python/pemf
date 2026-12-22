@@ -508,7 +508,7 @@ def test_rna_YAN_DOSYA_eksikse_500_ve_backend_AYAKTA(monkeypatch, tmp_path):
 
 
 def test_rna_60MB_ustu_dosya_MODEL_yuklenmeden_reddedilir():
-    """60 MB + 1 baytlık yükleme → 500 + `ai.hata.rnaAnaliz`; öngörücü önbelleğe girmez."""
+    """60 MB + 1 baytlık yükleme → 400 + `ai.hata.rnaCsvBuyuk` (UX-067: eskiden 500 genel ileti); öngörücü önbelleğe girmez."""
     dosya = UploadFile(file=io.BytesIO(b"0" * (60 * 1024 * 1024 + 1)), filename="dev.csv")
     import asyncio
 
@@ -519,23 +519,25 @@ def test_rna_60MB_ustu_dosya_MODEL_yuklenmeden_reddedilir():
     finally:
         dongu.run_until_complete(dongu.shutdown_default_executor())
         dongu.close()
-    assert ex.value.status_code == 500 and ex.value.detail == ceviri.t("ai.hata.rnaAnaliz")
+    assert ex.value.status_code == 400 and ex.value.detail == ceviri.t("ai.hata.rnaCsvBuyuk")
     assert "kidney_rna" not in air._models
 
 
 @pytest.mark.parametrize(
     "veri",
-    [None, b"", b"id,g1,g2\n"],
+    [(None, "ai.hata.rnaCsvYok"), (b"", "ai.hata.rnaCsvOkunamadi"), (b"id,g1,g2\n", "ai.hata.rnaCsvBos")],
     ids=["girdi-yok", "okunamaz-csv", "hasta-satiri-yok"],
 )
-def test_rna_GIRDI_yok_okunamaz_ya_da_BOS_csv_500_model_yuklenmez(istemci, veri):
-    """CSV yok / pandas okuyamaz / yalnız başlık → 500 + `ai.hata.rnaAnaliz`; öngörücü yüklenmez."""
+def test_rna_GIRDI_yok_okunamaz_ya_da_BOS_csv_400_NEDENLI_model_yuklenmez(istemci, veri):
+    """CSV yok / pandas okuyamaz / yalnız başlık → 400 + NEDENLİ ileti (UX-067: eskiden 500 + genel `ai.hata.rnaAnaliz`, neden
+    kayboluyordu; ad "…_500_…" → "…_400_NEDENLI_…" — yeniden adlandırma); öngörücü yüklenmez."""
+    veri, anahtar = veri
     if veri is None:
         r = istemci.post("/api/ai/rna/kidney", data={"explain": "false"})
     else:
         r = istemci.post("/api/ai/rna/kidney", files={"file": ("r.csv", veri, "text/csv")})
-    assert r.status_code == 500, r.text[:300]
-    assert r.json()["detail"] == ceviri.t("ai.hata.rnaAnaliz")
+    assert r.status_code == 400, r.text[:300]
+    assert r.json()["detail"] == ceviri.t(anahtar)
     assert "kidney_rna" not in air._models
 
 
