@@ -915,9 +915,10 @@
     "teknik": "Technical: pose {{poz}} · PnP {{pnp}} "
   },
   "ortak": {
-    "analizEdiliyor": "Analyzing...",
+    "analizEdiliyor": "Evaluating…",
     "analizSonucu": "Analysis Result",
     "arastirmaSorumlulukReddi": "⚠️ For research use only; not for clinical decisions.",
+    "beklemeIpucu": "Usually takes 5–30 s · {{sn}} s elapsed",
     "dosyaSec": "Choose file",
     "galeridenSec": "Choose from Gallery",
     "goruntuSecilmedi": "No image selected",
@@ -1469,7 +1470,7 @@
   },
   "scratch": {
     "aciklama": "CPN cell segmentation + TScratch closure metrics (research data — not a patient record).",
-    "analizEdiliyor": "Analyzing…",
+    "analizEdiliyor": "Evaluating…",
     "analizEt": "Evaluate",
     "delta": "Δ {{isaret}}{{fark}} pts ",
     "dikey": "Vertical",

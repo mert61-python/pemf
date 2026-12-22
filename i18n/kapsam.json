@@ -3115,6 +3115,20 @@
       "ai.scratch.analizEt"
      ],
      "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Analiz Ediliyor...",
+     "sonra": [
+      "ai.ortak.analizEdiliyor"
+     ],
+     "gerekce": "UX-118 (istem 136B G5-AI): bekleme metni 'Değerlendiriliyor…' (karar 8 fiili) + süre beklentisi / ilerleme çubuğu — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Analiz ediliyor…",
+     "sonra": [
+      "ai.scratch.analizEdiliyor"
+     ],
+     "gerekce": "UX-118 (istem 136B G5-AI): bekleme metni 'Değerlendiriliyor…' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""

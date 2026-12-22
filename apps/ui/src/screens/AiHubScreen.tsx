@@ -775,7 +775,7 @@ function PetOwnerAiScreen() {
                 }} />
               </View>
               <View style={{ flex: 1 }}>
-                <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.hayvanSahibi.teshisEt")} onPress={() => analyzeImage()} disabled={loading} icon={loading ? <ActivityIndicator color="#fff" /> : <Sparkles color="#fff" size={16} />} />
+                <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.hayvanSahibi.teshisEt")} onPress={() => analyzeImage()} disabled={loading} icon={loading ? <ActivityIndicator color="#fff" /> : <Sparkles color="#fff" size={16} />} /><AnalizBekleme yukleniyor={loading} />
               </View>
             </View>
           </View>
@@ -1001,7 +1001,7 @@ function PetOwnerSoundCard() {
       </View>
 
       <View style={{ marginTop: spacing.md }}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ses.sesiAnalizEt")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!audioUri || loading || isRecording} onPress={analyze} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ses.sesiAnalizEt")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!audioUri || loading || isRecording} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
       </View>
 
       {advice && (
@@ -1185,6 +1185,29 @@ const CT_DUSUK_GUVEN = 0.5;
 
 /** UX-074: masaüstünde (web) galeri yok — dosya seçici açılır; düğme "Dosya seç" der, telefonda "Galeriden Seç". */
 const galeriEtiketi = (): string => (Platform.OS === "web" ? i18n.t("ai.ortak.dosyaSec") : i18n.t("ai.ortak.galeridenSec"));
+
+/** UX-118: analiz beklerken tek ipucu düğmedeki kesik "Analiz Ediliyor…" idi → süre beklentisi + geçen süreyle dolan çubuk
+ *  (30 sn'de %95'te DURUR — bitmiş gibi görünmez). Yanıt gelince (yukleniyor false) kaybolur ve sayaç sıfırlanır. */
+function AnalizBekleme({ yukleniyor }: { yukleniyor: boolean }) {
+  const { t } = useTranslation();
+  const [sn, setSn] = useState(0);
+  useEffect(() => {
+    if (!yukleniyor) {
+      setSn(0);
+      return;
+    }
+    const id = setInterval(() => setSn((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, [yukleniyor]);
+  if (!yukleniyor) return null;
+  const oran = Math.min(95, Math.round((sn / 30) * 100));
+  return (
+    <View testID="analiz-bekleme" accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: oran }} style={styles.beklemeKutu}>
+      <View style={styles.beklemeCubuk}><View testID="analiz-bekleme-dolgu" style={[styles.beklemeDolgu, { width: `${oran}%` }]} /></View>
+      <Text style={styles.modelHint}>{t("ai.ortak.beklemeIpucu", { sn })}</Text>
+    </View>
+  );
+}
 
 type InterpTone = "positive" | "info" | "alert" | "critical";
 const TONE_COLOR: Record<InterpTone, string> = {
@@ -1402,7 +1425,7 @@ function DiseaseModule({ patientName }: { patientName: string }) {
         ))}
       </View>
       <View style={{ marginTop: spacing.sm }}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.hastalik.teshisiBaslat")} onPress={analyze} disabled={loading} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.hastalik.teshisiBaslat")} onPress={analyze} disabled={loading} /><AnalizBekleme yukleniyor={loading} />
       </View>
 
       {result && (
@@ -2128,7 +2151,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
             </Text>
           </TouchableOpacity>
         )}
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.fgs.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={() => analyzeImage()} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.fgs.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={() => analyzeImage()} /><AnalizBekleme yukleniyor={loading} />
       </View>
       {longLoading && <Text style={styles.modelHint}>{t("ai.ortak.modelHazirlaniyor")}</Text>}
 
@@ -2863,7 +2886,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
       </View>
 
       <View style={styles.analyzeBtn}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.fantom.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading || canli.isLive} onPress={analyze} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.fantom.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading || canli.isLive} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
       </View>
       {longLoading && <Text style={styles.modelHint}>{t("ai.ortak.modelHazirlaniyor")}</Text>}
 
@@ -3294,7 +3317,7 @@ function PetriModule({ patientName }: { patientName: string }) {
       </View>
 
       <View style={styles.analyzeBtn}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.petri.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading || canli.isLive} onPress={analyze} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.petri.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading || canli.isLive} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
       </View>
       {longLoading && <Text style={styles.modelHint}>{t("ai.ortak.modelHazirlaniyor")}</Text>}
 
@@ -3513,7 +3536,7 @@ function RnaModule({ patientName }: { patientName: string }) {
       </TouchableOpacity>
 
       <View style={styles.analyzeBtn}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.rna.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!file || loading} onPress={analyze} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.rna.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!file || loading} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
       </View>
       {longLoading && <Text style={styles.modelHint}>{t("ai.ortak.modelHazirlaniyor")}</Text>}
 
@@ -3707,7 +3730,7 @@ function KidneyDiseaseModule({ patientName }: { patientName: string }) {
       ))}
 
       <View style={styles.analyzeBtn}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ckd.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={loading} onPress={analyze} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ckd.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={loading} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
       </View>
 
       {result && (
@@ -3917,7 +3940,7 @@ function CatSoundModule({ patientName }: { patientName: string }) {
         </Text>
       </TouchableOpacity>
       <View style={styles.analyzeBtn}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ses.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!audioUri || loading || isRecording} onPress={analyze} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ses.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!audioUri || loading || isRecording} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
       </View>
       {longLoading && <Text style={styles.modelHint}>{t("ai.ortak.modelHazirlaniyor")}</Text>}
 
@@ -4128,7 +4151,7 @@ function KidneyCTModule({ patientName }: { patientName: string }) {
       </TouchableOpacity>
 
       <View style={styles.analyzeBtn}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ct.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={analyze} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ct.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
       </View>
       {longLoading && <Text style={styles.modelHint}>{t("ai.ortak.modelHazirlaniyor")}</Text>}
 
@@ -4316,7 +4339,7 @@ function HistopathModule({ patientName }: { patientName: string }) {
       </TouchableOpacity>
 
       <View style={styles.analyzeBtn}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.patoloji.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={analyze} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.patoloji.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
       </View>
       {longLoading && <Text style={styles.modelHint}>{t("ai.patoloji.modelHazirlaniyor")}</Text>}
 
@@ -4593,7 +4616,7 @@ function ScratchModule({ patientName }: { patientName: string }) {
         <Text style={styles.xaiToggleText}>{xaiAc ? "☑" : "☐"}{t("ai.scratch.isiHaritasiUret")}</Text>
       </TouchableOpacity>
 
-      <Button label={loading ? t("ai.scratch.analizEdiliyor") : t("ai.scratch.analizEt")} onPress={analiz} disabled={!dosya || loading} loading={loading} block />
+      <Button label={loading ? t("ai.scratch.analizEdiliyor") : t("ai.scratch.analizEt")} onPress={analiz} disabled={!dosya || loading} loading={loading} block /><AnalizBekleme yukleniyor={loading} />
       {loading && longLoading && (
         <Text style={styles.modelHint}>{t("ai.scratch.modelHazirlaniyor")}</Text>
       )}
@@ -4971,7 +4994,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
 
       {!isLive && (
         <View style={styles.analyzeBtn}>
-          <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.organ.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={analyze} />
+          <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.organ.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
         </View>
       )}
       {longLoading && <Text style={styles.modelHint}>{t("ai.organ.modelHazirlaniyor")}</Text>}
@@ -5049,6 +5072,9 @@ const styles = StyleSheet.create({
   aiWelcomeNote: { color: colors.textMuted, fontSize: typography.small, lineHeight: rf(18), marginTop: 2 },
   aiWelcomeBold: { color: colors.text, fontWeight: "700" },
   moduleGrid: { gap: spacing.sm, marginBottom: spacing.lg },
+  beklemeKutu: { marginTop: spacing.xs, gap: 4 },
+  beklemeCubuk: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: "hidden" },
+  beklemeDolgu: { height: 6, borderRadius: 3, backgroundColor: colors.primary },
   inputEtiket: { color: colors.textMuted, fontSize: typography.small, marginBottom: 2 },
   disaAktarSatiri: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.sm },
   gelismisDugme: { alignSelf: "flex-start", minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.sm },

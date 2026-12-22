@@ -915,9 +915,10 @@
     "teknik": "Teknik: poz {{poz}} · PnP {{pnp}}"
   },
   "ortak": {
-    "analizEdiliyor": "Analiz Ediliyor...",
+    "analizEdiliyor": "Değerlendiriliyor…",
     "analizSonucu": "Analiz Sonucu",
     "arastirmaSorumlulukReddi": "⚠️ Araştırma amaçlıdır; klinik karar için kullanılmaz.",
+    "beklemeIpucu": "Genelde 5–30 sn sürer · {{sn}} sn geçti",
     "dosyaSec": "Dosya seç",
     "galeridenSec": "Galeriden Seç",
     "goruntuSecilmedi": "Görüntü seçilmedi",
@@ -1469,7 +1470,7 @@
   },
   "scratch": {
     "aciklama": "CPN hücre segmentasyonu + TScratch kapanma metrikleri (araştırma verisi — hasta kaydı değildir).",
-    "analizEdiliyor": "Analiz ediliyor…",
+    "analizEdiliyor": "Değerlendiriliyor…",
     "analizEt": "Değerlendir",
     "delta": "Δ {{isaret}}{{fark}} puan",
     "dikey": "Dikey",
