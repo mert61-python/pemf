@@ -80,7 +80,10 @@ BEKLENEN: dict[str, list[tuple[str, str]]] = {
     # KP-7 B2: yeniden bağlanma zinciri — çağıranlar aynı korumadan geçer / kapatma zamanlayıcıları temizler
     "apps/ui/src/services/wsClient.ts": [("if", "ULASILAMAZ"), ("if", "ULASILAMAZ")],
     # KP-7 B (madde 7): setStoredDeviceId ×2 · discoverMdns reddetmez
-    "apps/ui/src/services/discovery.ts": [("next", "SAVUNMA"), ("next", "SAVUNMA"), ("next", "SAVUNMA")],
+    "apps/ui/src/services/discovery.ts": [
+        ("next", "SAVUNMA"),
+        ("next", "SAVUNMA"),
+    ],  # R243 E:G4b INC-G1-9: alt ağ kazananının kimlik yazımı apply'a taşındı
     # KP-7 B (madde 7): kayitliHemen · hafif yoklama reddetmez
     "apps/ui/src/context/LiveDataContext.tsx": [("next", "SAVUNMA"), ("next", "SAVUNMA")],
     "apps/ui/src/services/updates.ts": [("next", "SAVUNMA")],
@@ -160,7 +163,9 @@ def test_KRITIK_istemci_site_etiketleri_GEREKCELI_ve_SAYILI():
 def test_etiket_toplami_ve_sinif_dagilimi_SABIT():
     toplam = Counter(e for v in BEKLENEN.values() for _, e in v)
     # KP-5 kapanış: 27 = ULASILAMAZ 13 + SAVUNMA 13 + PLATFORM 1 (sayı yalnız BİLİNÇLİ değişir)
-    assert toplam == Counter({"ULASILAMAZ": 47, "SAVUNMA": 29, "PLATFORM": 2}), (  # KI1 +1 (İşaretleri denetle)
+    assert toplam == Counter(
+        {"ULASILAMAZ": 47, "SAVUNMA": 28, "PLATFORM": 2}
+    ), (  # KI1 +1 (İşaretleri denetle) · R243 E:G4b INC-G1-9: SAVUNMA 29 → 28
         toplam
     )  # KP-7 B: SAVUNMA 13 → 21 · B2: ULASILAMAZ 13 → 31 · KP-8 D: ULASILAMAZ 31 → 45, SAVUNMA 21 → 29 · GA B3: PLATFORM 1 → 2 · KK1: ULASILAMAZ 45 → 46
     assert set(toplam) <= set(ETIKETLER)
