@@ -278,17 +278,19 @@ def _sahne_kaymis(kal: dict, und) -> bool:
     """R4-B.3 (2.4.2): sabit sahne, kare başına denetimin KESTİĞİ kadar (`SAHNE_KAYMA_ESIGI_PX` 12 px ≈ 5–6 mm) kaymış mı. "Oynamış" eşiği
     (`POZ_FARK_MM` 10 mm) bunun ÜSTÜNDE: aradaki küçük kaymada kayıt "güncel" sayılıp yenilenmezse `kamera_oynamis` kilidi "İşaretleri
     denetle" ile hiç AÇILMAZ. Dokunulmamış kamerada (ışık / plaka değişse de) ölçülen kayma ≤ 3,3 px (KA1 kareleri) → gürültü yazdırmaz.
-    Referans kare yok / sahne ölçülemiyor → False (karar yalnız poz farkında)."""
+    R4-F.1: kapıyla (`sabit_duzlem.sahne_denetle`) AYNI karar — referans sahne denetimine uygunsa ÖLÇÜLEMEYEN sahne de (eşleşme yok;
+    odağı oturmamış açılış karesi referans olmuşsa) "kaymış" sayılır, yoksa kilit "İşaretleri denetle" ile açılmıyordu.
+    Referans kare yok / sahne denetimine uygun değil (kapı yalnız uyarır) → False (karar yalnız poz farkında)."""
     import cv2
     import numpy as np
 
     ref = kal.get("_referans_gri")
-    if ref is None:
+    if ref is None or not (kal.get("referans") or {}).get("sahne_denetimi"):
         return False
     sd = _sd()
     maske = cv2.erode((ref > 0).astype(np.uint8) * 255, np.ones((7, 7), np.uint8))
     s = sd.sahne_kaymasi(ref, und, referans_maske=maske, tam_genislik=int(kal["kamera"]["genislik"]))
-    return bool(s.get("olculdu")) and not s.get("gecti")
+    return not s.get("gecti")
 
 
 def _poz_farki(a: dict, b: dict) -> float:

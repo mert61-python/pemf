@@ -129,10 +129,10 @@ def test_KRITIK_TE3_dokunulmamis_kamera_poz_GURULTUSU_yazim_URETMEZ(kok, ham):
     assert _dosya(kok) == once and kok["izler"] == []
 
 
-def test_sahne_OLCULEMEZSE_ya_da_referans_YOKSA_kaymis_SAYILMAZ(kok, ham):
-    """Referans kare yoksa / sahne eşleşmezse karar poz farkında kalır (kısa yol önceki gibi)."""
+def test_referans_YOKSA_kaymis_SAYILMAZ(kok, ham):
+    """Referans kare yoksa karar poz farkında kalır (kısa yol önceki gibi). R4-F.1: sahne ÖLÇÜLEMEZSE artık kapıyla aynı karar
+    ("kaymış" — `test_R4F1_…`); burada referanssız kol."""
     kal, _h = _sd().yukle(kok["yol"])
     und = fy.duzelt(ham)
     assert _kik()._sahne_kaymis(kal, und) is False
-    assert _kik()._sahne_kaymis({k: v for k, v in kal.items() if k != "_referans_gri"}, und) is False
-    assert _kik()._sahne_kaymis(kal, np.zeros_like(und)) is False
+    assert _kik()._sahne_kaymis({k: v for k, v in kal.items() if k != "_referans_gri"}, np.zeros_like(und)) is False
