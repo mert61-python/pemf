@@ -98,6 +98,17 @@ def _fmt_ayar(v) -> str:
     return metin.rstrip("0").rstrip(".") if "." in metin else metin
 
 
+def _frekans_metni(kayit_frekansi, tur, aralik) -> str:
+    """R4-D.8: seansın "Frekans" hücresi (özet satırı + hasta raporu sütunu) bobin tablosuyla AYNI biçimde (`_fmt_ayar`: en çok 2
+    ondalık, sondaki sıfır yok). Kaynak DT-K2 kuralı (`bobin_ayarlari.seans_frekansi`): bobin ayarlı seansta karta GİDEN bobin
+    frekanslarının aralığı ("7.83–100"; hepsi aynıysa tek değer), öteki kayıtta kaydın değeri. Eskiden aralık `bobin_ayarlari._sayi`
+    ile TEK ondalığa kesiliyordu (7.83 → "7.8"; aynı PDF'in bobin tablosu 7.83)."""
+    if tur == "bobin" and aralik:
+        en_az, en_cok = aralik["frequency"]
+        return _fmt_ayar(en_az) if en_az == en_cok else f"{_fmt_ayar(en_az)}–{_fmt_ayar(en_cok)}"
+    return _fmt_ayar(kayit_frekansi or 0)
+
+
 def _fmt_ayarlanan(v) -> str:
     """TE-7: bobin koşusunun AYARLANAN mT'si. Duty'yle sürülen bobinde (ör. "Bobin Ayarlarıyla Başlat") mT hedefi girilmez → kayıt 0 /
     boş; "0.0" yazmak bobin hiç alan üretmemiş gibi okutuyordu. Pozitif değer AYNEN (`_fmt_ayar`), öteki → tablonun boş gösterimi "-"."""
@@ -808,7 +819,8 @@ class PDFReportGenerator:
         _tur = bobin_ayarlari.baslatma_turu(parameters)
         _aralik = bobin_ayarlari.araliklar(bobin_ayarlari.oku(parameters))
         # DT-K2 (istem 100 · Y395): bobin ayarlı seansta "Frekans" karta GİDEN bobin frekanslarının aralığı (geçmiş ekranıyla aynı).
-        _frekans = bobin_ayarlari.seans_frekansi(
+        # R4-D.8: bobin tablosuyla aynı biçim (`_frekans_metni`).
+        _frekans = _frekans_metni(
             parameters.get('frequency', {}).get('value', session.get('frequency_hz', 0)), _tur, _aralik
         )
         rows = [
@@ -833,7 +845,7 @@ class PDFReportGenerator:
             ],
             [
                 ceviri.t("pdf.seans.frekans"),
-                f"{_frekans or 0} Hz",
+                f"{_frekans} Hz",
             ],
             # ⚠️ DENETİM 2026-08-09 (Tier 2) — "Yoğunluk: X mT" SATIRI KALDIRILDI.
             # Operatörün girdiği mT değeri CİHAZA HİÇ ULAŞMIYOR: STM binary paketi
@@ -1154,6 +1166,17 @@ class PDFReportGenerator:
         story.append(stats_table)
         story.append(Spacer(1, 20))
 
+    def _hasta_satiri_dakikasi(self, session) -> str:
+        """R4-D.8: hasta raporu geçmiş tablosunun "Süre (dk)" hücresi. Kayıt dakikası TAM SAYI kesimi olduğu için 1 dakikanın altındaki
+        seans "0" görünüyordu (TE-7 yalnız seans raporunu düzeltmişti) → kısa seansta gerçek damgalardan dakika kesri (45 sn → "0.75";
+        başlık "(dk)" doğru kalır). Damgasız eski kayıt ve dakikalık seans bugünkü gibi."""
+        dakika = session.get('duration_minutes', 0) or 0
+        if dakika < 1:
+            saniye = _seans_saniyesi(self.db.get_session_details(session.get('id')))
+            if saniye:
+                return _fmt_ayar(round(saniye / 60.0, 2))
+        return str(dakika)
+
     def _add_patient_treatment_history(self, story, sessions):
         """Hasta tedavi geçmişini ekle"""
         story.append(Paragraph(ceviri.t("pdf.hasta.tedaviGecmisi"), self.styles['SectionHeader']))
@@ -1176,9 +1199,14 @@ class PDFReportGenerator:
         for session in sessions:
             row = [
                 session.get('session_date', ceviri.t("ai.deger.unknown")),
-                str(session.get('duration_minutes', 0) or 0),
+                self._hasta_satiri_dakikasi(session),
                 mod_etiketi(session.get('treatment_mode', ceviri.t("ai.deger.unknown"))),
-                str(bobin_ayarlari.satir_frekansi(session) or 0),  # DT-K2: bobin ayarlı seansta karta giden aralık
+                # DT-K2: bobin ayarlı seansta karta giden aralık · R4-D.8: bobin tablosuyla aynı biçim
+                _frekans_metni(
+                    session.get("frequency_hz"),
+                    session.get("baslatma_turu"),
+                    bobin_ayarlari.araliklar(bobin_ayarlari.oku_ham(session.get("bobin_ayarlari"))),
+                ),
                 hedef_etiketi(session.get('target_condition', ceviri.t("pdf.belirtilmemis"))),
             ]
             table_data.append(row)
