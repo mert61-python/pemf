@@ -107,6 +107,9 @@ class SahteDonanim:
     def stop_all_coils(self):
         return True
 
+    def get_all_coils_state(self):
+        return {}
+
 
 def _seans_baslat(istemci, bobinler=(1, 2)):
     return istemci.post(
