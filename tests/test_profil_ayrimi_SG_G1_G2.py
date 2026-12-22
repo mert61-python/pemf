@@ -91,7 +91,7 @@ def test_KAPI_arastirma_AI_Pro_onekleri_saglayici_adlariyla_AYNI():
 
 
 def test_turetme_kurallari():
-    from utils.profil import ai_kaydi_profili, gecerli_profil, hasta_profilde_mi, seans_profili
+    from utils.profil import ai_kaydi_profili, gecerli_profil, seans_profili
 
     assert gecerli_profil(" Researcher ") == ARS and gecerli_profil("admin") is None and gecerli_profil(None) is None
     assert ai_kaydi_profili(VET, "em_fantom") == VET, "yazılmış mode KAZANIR"
@@ -99,8 +99,6 @@ def test_turetme_kurallari():
     assert ai_kaydi_profili("bozuk", "") == VET
     assert seans_profili(EV, "AI Pro · Fantom Tümör") == EV
     assert seans_profili("", "Manuel") == VET
-    assert hasta_profilde_mi("", VET) and hasta_profilde_mi("", EV) and not hasta_profilde_mi("", ARS)
-    assert hasta_profilde_mi(ARS, ARS) and not hasta_profilde_mi(ARS, VET)
 
 
 # ── seans geçmişi + istatistik + KPI ─────────────────────────────────────────

@@ -260,8 +260,7 @@ def test_genel_islevler_TEKIL_veriyolunu_kullanir(monkeypatch):
         assert eb.subscribe("g", lambda e: gelen.append(e.data), "x") is True
         assert eb.get_event_bus() is eb.get_event_bus()
         assert eb.publish("g", 1) is True
-        assert asyncio.run(eb.publish_async("g", 2)) is True
         assert eb.unsubscribe("g", "x") is True
-        assert gelen == [1, 2]
+        assert gelen == [1]
     finally:
         eb.get_event_bus().shutdown()

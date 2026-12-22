@@ -357,7 +357,7 @@ class PatientDatabase:
         self._safe_add_column(cursor, "patients", "last_treatment_at TEXT")
         self._safe_add_column(cursor, "patients", "anonymized INTEGER DEFAULT 0")
         # SG.G1 (2026-10-14): kaydın oluşturulduğu ARAYÜZ profili (veterinarian / researcher / pet_owner; şifresiz üst veri — kişisel
-        # veri değil). EKLEMELİ, boş varsayılan: eski satırlar DEĞİŞMEZ (`utils/profil.hasta_profilde_mi` okumada türetir).
+        # veri değil). EKLEMELİ, boş varsayılan: eski satırlar DEĞİŞMEZ (okumada `_profil_kosulu` türetir).
         self._safe_add_column(cursor, "patients", "profil TEXT DEFAULT ''")
 
         cursor.execute(
@@ -812,7 +812,7 @@ class PatientDatabase:
 
     @staticmethod
     def _profil_kosulu(profil: Optional[str]) -> tuple:
-        """SG.G1: hasta listesi / sayımı / toplu silme için TEK profil koşulu (`utils/profil.hasta_profilde_mi` ile aynı kural):
+        """SG.G1: hasta listesi / sayımı / toplu silme için TEK profil koşulu (`utils/profil.ESKI_HASTA_PROFILLERI` kuralı):
         yazılmış profil → yalnız o; boş (eski) kayıt → `ESKI_HASTA_PROFILLERI`. Profil yok → koşul YOK (eski istemci)."""
         from utils.profil import ESKI_HASTA_PROFILLERI, gecerli_profil
 

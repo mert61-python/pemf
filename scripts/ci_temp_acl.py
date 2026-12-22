@@ -86,17 +86,6 @@ def aceler(sddl_metni: str) -> list[str]:
     return re.findall(r"\(([^()]*)\)", dacl)
 
 
-def acik_aceler(sddl_metni: str) -> list[str]:
-    """DACL'deki MİRAS OLMAYAN ACE'ler (bayrak alanında `ID` yok — bayraklar iki harfli: OI CI NP IO ID …)."""
-    sonuc = []
-    for ace in aceler(sddl_metni):
-        alanlar = ace.split(";")
-        bayrak = alanlar[1] if len(alanlar) > 1 else ""
-        if "ID" not in [bayrak[i : i + 2] for i in range(0, len(bayrak), 2)]:
-            sonuc.append(ace)
-    return sonuc
-
-
 KILIT_ACE = "A;;FA;;;LS"  # `icacls … /grant:r *S-1-5-19:(F)` → SDDL'de tek ACE
 
 

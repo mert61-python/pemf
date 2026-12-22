@@ -14,7 +14,7 @@ test açıkları (cosmic-ray 8.9.0, `DENETIM\\araclar\\mutasyon`).
 Eşdeğerler `esdeger.json`'da: `*` → `/` (anahtar sözcükle `percent=` / `ratio=` çağıran YOK) · tip ek açıklaması · `FREQ_MAX_HZ`'de
 `/` → `//` (50000,0 // 2,0 = 25000,0) · süre `< 1.0` → `<= 1.0` / `< 2.0` (1–2 dk arası `int()` ile de 1) · `clamp_float` sınırda
 `<` → `<=` / `>` → `>=` (sınırda dönen minimum / maksimum değerin kendisi, hepsi float) · `default` −1 (duty / faz alt sınırı 0'a
-kırpılır) · `STM32_NUM_COILS` / `ESP_NUM_COILS` / `ESP_LIVE_DUTY_MAX_RATIO` (ürün kodunda okuyan YOK — `git grep -w` 0).
+kırpılır) · `ESP_NUM_COILS` / `ESP_LIVE_DUTY_MAX_RATIO` (ürün kodunda okuyan YOK — `git grep -w` 0).
 ⚠️ TEDAVİ sınırı YOK kalır (Ö.4-Y9): bu dosya yalnız protokol-geçerlilik tavanlarını SABİTLER, yeni sınır eklemez.
 """
 

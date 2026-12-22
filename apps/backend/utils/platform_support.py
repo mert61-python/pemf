@@ -16,8 +16,6 @@ from typing import Iterable, Optional
 
 # ── OS bayrakları (tek kaynak) ────────────────────────────────────────────────
 IS_WIN = sys.platform == "win32"
-IS_MAC = sys.platform == "darwin"
-IS_LINUX = sys.platform.startswith("linux")
 
 
 def exe_suffix() -> str:

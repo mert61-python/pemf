@@ -214,8 +214,6 @@ def test_KRITIK_yol_verilmezse_YALNIZ_CIde_TEMP_hedeflenir_YS1j(mod, monkeypatch
 
 
 def test_acik_ace_ayristirma(mod):
-    assert mod.acik_aceler("D:PAI(A;OICIID;FA;;;SY)(A;;FA;;;LA)(A;OICI;FA;;;BA)") == ["A;;FA;;;LA", "A;OICI;FA;;;BA"]
-    assert mod.acik_aceler("D:AI(A;ID;FA;;;SY)(A;OICIIOID;FA;;;CO)") == []
     assert mod.aceler("O:BAG:SY") == []
 
 
