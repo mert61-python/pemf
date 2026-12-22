@@ -206,9 +206,15 @@ def test_KRITIK_basarisiz_on_indirme_BASARILI_denmez(rs, ui):
     )
     assert "rtBgFail" in govde_ui, "başarısızlık için ayrı mesaj yok"
     # Kullanıcı kararı da hata sayılmamalı (saha bildirimi: Duraklat/İptal düğmeleri).
-    assert "rtBgPaused" in govde_ui and "rtBgCancelled" in govde_ui, (
-        "duraklat/iptal ayrı raporlanmıyor → kullanıcı kendi bastığı düğmeyi arıza sanar"
-    )
+    # SHP-1 (R243 G3): "paused" kolu kartı SÖKMEZ — notu `bgDuraklatildiYaz` yazar (çubuk + Devam et / İptal yerinde kalır).
+    paused = next((s for s in govde_ui.splitlines() if '"paused"' in s), "")
+    duraklatma = re.search(r"function bgDuraklatildiYaz\(\) \{(.*?)\n      \}", ui, re.S)
+    assert (
+        "bgDuraklatildiYaz()" in paused
+        and duraklatma
+        and "rtBgPaused" in duraklatma.group(1)
+        and "rtBgCancelled" in govde_ui
+    ), "duraklat/iptal ayrı raporlanmıyor → kullanıcı kendi bastığı düğmeyi arıza sanar"
 
 
 def test_basarisizlik_mesaji_iki_dilde(ui):

@@ -971,7 +971,7 @@
       function notice(msg, onRetry) {
         yedekNotuDurum = null; // kutu başka bir nota geçti → dil değişiminde yedek notu geri gelmesin
         const box = $("notice"); box.textContent = "";
-        const p = document.createElement("div"); p.textContent = msg; box.appendChild(p);
+        const p = document.createElement("div"); p.className = "nmsg"; p.textContent = msg; box.appendChild(p);
         if (onRetry) {
           const b = document.createElement("button");
           b.className = "nbtn"; b.textContent = t().retry;
@@ -993,6 +993,8 @@
       // ⚠️ `prefetchDuraklatildi` OTURUM boyunca korunur: periyodik tur (6 saat) duraklatılmış
       // bir indirmeyi kendiliğinden yeniden başlatmamalı — kullanıcı "dur" dediyse durur.
       let prefetchDuraklatildi = false, prefetchIptalEdildi = false;
+      // SHP-1: son ilerleme — duraklatılan kart başka bir yol kutuyu temizledikten sonra da çubuk SON yüzdede yeniden çizilir.
+      let prefetchSonIlerleme = null;
 
       // ── GÜNCELLEME ONAYI (sahip Y253 / Y254, 2026-11-06 — SAHİP KARARI 2026-08-08'i DEĞİŞTİRİR) ─────────────────────────────
       // Sürüm denetiminden sonra güncelleme varsa kullanıcıya SORULUR — TEK pencere: başlatıcı + uygulama / bağımlılık katmanları +
@@ -1032,9 +1034,38 @@
           // GÜNCELLEME ONAYI: "Devam et" ile biten indirme → onaylı akış KALDIĞI YERDEN sürer (kurulum + yeniden başlatma).
           if (onayDevam) { const devam = onayDevam; onayDevam = null; devam(); }
         }
-        else if (durum === "paused") { notice(t().rtBgPaused); bgButonlariYaz(); }
+        else if (durum === "paused") { prefetchDuraklatildi = true; bgDuraklatildiYaz(); }
         else if (durum === "cancelled") { onayDevam = null; notice(t().rtBgCancelled); bgTemizle(); }
-        else { onayDevam = null; notice(t().rtBgFail); }
+        else { onayDevam = null; prefetchSonIlerleme = null; notice(t().rtBgFail); }
+      }
+
+      /// SHP-1 (sahip 21-12): kartın yalnız NOT metnini değiştir (çubuk + düğmeler yerinde kalır).
+      function bgNotYaz(metin) {
+        const m = $("notice").querySelector(".nmsg");
+        if (m) m.textContent = metin;
+      }
+
+      /// SHP-1 (sahip 21-12; 2.4.1 / 2.4.2): DURAKLATILMIŞ arka plan indirmesinin kartı. Eskiden "paused" kolu `notice()` ile kutuyu yeniden
+      /// yazıyordu → çubuk ve Duraklat / Devam et + İptal SÖKÜLÜYOR, not "Devam et ile kaldığı yerden sürer" derken düğme YOKTU (kullanıcı
+      /// başlatıcıyı kapatıp açmak zorundaydı). Artık: not metni değişir, çubuk SON yüzdede kalır (hız / kalan süre yazılmaz), Devam et +
+      /// İptal HER ZAMAN görünür; kart başka bir yolla silindiyse (ağ dönüşü, odak) yeniden kurulur.
+      /// Duraklatılmışken İptal: süren istek YOK (Rust "cancelled" dönmez) → İptal onayı kartı kendisi "iptal edildi"ye geçirir
+      /// (`bgDenetimKur` › `btnIptal`; eskiden düğmesiz "duraklatıldı — Devam et ile sürer" notu kalıyordu).
+      function bgDuraklatildiYaz() {
+        const box = $("notice");
+        if ($("bg-pause")) { yedekNotuDurum = null; bgNotYaz(t().rtBgPaused); box.hidden = false; }
+        else notice(t().rtBgPaused);
+        prefetchDl.speed = 0;
+        if (prefetchSonIlerleme) renderPrefetch(prefetchSonIlerleme);
+        else if (!$("bg-pause")) bgDenetimKur(box);
+        bgButonlariYaz();
+      }
+
+      /// SHP-1: ağ / oturum notunu kaldır — DURAKLATILMIŞ indirmenin kartı (Devam et + İptal) KALIR (eskiden `bootNetwork`'ün
+      /// `clearNotice()`'ı ağ geri gelince kartı siliyordu).
+      function agNotunuKaldir() {
+        if (prefetchDuraklatildi && !prefetchIptalEdildi) bgDuraklatildiYaz();
+        else clearNotice();
       }
 
       /// İlerleme kartını (çubuk + düğmeler) kaldır — indirme bitti/iptal edildi.
@@ -1042,6 +1073,7 @@
         const box = $("notice");
         box.querySelectorAll(".bgline, .bgsub, .bgact").forEach((el) => el.remove());
         prefetchIptalEdildi = false;
+        prefetchSonIlerleme = null;
       }
 
       /// Arka plan indirmesi denetim düğmelerini kartın altına kur (Duraklat/Devam et + İptal).
@@ -1070,6 +1102,7 @@
             // DEVAM ET: bayrağı serbest bırak ve turu yeniden başlat (`.part` korunmuştu,
             // indirme Range ile kaldığı yerden sürer — baştan inmez).
             prefetchDuraklatildi = false;
+            bgNotYaz(t().rtBg); // SHP-1: not yeniden "indiriliyor" (çubuk son yüzdeden sürer)
             try { await invoke("resume_install"); } catch (_) {}
             // Turu yeniden başlat: duraklatma indirmeyi SONLANDIRIR (Paused hatası), bayrağı
             // serbest bırakmak tek başına sürdürmez. `.part` korunduğu için Range ile kaldığı
@@ -1090,9 +1123,10 @@
           // D6.69 (B-7.27): tarayıcının yerel onay kutusu (window.confirm) DEĞİL, uygulamanın kendi onay modalı — dil / görsel kimlik ve
           // odak GÜVENLİ varsayılanda ("İndirmeye devam et"; Enter yanlışlıkla silmez). METIN-KILAVUZU §6.
           askConfirm(t().bgCancelTitle, t().bgCancelConfirm, async () => {
+            const duraklatilmisti = prefetchDuraklatildi;
             prefetchIptalEdildi = true; prefetchDuraklatildi = false;
             try { await invoke("cancel_install"); } catch (_) {}
-            bgButonlariYaz();
+            if (duraklatilmisti) prefetchSonucIsle({ status: "cancelled" }); else bgButonlariYaz();
           }, { danger: true, yesLabel: t().bgCancelYes, noLabel: t().bgCancelNo });
         };
         bgButonlariYaz();
@@ -1341,7 +1375,7 @@
         prefetchTimer = setInterval(async () => {
           let p = null;
           try { p = await invoke("get_prefetch_progress"); } catch (_) { stopPrefetchPoll(); return; }
-          if (p) { prefetchSeen = true; renderPrefetch(p); return; }
+          if (p) { prefetchSeen = true; prefetchSonIlerleme = p; renderPrefetch(p); return; }
           // `null` = indirme yok ya da BİTTİ. ⚠️ Başlangıçta da null gelir (Rust henüz ilk
           // snapshot'ı yazmadı) → hemen durursak bar hiç görünmez. En az bir ilerleme görene
           // kadar bekle; hiç gelmezse 90 sn sonra sessizce bırak (ör. her şey önbellekteydi).
@@ -2286,6 +2320,8 @@
       async function syncRunningState() {
         try { setRunningUi(await invoke("app_window_open")); }
         catch { /* eski launcher / komut yok → durumu oldugu gibi birak */ }
+        // SHP-1: pencere yeniden odaklanınca / açılınca duraklatılmış indirmenin kartı (kutu başka bir akışla boşaldıysa) geri gelir.
+        if (prefetchDuraklatildi && !prefetchIptalEdildi && $("notice").hidden) bgDuraklatildiYaz();
       }
       window.addEventListener("focus", syncRunningState);
       syncRunningState();
@@ -2676,7 +2712,7 @@
         ver = "v" + (info.current_launcher || info.version || "");
         pkgVersion = "v" + (info.version || "");
         $("ver").textContent = ver;
-        clearNotice();
+        agNotunuKaldir(); // SHP-1: duraklatılmış indirmenin kartı (Devam et + İptal) silinmez
 
         // GÜNCELLEME ONAYI (Y253 / Y254, 2026-11-06): başlatıcının kendi güncellemesi artık burada SORMADAN kurulmaz — aşağıda
         // `guncellemeyiDegerlendir` uygulama / profil güncellemesiyle TEK pencerede sorar (2026-11-06'ya dek `trySelfUpdate` buradaydı).

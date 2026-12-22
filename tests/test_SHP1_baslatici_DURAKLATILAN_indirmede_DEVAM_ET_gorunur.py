@@ -1,0 +1,316 @@
+# -*- coding: utf-8 -*-
+# Author: mertaygn, cglrgrkn
+"""SHP-1 (sahip 21-12, ekran görüntüsü; 2.4.1 kurulu, 2.4.2 kodunda da AYNI) — başlatıcı: arka plan güncelleme indirmesi DURAKLATILINCA bildirim
+"Devam et ile kaldığı yerden sürer" diyor ama DÜĞME YOKTU → kullanıcı başlatıcıyı kapatıp açmak zorundaydı.
+
+KÖK (`index.html:prefetchSonucIsle` "paused" kolu): `notice(rtBgPaused)` kutunun içini `textContent = ""` ile yeniden yazıyor → çubuk + `#bg-pause` /
+`#bg-cancel` ağaçtan sökülüyor, ardından `bgButonlariYaz` düğme bulamayıp dönüyordu. İstenen: duraklatılmışken Devam et + İptal HER ZAMAN görünür
+(uygulama çalışırken "Uygulamaya dön" ekranında, pencere yeniden odaklanınca / açılınca ve ağ geri gelince de); çubuk SON yüzdede kalır.
+
+ORTAK SIRA TESTİ (R4-C.2 ile): ağ geri gelince bildirim kutusunu temizleyen yollar (`bootNetwork`, oturumsuz `agiYenidenDene`) duraklatılmış
+indirmenin kartını SİLMEZ. Düzenek: `tests/baslatici_sira_duzenegi.py` (GERÇEK işlevler, sahte DOM ağacı, olay sırası senaryoda).
+"""
+
+import baslatici_sira_duzenegi as d
+import capraz
+import pytest
+
+_node_gerek = pytest.mark.skipif((d.NODE is None) and not capraz.ZORUNLU, reason="node yok")
+
+_ISLEVLER = [
+    "function notice(msg, onRetry)",
+    "function clearNotice()",
+    "function stopPrefetchPoll()",
+    "function bgButonlariYaz()",
+    "function prefetchSonucIsle(r)",
+    "function bgTemizle()",
+    "function bgDenetimKur(box)",
+    "function renderPrefetch(p)",
+    "async function katmanlariIndir()",
+    "function startPrefetchPoll()",
+    "function startKapisiKapaliMi()",
+    "function startEtiketi(x)",
+    "function setRunningUi(on)",
+    "async function syncRunningState()",
+    "function agDenemeyiPlanla(hemen)",
+    "async function agiYenidenDene()",
+    "async function bootNetwork(env)",
+    "function depolamaCiz()",
+    "function onbellekEngeli()",
+    "async function depolamaYenile()",
+    "function manifestiAta(raw)",
+]
+# Düzeltmeyle GELEN işlevler (eski kaynakta yok → önce-KIRMIZI davranışta kırmızı verir, çökmez).
+_YENI = ["function bgNotYaz(metin)", "function bgDuraklatildiYaz()", "function agNotunuKaldir()"]
+
+
+def _parcalar() -> list[str]:
+    h = d.ham()
+    satirlar = [
+        "const tf = (k, p) =>",
+        "const fmtBytes = (n) =>",
+        "const fmtSpeed = (bps) =>",
+        "const pkgLabel = (what) =>",
+        "let prefetchTimer = null, prefetchSeen = false",
+        "let prefetchDuraklatildi = false, prefetchIptalEdildi = false;",
+        "const AG_DENEME_MS = ",
+        "let agDenemeTimer = null;",
+        "let agDenemeSayac = 0;",
+        "let agDeneniyor = false;",
+        "let depolamaSon = null;",
+        "let depolamaSira = 0;",
+    ]
+    p = [d.satir(h, s) for s in satirlar]
+    p.append(d.varsa_satir(h, "let prefetchSonIlerleme = null;"))
+    p.append(d.atama(h, "const fmtEta = (sec) => {"))
+    p += [d.fonksiyon(h, imza) for imza in _ISLEVLER]
+    p += [d.varsa_islev(h, imza) for imza in _YENI]
+    p.append(d.atama(h, '$("btn-start").onclick = async () => {'))
+    return p
+
+
+# Kartın gözlemi: not metni, düğmeler (AĞAÇTA mı, görünür mü, etiketi), çubuk yüzdesi + genişliği.
+_KART = r"""
+function kart() {
+  const box = $("notice");
+  const msg = box.children.find((c) => !["bgline", "bgsub", "bgact"].some((k) => c.classList.contains(k)));
+  const dug = (id) => { const e = $(id); return e ? { gorunur: gorunur(e), etiket: e.textContent } : null; };
+  const bar = box.querySelector(".bgbar"), i = bar ? bar.querySelector("i") : null;
+  return { gorunur: !box.hidden, metin: msg ? msg.textContent : null, devam: dug("bg-pause"), iptal: dug("bg-cancel"),
+    yuzde: box.querySelector(".bgpct") ? box.querySelector(".bgpct").textContent : null, genislik: i ? i.style.width : null,
+    alt: box.querySelector(".bgsub") ? box.querySelector(".bgsub").textContent : null };
+}
+const GB = 1073741824;
+const ILERLEME = (pay) => ({ step: "downloading", what: "Güncelleme", done: pay * GB, total: GB });
+// Rust: indirme başlar, ilerleme %42'ye gelir, kullanıcı Duraklat'a basar → `prefetch_runtime_update` {status:"paused"} döner.
+async function indirVeDuraklat() {
+  CEVAP.prefetch_runtime_update = "ertele"; let p = ILERLEME(0.40); CEVAP.get_prefetch_progress = () => p;
+  manifestRaw = '{"m":1}';
+  katmanlariIndir(); await bekle(); await aralikTik();
+  SAAT = 1000; p = ILERLEME(0.42); await aralikTik(); OUT.indiriyor = kart();  // 1 sn'de 0,02 GB → hız + kalan süre yazılır
+  await $("bg-pause").onclick(); await bekle();
+  CEVAP.get_prefetch_progress = null; coz("prefetch_runtime_update", { status: "paused" }); await bekle();
+  return (yeni) => { p = yeni; CEVAP.get_prefetch_progress = () => p; };
+}
+"""
+
+
+def _kos(senaryo: str, tmp_path, dil: str = "tr") -> dict:
+    return d.kos(_KART + senaryo, _parcalar(), tmp_path, dil=dil, ad="shp1")
+
+
+def _duraklatildi_mi(k: dict, x: dict) -> None:
+    assert k["gorunur"] and k["metin"] == x["rtBgPaused"], f"duraklatma notu görünmüyor: {k}"
+    assert k["devam"] and k["devam"]["gorunur"] and k["devam"]["etiket"] == x["bgResume"], (
+        f"SHP-1: duraklatılmışken 'Devam et' düğmesi YOK / görünmüyor (kart yeniden yazılınca söküldü): {k}"
+    )
+    assert k["iptal"] and k["iptal"]["gorunur"] and k["iptal"]["etiket"] == x["bgCancel"], f"İptal düğmesi YOK: {k}"
+    assert k["yuzde"] == "%42" and k["genislik"] == "42.0%", f"çubuk son yüzdede kalmadı: {k}"
+
+
+def _katalog(dil: str) -> dict:
+    import json
+    import re
+
+    js = d.KATALOG.read_text(encoding="utf-8")
+    return json.loads(re.search(r"=\s*(\{.*\});?\s*$", js, re.S).group(1))[dil]
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_SHP1_duraklatilinca_DEVAM_ET_ve_IPTAL_gorunur_cubuk_SON_yuzdede(tmp_path, dil):
+    out = _kos("  await indirVeDuraklat(); OUT.duraklatildi = kart();", tmp_path, dil)
+    x = _katalog(dil)
+    i = out["indiriyor"]
+    assert i["metin"] == x["rtBg"] and i["devam"]["etiket"] == x["bgPause"] and i["yuzde"] == "%42", i
+    assert x["etaLeft"] in i["alt"], f"düzenek hız / kalan süre oluşturmadı (aşağıdaki kontrol boşa düşerdi): {i}"
+    _duraklatildi_mi(out["duraklatildi"], x)
+    # Duraklatılmış indirmenin hızı / kalan süresi YOKTUR (eski hız + "kaldı" yalan olurdu).
+    assert x["etaLeft"] not in (out["duraklatildi"]["alt"] or ""), out["duraklatildi"]
+
+
+@_node_gerek
+def test_KRITIK_SHP1_DEVAM_ET_kaldigi_yerden_surer_ve_biter(tmp_path):
+    """Devam et → `resume_install` + YENİ `prefetch_runtime_update` (Range ile kaldığı yerden), not yeniden "indiriliyor", çubuk ilerler."""
+    out = _kos(
+        """
+  const ilerle = await indirVeDuraklat();
+  OUT.once = KAYIT.cagri.filter((c) => c === "prefetch_runtime_update").length;
+  CEVAP.prefetch_runtime_update = "ertele"; ilerle(ILERLEME(0.43));
+  await $("bg-pause").onclick(); await bekle(); await aralikTik(); OUT.surdu = kart();
+  OUT.cagri = KAYIT.cagri.slice();
+  coz("prefetch_runtime_update", { status: "prefetched" }); await bekle(); OUT.bitti = kart();
+""",
+        tmp_path,
+    )
+    x = _katalog("tr")
+    s = out["surdu"]
+    assert (
+        out["cagri"].count("resume_install") == 1 and out["cagri"].count("prefetch_runtime_update") == out["once"] + 1
+    ), out
+    assert s["metin"] == x["rtBg"] and s["devam"]["etiket"] == x["bgPause"] and s["yuzde"] == "%43", (
+        f"Devam et'ten sonra not hâlâ 'duraklatıldı' ya da çubuk ilerlemiyor: {s}"
+    )
+    b = out["bitti"]
+    assert b["metin"] == x["rtBgDone"] and b["devam"] is None and b["yuzde"] is None, b
+
+
+@_node_gerek
+@pytest.mark.parametrize(
+    "olay",
+    [
+        # Uygulama açılır (Başlat → "Uygulamaya dön" ekranı); `start_installed` GEÇ döner.
+        "baslat",
+        # Başlatıcı penceresi yeniden odaklanır / açılır (`focus` → syncRunningState).
+        "odak",
+        # Ağ gider gelir, oturum açık: `agiYenidenDene` → `bootNetwork` (eskiden `clearNotice()` kartı SİLİYORDU).
+        "ag_oturumlu",
+        # ORTAK SIRA (R4-C.2): oturumsuz "Çevrimdışı başlat"tan sonra ağ gelir — bildirim temizliği kartı SİLMEZ.
+        "ag_oturumsuz",
+    ],
+)
+def test_KRITIK_SHP1_SIRA_duraklatilmis_kart_sonraki_olaylarda_KALIR(tmp_path, olay):
+    olaylar = {
+        "baslat": """
+  CEVAP.start_installed = "ertele"; const b = $("btn-start").onclick(); await bekle(); OUT.basliyor = kart();
+  coz("start_installed", { status: "ok" }); await b; await bekle(); OUT.ekran = EKRAN; OUT.calisiyor = appRunning;""",
+        "odak": """
+  CEVAP.app_window_open = true; await syncRunningState(); await bekle(); OUT.calisiyor = appRunning;""",
+        "ag_oturumlu": """
+  netOffline = true; CEVAP.fetch_profiles = { raw: '{"m":2}', platform_supported: true, profiles: [], version: "2.4.3" };
+  await agiYenidenDene(); await bekle(); OUT.agGeldi = !netOffline;""",
+        "ag_oturumsuz": """
+  netOffline = true; OTURUM = { logged_in: false }; authed = false;
+  CEVAP.fetch_profiles = { raw: '{"m":2}', platform_supported: true, profiles: [], version: "2.4.3" };
+  await agiYenidenDene(); await bekle(); OUT.agGeldi = !netOffline;""",
+    }
+    out = _kos("  await indirVeDuraklat();" + olaylar[olay] + "\n  OUT.son = kart();", tmp_path)
+    x = _katalog("tr")
+    if olay == "baslat":
+        _duraklatildi_mi(out["basliyor"], x)
+        assert out["ekran"] == "s-ready" and out["calisiyor"], out
+    if olay == "odak":
+        assert out["calisiyor"], out
+    if olay.startswith("ag_"):
+        assert out["agGeldi"], out
+    _duraklatildi_mi(out["son"], x)
+
+
+@_node_gerek
+def test_KRITIK_SHP1_kart_SILINDIYSE_odakta_geri_gelir_ve_ilk_ilerlemeden_once_duraklatma(tmp_path):
+    """(a) Duraklatılmış kartı başka bir akış kutuyla birlikte temizlediyse (`clearNotice`), pencere yeniden odaklanınca Devam et + İptal +
+    son yüzde GERİ çizilir. (b) İlk ilerleme gelmeden duraklatıldıysa da düğmeler kurulur (çubuksuz)."""
+    out = _kos(
+        """
+  await indirVeDuraklat(); clearNotice(); OUT.silindi = kart();
+  await syncRunningState(); await bekle(); OUT.odak = kart();
+  // (b) ayrı bir indirme: ilerleme hiç gelmeden Rust "paused" döner (paylaşılan denetim kurulum ekranında duraklatılmıştı)
+  bgTemizle(); clearNotice();
+  CEVAP.prefetch_runtime_update = "ertele"; CEVAP.get_prefetch_progress = null;
+  katmanlariIndir(); await bekle();
+  coz("prefetch_runtime_update", { status: "paused" }); await bekle(); OUT.erken = kart();
+  // ağ gelir (oturum açık): düğmesi olan kart yeniden KURULMAZ (çift Devam et yok)
+  netOffline = true; CEVAP.fetch_profiles = { raw: '{"m":2}', platform_supported: true, profiles: [], version: "2.4.3" };
+  await agiYenidenDene(); await bekle(); OUT.erkenAg = kart(); OUT.devamSayisi = $("notice").querySelectorAll(".bgact").length;
+""",
+        tmp_path,
+    )
+    x = _katalog("tr")
+    assert out["silindi"]["gorunur"] is False and out["silindi"]["devam"] is None, out["silindi"]
+    _duraklatildi_mi(out["odak"], x)
+    e = out["erken"]
+    assert (
+        e["metin"] == x["rtBgPaused"] and e["devam"] and e["devam"]["gorunur"] and e["devam"]["etiket"] == x["bgResume"]
+    ), e
+    assert e["iptal"] and e["iptal"]["gorunur"] and e["yuzde"] is None, e
+    assert (
+        out["devamSayisi"] == 1 and out["erkenAg"]["devam"]["gorunur"] and out["erkenAg"]["metin"] == x["rtBgPaused"]
+    ), out
+
+
+@_node_gerek
+def test_SHP1_BASARISIZ_indirmenin_son_yuzdesi_SONRAKI_duraklatmaya_tasinmaz(tmp_path):
+    """İndirme %42'de başarısız olur → yeni indirme ilk ilerlemeden önce duraklatılır: eski %42 çizilmez (yanlış ilerleme olurdu)."""
+    out = _kos(
+        """
+  CEVAP.prefetch_runtime_update = "ertele"; CEVAP.get_prefetch_progress = () => ILERLEME(0.42); manifestRaw = '{"m":1}';
+  katmanlariIndir(); await bekle(); await aralikTik(); coz("prefetch_runtime_update", { status: "failed" }); await bekle();
+  OUT.hata = kart();
+  CEVAP.get_prefetch_progress = null; katmanlariIndir(); await bekle();
+  coz("prefetch_runtime_update", { status: "paused" }); await bekle(); OUT.duraklatildi = kart();
+""",
+        tmp_path,
+    )
+    x = _katalog("tr")
+    assert out["hata"]["metin"] == x["rtBgFail"], out["hata"]
+    k = out["duraklatildi"]
+    assert k["metin"] == x["rtBgPaused"] and k["devam"]["gorunur"] and k["yuzde"] is None, (
+        f"başarısız indirmenin yüzdesi taşındı: {k}"
+    )
+
+
+@_node_gerek
+def test_SHP1_ONAY_karti_ustune_duraklatma_DEVAM_ET_yine_gorunur(tmp_path):
+    """Kutuda güncelleme onay kartı (kendi `.bgact` satırı, `.nmsg` YOK) varken süren indirmenin yoklaması çubuğu + düğmeleri kartın altına
+    çizer, sonra indirme duraklatılır: Devam et + İptal görünür, çubuk son yüzdede; onay kartının metni bozulmaz (yazılacak not düğümü yok)."""
+    out = _kos(
+        """
+  const box = $("notice"); box.textContent = "";
+  const b = document.createElement("div"); b.className = "onay-baslik"; b.textContent = "ONAY"; box.appendChild(b);
+  const e = document.createElement("div"); e.className = "bgact"; const ev = document.createElement("button"); ev.id = "onay-evet";
+  e.appendChild(ev); box.appendChild(e); box.hidden = false; manifestRaw = '{"m":1}';
+  prefetchSonIlerleme = ILERLEME(0.30); renderPrefetch(prefetchSonIlerleme);
+  prefetchSonucIsle({ status: "paused" }); await bekle(); OUT.k = kart(); OUT.dugme = box.querySelectorAll(".bgbtn").length;
+""",
+        tmp_path,
+    )
+    x = _katalog("tr")
+    k = out["k"]
+    assert (
+        k["devam"]["gorunur"]
+        and k["devam"]["etiket"] == x["bgResume"]
+        and k["iptal"]["gorunur"]
+        and k["yuzde"] == "%30"
+    ), k
+    assert k["metin"] == "ONAY" and out["dugme"] == 2, out
+
+
+@_node_gerek
+def test_SHP1_IPTAL_duraklatilmisken_de_calisir_dugmeler_kalkar(tmp_path):
+    """Duraklatılmış kartta İptal → onay (uygulamanın KENDİ modalı) → `cancel_install`. Duraklatılmış indirmenin süren isteği YOKTUR (Rust
+    "cancelled" dönmez) → kart kendisi "iptal edildi"ye geçer; eskiden "duraklatıldı — Devam et ile sürer" düğmesiz kalıyordu."""
+    out = _kos(
+        """
+  await indirVeDuraklat();
+  $("bg-cancel").onclick(); await bekle(); OUT.onay = KAYIT.onay.length;
+  await KAYIT.onay[0].cb(); await bekle(); OUT.iptal = kart(); OUT.cagri = KAYIT.cagri.slice();
+  OUT.odak0 = (await syncRunningState(), kart());
+  // SÜREN indirmede İptal: düğmeler gizlenir, kartı Rust'ın "cancelled" sonucu kapatır.
+  bgTemizle(); clearNotice(); KAYIT.onay = [];
+  CEVAP.prefetch_runtime_update = "ertele"; CEVAP.get_prefetch_progress = () => ILERLEME(0.10);
+  katmanlariIndir(); await bekle(); await aralikTik();
+  $("bg-cancel").onclick(); await KAYIT.onay[0].cb(); await bekle(); OUT.surenIptal = kart();
+  coz("prefetch_runtime_update", { status: "cancelled" }); await bekle(); OUT.surenBitti = kart();
+""",
+        tmp_path,
+    )
+    x = _katalog("tr")
+    assert out["onay"] == 1 and "cancel_install" in out["cagri"], out
+    assert (
+        out["iptal"]["metin"] == x["rtBgCancelled"] and out["iptal"]["devam"] is None and out["iptal"]["yuzde"] is None
+    ), out["iptal"]
+    # İptal edilmiş indirme odakta GERİ GELMEZ.
+    assert out["odak0"]["devam"] is None or out["odak0"]["devam"]["gorunur"] is False, out["odak0"]
+    si, sb = out["surenIptal"], out["surenBitti"]
+    assert si["metin"] == x["rtBg"] and si["devam"]["gorunur"] is False and si["iptal"]["gorunur"] is False, si
+    assert sb["metin"] == x["rtBgCancelled"] and sb["devam"] is None, sb
+
+
+def test_SHP1_kaynak_SOZLESMESI_paused_kolu_kutuyu_YENIDEN_yazmaz():
+    """Davranış testlerinin tamamlayıcısı: "paused" kolu `notice(...)` ile kartı sökmez; temizleyen ağ yolları kartı korur."""
+    h = d.ham()
+    isle = d.fonksiyon(h, "function prefetchSonucIsle(r)")
+    paused = next(s for s in isle.splitlines() if '"paused"' in s)
+    assert "notice(" not in paused and "bgDuraklatildiYaz()" in paused, paused
+    for imza in ("async function bootNetwork(env)",):
+        assert "agNotunuKaldir()" in d.fonksiyon(h, imza), f"{imza} duraklatılmış kartı koruyan yolu kullanmıyor"

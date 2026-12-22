@@ -35,6 +35,8 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
     # o bildirim satırı alınmazsa `ReferenceError` olur — ilk denemede tam bu oldu.
     durum = next(s for s in ham.splitlines() if "let prefetchTimer" in s)
     parcalar = [durum.strip()]
+    # SHP-1 (R243 G3): `startPrefetchPoll` son ilerlemeyi de saklar (duraklatılan kart son yüzdede yeniden çizilir).
+    parcalar += [s.strip() for s in ham.splitlines() if "let prefetchSonIlerleme" in s]
     # ⚠️ `renderPrefetch` artık kartın altına Duraklat/İptal düğmelerini kuran `bgDenetimKur`u
     # çağırıyor (saha bildirimi 2026-08-28). BU DOSYANIN KONUSU çubuk/yüzde/ETA davranışıdır;
     # düğmeler `tests/test_launcher_indirme_denetimi.py`de ayrıca kilitlenir. Burada gerçek

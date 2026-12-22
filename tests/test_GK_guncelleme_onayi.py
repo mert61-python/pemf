@@ -106,6 +106,7 @@ function notice(m) { NOT.push(String(m)); const b = $("notice"); b.textContent =
 function clearNotice() { const b = $("notice"); b.textContent = ""; b.hidden = true; }
 function fail(m) { NOT.push("FAIL:" + String(m)); }
 function clearErr() {} function startPrefetchPoll() {} function stopPrefetchPoll() {} function bgTemizle() {} function bgButonlariYaz() {}
+function bgDuraklatildiYaz() { notice(t().rtBgPaused); } // SHP-1: kart düğmeleri ayrı testte (test_SHP1_…); burada yalnız not
 function startPolling() {} function stopPolling() {} function resetInstallUI() {} function indet() {} function renderChips() {}
 async function refreshEnv() { return {}; }
 // Zamanlayıcı: bekleme ANINDA (mikro görevde) biter — sonsuz döngü ENGEL listesi tükenince kendiliğinden kırılır.

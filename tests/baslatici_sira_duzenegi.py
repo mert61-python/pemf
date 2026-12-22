@@ -1,0 +1,171 @@
+# -*- coding: utf-8 -*-
+# Author: mertaygn, cglrgrkn
+"""Başlatıcı SIRA DÜZENEĞİ (R243 G3 — SHP-1 · R4-C.1 · R4-C.2 · R4-C.4 ortak sıra testleri).
+
+`launcher/app/ui/index.html`'in GERÇEK işlevleri kaynaktan çıkarılır ve Node'da, küçük bir sahte DOM (ağaç: `appendChild` / `remove` /
+`textContent = ""` çocukları SÖKER, `querySelector(All)` sınıf / etiket seçicisi, `getElementById` yalnız BAĞLI düğümü bulur) ve sahte
+`invoke` ile koşturulur. Senaryo, Rust komutlarının (`prefetch_runtime_update`, `depolama_ozeti`, `fetch_profiles`, `start_installed` …)
+NE ZAMAN döneceğini seçer (`CEVAP[ad] = "ertele"` → `coz(ad, değer)`): geç gelen veri / olay sırası (proje CLAUDE.md "GEÇ GELEN VERİ").
+
+Neden sahte DOM ağacı: SHP-1'in kökü tam bir DOM olayıdır — `notice()` kutuyu `textContent = ""` ile yeniden yazınca `#bg-pause` /
+`#bg-cancel` AĞAÇTAN kopuyor, `getElementById` onları bulamıyordu. Düz sözlükle (`el[id] ||= …`) bu görünmezdi.
+
+Kullanım: `kos(senaryo_js, islevler, tmp_path, dil=…, ek=…)` → senaryonun `OUT`'a yazdığı JSON. Eski kaynakta olmayan (düzeltmeyle
+GELEN) işlevler `varsa_islev` ile boş geçilir: önce-KIRMIZI koşusu ReferenceError'la çökmek yerine DAVRANIŞTA kırmızı verir.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parent.parent
+UI = KOK / "launcher" / "app" / "ui" / "index.html"
+KATALOG = KOK / "launcher" / "app" / "ui" / "i18n_katalog.js"
+NODE = shutil.which("node")
+
+KAPANIS = "\n      }"
+
+
+def ham() -> str:
+    return UI.read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+def fonksiyon(metin: str, imza: str) -> str:
+    """6 boşluk girintili `function …` gövdesi (kapanış `\\n      }`); tek satırlık işlev (`function f() { … }`) yalnız o satırdır."""
+    i = metin.index(imza)
+    ilk = metin[i : metin.index("\n", i)]
+    if ilk.rstrip().endswith("}") and ilk.count("{") == ilk.count("}"):
+        return ilk
+    j = metin.index(KAPANIS, i) + len(KAPANIS)
+    return metin[i:j]
+
+
+def atama(metin: str, bas: str) -> str:
+    """`$("x").onclick = async () => { … };` biçimli atama bloğu (kapanış `\\n      };`)."""
+    i = metin.index(bas)
+    j = metin.index(KAPANIS + ";", i) + len(KAPANIS) + 1
+    return metin[i:j]
+
+
+def satir(metin: str, parca: str) -> str:
+    return next(s for s in metin.splitlines() if parca in s)
+
+
+def varsa_islev(metin: str, imza: str) -> str:
+    return fonksiyon(metin, imza) if imza in metin else ""
+
+
+def varsa_satir(metin: str, parca: str) -> str:
+    return satir(metin, parca) if parca in metin else ""
+
+
+# Sahte DOM + zamanlayıcı + invoke. `$` gerçek kaynaktaki gibi `document.getElementById`: önceden bilinen (statik) kimlikler istekte
+# yaratılır; DİNAMİK kimlikler (kutunun içinde kurulan düğmeler) YALNIZ ağaca bağlıysa bulunur.
+_ON = r"""
+const DINAMIK = new Set(["bg-pause", "bg-cancel", "onay-evet", "onay-hayir"]);
+class El {
+  constructor(tag, id) { this.tagName = tag; this.id = id || ""; this.children = []; this.parent = null; this.hidden = false; this.disabled = false;
+    this.className = ""; this.style = {}; this._t = ""; this.dataset = {}; this.attrs = {}; this.onclick = null; this.innerHTML = ""; this.ariaDisabled = null; }
+  get textContent() { return this._t + this.children.map((c) => c.textContent).join(""); }
+  set textContent(v) { for (const c of this.children) c.parent = null; this.children = []; this._t = String(v); }
+  appendChild(c) { if (c.parent) c.remove(); c.parent = this; this.children.push(c); return c; }
+  remove() { if (this.parent) { this.parent.children = this.parent.children.filter((x) => x !== this); this.parent = null; } }
+  get classList() { const e = this; const s = () => e.className.split(/\s+/).filter(Boolean);
+    return { contains: (k) => s().includes(k), add: (k) => { if (!s().includes(k)) e.className = s().concat(k).join(" "); },
+      remove: (k) => { e.className = s().filter((x) => x !== k).join(" "); },
+      toggle(k, on) { const v = on === undefined ? !this.contains(k) : !!on; if (v) this.add(k); else this.remove(k); return v; } }; }
+  _uyar(sec) { return sec.startsWith(".") ? this.classList.contains(sec.slice(1)) : this.tagName === sec; }
+  querySelectorAll(sec) { const p = sec.split(",").map((x) => x.trim()); const out = [];
+    const gez = (n) => { for (const c of n.children) { if (p.some((x) => c._uyar(x))) out.push(c); gez(c); } }; gez(this); return out; }
+  querySelector(sec) { return this.querySelectorAll(sec)[0] || null; }
+  setAttribute(k, v) { this.attrs[k] = String(v); } getAttribute(k) { return this.attrs[k] ?? null; }
+  scrollIntoView() {}
+}
+const STATIK = {};
+function bul(id) {
+  if (!DINAMIK.has(id)) return (STATIK[id] ||= new El("div", id));
+  let r = null; const gez = (n) => { for (const c of n.children) { if (r) return; if (c.id === id) { r = c; return; } gez(c); } };
+  for (const k of Object.keys(STATIK)) { gez(STATIK[k]); if (r) break; } return r;
+}
+const document = { createElement: (tag) => new El(tag), getElementById: bul, createTextNode: (s) => { const e = new El("#t"); e._t = String(s); return e; } };
+const $ = (id) => document.getElementById(id);
+function gorunur(e) { if (!e || !e.parent && !STATIK[e.id]) return false;
+  for (let n = e; n; n = n.parent) if (n.hidden || n.style.display === "none") return false; return true; }
+
+// Zamanlayıcılar senaryonun elinde: `aralikTik()` her kurulu aralığı BİR kez koşturur; `setTimeout` kaydedilir, kendiliğinden ÇALIŞMAZ.
+const ZAMAN = { aralik: new Map(), bekleme: [], no: 0 };
+globalThis.setInterval = (f) => { const id = ++ZAMAN.no; ZAMAN.aralik.set(id, f); return id; };
+globalThis.clearInterval = (id) => { ZAMAN.aralik.delete(id); };
+globalThis.setTimeout = (f, ms) => { const id = ++ZAMAN.no; ZAMAN.bekleme.push({ id, f, ms }); return id; };
+globalThis.clearTimeout = (id) => { ZAMAN.bekleme = ZAMAN.bekleme.filter((b) => b.id !== id); };
+const bekle = async () => { for (let i = 0; i < 80; i++) await Promise.resolve(); };
+// Saat de senaryonun elinde (`SAAT = …`): hız / kalan süre hesabı `performance.now()` farkına bakar.
+let SAAT = 0;
+Object.defineProperty(globalThis, "performance", { value: { now: () => SAAT }, configurable: true, writable: true });
+async function aralikTik() { for (const f of [...ZAMAN.aralik.values()]) await f(); await bekle(); }
+
+let LANG = "__DIL__"; const t = () => KAT[LANG] || {};
+const KAYIT = { cagri: [], hata: [], ekran: [], onay: [] };
+const BEKLEYEN = {};
+const CEVAP = {};
+async function invoke(ad, arg) {
+  KAYIT.cagri.push(ad);
+  const h = CEVAP[ad];
+  if (h === "ertele") return new Promise((coz, red) => (BEKLEYEN[ad] ||= []).push({ arg, coz, red }));
+  if (h instanceof Error) throw h;
+  if (typeof h === "function") return h(arg);
+  return h === undefined ? null : h;
+}
+function coz(ad, deger) { const b = (BEKLEYEN[ad] || []).shift(); if (!b) throw new Error("bekleyen yok: " + ad); b.coz(deger); }
+function reddet(ad, e) { const b = (BEKLEYEN[ad] || []).shift(); if (!b) throw new Error("bekleyen yok: " + ad); b.red(e); }
+"""
+
+# Uygulama durumu + gerçekte BAŞKA alt sistemlere ait (bu testlerin ölçmediği) işlevlerin sahteleri.
+_DURUM = r"""
+let busy = false, baseInstalled = true, manifestRaw = null, installed = ["vet"], authed = true, netOffline = false;
+let profileKeys = [], sizes = {}, baseBytes = 0, ver = "—", pkgVersion = "—", envCache = { already_installed: true, pending_profiles: [] };
+let appRunning = false, resumeOp = null, yedekNotuDurum = null, sonBildirim = "", onayDevam = null;
+const profName = (k) => k;
+let EKRAN = "s-ready"; function show(id) { EKRAN = id; KAYIT.ekran.push(id); } const curScreen = () => EKRAN;
+function fail(e) { KAYIT.hata.push(String(e)); } function clearErr() {}
+function setOffline(on) { netOffline = !!on; }
+function startKapisiKapat() {} function startKapisiAc() {} function startUpdateWatch() {} function renderCards() {}
+function resetInstallUI() {} function startPolling() {} function stopPolling() {} function indet() {} function guncAdimBaslat() {} function guncAdimBitir() {}
+function setInstallControls() {} function showPaused() {}
+async function firewallKontrol() {}
+function askConfirm(baslik, govde, cb, opts) { KAYIT.onay.push({ baslik, cb }); }
+async function refreshEnv() { return envCache; }
+let OTURUM = { logged_in: true }; async function refreshAuth() { authed = !!OTURUM.logged_in; if (OTURUM.offline) setOffline(true); return OTURUM; }
+async function guncellemeyiDegerlendir() { return ""; }
+"""
+
+_ARKA = r"""
+const OUT = {};
+(async () => {
+__SENARYO__
+  console.log(JSON.stringify(OUT));
+})().catch((e) => { console.log(JSON.stringify({ CRASH: String((e && e.stack) || e) })); });
+"""
+
+
+def katalog_js() -> str:
+    return KATALOG.read_text(encoding="utf-8").replace("window.PEMF_I18N_KATALOG", "globalThis.KAT")
+
+
+def kos(senaryo: str, parcalar: list[str], tmp_path: Path, dil: str = "tr", ad: str = "sira") -> dict:
+    """`parcalar` = index.html'den çıkarılmış GERÇEK kod (işlev / satır / atama) — `_DURUM`'daki sahteleri GÖLGELER (sonra tanımlanır)."""
+    js = "\n".join(
+        [katalog_js(), _ON.replace("__DIL__", dil), _DURUM, *parcalar, _ARKA.replace("__SENARYO__", senaryo)]
+    )
+    f = tmp_path / f"{ad}_{dil}.js"
+    f.write_text(js, encoding="utf-8")
+    r = subprocess.run([NODE, str(f)], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stderr[-3000:]
+    satirlar = [s for s in r.stdout.splitlines() if s.startswith("{")]
+    assert satirlar, f"senaryo çıktı vermedi: {r.stdout[-2000:]} {r.stderr[-2000:]}"
+    out = json.loads(satirlar[-1])
+    assert "CRASH" not in out, out["CRASH"]
+    return out

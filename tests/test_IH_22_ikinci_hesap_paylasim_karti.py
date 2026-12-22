@@ -53,6 +53,8 @@ _ISLEVLER = [
     "async function refreshEnv()",
     "async function bootLocal()",
     "async function bootNetwork(env)",
+    # SHP-1 (R243 G3): bootNetwork ağ notunu `agNotunuKaldir` ile kaldırır (duraklatılmış indirme kartı korunur; burada duraklatma yok)
+    "function agNotunuKaldir()",
     # S-242.5 (istem 120 R1): bootNetwork manifesti `manifestiAta` ile atar → depolama satırı yeniden hesaplanır (yardımcılar GERÇEK)
     "function manifestiAta(raw)",
     "async function depolamaYenile()",
@@ -82,6 +84,7 @@ let LANG = "tr";
 let installed = [], baseInstalled = true, platform = "windows", ver = "", pkgVersion = "", manifestRaw = "", profileKeys = [];
 let sizes = {}, baseBytes = 0, busy = false, envCache = null;
 let yedekNotuDurum = null, paylasimNotu = false, paylasimDurum = null;
+let prefetchDuraklatildi = false, prefetchIptalEdildi = false;
 let EKRAN = "s-ready";
 function show(id) { EKRAN = id; }
 function curScreen() { return EKRAN; }
