@@ -4,6 +4,8 @@
     "cevrimdisiMetin": "Cihaz kayıtlı ama yanıt vermiyor. Cihazın açık ve internete bağlı olduğundan emin olun; uzaktan erişim cihazın kendi ekranından kapatılmış da olabilir.",
     "farkliAgBaslik": "Farklı bir ağdasınız",
     "farkliAgMetin": "Telefonunuz cihazla aynı Wi-Fi'de değil. Bu normaldir — aşağıdaki eşleştirme kodu tam bunun içindir; cihaza internet üzerinden bağlanırsınız.",
+    "hazirlaniyorBaslik": "Cihaz hazırlanıyor…",
+    "hazirlaniyorMetin": "Cihaz açık ve kendini bildiriyor ama henüz yanıt vermiyor — açılış birkaç dakika sürebilir. Birkaç dakika sonra hâlâ bağlanmıyorsa cihaz ekranında uzaktan erişimin açık olduğunu denetleyin.",
     "izolasyonBaslik": "Modeminiz cihazları birbirinden ayırıyor",
     "izolasyonMetin": "Cihaza internet üzerinden ulaşılıyor ama aynı Wi-Fi'de doğrudan ulaşılamıyor ({{cihazIp}}). Modeminizde \"istemci izolasyonu\" (AP Isolation) açık olabilir ya da telefonunuz misafir ağında olabilir. Modem ayarlarından bu seçeneği kapatın veya telefonu ana Wi-Fi ağına alın. Dilerseniz aşağıdaki kodla internet üzerinden de bağlanabilirsiniz."
   },
@@ -128,6 +130,7 @@
     "eslesmemis": "Bu cihaz eşleştirilmemiş — cihaz ekranındaki eşleştirme kodunu aşağıya girin. Aynı Wi-Fi'de de bir kez gerekir; ACİL DURDUR eşleştirmesiz de çalışır.",
     "farkliAg": "farklı ağdaysanız",
     "gecici": "Bağlantı geçici koptuysa yeniden aramak yeterlidir — kod gerekmez.",
+    "hazirlaniyor": "Cihaz hazırlanıyor… Bilgisayar yeni açıldıysa PEMF birkaç dakika içinde hazır olur; telefon cihazı kendiliğinden bulur.",
     "kimlikIpucu": "Kod yerine cihaz kimliğini de yapıştırabilirsiniz ({{max}} karakterden uzun).",
     "kodGirin": "Kodu buraya girin",
     "kodOrnek": "ÖRN: A3F9K2MP",

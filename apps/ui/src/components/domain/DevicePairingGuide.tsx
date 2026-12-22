@@ -122,6 +122,9 @@ export function DevicePairingGuide({
   }, [visible, neden]);
 
   const taniKutusu = tani ? taniMesaji(tani) : null;
+  // INC-D-22: soğuk açılışta (cihaz açık, henüz yanıtsız) giriş "bulunamadı" DEMEZ — "Cihaz hazırlanıyor…". Tanı GEÇ gelir (ağ isteği) ve
+  // bağlantı sonradan kurulabilir → her çizimde yeniden hesaplanır (bağlanınca iddia düşer).
+  const hazirlaniyor = !eslesmemis && tani?.durum === "hazirlaniyor" && !wsConnected;
 
   const bagla = async () => {
     const girdi = kod.trim();
@@ -168,9 +171,11 @@ export function DevicePairingGuide({
             onLayout={kaydiriciYerlesti}
             testID="eslesme-rehberi-kaydirici"
           >
-            <Text style={styles.lead}>
+            <Text style={styles.lead} testID="eslesme-rehberi-giris">
               {eslesmemis ? (
                 t("ayarlar.eslestirmeRehberi.eslesmemis")
+              ) : hazirlaniyor ? (
+                t("ayarlar.eslestirmeRehberi.hazirlaniyor")
               ) : (
                 <Trans i18nKey="ayarlar.eslestirmeRehberi.bulunamadi" components={{ kalin: <Text style={styles.bold} /> }} />
               )}

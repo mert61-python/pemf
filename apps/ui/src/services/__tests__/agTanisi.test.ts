@@ -12,7 +12,9 @@
  *     kullanıcıyı modem ayarlarında boşuna gezdirir.
  *   • Tanı YAN ETKİSİZ olmalı (kimlik/token yazmamalı) — `checkHealth` bilerek kullanılmıyor.
  */
-import { agTanisiYap, altAg, taniMesaji, type TaniBagimliliklari } from "../agTanisi";
+import { _hazirlikSaatiniSifirla, agTanisiYap, altAg, HAZIRLIK_AZAMI_MS, taniMesaji, type TaniBagimliliklari } from "../agTanisi";
+
+beforeEach(() => _hazirlikSaatiniSifirla());
 
 const CIHAZ_IP = "192.168.1.44";
 const TUNEL = "https://x.trycloudflare.com";
@@ -63,10 +65,23 @@ describe("agTanisiYap", () => {
     expect(t).toEqual({ durum: "farkli_ag", cihazIp: CIHAZ_IP });
   });
 
-  it("cihaz internetten de yanıt vermiyorsa 'cihaz_kapali'", async () => {
-    // ⚠️ Cihaz kapalıyken yerel erişimsizlik izolasyon KANITI değildir.
+  it("KRİTİK INC-D-22: kalp atışı TAZE ama internetten yanıt yok → 'hazirlaniyor' (soğuk açılış — 'çevrimdışı' DEĞİL)", async () => {
+    // ⚠️ Yanıtsız cihazda yerel erişimsizlik izolasyon KANITI değildir; kayıt taze = süreç canlı, HTTP henüz hazır değil (DY-4: 2,5–4 dk).
     const t = await agTanisiYap(kur({ saglikSor: jest.fn().mockResolvedValue(null) }));
-    expect(t).toEqual({ durum: "cihaz_kapali" });
+    expect(t).toEqual({ durum: "hazirlaniyor" });
+  });
+
+  it("KRİTİK INC-D-22: 'hazırlanıyor' kanıtı kesintisiz HAZIRLIK_AZAMI_MS'yi aşarsa 'cihaz_kapali' (tünel / uzaktan erişim arızası sonsuza dek 'hazırlanıyor' denmez)", async () => {
+    let an = 1_000_000;
+    const d = kur({ saglikSor: jest.fn().mockResolvedValue(null), simdi: () => an });
+    expect(await agTanisiYap(d)).toEqual({ durum: "hazirlaniyor" });
+    an += HAZIRLIK_AZAMI_MS;
+    expect(await agTanisiYap(d)).toEqual({ durum: "hazirlaniyor" }); // sınırda hâlâ açılış
+    an += 1;
+    expect(await agTanisiYap(d)).toEqual({ durum: "cihaz_kapali" });
+    // başka bir sonuç saati SIFIRLAR (cihaz kapandı / yeniden açılıyor → yeni açılış penceresi)
+    expect(await agTanisiYap(kur({ uzakCoz: jest.fn().mockResolvedValue({ durum: "bayat", device: {} }), simdi: () => an }))).toEqual({ durum: "cihaz_kapali" });
+    expect(await agTanisiYap(d)).toEqual({ durum: "hazirlaniyor" });
   });
 
   it("kayıt bayat / uzak adres yoksa 'cihaz_kapali'", async () => {
@@ -118,6 +133,13 @@ describe("taniMesaji", () => {
     expect(m?.metin).toMatch(/izolasyon/i);
   });
 
+  it("INC-D-22: 'hazirlaniyor' — başlık 'Cihaz hazırlanıyor…', metin beklemeyi ve süre aşılırsa yapılacağı söyler", () => {
+    const m = taniMesaji({ durum: "hazirlaniyor" });
+    expect(m?.baslik).toBe("Cihaz hazırlanıyor…");
+    expect(m?.metin).toMatch(/birkaç dakika/);
+    expect(m?.metin).toMatch(/uzaktan erişim/);
+  });
+
   it("KRITIK: 'bilinmiyor' için HİÇBİR ŞEY söylemez", () => {
     expect(taniMesaji({ durum: "bilinmiyor" })).toBeNull();
   });
@@ -127,6 +149,7 @@ describe("taniMesaji", () => {
       { durum: "izolasyon" as const, cihazIp: CIHAZ_IP },
       { durum: "farkli_ag" as const, cihazIp: CIHAZ_IP },
       { durum: "cihaz_kapali" as const },
+      { durum: "hazirlaniyor" as const },
     ]) {
       const m = taniMesaji(t);
       expect(m?.baslik?.length).toBeGreaterThan(0);

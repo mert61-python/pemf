@@ -2,7 +2,7 @@
  * KP-3 C · services/agTanisi — GERÇEK yardımcılar (saglikSor / telefonIp) ile tanı. agTanisi.test.ts bu ikisini hep ENJEKTE ettiği için
  * gerçek gövdeleri hiç koşmuyordu. Her test bir DAVRANIŞ iddiası:
  *  - Tünel ayakta (PEMF-Vet sağlık yanıtı) + telefon aynı /24'te + yerel adres ulaşılmaz → "izolasyon" (cihaz IP'siyle).
- *  - Tünel !ok ya da başka bir :8000 sunucusu (service ≠ PEMF-Vet) → cihaz AYAKTA sayılmaz → "cihaz_kapali".
+ *  - Tünel !ok ya da başka bir :8000 sunucusu (service ≠ PEMF-Vet) → cihaz AYAKTA sayılmaz → (kalp atışı taze: INC-D-22) "hazirlaniyor".
  *  - Sağlık yanıtında yerel IP yok → "bilinmiyor"; telefonun Wi-Fi adresi okunamaz / IPv4 değil / NetInfo patlar → "bilinmiyor" (tahmin YOK).
  * SAHTE (en alt kat): global fetch, @react-native-community/netinfo; kimlik okuma ve bulut çözümü enjekte.
  */
@@ -10,7 +10,9 @@ jest.mock("@react-native-community/netinfo", () => ({ __esModule: true, default:
 
 import NetInfo from "@react-native-community/netinfo";
 import type { UzakCozumleme } from "../deviceRegistry";
-import { agTanisiYap } from "../agTanisi";
+import { _hazirlikSaatiniSifirla, agTanisiYap } from "../agTanisi";
+
+beforeEach(() => _hazirlikSaatiniSifirla());
 
 const TUNEL = "https://x.trycloudflare.com";
 const CIHAZ = "192.168.1.44";
@@ -42,11 +44,11 @@ it("tünel ayakta + aynı alt ağ + yerel ulaşılmaz → izolasyon", async () =
   expect((global.fetch as jest.Mock).mock.calls.map((c) => c[0])).toEqual([`${TUNEL}/api/health`, `http://${CIHAZ}:8000/api/health`]);
 });
 
-it("tünel !ok ya da PEMF olmayan sunucu → cihaz_kapali", async () => {
+it("tünel !ok ya da PEMF olmayan sunucu → cihaz AYAKTA sayılmaz; kalp atışı taze → hazirlaniyor (INC-D-22)", async () => {
   saglik({ [`${TUNEL}/api/health`]: "!ok" });
-  await expect(agTanisiYap(kimlik)).resolves.toEqual({ durum: "cihaz_kapali" });
+  await expect(agTanisiYap(kimlik)).resolves.toEqual({ durum: "hazirlaniyor" });
   saglik({ [`${TUNEL}/api/health`]: { service: "baska-sunucu", localIp: CIHAZ } });
-  await expect(agTanisiYap(kimlik)).resolves.toEqual({ durum: "cihaz_kapali" });
+  await expect(agTanisiYap(kimlik)).resolves.toEqual({ durum: "hazirlaniyor" });
 });
 
 it("yerel IP yok / telefon adresi okunamaz → bilinmiyor", async () => {
@@ -61,7 +63,7 @@ it("yerel IP yok / telefon adresi okunamaz → bilinmiyor", async () => {
 
 // KP-7 B (işlev ölçüsü): tünel YANIT VERMEZSE (istek askıda) sağlık yoklaması 2,5 sn sonra kesilir → cihaz AYAKTA sayılmaz (tanı
 // kullanıcıyı bekletmez).
-it("tünel yanıt vermezse yoklama 2,5 sn sonra kesilir → cihaz_kapali", async () => {
+it("tünel yanıt vermezse yoklama 2,5 sn sonra kesilir → (kalp atışı taze) hazirlaniyor — INC-D-22", async () => {
   let sinyal: AbortSignal | undefined;
   global.fetch = jest.fn(
     (_u: string, o?: { signal?: AbortSignal }) =>
@@ -76,7 +78,7 @@ it("tünel yanıt vermezse yoklama 2,5 sn sonra kesilir → cihaz_kapali", async
     await jest.advanceTimersByTimeAsync(2499);
     expect(sinyal?.aborted).toBe(false);
     await jest.advanceTimersByTimeAsync(1);
-    await expect(p).resolves.toEqual({ durum: "cihaz_kapali" });
+    await expect(p).resolves.toEqual({ durum: "hazirlaniyor" });
     expect(sinyal?.aborted).toBe(true);
   } finally {
     jest.useRealTimers();

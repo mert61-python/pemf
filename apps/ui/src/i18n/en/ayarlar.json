@@ -4,6 +4,8 @@
     "cevrimdisiMetin": "The device is registered but is not responding. Make sure it is on and connected to the internet; remote access may also have been turned off from the device's own screen.",
     "farkliAgBaslik": "You are on a different network",
     "farkliAgMetin": "Your phone is not on the same Wi-Fi as the device. This is normal — the pairing code below is exactly for this; you connect to the device over the internet.",
+    "hazirlaniyorBaslik": "The device is getting ready…",
+    "hazirlaniyorMetin": "The device is on and reporting in but is not responding yet — starting up can take a few minutes. If it still does not connect after a few minutes, check on the device screen that remote access is turned on.",
     "izolasyonBaslik": "Your modem is isolating devices from each other",
     "izolasyonMetin": "The device can be reached over the internet, but not directly on the same Wi-Fi ({{cihazIp}}). \"Client isolation\" (AP Isolation) may be enabled on your modem, or your phone may be on a guest network. Turn this option off in the modem settings or move your phone to the main Wi-Fi network. If you prefer, you can also connect over the internet with the code below."
   },
@@ -128,6 +130,7 @@
     "eslesmemis": "This device is not paired — enter the pairing code shown on the device screen below. It is needed once on the same Wi-Fi too; EMERGENCY STOP works without pairing.",
     "farkliAg": "if you're on a different network",
     "gecici": "If the connection dropped briefly, searching again is enough — no code needed.",
+    "hazirlaniyor": "The device is getting ready… If the computer was just turned on, PEMF will be ready within a few minutes; the phone finds the device by itself.",
     "kimlikIpucu": "You can also paste the device ID instead of the code (longer than {{max}} characters).",
     "kodGirin": "Enter the code here",
     "kodOrnek": "E.G.: A3F9K2MP",

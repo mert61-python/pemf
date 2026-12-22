@@ -26,6 +26,14 @@ import { uzakCihaziKimlikleCoz, type UzakCozumleme } from "@/services/deviceRegi
 import i18n from "i18next";
 
 const YOKLAMA_TIMEOUT_MS = 2500;
+/** INC-D-22: soğuk açılış (backend 2,5–4 dk yanıtsız, DY-4) için "hazırlanıyor" iddiasının üst sınırı — kanıt bundan uzun sürerse açılış
+ *  değil başka bir arıza (tünel / uzaktan erişim kapalı) → "çevrimdışı görünüyor". */
+export const HAZIRLIK_AZAMI_MS = 5 * 60 * 1000;
+let _hazirlikIlk: number | null = null;
+/** Yalnız testler: "hazırlanıyor" saatini sıfırla. */
+export function _hazirlikSaatiniSifirla(): void {
+  _hazirlikIlk = null;
+}
 
 /** Tanı sonucu — her durumun AYRI bir kullanıcı eylemi vardır. */
 export type AgTanisi =
@@ -35,6 +43,8 @@ export type AgTanisi =
   | { durum: "farkli_ag"; cihazIp: string }
   /** Cihaz kayıtlı ama çevrimdışı / uzaktan erişim kapalı: cihazın kendisine bakılmalı. */
   | { durum: "cihaz_kapali" }
+  /** INC-D-22: cihaz AÇIK (buluta kalp atışı taze — süreç canlı) ama henüz yanıt vermiyor: soğuk açılış sürüyor, beklemek yeter. */
+  | { durum: "hazirlaniyor" }
   /** Kanıt yetersiz — SUSMAK doğru davranış. */
   | { durum: "bilinmiyor" };
 
@@ -87,6 +97,7 @@ export interface TaniBagimliliklari {
   uzakCoz?: (id: string) => Promise<UzakCozumleme>;
   saglikSor?: (adres: string) => Promise<Saglik | null>;
   telefonIp?: () => Promise<string | null>;
+  simdi?: () => number;
 }
 
 /**
@@ -100,6 +111,24 @@ export async function agTanisiYap(deps: TaniBagimliliklari = {}): Promise<AgTani
   const uzakCoz = deps.uzakCoz ?? uzakCihaziKimlikleCoz;
   const sor = deps.saglikSor ?? saglikSor;
   const benimIp = deps.telefonIp ?? telefonIp;
+  const simdi = deps.simdi ?? Date.now;
+  const sonuc = await _tani(kimlikOku, uzakCoz, sor, benimIp);
+  if (sonuc.durum !== "hazirlaniyor") {
+    _hazirlikIlk = null;
+    return sonuc;
+  }
+  // INC-D-22: aynı kanıt (taze kalp atışı + yanıtsız) kesintisiz HAZIRLIK_AZAMI_MS'yi aşarsa soğuk açılış DEĞİL → eski teşhis.
+  const an = simdi();
+  if (_hazirlikIlk === null) _hazirlikIlk = an;
+  return an - _hazirlikIlk > HAZIRLIK_AZAMI_MS ? { durum: "cihaz_kapali" } : sonuc;
+}
+
+async function _tani(
+  kimlikOku: () => Promise<string | null>,
+  uzakCoz: (id: string) => Promise<UzakCozumleme>,
+  sor: (adres: string) => Promise<Saglik | null>,
+  benimIp: () => Promise<string | null>,
+): Promise<AgTanisi> {
 
   const id = await kimlikOku();
   if (!id) return { durum: "bilinmiyor" }; // hiç eşleşilmemiş → söyleyecek bir şey yok
@@ -109,8 +138,10 @@ export async function agTanisiYap(deps: TaniBagimliliklari = {}): Promise<AgTani
   if (c.durum !== "bulundu") return { durum: "bilinmiyor" }; // "yok"/"hata" → buluta ulaşılamadı
 
   // (1) Cihaz internetten AYAKTA mı? Değilse yerel erişimsizlik izolasyon KANITI değildir.
+  // INC-D-22 (DY-4, D:G2a K-d14): kayıt `bulundu` = kalp atışı TAZE (≤ 5 dk; bulut eşitlemesi sunucu port açmadan ÖNCE başlar) → süreç canlı
+  // ama HTTP henüz hazır değil: soğuk açılışta backend 2,5–4 dk yanıtsız. "Bulunamadı / çevrimdışı" yerine "hazırlanıyor" (süre sınırı yukarıda).
   const uzak = await sor(c.url);
-  if (!uzak) return { durum: "cihaz_kapali" };
+  if (!uzak) return { durum: "hazirlaniyor" };
 
   const cihazIp = uzak.localIp;
   if (!cihazIp || !altAg(cihazIp)) return { durum: "bilinmiyor" };
@@ -149,6 +180,8 @@ export function taniMesaji(t: AgTanisi): { baslik: string; metin: string } | nul
         metin:
           i18n.t("ayarlar.ag.cevrimdisiMetin"),
       };
+    case "hazirlaniyor":
+      return { baslik: i18n.t("ayarlar.ag.hazirlaniyorBaslik"), metin: i18n.t("ayarlar.ag.hazirlaniyorMetin") };
     default:
       return null; // bilinmiyor → SUS (yanlış teşhis, teşhissizlikten kötüdür)
   }
