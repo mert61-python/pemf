@@ -36,6 +36,7 @@ import { baslatmaTuruOku } from "@/types/domain";
 import { downloadFileWithAuth } from "@/services/dosyaIndir";
 import { serviceConfig } from "@/services/config";
 import { etkinBicimYereli, ondalikMetni } from "@/i18n/dil";
+import { tarihMetni } from "@/utils/tarihBicimi";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { eksenAdimlari } from "@/utils/eksenAdimlari";
@@ -347,7 +348,8 @@ function SummarySection({ session, adsizAd }: { session: SessionInfo | null; ads
     <View style={styles.section}>
       <Text style={styles.patientName}>{session.patient_name || adsizAd || t("seans.gecmis.bilinmeyenHasta")}</Text>
       <View style={styles.summaryGrid}>
-        <SummaryItem label={t("seans.detay.tarih")} value={session.session_date || "—"} />
+        {/* SHP-14 i + UX-077: tarih listeyle AYNI biçimde (TR 21.12.2026 · EN 21/12/2026); ham "2026-12-21" yazılmaz. */}
+        <SummaryItem label={t("seans.detay.tarih")} value={tarihMetni(session.session_date)} testID="seans-ozet-tarih" />
         <SummaryItem label={t("seans.detay.saat")} value={timeRange} />
         <SummaryItem
           label={t("kontrol.sinir.sure")}
@@ -393,7 +395,7 @@ function SummarySection({ session, adsizAd }: { session: SessionInfo | null; ads
   );
 }
 
-function SummaryItem({ label, value }: { label: string; value: string }) {
+function SummaryItem({ label, value, testID = "seans-ozet-deger" }: { label: string; value: string; testID?: string }) {
   return (
     <View style={styles.summaryItem}>
       <Text style={styles.itemLabel}>{label}</Text>
@@ -401,7 +403,7 @@ function SummaryItem({ label, value }: { label: string; value: string }) {
           göremeyiş ... başka yerde de dolduğunda üç noktayla kesilebilir."
           Seans özet değerleri (hedef durum, operatör adı, mod) iki satıra sığmayabilir ve
           kesilen kısım tam da ayırt edici olan kısımdır. Dokunuşla açılır. */}
-      <GenisletilebilirMetin style={styles.itemValue} satir={2} testID="seans-ozet-deger">
+      <GenisletilebilirMetin style={styles.itemValue} satir={2} testID={testID}>
         {value}
       </GenisletilebilirMetin>
     </View>

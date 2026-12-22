@@ -27,7 +27,7 @@ import {
 } from "@/utils/patientScope";
 import { useUserMode } from "@/context/UserModeContext";
 import { profilSozlugu } from "@/utils/profilSozlugu";
-import { etkinBicimYereli } from "@/i18n/dil";
+import { tarihSaatMetni } from "@/utils/tarihBicimi";
 import i18n from "i18next";
 import type { TFunction } from "i18next";
 import { gecmisBaslatmaTuruOku, type GecmisBaslatmaTuru } from "@/types/domain";
@@ -73,17 +73,12 @@ const STATUS_ANAHTARLARI: Record<string, string> = {
   aborted_duration_unknown: "seans.durum.aborted_duration_unknown"
 };
 
-/** ODD K-8 · Y295: kart tarihi etkin dilin biçiminde — `started_epoch` varsa ondan, yoksa `session_date` + `start_time` (yerel saat). */
+/** ODD K-8 · Y295: kart tarihi etkin dilin biçiminde — `started_epoch` varsa ondan, yoksa `session_date` + `start_time` (yerel saat).
+ *  UX-077 (Y562): TEK biçim `utils/tarihBicimi` (TR "18.11.2026 14:47" · EN "18/11/2026 14:47", virgülsüz); bozuk değer ham. */
 export function seansTarihi(s: { started_epoch?: number | null; session_date?: string; start_time?: string }): string {
+  if (typeof s.started_epoch === "number" && Number.isFinite(s.started_epoch)) return tarihSaatMetni(s.started_epoch * 1000);
   const ham = `${s.session_date ?? ""} ${s.start_time ?? ""}`.trim();
-  const d =
-    typeof s.started_epoch === "number" && Number.isFinite(s.started_epoch)
-      ? new Date(s.started_epoch * 1000)
-      : /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}(:\d{2})?)?$/.test(ham)
-        ? new Date(ham.replace(" ", "T"))
-        : null;
-  if (!d || Number.isNaN(d.getTime())) return ham;
-  return d.toLocaleString(etkinBicimYereli(), { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  return ham ? tarihSaatMetni(ham) : ham;
 }
 
 function statusEtiketi(status?: string, neden?: string | null, kapanis?: string | null): string {

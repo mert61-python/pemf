@@ -60,14 +60,15 @@ it("KARŞIT K-6: oran belirgin (≥ 1,1) ya da düzgünlük kipi → 'odak yok' 
   expect(render(<OdakOzeti odak={{ ...ODAK, kip: "TUM_PETRI", oran: 0.9 }} />).queryByTestId("odak-odak-yok")).toBeNull();
 });
 
-it("KRİTİK K-8: geçmiş kartı tarihi etkin dilde (TR 18.11.2026 14:47 · EN 18/11/2026, 14:47); bozuk değer ham kalır", async () => {
+// UX-077 (Y562): EN de aynı kalıp — virgülsüz "18/11/2026 14:47" (`utils/tarihBicimi`).
+it("KRİTİK K-8: geçmiş kartı tarihi etkin dilde (TR 18.11.2026 14:47 · EN 18/11/2026 14:47); bozuk değer ham kalır", async () => {
   const s = { session_date: "2026-11-18", start_time: "14:47:52" };
   expect(seansTarihi(s)).toBe("18.11.2026 14:47");
   await dil("en");
-  expect(seansTarihi(s)).toBe("18/11/2026, 14:47");
+  expect(seansTarihi(s)).toBe("18/11/2026 14:47");
   expect(seansTarihi({ session_date: "dun", start_time: "" })).toBe("dun");
   const ep = new Date(2026, 10, 18, 9, 5).getTime() / 1000;
-  expect(seansTarihi({ started_epoch: ep, session_date: "x" })).toBe("18/11/2026, 09:05");
+  expect(seansTarihi({ started_epoch: ep, session_date: "x" })).toBe("18/11/2026 09:05");
 });
 
 it("KRİTİK K-11: ODAK seansında canlı yoğunluk = ODAK dozu + bobin sayısı; öncelik ölçülen > kayıt > ODAK > duty", async () => {
