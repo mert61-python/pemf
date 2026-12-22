@@ -9,7 +9,7 @@ import { FadeInView } from "@/components/ui/FadeInView";
 import { colors, spacing, typography, rf, rs, layoutMax, touch } from "@/theme/tokens";
 import { useUserMode } from "@/context/UserModeContext";
 import { useAuth } from "@/context/AuthContext";
-import { Heart, Stethoscope, FlaskConical, LogOut, Sparkles, Zap } from "lucide-react-native";
+import { Heart, Stethoscope, FlaskConical, LogOut, Sparkles, WifiOff, Zap } from "lucide-react-native";
 import { useEntitlement } from "@/context/EntitlementContext";
 import { planRozetiMetni } from "@/config/entitlement";
 import { installedModes } from "@/services/installedProfiles";
@@ -75,12 +75,16 @@ export function WelcomeScreen() {
         </View>
         <FadeInView style={styles.header}>
           <Text style={styles.title}>{t("giris.hosGeldin.baslik")}</Text>
+          {/* UX-070 (Y562): ürün NE — ilk açılışta tek satır tanım. */}
+          <Text style={styles.urun} testID="karsilama-urun">{t("giris.hosGeldin.urun")}</Text>
           <Text style={styles.subtitle}>{t("giris.hosGeldin.altBaslik")}</Text>
           <View style={styles.planRow}>
-            <View style={styles.planPill}>
-              <Sparkles size={13} color={colors.primary} />
-              <Text style={styles.planPillText}>
-                {planRozetiMetni({ dogrulanamadi, trialing, trialDaysLeft, tier })}
+            {/* UX-070 (Y562): internetsizken "abonelik doğrulanamadı" korkutuyordu (ödeme yüzeyi uykuda) → "İnternet yok — çalışmaya
+                devam eder". Y58 özü AYNEN: hak doğrulanamadıysa yer tutucu "Başlangıç" / deneme / gerçek-zamanlı / eklenti iddiası YOK. */}
+            <View style={styles.planPill} testID="karsilama-plan-rozeti">
+              {dogrulanamadi ? <WifiOff size={13} color={colors.textMuted} /> : <Sparkles size={13} color={colors.primary} />}
+              <Text style={[styles.planPillText, dogrulanamadi && styles.internetYokText]}>
+                {dogrulanamadi ? t("giris.hosGeldin.internetYok") : planRozetiMetni({ dogrulanamadi, trialing, trialDaysLeft, tier })}
               </Text>
             </View>
             {realtime && !dogrulanamadi && (
@@ -186,6 +190,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: spacing.sm,
   },
+  // UX-070: ürün tanımı — başlığın altında, sorunun üstünde.
+  urun: {
+    fontSize: typography.body,
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginBottom: spacing.md,
+  },
   subtitle: {
     fontSize: typography.title,
     color: colors.textMuted,
@@ -211,6 +222,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(79,140,255,0.35)',
   },
   planPillText: { color: colors.primary, fontWeight: '700', fontSize: typography.small },
+  internetYokText: { color: colors.textMuted },
   rtPill: {
     flexDirection: 'row',
     alignItems: 'center',

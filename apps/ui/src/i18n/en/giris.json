@@ -52,9 +52,11 @@
     "arastirmaProfilEtiketi": "Research Mode profile",
     "baslik": "Welcome to the PEMF System",
     "gercekZamanli": "Real-time",
+    "internetYok": "No internet — keeps working",
     "sahipAciklama": "Use the camera for smart diagnosis, keep your animals' records and view the analysis history. No need to deal with complex settings.",
     "sahipIpucu": "Smart camera diagnosis, animal records and analysis history",
     "sahipProfilEtiketi": "Pet Owner profile",
+    "urun": "Magnetic field session device for animals, with AI preliminary assessment",
     "veterinerAciklama": "Get manual frequency control, sensor monitoring, past session analyses, and full access to clinic settings.",
     "veterinerIpucu": "Manual frequency control, sensor monitoring, and full access to clinic settings",
     "veterinerProfilEtiketi": "Veterinarian profile"

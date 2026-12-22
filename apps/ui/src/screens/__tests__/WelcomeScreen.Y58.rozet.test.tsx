@@ -43,10 +43,12 @@ import { WelcomeScreen } from "@/screens/WelcomeScreen";
 
 const YER_TUTUCU = { tier: "baslangic", trialing: true, trialDaysLeft: 14, realtime: true, research: false };
 
-it("KRİTİK: hak doğrulanamadıysa rozet 'Abonelik doğrulanamadı (internet yok)'; Başlangıç/deneme/gerçek-zamanlı/eklenti notu YOK", () => {
+// UX-070 (Y562, sahip onaylı): karşılama ekranında çevrimdışı rozet "İnternet yok — çalışmaya devam eder" (abonelik dili ödeme yüzeyi
+// uykudayken korkutuyordu). Y58'in ÖZÜ aynı: yer tutucu hak iddiası YOK. Ana Ekran rozeti (`ana.plan.dogrulanamadi`) A'nın — değişmedi.
+it("KRİTİK: hak doğrulanamadıysa rozet 'İnternet yok — çalışmaya devam eder'; Başlangıç/deneme/gerçek-zamanlı/eklenti notu YOK", () => {
   mockHak = { ...YER_TUTUCU, dogrulanamadi: true };
   const u = render(<WelcomeScreen />);
-  expect(u.getByText("Abonelik doğrulanamadı (internet yok)")).toBeTruthy();
+  expect(u.queryAllByText("İnternet yok — çalışmaya devam eder")).toHaveLength(1);
   expect(u.queryByText(/Deneme · |Başlangıç/)).toBeNull();
   expect(u.queryByText("Gerçek-zamanlı")).toBeNull();
   expect(u.queryByText("Araştırma eklentisi gerektirir")).toBeNull();
