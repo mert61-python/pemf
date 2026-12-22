@@ -21,10 +21,6 @@ def _ui(dil):
     return iy.katalog("arayuz", dil)
 
 
-def _sv(dil):
-    return iy.katalog("sunucu", dil)
-
-
 def test_KRITIK_kose_ve_lens_kutulari_PROFIL_IC_CIKINTISI_der_TR_EN():
     tr, en = _ui("tr"), _ui("en")
     for a in ("ai.kalibrasyon.solCm", "ai.kalibrasyon.lens.sol"):

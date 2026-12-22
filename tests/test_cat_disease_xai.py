@@ -156,8 +156,6 @@ _KEDI_ESERLERI = (
 
 
 def test_KRITIK_GERCEK_XGBoost_modeliyle_XAI_URETILIR():
-    import pytest as _pt
-
     capraz.paket_yoksa_atla("xgboost")
     # D3.03: eser (XGBoost.pkl + scaler) VARKEN yükleme hatası FAIL — yalnız eser yoksa atla (golden/eser.py).
     from golden import eser as _eser
@@ -181,8 +179,6 @@ def test_KRITIK_GERCEK_XGBoost_modeliyle_XAI_URETILIR():
 def test_KRITIK_XGBoost_yolu_shap_TreeExplainer_KULLANMAZ(monkeypatch):
     """XGBoost'ta yerleşik TreeSHAP (pred_contribs) kullanılmalı. Biri `shap.TreeExplainer`e
     geri dönerse üretimdeki arıza sessizce geri gelir → shap'ı patlatıp yolu kilitliyoruz."""
-    import pytest as _pt
-
     capraz.paket_yoksa_atla("xgboost")
     import shap
 

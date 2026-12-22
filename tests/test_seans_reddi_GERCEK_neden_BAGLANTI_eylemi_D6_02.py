@@ -161,9 +161,6 @@ class _SebepsizRed:
     def stop_all_coils(self):
         return True
 
-    def get_all_coils_state(self):
-        return {}
-
 
 def test_sebepsiz_red_kopuk_STMde_baglanti_eylemi(ortam, monkeypatch):
     sahte = _SebepsizRed()

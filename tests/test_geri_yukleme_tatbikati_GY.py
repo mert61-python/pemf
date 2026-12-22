@@ -38,7 +38,6 @@ pytest.importorskip("sqlcipher3.dbapi2", reason="SQLCipher yoksa şifreli yedek 
 KOK = Path(__file__).resolve().parents[1]
 ARAC = KOK / "tools" / "kurtarma.py"
 ZARF = "kurtarma-zarfi.enc"
-KOD_DESENI = re.compile(r"[A-Z2-7]{5}(?:-[A-Z2-7]{5}){5}")
 HASTALAR = (("Boncuk", "Ayşe Yılmaz", "kedi"), ("Karamel", "Mehmet Çelik", "köpek"), ("Zeytin", "Şule Öztürk", "kedi"))
 OPERATOR = "hekim@tatbikat.invalid"
 

@@ -36,7 +36,6 @@ import pytest
 
 _KOK = Path(__file__).resolve().parents[1]
 _EXTRACT = _KOK / "launcher" / "core" / "src" / "extract.rs"
-_INSTALL = _KOK / "launcher" / "core" / "src" / "install.rs"
 _FLOW = _KOK / "launcher" / "core" / "src" / "flow.rs"
 _NSI = _KOK / "launcher" / "app" / "windows" / "hooks.nsi"
 

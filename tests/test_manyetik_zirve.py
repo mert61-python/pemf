@@ -44,7 +44,6 @@ STM = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "pemf_sensor.c"
 STM_H = KOK / "firmware" / "stm32_pemf" / "Core" / "Inc" / "pemf_sensor.h"
 STM_MAIN = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 S3 = KOK / "firmware" / "esps3_pemf_coil" / "SensorManager.cpp"
-S3_H = KOK / "firmware" / "esps3_pemf_coil" / "SensorManager.h"
 S3_SHARED = KOK / "firmware" / "esps3_pemf_coil" / "SharedDefs.h"
 S3_INO = KOK / "firmware" / "esps3_pemf_coil" / "esps3_pemf_coil.ino"
 

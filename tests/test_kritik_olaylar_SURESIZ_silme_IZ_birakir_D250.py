@@ -19,13 +19,6 @@ import time
 import pytest
 
 GUN = 86400.0
-KRITIK_TURLER = (
-    "emergency_stop",
-    "estop_mandali_sifirlandi",
-    "ai_proposal_approved",
-    "ai_proposal_rejected",
-    "service_shutdown",
-)
 
 
 class _TurBitti(BaseException):

@@ -66,7 +66,6 @@ def _lan_tokeni(app) -> str:
     )
     assert eslesme.anahtar_gecerli is not None
     return "CIHAZ-TOKEN"  # aparatın geçerli cihaz anahtarı (`check_token` sahtesi) = eşleştirilmiş telefonun anahtarı
-    return t.json()["token"]
 
 
 @pytest.mark.parametrize("yer", ["LAN_token", "tunel_token", "cihazin_kendisi"])

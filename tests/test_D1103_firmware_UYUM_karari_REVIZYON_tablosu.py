@@ -64,8 +64,6 @@ REVIZYONLAR = [
         for r in ("f367f85", "15aa121", "13d772c", "f5f417e", "814685f", "9ae63c7")
     ],
 ]
-#: Banner'dan AYIRT EDİLEMEYEN 120 baytlık revizyonlar (bilinen sınır — yukarıya bkz.).
-AYIRT_EDILEMEZ = {"e2b63a5", "43bc8a7", "a280fa4"}
 _ID = [f"{r}_{p}_{b}B_{i}" for i, (r, p, b, _x) in enumerate(REVIZYONLAR)]
 
 

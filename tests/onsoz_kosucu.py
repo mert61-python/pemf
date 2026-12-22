@@ -253,10 +253,6 @@ def _kanonik_konumlar(ad: str, kok: Path) -> list[Path] | None:
         return None
 
 
-def _depoda_cozuluyor(ad: str, kok: Path) -> bool:
-    return _kanonik_konumlar(ad, kok) is not None
-
-
 def _depo_ici_mi(dosya: str, kok: Path) -> bool:
     try:
         return Path(dosya).resolve().is_relative_to(kok.resolve())

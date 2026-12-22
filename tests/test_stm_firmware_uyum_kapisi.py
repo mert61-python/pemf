@@ -323,9 +323,6 @@ class _SahteDonanim:
     def stop_all_coils(self):
         return True
 
-    def get_all_coils_state(self):
-        return {}
-
 
 @pytest.fixture
 def uyumsuz_cekirdek(monkeypatch):

@@ -17,7 +17,6 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import capraz
-import numpy as np
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
@@ -71,15 +70,3 @@ def test_KRITIK_termal_ve_ses_MODUL_varsayilanina_devreder(cli, monkeypatch, tmp
     assert [(a[2] if len(a) > 2 else k.get("method")) for _, a, k in cagri] == ["gradcam", "hirescam"], (
         "açık yöntem seçimi geçmedi"
     )
-
-
-_REF = {
-    "min": np.array([-100, -100, -100, 0, 0.0009, 1.0]),
-    "max": np.array([100, 100, 100, 0, 0.0011, 3.0]),
-    "std": np.array([40.0, 40.0, 40.0, 0.0, 5e-5, 0.4]),
-    "mean": np.zeros(6),
-}
-_REF_STATS = {
-    "std": _REF["std"],
-    "background": np.random.default_rng(7).uniform(_REF["min"], _REF["max"], size=(12, 6)),
-}

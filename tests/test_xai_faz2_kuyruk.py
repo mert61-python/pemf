@@ -28,10 +28,6 @@ from fastapi.testclient import TestClient
 
 KOK = Path(__file__).resolve().parents[1]
 
-_FELINE_PT = KOK / "release_assets/ai_models/ai_hub/feline_reticulocytes/yolov8s.pt"
-_CT_PT = KOK / "release_assets/ai_models/ai_hub/inference_human_kidney_ct/yolov8s.pt"
-_RNA_PT = KOK / "ai_hub/inference_human_kidney_rna/mlp_medium_kirc.pt"
-
 
 def _torch_var() -> bool:
     try:

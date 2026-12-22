@@ -765,7 +765,6 @@ def tara_hepsi() -> list[Atlama]:
 ETIKETLER = ("ARAC:", "PAKET:", "PLATFORM:", "TASARIM:", "DIS-KAYNAK:", "ORTAM:", "SEMA:", "BEKLEYEN YAMA:")
 #: dosya → (ham atlama SAYISI, gerekçe). `None` sayı YALNIZ "BEKLEYEN YAMA:" için: orkestratörün bekleyen yaması dosyayı
 #: değiştiriyor; sayı entegrasyondan sonra pinlenir (≥ 1 olmalı — 0'a düşerse satır BAYAT).
-_BEKLEYEN = "BEKLEYEN YAMA: orkestratörün bekleyen yaması bu dosyayı değiştiriyor (K5-F DOKUNMA listesi) — entegrasyondan sonra capraz'a dönüştürülüp sayı pinlenir"
 IZIN: dict[str, tuple[int | None, str]] = {
     'tests/test_18K_K3_dis_ag_kullanim_verisi_yok.py': (
         1,

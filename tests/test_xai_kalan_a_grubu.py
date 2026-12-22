@@ -66,11 +66,6 @@ def _anahtarlar(sozluk: ast.Dict) -> dict:
     }
 
 
-def _yayilanlar(sozluk: ast.Dict) -> set:
-    """`{**ad, ...}` yayılımlarının adları."""
-    return {v.id for k, v in zip(sozluk.keys, sozluk.values) if k is None and isinstance(v, ast.Name)}
-
-
 def _cagri_adi(dugum) -> str | None:
     if isinstance(dugum, ast.Call):
         f = dugum.func
@@ -121,8 +116,8 @@ def _uc_dugumu(src: str, yol: str):
 
     ⚠️ `src[i : i + 4000]` karakter penceresinin yerine geçer (ADIM 2 ve ADIM 3'te, 2026-09-11, pencere ucun yanıt sözlüğüne yorum
     eklenince aranan alanı dışarıda bırakıp SAHTE KIRMIZI verdi). ⚠️ D5.57 (B-10.172): eski `_uc_govdesi` / `_fonksiyon_govdesi`
-    gövdeyi METİN döndürüyordu → yoruma alınmış alan satırı da "var" sayılıyordu; artık düğüm döner, alanlar `_anahtarlar` /
-    `_yayilanlar` ile KODDAN okunur. Dekoratör çağrısının argümanı karşılaştırılır (yorum / docstring'deki yol sayılmaz).
+    gövdeyi METİN döndürüyordu → yoruma alınmış alan satırı da "var" sayılıyordu; artık düğüm döner, alanlar `_anahtarlar`
+    ile KODDAN okunur. Dekoratör çağrısının argümanı karşılaştırılır (yorum / docstring'deki yol sayılmaz).
     """
     for d in ast.walk(ast.parse(src)):
         if isinstance(d, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -332,52 +327,6 @@ def test_KRITIK_D557_landmark_IKI_tespitte_olcumler_ILK_tespitin_KUTUSUYLA(profi
     assert j.get("fgs_total") == beklenen["fgs_total"], (
         f"{profil}: İKİ tespitte fgs_total {j.get('fgs_total')!r} ≠ ilk tespitin compute_fgs'i {beklenen['fgs_total']!r}"
     )
-
-
-_EM_UCLARI = {
-    # uç: (predictors anahtarı, XAI modülü, sahte yük, analiz alanları)
-    "em_fantom": (
-        "em_fantom",
-        "ai_hub.inference_em_fantom.inference_em_fantom",
-        {
-            "tumor_regions": [
-                {"organ_id": 1, "label": "tumor", "centroid_cabin_mm": [12.0, -4.0, 30.0], "area_mm2": 9.5}
-            ],
-            "healthy_regions": [],
-        },
-        (
-            "success",
-            "method",
-            "n_tumor",
-            "n_healthy",
-            "tumor_regions",
-            "healthy_regions",
-            "mm_per_px",
-            "status",
-            "error",
-        ),
-    ),
-    "em_petri": (
-        "em_petri",
-        "ai_hub.inference_em_petri.inference_em_petri",
-        {
-            "wells": [{"organ_id": 1, "label": "cancer", "centroid_cabin_mm": [5.0, 6.0, 7.0]}],
-            "plausibility": {"ok": True},
-        },
-        (
-            "success",
-            "method",
-            "n_wells",
-            "n_cancer",
-            "n_healthy",
-            "wells",
-            "plausibility",
-            "mm_per_px",
-            "status",
-            "error",
-        ),
-    ),
-}
 
 
 def test_KRITIK_ai_service_termal_ses_allowlist_422():

@@ -21,7 +21,6 @@ from __future__ import annotations
 import re
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 import firmware_host_aparat as fw
@@ -233,7 +232,3 @@ def kos(exe: Path, senaryo: str, dizin: Path, ad: str = "senaryo", sinir_sn: int
             p = s.split()
             aktif.append((int(p[1]), int(p[2])))
     return {"satirlar": satirlar, "aktif": aktif, "son": dict(x.split("=", 1) for x in son.split()[1:]), "ham": ham}
-
-
-def windows_mu() -> bool:
-    return sys.platform == "win32"

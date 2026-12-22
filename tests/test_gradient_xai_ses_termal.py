@@ -24,9 +24,6 @@ from fastapi.testclient import TestClient
 
 KOK = Path(__file__).resolve().parents[1]
 
-_THERMAL_PT = KOK / "release_assets/ai_models/ai_hub/cat_thermal/GhostNetV2.pt"
-_SOUND_PT = KOK / "release_assets/ai_models/ai_hub/inference_cat_sound/EfficientNet_Lite0.pt"
-
 
 def _torch_var() -> bool:
     try:

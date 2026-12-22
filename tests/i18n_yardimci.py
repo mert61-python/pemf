@@ -45,10 +45,6 @@ def _duz(yuzey: str, dil: str) -> dict:
     return ortak.duzlestir(ortak.katalog_yukle(yuzey, dil))
 
 
-def katalog_yenile() -> None:
-    _duz.cache_clear()
-
-
 def katalog(yuzey: str, dil: str = "tr") -> dict:
     return _duz(yuzey, dil)
 

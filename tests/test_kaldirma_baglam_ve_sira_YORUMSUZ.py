@@ -299,7 +299,6 @@ def test_KRITIK_D147a_kaldirma_graceful_STOP_ve_BEKLEME_force_killden_ONCE():
     kaldirma_sirasi_denetle(SETUP.read_text(encoding="utf-8", errors="replace"))
 
 
-_PS_KILL_DONGU = "        Stop-AppProcs\n        Start-Sleep -Milliseconds 500\n    }\n"
 _PS_STOP = "    if (Test-Path $NssmExe) { & $NssmExe stop $ServiceBackend *>$null }\n"
 
 

@@ -56,9 +56,6 @@ class _SayacliZeroconf:
     def unregister_service(self, *a, **k):
         pass
 
-    def unregister_all_services(self, *a, **k):
-        pass
-
     def close(self, *a, **k):
         pass
 

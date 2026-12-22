@@ -26,7 +26,6 @@ KOK = Path(__file__).resolve().parents[1]
 # CKD model agirliklari BILEREK repo disi (.gitignore *.onnx/*.pkl — release_assets tek-kaynak).
 # CI checkout'unda YOKLAR (kosu b4d223b dersi): gercek-model testleri ACIK reason'la atlanir
 # (sessiz kayip degil); endpoint KABLOLAMA testleri mock'la her ortamda kosar.
-_CKD_DIR = KOK / "ai_hub" / "inference_human_kidney_disease"
 from golden.eser import ckd_eserleri as _ckd_eserleri  # noqa: E402
 from golden.eser import eser_var_mi as _eser_var_mi
 from golden.eser import zorunlu_mu as _zorunlu_mu

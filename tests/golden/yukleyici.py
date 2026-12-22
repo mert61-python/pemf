@@ -18,10 +18,6 @@ Y369 (sahip 04-12): hocanın EM doz modelleri (em_fantom / em_petri / em_kedi) S
 
 import importlib.util
 import sys
-from pathlib import Path
-
-KOK = Path(__file__).resolve().parents[2]
-AI_HUB = KOK / "ai_hub"
 
 
 def ckd_modulu():
