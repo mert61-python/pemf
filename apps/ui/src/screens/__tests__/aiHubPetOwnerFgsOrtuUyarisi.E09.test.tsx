@@ -86,7 +86,7 @@ async function sahipAnalizi(ek: object) {
     await act(async () => { fireEvent.press(u.getAllByText("Yeni Fotoğraf")[0]); });
   }
   await act(async () => { fireEvent.press(u.getAllByText("Galeriden Seç")[0]); });
-  await act(async () => { fireEvent.press(u.getByText("Teşhis Et")); });
+  await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
   await act(async () => {});
   const cagrilar = (global as any).fetch.mock.calls.filter((c: any[]) => String(c[0]).endsWith("/ai/vision/landmark"));
   expect(cagrilar).toHaveLength(1); // ARA DOĞRULAMA: gerçek akış istek attı

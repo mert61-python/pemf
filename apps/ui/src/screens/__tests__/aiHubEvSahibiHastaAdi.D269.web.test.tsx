@@ -76,14 +76,14 @@ afterEach(async () => {
 async function evSahibiMiaIle() {
   await kurAiHub(s, { mod: "pet_owner", hastalar: HASTALAR, ozel: analizYanitlari });
   await hastaSec(s, "Mia");
-  expect(s.metin()).toContain("Akıllı Teşhis Asistanı"); // ARA: hasta kapısı geçildi, ev sahibi ekranı çizildi
+  expect(s.metin()).toContain("Yapay zekâ ile ön değerlendirme"); // ARA: hasta kapısı geçildi, ev sahibi ekranı çizildi
 }
 
 it("KRİTİK D2.69: ev sahibi FGS analizi /ai/log'a seçili hastanın ADI ve KİMLİĞİYLE yazılır", async () => {
   await evSahibiMiaIle();
   aparat.dosyaSiradaki = new File([new Uint8Array([1, 2, 3])], "mia.jpg", { type: "image/jpeg" });
   await s.metneTikla("Galeriden Seç");
-  await s.metneTikla("Teşhis Et");
+  await s.metneTikla("Değerlendir");
   const g = aiLogGovdeleri();
   expect(g).toHaveLength(1); // ARA: gerçek akış kaydı gönderdi
   expect(g[0].module_id).toBe("landmark");
@@ -107,7 +107,7 @@ it("KRİTİK D2.69: ev sahibi HASTALIK analizi /ai/log'a seçili hastanın ADI v
   await evSahibiMiaIle();
   await s.metneTikla("İştah Kaybı");
   await s.metneTikla("Kusma");
-  await s.metneTikla("Teşhisi Başlat");
+  await s.metneTikla("Belirtileri değerlendir");
   const g = aiLogGovdeleri();
   expect(g).toHaveLength(1);
   expect(g[0].module_id).toBe("disease");
@@ -121,7 +121,7 @@ it("KARŞIT D2.69: hekim profilinde (AI Hub) hastalık analizi seçili hastanın
   await s.metneTikla("Hastalık");
   await s.metneTikla("İştah Kaybı");
   await s.metneTikla("Kusma");
-  await s.metneTikla("Teşhisi Başlat");
+  await s.metneTikla("Belirtileri değerlendir");
   const g = aiLogGovdeleri();
   expect(g).toHaveLength(1);
   expect(g[0].patient_name).toBe("Pamuk");

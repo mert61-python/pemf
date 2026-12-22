@@ -3003,6 +3003,41 @@
       "ai.ct.aciklama"
      ],
      "gerekce": "SHP-14 k (istem 136B G5-AI): hekime teknik model adı (YOLO / XGBoost / GhostNet / Grad-CAM) sade açıklamaya döndü — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Tanı Modülleri",
+     "sonra": [
+      "ai.hub.baslik"
+     ],
+     "gerekce": "UX-078 (istem 136B G5-AI, LİSTE karar 8): 'Teşhis / Tanı' → 'Yapay zekâ ile ön değerlendirme', düğme 'Değerlendir' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Teşhis sırasında hata oluştu.",
+     "sonra": [
+      "ai.hata.teshisSirasinda"
+     ],
+     "gerekce": "UX-078 (istem 136B G5-AI, LİSTE karar 8): 'Teşhis / Tanı' → 'Yapay zekâ ile ön değerlendirme', düğme 'Değerlendir' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Akıllı Teşhis Asistanı",
+     "sonra": [
+      "ai.hayvanSahibi.baslik"
+     ],
+     "gerekce": "UX-078 (istem 136B G5-AI, LİSTE karar 8): 'Teşhis / Tanı' → 'Yapay zekâ ile ön değerlendirme', düğme 'Değerlendir' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Teşhis Et",
+     "sonra": [
+      "ai.hayvanSahibi.teshisEt"
+     ],
+     "gerekce": "UX-078 (istem 136B G5-AI, LİSTE karar 8): 'Teşhis / Tanı' → 'Yapay zekâ ile ön değerlendirme', düğme 'Değerlendir' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Teşhisi Başlat",
+     "sonra": [
+      "ai.hastalik.teshisiBaslat"
+     ],
+     "gerekce": "UX-078 (istem 136B G5-AI, LİSTE karar 8): 'Teşhis / Tanı' → 'Yapay zekâ ile ön değerlendirme', düğme 'Değerlendir' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""

@@ -88,7 +88,7 @@ async function analizKaydiAskida() {
   await s.metneTikla("İştah Kaybı");
   await s.metneTikla("Kusma");
   jest.useFakeTimers();
-  await s.metneTikla("Teşhisi Başlat");
+  await s.metneTikla("Belirtileri değerlendir");
   await s.bosalt();
   expect(aiLogGovdeleri()).toHaveLength(1); // ARA: kayıt gönderildi ve ASKIDA
   expect(s.metin()).toContain("Gastroenteritis");

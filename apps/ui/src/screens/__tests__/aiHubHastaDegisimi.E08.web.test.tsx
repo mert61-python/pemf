@@ -7,7 +7,7 @@
  * hastada görünmez ve yeni hastaya gönderilemez.
  * ===========================================================================================================================
  * ÖLÇÜLEN KUSUR (ADAY-DOGRULAMA-D2 İG-6.23, Chrome+CDP, N=2): Mia analizlerinden sonra şeritten Pamuk seçilince ekranda
- * "Teşhis Et", FGS "1 / 10", ses yorumu ve "En olası: …" KALIYOR; Pamuk'a "Teşhis Et" Mia'nın dosyasını (bayt bayt) gönderiyor
+ * "Değerlendir", FGS "1 / 10", ses yorumu ve "En olası: …" KALIYOR; Pamuk'a "Değerlendir" Mia'nın dosyasını (bayt bayt) gönderiyor
  * ve kayıt Pamuk'un kimliğiyle yazılıyordu. Kök: `<PetOwnerAiScreen/>` anahtarsız; önbellek temizliği ebeveynin `useEffect`'inde
  * — çocuğun `useState(moduleCache…)` başlatıcıları temizlikten ÖNCE okuyor ("yalnız key" de yetmez — ölçüldü, 623k).
  * GERÇEK: AuthProvider, UserModeProvider (pet_owner), OperatorProvider (Kural 2), AppNavProvider, PatientGate, AiHubScreen,
@@ -87,13 +87,13 @@ async function miaAnalizleri() {
   await hastaSec(s, "Mia");
   aparat.dosyaSiradaki = MIA_FOTO;
   await s.metneTikla("Galeriden Seç");
-  await s.metneTikla("Teşhis Et");
+  await s.metneTikla("Değerlendir");
   aparat.dosyaSiradaki = MIA_SES;
   await s.metneTikla("Ses Yükle");
   await s.metneTikla("Sesi Analiz Et");
   await s.metneTikla("İştah Kaybı");
   await s.metneTikla("Kusma");
-  await s.metneTikla("Teşhisi Başlat");
+  await s.metneTikla("Belirtileri değerlendir");
   // ARA: üç sonuç da Mia için ekranda, üç kayıt Mia'ya yazıldı
   expect(s.metin()).toContain("Ağrı Skoru (FGS):");
   expect(s.metin()).toContain("Yapay Zeka Yorumu");
@@ -105,7 +105,7 @@ it("KRİTİK E08: Mia → Pamuk: önceki hastanın fotoğrafı, ses dosyası ve 
   await miaAnalizleri();
   await hastaSec(s, "Pamuk");
   expect(s.metin()).toContain("Evcil Hayvanım:Pamuk"); // ARA: seçim gerçekten değişti
-  expect(metinVar("Teşhis Et")).toBe(false); // Mia'nın fotoğrafı yüklü değil → "Teşhis Et" yok
+  expect(metinVar("Değerlendir")).toBe(false); // Mia'nın fotoğrafı yüklü değil → "Değerlendir" yok
   expect(s.metin()).not.toContain("Ağrı Skoru (FGS):");
   expect(s.metin()).not.toContain("Yapay Zeka Yorumu");
   expect(s.metin()).not.toContain("mia.wav");
@@ -121,7 +121,7 @@ it("KRİTİK E08: Pamuk'a 'Sesi Analiz Et' Mia'nın sesini GÖNDEREMEZ; Pamuk'un
   expect(gidenDosyalar("/ai/sound/cat").slice(sesOnce)).toEqual([]);
   aparat.dosyaSiradaki = PAMUK_FOTO;
   await s.metneTikla("Galeriden Seç");
-  await s.metneTikla("Teşhis Et");
+  await s.metneTikla("Değerlendir");
   // Dosyalar İÇERİKLE karşılaştırılır (MIA_FOTO = "MIA", PAMUK_FOTO = "PAM"): yalnız Mia'nın KENDİ analizi + Pamuk'unki.
   expect(await gidenDosyaIcerikleri("/ai/vision/landmark")).toEqual(["MIA", "PAM"]);
   const son = aiLogGovdeleri().slice(-1)[0];
@@ -134,7 +134,7 @@ it("KARŞIT E08: aynı hasta yeniden seçilince (sahip değişmez) Mia'nın sonu
   expect(s.metin()).toContain("Ağrı Skoru (FGS):");
   expect(s.metin()).toContain("Yapay Zeka Yorumu");
   expect(s.metin()).toContain("Gastroenteritis");
-  expect(metinVar("Teşhis Et")).toBe(true);
+  expect(metinVar("Değerlendir")).toBe(true);
 });
 
 it("KRİTİK E08 (hekim AI Hub — diğer modül): Mia'nın hastalık sonucu Pamuk'a geçince görünmez; modül yeniden açılınca da yok", async () => {
@@ -143,12 +143,12 @@ it("KRİTİK E08 (hekim AI Hub — diğer modül): Mia'nın hastalık sonucu Pam
   await s.metneTikla("Hastalık");
   await s.metneTikla("İştah Kaybı");
   await s.metneTikla("Kusma");
-  await s.metneTikla("Teşhisi Başlat");
+  await s.metneTikla("Belirtileri değerlendir");
   expect(s.metin()).toContain("Gastroenteritis"); // ARA: Mia'nın sonucu ekranda
   await hastaSec(s, "Pamuk");
   expect(s.metin()).not.toContain("Gastroenteritis");
   await ciftTikKorumasiniBekle(s);
   await s.metneTikla("Hastalık");
-  expect(s.metin()).toContain("Teşhisi Başlat"); // ARA: modül Pamuk için açıldı
+  expect(s.metin()).toContain("Belirtileri değerlendir"); // ARA: modül Pamuk için açıldı
   expect(s.metin()).not.toContain("Gastroenteritis");
 });

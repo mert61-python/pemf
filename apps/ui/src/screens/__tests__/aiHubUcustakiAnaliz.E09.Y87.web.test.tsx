@@ -102,7 +102,7 @@ it("KRİTİK E09/Y87: ev sahibi FGS uçuştayken hasta değişirse kayıt BAŞLA
   const g = await ucustaHastaDegisir("pet_owner", "/ai/vision/landmark", FGS, async () => {
     aparat.dosyaSiradaki = new File([new Uint8Array([1])], "mia.jpg", { type: "image/jpeg" });
     await s.metneTikla("Galeriden Seç");
-    await s.metneTikla("Teşhis Et");
+    await s.metneTikla("Değerlendir");
   });
   expect(g.map(hastaAlanlari)).toEqual([["u-mia", "Mia"]]);
 });
@@ -121,7 +121,7 @@ it("KRİTİK E09/Y87: hekim HASTALIK analizi uçuştayken hasta değişirse kay�
     await s.metneTikla("Hastalık");
     await s.metneTikla("İştah Kaybı");
     await s.metneTikla("Kusma");
-    await s.metneTikla("Teşhisi Başlat");
+    await s.metneTikla("Belirtileri değerlendir");
   });
   expect(g.map(hastaAlanlari)).toEqual([["u-mia", "Mia"]]);
 });
@@ -154,7 +154,7 @@ it("KARŞIT E09: hasta değişmeden yapılan analiz o anki hastaya yazılır (Pa
   await s.metneTikla("Hastalık");
   await s.metneTikla("İştah Kaybı");
   await s.metneTikla("Kusma");
-  await s.metneTikla("Teşhisi Başlat");
+  await s.metneTikla("Belirtileri değerlendir");
   expect(aiLogGovdeleri().map(hastaAlanlari)).toEqual([["u-pamuk", "Pamuk"]]);
 });
 

@@ -5,7 +5,7 @@
  * KP-2 · src/screens/AiHubScreen.tsx · EV SAHİBİ (pet_owner) ekranı — WEB sözleşmeleri.
  *
  * Sözleşmeler:
- *  1) "Kamerayı Aç" (web): arka kamerayı isteyen seçici açılır (`accept=image/*`, `capture=environment`); seçilen fotoğraf "Teşhis Et"
+ *  1) "Kamerayı Aç" (web): arka kamerayı isteyen seçici açılır (`accept=image/*`, `capture=environment`); seçilen fotoğraf "Değerlendir"
  *     ile `/ai/vision/landmark`'a çok parçalı `file` olarak GİDER.
  *  2) Sunucu reddi → sunucunun Türkçe gerekçesi ekranda; fetch reddi → "istek gönderilemedi" iletisi (ham hata metni yok).
  *  3) Şiddetli ağrı (FGS > 5): "VETERİNER HEKİMİNİZE BAŞVURUN" önerisi + "Veteriner Kliniğini Ara": hesap profilindeki klinik telefonu,

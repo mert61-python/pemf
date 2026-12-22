@@ -580,7 +580,7 @@
       "uyumlu": "Girilen belirtiler en çok \"{{disease}}\" tablosuyla uyumlu (%{{pct}}). Bu bir ön-değerlendirmedir, kesin teşhis değildir — belirtiler sürüyorsa veteriner hekim muayenesi önerilir.",
       "yuzdeNotu": "Yüzde = modelin o hastalığa güveni; hastalığın şiddeti DEĞİL."
     },
-    "teshisiBaslat": "Teşhisi Başlat",
+    "teshisiBaslat": "Belirtileri değerlendir",
     "varsayilanVital": "ℹ️ Bu tahmin, girilmeyen vitaller için sağlıklı kedi ortalamaları (nabız ~140, ateş ~38.5°C, kilo ~4 kg) varsayılarak yapıldı. Gerçek ölçümleri girerseniz sonuç daha isabetli olur."
   },
   "hata": {
@@ -591,12 +591,12 @@
     "goruntuOkunamadi": "Görüntü okunamadı. Lütfen geçerli bir dosya seçin (.png, .jpg veya .tif).",
     "hataIleti": "Hata: {{ileti}}",
     "kayitSuruyor": "Analiz sonucu geçmişe hâlâ yazılıyor olabilir — cihaz zamanında yanıt vermedi. Analizi yeniden çalıştırmayın (kayıt çift olur); birkaç dakika sonra AI Geçmişi'ni yenileyin.",
-    "teshisSirasinda": "Teşhis sırasında hata oluştu."
+    "teshisSirasinda": "Değerlendirme sırasında hata oluştu."
   },
   "hayvanSahibi": {
     "aciklama": "Dostunuzun fotoğrafını çekin, yapay zeka anında ağrı ve stres durumunu analiz etsin. Gerekirse veteriner hekiminize danışın.",
     "agriSkoru": "Ağrı Skoru (FGS):",
-    "baslik": "Akıllı Teşhis Asistanı",
+    "baslik": "Yapay zekâ ile ön değerlendirme",
     "ipucuIsik": "• İyi ışık olsun; gözler, kulaklar ve bıyıklar görünsün",
     "ipucuTekKedi": "• Tek kedi kadraja girsin, bulanık olmasın",
     "ipucuYuz": "• Dostunuzun yüzünü <kalin>tam karşıdan</kalin>, yakın ve net çekin",
@@ -615,12 +615,12 @@
     },
     "sonAnaliz": "🔬 {{ad}} · son analiz",
     "sonucBaslik": "Yapay Zeka Analiz Sonucu",
-    "teshisEt": "Teşhis Et",
+    "teshisEt": "Değerlendir",
     "yeniFotograf": "Yeni Fotoğraf"
   },
   "hub": {
     "acmakIcin": "Açmak için dokunun",
-    "baslik": "Tanı Modülleri",
+    "baslik": "Yapay zekâ ile ön değerlendirme",
     "eklenti": "🔒 Kilitli",
     "eklentiAciklama": "🔒 Kilitli modüller Araştırma eklentisiyle açılır — bu hesapta kurulu değil. Ayrıntı için kilide dokunun.",
     "eklentiGerekli": "Araştırma eklentisi gerekli",

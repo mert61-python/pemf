@@ -580,7 +580,7 @@
       "uyumlu": "The entered signs best match the \"{{disease}}\" picture ({{pct}}%). This is a preliminary assessment, not a definitive diagnosis — if the signs continue, an examination by a veterinarian is recommended.",
       "yuzdeNotu": "Percentage = the model's confidence in that disease; NOT the severity of the disease."
     },
-    "teshisiBaslat": "Start Diagnosis",
+    "teshisiBaslat": "Evaluate signs",
     "varsayilanVital": "ℹ️ This prediction assumed healthy cat averages (heart rate ~140, temperature ~38.5°C, weight ~4 kg) for the vitals that were not entered. If you enter the actual measurements, the result will be more accurate."
   },
   "hata": {
@@ -591,12 +591,12 @@
     "goruntuOkunamadi": "The image could not be read. Please choose a valid file (.png, .jpg or .tif).",
     "hataIleti": "Error: {{ileti}}",
     "kayitSuruyor": "The analysis result may still be being saved to history — the device did not respond in time. Do not run the analysis again (the record would be duplicated); refresh AI History in a few minutes.",
-    "teshisSirasinda": "An error occurred during the diagnosis."
+    "teshisSirasinda": "An error occurred during the assessment."
   },
   "hayvanSahibi": {
     "aciklama": "Take a photo of your furry friend and let the AI instantly analyze their pain and stress level. If needed, consult your veterinarian.",
     "agriSkoru": "Pain Score (FGS):",
-    "baslik": "Smart Diagnosis Assistant",
+    "baslik": "AI pre-assessment",
     "ipucuIsik": "• Use good lighting; eyes, ears and whiskers should be visible",
     "ipucuTekKedi": "• Keep only one cat in the frame and avoid blur",
     "ipucuYuz": "• Photograph your furry friend's face <kalin>straight on</kalin>, close up and in focus ",
@@ -615,12 +615,12 @@
     },
     "sonAnaliz": "🔬 {{ad}} · last analysis",
     "sonucBaslik": "AI Analysis Result",
-    "teshisEt": "Diagnose",
+    "teshisEt": "Evaluate",
     "yeniFotograf": "New Photo"
   },
   "hub": {
     "acmakIcin": "Tap to open",
-    "baslik": "Diagnosis Modules",
+    "baslik": "AI pre-assessment",
     "eklenti": "🔒 Locked",
     "eklentiAciklama": "🔒 Locked modules open with the Research add-on — it is not installed on this account. Tap a lock for details.",
     "eklentiGerekli": "Research add-on required",

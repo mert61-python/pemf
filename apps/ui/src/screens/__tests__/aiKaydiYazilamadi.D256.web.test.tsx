@@ -81,7 +81,7 @@ async function hastalikAnalizi(aiLogYaniti: [number, unknown]) {
   await s.metneTikla("Hastalık");
   await s.metneTikla("İştah Kaybı");
   await s.metneTikla("Kusma");
-  await s.metneTikla("Teşhisi Başlat");
+  await s.metneTikla("Belirtileri değerlendir");
   expect(aiLogGovdeleri()).toHaveLength(1); // ARA: gerçek akış kaydı göndermeyi denedi
 }
 

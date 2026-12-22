@@ -88,7 +88,7 @@ async function ucustaKimlik(degistir: "B" | "kilit" | "yok", operatorlu = true) 
   await s.metneTikla("Hastalık");
   await s.metneTikla("İştah Kaybı");
   await s.metneTikla("Kusma");
-  await s.metneTikla("Teşhisi Başlat");
+  await s.metneTikla("Belirtileri değerlendir");
   const analiz = aparat.kayit.filter((i) => i.yontem === "POST" && i.yol === "/ai/disease");
   expect(analiz).toHaveLength(1); // ARA: analiz uçuşta
   if (degistir === "B") {

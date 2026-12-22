@@ -102,7 +102,7 @@ async function enYap() {
 describe("bölüm 1 — modül ızgarası ve karşılama", () => {
   it("Türkçe: göç öncesiyle aynı başlık / karşılama / modül adı ve açıklaması", () => {
     const u = render(<AiHubScreen />);
-    expect(u.getByText("Tanı Modülleri")).toBeTruthy();
+    expect(u.getByText("Yapay zekâ ile ön değerlendirme")).toBeTruthy();
     expect(u.getByText("👋 Nasıl çalışır?")).toBeTruthy();
     expect(
       u.getByText(
@@ -119,7 +119,7 @@ describe("bölüm 1 — modül ızgarası ve karşılama", () => {
   it("İngilizce: başlık / karşılama / modül adı ve açıklaması / erişim ipucu; açınca 'Tap to close'", async () => {
     await enYap();
     const u = render(<AiHubScreen />);
-    expect(u.getByText("Diagnosis Modules")).toBeTruthy();
+    expect(u.getByText("AI pre-assessment")).toBeTruthy();
     expect(u.getByText("👋 How it works")).toBeTruthy();
     expect(
       u.getByText(
@@ -156,7 +156,7 @@ describe("bölüm 2 — evcil hayvan sahibi ekranı (FGS + ses) ve ortak metinle
   it("Türkçe: göç öncesiyle aynı başlık / ipucu / düğme / ses kartı", () => {
     mockMode = "pet_owner";
     const u = render(<AiHubScreen />);
-    expect(u.getByText("Akıllı Teşhis Asistanı")).toBeTruthy();
+    expect(u.getByText("Yapay zekâ ile ön değerlendirme")).toBeTruthy();
     expect(u.getByText("Dostunuzun fotoğrafını çekin, yapay zeka anında ağrı ve stres durumunu analiz etsin. Gerekirse veteriner hekiminize danışın.")).toBeTruthy();
     expect(u.getByText("📸 Net sonuç için")).toBeTruthy();
     expect(u.getByText("• Dostunuzun yüzünü tam karşıdan, yakın ve net çekin")).toBeTruthy();
@@ -173,7 +173,7 @@ describe("bölüm 2 — evcil hayvan sahibi ekranı (FGS + ses) ve ortak metinle
     mockMode = "pet_owner";
     await enYap();
     const u = render(<AiHubScreen />);
-    expect(u.getByText("Smart Diagnosis Assistant")).toBeTruthy();
+    expect(u.getByText("AI pre-assessment")).toBeTruthy();
     expect(u.getByText("Take a photo of your furry friend and let the AI instantly analyze their pain and stress level. If needed, consult your veterinarian.")).toBeTruthy();
     expect(u.getByText("📸 For a clear result")).toBeTruthy();
     expect(u.getByText("• Photograph your furry friend's face straight on, close up and in focus")).toBeTruthy();
@@ -248,7 +248,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
       u.getByText("En az 2 belirti seçmeniz yeterli. Nabız, ateş ve kilo zorunlu değildir — bilmiyorsanız boş bırakın; girerseniz değerlendirme belirginleşir."),
     ).toBeTruthy();
     for (const s of SEMPTOM_TR) expect(u.getByText(s)).toBeTruthy();
-    expect(u.getByText("Teşhisi Başlat")).toBeTruthy();
+    expect(u.getByText("Belirtileri değerlendir")).toBeTruthy();
   });
 
   it("İngilizce: form / ipucu / semptom listesi / düğme", async () => {
@@ -262,7 +262,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     expect(u.getByLabelText("Temperature (°C)")).toBeTruthy();
     expect(u.getByLabelText("Duration (days)")).toBeTruthy();
     for (const s of SEMPTOM_EN) expect(u.getByText(s)).toBeTruthy();
-    expect(u.getByText("Start Diagnosis")).toBeTruthy();
+    expect(u.getByText("Evaluate signs")).toBeTruthy();
   });
 
   it("doğrulama bildirimleri: en az 2 semptom + aralık dışı yaş — iki dilde", async () => {
@@ -275,24 +275,24 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     };
     const tr = render(<AiHubScreen />);
     fireEvent.press(tr.getByLabelText("Hastalık"));
-    await bas(tr, "Teşhisi Başlat");
+    await bas(tr, "Belirtileri değerlendir");
     expect(mockShowToast).toHaveBeenLastCalledWith("Lütfen en az 2 belirti seçin.", "error");
     fireEvent.press(tr.getByText("Kusma"));
     fireEvent.press(tr.getByText("Öksürük"));
     fireEvent.changeText(tr.getByPlaceholderText("Yaş"), "99");
-    await bas(tr, "Teşhisi Başlat");
+    await bas(tr, "Belirtileri değerlendir");
     expect(mockShowToast).toHaveBeenLastCalledWith("Yaş geçersiz (0–40 aralığında olmalı).", "error");
     tr.unmount();
     mockHastaNo += 1;
     await enYap();
     const en = render(<AiHubScreen />);
     fireEvent.press(en.getByLabelText("Disease"));
-    await bas(en, "Start Diagnosis");
+    await bas(en, "Evaluate signs");
     expect(mockShowToast).toHaveBeenLastCalledWith("Please select at least 2 signs.", "error");
     fireEvent.press(en.getByText("Vomiting"));
     fireEvent.press(en.getByText("Coughing"));
     fireEvent.changeText(en.getByPlaceholderText("Age"), "99");
-    await bas(en, "Start Diagnosis");
+    await bas(en, "Evaluate signs");
     expect(mockShowToast).toHaveBeenLastCalledWith("Age is invalid (must be between 0 and 40).", "error");
   });
 
@@ -312,7 +312,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
 
   it("Türkçe sonuç: başlık / yorum / XAI satırı; AI geçmişine giden kayıt TR", async () => {
     const u = render(<AiHubScreen />);
-    await analizeGit(u, "Hastalık", ["Kusma", "Öksürük"], "Teşhisi Başlat");
+    await analizeGit(u, "Hastalık", ["Kusma", "Öksürük"], "Belirtileri değerlendir");
     // getByText boşlukları tek boşluğa indirger (RNTL normalizer): ham değerdeki çift boşluk burada tek görünür
     expect(u.getByText(/En olası: Panleukopenia · %80$/)).toBeTruthy();
     expect(u.getByText("%80.0")).toBeTruthy(); // olasılık listesi: TR önek biçimi
@@ -327,14 +327,14 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
 
   it("İngilizce sonuç: yorum / XAI satırı İngilizce; AI geçmişine giden kayıt TR ile BAYT BAYT AYNI (veri dilden bağımsız)", async () => {
     const tr = render(<AiHubScreen />);
-    await analizeGit(tr, "Hastalık", ["Kusma", "Öksürük"], "Teşhisi Başlat");
+    await analizeGit(tr, "Hastalık", ["Kusma", "Öksürük"], "Belirtileri değerlendir");
     const trKayit = logCagrisi()[0];
     tr.unmount();
     mockApiPost.mockReset();
     mockHastaNo += 1;
     await enYap();
     const en = render(<AiHubScreen />);
-    await analizeGit(en, "Disease", ["Vomiting", "Coughing"], "Start Diagnosis");
+    await analizeGit(en, "Disease", ["Vomiting", "Coughing"], "Evaluate signs");
     expect(en.getByText(/Most likely: Panleukopenia · 80%$/)).toBeTruthy();
     expect(en.getByText("80.0%")).toBeTruthy(); // EN sonek biçimi
     expect(en.getByText("🔍 Decision drivers: Coughing ↑ · Age ↓")).toBeTruthy();

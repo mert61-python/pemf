@@ -103,7 +103,7 @@ async function fgsKaydet(u: ReturnType<typeof render>) {
     await act(async () => { fireEvent.press(u.getAllByText("Yeni Fotoğraf")[0]); });
   }
   await act(async () => { fireEvent.press(u.getAllByText("Galeriden Seç")[0]); });
-  await act(async () => { fireEvent.press(u.getByText("Teşhis Et")); });
+  await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
   await act(async () => {});
   await act(async () => {});
 }
