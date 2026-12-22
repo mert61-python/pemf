@@ -51,7 +51,35 @@ it("KRİTİK: eşleştirilmemiş + soket kapalı → rozet kırmızı 'EŞLEŞT�
   const u = render(<DashboardScreen />);
   expect(u.queryByText("CANLI")).toBeNull();
   expect(u.queryByText("BAĞLI DEĞİL")).toBeNull(); // UX-101: TR rozet "OFFLINE" → "BAĞLI DEĞİL"
-  expect(renk(u, "EŞLEŞTİRİLMEMİŞ")).toBe(colors.danger);
+  // INC-G1-11: "kırmızı" rozetin KENDİSİ (zemin + kenar); metin okunur kontrastta (aşağıda).
+  type Dugum = { parent?: Dugum | null; props: { style?: unknown } };
+  let n: Dugum | null | undefined = (u.getByText("EŞLEŞTİRİLMEMİŞ") as unknown as Dugum).parent;
+  let rozet: { borderColor?: string; backgroundColor?: string } = {};
+  for (let i = 0; i < 6 && n; i++, n = n.parent) {
+    rozet = (StyleSheet.flatten(n.props.style as never) ?? {}) as typeof rozet;
+    if (rozet.backgroundColor) break;
+  }
+  expect(rozet.borderColor).toBe(colors.danger);
+  expect(rozet.backgroundColor).toBe(colors.dangerSoft);
+});
+
+// INC-G1-11 (erken inceleme G1-PLT-4, DÜŞÜK · SHP-6): kırmızı metin (#EF4444) koyu kırmızı zeminde (#481F28) ≈ 3,7:1 — 11 px kalın küçük metin
+// için WCAG AA 4,5:1'in ALTINDA (güneşte / düşük parlaklıkta "telefon canlı sanılmasın" amacı zayıflıyordu). Öteki dangerSoft bantları açık metin
+// kullanır. Yeni belirteç gerekmedi (tokens.ts D:G5-M'nin) — mevcut `colors.text`.
+const parlaklik = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const kontrast = (a: string, b: string) => {
+  const [x, y] = [parlaklik(a), parlaklik(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+};
+it("KRİTİK INC-G1-11: 'EŞLEŞTİRİLMEMİŞ' metni zemininde ≥ 4,5:1 (WCAG AA küçük metin)", () => {
+  mockCanli = { wsConnected: false, eslesmemis: true };
+  const u = render(<DashboardScreen />);
+  expect(kontrast(String(renk(u, "EŞLEŞTİRİLMEMİŞ")), colors.dangerSoft)).toBeGreaterThanOrEqual(4.5);
+  // Uygulamanın öteki dangerSoft bantlarıyla (StmUyumBandi, EstopMandalBandi) AYNI metin rengi — sarı "BAĞLI DEĞİL" ile karışmaz.
+  expect(renk(u, "EŞLEŞTİRİLMEMİŞ")).toBe(colors.text);
 });
 
 it("KARŞIT: eşleştirilmemiş sinyali var ama soket AÇIK ve geçerli → CANLI (başka cihazın 401'i bu bağlantıyı yalanlamaz)", () => {

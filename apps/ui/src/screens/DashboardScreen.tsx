@@ -270,7 +270,8 @@ const styles = StyleSheet.create({
   wsText: { color: "#22c55e", fontSize: rf(11), fontWeight: "700" },
   wsTextOff: { color: "#f59e0b" },
   wsBadgeEslesmemis: { backgroundColor: colors.dangerSoft, borderColor: colors.danger },
-  wsTextEslesmemis: { color: colors.danger },
+  // INC-G1-11: kırmızı metin dangerSoft zeminde ≈ 3,7:1 (AA altı) → açık metin (öteki dangerSoft bantları gibi); kırmızılık zemin + kenarda.
+  wsTextEslesmemis: { color: colors.text },
 
   heroGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.lg },
   // [S2 adım 5 / ekranA-2] `minWidth` + `flex` birleşimi Yoga'da kartı kaptan TAŞIRIYORDU
