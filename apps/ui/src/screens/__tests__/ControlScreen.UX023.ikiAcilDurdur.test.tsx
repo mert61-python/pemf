@@ -46,6 +46,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { Alert } from "react-native";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 
 const cagrilar: string[] = [];
 let seansAktif = false;
@@ -96,13 +97,23 @@ async function ekran() {
 }
 
 describe("UX-023 karar 10 — seans kartı ekrandayken iki ACİL DURDUR da çizilir", () => {
-  it("KRİTİK: kartın ACİL DURDUR'u + yapışkan 'Tüm bobinleri acil durdur' AYNI ANDA ekranda", async () => {
+  // INC-A-9 (erken inceleme A-G5K-4 test, DÜŞÜK): bu iki kapı yalnız düğme SAYIYOR / ata zincirinde birbirini arıyordu → düğmelerden biri
+  // basılamaz hâle gelse ya da yapışkan düğme kartın İÇİNE / ayrı bir kaba taşınsa (Y330 sticky kartla kaybolur) yine yeşildi. Artık DAVRANIŞ:
+  // ikisi de basılınca ACİL DURDUR gider; yapışkan düğme kartla AYNI kabın doğrudan çocuğu ve kartın SONRASINDA.
+  it.each([
+    ["kartın ACİL DURDUR'u", (u: ReturnType<typeof render>) => u.getByLabelText("Acil durdurma — tüm bobinleri anında durdur")],
+    ["yapışkan 'Tüm bobinleri acil durdur'", (u: ReturnType<typeof render>) => u.getByTestId("kontrol-acil-durdur-tum")],
+  ])("KRİTİK: iki düğme AYNI ANDA ekranda ve %s BASILINCA ACİL DURDUR gider", async (_ad, dugme) => {
     seansAktif = true;
     mockHasta = { id: "h1", name: "Boncuk" };
     const u = await ekran();
     expect(u.queryAllByLabelText("Acil durdurma — tüm bobinleri anında durdur")).toHaveLength(1);
-    const yapiskan = u.queryByTestId("kontrol-acil-durdur-tum");
-    expect(yapiskan).not.toBeNull();
+    expect(u.queryByTestId("kontrol-acil-durdur-tum")).not.toBeNull();
+    cagrilar.length = 0;
+    await act(async () => {
+      fireEvent.press(dugme(u));
+    });
+    expect(cagrilar).toContain("/hardware/emergency_stop");
     u.unmount();
   });
 
@@ -110,16 +121,26 @@ describe("UX-023 karar 10 — seans kartı ekrandayken iki ACİL DURDUR da çizi
     seansAktif = true;
     mockHasta = { id: "h1", name: "Boncuk" };
     const u = await ekran();
-    const yapiskan = u.getByTestId("kontrol-acil-durdur-tum");
-    const kart = u.getByLabelText("Acil durdurma — tüm bobinleri anında durdur");
-    // kart düğmesi yapışkan düğmenin İÇİNDE değil (ayrı düğmeler) ve yapışkan düğme kartın içinde değil
-    let n: { parent: unknown } | null = kart as unknown as { parent: unknown };
-    let icinde = false;
-    while (n) {
-      if (n === (yapiskan as never)) icinde = true;
-      n = n.parent as never;
-    }
-    expect(icinde).toBe(false);
+    type Dugum = { parent: Dugum | null; type: unknown; children: (Dugum | string)[] };
+    const yapiskan = u.getByTestId("kontrol-acil-durdur-tum") as unknown as Dugum;
+    const kart = u.UNSAFE_getByType(SessionProgressCard) as unknown as Dugum;
+    const atalar = (n: Dugum) => {
+      const l: Dugum[] = [];
+      for (let p = n.parent; p; p = p.parent) l.push(p);
+      return l;
+    };
+    // (1) yapışkan düğme kartın alt ağacında DEĞİL
+    expect(atalar(yapiskan)).not.toContain(kart);
+    // (2) en yakın ortak ata ile yapışkan düğme arasında HOST kap YOK (sticky ekran kabına göre çalışır, ayrı bir kutuya sarılmamış)
+    const yAtalar = atalar(yapiskan);
+    const kAtalar = atalar(kart);
+    const ortak = yAtalar.find((p) => kAtalar.includes(p))!;
+    const hostKapSirasi = yAtalar.findIndex((p) => typeof p.type === "string");
+    expect(hostKapSirasi).toBeGreaterThanOrEqual(yAtalar.indexOf(ortak));
+    // (3) ortak ata içinde kart ÖNCE, yapışkan düğme SONRA
+    const sira = (n: Dugum) => ortak.children.findIndex((c) => c === n || (typeof c !== "string" && atalar(n).includes(c)));
+    expect(sira(kart)).toBeGreaterThanOrEqual(0);
+    expect(sira(kart)).toBeLessThan(sira(yapiskan));
     u.unmount();
   });
 });
