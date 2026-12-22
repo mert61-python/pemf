@@ -28,10 +28,12 @@ jest.mock("expo-blur", () => ({ BlurView: () => null }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: () => null }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 let mockDar = true;
+let mockRay = false;
 jest.mock("@/hooks/useResponsive", () => ({
   useResponsive: () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const m = require("@/hooks/__tests__/responsiveMock");
+    if (mockRay) return m.sahteRay({ width: 768, height: 1024 });
     return mockDar ? m.sahteTelefon({ width: 360, contentWidth: 312 }) : m.sahteMasaustu({ width: 1366, height: 768 });
   },
 }));
@@ -72,6 +74,7 @@ const ciz = (title = "Seans Kontrol Merkezi") =>
 beforeEach(() => {
   mockOkunmamis = 0;
   mockDar = true;
+  mockRay = false;
   mockOp = { active: null, multiUser: false, kimlikDbOkunamiyor: false };
 });
 
@@ -116,12 +119,18 @@ describe("SHP-13 a / SHP-14 a / SHP-20 — dar ekranda başlık tam", () => {
     expect(within(satir).queryByTestId("kabuk-baslik-sag")).toBeNull();
   });
 
-  it("KARŞIT: geniş ekranda başlık tek satır, düğmelerle aynı satırda (düzen aynen)", () => {
+  it("KARŞIT: geniş ekranda başlık düğmelerle aynı satırda (düzen aynen); uzun başlık yine kesilmez (en çok iki satır)", () => {
     mockDar = false;
     const u = ciz();
     const satir = u.getByTestId("kabuk-baslik-satir");
-    expect(within(satir).getByText("Seans Kontrol Merkezi").props.numberOfLines).toBe(1);
+    expect(within(satir).getByText("Seans Kontrol Merkezi").props.numberOfLines).toBe(2);
     expect(within(satir).queryByTestId("kabuk-baslik-sag")).not.toBeNull();
+  });
+
+  it("KRİTİK (SESSİZ ölçü 22-12, tablet 768 × 1024 rayda: 'Yapay zekâ ile ön değerlendirme' 397 / 416 px KESİKTİ): iki satıra iner", () => {
+    mockRay = true;
+    const u = ciz("Yapay zekâ ile ön değerlendirme");
+    expect(u.getByText("Yapay zekâ ile ön değerlendirme").props.numberOfLines).toBe(2);
   });
 });
 

@@ -841,7 +841,8 @@ export function ControlScreen() {
             accessibilityLabel={tab.label}
           >
             <Text style={styles.tabIcon}>{tab.icon}</Text>
-            <Text style={[styles.tabLabel, activeTab === tab.key && styles.tabLabelActive]} numberOfLines={1} adjustsFontSizeToFit>
+            {/* SHP-13 (SESSİZ ölçü 22-12): web `adjustsFontSizeToFit` uygulamaz → tek satırda "Hazır ayar (literatür)" 360'ta kesikti. */}
+            <Text style={[styles.tabLabel, activeTab === tab.key && styles.tabLabelActive]} numberOfLines={2} adjustsFontSizeToFit>
               {tab.label}
             </Text>
           </TouchableOpacity>
@@ -1223,7 +1224,7 @@ const styles = StyleSheet.create({
   },
   tabActive: { backgroundColor: "#1e3a5f" },
   tabIcon: { fontSize: rf(18) },
-  tabLabel: { color: colors.textMuted, fontSize: typography.small, fontWeight: "600" },
+  tabLabel: { color: colors.textMuted, fontSize: typography.small, fontWeight: "600", textAlign: "center" },
   tabLabelActive: { color: colors.primary, fontWeight: "700" },
 
   section: { gap: spacing.md },

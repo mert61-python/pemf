@@ -67,6 +67,7 @@ jest.mock("@/components/domain/PatientGate", () => ({
 
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import React from "react";
+import { StyleSheet } from "react-native";
 
 import { ControlScreen } from "@/screens/ControlScreen";
 
@@ -100,6 +101,16 @@ describe("UX-014 — Hazır ayar (literatür): ad + kaynak satırı + kanıt dü
     await act(async () => {});
     expect(screen.queryByText("Hazır ayar (literatür)")).not.toBeNull();
     expect(screen.queryByText("Otomatik")).toBeNull();
+  });
+
+  it("KRİTİK (SESSİZ ölçü 22-12, telefon 360: '…(literatür)' 71 / 116 px KESİKTİ): sekme adları iki satıra iner, ortalı, kesilmez", async () => {
+    render(<ControlScreen />);
+    await act(async () => {});
+    for (const ad of ["Hazır ayar (literatür)", "Manuel"]) {
+      const metin = screen.getByText(ad);
+      expect(metin.props.numberOfLines).toBe(2); // web `adjustsFontSizeToFit` uygulamaz → tek satır = kesik
+      expect((StyleSheet.flatten(metin.props.style) as { textAlign?: string }).textAlign).toBe("center");
+    }
   });
 
   it("KRİTİK: tam eşleşmede kaynak satırı 'bu hedefe özel doz'", async () => {

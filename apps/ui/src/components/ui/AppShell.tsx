@@ -460,7 +460,9 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
         <View style={[styles.header, responsive.isShort && styles.headerShort, dar && styles.headerDar]} testID="kabuk-baslik">
           <View style={styles.headerSatir} testID="kabuk-baslik-satir">
             <View style={styles.headerLeft}>
-              <Text style={styles.title} numberOfLines={dar ? 2 : 1}>{title}</Text>
+              {/* SHP-13 a (SESSİZ ölçü 22-12): başlık hiçbir boyutta kesilmez — tablette (768, ray) "Yapay zekâ ile ön değerlendirme"
+                  397 / 416 px kesikti; en çok iki satır. */}
+              <Text style={styles.title} numberOfLines={2}>{title}</Text>
               {/* [S5] Yatay telefonda (360-430 px) iki satırlık alt başlık dikey alanın ~%15'ini
                   yiyordu; kısa ekranda gizlenir (bilgi başlıkta ve ekranda zaten var). */}
               {!responsive.isShort && !dar && <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text>}
