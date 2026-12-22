@@ -118,6 +118,10 @@ class PhantomPlateCfg:
     hedef_duzlem_cm: float = 0.0
 
     @property
+    def plate_z_mm(self) -> float:
+        return self.plate_z_cm * 10.0
+
+    @property
     def hedef_duzlem_mm(self) -> float:
         """Kesisim duzleminin mm degeri (eksen "Z" ise geriye-uyumlu plate_z)."""
         if (self.hedef_duzlem_eksen or "Z").strip().upper() == "Z":
