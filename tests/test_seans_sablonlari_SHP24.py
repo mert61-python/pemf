@@ -648,3 +648,64 @@ def test_KRITIK_INCE1_yedek_ALINAMAZSA_yazilmaz_503_dosya_aynen_kalir(ortam, mon
     r = c.post(f"{KOK}/{s['kimlik']}/yukle", json={})
     assert r.status_code == 503 and r.json()["detail"] == {"kod": "yazilamadi", "alan": ""}, r.text
     assert (tmp_path / _DOSYA_ADI).read_text(encoding="utf-8") == ham, "yedeksiz yazıldı"
+
+
+# ── INC-E-2 (E:G7a erken incelemesi G7a-2 + test G7a-5): depo hataları `{kod}` gövdeli 503 (genel 500 değil) ─────────────────────────
+
+
+def _patla(*a, **k):
+    raise PermissionError(13, "erişim reddedildi")
+
+
+def test_KRITIK_INCE2_gecici_dosya_OLUSTURULAMAZSA_503_yazilamadi(ortam, monkeypatch):
+    c, tmp_path, m = ortam
+    _kaydet(c, ad="a")
+    once = (tmp_path / _DOSYA_ADI).read_bytes()
+    monkeypatch.setattr(m.tempfile, "mkstemp", _patla)
+    r = c.post(KOK, json={"ad": "b", "ayar": _ayar()})
+    assert r.status_code == 503 and r.json()["detail"] == {"kod": "yazilamadi", "alan": ""}, r.text
+    assert (tmp_path / _DOSYA_ADI).read_bytes() == once
+
+
+def test_KRITIK_INCE2_gecici_dosya_SILINEMEZSE_de_503_yazilamadi(ortam, monkeypatch, caplog):
+    c, tmp_path, m = ortam
+    _kaydet(c, ad="a")
+    monkeypatch.setattr(m.os, "replace", _patla)
+    monkeypatch.setattr(m.os, "unlink", _patla)
+    with caplog.at_level("WARNING", logger="SeansSablonu"):
+        r = c.post(KOK, json={"ad": "b", "ayar": _ayar()})
+    assert r.status_code == 503 and r.json()["detail"] == {"kod": "yazilamadi", "alan": ""}, r.text
+    assert any("geçici dosya silinemedi" in x.getMessage() for x in caplog.records)
+
+
+@pytest.mark.parametrize("islem", ["read_bytes", "exists"])
+@pytest.mark.parametrize("istek", ["liste", "kaydet", "yukle"])
+def test_KRITIK_INCE2_dosya_OKUNAMAZSA_503_okunamadi_ve_dosya_AYRILMAZ(ortam, monkeypatch, islem, istek):
+    c, tmp_path, m = ortam
+    s = _kaydet(c, ad="a")
+    once = (tmp_path / _DOSYA_ADI).read_bytes()
+    gercek = getattr(Path, islem)
+
+    def _kilitli(self, *a, **k):
+        if self.name == _DOSYA_ADI:
+            raise PermissionError(13, "paylaşım ihlali")
+        return gercek(self, *a, **k)
+
+    monkeypatch.setattr(Path, islem, _kilitli)
+    r = {
+        "liste": lambda: c.get(KOK),
+        "kaydet": lambda: c.post(KOK, json={"ad": "b", "ayar": _ayar()}),
+        "yukle": lambda: c.post(f"{KOK}/{s['kimlik']}/yukle", json={}),
+    }[istek]()
+    monkeypatch.setattr(Path, islem, gercek)
+    assert r.status_code == 503 and r.json()["detail"] == {"kod": "okunamadi", "alan": ""}, r.text
+    assert (tmp_path / _DOSYA_ADI).read_bytes() == once
+    assert not list(tmp_path.glob("seans_sablonlari.bozuk-*.json")), "kilitli dosya BOZUK sayılıp ayrıldı"
+
+
+def test_KARSIT_INCE2_UTF8_olmayan_dosya_yine_BOZUK_sayilir_ayrilir(ortam):
+    c, tmp_path, _ = ortam
+    (tmp_path / _DOSYA_ADI).write_bytes(b'{"surum": 1, "sablonlar": ["\xff"]}')
+    r = c.get(KOK)
+    assert r.status_code == 200 and r.json()["sablonlar"] == []
+    assert len(list(tmp_path.glob("seans_sablonlari.bozuk-*.json"))) == 1

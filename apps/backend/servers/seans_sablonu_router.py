@@ -16,7 +16,8 @@ Kullanıcı Kontrol'deki ayarını KENDİ verdiği adla kaydeder, sonra tek doku
     kayıt (elle düzenleme / ileri sürüm) ya da ileri `surum` varsa ilk YAZIMDAN önce dosyanın kopyası `seans_sablonlari.yedek-<zaman>.json`
     olarak alınır (INC-E-1: yeniden yazım o kayıtları düşürür); kopya alınamazsa yazılmaz (503).
   - Kimlik muafiyeti YOK (LAN'dan eşleştirme anahtarı ister). Gövdesiz `/yukle` yalnız `application/json` (D5 basit-POST envanteri).
-Hata gövdesi `{"kod", "alan"}` — arayüz kendi kataloğunda iki dilde eylem söyler (sunucuda kullanıcı metni YOK).
+Hata gövdesi `{"kod", "alan"}` — arayüz kendi kataloğunda iki dilde eylem söyler (sunucuda kullanıcı metni YOK). Depo hataları:
+`yazilamadi` (503) · `okunamadi` (503 — dosya kilitli / erişim yok; bozuk sayılmaz).
 """
 
 from __future__ import annotations
@@ -171,10 +172,16 @@ def _suz(kayit: dict) -> dict:
 def _oku() -> list[Sablon]:
     """Kilit ALTINDA çağrılır."""
     yol = _dosya()
-    if not yol.exists():
-        return []
+    # INC-E-2: erişim / paylaşım hatası (AV, yedekleme aracı kilidi) dosya BOZUK DEĞİL — ayrılmaz; `{kod}` gövdeli 503 (eskiden genel 500).
     try:
-        veri = json.loads(yol.read_text(encoding="utf-8"))
+        if not yol.exists():
+            return []
+        ham = yol.read_bytes()
+    except OSError:
+        logger.warning("seans şablonları dosyası okunamadı (erişim hatası) — dosyaya dokunulmadı")
+        raise _hata(503, "okunamadi") from None
+    try:
+        veri = json.loads(ham.decode("utf-8"))
         kayitlar = veri["sablonlar"]
         if not isinstance(kayitlar, list):
             raise TypeError
@@ -225,13 +232,20 @@ def _yaz(sablonlar: list[Sablon]) -> None:
     yol = _dosya()
     _yedekle_gerekirse(yol)
     govde = {"surum": SURUM, "sablonlar": [s.model_dump() for s in sablonlar]}
-    fd, gecici = tempfile.mkstemp(dir=str(yol.parent), suffix=".tmp")
+    # INC-E-2: geçici dosya oluşturma ve temizleme de "yazılamadı" sözleşmesinde (eskiden genel 500).
+    try:
+        fd, gecici = tempfile.mkstemp(dir=str(yol.parent), suffix=".tmp")
+    except OSError:
+        raise _hata(503, "yazilamadi") from None
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(govde, f, ensure_ascii=False, indent=2)
         os.replace(gecici, yol)
     except OSError:
-        os.unlink(gecici)
+        try:
+            os.unlink(gecici)
+        except OSError:
+            logger.warning("seans şablonları: geçici dosya silinemedi: %s", os.path.basename(gecici))
         raise _hata(503, "yazilamadi") from None
 
 
