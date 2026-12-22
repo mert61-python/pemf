@@ -1069,6 +1069,10 @@
     "saglikliKontrol": "Healthy control wells",
     "sayiGirin": "{{etiket}}: enter a number (e.g. {{vars}}).",
     "sonuc": {
+      "baslikDogrulanmamis_one": "{{count}} well · {{nc}} possible cancer, {{n_healthy}} healthy (no control well — unverified)",
+      "baslikDogrulanmamis_other": "{{count}} wells · {{nc}} possible cancer, {{n_healthy}} healthy (no control well — unverified)",
+      "baslikKanserYokDogrulanmamis_one": "{{count}} well · no cancer finding (no control well — unverified)",
+      "baslikKanserYokDogrulanmamis_other": "{{count}} wells · no cancer finding (no control well — unverified)",
       "baslik_one": "{{count}} well · {{nc}} cancer, {{n_healthy}} healthy",
       "baslik_other": "{{count}} wells · {{nc}} cancer, {{n_healthy}} healthy",
       "kanserSiniflandi_one": "Cancer was classified in {{count}} well. A 3D position is listed below for each well.",

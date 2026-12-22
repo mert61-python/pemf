@@ -3281,8 +3281,13 @@ function PetriModule({ patientName }: { patientName: string }) {
             <>
               {(() => {
                 const nc = result.n_cancer || 0;
-                return <ResultInterpretation tone={nc > 0 ? "alert" : "positive"} emoji="🧫"
-                  title={t("ai.petri.sonuc.baslik", { count: result.n_wells, nc, n_healthy: result.n_healthy })}
+                // UX-044: kanser eşikleri kontrol kuyucuğuyla doğrulanmadıysa (sunucu VARSAYIM `kanser_esikleri`) başlık KESİN konuşmaz.
+                const varsayimlar = (result.pemf_kapisi as { varsayimlar?: { kod?: string }[] } | undefined)?.varsayimlar;
+                const dogrulanmamis = Array.isArray(varsayimlar) && varsayimlar.some((v) => v?.kod === "kanser_esikleri");
+                const sayilar = { count: result.n_wells, nc, n_healthy: result.n_healthy };
+                return <ResultInterpretation tone={nc > 0 ? "alert" : dogrulanmamis ? "info" : "positive"} emoji="🧫"
+                  title={!dogrulanmamis ? t("ai.petri.sonuc.baslik", sayilar)
+                    : nc > 0 ? t("ai.petri.sonuc.baslikDogrulanmamis", sayilar) : t("ai.petri.sonuc.baslikKanserYokDogrulanmamis", sayilar)}
                   text={method === "pixel" ? pikselKipiNotu(t("ai.petri.olcekGirdisi")) : nc > 0
                     ? t("ai.petri.sonuc.kanserSiniflandi", { count: nc })
                     : t("ai.petri.sonuc.kanserYok")}

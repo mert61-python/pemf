@@ -1069,6 +1069,10 @@
     "saglikliKontrol": "Sağlıklı kontrol kuyucukları",
     "sayiGirin": "{{etiket}}: sayı girin (ör. {{vars}}).",
     "sonuc": {
+      "baslikDogrulanmamis_one": "{{count}} kuyu · {{nc}} olası kanser, {{n_healthy}} sağlıklı (kontrol kuyucuğu olmadan — doğrulanmamış)",
+      "baslikDogrulanmamis_other": "{{count}} kuyu · {{nc}} olası kanser, {{n_healthy}} sağlıklı (kontrol kuyucuğu olmadan — doğrulanmamış)",
+      "baslikKanserYokDogrulanmamis_one": "{{count}} kuyu · kanser bulgusu yok (kontrol kuyucuğu olmadan — doğrulanmamış)",
+      "baslikKanserYokDogrulanmamis_other": "{{count}} kuyu · kanser bulgusu yok (kontrol kuyucuğu olmadan — doğrulanmamış)",
       "baslik_one": "{{count}} kuyu · {{nc}} kanser, {{n_healthy}} sağlıklı",
       "baslik_other": "{{count}} kuyu · {{nc}} kanser, {{n_healthy}} sağlıklı",
       "kanserSiniflandi_one": "{{count}} kuyuda kanser sınıflandırıldı. Her kuyu için 3B konum aşağıda listelenir.",
