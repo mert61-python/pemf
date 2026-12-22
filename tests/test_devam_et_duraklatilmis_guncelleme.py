@@ -76,7 +76,8 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
             # periyodik tur EZMESİN diye). Harness gerçek modül kapsamını taklit ettiği
             # için burada da tanımlanmalı — aksi hâlde ReferenceError.
             'let guncellemeTimer = null, sonBildirim = "";'
-            ' let prefetchDuraklatildi = false, prefetchIptalEdildi = false;',
+            ' let prefetchDuraklatildi = false, prefetchIptalEdildi = false;'
+            " let prefetchOturumIptal = false;",  # INC-C-8: oturumluk iptal kararı
             "let sonOnaySorusu = 0, onayAkisiSuruyor = false;",
             karar,
             # S-242.5 (istem 120 R1): periyodik tur manifesti `manifestiAta` ile atar → depolama satırı yeniden hesaplanır (GERÇEK)

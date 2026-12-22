@@ -181,7 +181,9 @@ def test_KRITIK_periyodik_tur_KULLANICI_kararini_EZMIYOR():
     g = k.group(1)
     i = g.find('if (oz.karar === "zorunlu" || oz.karar === "onayli")')
     assert i >= 0 and re.search(
-        r"if \(prefetchDuraklatildi \|\| prefetchIptalEdildi\) return\b", g[i : g.find("guncellemeyiUygula(", i)]
+        # INC-C-8: oturumluk iptal kararı (`prefetchOturumIptal`, iptal sonucunda silinmez) da aynı kapıda
+        r"if \(prefetchDuraklatildi \|\| prefetchIptalEdildi \|\| prefetchOturumIptal\) return\b",
+        g[i : g.find("guncellemeyiUygula(", i)],
     ), "periyodik tur duraklatılmış/iptal edilmiş indirmeyi yeniden başlatabiliyor"
 
 

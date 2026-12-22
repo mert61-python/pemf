@@ -54,7 +54,8 @@ def test_KRITIK_indirme_iptali_KENDI_modaliyla_ve_GUVENLI_dugmelerle_sorulur_D6_
     b = _betik()
     i = b.find("btnIptal.onclick")
     assert i != -1, "İptal düğmesinin işleyicisi bulunamadı"
-    govde = b[i : i + 900]
+    # İşleyicinin TAMAMI (sabit 900 karakter değil — INC-C-8 geri çağrıya satır ekleyince seçenekler pencereden taşıyordu)
+    govde = b[i : b.index("\n        };", i) + len("\n        };")]
     assert re.search(r"askConfirm\(\s*t\(\)\.bgCancelTitle\s*,\s*t\(\)\.bgCancelConfirm\s*,", govde), (
         f"indirme iptali kendi onay modalıyla (askConfirm, başlık + kayıp metni) sorulmuyor:\n{govde[:400]}"
     )

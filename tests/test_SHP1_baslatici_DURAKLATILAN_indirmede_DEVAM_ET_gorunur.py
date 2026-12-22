@@ -68,6 +68,7 @@ def _parcalar() -> list[str]:
     ]
     p = [d.satir(h, s) for s in satirlar]
     p.append(d.varsa_satir(h, "let prefetchSonIlerleme = null;"))
+    p.append(d.varsa_satir(h, "let prefetchOturumIptal = false;"))  # INC-C-8
     p.append(d.atama(h, "const fmtEta = (sec) => {"))
     p += [d.fonksiyon(h, imza) for imza in _ISLEVLER]
     p += [d.varsa_islev(h, imza) for imza in _YENI]
@@ -141,19 +142,18 @@ def test_KRITIK_SHP1_DEVAM_ET_kaldigi_yerden_surer_ve_biter(tmp_path):
     out = _kos(
         """
   const ilerle = await indirVeDuraklat();
-  OUT.once = KAYIT.cagri.filter((c) => c === "prefetch_runtime_update").length;
+  // INC-C-8: indirmeyi başlatan açık onay (katmanlariIndir) da bayrağı sıfırlar → yalnız Devam et'ten SONRAKİ çağrılar sayılır
+  const onceki = KAYIT.cagri.length;
   CEVAP.prefetch_runtime_update = "ertele"; ilerle(ILERLEME(0.43));
   await $("bg-pause").onclick(); await bekle(); await aralikTik(); OUT.surdu = kart();
-  OUT.cagri = KAYIT.cagri.slice();
+  OUT.cagri = KAYIT.cagri.slice(onceki);
   coz("prefetch_runtime_update", { status: "prefetched" }); await bekle(); OUT.bitti = kart();
 """,
         tmp_path,
     )
     x = _katalog("tr")
     s = out["surdu"]
-    assert (
-        out["cagri"].count("resume_install") == 1 and out["cagri"].count("prefetch_runtime_update") == out["once"] + 1
-    ), out
+    assert out["cagri"].count("resume_install") == 1 and out["cagri"].count("prefetch_runtime_update") == 1, out
     assert s["metin"] == x["rtBg"] and s["devam"]["etiket"] == x["bgPause"] and s["yuzde"] == "%43", (
         f"Devam et'ten sonra not hâlâ 'duraklatıldı' ya da çubuk ilerlemiyor: {s}"
     )
@@ -384,3 +384,81 @@ def test_INC_C6_kaynak_SOZLESMESI_kart_yeniden_cizimi_EKRAN_ve_BUSY_kapili():
     assert "!busy" in kapi and 'curScreen() === "s-ready"' in kapi, kapi
     assert "duraklatilmisKartCizilebilir()" in d.fonksiyon(h, "async function syncRunningState()")
     assert "duraklatilmisKartCizilebilir()" in d.fonksiyon(h, "function agNotunuKaldir()")
+
+
+# Rust `state.control` modeli (kabuk.rs: pause_install → PAUSE, cancel_install → CANCEL, resume_install → RUN; ön-indirme bayrağı
+# SIFIRLAMAZ ve ilk yığında okur — main.rs prefetch_runtime_update_ile).
+_CTL = r"""
+let CTL = "run";
+CEVAP.pause_install = () => { CTL = "pause"; return null; };
+CEVAP.cancel_install = () => { CTL = "cancel"; return null; };
+CEVAP.resume_install = () => { CTL = "run"; return null; };
+const ONINDIR = () => ({ status: CTL === "cancel" ? "cancelled" : CTL === "pause" ? "paused" : "prefetched" });
+"""
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C8_iptalden_SONRA_onayli_indirme_kendiliginden_IPTAL_olmaz(tmp_path, dil):
+    """INC-C-8 (R243 erken inceleme C-G3-4, DÜŞÜK): duraklatılmış indirmenin İptal'i `cancel_install` ile Rust denetim bayrağını CANCEL'a
+    çekiyordu; okuyacak görev olmadığı için bayrak KALIYORDU ve bir sonraki onaylı "Güncelle" (katmanlariIndir) ilk yığında kullanıcı
+    basmadan "İndirme iptal edildi"ye düşüyordu (yalnız Duraklat bayrağı sıfırlanıyordu). Açık onay YENİ karardır: önceki Duraklat
+    da İptal de bu indirmeyi durdurmaz. Ön planda akış sürerken (busy) bayrağa DOKUNULMAZ (onun Duraklat'ını ezmesin)."""
+    out = _kos(
+        _CTL
+        + """
+  await indirVeDuraklat();
+  $("bg-cancel").onclick(); await bekle(); await KAYIT.onay[0].cb(); await bekle(); OUT.iptal = kart(); OUT.ctlIptal = CTL;
+  // ertesi gün onay kartında "Güncelle" → katmanlariIndir
+  CEVAP.prefetch_runtime_update = () => ONINDIR(); CEVAP.get_prefetch_progress = null;
+  OUT.sonuc = await katmanlariIndir(); await bekle(); OUT.sonra = kart();
+  // ön planda kurulum sürerken (busy) kurulumun Duraklat'ı ezilmez
+  CTL = "pause"; busy = true; KAYIT.cagri = []; await katmanlariIndir(); await bekle(); OUT.busyCagri = KAYIT.cagri.slice(); OUT.busyCtl = CTL;
+""",
+        tmp_path,
+        dil,
+    )
+    x = _katalog(dil)
+    assert out["iptal"]["metin"] == x["rtBgCancelled"] and out["ctlIptal"] == "cancel", out
+    assert out["sonuc"] == "prefetched", (
+        f"INC-C-8: iptalden sonraki ONAYLI indirme kullanıcı basmadan '{out['sonuc']}' oldu (Rust bayrağı CANCEL'da kaldı): {out['sonra']}"
+    )
+    assert out["sonra"]["metin"] == x["rtBgDone"], out["sonra"]
+    assert "resume_install" not in out["busyCagri"] and out["busyCtl"] == "pause", (
+        f"ön planda akış sürerken denetim bayrağı ezildi: {out['busyCagri']} {out['busyCtl']}"
+    )
+
+
+@_node_gerek
+def test_KRITIK_INC_C8_IPTAL_karari_OTURUMLUK_tur_indirmeyi_kendiliginden_yeniden_BASLATMAZ(tmp_path):
+    """INC-C-8 karşıt kolu: iptal bildirimi "bir sonraki açılışta yeniden sorulacak" der ve `guncellemeyiDegerlendir` "karar oturumluktur"
+    der — ama iptal sonucu `bgTemizle` oturumluk iptal kararını (`prefetchIptalEdildi`) siliyordu: 6 saatlik / ağ dönüşü turu onaylı /
+    zorunlu indirmeyi kendiliğinden yeniden başlatıyordu (eskiden Rust bayrağı CANCEL'da kaldığı için anında "iptal edildi"ye düşüyordu;
+    bayrak sıfırlanınca 1,4 GB sessizce inerdi). Artık tur bu oturumda başlatmaz; kullanıcının onay kartındaki "Güncelle"si yeni karardır."""
+    ek = [
+        d.fonksiyon(d.ham(), "async function guncellemeyiDegerlendir(info)"),
+        "function guncellemeyiUygula(oz, kip) { (globalThis.UYGULA ||= []).push(kip); }",
+        "let onayAkisiSuruyor = false, sonOnaySorusu = 0;",
+    ]
+    out = d.kos(
+        _KART
+        + _CTL
+        + """
+  await indirVeDuraklat();
+  $("bg-cancel").onclick(); await bekle(); await KAYIT.onay[0].cb(); await bekle();
+  CEVAP.guncelleme_ozeti = { karar: "onayli" };
+  await guncellemeyiDegerlendir(null); OUT.tur = (globalThis.UYGULA || []).slice();
+  // açık onay (kart "Güncelle" → katmanlariIndir) yeni karardır → sonraki tur yeniden uygulayabilir
+  CEVAP.prefetch_runtime_update = () => ONINDIR(); CEVAP.get_prefetch_progress = null;
+  OUT.onay = await katmanlariIndir(); await bekle();
+  globalThis.UYGULA = []; await guncellemeyiDegerlendir(null); OUT.onaydanSonraTur = globalThis.UYGULA.slice();
+""",
+        _parcalar() + ek,
+        tmp_path,
+        dil="tr",
+        ad="inc8",
+    )
+    assert out["tur"] == [], (
+        f"INC-C-8: kullanıcı iptal ettiği hâlde tur indirmeyi bu oturumda yeniden başlattı: {out['tur']}"
+    )
+    assert out["onay"] == "prefetched" and out["onaydanSonraTur"] == ["onayli"], out

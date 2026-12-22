@@ -1000,6 +1000,9 @@
       // ⚠️ `prefetchDuraklatildi` OTURUM boyunca korunur: periyodik tur (6 saat) duraklatılmış
       // bir indirmeyi kendiliğinden yeniden başlatmamalı — kullanıcı "dur" dediyse durur.
       let prefetchDuraklatildi = false, prefetchIptalEdildi = false;
+      // INC-C-8 (R243 erken inceleme C-G3-4): kullanıcı bu oturumda indirmeyi İPTAL ETTİ — `prefetchIptalEdildi` iptal sonucunda
+      // (`bgTemizle`) silindiği için oturumluk karar kayboluyordu; bu bayrak YALNIZ açık onayla ("Güncelle" → `katmanlariIndir`) düşer.
+      let prefetchOturumIptal = false;
       // SHP-1: son ilerleme — duraklatılan kart başka bir yol kutuyu temizledikten sonra da çubuk SON yüzdede yeniden çizilir.
       let prefetchSonIlerleme = null;
 
@@ -1140,7 +1143,7 @@
           // odak GÜVENLİ varsayılanda ("İndirmeye devam et"; Enter yanlışlıkla silmez). METIN-KILAVUZU §6.
           askConfirm(t().bgCancelTitle, t().bgCancelConfirm, async () => {
             const duraklatilmisti = prefetchDuraklatildi;
-            prefetchIptalEdildi = true; prefetchDuraklatildi = false;
+            prefetchIptalEdildi = true; prefetchDuraklatildi = false; prefetchOturumIptal = true;
             try { await invoke("cancel_install"); } catch (_) {}
             if (duraklatilmisti) prefetchSonucIsle({ status: "cancelled" }); else bgButonlariYaz();
           }, { danger: true, yesLabel: t().bgCancelYes, noLabel: t().bgCancelNo });
@@ -1256,7 +1259,7 @@
         if (oz.karar === "zorunlu" || oz.karar === "onayli") {
           // Kullanıcı bu oturumda indirmeyi DURAKLATTI / İPTAL ETTİ → tur onu kendiliğinden yeniden BAŞLATMAZ (saha bildirimi
           // 2026-08-28: "Duraklat" birkaç saat sonra sessizce geri alınmasın). Karar oturumluktur; sonraki açılışta yeniden iner.
-          if (prefetchDuraklatildi || prefetchIptalEdildi) return "";
+          if (prefetchDuraklatildi || prefetchIptalEdildi || prefetchOturumIptal) return "";
           guncellemeyiUygula(oz, oz.karar);
           return "";
         }
@@ -1315,8 +1318,12 @@
       /// Katman / profil paketlerini önbelleğe indir (Duraklat / İptal kartı AÇIK; kuruluma dokunmaz, seansı etkilemez).
       /// Sonuç: "prefetched" | "paused" | "cancelled" | "failed" | "skipped".
       async function katmanlariIndir() {
-        // Açık onay yeni bir karardır: önceki "Duraklat" bayrağı (Rust `state.control`) bu indirmeyi ilk yığında durdurmasın.
-        if (prefetchDuraklatildi) { prefetchDuraklatildi = false; try { await invoke("resume_install"); } catch (_) {} }
+        // Açık onay yeni bir karardır: önceki "Duraklat" YA DA "İptal" (Rust `state.control`; INC-C-8 — duraklatılmış indirmenin İptal'i
+        // CANCEL'ı okuyacak görev olmadan bırakıyordu → sonraki "Güncelle" kullanıcı basmadan "iptal edildi"ye düşüyordu) bu indirmeyi ilk
+        // yığında durdurmasın. Ön planda akış sürerken (busy) bayrağa DOKUNULMAZ — onun Duraklat'ını ezmesin (ön-indirme o an kilitte atlanır).
+        const bayragiSifirla = prefetchDuraklatildi || !busy;
+        prefetchDuraklatildi = false; prefetchOturumIptal = false;
+        if (bayragiSifirla) { try { await invoke("resume_install"); } catch (_) {} }
         prefetchIptalEdildi = false;
         sonBildirim = "indiriyor";
         notice(t().rtBg);
