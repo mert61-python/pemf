@@ -82,7 +82,7 @@ async function evSahibiMiaIle() {
 it("KRİTİK D2.69: ev sahibi FGS analizi /ai/log'a seçili hastanın ADI ve KİMLİĞİYLE yazılır", async () => {
   await evSahibiMiaIle();
   aparat.dosyaSiradaki = new File([new Uint8Array([1, 2, 3])], "mia.jpg", { type: "image/jpeg" });
-  await s.metneTikla("Galeriden Seç");
+  await s.metneTikla("Dosya seç");
   await s.metneTikla("Değerlendir");
   const g = aiLogGovdeleri();
   expect(g).toHaveLength(1); // ARA: gerçek akış kaydı gönderdi
@@ -95,7 +95,7 @@ it("KRİTİK D2.69: ev sahibi SES analizi /ai/log'a seçili hastanın ADI ve Kİ
   await evSahibiMiaIle();
   aparat.dosyaSiradaki = new File([new Uint8Array([9, 9])], "mia.wav", { type: "audio/wav" });
   await s.metneTikla("Ses Yükle");
-  await s.metneTikla("Sesi Analiz Et");
+  await s.metneTikla("Sesi değerlendir");
   const g = aiLogGovdeleri();
   expect(g).toHaveLength(1);
   expect(g[0].module_id).toBe("cat_sound");

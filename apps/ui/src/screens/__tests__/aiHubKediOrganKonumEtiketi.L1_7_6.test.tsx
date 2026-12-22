@@ -101,7 +101,7 @@ afterEach(async () => {
 });
 
 it("KRİTİK TR: ArUco'suz (gövde-göreli) konum 'kalibrasyonsuz' der; kabin konumu kalibre / doğrulanmadı ayrımı; koordinat yoksa 0 UYDURULMAZ", async () => {
-  const u = await analiz(/Kedi Organ/i, "Galeriden Seç", "Organ Analizini Başlat", /6 organ bulundu/);
+  const u = await analiz(/Kedi Organ/i, "Galeriden Seç", "Değerlendir", /6 organ bulundu/);
   expect(u.getByText("Kalp (1.0, 2.2, -3.0) cm · kabin konumu (ArUco ile kalibre)")).toBeTruthy();
   expect(u.getByText("Dalak (4.0, 5.0, 6.0) cm · kabin konumu — kalibrasyon doğrulanmadı")).toBeTruthy();
   expect(u.getByText("Böbrek (-2.0, 2.5, 3.0) cm · kedinin gövdesine göre — kalibrasyonsuz (kabin konumu değil)")).toBeTruthy();
@@ -119,7 +119,7 @@ it("KRİTİK EN: aynı dört durum İngilizce (çeviri anlamı birebir: uncalibr
   await act(async () => {
     await dilSec("en", depo);
   });
-  const u = await analiz(/Feline Organ/i, "Choose from Gallery", "Start Organ Analysis", /6 organs found/);
+  const u = await analiz(/Feline Organ/i, "Choose from Gallery", "Evaluate", /6 organs found/);
   expect(u.getByText("Heart (1.0, 2.2, -3.0) cm · cabin position (calibrated with ArUco)")).toBeTruthy();
   expect(u.getByText("Spleen (4.0, 5.0, 6.0) cm · cabin position — calibration not verified")).toBeTruthy();
   expect(u.getByText("Kidney (-2.0, 2.5, 3.0) cm · relative to the cat's body — uncalibrated (not a cabin position)")).toBeTruthy();
@@ -140,7 +140,7 @@ it("SINIR TR (tur 2): alan YOK → 'doğrulanmadı'; boş kabin dizisi → gövd
     { name: "mide", reliability: 0.2, calibrated: false },
   ];
   try {
-    const u = await analiz(/Kedi Organ/i, "Galeriden Seç", "Organ Analizini Başlat", /4 organ bulundu/);
+    const u = await analiz(/Kedi Organ/i, "Galeriden Seç", "Değerlendir", /4 organ bulundu/);
     expect(u.getByText("Kalp (1.0, 2.2, -3.0) cm · kabin konumu — kalibrasyon doğrulanmadı")).toBeTruthy();
     expect(u.getByText("Dalak (-2.0, 2.5, 3.0) cm · kedinin gövdesine göre — kalibrasyonsuz (kabin konumu değil)")).toBeTruthy();
     expect(u.getByText("Böbrek (4.0, 5.0, 6.0) cm · kedinin gövdesine göre — kalibrasyonsuz (kabin konumu değil)")).toBeTruthy();

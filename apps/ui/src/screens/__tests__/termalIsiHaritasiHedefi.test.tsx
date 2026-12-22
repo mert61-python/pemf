@@ -75,7 +75,7 @@ async function termalAnalizi(govde: any) {
   await act(async () => { fireEvent.press(adaylar[adaylar.length - 1]); });
   fireEvent.press(u.getByText(/Isı haritası üret \(modelin baktığı bölgeler/));
   fetchYaniti(govde);
-  await act(async () => { fireEvent.press(u.getByText("AI Analizini Başlat")); });
+  await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
   return u;
 }
 

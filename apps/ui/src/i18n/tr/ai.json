@@ -56,7 +56,7 @@
       "su": "Şeker (0-5)",
       "wc": "Beyaz küre (/µL)"
     },
-    "analiziBaslat": "CKD Analizini Başlat",
+    "analiziBaslat": "Değerlendir",
     "baslik": "Böbrek Hastalığı Analizi (CKD)",
     "bulgular": "Bulgular",
     "laboratuvar": "Laboratuvar / Vital",
@@ -84,7 +84,7 @@
   },
   "ct": {
     "aciklama": "Böbrek CT görüntüsünde taş, kist ve böbrek dokusu tespiti.",
-    "analiziBaslat": "CT Analizini Başlat",
+    "analiziBaslat": "Değerlendir",
     "baslik": "Böbrek CT Analizi",
     "bulgu": "⚠ {{parcalar}} bulgusu",
     "bulguDegerlendirilemedi": "Böbrek dokusu bulunamadığı için taş ve kist değerlendirilemedi — görüntünün böbrek CT kesiti olduğunu kontrol edin.",
@@ -361,7 +361,7 @@
   },
   "fantom": {
     "aciklama": "Sentetik böbrek fantomundan mavi tümör odaklarını tespit eder; 3B konum üretir.",
-    "analiziBaslat": "Fantom Analizini Başlat",
+    "analiziBaslat": "Değerlendir",
     "baslik": "Fantom Tümör Analizi",
     "boy": "Fantom boyu (cm)",
     "boyYerTutucu": "halka/işaret yoksa · ör. 10",
@@ -389,7 +389,7 @@
       "baslik": "Ağrı belirtisi yok (FGS 0/10)",
       "metin": "Yüz hatlarında ağrı ya da stres bulgusu görülmüyor; kedi rahat görünüyor."
     },
-    "analiziBaslat": "AI Analizini Başlat",
+    "analiziBaslat": "Değerlendir",
     "au": {
       "bas": "• Baş Pozisyonu: {{puan}}",
       "biyik": "• Bıyık Değişimi: {{puan}}",
@@ -882,7 +882,7 @@
       "pankreas": "Pankreas",
       "tumVucut": "Tüm Vücut"
     },
-    "analiziBaslat": "Organ Analizini Başlat",
+    "analiziBaslat": "Değerlendir",
     "anatomik": "⚠ Anatomik tutarlılık uyarısı: organ dizilimi beklenen anatomiyle çelişiyor — lokalizasyona temkinli yaklaşın.",
     "ayna": "⚠ Ayna belirsizliği: bu karede sağ/sol organ ayrımı güvenilir olmayabilir — farklı açıdan ikinci kare önerilir.",
     "baslik": "Kedi Organ Lokalizasyonu",
@@ -918,6 +918,7 @@
     "analizEdiliyor": "Analiz Ediliyor...",
     "analizSonucu": "Analiz Sonucu",
     "arastirmaSorumlulukReddi": "⚠️ Araştırma amaçlıdır; klinik karar için kullanılmaz.",
+    "dosyaSec": "Dosya seç",
     "galeridenSec": "Galeriden Seç",
     "goruntuSecilmedi": "Görüntü seçilmedi",
     "modelHazirlaniyor": "Model hazırlanıyor (ilk kullanım uzun sürebilir)…",
@@ -951,7 +952,7 @@
   },
   "patoloji": {
     "aciklama": "Böbrek doku (biyopsi) görüntüsünde derece sınıflandırması: Grade 0–4 (V22-KMC-ClassicTrio).",
-    "analiziBaslat": "Patoloji Analizini Başlat",
+    "analiziBaslat": "Değerlendir",
     "baslik": "Böbrek Histopatoloji Analizi",
     "derece": {
       "g0": "Grade 0 (en hafif)",
@@ -988,7 +989,7 @@
     "advNotPlaka": "Plaka kipinde kuyucuk yerlerini plakanın geometrisi belirler; tespit güveni ve \"petri değil\" eşikleri bu kipte sonucu değiştirmez (yalnız tekil kipte görünür). Boş bıraktığınız alan varsayılanda kalır.",
     "advNotTekil": "Kuyucuklar bulunamıyorsa ilk deneyeceğiniz iki kol: tespit güvenini düşürmek ve küçültmeyi açmak. Boş bıraktığınız alan varsayılanda kalır.",
     "advNotYalnizPlaka": "Kuyucuk yerlerini plakanın geometrisi belirler. Boş bıraktığınız alan varsayılanda kalır.",
-    "analiziBaslat": "Petri Analizini Başlat",
+    "analiziBaslat": "Değerlendir",
     "aralikDisi": "{{etiket}}: {{alt}} – {{ust}} aralığında olmalı (girilen {{ham}}).",
     "ayar": {
       "kuyuSkorEsigi": {
@@ -1441,7 +1442,7 @@
   },
   "rna": {
     "aciklama": "RNA-seq gen ekspresyon CSV'sinden böbrek renal clear cell karsinom (KIRC) sınıflandırması.",
-    "analiziBaslat": "RNA Analizini Başlat",
+    "analiziBaslat": "Değerlendir",
     "basarisiz": "Analiz başarısız. Dosyayı ve bağlantıyı kontrol edip tekrar deneyin.",
     "baskaCsv": "Başka CSV Seç",
     "baslik": "Böbrek RNA Analizi (KIRC)",
@@ -1469,7 +1470,7 @@
   "scratch": {
     "aciklama": "CPN hücre segmentasyonu + TScratch kapanma metrikleri (araştırma verisi — hasta kaydı değildir).",
     "analizEdiliyor": "Analiz ediliyor…",
-    "analizEt": "Analiz Et",
+    "analizEt": "Değerlendir",
     "delta": "Δ {{isaret}}{{fark}} puan",
     "dikey": "Dikey",
     "dosyaSec": "Görüntü seç (.tif / .png / .jpg)",
@@ -1529,7 +1530,7 @@
   "ses": {
     "aciklama": "Dostunuzun miyavını kaydedin, yapay zeka ruh halini yorumlasın. Sessiz bir ortamda ~5 saniye kaydetmeniz yeterli.",
     "analizEdildi": "Ses analiz edildi.",
-    "analiziBaslat": "Ses Analizini Başlat",
+    "analiziBaslat": "Değerlendir",
     "baslik": "Sesini Dinleyelim",
     "baslikYuzde": "{{ad}} · %{{pct}}",
     "durdur": "Durdur",
@@ -1540,7 +1541,7 @@
     "ipucuKayit": "• Kediye yakın, sessiz ortamda <kalin>~5 saniye</kalin> kaydet",
     "ipucuNet": "• Tek miyav/ses net olsun (arka plan gürültüsü az)",
     "kaydediliyor": "Kaydediliyor…",
-    "kaydet": "Kaydet",
+    "kaydet": "🎙 Kaydı başlat",
     "kayitBaslatilamadi": "Kayıt başlatılamadı (mikrofon?).",
     "kayitDurdurulamadi": "Kayıt durdurulamadı.",
     "kayitYok": "Ses kaydedilmedi",
@@ -1595,7 +1596,7 @@
     },
     "sesSecilmedi": "Ses seçilmedi",
     "sesYukle": "Ses Yükle",
-    "sesiAnalizEt": "Sesi Analiz Et",
+    "sesiAnalizEt": "Sesi değerlendir",
     "sinif": {
       "agri": "Ağrı",
       "anneCagrisi": "Anne çağrısı",

@@ -70,15 +70,15 @@ it("KRİTİK C2-1.9a: hekim Yüz Ağrısı (visionCache) — Mia → Pamuk: Mia'
   await hastaSec(s, "Mia");
   await s.metneTikla("Yüz Ağrısı (FGS)");
   aparat.dosyaSiradaki = new File([new Uint8Array([77, 73, 65])], "mia.jpg", { type: "image/jpeg" });
-  await s.metneTikla("Galeriden Seç");
-  await s.metneTikla("AI Analizini Başlat");
+  await s.metneTikla("Dosya seç");
+  await s.metneTikla("Değerlendir");
   expect(aiLogGovdeleri().map((g) => g.patient_id)).toEqual(["u-mia"]); // ARA: Mia analizi yapıldı
   await hastaSec(s, "Pamuk");
   await ciftTikKorumasiniBekle(s);
-  if (!metinVar("AI Analizini Başlat") && !metinVar("Galeriden Seç")) await s.metneTikla("Yüz Ağrısı (FGS)");
-  expect(metinVar("Galeriden Seç")).toBe(true); // ARA: modül Pamuk için açık
+  if (!metinVar("Değerlendir") && !metinVar("Dosya seç")) await s.metneTikla("Yüz Ağrısı (FGS)");
+  expect(metinVar("Dosya seç")).toBe(true); // ARA: modül Pamuk için açık
   expect(s.metin()).not.toContain("FGS Skoru"); // Mia'nın sonucu Pamuk'ta YOK
-  if (metinVar("AI Analizini Başlat")) await s.metneTikla("AI Analizini Başlat");
+  if (metinVar("Değerlendir")) await s.metneTikla("Değerlendir");
   expect(await gidenDosyaIcerikleri("/ai/vision/landmark")).toEqual(["MIA"]); // Mia'nın görüntüsü Pamuk için GİTMEDİ
   expect(aiLogGovdeleri().map((g) => g.patient_id)).toEqual(["u-mia"]);
 });

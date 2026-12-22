@@ -95,7 +95,7 @@ describe("AII-3.3: tespit yokken ısı haritası tespiti açıklıyor diye sunul
     fireEvent.press(u.getByText(/Isı haritası üret \(tespit hedefli HiRes-CAM/));
     fetchYaniti({ status: "success", n_detections: 0, image_base64: "IMG64", xai_image_base64: "XAI64", xai_method: "hirescam",
       class_counts: {}, detections: [] });
-    await act(async () => { fireEvent.press(u.getByText("CT Analizini Başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText(/böbrek yapısı tespit edilemedi/));
     expect(u.queryByText(KUTU_IDDIASI)).toBeNull();
     expect(u.getByText(TESPIT_YOK)).toBeTruthy();
@@ -108,7 +108,7 @@ describe("AII-3.3: tespit yokken ısı haritası tespiti açıklıyor diye sunul
     fireEvent.press(u.getByText(/Isı haritası üret \(tespit hedefli HiRes-CAM/));
     fetchYaniti({ status: "success", n_detections: 1, image_base64: "IMG64", xai_image_base64: "XAI64", xai_method: "hirescam",
       class_counts: { "Kidney Stone": 1 }, detections: [{ class_name: "Kidney Stone", conf: 0.9, bbox_xyxy: [0, 0, 10, 10] }] });
-    await act(async () => { fireEvent.press(u.getByText("CT Analizini Başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText(KUTU_IDDIASI));
     expect(u.queryByText(TESPIT_YOK)).toBeNull();
   });
@@ -119,7 +119,7 @@ describe("AII-3.3: tespit yokken ısı haritası tespiti açıklıyor diye sunul
     fireEvent.press(u.getByText(/Isı haritası üret/));
     fetchYaniti({ status: "success", image_base64: "IMG64", xai_image_base64: "XAI64", xai_method: "hirescam",
       counts: { erythrocyte: 0, "punctate reticulocyte": 0, "aggregate reticulocyte": 0 } });
-    await act(async () => { fireEvent.press(u.getByText("AI Analizini Başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText(/Isı haritası — modelin baktığı bölgeler/));
     expect(u.getByText(TESPIT_YOK)).toBeTruthy();
   });
@@ -130,7 +130,7 @@ describe("AII-3.3: tespit yokken ısı haritası tespiti açıklıyor diye sunul
     fireEvent.press(u.getByText(/Isı haritası üret/));
     fetchYaniti({ status: "success", image_base64: "IMG64", xai_image_base64: "XAI64", xai_method: "hirescam",
       counts: { erythrocyte: 40, "punctate reticulocyte": 2, "aggregate reticulocyte": 1 } });
-    await act(async () => { fireEvent.press(u.getByText("AI Analizini Başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText(/Isı haritası — modelin baktığı bölgeler/));
     expect(u.queryByText(TESPIT_YOK)).toBeNull();
   });
@@ -143,7 +143,7 @@ describe("AII-3.3: tespit yokken ısı haritası tespiti açıklıyor diye sunul
     fireEvent.press(u.getByText(/Isı haritası üret/));
     fetchYaniti({ status: "success", image_base64: "IMG64", xai_image_base64: "XAI64", xai_method: "hirescam",
       counts: { erythrocyte: 40, "punctate reticulocyte": 0, "aggregate reticulocyte": 0 } });
-    await act(async () => { fireEvent.press(u.getByText("AI Analizini Başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText(/Isı haritası — modelin baktığı bölgeler/));
     expect(u.queryByText(TESPIT_YOK)).toBeNull();
   });

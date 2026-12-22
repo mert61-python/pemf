@@ -79,7 +79,7 @@ async function fotoAnaliziYap() {
   const u = render(<AiHubScreen />);
   fireEvent.press(u.getAllByLabelText(/Kedi Organ/i)[0]);
   await act(async () => { fireEvent.press(u.getByRole("button", { name: "Galeriden Seç" })); });
-  await act(async () => { fireEvent.press(u.getByRole("button", { name: "Organ Analizini Başlat" })); });
+  await act(async () => { fireEvent.press(u.getByRole("button", { name: "Değerlendir" })); });
   await waitFor(() => expect(u.getByText(/10 organ bulundu/)).toBeTruthy());
   expect(fetchMock).toHaveBeenCalledTimes(1);
   return u;

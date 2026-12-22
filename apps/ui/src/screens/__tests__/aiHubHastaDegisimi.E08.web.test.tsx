@@ -86,11 +86,11 @@ async function miaAnalizleri() {
   await kurAiHub(s, { mod: "pet_owner", hastalar: HASTALAR, ozel: yanitlar });
   await hastaSec(s, "Mia");
   aparat.dosyaSiradaki = MIA_FOTO;
-  await s.metneTikla("Galeriden Seç");
+  await s.metneTikla("Dosya seç");
   await s.metneTikla("Değerlendir");
   aparat.dosyaSiradaki = MIA_SES;
   await s.metneTikla("Ses Yükle");
-  await s.metneTikla("Sesi Analiz Et");
+  await s.metneTikla("Sesi değerlendir");
   await s.metneTikla("İştah Kaybı");
   await s.metneTikla("Kusma");
   await s.metneTikla("Belirtileri değerlendir");
@@ -117,10 +117,10 @@ it("KRİTİK E08: Pamuk'a 'Sesi Analiz Et' Mia'nın sesini GÖNDEREMEZ; Pamuk'un
   await hastaSec(s, "Pamuk");
   await ciftTikKorumasiniBekle(s); // aynı düğmelere yeniden basılacak (ürünün 400 ms koruması)
   const sesOnce = gidenDosyalar("/ai/sound/cat").length;
-  if (metinVar("Sesi Analiz Et")) await s.metneTikla("Sesi Analiz Et"); // düğme etkinse bas — Mia'nın sesi gitmemeli
+  if (metinVar("Sesi değerlendir")) await s.metneTikla("Sesi değerlendir"); // düğme etkinse bas — Mia'nın sesi gitmemeli
   expect(gidenDosyalar("/ai/sound/cat").slice(sesOnce)).toEqual([]);
   aparat.dosyaSiradaki = PAMUK_FOTO;
-  await s.metneTikla("Galeriden Seç");
+  await s.metneTikla("Dosya seç");
   await s.metneTikla("Değerlendir");
   // Dosyalar İÇERİKLE karşılaştırılır (MIA_FOTO = "MIA", PAMUK_FOTO = "PAM"): yalnız Mia'nın KENDİ analizi + Pamuk'unki.
   expect(await gidenDosyaIcerikleri("/ai/vision/landmark")).toEqual(["MIA", "PAM"]);

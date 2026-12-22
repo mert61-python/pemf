@@ -97,9 +97,9 @@ it("KRİTİK: kip seçici ve tekil kap alanları YOK; Gelişmiş'te yalnız plak
     expect(u.queryByLabelText(etiket)).toBeNull();
   }
   await act(async () => { fireEvent.press(u.getByText("Galeriden Seç")); });
-  await waitFor(() => u.getByText("Petri Analizini Başlat"));
+  await waitFor(() => u.getByText("Değerlendir"));
   await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
-  await act(async () => { fireEvent.press(u.getByText("Petri Analizini Başlat")); });
+  await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
   await waitFor(() => expect((global.fetch as jest.Mock).mock.calls.length).toBeGreaterThan(0));
   const f = sonForm();
   for (const ad of ["plate_type", "petri_diameter_cm", "yolo_conf", "yolo_iou"]) expect(f[ad]).toBeUndefined();

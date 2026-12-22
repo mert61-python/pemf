@@ -101,7 +101,7 @@ const hastaAlanlari = (g: Record<string, unknown>) => [g.patient_id, g.patient_n
 it("KRİTİK E09/Y87: ev sahibi FGS uçuştayken hasta değişirse kayıt BAŞLATILAN hastaya (kimlik + ad) yazılır", async () => {
   const g = await ucustaHastaDegisir("pet_owner", "/ai/vision/landmark", FGS, async () => {
     aparat.dosyaSiradaki = new File([new Uint8Array([1])], "mia.jpg", { type: "image/jpeg" });
-    await s.metneTikla("Galeriden Seç");
+    await s.metneTikla("Dosya seç");
     await s.metneTikla("Değerlendir");
   });
   expect(g.map(hastaAlanlari)).toEqual([["u-mia", "Mia"]]);
@@ -111,7 +111,7 @@ it("KRİTİK E09/Y87: ev sahibi SES analizi uçuştayken hasta değişirse kayı
   const g = await ucustaHastaDegisir("pet_owner", "/ai/sound/cat", SES, async () => {
     aparat.dosyaSiradaki = new File([new Uint8Array([2])], "mia.wav", { type: "audio/wav" });
     await s.metneTikla("Ses Yükle");
-    await s.metneTikla("Sesi Analiz Et");
+    await s.metneTikla("Sesi değerlendir");
   });
   expect(g.map(hastaAlanlari)).toEqual([["u-mia", "Mia"]]);
 });
@@ -131,7 +131,7 @@ it("KRİTİK E09/Y87: hekim KEDİ SESİ modülü uçuştayken hasta değişirse 
     await s.metneTikla("Kedi Sesi");
     aparat.dosyaSiradaki = new File([new Uint8Array([3])], "mia.wav", { type: "audio/wav" });
     await s.metneTikla("Ses Yükle");
-    await s.metneTikla("Ses Analizini Başlat");
+    await s.metneTikla("Değerlendir");
   });
   expect(g.map(hastaAlanlari)).toEqual([["u-mia", "Mia"]]);
 });
@@ -140,8 +140,8 @@ it("KRİTİK E09/Y87: hekim YÜZ AĞRISI (VisionModule) analizi hasta değişinc
   const g = await ucustaHastaDegisir("veterinarian", "/ai/vision/landmark", FGS, async () => {
     await s.metneTikla("Yüz Ağrısı (FGS)");
     aparat.dosyaSiradaki = new File([new Uint8Array([4])], "mia.jpg", { type: "image/jpeg" });
-    await s.metneTikla("Galeriden Seç");
-    await s.metneTikla("AI Analizini Başlat");
+    await s.metneTikla("Dosya seç");
+    await s.metneTikla("Değerlendir");
   });
   expect(g.map(hastaAlanlari)).toEqual([["u-mia", "Mia"]]);
 });

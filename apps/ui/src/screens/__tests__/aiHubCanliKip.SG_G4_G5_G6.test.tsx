@@ -172,7 +172,7 @@ it("KRİTİK G4-3: termal sonuç 'Doğruluk' DEMEZ, 'Model güveni' der; girdi d
   const u = render(<AiHubScreen />);
   fireEvent.press(u.getAllByLabelText(/^Termal/)[0]);
   await act(async () => { fireEvent.press(u.getByRole("button", { name: "Galeriden Seç" })); });
-  await act(async () => { fireEvent.press(u.getByRole("button", { name: "AI Analizini Başlat" })); });
+  await act(async () => { fireEvent.press(u.getByRole("button", { name: "Değerlendir" })); });
   for (let i = 0; i < 12; i++) await act(async () => { await Promise.resolve(); });
   expect(u.queryByText(/Doğruluk/)).toBeNull();
   expect(u.getByText(/model güveni yüksek, %95\.3 — modelin kendi tahminine güveni; doğruluk değildir/)).toBeTruthy(); // UX-028

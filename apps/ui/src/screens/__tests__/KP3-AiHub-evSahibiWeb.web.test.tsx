@@ -241,7 +241,7 @@ describe("KP-7 G1 · Yeni Fotoğraf görüntü adresini bırakır", () => {
     await metneBas(s, T("ai.hayvanSahibi.yeniFotograf"));
     expect(web.serbestBirakilan).toContain(ilk);
     web.dosyaSiradaki = FOTO;
-    await metneBas(s, T("ai.ortak.galeridenSec"));
+    await metneBas(s, T("ai.ortak.dosyaSec"));
     await s.bosalt(4);
     const ikinci = Array.from(web.nesneUrlleri.keys()).pop()!;
     expect(ikinci).not.toBe(ilk);
@@ -280,7 +280,7 @@ describe("web'de dosya nesnesi yokken (eski web seçicisi: base64 / data: URI)",
     if (kucuk instanceof Error) (ImageManipulator.manipulateAsync as jest.Mock).mockRejectedValue(kucuk);
     else (ImageManipulator.manipulateAsync as jest.Mock).mockResolvedValue(kucuk);
     const dugme = Array.from(document.querySelectorAll("*")).filter(
-      (e) => (e.textContent || "").trim() === T("ai.ortak.galeridenSec") && !e.children.length,
+      (e) => (e.textContent || "").trim() === T("ai.ortak.dosyaSec") && !e.children.length,
     ).pop() as HTMLElement;
     saatiIlerlet();
     RNW.Platform.OS = "ios";

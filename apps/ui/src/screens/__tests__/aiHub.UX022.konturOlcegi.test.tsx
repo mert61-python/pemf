@@ -74,7 +74,7 @@ async function termalAnalizi(govde: any) {
   await act(async () => { fireEvent.press(adaylar[adaylar.length - 1]); });
   fireEvent.press(u.getByText(/Isı haritası üret \(modelin baktığı bölgeler/));
   fetchYaniti(govde);
-  await act(async () => { fireEvent.press(u.getByText("AI Analizini Başlat")); });
+  await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
   return u;
 }
 
@@ -129,7 +129,7 @@ describe("UX-022: konturlu termal harita — kısa başlık + ince ↔ kalın ö
     await act(async () => { fireEvent.press(adaylar[adaylar.length - 1]); });
     fireEvent.press(u.getByText(/Generate heat map \(the regions the model looked at/));
     fetchYaniti({ ...KONTUR, xai_hedef: "Sick", prediction: { label: "Sick", confidence: 0.97, probability_sick: 0.97 } });
-    await act(async () => { fireEvent.press(u.getByText("Start AI Analysis")); });
+    await act(async () => { fireEvent.press(u.getByText("Evaluate")); });
     await waitFor(() => expect(u.queryByText("Where the model focused — “at risk” decision")).not.toBeNull());
     expect(olcek(u).props.children).toBe("Cyan line: thin = little influence ↔ thick = strong influence. The other colours are the image's own temperature colours.");
   });

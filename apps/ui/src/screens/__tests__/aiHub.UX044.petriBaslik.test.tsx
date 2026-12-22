@@ -86,7 +86,7 @@ async function analiz(etiket: string, dugme: string, yanit: any, bekle: RegExp) 
 
 describe("UX-044 · petri başlığı varsayımı söyler", () => {
   it("kontrol kuyucuğu yok + kanser yok → 'kanser bulgusu yok (kontrol kuyucuğu olmadan — doğrulanmamış)'; kesin başlık YOK", async () => {
-    const u = await analiz("Petri Kuyu", "Petri Analizini Başlat", PETRI(BUTUN(24), ["a1_kosesi", "kanser_esikleri"]), /24 kuyu/);
+    const u = await analiz("Petri Kuyu", "Değerlendir", PETRI(BUTUN(24), ["a1_kosesi", "kanser_esikleri"]), /24 kuyu/);
     expect(u.queryAllByText(/24 kuyu · kanser bulgusu yok \(kontrol kuyucuğu olmadan — doğrulanmamış\)$/)).toHaveLength(1);
     expect(u.queryAllByText(/0 kanser, 24 sağlıklı/)).toHaveLength(0);
     // ton yeşil (başarı) DEĞİL — bilgi rengi
@@ -95,18 +95,18 @@ describe("UX-044 · petri başlığı varsayımı söyler", () => {
   });
 
   it("kontrol kuyucuğu yok + 2 kanser → '2 olası kanser, 22 sağlıklı (… doğrulanmamış)'", async () => {
-    const u = await analiz("Petri Kuyu", "Petri Analizini Başlat", PETRI(BUTUN(24, 2), ["kanser_esikleri"]), /24 kuyu/);
+    const u = await analiz("Petri Kuyu", "Değerlendir", PETRI(BUTUN(24, 2), ["kanser_esikleri"]), /24 kuyu/);
     expect(u.queryAllByText(/24 kuyu · 2 olası kanser, 22 sağlıklı \(kontrol kuyucuğu olmadan — doğrulanmamış\)$/)).toHaveLength(1);
   });
 
   it("KARŞIT: kontrol kuyucuğu var (yalnız A1 varsayımı) → başlık AYNEN kesin", async () => {
-    const u = await analiz("Petri Kuyu", "Petri Analizini Başlat", PETRI(BUTUN(24, 1), ["a1_kosesi"]), /24 kuyu/);
+    const u = await analiz("Petri Kuyu", "Değerlendir", PETRI(BUTUN(24, 1), ["a1_kosesi"]), /24 kuyu/);
     expect(u.queryAllByText(/24 kuyu · 1 kanser, 23 sağlıklı$/)).toHaveLength(1);
     expect(u.queryAllByText(/doğrulanmamış/)).toHaveLength(0);
   });
 
   it("KARŞIT: kontrol kuyucuğu var + kanser yok → başlık AYNEN, ton yeşil", async () => {
-    const u = await analiz("Petri Kuyu", "Petri Analizini Başlat", PETRI(BUTUN(4), ["a1_kosesi"]), /4 kuyu/);
+    const u = await analiz("Petri Kuyu", "Değerlendir", PETRI(BUTUN(4), ["a1_kosesi"]), /4 kuyu/);
     const baslik = u.queryAllByText(/4 kuyu · 0 kanser, 4 sağlıklı$/)[0];
     expect(StyleSheet.flatten(baslik?.props.style).color).toBe(colors.success);
   });
@@ -114,7 +114,7 @@ describe("UX-044 · petri başlığı varsayımı söyler", () => {
   it("varsayım listesi hiç yoksa (eski sunucu) → başlık AYNEN", async () => {
     const y: any = PETRI(BUTUN(3), []);
     delete y.pemf_kapisi.varsayimlar;
-    const u = await analiz("Petri Kuyu", "Petri Analizini Başlat", y, /3 kuyu/);
+    const u = await analiz("Petri Kuyu", "Değerlendir", y, /3 kuyu/);
     expect(u.queryAllByText(/3 kuyu · 0 kanser, 3 sağlıklı$/)).toHaveLength(1);
   });
 });

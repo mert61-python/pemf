@@ -3038,6 +3038,83 @@
       "ai.hastalik.teshisiBaslat"
      ],
      "gerekce": "UX-078 (istem 136B G5-AI, LİSTE karar 8): 'Teşhis / Tanı' → 'Yapay zekâ ile ön değerlendirme', düğme 'Değerlendir' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Sesi Analiz Et",
+     "sonra": [
+      "ai.ses.sesiAnalizEt"
+     ],
+     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "AI Analizini Başlat",
+     "sonra": [
+      "ai.fgs.analiziBaslat"
+     ],
+     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Fantom Analizini Başlat",
+     "sonra": [
+      "ai.fantom.analiziBaslat"
+     ],
+     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Petri Analizini Başlat",
+     "sonra": [
+      "ai.petri.analiziBaslat"
+     ],
+     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "RNA Analizini Başlat",
+     "sonra": [
+      "ai.rna.analiziBaslat"
+     ],
+     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "CKD Analizini Başlat",
+     "sonra": [
+      "ai.ckd.analiziBaslat"
+     ],
+     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Ses Analizini Başlat",
+     "sonra": [
+      "ai.ses.analiziBaslat"
+     ],
+     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "CT Analizini Başlat",
+     "sonra": [
+      "ai.ct.analiziBaslat"
+     ],
+     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Patoloji Analizini Başlat",
+     "sonra": [
+      "ai.patoloji.analiziBaslat"
+     ],
+     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Organ Analizini Başlat",
+     "sonra": [
+      "ai.organ.analiziBaslat"
+     ],
+     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Analiz Et",
+     "sonra": [
+      "ai.scratch.analizEt"
+     ],
+     "gerekce": "UX-074 (istem 136B G5-AI): analiz düğmesinin 7 adı tek fiile — 'Değerlendir' (LİSTE karar 8) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""

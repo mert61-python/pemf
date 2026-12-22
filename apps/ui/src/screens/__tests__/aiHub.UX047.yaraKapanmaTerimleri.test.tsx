@@ -99,7 +99,7 @@ describe("UX-047 · yara kapanma terimleri + araştırma notu", () => {
     const u = render(<Ekran />);
     await moduluAcVeSec(u);
     fetchYaniti(TAM_YANIT);
-    await act(async () => { fireEvent.press(u.getByText("Analiz Et")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText("%29.3"));
     expect(u.queryByText("Ort. boşluk")).not.toBeNull();
     expect(u.queryByText("En geniş boşluk")).not.toBeNull();
@@ -119,7 +119,7 @@ describe("UX-047 · yara kapanma terimleri + araştırma notu", () => {
     const adaylar = u.getAllByText("Galeriden Seç");
     await act(async () => { fireEvent.press(adaylar[adaylar.length - 1]); });
     fetchYaniti({ status: "success", image_base64: "X", prediction: { label: "Healthy", confidence: 0.9 } });
-    await act(async () => { fireEvent.press(u.getByText("AI Analizini Başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => expect(u.queryAllByText(/veteriner hekim muayenesi ve teşhisinin yerine geçmez/).length).toBe(1));
     expect(u.queryAllByText(/Araştırma amaçlıdır/)).toHaveLength(0);
   });

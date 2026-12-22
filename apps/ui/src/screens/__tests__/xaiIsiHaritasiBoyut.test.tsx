@@ -113,7 +113,7 @@ describe("B2: XAI ısı haritası görseli — boyut/hizalama kilidi", () => {
       status: "success", image_base64: "IMG64", xai_image_base64: "XAI64",
       counts: { erythrocyte: 120, "punctate reticulocyte": 3, "aggregate reticulocyte": 1 },
     });
-    await act(async () => { fireEvent.press(u.getByText("AI Analizini Başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText(/Isı haritası — modelin baktığı bölgeler/));
     const st = isiHaritasiStili(u);
     boyutKilidi(st);
@@ -124,7 +124,7 @@ describe("B2: XAI ısı haritası görseli — boyut/hizalama kilidi", () => {
     await acVeSec(u, "Termal");
     fireEvent.press(u.getByText(/Isı haritası üret \(modelin baktığı bölgeler/));
     fetchYaniti({ status: "success", image_base64: "IMG64", xai_image_base64: "XAI64", prediction: { label: "Sick", confidence: 0.9 } });
-    await act(async () => { fireEvent.press(u.getByText("AI Analizini Başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText(/Isı haritası — modelin baktığı bölgeler/));
     boyutKilidi(isiHaritasiStili(u));
   });
@@ -137,7 +137,7 @@ describe("B2: XAI ısı haritası görseli — boyut/hizalama kilidi", () => {
     fetchYaniti({
       status: "success", top_1_class: "Angry", top_1_prob: 0.8, top_k: [{ class: "Angry", prob: 0.8 }], xai_image_base64: "XAI64",
     });
-    await act(async () => { fireEvent.press(u.getByText("Ses Analizini Başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText(/Mel ısı haritası/));
     boyutKilidi(isiHaritasiStili(u));
   });
@@ -151,7 +151,7 @@ describe("B2: XAI ısı haritası görseli — boyut/hizalama kilidi", () => {
       status: "success", grade: "grade2", confidence: 0.7, top_k: [{ class: "grade2", prob: 0.7 }],
       xai_image_base64: "XAI64", xai_disagreement_base64: "KARARSIZ64",
     });
-    await act(async () => { fireEvent.press(u.getByText("Patoloji Analizini Başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText(/Konsensus ısı haritası/));
     boyutKilidi(isiHaritasiStili(u));
     const kararsiz = u.getByTestId("xai-kararsizlik-haritasi");

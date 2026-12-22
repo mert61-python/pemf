@@ -122,8 +122,8 @@ async function analizEt(u: ReturnType<typeof render>, dugme: string) {
 }
 
 describe.each([
-  ["Petri Kuyu", "Petri Kuyu Analizi", "Petri Analizini Başlat", "petri-kosul", PETRI],
-  ["Fantom Tümör", "Fantom Tümör Analizi", "Fantom Analizini Başlat", "fantom-kosul", FANTOM],
+  ["Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir", "petri-kosul", PETRI],
+  ["Fantom Tümör", "Fantom Tümör Analizi", "Değerlendir", "fantom-kosul", FANTOM],
 ])("%s", (etiket, baslik, dugme, testID, yanit) => {
   it("KRİTİK: varsayılan KOŞULLU — istekte `kosulsuz` YOK (eski istek); Koşulsuz seçilince `kosulsuz=true` + uyarı", async () => {
     mockYanit = yanit;

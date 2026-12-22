@@ -56,7 +56,7 @@
       "su": "Sugar (0-5)",
       "wc": "White blood cells (/µL)"
     },
-    "analiziBaslat": "Start CKD Analysis",
+    "analiziBaslat": "Evaluate",
     "baslik": "Kidney Disease Analysis (CKD)",
     "bulgular": "Findings",
     "laboratuvar": "Laboratory / Vitals",
@@ -84,7 +84,7 @@
   },
   "ct": {
     "aciklama": "Detection of stones, cysts and kidney tissue in a kidney CT image.",
-    "analiziBaslat": "Start CT Analysis",
+    "analiziBaslat": "Evaluate",
     "baslik": "Kidney CT Analysis",
     "bulgu": "⚠ Finding: {{parcalar}}",
     "bulguDegerlendirilemedi": "No kidney tissue was found, so stones and cysts could not be assessed — check that the image is a kidney CT slice.",
@@ -361,7 +361,7 @@
   },
   "fantom": {
     "aciklama": "Detects blue tumor foci in a synthetic kidney phantom; produces a 3D position.",
-    "analiziBaslat": "Start Phantom Analysis",
+    "analiziBaslat": "Evaluate",
     "baslik": "Tumor Phantom Analysis",
     "boy": "Phantom length (cm)",
     "boyYerTutucu": "if no ring / marker · e.g. 10",
@@ -389,7 +389,7 @@
       "baslik": "No signs of pain (FGS 0/10)",
       "metin": "No sign of pain or stress is seen in the facial features; the cat looks relaxed."
     },
-    "analiziBaslat": "Start AI Analysis",
+    "analiziBaslat": "Evaluate",
     "au": {
       "bas": "• Head Position: {{puan}}",
       "biyik": "• Whisker Change: {{puan}}",
@@ -882,7 +882,7 @@
       "pankreas": "Pancreas",
       "tumVucut": "Whole Body"
     },
-    "analiziBaslat": "Start Organ Analysis",
+    "analiziBaslat": "Evaluate",
     "anatomik": "⚠ Anatomical consistency warning: the organ arrangement contradicts the expected anatomy — interpret the localization with caution.",
     "ayna": "⚠ Mirror ambiguity: the left / right organ distinction may not be reliable in this frame — a second frame from a different angle is recommended.",
     "baslik": "Feline Organ Localization",
@@ -918,6 +918,7 @@
     "analizEdiliyor": "Analyzing...",
     "analizSonucu": "Analysis Result",
     "arastirmaSorumlulukReddi": "⚠️ For research use only; not for clinical decisions.",
+    "dosyaSec": "Choose file",
     "galeridenSec": "Choose from Gallery",
     "goruntuSecilmedi": "No image selected",
     "modelHazirlaniyor": "Preparing the model (the first use may take a while)…",
@@ -951,7 +952,7 @@
   },
   "patoloji": {
     "aciklama": "Grade classification on a kidney tissue (biopsy) image: Grade 0–4 (V22-KMC-ClassicTrio).",
-    "analiziBaslat": "Start Pathology Analysis",
+    "analiziBaslat": "Evaluate",
     "baslik": "Kidney Histopathology Analysis",
     "derece": {
       "g0": "Grade 0 (mildest)",
@@ -988,7 +989,7 @@
     "advNotPlaka": "In plate mode the plate geometry determines where the wells are; detection confidence and the \"not a petri dish\" thresholds do not change the result in this mode (they are shown only in single-dish mode). A field you leave empty stays at its default.",
     "advNotTekil": "If wells cannot be found, the first two levers to try: lowering detection confidence and turning on downscaling. A field you leave empty stays at its default.",
     "advNotYalnizPlaka": "The plate geometry determines where the wells are. A field you leave empty stays at its default.",
-    "analiziBaslat": "Start Well Plate Analysis",
+    "analiziBaslat": "Evaluate",
     "aralikDisi": "{{etiket}}: must be between {{alt}} and {{ust}} (entered: {{ham}}).",
     "ayar": {
       "kuyuSkorEsigi": {
@@ -1441,7 +1442,7 @@
   },
   "rna": {
     "aciklama": "Classification of kidney renal clear cell carcinoma (KIRC) from an RNA-seq gene-expression CSV.",
-    "analiziBaslat": "Start RNA Analysis",
+    "analiziBaslat": "Evaluate",
     "basarisiz": "Analysis failed. Check the file and the connection, then try again.",
     "baskaCsv": "Choose Another CSV",
     "baslik": "Kidney RNA Analysis (KIRC)",
@@ -1469,7 +1470,7 @@
   "scratch": {
     "aciklama": "CPN cell segmentation + TScratch closure metrics (research data — not a patient record).",
     "analizEdiliyor": "Analyzing…",
-    "analizEt": "Analyze",
+    "analizEt": "Evaluate",
     "delta": "Δ {{isaret}}{{fark}} pts ",
     "dikey": "Vertical",
     "dosyaSec": "Choose image (.tif / .png / .jpg)",
@@ -1529,7 +1530,7 @@
   "ses": {
     "aciklama": "Record your furry friend's meow and let the AI interpret their mood. About 5 seconds in a quiet place is enough.",
     "analizEdildi": "Sound analyzed.",
-    "analiziBaslat": "Start Sound Analysis",
+    "analiziBaslat": "Evaluate",
     "baslik": "Let's Listen to Their Voice",
     "baslikYuzde": "{{ad}} · {{pct}}%",
     "durdur": "Stop",
@@ -1540,7 +1541,7 @@
     "ipucuKayit": "• Close to the cat, in a quiet place, record for <kalin>~5 seconds</kalin> ",
     "ipucuNet": "• Make the single meow / sound clear (little background noise)",
     "kaydediliyor": "Recording…",
-    "kaydet": "Record",
+    "kaydet": "🎙 Start recording",
     "kayitBaslatilamadi": "Could not start recording (microphone?).",
     "kayitDurdurulamadi": "Could not stop recording.",
     "kayitYok": "No audio recorded",
@@ -1595,7 +1596,7 @@
     },
     "sesSecilmedi": "No audio selected",
     "sesYukle": "Upload Audio",
-    "sesiAnalizEt": "Analyze Audio",
+    "sesiAnalizEt": "Evaluate sound",
     "sinif": {
       "agri": "Pain",
       "anneCagrisi": "Mother call",

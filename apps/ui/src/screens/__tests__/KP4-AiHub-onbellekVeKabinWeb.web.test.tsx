@@ -131,7 +131,7 @@ async function moduluAc(ad: string, kip: Modul["kip"]) {
 }
 async function galeridenSec(f: File) {
   web.dosyaSiradaki = f;
-  await metneBas(s, T("ai.ortak.galeridenSec"));
+  await metneBas(s, T("ai.ortak.dosyaSec"));
   await s.bosalt(4);
 }
 const getler = (yol: string) => web.istekler.filter((i) => i.yontem === "GET" && i.yol === yol);

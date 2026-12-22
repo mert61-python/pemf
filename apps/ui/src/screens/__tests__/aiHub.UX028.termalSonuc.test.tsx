@@ -73,7 +73,7 @@ async function termalAnalizi(govde: any) {
   const adaylar = u.getAllByText("Galeriden Seç");
   await act(async () => { fireEvent.press(adaylar[adaylar.length - 1]); });
   fetchYaniti(govde);
-  await act(async () => { fireEvent.press(u.getByText("AI Analizini Başlat")); });
+  await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
   return u;
 }
 
@@ -133,7 +133,7 @@ describe("UX-028: termal sonuç — eylem söyleyen başlık + nitel güven, 'Ha
     const adaylar = u.getAllByText("Choose from Gallery");
     await act(async () => { fireEvent.press(adaylar[adaylar.length - 1]); });
     fetchYaniti(SICK(0.95));
-    await act(async () => { fireEvent.press(u.getByText("Start AI Analysis")); });
+    await act(async () => { fireEvent.press(u.getByText("Evaluate")); });
     await waitFor(() => expect(u.queryByText(/Temperature difference — may be inflammation, examine the area · model confidence high$/)).not.toBeNull());
     expect(u.queryByText("Thermal Detection: At risk (model confidence high, 95.0% — the model's own confidence in its prediction; not accuracy)")).not.toBeNull();
   });

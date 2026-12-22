@@ -124,12 +124,12 @@ async function petriAc() {
   fireEvent.press(u.getAllByLabelText("Petri Kuyu")[0]);
   await waitFor(() => u.getByText("Petri Kuyu Analizi"));
   fireEvent.press(u.getByText("Galeriden Seç"));
-  await waitFor(() => expect(u.getByText("Petri Analizini Başlat")).toBeTruthy());
+  await waitFor(() => expect(u.getByText("Değerlendir")).toBeTruthy());
   return u;
 }
 
 async function analizEt(u: ReturnType<typeof render>) {
-  fireEvent.press(u.getByText("Petri Analizini Başlat"));
+  fireEvent.press(u.getByText("Değerlendir"));
   await waitFor(() => expect(global.fetch as jest.Mock).toHaveBeenCalled());
   return formAlanlari((global.fetch as jest.Mock).mock.calls[0][1].body);
 }
@@ -150,7 +150,7 @@ async function akis() {
   // düğmeye imageUri set olmadan basılıyor ve analiz SESSİZCE hiç başlamıyordu. Sahnenin
   // kendisi yalnız imageUri varken çizilir → doğru bekleme çıpası odur.
   await waitFor(() => expect(u.queryByTestId("petri-sahne")).toBeTruthy());
-  fireEvent.press(u.getByText("Petri Analizini Başlat"));
+  fireEvent.press(u.getByText("Değerlendir"));
   await waitFor(() => expect(global.fetch as jest.Mock).toHaveBeenCalled());
   await waitFor(() => expect(u.queryByTestId("petri-sahne-sayac")).toBeTruthy());
   // ⚠️ Oran kilidi dalı `onLayout` olmadan HİÇ koşmaz (sahte-yeşil kaynağı) — genişliği

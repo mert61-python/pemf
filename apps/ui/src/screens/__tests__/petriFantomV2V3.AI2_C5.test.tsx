@@ -134,8 +134,8 @@ async function analizEt(u: ReturnType<typeof render>, dugme: string) {
 describe("AI-2 C5 · petri v2 kartı", () => {
   it("KRİTİK: PEMF geçersizken EYLEM metni ve GEÇERSİZ rozeti AYNEN görünür; A1–D6 + v2 kanser gerekçesi", async () => {
     mockYanit = PETRI_V2;
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Petri Analizini Başlat");
-    await analizEt(u, "Petri Analizini Başlat");
+    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
+    await analizEt(u, "Değerlendir");
     await waitFor(() => u.getByTestId("pemf-kapisi"));
     expect(u.getByText("⛔ PEMF girdisi GEÇERSİZ")).toBeTruthy();
     expect(u.getByTestId("pemf-kapisi-pemf_gecersiz").props.children.join("")).toContain(EYLEM);
@@ -150,13 +150,13 @@ describe("AI-2 C5 · petri v2 kartı", () => {
 
   it("KRİTİK: varsayılan PLAKA kipi kip alanı GÖNDERMEZ; conf / IoU / denetim eşikleri GÖRÜNMEZ", async () => {
     mockYanit = PETRI_V2;
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Petri Analizini Başlat");
+    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
     fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));
     expect(u.queryByLabelText("Tespit güveni (conf)")).toBeNull();
     expect(u.queryByLabelText("Denetim: güven ≥")).toBeNull();
     expect(u.queryByLabelText("Petri çapı (cm)")).toBeNull();
     expect(u.getByLabelText("Küçültme (uzun kenar, px)")).toBeTruthy();
-    const alanlar = await analizEt(u, "Petri Analizini Başlat");
+    const alanlar = await analizEt(u, "Değerlendir");
     for (const ad of ["plate_type", "control_healthy", "control_cancer", "a1_corner", "yolo_conf", "petri_diameter_cm"]) {
       expect(alanlar[ad]).toBeUndefined();
     }
@@ -164,12 +164,12 @@ describe("AI-2 C5 · petri v2 kartı", () => {
 
   it("KRİTİK: plaka kipinde KONTROL KUYUCUKLARI ve A1 köşesi GİDER", async () => {
     mockYanit = PETRI_V2;
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Petri Analizini Başlat");
+    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
     fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));
     fireEvent.changeText(u.getByLabelText("Sağlıklı kontrol kuyucukları"), "a1, D6");
     fireEvent.changeText(u.getByLabelText("Boyalı kontrol kuyucukları"), "B2");
     fireEvent.press(u.getByLabelText("A1 köşesi sağ-alt"));
-    const alanlar = await analizEt(u, "Petri Analizini Başlat");
+    const alanlar = await analizEt(u, "Değerlendir");
     expect(alanlar.control_healthy).toBe("a1, D6");
     expect(alanlar.control_cancer).toBe("B2");
     expect(alanlar.a1_corner).toBe("br");
@@ -178,13 +178,13 @@ describe("AI-2 C5 · petri v2 kartı", () => {
 
   it("KRİTİK (T3 · Y193): kip seçici YOK — tekil kap kipi seçilemez, plate_type hiçbir yolda GİTMEZ; küçültme gider", async () => {
     mockYanit = PETRI_V2;
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Petri Analizini Başlat");
+    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
     expect(u.queryByLabelText("Tekil petri kapları")).toBeNull();
     expect(u.queryByLabelText("24 kuyucuklu plaka")).toBeNull();
     expect(u.queryByLabelText("Petri çapı (cm)")).toBeNull();
     fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));
     fireEvent.changeText(u.getByLabelText("Küçültme (uzun kenar, px)"), "960");
-    const alanlar = await analizEt(u, "Petri Analizini Başlat");
+    const alanlar = await analizEt(u, "Değerlendir");
     expect(alanlar.plate_type).toBeUndefined();
     expect(alanlar.petri_diameter_cm).toBeUndefined();
     expect(alanlar.resize_max).toBe("960");
@@ -193,8 +193,8 @@ describe("AI-2 C5 · petri v2 kartı", () => {
   it("KARŞIT: eski backend (pemf_kapisi YOK) → kutu çizilmez, kart çökmez", async () => {
     const { pemf_kapisi, pemf_valid, ...eski } = PETRI_V2 as any;
     mockYanit = { ...eski, wells: [{ ...kuyu("W1"), cancer_reasons: undefined }] };
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Petri Analizini Başlat");
-    await analizEt(u, "Petri Analizini Başlat");
+    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
+    await analizEt(u, "Değerlendir");
     await waitFor(() => u.getByText(/kuyu ·/));
     expect(u.queryByTestId("pemf-kapisi")).toBeNull();
   });
@@ -203,8 +203,8 @@ describe("AI-2 C5 · petri v2 kartı", () => {
 describe("AI-2 C5 · fantom v3 kartı", () => {
   it("KRİTİK: tümör kimliği T1–T5, geçerli + güvenilir rozetleri ve CST VARSAYIMI görünür", async () => {
     mockYanit = FANTOM_V3;
-    const u = await modulAc("Fantom Tümör", "Fantom Tümör Analizi", "Fantom Analizini Başlat");
-    await analizEt(u, "Fantom Analizini Başlat");
+    const u = await modulAc("Fantom Tümör", "Fantom Tümör Analizi", "Değerlendir");
+    await analizEt(u, "Değerlendir");
     await waitFor(() => u.getByTestId("pemf-kapisi"));
     expect(u.getByText(/^Tümör T1/)).toBeTruthy();
     expect(u.getByText(/^Tümör T2/)).toBeTruthy();
@@ -217,8 +217,8 @@ describe("AI-2 C5 · fantom v3 kartı", () => {
   it("KRİTİK: güvenilmez fantom sonucu GÜVENİLİR DEĞİL rozeti + backend eylemi", async () => {
     const m = "Tümör tespiti güvenilir değil (test) — yeniden çekin.";
     mockYanit = { ...FANTOM_V3, reliable: false, pemf_kapisi: { ...FANTOM_V3.pemf_kapisi, surulebilir: false, nedenler: ["guvenilir_degil"], eylem: m, mesajlar: [{ kod: "guvenilir_degil", metin: m }] } };
-    const u = await modulAc("Fantom Tümör", "Fantom Tümör Analizi", "Fantom Analizini Başlat");
-    await analizEt(u, "Fantom Analizini Başlat");
+    const u = await modulAc("Fantom Tümör", "Fantom Tümör Analizi", "Değerlendir");
+    await analizEt(u, "Değerlendir");
     await waitFor(() => u.getByTestId("pemf-kapisi"));
     expect(u.getByText(/⛔ Tümör tespiti: güvenilir DEĞİL/)).toBeTruthy();
     expect(u.getByTestId("pemf-kapisi-guvenilir_degil").props.children.join("")).toContain(m);

@@ -114,7 +114,7 @@ describe("XAI §KALAN A-grubu davranış kilitleri", () => {
     const u = render(<Ekran />);
     await acVeSec(u, "Yüz Ağrısı (FGS)");
     fetchYaniti(FGS_TAM);
-    await act(async () => { fireEvent.press(u.getByText("AI Analizini Başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
     await waitFor(() => u.getByText("Ölçümler · popülasyon bandı (p5–p95)"));
     // ear_angle: 0.9 > 0.8 → satırında bant-dışı işareti VAR; eye_ratio_avg içeride → YOK
@@ -130,7 +130,7 @@ describe("XAI §KALAN A-grubu davranış kilitleri", () => {
     await acVeSec(u, "Yüz Ağrısı (FGS)");
     const { fgs_bantlari: _at, ...eski } = FGS_TAM as any;
     fetchYaniti(eski);
-    await act(async () => { fireEvent.press(u.getByText("AI Analizini Başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
     await waitFor(() => u.getByText(/FGS Skoru:/));
     expect(u.queryByText("Ölçümler · popülasyon bandı (p5–p95)")).toBeNull();
@@ -144,7 +144,7 @@ describe("XAI §KALAN A-grubu davranış kilitleri", () => {
       organs: [{ name: "heart", coord_cabin_cm: [1, 2, 3], reliability: 0.8 }],
       mirror_warning: true, anatomic_consistency: { passed: false, violations: ["kalp-mide sırası"] },
     });
-    await act(async () => { fireEvent.press(u.getByText("Organ Analizini Başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
     await waitFor(() => u.getByText(/Ayna belirsizliği/));
     expect(u.getByText(/Anatomik tutarlılık uyarısı/)).toBeTruthy();
@@ -158,7 +158,7 @@ describe("XAI §KALAN A-grubu davranış kilitleri", () => {
       organs: [{ name: "heart", coord_cabin_cm: [1, 2, 3], reliability: 0.8 }],
       mirror_warning: false, anatomic_consistency: { passed: true, violations: [] },
     });
-    await act(async () => { fireEvent.press(u.getByText("Organ Analizini Başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
     await waitFor(() => u.getByText(/organ bulundu/));
     expect(u.queryByText(/Ayna belirsizliği/)).toBeNull();
@@ -177,7 +177,7 @@ describe("XAI §KALAN A-grubu davranış kilitleri", () => {
         { well_id: "W2", label: "healthy", organ_id: 0, centroid_cabin_mm: [4, 5, 6], E_cancer: 0.02, E_healthy: 0.01, area_mm2: 11.0, D: [], n_cancer_pixels: 3 },
       ],
     });
-    await act(async () => { fireEvent.press(u.getByText("Petri Analizini Başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
     await waitFor(() => u.getByText(/gerekçe: 42 mavi piksel \(eşik ≥30\)/));
     // sağlıklı kuyuda gerekçe satırı OLMAMALI (tek satır var: yalnız W1)
@@ -194,7 +194,7 @@ describe("XAI §KALAN A-grubu davranış kilitleri", () => {
       status: "success", n_detections: 1, image_base64: "IMG64", xai_image_base64: "XAI64",
       class_counts: { "Kidney Stone": 1 }, detections: [{ class_name: "Kidney Stone", conf: 0.9, bbox_xyxy: [0, 0, 10, 10] }],
     });
-    await act(async () => { fireEvent.press(u.getByText("CT Analizini Başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
     await waitFor(() => u.getByText(/Isı haritası \(tespit hedefli HiRes-CAM\)/));
     expect(u.queryByText(/EigenCAM/)).toBeNull();
@@ -206,7 +206,7 @@ describe("XAI §KALAN A-grubu davranış kilitleri", () => {
     const u = render(<Ekran />);
     await acVeSec(u, "Böbrek CT");
     fetchYaniti({ status: "success", n_detections: 0, image_base64: "IMG64", class_counts: {}, detections: [] });
-    await act(async () => { fireEvent.press(u.getByText("CT Analizini Başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
     await waitFor(() => u.getByText(/böbrek yapısı tespit edilemedi/));
     expect("explain" in sonIstekParcalari()).toBe(false);

@@ -98,7 +98,7 @@ async function analizEt(kip: "veterinarian" | "researcher", modul: string, basla
   await ekraniCiz(s);
   await etiketeBas(s, T(modul));
   web.dosyaSiradaki = foto("KARE");
-  await metneBas(s, T("ai.ortak.galeridenSec"));
+  await metneBas(s, T("ai.ortak.dosyaSec"));
   await s.bosalt(4);
   await metneBas(s, T(baslat));
   await s.bosalt(6);

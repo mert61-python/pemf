@@ -746,7 +746,7 @@ function PetOwnerAiScreen() {
               </TouchableOpacity>
               <TouchableOpacity style={styles.secondaryActionBtn} onPress={pickImage}>
                 <ImageIcon color={colors.primary} size={24} />
-                <Text style={styles.secondaryActionText}>{t("ai.ortak.galeridenSec")}</Text>
+                <Text style={styles.secondaryActionText}>{galeriEtiketi()}</Text>
               </TouchableOpacity>
             </View>
           </>
@@ -1182,6 +1182,9 @@ function SonucDisaAktar({ dosyaAdi, csv }: { dosyaAdi: string; csv: () => string
 
 /** UX-048: CT taş / kist bulgusunda "olası" eşiği — en yüksek güven bunun altındaysa başlık kesin konuşmaz. */
 const CT_DUSUK_GUVEN = 0.5;
+
+/** UX-074: masaüstünde (web) galeri yok — dosya seçici açılır; düğme "Dosya seç" der, telefonda "Galeriden Seç". */
+const galeriEtiketi = (): string => (Platform.OS === "web" ? i18n.t("ai.ortak.dosyaSec") : i18n.t("ai.ortak.galeridenSec"));
 
 type InterpTone = "positive" | "info" | "alert" | "critical";
 const TONE_COLOR: Record<InterpTone, string> = {
@@ -2091,7 +2094,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
 
       <View style={[styles.btnRow, isCompact && { flexDirection: "column" }]}>
         <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
-          <Button label={t("ai.ortak.galeridenSec")} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} disabled={isLive} />
+          <Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} disabled={isLive} />
         </View>
         {/* Foto çek + canlı kamera: mikroskop/CT gibi dosya-tabanlı modüllerde (galleryOnly) gizli */}
         {!galleryOnly && (
@@ -2843,7 +2846,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
 
       <View style={[styles.btnRow, isCompact && { flexDirection: "column" }]}>
         <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
-          <Button label={t("ai.ortak.galeridenSec")} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} disabled={canli.isLive || kabinKaresi.cekiyor} />
+          <Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} disabled={canli.isLive || kabinKaresi.cekiyor} />
         </View>
         <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
           <Button label={kabinKaresi.cekiyor ? t("ai.kabinKamerasi.cekiliyor") : t("ai.gorsel.fotografCek")} icon={kabinKaresi.cekiyor ? <ActivityIndicator color={colors.white} /> : <Camera color={colors.white} size={16} />} onPress={takePhoto} disabled={canli.isLive || kabinKaresi.cekiyor} />
@@ -3274,7 +3277,7 @@ function PetriModule({ patientName }: { patientName: string }) {
 
       <View style={[styles.btnRow, isCompact && { flexDirection: "column" }]}>
         <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
-          <Button label={t("ai.ortak.galeridenSec")} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} disabled={canli.isLive || kabinKaresi.cekiyor} />
+          <Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} disabled={canli.isLive || kabinKaresi.cekiyor} />
         </View>
         <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
           <Button label={kabinKaresi.cekiyor ? t("ai.kabinKamerasi.cekiliyor") : t("ai.gorsel.fotografCek")} icon={kabinKaresi.cekiyor ? <ActivityIndicator color={colors.white} /> : <Camera color={colors.white} size={16} />} onPress={takePhoto} disabled={canli.isLive || kabinKaresi.cekiyor} />
@@ -4117,7 +4120,7 @@ function KidneyCTModule({ patientName }: { patientName: string }) {
       />
 
       <View style={styles.btnRow}>
-        <View style={{ flex: 1 }}><Button label={t("ai.ortak.galeridenSec")} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} /></View>
+        <View style={{ flex: 1 }}><Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} /></View>
       </View>
 
       <TouchableOpacity style={styles.xaiToggle} accessibilityRole="switch" accessibilityState={{ checked: isiHaritasi }} onPress={() => setIsiHaritasi(!isiHaritasi)}>
@@ -4305,7 +4308,7 @@ function HistopathModule({ patientName }: { patientName: string }) {
       </View>
 
       <View style={styles.btnRow}>
-        <View style={{ flex: 1 }}><Button label={t("ai.ortak.galeridenSec")} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} /></View>
+        <View style={{ flex: 1 }}><Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} /></View>
       </View>
 
       <TouchableOpacity style={styles.xaiToggle} accessibilityRole="switch" accessibilityState={{ checked: isiHaritasi }} onPress={() => setIsiHaritasi(!isiHaritasi)}>
@@ -4959,7 +4962,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
       )}
 
       <View style={[styles.btnRow, isCompact && { flexDirection: "column" }]}>
-        <View style={isCompact ? { width: "100%" } : { flex: 1 }}><Button label={t("ai.ortak.galeridenSec")} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} disabled={isLive} /></View>
+        <View style={isCompact ? { width: "100%" } : { flex: 1 }}><Button label={galeriEtiketi()} icon={<ImageIcon color={colors.white} size={16} />} onPress={pickImage} disabled={isLive} /></View>
         <View style={isCompact ? { width: "100%" } : { flex: 1 }}><Button label={t("ai.gorsel.fotografCek")} icon={<Camera color={colors.white} size={16} />} onPress={takePhoto} disabled={isLive} /></View>
         <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
           <Button label={isLive ? t("ai.gorsel.canliyiDurdur") : t("ai.gorsel.canliKamera")} variant={isLive ? "danger" : "secondary"} icon={<Video color={isLive ? colors.white : colors.primary} size={16} />} onPress={toggleLive} />

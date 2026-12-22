@@ -49,6 +49,6 @@ describe("UX-029 — FGS panelinde işlevsiz iki düğme gizli", () => {
     expect(u.queryByText(/Otonom Biofeedback/)).toBeNull();
     expect(u.queryByText(/Kuyruklu/)).toBeNull();
     expect(u.queryByText(/Pro\+ anlık/)).toBeNull();
-    expect(u.queryAllByText("AI Analizini Başlat").length + u.queryAllByText(/Analiz et/i).length).toBeGreaterThan(0);
+    expect(u.queryAllByText("Değerlendir").length + u.queryAllByText(/Analiz et/i).length).toBeGreaterThan(0);
   });
 });

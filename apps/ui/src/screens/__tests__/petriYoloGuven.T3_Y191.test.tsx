@@ -91,9 +91,9 @@ async function analiz(conf: number) {
   fireEvent.press(u.getAllByLabelText("Petri Kuyu")[0]);
   await waitFor(() => u.getByText("Petri Kuyu Analizi"));
   await act(async () => { fireEvent.press(u.getByText("Galeriden Seç")); });
-  await waitFor(() => u.getByText("Petri Analizini Başlat"));
+  await waitFor(() => u.getByText("Değerlendir"));
   await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
-  await act(async () => { fireEvent.press(u.getByText("Petri Analizini Başlat")); });
+  await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
   await waitFor(() => u.getByText(/W1/));
   return u;
 }

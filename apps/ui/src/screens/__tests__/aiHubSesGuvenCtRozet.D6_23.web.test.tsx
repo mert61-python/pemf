@@ -112,7 +112,7 @@ async function hekimSesAnalizi(guvenilir: boolean) {
   await s.metneTikla("Kedi Sesi");
   aparat.dosyaSiradaki = new File([new Uint8Array([3, 3, 3])], "mia.wav", { type: "audio/wav" });
   await s.metneTikla("Ses Yükle");
-  await s.metneTikla("Ses Analizini Başlat");
+  await s.metneTikla("Değerlendir");
   await s.bosalt(10);
   expect(s.metin()).toContain("En olası 3 durum"); // ARA: hekim modülünün sonuç kutusu çizildi
 }
@@ -123,9 +123,9 @@ async function ctAnalizi(tas: number, bobrek: number, kist: number) {
   await hastaSec(s, "Mia");
   await s.metneTikla("Böbrek CT");
   aparat.dosyaSiradaki = new File([new Uint8Array([9, 9, 9])], "ct.jpg", { type: "image/jpeg" });
-  await s.metneTikla("Galeriden Seç");
+  await s.metneTikla("Dosya seç");
   await s.bosalt(10);
-  await s.metneTikla("CT Analizini Başlat");
+  await s.metneTikla("Değerlendir");
   await s.bosalt(10);
   expect(s.metin()).toContain("Tespit sayıları"); // ARA: CT sonuç kutusu çizildi
 }
@@ -200,7 +200,7 @@ test("SINIR B-6.31: `guvenilir` alanı YOK — 'güvenilir değil' uyarısı Ç�
   await s.metneTikla("Kedi Sesi");
   aparat.dosyaSiradaki = new File([new Uint8Array([3, 3, 3])], "mia.wav", { type: "audio/wav" });
   await s.metneTikla("Ses Yükle");
-  await s.metneTikla("Ses Analizini Başlat");
+  await s.metneTikla("Değerlendir");
   await s.bosalt(10);
   expect(s.metin()).toContain("En olası 3 durum"); // ARA: hekim modülünün sonuç kutusu çizildi
   expect(s.metin()).not.toContain("Bu sonuç güvenilir değil");

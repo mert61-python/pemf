@@ -107,7 +107,7 @@ async function analizEt(modul: "Fantom Tümör" | "Petri Kuyu", yanit: object) {
     fireEvent.press(u.getByText("Galeriden Seç"));
   });
   await act(async () => {
-    fireEvent.press(u.getByText(modul === "Fantom Tümör" ? "Fantom Analizini Başlat" : "Petri Analizini Başlat"));
+    fireEvent.press(u.getByText(modul === "Fantom Tümör" ? "Değerlendir" : "Değerlendir"));
   });
   await act(async () => {});
   expect((global as any).fetch).toHaveBeenCalledTimes(1); // ARA DOĞRULAMA: gerçek akış istek attı

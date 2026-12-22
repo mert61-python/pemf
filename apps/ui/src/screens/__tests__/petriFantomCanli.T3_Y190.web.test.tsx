@@ -153,8 +153,8 @@ async function modulAc(etiket: string, baslik: string) {
 }
 
 describe.each([
-  ["Petri Kuyu", "Petri Kuyu Analizi", "Petri Analizini Başlat", "/ai/vision/em_petri", PETRI],
-  ["Fantom Tümör", "Fantom Tümör Analizi", "Fantom Analizini Başlat", "/ai/vision/em_fantom", FANTOM],
+  ["Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir", "/ai/vision/em_petri", PETRI],
+  ["Fantom Tümör", "Fantom Tümör Analizi", "Değerlendir", "/ai/vision/em_fantom", FANTOM],
 ])("%s", (etiket, baslik, dugme, uc, sonuc) => {
   beforeEach(() => {
     mockYanit = sonuc;
@@ -163,7 +163,7 @@ describe.each([
   it("KRİTİK: 'Fotoğraf Çek' bu makinede SEÇİLİ kabin kamerasından (tarayıcı kamerası AÇILMAZ); ayrı 'Kabin kamerasından çek' YOK", async () => {
     const u = await modulAc(etiket, baslik);
     expect(u.queryByText("Kabin kamerasından çek")).toBeNull();
-    expect(u.getByText("Galeriden Seç")).toBeTruthy();
+    expect(u.getByText("Dosya seç")).toBeTruthy();
     await act(async () => { fireEvent.press(u.getByText("Fotoğraf Çek")); });
     await waitFor(() => expect(cagrilar("/settings/kabin-kamerasi/kare")).toHaveLength(1));
     expect(cagrilar("/settings/kabin-kamerasi/kare")[0][1].method).toBe("POST");

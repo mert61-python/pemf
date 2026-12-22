@@ -3,7 +3,7 @@
  */
 /**
  * KP-3 C · src/screens/AiHubScreen.tsx · HEKİM / ARAŞTIRMACI GÖRÜNTÜ MODÜLLERİ — WEB sözleşmeleri (her modülde AYNI iddialar):
- *  1) "Galeriden Seç" (web): `image/*` seçici (kamera İSTEMEZ) açılır; seçilen görüntü "Analizi Başlat" ile modülün ucuna çok parçalı
+ *  1) "Dosya seç" (web): `image/*` seçici (kamera İSTEMEZ) açılır; seçilen görüntü "Analizi Başlat" ile modülün ucuna çok parçalı
  *     `file` alanında, modülün DOSYA ADIYLA gider. İkinci seçimde önceki görüntünün nesne URL'si BIRAKILIR (gün boyu açık web
  *     istemcisinde bellek birikmez).
  *  2) Sunucu reddi → sunucunun Türkçe gerekçesi ekranda; fetch reddi → "istek gönderilemedi" (ham hata metni YOK).
@@ -123,7 +123,7 @@ async function moduluAc(m: Modul) {
 
 async function galeridenSec(icerik: string) {
   web.dosyaSiradaki = foto(icerik);
-  await metneBas(s, T("ai.ortak.galeridenSec"));
+  await metneBas(s, T("ai.ortak.dosyaSec"));
   await s.bosalt(4);
 }
 
@@ -236,7 +236,7 @@ describe.each(MODULLER.filter((m) => ESKI_SECICI.has(m.uc)))("KP-7 B · $uc eski
     (ImageManipulator.manipulateAsync as jest.Mock).mockReset().mockResolvedValue({ uri: "file:///eski-k.jpg", base64: btoa("JPEGBAYT") });
     await moduluAc(m);
     const dugme = Array.from(document.querySelectorAll("*")).filter(
-      (e) => (e.textContent || "").trim() === T("ai.ortak.galeridenSec") && !e.children.length,
+      (e) => (e.textContent || "").trim() === T("ai.ortak.dosyaSec") && !e.children.length,
     ).pop() as HTMLElement;
     saatiIlerlet();
     RNW.Platform.OS = "ios";

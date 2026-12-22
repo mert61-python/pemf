@@ -125,12 +125,12 @@ async function petriAc() {
   fireEvent.press(u.getAllByLabelText("Petri Kuyu")[0]);
   await waitFor(() => u.getByText("Petri Kuyu Analizi"));
   fireEvent.press(u.getByText("Galeriden Seç"));
-  await waitFor(() => expect(u.getByText("Petri Analizini Başlat")).toBeTruthy());
+  await waitFor(() => expect(u.getByText("Değerlendir")).toBeTruthy());
   return u;
 }
 
 async function analizEt(u: ReturnType<typeof render>) {
-  fireEvent.press(u.getByText("Petri Analizini Başlat"));
+  fireEvent.press(u.getByText("Değerlendir"));
   await waitFor(() => expect(global.fetch as jest.Mock).toHaveBeenCalled());
   return formAlanlari((global.fetch as jest.Mock).mock.calls[0][1].body);
 }
@@ -179,7 +179,7 @@ describe("Petri gelişmiş (araştırma) ayarları", () => {
     const u = await petriAc();
     paneliAc(u);
     fireEvent.changeText(u.getByLabelText("Küçültme (uzun kenar, px)"), "1");
-    fireEvent.press(u.getByText("Petri Analizini Başlat"));
+    fireEvent.press(u.getByText("Değerlendir"));
     await waitFor(() => expect(mockToast).toHaveBeenCalled());
     expect(global.fetch as jest.Mock).not.toHaveBeenCalled();
     expect(String(mockToast.mock.calls[0][0])).toMatch(/320/);

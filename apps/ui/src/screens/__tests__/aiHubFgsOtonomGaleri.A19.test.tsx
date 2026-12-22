@@ -103,7 +103,7 @@ async function galeridenAnaliz(otonom: boolean, ek: object = {}) {
     fireEvent.press(u.getByText("Galeriden Seç"));
   });
   await act(async () => {
-    fireEvent.press(u.getByText("AI Analizini Başlat"));
+    fireEvent.press(u.getByText("Değerlendir"));
   });
   await act(async () => {});
   const cagrilar = (global as any).fetch.mock.calls.filter((c: any[]) => String(c[0]).endsWith("/ai/vision/landmark"));

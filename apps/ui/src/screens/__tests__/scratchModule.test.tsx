@@ -103,7 +103,7 @@ describe("Yara Kapanma (Scratch) modülü", () => {
     const u = render(<Ekran />);
     await moduluAcVeSec(u);
     fetchYaniti(TAM_YANIT);
-    await act(async () => { fireEvent.press(u.getByText("Analiz Et")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
     await waitFor(() => u.getByText("%29.3"));
     expect(u.getByText("2085")).toBeTruthy();               // hücre kartı
@@ -124,7 +124,7 @@ describe("Yara Kapanma (Scratch) modülü", () => {
     const u = render(<Ekran />);
     await moduluAcVeSec(u);
     fetchYaniti({ ...TAM_YANIT, xai_image_base64: "XAI64", xai_side_by_side_base64: "P364" });
-    await act(async () => { fireEvent.press(u.getByText("Analiz Et")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText("XAI"));
     fireEvent.press(u.getByText("3'lü panel"));
     expect(u.getByTestId("sc-stage").props.source.uri).toContain("P364");
@@ -133,7 +133,7 @@ describe("Yara Kapanma (Scratch) modülü", () => {
     // peş peşe programatik basiş yutuluyordu) → ikinci basiştan önce bekle.
     await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
     fetchYaniti({ ...TAM_YANIT, xai_error: "Açıklama üretilemedi" });
-    await act(async () => { fireEvent.press(u.getByText("Analiz Et")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText(/Açıklama üretilemedi/));
     expect(u.queryByText("3'lü panel")).toBeNull();
   });
@@ -147,7 +147,7 @@ describe("Yara Kapanma (Scratch) modülü", () => {
     await moduluAcVeSec(u);
     fireEvent.press(u.getByText(/Isı haritası üret/));
     fetchYaniti({ ...TAM_YANIT, xai_image_base64: "XAI64", xai_side_by_side_base64: "P364" });
-    await act(async () => { fireEvent.press(u.getByText("Analiz Et")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText("XAI"));
     expect(u.getByTestId("sc-stage").props.source.uri).toContain("XAI64"); // sahne XAI ile AÇILDI
     fireEvent.press(u.getAllByText("Kapanma")[1]); // [0]=metrik etiketi, [1]=sekme chip'i
@@ -155,13 +155,13 @@ describe("Yara Kapanma (Scratch) modülü", () => {
     // Eski backend: XAI alanı da xai_error da yok → istenip gelmedi uyarısı
     await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
     fetchYaniti({ ...TAM_YANIT });
-    await act(async () => { fireEvent.press(u.getByText("Analiz Et")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText(/bu yanıtta gelmedi/));
     // Hücre-yok `uyari` yolu: XAI üretilmez (tasarım) → "gelmedi" uyarısı OLMAMALI
     await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
     fetchYaniti({ status: "success", n_cells: 0, closure: null, uyari: "Hucre tespit edilemedi",
       input_image_base64: "GIRDI64", scratch_yonu: "dikey", pixel_mm: 0.0016, device: "cpu" });
-    await act(async () => { fireEvent.press(u.getByText("Analiz Et")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText(/Hucre tespit edilemedi/));
     expect(u.queryByText(/bu yanıtta gelmedi/)).toBeNull();
   });
@@ -172,7 +172,7 @@ describe("Yara Kapanma (Scratch) modülü", () => {
     fetchYaniti({ status: "success", n_cells: 0, closure: null,
       uyari: "Hucre tespit edilemedi — goruntuyu ve objektif secimini kontrol edin.",
       input_image_base64: "GIRDI64", scratch_yonu: "dikey", pixel_mm: 0.0016, device: "cpu" });
-    await act(async () => { fireEvent.press(u.getByText("Analiz Et")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText(/kontrol edin/));
     expect(u.queryByText("Kapanma")).toBeNull();
     expect(u.queryByText("Segmentasyon")).toBeNull();
@@ -184,7 +184,7 @@ describe("Yara Kapanma (Scratch) modülü", () => {
     const u = render(<Ekran />);
     await moduluAcVeSec(u);
     fetchYaniti({ ...TAM_YANIT, closure: { ...TAM_YANIT.closure, closure_pct: 4.3, mean_gap_um: 1053 } });
-    await act(async () => { fireEvent.press(u.getByText("Analiz Et")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText("%4.3"));
     // Aynı-etiket yeniden-analizi kaydı GÜNCELLER (ölçüldü: kendisiyle Δ sahtesi) →
     // karşılaştırma FARKLI dosyayla yapılır.
@@ -193,7 +193,7 @@ describe("Yara Kapanma (Scratch) modülü", () => {
     await waitFor(() => u.getByText("CONTROL-24H.tif"));
     await act(async () => { await new Promise((r) => setTimeout(r, 450)); }); // 400ms çift-tık koruması
     fetchYaniti(TAM_YANIT);
-    await act(async () => { fireEvent.press(u.getByText("Analiz Et")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText("%29.3"));
 
     fireEvent.press(u.getByText(/Karşılaştır/));
@@ -234,7 +234,7 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
     expect(u.getByText(/TIF önizlemesi tarayıcıda gösterilemez/)).toBeTruthy();
 
     fetchYaniti({ ...TAM_YANIT, input_image_base64: "GIRDI64" });
-    await act(async () => { fireEvent.press(u.getByText("Analiz Et")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
     const on = await waitFor(() => u.getByLabelText(/Girdi görüntüsü önizlemesi: CONTROL-0H\.tif/));
     expect(on.props.source?.uri).toBe("data:image/jpeg;base64,GIRDI64");
@@ -245,7 +245,7 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
     const u = render(<Ekran />);
     await moduluAcVeSec(u);
     fetchYaniti(TAM_YANIT);
-    await act(async () => { fireEvent.press(u.getByText("Analiz Et")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
     await waitFor(() => u.getByText("%29.3"));
     await act(async () => { fireEvent.press(u.getByText("Analiz")); });

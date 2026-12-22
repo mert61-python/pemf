@@ -99,7 +99,7 @@ const say = (u: any, re: RegExp) => u.queryAllByText(re).length;
 
 describe("UX-043 · fantom sonucu", () => {
   it("hepsinde konum yok + mm² yok → eksik BİR kez; satırlar tek satır, konum tekrarı YOK", async () => {
-    const u = await analiz("Fantom Tümör", "Fantom Analizini Başlat", FANTOM([tumor("T1", null, null, 1200), tumor("T2", null, null, 800.4), tumor("T3", null, null)]));
+    const u = await analiz("Fantom Tümör", "Değerlendir", FANTOM([tumor("T1", null, null, 1200), tumor("T2", null, null, 800.4), tumor("T3", null, null)]));
     expect(u.getByTestId("sonuc-ortak-eksik").props.children).toBe(
       "Hiçbirinde konum çözülemedi (kabin dışı / geçersiz kesişim) · Alan: mm² hesaplanmadı (ölçek yok) — piksel alanı gösteriliyor");
     expect(say(u, /konum çözülemedi \(kabin dışı/)).toBe(1); // yalnız ortak satırda (BİR kez)
@@ -109,20 +109,20 @@ describe("UX-043 · fantom sonucu", () => {
   });
 
   it("karışık (birinde konum var) → ortak satır YOK, her satır kendi konumunu söyler", async () => {
-    const u = await analiz("Fantom Tümör", "Fantom Analizini Başlat", FANTOM([tumor("T1", [-43.6, -15, -9.2], 316), tumor("T2", null, 490)]));
+    const u = await analiz("Fantom Tümör", "Değerlendir", FANTOM([tumor("T1", [-43.6, -15, -9.2], 316), tumor("T2", null, 490)]));
     expect(u.queryByTestId("sonuc-ortak-eksik")).toBeNull();
     expect(u.queryByText("Tümör T1   ·   (-43.6, -15.0, -9.2) mm   ·   Alan: 316.0 mm²")).not.toBeNull();
     expect(u.queryByText("Tümör T2   ·   konum çözülemedi (kabin dışı / geçersiz kesişim)   ·   Alan: 490.0 mm²")).not.toBeNull();
   });
 
   it("'PEMF girdisi GEÇERSİZ' ile 'Tümör tespiti: güvenilir' AYRI satırlarda", async () => {
-    const u = await analiz("Fantom Tümör", "Fantom Analizini Başlat", FANTOM([tumor("T1", null, null)], true, false));
+    const u = await analiz("Fantom Tümör", "Değerlendir", FANTOM([tumor("T1", null, null)], true, false));
     expect(u.queryByText("⛔ PEMF girdisi GEÇERSİZ")).not.toBeNull();
     expect(u.queryByTestId("pemf-kapisi-tespit")?.props.children).toBe("Tümör tespiti: güvenilir");
   });
 
   it("[CSV indir] → fantom-tumorler.csv (başlık + mm / mm² / px; eksik hücre boş); [Panoya kopyala] aynı metin + ileti", async () => {
-    const u = await analiz("Fantom Tümör", "Fantom Analizini Başlat", FANTOM([tumor("T1", [-43.6, -15, -9.234], 316.04), tumor("T2", null, null, 1200.6), tumor(undefined, null, null, null)]));
+    const u = await analiz("Fantom Tümör", "Değerlendir", FANTOM([tumor("T1", [-43.6, -15, -9.234], 316.04), tumor("T2", null, null, 1200.6), tumor(undefined, null, null, null)]));
     await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
     expect(mockIndir).toHaveBeenCalledTimes(1);
     const [ad, csv] = mockIndir.mock.calls[0];
@@ -136,14 +136,14 @@ describe("UX-043 · fantom sonucu", () => {
   });
 
   it("panoya kopyalandıysa (web) 'Panoya kopyalandı.' iletisi", async () => {
-    const u = await analiz("Fantom Tümör", "Fantom Analizini Başlat", FANTOM([tumor("T1", null, null)]));
+    const u = await analiz("Fantom Tümör", "Değerlendir", FANTOM([tumor("T1", null, null)]));
     mockKopyala.mockResolvedValue("kopyalandi");
     await act(async () => { fireEvent.press(u.getByText(/Panoya kopyala|Paylaş \/ kopyala/)); });
     expect(mockToast).toHaveBeenCalledWith("Panoya kopyalandı.", "success");
   });
 
   it("dışa aktarma olmazsa hata iletisi (sessiz başarı YOK)", async () => {
-    const u = await analiz("Fantom Tümör", "Fantom Analizini Başlat", FANTOM([tumor("T1", null, null)]));
+    const u = await analiz("Fantom Tümör", "Değerlendir", FANTOM([tumor("T1", null, null)]));
     mockIndir.mockResolvedValue(false);
     mockKopyala.mockResolvedValue(null);
     await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
@@ -153,7 +153,7 @@ describe("UX-043 · fantom sonucu", () => {
   });
 
   it("tümör yoksa dışa aktarma düğmesi yok", async () => {
-    const u = await analiz("Fantom Tümör", "Fantom Analizini Başlat", FANTOM([]));
+    const u = await analiz("Fantom Tümör", "Değerlendir", FANTOM([]));
     expect(u.queryByText("CSV indir")).toBeNull();
     expect(u.queryByTestId("sonuc-ortak-eksik")).toBeNull();
   });
@@ -161,7 +161,7 @@ describe("UX-043 · fantom sonucu", () => {
 
 describe("UX-043 · petri sonucu", () => {
   it("konumlu kuyular → ortak satır yok; satır 'A1 · Sağlıklı · (x, y, z) mm · Alan'; CSV sınıf + gerekçe", async () => {
-    const u = await analiz("Petri Kuyu", "Petri Analizini Başlat", PETRI([kuyu("A1", "healthy", [19.3, 0, 0]), kuyu("B2", "cancer", [1, 2, 3], ["delta_b", "a,b"])]));
+    const u = await analiz("Petri Kuyu", "Değerlendir", PETRI([kuyu("A1", "healthy", [19.3, 0, 0]), kuyu("B2", "cancer", [1, 2, 3], ["delta_b", "a,b"])]));
     expect(u.queryByTestId("sonuc-ortak-eksik")).toBeNull();
     const satirA1 = u.getAllByText(/^A1/).map((n: any) => [].concat(n.props.children).map((c: any) => (typeof c === "string" ? c : c?.props?.children ?? "")).join(""));
     expect(satirA1).toEqual(["A1   ·   Sağlıklı   ·   (19.3, 0.0, 0.0) mm   ·   Alan: 150.0 mm²"]);
@@ -173,14 +173,14 @@ describe("UX-043 · petri sonucu", () => {
 
   it("kimliksiz kuyu sıra numarasıyla; gerekçesiz kanser kuyusunda mavi piksel gerekçesi satırda", async () => {
     const mavi = { ...kuyu("X", "cancer", [1, 2, 3]), well_id: undefined, n_cancer_pixels: 42 };
-    const u = await analiz("Petri Kuyu", "Petri Analizini Başlat", PETRI([mavi]));
+    const u = await analiz("Petri Kuyu", "Değerlendir", PETRI([mavi]));
     expect(u.queryAllByText(/42/).length).toBeGreaterThan(0);
     await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
     expect(mockIndir.mock.calls[0][1].split("\r\n")[1]).toBe("1,Kanser,1,2,3,150,900,");
   });
 
   it("hiçbir kuyuda konum yok → konum eksikliği BİR kez, satırlarda yok", async () => {
-    const u = await analiz("Petri Kuyu", "Petri Analizini Başlat", PETRI([kuyu("A1", "healthy", null), kuyu("A2", "healthy", null)]));
+    const u = await analiz("Petri Kuyu", "Değerlendir", PETRI([kuyu("A1", "healthy", null), kuyu("A2", "healthy", null)]));
     expect(u.getByTestId("sonuc-ortak-eksik").props.children).toBe("Hiçbirinde konum çözülemedi (kabin dışı / geçersiz kesişim)");
     expect(say(u, /konum çözülemedi \(kabin dışı/)).toBe(1); // yalnız ortak satırda (BİR kez)
   });

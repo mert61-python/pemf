@@ -126,8 +126,8 @@ async function analizEt(u: ReturnType<typeof render>, dugme: string) {
 describe("AII-3.9: PEMF kapısı başlığı kutunun hükmüyle çelişmez", () => {
   it("KRİTİK fantom: geçerli çerçeve + güvenilir tespit AMA layout_mismatch → başlık '✔ … geçerli' DEMEZ, kullanılamaz der", async () => {
     mockYanit = FANTOM_ENGELLI;
-    const u = await modulAc("Fantom Tümör", "Fantom Tümör Analizi", "Fantom Analizini Başlat");
-    await analizEt(u, "Fantom Analizini Başlat");
+    const u = await modulAc("Fantom Tümör", "Fantom Tümör Analizi", "Değerlendir");
+    await analizEt(u, "Değerlendir");
     await waitFor(() => u.getByTestId("pemf-kapisi"));
     expect(u.getByText(/ESAS ALINMAZ/)).toBeTruthy();
     expect(u.queryByText(/✔ PEMF girdisi geçerli/)).toBeNull();
@@ -137,8 +137,8 @@ describe("AII-3.9: PEMF kapısı başlığı kutunun hükmüyle çelişmez", () 
 
   it("KRİTİK petri: geçerli çerçeve AMA kontrol kuyucuğu kaçırıldı → başlık '✔ … geçerli' DEMEZ", async () => {
     mockYanit = PETRI_ENGELLI;
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Petri Analizini Başlat");
-    await analizEt(u, "Petri Analizini Başlat");
+    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
+    await analizEt(u, "Değerlendir");
     await waitFor(() => u.getByTestId("pemf-kapisi"));
     expect(u.queryByText(/✔ PEMF girdisi geçerli/)).toBeNull();
     expect(u.getByText(/⛔ Sonuç bobin sürüşüne KULLANILAMAZ/)).toBeTruthy();
@@ -146,8 +146,8 @@ describe("AII-3.9: PEMF kapısı başlığı kutunun hükmüyle çelişmez", () 
 
   it("KARŞIT: sürülebilir sonuçta başlık '✔ PEMF girdisi geçerli' aynen", async () => {
     mockYanit = PETRI_SURULEBILIR;
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Petri Analizini Başlat");
-    await analizEt(u, "Petri Analizini Başlat");
+    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
+    await analizEt(u, "Değerlendir");
     await waitFor(() => u.getByText("✔ PEMF girdisi geçerli"));
     expect(u.queryByText(/ESAS ALINMAZ/)).toBeNull();
   });

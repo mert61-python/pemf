@@ -196,21 +196,21 @@ it("Böbrek RNA: KIRC'siz sonuç olumlu, ısı haritası hatası görünür; tah
 });
 
 it("FGS: yüz bulunamadı → 'yüz yok' yorumu", async () => {
-  await analizEt("veterinarian", "ai.modul.yuzAgrisi.ad", "ai.ortak.galeridenSec", foto("Y"), "ai.fgs.analiziBaslat", "/ai/vision/landmark", [
+  await analizEt("veterinarian", "ai.modul.yuzAgrisi.ad", "ai.ortak.dosyaSec", foto("Y"), "ai.fgs.analiziBaslat", "/ai/vision/landmark", [
     { status: "success", detected: false, fgs_total: 4 },
   ]);
   expect(govdeMetni()).toContain(T("ai.fgs.yuzYok.baslik"));
 });
 
 it("Termal: güven gelmezse yüzdesiz başlık (anormallik ve normal); Retikülosit: eksik sayım boş, ısı haritası hatası görünür", async () => {
-  await analizEt("veterinarian", "ai.modul.termal.ad", "ai.ortak.galeridenSec", foto("T"), "ai.fgs.analiziBaslat", "/ai/vision/thermal", [
+  await analizEt("veterinarian", "ai.modul.termal.ad", "ai.ortak.dosyaSec", foto("T"), "ai.fgs.analiziBaslat", "/ai/vision/thermal", [
     { status: "success", prediction: { label: "Sick" } },
     { status: "success", prediction: { label: "Healthy" } },
   ], (i) => {
     expect(govdeMetni()).toContain(i === 0 ? T("ai.termal.anormallik") : T("ai.termal.anormallikYok"));
   });
   await s.sok(); webSok(); webKur((y) => ozel(y) as never); s = new Sahne();
-  await analizEt("veterinarian", "ai.modul.retikulosit.ad", "ai.ortak.galeridenSec", foto("R"), "ai.fgs.analiziBaslat", "/ai/vision/reticulocytes", [
+  await analizEt("veterinarian", "ai.modul.retikulosit.ad", "ai.ortak.dosyaSec", foto("R"), "ai.fgs.analiziBaslat", "/ai/vision/reticulocytes", [
     { status: "success", counts: {}, xai_error: "KP8 cam yok" },
   ]);
   const g = govdeMetni();
@@ -219,7 +219,7 @@ it("Termal: güven gelmezse yüzdesiz başlık (anormallik ve normal); Retikülo
 });
 
 it("Kedi Organ: güveni gelmeyen organ %0, en güvenilir başlıkta; 'organ çıkarılamadı' kaydı", async () => {
-  await analizEt("veterinarian", "ai.modul.kediOrgan.ad", "ai.ortak.galeridenSec", foto("O"), "ai.organ.analiziBaslat", "/ai/vision/cat_organ", [
+  await analizEt("veterinarian", "ai.modul.kediOrgan.ad", "ai.ortak.dosyaSec", foto("O"), "ai.organ.analiziBaslat", "/ai/vision/cat_organ", [
     { status: "success", n_organs: 2, organs: [{ name: "KP8-A" }, { name: "KP8-B", reliability: 0.4 }] },
     { status: "success", bulunamadi: "organ_cikarilamadi", organs: [] },
   ], (i) => {
