@@ -100,6 +100,9 @@ export const colors = {
   textSubtle: "#75829B",
   primary: "#4F8CFF",
   primarySoft: "#213A68",
+  /** UX-075 (Y562): SEÇİLİ sekme / ana düğme ZEMİNİ — beyaz yazıyla 5,4 : 1 (`primary` zeminde 3,2 : 1 idi). `primary` YAZI / çizgi
+   *  rengi olarak kalır (koyu zeminde 5,6 : 1); tek renk ikisini birden sağlayamaz. Değer `gradients.primaryDeep` sonu. */
+  primaryStrong: "#2F63D6",
   success: "#22C55E",
   successSoft: "#183B2A",
   warning: "#F59E0B",
@@ -152,12 +155,16 @@ export const radius = {
   btn: rs(13),  // PREMIUM: buton yarıçapı
 };
 
+/** UX-075 (Y562): EN KÜÇÜK YAZI 12 px — `small` / `caption` ölçekle 12'nin ALTINA inmez (320 px telefonda rf(11) = 10 idi);
+ *  büyük ölçekte büyüme sürer. Sabit küçük punto yazan bileşenler de bu tabanı kullanır (`typography.small`). */
+const EN_KUCUK_PUNTO = 12;
+
 export const typography = {
   title: rf(24),
   subtitle: rf(16),
   body: rf(14),
-  caption: rf(12),
-  small: rf(11)
+  caption: Math.max(EN_KUCUK_PUNTO, rf(12)),
+  small: Math.max(EN_KUCUK_PUNTO, rf(11))
 };
 
 export const shadows = {

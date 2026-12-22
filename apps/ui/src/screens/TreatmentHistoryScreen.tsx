@@ -768,7 +768,7 @@ function Detail({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   segment: { flexDirection: "row", backgroundColor: colors.bgAlt, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: rs(4), gap: rs(4), marginBottom: spacing.md },
   segmentBtn: { flex: 1, paddingVertical: spacing.sm, borderRadius: rs(6), alignItems: "center", justifyContent: "center" },
-  segmentBtnActive: { backgroundColor: colors.primary },
+  segmentBtnActive: { backgroundColor: colors.primaryStrong }, // UX-075: beyaz yazı 5,4 : 1 (primary zeminde 3,2 idi)
   segmentText: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "700" },
   segmentTextActive: { color: colors.white },
   loadMoreBtn: {
@@ -915,7 +915,7 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top'
   },
   btnPrimary: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryStrong, // UX-075: "Görünenleri PDF İndir" beyaz yazı 5,4 : 1 (3,2 idi)
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     borderRadius: 8,

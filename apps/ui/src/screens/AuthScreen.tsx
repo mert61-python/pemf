@@ -532,7 +532,7 @@ const styles = StyleSheet.create({
     padding: rs(4), borderWidth: 1, borderColor: colors.border, marginBottom: spacing.xs,
   },
   tab: { flex: 1, paddingVertical: spacing.sm, borderRadius: radius.sm, alignItems: "center" },
-  tabActive: { backgroundColor: colors.primary },
+  tabActive: { backgroundColor: colors.primaryStrong }, // UX-075: beyaz yazı 5,4 : 1 (primary zeminde 3,2 idi)
   tabText: { color: colors.textMuted, fontWeight: "700", fontSize: typography.body },
   tabTextActive: { color: colors.white },
 
@@ -580,7 +580,7 @@ const styles = StyleSheet.create({
   notice: { color: colors.success, fontSize: typography.small, textAlign: "center" },
   submit: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm,
-    backgroundColor: colors.primary, borderRadius: radius.md, minHeight: rs(54),
+    backgroundColor: colors.primaryStrong, borderRadius: radius.md, minHeight: rs(54), // UX-075: seçili / ana zemin
     paddingVertical: spacing.md, paddingHorizontal: spacing.lg, marginTop: spacing.xs,
     shadowColor: colors.primary, shadowOpacity: 0.4, shadowRadius: 14, shadowOffset: { width: 0, height: rs(4) }, elevation: 6,
   },
