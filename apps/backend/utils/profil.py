@@ -67,6 +67,12 @@ def seans_profili(profil, treatment_mode) -> str:
     return ARASTIRMA if any(m.startswith(o) for o in ARASTIRMA_SEANS_ONEKLERI) else VETERINER
 
 
+def hasta_profilde_mi(profil_alani, istenen: str) -> bool:
+    """Hasta / denek kaydı istenen profilde görünür mü? Yazılmış profil → yalnız o; boş (eski) → `ESKI_HASTA_PROFILLERI`."""
+    p = gecerli_profil(profil_alani)
+    return (p == istenen) if p else (istenen in ESKI_HASTA_PROFILLERI)
+
+
 def sqlite_islevleri(conn) -> None:
     """SQL süzgeçlerinde kullanılan işlevleri bağlantıya kaydeder (`pemf_ai_profil`, `pemf_seans_profil`) — süzgeç SQL'de koşar,
     böylece sayfalama (`before_id` / `LIMIT`) süzülmüş kümeyle tutarlı kalır."""
