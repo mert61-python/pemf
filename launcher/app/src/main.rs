@@ -72,6 +72,9 @@ const KAPANIS_YAKMA_BEKLENIYOR: u8 = 1;
 const KAPANIS_YAKMA_BITTI: u8 = 2;
 /// LN L3: ana pencere arayüzüne "yakma bitince kapanacak" uyarısı (`index.html` dinler → `kapanisYakmaBekleniyor`).
 const OLAY_KAPANIS_YAKMA_BEKLENIYOR: &str = "pemf://kapanis-yakma-bekleniyor";
+/// SHP-3: uygulama penceresi sayfayı YÜKLEDİ (`on_page_load` Finished) → başlatıcı arayüzü "açıldı" der ve 4/4'ü işaretler (`index.html`
+/// dinler). Eskiden "hazır — uygulama penceresi açıldı" backend sağlıklı olur olmaz yazılıyordu; pencere 51 sn sonra geldi (sahip 21-12).
+const OLAY_UYGULAMA_PENCERESI_YUKLENDI: &str = "pemf://uygulama-penceresi-yuklendi";
 
 impl Default for AppState {
     fn default() -> Self {
@@ -3088,6 +3091,25 @@ mod tests {
             "arayüz yakma uyarısını dinlemiyor / göstermiyor"
         );
         assert_eq!(OLAY_KAPANIS_YAKMA_BEKLENIYOR, "pemf://kapanis-yakma-bekleniyor");
+    }
+
+    /// SHP-3: uygulama penceresinin sayfa yükleme BİTİŞİ ana pencereye olay olarak gider; arayüz onu dinler. Kart algılayıcısı açılışta kurulur.
+    #[test]
+    fn KRITIK_SHP3_pencere_YUKLENDI_olayi_ve_kart_algilayicisi_BAGLI() {
+        let soy = kabuk_soy();
+        let ow = &soy[soy.find("fn open_app_window(").expect("open_app_window yok")..];
+        let pl = &ow[ow.find(".on_page_load(").expect("on_page_load yok")..];
+        let fin = pl.find("PageLoadEvent::Finished").expect("Finished kolu yok");
+        let emit = pl.find(r#"w.emit_to("main", OLAY_UYGULAMA_PENCERESI_YUKLENDI, ())"#).expect("pencere yüklenince arayüze olay gitmiyor");
+        assert!(fin < emit && emit < pl.find(".build()").expect("build yok"), "olay Finished kolunda değil");
+        assert_eq!(OLAY_UYGULAMA_PENCERESI_YUKLENDI, "pemf://uygulama-penceresi-yuklendi");
+        let html = include_str!("../ui/index.html");
+        assert!(html.contains(r#"listen("pemf://uygulama-penceresi-yuklendi", "#), "arayüz pencere yükleme olayını dinlemiyor");
+        let kur = soy.find(".setup(|app| {").expect("setup yok");
+        assert!(
+            soy[kur..].find("backend::KART_ALGILAYICI.set(backend::kart_varligi_sistemden)").is_some_and(|i| i < 400),
+            "kart algılayıcısı açılışta kurulmuyor (kart yokken 45 sn beklenir)"
+        );
     }
 
     /// KI G1 (22 A3a G1): yakma sürerken ANA pencere kapanışında İKİ ayrı azami bekleme vardı — `CloseRequested` bekleyicisi

@@ -910,6 +910,7 @@
       const pkgLabel = (what) => (what === "base" ? t().appCore : what === "Güncelleme" ? t().updateWhat : profName(what));
       function resetInstallUI() {
         dl = { what: null, done: 0, t: 0, speed: 0 };
+        pencereAsamasi = null; pencereOnceYuklendi = false; // SHP-3: her akış "açıldı"yı kendi pencere olayıyla söyler
         const bar = $("bar"); bar.classList.add("indet"); bar.querySelector("i").style.width = "0%";
         $("pct").textContent = ""; $("dl-bytes").textContent = "—";
         $("dl-speed").textContent = "—"; $("dl-eta").textContent = "—"; $("status").textContent = "";
@@ -1966,7 +1967,46 @@
       }
       function guncAdimIlerle(step) {
         const n = guncAdimNo(step);
-        if (guncAdimKutusu && n) guncAdimlariCiz(guncAdimKutusu, n);
+        // SHP-3: "ready" = backend SAĞLIKLI, pencere henüz yok → 4/4 "Yeniden başlatılıyor" pencere sayfayı yükleyince işaretlenir.
+        if (guncAdimKutusu && n) guncAdimlariCiz(guncAdimKutusu, n === 5 && pencereAsamasi !== "yuklendi" ? 4 : n);
+      }
+
+      // ── SHP-3 (sahip 21-12, 2.4.1 → 2.4.2 geçişi): "hazır — uygulama penceresi açıldı" backend sağlıklı olur olmaz yazılıyordu; pencere ise
+      // kart yazılımı kararı (güncellemede en çok 45 sn) + oturum devri + sayfa yüklemesinden SONRA geldi (ölçüm 51 sn) → kullanıcı yanlış
+      // anlıyordu. Artık: güncellemede "Kart yazılımı denetleniyor… (en çok 45 sn)", sonra "Uygulama penceresi açılıyor… (biraz sürebilir)" +
+      // belirsiz çubuk; "açıldı", %100 ve 4/4 YALNIZ pencerenin sayfa yükleme bitişinde (Rust `on_page_load` Finished →
+      // `pemf://uygulama-penceresi-yuklendi`). Olay hiç gelmezse (pencere kurulamadı → tarayıcı) en çok PENCERE_YUKLEME_MS beklenir, "açıldı" DENMEZ.
+      const PENCERE_YUKLEME_MS = 30000;
+      let pencereAsamasi = null;      // null · "kart" (güncelleme: firmware kararı) · "pencere" (pencere açılıyor) · "yuklendi"
+      let pencereOnceYuklendi = false; // olay "kart" aşamasında geldi (yeniden yükleme yanıttan önce bitti) → pencere aşamasına girince sayılır
+      let pencereBekleyen = null;
+      function pencereDurumuYaz() {
+        const x = t(), fill = $("bar").querySelector("i");
+        if (pencereAsamasi === "yuklendi") {
+          $("bar").classList.remove("indet"); fill.style.width = "100%"; $("pct").textContent = "%100";
+          $("status").textContent = x.ready;
+          return;
+        }
+        indet(true); $("pct").textContent = "";
+        $("status").textContent = pencereAsamasi === "kart" ? tf("kartDenetimi", { sn: 45 }) : x.pencereAciliyor;
+      }
+      function pencereYuklendiIsle() {
+        if (pencereAsamasi === "kart") { pencereOnceYuklendi = true; return; }
+        if (pencereAsamasi !== "pencere") return;
+        pencereAsamasi = "yuklendi";
+        if (guncAdimKutusu) guncAdimlariCiz(guncAdimKutusu, 5);
+        pencereDurumuYaz();
+        if (pencereBekleyen) { const coz = pencereBekleyen; pencereBekleyen = null; coz(); }
+      }
+      /// Güncelleme akışı (`apply_runtime_update` döndü = kart kararı + oturum devri bitti, pencere yeniden yükleniyor): pencerenin sayfa
+      /// yüklemesini bekle (olay ya da en çok PENCERE_YUKLEME_MS).
+      async function pencereYuklenmesiniBekle() {
+        if (pencereAsamasi === "yuklendi") return;
+        pencereAsamasi = "pencere";
+        if (pencereOnceYuklendi) { pencereYuklendiIsle(); return; }
+        pencereDurumuYaz();
+        await new Promise((coz) => { pencereBekleyen = coz; setTimeout(coz, PENCERE_YUKLEME_MS); });
+        pencereBekleyen = null;
       }
 
       // ---------- progress events ----------
@@ -2020,13 +2060,16 @@
             $("status").textContent = `${pkgLabel(p.what)} ${x.extracting}`;
             break;
           case "starting_backend":
+            setInstallControls("yok"); // SHP-3: paket takas edildi — Duraklat / İptal bu aşamada işe yaramaz
             $("inst-title").textContent = x.instStart; indet(true); $("pct").textContent = "";
             $("dl-bytes").textContent = "—"; $("dl-speed").textContent = "—"; $("dl-eta").textContent = "—";
             $("status").textContent = `${x.starting} (:${p.port})`;
             break;
           case "ready":
-            $("bar").classList.remove("indet"); fill.style.width = "100%"; $("pct").textContent = "%100";
-            $("status").textContent = x.ready;
+            // SHP-3: backend sağlıklı ≠ pencere açıldı ("açıldı" yalnız `pencereYuklendiIsle`de).
+            setInstallControls("yok");
+            if (pencereAsamasi === null) pencereAsamasi = guncAdimKutusu ? "kart" : "pencere";
+            pencereDurumuYaz();
             break;
         }
       }
@@ -2036,6 +2079,8 @@
       // LN L3 · Y82: kapanış, kart yazılımı (STM32) yakılırken ERTELENDİ — kullanıcıya söyle; pencere yakma bitince kendisi kapanır
       // (olay pencere iş parçacığından gönderilir — `install://progress`in spawn_blocking sorunu burada yok).
       try { listen("pemf://kapanis-yakma-bekleniyor", () => notice(t().kapanisYakmaBekleniyor)); } catch (_) {}
+      // SHP-3: uygulama penceresi sayfayı yükledi (kabuk.rs `on_page_load` Finished, pencere iş parçacığından).
+      try { listen("pemf://uygulama-penceresi-yuklendi", () => pencereYuklendiIsle()); } catch (_) {}
       let pollTimer = null;
       function startPolling() {
         stopPolling();
@@ -2072,6 +2117,7 @@
 
       // Kurulum kontrol düğmeleri: running=Duraklat+İptal, paused=Devam Et+İptal.
       function setInstallControls(mode) {
+        if (mode === "yok") { $("btn-pause").hidden = true; $("btn-resume").hidden = true; $("btn-cancel").hidden = true; return; }
         const running = mode === "running";
         if (running) pausedOp = false; // [5.6] koşan görev var → İptal yine bayrak yoluyla çalışır
         $("btn-cancel").hidden = false;
@@ -2277,6 +2323,7 @@
             else notice(r.kod === "firmware_uyumsuz" ? t().rtRollbackFirmware : t().rtRollback);
             return true;
           }
+          await pencereYuklenmesiniBekle(); // SHP-3: "açıldı" + 4/4 yalnız pencere sayfayı yükleyince
           await refreshEnv(); renderChips(); show("s-ready"); notice(t().rtDone);
           // Güncelleme sonrası backend ZATEN çalışıyor (sağlık kapısı onu başlattı) →
           // kullanıcı "Başlat"a bastığında ikinci bir süreç açılmaz (start_installed sahiplenir).

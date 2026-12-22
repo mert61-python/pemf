@@ -282,6 +282,7 @@
     "instVerify": "Doğrulanıyor…",
     "install": "Kur ve Başlat",
     "kapanisYakmaBekleniyor": "Kart yazılımı (STM32) şu anda güncelleniyor. Yarıda kesilirse kart açılmayabilir — lütfen bilgisayarı kapatmayın. Güncelleme bitince uygulama kendiliğinden kapanacak.",
+    "kartDenetimi": "Kart yazılımı denetleniyor… (en çok {{sn}} sn)",
     "keepOne": "En az bir profil seçili kalmalı",
     "kilavuz": {
       "connect": "Veteriner modunda PEMF cihazı (bobin 1-7) bilgisayara USB kablosuyla bağlanır; uygulama kartı otomatik bulur, ağ ayarı gerekmez. Karma kurulumda (ESP etkin) bobin 8 ayrıca bilgisayarın PEMF-Gateway Wi-Fi erişim noktasına bağlanır.",
@@ -404,6 +405,7 @@
     "paylasimKuruldu": "Paylaşım kuruldu. Geçerli olması için bu hesapta VE veriyi kuran hesapta Windows oturumunu bir kez kapatıp yeniden açın, sonra uygulamayı başlatın.",
     "paylasimKvkk": "“Paylaşımı kur” tek seferlik yönetici izniyle (UAC) bu bilgisayarda “PEMF Data Users” grubunu kurar, bu hesabı ve veriyi kuran hesabı gruba ekler: hasta verisi bu bilgisayarda gruptaki Windows hesapları arasında PAYLAŞILIR.",
     "paylasimOturumYenile": "Grup zaten kurulu: paylaşımı daha önce kurduysanız bu hesapta Windows oturumunu kapatıp yeniden açın; yetmezse yeniden kurun.",
+    "pencereAciliyor": "Uygulama penceresi açılıyor… (biraz sürebilir)",
     "profilMeta": {
       "home": {
         "aciklama": "Kedi teşhis modelleri — hastalık, organ, görüntü, ses",

@@ -74,6 +74,7 @@ window.PEMF_I18N_KATALOG = {
   "instVerify": "Verifying…",
   "install": "Install & Start",
   "kapanisYakmaBekleniyor": "The board firmware (STM32) is being updated right now. If it is interrupted the board may not start — please do not turn off the computer. The app will close by itself when the update finishes.",
+  "kartDenetimi": "Checking the board firmware… (up to {{sn}} s)",
   "keepOne": "Keep at least one profile",
   "kilavuz": {
    "connect": "In veterinary mode the PEMF device (coils 1-7) connects to the computer with a USB cable; the app finds the board automatically, no network setup needed. In a hybrid installation (ESP enabled), coil 8 also joins the computer's PEMF-Gateway Wi-Fi access point.",
@@ -196,6 +197,7 @@ window.PEMF_I18N_KATALOG = {
   "paylasimKuruldu": "Sharing is set up. For it to take effect, sign out of Windows and back in once on this account AND on the account that set up the data, then start the app.",
   "paylasimKvkk": "“Set up sharing” uses a one-time administrator permission (UAC) to create the “PEMF Data Users” group on this computer and add this account and the account that set up the data to it: patient data is SHARED between the Windows accounts in that group on this computer.",
   "paylasimOturumYenile": "The group already exists: if you set up sharing before, sign out of Windows on this account and sign back in; if that does not help, set it up again.",
+  "pencereAciliyor": "Opening the app window… (this may take a while)",
   "profilMeta": {
    "home": {
     "aciklama": "Feline diagnostic models — disease, organ, imaging, sound",
@@ -346,6 +348,7 @@ window.PEMF_I18N_KATALOG = {
   "instVerify": "Doğrulanıyor…",
   "install": "Kur ve Başlat",
   "kapanisYakmaBekleniyor": "Kart yazılımı (STM32) şu anda güncelleniyor. Yarıda kesilirse kart açılmayabilir — lütfen bilgisayarı kapatmayın. Güncelleme bitince uygulama kendiliğinden kapanacak.",
+  "kartDenetimi": "Kart yazılımı denetleniyor… (en çok {{sn}} sn)",
   "keepOne": "En az bir profil seçili kalmalı",
   "kilavuz": {
    "connect": "Veteriner modunda PEMF cihazı (bobin 1-7) bilgisayara USB kablosuyla bağlanır; uygulama kartı otomatik bulur, ağ ayarı gerekmez. Karma kurulumda (ESP etkin) bobin 8 ayrıca bilgisayarın PEMF-Gateway Wi-Fi erişim noktasına bağlanır.",
@@ -468,6 +471,7 @@ window.PEMF_I18N_KATALOG = {
   "paylasimKuruldu": "Paylaşım kuruldu. Geçerli olması için bu hesapta VE veriyi kuran hesapta Windows oturumunu bir kez kapatıp yeniden açın, sonra uygulamayı başlatın.",
   "paylasimKvkk": "“Paylaşımı kur” tek seferlik yönetici izniyle (UAC) bu bilgisayarda “PEMF Data Users” grubunu kurar, bu hesabı ve veriyi kuran hesabı gruba ekler: hasta verisi bu bilgisayarda gruptaki Windows hesapları arasında PAYLAŞILIR.",
   "paylasimOturumYenile": "Grup zaten kurulu: paylaşımı daha önce kurduysanız bu hesapta Windows oturumunu kapatıp yeniden açın; yetmezse yeniden kurun.",
+  "pencereAciliyor": "Uygulama penceresi açılıyor… (biraz sürebilir)",
   "profilMeta": {
    "home": {
     "aciklama": "Kedi teşhis modelleri — hastalık, organ, görüntü, ses",

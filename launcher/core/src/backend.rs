@@ -226,12 +226,31 @@ pub fn firmware_karari_govdeden(govde: &str) -> FirmwareKarari {
 /// çoğu zaman henüz yoktur. `Bekliyor` sürdükçe (ya da yoklama yanıtsızken) `aralik` ile yeniden yoklanır; alan yoksa / `null` ise HEMEN, bütçe dolarsa `Bilinmiyor` (geri alma YOK —
 /// fail-safe yön: bilinmeyene dayanarak çalışan bir güncelleme geri alınmaz; eski backend'ler alanı hiç yayınlamaz).
 pub fn firmware_kararini_bekle(port: u16, azami: Duration, aralik: Duration) -> FirmwareKarari {
+    firmware_kararini_bekle_ile(port, azami, aralik, &|| KART_ALGILAYICI.get().map_or(KartVarligi::Bilinmiyor, |f| f()))
+}
+
+/// `firmware_kararini_bekle`in gövdesi; kart algılayıcısı parametre (testler sahte algılayıcıyla ölçer). SHP-3 (sahip 21-12): ilk yoklamada
+/// karar yoksa kart BİR KEZ sorulur — yalnız KESİN "takılı değil"de (`KartVarligi::Yok`) beklenmez → `Bilinmiyor` (bütçe sonundaki sonuçla
+/// AYNI: kart yoksa el sıkışma kararı hiç gelmez). `Var` / `Bilinmiyor` → döngü ve 45 sn'lik bütçe AYNEN (Y16 / Y81 kart takılıyken değişmez).
+pub fn firmware_kararini_bekle_ile(
+    port: u16,
+    azami: Duration,
+    aralik: Duration,
+    kart: &dyn Fn() -> KartVarligi,
+) -> FirmwareKarari {
     let son = Instant::now() + azami;
+    let mut kart_soruldu = false;
     loop {
         match saglik_govdesi(port).map(|b| firmware_karari_govdeden(&b)) {
             // Karar henüz yok ya da bu yoklama yanıtsız (yük altındaki backend) → bütçe içinde yeniden yokla.
             Some(FirmwareKarari::Bekliyor) | None => {}
             Some(k) => return k,
+        }
+        if !kart_soruldu {
+            kart_soruldu = true;
+            if kart() == KartVarligi::Yok {
+                return FirmwareKarari::Bilinmiyor;
+            }
         }
         if Instant::now() + aralik > son {
             return FirmwareKarari::Bilinmiyor;
@@ -239,6 +258,120 @@ pub fn firmware_kararini_bekle(port: u16, azami: Duration, aralik: Duration) -> 
         std::thread::sleep(aralik);
     }
 }
+
+/// SHP-3 (sahip 21-12; 2.4.1 → 2.4.2 geçişinde backend açıldıktan sonra pencereye oturum devri 51 sn, normal açılış 10 sn): kart TAKILI
+/// DEĞİLSE firmware kararı hiç gelmez ve 45 sn'lik bütçenin tamamı bekleniyordu. Kartın varlığı BAŞLATICI tarafında sorulur (backend'e
+/// alan EKLENMEDEN — SHP-3 "(a) yolu"); karar backend'in port seçiminin AYNASIDIR (`apps/backend/utils/stm32_transport.py`
+/// `_select_candidate` / `_autodetect_stlink`). Şüphede `Var` / `Bilinmiyor` → eskisi gibi beklenir.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum KartVarligi {
+    /// Backend'in deneyeceği port sistemde VAR (kart takılı olabilir) → karar bütçe içinde beklenir.
+    Var,
+    /// Backend'in deneyebileceği hiçbir port YOK (kesin) → karar gelmeyecek, beklenmez.
+    Yok,
+    /// Bilinemedi (yoklama başarısız, `socket://` / `SIM` gibi seri olmayan hedef, algılayıcı kurulmamış) → beklenir.
+    Bilinmiyor,
+}
+
+/// Sistemdeki bir seri port (Windows "Ports" sınıfı aygıt): `ad` "COM5", `kimlik` PnP aygıt kimliği (`USB\VID_0483&PID_374B&MI_02\…`),
+/// `aciklama` aygıt adı ("STMicroelectronics STLink Virtual COM Port (COM5)").
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SeriPort {
+    pub ad: String,
+    pub kimlik: String,
+    pub aciklama: String,
+}
+
+/// ST-Link VCP USB kimliği — `stm32_transport.py` `ST_LINK_USB_VID` / `ST_LINK_USB_PIDS` AYNASI (V1 / V2 / V2-1 / V3).
+pub const ST_LINK_VID: u16 = 0x0483;
+pub const ST_LINK_PIDLERI: [u16; 8] = [0x3744, 0x3748, 0x374B, 0x374D, 0x374E, 0x374F, 0x3752, 0x3753];
+/// Backend'in varsayılan / geri düşüş portu (`FIXED_STM32_PORT`).
+pub const STM_VARSAYILAN_PORT: &str = "COM10";
+
+/// PnP kimliğindeki `VID_xxxx` / `PID_xxxx` (onaltılık) değerleri.
+fn usb_kimligi(kimlik: &str) -> (Option<u16>, Option<u16>) {
+    let k = kimlik.to_ascii_uppercase();
+    let al = |on: &str| {
+        let i = k.find(on)? + on.len();
+        u16::from_str_radix(k.get(i..i + 4)?, 16).ok()
+    };
+    (al("VID_"), al("PID_"))
+}
+
+/// `_autodetect_stlink` AYNASI: VID 0x0483 + ST-Link PID'i ya da açıklamada (tire atılmış, büyük harf) "STLINK".
+pub fn stlink_mi(p: &SeriPort) -> bool {
+    let (vid, pid) = usb_kimligi(&p.kimlik);
+    let st_pid = vid == Some(ST_LINK_VID) && pid.is_some_and(|x| ST_LINK_PIDLERI.contains(&x));
+    st_pid || p.aciklama.to_ascii_uppercase().replace('-', "").contains("STLINK")
+}
+
+/// Saf karar (`_select_candidate` AYNASI). `stm_port` = backend'e geçen `PEMF_STM_PORT` (başlatıcı boşsa `auto` geçirir —
+/// `install::ENV_STM_PORT`); `portlar` = sistemdeki seri portlar (`None` = yoklanamadı).
+/// - `auto` / `otomatik` / boş: ST-Link VCP ya da geri düşüş `COM10` varsa `Var`, ikisi de yoksa `Yok`.
+/// - `COMn`: o port varsa `Var`, yoksa `Yok`.
+/// - başka her şey (`socket://`, `SIM`, …) ya da yoklanamadı: `Bilinmiyor` (beklenir).
+pub fn kart_varligi(stm_port: Option<&str>, portlar: Option<&[SeriPort]>) -> KartVarligi {
+    let Some(portlar) = portlar else {
+        return KartVarligi::Bilinmiyor;
+    };
+    let hedef = stm_port.map(str::trim).filter(|s| !s.is_empty()).unwrap_or("auto");
+    let var = |ad: &str| portlar.iter().any(|p| p.ad.eq_ignore_ascii_case(ad));
+    let sonuc = |b: bool| if b { KartVarligi::Var } else { KartVarligi::Yok };
+    if hedef.eq_ignore_ascii_case("auto") || hedef.eq_ignore_ascii_case("otomatik") {
+        return sonuc(portlar.iter().any(stlink_mi) || var(STM_VARSAYILAN_PORT));
+    }
+    let com = hedef.get(..3).is_some_and(|x| x.eq_ignore_ascii_case("COM"))
+        && hedef.get(3..).is_some_and(|x| !x.is_empty() && x.bytes().all(|c| c.is_ascii_digit()));
+    if com {
+        return sonuc(var(hedef));
+    }
+    KartVarligi::Bilinmiyor
+}
+
+/// Seri port yoklama betiğinin çıktısı (`PORT|<kimlik>|<ad>` satırları + sonda `TAMAM`) → portlar. Betik başarısız bittiyse ya da
+/// `TAMAM` yoksa (yarım çıktı) `None` (→ `Bilinmiyor`, beklenir). Adında `(COMn)` olmayan aygıt (ör. paralel port) atlanır.
+pub fn seri_portlari_yorumla(basarili: bool, stdout: &[u8]) -> Option<Vec<SeriPort>> {
+    let s = String::from_utf8_lossy(stdout);
+    if !basarili || !s.lines().any(|l| l.trim() == "TAMAM") {
+        return None;
+    }
+    let mut portlar = Vec::new();
+    for satir in s.lines() {
+        let Some(govde) = satir.trim().strip_prefix("PORT|") else { continue };
+        let (kimlik, aciklama) = govde.split_once('|').unwrap_or((govde, ""));
+        let Some(bas) = aciklama.rfind("(COM") else { continue };
+        let Some(son) = aciklama[bas..].find(')') else { continue };
+        portlar.push(SeriPort {
+            ad: aciklama[bas + 1..bas + son].to_string(),
+            kimlik: kimlik.to_string(),
+            aciklama: aciklama.to_string(),
+        });
+    }
+    Some(portlar)
+}
+
+/// Windows "Ports" sınıfı (GUID `4d36e978-…`) aygıtlarını listeleyen PowerShell betiği (yalnız OKUR; hata → çıkış 3, `TAMAM` yok).
+pub const SERI_PORT_BETIGI: &str = "try { Get-CimInstance Win32_PnPEntity -ErrorAction Stop -Filter \"ClassGuid='{4d36e978-e325-11ce-bfc1-08002be10318}'\" | \
+     ForEach-Object { 'PORT|' + $_.PNPDeviceID + '|' + $_.Name }; 'TAMAM' } catch { exit 3 }";
+
+/// Seri portları yokla (konsol penceresi AÇMADAN — `platform::gizli_komut`). PowerShell programı parametre: testler başlatılamayan
+/// bir adla başarısız kolu ölçer. Başlatılamadı / başarısız → `None`.
+pub fn seri_portlari_kos(program: &str) -> Option<Vec<SeriPort>> {
+    let o = crate::platform::gizli_komut(program)
+        .args(["-NoProfile", "-NonInteractive", "-Command", SERI_PORT_BETIGI])
+        .output()
+        .ok()?;
+    seri_portlari_yorumla(o.status.success(), &o.stdout)
+}
+
+/// Üretim algılayıcısı: başlatıcının ortamındaki `PEMF_STM_PORT` (backend onu devralır; yoksa `auto` geçer) + sistemdeki seri portlar.
+pub fn kart_varligi_sistemden() -> KartVarligi {
+    let hedef = std::env::var(install::ENV_STM_PORT).ok();
+    kart_varligi(hedef.as_deref(), seri_portlari_kos("powershell").as_deref())
+}
+
+/// Üretimde uygulama açılışında BİR KEZ kurulur (`kabuk.rs` `.setup`). Kurulmamışsa (testler, eski yollar) `Bilinmiyor` → eskisi gibi beklenir.
+pub static KART_ALGILAYICI: std::sync::OnceLock<fn() -> KartVarligi> = std::sync::OnceLock::new();
 
 /// Firmware kararı bekleme bütçesi: backend yedek ölçümü 20 sn (`DONANIM_KARAR_YEDEK_S`) + uyum varlığı çekimi (≤15 sn) + pay.
 /// S-YLI.4: yedek ölçümden sonra kalan pay, geç takılan kartın el sıkışma kararını bekleme penceresidir (bütçe DEĞİŞMEDİ).
@@ -2034,6 +2167,110 @@ mod tests {
             "karar hiç gelmezse geri alma YOK (bilinmiyor)"
         );
         assert!(t1.elapsed() < Duration::from_secs(4), "bütçe aşıldı: {:?}", t1.elapsed());
+    }
+
+    /// SHP-3 (sahip 21-12, ölçüm 51 sn): kart KESİN takılı değilse firmware kararı beklenmez (bütçe sonundaki sonuçla aynı: `Bilinmiyor`,
+    /// geri alma YOK). Kart sorusu YALNIZ ilk yoklamada karar yoksa ve BİR kez; `Var` / `Bilinmiyor` → döngü + bütçe AYNEN (Y16 / Y81).
+    #[test]
+    fn KRITIK_SHP3_kart_YOKSA_firmware_karari_BEKLENMEZ_varsa_AYNEN_beklenir() {
+        use std::cell::Cell;
+        let bek = r#"{"firmwareGuncelleme":{"kontrol_edildi":false,"istemciGeriAlinmali":false}}"#;
+        let geri = r#"{"firmwareGuncelleme":{"kontrol_edildi":true,"uyum":false,"istemciGeriAlinmali":true}}"#;
+        let sor = Cell::new(0u32);
+        let algila = |v: KartVarligi| {
+            let s = &sor;
+            move || {
+                s.set(s.get() + 1);
+                v
+            }
+        };
+        // Kart yok → ilk yoklamadan sonra HEMEN Bilinmiyor (45 sn beklenmez), tek yoklama, tek soru.
+        let (yok, rx) = sahte_backend(vec![Some((200, bek)); 50]);
+        let t0 = Instant::now();
+        let k = firmware_kararini_bekle_ile(yok, Duration::from_secs(10), Duration::from_millis(50), &algila(KartVarligi::Yok));
+        assert_eq!(k, FirmwareKarari::Bilinmiyor);
+        assert!(t0.elapsed() < Duration::from_secs(3), "kart takılı değilken bütçe boyunca beklendi: {:?}", t0.elapsed());
+        assert_eq!((istekler(&rx).len(), sor.get()), (1, 1));
+        // Kart var → karar GELENE dek yoklanır (Y16: geç gelen geri alma kararı KAÇIRILMAZ); kart bir kez sorulur.
+        sor.set(0);
+        let (var, rx2) = sahte_backend(vec![Some((200, bek)), Some((200, bek)), Some((200, geri))]);
+        let k = firmware_kararini_bekle_ile(var, Duration::from_secs(10), Duration::from_millis(50), &algila(KartVarligi::Var));
+        assert_eq!(k, FirmwareKarari::GeriAl, "kart takılıyken geri alma kararı kaçırıldı (Y16 / Y81)");
+        assert_eq!((istekler(&rx2).len(), sor.get()), (3, 1));
+        // Bilinemedi → eskisi gibi bütçe sonuna dek beklenir.
+        sor.set(0);
+        let (bilinmez, _rx3) = sahte_backend(vec![Some((200, bek)); 50]);
+        let t1 = Instant::now();
+        let k = firmware_kararini_bekle_ile(bilinmez, Duration::from_millis(400), Duration::from_millis(50), &algila(KartVarligi::Bilinmiyor));
+        assert_eq!(k, FirmwareKarari::Bilinmiyor);
+        assert!(t1.elapsed() >= Duration::from_millis(300), "bilinmeyen kart durumunda bütçe kısaldı: {:?}", t1.elapsed());
+        // Karar ilk yoklamada VARSA kart hiç sorulmaz (kart yok dense de açık geri alma sinyali önce gelir).
+        sor.set(0);
+        let (hemen, _rx4) = sahte_backend(vec![Some((200, geri))]);
+        let k = firmware_kararini_bekle_ile(hemen, Duration::from_secs(10), Duration::from_millis(50), &algila(KartVarligi::Yok));
+        assert_eq!((k, sor.get()), (FirmwareKarari::GeriAl, 0));
+    }
+
+    /// SHP-3: üretim yolu (`firmware_kararini_bekle`) kurulu algılayıcıyı kullanır; kurulmamışsa `Bilinmiyor` (eskisi gibi bekler).
+    /// Algılayıcı `Var` kurulur: diğer testlerin davranışı DEĞİŞMEZ (Var = eski davranış).
+    #[test]
+    fn SHP3_uretim_yolu_KURULU_algilayiciyi_kullanir() {
+        let _ = KART_ALGILAYICI.set(|| KartVarligi::Var);
+        let geri = r#"{"firmwareGuncelleme":{"kontrol_edildi":true,"uyum":false,"istemciGeriAlinmali":true}}"#;
+        let bek = r#"{"firmwareGuncelleme":{"kontrol_edildi":false,"istemciGeriAlinmali":false}}"#;
+        let (port, rx) = sahte_backend(vec![Some((200, bek)), Some((200, geri))]);
+        assert_eq!(firmware_kararini_bekle(port, Duration::from_secs(10), Duration::from_millis(50)), FirmwareKarari::GeriAl);
+        assert_eq!(istekler(&rx).len(), 2);
+    }
+
+    /// SHP-3: kart varlığı kararı backend'in port seçiminin AYNASI (`stm32_transport._select_candidate` / `_autodetect_stlink`).
+    #[test]
+    fn KRITIK_SHP3_kart_varligi_backend_port_secimi_AYNASI() {
+        use KartVarligi::*;
+        let p = |ad: &str, kimlik: &str, aciklama: &str| SeriPort { ad: ad.into(), kimlik: kimlik.into(), aciklama: aciklama.into() };
+        let stlink = p("COM5", r"USB\VID_0483&PID_374B&MI_02\6&1A2B&0&0002", "STMicroelectronics STLink Virtual COM Port (COM5)");
+        let stlink_ad = p("COM6", r"USB\VID_1234&PID_0001\X", "ST-Link VCP (COM6)");
+        // LattePanda: onboard STM CDC (VID 0483, ST-Link OLMAYAN PID) + Arduino — backend bunları ELER.
+        let onboard = p("COM3", r"USB\VID_0483&PID_5740\8", "USB Serial Device (COM3)");
+        let arduino = p("COM4", r"USB\VID_2341&PID_8036&MI_00\7", "Arduino Leonardo (COM4)");
+        let com10 = p("COM10", r"FTDIBUS\VID_0403+PID_6001+A\0000", "USB Serial Port (COM10)");
+        let k = |hedef: Option<&str>, v: &[SeriPort]| kart_varligi(hedef, Some(v));
+        assert_eq!(k(Some("auto"), &[onboard.clone(), arduino.clone()]), Yok, "LattePanda'da kart yokken beklenmeli DEĞİL");
+        assert_eq!(k(None, &[onboard.clone()]), Yok, "boş PEMF_STM_PORT = auto");
+        assert_eq!(k(Some("  "), &[]), Yok);
+        assert_eq!(k(Some("auto"), &[onboard.clone(), stlink.clone()]), Var, "ST-Link PID'i");
+        assert_eq!(k(Some("OTOMATIK"), &[stlink_ad.clone()]), Var, "açıklamada ST-Link");
+        assert_eq!(k(Some("auto"), &[com10.clone()]), Var, "auto → bulunamazsa COM10'a düşer");
+        assert_eq!(k(Some("COM4"), &[arduino.clone()]), Var, "sabit port var");
+        assert_eq!(k(Some("com7"), &[stlink.clone(), com10.clone()]), Yok, "sabit port YOK (başka port olsa da)");
+        assert_eq!(k(Some("socket://127.0.0.1:9"), &[]), Bilinmiyor, "seri olmayan hedef");
+        assert_eq!(k(Some("SIM"), &[]), Bilinmiyor);
+        assert_eq!(k(Some("COM"), &[]), Bilinmiyor, "numarasız COM sabit port DEĞİL");
+        assert_eq!(k(Some("ÇOM5"), &[]), Bilinmiyor, "çok baytlı önek paniklemez");
+        assert_eq!(kart_varligi(Some("auto"), None), Bilinmiyor, "yoklanamadı → beklenir");
+        assert!(!stlink_mi(&p("COM9", r"USB\VID_0483", "x (COM9)")), "kısa kimlik paniklemez / eşleşmez");
+    }
+
+    /// SHP-3: yoklama betiği çıktısının yorumu — `TAMAM` yoksa / betik başarısızsa `None` (yarım çıktıyla "kart yok" DENMEZ).
+    #[test]
+    fn SHP3_seri_portlari_yorumla() {
+        let cikti = "PORT|USB\\VID_0483&PID_374B&MI_02\\6|STMicroelectronics STLink Virtual COM Port (COM5)\r\n\
+                     PORT|ACPI\\PNP0401\\0|ECP Printer Port (LPT1)\r\nPORT|X\r\nPORT|Y|ad (COM8\r\nTAMAM\r\n";
+        let v = seri_portlari_yorumla(true, cikti.as_bytes()).expect("TAMAM var");
+        assert_eq!(v.len(), 1);
+        assert_eq!((v[0].ad.as_str(), stlink_mi(&v[0])), ("COM5", true));
+        assert_eq!(seri_portlari_yorumla(true, b"TAMAM\n"), Some(vec![]), "port yok (kesin)");
+        assert_eq!(seri_portlari_yorumla(true, b"PORT|a|b (COM1)\n"), None, "yarım çıktı");
+        assert_eq!(seri_portlari_yorumla(false, b"TAMAM\n"), None, "betik başarısız");
+    }
+
+    /// SHP-3: GERÇEK yoklama (yalnız OKUR: PnP "Ports" listesi) — Windows'ta PowerShell + CIM çalışır; başlatılamayan program → `None`.
+    #[test]
+    fn SHP3_seri_portlari_kos_gercek_ve_baslatilamayan() {
+        assert_eq!(seri_portlari_kos("pemf-shp3-olmayan-powershell"), None);
+        #[cfg(windows)]
+        assert!(seri_portlari_kos("powershell").is_some(), "PowerShell CIM yoklaması çalışmadı (betik / tırnaklama)");
+        let _ = kart_varligi_sistemden(); // panik yok; sonucu makinenin donanımına bağlı
     }
 
     /// YH B2 · S-YLI.4 (Tezgâh-2 13 Kasım #5): STM 20 sn'de bağlanmazsa backend YEDEK ÖLÇÜM yazar (`kontrol_edildi: true`,

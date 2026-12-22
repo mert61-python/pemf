@@ -282,6 +282,7 @@
     "instVerify": "Verifying…",
     "install": "Install & Start",
     "kapanisYakmaBekleniyor": "The board firmware (STM32) is being updated right now. If it is interrupted the board may not start — please do not turn off the computer. The app will close by itself when the update finishes.",
+    "kartDenetimi": "Checking the board firmware… (up to {{sn}} s)",
     "keepOne": "Keep at least one profile",
     "kilavuz": {
       "connect": "In veterinary mode the PEMF device (coils 1-7) connects to the computer with a USB cable; the app finds the board automatically, no network setup needed. In a hybrid installation (ESP enabled), coil 8 also joins the computer's PEMF-Gateway Wi-Fi access point.",
@@ -404,6 +405,7 @@
     "paylasimKuruldu": "Sharing is set up. For it to take effect, sign out of Windows and back in once on this account AND on the account that set up the data, then start the app.",
     "paylasimKvkk": "“Set up sharing” uses a one-time administrator permission (UAC) to create the “PEMF Data Users” group on this computer and add this account and the account that set up the data to it: patient data is SHARED between the Windows accounts in that group on this computer.",
     "paylasimOturumYenile": "The group already exists: if you set up sharing before, sign out of Windows on this account and sign back in; if that does not help, set it up again.",
+    "pencereAciliyor": "Opening the app window… (this may take a while)",
     "profilMeta": {
       "home": {
         "aciklama": "Feline diagnostic models — disease, organ, imaging, sound",

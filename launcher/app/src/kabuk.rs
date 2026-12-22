@@ -122,6 +122,8 @@ fn open_app_window(app: &tauri::AppHandle, port: u16) {
         // `pencere_yuklemesini_dogrula`da (main.rs, testli); burada yalnız Tauri olayı + iş parçacığı + gerçek yoklama / yönlendirme.
         .on_page_load(move |w, yuk| {
             if matches!(yuk.event(), tauri::webview::PageLoadEvent::Finished) {
+                // SHP-3: başlatıcı "açıldı"yı YALNIZ şimdi yazar (pencere iş parçacığından — spawn_blocking emit sorunu yok).
+                let _ = w.emit_to("main", OLAY_UYGULAMA_PENCERESI_YUKLENDI, ());
                 let hedef = parsed_yeniden.clone();
                 std::thread::spawn(move || {
                     let yenile = || {
@@ -733,6 +735,8 @@ fn main() {
         // ⚠️ show() JS'e DEĞİL bu koşulsuz zamanlayıcıya bağlı: JS ayrıştırılamazsa (2026-08-29
         // arızası) JS'e bağlı bir show() görünmez donmuş uygulama üretirdi.
         .setup(|app| {
+            // SHP-3: güncelleme sağlık kapısı kart KESİN takılı değilse firmware kararını 45 sn beklemez (Y16 / Y81 kart takılıyken AYNEN).
+            let _ = backend::KART_ALGILAYICI.set(backend::kart_varligi_sistemden);
             if let Some(w) = app.get_webview_window("main") {
                 let w2 = w.clone();
                 std::thread::spawn(move || {
