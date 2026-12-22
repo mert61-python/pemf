@@ -23,7 +23,7 @@ jest.mock("react-native", () => ({
   },
 }));
 jest.mock("../../../modules/apk-installer", () => ({
-  apkKur: jest.fn(), kurulumIzniVarMi: () => true, izinEkraniniAc: jest.fn(),
+  apkKur: jest.fn(), kurulumIzniVarMi: () => true, izinEkraniniAc: jest.fn(), apkKuruculVarMi: () => true,
   dosyaSha256: jest.fn(async () => ""), indirmeServisiniBaslat: jest.fn(async () => true), indirmeServisiniDurdur: jest.fn(async () => true),
 }));
 jest.mock("expo-keep-awake", () => ({ activateKeepAwakeAsync: jest.fn(async () => {}), deactivateKeepAwake: jest.fn(async () => {}) }));
