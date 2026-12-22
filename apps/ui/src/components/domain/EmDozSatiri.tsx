@@ -5,10 +5,9 @@
  * ⚠️ Y369 (sahip 01-12 / 04-12): hocanın EM doz vekil modelleri silindi — satırdaki E_kanser · E_sağlıklı gösterimi KALKTI
  * (backend bölge / kuyu öğelerinde doz ve E HESAPLAMAZ). ALAN kalır: tespitin (CV) ölçümüdür, doz modelinin değil (3a).
  * ⚠️ D1.E07 (İG-5.76): mm² yoksa (piksel kipi) piksel alanı px² olarak AÇIKÇA yazılır — px² "mm²" etiketiyle gösterilmez.
+ * INC-B-8 (istem 136B G5-AI3): `AlanSatiri` bileşeni SİLİNDİ — UX-043'ten beri satırı AiHubScreen `bolgeParcalari` (alanMetni +
+ * `kontrol.emDoz.alanSatiri`) yazıyor; çağıranı / testi kalmamıştı (tam jest küresel işlev / satır eşiği %100'ün altına düşüyordu).
  */
-import React from "react";
-import { Text, type StyleProp, type TextStyle } from "react-native";
-
 import i18n from "i18next";
 
 export interface AlanBolgesi {
@@ -22,10 +21,6 @@ export function alanMetni(r: AlanBolgesi): string {
     return i18n.t("kontrol.emDoz.pikselAlan", { px: Math.round(r.area_px) });
   }
   return "—";
-}
-
-export function AlanSatiri({ r, style }: { r: AlanBolgesi; style?: StyleProp<TextStyle> }) {
-  return <Text style={style}>{i18n.t("kontrol.emDoz.alanSatiri", { alan: alanMetni(r) })}</Text>;
 }
 
 /** D1.100 (B-5.16): konum çözülemediyse (ışın hedef düzlemini geçerli noktada kesmiyor) "(0, 0, 0)" değil açıkça söylenir. */
