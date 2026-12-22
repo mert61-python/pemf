@@ -266,8 +266,10 @@ def kodu_yenile() -> str:
     from utils import path_utils
     from utils.secrets_manager import set_secret
 
-    (path_utils.get_app_data_directory() / "pairing_code.txt").unlink(missing_ok=True)
-    yeni = path_utils.get_pairing_code()
+    # R4-A.3: dosya SİLİNMEZ (silme ile yazma arasında `/api/health` yoklaması kendi kodunu üretip ekranı sırdan ayırıyordu; okuyucu
+    # dosyayı açıkken silme WinError 32 → takas 503). Kod bellekte üretilir, atomik yazılır, sonra sır deposuna.
+    yeni = path_utils.yeni_eslestirme_kodu()
+    path_utils.eslestirme_kodunu_yaz(yeni)
     set_secret("pairing_code", yeni)
     logger.info("Eşleştirme kodu yenilendi")  # TE-8: kodun hiçbir parçası günlüğe yazılmaz (eskiden ilk karakteri)
     return yeni

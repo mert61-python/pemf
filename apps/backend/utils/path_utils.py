@@ -720,6 +720,42 @@ _PAIRING_CODE_LENGTH = 8
 _PAIRING_CODE_ESKI_UZUNLUK = 6
 
 
+def yeni_eslestirme_kodu() -> str:
+    """Kriptografik olarak güvenli YENİ eşleştirme kodu (8 karakter, belirsiz karakterler hariç) — yalnız üretir, yazmaz."""
+    import secrets
+
+    return "".join(secrets.choice(_PAIRING_CODE_ALPHABET) for _ in range(_PAIRING_CODE_LENGTH))
+
+
+#: R4-A.3: kod dosyasını okuyan yoklama (her `/api/health`) dosyayı açık tutarken Windows değiştirmeye izin vermez (WinError 32 / 5) —
+#: kısa yeniden deneme. Okuyucu dosyayı mikro saniyeler tutar; tavan ~0,5 sn (takası bekleten üst sınır).
+_KOD_YAZ_DENEME = 50
+_KOD_YAZ_BEKLE_SN = 0.01
+
+
+def eslestirme_kodunu_yaz(kod: str) -> None:
+    """R4-A.3: kodu ATOMİK yaz — geçici dosya + `os.replace` (okuyucu ya eski ya yeni kodu görür; dosya hiç yokken görülmez, o arada
+    okuyucu kendi kodunu üretip ekranı sırdan ayıramaz). Paylaşım hatasında kısa yeniden deneme; tükenirse istisna ÇAĞIRANA gider
+    (TE-8: kod harcanamıyorsa anahtar verilmez) ve geçici dosya kalmaz."""
+    import threading
+    import time
+
+    hedef = get_app_data_directory() / "pairing_code.txt"
+    gecici = hedef.with_name(f"{hedef.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    gecici.write_text(kod, encoding="utf-8")
+    try:
+        for deneme in range(_KOD_YAZ_DENEME):
+            try:
+                os.replace(gecici, hedef)
+                return
+            except PermissionError:
+                if deneme == _KOD_YAZ_DENEME - 1:
+                    raise
+                time.sleep(_KOD_YAZ_BEKLE_SN)
+    finally:
+        gecici.unlink(missing_ok=True)
+
+
 def get_pairing_code():
     """Bu cihaza ait KALICI eşleştirme kodunu döndürür (yeni: 8 karakter; kayıtlı 6 karakterli kod geçerli kalır — TA T5).
 
@@ -728,8 +764,6 @@ def get_pairing_code():
     dosyasına yazılır; sonraki tüm çağrılarda hep aynı dosyadan okunur.
     Karakterler büyük harf, belirsiz olanlar (0,O,1,I,L) hariç tutulur.
     """
-    import secrets
-
     code_path = get_app_data_directory() / "pairing_code.txt"
 
     # Rotasyon kancası: PEMF_RESET_PAIRING_CODE=1 ise mevcut kodu sil → bir sonraki
@@ -741,19 +775,27 @@ def get_pairing_code():
             pass
 
     # Daha önce üretildiyse onu oku (kalıcılık).
-    try:
-        if code_path.exists():
+    # R4-A.3: yenileme (`eslestirme_kodunu_yaz`) dosyayı tam şu an değiştiriyorsa Windows okumayı paylaşım hatasıyla reddeder — o an
+    # YENİ kod ÜRETİLMEZ (ekrandaki kod sırdan ayrılır, ekrandaki kod "Kodu yenile"ye dek 403 alırdı); kısa bekleyip yeniden okunur.
+    import time
+
+    for _ in range(_KOD_YAZ_DENEME):
+        try:
             existing = code_path.read_text(encoding="utf-8").strip().upper()
-            # Yalnızca geçerli (doğru uzunluk + alfabe) ise kabul et; bozuksa yeniden üret.
-            if len(existing) in (_PAIRING_CODE_LENGTH, _PAIRING_CODE_ESKI_UZUNLUK) and all(
-                ch in _PAIRING_CODE_ALPHABET for ch in existing
-            ):
-                return existing
-    except Exception:
-        pass
+        except PermissionError:
+            time.sleep(_KOD_YAZ_BEKLE_SN)
+            continue
+        except Exception:
+            break  # dosya yok / okunamaz → üret
+        # Yalnızca geçerli (doğru uzunluk + alfabe) ise kabul et; bozuksa yeniden üret.
+        if len(existing) in (_PAIRING_CODE_LENGTH, _PAIRING_CODE_ESKI_UZUNLUK) and all(
+            ch in _PAIRING_CODE_ALPHABET for ch in existing
+        ):
+            return existing
+        break
 
     # İlk kez: kriptografik olarak güvenli yeni kod üret ve kalıcı yaz.
-    code = "".join(secrets.choice(_PAIRING_CODE_ALPHABET) for _ in range(_PAIRING_CODE_LENGTH))
+    code = yeni_eslestirme_kodu()
     try:
         code_path.write_text(code, encoding="utf-8")
     except Exception:
