@@ -71,7 +71,8 @@ async def system_info(request: Request):
     try:
         from utils.path_utils import get_pairing_code
 
-        pairing_code = get_pairing_code()
+        # INC-G1-6: R4-A.3 okuma döngüsü PermissionError'da time.sleep ile bekler → olay döngüsünde DEĞİL (ACİL DURDUR beklemez).
+        pairing_code = await asyncio.to_thread(get_pairing_code)
     except Exception:
         pairing_code = None
     try:
@@ -257,7 +258,8 @@ async def health_check(request: Request):
     try:
         from utils.path_utils import get_pairing_code
 
-        pairing_code = get_pairing_code()
+        # INC-G1-6: R4-A.3 okuma döngüsü PermissionError'da time.sleep ile bekler → olay döngüsünde DEĞİL (ACİL DURDUR beklemez).
+        pairing_code = await asyncio.to_thread(get_pairing_code)
     except Exception:
         pairing_code = None
     # K1 fix (uzaktan auth-bypass): pairingCode/tunnelUrl UZAK (tünel) istemciye SIZDIRILMAZ — aksi
