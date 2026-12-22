@@ -1079,7 +1079,8 @@ export function ControlScreen() {
           kapatıyordu. Bobin çalışırken modalı AÇMA; önce durdurma erişimi kalsın, not sonra alınır.
           UX-001: durdurma turu sürerken (bobin STOP'larının teyidi gelmeden) de AÇMA — teyitsiz biterse hiç açılmaz. */}
       <ObservationNotesModal
-        visible={obsSession !== null && !hardwareRunningOutOfSession && !stopRound}
+        // INC-G1-5: mandal kuruluyken pencere HİÇBİR karede görünmez (etki kapatana dek bir kare yanıp sönüyordu).
+        visible={obsSession !== null && !hardwareRunningOutOfSession && !stopRound && !mandalAktif}
         session={obsSession}
         onClose={() => setObsSession(null)}
         numune={userMode === "researcher"}

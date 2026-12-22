@@ -163,6 +163,45 @@ describe("INC-G1-2 — /session/stop 409 yolunda gözlem notu teyitsiz uyarını
 
 });
 
+// INC-G1-5 (erken inceleme G1-DG-6, DÜŞÜK · UX-001): ACİL DURDUR mandalı seans kapanmadan ÖNCE gelince (olağan sıra: WS mandal yayını HTTP
+// yanıtından önce) düşen kenar notu kuruyor, pencere `visible` koşulunda mandal olmadığından EN AZ BİR karede açılıp etkiyle kapanıyordu
+// (Android'de teyitsiz uyarının üstünde yanıp sönme). Pencere mandal kuruluyken HİÇBİR karede görünmez; mandal kalkınca bekleyen not gelmez.
+describe("INC-G1-5 — mandal kuruluyken gözlem notu bir kare bile açılmaz", () => {
+  it("KRİTİK: mandal seans kapanmadan ÖNCE kurulu, teyitli durdurma → pencere HİÇBİR karede görünmez", async () => {
+    sunucu("ok");
+    mockSnap = { ...mockSnap, estopMandali: { aktif: true, neden: "manual", zaman: 1 } };
+    const u = await seansliEkran();
+    await act(async () => {
+      fireEvent.press(u.getByText("kart-durdur"));
+    });
+    await act(async () => {});
+    expect(uyarilar()).not.toContain("Durdurma onaylanamadı"); // aparat: teyitli kol (pencereyi yalnız mandal kapatır)
+    expect(mockGorunur).not.toContain(true);
+    // Mandal sonradan kalkınca ("Sıfırla") bekleyen not GERİ GELMEZ.
+    mockSnap = { ...mockSnap, estopMandali: { aktif: false, neden: null, zaman: 2 } };
+    await act(async () => {
+      u.rerender(<ControlScreen />);
+    });
+    expect(mockGorunur).not.toContain(true);
+  });
+
+  it("KRİTİK: not açıkken mandal GELİNCE (başka istemcinin ACİL DURDUR'u) pencere AYNI karede kapanır", async () => {
+    sunucu("ok");
+    const u = await seansliEkran();
+    await act(async () => {
+      fireEvent.press(u.getByText("kart-durdur"));
+    });
+    await act(async () => {});
+    expect(mockModal.visible).toBe(true); // aparat: teyitli durdurma → not açık
+    const once = mockGorunur.length;
+    mockSnap = { ...mockSnap, estopMandali: { aktif: true, neden: "manual", zaman: 3 } };
+    await act(async () => {
+      u.rerender(<ControlScreen />);
+    });
+    expect(mockGorunur.slice(once)).not.toContain(true);
+  });
+});
+
 describe("INC-G1-2 — kanca `durdurmaTeyitsiz()`: SON durdurma isteğinin sonucu (her istekte yeniden kurulur)", () => {
   it("409 → true · sonraki teyitli /session/stop → false · teyitsiz ACİL DURDUR → true · teyitli ACİL DURDUR → false", async () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
