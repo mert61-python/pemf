@@ -230,6 +230,7 @@
       "alanMm2": "area (mm²)",
       "alanPx": "area (px²)",
       "eksen": "{{eksen}} (mm)",
+      "eksenPx": "{{eksen}} (px)",
       "gerekce": "reason",
       "kuyu": "well",
       "sinif": "class",

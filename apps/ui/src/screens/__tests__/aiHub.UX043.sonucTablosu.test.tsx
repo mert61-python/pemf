@@ -58,6 +58,8 @@ jest.mock("expo-image-manipulator", () => ({
 import React from "react";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
+import i18n from "i18next";
+
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
 
 const tumor = (id: string | undefined, c: number[] | null, mm2: number | null, px: number | null = 1200) => ({ tumor_id: id, centroid_cabin_mm: c, area_mm2: mm2, area_px: px });
@@ -86,11 +88,11 @@ beforeEach(() => {
   global.fetch = jest.fn(async () => ({ ok: true, json: async () => mockYanit })) as any;
 });
 
-async function analiz(etiket: string, dugme: string, yanit: any) {
+async function analiz(etiket: string, dugme: string, yanit: any, galeri = "Galeriden Seç") {
   mockYanit = yanit;
   const u = render(<Ekran />);
   fireEvent.press(u.getAllByLabelText(etiket)[0]);
-  await act(async () => { fireEvent.press(u.getAllByText("Galeriden Seç")[0]); });
+  await act(async () => { fireEvent.press(u.getAllByText(galeri)[0]); });
   await act(async () => { fireEvent.press(u.getByText(dugme)); });
   await waitFor(() => expect(u.queryByTestId("pemf-kapisi")).not.toBeNull());
   return u;
@@ -183,5 +185,40 @@ describe("UX-043 · petri sonucu", () => {
     const u = await analiz("Petri Kuyu", "Değerlendir", PETRI([kuyu("A1", "healthy", null), kuyu("A2", "healthy", null)]));
     expect(u.getByTestId("sonuc-ortak-eksik").props.children).toBe("Hiçbirinde konum çözülemedi (kabin dışı / geçersiz kesişim)");
     expect(say(u, /konum çözülemedi \(kabin dışı/)).toBe(1); // yalnız ortak satırda (BİR kez)
+  });
+});
+
+/** INC-B-9 (istem 136B G5-AI3, erken inceleme B-G5AI-1): ölçeksiz kipte (method "pixel", mm_per_px 1) hat konumu PİKSEL farkı olarak
+ *  döndürür (fantom / petri `_to_mm` → (dx, dy, 0)); ekran "px" yazıyordu ama CSV başlığı sabit "x (mm)…" idi → araştırmacı piksel
+ *  farkını milimetre sanırdı (D1.E07: px değeri mm etiketiyle yazılmaz). Başlık kipin birimini söyler; ölçekli kipte "(mm)" AYNEN. */
+describe("INC-B-9 · piksel kipinde CSV konum başlığı (px)", () => {
+  it("fantom piksel kipi → 'x (px),y (px),z (px)'; ekrandaki satır da px", async () => {
+    const yanit = { ...FANTOM([tumor("T1", [12.5, -3, 0], null, 400)]), method: "pixel", mm_per_px: 1.0 };
+    const u = await analiz("Fantom Tümör", "Değerlendir", yanit);
+    expect(u.queryByText(/\(12\.5, -3\.0, 0\.0\) px/)).not.toBeNull();
+    await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
+    expect(mockIndir.mock.calls[0][1]).toBe("tümör,x (px),y (px),z (px),alan (mm²),alan (px²)\r\nT1,12.5,-3,0,,400\r\n");
+  });
+
+  it("petri piksel kipi → 'x (px),y (px),z (px)' (kuyu / sınıf / gerekçe sütunları aynen)", async () => {
+    const yanit = { ...PETRI([kuyu("A1", "healthy", [40, 7, 0])]), method: "pixel", mm_per_px: 1.0 };
+    const u = await analiz("Petri Kuyu", "Değerlendir", yanit);
+    await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
+    expect(mockIndir.mock.calls[0][1]).toBe("kuyu,sınıf,x (px),y (px),z (px),alan (mm²),alan (px²),gerekçe\r\nA1,Sağlıklı,40,7,0,150,900,\r\n");
+  });
+
+  it("İngilizce: piksel kipinde 'x (px)', ölçekli kipte 'x (mm)'", async () => {
+    await act(async () => { await i18n.changeLanguage("en"); });
+    try {
+      const px = await analiz("Tumor Phantom", "Evaluate", { ...FANTOM([tumor("T1", [1, 2, 0], null)]), method: "pixel", mm_per_px: 1.0 }, "Choose from Gallery");
+      await act(async () => { fireEvent.press(px.getByText("Download CSV")); });
+      expect(mockIndir.mock.calls[0][1].split("\r\n")[0]).toBe("tumour,x (px),y (px),z (px),area (mm²),area (px²)");
+      px.unmount();
+      const mm = await analiz("Tumor Phantom", "Evaluate", FANTOM([tumor("T1", [1, 2, 3], 10)]), "Choose from Gallery");
+      await act(async () => { fireEvent.press(mm.getByText("Download CSV")); });
+      expect(mockIndir.mock.calls[1][1].split("\r\n")[0]).toBe("tumour,x (mm),y (mm),z (mm),area (mm²),area (px²)");
+    } finally {
+      await act(async () => { await i18n.changeLanguage("tr"); });
+    }
   });
 });

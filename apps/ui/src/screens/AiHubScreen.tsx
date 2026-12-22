@@ -1144,7 +1144,7 @@ function OrtakEksikSatiri({ konumYok, mm2Yok }: { konumYok: boolean; mm2Yok: boo
   return <Text testID="sonuc-ortak-eksik" style={[styles.resultText, { fontSize: typography.small, color: colors.warning }]}>{parca.join(" · ")}</Text>;
 }
 
-/** UX-043: bölge → CSV hücreleri (konum mm, 2 ondalık; alan mm² 1 ondalık, px tam sayı; yoksa boş). */
+/** UX-043: bölge → CSV hücreleri (konum kipin biriminde — mm ya da piksel kipinde px —, 2 ondalık; alan mm² 1 ondalık, px tam sayı; yoksa boş). */
 function bolgeCsv(r: SonucBolgesi): CsvHucre[] {
   const c = konumCozuldu(r.centroid_cabin_mm) ? (r.centroid_cabin_mm as number[]) : null;
   return [
@@ -1153,8 +1153,10 @@ function bolgeCsv(r: SonucBolgesi): CsvHucre[] {
     typeof r.area_px === "number" && Number.isFinite(r.area_px) ? Math.round(r.area_px) : null,
   ];
 }
-const konumSutunlari = (): string[] => [
-  i18n.t("ai.disaAktar.sutun.eksen", { eksen: "x" }), i18n.t("ai.disaAktar.sutun.eksen", { eksen: "y" }), i18n.t("ai.disaAktar.sutun.eksen", { eksen: "z" }),
+/** INC-B-9 (D1.E07): ölçeksiz (piksel) kipte hat konumu PİKSEL farkı döndürür — başlık ekrandaki satırla aynı birimi söyler
+ *  (`unit`: "px" | "mm"); piksel değeri "x (mm)" başlığıyla yazılmaz. */
+const konumSutunlari = (birim: string): string[] => [
+  ...["x", "y", "z"].map((eksen) => (birim === "px" ? i18n.t("ai.disaAktar.sutun.eksenPx", { eksen }) : i18n.t("ai.disaAktar.sutun.eksen", { eksen }))),
   i18n.t("ai.disaAktar.sutun.alanMm2"), i18n.t("ai.disaAktar.sutun.alanPx"),
 ];
 
@@ -2996,7 +2998,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
                     ))}
                     {bolgeler.length > 0 ? (
                       <SonucDisaAktar dosyaAdi="fantom-tumorler.csv" csv={() => csvMetni(
-                        [t("ai.disaAktar.sutun.tumor"), ...konumSutunlari()],
+                        [t("ai.disaAktar.sutun.tumor"), ...konumSutunlari(unit)],
                         bolgeler.map((b, i) => [String(b.tumor_id || i + 1), ...bolgeCsv(b)]),
                       )} />
                     ) : null}
@@ -3468,7 +3470,7 @@ function PetriModule({ patientName }: { patientName: string }) {
                     })}
                     {kuyular.length > 0 ? (
                       <SonucDisaAktar dosyaAdi="petri-kuyular.csv" csv={() => csvMetni(
-                        [t("ai.disaAktar.sutun.kuyu"), t("ai.disaAktar.sutun.sinif"), ...konumSutunlari(), t("ai.disaAktar.sutun.gerekce")],
+                        [t("ai.disaAktar.sutun.kuyu"), t("ai.disaAktar.sutun.sinif"), ...konumSutunlari(unit), t("ai.disaAktar.sutun.gerekce")],
                         kuyular.map((w, i) => [String(w.well_id ?? i + 1), sinif(w), ...bolgeCsv(w), gerekce(w)]),
                       )} />
                     ) : null}
