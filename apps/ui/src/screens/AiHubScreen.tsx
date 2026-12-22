@@ -777,9 +777,13 @@ function PetOwnerAiScreen() {
                 }} />
               </View>
               <View style={{ flex: 1 }}>
-                <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.hayvanSahibi.teshisEt")} onPress={() => analyzeImage()} disabled={loading} icon={loading ? <ActivityIndicator color="#fff" /> : <Sparkles color="#fff" size={16} />} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={() => analyzeImage()} />
+                <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.hayvanSahibi.teshisEt")} onPress={() => analyzeImage()} disabled={loading} icon={loading ? <ActivityIndicator color="#fff" /> : <Sparkles color="#fff" size={16} />} />
               </View>
             </View>
+            {/* INC-B-10: bekleme çubuğu + hata kutusu yan yana düğme satırının DIŞINDA, tam genişlikte — "Değerlendir"in yarım sütununda
+                telefonda (~140 dp) "Ne yapmalı" 15–20 satıra bölünüyordu (Kedi Sesi modülündeki yerleşimle aynı). */}
+            <AnalizBekleme yukleniyor={loading} />
+            <AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={() => analyzeImage()} />
           </View>
         )}
 
@@ -995,10 +999,13 @@ function PetOwnerSoundCard() {
         )}
       </View>
 
+      {/* INC-B-10: izin reddi kutusu düğme satırının DIŞINDA, tam genişlikte (Kedi Sesi modülüyle aynı) — yarım sütunda telefonda
+          [Telefon ayarlarını aç] kırpılıyordu. */}
+      <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
       <View style={styles.btnRow}>
         <View style={{ flex: 1 }}>
           <Button label={isRecording ? t("ai.ses.durdur") : t("ai.ses.kaydet")} variant={isRecording ? "danger" : "primary"} icon={isRecording ? <Square color={colors.white} size={16} /> : <Mic color={colors.white} size={16} />} onPress={isRecording ? stopRecording : startRecording} />
-          {!isRecording ? <IzinNedeni tur="mikrofon" /> : null}<IzinKutusu tur={izin.red} onKapat={izin.kapat} />
+          {!isRecording ? <IzinNedeni tur="mikrofon" /> : null}
         </View>
         <View style={{ flex: 1 }}>
           <Button label={t("ai.ses.sesYukle")} variant="secondary" icon={<FileText color={colors.primary} size={16} />} onPress={pickAudio} disabled={isRecording} />

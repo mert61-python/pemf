@@ -63,7 +63,7 @@ jest.mock("expo-file-system/legacy", () => ({ readAsStringAsync: jest.fn(async (
 const mockKayitHazirla = jest.fn(async () => undefined);
 
 import React from "react";
-import { Image } from "react-native";
+import { Image, StyleSheet } from "react-native";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import i18n from "i18next";
@@ -82,6 +82,11 @@ beforeEach(() => {
 afterEach(() => { jest.restoreAllMocks(); });
 
 const kutu = (u: any) => u.queryByTestId("analiz-hata-kutusu");
+/** INC-B-10: düğümün atalarından biri yan yana (flexDirection row) satır mı — kutu o satırın bir sütununa sıkışmış (telefonda yarım genişlik). */
+const yanYanaSatirda = (n: any): boolean => {
+  for (let p = n?.parent; p; p = p.parent) if (StyleSheet.flatten(p.props?.style)?.flexDirection === "row") return true;
+  return false;
+};
 const hataTostlari = () => mockToast.mock.calls.filter((c) => c[1] === "error").map((c) => c[0]);
 
 async function termalAc() {
@@ -158,6 +163,21 @@ describe("UX-067 · analiz hatası kalıcı kutuda", () => {
     await act(async () => { fireEvent.press(u.getByText("Tekrar dene")); });
     expect((global.fetch as jest.Mock).mock.calls.length).toBe(once + 1);
     await waitFor(() => expect(kutu(u)).not.toBeNull());
+  });
+
+  /** INC-B-10 (istem 136B G5-AI3, erken inceleme B-G5AI-01): ev sahibinde bekleme çubuğu ve hata kutusu "Yeni Fotoğraf"ın yanındaki
+   *  YARIM sütundaydı (row satırının flex:1 sütunu) → 360 dp telefonda ~140 dp; "Ne yapmalı" 15–20 satıra bölünüyordu. Kutular satırın DIŞINDA. */
+  it("INC-B-10 ev sahibi: bekleme çubuğu ve hata kutusu yan yana düğme satırının İÇİNDE DEĞİL (tam genişlik)", async () => {
+    mockMode = "pet_owner";
+    let bitir: (v: any) => void = () => undefined;
+    (global.fetch as jest.Mock).mockImplementationOnce(() => new Promise((r) => { bitir = r; }));
+    const u = render(<Ekran />);
+    await act(async () => { fireEvent.press(u.getByText("Galeriden Seç")); });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
+    expect(yanYanaSatirda(u.getByTestId("analiz-bekleme"))).toBe(false);
+    await act(async () => { bitir({ ok: false, status: 422, json: async () => ({ detail: "Fotoğrafta kedi yüzü bulunamadı." }) }); });
+    await waitFor(() => expect(kutu(u)).not.toBeNull());
+    expect(yanYanaSatirda(kutu(u))).toBe(false);
   });
 
   async function kediSesiHatali() {

@@ -39,14 +39,14 @@ let mockKamera = false;
 const mockKameraIste = jest.fn(async () => ({ granted: mockKamera }));
 jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: mockKamera }, mockKameraIste] }));
 jest.mock("expo-audio", () => ({
-  useAudioRecorder: () => ({ record: jest.fn(), stop: jest.fn(), uri: null }),
+  useAudioRecorder: () => ({ record: jest.fn(), stop: jest.fn(), uri: null, prepareToRecordAsync: jest.fn(async () => undefined) }),
   RecordingPresets: { HIGH_QUALITY: {} },
   setAudioModeAsync: jest.fn(),
   requestRecordingPermissionsAsync: jest.fn(async () => ({ granted: mockMikrofon })),
 }));
 
 import React from "react";
-import { Linking } from "react-native";
+import { Linking, StyleSheet } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 
@@ -61,6 +61,11 @@ afterEach(async () => {
 });
 
 const KUTU = "izin-kutusu";
+/** INC-B-10: düğümün atalarından biri yan yana (flexDirection row) satır mı — kutu o satırın bir sütununa sıkışmış (telefonda yarım genişlik). */
+const yanYanaSatirda = (n: any): boolean => {
+  for (let p = n?.parent; p; p = p.parent) if (StyleSheet.flatten(p.props?.style)?.flexDirection === "row") return true;
+  return false;
+};
 
 describe("UX-102 / TEL-2 — izin: önce neden, retçe kalıcı kutu + ayarlar", () => {
   it("Kedi Sesi: neden satırı; mikrofon reddi → kalıcı kutu; [Telefon ayarlarını aç] → openSettings; [Kapat] gizler", async () => {
@@ -72,6 +77,7 @@ describe("UX-102 / TEL-2 — izin: önce neden, retçe kalıcı kutu + ayarlar",
     await act(async () => { fireEvent.press(u.getByText("🎙 Kaydı başlat")); });
     expect(u.queryByTestId(KUTU)).not.toBeNull();
     expect(u.queryByText("Mikrofon izni verilmedi — kayıt alınamaz. Telefon ayarlarından bu uygulamaya mikrofon izni verin.")).not.toBeNull();
+    expect(yanYanaSatirda(u.getByTestId(KUTU))).toBe(false); // INC-B-10 karşılaştırma: Kedi Sesi'nde kutu zaten tam genişlikte
     fireEvent.press(u.getByText("Telefon ayarlarını aç"));
     expect(ayar).toHaveBeenCalledTimes(1);
     fireEvent.press(u.getByText("Kapat"));
@@ -115,11 +121,25 @@ describe("UX-102 / TEL-2 — izin: önce neden, retçe kalıcı kutu + ayarlar",
     }
   });
 
-  it("ev sahibi ses kartı: mikrofon reddi → kalıcı kutu", async () => {
+  it("ev sahibi ses kartı: mikrofon reddi → kalıcı kutu — INC-B-10: yan yana düğme satırının DIŞINDA (tam genişlik; telefonda [Telefon ayarlarını aç] kırpılmaz)", async () => {
     mockMode = "pet_owner";
     const u = render(<AiHubScreen />);
     expect(u.queryByTestId("izin-nedeni-mikrofon")).not.toBeNull();
     await act(async () => { fireEvent.press(u.getByText("🎙 Kaydı başlat")); });
     expect(u.queryByTestId(KUTU)).not.toBeNull();
+    expect(yanYanaSatirda(u.getByTestId(KUTU))).toBe(false);
+  });
+
+  it("ev sahibi ses kartı: retten sonra izin verilirse kayıt başlar → kutu ve neden satırı kalkar", async () => {
+    mockMode = "pet_owner";
+    const u = render(<AiHubScreen />);
+    await act(async () => { fireEvent.press(u.getByText("🎙 Kaydı başlat")); });
+    expect(u.queryByTestId(KUTU)).not.toBeNull();
+    mockMikrofon = true;
+    const simdi = Date.now();
+    jest.spyOn(Date, "now").mockReturnValue(simdi + 1000); // Button çift dokunma koruması (400 ms) ikinci basışı yutmasın
+    await act(async () => { fireEvent.press(u.getByText("🎙 Kaydı başlat")); });
+    expect(u.queryByTestId(KUTU)).toBeNull();
+    expect(u.queryByTestId("izin-nedeni-mikrofon")).toBeNull(); // kayıt sürerken neden satırı yok
   });
 });
