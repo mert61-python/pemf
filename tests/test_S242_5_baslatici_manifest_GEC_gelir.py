@@ -60,6 +60,8 @@ _ISLEVLER = [
     "function depolamaCiz()",
     "function onbellekEngeli()",
     "async function depolamaYenile()",
+    # R4-C.4 (R243 G3): bootNetwork / recheckUpdates kart boyutlarını `boyutlariAta` ile atar (bootLocal / bootNetwork SONDA kalır)
+    "function boyutlariAta(info)",
     "async function recheckUpdates()",
     "function agDenemeyiPlanla(hemen)",
     "async function agiYenidenDene()",

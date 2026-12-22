@@ -1205,6 +1205,7 @@
         catch (_) { return; }
         if (!info || !info.raw) return;
         manifestiAta(info.raw); // S-242.5: depolama satırı da yeniden hesaplanır
+        if (info.platform_supported) boyutlariAta(info); // R4-C.4: profil kartı boyutları yeni yayınla güncellenir
         // GÜNCELLEME ONAYI (Y253 / Y254): başlatıcı + katman + profil kararı TEK yerde. Eskiden bu tur sormadan arka planda
         // indiriyordu (2026-08-08); artık normal güncelleme SORULUR (açıkken en çok günde bir), yalnız zorunlu olan sormadan iner.
         await guncellemeyiDegerlendir(info);
@@ -2728,26 +2729,8 @@
           return;
         }
 
-        // manifest'ten profil sırası + boyutlar
-        profileKeys = (info.profiles || []).filter((k) => /^[A-Za-z0-9_-]{1,64}$/.test(k));
-        try {
-          const m = JSON.parse(info.raw);
-          // FAZ 4.5 (düşman-doğrulama bulgusu): parçalı profilde yalnız ana zip boyutu
-          // gösterilirse kullanıcı onayı 2 KAT eksik olur (research 1,6 GB görünür,
-          // gerçek indirme ~3,4 GB). Parça boyutları da toplanır; parçasızda 0 ekler.
-          for (const k of profileKeys) {
-            const ana = m.models?.[k]?.size ?? m.profiles?.[k]?.size ?? 0;
-            const parcalar = (m.model_parts?.[k] || []).reduce((t, p) => t + (p?.size || 0), 0);
-            sizes[k] = ana + parcalar;
-          }
-          // Çekirdek boyutu (2026-09-06): ≥1.9.13 istemci KATMANLARI indirir (app + deps); tek-parça
-          // base.zip yalnız eski istemciler içindir. Katman alanı yoksa eski alanlara düş.
-          const kat = m.layers?.[info.platform];
-          const katToplam = (kat?.app?.size || 0) + (kat?.deps?.size || 0);
-          baseBytes = katToplam || (m.runtimes?.[info.platform]?.size ?? m.base?.size ?? 0);
-        } catch {}
-        // Kartlar/boyutlar manifest gelince TAZELENİR (ADIM 1'de boyutsuz çizilmişti).
-        renderCards();
+        // manifest'ten profil sırası + boyutlar; kartlar/boyutlar manifest gelince TAZELENİR (ADIM 1'de boyutsuz çizilmişti).
+        boyutlariAta(info);
 
         // RUNTIME OTO-GÜNCELLEME — client kendini güncelledikten SONRA, uygulamayı da güncelle.
         // Sıra önemli: önce launcher (küçük, yeniden başlatır), sonra base/profiller. Aksi halde
@@ -2774,6 +2757,30 @@
             noCb: () => invoke("discard_pending", { manifestRaw }).catch(() => {}),
           });
         }
+      }
+
+      /// Manifestten profil sırası + kart boyutları + "Kur ve Başlat · GB" (çekirdek), sonra kartlar yeniden çizilir. R4-C.4 (2.4.2 incelemesi):
+      /// eskiden yalnız `bootNetwork`'te atanıyordu → 6 saatlik tur (`recheckUpdates`) yeni yayını alınca "Profilleri değiştir" ESKİ boyutu
+      /// yazıyordu (indirilen paket doğruydu). Manifesti alan HER yerde çağrılır.
+      function boyutlariAta(info) {
+        profileKeys = (info.profiles || []).filter((k) => /^[A-Za-z0-9_-]{1,64}$/.test(k));
+        try {
+          const m = JSON.parse(info.raw);
+          // FAZ 4.5 (düşman-doğrulama bulgusu): parçalı profilde yalnız ana zip boyutu
+          // gösterilirse kullanıcı onayı 2 KAT eksik olur (research 1,6 GB görünür,
+          // gerçek indirme ~3,4 GB). Parça boyutları da toplanır; parçasızda 0 ekler.
+          for (const k of profileKeys) {
+            const ana = m.models?.[k]?.size ?? m.profiles?.[k]?.size ?? 0;
+            const parcalar = (m.model_parts?.[k] || []).reduce((t, p) => t + (p?.size || 0), 0);
+            sizes[k] = ana + parcalar;
+          }
+          // Çekirdek boyutu (2026-09-06): ≥1.9.13 istemci KATMANLARI indirir (app + deps); tek-parça
+          // base.zip yalnız eski istemciler içindir. Katman alanı yoksa eski alanlara düş.
+          const kat = m.layers?.[info.platform];
+          const katToplam = (kat?.app?.size || 0) + (kat?.deps?.size || 0);
+          baseBytes = katToplam || (m.runtimes?.[info.platform]?.size ?? m.base?.size ?? 0);
+        } catch {}
+        renderCards();
       }
 
       /** Giriş yapıldıktan SONRA mevcut akış: ortam taraması → (arka planda) manifest → Başlat. */

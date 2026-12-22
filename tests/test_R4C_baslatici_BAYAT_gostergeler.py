@@ -6,6 +6,9 @@ R4-C.1: manifest gelince başlayan boyut hesabı (GB'lık ağaç) sürerken "Ba�
 açılır) → hesap `busy` iken döner, neden satırı "Başka bir işlem … sürüyor" yazılır ve açılış bitince KİMSE yeniden çizmezdi (uygulama çalışırken
 kalıcı). Kardeşi: hesap sürerken manifest GELMİŞ olduğu hâlde "Güncel paket listesi alınamadı" duruyordu.
 
+R4-C.4: 6 saatlik tur (`recheckUpdates`) yeni manifesti alınca profil kartı boyutları + "Kur ve Başlat · GB" ESKİ kalıyordu (`sizes` / `baseBytes`
+yalnız `bootNetwork`'te atanıyordu) — günlerce açık başlatıcıda "Profilleri değiştir" eski boyutu yazıyordu.
+
 R4-C.2: "Beni hatırla" kaydı yok + internetsiz → "Çevrimdışı başlat" → hazır ekranı; internet gelince rozet kalkıyor ama "İnternet bağlantısı yok"
 bildirimi ve depolama satırındaki "Güncel paket listesi alınamadı" KALIYORDU (`agiYenidenDene` oturumsuzken yalnız giriş ekranında temizliyor,
 alınan manifesti ATIYORDU). Ortak sıra (SHP-1): temizlik duraklatılmış indirme kartını SİLMEZ (`test_SHP1_…` "ag_oturumsuz").
@@ -227,3 +230,69 @@ def test_KRITIK_R4C1_kardes_manifest_GELINCE_eski_alinamadi_HEMEN_kalkar(tmp_pat
         f"R4-C.1 kardeşi: manifest geldi, hesap sürerken 'alınamadı' duruyor: {out['bekliyor']}"
     )
     assert out["sonra"]["neden"] is None and out["sonra"]["onb"] == d_satir("tr"), out["sonra"]
+
+
+_BOYUT = r"""
+function renderCards() { KAYIT.kart = (KAYIT.kart || 0) + 1; }
+const MAN = (vet, app) => ({ version: "2.4.3", platform: "win-x64", platform_supported: true, profiles: ["vet", "home"],
+  raw: JSON.stringify({ models: { vet: { size: vet }, home: { size: 5 } }, model_parts: { vet: [{ size: 1 }] },
+    layers: { "win-x64": { app: { size: app }, deps: { size: 100 } } } }) });
+const boyut = () => ({ sizes: Object.assign({}, sizes), baseBytes, kart: KAYIT.kart || 0, keys: profileKeys.slice() });
+"""
+
+
+@_node_gerek
+def test_KRITIK_R4C4_periyodik_tur_YENI_manifestte_profil_boyutlarini_gunceller(tmp_path):
+    """Açılış 2.4.2 manifesti (vet 157 MB) → başlatıcı günlerce açık → 6 saatlik tur yeni yayını (vet 253 MB, uygulama katmanı büyüdü) alır."""
+    out = d.kos(
+        _GOZ
+        + _BOYUT
+        + """
+  CEVAP.fetch_profiles = MAN(157, 600); await bootNetwork(envCache); await bekle(); OUT.acilis = boyut();
+  CEVAP.fetch_profiles = MAN(253, 700); await recheckUpdates(); await bekle(); OUT.tur = boyut();
+""",
+        _parcalar()
+        + [
+            d.fonksiyon(d.ham(), "async function bootNetwork(env)"),
+            d.fonksiyon(d.ham(), "async function recheckUpdates()"),
+            d.varsa_islev(d.ham(), "function boyutlariAta(info)"),
+            _BOYUT_SONRA,
+        ],
+        tmp_path,
+        ad="r4c4",
+    )
+    a, t = out["acilis"], out["tur"]
+    assert a["sizes"] == {"vet": 158, "home": 5} and a["baseBytes"] == 700 and a["kart"] == 1, a
+    assert t["sizes"] == {"vet": 254, "home": 5} and t["baseBytes"] == 800, (
+        f"R4-C.4: 6 saatlik tur yeni manifesti aldı ama profil boyutları ESKİ kaldı: {t}"
+    )
+    assert t["kart"] == 2, f"kartlar yeni boyutla yeniden çizilmedi: {t}"
+
+
+@_node_gerek
+def test_R4C4_tur_desteklenmeyen_platformda_kartlari_CIZMEZ_ve_mesgulken_karismaz(tmp_path):
+    """Karşıt kanıt: periyodik turda `platform_supported:false` → boyut / kart dokunulmaz (açılış o durumda kartları boşaltır);
+    kurulum sürerken (busy) tur hiç çalışmaz."""
+    out = d.kos(
+        _GOZ
+        + _BOYUT
+        + """
+  CEVAP.fetch_profiles = MAN(157, 600); await bootNetwork(envCache); await bekle(); OUT.acilis = boyut();
+  CEVAP.fetch_profiles = Object.assign(MAN(999, 999), { platform_supported: false }); await recheckUpdates(); await bekle(); OUT.desteksiz = boyut();
+  busy = true; CEVAP.fetch_profiles = MAN(253, 700); await recheckUpdates(); await bekle(); OUT.mesgul = boyut();
+""",
+        _parcalar()
+        + [
+            d.fonksiyon(d.ham(), "async function bootNetwork(env)"),
+            d.fonksiyon(d.ham(), "async function recheckUpdates()"),
+            d.varsa_islev(d.ham(), "function boyutlariAta(info)"),
+            _BOYUT_SONRA,
+        ],
+        tmp_path,
+        ad="r4c4b",
+    )
+    assert out["desteksiz"] == out["acilis"] and out["mesgul"] == out["acilis"], out
+
+
+# bootNetwork'ün çağırdığı, bu testin ölçmediği yardımcılar (başka testlerin konusu).
+_BOYUT_SONRA = "function renderCards() { KAYIT.kart = (KAYIT.kart || 0) + 1; }"

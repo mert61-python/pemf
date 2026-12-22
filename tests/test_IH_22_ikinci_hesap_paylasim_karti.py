@@ -55,6 +55,8 @@ _ISLEVLER = [
     "async function bootNetwork(env)",
     # SHP-1 (R243 G3): bootNetwork ağ notunu `agNotunuKaldir` ile kaldırır (duraklatılmış indirme kartı korunur; burada duraklatma yok)
     "function agNotunuKaldir()",
+    # R4-C.4 (R243 G3): profil sırası + kart boyutları `boyutlariAta`da (periyodik tur da çağırır)
+    "function boyutlariAta(info)",
     # S-242.5 (istem 120 R1): bootNetwork manifesti `manifestiAta` ile atar → depolama satırı yeniden hesaplanır (yardımcılar GERÇEK)
     "function manifestiAta(raw)",
     "async function depolamaYenile()",

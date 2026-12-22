@@ -39,6 +39,7 @@ _ISLEVLER = [
     "function onbellekEngeli()",
     "async function depolamaYenile()",
     "function manifestiAta(raw)",
+    "function boyutlariAta(info)",  # R4-C.4: bootNetwork kart boyutları
 ]
 # Düzeltmeyle GELEN işlevler (eski kaynakta yok → önce-KIRMIZI davranışta kırmızı verir, çökmez).
 _YENI = ["function bgNotYaz(metin)", "function bgDuraklatildiYaz()", "function agNotunuKaldir()"]
