@@ -450,7 +450,9 @@ def petri_tavanlari(A: AlanModeli, kuyular: list, model_al_=None) -> dict:
     """OTB T-1: onay penceresinin "Doz (en çok X)"i SEÇİLİ kip / kuyuya göre — {"TUM_PETRI": mT, "KUYUCUK": {etiket: mT}}, her biri modelin
     ulaşabildiği (fizik tavanıyla sınırlı, `_model_ve_tavan`). Boş (görülmeyen) kuyu hedef olamaz → yok; hesaplanamayan hedef yok (pencere
     o seçimde sayı göstermez)."""
-    al = model_al_ or functools.partial(model_al, **_set_argumani(A))  # R1d: kalibrasyonun model seti (yoksa düz set)
+    # R1d: kalibrasyonun model seti (yoksa düz set). R4-B.6: tek yönlü kipte planla AYNI kural (`_model_ve_tavan`) — tek yönlü model;
+    # çift yönlü model `modelKipUyumsuz` verip yutuluyordu → pencere "Doz (en çok X)" yazmıyordu.
+    al = model_al_ or functools.partial(model_al, **_set_argumani(A), **({"tek": True} if A.tek_yonlu else {}))
     out: dict = {"KUYUCUK": {}}
     try:
         g = kip_girdisi("TUM_PETRI", A, kuyular=kuyular)
