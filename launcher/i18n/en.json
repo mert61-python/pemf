@@ -367,6 +367,7 @@
     "loginEmpty": "Email and password are required.",
     "loginForgot": "Forgot password",
     "loginLead": "Sign in with your PEMF Vet account — the app won't ask you again.",
+    "loginNetNotu": "Internet is needed once for the first sign-in; after that the device works offline.",
     "loginNoPersist": "This platform can't store the session securely — sign-in applies to this launch only.",
     "loginPass": "Password",
     "loginPwInvisible": "The password contains an invisible character (likely from copy-paste). Clear it and type it manually.",

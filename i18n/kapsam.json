@@ -11545,6 +11545,13 @@
      "turler": [
       "nesne"
      ]
+    },
+    {
+     "metin": "İlk girişte bir kez internet gerekir; sonra cihaz internetsiz çalışır.",
+     "gerekce": "HTML'deki varsayılan Türkçe metin — `applyLang()` çalışma anında `ui.loginNetNotu` ile dile göre ÜZERİNE YAZAR (UX-073 Y562; TR bayt bayt katalogla aynı)",
+     "turler": [
+      "html-metin"
+     ]
     }
    ],
    "birlesikIstisna": [],

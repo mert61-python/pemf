@@ -367,6 +367,7 @@
     "loginEmpty": "E-posta ve şifre gerekli.",
     "loginForgot": "Şifremi unuttum",
     "loginLead": "PEMF Vet hesabınızla giriş yapın — uygulama sizden bir daha giriş istemeyecek.",
+    "loginNetNotu": "İlk girişte bir kez internet gerekir; sonra cihaz internetsiz çalışır.",
     "loginNoPersist": "Bu platformda oturum güvenli biçimde saklanamıyor — giriş yalnız bu açılış için geçerli.",
     "loginPass": "Şifre",
     "loginPwInvisible": "Şifrede görünmeyen bir karakter var (kopyala-yapıştırdan gelmiş olabilir). Silip elle yazmayı deneyin.",
