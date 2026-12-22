@@ -3,7 +3,8 @@ import React, { createContext, useContext, useState, ReactNode, useEffect, useRe
 import { StyleSheet, Text, View, Animated, AccessibilityInfo } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CheckCircle, AlertCircle, Info } from "lucide-react-native";
-import { colors, radius, spacing, typography, rs } from "@/theme/tokens";
+import { colors, radius, spacing, typography, rs, touch } from "@/theme/tokens";
+import { useResponsive } from "@/hooks/useResponsive";
 import { setToastHandler } from "@/services/toastBridge";
 
 type ToastType = "success" | "error" | "info";
@@ -28,6 +29,13 @@ export function useToast() {
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
+  // UX-107 (telefon): tost başlığın TAMAMINI 4 sn örtüyordu (zil / dişli / profil dokunulamıyordu) → alt menü kabuğunda ALTTA, alt
+  // menünün ve yüzen ACİL DURDUR yerinin üstünde (çubuğu örtmez). Masaüstü / rayda (alt menü yok) üstte kalır.
+  const responsive = useResponsive();
+  const altta = responsive.shellKind === "bottom";
+  const kayma = altta ? 20 : -20;
+  const kaymaRef = useRef(kayma);
+  kaymaRef.current = kayma;
   const [toast, setToast] = useState<ToastMessage | null>(null);
   // useRef: Animated.Value'lar her render'da YENİDEN oluşturulmasın (eskiden her render'da
   // new Animated.Value → animasyon stale değerlere bağlanıyor + gereksiz alokasyon).
@@ -61,7 +69,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     if (hideTimer.current) clearTimeout(hideTimer.current);
 
     opacity.setValue(0);
-    translateY.setValue(-20);
+    translateY.setValue(kaymaRef.current);
     Animated.parallel([
       Animated.timing(opacity, { toValue: 1, duration: 300, useNativeDriver: true }),
       Animated.spring(translateY, { toValue: 0, useNativeDriver: true })
@@ -70,7 +78,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     hideTimer.current = setTimeout(() => {
       Animated.parallel([
         Animated.timing(opacity, { toValue: 0, duration: 300, useNativeDriver: true }),
-        Animated.timing(translateY, { toValue: -20, duration: 300, useNativeDriver: true })
+        Animated.timing(translateY, { toValue: kaymaRef.current, duration: 300, useNativeDriver: true })
       // #91: fade-out KESİLİRSE (fade sırasında yeni toast gelip animasyonu keserse) finished=false →
       // yeni toast'ı ANINDA yok etme; yalnız animasyon TAMAMLANDIYSA temizle.
       ]).start(({ finished }) => { if (finished) { setToast(null); currentTypeRef.current = null; } });
@@ -100,7 +108,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           style={[
             styles.toastContainer,
             {
-              top: insets.top + spacing.md,
+              ...(altta
+                ? { bottom: insets.bottom + (responsive.isShort ? rs(60) : rs(76)) + Math.max(touch.min, rs(52)) + 2 * spacing.md }
+                : { top: insets.top + spacing.md }),
               left: Math.max(spacing.md, insets.left),
               right: Math.max(spacing.md, insets.right),
             },

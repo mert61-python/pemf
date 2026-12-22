@@ -1,0 +1,83 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * UX-107 (istem 134 UX2, telefon) — başarı iletisi (tost) telefonda BAŞLIĞIN TAMAMINI 4 sn örtüyordu: zil / dişli / profil dokunulamıyordu.
+ * KARAR (LISTE §2): telefonda tost ALTTA, alt menünün üstünde. Yüzen ACİL DURDUR çubuğu da alt menünün üstünde durduğu için tost onun
+ * yerinin de ÜSTÜNE konur (çubuğu örtmez). Masaüstü / rayda (alt menü yok) tost üstte kalır.
+ * SÖZLEŞME: alt menü kabuğunda (shellKind "bottom") `bottom` = güvenli alan + alt menü + ACİL DURDUR yeri + 2 boşluk, `top` YOK; giriş /
+ * çıkış kayması aşağıdan. Öteki kabuklarda eski `top` konumu AYNEN.
+ */
+import React from "react";
+import { Animated, StyleSheet } from "react-native";
+import { act, render } from "@testing-library/react-native";
+import { rs, spacing, touch } from "@/theme/tokens";
+
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 30, bottom: 20, left: 0, right: 0 }),
+}));
+let mockKabuk: "bottom" | "rail" | "sidebar" = "bottom";
+let mockKisa = false;
+jest.mock("@/hooks/useResponsive", () => ({
+  useResponsive: () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const m = require("@/hooks/__tests__/responsiveMock");
+    const taban = mockKabuk === "sidebar" ? m.sahteMasaustu() : mockKabuk === "rail" ? m.sahteRay() : m.sahteTelefon();
+    return { ...taban, isShort: mockKisa };
+  },
+}));
+
+import { ToastProvider, useToast } from "@/components/ui/ToastProvider";
+
+let goster: ReturnType<typeof useToast>["showToast"];
+function Tuketici() {
+  goster = useToast().showToast;
+  return null;
+}
+
+function konum() {
+  const u = render(
+    <ToastProvider>
+      <Tuketici />
+    </ToastProvider>,
+  );
+  act(() => goster("Kaydedildi", "success"));
+  let n: { parent?: unknown; props?: { style?: unknown } } | undefined = u.getByText("Kaydedildi") as never;
+  for (let i = 0; i < 10 && n; i++) {
+    const st = StyleSheet.flatten(n.props?.style as never) as Record<string, number> | undefined;
+    if (st && st.position === "absolute") return st;
+    n = n.parent as typeof n;
+  }
+  throw new Error("tost kabı bulunamadı");
+}
+
+beforeEach(() => {
+  mockKabuk = "bottom";
+  mockKisa = false;
+});
+
+describe("UX-107 — telefonda tost altta, alt menünün ve ACİL DURDUR yerinin üstünde", () => {
+  it("KRİTİK: alt menü kabuğunda tost ALTTA (başlığı örtmez) — top YOK", () => {
+    const st = konum();
+    expect(st.top).toBeUndefined();
+    expect(st.bottom).toBe(20 + rs(76) + Math.max(touch.min, rs(52)) + 2 * spacing.md);
+  });
+
+  it("kısa ekranda (alçak alt menü) aynı kural, alt menü payı rs(60)", () => {
+    mockKisa = true;
+    expect(konum().bottom).toBe(20 + rs(60) + Math.max(touch.min, rs(52)) + 2 * spacing.md);
+  });
+
+  it("KRİTİK: giriş kayması aşağıdan (+20 → 0), üstten değil", () => {
+    const deger = jest.spyOn(Animated.Value.prototype, "setValue");
+    konum();
+    expect(deger.mock.calls.map((c) => c[0])).toContain(20);
+    expect(deger.mock.calls.map((c) => c[0])).not.toContain(-20);
+    deger.mockRestore();
+  });
+
+  it.each(["sidebar", "rail"] as const)("KARŞIT: %s kabuğunda tost üstte (eski konum AYNEN)", (k) => {
+    mockKabuk = k;
+    const st = konum();
+    expect(st.top).toBe(30 + spacing.md);
+    expect(st.bottom).toBeUndefined();
+  });
+});
