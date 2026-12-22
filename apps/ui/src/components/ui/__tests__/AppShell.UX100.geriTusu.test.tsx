@@ -126,3 +126,16 @@ describe("UX-100 — Android geri tuşu", () => {
     expect(dinleyiciler).toHaveLength(0);
   });
 });
+
+// INC-A-8 (erken inceleme A-PLT-5, DÜŞÜK · UX-100): ekranda HATA tostu varken ToastProvider info tostunu yutar (kritik uyarı ezilmez) ama
+// kabuk 2 sn'lik çıkış penceresini YİNE açıyordu → uyarı görünmeden ikinci basış uygulamadan çıkıyordu. Uyarı GÖSTERİLMEDİYSE pencere açılmaz.
+describe("INC-A-8 — 'tekrar basın' uyarısı görünmediyse çıkış penceresi açılmaz", () => {
+  it("KRİTİK: uyarı hata tostunca yutuldu (showToast false) → ikinci basış ÇIKMAZ, uyarı yeniden denenir", () => {
+    ciz("dashboard");
+    mockTost.mockReturnValueOnce(false);
+    expect(geri()).toBe(true);
+    expect(geri()).toBe(true); // pencere açılmadı → yine uyarı
+    expect(mockTost).toHaveBeenCalledTimes(2);
+    expect(geri()).toBe(false); // ikinci uyarı göründü → 2 sn içinde çıkış
+  });
+});

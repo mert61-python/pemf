@@ -306,8 +306,8 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
       }
       const simdi = Date.now();
       if (simdi - sonGeriRef.current < 2000) return false;
-      sonGeriRef.current = simdi;
-      showToast(t("kabuk.geri.cikmakIcinTekrar"), "info");
+      // INC-A-8: uyarı hata tostunca YUTULDUYSA (false) çıkış penceresi açılmaz — görünmeyen uyarıdan sonra ikinci basış çıkmasın.
+      if (showToast(t("kabuk.geri.cikmakIcinTekrar"), "info") !== false) sonGeriRef.current = simdi;
       return true;
     });
     return () => dinleyici.remove();

@@ -18,7 +18,8 @@ interface ToastMessage {
 }
 
 interface ToastContextValue {
-  showToast: (message: string, type?: ToastType) => void;
+  /** INC-A-8: gösterildi mi — hata tostu görünürken info / success YUTULUR (false); çağıran buna göre davranabilir. */
+  showToast: (message: string, type?: ToastType) => boolean;
 }
 
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
@@ -58,10 +59,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   // useToast tüketicileri render + [showToast] bağımlılıklı effect'ler yeniden çalışırdı. En tehlikelisi:
   // AiHubScreen otonom AI-Pro tedavi effect'i showToast'ı deps'ten ÇIKARMAK zorunda kalmıştı (yoksa her
   // toast otonom tedaviyi YENİDEN BAŞLATIRDI). useCallback([]) ile artık deps'e güvenle eklenebilir.
-  const showToast = useCallback((message: string, type: ToastType = "info") => {
+  const showToast = useCallback((message: string, type: ToastType = "info"): boolean => {
     // DÜŞÜK fix: aktif bir HATA toast'ı görünürken daha düşük öncelikli (info/success) yeni toast onu
     // EZMESİN → kritik medikal uyarı yutulmaz. (Yeni bir HATA her zaman gösterilir + ezer.)
-    if (currentTypeRef.current === "error" && type !== "error") return;
+    if (currentTypeRef.current === "error" && type !== "error") return false;
     currentTypeRef.current = type;
     const newToast = { id: Math.random().toString(), message, type };
     setToast(newToast);
@@ -90,6 +91,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       // yeni toast'ı ANINDA yok etme; yalnız animasyon TAMAMLANDIYSA temizle.
       ]).start(({ finished }) => { if (finished) { setToast(null); currentTypeRef.current = null; } });
     }, 3000);
+    return true;
   }, []); // yalnız stable ref'lere (opacity/translateY/hideTimer) + setToast'a kapanır → bağımlılık yok
 
   // F-6: service katmanı (apiClient) toast gönderebilsin diye handler'ı kaydet.

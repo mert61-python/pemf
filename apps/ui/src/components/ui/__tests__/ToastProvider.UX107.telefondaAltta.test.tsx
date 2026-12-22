@@ -103,3 +103,40 @@ describe("INC-A-2 — klavye açıkken alttaki tost klavyenin ve ACİL DURDUR'un
     expect(st.bottom).toBeUndefined();
   });
 });
+
+// INC-A-8: `showToast` gösterip göstermediğini döner — hata tostu görünürken info / success YUTULUR (false), çağıran buna göre davranır.
+describe("INC-A-8 — showToast gösterildi mi döner", () => {
+  it("tür verilmezse 'info' (varsayılan) ve gösterildi → true", () => {
+    render(
+      <ToastProvider>
+        <Tuketici />
+      </ToastProvider>,
+    );
+    let sonuc: unknown;
+    act(() => {
+      sonuc = goster("Bilgi");
+    });
+    expect(sonuc).toBe(true);
+  });
+
+  it("hata tostu varken info → false (yutuldu); yeni hata → true", () => {
+    render(
+      <ToastProvider>
+        <Tuketici />
+      </ToastProvider>,
+    );
+    let sonuc: unknown;
+    act(() => {
+      sonuc = goster("Kaydedildi", "info");
+    });
+    expect(sonuc).toBe(true);
+    act(() => {
+      sonuc = goster("Sunucu hatası", "error");
+    });
+    expect(sonuc).toBe(true);
+    act(() => {
+      sonuc = goster("Çıkmak için geri tuşuna tekrar basın", "info");
+    });
+    expect(sonuc).toBe(false);
+  });
+});
