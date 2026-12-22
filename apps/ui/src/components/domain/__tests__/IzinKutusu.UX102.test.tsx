@@ -1,11 +1,15 @@
 // Author: mertaygn, cglrgrkn
-/** UX-102 / TEL-2: izin kutusu bileşeni — tür metinleri, web'de ayar düğmesi yok (tarayıcı ipucu), openSettings hatası yutulur. */
+/** UX-102 / TEL-2: izin kutusu bileşeni — tür metinleri, web'de ayar düğmesi yok, openSettings hatası yutulur.
+ *  INC-B-11 (istem 136B G5-AI3, erken inceleme B-G5AI-02): web kolu ikiye ayrıldı — masaüstü uygulaması (WebView2, backend BU makinede)
+ *  "Telefon ayarları" / "adres çubuğu" DEMEZ (ikisi de orada yok) → Windows gizlilik ayarı; tarayıcı (LAN) → kilit simgesi ipucu. */
+let mockYerel = true;
+jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => mockYerel }));
 import React from "react";
 import { Linking, Platform } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { IzinKutusu, IzinNedeni } from "@/components/domain/IzinKutusu";
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => { jest.restoreAllMocks(); mockYerel = true; });
 
 describe("IzinKutusu", () => {
   it("tür yoksa hiçbir şey çizmez", () => {
@@ -24,12 +28,35 @@ describe("IzinKutusu", () => {
     expect(kapat).toHaveBeenCalledTimes(1);
   });
 
-  it("web: ayar düğmesi YOK, tarayıcı kilit simgesi ipucu VAR", () => {
+  it("web — tarayıcı (backend başka makinede): ayar düğmesi YOK, kilit simgesi ipucu VAR, 'Telefon ayarları' YOK", () => {
     jest.replaceProperty(Platform, "OS", "web");
+    mockYerel = false;
     const u = render(<IzinKutusu tur="mikrofon" onKapat={jest.fn()} />);
     expect(u.queryByText("Telefon ayarlarını aç")).toBeNull();
     expect(u.queryByText(/adres çubuğundaki kilit simgesinden/)).not.toBeNull();
-    expect(u.queryByText(/^Mikrofon izni verilmedi/)).not.toBeNull();
+    expect(u.queryByText("Mikrofon izni verilmedi — kayıt alınamaz.")).not.toBeNull();
+    expect(u.queryByText(/Telefon ayarlarından/)).toBeNull();
+    expect(u.queryByText(/Windows/)).toBeNull();
+  });
+
+  it.each([
+    ["kamera", "Kamera izni verilmedi — canlı görüntü alınamaz.", /Gizlilik ve güvenlik › Kamera'da kamera erişimini/],
+    ["mikrofon", "Mikrofon izni verilmedi — kayıt alınamaz.", /Gizlilik ve güvenlik › Mikrofon'da mikrofon erişimini/],
+  ] as const)("INC-B-11 web — masaüstü uygulaması (backend BU makinede), %s: telefon / adres çubuğu yönergesi YOK, Windows gizlilik yönergesi VAR", (tur, ana, ipucu) => {
+    jest.replaceProperty(Platform, "OS", "web");
+    const u = render(<IzinKutusu tur={tur} onKapat={jest.fn()} />);
+    expect(u.queryByText(ana)).not.toBeNull();
+    expect(u.queryByText(ipucu)).not.toBeNull();
+    expect(u.queryByText(/yeniden açın/)).not.toBeNull();
+    expect(u.queryByText(/Telefon ayarlar/)).toBeNull();
+    expect(u.queryByText(/adres çubuğu/)).toBeNull();
+  });
+
+  it("INC-B-11 telefon: telefon metni + [Telefon ayarlarını aç] AYNEN; masaüstü / tarayıcı ipucu YOK", () => {
+    const u = render(<IzinKutusu tur="mikrofon" onKapat={jest.fn()} />);
+    expect(u.queryByText("Mikrofon izni verilmedi — kayıt alınamaz. Telefon ayarlarından bu uygulamaya mikrofon izni verin.")).not.toBeNull();
+    expect(u.queryByText("Telefon ayarlarını aç")).not.toBeNull();
+    expect(u.queryByText(/Windows|adres çubuğu/)).toBeNull();
   });
 
   it("neden satırları iki tür için", () => {

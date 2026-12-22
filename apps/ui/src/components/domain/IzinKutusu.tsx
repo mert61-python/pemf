@@ -5,11 +5,15 @@
  * önce neden istendiği söylenmiyordu. SONRA: izin istenmeden önce tek satır NEDEN (`IzinNedeni`); reddedilince KALICI kutu +
  * [Telefon ayarlarını aç] (`Linking.openSettings`) + [Kapat]. Web'de ayar düğmesi yok → tarayıcı kilit simgesi ipucu.
  * Aynı kalıp iki izin için (TEL-2). Uygulama manifestindeki izin metni (app.json) D'nin — öneri raporda.
+ * INC-B-11 (istem 136B G5-AI3): web kolu masaüstü uygulamasında (Tauri / WebView2, backend BU makinede — `backendBuMakinede`, Ayarlar
+ * yedeği / dosyaIndir ile AYNI ölçüt) uygulanamayan iki yönerge veriyordu ("Telefon ayarlarından…" + "adres çubuğundaki kilit…").
+ * Telefon metni yalnız telefonda; masaüstünde Windows gizlilik ayarı + yeniden açma; tarayıcıda (LAN) kilit simgesi ipucu.
  */
 import { useState } from "react";
 import { Linking, Platform, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
+import { backendBuMakinede } from "@/services/backendKonumu";
 import { colors, spacing, typography } from "@/theme/tokens";
 
 export type IzinTuru = "mikrofon" | "kamera";
@@ -32,16 +36,23 @@ export function IzinKutusu({ tur, onKapat }: { tur: IzinTuru | null; onKapat: ()
   const { t } = useTranslation();
   if (!tur) return null;
   const web = Platform.OS === "web";
+  const mikrofon = tur === "mikrofon";
+  const ileti = web
+    ? (mikrofon ? t("ai.izin.mikrofonRedWeb") : t("ai.izin.kameraRedWeb"))
+    : (mikrofon ? t("ai.izin.mikrofonRed") : t("ai.izin.kameraRed"));
+  const ipucu = !web
+    ? null
+    : backendBuMakinede()
+      ? (mikrofon ? t("ai.izin.masaustuMikrofon") : t("ai.izin.masaustuKamera"))
+      : t("ai.izin.webIpucu");
   return (
     <View
       testID="izin-kutusu"
       accessibilityRole="alert"
       style={{ borderWidth: 1, borderColor: colors.warning, borderRadius: 8, padding: spacing.sm, marginTop: spacing.sm, gap: spacing.xs }}
     >
-      <Text style={{ color: colors.text, fontSize: typography.small, fontWeight: "600" }}>
-        {tur === "mikrofon" ? t("ai.izin.mikrofonRed") : t("ai.izin.kameraRed")}
-      </Text>
-      {web ? <Text style={{ color: colors.textMuted, fontSize: typography.small }}>{t("ai.izin.webIpucu")}</Text> : null}
+      <Text style={{ color: colors.text, fontSize: typography.small, fontWeight: "600" }}>{ileti}</Text>
+      {ipucu ? <Text style={{ color: colors.textMuted, fontSize: typography.small }}>{ipucu}</Text> : null}
       <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" }}>
         {!web ? (
           <Button size="sm" variant="primary" label={t("ai.izin.ayarlariAc")} onPress={() => { Linking.openSettings().catch(() => undefined); }} />

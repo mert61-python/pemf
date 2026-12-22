@@ -651,9 +651,13 @@
     "ayarlariAc": "Telefon ayarlarını aç",
     "kameraNeden": "📷 Canlı görüntü için kamera izni istenir — yalnız görüntüyü değerlendirmek için.",
     "kameraRed": "Kamera izni verilmedi — canlı görüntü alınamaz. Telefon ayarlarından bu uygulamaya kamera izni verin.",
+    "kameraRedWeb": "Kamera izni verilmedi — canlı görüntü alınamaz.",
     "kapat": "Kapat",
+    "masaustuKamera": "Bu bilgisayarda: Windows Ayarlar › Gizlilik ve güvenlik › Kamera'da kamera erişimini ve masaüstü uygulamalarının erişimini açın, sonra uygulamayı kapatıp yeniden açın.",
+    "masaustuMikrofon": "Bu bilgisayarda: Windows Ayarlar › Gizlilik ve güvenlik › Mikrofon'da mikrofon erişimini ve masaüstü uygulamalarının erişimini açın, sonra uygulamayı kapatıp yeniden açın.",
     "mikrofonNeden": "🎙 Kayıt için mikrofon izni istenir — yalnız bu sesi kaydetmek için.",
     "mikrofonRed": "Mikrofon izni verilmedi — kayıt alınamaz. Telefon ayarlarından bu uygulamaya mikrofon izni verin.",
+    "mikrofonRedWeb": "Mikrofon izni verilmedi — kayıt alınamaz.",
     "webIpucu": "Tarayıcıda: adres çubuğundaki kilit simgesinden izni açıp sayfayı yenileyin."
   },
   "kabinKamerasi": {

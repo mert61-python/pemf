@@ -651,9 +651,13 @@
     "ayarlariAc": "Open phone settings",
     "kameraNeden": "📷 The live view asks for camera permission — only to evaluate the image.",
     "kameraRed": "Camera permission was not granted — no live image can be taken. Allow this app to use the camera in the phone settings.",
+    "kameraRedWeb": "Camera permission was not granted — no live image can be taken.",
     "kapat": "Close",
+    "masaustuKamera": "On this computer: in Windows Settings › Privacy & security › Camera, turn on camera access and access for desktop apps, then close and reopen the app.",
+    "masaustuMikrofon": "On this computer: in Windows Settings › Privacy & security › Microphone, turn on microphone access and access for desktop apps, then close and reopen the app.",
     "mikrofonNeden": "🎙 Recording asks for microphone permission — only to record this sound.",
     "mikrofonRed": "Microphone permission was not granted — nothing can be recorded. Allow this app to use the microphone in the phone settings.",
+    "mikrofonRedWeb": "Microphone permission was not granted — nothing can be recorded.",
     "webIpucu": "In the browser: allow it from the lock icon in the address bar and reload the page."
   },
   "kabinKamerasi": {
