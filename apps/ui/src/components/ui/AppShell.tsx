@@ -36,6 +36,7 @@ import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { useKendiDurdurmaKaydi } from "@/components/ui/KendiDurdurmaKontrolu";
 import type { Olculebilir } from "@/utils/gorunurAlan";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
+import { useOperatorOptional } from "@/context/OperatorContext";
 import { HesapMenusu } from "@/components/domain/HesapMenusu";
 import { JetonRozeti } from "@/components/ui/JetonRozeti";
 import { useTranslation } from "react-i18next";
@@ -307,6 +308,65 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   ).current;
 
   const hekimCipi = <OperatorSwitcher onBaskaHesap={() => setHesapMenusuAcik(true)} kip={userMode} dar={responsive.isCompact} />;
+  // SHP-13 a / h (sahip 21-12): tek kullanıcılı kurulumda çip YALNIZ e-postayı gösterir (29 px rozet, başlığı kesiyordu) → başlıkta değil,
+  // profil menüsünde. Aktif operatör / çok kullanıcılı / kimlik DB arızası → başlıkta KALIR (kayıt kimin adına — Y103).
+  const op = useOperatorOptional();
+  const operatorBaslikta = !!op && (op.active != null || op.multiUser || op.kimlikDbOkunamiyor);
+  const dar = responsive.isCompact;
+
+  // Başlığın sağ bloğu (jeton · profil · ayar · bağlantı · zil): geniş ekranda başlıkla aynı satırda, darda alttaki satırda (SHP-13 a).
+  const sagBlok = (
+      <View style={[styles.headerRight, responsive.isCompact && styles.headerRightDar]} testID="kabuk-baslik-sag">
+        {/* AKTİF OPERATÖR (2026-08-08): tek makineyi 3-4 veteriner paylaşıyor. Kayıtlara kimin
+            yazıldığı ÜST BARDA sürekli görünür olmalı — yanlış kimlikle çalışmak, kaydı
+            yanlış hekime atfeder (KVKK + klinik sorumluluk). Dokununca PIN ile hızlı geçiş. */}
+        {/* SG.G7: "Başka hesapla giriş yap" MEVCUT çıkış akışını (teardown korumalı) çağırır; profil yalnız metin içindir. */}
+        {/* CH1 · Y151: "E-posta hesapları" bağlantısı hesap menüsünü açar (geçiş / ekleme / hesap başına çıkış). */}
+        {!dar && operatorBaslikta && hekimCipi}
+        {/* KALAN JETON (sahip isteği 2026-09-13): kullanıcı hakkının bittiğini, analiz
+            reddedilene kadar göremiyordu. ⚠️ Ücretlendirme KAPALIYKEN hiçbir şey çizmez
+            (karar backend'den gelir — arayüz "0" tahmin ETMEZ). Dar telefonda yalnız sayı. */}
+        <JetonRozeti kompakt={responsive.isCompact} />
+        {userMode && (
+          <Pressable style={styles.profileChip} onPress={() => setProfileMenuOpen(true)} accessibilityRole="button" accessibilityLabel={t("kabuk.profil.degistirEtiketi")}>
+            <ProfileIcon size={16} color={colors.primary} />
+            {desktop && <Text style={styles.profileChipText}>{profileMeta?.short}</Text>}
+            <ChevronDown size={14} color={colors.textMuted} />
+          </Pressable>
+        )}
+        {!desktop && (
+          // a11y: ikon-only düğmede rol/etiket yoktu ve dokunma hedefi ~30pt idi (min 44pt).
+          <IconButton label={t("kabuk.menu.ayarlar")} onPress={() => onRouteChange("settings")}>
+            <Settings size={22} color={colors.textMuted} />
+          </IconButton>
+        )}
+        {/* [S3 adım 3] 10 px'lik nokta tek başına dokunma hedefiydi; artık 44 px kutuda ortalı.
+            Çevrimdışı metni yanında kalabilsin diye kutu YATAYDA esner (flexShrink korunur). */}
+        <IconButton label={t("kabuk.baglanti.yenile")} onPress={reconnect} style={styles.wsContainer}>
+          {/* [kabuk-3] Dar telefonda bu metin sağ bloğu ~65 px büyütüp sayfa BAŞLIĞINI
+              yutuyordu; kompaktta kırmızı gösterge tek başına yeterli (dokunulunca yeniden bağlanır). */}
+          {connectionQuality === "offline" && !responsive.isCompact && (
+            <Text style={[styles.wsTextOff, styles.wsTextOffline]} numberOfLines={1}>
+              {t("kabuk.baglanti.cevrimdisi")}
+            </Text>
+          )}
+          <View style={[
+            styles.wsIndicator,
+            connectionQuality === "offline" && styles.wsIndicatorOff,
+          ]} />
+        </IconButton>
+        <IconButton label={t("kabuk.bildirim.baslik")} onPress={() => setShowNotifications(true)} style={styles.notifBadgeWrap}>
+          <Bell size={16} color={colors.textMuted} />
+          {unreadCount > 0 && (
+            <View style={styles.notifBadge}>
+              <Text style={styles.notifBadgeText} numberOfLines={1} maxFontSizeMultiplier={1.1}>
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </Text>
+            </View>
+          )}
+        </IconButton>
+      </View>
+  );
 
   return (
     // [S5] Yatay çentik/kamera kesiği: insets.left/right hiç okunmuyordu.
@@ -366,64 +426,24 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
         {/* TE-14 (g) · HU-242.2 (c) (tezgâh 15-12, telefon Chrome): dar ekranda sağ blok (hekim çipi + 4 düğme ≈ 395 px) küçülmüyordu → sayfa
             426 px oluyor, web arayüzü yatay kayıyor, başlık 0 px'e düşüyor, "Bağlantıyı yenile" ve zil ekran dışında kalıyordu. Darda hekim
             çipi başlığın ALTINA iner (alt başlığın yerine; ad "…" ile kısalır, her zaman görünür), sağ blok sıkışır. */}
-        <View style={[styles.header, responsive.isShort && styles.headerShort, responsive.isCompact && styles.headerDar]} testID="kabuk-baslik">
-          <View style={styles.headerLeft}>
-            <Text style={styles.title} numberOfLines={1}>{title}</Text>
-            {/* [S5] Yatay telefonda (360-430 px) iki satırlık alt başlık dikey alanın ~%15'ini
-                yiyordu; kısa ekranda gizlenir (bilgi başlıkta ve ekranda zaten var). */}
-            {!responsive.isShort && !responsive.isCompact && <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text>}
-            {responsive.isCompact && hekimCipi}
+        {/* SHP-13 a / SHP-14 a / SHP-20: dar ekranda başlık KENDİ SATIRINDA tam genişlikte (iki satıra iner, kesilmez); düğmeler ve
+            (varsa) hekim çipi alttaki satırda. Geniş ekranda düzen AYNEN (tek satır: başlık + sağ blok). */}
+        <View style={[styles.header, responsive.isShort && styles.headerShort, dar && styles.headerDar]} testID="kabuk-baslik">
+          <View style={styles.headerSatir} testID="kabuk-baslik-satir">
+            <View style={styles.headerLeft}>
+              <Text style={styles.title} numberOfLines={dar ? 2 : 1}>{title}</Text>
+              {/* [S5] Yatay telefonda (360-430 px) iki satırlık alt başlık dikey alanın ~%15'ini
+                  yiyordu; kısa ekranda gizlenir (bilgi başlıkta ve ekranda zaten var). */}
+              {!responsive.isShort && !dar && <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text>}
+            </View>
+            {!dar && sagBlok}
           </View>
-          <View style={[styles.headerRight, responsive.isCompact && styles.headerRightDar]} testID="kabuk-baslik-sag">
-            {/* AKTİF OPERATÖR (2026-08-08): tek makineyi 3-4 veteriner paylaşıyor. Kayıtlara kimin
-                yazıldığı ÜST BARDA sürekli görünür olmalı — yanlış kimlikle çalışmak, kaydı
-                yanlış hekime atfeder (KVKK + klinik sorumluluk). Dokununca PIN ile hızlı geçiş. */}
-            {/* SG.G7: "Başka hesapla giriş yap" MEVCUT çıkış akışını (teardown korumalı) çağırır; profil yalnız metin içindir. */}
-            {/* CH1 · Y151: "E-posta hesapları" bağlantısı hesap menüsünü açar (geçiş / ekleme / hesap başına çıkış). */}
-            {!responsive.isCompact && hekimCipi}
-            {/* KALAN JETON (sahip isteği 2026-09-13): kullanıcı hakkının bittiğini, analiz
-                reddedilene kadar göremiyordu. ⚠️ Ücretlendirme KAPALIYKEN hiçbir şey çizmez
-                (karar backend'den gelir — arayüz "0" tahmin ETMEZ). Dar telefonda yalnız sayı. */}
-            <JetonRozeti kompakt={responsive.isCompact} />
-            {userMode && (
-              <Pressable style={styles.profileChip} onPress={() => setProfileMenuOpen(true)} accessibilityRole="button" accessibilityLabel={t("kabuk.profil.degistirEtiketi")}>
-                <ProfileIcon size={16} color={colors.primary} />
-                {desktop && <Text style={styles.profileChipText}>{profileMeta?.short}</Text>}
-                <ChevronDown size={14} color={colors.textMuted} />
-              </Pressable>
-            )}
-            {!desktop && (
-              // a11y: ikon-only düğmede rol/etiket yoktu ve dokunma hedefi ~30pt idi (min 44pt).
-              <IconButton label={t("kabuk.menu.ayarlar")} onPress={() => onRouteChange("settings")}>
-                <Settings size={22} color={colors.textMuted} />
-              </IconButton>
-            )}
-            {/* [S3 adım 3] 10 px'lik nokta tek başına dokunma hedefiydi; artık 44 px kutuda ortalı.
-                Çevrimdışı metni yanında kalabilsin diye kutu YATAYDA esner (flexShrink korunur). */}
-            <IconButton label={t("kabuk.baglanti.yenile")} onPress={reconnect} style={styles.wsContainer}>
-              {/* [kabuk-3] Dar telefonda bu metin sağ bloğu ~65 px büyütüp sayfa BAŞLIĞINI
-                  yutuyordu; kompaktta kırmızı gösterge tek başına yeterli (dokunulunca yeniden bağlanır). */}
-              {connectionQuality === "offline" && !responsive.isCompact && (
-                <Text style={[styles.wsTextOff, styles.wsTextOffline]} numberOfLines={1}>
-                  {t("kabuk.baglanti.cevrimdisi")}
-                </Text>
-              )}
-              <View style={[
-                styles.wsIndicator,
-                connectionQuality === "offline" && styles.wsIndicatorOff,
-              ]} />
-            </IconButton>
-            <IconButton label={t("kabuk.bildirim.baslik")} onPress={() => setShowNotifications(true)} style={styles.notifBadgeWrap}>
-              <Bell size={16} color={colors.textMuted} />
-              {unreadCount > 0 && (
-                <View style={styles.notifBadge}>
-                  <Text style={styles.notifBadgeText} numberOfLines={1} maxFontSizeMultiplier={1.1}>
-                    {unreadCount > 99 ? "99+" : unreadCount}
-                  </Text>
-                </View>
-              )}
-            </IconButton>
-          </View>
+          {dar && (
+            <View style={styles.headerAltSatir}>
+              <View style={styles.headerAltSol}>{operatorBaslikta && hekimCipi}</View>
+              {sagBlok}
+            </View>
+          )}
         </View>
 
         {/* Profil hızlı-geçiş menüsü — üst-bar çipinden açılır + Çıkış. (Eski "araştırma yalnız
@@ -434,7 +454,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
             {/* Kart, backdrop Pressable'ının ÇOCUĞU: düz `View` dokunuşu YUTMADIĞINDAN kart içindeki
                 boşluğa (başlık, ayraç, satır aralıkları) dokunmak menüyü kapatıyordu. Bildirim
                 sayfasında doğru desen (`onPress={() => {}}` ile Pressable) zaten kullanılıyordu. */}
-            <Pressable onPress={() => {}} style={[styles.profileMenuCard, { marginTop: insets.top + rs(52) }]}>
+            <Pressable onPress={() => {}} style={[styles.profileMenuCard, { marginTop: insets.top + rs(52) }]} testID="profil-menu-kart">
               <Text style={styles.profileMenuTitle}>{t("kabuk.profil.degistir")}</Text>
               {/* Açık-erişim (bilinçli): entitlement gating kapalı. ANCAK `installedModes()`
                   filtresi WelcomeScreen'de vardı, BURADA YOKTU → yalnız "Ev Sahibi" profili kurulu
@@ -471,6 +491,16 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
                   {`${t("kabuk.profil.epostaHesaplari")}${session?.email ? ` · ${session.email}` : ""}${hesapSayisi > 1 ? ` (+${hesapSayisi - 1})` : ""}`}
                 </Text>
               </Pressable>
+              {/* SHP-13 a: başlıkta çizilmeyen hekim çipi (tek kullanıcılı kurulum) burada — hekim penceresi / operatör kaydı yolu kaybolmaz. */}
+              {!operatorBaslikta && (
+                <View style={styles.profileMenuOperator}>
+                  <OperatorSwitcher
+                    onBaskaHesap={() => { setProfileMenuOpen(false); setHesapMenusuAcik(true); }}
+                    kip={userMode}
+                    dar
+                  />
+                </View>
+              )}
               <View style={styles.profileMenuDivider} />
               {/* HASTA GÜVENLİĞİ: çıkış kabuğu (ve tüm ACİL DURDUR erişimini) söker → seans
                   sürerken önce onay al + bobinleri durdur. Ayrıca satırı profil satırlarından
@@ -844,10 +874,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.lg,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    gap: spacing.xs,
   },
+  headerSatir: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  // SHP-13 a: dar ekranda düğme satırı — solda (varsa) hekim çipi, sağda düğmeler.
+  headerAltSatir: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.xs },
+  headerAltSol: { flex: 1, minWidth: 0 },
+  profileMenuOperator: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   headerLeft: { flex: 1, minWidth: 0, marginRight: spacing.sm },
   headerRight: { flexShrink: 0, flexDirection: "row", alignItems: "center", gap: spacing.md },
   // TE-14 (g): dar ekran — kenar boşluğu ve düğme aralığı küçülür (dokunma hedefleri 44 px AYNEN)

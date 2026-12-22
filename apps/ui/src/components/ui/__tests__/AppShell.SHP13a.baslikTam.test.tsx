@@ -1,0 +1,137 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * SHP-13 a + SHP-14 a + SHP-13 h (kabuk) + SHP-20 (başlık) — istem 136 G5-K, sahip 21-12 ekran turu.
+ * ÖLÇÜLEN (tara.py, Veteriner, TR, 360 × 800): sayfa başlığı 9 / 10 ekranda kesik ("Hoş G…", başlığa 113 px kalıyor); e-posta rozeti
+ * (tek kullanıcılı kurulumda hekim çipi yalnız e-postayı gösterir) 29 px dokunma hedefi, HER boyutta (yan telefon 197 × 29, tablet, dizüstü);
+ * yan telefon / tablette rozet sağ blokta başlığı da kesiyordu ("Seans Kontrol Merkezi" 219 / 289). Gerçek telefonda başlık 7 / 10 ekranda
+ * kesik (SHP-14 a), büyük yazıda (1,3) daha da kısa (SHP-20).
+ * KARAR (SURUM-243 SHP-13 a): "e-posta profil menüsüne, başlık tam".
+ * SÖZLEŞME:
+ *  1. Çip yalnız e-postayı gösterecekse (operatör yok, çok kullanıcılı değil, kimlik DB arızası yok) başlıkta ÇİZİLMEZ — profil menüsünde
+ *     (e-posta satırının altında; operatör kaydı / hesap yolu kaybolmaz).
+ *  2. Aktif operatör / çok kullanıcılı / kimlik DB arızası → çip başlıkta KALIR (kayıt kimin adına — Y103, KVKK).
+ *  3. Dar ekranda başlık KENDİ SATIRINDA tam genişlikte, iki satıra iner (kesilmez); düğmeler altındaki satırda (44 px).
+ */
+jest.mock("@/services/apiClient", () => ({
+  platformAlert: jest.fn(),
+  platformConfirm: jest.fn(async () => true),
+  apiGet: jest.fn(async () => null),
+  apiPost: jest.fn(async () => null),
+}));
+jest.mock("@/services/installedProfiles", () => ({ installedModes: () => null }));
+jest.mock("@/components/ui/AuroraBackground", () => ({ AuroraBackground: () => null }));
+jest.mock("@/components/ui/NotificationCenter", () => ({ NotificationCenter: () => null }));
+jest.mock("@/components/ui/UpdateBanner", () => ({ UpdateBanner: () => null }));
+jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
+jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: () => null }));
+jest.mock("expo-blur", () => ({ BlurView: () => null }));
+jest.mock("expo-linear-gradient", () => ({ LinearGradient: () => null }));
+jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+let mockDar = true;
+jest.mock("@/hooks/useResponsive", () => ({
+  useResponsive: () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const m = require("@/hooks/__tests__/responsiveMock");
+    return mockDar ? m.sahteTelefon({ width: 360, contentWidth: 312 }) : m.sahteMasaustu({ width: 1366, height: 768 });
+  },
+}));
+let mockOkunmamis = 0;
+jest.mock("@/context/LiveDataContext", () => ({
+  useLiveData: () => ({
+    snapshot: { coils: [], activeTreatment: { isActive: false } },
+    connectionQuality: "live",
+    unreadCount: mockOkunmamis,
+    reconnect: jest.fn(),
+  }),
+}));
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", setUserMode: jest.fn() }) }));
+jest.mock("@/context/AuthContext", () => ({
+  useAuth: () => ({ logout: jest.fn(), session: { email: "aygun.ornek@klinik-ornek.com" } }),
+}));
+type Op = { active: { id: string; display_name: string } | null; multiUser: boolean; kimlikDbOkunamiyor: boolean };
+let mockOp: Op = { active: null, multiUser: false, kimlikDbOkunamiyor: false };
+jest.mock("@/context/OperatorContext", () => ({
+  useOperatorOptional: () => ({
+    operators: [], lock: jest.fn(), refresh: jest.fn(async () => {}), switchTo: jest.fn(), enroll: jest.fn(), ...mockOp,
+  }),
+  AUTO_LOCK_MS: 600000,
+}));
+
+import React from "react";
+import { Text } from "react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
+import { AppShell } from "@/components/ui/AppShell";
+
+const ciz = (title = "Seans Kontrol Merkezi") =>
+  render(
+    <AppShell activeRoute="control" title={title} subtitle="ALT-BASLIK" onRouteChange={jest.fn()}>
+      <Text>içerik</Text>
+    </AppShell>,
+  );
+
+beforeEach(() => {
+  mockOkunmamis = 0;
+  mockDar = true;
+  mockOp = { active: null, multiUser: false, kimlikDbOkunamiyor: false };
+});
+
+describe("SHP-13 a / h — e-posta rozeti başlıktan profil menüsüne", () => {
+  it("KRİTİK: tek kullanıcılı kurulumda (çip yalnız e-posta) başlıkta çip YOK — telefon", () => {
+    const u = ciz();
+    expect(within(u.getByTestId("kabuk-baslik")).queryByTestId("operator-cipi")).toBeNull();
+    expect(u.queryByText("aygun.ornek@klinik-ornek.com")).toBeNull();
+  });
+
+  it("KRİTİK: tek kullanıcılı kurulumda başlıkta çip YOK — masaüstü / dizüstü de (rozet her boyutta 29 px idi)", () => {
+    mockDar = false;
+    const u = ciz();
+    expect(within(u.getByTestId("kabuk-baslik")).queryByTestId("operator-cipi")).toBeNull();
+  });
+
+  it("KRİTİK: e-posta ve hekim penceresi profil menüsünde — operatör kaydı / hesap yolu kaybolmaz", () => {
+    const u = ciz();
+    fireEvent.press(u.getByLabelText("Profil değiştir"));
+    expect(u.queryByTestId("profil-menu-hesaplar")).not.toBeNull();
+    expect(u.queryAllByText(/aygun\.ornek@klinik-ornek\.com/).length).toBeGreaterThan(0);
+    expect(within(u.getByTestId("profil-menu-kart")).queryByTestId("operator-cipi")).not.toBeNull();
+  });
+
+  it.each([
+    ["aktif operatör", { active: { id: "1", display_name: "Dr. Ayşe" }, multiUser: true, kimlikDbOkunamiyor: false }],
+    ["çok kullanıcılı (seçilmemiş)", { active: null, multiUser: true, kimlikDbOkunamiyor: false }],
+    ["kimlik DB okunamıyor", { active: null, multiUser: false, kimlikDbOkunamiyor: true }],
+  ])("KARŞIT (Y103): %s → çip başlıkta KALIR", (_ad, op) => {
+    mockOp = op as Op;
+    const u = ciz();
+    expect(within(u.getByTestId("kabuk-baslik")).queryByTestId("operator-cipi")).not.toBeNull();
+  });
+});
+
+describe("SHP-13 a / SHP-14 a / SHP-20 — dar ekranda başlık tam", () => {
+  it("KRİTİK: başlık kendi satırında (düğmelerle aynı satırda değil) ve iki satıra iner", () => {
+    const u = ciz("Yapay zekâ ile ön değerlendirme");
+    const satir = u.getByTestId("kabuk-baslik-satir");
+    const baslik = within(satir).getByText("Yapay zekâ ile ön değerlendirme");
+    expect(baslik.props.numberOfLines).toBe(2);
+    expect(within(satir).queryByTestId("kabuk-baslik-sag")).toBeNull();
+  });
+
+  it("KARŞIT: geniş ekranda başlık tek satır, düğmelerle aynı satırda (düzen aynen)", () => {
+    mockDar = false;
+    const u = ciz();
+    const satir = u.getByTestId("kabuk-baslik-satir");
+    expect(within(satir).getByText("Seans Kontrol Merkezi").props.numberOfLines).toBe(1);
+    expect(within(satir).queryByTestId("kabuk-baslik-sag")).not.toBeNull();
+  });
+});
+
+describe("dar ekranda düğme satırı — zil rozeti taşınan blokta AYNEN", () => {
+  it.each([
+    [5, "5"],
+    [150, "99+"],
+  ])("okunmamış %s → rozet '%s' (düğme satırında)", (n, metin) => {
+    mockOkunmamis = n as number;
+    const u = ciz();
+    expect(within(u.getByTestId("kabuk-baslik-sag")).queryByText(metin as string)).not.toBeNull();
+  });
+});

@@ -204,7 +204,11 @@ it("KRİTİK: Ev Sahibi tek-kullanıcı operatör penceresindeki 'E-posta hesapl
     refresh: jest.fn(async () => undefined), operatorEmail: "" };
   const { u } = await kur();
   expect(u.queryByTestId("hesap-menusu-aciklama")).toBeNull();
+  // SHP-13 a (22-12): tek kullanıcılı kurulumda hekim çipi başlıkta değil, profil menüsünde.
+  await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.profil.degistirEtiketi"))); });
   await act(async () => { fireEvent.press(u.getByLabelText(T("hesap.operator.operatorSecEtiketi"))); });
-  await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.profil.epostaHesaplari"))); });
+  // profil menüsünün kendi "E-posta hesapları" satırı da açık (testID profil-menu-hesaplar) → operatör penceresindeki bağlantı seçilir
+  const pencereBaglantisi = u.getAllByLabelText(T("kabuk.profil.epostaHesaplari")).find((e) => e.props.testID !== "profil-menu-hesaplar");
+  await act(async () => { fireEvent.press(pencereBaglantisi!); });
   expect(u.getByTestId("hesap-menusu-aciklama")).toBeTruthy();
 });
