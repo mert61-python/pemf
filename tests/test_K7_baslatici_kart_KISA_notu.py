@@ -145,3 +145,67 @@ def test_K7_kart_notu_olmayan_surum_ve_bilinmeyen_surum(tmp_path):
     yalniz_app = tmp_path / "yalniz.json"
     yalniz_app.write_text(json.dumps({"app": {"9.9.9": dict(_TAM, kart="a", kart_en="b")}}), encoding="utf-8")
     assert sn.kart_sigmazliklari("9.9.9", yalniz_app) == [], "başlatıcı notu olmayan sürümde yalnız kısa not ölçülür"
+
+
+# ── Kart sığması GEÇ GELEN VERİ kolu (başsız Edge 880 × 600 ölçümü, R243 G3) ──────────────────────────────────────────────────────────
+# Onay kartı açılınca BİR KEZ görünür alana kaydırılıyordu; depolama satırı (boyut hesabı saniyeler sürer) ya da yedek kartı sonra kartın
+# ÜSTÜNE eklenince kart ~23 px aşağı itiliyor, "Güncelle"nin altı alt çubuğun arkasında kalıyordu — NOT UZUNLUĞUNDAN BAĞIMSIZ (notsuz kartta
+# da düğme alt kenarı 567 px > 557). Düzeltmeyle 544–545 px. Sıra testi: GERÇEK depolamaCiz / yedekSorusuCiz / eylemKartiGorunsun.
+import baslatici_sira_duzenegi as d  # noqa: E402
+import capraz  # noqa: E402
+
+_node_gerek = pytest.mark.skipif((d.NODE is None) and not capraz.ZORUNLU, reason="node yok")
+
+
+def _kart_parcalari() -> list[str]:
+    h = d.ham()
+    p = [d.satir(h, s) for s in ("const tf = (k, p) =>", "const fmtBytes = (n) =>", "let depolamaSon = null;")]
+    p.append(d.satir(h, "let yedekIlkSoru = false, yedekSorusuErtelendi = false, yedekSorusuSon = null;"))
+    p += [
+        d.fonksiyon(h, i) for i in ("function depolamaCiz()", "function onbellekEngeli()", "function yedekSorusuCiz()")
+    ]
+    p.append(d.varsa_islev(h, "function eylemKartiGorunsun()"))
+    return p
+
+
+_KART_KUR = r"""
+const box = $("notice"); box.hidden = false; box.textContent = "";
+function eylemKarti(id) { const e = document.createElement("div"); e.className = "bgact"; const b = document.createElement("button"); b.id = id;
+  e.appendChild(b); box.appendChild(e); }
+const GB = 1073741824; manifestRaw = '{"m":1}';
+"""
+
+
+@_node_gerek
+@pytest.mark.parametrize("kart", ["onay-evet", "bg-pause"])
+def test_KRITIK_K7_GEC_gelen_depolama_satiri_ve_yedek_karti_EYLEM_kartini_gorunur_alanda_tutar(tmp_path, kart):
+    out = d.kos(
+        _KART_KUR
+        + f"""
+  eylemKarti("{kart}"); globalThis.KAYDIRILAN = [];
+  depolamaSon = {{ uygulama: GB, modeller: GB, onbellek: 5 * GB, silinebilir: 3 * GB }}; depolamaCiz(); OUT.satir = globalThis.KAYDIRILAN.slice();
+  globalThis.KAYDIRILAN = []; yedekSorusuSon = {{ ilk: true }}; yedekSorusuCiz(); OUT.yedek = globalThis.KAYDIRILAN.slice();
+""",
+        _kart_parcalari(),
+        tmp_path,
+        ad="k7kart",
+    )
+    assert out["satir"] == [["notice", "nearest"]], f"geç gelen depolama satırı kartı alt çubuğun arkasına itti: {out}"
+    assert out["yedek"] == [["notice", "nearest"]], out
+
+
+@_node_gerek
+def test_K7_eylem_karti_YOKKEN_ya_da_kutu_GIZLIYKEN_kaydirmaz(tmp_path):
+    """Yalnız bilgi notu (düğmesiz) ya da gizli kutu: Hazır ekranı yeniden çizilince sayfa KAYDIRILMAZ (kullanıcının yeri bozulmaz)."""
+    out = d.kos(
+        _KART_KUR
+        + """
+  const p = document.createElement("div"); p.textContent = "bilgi"; box.appendChild(p); globalThis.KAYDIRILAN = [];
+  depolamaSon = { uygulama: GB, modeller: GB, onbellek: 5 * GB }; depolamaCiz(); OUT.bilgi = globalThis.KAYDIRILAN.slice();
+  eylemKarti("onay-evet"); box.hidden = true; depolamaCiz(); OUT.gizli = globalThis.KAYDIRILAN.slice();
+""",
+        _kart_parcalari(),
+        tmp_path,
+        ad="k7kart2",
+    )
+    assert out["bilgi"] == [] and out["gizli"] == [], out

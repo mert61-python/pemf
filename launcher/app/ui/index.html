@@ -1879,6 +1879,7 @@
         sonra.onclick = () => { yedekSorusuErtelendi = true; yedekSorusuCiz(); };
         kart.appendChild(sec); kart.appendChild(sonra);
         kart.hidden = false;
+        if (typeof eylemKartiGorunsun === "function") eylemKartiGorunsun(); // K7: yedek kartı da onay kartının üstünde
       }
       async function yedekSorusuGoster(ilk) {
         let d;
@@ -1913,6 +1914,16 @@
         $("btn-cache-clear").ariaDisabled = engel || bos ? "true" : "false";
         $("st-cache-neden").textContent = engel || (bos ? x.cacheNothing : "");
         $("st-cache-neden").hidden = !(engel || bos);
+        if (typeof eylemKartiGorunsun === "function") eylemKartiGorunsun(); // K7: satır kartın ÜSTÜNDE — geç gelince düğmeleri alt çubuğun arkasına itmesin
+      }
+      /** K7 (2.4.2 incelemesi; başsız Edge 880 × 600 ölçümü): onay kartı açılınca BİR KEZ görünür alana kaydırılıyordu; depolama satırı
+       *  (boyut hesabı saniyeler sürer — GEÇ GELEN VERİ) ya da yedek kartı sonra kartın ÜSTÜNE eklenince kart ~23 px aşağı itiliyor, "Güncelle"nin
+       *  alt 10 px'i alt çubuğun arkasında kalıyordu (not uzunluğundan BAĞIMSIZ: notsuz kartta da). Hazır ekranındaki öğeler yeniden çizilince
+       *  eylem düğmeli kart (onay / duraklatılmış indirme) en az kaydırmayla yeniden görünür alana getirilir. */
+      function eylemKartiGorunsun() {
+        const box = $("notice");
+        if (box.hidden || !($("onay-evet") || $("bg-pause"))) return;
+        if (typeof box.scrollIntoView === "function") box.scrollIntoView({ block: "nearest" });
       }
       /** İstem 110 R1 (DK): "Önbelleği temizle" şu an neden çalışamaz — yoksa "". (Tıklamada da AYNI neden söylenir.) */
       function onbellekEngeli() {
