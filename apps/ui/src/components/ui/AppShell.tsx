@@ -181,9 +181,6 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
     alan: kaydirmaRef.current as unknown as Olculebilir,
     altPay: Math.max(altOrtuRef.current, tostBandiRef.current),
   }));
-  useEffect(() => {
-    gorunurAlanDegisti(); // tost çıkınca / kalkınca yeniden ölç
-  }, [tostBandi, gorunurAlanDegisti]);
   // Masaüstü client'ın kurduğu profiller (WelcomeScreen ile AYNI kaynak). null → kısıt yok (mobil).
   const installed = installedModes();
   // [S2/S5] Kabuk türü artık İÇERİK ve YÜKSEKLİK farkında: bottom (telefon) · rail (ikon şeridi:
@@ -202,9 +199,16 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   // [S4] Klavye açıkken alt bar gizlenir ve ACİL DURDUR klavyenin ÜSTÜNE taşınır (gizlenmez).
   const klavye = useKeyboard();
   // Kaydırma alanının altını örten bant: telefonda alt menü (kısa ekranda alçak), klavye açıkken klavye; masaüstünde yok. Kayan ACİL
-  // DURDUR'un ofseti ve UX-098 görünürlük ölçümü (`altOrtuRef`) AYNI değeri kullanır.
+  // DURDUR'un ofseti (`bottomOffset` + güvenli alan) ve UX-098 görünürlük ölçümü (`altOrtuRef`) AYNI kaynağı kullanır.
   const altOrtu = desktop ? 0 : klavye.acik ? klavye.yukseklik : responsive.isShort ? rs(60) : rs(76);
-  altOrtuRef.current = altOrtu;
+  // INC-G1-3: ölçü payı alt GÜVENLİ ALANI da sayar (APK kenardan kenara: kök alt dolgu almaz, kaydırma alanı pencerenin altına dek uzanır;
+  // alt menü ve kayan çubuk `insets.bottom`ı ekler, 3 tuşlu gezinmede ≈ 48 px) — eksikken menünün / sistem çubuğunun ARKASINDAKİ şerit
+  // "görünür" sayılıyor, düğme örtülüyken kayan ACİL DURDUR gizleniyordu. Rayda / tablette sistem gezinme çubuğu da aynı pay.
+  const olcuPayi = altOrtu + insets.bottom;
+  altOrtuRef.current = olcuPayi;
+  useEffect(() => {
+    gorunurAlanDegisti(); // tost çıkınca / kalkınca, alt pay (klavye / güvenli alan) değişince yeniden ölç
+  }, [tostBandi, olcuPayi, gorunurAlanDegisti]);
   // [S2] Ölçülen içerik genişliği → ResponsiveGrid/isCompact gerçek alandan karar verir.
   const [icerikGenislik, setIcerikGenislik] = useState<number | null>(null);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
