@@ -20,13 +20,14 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import i18n from "i18next";
 import {
   updateServiceConfig,
+  servisTabanlariniCoz,
   serviceConfig,
   setStoredDeviceId,
   getStoredDeviceId,
   setStoredApiToken,
   setStoredEslestirmeSirri,
   anahtariCihazaBagla,
-  cihazinAnahtariniSec,
+  halkadakiAnahtar,
   halkadaAnahtarVar,
 } from "@/services/config";
 import { getRemoteUrlForDevice } from "@/services/deviceRegistry";
@@ -202,10 +203,11 @@ export async function checkHealth(
       if (data?.deviceId) {
         _saglikKimligi.set(base, String(data.deviceId));
         // R4-A.4: keşif merdiveni `anahtarSec: false` verir (seçim `apply`ta); öteki çağıranlar (Ayarlar, eşleştirme) eskisi gibi seçer.
-        const kimlikYaz = secenekler?.anahtarSec === false
-          ? setStoredDeviceId(String(data.deviceId), { anahtarSec: false })
-          : setStoredDeviceId(String(data.deviceId));
-        await kimlikYaz.catch(/* istanbul ignore next -- SAVUNMA: setStoredDeviceId reddetmez (iç try / catch) */ () => {});
+        // INC-G1-9: merdiven KİMLİĞİ de yazmaz — kayıtlı kimlik + "otomatik eşleştirildi" bayrağı yalnız UYGULANAN adresin cihazı için
+        // `apply`ta yazılır (eskiden yarışı kaybeden aday kayıtlı kimliği kendi kimliğine çeviriyordu: adres A, anahtar A, kimlik B).
+        if (secenekler?.anahtarSec !== false) {
+          await setStoredDeviceId(String(data.deviceId)).catch(/* istanbul ignore next -- SAVUNMA: setStoredDeviceId reddetmez (iç try / catch) */ () => {});
+        }
       }
       await provisionToken(base); // yerelse token sakla; uzaksa backend 403 → no-op
     }
@@ -221,16 +223,25 @@ export async function checkHealth(
 /** Adresi uygula + kalıcılaştır. `updateServiceConfig` GEÇERSİZ adreste false döner; eskiden bu
  *  sonuç yok sayılıp adres yine de kaydediliyordu → "cihaz bulundu" denip trafik ESKİ adrese
  *  gitmeye devam ediyor, üstelik bozuk adres bir sonraki açılışa kalıyordu. */
-async function apply(addr: string): Promise<boolean> {
-  if (!updateServiceConfig(addr)) {
+async function apply(addr: string, gecersiz?: () => boolean): Promise<boolean> {
+  if (!servisTabanlariniCoz(addr)) {
     console.warn("Keşif: geçersiz adres biçimi, uygulanmadı:", addr);
     return false;
   }
-  await AsyncStorage.setItem(ADDR_KEY, addr).catch(() => {});
   // R4-A.4: anahtar YALNIZ uygulanan adresin cihazı için seçilir (eskiden sağlık denetiminde — uygulanmayacak aday da seçebiliyordu).
+  // INC-G1-9: halka ÖNCE okunur, adres ve anahtar AYNI eşzamanlı adımda atanır — eskiden adres atanıp iki depolama beklemesinden SONRA
+  // anahtar seçiliyordu; aradaki istek yeni cihaza ESKİ cihazın anahtarıyla gidiyor (401 → eşleştirme rehberi). Okuma sürerken başka
+  // kaynak bağlandıysa (tam turun nesli eskidi) bu aday UYGULANMAZ.
   const kimlik = _saglikKimligi.get(toBase(addr));
+  const anahtar = kimlik ? await halkadakiAnahtar(kimlik) : null;
+  if (gecersiz?.()) return false;
+  const yeniAnahtar = anahtar && anahtar !== serviceConfig.apiToken ? anahtar : null;
+  updateServiceConfig(addr);
+  if (yeniAnahtar) serviceConfig.apiToken = yeniAnahtar;
+  await AsyncStorage.setItem(ADDR_KEY, addr).catch(() => {});
   if (kimlik) {
-    await cihazinAnahtariniSec(kimlik);
+    if (yeniAnahtar) await setStoredApiToken(yeniAnahtar); // kalıcı kayıt (bellekteki değer yukarıda atandı)
+    await setStoredDeviceId(kimlik, { anahtarSec: false });
     await eskiAnahtariGocEt(toBase(addr), kimlik);
   }
   return true;
@@ -398,10 +409,8 @@ async function discoverSubnet(requireDeviceId: string | null | undefined, gecers
         console.warn(`Keşif: ${hits.length} PEMF cihazı bulundu, ${winner.ip} seçildi.`);
       }
       const base = `http://${winner.ip}:8000`;
-      if (winner.deviceId) {
-        _saglikKimligi.set(base, winner.deviceId); // R4-A.4: anahtar `apply`ta seçilir
-        await setStoredDeviceId(winner.deviceId, { anahtarSec: false }).catch(/* istanbul ignore next -- SAVUNMA: setStoredDeviceId reddetmez (iç try / catch) */ () => {});
-      }
+      // R4-A.4 + INC-G1-9: anahtar da kimlik de `apply`ta (yalnız uygulanırsa) yazılır.
+      if (winner.deviceId) _saglikKimligi.set(base, winner.deviceId);
       await provisionToken(base); // yerel bulundu → token sakla (uzaktan erişim için)
       return base;
     }
@@ -560,7 +569,7 @@ async function _discoverBackendImpl(): Promise<DiscoveryResult | null> {
       const isLan = isPrivateHost(hostOf(saved));
       const requireId = isLan ? null : await getStoredDeviceId();
       if (await checkHealth(saved, requireId, { anahtarSec: false })) {
-        if (!gecersiz() && (await apply(saved))) return { address: saved, source: "saved" };
+        if (!gecersiz() && (await apply(saved, gecersiz))) return { address: saved, source: "saved" };
       }
     }
   } catch {}
@@ -568,13 +577,16 @@ async function _discoverBackendImpl(): Promise<DiscoveryResult | null> {
 
   // 2) mDNS (aynı WiFi, sıfır-konfig — varsa anında bulur)
   const m = await discoverMdns();
-  if (m && (await checkHealth(m, undefined, { anahtarSec: false })) && !gecersiz() && (await apply(m))) return { address: m, source: "mdns" };
+  // INC-G1-9: mDNS taraması sürerken başka kaynak bağlandıysa aday sağlıktan da GEÇİRİLMEZ (yan etkili yoklama yok).
+  if (m && !gecersiz() && (await checkHealth(m, undefined, { anahtarSec: false })) && !gecersiz() && (await apply(m, gecersiz))) {
+    return { address: m, source: "mdns" };
+  }
   if (gecersiz()) return null;
 
   // 3) UZAKTAN (farklı WiFi): kayıtlı device_id ile Supabase tünel URL → subnet'ten ÖNCE
   //    (farklı ağda tam /24 subnet ~sn boşa harcıyordu; remote orada hızlı bağlar).
   const r = await discoverRemote();
-  if (r && !gecersiz() && (await apply(r))) return { address: r, source: "remote" };
+  if (r && !gecersiz() && (await apply(r, gecersiz))) return { address: r, source: "remote" };
   if (gecersiz()) return null;
 
   // 4) Subnet tarama — HER ZAMAN son çare. Aynı WiFi'de mDNS başarısızsa cihazı bulan KANITLI yol.
@@ -582,7 +594,7 @@ async function _discoverBackendImpl(): Promise<DiscoveryResult | null> {
   // kayıtlı olan seçilir; kayıtlı cihaz yanıt vermezse ilk bulunan (eski davranış). Eskiden `undefined` geçiyordu: tercih kolu hiç
   // çalışmıyor, ilk yanıt veren seçilip kayıtlı kimlik onunla DEĞİŞİYORDU (yanlış makineyi sürme riski).
   const s = await discoverSubnet(await getStoredDeviceId(), gecersiz);
-  if (s && !gecersiz() && (await apply(s))) return { address: s, source: "subnet" };
+  if (s && !gecersiz() && (await apply(s, gecersiz))) return { address: s, source: "subnet" };
 
   return null;
 }

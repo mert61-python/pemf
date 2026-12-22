@@ -61,11 +61,17 @@ export async function anahtariCihazaBagla(deviceId: string, token: string): Prom
     /* saklanamazsa tek yuva davranışı (bugünkü) */
   }
 }
+/** INC-G1-9: cihazın halkadaki anahtarı (YALNIZ okur, uygulamaz); yoksa null. Keşif bunu adresi atamadan ÖNCE okur ki adres ve anahtar
+ *  AYNI eşzamanlı adımda atansın (`discovery.apply`). */
+export async function halkadakiAnahtar(deviceId: string): Promise<string | null> {
+  if (!deviceId) return null;
+  const anahtar = (await _halkaOku())[deviceId];
+  return typeof anahtar === "string" && anahtar ? anahtar : null;
+}
 /** Doğrulanmış cihazın halkadaki anahtarı geçerli anahtardan farklıysa onu seç. Dönüş: anahtar değişti mi. */
 export async function cihazinAnahtariniSec(deviceId: string): Promise<boolean> {
-  if (!deviceId) return false;
-  const anahtar = (await _halkaOku())[deviceId];
-  if (typeof anahtar !== "string" || !anahtar || anahtar === serviceConfig.apiToken) return false;
+  const anahtar = await halkadakiAnahtar(deviceId);
+  if (!anahtar || anahtar === serviceConfig.apiToken) return false;
   await setStoredApiToken(anahtar);
   return true;
 }
