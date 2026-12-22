@@ -656,6 +656,15 @@ def kayitli_kalite_yeterli(isaret) -> bool:
     return _yeterli(nh, nc)
 
 
+def poz_farki(a: dict, b: dict) -> tuple[float, float]:
+    """İki poz (R + kamera_konumu_mm) arasındaki ham fark → (lens mm, dönme derece) — yalnız RAPOR (işaretler neredeyse eş düzlemli:
+    ölçüldü, sabit kamerada ham dönme 0,5°'ye dek titrer ama numune düzleminde etkisi ≤ 1 mm → karar `harita_farki_mm` ile)."""
+    Ra, Rb = np.asarray(a["R"], np.float64).reshape(3, 3), np.asarray(b["R"], np.float64).reshape(3, 3)
+    Ca, Cb = np.asarray(a["kamera_konumu_mm"], np.float64), np.asarray(b["kamera_konumu_mm"], np.float64)
+    c = (float(np.trace(Ra @ Rb.T)) - 1.0) / 2.0
+    return float(np.linalg.norm(Ca - Cb)), math.degrees(math.acos(max(-1.0, min(1.0, c))))
+
+
 def harita_farki_mm(a: dict, b: dict) -> float:
     """İki kalibrasyonun (`sabit_duzlem` sözlüğü) piksel → kabin eşlemesi farkı: düzeltilmiş karede 5 × 4 ızgara pikseli, kabin
     tabanında ve 10 cm yukarısında → en büyük yer farkı (mm). "Kamera oynamış" kararı bununla (`POZ_FARK_MM`). Boyut farklı → ValueError."""

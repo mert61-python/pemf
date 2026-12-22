@@ -347,6 +347,9 @@ def test_poz_ve_harita_farki(sahne):
     assert ki.harita_farki_mm(a, a) == 0.0
     b = _kal(sahne["K"], sahne["D"], sahne["R"], sahne["t"] + np.array([5.0, 0.0, 0.0]))
     assert 4.9 <= ki.harita_farki_mm(a, b) <= 5.1
+    sa = {"R": sahne["R"].tolist(), "kamera_konumu_mm": (-sahne["R"].T @ sahne["t"]).tolist()}
+    mm, der = ki.poz_farki(sa, sa)
+    assert mm == 0.0 and der < 1e-3
     with pytest.raises(ValueError):
         ki.harita_farki_mm(a, _kal(sahne["K"], sahne["D"], sahne["R"], sahne["t"], 1280, 720))
     # kamera düzleme paralel bakıyorsa kesişim yok → o pikseller atlanır (çökme yok)
