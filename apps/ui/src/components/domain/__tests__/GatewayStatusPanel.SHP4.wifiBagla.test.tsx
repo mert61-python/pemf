@@ -164,6 +164,37 @@ test("KRİTİK SHP-4 GEÇ GELEN VERİ: parola sonra gelir → düğme çizilir; 
   expect(karekodCagrisi()).toHaveLength(2);
 });
 
+test("SHP-4 YARIŞ: ESKİ parolanın karekod yanıtı yenisinden SONRA gelirse yeni karekodun ÜSTÜNE yazılmaz", async () => {
+  jest.useFakeTimers();
+  let eskiyiCoz: (v: unknown) => void = () => undefined;
+  const eski = new Promise((r) => {
+    eskiyiCoz = r;
+  });
+  const durumlar = [CIHAZ(P1), CIHAZ(P2)];
+  let d = 0;
+  let k = 0;
+  mockGet.mockReset().mockImplementation((yol: string) => {
+    if (yol === "/gateway/hotspot-karekod") return k++ === 0 ? eski : Promise.resolve(KAREKOD(2));
+    return Promise.resolve(durumlar[Math.min(d++, durumlar.length - 1)]);
+  });
+  const ekran = render(<GatewayStatusPanel />);
+  await act(async () => {});
+  await act(async () => {
+    fireEvent.press(ekran.getByTestId(DUGME));
+  });
+  await act(async () => {
+    jest.advanceTimersByTime(8000);
+    await Promise.resolve();
+  });
+  await act(async () => {});
+  expect(ekran.getByTestId(KAREKOD_ID).props.source).toEqual({ uri: "data:image/png;base64,KAREKOD2" });
+  await act(async () => {
+    eskiyiCoz(KAREKOD(1));
+    await Promise.resolve();
+  });
+  expect(ekran.getByTestId(KAREKOD_ID).props.source).toEqual({ uri: "data:image/png;base64,KAREKOD2" });
+});
+
 test("SHP-4: hotspot KAPALIYKEN düğme ve parola YOK (bağlanılacak ağ yok)", async () => {
   kur([{ ...CIHAZ(P1), hotspotActive: false }]);
   const ekran = render(<GatewayStatusPanel />);
