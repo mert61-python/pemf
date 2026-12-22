@@ -82,6 +82,14 @@ export function frekansDegeri(frequencyHz: number, bobinFrekanslari?: number[] |
   return enAz === enCok ? String(enAz) : `${enAz}–${enCok}`;
 }
 
+/**
+ * SHP-13 d (tara.py 21-12, 360 px): altı karakterlik süre ("175:17", "120:00") 81 px'lik bloğa sığmıyor, web'de `adjustsFontSizeToFit`
+ * uygulanmadığı için "175…" diye kesiliyordu. Küçültme BELİRLENİMCİ: altı ve üstü karakter küçük boy (web + yerel aynı).
+ */
+function sureStili(metin: string) {
+  return metin.length >= 6 ? styles.timeValueUzun : null;
+}
+
 function formatTime(sec: number): string {
   const m = Math.floor(sec / 60);
   const s = sec % 60;
@@ -177,7 +185,7 @@ export function SessionProgressCard({
       <View style={styles.timeRow}>
         <View style={styles.timeBlock}>
           <Text style={styles.timeLabel}>{t("seans.kart.gecen")}</Text>
-          <Text style={styles.timeValue} {...SURE_METNI}>{formatTime(elapsedSec)}</Text>
+          <Text style={[styles.timeValue, sureStili(formatTime(elapsedSec))]} {...SURE_METNI}>{formatTime(elapsedSec)}</Text>
         </View>
         <View style={styles.timeBlockCenter}>
           <Text style={styles.progressPct}>{indefinite ? "∞" : t("ai.ortak.yuzde", { deger: Math.round(progress * 100) })}</Text>
@@ -185,7 +193,11 @@ export function SessionProgressCard({
         <View style={[styles.timeBlock, { alignItems: "flex-end" }]}>
           <Text style={styles.timeLabel}>{t("seans.kart.kalan")}</Text>
           <Text
-            style={[styles.timeValue, { color: indefinite ? colors.textMuted : remainingSec < 60 ? "#ef4444" : colors.primary }]}
+            style={[
+              styles.timeValue,
+              sureStili(indefinite ? "" : formatTime(remainingSec)),
+              { color: indefinite ? colors.textMuted : remainingSec < 60 ? "#ef4444" : colors.primary },
+            ]}
             {...SURE_METNI}
           >
             {indefinite ? t("seans.kart.suresiz") : formatTime(remainingSec)}
@@ -331,10 +343,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   timeBlock: { flex: 1 },
-  timeBlockCenter: { flex: 1, alignItems: "center" },
+  // SHP-13 d: yüzde bloğu dar → iki süre bloğuna yer kalır (360 px'te ~81 → ~105 px).
+  timeBlockCenter: { flex: 0.6, alignItems: "center" },
   // [S6/S7-10] 10 px etiket 320 px'te 9 px'e düşüyordu; taban typography.small (11).
   timeLabel: { color: colors.textMuted, fontSize: typography.small, fontWeight: "700", letterSpacing: 1 },
   timeValue: { color: colors.text, fontSize: typography.title, fontWeight: "800", fontVariant: ["tabular-nums"] as any },
+  timeValueUzun: { fontSize: rf(19) },
   progressPct: { color: "#22c55e", fontSize: typography.subtitle, fontWeight: "700" },
 
   paramRow: { flexDirection: "row", gap: spacing.sm },
