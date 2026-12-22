@@ -6,8 +6,11 @@ Kullanıcı Kontrol'deki ayarını KENDİ verdiği adla kaydeder, sonra tek doku
   - YÜKLEME ≠ BAŞLATMA: `/yukle` yalnız değerleri döndürür (+ kullanım sayacı); karta / seansa / donanıma DOKUNMAZ. Başlatma her
     zaman Kontrol'ün kendi "Başlat"ıdır (değerler kartta görünür; seans / E-stop / STM kapıları orada). Bu modül sürüş / seans /
     donanım katmanını İÇE ALMAZ — karta yazan şablon ucu YOK (kapı: tests/test_seans_sablonlari_SHP24.py).
-  - ŞABLON HASTA VERİSİ TAŞIMAZ: modeller `extra="forbid"` — hasta / sahip / hedef hastalık / not / kip / operatör alanı 422; diske
+  - ŞABLONDA HASTA ALANI YOK: modeller `extra="forbid"` — hasta / sahip / hedef hastalık / not / kip / operatör alanı 422; diske
     yalnız ayar alanları yazılır, dosyadan okunan kayıt da modelden geçer (dışarıdan eklenmiş alan yanıta / sonraki yazıma GEÇMEZ).
+    ⚠️ Güvence ALAN düzeyindedir (INC-E-4): `ad` kullanıcının serbest metnidir — bir hayvan adı yazılırsa o ad şifresiz
+    `seans_sablonlari.json`da kalır (hasta silinince temizlenmez) ve eşleşmiş her cihaz listede görür. Örnek adlar hayvan adı
+    İÇERMEZ; "Kayıtlı ayarım" ad kutusunun ipucu / yer tutucusu bunu söyler (arayüz B:G7b).
     Hazır tedavi / tıbbi ad BİZDEN GELMEZ: sunucu hiçbir hazır şablon üretmez.
   - Frekans / duty SINIRLANMAZ (sahip kararı 2026-09-08, `apps/ui/src/services/therapyLimits.ts`) — yalnız sonlu sayı; bobin / süre /
     başlatma türü `/api/session/start` gövdesinin (`SessionStartPayload`) aynı kurallarıyla.

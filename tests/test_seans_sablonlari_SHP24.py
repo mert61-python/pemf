@@ -6,7 +6,7 @@ SÖZLEŞME (SURUM-243 SHP-24 + istem 134 taslağı `sablon-shp24`):
   - Kullanıcı Kontrol'deki ayarını KENDİ verdiği adla kaydeder, listeler, yeniden adlandırır / günceller, siler, tek dokunuşla YÜKLER.
   - YÜKLEME ≠ BAŞLATMA: `/yukle` yalnız değerleri döndürür + kullanım sayacını artırır; karta / seansa / donanıma DOKUNMAZ (karta
     yazan şablon ucu YOK — modül sürüş / seans / donanım modülünü içe almaz).
-  - ŞABLON HASTA VERİSİ TAŞIMAZ: hasta / sahip / hedef hastalık / not / kip / operatör alanı gönderilirse 422; diske yalnız ayar
+  - ŞABLONDA HASTA ALANI YOK: hasta / sahip / hedef hastalık / not / kip / operatör alanı gönderilirse 422; diske yalnız ayar
     alanları yazılır. Hazır tedavi / tıbbi ad bizden gelmez: sunucu hiçbir hazır şablon üretmez (boş başlar).
   - Frekans / duty SINIRLANMAZ (sahip kararı 2026-09-08 — `therapyLimits.ts`); yalnız sonlu sayı (NaN / ∞ 422).
   - Bozuk dosya SİLİNMEZ (yanına ayrılır), liste boş başlar; yazılamazsa 503; LAN'dan eşleştirmesiz 401 (kimlik muafiyeti YOK).
@@ -59,7 +59,8 @@ def ortam(tmp_path, monkeypatch):
     return c, veri, m
 
 
-def _kaydet(c, ad="Pamuk — diz", **ayar):
+# INC-E-4: örnek adlar hayvan / hasta adı İÇERMEZ (güvence alan düzeyinde; `ad` serbest metin — belge ve arayüz bunu söyler).
+def _kaydet(c, ad="Diz — 15 Hz", **ayar):
     r = c.post(KOK, json={"ad": ad, "ayar": _ayar(**ayar)})
     assert r.status_code == 201, r.text
     return r.json()["sablon"]
@@ -87,10 +88,10 @@ def test_KRITIK_SHP24_kaydet_listele_YUKLE_degerler_aynen_doner(ortam):
     assert bos.json()["azami"] == 50
     s = _kaydet(
         c,
-        ad="  Pamuk — diz  ",
+        ad="  Diz — 15 Hz  ",
         bobin_parametreleri=[{"coil_id": 2, "frequency": 8, "duty": 30, "phase": 90, "duration_minutes": 10}],
     )
-    assert s["ad"] == "Pamuk — diz", "ad kırpılmadı"
+    assert s["ad"] == "Diz — 15 Hz", "ad kırpılmadı"
     assert len(s["kimlik"]) == 12 and int(s["kimlik"], 16) >= 0
     assert s["kullanim_sayisi"] == 0 and s["son_kullanim"] is None and s["olusturma"].endswith("+00:00")
     beklenen = _ayar(
