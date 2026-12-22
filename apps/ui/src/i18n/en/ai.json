@@ -684,6 +684,7 @@
       "kaydedildi": "Phantom setting saved.",
       "kaydet": "Save phantom setting"
     },
+    "fantomEksik": "⚠ Enter the phantom thickness and tumour depth — AI Pro preparation does not start without them (below, Sample settings).",
     "gelismis": {
       "ac": "Advanced (manual calibration, package) ▸",
       "kapat": "Advanced ▾"
@@ -1132,6 +1133,7 @@
       "ozneAraniyor": "🔎 Looking for the {{ozne}}… {{ozneIpucu}}{{gecikmeIpucu}}"
     },
     "baslatKapali": {
+      "fantomKalinligi": "Enter the phantom thickness first — Cabin calibration › Sample settings ▸",
       "mobil": "This model needs the desktop cabin camera — use the Control → AI Pro screen on the computer.",
       "modelYok": "First choose a target model in Step 1."
     },

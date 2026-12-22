@@ -127,7 +127,12 @@ export const ISARET_KARE_TAZE_MS = 15000;
 /** Sunucunun yerel zaman damgasından ("2026-12-15T16:14:32+0300") saat. Damga yoksa (eski backend) karenin geldiği an. */
 const denetimSaati = (zaman: string | null | undefined) => (zaman ? zaman.slice(11, 19) : new Date().toTimeString().slice(0, 8));
 
-export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "petri" | "fantom"; kilitli?: boolean }) {
+export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik }: {
+  model: "petri" | "fantom";
+  kilitli?: boolean;
+  /** UX-034: fantom modelinde kalibrasyon geçerli ama fantom kalınlığı girilmemiş → true (AI Pro "Hazırlığı Başlat"ı kapatır). */
+  onFantomEksik?: (eksik: boolean) => void;
+}) {
   const { t } = useTranslation();
   const [durum, setDurum] = useState<Durum | null>(null);
   const [kip, setKip] = useState<Kip | null>(null);
@@ -166,6 +171,12 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
    * kutuyu doldurur. R4b-F.2: bölüm KAYDI (fantom Kaydet, taban Uygula) bu kipte; kendi alanlarını önce "gelmemiş" sayar → yalnız KENDİ
    * kutuları sunucudaki değeri gösterir, öteki bölümde silinmiş değer geri gelmez.
    */
+  // UX-034: fantom modelinde geçerli kalibrasyon + kalınlık yok → eksik; ebeveyne (AI Pro) bildir, "Örnek ayarları" katını aç.
+  const fantomEksik = model === "fantom" && !!durum?.gecerli && !((durum?.fantom?.kalinlikCm ?? 0) > 0);
+  useEffect(() => {
+    onFantomEksik?.(fantomEksik);
+    if (fantomEksik) setNumuneAcik(true);
+  }, [fantomEksik, onFantomEksik]);
   const durumUygula = useCallback((d: Durum | null, yoklama = false) => {
     // R4b-1: BAŞARISIZ okuma (null — yoklama / yeniden okuma zaman aşımı, ağ) son iyi durumu SİLMEZ: bölüm kaybolup klavye kapanıyordu.
     // Sunucu "kalibrasyon yok"u null ile değil `{ var: false }` ile söyler.
@@ -654,6 +665,13 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
         </Text>
       ) : null}
 
+      {/* UX-034: fantom kalınlığı yokken hazırlık 120 sn bekleyip "Kabin kalibrasyonu bölümünden girin" diyordu (alan kapalı
+          katın içindeydi). Artık eksik ÖNCEDEN söylenir ve kat kendiliğinden açılır. */}
+      {fantomEksik ? (
+        <Text style={[styles.not, { color: colors.warning, fontWeight: "600" }]} testID="kabin-kalibrasyonu-fantom-eksik">
+          {t("ai.kalibrasyon.fantomEksik")}
+        </Text>
+      ) : null}
       {/* KA KP15: "Numune ayarları" katı (kapalı; başlıkta özet) — numune tabanı + fantom ayarı (yalnız fantom modeli). */}
       {durum?.gecerli ? (
         <TouchableOpacity

@@ -684,6 +684,7 @@
       "kaydedildi": "Fantom ayarı kaydedildi.",
       "kaydet": "Fantom ayarını kaydet"
     },
+    "fantomEksik": "⚠ Fantom kalınlığını ve tümör derinliğini girin — AI Pro hazırlığı bunlar olmadan başlamaz (aşağıda, Örnek ayarları).",
     "gelismis": {
       "ac": "Gelişmiş (elle kalibrasyon, paket) ▸",
       "kapat": "Gelişmiş ▾"
@@ -1132,6 +1133,7 @@
       "ozneAraniyor": "🔎 {{ozne}} aranıyor… {{ozneIpucu}}{{gecikmeIpucu}}"
     },
     "baslatKapali": {
+      "fantomKalinligi": "Önce fantom kalınlığını girin — Kabin kalibrasyonu › Örnek ayarları ▸",
       "mobil": "Bu model masaüstü kabin kamerası ister — bilgisayardaki Kontrol → AI Pro ekranını kullanın.",
       "modelYok": "Önce Adım 1'de bir hedef modeli seçin."
     },

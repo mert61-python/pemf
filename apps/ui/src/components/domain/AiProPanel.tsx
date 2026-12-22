@@ -456,6 +456,7 @@ export function AiProPanel({
   const [arastirmaAcik, setArastirmaAcik] = useState<boolean | null>(null);
   /** `arastirmaAiProFantomAcik` (FK1b · Y422): null = bilinmiyor (eski backend) → kart `arastirmaAcik`e düşer. */
   const [fantomAcik, setFantomAcik] = useState<boolean | null>(null);
+  const [fantomEksik, setFantomEksik] = useState(false);  // UX-034: kabin kalibrasyonu kartı söyler
   /** Y142 `PEMF_KEDI_AIPRO_SURUS`: null = bilinmiyor (alan yok / durum okunamadı) → eski davranış. */
   const [kediSurusAcik, setKediSurusAcik] = useState<boolean | null>(null);
   /** Model kurulum durumu — `GET /api/ai/hazirlik` envanterinden BİR KEZ okunur (poll YOK). */
@@ -1597,7 +1598,9 @@ export function AiProPanel({
    * BAŞLAT KAPISI — düğme pasifse SEBEBİ erişilebilirlik ipucunda söylenir. `start()` içindeki
    * kapılar KALDIRILMADI: düğme pasif olsa da (klavye/otomasyon) çağrı gelebilir.
    */
-  const baslatKapali = !running && (arastirmaMobilKapali || (arastirmaKipi && !hedefModeli));
+  // UX-034: fantom kalınlığı girilmeden "Hazırlığı Başlat" PASİF — eskiden hazırlık 120 sn sonra nedeni yazıyordu.
+  const fantomKalinligiYok = arastirmaKipi && hedefModeli === "fantom" && fantomEksik;
+  const baslatKapali = !running && (arastirmaMobilKapali || (arastirmaKipi && !hedefModeli) || fantomKalinligiYok);
   /** ⚠️ GI3 GB-B5 · D1.82 · Y47 (sahip): ana düğmenin kilidi YALNIZ başlatma yönünde. Çalışırken `busy` (kendi `/ai/pro/stop` isteği
    *  askıda, ≤ 8 sn) yalnız görünümdür — eskiden `disabled={busy || baslatKapali}` ikinci Durdur basışını yutuyordu (idempotent STOP). */
   const toggleKilitli = !running && (busy || baslatKapali);
@@ -1605,7 +1608,9 @@ export function AiProPanel({
   const kediSurusKapali = !arastirmaKipi && kediSurusAcik === false;
   const baslatKapaliNedeni = arastirmaMobilKapali
     ? t("ai.pro.baslatKapali.mobil")
-    : t("ai.pro.baslatKapali.modelYok");
+    : fantomKalinligiYok
+      ? t("ai.pro.baslatKapali.fantomKalinligi")
+      : t("ai.pro.baslatKapali.modelYok");
 
   return (
     <View style={styles.wrap}>
@@ -1690,7 +1695,7 @@ export function AiProPanel({
       {/* KD · Y260: kabin kalibrasyonu (sabit düzlem) — araştırma modelinde, HER platformda (kare arka uçtaki kabin kamerasından gelir);
           hazırlık / seans sürerken kilitli (sunucu da 409 verir). Petri / fantom sürüşü geçerli kalibrasyon olmadan başlamaz (Y259). */}
       {arastirmaKipi && (hedefModeli === "petri" || hedefModeli === "fantom") ? (
-        <KabinKalibrasyonuKarti model={hedefModeli} kilitli={modelKilitli} />
+        <KabinKalibrasyonuKarti model={hedefModeli} kilitli={modelKilitli} onFantomEksik={setFantomEksik} />
       ) : null}
 
       {/* Kamera görüntüsü: web = sunucudan (Image), mobil = telefon kamerası (CameraView) */}

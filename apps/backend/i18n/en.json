@@ -385,7 +385,7 @@
       },
       "gecerlilikHesaplanamadi": "PEMF validity could not be calculated — the result must not be used; repeat the analysis.",
       "kapi": {
-        "fantomAyariYok": "Phantom thickness / tumor depth has not been entered — enter it in the Cabin calibration section.",
+        "fantomAyariYok": "Phantom thickness / tumor depth has not been entered — enter it under Cabin calibration › Sample settings ▸.",
         "fantomBoyuFarkli": "The detected phantom size is very different from the setting (no phantom in the cabin, or the thickness / size setting is wrong) — check the phantom and the setting.",
         "fantomDegil": "The detected region does not look like a phantom (light reflection or empty cabin) — place the phantom in the cabin; if there is glare, change the lighting.",
         "kalibrasyonBozuk": "The cabin position file cannot be read or is corrupt — with the cabin markers visible, press 'Check markers' in the Cabin calibration section (the position is found again).",

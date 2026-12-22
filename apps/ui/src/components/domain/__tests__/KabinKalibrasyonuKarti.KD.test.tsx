@@ -286,7 +286,9 @@ it("Fantom ayarı yalnız fantom modelinde ve geçerli kalibrasyonda; değerler 
   const ekran = render(<KabinKalibrasyonuKarti model="fantom" />);
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
-  fireEvent.press(await ekran.findByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15: fantom ayarı "Örnek ayarları" katında
+  // KA KP15: fantom ayarı "Örnek ayarları" katında — UX-034: kalınlık yokken kat KENDİLİĞİNDEN açılır; kapalıysa aç
+  await ekran.findByTestId("kabin-kalibrasyonu-numune-ac");
+  if (!ekran.queryByTestId("kabin-kalibrasyonu-numune")) fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-numune-ac"));
   await ekran.findByTestId("kabin-kalibrasyonu-fantom");
   fireEvent.changeText(ekran.getByTestId("kabin-kalibrasyonu-fantom-kalinlik"), "3");
   fireEvent.changeText(ekran.getByTestId("kabin-kalibrasyonu-fantom-derinlik"), "0,5");

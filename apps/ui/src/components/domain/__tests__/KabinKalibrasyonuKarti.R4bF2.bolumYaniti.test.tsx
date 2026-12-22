@@ -56,7 +56,8 @@ const yazilabilir = (e: RenderResult) => ALANLAR.map((a) => e.getByTestId(`kabin
 async function numuneAcik() {
   const e = render(<KabinKalibrasyonuKarti model="fantom" />);
   await act(async () => {});
-  await bas(e, "numune-ac");
+  // UX-034: fantom kalınlığı yokken "Örnek ayarları" kendiliğinden açılır — kapalıysa aç
+  if (!e.queryByTestId("kabin-kalibrasyonu-numune")) await bas(e, "numune-ac");
   return e;
 }
 
@@ -96,7 +97,8 @@ it("GEÇ GELEN VERİ: açılışta fantom ayarı GELMEMİŞKEN taban Uygula yan�
   mockGet.mockReset().mockResolvedValueOnce({ ...DURUM, fantom: undefined }).mockResolvedValue(null);
   const e = render(<KabinKalibrasyonuKarti model="fantom" />);
   await act(async () => {});
-  await bas(e, "numune-ac");
+  // UX-034: fantom ayarı yokken kat KENDİLİĞİNDEN açık — kapalıysa aç
+  if (!e.queryByTestId("kabin-kalibrasyonu-numune")) await bas(e, "numune-ac");
   expect(kutular(e)).toEqual(["", "", "", "", "38.8"]);
   await yaz(e, "taban-uzaklik", "36,84");
   mockPost.mockResolvedValue({ durum: { ...DURUM, tabanYukseltmesiCm: 1.96 } });
