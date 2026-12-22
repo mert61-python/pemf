@@ -13,7 +13,7 @@ import { useAppNav } from "@/context/AppNavContext";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useAuth } from "@/context/AuthContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
-import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
+import { kayitMtMetni, SessionDetailModal } from "@/components/domain/SessionDetailModal";
 import { aramaEslesir } from "@/utils/aramaNormalize";
 import { hedefEtiketi, modEtiketi, nedenliDurum, surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
 import {
@@ -716,7 +716,8 @@ function SessionCard({
         {/* D1.89 · B-6.27: reçete CİHAZA GÖNDERİLMEZ → "(kayıt)"; reçetesiz seans "0 mT" değil "—". Y472 (4) (istem 110 R1 · TK1): bobin
             ayarlı seansta reçete mT YOK (her bobin kendi f / duty / fazıyla) → gösterilecek değer yoksa satır GİZLENİR (boş "—" yanıltıyordu). */}
         {aralik && kayitYogunlugu(session.intensity_mt) === "—" ? null : (
-          <Detail label={t("kontrol.yogunluk.kayit")} value={kayitYogunlugu(session.intensity_mt)} />
+          // UX-026 (Y562): Seans Detayı ile TEK ad "Alan şiddeti (kayıt)" + dile göre ondalık ("1,5 mT").
+          <Detail label={t("seans.detay.siddetKayit")} value={kayitMtMetni(session.intensity_mt)} />
         )}
       </View>
       <View style={styles.notesContainer}>

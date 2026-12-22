@@ -3540,9 +3540,24 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "{{deger1}} mT",
+     "gerekce": "birim biçimi (\"N mT\") — sayı + birim, kullanıcı metni değil (UX-026: dile göre ondalık)",
+     "turler": [
+      "donus"
+     ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Şiddet (kayıt)",
+     "sonra": [
+      "seans.detay.siddetKayit"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-026 (Y562, LİSTE-243-TAMAM): Geçmiş 'Yoğunluk (kayıt)' ile Detay 'Şiddet (kayıt)' aynı değere iki ad → tek ad 'Alan şiddeti (kayıt)' (anahtar aynı, değer değişti); bilinçli içerik değişikliği, gerileme değil"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/screens/TreatmentHistoryScreen.tsx": {

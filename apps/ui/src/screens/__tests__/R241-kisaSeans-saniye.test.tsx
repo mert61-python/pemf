@@ -86,7 +86,7 @@ it("Y472 (4) KRITIK: bobin ayarlı + reçetesiz seansta 'Yoğunluk (kayıt)' sat
   const u = render(<TreatmentHistoryScreen />);
   await act(async () => {});
   expect(u.getByText("76–147 Hz")).toBeTruthy();
-  expect(u.queryByText(T("kontrol.yogunluk.kayit"))).toBeNull();
+  expect(u.queryByText(T("seans.detay.siddetKayit"))).toBeNull(); // UX-026: Geçmiş kartı Seans Detayı ile tek ad
 });
 
 it("Y472 (4) KARŞIT: toplu / reçeteli seansta 'Yoğunluk (kayıt)' satırı AYNEN (değer ya da —)", async () => {
@@ -97,6 +97,6 @@ it("Y472 (4) KARŞIT: toplu / reçeteli seansta 'Yoğunluk (kayıt)' satırı AY
   );
   const u = render(<TreatmentHistoryScreen />);
   await act(async () => {});
-  expect(u.getAllByText(T("kontrol.yogunluk.kayit"))).toHaveLength(2);
-  expect(u.getByText("1.5 mT")).toBeTruthy();
+  expect(u.getAllByText(T("seans.detay.siddetKayit"))).toHaveLength(2);
+  expect(u.getByText("1,5 mT")).toBeTruthy(); // UX-026 + Y306: TR virgül
 });

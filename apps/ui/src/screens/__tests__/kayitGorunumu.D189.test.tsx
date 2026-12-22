@@ -133,8 +133,9 @@ describe("D1.89 — Tedavi Geçmişi (GERÇEK TreatmentHistoryScreen)", () => {
         <TreatmentHistoryScreen />
       </LiveDataProvider>
     );
-    await waitFor(() => expect(u.queryByText("Yoğunluk (kayıt)")).not.toBeNull());
-    expect(u.queryByText("1.5 mT")).not.toBeNull();
+    // UX-026 (Y562): Geçmiş ile Seans Detayı TEK ad "Alan şiddeti (kayıt)" + TR ondalık virgül ("(kayıt)" ayrımı aynen).
+    await waitFor(() => expect(u.queryByText("Alan şiddeti (kayıt)")).not.toBeNull());
+    expect(u.queryByText("1,5 mT")).not.toBeNull();
   });
 
   it("KARŞIT: reçetesiz kayıt '0 mT' DEĞİL '—'", async () => {
@@ -146,7 +147,7 @@ describe("D1.89 — Tedavi Geçmişi (GERÇEK TreatmentHistoryScreen)", () => {
         <TreatmentHistoryScreen />
       </LiveDataProvider>
     );
-    await waitFor(() => expect(u.queryByText("Yoğunluk (kayıt)")).not.toBeNull());
+    await waitFor(() => expect(u.queryByText("Alan şiddeti (kayıt)")).not.toBeNull());
     expect(u.queryByText("0 mT")).toBeNull();
   });
 });
@@ -158,13 +159,13 @@ describe("D1.89 — Seans Detayı (GERÇEK SessionDetailModal)", () => {
     return u;
   }
 
-  it("KRİTİK: reçete sütunu '(kayıt)', koşunun ölçülen alanı ayrı sütunda (bobin 1: 0.80 mT)", async () => {
+  it("KRİTİK: reçete sütunu '(kayıt)', koşunun ölçülen alanı ayrı sütunda (bobin 1: 0,80 mT)", async () => {
     const u = await detay();
-    expect(u.queryByText("Şiddet (kayıt)")).not.toBeNull();
+    expect(u.queryByText("Alan şiddeti (kayıt)")).not.toBeNull(); // UX-026: Geçmiş ile tek ad
     expect(u.queryByText("Alan (ölçülen)")).not.toBeNull();
     const satir1 = within(u.getByTestId("seans-bobin-satiri-1"));
-    expect(satir1.queryByText("1.5 mT")).not.toBeNull();
-    expect(u.getByTestId("seans-bobin-olculen-alan-1").props.children).toBe("0.80 mT");
+    expect(satir1.queryByText("1,5 mT")).not.toBeNull();
+    expect(u.getByTestId("seans-bobin-olculen-alan-1").props.children).toBe("0,80 mT");
   });
 
   it("KARŞIT: alanı ÖLÇMEYEN bobin 2 '0.00 mT' DEĞİL '—' (backend özeti null)", async () => {

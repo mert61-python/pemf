@@ -49,7 +49,7 @@
     "saat": "Saat",
     "sensorVerisiYok": "Bu seansta sıcaklık ölçümü yok (sıcaklık yalnız sensör takılı bobinlerde ölçülür).",
     "sicaklikGrafigi": "Sıcaklık Grafiği",
-    "siddetKayit": "Şiddet (kayıt)",
+    "siddetKayit": "Alan şiddeti (kayıt)",
     "sokuluUyari": "⚠️ Bu seans, sistemden çıkarılmış ESP donanımına ait satırlar içeriyor (bobin 8 dahil). Sistem 7 bobinlidir; o satırlar GEÇMİŞ kayıttır ve gerçekten uygulandıkları doğrulanmamıştır. Yeni seanslarda bu satırlar oluşmaz.",
     "stmNotu": "Not: sıcaklık ve alan yalnız sensör takılı bobinlerde ölçülür; ölçülmeyen değerler boş (—) görünür.",
     "sureBilinmiyorNotu": "Bu seansın bitiş kanıtı üç açılış boyunca okunamadı; seansın süresi ve uygulanan doz bilinmiyor — kayda tahmini bir değer yazılmadı.",

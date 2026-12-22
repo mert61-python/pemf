@@ -181,9 +181,22 @@ function fmtDuration(seconds?: number): string {
   return i18n.t("seans.detay.sureSn", { s });
 }
 
+/**
+ * UX-026 (Y562) + Y306: Geçmiş / Seans Detayı'ndaki mT dile göre ondalık ("1,5 mT" · EN "1.5 mT") — Ana Ekran / Kontrol'ün
+ * `canliYogunluk`u gibi. Anlam `kayitYogunlugu` / `olculenAlanOrt` ile AYNI (reçetesiz / ölçülmeyen → "—", D1.89); yalnız ondalık
+ * ayırıcı değişir. (`utils/yogunlukGosterimi.ts` bu şeridin dosyası değil — iki işlevin kendisi raporda [KOORDİNATÖR].)
+ */
+export function kayitMtMetni(mt: number | null | undefined): string {
+  const ham = kayitYogunlugu(mt);
+  return ham === "—" ? ham : `${(mt as number).toLocaleString(etkinBicimYereli(), { useGrouping: false, maximumFractionDigits: 3 })} mT`;
+}
+export function olculenMtMetni(mt: number | null | undefined): string {
+  return olculenAlanOrt(mt) === "—" ? "—" : `${ondalikMetni(mt as number, 2)} mT`;
+}
+
 function fmtNum(v?: number, digits = 1): string {
   if (v === undefined || v === null || !Number.isFinite(v)) return "—";
-  return v.toFixed(digits);
+  return ondalikMetni(v, digits); // UX-026 + Y306: aynı satırdaki mT ile tutarlı — TR "30,5" · EN "30.5"
 }
 
 /**
@@ -465,12 +478,12 @@ function CoilRunsSection({ coilRuns }: { coilRuns: CoilRun[] }) {
                     {run.duty_percent != null ? t("ai.ortak.yuzde", { deger: run.duty_percent }) : "—"}
                   </Text>
                   <Text style={[styles.td, styles.colNum]} {...VERI_HUCRE}>
-                    {kayitYogunlugu(run.intensity_mt)}
+                    {kayitMtMetni(run.intensity_mt)}
                   </Text>
                   <Text style={[styles.td, styles.colNum]} {...VERI_HUCRE} testID={`seans-bobin-olculen-alan-${coilId}`}>
                     {/* CH3 · Y152: ÷5 düzeltilmiş değer " *" ile işaretli (TEK dizge); not tablonun altında (backend metni).
                         Y306 (madde 6): kabin sensörü kanalının alanı BOBİNİN değil → bu satırda "—", değer aşağıdaki AYRI kabin satırında. */}
-                    {kabinSensoruKanaliMi(coilId) ? "—" : `${olculenAlanOrt(summary?.field_avg)}${summary?.alan_notu ? " *" : ""}`}
+                    {kabinSensoruKanaliMi(coilId) ? "—" : `${olculenMtMetni(summary?.field_avg)}${summary?.alan_notu ? " *" : ""}`}
                   </Text>
                   <Text style={[styles.td, styles.colHw]} {...VERI_HUCRE}>{hwLabel(run.hw_type)}</Text>
                   <Text style={[styles.td, styles.colNum]} {...VERI_HUCRE}>
@@ -593,7 +606,7 @@ function KabinSensoruSatiri({ coilRuns }: { coilRuns: CoilRun[] }) {
       {bos}
       {bos}
       <Text style={[styles.td, styles.colNum]} {...VERI_HUCRE} testID="seans-kabin-sensoru-alan">
-        {`${olculenAlanOrt(k.ort)}${k.not ? " *" : ""}`}
+        {`${olculenMtMetni(k.ort)}${k.not ? " *" : ""}`}
       </Text>
       <Text style={[styles.td, styles.colHw]} {...VERI_HUCRE}>{""}</Text>
       {bos}

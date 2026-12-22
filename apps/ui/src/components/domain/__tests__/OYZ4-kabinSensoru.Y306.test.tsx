@@ -58,7 +58,7 @@ it("KRİTİK seans detayı: kanal 6'nın alanı bobin 6 satırında '—', AYRI 
   const u = await detay([kosu(1, null), kosu(6, 1.2, 60), kosu(6, 1.5, 120, { alan_notu: "÷5" })]);
   expect(u.getAllByTestId("seans-bobin-olculen-alan-6").map((x) => metin(x.props.children))).toEqual(["—", "—"]);
   expect(within(u.getByTestId("seans-kabin-sensoru-satiri")).getByText("Kabin sensörü (MLX)")).toBeTruthy();
-  expect(metin(u.getByTestId("seans-kabin-sensoru-alan").props.children)).toBe("1.40 mT *"); // (1,2·60 + 1,5·120) / 180
+  expect(metin(u.getByTestId("seans-kabin-sensoru-alan").props.children)).toBe("1,40 mT *"); // (1,2·60 + 1,5·120) / 180 — UX-026 + Y306: TR virgül
   expect(metin(u.getByTestId("seans-kabin-sensoru-notu").props.children)).toBe(
     "Kabin sensörü (MLX): Tek sensör, kabinde taşınır — değer sensörün o anki konumundaki alandır, bobin değil.",
   );
@@ -66,12 +66,12 @@ it("KRİTİK seans detayı: kanal 6'nın alanı bobin 6 satırında '—', AYRI 
 
 it("KARŞIT: kabin kanalında alan ölçülmediyse kabin satırı ve notu YOK; başka bobinin alanı (÷5 yıldızı dahil) AYNEN", async () => {
   const y = await detay([kosu(1, 0.8, 60, { alan_notu: "÷5" }), kosu(6, 1.0, 0), kosu(6, 2.0, Number.NaN)]);
-  expect(metin(y.getByTestId("seans-bobin-olculen-alan-1").props.children)).toBe("0.80 mT *");
-  expect(metin(y.getByTestId("seans-kabin-sensoru-alan").props.children)).toBe("1.50 mT"); // süresiz koşular eşit ağırlık
+  expect(metin(y.getByTestId("seans-bobin-olculen-alan-1").props.children)).toBe("0,80 mT *");
+  expect(metin(y.getByTestId("seans-kabin-sensoru-alan").props.children)).toBe("1,50 mT"); // süresiz koşular eşit ağırlık
   const u = await detay([kosu(1, 0.8), kosu(6, null)]);
   expect(u.queryByTestId("seans-kabin-sensoru-satiri")).toBeNull();
   expect(u.queryByTestId("seans-kabin-sensoru-notu")).toBeNull();
-  expect(metin(u.getByTestId("seans-bobin-olculen-alan-1").props.children)).toBe("0.80 mT");
+  expect(metin(u.getByTestId("seans-bobin-olculen-alan-1").props.children)).toBe("0,80 mT");
 });
 
 it("KRİTİK grafik efsanesi: kanal 6 'Kabin sensörü (MLX)', 'Bobin 6' YOK; EN 'Cabin sensor (MLX)'", async () => {

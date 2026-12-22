@@ -347,7 +347,7 @@ describe("SessionDetailModal", () => {
       "Başlangıç",
       "Frekans",
       "Duty",
-      "Şiddet (kayıt)",
+      "Alan şiddeti (kayıt)", // UX-026
       "Alan (ölçülen)",
       "Donanım",
       "Ort. °C",
@@ -387,7 +387,7 @@ describe("SessionDetailModal", () => {
       "Start",
       "Frequency",
       "Duty",
-      "Intensity (recorded)",
+      "Field strength (recorded)", // UX-026
       "Field (measured)",
       "Hardware",
       "Avg. °C",
