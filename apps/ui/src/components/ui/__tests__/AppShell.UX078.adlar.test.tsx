@@ -51,7 +51,7 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn() 
 
 import React from "react";
 import { Text } from "react-native";
-import { act, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 
 import { AppShell } from "@/components/ui/AppShell";
 import { sayfaBasligi } from "@/config/sayfaBasliklari";
@@ -86,9 +86,10 @@ describe("UX-078 — menü ve sayfa başlığı 'Teşhis' demez", () => {
     expect(u.queryByText(/Teşhis/)).toBeNull();
   });
 
-  it("telefon alt menüsü: görünen ad da 'Yapay zekâ' (kısa 'Teşhis' kalktı)", () => {
+  it("telefon: 'Daha Fazla' çekmecesinde görünen ad da 'Yapay zekâ' (kısa 'Teşhis' kalktı; UX-111 alt menüsünde değil)", () => {
     mockKabuk = "bottom";
     const u = setup();
+    fireEvent.press(u.getByTestId("menu-daha-fazla"));
     expect(u.queryByText("Yapay zekâ")).not.toBeNull();
     expect(u.queryByText(/Teşhis/)).toBeNull();
   });

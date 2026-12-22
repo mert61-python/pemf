@@ -8,8 +8,9 @@
  *  · Klavye açılınca alt bar klavyenin üstüne biniyor, ACİL DURDUR düğmesi klavyenin ALTINDA
  *    kalıyordu — hasta güvenliği düğmesi form doldururken erişilemez oluyordu.
  *  · Yatay telefonda (428 px yükseklik) başlık + alt başlık + alt bar ekranın yarısını yiyordu.
- *  · Alt bar etiketi 'Akıllı Teşhis' 5 slotta 320-360 px'te kırpılıyordu (UX-078'den beri menü adı "Yapay zekâ"; kısa ad
- *    sözleşmesi ev sahibinin alt barındaki "AI Geçmişi" → "Geçmiş" ile sınanır).
+ *  · Alt bar etiketi 'Akıllı Teşhis' 5 slotta 320-360 px'te kırpılıyordu (UX-078'den beri menü adı "Yapay zekâ"; UX-072'den beri kısa ad
+ *    sözleşmesi araştırmanın alt barındaki "Deney (AI Pro)" → "Deney" ile sınanır). Alt barın varlığı `kabuk-alt-menu` kimliğiyle sınanır
+ *    (UX-072: kenar çubuğunda da "Daha Fazla" grubu var — etiket artık alt barın işareti değil).
  *
  * BURADA KİLİTLENEN SÖZLEŞME:
  *  1. shellKind === "rail" → alt bar YOK; kenar çubuğunda simge + KISA ad (UX-108, 22-12 — eskiden metinsizdi), accessibilityLabel TAM ad.
@@ -113,27 +114,29 @@ beforeEach(() => {
 describe("kabuk türü", () => {
   it("telefon (bottom): alt bar ve 'Daha Fazla' çizilir", () => {
     const u = setup();
+    expect(u.getByTestId("kabuk-alt-menu")).toBeTruthy();
     expect(u.getByLabelText("Daha Fazla")).toBeTruthy();
   });
 
   it("KRİTİK: ray (768 px tablet / dar PC penceresi) alt bar ÇİZMEZ — telefon kabuğu değildir", () => {
     mockKabuk = "rail";
     const u = setup();
-    expect(u.queryByLabelText("Daha Fazla")).toBeNull();
+    expect(u.queryByTestId("kabuk-alt-menu")).toBeNull();
   });
 
   it("KRİTİK: rayda ekran okuyucu etiketi TAM kalır (UX-108: görünen ad kısa — AppShell.UX108.rayKisaAd.test.tsx)", () => {
     mockKabuk = "rail";
+    mockMod = "researcher";
     const u = setup();
     expect(u.getByLabelText("Ana Ekran")).toBeTruthy(); // erişilebilirlik korunur
-    expect(u.getByLabelText("Seans Geçmişi")).toBeTruthy(); // görünen "Seanslar", sesli okuma tam ad
+    expect(u.getByLabelText("Deney (AI Pro)")).toBeTruthy(); // görünen "Deney", sesli okuma tam ad
   });
 
   it("sidebar (geniş PC): kenar çubuğu METİNLİ, alt bar yok", () => {
     mockKabuk = "sidebar";
     const u = setup();
     expect(u.getByText("Ana Ekran")).toBeTruthy();
-    expect(u.queryByLabelText("Daha Fazla")).toBeNull();
+    expect(u.queryByTestId("kabuk-alt-menu")).toBeNull();
   });
 });
 
@@ -141,7 +144,7 @@ describe("HASTA GÜVENLİĞİ — klavye açıkken ACİL DURDUR", () => {
   it("KRİTİK: klavye açılınca alt bar kalkar ama ACİL DURDUR klavyenin ÜSTÜNE taşınır", () => {
     mockKlavye = { acik: true, yukseklik: 320 };
     const u = setup();
-    expect(u.queryByLabelText("Daha Fazla")).toBeNull(); // alt bar unmount
+    expect(u.queryByTestId("kabuk-alt-menu")).toBeNull(); // alt bar unmount
     expect(sonGes().bottomOffset).toBe(320); // düğme GİZLENMEDİ, klavyenin üstünde
   });
 
@@ -184,11 +187,11 @@ describe("kısa ekran (yatay telefon)", () => {
 
 describe("alt bar etiketleri", () => {
   it("KRİTİK: görünen metin KISALIR, ekran okuyucu etiketi TAM kalır", () => {
-    mockMod = "pet_owner"; // alt barında "AI Geçmişi" var (veterinerde ilk 4 rotada kısa adlı rota yok)
+    mockMod = "researcher"; // UX-072: alt barında "Deney (AI Pro)" var (veterinerin adları zaten kısa)
     const u = setup();
-    expect(u.getByText("Geçmiş")).toBeTruthy(); // 5 slotta sığan kısa ad
-    expect(u.queryByText("AI Geçmişi")).toBeNull();
-    expect(u.getByLabelText("AI Geçmişi")).toBeTruthy(); // sesli okuma tam ad
+    expect(u.getByText("Deney")).toBeTruthy(); // 5 slotta sığan kısa ad
+    expect(u.queryByText("Deney (AI Pro)")).toBeNull();
+    expect(u.getByLabelText("Deney (AI Pro)")).toBeTruthy(); // sesli okuma tam ad
   });
 
   it("kısa karşılığı olmayan rota tam adıyla yazılır", () => {
@@ -200,7 +203,7 @@ describe("alt bar etiketleri", () => {
   // PC ekranında ve yaşlı gözünde okunmuyordu. Taban 11 px (typography.small).
   it("KRİTİK: alt bar etiketi 11 px tabanının altına inmez", () => {
     const u = setup();
-    const stil = StyleSheet.flatten(u.getByText("Yapay zekâ").props.style) as { fontSize: number };
+    const stil = StyleSheet.flatten(u.getByText("Ana Ekran").props.style) as { fontSize: number };
     expect(stil.fontSize).toBe(typography.small);
     expect(stil.fontSize).toBeGreaterThanOrEqual(11);
   });

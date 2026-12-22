@@ -101,20 +101,20 @@ afterEach(() => jest.restoreAllMocks());
 
 describe("kaydırarak sekme geçişi (telefon)", () => {
   it("sola çek → sonraki, sağa çek → önceki; 500 ms içinde ikinci kaydırma tek geçiş; zayıf/dikey yok sayılır", async () => {
-    const { git } = await kur("dashboard"); // alt bar: ai · dashboard · control · patients
+    const { git } = await kur("control"); // alt bar (UX-111): dashboard · control · patients · history
     expect(yapilandirma.onStartShouldSetPanResponder!({} as never, hareket(0))).toBe(false);
     expect(yapilandirma.onPanResponderTerminationRequest!({} as never, hareket(0))).toBe(false);
     expect(sahiplen(40, 5)).toBe(true);
     expect(sahiplen(20, 0)).toBe(false); // eşik altı
     expect(sahiplen(40, 30)).toBe(false); // diyagonal
     birak(-80);
-    expect(git).toHaveBeenLastCalledWith("control");
+    expect(git).toHaveBeenLastCalledWith("patients");
     saat += 200;
     birak(-80);
     expect(git).toHaveBeenCalledTimes(1); // aynı kaydırma iki kez sayılmaz
     saat += 600;
     birak(40, 0, 0.5); // kısa ama hızlı (flick) → geçerli
-    expect(git).toHaveBeenLastCalledWith("ai");
+    expect(git).toHaveBeenLastCalledWith("dashboard");
     saat += 600;
     birak(-50, 0, 0.1); // kısa ve yavaş → yok
     birak(-80, -70); // dikey baskın → yok
@@ -122,7 +122,7 @@ describe("kaydırarak sekme geçişi (telefon)", () => {
   });
 
   it("ilk sekmede sağa çekmek sınırı aşmaz; etkin ekran alt barda değilse gezinme yok", async () => {
-    let r = await kur("ai");
+    let r = await kur("dashboard"); // UX-111: alt barın ilk sekmesi Ana Ekran
     birak(90);
     expect(r.git).not.toHaveBeenCalled();
     r.u.unmount();

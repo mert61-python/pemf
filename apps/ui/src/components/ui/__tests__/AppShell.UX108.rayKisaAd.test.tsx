@@ -34,14 +34,15 @@ jest.mock("@/context/LiveDataContext", () => ({
     reconnect: jest.fn(),
   }),
 }));
+let mockMod: "veterinarian" | "researcher" = "veterinarian";
 jest.mock("@/context/UserModeContext", () => ({
-  useUserMode: () => ({ userMode: "veterinarian", setUserMode: jest.fn() }),
+  useUserMode: () => ({ userMode: mockMod, setUserMode: jest.fn() }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn() }) }));
 
 import React from "react";
 import { StyleSheet, Text } from "react-native";
-import { render, within } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
 
 const setup = () =>
@@ -51,27 +52,33 @@ const setup = () =>
     </AppShell>
   );
 
+beforeEach(() => {
+  mockMod = "veterinarian";
+});
+
 describe("UX-108 — rayda simge + kısa ad", () => {
-  it("KRİTİK: ray menüsünde adlar GÖRÜNÜR (yazısız simge sütunu değil)", () => {
+  it("KRİTİK: ray menüsünde adlar GÖRÜNÜR (yazısız simge sütunu değil) — UX-072 'Daha fazla' grubu açılınca seyrekler de", () => {
     const u = setup();
+    fireEvent.press(u.getByTestId("menu-daha-fazla"));
     const ray = within(u.getByTestId("kabuk-kenar-cubugu"));
-    for (const ad of ["Ana Ekran", "Kontrol", "Hastalar", "Sensörler", "Raporlar", "Simülasyon", "Ayarlar", "Yapay zekâ", "Çıkış Yap"]) {
+    for (const ad of ["Ana Ekran", "Seans", "Hastalar", "Yapay zekâ", "Geçmiş", "Ayarlar", "Daha Fazla", "Sensörler", "Raporlar", "Simülasyon", "AI Geçmişi", "Çıkış Yap"]) {
       expect(ray.queryByText(ad)).not.toBeNull();
     }
   });
 
-  it("KRİTİK: rayda KISA ad görünür, sesli okuma TAM adı alır", () => {
+  it("KRİTİK: rayda KISA ad görünür, sesli okuma TAM adı alır (araştırmanın 'Deney (AI Pro)'su → 'Deney')", () => {
+    mockMod = "researcher";
     const u = setup();
     const ray = within(u.getByTestId("kabuk-kenar-cubugu"));
-    expect(ray.queryByText("Seanslar")).not.toBeNull();
-    expect(ray.queryByText("Seans Geçmişi")).toBeNull();
-    expect(ray.queryByLabelText("Seans Geçmişi")).not.toBeNull();
-    expect(ray.queryByText("Geçmiş")).not.toBeNull();
-    expect(ray.queryByLabelText("AI Geçmişi")).not.toBeNull();
+    expect(ray.queryByText("Deney")).not.toBeNull();
+    expect(ray.queryByText("Deney (AI Pro)")).toBeNull();
+    expect(ray.queryByLabelText("Deney (AI Pro)")).not.toBeNull();
+    expect(ray.queryByText("Analizler")).not.toBeNull();
   });
 
   it("ad iki satıra iner (kesilmez), 11 px tabanının altına inmez", () => {
     const u = setup();
+    fireEvent.press(u.getByTestId("menu-daha-fazla"));
     const metin = within(u.getByTestId("kabuk-kenar-cubugu")).getByText("Simülasyon");
     expect(metin.props.numberOfLines).toBe(2);
     const stil = StyleSheet.flatten(metin.props.style) as { fontSize: number; textAlign?: string };

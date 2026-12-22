@@ -101,15 +101,26 @@ describe("üç profilde de Çıkış Yap ögesi var", () => {
     }
   });
 
-  it("mobilde 'Daha Fazla' HER profilde açılır ve içinde Çıkış Yap bulunur (4 rotalı pet_owner dahil)", async () => {
+  it("mobilde klinik profillerde 'Daha Fazla' açılır ve içinde Çıkış Yap bulunur", async () => {
     mockDesktop = false;
-    for (const mode of ["pet_owner", "veterinarian", "researcher"]) {
+    for (const mode of ["veterinarian", "researcher"]) {
       mockMode = mode;
       const utils = setup();
       await act(async () => { fireEvent.press(utils.getByLabelText("Daha Fazla")); });
       expect(utils.getByText("Çıkış Yap")).toBeTruthy();
       utils.unmount();
     }
+  });
+
+  it("mobilde ev sahibi (UX-109: alt menüde 'Daha Fazla' YOK) — Çıkış Yap profil menüsünde, AYNI korumalı yol", async () => {
+    mockDesktop = false;
+    mockMode = "pet_owner";
+    const utils = setup();
+    expect(utils.queryByLabelText("Daha Fazla")).toBeNull();
+    await act(async () => { fireEvent.press(utils.getByLabelText("Profil değiştir")); });
+    await act(async () => { fireEvent.press(utils.getByText("Çıkış Yap")); });
+    expect(mockConfirm).toHaveBeenCalledTimes(1); // boşta da onay (teardown korumalı tek çıkış yolu)
+    await waitFor(() => expect(mockLogout).toHaveBeenCalledTimes(1));
   });
 
   it("Çıkış bir ROTA DEĞİL: basınca onRouteChange ÇAĞRILMAZ (kaydırma hedefi de olamaz)", async () => {

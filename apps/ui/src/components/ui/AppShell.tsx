@@ -78,34 +78,58 @@ const logoutOgesi = (t: TFunction): Extract<NavEntry, { kind: "action" }> => ({
   icon: LogOut,
 });
 
-// Görünürlük profile göre config/access (canAccess) ile filtrelenir. İlk 4 erişilebilir öğe
-// bottom-nav'da; gerisi "Daha Fazla" menüsünde (keşfedilebilirlik fix).
+// Görünürlük profile göre config/access (canAccess) ile filtrelenir; SIRA ve gruplama aşağıdaki MENU_DUZENI'nden (UX-072).
 // UX-078 (Y562 karar 8): menü "Teşhis" DEMEZ (uyarı "ön değerlendirmedir, kesin tanı değildir") — "Yapay zekâ"; ev sahibinde "Kedim".
 // Sayfa başlığı `kabuk.menu.akilliTeshis` = "Yapay zekâ ile ön değerlendirme" (sayfaBasliklari). Kapı: AppShell.UX078.adlar.test.tsx.
+// UX-072: adlar işi söyler — Kontrol → "Seans" (araştırmada "Deney (AI Pro)"), Seans Geçmişi → "Geçmiş", araştırmada Yapay zekâ → "Analizler",
+// ev sahibinde Hastalar → "Hayvanlarım" ve AI Geçmişi → "Geçmiş" (onun tek geçmişi).
 const navOgeleri = (t: TFunction, arastirma: boolean, evSahibi: boolean): NavItem[] => [
-  { key: "ai", label: evSahibi ? t("kabuk.menu.kedim") : t("kabuk.menu.yapayZeka"), icon: BrainCircuit },
   { key: "dashboard", label: t("kabuk.menu.anaEkran"), icon: LayoutDashboard },
-  { key: "control", label: t("kabuk.menu.kontrol"), icon: SlidersHorizontal },
+  { key: "control", label: arastirma ? t("kabuk.menu.deney") : t("kabuk.menu.seans"), icon: SlidersHorizontal },
   // ODD K-2: araştırmada menü "Örnekler" (sayfa başlığı zaten "Örnek / Denek Kayıtları").
-  { key: "patients", label: arastirma ? t("kabuk.menu.ornekler") : t("kabuk.menu.hastalar"), icon: Users },
+  { key: "patients", label: evSahibi ? t("kabuk.menu.hayvanlarim") : arastirma ? t("kabuk.menu.ornekler") : t("kabuk.menu.hastalar"), icon: Users },
+  { key: "ai", label: evSahibi ? t("kabuk.menu.kedim") : arastirma ? t("kabuk.menu.analizler") : t("kabuk.menu.yapayZeka"), icon: BrainCircuit },
+  { key: "history", label: t("kabuk.menu.gecmis"), icon: History },
+  { key: "settings", label: t("kabuk.menu.ayarlar"), icon: Settings },
   { key: "sensors", label: t("kabuk.menu.sensorler"), icon: Activity },
-  { key: "history", label: t("kabuk.menu.seansGecmisi"), icon: History },
   { key: "kpi", label: t("kabuk.menu.raporlar"), icon: BarChart3 },
   { key: "simulator", label: t("kabuk.menu.simulasyon"), icon: Waves },
-  { key: "ai_history", label: t("kabuk.menu.aiGecmisi"), icon: ClipboardList },
-  { key: "settings", label: t("kabuk.menu.ayarlar"), icon: Settings }
+  { key: "ai_history", label: evSahibi ? t("kabuk.menu.gecmis") : t("kabuk.menu.aiGecmisi"), icon: ClipboardList },
 ];
 
 /**
- * ALT BARDA GÖRÜNEN kısa etiketler (sahip kararı 2026-09-04).  [S6/kabuk-5]
- * 5 slotlu alt barda 320-360 px'te 'Akıllı Teşhis' → 'Akıllı Te…' diye kırpılıyordu; Android yazı
- * ölçeği 1,3'te neredeyse tüm etiketler kırpılıyordu. ⚠️ Yalnız GÖRÜNEN metin kısalır:
- * `accessibilityLabel` ve kenar çubuğu TAM adı kullanmaya devam eder (ekran okuyucu + mevcut testler).
+ * UX-072 (+109 / +111; Y562 karar 1, taslak `ZINCIR\ux\taslak\ux3\png\ana-{V,A,S}-ideal-1*`): menü 10 → 6 + "Daha fazla".
+ *  - `ana`: kenar çubuğu / rayda SIRAYLA çizilen öğeler; kalan erişilebilir rotalar "Daha fazla ▸" altında (Sensörler · Raporlar · Simülasyon ·
+ *    AI Geçmişi — seyrek işler). Ev sahibinde kalan YOK → "Daha fazla" çizilmez.
+ *  - `alt`: telefonun alt menüsü (UX-111: Ana Ekran · Seans · Hastalar · Geçmiş + "Daha Fazla" çekmecesi; ev sahibinde Kedim · Hayvanlarım ·
+ *    Geçmiş · Ayarlar, "Daha Fazla" YOK — UX-109; çıkış profil menüsünde).
+ * ERİŞİM burada DEĞİL: düzende olup profilin erişemediği rota çizilmez (`canAccess`), düzende olmayan erişilebilir rota "Daha fazla"ya düşer —
+ * yeni bir rota menüden sessizce kaybolmaz. Kapı: AppShell.UX072.menuDuzeni.test.tsx.
  */
-const kisaEtiketler = (t: TFunction): Partial<Record<RouteKey, string>> => ({
-  ai_history: t("kabuk.menu.kisaGecmis"),
-  history: t("kabuk.menu.kisaSeanslar"),
-});
+const MENU_DUZENI: Record<"klinik" | "evSahibi", { ana: RouteKey[]; alt: RouteKey[] }> = {
+  klinik: {
+    ana: ["dashboard", "control", "patients", "ai", "history", "settings"],
+    alt: ["dashboard", "control", "patients", "history"],
+  },
+  evSahibi: {
+    ana: ["ai", "patients", "ai_history", "settings"],
+    alt: ["ai", "patients", "ai_history", "settings"],
+  },
+};
+
+/** Düzendeki sıraya göre (erişilebilir olanlar) + düzende olmayan erişilebilirler (navOgeleri sırasıyla). */
+function menuyuBol(ogeler: NavItem[], sira: RouteKey[]): { ana: NavItem[]; kalan: NavItem[] } {
+  const ana = sira.flatMap((k) => ogeler.filter((o) => o.key === k));
+  return { ana, kalan: ogeler.filter((o) => !sira.includes(o.key)) };
+}
+
+/**
+ * ALT BARDA / RAYDA GÖRÜNEN kısa etiketler (sahip kararı 2026-09-04).  [S6/kabuk-5]
+ * ⚠️ Yalnız GÖRÜNEN metin kısalır: `accessibilityLabel` ve kenar çubuğu TAM adı kullanmaya devam eder (ekran okuyucu + mevcut testler).
+ * UX-072'den beri adlar zaten kısa; tek uzun ad araştırmanın "Deney (AI Pro)"su → "Deney".
+ */
+const kisaEtiketler = (t: TFunction, arastirma: boolean): Partial<Record<RouteKey, string>> =>
+  arastirma ? { control: t("kabuk.menu.kisaDeney") } : {};
 
 // Üst-bar profil-çipi/menüsü için profil meta.
 // NOT: buradaki eski `researchOnly` bayrağı ÖLÜ koddu (hiçbir yerde okunmuyordu) ve üstündeki
@@ -130,8 +154,9 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   const { t } = useTranslation();
   const LOGOUT_ITEM = logoutOgesi(t);
   const { userMode, setUserMode } = useUserMode();
-  const allNavItems = navOgeleri(t, userMode === "researcher", userMode === "pet_owner");
-  const KISA_ETIKET = kisaEtiketler(t);
+  const evSahibi = userMode === "pet_owner";
+  const allNavItems = navOgeleri(t, userMode === "researcher", evSahibi);
+  const KISA_ETIKET = kisaEtiketler(t, userMode === "researcher");
   const PROFILE_LIST = profilListesi(t);
   const responsive = useResponsive();
   const insets = useSafeAreaInsets();
@@ -236,12 +261,14 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   const navItems = allNavItems.filter(item => canAccess(userMode, item.key));
   const [showMore, setShowMore] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
-  // Alt barda en fazla 4 rota + "Daha Fazla" = 5 slot. "Daha Fazla" artık HER profilde görünür
-  // (pet_owner'da yalnız Çıkış için): çıkış aksiyonu orada yaşıyor, aksi halde 4 rotalı profilde
-  // nav'dan çıkış yolu kalmazdı.
-  const MAX_PRIMARY = 4;
-  const primaryItems = navItems.length > MAX_PRIMARY ? navItems.slice(0, MAX_PRIMARY) : navItems;
-  const moreRoutes = navItems.slice(primaryItems.length);
+  // UX-072: kenar çubuğu / ray = ANA öğeler + açılır "Daha fazla"; etkin ekran "Daha fazla"nın içindeyse grup AÇIK çizilir (nerede olduğu görünsün).
+  const menuDuzeni = MENU_DUZENI[evSahibi ? "evSahibi" : "klinik"];
+  const { ana: anaOgeler, kalan: dahaOgeler } = menuyuBol(navItems, menuDuzeni.ana);
+  const [dahaAcik, setDahaAcik] = useState(false);
+  const dahaGorunur = dahaAcik || dahaOgeler.some((i) => i.key === activeRoute);
+  // UX-111 / UX-109: alt menü = düzenin `alt` öğeleri (en çok 4) + kalan varsa "Daha Fazla" (5. yer). Ev sahibinde kalan yok → yalnız 4 öğe;
+  // çıkış profil menüsünde (başlıktaki profil çipi — iki dokunuş, eskisi gibi).
+  const { ana: primaryItems, kalan: moreRoutes } = menuyuBol(navItems, menuDuzeni.alt);
   // Sheet içeriği: kalan rotalar + EN SONDA (Ayarlar'dan sonra) Çıkış Yap.
   const moreEntries: NavEntry[] = [
     ...moreRoutes.map((item) => ({ kind: "route" as const, item })),
@@ -376,7 +403,8 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
             <ChevronDown size={14} color={colors.textMuted} />
           </Pressable>
         )}
-        {!desktop && (
+        {/* UX-109: ev sahibinde Ayarlar alt menüde → başlıktaki aynı işi yapan dişli kalkar. Klinik profillerde Ayarlar "Daha Fazla"da, dişli KALIR (tek dokunuş). */}
+        {!desktop && !evSahibi && (
           // a11y: ikon-only düğmede rol/etiket yoktu ve dokunma hedefi ~30pt idi (min 44pt).
           <IconButton label={t("kabuk.menu.ayarlar")} onPress={() => onRouteChange("settings")}>
             <Settings size={22} color={colors.textMuted} />
@@ -428,7 +456,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
             )}
           </View>
           <ScrollView style={styles.navScroll} contentContainerStyle={[styles.navList, sikMenu && styles.navListSik]} showsVerticalScrollIndicator={false} testID="kabuk-menu-listesi">
-            {navItems.map((item) => (
+            {anaOgeler.map((item) => (
               <NavButton
                 key={item.key}
                 label={item.label}
@@ -438,6 +466,34 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
                 active={activeRoute === item.key}
                 compact={false}
                 rail={rail}
+                onPress={() => onRouteChange(item.key)}
+                testID={`menu-${item.key}`}
+              />
+            ))}
+            {/* UX-072: seyrek ekranlar "Daha fazla ▸" altında (açılır; etkin ekran içindeyse açık). Ev sahibinde kalan yok → çizilmez. */}
+            {dahaOgeler.length > 0 ? (
+              <NavButton
+                label={t("kabuk.menu.dahaFazlaEtiketi")}
+                text={t("kabuk.menu.dahaFazla")}
+                icon={MoreHorizontal}
+                active={false}
+                acik={dahaGorunur}
+                compact={false}
+                rail={rail}
+                onPress={() => setDahaAcik(!dahaGorunur)}
+                testID="menu-daha-fazla"
+              />
+            ) : null}
+            {dahaGorunur && dahaOgeler.map((item) => (
+              <NavButton
+                key={item.key}
+                label={item.label}
+                text={rail ? KISA_ETIKET[item.key] ?? item.label : undefined}
+                icon={item.icon}
+                active={activeRoute === item.key}
+                compact={false}
+                rail={rail}
+                girinti
                 onPress={() => onRouteChange(item.key)}
                 testID={`menu-${item.key}`}
               />
@@ -691,6 +747,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
           kalıyordu, eski Android'de ise klavyenin üstüne binip 64 px çalıyordu. */}
       {!desktop && !(klavye.acik && responsive.isNative) ? (
         <View
+          testID="kabuk-alt-menu"
           style={[
             styles.bottomNav,
             responsive.isShort && styles.bottomNavShort,
@@ -713,16 +770,19 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               testID={`menu-${item.key}`}
             />
           ))}
-          <Pressable
-            accessibilityLabel={t("kabuk.menu.dahaFazlaEtiketi")}
-            accessibilityRole="button"
-            onPress={() => setShowMore(true)}
-            style={[styles.bottomItem, moreActive && styles.navItemActive]}
-            testID="menu-daha-fazla"
-          >
-            <MoreHorizontal size={18} color={moreActive ? colors.primary : colors.textMuted} />
-            <Text style={[styles.bottomLabel, moreActive && styles.navLabelActive]} numberOfLines={2}>{t("kabuk.menu.dahaFazla")}</Text>
-          </Pressable>
+          {/* UX-109: ev sahibinde "Daha Fazla" yalnız Çıkış açıyordu → kalan rota yoksa çizilmez (çıkış profil menüsünde). */}
+          {moreRoutes.length > 0 ? (
+            <Pressable
+              accessibilityLabel={t("kabuk.menu.dahaFazlaEtiketi")}
+              accessibilityRole="button"
+              onPress={() => setShowMore(true)}
+              style={[styles.bottomItem, moreActive && styles.navItemActive]}
+              testID="menu-daha-fazla"
+            >
+              <MoreHorizontal size={18} color={moreActive ? colors.primary : colors.textMuted} />
+              <Text style={[styles.bottomLabel, moreActive && styles.navLabelActive]} numberOfLines={2}>{t("kabuk.menu.dahaFazla")}</Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
 
@@ -795,12 +855,16 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
 
 // `item` yerine label+icon alır: rota ögeleri kadar AKSİYON ögesi (Çıkış) de aynı düğmeyle
 // çizilebilsin — aksiyonun RouteKey'i yoktur. `danger` yıkıcı ögeyi görsel olarak ayırır.
-function NavButton({ label, text, icon: Icon, active, compact, rail, danger, onPress, testID }: {
+function NavButton({ label, text, icon: Icon, active, compact, rail, danger, acik, girinti, onPress, testID }: {
   label: string;
   /** SHP-13 KAPI: kalıcı gezinme kimliği (`menu-<rota>`) — ekran taraması ve öğretici menü ADINA bağlanmaz. */
   testID: string;
   /** Ekranda GÖRÜNEN metin (kısaltılmış olabilir); `label` ekran okuyucuya gider. */
   text?: string;
+  /** UX-072: açılır grup düğmesi ("Daha fazla") — açık / kapalı ekran okuyucuya `expanded` ile söylenir. */
+  acik?: boolean;
+  /** UX-072: "Daha fazla" grubunun öğesi — kenar çubuğunda içeri kayık (rayda genişlik yok, aynı). */
+  girinti?: boolean;
   icon: LucideIcon; active: boolean; compact: boolean; rail?: boolean; danger?: boolean; onPress: () => void;
 }) {
   const tint = danger ? colors.danger : active ? colors.primary : colors.textMuted;
@@ -808,11 +872,12 @@ function NavButton({ label, text, icon: Icon, active, compact, rail, danger, onP
     <Pressable
       accessibilityLabel={label}
       accessibilityRole="button"
-      accessibilityState={{ selected: active }}
+      accessibilityState={acik === undefined ? { selected: active } : { selected: active, expanded: acik }}
       onPress={onPress}
       testID={testID}
       style={[
         compact ? styles.bottomItem : rail ? styles.railItem : styles.navItem,
+        girinti && !rail && styles.navItemGirinti,
         active && styles.navItemActive,
         danger && (rail ? styles.railItemDanger : styles.navItemDanger),
       ]}
@@ -903,6 +968,8 @@ const styles = StyleSheet.create({
   navItemActive: {
     backgroundColor: colors.primarySoft
   },
+  // UX-072: "Daha fazla" altındaki öğeler içeri kayık (grubun parçası olduğu görünsün); dokunma hedefi navItem'la AYNI.
+  navItemGirinti: { marginLeft: spacing.lg },
   // Kenar çubuğundaki Çıkış: profil menüsündeki `profileMenuDanger` ile AYNI görsel dil →
   // yıkıcı öge, rota ögelerinden bakışta ayrılır (Ayarlar'ın hemen altında yanlış tıklama riski).
   navItemDanger: {

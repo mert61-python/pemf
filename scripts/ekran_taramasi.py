@@ -178,6 +178,18 @@ def plan(ekranlar: list[str]) -> list[str]:
     return satir
 
 
+def menuye_git(js, ek: str, bekle=None) -> bool:
+    """`menu-<ek>`e tıklar. UX-072 (menü 10 → 6): seyrek ekranlar (Sensörler · Raporlar · Simülasyon · AI Geçmişi) kenar çubuğunda KAPALI
+    "Daha fazla" grubunun altında — kimlik yoksa grup (`menu-daha-fazla`) açılır, çizim beklenir, bir kez daha denenir. Grup da yoksa False
+    (çağıran "gezinme kimliği bulunamadı" der — sahte boş ölçü olmaz)."""
+    if js(TIK_KIMLIK % json.dumps(f"menu-{ek}")):
+        return True
+    if not js(TIK_KIMLIK % json.dumps("menu-daha-fazla")):
+        return False
+    (bekle or __import__("time").sleep)(0.6)
+    return bool(js(TIK_KIMLIK % json.dumps(f"menu-{ek}")))
+
+
 def tara(
     url: str, ekranlar: list[str], cikti: Path
 ) -> list[dict]:  # pragma: no cover — gerçek başsız tarayıcı (kum243 ölçümünde koşar)
@@ -247,7 +259,7 @@ def tara(
         for ek in ekranlar:
             boy(1707, 890)
             time.sleep(0.6)
-            ok = js(TIK_KIMLIK % json.dumps(f"menu-{ek}"))
+            ok = menuye_git(js, ek)
             time.sleep(2.5)
             for ad, w, h in BOYUTLAR:
                 boy(w, h)

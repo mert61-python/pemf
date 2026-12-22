@@ -51,6 +51,38 @@ def test_KRITIK_gezinme_testID_ile_menu_adiyla_DEGIL():
         assert f'"{e}"' in rota_tipi, e
 
 
+def test_KRITIK_UX072_seyrek_ekran_Daha_fazla_acilarak_bulunur():
+    """UX-072: Sensörler / Raporlar / Simülasyon / AI Geçmişi kenar çubuğunda kapalı "Daha fazla" altında — gezinme grubu açıp yeniden dener;
+    grup da yoksa False (sahte boş ölçü yok). Görünen öğede grup AÇILMAZ (açık grubu kapatıp öğeyi gizlemesin)."""
+    acik: set[str] = set()
+    tiklanan: list[str] = []
+    beklenen: list[float] = []
+
+    def js(betik: str):
+        kimlik = re.search(r'\(("[^"]+")\)$', betik).group(1).strip('"')
+        tiklanan.append(kimlik)
+        if kimlik == "menu-daha-fazla":
+            acik.add("grup")
+            return grup_var
+        return kimlik in gorunen or ("grup" in acik and kimlik in seyrek)
+
+    gorunen, seyrek, grup_var = {"menu-control"}, {"menu-kpi"}, True
+    assert et.menuye_git(js, "control", bekle=beklenen.append) is True
+    assert tiklanan == ["menu-control"] and beklenen == []
+    tiklanan.clear()
+    assert et.menuye_git(js, "kpi", bekle=beklenen.append) is True
+    assert tiklanan == ["menu-kpi", "menu-daha-fazla", "menu-kpi"] and beklenen == [0.6]
+    acik.clear()
+    tiklanan.clear()
+    grup_var = False
+    assert et.menuye_git(js, "kpi", bekle=beklenen.append) is False
+    assert tiklanan == ["menu-kpi", "menu-daha-fazla"]
+    kabuk = (KOK / "apps/ui/src/components/ui/AppShell.tsx").read_text(encoding="utf-8")
+    assert 'testID="menu-daha-fazla"' in kabuk, (
+        "AppShell 'Daha fazla' grubu menu-daha-fazla kimliğini taşımıyor — seyrek ekranlara gidilemez"
+    )
+
+
 def test_KRITIK_10_ekran_x_7_boyut_ve_profil_katalog_anahtarindan():
     assert len(et.EKRANLAR) == 10 and len(set(et.EKRANLAR)) == 10
     assert [b[0] for b in et.BOYUTLAR] == [
