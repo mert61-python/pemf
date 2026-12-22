@@ -48,9 +48,11 @@
         stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
       /* ---------- Header ---------- */
+      /* UX-063 (Y562): üst çubuk düğmeleri artık 44 px (aşağıda) — şerit uzamasın diye dikey dolgu 16 → 12 px (K7: onay kartı 880 × 600'de
+         görünür alanda kalır; başsız Edge ölçümü raporda). */
       header {
         display: flex; align-items: center; gap: 14px;
-        padding: 16px 26px;
+        padding: 12px 26px;
         border-bottom: 1px solid var(--line);
         background: rgba(9, 14, 20, 0.55);
         backdrop-filter: blur(8px);
@@ -73,12 +75,14 @@
         display: inline-flex; border: 1px solid var(--line2); border-radius: 9px; overflow: hidden;
         background: var(--surface);
       }
-      .seg button { padding: 5px 11px; font-size: 12px; font-weight: 700; color: var(--muted); }
+      .seg button { padding: 5px 11px; font-size: 12px; font-weight: 700; color: var(--muted); min-height: 44px; } /* UX-063 */
       .seg button.on { background: linear-gradient(180deg, var(--teal), var(--teal-d)); color: #04211d; }
+      /* UX-063 (Y562): oturum açıkken yazısız simge 41 × 31 px'ti — dokunma / tıklama hedefi HER işaretçide ≥ 44 px (eskiden yalnız
+         `pointer: coarse`); ad title + aria-label'da (dile göre güncellenir). */
       .hbtn {
-        display: inline-flex; align-items: center; gap: 6px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
         padding: 7px 12px; border-radius: 9px; font-size: 12.5px; color: var(--muted);
-        border: 1px solid transparent;
+        border: 1px solid transparent; min-height: 44px; min-width: 44px;
       }
       .hbtn:hover { color: var(--teal-l); border-color: var(--line2); background: var(--surface); }
       .hbtn .icon { width: 15px; height: 15px; }
@@ -249,8 +253,8 @@
         background: rgba(125, 211, 252, 0.07); border: 1px solid rgba(125, 211, 252, 0.25);
         color: var(--muted); font-size: 12.5px; line-height: 1.5; text-align: left;
       }
-      .remember { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--muted); cursor: pointer; }
-      .remember input { width: 16px; height: 16px; accent-color: var(--teal); cursor: pointer; }
+      .remember { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--muted); cursor: pointer; min-height: 44px; }
+      .remember input { width: 20px; height: 20px; accent-color: var(--teal); cursor: pointer; } /* UX-063: 16 → 20 px, satır 44 px */
       .remember.off { opacity: 0.45; cursor: default; }
       .authbox {
         display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 12px; border-radius: 999px;
@@ -487,6 +491,10 @@
          tam adres `title`da (setAuthUi). */
       @media (max-width: 760px) {
         #auth-email { max-width: 60px; }
+        /* UX-063: 44 px düğmeler dar pencerede ~18 px daha istedi (başsız Edge 700 px: marka 57 → 39 px, logo kırpılıyordu) — yatay
+           boşluk düğmelerden değil şerit dolgusundan / aralıktan alınır. */
+        header { padding-left: 16px; padding-right: 16px; }
+        .header-actions { gap: 4px; }
       }
     </style>
   </head>
