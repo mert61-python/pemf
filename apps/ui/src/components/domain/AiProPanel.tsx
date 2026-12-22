@@ -1442,8 +1442,13 @@ export function AiProPanel({
   const targetX = IS_WEB ? v?.target?.x : mobileResult?.target?.x;
   const targetY = IS_WEB ? v?.target?.y : mobileResult?.target?.y;
   const targetZ = IS_WEB ? v?.target?.z : mobileResult?.target?.z;
+  // R4-B.1: konumlanamayan karede sunucu hedefi (0, 0, 0) yayar — bu bir KONUM değildir (null = bilinmiyor; bastırmayı kaldırmaz). Web'de
+  // karenin KENDİ `detected`'i (/status'un gecikmiş "konumlandı"sı değil), mobilde HTTP yanıtı.
+  const konumBulundu = IS_WEB ? v?.detected === true : detected;
   sonHedefKonumRef.current =
-    typeof targetX === "number" && typeof targetY === "number" && typeof targetZ === "number" ? [targetX, targetY, targetZ] : null;
+    konumBulundu && typeof targetX === "number" && typeof targetY === "number" && typeof targetZ === "number"
+      ? [targetX, targetY, targetZ]
+      : null;
   // TE-9: bastırılmış öneride hedef konumu ANLAMLI değişince (KP10 kaydırma) web öneri efekti yeniden koşar — `localized` kararlı boolean.
   useEffect(() => {
     if (!IS_WEB || !oneriBastirildi) return;
