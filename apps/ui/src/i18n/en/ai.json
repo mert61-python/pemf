@@ -371,6 +371,8 @@
     "ipucuHalka": "• <kalin>Most of the green coil ring</kalin> should be in the frame — the scale comes from it",
     "ipucuMavi": "• Blue tumor dots should be clearly visible; the phantom should be at least ~300 px in the frame",
     "ipucuUst": "• Photograph the phantom <kalin>straight from above</kalin>, sharp and well lit ",
+    "kameraGizle": "Cabin camera ▾",
+    "kameraGoster": "Cabin camera ▸",
     "nokta3": "3D coordinate: the position of the tumor center within the scale / cabin frame.",
     "odak": {
       "baslik_one": "{{count}} tumor focus found",
@@ -382,7 +384,10 @@
       "baslik": "Phantom / tumor not detected",
       "metin": "Try again with a sharp, well-lit photo taken from above."
     },
-    "tumorBaslik": "Tumor {{id}}"
+    "tumorBaslik": "Tumor {{id}}",
+    "tumorleriGizle": "Hide tumours ▾",
+    "tumorleriGoster_one": "Show tumour ▸ ({{count}})",
+    "tumorleriGoster_other": "Show tumours ▸ ({{count}})"
   },
   "fgs": {
     "agriYok": {

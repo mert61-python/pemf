@@ -149,6 +149,9 @@ async function modulAc(etiket: string, baslik: string) {
   const u = render(<Ekran />);
   fireEvent.press(u.getAllByLabelText(etiket)[0]);
   await waitFor(() => u.getByText(baslik));
+  // UX-116: fantomda kabin kamerası kartı katlı başlar — kamera seçimi sınamaları önce açar (petride kart AYNEN açık).
+  const kat = u.queryByTestId("fantom-kamera-ac");
+  if (kat) fireEvent.press(kat);
   return u;
 }
 

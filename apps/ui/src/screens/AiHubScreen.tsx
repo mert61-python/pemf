@@ -1202,6 +1202,9 @@ function AnalizBekleme({ yukleniyor }: { yukleniyor: boolean }) {
   );
 }
 
+/** UX-116: fantom tümör listesi bu sayıdan uzunsa katlı başlar. */
+const FANTOM_KATLAMA_ESIGI = 5;
+
 type InterpTone = "positive" | "info" | "alert" | "critical";
 const TONE_COLOR: Record<InterpTone, string> = {
   positive: colors.success, info: colors.primary, alert: colors.warning, critical: colors.danger,
@@ -2677,6 +2680,9 @@ function PhantomModule({ patientName }: { patientName: string }) {
   const [imageBase64, setImageBase64] = useState<string | null>(visionCache[CK]?.imageBase64 ?? null);
   const [imageFile, setImageFile] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  // UX-116: kamera kartı katlı (analiz düğmesi ikinci ekrana itiliyordu); uzun tümör listesi katlı.
+  const [kameraAcik, setKameraAcik] = useState(false);
+  const [tumorlerAcik, setTumorlerAcik] = useState(false);
   const [result, setResult] = useState<AiResult | null>(visionCache[CK]?.result ?? null);
   const [phantomLen, setPhantomLen] = useState<string>("");   // cm — boş = piksel modu
   const [longLoading, setLongLoading] = useState(false);
@@ -2858,7 +2864,15 @@ function PhantomModule({ patientName }: { patientName: string }) {
       </View>
       <KosulSecici kosulsuz={kosulsuz} onDegis={setKosulsuz} kilitli={loading} testID="fantom-kosul" />
       {/* T3 · Y190: kabin kamerası seçimi burada (Ayarlar'dan kalktı) — bu makinede; canlı / çekim sürerken kilitli. */}
-      {canli.kabin ? <KabinKamerasiKarti kilitli={canli.isLive || canli.aciliyor || kabinKaresi.cekiyor} /> : null}
+      {canli.kabin ? (
+        <>
+          <TouchableOpacity testID="fantom-kamera-ac" onPress={() => setKameraAcik((a) => !a)} accessibilityRole="button"
+            accessibilityState={{ expanded: kameraAcik }} style={styles.gelismisDugme}>
+            <Text style={styles.gelismisDugmeMetni}>{kameraAcik ? t("ai.fantom.kameraGizle") : t("ai.fantom.kameraGoster")}</Text>
+          </TouchableOpacity>
+          {kameraAcik ? <KabinKamerasiKarti kilitli={canli.isLive || canli.aciliyor || kabinKaresi.cekiyor} /> : null}
+        </>
+      ) : null}
 
       <View style={[styles.btnRow, isCompact && { flexDirection: "column" }]}>
         <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
@@ -2896,6 +2910,8 @@ function PhantomModule({ patientName }: { patientName: string }) {
                   text={method === "pixel" ? pikselKipiNotu(t("ai.fantom.olcekGirdisi")) : t("ai.fantom.hesaplandi")}
                   points={[t("ai.fantom.nokta3")]} />;
               })()}
+              {/* UX-116: köprü listenin SONUNDAYDI (telefonda ~9 ekran aşağıda) → özetin hemen altında. */}
+              <AiProKopruDugmesi model="fantom" />
               <Text style={styles.resultText}><Trans i18nKey="ai.fantom.ozet" values={{ n: result.n_tumor ?? "", olcek: method === "pixel" ? t("ai.ortak.piksel") : `${result.mm_per_px} mm/px` }} components={{ kalin: <Text style={{ fontWeight: "bold" }} /> }} /></Text>
               {/* AI-2: hocanın tüketim kontrolleri (pemf_valid / reliable / uyarılar / VARSAYIMLAR) — metin backend'den. */}
               <PemfKapisiKutusu kapi={result.pemf_kapisi} reliable={result.reliable} model="fantom" kalibrasyonUyarisi={result.kalibrasyon_uyarisi} />
@@ -2906,7 +2922,16 @@ function PhantomModule({ patientName }: { patientName: string }) {
                 return (
                   <>
                     <OrtakEksikSatiri {...eksik} />
-                    {bolgeler.map((bolge: AiTumorRegion, i: number) => (
+                    {/* UX-116: 5'ten uzun liste katlı başlar ([Tümörleri göster ▸ (n)]); kısa listede davranış AYNEN. */}
+                    {bolgeler.length > FANTOM_KATLAMA_ESIGI ? (
+                      <TouchableOpacity testID="fantom-tumorler-ac" onPress={() => setTumorlerAcik((a) => !a)} accessibilityRole="button"
+                        accessibilityState={{ expanded: tumorlerAcik }} style={styles.gelismisDugme}>
+                        <Text style={styles.gelismisDugmeMetni}>
+                          {tumorlerAcik ? t("ai.fantom.tumorleriGizle") : t("ai.fantom.tumorleriGoster", { count: bolgeler.length })}
+                        </Text>
+                      </TouchableOpacity>
+                    ) : null}
+                    {(bolgeler.length <= FANTOM_KATLAMA_ESIGI || tumorlerAcik) && bolgeler.map((bolge: AiTumorRegion, i: number) => (
                       <View key={i} style={styles.tumorRow}>
                         <Text style={styles.tumorHeader}>{ad(bolge, i)}{AYRAC}{bolgeParcalari(bolge, unit, eksik)}</Text>
                       </View>
@@ -2924,7 +2949,6 @@ function PhantomModule({ patientName }: { patientName: string }) {
           )}
           {/* Analizden seansa köprü (Faz 3): bu ekran otonom seans BAŞLATMAZ, yalnız
               Kontrol → AI Pro'ya geçer ve model kartını ön-seçer. */}
-          {result.success ? <AiProKopruDugmesi model="fantom" /> : null}
           <MedicalDisclaimer />
         </View>
       )}

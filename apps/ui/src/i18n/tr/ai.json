@@ -371,6 +371,8 @@
     "ipucuHalka": "• <kalin>Yeşil bobin halkasının</kalin> büyük kısmı kadrajda olsun — ölçek ondan gelir",
     "ipucuMavi": "• Mavi tümör noktaları belirgin görünsün; fantom karede en az ~300 px olsun",
     "ipucuUst": "• Fantomu <kalin>tam tepeden</kalin>, net ve iyi aydınlatılmış çekin",
+    "kameraGizle": "Kabin kamerası ▾",
+    "kameraGoster": "Kabin kamerası ▸",
     "nokta3": "3B koordinat: tümör merkezinin ölçek/kabin çerçevesindeki konumu.",
     "odak": {
       "baslik_one": "{{count}} tümör odağı bulundu",
@@ -382,7 +384,10 @@
       "baslik": "Fantom / tümör tespit edilemedi",
       "metin": "Net, tepeden ve iyi aydınlatılmış bir fotoğrafla tekrar deneyin."
     },
-    "tumorBaslik": "Tümör {{id}}"
+    "tumorBaslik": "Tümör {{id}}",
+    "tumorleriGizle": "Tümörleri gizle ▾",
+    "tumorleriGoster_one": "Tümörleri göster ▸ ({{count}})",
+    "tumorleriGoster_other": "Tümörleri göster ▸ ({{count}})"
   },
   "fgs": {
     "agriYok": {
