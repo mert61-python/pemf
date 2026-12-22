@@ -553,16 +553,20 @@ pub fn push_desktop_session_to(url: &str, session: &crate::auth::Session) -> Res
     }
 }
 
-/// Backend'in BELLEĞİNDEKİ devir oturumunu OKU (uygulama penceresi jetonu döndürmüş olabilir) — zaman aşımı parametreli.
+/// Backend'in BELLEĞİNDEKİ devir oturumunu OKU (uygulama penceresi jetonu döndürmüş olabilir).
 ///
 /// 🔴 Rotasyon senkronu (saha arızası 2026-08-24): pencere `autoRefreshToken` ile jetonu yeniler,
 /// Supabase onu DÖNDÜRÜR ve pencere yeni oturumu buraya geri yazar. Launcher bunu okuyup diske
 /// işlemezse kendi kopyası bayatlar ve "Beni hatırla" bir sonraki açılışta SİLİNİR.
 ///
-/// Boş gövde / eksik alan / ulaşılamama → `None` (sessiz; senkron bir kolaylıktır). [F5] Teardown son-yakalaması KISA
-/// bütçeyle (`PULL_TEARDOWN_TIMEOUT_S`) çağırır. Loopback sözleşmesi + boş-oturum (`{}`) → `None` semantiği `devir_cek_kisa` ile
-/// AYNI gövdeden gelir. (Sabit 5 sn'lik eski sarmalayıcı `pull_desktop_session` hiç çağrılmadığı için 22-12'de silindi; döngü
-/// `devir_cek` kullanır.)
+/// Boş gövde / eksik alan / ulaşılamama → `None` (sessiz; senkron bir kolaylıktır).
+pub fn pull_desktop_session(port: u16) -> Option<crate::auth::Session> {
+    pull_desktop_session_kisa(port, SESSION_PUSH_TIMEOUT_S)
+}
+
+/// [F5] `pull_desktop_session`'ın timeout-parametrized varyantı. Teardown son-yakalaması KISA
+/// bütçeyle (`PULL_TEARDOWN_TIMEOUT_S`) çağırır; 60 sn döngüsü 5 sn ile çağırmaya devam eder.
+/// Loopback sözleşmesi + boş-oturum (`{}`) → `None` semantiği DEĞİŞMEZ (aynı gövde).
 pub fn pull_desktop_session_kisa(port: u16, timeout_s: u64) -> Option<crate::auth::Session> {
     match devir_cek_kisa(port, timeout_s) {
         DevirCekme::Oturum(s) => Some(s),

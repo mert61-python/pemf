@@ -493,7 +493,7 @@ fn senkron_baslamali(aktif: &AtomicBool) -> bool {
 
 /// Rotasyon-senkron döngüsünün ardışık-başarısızlık sayacı kararı (F4, denetim 2026-08-24).
 ///
-/// Devir çekme (`backend::devir_cek`) oturum getirmediğinde `kesin_olu` = `backend_is_definitely_gone(port)`
+/// `pull_desktop_session` `None` döndüğünde `kesin_olu` = `backend_is_definitely_gone(port)`
 /// (TCP REDDEDİLDİ = süreç yok). Kesin-ölüyse sayaç artar ve eşikte thread çıkar; aksi halde
 /// (backend CANLI ama meşgul / oturum boş `{}` — loopback 5 sn'de yanıt vermeyebilir, TCP yine de
 /// KABUL edilir) sayaç SIFIRLANIR ve thread YAŞAR. "meşgul ≠ ölü": uzun AI çıkarım yükünde
