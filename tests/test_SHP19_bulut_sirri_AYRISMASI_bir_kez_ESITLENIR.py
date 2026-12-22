@@ -117,3 +117,77 @@ def test_KARSIT_esitleme_YAZIMI_duserse_makine_deposu_yine_doner_uyari_gunlukte(
     with caplog.at_level(logging.WARNING, logger=sm.logger.name):
         assert sm.get_secret("device_registry_secret") == "makine-deposundaki-otorite-sir"
     assert any("eşitlenemedi" in r.getMessage() for r in caplog.records)
+
+
+# ── INC-G1-8 (G1 erken incelemesi G1-DG-7): ezilen veri kökü değeri YEDEKSİZ kaybolmaz ─────────────────────────────────────────────
+def _dosya(sm) -> dict:
+    import json
+
+    return json.loads(sm.secrets_path().read_text(encoding="utf-8"))
+
+
+def test_KRITIK_INCG18_ayrisma_esitlemesi_eski_veri_koku_degerini_YEDEKLER_geri_cozulur(sm_ortam):
+    sm, ilk = sm_ortam
+    assert sm.get_secret("device_registry_secret") == "makine-deposundaki-otorite-sir"
+    doc = _dosya(sm)
+    assert sm._dec(doc["auto"]["device_registry_secret"]) == "makine-deposundaki-otorite-sir"  # eşitleme oldu
+    yedekler = doc.get("yedek", {}).get("device_registry_secret")
+    assert yedekler, "veri kökü değeri ezildi ama YEDEĞİ yok — bulut mührü onunla atıldıysa kurtarma yolu kayboldu"
+    assert len(yedekler) == 1
+    assert sm._dec(yedekler[-1]["deger"]) == ilk, "yedek eski veri kökü değerine geri çözülmüyor"
+    assert yedekler[-1]["deger"].startswith((sm._DPAPI_PREFIX, sm._MKEY_PREFIX)), (
+        "yedek DÜZ metin — makineye bağlı sarılmalı"
+    )
+    assert yedekler[-1]["zaman"]
+
+
+def test_KARSIT_INCG18_yedek_SARILAMAZSA_ezme_YOK_veri_koku_aynen_kalir(sm_ortam, monkeypatch, caplog):
+    sm, ilk = sm_ortam
+    once = _dosya(sm)
+    gercek_enc = sm._enc
+
+    def _sarma(duz, critical=False):
+        if duz == ilk:
+            raise OSError("DPAPI yok")
+        return gercek_enc(duz, critical=critical)
+
+    monkeypatch.setattr(sm, "_enc", _sarma)
+    with caplog.at_level(logging.WARNING, logger=sm.logger.name):
+        assert sm.get_secret("device_registry_secret") == "makine-deposundaki-otorite-sir"
+    sonra = _dosya(sm)
+    assert sonra["auto"]["device_registry_secret"] == once["auto"]["device_registry_secret"], "yedeksiz EZİLDİ"
+    assert "yedek" not in sonra
+    assert any("eşitlenemedi" in r.getMessage() for r in caplog.records)
+
+
+@pytest.mark.parametrize("bozuk", ["bozuk-metin", {"device_registry_secret": "liste-degil"}])
+def test_INCG18_bozuk_yedek_bolumu_ACILISI_kirmaz_yeni_liste_kurulur(sm_ortam, bozuk):
+    import json
+
+    sm, ilk = sm_ortam
+    doc = _dosya(sm)
+    doc["yedek"] = bozuk
+    sm.secrets_path().write_text(json.dumps(doc), encoding="utf-8")
+    sm._cache = None
+    assert sm.get_secret("device_registry_secret") == "makine-deposundaki-otorite-sir"
+    yedek = _dosya(sm).get("yedek")
+    assert isinstance(yedek, dict) and isinstance(yedek.get("device_registry_secret"), list), (
+        "bozuk yedek bölümü eşitlemeyi düşürdü"
+    )
+    yedekler = yedek["device_registry_secret"]
+    assert len(yedekler) == 1 and sm._dec(yedekler[0]["deger"]) == ilk
+
+
+def test_INCG18_yedek_listesi_EN_COK_10_kayit_en_eskisi_duser(sm_ortam):
+    import json
+
+    sm, ilk = sm_ortam
+    doc = _dosya(sm)
+    doc["yedek"] = {"device_registry_secret": [{"deger": f"eski-{i}", "zaman": "t"} for i in range(10)]}
+    sm.secrets_path().write_text(json.dumps(doc), encoding="utf-8")
+    sm._cache = None
+    sm.get_secret("device_registry_secret")
+    yedekler = _dosya(sm)["yedek"]["device_registry_secret"]
+    assert len(yedekler) == 10
+    assert yedekler[0]["deger"] == "eski-1", "en eski kayıt düşmedi"
+    assert sm._dec(yedekler[-1]["deger"]) == ilk, "yeni yedek sona eklenmedi"

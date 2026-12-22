@@ -833,6 +833,26 @@ def _diske_yaz_sonra_onbellege(doc: dict, section: str, key: str, stored: str) -
     _cache = yeni
 
 
+_AYRISMA_YEDEK_AZAMI = 10
+
+
+def _ayrisma_yedegi_ekle(doc: dict, key: str, eski_duz: str) -> dict:
+    """INC-G1-8: ezilecek eski değeri `yedek.<key>` listesine (makineye bağlı sarılı, zaman damgalı) ekleyen KOPYA doküman.
+
+    Aynı `_save` ile ezen değerle BİRLİKTE yazılır (ayrı dosya / ayrı yazım yok → yarım kalan durum yok). Liste en çok
+    `_AYRISMA_YEDEK_AZAMI` kayıt tutar (en eskisi düşer). Sarma düşerse istisna çağırana gider → ezme hiç yapılmaz."""
+    yeni = copy.deepcopy(doc)
+    bolum = yeni.get("yedek")
+    if not isinstance(bolum, dict):
+        bolum = yeni["yedek"] = {}
+    liste = bolum.get(key)
+    if not isinstance(liste, list):
+        liste = []
+    liste.append({"deger": _enc(eski_duz, critical=True), "zaman": time.strftime("%Y-%m-%dT%H:%M:%S")})
+    bolum[key] = liste[-_AYRISMA_YEDEK_AZAMI:]
+    return yeni
+
+
 # ───────────────────────── genel API ─────────────────────────
 def get_secret(key: str, default: str = "", generate: bool = True) -> str:
     """Sırrı TEK dosyadan döndür. Yoksa: eski-kaynaktan MİGRATE (her zaman) → (generate=True ise) ÜRET → default.
@@ -905,9 +925,17 @@ def get_secret(key: str, default: str = "", generate: bool = True) -> str:
                         # SHP-19 (istem 136 G1): veri kökü kopyası makine deposuna EŞİTLENİR — eskiden eşitlenmediği için aynı ayrışma
                         # ve uyarı HER açılışta yineleniyordu (11-12'den beri 11 kez). Bulut sırrı DEĞİŞMEZ (makine deposu otorite);
                         # yazım düşerse yalnız günlük (sonraki açılışta yeniden denenir), dönen değer yine makine deposununki.
+                        # INC-G1-8 (G1 erken incelemesi G1-DG-7): bulut mührü veri kökü değeriyle atılmışsa elde kalan TEK eşleşen
+                        # değer oydu → ezilmeden ÖNCE aynı atomik yazımda `yedek` bölümüne (makineye bağlı sarılı) alınır;
+                        # yedek kurulamazsa (sarma düşerse) EZME YOK — veri kökü olduğu gibi kalır.
                         try:
-                            _diske_yaz_sonra_onbellege(doc, section, key, _enc(_makinedeki, critical=True))
-                            logger.info("device_registry_secret: veri kökü kopyası makine deposuna eşitlendi")
+                            _diske_yaz_sonra_onbellege(
+                                _ayrisma_yedegi_ekle(doc, key, _cozulen), section, key, _enc(_makinedeki, critical=True)
+                            )
+                            logger.info(
+                                "device_registry_secret: veri kökü kopyası makine deposuna eşitlendi "
+                                "(eski değer pemf_secrets.json 'yedek' bölümünde saklandı)"
+                            )
                         except Exception:
                             logger.warning("device_registry_secret: veri kökü kopyası eşitlenemedi", exc_info=True)
                         return _makinedeki
