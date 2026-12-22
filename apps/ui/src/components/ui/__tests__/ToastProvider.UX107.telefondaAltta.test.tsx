@@ -40,9 +40,10 @@ function konum() {
     </ToastProvider>,
   );
   act(() => goster("Kaydedildi", "success"));
-  let n: { parent?: unknown; props?: { style?: unknown } } | undefined = u.getByText("Kaydedildi") as never;
+  type Dugum = { parent?: unknown; props?: { style?: unknown } };
+  let n: Dugum | undefined = u.getByText("Kaydedildi") as unknown as Dugum;
   for (let i = 0; i < 10 && n; i++) {
-    const st = StyleSheet.flatten(n.props?.style as never) as Record<string, number> | undefined;
+    const st = StyleSheet.flatten(n.props?.style as never) as Record<string, number | string> | undefined;
     if (st && st.position === "absolute") return st;
     n = n.parent as typeof n;
   }

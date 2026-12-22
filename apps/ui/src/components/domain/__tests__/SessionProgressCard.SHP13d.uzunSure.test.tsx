@@ -44,7 +44,8 @@ describe("SHP-13 d — 100 dakikanın üstündeki süre kesilmez", () => {
 
   it("KRİTİK: ortadaki yüzde bloğu süre bloklarından dar (esneklik payı < 1)", () => {
     const u = render(<SessionProgressCard {...temel} remainingSec={600} elapsedSec={600} />);
-    let n: { parent?: unknown; props?: { style?: unknown } } | undefined = u.getByText("%8") as never;
+    type Dugum = { parent?: unknown; props?: { style?: unknown } };
+    let n: Dugum | undefined = u.getByText("%8") as unknown as Dugum;
     let esnek: number | undefined;
     for (let i = 0; i < 6 && n; i++) {
       const st = StyleSheet.flatten(n.props?.style as never) as { flex?: number } | undefined;

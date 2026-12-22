@@ -113,7 +113,7 @@ describe("UX-023 karar 10 — seans kartı ekrandayken iki ACİL DURDUR da çizi
     const yapiskan = u.getByTestId("kontrol-acil-durdur-tum");
     const kart = u.getByLabelText("Acil durdurma — tüm bobinleri anında durdur");
     // kart düğmesi yapışkan düğmenin İÇİNDE değil (ayrı düğmeler) ve yapışkan düğme kartın içinde değil
-    let n: { parent: unknown } | null = kart as never;
+    let n: { parent: unknown } | null = kart as unknown as { parent: unknown };
     let icinde = false;
     while (n) {
       if (n === (yapiskan as never)) icinde = true;
