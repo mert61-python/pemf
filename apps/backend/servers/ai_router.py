@@ -4544,6 +4544,8 @@ async def analyze_thermal(
                     yanit["xai_image_base64"] = _x["xai_image_base64"]
                     yanit["xai_method"] = _x.get("method")
                     yanit["xai_hedef"] = _x.get("hedef")
+                    # UX-022: "kontur" → arayüz ince ↔ kalın ölçeğini gösterir
+                    yanit["xai_gosterim"] = _x.get("gosterim")
                 except Exception as xe:
                     logger.warning("Termal XAI üretilemedi (analiz etkilenmedi): %s", xe, exc_info=True)
                     yanit["xai_error"] = ceviri.t("ai.sonuc.aciklamaUretilemedi")

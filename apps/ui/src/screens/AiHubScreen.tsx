@@ -261,6 +261,7 @@ interface AiResult {
   // Faz 2: gradient ısı haritası (termal/ses; explain=true istenirse)
   xai_image_base64?: string; xai_method?: string; xai_error?: string;
   xai_hedef?: "Sick" | "Healthy";  // AI1.X1: termal haritanın AÇIKLADIĞI karar (tahmin edilen sınıf)
+  xai_gosterim?: string;  // UX-022: "kontur" → harita tek renk kontur (görüntüye karışmaz); yoksa eski jet karışımı
   xai_disagreement_base64?: string;  // histopat: 3-model kararsızlık haritası
   // top-k sınıflandırma (cat_sound / histopath / reticulocytes)
   top_1_class?: string; top_1_prob?: number; top_k?: AiTopK[];
@@ -1053,7 +1054,13 @@ function MedicalDisclaimer() {
  * sınıfı `xai_hedef` ile döner (harita artık tahmin edilen sınıfın kanıtı; eskiden "Sağlıklı" sonuçta bile "Hasta"
  * kararının kanıtı gösteriliyordu). `xai_hedef` yoksa (retikülosit ya da eski sunucu) genel başlık kalır.
  */
-function isiHaritasiBasligi(r: { xai_hedef?: string }): string {
+function isiHaritasiBasligi(r: { xai_hedef?: string; xai_gosterim?: string }): string {
+  // UX-022: konturlu harita (2.4.3 sunucusu) → kısa başlık; "kırmızı = …" açıklaması kontur için YANLIŞ olurdu.
+  if (r.xai_gosterim === "kontur") {
+    if (r.xai_hedef === "Healthy") return i18n.t("ai.xai.konturBaslikSaglikli");
+    if (r.xai_hedef === "Sick") return i18n.t("ai.xai.konturBaslikHasta");
+    return i18n.t("ai.xai.konturBaslik");
+  }
   if (r.xai_hedef === "Healthy") {
     return i18n.t("ai.xai.isiHaritasiSaglikli");
   }
@@ -1070,7 +1077,7 @@ function isiHaritasiBasligi(r: { xai_hedef?: string }): string {
  */
 const tespitYokHaritaNotu = (): string => i18n.t("ai.xai.tespitYokNotu");
 
-function XaiIsiHaritasi({ base64, etiket, not, testID }: { base64: string; etiket: string; not?: string; testID?: string }) {
+function XaiIsiHaritasi({ base64, etiket, not, olcek, testID }: { base64: string; etiket: string; not?: string; olcek?: string; testID?: string }) {
   // [S1 adım 7 / aihub-10] Sahne yüksekliği CANLI: pencere küçülünce/cihaz yan yatınca daralır.
   const sahneH = useStageHeight();
   return (
@@ -1083,6 +1090,7 @@ function XaiIsiHaritasi({ base64, etiket, not, testID }: { base64: string; etike
         style={[styles.xaiStage, { height: sahneH }]}
         resizeMode="contain"
       />
+      {olcek ? <Text testID="xai-olcek" style={styles.ctHint}>{olcek}</Text> : null}
       {not ? <Text style={styles.ctHint}>{not}</Text> : null}
     </>
   );
@@ -2151,6 +2159,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
           {/* Sunum-katmanı XAI (Faz 2): CAM ısı haritası — istenip üretildiyse. AI1.X1: termalde başlık AÇIKLANAN kararı söyler. */}
           {result.xai_image_base64 && (
             <XaiIsiHaritasi base64={result.xai_image_base64} etiket={isiHaritasiBasligi(result)}
+              olcek={result.xai_gosterim === "kontur" ? t("ai.xai.konturOlcegi") : undefined}
               not={result.counts && Object.values(result.counts).every((v) => !Number(v)) ? tespitYokHaritaNotu() : undefined} />
           )}
           {result.xai_error && <Text style={styles.xaiSatiri}>🔍 {result.xai_error}</Text>}

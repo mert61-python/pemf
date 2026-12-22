@@ -246,14 +246,16 @@ def xai_termal_isi_haritasi(image_path: str, pt_path: str | None = None,
     sinifin kanitini gosterir (`termal_cam_haritasi`). TEK-KAYNAK: router in-process + ai_service ayni fonksiyonu
     cagirir ve gosterdigi tahmini `hedef_sinif` ile gecirir (kapi-paritesi dersi).
 
-    Doner: {"xai_image_base64": <jpg b64 overlay>, "method": ..., "hedef": "Sick" | "Healthy"}
+    UX-022: harita termal goruntuye KARISTIRILMAZ (jet kirmizisi ile termal "sicak" kirmizi-sarisi ayirt edilemiyordu) —
+    tek renk KONTUR (`kontur_to_array`); `alpha` imza uyumu icin kalir (kontur kipinde kullanilmaz).
+    Doner: {"xai_image_base64": <jpg b64 overlay>, "method": ..., "hedef": "Sick" | "Healthy" | None, "gosterim": "kontur"}
     """
     import cv2
 
-    from ai_hub.xai_utils.overlay import blend_to_array
+    from ai_hub.xai_utils.overlay import kontur_to_array
 
     img_rgb, heatmap, hedef = termal_cam_haritasi(image_path, hedef_sinif=hedef_sinif, pt_path=pt_path, method=method)
-    overlay = blend_to_array(img_rgb, heatmap, alpha=alpha)
+    overlay = kontur_to_array(img_rgb, heatmap)
     ok, buf = cv2.imencode(".jpg", cv2.cvtColor(overlay, cv2.COLOR_RGB2BGR),
                             [cv2.IMWRITE_JPEG_QUALITY, 85])
     if not ok:
@@ -261,7 +263,8 @@ def xai_termal_isi_haritasi(image_path: str, pt_path: str | None = None,
     import base64 as _b64
 
     iddia = hedef if method in TERMAL_SINIF_AYIRAN_YONTEMLER else None
-    return {"xai_image_base64": _b64.b64encode(buf.tobytes()).decode("ascii"), "method": method, "hedef": iddia}
+    return {"xai_image_base64": _b64.b64encode(buf.tobytes()).decode("ascii"), "method": method, "hedef": iddia,
+            "gosterim": "kontur"}
 
 
 def main():

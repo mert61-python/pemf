@@ -827,6 +827,7 @@ def infer_thermal(file: UploadFile = File(...), explain: str = Form(None), xai_m
                 yanit["xai_image_base64"] = _x["xai_image_base64"]
                 yanit["xai_method"] = _x.get("method")
                 yanit["xai_hedef"] = _x.get("hedef")
+                yanit["xai_gosterim"] = _x.get("gosterim")  # UX-022 paritesi (router ile aynı)
             except Exception as xe:
                 import logging as _lg
 

@@ -1604,6 +1604,10 @@
     "isiHaritasiUret": " 🔍 Isı haritası üret (modelin baktığı bölgeler — analiz biraz uzar)",
     "isiHaritasiUretEtiketi": "Isı haritası üret (Grad-CAM)",
     "kararSurukleyenler": "🔍 Kararı sürükleyenler: {{metin}}",
+    "konturBaslik": "Modelin dikkat ettiği bölge",
+    "konturBaslikHasta": "Modelin dikkat ettiği bölge — “riskli” kararı",
+    "konturBaslikSaglikli": "Modelin dikkat ettiği bölge — “sağlıklı” kararı",
+    "konturOlcegi": "Camgöbeği çizgi: ince = az etkili ↔ kalın = çok etkili. Öteki renkler görüntünün kendi sıcaklık renkleridir.",
     "tespitYokNotu": "Tespit yok — harita, güven eşiğinin altında kalan en güçlü 5 aday bölgeyi gösterir (tespit ya da tanı kanıtı değildir). Görüntünün doğru tür ve odakta olduğunu kontrol edip yeniden deneyin."
   }
 }

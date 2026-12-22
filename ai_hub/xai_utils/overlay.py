@@ -33,6 +33,34 @@ def blend_to_array(image: np.ndarray, heatmap: np.ndarray,
                    + hm_rgb.astype(np.float32) * alpha, 0, 255).astype(np.uint8)
 
 
+#: UX-022: termal görüntünün kendi paleti (siyah / mor / kırmızı / sarı / beyaz) ile KARIŞMAYAN tek renk — camgöbeği (RGB).
+KONTUR_RENGI = (0, 255, 255)
+#: (eşik, kalınlık px @ 224): dış = az etkili (ince) → iç = çok etkili (kalın); arayüz ölçeği "ince ↔ kalın".
+KONTUR_SEVIYELERI = ((0.4, 1), (0.6, 2), (0.8, 4))
+
+
+def kontur_to_array(image: np.ndarray, heatmap: np.ndarray,
+                    renk: tuple = KONTUR_RENGI,
+                    seviyeler: tuple = KONTUR_SEVIYELERI) -> np.ndarray:
+    """UX-022: haritayı görüntüye KARIŞTIRMADAN tek renk eş-değer çizgileri (kontur) olarak çizer — BELLEK-İÇİ.
+
+    Kontur dışındaki her piksel görüntünün AYNISIDIR (termalde "sıcak" kırmızı-sarı ile "modelin baktığı yer" karışmaz).
+    Kalınlık görüntü boyuna göre ölçeklenir (224 px tabanı).
+    """
+    import cv2
+    H, W = image.shape[:2]
+    if heatmap.shape[:2] != (H, W):
+        heatmap = cv2.resize(heatmap.astype(np.float32), (W, H),
+                              interpolation=cv2.INTER_LINEAR)
+    out = np.ascontiguousarray(image.copy())
+    olcek = max(1.0, min(H, W) / 224.0)
+    for esik, kalinlik in seviyeler:
+        maske = (heatmap >= esik).astype(np.uint8)
+        konturlar, _ = cv2.findContours(maske, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        cv2.drawContours(out, konturlar, -1, tuple(int(c) for c in renk), max(1, int(round(kalinlik * olcek))))
+    return out
+
+
 def blend_and_save(image: np.ndarray, heatmap: np.ndarray,
                     out_path: str | Path,
                     alpha: float = 0.4,

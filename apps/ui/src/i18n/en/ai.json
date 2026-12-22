@@ -1604,6 +1604,10 @@
     "isiHaritasiUret": " 🔍 Generate heat map (the regions the model looked at — the analysis takes a bit longer)",
     "isiHaritasiUretEtiketi": "Generate heat map (Grad-CAM)",
     "kararSurukleyenler": "🔍 Decision drivers: {{metin}}",
+    "konturBaslik": "Where the model focused",
+    "konturBaslikHasta": "Where the model focused — “at risk” decision",
+    "konturBaslikSaglikli": "Where the model focused — “healthy” decision",
+    "konturOlcegi": "Cyan line: thin = little influence ↔ thick = strong influence. The other colours are the image's own temperature colours.",
     "tespitYokNotu": "No detection — the map shows the 5 strongest candidate regions that fall below the confidence threshold (it is not evidence of a detection or a diagnosis). Check that the image is of the right type and in focus, then try again."
   }
 }
