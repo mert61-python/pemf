@@ -529,8 +529,8 @@
     }
   },
   "hastalik": {
-    "baslik": "Kedi Hastalık Tahmini (XGBoost)",
-    "enAz2Semptom": "Lütfen en az 2 semptom seçin.",
+    "baslik": "Belirtilerden ön değerlendirme",
+    "enAz2Semptom": "Lütfen en az 2 belirti seçin.",
     "form": {
       "ates": "Ateş",
       "atesEtiketi": "Ateş (°C)",
@@ -540,9 +540,9 @@
       "sureEtiketi": "Süre (gün)"
     },
     "gecersizAralik": "{{label}} geçersiz ({{lo}}–{{hi}} aralığında olmalı).",
-    "ipucu": "En az 2 semptom seçmeniz yeterli. Nabız, ateş ve kilo girmek zorunlu değildir — ama girerseniz tahmin belirginleşir (ör. ateş/nabız yüksekse model daha spesifik hastalığa yönelir).",
+    "ipucu": "En az 2 belirti seçmeniz yeterli. Nabız, ateş ve kilo zorunlu değildir — bilmiyorsanız boş bırakın; girerseniz değerlendirme belirginleşir.",
     "ozellik": {
-      "atesSemptom": "Ateş (semptom)",
+      "atesSemptom": "Ateş (belirti)",
       "burunAkintisi": "Burun akıntısı",
       "deriLezyonu": "Deri lezyonu",
       "gozAkintisi": "Göz akıntısı",
@@ -574,10 +574,10 @@
       "birdenCok": "Semptomlar birden çok olası duruma işaret ediyor; en yükseği \"{{disease}}\" (%{{pct}}). Güven düşük olduğundan hekim muayenesiyle netleştirmek gerekir.",
       "enOlasi": "En olası: {{disease}}  ·  %{{pct}}",
       "eslesmeYok": "Belirgin bir eşleşme bulunamadı",
-      "eslesmeYokMetin": "Seçtiğiniz semptomlarla yüksek olasılıklı bir hastalık eşleşmedi. Farklı ya da daha fazla semptom ekleyerek tekrar deneyebilir; belirtiler sürüyorsa veteriner hekime danışabilirsiniz.",
+      "eslesmeYokMetin": "Seçtiğiniz belirtilerle yüksek olasılıklı bir hastalık eşleşmedi. Farklı ya da daha fazla belirti ekleyerek tekrar deneyebilir; belirtiler sürüyorsa veteriner hekime danışabilirsiniz.",
       "siralamaNotu": "Aşağıda tüm olasılıklar güvene göre sıralı.",
       "tumOlasiliklar": "Tüm olasılıklar (güvene göre)",
-      "uyumlu": "Girilen semptomlar en çok \"{{disease}}\" tablosuyla uyumlu (%{{pct}}). Bu bir ön-değerlendirmedir, kesin teşhis değildir — belirtiler sürüyorsa veteriner hekim muayenesi önerilir.",
+      "uyumlu": "Girilen belirtiler en çok \"{{disease}}\" tablosuyla uyumlu (%{{pct}}). Bu bir ön-değerlendirmedir, kesin teşhis değildir — belirtiler sürüyorsa veteriner hekim muayenesi önerilir.",
       "yuzdeNotu": "Yüzde = modelin o hastalığa güveni; hastalığın şiddeti DEĞİL."
     },
     "teshisiBaslat": "Teşhisi Başlat",

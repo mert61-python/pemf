@@ -1,0 +1,81 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * UX-055 (istem 136B G5-AI) + SHP-14 k (hastalık kolu): belirti kartı "Kedi Hastalık Tahmini (XGBoost)", "semptom", "model daha
+ * spesifik hastalığa yönelir" diyordu. SONRA: başlık "Belirtilerden ön değerlendirme" (teknik model adı YOK), "semptom" → "belirti",
+ * ipucu "nabız / ateş bilmiyorsanız boş bırakın". Aynı kart ev sahibi ekranında da (DiseaseModule) kullanılır.
+ */
+let mockMode: "veterinarian" | "researcher" = "veterinarian";
+let mockResearch = true;
+jest.mock("@/services/apiClient", () => ({
+  apiGet: jest.fn(async () => null),
+  apiPost: jest.fn(async () => null),
+  authHeaders: jest.fn(() => ({})),
+  platformAlert: jest.fn(),
+  platformConfirm: jest.fn(async () => true),
+  AI_TIMEOUT_MS: 120000,
+}));
+jest.mock("@/services/config", () => ({
+  serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api" },
+}));
+jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
+jest.mock("@/context/UserModeContext", () => ({
+  useUserMode: () => ({ userMode: mockMode, hasAiHub: true }),
+}));
+jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }) }));
+jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: mockResearch }) }));
+jest.mock("@/context/AppNavContext", () => ({
+  useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: 1, name: "Test Hasta" } }),
+}));
+jest.mock("@/context/LiveDataContext", () => ({
+  useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }),
+}));
+jest.mock("@/components/domain/PatientGate", () => {
+  const React = require("react");
+  return { PatientGate: ({ children }: any) => React.createElement(React.Fragment, null, children) };
+});
+jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: true }, jest.fn()] }));
+jest.mock("expo-audio", () => ({
+  useAudioRecorder: () => ({ record: jest.fn(), stop: jest.fn(), uri: null }),
+  RecordingPresets: { HIGH_QUALITY: {} },
+  setAudioModeAsync: jest.fn(),
+  requestRecordingPermissionsAsync: jest.fn(async () => ({ granted: true })),
+}));
+
+import React from "react";
+import { TextInput } from "react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
+import i18n from "i18next";
+
+import { AiHubScreen } from "@/screens/AiHubScreen";
+
+afterEach(async () => {
+  mockMode = "veterinarian";
+  await act(async () => { await i18n.changeLanguage("tr"); });
+});
+
+function hastalikAc() {
+  const u = render(<AiHubScreen />);
+  fireEvent.press(u.getAllByLabelText("Hastalık")[0]);
+  return u;
+}
+
+describe("UX-055 — belirti kartı metinleri", () => {
+  it("başlık 'Belirtilerden ön değerlendirme'; XGBoost / semptom / 'spesifik hastalığa yönelir' YOK; ipucu boş bırakmayı söyler", () => {
+    const u = hastalikAc();
+    expect(u.queryByText("Belirtilerden ön değerlendirme")).not.toBeNull();
+    expect(u.queryAllByText(/Kedi Hastalık Tahmini|\(XGBoost\)$/)).toHaveLength(0); // modül kartı açıklaması SHP-14 k'da
+    expect(u.queryAllByText(/semptom/i)).toHaveLength(0);
+    expect(u.queryAllByText(/spesifik hastalığa yönelir/)).toHaveLength(0);
+    expect(u.queryByText("En az 2 belirti seçmeniz yeterli. Nabız, ateş ve kilo zorunlu değildir — bilmiyorsanız boş bırakın; girerseniz değerlendirme belirginleşir.")).not.toBeNull();
+  });
+
+  it("İngilizce: 'Pre-assessment from symptoms', 'leave it blank'", async () => {
+    await act(async () => { await i18n.changeLanguage("en"); });
+    const u = render(<AiHubScreen />);
+    fireEvent.press(u.getAllByLabelText("Disease")[0]);
+    expect(u.queryByText("Pre-assessment from symptoms")).not.toBeNull();
+    expect(u.queryAllByText(/Cat Disease Prediction/)).toHaveLength(0);
+    expect(u.queryAllByText(/leave it blank/).length).toBe(1);
+  });
+});

@@ -238,14 +238,14 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
   it("Türkçe: form / ipucu / semptom listesi / düğme göç öncesiyle aynı", () => {
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Hastalık"));
-    expect(u.getByText("Kedi Hastalık Tahmini (XGBoost)")).toBeTruthy();
+    expect(u.getByText("Belirtilerden ön değerlendirme")).toBeTruthy(); // UX-055
     for (const p of ["Yaş", "Kilo", "Nabız", "Ateş", "Süre"]) expect(u.getByPlaceholderText(p)).toBeTruthy();
     expect(u.getByLabelText("Kilo (kg)")).toBeTruthy();
     expect(u.getByLabelText("Nabız (atım/dk)")).toBeTruthy();
     expect(u.getByLabelText("Ateş (°C)")).toBeTruthy();
     expect(u.getByLabelText("Süre (gün)")).toBeTruthy();
     expect(
-      u.getByText("En az 2 semptom seçmeniz yeterli. Nabız, ateş ve kilo girmek zorunlu değildir — ama girerseniz tahmin belirginleşir (ör. ateş/nabız yüksekse model daha spesifik hastalığa yönelir)."),
+      u.getByText("En az 2 belirti seçmeniz yeterli. Nabız, ateş ve kilo zorunlu değildir — bilmiyorsanız boş bırakın; girerseniz değerlendirme belirginleşir."),
     ).toBeTruthy();
     for (const s of SEMPTOM_TR) expect(u.getByText(s)).toBeTruthy();
     expect(u.getByText("Teşhisi Başlat")).toBeTruthy();
@@ -255,7 +255,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     await enYap();
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Disease"));
-    expect(u.getByText("Cat Disease Prediction (XGBoost)")).toBeTruthy();
+    expect(u.getByText("Pre-assessment from symptoms")).toBeTruthy();
     for (const p of ["Age", "Weight", "Heart rate", "Temperature", "Duration"]) expect(u.getByPlaceholderText(p)).toBeTruthy();
     expect(u.getByLabelText("Weight (kg)")).toBeTruthy();
     expect(u.getByLabelText("Heart rate (beats/min)")).toBeTruthy();
@@ -276,7 +276,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     const tr = render(<AiHubScreen />);
     fireEvent.press(tr.getByLabelText("Hastalık"));
     await bas(tr, "Teşhisi Başlat");
-    expect(mockShowToast).toHaveBeenLastCalledWith("Lütfen en az 2 semptom seçin.", "error");
+    expect(mockShowToast).toHaveBeenLastCalledWith("Lütfen en az 2 belirti seçin.", "error");
     fireEvent.press(tr.getByText("Kusma"));
     fireEvent.press(tr.getByText("Öksürük"));
     fireEvent.changeText(tr.getByPlaceholderText("Yaş"), "99");
@@ -288,7 +288,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     const en = render(<AiHubScreen />);
     fireEvent.press(en.getByLabelText("Disease"));
     await bas(en, "Start Diagnosis");
-    expect(mockShowToast).toHaveBeenLastCalledWith("Please select at least 2 symptoms.", "error");
+    expect(mockShowToast).toHaveBeenLastCalledWith("Please select at least 2 signs.", "error");
     fireEvent.press(en.getByText("Vomiting"));
     fireEvent.press(en.getByText("Coughing"));
     fireEvent.changeText(en.getByPlaceholderText("Age"), "99");

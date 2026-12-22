@@ -2905,6 +2905,48 @@
       "ai.hub.eklenti"
      ],
      "gerekce": "UX-049 (istem 136B G5-AI): belirsiz 'Eklenti' rozeti '🔒 Kilitli' oldu (kurulu değil / kilitli olduğunu söyler) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Ateş (semptom)",
+     "sonra": [
+      "ai.hastalik.ozellik.atesSemptom"
+     ],
+     "gerekce": "UX-055 + SHP-14 k (istem 136B G5-AI): belirti kartı — teknik model adı çıktı, 'semptom' → 'belirti', 'bilmiyorsanız boş bırakın' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Lütfen en az 2 semptom seçin.",
+     "sonra": [
+      "ai.hastalik.enAz2Semptom"
+     ],
+     "gerekce": "UX-055 + SHP-14 k (istem 136B G5-AI): belirti kartı — teknik model adı çıktı, 'semptom' → 'belirti', 'bilmiyorsanız boş bırakın' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Kedi Hastalık Tahmini (XGBoost)",
+     "sonra": [
+      "ai.hastalik.baslik"
+     ],
+     "gerekce": "UX-055 + SHP-14 k (istem 136B G5-AI): belirti kartı — teknik model adı çıktı, 'semptom' → 'belirti', 'bilmiyorsanız boş bırakın' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "En az 2 semptom seçmeniz yeterli. Nabız, ateş ve kilo girmek zorunlu değildir — ama girerseniz tahmin belirginleşir (ör. ateş/nabız yüksekse model daha spesifik hastalığa yönelir).",
+     "sonra": [
+      "ai.hastalik.ipucu"
+     ],
+     "gerekce": "UX-055 + SHP-14 k (istem 136B G5-AI): belirti kartı — teknik model adı çıktı, 'semptom' → 'belirti', 'bilmiyorsanız boş bırakın' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Seçtiğiniz semptomlarla yüksek olasılıklı bir hastalık eşleşmedi. Farklı ya da daha fazla semptom ekleyerek tekrar deneyebilir; belirtiler sürüyorsa veteriner hekime danışabilirsiniz.",
+     "sonra": [
+      "ai.hastalik.sonuc.eslesmeYokMetin"
+     ],
+     "gerekce": "UX-055 + SHP-14 k (istem 136B G5-AI): belirti kartı — teknik model adı çıktı, 'semptom' → 'belirti', 'bilmiyorsanız boş bırakın' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Girilen semptomlar en çok \"{{disease}}\" tablosuyla uyumlu (%{{pct}}). Bu bir ön-değerlendirmedir, kesin teşhis değildir — belirtiler sürüyorsa veteriner hekim muayenesi önerilir.",
+     "sonra": [
+      "ai.hastalik.sonuc.uyumlu"
+     ],
+     "gerekce": "UX-055 + SHP-14 k (istem 136B G5-AI): belirti kartı — teknik model adı çıktı, 'semptom' → 'belirti', 'bilmiyorsanız boş bırakın' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""
