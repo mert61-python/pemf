@@ -343,15 +343,16 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false }: { model: "pet
   const fantomKaydet = async () => {
     /* istanbul ignore if -- ULASILAMAZ: Fantom Kaydet düğmesi bu koşulla (ve kilitliyken) pasif */
     if (mesgul || !gecerliSayi(fantom.kalinlik)) return;
-    const boyVar = gecerliSayi(fantom.boy) && gecerliSayi(fantom.en);
+    // R4b-2: boy / en AYRI AYRI gider — ikisi boş = ölçü YOK (sunucu kayıtlı ölçüyü siler); yalnız biri dolu → sunucu 422 ("boy ve en
+    // birlikte girilir"), kayıtlı ölçü SİLİNMEZ (eskiden yarım çift sessizce "ikisi de boş" sayılıyordu)
     const r = await istek<{ durum: Durum }>("/ai/pro/kalibrasyon/fantom", {
       kalinlikCm: sayi(fantom.kalinlik),
       tumorDerinligiCm: gecerliSayi(fantom.derinlik) ? sayi(fantom.derinlik) : 0,
-      boyCm: boyVar ? sayi(fantom.boy) : null,
-      enCm: boyVar ? sayi(fantom.en) : null,
+      boyCm: gecerliSayi(fantom.boy) ? sayi(fantom.boy) : null,
+      enCm: gecerliSayi(fantom.en) ? sayi(fantom.en) : null,
     });
     if (r?.durum) {
-      // R4-B.2: kutular SUNUCUDA KAYITLI değeri gösterir (boş boy / en'de sunucu eski ölçüyü korur — kutu boş kalıp "kaldırıldı" demesin)
+      // R4-B.2: kutular SUNUCUDA KAYITLI değeri gösterir (R4b-2: boş boy / en → sunucuda ölçü yok → kutular boş)
       if (r.durum.fantom) setFantom(BOS_FANTOM);
       durumUygula(r.durum);
       setMesaj(t("ai.kalibrasyon.fantom.kaydedildi"));

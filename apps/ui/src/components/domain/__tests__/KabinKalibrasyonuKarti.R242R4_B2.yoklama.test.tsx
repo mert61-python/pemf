@@ -106,21 +106,27 @@ it("KRİTİK R4-B.2: silinen boy / en 5 sn sonra Kaydet'te null gider (eski öl�
   await yaz(e, "fantom-boy", "");
   await yaz(e, "fantom-en", "");
   await yoklama();
-  // sunucu: boş boy / en → kayıtlı ölçü korunur; derinlik boş → 0 (kabin_kalibrasyonu.kalibrasyon_fantom)
-  mockPost.mockResolvedValue({ durum: { ...DURUM, fantom: { kalinlikCm: 3, tumorDerinligiCm: 0, boyCm: [9.9, 8.6] } } });
+  // sunucu: boş boy / en → ölçü YOK (R4b-2: kayıtlı ölçü silinir); derinlik boş → 0 (kabin_kalibrasyonu.kalibrasyon_fantom)
+  mockPost.mockResolvedValue({ durum: { ...DURUM, fantom: { kalinlikCm: 3, tumorDerinligiCm: 0, boyCm: null } } });
   await bas(e, "fantom-kaydet");
   expect(mockPost.mock.calls.find((c) => c[0] === "/ai/pro/kalibrasyon/fantom")?.[1]).toEqual({ kalinlikCm: 3, tumorDerinligiCm: 0, boyCm: null, enCm: null });
-  expect(kutular(e)).toEqual(["3", "0", "9.9", "8.6", "38.8"]);
+  expect(kutular(e)).toEqual(["3", "0", "", "", "38.8"]);
 });
 
-it("KRİTİK R4-B.2: boy silinip yalnız en değiştirilince sunucu ikisini de eski ölçüde tutar → Kaydet sonrası DOLU en kutusu da kayıtlı değere döner", async () => {
+it("KRİTİK R4b-2: boy silinip yalnız en yazılınca YARIM çift olduğu gibi gider → sunucu 422 ('boy ve en birlikte'), kayıtlı ölçü SİLİNMEZ, kutular kalır", async () => {
   const e = await numuneAcik();
   await yaz(e, "fantom-boy", "");
   await yaz(e, "fantom-en", "7");
-  mockPost.mockResolvedValue({ durum: DURUM });
+  const ileti = "SUNUCU: Fantom değerleri geçersiz — … boy ve en birlikte girilir.";
+  mockPost.mockImplementation(async (_y: string, _g: unknown, _z: unknown, op: { onHttpError?: (...a: unknown[]) => void }) => {
+    op.onHttpError?.(422, ileti, { detail: ileti });
+    return null;
+  });
   await bas(e, "fantom-kaydet");
-  expect(mockPost.mock.calls.find((c) => c[0] === "/ai/pro/kalibrasyon/fantom")?.[1]).toMatchObject({ boyCm: null, enCm: null });
-  expect(kutular(e)).toEqual(["3", "1.5", "9.9", "8.6", "38.8"]); // "7" kalsaydı kaydedildi sanılırdı
+  // eskiden iki alan da null gidiyordu → R4b-2 sunucusunda kayıtlı ölçü sessizce silinirdi
+  expect(mockPost.mock.calls.find((c) => c[0] === "/ai/pro/kalibrasyon/fantom")?.[1]).toMatchObject({ boyCm: null, enCm: 7 });
+  expect(kutular(e)).toEqual(["3", "1.5", "", "7", "38.8"]);
+  expect(e.getByText(ileti)).toBeTruthy();
 });
 
 it("R4-B.2: Uygula (numune tabanı) sonrası kutu sunucudaki değerden; o sırada yazılmış fantom değeri EZİLMEZ", async () => {

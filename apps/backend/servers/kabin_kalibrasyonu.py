@@ -919,13 +919,11 @@ def kalibrasyon_fantom(g: FantomGirdisi):
     kal, hata = sd.yukle(_veri_koku())
     if kal is None:
         raise HTTPException(status_code=409, detail=_kalibrasyon_yok_metni(hata))
-    ayar = {
-        "kalinlik_mm": round(g.kalinlikCm * 10.0, 2),
-        "tumor_derinligi_mm": round(g.tumorDerinligiCm * 10.0, 2),
-        "boy_mm": [round(max(boy) * 10.0, 2), round(min(boy) * 10.0, 2)]
-        if g.boyCm is not None
-        else list((kal.get("fantom") or {}).get("boy_mm") or sd.VARSAYILAN_FANTOM_BOY_MM),
-    }
+    ayar = {"kalinlik_mm": round(g.kalinlikCm * 10.0, 2), "tumor_derinligi_mm": round(g.tumorDerinligiCm * 10.0, 2)}
+    # R4b-2: boy / en İSTEĞE BAĞLI — boş kaydedilince ölçü YOK (eski ya da varsayılan ölçü YAZILMAZ; kart boş gösterir); hat boş kabin
+    # denetiminde varsayılan boyu kullanır (`phantom_cv_v3` `VARSAYILAN_FANTOM_BOY_MM`). Eskiden kayıtlı ölçü korunuyor, silinemiyordu.
+    if g.boyCm is not None:
+        ayar["boy_mm"] = [round(max(boy) * 10.0, 2), round(min(boy) * 10.0, 2)]
     try:
         sd.fantom_ayari_yaz(_veri_koku(), ayar)
     except OSError as e:
