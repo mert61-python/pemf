@@ -1448,7 +1448,7 @@ class HeadlessCore:
         if bekci.olay_yayinlanacak_mi():
             self._publish_event(
                 "hardware.stm.watchdog_timeout",
-                {"message": "canlilik paketi gecikti", "kaynak": "uygulama_canlilik", "bosluk_ms": bosluk_ms},
+                {"kaynak": "uygulama_canlilik", "bosluk_ms": bosluk_ms},
                 priority=EventPriority.CRITICAL,
             )
             self._tum_bobinleri_sifirla_yayinla()

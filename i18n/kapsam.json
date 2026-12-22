@@ -6499,6 +6499,20 @@
      "turler": [
       "sozluk?"
      ]
+    },
+    {
+     "metin": "[DY-1] STOP yazilamadi: %s",
+     "gerekce": "günlük / döngü hata etiketi — geliştirici içindir, Türkçe kalır",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "[DY-1] kart canlilik paketi %d ms gecikti (esik %d ms) -> bobini yeniden acacak paket YAZILMADI; STOP + mandal",
+     "gerekce": "günlük / döngü hata etiketi — geliştirici içindir, Türkçe kalır",
+     "turler": [
+      "cagri"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -10156,6 +10170,27 @@
      "gerekce": "GitHub sürüm varlığının dosya adı (indirme URL'si parçası) — metin değil",
      "turler": [
       "dizi"
+     ]
+    },
+    {
+     "metin": "DNS çözülemedi",
+     "gerekce": "SHP-16 tünel yoklaması düşme nedeni — yalnız günlüğe yazılır (operatöre gitmez), Türkçe kalır",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
+     "metin": "zaman aşımı",
+     "gerekce": "SHP-16 tünel yoklaması düşme nedeni — yalnız günlüğe yazılır (operatöre gitmez), Türkçe kalır",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
+     "metin": "bağlantı reddedildi",
+     "gerekce": "SHP-16 tünel yoklaması düşme nedeni — yalnız günlüğe yazılır (operatöre gitmez), Türkçe kalır",
+     "turler": [
+      "donus"
      ]
     }
    ],
@@ -15219,6 +15254,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "KT1b (istem 89 · Y402) yeni dosya; KT1c'de deftere eklendi (commit'e dek git ls-files'ta görünmüyordu)"
+  },
+  "apps/backend/utils/canlilik_bekcisi.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "apps/ui/src/utils/bobinAyarAraligi.ts": {
    "yuzey": "arayuz",
