@@ -126,8 +126,8 @@ if ($BekciKipi -and -not (Test-PemfBackendCalisiyor)) {
 # kelimelik liste = kelime başına 10 bit) + 2 rakam, tireyle: ör. "kedi-limon-bulut-elma-defne-47". Birincil yol karekod (parola yazılmaz,
 # cihaz ekranı "Telefonu bu Wi-Fi'ye bağla"); okunur biçim elle yazmak içindir. UZUNLUK WPA2 ÇEVRİMDIŞI KIRMA HESABIYLA: yakalanan el
 # sıkışması / PMKID ile her deneme PBKDF2-SHA1 4096 tur; tek üst düzey GPU ≈ 2,5 milyon deneme / sn (2^21,3). 1024^5 × 100 = 2^56,6
-# olasılık → ortalama ~450 GPU-yılı. YETMEYENLER (bu ağda düz HTTP LAN trafiği var): 8 haneli rakam 2^26,6 (~40 sn) · 3 kelime + 2 rakam
-# 2^36,6 (~10 sa) · 4 kelime + 2 rakam 2^46,6 (~1,3 GPU-yılı; 100 GPU ile ~5 gün). Seçim YANSIZ: kelime = 2 bayt % 1024 (65536 tam
+# olasılık → tam tarama ~1430, ortalama ~710 GPU-yılı. YETMEYENLER (tam tarama; bu ağda düz HTTP LAN trafiği var): 8 haneli rakam 2^26,6
+# (~40 sn) · 3 kelime + 2 rakam 2^36,6 (~12 sa) · 4 kelime + 2 rakam 2^46,6 (~1,4 GPU-yılı; 100 GPU ile ~5 gün). Seçim YANSIZ: kelime = 2 bayt % 1024 (65536 tam
 # bölünür), rakam = bayt < 200 reddederek örnekleme. Kapı: tests/test_SHP4_hotspot_okunur_parola_ve_karekod.py
 function New-PemfHotspotParolasi {
     $kelimeler = @(@'
