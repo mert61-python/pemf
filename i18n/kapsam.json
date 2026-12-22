@@ -2052,6 +2052,20 @@
      "sonra": [
       "kontrol.ekran.bobinSecimEtiketi"
      ]
+    },
+    {
+     "once": "Otomatik Mod — Hedefe Göre Protokol",
+     "sonra": [
+      "kontrol.ekran.otomatikBaslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-014 (Y562 karar 9, LISTE-243-TAMAM): Otomatik sekmesi 'Hazır ayar (literatür)', kaynak satırı ne olduğunu söyler; bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
+     "once": "📖 Literatür protokolü uygulandı.",
+     "sonra": [
+      "kontrol.ekran.literaturUygulandi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-014 (Y562 karar 9, LISTE-243-TAMAM): Otomatik sekmesi 'Hazır ayar (literatür)', kaynak satırı ne olduğunu söyler; bilinçli içerik değişikliği, gerileme değil"
     }
    ],
    "not": ""

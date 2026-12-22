@@ -175,7 +175,7 @@ describe("Parametreleri Uygula (seans dışında çalışan donanım)", () => {
 describe("başlatma kolları", () => {
   it("otomatik seans: hasta seçilmeden BAŞLAMAZ; seçiliyken hedef + parametrelerle başlar; başarısızsa seans hatası gösterilir", async () => {
     let u = await ekran({ calisan: false });
-    await bas(u, T("kontrol.sekme.otomatik"));
+    await bas(u, T("kontrol.sekme.hazirAyar"));
     await bas(u, T("kontrol.ekran.otomatikBaslat"));
     expect(basliklar()).toEqual([T("kontrol.ekran.hastaSecilmedi")]);
     expect(mockStart).not.toHaveBeenCalled();
@@ -185,7 +185,7 @@ describe("başlatma kolları", () => {
     mockSonHata = "Bobin 3 yanıt vermedi";
     mockStart.mockImplementation(async () => false);
     u = await ekran({ calisan: false, espBagli: false }, { id: "p-1", name: "Boncuk" });
-    await bas(u, T("kontrol.sekme.otomatik"));
+    await bas(u, T("kontrol.sekme.hazirAyar"));
     await yaz(u, T("kontrol.ekran.yogunlukKayit"), "2,5");
     await bas(u, T("kontrol.ekran.otomatikBaslat"));
     expect(mockStart).toHaveBeenCalledWith(expect.objectContaining({

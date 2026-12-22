@@ -69,12 +69,17 @@ type BobinOkumasi = BobinParametresi & { durationMinutes: number };
  * KAPALI-DÖNGÜ sistemdir — `auto_preset` ile hiçbir ortak yolu yoktur.
  */
 const TABS: { key: TabKey; label: string; icon: string }[] = [
-  { key: "automatic", get label() { return i18n.t("kontrol.sekme.otomatik"); }, icon: "🤖" },
+  // UX-014 (Y562 karar 9): sekme adı "Hazır ayar (literatür)"; seans MODU değeri / gösterimi "Otomatik" AYNEN (kayıt + geçmiş).
+  { key: "automatic", get label() { return i18n.t("kontrol.sekme.hazirAyar"); }, icon: "🤖" },
   { key: "manual",    get label() { return i18n.t("kontrol.sekme.manuel"); },   icon: "🎛" },
   { key: "aipro",     get label() { return i18n.t("kontrol.sekme.aiPro"); },   icon: "🎯" },
 ];
 
 // ─── Target conditions ─────────────────────────────────────────────────────
+/** UX-014: sunucunun (`hybrid_recommender.CLINICAL_PROTOCOLS.evidence`) bildirdiği kanıt düzeyleri — başka değer YAZILMAZ (uydurulmaz). */
+type KanitDuzeyi = "high" | "medium" | "low";
+const KANIT_DUZEYLERI: ReadonlySet<unknown> = new Set<KanitDuzeyi>(["high", "medium", "low"]);
+
 const AUTO_TARGETS = [
   "Doku İyileşmesi", "Eklem Ağrısı", "Kas Spazmı",
   "Kırık İyileşmesi", "Enflamasyon Azaltma", "Sinir Rejenerasyonu",
@@ -145,6 +150,7 @@ export function ControlScreen() {
   const [autoLoading, setAutoLoading] = useState(false);
   // auto_preset yanıtındaki "source": "literature_exact" | "default_wellness" (denetim #01 rozeti).
   const [autoKaynak, setAutoKaynak] = useState<string | null>(null);
+  const [autoKanit, setAutoKanit] = useState<KanitDuzeyi | null>(null);
 
   // ── Manuel Mod state ───────────────────────────────────────────────────
   // Y469 (istem 110 R1 · tezgâh 09-12, sahip: "silinmemeli"): toplu satır, bobin seçimi ve kart değerleri Kontrol belleğinden (AP-B1:
@@ -224,6 +230,8 @@ export function ControlScreen() {
         // Denetim 2026-08-28 #01: literatürde karşılığı olmayan hedef SESSİZCE genel wellness
         // dozuna düşüyordu — ekranda hiçbir fark yoktu, vet hedefe özel doz aldığını sanıyordu.
         setAutoKaynak(typeof p.source === "string" ? p.source : null);
+        // UX-014: kanıt düzeyi YALNIZ sunucu verirse (bilinen değer) — uydurulmaz.
+        setAutoKanit(KANIT_DUZEYLERI.has(p.evidence) ? p.evidence : null);
       }
     } catch {
       /* öneri alınamadı — kullanıcı elle ayarlar */
@@ -878,6 +886,18 @@ export function ControlScreen() {
           )}
           {!autoLoading && autoKaynak === "literature_exact" && (
             <Text style={styles.kaynakBilgi}>{t("kontrol.ekran.literaturUygulandi")}</Text>
+          )}
+          {/* UX-014: kısmi eşleşme de söylenir (eskiden hiçbir satır yoktu); kanıt düzeyi yalnız sunucu verirse. */}
+          {!autoLoading && autoKaynak === "literature_partial" && (
+            <Text style={styles.kaynakBilgi}>{t("kontrol.ekran.literaturKismi")}</Text>
+          )}
+          {!autoLoading && autoKanit !== null && (
+            <Text style={styles.kaynakBilgi}>
+              {t("kontrol.ekran.kanitDuzeyi", {
+                duzey: autoKanit === "high" ? t("kontrol.ekran.kanit.high")
+                  : autoKanit === "medium" ? t("kontrol.ekran.kanit.medium") : t("kontrol.ekran.kanit.low"),
+              })}
+            </Text>
           )}
 
           <CoilSelector coils={coils} selected={selectedCoils} onToggle={toggleCoil} stmConnected={isStmConnected} gorunur={gorunurBobinler} />

@@ -11,7 +11,7 @@
       "ad": "Pamuk"
     },
     "operator_eposta": "vet@klinik.test",
-    "sekme": "kontrol.sekme.otomatik",
+    "sekme": "kontrol.sekme.hazirAyar",
     "hedef": "Kırık İyileşmesi",
     "dugme": "kontrol.ekran.otomatikBaslat"
   },

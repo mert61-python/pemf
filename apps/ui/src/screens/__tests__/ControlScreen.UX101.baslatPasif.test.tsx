@@ -114,7 +114,7 @@ describe("UX-101 — bağlantı yokken Başlat pasif", () => {
     mockBagli = false;
     mockHasta = { id: "h1", name: "Boncuk" };
     const u = await ekran();
-    await act(async () => { fireEvent.press(u.getByText("Otomatik")); });
+    await act(async () => { fireEvent.press(u.getByText("Hazır ayar (literatür)")); });
     expect(pasif(u.getByTestId("kontrol-otomatik-baslat"))).toBe(true);
     u.unmount();
   });

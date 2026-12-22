@@ -115,7 +115,7 @@ const ilkHedef = () => T("kontrol.hedef.dokuIyilesmesi");
 it("öneri alan getirmezse / hiç gelmezse operatörün değerleri korunur; süre negatifse 20 dk", async () => {
   mockApiPost.mockImplementation(async (yol: string) => (yol === "/hardware/auto_preset" ? { parameters: {} } : null));
   const u = await ekran({ calisan: false, espBagli: false }, HASTA);
-  await bas(u, T("kontrol.sekme.otomatik"));
+  await bas(u, T("kontrol.sekme.hazirAyar"));
   await yaz(u, T("kontrol.panel.frekansHz"), "33");
   await yaz(u, T("kontrol.ekran.yogunlukKayit"), "1");
   await act(async () => { fireEvent.press(u.getAllByText(ilkHedef())[0]); });
@@ -134,7 +134,7 @@ it("servis nedensiz başarısız: otomatik → 'seans başlatılamadı', manuel 
   mockStart.mockImplementation(async () => false);
   mockApiPost.mockImplementation(async () => null);
   let u = await ekran({ calisan: false, espBagli: false }, HASTA);
-  await bas(u, T("kontrol.sekme.otomatik"));
+  await bas(u, T("kontrol.sekme.hazirAyar"));
   await yaz(u, T("kontrol.ekran.yogunlukKayit"), "1");
   await bas(u, T("kontrol.ekran.otomatikBaslat"));
   expect(mockAlert).toHaveBeenLastCalledWith(T("ayarlar.sistemDurumu.hata"), T("kontrol.ekran.seansBaslatilamadi"));

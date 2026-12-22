@@ -78,7 +78,7 @@ import { ControlScreen } from "@/screens/ControlScreen";
 async function hedefSec(hedef: string) {
   const u = render(<ControlScreen />);
   await act(async () => {});
-  fireEvent.press(screen.getByText("Otomatik"));
+  fireEvent.press(screen.getByText("Hazır ayar (literatür)"));
   await act(async () => {});
   fireEvent.press(screen.getByText(hedef));
   await act(async () => {});
@@ -104,7 +104,7 @@ it("literatür protokolü uygulandığında yanıltıcı uyarı GÖSTERİLMEZ", 
   await hedefSec("Enflamasyon Azaltma");
 
   expect(screen.queryByText(/literatür protokolü yok/i)).toBeNull();
-  expect(screen.getByText(/Literatür protokolü uygulandı/i)).toBeTruthy();
+  expect(screen.getByText(/literatür protokol tablosu — bu hedefe özel/i)).toBeTruthy(); // UX-014: kaynak satırı
 });
 
 it("düşüş yolu KORUNUR: karşılıksız hedefte parametreler yine dolar (seans engellenmez)", async () => {
@@ -136,7 +136,7 @@ it("KRİTİK: 'AI Modu' sekmesi KALDIRILDI (Otomatik ile aynı işi yapıyordu)"
   // kapalı-döngü sistem; `auto_preset` ile hiçbir ortak yolu yok. Onu da silmek, sahibin
   // istemediği bir yeteneği götürürdü.
   expect(screen.getByText("AI Pro")).toBeTruthy();
-  expect(screen.getByText("Otomatik")).toBeTruthy();
+  expect(screen.getByText("Hazır ayar (literatür)")).toBeTruthy();
   expect(screen.getByText("Manuel")).toBeTruthy();
 });
 
@@ -150,7 +150,7 @@ it("KRİTİK: Otomatik LİTERATÜRDEN öneri çeker (AI Modu'nun tek işleviydi)
     expect.objectContaining({ target_condition: "Doku İyileşmesi" }),
     null,
   );
-  expect(screen.getByText(/Literatür protokolü uygulandı/i)).toBeTruthy();
+  expect(screen.getByText(/literatür protokol tablosu — bu hedefe özel/i)).toBeTruthy(); // UX-014: kaynak satırı
 });
 
 it("KRİTİK: kullanıcı literatür önerisini DÜZENLEYEBİLİR (sahibin açık isteği)", async () => {

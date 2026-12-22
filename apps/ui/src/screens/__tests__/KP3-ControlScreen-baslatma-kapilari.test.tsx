@@ -124,7 +124,7 @@ describe("manuel başlatma kapıları", () => {
 describe("otomatik başlatma kapıları", () => {
   it("geçersiz yoğunluk → uyarı, başlamaz", async () => {
     const u = await ekran({ calisan: false }, HASTA);
-    await bas(u, T("kontrol.sekme.otomatik"));
+    await bas(u, T("kontrol.sekme.hazirAyar"));
     await yaz(u, T("kontrol.ekran.yogunlukKayit"), "x");
     await bas(u, T("kontrol.ekran.otomatikBaslat"));
     expect(basliklar()).toEqual([T("kontrol.ekran.gecersizDeger")]);
@@ -133,7 +133,7 @@ describe("otomatik başlatma kapıları", () => {
 
   it("hiç bobin seçili değilse 'bobin seçin', başlamaz; ikinci basış bobini geri ekler", async () => {
     const u = await ekran({ calisan: false, espBagli: false }, HASTA);
-    await bas(u, T("kontrol.sekme.otomatik"));
+    await bas(u, T("kontrol.sekme.hazirAyar"));
     for (const id of [1, 2, 3, 4, 5, 6, 7, 8]) {
       const cip = u.queryAllByText(String(id))[0];
       if (cip) await act(async () => { fireEvent.press(cip); });
