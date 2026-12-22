@@ -21,6 +21,7 @@ import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 import { View, Text, StyleSheet, TouchableOpacity, Image, TextInput, Platform } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
+import { IzinKutusu, useIzinRed } from "@/components/domain/IzinKutusu";
 import { kabinKamerasiKullanilir, KosulSecici } from "@/components/domain/AnalizKosulu";
 import { KabinKamerasiKarti } from "@/components/domain/KabinKamerasiKarti";
 import { KabinKalibrasyonuKarti } from "@/components/domain/KabinKalibrasyonuKarti";
@@ -578,6 +579,7 @@ export function AiProPanel({
 
   // ── Mobil kamera state'i (web'de kullanılmaz) ──
   const [permission, requestPermission] = useCameraPermissions();
+  const izin = useIzinRed();  // TEL-2: kamera reddi kalıcı kutu + [Telefon ayarlarını aç]
   const [facing, setFacing] = useState<"back" | "front">("back");
   const [mobileResult, setMobileResult] = useState<FrameResult | null>(null);
   const [remainingSec, setRemainingSec] = useState(0);
@@ -750,7 +752,8 @@ export function AiProPanel({
     if (!IS_WEB) {
       if (!permission?.granted) {
         const p = await requestPermission();
-        if (!p?.granted) { setBusy(false); return; }
+        if (!p?.granted) { setBusy(false); izin.reddet("kamera"); return; }  // TEL-2: eskiden SESSİZDİ
+        izin.kapat();
       }
     }
     // SERT ONAY KAPISI (2026-08-06): doğrudan başlatMIYORUZ. Önce backend'den öneri alınır
@@ -1986,6 +1989,8 @@ export function AiProPanel({
         </View>
       </View>
 
+      {/* TEL-2: mobilde kamera izni reddedildiyse KALICI kutu (eskiden hiçbir şey olmuyordu). */}
+      <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
       {/* Start / Stop */}
       {/* a11y: otonom TEDAVİ başlatan/durduran düğmede rol ve etiket yoktu → ekran okuyucu
           kullanan operatör butonu ayırt edemiyordu. Durum da `accessibilityState` ile bildirilir. */}

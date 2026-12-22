@@ -306,7 +306,7 @@ describe("ses kaydı (ev sahibi kartı ve Kedi Sesi modülü)", () => {
     (Audio.requestRecordingPermissionsAsync as jest.Mock).mockResolvedValue({ granted: false });
     const u = await kartiAc(k.mod);
     await bas(u, T("ai.ses.kaydet"));
-    expect(u.getByText(T("ai.ses.mikrofonIzni"))).toBeTruthy();
+    expect(u.getByText(T("ai.izin.mikrofonRed"))).toBeTruthy(); // UX-102: tost değil KALICI kutu
     expect(Audio.setAudioModeAsync).not.toHaveBeenCalled();
     expect(mockKaydedici.record).not.toHaveBeenCalled();
     expect(u.queryByText(T("ai.ses.durdur"))).toBeNull();
@@ -375,9 +375,9 @@ describe("ses kaydı (ev sahibi kartı ve Kedi Sesi modülü)", () => {
 
 describe("canlı kamera izni reddedilirse canlı kip açılmaz", () => {
   const DURUMLAR: { ad: string; mod: "veterinarian" | "researcher"; modul: string; ileti: string }[] = [
-    { ad: "görsel modül (FGS)", mod: "veterinarian", modul: "ai.modul.yuzAgrisi.ad", ileti: "ai.canli.kameraIzni" },
-    { ad: "fantom (cihaz kamerası)", mod: "researcher", modul: "ai.modul.fantomTumor.ad", ileti: "ai.canli.kameraIzni" },
-    { ad: "kedi organ", mod: "veterinarian", modul: "ai.modul.kediOrgan.ad", ileti: "ai.organ.canliKameraIzni" },
+    { ad: "görsel modül (FGS)", mod: "veterinarian", modul: "ai.modul.yuzAgrisi.ad", ileti: "ai.izin.kameraRed" },
+    { ad: "fantom (cihaz kamerası)", mod: "researcher", modul: "ai.modul.fantomTumor.ad", ileti: "ai.izin.kameraRed" },
+    { ad: "kedi organ", mod: "veterinarian", modul: "ai.modul.kediOrgan.ad", ileti: "ai.izin.kameraRed" },
   ];
   it.each(DURUMLAR)("$ad: izin isteği reddedilir → izin iletisi, düğme 'Canlı Kamera' kalır", async (d) => {
     mockMode = d.mod;
@@ -389,5 +389,9 @@ describe("canlı kamera izni reddedilirse canlı kip açılmaz", () => {
     expect(u.getByText(T(d.ileti))).toBeTruthy();
     expect(u.queryByText(T("ai.gorsel.canliyiDurdur"))).toBeNull();
     expect(u.getAllByText(T("ai.gorsel.canliKamera")).length).toBeGreaterThan(0);
+    // UX-102 / TEL-2: izin sonradan verilirse kalıcı kutu KAPANIR
+    mockKamera.izinIste.mockResolvedValue({ granted: true });
+    await bas(u, T("ai.gorsel.canliKamera"));
+    expect(u.queryByText(T("ai.izin.kameraRed"))).toBeNull();
   });
 });

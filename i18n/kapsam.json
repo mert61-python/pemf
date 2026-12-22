@@ -15299,6 +15299,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "UX-028 (istem 136B G5-AI): güven bandı yardımcısı — metin katalogdan (ai.termal.guven*)"
+  },
+  "apps/ui/src/components/domain/IzinKutusu.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06b-ai-bilesen",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "UX-102 + TEL-2 (istem 136B G5-AI): izin nedeni / ret kutusu — metin katalogdan (ai.izin.*)"
   }
  }
 }

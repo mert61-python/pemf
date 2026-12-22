@@ -18,6 +18,7 @@ import { kameraKutusu, kareOrani } from "@/utils/kameraKutusu";
 import { colors, radius, spacing, typography, rf, rs, layoutMax, touch } from "@/theme/tokens";
 import { alanMetni, konumMetni, pikselKipiNotu } from "@/components/domain/EmDozSatiri";
 import { csvIndir, csvMetni, panoyaKopyala, type CsvHucre } from "@/utils/sonucDisaAktar";
+import { IzinKutusu, IzinNedeni, useIzinRed } from "@/components/domain/IzinKutusu";
 import { PemfKapisiKutusu, type PemfKapisi } from "@/components/domain/PemfKapisiKutusu";
 import {
   KabinKamerasiHatasi,
@@ -894,10 +895,12 @@ function PetOwnerSoundCard() {
   // Sonuç tab değişince kaybolmasın (yeni kayda/hastaya kadar kalıcı) — modül-cache.
   useEffect(() => { moduleCache.pet_owner_sound = { result, audioUri, fileName, webFile }; }, [result, audioUri, fileName, webFile]);
 
+  const izin = useIzinRed();  // UX-102: ret → kalıcı kutu + [Telefon ayarlarını aç]
   const startRecording = async () => {
     try {
       const perm = await requestRecordingPermissionsAsync();
-      if (!perm.granted) { showToast(t("ai.ses.mikrofonIzni"), "error"); return; }
+      if (!perm.granted) { izin.reddet("mikrofon"); return; }
+      izin.kapat();
       await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true });
       await recorder.prepareToRecordAsync();
       recorder.record();
@@ -995,6 +998,7 @@ function PetOwnerSoundCard() {
       <View style={styles.btnRow}>
         <View style={{ flex: 1 }}>
           <Button label={isRecording ? t("ai.ses.durdur") : t("ai.ses.kaydet")} variant={isRecording ? "danger" : "primary"} icon={isRecording ? <Square color={colors.white} size={16} /> : <Mic color={colors.white} size={16} />} onPress={isRecording ? stopRecording : startRecording} />
+          {!isRecording ? <IzinNedeni tur="mikrofon" /> : null}<IzinKutusu tur={izin.red} onKapat={izin.kapat} />
         </View>
         <View style={{ flex: 1 }}>
           <Button label={t("ai.ses.sesYukle")} variant="secondary" icon={<FileText color={colors.primary} size={16} />} onPress={pickAudio} disabled={isRecording} />
@@ -1788,15 +1792,17 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
     return () => clearTimeout(t);
   }, [loading]);
 
+  const izin = useIzinRed();  // UX-102 / TEL-2: kamera reddi kalıcı kutu
   const toggleLive = async () => {
     if (!isLive) {
       // Kamerayı açarken izin yoksa iste.
       if (!permission?.granted) {
         const res = await requestPermission();
         if (!res?.granted) {
-          showToast(t("ai.canli.kameraIzni"), "error");
+          izin.reddet("kamera");
           return;
         }
+        izin.kapat();
       }
     }
     const next = !isLive;
@@ -2129,9 +2135,11 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
               icon={<Video color={isLive ? colors.white : colors.primary} size={16} />}
               onPress={toggleLive}
             />
+            {!isLive && !permission?.granted ? <IzinNedeni tur="kamera" /> : null}
           </View>
         )}
       </View>
+      <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
 
       <View style={styles.analyzeBtn}>
         {explainDestegi && (
@@ -2555,6 +2563,7 @@ function useEmCanli({ endpoint, dosyaAdi, formuDoldur, onKare }: {
     return () => clearInterval(id);
   }, [isLive]);
 
+  const izin = useIzinRed();
   const toggle = async () => {
     if (isLive) { durdur(); return; }
     setDurum(null);
@@ -2573,9 +2582,10 @@ function useEmCanli({ endpoint, dosyaAdi, formuDoldur, onKare }: {
     } else if (!permission?.granted) {
       const res = await requestPermission();
       if (!res?.granted) {
-        showToast(t("ai.canli.kameraIzni"), "error");
+        izin.reddet("kamera");  // UX-102 / TEL-2
         return;
       }
+      izin.kapat();
     }
     if (mountedRef.current) {
       canliRef.current = true;
@@ -2584,6 +2594,7 @@ function useEmCanli({ endpoint, dosyaAdi, formuDoldur, onKare }: {
   };
 
   return {
+    izin, kameraIzinli: !!permission?.granted,
     kabin, isLive, aciliyor, toggle, cameraRef, facing,
     cevir: () => setFacing((f) => (f === "back" ? "front" : "back")),
     onizleme, durum, jeton: jetonEtkin ? jeton : null,
@@ -2889,8 +2900,10 @@ function PhantomModule({ patientName }: { patientName: string }) {
             disabled={canli.aciliyor || loading || kabinKaresi.cekiyor}
             onPress={canli.toggle}
           />
+          {!canli.kabin && !canli.isLive && !canli.kameraIzinli ? <IzinNedeni tur="kamera" /> : null}
         </View>
       </View>
+      <IzinKutusu tur={canli.izin.red} onKapat={canli.izin.kapat} />
 
       <View style={styles.analyzeBtn}>
         <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.fantom.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading || canli.isLive} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
@@ -3330,8 +3343,10 @@ function PetriModule({ patientName }: { patientName: string }) {
             disabled={canli.aciliyor || loading || kabinKaresi.cekiyor}
             onPress={canli.toggle}
           />
+          {!canli.kabin && !canli.isLive && !canli.kameraIzinli ? <IzinNedeni tur="kamera" /> : null}
         </View>
       </View>
+      <IzinKutusu tur={canli.izin.red} onKapat={canli.izin.kapat} />
 
       <View style={styles.analyzeBtn}>
         <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.petri.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading || canli.isLive} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
@@ -3823,10 +3838,12 @@ function CatSoundModule({ patientName }: { patientName: string }) {
     return () => clearTimeout(t);
   }, [loading]);
 
+  const izin = useIzinRed();  // UX-102
   const startRecording = async () => {
     try {
       const perm = await requestRecordingPermissionsAsync();
-      if (!perm.granted) { showToast(t("ai.ses.mikrofonIzni"), "error"); return; }
+      if (!perm.granted) { izin.reddet("mikrofon"); return; }
+      izin.kapat();
       await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true });
       await recorder.prepareToRecordAsync();
       recorder.record();
@@ -3931,6 +3948,7 @@ function CatSoundModule({ patientName }: { patientName: string }) {
         )}
       </View>
 
+      <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
       <View style={styles.btnRow}>
         <View style={{ flex: 1 }}>
           <Button
@@ -3939,6 +3957,7 @@ function CatSoundModule({ patientName }: { patientName: string }) {
             icon={isRecording ? <Square color={colors.white} size={16} /> : <Mic color={colors.white} size={16} />}
             onPress={isRecording ? stopRecording : startRecording}
           />
+          {!isRecording ? <IzinNedeni tur="mikrofon" /> : null}
         </View>
         <View style={{ flex: 1 }}>
           <Button label={t("ai.ses.sesYukle")} variant="secondary" icon={<FileText color={colors.primary} size={16} />} onPress={pickAudio} disabled={isRecording} />
@@ -4852,11 +4871,13 @@ function CatOrganModule({ patientName }: { patientName: string }) {
     return () => clearInterval(t);
   }, [isLive]);
 
+  const izin = useIzinRed();  // UX-102 / TEL-2
   const toggleLive = async () => {
     if (!isLive) {
       if (!permission?.granted) {
         const res = await requestPermission();
-        if (!res?.granted) { showToast(t("ai.organ.canliKameraIzni"), "error"); return; }
+        if (!res?.granted) { izin.reddet("kamera"); return; }
+        izin.kapat();
       }
     }
     const next = !isLive;
@@ -5006,8 +5027,10 @@ function CatOrganModule({ patientName }: { patientName: string }) {
         <View style={isCompact ? { width: "100%" } : { flex: 1 }}><Button label={t("ai.gorsel.fotografCek")} icon={<Camera color={colors.white} size={16} />} onPress={takePhoto} disabled={isLive} /></View>
         <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
           <Button label={isLive ? t("ai.gorsel.canliyiDurdur") : t("ai.gorsel.canliKamera")} variant={isLive ? "danger" : "secondary"} icon={<Video color={isLive ? colors.white : colors.primary} size={16} />} onPress={toggleLive} />
+          {!isLive && !permission?.granted ? <IzinNedeni tur="kamera" /> : null}
         </View>
       </View>
+      <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
 
       {!isLive && (
         <View style={styles.analyzeBtn}>

@@ -638,6 +638,15 @@
     "nasilCalisir": "👋 How it works",
     "nasilCalisirGovde": "<kalin>Tap</kalin> a module → it opens right below; <kalin>you can keep several open at the same time</kalin>. Depending on what you need, use a <kalin>photo or the live camera</kalin>, <kalin>audio</kalin> or <kalin>clinical values</kalin>, then start the analysis. Each module begins with a short usage tip. "
   },
+  "izin": {
+    "ayarlariAc": "Open phone settings",
+    "kameraNeden": "📷 The live view asks for camera permission — only to evaluate the image.",
+    "kameraRed": "Camera permission was not granted — no live image can be taken. Allow this app to use the camera in the phone settings.",
+    "kapat": "Close",
+    "mikrofonNeden": "🎙 Recording asks for microphone permission — only to record this sound.",
+    "mikrofonRed": "Microphone permission was not granted — nothing can be recorded. Allow this app to use the microphone in the phone settings.",
+    "webIpucu": "In the browser: allow it from the lock icon in the address bar and reload the page."
+  },
   "kabinKamerasi": {
     "cekiliyor": "Capturing from the cabin camera…",
     "hata": "Could not capture from the cabin camera. Choose the camera in the \"Cabin camera\" section on this screen and try again."

@@ -638,6 +638,15 @@
     "nasilCalisir": "👋 Nasıl çalışır?",
     "nasilCalisirGovde": "Bir modüle <kalin>dokunun</kalin> → hemen altında açılır; <kalin>birden fazlasını aynı anda açık tutabilirsiniz</kalin>. İhtiyaca göre<kalin> fotoğraf/canlı kamera</kalin>, <kalin>ses</kalin> ya da<kalin> klinik değer</kalin> girip analizi başlatın. Her modülün başında kısa bir kullanım ipucu var."
   },
+  "izin": {
+    "ayarlariAc": "Telefon ayarlarını aç",
+    "kameraNeden": "📷 Canlı görüntü için kamera izni istenir — yalnız görüntüyü değerlendirmek için.",
+    "kameraRed": "Kamera izni verilmedi — canlı görüntü alınamaz. Telefon ayarlarından bu uygulamaya kamera izni verin.",
+    "kapat": "Kapat",
+    "mikrofonNeden": "🎙 Kayıt için mikrofon izni istenir — yalnız bu sesi kaydetmek için.",
+    "mikrofonRed": "Mikrofon izni verilmedi — kayıt alınamaz. Telefon ayarlarından bu uygulamaya mikrofon izni verin.",
+    "webIpucu": "Tarayıcıda: adres çubuğundaki kilit simgesinden izni açıp sayfayı yenileyin."
+  },
   "kabinKamerasi": {
     "cekiliyor": "Kabin kamerasından alınıyor…",
     "hata": "Kabin kamerasından görüntü alınamadı. Bu ekrandaki \"Kabin kamerası\" bölümünden kamerayı seçip yeniden deneyin."
