@@ -205,10 +205,6 @@ def apply_beta_to_3d_array(beta: np.ndarray) -> np.ndarray:
 # ArUco marker konfigurasyonu (sen kalibre edersin)
 
 
-_CANON_SPINE_CM = 29.0        # nose -> tail_base mesafesi (kanonik)
-_CANON_DV_CM = 11.0           # back_middle -> belly_bottom (dorso-ventral)
-_CANON_LAT_CM = 10.0          # body_middle_R -> body_middle_L (lateral)
-_CANON_PLUMPNESS = 0.55       # ortalama mask_area / bbox_area
 _BCS_VENTRAL_SHIFT_CM = 1.5   # bcs=+1 (sisman) ventral organ kaymasi (cm)
 
 

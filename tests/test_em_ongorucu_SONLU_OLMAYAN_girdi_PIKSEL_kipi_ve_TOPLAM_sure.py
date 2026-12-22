@@ -474,7 +474,7 @@ def _renkli_jpg() -> bytes:
 
 
 class _KayitciDoz:
-    session = None  # servis `_prov_dev(predictor.session)` okur
+    session = None  # sahte tahminci arayüzü (servis bu alanı okumaz)
 
     def __init__(self, hata=None):
         self.cagri, self.hata = [], hata

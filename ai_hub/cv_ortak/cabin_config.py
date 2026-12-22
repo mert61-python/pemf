@@ -98,12 +98,6 @@ class CameraCfg:
     fps: int = 30
     resolution: tuple[int, int] = (1920, 1080)
 
-    @property
-    def fixed_position_mm(self) -> np.ndarray | None:
-        if self.fixed_position_cm is None:
-            return None
-        return np.array(self.fixed_position_cm, dtype=np.float64) * 10.0
-
 
 @dataclass
 class PhantomPlateCfg:
@@ -116,10 +110,6 @@ class PhantomPlateCfg:
     # Yatay yerlesimde "Z" kullanmak hedefi yanlis noktaya tasir (dikey perde ile kesisim).
     hedef_duzlem_eksen: str = "Z"
     hedef_duzlem_cm: float = 0.0
-
-    @property
-    def plate_z_mm(self) -> float:
-        return self.plate_z_cm * 10.0
 
     @property
     def hedef_duzlem_mm(self) -> float:

@@ -23,12 +23,10 @@ Kedi `inference_cat_organ` paterniyle birebir:
     7. JSON + 7-panel TR/EN overlay (her kuyucuk numarali: W1, W2, ...)
 """
 from __future__ import annotations
-import json
 import os
 import sys
 import time
 from dataclasses import dataclass, field, asdict
-from pathlib import Path
 from typing import Any
 
 import cv2
@@ -43,7 +41,7 @@ from .coord_transform import (
 from ...cv_ortak.pemf_kapisi import ISARET_TERS_METNI
 from ...cv_ortak import sabit_duzlem as _sd
 from .petri_detector import PetriYoloDetector, PetriDetection
-from .color_segment import (segment_cancer_in_petri, classify_plate_wells,
+from .color_segment import (classify_plate_wells,
                             Region, TUMOR, HEALTHY)
 from .plate_grid import PLATE_SPECS, detect_plate_wells, detect_plate_wells_kademeli
 from . import render as rd
@@ -862,32 +860,3 @@ class PetriCvPipeline:
             mm_per_px=result.mm_per_px,
             lang=lang,
         )
-
-    def process_file(self, image_path, **kwargs):
-        # imdecode: Unicode yol (orn. 'guncel' -> 'güncel') her platformda okunur
-        try:
-            img = cv2.imdecode(np.fromfile(str(image_path), dtype=np.uint8),
-                               cv2.IMREAD_COLOR)
-        except (OSError, ValueError):
-            img = None
-        if img is None:
-            return PipelineResult(success=False, timestamp=time.time(),
-                                  cabin_id=self.cfg.cabin_id,
-                                  error=f"image_read_fail: {image_path}"), {}
-        kwargs.setdefault("image_name", Path(image_path).name)
-        return self.process_image(img, **kwargs)
-
-    def write_results(self, image_path, result: PipelineResult, ctx: dict,
-                      out_root: str | os.PathLike = "results") -> Path:
-        stem = Path(image_path).stem
-        out_dir = Path(out_root) / stem
-        out_dir.mkdir(parents=True, exist_ok=True)
-        with open(out_dir / "result.json", "w", encoding="utf-8") as fh:
-            json.dump(result.to_dict(), fh, indent=2, default=str,
-                      ensure_ascii=False)
-        if result.success and ctx.get("img_und") is not None:
-            for lang in ("tr", "en"):
-                panels = self.render_panels(ctx, result, lang=lang)
-                rd.save_all_panels(panels, out_dir / lang, fmt="jpg",
-                                   quality=88)
-        return out_dir

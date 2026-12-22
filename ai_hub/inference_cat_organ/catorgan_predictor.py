@@ -24,11 +24,8 @@ from .lib import qr as _qr
 from .lib.pipeline import estimate_organs_pnp
 from .lib.pose import classify_pose
 from .lib.validation import anatomic_consistency_check
-from .lib.canonical import KEYPOINT_NAMES, ORGAN_IDS
+from .lib.canonical import KEYPOINT_NAMES
 from .lib.cabin_config import load_cabin_config, varsayilan_kabin_yaml
-
-# organ_id → TR ad (canonical ORGAN_IDS ile birebir)
-ORGAN_NAMES = dict(ORGAN_IDS)  # {1:"mide", 2:"bobrek", ...}
 
 #: D1.E08 (İG-5.27): kabin yapılandırması yüklenemediğinde operatöre giden TEK metin (gömülü uç + GPU servisi aynı).
 KABIN_UYARISI = (

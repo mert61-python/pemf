@@ -6,9 +6,6 @@ import numpy as np
 from .canonical import KEYPOINT_NAMES
 
 
-POSE_TYPES = ["lateral", "sphinx", "standing", "dorsal", "frontal", "oblique"]
-
-
 
 def classify_pose(kp_dict: dict, mask_xy: list | None, bbox: np.ndarray) -> dict:
     """Pose tipini tespit eder.

@@ -9,8 +9,8 @@ from .canonical import (KEYPOINT_NAMES, CANONICAL_CAT_3D, CANONICAL_ORGANS_3D)
 from .geometry import (project_3d_to_2d, project_3d_with_depth,
                                 rotation_to_euler_deg, apply_morphology_to_mesh,
                                 apply_morphology_to_atlas,
-                                apply_beta_to_canonical, apply_beta_to_3d_array)
-from .i18n import (STRINGS, ORGAN_COLORS, ORGAN_DESC, SKELETON_EDGES,
+                                apply_beta_to_canonical)
+from .i18n import (STRINGS, ORGAN_COLORS, SKELETON_EDGES,
                           ORGAN_NAMES_I18N, _s, _organ_name)
 from .mesh import get_canonical_mesh, get_per_cat_mesh, get_per_cat_organ_atlas
 
@@ -366,7 +366,6 @@ _SKEL_GROUP_COLORS = {
     "tail":      (220,  90, 200),   # mor-magenta (violet)
     "torso":     (180, 180, 180),   # gri
 }
-_EDGE_GROUP = {}
 
 
 def _classify_edge(a, b):

@@ -24,7 +24,7 @@
 > landmark p5-p95 bandı); EM canlı xaiSensitivity yalnız em_kedi'de (fantom/petri uçları eklemiyor).
 > (B) **Mod-2 batch/rapor katmanı HİÇBİR modülde taşınmadı:** explain_*.py scriptleri, CLI --xai
 > bayrakları, report.html/index.html/summary.csv/CSV+PNG çıktıları — `report_html.build_report`,
-> `overlay.side_by_side`, `feature_ranking` şu an yalnız scratch+testlerden çağrılan vendored kod.
+> `overlay.side_by_side` (22-12 ölü kod temizliğinde silindi), `feature_ranking` şu an yalnız scratch+testlerden çağrılan vendored kod.
 > WebView rapor modalı + PDF-XAI (Faz 3) buna bağlı. **SAHİP KARARI GEREKİYOR** (retrospektif/audit
 > akışı istenirse Faz 5 olarak planlanır; karar #3 "anlık gösterim" tekil analiz içindi).
 > (C) Küçükler: RNA signed-CSV + SHAP-Deep yolu · histopat backbone-başına CAM'ler · CAM-yöntemi
@@ -292,7 +292,7 @@ UnicodeEncodeError ölçüldü → stdout/stderr UTF-8 reconfigure. Aşağıdaki
 **(eski not — SAHİP KARARI BEKLİYOR (öneri: Faz 5))**
 Hiçbir modülde taşınmadı: `explain_*.py` batch scriptleri, CLI `--xai` bayrakları, `report.html`
 + `index.html` + `summary.csv` + hasta/görüntü-başına CSV/PNG çıktıları. `report_html.build_report`,
-`overlay.side_by_side`, `feature_ranking.bar_plot/top_features_csv` şu an ölü-vendored (yalnız
+`overlay.side_by_side` (22-12 silindi), `feature_ranking.bar_plot/top_features_csv` şu an ölü-vendored (yalnız
 scratch + testler çağırıyor). Buna bağlı Faz-3 kalanları: WebView rapor modalı, PDF'e XAI görseli,
 AI-geçmişi #8 kaleminin rapor-paketi kısmı. Karar #3 ("anlık gösterim") TEKİL analiz içindi —
 retrospektif/audit akışı isteniyorsa bu katman ayrı fazdır; istenmiyorsa ölü util'ler not düşülerek

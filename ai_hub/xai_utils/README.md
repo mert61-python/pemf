@@ -7,7 +7,7 @@
 | Modül | Amaç |
 |---|---|
 | `grad_cam.py` | `GradCAMExplainer` — GradCAM, GradCAM++, HiResCAM, ScoreCAM, EigenCAM, XGradCAM tek wrapper |
-| `overlay.py` | `blend_and_save`, `side_by_side` — heatmap + orijinal görüntü blend |
+| `overlay.py` | `blend_and_save` — heatmap + orijinal görüntü blend |
 | `disagreement.py` | `ensemble_disagreement_map`, `mean_cam` — ensemble üyeleri arası CAM disagreement |
 | `report_html.py` | `build_report` — tek sayfa HTML rapor (embedded görsel + top-K + notlar) |
 

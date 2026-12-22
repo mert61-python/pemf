@@ -90,9 +90,8 @@ OTOMATIK_YAZIM_RMS_PX = 8.5
 YAZIM_IKI_HALKA_ASGARI_CENTIK = 5
 YAZIM_TEK_HALKA_ASGARI_CENTIK = 6
 
-#: Neden kodları (arayüz / sürüş kilidi metni bunlardan): `isaret_yok` (hiç işaret görünmedi) · `isaret_az` (görünen yetmiyor) ·
-#: `artik_yuksek` (işaretler tanımla uyuşmuyor) · `cozum_yok` (duruş bulunamadı / kamera tabanın altında).
-NEDEN_KODLARI = ("isaret_yok", "isaret_az", "artik_yuksek", "cozum_yok")
+# Neden kodları (arayüz / sürüş kilidi metni bunlardan): `isaret_yok` (hiç işaret görünmedi) · `isaret_az` (görünen yetmiyor) ·
+# `artik_yuksek` (işaretler tanımla uyuşmuyor) · `cozum_yok` (duruş bulunamadı / kamera tabanın altında).
 
 
 class TanimHatasi(ValueError):
@@ -654,15 +653,6 @@ def kayitli_kalite_yeterli(isaret) -> bool:
     except (AttributeError, KeyError, TypeError, ValueError):
         return False
     return _yeterli(nh, nc)
-
-
-def poz_farki(a: dict, b: dict) -> tuple[float, float]:
-    """İki poz (R + kamera_konumu_mm) arasındaki ham fark → (lens mm, dönme derece) — yalnız RAPOR (işaretler neredeyse eş düzlemli:
-    ölçüldü, sabit kamerada ham dönme 0,5°'ye dek titrer ama numune düzleminde etkisi ≤ 1 mm → karar `harita_farki_mm` ile)."""
-    Ra, Rb = np.asarray(a["R"], np.float64).reshape(3, 3), np.asarray(b["R"], np.float64).reshape(3, 3)
-    Ca, Cb = np.asarray(a["kamera_konumu_mm"], np.float64), np.asarray(b["kamera_konumu_mm"], np.float64)
-    c = (float(np.trace(Ra @ Rb.T)) - 1.0) / 2.0
-    return float(np.linalg.norm(Ca - Cb)), math.degrees(math.acos(max(-1.0, min(1.0, c))))
 
 
 def harita_farki_mm(a: dict, b: dict) -> float:

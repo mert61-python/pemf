@@ -24,7 +24,6 @@ import numpy as np
 
 COLOR_CANCER   = (0, 0, 255)         # kirmizi
 COLOR_HEALTHY  = (60, 200, 60)       # yesil
-COLOR_DETECT   = (255, 200, 0)       # acik mavi
 COLOR_ORIGIN   = (255, 255, 0)       # cyan
 COLOR_AXIS_X   = (0, 0, 255)
 COLOR_AXIS_Y   = (0, 255, 0)

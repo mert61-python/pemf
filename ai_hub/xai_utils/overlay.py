@@ -56,23 +56,3 @@ def blend_and_save(image: np.ndarray, heatmap: np.ndarray,
     # BGR olarak kaydet (cv2 konvansiyonu)
     cv2.imwrite(str(out_path), cv2.cvtColor(blended, cv2.COLOR_RGB2BGR))
     return out_path
-
-
-def side_by_side(image: np.ndarray, heatmap: np.ndarray,
-                  out_path: str | Path,
-                  colormap: str = "jet") -> Path:
-    """Orijinal | heatmap | overlay uc panelli PNG."""
-    import cv2
-    H, W = image.shape[:2]
-    if heatmap.shape[:2] != (H, W):
-        heatmap = cv2.resize(heatmap.astype(np.float32), (W, H),
-                              interpolation=cv2.INTER_LINEAR)
-    hm_rgb = heatmap_to_rgb(heatmap, colormap=colormap)
-    overlay = np.clip(image.astype(np.float32) * 0.55
-                      + hm_rgb.astype(np.float32) * 0.45, 0, 255).astype(np.uint8)
-    sep = np.full((H, 8, 3), 255, dtype=np.uint8)
-    canvas = np.concatenate([image, sep, hm_rgb, sep, overlay], axis=1)
-    out_path = Path(out_path)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(out_path), cv2.cvtColor(canvas, cv2.COLOR_RGB2BGR))
-    return out_path

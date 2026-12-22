@@ -49,7 +49,6 @@ SATIRLAR = "ABCD"
 #: düzene oturur; aşarsa plaka / kalibrasyon şüpheli → SÜRÜLMEZ.
 IZGARA_EN_AZ = 3
 IZGARA_SAPMA_SINIRI_MM = 5.0
-DUZGUNLUK_KIPLERI = ("TUM_PETRI", "KEDI_TV")
 #: Y386 (sahip 03-12: "iki kip olsun"): sürüş AMACI. "odakli" (Y274: doz garanti, kalan güç odağa — model yön seçer) VARSAYILAN;
 #: "en_yuksek" = hedefte tepe |B| en büyük, çevre gözetilmez (`en_guclu_desen`; model yön SEÇMEZ, yeniden eğitim yok).
 AMACLAR = ("odakli", "en_yuksek")

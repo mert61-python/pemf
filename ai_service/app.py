@@ -1176,13 +1176,6 @@ def infer_reticulocytes(file: UploadFile = File(...), explain: str = Form(None))
             os.unlink(tmp)
 
 
-def _prov_dev(session):
-    try:
-        return session.get_providers()[0].replace("ExecutionProvider", "").lower()
-    except Exception:
-        return "?"
-
-
 def _panel_dili(dil) -> str:
     """I18NI-A3.3: panel görseline yazılan metnin dili — backend istek dilini form alanı `dil` ile devreder (servis katalog taşımaz;
     yaprak modül). Alanı göndermeyen ESKİ backend / bilinmeyen değer → "tr" (bugünkü görünüm)."""

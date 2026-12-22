@@ -23,7 +23,6 @@ Adimlar:
   4. olcek/cerceve   5. piksel -> mm   6. (Y369: doz modeli yok)   7. JSON + 7 panel
 """
 from __future__ import annotations
-import json
 import os
 import sys
 import time
@@ -717,30 +716,3 @@ class PhantomCvPipeline:
             method=result.method, mm_per_px=result.mm_per_px, lang=lang,
             origin_px=(result.ring.get("center_px") if result.method == "coil_ring" else None),
             ring=(result.ring if result.method == "coil_ring" else None))
-
-    def process_file(self, image_path, **kwargs):
-        # imdecode: Unicode yol ('güncel') her platformda okunur
-        try:
-            img = cv2.imdecode(np.fromfile(str(image_path), dtype=np.uint8),
-                               cv2.IMREAD_COLOR)
-        except (OSError, ValueError):
-            img = None
-        if img is None:
-            return PipelineResult(success=False, timestamp=time.time(),
-                                  cabin_id=self.cfg.cabin_id,
-                                  image_name=Path(image_path).name,
-                                  error=f"image_read_fail: {image_path}"), {}
-        kwargs.setdefault("image_name", Path(image_path).name)
-        return self.process_image(img, **kwargs)
-
-    def write_results(self, image_path, result: PipelineResult, ctx: dict,
-                      out_root: str | os.PathLike = "results") -> Path:
-        out_dir = Path(out_root) / Path(image_path).stem
-        out_dir.mkdir(parents=True, exist_ok=True)
-        with open(out_dir / "result.json", "w", encoding="utf-8") as fh:
-            json.dump(result.to_dict(), fh, indent=2, default=str, ensure_ascii=False)
-        if result.success and ctx.get("img_und") is not None:
-            for lang in ("tr", "en"):
-                rd.save_all_panels(self.render_panels(ctx, result, lang=lang),
-                                   out_dir / lang, fmt="jpg", quality=88)
-        return out_dir

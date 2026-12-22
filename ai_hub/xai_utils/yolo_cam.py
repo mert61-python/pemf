@@ -20,7 +20,6 @@ duzeyde, retikulositte ham maksimum sol kenarda (x=0). "orijinal boyuta" = yalni
 """
 from __future__ import annotations
 from pathlib import Path
-from typing import Union
 import numpy as np
 
 

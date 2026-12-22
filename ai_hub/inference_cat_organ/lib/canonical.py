@@ -29,10 +29,6 @@ ORGAN_IDS = {
 
 # Kanonik kedi (sphinx, vücut merkezi origin, cm)
 #   +X: cranial (head),  +Y: dorsal (sirt),  +Z: anatomic sag
-CAT_BODY_LENGTH_CM = 35.0
-CAT_BODY_HEIGHT_CM = 20.0
-
-
 CANONICAL_CAT_3D = {
     # Kafa
     "nose":              ( 19.0, -1.0,  0.0),
@@ -169,25 +165,6 @@ def get_organs_atlas_for_pose(pose_type: str) -> dict:
     return out
 
 
-KEYPOINT_DRIVEN_ATLAS = {
-    # organ_id: (name, primary_anchor, fallback_anchors, offset_dir, offset_frac)
-    # Her organ TEK bir primary anchor'a baglandi -> sphinx pose'da bile ayrim garantili
-    3: ("karaciger",  "neck_base",
-        ["throat_base", "back_base"],   "ventral", 0.30),
-    1: ("mide",       "back_base",
-        ["throat_end", "back_middle"], "ventral", 0.25),
-    5: ("pankreas",   "back_middle",
-        ["back_base", "back_end"],     "ventral", 0.15),
-    2: ("bobrek",     "back_middle",
-        ["back_base", "back_end"],     "dorsal",  0.20),    # SIRTA yakin
-    6: ("bagirsak",   "back_end",
-        ["belly_bottom", "back_middle"], "ventral", 0.20),
-    4: ("mesane",     "tail_base",
-        ["back_end", "back_left_thai", "back_right_thai"],
-        "ventral", 0.20),
-    0: ("kutu_butun", "back_middle",
-        ["belly_bottom"], None, 0.0),
-}
 # ============================================================================
 
 
@@ -206,10 +183,3 @@ MODELS_DIR = _DIR / "models"
 POSE_ONNX = MODELS_DIR / "superanimal_quadruped_rtmpose_s.onnx"
 DET_ONNX  = MODELS_DIR / "superanimal_quadruped_fasterrcnn_mobilenet_v3_large_fpn.onnx"
 YOLO_SEG_CKPT = MODELS_DIR / "yolov8m-seg.onnx"
-# Legacy PT yolları (backward-compat için görünmez; runners.py artık ONNX kullanır)
-POSE_CKPT = MODELS_DIR / "superanimal_quadruped_rtmpose_s.pt"
-DET_CKPT  = MODELS_DIR / "superanimal_quadruped_fasterrcnn_mobilenet_v3_large_fpn.pt"
-SUPERANIMAL = "superanimal_quadruped"
-POSE_MODEL = "rtmpose_s"
-DETECTOR = "fasterrcnn_mobilenet_v3_large_fpn"
-N_KP = len(KEYPOINT_NAMES)

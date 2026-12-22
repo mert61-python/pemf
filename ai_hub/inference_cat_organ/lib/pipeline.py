@@ -4,13 +4,13 @@ from __future__ import annotations
 import numpy as np
 
 from .canonical import (KEYPOINT_NAMES, CANONICAL_CAT_3D, CANONICAL_ORGANS_3D,
-                                BETA_DIM, BETA_MEAN, BETA_STD, BETA_MIN, BETA_MAX,
+                                BETA_DIM, BETA_MEAN, BETA_MIN, BETA_MAX,
                                 get_organs_atlas_for_pose)
 from .geometry import (weighted_procrustes_fit, project_3d_to_2d,
                                 project_3d_with_depth, rotation_to_euler_deg,
                                 apply_morphology_to_atlas,
                                 apply_morphology_to_canonical_kp)
-from .qr import (estimate_organs_qr, beta_to_morphology, detect_aruco_marker)
+from .qr import (estimate_organs_qr, detect_aruco_marker)
 from .mask_features import (mask_pca_axis, validate_kp_in_mask,
                                        organ_in_mask_flags)
 from .priors import (impute_lr_symmetric_kps, bootstrap_organ_uncertainty)
