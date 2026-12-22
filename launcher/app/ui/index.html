@@ -478,6 +478,12 @@
         .hbtn span { display: none; }
         .brand p { display: none; }
       }
+      /* DIL-2 (Y565): dil seçici "TR | EN" → "Türkçe | English" ~60 px genişledi. En dar pencerede (700 px; oturum açık + uzun e-posta +
+         çevrimdışı rozeti) marka adı tamamen kayboluyordu (başsız Edge ölçümü: marka 44 → 0 px). Aynı yer e-posta çipinden geri alınır;
+         tam adres `title`da (setAuthUi). */
+      @media (max-width: 760px) {
+        #auth-email { max-width: 60px; }
+      }
     </style>
   </head>
   <body>
@@ -502,8 +508,8 @@
       </div>
       <div class="header-actions">
         <div class="seg" id="lang-seg" role="group" aria-label="dil">
-          <button id="lang-tr" class="on">TR</button>
-          <button id="lang-en">EN</button>
+          <button id="lang-tr" class="on" lang="tr">Türkçe</button>
+          <button id="lang-en" lang="en">English</button>
         </div>
         <button class="hbtn" id="btn-web" title="Web Sitesi" aria-label="Web Sitesi">
           <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>
@@ -1647,6 +1653,8 @@
         $("t-login-offline-start").textContent = x.offlineStart;
         $("t-logout").textContent = x.logout; $("t-offline").textContent = x.offline;
         applyRememberLabel(); // "Beni hatırla" mı yoksa "saklanamıyor" açıklaması mı
+        // DIL-2 (Y565): "TR | EN" değil "Türkçe | English" — uygulamayla aynı ad; dil adı her dilde KENDİ dilinde (katalogda iki dilde aynı).
+        $("lang-tr").textContent = x.langTr; $("lang-en").textContent = x.langEn;
         $("lang-tr").classList.toggle("on", LANG === "tr");
         $("lang-en").classList.toggle("on", LANG === "en");
         // Yedek notu açıksa yeni dilde yeniden çizilir (backend'e sorulmaz). `typeof` koruması
@@ -2606,6 +2614,7 @@
         // Oturum açıkken e-posta + Çıkış yer kapladığı için etiketler gizlenir (bkz. CSS).
         document.querySelector("header").classList.toggle("authed", !!authed);
         $("auth-email").textContent = authEmail;
+        $("auth-email").title = authEmail; // DIL-2: dar pencerede kırpılan adresin tamamı
         persistAvailable = !st || st.persist_available !== false;
         applyRememberLabel();
         if (st && st.offline) setOffline(true);

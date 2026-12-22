@@ -10934,15 +10934,29 @@
      ]
     },
     {
+     "metin": "Türkçe",
+     "gerekce": "dil düğmesi — dilin KENDİ adı, iki dilde aynı (DIL-2 Y565; katalog ui.langTr / ui.langEn, applyLang yazar)",
+     "turler": [
+      "html-metin"
+     ]
+    },
+    {
+     "metin": "English",
+     "gerekce": "dil düğmesi — dilin KENDİ adı, iki dilde aynı (DIL-2 Y565; katalog ui.langTr / ui.langEn, applyLang yazar)",
+     "turler": [
+      "html-metin"
+     ]
+    },
+    {
      "metin": "TR",
-     "gerekce": "dil düğmesi kodu (TR / EN) — iki dilde aynı, dilin kendi adı",
+     "gerekce": "DIL-2 (Y565) öncesi dil düğmesi kodu — TR taban karşılığı; ekranda artık dilin kendi adı (ui.langTr \"Türkçe\")",
      "turler": [
       "html-metin"
      ]
     },
     {
      "metin": "EN",
-     "gerekce": "dil düğmesi kodu (TR / EN) — iki dilde aynı, dilin kendi adı",
+     "gerekce": "DIL-2 (Y565) öncesi dil düğmesi kodu — TR taban karşılığı; ekranda artık dilin kendi adı (ui.langEn \"English\")",
      "turler": [
       "html-metin"
      ]

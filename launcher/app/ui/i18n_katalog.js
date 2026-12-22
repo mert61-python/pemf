@@ -151,7 +151,9 @@ window.PEMF_I18N_KATALOG = {
    },
    "troubleTitle": "Troubleshooting"
   },
+  "langEn": "English",
   "langLabel": "language",
+  "langTr": "Türkçe",
   "loginBtn": "Sign in",
   "loginEmail": "Email",
   "loginEmpty": "Email and password are required.",
@@ -425,7 +427,9 @@ window.PEMF_I18N_KATALOG = {
    },
    "troubleTitle": "Sorun giderme"
   },
+  "langEn": "English",
   "langLabel": "dil",
+  "langTr": "Türkçe",
   "loginBtn": "Giriş yap",
   "loginEmail": "E-posta",
   "loginEmpty": "E-posta ve şifre gerekli.",

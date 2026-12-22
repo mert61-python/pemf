@@ -359,7 +359,9 @@
       },
       "troubleTitle": "Sorun giderme"
     },
+    "langEn": "English",
     "langLabel": "dil",
+    "langTr": "Türkçe",
     "loginBtn": "Giriş yap",
     "loginEmail": "E-posta",
     "loginEmpty": "E-posta ve şifre gerekli.",

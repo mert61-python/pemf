@@ -359,7 +359,9 @@
       },
       "troubleTitle": "Troubleshooting"
     },
+    "langEn": "English",
     "langLabel": "language",
+    "langTr": "Türkçe",
     "loginBtn": "Sign in",
     "loginEmail": "Email",
     "loginEmpty": "Email and password are required.",
