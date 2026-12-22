@@ -11419,6 +11419,34 @@
      "turler": [
       "nesne"
      ]
+    },
+    {
+     "metin": "Kedi teşhis modelleri — hastalık, organ, görüntü, ses",
+     "gerekce": "UX-061 (Y562) öncesi Evcil Hayvan Sahibi profil açıklaması — TR taban karşılığı; ekranda artık ui.profilMeta.home.aciklama (\"… ön değerlendirme\"; organ modeli yok, 'teşhis' UX-078)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Feline diagnostic models — disease, organ, imaging, sound",
+     "gerekce": "UX-061 (Y562) öncesi profil açıklamasının EN sözlük değeri — TR taban karşılığı; ekranda artık ui.profilMeta.home.aciklama",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Klinik teşhis + seans",
+     "gerekce": "UX-061 (Y562) öncesi Veteriner Hekim profil açıklaması — TR taban karşılığı; ekranda artık ui.profilMeta.vet.aciklama (\"Cihazla seans + klinik analizler\")",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Clinical diagnosis + session",
+     "gerekce": "UX-061 (Y562) öncesi profil açıklamasının EN sözlük değeri — TR taban karşılığı; ekranda artık ui.profilMeta.vet.aciklama",
+     "turler": [
+      "dizi"
+     ]
     }
    ],
    "birlesikIstisna": [],

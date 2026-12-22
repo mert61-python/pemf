@@ -202,7 +202,7 @@ window.PEMF_I18N_KATALOG = {
   "pencereAciliyor": "Opening the app window… (this may take a while)",
   "profilMeta": {
    "home": {
-    "aciklama": "Feline diagnostic models — disease, organ, imaging, sound",
+    "aciklama": "Preliminary assessment of your cat from its face / sound, with your phone",
     "ad": "Pet Owner"
    },
    "research": {
@@ -210,7 +210,7 @@ window.PEMF_I18N_KATALOG = {
     "ad": "Research"
    },
    "vet": {
-    "aciklama": "Clinical diagnosis + session",
+    "aciklama": "Device sessions + clinical analyses",
     "ad": "Veterinarian"
    }
   },
@@ -478,7 +478,7 @@ window.PEMF_I18N_KATALOG = {
   "pencereAciliyor": "Uygulama penceresi açılıyor… (biraz sürebilir)",
   "profilMeta": {
    "home": {
-    "aciklama": "Kedi teşhis modelleri — hastalık, organ, görüntü, ses",
+    "aciklama": "Telefonla kedinizin yüzünden / sesinden ön değerlendirme",
     "ad": "Evcil Hayvan Sahibi"
    },
    "research": {
@@ -486,7 +486,7 @@ window.PEMF_I18N_KATALOG = {
     "ad": "Araştırma"
    },
    "vet": {
-    "aciklama": "Klinik teşhis + seans",
+    "aciklama": "Cihazla seans + klinik analizler",
     "ad": "Veteriner Hekim"
    }
   },

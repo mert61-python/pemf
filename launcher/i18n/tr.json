@@ -410,7 +410,7 @@
     "pencereAciliyor": "Uygulama penceresi açılıyor… (biraz sürebilir)",
     "profilMeta": {
       "home": {
-        "aciklama": "Kedi teşhis modelleri — hastalık, organ, görüntü, ses",
+        "aciklama": "Telefonla kedinizin yüzünden / sesinden ön değerlendirme",
         "ad": "Evcil Hayvan Sahibi"
       },
       "research": {
@@ -418,7 +418,7 @@
         "ad": "Araştırma"
       },
       "vet": {
-        "aciklama": "Klinik teşhis + seans",
+        "aciklama": "Cihazla seans + klinik analizler",
         "ad": "Veteriner Hekim"
       }
     },

@@ -410,7 +410,7 @@
     "pencereAciliyor": "Opening the app window… (this may take a while)",
     "profilMeta": {
       "home": {
-        "aciklama": "Feline diagnostic models — disease, organ, imaging, sound",
+        "aciklama": "Preliminary assessment of your cat from its face / sound, with your phone",
         "ad": "Pet Owner"
       },
       "research": {
@@ -418,7 +418,7 @@
         "ad": "Research"
       },
       "vet": {
-        "aciklama": "Clinical diagnosis + session",
+        "aciklama": "Device sessions + clinical analyses",
         "ad": "Veterinarian"
       }
     },
