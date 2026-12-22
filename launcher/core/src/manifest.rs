@@ -74,7 +74,7 @@ pub struct LauncherInfo {
     #[serde(default = "yuzde_yuz")]
     pub rollout: u8,
     /// GÜNCELLEME ONAYI (Y254 a, 2026-11-06): onay penceresinin kısa sürüm notu — kaynak `docs/surum_notlari.json`
-    /// (`launcher.<sürüm>`), yayında `scripts/surum_notlari.py launcher` manifest'e yazar. `notes` Türkçe, `notes_en` İngilizce
+    /// (`launcher.<sürüm>`), yayında `scripts/surum_notlari.py baslatici` manifest'e yazar. `notes` Türkçe, `notes_en` İngilizce
     /// (mobil bloğuyla AYNI adlar). Opsiyonel: yoksa pencere notsuz açılır (eski manifest kırılmaz).
     #[serde(default)]
     pub notes: Option<String>,
@@ -140,8 +140,10 @@ pub struct Manifest {
     /// güncellemeye ZORLAMAKTIR. Bu alan doluysa ve kurulu sürüm ondan eskiyse güncelleme
     /// `rollout` dilimine BAKILMAKSIZIN uygulanır.
     pub min_supported_version: Option<String>,
-    /// GÜNCELLEME ONAYI (Y254 a): uygulama (`version`) için kısa sürüm notu — kaynak `docs/surum_notlari.json` (`app.<sürüm>`);
-    /// `notes` Türkçe, `notes_en` İngilizce. Opsiyonel (yoksa onay penceresi uygulama satırını notsuz gösterir).
+    /// GÜNCELLEME ONAYI (Y254 a): uygulama (`version`) için kısa sürüm notu — kaynak `docs/surum_notlari.json` `app.<sürüm>.kart` /
+    /// `kart_en` (K7: TAM `notes` 880 × 600 kartta onay düğmelerini alt çubuğun arkasına itti — kullanılmaz), yayında
+    /// `scripts/surum_notlari.py uygulama` yazar (karta sığmazsa yazmaz). `notes` Türkçe, `notes_en` İngilizce. Opsiyonel (yoksa onay
+    /// penceresi uygulama satırını notsuz gösterir).
     pub notes: Option<String>,
     pub notes_en: Option<String>,
 }
