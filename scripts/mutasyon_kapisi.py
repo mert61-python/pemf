@@ -9,6 +9,8 @@ okur, ağa çıkmaz, hiçbir şey değiştirmez.
 Taban `tests/mutasyon_tabani.json` (makinece okunur; insan okur tablo `DENETIM\\MUTASYON-TABANI.md`) — YALNIZ YUKARI gider
 (`gecmis` artmayan dizi olamaz: tests/test_MT2c_yayin_mutasyon_kapisi.py). Kurallar (hepsi fail-closed):
   1. Her taban modülünün bir sonucu var, bekleyen mutantı yok ve skoru tabana EŞİT ya da üstünde.
+     R243 (ARAC-MUTASYON-KAPISI): HATA ile biten mutant (koşucu koşamadı — içe aktarma / derleme / araç hatası; skora KATILMAZ) da
+     yok: `hata > 0` engel (ölçülmemiş mutantla skor %100 görünüp "geçti" denmez).
   2. ARTIMLI KİP: modülün en yeni sonucu yayın commit'inde değilse, o sonucun commit'inden yayın commit'ine kadar modülün KAYNAK
      dosyalarından (`dosyalar`) hiçbiri değişmemiş olmalı — değiştiyse "yeniden koş" (yalnız o modül; kos.sh --*-moduller).
   3. TAM KOŞU AYDA BİR: tüm modülleri içeren son sonuç dizini `tam_kosu_azami_gun` günden eski olamaz (testlerin zayıflaması —
@@ -48,7 +50,8 @@ def _zaman(metin: str) -> dt.datetime:
 
 
 def sonuclari_topla(kok: Path) -> tuple[dict[str, dict], list[tuple[dt.datetime, set[str], str]]]:
-    """Kök altındaki koşular → (modül → EN YENİ sonuç satırı {skor, uc, bekleyen, zaman, dizin}, [(koşu zamanı, modül kümesi, dizin)])."""
+    """Kök altındaki koşular → (modül → EN YENİ sonuç satırı {skor, uc, bekleyen, hata, zaman, dizin}, [(koşu zamanı, modül kümesi,
+    dizin)])."""
     en_yeni: dict[str, dict] = {}
     kosular = []
     if not kok.is_dir():
@@ -73,6 +76,7 @@ def sonuclari_topla(kok: Path) -> tuple[dict[str, dict], list[tuple[dt.datetime,
                     "skor": t.get("skor"),
                     "uc": t.get("uc"),
                     "bekleyen": t.get("bekleyen", 0),
+                    "hata": t.get("hata") or 0,
                     "zaman": z,
                     "dizin": d.name,
                 }
@@ -110,6 +114,12 @@ def degerlendir(taban: dict, en_yeni: dict, kosular: list, depo: Path, hedef: st
             continue
         if s["bekleyen"]:
             engel.append(f"{ad}: koşu YARIM ({s['bekleyen']} bekleyen mutant; {s['dizin']}) — `--surdur` ile bitir")
+            continue
+        if s["hata"]:
+            engel.append(
+                f"{ad}: {s['hata']} mutant HATA ile bitti — ölçülmedi, skora katılmadı ({s['dizin']}); hatanın nedenini gider, "
+                "modülü yeniden koş"
+            )
             continue
         if s["skor"] is None or s["skor"] < t["skor"]:
             engel.append(
