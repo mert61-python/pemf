@@ -286,6 +286,8 @@
     "hata": "Error",
     "hotspotParola": "To connect a phone to this Wi-Fi: network {{ssid}} · password {{parola}} (unique to this device)",
     "hotspotParolaBekliyor": "This Wi-Fi is still on with its previous password. For the new password unique to this device, close PEMF Vet Client and open it again; the password will appear here.",
+    "hotspotPemfAcmiyor": "In this setup PEMF does not start the device Wi-Fi; the open hotspot's name and password are in Windows settings (Network & internet › Mobile hotspot).",
+    "hotspotYabanci": "This computer is already sharing another Wi-Fi hotspot ({{ssid}}), so PEMF's Wi-Fi was not started. Connect the phone to that network, or first turn that hotspot off in Windows settings, then close PEMF Vet Client and open it again.",
     "internetBaglantisi": "Internet Connection",
     "kablosuzBaglanti": "Device Wi-Fi (PEMF-Gateway)",
     "kuruluDegil": "Not installed",

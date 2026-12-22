@@ -28,6 +28,10 @@ interface GatewayInfo {
   hotspotParola?: string | null;
   /** R4-A.1 (yalnız-ek): hotspot önceki parolasıyla açık, cihaza özel parola henüz üretilmedi — YALNIZ cihazın kendi ekranında true. */
   hotspotParolaBekliyor?: boolean;
+  /** R4b-F.1 (a) (yalnız-ek): açık erişim noktası PEMF'in değil (kullanıcının kendi adıyla açtığı) → adı. YALNIZ cihazın kendi ekranında. */
+  hotspotYabanciSsid?: string | null;
+  /** R4b-F.1 (b) (yalnız-ek): bu kurulumda PEMF Wi-Fi açmıyor (PEMF_HOTSPOT=0) ve bir erişim noktası açık. YALNIZ cihazın kendi ekranında. */
+  hotspotPemfAcmiyor?: boolean;
 }
 
 /** Satır durumu: bağlantı yokken bayat değeri yeşil göstermemek için "unknown" eklendi. */
@@ -115,7 +119,17 @@ export function GatewayStatusPanel() {
       />
       {/* HU-242.1 (Y538): parola artık CİHAZ BAŞINA (kurulumda üretilir) — telefon bu Wi-Fi'ye bağlanmak için onu buradan okur. Sunucu
           yalnız cihazın kendi ekranına gönderir; yoksa (LAN / tünel / eski backend) satır çizilmez. */}
-      {gwInfo.hotspotParola ? (
+      {/* R4b-F.1: hotspot'u PEMF açmadıysa "kapatıp yeniden açın" (R4-A.1) sonuç vermez → nedeni ve DOĞRU yolu yaz. Sunucu alanları
+          karşılıklı dışlar; sıra yine de güvenli olandan: (a) başka adla açık AP → (b) PEMF açmıyor → parola → bekliyor. */}
+      {gwInfo.hotspotYabanciSsid ? (
+        <Text style={styles.hotspotParola} testID="sistem-durumu-hotspot-yabanci">
+          {t("ayarlar.sistemDurumu.hotspotYabanci", { ssid: gwInfo.hotspotYabanciSsid })}
+        </Text>
+      ) : gwInfo.hotspotPemfAcmiyor ? (
+        <Text style={styles.hotspotParola} testID="sistem-durumu-hotspot-pemf-acmiyor">
+          {t("ayarlar.sistemDurumu.hotspotPemfAcmiyor")}
+        </Text>
+      ) : gwInfo.hotspotParola ? (
         <Text style={styles.hotspotParola} selectable testID="sistem-durumu-hotspot-parola">
           {t("ayarlar.sistemDurumu.hotspotParola", { ssid: gwInfo.hotspotSsid || "PEMF-Gateway", parola: gwInfo.hotspotParola })}
         </Text>

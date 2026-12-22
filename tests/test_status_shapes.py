@@ -124,7 +124,11 @@ GOLDEN_SHAPES = {
         "hotspotParola",
         # ⚠️ BILINCLI SEKIL DEGISIKLIGI 2026-12-21 (R4-A.1; yalnız-ek): hotspot önceki parolasıyla açık, yeni parola henüz üretilmedi.
         "hotspotParolaBekliyor",
+        # ⚠️ BILINCLI SEKIL DEGISIKLIGI 2026-12-22 (R4b-F.1; yalnız-ek): hotspot'u PEMF açmadıysa nedeni — (b) bu kurulumda PEMF Wi-Fi
+        # açmıyor (PEMF_HOTSPOT=0) · (a) açık erişim noktası başka adla (kullanıcının kendi hotspot'u). Yalnız cihazın kendi ekranına dolu.
+        "hotspotPemfAcmiyor",
         "hotspotSsid",
+        "hotspotYabanciSsid",
         "internetBilinmiyor",
         "mosquitto",
         "mqttConnected",

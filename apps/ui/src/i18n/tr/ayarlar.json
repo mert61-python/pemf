@@ -286,6 +286,8 @@
     "hata": "Hata",
     "hotspotParola": "Telefonu bu Wi-Fi'ye bağlamak için: ağ {{ssid}} · parola {{parola}} (bu cihaza özel)",
     "hotspotParolaBekliyor": "Bu Wi-Fi hâlâ önceki parolasıyla açık. Bu cihaza özel yeni parola için PEMF Vet Client'ı kapatıp yeniden açın; parola burada görünür.",
+    "hotspotPemfAcmiyor": "Bu kurulumda cihaz Wi-Fi'sini PEMF açmıyor; açık erişim noktasının adı ve parolası Windows ayarlarındadır (Ağ ve internet › Mobil etkin nokta).",
+    "hotspotYabanci": "Bu bilgisayarda başka bir Wi-Fi erişim noktası açık ({{ssid}}); PEMF'in Wi-Fi'si açılmadı. Telefonu o ağa bağlayın ya da önce o erişim noktasını Windows ayarlarından kapatın, sonra PEMF Vet Client'ı kapatıp yeniden açın.",
     "internetBaglantisi": "İnternet Bağlantısı",
     "kablosuzBaglanti": "Cihaz Wi-Fi'si (PEMF-Gateway)",
     "kuruluDegil": "Kurulu değil",

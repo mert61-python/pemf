@@ -190,6 +190,12 @@ def uc(monkeypatch, tmp_path):
     from servers import api_server, system_router
 
     monkeypatch.setattr(auth, "_require", True)
+    for ad in (
+        "PEMF_HOTSPOT",
+        "PEMF_HOTSPOT_PASS",
+        "PEMF_HOTSPOT_SSID",
+    ):  # R4b-F.1: koşucu (ci-esi) PEMF_HOTSPOT=0 verir → (b) kolu
+        monkeypatch.delenv(ad, raising=False)
     dosya = tmp_path / "PEMF_System" / "hotspot.json"
     monkeypatch.setattr(system_router, "_hotspot_dosyalari", lambda: [tmp_path / "yok" / "hotspot.json", dosya])
     return type("U", (), {"c": staticmethod(lambda adres: TestClient(api_server.app, client=adres)), "dosya": dosya})

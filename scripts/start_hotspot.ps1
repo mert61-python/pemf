@@ -27,6 +27,8 @@ $ErrorActionPreference = "Continue"
 $VarsayilanSsid = "PEMF-Gateway"
 $HotspotConf = Join-Path $env:ProgramData 'PEMF_System\hotspot.json'
 $HotspotConfKullanici = Join-Path $env:LOCALAPPDATA 'PEMF_System\hotspot.json'
+# R4b-F.1 (a): açık erişim noktası PEMF'in değilse (kullanıcı kendi adıyla açmış) adı buraya — cihaz ekranı okur (system_router). Parola YAZILMAZ.
+$HotspotDurumDosyalari = @((Join-Path $env:ProgramData 'PEMF_System\hotspot_durum.json'), (Join-Path $env:LOCALAPPDATA 'PEMF_System\hotspot_durum.json'))
 
 # Sessiz calisma (endustri-standardi): konsola HICBIR SEY yazma — bu script logon'da + her 3dk
 # calistigi icin konsola yazmak gorunur/flash pencereye yol acardi. Tani icin dosyaya logla (rotasyonlu).
@@ -71,6 +73,46 @@ function Stop-PemfHotspot($Yonetici, [string]$Ssid, [scriptblock]$Bekle) {
     $r = & $Bekle ($Yonetici.StopTetheringAsync())
     if ("$($r.Status)" -eq 'Success') { return "kapatildi (SSID=$uygulanan)" }
     return "kapatilamadi: $($r.Status) $($r.AdditionalErrorMessage)"
+}
+
+# ── R4b-F.1 (a): AÇIK ERİŞİM NOKTASI PEMF'İN Mİ? ────────────────────────────────────────────────────────────────────────────
+# Kullanıcı Windows'ta KENDİ adıyla hotspot açmışsa betik "zaten aktif" deyip çıkar (parola üretmez / uygulamaz), kapanışta `-Kapat`
+# "baska SSID — dokunulmadi" der. Eskiden cihaz ekranı bu ağ için PEMF parolasını ya da sonuç vermeyen "kapatıp yeniden açın"ı
+# gösteriyordu. Artık açık AP'nin adı YALNIZ OKUNUR (yapılandırma / başlatma YOK) ve PEMF'in adı değilse hotspot_durum.json'a yazılır;
+# PEMF'in adıysa dosya silinir; ad okunamadıysa dokunulmaz. Kapı: tests/test_R4bF1_hotspot_PEMF_acmadiysa_uc_durum_AYRI.py
+function Get-PemfHotspotYoneticisi {
+    try {
+        Add-Type -AssemblyName System.Runtime.WindowsRuntime
+        [Windows.Networking.NetworkOperators.NetworkOperatorTetheringManager, Windows.Networking.NetworkOperators, ContentType = WindowsRuntime] | Out-Null
+        [Windows.Networking.Connectivity.NetworkInformation, Windows.Networking.Connectivity, ContentType = WindowsRuntime] | Out-Null
+        $cp = [Windows.Networking.Connectivity.NetworkInformation]::GetInternetConnectionProfile()
+        if (-not $cp) { $cp = ([Windows.Networking.Connectivity.NetworkInformation]::GetConnectionProfiles() | Select-Object -First 1) }
+        if (-not $cp) { return $null }
+        return [Windows.Networking.NetworkOperators.NetworkOperatorTetheringManager]::CreateFromConnectionProfile($cp)
+    } catch { Log "Acik AP adi icin hotspot yoneticisi kurulamadi ($($_.Exception.GetType().Name))."; return $null }
+}
+
+function Get-PemfAcikSsid($Yonetici) {
+    if ($null -eq $Yonetici) { return '' }
+    try { return [string]$Yonetici.GetCurrentAccessPointConfiguration().Ssid } catch { return '' }
+}
+
+# Dönüş: 'pemf' (dosya silindi) | 'yabanci' (yazıldı) | 'yabanci-yazilamadi' | 'bilinmiyor' (ad okunamadı — dokunulmadı).
+function Set-PemfAcikAgDurumu([string]$AcikSsid, [string]$Ssid, [string[]]$Dosyalar) {
+    if (-not $AcikSsid) { return 'bilinmiyor' }
+    if ($AcikSsid -ceq $Ssid) {
+        foreach ($d in $Dosyalar) { Remove-Item -LiteralPath $d -Force -ErrorAction SilentlyContinue }
+        return 'pemf'
+    }
+    foreach ($d in $Dosyalar) {
+        try {
+            $klasor = Split-Path -Parent $d
+            if (-not (Test-Path -LiteralPath $klasor)) { New-Item -ItemType Directory -Path $klasor -Force -ErrorAction Stop | Out-Null }
+            (@{ yabanciSsid = $AcikSsid } | ConvertTo-Json -Compress) | Set-Content -LiteralPath $d -Encoding UTF8 -ErrorAction Stop
+            return 'yabanci'
+        } catch { Log "hotspot_durum.json yazilamadi ($d): $($_.Exception.GetType().Name)" }
+    }
+    return 'yabanci-yazilamadi'
 }
 
 if ($BekciKipi -and -not (Test-PemfBackendCalisiyor)) {
@@ -185,6 +227,12 @@ if ($Kapat) {
 if ($durum.Durum -eq 'sahip') {
     Log "Hotspot zaten aktif ($($durum.Ip)) — atlandı."
     if (-not $Pass) { Log "Cihaza ozel parola henuz URETILMEDI: acik hotspot onceki parolasiyla surer; kapandiktan sonraki acilista uretilir ve uygulanir." }
+    # R4b-F.1 (a): açık AP'nin adı YALNIZ OKUNUR (Kontrol kipi yalnız tespit — dosyaya da yazmaz).
+    if (-not $Kontrol) {
+        $acikSsid = Get-PemfAcikSsid (Get-PemfHotspotYoneticisi)
+        $agDurumu = Set-PemfAcikAgDurumu -AcikSsid $acikSsid -Ssid $Ssid -Dosyalar $HotspotDurumDosyalari
+        Log "Acik erisim noktasi: $agDurumu$(if ($agDurumu -like 'yabanci*') { " (SSID=$acikSsid) - PEMF parolasi bu agda GECMEZ; cihaz ekrani nedenini soyler" })"
+    }
     if ($Kontrol) { Write-Output "DURUM=sahip" }
     exit 0
 }
@@ -256,6 +304,8 @@ try {
             if (-not $ok) { Log "WinRT 4 denemede başlatamadı → netsh fallback (AX201'de desteklenmez)"; $useNetsh = $true }
         }
         else { Log "Hotspot zaten On: $(Get-PemfUygulananAp $mgr)" }
+        # R4b-F.1 (a): yapılandırma uygulanamadıysa (D6.58) AP Windows'taki BAŞKA adla açılmış olabilir → ekran PEMF parolasını göstermesin.
+        if (-not $useNetsh) { Log "Acik erisim noktasi: $(Set-PemfAcikAgDurumu -AcikSsid (Get-PemfAcikSsid $mgr) -Ssid $Ssid -Dosyalar $HotspotDurumDosyalari)" }
     }
 }
 catch { Log "Mobile Hotspot API hatası: $_ → netsh denenecek."; $useNetsh = $true }
@@ -265,4 +315,6 @@ if ($useNetsh) {
     netsh wlan set hostednetwork mode=allow ssid="$Ssid" key="$Pass" | Out-Null
     $res = (netsh wlan start hostednetwork 2>&1) -join ' '
     Log "netsh hostednetwork: $res"
+    # R4b-F.1 (a): barındırılan ağ PEMF'in adıyla kurulur → önceki "başka ad" kaydı kalkar.
+    [void](Set-PemfAcikAgDurumu -AcikSsid $Ssid -Ssid $Ssid -Dosyalar $HotspotDurumDosyalari)
 }

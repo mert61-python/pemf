@@ -118,7 +118,8 @@ def test_KRITIK_hotspot_BIZDE_acikken_parola_URETILMEZ_dosya_YAZILMAZ_ag_DEGISME
     cagri, gunluk, cikti = pc.kos("sahip")
     assert "PS=5.1" in cikti or cikti.strip() == "", cikti  # `exit 0` sarmalayıcıyı da bitirebilir
     assert pc.parola() is None, "açık hotspot'a UYGULANMAYACAK parola üretildi: ekran çalışmayan parolayı gösterir"
-    assert cagri == ["durum-olcumu sahip"], cagri
+    # R4b-F.1 (a): açık AP'nin ADI yalnız okunur (WinRT yöneticisi — burada sahte sınırda düşer); netsh / yapılandırma YOK.
+    assert cagri == ["durum-olcumu sahip", "winrt"], cagri
     assert "zaten aktif" in gunluk and "URETILMEDI" in gunluk and "URETILDI ve" not in gunluk, gunluk
 
 
@@ -134,7 +135,10 @@ def test_KRITIK_guncelleme_sirasi_acik_KAPANIR_sonraki_kosu_uretir_ve_AYNI_kosud
     assert "URETILDI ve kaydedildi" in gunluk and p not in gunluk
     once = pc.dosya.read_bytes()
     cagri, gunluk, _ = pc.kos("sahip")  # artık yeni parolayla açık
-    assert pc.dosya.read_bytes() == once and cagri == ["durum-olcumu sahip"]
+    assert pc.dosya.read_bytes() == once and cagri == [
+        "durum-olcumu sahip",
+        "winrt",
+    ]  # R4b-F.1 (a): yalnız ad okuma denemesi
     assert "parola kaynagi=dosya" in gunluk and "URETILMEDI" not in gunluk, gunluk
 
 
@@ -180,6 +184,12 @@ def uc(monkeypatch, tmp_path):
     from servers import api_server, system_router
 
     monkeypatch.setattr(auth, "_require", True)
+    for ad in (
+        "PEMF_HOTSPOT",
+        "PEMF_HOTSPOT_PASS",
+        "PEMF_HOTSPOT_SSID",
+    ):  # R4b-F.1: koşucu (ci-esi) PEMF_HOTSPOT=0 verir → (b) kolu
+        monkeypatch.delenv(ad, raising=False)
     dosya = tmp_path / "hotspot.json"
     monkeypatch.setattr(system_router, "_hotspot_dosyalari", lambda: [dosya])
     ag = {"hotspot_active": True, "internet_connected": True}

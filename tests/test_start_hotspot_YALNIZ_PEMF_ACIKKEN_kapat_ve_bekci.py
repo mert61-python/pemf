@@ -121,7 +121,11 @@ def test_KARSIT_bekci_kipi_PEMF_ACIKKEN_eskisi_gibi_ACIK_TUTAR(tmp_path):
     assert rc == 0
     assert "Bekci: PEMF backend calismiyor" not in gunluk
     assert "Hotspot zaten aktif" in gunluk, f"backend açıkken bekçi kipi açık tutma yoluna girmedi:\n{gunluk}"
-    assert "Get-NetIPAddress" in cagrilar and "Add-Type" not in cagrilar, cagrilar
+    # R4b-F.1 (a): açık AP'nin ADI yalnız OKUNUR (WinRT yöneticisi → `Add-Type`); açma / yapılandırma yoluna (netsh, "Hotspot AKTİF") GİRMEZ.
+    assert "Get-NetIPAddress" in cagrilar and not any(c.startswith("netsh") for c in cagrilar), cagrilar
+    assert "Acik erisim noktasi:" in gunluk and "Hotspot AKT" not in gunluk and "AP yapilandirmasi" not in gunluk, (
+        gunluk
+    )
 
 
 def test_KARSIT_kipsiz_cagri_backend_KAPALIYKEN_de_ACAR(tmp_path):

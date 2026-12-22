@@ -118,19 +118,58 @@ def _hotspot_dosyalari() -> list:
 
 
 def _hotspot_kimligi() -> tuple:
-    """HU-242.1: cihaz başına hotspot (SSID, parola) — ilk okunabilir dosyadan; yoksa (None, None). Parola GÜNLÜĞE yazılmaz."""
+    """HU-242.1: cihaz başına hotspot (SSID, parola); parola yoksa (None, None). Parola GÜNLÜĞE yazılmaz.
+
+    R4b-F.1 (c): öncelik betiğin `Get-PemfHotspotKimligi`siyle AYNI — ortam değişkeni (PEMF_HOTSPOT_SSID / PEMF_HOTSPOT_PASS; backend
+    betiği bu ortamla koşturur) → hotspot.json (sırayla) → varsayılan SSID. Parola ortamdan geliyorsa betik hotspot.json YAZMAZ; eskiden
+    yalnız dosya okunduğu için ekran uygulanmış parolayı göstermiyor, "kapatıp yeniden açın" diyordu (sonuç vermez)."""
     import json
 
+    ssid = os.environ.get("PEMF_HOTSPOT_SSID") or None
+    parola = os.environ.get("PEMF_HOTSPOT_PASS") or None
     for yol in _hotspot_dosyalari():
+        if ssid and parola:
+            break
         try:
             if not yol.is_file():
                 continue
             v = json.loads(yol.read_text(encoding="utf-8-sig"))
-            if isinstance(v, dict) and v.get("pass"):
-                return str(v.get("ssid") or "PEMF-Gateway"), str(v["pass"])
+            if isinstance(v, dict):
+                ssid = ssid or (str(v["ssid"]) if v.get("ssid") else None)
+                parola = parola or (str(v["pass"]) if v.get("pass") else None)
         except Exception:
             logger.warning("hotspot kimliği okunamadı (%s)", yol.name)
-    return None, None
+    if not parola:
+        return None, None
+    return ssid or "PEMF-Gateway", parola
+
+
+def _hotspot_durum_dosyalari() -> list:
+    """R4b-F.1 (a): `start_hotspot.ps1`in açık erişim noktası durum dosyası — hotspot.json ile AYNI klasörler, AYNI sıra."""
+    return [yol.with_name("hotspot_durum.json") for yol in _hotspot_dosyalari()]
+
+
+def _hotspot_yabanci_ssid() -> Optional[str]:
+    """R4b-F.1 (a): betiğin son ölçümünde açık erişim noktası PEMF'in DEĞİLSE (kullanıcı Windows'ta kendi adıyla açmış) onun adı; değilse
+    None. Betik bu durumda hotspot'a dokunmaz, `-Kapat` da kapatmaz → ekran PEMF parolasını / "kapatıp yeniden açın"ı göstermemeli."""
+    import json
+
+    for yol in _hotspot_durum_dosyalari():
+        try:
+            if not yol.is_file():
+                continue
+            v = json.loads(yol.read_text(encoding="utf-8-sig"))
+            ad = v.get("yabanciSsid") if isinstance(v, dict) else None
+            return str(ad) if ad else None
+        except Exception:
+            logger.warning("hotspot durum dosyası okunamadı (%s)", yol.name)
+    return None
+
+
+def _hotspot_pemf_acmiyor() -> bool:
+    """R4b-F.1 (b): `PEMF_HOTSPOT=0` — backend hotspot betiğini hiç koşturmaz (`backend_service._start_hotspot_safe` ile AYNI kural);
+    açık bir erişim noktası varsa PEMF'in değildir, parolasını PEMF bilmez ve kapatıp açmak sonuç vermez."""
+    return os.environ.get("PEMF_HOTSPOT", "1").strip() in ("0", "false", "False")
 
 
 @router.get("/api/gateway/status")
@@ -154,6 +193,11 @@ async def gateway_status(request: Request = None):  # HU-242.1: doğrudan çağr
     # Dosya okuması döngü dışında.
     ekran = request is not None and _cihaz_ekrani(request)
     hotspot_ssid, hotspot_parola = await asyncio.to_thread(_hotspot_kimligi) if ekran else (None, None)
+    # R4b-F.1 (a) / (b): açık erişim noktası PEMF'in değil → parolası PEMF'te yok; ekran nedenini söyler (yalnız cihazın kendi ekranı).
+    hotspot_yabanci = await asyncio.to_thread(_hotspot_yabanci_ssid) if ekran and hotspot_acik else None
+    pemf_acmiyor = ekran and _hotspot_pemf_acmiyor()
+    if hotspot_yabanci or pemf_acmiyor:
+        hotspot_ssid = hotspot_parola = None
     return {
         "mqttConnected": mqtt_state == "online" or bool(mosquitto_status.get("port_open")),
         "brokerRunning": bool(mosquitto_status.get("running") or mosquitto_status.get("port_open")),
@@ -181,7 +225,16 @@ async def gateway_status(request: Request = None):  # HU-242.1: doğrudan çağr
         "hotspotParola": hotspot_parola,
         # YALNIZ-EK (R4-A.1): hotspot açık ama cihaza özel parola henüz üretilmedi (güncellemede önceki parolasıyla açık kaldı; betik açık
         # hotspot'ta üretmez) → ekran satırı sessizce boş bırakmaz, nedeni ve yapılacağı yazar.
-        "hotspotParolaBekliyor": ekran and hotspot_acik and hotspot_parola is None,
+        # R4b-F.1: PEMF'in açmadığı erişim noktasında (a: başka ad, b: PEMF_HOTSPOT=0) ve parola ortamdan geliyorsa (c) "bekliyor" DENMEZ.
+        "hotspotParolaBekliyor": ekran
+        and hotspot_acik
+        and hotspot_parola is None
+        and not hotspot_yabanci
+        and not pemf_acmiyor,
+        # YALNIZ-EK (R4b-F.1 a): açık erişim noktası PEMF'in değil → adı (ekran "telefonu o ağa bağlayın ya da kapatıp yeniden açın" der).
+        "hotspotYabanciSsid": hotspot_yabanci,
+        # YALNIZ-EK (R4b-F.1 b): bu kurulumda PEMF Wi-Fi açmıyor (PEMF_HOTSPOT=0) — yalnız cihazın kendi ekranında true.
+        "hotspotPemfAcmiyor": bool(pemf_acmiyor and hotspot_acik),
         "mosquitto": mosquitto_status,
         "network": network_status,
     }
