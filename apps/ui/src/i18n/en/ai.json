@@ -1276,7 +1276,7 @@
       "eOngoru": "E (predicted)",
       "guven": "Localization confidence: {{guven}}%",
       "guvenDusuk": " — LOW, verify the position",
-      "hastaSecilmedi": "— not selected (saved without an owner)",
+      "hastaSecilmedi": "— not selected (saved without being linked to a record)",
       "kirliOnayPasif": "Approval is disabled: press Recalculate first (what you approve must be the plan shown).",
       "konum": "Position (mm): x {{x}} · y {{y}} · z {{z}}",
       "konumEskiOnayPasif": "Approval is disabled: the position measurement is more than 2 minutes old — press «Refresh position and recalculate» first (what you approve must be the plan shown).",

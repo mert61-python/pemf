@@ -3101,7 +3101,15 @@
    "metin": 51,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "— seçilmedi (sahipsiz kaydedilir)",
+     "sonra": [
+      "ai.pro.onay.hastaSecilmedi"
+     ],
+     "gerekce": "UX-041 (istem 136B G5-AI): 'sahipsiz' → 'hiçbir kayda bağlanmadan' (araştırma terimi tek sözcük) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/components/domain/PemfKapisiKutusu.tsx": {

@@ -93,7 +93,7 @@ it("KRİTİK: fantom ayarı kayıtlı değerlerle (sunucudan) dolu gelir; taban 
   const e = render(<KabinKalibrasyonuKarti model="fantom" />);
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
-  fireEvent.press(await e.findByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15: fantom / taban "Numune ayarları" katında
+  fireEvent.press(await e.findByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15: fantom / taban "Örnek ayarları" katında
   await waitFor(() => expect(e.getByTestId("kabin-kalibrasyonu-fantom-kalinlik").props.value).toBe("1.5"));
   expect(e.getByTestId("kabin-kalibrasyonu-fantom-derinlik").props.value).toBe("0.4");
   expect(e.getByTestId("kabin-kalibrasyonu-fantom-boy").props.value).toBe("6");

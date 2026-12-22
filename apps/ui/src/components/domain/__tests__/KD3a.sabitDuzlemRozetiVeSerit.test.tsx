@@ -3,7 +3,7 @@
  * KD-3a (B-KD3a.1, tezgâh 2026-11-11): SABİT DÜZLEM kipinde AI Pro rozeti / şeridi / onay penceresi ArUco metnine düşüyordu —
  * "Konum ölçülemedi — kabin işareti (arka duvardaki kare kod) kadrajda görünmüyor" (sahibin ekran görüntüleri: hazırlıkta taban ayarı
  * yanlışken ve onay penceresinde konum GEÇERLİYKEN). Artık: ölçüldüyse "kabin kalibrasyonuyla ölçüldü ✓", kapı FİZİKSEL nedenle
- * kestiyse sunucunun eylem metni, ikisi yoksa "numune aranıyor". ArUco kipi (aruco_pnp / pixel) DEĞİŞMEDİ (karşıt).
+ * kestiyse sunucunun eylem metni, ikisi yoksa "örnek aranıyor". ArUco kipi (aruco_pnp / pixel) DEĞİŞMEDİ (karşıt).
  * ⚠️ Beklenen metinler BURADA sabittir (üründen okunmaz).
  */
 jest.mock("react-native", () => {
@@ -84,13 +84,13 @@ const SERIT = {
 };
 
 describe("KD-3a sabit düzlem rozeti", () => {
-  it("TR: ölçüldü / kapı eylemi / numune aranıyor — ArUco metni YOK", () => {
+  it("TR: ölçüldü / kapı eylemi / örnek aranıyor — ArUco metni YOK", () => {
     const olc = metin(render(<KalibrasyonRozeti yontem="sabit_duzlem" localized />));
     expect(olc).toBe("3B konum: kabin kalibrasyonuyla ölçüldü ✓");
     const eng = metin(render(<KalibrasyonRozeti yontem="sabit_duzlem" kapiEylem={EYLEM_TR} />));
     expect(eng).toBe(`Konum ölçülemedi — ${EYLEM_TR}`);
     const bek = metin(render(<KalibrasyonRozeti yontem="sabit_duzlem" />));
-    expect(bek).toBe("3B konum: kabin kalibrasyonuyla ölçülecek — numune aranıyor.");
+    expect(bek).toBe("3B konum: kabin kalibrasyonuyla ölçülecek — örnek aranıyor.");
     for (const m of [olc, eng, bek]) expect(m).not.toContain("kare kod");
   });
 

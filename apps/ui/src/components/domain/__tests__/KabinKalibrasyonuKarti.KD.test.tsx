@@ -1,7 +1,7 @@
 /**
  * KD · Y260 (istem 44 §2) + KD-2 çok konumlu — Kabin kalibrasyonu ekranı: Kalibre et → kare (kuyular SUNUCUDA otomatik, köşeler numaralı;
  * dokunma yok) → numaralı köşelerden ≥ 2'sinin sol / ön cm'si → Konumu ekle → ikinci konum → lens → Hesapla (2 konumdan önce kapalı) →
- * sonuç → Kaydet (lens uyarısı AÇIK onay ister) · Doğrula (≥ 1 köşe → MERKEZ farkı) · numune tabanı (lens → taban uzaklığı) · kalibre
+ * sonuç → Kaydet (lens uyarısı AÇIK onay ister) · Doğrula (≥ 1 köşe → MERKEZ farkı) · örnek tabanı (lens → taban uzaklığı) · kalibre
  * etmeden devam · fantom ayarı. Kurallar ve nedenler SUNUCUDAN (arayüz uydurmaz). TR + EN. Sahte yalnız ağ sınırında.
  */
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
@@ -233,13 +233,13 @@ it("Doğrula: numaralı köşelerden ölçülenler → MERKEZ farkı (geçti / k
   ]);
 });
 
-it("KRİTİK: numune tabanı — lens yüksekliğiyle dolu alan, uzaklık gönderilir, yükseltme sunucudan", async () => {
+it("KRİTİK: örnek tabanı — lens yüksekliğiyle dolu alan, uzaklık gönderilir, yükseltme sunucudan", async () => {
   mockGet.mockResolvedValue(GECERLI);
   mockPost.mockResolvedValue({ durum: { ...GECERLI, tabanYukseltmesiCm: 5 } });
   const ekran = render(<KabinKalibrasyonuKarti model="petri" />);
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
-  fireEvent.press(await ekran.findByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15: numune tabanı "Numune ayarları" katında
+  fireEvent.press(await ekran.findByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15: örnek tabanı "Örnek ayarları" katında
   const alan = await ekran.findByTestId("kabin-kalibrasyonu-taban-uzaklik");
   await waitFor(() => expect(ekran.getByTestId("kabin-kalibrasyonu-taban-uzaklik").props.value).toBe("36.5"));
   fireEvent.changeText(alan, "31,5");
@@ -280,13 +280,13 @@ it("Fantom ayarı yalnız fantom modelinde ve geçerli kalibrasyonda; değerler 
   fireEvent.press(p.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(p.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
   await p.findByTestId("kabin-kalibrasyonu-durum");
-  fireEvent.press(p.getByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15: petride Numune ayarları açıkken de fantom YOK
+  fireEvent.press(p.getByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15: petride Örnek ayarları açıkken de fantom YOK
   expect(p.getByTestId("kabin-kalibrasyonu-taban")).toBeTruthy();
   expect(p.queryByTestId("kabin-kalibrasyonu-fantom")).toBeNull();
   const ekran = render(<KabinKalibrasyonuKarti model="fantom" />);
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
-  fireEvent.press(await ekran.findByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15: fantom ayarı "Numune ayarları" katında
+  fireEvent.press(await ekran.findByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15: fantom ayarı "Örnek ayarları" katında
   await ekran.findByTestId("kabin-kalibrasyonu-fantom");
   fireEvent.changeText(ekran.getByTestId("kabin-kalibrasyonu-fantom-kalinlik"), "3");
   fireEvent.changeText(ekran.getByTestId("kabin-kalibrasyonu-fantom-derinlik"), "0,5");
@@ -316,7 +316,7 @@ it("TR + EN: başlık, köşe adları ve sabit metinler iki dilde (TR birebir)",
   expect(TR["ai.kalibrasyon.baslik"]).toBe("Kabin kalibrasyonu");
   expect(TR["ai.kalibrasyon.kose.onSol"]).toBe("Ön-sol");
   expect(TR["ai.kalibrasyon.devam.dugme"]).toBe("Kalibre etmeden devam et");
-  expect(TR["ai.kalibrasyon.taban.uzaklik"]).toBe("Lens → numune tabanı (cm)");
+  expect(TR["ai.kalibrasyon.taban.uzaklik"]).toBe("Lens → örnek tabanı (cm)");
   for (const k of Object.keys(TR).filter((a) => a.startsWith("ai.kalibrasyon."))) expect(EN[k]).toBeTruthy();
   await act(async () => {
     await i18n.changeLanguage("en");

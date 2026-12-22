@@ -41,7 +41,7 @@ afterEach(async () => {
 it("KRİTİK S-242.1: kuyu aralığı %5,2 saptı → onay penceresinde KAPI UYARISI (sapma + eylem); onay düğmesi yine ETKİN", () => {
   const { u } = ac({ kapi_uyarilari: [{ kod: "kuyu_araligi_sapti", sapma: 0.052 }] });
   expect(uyarilar(u)).toEqual([
-    "⚠ Kuyu aralığı %5,2 saptı — hedef konumu kayık olabilir; plaka altlığı / numune tabanı yüksekliğini denetleyin.",
+    "⚠ Kuyu aralığı %5,2 saptı — hedef konumu kayık olabilir; plaka altlığı / örnek tabanı yüksekliğini denetleyin.",
   ]);
   expect(u.getByTestId("ai-onay-onayla").props.accessibilityState?.disabled ?? false).toBe(false);
 });

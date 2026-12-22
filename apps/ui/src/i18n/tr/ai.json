@@ -674,7 +674,7 @@
       "ac": "Gelişmiş (elle kalibrasyon, paket) ▸",
       "kapat": "Gelişmiş ▾"
     },
-    "gorusAlani": "Kamera tabanda ön profil çıkıntısından ilk ~{{on}} cm'yi görmüyor (kör bölge) — numuneyi halkaların içine koyun.",
+    "gorusAlani": "Kamera tabanda ön profil çıkıntısından ilk ~{{on}} cm'yi görmüyor (kör bölge) — örneği halkaların içine koyun.",
     "hata": "Kalibrasyon isteği başarısız — yeniden deneyin.",
     "hesapla": "Hesapla",
     "isaret": {
@@ -734,10 +734,10 @@
     "lensBaslik": "Lens konumu ve yüksekliği (ölçü, cm) — kalibrasyonu denetler; taban yüksekliği ayarı da buna göre",
     "lensSonKalibrasyondan": "Son kalibrasyondan (ölçülen değerler) — kamera oynamadıysa aynen kullanın.",
     "numune": {
-      "ac": "Numune ayarları ▸",
-      "kapat": "Numune ayarları ▾",
+      "ac": "Örnek ayarları ▸",
+      "kapat": "Örnek ayarları ▾",
       "ozetFantom": "Fantom {{kalinlik}} cm",
-      "ozetTaban": "Numune tabanı +{{cm}} cm"
+      "ozetTaban": "Örnek tabanı +{{cm}} cm"
     },
     "olcuAciklama": "Görüntüdeki numaralı köşelerden en az ikisinin (tercihen çapraz: 1 ve 3 ya da 2 ve 4) sol ve ön alüminyum profilin İÇ ÇIKINTISINA uzaklığını cm olarak girin (cama değil — cama ölçmek her eksende ~1,5 cm fark verir).",
     "onCm": "Ön — profilin iç çıkıntısına (cm)",
@@ -785,13 +785,13 @@
       "uyum": "Ölçüm uyumu: {{mm}} mm (sınır {{esik}} mm) · konum yayılımı {{cm}} cm"
     },
     "taban": {
-      "aciklama": "Petri / fantom bir altlığın üstündeyse lensten numune tabanına uzaklığı ölçüp girin (kalibrasyonda lens yüksekliği {{lens}} cm; altlık yoksa bu değer).",
-      "baslik": "Numune tabanı",
+      "aciklama": "Petri / fantom bir altlığın üstündeyse lensten örnek tabanına uzaklığı ölçüp girin (kalibrasyonda lens yüksekliği {{lens}} cm; altlık yoksa bu değer).",
+      "baslik": "Örnek tabanı",
       "durum": "Taban yükseltmesi: {{cm}} cm",
       "kaydedildi": "Taban yüksekliği kaydedildi (yükseltme {{cm}} cm).",
       "lensYok": "Kalibrasyonda lens yüksekliği yok — taban yüksekliğini ayarlamak için lens ölçüsüyle yeniden kalibre edin.",
       "uygula": "Uygula",
-      "uzaklik": "Lens → numune tabanı (cm)"
+      "uzaklik": "Lens → örnek tabanı (cm)"
     },
     "yenidenKare": "Yeniden kare al"
   },
@@ -1161,7 +1161,7 @@
       "secenek": "{{f}} Hz"
     },
     "gecikmeIpucu": " · Bulunamıyor: ortamın ışığını artırın, 1-2 metre mesafeye gelin, hayvanı kadraja tam alın.",
-    "gecikmeIpucuArastirma": " · Hâlâ bulunamadı: numuneyi kabinin ortasına düz yerleştirin ve kabin ışığını kontrol edin.",
+    "gecikmeIpucuArastirma": " · Hâlâ bulunamadı: örneği kabinin ortasına düz yerleştirin ve kabin ışığını kontrol edin.",
     "gecikmeIpucuKabin": " · Bulunamıyor: hayvanı kabinin ortasına alın ve kabin ışığını kontrol edin.",
     "gecikmeIpucuPetri": " · Hâlâ bulunamadı: plakayı kabinin ortasına düz yerleştirin ve kabin ışığını kontrol edin.",
     "guven": {
@@ -1200,7 +1200,7 @@
     "kalibrasyon": {
       "bekliyor": "3B konum: henüz ölçülmedi — kamera açılınca ölçülür.",
       "dogrulandi": "3B konum: kabin işaretiyle doğrulandı ✓",
-      "duzlemBekliyor": "3B konum: kabin kalibrasyonuyla ölçülecek — numune aranıyor.",
+      "duzlemBekliyor": "3B konum: kabin kalibrasyonuyla ölçülecek — örnek aranıyor.",
       "duzlemOlculdu": "3B konum: kabin kalibrasyonuyla ölçüldü ✓",
       "duzlemOlculemedi": "Konum ölçülemedi — {{eylem}}",
       "olculemedi": "Konum ölçülemedi — kabin işareti (arka duvardaki kare kod) kadrajda görünmüyor. Kamerayı işaret ve hedef aynı karede kalacak şekilde ayarlayın.",
@@ -1276,14 +1276,14 @@
       "eOngoru": "E (öngörü)",
       "guven": "Lokalizasyon güveni: %{{guven}}",
       "guvenDusuk": " — DÜŞÜK, konumu doğrulayın",
-      "hastaSecilmedi": "— seçilmedi (sahipsiz kaydedilir)",
+      "hastaSecilmedi": "— seçilmedi (hiçbir kayda bağlanmadan kaydedilir)",
       "kirliOnayPasif": "Onay pasif: önce Yeniden hesapla'ya basın (onaylanan, ekranda görünen plan olmalı).",
       "konum": "Konum (mm): x {{x}} · y {{y}} · z {{z}}",
       "konumEskiOnayPasif": "Onay pasif: konum ölçümü 2 dakikadan eski — önce «Konumu tazele ve yeniden hesapla»ya basın (onaylanan, ekrandaki plan olmalı).",
       "konumEskidi": "Konum ölçümü iki dakikadan eski — pencereyi kapatıp hazırlığı yeniden başlatın, sonra yeniden hesaplayın.",
-      "konumTazelenemedi": "Konum tazelenemedi: kamera 30 sn içinde hedefi yeniden bulamadı. Numunenin yerinde durduğunu kontrol edip yeniden deneyin ya da pencereyi kapatıp hazırlığı yeniden başlatın.",
+      "konumTazelenemedi": "Konum tazelenemedi: kamera 30 sn içinde hedefi yeniden bulamadı. Örneğin yerinde durduğunu kontrol edip yeniden deneyin ya da pencereyi kapatıp hazırlığı yeniden başlatın.",
       "kosulsuz": "⚠ KOŞULSUZ öneri: plaka, kalite ve güven engelleri atlandı; konum doğrulanmamış olabilir. Onaylarsanız seans bu kipte sürer.",
-      "kuyuAraligiUyari": "⚠ Kuyu aralığı %{{sapma}} saptı — hedef konumu kayık olabilir; plaka altlığı / numune tabanı yüksekliğini denetleyin.",
+      "kuyuAraligiUyari": "⚠ Kuyu aralığı %{{sapma}} saptı — hedef konumu kayık olabilir; plaka altlığı / örnek tabanı yüksekliğini denetleyin.",
       "leadDeney": "Deney seansı <kalin>onaylanmadan başlamaz</kalin>. Aşağıdaki parametreleri inceleyip onaylayın veya gerekçesiyle reddedin.",
       "leadOtonom": "Otonom seans <kalin>onaylanmadan başlamaz</kalin>. Aşağıdaki parametreleri inceleyip onaylayın veya gerekçesiyle reddedin.",
       "odak": {

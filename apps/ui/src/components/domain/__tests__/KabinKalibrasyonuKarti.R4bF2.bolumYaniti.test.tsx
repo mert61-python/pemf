@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * R4b-F.2 (2.4.2 R4b FARK incelemesi, DÜŞÜK) — bir bölümün eylemi ÖTEKİ bölümde silinmiş değeri geri doldurmaz; istek sürerken yazılan ezilmez.
- * ÖLÇÜLEN (R4b sondası `F_sonda\kart.test.tsx`): S5 — tümör derinliği silinip numune tabanında "Uygula" → derinlik kutusuna 1.5 geri
+ * ÖLÇÜLEN (R4b sondası `F_sonda\kart.test.tsx`): S5 — tümör derinliği silinip örnek tabanında "Uygula" → derinlik kutusuna 1.5 geri
  * geliyordu (yanıt eylem kipinde `durumUygula` → boş kutuların HEPSİ dolar); S2 — Kaydet isteği sürerken "2" → "2.5" yapılınca kutu "2"ye
  * dönüyordu. 2.4.1'de bu iki düğme kutulara hiç dokunmuyordu. SÖZLEŞME: fantom Kaydet / taban Uygula yanıtı YALNIZ kendi bölümünün
  * kutularını (fantom: dört kutu, taban: uzaklık) sunucudaki değerle yazar (R4-B.2: kayıtlı değer

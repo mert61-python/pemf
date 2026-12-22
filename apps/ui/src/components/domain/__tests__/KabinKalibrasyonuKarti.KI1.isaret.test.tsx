@@ -53,7 +53,7 @@ it("KRİTİK: normal ekranda ÖLÇÜ İSTENMEZ — cetvel / Kalibre et / Doğrul
   }
   expect(e.getByTestId("kabin-kalibrasyonu-isaret-denetle")).toBeTruthy();
   expect(e.getByText(TR["ai.kalibrasyon.isaret.aciklama"])).toBeTruthy();
-  // KA KP15: numune tabanı (sahibin ayarı) "Numune ayarları" katında — kapalı, başlıkta özet; açılınca erişilir
+  // KA KP15: örnek tabanı (sahibin ayarı) "Örnek ayarları" katında — kapalı, başlıkta özet; açılınca erişilir
   expect(e.queryByTestId("kabin-kalibrasyonu-taban")).toBeNull();
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-numune-ac"));
   expect(e.getByTestId("kabin-kalibrasyonu-taban")).toBeTruthy();

@@ -92,7 +92,7 @@ async function oneriPenceresi() {
 const sonOpts = (yol: string) => (apiPost as jest.Mock).mock.calls.filter((k) => k[0] === yol).pop()?.[3];
 
 it("KRİTİK B4: 'Yeniden hesapla' reddi (dozSapmasi) pencerenin İÇİNDE, eylem metniyle; istek SESSİZ (arkada balon yok)", async () => {
-  mockHesapRet = { durum: 409, detay: "Model bu konumda istenen dozu tutturamadı (beklenen 0,61 mT, istenen 0,55 mT; sınır %10) — sürülmedi. Dozu biraz değiştirip yeniden hesaplayın ya da numuneyi hafifçe kaydırın." };
+  mockHesapRet = { durum: 409, detay: "Model bu konumda istenen dozu tutturamadı (beklenen 0,61 mT, istenen 0,55 mT; sınır %10) — sürülmedi. Dozu biraz değiştirip yeniden hesaplayın ya da örneği hafifçe kaydırın." };
   const u = await oneriPenceresi();
   await act(async () => { fireEvent.press(u.getByTestId("odak-yeniden-hesapla")); });
   expect(sonOpts("/ai/pro/propose")).toMatchObject({ silent: true });

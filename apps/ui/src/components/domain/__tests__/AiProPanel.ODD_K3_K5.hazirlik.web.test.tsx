@@ -2,7 +2,7 @@
 /**
  * ODD K-3 / K-4 / K-5 (ODK-B keşfi 18-11, sahip 14–15.png): hazırlık sürerken ana düğme pasif görünümlü "Hazırlanıyor…" idi (yalnız şeritte
  * küçük "Vazgeç"; düğmeye basmak hazırlığı YENİDEN başlatıyordu) → "Hazırlığı durdur" ve basınca hazırlık durur. Petride gecikme ipucu
- * "numuneyi" değil "plakayı" der. "✓ Konumlandı" yalnız önizleme / seans sürerken (seans bitince yeşil kalıyordu). Düzen `AP22` ile aynı.
+ * "örneği" değil "plakayı" der. "✓ Konumlandı" yalnız önizleme / seans sürerken (seans bitince yeşil kalıyordu). Düzen `AP22` ile aynı.
  */
 jest.mock("react-native", () => {
   const RN = jest.requireActual("react-native");
@@ -82,11 +82,11 @@ it("KARŞIT K-3: hazırlık yokken düğme YOK", async () => {
   expect(u.queryByTestId("ai-pro-hazirlik-durdur")).toBeNull();
 });
 
-it("KRİTİK K-5: petride 45 sn sonra gecikme ipucu 'plakayı' der ('numuneyi' DEĞİL)", async () => {
+it("KRİTİK K-5: petride 45 sn sonra gecikme ipucu 'plakayı' der ('örneği' DEĞİL)", async () => {
   const u = await hazirlikta();
   await ilerle(48000);
   expect(metin(u)).toContain("Hâlâ bulunamadı: plakayı kabinin ortasına düz yerleştirin");
-  expect(metin(u)).not.toContain("numuneyi kabinin ortasına");
+  expect(metin(u)).not.toContain("örneği kabinin ortasına");
 });
 
 it("KRİTİK K-4: hazırlık / seans yokken '✓ Konumlandı' gösterilmez (sunucu önbelleği lokalize olsa da)", async () => {

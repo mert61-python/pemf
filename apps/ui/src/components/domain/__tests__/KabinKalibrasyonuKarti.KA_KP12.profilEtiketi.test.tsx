@@ -55,7 +55,7 @@ it("KRİTİK KP12: köşe kutuları ve ölçü açıklaması PROFİLİN İÇ ÇI
   expect(e.getByTestId("kabin-kalibrasyonu-on-0").props.placeholder).toBe("Ön — profilin iç çıkıntısına (cm)");
   expect(e.getByText(/alüminyum profilin İÇ ÇIKINTISINA uzaklığını cm olarak girin \(cama değil/)).toBeTruthy();
   expect(e.getByTestId("kabin-kalibrasyonu-gorus").props.children).toBe(
-    "Kamera tabanda ön profil çıkıntısından ilk ~4.0 cm'yi görmüyor (kör bölge) — numuneyi halkaların içine koyun.",
+    "Kamera tabanda ön profil çıkıntısından ilk ~4.0 cm'yi görmüyor (kör bölge) — örneği halkaların içine koyun.",
   );
   expect(e.queryByText(/cama \(cm\)|sol cama ve ön cama/)).toBeNull();
 });

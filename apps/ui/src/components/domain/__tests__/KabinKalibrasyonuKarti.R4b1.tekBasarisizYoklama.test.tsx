@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * R4b-1 (2.4.2 R4b, istem 136 G2) — kalibrasyon kartında 5 sn'lik yoklama BİR kez başarısız olunca "Numune ayarları" bölümü kayboluyordu.
+ * R4b-1 (2.4.2 R4b, istem 136 G2) — kalibrasyon kartında 5 sn'lik yoklama BİR kez başarısız olunca "Örnek ayarları" bölümü kayboluyordu.
  * ÖLÇÜLEN (R4b sondası `ZINCIR\R242\r4b\sonda\tekhata.test.tsx`): yoklama yanıtı `null` (zaman aşımı / ağ hatası, `silent`) → `durumUygula(null)`
  * durumu siliyordu → bölüm sonraki yoklamaya dek çizilmiyordu (yazılan değer korunsa da klavye kapanıyor, kullanıcı alanı kaybediyordu).
  * SÖZLEŞME: başarısız okuma (null) SON İYİ DURUMU korur — bölüm ve yazılan değer yerinde kalır; sonraki başarılı okuma durumu yeniler

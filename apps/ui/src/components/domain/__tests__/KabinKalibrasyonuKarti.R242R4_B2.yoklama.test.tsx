@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * R4-B.2 (istem 120 R4 bağımsız inceleme, 2.4.2 gerilemesi — yayından önce düzeltildi, Y545): TE-14 (b) kart durumunu 5 sn'de bir
- * yokluyor; `durumUygula` BOŞ kutuyu kayıtlı değerle yeniden dolduruyordu → kullanıcı değiştirmek için sildiği fantom / numune tabanı
+ * yokluyor; `durumUygula` BOŞ kutuyu kayıtlı değerle yeniden dolduruyordu → kullanıcı değiştirmek için sildiği fantom / örnek tabanı
  * değerini geri buluyor ("1.5" + "2" → "1.52"), isteğe bağlı boy / en silinmiş hâliyle hiç gönderilemiyordu.
  * SÖZLEŞME: yoklama kutuya yalnız sunucudan İLK KEZ gelen değeri yazar (GEÇ GELEN VERİ: ilk durum ya da tek tek alanlar sonradan gelebilir);
  * bir kez dolmuş kutuya dokunmaz. Kullanıcı eylemi boş kutuyu doldurur; Kaydet / Uygula sonrası kutu SUNUCUDA KAYITLI değeri
@@ -68,7 +68,7 @@ async function numuneAcik() {
   return e;
 }
 
-it("KRİTİK R4-B.2: kullanıcının SİLDİĞİ fantom / numune tabanı değeri yoklamalarla GERİ GELMEZ; dolu kutular aynen", async () => {
+it("KRİTİK R4-B.2: kullanıcının SİLDİĞİ fantom / örnek tabanı değeri yoklamalarla GERİ GELMEZ; dolu kutular aynen", async () => {
   const e = await numuneAcik();
   expect(kutular(e)).toEqual(["3", "1.5", "9.9", "8.6", "38.8"]);
   await yaz(e, "fantom-derinlik", "");
@@ -129,7 +129,7 @@ it("KRİTİK R4b-2: boy silinip yalnız en yazılınca YARIM çift olduğu gibi 
   expect(e.getByText(ileti)).toBeTruthy();
 });
 
-it("R4-B.2: Uygula (numune tabanı) sonrası kutu sunucudaki değerden; o sırada yazılmış fantom değeri EZİLMEZ", async () => {
+it("R4-B.2: Uygula (örnek tabanı) sonrası kutu sunucudaki değerden; o sırada yazılmış fantom değeri EZİLMEZ", async () => {
   const e = await numuneAcik();
   await yaz(e, "fantom-kalinlik", "4");
   await yaz(e, "taban-uzaklik", "36,84");

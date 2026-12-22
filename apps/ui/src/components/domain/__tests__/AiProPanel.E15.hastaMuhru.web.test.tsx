@@ -149,5 +149,5 @@ it("KARŞIT E15: hasta seçilmeden (bilinçli onayla) başlatılan öneri BOŞ h
   const g = oneriGovdeleri();
   expect(g.length).toBeGreaterThan(0);
   expect([g[0].patient_id, g[0].patient_name]).toEqual(["", ""]);
-  expect(metaSatiri("Hasta", "— seçilmedi (sahipsiz kaydedilir)")).toBe(true);
+  expect(metaSatiri("Hasta", "— seçilmedi (hiçbir kayda bağlanmadan kaydedilir)")).toBe(true);
 });

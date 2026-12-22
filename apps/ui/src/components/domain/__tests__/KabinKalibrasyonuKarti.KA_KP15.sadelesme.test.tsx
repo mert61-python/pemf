@@ -1,8 +1,8 @@
 /**
  * KA KP15 (istem 112 · Y473 / Y476) — KALİBRASYON KARTI SADELEŞMESİ (işlev SİLİNMEZ — gizlenir / katlanır).
  * SÖZLEŞME: (1) temel akış hep açık — işaret durumu, yan yana [İşaretleri denetle] [Doğrula] (Doğrula elle katından çıktı; aynı uç), Doğrula
- * karesi + köşe girişleri + doğrulama sonucu; "son oynama" notu yalnız son 24 saatteyse. (2) "Numune ayarları" katı kapalı (başlıkta özet:
- * numune tabanı, fantom modelinde fantom kalınlığı): numune tabanı + fantom ayarı. (3) "Gelişmiş" katı kapalı: elle kalibrasyon (Kalibre et …),
+ * karesi + köşe girişleri + doğrulama sonucu; "son oynama" notu yalnız son 24 saatteyse. (2) "Örnek ayarları" katı kapalı (başlıkta özet:
+ * örnek tabanı, fantom modelinde fantom kalınlığı): örnek tabanı + fantom ayarı. (3) "Gelişmiş" katı kapalı: elle kalibrasyon (Kalibre et …),
  * kalibre etmeden devam, elle kalibrasyon notları, paket dışa / içe aktar (web; KK1 web testi). Katlar açılınca HEPSİ erişilebilir ve eski eylemleri çağırır;
  * kilitliyken düğmeler pasif. testID'ler korunur. TR + EN. Sahte yalnız ağ sınırında. Beklenen metinler BURADA sabit.
  */
@@ -66,8 +66,8 @@ it("KRİTİK KP15: ilk çizimde İşaretleri denetle + Doğrula görünür; elle
   expect(e.getByTestId("kabin-kalibrasyonu-dogrula-baslat")).toBeTruthy();
   for (const id of GIZLI) expect(e.queryByTestId(`kabin-kalibrasyonu-${id}`)).toBeNull();
   expect(e.getByTestId("kabin-kalibrasyonu-numune-ac")).toBeTruthy();
-  expect(e.getByText("Numune ayarları ▸")).toBeTruthy();
-  expect(e.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Numune tabanı +1.5 cm · Fantom 3.0 cm");
+  expect(e.getByText("Örnek ayarları ▸")).toBeTruthy();
+  expect(e.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Örnek tabanı +1.5 cm · Fantom 3.0 cm");
   expect(e.getByText("Gelişmiş (elle kalibrasyon, paket) ▸")).toBeTruthy();
   expect(mockPost).not.toHaveBeenCalled();
 });
@@ -88,10 +88,10 @@ it("KRİTİK KP15: Doğrula TEMEL akışta — kare + köşe girişleri (profil 
   expect(e.queryByTestId("kabin-kalibrasyonu-gelismis")).toBeNull();
 });
 
-it("KRİTİK KP15: Numune ayarları açılınca taban + fantom erişilir ve eski uçları çağırır; kapanınca gizlenir", async () => {
+it("KRİTİK KP15: Örnek ayarları açılınca taban + fantom erişilir ve eski uçları çağırır; kapanınca gizlenir", async () => {
   const e = await ekran("fantom");
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-numune-ac"));
-  expect(e.getByText("Numune ayarları ▾")).toBeTruthy();
+  expect(e.getByText("Örnek ayarları ▾")).toBeTruthy();
   expect(e.getByTestId("kabin-kalibrasyonu-numune")).toBeTruthy();
   fireEvent.changeText(e.getByTestId("kabin-kalibrasyonu-taban-uzaklik"), "36");
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-taban-uygula")); });
@@ -146,7 +146,7 @@ it("KP15: 'son oynama' notu yalnız son 24 saatte; eski oynama gösterilmez", as
   expect(e3.queryByTestId("kabin-kalibrasyonu-oynadi")).toBeNull();
 });
 
-it("KP15: kalibrasyon yokken Doğrula ve Numune ayarları YOK; Gelişmiş (elle kalibrasyon) erişilir; petride fantom özeti yok", async () => {
+it("KP15: kalibrasyon yokken Doğrula ve Örnek ayarları YOK; Gelişmiş (elle kalibrasyon) erişilir; petride fantom özeti yok", async () => {
   mockGet.mockResolvedValue({ var: false, gecerli: false, kaynak: null, hataMetni: "SUNUCU: kalibrasyon yok", isaret: { ...ISARET, gecerli: false, gorunen: 0 } });
   const e = await ekran();
   expect(e.queryByTestId("kabin-kalibrasyonu-dogrula-baslat")).toBeNull();
@@ -156,7 +156,7 @@ it("KP15: kalibrasyon yokken Doğrula ve Numune ayarları YOK; Gelişmiş (elle 
   e.unmount();
   mockGet.mockResolvedValue(HAZIR);
   const e2 = await ekran("petri");
-  expect(e2.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Numune tabanı +1.5 cm");
+  expect(e2.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Örnek tabanı +1.5 cm");
 });
 
 it("KP15 EN: kat başlıkları ve özet İngilizce", async () => {
@@ -184,10 +184,10 @@ it("KP15 kolları: Doğrula karesinde plaka yok + sunucu metni yok → genel hat
   expect(e.queryByTestId("kabin-kalibrasyonu-sol-0")).toBeNull();
 });
 
-it("KP15 kolları: Numune ayarlarında lens ölçümü yoksa uyarı; yükseltme yoksa 0", async () => {
+it("KP15 kolları: Örnek ayarlarında lens ölçümü yoksa uyarı; yükseltme yoksa 0", async () => {
   mockGet.mockResolvedValueOnce({ ...HAZIR, olculenLensTabanCm: null, tabanYukseltmesiCm: undefined });
   const e = await ekran();
-  expect(e.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Numune tabanı +0.0 cm");
+  expect(e.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Örnek tabanı +0.0 cm");
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-numune-ac"));
   expect(e.getByText(i18n.t("ai.kalibrasyon.taban.lensYok"))).toBeTruthy();
   expect(e.queryByTestId("kabin-kalibrasyonu-taban-uzaklik")).toBeNull();
