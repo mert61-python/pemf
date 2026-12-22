@@ -1,11 +1,8 @@
 {
-  "aciklama": "Gerçek zamanlı manyetik alan ve sıcaklık izleme",
   "akim": "Akım",
   "alanSonda": "Alan (sonda)",
-  "anlikDegerler": "Anlık Değerler",
   "baglantiYok": "BAĞLANTI YOK",
   "bagliDegil": "Bağlı değil",
-  "baslik": "📡 Sensör Monitörü",
   "eksen": "Eksen:",
   "gecikmeli": "GECİKMELİ",
   "geziciSonda": "🧲 gezici sonda",
@@ -13,6 +10,12 @@
   "manyetik": "● Manyetik (mT)",
   "manyetikEtiket": "Manyetik",
   "rozetCanli": "CANLI",
+  "serit": {
+    "bagliDegil": "bağlı değil",
+    "calisiyor": "çalışıyor",
+    "etiket": "Bobin durumu",
+    "hazir": "hazır"
+  },
   "sicaklik": "-- Sıcaklık (°C)",
   "zaman": {
     "canliyaDon": "Canlıya dön",

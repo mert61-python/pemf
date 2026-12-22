@@ -1264,20 +1264,6 @@
   },
   {
    "yuzey": "arayuz",
-   "anahtar": "sensor.baslik",
-   "tur": "bobin",
-   "kaynak": "apps/ui/src/screens/SensorMonitorScreen.tsx",
-   "aciklama": "K-5 bekleyen: 📡 Sensör Monitörü"
-  },
-  {
-   "yuzey": "arayuz",
-   "anahtar": "sensor.aciklama",
-   "tur": "bobin",
-   "kaynak": "apps/ui/src/screens/SensorMonitorScreen.tsx",
-   "aciklama": "K-5 bekleyen: Gerçek zamanlı manyetik alan ve sıcaklık izleme"
-  },
-  {
-   "yuzey": "arayuz",
    "anahtar": "kontrol.bobin.baslik",
    "tur": "bobin",
    "kaynak": "apps/ui/src/screens/SensorMonitorScreen.tsx",

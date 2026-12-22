@@ -1,11 +1,12 @@
 /**
  * KP-3 C · SensorMonitorScreen kapsanmayan kolları — her test bir DAVRANIŞ iddiası:
- *  - Anlık görüntüde bobin listesi yokken 7 STM bobininin çipi yine çizilir (ekran boş kalmaz).
- *  - Bobin çipi grafikten o bobini ÇIKARIR, ikinci basış geri ekler; mT / °C eksen çipleri grafiğe iletilir.
+ *  - Anlık görüntüde bobin listesi yokken 7 STM bobini durum şeridinde yine görünür (ekran boş kalmaz). SHP-11 (Y551): bobin
+ *    çipi yalnız kabin dışında ÖLÇEN bobin varken (ESP) — şerit + kabin sensörü eğrisi.
+ *  - Bobin çipi grafikten o bobini ÇIKARIR, ikinci basış geri ekler; mT / °C eksen çipleri (°C ölçülüyorsa) grafiğe iletilir.
  *  - Grafik genişlik ölçülmeden çizilmez.
  * SAHTE: canlı veri bağlamı (girdi) · RealtimeChart (aldığı props kaydedilir).
  */
-let mockSnap: { coils: { id: number; connected?: boolean; running?: boolean }[] } = { coils: [] };
+let mockSnap: { coils: { id: number; connected?: boolean; running?: boolean; measuredFields?: string[] }[] } = { coils: [] };
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({ snapshot: mockSnap, sensorHistory: {}, connectionQuality: "live", telemetryStale: false }),
 }));
@@ -30,18 +31,20 @@ async function olc(u: ReturnType<typeof render>) {
 
 beforeEach(() => { mockGrafik.length = 0; });
 
-it("bobin listesi yokken 7 STM bobini çipi; grafik ölçümden önce çizilmez", async () => {
+it("bobin listesi yokken 7 STM bobini durum şeridinde (slot 8 yok); çip yok; grafik ölçümden önce çizilmez", async () => {
   mockSnap = { coils: [] };
   const u = render(<SensorMonitorScreen />);
-  for (let id = 1; id <= 7; id++) expect(u.getByLabelText(T("sensor.grafikGosterGizle", { id }))).toBeTruthy();
-  expect(u.queryByLabelText(T("sensor.grafikGosterGizle", { id: 8 }))).toBeNull();
+  for (let id = 1; id <= 7; id++) expect(u.getByTestId(`sensor-serit-${id}`)).toBeTruthy();
+  expect(u.queryByTestId("sensor-serit-8")).toBeNull();
+  for (let id = 1; id <= 8; id++) expect(u.queryByLabelText(T("sensor.grafikGosterGizle", { id }))).toBeNull();
   expect(mockGrafik).toHaveLength(0);
   await olc(u);
   expect(mockGrafik.length).toBeGreaterThan(0);
 });
 
 it("bobin çipi grafikten çıkarır / geri ekler; eksen çipleri grafiğe iletilir", async () => {
-  mockSnap = { coils: [1, 2, 3, 4, 5, 6, 7].map((id) => ({ id, connected: true })) };
+  // ESP / ek sensör: bobin 3 alan + sıcaklık ölçer (SHP-11: çip ve °C yalnız böyle bir kurulumda).
+  mockSnap = { coils: [1, 2, 3, 4, 5, 6, 7].map((id) => ({ id, connected: true, measuredFields: id === 3 ? ["magneticMt", "objectTemp"] : [] })) };
   const u = render(<SensorMonitorScreen />);
   await olc(u);
   expect(son().visibleCoils.has(3)).toBe(true);

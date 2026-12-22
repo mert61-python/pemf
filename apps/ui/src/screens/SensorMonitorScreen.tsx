@@ -3,7 +3,12 @@
  * SensorMonitorScreen — Gerçek Zamanlı Sensör Grafikleri
  *
  * Python sensor_data_window.py'nin React karşılığı.
- * Çift eksenli (mT + °C) canlı grafik, 8 bobin seçimi, anlık değerler.
+ *
+ * SHP-11 (SAHİP ONAYLI Y551): gerçekte TEK sensör var (kabin sensörü MLX, kanal 6, Y306) → ana grafik kabin sensörünün TEK çizgisi;
+ * bobin çipleri ve °C YALNIZ kabin dışında ölçen bobin / sıcaklık ölçen sensör varken (ESP); bobinler tek satırlık DURUM ŞERİDİNDE
+ * ("Bobin N · çalışıyor · Hz · %"); bobin kartı yalnız ölçen ya da uyarısı (TD2 / TD5) olan bobinde. Başlık kabukta TEK
+ * ("Cihaz Durumu"); ekranın kendi başlığı / açıklaması / "Anlık Değerler" kalktı. ZG-1 zaman penceresi + sürükleme KALIR.
+ * Ölçüm kanıtı backend'in `measuredFields`i (Y6 / D1.67) — bobin numarasından TAHMİN EDİLMEZ.
  */
 import { useState, useCallback, useMemo, memo } from "react";
 import {
@@ -24,7 +29,7 @@ import { akimOlcumuYokMetni, alanDogrulanamadiMetni, akimOlcumuAcik } from "@/ut
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "react-i18next";
 import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
-import { bobinOlcumAlanlari, kabinSensoruKanaliMi } from "@/utils/kabinSensoru";
+import { bobinOlcumAlanlari, KABIN_SENSORU_KANALI, kabinSensoruKanaliMi } from "@/utils/kabinSensoru";
 
 // Grafikteki çizgi renkleriyle BİREBİR aynı kategorik palet (legend/filtre butonu + stat kartı tutarlılığı).
 const COIL_COLORS = [
@@ -69,10 +74,20 @@ export function SensorMonitorScreen() {
   // ⚠️ İG-6.92: grafiğe YALNIZ çipi çizilen (görünür) VE seçili bobinler girer. Süzülmemiş küme gizli slot 8'in serisini de
   // çiziyordu (ESP kapalı simde slot 8 `sensor_data` yayınlar; çipi olmadığı için kapatılamaz, ≈0 mT'si mT eksenini 0'a çeker).
   // Çalışan slot 8 `gorunurBobinler` gereği görünür kalır → eğrisi de çizilir. Kapı: sensorGrafigiGizliSlot.IG692.test.tsx
-  const cizilecekAnahtar = cizilecek.join(",");
+  // SHP-11 (c): grafik adayları = kabin sensörü + kabin DIŞINDA alan / sıcaklık ÖLÇEN görünür bobinler (ESP). Ölçmeyen bobinin serisi
+  // (sim döngüsünün uydurma mT'si dahil) grafiğe girmez → İG-6.92'nin gizli slot 8'i de, boş 7 eğri kalabalığı da yok.
+  const olcuyor = (c: { measuredFields?: string[] } | undefined, alan: string) =>
+    Array.isArray(c?.measuredFields) && c.measuredFields.includes(alan);
+  const ekOlcenler = cizilecek.filter((id) => {
+    const c = coils.find((x) => x.id === id);
+    return !kabinSensoruKanaliMi(id) && (olcuyor(c, "magneticMt") || olcuyor(c, "objectTemp"));
+  });
+  // SHP-11 (b) · Y6: °C yalnız bir kanal sıcaklık ÖLÇÜYORSA çizilir (ölçülmeyen 0,0 °C kesikli çizgi + −1…1 °C ekseni yoktu).
+  const sicaklikOlculuyor = coils.some((c) => olcuyor(c, "objectTemp"));
+  const grafikAnahtar = [KABIN_SENSORU_KANALI, ...ekOlcenler].join(",");
   const grafikBobinleri = useMemo(
-    () => new Set(cizilecekAnahtar.split(",").map(Number).filter((id) => visibleCoils.has(id))),
-    [cizilecekAnahtar, visibleCoils],
+    () => new Set(grafikAnahtar.split(",").map(Number).filter((id) => visibleCoils.has(id))),
+    [grafikAnahtar, visibleCoils],
   );
   const [showMagnetic, setShowMagnetic] = useState(true);
   const [showTemp, setShowTemp] = useState(true);
@@ -91,14 +106,8 @@ export function SensorMonitorScreen() {
   keyboardShouldPersistTaps='handled' taşıyor. İç ScrollView'ın yükseklik sınırı
   olmadığı için kendi kaydırmasını hiç üretmiyordu; ama klavye açıkken dokunuşu
   yutup 'Kaydet/Bağlan' düğmelerini İKİ dokunuş gerektiriyordu. */}
-      {/* Header */}
+      {/* SHP-11 (d): başlık kabukta TEK ("Cihaz Durumu") — burada yalnız bağlantı rozeti. */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>{t("sensor.baslik")}</Text>
-          <Text style={styles.subtitle}>
-            {t("sensor.aciklama")}
-          </Text>
-        </View>
         <View style={[styles.wsBadge, telemetryStale && styles.wsBadgeStale, connectionQuality === "offline" && styles.wsBadgeOff]}>
           <View style={[styles.wsDot, telemetryStale && styles.wsDotStale, connectionQuality === "offline" && styles.wsDotOff]} />
           <Text style={[styles.wsText, telemetryStale && { color: "#f59e0b" }, connectionQuality === "offline" && { color: "#ef4444" }]}>
@@ -107,7 +116,8 @@ export function SensorMonitorScreen() {
         </View>
       </View>
 
-      {/* Chart controls */}
+      {/* Chart controls — SHP-11 (b): tek eksen (mT) varken eksen seçimi anlamsız → yalnız sıcaklık ölçülüyorsa. */}
+      {sicaklikOlculuyor ? (
       <View style={styles.controlRow}>
         <Text style={styles.controlLabel}>{t("sensor.eksen")}</Text>
         <TouchableOpacity
@@ -123,6 +133,7 @@ export function SensorMonitorScreen() {
           <Text style={styles.axisChipText}>{t("sensor.sicaklik")}</Text>
         </TouchableOpacity>
       </View>
+      ) : null}
 
       {/* ZG-1: zaman penceresi (yakınlaştırma) */}
       <View style={styles.controlRow}>
@@ -142,9 +153,10 @@ export function SensorMonitorScreen() {
       </View>
       {Platform.OS === "web" ? <Text style={styles.zamanIpucu}>{t("sensor.zaman.ipucu")}</Text> : null}
 
-      {/* Coil filter buttons */}
+      {/* Coil filter buttons — SHP-11 (c): YALNIZ kabin dışında ölçen bobin varken (kabin + o bobinler). */}
+      {ekOlcenler.length > 0 ? (
       <View style={styles.coilBtnRow}>
-        {cizilecek.map((id) => {
+        {[KABIN_SENSORU_KANALI, ...ekOlcenler].map((id) => {
           const coil = coils.find((c) => c.id === id);
           const connected = coil?.connected ?? false;
           const active = visibleCoils.has(id);
@@ -154,7 +166,7 @@ export function SensorMonitorScreen() {
             // ve 8 düğme 4 px aralıkla diziliyordu → komşu bobin filtresine basılıyordu.
             <Chip
               key={id}
-              label={t("kontrol.bobin.baslik", { id })}
+              label={kabinSensoruKanaliMi(id) ? t("kontrol.kabinSensoru.baslik") : t("kontrol.bobin.baslik", { id })}
               active={active}
               onPress={() => toggleCoil(id)}
               accessibilityLabel={t("sensor.grafikGosterGizle", { id })}
@@ -167,6 +179,7 @@ export function SensorMonitorScreen() {
           );
         })}
       </View>
+      ) : null}
 
       {/* Main chart */}
       <View style={styles.chartArea} onLayout={(e) => setChartW(e.nativeEvent.layout.width)}>
@@ -175,7 +188,7 @@ export function SensorMonitorScreen() {
             history={sensorHistory}
             visibleCoils={grafikBobinleri}
             showMagnetic={showMagnetic}
-            showTemp={showTemp}
+            showTemp={showTemp && sicaklikOlculuyor}
             // [S7 adım 2] 1200 px kapağı kaldırıldı: eksen boşlukları artık genişlikten
             // türetiliyor, geniş ekranda grafik kabı tam kullanır.
             width={chartW}
@@ -188,10 +201,35 @@ export function SensorMonitorScreen() {
 
       {/* Y306 (madde 6): MLX alanı AYRI kabin sensörü kartında (bobin kartında değil). */}
       <KabinSensoruKarti />
-      {/* Coil stats grid */}
-      <Text style={styles.statsTitle}>{t("sensor.anlikDegerler")}</Text>
-      <ResponsiveGrid minItemWidth={160}>
+      {/* SHP-11 (c): bobinler TEK satırlık durum şeridinde (çalışıyor · Hz · % / hazır / bağlı değil). */}
+      <View style={styles.serit} testID="sensor-bobin-serit" accessibilityLabel={t("sensor.serit.etiket")}>
         {cizilecek.map((id) => {
+          const coil = coils.find((c) => c.id === id);
+          // ⚠️ ÇALIŞAN (enerjili) bobin bağlantısı düşse de "çalışıyor" der — "bağlı değil" diye boşta sanılmaz (İG-6.92 KARŞIT).
+          const durum = coil?.running
+            ? [
+                t("sensor.serit.calisiyor"),
+                ...(coil.frequencyHz > 0 ? [`${coil.frequencyHz} Hz`] : []),
+                ...(coil.dutyCycle > 0 ? [t("ai.ortak.yuzde", { deger: coil.dutyCycle })] : []),
+              ].join(" · ")
+            : coil?.connected
+              ? t("sensor.serit.hazir")
+              : t("sensor.serit.bagliDegil");
+          return (
+            <View key={id} style={styles.seritOge}>
+              <View style={[styles.statDot, { backgroundColor: coil?.running ? "#22c55e" : coil?.connected ? COIL_COLORS[id - 1] : "#334155" }]} />
+              <Text style={styles.seritMetin} testID={`sensor-serit-${id}`}>{`${t("kontrol.bobin.baslik", { id })} · ${durum}`}</Text>
+            </View>
+          );
+        })}
+      </View>
+      {/* Bobin kartı YALNIZ ölçen (kabin alanı hariç) ya da TD2 / TD5 uyarısı olan bobinde — boş "Bağlı değil" / "—" kartı yok. */}
+      <ResponsiveGrid minItemWidth={160}>
+        {cizilecek.filter((id) => {
+          const coil = coils.find((c) => c.id === id);
+          const alanlar = (bobinOlcumAlanlari(id, coil?.measuredFields) ?? []).filter((f) => f !== "currentA" || akimOlcumu);
+          return alanlar.length > 0 || (!kabinSensoruKanaliMi(id) && coil?.alanDogrulanamadi === true) || (akimOlcumu && coil?.akimGuvenilmez === true);
+        }).map((id) => {
           const coil = coils.find((c) => c.id === id);
           const pts = sensorHistory[id] ?? [];
           const latest = pts[pts.length - 1];
@@ -313,13 +351,11 @@ const styles = StyleSheet.create({
   chartArea: { width: "100%", alignItems: "center" },
   header: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    justifyContent: "flex-end",
     alignItems: "flex-start",
     flexWrap: "wrap",
     gap: spacing.sm,
   },
-  title: { color: colors.text, fontSize: typography.subtitle, fontWeight: "800" },
-  subtitle: { color: colors.textMuted, fontSize: typography.small },
   wsBadge: {
     flexDirection: "row",
     alignItems: "center",
@@ -375,12 +411,10 @@ const styles = StyleSheet.create({
   coilBtnDot: { width: rs(6), height: rs(6), borderRadius: 3 },
   coilBtnText: { color: colors.textMuted, fontSize: rf(12), fontWeight: "600" },
 
-  statsTitle: {
-    color: colors.text,
-    fontSize: typography.body,
-    fontWeight: "700",
-    marginTop: spacing.xs,
-  },
+  // SHP-11 (c): bobin durum şeridi — sarmalı tek satır (dar ekranda alta iner).
+  serit: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, alignItems: "center" },
+  seritOge: { flexDirection: "row", alignItems: "center", gap: rs(6) },
+  seritMetin: { color: colors.textMuted, fontSize: typography.small, fontWeight: "600" },
   // [S1 adım 6] statsGrid kaldırıldı: sütun kararı artık ResponsiveGrid'de, GERÇEK kap
   // genişliğinden veriliyor. Eski flexWrap+flex:1 son satırdaki kartları da geriyordu
   // (3 sütunda son 2 kart komşularından geniş çıkıyordu).

@@ -14,12 +14,16 @@
  *     geçişiyle mevcut renkler aynen taşınır; göç = stil objesini prop'a taşımak.
  *  3. `accessibilityState.selected` seçili durumu ekran okuyucuya bildirir (renk tek başına yetmez).
  *  4. Satır boşluğu `spacing.sm` (8) — ChipRow bunu tek yerden verir.
+ *  5. SHP-11 (Y551): RENK VERMEYEN çağıran için VARSAYILAN görünüş — pasif `panelSoft` zemin + çerçeve + `textMuted` yazı (6,2 : 1),
+ *     seçili `primaryStrong` zemin + beyaz yazı (5,4 : 1, UX-075). Eskiden varsayılan yoktu: koyu zeminde SİYAH yazı, çerçevesiz,
+ *     seçili belli değil (Sensörler "Zaman"). Renk veren çağıran (`style` / `textStyle`) AYNEN kalır — varsayılan yalnız
+ *     o prop VERİLMEDİYSE uygulanır (aktif varsayılan da yalnız `activeStyle` / `activeTextStyle` yoksa).
  *
  * ⚠️ Taban ölçü stil dizisinde SONRA gelir: çağıran rengi ezer, dokunma tabanını ezemez.
  */
 import { ReactNode } from "react";
 import { StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from "react-native";
-import { radius, spacing, touch, typography } from "@/theme/tokens";
+import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
 
 export interface ChipProps {
   label: string;
@@ -57,10 +61,26 @@ export function Chip({
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected: active, disabled: !!disabled }}
       testID={testID}
-      style={[styles.cip, style, active && activeStyle, styles.olcu]}
+      style={[
+        styles.cip,
+        style === undefined && styles.varsayilan,
+        style === undefined && activeStyle === undefined && active && styles.varsayilanAktif,
+        style,
+        active && activeStyle,
+        styles.olcu,
+      ]}
     >
       {left}
-      <Text style={[styles.metin, textStyle, active && activeTextStyle]} numberOfLines={1}>
+      <Text
+        style={[
+          styles.metin,
+          textStyle === undefined && styles.varsayilanMetin,
+          textStyle === undefined && activeTextStyle === undefined && active && styles.varsayilanAktifMetin,
+          textStyle,
+          active && activeTextStyle,
+        ]}
+        numberOfLines={1}
+      >
         {label}
       </Text>
     </TouchableOpacity>
@@ -84,6 +104,11 @@ const styles = StyleSheet.create({
   },
   // Taban SONRA uygulanır → çağıranın stili yüksekliği düşüremez.
   olcu: { minHeight: touch.min }, // UX-076: ≥ 44 (40 idi)
+  // SHP-11: renk vermeyen çağıranın varsayılanı (pasif 6,2 : 1 · seçili 5,4 : 1; seçili zemin pasiften ayrı).
+  varsayilan: { backgroundColor: colors.panelSoft, borderWidth: 1, borderColor: colors.border },
+  varsayilanAktif: { backgroundColor: colors.primaryStrong, borderColor: colors.primaryStrong },
+  varsayilanMetin: { color: colors.textMuted },
+  varsayilanAktifMetin: { color: colors.white },
   metin: { fontSize: typography.small, fontWeight: "600" },
   satir: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
 });

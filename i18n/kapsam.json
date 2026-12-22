@@ -2437,7 +2437,8 @@
      "metin": "{{frequencyHz}} Hz",
      "gerekce": "birim biçimi (\"N Hz\") — sayı + birim, kullanıcı metni değil",
      "turler": [
-      "oznitelik"
+      "oznitelik",
+      "dizi"
      ]
     }
    ],
@@ -2447,6 +2448,27 @@
      "sonra": [
       "kontrol.bobin.baslik"
      ]
+    },
+    {
+     "once": "📡 Sensör Monitörü",
+     "sonra": [
+      "sensor.rozetCanli"
+     ],
+     "gerekce": "TR DEĞİŞTİ — SHP-11 (d) (Y551, SAHİP ONAYLI): başlık kabukta TEK ('Cihaz Durumu', kabuk.sayfa.sensorler); ekranın kendi başlığı / açıklaması bilinçli kaldırıldı, başlık satırında yalnız bağlantı rozeti kaldı — gerileme değil"
+    },
+    {
+     "once": "Gerçek zamanlı manyetik alan ve sıcaklık izleme",
+     "sonra": [
+      "sensor.rozetCanli"
+     ],
+     "gerekce": "TR DEĞİŞTİ — SHP-11 (d) (Y551, SAHİP ONAYLI): başlık kabukta TEK ('Cihaz Durumu', kabuk.sayfa.sensorler); ekranın kendi başlığı / açıklaması bilinçli kaldırıldı, başlık satırında yalnız bağlantı rozeti kaldı — gerileme değil"
+    },
+    {
+     "once": "Anlık Değerler",
+     "sonra": [
+      "sensor.serit.etiket"
+     ],
+     "gerekce": "TR DEĞİŞTİ — SHP-11 (c) (Y551, SAHİP ONAYLI): 7 boş bobin kartının 'Anlık Değerler' başlığı yerine tek satırlık bobin durum şeridi ('Bobin durumu') — bilinçli içerik değişikliği, gerileme değil"
     }
    ],
    "not": ""
