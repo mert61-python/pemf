@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View, Platform, Text, TouchableOpacity, useWindowDimensions, ActivityIndicator } from "react-native";
 import { WebView } from "react-native-webview";
 import { Card } from "@/components/ui/Card";
-import { colors, spacing, typography, radius, rf, rs, layoutMax } from "@/theme/tokens";
+import { colors, spacing, typography, radius, rf, rs, layoutMax, touch } from "@/theme/tokens";
 import { serviceConfig } from "@/services/config";
 import { dilParametresiEkle } from "@/services/apiClient";
 import { RefreshCcw } from "lucide-react-native";
@@ -164,7 +164,7 @@ export function DemaSimulatorScreen() {
             <RefreshCcw color={colors.textMuted} size={18} />
           </TouchableOpacity>
         </View>
-        <Text style={styles.urlText}>{simulatorUrl}</Text>
+        {/* SHP-12 e (sahip 21-12): makinenin iç adresi ("http://127.0.0.1:…/simulator/index.html") kullanıcıya YAZILMAZ — çerçeve aynı adresten yüklenir. */}
         {kopruKapali ? (
           <Text style={styles.kopruKapali}>
             {engellenen === cerceveAnahtari ? t("dema.ikizGezinmeEngellendi") : t("dema.ikizGezindi")}
@@ -317,18 +317,17 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     gap: spacing.md,
   },
+  // SHP-13 h-simulator: dokunma hedefi 38 px idi → ≥ touch.min (44, ölçekle aşağı inmez).
   refreshBtn: {
+    minWidth: touch.min,
+    minHeight: touch.min,
+    alignItems: "center",
+    justifyContent: "center",
     padding: spacing.sm,
     backgroundColor: colors.bgAlt,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-  },
-  urlText: {
-    color: colors.textSubtle,
-    fontSize: rf(10),
-    fontFamily: "monospace",
-    marginTop: spacing.xs,
   },
   kopruKapali: {
     color: colors.warning,

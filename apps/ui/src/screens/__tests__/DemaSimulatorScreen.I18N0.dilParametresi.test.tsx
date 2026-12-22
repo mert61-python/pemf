@@ -1,8 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
  * I18N-0 (Y159) · DEMA simülatörü ayrı bir sayfadır (iframe / WebView) — dil başlığı taşıyamaz; dili `?dil=tr|en` parametresiyle
- * alır. Bayrak kapalıyken parametre hep `tr`; dil değişince çerçeve YENİDEN yüklenir (eski dilde kalmaz). Ekranda yazan adres
- * parametresiz kalır (Türkçe görünüm göçten önceki gibi).
+ * alır. Bayrak kapalıyken parametre hep `tr`; dil değişince çerçeve YENİDEN yüklenir (eski dilde kalmaz). SHP-12 e (sahip 21-12):
+ * makinenin iç adresi ekranda HİÇ yazılmaz (eskiden parametresiz yazılıyordu).
  * GERÇEK `DemaSimulatorScreen` + gerçek i18n; sahte: WebView (yükleme sayısını ve adresini kaydeder), gerçek-cihaz E barı.
  */
 const yuklemeler: string[] = [];
@@ -39,10 +39,10 @@ afterEach(async () => {
   });
 });
 
-it("bayrak KAPALI: çerçeve ?dil=tr ile yüklenir; ekrandaki adres parametresiz (Türkçe görünüm aynı)", () => {
+it("bayrak KAPALI: çerçeve ?dil=tr ile yüklenir; adres ekranda YAZILMAZ (SHP-12 e)", () => {
   const u = render(<DemaSimulatorScreen />);
   expect(yuklemeler).toEqual([`${ADRES}?dil=tr`]);
-  expect(u.queryByText(ADRES)).not.toBeNull();
+  expect(u.queryByText(ADRES)).toBeNull();
 });
 
 it("bayrak AÇIK: İngilizceye geçince çerçeve ?dil=en ile YENİDEN yüklenir", async () => {

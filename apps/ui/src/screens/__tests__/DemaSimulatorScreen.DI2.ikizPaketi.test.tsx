@@ -90,7 +90,7 @@ describe("DI2 ikiz paketi — web", () => {
     expect(u.getByText(T("dema.ikizBaslik"))).toBeTruthy();
     expect(u.getByText(T("dema.ikizEtiketi"))).toBeTruthy();
     expect(u.getByText(T("dema.ikizYukleniyor"))).toBeTruthy();
-    expect(u.getByText(`${KOKEN}/ikiz/index.html`)).toBeTruthy();
+    expect(u.queryByText(`${KOKEN}/ikiz/index.html`)).toBeNull(); // SHP-12 e: iç adres ekranda yazılmaz
     expect(T("dema.ikizBaslik")).not.toBe("dema.ikizBaslik");
     act(() => cerceve(u).props.onLoad());
     expect(son().postMessage).not.toHaveBeenCalled(); // R4-A.2: el sıkışmadan (hazir) önce ikize ileti YOK
