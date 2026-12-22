@@ -22,16 +22,19 @@ _spec.loader.exec_module(et)
 
 
 def _olc(ekran="control", boyut="telefon", **k):
+    """TAM bir ölçü (tarayıcıdaki OLC + SON ikisi de döndü) — eksik ölçü testleri alanı açıkça bozar."""
     return {
         "ekran": ekran,
         "boyut": boyut,
         "tik": True,
+        "W": 360,
+        "H": 800,
         "tasma": 0,
         "disari": [],
         "kesik": [],
         "binen": [],
         "kucuk": [],
-        "son": {},
+        "son": {"kaydir": False},
         **k,
     }
 
@@ -167,6 +170,59 @@ def test_KRITIK_gezinme_kimligi_bulunamazsa_2_sahte_bos_olcu_yok(tmp_path, capsy
     olc.write_text(json.dumps([_olc(tik=False), _olc(ekran="kpi")]), encoding="utf-8")
     assert et.main(["--olcum", str(olc), "--taban", str(tmp_path / "t.json")]) == 2
     assert "gezinme kimliği bulunamadı" in capsys.readouterr().out
+
+
+def test_KRITIK_INCA4_olculemeyen_kol_cikis_2_sessiz_yesil_YOK(tmp_path, capsys):
+    """INC-A-4 (A-G5K-3): tarayıcıdaki ölçü betiği istisna atınca `js()` None döner. Eskiden `js(OLC) or {}` boş ölçü = "temiz",
+    `son=None` = "ACİL DURDUR örtmüyor" sayılıyor, kapı 0 veriyordu. GERÇEK: taban ilk dolumunda (22-12) KPI ekranı 5 boyutta `son: null`
+    (react-native-chart-kit eksen yazıları SVG `<text>` — innerText yok) — sayfa sonu ölçüsü sessizce düşmüştü. Artık çıkış 2 ve taban yazılmaz."""
+    olc = tmp_path / "olcum.json"
+    taban = tmp_path / "taban.json"
+    kpi = [_olc(ekran="kpi", boyut=b, son=None) for b in ("tablet", "tablet-yan", "dizustu", "fullhd", "buyuk")]
+    olc.write_text(json.dumps([_olc(), *kpi]), encoding="utf-8")
+    assert et.main(["--olcum", str(olc), "--taban", str(taban)]) == 2
+    cikti = capsys.readouterr().out
+    assert "ölçülemedi" in cikti and "kpi|tablet" in cikti and "kpi|buyuk" in cikti and "SON" in cikti, cikti
+    assert et.main(["--olcum", str(olc), "--taban", str(taban), "--taban-yaz"]) == 2
+    assert not taban.exists(), "eksik ölçüyle taban YAZILMAZ (boşluk tabana kilitlenirdi)"
+    capsys.readouterr()
+    # OLC istisnası: tara() `js(OLC) or {}` + ekran / boyut / tik / son → ölçü alanı (W) YOK
+    bos_olc = {"ekran": "sensors", "boyut": "telefon", "tik": True, "son": {"kaydir": False}}
+    olc.write_text(json.dumps([bos_olc]), encoding="utf-8")
+    assert et.main(["--olcum", str(olc), "--taban", str(taban)]) == 2
+    assert "sensors|telefon" in capsys.readouterr().out
+    # SON sözleşmesi bozuk (kaydir alanı yok) da ölçülemedi sayılır
+    olc.write_text(json.dumps([_olc(son={})]), encoding="utf-8")
+    assert et.main(["--olcum", str(olc), "--taban", str(taban)]) == 2
+    # KARŞIT: kaydırılan kap yok ({kaydir: false}) GEÇERLİ ölçüdür; tam ölçü + boş taban → 0
+    olc.write_text(
+        json.dumps([_olc(), _olc(ekran="kpi", son={"kaydir": True, "sonYazi": "x", "orten": False})]), encoding="utf-8"
+    )
+    assert et.main(["--olcum", str(olc), "--taban", str(taban)]) == 0
+    assert et.olcum_eksigi(_olc()) is None
+    assert et.olcum_eksigi(_olc(son=None)) and et.olcum_eksigi(bos_olc)
+
+
+def test_INCA4_dikey_kirpik_anahtari_da_piksel_sayisindan_arinir():
+    """INC-A-4 (A-PLT-4): dikey kırpılan (line-clamp) yazı `ad (clientHeight/scrollHeight)` biçiminde gelir — yatay kesikle AYNI anahtar."""
+    assert et.bulgular(_olc(kesik=["Hazır ayar (literatür) (36/144)"])) == [
+        "control|telefon|kesik|Hazır ayar (literatür)"
+    ]
+
+
+def test_KRITIK_INCA4_olcu_betiginin_jest_testi_frontend_suzgecinde():
+    """OLC / SON betiklerinin DAVRANIŞ testi jest'te (`ekranTaramasi.INCA4.olcuBetigi.web.test.ts`, jsdom) ve betiği depodaki .py'den
+    okur → yalnız `scripts/ekran_taramasi.py` değişince de frontend işi KOŞMALI (süzgeç = sözleşme `yollar`, GI3 · GB-C3)."""
+    import yaml
+
+    f = "scripts/ekran_taramasi.py"
+    jest_testi = KOK / "apps/ui/src/components/ui/__tests__/ekranTaramasi.INCA4.olcuBetigi.web.test.ts"
+    assert jest_testi.exists() and f in jest_testi.read_text(encoding="utf-8")
+    soz = json.loads((KOK / "scripts/ci_sozlesmesi.json").read_text(encoding="utf-8"))
+    assert f in next(g["yollar"] for g in soz["kosulluysa_gerekli"] if g["dosya"] == "frontend.yml")
+    d = yaml.safe_load((KOK / ".github/workflows/frontend.yml").read_text(encoding="utf-8"))
+    tetik = d.get("on") or d.get(True)
+    assert f in tetik["push"]["paths"] and f in tetik["pull_request"]["paths"]
 
 
 def test_kullanim_hatasi_ve_kuru(capsys):

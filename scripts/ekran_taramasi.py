@@ -13,7 +13,8 @@ Kullanım:
     python scripts/ekran_taramasi.py --url http://127.0.0.1:<port>/ [--ekranlar dashboard,control] [--cikti DİZİN] [--taban-yaz]
     python scripts/ekran_taramasi.py --olcum OLCUM.json            # ölçülmüş sonucu tabanla yeniden değerlendir (tarayıcısız)
     python scripts/ekran_taramasi.py --kuru                        # plan: ekranlar × boyutlar + gezinme kimlikleri (tarayıcısız)
-Çıkış: 0 temiz (yalnız tabandakiler) · 1 YENİ bulgu · 2 kullanım / altyapı hatası (tarayıcı / sayfa yok)
+Çıkış: 0 temiz (yalnız tabandakiler) · 1 YENİ bulgu · 2 kullanım / altyapı hatası (tarayıcı / sayfa yok) ya da ÖLÇÜLEMEYEN kol (tarayıcı
+betiği hata verdi — INC-A-4: sessiz yeşil YOK, taban yazılmaz). Kesik = yatay taşma YA DA satır sınırlı (line-clamp) metnin dikey kırpılması.
 """
 
 from __future__ import annotations
@@ -75,6 +76,8 @@ OLC = r"""(() => {
     const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
     if ((r.right > W + 1 || r.left < -1) && !yatayKayar(e)) o.disari.push(ad(e) + ' [' + Math.round(r.left) + '–' + Math.round(r.right) + ']');
     if (e.scrollWidth > e.clientWidth + 1 && s.overflowX !== 'visible' && e.clientWidth > 0) o.kesik.push(ad(e) + ' (' + e.clientWidth + '/' + e.scrollWidth + ')');
+    else if (s.webkitLineClamp && s.webkitLineClamp !== 'none' && s.overflowY !== 'visible' && e.scrollHeight > e.clientHeight + 1 && e.clientHeight > 0)
+      o.kesik.push(ad(e) + ' (' + e.clientHeight + '/' + e.scrollHeight + ')');
     yazi.push({e, r});
   }
   for (let i = 0; i < yazi.length; i++) for (let j = i + 1; j < yazi.length; j++) { const a = yazi[i], b = yazi[j];
@@ -92,7 +95,7 @@ SON = r"""(() => { let k = null, en = 0; for (const e of document.querySelectorA
     if ((s.overflowY === 'auto' || s.overflowY === 'scroll') && e.scrollHeight > e.clientHeight + 4 && e.clientHeight * e.clientWidth > en) { en = e.clientHeight * e.clientWidth; k = e; } }
   if (!k) return {kaydir: false}; k.scrollTop = k.scrollHeight; let alt = 0, metin = '';
   for (const e of k.querySelectorAll('*')) { if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue; const r = e.getBoundingClientRect();
-    if (r.height > 1 && r.bottom > alt) { alt = r.bottom; metin = e.innerText.trim().slice(0, 40); } }
+    if (r.height > 1 && r.bottom > alt) { alt = r.bottom; metin = (e.innerText ?? e.textContent ?? '').trim().slice(0, 40); } }
   let ust = null; for (const e of document.querySelectorAll('[role=button]')) if (/ACİL DURDUR/.test(e.innerText || '') && !k.contains(e)) { const r = e.getBoundingClientRect(); if (r.height > 5) ust = r.top; }
   const orten = ust !== null && alt > ust + 2; k.scrollTop = 0; return {kaydir: true, sonYazi: metin, orten}; })()"""
 
@@ -136,6 +139,17 @@ def bulgular(olcum: dict) -> list[str]:
     if (olcum.get("son") or {}).get("orten"):
         b.append(f"{on}|acil-durdur-ortuyor")
     return sorted(set(b))
+
+
+def olcum_eksigi(olcum: dict) -> str | None:
+    """Ölçülemeyen kol (INC-A-4): tarayıcıdaki betik istisna atınca `js()` None döner — eskiden boş ölçü "temiz", `son=None` "ACİL DURDUR
+    örtmüyor" sayılıyordu (sessiz yeşil). OLC her zaman `W` taşır; SON her zaman `kaydir` taşır (kaydırılan kap yoksa `{kaydir: false}`)."""
+    if not isinstance(olcum.get("W"), (int, float)):
+        return "OLC (taşma / kesik / binen / küçük hedef)"
+    son = olcum.get("son")
+    if not isinstance(son, dict) or "kaydir" not in son:
+        return "SON (sayfa sonu ACİL DURDUR altında mı)"
+    return None
 
 
 def degerlendir(olcumler: list[dict], taban: list[str]) -> tuple[list[str], list[str]]:
@@ -290,6 +304,11 @@ def main(argv: list[str] | None = None) -> int:
     tikmayan = [o["ekran"] for o in olcumler if o.get("tik") is False]
     if tikmayan:
         print(f"!!! gezinme kimliği bulunamadı (menu-<rota>): {sorted(set(tikmayan))} — ölçü sahte boş olurdu")
+        return 2
+    eksik = [(f"{o.get('ekran')}|{o.get('boyut')}", neden) for o in olcumler if (neden := olcum_eksigi(o))]
+    if eksik:
+        for yer, neden in eksik:
+            print(f"!!! ölçülemedi {yer}: {neden} — tarayıcı betiği hata verdi, temiz SAYILMAZ")
         return 2
     if a.taban_yaz:
         taban_yaz(olcumler, Path(a.taban))

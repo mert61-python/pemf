@@ -21,9 +21,10 @@ on:
     # scripts/ci_sozlesmesi.json `yollar` ile AYNI. Kapi: tests/test_GI3_GBC3_yayin_CI_kapisi_yol_suzgecli_is_KORE_GECMEZ.py
     # SHP-13 KAPI (istem 136 G5-K): pf gorunum kapisi `scripts/responsive_kapisi.py` + tabani `tests/responsive_kapisi_baseline.json`
     # (DOLAYLI okunur) da suzgecte. Kapi: tests/test_SHP13_ekran_taramasi_KAPI.py
-    paths: [ "apps/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py", "scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json" ]
+    # INC-A-4: ekran taramasinin tarayici olcu betiklerini (OLC / SON) jest DAVRANIS testi `scripts/ekran_taramasi.py`den okur → o da suzgecte.
+    paths: [ "apps/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py", "scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "scripts/ekran_taramasi.py" ]
   pull_request:
-    paths: [ "apps/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py", "scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json" ]
+    paths: [ "apps/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py", "scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "scripts/ekran_taramasi.py" ]
   workflow_dispatch:
 
 # Ayni dal icin eski kosuyu iptal et (tests.yml'de zaten vardi, burada YOKTU).
