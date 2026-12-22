@@ -652,7 +652,7 @@ describe("PemfKapisiKutusu", () => {
   it("TR: başlıklar ve rozetler göç öncesiyle aynı; Y369: bağlam satırı YOK", () => {
     let m = metin(render(<PemfKapisiKutusu model="fantom" reliable={false} kapi={KAPI({})} />));
     expect(m).toContain("⛔ Sonuç bobin sürüşüne KULLANILAMAZ (kabin konumu geçerli — nedenler aşağıda)");
-    expect(m).toContain("   ·   ⛔ tespit güvenilir DEĞİL");
+    expect(m).toContain("⛔ Tümör tespiti: güvenilir DEĞİL"); // UX-043: ayrı satır, ayraçsız
     // Y369: "esas alınmaz" satırı artık D / P / E değerlerinden söz etmez (bölge satırında D / P / E yok); eski Y144 bağlam satırı YOK.
     expect(m).toContain("Bu sonuç bobin sürüşüne ESAS ALINMAZ:");
     expect(m).not.toContain("D / P / E");
@@ -663,7 +663,7 @@ describe("PemfKapisiKutusu", () => {
     expect(m).not.toContain("Dozu en çok belirleyen");
     m = metin(render(<PemfKapisiKutusu model="fantom" reliable kapi={KAPI({ surulebilir: true, mesajlar: [{ kod: "k", metin: "Sunucu metni" }] })} />));
     expect(m).toContain("✔ PEMF girdisi geçerli");
-    expect(m).toContain("   ·   ✔ tespit güvenilir");
+    expect(m).toContain("✔ Tümör tespiti: güvenilir");
     expect(m).toContain("• Sunucu metni"); // sunucudan gelen metin AYNEN (sunucu dil katmanı ayrı grup)
   });
 
@@ -671,7 +671,7 @@ describe("PemfKapisiKutusu", () => {
     await enYap();
     let m = metin(render(<PemfKapisiKutusu model="fantom" reliable={false} kapi={KAPI({})} />));
     expect(m).toContain("⛔ The result CANNOT BE USED for coil driving (cabin position is valid — reasons below)");
-    expect(m).toContain("   ·   ⛔ detection is NOT reliable");
+    expect(m).toContain("⛔ Tumour detection: NOT reliable");
     expect(m).toContain("This result is NOT used as the basis for coil driving:");
     expect(m).not.toContain("D / P / E");
     expect(m).not.toContain("main dose determinant");
@@ -681,7 +681,7 @@ describe("PemfKapisiKutusu", () => {
     expect(m).not.toContain("main dose determinant");
     m = metin(render(<PemfKapisiKutusu model="fantom" reliable kapi={KAPI({ surulebilir: true })} />));
     expect(m).toContain("✔ PEMF input is valid");
-    expect(m).toContain("   ·   ✔ detection is reliable");
+    expect(m).toContain("✔ Tumour detection: reliable");
     m = metin(render(<PemfKapisiKutusu model="fantom" reliable={null} kapi={KAPI({})} />));
     expect(m).not.toContain("detection is");
   });
