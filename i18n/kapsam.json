@@ -2898,6 +2898,13 @@
       "ai.scratch.karsilastirmaSatiri"
      ],
      "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Eklenti",
+     "sonra": [
+      "ai.hub.eklenti"
+     ],
+     "gerekce": "UX-049 (istem 136B G5-AI): belirsiz 'Eklenti' rozeti '🔒 Kilitli' oldu (kurulu değil / kilitli olduğunu söyler) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""

@@ -436,6 +436,10 @@ export function AiHubScreen() {
             <Trans i18nKey="ai.hub.ilkAnalizNotu" components={{ kalin: <Text style={styles.aiWelcomeBold} /> }} />
           </Text>
         </View>
+        {/* UX-049: kilit nedeni kart başına değil, ızgaranın üstünde BİR kez. */}
+        {MODULES.some((m) => m.modes.includes("researcher") && !research) && (
+          <Text testID="eklenti-aciklama" style={styles.moduleDesc}>{t("ai.hub.eklentiAciklama")}</Text>
+        )}
         <View style={styles.moduleGrid}>
           {anaModuller.map(modulKarti)}
         </View>

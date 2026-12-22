@@ -621,7 +621,8 @@
   "hub": {
     "acmakIcin": "Açmak için dokunun",
     "baslik": "Tanı Modülleri",
-    "eklenti": "Eklenti",
+    "eklenti": "🔒 Kilitli",
+    "eklentiAciklama": "🔒 Kilitli modüller Araştırma eklentisiyle açılır — bu hesapta kurulu değil. Ayrıntı için kilide dokunun.",
     "eklentiGerekli": "Araştırma eklentisi gerekli",
     "gelismisAcik": "Gelişmiş ▾",
     "gelismisAciklama": "Ara adım: segmentasyon, kedi organ analizinin içinde zaten kendiliğinden çalışır. Ayrıca görmek isterseniz aşağıdan açın.",

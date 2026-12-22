@@ -98,9 +98,9 @@ describe("UX-027 — Segmentasyon 'Gelişmiş' altında katlı", () => {
     mockResearch = false;
     const u = render(<AiHubScreen />);
     expect(u.getByLabelText("Fantom Tümör — araştırma eklentisi gerekli")).toBeTruthy();
-    expect(u.queryByText(/Araştırma eklentisiyle açılır/)).toBeNull();
+    expect(u.queryByText(/^Kanser-araştırma modelleri/)).toBeNull(); // plan penceresi (UX-049 açıklaması da "eklentisiyle açılır" der)
     fireEvent.press(u.getAllByLabelText("Araştırma eklentisi gerekli")[0]);
-    expect(u.getByText(/Araştırma eklentisiyle açılır/)).toBeTruthy();
+    expect(u.getByText(/^Kanser-araştırma modelleri/)).toBeTruthy();
   });
 
   it("İngilizce: 'Advanced' + açıklama", async () => {

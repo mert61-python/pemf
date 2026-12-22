@@ -141,13 +141,13 @@ describe("bölüm 1 — modül ızgarası ve karşılama", () => {
     mockResearch = false;
     const tr = render(<AiHubScreen />);
     expect(tr.getByLabelText("Fantom Tümör — araştırma eklentisi gerekli")).toBeTruthy();
-    expect(tr.getAllByText("Eklenti").length).toBeGreaterThan(0);
+    expect(tr.getAllByText("🔒 Kilitli").length).toBeGreaterThan(0); // UX-049
     expect(tr.getAllByLabelText("Araştırma eklentisi gerekli").length).toBeGreaterThan(0);
     tr.unmount();
     await enYap();
     const en = render(<AiHubScreen />);
     expect(en.getByLabelText("Tumor Phantom — research add-on required")).toBeTruthy();
-    expect(en.getAllByText("Add-on").length).toBeGreaterThan(0);
+    expect(en.getAllByText("🔒 Locked").length).toBeGreaterThan(0);
     expect(en.getAllByLabelText("Research add-on required").length).toBeGreaterThan(0);
   });
 });

@@ -621,7 +621,8 @@
   "hub": {
     "acmakIcin": "Tap to open",
     "baslik": "Diagnosis Modules",
-    "eklenti": "Add-on",
+    "eklenti": "🔒 Locked",
+    "eklentiAciklama": "🔒 Locked modules open with the Research add-on — it is not installed on this account. Tap a lock for details.",
     "eklentiGerekli": "Research add-on required",
     "gelismisAcik": "Advanced ▾",
     "gelismisAciklama": "Intermediate step: segmentation already runs automatically inside the organ analysis. Open it below if you want to see it separately.",
