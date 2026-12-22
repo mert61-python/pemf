@@ -5,7 +5,7 @@
  */
 import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
 import { useState, useEffect, useCallback } from "react";
-import { colors, spacing, typography, rf, rs, radius } from "@/theme/tokens";
+import { colors, spacing, typography, rf, rs, radius, touch } from "@/theme/tokens";
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
 import type { ConnectionState } from "@/types/domain";
@@ -179,7 +179,8 @@ const styles = StyleSheet.create({
   },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: spacing.xs },
   title: { color: colors.text, fontWeight: "700", fontSize: typography.body },
-  refreshBtn: { padding: spacing.xs },
+  // INC-A-13 (Y583 · SHP-13 h): "↻" ölçüde 31 px idi → dokunma hedefi tabanı touch.min (44 px; ölçekle küçülmez).
+  refreshBtn: { minWidth: touch.min, minHeight: touch.min, alignItems: "center", justifyContent: "center" },
   refreshText: { color: colors.primary, fontSize: rf(18), fontWeight: "700" },
   row: {
     flexDirection: "row",
