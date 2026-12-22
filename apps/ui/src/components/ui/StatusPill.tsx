@@ -34,8 +34,10 @@ export function StatusPill({ label, state }: StatusPillProps) {
       pulse.setValue(0);
       return;
     }
+    // SHP-17: SONSUZ nabız kalktı (Ana Ekran boşta ~66 kare / sn) → durum "online"a dönünce 3 atım, sonra durur.
     const loop = Animated.loop(
       Animated.timing(pulse, { toValue: 1, duration: 1900, useNativeDriver: true }),
+      { iterations: 3 },
     );
     loop.start();
     return () => loop.stop();

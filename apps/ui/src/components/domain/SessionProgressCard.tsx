@@ -131,11 +131,13 @@ export function SessionProgressCard({
       pulseAnim.setValue(1);
       return;
     }
+    // SHP-17: SONSUZ nabız kalktı (telefonda boşta ~66 kare / sn, bir çekirdeğin %26–41'i) → seans başlayınca / veri tazelenince 2 atım.
     const loop = RNAnimated.loop(
       RNAnimated.sequence([
         RNAnimated.timing(pulseAnim, { toValue: 1.08, duration: 1000, easing: RNEasing.ease, useNativeDriver: true }),
         RNAnimated.timing(pulseAnim, { toValue: 1.0, duration: 1000, easing: RNEasing.ease, useNativeDriver: true }),
-      ])
+      ]),
+      { iterations: 2 },
     );
     loop.start();
     return () => loop.stop();
