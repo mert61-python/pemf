@@ -14,6 +14,8 @@ import { rs, spacing, touch } from "@/theme/tokens";
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 30, bottom: 20, left: 0, right: 0 }),
 }));
+let mockKlavye = { acik: false, yukseklik: 0 };
+jest.mock("@/hooks/useKeyboard", () => ({ useKeyboard: () => mockKlavye }));
 let mockKabuk: "bottom" | "rail" | "sidebar" = "bottom";
 let mockKisa = false;
 jest.mock("@/hooks/useResponsive", () => ({
@@ -53,6 +55,7 @@ function konum() {
 beforeEach(() => {
   mockKabuk = "bottom";
   mockKisa = false;
+  mockKlavye = { acik: false, yukseklik: 0 };
 });
 
 describe("UX-107 — telefonda tost altta, alt menünün ve ACİL DURDUR yerinin üstünde", () => {
@@ -77,6 +80,24 @@ describe("UX-107 — telefonda tost altta, alt menünün ve ACİL DURDUR yerinin
 
   it.each(["sidebar", "rail"] as const)("KARŞIT: %s kabuğunda tost üstte (eski konum AYNEN)", (k) => {
     mockKabuk = k;
+    const st = konum();
+    expect(st.top).toBe(30 + spacing.md);
+    expect(st.bottom).toBeUndefined();
+  });
+});
+
+// INC-A-2 (erken inceleme A-G5K-2 dogruluk + test + A-PLT-1, ORTA · UX-107): APK kenardan kenara (Android 11+) pencere klavyeyle DARALMAZ;
+// kabuk ACİL DURDUR'u klavyenin ÜSTÜNE taşır ama tost sabit alt ofsette kalıp ≈ 300 px'lik klavyenin ARKASINDA çiziliyordu (eski üst konum
+// klavye açıkken de görünürdü — gerileme). Tost da klavyeyi sayar: klavye açıkken alt menü payının YERİNE klavye yüksekliği (kabukla aynı kural).
+describe("INC-A-2 — klavye açıkken alttaki tost klavyenin ve ACİL DURDUR'un ÜSTÜNDE", () => {
+  it("KRİTİK: klavye açık (300 px) → bottom = güvenli alan + klavye + ACİL DURDUR yeri + 2 boşluk", () => {
+    mockKlavye = { acik: true, yukseklik: 300 };
+    expect(konum().bottom).toBe(20 + 300 + Math.max(touch.min, rs(52)) + 2 * spacing.md);
+  });
+
+  it("KARŞIT: rayda klavye açıkken de tost üstte (eski konum AYNEN)", () => {
+    mockKabuk = "rail";
+    mockKlavye = { acik: true, yukseklik: 300 };
     const st = konum();
     expect(st.top).toBe(30 + spacing.md);
     expect(st.bottom).toBeUndefined();

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CheckCircle, AlertCircle, Info } from "lucide-react-native";
 import { colors, radius, spacing, typography, rs, touch } from "@/theme/tokens";
 import { useResponsive } from "@/hooks/useResponsive";
+import { useKeyboard } from "@/hooks/useKeyboard";
 import { setToastHandler } from "@/services/toastBridge";
 import { AltTostBandi } from "@/components/ui/altTostBandi";
 
@@ -34,6 +35,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   // menünün ve yüzen ACİL DURDUR yerinin üstünde (çubuğu örtmez). Masaüstü / rayda (alt menü yok) üstte kalır.
   const responsive = useResponsive();
   const altta = responsive.shellKind === "bottom";
+  const klavye = useKeyboard();
   // INC-A-1 (G5K-GY-1): altta giriş / çıkış kayması tost ile ACİL DURDUR çubuğu arasındaki boşluğu (spacing.md) AŞMAZ — +20 tostu
   // çubuğun üst ≈ 8 px'ine bindiriyordu.
   const kayma = altta ? spacing.md : -20;
@@ -97,7 +99,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, [showToast]);
 
   const contextValue = useMemo(() => ({ showToast }), [showToast]);
-  const altBosluk = insets.bottom + (responsive.isShort ? rs(60) : rs(76)) + Math.max(touch.min, rs(52)) + 2 * spacing.md;
+  // INC-A-2: klavye açıkken (APK kenardan kenara — pencere DARALMAZ) alt menü payının YERİNE klavye yüksekliği: kabuk ACİL DURDUR'u da
+  // klavyenin üstüne taşır (AppShell `altOrtu`, aynı kural) → tost klavyenin arkasında kalmaz, çubuğun üstünde durur.
+  const altPay = klavye.acik ? klavye.yukseklik : responsive.isShort ? rs(60) : rs(76);
+  const altBosluk = insets.bottom + altPay + Math.max(touch.min, rs(52)) + 2 * spacing.md;
   const bant = toast && altta ? altBosluk + Math.max(tostYukseklik, touch.min) : 0;
 
   return (
