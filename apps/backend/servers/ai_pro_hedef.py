@@ -1092,6 +1092,9 @@ class _EmCvSaglayici:
         #: Y306: kuyu aralığı kararının ORTANCA penceresi (son `KUYU_ARALIGI_PENCERESI` ölçüm); seans başında / durdurmada
         #: (`odak_ayarla`) ve sabit numune referansı kurulurken boşalır.
         self._aralik_penceresi: list = []
+        #: R4-B.4: hattın geometri kapısından geçen SON pembe kademesi (`kabul_kademesi`) — seansta kademe sırası buradan başlar
+        #: (`plate_grid.surus_kademe_sirasi`); kabul olmayan kare son değeri SİLMEZ.
+        self._son_kademe: int | None = None
 
     # ── alt sınıf sözleşmesi ────────────────────────────────────────────────────────────
     def _yukleyici(self):
@@ -1287,6 +1290,9 @@ class _EmCvSaglayici:
             with self._kilit:
                 self._meta = {"model": self.ad, "hata": "pipeline", "targets": []}
             return (False, 0.0, 0.0, 0.0, 0.0, None, False, None)
+        _kademe = getattr(pl, "kabul_kademesi", None)
+        if _kademe is not None:
+            self._son_kademe = _kademe  # R4-B.4
 
         # Kare boyutu `pxn` (kare-oranlı hedef merkezi) için. ⚠️ SAVUNMALI okuma: boyutu
         # olmayan bir girdi lokalizasyonun TAMAMINI çökertmesin — `pxn` yalnız SUNUM alanıdır,
@@ -1649,6 +1655,11 @@ class PetriSaglayici(_EmCvSaglayici):
         pl.kuyu_araligi_uyari = self._sabit_izgara is not None
         # Y306: kuyu aralığı kararı son ölçümlerin ORTANCASIYLA (pencere sağlayıcıda — hat her karede yeniden kurulur).
         pl.kuyu_araligi_penceresi = self._aralik_penceresi
+        # R4-B.4: SEANSTA (mühürlü ODAK ayarı) kare başına en çok 2 pembe kademe, son kabul edilenden başlayarak — plaka görünür ama
+        # kapıdan geçmezken tur 4 ızgarayla uzuyor, kayıp STOP'u gecikiyordu. Hazırlık / Doğrula TAM sıra (TE-6b AYNEN).
+        from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
+
+        pl.kademe_sirasi = plate_grid.surus_kademe_sirasi(self._son_kademe) if self.odak_ayari else None
         return pl
 
     def _ozne_yok_hatalari(self) -> tuple:

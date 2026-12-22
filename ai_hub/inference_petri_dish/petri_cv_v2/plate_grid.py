@@ -124,6 +124,19 @@ PEMBE_ESIGI = (35, 90)
 #: izgaradir (kapi GEVSEMEZ). Olculdu (09-12 kamera_veri, kalite kapisindan gecen gercek kareler; KA1 REF pozuyla GT'ye ≤ 12,5 mm):
 #: P 16 → 58 / 62 · N 30 → 49 / 60 · N>P>N 75 → 110 / 118 dogru, yanlis kabul 0 (`ZINCIR\R242\r3\te6b\`).
 PEMBE_KADEMESI = ((35, 90), (25, 70), (18, 60), (12, 50))
+#: R4-B.4: AI Pro SURUSUNDE (seans) bir karede en cok bu kadar kademe kurulur — plaka gorunur ama kapidan gecmezken 4 izgara turu ~4 kat
+#: uzatiyor, sabit numune kayip STOP'u (tolerans tur SONUNDA denetlenir) o kadar gecikiyordu. Hazirlik / Dogrula / kalibrasyon TAM sira.
+SURUS_KADEME_EN_COK = 2
+
+
+def surus_kademe_sirasi(son) -> tuple[int, ...]:
+    """R4-B.4: surus sirasindaki kademe sirasi — SON KABUL edilen kademe once (isik seans boyunca cogunlukla ayni: tek izgarada kabul),
+    sonra varsayilan (0; hicbiri gecmezse bugunku neden / olcu varsayilan maskeden); son kabul 0 / bilinmiyor / gecersizse 0 ve 1.
+    En cok `SURUS_KADEME_EN_COK`."""
+    if not (type(son) is int and 0 <= son < len(PEMBE_KADEMESI)):
+        son = 0
+    sira = [son] + [i for i in range(len(PEMBE_KADEMESI)) if i != son]
+    return tuple(sira[:SURUS_KADEME_EN_COK])
 
 
 def pink_mask(image_bgr: np.ndarray, esik: tuple[int, int] = PEMBE_ESIGI) -> np.ndarray:
@@ -634,23 +647,26 @@ def detect_plate_wells(image_bgr: np.ndarray, plate_type: int = 24, *,
     return res
 
 
-def detect_plate_wells_kademeli(image_bgr: np.ndarray, plate_type: int = 24, *, kabul, on_kabul, **kw) -> PlateGridResult:
+def detect_plate_wells_kademeli(image_bgr: np.ndarray, plate_type: int = 24, *, kabul, on_kabul, sira=None,
+                                **kw) -> PlateGridResult:
     """TE-6b (istem 120 R3): `PEMBE_KADEMESI` sirasiyla izgara kur; `kabul(sonuc)` (cagiranin geometri kapisi — KA KP1 boyut / aci / skor,
     AI Pro'da ayrica OTB T-8 olcek denetimi) True donen ILK izgara doner. Hicbiri gecmezse VARSAYILAN esikli sonuc AYNEN doner (bugunku
     neden / olcu). Kapi GEVSEMEZ: gevsek maskeyle kurulan izgara da ayni kapidan gecmek ZORUNDA; ilk kademe gecerse ek kademe KOSMAZ
     (normal isikta davranis + sure AYNEN). Secilen kademe `pembe_kademesi` (0 = varsayilan) alaninda.
     `on_kabul(H_ilk, kuyu_plaka_mm)` (ZORUNLU): gevsek kademelerde (i >= 1) maskenin ilk homografisi plaka olcusune makul degilse o kademe
     pahali izgarayi KURMAZ (`detect_plate_wells` `on_denetim`) — plakasiz / yanlis dortgenli karede tur suresi (8 sn tolerans STOP'u tur
-    sonunda denetlenir) varsayilan kademeye yakin kalir."""
-    ilk = None
-    for i, esik in enumerate(PEMBE_KADEMESI):
-        g = detect_plate_wells(image_bgr, plate_type, pembe_esigi=esik, on_denetim=on_kabul if i else None, **kw)
+    sonunda denetlenir) varsayilan kademeye yakin kalir.
+    `sira` (R4-B.4): denenecek kademe indisleri sirasiyla (None = TAM sira 0 → 3); AI Pro surusunde `surus_kademe_sirasi`. On denetim
+    kademenin KENDISINE bagli (gevsek kademe suzgecli, varsayilan suzgecsiz); hicbiri gecmezse denenen EN DUSUK kademenin sonucu (sira
+    varsayilani icerir → bugunku neden / olcu AYNEN)."""
+    denenen = []
+    for i in range(len(PEMBE_KADEMESI)) if sira is None else sira:
+        g = detect_plate_wells(image_bgr, plate_type, pembe_esigi=PEMBE_KADEMESI[i], on_denetim=on_kabul if i else None, **kw)
         g.pembe_kademesi = i
-        if ilk is None:
-            ilk = g
         if g.success and kabul(g):
             return g
-    return ilk
+        denenen.append(g)
+    return min(denenen, key=lambda g: g.pembe_kademesi)
 
 
 def _quality_warnings(res: PlateGridResult, spec: PlateSpec,

@@ -198,6 +198,10 @@ class PetriCvPipeline:
         self.kuyu_araligi_uyari = False
         #: Y306: saglayicinin kuyu araligi ORTANCA penceresi (`sabit_duzlem.kuyu_araligi_ortancasi`); None = karar bu karenin olcumuyle (AYNEN).
         self.kuyu_araligi_penceresi = None
+        #: R4-B.4: pembe kademe sirasi (`plate_grid.surus_kademe_sirasi`; saglayici SEANSTA verir); None = TAM sira (TE-6b AYNEN).
+        self.kademe_sirasi = None
+        #: R4-B.4: son karede geometri kapisindan gecen izgaranin kademesi (saglayici okur); gecen yoksa None.
+        self.kabul_kademesi = None
         #: KD-2: karenin geldiği kabin kamerasının KİMLİĞİ (ad + VID/PID + aygıt yolu) — bilinirse indeks yerine bu karşılaştırılır.
         self.kamera_kimligi = None
         if isinstance(cfg, CabinConfig):
@@ -427,10 +431,12 @@ class PetriCvPipeline:
                 grid = detect_plate_wells_kademeli(
                     img_und, self.plate_type,
                     kabul=lambda g: self._plaka_geometri_denetimi(kd, g, olcek)["gecti"],
-                    on_kabul=lambda H, kuyu: self._plaka_on_olcusu(kd, H, kuyu, olcek), **izgara_kw)
+                    on_kabul=lambda H, kuyu: self._plaka_on_olcusu(kd, H, kuyu, olcek), sira=self.kademe_sirasi, **izgara_kw)
             else:
                 grid = detect_plate_wells(img_und, self.plate_type, **izgara_kw)
             geometri = self._plaka_geometri_denetimi(kd, grid, olcek)
+            if geometri is not None and geometri["gecti"]:
+                self.kabul_kademesi = grid.pembe_kademesi  # R4-B.4: surusteki sira buradan baslar
             if geometri is not None and not geometri["gecti"]:
                 # KA KP1: dis dortgen 24'luk plaka olcusunde degil → izgara KURULMAMIS sayilir (kuyu / hedef URETILMEZ)
                 grid.success, grid.error, grid.detections = False, "plate_geometry", []
