@@ -70,12 +70,13 @@ export function PemfKapisiKutusu({
           : gecerli
             ? t("ai.pro.kapi.kullanilamaz")
             : t("ai.pro.kapi.gecersiz")}
-        {model === "fantom" && reliable != null ? (
-          <Text style={{ color: !reliable ? colors.danger : surulebilir ? colors.success : colors.textMuted }}>
-            {!reliable ? t("ai.pro.kapi.tespitGuvenilirDegil") : surulebilir ? t("ai.pro.kapi.tespitGuvenilirTik") : t("ai.pro.kapi.tespitGuvenilir")}
-          </Text>
-        ) : null}
       </Text>
+      {/* UX-043: tespit güvenilirliği PEMF hükmünden AYRI satırda ("GEÇERSİZ · tespit güvenilir" aynı satırda çelişkili okunuyordu). */}
+      {model === "fantom" && reliable != null ? (
+        <Text testID="pemf-kapisi-tespit" style={{ fontSize: typography.small, fontWeight: "bold", marginTop: 2, color: !reliable ? colors.danger : surulebilir ? colors.success : colors.textMuted }}>
+          {!reliable ? t("ai.pro.kapi.tespitGuvenilirDegil") : surulebilir ? t("ai.pro.kapi.tespitGuvenilirTik") : t("ai.pro.kapi.tespitGuvenilir")}
+        </Text>
+      ) : null}
       {/* T3 · Y189: koşulsuz sonuç "geçerli" ile karışmasın — kutu bunu AYRICA söyler. */}
       {kosulsuz ? (
         <Text testID="pemf-kapisi-kosulsuz" style={{ fontSize: typography.small, fontWeight: "bold", color: colors.warning, marginTop: 4 }}>

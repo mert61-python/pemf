@@ -16,7 +16,8 @@ import { GorselSahne } from "@/components/ui/GorselSahne";
 import { sahneSayfalari } from "@/utils/gorselSahneSayfalari";
 import { kameraKutusu, kareOrani } from "@/utils/kameraKutusu";
 import { colors, radius, spacing, typography, rf, rs, layoutMax, touch } from "@/theme/tokens";
-import { AlanSatiri, konumMetni, pikselKipiNotu } from "@/components/domain/EmDozSatiri";
+import { alanMetni, konumMetni, pikselKipiNotu } from "@/components/domain/EmDozSatiri";
+import { csvIndir, csvMetni, panoyaKopyala, type CsvHucre } from "@/utils/sonucDisaAktar";
 import { PemfKapisiKutusu, type PemfKapisi } from "@/components/domain/PemfKapisiKutusu";
 import {
   KabinKamerasiHatasi,
@@ -1103,6 +1104,73 @@ function XaiIsiHaritasi({ base64, etiket, not, olcek, testID }: { base64: string
       {olcek ? <Text testID="xai-olcek" style={styles.ctHint}>{olcek}</Text> : null}
       {not ? <Text style={styles.ctHint}>{not}</Text> : null}
     </>
+  );
+}
+
+/** UX-043: kabin konumu çözülmüş mü — EmDozSatiri.konumMetni ile AYNI ölçüt (3 sonlu sayı). */
+function konumCozuldu(c: number[] | null | undefined): boolean {
+  return Array.isArray(c) && c.length >= 3 && c.every((v) => typeof v === "number" && Number.isFinite(v));
+}
+const mm2Var = (r: { area_mm2?: number | null }): boolean => typeof r.area_mm2 === "number" && Number.isFinite(r.area_mm2);
+type SonucBolgesi = { centroid_cabin_mm?: number[] | null; area_mm2?: number | null; area_px?: number | null };
+
+/** UX-043: tümör / kuyu listesinde HER satırda aynı olan eksik (konum / mm²) satırlarda TEKRARLANMAZ — listenin üstünde bir kez. */
+function ortakEksikler(bolgeler: SonucBolgesi[]): { konumYok: boolean; mm2Yok: boolean } {
+  const dolu = bolgeler.length > 0;
+  return {
+    konumYok: dolu && bolgeler.every((b) => !konumCozuldu(b.centroid_cabin_mm)),
+    mm2Yok: dolu && bolgeler.every((b) => !mm2Var(b)),
+  };
+}
+
+const AYRAC = "   ·   ";
+/** UX-043: tek satırlık tablo satırının konum + alan parçaları — ortak eksik satırda yazılmaz (listenin üstünde bir kez yazıldı). */
+function bolgeParcalari(r: SonucBolgesi, birim: string, eksik: { konumYok: boolean; mm2Yok: boolean }): string {
+  const alan = eksik.mm2Yok
+    ? (typeof r.area_px === "number" && Number.isFinite(r.area_px) ? i18n.t("ai.sonucTablo.pikselAlan", { px: Math.round(r.area_px) }) : "—")
+    : alanMetni(r);
+  return [...(eksik.konumYok ? [] : [konumMetni(r.centroid_cabin_mm, birim)]), i18n.t("kontrol.emDoz.alanSatiri", { alan })].join(AYRAC);
+}
+
+function OrtakEksikSatiri({ konumYok, mm2Yok }: { konumYok: boolean; mm2Yok: boolean }) {
+  const { t } = useTranslation();
+  if (!konumYok && !mm2Yok) return null;
+  const parca: string[] = [];
+  if (konumYok) parca.push(t("ai.sonucTablo.hepsindeKonumYok"));
+  if (mm2Yok) parca.push(t("ai.sonucTablo.mm2Yok"));
+  return <Text testID="sonuc-ortak-eksik" style={[styles.resultText, { fontSize: typography.small, color: colors.warning }]}>{parca.join(" · ")}</Text>;
+}
+
+/** UX-043: bölge → CSV hücreleri (konum mm, 2 ondalık; alan mm² 1 ondalık, px tam sayı; yoksa boş). */
+function bolgeCsv(r: SonucBolgesi): CsvHucre[] {
+  const c = konumCozuldu(r.centroid_cabin_mm) ? (r.centroid_cabin_mm as number[]) : null;
+  return [
+    c ? Number(c[0].toFixed(2)) : null, c ? Number(c[1].toFixed(2)) : null, c ? Number(c[2].toFixed(2)) : null,
+    mm2Var(r) ? Number((r.area_mm2 as number).toFixed(1)) : null,
+    typeof r.area_px === "number" && Number.isFinite(r.area_px) ? Math.round(r.area_px) : null,
+  ];
+}
+const konumSutunlari = (): string[] => [
+  i18n.t("ai.disaAktar.sutun.eksen", { eksen: "x" }), i18n.t("ai.disaAktar.sutun.eksen", { eksen: "y" }), i18n.t("ai.disaAktar.sutun.eksen", { eksen: "z" }),
+  i18n.t("ai.disaAktar.sutun.alanMm2"), i18n.t("ai.disaAktar.sutun.alanPx"),
+];
+
+/** UX-043: [CSV indir] [Panoya kopyala] — web'de pano, telefonda sistem paylaşım sayfası ("Kopyala" içinde). */
+function SonucDisaAktar({ dosyaAdi, csv }: { dosyaAdi: string; csv: () => string }) {
+  const { t } = useTranslation();
+  const { showToast } = useToast();
+  const web = Platform.OS === "web";
+  return (
+    <View style={styles.disaAktarSatiri}>
+      <Button size="sm" variant="secondary" label={t("ai.disaAktar.csvIndir")} onPress={async () => {
+        if (!(await csvIndir(dosyaAdi, csv()))) showToast(t("ai.disaAktar.olmadi"), "error");
+      }} />
+      <Button size="sm" variant="secondary" label={web ? t("ai.disaAktar.kopyala") : t("ai.disaAktar.paylas")} onPress={async () => {
+        const sonuc = await panoyaKopyala(csv());
+        if (!sonuc) showToast(t("ai.disaAktar.olmadi"), "error");
+        else if (sonuc === "kopyalandi") showToast(t("ai.disaAktar.kopyalandi"), "success"); // telefonda paylaşım sayfası kendisi söyler
+      }} />
+    </View>
   );
 }
 
@@ -2785,14 +2853,27 @@ function PhantomModule({ patientName }: { patientName: string }) {
               <Text style={styles.resultText}><Trans i18nKey="ai.fantom.ozet" values={{ n: result.n_tumor ?? "", olcek: method === "pixel" ? t("ai.ortak.piksel") : `${result.mm_per_px} mm/px` }} components={{ kalin: <Text style={{ fontWeight: "bold" }} /> }} /></Text>
               {/* AI-2: hocanın tüketim kontrolleri (pemf_valid / reliable / uyarılar / VARSAYIMLAR) — metin backend'den. */}
               <PemfKapisiKutusu kapi={result.pemf_kapisi} reliable={result.reliable} model="fantom" kalibrasyonUyarisi={result.kalibrasyon_uyarisi} />
-              {(result.tumor_regions || []).map((bolge: AiTumorRegion, i: number) => {
+              {(() => {
+                const bolgeler = result.tumor_regions || [];
+                const eksik = ortakEksikler(bolgeler);
+                const ad = (b: AiTumorRegion, i: number) => t("ai.fantom.tumorBaslik", { id: b.tumor_id || i + 1 });
                 return (
-                  <View key={i} style={styles.tumorRow}>
-                    <Text style={styles.tumorHeader}>{bolge.tumor_id ? t("ai.fantom.tumorBaslik", { id: bolge.tumor_id }) : t("ai.fantom.tumorBaslik", { id: i + 1 })}   ·   {konumMetni(bolge.centroid_cabin_mm, unit)}</Text>
-                    <AlanSatiri r={bolge} style={[styles.resultText, { fontSize: typography.small }]} />
-                  </View>
+                  <>
+                    <OrtakEksikSatiri {...eksik} />
+                    {bolgeler.map((bolge: AiTumorRegion, i: number) => (
+                      <View key={i} style={styles.tumorRow}>
+                        <Text style={styles.tumorHeader}>{ad(bolge, i)}{AYRAC}{bolgeParcalari(bolge, unit, eksik)}</Text>
+                      </View>
+                    ))}
+                    {bolgeler.length > 0 ? (
+                      <SonucDisaAktar dosyaAdi="fantom-tumorler.csv" csv={() => csvMetni(
+                        [t("ai.disaAktar.sutun.tumor"), ...konumSutunlari()],
+                        bolgeler.map((b, i) => [String(b.tumor_id || i + 1), ...bolgeCsv(b)]),
+                      )} />
+                    ) : null}
+                  </>
                 );
-              })}
+              })()}
             </>
           )}
           {/* Analizden seansa köprü (Faz 3): bu ekran otonom seans BAŞLATMAZ, yalnız
@@ -3229,19 +3310,36 @@ function PetriModule({ patientName }: { patientName: string }) {
               })()}
               {/* AI-2: hocanın tüketim kontrolleri — pemf_valid / kontrol QC / çekim uyarıları / VARSAYIMLAR (metin backend'den). */}
               <PemfKapisiKutusu kapi={result.pemf_kapisi} model="petri" kalibrasyonUyarisi={result.kalibrasyon_uyarisi} />
-              {(result.wells || []).map((w: AiWell, i: number) => {
-                const isCancer = w.label === "cancer" || w.organ_id === 1;
+              {(() => {
+                const kuyular = result.wells || [];
+                const eksik = ortakEksikler(kuyular);
+                const kanserMi = (w: AiWell) => w.label === "cancer" || w.organ_id === 1;
+                const sinif = (w: AiWell) => (kanserMi(w) ? t("ai.petri.kanser") : t("kontrol.efield.saglikli"));
+                const gerekce = (w: AiWell) => (kanserMi(w) && Array.isArray(w.cancer_reasons) && w.cancer_reasons.length > 0 ? w.cancer_reasons.join("; ") : "");
                 return (
-                  <View key={i} style={styles.tumorRow}>
-                    <Text style={styles.tumorHeader}>
-                      {w.well_id}   ·   <Text style={{ color: isCancer ? colors.danger : colors.success }}>{isCancer ? t("ai.petri.kanser") : t("kontrol.efield.saglikli")}</Text>   ·   {konumMetni(w.centroid_cabin_mm, unit)}
-                      {isCancer && Array.isArray(w.cancer_reasons) && w.cancer_reasons.length > 0 ? <Text style={{ color: colors.textMuted, fontSize: typography.small }}>{t("ai.petri.gerekce", { neden: w.cancer_reasons.join(", ") })}</Text>
-                        : isCancer && (w as any).n_cancer_pixels != null ? <Text style={{ color: colors.textMuted, fontSize: typography.small }}>{t("ai.petri.gerekceMavi", { n: (w as any).n_cancer_pixels })}</Text> : null}
-                    </Text>
-                    <AlanSatiri r={w} style={[styles.resultText, { fontSize: typography.small }]} />
-                  </View>
+                  <>
+                    <OrtakEksikSatiri {...eksik} />
+                    {kuyular.map((w: AiWell, i: number) => {
+                      const isCancer = kanserMi(w);
+                      return (
+                        <View key={i} style={styles.tumorRow}>
+                          <Text style={styles.tumorHeader}>
+                            {w.well_id}{AYRAC}<Text style={{ color: isCancer ? colors.danger : colors.success }}>{sinif(w)}</Text>{AYRAC}{bolgeParcalari(w, unit, eksik)}
+                            {isCancer && Array.isArray(w.cancer_reasons) && w.cancer_reasons.length > 0 ? <Text style={{ color: colors.textMuted, fontSize: typography.small }}>{t("ai.petri.gerekce", { neden: w.cancer_reasons.join(", ") })}</Text>
+                              : isCancer && (w as any).n_cancer_pixels != null ? <Text style={{ color: colors.textMuted, fontSize: typography.small }}>{t("ai.petri.gerekceMavi", { n: (w as any).n_cancer_pixels })}</Text> : null}
+                          </Text>
+                        </View>
+                      );
+                    })}
+                    {kuyular.length > 0 ? (
+                      <SonucDisaAktar dosyaAdi="petri-kuyular.csv" csv={() => csvMetni(
+                        [t("ai.disaAktar.sutun.kuyu"), t("ai.disaAktar.sutun.sinif"), ...konumSutunlari(), t("ai.disaAktar.sutun.gerekce")],
+                        kuyular.map((w, i) => [String(w.well_id ?? i + 1), sinif(w), ...bolgeCsv(w), gerekce(w)]),
+                      )} />
+                    ) : null}
+                  </>
                 );
-              })}
+              })()}
             </>
           )}
           {/* ETKİN AYARLAR — istek DEĞİL, boru hattının gerçekten kullandığı değerler.
@@ -4908,6 +5006,7 @@ const styles = StyleSheet.create({
   aiWelcomeNote: { color: colors.textMuted, fontSize: typography.small, lineHeight: rf(18), marginTop: 2 },
   aiWelcomeBold: { color: colors.text, fontWeight: "700" },
   moduleGrid: { gap: spacing.sm, marginBottom: spacing.lg },
+  disaAktarSatiri: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.sm },
   gelismisDugme: { alignSelf: "flex-start", minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.sm },
   gelismisDugmeMetni: { color: colors.primary, fontSize: typography.body, fontWeight: "600" },
   moduleCard: { width: "100%", flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.bgAlt, borderWidth: 1, borderColor: colors.border },

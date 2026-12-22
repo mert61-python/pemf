@@ -209,7 +209,7 @@ describe("AI-2 C5 · fantom v3 kartı", () => {
     expect(u.getByText(/^Tümör T1/)).toBeTruthy();
     expect(u.getByText(/^Tümör T2/)).toBeTruthy();
     expect(u.getByText(/✔ PEMF girdisi geçerli/)).toBeTruthy();
-    expect(u.getByText(/✔ tespit güvenilir/)).toBeTruthy();
+    expect(u.getByText(/✔ Tümör tespiti: güvenilir/)).toBeTruthy(); // UX-043: ayrı satır
     expect(u.getByTestId("pemf-varsayim-pemf_axis_sign_assumed")).toBeTruthy();
     expect(u.queryByText(/ESAS ALINMAZ/)).toBeNull();
   });
@@ -220,7 +220,7 @@ describe("AI-2 C5 · fantom v3 kartı", () => {
     const u = await modulAc("Fantom Tümör", "Fantom Tümör Analizi", "Fantom Analizini Başlat");
     await analizEt(u, "Fantom Analizini Başlat");
     await waitFor(() => u.getByTestId("pemf-kapisi"));
-    expect(u.getByText(/⛔ tespit güvenilir DEĞİL/)).toBeTruthy();
+    expect(u.getByText(/⛔ Tümör tespiti: güvenilir DEĞİL/)).toBeTruthy();
     expect(u.getByTestId("pemf-kapisi-guvenilir_degil").props.children.join("")).toContain(m);
   });
 });

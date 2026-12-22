@@ -2909,7 +2909,29 @@
    "metin": 10,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "· ⛔ tespit güvenilir DEĞİL",
+     "sonra": [
+      "ai.pro.kapi.tespitGuvenilirDegil"
+     ],
+     "gerekce": "UX-043 (istem 136B G5-AI): tespit güvenilirliği PEMF hükmünden AYRI satıra alındı; baştaki '·' ayracı düştü, metin 'Tümör tespiti: …' oldu — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "· ✔ tespit güvenilir",
+     "sonra": [
+      "ai.pro.kapi.tespitGuvenilirTik"
+     ],
+     "gerekce": "UX-043 (istem 136B G5-AI): tespit güvenilirliği PEMF hükmünden AYRI satıra alındı; baştaki '·' ayracı düştü, metin 'Tümör tespiti: …' oldu — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "· tespit güvenilir",
+     "sonra": [
+      "ai.pro.kapi.tespitGuvenilir"
+     ],
+     "gerekce": "UX-043 (istem 136B G5-AI): tespit güvenilirliği PEMF hükmünden AYRI satıra alındı; baştaki '·' ayracı düştü, metin 'Tümör tespiti: …' oldu — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/components/domain/TakipGrafigi.tsx": {
@@ -14953,6 +14975,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "UX-029 (istem 136B G5-AI): yalnız özellik bayrağı — kullanıcıya görünen metin YOK"
+  },
+  "apps/ui/src/utils/sonucDisaAktar.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "UX-043 (istem 136B G5-AI): CSV / pano yardımcısı — kullanıcıya görünen metin YOK (başlıklar çağırandan, katalogdan)"
   }
  }
 }

@@ -219,6 +219,22 @@
     "warning": "Warning",
     "yes": "Yes"
   },
+  "disaAktar": {
+    "csvIndir": "Download CSV",
+    "kopyala": "Copy to clipboard",
+    "kopyalandi": "Copied to the clipboard.",
+    "olmadi": "Could not export — the browser / phone did not allow it. Try again.",
+    "paylas": "Share / copy",
+    "sutun": {
+      "alanMm2": "area (mm²)",
+      "alanPx": "area (px²)",
+      "eksen": "{{eksen}} (mm)",
+      "gerekce": "reason",
+      "kuyu": "well",
+      "sinif": "class",
+      "tumor": "tumour"
+    }
+  },
   "etiket": {
     "E_avg": "Average EM field",
     "E_cancer": "Cancer EM field",
@@ -1200,9 +1216,9 @@
       "gecersiz": "⛔ PEMF input is INVALID",
       "kosulsuzBaslik": "UNCONDITIONAL — unverified result; the skipped checks are listed below as warnings.",
       "kullanilamaz": "⛔ The result CANNOT BE USED for coil driving (cabin position is valid — reasons below)",
-      "tespitGuvenilir": "   ·   detection is reliable",
-      "tespitGuvenilirDegil": "   ·   ⛔ detection is NOT reliable",
-      "tespitGuvenilirTik": "   ·   ✔ detection is reliable"
+      "tespitGuvenilir": "Tumour detection: reliable",
+      "tespitGuvenilirDegil": "⛔ Tumour detection: NOT reliable",
+      "tespitGuvenilirTik": "✔ Tumour detection: reliable"
     },
     "kayip": {
       "aciklama": "The coils are not driven automatically even if the image returns. If there are no hands or objects in the cabin and the target looks right, press Resume; press End to finish the session.",
@@ -1586,6 +1602,11 @@
       "uyari": "Warning"
     },
     "yorumBaslik": "AI Interpretation"
+  },
+  "sonucTablo": {
+    "hepsindeKonumYok": "Position not resolved for any of them (outside the cabin / invalid intersection)",
+    "mm2Yok": "Area: mm² not computed (no scale) — pixel area shown",
+    "pikselAlan": "{{px}} px²"
   },
   "termal": {
     "anormallik": "Temperature difference — may be inflammation, examine the area",

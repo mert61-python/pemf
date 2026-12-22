@@ -219,6 +219,22 @@
     "warning": "Uyarı",
     "yes": "Evet"
   },
+  "disaAktar": {
+    "csvIndir": "CSV indir",
+    "kopyala": "Panoya kopyala",
+    "kopyalandi": "Panoya kopyalandı.",
+    "olmadi": "Dışa aktarılamadı — tarayıcı / telefon izin vermedi. Yeniden deneyin.",
+    "paylas": "Paylaş / kopyala",
+    "sutun": {
+      "alanMm2": "alan (mm²)",
+      "alanPx": "alan (px²)",
+      "eksen": "{{eksen}} (mm)",
+      "gerekce": "gerekçe",
+      "kuyu": "kuyu",
+      "sinif": "sınıf",
+      "tumor": "tümör"
+    }
+  },
   "etiket": {
     "E_avg": "Ortalama EM alanı",
     "E_cancer": "Kanser EM alanı",
@@ -1200,9 +1216,9 @@
       "gecersiz": "⛔ PEMF girdisi GEÇERSİZ",
       "kosulsuzBaslik": "KOŞULSUZ — doğrulanmamış sonuç; atlanan engeller aşağıda uyarı olarak yazılıdır.",
       "kullanilamaz": "⛔ Sonuç bobin sürüşüne KULLANILAMAZ (kabin konumu geçerli — nedenler aşağıda)",
-      "tespitGuvenilir": "   ·   tespit güvenilir",
-      "tespitGuvenilirDegil": "   ·   ⛔ tespit güvenilir DEĞİL",
-      "tespitGuvenilirTik": "   ·   ✔ tespit güvenilir"
+      "tespitGuvenilir": "Tümör tespiti: güvenilir",
+      "tespitGuvenilirDegil": "⛔ Tümör tespiti: güvenilir DEĞİL",
+      "tespitGuvenilirTik": "✔ Tümör tespiti: güvenilir"
     },
     "kayip": {
       "aciklama": "Görüntü geri gelse de bobinler kendiliğinden sürülmez. Kabinde el ya da nesne yoksa ve hedef doğru görünüyorsa Sürdür'e basın; seansı bitirmek için Bitir.",
@@ -1586,6 +1602,11 @@
       "uyari": "Uyarı"
     },
     "yorumBaslik": "Yapay Zeka Yorumu"
+  },
+  "sonucTablo": {
+    "hepsindeKonumYok": "Hiçbirinde konum çözülemedi (kabin dışı / geçersiz kesişim)",
+    "mm2Yok": "Alan: mm² hesaplanmadı (ölçek yok) — piksel alanı gösteriliyor",
+    "pikselAlan": "{{px}} px²"
   },
   "termal": {
     "anormallik": "Sıcaklık farkı var — iltihap olabilir, bölgeyi muayene edin",

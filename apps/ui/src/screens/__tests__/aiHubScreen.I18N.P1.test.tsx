@@ -574,8 +574,9 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     expect(tr.getByText(/2 tümör odağı bulundu$/)).toBeTruthy();
     // getByText boşlukları tek boşluğa indirger (RNTL normalizer)
     expect(tr.getByText("Tespit edilen tümör: 2 · Ölçek: 0.5 mm/px")).toBeTruthy();
-    expect(tr.getByText("Tümör T1 · (1.0, 2.0, 3.0) mm")).toBeTruthy();
-    expect(tr.getByText("Tümör 2 · (4.0, 5.0, 6.0) mm")).toBeTruthy();
+    // UX-043: satır başına tek satır (konum + alan aynı satırda)
+    expect(tr.getByText(/^Tümör T1\s+·\s+\(1\.0, 2\.0, 3\.0\) mm\s+·\s+Alan: /)).toBeTruthy();
+    expect(tr.getByText(/^Tümör 2\s+·\s+\(4\.0, 5\.0, 6\.0\) mm\s+·\s+Alan: /)).toBeTruthy();
     // Y369: yanıt eski E_cancer / D taşısa da bölge satırında E ve D çubuğu YOK; açıklama yalnız 3B konumu söyler (nokta: yalnız 3B koordinat).
     expect(tr.getByText("Her tümör için 3B konum hesaplandı.")).toBeTruthy();
     expect(tr.getByText("• 3B koordinat: tümör merkezinin ölçek/kabin çerçevesindeki konumu.")).toBeTruthy();
@@ -594,8 +595,8 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     await fantomAnaliz(en, "Tumor Phantom", "Choose from Gallery", "Start Phantom Analysis", FANTOM);
     expect(en.getByText(/2 tumor foci found$/)).toBeTruthy();
     expect(en.getByText("Detected tumors: 2 · Scale: 0.5 mm/px")).toBeTruthy();
-    expect(en.getByText("Tumor T1 · (1.0, 2.0, 3.0) mm")).toBeTruthy();
-    expect(en.getByText("Tumor 2 · (4.0, 5.0, 6.0) mm")).toBeTruthy();
+    expect(en.getByText(/^Tumor T1\s+·\s+\(1\.0, 2\.0, 3\.0\) mm\s+·\s+Area: /)).toBeTruthy();
+    expect(en.getByText(/^Tumor 2\s+·\s+\(4\.0, 5\.0, 6\.0\) mm\s+·\s+Area: /)).toBeTruthy();
     expect(en.getByText("A 3D position was calculated for each tumor.")).toBeTruthy();
     expect(en.queryByText(/E_cancer|D1–D7/)).toBeNull();
     const koprEn = en.getByLabelText("AI Pro session for this tumor: go to the Control screen");
@@ -769,8 +770,8 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     expect(tr.getByText("1 kuyuda kanser sınıflandırıldı. Her kuyu için 3B konum aşağıda listelenir.")).toBeTruthy(); // Y369: E / D1–D7 yok
     expect(tr.getByText("Kuyu: 2 · Kanser: 1 · Sağlıklı: 1")).toBeTruthy();
     expect(tr.getByText("Ölçek: 0.2 mm/px")).toBeTruthy();
-    expect(tr.getByText(/A1 · Kanser · \(1\.0, 2\.0, 3\.0\) mm — gerekçe: mavi alan$/)).toBeTruthy();
-    expect(tr.getByText(/B2 · Sağlıklı · \(4\.0, 5\.0, 6\.0\) mm$/)).toBeTruthy();
+    expect(tr.getByText(/A1\s+·\s+Kanser\s+·\s+\(1\.0, 2\.0, 3\.0\) mm\s+·\s+Alan: .* — gerekçe: mavi alan$/)).toBeTruthy(); // UX-043
+    expect(tr.getByText(/B2\s+·\s+Sağlıklı\s+·\s+\(4\.0, 5\.0, 6\.0\) mm\s+·\s+Alan: /)).toBeTruthy();
     // T3 · Y193: tespit güveni arayüzden ayarlanmıyor → "conf" satırda YOK
     expect(tr.getByText(/^⚙️ Bu sonuç değiştirilmiş ayarlarla üretildi: küçültme 4032×3024 → 960×720 · denetim dairesellik .* · denetim KAPALI$/)).toBeTruthy();
     expect(tr.getByLabelText("Bu kuyu için AI Pro seansı: Kontrol ekranına git")).toBeTruthy();
@@ -788,8 +789,8 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     expect(en.getByText("Cancer was classified in 1 well. A 3D position is listed below for each well.")).toBeTruthy();
     expect(en.getByText("Wells: 2 · Cancer: 1 · Healthy: 1")).toBeTruthy();
     expect(en.getByText("Scale: 0.2 mm/px")).toBeTruthy();
-    expect(en.getByText(/A1 · Cancer · \(1\.0, 2\.0, 3\.0\) mm — reason: mavi alan$/)).toBeTruthy();
-    expect(en.getByText(/B2 · Healthy · \(4\.0, 5\.0, 6\.0\) mm$/)).toBeTruthy();
+    expect(en.getByText(/A1\s+·\s+Cancer\s+·\s+\(1\.0, 2\.0, 3\.0\) mm\s+·\s+Area: .* — reason: mavi alan$/)).toBeTruthy();
+    expect(en.getByText(/B2\s+·\s+Healthy\s+·\s+\(4\.0, 5\.0, 6\.0\) mm\s+·\s+Area: /)).toBeTruthy();
     expect(en.getByText(/^⚙️ This result was produced with changed settings: downscaling 4032×3024 → 960×720 · check circularity .* · check OFF$/)).toBeTruthy();
     expect(en.getByLabelText("AI Pro session for this well: go to the Control screen")).toBeTruthy();
     const enKayit = logKayitlari();

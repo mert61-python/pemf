@@ -137,7 +137,9 @@ describe.each([
     const m = metin(u);
     expect(m).toContain("Ölçek yok (piksel kipi): koordinatlar piksel farkıdır.");
     expect(m).toContain(olcekAlani);
-    expect(m).toMatch(/Alan: \d+ px² \(mm² hesaplanmadı\)/);
+    // UX-043: hiçbir bölgede mm² yokken bu BİR kez (listenin üstünde) söylenir; satırlar yalnız px²
+    expect(m).toMatch(/Alan: \d+ px²/);
+    expect(m).toContain("Alan: mm² hesaplanmadı (ölçek yok)");
     expect(m).not.toMatch(/0\.0000|E_kanser|E_sağlıklı|\d mm²/);
     expect(m).not.toMatch(/D1–D7|E\) hesaplandı|hesaplanan E-alanı/);
   });

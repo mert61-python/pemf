@@ -1,0 +1,68 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * UX-043 (istem 136B G5-AI): fantom / petri sonucunu dışa aktarma — [CSV indir] [Panoya kopyala].
+ *
+ * - `csvMetni`: RFC 4180 (virgül ayraç; virgül / tırnak / satır sonu içeren hücre tırnaklanır, tırnak ikilenir; null → boş).
+ * - `csvIndir`: web → Blob + `<a download>` (KabinKalibrasyonPaketi deseni); telefon → önbelleğe yaz + paylaşım sayfası
+ *   (expo-sharing). Başta UTF-8 BOM: Excel Türkçe harfleri bozmasın.
+ * - `panoyaKopyala`: web → `navigator.clipboard`; telefonda pano modülü YOK (paket kurulmaz) → sistem paylaşım sayfası
+ *   (içinde "Kopyala" var) → "kopyalandi" | "paylasildi" | null (çağıran web'de "kopyalandı" der; telefonda sayfa kendisi söyler).
+ *   csvIndir başarıda true, aksi hâlde false (çağıran ileti gösterir); hata sessiz başarı OLMAZ.
+ */
+import { Platform, Share } from "react-native";
+import * as FileSystemLegacy from "expo-file-system/legacy";
+
+export type CsvHucre = string | number | null | undefined;
+
+const BOM = "\ufeff";
+
+export function csvMetni(basliklar: string[], satirlar: CsvHucre[][]): string {
+  const hucre = (v: CsvHucre): string => {
+    if (v == null) return "";
+    const s = String(v);
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  return [basliklar, ...satirlar].map((r) => r.map(hucre).join(",")).join("\r\n") + "\r\n";
+}
+
+export async function csvIndir(dosyaAdi: string, metin: string): Promise<boolean> {
+  try {
+    if (Platform.OS === "web") {
+      const url = URL.createObjectURL(new Blob([BOM + metin], { type: "text/csv;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = dosyaAdi;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      // WebView2 (masaüstü kabuğu) indirmeyi tıklamadan SONRA başlatır — adres hemen bırakılırsa indirme ölür (KabinKalibrasyonPaketi deseni).
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      return true;
+    }
+    // Yalnız telefon kolunda yüklenir: web'de (ve web jest süitlerinde) `ExpoSharing` yerel modülü YOK — üstte içe aktarılınca ekranı
+    // içe aktaran her web süiti "Cannot find native module 'ExpoSharing'" ile yüklenemiyordu (ölçüldü; backendKonumu.ts dersi).
+    const Sharing: typeof import("expo-sharing") = require("expo-sharing");
+    if (!(await Sharing.isAvailableAsync())) return false;
+    const yol = `${FileSystemLegacy.cacheDirectory}${dosyaAdi}`;
+    await FileSystemLegacy.writeAsStringAsync(yol, BOM + metin, { encoding: FileSystemLegacy.EncodingType.UTF8 });
+    await Sharing.shareAsync(yol, { mimeType: "text/csv", dialogTitle: dosyaAdi, UTI: "public.comma-separated-values-text" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function panoyaKopyala(metin: string): Promise<"kopyalandi" | "paylasildi" | null> {
+  try {
+    if (Platform.OS === "web") {
+      const pano = (globalThis as { navigator?: { clipboard?: { writeText?: (s: string) => Promise<void> } } }).navigator?.clipboard;
+      if (!pano?.writeText) return null;
+      await pano.writeText(metin);
+      return "kopyalandi";
+    }
+    await Share.share({ message: metin });
+    return "paylasildi";
+  } catch {
+    return null;
+  }
+}

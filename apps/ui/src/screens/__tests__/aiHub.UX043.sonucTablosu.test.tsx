@@ -1,0 +1,187 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * UX-043 (istem 136B G5-AI): fantom 18 tümör / petri 24 kuyu sonucunda HER satır iki satırdı ve "konum çözülemedi …" /
+ * "(mm² hesaplanmadı)" her satırda tekrarlanıyordu (~1 400 px aynı cümle); "PEMF girdisi GEÇERSİZ · tespit güvenilir" aynı satırdaydı;
+ * dışa aktarma yoktu. SONRA: satır başına TEK satır (tablo); hepsinde aynı olan eksik listenin üstünde BİR kez; tespit güvenilirliği
+ * ayrı satır; [CSV indir] [Panoya kopyala] (CSV içeriği ölçülür). Karışık durumda (bazısının konumu var) satır başına konum AYNEN.
+ */
+const mockIndir = jest.fn(async (_ad: string, _m: string) => true);
+const mockKopyala = jest.fn(async (_m: string): Promise<"kopyalandi" | "paylasildi" | null> => "paylasildi");
+jest.mock("@/utils/sonucDisaAktar", () => {
+  const gercek = jest.requireActual("@/utils/sonucDisaAktar");
+  return { ...gercek, csvIndir: (a: string, m: string) => mockIndir(a, m), panoyaKopyala: (m: string) => mockKopyala(m) };
+});
+let mockMode = "researcher";
+const mockToast = jest.fn();
+jest.mock("@/services/apiClient", () => ({
+  apiGet: jest.fn(async () => null),
+  apiPost: jest.fn(async () => null),
+  authHeaders: jest.fn(() => ({})),
+  platformAlert: jest.fn(),
+  platformConfirm: jest.fn(async () => true),
+  AI_TIMEOUT_MS: 120000,
+  aiHataMesaji: jest.fn(() => "hata"),
+}));
+jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api" } }));
+jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockMode, hasAiHub: true }) }));
+jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "r@x.com" } }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "r@x.com" }) }));
+jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: true }) }));
+let mockHastaId = 900;
+jest.mock("@/context/AppNavContext", () => ({
+  useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: mockHastaId, name: `V2V3-${mockHastaId}` } }),
+}));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }) }));
+jest.mock("@/components/domain/PatientGate", () => {
+  const React = require("react");
+  return { PatientGate: ({ children }: any) => React.createElement(React.Fragment, null, children) };
+});
+jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: true }, jest.fn()] }));
+jest.mock("expo-audio", () => ({
+  useAudioRecorder: () => ({ record: jest.fn(), stop: jest.fn(), uri: null }),
+  RecordingPresets: { HIGH_QUALITY: {} },
+  setAudioModeAsync: jest.fn(),
+  requestRecordingPermissionsAsync: jest.fn(async () => ({ granted: true })),
+}));
+jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn(async () => ({ canceled: true })) }));
+jest.mock("expo-image-picker", () => ({
+  MediaTypeOptions: { Images: "Images" },
+  launchImageLibraryAsync: jest.fn(async () => ({ canceled: false, assets: [{ uri: "file:///g.jpg", base64: "G64", file: null }] })),
+  launchCameraAsync: jest.fn(async () => ({ canceled: true })),
+}));
+jest.mock("expo-image-manipulator", () => ({
+  SaveFormat: { JPEG: "jpeg" },
+  manipulateAsync: jest.fn(async () => ({ uri: "file:///g-kucuk.jpg", base64: "G64" })),
+}));
+
+import React from "react";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+
+import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+
+const tumor = (id: string | undefined, c: number[] | null, mm2: number | null, px: number | null = 1200) => ({ tumor_id: id, centroid_cabin_mm: c, area_mm2: mm2, area_px: px });
+const FANTOM = (bolgeler: any[], reliable = true, gecerli = false) => ({
+  status: "success", success: true, method: "coil_ring", mm_per_px: 0.31, n_tumor: bolgeler.length, tumor_regions: bolgeler,
+  image_base64: "OUT64", reliable,
+  pemf_kapisi: { surulebilir: gecerli, pemf_gecerli: gecerli, nedenler: gecerli ? [] : ["pemf_gecersiz"], eylem: "", mesajlar: [], varsayimlar: [] },
+});
+const kuyu = (id: string, label: string, c: number[] | null, reasons: string[] = []) => ({
+  well_id: id, label, organ_id: label === "cancer" ? 1 : 0, centroid_cabin_mm: c, area_mm2: 150, area_px: 900, cancer_reasons: reasons,
+});
+const PETRI = (kuyular: any[]) => ({
+  status: "success", success: true, method: "plate_grid", mm_per_px: 0.118, n_wells: kuyular.length,
+  n_cancer: kuyular.filter((k) => k.label === "cancer").length, n_healthy: kuyular.filter((k) => k.label !== "cancer").length,
+  wells: kuyular, image_base64: "OUT64", plausibility: { kip: "plaka" },
+  pemf_kapisi: { surulebilir: false, pemf_gecerli: false, nedenler: ["pemf_gecersiz"], eylem: "", mesajlar: [], varsayimlar: [] },
+});
+
+let mockYanit: any = null;
+beforeEach(() => {
+  mockHastaId += 1;
+  mockMode = "researcher";
+  mockToast.mockClear();
+  mockIndir.mockClear().mockResolvedValue(true);
+  mockKopyala.mockClear().mockResolvedValue("paylasildi");
+  global.fetch = jest.fn(async () => ({ ok: true, json: async () => mockYanit })) as any;
+});
+
+async function analiz(etiket: string, dugme: string, yanit: any) {
+  mockYanit = yanit;
+  const u = render(<Ekran />);
+  fireEvent.press(u.getAllByLabelText(etiket)[0]);
+  await act(async () => { fireEvent.press(u.getAllByText("Galeriden Seç")[0]); });
+  await act(async () => { fireEvent.press(u.getByText(dugme)); });
+  await waitFor(() => expect(u.queryByTestId("pemf-kapisi")).not.toBeNull());
+  return u;
+}
+const say = (u: any, re: RegExp) => u.queryAllByText(re).length;
+
+describe("UX-043 · fantom sonucu", () => {
+  it("hepsinde konum yok + mm² yok → eksik BİR kez; satırlar tek satır, konum tekrarı YOK", async () => {
+    const u = await analiz("Fantom Tümör", "Fantom Analizini Başlat", FANTOM([tumor("T1", null, null, 1200), tumor("T2", null, null, 800.4), tumor("T3", null, null)]));
+    expect(u.getByTestId("sonuc-ortak-eksik").props.children).toBe(
+      "Hiçbirinde konum çözülemedi (kabin dışı / geçersiz kesişim) · Alan: mm² hesaplanmadı (ölçek yok) — piksel alanı gösteriliyor");
+    expect(say(u, /konum çözülemedi \(kabin dışı/)).toBe(1); // yalnız ortak satırda (BİR kez)
+    expect(say(u, /mm² hesaplanmadı\)/)).toBe(0);
+    expect(u.queryByText("Tümör T1   ·   Alan: 1200 px²")).not.toBeNull();
+    expect(u.queryByText("Tümör T2   ·   Alan: 800 px²")).not.toBeNull();
+  });
+
+  it("karışık (birinde konum var) → ortak satır YOK, her satır kendi konumunu söyler", async () => {
+    const u = await analiz("Fantom Tümör", "Fantom Analizini Başlat", FANTOM([tumor("T1", [-43.6, -15, -9.2], 316), tumor("T2", null, 490)]));
+    expect(u.queryByTestId("sonuc-ortak-eksik")).toBeNull();
+    expect(u.queryByText("Tümör T1   ·   (-43.6, -15.0, -9.2) mm   ·   Alan: 316.0 mm²")).not.toBeNull();
+    expect(u.queryByText("Tümör T2   ·   konum çözülemedi (kabin dışı / geçersiz kesişim)   ·   Alan: 490.0 mm²")).not.toBeNull();
+  });
+
+  it("'PEMF girdisi GEÇERSİZ' ile 'Tümör tespiti: güvenilir' AYRI satırlarda", async () => {
+    const u = await analiz("Fantom Tümör", "Fantom Analizini Başlat", FANTOM([tumor("T1", null, null)], true, false));
+    expect(u.queryByText("⛔ PEMF girdisi GEÇERSİZ")).not.toBeNull();
+    expect(u.queryByTestId("pemf-kapisi-tespit")?.props.children).toBe("Tümör tespiti: güvenilir");
+  });
+
+  it("[CSV indir] → fantom-tumorler.csv (başlık + mm / mm² / px; eksik hücre boş); [Panoya kopyala] aynı metin + ileti", async () => {
+    const u = await analiz("Fantom Tümör", "Fantom Analizini Başlat", FANTOM([tumor("T1", [-43.6, -15, -9.234], 316.04), tumor("T2", null, null, 1200.6), tumor(undefined, null, null, null)]));
+    await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
+    expect(mockIndir).toHaveBeenCalledTimes(1);
+    const [ad, csv] = mockIndir.mock.calls[0];
+    expect(ad).toBe("fantom-tumorler.csv");
+    // kimliksiz 3. tümör sıra numarasıyla (3), px'i yoksa hücre boş
+    expect(csv).toBe("tümör,x (mm),y (mm),z (mm),alan (mm²),alan (px²)\r\nT1,-43.6,-15,-9.23,316,1200\r\nT2,,,,,1201\r\n3,,,,,\r\n");
+    expect(mockToast).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.press(u.getByText(/Panoya kopyala|Paylaş \/ kopyala/)); });
+    expect(mockKopyala).toHaveBeenCalledWith(csv);
+    expect(mockToast).not.toHaveBeenCalled(); // telefonda paylaşım sayfası kendisi söyler
+  });
+
+  it("panoya kopyalandıysa (web) 'Panoya kopyalandı.' iletisi", async () => {
+    const u = await analiz("Fantom Tümör", "Fantom Analizini Başlat", FANTOM([tumor("T1", null, null)]));
+    mockKopyala.mockResolvedValue("kopyalandi");
+    await act(async () => { fireEvent.press(u.getByText(/Panoya kopyala|Paylaş \/ kopyala/)); });
+    expect(mockToast).toHaveBeenCalledWith("Panoya kopyalandı.", "success");
+  });
+
+  it("dışa aktarma olmazsa hata iletisi (sessiz başarı YOK)", async () => {
+    const u = await analiz("Fantom Tümör", "Fantom Analizini Başlat", FANTOM([tumor("T1", null, null)]));
+    mockIndir.mockResolvedValue(false);
+    mockKopyala.mockResolvedValue(null);
+    await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
+    await act(async () => { fireEvent.press(u.getByText(/Panoya kopyala|Paylaş \/ kopyala/)); });
+    const hatalar = mockToast.mock.calls.filter((c) => c[1] === "error").map((c) => c[0]);
+    expect(hatalar).toEqual(["Dışa aktarılamadı — tarayıcı / telefon izin vermedi. Yeniden deneyin.", "Dışa aktarılamadı — tarayıcı / telefon izin vermedi. Yeniden deneyin."]);
+  });
+
+  it("tümör yoksa dışa aktarma düğmesi yok", async () => {
+    const u = await analiz("Fantom Tümör", "Fantom Analizini Başlat", FANTOM([]));
+    expect(u.queryByText("CSV indir")).toBeNull();
+    expect(u.queryByTestId("sonuc-ortak-eksik")).toBeNull();
+  });
+});
+
+describe("UX-043 · petri sonucu", () => {
+  it("konumlu kuyular → ortak satır yok; satır 'A1 · Sağlıklı · (x, y, z) mm · Alan'; CSV sınıf + gerekçe", async () => {
+    const u = await analiz("Petri Kuyu", "Petri Analizini Başlat", PETRI([kuyu("A1", "healthy", [19.3, 0, 0]), kuyu("B2", "cancer", [1, 2, 3], ["delta_b", "a,b"])]));
+    expect(u.queryByTestId("sonuc-ortak-eksik")).toBeNull();
+    const satirA1 = u.getAllByText(/^A1/).map((n: any) => [].concat(n.props.children).map((c: any) => (typeof c === "string" ? c : c?.props?.children ?? "")).join(""));
+    expect(satirA1).toEqual(["A1   ·   Sağlıklı   ·   (19.3, 0.0, 0.0) mm   ·   Alan: 150.0 mm²"]);
+    await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
+    const [ad, csv] = mockIndir.mock.calls[0];
+    expect(ad).toBe("petri-kuyular.csv");
+    expect(csv).toBe('kuyu,sınıf,x (mm),y (mm),z (mm),alan (mm²),alan (px²),gerekçe\r\nA1,Sağlıklı,19.3,0,0,150,900,\r\nB2,Kanser,1,2,3,150,900,"delta_b; a,b"\r\n');
+  });
+
+  it("kimliksiz kuyu sıra numarasıyla; gerekçesiz kanser kuyusunda mavi piksel gerekçesi satırda", async () => {
+    const mavi = { ...kuyu("X", "cancer", [1, 2, 3]), well_id: undefined, n_cancer_pixels: 42 };
+    const u = await analiz("Petri Kuyu", "Petri Analizini Başlat", PETRI([mavi]));
+    expect(u.queryAllByText(/42/).length).toBeGreaterThan(0);
+    await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
+    expect(mockIndir.mock.calls[0][1].split("\r\n")[1]).toBe("1,Kanser,1,2,3,150,900,");
+  });
+
+  it("hiçbir kuyuda konum yok → konum eksikliği BİR kez, satırlarda yok", async () => {
+    const u = await analiz("Petri Kuyu", "Petri Analizini Başlat", PETRI([kuyu("A1", "healthy", null), kuyu("A2", "healthy", null)]));
+    expect(u.getByTestId("sonuc-ortak-eksik").props.children).toBe("Hiçbirinde konum çözülemedi (kabin dışı / geçersiz kesişim)");
+    expect(say(u, /konum çözülemedi \(kabin dışı/)).toBe(1); // yalnız ortak satırda (BİR kez)
+  });
+});
