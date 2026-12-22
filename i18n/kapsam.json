@@ -15205,6 +15205,17 @@
    "birlesikIstisna": [],
    "not": "İstem 110 R1 yeni dosya (< 1 dk seans süresi saniye; metin katalogdan `seans.detay.sureSn`)"
   },
+  "apps/ui/src/utils/tarihBicimi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "UX-077 (Y562) yeni dosya — tek tarih biçimi; metin yok (yerel etkin dilden, Y295)"
+  },
   "apps/backend/servers/ikiz_veri.py": {
    "yuzey": "sunucu",
    "grup": "sunucu-10h-servis",
