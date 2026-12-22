@@ -1174,6 +1174,9 @@ function SonucDisaAktar({ dosyaAdi, csv }: { dosyaAdi: string; csv: () => string
   );
 }
 
+/** UX-048: CT taş / kist bulgusunda "olası" eşiği — en yüksek güven bunun altındaysa başlık kesin konuşmaz. */
+const CT_DUSUK_GUVEN = 0.5;
+
 type InterpTone = "positive" | "info" | "alert" | "critical";
 const TONE_COLOR: Record<InterpTone, string> = {
   positive: colors.success, info: colors.primary, alert: colors.warning, critical: colors.danger,
@@ -4043,6 +4046,10 @@ function KidneyCTModule({ patientName }: { patientName: string }) {
   if (nCyst) parts.push(t("ai.ct.parcaKist", { count: nCyst }));
   if (nStone) parts.push(t("ai.ct.parcaTas", { count: nStone }));
   const summary = parts.length ? t("ai.ct.ozet", { parcalar: parts.join(", ") }) : t("ai.ct.ozetYok");
+  // UX-048: taş / kist tespitlerinin EN YÜKSEK güveni %50'nin altındaysa başlık "olası" der (güveni bilinmeyen tespit düşük SAYILMAZ).
+  const bulguGuvenleri = dets.filter((d: AiDetection) => d.class_name === "Kidney Stone" || d.class_name === "Kidney Cyst").map((d: AiDetection) => d.conf);
+  const bulguDusukGuven = bulguGuvenleri.length > 0 && bulguGuvenleri.every((c) => typeof c === "number" && c < CT_DUSUK_GUVEN)
+    ? Math.max(...(bulguGuvenleri as number[])) : null;
   // Aynı sınıftan birden çok tespiti görüntüdeki yatay konuma göre ayırt et (kullanıcı hangi böbrek olduğunu görsün)
   const byClass: Record<string, any[]> = {};
   dets.forEach((d: AiDetection) => { (byClass[d.class_name] = byClass[d.class_name] || []).push(d); });
@@ -4108,8 +4115,12 @@ function KidneyCTModule({ patientName }: { patientName: string }) {
           {/* Bulgu vurgusu */}
           {(nStone > 0 || nCyst > 0) ? (
             <View style={[styles.ctFindingChip, { backgroundColor: nStone > 0 ? colors.danger + "22" : colors.warning + "22", borderColor: nStone > 0 ? colors.danger : colors.warning }]}>
-              <Text style={[styles.resultText, { fontWeight: "800", color: nStone > 0 ? colors.danger : colors.warning }]}>
-                {t("ai.ct.bulgu", { parcalar: [nStone > 0 ? t("ai.ct.bulguTas", { count: nStone }) : "", nCyst > 0 ? t("ai.ct.parcaKist", { count: nCyst }) : ""].filter(Boolean).join(" + ") })}
+              <Text style={[styles.resultText, { fontWeight: "800", color: nStone > 0 && bulguDusukGuven == null ? colors.danger : colors.warning }]}>
+                {(() => {
+                  const parcalar = [nStone > 0 ? t("ai.ct.bulguTas", { count: nStone }) : "", nCyst > 0 ? t("ai.ct.parcaKist", { count: nCyst }) : ""].filter(Boolean).join(" + ");
+                  return bulguDusukGuven == null ? t("ai.ct.bulgu", { parcalar })
+                    : t("ai.ct.bulguDusukGuven", { parcalar, yuzde: Math.round(bulguDusukGuven * 100) });
+                })()}
               </Text>
             </View>
           ) : nKidney > 0 ? (
