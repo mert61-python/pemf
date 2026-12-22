@@ -10874,7 +10874,7 @@
     },
     {
      "metin": "Web Sitesi",
-     "gerekce": "HTML'deki varsayılan Türkçe metin — `applyLang()` çalışma anında `ui.web` ile dile göre ÜZERİNE YAZAR (sözlük kataloğa taşındı; TR bayt bayt aynı)",
+     "gerekce": "HTML'deki varsayılan Türkçe metin — `applyLang()` çalışma anında `ui.footWeb` ile dile göre ÜZERİNE YAZAR (sözlük kataloğa taşındı; TR bayt bayt aynı)",
      "turler": [
       "html-metin",
       "html-oznitelik"
