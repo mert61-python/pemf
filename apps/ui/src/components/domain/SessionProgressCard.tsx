@@ -5,7 +5,7 @@
  * Python unified_control_window'daki seans timer göstergesinin React karşılığı.
  */
 import { StyleSheet, Text, View, TouchableOpacity, Animated as RNAnimated, Easing as RNEasing } from "react-native";
-import { useEffect as useEff, useRef as useR } from "react";
+import { useEffect as useEff, useRef as useR, type RefObject } from "react";
 import { colors, spacing, typography, rf, rs } from "@/theme/tokens";
 import { canliYogunluk, YOGUNLUK_ETIKETI_BUYUK } from "@/utils/yogunlukGosterimi";
 import { modEtiketi } from "@/utils/seansDegerEtiketi";
@@ -50,6 +50,9 @@ interface Props {
   stopping?: boolean;
   /** Bağlantı bayat/çevrimdışı: gösterilen süre/değerler GERÇEK ZAMANLI DOĞRULANAMIYOR → görsel işaretle. */
   stale?: boolean;
+  /** UX-023 gizle mantığı: kartın ACİL DURDUR düğmesinin ref'i — ekran (Kontrol) `KendiDurdurmaIsareti hedef`'ine verir; kayan çubuk
+   *  yalnız düğme görünür alandayken gizlenir. İşaret ekranda kalır (D5.E2 kapalı dünya: işaret yalnız ekran bileşeninde). */
+  acilDurdurRef?: RefObject<View | null>;
 }
 
 /**
@@ -116,6 +119,7 @@ export function SessionProgressCard({
   loading = false,
   stopping = false,
   stale = false,
+  acilDurdurRef,
 }: Props) {
   const { t } = useTranslation();
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir
@@ -244,7 +248,7 @@ export function SessionProgressCard({
           </Text>
         </TouchableOpacity>
         {/* ACİL DURDUR asla disabled DEĞİL (panik anında dokunuş yutulmamalı); yalnız durum yazısı değişir. */}
-        <TouchableOpacity style={styles.btnEmergency} onPress={onEmergencyStop}
+        <TouchableOpacity ref={acilDurdurRef} style={styles.btnEmergency} onPress={onEmergencyStop}
           accessibilityRole="button" accessibilityState={{ busy: stopping }}
           accessibilityLabel={kritikMetin("guvenlik.acilDurdur.seansKartiEtiketi")}>
           {/* Y222 (sahip): dar ekranda yazı KESİLMEZ ve KISALTILMAZ — satır sınırı yok, sığmazsa iki satıra iner. Eskiden

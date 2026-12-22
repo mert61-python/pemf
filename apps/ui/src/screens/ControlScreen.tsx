@@ -698,6 +698,9 @@ export function ControlScreen() {
   const prevActiveRef = useRef(isActive);
   /** UX-001: bu seansın durdurma turu teyitsiz bitti → gözlem notu sorulmaz (seans yeniden başlayınca sıfırlanır). */
   const teyitsizDurdurmaRef = useRef(false);
+  /** UX-023 gizle mantığı: yapışkan "TÜM BOBİNLERİ ACİL DURDUR" görünür alandayken sayılır (kayan çubuk yalnız o zaman gizlenir). */
+  const tumAcilDurdurRef = useRef<View>(null);
+  const kartAcilDurdurRef = useRef<View>(null);
   // UX-001 · Y562 karar 5: ACİL DURDUR'dan sonra (mandal kurulu) gözlem notu penceresi AÇILMAZ — mandal seans kapanmadan ÖNCE de
   // SONRA da gelebilir (geç gelen veri); bekleyen not düşer, "Sıfırla" pencereyi geri getirmez. Her E-stop mandalı kurar (D1.81).
   const mandalAktif = snapshot.estopMandali?.aktif === true;
@@ -790,7 +793,10 @@ export function ControlScreen() {
         loading={sessionStopping}
         stopping={stopping}
         stale={isActive && telemetryStale}
+        acilDurdurRef={kartAcilDurdurRef}
       />
+      {/* UX-023 gizle mantığı: kartın ACİL DURDUR'u (yalnız etkin seans kartında çizilir) görünür alandayken de kayan çubuk gizlenir. */}
+      {isActive && <KendiDurdurmaIsareti hedef={kartAcilDurdurRef} />}
 
       {/* CANLI E-ALANI (2026-08-06): yalnız analiz bağlamı + aktif seans varken görünür;
           aksi halde bileşen kendini render ETMEZ (bkz. EFieldBar). */}
@@ -803,15 +809,17 @@ export function ControlScreen() {
           `running || activeTreatment` iken çizilir ve STM çevrimdışıyken bobin durumu
           BİLİNMEDİĞİ için gizleniyordu. Düğme artık sekme çubuğunun ÜSTÜNDE: hangi sekme
           açık olursa olsun, kaydırmadan erişilir. AŞAĞI TAŞIMA. */}
-      <TouchableOpacity style={[styles.emergencyBtn, YAPISKAN_ACIL_DURDUR]} onPress={emergencyStop}
+      <TouchableOpacity ref={tumAcilDurdurRef} style={[styles.emergencyBtn, YAPISKAN_ACIL_DURDUR]} onPress={emergencyStop}
         testID="kontrol-acil-durdur-tum"
         accessibilityRole="button"
         accessibilityLabel={kritikMetin("guvenlik.acilDurdur.tumBobinlerEtiketi")}
         accessibilityHint={kritikMetin("guvenlik.acilDurdur.erisimIpucu")}>
         <Text style={styles.emergencyBtnText} numberOfLines={2} adjustsFontSizeToFit>{kritikMetin("guvenlik.acilDurdur.tumBobinlerDugme")}</Text>
       </TouchableOpacity>
-      {/* D1.E02 · A-51: bu düğme ÇİZİLDİĞİ sürece kayan ACİL DURDUR gizlenir; ekran çökerse işaret de sökülür. */}
-      <KendiDurdurmaIsareti />
+      {/* D1.E02 · A-51: bu düğme ÇİZİLDİĞİ sürece kayan ACİL DURDUR gizlenir; ekran çökerse işaret de sökülür.
+          UX-023 gizle mantığı (G5-K SESSİZ ölçü, yan telefon 800 × 360): hasta + seans kartı düğmeyi görünür alanın altına itiyordu →
+          işaret YALNIZ düğme görünür alandayken sayılır (UX-098 yöntemi); seans kartının ACİL DURDUR'u da kendi işaretini taşır. */}
+      <KendiDurdurmaIsareti hedef={tumAcilDurdurRef} />
       {/* Y306 (madde 6): kabin sensörü (MLX) AYRI kart — ACİL DURDUR'un ALTINDA (yeri değişmez). */}
       <KabinSensoruKarti />
 
@@ -1184,7 +1192,8 @@ function StartButton({
  * Y330 (sahip 26-11; Y60 DEĞİŞTİ): ekranın KENDİ "TÜM BOBİNLERİ ACİL DURDUR" düğmesi aşağı kaydırırken görünür alanda KALIR — YENİ
  * düğme eklenmez. Yapışkan stil `YAPISKAN_ACIL_DURDUR` (theme/tokens — GI3 GB-B4: Ana Ekran ile TEK kaynak). Aradaki kaplar (PatientGate
  * parçası, ekran kabı) kırpmaz; içerik altındaki AppShell boşluğu aynen. Basınca AYNI `emergencyStop` (`performEmergencyStop`, Ö.4-Y8);
- * A-51 aynen: ekran düğmeyi HER ZAMAN çizdiği için kayan ACİL DURDUR gizli kalır (`KendiDurdurmaIsareti`).
+ * A-51 + UX-023 gizle mantığı: kayan ACİL DURDUR yalnız bu düğme (ya da seans kartınınki) GÖRÜNÜR ALANDAYKEN gizlenir
+ * (`KendiDurdurmaIsareti hedef`) — rayda / yerelde düğme görünür alanın dışındayken kayan çubuk geri gelir.
  */
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
