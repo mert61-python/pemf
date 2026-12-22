@@ -485,6 +485,27 @@ fn snapshot_yazici(
     }
 }
 
+/// INC-C-4 (R243 erken inceleme C-G3-1): kurulum / onarım / güncelleme / Başlat akışının ilerleme görüntüsü (`AppState.progress`, UI
+/// 150 ms'de bir `get_progress` ile okur) akış BİTİNCE silinmiyordu → son değer (backend'i başlatan akışta `ready`) bir SONRAKİ akışın
+/// başında, `izlenen_backendi_durdur`un E-stop + kill + 800 ms beklemesi boyunca okunuyor, UI onu "backend başladı" sanıp Duraklat /
+/// İptal'i GİZLİYORDU (GB'lık indirme boyunca kullanıcı hapsoluyordu) ve "Uygulama penceresi açılıyor…" yazıyordu. Kurulum kilidi
+/// ALINDIKTAN hemen sonra kurulur (kilit başkasındaysa o akışın görüntüsüne DOKUNULMAZ): görüntüyü HEMEN boşaltır ve akış hangi yoldan
+/// biterse bitsin (başarı / duraklat / iptal / hata / `?`) düşerken yeniden boşaltır.
+struct IlerlemeSonu(Arc<Mutex<Option<serde_json::Value>>>);
+
+impl IlerlemeSonu {
+    fn basla(store: &Arc<Mutex<Option<serde_json::Value>>>) -> Self {
+        *store.lock().unwrap_or_else(|z| z.into_inner()) = None;
+        IlerlemeSonu(store.clone())
+    }
+}
+
+impl Drop for IlerlemeSonu {
+    fn drop(&mut self) {
+        *self.0.lock().unwrap_or_else(|z| z.into_inner()) = None;
+    }
+}
+
 /// Senkron thread BİR KEZ başlar (C3/L7 çift-thread guard'ı). Bayrak `false→true` geçebiliyorsa
 /// başlatılmalı (bu çağrı thread'i açar); başka thread zaten aktifse (`true`) atlanır. Saf ve
 /// yan-etkisiz → doğrudan test edilebilir.
@@ -810,6 +831,8 @@ async fn install_and_launch_ile<O: KomutOrtami>(
     // durdurma onun backend'ini (muhtemelen SÜREN SEANSI) öldürür. Kilit alınamıyorsa hiçbir
     // şeye dokunmadan dönülür. (bkz. install::kurulum_kilidi_al)
     let _kilit = install::kurulum_kilidi_al(&root)?;
+    // INC-C-4: önceki akışın görüntüsü (`ready`) durdurma süresince okunmasın; bu akışın görüntüsü de bitince silinir.
+    let _ilerleme = IlerlemeSonu::basla(&state.progress);
     // Yeniden-kurulum: çalışan backend varsa ÖNCE güvenle durdur (exe kilidi + port çakışması).
     ortam.izlenen_backendi_durdur(state, &root);
     // ⚠️ SIRA ÖNEMLİ (denetim 2026-08-04): migrasyon `write_pending`'DEN ÖNCE olmalı.
@@ -822,7 +845,6 @@ async fn install_and_launch_ile<O: KomutOrtami>(
     install::migrate_legacy_install_root(&root);
     // Açılışta "devam et?" için seçimi kaydet (internet kesilir/laptop kapanırsa .part + bu dosya kalır).
     install::write_pending(&root, &profiles);
-    *state.progress.lock().unwrap() = None;
     state.control.store(CTL_RUN, Ordering::Relaxed);
 
     // Ağır iş: bloklayan çağrılar UI thread'ini dondurmasın.
@@ -998,7 +1020,8 @@ async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: 
         return Ok(backend::app_url(port));
     }
 
-    *state.progress.lock().unwrap() = None;
+    // INC-C-4: Başlat'ın `ready` görüntüsü sonraki akışa (Onar / profil kurulumu / güncelleme) kalmasın.
+    let _ilerleme = IlerlemeSonu::basla(&state.progress);
     let ortam2 = ortam.clone();
     let root2 = root.clone();
     let store = state.progress.clone();
@@ -1033,6 +1056,8 @@ async fn repair_ile<O: KomutOrtami>(
     // ⚠️ EŞZAMANLI CLIENT KAPISI (bkz. install_and_launch'taki not): onarım da backend'i öldürüp
     // dosyaları değiştirir; ikinci bir pencere kurulum yaparken buna girmek ikisini de bozar.
     let _kilit = install::kurulum_kilidi_al(&root)?;
+    // INC-C-4: bayat `ready` seans kapısı + durdurma süresince okunmasın; bu akışın görüntüsü de bitince silinir.
+    let _ilerleme = IlerlemeSonu::basla(&state.progress);
     // ⚠️ DENETİM 2026-08-09 (ENGEL) — ONAR'IN AKTİF SEANS KAPISI YOKTU (hiçbir platformda).
     // `repair` de tıpkı `apply_runtime_update` gibi backend'i öldürüp dosyalarını değiştirir; yani
     // hastanın üzerinde süren bir tedaviyi kesebilirdi. Üstelik "Onar" düğmesi kullanıcıya her
@@ -1052,7 +1077,6 @@ async fn repair_ile<O: KomutOrtami>(
         }
     }
     ortam.izlenen_backendi_durdur(state, &root);
-    *state.progress.lock().unwrap() = None;
     state.control.store(CTL_RUN, Ordering::Relaxed);
 
     let ortam2 = ortam.clone();
@@ -1382,12 +1406,14 @@ async fn apply_runtime_update_ile<O: KomutOrtami>(
     // takas edebiliyordu. Kilit ELDE EDİLEMEZSE güncelleme yapılmaz: sonraki açılışta tekrar
     // denenir (paketler önbellekte, maliyeti yok).
     let _kilit = install::kurulum_kilidi_al(&root)?;
+    // INC-C-4: bayat `ready` güncelleme kapısı + durdurma süresince okunmasın (UI Duraklat / İptal'i gizliyordu); bu akışın görüntüsü
+    // (kart kararı süresince `ready`) de akış bitince silinir.
+    let _ilerleme = IlerlemeSonu::basla(&state.progress);
     // ⚠️ 2026-08-09: `#[cfg(windows)]` kaldırıldı — bu akış mac/Linux'ta da backend'i öldürür.
     ortam.guncelleme_kapisi(&root)?;
 
     // Kapıdan geçtik → backend'i GÜVENLE durdur (E-stop → kill; stop_tracked_backend bunu yapar).
     ortam.izlenen_backendi_durdur(state, &root);
-    *state.progress.lock().unwrap() = None;
     state.control.store(CTL_RUN, Ordering::Relaxed);
 
     let ortam2 = ortam.clone();
@@ -5800,6 +5826,10 @@ Connection: close
         /// DK (istem 61) madde 3: zip saklama kuralının çağrıldığı an — AYRI kayıt (mevcut `iz` sıra iddiaları değişmesin): her çağrıda
         /// o anki `iz` uzunluğu (hangi adımdan SONRA çağrıldığı) + kilit tutuluyor muydu.
         saklama: Arc<Mutex<Vec<(usize, bool)>>>,
+        /// INC-C-4: ilerleme yazıcısı GERÇEK kanala da yazsın mı (üretim `progress_reporter` gibi) · `izlenen_backendi_durdur` anında
+        /// kanalda ne vardı (AYRI kayıt — mevcut `iz` sıra iddiaları değişmesin).
+        ilerleme_kanala: bool,
+        durdurda_ilerleme: Arc<Mutex<Vec<Option<serde_json::Value>>>>,
     }
 
     impl Kp6Ortam {
@@ -5841,9 +5871,14 @@ Connection: close
     const KP6_PORT: u16 = 49_871;
 
     impl KomutOrtami for Kp6Ortam {
-        fn ilerleme_yazici(&self, _store: Arc<Mutex<Option<serde_json::Value>>>) -> Box<dyn FnMut(flow::Progress) + Send> {
+        fn ilerleme_yazici(&self, store: Arc<Mutex<Option<serde_json::Value>>>) -> Box<dyn FnMut(flow::Progress) + Send> {
             let o = self.clone();
-            Box::new(move |p: flow::Progress| o.yaz(format!("ilerleme:{}", serde_json::to_value(&p).map(|v| v["step"].to_string()).unwrap_or_default())))
+            Box::new(move |p: flow::Progress| {
+                if o.ilerleme_kanala {
+                    *store.lock().unwrap() = serde_json::to_value(&p).ok();
+                }
+                o.yaz(format!("ilerleme:{}", serde_json::to_value(&p).map(|v| v["step"].to_string()).unwrap_or_default()))
+            })
         }
         fn oturumu_devret<'a>(
             &'a self,
@@ -5866,6 +5901,7 @@ Connection: close
             self.yaz("pencere_kapat".into());
         }
         fn izlenen_backendi_durdur(&self, state: &AppState, _root: &std::path::Path) {
+            self.durdurda_ilerleme.lock().unwrap().push(state.progress.lock().unwrap().clone());
             let p = state.proc.lock().unwrap().take();
             self.yaz(format!("durdur:izlenen={}", p.is_some()));
             if let Some((mut c, _)) = p {
@@ -6108,6 +6144,89 @@ Connection: close
         std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
         std::fs::write(&exe, b"EXE").unwrap();
         k
+    }
+
+    /// INC-C-4 (R243 erken inceleme C-G3-1, ORTA): bir önceki akışın (Başlat / kurulum) ilerleme görüntüsü `ready` kanalda KALIYORDU →
+    /// sonraki kurulum / onarım / güncellemenin başında, backend durdurulurken (E-stop + kill + 800 ms) UI onu okuyup Duraklat / İptal'i
+    /// gizliyor, "Uygulama penceresi açılıyor…" yazıyordu. Artık: kilit alınınca kanal HEMEN boşalır (durdurma anında boş) ve akış hangi
+    /// yoldan biterse bitsin (başarı · noop · duraklat · iptal · hata) kanal boş kalır; kilit BAŞKASINDAYSA o akışın görüntüsüne dokunulmaz.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_INC_C4_akis_BASINDA_durdurmadan_ONCE_ve_SONUNDA_ilerleme_kanali_BOS_bayat_ready_kalmaz() {
+        let bayat = || Some(serde_json::json!({ "step": "ready", "port": 8123 }));
+        // kurulum: başarı + duraklat + hata
+        for (ad, hata) in [
+            ("basari", None),
+            ("duraklat", Some(flow::FlowError::Net(net::NetError::Paused))),
+            ("hata", Some(flow::FlowError::Net(net::NetError::Transport("INC-C-4".into())))),
+        ] {
+            let kok = kp6_kok(&format!("inc_c4_kur_{ad}"));
+            let st = AppState::default();
+            *st.progress.lock().unwrap() = bayat();
+            let o = Kp6Ortam { ilerleme_kanala: true, ..Default::default() };
+            *o.kur_hata.lock().unwrap() = hata;
+            let _ = tauri::async_runtime::block_on(install_and_launch_ile(&o, &st, kok.clone(), kp6_bos_manifest(), vec!["vet".into()]));
+            assert_eq!(*o.durdurda_ilerleme.lock().unwrap(), vec![None], "kurulum {ad}: durdurma sırasında bayat ilerleme okunuyor");
+            assert!(o.izler().iter().any(|x| x.starts_with("ilerleme:")), "kurulum {ad}: akış ilerleme yazmadı (sınama geçersiz)");
+            assert_eq!(*st.progress.lock().unwrap(), None, "kurulum {ad}: akış bitti ama ilerleme görüntüsü kanalda kaldı");
+            let _ = std::fs::remove_dir_all(&kok);
+        }
+        // onarım: başarı + iptal
+        for (ad, hata) in [("basari", None), ("iptal", Some(flow::FlowError::Net(net::NetError::Cancelled)))] {
+            let kok = kp6_kok(&format!("inc_c4_onar_{ad}"));
+            let st = AppState::default();
+            *st.progress.lock().unwrap() = bayat();
+            let o = Kp6Ortam { ilerleme_kanala: true, ..Default::default() };
+            *o.onar_hata.lock().unwrap() = hata;
+            let _ = tauri::async_runtime::block_on(repair_ile(&o, &st, kok.clone(), kp6_bos_manifest()));
+            assert_eq!(*o.durdurda_ilerleme.lock().unwrap(), vec![None], "onarım {ad}: durdurma sırasında bayat ilerleme okunuyor");
+            assert_eq!(*st.progress.lock().unwrap(), None, "onarım {ad}: akış bitti ama ilerleme görüntüsü kanalda kaldı");
+            let _ = std::fs::remove_dir_all(&kok);
+        }
+        // güncelleme: yalnız profil (noop — backend yeniden BAŞLATILMAZ) + güncelleme kapısı reddi (seans sürüyor)
+        {
+            let kok = kp6_kok("inc_c4_guncelle_noop");
+            let st = AppState::default();
+            *st.progress.lock().unwrap() = bayat();
+            let o = Kp6Ortam { ilerleme_kanala: true, ..Default::default() };
+            *o.guncelle_sonuc.lock().unwrap() = Some(Ok(flow::GeriAlmaBilgisi::default()));
+            let r = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), kp6_bos_manifest())).unwrap();
+            assert_eq!(r, serde_json::json!({ "status": "noop" }));
+            assert_eq!(*o.durdurda_ilerleme.lock().unwrap(), vec![None], "güncelleme: durdurma sırasında bayat ilerleme okunuyor");
+            assert!(o.izler().iter().any(|x| x.starts_with("ilerleme:")), "güncelleme ilerleme yazmadı (sınama geçersiz): {:?}", o.izler());
+            assert_eq!(*st.progress.lock().unwrap(), None, "güncelleme bitti ama ilerleme görüntüsü kanalda kaldı");
+            let _ = std::fs::remove_dir_all(&kok);
+            let kok = kp6_kok("inc_c4_guncelle_kapi");
+            let st = AppState::default();
+            *st.progress.lock().unwrap() = bayat();
+            let o = Kp6Ortam { ilerleme_kanala: true, kapi_engeli: Some("seans sürüyor".into()), ..Default::default() };
+            assert!(tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), kp6_bos_manifest())).is_err());
+            assert_eq!(*st.progress.lock().unwrap(), None, "kapı reddinde bayat ilerleme kanalda kaldı");
+            let _ = std::fs::remove_dir_all(&kok);
+        }
+        // Başlat (yeni backend): `starting_backend` görüntüsü akış bitince silinir
+        {
+            let kok = kp6_kurulu_kok("inc_c4_baslat");
+            let st = AppState::default();
+            let o = Kp6Ortam { ilerleme_kanala: true, ..Default::default() };
+            tauri::async_runtime::block_on(start_installed_ile(&o, &st, kok.clone())).unwrap();
+            assert!(o.izler().iter().any(|x| x.starts_with("ilerleme:")), "Başlat ilerleme yazmadı (sınama geçersiz): {:?}", o.izler());
+            assert_eq!(*st.progress.lock().unwrap(), None, "Başlat bitti ama ilerleme görüntüsü (sonraki akışın bayat `ready`i) kanalda kaldı");
+            let _ = std::fs::remove_dir_all(&kok);
+        }
+        // kilit BAŞKASINDA (öteki pencere kuruyor): onun görüntüsüne DOKUNULMAZ, hiçbir şey durdurulmaz
+        {
+            let kok = kp6_kok("inc_c4_kilit");
+            let st = AppState::default();
+            *st.progress.lock().unwrap() = Some(serde_json::json!({ "step": "downloading" }));
+            let _oteki = install::kurulum_kilidi_al(&kok).unwrap();
+            let o = Kp6Ortam { ilerleme_kanala: true, ..Default::default() };
+            assert!(tauri::async_runtime::block_on(repair_ile(&o, &st, kok.clone(), kp6_bos_manifest())).is_err());
+            assert_eq!(*st.progress.lock().unwrap(), Some(serde_json::json!({ "step": "downloading" })), "kilidi alamayan akış ötekinin ilerlemesini sildi");
+            assert!(o.durdurda_ilerleme.lock().unwrap().is_empty(), "kilit dolu ama backend durduruldu");
+            drop(_oteki);
+            let _ = std::fs::remove_dir_all(&kok);
+        }
     }
 
     /// KRİTİK (kurulum · eşzamanlı client kapısı · migrasyon / pending sırası · oturum devri): kurulum akışı kilit TUTULURKEN ve
