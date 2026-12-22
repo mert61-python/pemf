@@ -2587,7 +2587,9 @@ async def websocket_endpoint(websocket: WebSocket):
     # dusurulur. try bloguna ALINDI: hata olsa da temizlik garanti.
     try:
         # SHP-6 yarışı: anahtar denetimi ile kayıt ARASINDA eşleşme kaldırıldıysa kapatma bu soketi görmedi → yeniden denetle.
-        if _ws_eslesme and not check_token(tok):
+        # INC-G1-7: KOŞULSUZ (anahtar gerekiyorsa) — kaldırma check_token ile kimlik araması ARASINA düşerse kimlik "" döner;
+        # `_ws_eslesme` koşulu o soketi denetimsiz bırakıyordu (kayıtsız → ws_eslesme_kapat da bulamaz).
+        if required and not check_token(tok):
             await websocket.close(code=1008)
             return
         # Bağlantı açıldığında anlık durumu gönder
