@@ -123,9 +123,6 @@ async def _olc(o, istek):
 _UCLAR = {
     "token": lambda c: c.get("/api/auth/token"),
     "exchange": lambda c: c.post("/api/auth/exchange", json={"code": "YANLIS1"}),
-    "reset": lambda c: c.post(
-        "/api/auth/reset", json={"email": "yok@ornek.test", "admin_code": "YANLIS-KOD", "new_password": "x"}
-    ),
 }
 
 

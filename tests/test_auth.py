@@ -226,7 +226,7 @@ def test_server_env_profili_TRUSTED_PROXIES_beyan_eder():
 def test_auth_endpoints_do_not_block_event_loop(temp_app_data):
     """DENETIM P1 regresyonu: PBKDF2 (200k tur) event-loop'ta çalışmamalı.
 
-    Hata: /register, /login ve /reset async uçlarken auth_db'yi SENKRON çağırıyordu; kimliksiz
+    Hata: /register, /login ve /reset (SEC-1'de kaldırıldı; kapı operatör PIN uçlarını korur) async uçlarken auth_db'yi SENKRON çağırıyordu; kimliksiz
     bir istemci arka arkaya istek atarak tek-thread'li loop'u CPU'ya boğup TÜM API'yi (WS
     yayınları + seans uçları dahil) yanıt veremez hale getirebiliyordu.
     """
@@ -261,7 +261,8 @@ def test_auth_endpoints_do_not_block_event_loop(temp_app_data):
                 return True
         return False
 
-    blocking = {"register", "verify", "email_exists", "reset_password"}
+    # SEC-1 (R243 E:G4b): register / login / reset uçları KALDIRILDI — kalan PBKDF2 / kimlik DB çağrıları operatör uçlarında (PIN).
+    blocking = {"enroll_operator", "verify_pin", "remove_operator", "list_operators"}
     bulunan = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.AsyncFunctionDef):
@@ -279,64 +280,6 @@ def test_auth_endpoints_do_not_block_event_loop(temp_app_data):
     assert len(bulunan) >= 3, (
         f"bloklayan auth_db çağrısı bulunamadı (yalnız {bulunan}) — desen kaymış olabilir; "
         "test hiçbir şeyi korumuyor demektir"
-    )
-
-
-def test_pbkdf2_gercekten_baska_THREADDE_calisiyor(temp_app_data, monkeypatch):
-    """ÇALIŞMA-ZAMANI kanıtı (AST'nin göremediği): kayıt/giriş sırasında PBKDF2'yi yapan
-    auth_db çağrısı event-loop thread'inde ÇALIŞMAMALI.
-
-    AST kontrolü kodun ŞEKLİNE bakar; bu test DAVRANIŞA bakar — çağrının hangi thread'de
-    koştuğunu kaydeder. İkisi birlikte hem `to_thread` silinmesini hem de anlamını yitiren
-    bir yeniden yazımı yakalar.
-    """
-    import asyncio
-    import threading
-
-    from servers import auth_router
-
-    kosan_threadler = {}
-    loop_thread_id = {}
-
-    class _SahteDB:
-        def register(self, email, password):
-            kosan_threadler["register"] = threading.get_ident()
-            return True, None
-
-        def email_exists(self, email):
-            kosan_threadler["email_exists"] = threading.get_ident()
-            return True
-
-        def verify(self, email, password):
-            kosan_threadler["verify"] = threading.get_ident()
-            return True
-
-        def reset_password(self, email, new_password):
-            kosan_threadler["reset_password"] = threading.get_ident()
-            return True, None
-
-        def get_user(self, email):
-            return {"email": email, "role": "vet"}
-
-    # _register_user, get_auth_db'yi FONKSİYON İÇİNDE `database.auth_db`'den import eder →
-    # auth_router üzerinde yamalamak ETKİSİZDİR (ilk denemede sahte DB hiç çağrılmadı).
-    import database.auth_db as _adb
-
-    monkeypatch.setattr(_adb, "get_auth_db", lambda: _SahteDB())
-
-    async def _kos():
-        loop_thread_id["id"] = threading.get_ident()
-        try:
-            await auth_router._register_user(auth_router._AuthCredentials(email="a@b.com", password="Abcdef12"))
-        except Exception:
-            pass  # iş mantığı hatası önemsiz; ölçtüğümüz şey HANGİ THREAD
-
-    asyncio.run(_kos())
-
-    assert "register" in kosan_threadler, "auth_db.register hiç çağrılmadı — test kurulumu uçla eşleşmiyor, koruma YOK"
-    assert kosan_threadler["register"] != loop_thread_id["id"], (
-        "PBKDF2 (auth_db.register) EVENT-LOOP thread'inde çalıştı → kimliksiz istemci "
-        "arka arkaya /register atarak tüm API'yi yanıt veremez hale getirebilir"
     )
 
 
@@ -360,20 +303,3 @@ def test_non_ascii_code_does_not_500_and_counts_against_throttle():
     r = c.post("/api/auth/exchange", json={"code": "ĞÜŞİÖÇ"})
     assert r.status_code != 500, "ASCII-dışı kod 500 üretmemeli"
     assert r.status_code in (403, 429), f"beklenen 403/429, gelen {r.status_code}"
-
-
-def test_reset_throttle_is_per_ip_not_global():
-    """DENETIM P3 regresyonu: şifre-sıfırlama throttle'ı GLOBAL olmamalı.
-
-    Hata: tek bir süreç-geneli kova → kimliksiz uzak bir saldırgan arka arkaya yanlış yönetici
-    kodu göndererek 'Şifremi unuttum' akışını TÜM operatörler için süresiz kilitleyebiliyordu
-    (kimse giriş yapamazken kimse şifre de sıfırlayamaz).
-    """
-    from servers import auth_router as ar
-
-    assert isinstance(ar._reset_throttle_by_ip, dict), "IP-başına kova olmalı"
-    b1 = ar._reset_bucket("10.0.0.1")
-    b2 = ar._reset_bucket("10.0.0.2")
-    assert b1 is not b2, "farklı IP'ler ayrı kova almalı"
-    # Global kova yalnız ARKA-DURAK: eşiği IP-başına eşikten çok daha geniş olmalı
-    assert ar._RESET_GLOBAL_MAX_FAILS > ar._THROTTLE_MAX_FAILS * 5

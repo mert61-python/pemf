@@ -122,67 +122,6 @@ def test_d1_sync_worker_uses_non_destructive_upsert():
 # ─────────────────────────── SEC-2 : login/reset throttle ───────────────────────────
 
 
-def test_sec2_login_throttle_locks_after_max_fails():
-    """E-posta-başına login throttle: MAX_FAILS başarısız denemeden sonra o e-posta geçici kilitlenir;
-    BAŞKA e-posta etkilenmez (tarayan saldırgan meşru operatörü kilitlemesin)."""
-    from servers import auth_router as ar
-
-    ar._login_throttle.clear()
-    b = ar._login_bucket("attacker@example.com")
-    for _ in range(ar._THROTTLE_MAX_FAILS):
-        assert not ar._throttle_locked(b)
-        ar._throttle_note_fail(b)
-    assert ar._throttle_locked(b), "MAX_FAILS sonrası kilitlenmeliydi"
-
-    # per-email izolasyon: başka e-posta serbest
-    b2 = ar._login_bucket("legit@example.com")
-    assert not ar._throttle_locked(b2)
-
-    # başarılı giriş sayacı sıfırlar
-    ar._throttle_clear(b)
-    assert not ar._throttle_locked(b)
-    ar._login_throttle.clear()
-
-
-def test_sec2_reset_throttle_is_global_and_locks():
-    """Reset throttle global (admin-kod kaba-kuvvetine karşı): MAX_FAILS sonrası kilitlenir."""
-    from servers import auth_router as ar
-
-    ar._throttle_clear(ar._reset_throttle)
-    for _ in range(ar._THROTTLE_MAX_FAILS):
-        assert not ar._throttle_locked(ar._reset_throttle)
-        ar._throttle_note_fail(ar._reset_throttle)
-    assert ar._throttle_locked(ar._reset_throttle)
-    ar._throttle_clear(ar._reset_throttle)
-
-
-def test_sec2_login_endpoint_throttles_bruteforce(monkeypatch):
-    """Uçtan-uca: /api/auth/login'e aynı e-postayla ard arda hatalı deneme, sonunda 429 döndürür."""
-    from fastapi.testclient import TestClient
-
-    monkeypatch.setenv("PEMF_REQUIRE_AUTH", "0")  # login zaten auth-muaf; yine de garanti
-    import servers.auth as _auth
-
-    _auth._require = None
-    _auth._token = None
-    _auth._warned = False
-    from servers import api_server, auth_router
-
-    auth_router._login_throttle.clear()
-
-    client = TestClient(api_server.app)
-    email = "bruteforce@example.com"
-    statuses = [
-        client.post("/api/auth/login", json={"email": email, "password": "wrongpass"}).status_code
-        for _ in range(auth_router._THROTTLE_MAX_FAILS + 2)
-    ]
-    auth_router._login_throttle.clear()
-    _auth._require = None
-    _auth._token = None
-    _auth._warned = False
-    assert 429 in statuses, f"login uç-noktası kaba-kuvvette 429 vermedi: {statuses}"
-
-
 # ─────────────────────────── O-2 : correlation-id düz-metin log ───────────────────────────
 
 

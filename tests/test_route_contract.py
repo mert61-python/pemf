@@ -84,7 +84,6 @@ GOLDEN_ROUTES = {
     ("/api/ai/vision/reticulocytes", "POST"),
     ("/api/ai/vision/segmentation", "POST"),
     ("/api/ai/vision/thermal", "POST"),
-    ("/api/auth/admin-code", "GET"),  # yönetici şifre-sıfırlama kodu (Ayarlar'da gösterilir; X-API-Key korumalı)
     # 2026-08-06 — masaüstü oturum devri (E-özelliği): Tauri client Supabase oturumunu backend'e
     # devreder, uygulama alıp kendi giriş ekranını atlar (çift giriş yok). Yalnız bellekte + yalnız
     # 127.0.0.1/::1 (bkz. apps/backend/servers/auth_router.py, tests/test_desktop_session.py).
@@ -96,9 +95,6 @@ GOLDEN_ROUTES = {
     ("/api/auth/eslesmis-cihazlar", "GET"),
     ("/api/auth/eslesmis-cihazlar/{kimlik}/kaldir", "POST"),
     ("/api/auth/eslestirme-kodu/yenile", "POST"),
-    ("/api/auth/login", "POST"),  # operatör hesap girişi (e-posta/şifre; .edu → araştırma modu)
-    ("/api/auth/register", "POST"),  # operatör hesap kaydı (PBKDF2)
-    ("/api/auth/reset", "POST"),  # 'Şifremi unuttum' — yönetici koduyla operatör şifre sıfırlama
     ("/api/auth/token", "GET"),
     ("/api/client/error", "POST"),  # F-7 (prod-readiness Faz 2): frontend ErrorBoundary crash raporu
     ("/api/coil/batch", "POST"),
@@ -326,4 +322,5 @@ def test_route_contract_unchanged():
     # → 156 (+1 TE-4 · Y521: ai/pro/surdur POST — kayıp nedeniyle duraklatılan AI Pro sürüşünü operatör onayıyla sürdür), 2026-12-17 (istem 120 R1b)
     # → 161 (+5 SHP-24 seans şablonları: seans-sablonlari GET+POST, /{kimlik} PUT+DELETE, /{kimlik}/yukle POST), 2026-12-22 (R243 E:G7a)
     # → 162 (+1 SHP-4 cihaz Wi-Fi karekodu: gateway/hotspot-karekod GET — yalnız cihazın kendi ekranı), 2026-12-22 (R243 E:G4a)
-    assert len(current) == len(beklenen) == 162 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)
+    # → 158 (−4 SEC-1: auth/register · auth/login · auth/reset POST + auth/admin-code GET KALDIRILDI — çağıran yok), 2026-12-23 (R243 E:G4b)
+    assert len(current) == len(beklenen) == 158 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)

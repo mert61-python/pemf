@@ -37,7 +37,7 @@ Sensör telemetri: MQTT (_on_mqtt_message_api) → live_state → tampon → tre
 | Dosya | Görev |
 |---|---|
 | `auth.py` | API-token üret/sakla/doğrula; auth-gerekli/muaf yol mantığı; güvenilir-ağ (LAN) tespiti |
-| `auth_router.py` | Kayıt / giriş / şifre-sıfırlama / OAuth-kod / admin-kod uçları (e-posta+IP throttle, HTTP 429) |
+| `auth_router.py` | Cihaz kimlik uçları: `/api/auth/token` (yalnız cihaz ekranı) · eşleştirme kodu takası `/api/auth/exchange` (IP başına throttle, HTTP 429) · eşleşmiş cihazlar / kod yenileme · masaüstü oturumu · operatörler `/api/operators/*` (PIN). Kayıt / giriş / şifre sıfırlama / admin-kod uçları SEC-1 ile KALDIRILDI (çağıran yoktu; R243) |
 | `entitlement.py` | Abonelik/araştırma-eklentisi geçidi — **flag-kapılı + FAIL-OPEN** (tedaviyi ASLA bloklamaz; güvenlik-limitlerinden bağımsız) |
 | `operator_tokens.py` | Operatör kimlik jetonları — PIN doğrulanınca kısa-ömürlü jeton verilir; yazma yollarında `operator_email` gövdeden DEĞİL JETONDAN türetilir (kayıt doğru hekime atfedilir). YALNIZ bellekte, kayan-TTL, hiçbir seviyede loglanmaz |
 | `jeton.py` | **Jeton (token) tüketim kapısı** — 1 jeton = 1 AI analizi; `jeton_gate` yalnız YENİ AI analizi isteğini kapılar. TİCARİ kapı, güvenlik DEĞİL: süren seansı / acil-durdurmayı / kontrolü ASLA engellemez. `PEMF_JETON_ENFORCED` KAPALIYKEN no-op; çevrimdışı yerel defter + bağlantı gelince uzlaşma (çift-düşme yok) |

@@ -27,10 +27,6 @@ _GERCEK_RUN = subprocess.run
 
 _UCLAR = {
     "eslestirme": ("/api/auth/exchange", {"code": "YANLIS1"}),
-    "sifre_sifirlama": (
-        "/api/auth/reset",
-        {"email": "x@ornek.com", "admin_code": "YANLIS-KOD", "new_password": "Abcdefg1"},
-    ),
 }
 
 

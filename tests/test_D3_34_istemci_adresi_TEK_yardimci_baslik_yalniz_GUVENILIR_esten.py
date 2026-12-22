@@ -24,7 +24,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 KOD = "615204"
-YONETICI = "D3-34-YONETICI-KODU"
 
 
 def _istek(host: str, basliklar: dict | None = None):
@@ -42,13 +41,7 @@ def uygulama(monkeypatch):
 
     monkeypatch.setattr(sm, "get_secret", lambda ad, *a, **k: KOD if ad == "pairing_code" else "")
     monkeypatch.setattr(auth, "get_api_token", lambda *a, **k: "d3-34-sahte-jeton")
-    monkeypatch.setattr(ar, "_admin_reset_code", lambda: YONETICI)
     monkeypatch.setattr(ar, "_exchange_throttle", {})
-    monkeypatch.setattr(ar, "_reset_throttle_by_ip", {})
-    monkeypatch.setattr(ar, "_reset_throttle", {"fails": 0, "until": 0.0})
-    import database.auth_db as adb
-
-    monkeypatch.setattr(adb, "get_auth_db", lambda: SimpleNamespace(reset_password=lambda e, p: (True, "")))
     monkeypatch.setattr(auth, "_TRUSTED_PROXIES", [])
     monkeypatch.setenv(
         "PEMF_ENABLE_TUNNEL", "1"
@@ -58,27 +51,6 @@ def uygulama(monkeypatch):
         return TestClient(api_server.app, client=(host, 51334))
 
     return istemci, ar, auth
-
-
-def _sifirla(c, kod: str, basliklar: dict | None = None):
-    return c.post(
-        "/api/auth/reset",
-        json={"email": "hekim@klinik.test", "admin_code": kod, "new_password": "Yeni1Sifre"},
-        headers=basliklar or {},
-    )
-
-
-def test_KRITIK_B_2_4_tunelden_yanlis_denemeler_CIHAZ_EKRANINDAKI_dogru_sifirlamayi_KILITLEMEZ(uygulama):
-    istemci, ar, auth = uygulama
-    tunel = {"cf-connecting-ip": "203.0.113.50", "cf-ray": "8b2c3d4e5f60-FRA"}
-    c = istemci("127.0.0.1")
-    for _ in range(10):
-        assert _sifirla(c, "YANLIS", tunel).json().get("ok") is False
-    assert _sifirla(c, "YANLIS", tunel).status_code == 429, "tünel istemcisi kendi kovasında kilitlenmedi"
-    r = _sifirla(c, YONETICI)  # başlıksız loopback = cihazın kendi ekranı
-    assert r.status_code == 200 and r.json().get("ok") is True, (
-        f"internetten 10 deneme yerel sıfırlamayı kilitledi: {r.status_code}"
-    )
 
 
 def test_KRITIK_B_2_5_LANdan_her_istekte_YENI_cf_basligi_takas_kilidini_ATLATAMAZ(uygulama):
@@ -168,7 +140,7 @@ def test_YAPISAL_D3_34_dort_yer_TEK_yardimciyi_kullanir():
     from servers import api_server, audit_log, auth_router
 
     kaynak = inspect.getsource(auth_router)
-    for uc in ("async def _exchange_code_for_token(", "async def _reset_password("):
+    for uc in ("async def _exchange_code_for_token(",):  # SEC-1: şifre sıfırlama ucu KALDIRILDI (R243 E:G4b)
         govde = kaynak[kaynak.index(uc) :]
         govde = govde[: govde.index("\n@router") if "\n@router" in govde else len(govde)]
         assert "istemci_adresi(request)" in govde and "request.client.host" not in govde, (

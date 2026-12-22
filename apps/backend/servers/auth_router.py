@@ -207,19 +207,6 @@ async def _clear_desktop_session(request: Request):
 # Kod→token takas throttle (tek-cihaz, global; kaba-kuvvete karşı).
 _exchange_throttle: dict = {}  # Audit P3: trusted-IP -> {"fails","until"} (eskiden GLOBAL kova → tek saldırgan herkesi kilitliyordu)
 
-# ── SEC-2: login/reset kaba-kuvvet + PBKDF2-CPU-DoS throttle (exchange throttle deseninin eşi).
-#    Login E-POSTA-BAŞINA (tarayan saldırgan meşru operatörü kilitlemesin); reset GLOBAL (admin-kod).
-#    Not: oturum-token gerçek API-gate DEĞİL (cihaz-token gate'ler) → bu defense-in-depth + her login'in
-#    200k-PBKDF2 CPU maliyetine karşı kimliksiz-DoS sınırı. LAN'da da uygulanır (kötücül LAN-sayfası vektörü). ──
-_login_throttle: dict = {}  # email -> {"fails": int, "until": float}
-# DENETIM P3: reset throttle'i TEK bir surec-geneli kovaydi → kimliksiz UZAK bir saldirgan
-# arka arkaya yanlis yonetici kodu gondererek "Sifremi unuttum" akisini TUM operatorler icin
-# suresiz kilitleyebiliyordu (hedefli DoS: kimse giris yapamazken kimse sifre de sifirlayamaz).
-# Artik IP-BASINA kova birincil kilit; global kova YALNIZCA dagitik kaba-kuvvete karsi cok
-# daha genis bir arka-durak olarak kalir (mesru operatoru hemen kilitlemez).
-_reset_throttle = {"fails": 0, "until": 0.0}
-_reset_throttle_by_ip: dict = {}  # ip -> {"fails": int, "until": float}
-_RESET_GLOBAL_MAX_FAILS = 100  # arka-durak (IP-basina kilit birincil korumadir)
 _THROTTLE_MAX_FAILS = 10
 _THROTTLE_LOCK_SEC = 30.0
 
@@ -255,24 +242,6 @@ def _safe_compare(a: str, b: str) -> bool:
         return _h.compare_digest(str(a).encode("utf-8", "surrogatepass"), str(b).encode("utf-8", "surrogatepass"))
     except Exception:
         return False
-
-
-def _reset_bucket(ip: str) -> dict:
-    """Sifre-sifirlama icin IP-basina throttle kovasi (bellek korumali)."""
-    if len(_reset_throttle_by_ip) > 1000:
-        now = _time.time()
-        for k in [k for k, v in _reset_throttle_by_ip.items() if v.get("until", 0.0) < now]:
-            _reset_throttle_by_ip.pop(k, None)
-    return _reset_throttle_by_ip.setdefault(ip or "?", {"fails": 0, "until": 0.0})
-
-
-def _login_bucket(email: str) -> dict:
-    # Bellek koruması: çok e-posta birikirse (enumeration taraması) süresi-geçmiş kayıtları temizle.
-    if len(_login_throttle) > 1000:
-        now = _time.time()
-        for k in [k for k, v in _login_throttle.items() if v.get("until", 0.0) < now]:
-            _login_throttle.pop(k, None)
-    return _login_throttle.setdefault(email, {"fails": 0, "until": 0.0})
 
 
 def _exchange_bucket(ip: str) -> dict:
@@ -510,30 +479,6 @@ def _json_govde(mesaj: str, alan: str = "detail", **ek) -> str:
     return json.dumps({**ek, alan: mesaj}, separators=(",", ":"))
 
 
-class _AuthCredentials(BaseModel):
-    email: str = ""
-    password: str = ""
-
-
-def _issue_session_token(email: str) -> str:
-    """Cihaz-yerel sırla imzalı oturum token'ı (frontend saklar → oturum bütünlüğü; kolayca taklit edilemez).
-    Gerçek API erişimini cihaz-token ayrıca gate'lediğinden bu, UI-oturum kanıtı içindir."""
-    import base64
-    import hashlib as _hl
-    import hmac as _hmac
-    import time as _t
-
-    try:
-        from utils.secrets_manager import get_secret
-
-        secret = (get_secret("api_token") or "pemf").encode("utf-8")
-    except Exception:
-        secret = b"pemf-fallback"
-    payload = f"{email}|{int(_t.time())}"
-    sig = _hmac.new(secret, payload.encode("utf-8"), _hl.sha256).hexdigest()
-    return base64.urlsafe_b64encode(f"{payload}|{sig}".encode("utf-8")).decode("utf-8")
-
-
 # ─────────────── CİHAZ OPERATÖRLERİ: tek makine, çoklu veteriner (2026-08-08) ───────────────
 # Bir kliniği 3-4 veteriner paylaşıyor ama uygulamaya TEK e-postayla giriliyordu → her kayda
 # AYNI `operator_email` yazılıyor, "Benim Hastalarım / Tüm Klinik" ayrımı anlamsız kalıyordu.
@@ -704,144 +649,7 @@ async def _operators_remove(payload: _OperatorRemove, request: Request):
     return {"ok": True}
 
 
-@router.post("/api/auth/register")
-async def _register_user(payload: _AuthCredentials):
-    """Yeni operatör hesabı: e-posta + şifre. Şifre kuralı: ≥8 karakter + büyük + küçük + rakam. Anında giriş."""
-    from database.auth_db import EMAIL_RE, PASSWORD_RE, get_auth_db
-
-    email = (payload.email or "").strip().lower()
-    if not EMAIL_RE.match(email):
-        return {"ok": False, "error": ceviri.t("kimlik.hata.gecersizEposta")}
-    if not PASSWORD_RE.match(payload.password or ""):
-        return {
-            "ok": False,
-            "error": ceviri.t("kimlik.hata.sifreKurali"),
-        }
-    # DENETIM P1: PBKDF2 (200k tur) EVENT-LOOP'ta calisiyordu → kimliksiz istemci arka arkaya
-    # /register atarak tek-thread'li loop'u CPU'ya bogup TUM API'yi (WS yayinlari + seans
-    # uclari dahil) yanit veremez hale getirebiliyordu. Bloklayan hash'i thread'e al.
-    ok, err = await asyncio.to_thread(get_auth_db().register, email, payload.password)
-    if not ok:
-        return {"ok": False, "error": err}
-    return {"ok": True, "email": email, "token": _issue_session_token(email)}
-
-
-@router.post("/api/auth/login")
-async def _login_user(payload: _AuthCredentials):
-    """E-posta + şifre ile giriş → {ok, email, token}. E-posta '.edu' içeriyorsa frontend araştırma-modunu açar.
-    'kullanıcı yok' ile 'şifre yanlış' AYRI mesajlanır (net UX): kayıtsız e-postada kullanıcı Kayıt Ol'a yönlenir."""
-    from database.auth_db import get_auth_db
-
-    email = (payload.email or "").strip().lower()
-    bucket = _login_bucket(email)  # SEC-2: e-posta-başına kaba-kuvvet/PBKDF2-DoS throttle
-    if _throttle_locked(bucket):
-        return _throttle_429()
-    db = get_auth_db()
-    # Audit P3: PEMF_GENERIC_LOGIN_ERRORS=1 → no_user/bad_password'ü TEK jenerik mesaja indir (kullanıcı-
-    # enumeration engelle) + non-existent'te dummy-verify (timing-eşitle). VARSAYILAN KAPALI: frontend
-    # 'no_user' kodunu kayıt-yönlendirmesi için kullanıyor → açmak frontend koordinasyonu ister.
-    import os as _os
-
-    _generic = _os.getenv("PEMF_GENERIC_LOGIN_ERRORS", "0") == "1"
-    if not await asyncio.to_thread(db.email_exists, email):
-        _throttle_note_fail(bucket)
-        if _generic:
-            try:
-                await asyncio.to_thread(
-                    db.verify, email, payload.password or ""
-                )  # dummy: no_user'ı bad_password ile eşitle (timing)
-            except Exception:
-                pass
-            return {"ok": False, "code": "invalid", "error": ceviri.t("kimlik.hata.epostaSifreHatali")}
-        return {
-            "ok": False,
-            "code": "no_user",
-            "error": ceviri.t("kimlik.hata.hesapYok"),
-        }
-    if not await asyncio.to_thread(db.verify, email, payload.password or ""):
-        _throttle_note_fail(bucket)
-        if _generic:
-            return {"ok": False, "code": "invalid", "error": ceviri.t("kimlik.hata.epostaSifreHatali")}
-        return {"ok": False, "code": "bad_password", "error": ceviri.t("kimlik.hata.sifreHatali")}
-    _throttle_clear(bucket)  # başarılı giriş → sayaç sıfırla
-    return {"ok": True, "email": email, "token": _issue_session_token(email)}
-
-
-# ── Şifre sıfırlama (yönetici koduyla; e-posta altyapısı olmayan yerel cihaz için "Şifremi unuttum") ──
-class _ResetPayload(BaseModel):
-    email: str = ""
-    admin_code: str = ""
-    new_password: str = ""
-
-
-def _admin_reset_code() -> str:
-    """Cihaz yönetici şifre-sıfırlama kodu (yoksa secrets_manager üretip kalıcı yazar)."""
-    try:
-        from utils.secrets_manager import get_secret
-
-        return (get_secret("admin_reset_code") or "").strip()
-    except Exception:
-        logging.exception("admin_reset_code okunamadı")
-        return ""
-
-
-@router.post("/api/auth/reset")
-async def _reset_password(payload: _ResetPayload, request: Request):
-    """'Şifremi unuttum' — YÖNETİCİ koduyla operatör şifresini sıfırlar (login ekranından, oturumsuz).
-    admin_code = cihaz yönetici kodu (Ayarlar'da görünür) VEYA cihaz api_token'ı (break-glass:
-    ProgramData'daki api_token.txt — kimse giriş yapamıyorsa bile yönetici sıfırlayabilir)."""
-
-    from database.auth_db import EMAIL_RE, PASSWORD_RE, get_auth_db
-
-    # SEC-2 + DENETIM P3: birincil kilit IP-BASINA (bir saldirgan tum operatorleri kilitlemesin);
-    # global kova cok genis esikle dagitik kaba-kuvvete karsi arka-durak olarak korunur.
-    # D3.34 (B-2.4): kova anahtarı GÜVENİLİR istemci adresi — tünel istemcileri (hepsi soket 127.0.0.1) kendi `cf-connecting-ip`
-    # kovalarında; eskiden internetten 10 yanlış deneme cihaz ekranındaki (başlıksız loopback) DOĞRU sıfırlamayı da kilitliyordu.
-    from servers.auth import istemci_adresi
-
-    _ip = istemci_adresi(request)
-    _rbkt = _reset_bucket(_ip)
-    if _throttle_locked(_rbkt) or _throttle_locked(_reset_throttle):
-        return _throttle_429()
-    email = (payload.email or "").strip().lower()
-    supplied = (payload.admin_code or "").strip()
-    # E2-4.1 (Ö.4-Y8): sır deposu okumaları döngü dışında (bkz. `_get_auth_token`).
-    valid = bool(supplied) and _safe_compare(supplied, await asyncio.to_thread(_admin_reset_code))
-    if not valid and supplied:  # break-glass: api_token da geçerli (ProgramData'dan okunabilir)
-        try:
-            from utils.secrets_manager import get_secret
-
-            api_tok = (await asyncio.to_thread(get_secret, "api_token") or "").strip()
-            if api_tok:
-                valid = _safe_compare(supplied, api_tok)
-        except Exception:
-            pass
-    if not valid:
-        _throttle_note_fail(_rbkt)
-        # Global kova yalniz ARKA-DURAK: cok daha genis esikle say.
-        _reset_throttle["fails"] = _reset_throttle.get("fails", 0) + 1
-        if _reset_throttle["fails"] >= _RESET_GLOBAL_MAX_FAILS:
-            _reset_throttle["until"] = _time.time() + _THROTTLE_LOCK_SEC
-            _reset_throttle["fails"] = 0
-        return {
-            "ok": False,
-            "error": ceviri.t("kimlik.hata.yoneticiKodu"),
-        }
-    _throttle_clear(_rbkt)  # doğru admin-kod → sayaç sıfırla
-    _throttle_clear(_reset_throttle)
-    if not EMAIL_RE.match(email):
-        return {"ok": False, "error": ceviri.t("kimlik.hata.gecersizEposta")}
-    if not PASSWORD_RE.match(payload.new_password or ""):
-        return {
-            "ok": False,
-            "error": ceviri.t("kimlik.hata.yeniSifreKurali"),
-        }
-    ok, err = await asyncio.to_thread(get_auth_db().reset_password, email, payload.new_password)
-    return {"ok": True} if ok else {"ok": False, "error": err}
-
-
-@router.get("/api/auth/admin-code")
-async def _get_admin_code():
-    """Yönetici şifre-sıfırlama kodunu döndürür (Ayarlar'da gösterilir). X-API-Key ile KORUNUR —
-    yalnız cihaza eşleşmiş app (cihaz-token'lı) okuyabilir; auth-exempt DEĞİL."""
-    return {"code": _admin_reset_code()}
+# SEC-1 (Y572 · istem 137 OK1 `OLU-KOD.md` S-OK1.1 · R243 E:G4b): `POST /api/auth/register` · `/login` · `/reset` ve
+# `GET /api/auth/admin-code` KALDIRILDI — sahadaki 2.4.1 / 2.4.2 masaüstü + APK (kaynak, kurulu 2.4.2 demeti, PEMFVetClient.exe) ve
+# web hiçbirini çağırmıyordu (operatör girişi Supabase + cihaz PIN'i: `/api/operators/*`); ilk üçü KİMLİKSİZ (muaf) açık saldırı
+# yüzeyiydi. Bu commit tek başına geri alınabilir. Kapı: tests/test_SEC1_kullanilmayan_kimlik_uclari_KALDIRILDI.py
