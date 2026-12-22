@@ -81,14 +81,57 @@ def test_KRITIK_bulgu_anahtari_piksel_sayisindan_arinmis_ve_kararli():
     b = et.bulgular(o)
     assert "control|telefon|tasma" in b
     assert "control|telefon|kesik|Hoş Geldiniz" in b
-    assert "control|telefon|kesik|175:17" in b
+    assert "control|telefon|kesik|<saat>" in b  # kalan süre her koşuda farklı → değişken içerik arınır
     assert "control|telefon|disari|Yeni Hasta" in b
     assert "control|telefon|binen|7 / 7 ⨯ Ana Ekran" in b
-    assert "control|telefon|kucuk|aygun@x.com" in b
+    assert "control|telefon|kucuk|<eposta>" in b
     assert "control|telefon|acil-durdur-ortuyor" in b
     # aynı kusur farklı piksel ölçüsüyle AYNI anahtar
     assert et.bulgular(_olc(kesik=["Hoş Geldiniz (90/170)"])) == ["control|telefon|kesik|Hoş Geldiniz"]
     assert et.bulgular(_olc(tasma=1)) == []  # 1 px tolerans
+
+
+def test_KRITIK_anahtar_DEGISKEN_icerikten_arinmis_kimlik_tarih_saat_yol_eposta():
+    """22-12 SESSİZ ölçü: kum243 her açılışta YENİ cihaz kimliği, saat, kayıt yolu üretir → anahtarda kalırsa taban her koşuda "YENİ" der
+    (kararsız kapı) ve depoya giren tabana makinenin kullanıcı yolu / gerçek e-posta yazılırdı."""
+    a = _olc(
+        kesik=[
+            "Cihaz kimliği: 02a721b7ad012d0a1504f2c4d50879b5 (120/310)",
+            "22.12.2026 10:40 (60/90)",
+            "📄 Seans alan kaydı başladı: C:\\Users\\kisi\\AppData\\Local\\Te (207/943)",
+            "175:17 (81/91)",
+        ],
+        disari=["02a721b7ad012d0a1504f2c4d50879b5"],
+        kucuk=["gercek.kisi+1@ornek.com.tr 113×29"],
+    )
+    b = _olc(
+        kesik=[
+            "Cihaz kimliği: 4235C0B9CFD3EEE9C04154D43EE0A1C6 (118/300)",
+            "23.12.2026 9:05 (60/90)",
+            "📄 Seans alan kaydı başladı: D:\\veri\\kum (207/943)",
+            "19:24 (81/91)",
+        ],
+        disari=["4235c0b9cfd3eee9c04154d43ee0a1c6"],
+        kucuk=["demo@example.invalid 113×29"],
+    )
+    assert et.bulgular(a) == et.bulgular(b)
+    k = et.bulgular(a)
+    for beklenen in (
+        "control|telefon|kesik|Cihaz kimliği: <kimlik>",
+        "control|telefon|kesik|<tarih> <saat>",
+        "control|telefon|kesik|📄 Seans alan kaydı başladı: <yol>",
+        "control|telefon|kesik|<saat>",
+        "control|telefon|disari|<kimlik>",
+        "control|telefon|kucuk|<eposta>",
+    ):
+        assert beklenen in k, (beklenen, k)
+    assert not any("kisi" in x or "Users" in x or "@" in x for x in k), k  # depoya kişisel yol / e-posta GİRMEZ
+    # KARŞIT: sabit metin, bobin sayısı, kısa sayı ve onaltılık OLMAYAN uzun sözcük arınmaz
+    assert et.bulgular(_olc(binen=["7 / 7 ⨯ Ana Ekran"], kesik=["Bobin 12 hazır", "Sınırlandırılmamış"])) == [
+        "control|telefon|binen|7 / 7 ⨯ Ana Ekran",
+        "control|telefon|kesik|Bobin 12 hazır",
+        "control|telefon|kesik|Sınırlandırılmamış",
+    ]
 
 
 def test_degerlendir_yeni_ve_duzelmis():

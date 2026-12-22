@@ -97,6 +97,15 @@ SON = r"""(() => { let k = null, en = 0; for (const e of document.querySelectorA
   const orten = ust !== null && alt > ust + 2; k.scrollTop = 0; return {kaydir: true, sonYazi: metin, orten}; })()"""
 
 _SAYI = re.compile(r"\s*[\[(]?-?\d+(?:[–/×x]-?\d+)?[\])]?\s*$")
+#: Değişken içerik → yer tutucu (22-12 SESSİZ ölçü: kum243 her açılışta yeni cihaz kimliği / saat / kayıt yolu üretir; anahtarda kalırsa taban
+#: her koşuda "YENİ" der). Sıra önemli: yol ve e-posta önce (içlerindeki sayı / onaltılık parçalar ayrıca değişmesin).
+_DEGISKEN = [
+    (re.compile(r"[A-Za-z]:\\\S*"), "<yol>"),
+    (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "<eposta>"),
+    (re.compile(r"\b[0-9A-Fa-f]{12,}\b"), "<kimlik>"),
+    (re.compile(r"\b\d{1,2}\.\d{1,2}\.\d{4}\b"), "<tarih>"),
+    (re.compile(r"\b\d{1,3}:\d{2}(?::\d{2})?\b"), "<saat>"),
+]
 
 
 def katalog_degeri(ad_alani: str, anahtar: str, kok: Path = KATALOG) -> str:
@@ -108,8 +117,12 @@ def katalog_degeri(ad_alani: str, anahtar: str, kok: Path = KATALOG) -> str:
 
 
 def _metin(s: str) -> str:
-    """Bulgu metnini piksel sayılarından arındır ("Hoş Geldiniz (113/162)" → "Hoş Geldiniz") — taban anahtarı ölçekten bağımsız."""
-    return _SAYI.sub("", s).strip()
+    """Bulgu metnini piksel sayılarından ("Hoş Geldiniz (113/162)" → "Hoş Geldiniz") ve değişken içerikten (cihaz kimliği, tarih, saat,
+    dosya yolu, e-posta → `<kimlik>` …) arındır — taban anahtarı ölçekten ve koşudan bağımsız; depoya kişisel yol / e-posta girmez."""
+    s = _SAYI.sub("", s).strip()
+    for desen, yer in _DEGISKEN:
+        s = desen.sub(yer, s)
+    return s
 
 
 def bulgular(olcum: dict) -> list[str]:
