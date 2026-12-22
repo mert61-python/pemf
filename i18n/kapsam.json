@@ -15253,6 +15253,25 @@
    "birlesikIstisna": [],
    "not": "UX-077 (Y562) yeni dosya — tek tarih biçimi; metin yok (yerel etkin dilden, Y295)"
   },
+  "apps/ui/src/utils/mtMetni.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 2,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "{{deger1}} mT",
+     "gerekce": "birim biçimi (\"N mT\") — sayı + birim, kullanıcı metni değil (UX-026: dile göre ondalık)",
+     "turler": [
+      "donus"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "UX-026 (Y562) yeni dosya — Geçmiş / Detay mT dile göre ondalık (yogunlukGosterimi sarmalayıcısı)"
+  },
   "apps/backend/servers/ikiz_veri.py": {
    "yuzey": "sunucu",
    "grup": "sunucu-10h-servis",

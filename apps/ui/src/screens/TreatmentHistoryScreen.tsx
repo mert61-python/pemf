@@ -13,7 +13,8 @@ import { useAppNav } from "@/context/AppNavContext";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useAuth } from "@/context/AuthContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
-import { kayitMtMetni, SessionDetailModal } from "@/components/domain/SessionDetailModal";
+import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
+import { kayitMtMetni } from "@/utils/mtMetni";
 import { aramaEslesir } from "@/utils/aramaNormalize";
 import { hedefEtiketi, modEtiketi, nedenliDurum, surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
 import {

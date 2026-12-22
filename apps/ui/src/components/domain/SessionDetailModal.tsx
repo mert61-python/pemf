@@ -27,7 +27,8 @@ import {
 import Svg, { Line, Polyline, Rect, Text as SvgText } from "react-native-svg";
 import { colors, spacing, typography, rs, layoutMax, touch } from "@/theme/tokens";
 import { apiGet } from "@/services/apiClient";
-import { kayitYogunlugu, olculenAlanOrt } from "@/utils/yogunlukGosterimi";
+// UX-026: mT dile göre ondalık — `utils/mtMetni` (anlam yogunlukGosterimi ile aynı).
+import { kayitMtMetni, olculenMtMetni } from "@/utils/mtMetni";
 import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
 import { hedefEtiketi, modEtiketi, nedenliDurum, surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
 import { bobinAyarOzeti, type BobinAyarAraligi } from "@/utils/bobinAyarAraligi";
@@ -179,19 +180,6 @@ function fmtDuration(seconds?: number): string {
   const s = total % 60;
   if (m > 0) return i18n.t("seans.detay.sureDkSn", { m, s });
   return i18n.t("seans.detay.sureSn", { s });
-}
-
-/**
- * UX-026 (Y562) + Y306: Geçmiş / Seans Detayı'ndaki mT dile göre ondalık ("1,5 mT" · EN "1.5 mT") — Ana Ekran / Kontrol'ün
- * `canliYogunluk`u gibi. Anlam `kayitYogunlugu` / `olculenAlanOrt` ile AYNI (reçetesiz / ölçülmeyen → "—", D1.89); yalnız ondalık
- * ayırıcı değişir. (`utils/yogunlukGosterimi.ts` bu şeridin dosyası değil — iki işlevin kendisi raporda [KOORDİNATÖR].)
- */
-export function kayitMtMetni(mt: number | null | undefined): string {
-  const ham = kayitYogunlugu(mt);
-  return ham === "—" ? ham : `${(mt as number).toLocaleString(etkinBicimYereli(), { useGrouping: false, maximumFractionDigits: 3 })} mT`;
-}
-export function olculenMtMetni(mt: number | null | undefined): string {
-  return olculenAlanOrt(mt) === "—" ? "—" : `${ondalikMetni(mt as number, 2)} mT`;
 }
 
 function fmtNum(v?: number, digits = 1): string {

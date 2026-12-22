@@ -58,7 +58,7 @@ const BOS_TR = "Bu seansta sıcaklık ölçümü yok (sıcaklık yalnız sensör
 it("KRİTİK: bobin 6 sıcaklık + alan ÖLÇÜLMÜŞ seans — bayat '1-5 … sensörü içermez' notu YOK, gerçek not VAR", async () => {
   expect(CH3.eski.coil_runs[0].summary.temp_avg).toBe(30.5); // ARA: GERÇEK yanıtta ölçülmüş sıcaklık
   const m = await ciz(CH3.eski);
-  expect(m).toContain("30.5"); // ölçülen sıcaklık tabloda
+  expect(m).toContain("30,5"); // ölçülen sıcaklık tabloda — UX-026 + Y306: TR ondalık virgül
   for (const b of BAYAT) expect(m).not.toMatch(b);
   expect(m).toContain(NOT_TR);
 });
