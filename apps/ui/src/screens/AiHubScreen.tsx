@@ -312,6 +312,7 @@ export function AiHubScreen() {
   // sonuca BİRLİKTE bakmak istiyor (araştırma modunda da aynısı). Küme → istenen kadar modül
   // açık kalır ve sayfa aşağı doğru uzar. Kapatma yine aynı: açık bir modüle dokunmak kapatır.
   const [acikModuller, setAcikModuller] = useState<Set<AiModule>>(() => new Set());
+  const [gelismisAcik, setGelismisAcik] = useState(false);
 
   /** Modülü aç/kapat — küme KOPYALANARAK değişir (React referans eşitliğiyle render'ı tetikler). */
   const moduluDegistir = useCallback((id: AiModule) => {
@@ -368,10 +369,11 @@ export function AiHubScreen() {
   // (fantom/petri/böbrek). Yeni model eklenince yalnız modes'unu ayarla. (pet_owner yukarıda ayrılır.)
   // 2026-08-06 sahip kararı araştırma profiline CİHAZ ROTALARINI açtı (config/access.ts); AI Hub'ın
   // bu bölüşümü BİLİNÇLİ olarak DEĞİŞMEDİ — kedi modelleri klinik, araştırma modelleri laboratuvar işi.
-  const ALL_MODULES: { id: AiModule; label: string; desc: string; icon: any; modes: UserMode[] }[] = [
+  // UX-027 (karar 11): `gelismis` modül KATLI "Gelişmiş" bölümünde durur (silinmez) — segmentasyon organ analizinin iç adımıdır.
+  const ALL_MODULES: { id: AiModule; label: string; desc: string; icon: any; modes: UserMode[]; gelismis?: boolean }[] = [
     { id: "landmark", label: t("ai.modul.yuzAgrisi.ad"), desc: t("ai.modul.yuzAgrisi.aciklama"), icon: Scan, modes: ["veterinarian"] },
     { id: "disease", label: t("ai.modul.hastalik.ad"), desc: t("ai.modul.hastalik.aciklama"), icon: Stethoscope, modes: ["veterinarian"] },
-    { id: "segmentation", label: t("ai.modul.segmentasyon.ad"), desc: t("ai.modul.segmentasyon.aciklama"), icon: Scan, modes: ["veterinarian"] },
+    { id: "segmentation", label: t("ai.modul.segmentasyon.ad"), desc: t("ai.modul.segmentasyon.aciklama"), icon: Scan, modes: ["veterinarian"], gelismis: true },
     { id: "thermal", label: t("ai.modul.termal.ad"), desc: t("ai.modul.termal.aciklama"), icon: Activity, modes: ["veterinarian"] },
     { id: "reticulocytes", label: t("ai.modul.retikulosit.ad"), desc: t("ai.modul.retikulosit.aciklama"), icon: Microscope, modes: ["veterinarian"] },
     { id: "em_fantom", label: t("ai.modul.fantomTumor.ad"), desc: t("ai.modul.fantomTumor.aciklama"), icon: Crosshair, modes: ["researcher"] },
@@ -385,6 +387,8 @@ export function AiHubScreen() {
     { id: "cat_organ", label: t("ai.modul.kediOrgan.ad"), desc: t("ai.modul.kediOrgan.aciklama"), icon: PawPrint, modes: ["veterinarian"] },
   ];
   const MODULES = ALL_MODULES.filter((m) => userMode != null && m.modes.includes(userMode));
+  const anaModuller = MODULES.filter((m) => !m.gelismis);
+  const gelismisModuller = MODULES.filter((m) => m.gelismis);
 
   // Aktif modülün içeriğini döndür (akordeon gövdesi). key= sabit → cache ile sonuç korunur.
   const renderModuleBody = (id: AiModule) => {
@@ -430,53 +434,70 @@ export function AiHubScreen() {
           </Text>
         </View>
         <View style={styles.moduleGrid}>
-          {MODULES.map((m) => {
-            const Icon = m.icon;
-            const active = acikModuller.has(m.id);
-            const gated = m.modes.includes("researcher") && !research;
-            return (
-              <View key={m.id}>
-                {/* a11y: akordeon kartında rol/durum yoktu → ekran okuyucu başlığı okuyor ama
-                    bunun AÇILIP KAPANAN bir kontrol olduğunu ve o an açık mı olduğunu bildirmiyordu. */}
-                <TouchableOpacity
-                  style={[styles.moduleCard, active && styles.moduleCardActive]}
-                  onPress={() => moduluDegistir(m.id)}
-                  activeOpacity={0.85}
-                  accessibilityRole="button"
-                  accessibilityState={{ expanded: active }}
-                  accessibilityLabel={gated ? t("ai.hub.modulEtiketiEklenti", { ad: m.label }) : m.label}
-                  accessibilityHint={active ? t("ai.hub.kapatmakIcin") : t("ai.hub.acmakIcin")}
-                >
-                  <View style={[styles.moduleIconWrap, active && styles.moduleIconWrapActive]}>
-                    <Icon size={22} color={active ? colors.white : colors.primary} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.moduleLabel, active && styles.moduleLabelActive]} numberOfLines={1}>{m.label}</Text>
-                    <Text style={styles.moduleDesc} numberOfLines={2}>{m.desc}</Text>{/* kısa etiket — cümle değil, genişletme gerekmez */}
-                  </View>
-                  {gated && (
-                    <TouchableOpacity
-                      onPress={() => setUpgradeFor("research")}
-                      style={styles.gateBadge}
-                      accessibilityRole="button"
-                      accessibilityLabel={t("ai.hub.eklentiGerekli")}
-                    >
-                      <Lock size={11} color={colors.violet} />
-                      <Text style={styles.gateBadgeText}>{t("ai.hub.eklenti")}</Text>
-                    </TouchableOpacity>
-                  )}
-                  <Text style={[styles.moduleChevron, active && styles.moduleChevronActive]}>{active ? "▲" : "▼"}</Text>
-                </TouchableOpacity>
-                {active && <View style={styles.moduleBody}>{renderModuleBody(m.id)}</View>}
-              </View>
-            );
-          })}
+          {anaModuller.map(modulKarti)}
         </View>
+        {gelismisModuller.length > 0 && (
+          <View style={styles.moduleGrid}>
+            <TouchableOpacity
+              testID="gelismis-moduller"
+              onPress={() => setGelismisAcik((a) => !a)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: gelismisAcik }}
+              style={styles.gelismisDugme}
+            >
+              <Text style={styles.gelismisDugmeMetni}>{gelismisAcik ? t("ai.hub.gelismisAcik") : t("ai.hub.gelismisKapali")}</Text>
+            </TouchableOpacity>
+            {gelismisAcik && <Text style={styles.moduleDesc}>{t("ai.hub.gelismisAciklama")}</Text>}
+            {gelismisAcik && gelismisModuller.map(modulKarti)}
+          </View>
+        )}
         </PatientGate>
       </View>
       <UpgradeModal visible={!!upgradeFor} onClose={() => setUpgradeFor(null)} feature={upgradeFor ?? "tier"} />
     </View>
   );
+
+  function modulKarti(m: (typeof MODULES)[number]) {
+    const Icon = m.icon;
+    const active = acikModuller.has(m.id);
+    const gated = m.modes.includes("researcher") && !research;
+    return (
+      <View key={m.id}>
+        {/* a11y: akordeon kartında rol/durum yoktu → ekran okuyucu başlığı okuyor ama
+            bunun AÇILIP KAPANAN bir kontrol olduğunu ve o an açık mı olduğunu bildirmiyordu. */}
+        <TouchableOpacity
+          style={[styles.moduleCard, active && styles.moduleCardActive]}
+          onPress={() => moduluDegistir(m.id)}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: active }}
+          accessibilityLabel={gated ? t("ai.hub.modulEtiketiEklenti", { ad: m.label }) : m.label}
+          accessibilityHint={active ? t("ai.hub.kapatmakIcin") : t("ai.hub.acmakIcin")}
+        >
+          <View style={[styles.moduleIconWrap, active && styles.moduleIconWrapActive]}>
+            <Icon size={22} color={active ? colors.white : colors.primary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.moduleLabel, active && styles.moduleLabelActive]} numberOfLines={1}>{m.label}</Text>
+            <Text style={styles.moduleDesc} numberOfLines={2}>{m.desc}</Text>{/* kısa etiket — cümle değil, genişletme gerekmez */}
+          </View>
+          {gated && (
+            <TouchableOpacity
+              onPress={() => setUpgradeFor("research")}
+              style={styles.gateBadge}
+              accessibilityRole="button"
+              accessibilityLabel={t("ai.hub.eklentiGerekli")}
+            >
+              <Lock size={11} color={colors.violet} />
+              <Text style={styles.gateBadgeText}>{t("ai.hub.eklenti")}</Text>
+            </TouchableOpacity>
+          )}
+          <Text style={[styles.moduleChevron, active && styles.moduleChevronActive]}>{active ? "▲" : "▼"}</Text>
+        </TouchableOpacity>
+        {active && <View style={styles.moduleBody}>{renderModuleBody(m.id)}</View>}
+      </View>
+    );
+  }
 }
 
 function PetOwnerAiScreen() {
@@ -4865,6 +4886,8 @@ const styles = StyleSheet.create({
   aiWelcomeNote: { color: colors.textMuted, fontSize: typography.small, lineHeight: rf(18), marginTop: 2 },
   aiWelcomeBold: { color: colors.text, fontWeight: "700" },
   moduleGrid: { gap: spacing.sm, marginBottom: spacing.lg },
+  gelismisDugme: { alignSelf: "flex-start", minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.sm },
+  gelismisDugmeMetni: { color: colors.primary, fontSize: typography.body, fontWeight: "600" },
   moduleCard: { width: "100%", flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.bgAlt, borderWidth: 1, borderColor: colors.border },
   moduleCardActive: { backgroundColor: colors.primarySoft, borderColor: colors.primary, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
   gateBadge: { flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 3, paddingHorizontal: 8, borderRadius: 999, backgroundColor: "rgba(139,92,246,0.14)", borderWidth: 1, borderColor: "rgba(139,92,246,0.40)" },

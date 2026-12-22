@@ -97,6 +97,8 @@ async function ilerle(ms: number) {
 
 async function canliAc(modul: RegExp) {
   const u = render(<AiHubScreen />);
+  // UX-027: segmentasyon "Gelişmiş" altında katlı — kart yoksa önce bölümü aç.
+  if (u.queryAllByLabelText(modul).length === 0) fireEvent.press(u.getByTestId("gelismis-moduller"));
   fireEvent.press(u.getAllByLabelText(modul)[0]);
   await act(async () => { fireEvent.press(u.getByRole("button", { name: "Canlı Kamera" })); });
   return u;

@@ -133,6 +133,8 @@ async function ilerle(ms: number) {
 async function modulAc(etiket: string): Promise<RenderResult> {
   const u = render(<AiHubScreen />);
   await bosalt(5);
+  // UX-027: segmentasyon "Gelişmiş" altında katlı — kart yoksa önce bölümü aç.
+  if (u.queryAllByLabelText(etiket).length === 0) fireEvent.press(u.getByTestId("gelismis-moduller"));
   fireEvent.press(u.getAllByLabelText(etiket)[0]);
   await bosalt(5);
   return u;

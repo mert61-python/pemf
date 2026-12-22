@@ -348,6 +348,8 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
 describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikülosit) ve otonom biofeedback", () => {
   async function gorselAnaliz(u: ReturnType<typeof render>, modul: string, galeri: string, baslat: string, cevap: unknown) {
     mockFetchCevap = cevap;
+    // UX-027: segmentasyon "Gelişmiş" altında katlı — kart yoksa önce bölümü aç.
+    if (u.queryAllByLabelText(modul).length === 0) fireEvent.press(u.getByTestId("gelismis-moduller"));
     fireEvent.press(u.getByLabelText(modul));
     await act(async () => {
       fireEvent.press(u.getByRole("button", { name: galeri }));
