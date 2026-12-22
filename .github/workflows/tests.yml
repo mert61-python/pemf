@@ -308,6 +308,8 @@ jobs:
       # PARÇALI — `PEMF_CI_MODEL_KAYNAGI` parça adreslerini boşlukla ayrılmış taşır). Parçalar önbellekte: anahtar = LİSTE özeti (liste
       # her dosyanın ve parçanın SHA-256'sını taşır → paket değişince anahtar değişir); `restore-keys` YOK (eski paket geri yüklenmez).
       # İndirme adımı önbellekteki parçaları SHA-256 ile doğrular, tutmazsa yeniden indirir. Kapı: test_CT1b_ci_modelleri_COK_PARCALI.py
+      # R4-E.2: liste parça adreslerini taşıyorsa (`paket.parcalar[].url`, `ci_modelleri.py adres-yaz`) değişken YOK SAYILIR — adresler
+      # dal ile birlikte sürümlenir (paket büyüyünce eski dallar kırılmaz). Kapı: test_R4E2_ci_model_parca_adresleri_LISTEDE.py
       - name: AI model paketi önbelleği
         if: env.CI_PARCA_BOS != '1'
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0

@@ -12,11 +12,14 @@ KULLANIM:
     python scripts/ci_modelleri.py paketle --modeller <release_assets/ai_models> --cikti <pemf_ci_modelleri.zip> [--parca-mb 1900]
     # CI: indir + doğrula + yerleştir (PEMF_AI_MODELS_DIR'i GITHUB_ENV'e yazar)
     python scripts/ci_modelleri.py indir --hedef <dizin> [--github-env $GITHUB_ENV] [--yerel-zip <zip|parça…>] [--onbellek <dizin>]
+    # sahip / koordinatör (parçalar yüklendikten sonra; R4-E.2): parça adreslerini LİSTEYE yaz — dal ile birlikte sürümlenir
+    python scripts/ci_modelleri.py adres-yaz <parça 1 adresi> <parça 2 adresi> …
 
 PARÇALI PAKET (CT1 b, istem 66): tam ağırlık ağacı ~4,2 GB, GitHub sürüm varlığı dosya başına 2 GiB → `paketle` paketi ≤ 1900 MiB
 parçalara böler (her dosya tek parçada) ve parça adı / SHA-256 / baytı listeye (`paket.parcalar`) yazar. Kaynak değişkeni
 (`PEMF_CI_MODEL_KAYNAGI`) parça varlık adreslerini BOŞLUKLA ayrılmış taşır; adres sayısı ≠ parça sayısı ya da listede olmayan parça
-özeti → çıkış 1.
+özeti → çıkış 1. R4-E.2: listedeki parçalar `url` taşıyorsa (`adres-yaz`) adresler ONLARDIR ve değişken yok sayılır — paket büyüyüp
+değişken yeni parça sayısına güncellense de eski listeli dallar kırılmaz; `url` kısmen varsa liste hatası (çıkış 1).
 
 LİSTE (`ci_modelleri_listesi.json`): {"kaynak": {...}, "dosyalar": [{"yol": "<kök>/<göreli>", "sha256": "..."}]} — kök `modeller/`
 (→ PEMF_AI_MODELS_DIR altına; ürünün model kökü düzeni) ya da `depo/` (→ depo köküne; testlerin depo içinde aradığı git-ignored eserler,
@@ -176,8 +179,21 @@ def yerlestir(zip_yolu, hedef: Path, depo: Path, veri: dict) -> list[str]:
 
 def _parcalari_getir(veri: dict, dizin: Path, onbellekli: bool, ac) -> list[Path] | None:
     """Kaynak adreslerinden (boşlukla ayrılmış; parça sayısı kadar) parçaları `dizin`e indirir. `onbellekli`: dizinde özeti listedeki
-    parçalarla TUTAN dosyalar varsa (hepsi) indirme yapılmaz. Hata → ileti + None."""
-    adresler = (os.environ.get("PEMF_CI_MODEL_KAYNAGI") or veri.get("kaynak", {}).get("url", "")).split()
+    parçalarla TUTAN dosyalar varsa (hepsi) indirme yapılmaz. Hata → ileti + None.
+
+    R4-E.2: listedeki parçalar `url` taşıyorsa adresler ONLARDIR (dal ile birlikte sürümlenir; ortam değişkeni yok sayılır → paket 3.
+    parçaya büyüyüp değişken güncellense de 2 parçalı listeyi taşıyan eski dal kırılmaz). Kısmen varsa liste hatası."""
+    liste_adresleri = [p.get("url") or "" for p in veri.get("paket", {}).get("parcalar", [])]
+    if any(liste_adresleri):
+        if not all(liste_adresleri):
+            print(
+                f"!!! listede parça adresi eksik ({liste_adresleri.count('')} / {len(liste_adresleri)}) — "
+                "`paket.parcalar[].url` ya hepsinde ya hiçbirinde (`ci_modelleri.py adres-yaz`)"
+            )
+            return None
+        adresler = liste_adresleri
+    else:
+        adresler = (os.environ.get("PEMF_CI_MODEL_KAYNAGI") or veri.get("kaynak", {}).get("url", "")).split()
     if not adresler or not all(a.startswith("https://") for a in adresler):
         print("!!! model kaynağı yok / https değil (PEMF_CI_MODEL_KAYNAGI ya da liste `kaynak.url`)")
         return None
@@ -250,6 +266,26 @@ def indir(
     return 0
 
 
+def adres_yaz(adresler: list[str], liste_yolu: Path = LISTE) -> int:
+    """R4-E.2: parça varlık adreslerini listedeki parçalara SIRAYLA yazar (`paket.parcalar[i].url`). Sahip / koordinatör, parçaları
+    yükledikten sonra çalıştırır; liste dal ile birlikte sürümlenir. Sayı tutmazsa ya da https değilse çıkış 2, liste DEĞİŞMEZ."""
+    veri = json.loads(liste_yolu.read_text(encoding="utf-8"))
+    parcalar = veri.get("paket", {}).get("parcalar", [])
+    if not parcalar or len(adresler) != len(parcalar):
+        print(f"!!! {len(adresler)} adres verildi, listede {len(parcalar)} parça var — her parçaya sırayla bir adres")
+        return 2
+    if not all(a.startswith("https://") for a in adresler):
+        print("!!! parça adresleri https olmalı")
+        return 2
+    for p, a in zip(parcalar, adresler):
+        p["url"] = a
+    liste_yolu.write_text(json.dumps(veri, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(
+        f"{len(parcalar)} parça adresi yazıldı ({liste_yolu.name}) — `indir` artık bunları kullanır (PEMF_CI_MODEL_KAYNAGI yok sayılır)"
+    )
+    return 0
+
+
 def _konsol_utf8() -> None:
     """YS1a (Y320): GitHub `windows-latest` konsolu cp1252 → Türkçe "ğ / ı" yazımı `UnicodeEncodeError` ile çıkış 1 veriyordu (paket
     doğrulandıktan SONRA; `except` dalındaki yazım da düşüyordu). stdout / stderr UTF-8; yazılamayan karakter düşürmez, yerine '?' konur."""
@@ -275,10 +311,14 @@ def main(argv: list[str] | None = None) -> int:
     i.add_argument("--github-env")
     i.add_argument("--yerel-zip", type=Path, nargs="+", help="yerel paket ya da parçaları (indirme yok)")
     i.add_argument("--onbellek", type=Path, help="parça önbellek dizini (özeti tutan parça yeniden indirilmez)")
+    y = alt.add_parser("adres-yaz", help="parça varlık adreslerini listeye yaz (R4-E.2)")
+    y.add_argument("adresler", nargs="+", help="parça sırasıyla https adresleri")
     a = ap.parse_args(argv)
     try:
         if a.komut == "paketle":
             return paketle(a.modeller, a.depo, a.cikti, LISTE, parca_ust=a.parca_mb * 1024 * 1024)
+        if a.komut == "adres-yaz":
+            return adres_yaz(a.adresler, LISTE)
         return indir(a.hedef, a.depo, a.github_env, a.yerel_zip, liste_yolu=LISTE, onbellek=a.onbellek)
     except (ValueError, KeyError, json.JSONDecodeError) as e:
         print(f"!!! liste hatası: {e}")
