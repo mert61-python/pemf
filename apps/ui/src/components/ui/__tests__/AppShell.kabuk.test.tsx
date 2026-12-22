@@ -12,7 +12,7 @@
  *    sözleşmesi ev sahibinin alt barındaki "AI Geçmişi" → "Geçmiş" ile sınanır).
  *
  * BURADA KİLİTLENEN SÖZLEŞME:
- *  1. shellKind === "rail" → alt bar YOK, kenar çubuğu METİNSİZ, ama accessibilityLabel TAM ad.
+ *  1. shellKind === "rail" → alt bar YOK; kenar çubuğunda simge + KISA ad (UX-108, 22-12 — eskiden metinsizdi), accessibilityLabel TAM ad.
  *  2. Klavye açık + native → alt bar UNMOUNT, ACİL DURDUR klavyenin ÜSTÜNE taşınır (GİZLENMEZ).
  *  3. Web'de klavye bayrağı alt barı kaldırmaz (RNW klavye olayı yaymaz; `isNative` kapısı).
  *  4. isShort → alt başlık gizlenir, ACİL DURDUR kompakt çizilir.
@@ -122,12 +122,11 @@ describe("kabuk türü", () => {
     expect(u.queryByLabelText("Daha Fazla")).toBeNull();
   });
 
-  it("KRİTİK: rayda kenar çubuğu METİNSİZ ama ekran okuyucu etiketi TAM kalır", () => {
+  it("KRİTİK: rayda ekran okuyucu etiketi TAM kalır (UX-108: görünen ad kısa — AppShell.UX108.rayKisaAd.test.tsx)", () => {
     mockKabuk = "rail";
     const u = setup();
     expect(u.getByLabelText("Ana Ekran")).toBeTruthy(); // erişilebilirlik korunur
-    expect(u.queryByText("Ana Ekran")).toBeNull(); // 72 px raya metin sığmaz
-    expect(u.queryByText("Çıkış Yap")).toBeNull();
+    expect(u.getByLabelText("Seans Geçmişi")).toBeTruthy(); // görünen "Seanslar", sesli okuma tam ad
   });
 
   it("sidebar (geniş PC): kenar çubuğu METİNLİ, alt bar yok", () => {

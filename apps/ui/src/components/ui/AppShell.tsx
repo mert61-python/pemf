@@ -330,6 +330,8 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               <NavButton
                 key={item.key}
                 label={item.label}
+                // UX-108: rayda simge + KISA ad (alt menünün kısa adı); tam kenar çubuğunda tam ad. Sesli okuma her zaman tam ad.
+                text={rail ? KISA_ETIKET[item.key] ?? item.label : undefined}
                 icon={item.icon}
                 active={activeRoute === item.key}
                 compact={false}
@@ -721,15 +723,17 @@ function NavButton({ label, text, icon: Icon, active, compact, rail, danger, onP
       ]}
     >
       <Icon size={18} color={tint} />
-      {/* Ray kipinde yalnız ikon: 72 px şeritte etiket sığmaz (erişilebilir ad korunur). */}
-      {!rail && (
-        <Text
-          style={[compact ? styles.bottomLabel : styles.navLabel, active && styles.navLabelActive, danger && { color: colors.danger }]}
-          numberOfLines={1}
-        >
-          {text ?? label}
-        </Text>
-      )}
+      {/* UX-108 (yan telefon 824×384: "yazısız 7 simgelik sütun"): rayda da ad yazılır — kısa ad, ortalı, iki satıra iner (kesilmez). */}
+      <Text
+        style={[
+          compact ? styles.bottomLabel : rail ? styles.railLabel : styles.navLabel,
+          active && styles.navLabelActive,
+          danger && { color: colors.danger },
+        ]}
+        numberOfLines={rail ? 2 : 1}
+      >
+        {text ?? label}
+      </Text>
     </Pressable>
   );
 }
@@ -749,14 +753,19 @@ const styles = StyleSheet.create({
     // ⚠️ `width` BURADA DEĞİL: kabuk türüne göre inline verilir (theme/layout.ts tek kaynak).
     // Eski `rs(248)` PC'de 322 px'e çıkıp içeriği daraltıyordu (ekranA-3 / ekranC-1 kökeni).
   },
-  sidebarRail: { paddingHorizontal: spacing.sm, alignItems: "center", gap: spacing.md },
+  // UX-108: ray iç boşluğu daraldı (72 px şeritte ada 64 px kalır); öğe şeridin genişliğini doldurur, ad simgenin altında.
+  sidebarRail: { paddingHorizontal: spacing.xs, alignItems: "center", gap: spacing.md },
   railItem: {
     alignItems: "center",
+    alignSelf: "stretch",
     justifyContent: "center",
     borderRadius: radius.md,
     minWidth: touch.min,
     minHeight: touch.min,
+    paddingVertical: spacing.xs,
+    gap: 2,
   },
+  railLabel: { color: colors.textMuted, fontSize: typography.small, fontWeight: "700", textAlign: "center" },
   railItemDanger: {
     backgroundColor: colors.danger + "14",
     borderWidth: 1,
