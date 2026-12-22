@@ -1457,16 +1457,16 @@ class _EmCvSaglayici:
 
     def _sabit_numune_karari(self, meta: dict, engel: str) -> str:
         """OTB T-7 / T-8 (sahip 19-11: "kamera petriyi gördüğü sürece, kuyular bulunuyorsa devam"): SEANSTA (mühürlü ODAK ayarı) sabit
-        numunenin İLK doğrulanan ızgarası referanstır. Sonraki karede görülen kuyular referansla `oneri.SABIT_NUMUNE_ESIGI_MM` içinde
-        örtüşürse kare KABUL (ODAK planı REFERANSTAN — `meta["odak_adaylar"]`), değilse engel (`plakaKaydi`; plaka kalktıysa karenin
-        kendi engeli) → Y300 son plan + 30 sn + STOP AYNEN. Hazırlıkta (seans yok) ve sabit olmayan numunede bugünkü kare doğrulaması
-        AYNEN. → kalan engel kodu ("" = kabul)."""
+        numunenin İLK doğrulanan ızgarası referanstır (KUYUCUK'ta mühürlü kuyunun görüldüğü ilk ızgara — R4-B.5). Sonraki karede
+        görülen kuyular referansla `oneri.SABIT_NUMUNE_ESIGI_MM` içinde örtüşürse kare KABUL (ODAK planı REFERANSTAN —
+        `meta["odak_adaylar"]`), değilse engel (`plakaKaydi`; plaka kalktıysa karenin kendi engeli) → Y300 son plan + 30 sn + STOP AYNEN.
+        Hazırlıkta (seans yok) ve sabit olmayan numunede bugünkü kare doğrulaması AYNEN. → kalan engel kodu ("" = kabul)."""
         if not (getattr(self, "sabit_numune", False) and self.odak_ayari):
             return engel
         from ai_hub.odak import oneri as odak_oneri
 
         if self._sabit_izgara is None:
-            if not engel:
+            if not engel and self._muhurlu_kuyu_gorunuyor(meta):
                 self._sabit_izgara = [dict(k) for k in meta["odak_adaylar"]]
                 self._sabit_izgara_dogrulanmadi = meta.get("izgara_dogrulanmadi")  # TE-16
                 self._aralik_penceresi.clear()  # Y306: referans kurulurken ortanca penceresi boşalır
@@ -1481,6 +1481,16 @@ class _EmCvSaglayici:
             return ""
         # plaka görülüyor ama referansın yerinde değil → KAYDI; hiç / 3'ten az kuyu → karenin kendi nedeni (plaka yok / kalktı)
         return "plakaKaydi" if (not engel or k["gorulen"] >= odak_oneri.IZGARA_EN_AZ) else engel
+
+    def _muhurlu_kuyu_gorunuyor(self, meta: dict) -> bool:
+        """R4-B.5: KUYUCUK seansında sabit numune referansı YALNIZ mühürdeki kuyunun görüldüğü kareden kurulur — kuyusuz kareden kurulan
+        referans o kuyuyu seans boyunca "yok" sayıyordu (sonraki doğrulanmış karelerde de sürülmüyordu, Sürdür çözmüyordu; 15-12 #65).
+        Etiket ODAK ızgarasıyla aynı biçimde (`petri_izgarasi`: boşluksuz, büyük harf) karşılaştırılır. TÜM PETRİ / hedefsiz ayar AYNEN."""
+        ayar = self.odak_ayari or {}
+        hedef = _etiket_eki(self, ayar.get("hedef_etiket")).strip().upper()
+        if ayar.get("kip") != "KUYUCUK" or not hedef:
+            return True
+        return any(str(a.get("etiket") or "").strip().upper() == hedef for a in meta["odak_adaylar"])
 
     def _plaka_engeli(self, odak_adaylar) -> str:
         """ODD B-5: görülen kuyular ODAK plaka ızgarasına oturmuyorsa engel kodu (`plakaYok` / `plakaUyumsuz`), oturuyorsa "".

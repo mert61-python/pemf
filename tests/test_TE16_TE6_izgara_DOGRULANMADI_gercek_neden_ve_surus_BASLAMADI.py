@@ -171,12 +171,21 @@ def test_KARSIT_dogrulanmis_IZGARADA_kuyuYok_AYNEN_yeniden_secin_der(monkeypatch
 
 
 def test_KRITIK_sabit_numune_REFERANSI_dogrulanmamis_kareden_kurulduysa_makul_karede_de_neden_IZGARA(monkeypatch):
-    """15-12 #65'in olası kökü: sabit numune referansı makullik reddi olan (C3'süz) kareden kuruldu → sonraki örtüşen karede plan
-    referanstan → C3 hep "yok". Makul karede de neden "ızgara oturmadı" (referansın ölçümüyle); yeni seans referansı sıfırlar."""
+    """Sabit numune referansı makullik reddi olan (ızgarası doğrulanmamış) kareden kurulduysa sonraki örtüşen karede plan referanstan →
+    makul karede de neden "ızgara oturmadı" (referansın ölçümüyle); yeni seans referansı sıfırlar. R4-B.5: C3'süz kare referans OLMAZ
+    (15-12 #65'in kökü — `test_R4B5_…`); referans C3'ün göründüğü (burada doğrulanmamış) kareden kurulur."""
     from servers import ai_pro_hedef as hedef
 
-    s = _saglayici([(_c3siz(), [UYARI_MAKULLIK], _plaus(False, 7)), (_c3siz(), [], _plaus(True, 20))])
+    s = _saglayici(
+        [
+            (_c3siz(), [UYARI_MAKULLIK], _plaus(False, 7)),
+            (plaka_adaylari(), [UYARI_MAKULLIK], _plaus(False, 7)),
+            (_c3siz(), [], _plaus(True, 20)),
+        ]
+    )
     hedef.odak_ayarla(s, {"doz_mT": 1.4, "kip": "KUYUCUK"}, "Kuyu C3")
+    s.localize(KARE, 0)
+    assert s._sabit_izgara is None, "C3'süz kare referans olmamalı (R4-B.5)"
     s.localize(KARE, 0)
     assert s._sabit_izgara is not None and s._sabit_izgara_dogrulanmadi == {"eslesen": 7, "en_az": 2, "ecc": False}
     s.localize(KARE, 0)
