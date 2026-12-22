@@ -83,7 +83,7 @@
     "tamamlanamadi": "The kidney analysis could not be completed. Check the values and try again."
   },
   "ct": {
-    "aciklama": "Detection of stones, cysts and kidney tissue in a kidney CT image (YOLOv8s).",
+    "aciklama": "Detection of stones, cysts and kidney tissue in a kidney CT image.",
     "analiziBaslat": "Start CT Analysis",
     "baslik": "Kidney CT Analysis",
     "bulgu": "⚠ Finding: {{parcalar}}",
@@ -514,17 +514,17 @@
     "sayfaGirdi": "Input",
     "sayfaSonuc": "Result",
     "segmentasyon": {
-      "altBaslik": "Detects the cat's body outline with the YOLOv8-seg model.",
+      "altBaslik": "Outlines the cat's body.",
       "baslik": "Cat Segmentation"
     },
     "termal": {
-      "altBaslik": "Detects thermal anomalies with GhostNetV2.",
+      "altBaslik": "Evaluates temperature differences in the thermal image.",
       "baslik": "Thermal Image Analysis"
     },
     "tespitEdilenKedi": "Cats Detected: ",
     "yanlisFoto": "⚠️ A wrong or blurry photo gives wrong results. A warning is shown if the face cannot be detected clearly.",
     "yuzAgrisi": {
-      "altBaslik": "Analyzes key facial landmarks with the YOLO-pose model.",
+      "altBaslik": "Measures the pain-expression points on the face (ears, eyes, whiskers …).",
       "baslik": "Facial Pain Score (FGS)"
     }
   },
@@ -831,7 +831,7 @@
       "ad": "Tumor Phantom"
     },
     "hastalik": {
-      "aciklama": "Disease prediction with XGBoost",
+      "aciklama": "Assessment from signs, heart rate and temperature",
       "ad": "Disease"
     },
     "kediOrgan": {
@@ -863,7 +863,7 @@
       "ad": "Wound Closure (Scratch)"
     },
     "yuzAgrisi": {
-      "aciklama": "Facial pain score using YOLO-pose",
+      "aciklama": "Pain score from the facial expression",
       "ad": "Facial Pain (FGS)"
     }
   },
@@ -1544,7 +1544,7 @@
     "kayitBaslatilamadi": "Could not start recording (microphone?).",
     "kayitDurdurulamadi": "Could not stop recording.",
     "kayitYok": "No audio recorded",
-    "melEtiketi": "Generate mel heat map (Grad-CAM)",
+    "melEtiketi": "Generate sound heat map",
     "melGoster": " 🔍 Generate heat map (the frequency / time band the model listened to — the analysis takes a bit longer)",
     "melIsiHaritasi": "🔍 Mel heat map — the regions the model listened to (red = strong influence on the decision)",
     "mikrofonIzni": "Microphone permission is required.",
@@ -1633,7 +1633,7 @@
     "isiHaritasiHasta": "🔍 Heat map — the regions that led the model to the “Sick (At Risk)” decision (red = strong contribution to this decision)",
     "isiHaritasiSaglikli": "🔍 Heat map — the regions that led the model to the “Healthy” decision (red = strong contribution to this decision)",
     "isiHaritasiUret": " 🔍 Generate heat map (the regions the model looked at — the analysis takes a bit longer)",
-    "isiHaritasiUretEtiketi": "Generate heat map (Grad-CAM)",
+    "isiHaritasiUretEtiketi": "Generate heat map",
     "kararSurukleyenler": "🔍 Decision drivers: {{metin}}",
     "konturBaslik": "Where the model focused",
     "konturBaslikHasta": "Where the model focused — “at risk” decision",

@@ -2947,6 +2947,62 @@
       "ai.hastalik.sonuc.uyumlu"
      ],
      "gerekce": "UX-055 + SHP-14 k (istem 136B G5-AI): belirti kartı — teknik model adı çıktı, 'semptom' → 'belirti', 'bilmiyorsanız boş bırakın' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "YOLO-pose ile yüz ağrı skoru",
+     "sonra": [
+      "ai.modul.yuzAgrisi.aciklama"
+     ],
+     "gerekce": "SHP-14 k (istem 136B G5-AI): hekime teknik model adı (YOLO / XGBoost / GhostNet / Grad-CAM) sade açıklamaya döndü — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "XGBoost ile hastalık tahmini",
+     "sonra": [
+      "ai.modul.hastalik.aciklama"
+     ],
+     "gerekce": "SHP-14 k (istem 136B G5-AI): hekime teknik model adı (YOLO / XGBoost / GhostNet / Grad-CAM) sade açıklamaya döndü — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "YOLO-pose modeli ile yüzdeki kilit noktaları analiz eder.",
+     "sonra": [
+      "ai.gorsel.yuzAgrisi.altBaslik"
+     ],
+     "gerekce": "SHP-14 k (istem 136B G5-AI): hekime teknik model adı (YOLO / XGBoost / GhostNet / Grad-CAM) sade açıklamaya döndü — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "YOLOv8-seg modeli ile kedinin vücut sınırlarını tespit eder.",
+     "sonra": [
+      "ai.gorsel.segmentasyon.altBaslik"
+     ],
+     "gerekce": "SHP-14 k (istem 136B G5-AI): hekime teknik model adı (YOLO / XGBoost / GhostNet / Grad-CAM) sade açıklamaya döndü — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "GhostNetV2 ile termal anormallikleri tespit eder.",
+     "sonra": [
+      "ai.gorsel.termal.altBaslik"
+     ],
+     "gerekce": "SHP-14 k (istem 136B G5-AI): hekime teknik model adı (YOLO / XGBoost / GhostNet / Grad-CAM) sade açıklamaya döndü — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Isı haritası üret (Grad-CAM)",
+     "sonra": [
+      "ai.xai.isiHaritasiUretEtiketi"
+     ],
+     "gerekce": "SHP-14 k (istem 136B G5-AI): hekime teknik model adı (YOLO / XGBoost / GhostNet / Grad-CAM) sade açıklamaya döndü — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Mel ısı haritası üret (Grad-CAM)",
+     "sonra": [
+      "ai.ses.melEtiketi"
+     ],
+     "gerekce": "SHP-14 k (istem 136B G5-AI): hekime teknik model adı (YOLO / XGBoost / GhostNet / Grad-CAM) sade açıklamaya döndü — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Böbrek CT görüntüsünde taş, kist ve böbrek dokusu tespiti (YOLOv8s).",
+     "sonra": [
+      "ai.ct.aciklama"
+     ],
+     "gerekce": "SHP-14 k (istem 136B G5-AI): hekime teknik model adı (YOLO / XGBoost / GhostNet / Grad-CAM) sade açıklamaya döndü — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""

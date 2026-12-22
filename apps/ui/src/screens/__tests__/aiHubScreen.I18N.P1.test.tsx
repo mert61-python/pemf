@@ -111,7 +111,7 @@ describe("bölüm 1 — modül ızgarası ve karşılama", () => {
     ).toBeTruthy();
     expect(u.getByText("ℹ️ İlk analiz model hazırlığından dolayı biraz uzun sürebilir. Sonuçlar bir ön-değerlendirmedir, kesin tanı değildir.")).toBeTruthy();
     expect(u.getByText("Yüz Ağrısı (FGS)")).toBeTruthy();
-    expect(u.getByText("YOLO-pose ile yüz ağrı skoru")).toBeTruthy();
+    expect(u.getByText("Yüz ifadesinden ağrı puanı")).toBeTruthy();
     expect(u.getByText("Organ 3B lokalizasyon (10 organ)")).toBeTruthy();
     expect(u.getByLabelText("Yüz Ağrısı (FGS)").props.accessibilityHint).toBe("Açmak için dokunun");
   });
@@ -128,7 +128,7 @@ describe("bölüm 1 — modül ızgarası ve karşılama", () => {
     ).toBeTruthy();
     expect(u.getByText("ℹ️ The first analysis may take a little longer while the model warms up. Results are a preliminary assessment, not a definitive diagnosis.")).toBeTruthy();
     expect(u.getByText("Facial Pain (FGS)")).toBeTruthy();
-    expect(u.getByText("Facial pain score using YOLO-pose")).toBeTruthy();
+    expect(u.getByText("Pain score from the facial expression")).toBeTruthy();
     expect(u.getByText("3D organ localization (10 organs)")).toBeTruthy();
     const dugme = u.getByLabelText("Facial Pain (FGS)");
     expect(dugme.props.accessibilityHint).toBe("Tap to open");
@@ -374,7 +374,7 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Yüz Ağrısı (FGS)"));
     expect(u.getByText("Yüz Ağrısı Skoru (FGS)")).toBeTruthy();
-    expect(u.getByText("YOLO-pose modeli ile yüzdeki kilit noktaları analiz eder.")).toBeTruthy();
+    expect(u.getByText("Yüzdeki ağrı ifadesi noktalarını (kulak, göz, bıyık …) ölçer.")).toBeTruthy();
     expect(u.getByText("📸 Doğru FGS analizi için fotoğraf ipuçları")).toBeTruthy();
     expect(u.getByText("• Kedinin yüzünü tam karşıdan, net ve yakın çekin")).toBeTruthy();
     expect(u.getByText("⚠️ Yanlış/bulanık fotoğraf hatalı sonuç verir. Yüz net tespit edilemezse uyarı gösterilir.")).toBeTruthy();
@@ -392,7 +392,7 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Facial Pain (FGS)"));
     expect(u.getByText("Facial Pain Score (FGS)")).toBeTruthy();
-    expect(u.getByText("Analyzes key facial landmarks with the YOLO-pose model.")).toBeTruthy();
+    expect(u.getByText("Measures the pain-expression points on the face (ears, eyes, whiskers …).")).toBeTruthy();
     expect(u.getByText("📸 Photo tips for an accurate FGS analysis")).toBeTruthy();
     expect(u.getByText("• Photograph the cat's face straight on, close up and in focus")).toBeTruthy();
     expect(u.getByText("No image selected")).toBeTruthy();
@@ -982,7 +982,7 @@ describe("bölüm 8 — Kedi Sesi modülü (veteriner)", () => {
     expect(u.getByText("• Tek miyav/ses net olsun (arka plan gürültüsü az)")).toBeTruthy();
     expect(u.getByText("Ses seçilmedi")).toBeTruthy();
     expect(u.getByText("☐ 🔍 Isı haritası üret (modelin dinlediği frekans/zaman bandı — analiz biraz uzar)")).toBeTruthy();
-    expect(u.getByLabelText("Mel ısı haritası üret (Grad-CAM)")).toBeTruthy();
+    expect(u.getByLabelText("Ses ısı haritası üret")).toBeTruthy();
     expect(u.getByText("Ses Analizini Başlat")).toBeTruthy();
   });
 
@@ -996,7 +996,7 @@ describe("bölüm 8 — Kedi Sesi modülü (veteriner)", () => {
     expect(u.getByText("• Close to the cat, in a quiet place, record for ~5 seconds")).toBeTruthy();
     expect(u.getByText("No audio selected")).toBeTruthy();
     expect(u.getByText("☐ 🔍 Generate heat map (the frequency / time band the model listened to — the analysis takes a bit longer)")).toBeTruthy();
-    expect(u.getByLabelText("Generate mel heat map (Grad-CAM)")).toBeTruthy();
+    expect(u.getByLabelText("Generate sound heat map")).toBeTruthy();
     expect(u.getByText("Start Sound Analysis")).toBeTruthy();
   });
 
@@ -1085,7 +1085,7 @@ describe("bölüm 9 — Böbrek CT ve Böbrek Patoloji modülleri (araştırma)"
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Böbrek CT"));
     expect(u.getAllByText("Böbrek CT Analizi").length).toBeGreaterThan(0);
-    expect(u.getByText("Böbrek CT görüntüsünde taş, kist ve böbrek dokusu tespiti (YOLOv8s).")).toBeTruthy();
+    expect(u.getByText("Böbrek CT görüntüsünde taş, kist ve böbrek dokusu tespiti.")).toBeTruthy();
     expect(u.getByText("🩻 CT görüntü ipuçları")).toBeTruthy();
     expect(u.getByText("• Kırmızı=taş, yeşil=böbrek, turuncu=kist olarak işaretlenir")).toBeTruthy();
     expect(u.getByText("☐ 🔍 Isı haritası üret (tespit hedefli HiRes-CAM — modeli tespitlere götüren bölgeler)")).toBeTruthy();
@@ -1098,7 +1098,7 @@ describe("bölüm 9 — Böbrek CT ve Böbrek Patoloji modülleri (araştırma)"
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getByLabelText("Kidney CT"));
     expect(u.getAllByText("Kidney CT Analysis").length).toBeGreaterThan(0);
-    expect(u.getByText("Detection of stones, cysts and kidney tissue in a kidney CT image (YOLOv8s).")).toBeTruthy();
+    expect(u.getByText("Detection of stones, cysts and kidney tissue in a kidney CT image.")).toBeTruthy();
     expect(u.getByText("🩻 CT image tips")).toBeTruthy();
     expect(u.getByText("• Red = stone, green = kidney, orange = cyst")).toBeTruthy();
     expect(u.getByText("☐ 🔍 Generate heat map (detection-targeted HiRes-CAM — the regions that led the model to the detections)")).toBeTruthy();

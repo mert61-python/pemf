@@ -83,7 +83,7 @@
     "tamamlanamadi": "Böbrek analizi tamamlanamadı. Değerleri kontrol edip tekrar deneyin."
   },
   "ct": {
-    "aciklama": "Böbrek CT görüntüsünde taş, kist ve böbrek dokusu tespiti (YOLOv8s).",
+    "aciklama": "Böbrek CT görüntüsünde taş, kist ve böbrek dokusu tespiti.",
     "analiziBaslat": "CT Analizini Başlat",
     "baslik": "Böbrek CT Analizi",
     "bulgu": "⚠ {{parcalar}} bulgusu",
@@ -514,17 +514,17 @@
     "sayfaGirdi": "Girdi",
     "sayfaSonuc": "Sonuç",
     "segmentasyon": {
-      "altBaslik": "YOLOv8-seg modeli ile kedinin vücut sınırlarını tespit eder.",
+      "altBaslik": "Kedinin vücut sınırlarını çıkarır.",
       "baslik": "Kedi Segmentasyonu"
     },
     "termal": {
-      "altBaslik": "GhostNetV2 ile termal anormallikleri tespit eder.",
+      "altBaslik": "Termal görüntüde sıcaklık farklarını değerlendirir.",
       "baslik": "Termal Görüntü Analizi"
     },
     "tespitEdilenKedi": "Tespit Edilen Kedi: ",
     "yanlisFoto": "⚠️ Yanlış/bulanık fotoğraf hatalı sonuç verir. Yüz net tespit edilemezse uyarı gösterilir.",
     "yuzAgrisi": {
-      "altBaslik": "YOLO-pose modeli ile yüzdeki kilit noktaları analiz eder.",
+      "altBaslik": "Yüzdeki ağrı ifadesi noktalarını (kulak, göz, bıyık …) ölçer.",
       "baslik": "Yüz Ağrısı Skoru (FGS)"
     }
   },
@@ -831,7 +831,7 @@
       "ad": "Fantom Tümör"
     },
     "hastalik": {
-      "aciklama": "XGBoost ile hastalık tahmini",
+      "aciklama": "Belirti, nabız ve ateşten değerlendirme",
       "ad": "Hastalık"
     },
     "kediOrgan": {
@@ -863,7 +863,7 @@
       "ad": "Yara Kapanma (Scratch)"
     },
     "yuzAgrisi": {
-      "aciklama": "YOLO-pose ile yüz ağrı skoru",
+      "aciklama": "Yüz ifadesinden ağrı puanı",
       "ad": "Yüz Ağrısı (FGS)"
     }
   },
@@ -1544,7 +1544,7 @@
     "kayitBaslatilamadi": "Kayıt başlatılamadı (mikrofon?).",
     "kayitDurdurulamadi": "Kayıt durdurulamadı.",
     "kayitYok": "Ses kaydedilmedi",
-    "melEtiketi": "Mel ısı haritası üret (Grad-CAM)",
+    "melEtiketi": "Ses ısı haritası üret",
     "melGoster": " 🔍 Isı haritası üret (modelin dinlediği frekans/zaman bandı — analiz biraz uzar)",
     "melIsiHaritasi": "🔍 Mel ısı haritası — modelin dinlediği bölgeler (kırmızı = karara güçlü etki)",
     "mikrofonIzni": "Mikrofon izni gerekli.",
@@ -1633,7 +1633,7 @@
     "isiHaritasiHasta": "🔍 Isı haritası — modeli “Hasta (Riskli)” kararına götüren bölgeler (kırmızı = bu karara güçlü katkı)",
     "isiHaritasiSaglikli": "🔍 Isı haritası — modeli “Sağlıklı” kararına götüren bölgeler (kırmızı = bu karara güçlü katkı)",
     "isiHaritasiUret": " 🔍 Isı haritası üret (modelin baktığı bölgeler — analiz biraz uzar)",
-    "isiHaritasiUretEtiketi": "Isı haritası üret (Grad-CAM)",
+    "isiHaritasiUretEtiketi": "Isı haritası üret",
     "kararSurukleyenler": "🔍 Kararı sürükleyenler: {{metin}}",
     "konturBaslik": "Modelin dikkat ettiği bölge",
     "konturBaslikHasta": "Modelin dikkat ettiği bölge — “riskli” kararı",
