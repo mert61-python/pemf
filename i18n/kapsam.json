@@ -11580,6 +11580,34 @@
      "turler": [
       "html-metin"
      ]
+    },
+    {
+     "metin": "Bu penceredeki ‘Onar’a basın — paketleri yeniden doğrular ve eksikleri tamamlar.",
+     "gerekce": "UX-062 (Y562) öncesi kılavuz sorun giderme metni — TR taban karşılığı; Onar artık 'Ayarlar' altında → ui.kilavuz.trouble.k01.b",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "‘Uygulamayı kaldır’a basın (hasta verileriniz KORUNUR), sonra tekrar kurun.",
+     "gerekce": "UX-062 (Y562) öncesi kılavuz sorun giderme metni — TR taban karşılığı; Kaldır artık 'Ayarlar' altında → ui.kilavuz.trouble.k03.b",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Click ‘Repair’ in this window — it re-verifies the packages and fills in what's missing.",
+     "gerekce": "UX-062 (Y562) öncesi kılavuz metninin EN sözlük değeri — TR taban karşılığı; ekranda artık ui.kilavuz.trouble.k01.b ('Settings' › 'Repair installation')",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Click ‘Uninstall’ (your patient data is KEPT), then install again.",
+     "gerekce": "UX-062 (Y562) öncesi kılavuz metninin EN sözlük değeri — TR taban karşılığı; ekranda artık ui.kilavuz.trouble.k03.b ('Settings' › 'Uninstall')",
+     "turler": [
+      "dizi"
+     ]
     }
    ],
    "birlesikIstisna": [],

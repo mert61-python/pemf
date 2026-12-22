@@ -135,7 +135,7 @@ window.PEMF_I18N_KATALOG = {
    "stepsTitle": "Installation — 3 steps",
    "trouble": {
     "k01": {
-     "b": "Click ‘Repair’ in this window — it re-verifies the packages and fills in what's missing.",
+     "b": "Click ‘Settings’ › ‘Repair installation’ in this window — it re-verifies the packages and fills in what's missing.",
      "t": "The app won't open or a model is missing"
     },
     "k02": {
@@ -143,7 +143,7 @@ window.PEMF_I18N_KATALOG = {
      "t": "Download interrupted (internet dropped / computer closed)"
     },
     "k03": {
-     "b": "Click ‘Uninstall’ (your patient data is KEPT), then install again.",
+     "b": "Click ‘Settings’ › ‘Uninstall’ (your patient data is KEPT), then install again.",
      "t": "I want to reinstall from scratch"
     },
     "k04": {
@@ -415,7 +415,7 @@ window.PEMF_I18N_KATALOG = {
    "stepsTitle": "Kurulum — 3 adım",
    "trouble": {
     "k01": {
-     "b": "Bu penceredeki ‘Onar’a basın — paketleri yeniden doğrular ve eksikleri tamamlar.",
+     "b": "Bu penceredeki ‘Ayarlar’ › ‘Kurulumu onar’a basın — paketleri yeniden doğrular ve eksikleri tamamlar.",
      "t": "Uygulama açılmıyor veya bir model eksik"
     },
     "k02": {
@@ -423,7 +423,7 @@ window.PEMF_I18N_KATALOG = {
      "t": "İndirme yarıda kaldı (internet kesildi / bilgisayar kapandı)"
     },
     "k03": {
-     "b": "‘Uygulamayı kaldır’a basın (hasta verileriniz KORUNUR), sonra tekrar kurun.",
+     "b": "‘Ayarlar’ › ‘Uygulamayı kaldır’a basın (hasta verileriniz KORUNUR), sonra tekrar kurun.",
      "t": "Baştan kurmak istiyorum"
     },
     "k04": {

@@ -157,3 +157,13 @@ def test_UX062_AYARLAR_dugmesi_paneli_acar_kapatir(tmp_path):
     assert out["kaydir"] == [["bakim", "nearest"]], (
         f"açılan panel görünür alana getirilmedi (dar pencerede alttan taşar): {out}"
     )
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_UX062_KILAVUZ_onar_ve_kaldir_YOLUNU_Ayarlar_uzerinden_anlatir(dil):
+    """BAYATLAMA (ürün içi belge): sorun giderme "bu penceredeki ‘Onar’a basın" diyordu; düğmeler artık "Ayarlar" altında ve gerçek
+    etiketleri `ui.repair` / `ui.uninstall` — kılavuz yolu katalogdaki GERÇEK adlarla söyler (düğme adı değişirse burada kırmızı)."""
+    x = _ui(dil)
+    tr = x["kilavuz"]["trouble"]
+    assert f"‘{x['bakim']}’" in tr["k01"]["b"] and f"‘{x['repair']}’" in tr["k01"]["b"], tr["k01"]
+    assert f"‘{x['bakim']}’" in tr["k03"]["b"] and f"‘{x['uninstall']}’" in tr["k03"]["b"], tr["k03"]
