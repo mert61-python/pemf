@@ -470,7 +470,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `@xmldom/xmldom` | 0.8.13 | MIT | arayüz |
 | `@xmldom/xmldom` | 0.9.10 | MIT | arayüz |
 | `abort-controller` | 3.0.0 | MIT | arayüz |
-| `accepts` | 1.3.8 | MIT | arayüz, DEMA |
+| `accepts` | 1.3.8 | MIT | arayüz |
 | `accepts` | 2.0.0 | MIT | arayüz |
 | `acorn` | 8.16.0 | MIT | arayüz |
 | `agent-base` | 7.1.4 | MIT | arayüz, site |
@@ -485,7 +485,6 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `argparse` | 2.0.1 | Python-2.0 | arayüz |
 | `aria-hidden` | 1.2.6 | MIT | arayüz |
 | `aria-query` | 5.3.2 | Apache-2.0 | arayüz |
-| `array-flatten` | 1.1.1 | MIT | DEMA |
 | `asap` | 2.0.6 | MIT | arayüz |
 | `asn1` | 0.2.6 | MIT | site |
 | `assert-plus` | 1.0.0 | MIT | site |
@@ -509,7 +508,6 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `bcrypt-pbkdf` | 1.0.2 | BSD-3-Clause | site |
 | `big-integer` | 1.6.52 | Unlicense | arayüz |
 | `bluebird` | 2.11.0 | MIT | site |
-| `body-parser` | 1.20.4 | MIT | DEMA |
 | `boolbase` | 1.0.0 | ISC | arayüz |
 | `bplist-creator` | 0.1.0 | MIT | arayüz |
 | `bplist-parser` | 0.3.1 | MIT | arayüz |
@@ -519,9 +517,9 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `browserslist` | 4.28.2 | MIT | arayüz, DEMA |
 | `bser` | 2.1.1 | Apache-2.0 | arayüz |
 | `buffer-from` | 1.1.2 | MIT | arayüz |
-| `bytes` | 3.1.2 | MIT | arayüz, DEMA |
-| `call-bind-apply-helpers` | 1.0.2 | MIT | site, DEMA |
-| `call-bound` | 1.0.4 | MIT | site, DEMA |
+| `bytes` | 3.1.2 | MIT | arayüz |
+| `call-bind-apply-helpers` | 1.0.2 | MIT | site |
+| `call-bound` | 1.0.4 | MIT | site |
 | `camelcase` | 6.3.0 | MIT | arayüz |
 | `caniuse-lite` | 1.0.30001787 | CC-BY-4.0 | DEMA |
 | `caniuse-lite` | 1.0.30001793 | CC-BY-4.0 | arayüz |
@@ -550,12 +548,8 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `compressible` | 2.0.18 | MIT | arayüz |
 | `compression` | 1.8.1 | MIT | arayüz |
 | `connect` | 3.7.0 | MIT | arayüz |
-| `content-disposition` | 0.5.4 | MIT | DEMA |
-| `content-type` | 1.0.5 | MIT | DEMA |
 | `convert-source-map` | 2.0.0 | MIT | arayüz, DEMA |
-| `cookie` | 0.7.2 | MIT | DEMA |
 | `cookie` | 1.1.1 | MIT | site |
-| `cookie-signature` | 1.0.7 | MIT | DEMA |
 | `core-js-compat` | 3.49.0 | MIT | arayüz |
 | `core-util-is` | 1.0.2 | MIT | site |
 | `cross-fetch` | 3.2.0 | MIT | arayüz |
@@ -566,15 +560,15 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `css-what` | 6.2.2 | BSD-2-Clause | arayüz |
 | `css.escape` | 1.5.1 | MIT | arayüz |
 | `dashdash` | 1.14.1 | MIT | site |
-| `debug` | 2.6.9 | MIT | arayüz, DEMA |
+| `debug` | 2.6.9 | MIT | arayüz |
 | `debug` | 3.2.7 | MIT | arayüz |
 | `debug` | 4.4.3 | MIT | arayüz, site, DEMA |
 | `decode-uri-component` | 0.2.2 | MIT | arayüz |
 | `deepmerge` | 4.3.1 | MIT | arayüz |
 | `defaults` | 1.0.4 | MIT | arayüz |
 | `delayed-stream` | 1.0.0 | MIT | site |
-| `depd` | 2.0.0 | MIT | arayüz, DEMA |
-| `destroy` | 1.2.0 | MIT | arayüz, DEMA |
+| `depd` | 2.0.0 | MIT | arayüz |
+| `destroy` | 1.2.0 | MIT | arayüz |
 | `detect-libc` | 2.1.2 | Apache-2.0 | arayüz, DEMA |
 | `detect-node-es` | 1.1.0 | MIT | arayüz |
 | `dnssd-advertise` | 1.1.6 | MIT | arayüz |
@@ -583,28 +577,26 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `domelementtype` | 2.3.0 | BSD-2-Clause | arayüz |
 | `domhandler` | 5.0.3 | BSD-2-Clause | arayüz |
 | `domutils` | 3.2.2 | BSD-2-Clause | arayüz |
-| `dotenv` | 17.4.1 | BSD-2-Clause | DEMA |
-| `dunder-proto` | 1.0.1 | MIT | site, DEMA |
+| `dunder-proto` | 1.0.1 | MIT | site |
 | `ecc-jsbn` | 0.1.2 | MIT | site |
-| `ee-first` | 1.1.1 | MIT | arayüz, DEMA |
+| `ee-first` | 1.1.1 | MIT | arayüz |
 | `electron-to-chromium` | 1.5.334 | ISC | DEMA |
 | `electron-to-chromium` | 1.5.364 | ISC | arayüz |
 | `emoji-regex` | 8.0.0 | MIT | arayüz |
 | `encodeurl` | 1.0.2 | MIT | arayüz |
-| `encodeurl` | 2.0.0 | MIT | arayüz, DEMA |
+| `encodeurl` | 2.0.0 | MIT | arayüz |
 | `enhanced-resolve` | 5.20.1 | MIT | DEMA |
 | `entities` | 4.5.0 | BSD-2-Clause | arayüz |
 | `error-stack-parser` | 2.1.4 | MIT | arayüz |
-| `es-define-property` | 1.0.1 | MIT | site, DEMA |
-| `es-errors` | 1.3.0 | MIT | arayüz, site, DEMA |
-| `es-object-atoms` | 1.1.1 | MIT | DEMA |
+| `es-define-property` | 1.0.1 | MIT | site |
+| `es-errors` | 1.3.0 | MIT | arayüz, site |
 | `es-object-atoms` | 1.1.2 | MIT | site |
 | `esbuild` | 0.25.12 | MIT | DEMA |
 | `escalade` | 3.2.0 | MIT | arayüz, DEMA |
-| `escape-html` | 1.0.3 | MIT | arayüz, DEMA |
+| `escape-html` | 1.0.3 | MIT | arayüz |
 | `escape-string-regexp` | 1.0.5 | MIT | arayüz |
 | `escape-string-regexp` | 4.0.0 | MIT | arayüz |
-| `etag` | 1.8.1 | MIT | arayüz, DEMA |
+| `etag` | 1.8.1 | MIT | arayüz |
 | `event-target-shim` | 5.0.1 | MIT | arayüz |
 | `events` | 3.3.0 | MIT | arayüz |
 | `expo` | 56.0.11 | MIT | arayüz |
@@ -638,7 +630,6 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `expo-symbols` | 56.0.6 | MIT | arayüz |
 | `expo-system-ui` | 56.0.5 | MIT | arayüz |
 | `exponential-backoff` | 3.1.3 | Apache-2.0 | arayüz |
-| `express` | 4.22.1 | MIT | DEMA |
 | `extend` | 3.0.2 | MIT | site |
 | `extsprintf` | 1.3.0 | MIT | site |
 | `fast-deep-equal` | 3.1.3 | MIT | arayüz |
@@ -651,29 +642,26 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `fill-range` | 7.1.1 | MIT | arayüz |
 | `filter-obj` | 1.1.0 | MIT | arayüz |
 | `finalhandler` | 1.1.2 | MIT | arayüz |
-| `finalhandler` | 1.3.2 | MIT | DEMA |
 | `flow-enums-runtime` | 0.0.6 | MIT | arayüz |
 | `fontfaceobserver` | 2.3.0 | BSD-2-Clause | arayüz |
 | `forever-agent` | 0.6.1 | Apache-2.0 | site |
-| `forwarded` | 0.2.0 | MIT | DEMA |
 | `framer-motion` | 12.38.0 | MIT | DEMA |
-| `fresh` | 0.5.2 | MIT | arayüz, DEMA |
+| `fresh` | 0.5.2 | MIT | arayüz |
 | `fsevents` | 2.3.3 | MIT | DEMA |
-| `function-bind` | 1.1.2 | MIT | arayüz, site, DEMA |
+| `function-bind` | 1.1.2 | MIT | arayüz, site |
 | `gensync` | 1.0.0-beta.2 | MIT | arayüz, DEMA |
 | `get-caller-file` | 2.0.5 | ISC | arayüz |
-| `get-intrinsic` | 1.3.0 | MIT | site, DEMA |
+| `get-intrinsic` | 1.3.0 | MIT | site |
 | `get-nonce` | 1.0.1 | MIT | arayüz |
-| `get-proto` | 1.0.1 | MIT | site, DEMA |
+| `get-proto` | 1.0.1 | MIT | site |
 | `getenv` | 2.0.0 | MIT | arayüz |
 | `getpass` | 0.1.7 | MIT | site |
 | `glob` | 14.0.6 | BlueOak-1.0.0 | arayüz |
-| `gopd` | 1.2.0 | MIT | site, DEMA |
+| `gopd` | 1.2.0 | MIT | site |
 | `graceful-fs` | 4.2.11 | ISC | arayüz, DEMA |
 | `has-flag` | 3.0.0 | MIT | arayüz |
 | `has-flag` | 4.0.0 | MIT | arayüz |
-| `has-symbols` | 1.1.0 | MIT | site, DEMA |
-| `hasown` | 2.0.2 | MIT | DEMA |
+| `has-symbols` | 1.1.0 | MIT | site |
 | `hasown` | 2.0.4 | MIT | arayüz, site |
 | `hermes-compiler` | 250829098.0.10 | MIT | arayüz |
 | `hermes-estree` | 0.33.3 | MIT | arayüz |
@@ -682,21 +670,19 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `hermes-parser` | 0.35.0 | MIT | arayüz |
 | `hosted-git-info` | 7.0.2 | ISC | arayüz |
 | `html-parse-stringify` | 4.0.1 | MIT | arayüz, site |
-| `http-errors` | 2.0.1 | MIT | arayüz, DEMA |
+| `http-errors` | 2.0.1 | MIT | arayüz |
 | `http-signature` | 1.4.0 | MIT | site |
 | `https-proxy-agent` | 7.0.6 | MIT | arayüz |
 | `hyphenate-style-name` | 1.1.0 | BSD-3-Clause | arayüz |
 | `i18next` | 26.4.2 | MIT | arayüz, site |
 | `iceberg-js` | 0.8.1 | MIT | arayüz, site |
-| `iconv-lite` | 0.4.24 | MIT | DEMA |
 | `ignore` | 5.3.2 | MIT | arayüz |
 | `image-size` | 1.2.1 | MIT | arayüz |
 | `indent-string` | 4.0.0 | MIT | arayüz |
-| `inherits` | 2.0.4 | ISC | arayüz, DEMA |
+| `inherits` | 2.0.4 | ISC | arayüz |
 | `inline-style-prefixer` | 7.0.1 | MIT | arayüz |
 | `invariant` | 2.2.4 | MIT | arayüz |
 | `ip-address` | 10.2.0 | MIT | site |
-| `ipaddr.js` | 1.9.1 | MIT | DEMA |
 | `is-arrayish` | 0.3.4 | MIT | arayüz |
 | `is-core-module` | 2.16.2 | MIT | arayüz |
 | `is-docker` | 2.2.1 | MIT | arayüz |
@@ -751,15 +737,12 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `magic-string` | 0.30.21 | MIT | DEMA |
 | `makeerror` | 1.0.12 | BSD-3-Clause | arayüz |
 | `marky` | 1.3.0 | Apache-2.0 | arayüz |
-| `math-intrinsics` | 1.1.0 | MIT | site, DEMA |
+| `math-intrinsics` | 1.1.0 | MIT | site |
 | `mdn-data` | 2.0.14 | CC0-1.0 | arayüz |
-| `media-typer` | 0.3.0 | MIT | DEMA |
 | `memoize-one` | 5.2.1 | MIT | arayüz |
 | `memoize-one` | 6.0.0 | MIT | arayüz |
-| `merge-descriptors` | 1.0.3 | MIT | DEMA |
 | `merge-options` | 3.0.4 | MIT | arayüz |
 | `merge-stream` | 2.0.0 | MIT | arayüz |
-| `methods` | 1.1.2 | MIT | DEMA |
 | `metro` | 0.84.4 | MIT | arayüz |
 | `metro-babel-transformer` | 0.84.4 | MIT | arayüz |
 | `metro-cache` | 0.84.4 | MIT | arayüz |
@@ -775,10 +758,10 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `metro-transform-plugins` | 0.84.4 | MIT | arayüz |
 | `metro-transform-worker` | 0.84.4 | MIT | arayüz |
 | `micromatch` | 4.0.8 | MIT | arayüz |
-| `mime` | 1.6.0 | MIT | arayüz, DEMA |
-| `mime-db` | 1.52.0 | MIT | arayüz, site, DEMA |
+| `mime` | 1.6.0 | MIT | arayüz |
+| `mime-db` | 1.52.0 | MIT | arayüz, site |
 | `mime-db` | 1.54.0 | MIT | arayüz |
-| `mime-types` | 2.1.35 | MIT | arayüz, site, DEMA |
+| `mime-types` | 2.1.35 | MIT | arayüz, site |
 | `mime-types` | 3.0.2 | MIT | arayüz |
 | `mimic-fn` | 1.2.0 | MIT | arayüz |
 | `min-indent` | 1.0.1 | MIT | arayüz |
@@ -788,12 +771,12 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `motion` | 12.38.0 | MIT | DEMA |
 | `motion-dom` | 12.38.0 | MIT | DEMA |
 | `motion-utils` | 12.36.0 | MIT | DEMA |
-| `ms` | 2.0.0 | MIT | arayüz, DEMA |
+| `ms` | 2.0.0 | MIT | arayüz |
 | `ms` | 2.1.3 | MIT | arayüz, site, DEMA |
 | `multitars` | 1.0.0 | MIT | arayüz |
 | `nanoid` | 3.3.11 | MIT | DEMA |
 | `nanoid` | 3.3.12 | MIT | arayüz |
-| `negotiator` | 0.6.3 | MIT | arayüz, DEMA |
+| `negotiator` | 0.6.3 | MIT | arayüz |
 | `negotiator` | 0.6.4 | MIT | arayüz |
 | `negotiator` | 1.0.0 | MIT | arayüz |
 | `node-fetch` | 2.7.0 | MIT | arayüz |
@@ -807,19 +790,18 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `oauth-sign` | 0.9.0 | Apache-2.0 | site |
 | `ob1` | 0.84.4 | MIT | arayüz |
 | `object-assign` | 4.1.1 | MIT | arayüz |
-| `object-inspect` | 1.13.4 | MIT | site, DEMA |
+| `object-inspect` | 1.13.4 | MIT | site |
 | `on-finished` | 2.3.0 | MIT | arayüz |
-| `on-finished` | 2.4.1 | MIT | arayüz, DEMA |
+| `on-finished` | 2.4.1 | MIT | arayüz |
 | `on-headers` | 1.1.0 | MIT | arayüz |
 | `onetime` | 2.0.1 | MIT | arayüz |
 | `open` | 7.4.2 | MIT | arayüz |
 | `ora` | 3.4.0 | MIT | arayüz |
 | `parse-png` | 2.1.0 | MIT | arayüz |
-| `parseurl` | 1.3.3 | MIT | arayüz, DEMA |
+| `parseurl` | 1.3.3 | MIT | arayüz |
 | `path-key` | 3.1.1 | MIT | arayüz |
 | `path-parse` | 1.0.7 | MIT | arayüz |
 | `path-scurry` | 3.0.3 | BlueOak-1.0.0 | arayüz |
-| `path-to-regexp` | 0.1.13 | MIT | DEMA |
 | `paths-js` | 0.4.11 | Apache-2.0 | arayüz |
 | `picocolors` | 1.1.1 | ISC | arayüz, DEMA |
 | `picomatch` | 2.3.2 | MIT | arayüz |
@@ -837,15 +819,13 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `promise` | 7.3.1 | MIT | arayüz |
 | `promise` | 8.3.0 | MIT | arayüz |
 | `prompts` | 2.4.2 | MIT | arayüz |
-| `proxy-addr` | 2.0.7 | MIT | DEMA |
 | `psl` | 1.15.0 | MIT | site |
 | `punycode` | 2.3.1 | MIT | site |
-| `qs` | 6.14.2 | BSD-3-Clause | site, DEMA |
+| `qs` | 6.14.2 | BSD-3-Clause | site |
 | `query-string` | 7.1.3 | MIT | arayüz |
 | `querystringify` | 2.2.0 | MIT | site |
 | `queue` | 6.0.2 | MIT | arayüz |
-| `range-parser` | 1.2.1 | MIT | arayüz, DEMA |
-| `raw-body` | 2.5.3 | MIT | DEMA |
+| `range-parser` | 1.2.1 | MIT | arayüz |
 | `react` | 19.2.3 | MIT | arayüz |
 | `react` | 19.2.5 | MIT | DEMA |
 | `react` | 19.2.7 | MIT | site |
@@ -888,29 +868,28 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `resolve-workspace-root` | 2.0.1 | MIT | arayüz |
 | `restore-cursor` | 2.0.0 | MIT | arayüz |
 | `rollup` | 4.60.1 | MIT | DEMA |
-| `safe-buffer` | 5.2.1 | MIT | arayüz, site, DEMA |
-| `safer-buffer` | 2.1.2 | MIT | site, DEMA |
+| `safe-buffer` | 5.2.1 | MIT | arayüz, site |
+| `safer-buffer` | 2.1.2 | MIT | site |
 | `sax` | 1.6.0 | BlueOak-1.0.0 | arayüz |
 | `scheduler` | 0.27.0 | MIT | arayüz, site, DEMA |
 | `semver` | 6.3.2 | ISC | arayüz, DEMA |
 | `semver` | 7.8.6 | ISC | arayüz |
-| `send` | 0.19.2 | MIT | arayüz, DEMA |
+| `send` | 0.19.2 | MIT | arayüz |
 | `serialize-error` | 2.1.0 | MIT | arayüz |
-| `serve-static` | 1.16.3 | MIT | arayüz, DEMA |
+| `serve-static` | 1.16.3 | MIT | arayüz |
 | `server-only` | 0.0.1 | MIT | arayüz |
 | `set-cookie-parser` | 2.7.3 | MIT | site |
 | `setimmediate` | 1.0.5 | MIT | arayüz |
-| `setprototypeof` | 1.2.0 | ISC | arayüz, DEMA |
+| `setprototypeof` | 1.2.0 | ISC | arayüz |
 | `sf-symbols-typescript` | 2.2.0 | MIT | arayüz |
 | `shallowequal` | 1.1.0 | MIT | arayüz |
 | `shebang-command` | 2.0.0 | MIT | arayüz |
 | `shebang-regex` | 3.0.0 | MIT | arayüz |
 | `shell-quote` | 1.8.4 | MIT | arayüz |
-| `side-channel` | 1.1.0 | MIT | DEMA |
 | `side-channel` | 1.1.1 | MIT | site |
-| `side-channel-list` | 1.0.1 | MIT | site, DEMA |
-| `side-channel-map` | 1.0.1 | MIT | site, DEMA |
-| `side-channel-weakmap` | 1.0.2 | MIT | site, DEMA |
+| `side-channel-list` | 1.0.1 | MIT | site |
+| `side-channel-map` | 1.0.1 | MIT | site |
+| `side-channel-weakmap` | 1.0.2 | MIT | site |
 | `signal-exit` | 3.0.7 | ISC | arayüz |
 | `simple-plist` | 1.3.1 | MIT | arayüz |
 | `simple-swizzle` | 0.2.4 | MIT | arayüz |
@@ -929,7 +908,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `stacktrace-parser` | 0.1.11 | MIT | arayüz |
 | `standard-navigation` | 0.0.5 | MIT | arayüz |
 | `statuses` | 1.5.0 | MIT | arayüz |
-| `statuses` | 2.0.2 | MIT | arayüz, DEMA |
+| `statuses` | 2.0.2 | MIT | arayüz |
 | `stream-buffers` | 2.2.0 | Unlicense | arayüz |
 | `stream-length` | 1.0.2 | WTFPL | site |
 | `strict-uri-encode` | 2.0.0 | MIT | arayüz |
@@ -954,7 +933,7 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `tinyglobby` | 0.2.17 | MIT | arayüz |
 | `tmpl` | 1.0.5 | BSD-3-Clause | arayüz |
 | `to-regex-range` | 5.0.1 | MIT | arayüz |
-| `toidentifier` | 1.0.1 | MIT | arayüz, DEMA |
+| `toidentifier` | 1.0.1 | MIT | arayüz |
 | `toqr` | 0.1.1 | MIT | arayüz |
 | `tr46` | 0.0.3 | MIT | arayüz |
 | `tslib` | 2.8.1 | 0BSD | arayüz, site, DEMA |
@@ -962,7 +941,6 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `type-fest` | 0.21.3 | (MIT OR CC0-1.0) | arayüz |
 | `type-fest` | 0.7.1 | (MIT OR CC0-1.0) | arayüz |
 | `type-fest` | 5.7.0 | (MIT OR CC0-1.0) | arayüz |
-| `type-is` | 1.6.18 | MIT | DEMA |
 | `ua-parser-js` | 1.0.41 | MIT | arayüz |
 | `undici-types` | 8.3.0 | MIT | arayüz |
 | `unicode-canonical-property-names-ecmascript` | 2.0.1 | MIT | arayüz |
@@ -970,18 +948,18 @@ Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terap
 | `unicode-match-property-value-ecmascript` | 2.2.1 | MIT | arayüz |
 | `unicode-property-aliases-ecmascript` | 2.2.0 | MIT | arayüz |
 | `universalify` | 0.2.0 | MIT | site |
-| `unpipe` | 1.0.0 | MIT | arayüz, DEMA |
+| `unpipe` | 1.0.0 | MIT | arayüz |
 | `update-browserslist-db` | 1.2.3 | MIT | arayüz, DEMA |
 | `url-parse` | 1.5.10 | MIT | site |
 | `use-callback-ref` | 1.3.3 | MIT | arayüz |
 | `use-latest-callback` | 0.2.6 | MIT | arayüz |
 | `use-sidecar` | 1.1.3 | MIT | arayüz |
 | `use-sync-external-store` | 1.7.0 | MIT | arayüz, site |
-| `utils-merge` | 1.0.1 | MIT | arayüz, DEMA |
+| `utils-merge` | 1.0.1 | MIT | arayüz |
 | `uuid` | 7.0.3 | MIT | arayüz |
 | `uuid` | 8.3.2 | MIT | site |
 | `validate-npm-package-name` | 5.0.1 | ISC | arayüz |
-| `vary` | 1.1.2 | MIT | arayüz, DEMA |
+| `vary` | 1.1.2 | MIT | arayüz |
 | `vaul` | 1.1.2 | MIT | arayüz |
 | `verror` | 1.10.0 | MIT | site |
 | `vite` | 6.4.6 | MIT | DEMA |

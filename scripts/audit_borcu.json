@@ -944,14 +944,6 @@
     "tavsiye": "GHSA-w5vr-8v7q-w6rv"
    },
    {
-    "paket": "body-parser",
-    "tavsiye": "GHSA-27r3-jxmh-p828"
-   },
-   {
-    "paket": "body-parser",
-    "tavsiye": "GHSA-v422-hmwv-36x6"
-   },
-   {
     "paket": "browserslist",
     "tavsiye": "GHSA-73wf-gq98-2v4g"
    },
@@ -990,26 +982,6 @@
    {
     "paket": "postcss",
     "tavsiye": "GHSA-r28c-9q8g-f849"
-   },
-   {
-    "paket": "proxy-addr",
-    "tavsiye": "GHSA-jqcg-44mw-7w3h"
-   },
-   {
-    "paket": "qs",
-    "tavsiye": "GHSA-4mjr-xmp4-gh2g"
-   },
-   {
-    "paket": "qs",
-    "tavsiye": "GHSA-6pq8-jhm2-2vcw"
-   },
-   {
-    "paket": "qs",
-    "tavsiye": "GHSA-q8mj-m7cp-5q26"
-   },
-   {
-    "paket": "qs",
-    "tavsiye": "GHSA-x5fp-wj9c-mxmx"
    },
    {
     "paket": "source-map-js",
