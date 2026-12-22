@@ -220,6 +220,13 @@ GOLDEN_ROUTES = {
     ("/api/ikiz/kamera/baslat", "POST"),
     ("/api/ikiz/kamera/kare", "GET"),
     ("/api/ikiz/kamera/durdur", "POST"),
+    # SHP-24 (R243 E:G7a · Y554 / Y557): seans şablonları — `servers/seans_sablonu_router.py`. Yükleme ≠ başlatma (karta yazan uç YOK);
+    # şablon hasta verisi taşımaz. KİMLİKLİ (muaf değil); gövdesiz `/yukle` yalnız JSON (D5).
+    ("/api/seans-sablonlari", "GET"),
+    ("/api/seans-sablonlari", "POST"),
+    ("/api/seans-sablonlari/{kimlik}", "PUT"),
+    ("/api/seans-sablonlari/{kimlik}", "DELETE"),
+    ("/api/seans-sablonlari/{kimlik}/yukle", "POST"),
     ("/api/update/apply", "POST"),
     ("/api/update/rollback", "POST"),
     ("/api/update/status", "GET"),
@@ -316,4 +323,5 @@ def test_route_contract_unchanged():
     # → 152 (+1 DI2 dijital ikiz arşivi: ikiz/arsiv GET · +1 KOŞULLU `/ikiz` statik kökü — paket yoksa düşülür), 2026-12-06 (istem 98)
     # → 155 (+3 DI3 dijital ikize canlı kabin kamerası: ikiz/kamera/{baslat POST, kare GET, durdur POST}), 2026-12-06 (istem 98)
     # → 156 (+1 TE-4 · Y521: ai/pro/surdur POST — kayıp nedeniyle duraklatılan AI Pro sürüşünü operatör onayıyla sürdür), 2026-12-17 (istem 120 R1b)
-    assert len(current) == len(beklenen) == 156 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)
+    # → 161 (+5 SHP-24 seans şablonları: seans-sablonlari GET+POST, /{kimlik} PUT+DELETE, /{kimlik}/yukle POST), 2026-12-22 (R243 E:G7a)
+    assert len(current) == len(beklenen) == 161 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)

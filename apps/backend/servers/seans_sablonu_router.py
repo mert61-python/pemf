@@ -1,0 +1,280 @@
+# -*- coding: utf-8 -*-
+# Author: mertaygn, cglrgrkn
+"""SHP-24 (Y554 / Y557 · R243 E:G7a) — SEANS ŞABLONLARI: `/api/seans-sablonlari` (arayüz "Kayıtlı ayarım" sekmesi B:G7b).
+
+Kullanıcı Kontrol'deki ayarını KENDİ verdiği adla kaydeder, sonra tek dokunuşla YÜKLER. Sözleşme:
+  - YÜKLEME ≠ BAŞLATMA: `/yukle` yalnız değerleri döndürür (+ kullanım sayacı); karta / seansa / donanıma DOKUNMAZ. Başlatma her
+    zaman Kontrol'ün kendi "Başlat"ıdır (değerler kartta görünür; seans / E-stop / STM kapıları orada). Bu modül sürüş / seans /
+    donanım katmanını İÇE ALMAZ — karta yazan şablon ucu YOK (kapı: tests/test_seans_sablonlari_SHP24.py).
+  - ŞABLON HASTA VERİSİ TAŞIMAZ: modeller `extra="forbid"` — hasta / sahip / hedef hastalık / not / kip / operatör alanı 422; diske
+    yalnız ayar alanları yazılır, dosyadan okunan kayıt da modelden geçer (dışarıdan eklenmiş alan yanıta / sonraki yazıma GEÇMEZ).
+    Hazır tedavi / tıbbi ad BİZDEN GELMEZ: sunucu hiçbir hazır şablon üretmez.
+  - Frekans / duty SINIRLANMAZ (sahip kararı 2026-09-08, `apps/ui/src/services/therapyLimits.ts`) — yalnız sonlu sayı; bobin / süre /
+    başlatma türü `/api/session/start` gövdesinin (`SessionStartPayload`) aynı kurallarıyla.
+  - Depo: veri kökünde `seans_sablonlari.json` (cihaz ayarı; hasta DB'sine girmez) — kilit + geçici dosya + `os.replace` (atomik).
+    Bozuk dosya SİLİNMEZ: `seans_sablonlari.bozuk-<zaman>.json` olarak yanına ayrılır, liste boş başlar.
+  - Kimlik muafiyeti YOK (LAN'dan eşleştirme anahtarı ister). Gövdesiz `/yukle` yalnız `application/json` (D5 basit-POST envanteri).
+Hata gövdesi `{"kod", "alan"}` — arayüz kendi kataloğunda iki dilde eylem söyler (sunucuda kullanıcı metni YOK).
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import secrets
+import tempfile
+import threading
+from datetime import datetime, timezone
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Path, Request
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, field_validator, model_validator
+from utils.path_utils import get_app_data_directory
+
+router = APIRouter(prefix="/api/seans-sablonlari", tags=["seans-sablonlari"])
+logger = logging.getLogger("SeansSablonu")
+
+DOSYA_ADI = "seans_sablonlari.json"
+SURUM = 1
+AZAMI_SABLON = 50
+_KILIT = threading.Lock()
+_Kimlik = Annotated[str, Path(pattern=r"^[0-9a-f]{12}$")]
+
+#: Ad kırpılır; kontrol karakteri YOK (satır kırığı / sekme listeyi bozar).
+_Ad = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60, pattern=r"^[^\x00-\x1f\x7f]+$")
+]
+_Bobin = Annotated[int, Field(ge=1, le=8)]
+_I_BICIMLERI = str.maketrans({"I": "i", "İ": "i", "ı": "i"})
+
+
+def _tekil(degerler: list) -> list:
+    if len(set(degerler)) != len(degerler):
+        raise ValueError("yinelenenDeger")
+    return degerler
+
+
+class BobinAyari(BaseModel):
+    """Tek bobinin ayarı (Kontrol bobin kartı — `api_server.BobinParametresi` ile aynı alanlar)."""
+
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
+
+    coil_id: _Bobin
+    frequency: float
+    duty: float
+    phase: float = 0.0
+    duration_minutes: int | None = Field(default=None, ge=1)
+
+
+class SablonAyari(BaseModel):
+    """Şablonun taşıdığı ayar — YALNIZ sürüş değerleri (hasta / hedef / kip / not YOK)."""
+
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
+
+    frequency: float
+    duty: float
+    phase: float = 0.0
+    duration_minutes: int = Field(ge=1)
+    #: boş = bütün bobinler (seans başlatmayla aynı anlam)
+    coil_ids: list[_Bobin] = Field(default_factory=list, max_length=8)
+    bobin_parametreleri: list[BobinAyari] = Field(default_factory=list, max_length=8)
+    unipolar: list[bool] | None = Field(default=None, max_length=8)  # bobin başına sürüş kipi İSTEĞİ (None = dokunma)
+    baslatma_turu: str = Field(default="", pattern=r"^(|toplu|bobin)$")
+
+    @field_validator("coil_ids")
+    @classmethod
+    def _bobinler_tekil(cls, v):
+        return _tekil(v)
+
+    @field_validator("bobin_parametreleri")
+    @classmethod
+    def _satirlar_tekil(cls, v):
+        _tekil([b.coil_id for b in v])
+        return v
+
+
+class SablonGovdesi(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    ad: _Ad
+    ayar: SablonAyari
+
+
+class GuncellemeGovdesi(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    ad: _Ad | None = None
+    ayar: SablonAyari | None = None
+
+    @model_validator(mode="after")
+    def _bos_degil(self):
+        if self.ad is None and self.ayar is None:
+            raise ValueError("adYaDaAyarGerekli")
+        return self
+
+
+class Sablon(BaseModel):
+    """Diskteki / yanıttaki kayıt (dosyadan okunan önce `_suz`dan geçer)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kimlik: str = Field(pattern=r"^[0-9a-f]{12}$")
+    ad: _Ad
+    ayar: SablonAyari
+    olusturma: str
+    son_kullanim: str | None = None
+    kullanim_sayisi: int = Field(default=0, ge=0)
+
+
+def _simdi() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _hata(durum: int, kod: str, alan: str = "") -> HTTPException:
+    return HTTPException(status_code=durum, detail={"kod": kod, "alan": alan})
+
+
+def _dosya():
+    return get_app_data_directory() / DOSYA_ADI
+
+
+def _ayir(yol, neden: str) -> None:
+    """Bozuk dosyayı SİLMEDEN yanına ayırır; ayrılamazsa dosyaya dokunmaz (liste yine boş döner, sonraki yazım dener)."""
+    hedef = yol.with_name(yol.stem + ".bozuk-" + datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S%f") + yol.suffix)
+    try:
+        os.replace(yol, hedef)
+        logger.warning("seans şablonları dosyası okunamadı (%s) — silinmedi, ayrıldı: %s", neden, hedef.name)
+    except OSError as e:
+        logger.warning("seans şablonları dosyası okunamadı (%s) ve ayrılamadı: %s", neden, e)
+
+
+def _alanlar(sozluk: dict, model) -> dict:
+    return {a: d for a, d in sozluk.items() if a in model.model_fields}
+
+
+def _suz(kayit: dict) -> dict:
+    """Dosyadan okunan kayıtta YALNIZ bilinen alanlar kalır — dışarıdan eklenmiş (elle / başka sürüm) hasta alanı yanıta ve sonraki
+    yazıma GEÇMEZ; bilinmeyen alan yüzünden kayıt da düşmez."""
+    k = _alanlar(kayit, Sablon)
+    if isinstance(k.get("ayar"), dict):
+        k["ayar"] = _alanlar(k["ayar"], SablonAyari)
+        satirlar = k["ayar"].get("bobin_parametreleri")
+        if isinstance(satirlar, list):
+            k["ayar"]["bobin_parametreleri"] = [_alanlar(b, BobinAyari) if isinstance(b, dict) else b for b in satirlar]
+    return k
+
+
+def _oku() -> list[Sablon]:
+    """Kilit ALTINDA çağrılır."""
+    yol = _dosya()
+    if not yol.exists():
+        return []
+    try:
+        veri = json.loads(yol.read_text(encoding="utf-8"))
+        kayitlar = veri["sablonlar"]
+        if not isinstance(kayitlar, list):
+            raise TypeError
+    except (ValueError, TypeError, KeyError) as e:
+        _ayir(yol, type(e).__name__)
+        return []
+    sonuc: list[Sablon] = []
+    for k in kayitlar:
+        try:
+            sonuc.append(Sablon.model_validate(_suz(k) if isinstance(k, dict) else k))
+        except ValidationError:
+            logger.warning("seans şablonları: geçersiz kayıt atlandı")
+    return sonuc
+
+
+def _yaz(sablonlar: list[Sablon]) -> None:
+    """Kilit ALTINDA çağrılır — geçici dosya + `os.replace` (yarım dosya kalmaz)."""
+    yol = _dosya()
+    govde = {"surum": SURUM, "sablonlar": [s.model_dump() for s in sablonlar]}
+    fd, gecici = tempfile.mkstemp(dir=str(yol.parent), suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(govde, f, ensure_ascii=False, indent=2)
+        os.replace(gecici, yol)
+    except OSError:
+        os.unlink(gecici)
+        raise _hata(503, "yazilamadi") from None
+
+
+def _ad_anahtari(ad: str) -> str:
+    """Yinelenen ad denetimi: boşluk tekleşir, büyük / küçük harf duyarsız. Türkçe ı / İ: `casefold` tek başına "KISA" ile "Kısa"yı
+    AYIRIR (I → i, ı → ı) — dört i biçimi tek harfe indirilir (daha sıkı eşleşme; yalnız çakışma denetimi, ad AYNEN saklanır)."""
+    return " ".join(ad.split()).translate(_I_BICIMLERI).casefold()
+
+
+def _ad_cakisiyor(sablonlar: list[Sablon], ad: str, haric: str = "") -> bool:
+    a = _ad_anahtari(ad)
+    return any(s.kimlik != haric and _ad_anahtari(s.ad) == a for s in sablonlar)
+
+
+def _bul(sablonlar: list[Sablon], kimlik: str) -> Sablon:
+    for s in sablonlar:
+        if s.kimlik == kimlik:
+            return s
+    raise _hata(404, "sablonYok")
+
+
+@router.get("")
+def sablonlar_listesi():
+    """Son kullanılan önce; hiç kullanılmamışlar yeni oluşturulan önce."""
+    with _KILIT:
+        sablonlar = _oku()
+    sablonlar.sort(key=lambda s: (s.son_kullanim or "", s.olusturma), reverse=True)
+    return {"sablonlar": [s.model_dump() for s in sablonlar], "azami": AZAMI_SABLON}
+
+
+@router.post("", status_code=201)
+def sablon_kaydet(govde: SablonGovdesi):
+    with _KILIT:
+        sablonlar = _oku()
+        if len(sablonlar) >= AZAMI_SABLON:
+            raise _hata(409, "sinirDolu")
+        if _ad_cakisiyor(sablonlar, govde.ad):
+            raise _hata(409, "adKullaniliyor", "ad")
+        yeni = Sablon(kimlik=secrets.token_hex(6), ad=govde.ad, ayar=govde.ayar, olusturma=_simdi())
+        _yaz([*sablonlar, yeni])
+    return {"sablon": yeni.model_dump()}
+
+
+@router.put("/{kimlik}")
+def sablon_guncelle(govde: GuncellemeGovdesi, kimlik: _Kimlik):
+    """Yeniden adlandır ve / veya ayarı değiştir — kimlik, oluşturma zamanı ve kullanım sayacı KORUNUR."""
+    with _KILIT:
+        sablonlar = _oku()
+        s = _bul(sablonlar, kimlik)
+        if govde.ad is not None:
+            if _ad_cakisiyor(sablonlar, govde.ad, haric=kimlik):
+                raise _hata(409, "adKullaniliyor", "ad")
+            s.ad = govde.ad
+        if govde.ayar is not None:
+            s.ayar = govde.ayar
+        _yaz(sablonlar)
+    return {"sablon": s.model_dump()}
+
+
+@router.delete("/{kimlik}")
+def sablon_sil(kimlik: _Kimlik):
+    with _KILIT:
+        sablonlar = _oku()
+        s = _bul(sablonlar, kimlik)
+        _yaz([x for x in sablonlar if x is not s])
+    return {"silindi": kimlik}
+
+
+@router.post("/{kimlik}/yukle")
+def sablon_yukle(request: Request, kimlik: _Kimlik):
+    """YÜKLEME ≠ BAŞLATMA: değerleri döndürür + kullanım sayacı; karta / seansa DOKUNMAZ (başlatma Kontrol'ün "Başlat"ı)."""
+    if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
+        raise _hata(415, "jsonGerekli")
+    with _KILIT:
+        sablonlar = _oku()
+        s = _bul(sablonlar, kimlik)
+        s.kullanim_sayisi += 1
+        s.son_kullanim = _simdi()
+        _yaz(sablonlar)
+    return {"sablon": s.model_dump()}

@@ -1,0 +1,572 @@
+# -*- coding: utf-8 -*-
+# Author: mertaygn, cglrgrkn
+"""SHP-24 (Y554 / Y557 · R243 E:G7a) — seans şablonları ucu `/api/seans-sablonlari` (`servers/seans_sablonu_router.py`).
+
+SÖZLEŞME (SURUM-243 SHP-24 + istem 134 taslağı `sablon-shp24`):
+  - Kullanıcı Kontrol'deki ayarını KENDİ verdiği adla kaydeder, listeler, yeniden adlandırır / günceller, siler, tek dokunuşla YÜKLER.
+  - YÜKLEME ≠ BAŞLATMA: `/yukle` yalnız değerleri döndürür + kullanım sayacını artırır; karta / seansa / donanıma DOKUNMAZ (karta
+    yazan şablon ucu YOK — modül sürüş / seans / donanım modülünü içe almaz).
+  - ŞABLON HASTA VERİSİ TAŞIMAZ: hasta / sahip / hedef hastalık / not / kip / operatör alanı gönderilirse 422; diske yalnız ayar
+    alanları yazılır. Hazır tedavi / tıbbi ad bizden gelmez: sunucu hiçbir hazır şablon üretmez (boş başlar).
+  - Frekans / duty SINIRLANMAZ (sahip kararı 2026-09-08 — `therapyLimits.ts`); yalnız sonlu sayı (NaN / ∞ 422).
+  - Bozuk dosya SİLİNMEZ (yanına ayrılır), liste boş başlar; yazılamazsa 503; LAN'dan eşleştirmesiz 401 (kimlik muafiyeti YOK).
+  - Gövdesiz `/yukle` basit (ön-uçuşsuz) POST'u REDDEDER (415, D5 envanteri).
+Diske yazım `tmp_path` altında (ürün veri kökü ASLA): `get_app_data_directory` yamalanır.
+"""
+
+from __future__ import annotations
+
+import ast
+import json
+import os
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+KOK = "/api/seans-sablonlari"
+_DOSYA_ADI = "seans_sablonlari.json"
+
+
+def _ayar(**k):
+    a = {
+        "frequency": 15.0,
+        "duty": 50.0,
+        "phase": 0.0,
+        "duration_minutes": 20,
+        "coil_ids": [1, 2, 3, 4, 5, 6, 7],
+        "bobin_parametreleri": [],
+        "unipolar": [False] * 7,
+        "baslatma_turu": "toplu",
+    }
+    a.update(k)
+    return a
+
+
+@pytest.fixture()
+def ortam(tmp_path, monkeypatch):
+    from servers import seans_sablonu_router as m
+
+    veri = (
+        tmp_path / "veri"
+    )  # conftest tmp_path'e kendi yalıtım dizinlerini koyar — şablon dosyası ayrı dizinde sayılır
+    veri.mkdir()
+    monkeypatch.setattr(m, "get_app_data_directory", lambda: veri)
+    from servers import api_server
+
+    # Sunucu çöküşü 500 yanıtı olarak görülsün (istisna testten fırlamasın — durum kodu assert'iyle ölçülür)
+    c = TestClient(api_server.app, client=("127.0.0.1", 51290), raise_server_exceptions=False)
+    return c, veri, m
+
+
+def _kaydet(c, ad="Pamuk — diz", **ayar):
+    r = c.post(KOK, json={"ad": ad, "ayar": _ayar(**ayar)})
+    assert r.status_code == 201, r.text
+    return r.json()["sablon"]
+
+
+def _liste(c):
+    r = c.get(KOK)
+    assert r.status_code == 200, f"liste ucu {r.status_code}: {r.text[:200]}"
+    return r.json()["sablonlar"]
+
+
+def _disk(tmp_path):
+    return json.loads((tmp_path / _DOSYA_ADI).read_text(encoding="utf-8"))
+
+
+# ── kaydet → listele → yükle ────────────────────────────────────────────────────────────────────────────────────────
+
+
+def test_KRITIK_SHP24_kaydet_listele_YUKLE_degerler_aynen_doner(ortam):
+    c, tmp_path, _ = ortam
+    bos = c.get(KOK)
+    assert bos.status_code == 200 and bos.json()["sablonlar"] == [], (
+        "sunucu hazır şablon ÜRETMEMELİ (tıbbi ad bizden gelmez)"
+    )
+    assert bos.json()["azami"] == 50
+    s = _kaydet(
+        c,
+        ad="  Pamuk — diz  ",
+        bobin_parametreleri=[{"coil_id": 2, "frequency": 8, "duty": 30, "phase": 90, "duration_minutes": 10}],
+    )
+    assert s["ad"] == "Pamuk — diz", "ad kırpılmadı"
+    assert len(s["kimlik"]) == 12 and int(s["kimlik"], 16) >= 0
+    assert s["kullanim_sayisi"] == 0 and s["son_kullanim"] is None and s["olusturma"].endswith("+00:00")
+    beklenen = _ayar(
+        bobin_parametreleri=[{"coil_id": 2, "frequency": 8.0, "duty": 30.0, "phase": 90.0, "duration_minutes": 10}]
+    )
+    assert s["ayar"] == beklenen
+    liste = _liste(c)
+    assert [x["kimlik"] for x in liste] == [s["kimlik"]] and liste[0]["ayar"] == beklenen
+    y = c.post(f"{KOK}/{s['kimlik']}/yukle", json={})
+    assert y.status_code == 200, y.text
+    ys = y.json()["sablon"]
+    assert ys["ayar"] == beklenen and ys["kullanim_sayisi"] == 1 and ys["son_kullanim"].endswith("+00:00")
+    y2 = c.post(f"{KOK}/{s['kimlik']}/yukle", json={}).json()["sablon"]
+    assert y2["kullanim_sayisi"] == 2, "kullanım sayacı her yüklemede artmalı"
+    d = _disk(tmp_path)
+    assert d["surum"] == 1 and d["sablonlar"][0]["kullanim_sayisi"] == 2, "sayaç diske yazılmadı"
+
+
+def test_KRITIK_SHP24_frekans_duty_SINIRLANMAZ_sahip_karari(ortam):
+    """Sahip kararı 2026-09-08: frekans / duty arayüzde ve sunucuda SINIRLANMAZ — şablon ucu sınır GERİ EKLEMEZ."""
+    c, _, _ = ortam
+    s = _kaydet(c, ad="uç değer", frequency=5000.0, duty=99.5, phase=359.0, duration_minutes=600)
+    assert (s["ayar"]["frequency"], s["ayar"]["duty"], s["ayar"]["duration_minutes"]) == (5000.0, 99.5, 600)
+
+
+def test_SHP24_liste_SON_KULLANILAN_once_sonra_yeni_olusturulan(ortam, monkeypatch):
+    c, _, m = ortam
+    saat = iter(f"2026-12-22T10:00:0{i}+00:00" for i in range(9))
+    monkeypatch.setattr(m, "_simdi", lambda: next(saat))
+    a = _kaydet(c, ad="a")
+    b = _kaydet(c, ad="b")
+    d = _kaydet(c, ad="d")
+    assert [x["ad"] for x in _liste(c)] == ["d", "b", "a"], "kullanılmamışlar yeni oluşturulan önce"
+    c.post(f"{KOK}/{a['kimlik']}/yukle", json={})
+    c.post(f"{KOK}/{b['kimlik']}/yukle", json={})
+    assert [x["ad"] for x in _liste(c)] == ["b", "a", "d"], "son kullanılan EN ÜSTTE olmalı"
+    assert d["kullanim_sayisi"] == 0
+
+
+# ── hasta verisi taşımaz ────────────────────────────────────────────────────────────────────────────────────────────
+
+_HASTA_ALANLARI = (
+    "patient_id",
+    "patient_name",
+    "hasta",
+    "owner_name",
+    "target_condition",
+    "notes",
+    "mode",
+    "operator_email",
+    "intensity",
+)
+
+
+@pytest.mark.parametrize("alan", _HASTA_ALANLARI)
+@pytest.mark.parametrize("yer", ["ust", "ayar"])
+def test_KRITIK_SHP24_sablon_HASTA_VERISI_TASIMAZ_422_ve_diske_YAZILMAZ(ortam, alan, yer):
+    c, tmp_path, _ = ortam
+    govde = {"ad": "x", "ayar": _ayar()}
+    (govde if yer == "ust" else govde["ayar"])[alan] = "Pamuk" if alan != "intensity" else 1.0
+    r = c.post(KOK, json=govde)
+    assert r.status_code == 422, f"{alan} ({yer}) kabul edildi: {r.text}"
+    assert not (tmp_path / _DOSYA_ADI).exists(), "reddedilen istek diske yazdı"
+
+
+@pytest.mark.parametrize("alan", ["patient_id", "target_condition"])
+def test_KRITIK_SHP24_bobin_satirinda_ve_guncellemede_de_HASTA_VERISI_YOK(ortam, alan):
+    c, _, _ = ortam
+    r = c.post(
+        KOK,
+        json={"ad": "x", "ayar": _ayar(bobin_parametreleri=[{"coil_id": 1, "frequency": 1, "duty": 1, alan: "Pamuk"}])},
+    )
+    assert r.status_code == 422, r.text
+    s = _kaydet(c, ad="y")
+    assert c.put(f"{KOK}/{s['kimlik']}", json={"ad": "z", alan: "Pamuk"}).status_code == 422
+
+
+def test_KRITIK_SHP24_diske_YALNIZ_ayar_alanlari_yazilir(ortam):
+    c, tmp_path, m = ortam
+    _kaydet(c, ad="a")
+    kayit = _disk(tmp_path)["sablonlar"][0]
+    assert set(kayit) == {"kimlik", "ad", "ayar", "olusturma", "son_kullanim", "kullanim_sayisi"}
+    assert set(kayit["ayar"]) == {
+        "frequency",
+        "duty",
+        "phase",
+        "duration_minutes",
+        "coil_ids",
+        "bobin_parametreleri",
+        "unipolar",
+        "baslatma_turu",
+    }
+    metin = (tmp_path / _DOSYA_ADI).read_text(encoding="utf-8")
+    for yasak in ("patient", "hasta", "owner", "target_condition", "notes", "operator"):
+        assert yasak not in metin, f"diskte '{yasak}' geçiyor"
+
+
+def test_KRITIK_SHP24_elle_eklenmis_hasta_alani_DISKTEN_okunmaz_ve_yeniden_yazilmaz(ortam):
+    """Dosyaya dışarıdan hasta alanı girse bile (elle düzenleme / eski sürüm) yanıta ve sonraki yazıma GEÇMEZ."""
+    c, tmp_path, _ = ortam
+    s = _kaydet(c, ad="a", bobin_parametreleri=[{"coil_id": 3, "frequency": 5, "duty": 10}])
+    d = _disk(tmp_path)
+    d["sablonlar"][0]["patient_name"] = "Pamuk"
+    d["sablonlar"][0]["ayar"]["patient_id"] = "42"
+    d["sablonlar"][0]["ayar"]["bobin_parametreleri"][0]["owner_name"] = "Pamuk"
+    (tmp_path / _DOSYA_ADI).write_text(json.dumps(d), encoding="utf-8")
+    g = _liste(c)
+    assert [x["kimlik"] for x in g] == [s["kimlik"]] and "patient_name" not in g[0] and "patient_id" not in g[0]["ayar"]
+    assert g[0]["ayar"] == s["ayar"], "bilinmeyen alan ayıklanmalı, değerler AYNEN kalmalı"
+    c.post(f"{KOK}/{s['kimlik']}/yukle", json={})
+    assert "Pamuk" not in (tmp_path / _DOSYA_ADI).read_text(encoding="utf-8") and '"42"' not in (
+        tmp_path / _DOSYA_ADI
+    ).read_text(encoding="utf-8")
+
+
+# ── yükleme ≠ başlatma ──────────────────────────────────────────────────────────────────────────────────────────────
+
+
+class _Kaydedici:
+    """Herhangi bir öznitelik erişimini kaydeder (donanım / seans nesnesi yerine)."""
+
+    def __init__(self):
+        object.__setattr__(self, "erisim", [])
+
+    def __getattr__(self, ad):
+        self.erisim.append(ad)
+        return lambda *a, **k: None
+
+    def __setattr__(self, ad, deger):
+        self.erisim.append(f"set:{ad}")
+
+
+def test_KRITIK_SHP24_YUKLEME_BASLATMAZ_karta_ve_seansa_DOKUNMAZ(ortam, monkeypatch):
+    c, _, _ = ortam
+    from servers import api_server
+
+    kayit = _Kaydedici()
+    monkeypatch.setattr(api_server.state, "hardware", kayit)
+    once = dict(api_server._active_session)
+    s = _kaydet(c, ad="a")
+    r = c.post(f"{KOK}/{s['kimlik']}/yukle", json={})
+    assert r.status_code == 200
+    c.put(f"{KOK}/{s['kimlik']}", json={"ad": "b"})
+    c.delete(f"{KOK}/{s['kimlik']}")
+    assert kayit.erisim == [], f"şablon ucu donanıma dokundu: {kayit.erisim}"
+    assert dict(api_server._active_session) == once, "şablon ucu seans durumunu değiştirdi"
+    assert set(r.json()) == {"sablon"}, "yükleme yanıtı seans / sürüş alanı taşımamalı"
+
+
+def test_KRITIK_SHP24_router_SURUS_SEANS_DONANIM_modulu_ICE_ALMAZ_ve_YALNIZ_kendi_kokunde():
+    """Karta yazan şablon ucu YOK: modül sürüş / seans / donanım katmanını içe almaz; bütün yolları `/api/seans-sablonlari` altında."""
+    from servers import seans_sablonu_router as m
+
+    agac = ast.parse(Path(m.__file__).read_text(encoding="utf-8"))
+    alinan = set()
+    for d in ast.walk(agac):
+        if isinstance(d, ast.Import):
+            alinan |= {a.name for a in d.names}
+        elif isinstance(d, ast.ImportFrom):
+            alinan.add(d.module or "")
+            alinan |= {f"{d.module}.{a.name}" for a in d.names}
+    yasak = (
+        "api_server",
+        "hardware",
+        "coil",
+        "session",
+        "live_state",
+        "estop",
+        "stm",
+        "modul_yonetici",
+        "ai_router",
+        "serial",
+    )
+    sizan = sorted(a for a in alinan if any(y in a.lower() for y in yasak))
+    assert not sizan, f"şablon modülü sürüş / seans / donanım katmanını içe alıyor: {sizan}"
+    yollar = {(r.path, ",".join(sorted(r.methods))) for r in m.router.routes}
+    assert yollar == {
+        (KOK, "GET"),
+        (KOK, "POST"),
+        (KOK + "/{kimlik}", "PUT"),
+        (KOK + "/{kimlik}", "DELETE"),
+        (KOK + "/{kimlik}/yukle", "POST"),
+    }, yollar
+
+
+def test_KRITIK_SHP24_api_server_routeri_BAGLAR_ve_LAN_eslesmesiz_401(monkeypatch):
+    from servers import api_server
+
+    yollar = {getattr(r, "path", "") for r in api_server.app.routes}
+    assert KOK in yollar and KOK + "/{kimlik}/yukle" in yollar, "include_router satırı yok"
+    import servers.auth as auth
+
+    monkeypatch.setattr(auth, "_require", True)  # üretim profili (PEMF_REQUIRE_AUTH=1)
+    anahtar = {"gecerli": False}
+    monkeypatch.setattr(auth, "check_token", lambda verilen: anahtar["gecerli"])
+    lan = TestClient(api_server.app, client=("192.168.1.50", 50123))
+    assert lan.get(KOK).status_code == 401, "şablon ucu kimlik muafiyetine düştü"
+    assert lan.post(f"{KOK}/0123456789ab/yukle", json={}).status_code == 401
+    anahtar["gecerli"] = True  # KARŞIT: eşleştirilmiş cihaz geçer — 401 kimlik katmanından
+    assert lan.get(KOK).status_code == 200
+
+
+def test_KRITIK_SHP24_yukle_GOVDESIZ_basit_POSTu_REDDEDER_415(ortam):
+    c, _, _ = ortam
+    s = _kaydet(c, ad="a")
+    r = c.post(f"{KOK}/{s['kimlik']}/yukle")
+    assert r.status_code == 415 and r.json()["detail"] == {"kod": "jsonGerekli", "alan": ""}, r.text
+    r2 = c.post(f"{KOK}/{s['kimlik']}/yukle", content=b"{}", headers={"Content-Type": "text/plain"})
+    assert r2.status_code == 415
+    assert (
+        c.post(
+            f"{KOK}/{s['kimlik']}/yukle", content=b"{}", headers={"Content-Type": "application/json; charset=utf-8"}
+        ).status_code
+        == 200
+    )
+    assert _liste(c)[0]["kullanim_sayisi"] == 1, "reddedilen yükleme sayacı artırdı"
+
+
+# ── doğrulama ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("ad", ["", "   ", "a" * 61, "satır\nkırığı", "sekme\tad", "\x7f"])
+def test_SHP24_gecersiz_ad_422(ortam, ad):
+    c, _, _ = ortam
+    assert c.post(KOK, json={"ad": ad, "ayar": _ayar()}).status_code == 422
+
+
+def test_SHP24_ad_60_karakter_kabul(ortam):
+    c, _, _ = ortam
+    assert _kaydet(c, ad="ş" * 60)["ad"] == "ş" * 60
+
+
+@pytest.mark.parametrize(
+    "degisiklik",
+    [
+        {"coil_ids": [0]},
+        {"coil_ids": [9]},
+        {"coil_ids": [1, 1]},
+        {"coil_ids": list(range(1, 9)) + [1]},
+        {"duration_minutes": 0},
+        {"baslatma_turu": "ai"},
+        {"unipolar": [True] * 9},
+        {"bobin_parametreleri": [{"coil_id": 1, "frequency": 1, "duty": 1}, {"coil_id": 1, "frequency": 2, "duty": 2}]},
+        {"bobin_parametreleri": [{"coil_id": 9, "frequency": 1, "duty": 1}]},
+        {"bobin_parametreleri": [{"coil_id": 1, "frequency": 1, "duty": 1, "duration_minutes": 0}]},
+    ],
+    ids=[
+        "bobin0",
+        "bobin9",
+        "bobin_yinelenen",
+        "bobin9_adet",
+        "sure0",
+        "tur",
+        "unipolar9",
+        "satir_yinelenen",
+        "satir_bobin9",
+        "satir_sure0",
+    ],
+)
+def test_SHP24_gecersiz_ayar_422(ortam, degisiklik):
+    c, tmp_path, _ = ortam
+    assert c.post(KOK, json={"ad": "x", "ayar": _ayar(**degisiklik)}).status_code == 422
+    assert not (tmp_path / _DOSYA_ADI).exists()
+
+
+@pytest.mark.parametrize("deger", ["NaN", "Infinity", "-Infinity"])
+@pytest.mark.parametrize("alan", ["frequency", "duty", "phase"])
+def test_SHP24_sonlu_olmayan_sayi_422(ortam, alan, deger):
+    c, tmp_path, _ = ortam
+    govde = json.dumps({"ad": "x", "ayar": _ayar()}).replace(
+        f'"{alan}": ' + json.dumps(_ayar()[alan]), f'"{alan}": {deger}'
+    )
+    assert deger in govde
+    r = c.post(KOK, content=govde.encode(), headers={"Content-Type": "application/json"})
+    assert r.status_code == 422, r.text
+    assert not (tmp_path / _DOSYA_ADI).exists(), "sonlu olmayan değer diske yazıldı"
+
+
+def test_SHP24_bos_bobin_listesi_ve_varsayilanlar_kabul(ortam):
+    """`coil_ids` boş = seansın kendi anlamı (bütün bobinler — `SessionStartPayload`); isteğe bağlı alanlar varsayılanla."""
+    c, _, _ = ortam
+    r = c.post(KOK, json={"ad": "x", "ayar": {"frequency": 10, "duty": 20, "duration_minutes": 5}})
+    assert r.status_code == 201, r.text
+    a = r.json()["sablon"]["ayar"]
+    assert a == {
+        "frequency": 10.0,
+        "duty": 20.0,
+        "phase": 0.0,
+        "duration_minutes": 5,
+        "coil_ids": [],
+        "bobin_parametreleri": [],
+        "unipolar": None,
+        "baslatma_turu": "",
+    }
+
+
+def test_SHP24_ayni_ad_ikinci_kez_409_buyuk_kucuk_harf_ve_bosluk_duyarsiz(ortam):
+    c, _, _ = ortam
+    _kaydet(c, ad="Kısa seans 10 dk")
+    r = c.post(KOK, json={"ad": "  KISA  SEANS 10 DK ", "ayar": _ayar()})
+    assert r.status_code == 409 and r.json()["detail"] == {"kod": "adKullaniliyor", "alan": "ad"}, r.text
+    _kaydet(c, ad="İç kulak")
+    for ad in (
+        "iç kulak",
+        "IÇ KULAK",
+        "ıç kulak",
+    ):  # Türkçe ı / İ: casefold tek başına "KISA" ile "Kısa"yı AYIRIR (collation tuzağı)
+        assert c.post(KOK, json={"ad": ad, "ayar": _ayar()}).status_code == 409, ad
+    assert c.post(KOK, json={"ad": "Kısa seans 15 dk", "ayar": _ayar()}).status_code == 201
+
+
+def test_SHP24_azami_sayi_dolunca_409(ortam, monkeypatch):
+    c, _, m = ortam
+    monkeypatch.setattr(m, "AZAMI_SABLON", 2)
+    _kaydet(c, ad="a")
+    _kaydet(c, ad="b")
+    r = c.post(KOK, json={"ad": "c", "ayar": _ayar()})
+    assert r.status_code == 409 and r.json()["detail"] == {"kod": "sinirDolu", "alan": ""}, r.text
+    assert len(_liste(c)) == 2
+
+
+# ── güncelle / sil ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def test_SHP24_guncelle_AD_ve_AYAR_sayac_korunur(ortam):
+    c, tmp_path, _ = ortam
+    s = _kaydet(c, ad="a")
+    c.post(f"{KOK}/{s['kimlik']}/yukle", json={})
+    r = c.put(f"{KOK}/{s['kimlik']}", json={"ad": " A "})
+    assert r.status_code == 200 and r.json()["sablon"]["ad"] == "A", r.text
+    assert r.json()["sablon"]["ayar"] == s["ayar"], "yalnız ad gönderilince ayar değişmemeli"
+    r2 = c.put(f"{KOK}/{s['kimlik']}", json={"ayar": _ayar(frequency=40.0, coil_ids=[1, 3, 5])})
+    g = r2.json()["sablon"]
+    assert g["ad"] == "A" and g["ayar"]["frequency"] == 40.0 and g["ayar"]["coil_ids"] == [1, 3, 5]
+    assert g["kullanim_sayisi"] == 1 and g["olusturma"] == s["olusturma"] and g["kimlik"] == s["kimlik"]
+    assert _disk(tmp_path)["sablonlar"][0]["ayar"]["frequency"] == 40.0
+
+
+def test_SHP24_guncelle_bos_govde_422_ve_baska_sablonun_adi_409(ortam):
+    c, _, _ = ortam
+    a = _kaydet(c, ad="a")
+    _kaydet(c, ad="b")
+    assert c.put(f"{KOK}/{a['kimlik']}", json={}).status_code == 422
+    r = c.put(f"{KOK}/{a['kimlik']}", json={"ad": "B"})
+    assert r.status_code == 409 and r.json()["detail"]["kod"] == "adKullaniliyor"
+    assert c.put(f"{KOK}/{a['kimlik']}", json={"ad": "a"}).status_code == 200, (
+        "kendi adını yeniden vermek çakışma değil"
+    )
+
+
+def test_SHP24_sil_sonra_404(ortam):
+    c, tmp_path, _ = ortam
+    s = _kaydet(c, ad="a")
+    b = _kaydet(c, ad="b")
+    r = c.delete(f"{KOK}/{s['kimlik']}")
+    assert r.status_code == 200 and r.json() == {"silindi": s["kimlik"]}
+    assert [x["kimlik"] for x in _liste(c)] == [b["kimlik"]]
+    assert [x["kimlik"] for x in _disk(tmp_path)["sablonlar"]] == [b["kimlik"]]
+    yok = {"kod": "sablonYok", "alan": ""}
+    for r in (
+        c.delete(f"{KOK}/{s['kimlik']}"),
+        c.put(f"{KOK}/{s['kimlik']}", json={"ad": "z"}),
+        c.post(f"{KOK}/{s['kimlik']}/yukle", json={}),
+    ):
+        assert r.status_code == 404 and r.json()["detail"] == yok, r.text
+
+
+@pytest.mark.parametrize("kimlik", ["ABCDEF123456", "abc", "0123456789abc", "01234567890g"])
+def test_SHP24_bicimsiz_kimlik_422(ortam, kimlik):
+    """Kimlik biçimi (12 küçük onaltılık) yol düzeyinde reddedilir — dosyaya bakılmadan."""
+    c, _, _ = ortam
+    assert c.post(f"{KOK}/{kimlik}/yukle", json={}).status_code == 422
+    assert c.delete(f"{KOK}/{kimlik}").status_code == 422
+    assert c.put(f"{KOK}/{kimlik}", json={"ad": "x"}).status_code == 422
+
+
+def test_SHP24_yol_gezinme_denemesi_basarisiz(ortam):
+    c, _, _ = ortam
+    assert c.post(f"{KOK}/..%2f..%2fx/yukle", json={}).status_code in (404, 405, 422)
+    assert c.delete(f"{KOK}/..%2f..%2fx").status_code in (404, 405, 422)
+
+
+# ── dosya dayanıklılığı ─────────────────────────────────────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize(
+    "icerik",
+    ["{bozuk", "[]", '{"surum": 1, "sablonlar": {}}', '"metin"'],
+    ids=["json", "liste", "sablonlar_sozluk", "metin"],
+)
+def test_KRITIK_SHP24_bozuk_dosya_SILINMEZ_yanina_ayrilir_liste_bos_baslar(ortam, icerik):
+    c, tmp_path, _ = ortam
+    (tmp_path / _DOSYA_ADI).write_text(icerik, encoding="utf-8")
+    r = c.get(KOK)
+    assert r.status_code == 200 and r.json()["sablonlar"] == []
+    ayrilan = sorted(tmp_path.glob("seans_sablonlari.bozuk-*.json"))
+    assert len(ayrilan) == 1 and ayrilan[0].read_text(encoding="utf-8") == icerik, "bozuk dosya KAYBOLDU"
+    s = _kaydet(c, ad="yeni")
+    assert [x["kimlik"] for x in _disk(tmp_path)["sablonlar"]] == [s["kimlik"]]
+    assert len(sorted(tmp_path.glob("seans_sablonlari.bozuk-*.json"))) == 1
+
+
+def test_SHP24_gecersiz_KAYIT_atlanir_gecerliler_kalir(ortam):
+    c, tmp_path, _ = ortam
+    s = _kaydet(c, ad="iyi")
+    d = _disk(tmp_path)
+    d["sablonlar"].append({"kimlik": "zzz", "ad": "kötü"})
+    d["sablonlar"].append("metin")
+    kotu_satir = json.loads(json.dumps(d["sablonlar"][0]))
+    kotu_satir["kimlik"], kotu_satir["ayar"]["bobin_parametreleri"] = "0" * 12, ["metin"]
+    d["sablonlar"].append(kotu_satir)
+    ayarsiz = json.loads(json.dumps(d["sablonlar"][0]))
+    ayarsiz["kimlik"], ayarsiz["ayar"] = "1" * 12, "metin"
+    d["sablonlar"].append(ayarsiz)
+    eski = json.loads(
+        json.dumps(d["sablonlar"][0])
+    )  # isteğe bağlı alanları hiç yazmamış (eski / elle) kayıt GEÇERLİ kalır
+    eski["kimlik"], eski["ad"], eski["olusturma"] = "2" * 12, "eski", "2026-01-01T00:00:00+00:00"
+    for alan in ("bobin_parametreleri", "unipolar", "baslatma_turu", "phase", "coil_ids"):
+        del eski["ayar"][alan]
+    d["sablonlar"].append(eski)
+    (tmp_path / _DOSYA_ADI).write_text(json.dumps(d), encoding="utf-8")
+    g = _liste(c)
+    assert [x["kimlik"] for x in g] == [s["kimlik"], "2" * 12]
+    assert g[1]["ayar"] == {
+        "frequency": 15.0,
+        "duty": 50.0,
+        "phase": 0.0,
+        "duration_minutes": 20,
+        "coil_ids": [],
+        "bobin_parametreleri": [],
+        "unipolar": None,
+        "baslatma_turu": "",
+    }
+    assert not list(tmp_path.glob("seans_sablonlari.bozuk-*.json")), "tek kötü kayıt bütün dosyayı ayırmamalı"
+
+
+def test_SHP24_yazilamazsa_503_gecici_dosya_kalmaz_eski_dosya_saglam(ortam, monkeypatch):
+    c, tmp_path, m = ortam
+    s = _kaydet(c, ad="a")
+    once = (tmp_path / _DOSYA_ADI).read_bytes()
+
+    def _patla(*a, **k):
+        raise OSError("disk dolu")
+
+    monkeypatch.setattr(m.os, "replace", _patla)
+    r = c.post(KOK, json={"ad": "b", "ayar": _ayar()})
+    assert r.status_code == 503 and r.json()["detail"] == {"kod": "yazilamadi", "alan": ""}, r.text
+    assert (tmp_path / _DOSYA_ADI).read_bytes() == once
+    assert sorted(p.name for p in tmp_path.iterdir()) == [_DOSYA_ADI], "geçici dosya kaldı"
+    assert c.post(f"{KOK}/{s['kimlik']}/yukle", json={}).status_code == 503
+
+
+def test_SHP24_ayirma_da_basarisizsa_liste_yine_bos_doner(ortam, monkeypatch):
+    c, tmp_path, m = ortam
+    (tmp_path / _DOSYA_ADI).write_text("{bozuk", encoding="utf-8")
+
+    def _patla(*a, **k):
+        raise OSError("kilitli")
+
+    monkeypatch.setattr(m.os, "replace", _patla)
+    r = c.get(KOK)
+    assert r.status_code == 200 and r.json()["sablonlar"] == []
+    assert (tmp_path / _DOSYA_ADI).read_text(encoding="utf-8") == "{bozuk", "ayrılamayan bozuk dosyaya DOKUNULMAMALI"
+
+
+def test_SHP24_dosya_UTF8_ve_atomik_yazim_gecici_adla(ortam, monkeypatch):
+    c, tmp_path, m = ortam
+    gorulen = []
+    gercek = os.replace
+
+    def _izle(kaynak, hedef):
+        gorulen.append((Path(kaynak).parent, Path(kaynak).suffix, Path(hedef).name))
+        return gercek(kaynak, hedef)
+
+    monkeypatch.setattr(m.os, "replace", _izle)
+    _kaydet(c, ad="Işık — ğüşöç")
+    assert gorulen == [(tmp_path, ".tmp", _DOSYA_ADI)], gorulen
+    assert "Işık — ğüşöç" in (tmp_path / _DOSYA_ADI).read_text(encoding="utf-8"), "UTF-8 / ensure_ascii=False değil"

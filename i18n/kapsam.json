@@ -276,7 +276,7 @@
    "aciklama": "yönlendirici hata iletileri (hasta, geçmiş, seans, kimlik, sistem, güncelleme, jeton)",
    "durum": "tamam",
    "metin": 160,
-   "dosyaSayisi": 17
+   "dosyaSayisi": 18
   },
   {
    "ad": "sunucu-10b-ana-sunucu",
@@ -4255,6 +4255,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — kullanıcı metni YOK (hata kodları arayüzde çevrilir)"
+  },
+  "apps/backend/servers/seans_sablonu_router.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10a-yonlendirici",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-24 (R243 E:G7a): yeni dosya — kullanıcı metni YOK (hata kodları arayüzde çevrilir); günlük iletileri Türkçe (kural 7)"
   },
   "apps/backend/servers/api_server.py": {
    "yuzey": "sunucu",

@@ -959,6 +959,10 @@ app.include_router(modul_router)
 from servers.ikiz_kamera import router as ikiz_kamera_router  # noqa: E402
 
 app.include_router(ikiz_kamera_router)
+# SHP-24 (R243 E:G7a): seans şablonları — yükleme ≠ başlatma (karta yazan uç YOK), şablon hasta verisi taşımaz.
+from servers.seans_sablonu_router import router as seans_sablonu_router  # noqa: E402
+
+app.include_router(seans_sablonu_router)
 
 
 # (audit B-2.2) /api/update/* uçları servers/update_router.py'ye taşındı (modüler ayrım).
