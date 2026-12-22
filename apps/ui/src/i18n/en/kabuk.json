@@ -48,22 +48,23 @@
   },
   "menu": {
     "aiGecmisi": "AI History",
-    "akilliTeshis": "Smart Diagnosis",
+    "akilliTeshis": "AI preliminary assessment",
     "anaEkran": "Home",
     "ayarlar": "Settings",
     "dahaFazla": "More",
     "dahaFazlaEtiketi": "More",
     "digerEkranlar": "Other Screens",
     "hastalar": "Patients",
+    "kedim": "My cat",
     "kisaGecmis": "History",
     "kisaSeanslar": "Sessions",
-    "kisaTeshis": "Diagnosis",
     "kontrol": "Control",
     "ornekler": "Samples",
     "raporlar": "Reports",
     "seansGecmisi": "Session History",
     "sensorler": "Sensors",
-    "simulasyon": "Simulation"
+    "simulasyon": "Simulation",
+    "yapayZeka": "AI"
   },
   "mod": {
     "arastirma": "Research Mode",

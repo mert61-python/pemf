@@ -95,6 +95,11 @@
    "tr": "bobin ayarlar[ıi]yla başlat",
    "en": "start with coil settings",
    "not": "KT1b (Y402): her bobini kendi kartıyla başlatan düğme — 'Bobin Ayarlarıyla Başlat' → 'Start with Coil Settings'."
+  },
+  {
+   "tr": "ön değerlendirme",
+   "en": "preliminary assessment",
+   "not": "UX-078 (Y562 karar 8): 'Akıllı Teşhis' → 'Yapay zekâ ile ön değerlendirme' → 'AI preliminary assessment'. Tıbbi tanı iddiası YOK: 'diagnosis' yazılmaz."
   }
  ],
  "yasakEn": [

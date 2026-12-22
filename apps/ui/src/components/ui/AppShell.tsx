@@ -77,8 +77,10 @@ const logoutOgesi = (t: TFunction): Extract<NavEntry, { kind: "action" }> => ({
 
 // Görünürlük profile göre config/access (canAccess) ile filtrelenir. İlk 4 erişilebilir öğe
 // bottom-nav'da; gerisi "Daha Fazla" menüsünde (keşfedilebilirlik fix).
-const navOgeleri = (t: TFunction, arastirma = false): NavItem[] => [
-  { key: "ai", label: t("kabuk.menu.akilliTeshis"), icon: BrainCircuit },
+// UX-078 (Y562 karar 8): menü "Teşhis" DEMEZ (uyarı "ön değerlendirmedir, kesin tanı değildir") — "Yapay zekâ"; ev sahibinde "Kedim".
+// Sayfa başlığı `kabuk.menu.akilliTeshis` = "Yapay zekâ ile ön değerlendirme" (sayfaBasliklari). Kapı: AppShell.UX078.adlar.test.tsx.
+const navOgeleri = (t: TFunction, arastirma: boolean, evSahibi: boolean): NavItem[] => [
+  { key: "ai", label: evSahibi ? t("kabuk.menu.kedim") : t("kabuk.menu.yapayZeka"), icon: BrainCircuit },
   { key: "dashboard", label: t("kabuk.menu.anaEkran"), icon: LayoutDashboard },
   { key: "control", label: t("kabuk.menu.kontrol"), icon: SlidersHorizontal },
   // ODD K-2: araştırmada menü "Örnekler" (sayfa başlığı zaten "Örnek / Denek Kayıtları").
@@ -98,7 +100,6 @@ const navOgeleri = (t: TFunction, arastirma = false): NavItem[] => [
  * `accessibilityLabel` ve kenar çubuğu TAM adı kullanmaya devam eder (ekran okuyucu + mevcut testler).
  */
 const kisaEtiketler = (t: TFunction): Partial<Record<RouteKey, string>> => ({
-  ai: t("kabuk.menu.kisaTeshis"),
   ai_history: t("kabuk.menu.kisaGecmis"),
   history: t("kabuk.menu.kisaSeanslar"),
 });
@@ -126,7 +127,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   const { t } = useTranslation();
   const LOGOUT_ITEM = logoutOgesi(t);
   const { userMode, setUserMode } = useUserMode();
-  const allNavItems = navOgeleri(t, userMode === "researcher");
+  const allNavItems = navOgeleri(t, userMode === "researcher", userMode === "pet_owner");
   const KISA_ETIKET = kisaEtiketler(t);
   const PROFILE_LIST = profilListesi(t);
   const responsive = useResponsive();

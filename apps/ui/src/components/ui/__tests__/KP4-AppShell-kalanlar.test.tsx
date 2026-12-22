@@ -104,7 +104,7 @@ it("telefonda alt bar sekmesi o rotaya götürür", async () => {
   const { u, git } = await kur();
   await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.menu.kontrol"))); });
   expect(git).toHaveBeenLastCalledWith("control");
-  await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.menu.akilliTeshis"))); });
+  await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.menu.yapayZeka"))); });
   expect(git).toHaveBeenLastCalledWith("ai");
 });
 

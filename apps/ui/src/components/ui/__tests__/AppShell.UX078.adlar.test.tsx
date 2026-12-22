@@ -1,0 +1,125 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * UX-078 (Y562 karar 8 · LISTE-243-TAMAM) — "Teşhis" tıbbi iddiası menüden kalkar.
+ * Uyarı metni "ön değerlendirmedir, kesin tanı değildir" derken menü / başlık "Akıllı Teşhis" diyordu.
+ * KARAR: sayfa başlığı "Yapay zekâ ile ön değerlendirme" · menü "Yapay zekâ" · ev sahibinde menü "Kedim" (TR + EN).
+ * Bu dosya KABUK kısmını kilitler (kabuk.json + AppShell menü adı); düğme "Değerlendir" ve ai.json metinleri başka şeridin kolu.
+ */
+jest.mock("@/services/apiClient", () => ({
+  platformAlert: jest.fn(),
+  platformConfirm: jest.fn(async () => true),
+  apiGet: jest.fn(async () => null),
+  apiPost: jest.fn(async () => null),
+}));
+jest.mock("@/services/emergencyStop", () => ({
+  performEmergencyStop: jest.fn(async () => ({ confirmed: true })),
+  EMERGENCY_STOP_UNCONFIRMED_TITLE: "UYARI",
+  EMERGENCY_STOP_UNCONFIRMED_BODY: "gövde",
+}));
+jest.mock("@/services/installedProfiles", () => ({ installedModes: () => null }));
+jest.mock("@/components/ui/AuroraBackground", () => ({ AuroraBackground: () => null }));
+jest.mock("@/components/ui/NotificationCenter", () => ({ NotificationCenter: () => null }));
+jest.mock("@/components/ui/UpdateBanner", () => ({ UpdateBanner: () => null }));
+jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: () => null }));
+jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
+jest.mock("expo-blur", () => ({ BlurView: () => null }));
+jest.mock("expo-linear-gradient", () => ({ LinearGradient: () => null }));
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+let mockKabuk: "bottom" | "sidebar" = "sidebar";
+jest.mock("@/hooks/useResponsive", () => ({
+  useResponsive: () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const m = require("@/hooks/__tests__/responsiveMock");
+    return mockKabuk === "sidebar" ? m.sahteMasaustu() : m.sahteTelefon();
+  },
+}));
+jest.mock("@/context/LiveDataContext", () => ({
+  useLiveData: () => ({
+    snapshot: { coils: [], activeTreatment: { isActive: false } },
+    connectionQuality: "live",
+    unreadCount: 0,
+    reconnect: jest.fn(),
+  }),
+}));
+let mockMod = "veterinarian";
+jest.mock("@/context/UserModeContext", () => ({
+  useUserMode: () => ({ userMode: mockMod, setUserMode: jest.fn() }),
+}));
+jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn() }) }));
+
+import React from "react";
+import { Text } from "react-native";
+import { act, render } from "@testing-library/react-native";
+
+import { AppShell } from "@/components/ui/AppShell";
+import { sayfaBasligi } from "@/config/sayfaBasliklari";
+import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { dilSec } from "@/i18n";
+
+const depo = { setItem: async () => undefined };
+const setup = () =>
+  render(
+    <AppShell activeRoute="dashboard" title="T" subtitle="S" onRouteChange={jest.fn()}>
+      <Text>içerik</Text>
+    </AppShell>
+  );
+
+beforeEach(() => {
+  mockKabuk = "sidebar";
+  mockMod = "veterinarian";
+});
+afterEach(async () => {
+  __bayrakTestiAyarla(null);
+  await act(async () => {
+    await dilSec("tr", depo);
+  });
+});
+
+describe("UX-078 — menü ve sayfa başlığı 'Teşhis' demez", () => {
+  it("veteriner kenar çubuğu: 'Yapay zekâ' (görünen + ekran okuyucu), 'Akıllı Teşhis' / 'Teşhis' YOK", () => {
+    const u = setup();
+    expect(u.queryByText("Yapay zekâ")).not.toBeNull();
+    expect(u.queryByLabelText("Yapay zekâ")).not.toBeNull();
+    expect(u.queryByLabelText("Akıllı Teşhis")).toBeNull();
+    expect(u.queryByText(/Teşhis/)).toBeNull();
+  });
+
+  it("telefon alt menüsü: görünen ad da 'Yapay zekâ' (kısa 'Teşhis' kalktı)", () => {
+    mockKabuk = "bottom";
+    const u = setup();
+    expect(u.queryByText("Yapay zekâ")).not.toBeNull();
+    expect(u.queryByText(/Teşhis/)).toBeNull();
+  });
+
+  it("ev sahibi: menü 'Kedim'", () => {
+    mockMod = "pet_owner";
+    const u = setup();
+    expect(u.queryByLabelText("Kedim")).not.toBeNull();
+    expect(u.queryByLabelText("Yapay zekâ")).toBeNull();
+  });
+
+  it("sayfa başlığı 'Yapay zekâ ile ön değerlendirme' (veteriner + ev sahibi + araştırma)", () => {
+    for (const kip of ["veterinarian", "pet_owner", "researcher"]) {
+      expect(sayfaBasligi(kip, "ai").title).toBe("Yapay zekâ ile ön değerlendirme");
+    }
+  });
+
+  it("İngilizce: 'AI' · 'My cat' · 'AI preliminary assessment'", async () => {
+    __bayrakTestiAyarla(true);
+    const u = setup();
+    await act(async () => {
+      await dilSec("en", depo);
+    });
+    expect(u.queryByLabelText("AI")).not.toBeNull();
+    expect(sayfaBasligi("veterinarian", "ai").title).toBe("AI preliminary assessment");
+    mockMod = "pet_owner";
+    u.rerender(
+      <AppShell activeRoute="dashboard" title="T" subtitle="S" onRouteChange={jest.fn()}>
+        <Text>içerik</Text>
+      </AppShell>
+    );
+    expect(u.queryByLabelText("My cat")).not.toBeNull();
+  });
+});

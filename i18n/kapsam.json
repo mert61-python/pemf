@@ -496,7 +496,23 @@
    "metin": 47,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Akıllı Teşhis",
+     "sonra": [
+      "kabuk.menu.yapayZeka",
+      "kabuk.menu.kedim"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-078 (Y562 karar 8, LISTE-243-TAMAM): menü 'Teşhis' demez (tıbbi tanı iddiası yok); bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
+     "once": "Teşhis",
+     "sonra": [
+      "kabuk.menu.yapayZeka"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-078 (Y562 karar 8, LISTE-243-TAMAM): menü 'Teşhis' demez (tıbbi tanı iddiası yok); bilinçli içerik değişikliği, gerileme değil"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/components/ui/AuroraBackground.tsx": {
@@ -798,7 +814,15 @@
    "metin": 30,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Akıllı Teşhis",
+     "sonra": [
+      "kabuk.menu.akilliTeshis"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-078 (Y562 karar 8, LISTE-243-TAMAM): menü 'Teşhis' demez (tıbbi tanı iddiası yok); bilinçli içerik değişikliği, gerileme değil — sayfa başlığı 'Yapay zekâ ile ön değerlendirme' (anahtar aynı, değer değişti)"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/context/AppNavContext.tsx": {

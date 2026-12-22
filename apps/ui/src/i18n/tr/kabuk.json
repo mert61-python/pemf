@@ -48,22 +48,23 @@
   },
   "menu": {
     "aiGecmisi": "AI Geçmişi",
-    "akilliTeshis": "Akıllı Teşhis",
+    "akilliTeshis": "Yapay zekâ ile ön değerlendirme",
     "anaEkran": "Ana Ekran",
     "ayarlar": "Ayarlar",
     "dahaFazla": "Daha Fazla",
     "dahaFazlaEtiketi": "Daha Fazla",
     "digerEkranlar": "Diğer Ekranlar",
     "hastalar": "Hastalar",
+    "kedim": "Kedim",
     "kisaGecmis": "Geçmiş",
     "kisaSeanslar": "Seanslar",
-    "kisaTeshis": "Teşhis",
     "kontrol": "Kontrol",
     "ornekler": "Örnekler",
     "raporlar": "Raporlar",
     "seansGecmisi": "Seans Geçmişi",
     "sensorler": "Sensörler",
-    "simulasyon": "Simülasyon"
+    "simulasyon": "Simülasyon",
+    "yapayZeka": "Yapay zekâ"
   },
   "mod": {
     "arastirma": "Araştırma Modu",

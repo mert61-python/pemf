@@ -8,7 +8,8 @@
  *  · Klavye açılınca alt bar klavyenin üstüne biniyor, ACİL DURDUR düğmesi klavyenin ALTINDA
  *    kalıyordu — hasta güvenliği düğmesi form doldururken erişilemez oluyordu.
  *  · Yatay telefonda (428 px yükseklik) başlık + alt başlık + alt bar ekranın yarısını yiyordu.
- *  · Alt bar etiketi 'Akıllı Teşhis' 5 slotta 320-360 px'te kırpılıyordu.
+ *  · Alt bar etiketi 'Akıllı Teşhis' 5 slotta 320-360 px'te kırpılıyordu (UX-078'den beri menü adı "Yapay zekâ"; kısa ad
+ *    sözleşmesi ev sahibinin alt barındaki "AI Geçmişi" → "Geçmiş" ile sınanır).
  *
  * BURADA KİLİTLENEN SÖZLEŞME:
  *  1. shellKind === "rail" → alt bar YOK, kenar çubuğu METİNSİZ, ama accessibilityLabel TAM ad.
@@ -79,8 +80,9 @@ jest.mock("@/context/LiveDataContext", () => ({
     reconnect: jest.fn(),
   }),
 }));
+let mockMod = "veterinarian";
 jest.mock("@/context/UserModeContext", () => ({
-  useUserMode: () => ({ userMode: "veterinarian", setUserMode: jest.fn() }),
+  useUserMode: () => ({ userMode: mockMod, setUserMode: jest.fn() }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn() }) }));
 
@@ -105,6 +107,7 @@ beforeEach(() => {
   mockKlavye = { acik: false, yukseklik: 0 };
   mockKabuk = "bottom";
   mockEkstra = {};
+  mockMod = "veterinarian";
 });
 
 describe("kabuk türü", () => {
@@ -182,10 +185,11 @@ describe("kısa ekran (yatay telefon)", () => {
 
 describe("alt bar etiketleri", () => {
   it("KRİTİK: görünen metin KISALIR, ekran okuyucu etiketi TAM kalır", () => {
+    mockMod = "pet_owner"; // alt barında "AI Geçmişi" var (veterinerde ilk 4 rotada kısa adlı rota yok)
     const u = setup();
-    expect(u.getByText("Teşhis")).toBeTruthy(); // 5 slotta sığan kısa ad
-    expect(u.queryByText("Akıllı Teşhis")).toBeNull();
-    expect(u.getByLabelText("Akıllı Teşhis")).toBeTruthy(); // sesli okuma tam ad
+    expect(u.getByText("Geçmiş")).toBeTruthy(); // 5 slotta sığan kısa ad
+    expect(u.queryByText("AI Geçmişi")).toBeNull();
+    expect(u.getByLabelText("AI Geçmişi")).toBeTruthy(); // sesli okuma tam ad
   });
 
   it("kısa karşılığı olmayan rota tam adıyla yazılır", () => {
@@ -197,7 +201,7 @@ describe("alt bar etiketleri", () => {
   // PC ekranında ve yaşlı gözünde okunmuyordu. Taban 11 px (typography.small).
   it("KRİTİK: alt bar etiketi 11 px tabanının altına inmez", () => {
     const u = setup();
-    const stil = StyleSheet.flatten(u.getByText("Teşhis").props.style) as { fontSize: number };
+    const stil = StyleSheet.flatten(u.getByText("Yapay zekâ").props.style) as { fontSize: number };
     expect(stil.fontSize).toBe(typography.small);
     expect(stil.fontSize).toBeGreaterThanOrEqual(11);
   });
