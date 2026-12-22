@@ -63,6 +63,10 @@ export interface SessionControlResult {
   startSession: (params: SessionStartParams) => Promise<boolean>;
   stopSession: () => Promise<boolean>;
   emergencyStop: () => Promise<void>;
+  /** INC-G1-2 · UX-001 · Y562 karar 5: SON durdurma isteği (seans STOP 409 / teyitsiz liste ya da ACİL DURDUR) donanım STOP'unu
+   *  DOĞRULAYAMADI mı — SENKRON (ref). Seans kapanmadan ÖNCE kurulur → ekranın düşen kenar etkisi gözlem notunu açmadan okur
+   *  (kartın Durdur'u ve kancanın 409 uyarısı ekrana başka yoldan ulaşmıyordu). Her durdurma isteğinde ve yeni seansta sıfırlanır. */
+  durdurmaTeyitsiz: () => boolean;
   /** ⚠️ D1.66 (B-1.2): son seansın DB satır kimliği — seans BİTİNCE de korunur (gözlem notu bitişten SONRA yazılır).
    *  Not `/api/session/notes`'a bununla gider; sunucu YALNIZ o satıra yazar. Bilinmiyorsa null (eski sunucu). */
   dbSessionId: number | null;
@@ -122,6 +126,8 @@ export function useSessionControl(): SessionControlResult {
   const [error, setError] = useState<string | null>(null);
   // `error` state'inin SENKRON ikizi (stale-closure okumaları için — bkz. lastError).
   const lastErrorRef = useRef<string | null>(null);
+  /** INC-G1-2: son durdurma isteğinin teyitsizliği (bkz. arayüz `durdurmaTeyitsiz`). */
+  const durdurmaTeyitsizRef = useRef(false);
   const setErrorBoth = useCallback((e: string | null) => {
     lastErrorRef.current = e;
     setError(e);
@@ -209,6 +215,7 @@ export function useSessionControl(): SessionControlResult {
   const benimse = useCallback((ws: ActiveTreatment) => {
     const totalSec = Math.max(0, Number(ws.durationSec) || 0);
     const elapsed = Math.max(0, Number(ws.elapsedSec) || 0);
+    durdurmaTeyitsizRef.current = false; // INC-G1-2: benimsenen yeni seans
     setIsActive(true);
     setTreatment({ ...ws, isActive: true });
     startTimer(totalSec, elapsed);
@@ -261,6 +268,7 @@ export function useSessionControl(): SessionControlResult {
   const stopSession = useCallback(async (): Promise<boolean> => {
     // D1.82: başlatma uçuştaysa geç gelen yanıttan sonra STOP yeniden gönderilsin (aşağıda startSession).
     if (startUcustaRef.current) startSonrasiDurdurRef.current = true;
+    durdurmaTeyitsizRef.current = false;
     setSessionStopping(true);
     try {
       // P1 audit 2026-06-28: apiPost ağ-hatası/non-2xx'te THROW ETMEZ → fallback(null) döner.
@@ -302,6 +310,8 @@ export function useSessionControl(): SessionControlResult {
       // (eski backend ile konuşuluyorsa) eski alan hâlâ okunur → iki yön de çalışır.
       const teyitsiz: number[] =
         teyitsizHttp ?? (Array.isArray(res?.hardware_stop_unconfirmed) ? res.hardware_stop_unconfirmed : []);
+      // INC-G1-2: 409 (liste boş olsa da) ya da liste → teyitsiz; seans kapanmadan (setIsActive) ÖNCE kurulur.
+      durdurmaTeyitsizRef.current = teyitsizHttp !== null || teyitsiz.length > 0;
       if (teyitsiz.length > 0) {
         platformAlert(
           t("kontrol.ekran.durdurmaOnaylanamadi"),
@@ -368,6 +378,7 @@ export function useSessionControl(): SessionControlResult {
       }
 
       if (result?.status === "success" || result?.session) {
+        durdurmaTeyitsizRef.current = false; // INC-G1-2: yeni seans — önceki durdurmanın teyitsizliği taşınmaz
         // D1.66: seansın DB kimliği (yanıt `session.db_session_id`); yoksa null — eski kimlik TAŞINMAZ.
         const _db = (result?.session as { db_session_id?: unknown } | undefined)?.db_session_id;
         setDbSessionId(typeof _db === "number" ? _db : null);
@@ -405,7 +416,9 @@ export function useSessionControl(): SessionControlResult {
     emitToast(kritikMetin("guvenlik.acilDurdur.gonderiliyor"), "info");
     // Durdurma mantığı services/emergencyStop.ts'te (tek kaynak) — çıkış/profil-değiştirme kapıları
     // da aynı fonksiyonu çağırır, böylece davranış hiçbir yerde ayrışmaz.
+    durdurmaTeyitsizRef.current = false;
     const { confirmed, kartReddetti } = await performEmergencyStop();
+    durdurmaTeyitsizRef.current = !confirmed; // INC-G1-2: seans kapanmadan ÖNCE (mandal gelmeyebilir — sunucuya ulaşılamadı)
     stopTimer();
     setIsActive(false);
     setTreatment((prev) => prev ? { ...prev, isActive: false } : null);
@@ -435,6 +448,7 @@ export function useSessionControl(): SessionControlResult {
     stopping,
     error,
     lastError: () => lastErrorRef.current,
+    durdurmaTeyitsiz: () => durdurmaTeyitsizRef.current,
     startSession,
     stopSession,
     emergencyStop,

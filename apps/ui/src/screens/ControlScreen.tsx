@@ -109,7 +109,7 @@ export function ControlScreen() {
     // `error` state'i YERİNE `lastError()`: state, onu tetikleyen `await startSession(...)`
     // satırının hemen ardından bu render'ın closure'ında HENÜZ güncel değildi → uyarı kutusu
     // bir ÖNCEKİ hatayı (ilk denemede de null) gösteriyordu.
-    loading, starting, sessionStopping, stopping, lastError, startSession, stopSession, emergencyStop,
+    loading, starting, sessionStopping, stopping, lastError, startSession, stopSession, emergencyStop, durdurmaTeyitsiz,
     dbSessionId, benimse,
   } = useSessionControl();
 
@@ -733,7 +733,9 @@ export function ControlScreen() {
   }, [isActive, treatment, patientName, dbSessionId]);
 
   useEffect(() => {
-    if (prevActiveRef.current && !isActive && lastSessionRef.current && !teyitsizDurdurmaRef.current) {
+    // INC-G1-2: kancanın KENDİ durdurma sonucu (/session/stop 409 · kartın Durdur'u · teyitsiz ACİL DURDUR) da pencereyi açmaz — kanca
+    // bayrağı seansı kapatmadan ÖNCE kurar. `?.`: kancayı sahte eden eski kapılar alanı vermez (teyitli sayılır).
+    if (prevActiveRef.current && !isActive && lastSessionRef.current && !teyitsizDurdurmaRef.current && !durdurmaTeyitsiz?.()) {
       setObsSession(lastSessionRef.current);
     }
     prevActiveRef.current = isActive;
