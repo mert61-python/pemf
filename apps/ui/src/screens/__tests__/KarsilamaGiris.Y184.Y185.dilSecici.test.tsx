@@ -137,7 +137,9 @@ describe("Y185 — profil kartı vaadi ve eşleştirme rehberi yolu GERÇEĞİ s
     expect(u.getByText(aciklama)).toBeTruthy();
     for (const metin of [aciklama, i18n.t("giris.hosGeldin.sahipIpucu")]) {
       expect(metin).not.toMatch(/seans|session|tek tuş|tek-tuş|one tap|one-touch|kontrol|control/i);
-      expect(metin).toMatch(/teşhis|diagnosis/i);
+      // UX-078 (Y562 karar 8): kart profilin işini söyler ama tanı iddiası yok — 'ön değerlendirme' / 'preliminary assessment'.
+      expect(metin).toMatch(/ön değerlendirme|preliminary assessment/i);
+      expect(metin).not.toMatch(/teşhis|diagnos/i);
     }
   });
 

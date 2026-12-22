@@ -1189,6 +1189,20 @@
       "giris.hosGeldin.altBaslik"
      ],
      "gerekce": "TR DEĞİŞTİ — UX-060 (Y562, LİSTE-243-TAMAM): başlatıcı ne KURULACAĞINI, uygulama bugünkü kipi sorar → 'Bugün nasıl kullanacaksınız?' (anahtar aynı, değer değişti); bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
+     "once": "Kamerayla akıllı teşhis yapın, hayvanlarınızın kayıtlarını tutun ve analiz geçmişini görün. Karmaşık ayarlarla uğraşmayın.",
+     "sonra": [
+      "giris.hosGeldin.sahipAciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-078 (Y562 karar 8, LİSTE-243-TAMAM): tıbbi tanı iddiası yok — 'akıllı teşhis' → 'yapay zekâ ön değerlendirmesi' (anahtar aynı, değer değişti); bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
+     "once": "Kamerayla akıllı teşhis, hayvan kayıtları ve analiz geçmişi",
+     "sonra": [
+      "giris.hosGeldin.sahipIpucu"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-078 (Y562 karar 8, LİSTE-243-TAMAM): tıbbi tanı iddiası yok — 'akıllı teşhis' → 'yapay zekâ ön değerlendirmesi' (anahtar aynı, değer değişti); bilinçli içerik değişikliği, gerileme değil"
     }
    ],
    "not": ""
