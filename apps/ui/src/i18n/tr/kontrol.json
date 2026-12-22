@@ -130,6 +130,7 @@
     "literaturYok": "⚠️ Bu hedef için literatür protokolü yok — genel (wellness) dozu uygulanıyor. Hedefe özel doz istiyorsanız parametreleri elle ayarlayın.",
     "manuelBaslatilamadi": "Manuel seans başlatılamadı (zaten aktif seans olabilir).",
     "manuelBaslik": "Manuel Mod — Bobin Bazlı Kontrol",
+    "onceBaglanin": "Önce cihaza bağlanın — bağlantı yokken seans başlatılamaz.",
     "otomatikAciklama": "Hedef durumu seçin, sistem literatür tabanlı parametreleri otomatik ayarlar.",
     "otomatikBaslat": "🤖 Otomatik Seansı Başlat",
     "otomatikBaslik": "Otomatik Mod — Hedefe Göre Protokol",

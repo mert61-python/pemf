@@ -21,9 +21,9 @@ afterEach(async () => {
   });
 });
 
-it("Türkçe: rozet metinleri göç öncesiyle aynı (CANLI / OFFLINE)", () => {
+it("Türkçe: rozet metinleri (CANLI / BAĞLI DEĞİL — UX-101 22-12: Türkçede İngilizce 'OFFLINE' kalktı)", () => {
   expect(i18n.t("ana.rozetCanli")).toBe("CANLI");
-  expect(i18n.t("ana.rozetCevrimdisi")).toBe("OFFLINE");
+  expect(i18n.t("ana.rozetCevrimdisi")).toBe("BAĞLI DEĞİL");
   expect(i18n.t("sensor.rozetCanli")).toBe("CANLI");
 });
 

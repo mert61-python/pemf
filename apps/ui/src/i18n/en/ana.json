@@ -9,7 +9,9 @@
   "calisanBobinDisi": "Running coils: {{count}} | Outside a session context — hardware is energized",
   "calisanBobinKalan": "Running coils: {{count}} | Remaining: {{kalan}} min",
   "cihazAgi": "Device Network",
+  "cihazaBagliDegil": "Not connected to the device",
   "dakika": "{{dk}} min",
+  "degerlerDogrulanamadi": "Values could not be verified",
   "donanim": "Hardware",
   "donanimCalisiyor": "⚠️ HARDWARE IS RUNNING",
   "hastaOzeti": "Patient Summary",
@@ -51,6 +53,7 @@
     "toplamRozet": "Total {{n}}",
     "veriYok": "No Data"
   },
+  "onceBaglanin": "Connect to the device first.",
   "plan": {
     "baslangic": "Starter",
     "deneme_one": "Trial · {{count}} day left",
@@ -60,5 +63,6 @@
   "rozetCanli": "LIVE",
   "rozetCevrimdisi": "OFFLINE",
   "rozetEslesmemis": "NOT PAIRED",
-  "sistemHazir": "System Ready"
+  "sistemHazir": "System Ready",
+  "sonBilinen": "Last known values · {{saat}}"
 }

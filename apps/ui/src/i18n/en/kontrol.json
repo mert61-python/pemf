@@ -130,6 +130,7 @@
     "literaturYok": "⚠️ There is no literature protocol for this goal — the general (wellness) dose is being applied. If you want a goal-specific dose, set the parameters manually.",
     "manuelBaslatilamadi": "The manual session could not be started (there may already be an active session).",
     "manuelBaslik": "Manual Mode — Per-Coil Control",
+    "onceBaglanin": "Connect to the device first — a session cannot be started without a connection.",
     "otomatikAciklama": "Select the target condition; the system sets literature-based parameters automatically.",
     "otomatikBaslat": "🤖 Start Automatic Session",
     "otomatikBaslik": "Automatic Mode — Protocol by Goal",

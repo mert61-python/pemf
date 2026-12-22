@@ -24,11 +24,18 @@ import { useTranslation } from "react-i18next";
 import { kritikMetin, useKritikDil } from "@/i18n/kritik";
 import { useUserMode } from "@/context/UserModeContext";
 import { profilSozlugu } from "@/utils/profilSozlugu";
+import { etkinBicimYereli } from "@/i18n/dil";
 
 export function DashboardScreen() {
   const { t } = useTranslation();
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir
-  const { snapshot, wsConnected, eslesmemis } = useLiveData();
+  const { snapshot, wsConnected, eslesmemis, sonVeriZamani } = useLiveData();
+  // UX-101: bağlantı yokken eski değerler "gerçek" gibi sunulmaz — soluk + "son bilinen HH:MM"; "Sistem Hazır" yerine "Cihaza bağlı
+  // değil". Bağlantı / zaman her çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince gösterge kalkar). Kırmızı bant kabukta KALIR.
+  const baglantiYok = !wsConnected;
+  const sonBilinen = sonVeriZamani
+    ? t("ana.sonBilinen", { saat: new Date(sonVeriZamani).toLocaleTimeString(etkinBicimYereli(), { hour: "2-digit", minute: "2-digit" }) })
+    : t("ana.degerlerDogrulanamadi");
   // SHP-6: eşleşmesi kaldırılmış / eşleştirilmemiş telefon, soketi de kapalıyken "ÇEVRİMDIŞI" değil EŞLEŞTİRİLMEMİŞ der (kırmızı) —
   // cihaz ağda; eksik olan eşleşme. Açık ve geçerli soket varken (başka cihazın 401'i) CANLI doğrudur.
   const eslesmemisGoster = eslesmemis === true && !wsConnected;
@@ -76,7 +83,8 @@ export function DashboardScreen() {
             olunca ESP kapısız "online" yazdığı için rozet ESP kapalıyken YEŞİL yanıyordu (31.10 ölçüldü). */}
         {espEtkinMi(snapshot) && <StatusPill label="ESP / MQTT" state={snapshot.mqtt} />}
         {/* TD1: kart bağlı ama yazılımı uyumsuzsa "Donanım" YEŞİL OLMAZ (tezgâh: uyumsuz kartta yeşildi). */}
-        <StatusPill label={t("ana.donanim")} state={donanimRozetDurumu(snapshot)} />
+        {/* UX-101: bağlantı yokken kartın durumu BİLİNMİYOR → yeşil "Donanım ●" değil, uyarı rengi. */}
+        <StatusPill label={t("ana.donanim")} state={baglantiYok ? "warning" : donanimRozetDurumu(snapshot)} />
         {/* İNTERNET — NÖTR BİLGİ, ARIZA DEĞİL. Bu cihaz internetsiz tam çalışır; internet
             yalnız UZAKTAN ERİŞİM içindir. Kırmızı rozet yerine ne kaybedildiğini söyler. */}
         {snapshot.internet === "offline" && (
@@ -95,7 +103,10 @@ export function DashboardScreen() {
       {/* BE 2d (sahip 31.10): bağlantı yokken ikinci bant ("Canlı bağlantı yok …") KALDIRILDI — kabuğun bandı aynı şeyi söylüyor
           ve eylem veriyor (dokun → bağlanma seçenekleri). */}
 
+      {/* UX-101: bağlantı yokken ölçümler soluk + son bilinen zaman. */}
+      {baglantiYok && <Text style={styles.sonBilinen}>{sonBilinen}</Text>}
       {/* Metrics */}
+      <View style={baglantiYok && styles.soluk} testID="ana-olcumler">
       <ResponsiveGrid>
         <MetricCard label={t("ana.aktifFrekans")} value={`${at.frequencyHz || 0} Hz`} tone={colors.primary} />
         {/* D1.89 · B-6.27: etiket HANGİ sayının gösterildiğini söyler (ölçülen / kayıt / AI Pro duty); yoksa "—". */}
@@ -103,6 +114,7 @@ export function DashboardScreen() {
         <MetricCard label={t("ana.kalanSure")} value={t("ana.dakika", { dk: at.remainingMin || 0 })} tone={colors.success} />
         <MetricCard label={t("ana.bagliBobin")} value={`${connectedCount} / ${coilTotal}`} tone={colors.magenta} />
       </ResponsiveGrid>
+      </View>
 
       {/* Hero row */}
       <View style={styles.heroGrid}>
@@ -139,7 +151,9 @@ export function DashboardScreen() {
               ? (modEtiketi(t, at.mode) || t("ana.aktifSeans"))
               : hardwareRunning
                 ? t("ana.donanimCalisiyor")
-                : t("ana.sistemHazir")}
+                : baglantiYok
+                  ? t("ana.cihazaBagliDegil")
+                  : t("ana.sistemHazir")}
           </Text>
           {hardwareRunning ? (
             <Text style={styles.body}>
@@ -148,7 +162,7 @@ export function DashboardScreen() {
                 : t("ana.calisanBobinDisi", { count: runningCount })}
             </Text>
           ) : (
-            <Text style={styles.body}>{t("ana.kontrolPanelinden")}</Text>
+            <Text style={styles.body}>{baglantiYok ? t("ana.onceBaglanin") : t("ana.kontrolPanelinden")}</Text>
           )}
         </Card>
       </View>
@@ -184,11 +198,13 @@ export function DashboardScreen() {
       {coils.length === 0 ? (
         <Text style={styles.coilEmptyText}>{t("ana.bobinVerisiBekleniyor")}</Text>
       ) : (
-        <ResponsiveGrid minItemWidth={280}>
-          {coils.map((coil) => (
-            <CoilCard key={coil.id} coil={bobinKartiVerisi(coil)} />
-          ))}
-        </ResponsiveGrid>
+        <View style={baglantiYok && styles.soluk}>
+          <ResponsiveGrid minItemWidth={280}>
+            {coils.map((coil) => (
+              <CoilCard key={coil.id} coil={bobinKartiVerisi(coil)} />
+            ))}
+          </ResponsiveGrid>
+        </View>
       )}
       {/* Y306 (madde 6): MLX alanı bobin kartında değil — AYRI kabin sensörü kartı. */}
       <KabinSensoruKarti />
@@ -210,6 +226,9 @@ export function DashboardScreen() {
 }
 
 const styles = StyleSheet.create({
+  // UX-101: bağlantı yokken eski değerler soluk + son bilinen zaman satırı.
+  soluk: { opacity: 0.45 },
+  sonBilinen: { color: colors.warning, fontSize: typography.small, fontWeight: "700" },
   internetYok: {
     paddingHorizontal: spacing.sm,
     paddingVertical: 4,

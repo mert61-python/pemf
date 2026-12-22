@@ -197,6 +197,8 @@ export interface LiveDataContextValue {
   telemetryStale: boolean;
   /** En az bir kez GERÇEK veri alındı mı (false iken ekrandaki değerler mock/örnek). */
   haveRealData: boolean;
+  /** UX-101: son GERÇEK verinin zamanı (ms; hiç yoksa null) — bağlantı kopunca "son bilinen HH:MM" için; kopunca değer KALIR. */
+  sonVeriZamani: number | null;
   /** Elle yeniden bağlan: WS'i yeniden kur + keşif merdivenini çalıştır. */
   reconnect: () => void;
   /** Live AI Vision data for Closed-Loop mode */
@@ -234,6 +236,7 @@ const LiveDataContext = createContext<LiveDataContextValue>({
   connectionQuality: "offline",
   telemetryStale: false,
   haveRealData: false,
+  sonVeriZamani: null,
   reconnect: () => {},
   aiVisionFresh: false,
   donanimBelirsiz: false,
@@ -827,6 +830,8 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   // context'i canlı-veri / durağan-API olarak İKİYE bölmek gerekir — bu ayrı bir refactor.)
   // D1.E03 · A-59: STM belirsizliği uygulama boyu kilitli (kabuk söküm kapısı ekran değişse de görür).
   const donanimBelirsiz = useStmBelirsiz(snapshot);
+  // UX-101: son gerçek verinin zamanı dışarı verilir (ref → çizim anındaki değer; bağlantı değişince değer yeniden okunur).
+  const sonVeriZamani = haveRealData ? lastDataTsRef.current : null;
 
   const value = useMemo(
     () => ({
@@ -840,6 +845,7 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
       connectionQuality,
       telemetryStale,
       haveRealData,
+      sonVeriZamani,
       reconnect,
       aiVisionData,
       aiVisionFresh,
@@ -851,7 +857,7 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
       eslesmemis,
     }),
     [snapshot, sensorHistory, wsConnected, unreadCount, markAllRead,
-     clearNotifications, refresh, connectionQuality, telemetryStale, haveRealData, reconnect,
+     clearNotifications, refresh, connectionQuality, telemetryStale, haveRealData, sonVeriZamani, reconnect,
      aiVisionData, aiVisionFresh, donanimBelirsiz, alanHaritasi, alanAbone, ikizAbone, ikizDinle, eslesmemis]
   );
 

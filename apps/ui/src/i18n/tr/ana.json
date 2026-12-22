@@ -9,7 +9,9 @@
   "calisanBobinDisi": "Çalışan bobin: {{count}} | Seans bağlamı dışı — donanım enerjili",
   "calisanBobinKalan": "Çalışan bobin: {{count}} | Kalan: {{kalan}} dk",
   "cihazAgi": "Cihaz Ağı",
+  "cihazaBagliDegil": "Cihaza bağlı değil",
   "dakika": "{{dk}} dk",
+  "degerlerDogrulanamadi": "Değerler doğrulanamadı",
   "donanim": "Donanım",
   "donanimCalisiyor": "⚠️ DONANIM ÇALIŞIYOR",
   "hastaOzeti": "Hasta Özeti",
@@ -51,6 +53,7 @@
     "toplamRozet": "Toplam {{n}}",
     "veriYok": "Veri Yok"
   },
+  "onceBaglanin": "Önce cihaza bağlanın.",
   "plan": {
     "baslangic": "Başlangıç",
     "deneme_one": "Deneme · {{count}} gün kaldı",
@@ -58,7 +61,8 @@
     "dogrulanamadi": "Abonelik doğrulanamadı (internet yok)"
   },
   "rozetCanli": "CANLI",
-  "rozetCevrimdisi": "OFFLINE",
+  "rozetCevrimdisi": "BAĞLI DEĞİL",
   "rozetEslesmemis": "EŞLEŞTİRİLMEMİŞ",
-  "sistemHazir": "Sistem Hazır"
+  "sistemHazir": "Sistem Hazır",
+  "sonBilinen": "Son bilinen değerler · {{saat}}"
 }

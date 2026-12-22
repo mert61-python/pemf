@@ -87,7 +87,13 @@ const AUTO_TARGETS = [
 export function ControlScreen() {
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir; çeviri sisteminden BAĞIMSIZ
   const { t } = useTranslation();
-  const { snapshot, telemetryStale } = useLiveData();
+  const { snapshot, telemetryStale, wsConnected } = useLiveData();
+  // UX-101: bağlantı yokken Başlat PASİF + "önce bağlanın" (eskiden etkin görünüyordu). ACİL DURDUR her zaman etkin. Bağlantı her
+  // çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince düğmeler yeniden etkin).
+  const baglantiYok = wsConnected === false;
+  const onceBaglanin = baglantiYok ? (
+    <Text style={styles.onceBaglanin} testID="kontrol-once-baglanin">{t("kontrol.ekran.onceBaglanin")}</Text>
+  ) : null;
   // D1.89: WS'teki AKTİF seans (ölçülen yoğunluk + AI Pro duty temsili bunun alanlarıdır). Etkin değilse null.
   const wsSeans = snapshot.activeTreatment?.isActive === true ? snapshot.activeTreatment : null;
   const { selectedPatient, kontrolHafizasi } = useAppNav();
@@ -876,10 +882,12 @@ export function ControlScreen() {
 
           <CoilSelector coils={coils} selected={selectedCoils} onToggle={toggleCoil} stmConnected={isStmConnected} gorunur={gorunurBobinler} />
 
+          {onceBaglanin}
           <StartButton
             label={t("kontrol.ekran.otomatikBaslat")}
             onPress={handleStartAuto}
-            disabled={isActive || loading}
+            disabled={isActive || loading || baglantiYok}
+            testID="kontrol-otomatik-baslat"
           />
         </View>
       )}
@@ -906,12 +914,13 @@ export function ControlScreen() {
             <SurusKipiSecici coils={coils} stmConnected={isStmConnected} disabled={isActive} />
             {/* KT1b (Y402): İKİ Başlat — adı, rengi ve ikonu ayrı; altında NE ile sürdüğünü söyleyen satır (Düğme etiketi gerçeği
                 söylesin). İkisi de TEK `/session/start` (tek paket, aynı an); seans kartı hangisiyle başladığını yazar. */}
+            {onceBaglanin}
             <View style={styles.manualBtnRow}>
               <View style={{ flex: 1 }}>
                 <StartButton
                   label={t("kontrol.ekran.topluBaslat")}
                   onPress={handleStartToplu}
-                  disabled={isActive || loading}
+                  disabled={isActive || loading || baglantiYok}
                   testID="kontrol-toplu-baslat"
                 />
                 <Text style={styles.hint}>{t("kontrol.ekran.topluBaslatIpucu")}</Text>
@@ -920,7 +929,7 @@ export function ControlScreen() {
                 <StartButton
                   label={t("kontrol.ekran.bobinAyarlariylaBaslat")}
                   onPress={handleStartBobin}
-                  disabled={isActive || loading}
+                  disabled={isActive || loading || baglantiYok}
                   color="#7c3aed"
                   testID="kontrol-bobin-ayarlariyla-baslat"
                 />
@@ -1299,6 +1308,8 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   startBtnDisabled: { opacity: 0.4 },
+  // UX-101: bağlantı yokken başlatma düğmelerinin nedeni.
+  onceBaglanin: { color: colors.warning, fontSize: typography.small, fontWeight: "700", marginBottom: spacing.sm },
   manualBtnRow: { flexDirection: "row", gap: spacing.sm },
   startBtnText: { color: "#fff", fontWeight: "800", fontSize: typography.body, textAlign: "center", alignSelf: "stretch" },
 

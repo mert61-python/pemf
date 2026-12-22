@@ -50,7 +50,7 @@ it("KRİTİK: eşleştirilmemiş + soket kapalı → rozet kırmızı 'EŞLEŞT�
   mockCanli = { wsConnected: false, eslesmemis: true };
   const u = render(<DashboardScreen />);
   expect(u.queryByText("CANLI")).toBeNull();
-  expect(u.queryByText("OFFLINE")).toBeNull();
+  expect(u.queryByText("BAĞLI DEĞİL")).toBeNull(); // UX-101: TR rozet "OFFLINE" → "BAĞLI DEĞİL"
   expect(renk(u, "EŞLEŞTİRİLMEMİŞ")).toBe(colors.danger);
 });
 
@@ -61,9 +61,9 @@ it("KARŞIT: eşleştirilmemiş sinyali var ama soket AÇIK ve geçerli → CANL
   expect(u.queryByText("EŞLEŞTİRİLMEMİŞ")).toBeNull();
 });
 
-it("KARŞIT: eşleşmiş, soket kapalı → eskisi gibi ÇEVRİMDIŞI (sarı)", () => {
+it("KARŞIT: eşleşmiş, soket kapalı → eskisi gibi ÇEVRİMDIŞI (sarı; UX-101'den beri TR 'BAĞLI DEĞİL')", () => {
   mockCanli = { wsConnected: false };
   const u = render(<DashboardScreen />);
   expect(u.queryByText("EŞLEŞTİRİLMEMİŞ")).toBeNull();
-  expect(renk(u, "OFFLINE")).toBe("#f59e0b");
+  expect(renk(u, "BAĞLI DEĞİL")).toBe("#f59e0b");
 });
