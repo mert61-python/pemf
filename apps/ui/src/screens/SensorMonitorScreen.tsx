@@ -343,7 +343,8 @@ function Metric({ label, value, color }: { label: string; value: string; color: 
 }
 
 const styles = StyleSheet.create({
-  sondaRozet: { color: "#22c55e", fontSize: 9, fontWeight: "700", marginLeft: "auto" },
+  // UX-075 (Y562): en küçük yazı 12 px — sabit 9 / rf(11) / rf(12) (320 px telefonda 9–11) yerine taban belirteçler.
+  sondaRozet: { color: "#22c55e", fontSize: typography.small, fontWeight: "700", marginLeft: "auto" },
   // [S4 adım 3] Alt boşluk TEK yerde: AppShell içerik ScrollView'ı rs(160)+güvenli alan (mobil) /
   // rs(84) (masaüstü) veriyor. Ekranın kendi paddingBottom'ı bunun ÜSTÜNE binip sayfa sonunda
   // ~200 px ölü alan bırakıyordu.
@@ -409,7 +410,7 @@ const styles = StyleSheet.create({
   },
   coilBtnOffline: { opacity: 0.4 },
   coilBtnDot: { width: rs(6), height: rs(6), borderRadius: 3 },
-  coilBtnText: { color: colors.textMuted, fontSize: rf(12), fontWeight: "600" },
+  coilBtnText: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "600" },
 
   // SHP-11 (c): bobin durum şeridi — sarmalı tek satır (dar ekranda alta iner).
   serit: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, alignItems: "center" },
@@ -429,7 +430,7 @@ const styles = StyleSheet.create({
   statDot: { width: rs(8), height: rs(8), borderRadius: 4 },
   statCardTitle: { color: colors.text, fontWeight: "700", fontSize: typography.small },
   metric: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  metricLabel: { color: colors.textMuted, fontSize: rf(11) },
-  metricValue: { fontWeight: "700", fontSize: rf(12), fontVariant: ["tabular-nums"] as any },
+  metricLabel: { color: colors.textMuted, fontSize: typography.small },
+  metricValue: { fontWeight: "700", fontSize: typography.caption, fontVariant: ["tabular-nums"] as any },
   offlineText: { color: "#475569", fontSize: typography.small, textAlign: "center", paddingVertical: spacing.sm },
 });

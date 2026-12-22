@@ -204,7 +204,8 @@ export function KpiDashboardScreen() {
       decimalPlaces: 0,
       propsForBackgroundLines: { strokeDasharray: "4 6", stroke: "#334155", strokeWidth: 1 },
       // SHP-14 d + SHP-9 b: eksen etiketleri + çubuk üstü sayılar uygulamanın yazı tipinde (tek kök).
-      propsForLabels: { fontSize: rf(11), fontWeight: "600", fontFamily: svgYaziAilesi("600") },
+      // UX-075: etiket punto tabanı 12 (rf(11) 320 px telefonda 10 idi).
+      propsForLabels: { fontSize: typography.small, fontWeight: "600", fontFamily: svgYaziAilesi("600") },
       propsForTopLabels: { fontFamily: svgYaziAilesi("700") },
       useShadowColorFromDataset: false
     };
@@ -241,9 +242,9 @@ export function KpiDashboardScreen() {
       ? modeEntries.map(([name, count], i) => ({
           name: modEtiketi(t, name), population: Number(count) || 0,
           color: PIE_COLORS[i % PIE_COLORS.length],
-          legendFontColor: "#94a3b8", legendFontSize: rf(12)
+          legendFontColor: "#94a3b8", legendFontSize: typography.caption
         }))
-      : [{ name: t("ana.kpi.veriYok"), population: 1, color: "#334155", legendFontColor: "#94a3b8", legendFontSize: rf(12) }];
+      : [{ name: t("ana.kpi.veriYok"), population: 1, color: "#334155", legendFontColor: "#94a3b8", legendFontSize: typography.caption }];
     return (
       <ResponsiveGrid minItemWidth={300}>
         <Card style={styles.chartCard}>
@@ -469,7 +470,7 @@ const styles = StyleSheet.create({
     borderColor: "#1e293b",
   },
   tableRowOff: { opacity: 0.35 },
-  tableHead: { color: colors.textMuted, fontWeight: "700", fontSize: rf(11) },
+  tableHead: { color: colors.textMuted, fontWeight: "700", fontSize: typography.small }, // UX-075: ≥ 12
   tableCell: {
     flex: 1,
     minWidth: rs(34),
