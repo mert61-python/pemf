@@ -75,4 +75,11 @@ def test_KARSIT_D3_01_yerel_ve_LAN_istemci_degerleri_ALIR(istemci, uc, host):
             # LE1 (Y329): eşleştirme kodu YALNIZ cihazın kendi ekranına — LAN'daki cihaz kodu okuyup kendini eşleştiremez.
             assert govde.get(alan) is None and KOD not in r.text, f"{uc} kodu LAN'a verdi: {govde.get(alan)!r}"
             continue
+        if alan == "tunnelUrl" and host != "127.0.0.1" and uc != "/api/system/info":
+            # SHP-18 (b) (istem 136 G1): anahtarsız uçlar (sağlık / keşif) tünel adresini YALNIZ cihazın kendi ekranına verir — telefon
+            # tünel adresini buluttan alır, bu alanı okuyan istemci yok. Kimlik isteyen `/api/system/info` LAN'a (eşleşmişe) vermeyi sürdürür.
+            assert govde.get(alan) is None and TUNEL not in r.text, (
+                f"{uc} tünel adresini LAN'a verdi: {govde.get(alan)!r}"
+            )
+            continue
         assert govde.get(alan) == DEGER[alan], f"{uc} {alan} yerelde gelmedi (kapı kör olurdu): {govde.get(alan)!r}"

@@ -625,9 +625,14 @@ class HeadlessCore:
     def start_headless_services(self, *, ensure_mosquitto: bool = True) -> None:
         """Start Qt-free support services used by production service mode."""
         try:
+            # SHP-18 (a) (istem 136 G1; dışarıdan bakış `dis_goz.py`): ESP KAPALIYKEN (varsayılan, Ö.4-Y7) broker BAŞLATILMAZ — kimse
+            # kullanmıyor (STM seri hatta; ESP STOP'u `devre_disi`), ama mosquitto 0.0.0.0:1883 dinliyordu. Gözetim / durum yine koşar;
+            # ESP açılınca (`PEMF_ESP_ENABLED=1`) eskisi gibi başlatılır. Ayar dosyası (deps katmanı) DEĞİŞMEZ.
+            from servers.live_state import esp_etkin
+
             self.mosquitto_supervisor = MosquittoSupervisor(
                 port=1883,
-                ensure_running=ensure_mosquitto,
+                ensure_running=ensure_mosquitto and esp_etkin(),
                 start_mdns=True,
                 event_bus=self.event_bus,
             )

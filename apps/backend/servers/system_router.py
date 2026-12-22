@@ -386,8 +386,11 @@ async def health_check(request: Request):
         # `/api/auth/exchange` ile kendini eşleştiremesin (eskiden LAN'a veriliyordu, ölçüldü). Kod operatörün cihaz ekranından okuyup
         # telefona girdiği SIRDIR (A-60). Kapı: tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
         "pairingCode": (pairing_code if _cihaz_ekrani(request) else None),
+        # SHP-18 (b): `localIp` KALIR — telefon tünelden bağlıyken aynı Wi-Fi'de LAN'a geçmek için okur (`discovery.preferLanIfReachable`).
+        # `deviceId` KALIR (K2: keşif / yanlış-cihaz koruması / anahtar halkası). `tunnelUrl` artık YALNIZ cihazın kendi ekranına:
+        # telefon tünel adresini buluttan (kimlik + eşleştirme sırrıyla) alır; eşleşmemiş LAN istemcisine cihazın internet adresi verilmez.
         "localIp": local_ip,
-        "tunnelUrl": ((tunnel_url or None) if _local else None),
+        "tunnelUrl": ((tunnel_url or None) if _cihaz_ekrani(request) else None),
         "core_initialized": _api.state.core is not None,
         "stmConnected": bool(getattr(_api.state.core, "stm_is_connected", False)) if _api.state.core else False,
         # ⚠️ "BAĞLI" ile "UYUMLU" AYRI SORULARDIR (2026-09-18). Kart konuşuyor olabilir ama
@@ -609,23 +612,19 @@ async def favicon():
 async def discovery_info(request: Request):
     """Otomatik keşf endpoint'i. Telefon uygulaması bu endpoint'i sorgular."""
     from servers import api_server as _api
-    from servers.auth import is_local_request
     from servers.auto_discovery import _get_local_ip, get_api_port
     from servers.tunnel_manager import get_tunnel_url
 
-    # DENETIM P3: bu uc auth-MUAF (kesif icin) ve tunnelUrl'yi KOSULSUZ veriyordu; oysa
-    # /api/health ve /api/system/info ayni alani bilincli olarak _local'e kapatiyor (K1).
-    # Tunel uzerinden gelen kimliksiz bir cagirici icin tunnelUrl yeni bilgi degildir ama
-    # LAN'a sizmis herhangi bir cihaz icin cihazin INTERNET adresini ifsa eder → tutarli ol.
-    _h = request.headers
-    _via_proxy = bool(_h.get("cf-connecting-ip") or _h.get("cf-ray") or _h.get("x-forwarded-for"))
-    _local = is_local_request(request.client.host if request.client else "", _via_proxy)
+    # DENETIM P3: bu uc auth-MUAF (kesif icin) ve tunnelUrl'yi KOSULSUZ veriyordu → K1 ile _local'e kapatildi. SHP-18 (b): eşleşmemiş
+    # LAN istemcisi de cihazın INTERNET adresini almaz — yalnız cihazın kendi ekranı (telefon tünel adresini buluttan alır).
     return {
         "service": "PEMF-Vet",
         "version": _api._APP_VERSION,
         "localIp": _get_local_ip(),
         "port": get_api_port(),  # ⚠️ GERÇEK port (denetim 2026-08-17); env yoksa 8000
-        "tunnelUrl": ((get_tunnel_url() or None) if _local else None),
+        "tunnelUrl": (
+            (get_tunnel_url() or None) if _cihaz_ekrani(request) else None
+        ),  # SHP-18 (b): yalnız cihaz ekranı
         "capabilities": ["rest", "websocket", "mqtt", "ai", "database"],
     }
 
