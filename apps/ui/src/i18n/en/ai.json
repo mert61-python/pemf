@@ -604,6 +604,10 @@
     "kayitSuruyor": "The analysis result may still be being saved to history — the device did not respond in time. Do not run the analysis again (the record would be duplicated); refresh AI History in a few minutes.",
     "teshisSirasinda": "An error occurred during the assessment."
   },
+  "hataKutusu": {
+    "neYapmali": "What to do: check the input (image, file or values) and the connection, then try again; if the message names an action, do that first.",
+    "tekrarDene": "Try again"
+  },
   "hayvanSahibi": {
     "aciklama": "Take a photo of your furry friend and let the AI instantly analyze their pain and stress level. If needed, consult your veterinarian.",
     "agriSkoru": "Pain Score (FGS):",

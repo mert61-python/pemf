@@ -513,7 +513,7 @@ function PetOwnerAiScreen() {
   const { t } = useTranslation();
   // Galeri ASIL okuma yuzeyi: daha yuksek tavan, AYNI responsive oran (bkz. useGaleriYuksekligi).
   const galeriH = useGaleriYuksekligi();
-  const { showToast } = useToast();
+  const { showToast, analizHatasi } = useAnalizHatasi();  // UX-067
   const { session } = useAuth();
   // Sonuç + görüntü modül-cache'ten init → tab değişip geri gelince KAYBOLMAZ (yeni analize/hastaya kadar kalıcı).
   const [imageUri, setImageUri] = useState<string | null>(moduleCache.pet_owner?.imageUri ?? null);
@@ -777,7 +777,7 @@ function PetOwnerAiScreen() {
                 }} />
               </View>
               <View style={{ flex: 1 }}>
-                <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.hayvanSahibi.teshisEt")} onPress={() => analyzeImage()} disabled={loading} icon={loading ? <ActivityIndicator color="#fff" /> : <Sparkles color="#fff" size={16} />} /><AnalizBekleme yukleniyor={loading} />
+                <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.hayvanSahibi.teshisEt")} onPress={() => analyzeImage()} disabled={loading} icon={loading ? <ActivityIndicator color="#fff" /> : <Sparkles color="#fff" size={16} />} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={() => analyzeImage()} />
               </View>
             </View>
           </View>
@@ -881,7 +881,7 @@ const catSoundAdvice = (): Record<string, { emoji: string; title: string; text: 
  */
 function PetOwnerSoundCard() {
   const { t } = useTranslation();
-  const { showToast } = useToast();
+  const { showToast, anlikToast, analizHatasi } = useAnalizHatasi();  // UX-067
   // D2.69: ses analizi de seçili hastanın adıyla kaydedilir.
   const { selectedPatient: secili } = useAppNav();
   const [audioUri, setAudioUri] = useState<string | null>(moduleCache.pet_owner_sound?.audioUri ?? null);
@@ -906,7 +906,7 @@ function PetOwnerSoundCard() {
       recorder.record();
       setIsRecording(true); setResult(null); setAudioUri(null); setWebFile(null); setTreatmentStatus("");
     } catch (e) {
-      showToast(t("ai.ses.kayitBaslatilamadi"), "error");
+      anlikToast(t("ai.ses.kayitBaslatilamadi"), "error");
     }
   };
 
@@ -916,7 +916,7 @@ function PetOwnerSoundCard() {
       await recorder.stop();
       setAudioUri(recorder.uri || null); setFileName("kayıt.m4a");
     } catch (e) {
-      showToast(t("ai.ses.kayitDurdurulamadi"), "error");
+      anlikToast(t("ai.ses.kayitDurdurulamadi"), "error");
     }
   };
 
@@ -1006,7 +1006,7 @@ function PetOwnerSoundCard() {
       </View>
 
       <View style={{ marginTop: spacing.md }}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ses.sesiAnalizEt")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!audioUri || loading || isRecording} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ses.sesiAnalizEt")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!audioUri || loading || isRecording} onPress={analyze} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!audioUri || isRecording} />
       </View>
 
       {advice && (
@@ -1209,6 +1209,51 @@ function AnalizBekleme({ yukleniyor }: { yukleniyor: boolean }) {
 /** UX-116: fantom tümör listesi bu sayıdan uzunsa katlı başlar. */
 const FANTOM_KATLAMA_ESIGI = 5;
 
+/** UX-067: analiz hatası yalnız 3 sn'lik tostta görünüp kayboluyordu ("bastım, olmadı"; 37 sözcüklü iletiyi okumaya süre yetmiyordu).
+ *  Hata tostu AYNEN gider (anlık dikkat) + modülün içinde KALICI kutu: ileti + "Ne yapmalı" + [Tekrar dene] / [Kapat]. Kutu yeni analiz
+ *  başlayınca (yükleme) kendiliğinden kalkar. Modülün `useToast` çağrısının yerine geçer — hata dışı tostlar değişmez.
+ *  `showToast` ve `kapat` STABİL (useCallback): modüllerde `showToast` effect / useCallback bağımlılığında durur (VisionModule otonom
+ *  yönlendirmesi) — ToastProvider'ın stabil referans sözleşmesi korunur. Analiz DIŞI hatalar (ses kaydı başlatılamadı / durdurulamadı —
+ *  [Tekrar dene] onları düzeltmez, analizi yollardı) `anlikToast` ile yalnız tostta kalır. */
+function useAnalizHatasi() {
+  const { showToast: anlikToast } = useToast();
+  const [hata, setHata] = useState<string | null>(null);
+  const showToast = useCallback((m: string, tur?: Parameters<typeof anlikToast>[1]) => {
+    if (tur === "error") setHata(m);
+    anlikToast(m, tur);
+  }, [anlikToast]);
+  const kapat = useCallback(() => setHata(null), []);
+  return { showToast, anlikToast, analizHatasi: { hata, kapat } };
+}
+
+function AnalizHataKutusu({ durum, yukleniyor, onTekrar, tekrarOlmaz = false }: {
+  durum: { hata: string | null; kapat: () => void };
+  yukleniyor: boolean;
+  onTekrar: () => void;
+  /** Analiz düğmesinin pasif olduğu koşul (yükleme hariç — kutu yüklemede zaten yok): girdi yokken / kayıt ya da canlı sürerken
+   *  [Tekrar dene] de pasif (işleyici girdisiz çağrılmaz; düğmeyle AYNI kapı). */
+  tekrarOlmaz?: boolean;
+}) {
+  const { t } = useTranslation();
+  const { kapat } = durum;
+  useEffect(() => {
+    if (yukleniyor) kapat();
+  }, [yukleniyor, kapat]);
+  if (!durum.hata || yukleniyor) return null;
+  // Rol `alert` YOK: anlık duyuruyu hata tostu (ToastProvider `role="alert"`) zaten yapar — kutu KALICI içeriktir; ikinci `alert`
+  // ekran okuyucuya aynı iletiyi iki kez okutur ve ekrandaki iletiyi `[role="alert"]` ile okuyan kapıları kutuya yöneltirdi.
+  return (
+    <View testID="analiz-hata-kutusu" style={styles.hataKutusu}>
+      <Text style={styles.hataKutusuMetin}>{durum.hata}</Text>
+      <Text style={styles.modelHint}>{t("ai.hataKutusu.neYapmali")}</Text>
+      <View style={styles.disaAktarSatiri}>
+        <Button size="sm" variant="primary" label={t("ai.hataKutusu.tekrarDene")} onPress={onTekrar} disabled={tekrarOlmaz} />
+        <Button size="sm" variant="secondary" label={t("ai.izin.kapat")} onPress={kapat} />
+      </View>
+    </View>
+  );
+}
+
 type InterpTone = "positive" | "info" | "alert" | "critical";
 const TONE_COLOR: Record<InterpTone, string> = {
   positive: colors.success, info: colors.primary, alert: colors.warning, critical: colors.danger,
@@ -1314,7 +1359,7 @@ function XaiSatiri({ xai, etiketle }: { xai: DiseaseXai; etiketle: (f: string) =
 
 function DiseaseModule({ patientName }: { patientName: string }) {
   const { t } = useTranslation();
-  const { showToast } = useToast();
+  const { showToast, analizHatasi } = useAnalizHatasi();  // UX-067
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DiseasePrediction[] | null>(moduleCache.disease?.result ?? null);
   const [xai, setXai] = useState<DiseaseXai>(moduleCache.disease?.xai ?? null);
@@ -1425,7 +1470,7 @@ function DiseaseModule({ patientName }: { patientName: string }) {
         ))}
       </View>
       <View style={{ marginTop: spacing.sm }}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.hastalik.teshisiBaslat")} onPress={analyze} disabled={loading} /><AnalizBekleme yukleniyor={loading} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.hastalik.teshisiBaslat")} onPress={analyze} disabled={loading} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} />
       </View>
 
       {result && (
@@ -1607,7 +1652,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
   // görüntüyle KAYIYORDU (tıbbi karar ekranı). Kutu artık karenin GERÇEK oranında açık px.
   const [onizlemeW, setOnizlemeW] = useState(0);
   const { width: pencereX, height: pencereY } = useResponsive();
-  const { showToast } = useToast();
+  const { showToast, analizHatasi } = useAnalizHatasi();  // UX-067
   const { realtime } = useEntitlement();
   const [imageUri, setImageUri] = useState<string | null>(visionCache[endpoint]?.imageUri ?? null);
   const [imageBase64, setImageBase64] = useState<string | null>(visionCache[endpoint]?.imageBase64 ?? null);
@@ -2155,7 +2200,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
             </Text>
           </TouchableOpacity>
         )}
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.fgs.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={() => analyzeImage()} /><AnalizBekleme yukleniyor={loading} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.fgs.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={() => analyzeImage()} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={() => analyzeImage()} tekrarOlmaz={!imageUri} />
       </View>
       {longLoading && <Text style={styles.modelHint}>{t("ai.ortak.modelHazirlaniyor")}</Text>}
 
@@ -2685,7 +2730,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
   const sahneH = useStageHeight();
   // Galeri ASIL okuma yuzeyi: daha yuksek tavan, AYNI responsive oran (bkz. useGaleriYuksekligi).
   const galeriH = useGaleriYuksekligi();
-  const { showToast } = useToast();
+  const { showToast, analizHatasi } = useAnalizHatasi();  // UX-067
   const CK = "/vision/em_fantom";
   const [imageUri, setImageUri] = useState<string | null>(visionCache[CK]?.imageUri ?? null);
   const [imageBase64, setImageBase64] = useState<string | null>(visionCache[CK]?.imageBase64 ?? null);
@@ -2906,7 +2951,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
       <IzinKutusu tur={canli.izin.red} onKapat={canli.izin.kapat} />
 
       <View style={styles.analyzeBtn}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.fantom.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading || canli.isLive} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.fantom.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading || canli.isLive} onPress={analyze} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!imageUri || canli.isLive} />
       </View>
       {longLoading && <Text style={styles.modelHint}>{t("ai.ortak.modelHazirlaniyor")}</Text>}
 
@@ -3025,7 +3070,7 @@ function PetriModule({ patientName }: { patientName: string }) {
   const sahneH = useStageHeight();
   // Galeri ASIL okuma yuzeyi: daha yuksek tavan, AYNI responsive oran (bkz. useGaleriYuksekligi).
   const galeriH = useGaleriYuksekligi();
-  const { showToast } = useToast();
+  const { showToast, analizHatasi } = useAnalizHatasi();  // UX-067
   const CK = "/vision/em_petri";
   const [imageUri, setImageUri] = useState<string | null>(visionCache[CK]?.imageUri ?? null);
   const [imageBase64, setImageBase64] = useState<string | null>(visionCache[CK]?.imageBase64 ?? null);
@@ -3349,7 +3394,7 @@ function PetriModule({ patientName }: { patientName: string }) {
       <IzinKutusu tur={canli.izin.red} onKapat={canli.izin.kapat} />
 
       <View style={styles.analyzeBtn}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.petri.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading || canli.isLive} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.petri.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading || canli.isLive} onPress={analyze} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!imageUri || canli.isLive} />
       </View>
       {longLoading && <Text style={styles.modelHint}>{t("ai.ortak.modelHazirlaniyor")}</Text>}
 
@@ -3470,7 +3515,7 @@ function PetriModule({ patientName }: { patientName: string }) {
  */
 function RnaModule({ patientName }: { patientName: string }) {
   const { t } = useTranslation();
-  const { showToast } = useToast();
+  const { showToast, analizHatasi } = useAnalizHatasi();  // UX-067
   const [file, setFile] = useState<{ name: string; uri: string; webFile?: any } | null>(moduleCache.kidney_rna?.file ?? null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AiResult | null>(moduleCache.kidney_rna?.result ?? null);
@@ -3568,7 +3613,7 @@ function RnaModule({ patientName }: { patientName: string }) {
       </TouchableOpacity>
 
       <View style={styles.analyzeBtn}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.rna.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!file || loading} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.rna.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!file || loading} onPress={analyze} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!file} />
       </View>
       {longLoading && <Text style={styles.modelHint}>{t("ai.ortak.modelHazirlaniyor")}</Text>}
 
@@ -3661,7 +3706,7 @@ const ckdEtiket = (k: string): string => {
  */
 function KidneyDiseaseModule({ patientName }: { patientName: string }) {
   const { t } = useTranslation();
-  const { showToast } = useToast();
+  const { showToast, analizHatasi } = useAnalizHatasi();  // UX-067
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AiResult | null>(moduleCache.kidney_disease?.result ?? null);
   const [num, setNum] = useState<Record<string, string>>(moduleCache.kidney_disease?.num ?? {});
@@ -3762,7 +3807,7 @@ function KidneyDiseaseModule({ patientName }: { patientName: string }) {
       ))}
 
       <View style={styles.analyzeBtn}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ckd.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={loading} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ckd.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={loading} onPress={analyze} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} />
       </View>
 
       {result && (
@@ -3819,7 +3864,7 @@ const sesSinifAdi = (sinif: string): string => {
 function CatSoundModule({ patientName }: { patientName: string }) {
   const { t } = useTranslation();
   const { isCompact } = useResponsive();
-  const { showToast } = useToast();
+  const { showToast, anlikToast, analizHatasi } = useAnalizHatasi();  // UX-067
   const [audioUri, setAudioUri] = useState<string | null>(moduleCache.cat_sound?.audioUri ?? null);
   const [fileName, setFileName] = useState<string>(moduleCache.cat_sound?.fileName ?? "");
   const [webFile, setWebFile] = useState<any>(moduleCache.cat_sound?.webFile ?? null);
@@ -3849,7 +3894,7 @@ function CatSoundModule({ patientName }: { patientName: string }) {
       recorder.record();
       setIsRecording(true); setResult(null); setAudioUri(null); setWebFile(null);
     } catch (e) {
-      showToast(t("ai.ses.kayitBaslatilamadi"), "error");
+      anlikToast(t("ai.ses.kayitBaslatilamadi"), "error");
     }
   };
 
@@ -3860,7 +3905,7 @@ function CatSoundModule({ patientName }: { patientName: string }) {
       const uri = recorder.uri;
       setAudioUri(uri || null); setFileName("kayıt.m4a");
     } catch (e) {
-      showToast(t("ai.ses.kayitDurdurulamadi"), "error");
+      anlikToast(t("ai.ses.kayitDurdurulamadi"), "error");
     }
   };
 
@@ -3976,7 +4021,7 @@ function CatSoundModule({ patientName }: { patientName: string }) {
         </Text>
       </TouchableOpacity>
       <View style={styles.analyzeBtn}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ses.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!audioUri || loading || isRecording} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ses.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!audioUri || loading || isRecording} onPress={analyze} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!audioUri || isRecording} />
       </View>
       {longLoading && <Text style={styles.modelHint}>{t("ai.ortak.modelHazirlaniyor")}</Text>}
 
@@ -4048,7 +4093,7 @@ function KidneyCTModule({ patientName }: { patientName: string }) {
   const sahneH = useStageHeight();
   // Galeri ASIL okuma yuzeyi: daha yuksek tavan, AYNI responsive oran (bkz. useGaleriYuksekligi).
   const galeriH = useGaleriYuksekligi();
-  const { showToast } = useToast();
+  const { showToast, analizHatasi } = useAnalizHatasi();  // UX-067
   const CK = "/vision/kidney_ct";
   const [imageUri, setImageUri] = useState<string | null>(visionCache[CK]?.imageUri ?? null);
   const [imageBase64, setImageBase64] = useState<string | null>(visionCache[CK]?.imageBase64 ?? null);
@@ -4187,7 +4232,7 @@ function KidneyCTModule({ patientName }: { patientName: string }) {
       </TouchableOpacity>
 
       <View style={styles.analyzeBtn}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ct.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.ct.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={analyze} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!imageUri} />
       </View>
       {longLoading && <Text style={styles.modelHint}>{t("ai.ortak.modelHazirlaniyor")}</Text>}
 
@@ -4272,7 +4317,7 @@ function HistopathModule({ patientName }: { patientName: string }) {
   const { t } = useTranslation();
   // [S1 adım 7 / aihub-10] Sahne yüksekliği CANLI: pencere küçülünce/cihaz yan yatınca daralır.
   const sahneH = useStageHeight();
-  const { showToast } = useToast();
+  const { showToast, analizHatasi } = useAnalizHatasi();  // UX-067
   const CK = "/vision/histopath";
   const [imageUri, setImageUri] = useState<string | null>(visionCache[CK]?.imageUri ?? null);
   const [imageBase64, setImageBase64] = useState<string | null>(visionCache[CK]?.imageBase64 ?? null);
@@ -4375,7 +4420,7 @@ function HistopathModule({ patientName }: { patientName: string }) {
       </TouchableOpacity>
 
       <View style={styles.analyzeBtn}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.patoloji.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.patoloji.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={analyze} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!imageUri} />
       </View>
       {longLoading && <Text style={styles.modelHint}>{t("ai.patoloji.modelHazirlaniyor")}</Text>}
 
@@ -4488,7 +4533,7 @@ function ScratchModule({ patientName }: { patientName: string }) {
   // DÜŞMAN-DOĞRULAMA: 300sn'lik pencerede kullanıcı yeni dosya/parametre seçebilir;
   // ESKİ isteğin yanıtı gelirse sessizce yeni girdinin sonucu sanılırdı → istek-kimliği.
   const istekRef = useRef(0);
-  const { showToast } = useToast();
+  const { showToast, analizHatasi } = useAnalizHatasi();  // UX-067
   // ⚠️ D2.E09 (Y87): unmount'ta uçuştaki analiz İPTAL EDİLMEZ — sonuç başlatıldığı hastaya kaydedilir (atılmaz); ekran güncellenmez.
   useEffect(() => () => { mountedRef.current = false; }, []);
   // Kalıcılık: moduleCache (hasta/profil değişince resetAiCachesForOwner temizler — KRİTİK desen).
@@ -4652,7 +4697,7 @@ function ScratchModule({ patientName }: { patientName: string }) {
         <Text style={styles.xaiToggleText}>{xaiAc ? "☑" : "☐"}{t("ai.scratch.isiHaritasiUret")}</Text>
       </TouchableOpacity>
 
-      <Button label={loading ? t("ai.scratch.analizEdiliyor") : t("ai.scratch.analizEt")} onPress={analiz} disabled={!dosya || loading} loading={loading} block /><AnalizBekleme yukleniyor={loading} />
+      <Button label={loading ? t("ai.scratch.analizEdiliyor") : t("ai.scratch.analizEt")} onPress={analiz} disabled={!dosya || loading} loading={loading} block /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analiz} tekrarOlmaz={!dosya} />
       {loading && longLoading && (
         <Text style={styles.modelHint}>{t("ai.scratch.modelHazirlaniyor")}</Text>
       )}
@@ -4758,7 +4803,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
   // görüntüyle KAYIYORDU (tıbbi karar ekranı). Kutu artık karenin GERÇEK oranında açık px.
   const [onizlemeW, setOnizlemeW] = useState(0);
   const { width: pencereX, height: pencereY } = useResponsive();
-  const { showToast } = useToast();
+  const { showToast, analizHatasi } = useAnalizHatasi();  // UX-067
   const CK = "/vision/cat_organ";
   const [imageUri, setImageUri] = useState<string | null>(visionCache[CK]?.imageUri ?? null);
   const [imageBase64, setImageBase64] = useState<string | null>(visionCache[CK]?.imageBase64 ?? null);
@@ -5034,7 +5079,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
 
       {!isLive && (
         <View style={styles.analyzeBtn}>
-          <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.organ.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={analyze} /><AnalizBekleme yukleniyor={loading} />
+          <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.organ.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading} onPress={analyze} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!imageUri} />
         </View>
       )}
       {longLoading && <Text style={styles.modelHint}>{t("ai.organ.modelHazirlaniyor")}</Text>}
@@ -5112,6 +5157,8 @@ const styles = StyleSheet.create({
   aiWelcomeNote: { color: colors.textMuted, fontSize: typography.small, lineHeight: rf(18), marginTop: 2 },
   aiWelcomeBold: { color: colors.text, fontWeight: "700" },
   moduleGrid: { gap: spacing.sm, marginBottom: spacing.lg },
+  hataKutusu: { borderWidth: 1, borderColor: colors.danger, borderRadius: radius.md, padding: spacing.sm, marginTop: spacing.sm, gap: 4 },
+  hataKutusuMetin: { color: colors.text, fontSize: typography.small, fontWeight: "600" },
   beklemeKutu: { marginTop: spacing.xs, gap: 4 },
   beklemeCubuk: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: "hidden" },
   beklemeDolgu: { height: 6, borderRadius: 3, backgroundColor: colors.primary },

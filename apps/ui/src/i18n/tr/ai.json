@@ -604,6 +604,10 @@
     "kayitSuruyor": "Analiz sonucu geçmişe hâlâ yazılıyor olabilir — cihaz zamanında yanıt vermedi. Analizi yeniden çalıştırmayın (kayıt çift olur); birkaç dakika sonra AI Geçmişi'ni yenileyin.",
     "teshisSirasinda": "Değerlendirme sırasında hata oluştu."
   },
+  "hataKutusu": {
+    "neYapmali": "Ne yapmalı: girdiyi (görüntü, dosya ya da değerler) ve bağlantıyı denetleyip yeniden deneyin; ileti bir eylem söylüyorsa önce onu yapın.",
+    "tekrarDene": "Tekrar dene"
+  },
   "hayvanSahibi": {
     "aciklama": "Dostunuzun fotoğrafını çekin, yapay zeka anında ağrı ve stres durumunu analiz etsin. Gerekirse veteriner hekiminize danışın.",
     "agriSkoru": "Ağrı Skoru (FGS):",
