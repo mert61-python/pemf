@@ -537,3 +537,8 @@ def unsubscribe(event_type: str, subscriber_id: str) -> bool:
 def publish(event_type: str, data: Any, **kwargs) -> bool:
     """Global publish function"""
     return get_event_bus().publish(event_type, data, **kwargs)
+
+
+async def publish_async(event_type: str, data: Any, **kwargs) -> bool:
+    """Global async publish function"""
+    return await get_event_bus().publish_async(event_type, data, **kwargs)
