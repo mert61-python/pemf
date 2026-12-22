@@ -70,6 +70,9 @@ def _watchdog(veri):
 
 
 def _satir(db, sid):
+    from utils import dongu_disi_yazim
+
+    assert dongu_disi_yazim.bosalt(30), "kayıt kuyruğu 30 sn'de boşalmadı"  # yükte kapanış bekleme süresini aşabilir
     return {s["id"]: s for s in db.get_session_history()}[sid]
 
 

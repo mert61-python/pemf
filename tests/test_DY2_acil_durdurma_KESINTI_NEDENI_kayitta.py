@@ -39,6 +39,14 @@ def _mandal_temiz():
     estop_mandali.sifirla("test-izolasyon")
 
 
+def _kuyruk_bosalsin():
+    """Yükte `_emergency_stop_all` kapanışı `DURDURMA_KAYIT_BEKLEME_SN` içinde bitmeyebilir (YUK-KIRMIZISI 22-12 17:5x) — okumadan önce kayıt
+    kuyruğu boşalır (davranış değil, okuma sırası)."""
+    from utils import dongu_disi_yazim
+
+    assert dongu_disi_yazim.bosalt(30), "kayıt kuyruğu 30 sn'de boşalmadı"
+
+
 def _kart_watchdog(api):
     import event_bus as eb
 
@@ -70,6 +78,7 @@ def test_KRITIK_DY2_acil_durdurma_nedeni_LISTE_DETAY_ve_CSV_iki_dilde(ortam, tet
     api, db, hw, _b = ortam
     sid = _aktif_seans_kur(api, db, [1])
     tetik(api)
+    _kuyruk_bosalsin()
     with api._session_lock:
         assert api._active_session.get("is_active") is False
     satir = {s["id"]: s for s in db.get_session_history()}[sid]
@@ -97,6 +106,7 @@ def test_KARSIT_DY2_listede_olmayan_kaynak_neden_YAZMAZ_etiket_AYNEN(ortam, kayn
     api, db, hw, _b = ortam
     sid = _aktif_seans_kur(api, db, [1])
     api._emergency_stop_all(kaynak)
+    _kuyruk_bosalsin()
     satir = {s["id"]: s for s in db.get_session_history()}[sid]
     assert satir["durdurma_nedeni"] is None
     assert durum_etiketi(satir["session_status"], satir["durdurma_nedeni"]) == "Acil Durduruldu"
