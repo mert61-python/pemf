@@ -48,7 +48,9 @@ _PF = _KOK / "apps" / "ui" / "src"
 # Faz D hedefi: 0. Düşürdükçe bu sayıyı da düşürün.
 # 2026-12-18 (istem 120 R2 izleme): 119 → 114. R1b / R1c'nin AI Pro düğmeleri (Sürdür, Bitir, Öneriyi göster, İşaretleri denetle) tabansız
 # girmişti (115 → 119, kapı aşama kümelerinde koşmamıştı); stillerine touch.min verildi — aynı stilli eski "Vazgeç" de düzeldi.
-KALAN_IHLAL = 114
+# 2026-12-22 (R243 D:G5-M2 · INC-D-25 · Y598): 114 → 113. Simülasyon ekranının "Yenile" düğmesi (`refreshBtn`) 38 px idi → `touch.min`
+# (SHP-13 h, d:G5-M 4e90137f). ⚠️ Sabit YÜKSELTİLMEZ: başka kolun yeni ihlali (Bİ'de net sayı tutsa bile) tabanla kapatılır.
+KALAN_IHLAL = 113
 # Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular).
 MUAF_SAYISI = 2
 
@@ -162,9 +164,13 @@ def test_muafiyetler_gerekceli_ve_sayili():
 
 
 def test_ortak_ilkeller_tabani_kaynakta_tasiyor():
-    """Cırcırın dayanağı: ilkellerin tabanı ölçekle AŞAĞI inmez."""
+    """Cırcırın dayanağı: ilkellerin tabanı ölçekle AŞAĞI inmez.
+
+    Chip: UX-076 (Y562, d:G5-M 2a4707b8) tabanı `touch.sm` (40) → `touch.min` (44) YÜKSELTTİ; kapı artık 44'ü arar
+    (`minHeight: touch.sm`'ye geri dönüş KIRMIZI — dokunma hedefi KÜÇÜLMEZ). Davranış: components/ui/__tests__/UX076.hedef44.test.tsx.
+    """
     _arayuz_kaynagi()
-    for ad, beklenen in (("IconButton.tsx", "touch.min"), ("Chip.tsx", "touch.sm")):
+    for ad, beklenen in (("IconButton.tsx", "touch.min"), ("Chip.tsx", "minHeight: touch.min")):
         src = (_PF / "components" / "ui" / ad).read_text(encoding="utf-8")
         assert beklenen in src, f"{ad} dokunma tabanını bırakmış"
     tokens = (_PF / "theme" / "tokens.ts").read_text(encoding="utf-8")
