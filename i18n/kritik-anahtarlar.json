@@ -1705,6 +1705,34 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "ai.pro.uyari.surdurulemedi",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/components/domain/AiProPanel.tsx",
+   "aciklama": "sürdürülemedi (başlık) (R4-D.9)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ai.pro.uyari.surdurulemediGovde",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/components/domain/AiProPanel.tsx",
+   "aciklama": "sunucu sürdürmeyi kabul etmedi; denetle ya da Bitir (R4-D.9)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ai.pro.kayip.surdurEtiket",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/components/domain/AiProPanel.tsx",
+   "aciklama": "Sürdür düğmesi erişim etiketi (operatör onayı) (R4-D.9)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ai.pro.kayip.bitirEtiket",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/components/domain/AiProPanel.tsx",
+   "aciklama": "Bitir düğmesi erişim etiketi (R4-D.9)"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "ai.pro.uyari.hedefDegistirilemedi",
    "tur": "seans",
    "kaynak": "apps/ui/src/components/domain/AiProPanel.tsx",
@@ -2909,6 +2937,34 @@
   },
   {
    "yuzey": "sunucu",
+   "anahtar": "ai.pro.hata.sahipDegilSurdur",
+   "tur": "seans",
+   "kaynak": "apps/backend/servers/ai_router.py",
+   "aciklama": "seansın sahibi değilsiniz; sürüş sürdürülemez (R4-D.9)"
+  },
+  {
+   "yuzey": "sunucu",
+   "anahtar": "ai.pro.hata.surdurDuraklatmaYok",
+   "tur": "seans",
+   "kaynak": "apps/backend/servers/ai_router.py",
+   "aciklama": "duraklatılmış sürüş yok; sürdürülecek bir şey yok (R4-D.9)"
+  },
+  {
+   "yuzey": "sunucu",
+   "anahtar": "ai.pro.hata.surdurOnayYok",
+   "tur": "seans",
+   "kaynak": "apps/backend/servers/ai_router.py",
+   "aciklama": "sürdürme operatör onayı ister (R4-D.9)"
+  },
+  {
+   "yuzey": "sunucu",
+   "anahtar": "ai.pro.hata.surdurSeansYok",
+   "tur": "seans",
+   "kaynak": "apps/backend/servers/ai_router.py",
+   "aciklama": "sürdürülecek seans yok (R4-D.9)"
+  },
+  {
+   "yuzey": "sunucu",
    "anahtar": "ai.pro.hata.aktifModel",
    "tur": "seans",
    "kaynak": "apps/backend/servers/ai_router.py",
@@ -3585,6 +3641,13 @@
    "tur": "bobin",
    "kaynak": "apps/backend/servers/ai_pro_hedef.py",
    "aciklama": "ODAK (istem 45): fizik denetimi / kalibrasyon kapısı bobini SÜRMEDİ — neden + eylem"
+  },
+  {
+   "yuzey": "sunucu",
+   "anahtar": "ai.pro.odak.engel.izgaraOturmadi",
+   "tur": "seans",
+   "kaynak": "apps/backend/servers/ai_pro_hedef.py",
+   "aciklama": "plaka ızgarası karede oturmadı; kuyu doğrulanamadı, sürülmedi (R4-D.9)"
   },
   {
    "yuzey": "sunucu",
