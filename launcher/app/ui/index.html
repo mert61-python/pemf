@@ -373,6 +373,9 @@
       .modal p { color: var(--muted); font-size: 13px; margin: 8px 0; }
       /* D6.69: onay metinleri paragraf (\n\n) taşır — tarayıcının yerel onay kutusu (window.confirm) gibi satır sonları korunur. */
       #confirm-body { white-space: pre-line; }
+      .ayrinti { margin: 4px 0 8px; font-size: 12.5px; color: var(--muted); }
+      .ayrinti summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; }
+      #confirm-ayrinti-metin { white-space: pre-line; overflow-wrap: anywhere; margin: 4px 0 0; }
       .modal .row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 7px 0;
         border-top: 1px solid var(--line); color: var(--muted); }
       .modal .row b { color: var(--fg); font-weight: 600; }
@@ -734,6 +737,11 @@
       <div class="modal">
         <h3 id="confirm-title">Emin misiniz?</h3>
         <p id="confirm-body"></p>
+        <!-- UX-064 (Y562): ana metni kalabalıklaştıran ayrıntı (ör. kaldırmada korunan verinin YOLU) kapalı "Ayrıntı"da. -->
+        <details class="ayrinti" id="confirm-ayrinti" hidden>
+          <summary id="t-confirm-ayrinti">Ayrıntı</summary>
+          <p id="confirm-ayrinti-metin"></p>
+        </details>
         <div class="modal-actions">
           <button class="mbtn" id="confirm-no">Vazgeç</button>
           <button class="mbtn" id="confirm-yes">Devam</button>
@@ -2450,22 +2458,23 @@
       // LN L7 · D2.33 / D2.76: KORUNAN hasta verisinin GERÇEK konumu launcher'dan (backend'e verdiği kök) — eskiden sabit
       // "%APPDATA%\PEMF_GUI" yazıyordu; makine-geneli kökte (%PROGRAMDATA%\PEMF_System\PEMF_GUI) yanlış klasör. Komut düşerse iki
       // standart konum birlikte söylenir; öteki aday da diskteyse (eski sürüm / başka hesap) ayrıca listelenir.
+      // UX-064 (Y562): konum ana metinde DEĞİL, kapalı "Ayrıntı"da (KVKK güvencesi aynı: gerçek konum, iki aday, öteki kayıtlar).
       const uninMetni = (k) =>
-        tf("uninBody", {
+        tf("uninKonumAyrinti", {
           konum: (k && k.konum) || t().uninKonumBilinmiyor,
           ayrica: k && Array.isArray(k.diger) && k.diger.length ? tf("uninAyrica", { yollar: k.diger.join("\n") }) : "",
         });
       $("btn-uninstall").onclick = async () => {
         let k = null;
         try { k = await invoke("kaldirma_veri_konumu"); } catch (_) {}
-        askConfirm(t().uninTitle, uninMetni(k), async () => {
+        askConfirm(t().uninTitle, t().uninBody, async () => {
           clearErr(); busy = true;
           try {
             await invoke("uninstall");
             installed = []; selected.clear(); $("sel-back-wrap").hidden = true;
             renderCards(); show("s-select");
           } catch (e) { show("s-ready"); fail(e); } finally { busy = false; }
-        }, { danger: true });
+        }, { danger: true, ayrinti: uninMetni(k) });
       };
 
       // ---------- web + about ----------
@@ -2518,6 +2527,9 @@
       let confirmCb = null, confirmNoCb = null;
       function askConfirm(title, body, cb, opts = {}) {
         $("confirm-title").textContent = title; $("confirm-body").textContent = body;
+        // UX-064: isteğe bağlı ayrıntı (kapalı başlar); yoksa öğe gizli ve BOŞ — önceki pencerenin ayrıntısı taşınmaz.
+        $("confirm-ayrinti").hidden = !opts.ayrinti; $("confirm-ayrinti").open = false;
+        $("confirm-ayrinti-metin").textContent = opts.ayrinti || ""; $("t-confirm-ayrinti").textContent = t().ayrinti;
         $("confirm-yes").textContent = opts.yesLabel || t().cont;
         $("confirm-no").textContent = opts.noLabel || t().cancel;
         $("confirm-yes").className = "mbtn " + (opts.danger ? "danger" : "primary");

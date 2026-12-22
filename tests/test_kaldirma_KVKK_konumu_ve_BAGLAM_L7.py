@@ -264,8 +264,11 @@ def _katalog(dil: str) -> dict:
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_KRITIK_D233_D276_arayuz_metni_SABIT_yol_tasimaz_konumu_yer_tutucuyla_alir(dil):
     ui = _katalog(dil)["ui"]
-    assert "{{konum}}" in ui["uninBody"] and "{{ayrica}}" in ui["uninBody"], ui["uninBody"]
-    assert "APPDATA" not in ui["uninBody"] and "PROGRAMDATA" not in ui["uninBody"], "uninBody'de sabit yol kaldı"
+    # UX-064 (Y562): konum ana metinde (uninBody) DEĞİL, onay penceresinin kapalı "Ayrıntı"sında (`ui.uninKonumAyrinti`) — yer tutucular
+    # oraya taşındı; ana metin yine sabit yol TAŞIMAZ (davranış: tests/test_UX064_…).
+    assert "{{konum}}" in ui["uninKonumAyrinti"] and "{{ayrica}}" in ui["uninKonumAyrinti"], ui["uninKonumAyrinti"]
+    for anahtar in ("uninBody", "uninKonumAyrinti"):
+        assert "APPDATA" not in ui[anahtar] and "PROGRAMDATA" not in ui[anahtar], f"{anahtar}'de sabit yol kaldı"
     assert "{{yollar}}" in ui["uninAyrica"]
     assert "PEMF_System\\PEMF_GUI" in ui["uninKonumBilinmiyor"] and "APPDATA%\\PEMF_GUI" in ui["uninKonumBilinmiyor"], (
         "komut düşerse yedek metin İKİ standart kökü birlikte söylemiyor"
@@ -277,8 +280,10 @@ def test_KRITIK_D276_arayuz_konumu_launcher_KOMUTUNDAN_alir():
     bas = html.index('$("btn-uninstall").onclick')
     govde = html[bas : bas + 900]
     assert 'await invoke("kaldirma_veri_konumu")' in govde, "kaldırma diyaloğu gerçek konumu launcher'dan sormuyor"
-    assert "askConfirm(t().uninTitle, uninMetni(k)" in govde, "diyalog gerçek konumla kurulmuyor"
-    assert "t().uninBody" not in govde, "eski sabit metin hâlâ kullanılıyor"
+    # UX-064: gerçek konum (uninMetni(k)) pencerenin "Ayrıntı"sına gider; ana metin konum taşımayan uninBody.
+    assert "askConfirm(t().uninTitle, t().uninBody" in govde and "ayrinti: uninMetni(k)" in govde, (
+        "diyalog gerçek konumla kurulmuyor"
+    )
 
 
 _NODE = shutil.which("node")

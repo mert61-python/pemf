@@ -11552,6 +11552,27 @@
      "turler": [
       "html-metin"
      ]
+    },
+    {
+     "metin": "Ayrıntı",
+     "gerekce": "HTML'deki varsayılan Türkçe metin — `askConfirm()` her açılışta `ui.ayrinti` ile dile göre ÜZERİNE YAZAR (UX-064 Y562; TR bayt bayt katalogla aynı)",
+     "turler": [
+      "html-metin"
+     ]
+    },
+    {
+     "metin": "İndirilen uygulama ve AI modelleri yalnız kaldırma penceresinde 'Uygulama verilerini sil' kutusunu işaretlerseniz silinir; işaretlemezseniz korunur (yeniden kurulumda tekrar inmez). KORUNAN VERİLER (tıbbi kayıt — kaldırma ile SİLİNMEZ): • Hasta kayıtları • Seans geçmişi • AI analiz geçmişi Konum: {{konum}}{{ayrica}} Bunları da silmek istiyorsanız KALDIRMADAN ÖNCE uygulama içinden silin (Hastalar → \"Tümünü Sil\", AI Geçmişi → \"Geçmişi Sil\"). Devam edilsin mi?",
+     "gerekce": "UX-064 (Y562) öncesi kaldırma sorusu metni — TR taban karşılığı; ekranda artık ui.uninBody (konum satırı YOK) + kapalı 'Ayrıntı'da ui.uninKonumAyrinti (gerçek konum, KVKK D2.33 / D2.76 aynen)",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "The downloaded app and AI models are deleted only if you check 'Delete the application data' in the uninstall window; if you leave it unchecked they are kept (they will not be downloaded again when you reinstall). DATA THAT IS KEPT (medical records — NOT deleted by uninstall): • Patient records • Session history • AI analysis history Location: {{konum}}{{ayrica}} If you also want these deleted, delete them from inside the app BEFORE uninstalling (Patients → \"Delete All\", AI History → \"Delete History\"). Continue?",
+     "gerekce": "UX-064 (Y562) öncesi kaldırma sorusu metni (EN sözlük değeri) — TR taban karşılığı; ekranda artık ui.uninBody (konum satırı YOK) + kapalı 'Ayrıntı'da ui.uninKonumAyrinti (gerçek konum, KVKK D2.33 / D2.76 aynen)",
+     "turler": [
+      "nesne"
+     ]
     }
    ],
    "birlesikIstisna": [],
