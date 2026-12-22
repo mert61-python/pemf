@@ -1,7 +1,9 @@
 # Author: mertaygn, cglrgrkn
 """pytest ortak ayarı — guii kökünü import yoluna ekler ve izole temp app_data sağlar."""
 
+import atexit
 import os
+import shutil
 import sys
 import tempfile
 import threading
@@ -88,6 +90,28 @@ os.environ["APPDATA"] = str(_OTURUM_IZOLE)
 # yenilendiğinde o yanlış sır kullanılır ve düzeltilen `secret_mismatch` arızası GERİ GELİR.
 # (Aynı sınıf: `test_veri_dizini_izolasyonu.py`nin kilitlediği eski sızıntı.)
 os.environ["PEMF_DEVICE_IDENTITY_DIR"] = str(_OTURUM_IZOLE / "makine_kimligi")
+
+
+# T9-145 (istem 133 T9b · R243 D:G2a): oturum kökü SİLİNMİYORDU — her süreç (denetleyici + her xdist işçisi) bir
+# `pemf_test_veri_*` bırakıyor, tam süitler birikiyordu (T9b: 131 klasör). Oturum sonunda (+ atexit: oturum açılmadan düşen
+# süreç / sessionfinish'te tutamacı açık kalan dosya için ikinci deneme) kendi kökünü siler. Yalnız `pemf_test_veri_` önekli
+# kendi köküne: değer bir gün başka yola dönerse (ör. gerçek veri kökü) hiçbir şey silinmez. Kapı: `%TEMP%` `pemf_test_veri_*`
+# sayısı koşu SONRASI = ÖNCESİ — tests/test_T9145_oturum_izole_koku_temizlenir.py (tek süreç + xdist).
+def _oturum_izole_sil() -> None:
+    kok = _OTURUM_IZOLE
+    if not kok.name.startswith("pemf_test_veri_"):
+        return
+    shutil.rmtree(kok, ignore_errors=True)
+
+
+atexit.register(_oturum_izole_sil)
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_sessionfinish(session, exitstatus):
+    _oturum_izole_sil()
+
+
 # Scratch CPN warmup thread'i testte ASLA başlamasın (CI ölçümü 2026-08-26, exit 134:
 # daemon thread + interpreter kapanışı yarışı — app.py'de find_spec ön-kontrolü de var,
 # bu satır çift emniyet + testlerin startup davranışını deterministik kılar).
