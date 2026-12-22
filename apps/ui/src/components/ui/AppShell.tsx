@@ -587,7 +587,9 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
       <GlobalEmergencyStop
         bottomOffset={altOrtu}
         compact={responsive.isShort}
-        gizle={kendiDurdurmasiVar}
+        // UX-023 (Y562 karar 10) + Y551: menünün altındaki çubuk içeriği örtmez → ekran kendi düğmesini (seans kartı) çizerken de KALIR;
+        // yüzen çubuk (telefon / ray) A-51 / UX-098 ile aynen gizlenir. Kapı: AppShell.UX023.karar10.test.tsx.
+        gizle={menuAltiCubuk ? false : kendiDurdurmasiVar}
         {...(menuAltiCubuk
           ? { sol: insets.left + spacing.md, genislik: responsive.sidebarWidth - 2 * spacing.md, onYukseklik: setAcilDurdurYeri }
           : rail
