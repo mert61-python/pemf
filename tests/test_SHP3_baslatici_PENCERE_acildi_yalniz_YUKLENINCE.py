@@ -274,3 +274,42 @@ def test_SHP3_kaynak_SOZLESMESI_ready_kolu_ACILDI_yazmaz():
     assert tru.index("await pencereYuklenmesiniBekle()") < tru.index('notice(t().rtDone)'), (
         "Hazır ekranına pencere yüklenmeden geçiliyor"
     )
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C5_noop_guncellemede_PENCERE_beklenmez_HEMEN_hazir(tmp_path, dil):
+    """INC-C-5 (R243 erken inceleme C-G3-2, ORTA): yalnız profil / model değişen yayında `apply_runtime_update` backend'i durdurup
+    profili yeniler ve yeniden BAŞLATMADAN `noop` döner — pencere hiç yüklenmez, olay gelmez. Eskiden koşulsuz pencere beklemesi
+    30 sn "Uygulama penceresi açılıyor…" + belirsiz çubuk + busy (Başlat kilitli) bırakıyordu. Artık: bekleme YALNIZ `ready`de;
+    noop hemen Hazır ekranı + "tamamlandı" notu, "açılıyor" yazısı HİÇ görünmez."""
+    out = _kos(
+        """
+  manifestRaw = '{"m":1}'; CEVAP.check_runtime_update = { needed: true, cached: true }; CEVAP.apply_runtime_update = "ertele";
+  let BITTI = false; const akis = tryRuntimeUpdate().then(() => { BITTI = true; }); await bekle();
+  await adim("extracting", { what: "home" });
+  coz("apply_runtime_update", { status: "noop" }); await bekle(); await bekle();
+  OUT.bitti = BITTI; OUT.busy = busy; OUT.sonra = durum();
+  OUT.pencereBeklemesi = ZAMAN.bekleme.filter((b) => b.ms === PYMS).length; OUT.asama = asama();
+""",
+        tmp_path,
+        dil,
+    )
+    x = _katalog(dil)
+    s = out["sonra"]
+    assert out["pencereBeklemesi"] == 0, (
+        f"INC-C-5: noop'ta gelmeyecek pencere için {out['pencereBeklemesi']} bekleme kuruldu"
+    )
+    assert out["bitti"] is True and out["busy"] is False, f"INC-C-5: noop akışı pencereyi bekliyor (busy): {out}"
+    assert s["ekran"] == "s-ready" and s["bildirim"] == x["rtDone"], f"noop sonrası Hazır + tamamlandı yok: {s}"
+    assert s["status"] != x["pencereAciliyor"] and out["asama"] != "pencere", (
+        f"INC-C-5: backend durdurulmuşken 'Uygulama penceresi açılıyor' yazıldı: {out}"
+    )
+
+
+def test_INC_C5_kaynak_SOZLESMESI_pencere_beklemesi_YALNIZ_ready_durumunda():
+    """Tamamlayıcı: tryRuntimeUpdate'te pencere beklemesi `status === "ready"` koşuluna bağlı (noop / bilinmeyen durumda bekleme yok)."""
+    tru = d.fonksiyon(d.ham(), "async function tryRuntimeUpdate()")
+    i = tru.index("await pencereYuklenmesiniBekle()")
+    satir = tru[tru.rindex("\n", 0, i) : tru.index("\n", i)]
+    assert 'status === "ready"' in satir, satir

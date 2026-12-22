@@ -2345,7 +2345,9 @@
             else notice(r.kod === "firmware_uyumsuz" ? t().rtRollbackFirmware : t().rtRollback);
             return true;
           }
-          await pencereYuklenmesiniBekle(); // SHP-3: "açıldı" + 4/4 yalnız pencere sayfayı yükleyince
+          // SHP-3: "açıldı" + 4/4 yalnız pencere sayfayı yükleyince. INC-C-5: YALNIZ `ready`de — `noop` (yalnız profil / model güncellendi)
+          // backend'i yeniden BAŞLATMAZ, pencere yüklenmez; beklemek 30 sn yanlış "pencere açılıyor" + kilitli Başlat bırakıyordu.
+          if (status === "ready") await pencereYuklenmesiniBekle();
           await refreshEnv(); renderChips(); show("s-ready"); notice(t().rtDone);
           // Güncelleme sonrası backend ZATEN çalışıyor (sağlık kapısı onu başlattı) →
           // kullanıcı "Başlat"a bastığında ikinci bir süreç açılmaz (start_installed sahiplenir).
