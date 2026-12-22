@@ -1,0 +1,238 @@
+# -*- coding: utf-8 -*-
+"""INC-E-6 (E:G4a erken incelemesi G4a-1, ORTA — R243 E:G4b): `scripts/start_hotspot.ps1`'in WinRT KOLUNU testte KOŞTURAN sahte katman.
+
+SORUN: tam betik testleri `Add-Type`'ı (güvenlik için) ilk satırda FIRLATAN bir gölgeyle koşuyordu — PS 5.1'de sonraki
+`[…, ContentType = WindowsRuntime]` satırı GERÇEK WinRT'yi yükler, `CreateFromConnectionProfile` makinenin GERÇEK hotspot yöneticisini
+döndürürdü. Sonuç: `Get-PemfHotspotYoneticisi` gövdesi, açık hotspot kolunun salt-okuma çağrıları, göç sonrası `ConfigureAccessPointAsync`
+ve `StartTetheringAsync` HİÇ koşmuyordu (yalnız netsh yedeği) — o kollardaki bir hata (ör. açık kolda başlatma) testleri geçerdi.
+ÇÖZÜM (ürün kodu DEĞİŞMEZ): betiğin GEÇİCİ kopyasında 6 WinRT tür niteleyicisi (`, Windows.Networking.*, ContentType = WindowsRuntime`) ve iki
+bekleme işlevi (`AwaitResult` / `AwaitAction`) çıkarılır (sayılar ölçülür — betik değişince kapı KIRMIZI). Niteleyicisiz tür adı gerçek WinRT'yi
+YÜKLEMEZ; aynı tam adla C# SAHTE türler (`Add-Type -TypeDefinition`) yüklenir: ağ profili, tethering yöneticisi (çağrıları kayda yazar; durum
+statik alanlardan), AP yapılandırması, bant, işlem sonucu. Sonra `Add-Type` kayıt tutan BOŞ bir işlevle gölgelenir, `AwaitAction` /
+`AwaitResult` / `Start-Sleep` / `netsh` / `Get-NetIPAddress` / `Get-Process` gölgeleri kurulur. Sahte yüklenmediyse sarmalayıcı `exit 99`.
+GERÇEK ProgramData / LOCALAPPDATA'ya DOKUNULMAZ (ortam sahte köklere çevrilir); gerçek hotspot yöneticisi ASLA kurulmaz.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[1]
+PS1 = KOK / "scripts" / "start_hotspot.ps1"
+PS51 = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+NITELEYICI = re.compile(r", Windows\.Networking\.(?:NetworkOperators|Connectivity), ContentType = WindowsRuntime")
+BEKLEME_ISLEVI = re.compile(r"^\s*function Await(?:Result|Action)\(.*$", re.M)
+# Koşucunun / CI eşinin bu değişkenleri betiği başka kola sokar (PEMF_HOTSPOT=0 bekçiyi durdurur, ortam parolası dosyayı atlar).
+ORTAM_ATLA = {
+    "PEMF_HOTSPOT",
+    "PEMF_HOTSPOT_SSID",
+    "PEMF_HOTSPOT_PASS",
+    "PROGRAMDATA",
+    "LOCALAPPDATA",
+    "ALLUSERSPROFILE",
+}
+
+SAHTE_CS = r"""
+using System;
+using System.IO;
+namespace Windows.Networking.Connectivity {
+  public class ConnectionProfile { }
+  public static class NetworkInformation {
+    public static ConnectionProfile GetInternetConnectionProfile() { return new ConnectionProfile(); }
+    public static ConnectionProfile[] GetConnectionProfiles() { return new ConnectionProfile[] { new ConnectionProfile() }; }
+  }
+}
+namespace Windows.Networking.NetworkOperators {
+  public enum TetheringWiFiBand { Auto = 0, TwoPointFourGigahertz = 1, FiveGigahertz = 2 }
+  public enum TetheringOperationalState { Unknown = 0, On = 1, Off = 2, InTransition = 3 }
+  public enum TetheringOperationStatus { Success = 0, Unknown = 1 }
+  public class NetworkOperatorTetheringAccessPointConfiguration {
+    public string Ssid { get; set; }
+    public string Passphrase { get; set; }
+    public TetheringWiFiBand Band { get; set; }
+  }
+  public class NetworkOperatorTetheringOperationResult {
+    public TetheringOperationStatus Status { get; set; }
+    public string AdditionalErrorMessage { get; set; }
+  }
+  public class NetworkOperatorTetheringManager {
+    public static bool SAHTE = true;
+    public static string KayitYolu = "";
+    public static string ApSsid = "";
+    public static string ApParola = "";
+    public static TetheringWiFiBand ApBant = TetheringWiFiBand.TwoPointFourGigahertz;
+    public static TetheringOperationalState Durum = TetheringOperationalState.Off;
+    public static bool YapilandirmaHatasi = false;
+    public static void Yaz(string m) { File.AppendAllText(KayitYolu, "winrt " + m + "\n"); }
+    public static void Kur(string kayit, string ssid, string parola, string durum, bool hata) {
+      KayitYolu = kayit; ApSsid = ssid; ApParola = parola; YapilandirmaHatasi = hata;
+      Durum = (TetheringOperationalState)Enum.Parse(typeof(TetheringOperationalState), durum);
+    }
+    public static NetworkOperatorTetheringManager CreateFromConnectionProfile(object profil) { Yaz("create"); return new NetworkOperatorTetheringManager(); }
+    public TetheringOperationalState TetheringOperationalState { get { return Durum; } }
+    public NetworkOperatorTetheringAccessPointConfiguration GetCurrentAccessPointConfiguration() {
+      Yaz("oku");
+      return new NetworkOperatorTetheringAccessPointConfiguration { Ssid = ApSsid, Passphrase = ApParola, Band = ApBant };
+    }
+    public object ConfigureAccessPointAsync(NetworkOperatorTetheringAccessPointConfiguration c) {
+      Yaz("yapilandir");
+      if (YapilandirmaHatasi) { throw new InvalidOperationException("SAHTE: AP yapilandirmasi uygulanamadi"); }
+      ApSsid = c.Ssid; ApParola = c.Passphrase; ApBant = c.Band;
+      return null;
+    }
+    public NetworkOperatorTetheringOperationResult StartTetheringAsync() {
+      Yaz("baslat"); Durum = TetheringOperationalState.On;
+      return new NetworkOperatorTetheringOperationResult { Status = TetheringOperationStatus.Success, AdditionalErrorMessage = "" };
+    }
+    public NetworkOperatorTetheringOperationResult StopTetheringAsync() {
+      Yaz("durdur"); Durum = TetheringOperationalState.Off;
+      return new NetworkOperatorTetheringOperationResult { Status = TetheringOperationStatus.Success, AdditionalErrorMessage = "" };
+    }
+  }
+}
+"""
+
+SARMAL = r"""
+param([string]$Betik, [string]$Kayit, [string]$Durum, [string]$Kip, [string]$Sahte, [string]$Ap)
+# GÜVENLİK (R243 E:G4b olayı 23-12 01:58): Windows'ta ortam anahtarı büyük / küçük harfe duyarsız — sahte kök verilemezse betik GERÇEK
+# ProgramData'daki hotspot.json'u okur / göçürürdü. Gerçek ortak veri klasörü (bilinen klasör; ortamdan bağımsız) görülürse KOŞMA.
+$gercekOrtak = [Environment]::GetFolderPath('CommonApplicationData')
+$gercekYerel = [Environment]::GetFolderPath('LocalApplicationData')
+if (-not $env:ProgramData -or -not $env:LOCALAPPDATA -or $env:ProgramData.TrimEnd('\') -ieq $gercekOrtak.TrimEnd('\') -or $env:LOCALAPPDATA.TrimEnd('\') -ieq $gercekYerel.TrimEnd('\')) {
+  Write-Output "GERCEK KOK — KOSULMADI (ProgramData=$env:ProgramData)"; exit 98
+}
+$global:FKayit = $Kayit
+function global:FYaz([string]$m) { [System.IO.File]::AppendAllText($global:FKayit, $m + "`n") }
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+Add-Type -TypeDefinition ([System.IO.File]::ReadAllText($Sahte))
+$y = [Windows.Networking.NetworkOperators.NetworkOperatorTetheringManager]
+if (-not $y::SAHTE) { Write-Output 'SAHTE YUKLENMEDI'; exit 99 }
+$apIlk = [System.IO.File]::ReadAllText($Ap) | ConvertFrom-Json  # ($ap DEĞİL: PS değişkenleri harf duyarsız — [string]$Ap parametresine yazılırdı)
+$y::Kur($Kayit, [string]$apIlk.ssid, [string]$apIlk.parola, [string]$apIlk.durum, [bool]$apIlk.hata)
+function global:Add-Type { FYaz 'winrt-yukle' }
+function global:AwaitAction($t) { }
+function global:AwaitResult($t, $rt) { $t }
+function global:Start-Sleep { }
+function global:Get-NetIPAddress {
+  [CmdletBinding()] param($AddressFamily)
+  FYaz "durum-olcumu $Durum"
+  if ($Durum -eq 'sahip') { return [pscustomobject]@{ IPAddress = '192.168.137.1'; PrefixOrigin = 'Manual'; InterfaceAlias = 'f1' } }
+}
+function global:netsh { FYaz ('netsh ' + (($args -join ' ') -replace 'key=\S+', 'key=<P>')); 'taklit' }
+function global:Get-Process { [CmdletBinding()] param($Name) if ($env:SAHTE_BACKEND -eq '1') { [pscustomobject]@{ Name = 'PEMF_Backend' } } }
+foreach ($ad in 'Get-NetIPAddress', 'Add-Type', 'netsh', 'Get-Process', 'AwaitAction', 'AwaitResult') {
+  if (@(Get-Command $ad)[0].CommandType -ne 'Function') { Write-Output "GOLGE DEVREDE DEGIL: $ad"; exit 99 }
+}
+$ek = @{}
+if ($Kip) { $ek[$Kip] = $true }
+& $Betik @ek
+$son = [ordered]@{ ssid = $y::ApSsid; parola = $y::ApParola; durum = "$($y::Durum)" }
+[System.IO.File]::WriteAllText($Kayit + '.ap.json', ($son | ConvertTo-Json -Compress))
+exit 0
+"""
+
+
+def sahte_betik(hedef: Path, kaynak: str | None = None) -> Path:
+    """Betiğin WinRT niteleyicisiz + bekleme işlevsiz GEÇİCİ kopyası (sayılar ölçülür: betik değişirse kapı kırmızı)."""
+    metin = (
+        kaynak if kaynak is not None else PS1.read_text(encoding="utf-8-sig")
+    )  # betiğin kendi BOM'u — çift BOM PS 5.1'de ilk satırı bozar
+    n_nit = len(NITELEYICI.findall(metin))
+    n_bek = len(BEKLEME_ISLEVI.findall(metin))
+    assert n_nit == 6, f"WinRT tür niteleyicisi sayısı değişti ({n_nit} ≠ 6) — sahte katmanı güncelleyin"
+    assert n_bek == 2, f"AwaitResult / AwaitAction tanımı sayısı değişti ({n_bek} ≠ 2)"
+    metin = BEKLEME_ISLEVI.sub("", NITELEYICI.sub("", metin))
+    hedef.write_text(metin, encoding="utf-8-sig")
+    return hedef
+
+
+class SahteMakine:
+    """Sahte ProgramData / LOCALAPPDATA kökleri + sahte WinRT; `kos` betiği PS 5.1'de tam koşturur."""
+
+    def __init__(self, tmp: Path):
+        self.tmp = tmp
+        self.pd, self.lad = tmp / "pd", tmp / "lad"
+        self.conf = self.pd / "PEMF_System" / "hotspot.json"
+        self.durum_dosyasi = self.pd / "PEMF_System" / "hotspot_durum.json"
+        self.gunluk_yolu = self.lad / "PEMF_System" / "hotspot.log"
+        self.no = 0
+        self.betik = sahte_betik(tmp / "start_hotspot_sahte.ps1")
+        (tmp / "sahte_winrt.cs").write_text(SAHTE_CS, encoding="utf-8")
+        (tmp / "sarmal_winrt.ps1").write_text(SARMAL, encoding="utf-8-sig")
+
+    def kos(
+        self,
+        durum: str = "yok",
+        kip: str = "",
+        ap: dict | None = None,
+        backend: bool = True,
+        ortam_ek: dict | None = None,
+        zaman_asimi: int = 180,
+    ) -> tuple[list[str], str, dict]:
+        """(kayıt satırları, hotspot.log, son AP durumu). `ap`: {ssid, parola, durum: On|Off, hata: bool}."""
+        self.no += 1
+        kayit = self.tmp / f"winrt_kayit{self.no}.txt"
+        kayit.write_text("", encoding="utf-8")
+        ap_yolu = self.tmp / f"ap{self.no}.json"
+        ap_yolu.write_text(
+            json.dumps({"ssid": "", "parola": "", "durum": "Off", "hata": False, **(ap or {})}), encoding="utf-8"
+        )
+        self.gunluk_yolu.unlink(missing_ok=True)
+        ortam = {k: v for k, v in os.environ.items() if k.upper() not in ORTAM_ATLA}
+        # Anahtarlar os.environ'la AYNI (büyük harf) yazımda — Windows ortam bloğunda "ProgramData" + "PROGRAMDATA" ikilisi gerçek değeri
+        # kazandırıyordu (R243 E:G4b olayı). Sahte kökler tmp altında olmalı (aksi hâlde koşma).
+        ortam.update(
+            {"PROGRAMDATA": str(self.pd), "LOCALAPPDATA": str(self.lad), "SAHTE_BACKEND": "1" if backend else "0"}
+        )
+        ortam.update(ortam_ek or {})
+        for anahtar in ("PROGRAMDATA", "LOCALAPPDATA"):
+            assert Path(ortam[anahtar]).resolve().is_relative_to(self.tmp.resolve()), (anahtar, ortam[anahtar])
+        r = subprocess.run(
+            [
+                str(PS51),
+                "-NoProfile",
+                "-NonInteractive",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                str(self.tmp / "sarmal_winrt.ps1"),
+                "-Betik",
+                str(self.betik),
+                "-Kayit",
+                str(kayit),
+                "-Durum",
+                durum,
+                "-Kip",
+                kip,
+                "-Sahte",
+                str(self.tmp / "sahte_winrt.cs"),
+                "-Ap",
+                str(ap_yolu),
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=zaman_asimi,
+            env=ortam,
+        )
+        assert r.returncode == 0, (r.returncode, r.stdout[-800:], r.stderr[-800:])
+        son_yolu = Path(str(kayit) + ".ap.json")
+        son = json.loads(son_yolu.read_text(encoding="utf-8-sig")) if son_yolu.exists() else {}
+        gunluk = self.gunluk_yolu.read_text(encoding="utf-8-sig") if self.gunluk_yolu.exists() else ""
+        return kayit.read_text(encoding="utf-8").splitlines(), gunluk, son
+
+    @staticmethod
+    def winrt(kayit: list[str]) -> list[str]:
+        return [s.split(" ", 1)[1] for s in kayit if s.startswith("winrt ")]
+
+    def conf_yaz(self, ssid: str, parola: str) -> None:
+        self.conf.parent.mkdir(parents=True, exist_ok=True)
+        self.conf.write_text(json.dumps({"ssid": ssid, "pass": parola}), encoding="utf-8")
+
+    def conf_oku(self) -> dict:
+        return json.loads(self.conf.read_text(encoding="utf-8-sig"))

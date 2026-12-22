@@ -94,7 +94,10 @@ foreach ($ad in 'Get-Process', 'Get-NetIPAddress', 'Add-Type', 'netsh') {{
 & {_ps_lit(PS1)} {anahtar}
 exit $LASTEXITCODE
 """
-    env = {**os.environ, "LOCALAPPDATA": str(yerel), "ProgramData": str(pd)}
+    # INC-E-6 (R243 E:G4b): Windows ortam anahtarı büyük / küçük harfe duyarsız — "ProgramData" + os.environ'ın "PROGRAMDATA"sı İKİSİ
+    # birden kalınca GERÇEK değer kazanıyordu (kafes dışında koşulursa betik gerçek ProgramData'yı görürdü). Önce sil, büyük harfle yaz.
+    env = {k: v for k, v in os.environ.items() if k.upper() not in ("PROGRAMDATA", "LOCALAPPDATA", "ALLUSERSPROFILE")}
+    env.update({"LOCALAPPDATA": str(yerel), "PROGRAMDATA": str(pd)})
     env.pop("PEMF_HOTSPOT_SSID", None)
     env.pop("PEMF_HOTSPOT_PASS", None)
     r = _pwsh(tmp_path, "kos.ps1", govde, env)
