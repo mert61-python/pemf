@@ -41,7 +41,12 @@ _ISLEVLER = [
     "function startEtiketi(x)",
     "function setRunningUi(on)",
 ]
-_YENI = ["function bgNotYaz(metin)", "function bgDuraklatildiYaz()", "function agNotunuKaldir()"]
+_YENI = [
+    "function bgNotYaz(metin)",
+    "function bgDuraklatildiYaz()",
+    "function agNotunuKaldir()",
+    "function duraklatilmisKartCizilebilir()",  # INC-C-6
+]
 
 
 def _parcalar() -> list[str]:

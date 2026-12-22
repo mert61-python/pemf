@@ -1074,8 +1074,14 @@
       /// SHP-1: ağ / oturum notunu kaldır — DURAKLATILMIŞ indirmenin kartı (Devam et + İptal) KALIR (eskiden `bootNetwork`'ün
       /// `clearNotice()`'ı ağ geri gelince kartı siliyordu).
       function agNotunuKaldir() {
-        if (prefetchDuraklatildi && !prefetchIptalEdildi) bgDuraklatildiYaz();
+        if (duraklatilmisKartCizilebilir()) bgDuraklatildiYaz();
         else clearNotice();
+      }
+      /// INC-C-6 (R243 erken inceleme C-G3-3): duraklatılmış kart YALNIZ Hazır ekranında ve ön planda akış YOKKEN yeniden çizilir. `#notice`
+      /// bütün ekranların dışında: kart odakta Onar / profil kurulumu / güncelleme SÜRERKEN kurulum ekranında (ve çıkış sonrası giriş
+      /// ekranında) da çiziliyordu; İptal'i ortak denetim bayrağıyla (`cancel_install`) ÖN PLANDAKİ kurulumu kesiyordu.
+      function duraklatilmisKartCizilebilir() {
+        return prefetchDuraklatildi && !prefetchIptalEdildi && !busy && curScreen() === "s-ready";
       }
 
       /// İlerleme kartını (çubuk + düğmeler) kaldır — indirme bitti/iptal edildi.
@@ -2395,7 +2401,7 @@
         try { setRunningUi(await invoke("app_window_open")); }
         catch { /* eski launcher / komut yok → durumu oldugu gibi birak */ }
         // SHP-1: pencere yeniden odaklanınca / açılınca duraklatılmış indirmenin kartı (kutu başka bir akışla boşaldıysa) geri gelir.
-        if (prefetchDuraklatildi && !prefetchIptalEdildi && $("notice").hidden) bgDuraklatildiYaz();
+        if (duraklatilmisKartCizilebilir() && $("notice").hidden) bgDuraklatildiYaz();
       }
       window.addEventListener("focus", syncRunningState);
       syncRunningState();

@@ -42,7 +42,12 @@ _ISLEVLER = [
     "function boyutlariAta(info)",  # R4-C.4: bootNetwork kart boyutları
 ]
 # Düzeltmeyle GELEN işlevler (eski kaynakta yok → önce-KIRMIZI davranışta kırmızı verir, çökmez).
-_YENI = ["function bgNotYaz(metin)", "function bgDuraklatildiYaz()", "function agNotunuKaldir()"]
+_YENI = [
+    "function bgNotYaz(metin)",
+    "function bgDuraklatildiYaz()",
+    "function agNotunuKaldir()",
+    "function duraklatilmisKartCizilebilir()",  # INC-C-6
+]
 
 
 def _parcalar() -> list[str]:
@@ -333,3 +338,49 @@ def test_SHP1_duraklatilan_kart_GORUNUR_alana_getirilir(tmp_path):
     )
     assert ["notice", "nearest"] in out["duraklat"], out
     assert out["odak"] == [["notice", "nearest"]], out
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C6_duraklatilmis_kart_YALNIZ_hazir_ekraninda_ve_akis_YOKKEN_geri_gelir(tmp_path, dil):
+    """INC-C-6 (R243 erken inceleme C-G3-3 + P1, ORTA): duraklatılmış indirmenin kartı odakta (ve ağ notu kaldırılırken) HER ekranda
+    yeniden çiziliyordu — Onar / profil kurulumu / güncelleme SÜRERKEN kurulum ekranında da. Kartın İptal'i ortak denetim bayrağına
+    (`cancel_install`) yazdığı için ÖN PLANDAKİ kurulumu iptal ediyor, Devam et "tamamlanamadı" yazdırıyordu; çıkıştan sonra giriş
+    ekranında da çıkıyordu. Artık kart YALNIZ Hazır ekranında ve ön planda akış yokken geri gelir."""
+    out = _kos(
+        """
+  await indirVeDuraklat();
+  // Onar başladı: kutuyu temizler, kurulum ekranı, busy
+  clearNotice(); busy = true; show("s-install");
+  await syncRunningState(); await bekle(); OUT.kurulumOdak = kart();
+  agNotunuKaldir(); await bekle(); OUT.kurulumAg = kart();
+  // Kaldır / önbellek temizliği HAZIR ekranında sürüyor (busy) → kart çizilmez (Devam et kilitte "tamamlanamadı" derdi)
+  show("s-ready"); clearNotice(); await syncRunningState(); await bekle(); OUT.hazirBusy = kart();
+  // akış bitti ama kullanıcı çıkış yaptı → giriş ekranı
+  busy = false; show("s-login"); clearNotice();
+  await syncRunningState(); await bekle(); OUT.girisOdak = kart();
+  // Hazır ekranı, akış yok → kart (Devam et + İptal + son yüzde) geri gelir
+  show("s-ready"); await syncRunningState(); await bekle(); OUT.hazirOdak = kart();
+  OUT.cancel = KAYIT.cagri.filter((c) => c === "cancel_install").length;
+""",
+        tmp_path,
+        dil,
+    )
+    x = _katalog(dil)
+    for ad in ("kurulumOdak", "kurulumAg", "hazirBusy", "girisOdak"):
+        k = out[ad]
+        assert not k["gorunur"] and k["devam"] is None and k["iptal"] is None, (
+            f"INC-C-6 {ad}: duraklatılmış kart Hazır ekranı dışında / akış sürerken yeniden çizildi "
+            f"(İptal'i ön plandaki kurulumu keser): {k}"
+        )
+    _duraklatildi_mi(out["hazirOdak"], x)
+    assert out["cancel"] == 0, out
+
+
+def test_INC_C6_kaynak_SOZLESMESI_kart_yeniden_cizimi_EKRAN_ve_BUSY_kapili():
+    """Tamamlayıcı: kartı yeniden çizen iki yol (odak + ağ notu) ortak kapıdan geçer: Hazır ekranı + `!busy`."""
+    h = d.ham()
+    kapi = d.fonksiyon(h, "function duraklatilmisKartCizilebilir()")
+    assert "!busy" in kapi and 'curScreen() === "s-ready"' in kapi, kapi
+    assert "duraklatilmisKartCizilebilir()" in d.fonksiyon(h, "async function syncRunningState()")
+    assert "duraklatilmisKartCizilebilir()" in d.fonksiyon(h, "function agNotunuKaldir()")
