@@ -570,3 +570,81 @@ def test_SHP24_dosya_UTF8_ve_atomik_yazim_gecici_adla(ortam, monkeypatch):
     _kaydet(c, ad="Işık — ğüşöç")
     assert gorulen == [(tmp_path, ".tmp", _DOSYA_ADI)], gorulen
     assert "Işık — ğüşöç" in (tmp_path / _DOSYA_ADI).read_text(encoding="utf-8"), "UTF-8 / ensure_ascii=False değil"
+
+
+# ── INC-E-1 (E:G7a erken incelemesi G7a-1 + GY-1): okumada atlanan kayıt / ileri sürüm sonraki YAZIMDA yedeksiz kaybolmaz ─────────────
+
+
+def _yedekler(tmp_path):
+    return sorted(tmp_path.glob("seans_sablonlari.yedek-*.json"))
+
+
+def _kotu_kayitli_dosya(c, tmp_path):
+    s = _kaydet(c, ad="iyi")
+    d = _disk(tmp_path)
+    kotu = json.loads(json.dumps(d["sablonlar"][0]))
+    kotu["kimlik"], kotu["ad"] = (
+        "a" * 12,
+        "x" * 61,
+    )  # elle düzenleme / ileri sürümün genişlettiği kural: bu sürümde GEÇERSİZ
+    d["sablonlar"].append(kotu)
+    (tmp_path / _DOSYA_ADI).write_text(json.dumps(d), encoding="utf-8")
+    return s, (tmp_path / _DOSYA_ADI).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("yazim", ["yukle", "kaydet", "guncelle", "sil"])
+def test_KRITIK_INCE1_atlanan_kayit_ilk_YAZIMDAN_once_yedeklenir_ikinci_yazimda_yeni_yedek_YOK(ortam, yazim):
+    c, tmp_path, _ = ortam
+    s, ham = _kotu_kayitli_dosya(c, tmp_path)
+    assert [x["kimlik"] for x in _liste(c)] == [s["kimlik"]]  # okuma: kötü kayıt atlanır (G7a davranışı)
+    assert _yedekler(tmp_path) == [], "salt okuma yedek almamalı"
+    istek = {
+        "yukle": lambda: c.post(f"{KOK}/{s['kimlik']}/yukle", json={}),
+        "kaydet": lambda: c.post(KOK, json={"ad": "yeni", "ayar": _ayar()}),
+        "guncelle": lambda: c.put(f"{KOK}/{s['kimlik']}", json={"ad": "iyi2"}),
+        "sil": lambda: c.delete(f"{KOK}/{s['kimlik']}"),
+    }[yazim]
+    assert istek().status_code in (200, 201)
+    yedek = _yedekler(tmp_path)
+    assert len(yedek) == 1, "geçersiz kayıt yeniden yazımda YEDEKSİZ kayboldu"
+    assert yedek[0].read_text(encoding="utf-8") == ham, "yedek, yazımdan önceki dosyanın birebir kopyası değil"
+    assert "a" * 12 not in (tmp_path / _DOSYA_ADI).read_text(
+        encoding="utf-8"
+    )  # ana dosyada yalnız geçerliler (davranış AYNEN)
+    c.post(KOK, json={"ad": "baska", "ayar": _ayar()})
+    assert len(_yedekler(tmp_path)) == 1, "kayıp riski kalmadığı hâlde her yazımda yeni yedek alınıyor"
+
+
+def test_KRITIK_INCE1_ileri_SURUM_dosyasi_yazimdan_once_yedeklenir(ortam):
+    c, tmp_path, _ = ortam
+    s = _kaydet(c, ad="iyi")
+    d = _disk(tmp_path)
+    d["surum"] = 2  # ileri sürümün yazdığı dosya (geçerli kayıtlarla bile: bilinmeyen alanları _suz düşürür)
+    (tmp_path / _DOSYA_ADI).write_text(json.dumps(d), encoding="utf-8")
+    assert c.post(f"{KOK}/{s['kimlik']}/yukle", json={}).status_code == 200
+    yedek = _yedekler(tmp_path)
+    assert len(yedek) == 1 and json.loads(yedek[0].read_text(encoding="utf-8"))["surum"] == 2
+
+
+@pytest.mark.parametrize("surum", [1, 0, "2", True, None])
+def test_KARSIT_INCE1_gecerli_dosya_ve_bu_surum_YEDEK_almaz(ortam, surum):
+    c, tmp_path, _ = ortam
+    s = _kaydet(c, ad="iyi")
+    d = _disk(tmp_path)
+    d["surum"] = surum
+    (tmp_path / _DOSYA_ADI).write_text(json.dumps(d), encoding="utf-8")
+    assert c.post(f"{KOK}/{s['kimlik']}/yukle", json={}).status_code == 200
+    assert _yedekler(tmp_path) == []
+
+
+def test_KRITIK_INCE1_yedek_ALINAMAZSA_yazilmaz_503_dosya_aynen_kalir(ortam, monkeypatch):
+    c, tmp_path, m = ortam
+    s, ham = _kotu_kayitli_dosya(c, tmp_path)
+
+    def _patla(*a, **k):
+        raise OSError("disk dolu")
+
+    monkeypatch.setattr(m.shutil, "copy2", _patla)
+    r = c.post(f"{KOK}/{s['kimlik']}/yukle", json={})
+    assert r.status_code == 503 and r.json()["detail"] == {"kod": "yazilamadi", "alan": ""}, r.text
+    assert (tmp_path / _DOSYA_ADI).read_text(encoding="utf-8") == ham, "yedeksiz yazıldı"

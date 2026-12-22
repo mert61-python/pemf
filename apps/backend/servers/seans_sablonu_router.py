@@ -12,7 +12,9 @@ Kullanıcı Kontrol'deki ayarını KENDİ verdiği adla kaydeder, sonra tek doku
   - Frekans / duty SINIRLANMAZ (sahip kararı 2026-09-08, `apps/ui/src/services/therapyLimits.ts`) — yalnız sonlu sayı; bobin / süre /
     başlatma türü `/api/session/start` gövdesinin (`SessionStartPayload`) aynı kurallarıyla.
   - Depo: veri kökünde `seans_sablonlari.json` (cihaz ayarı; hasta DB'sine girmez) — kilit + geçici dosya + `os.replace` (atomik).
-    Bozuk dosya SİLİNMEZ: `seans_sablonlari.bozuk-<zaman>.json` olarak yanına ayrılır, liste boş başlar.
+    Bozuk dosya SİLİNMEZ: `seans_sablonlari.bozuk-<zaman>.json` olarak yanına ayrılır, liste boş başlar. Okunan ama modelden geçmeyen
+    kayıt (elle düzenleme / ileri sürüm) ya da ileri `surum` varsa ilk YAZIMDAN önce dosyanın kopyası `seans_sablonlari.yedek-<zaman>.json`
+    olarak alınır (INC-E-1: yeniden yazım o kayıtları düşürür); kopya alınamazsa yazılmaz (503).
   - Kimlik muafiyeti YOK (LAN'dan eşleştirme anahtarı ister). Gövdesiz `/yukle` yalnız `application/json` (D5 basit-POST envanteri).
 Hata gövdesi `{"kod", "alan"}` — arayüz kendi kataloğunda iki dilde eylem söyler (sunucuda kullanıcı metni YOK).
 """
@@ -23,6 +25,7 @@ import json
 import logging
 import os
 import secrets
+import shutil
 import tempfile
 import threading
 from datetime import datetime, timezone
@@ -180,16 +183,47 @@ def _oku() -> list[Sablon]:
         return []
     sonuc: list[Sablon] = []
     for k in kayitlar:
-        try:
-            sonuc.append(Sablon.model_validate(_suz(k) if isinstance(k, dict) else k))
-        except ValidationError:
+        s = _kayit(k)
+        if s is None:
             logger.warning("seans şablonları: geçersiz kayıt atlandı")
+        else:
+            sonuc.append(s)
     return sonuc
+
+
+def _kayit(k) -> Sablon | None:
+    try:
+        return Sablon.model_validate(_suz(k) if isinstance(k, dict) else k)
+    except ValidationError:
+        return None
+
+
+def _yedekle_gerekirse(yol) -> None:
+    """INC-E-1: yeniden yazım diskteki bir şeyi DÜŞÜRECEKSE (ileri `surum` ya da modelden geçmeyen kayıt — `_oku` onları atlar) dosyanın
+    kopyası ÖNCE yanına alınır; alınamazsa yazılmaz (503). Okunamayan / bozuk dosya burada değil `_oku`da ele alınır."""
+    try:
+        veri = json.loads(yol.read_text(encoding="utf-8"))
+        kayitlar = veri["sablonlar"]
+        ileri = isinstance(veri.get("surum"), int) and veri["surum"] > SURUM
+    except (OSError, ValueError, TypeError, KeyError):
+        return
+    if not ileri and all(_kayit(k) is not None for k in kayitlar):
+        return
+    hedef = yol.with_name(yol.stem + ".yedek-" + datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S%f") + yol.suffix)
+    try:
+        shutil.copy2(yol, hedef)
+    except OSError:
+        logger.warning("seans şablonları: yeniden yazımda düşecek kayıtların yedeği alınamadı — yazılmadı")
+        raise _hata(503, "yazilamadi") from None
+    logger.warning(
+        "seans şablonları: yeniden yazım ileri sürüm / geçersiz kaydı düşürecek — önce yedeklendi: %s", hedef.name
+    )
 
 
 def _yaz(sablonlar: list[Sablon]) -> None:
     """Kilit ALTINDA çağrılır — geçici dosya + `os.replace` (yarım dosya kalmaz)."""
     yol = _dosya()
+    _yedekle_gerekirse(yol)
     govde = {"surum": SURUM, "sablonlar": [s.model_dump() for s in sablonlar]}
     fd, gecici = tempfile.mkstemp(dir=str(yol.parent), suffix=".tmp")
     try:
