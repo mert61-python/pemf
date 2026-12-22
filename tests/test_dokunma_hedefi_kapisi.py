@@ -50,7 +50,9 @@ _PF = _KOK / "apps" / "ui" / "src"
 # girmişti (115 → 119, kapı aşama kümelerinde koşmamıştı); stillerine touch.min verildi — aynı stilli eski "Vazgeç" de düzeldi.
 # 2026-12-22 (R243 D:G5-M2 · INC-D-25 · Y598): 114 → 113. Simülasyon ekranının "Yenile" düğmesi (`refreshBtn`) 38 px idi → `touch.min`
 # (SHP-13 h, d:G5-M 4e90137f). ⚠️ Sabit YÜKSELTİLMEZ: başka kolun yeni ihlali (Bİ'de net sayı tutsa bile) tabanla kapatılır.
-KALAN_IHLAL = 113
+# 2026-12-23 (R243 Bİ-7 · E:G4a INC-A-13, şeritte 114 → 113): 113 → 112. GatewayStatusPanel "↻" → `touch.min`; D:G5-M2'nin düşüşünden
+# BAĞIMSIZ ikinci düşüş (iki şerit aynı tabandan birer ihlal giderdi; Bİ-7 çakışma çözümü, Y609 yalnız AŞAĞI).
+KALAN_IHLAL = 112
 # Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular).
 MUAF_SAYISI = 2
 
