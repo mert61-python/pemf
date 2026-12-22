@@ -74,7 +74,7 @@ it("Y306 biçim kolları: ≥ 1 V/m 3 basamak virgüllü, Σduty yoksa '—'; Y3
   };
   const u = render(<EFieldBar />);
   expect(u.getByText("1,235")).toBeTruthy();
-  expect(u.getByText(/Σduty=—/)).toBeTruthy();
+  expect(u.queryAllByText(/Σduty/)).toHaveLength(0); // UX-038: Σduty gizli
   expect(u.queryByTestId("efield-duty-araligi-disi")).toBeNull();
   expect(u.queryByText(/eğitim aralığı/)).toBeNull();
 });

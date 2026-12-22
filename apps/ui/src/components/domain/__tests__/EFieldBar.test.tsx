@@ -84,10 +84,10 @@ describe("EFieldBar", () => {
     expect(getByText("Bobinler durdu — alan üretilmiyor.")).toBeTruthy();
   });
 
-  it("canlı model girdilerini şeffaf gösterir (B ve Σduty)", () => {
+  it("canlı model girdilerini gösterir (B; UX-038: Σduty gizli)", () => {
     mockLive.snapshot = { eField: efield() };
     const { getByText } = render(<EFieldBar />);
-    expect(getByText("5 bobin · B=2,50 mT · Σduty=1,50")).toBeTruthy();
+    expect(getByText("5 bobin · B=2,50 mT")).toBeTruthy(); // UX-038: Σduty gizli
   });
 
   it("bozuk sayıda ÇÖKMEZ (NaN/undefined → '—')", () => {

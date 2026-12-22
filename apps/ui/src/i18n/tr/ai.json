@@ -236,6 +236,12 @@
       "tumor": "tümör"
     }
   },
+  "efield": {
+    "oranOdak": "Hedef / çevre = {{oran}} (hedefte yoğun)",
+    "oranOdakYok": "Hedef / çevre = {{oran}} (odak yok)",
+    "ozet_one": "{{count}} bobin · B={{b}} mT",
+    "ozet_other": "{{count}} bobin · B={{b}} mT"
+  },
   "etiket": {
     "E_avg": "Ortalama EM alanı",
     "E_cancer": "Kanser EM alanı",

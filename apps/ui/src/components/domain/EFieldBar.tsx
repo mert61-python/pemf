@@ -26,6 +26,11 @@ import { ondalikMetni } from "@/i18n/dil";
 /** Y306: canlı E değerlerinin birimi (tepe |E|, V/m — `efield_live` ve ODAK planı) — dilden bağımsız SI simgesi. */
 const E_BIRIMI = "V/m";
 
+/** UX-038: hedef / çevre oranı bu değer ve üstündeyse "hedefte yoğun", altındaysa "odak yok". */
+const ODAK_ORANI = 1.1;
+/** Yorum, ekranda yazan iki ondalıkla AYNI değere göre verilir (0,11 / 0,1 kayan noktada 1,0999… — "1,10 (odak yok)" yazılmasın). */
+const oranYuvarla = (v: number): number => Math.round(v * 100) / 100;
+
 export function EFieldBar() {
   const { t } = useTranslation();
   const { snapshot } = useLiveData();
@@ -75,7 +80,6 @@ export function EFieldBar() {
   const fmt = (v: number | null) =>
     v === null ? "—" : v >= 1 ? ondalikMetni(v, 3) : v >= 0.001 || v === 0 ? ondalikMetni(v, 4) : ondalikMetni(v, { anlamli: 3 });
   const bMetni = Number.isFinite(e.achievedB_T) ? ondalikMetni((e.achievedB_T as number) * 1000, 2) : "—";
-  const dutyMetni = Number.isFinite(e.dutySum) ? ondalikMetni(e.dutySum, 2) : "—";
   // Y306 (tezgâh 4c): "Tüm petri"de hedef satırı TÜM kuyuların ortalaması ("Hedef kuyu" değil) ve çevre kuyu yoktur.
   const tumPetri = e.ortam === "kuyu" && e.kip === "TUM_PETRI";
 
@@ -112,8 +116,18 @@ export function EFieldBar() {
         />
       )}
 
+      {/* UX-038: iki değer varsa yorum — "Tümör 0,0835 · Sağlıklı 0,0962" tek başına okunmuyordu (sağlıklı yüksek = odak yok).
+          Çevre 0 / yoksa bölme yapılmaz, yorum uydurulmaz. */}
+      {cancer !== null && healthy !== null && healthy > 0 ? (
+        <Text testID="efield-oran" style={styles.foot}>
+          {oranYuvarla(cancer / healthy) >= ODAK_ORANI
+            ? t("ai.efield.oranOdak", { oran: ondalikMetni(oranYuvarla(cancer / healthy), 2) })
+            : t("ai.efield.oranOdakYok", { oran: ondalikMetni(oranYuvarla(cancer / healthy), 2) })}
+        </Text>
+      ) : null}
+      {/* UX-038: Σduty (iç model girdisi) GİZLİ — özet yalnız bobin sayısı + B. */}
       <Text style={styles.foot}>
-        {t("kontrol.efield.ozet", { count: e.activeCoils, b: bMetni, duty: dutyMetni })}
+        {t("ai.efield.ozet", { count: e.activeCoils, b: bMetni })}
       </Text>
       {e.activeCoils === 0 && (
         <Text style={styles.foot}>{t("kontrol.efield.bobinlerDurdu")}</Text>
