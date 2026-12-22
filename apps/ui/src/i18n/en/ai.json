@@ -1143,7 +1143,7 @@
       "mobil": "This model needs the desktop cabin camera — use the Control → AI Pro screen on the computer.",
       "modelYok": "First choose a target model in Step 1."
     },
-    "bobinDiagnostigi": "📊 Coil Diagnostics",
+    "bobinDiagnostigi": "📊 Coil status",
     "degerlendirme": {
       "degerlendirilmedi": "This AI result has not been evaluated. The clinical decision belongs to the veterinarian.",
       "dogruTeshis": "Correct diagnosis / correction",

@@ -826,7 +826,7 @@
   "kosul": {
     "etiket": "Analiz koşulları",
     "kosullu": "Koşullu",
-    "kosulluAciklama": "Koşullu (önerilen): plaka, makullik ve görüntü kalitesi engelleri analizi ve bobin sürüşünü durdurur.",
+    "kosulluAciklama": "Koşullu (önerilen): plaka, akla yatkınlık ve görüntü kalitesi denetimleri analizi ve bobin sürüşünü durdurur.",
     "kosulsuz": "Koşulsuz",
     "kosulsuzUyari": "Koşulsuz: engeller analizi kesmez, uyarı olarak gösterilir; sonuç doğrulanmamıştır. AI Pro'da koşulsuz öneri bobin sürebilir — kabinde konum yoksa yine sürülmez."
   },
@@ -1143,7 +1143,7 @@
       "mobil": "Bu model masaüstü kabin kamerası ister — bilgisayardaki Kontrol → AI Pro ekranını kullanın.",
       "modelYok": "Önce Adım 1'de bir hedef modeli seçin."
     },
-    "bobinDiagnostigi": "📊 Bobin Diagnostiği",
+    "bobinDiagnostigi": "📊 Bobin durumu",
     "degerlendirme": {
       "degerlendirilmedi": "Bu AI sonucu değerlendirilmedi. Klinik karar hekimindir.",
       "dogruTeshis": "Doğru teşhis / düzeltme",

@@ -3178,7 +3178,15 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "📊 Bobin Diagnostiği",
+     "sonra": [
+      "ai.pro.bobinDiagnostigi"
+     ],
+     "gerekce": "UX-050 (istem 136B G5-AI): 'Bobin Diagnostiği' → 'Bobin durumu' (jargon) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/components/domain/AiReviewControls.tsx": {
