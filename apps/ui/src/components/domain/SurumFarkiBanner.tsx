@@ -101,25 +101,25 @@ export function SurumFarkiBanner() {
       : "");
 
   return (
-    <View style={s.kutu}>
+    <View style={styles.kutu}>
       <Info size={rs(16)} color={colors.primary} />
-      <View style={s.metin}>
-        <Text style={s.baslik}>
+      <View style={styles.metin}>
+        <Text style={styles.baslik}>
           {t("bant.surumFarki.baslik", { mevcut: uygulamaSurumu() || t("bant.surumFarki.buSurum"), yeni: surum.version })}
         </Text>
-        <Text style={s.aciklama}>
+        <Text style={styles.aciklama}>
           {t("bant.surumFarki.aciklama")}
         </Text>
-        {durum ? <Text style={[s.durum, hata ? s.durumHata : null]}>{durum}</Text> : null}
+        {durum ? <Text style={[styles.durum, hata ? styles.durumHata : null]}>{durum}</Text> : null}
         {oran === null ? (
           <TouchableOpacity
-            style={s.dugme}
+            style={styles.dugme}
             onPress={guncelle}
             accessibilityRole="button"
             accessibilityLabel={t("guncelleme.indirKurEtiketi", { version: surum.version })}
           >
             {/* Kurulum bir kez açıldıysa ikinci dokunuş İNDİRMEZ (dosya diskte tam) — yükleyiciyi yeniden açar. */}
-            <Text style={s.dugmeYazi}>{kurulumAcildi ? t("guncelleme.kur") : t("guncelleme.guncelle")}</Text>
+            <Text style={styles.dugmeYazi}>{kurulumAcildi ? t("guncelleme.kur") : t("guncelleme.guncelle")}</Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -139,7 +139,9 @@ export function SurumFarkiBanner() {
   );
 }
 
-const s = StyleSheet.create({
+// INC-C-13: ad `styles` KALIR — dokunma hedefi kapısı (tests/test_dokunma_hedefi_kapisi.py) yalnız `styles.X` çözer; `s.dugme` iken
+// "Güncelle"nin touch.min tabanı kapıya görünmüyordu (cırcır 115 ≠ 114).
+const styles = StyleSheet.create({
   kutu: {
     flexDirection: "row",
     alignItems: "flex-start",

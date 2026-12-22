@@ -9,6 +9,7 @@
  * (`atlandiMi`) sürer → MobileUpdateBanner susar, ilerlemeyi bu bant gösterir.
  */
 import React from "react";
+import { StyleSheet } from "react-native";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 let mockSnapshot: Record<string, unknown> = {};
@@ -90,6 +91,16 @@ it("KRITIK SHP-2: ertelenmiş güncelleme bandında 'Güncelle' VAR → indirir,
   // Kurulum bir kez açıldıysa ikinci dokunuş yeniden İNDİRMEZ — düğme "Kur" der.
   expect(queryByText("Kur")).not.toBeNull();
   expect(queryByLabelText("Sürüm bildirimini kapat")).toBeTruthy();
+});
+
+it("KRITIK INC-C-13: 'Güncelle' dokunma hedefi touch.min tabanında (≥ 44 px) — ölçekle küçülmez", async () => {
+  // Kaynak kapısı `tests/test_dokunma_hedefi_kapisi.py` yalnız `styles.X` adını çözer; bu test tabanı ÇİZİLEN düğmede ölçer
+  // (stil nesnesinin adından bağımsız). Taban kalkarsa ikisi birlikte kırmızı.
+  const { findByLabelText } = kur();
+  const dugme = await findByLabelText("Sürüm 2.4.2 güncellemesini indir ve kur");
+  // Taban hiç yoksa (minHeight undefined) da ASSERT ile düşer (matcher hatası değil).
+  const { minHeight } = StyleSheet.flatten(dugme.props.style);
+  expect(typeof minHeight === "number" ? minHeight : 0).toBeGreaterThanOrEqual(44);
 });
 
 it("KRITIK SHP-2: indirme eksik kalırsa HATA yolu (MobileUpdateBanner ile aynı metin) — 'Güncelle' yeniden denemeye açık", async () => {
