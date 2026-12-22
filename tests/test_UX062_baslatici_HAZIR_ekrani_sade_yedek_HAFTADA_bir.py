@@ -65,7 +65,7 @@ def _yedek_parcalari() -> list[str]:
         d.fonksiyon(h, "function clearNotice()"),
         "let agNotuGorunur = false; function stopPrefetchPoll() {}",
         # INC-C-17: oturumluk hatırlatma durumu + kutudan karta geçiş (eski kaynakta yok → boş; önce-KIRMIZI davranışta düşer)
-        d.varsa_satir(h, "let yedekHatirlatmaAcik = false;"),
+        d.varsa_satir(h, "let yedekHatirlatmaAcik = false"),
         d.varsa_islev(h, "function yedekHatirlatmaGerekli()"),
         d.varsa_islev(h, "function yedekHatirlatmaKapat(kayit)"),
         d.varsa_islev(h, "function yedekNotuKartaTasi(d)"),
@@ -80,7 +80,7 @@ let SIMDI = 1_800_000_000_000; Date.now = () => SIMDI;
 CEVAP.yedek_hedefi_durumu = { yol: null, erisilebilir: false };   // hedef seçilmemiş → "AYNI diskte" uyarısı
 const gorunur = () => ({ not: !$("notice").hidden ? $("notice").textContent : null, kart: !$("yedek-soru").hidden ? $("yedek-soru").textContent : null });
 // Başlatıcı yeniden açıldı: JS durumu sıfırlanır, kalıcı depo (DEPO) KALIR (INC-C-17: hatırlatma OTURUM içinde ertelenene dek kalır).
-const yeniOturum = () => { yedekHatirlatmaAcik = false; yedekSorusuErtelendi = false; yedekIlkSoru = false; yedekSorusuSon = null;
+const yeniOturum = () => { yedekHatirlatmaAcik = false; if (typeof yedekErtelemeAni !== "undefined") yedekErtelemeAni = 0; yedekSorusuErtelendi = false; yedekIlkSoru = false; yedekSorusuSon = null;
   clearNotice(); yedekSorusuCiz(); };
 const dugme = (kutu, metin) => $(kutu).querySelectorAll("button").find((b) => b.textContent === metin);
 $("notice").hidden = true; $("yedek-soru").hidden = true;   // açılışta ikisi de kapalı (gerçek HTML `hidden`)
@@ -228,6 +228,85 @@ def test_KRITIK_INC_C17_SONRA_HATIRLAT_kartta_da_bir_hafta_erteler_SEC_karti_dir
     assert uyari in (out["yediGun"]["not"] or ""), f"bir hafta sonra hatırlatılmadı: {out['yediGun']}"
     assert out["secVar"] and out["secSonra"] == {"not": "BASKA-NOT", "kart": None}, (
         f"hedef seçildikten sonra hatırlatma kartta dirildi: {out}"
+    )
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C17_hedef_SECILINCE_hatirlatma_iki_yerden_de_kalkar_kutudaki_BASKA_not_KALIR(tmp_path, dil):
+    """Çürütme (G5-L2, B1): "Yedek hedefi seç" diyaloğu açıkken (yanıt GEÇ gelir) açılışın ağ adımı kutuyu devralır → hatırlatma karta geçer;
+    seçim bitince kart Hazır'da KALIYORDU ve "Seç" kutuyu koşulsuz temizleyip oradaki BAŞKA notu (güncelleme sorusu) siliyordu. Ters yön:
+    karttan "Seç" açıkken kutuya çizilen not seçimden sonra bayat kalıyordu."""
+    out = _kos_yedek(
+        """
+  CEVAP.yedek_hedefi_sec = "ertele";
+  await yedekHedefiKontrol(); await bekle(); const s1 = dugme("notice", t().backupChoose).onclick();   // diyalog açık
+  notice("BASKA-NOT"); OUT.diyalogda = gorunur();
+  coz("yedek_hedefi_sec", { status: "ok" }); await s1; await bekle(); OUT.secildi = gorunur();
+  yeniOturum(); SIMDI += 8 * __GUN__;
+  await yedekHedefiKontrol(); await bekle(); notice("BASKA-NOT");                                   // hatırlatma kartta
+  const s2 = dugme("yedek-soru", t().backupChoose).onclick();                                       // karttan seç, diyalog açık
+  clearNotice(); await yedekHedefiKontrol(); await bekle(); OUT.kutuda = gorunur();                 // akış sonrası refreshEnv: kutu boş
+  coz("yedek_hedefi_sec", { status: "ok" }); await s2; await bekle(); OUT.karttanSecildi = gorunur();
+""",
+        tmp_path,
+        dil,
+        "c17e",
+    )
+    uyari = _ui(dil)["backupSameDisk"]
+    assert uyari in (out["diyalogda"]["kart"] or ""), out["diyalogda"]
+    assert out["secildi"] == {"not": "BASKA-NOT", "kart": None}, (
+        f"INC-C-17: hedef seçildi ama hatırlatma kaldı / kutudaki başka not silindi: {out['secildi']}"
+    )
+    assert uyari in (out["kutuda"]["not"] or ""), out["kutuda"]
+    assert out["karttanSecildi"] == {"not": None, "kart": None}, (
+        f"karttan seçimden sonra kutuda bayat not: {out['karttanSecildi']}"
+    )
+
+
+@_node_gerek
+def test_KRITIK_INC_C17_hedefe_yeniden_ULASILINCA_karttaki_ulasilamiyor_uyarisi_kalkar(tmp_path):
+    """Çürütme (B2): "Yedek hedefine ulaşılamıyor" kartta (kutu doluydu) — disk takıldı; sonraki refreshEnv kutuyu boş bulup
+    yedekHedefiKontrol'e gider, hedef erişilebilir diye DÖNÜYOR ve karttaki yanlış uyarı kalıyordu."""
+    out = _kos_yedek(
+        """
+  CEVAP.yedek_hedefi_durumu = { yol: "YEDEK-DISKI", erisilebilir: false };
+  await yedekHedefiKontrol(); await bekle(); notice("BASKA-NOT"); OUT.kartta = gorunur();
+  CEVAP.yedek_hedefi_durumu = { yol: "YEDEK-DISKI", erisilebilir: true };
+  clearNotice(); await yedekHedefiKontrol(); await bekle(); OUT.ulasildi = gorunur();
+""",
+        tmp_path,
+        "tr",
+        "c17f",
+    )
+    assert "YEDEK-DISKI" in (out["kartta"]["kart"] or ""), out["kartta"]
+    assert out["ulasildi"] == {"not": None, "kart": None}, (
+        f"INC-C-17: hedef erişilebilir ama 'ulaşılamıyor' uyarısı kaldı: {out}"
+    )
+
+
+@_node_gerek
+def test_KRITIK_INC_C17_kalici_depo_YAZILAMASA_da_SONRA_HATIRLAT_oturumda_bir_hafta_erteler(tmp_path):
+    """Çürütme (B4): kalıcı depo yazılamazsa haftalık kural hep "zamanı" der; kartta "Sonra hatırlat"tan sonra ilk refreshEnv hatırlatmayı
+    AYNI oturumda geri getiriyordu (G5-L'de erteleme oturum boyunca kalıyordu). Yeni açılışta yine hatırlatır (güvenli yön)."""
+    out = _kos_yedek(
+        """
+  globalThis.localStorage = { getItem: () => { throw new Error("yok"); }, setItem: () => { throw new Error("yok"); } };
+  await yedekHedefiKontrol(); await bekle(); notice("BASKA-NOT");
+  dugme("yedek-soru", t().backupLater).onclick(); OUT.ertelendi = gorunur();
+  await yedekSorusuGoster(false); await bekle(); clearNotice(); await yedekHedefiKontrol(); await bekle(); OUT.ayniOturum = gorunur();
+  yeniOturum(); await yedekHedefiKontrol(); await bekle(); OUT.yeniAcilis = gorunur();
+""",
+        tmp_path,
+        "tr",
+        "c17g",
+    )
+    assert out["ertelendi"] == {"not": "BASKA-NOT", "kart": None}, out["ertelendi"]
+    assert out["ayniOturum"] == {"not": None, "kart": None}, (
+        f"INC-C-17: depo yazılamayınca erteleme aynı oturumda bozuldu: {out}"
+    )
+    assert _ui("tr")["backupSameDisk"] in (out["yeniAcilis"]["not"] or ""), (
+        f"yeni açılışta hatırlatmadı: {out['yeniAcilis']}"
     )
 
 

@@ -1504,14 +1504,14 @@
           b.disabled = true;
           try {
             const r = await invoke("yedek_hedefi_sec");
-            if (r && r.status === "ok") { yedekHatirlatmaKapat(false); clearNotice(); } else { b.disabled = false; }
+            if (r && r.status === "ok") { yedekHatirlatmaKapat(false); } else { b.disabled = false; }
           } catch (e) { p1.textContent = String(e); b.disabled = false; }
         };
         box.appendChild(b);
         // UX-062: [Sonra hatırlat] — kutu kapanır, bir hafta sorulmaz.
         const sonra = document.createElement("button");
         sonra.className = "nbtn"; sonra.textContent = x.backupLater;
-        sonra.onclick = () => { yedekHatirlatmaKapat(true); clearNotice(); };
+        sonra.onclick = () => { yedekHatirlatmaKapat(true); };
         box.appendChild(sonra);
         box.hidden = false;
         yedekNotuDurum = d;
@@ -1541,20 +1541,27 @@
       // Artık açılan hatırlatma oturum boyunca KALIR — kutu ezilince / temizlenince KENDİ kartına (#yedek-soru) geçer, sonraki refreshEnv
       // onu gizlemez — "Sonra hatırlat"a basılana ya da hedef seçilene dek. Kayıt açılışta yazılır: uyarı o oturumda ekrandan
       // kalkmadığı için "görüldü" demektir (öneri "kayıt yalnız not kutuda kaldıysa"ydı; kalmayı süreklilik sağlıyor, zamanlayıcı gerekmez).
-      let yedekHatirlatmaAcik = false;
+      let yedekHatirlatmaAcik = false, yedekErtelemeAni = 0;
       /** Haftalık hatırlatma şimdi gösterilmeli mi: oturumda açıldıysa EVET (ertelenene dek); değilse haftalık kural (açılırsa kaydedilir). */
       function yedekHatirlatmaGerekli() {
-        if (!yedekHatirlatmaAcik && yedekHatirlatmaZamaniMi(Date.now())) {
+        const simdi = Date.now();
+        // Bu oturumda "Sonra hatırlat" basıldıysa bir hafta yeniden açılmaz — kalıcı depo yazılamasa da (yoksa kural hep "zamanı" der).
+        const ertelendi = yedekErtelemeAni > 0 && simdi >= yedekErtelemeAni && simdi - yedekErtelemeAni < YEDEK_HATIRLATMA_MS;
+        if (!yedekHatirlatmaAcik && !ertelendi && yedekHatirlatmaZamaniMi(simdi)) {
           yedekHatirlatmaAcik = true;
           yedekSorusuErtelendi = false; // önceki haftanın ertelemesi bu hatırlatmayı gizlemesin (uzun açık kalan başlatıcı)
           yedekHatirlatildi(Date.now());
         }
         return yedekHatirlatmaAcik;
       }
-      /** "Sonra hatırlat" (kayit: bir hafta BASIŞTAN sayılır) ya da hedef seçildi: oturumun hatırlatması kapanır. */
+      /** "Sonra hatırlat" (kayit: bir hafta BASIŞTAN sayılır) ya da hedef seçildi / erişilebilir oldu: oturumun hatırlatması kapanır ve
+       *  NEREDEYSE oradan (kutu ya da kendi kartı) kalkar — kutudaki BAŞKA nota dokunulmaz (eskiden "Seç" kutuyu koşulsuz temizliyordu;
+       *  diyalog açıkken hatırlatma karta geçmişse kart kalıyor, kutuya gelen güncelleme sorusu siliniyordu). İlk kurulum sorusu kendi kolunda. */
       function yedekHatirlatmaKapat(kayit) {
-        if (kayit) yedekHatirlatildi(Date.now());
+        if (kayit) { yedekErtelemeAni = Date.now(); yedekHatirlatildi(yedekErtelemeAni); }
         yedekHatirlatmaAcik = false;
+        if (yedekNotuDurum) clearNotice();
+        if (typeof yedekSorusuSon !== "undefined" && yedekSorusuSon && !yedekSorusuSon.ilk) { yedekSorusuSon = null; yedekSorusuCiz(); }
       }
       /** Kutudaki yedek notu başka bir notla ezildi / kutu temizlendi: oturumun hatırlatması açıksa KENDİ kartına geçer (ilk kurulum
        *  sorusu kartta duruyorsa ona dokunulmaz). `kutuyuDevral` çağırır. */
@@ -1569,7 +1576,7 @@
         let d;
         try { d = await invoke("yedek_hedefi_durumu"); } catch (_) { return; }
         if (!d) return;
-        if (d.yol && d.erisilebilir) return;                 // yapılandırılmış ve erişilebilir
+        if (d.yol && d.erisilebilir) { yedekHatirlatmaKapat(false); return; } // yapılandırılmış ve erişilebilir — kalan "ulaşılamıyor" uyarısı da kalkar
         if (!yedekHatirlatmaGerekli()) return;                // UX-062: haftada bir · INC-C-17: oturumda açıldıysa ertelenene dek
         yedekNotuCiz(d);
       }
