@@ -819,6 +819,13 @@ pub fn kurulum_kilidi_al(install_root: &Path) -> Result<KurulumKilidi, String> {
     {
         use std::os::windows::fs::OpenOptionsExt;
         secenek.share_mode(0); // hiç paylaşma → ikinci açış "sharing violation"
+        // T9-145 (istem 133 T9b, 22-12): kilit dosyası iş bitince KALDIRILIR — eskiden `%TEMP%`'te birikiyordu (her kurulum kökü / her test
+        // `tempdir`'i ayrı ad → 415 dosya). `FILE_FLAG_DELETE_ON_CLOSE`: son tutamak kapanınca (Drop ya da süreç ÇÖKSE de) Windows dosyayı
+        // kendisi siler; silme hakkı (`DELETE`) yalnız kilit sahibinde — `share_mode(0)` ikinci açışı yine reddeder (yarış koruması AYNEN).
+        const GENERIC_WRITE: u32 = 0x4000_0000;
+        const DELETE: u32 = 0x0001_0000;
+        const FILE_FLAG_DELETE_ON_CLOSE: u32 = 0x0400_0000;
+        secenek.access_mode(GENERIC_WRITE | DELETE).custom_flags(FILE_FLAG_DELETE_ON_CLOSE);
     }
     match secenek.open(&yol) {
         Ok(f) => Ok(KurulumKilidi { _dosya: f }),
@@ -1948,6 +1955,26 @@ pub fn remove_install(install_root: &Path) -> std::io::Result<()> {
 
 #[cfg(test)]
 mod tests {
+    /// T9-145: kilit TUTULURKEN dosya var (yarış koruması dosyaya bağlı), BIRAKILINCA `%TEMP%`'te KALMAZ; reddedilen ikinci açış
+    /// sahibin dosyasını SİLMEZ (eskiden her kök / test 1 `pemf-kurulum-<h>.lock` bırakıyordu — T9b'de 415 dosya).
+    #[test]
+    fn KRITIK_T9_145_kilit_dosyasi_BIRAKILINCA_kalmaz() {
+        let kok = tempfile::tempdir().expect("geçici kök");
+        let yol = super::kilit_yolu(kok.path());
+        let k = super::kurulum_kilidi_al(kok.path()).expect("kilit alınamadı");
+        assert!(yol.exists(), "kilit tutulurken dosya yok");
+        #[cfg(windows)]
+        {
+            assert!(super::kurulum_kilidi_al(kok.path()).is_err(), "ikinci kilit alındı (yarış koruması bozuldu)");
+            assert!(yol.exists(), "reddedilen ikinci açış sahibin kilit dosyasını sildi");
+        }
+        drop(k);
+        #[cfg(windows)]
+        assert!(!yol.exists(), "kilit bırakıldı ama {} %TEMP%'te KALDI (T9-145)", yol.display());
+        let k2 = super::kurulum_kilidi_al(kok.path()).expect("bırakılan kilit yeniden alınamadı");
+        drop(k2);
+    }
+
     use super::*;
 
     /// CY2 (istem 70): ortamda PROGRAMDATA / LOCALAPPDATA YOKSA PEMF kökleri yalnız kurulum + kullanıcı veri kökü (else'siz `if let`).
