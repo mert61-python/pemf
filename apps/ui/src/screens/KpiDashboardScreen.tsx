@@ -20,6 +20,27 @@ import { gorunurBobinler, STM_BOBIN_SAYISI, type GorunurlukGirdisi } from "@/ser
 import { useUserMode, type UserMode } from "@/context/UserModeContext";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 import { useTranslation } from "react-i18next";
+import { injectFont } from "@/theme/fonts";
+
+/** SHP-14 d + SHP-9 b (TEK KÖK): chart-kit SVG <Text>'i `injectFont`a uğramaz (web'de Times, telefonda cihaz yazı tipi) → aile
+ *  uygulamanın yazı tipi kökünden (theme/fonts.ts `FAMILY_BY_WEIGHT`, `injectFont` üzerinden) alınır; ayrı bir aile adı YAZILMAZ. */
+export function svgYaziAilesi(agirlik: "600" | "700"): string {
+  return (injectFont(Text, { style: { fontWeight: agirlik } }) as { style: { fontFamily: string } }).style.fontFamily;
+}
+
+/** chart-kit BarChart varsayılan sol eksen payı (`style.paddingRight` verilmedi). */
+const CHART_KIT_SOL_PAY = 64;
+export const CUBUK_ORANI_EN_COK = 0.78;
+/**
+ * SHP-14 d (sahip 21-12 telefon turu): chart-kit i. etiketin (ve çubuğun) merkezini `P + i·dilim + 32·oran` koyar. Sabit 0,78 ile kart
+ * ~358 px'ten darken son günün tarihi SVG'nin sağından taşıyordu (telefon ~300 px → "12-1…"). Oran dilime bağlanır: son etiketin sağ
+ * kenarı (yarım genişlik ≈ karakter × 0,62 em + 2 px pay) kartın içinde kalır; geniş kartta 0,78 (KP-3 "kalın çubuk") aynen.
+ */
+export function cubukOrani(genislik: number, etiketSayisi: number, enUzunEtiket: number, punto: number): number {
+  const dilim = (genislik - CHART_KIT_SOL_PAY) / Math.max(1, etiketSayisi);
+  const yarimEtiket = (enUzunEtiket * 0.62 * punto) / 2 + 2;
+  return Math.max(0.25, Math.min(CUBUK_ORANI_EN_COK, (dilim - yarimEtiket) / 32));
+}
 
 /** Etkin profil — sağlayıcı dışında (yalın ekran testi) `null`; yalnız başlık metni için (kancanın kendisi her çizimde çağrılır). */
 function useEtkinProfil(): UserMode {
@@ -171,7 +192,8 @@ export function KpiDashboardScreen() {
       color: (opacity = 1) => `rgba(167, 139, 250, ${opacity})`,
       labelColor: (opacity = 1) => `rgba(203, 213, 225, ${opacity})`,
       strokeWidth: 2,
-      barPercentage: 0.78,
+      // SHP-14 d: dilime bağlı (son tarih kesilmez); etiketler aşağıda (`barData`) — oran onlardan hesaplanır.
+      barPercentage: CUBUK_ORANI_EN_COK,
       barRadius: 5,
       // Dolgu gradyanı: çubuk üstte parlak, altta koyu → koyu zeminde net ayrışır.
       fillShadowGradient: "#a78bfa",
@@ -181,7 +203,9 @@ export function KpiDashboardScreen() {
       // ⚠️ TAM SAYI EKSENİ: "8.25 seans" anlamsızdı.
       decimalPlaces: 0,
       propsForBackgroundLines: { strokeDasharray: "4 6", stroke: "#334155", strokeWidth: 1 },
-      propsForLabels: { fontSize: rf(11), fontWeight: "600" },
+      // SHP-14 d + SHP-9 b: eksen etiketleri + çubuk üstü sayılar uygulamanın yazı tipinde (tek kök).
+      propsForLabels: { fontSize: rf(11), fontWeight: "600", fontFamily: svgYaziAilesi("600") },
+      propsForTopLabels: { fontFamily: svgYaziAilesi("700") },
       useShadowColorFromDataset: false
     };
     // Son 7 gün bar chart verisi
@@ -204,6 +228,12 @@ export function KpiDashboardScreen() {
       // ORTA fix: ham d.count null/NaN olursa chart-kit Math.max/ölçekleme NaN → bar grafik bozulur. Sanitize.
       datasets: [{ data: last7.length > 0 ? last7.map(d => Number(d.count) || 0) : [0, 0, 0, 0, 0, 0, 0] }]
     };
+    chartConfig.barPercentage = cubukOrani(
+      chartW,
+      barData.labels.length,
+      Math.max(...barData.labels.map((l) => String(l).length)),
+      chartConfig.propsForLabels.fontSize,
+    );
     // Mod dağılımı pie verisi
     const PIE_COLORS = ["#7c3aed", "#ec4899", "#0ea5e9", "#f59e0b", "#22c55e"];
     const modeEntries = Object.entries(kpi.modeDistribution);
