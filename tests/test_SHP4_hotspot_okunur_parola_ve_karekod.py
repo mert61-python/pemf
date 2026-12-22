@@ -378,7 +378,8 @@ def test_KRITIK_uc_cihaz_ekranina_KAREKOD_kamera_okur_ag_ve_parola_DOGRU_onbelle
     uc.yaz("hotspot.json", {"ssid": "PEMF-Gateway", "pass": parola})
     with caplog.at_level(logging.DEBUG):
         r = uc.iste()
-    assert r.status_code == 200 and r.headers["cache-control"] == "no-store", (r.status_code, r.headers)
+    # `.get`: başlık YOKSA da assert ile düşsün (KeyError çöküştür, mutantı "ölçülemedi" bırakır)
+    assert r.status_code == 200 and r.headers.get("cache-control") == "no-store", (r.status_code, r.headers)
     assert _coz_png(r) == f"WIFI:T:WPA;S:PEMF-Gateway;P:{parola};;"
     assert not [x for x in caplog.records if parola in x.getMessage()], "parola günlüğe yazıldı"
 
