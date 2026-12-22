@@ -8,6 +8,7 @@
     "scheme": "pemfvet",
     "userInterfaceStyle": "dark",
     "web": {
+      "name": "PEMF Vet",
       "bundler": "metro",
       "output": "single"
     },
@@ -16,7 +17,7 @@
       "bundleIdentifier": "com.pemf.vet",
       "buildNumber": "10",
       "infoPlist": {
-        "NSCameraUsageDescription": "QR kod tarama ve AI fotoğraf analizi için kamera gereklidir.",
+        "NSCameraUsageDescription": "Fotoğraf çekip yapay zekâ ile ön değerlendirme yapmak için kamera izni gerekir.",
         "NSPhotoLibraryUsageDescription": "AI analizi için fotoğraf seçmek amacıyla galeri erişimi gereklidir.",
         "NSLocalNetworkUsageDescription": "Aynı Wi-Fi'deki PEMF cihazını otomatik bulmak için yerel ağ erişimi gereklidir.",
         "NSBonjourServices": [
@@ -55,7 +56,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "QR kod tarama ve AI hayvan analizi için kamera erişimi gereklidir."
+          "cameraPermission": "Fotoğraf çekip yapay zekâ ile ön değerlendirme yapmak için kamera izni gerekir."
         }
       ],
       [
