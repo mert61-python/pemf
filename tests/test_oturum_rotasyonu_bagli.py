@@ -78,7 +78,8 @@ def test_KRITIK_2_launcher_backendten_OKUR():
     s = _oku(_BACKEND)
     # 3. tur F5: okuma gövdesi timeout-parametrized fonksiyona çıkarıldı (60 sn döngüsü 5 sn, teardown son-yakalama KISA bütçe).
     # SGI KARARLARI C17 (2026-10-18): gövde `devir_cek_kisa`ya taşındı (oturum / pencere ÇIKIŞI / yok ayrımı — `DevirCekme`);
-    # `pull_desktop_session[_kisa]` artık onun ince sarmalayıcısı. Loopback doğrulaması GERÇEK okumayı yapan gövdede olmalı.
+    # `pull_desktop_session_kisa` artık onun ince sarmalayıcısı (5 sn'lik `pull_desktop_session` 22-12'de silindi — çağıran yoktu).
+    # Loopback doğrulaması GERÇEK okumayı yapan gövdede olmalı.
     m = re.search(r"pub fn devir_cek_kisa\(.*?\n\}", s, re.S)
     assert m, "launcher devir oturumunu OKUMUYOR (devir_cek_kisa yok)"
     assert "is_loopback_http_url" in m.group(0) and "ureq::get" in m.group(0), (
