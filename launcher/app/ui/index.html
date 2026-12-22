@@ -1924,6 +1924,7 @@
        *  yapılmaz (kapı: tests/test_S242_5_baslatici_manifest_GEC_gelir.py). */
       function manifestiAta(raw) {
         manifestRaw = raw;
+        depolamaCiz(); // R4-C.1: boyut hesabı (GB'lık ağaç) saniyeler sürer — bu arada eski "alınamadı" nedeni durmasın
         depolamaYenile();
       }
       async function onbellegiTemizle() {
@@ -2312,7 +2313,8 @@
           firewallKontrol(true).catch(() => {});
         }
         catch (e) { show("s-ready"); setRunningUi(false); fail(e); }
-        finally { busy = false; stopPolling(); }
+        // R4-C.1: hesap `busy` sürerken döndüyse neden satırı "başka bir işlem sürüyor"da kalmasın (uygulama çalışırken kalıcıydı).
+        finally { busy = false; stopPolling(); depolamaCiz(); }
       };
 
       // Uygulama penceresi kapatilinca odak client'a doner → durumu tazele ("Uygulamaya don"

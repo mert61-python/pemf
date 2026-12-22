@@ -2,6 +2,10 @@
 # Author: mertaygn, cglrgrkn
 """R4-C (2.4.2 bağımsız incelemesi, mercek C — `DENETIM\\ZINCIR\\R242\\r4\\bulgular\\C.md`) — başlatıcıda geç gelen veriyle BAYAT kalan göstergeler.
 
+R4-C.1: manifest gelince başlayan boyut hesabı (GB'lık ağaç) sürerken "Başlat"a basılır (ya da onaylı güncellemeden sonra uygulama kendiliğinden
+açılır) → hesap `busy` iken döner, neden satırı "Başka bir işlem … sürüyor" yazılır ve açılış bitince KİMSE yeniden çizmezdi (uygulama çalışırken
+kalıcı). Kardeşi: hesap sürerken manifest GELMİŞ olduğu hâlde "Güncel paket listesi alınamadı" duruyordu.
+
 R4-C.2: "Beni hatırla" kaydı yok + internetsiz → "Çevrimdışı başlat" → hazır ekranı; internet gelince rozet kalkıyor ama "İnternet bağlantısı yok"
 bildirimi ve depolama satırındaki "Güncel paket listesi alınamadı" KALIYORDU (`agiYenidenDene` oturumsuzken yalnız giriş ekranında temizliyor,
 alınan manifesti ATIYORDU). Ortak sıra (SHP-1): temizlik duraklatılmış indirme kartını SİLMEZ (`test_SHP1_…` "ag_oturumsuz").
@@ -29,6 +33,10 @@ _ISLEVLER = [
     "async function depolamaYenile()",
     "function manifestiAta(raw)",
     "function renderChips()",
+    # R4-C.1: Başlat akışı
+    "function startKapisiKapaliMi()",
+    "function startEtiketi(x)",
+    "function setRunningUi(on)",
 ]
 _YENI = ["function bgNotYaz(metin)", "function bgDuraklatildiYaz()", "function agNotunuKaldir()"]
 
@@ -52,6 +60,7 @@ def _parcalar() -> list[str]:
     p += [d.fonksiyon(h, imza) for imza in _ISLEVLER]
     p += [d.varsa_islev(h, imza) for imza in _YENI]
     p.append(d.atama(h, '$("btn-offline-start").onclick = async () => {'))
+    p.append(d.atama(h, '$("btn-start").onclick = async () => {'))
     return p
 
 
@@ -158,3 +167,63 @@ def test_R4C2_ham_manifestsiz_yanitta_bildirim_kalkar_manifest_ATANMAZ(tmp_path)
     )
     s = out["sonra"]
     assert s["bildirim"] is None and s["manifest"] is None and s["neden"] == _katalog("tr")["cacheNoManifest"], s
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_R4C1_hesap_BASLAT_surerken_doner_basa_islem_suruyor_KALMAZ(tmp_path, dil):
+    """Sıra: manifest gelir → manifestli hesap BEKLER → Başlat (busy) → hesap döner (neden "başka işlem") → uygulama açılır (busy biter)."""
+    out = _kos(
+        """
+  CEVAP.depolama_ozeti = "ertele"; CEVAP.start_installed = "ertele";
+  manifestiAta('{"m":1}'); await bekle();
+  const b = $("btn-start").onclick(); await bekle();
+  coz("depolama_ozeti", { uygulama: GB, modeller: GB, onbellek: 5 * GB, silinebilir: 3 * GB }); await bekle(); OUT.surerken = durum();
+  coz("start_installed", { status: "ok" }); await b; await bekle(); OUT.sonra = durum(); OUT.calisiyor = appRunning;
+""",
+        tmp_path,
+        dil,
+    )
+    x = _katalog(dil)
+    assert out["surerken"]["neden"] == x["cacheBusy"], f"düzenek 'başka işlem' durumunu kuramadı: {out['surerken']}"
+    s = out["sonra"]
+    assert out["calisiyor"] and s["ekran"] == "s-ready", out
+    assert s["neden"] is None and s["onb"] == d_satir(dil), (
+        f"R4-C.1: açılış bitti ama 'Başka bir işlem … sürüyor' KALDI (uygulama çalışırken kalıcı): {s}"
+    )
+
+
+@_node_gerek
+def test_KRITIK_R4C1_BASLAT_basarisiz_olsa_da_neden_yeniden_cizilir(tmp_path):
+    """`start_installed` hata verir (fail) → `finally` yine yeniden çizer; "başka işlem" kalmaz."""
+    out = _kos(
+        """
+  CEVAP.depolama_ozeti = "ertele"; CEVAP.start_installed = "ertele";
+  manifestiAta('{"m":1}'); await bekle();
+  const b = $("btn-start").onclick(); await bekle();
+  coz("depolama_ozeti", { uygulama: GB, modeller: GB, onbellek: 5 * GB, silinebilir: 3 * GB }); await bekle();
+  reddet("start_installed", "backend acilamadi"); await b; await bekle(); OUT.sonra = durum(); OUT.hata = KAYIT.hata;
+""",
+        tmp_path,
+    )
+    assert out["hata"] and out["sonra"]["neden"] is None, out
+
+
+@_node_gerek
+def test_KRITIK_R4C1_kardes_manifest_GELINCE_eski_alinamadi_HEMEN_kalkar(tmp_path):
+    """Manifestsiz hesap döndü (uyarı o an DOĞRU) → manifest gelir, yeni hesap saniyeler sürer: bu arada "alınamadı" DURMAZ."""
+    out = _kos(
+        """
+  CEVAP.depolama_ozeti = "ertele";
+  depolamaYenile(); await bekle(); coz("depolama_ozeti", { uygulama: GB, modeller: GB, onbellek: 5 * GB }); await bekle(); OUT.once = durum();
+  manifestiAta('{"m":1}'); await bekle(); OUT.bekliyor = durum();
+  coz("depolama_ozeti", { uygulama: GB, modeller: GB, onbellek: 5 * GB, silinebilir: 3 * GB }); await bekle(); OUT.sonra = durum();
+""",
+        tmp_path,
+    )
+    x = _katalog("tr")
+    assert out["once"]["neden"] == x["cacheNoManifest"], out["once"]
+    assert out["bekliyor"]["neden"] is None, (
+        f"R4-C.1 kardeşi: manifest geldi, hesap sürerken 'alınamadı' duruyor: {out['bekliyor']}"
+    )
+    assert out["sonra"]["neden"] is None and out["sonra"]["onb"] == d_satir("tr"), out["sonra"]
