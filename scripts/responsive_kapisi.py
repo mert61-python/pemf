@@ -127,10 +127,13 @@ HEDEFLER = {
             ]
         },
         "install": {"kritik": [{"ad": "Duraklat", "css": "#btn-pause"}, {"ad": "İptal", "css": "#btn-cancel"}]},
+        # INC-C-16 (R243 erken inceleme C:G5-L — P2): UX-062 Onar / Kaldır'ı kapalı "Ayarlar" paneline (#bakim) taşıdı → "Ayarlar" de kritik;
+        # Onar / Kaldır satırları SİLİNMEZ (kapı gevşerdi), LAUNCHER_INJECT paneli açarak ölçer.
         "ready": {
             "kritik": [
                 {"ad": "Başlat", "css": "#btn-start"},
                 {"ad": "Profilleri değiştir", "css": "#btn-change"},
+                {"ad": "Ayarlar", "css": "#btn-bakim"},
                 {"ad": "Onar", "css": "#btn-repair"},
                 {"ad": "Uygulamayı kaldır", "css": "#btn-uninstall"},
                 {"ad": "Destek", "css": "#foot-support"},
@@ -198,7 +201,9 @@ LAUNCHER_INJECT = r"""
   if (v === "ready" || v === "error") { $("s-ready").hidden=false; var ch=$("chips");
     ["Evcil Hayvan Sahibi","Veteriner Hekim","Araştırma Modu"].forEach(function(n){ var s=document.createElement("span"); s.className="chip"; s.textContent=n; ch.appendChild(s); });
     var n=$("notice"); n.hidden=false; n.innerHTML='<b>Arka planda güncelleme indiriliyor</b><div class="bgline"><div class="bgbar"><i style="width:63%"></i></div><span class="bgpct">%63</span></div>';
-    if (v === "error") { var e=$("error"); e.hidden=false; e.innerHTML='Kurulum doğrulanamadı: SHA-256 uyuşmazlığı. "Onar" ile yeniden deneyin.<div class="errdetail">deps.zip → sha256 beklenen 3f1c…9a2e, gelen 77b0…10cd</div>'; }
+    // INC-C-16: ready = kullanıcı "Ayarlar"ı açtı (Onar / Kaldır panelde); error = INC-C-15 — Hazır'da onarım yolunu söyleyen hata paneli AÇAR.
+    $("bakim").hidden=false; $("btn-bakim").setAttribute("aria-expanded","true");
+    if (v === "error") { var e=$("error"); e.hidden=false; e.innerHTML='Kurulum doğrulanamadı: SHA-256 uyuşmazlığı. ‘Ayarlar’ › ‘Kurulumu onar’ sonrası tekrar deneyin.<div class="errdetail">deps.zip → sha256 beklenen 3f1c…9a2e, gelen 77b0…10cd</div>'; }
   }
 })();</script>
 """

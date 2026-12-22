@@ -172,3 +172,41 @@ def test_KRITIK_erisilebilir_ad_DILE_gore_guncellenir():
         "applyLang aria-label güncellemiyor → EN'e geçince ekran okuyucu Türkçe ad okur"
     )
     assert "btn-logout" in govde
+
+
+def _responsive_kapisi():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "responsive_kapisi_inc_c16", _KOK / "scripts" / "responsive_kapisi.py"
+    )
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def test_KRITIK_INC_C16_kapi_AYARLAR_panelindeki_Onar_ve_Kaldiri_ACIK_panelde_olcer():
+    """INC-C-16 (R243 erken inceleme C:G5-L — P2; birleşmeyi düşürürdü): UX-062 Onar / Kaldır'ı kapalı "Ayarlar" paneline (#bakim) taşıdı;
+    `responsive_kapisi.py --hedef launcher`'ın ready / error kritikleri onları GIZLI ölçtü (çıkış 1, taban 0 bulgu). Kritik satırları SİLMEK
+    kapıyı gevşetir: ready "Ayarlar" düğmesini de kritik sayar, ölçüm paneli AÇARAK alınır — ready: kullanıcı "Ayarlar"ı açtı; error:
+    INC-C-15 (Hazır'da onarım yolunu söyleyen hata paneli açar), örnek hata da o yolu GERÇEK adlarla söyler."""
+    m = _responsive_kapisi()
+    hedef = m.HEDEFLER["launcher"]
+
+    def css(durum):
+        return {k.get("css") for k in hedef[durum]["kritik"]}
+
+    assert {"#btn-start", "#btn-change", "#btn-bakim", "#btn-repair", "#btn-uninstall", "#foot-support"} <= css(
+        "ready"
+    ), css("ready")
+    assert {"#error", "#btn-repair"} <= css("error"), css("error")
+    inj = m.LAUNCHER_INJECT
+    blok = inj[inj.index('if (v === "ready" || v === "error")') :]
+    assert re.search(r'\$\("bakim"\)\.hidden\s*=\s*false', blok), (
+        "INC-C-16: ready / error ölçümü 'Ayarlar' panelini açmıyor"
+    )
+    assert '$("btn-bakim").setAttribute("aria-expanded","true")' in blok.replace(" ", ""), (
+        "panel açık ama düğme aria-expanded false"
+    )
+    x = json.loads((_KOK / "launcher" / "i18n" / "tr.json").read_text(encoding="utf-8"))["ui"]
+    assert f"‘{x['bakim']}’ › ‘{x['repair']}’" in blok, "error örneği onarım yolunu (panelin açılma nedeni) söylemiyor"
