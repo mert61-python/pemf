@@ -29,11 +29,21 @@ import secrets
 import shutil
 import tempfile
 import threading
+import unicodedata
 from datetime import datetime, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Path, Request
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, field_validator, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 from utils.path_utils import get_app_data_directory
 
 router = APIRouter(prefix="/api/seans-sablonlari", tags=["seans-sablonlari"])
@@ -45,9 +55,21 @@ AZAMI_SABLON = 50
 _KILIT = threading.Lock()
 _Kimlik = Annotated[str, Path(pattern=r"^[0-9a-f]{12}$")]
 
-#: Ad kırpılır; kontrol karakteri YOK (satır kırığı / sekme listeyi bozar).
+#: INC-E-3: denetim (Cc — C0 / DEL / C1 ör. U+0085), biçim (Cf — sıfır genişlikli boşluk, yön denetimi / bidi, yumuşak tire) ve
+#: satır / paragraf ayırıcı (Zl / Zp — U+2028 / U+2029) karakteri YOK: satır kırığı listeyi bozar, görünmez karakter aynı görünen iki
+#: ad üretir, yön denetimi adın görünümünü ters çevirir (`auth_router._istemci_cihaz_adi` deseni). Eskiden yalnız C0 + DEL reddediliyordu.
+_AD_YASAK_SINIFLAR = frozenset({"Cc", "Cf", "Zl", "Zp"})
+
+
+def _ad_karakterleri(ad: str) -> str:
+    if any(unicodedata.category(ch) in _AD_YASAK_SINIFLAR for ch in ad):
+        raise ValueError("gecersizKarakter")
+    return ad
+
+
+#: Ad kırpılır; denetim / biçim / satır ayırıcı karakteri YOK (yukarıda).
 _Ad = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60, pattern=r"^[^\x00-\x1f\x7f]+$")
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60), AfterValidator(_ad_karakterleri)
 ]
 _Bobin = Annotated[int, Field(ge=1, le=8)]
 _I_BICIMLERI = str.maketrans({"I": "i", "İ": "i", "ı": "i"})
@@ -251,8 +273,9 @@ def _yaz(sablonlar: list[Sablon]) -> None:
 
 def _ad_anahtari(ad: str) -> str:
     """Yinelenen ad denetimi: boşluk tekleşir, büyük / küçük harf duyarsız. Türkçe ı / İ: `casefold` tek başına "KISA" ile "Kısa"yı
-    AYIRIR (I → i, ı → ı) — dört i biçimi tek harfe indirilir (daha sıkı eşleşme; yalnız çakışma denetimi, ad AYNEN saklanır)."""
-    return " ".join(ad.split()).translate(_I_BICIMLERI).casefold()
+    AYIRIR (I → i, ı → ı) — dört i biçimi tek harfe indirilir (daha sıkı eşleşme; yalnız çakışma denetimi, ad AYNEN saklanır).
+    INC-E-3: önce NFC — ayrıştırılmış (NFD) "İ" (I + U+0307) / "ç" (c + U+0327) hazır biçimiyle AYNI anahtara düşer (eskiden ayrı şablon)."""
+    return unicodedata.normalize("NFC", " ".join(ad.split())).translate(_I_BICIMLERI).casefold()
 
 
 def _ad_cakisiyor(sablonlar: list[Sablon], ad: str, haric: str = "") -> bool:

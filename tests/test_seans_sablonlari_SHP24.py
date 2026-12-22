@@ -709,3 +709,37 @@ def test_KARSIT_INCE2_UTF8_olmayan_dosya_yine_BOZUK_sayilir_ayrilir(ortam):
     r = c.get(KOK)
     assert r.status_code == 200 and r.json()["sablonlar"] == []
     assert len(list(tmp_path.glob("seans_sablonlari.bozuk-*.json"))) == 1
+
+
+# ── INC-E-3 (E:G7a erken incelemesi G7a-3 + PU-1): ad karakter sınıfları + NFC'li yinelenen ad denetimi ──────────────────────────────
+
+
+@pytest.mark.parametrize(
+    "ad",
+    ["a\u0085b", "a\u0090b", "a\u2028b", "a\u2029b", "a\u200bb", "a\u202eb", "a\u00adb", "a\ufeffb"],
+    ids=["C1_NEL", "C1_DCS", "Zl", "Zp", "Cf_ZWSP", "Cf_bidi", "Cf_yumusak_tire", "Cf_BOM"],
+)
+def test_KRITIK_INCE3_denetim_bicim_satir_ayirici_karakterli_ad_422(ortam, ad):
+    c, tmp_path, _ = ortam
+    r = c.post(KOK, json={"ad": ad, "ayar": _ayar()})
+    assert r.status_code == 422, (ad.encode("unicode_escape"), r.status_code)
+    s = _kaydet(c, ad="iyi")
+    assert c.put(f"{KOK}/{s['kimlik']}", json={"ad": ad}).status_code == 422  # yeniden adlandırmada da
+
+
+@pytest.mark.parametrize("ad", ["Işık — ğüşöç", "Kısa\u00a0seans", "Diz 😀 10 dk", "Ön-ısıtma (2)"])
+def test_KARSIT_INCE3_turkce_emoji_ve_bosluk_turleri_KABUL(ortam, ad):
+    c, _, _ = ortam
+    assert _kaydet(c, ad=ad)["ad"] == ad.strip()
+
+
+@pytest.mark.parametrize(
+    ("ilk", "ikinci"),
+    [("İlaç", "I\u0307lac\u0327"), ("I\u0307lac\u0327", "ilaç"), ("Çay", "C\u0327ay")],
+    ids=["NFC_sonra_NFD", "NFD_sonra_NFC", "c_cedilla"],
+)
+def test_KRITIK_INCE3_yinelenen_ad_NFC_esdegeri_409(ortam, ilk, ikinci):
+    c, _, _ = ortam
+    _kaydet(c, ad=ilk)
+    r = c.post(KOK, json={"ad": ikinci, "ayar": _ayar()})
+    assert r.status_code == 409 and r.json()["detail"] == {"kod": "adKullaniliyor", "alan": "ad"}, (ikinci, r.text)
