@@ -59,6 +59,12 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
             _fonksiyon(ham, "function yedekHatirlatildi(simdi)"),
             _fonksiyon(ham, "function yedekSorusuCiz()"),
             _fonksiyon(ham, "async function yedekSorusuGoster(ilk)"),
+            # INC-C-17: oturumluk hatırlatma + ilk soru koruması
+            next(s for s in ham.splitlines() if s.strip().startswith("let yedekHatirlatmaAcik = false;")),
+            _fonksiyon(ham, "function yedekHatirlatmaGerekli()"),
+            _fonksiyon(ham, "function yedekHatirlatmaKapat(kayit)"),
+            _fonksiyon(ham, "function yedekNotuKartaTasi(d)"),
+            _fonksiyon(ham, "function ilkSoruKartta()"),
             _fonksiyon(ham, "function kutuyuDevral()"),  # INC-C-14: yedek notu kutuyu bununla devralır
             _fonksiyon(ham, "function yedekNotuCiz(d)").replace('$("notice")', '$("notice")'),
             _fonksiyon(ham, "async function yedekHedefiKontrol()"),

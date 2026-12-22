@@ -1012,6 +1012,8 @@
        *  düşürüyordu; kutuya doğrudan yazan güvenlik duvarı uyarısı / onay kartı / yedek notu bayrağı TRUE bırakıyor, ağ dönünce
        *  `agNotunuKaldir` onları ("İzin ver" düğmesiyle) siliyordu. Yeni yazıcı da bunu kullanır (kaynak kapısı test_R4C_… INC_C14). */
       function kutuyuDevral() {
+        // INC-C-17: kutudaki haftalık yedek hatırlatması ezilmesin — oturumda açıksa KENDİ kartına geçer.
+        if (yedekNotuDurum && typeof yedekNotuKartaTasi === "function") yedekNotuKartaTasi(yedekNotuDurum);
         yedekNotuDurum = null; // kutu başka bir nota geçti → dil değişiminde yedek notu geri gelmesin
         agNotuGorunur = false;
         const box = $("notice"); box.textContent = "";
@@ -1482,6 +1484,7 @@
       // dil değişince not BACKEND'E SORMADAN yeniden çizilir; kutu başka nota geçince `kutuyuDevral()` sıfırlar (INC-C-14).
       function yedekNotuCiz(d) {
         const x = t();
+        yedekNotuDurum = null; // kendi notunu yeniden çiziyor (dil değişimi) — "ezildi" sayılmaz (INC-C-17)
         const box = kutuyuDevral();
         const p1 = document.createElement("div");
         p1.textContent = d.yol ? tf("backupUnreachable", { yol: d.yol }) : x.backupSameDisk;
@@ -1492,17 +1495,19 @@
           b.disabled = true;
           try {
             const r = await invoke("yedek_hedefi_sec");
-            if (r && r.status === "ok") { clearNotice(); } else { b.disabled = false; }
+            if (r && r.status === "ok") { yedekHatirlatmaKapat(false); clearNotice(); } else { b.disabled = false; }
           } catch (e) { p1.textContent = String(e); b.disabled = false; }
         };
         box.appendChild(b);
         // UX-062: [Sonra hatırlat] — kutu kapanır, bir hafta sorulmaz.
         const sonra = document.createElement("button");
         sonra.className = "nbtn"; sonra.textContent = x.backupLater;
-        sonra.onclick = () => { yedekHatirlatildi(Date.now()); clearNotice(); };
+        sonra.onclick = () => { yedekHatirlatmaKapat(true); clearNotice(); };
         box.appendChild(sonra);
         box.hidden = false;
         yedekNotuDurum = d;
+        // INC-C-17: hatırlatma artık kutuda — kendi kartında da duruyorsa oradan kalkar (aynı uyarı iki yerde çıkmasın).
+        if (typeof yedekSorusuSon !== "undefined" && yedekSorusuSon && !yedekSorusuSon.ilk) { yedekSorusuSon = null; yedekSorusuCiz(); }
       }
       /** Dil değişti: yedek notu ekrandaysa aynı durumla YENİDEN çiz (EN'de Türkçe kalmasın). */
       function yedekNotuDiliYenile() {
@@ -1521,6 +1526,34 @@
       function yedekHatirlatildi(simdi) {
         try { localStorage.setItem(YEDEK_HATIRLATMA_ANAHTARI, String(simdi)); } catch (_) {}
       }
+      // INC-C-17 (R243 erken inceleme C:G5-L — C-G5L-3 / GY-2 / P4): haftalık hatırlatma bu OTURUMDA açıldı mı. Eskiden kayıt not çizilince
+      // yazılıyor ve not ortak kutuda duruyordu: paralel açılış adımı (onay kartı · "İnternet yok" · rtBlocked) ya da doLogin kutuyu ezince
+      // uyarı kullanıcı görmeden gidiyor, bir hafta dönmüyordu; aynı oturumdaki ikinci refreshEnv kartı da (kayıt artık taze) gizliyordu.
+      // Artık açılan hatırlatma oturum boyunca KALIR — kutu ezilince / temizlenince KENDİ kartına (#yedek-soru) geçer, sonraki refreshEnv
+      // onu gizlemez — "Sonra hatırlat"a basılana ya da hedef seçilene dek. Kayıt açılışta yazılır: uyarı o oturumda ekrandan
+      // kalkmadığı için "görüldü" demektir (öneri "kayıt yalnız not kutuda kaldıysa"ydı; kalmayı süreklilik sağlıyor, zamanlayıcı gerekmez).
+      let yedekHatirlatmaAcik = false;
+      /** Haftalık hatırlatma şimdi gösterilmeli mi: oturumda açıldıysa EVET (ertelenene dek); değilse haftalık kural (açılırsa kaydedilir). */
+      function yedekHatirlatmaGerekli() {
+        if (!yedekHatirlatmaAcik && yedekHatirlatmaZamaniMi(Date.now())) {
+          yedekHatirlatmaAcik = true;
+          yedekSorusuErtelendi = false; // önceki haftanın ertelemesi bu hatırlatmayı gizlemesin (uzun açık kalan başlatıcı)
+          yedekHatirlatildi(Date.now());
+        }
+        return yedekHatirlatmaAcik;
+      }
+      /** "Sonra hatırlat" (kayit: bir hafta BASIŞTAN sayılır) ya da hedef seçildi: oturumun hatırlatması kapanır. */
+      function yedekHatirlatmaKapat(kayit) {
+        if (kayit) yedekHatirlatildi(Date.now());
+        yedekHatirlatmaAcik = false;
+      }
+      /** Kutudaki yedek notu başka bir notla ezildi / kutu temizlendi: oturumun hatırlatması açıksa KENDİ kartına geçer (ilk kurulum
+       *  sorusu kartta duruyorsa ona dokunulmaz). `kutuyuDevral` çağırır. */
+      function yedekNotuKartaTasi(d) {
+        if (!yedekHatirlatmaAcik || ilkSoruKartta()) return;
+        yedekSorusuSon = { yol: d.yol || null, ilk: false };
+        yedekSorusuCiz();
+      }
       async function yedekHedefiKontrol() {
         // GY-B3: ilk kurulumun sorusu kendi kartında (aynı soru iki yerde çıkmasın).
         if (typeof yedekIlkSoru !== "undefined" && yedekIlkSoru) return;
@@ -1528,9 +1561,8 @@
         try { d = await invoke("yedek_hedefi_durumu"); } catch (_) { return; }
         if (!d) return;
         if (d.yol && d.erisilebilir) return;                 // yapılandırılmış ve erişilebilir
-        if (!yedekHatirlatmaZamaniMi(Date.now())) return;     // UX-062: haftada bir
+        if (!yedekHatirlatmaGerekli()) return;                // UX-062: haftada bir · INC-C-17: oturumda açıldıysa ertelenene dek
         yedekNotuCiz(d);
-        yedekHatirlatildi(Date.now());
       }
 
       /**
@@ -1954,25 +1986,27 @@
           sec.disabled = true;
           try {
             const r = await invoke("yedek_hedefi_sec");
-            if (r && r.status === "ok") { yedekSorusuSon = null; yedekIlkSoru = false; yedekSorusuCiz(); } else { sec.disabled = false; }
+            if (r && r.status === "ok") { yedekHatirlatmaKapat(false); yedekSorusuSon = null; yedekIlkSoru = false; yedekSorusuCiz(); } else { sec.disabled = false; }
           } catch (e) { p.textContent = String(e); sec.disabled = false; }
         };
         const sonra = document.createElement("button");
         sonra.className = "nbtn"; sonra.textContent = x.backupLater;
-        sonra.onclick = () => { yedekSorusuErtelendi = true; yedekHatirlatildi(Date.now()); yedekSorusuCiz(); }; // UX-062: bir hafta
+        sonra.onclick = () => { yedekSorusuErtelendi = true; yedekHatirlatmaKapat(true); yedekSorusuCiz(); }; // UX-062: bir hafta
         kart.appendChild(sec); kart.appendChild(sonra);
         kart.hidden = false;
         if (typeof eylemKartiGorunsun === "function") eylemKartiGorunsun(); // K7: yedek kartı da onay kartının üstünde
       }
+      /** INC-C-17 (P4): ilk kurulumun sorusu ekrandayken (ya da doInstall onu soracakken) refreshEnv'in hatırlatma kolu ona DOKUNMAZ — eskiden
+       *  haftalık kayıt tazeyse kartı siliyordu (WebView deposu korunmuş yeniden kurulum). */
+      function ilkSoruKartta() { return yedekIlkSoru || !!(yedekSorusuSon && yedekSorusuSon.ilk); }
       async function yedekSorusuGoster(ilk) {
         let d;
         try { d = await invoke("yedek_hedefi_durumu"); } catch (_) { return; }
+        if (!ilk && ilkSoruKartta()) return; // yanıt GEÇ gelse de: bu sırada ilk kurulum sorusu çizildiyse onu ezme
         yedekSorusuSon = d && !(d.yol && d.erisilebilir) ? { yol: d.yol || null, ilk: !!ilk } : null;
-        // UX-062: kutu doluyken refreshEnv'in hatırlatması da haftada bir; İLK kurulumun sorusu her zaman.
-        if (yedekSorusuSon && !ilk) {
-          if (!yedekHatirlatmaZamaniMi(Date.now())) yedekSorusuSon = null;
-          else yedekHatirlatildi(Date.now());
-        }
+        // UX-062: kutu doluyken refreshEnv'in hatırlatması da haftada bir; İLK kurulumun sorusu her zaman. INC-C-17: oturumda açılan
+        // hatırlatma ertelenene dek KALIR (ikinci refreshEnv gizlemez).
+        if (yedekSorusuSon && !ilk && !yedekHatirlatmaGerekli()) yedekSorusuSon = null;
         yedekSorusuCiz();
       }
 

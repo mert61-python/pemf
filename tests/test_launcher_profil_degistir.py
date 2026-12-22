@@ -115,6 +115,10 @@ def _kos(
         _fonksiyon(ham, "function yedekNotuCiz(d)"),
         _fonksiyon(ham, "function yedekNotuDiliYenile()"),
         _fonksiyon(ham, "async function yedekHedefiKontrol()"),
+        # INC-C-17: oturumluk hatırlatma (yedekHedefiKontrol / yedekNotuCiz kullanır)
+        _satir(ham, "let yedekHatirlatmaAcik = false;"),
+        _fonksiyon(ham, "function yedekHatirlatmaGerekli()"),
+        _fonksiyon(ham, "function yedekHatirlatmaKapat(kayit)"),
         _fonksiyon(ham, "function applyLang()"),
         _fonksiyon(ham, "async function doInstall(profiles)"),
         _fonksiyon(ham, "async function profilKaldir(profiller)"),

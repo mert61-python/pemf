@@ -64,6 +64,12 @@ def _yedek_parcalari() -> list[str]:
         d.fonksiyon(h, "function notice(msg, onRetry)"),
         d.fonksiyon(h, "function clearNotice()"),
         "let agNotuGorunur = false; function stopPrefetchPoll() {}",
+        # INC-C-17: oturumluk hatırlatma durumu + kutudan karta geçiş (eski kaynakta yok → boş; önce-KIRMIZI davranışta düşer)
+        d.varsa_satir(h, "let yedekHatirlatmaAcik = false;"),
+        d.varsa_islev(h, "function yedekHatirlatmaGerekli()"),
+        d.varsa_islev(h, "function yedekHatirlatmaKapat(kayit)"),
+        d.varsa_islev(h, "function yedekNotuKartaTasi(d)"),
+        d.varsa_islev(h, "function ilkSoruKartta()"),
     ]
 
 
@@ -73,6 +79,11 @@ const DEPO = {}; globalThis.localStorage = { getItem: (k) => (k in DEPO ? DEPO[k
 let SIMDI = 1_800_000_000_000; Date.now = () => SIMDI;
 CEVAP.yedek_hedefi_durumu = { yol: null, erisilebilir: false };   // hedef seçilmemiş → "AYNI diskte" uyarısı
 const gorunur = () => ({ not: !$("notice").hidden ? $("notice").textContent : null, kart: !$("yedek-soru").hidden ? $("yedek-soru").textContent : null });
+// Başlatıcı yeniden açıldı: JS durumu sıfırlanır, kalıcı depo (DEPO) KALIR (INC-C-17: hatırlatma OTURUM içinde ertelenene dek kalır).
+const yeniOturum = () => { yedekHatirlatmaAcik = false; yedekSorusuErtelendi = false; yedekIlkSoru = false; yedekSorusuSon = null;
+  clearNotice(); yedekSorusuCiz(); };
+const dugme = (kutu, metin) => $(kutu).querySelectorAll("button").find((b) => b.textContent === metin);
+$("notice").hidden = true; $("yedek-soru").hidden = true;   // açılışta ikisi de kapalı (gerçek HTML `hidden`)
 """
 
 
@@ -83,8 +94,8 @@ def test_KRITIK_UX062_yedek_uyarisi_HAFTADA_bir_SONRA_HATIRLAT_bir_hafta_erteler
         _DEPO
         + f"""
   await yedekHedefiKontrol(); await bekle(); OUT.ilk = gorunur();
-  clearNotice(); SIMDI += 1 * {GUN}; await yedekHedefiKontrol(); await bekle(); OUT.ertesiGun = gorunur();
-  clearNotice(); SIMDI += 6 * {GUN} + 1000; await yedekHedefiKontrol(); await bekle(); OUT.birHafta = gorunur();
+  yeniOturum(); SIMDI += 1 * {GUN}; await yedekHedefiKontrol(); await bekle(); OUT.ertesiGun = gorunur();
+  yeniOturum(); SIMDI += 6 * {GUN} + 1000; await yedekHedefiKontrol(); await bekle(); OUT.birHafta = gorunur();
   // "Sonra hatırlat": hemen gizlenir, bir hafta sorulmaz
   const sonra = $("notice").querySelectorAll("button").find((b) => b.textContent === t().backupLater);
   OUT.sonraVar = !!sonra; if (sonra) sonra.onclick(); OUT.sonraSonra = gorunur();
@@ -121,6 +132,133 @@ def test_KRITIK_UX062_yedek_uyarisi_HAFTADA_bir_SONRA_HATIRLAT_bir_hafta_erteler
     assert out["kartKural"]["kart"] is None, f"Hazır kartı haftalık kurala uymuyor: {out['kartKural']}"
     assert out["ilkKurulum"]["kart"] and x["backupAsk"] in out["ilkKurulum"]["kart"], (
         f"ilk kurulum sorusu sorulmadı: {out}"
+    )
+
+
+def _kos_yedek(senaryo: str, tmp_path, dil: str, ad: str) -> dict:
+    return d.kos(_DEPO + senaryo.replace("__GUN__", str(GUN)), _yedek_parcalari(), tmp_path, dil=dil, ad=ad)
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C17_ezilen_hatirlatma_KENDI_kartinda_KALIR_ikinci_refreshEnv_onu_GIZLEMEZ(tmp_path, dil):
+    """INC-C-17 (erken inceleme C:G5-L — C-G5L-3 / GY-2; sahip "yedek uyarısı KALIR, haftada bir"): haftalık kayıt not ÇİZİLİNCE yazılıyordu;
+    paralel açılış adımı (onay kartı · "İnternet yok" · rtBlocked) kutuyu ezince uyarı kullanıcı görmeden gidiyor ve bir hafta dönmüyordu;
+    aynı oturumda ikinci refreshEnv kartı da (kayıt artık taze) "Sonra hatırlat"sız gizliyordu. Artık oturumda açılan hatırlatma ertelenene
+    dek KALIR: kutu ezilince / temizlenince KENDİ kartına geçer, kutu boşalınca kutuya döner (iki yerde birden değil)."""
+    out = _kos_yedek(
+        """
+  await yedekHedefiKontrol(); await bekle(); OUT.ciz = gorunur();
+  notice("BASKA-NOT"); OUT.ezildi = gorunur();                                   // kutuyu başka not devraldı
+  await yedekSorusuGoster(false); await bekle(); OUT.ikinci = gorunur();        // aynı oturumda ikinci refreshEnv (kutu dolu)
+  await yedekSorusuGoster(false); await bekle(); OUT.ucuncu = gorunur();
+  clearNotice(); OUT.temiz = gorunur();
+  await yedekHedefiKontrol(); await bekle(); OUT.kutuyaDondu = gorunur();       // kutu boş → not kutuda, kartta İKİNCİ kopya yok
+""",
+        tmp_path,
+        dil,
+        "c17a",
+    )
+    x = _ui(dil)
+    uyari = x["backupSameDisk"]
+    assert uyari in (out["ciz"]["not"] or "") and out["ciz"]["kart"] is None, out["ciz"]
+    e = out["ezildi"]
+    assert e["not"] == "BASKA-NOT" and uyari in (e["kart"] or ""), (
+        f"INC-C-17: kutu ezilince hatırlatma kullanıcı görmeden kayboldu (kendi kartına geçmeli): {e}"
+    )
+    for an in ("ikinci", "ucuncu", "temiz"):
+        assert uyari in (out[an]["kart"] or ""), (
+            f"INC-C-17: aynı oturumda hatırlatma ertelenmeden gizlendi ({an}): {out[an]}"
+        )
+    k = out["kutuyaDondu"]
+    assert uyari in (k["not"] or "") and k["kart"] is None, f"hatırlatma kutuya dönmedi ya da iki yerde birden: {k}"
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C17_giris_ekraninda_cizilen_hatirlatma_HAZIR_ekraninda_yine_gorunur(tmp_path, dil):
+    """GY-2 doğrulayıcısı: "Beni hatırla" işaretsiz açılış — hatırlatma giriş ekranında (parola yazılırken) çiziliyor, doLogin kutuyu
+    temizliyor, afterLogin'in refreshEnv'i "zamanı değil" deyip dönüyordu → Hazır ekranında HİÇ çıkmıyordu."""
+    out = _kos_yedek(
+        """
+  EKRAN = "s-login"; await yedekHedefiKontrol(); await bekle(); OUT.giris = gorunur();
+  clearNotice();                                                                // doLogin
+  EKRAN = "s-ready"; await yedekHedefiKontrol(); await bekle(); OUT.hazir = gorunur();   // afterLogin → refreshEnv (kutu boş)
+""",
+        tmp_path,
+        dil,
+        "c17b",
+    )
+    uyari = _ui(dil)["backupSameDisk"]
+    assert uyari in (out["giris"]["not"] or ""), out["giris"]
+    assert uyari in (out["hazir"]["not"] or "") and out["hazir"]["kart"] is None, (
+        f"INC-C-17: girişte görünen hatırlatma Hazır ekranında yok: {out['hazir']}"
+    )
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C17_SONRA_HATIRLAT_kartta_da_bir_hafta_erteler_SEC_karti_diriltmez(tmp_path, dil):
+    """Hatırlatma kartta (ezilmiş not) iken "Sonra hatırlat": oturumda bir daha çıkmaz, kayıt BASIŞTAN sayar (6 gün sonra yok, 7 gün sonra
+    var; uzun açık kalan başlatıcıda da). Hedef seçilince ("Yedek hedefi seç" → ok) sonraki ezilmede kart DİRİLMEZ."""
+    out = _kos_yedek(
+        """
+  await yedekHedefiKontrol(); await bekle(); notice("BASKA-NOT"); SIMDI += 2 * __GUN__;
+  const sonra = dugme("yedek-soru", t().backupLater); OUT.sonraVar = !!sonra; if (sonra) sonra.onclick(); OUT.ertelendi = gorunur();
+  clearNotice(); await yedekHedefiKontrol(); await bekle(); await yedekSorusuGoster(false); await bekle(); OUT.ayniOturum = gorunur();
+  // uzun açık kalan başlatıcı: bir hafta sonra AYNI oturumda kutu doluyken yeniden hatırlatır (önceki kart ertelemesi gizlemez)
+  SIMDI += 7 * __GUN__ + 1000; notice("BASKA-NOT"); await yedekSorusuGoster(false); await bekle(); OUT.uzunOturum = gorunur();
+  yeniOturum(); SIMDI += 6 * __GUN__; await yedekHedefiKontrol(); await bekle(); OUT.altiGun = gorunur();
+  yeniOturum(); SIMDI += 1 * __GUN__ + 1000; await yedekHedefiKontrol(); await bekle(); OUT.yediGun = gorunur();
+  CEVAP.yedek_hedefi_sec = { status: "ok" }; const sec = dugme("notice", t().backupChoose); OUT.secVar = !!sec;
+  if (sec) { await sec.onclick(); await bekle(); } notice("BASKA-NOT"); OUT.secSonra = gorunur();
+""",
+        tmp_path,
+        dil,
+        "c17c",
+    )
+    uyari = _ui(dil)["backupSameDisk"]
+    assert out["sonraVar"], f"INC-C-17: ezilen hatırlatma kartta değil ('Sonra hatırlat' yok): {out}"
+    assert out["ertelendi"] == {"not": "BASKA-NOT", "kart": None}, out["ertelendi"]
+    assert out["ayniOturum"] == {"not": None, "kart": None}, f"ertelenen hatırlatma aynı oturumda geri geldi: {out}"
+    assert uyari in (out["uzunOturum"]["kart"] or ""), (
+        f"uzun oturumda bir hafta sonra hatırlatılmadı: {out['uzunOturum']}"
+    )
+    assert out["altiGun"] == {"not": None, "kart": None}, f"'Sonra hatırlat' haftayı basıştan saymadı: {out['altiGun']}"
+    assert uyari in (out["yediGun"]["not"] or ""), f"bir hafta sonra hatırlatılmadı: {out['yediGun']}"
+    assert out["secVar"] and out["secSonra"] == {"not": "BASKA-NOT", "kart": None}, (
+        f"hedef seçildikten sonra hatırlatma kartta dirildi: {out}"
+    )
+
+
+@_node_gerek
+def test_KRITIK_INC_C17_ilk_kurulum_sorusu_hatirlatma_koluyla_GIZLENMEZ_gec_gelen_yanit_dahil(tmp_path):
+    """P4 / C-G5L-3: refreshEnv zincirinin `yedekSorusuGoster(false)`ı yedekIlkSoru'ya bakmıyordu — haftalık kayıt tazeyken (WebView deposu
+    korunmuş yeniden kurulum) ilk kurulum sorusunu (`yedekSorusuGoster(true)`) siliyordu. Geç gelen sırada da: (false)'ın yanıtı (true)'dan
+    SONRA gelirse ilk soru kalır."""
+    out = _kos_yedek(
+        """
+  DEPO[YEDEK_HATIRLATMA_ANAHTARI] = String(SIMDI - __GUN__);                     // son 7 gün içinde hatırlatılmış
+  yedekIlkSoru = true; await yedekSorusuGoster(true); await bekle(); OUT.ilk = gorunur();
+  await yedekSorusuGoster(false); await bekle(); OUT.zincir = gorunur();
+  yedekIlkSoru = false; yedekSorusuSon = null; yedekSorusuCiz();
+  CEVAP.yedek_hedefi_durumu = "ertele";
+  const p1 = yedekSorusuGoster(true), p2 = yedekSorusuGoster(false);
+  coz("yedek_hedefi_durumu", { yol: null, erisilebilir: false }); await p1; await bekle(); OUT.gecIlk = gorunur();
+  coz("yedek_hedefi_durumu", { yol: null, erisilebilir: false }); await p2; await bekle(); OUT.gecSonra = gorunur();
+""",
+        tmp_path,
+        "tr",
+        "c17d",
+    )
+    soru = _ui("tr")["backupAsk"]
+    assert soru in (out["ilk"]["kart"] or ""), out["ilk"]
+    assert soru in (out["zincir"]["kart"] or ""), (
+        f"INC-C-17: refreshEnv zinciri ilk kurulum sorusunu sildi: {out['zincir']}"
+    )
+    assert soru in (out["gecIlk"]["kart"] or ""), out["gecIlk"]
+    assert soru in (out["gecSonra"]["kart"] or ""), (
+        f"INC-C-17: geç gelen hatırlatma yanıtı ilk kurulum sorusunu ezdi: {out['gecSonra']}"
     )
 
 
