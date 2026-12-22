@@ -11517,6 +11517,34 @@
      "turler": [
       "dizi"
      ]
+    },
+    {
+     "metin": "Hangi bölümleri indirelim?",
+     "gerekce": "HTML'deki varsayılan Türkçe metin — `applyLang()` çalışma anında `ui.selTitle` ile dile göre ÜZERİNE YAZAR (UX-060 Y562; TR bayt bayt katalogla aynı)",
+     "turler": [
+      "html-metin"
+     ]
+    },
+    {
+     "metin": "Choose your usage profile",
+     "gerekce": "UX-060 (Y562) öncesi seçim ekranı başlığının EN sözlük değeri — TR taban karşılığı; ekranda artık ui.selTitle",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Profil(ler)inizi seçin",
+     "gerekce": "UX-060 (Y562) öncesi kılavuz adım başlığı — TR taban karşılığı; ekranda artık ui.kilavuz.steps.s01.t",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Choose your profile(s)",
+     "gerekce": "UX-060 (Y562) öncesi kılavuz adım başlığının EN sözlük değeri — TR taban karşılığı; ekranda artık ui.kilavuz.steps.s01.t",
+     "turler": [
+      "nesne"
+     ]
     }
    ],
    "birlesikIstisna": [],

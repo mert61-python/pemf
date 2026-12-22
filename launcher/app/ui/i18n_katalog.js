@@ -119,7 +119,7 @@ window.PEMF_I18N_KATALOG = {
    "steps": {
     "s01": {
      "b": "The 'Main application' card at the top is part of every installation and cannot be removed (interface and shared models; its size is shown on the right, or 'installed' if already present). Tick at least one of the 3 profiles below it (Pet Owner, Veterinarian, Research). You can pick several; each card shows ONLY its own download size, and the button total counts only what will actually download (the main application if not yet installed + your new picks). In 'Change profiles', an already installed profile says 'installed' and is not counted; unticking an installed profile marks it 'will be removed' and it is deleted from this computer when you press the button.",
-     "t": "Choose your profile(s)"
+     "t": "Choose what to download"
     },
     "s02": {
      "b": "Your selected models download and install. The bar shows percent, speed (MB/s) and time left. You can Pause or Cancel anytime; even if the internet drops or the computer shuts down, you can resume where you left off when you reopen.",
@@ -253,7 +253,7 @@ window.PEMF_I18N_KATALOG = {
   "runningLead": "PEMF Vet is running. If you close the app window you can start it again from here.",
   "selCancel": "Back",
   "selLead": "The main application is always installed (cannot be removed). Pick at least one profile — only the ones you pick are downloaded.",
-  "selTitle": "Choose your usage profile",
+  "selTitle": "Which parts should we download?",
   "selfUpdateFailed": "Launcher update could not be completed — the app is opening normally. You will be asked again on the next launch.",
   "start": "Start",
   "startChecking": "Checking for updates…",
@@ -395,7 +395,7 @@ window.PEMF_I18N_KATALOG = {
    "steps": {
     "s01": {
      "b": "En üstteki 'Ana uygulama' kartı her kurulumda gelir ve kaldırılamaz (arayüz ve ortak modeller; boyutu sağında yazar, kuruluysa 'kurulu' der). Altındaki 3 profilden en az birini işaretleyin (Evcil Hayvan Sahibi, Veteriner Hekim, Araştırma). Birden fazla seçebilirsiniz; her kartın sağında YALNIZ kendi indirme boyutu yazar, düğmedeki toplam yalnız gerçekten inecekleri sayar (kurulu değilse ana uygulama + yeni seçtikleriniz). 'Profilleri değiştir'de zaten kurulu profil 'kurulu' der ve sayılmaz; işaretini kaldırdığınız kurulu profil 'kaldırılacak' rozeti alır ve düğmeye basınca bu bilgisayardan silinir.",
-     "t": "Profil(ler)inizi seçin"
+     "t": "İndirilecek bölümleri seçin"
     },
     "s02": {
      "b": "Seçtiğiniz modeller inip kurulur. Çubukta yüzde, hız (MB/s) ve kalan süre görünür. İstediğinizde Duraklat veya İptal edebilir; internet kesilse ya da bilgisayar kapansa bile tekrar açtığınızda kaldığınız yerden devam edebilirsiniz.",
@@ -529,7 +529,7 @@ window.PEMF_I18N_KATALOG = {
   "runningLead": "PEMF Vet çalışıyor. Uygulama penceresini kapatırsanız buradan yeniden başlatabilirsiniz.",
   "selCancel": "Geri dön",
   "selLead": "Ana uygulama her kurulumda gelir (kaldırılamaz). Profillerden en az birini seçin — yalnız seçtikleriniz indirilir.",
-  "selTitle": "Kullanım profilinizi seçin",
+  "selTitle": "Hangi bölümleri indirelim?",
   "selfUpdateFailed": "Başlatıcı güncellemesi tamamlanamadı — uygulama normal açılıyor. Bir sonraki açılışta yeniden sorulacak.",
   "start": "Başlat",
   "startChecking": "Güncelleme kontrol ediliyor…",

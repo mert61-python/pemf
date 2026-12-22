@@ -294,9 +294,10 @@ def test_cekirdek_boyutu_katmanlardan_hesaplanir():
 
 def test_kilavuz_iki_dilde_cekirdek_kartini_anlatir():
     # I18N-P1 · 11a: kılavuz kataloğa taşındı (ui.kilavuz.steps.s01 = 1. adım: başlık `t`, gövde `b`)
-    assert "Profil(ler)inizi seçin" in ui("tr")["kilavuz"]["steps"]["s01"]["t"]
+    # UX-060 (Y562): adım başlığı seçim ekranıyla aynı dilde — ne İNDİRİLECEĞİ (uygulamanın "kullanım profili" sorusuyla karışmaz)
+    assert "İndirilecek bölümleri seçin" in ui("tr")["kilavuz"]["steps"]["s01"]["t"]
     assert "Ana uygulama" in ui("tr")["kilavuz"]["steps"]["s01"]["b"], "TR kılavuz 1. adım çekirdek kartını anlatmıyor"
-    assert "Choose your profile(s)" in ui("en")["kilavuz"]["steps"]["s01"]["t"]
+    assert "Choose what to download" in ui("en")["kilavuz"]["steps"]["s01"]["t"]
     assert "Main application" in ui("en")["kilavuz"]["steps"]["s01"]["b"], (
         "EN kılavuz 1. adım çekirdek kartını anlatmıyor"
     )

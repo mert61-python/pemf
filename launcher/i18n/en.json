@@ -327,7 +327,7 @@
       "steps": {
         "s01": {
           "b": "The 'Main application' card at the top is part of every installation and cannot be removed (interface and shared models; its size is shown on the right, or 'installed' if already present). Tick at least one of the 3 profiles below it (Pet Owner, Veterinarian, Research). You can pick several; each card shows ONLY its own download size, and the button total counts only what will actually download (the main application if not yet installed + your new picks). In 'Change profiles', an already installed profile says 'installed' and is not counted; unticking an installed profile marks it 'will be removed' and it is deleted from this computer when you press the button.",
-          "t": "Choose your profile(s)"
+          "t": "Choose what to download"
         },
         "s02": {
           "b": "Your selected models download and install. The bar shows percent, speed (MB/s) and time left. You can Pause or Cancel anytime; even if the internet drops or the computer shuts down, you can resume where you left off when you reopen.",
@@ -461,7 +461,7 @@
     "runningLead": "PEMF Vet is running. If you close the app window you can start it again from here.",
     "selCancel": "Back",
     "selLead": "The main application is always installed (cannot be removed). Pick at least one profile — only the ones you pick are downloaded.",
-    "selTitle": "Choose your usage profile",
+    "selTitle": "Which parts should we download?",
     "selfUpdateFailed": "Launcher update could not be completed — the app is opening normally. You will be asked again on the next launch.",
     "start": "Start",
     "startChecking": "Checking for updates…",
