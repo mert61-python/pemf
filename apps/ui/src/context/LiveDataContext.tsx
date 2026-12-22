@@ -723,7 +723,10 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   // gelen veri): koşul ikisinin her değişiminde yeniden değerlendirilir. ACİL DURDUR görünürlüğü `useStmBelirsiz` kilidiyle KALIR.
   useEffect(() => {
     if (!eslesmemis || wsConnected) return;
-    const bos = normalizeStmCoils(mockSnapshot as DashboardSnapshot);
+    // INC-G1-12: ACİL DURDUR teyidi + mandal cihazın ESKİ canlı verisi DEĞİL, güvenlik durumudur → korunur (teyitsiz durdurmadan sonra kayan
+    // düğmeyi yalnız `estopTeyit` tutuyordu; silinince eşleşme düşen telefonda düğme kayboluyordu).
+    const { estopTeyit, estopMandali } = snapshotRef.current;
+    const bos = normalizeStmCoils({ ...(mockSnapshot as DashboardSnapshot), estopTeyit, estopMandali });
     snapshotRef.current = bos;
     setSnapshot(bos);
     setSensorHistory({});

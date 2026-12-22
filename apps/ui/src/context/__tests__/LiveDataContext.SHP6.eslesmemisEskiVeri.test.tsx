@@ -131,3 +131,41 @@ describe("SHP-6 (2) — eşleşmesi kaldırılan telefon eski canlı durumu gös
     expect(durum(u)).toBe("online|online|Boncuk|1|true|false");
   });
 });
+
+// INC-G1-12 (erken inceleme G1-SHP6-1, DÜŞÜK · SHP-6 gerilemesi): eşleşme düşünce anlık görüntü mockSnapshot'a çevriliyor, ACİL DURDUR'un
+// teyit / mandal alanları SİLİNİYORDU. Teyitsiz ACİL DURDUR'dan sonra (D1.E04: backend running:false yayınlar, STM çevrimiçi → useStmBelirsiz
+// kilidi sıfır) kayan düğmeyi yalnız `estopTeyit.teyitli=false` tutuyordu → eşleşme kaldırılınca düğme KAYBOLUYORDU. Güvenlik durumu (teyit +
+// mandal) cihazın ESKİ canlı verisi değildir; eşleşme düşse de korunur (dürüst: "durdurma doğrulanamadı" sürer).
+function MandalProbe() {
+  const { snapshot } = useLiveData();
+  return <Text testID="mandal">{String(snapshot.estopMandali?.aktif === true)}</Text>;
+}
+
+describe("INC-G1-12 — eşleşme düşünce ACİL DURDUR teyit / mandal durumu silinmez", () => {
+  it("KRİTİK: teyitsiz ACİL DURDUR sonrası (bobinler running:false, STM çevrimiçi) eşleşme düşerse kayan ACİL DURDUR EKRANDA KALIR", async () => {
+    const u = render(
+      <LiveDataProvider>
+        <Probe />
+        <MandalProbe />
+        <GlobalEmergencyStop />
+      </LiveDataProvider>,
+    );
+    await act(async () => {});
+    await soket(true);
+    await gonder({
+      type: "snapshot",
+      data: {
+        ...CANLI.data,
+        coils: [1, 2, 3, 4, 5, 6, 7].map((i) => bobin(i, false)),
+        estopTeyit: { teyitli: false, calisiyordu: true, zaman: 5 },
+        estopMandali: { aktif: true, neden: "manual", zaman: 5 },
+      },
+    });
+    expect(u.queryAllByLabelText(/acil durdur/i).length).toBeGreaterThanOrEqual(1); // aparat: yalnız teyitsizlik tutuyor
+    await soket(false);
+    await act(async () => eslesmeGerekli());
+    expect(durum(u)).toBe("offline|offline|-|0|false|true"); // eski canlı veri (hasta, bobin, ağ) yine silindi
+    expect(u.queryAllByLabelText(/acil durdur/i).length).toBeGreaterThanOrEqual(1);
+    expect(u.getByTestId("mandal").props.children).toBe("true"); // mandal da korunur (gözlem notu / Sıfırla akışı)
+  });
+});
