@@ -187,7 +187,9 @@ Write-Output ('YOL=' + $deger)
 """
 
 
-@pytest.mark.skipif(shutil.which("pwsh") is None and shutil.which("powershell") is None, reason="PowerShell yok")
+@pytest.mark.skipif(
+    os.name != "nt", reason="Windows yok"
+)  # platform atlaması (D5: eser yokluğuna bağlı ham atlama YASAK)
 def test_KRITIK_hotspot_json_yolu_GERCEKTEN_ProgramData_altina_cozulur_kurulum_kokune_DEGIL(tmp_path):
     kokler = _sahte_makine(tmp_path)
     betik = tmp_path / "yol.ps1"
