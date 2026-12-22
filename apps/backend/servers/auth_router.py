@@ -488,6 +488,14 @@ async def _eslesmeyi_kaldir(kimlik: str, request: Request):
             content=_json_govde(ceviri.t("kimlik.hata.eslesmeBulunamadi")),
             media_type="application/json",
         )
+    # SHP-6 (istem 136 G1): kaldırılan telefonun AÇIK canlı soketi HEMEN kapanır (anahtar yalnız bağlanırken denetleniyordu → canlı
+    # yayın sürüyordu). Öteki telefonların soketleri ve ACİL DURDUR (anahtarsız) etkilenmez. Kapatma hatası kaldırmayı geri almaz.
+    try:
+        from servers import live_state
+
+        live_state.ws_eslesme_kapat(kimlik)
+    except Exception:
+        logging.exception("SHP-6: kaldirilan eslesmenin canli soketleri kapatilamadi (eslesme KALDIRILDI)")
     return {"ok": True, "kimlik": kimlik}
 
 

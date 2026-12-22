@@ -59,5 +59,6 @@
   },
   "rozetCanli": "LIVE",
   "rozetCevrimdisi": "OFFLINE",
+  "rozetEslesmemis": "NOT PAIRED",
   "sistemHazir": "System Ready"
 }

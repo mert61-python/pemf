@@ -173,10 +173,11 @@ def _simdi() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%S")
 
 
-def anahtar_gecerli(anahtar) -> bool:
-    """Eşleştirilmiş (kaldırılmamış) bir cihazın anahtarı mı? Disk G/Ç'si yok (önbellek); boş / bilinmeyen → False."""
+def anahtar_kimligi(anahtar) -> str:
+    """Anahtar eşleştirilmiş (kaldırılmamış) bir cihazınsa o eşleşmenin KİMLİĞİ, değilse "". Disk G/Ç'si yok (önbellek).
+    SHP-6: canlı soket hangi eşleşmeyle açıldığını taşır → eşleşme kaldırılınca yalnız O soketler kapanır."""
     if not anahtar or not isinstance(anahtar, str):
-        return False
+        return ""
     oz = _ozet(anahtar)
     kimlik = ""
     for c in _liste():
@@ -185,7 +186,12 @@ def anahtar_gecerli(anahtar) -> bool:
             kimlik = c["kimlik"]
     if kimlik:
         _son_gorulme[kimlik] = _simdi()  # S-242.4 · TE-13: yalnız bellek (disk G/Ç'si YOK)
-    return bool(kimlik)
+    return kimlik
+
+
+def anahtar_gecerli(anahtar) -> bool:
+    """Eşleştirilmiş (kaldırılmamış) bir cihazın anahtarı mı? Disk G/Ç'si yok (önbellek); boş / bilinmeyen → False."""
+    return bool(anahtar_kimligi(anahtar))
 
 
 def eslestir(ad: str = "") -> tuple[str, dict]:

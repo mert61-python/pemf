@@ -36,6 +36,51 @@ _ws_send_lock = None
 _event_loop = None  # api_server lifespan'de set_event_loop() ile atanir
 
 
+# SHP-6 (istem 136 G1): canlı soketi AÇAN eşleşme kimliği. Anahtar yalnız bağlanırken denetleniyordu; eşleşmesi kaldırılan telefonun
+# AÇIK soketi uygulama kapanana / backend yeniden başlayana dek bobin, seans, hasta adı ve AI sonucu yayınını almayı sürdürüyordu.
+# Yalnız eşleştirme anahtarıyla açılan soketler kayıtlıdır (cihazın kendisi / genel anahtar kayıtsız). id(ws) → (ws, kimlik, döngü).
+_ws_kimlikleri: dict = {}
+
+
+def ws_kimlik_kaydet(ws, kimlik: str, dongu) -> None:
+    """Soket hangi eşleşmeyle açıldı (+ kendi olay döngüsü: kapatma oraya planlanır)."""
+    with _ws_lock:
+        _ws_kimlikleri[id(ws)] = (ws, str(kimlik), dongu)
+
+
+def ws_kimlik_sil(ws) -> None:
+    with _ws_lock:
+        _ws_kimlikleri.pop(id(ws), None)
+
+
+def ws_eslesme_kapat(kimlik: str) -> int:
+    """SHP-6: eşleşmesi kaldırılan kimliğin AÇIK soketleri yayın listesinden HEMEN çıkar (sonraki yayın gitmez) ve kendi olay
+    döngülerinde 1008 (politika — istemci "anahtar geçersiz" yoluna girer) ile kapanır. Öteki eşleşmelerin soketleri DOKUNULMAZ.
+    Senkron: çağıranı (kaldırma ucu) bekletmez. @return kapatılan soket sayısı."""
+    import asyncio
+
+    with _ws_lock:
+        hedef = [(ws, d) for (ws, k, d) in list(_ws_kimlikleri.values()) if k == str(kimlik)]
+        for ws, _d in hedef:
+            _ws_kimlikleri.pop(id(ws), None)
+            if any(ws is c for c in _ws_clients):
+                _ws_clients.remove(ws)
+    for ws, dongu in hedef:
+        kapat = ws.close(code=1008)
+        try:
+            asyncio.run_coroutine_threadsafe(kapat, dongu)
+        except Exception:
+            kapat.close()
+            logging.getLogger(__name__).warning(
+                "SHP-6: kaldirilan eslesmenin soketi kapatilamadi (yayin listesinden cikarildi)", exc_info=True
+            )
+    if hedef:
+        logging.getLogger(__name__).info(
+            "Eslesmesi kaldirilan %s icin %d canli soket kapatildi", str(kimlik)[:8], len(hedef)
+        )
+    return len(hedef)
+
+
 def set_event_loop(loop) -> None:
     """api_server lifespan STARTUP'ta çağırır → thread'lerden gelen broadcast'ler bu loop'a planlanır."""
     global _event_loop

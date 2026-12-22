@@ -2502,6 +2502,20 @@ def _start_mdns_service() -> None:
         logging.warning("mDNS başlatılamadı: %s", e)
 
 
+def _ws_eslesme_kimligi(tok: str) -> str:
+    """SHP-6: geçerli anahtarın EŞLEŞME kimliği; genel anahtar → "" (kayıtsız). Kayıt denetlenemezse "" — o durumda `check_token`
+    eşleştirme anahtarını zaten GEÇİRMEZ (fail-closed), yalnız genel anahtar bağlanabilmiştir."""
+    try:
+        from servers import eslesme
+
+        return eslesme.anahtar_kimligi(tok)
+    except Exception:
+        logging.getLogger(__name__).warning(
+            "SHP-6: soketin eslesme kimligi okunamadi (genel anahtar sayildi)", exc_info=True
+        )
+        return ""
+
+
 # ── WebSocket Endpoint (/ws) ───────────────────────────────────────
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
@@ -2537,6 +2551,9 @@ async def websocket_endpoint(websocket: WebSocket):
             pass
     if required and is_loopback_request(websocket.client.host if websocket.client else "", _ws_via_proxy):
         required = False
+    # SHP-6: soketi açan EŞLEŞME kimliği ("" = cihazın kendisi / genel anahtar) — eşleşme kaldırılınca bu soket HEMEN kapanır.
+    _ws_eslesme = ""
+    tok = ""
     if required:
         try:
             tok = websocket.query_params.get("token") or websocket.headers.get("X-API-Key") or ""
@@ -2553,15 +2570,22 @@ async def websocket_endpoint(websocket: WebSocket):
                 pass
             await websocket.close(code=1008)  # policy violation (auth)
             return
+        _ws_eslesme = _ws_eslesme_kimligi(tok)
     await websocket.accept()
     with _ws_lock:
         _ws_clients.append(websocket)
+    if _ws_eslesme:
+        live_state.ws_kimlik_kaydet(websocket, _ws_eslesme, asyncio.get_running_loop())
     # DENETIM P3: ilk snapshot gonderimi try/finally'nin DISINDA idi. Istemci accept ile ilk
     # send_text arasinda koparsa (mobilde ekran-kilidi/ag gecisi siradan) send_text firlatir,
     # `finally: _ws_clients.remove(...)` HIC calismaz ve OLU soket yayin listesinde KALIR →
     # her broadcast onun icin 5 sn timeout bekler (tum filoyu yavaslatir) ve ancak o zaman
     # dusurulur. try bloguna ALINDI: hata olsa da temizlik garanti.
     try:
+        # SHP-6 yarışı: anahtar denetimi ile kayıt ARASINDA eşleşme kaldırıldıysa kapatma bu soketi görmedi → yeniden denetle.
+        if _ws_eslesme and not check_token(tok):
+            await websocket.close(code=1008)
+            return
         # Bağlantı açıldığında anlık durumu gönder
         await websocket.send_text(json.dumps({"type": "snapshot", "data": _build_ws_snapshot()}, ensure_ascii=False))
         while True:
@@ -2587,6 +2611,7 @@ async def websocket_endpoint(websocket: WebSocket):
                 _ws_clients.remove(websocket)
             except ValueError:
                 pass
+        live_state.ws_kimlik_sil(websocket)
         _canli_alan.abone(websocket, False)
         _ikiz_yayini.abone(websocket, False)
 

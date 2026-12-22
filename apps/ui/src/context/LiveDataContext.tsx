@@ -216,6 +216,8 @@ export interface LiveDataContextValue {
   /** DI2: `ikiz_geometri` / `ikiz_sensor` / `ikiz_hedef` dinleyicisi — React durumuna YAZILMAZ (≤ 10 Hz uygulamayı yeniden çizmesin);
    *  dönen işlev dinleyiciyi bırakır. */
   ikizDinle?: (dinleyici: IkizDinleyici) => () => void;
+  /** SHP-6: bu telefon cihazla eşleştirilmemiş (ya da eşleşmesi kaldırıldı) — `eslesmeDurumu` sinyali. Göstergeler "canlı" demez. */
+  eslesmemis?: boolean;
 }
 
 export type IkizDinleyici = (tur: string, veri: unknown) => void;
@@ -712,6 +714,21 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
     setEslesmemis(eslesmeGerekliMi());
     return eslesmeDinle(setEslesmemis);
   }, []);
+  // SHP-6 (istem 136 G1): eşleşmesi kaldırılan / eşleştirilmemiş telefon cihazın ESKİ canlı durumunu göstermez (hasta adı, bobinler,
+  // seans, "Cihaz Ağı" yeşil). Yalnız canlı soket de KAPALIYKEN (kaldırılan eşleşmenin soketini backend 1008 ile kapatır) — başka bir
+  // cihazın 401'i (keşif) açık ve geçerli bir bağlantının verisini silmesin. Sinyal ve soket kapanışı İKİ SIRADA da gelebilir (geç
+  // gelen veri): koşul ikisinin her değişiminde yeniden değerlendirilir. ACİL DURDUR görünürlüğü `useStmBelirsiz` kilidiyle KALIR.
+  useEffect(() => {
+    if (!eslesmemis || wsConnected) return;
+    const bos = normalizeStmCoils(mockSnapshot as DashboardSnapshot);
+    snapshotRef.current = bos;
+    setSnapshot(bos);
+    setSensorHistory({});
+    aiVisionTsRef.current = 0;
+    setAiVisionData(undefined);
+    lastDataTsRef.current = 0;
+    setHaveRealData(false);
+  }, [eslesmemis, wsConnected]);
   const hafifYoklamaSonucu = useCallback((r: { address: string } | null, oncekiWs: string) => {
     if (!r || wsConnectedRef.current) return;
     lastFailedDiscoveryRef.current = 0;
@@ -831,10 +848,11 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
       alanAbone,
       ikizAbone,
       ikizDinle,
+      eslesmemis,
     }),
     [snapshot, sensorHistory, wsConnected, unreadCount, markAllRead,
      clearNotifications, refresh, connectionQuality, telemetryStale, haveRealData, reconnect,
-     aiVisionData, aiVisionFresh, donanimBelirsiz, alanHaritasi, alanAbone, ikizAbone, ikizDinle]
+     aiVisionData, aiVisionFresh, donanimBelirsiz, alanHaritasi, alanAbone, ikizAbone, ikizDinle, eslesmemis]
   );
 
   return <LiveDataContext.Provider value={value}>{children}</LiveDataContext.Provider>;

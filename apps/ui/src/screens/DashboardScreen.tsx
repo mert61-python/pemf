@@ -28,7 +28,10 @@ import { profilSozlugu } from "@/utils/profilSozlugu";
 export function DashboardScreen() {
   const { t } = useTranslation();
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir
-  const { snapshot, wsConnected } = useLiveData();
+  const { snapshot, wsConnected, eslesmemis } = useLiveData();
+  // SHP-6: eşleşmesi kaldırılmış / eşleştirilmemiş telefon, soketi de kapalıyken "ÇEVRİMDIŞI" değil EŞLEŞTİRİLMEMİŞ der (kırmızı) —
+  // cihaz ağda; eksik olan eşleşme. Açık ve geçerli soket varken (başka cihazın 401'i) CANLI doğrudur.
+  const eslesmemisGoster = eslesmemis === true && !wsConnected;
   const { userMode } = useUserMode();
   const arastirmaProfili = userMode === "researcher"; // ODD K-2: «Hasta Özeti» → araştırmada «Örnek Özeti»
   const { emergencyStop } = useSessionControl();
@@ -81,10 +84,10 @@ export function DashboardScreen() {
             <Text style={styles.internetYokText}>{t("ana.internetYok")}</Text>
           </View>
         )}
-        <View style={[styles.wsBadge, !wsConnected && styles.wsBadgeOff]}>
-          <Wifi size={12} color={wsConnected ? "#22c55e" : "#f59e0b"} />
-          <Text style={[styles.wsText, !wsConnected && styles.wsTextOff]}>
-            {wsConnected ? t("ana.rozetCanli") : t("ana.rozetCevrimdisi")}
+        <View style={[styles.wsBadge, !wsConnected && styles.wsBadgeOff, eslesmemisGoster && styles.wsBadgeEslesmemis]}>
+          <Wifi size={12} color={eslesmemisGoster ? colors.danger : wsConnected ? "#22c55e" : "#f59e0b"} />
+          <Text style={[styles.wsText, !wsConnected && styles.wsTextOff, eslesmemisGoster && styles.wsTextEslesmemis]}>
+            {eslesmemisGoster ? t("ana.rozetEslesmemis") : wsConnected ? t("ana.rozetCanli") : t("ana.rozetCevrimdisi")}
           </Text>
         </View>
       </View>
@@ -246,6 +249,8 @@ const styles = StyleSheet.create({
   wsBadgeOff: { backgroundColor: "#1c1917", borderColor: "#78350f" },
   wsText: { color: "#22c55e", fontSize: rf(11), fontWeight: "700" },
   wsTextOff: { color: "#f59e0b" },
+  wsBadgeEslesmemis: { backgroundColor: colors.dangerSoft, borderColor: colors.danger },
+  wsTextEslesmemis: { color: colors.danger },
 
   heroGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.lg },
   // [S2 adım 5 / ekranA-2] `minWidth` + `flex` birleşimi Yoga'da kartı kaptan TAŞIRIYORDU
