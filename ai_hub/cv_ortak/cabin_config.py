@@ -98,6 +98,12 @@ class CameraCfg:
     fps: int = 30
     resolution: tuple[int, int] = (1920, 1080)
 
+    @property
+    def fixed_position_mm(self) -> np.ndarray | None:
+        if self.fixed_position_cm is None:
+            return None
+        return np.array(self.fixed_position_cm, dtype=np.float64) * 10.0
+
 
 @dataclass
 class PhantomPlateCfg:
