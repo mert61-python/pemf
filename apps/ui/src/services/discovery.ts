@@ -26,6 +26,8 @@ import {
   setStoredApiToken,
   setStoredEslestirmeSirri,
   anahtariCihazaBagla,
+  cihazinAnahtariniSec,
+  halkadaAnahtarVar,
 } from "@/services/config";
 import { getRemoteUrlForDevice } from "@/services/deviceRegistry";
 import { ipv4Oktetleri, isPrivateHost } from "@/services/apiClient";
@@ -181,7 +183,7 @@ export async function kimlikYoluErisimi(base: string): Promise<boolean> {
 export async function checkHealth(
   addr: string,
   requireDeviceId?: string | null,
-  secenekler?: { kimligiKaydet?: boolean },
+  secenekler?: { kimligiKaydet?: boolean; anahtarSec?: boolean },
 ): Promise<boolean> {
   try {
     const base = toBase(addr);
@@ -197,7 +199,14 @@ export async function checkHealth(
     // yanlış makineyi sürmek = tıbbi risk). requireDeviceId yoksa (ilk eşleşme / manuel) serbest.
     if (requireDeviceId && data?.deviceId && String(data.deviceId) !== requireDeviceId) return false;
     if (secenekler?.kimligiKaydet !== false) {
-      if (data?.deviceId) await setStoredDeviceId(String(data.deviceId)).catch(/* istanbul ignore next -- SAVUNMA: setStoredDeviceId reddetmez (iç try / catch) */ () => {});
+      if (data?.deviceId) {
+        _saglikKimligi.set(base, String(data.deviceId));
+        // R4-A.4: keşif merdiveni `anahtarSec: false` verir (seçim `apply`ta); öteki çağıranlar (Ayarlar, eşleştirme) eskisi gibi seçer.
+        const kimlikYaz = secenekler?.anahtarSec === false
+          ? setStoredDeviceId(String(data.deviceId), { anahtarSec: false })
+          : setStoredDeviceId(String(data.deviceId));
+        await kimlikYaz.catch(/* istanbul ignore next -- SAVUNMA: setStoredDeviceId reddetmez (iç try / catch) */ () => {});
+      }
       await provisionToken(base); // yerelse token sakla; uzaksa backend 403 → no-op
     }
     // [17. parti] kimligiKaydet:false = ön-prob TAMAMEN yan-etkisiz: kimlikle birlikte TOKEN da
@@ -218,7 +227,48 @@ async function apply(addr: string): Promise<boolean> {
     return false;
   }
   await AsyncStorage.setItem(ADDR_KEY, addr).catch(() => {});
+  // R4-A.4: anahtar YALNIZ uygulanan adresin cihazı için seçilir (eskiden sağlık denetiminde — uygulanmayacak aday da seçebiliyordu).
+  const kimlik = _saglikKimligi.get(toBase(addr));
+  if (kimlik) {
+    await cihazinAnahtariniSec(kimlik);
+    await eskiAnahtariGocEt(toBase(addr), kimlik);
+  }
   return true;
+}
+
+/** R4-A.4: sağlık denetiminde görülen cihaz kimliği (taban → kimlik); anahtar seçimi `apply`ta bununla yapılır. */
+const _saglikKimligi = new Map<string, string>();
+/** KRD-1: göçü denenmiş (cihaz, anahtar) çiftleri — geçersiz anahtar her yoklamada yeniden sınanmasın (401 fırtınası yok). */
+const _gocDenendi = new Set<string>();
+
+/** KRD-1 (sahip 21-12: "her güncellemede böyle mi olacak"): 2.4.2'ye geçişte eski TEK yuvadaki anahtar halkaya taşınmıyordu → iki
+ *  cihazlı kullanıcı ikinciyle eşleşince ilkini kaybediyordu. Halka bu anahtarı bilmiyorsa (seçim halkadaki anahtarı zaten getirdi) BU cihaza karşı
+ *  kimlik isteyen uçta sınanır; YALNIZ 2xx ise halkaya bu cihazın anahtarı olarak yazılır (kod istemeden göç). Başka cihaza bağlı
+ *  anahtar taşınmaz; 401 / ağ hatası hiçbir şey yazmaz ve eşleştirme sinyali VERMEZ (sessiz). */
+async function eskiAnahtariGocEt(base: string, kimlik: string): Promise<void> {
+  const anahtar = serviceConfig.apiToken;
+  if (!anahtar) return;
+  const k = `${kimlik}\n${anahtar}`;
+  if (_gocDenendi.has(k) || (await halkadaAnahtarVar(anahtar))) return;
+  _gocDenendi.add(k);
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), HEALTH_TIMEOUT_MS);
+    try {
+      const res = await korunanFetch(`${base}/api/system/info`, { headers: { "X-API-Key": anahtar }, signal: ctrl.signal });
+      if (res.ok) await anahtariCihazaBagla(kimlik, anahtar);
+    } finally {
+      clearTimeout(t);
+    }
+  } catch {
+    /* ağ / düz-HTTP kapısı — göç bir sonraki çalıştırmada (bellek sıfırlanınca) yeniden denenir */
+  }
+}
+
+/** Yalnız testler: keşif belleğini sıfırla. */
+export function _kesifBellegiSifirla(): void {
+  _saglikKimligi.clear();
+  _gocDenendi.clear();
 }
 
 // ── 2. mDNS (aynı WiFi, sıfır-konfig) ───────────────────────────────────────
@@ -348,7 +398,10 @@ async function discoverSubnet(requireDeviceId: string | null | undefined, gecers
         console.warn(`Keşif: ${hits.length} PEMF cihazı bulundu, ${winner.ip} seçildi.`);
       }
       const base = `http://${winner.ip}:8000`;
-      if (winner.deviceId) await setStoredDeviceId(winner.deviceId).catch(/* istanbul ignore next -- SAVUNMA: setStoredDeviceId reddetmez (iç try / catch) */ () => {});
+      if (winner.deviceId) {
+        _saglikKimligi.set(base, winner.deviceId); // R4-A.4: anahtar `apply`ta seçilir
+        await setStoredDeviceId(winner.deviceId, { anahtarSec: false }).catch(/* istanbul ignore next -- SAVUNMA: setStoredDeviceId reddetmez (iç try / catch) */ () => {});
+      }
       await provisionToken(base); // yerel bulundu → token sakla (uzaktan erişim için)
       return base;
     }
@@ -361,7 +414,7 @@ async function discoverRemote(): Promise<string | null> {
   const id = await getStoredDeviceId();
   if (id) {
     const url = await getRemoteUrlForDevice(id);
-    if (url && (await checkHealth(url, id))) return url;
+    if (url && (await checkHealth(url, id, { anahtarSec: false }))) return url;
   }
   // GÜVENLİK: device_id yoksa kodsuz/kimliksiz OTOMATİK eşleştirme YAPMA
   // (cross-tenant yanlış-bağlanma riski). Eşleştirme yalnız açık kod/kimlik ile.
@@ -402,7 +455,7 @@ async function preferLanIfReachable(result: DiscoveryResult | null): Promise<Dis
     if (lan && lanYukseltmesiUygunMu(lan)) {
       const lanAddr = `http://${lan}:8000`;
       // Telefon aynı-WiFi'de mi? checkHealth GERÇEK LAN erişimini dener + (yerelse) güncel token'ı saklar.
-      if (await checkHealth(lanAddr)) {
+      if (await checkHealth(lanAddr, undefined, { anahtarSec: false })) {
         if (await apply(lanAddr)) return { address: lanAddr, source: "subnet" };
       }
     }
@@ -433,7 +486,7 @@ async function _hafifYoklaImpl(): Promise<DiscoveryResult | null> {
     const saved = (await AsyncStorage.getItem(ADDR_KEY)) || (await AsyncStorage.getItem("@pemf_server_ip"));
     if (saved) {
       const requireId = isPrivateHost(hostOf(saved)) ? null : await getStoredDeviceId();
-      if ((await checkHealth(saved, requireId)) && (await apply(saved))) {
+      if ((await checkHealth(saved, requireId, { anahtarSec: false })) && (await apply(saved))) {
         _baglantiNesli += 1;
         return { address: saved, source: "saved" };
       }
@@ -442,7 +495,7 @@ async function _hafifYoklaImpl(): Promise<DiscoveryResult | null> {
     /* mDNS'e düş */
   }
   const m = await mdns;
-  if (m && (await checkHealth(m)) && (await apply(m))) {
+  if (m && (await checkHealth(m, undefined, { anahtarSec: false })) && (await apply(m))) {
     _baglantiNesli += 1;
     return { address: m, source: "mdns" };
   }
@@ -506,7 +559,7 @@ async function _discoverBackendImpl(): Promise<DiscoveryResult | null> {
       // TÜNEL için ZORUNLU olan device_id kontrolünü atlatabiliyordu. Gerçek IP kontrolü kullan.
       const isLan = isPrivateHost(hostOf(saved));
       const requireId = isLan ? null : await getStoredDeviceId();
-      if (await checkHealth(saved, requireId)) {
+      if (await checkHealth(saved, requireId, { anahtarSec: false })) {
         if (!gecersiz() && (await apply(saved))) return { address: saved, source: "saved" };
       }
     }
@@ -515,7 +568,7 @@ async function _discoverBackendImpl(): Promise<DiscoveryResult | null> {
 
   // 2) mDNS (aynı WiFi, sıfır-konfig — varsa anında bulur)
   const m = await discoverMdns();
-  if (m && (await checkHealth(m)) && !gecersiz() && (await apply(m))) return { address: m, source: "mdns" };
+  if (m && (await checkHealth(m, undefined, { anahtarSec: false })) && !gecersiz() && (await apply(m))) return { address: m, source: "mdns" };
   if (gecersiz()) return null;
 
   // 3) UZAKTAN (farklı WiFi): kayıtlı device_id ile Supabase tünel URL → subnet'ten ÖNCE

@@ -10,7 +10,9 @@ const DEVICE_ID_KEY = "@pemf_device_id";
 // Oto-eşleştirme görünür onayı (#11): yeni/değişen device_id geldiğinde bu bayrak
 // yazılır; AppShell mount'ta okuyup "Cihaz otomatik eşleştirildi" toast'ı gösterir.
 const JUST_PAIRED_KEY = "@pemf_just_paired";
-export async function setStoredDeviceId(id: string): Promise<void> {
+/** `anahtarSec: false` (R4-A.4): kimlik yazılır ama halkadan anahtar SEÇİLMEZ — keşif, adresi UYGULADIKTAN sonra seçer (`discovery.apply`);
+ *  uygulanmayacak bir adayın (yarışı kaybeden tam tur) sağlık denetimi bağlı cihazın anahtarını değiştirmesin. */
+export async function setStoredDeviceId(id: string, secenek?: { anahtarSec?: boolean }): Promise<void> {
   try {
     if (!id) return;
     // YENİ eşleşme: saklanan ESKİ id'den farklıysa (ilk kez veya değişince) bayrağı yaz.
@@ -21,7 +23,7 @@ export async function setStoredDeviceId(id: string): Promise<void> {
     /* ignore */
   }
   // S-242.3 / TE-2: bağlanılan cihaz doğrulandı → halkada O cihazın anahtarı varsa o kullanılır.
-  await cihazinAnahtariniSec(id);
+  if (secenek?.anahtarSec !== false) await cihazinAnahtariniSec(id);
 }
 
 // S-242.3 / TE-2 (kök, tezgâh 15-12): ANAHTAR HALKASI — cihaz kimliği → o cihazın eşleştirme anahtarı. Eskiden TEK yuva vardı: telefon B
@@ -66,6 +68,11 @@ export async function cihazinAnahtariniSec(deviceId: string): Promise<boolean> {
   if (typeof anahtar !== "string" || !anahtar || anahtar === serviceConfig.apiToken) return false;
   await setStoredApiToken(anahtar);
   return true;
+}
+/** KRD-1: bu anahtar halkada (herhangi bir cihaza bağlı) var mı? Varsa eski tek yuvanın göçü gerekmez: ya bağlanılan cihazın kendi
+ *  anahtarıdır (seçim onu zaten getirdi) ya BAŞKA cihazınkidir — başkasınınkini bu cihaza bağlamak yanlış-cihaz olur. */
+export async function halkadaAnahtarVar(token: string): Promise<boolean> {
+  return Object.values(await _halkaOku()).includes(token);
 }
 /** LE1 f (istem 68 · canlı denetim S1): kodla eşleştirmede cihazın verdiği EŞLEŞTİRME SIRRI — uzaktan KİMLİKLE çözümlemede
  *  (`resolve_device(p_device_id, p_sir)`) gösterilir. Cihazın bulut sırrı DEĞİLDİR. Okunamazsa / yoksa null (kimlik yolu kodla
