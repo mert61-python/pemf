@@ -2835,6 +2835,69 @@
       "ai.termal.tespitSatiri"
      ],
      "gerekce": "UX-028 (istem 136B G5-AI, LİSTE-243-TAMAM): termal güven yüzdesi başlıkta nitel düzeye ('yüksek / orta / düşük') döndü, metin eylem söyler — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Sarı bant = ROI (yarayı içine alır) · kırmızı = maks gap hattı · mavi = ort. gap hattı",
+     "sonra": [
+      "ai.scratch.galeri.kapanma.not"
+     ],
+     "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Kırmızı çizgiler = yarayı içine alan ROI kuşağı (yara yönüne göre) · sarı = kuşağa en yakın hücreler",
+     "sonra": [
+      "ai.scratch.galeri.analiz.not"
+     ],
+     "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Ort. gap",
+     "sonra": [
+      "ai.scratch.ortGap"
+     ],
+     "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Maks gap",
+     "sonra": [
+      "ai.scratch.maksGap"
+     ],
+     "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Gap alanı",
+     "sonra": [
+      "ai.scratch.metrikler"
+     ],
+     "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "mm² · coverage",
+     "sonra": [
+      "ai.scratch.metrikler"
+     ],
+     "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "· cihaz:",
+     "sonra": [
+      "ai.scratch.metrikler"
+     ],
+     "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "ℹ Görsel içi sayımlar ROI bandına aittir; toplam hücre sayısı üstteki karttadır.",
+     "sonra": [
+      "ai.scratch.goruntuIciNot"
+     ],
+     "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "· ort. gap",
+     "sonra": [
+      "ai.scratch.karsilastirmaSatiri"
+     ],
+     "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""

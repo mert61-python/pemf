@@ -1282,19 +1282,19 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     await scratchAnaliz(tr, "a.png", SCRATCH(40, 100), "Görüntü seç (.tif / .png / .jpg)", "Analiz Et");
     expect(tr.getByText("%40")).toBeTruthy();
     expect(tr.getByText("100 µm")).toBeTruthy();
-    expect(tr.getByText("Ort. gap")).toBeTruthy();
-    expect(tr.getByText("Maks gap")).toBeTruthy();
+    expect(tr.getByText("Ort. boşluk")).toBeTruthy(); // UX-047
+    expect(tr.getByText("En geniş boşluk")).toBeTruthy();
     expect(tr.getByText("Hücre")).toBeTruthy();
-    expect(tr.getByText("Gap alanı 1.5 mm² · coverage 0.5 · skor 0.9 · cihaz: cpu")).toBeTruthy();
+    expect(tr.getByText("Boşluk alanı 1.5 mm² · kaplama 0.5 · skor 0.9")).toBeTruthy(); // UX-047: cihaz gizli
     expect(tr.getAllByText("Kapanma").length).toBeGreaterThan(0);
     expect(tr.getByText("Segmentasyon")).toBeTruthy();
     expect(tr.getByText("Orijinal")).toBeTruthy();
-    expect(tr.getByText("Sarı bant = ROI (yarayı içine alır) · kırmızı = maks gap hattı · mavi = ort. gap hattı")).toBeTruthy();
-    expect(tr.getByText("ℹ Görsel içi sayımlar ROI bandına aittir; toplam hücre sayısı üstteki karttadır.")).toBeTruthy();
+    expect(tr.getByText("Sarı bant = ilgi bölgesi (yarayı içine alır) · kırmızı = en geniş boşluk hattı · mavi = ort. boşluk hattı")).toBeTruthy();
+    expect(tr.getByText("ℹ Görsel içi sayımlar ilgi bölgesi bandına aittir; toplam hücre sayısı üstteki karttadır.")).toBeTruthy();
     await scratchAnaliz(tr, "b.png", SCRATCH(50, 90), "a.png", "Analiz Et");
     fireEvent.press(tr.getByText("⇄ Karşılaştır (son iki analiz)"));
     expect(tr.getByText("Δ +10.0 puan")).toBeTruthy();
-    expect(tr.getByText("a %40 → b %50 · ort. gap 100→90 µm")).toBeTruthy();
+    expect(tr.getByText("a %40 → b %50 · ort. boşluk 100→90 µm")).toBeTruthy();
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(2);
     expect(trKayit[0].module).toBe("Yara Kapanma (Scratch)");
@@ -1311,12 +1311,12 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     expect(en.getByText("Mean gap")).toBeTruthy();
     expect(en.getByText("Max gap")).toBeTruthy();
     expect(en.getByText("Cells")).toBeTruthy();
-    expect(en.getByText("Gap area 1.5 mm² · coverage 0.5 · score 0.9 · device: cpu")).toBeTruthy();
+    expect(en.getByText("Gap area 1.5 mm² · coverage 0.5 · score 0.9")).toBeTruthy();
     expect(en.getAllByText("Closure").length).toBeGreaterThan(0);
     expect(en.getByText("Segmentation")).toBeTruthy();
     expect(en.getByText("Original")).toBeTruthy();
-    expect(en.getByText("Yellow band = ROI (encloses the wound) · red = max gap line · blue = mean gap line")).toBeTruthy();
-    expect(en.getByText("ℹ The counts inside the image belong to the ROI band; the total cell count is on the card above.")).toBeTruthy();
+    expect(en.getByText("Yellow band = region of interest (encloses the wound) · red = max gap line · blue = mean gap line")).toBeTruthy();
+    expect(en.getByText("ℹ The counts inside the image belong to the region-of-interest band; the total cell count is on the card above.")).toBeTruthy();
     await scratchAnaliz(en, "b.png", SCRATCH(50, 90), "a.png", "Analyze");
     fireEvent.press(en.getByText("⇄ Compare (last two analyses)"));
     expect(en.getByText("Δ +10.0 pts")).toBeTruthy();

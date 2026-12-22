@@ -916,6 +916,7 @@
   "ortak": {
     "analizEdiliyor": "Analyzing...",
     "analizSonucu": "Analysis Result",
+    "arastirmaSorumlulukReddi": "⚠️ For research use only; not for clinical decisions.",
     "galeridenSec": "Choose from Gallery",
     "goruntuSecilmedi": "No image selected",
     "modelHazirlaniyor": "Preparing the model (the first use may take a while)…",
@@ -1474,7 +1475,7 @@
     "galeri": {
       "analiz": {
         "ad": "Analysis",
-        "not": "Red lines = ROI band enclosing the wound (along the wound direction) · yellow = cells nearest to the band"
+        "not": "Red lines = region-of-interest band enclosing the wound (along the wound direction) · yellow = cells nearest to the band"
       },
       "input": {
         "ad": "Original",
@@ -1482,7 +1483,7 @@
       },
       "kapanma": {
         "ad": "Closure",
-        "not": "Yellow band = ROI (encloses the wound) · red = max gap line · blue = mean gap line"
+        "not": "Yellow band = region of interest (encloses the wound) · red = max gap line · blue = mean gap line"
       },
       "overlay": {
         "ad": "Overlay",
@@ -1500,13 +1501,13 @@
         "not": "Detection-targeted HiRes-CAM — the regions driving the cell detections · numbered blue boxes: the 10 most influential cells (cells touching the border are excluded from the evaluation)"
       }
     },
-    "goruntuIciNot": "ℹ The counts inside the image belong to the ROI band; the total cell count is on the card above.",
+    "goruntuIciNot": "ℹ The counts inside the image belong to the region-of-interest band; the total cell count is on the card above.",
     "hucre": "Cells",
     "isiHaritasiUret": " 🔍 Generate heat map (regional model attention — not cell-level)",
     "karsilastir": "⇄ Compare (last two analyses)",
-    "karsilastirmaSatiri": " {{e1}} {{p1}}% → {{e2}} {{p2}}% · mean gap {{g1}}→{{g2}} µm ",
+    "karsilastirmaSatiri": " {{e1}} {{p1}}% → {{e2}} {{p2}}% · mean gap {{g1}}→{{g2}} µm",
     "maksGap": "Max gap",
-    "metrikler": "Gap area {{alan}} mm² · coverage {{coverage}} · score {{skor}} · device: {{cihaz}} ",
+    "metrikler": "Gap area {{alan}} mm² · coverage {{coverage}} · score {{skor}}",
     "modelHazirlaniyor": "Preparing the large model — the first run may take minutes…",
     "objektif": "Objective (calibration)",
     "objektifNotu": "pixel_mm = {{pmm}} mm/px — select the objective used for the capture (µm/mm² accuracy depends on it). ",

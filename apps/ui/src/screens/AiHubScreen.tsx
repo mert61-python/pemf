@@ -1032,9 +1032,11 @@ function PetOwnerSoundCard() {
 /** Medikal sorumluluk reddi — her AI sonucunun altında gösterilir (karar-destek / yasal). */
 function MedicalDisclaimer() {
   const { t } = useTranslation();
+  // UX-047: araştırma sonucu (fantom / petri / böbrek / patoloji / yara) hekim muayenesiyle karşılaştırılmaz — rolüne uygun not.
+  const { userMode } = useUserMode();
   return (
     <Text style={styles.disclaimer}>
-      {t("ai.ortak.tibbiSorumlulukReddi")}
+      {userMode === "researcher" ? t("ai.ortak.arastirmaSorumlulukReddi") : t("ai.ortak.tibbiSorumlulukReddi")}
     </Text>
   );
 }
@@ -4599,7 +4601,7 @@ function ScratchModule({ patientName }: { patientName: string }) {
                 </View>
               </View>
               <Text style={styles.ctHint}>
-                {t("ai.scratch.metrikler", { alan: result.closure?.gap_area_mm2 ?? "", coverage: result.coverage_ratio ?? "", skor: result.score_mean ?? "", cihaz: result.device ?? "" })}
+                {t("ai.scratch.metrikler", { alan: result.closure?.gap_area_mm2 ?? "", coverage: result.coverage_ratio ?? "", skor: result.score_mean ?? "" })}
               </Text>
             </>
           )}

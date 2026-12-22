@@ -251,6 +251,6 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
     await act(async () => { fireEvent.press(u.getByText("Analiz")); });
     // 🔴 Eski metin "yaraya dik ROI kuşağı" idi ve çizim de öyle yapılıyordu (arıza).
     expect(u.queryByText(/yaraya dik/)).toBeNull();
-    expect(u.getByText(/yarayı içine alan ROI kuşağı/)).toBeTruthy();
+    expect(u.getByText(/yarayı içine alan ilgi bölgesi kuşağı/)).toBeTruthy(); // UX-047: ROI → ilgi bölgesi
   });
 });
