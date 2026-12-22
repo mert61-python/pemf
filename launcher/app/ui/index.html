@@ -1066,6 +1066,9 @@
         if (prefetchSonIlerleme) renderPrefetch(prefetchSonIlerleme);
         else if (!$("bg-pause")) bgDenetimKur(box);
         bgButonlariYaz();
+        // Başsız Edge ölçümü (880 × 600): kart Hazır ekranının ALTINDA — Devam et / İptal görünür alanın dışında (601–633 px > 557) kalabiliyordu.
+        // Onay kartıyla aynı: en az kaydırmayla görünür alana getirilir (zaten görünüyorsa kaydırmaz).
+        if (typeof box.scrollIntoView === "function") box.scrollIntoView({ block: "nearest" });
       }
 
       /// SHP-1: ağ / oturum notunu kaldır — DURAKLATILMIŞ indirmenin kartı (Devam et + İptal) KALIR (eskiden `bootNetwork`'ün

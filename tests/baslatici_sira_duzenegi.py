@@ -82,7 +82,7 @@ class El {
     const gez = (n) => { for (const c of n.children) { if (p.some((x) => c._uyar(x))) out.push(c); gez(c); } }; gez(this); return out; }
   querySelector(sec) { return this.querySelectorAll(sec)[0] || null; }
   setAttribute(k, v) { this.attrs[k] = String(v); } getAttribute(k) { return this.attrs[k] ?? null; }
-  scrollIntoView() {}
+  scrollIntoView(o) { (globalThis.KAYDIRILAN ||= []).push([this.id, o && o.block]); }
 }
 const STATIK = {};
 function bul(id) {

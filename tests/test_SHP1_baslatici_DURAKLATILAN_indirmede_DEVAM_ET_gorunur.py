@@ -318,3 +318,18 @@ def test_SHP1_kaynak_SOZLESMESI_paused_kolu_kutuyu_YENIDEN_yazmaz():
         "async function agiYenidenDene()",
     ):  # agiYenidenDene: R4-C.2 (ortak sıra)
         assert "agNotunuKaldir()" in d.fonksiyon(h, imza), f"{imza} duraklatılmış kartı koruyan yolu kullanmıyor"
+
+
+@_node_gerek
+def test_SHP1_duraklatilan_kart_GORUNUR_alana_getirilir(tmp_path):
+    """Başsız Edge (880 × 600): kart Hazır ekranının altında, Devam et görünür alanın DIŞINDA kalabiliyordu → onay kartıyla aynı yöntemle
+    (`scrollIntoView({block: "nearest"})`) görünür alana gelir — duraklatınca da, odakta yeniden kurulunca da."""
+    out = _kos(
+        """
+  await indirVeDuraklat(); OUT.duraklat = (globalThis.KAYDIRILAN || []).slice();
+  clearNotice(); globalThis.KAYDIRILAN = []; await syncRunningState(); await bekle(); OUT.odak = globalThis.KAYDIRILAN.slice();
+""",
+        tmp_path,
+    )
+    assert ["notice", "nearest"] in out["duraklat"], out
+    assert out["odak"] == [["notice", "nearest"]], out
