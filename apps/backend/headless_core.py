@@ -17,11 +17,12 @@ from database.patient_database import get_patient_database
 from database.session_manager import get_session_manager
 from event_bus import EventPriority, get_event_bus
 from services.headless_services import MosquittoSupervisor, NetworkStatusService, UdpDiscoveryService
+from utils import canlilik_bekcisi as _cb
 from utils import ceviri
 from utils.akim_olcumu import akim_olcumu_acik
 from utils.dongu_guvenligi import dongu_hatasini_bildir
 from utils.simple_signal import SimpleSignal
-from utils.stm32_transport import Stm32SerialTransport
+from utils.stm32_transport import Stm32SerialTransport, build_stm32_zero_duty_packet
 
 # STM_NACK sonrasi ham-paket tekrar oynatma icin AZAMI YAS (sn). Keep-alive turundan
 # (0.5 sn) biraz genis tutuldu; daha eskisi 'guncel niyet' sayilmaz.
@@ -1389,11 +1390,14 @@ class HeadlessCore:
             return
 
         if "Watchdog Timeout" in decoded:
-            self._publish_event(
-                "hardware.stm.watchdog_timeout",
-                {"message": decoded},
-                priority=EventPriority.CRITICAL,
-            )
+            # DY-1: kesik kurulur (kuyruktaki gecikmiş RUN artık yazılmaz); gönderici bu kesik için olayı zaten yayınladıysa TEKRAR yok.
+            bekci = getattr(self, "_canlilik_bekcisi", None)
+            if bekci is None or bekci.kart_watchdog(getattr(self, "_hw_son_kuyruk_sira", 0)):
+                self._publish_event(
+                    "hardware.stm.watchdog_timeout",
+                    {"message": decoded},
+                    priority=EventPriority.CRITICAL,
+                )
             self._tum_bobinleri_sifirla_yayinla()
             return
 
@@ -1419,6 +1423,52 @@ class HeadlessCore:
                 priority=EventPriority.HIGH,
             )
 
+    def _canlilik_kesigini_isle(self, conn, bekci) -> None:
+        """DY-1 tetiği (gönderici iş parçacığı): gecikmiş RUN yazılmadı → hemen STOP yaz (kart 1,2–1,5 sn aralığında henüz
+        durmamış olabilir), operatöre / günlüğe söyle, kartın watchdog'uyla AYNI olay zinciri (bu kesik için tek kez)."""
+        bosluk_ms = int(round(bekci.son_bosluk_s * 1000))
+        try:
+            stop = build_stm32_zero_duty_packet()
+            conn.write(stop)
+            self._hw_yazimi_kaydet(stop, 0)
+            bekci.yazildi(False, 0, conn)
+        except Exception as exc:
+            # Yazılamazsa kart zaten paket almıyor → 1,5 sn ölü-adam keser; bağlantı hatası bir sonraki yazımda ele alınır.
+            dongu_hatasini_bildir(
+                "[DY-1] STOP yazilamadi: %s", exc, logger=self.logger, seviye=logging.WARNING, exc_info=False
+            )
+        dongu_hatasini_bildir(
+            "[DY-1] kart canlilik paketi %d ms gecikti (esik %d ms) -> bobini yeniden acacak paket YAZILMADI; STOP + mandal",
+            bosluk_ms,
+            int(bekci.esik_s * 1000),
+            logger=self.logger,
+            seviye=logging.WARNING,
+            exc_info=False,
+        )
+        if bekci.olay_yayinlanacak_mi():
+            self._publish_event(
+                "hardware.stm.watchdog_timeout",
+                {"message": "canlilik paketi gecikti", "kaynak": "uygulama_canlilik", "bosluk_ms": bosluk_ms},
+                priority=EventPriority.CRITICAL,
+            )
+            self._tum_bobinleri_sifirla_yayinla()
+
+    def _canlilik_olcusu(self, aralik, bekci) -> None:
+        """DY-1 (1): paket aralığı ölçüsü — > 1 sn aralık hemen UYARI, dakikada bir p50 / p99 / azami özeti (yalnız sürüş varken)."""
+        if aralik is not None and aralik > _cb.UYARI_S:
+            self.logger.warning(
+                "[DY-1] kart canlilik paketi araligi %d ms (> %d ms)", int(aralik * 1000), int(_cb.UYARI_S * 1000)
+            )
+        ozet = bekci.ozet_al()
+        if ozet:
+            self.logger.info(
+                "[DY-1] canlilik paket araligi son donem: n=%d p50=%d ms p99=%d ms azami=%d ms",
+                ozet["n"],
+                int(ozet["p50"] * 1000),
+                int(ozet["p99"] * 1000),
+                int(ozet["azami"] * 1000),
+            )
+
     def _hw_sender_worker(self) -> None:
         udp_sock = None
         # [0]=son yazilan paket, [1]=yazildigi monotonic an (bkz. retry_last_payload yas siniri),
@@ -1429,6 +1479,10 @@ class HeadlessCore:
         last_reconnect_time = 0.0
         transport = Stm32SerialTransport(self.logger)
         self._hw_izlemeyi_kur()
+        # DY-1 (Y577): canlılık boşluğu bekçisi — canlandırılan çalışan AYNI bekçiyi devralır (kesik sürüyorsa bayat RUN yazılmasın).
+        bekci = getattr(self, "_canlilik_bekcisi", None)
+        if bekci is None:
+            bekci = self._canlilik_bekcisi = _cb.CanlilikBekcisi()
 
         # ⚠️ Seri bağlantı PAYLAŞILAN durumdur: sender (bu thread), reader ve reconnect
         # thread'leri birlikte erişir. `nesil`, eski bir reader'ın YENİ bağlantıyı
@@ -1690,7 +1744,19 @@ class HeadlessCore:
 
                 stm_msg, udp_pkt, esp_ip, esp_port = payload_tuple
                 _yaz_conn = _aktif_baglanti()
+                _sira = int(getattr(payload_tuple, "sira", 0) or 0)
+                if _sira > getattr(self, "_hw_son_kuyruk_sira", 0):
+                    self._hw_son_kuyruk_sira = _sira  # kartın watchdog satırı kesiği bu sıraya bağlar (okuyucu)
                 if _yaz_conn is not None and _yaz_conn.is_open and stm_msg:
+                    # DY-1: kart bobin sürerken (son yazılan RUN) > 1,2 sn yazılamadıysa kart ölü-adama girmiş olabilir → bu RUN
+                    # bobini YENİDEN AÇARDI: yazılmaz, STOP + kartın watchdog zinciri (mandal, seans ACİL DURDUR) — tek kez.
+                    _run = _cb.run_paketi_mi(stm_msg)
+                    _karar = bekci.karar(_run, _sira, _yaz_conn)
+                    if _karar == _cb.KES:
+                        self._canlilik_kesigini_isle(_yaz_conn, bekci)
+                        continue
+                    if _karar == _cb.ATLA:
+                        continue
                     try:
                         with payload_lock:
                             last_payload[0] = payload_tuple
@@ -1727,6 +1793,7 @@ class HeadlessCore:
                         # D1.55: yazım izi — E-stop "STOP porta YAZILDI" bilgisini buradan okur
                         # (`hw_stop_yazildi_bekle`). `else`: izin kendisi yazım hatası sayılmaz.
                         self._hw_yazimi_kaydet(stm_msg, getattr(payload_tuple, "sira", 0))
+                        self._canlilik_olcusu(bekci.yazildi(_run, _sira, _yaz_conn), bekci)
 
                 if udp_sock and udp_pkt:
                     try:

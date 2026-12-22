@@ -1,0 +1,249 @@
+# -*- coding: utf-8 -*-
+"""DY-1 (R243 D:G2a) — `utils/canlilik_bekcisi` karar tablosu, ölçü özeti, firmware ölü-adam eşliği ve HWSender kancalarının hata kolları.
+Tümleşik kol: tests/test_DY1_canlilik_boslugu_gecikmis_RUN_bobini_YENIDEN_ACMAZ.py. Saat sahte (`_saat`)."""
+
+from __future__ import annotations
+
+import logging
+import struct
+import types
+
+import pytest
+
+STOP_BAG = object()
+
+
+@pytest.fixture
+def cb(monkeypatch):
+    from utils import canlilik_bekcisi as m
+
+    saat = {"t": 100.0}
+    monkeypatch.setattr(m, "_saat", lambda: saat["t"])
+    m.saat = saat
+    return m
+
+
+def _paket(*duty):
+    from utils.stm32_transport import STM_PAKET_BOBIN_SAYISI
+
+    d = list(duty) + [0.0] * (STM_PAKET_BOBIN_SAYISI - len(duty))
+    return struct.pack("<BB", 0xAA, 0x55) + struct.pack(f"<{STM_PAKET_BOBIN_SAYISI}f", *d) + b"\x00" * 40
+
+
+def test_run_paketi_mi_yalniz_bicimli_ve_duty_sifirdan_buyuk(cb):
+    from utils.stm32_transport import build_stm32_zero_duty_packet
+
+    assert cb.run_paketi_mi(_paket(30.0)) is True
+    assert cb.run_paketi_mi(_paket(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0)) is True
+    assert cb.run_paketi_mi(build_stm32_zero_duty_packet()) is False
+    assert cb.run_paketi_mi(b"PING\n") is False
+    assert cb.run_paketi_mi("metin") is False
+    bozuk = bytearray(_paket(30.0))
+    bozuk[1] = 0x56
+    assert cb.run_paketi_mi(bytes(bozuk)) is False
+    bozuk[0], bozuk[1] = 0xAB, 0x55
+    assert cb.run_paketi_mi(bytes(bozuk)) is False
+    assert cb.run_paketi_mi(_paket(30.0)[:20]) is False
+
+
+def test_esik_firmware_olu_adamindan_KISA_keep_alive_ikilisinden_UZUN():
+    from controllers.hardware_controller import HardwareController as HC
+    from utils import canlilik_bekcisi as m
+
+    assert m.ESIK_S < HC._FIRMWARE_DEADMAN_MS / 1000.0, "eşik ölü-adamdan uzun → kart durduktan SONRA da yazardı"
+    assert m.ESIK_S > 2 * HC.KEEP_ALIVE_INTERVAL_S, "eşik olağan keep-alive boşluğuna çok yakın → yanlış kesik"
+    assert m.UYARI_S < m.ESIK_S
+
+
+def test_karar_tablosu_esik_siniri_ve_baglanti(cb):
+    b = cb.CanlilikBekcisi()
+    c1, c2 = object(), object()
+    assert b.karar(True, 1, c1) == cb.YAZ  # ilk yazım: geçmiş yok
+    b.yazildi(True, 1, c1)
+    cb.saat["t"] += 1.19
+    assert b.karar(True, 2, c1) == cb.YAZ  # eşiğin ALTINDA
+    cb.saat["t"] += 0.0
+    assert b.karar(False, 2, c1) == cb.YAZ  # STOP her zaman yazılır
+    assert b.karar(True, 2, c2) == cb.YAZ  # bağlantı değişti → boşluk sayılmaz
+    cb.saat["t"] += 0.02  # 1,21 sn
+    assert b.karar(True, 3, c2) == cb.YAZ  # eşiğin ÜSTÜNDE ama bağlantı değişti (yeniden bağlanma) → boşluk sayılmaz
+    assert b.karar(True, 3, c1) == cb.KES
+    assert b.kesik and abs(b.son_bosluk_s - 1.21) < 1e-6
+    assert b.karar(True, 4, c1) == cb.ATLA
+    assert b.karar(True, 4, c2) == cb.ATLA  # kesik bağlantıdan bağımsız sürer
+
+
+def test_kesik_yalniz_TETIKTEN_SONRAKI_STOP_ile_kalkar_olay_TEK(cb):
+    b = cb.CanlilikBekcisi()
+    c = object()
+    b.yazildi(True, 5, c)
+    cb.saat["t"] += 2.0
+    assert b.karar(True, 9, c) == cb.KES
+    assert b.olay_yayinlanacak_mi() is True
+    assert b.olay_yayinlanacak_mi() is False
+    b.yazildi(False, 0, c)  # göndericinin kendi STOP'u (sıra 0) kesiği KALDIRMAZ
+    assert b.karar(True, 10, c) == cb.ATLA
+    b.yazildi(False, 9, c)  # tetikleyen paketle aynı sıra → kaldırmaz
+    assert b.kesik
+    b.yazildi(False, 11, c)  # yukarıdan gelen durdurma niyeti
+    assert not b.kesik
+    assert b.karar(True, 12, c) == cb.YAZ
+    assert b.olay_yayinlanacak_mi() is True  # yeni kesik dönemi için yeniden hak
+
+
+def test_STOPtan_sonra_uzun_bosluk_yeni_RUN_kesmez(cb):
+    b = cb.CanlilikBekcisi()
+    c = object()
+    b.yazildi(True, 1, c)
+    b.yazildi(False, 2, c)
+    cb.saat["t"] += 30.0
+    assert b.karar(True, 3, c) == cb.YAZ
+
+
+def test_kart_watchdog_kesik_kurar_olay_bir_kez(cb):
+    b = cb.CanlilikBekcisi()
+    c = object()
+    b.yazildi(True, 3, c)
+    assert b.kart_watchdog(7) is True
+    assert b.kart_watchdog(7) is False
+    assert b.karar(True, 8, c) == cb.ATLA
+    b.yazildi(False, 7, c)
+    assert b.kesik
+    b.yazildi(False, 8, c)
+    assert not b.kesik
+
+
+def test_kart_watchdog_gonderici_zaten_yayinladiysa_False(cb):
+    b = cb.CanlilikBekcisi()
+    c = object()
+    b.yazildi(True, 3, c)
+    cb.saat["t"] += 1.5
+    assert b.karar(True, 4, c) == cb.KES
+    assert b.olay_yayinlanacak_mi() is True
+    assert b.kart_watchdog(4) is False
+
+
+def test_aralik_olcusu_ve_dakikalik_ozet(cb):
+    b = cb.CanlilikBekcisi()
+    c, c2 = object(), object()
+    assert b.yazildi(True, 1, c) is None  # önceki yazım yok
+    for adim in (0.5, 0.5, 0.7, 1.1):
+        cb.saat["t"] += adim
+        assert b.yazildi(True, 2, c) == pytest.approx(adim)
+    cb.saat["t"] += 0.5
+    assert b.yazildi(True, 3, c2) is None  # bağlantı değişti → aralık sayılmaz
+    cb.saat["t"] += 0.5
+    assert b.yazildi(False, 4, c2) == pytest.approx(0.5)
+    cb.saat["t"] += 0.5
+    assert b.yazildi(True, 5, c2) is None  # önceki STOP → aralık değil
+    assert b.ozet_al() is None  # 60 sn dolmadı
+    cb.saat["t"] += cb.OZET_ARALIGI_S
+    oz = b.ozet_al()
+    assert oz["n"] == 5 and oz["azami"] == pytest.approx(1.1) and oz["p50"] == pytest.approx(0.5)
+    assert oz["p99"] == pytest.approx(1.1)
+    assert b.ozet_al(zorla=True) is None  # boş dönem
+
+
+def test_ozet_bellek_tavani(cb, monkeypatch):
+    monkeypatch.setattr(cb, "_OZET_AZAMI", 3)
+    b = cb.CanlilikBekcisi()
+    c = object()
+    b.yazildi(True, 1, c)
+    for _ in range(6):
+        cb.saat["t"] += 0.5
+        b.yazildi(True, 1, c)
+    assert b.ozet_al(zorla=True)["n"] == 3
+
+
+class _Kaydedici:
+    def __init__(self):
+        self.kayit = []
+
+    def log(self, seviye, msg, *a, **_k):  # dongu_hatasini_bildir yolu
+        self.kayit.append((logging.getLevelName(seviye).lower(), msg % a if a else msg))
+
+    def __getattr__(self, duzey):
+        def _yaz(msg, *a, **k):
+            self.kayit.append((duzey, msg % a if a else msg))
+
+        return _yaz
+
+
+def _sahte_cekirdek():
+    import headless_core as hcm
+
+    o = types.SimpleNamespace(logger=_Kaydedici(), yazim=[], olay=[], sifirla=[])
+    o._hw_yazimi_kaydet = lambda m, s=0: o.yazim.append((bytes(m), s))
+    o._publish_event = lambda tur, veri=None, priority=None: o.olay.append((tur, veri))
+    o._tum_bobinleri_sifirla_yayinla = lambda: o.sifirla.append(1)
+    o._canlilik_olcusu = types.MethodType(hcm.HeadlessCore._canlilik_olcusu, o)
+    o._canlilik_kesigini_isle = types.MethodType(hcm.HeadlessCore._canlilik_kesigini_isle, o)
+    return o
+
+
+def test_olcu_gunlugu_uyari_ve_ozet(cb):
+    o = _sahte_cekirdek()
+    b = cb.CanlilikBekcisi()
+    o._canlilik_olcusu(None, b)
+    o._canlilik_olcusu(0.6, b)
+    assert o.logger.kayit == []
+    o._canlilik_olcusu(1.25, b)
+    assert o.logger.kayit[-1][0] == "warning" and "1250 ms" in o.logger.kayit[-1][1]
+    c = object()
+    b.yazildi(True, 1, c)
+    cb.saat["t"] += 0.5
+    b.yazildi(True, 1, c)
+    cb.saat["t"] += cb.OZET_ARALIGI_S
+    o._canlilik_olcusu(None, b)
+    assert o.logger.kayit[-1][0] == "info" and "p99=" in o.logger.kayit[-1][1]
+
+
+class _YazilamayanBag:
+    def write(self, _b):
+        raise OSError("port gitti")
+
+
+class _Bag:
+    def __init__(self):
+        self.yazilan = []
+
+    def write(self, b):
+        self.yazilan.append(bytes(b))
+
+
+def test_kesik_isleme_STOP_yazar_olayi_bir_kez_yayinlar(cb):
+    from utils.stm32_transport import build_stm32_zero_duty_packet
+
+    o = _sahte_cekirdek()
+    b = cb.CanlilikBekcisi()
+    bag = _Bag()
+    b.yazildi(True, 1, bag)
+    cb.saat["t"] += 1.4
+    assert b.karar(True, 2, bag) == cb.KES
+    o._canlilik_kesigini_isle(bag, b)
+    assert bag.yazilan == [build_stm32_zero_duty_packet()]
+    assert o.yazim == [(build_stm32_zero_duty_packet(), 0)]
+    assert o.olay == [
+        (
+            "hardware.stm.watchdog_timeout",
+            {"message": "canlilik paketi gecikti", "kaynak": "uygulama_canlilik", "bosluk_ms": 1400},
+        )
+    ]
+    assert o.sifirla == [1]
+    assert any(d == "warning" and "1400 ms" in m for d, m in o.logger.kayit)
+    o._canlilik_kesigini_isle(bag, b)  # aynı kesik: olay tekrarlanmaz
+    assert len(o.olay) == 1 and o.sifirla == [1]
+
+
+def test_kesik_isleme_STOP_yazilamasa_da_olay_yayinlanir(cb, caplog):
+    o = _sahte_cekirdek()
+    b = cb.CanlilikBekcisi()
+    bag = _YazilamayanBag()
+    b.yazildi(True, 1, bag)
+    cb.saat["t"] += 1.3
+    assert b.karar(True, 2, bag) == cb.KES
+    with caplog.at_level(logging.WARNING):
+        o._canlilik_kesigini_isle(bag, b)
+    assert o.yazim == []
+    assert len(o.olay) == 1 and o.sifirla == [1]
+    assert b.kesik
