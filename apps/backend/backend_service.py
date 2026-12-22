@@ -800,6 +800,28 @@ def _hotspot_betigi():
     return None
 
 
+def _a9_kilidinde(fn, *arg, logger: logging.Logger):
+    """SHP-15 (R243 D:G2a): `fn`i A9 süreç-geneli ağır içe aktarma kilidi (`utils.agir_import._KILIT`, RLock) ALTINDA çağır.
+
+    ÖLÇÜLDÜ (istem 135 DY düzeneği, gerçek backend): ses ısıtması modülü kilitle alıp `audio_to_mel_image`'ı kilit DIŞINDA
+    çağırıyordu — librosa ilk çağrıda sklearn / scipy … TEMBEL içe aktarır; aynı anda `scratch-warmup` kilit altında celldetection →
+    albumentations / huggingface_hub kuruyordu → yara ısıtması 9 açılışın 6'sında `KeyError: '<modül>'` ile düştü (A9 yarış imzası;
+    yarım modül öteki AI uçlarını da zehirleyebilir). Kilit `_KILIT_BEKLEME_SN` içinde alınamazsa `agir_import` ile AYNI kural:
+    kilitsiz + UYARI (donmak 500'den kötü). Kapı: tests/test_SHP15_ses_isitmasi_A9_KILIDINDE_*.py"""
+    from utils import agir_import as _ai
+
+    if not _ai._KILIT.acquire(timeout=_ai._KILIT_BEKLEME_SN):
+        logger.warning(
+            "SHP-15: A9 içe aktarma kilidi %.0f sn içinde alınamadı — ön-işleme KİLİTSİZ çağrılıyor (eşzamanlı içe aktarma yarışı mümkün)",
+            _ai._KILIT_BEKLEME_SN,
+        )
+        return fn(*arg)
+    try:
+        return fn(*arg)
+    finally:
+        _ai._KILIT.release()
+
+
 def _start_ai_warmup_safe(logger: logging.Logger) -> None:
     """Ses hattının numba/JIT maliyetini AÇILIŞTA, arka planda öde (ölçüm 2026-08-12).
 
@@ -861,7 +883,7 @@ def _start_ai_warmup_safe(logger: logging.Logger) -> None:
 
             _ses = agir_import("ai_hub.inference_cat_sound.inference_cat_sound")
 
-            _ses.audio_to_mel_image(yol)
+            _a9_kilidinde(_ses.audio_to_mel_image, yol, logger=logger)
             logger.info("AI ısıtma tamam (ses ön-işleme): %.1f sn", time.perf_counter() - t0)
         except Exception as e:  # noqa: BLE001 — ısıtma ASLA servisi düşürmez
             # 🔴 ÖLÇÜLEN ZARAR (A9, 2026-09-20): burası `logger.info(... %s, e)` idi ve
