@@ -174,3 +174,24 @@ describe("INC-G1-3 — görünürlük ölçüsü alt güvenli alanı (3 tuşlu g
     expect(u.queryByText(KAYAN)).toBeNull();
   });
 });
+
+// INC-G1-4 (erken inceleme G1-DG-3 / G1-PLT-3, DÜŞÜK · UX-098): yeniden ölçüm yalnız 100 ms'de bir kısılan onScroll'a bağlıydı; Android yerelde
+// kısılan son kaydırma olayı sonradan gönderilmez → savrulma / sürükleyip durma sonunda son konum ölçülmeyebiliyordu (düğme dışarı kaymışken
+// kayan çubuk gizli kalır). Kaydırma BİTİŞ olayları (momentum sonu, sürükleme bırakma) da yeniden ölçtürür.
+describe("INC-G1-4 — kaydırma bitişinde (momentum sonu / sürükleme bırakma) yeniden ölçülür", () => {
+  it.each(["momentumScrollEnd", "scrollEndDrag"] as const)(
+    "KRİTİK: son onScroll düğme görünürken geldi, %s'de düğme alanın dışında → kayan ACİL DURDUR GERİ GELİR",
+    async (olay) => {
+      mockAlt = 0;
+      const u = await ciz();
+      await kaydir(u, 300);
+      expect(u.queryByText(KAYAN)).toBeNull(); // aparat: son onScroll'da düğme görünür
+      olcu.dugmeY = ALT + 40; // kısılan son kayma düğmeyi alanın dışına itti (onScroll GELMEDİ)
+      const sv = u.UNSAFE_root.findAll((n: { props: object }) => typeof (n.props as { onScroll?: unknown }).onScroll === "function")[0];
+      await act(async () => {
+        fireEvent(sv, olay, { nativeEvent: { contentOffset: { y: 0 } } });
+      });
+      expect(u.queryByText(KAYAN)).not.toBeNull();
+    },
+  );
+});

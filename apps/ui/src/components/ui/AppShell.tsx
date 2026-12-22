@@ -648,6 +648,9 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
           // UX-098: kaydırma / içerik boyu / kabuk boyutu değişince "ekranın kendi ACİL DURDUR'u görünür mü" yeniden ölçülür.
           onScroll={gorunurAlanDegisti}
           scrollEventThrottle={100}
+          // INC-G1-4: Android yerelde kısılan SON kaydırma olayı sonradan gönderilmez → savrulma / sürükleme bitişinde de yeniden ölç.
+          onMomentumScrollEnd={gorunurAlanDegisti}
+          onScrollEndDrag={gorunurAlanDegisti}
           onContentSizeChange={gorunurAlanDegisti}
           // [S2] Gerçek içerik genişliği (kap − iki kat iç boşluk) ölçülür ve aşağı taşınır.
           onLayout={(e) => {
