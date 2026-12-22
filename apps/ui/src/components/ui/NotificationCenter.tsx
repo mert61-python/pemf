@@ -121,7 +121,8 @@ function NotificationItem({ notification: n, compact }: { notification: AppNotif
             programlayın (CubeIDE: Project → Clean → Build → Run)"). Tam da o eylem cümlesi
             üç noktanın ARKASINDA kalıyordu — yani uyarı, ne yapılacağını söyleyemiyordu. */}
         <GenisletilebilirMetin
-          satir={compact ? 1 : 3}
+          // INC-A-11: sıkışık kipte (Ana Ekran) de iki satır — tek satır uzun bildirimi baştan kesiyordu (tamamı yine dokununca açılır).
+          satir={compact ? 2 : 3}
           style={StyleSheet.flatten([styles.itemMsg, compact && styles.itemMsgCompact])}
           testID="bildirim-metni"
         >
@@ -194,7 +195,8 @@ const styles = StyleSheet.create({
   },
   itemIcon: { fontSize: rf(14), marginTop: 1 },
   itemBody: { flex: 1, gap: 2 },
-  itemMsg: { color: colors.text, fontSize: typography.small, lineHeight: rf(18) },
+  // INC-A-11: metin en az dokunma hedefi yüksekliğinde → genişlet / daralt düğmesi (metin + varsa "Tümünü gör") her durumda ≥ 44 px (37 idi).
+  itemMsg: { color: colors.text, fontSize: typography.small, lineHeight: rf(18), minHeight: touch.min },
   itemMsgCompact: { fontSize: rf(12) },
   itemTime: { color: colors.textMuted, fontSize: rf(11) },
 
