@@ -1182,7 +1182,15 @@
    "metin": 19,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Lütfen kullanım profilinizi seçin",
+     "sonra": [
+      "giris.hosGeldin.altBaslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-060 (Y562, LİSTE-243-TAMAM): başlatıcı ne KURULACAĞINI, uygulama bugünkü kipi sorar → 'Bugün nasıl kullanacaksınız?' (anahtar aynı, değer değişti); bilinçli içerik değişikliği, gerileme değil"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/services/authApi.ts": {
