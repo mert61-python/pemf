@@ -215,12 +215,26 @@ export function ControlScreen() {
     return Number.isFinite(n) && n >= 1 ? n : 20;
   };
 
+  // INC-A-6: kaynak / kanıt satırı YALNIZ gösterilen değerlerin kaynağıdır — yeni hedef seçilince (yanıt gelmeden / gelmezse), değer elle
+  // değişince silinir; önce gönderilen isteğin GEÇ yanıtı sonrakinin değerlerini / satırını ezmez (sıra numarası).
+  const presetSiraRef = useRef(0);
+  const kaynakSil = useCallback(() => {
+    setAutoKaynak(null);
+    setAutoKanit(null);
+  }, []);
+  const elleDegis = (yaz: (v: string) => void) => (v: string) => {
+    yaz(v);
+    kaynakSil();
+  };
   // Hedef seçilince literatür-tabanlı parametreleri backend'den çek (auto_preset).
   const applyAutoPreset = useCallback(async (target: string) => {
     setAutoTarget(target);
     setAutoLoading(true);
+    kaynakSil();
+    const sira = ++presetSiraRef.current;
     try {
       const rec = await apiPost<any>("/hardware/auto_preset", { target_condition: target }, null);
+      if (sira !== presetSiraRef.current) return; // INC-A-6: eski isteğin geç yanıtı
       const p = rec?.parameters;
       if (p) {
         if (p.freq != null) setAutoFreq(String(p.freq));
@@ -236,9 +250,9 @@ export function ControlScreen() {
     } catch {
       /* öneri alınamadı — kullanıcı elle ayarlar */
     } finally {
-      setAutoLoading(false);
+      if (sira === presetSiraRef.current) setAutoLoading(false);
     }
-  }, []);
+  }, [kaynakSil]);
 
   // ─── Session start handlers ───────────────────────────────────────────────
   // YÜKSEK fix: Seçili bobinlerden bağlı OLANLARı döndür (STM 1-5 isStmConnected + ESP 6-8 coil.connected);
@@ -876,16 +890,16 @@ export function ControlScreen() {
           </View>
 
           <View style={styles.paramRow}>
-            <ParamField label={t("kontrol.panel.frekansHz")} value={autoFreq} onChangeText={setAutoFreq} />
-            <ParamField label={t("kontrol.panel.dutyYuzde")} value={autoDuty} onChangeText={setAutoDuty} />
+            <ParamField label={t("kontrol.panel.frekansHz")} value={autoFreq} onChangeText={elleDegis(setAutoFreq)} />
+            <ParamField label={t("kontrol.panel.dutyYuzde")} value={autoDuty} onChangeText={elleDegis(setAutoDuty)} />
             {/* ⚠️ DENETİM 2026-08-09 (Tier 2): bu değer CİHAZA GÖNDERİLMEZ. STM binary paketi
                 (duty/phase/freq/duration) ve ESP MQTT komutu (freq/duty/phase/duration) mT alanı
                 TAŞIMAZ — girilen sayı yalnız kayda yazılır. Etiket bunu söylemezse operatör
                 yoğunluğu ayarladığını sanır ve gerçek doz beklediğinden farklı olur.
                 Gerçek çözüm firmware'dedir (paketi genişlet + osiloskopla doğrula). */}
             <ParamField label={t("kontrol.ekran.yogunlukKayit")} value={autoIntensity}
-              onChangeText={setAutoIntensity} />
-            <ParamField label={t("kontrol.panel.sureDk")} value={autoDuration} onChangeText={setAutoDuration} />
+              onChangeText={elleDegis(setAutoIntensity)} />
+            <ParamField label={t("kontrol.panel.sureDk")} value={autoDuration} onChangeText={elleDegis(setAutoDuration)} />
           </View>
           {autoLoading && <Text style={styles.hint}>{t("kontrol.ekran.literaturAliniyor")}</Text>}
           {/* Denetim #01: doz kaynağı görünür olmalı. "default_wellness" = seçilen hedefin

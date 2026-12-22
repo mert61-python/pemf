@@ -157,3 +157,53 @@ describe("UX-014 — Hazır ayar (literatür): ad + kaynak satırı + kanıt dü
     expect(screen.queryByText("Evidence level: high")).not.toBeNull();
   });
 });
+
+// INC-A-6 (erken inceleme A-G5K-6 dogruluk + A-G5K-3 test, DÜŞÜK · UX-014): kaynak / kanıt satırı yalnız BAŞARILI yanıtta yazılıyordu →
+// istek başarısız olunca (ya da parametresiz yanıt) YENİ hedefin altında ÖNCEKİ hedefin "… bu hedefe özel doz" satırı kalıyor; değerler elle
+// değiştirilince de satır silinmiyordu; önce gönderilen geç gelirse sonraki hedefin satırını eziyordu. Satır yalnız GÖSTERİLEN değerlerin kaynağıdır.
+describe("INC-A-6 — kaynak / kanıt satırı bayat kalmaz", () => {
+  const TAM = "📖 Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe özel doz.";
+
+  it("KRİTİK: ikinci hedefte istek BAŞARISIZ → önceki hedefin kaynak satırı ve kanıt düzeyi GÖRÜNMEZ", async () => {
+    mockKanit = "high";
+    await hedefSec("Enflamasyon Azaltma");
+    expect(screen.queryByText(TAM)).not.toBeNull(); // aparat
+    mockApiPost.mockImplementationOnce(async () => null as never);
+    fireEvent.press(screen.getByText("Sinir Rejenerasyonu"));
+    await act(async () => {});
+    expect(screen.queryByText(TAM)).toBeNull();
+    expect(screen.queryByText("Kanıt düzeyi: yüksek")).toBeNull();
+  });
+
+  it.each([["87", "90"], ["47", "40"], ["27", "30"], ["1.25", "2"]])(
+    "KRİTİK: değer elle değişince (%s → %s) kaynak satırı silinir — gösterilen doz artık literatürün değil",
+    async (eski, yeni) => {
+      await hedefSec("Enflamasyon Azaltma");
+      expect(screen.queryByText(TAM)).not.toBeNull();
+      fireEvent.changeText(screen.getByDisplayValue(eski), yeni);
+      expect(screen.queryByText(TAM)).toBeNull();
+    },
+  );
+
+  it("KRİTİK (sıra dışı yanıt): önce seçilen hedefin GEÇ gelen yanıtı sonrakinin değerlerini / satırını EZMEZ", async () => {
+    let ilkCoz!: (v: unknown) => void;
+    mockApiPost.mockImplementationOnce(() => new Promise((r) => (ilkCoz = r)) as never);
+    render(<ControlScreen />);
+    await act(async () => {});
+    fireEvent.press(screen.getByText("Hazır ayar (literatür)"));
+    await act(async () => {});
+    fireEvent.press(screen.getByText("Enflamasyon Azaltma")); // yanıtı bekliyor
+    await act(async () => {});
+    mockKaynak = "literature_partial";
+    fireEvent.press(screen.getByText("Sinir Rejenerasyonu")); // hemen yanıtlanır (87 / partial)
+    await act(async () => {});
+    expect(screen.queryByText(/yakın hedefin dozu/)).not.toBeNull();
+    await act(async () => {
+      ilkCoz({ status: "success", parameters: { freq: 11, duty: 12, duration: 13, intensity: 1, source: "literature_exact" } });
+    });
+    expect(screen.queryByDisplayValue("11")).toBeNull();
+    expect(screen.queryByText(TAM)).toBeNull();
+    expect(screen.queryByText(/yakın hedefin dozu/)).not.toBeNull();
+    expect(screen.queryByText("Literatür önerisi alınıyor…")).toBeNull();
+  });
+});
