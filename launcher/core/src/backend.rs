@@ -221,8 +221,10 @@ pub fn firmware_karari_govdeden(govde: &str) -> FirmwareKarari {
 }
 
 /// Güncelleme sağlık kapısında firmware kararını BEKLE (bütçeli). Backend açılış kararını STM el sıkışmasından SONRA verir
-/// (D1.121; STM 20 sn'de bağlanmazsa yalnız ölçüm — S-YLI.4'ten beri `yedekOlcum: true` ile, son karar SAYILMAZ: kart bütçe
-/// içinde geç takılırsa gerçek karar alınır, hiç takılmazsa bütçe sonunda `Bilinmiyor` → onay) → sağlık 200 olduğu anda karar
+/// (D1.121; STM 20 sn'de bağlanmazsa yalnız ölçüm — S-YLI.4'ten beri `yedekOlcum: true` ile, son karar SAYILMAZ). SHP-3'ten beri
+/// (INC-C-12 / INC-C-3, `docs/LAUNCHER_SPEC.md`): ilk yoklamada karar yoksa kart sorulur; kart KESİN takılı değilse (`KartVarligi::Yok`)
+/// beklenmez → `Bilinmiyor` → onay — bütçe içinde GEÇ takılan kart artık BEKLENMEZ (bilinçli sınır; oturum `stmUyumlu` kapısıyla
+/// korunur). Kart takılıysa / bilinemediyse karar bütçe içinde beklenir, gelmezse bütçe sonunda `Bilinmiyor` → onay) → sağlık 200 olduğu anda karar
 /// çoğu zaman henüz yoktur. `Bekliyor` sürdükçe (ya da yoklama yanıtsızken) `aralik` ile yeniden yoklanır; alan yoksa / `null` ise HEMEN, bütçe dolarsa `Bilinmiyor` (geri alma YOK —
 /// fail-safe yön: bilinmeyene dayanarak çalışan bir güncelleme geri alınmaz; eski backend'ler alanı hiç yayınlamaz).
 pub fn firmware_kararini_bekle(port: u16, azami: Duration, aralik: Duration) -> FirmwareKarari {
@@ -418,7 +420,8 @@ pub fn kart_varligi_sistemden() -> KartVarligi {
 pub static KART_ALGILAYICI: std::sync::OnceLock<fn() -> KartVarligi> = std::sync::OnceLock::new();
 
 /// Firmware kararı bekleme bütçesi: backend yedek ölçümü 20 sn (`DONANIM_KARAR_YEDEK_S`) + uyum varlığı çekimi (≤15 sn) + pay.
-/// S-YLI.4: yedek ölçümden sonra kalan pay, geç takılan kartın el sıkışma kararını bekleme penceresidir (bütçe DEĞİŞMEDİ).
+/// S-YLI.4: yedek ölçümden sonra kalan pay, TAKILI kartın geç gelen el sıkışma kararını bekleme penceresidir (bütçe DEĞİŞMEDİ). SHP-3'ten
+/// beri kart KESİN takılı değilse bu pencere beklenmez (INC-C-12; bütçe içinde geç takılan kart beklenmez — `firmware_kararini_bekle`).
 pub const FIRMWARE_KARAR_BUTCESI: Duration = Duration::from_secs(45);
 
 /// `<install_root>/backend.port` içeriğini GÜVENLE oku. Rakam-dışı / aralık-dışı → `None`.
