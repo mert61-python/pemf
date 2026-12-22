@@ -157,6 +157,7 @@ function startPolling() {{}}
 function stopPolling() {{}}
 function stopPrefetchPoll() {{}}
 function renderChips() {{}}
+function depolamaCiz() {{}} // INC-C-11: akış sonunda depolama satırı (başka testlerin konusu)
 function renderGuide() {{}}
 function startEtiketi(x) {{ return x.start; }}
 function setRunningUi() {{}}

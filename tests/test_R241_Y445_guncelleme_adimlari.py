@@ -153,7 +153,8 @@ def test_Y445_uygulama_guncellemesi_ve_ilerleme_olayi_KANCALI():
     """`tryRuntimeUpdate` adım listesini açar ve her çıkışta kapatır; `applyProgress` her olayda `guncAdimIlerle` çağırır (kanca)."""
     ham = _UI.read_text(encoding="utf-8").replace("\r\n", "\n")
     rt = _fonksiyon(ham, "async function tryRuntimeUpdate()")
-    assert "guncAdimBaslat();" in rt and "finally { guncAdimBitir(); busy = false; stopPolling(); }" in rt, rt[-600:]
+    # INC-C-11: finally sonunda depolama satırı da yeniden çizilir (adım listesi yine HER çıkışta kapanır)
+    assert "guncAdimBaslat();" in rt and "finally { guncAdimBitir(); busy = false; stopPolling();" in rt, rt[-600:]
     ap = _fonksiyon(ham, "function applyProgress(p)")
     assert "guncAdimIlerle(p.step);" in ap.split("switch (p.step)")[0], "ilerleme olayı adım listesine bağlı değil"
     for parca in ('id="inst-adimlar"', 'id="gunc-adimlar"', 'id="gunc-hata"'):

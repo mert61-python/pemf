@@ -2228,7 +2228,8 @@
           renderChips();
           show(baseInstalled && installed.length ? "s-ready" : "s-select"); fail(e);
         }
-        finally { busy = false; stopPolling(); }
+        // INC-C-11 (R4-C.1 kardeşi): busy sürerken dönen depolama hesabının "başka bir işlem sürüyor" nedeni kalmasın.
+        finally { busy = false; stopPolling(); depolamaCiz(); }
       }
       /** PROFİL KALDIRMA (denetim 2026-09-06) — `remove_profiles` backend komutu.
        *
@@ -2250,7 +2251,7 @@
           try { await refreshEnv(); } catch (_) {}
           renderCards(); show("s-select"); fail(tf("removeFailed", { neden: String(e) }));
           return false;
-        } finally { busy = false; }
+        } finally { busy = false; depolamaCiz(); } // INC-C-11
       }
       /** "Kur ve Başlat" / "Uygula ve Başlat": ÖNCE kaldır, SONRA ekle (bkz. profilFarki).
        * Sıra kasıtlı: kaldırma yerel ve hızlıdır; ekleme indirme ister ve giriş gerektirir —
@@ -2280,7 +2281,7 @@
           if (status === "cancelled") { show("s-ready"); return; }
           await refreshEnv(); renderChips(); show("s-ready");
         } catch (e) { show("s-ready"); fail(e); }
-        finally { busy = false; stopPolling(); }
+        finally { busy = false; stopPolling(); depolamaCiz(); } // INC-C-11: iptal / hata kolu yeniden çizmiyordu
       }
       /**
        * RUNTIME OTO-GÜNCELLEME (2026-08-08 sahip kararı: "Onar'a basmadan, client'ı kapatıp
@@ -2384,7 +2385,7 @@
           const m = String(e || "");
           if (/seans|session/i.test(m)) notice(t().rtBusy); else fail(e);
         }
-        finally { guncAdimBitir(); busy = false; stopPolling(); }
+        finally { guncAdimBitir(); busy = false; stopPolling(); depolamaCiz(); } // INC-C-11: iptal / hata kolu yeniden çizmiyordu
         return true;
       }
 

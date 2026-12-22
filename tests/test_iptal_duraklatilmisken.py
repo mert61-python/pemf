@@ -134,6 +134,7 @@ function startPolling() {{}}
 function stopPolling() {{}}
 function resetInstallUI() {{}}
 function renderChips() {{}}
+function depolamaCiz() {{}} // INC-C-11: akış sonunda depolama satırı (başka testlerin konusu)
 function clearErr() {{}}
 function clearNotice() {{}}
 function notice(m) {{}}

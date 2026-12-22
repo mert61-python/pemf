@@ -342,3 +342,63 @@ def test_INC_C9_kaynak_SOZLESMESI_cevrimdisi_notlari_agNotuYaz_ile():
     for anahtar in ("offlineReady", "offlineLogin", "offlineSelect"):
         assert f"notice(t().{anahtar}" not in h, f"{anahtar} düz notice ile yazılıyor"
         assert f"agNotuYaz(t().{anahtar}" in h, anahtar
+
+
+def _akis_parcalari() -> list[str]:
+    """INC-C-11: GERÇEK tryRuntimeUpdate / doRepair / profilKaldir / doInstall (R4C düzeneğine ek)."""
+    h = d.ham()
+    return _parcalar() + [
+        d.fonksiyon(h, "async function tryRuntimeUpdate()"),
+        d.fonksiyon(h, "async function doRepair()"),
+        d.fonksiyon(h, "async function profilKaldir(profiller)"),
+        d.fonksiyon(h, "async function doInstall(profiles)"),
+        "let lastProfiles = []; function showPaused() {} function indet() {}",
+    ]
+
+
+# Akış sürerken (busy) manifestli hesap döner → neden "Başka bir işlem … sürüyor"; akış hangi koldan biterse bitsin neden yeniden çizilmeli.
+_AKISLAR = {
+    "guncelleme_iptal": (
+        "apply_runtime_update",
+        'coz("apply_runtime_update", { status: "cancelled" })',
+        "tryRuntimeUpdate()",
+    ),
+    "guncelleme_hata": (
+        "apply_runtime_update",
+        'reddet("apply_runtime_update", "seans sürüyor")',
+        "tryRuntimeUpdate()",
+    ),
+    "onarim_iptal": ("repair", 'coz("repair", { status: "cancelled" })', "doRepair()"),
+    "onarim_hata": ("repair", 'reddet("repair", "onarim dustu")', "doRepair()"),
+    "kurulum_iptal": ("install_and_launch", 'coz("install_and_launch", { status: "cancelled" })', 'doInstall(["vet"])'),
+    "kaldirma_hata": ("remove_profiles", 'reddet("remove_profiles", "kilitli")', 'profilKaldir(["home"])'),
+}
+
+
+@_node_gerek
+@pytest.mark.parametrize("akis", sorted(_AKISLAR))
+def test_KRITIK_INC_C11_akis_IPTAL_ya_da_HATA_ile_bitse_de_baska_islem_suruyor_KALMAZ(tmp_path, akis):
+    """INC-C-11 (R243 erken inceleme C-G3-6 test, DÜŞÜK): R4-C.1 yalnız Başlat'ın `finally`sini düzeltmişti; güncellemenin / onarımın
+    iptal ve hata kolları, kurulum / profil kaldırma `finally`leri busy=false'tan sonra depolama satırını yeniden çizmiyordu → hiçbir
+    işlem sürmediği hâlde Hazır ekranında "Başka bir işlem … sürüyor" kalıyor, "Önbelleği temizle" engelli görünüyordu."""
+    komut, bitir, cagri = _AKISLAR[akis]
+    out = d.kos(
+        _GOZ
+        + f"""
+  CEVAP.depolama_ozeti = "ertele"; CEVAP.{komut} = "ertele";
+  CEVAP.check_runtime_update = {{ needed: true, cached: true }};
+  manifestiAta('{{"m":1}}'); await bekle();
+  const akis = {cagri}; await bekle();
+  coz("depolama_ozeti", {{ uygulama: GB, modeller: GB, onbellek: 5 * GB, silinebilir: 3 * GB }}); await bekle(); OUT.surerken = durum();
+  {bitir}; await akis; await bekle(); OUT.sonra = durum(); OUT.busy = busy;
+""",
+        _akis_parcalari(),
+        tmp_path,
+        ad="inc11",
+    )
+    x = _katalog("tr")
+    assert out["surerken"]["neden"] == x["cacheBusy"], f"düzenek 'başka işlem' durumunu kuramadı: {out['surerken']}"
+    s = out["sonra"]
+    assert out["busy"] is False and s["neden"] is None and s["onb"] == d_satir("tr"), (
+        f"INC-C-11 {akis}: akış bitti ama 'Başka bir işlem … sürüyor' KALDI: {s}"
+    )
