@@ -423,6 +423,10 @@ export function AuthScreen({ hesapEkleme = false, onVazgec }: { hesapEkleme?: bo
               )}
             </TouchableOpacity>
 
+            {/* UX-073 (Y562): ilk girişte internetin ŞART olduğu, sonra gerekmediği söylenir (çevrimdışı ilk girişte "Sunucuya ulaşılamadı"
+                iletisi neden çıktığını açıklamıyordu). Giriş + kayıt kipinde (ikisi de sunucuya gider). */}
+            {!isReset ? <Text style={styles.internetNotu} testID="giris-internet-notu">{t("giris.internetNotu")}</Text> : null}
+
             {/* Alt geçiş */}
             {isReset ? (
               <TouchableOpacity onPress={() => switchMode("login")} style={styles.switchRow}>
@@ -592,5 +596,6 @@ const styles = StyleSheet.create({
   switchText: { color: colors.textMuted, fontSize: touch.linkFont },
   switchLink: { color: colors.primary, fontWeight: "800" },
 
+  internetNotu: { color: colors.textMuted, fontSize: typography.caption, textAlign: "center" },
   footer: { color: colors.textMuted, fontSize: typography.caption, textAlign: "center", marginTop: spacing.lg, opacity: 0.7 },
 });

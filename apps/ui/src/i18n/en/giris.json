@@ -61,6 +61,7 @@
     "veterinerIpucu": "Manual frequency control, sensor monitoring, and full access to clinic settings",
     "veterinerProfilEtiketi": "Veterinarian profile"
   },
+  "internetNotu": "Internet is needed once, for the first sign-in; after that the device works offline.",
   "kayitOl": "Sign up",
   "klinik": {
     "acilTelefon": "Clinic emergency phone — optional",

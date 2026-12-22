@@ -61,6 +61,7 @@
     "veterinerIpucu": "Manuel frekans kontrolü, sensör takibi ve klinik ayarlarına tam erişim",
     "veterinerProfilEtiketi": "Veteriner Hekim profili"
   },
+  "internetNotu": "İlk girişte bir kez internet gerekir; sonra cihaz internetsiz çalışır.",
   "kayitOl": "Kayıt Ol",
   "klinik": {
     "acilTelefon": "Klinik acil telefon — opsiyonel",
