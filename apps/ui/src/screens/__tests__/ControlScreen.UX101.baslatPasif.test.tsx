@@ -41,7 +41,13 @@ let mockHasta: { id: string; name: string } | null = null;
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+const mockPanel: { coilId: number; connected: boolean }[] = [];
+jest.mock("@/components/domain/CoilParameterPanel", () => ({
+  CoilParameterPanel: (p: { coilId: number; connected: boolean }) => {
+    mockPanel.push(p);
+    return null;
+  },
+}));
 
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
@@ -128,6 +134,32 @@ describe("UX-101 — bağlantı yokken Başlat pasif", () => {
     await act(async () => {});
     expect(pasif(u.getByTestId("kontrol-toplu-baslat"))).toBe(false);
     expect(u.queryAllByText("Önce cihaza bağlanın — bağlantı yokken seans başlatılamaz.")).toHaveLength(0);
+    u.unmount();
+  });
+});
+
+// INC-A-5 (erken inceleme A-G5K-4 dogruluk + A-PLT-3, DÜŞÜK · UX-101): yalnız 3 StartButton pasifti; Manuel'deki bobin kartlarının KENDİ
+// "Başlat"ı (CoilParameterPanel, `connected` bayat `snapshot.stm === "online"`dan) bağlantı yokken ETKİNDİ. Kart bağlantı yokken "bağlı değil"
+// alır (Başlat + girişler pasif, "Bobin bağlı değil" yazısı); DURDUR panelde `connected`'dan bağımsızdır (DURDURMA ASLA KİLİTLENMEZ — aynen).
+describe("INC-A-5 — bağlantı yokken bobin kartlarının Başlat'ı da pasif", () => {
+  const sonKartlar = () => {
+    const son = new Map<number, boolean>();
+    for (const p of mockPanel) son.set(p.coilId, p.connected);
+    return son;
+  };
+  it("KRİTİK: bağlantı yok → her bobin kartı `connected=false`; bağlantı GELİNCE (veri geç gelir) yeniden `true`", async () => {
+    mockBagli = false;
+    mockHasta = { id: "h1", name: "Boncuk" };
+    mockPanel.length = 0;
+    const u = await ekran();
+    const yok = sonKartlar();
+    expect(yok.size).toBeGreaterThanOrEqual(7); // aparat: kartlar çizildi
+    expect([...yok.values()].every((c) => c === false)).toBe(true);
+    mockPanel.length = 0;
+    mockBagli = true;
+    u.rerender(<ControlScreen />);
+    await act(async () => {});
+    expect([...sonKartlar().values()].slice(0, 7).every((c) => c === true)).toBe(true);
     u.unmount();
   });
 });

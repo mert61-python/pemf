@@ -75,7 +75,8 @@ export function DashboardScreen() {
   yutup 'Kaydet/Bağlan' düğmelerini İKİ dokunuş gerektiriyordu. */}
       {/* Connection status row */}
       <View style={styles.statusRow}>
-        <StatusPill label={t("ana.cihazAgi")} state={snapshot.gateway} />
+        {/* INC-A-5 (UX-101): bağlantı yokken ağ geçidinin durumu da bilinmez — bayat "online" YEŞİL kalmaz (Donanım rozetiyle aynı). */}
+        <StatusPill label={t("ana.cihazAgi")} state={baglantiYok ? "warning" : snapshot.gateway} />
         {/* ⚠️ "Sistem" (MQTT) rozeti YALNIZ ESP kuruluysa çizilir. ESP kartları söküldüğünde
             (sahip, 2026-09-11) broker çalışmaz ve rozet kalıcı sarı/kırmızı kalırdı — kurulu
             olmayan bir alt sistem için alarm, gerçek alarmları görünmez yapar. */}

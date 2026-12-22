@@ -101,3 +101,24 @@ describe("UX-101 — bağlantı yokken Ana Ekran eski değerleri 'gerçek' gibi 
     expect(u.queryByText("Cihaza bağlı değil")).not.toBeNull();
   });
 });
+
+// INC-A-5 (erken inceleme A-PLT-3): "Cihaz Ağı" rozeti bayat `snapshot.gateway` ile YEŞİL kalıyordu (Donanım rozeti uyarıya çekilmişti) —
+// bağlantı yokken ağ geçidinin durumu da BİLİNMİYOR → uyarı rengi; bağlantı gelince gerçek durum (sıra iki yönde).
+describe("INC-A-5 — bağlantı yokken 'Cihaz Ağı' rozeti yeşil kalmaz", () => {
+  const renk = (u: ReturnType<typeof render>) => (StyleSheet.flatten(u.getByText("Cihaz Ağı").props.style) as { color: string }).color;
+  it("KRİTİK: çevrimdışı → 'Cihaz Ağı' uyarı rengi (bayat 'online' yeşil DEĞİL)", () => {
+    mockCanli = { wsConnected: false, sonVeriZamani: SON };
+    expect(renk(render(<DashboardScreen />))).toBe("#f59e0b");
+  });
+  it("KRİTİK SIRA: önce bağlı (yeşil) → bağlantı GİTSİN → uyarı; GELSİN → yeşil", () => {
+    mockCanli = { wsConnected: true, sonVeriZamani: SON };
+    const u = render(<DashboardScreen />);
+    expect(renk(u)).toBe("#22c55e");
+    mockCanli = { wsConnected: false, sonVeriZamani: SON };
+    u.rerender(<DashboardScreen />);
+    expect(renk(u)).toBe("#f59e0b");
+    mockCanli = { wsConnected: true, sonVeriZamani: SON + 1000 };
+    u.rerender(<DashboardScreen />);
+    expect(renk(u)).toBe("#22c55e");
+  });
+});
