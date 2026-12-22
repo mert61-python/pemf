@@ -1001,6 +1001,15 @@
           kutu.textContent = String(msg);
         }
         kutu.hidden = false;
+        bakimYoluVarsaAc(String(msg));
+      }
+      /** INC-C-15 (R243 erken inceleme C:G5-L — C-G5L-2 / P1): Hazır ekranında kurtarma yolu olarak ‘Ayarlar’ › ‘Kurulumu onar’ diyen hata
+       *  (geri alma tamamlanamadı · çekirdeğin GERİ ALINAMADI / önbellek iletileri) "Ayarlar" panelini AÇIK çizer — düğme UX-062'den beri
+       *  kapalı panelde; cihaz doğrulanmamış sürümde kalmışken aranmasın. Yol katalogdaki GERÇEK adlarla eşleşir (iletiler onunla yazılır). */
+      function bakimYoluVarsaAc(metin) {
+        const x = t();
+        if (curScreen() !== "s-ready" || !metin.includes(`‘${x.bakim}’ › ‘${x.repair}’`)) return;
+        $("bakim").hidden = false; $("btn-bakim").setAttribute("aria-expanded", "true");
       }
       function clearErr() { $("error").hidden = true; }
 

@@ -103,6 +103,9 @@ def _kos(
         _fonksiyon(ham, "function renderCards()"),
         _fonksiyon(ham, "function hataCumlesi(msg)"),
         _fonksiyon(ham, "function fail(msg)"),
+        _fonksiyon(
+            ham, "function bakimYoluVarsaAc(metin)"
+        ),  # INC-C-15: fail() onarım yolu diyen hatada Ayarlar panelini açar
         _satir(ham, "function clearErr()"),
         _fonksiyon(ham, "function kutuyuDevral()"),  # INC-C-14
         _fonksiyon(ham, "function notice(msg, onRetry)"),
@@ -158,7 +161,7 @@ function $(id) {{ if (!_el[id]) _el[id] = new El("div"); return _el[id]; }}
 $("notice").hidden = true; $("error").hidden = true; // gerçek HTML'de ikisi de `hidden` başlar
 // ── kaydedici sahteler ──
 const calls = [], screens = [];
-function show(id) {{ screens.push(id); }}
+function show(id) {{ screens.push(id); }} function curScreen() {{ return screens[screens.length - 1] || null; }}
 function depNotice() {{}}
 function resetInstallUI() {{ $("inst-title").textContent = t().instDl; }}
 function indet() {{}}

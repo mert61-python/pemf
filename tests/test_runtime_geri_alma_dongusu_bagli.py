@@ -146,7 +146,11 @@ def test_KRITIK_5_kullaniciya_SEBEP_soylenir(ui):
     # ⚠️ Desen KACISLI TIRNAGI da yutmali: metnin kendisi `\"Onar\"` iciyor ve naif `[^"]+`
     # dizeyi tam orada kesiyor (ilk yazimda yanlis-KIRMIZI verdi).
     tr = katalog_ui("tr")["rtBlocked"]  # I18N-P1 · 11a: sözlük kataloğa taşındı (kaçışlı tırnak sorunu da kalktı)
-    assert "Onar" in tr, f"metin cikis yolunu ('Onar') soylemiyor: {tr!r}"
+    # INC-C-15 (R243 G5-L2): "Kurulumu onar" UX-062'den beri kapalı "Ayarlar" panelinde → yol GERÇEK adlarla (ui.bakim › ui.repair)
+    x = katalog_ui("tr")
+    assert f"‘{x['bakim']}’ › ‘{x['repair']}’" in tr, (
+        f"metin cikis yolunu ('Ayarlar' › 'Kurulumu onar') soylemiyor: {tr!r}"
+    )
 
 
 def test_KARSIT_KANIT_needed_bayraktan_ETKILENMEZ(flow_rs):

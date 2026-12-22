@@ -306,3 +306,53 @@ def test_UX062_KILAVUZ_onar_ve_kaldir_YOLUNU_Ayarlar_uzerinden_anlatir(dil):
     tr = x["kilavuz"]["trouble"]
     assert f"‘{x['bakim']}’" in tr["k01"]["b"] and f"‘{x['repair']}’" in tr["k01"]["b"], tr["k01"]
     assert f"‘{x['bakim']}’" in tr["k03"]["b"] and f"‘{x['uninstall']}’" in tr["k03"]["b"], tr["k03"]
+
+
+# INC-C-15 (R243 erken inceleme C:G5-L — C-G5L-2 / P1): onarım düğmesine yönlendiren kurtarma / hata iletileri
+_ONARIM_ILETILERI = ["ui.rtBlocked", "ui.rtRollbackFail"] + [
+    f"rust.kurulum.{k}"
+    for k in (
+        "appGeriAlinamadi",
+        "guncellemeGeriAlinamadi",
+        "katmanEksikGeriAlinamadi",
+        "kalanOnbellekYok",
+        "onbellekBozuk",
+        "onbellekOkunamadi",
+        "onbellekYok",
+        "paketGuvensiz",
+        "silinemedi",
+    )
+]
+_TIRNAKLI = re.compile(r"[‘'\"“]([^‘’'\"“”]{1,40})[’'\"”]")
+
+
+def _yapraklar(o: dict, on: str = ""):
+    for k, v in o.items():
+        if isinstance(v, dict):
+            yield from _yapraklar(v, f"{on}{k}.")
+        else:
+            yield f"{on}{k}", v
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C15_onarima_yonlendiren_HER_ileti_AYARLAR_yolunu_GERCEK_adlarla_soyler(dil):
+    """UX-062 "Kurulumu onar"ı kapalı "Ayarlar" paneline taşıdı; kılavuz düzeldi ama kurtarma / hata iletileri (geri alma tamamlanamadı ·
+    otomatik deneme durduruldu · çekirdeğin GERİ ALINAMADI / önbellek / silinemedi iletileri) hâlâ "'Onar' ile…" diyordu — ekranda öyle
+    görünen bir düğme yok. Yol katalogdaki GERÇEK `ui.bakim` / `ui.repair` değerleriyle kurulur (ad değişirse kırmızı). Genel kapı:
+    katalogda onarım düğmesini TIRNAKLA anan her ileti ("Onar" / "Repair" ya da tam adı) yolu söyler — yeni ileti bayat yazılamaz."""
+    kat = json.loads((KOK / "launcher" / "i18n" / f"{dil}.json").read_text(encoding="utf-8"))
+    x = kat["ui"]
+    on = f"‘{x['bakim']}’ › "
+    yol = f"{on}‘{x['repair']}’"
+    deger = dict(_yapraklar(kat))
+    eksik = [a for a in _ONARIM_ILETILERI if yol not in deger[a]]
+    assert not eksik, f"INC-C-15: onarıma yönlendiren ileti ‘Ayarlar’ yolunu söylemiyor ({dil}): {eksik}"
+    adlar = {x["repair"], "Onar" if dil == "tr" else "Repair"}
+    bayat = [
+        (a, v)
+        for a, v in deger.items()
+        if isinstance(v, str)
+        for m in _TIRNAKLI.finditer(v)
+        if m.group(1).strip() in adlar and not v[: m.start()].endswith(on)
+    ]
+    assert not bayat, f"onarım düğmesini 'Ayarlar' yolu olmadan anan ileti ({dil}): {bayat}"

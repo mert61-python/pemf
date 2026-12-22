@@ -492,3 +492,65 @@ def test_KRITIK_INC_C11_akis_IPTAL_ya_da_HATA_ile_bitse_de_baska_islem_suruyor_K
     assert out["busy"] is False and s["neden"] is None and s["onb"] == d_satir("tr"), (
         f"INC-C-11 {akis}: akış bitti ama 'Başka bir işlem … sürüyor' KALDI: {s}"
     )
+
+
+# ── INC-C-15 (R243 erken inceleme C:G5-L — C-G5L-2 / P1) ─────────────────────────────────────────────────────────────────────
+def _launcher_katalog(dil: str) -> dict:
+    return json.loads((d.KOK / "launcher" / "i18n" / f"{dil}.json").read_text(encoding="utf-8"))
+
+
+def _rust_geri_alinamadi(dil: str) -> str:
+    """Çekirdeğin GERÇEK iletisi (`rust.kurulum.guncellemeGeriAlinamadi`, yer tutucular dolu) — arayüze `apply_runtime_update` hatası olarak gelir."""
+    m = _launcher_katalog(dil)["rust"]["kurulum"]["guncellemeGeriAlinamadi"]
+    return m.replace("{{geri}}", "erisim engellendi").replace("{{adim}}", "saglik kapisi")
+
+
+# kol → (apply_runtime_update yanıtı JS, panel açılmalı mı)
+_ONARIM_KOLLARI = {
+    "geri_alma_tamamlanamadi": ('{ status: "rolled_back", rollback_error: "yeniden adlandirilamadi" }', True),
+    "cekirdek_GERI_ALINAMADI": ("new Error(__RUST__)", True),
+    "baska_hata": ('new Error("diskte yer kalmadı")', False),
+}
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+@pytest.mark.parametrize("kol", sorted(_ONARIM_KOLLARI))
+def test_KRITIK_INC_C15_onarima_yonlendiren_hata_HAZIR_ekraninda_AYARLAR_panelini_acar(tmp_path, kol, dil):
+    """UX-062 "Kurulumu onar"ı kapalı "Ayarlar" paneline taşıdı; güncelleme geri alınamayınca (cihaz DOĞRULANMAMIŞ sürümde kalabilir)
+    çıkan hata "Onar"a basın diyordu ama ekranda öyle bir düğme yoktu. Artık hata ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söyler ve Hazır
+    ekranında çıkınca panel AÇIK çizilir (aria-expanded true); yolu söylemeyen hata paneli açmaz."""
+    yanit, acilmali = _ONARIM_KOLLARI[kol]
+    h = d.ham()
+    out = d.kos(
+        _GOZ
+        + f"""
+  $("bakim").hidden = true; $("btn-bakim").setAttribute("aria-expanded", "false");
+  CEVAP.check_runtime_update = {{ needed: true, cached: true }};
+  manifestiAta('{{"m":1}}'); await bekle();
+  CEVAP.apply_runtime_update = {yanit.replace("__RUST__", json.dumps(_rust_geri_alinamadi(dil)))};
+  await tryRuntimeUpdate(); await bekle();
+  OUT.ekran = EKRAN; OUT.hata = $("error").hidden ? null : $("error").textContent;
+  OUT.panel = [$("bakim").hidden, $("btn-bakim").getAttribute("aria-expanded")];
+  // aynı ileti Hazır DIŞINDA (ör. profil seçimi) paneli açmaz
+  $("bakim").hidden = true; EKRAN = "s-select"; fail(t().rtRollbackFail); OUT.secimde = $("bakim").hidden;
+""",
+        _akis_parcalari()
+        + [
+            d.fonksiyon(h, "function hataCumlesi(msg)"),
+            d.fonksiyon(h, "function fail(msg)"),
+            d.varsa_islev(h, "function bakimYoluVarsaAc(metin)"),
+        ],
+        tmp_path,
+        dil=dil,
+        ad="inc15",
+    )
+    x = _katalog(dil)
+    yol = f"‘{x['bakim']}’ › ‘{x['repair']}’"
+    assert out["ekran"] == "s-ready" and out["hata"], f"düzenek hata kolunu kuramadı: {out}"
+    if acilmali:
+        assert yol in out["hata"], f"INC-C-15: kurtarma hatası onarım yolunu söylemiyor: {out['hata']!r}"
+        assert out["panel"] == [False, "true"], f"INC-C-15: onarıma yönlendiren hata 'Ayarlar' panelini açmadı: {out}"
+    else:
+        assert out["panel"] == [True, "false"], f"onarım yolunu söylemeyen hata paneli açtı: {out}"
+    assert out["secimde"] is True, f"Hazır dışında panel açıldı: {out}"

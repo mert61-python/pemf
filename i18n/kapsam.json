@@ -11608,6 +11608,34 @@
      "turler": [
       "dizi"
      ]
+    },
+    {
+     "metin": "Yeni sürüm kurulmayı denedi ama cihazda başlayamadı; güvenlik için eski sürüme dönüldü. Otomatik deneme durduruldu — \"Onar\" ile yeniden deneyebilir ya da bir sonraki sürümü bekleyebilirsiniz.",
+     "gerekce": "INC-C-15 (R243 G5-L2) öncesi sözlük (TR) değeri — TR taban karşılığı; 'Kurulumu onar' UX-062'den beri kapalı 'Ayarlar' panelinde → katalog ui.rtBlocked artık ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söyler",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Yeni sürüm açılamadı ve geri alma tamamlanamadı. Lütfen \"Onar\" ile kurulumu yenileyin.",
+     "gerekce": "INC-C-15 (R243 G5-L2) öncesi sözlük (TR) değeri — TR taban karşılığı; 'Kurulumu onar' UX-062'den beri kapalı 'Ayarlar' panelinde → katalog ui.rtRollbackFail artık ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söyler",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "The new version failed to start on this device, so the previous one was restored. Automatic retries are paused — use \"Repair\" to try again, or wait for the next release.",
+     "gerekce": "INC-C-15 (R243 G5-L2) öncesi sözlüğün EN değeri — TR taban karşılığı; 'Kurulumu onar' UX-062'den beri kapalı 'Ayarlar' panelinde → katalog ui.rtBlocked artık ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söyler",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "The new version failed to start and the rollback could not finish. Please use \"Repair\" to reinstall.",
+     "gerekce": "INC-C-15 (R243 G5-L2) öncesi sözlüğün EN değeri — TR taban karşılığı; 'Kurulumu onar' UX-062'den beri kapalı 'Ayarlar' panelinde → katalog ui.rtRollbackFail artık ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söyler",
+     "turler": [
+      "nesne"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -12351,6 +12379,69 @@
     {
      "metin": "[launcher] hotspot_kapatilamadi: {{e}}",
      "gerekce": "2026-11-04: hotspot.log tanı satırı (olay kimliği + işletim sistemi hatası) — ekranda görünmez, makine verisi",
+     "turler": [
+      "rust-sablon"
+     ]
+    },
+    {
+     "metin": "{{profil}} için önbellekteki {{deger2}} okunamadı ({{e}}) — 'Kurulumu onar' sonrası tekrar deneyin",
+     "gerekce": "INC-C-15 (R243 G5-L2) öncesi çekirdek iletisi — TR taban karşılığı; 'Onar' / 'Kurulumu onar' UX-062'den beri kapalı 'Ayarlar' panelinde → katalog rust.kurulum.* artık ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söyler",
+     "turler": [
+      "rust-sablon"
+     ]
+    },
+    {
+     "metin": "{{profil}} için önbellekteki {{deger2}} bozuk ({{e}}) — 'Kurulumu onar' sonrası tekrar deneyin",
+     "gerekce": "INC-C-15 (R243 G5-L2) öncesi çekirdek iletisi — TR taban karşılığı; 'Onar' / 'Kurulumu onar' UX-062'den beri kapalı 'Ayarlar' panelinde → katalog rust.kurulum.* artık ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söyler",
+     "turler": [
+      "rust-sablon"
+     ]
+    },
+    {
+     "metin": "{{profil}} paketinde güvensiz girdi ({{sebep}}) — hiçbir dosya silinmedi. Bu profil buradan kaldırılamıyor: paket bozuk görünüyorsa 'Kurulumu onar' deneyin; sorun sürerse uygulamayı kaldırıp yalnız istediğiniz profillerle yeniden kurun.",
+     "gerekce": "INC-C-15 (R243 G5-L2) öncesi çekirdek iletisi — TR taban karşılığı; 'Onar' / 'Kurulumu onar' UX-062'den beri kapalı 'Ayarlar' panelinde → katalog rust.kurulum.* artık ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söyler",
+     "turler": [
+      "rust-sablon"
+     ]
+    },
+    {
+     "metin": "{{yol}} silinemedi ({{e}}) — uygulama ya da antivirüs dosyayı kilitlemiş olabilir; açık uygulamaları kapatıp 'Kurulumu onar' ile tekrar deneyin. Profil kaydı değişmedi.",
+     "gerekce": "INC-C-15 (R243 G5-L2) öncesi çekirdek iletisi — TR taban karşılığı; 'Onar' / 'Kurulumu onar' UX-062'den beri kapalı 'Ayarlar' panelinde → katalog rust.kurulum.* artık ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söyler",
+     "turler": [
+      "rust-sablon"
+     ]
+    },
+    {
+     "metin": "Kalan profil '{{q}}' için önbellekte {{deger2}} yok — ortak dosyalar güvenle hesaplanamaz. 'Kurulumu onar' sonrası tekrar deneyin.",
+     "gerekce": "INC-C-15 (R243 G5-L2) öncesi çekirdek iletisi — TR taban karşılığı; 'Onar' / 'Kurulumu onar' UX-062'den beri kapalı 'Ayarlar' panelinde → katalog rust.kurulum.* artık ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söyler",
+     "turler": [
+      "rust-sablon"
+     ]
+    },
+    {
+     "metin": "{{p}} için önbellekte {{deger2}} yok — 'Kurulumu onar' sonrası tekrar deneyin",
+     "gerekce": "INC-C-15 (R243 G5-L2) öncesi çekirdek iletisi — TR taban karşılığı; 'Onar' / 'Kurulumu onar' UX-062'den beri kapalı 'Ayarlar' panelinde → katalog rust.kurulum.* artık ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söyler",
+     "turler": [
+      "rust-sablon"
+     ]
+    },
+    {
+     "metin": "app guncellemesi GERI ALINAMADI ({{g}}) — cihaz DOGRULANMAMIS/yarim app agaciyla kalmis olabilir; 'Onar' calistirin. (geri almayi tetikleyen adim: {{e}})",
+     "gerekce": "INC-C-15 (R243 G5-L2) öncesi çekirdek iletisi — TR taban karşılığı; 'Onar' / 'Kurulumu onar' UX-062'den beri kapalı 'Ayarlar' panelinde → katalog rust.kurulum.* artık ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söyler",
+     "turler": [
+      "rust-sablon"
+     ]
+    },
+    {
+     "metin": "yeni uygulama katmanı eksik ve GERİ ALINAMADI (yedek yok) — cihaz doğrulanmamış sürümde; 'Onar' ile yeniden kurun",
+     "gerekce": "INC-C-15 (R243 G5-L2) öncesi çekirdek iletisi — TR taban karşılığı; 'Onar' / 'Kurulumu onar' UX-062'den beri kapalı 'Ayarlar' panelinde → katalog rust.kurulum.* artık ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söyler",
+     "turler": [
+      "rust"
+     ]
+    },
+    {
+     "metin": "guncelleme GERI ALINAMADI ({{g}}) — cihaz DOGRULANMAMIS yeni surumde olabilir; 'Onar' calistirin. (geri almayi tetikleyen adim: {{e}})",
+     "gerekce": "INC-C-15 (R243 G5-L2) öncesi çekirdek iletisi — TR taban karşılığı; 'Onar' / 'Kurulumu onar' UX-062'den beri kapalı 'Ayarlar' panelinde → katalog rust.kurulum.* artık ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söyler",
      "turler": [
       "rust-sablon"
      ]

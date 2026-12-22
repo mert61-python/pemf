@@ -21,6 +21,8 @@ HTML = KOK / "launcher" / "app" / "ui" / "index.html"
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 
 #: ESKİ literaller (yer tutucular `{{ad}}`; biçim dizgisindeki `{e}` / `{}` / `{0}` → adlı yer tutucu).
+#: Bilinçli TR değişikliği (INC-C-15, R243 G5-L2): `rust.kurulum.*` onarım iletilerinde 'Onar' / 'Kurulumu onar' → ‘Ayarlar’ › ‘Kurulumu onar’
+#: (UX-062 düğmeyi kapalı "Ayarlar" paneline taşıdı; yol `test_UX062_…` INC_C15 kapısında katalogdaki gerçek adlarla denetlenir) — 9 satır.
 ESKI_TR = {
     "rust.acma.butce": "açılım boyut bütçesi aşıldı",
     "rust.acma.butceSymlink": "açılım boyut bütçesi aşıldı (symlink)",
@@ -81,7 +83,7 @@ ESKI_TR = {
     "rust.giris.oturumGecersiz": "Kayıtlı oturum geçersiz — lütfen tekrar giriş yapın",
     "rust.giris.sunucuHatasi": "Giriş sunucusu hata verdi (HTTP {{kod}})",
     "rust.giris.yanitOkunamadi": "Giriş yanıtı okunamadı",
-    "rust.kurulum.appGeriAlinamadi": "app guncellemesi GERI ALINAMADI ({{geri}}) — cihaz DOGRULANMAMIS/yarim app agaciyla kalmis olabilir; 'Onar' calistirin. (geri almayi tetikleyen adim: {{adim}})",
+    "rust.kurulum.appGeriAlinamadi": "app guncellemesi GERI ALINAMADI ({{geri}}) — cihaz DOGRULANMAMIS/yarim app agaciyla kalmis olabilir; ‘Ayarlar’ › ‘Kurulumu onar’ calistirin. (geri almayi tetikleyen adim: {{adim}})",
     "rust.kurulum.appYedegiYok": "app yedeği bulunamadı — geri alma YAPILAMADI (cihaz doğrulanmamış sürümde)",
     # D6.67: ekranda süreç adı "başlatıcı" (METIN-KILAVUZU §1)
     "rust.kurulum.baskaPencere": "Başka bir PEMF Vet başlatıcı penceresi kurulum/güncelleme yapıyor. Onun bitmesini bekleyin ya da diğer pencereyi kapatın. ({{hata}})",
@@ -90,22 +92,22 @@ ESKI_TR = {
     "rust.kurulum.eskiKurulumAlgilandi": "eski kurulum algılandı ({{adet}} profil)",
     "rust.kurulum.eskiPaketlerTemizlendi": "eski paketler temizlendi ({{boyut}})",
     "rust.kurulum.eskiSurumTemizleniyor": "eski sürüm temizleniyor",
-    "rust.kurulum.guncellemeGeriAlinamadi": "guncelleme GERI ALINAMADI ({{geri}}) — cihaz DOGRULANMAMIS yeni surumde olabilir; 'Onar' calistirin. (geri almayi tetikleyen adim: {{adim}})",
-    "rust.kurulum.kalanOnbellekYok": "Kalan profil '{{profil}}' için önbellekte {{dosya}} yok — ortak dosyalar güvenle hesaplanamaz. 'Kurulumu onar' sonrası tekrar deneyin.",
+    "rust.kurulum.guncellemeGeriAlinamadi": "guncelleme GERI ALINAMADI ({{geri}}) — cihaz DOGRULANMAMIS yeni surumde olabilir; ‘Ayarlar’ › ‘Kurulumu onar’ calistirin. (geri almayi tetikleyen adim: {{adim}})",
+    "rust.kurulum.kalanOnbellekYok": "Kalan profil '{{profil}}' için önbellekte {{dosya}} yok — ortak dosyalar güvenle hesaplanamaz. ‘Ayarlar’ › ‘Kurulumu onar’ sonrası tekrar deneyin.",
     "rust.kurulum.katmanEksikDonuldu": "yeni uygulama katmanı eksik — eski sürüme dönüldü",
-    "rust.kurulum.katmanEksikGeriAlinamadi": "yeni uygulama katmanı eksik ve GERİ ALINAMADI (yedek yok) — cihaz doğrulanmamış sürümde; 'Onar' ile yeniden kurun",
+    "rust.kurulum.katmanEksikGeriAlinamadi": "yeni uygulama katmanı eksik ve GERİ ALINAMADI (yedek yok) — cihaz doğrulanmamış sürümde; ‘Ayarlar’ › ‘Kurulumu onar’ ile yeniden kurun",
     # DK (istem 61) madde 3 · TR DEĞİŞTİ (bilinçli, ORTAK §1 b): zip saklama kuralı önbelleği boşaltabildiği için "yeniden İNMEZ" sözü yanıltıcıydı.
     "rust.kurulum.kayitOkunamadi": "Kurulu profil kaydı okunamadı ama diskte model verisi VAR — hangi profillerin onarılacağı bilinmiyor. Profilleri yeniden seçip kurun (önbellekte duran paketler yeniden inmez; önbellek temizlendiyse indirilir — internet gerekir).",
     # DK (istem 61) madde 3: YENİ `thiserror` iletisi (FlowError::IndirmeGerekli) — taşıma literali değil, eylem söyleyen yeni metin.
     "rust.kurulum.indirmeGerekliInternetYok": "{{paket}} paketinin indirilmesi gerekiyor ama indirilemedi ({{hata}}). İnternete bağlanıp yeniden deneyin.",
-    "rust.kurulum.onbellekBozuk": "{{profil}} için önbellekteki {{dosya}} bozuk ({{hata}}) — 'Kurulumu onar' sonrası tekrar deneyin",
-    "rust.kurulum.onbellekOkunamadi": "{{profil}} için önbellekteki {{dosya}} okunamadı ({{hata}}) — 'Kurulumu onar' sonrası tekrar deneyin",
-    "rust.kurulum.onbellekYok": "{{profil}} için önbellekte {{dosya}} yok — 'Kurulumu onar' sonrası tekrar deneyin",
-    "rust.kurulum.paketGuvensiz": "{{profil}} paketinde güvensiz girdi ({{sebep}}) — hiçbir dosya silinmedi. Bu profil buradan kaldırılamıyor: paket bozuk görünüyorsa 'Kurulumu onar' deneyin; sorun sürerse uygulamayı kaldırıp yalnız istediğiniz profillerle yeniden kurun.",
+    "rust.kurulum.onbellekBozuk": "{{profil}} için önbellekteki {{dosya}} bozuk ({{hata}}) — ‘Ayarlar’ › ‘Kurulumu onar’ sonrası tekrar deneyin",
+    "rust.kurulum.onbellekOkunamadi": "{{profil}} için önbellekteki {{dosya}} okunamadı ({{hata}}) — ‘Ayarlar’ › ‘Kurulumu onar’ sonrası tekrar deneyin",
+    "rust.kurulum.onbellekYok": "{{profil}} için önbellekte {{dosya}} yok — ‘Ayarlar’ › ‘Kurulumu onar’ sonrası tekrar deneyin",
+    "rust.kurulum.paketGuvensiz": "{{profil}} paketinde güvensiz girdi ({{sebep}}) — hiçbir dosya silinmedi. Bu profil buradan kaldırılamıyor: paket bozuk görünüyorsa ‘Ayarlar’ › ‘Kurulumu onar’ deneyin; sorun sürerse uygulamayı kaldırıp yalnız istediğiniz profillerle yeniden kurun.",
     "rust.kurulum.profilKurulDegil": "'{{profil}}' kurulu görünmüyor — profil listesini yenileyip tekrar deneyin.",
     "rust.kurulum.profilManifestteYok": "'{{ad}}' profili manifestte yok — ortak dosyalar hesaplanamaz. Manifesti yenileyip tekrar deneyin.",
     "rust.kurulum.profilSecilmedi": "Kaldırılacak profil seçilmedi.",
-    "rust.kurulum.silinemedi": "{{yol}} silinemedi ({{hata}}) — uygulama ya da antivirüs dosyayı kilitlemiş olabilir; açık uygulamaları kapatıp 'Kurulumu onar' ile tekrar deneyin. Profil kaydı değişmedi.",
+    "rust.kurulum.silinemedi": "{{yol}} silinemedi ({{hata}}) — uygulama ya da antivirüs dosyayı kilitlemiş olabilir; açık uygulamaları kapatıp ‘Ayarlar’ › ‘Kurulumu onar’ ile tekrar deneyin. Profil kaydı değişmedi.",
     "rust.kurulum.silmeKokDisi": "GÜVENLİK: {{yol}} kurulum kökünün dışına çözümlendi — silme durduruldu.",
     "rust.kurulum.yeniKurulumEksik": "yeni kurulum eksik (exe/web bulunamadı) — takas yapılmadı",
     "rust.kurulum.yetersizDisk": "Yetersiz disk alanı: {{gerek}} gerekiyor, bu diskte {{bos}} boş. Yer açıp tekrar deneyin.",
