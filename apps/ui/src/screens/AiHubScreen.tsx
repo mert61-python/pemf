@@ -60,6 +60,7 @@ import { PatientGate } from "@/components/domain/PatientGate";
 import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
 import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, type AnalizKaydi } from "@/utils/sonAnaliz";
 import { effectiveScope } from "@/utils/patientScope";
+import { FGS_OTONOM_DUGMELERI_GORUNUR } from "@/config/fgsOtonom";
 import i18n from "i18next";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -1864,7 +1865,8 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.subtitle}>{subtitle}</Text>
         </View>
-        {endpoint === "/vision/landmark" && (
+        {/* UX-029: iki düğme bu sürümde işlevsiz → gizli (bayrak config/fgsOtonom.ts; kod park edildi). */}
+        {endpoint === "/vision/landmark" && FGS_OTONOM_DUGMELERI_GORUNUR && (
           <View style={{ alignItems: "flex-end", gap: 6 }}>
             {/* a11y: DONANIM SÜREN bir anahtarda rol/durum yoktu. */}
             <TouchableOpacity

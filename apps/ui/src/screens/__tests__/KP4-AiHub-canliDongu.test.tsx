@@ -26,6 +26,8 @@ jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockKip, hasAiHub: true }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }), useOperatorOptional: () => null }));
+// UX-029: FGS otonom anahtarı + rozet üründe GİZLİ (config/fgsOtonom.ts); bu dosya PARK edilmiş davranışı sınar → bayrak açık.
+jest.mock("@/config/fgsOtonom", () => ({ FGS_OTONOM_DUGMELERI_GORUNUR: true }));
 jest.mock("@/context/EntitlementContext", () => ({
   useEntitlement: () => ({ research: mockArastirma, realtime: mockGercekZamanli, tier: "pro" }),
 }));

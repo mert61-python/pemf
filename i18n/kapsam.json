@@ -14942,6 +14942,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "DI3 (istem 98): yeni dosya — bütün kullanıcı metni katalogdan (ayarlar.ikizKamerasi.*)"
+  },
+  "apps/ui/src/config/fgsOtonom.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-08-jeton",
+   "sira": 8,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "UX-029 (istem 136B G5-AI): yalnız özellik bayrağı — kullanıcıya görünen metin YOK"
   }
  }
 }
