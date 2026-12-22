@@ -45,7 +45,8 @@ def test_KRITIK_UX073_not_GIRIS_ekraninda_dugmenin_ALTINDA_ve_HTML_varsayilani_A
 @_node_gerek
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_UX073_GERCEK_applyLang_satiri_notu_dile_gore_yazar(tmp_path, dil):
-    satir = d.satir(d.ham(), '$("t-login-net").textContent = x.loginNetNotu;')
+    # Önekle bulunur: yanlış anahtar yazan satır çıkarımda değil DAVRANIŞTA kırmızı verir (mutant ölçülebilir).
+    satir = d.satir(d.ham(), '$("t-login-net").textContent = ')
     out = d.kos(
         "  const x = t();\n  " + satir.strip() + '\n  OUT.not = $("t-login-net").textContent;',
         [],

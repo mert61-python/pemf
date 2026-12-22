@@ -48,7 +48,8 @@ def test_UX060_HTML_varsayilan_baslik_katalogla_AYNI():
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_UX060_GERCEK_applyLang_basligi_yazar(tmp_path, dil):
     """Dil değişiminde başlığı yazan GERÇEK satır (`applyLang`) katalogdaki yeni değeri gösterir."""
-    satir = d.satir(d.ham(), '$("t-sel-title").textContent = x.selTitle;')
+    # Önekle bulunur: yanlış anahtar yazan satır çıkarımda değil DAVRANIŞTA kırmızı verir (mutant ölçülebilir).
+    satir = d.satir(d.ham(), '$("t-sel-title").textContent = ')
     out = d.kos(
         "  const x = t();\n  " + satir.strip() + '\n  OUT.baslik = $("t-sel-title").textContent;',
         [],
