@@ -150,7 +150,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 42
+   "dosyaSayisi": 43
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -735,6 +735,17 @@
    ],
    "birlesikIstisna": [],
    "not": "I18N-0 pilotu"
+  },
+  "apps/ui/src/components/ui/altTostBandi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "apps/ui/src/components/ui/UpdateBanner.tsx": {
    "yuzey": "arayuz",
