@@ -25,10 +25,12 @@ interface KodYaniti {
   usbSuruculeri?: string[];
 }
 
-export function RecoveryCodeModal({ kip, onKapat, onDogrulandi }: {
+export function RecoveryCodeModal({ kip, onKapat, onDogrulandi, dosyaYolu }: {
   kip: KurtarmaKipi | null;
   onKapat: () => void;
   onDogrulandi: () => void;
+  /** UX-066: kodun bu bilgisayardaki dosyası — bantta değil, yalnız "Göster" penceresinde. */
+  dosyaYolu?: string;
 }) {
   const { t } = useTranslation();
   const [kod, setKod] = useState<KodYaniti | null>(null);
@@ -91,6 +93,7 @@ export function RecoveryCodeModal({ kip, onKapat, onDogrulandi }: {
               <>
                 <Text style={styles.kod} selectable accessibilityLabel={t("bant.kurtarma.pencereBaslik")}>{kod.kod}</Text>
                 <Text style={styles.not}>{talimat}</Text>
+                {dosyaYolu ? <Text style={styles.not} selectable>{t("bant.kurtarma.dosyaYolu", { yol: dosyaYolu })}</Text> : null}
                 <View style={styles.satirBtn}>
                   <TouchableOpacity style={styles.ikincil} accessibilityRole="button" accessibilityLabel={t("bant.kurtarma.yazdir")}
                     onPress={() => kurtarmaKodunuYazdir(String(kod.kod), t("bant.kurtarma.pencereBaslik"), talimat)}>

@@ -26,6 +26,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { UpdateBanner } from "@/components/ui/UpdateBanner";
 import { MobileUpdateBanner } from "@/components/domain/MobileUpdateBanner";
 import { RecoveryCodeBanner } from "@/components/domain/RecoveryCodeBanner";
+import { backendBuMakinede } from "@/services/backendKonumu";
 import { SurumFarkiBanner } from "@/components/domain/SurumFarkiBanner";
 import { KayitDbBandi } from "@/components/domain/KayitDbBandi";
 import { AlanSensoruBandi } from "@/components/domain/AlanSensoruBandi";
@@ -333,6 +334,9 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   const op = useOperatorOptional();
   const operatorBaslikta = !!op && (op.active != null || op.multiUser || op.kimlikDbOkunamiyor);
   const dar = responsive.isCompact;
+  // UX-066 / UX-096 (Y562 karar 7): cihazın kendi ekranında kurtarma bandı içeriğin ÜSTÜNDE (yalnız Ana Ekran + Ayarlar); telefon / LAN
+  // ekranında İÇERİKTE tek satır — kaydırmayla gider, ev sahibinde yok, klavye açıkken gizli (UX-097). Tek örnek: yer buna göre seçilir.
+  const kurtarmaYerel = backendBuMakinede();
 
   // Başlığın sağ bloğu (jeton · profil · ayar · bağlantı · zil): geniş ekranda başlıkla aynı satırda, darda alttaki satırda (SHP-13 a).
   const sagBlok = (
@@ -603,7 +607,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
         {/* ⚠️ FELAKET KURTARMA (2026-08-09 denetimi): hasta kayıtları bu makineye bağlı bir
             anahtarla şifreli. Kurtarma kodu makine dışına kopyalanmazsa disk arızasında
             off-site yedekler bile SONSUZA DEK açılamaz. Operatör onaylayana kadar kalıcı. */}
-        <RecoveryCodeBanner />
+        {kurtarmaYerel && <RecoveryCodeBanner rota={activeRoute} />}
         {/* Y118: veri klasörü AĞ PAYLAŞIMINDA (SQLite orada güvenilir değil) — giderilene kadar, donanım çalışırken gizli. */}
         <VeriKokuAgBandi />
         {/* Sürüm farkı BİLGİSİ (bloklamaz, kapatılabilir, seansta gizli) — sahip kararı 2026-08-22 */}
@@ -629,6 +633,9 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
             gorunurAlanDegisti();
           }}
         >
+          {!kurtarmaYerel && (
+            <RecoveryCodeBanner rota={activeRoute} evSahibi={userMode === "pet_owner"} klavyeAcik={klavye.acik} />
+          )}
           <ShellLayoutProvider value={icerikGenislik}>
             <KendiDurdurmaSaglayici>{children}</KendiDurdurmaSaglayici>
           </ShellLayoutProvider>

@@ -1352,7 +1352,22 @@
    "metin": 4,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Kurtarma kodunuzu makine dışına kaydedin",
+     "sonra": [
+      "bant.kurtarma.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-066 (Y562 karar 7, LISTE-243-TAMAM): kurtarma bandı dili sade, dosya yolu yalnız 'Göster' penceresinde; bilinçli içerik değişikliği, gerileme değil (güvenlik uyarısı KALIR)"
+    },
+    {
+     "once": "Hasta kayıtları bu bilgisayara bağlı bir anahtarla şifreli. Bilgisayar bozulursa yedekleri açmanın tek yolu kurtarma kodudur — ve kod şu an yalnızca bu bilgisayarda:",
+     "sonra": [
+      "bant.kurtarma.aciklamaSade"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-066 (Y562 karar 7, LISTE-243-TAMAM): kurtarma bandı dili sade, dosya yolu yalnız 'Göster' penceresinde; bilinçli içerik değişikliği, gerileme değil (güvenlik uyarısı KALIR)"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/components/domain/RecoveryCodeModal.tsx": {

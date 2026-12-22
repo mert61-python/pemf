@@ -22,9 +22,15 @@
  * GY-B1 / GY-B2 (Y337 · istem 61 5b): "Kodu göster" YALNIZ cihazın kendi ekranında (backend bu makinede — sunucu da kodu yalnız
  * loopback'e verir); telefon / LAN ekranı yalnız "cihazın kendi ekranını kullanın" der. "Kaydettim" artık yalnız beyan değil:
  * doğrulama penceresi kodun rastgele bir grubunu yeniden yazdırır — yanlışsa bant KALIR (`RecoveryCodeModal`).
+ *
+ * UX-066 (+096) · UX-097 (Y562 karar 7, istem 136 G5-K): GÜVENLİK UYARISI KALIR, yeri ve dili değişti. Cihazın kendi ekranında bant
+ * yalnız Ana Ekran + Ayarlar'da (Kontrol / Teşhis düğmelerini örtmez), dil sade, dosya yolu yalnız "Göster" penceresinde; "Sonra
+ * hatırlat" yalnız BU açılış için gizler (kalıcı kapatma YOK — yeniden açılışta geri gelir). Telefon / LAN ekranında tek satır
+ * ("Bilgisayarda bekleyen güvenlik işi var ›", dokununca açıklama + "Kaydettim"); kabuk onu içerikte çizer → kaydırmayla gider;
+ * ev sahibinde hiç, klavye açıkken gizli (UX-097: kutu + alanlar görünür kalır).
  */
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { ShieldAlert } from "lucide-react-native";
 
 import { RecoveryCodeModal, type KurtarmaKipi } from "@/components/domain/RecoveryCodeModal";
@@ -32,6 +38,7 @@ import { useDonanimCalisiyor } from "@/hooks/useDonanimCalisiyor";
 import { apiGet } from "@/services/apiClient";
 import { backendBuMakinede } from "@/services/backendKonumu";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
+import type { RouteKey } from "@/types/domain";
 import { useTranslation } from "react-i18next";
 
 interface KurtarmaDurumu {
@@ -39,11 +46,23 @@ interface KurtarmaDurumu {
   codeFilePath?: string;
 }
 
-export function RecoveryCodeBanner() {
+/** UX-066: cihazın kendi ekranında bandın göründüğü rotalar. */
+const BANT_ROTALARI: ReadonlySet<RouteKey> = new Set<RouteKey>(["dashboard", "settings"]);
+
+export function RecoveryCodeBanner({ rota, evSahibi = false, klavyeAcik = false }: {
+  /** Kabuğun etkin rotası — cihazın kendi ekranında bant yalnız Ana Ekran + Ayarlar'da (verilmezse rota kısıtı yok). */
+  rota?: RouteKey;
+  /** UX-096: telefon / LAN ekranında ev sahibine hiç gösterilmez. */
+  evSahibi?: boolean;
+  /** UX-097: telefon / LAN ekranında klavye açıkken gizli. */
+  klavyeAcik?: boolean;
+}) {
   const { t } = useTranslation();
   const donanimCalisiyor = useDonanimCalisiyor();
   const [durum, setDurum] = useState<KurtarmaDurumu | null>(null);
   const [kip, setKip] = useState<KurtarmaKipi | null>(null);
+  const [ertelendi, setErtelendi] = useState(false);
+  const [satirAcik, setSatirAcik] = useState(false);
 
   useEffect(() => {
     let iptal = false;
@@ -58,38 +77,64 @@ export function RecoveryCodeBanner() {
   const kapat = useCallback(() => setKip(null), []);
   const dogrulandi = useCallback(() => { setKip(null); setDurum({ warn: false }); }, []);
 
-  if (!durum?.warn || donanimCalisiyor) return null;
+  if (!durum?.warn || donanimCalisiyor || ertelendi) return null;
   const ekranda = backendBuMakinede();
+  const pencere = (
+    <RecoveryCodeModal kip={kip} onKapat={kapat} onDogrulandi={dogrulandi} dosyaYolu={durum.codeFilePath || "KURTARMA-KODU.txt"} />
+  );
+  const kaydettim = (
+    <TouchableOpacity style={styles.btn} onPress={() => setKip("dogrula")}
+      accessibilityRole="button"
+      accessibilityLabel={t("bant.kurtarma.onayEtiketi")}>
+      <Text style={styles.btnText}>{t("bant.kurtarma.kaydettim")}</Text>
+    </TouchableOpacity>
+  );
 
+  if (!ekranda) {
+    if (evSahibi || klavyeAcik) return null;
+    return (
+      <View style={styles.satirKap} testID="kurtarma-telefon-satiri">
+        <Pressable style={styles.satir} onPress={() => setSatirAcik((a) => !a)} accessibilityRole="button"
+          accessibilityState={{ expanded: satirAcik }}>
+          <ShieldAlert color={colors.warning} size={rs(14)} />
+          <Text style={styles.satirMetin} numberOfLines={1}>{t("bant.kurtarma.telefonSatiri")}</Text>
+        </Pressable>
+        {satirAcik ? (
+          <View style={styles.satirGovde}>
+            <Text style={styles.alt}>{`${t("bant.kurtarma.aciklamaSade")}\n${t("bant.kurtarma.ekranUyarisi")}`}</Text>
+            {kaydettim}
+          </View>
+        ) : null}
+        {pencere}
+      </View>
+    );
+  }
+
+  if (rota && !BANT_ROTALARI.has(rota)) return null;
   return (
     <View style={styles.bant} accessibilityRole="alert">
       <ShieldAlert color={colors.warning} size={rs(16)} />
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, minWidth: rs(180) }}>
         <Text style={styles.baslik}>{t("bant.kurtarma.baslik")}</Text>
-        <Text style={styles.alt}>
-          {t("bant.kurtarma.aciklama")}
-          {"\n"}{durum.codeFilePath || "KURTARMA-KODU.txt"}
-          {ekranda ? null : `\n${t("bant.kurtarma.ekranUyarisi")}`}
-        </Text>
+        <Text style={styles.alt}>{t("bant.kurtarma.aciklamaSade")}</Text>
       </View>
-      {ekranda ? (
+      <View style={styles.dugmeler}>
         <TouchableOpacity style={styles.btnIkincil} onPress={() => setKip("goster")} accessibilityRole="button"
           accessibilityLabel={t("bant.kurtarma.koduGosterEtiketi")}>
           <Text style={styles.btnIkincilText}>{t("bant.kurtarma.koduGoster")}</Text>
         </TouchableOpacity>
-      ) : null}
-      <TouchableOpacity style={styles.btn} onPress={() => setKip("dogrula")}
-        accessibilityRole="button"
-        accessibilityLabel={t("bant.kurtarma.onayEtiketi")}>
-        <Text style={styles.btnText}>{t("bant.kurtarma.kaydettim")}</Text>
-      </TouchableOpacity>
-      <RecoveryCodeModal kip={kip} onKapat={kapat} onDogrulandi={dogrulandi} />
+        {kaydettim}
+        <TouchableOpacity style={styles.btnIkincil} onPress={() => setErtelendi(true)} accessibilityRole="button">
+          <Text style={styles.btnIkincilText}>{t("bant.kurtarma.sonraHatirlat")}</Text>
+        </TouchableOpacity>
+      </View>
+      {pencere}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bant: { flexDirection: "row", alignItems: "center", gap: spacing.sm,
+  bant: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm,
           backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.warning,
           borderRadius: radius.md, padding: spacing.sm, margin: spacing.sm },
   baslik: { color: colors.text, fontSize: rf(13), fontWeight: "800" },
@@ -101,4 +146,10 @@ const styles = StyleSheet.create({
   btnIkincil: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md,
                 paddingVertical: rs(9), paddingHorizontal: spacing.md, minHeight: touch.min, justifyContent: "center" },
   btnIkincilText: { color: colors.textMuted, fontWeight: "700", fontSize: rf(12) },
+  dugmeler: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  // UX-096: telefon satırı — içerikte, tek satır, 44 px dokunma hedefi.
+  satirKap: { borderWidth: 1, borderColor: colors.warning, borderRadius: radius.md, backgroundColor: colors.panel },
+  satir: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: touch.min, paddingHorizontal: spacing.md },
+  satirMetin: { flex: 1, color: colors.text, fontSize: rf(12), fontWeight: "700" },
+  satirGovde: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingBottom: spacing.md },
 });
