@@ -391,23 +391,50 @@ def _tunnel_alive() -> bool:
         return _tunnel_process is not None and _tunnel_process.poll() is None
 
 
-def _tunnel_url_alive(timeout: float = 6.0) -> bool:
+def _yoklama_nedeni(e: BaseException) -> str:
+    """SHP-16: dış URL yoklamasının düşme NEDENİ (günlük — Türkçe kalır): DNS / zaman aşımı / reddedildi / HTTP kodu / tür adı."""
+    neden = e.reason if isinstance(e, urllib.error.URLError) and not isinstance(e, urllib.error.HTTPError) else e
+    if isinstance(neden, socket.gaierror):
+        return "DNS çözülemedi"
+    if isinstance(neden, (TimeoutError, socket.timeout)):
+        return "zaman aşımı"
+    if isinstance(neden, ConnectionRefusedError):
+        return "bağlantı reddedildi"
+    if isinstance(neden, str):
+        return neden[:80]
+    return type(neden).__name__
+
+
+def _tunnel_url_yokla(timeout: float = 6.0) -> tuple[bool, str]:
     """Quick tünel URL'si DIŞARIDAN gerçekten forward ediyor mu? cloudflared süreci canlı olsa da
     edge ölebilir (idle-reap/rate-limit) → process.poll() yetmez. Cihaz→Cloudflare→cihaz round-trip
-    ile /api/health erişilebilir mi diye bakar. URL henüz yoksa True döner (process kontrolüne bırak)."""
+    ile /api/health erişilebilir mi diye bakar. URL henüz yoksa canlı sayılır (process kontrolüne bırak).
+    @return (canlı mı, düşme nedeni — canlıysa "")."""
     with _tunnel_lock:
         url = _tunnel_url
     if not url:
-        return True
+        return True, ""
     try:
         with urllib.request.urlopen(url + "/api/health", timeout=timeout) as r:
-            code = getattr(r, "status", None) or r.getcode()
-            return 200 <= int(code) < 500
+            code = int(getattr(r, "status", None) or r.getcode())
+            return (True, "") if 200 <= code < 500 else (False, f"HTTP {code}")
     except urllib.error.HTTPError as e:
         # Y241 (KP1 T-1): urlopen 4xx'te HTTPError fırlatır; edge 4xx (Access 403 / 404 / 429) forward ediyor = CANLI, 5xx ölü.
-        return 200 <= int(e.code) < 500
-    except Exception:
-        return False
+        return (True, "") if 200 <= int(e.code) < 500 else (False, f"HTTP {int(e.code)}")
+    except Exception as e:
+        return False, _yoklama_nedeni(e)
+
+
+def _tunnel_url_alive(timeout: float = 6.0) -> bool:
+    """`_tunnel_url_yokla`'nın yalnız sonucu (geriye uyum)."""
+    return _tunnel_url_yokla(timeout)[0]
+
+
+#: SHP-16 (canlı günlük 15-12: 14 dk'da 20 yeni adres, hepsi ~35 sn sonra "ölü"): yeni quick tünel adresi DNS'i yayılmadan yoklanıp
+#: ölü sayılıyor, her BAŞARILI başlatma geri çekilmeyi sıfırladığı için ~40 sn'de bir yeni adres açılıyordu. İlk yoklama başlatmadan
+#: en erken `_ILK_HOSGORU_S` sonra; art arda ölü adreste yeniden başlatma aralığı 40 sn'den 5 dk'ya büyür (sağlıklı yoklama sıfırlar).
+_ILK_HOSGORU_S = 60
+_OLU_ADRES_TABAN_S = 40
 
 
 def start_tunnel_watchdog(port: int = 8000, check_interval: int = 20) -> None:
@@ -425,6 +452,7 @@ def start_tunnel_watchdog(port: int = 8000, check_interval: int = 20) -> None:
         backoff = check_interval
         max_backoff = 300
         dead_url_strikes = 0
+        olu_adres_ardisik = 0  # SHP-16: art arda ölü adres yüzünden yeniden başlatma (sağlıklı yoklama sıfırlar)
         while not _watchdog_stop.is_set():
             try:
                 if not _internet_up():
@@ -433,27 +461,39 @@ def start_tunnel_watchdog(port: int = 8000, check_interval: int = 20) -> None:
                 if _tunnel_alive():
                     # Süreç canlı; ama quick tünel edge'i ölmüş olabilir (forward yok). DIŞ URL'yi probe et;
                     # 2 ardışık ölüde yeniden başlat (audit P0: ölü-URL Supabase'e yayınlanmaya devam ediyordu).
-                    if _tunnel_url_alive():
+                    canli, neden = _tunnel_url_yokla()
+                    if canli:
                         dead_url_strikes = 0
+                        olu_adres_ardisik = 0
                         backoff = check_interval  # sağlıklı → normal aralıkta tekrar bak
                         _watchdog_stop.wait(check_interval)
                         continue
                     dead_url_strikes += 1
                     if dead_url_strikes < 2:
                         logger.info(
-                            "Tünel watchdog: dış URL probe başarısız (%d/2) → bir tur daha bekleniyor.",
+                            "Tünel watchdog: dış URL probe başarısız (%d/2, neden: %s) → bir tur daha bekleniyor.",
                             dead_url_strikes,
+                            neden,
                         )
                         _watchdog_stop.wait(check_interval)
                         continue
-                    logger.warning("Tünel watchdog: süreç canlı ama DIŞ URL ölü → tünel yeniden başlatılıyor.")
+                    olu_adres_ardisik += 1
+                    logger.warning(
+                        "Tünel watchdog: süreç canlı ama DIŞ URL ölü (neden: %s; art arda %d) → tünel yeniden başlatılıyor.",
+                        neden,
+                        olu_adres_ardisik,
+                    )
                     dead_url_strikes = 0
                     # düş → aşağıda stop_tunnel + start_tunnel (yeni URL alınır + yayınlanır)
                 stop_tunnel()  # yarı-ölü süreç varsa temizle (None ise zararsız)
                 logger.info("Tünel watchdog: internet VAR, tünel yok/ölü → (yeniden) başlatılıyor.")
                 if start_tunnel(port=port):
                     backoff = check_interval
-                    _watchdog_stop.wait(check_interval)  # QUICK tünel URL'yi yakalasın diye bekle
+                    # SHP-16: yeni adres ilk `_ILK_HOSGORU_S` yoklanmaz (DNS yayılımı); art arda ölü adreste aralık 40 sn → 5 dk.
+                    olu_bekleme = (
+                        min(_OLU_ADRES_TABAN_S * 2 ** (olu_adres_ardisik - 1), max_backoff) if olu_adres_ardisik else 0
+                    )
+                    _watchdog_stop.wait(max(check_interval, _ILK_HOSGORU_S, olu_bekleme))
                 else:
                     logger.warning("Tünel watchdog: başlatma başarısız, %ds sonra tekrar.", backoff)
                     _watchdog_stop.wait(backoff)

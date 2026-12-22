@@ -665,8 +665,9 @@ def test_watchdog_baslatma_HATASINDA_ustel_geri_cekilme_300_tavanli(ortam, monke
 
 
 def test_watchdog_basari_sonrasi_geri_cekilme_SIFIRLANIR(ortam, monkeypatch):
-    """Başarısız, başarısız, başarılı başlatma, süreç ölür, başarısız → beklemeler 20, 40, 20, 20 (başarı geri çekilmeyi
-    check_interval'e döndürür: sonraki hatada 80 DEĞİL 20 beklenir); ölmüş sürece terminate yok."""
+    """Başarısız, başarısız, başarılı başlatma, süreç ölür, başarısız → beklemeler 20, 40, 60, 20 (başarı geri çekilmeyi
+    check_interval'e döndürür: sonraki hatada 80 DEĞİL 20 beklenir; başarılı başlatmadan sonraki 60 = SHP-16 ilk yoklama hoşgörüsü);
+    ölmüş sürece terminate yok."""
     s = _Surec([])
     ortam.popen.sira = [FileNotFoundError(2, "yok"), FileNotFoundError(2, "yok"), s]
 
@@ -675,7 +676,7 @@ def test_watchdog_basari_sonrasi_geri_cekilme_SIFIRLANIR(ortam, monkeypatch):
 
     olay = _SahteOlay([None, None, _surec_olur, None])
     _watchdog_kos(olay, monkeypatch, ci=20)
-    assert olay.beklemeler == [20, 40, 20, 20]
+    assert olay.beklemeler == [20, 40, 60, 20]
     assert len(ortam.popen.kayit) == 4
     assert s.cagrilar == []
     assert tm._tunnel_process is None
@@ -683,7 +684,8 @@ def test_watchdog_basari_sonrasi_geri_cekilme_SIFIRLANIR(ortam, monkeypatch):
 
 def test_watchdog_dis_URL_iki_ARDISIK_oluyse_yeniden_baslatir_arada_saglikli_tur_sayaci_sifirlar(ortam, monkeypatch):
     """Tur 1: tünel yok → başlat (URL1). Tur 2: /api/health 200. Tur 3: ölü (1/2). Tur 4: sağlıklı (sayaç 0). Tur 5: ölü (1/2).
-    Tur 6: ölü (2/2) → eski süreç terminate+wait(5), yeni süreç başlar (URL2). Toplam 2 Popen; geri çağrılar [URL1, URL2]."""
+    Tur 6: ölü (2/2) → eski süreç terminate+wait(5), yeni süreç başlar (URL2). Toplam 2 Popen; geri çağrılar [URL1, URL2].
+    SHP-16: başlatmadan sonraki bekleme 60 (yeni adres ilk 60 sn yoklanmaz; art arda 1. ölü adres → 40 < 60)."""
     gelen: list = []
     tm.register_url_callback(gelen.append)
     s1 = _Surec([f"INF {URL1}\n".encode()])
@@ -701,7 +703,7 @@ def test_watchdog_dis_URL_iki_ARDISIK_oluyse_yeniden_baslatir_arada_saglikli_tur
     adimlar = [_saglikli, _olu, _saglikli, _olu, _olu, None]
     olay = _SahteOlay(adimlar)
     _watchdog_kos(olay, monkeypatch, ci=20)
-    assert olay.beklemeler == [20] * 6
+    assert olay.beklemeler == [60, 20, 20, 20, 20, 60]
     assert len(ortam.popen.kayit) == 2, ortam.popen.kayit
     assert s1.cagrilar == ["terminate", ("wait", 5)]
     assert s2.cagrilar == []
@@ -728,7 +730,7 @@ def test_watchdog_dis_URL_4xx_donerse_tuneli_YENIDEN_BASLATMAZ(ortam, monkeypatc
     t = _bekci_gercek_zincir(monkeypatch, kod)
     olay = _SahteOlay([_okuyucuyu_bekle, None, None, None, None])
     _watchdog_kos(olay, monkeypatch, ci=20)
-    assert olay.beklemeler == [20] * 5
+    assert olay.beklemeler == [60, 20, 20, 20, 20]  # SHP-16: başlatma sonrası 60 sn hoşgörü
     assert len(ortam.popen.kayit) == 1
     assert s1.cagrilar == []
     assert t.istekler == [URL1 + "/api/health"] * 4
@@ -744,7 +746,7 @@ def test_watchdog_dis_URL_502_iki_ARDISIK_ise_yeniden_baslatir(ortam, monkeypatc
     t = _bekci_gercek_zincir(monkeypatch, 502)
     olay = _SahteOlay([_okuyucuyu_bekle, None, _okuyucuyu_bekle])
     _watchdog_kos(olay, monkeypatch, ci=20)
-    assert olay.beklemeler == [20] * 3
+    assert olay.beklemeler == [60, 20, 60]  # SHP-16: başlatma sonrası 60 sn hoşgörü
     assert len(ortam.popen.kayit) == 2
     assert s1.cagrilar == ["terminate", ("wait", 5)]
     assert t.istekler == [URL1 + "/api/health"] * 2
