@@ -1293,6 +1293,7 @@ function DiseaseModule({ patientName }: { patientName: string }) {
   const [result, setResult] = useState<DiseasePrediction[] | null>(moduleCache.disease?.result ?? null);
   const [xai, setXai] = useState<DiseaseXai>(moduleCache.disease?.xai ?? null);
   const [form, setForm] = useState(moduleCache.disease?.form ?? { age: "", weight: "", hr: "", temp: "", duration: "" });
+  const girdiler = useRef<(TextInput | null)[]>([]);  // UX-115: klavyede "İleri" → sonraki kutu
   const [selectedSymptoms, setSelectedSymptoms] = useState<number[]>(moduleCache.disease?.symptoms ?? []);
   const [resultUsedDefaults, setResultUsedDefaults] = useState<boolean>(moduleCache.disease?.usedDefaults ?? false);
   useEffect(() => { moduleCache.disease = { result, xai, form, symptoms: selectedSymptoms, usedDefaults: resultUsedDefaults }; }, [result, xai, form, selectedSymptoms, resultUsedDefaults]);
@@ -1363,12 +1364,29 @@ function DiseaseModule({ patientName }: { patientName: string }) {
   return (
     <Card style={styles.card}>
       <Text style={styles.title}>{t("ai.hastalik.baslik")}</Text>
+      {/* UX-115: etiket yalnız yer tutucuydu (yazınca kayboluyordu) → kutunun üstünde KALICI etiket; klavyede "İleri" sonraki kutuya. */}
       <ResponsiveGrid minItemWidth={150}>
-        <TextInput style={styles.input} placeholder={t("hasta.form.yasEtiketi")} accessibilityLabel={t("hasta.form.yasEtiketi")} keyboardType="numeric" value={form.age} onChangeText={t => setForm({...form, age: t})} />
-        <TextInput style={styles.input} placeholder={t("ai.hastalik.form.kilo")} accessibilityLabel={t("hasta.form.kiloEtiketi")} keyboardType="numeric" value={form.weight} onChangeText={t => setForm({...form, weight: t})} />
-        <TextInput style={styles.input} placeholder={t("ai.hastalik.form.nabiz")} accessibilityLabel={t("ai.hastalik.form.nabizEtiketi")} keyboardType="numeric" value={form.hr} onChangeText={t => setForm({...form, hr: t})} />
-        <TextInput style={styles.input} placeholder={t("ai.hastalik.form.ates")} accessibilityLabel={t("ai.hastalik.form.atesEtiketi")} keyboardType="numeric" value={form.temp} onChangeText={t => setForm({...form, temp: t})} />
-        <TextInput style={styles.input} placeholder={t("kontrol.sinir.sure")} accessibilityLabel={t("ai.hastalik.form.sureEtiketi")} keyboardType="numeric" value={form.duration} onChangeText={t => setForm({...form, duration: t})} />
+        {([
+          ["age", t("hasta.form.yasEtiketi"), t("hasta.form.yasEtiketi")],
+          ["weight", t("hasta.form.kiloEtiketi"), t("ai.hastalik.form.kilo")],
+          ["hr", t("ai.hastalik.form.nabizEtiketi"), t("ai.hastalik.form.nabiz")],
+          ["temp", t("ai.hastalik.form.atesEtiketi"), t("ai.hastalik.form.ates")],
+          ["duration", t("ai.hastalik.form.sureEtiketi"), t("kontrol.sinir.sure")],
+        ] as const).map(([alan, etiket, yerTutucu], i, liste) => {
+          const son = i === liste.length - 1;
+          return (
+            <View key={alan}>
+              <Text style={styles.inputEtiket}>{etiket}</Text>
+              <TextInput
+                ref={(r) => { girdiler.current[i] = r; }}
+                style={styles.input} placeholder={yerTutucu} accessibilityLabel={etiket} keyboardType="numeric"
+                returnKeyType={son ? "done" : "next"} blurOnSubmit={son}
+                onSubmitEditing={() => { if (!son) girdiler.current[i + 1]?.focus(); }}
+                value={form[alan]} onChangeText={(v) => setForm({ ...form, [alan]: v })}
+              />
+            </View>
+          );
+        })}
       </ResponsiveGrid>
       <Text style={styles.diseaseHint}>
         {t("ai.hastalik.ipucu")}
@@ -5028,6 +5046,7 @@ const styles = StyleSheet.create({
   aiWelcomeNote: { color: colors.textMuted, fontSize: typography.small, lineHeight: rf(18), marginTop: 2 },
   aiWelcomeBold: { color: colors.text, fontWeight: "700" },
   moduleGrid: { gap: spacing.sm, marginBottom: spacing.lg },
+  inputEtiket: { color: colors.textMuted, fontSize: typography.small, marginBottom: 2 },
   disaAktarSatiri: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.sm },
   gelismisDugme: { alignSelf: "flex-start", minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.sm },
   gelismisDugmeMetni: { color: colors.primary, fontSize: typography.body, fontWeight: "600" },
