@@ -62,6 +62,7 @@ import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
 import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, type AnalizKaydi } from "@/utils/sonAnaliz";
 import { effectiveScope } from "@/utils/patientScope";
 import { FGS_OTONOM_DUGMELERI_GORUNUR } from "@/config/fgsOtonom";
+import { guvenBandiMetni as guvenDuzeyi } from "@/utils/guvenBandi";
 import i18n from "i18next";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -1062,14 +1063,6 @@ function MedicalDisclaimer() {
  * sınıfı `xai_hedef` ile döner (harita artık tahmin edilen sınıfın kanıtı; eskiden "Sağlıklı" sonuçta bile "Hasta"
  * kararının kanıtı gösteriliyordu). `xai_hedef` yoksa (retikülosit ya da eski sunucu) genel başlık kalır.
  */
-/** UX-028: model güveni NİTEL düzeyle (yüzde kesinlik izlenimi verir): ≥ %90 yüksek · ≥ %70 orta · altı düşük. `guven` 0–1;
- *  ayrıntıda gösterilen yüzdeyle AYNI yuvarlama (bir ondalık — 0,9 × 100 kayan noktada 90,000…01 olur). */
-function guvenDuzeyi(guven: number): string {
-  const yuzde = Math.round(guven * 1000) / 10;
-  if (yuzde >= 90) return i18n.t("ai.termal.guvenYuksek");
-  if (yuzde >= 70) return i18n.t("ai.termal.guvenOrta");
-  return i18n.t("ai.termal.guvenDusuk");
-}
 
 function isiHaritasiBasligi(r: { xai_hedef?: string; xai_gosterim?: string }): string {
   // UX-022: konturlu harita (2.4.3 sunucusu) → kısa başlık; "kırmızı = …" açıklaması kontur için YANLIŞ olurdu.

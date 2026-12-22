@@ -15288,6 +15288,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "UX-043 (istem 136B G5-AI): CSV / pano yardımcısı — kullanıcıya görünen metin YOK (başlıklar çağırandan, katalogdan)"
+  },
+  "apps/ui/src/utils/guvenBandi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "UX-028 (istem 136B G5-AI): güven bandı yardımcısı — metin katalogdan (ai.termal.guven*)"
   }
  }
 }
