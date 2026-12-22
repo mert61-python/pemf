@@ -30,6 +30,9 @@
     "tamamiIpucu": "Metnin tamamını görmek için dokunun",
     "tumunuGor": "Tümünü gör"
   },
+  "geri": {
+    "cikmakIcinTekrar": "Çıkmak için geri tuşuna tekrar basın"
+  },
   "gorsel": {
     "oncekiPanel": "Önceki panel",
     "panel": "{{ad}} paneli",

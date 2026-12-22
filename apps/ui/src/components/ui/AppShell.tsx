@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 import { ReactNode, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Image, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View, PanResponder } from "react-native";
+import { BackHandler, Image, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View, PanResponder } from "react-native";
 import { Activity, BarChart3, Bell, BrainCircuit, ClipboardList, History, LayoutDashboard, MoreHorizontal, Settings, SlidersHorizontal, Waves, Users, Heart, Stethoscope, FlaskConical, ChevronDown, LogOut, Check, Mail, type LucideIcon } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
@@ -18,7 +18,7 @@ import { KAV_BEHAVIOR_PENCERE, useKeyboard } from "@/hooks/useKeyboard";
 import { RouteKey } from "@/types/domain";
 import { useUserMode } from "@/context/UserModeContext";
 import { useAuth } from "@/context/AuthContext";
-import { canAccess } from "@/config/access";
+import { canAccess, varsayilanRota } from "@/config/access";
 import { useLiveData } from "@/context/LiveDataContext";
 import { AuroraBackground } from "@/components/ui/AuroraBackground";
 import { NotificationCenter } from "@/components/ui/NotificationCenter";
@@ -273,6 +273,26 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   const primaryItemsRef = useRef(primaryItems); primaryItemsRef.current = primaryItems;
   const onRouteChangeRef = useRef(onRouteChange); onRouteChangeRef.current = onRouteChange;
   const lastNavRef = useRef(0);
+
+  // UX-100 (Android geri tuşu): BackHandler hiç yoktu → alt ekranda geri uygulamadan çıkıyordu. Açık pencereleri RN Modal kendisi kapatır
+  // (`onRequestClose`); alt ekranda geri profilin ANA ekranına (varsayilanRota) döner; ana ekranda ilk basış uyarır, 2 sn içindeki ikinci
+  // basış sisteme bırakılır (çıkış). Kapı: AppShell.UX100.geriTusu.test.tsx.
+  const sonGeriRef = useRef(0);
+  const anaRota = varsayilanRota(userMode);
+  useEffect(() => {
+    const dinleyici = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (activeRouteRef.current !== anaRota) {
+        onRouteChangeRef.current(anaRota);
+        return true;
+      }
+      const simdi = Date.now();
+      if (simdi - sonGeriRef.current < 2000) return false;
+      sonGeriRef.current = simdi;
+      showToast(t("kabuk.geri.cikmakIcinTekrar"), "info");
+      return true;
+    });
+    return () => dinleyici.remove();
+  }, [anaRota, showToast, t]);
 
   const panResponder = useRef(
     PanResponder.create({

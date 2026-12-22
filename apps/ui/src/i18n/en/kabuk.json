@@ -30,6 +30,9 @@
     "tamamiIpucu": "Tap to see the full text",
     "tumunuGor": "See all"
   },
+  "geri": {
+    "cikmakIcinTekrar": "Press back again to exit"
+  },
   "gorsel": {
     "oncekiPanel": "Previous panel",
     "panel": "{{ad}} panel",
