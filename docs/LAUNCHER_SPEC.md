@@ -72,7 +72,8 @@ kullanır, profil paketini **yeniden indirmez** (2 GB'a kadar gereksiz indirme o
   ilerleme satırında bildirir; yine yetmezse eski "yetersiz disk" hatası.
 - **Bedeli:** silinen zip onarımda / profil eklemede yeniden iner — internet gerekir. İndirme ağ yüzünden olmazsa hata
   "… indirilmesi gerekiyor ama indirilemedi (…). İnternete bağlanıp yeniden deneyin." (`FlowError::IndirmeGerekli`).
-- **"Önbelleği temizle"** (hazır ekranı, Depolama satırı: Uygulama / Modeller / Önbellek): aynı adaylar + manifest'te artık
+- **"Önbelleği temizle"** (hazır ekranı › "Ayarlar" paneli — UX-062: Onar / Kaldır / Depolama kapalı panelde; Depolama satırı: Uygulama /
+  Modeller / Önbellek): aynı adaylar + manifest'te artık
   geçmeyen ölü önbellek; onay penceresi "onarım için internet gerekir" der; kurulum kilidini alır, pencereyi dondurmaz.
 - **`model_listeleri.json`** (kurulum kökü; profil paketi ezemez, kaldırıcı siler): her profilin açtığı dosyalar
   (`yol`, `boyut`, `sha256`) + kurulu sha. Profil güncellenince eski listede olup yenisinde ve başka kurulu profilde OLMAYAN dosya,
