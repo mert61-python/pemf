@@ -251,6 +251,14 @@ pub fn firmware_kararini_bekle_ile(
             if kart() == KartVarligi::Yok {
                 return FirmwareKarari::Bilinmiyor;
             }
+            // INC-C-7: kart sorusu (en çok `KART_YOKLAMA_AZAMI`) bütçeyi TÜKETTİYSE, `Bilinmiyor` dönmeden ÖNCE son bir yoklama — o arada
+            // yayınlanan `istemciGeriAlinmali` (Y16 / Y81) kaçmasın. Bütçe kaldıysa döngü AYNEN sürer (yoklama sayısı değişmez — MT2 kapısı).
+            if Instant::now() + aralik > son {
+                return match saglik_govdesi(port).map(|b| firmware_karari_govdeden(&b)) {
+                    Some(FirmwareKarari::Bekliyor) | None => FirmwareKarari::Bilinmiyor,
+                    Some(k) => k,
+                };
+            }
         }
         if Instant::now() + aralik > son {
             return FirmwareKarari::Bilinmiyor;
@@ -354,14 +362,50 @@ pub fn seri_portlari_yorumla(basarili: bool, stdout: &[u8]) -> Option<Vec<SeriPo
 pub const SERI_PORT_BETIGI: &str = "try { Get-CimInstance Win32_PnPEntity -ErrorAction Stop -Filter \"ClassGuid='{4d36e978-e325-11ce-bfc1-08002be10318}'\" | \
      ForEach-Object { 'PORT|' + $_.PNPDeviceID + '|' + $_.Name }; 'TAMAM' } catch { exit 3 }";
 
-/// Seri portları yokla (konsol penceresi AÇMADAN — `platform::gizli_komut`). PowerShell programı parametre: testler başlatılamayan
-/// bir adla başarısız kolu ölçer. Başlatılamadı / başarısız → `None`.
-pub fn seri_portlari_kos(program: &str) -> Option<Vec<SeriPort>> {
-    let o = crate::platform::gizli_komut(program)
-        .args(["-NoProfile", "-NonInteractive", "-Command", SERI_PORT_BETIGI])
-        .output()
+/// INC-C-7 (R243 erken inceleme C-G3-6 / GY-1): kart yoklamasının süre sınırı. Yoklama 45 sn'lik firmware karar bütçesinin İÇİNDE
+/// senkron koşar; WMI / CIM asılırsa (bozuk depo, takılan PnP sürücüsü) eskiden sınırsız bekleniyordu — ekran "en çok 45 sn" derken
+/// güncelleme takılı kalıyordu. Aşımda süreç öldürülür, sonuç `None` → `Bilinmiyor` (fail-safe: karar bütçe içinde eskisi gibi beklenir).
+/// Ölçüm (G3, bu geliştirme makinesi): yoklama 957–1070 ms.
+pub const KART_YOKLAMA_AZAMI: Duration = Duration::from_secs(3);
+
+/// Komutu en çok `azami` süreyle koş: (başarılı mı, stdout). Başlatılamadı ya da süre doldu (süreç ÖLDÜRÜLÜR) → `None`. stdout ayrı iş
+/// parçacığında okunur (çıktı boru tamponunu doldurursa çocuk yazmada asılı kalıp sahte zaman aşımı vermesin).
+pub fn komutu_sureli_kos(mut komut: std::process::Command, azami: Duration) -> Option<(bool, Vec<u8>)> {
+    let mut cocuk = komut
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::null())
+        .spawn()
         .ok()?;
-    seri_portlari_yorumla(o.status.success(), &o.stdout)
+    let mut cikis = cocuk.stdout.take()?;
+    let okuyucu = std::thread::spawn(move || {
+        let mut b = Vec::new();
+        let _ = std::io::Read::read_to_end(&mut cikis, &mut b);
+        b
+    });
+    let son = Instant::now() + azami;
+    let durum = loop {
+        match cocuk.try_wait() {
+            Ok(Some(d)) => break Some(d),
+            Ok(None) if Instant::now() < son => std::thread::sleep(Duration::from_millis(20)),
+            _ => {
+                let _ = cocuk.kill();
+                let _ = cocuk.wait();
+                break None;
+            }
+        }
+    };
+    let cikti = okuyucu.join().unwrap_or_default();
+    durum.map(|d| (d.success(), cikti))
+}
+
+/// Seri portları yokla (konsol penceresi AÇMADAN — `platform::gizli_komut`; en çok `KART_YOKLAMA_AZAMI`, INC-C-7). PowerShell programı
+/// parametre: testler başlatılamayan bir adla başarısız kolu ölçer. Başlatılamadı / başarısız / süre doldu → `None`.
+pub fn seri_portlari_kos(program: &str) -> Option<Vec<SeriPort>> {
+    let mut k = crate::platform::gizli_komut(program);
+    k.args(["-NoProfile", "-NonInteractive", "-Command", SERI_PORT_BETIGI]);
+    let (basarili, cikti) = komutu_sureli_kos(k, KART_YOKLAMA_AZAMI)?;
+    seri_portlari_yorumla(basarili, &cikti)
 }
 
 /// Üretim algılayıcısı: başlatıcının ortamındaki `PEMF_STM_PORT` (backend onu devralır; yoksa `auto` geçer) + sistemdeki seri portlar.
@@ -2271,6 +2315,47 @@ mod tests {
         #[cfg(windows)]
         assert!(seri_portlari_kos("powershell").is_some(), "PowerShell CIM yoklaması çalışmadı (betik / tırnaklama)");
         let _ = kart_varligi_sistemden(); // panik yok; sonucu makinenin donanımına bağlı
+    }
+
+    /// INC-C-7 (R243 erken inceleme C-G3-6 / GY-1, ORTA): kart yoklaması SÜRE SINIRLI — asılan süreç `azami` dolunca ÖLDÜRÜLÜR ve `None`
+    /// (→ `Bilinmiyor`, karar bütçe içinde beklenir); eskiden `Command::output()` sınırsız bekliyordu (WMI asılırsa güncelleme takılı).
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_INC_C7_kart_yoklamasi_SURE_SINIRLI_asilan_surec_OLDURULUR() {
+        let mut asili = crate::platform::gizli_komut("ping");
+        asili.args(["-n", "30", "127.0.0.1"]);
+        let t0 = Instant::now();
+        assert_eq!(komutu_sureli_kos(asili, Duration::from_millis(400)), None, "asılan yoklama sonuç verdi");
+        assert!(t0.elapsed() < Duration::from_secs(5), "INC-C-7: asılan yoklama süre sınırında kesilmedi: {:?}", t0.elapsed());
+        let mut tamam = crate::platform::gizli_komut("cmd");
+        tamam.args(["/c", "echo TAMAM"]);
+        let (basarili, cikti) = komutu_sureli_kos(tamam, Duration::from_secs(20)).expect("hızlı komut sonuç vermedi");
+        assert!(basarili && String::from_utf8_lossy(&cikti).contains("TAMAM"), "{:?}", String::from_utf8_lossy(&cikti));
+        let mut dusen = crate::platform::gizli_komut("cmd");
+        dusen.args(["/c", "exit 3"]);
+        assert_eq!(komutu_sureli_kos(dusen, Duration::from_secs(20)).map(|x| x.0), Some(false), "başarısız çıkış ayırt edilmedi");
+        assert_eq!(komutu_sureli_kos(std::process::Command::new("pemf-inc-c7-olmayan"), Duration::from_secs(1)), None);
+        assert!(KART_YOKLAMA_AZAMI <= Duration::from_secs(3) && KART_YOKLAMA_AZAMI >= Duration::from_secs(1), "{KART_YOKLAMA_AZAMI:?}");
+    }
+
+    /// INC-C-7: kart sorusu uzun sürüp bütçeyi tüketse de karar bir kez DAHA yoklanır — o arada yayınlanan geri alma (Y16 / Y81) KAÇMAZ.
+    /// Eskiden kart sorusundan hemen sonra bütçe denetimi `Bilinmiyor` döndürüyordu (son yoklama yapılmadan).
+    #[test]
+    fn KRITIK_INC_C7_kart_sorusu_butceyi_TUKETSE_de_GERI_AL_kacmaz() {
+        let bek = r#"{"firmwareGuncelleme":{"kontrol_edildi":false,"istemciGeriAlinmali":false}}"#;
+        let geri = r#"{"firmwareGuncelleme":{"kontrol_edildi":true,"uyum":false,"istemciGeriAlinmali":true}}"#;
+        let (port, rx) = sahte_backend(vec![Some((200, bek)), Some((200, geri))]);
+        let yavas_kart = || {
+            std::thread::sleep(Duration::from_millis(600));
+            KartVarligi::Var
+        };
+        let k = firmware_kararini_bekle_ile(port, Duration::from_millis(300), Duration::from_millis(50), &yavas_kart);
+        assert_eq!(k, FirmwareKarari::GeriAl, "INC-C-7: kart sorusu sürerken gelen geri alma kararı okunmadan Bilinmiyor dönüldü");
+        assert_eq!(istekler(&rx).len(), 2);
+        // Son yoklamada da karar yoksa: Bilinmiyor (geri alma YOK — fail-safe), yoklama sayısı yine 2 (bütçe aşılmaz).
+        let (port, rx) = sahte_backend(vec![Some((200, bek)), Some((200, bek)), Some((200, geri))]);
+        let k = firmware_kararini_bekle_ile(port, Duration::from_millis(300), Duration::from_millis(50), &yavas_kart);
+        assert_eq!((k, istekler(&rx).len()), (FirmwareKarari::Bilinmiyor, 2), "kart sorusu bütçeyi tükettikten sonra yoklama sürdü");
     }
 
     /// YH B2 · S-YLI.4 (Tezgâh-2 13 Kasım #5): STM 20 sn'de bağlanmazsa backend YEDEK ÖLÇÜM yazar (`kontrol_edildi: true`,
