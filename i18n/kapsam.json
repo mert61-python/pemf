@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 48
+   "dosyaSayisi": 49
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -3768,6 +3768,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "YS1d (Y320 ESLint): Kontrol belleği yazım yardımcısı — kullanıcı metni yok"
+  },
+  "apps/ui/src/utils/gorunurAlan.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "UX-098 (istem 136 G1): ACİL DURDUR düğmesi görünür alanda mı ölçüsü — kullanıcı metni yok"
   },
   "apps/ui/src/utils/metinKirpma.ts": {
    "yuzey": "arayuz",
