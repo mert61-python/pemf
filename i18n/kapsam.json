@@ -11891,6 +11891,13 @@
      "turler": [
       "rust-sablon"
      ]
+    },
+    {
+     "metin": "try { Get-CimInstance Win32_PnPEntity -ErrorAction Stop -Filter \"ClassGuid='{4d36e978-e325-11ce-bfc1-08002be10318}'\" | ForEach-Object { 'PORT|' + $_.PNPDeviceID + '|' + $_.Name }; 'TAMAM' } catch { exit 3 }",
+     "gerekce": "komut / PowerShell (SHP-3 seri port yoklaması, yalnız okur) — metin değil",
+     "turler": [
+      "rust"
+     ]
     }
    ],
    "birlesikIstisna": [],
