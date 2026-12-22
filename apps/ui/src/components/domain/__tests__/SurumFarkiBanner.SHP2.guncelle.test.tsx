@@ -46,6 +46,12 @@ function kur(seans = false) {
   return render(<SurumFarkiBanner />);
 }
 
+/**
+ * İlk çizim beklemesi. Dosyanın İLK testi modülleri soğuk yükler; yükte (işlemci %90+, JEST_ISCI 1) bandın görünmesi varsayılan
+ * 1 sn'yi aştı (R243 G3-2 ölçümü: 3,2 sn; tek başına 0,5 sn). Bekleme yalnız "bant göründü mü"dür; davranış beklentileri DEĞİŞMEZ.
+ */
+const ILK_CIZIM = { timeout: 10_000 };
+
 beforeEach(() => {
   mockSeans = { is_active: false };
   mockKurulum = "acildi";
@@ -62,7 +68,7 @@ it("KRITIK SHP-2: ertelenmiş güncelleme bandında 'Güncelle' VAR → indirir,
     return new Promise((coz) => (bitir = coz));
   };
   const { queryByText, queryByLabelText } = kur();
-  await waitFor(() => expect(queryByText("Güncelle")).not.toBeNull());
+  await waitFor(() => expect(queryByText("Güncelle")).not.toBeNull(), ILK_CIZIM);
   const dugme = queryByText("Güncelle")!;
   expect(queryByText(/2\.4\.1.*2\.4\.2/)).not.toBeNull();
   await act(async () => {
@@ -97,7 +103,7 @@ it("KRITIK INC-C-13: 'Güncelle' dokunma hedefi touch.min tabanında (≥ 44 px)
   // Kaynak kapısı `tests/test_dokunma_hedefi_kapisi.py` yalnız `styles.X` adını çözer; bu test tabanı ÇİZİLEN düğmede ölçer
   // (stil nesnesinin adından bağımsız). Taban kalkarsa ikisi birlikte kırmızı.
   const { findByLabelText } = kur();
-  const dugme = await findByLabelText("Sürüm 2.4.2 güncellemesini indir ve kur");
+  const dugme = await findByLabelText("Sürüm 2.4.2 güncellemesini indir ve kur", {}, ILK_CIZIM);
   // Taban hiç yoksa (minHeight undefined) da ASSERT ile düşer (matcher hatası değil).
   const { minHeight } = StyleSheet.flatten(dugme.props.style);
   expect(typeof minHeight === "number" ? minHeight : 0).toBeGreaterThanOrEqual(44);
@@ -106,7 +112,7 @@ it("KRITIK INC-C-13: 'Güncelle' dokunma hedefi touch.min tabanında (≥ 44 px)
 it("KRITIK SHP-2: indirme eksik kalırsa HATA yolu (MobileUpdateBanner ile aynı metin) — 'Güncelle' yeniden denemeye açık", async () => {
   mockIndir = async () => ({ ok: false, hata: "boyut" });
   const { queryByText } = kur();
-  await waitFor(() => expect(queryByText("Güncelle")).not.toBeNull());
+  await waitFor(() => expect(queryByText("Güncelle")).not.toBeNull(), ILK_CIZIM);
   const dugme = queryByText("Güncelle")!;
   await act(async () => {
     fireEvent.press(dugme);
@@ -121,7 +127,7 @@ it("KRITIK SHP-2: indirme eksik kalırsa HATA yolu (MobileUpdateBanner ile aynı
 it("KRITIK SHP-2: indirildi ama cihazda tedavi sürüyor → kurulum AÇILMAZ, bant nedenini söyler", async () => {
   mockSeans = { is_active: true };
   const { queryByText } = kur();
-  await waitFor(() => expect(queryByText("Güncelle")).not.toBeNull());
+  await waitFor(() => expect(queryByText("Güncelle")).not.toBeNull(), ILK_CIZIM);
   const dugme = queryByText("Güncelle")!;
   await act(async () => {
     fireEvent.press(dugme);
