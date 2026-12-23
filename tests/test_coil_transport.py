@@ -113,6 +113,12 @@ def test_serial_write_failure_closes_port_and_drops_stale_payload():
     # değişmediği hâlde kırmızı oldu — kayıtlı "yapısal çıpa kırılganlığı" sınıfı.
     # Ölçülmesi gereken şey: bu dalda port GERÇEKTEN kapatılıyor mu (hangi isimle olursa olsun).
     _after_send_err = src.split("[STM32 SEND]")[1].split("if udp_sock")[0]
+    # INC-D-26 (R243 D:G5-S): düşürme bloğu `_baglantiyi_dusur(conn)` yardımcısına taşındı (DY-1 kesik STOP'u yazılamayınca da
+    # aynı yol) → dal yardımcıyı ÇAĞIRMALI ve yardımcının gövdesi aynı üç çapayı taşımalı (gevşetme değil: ikisi de ayrı ayrı aranır).
+    _cagri = re.search(r"_baglantiyi_dusur\(\s*(\w+)\s*\)", _after_send_err)
+    if _cagri:
+        assert _cagri.group(1) == "_yaz_conn", "yazım hatası dalı YAZILAN bağlantıyı değil başkasını düşürüyor"
+        _after_send_err = src.split("def _baglantiyi_dusur(")[1].split("def connect_serial(")[0]
     assert re.search(r"close_serial\(\s*\w+\s*\)", _after_send_err), (
         "yazım hatasında port kapatılmalı (yoksa reconnect tetiklenmez)"
     )

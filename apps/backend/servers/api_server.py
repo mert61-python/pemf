@@ -8475,6 +8475,11 @@ async def estop_mandalini_sifirla(request: Request):
         raise HTTPException(status_code=400, detail=ceviri.t("sistem.hata.sifirlaOnay"))
     _kim = cozumlenmis_operator(request, "") or ""
     _onceki = estop_mandali.durum()
+    # INC-D-26: DY-1 kesiği Sıfırla'da kalkar — mandal kalkmadan ÖNCE (arada yeni START giremez, taze niyet BAYAT sayılmaz); HC bir
+    # bobini hâlâ "çalışıyor" sayıyorsa KALIR (`HardwareController.canlilik_kesigini_kaldir`).
+    _kesik_kaldir = getattr(state.hardware, "canlilik_kesigini_kaldir", None)
+    if callable(_kesik_kaldir):
+        _kesik_kaldir("sifirla")
     _kurulu = estop_mandali.sifirla(_kim or "operator")
     # Y46: yeniden başlatmada mandal geri gelmesin. Y59: yazım EŞZAMANLI (≤ 2 sn) — sonucu yanıtta söylenir; yazılamazsa
     # mandal yine KALKAR (Y56) ve ekran bildirimi gider (`yazim_hatasi_kancasi`). ⚠️ 1-F inceleme: yazım KENDİ iş

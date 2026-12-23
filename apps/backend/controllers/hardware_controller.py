@@ -511,6 +511,11 @@ class HardwareController:
                 if _engel:
                     self.logger.warning("Bobin %s BAŞLATILMADI: %s", coil_id, _engel)
                     return self._baslatma_reddi(_engel)  # D6.02
+                if not any(s.get("is_running") for s in self.coils_state.values()):
+                    # INC-D-26: durmuş HC'de YENİ START (operatör niyeti) DY-1 kesiğini kaldırır — eskiden kesik yalnız porta yazılan STOP'la
+                    # kalkıyordu, STOP yazılamayınca yeni seansın her RUN'ı sessizce atlanıyordu. HC bir bobini "çalışıyor" sanıyorsa
+                    # (olay zinciri henüz durdurmadı) kaldırılmaz: kuyruktaki bayat keep-alive yazılırdı.
+                    self._dy1_kesigini_kaldir("baslat")
                 dur_min = _p["sure_dk"]
                 self.coils_state[coil_id]["is_running"] = True
                 self.coils_state[coil_id]["freq"] = _p["freq"]
@@ -729,8 +734,27 @@ class HardwareController:
                 self.coils_state[i]["duration"] = 0
                 self._coil_deadline[i] = None
             self._force_send_left = 0  # baglanti kopuk → gonderim anlamsiz
+            # INC-D-26: bağlantı nesli değişti + HC "durdu" → DY-1 kesiği kalkar (o ana dek üretilmiş RUN'lar BAYAT kalır); yoksa
+            # STOP'u yazılamamış kesik yeni bağlantıya taşınıp sonraki seansın her RUN'ını sessizce atlatıyordu.
+            self._dy1_kesigini_kaldir("baglanti")
         self.logger.warning("STM bağlantısı koptu → tüm bobin durumları sıfırlandı (re-fire engellendi).")
         return True
+
+    def _dy1_kesigini_kaldir(self, neden: str) -> bool:
+        """`_state_lock` ALTINDA çağrılır (paket üretimiyle sıralı): çekirdeğin DY-1 kesiğini, HC'nin son ürettiği sıraya dek BAYAT
+        sayarak kaldırır. Çekirdek desteklemiyorsa (eski / sahte çekirdek) no-op."""
+        kaldir = getattr(self.core, "canlilik_kesigini_kaldir", None)
+        if not callable(kaldir):
+            return False
+        return bool(kaldir(neden, uretilen=getattr(self, "_son_paket_sirasi", 0)))
+
+    def canlilik_kesigini_kaldir(self, neden: str) -> bool:
+        """INC-D-26 (mandal Sıfırla): HC durmuşsa DY-1 kesiğini kaldırır. Bir bobin hâlâ "çalışıyor" sayılıyorsa KALDIRMAZ (keep-alive
+        bayat RUN üretir) → False. Dönen: kesik kaldırıldı mı."""
+        with self._state_lock:
+            if any(s.get("is_running") for s in self.coils_state.values()):
+                return False
+            return self._dy1_kesigini_kaldir(neden)
 
     def _send_stm_manual_update(self) -> bool:
         """
@@ -822,6 +846,7 @@ class HardwareController:
         if _sayac is None:  # `__new__` ile kurulan (init'siz) test kontrolcüleri
             _sayac = self._paket_sayaci = itertools.count(1)
         _sira = next(_sayac)
+        self._son_paket_sirasi = _sira  # INC-D-26: kesik kalkarken bu sıraya dek üretilenler BAYAT
         _pkt = _SiraliPaket((stm_msg, udp_pkt, ESP32_IP, ESP32_PORT), _sira)
         if all(d == 0.0 for d in stm32_duties):
             self._son_stop_sirasi = _sira  # i5-F-2: E-stop teyidi bu STOP'a (ya da sonrakine) bağlanır

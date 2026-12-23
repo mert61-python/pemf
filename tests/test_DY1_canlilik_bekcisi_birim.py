@@ -89,10 +89,88 @@ def test_karar_tablosu_esik_siniri_ve_baglanti(cb):
     assert b.karar(True, 3, c1) == cb.KES
     assert b.kesik and abs(b.son_bosluk_s - (cb.ESIK_S + 0.01)) < 1e-6
     assert b.karar(True, 4, c1) == cb.ATLA
-    assert b.karar(True, 4, c2) == cb.ATLA  # kesik bağlantıdan bağımsız sürer
+    # Bağlantı KİMLİĞİ tek başına kesiği kaldırmaz: D1.55 canlandırması yeni bağlantı açar ama HC bobini hâlâ "çalışıyor" sanır →
+    # kuyruktaki bayat RUN yazılırdı. Kesik HC "durdu"ya çekilince kalkar: kopuş (`on_disconnect`) / Sıfırla / yeni START
+    # (INC-D-26 — tümleşik kolu `test_KRITIK_INCD26_yeniden_baglanmada_kesik_KALKAR…`).
+    assert b.karar(True, 4, c2) == cb.ATLA
+
+
+def test_KRITIK_INCD26_kaldir_kesigi_kaldirir_BAYAT_sira_yazilmaz_yeni_niyet_YAZ(cb):
+    """INC-D-26 (YÜKSEK, Y599): kesik eskiden YALNIZ porta yazılan sonraki STOP'la kalkıyordu → STOP yazılamayınca (uyku sonrası ölü USB)
+    yeniden bağlanma / Sıfırla / yeni START sonrası HER RUN sessizce atlanıyor, kayıt "Tamamlandı" diyordu. `kaldir(bayat_sira)`: kesik
+    kalkar; o ana dek ÜRETİLMİŞ (sıra ≤ bayat_sira) RUN yine YAZILMAZ (bayat niyet), yeni niyet aynı bağlantıda uzun boşluktan sonra
+    bile YAZ (yeni sürüşün ilk paketi boşluk sayılmaz)."""
+    b = cb.CanlilikBekcisi()
+    c = object()
+    b.yazildi(True, 5, c)
+    cb.saat["t"] += 2.0
+    assert b.karar(True, 6, c) == cb.KES
+    assert b.karar(True, 7, c) == cb.ATLA
+    assert b.karar(True, 8, c) == cb.ATLA
+    assert b.atla_sayisi == 2
+    assert b.kaldir(9) == 2, "kaldır atlanan RUN sayısını döndürmeli"
+    assert not b.kesik and b.surus_bitti_mono is None and b.atla_sayisi == 0
+    cb.saat["t"] += 10.0  # STOP hiç yazılamadı: son yazım RUN 5, 12 sn önce
+    assert b.karar(True, 9, c) == cb.BAYAT, "kesik sürerken üretilmiş RUN kaldırmadan sonra yazıldı"
+    assert b.karar(True, 10, c) == cb.YAZ, "kaldırmadan sonraki yeni niyet yazılmadı (sessiz atlanan seans)"
+    b.yazildi(True, 10, c)
+    assert b.kaldir(30) is None, "kesik yokken kaldır no-op (eşik de değişmez)"
+    assert b.karar(True, 11, c) == cb.YAZ
+    assert b.karar(False, 3, c) == cb.YAZ, "STOP bayat sırada da yazılır"
+
+
+def test_INCD26_kaldir_esigi_kesik_sirasindan_KUCUK_verilse_de_tetik_sirasi_bayat(cb):
+    b = cb.CanlilikBekcisi()
+    c = object()
+    b.yazildi(True, 5, c)
+    cb.saat["t"] += 2.0
+    assert b.karar(True, 8, c, kuyruk_azami=lambda: 9) == cb.KES
+    assert b.kaldir(0) == 0
+    assert b.karar(True, 9, c) == cb.BAYAT and b.karar(True, 10, c) == cb.YAZ
+
+
+def test_INCD26_bekcisiz_cekirdekte_kaldir_NO_OP():
+    import headless_core as hcm
+
+    o = types.SimpleNamespace(_canlilik_bekcisi=None)
+    assert hcm.HeadlessCore.canlilik_kesigini_kaldir(o, "baglanti", uretilen=5) is False
+
+
+def test_INCD26_GY2_kesik_esigi_TETIK_ANINDA_kuyruktaki_en_buyuk_sira(cb):
+    """GY-2: kuyruk [RUN10, STOP11, RUN12] — tetikten ÖNCE kuyruğa girmiş STOP11 kesiği kaldırırsa RUN12 kart durduktan sonra yazılırdı."""
+    b = cb.CanlilikBekcisi()
+    c = object()
+    b.yazildi(True, 9, c)
+    cb.saat["t"] += 2.0
+    assert b.karar(True, 10, c, kuyruk_azami=lambda: 12) == cb.KES
+    b.yazildi(False, 11, c)
+    assert b.kesik, "tetikten ÖNCE kuyruğa girmiş STOP kesiği kaldırdı"
+    assert b.karar(True, 12, c) == cb.ATLA
+    b.yazildi(False, 13, c)  # işleyicinin (tetikten SONRA) STOP'u
+    assert not b.kesik
+    assert b.karar(True, 14, c, kuyruk_azami=lambda: 99) == cb.YAZ, "kuyruk azamisi yalnız tetikte okunur"
+
+
+def test_INCD26_G2a1_STOP_ile_kalktiktan_sonra_kartin_GEC_satiri_ikinci_olay_VERMEZ(cb):
+    """G2a-1: gönderici keser → işleyicinin STOP'u kesiği ms'de kaldırır → kartın tamponlanmış satırı 30–920 ms sonra işlenir (DY2):
+    aynı olay İKİNCİ kez yayınlanmaz, kesik yeniden kurulmaz. Ölü-adam süresinden sonra gelen satır YENİ olaydır."""
+    b = cb.CanlilikBekcisi()
+    c = object()
+    b.yazildi(True, 5, c)
+    cb.saat["t"] += 2.0
+    assert b.karar(True, 6, c) == cb.KES
+    assert b.olay_yayinlanacak_mi() is True
+    b.yazildi(False, 7, c)
+    assert not b.kesik
+    cb.saat["t"] += 0.9
+    assert b.kart_watchdog(7) is False, "aynı kesik için kartın geç satırı İKİNCİ olay"
+    assert not b.kesik
+    cb.saat["t"] += 0.7  # kalkıştan 1,6 sn sonra
+    assert b.kart_watchdog(7) is True and b.kesik
 
 
 def test_kesik_yalniz_TETIKTEN_SONRAKI_STOP_ile_kalkar_olay_TEK(cb):
+    """Tetik anındaki kuyruk azamisi burada tetikleyen paketin sırası (kuyruk boş); GY-2 kolu ayrı testte."""
     b = cb.CanlilikBekcisi()
     c = object()
     b.yazildi(True, 5, c)
@@ -239,7 +317,7 @@ def test_kesik_isleme_STOP_yazar_olayi_bir_kez_yayinlar(cb):
     b.yazildi(True, 1, bag)
     cb.saat["t"] += 1.45
     assert b.karar(True, 2, bag) == cb.KES
-    o._canlilik_kesigini_isle(bag, b)
+    assert o._canlilik_kesigini_isle(bag, b) is True
     assert bag.yazilan == [build_stm32_zero_duty_packet()]
     assert o.yazim == [(build_stm32_zero_duty_packet(), 0)]
     assert o.olay == [
@@ -262,7 +340,9 @@ def test_kesik_isleme_STOP_yazilamasa_da_olay_yayinlanir(cb, caplog):
     cb.saat["t"] += 1.45
     assert b.karar(True, 2, bag) == cb.KES
     with caplog.at_level(logging.WARNING):
-        o._canlilik_kesigini_isle(bag, b)
+        assert o._canlilik_kesigini_isle(bag, b) is False, (
+            "STOP yazılamadı ama çağıran bağlantıyı düşürmesin diye haber almadı"
+        )
     assert o.yazim == []
     assert len(o.olay) == 1 and o.sifirla == [1]
     assert b.kesik

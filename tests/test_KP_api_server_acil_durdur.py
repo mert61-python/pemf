@@ -357,3 +357,22 @@ def test_sifirla_DENETIM_IZI_yazilamasa_da_mandal_kalkar(ortam, monkeypatch, cap
     assert (ceviri.t("bildirim.mandalSifirlandi", dil="tr"), "warning") in ortam.bildirim
     assert "Mandal sıfırlama denetim izi yazılamadı." in _log(caplog)
     assert db.cagri[0][0] == "record_session_event"
+
+
+def test_KRITIK_INCD26_sifirla_DY1_kesigini_mandal_KALKMADAN_once_kaldirir(ortam, monkeypatch):
+    """INC-D-26: Sıfırla DY-1 kesiğini kaldırır — mandal kalkmadan ÖNCE (arada taze START giremez, taze niyet BAYAT sayılmaz)."""
+    from utils import estop_mandali
+
+    a = ortam.a
+    monkeypatch.setattr(a, "_get_treatment_db", lambda: _KayitDb())
+    cagri: list = []
+    monkeypatch.setattr(
+        a.state,
+        "hardware",
+        SimpleNamespace(canlilik_kesigini_kaldir=lambda neden: cagri.append((neden, estop_mandali.mandalli_mi()))),
+    )
+    estop_mandali.mandalla("kp-test")
+    with TestClient(a.app, client=("127.0.0.1", 50201)) as c:
+        r = c.post("/api/hardware/estop_mandali/sifirla", json={"onay": True})
+    assert r.status_code == 200 and estop_mandali.mandalli_mi() is False
+    assert cagri == [("sifirla", True)], f"kesik kaldırma çağrısı / sırası: {cagri}"

@@ -185,3 +185,170 @@ def test_KARSIT_DY1_sirasiz_paket_yazilir_sira_izini_bozmaz(tmp_path):
         core._hw_send_queue.put((build_stm32_zero_duty_packet(), None, None, None))
         assert _bekle(lambda: len(d.yazilan) > n0, 2.0), "sırasız STOP yazılmadı"
         assert core._hw_son_kuyruk_sira == sira
+
+
+# ── INC-D-26 (YÜKSEK, Y599 — erken inceleme D-G2a DY1-KESIK + GY-1 + GY-2 + G2a-1 + G2a-2) ──────────────────────────────────────────
+# Eski kusur: kesik YALNIZ porta yazılan sonraki STOP'la kalkıyordu; uyku sonrası ölü USB tutamağında STOP'lar yazılamayınca kesik yeni
+# bağlantıya taşınıyor, Sıfırla + yeni seansın HER RUN'ı sessizce atlanıyor, kayıt "Tamamlandı" diyordu.
+
+
+def _olu_tutamak(d):
+    olu = d.acilan[-1]
+
+    def _kanca(conn, _b):
+        if conn is olu:
+            raise OSError("aparat: uyku sonrası ölü USB tutamağı")
+
+    d.kanca = _kanca
+    return olu
+
+
+def _kesik_kur(core, hc, d):
+    _surulen_bobin(hc, d)
+    time.sleep(1.5)
+    hc._tick()
+    assert _bekle(lambda: core._canlilik_bekcisi.kesik, 2.0), "aparat: kesik kurulmadı"
+
+
+@_OLUM
+def test_KRITIK_INCD26_yeniden_baglanmada_kesik_KALKAR_Sifirla_sonrasi_yeni_surus_YAZILIR(tmp_path):
+    """Eski "kesik bağlantıdan bağımsız sürer"in tersi (üretim sırası, olay işleyicisi AÇIK): ölü tutamak → STOP'lar yazılamaz → bağlantı
+    düşer + HC kopuşta "durdu"ya çekilir → kesik KALKAR; operatör Sıfırla + yeni START → bobin SÜRÜLÜR."""
+    from utils import estop_mandali
+
+    with _aparat(tmp_path / "k", olay=True) as (core, hc, d, api):
+        _surulen_bobin(hc, d)
+        time.sleep(1.5)
+        olu = _olu_tutamak(d)
+        d.acilis_mumkun = False  # uyanışta port bir süre açılamaz → kopukken kuyruktaki STOP'lar porta gitmeden düşer
+        hc._tick()  # gecikmiş RUN → KES → STOP yazılamaz
+        assert _bekle(lambda: not olu.is_open and not core.stm_is_connected, 3.0), "ölü bağlantı düşmedi"
+        assert _bekle(lambda: core._hw_send_queue.empty(), 3.0), "aparat: kopukken kuyruk boşalmadı"
+        time.sleep(0.3)
+        d.acilis_mumkun = True
+        assert _bekle(lambda: len(d.acilan) >= 2 and core.stm_is_connected, 5.0), "yeniden bağlanma olmadı"
+        assert not core._canlilik_bekcisi.kesik, (
+            "yeniden bağlanmada DY-1 kesiği KALKMADI (STOP'u yazılamamış kesik yeni bağlantıya taşındı)"
+        )
+        assert estop_mandali.mandalli_mi(), "olay zinciri mandal kurmadı"
+        estop_mandali.sifirla("operator")
+        n0 = len(d.yazilan)
+        _surulen_bobin(hc, d)  # yeni niyet: yazılır (assert içeride)
+        assert _run_yazildi_mi(d, n0)
+
+
+@_OLUM
+def test_KRITIK_INCD26_kesik_STOPu_yazilamazsa_BAGLANTI_hemen_GECERSIZLENIR(tmp_path):
+    """GY-1: kesiğin STOP'u yazılamazsa bağlantı ana yazım yolundaki gibi düşürülür (eskiden yalnız UYARI: ardından gelen her RUN ATLA
+    edildiği için porta hiç yazım denenmiyor, ölü tutamak fark edilmiyordu). Olay işleyicisi YOK → HC bobini hâlâ "çalışıyor" sanır →
+    yeni bağlantıda da kesik SÜRER (D1.55 canlandırma KRİTİK'i ile aynı kural)."""
+    import headless_core as hcm
+
+    with _aparat(tmp_path / "k", olay=False) as (core, hc, d, api):
+        _olay_sayaci(core)
+        _surulen_bobin(hc, d)
+        time.sleep(1.5)
+        olu = _olu_tutamak(d)
+        tasima = hcm.Stm32SerialTransport  # aparatın kendi sınıfı (bu teste özgü)
+        asil_kapat, patladi = tasima.close_serial, []
+
+        def _kapatma_bir_kez_patlar(self, c):
+            asil_kapat(self, c)
+            if not patladi:
+                patladi.append(1)
+                raise OSError("aparat: ölü tutamağı kapatma da hata verdi")
+
+        tasima.close_serial = _kapatma_bir_kez_patlar  # kapatma hatası düşürmeyi YARIDA bırakmamalı
+        hc._tick()
+        assert _bekle(lambda: core._canlilik_bekcisi.kesik, 2.0), "aparat: kesik kurulmadı"
+        assert _bekle(lambda: not olu.is_open, 2.0), (
+            "kesik STOP'u yazılamadı ama bağlantı geçersizlenmedi (yalnız uyarı)"
+        )
+        assert _bekle(lambda: len(d.acilan) >= 2 and core.stm_is_connected, 5.0), "yeniden bağlanma tetiklenmedi"
+        assert patladi, "aparat: kapatma hatası kolu koşmadı"
+        n0 = len(d.yazilan)
+        hc._tick()
+        time.sleep(0.4)
+        assert not _run_yazildi_mi(d, n0), "HC 'çalışıyor' sanırken yeni bağlantıdan bayat RUN yazıldı"
+        assert core._canlilik_bekcisi.kesik
+
+
+@_OLUM
+def test_KRITIK_INCD26_durmus_HCde_yeni_START_kesigi_kaldirir_KARSIT_surerken_kaldirmaz(tmp_path):
+    with _aparat(tmp_path / "k", olay=False) as (core, hc, d, api):
+        _olay_sayaci(core)
+        _kesik_kur(core, hc, d)
+        n0 = len(d.yazilan)
+        # KARŞIT: HC bobin 1'i hâlâ "çalışıyor" sanıyor → başka bobinin START'ı kesiği KALDIRMAZ (bayat keep-alive da yazılırdı)
+        assert hc.update_coil(2, 100.0, 30.0, 0.0, 1, start=True) is True
+        time.sleep(0.4)
+        assert not _run_yazildi_mi(d, n0), "HC sürerken gelen START kesiği kaldırdı"
+        assert core._canlilik_bekcisi.kesik
+        # HC durdu ama STOP kuyruğa VERİLEMEDİ (kuyruk dolu) → kesik sürüyor; yeni START kaldırır, sürüş YAZILIR
+        orj = hc._send_stm_manual_update
+        hc._send_stm_manual_update = lambda: False
+        hc.stop_all_coils()
+        hc._send_stm_manual_update = orj
+        time.sleep(0.2)
+        assert core._canlilik_bekcisi.kesik, "aparat: STOP yazılmadan kesik kalktı"
+        _surulen_bobin(hc, d)  # assert içeride: RUN yazıldı
+        # Kesik kalkmadan ÖNCE üretilmiş (eşik altı sıralı) bir RUN kuyruktan SONRA çıksa da yazılmaz (BAYAT)
+        from controllers.hardware_controller import _SiraliPaket
+
+        bayat_run = next(b for _, _, b in reversed(d.yazilan) if not _stop_mu(b))
+        n1 = len(d.yazilan)
+        core._hw_send_queue.put(_SiraliPaket((bayat_run, None, None, None), 1))
+        assert _bekle(lambda: core._hw_send_queue.empty(), 2.0)
+        time.sleep(0.3)
+        assert not _run_yazildi_mi(d, n1), "kesikten önce üretilmiş RUN, kesik kalktıktan sonra porta yazıldı"
+
+
+@_OLUM
+def test_KRITIK_INCD26_Sifirla_kancasi_durmus_HCde_kesigi_kaldirir_surerken_KALDIRMAZ(tmp_path):
+    with _aparat(tmp_path / "k", olay=False) as (core, hc, d, api):
+        _olay_sayaci(core)
+        _kesik_kur(core, hc, d)
+        assert hc.canlilik_kesigini_kaldir("sifirla") is False, "HC sürdüğünü sanırken Sıfırla kesiği kaldırdı"
+        assert core._canlilik_bekcisi.kesik
+        orj = hc._send_stm_manual_update
+        hc._send_stm_manual_update = lambda: False
+        hc.stop_all_coils()
+        hc._send_stm_manual_update = orj
+        assert hc.canlilik_kesigini_kaldir("sifirla") is True
+        assert not core._canlilik_bekcisi.kesik
+
+
+@_OLUM
+def test_KRITIK_INCD26_kesik_suresince_ATLA_gunluge_ve_olaya_TEK_kez(tmp_path, caplog):
+    import logging
+
+    with _aparat(tmp_path / "k", olay=False) as (core, hc, d, api):
+        yayinlanan = _olay_sayaci(core)
+        _kesik_kur(core, hc, d)
+        with caplog.at_level(logging.WARNING):
+            for _ in range(4):
+                hc._tick()
+                time.sleep(0.1)
+            assert _bekle(lambda: core._canlilik_bekcisi.atla_sayisi >= 4, 2.0), "aparat: RUN'lar atlanmadı"
+        atla = [v for t, v in yayinlanan if t == "hardware.stm.canlilik_atlandi"]
+        assert len(atla) == 1, f"ATLA olayı {len(atla)} kez (TEK olmalı)"
+        assert atla[0]["kesik_sira"] >= 1 and atla[0]["sira"] > 0
+        satir = [r for r in caplog.records if "RUN ATLANDI" in r.getMessage()]
+        assert len(satir) == 1, f"ATLA günlük satırı {len(satir)} kez (sessiz ya da sel)"
+
+
+@_OLUM
+def test_KRITIK_INCD26_G2a1_uretim_sirasinda_kartin_GEC_satiri_IKINCI_olay_vermez(tmp_path):
+    """Olay işleyicisi AÇIK (eski TEK-olay testi olay=False koştuğu için bu sırayı göremiyordu): gönderici keser → işleyicinin STOP'u
+    kesiği ms'de kaldırır → kartın tamponlanmış satırı sonra işlenir → ikinci watchdog olayı (çelişkili ikinci bildirim) YOK."""
+    with _aparat(tmp_path / "k", olay=True) as (core, hc, d, api):
+        yayinlanan = _olay_sayaci(core)
+        _surulen_bobin(hc, d)
+        time.sleep(1.5)
+        hc._tick()
+        assert _bekle(lambda: len(_wd(yayinlanan)) == 1, 2.0), "gönderici kesmedi"
+        assert _bekle(lambda: not core._canlilik_bekcisi.kesik, 2.0), "aparat: işleyicinin STOP'u kesiği kaldırmadı"
+        time.sleep(0.2)
+        core._handle_stm_line(WATCHDOG, None)  # DY2: satır gönderici uyandıktan 30–920 ms sonra işleniyordu
+        time.sleep(0.2)
+        assert len(_wd(yayinlanan)) == 1, "aynı kesik için kartın geç satırı İKİNCİ watchdog olayı yayınladı"

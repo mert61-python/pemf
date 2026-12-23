@@ -11,10 +11,13 @@ durdurduktan sonra bobin operatör eylemi olmadan YENİDEN sürülmez.
 KURAL (bu modül): porta son yazılan paket RUN iken (kart bobin sürüyor) bir sonraki yazıma dek `ESIK_S` (1,4 sn) geçtiyse kart
 ölü-adama girmiş ya da girmek üzeredir → duty > 0 paket YAZILMAZ ("kes"): gönderici hemen STOP yazar ve kartın kendi watchdog
 olayıyla AYNI zinciri (mandal + HC durdurma + seans ACİL DURDUR + bildirim) TEK KEZ tetikler. Kesik sürerken gelen her RUN
-atlanır; kesik yalnız TETİKTEN SONRA kuyruğa girmiş bir STOP (yukarıdan gelen durdurma niyeti — `stop_all_coils`) yazılınca
-kalkar; yeni sürüş mandal Sıfırla'sından sonradır. Kartın watchdog satırı önce gelirse de aynı kesik kurulur (gecikmiş RUN o
-zaman da yazılmaz) ve olay İKİNCİ kez yayınlanmaz. Bağlantı değişince (yeniden bağlanma) boşluk sayılmaz — kopuşun kendi
-mandal / durdurma yolu var; ilk sürüş yanlışlıkla kesilmesin.
+atlanır (ilk ATLA günlüğe + olaya — sessiz değil). Kesik iki yolla kalkar: (1) tetik anında kuyruktaki en büyük sıradan SONRAKİ
+bir STOP (yukarıdan gelen durdurma niyeti — `stop_all_coils`) porta yazılınca; (2) INC-D-26: HC "durdu"ya çekilirken —
+kopuş (`on_disconnect`) · mandal Sıfırla · durmuş HC'de yeni START (`kaldir`); o ana dek ÜRETİLMİŞ RUN'lar (sıra ≤ eşik) yine
+YAZILMAZ (BAYAT). Bağlantı KİMLİĞİ tek başına kesiği kaldırmaz (D1.55 canlandırması HC "çalışıyor" durumunu taşır). Kartın
+watchdog satırı önce gelirse de aynı kesik kurulur (gecikmiş RUN o zaman da yazılmaz) ve olay İKİNCİ kez yayınlanmaz; kesik STOP'la
+kalktıktan sonra ölü-adam süresi içinde işlenen satır da AYNI olaydır (G2a-1). Bağlantı değişince (yeniden bağlanma) boşluk
+sayılmaz — kopuşun kendi mandal / durdurma yolu var; ilk sürüş yanlışlıkla kesilmesin.
 
 Ölü-adam süresi (firmware 1 500 ms) ve ACİL DURDUR DEĞİŞMEZ. Eşik < 1,5 sn: yazım + iletim gecikmesi payı; > 2 × keep-alive
 (0,5 sn) — olağan akışta tetiklenmez (DY2: 94 normal seansta boşluk > 1 sn 0; yükte en uzun olağan aralık 1,31 sn). Kapı: tests/test_DY1_*.py.
@@ -36,7 +39,7 @@ UYARI_S = 1.0
 OZET_ARALIGI_S = 60.0
 _OZET_AZAMI = 2000
 
-YAZ, KES, ATLA = "yaz", "kes", "atla"
+YAZ, KES, ATLA, BAYAT = "yaz", "kes", "atla", "bayat"
 
 
 def _saat() -> float:
@@ -73,19 +76,26 @@ class CanlilikBekcisi:
         self._son_baglanti = None
         self._kesik = False
         self._kesik_sira = 0
+        self._bayat_sira = 0
+        self._atla_sayisi = 0
+        self._kalkis: float | None = None
         self._olay_yayinlandi = False
         self._son_bosluk_s = 0.0
         self._surus_bitti: float | None = None
         self._araliklar: list[float] = []
         self._son_ozet = _saat()
 
-    def karar(self, run: bool, sira: int, baglanti) -> str:
-        """Yazımdan HEMEN ÖNCE: YAZ · KES (ilk tetik — çağıran STOP yazar + olayı yayınlar) · ATLA (kesik sürüyor)."""
+    def karar(self, run: bool, sira: int, baglanti, kuyruk_azami=None) -> str:
+        """Yazımdan HEMEN ÖNCE: YAZ · KES (ilk tetik — çağıran STOP yazar + olayı yayınlar) · ATLA (kesik sürüyor) · BAYAT (kesik
+        `kaldir` ile kalktı ama paket ondan ÖNCE üretilmiş). `kuyruk_azami`: yalnız tetikte çağrılır → kuyruktaki en büyük sıra (GY-2)."""
         if not run:
             return YAZ
         with self._kilit:
             if self._kesik:
+                self._atla_sayisi += 1
                 return ATLA
+            if 0 < int(sira or 0) <= self._bayat_sira:
+                return BAYAT
             simdi = _saat()
             if (
                 self._son_run
@@ -94,7 +104,10 @@ class CanlilikBekcisi:
                 and simdi - self._son_yazim > self.esik_s
             ):
                 self._kesik = True
-                self._kesik_sira = int(sira or 0)
+                # GY-2: eşik TETİK ANINDA kuyruktaki en büyük sıra — tetikten önce kuyruğa girmiş bir STOP kesiği kaldırırsa
+                # arkasındaki bayat RUN kart durduktan sonra yazılırdı.
+                self._kesik_sira = max(int(sira or 0), int(kuyruk_azami() if callable(kuyruk_azami) else 0))
+                self._atla_sayisi = 0
                 self._son_bosluk_s = simdi - self._son_yazim
                 # DY-3: kart en geç son RUN + ölü-adam süresinde durdu (boşluk daha kısaysa ŞİMDİ — STOP şimdi yazılıyor).
                 self._surus_bitti = min(simdi, self._son_yazim + OLU_ADAM_S)
@@ -115,6 +128,8 @@ class CanlilikBekcisi:
                 self._kesik = False
                 self._olay_yayinlandi = False
                 self._surus_bitti = None
+                self._atla_sayisi = 0
+                self._kalkis = simdi  # G2a-1: kartın tamponlanmış satırı bundan sonra işlenebilir
         if run:  # SHP-21: bobin sürülüyor → uyku / ekran kapanması engeli (kilit dışında; fırlatmaz, beklemez)
             uyku_onleyici.surus_goruldu()
         return aralik
@@ -132,9 +147,14 @@ class CanlilikBekcisi:
         (gönderici bu kesik için zaten yayınladıysa False)."""
         with self._kilit:
             if not self._kesik:
+                simdi = _saat()
+                if self._kalkis is not None and simdi - self._kalkis <= OLU_ADAM_S:
+                    # G2a-1: kesik az önce STOP'la kalktı — bu satır AYNI ölü-adamın kartta tamponlanmış izi (DY2: 30–920 ms gecikme);
+                    # yeniden kesik ve İKİNCİ olay yok (STOP zaten yazıldı, HC durdu).
+                    return False
                 self._kesik = True
                 self._kesik_sira = int(son_sira or 0)
-                simdi = _saat()
+                self._atla_sayisi = 0
                 # DY-3: kartın ölü-adamı son yazımdan ölü-adam süresi sonra keser (satır donma / uykudan sonra işlenebilir).
                 self._surus_bitti = simdi if self._son_yazim is None else min(simdi, self._son_yazim + OLU_ADAM_S)
                 # SHP-21: satır uykudan / donmadan sonra işlenir → boşluk uyku ayrımı için olay yüküne gider.
@@ -143,6 +163,33 @@ class CanlilikBekcisi:
                 return False
             self._olay_yayinlandi = True
             return True
+
+    def kaldir(self, bayat_sira: int = 0) -> int | None:
+        """INC-D-26: HC "durdu"ya çekilirken (kopuş / Sıfırla / durmuş HC'de yeni START — çağıran HC'nin durum kilidi altında) kesiği
+        kaldırır. O ana dek üretilmiş paketler (sıra ≤ max(`bayat_sira`, tetik sırası)) BAYAT kalır; sonraki ilk RUN boşluk sayılmaz.
+        Dönen: kesik vardıysa atlanan RUN sayısı, yoksa None (no-op)."""
+        with self._kilit:
+            if not self._kesik:
+                return None
+            atlanan = self._atla_sayisi
+            self._kesik = False
+            self._olay_yayinlandi = False
+            self._surus_bitti = None
+            self._son_run = False
+            self._atla_sayisi = 0
+            self._bayat_sira = max(self._bayat_sira, self._kesik_sira, int(bayat_sira or 0))
+            return atlanan
+
+    @property
+    def atla_sayisi(self) -> int:
+        """Bu kesikte atlanan RUN sayısı (ilk ATLA günlüğe + olaya)."""
+        with self._kilit:
+            return self._atla_sayisi
+
+    @property
+    def kesik_sira(self) -> int:
+        with self._kilit:
+            return self._kesik_sira
 
     @property
     def kesik(self) -> bool:

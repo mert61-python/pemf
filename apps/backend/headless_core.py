@@ -1392,7 +1392,9 @@ class HeadlessCore:
         if "Watchdog Timeout" in decoded:
             # DY-1: kesik kurulur (kuyruktaki gecikmiş RUN artık yazılmaz); gönderici bu kesik için olayı zaten yayınladıysa TEKRAR yok.
             bekci = getattr(self, "_canlilik_bekcisi", None)
-            if bekci is None or bekci.kart_watchdog(getattr(self, "_hw_son_kuyruk_sira", 0)):
+            if bekci is None or bekci.kart_watchdog(
+                max(int(getattr(self, "_hw_son_kuyruk_sira", 0) or 0), self._hw_kuyruk_azami_sira())  # GY-2
+            ):
                 veri = {"message": decoded}
                 if bekci is not None:
                     veri["surus_bitti_mono"] = bekci.surus_bitti_mono  # DY-3: kayıt süresi kartın sürdüğü ana dek
@@ -1427,17 +1429,21 @@ class HeadlessCore:
                 priority=EventPriority.HIGH,
             )
 
-    def _canlilik_kesigini_isle(self, conn, bekci) -> None:
-        """DY-1 tetiği (gönderici iş parçacığı): gecikmiş RUN yazılmadı → hemen STOP yaz (kart 1,2–1,5 sn aralığında henüz
-        durmamış olabilir), operatöre / günlüğe söyle, kartın watchdog'uyla AYNI olay zinciri (bu kesik için tek kez)."""
+    def _canlilik_kesigini_isle(self, conn, bekci) -> bool:
+        """DY-1 tetiği (gönderici iş parçacığı): gecikmiş RUN yazılmadı → hemen STOP yaz (kart 1,4–1,5 sn aralığında henüz
+        durmamış olabilir), operatöre / günlüğe söyle, kartın watchdog'uyla AYNI olay zinciri (bu kesik için tek kez).
+        Dönen: STOP porta yazıldı mı. INC-D-26 (GY-1): False ise çağıran bağlantıyı ana yazım yolundaki gibi DÜŞÜRÜR — kesik
+        sürerken her RUN atlandığı için porta yazım denenmez, ölü tutamak (uyku sonrası USB) başka türlü fark edilmezdi."""
         bosluk_ms = int(round(bekci.son_bosluk_s * 1000))
+        yazildi = False
         try:
             stop = build_stm32_zero_duty_packet()
             conn.write(stop)
             self._hw_yazimi_kaydet(stop, 0)
             bekci.yazildi(False, 0, conn)
+            yazildi = True
         except Exception as exc:
-            # Yazılamazsa kart zaten paket almıyor → 1,5 sn ölü-adam keser; bağlantı hatası bir sonraki yazımda ele alınır.
+            # Yazılamazsa kart zaten paket almıyor → 1,5 sn ölü-adam keser; çağıran bağlantıyı düşürür (yeniden bağlanma).
             dongu_hatasini_bildir(
                 "[DY-1] STOP yazilamadi: %s", exc, logger=self.logger, seviye=logging.WARNING, exc_info=False
             )
@@ -1456,6 +1462,30 @@ class HeadlessCore:
                 priority=EventPriority.CRITICAL,
             )
             self._tum_bobinleri_sifirla_yayinla()
+        return yazildi
+
+    def _hw_kuyruk_azami_sira(self) -> int:
+        """GY-2: gönderici kuyruğundaki en büyük paket sırası (kesik eşiği tetik anındaki kuyruğu kapsasın). Sıralı olmayan / işaret
+        öğeleri 0 sayılır."""
+        q = self._hw_send_queue
+        with q.mutex:
+            ogeler = list(q.queue)
+        return max((int(getattr(getattr(x, "paket", x), "sira", 0) or 0) for x in ogeler), default=0)
+
+    def canlilik_kesigini_kaldir(self, neden: str, uretilen: int = 0) -> bool:
+        """INC-D-26: DY-1 kesiğini kaldır (HC "durdu"ya çekilirken, HC durum kilidi altında: kopuş / Sıfırla / durmuş HC'de yeni START).
+        O ana dek üretilmiş paketler (HC'nin son sırası `uretilen`, kuyruk, gönderilmiş son sıra) BAYAT kalır. Dönen: kesik vardı mı."""
+        bekci = getattr(self, "_canlilik_bekcisi", None)
+        if bekci is None:
+            return False
+        esik = max(int(uretilen or 0), int(getattr(self, "_hw_son_kuyruk_sira", 0) or 0), self._hw_kuyruk_azami_sira())
+        atlanan = bekci.kaldir(esik)
+        if atlanan is None:
+            return False
+        self.logger.warning(
+            "[DY-1] kesik kalkti (%s): %d RUN atlanmisti; sira <= %d bayat, yeni surus yazilir", neden, atlanan, esik
+        )
+        return True
 
     def _canlilik_olcusu(self, aralik, bekci) -> None:
         """DY-1 (1): paket aralığı ölçüsü — > 1 sn aralık hemen UYARI, dakikada bir p50 / p99 / azami özeti (yalnız sürüş varken)."""
@@ -1562,6 +1592,28 @@ class HeadlessCore:
         # ====================================================================
         def _aktif_baglanti():
             return baglanti.aktif()
+
+        def _baglantiyi_dusur(conn) -> None:
+            """Yazım hatası → bağlantıyı düşür (ana yazım yolu + INC-D-26 kesik STOP'u yazılamadı)."""
+            # Paylaşılan durumu YALNIZ hâlâ bu bağlantıysa düşür (araya yeni bir
+            # bağlantı girmiş olabilir — eski yazma hatası onu öldürmemeli).
+            _benim = baglanti.aktif() is conn
+            if _benim:
+                baglanti.gecersizle()
+                self._set_stm_connected(False)
+            # DENETIM P2: port KAPATILMIYORDU. Yeniden-baglanma kosulu
+            # `not serial_conn or not serial_conn.is_open` oldugundan, yalnizca
+            # "baglanti koptu" BAYRAGINI dusurmek hicbir zaman reconnect tetiklemiyordu →
+            # USB yarim-kopmasinda (kablo gevsemesi/surucu hatasi) port sonsuza dek acik
+            # ama olu kaliyor, bobin komutlari sessizce kayboluyordu. Acikca kapat →
+            # dongu basindaki reconnect devreye girer. (Bu arada keep-alive kesildigi icin
+            # firmware olu-adam devresi 1.5 sn'de bobinleri sifirlar = fail-safe yon.)
+            try:
+                transport.close_serial(conn)
+            except Exception:
+                pass
+            with payload_lock:
+                last_payload[0] = None  # kopuk baglantida BAYAT paketi tekrar oynatma
 
         def connect_serial() -> None:
             # Eski bağlantıyı KAPAT ve nesli ilerlet → o nesle ait reader artık "yabancı"dır.
@@ -1755,11 +1807,30 @@ class HeadlessCore:
                     # DY-1: kart bobin sürerken (son yazılan RUN) > ESIK_S (1,4 sn) yazılamadıysa kart ölü-adama girmiş olabilir → bu RUN
                     # bobini YENİDEN AÇARDI: yazılmaz, STOP + kartın watchdog zinciri (mandal, seans ACİL DURDUR) — tek kez.
                     _run = _cb.run_paketi_mi(stm_msg)
-                    _karar = bekci.karar(_run, _sira, _yaz_conn)
+                    _karar = bekci.karar(_run, _sira, _yaz_conn, self._hw_kuyruk_azami_sira)
                     if _karar == _cb.KES:
-                        self._canlilik_kesigini_isle(_yaz_conn, bekci)
+                        if not self._canlilik_kesigini_isle(_yaz_conn, bekci):
+                            _baglantiyi_dusur(
+                                _yaz_conn
+                            )  # INC-D-26 (GY-1): STOP yazılamadı → ölü tutamak, yeniden bağlan
                         continue
                     if _karar == _cb.ATLA:
+                        if bekci.atla_sayisi == 1:  # INC-D-26: sessiz değil — kesik başına TEK günlük satırı + olay
+                            dongu_hatasini_bildir(
+                                "[DY-1] kesik suruyor -> RUN ATLANDI (bobin SURULMUYOR, sira %d); kopus / Sifirla / yeni BASLAT ile kalkar",
+                                _sira,
+                                logger=self.logger,
+                                seviye=logging.WARNING,
+                                exc_info=False,
+                            )
+                            self._publish_event(
+                                "hardware.stm.canlilik_atlandi",
+                                {"sira": _sira, "kesik_sira": bekci.kesik_sira},
+                                priority=EventPriority.HIGH,
+                            )
+                        continue
+                    if _karar == _cb.BAYAT:
+                        self.logger.debug("[DY-1] kesikten once uretilmis RUN yazilmadi (sira %d)", _sira)
                         continue
                     try:
                         with payload_lock:
@@ -1773,26 +1844,7 @@ class HeadlessCore:
                         dongu_hatasini_bildir(
                             "[STM32 SEND] %s", exc, logger=self.logger, seviye=logging.WARNING, exc_info=False
                         )
-                        # Paylaşılan durumu YALNIZ hâlâ bu bağlantıysa düşür (araya yeni bir
-                        # bağlantı girmiş olabilir — eski yazma hatası onu öldürmemeli).
-                        _benim = baglanti.aktif() is _yaz_conn
-                        if _benim:
-                            baglanti.gecersizle()
-                        if _benim:
-                            self._set_stm_connected(False)
-                        # DENETIM P2: port KAPATILMIYORDU. Yeniden-baglanma kosulu
-                        # `not serial_conn or not serial_conn.is_open` oldugundan, yalnizca
-                        # "baglanti koptu" BAYRAGINI dusurmek hicbir zaman reconnect tetiklemiyordu →
-                        # USB yarim-kopmasinda (kablo gevsemesi/surucu hatasi) port sonsuza dek acik
-                        # ama olu kaliyor, bobin komutlari sessizce kayboluyordu. Acikca kapat →
-                        # dongu basindaki reconnect devreye girer. (Bu arada keep-alive kesildigi icin
-                        # firmware olu-adam devresi 1.5 sn'de bobinleri sifirlar = fail-safe yon.)
-                        try:
-                            transport.close_serial(_yaz_conn)
-                        except Exception:
-                            pass
-                        with payload_lock:
-                            last_payload[0] = None  # kopuk baglantida BAYAT paketi tekrar oynatma
+                        _baglantiyi_dusur(_yaz_conn)
                     else:
                         # D1.55: yazım izi — E-stop "STOP porta YAZILDI" bilgisini buradan okur
                         # (`hw_stop_yazildi_bekle`). `else`: izin kendisi yazım hatası sayılmaz.

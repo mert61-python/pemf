@@ -6565,6 +6565,13 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "[DY-1] kesik suruyor -> RUN ATLANDI (bobin SURULMUYOR, sira %d); kopus / Sifirla / yeni BASLAT ile kalkar",
+     "gerekce": "günlük / döngü hata etiketi (INC-D-26) — geliştirici içindir, Türkçe kalır",
+     "turler": [
+      "cagri"
+     ]
     }
    ],
    "birlesikIstisna": [
