@@ -52,7 +52,7 @@ E = {
         "dk": "{} dakika",
         "altBilgi": "Veteriner PEMF Seans Sistemi v{}",
         "hasta": {
-            "Yaş:": "3",
+            "Yaş:": "3 yıl",  # INC-E-22: arayüz kartıyla aynı (eskiden birimsiz "3")
             "Tür:": "Kedi",
             "Irk:": "Tekir",
             "Ağırlık:": "4,2 kg",
@@ -76,7 +76,7 @@ E = {
         "dk": "{} min",
         "altBilgi": "Veterinary PEMF Session System v{}",
         "hasta": {
-            "Age:": "3",
+            "Age:": "3 years",  # INC-E-22
             "Species:": "Kedi",
             "Breed:": "Tekir",
             "Weight:": "4.2 kg",
@@ -185,7 +185,8 @@ def test_TE7_KRITIK_hasta_KAYDINDAKI_yas_tur_irk_seans_PDF_inde_gorunur(o, dil):
     b = _iki_sutunlu(story, e["yas"])
     alinan = {k: b.get(e[k]) for k in ("yas", "turIrk", "agirlik", "sahip")}
     agirlik = {"tr": "4,2 kg", "en": "4.2 kg"}[dil]  # UX-019: birimli + dil ondalığı (eskiden "4.2")
-    assert alinan == {"yas": "3", "turIrk": "Kedi / Tekir", "agirlik": agirlik, "sahip": "Deneme Sahip"}, (
+    yas = {"tr": "3 yıl", "en": "3 years"}[dil]  # INC-E-22: birimli (eskiden "3")
+    assert alinan == {"yas": yas, "turIrk": "Kedi / Tekir", "agirlik": agirlik, "sahip": "Deneme Sahip"}, (
         f"hasta kaydında DOLU bilgi PDF'te yok ({dil}): {alinan}"
     )
     metin = _pdf_metni(yol)
@@ -223,7 +224,9 @@ def test_TE7_seans_PARAMETRESI_varsa_once_o_bos_parametre_kayda_duser():
     g = PDFReportGenerator.__new__(PDFReportGenerator)
     prm = {"patient_age": {"value": "7"}, "patient_species": {"value": "  "}}
     satir = dict(g._session_info_rows({}, prm, True, hasta={"age": "3", "species": "Köpek"}))
-    assert (satir["Hasta Yaşı"], satir["Tür/Irk"]) == ("7", "Köpek"), satir
+    assert (satir["Hasta Yaşı"], satir["Tür/Irk"]) == ("7 yıl", "Köpek"), (
+        satir
+    )  # INC-E-22: yaş birimli (parametre 7, kayıt 3)
 
 
 def test_TE7_hasta_kaydi_OKUNAMAZSA_rapor_yine_uretilir_ve_uyarir(o, caplog, monkeypatch):

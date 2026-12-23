@@ -5,6 +5,7 @@ Veteriner PEMF tedavi seansları için profesyonel PDF raporları oluşturur
 """
 
 import logging
+import math
 import os
 import re
 import sys
@@ -103,17 +104,42 @@ def _tarih_metni(deger, saat: bool = False):
     return f"{gun} {an.strftime('%H:%M')}" if saat else gun
 
 
-def _agirlik_metni(deger):
-    """UX-019: ağırlık BİRİMLİ ve dile göre ondalık — TR "4,2 kg", EN "4.2 kg" (eskiden "4.2"). Sayıya çevrilemeyen değer AYNEN."""
-    if _bos_mu(deger):
-        return deger
-    ham = str(deger).strip().lower().removesuffix("kg").strip().replace(",", ".")
+def _kayitli_sayi(deger, birim: str = ""):
+    """Kayıttaki sayı metni → float (TR virgülü, büyük / küçük harf duyarsız birim eki atılır); sayı değil / sonsuz / NaN → None."""
+    ham = str(deger).strip().lower().removesuffix(birim).strip().replace(",", ".")
     try:
         sayi = float(ham)
     except ValueError:
+        return None
+    return sayi if math.isfinite(sayi) else None
+
+
+def _sayi_yazimi(sayi: float) -> str:
+    """INC-E-31 (2) / INC-E-22: kayıtlı sayı YUVARLANMAZ — tam sayı "4", ondalıklı en kısa gösterim (`repr`: 4.256 → "4.256"; arayüzün
+    `String(n)` eşi); ondalık ayırıcı istek dilinde (TR virgül)."""
+    metin = str(int(sayi)) if sayi.is_integer() else repr(sayi)
+    return metin.replace(".", ",") if ceviri.etkin_dil() == "tr" else metin
+
+
+def _agirlik_metni(deger):
+    """UX-019: ağırlık BİRİMLİ ve dile göre ondalık — TR "4,2 kg", EN "4.2 kg" (eskiden "4.2"). Sayıya çevrilemeyen değer AYNEN.
+    INC-E-31 (2) (Y665): kayıtlı değer AYNEN — eskiden 2 ondalığa yuvarlanıyordu ("4.256" → "4,26 kg", "0.035" → "0,04 kg")."""
+    if _bos_mu(deger):
         return deger
-    metin = f"{sayi:.2f}".rstrip("0").rstrip(".")
-    return f"{metin.replace('.', ',') if ceviri.etkin_dil() == 'tr' else metin} kg"
+    sayi = _kayitli_sayi(deger, "kg")
+    return deger if sayi is None else f"{_sayi_yazimi(sayi)} kg"
+
+
+def _yas_metni(deger):
+    """INC-E-22 (Y639, E:G5-H K-e22 (a)): yaş kayıtta YIL (ondalık; UX-012'nin ay girişi yıla çevrilir, 4 ay → "0.33") — PDF arayüzün
+    kartıyla AYNI okunur (`PatientScreen.yasMetni`): 1 yaşından küçük "4 ay" (yıl × 12, yarım YUKARI — JS `Math.round` eşi, en az 1),
+    değilse "2,5 yıl"; sayı olmayan / negatif (eski serbest metin) ve boş AYNEN. Eskiden ham "0.33" / birimsiz "3"."""
+    n = _kayitli_sayi(deger)
+    if n is None or n < 0:
+        return deger
+    if 0 < n < 1:
+        return ceviri.t("pdf.yas.ay", count=max(1, math.floor(n * 12 + 0.5)))
+    return ceviri.t("pdf.yas.yil", count=n, n=_sayi_yazimi(n))
 
 
 def _fmt_num(v, fmt: str = "{:.1f}") -> str:
@@ -983,7 +1009,7 @@ class PDFReportGenerator:
                 ]
             ]
             if not ornek or yas is not None:
-                hasta_satirlari.append([ceviri.t("pdf.seans.hastaYasi"), yas])
+                hasta_satirlari.append([ceviri.t("pdf.seans.hastaYasi"), _yas_metni(yas)])  # INC-E-22: "4 ay"
             hasta_satirlari.append(
                 [
                     ceviri.t("pdf.seans.turHucreHatti") if ornek else ceviri.t("pdf.seans.turIrk"),
@@ -1189,7 +1215,7 @@ class PDFReportGenerator:
             # formunda yaş / kilo / soyadı yok → BOŞSA satır basılmaz (doluysa — eski kayıt — basılır).
             patient_info = [[ceviri.t("pdf.hasta.ornekAdi"), ad]]
             if _hasta_degeri(parameters, hasta, "age") is not None:
-                patient_info.append([ceviri.t("pdf.hasta.yas"), _alan("age")])
+                patient_info.append([ceviri.t("pdf.hasta.yas"), _yas_metni(_alan("age"))])
             patient_info += [
                 [ceviri.t("pdf.hasta.ornekTur"), _alan("species")],
                 [ceviri.t("pdf.hasta.hucreHatti"), _alan("breed")],
@@ -1208,7 +1234,7 @@ class PDFReportGenerator:
                     ceviri.t("pdf.hasta.soyadi"),
                     parameters.get('patient_surname', {}).get('value') or session.get('patient_surname') or bos,
                 ],
-                [ceviri.t("pdf.hasta.yas"), _alan("age")],
+                [ceviri.t("pdf.hasta.yas"), _yas_metni(_alan("age"))],  # INC-E-22: arayüz kartıyla aynı
                 [ceviri.t("pdf.hasta.tur"), _alan("species")],
                 [ceviri.t("pdf.hasta.irk"), _alan("breed")],
                 [ceviri.t("pdf.hasta.agirlik"), _agirlik_metni(_alan("weight"))],  # UX-019: birimli

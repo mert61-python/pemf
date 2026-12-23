@@ -1015,6 +1015,12 @@
     },
     "xai": {
       "goruntuOkunamadi": "(görüntü okunamadı: {{g}})"
+    },
+    "yas": {
+      "ay_one": "{{count}} ay",
+      "ay_other": "{{count}} ay",
+      "yil_one": "{{n}} yıl",
+      "yil_other": "{{n}} yıl"
     }
   },
   "seans": {

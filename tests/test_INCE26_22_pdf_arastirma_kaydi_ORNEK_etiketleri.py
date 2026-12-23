@@ -162,7 +162,9 @@ def test_INCE22_hasta_raporu_basligi_arastirma_kaydinda_UX040_etiketleri_ve_SIRA
 def test_INCE22_arastirma_kaydinda_DOLU_yas_agirlik_BASILIR(o, dil):
     etiketler, d = _satirlar(_baslik(o, dil, dict(ORNEK, age="2", weight="0.03")))
     assert etiketler == B[dil]["ornekDolu"], f"dolu yaş / ağırlık satırı düştü ({dil}): {etiketler}"
-    assert "2" in str(d[B[dil]["ornekDolu"][1]]) and "0" in str(d[B[dil]["ornekDolu"][4]]), d
+    # INC-E-22 / INC-E-31 (2): arayüz kartı biçimi
+    beklenen = {"tr": ("2 yıl", "0,03 kg"), "en": ("2 years", "0.03 kg")}[dil]
+    assert (d[B[dil]["ornekDolu"][1]], d[B[dil]["ornekDolu"][4]]) == beklenen, d
 
 
 @pytest.mark.parametrize(

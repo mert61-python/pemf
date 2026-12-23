@@ -1015,6 +1015,12 @@
     },
     "xai": {
       "goruntuOkunamadi": "(image could not be read: {{g}})"
+    },
+    "yas": {
+      "ay_one": "{{count}} month",
+      "ay_other": "{{count}} months",
+      "yil_one": "{{n}} year",
+      "yil_other": "{{n}} years"
     }
   },
   "seans": {
