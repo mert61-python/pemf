@@ -101,3 +101,24 @@ describe("SHP-12 d · SHP-13 f · UX-058 — hasta kartı", () => {
     expect(AD_TABANI).toBeGreaterThanOrEqual(150); // simge (24) + boşluk: ada ≥ 110 px
   });
 });
+
+describe("UX-058 — ev sahibinde ekran dili 'Hayvanlarım'", () => {
+  it("KRİTİK: ev sahibinde düğme 'Hayvan Ekle', sayaç 'N hayvan', arama 'Hayvan ara', boş liste 'Henüz kayıtlı hayvanınız yok.'", async () => {
+    const u = await ekran([HASTA("h1", "Mia", { operator_email: "a@x.com" })], SAHIP);
+    expect(u.getByText(i18n.t("hasta.sozluk.sahip.ekle"))).toBeTruthy();
+    expect(u.queryByText(i18n.t("hasta.sozluk.klinikEkran.yeniKayit"))).toBeNull();
+    expect(u.getByTestId("hasta-sayac").props.children).toBe(i18n.t("hasta.liste.toplamSahip", { count: 1 }));
+    expect(u.getByLabelText(i18n.t("hasta.sozluk.sahip.araEtiketi"))).toBeTruthy();
+    u.unmount();
+    const bos = await ekran([], SAHIP);
+    expect(bos.getByText(i18n.t("hasta.sozluk.sahip.bos"))).toBeTruthy();
+    expect(bos.queryByText(i18n.t("hasta.liste.bos"))).toBeNull();
+  });
+
+  it("KARŞIT: veteriner ekran dili AYNEN ('Yeni Hasta Kayıt', 'N hasta')", async () => {
+    const u = await ekran([HASTA("h1", "Mia")], VET);
+    expect(u.getByText(i18n.t("hasta.sozluk.klinikEkran.yeniKayit"))).toBeTruthy();
+    expect(u.getByTestId("hasta-sayac").props.children).toBe(i18n.t("hasta.liste.toplam", { count: 1 }));
+    expect(u.queryByText(i18n.t("hasta.sozluk.sahip.ekle"))).toBeNull();
+  });
+});

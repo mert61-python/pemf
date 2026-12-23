@@ -119,6 +119,8 @@
     "eslesmeGerekli": "Bu cihaz eşleştirilmemiş — hastaları görmek için cihaz ekranındaki eşleştirme kodunu girin.",
     "gosterilenArastirma_one": "{{gosterilen}} / {{count}} örnek gösteriliyor",
     "gosterilenArastirma_other": "{{gosterilen}} / {{count}} örnek gösteriliyor",
+    "gosterilenSahip_one": "{{gosterilen}} / {{count}} hayvan gösteriliyor",
+    "gosterilenSahip_other": "{{gosterilen}} / {{count}} hayvan gösteriliyor",
     "gosterilen_one": "{{gosterilen}} / {{count}} hasta gösteriliyor",
     "gosterilen_other": "{{gosterilen}} / {{count}} hasta gösteriliyor",
     "seansBaslatEtiketi": "{{name}} için seans başlat",
@@ -128,6 +130,8 @@
     "silEtiketi": "{{name}} kaydını sil",
     "toplamArastirma_one": "{{count}} örnek",
     "toplamArastirma_other": "{{count}} örnek",
+    "toplamSahip_one": "{{count}} hayvan",
+    "toplamSahip_other": "{{count}} hayvan",
     "toplam_one": "{{count}} hasta",
     "toplam_other": "{{count}} hasta",
     "tumKapsamEtiketi": "Tüm {{tumKapsamKucuk}} {{kayitlarAd}}",
@@ -205,6 +209,8 @@
       "yeniKayit": "Yeni Hasta Kayıt"
     },
     "sahip": {
+      "araEtiketi": "Hayvan ara",
+      "araYer": "Hayvan adı ara...",
       "belirtme": "hayvanınıza",
       "benimListe": "Hayvanlarım",
       "bos": "Henüz kayıtlı hayvanınız yok.",

@@ -83,7 +83,12 @@ export function PatientScreen() {
   // SG.G1 / G2: kapsam düğmelerinin dili profile göre (araştırmada "Tüm Ekip" / "Benim Örneklerim"; veteriner metinleri AYNEN).
   const evSahibi = userMode === "pet_owner";
   const arastirmaProfili = !!isResearcher || userMode === "researcher";
-  const SK = profilSozlugu({ petOwner: evSahibi, researcher: arastirmaProfili });
+  // UX-058: ev sahibinde ekran dili "Hayvanlarım" — profil sözlüğünün sahip dalı klinik EKRAN metinlerini paylaşıyordu ("Yeni Hasta Kayıt",
+  // "Henüz hasta kaydı yok", "Hasta veya sahip ara"); bu ekranın metinleri burada ezilir (sözlük dosyası tablo dışı — K-e24).
+  const SK0 = profilSozlugu({ petOwner: evSahibi, researcher: arastirmaProfili });
+  const SK = evSahibi
+    ? { ...SK0, yeniKayit: t("hasta.sozluk.sahip.ekle"), bosListe: t("hasta.sozluk.sahip.bos"), araEtiketi: t("hasta.sozluk.sahip.araEtiketi"), araYer: t("hasta.sozluk.sahip.araYer") }
+    : SK0;
   const { session } = useAuth();
   // ⚠️ DENETİM 2026-08-09 (Tier 1): kimlik AKTİF OPERATÖRDÜR, giriş e-postası değil.
   // Klinik tek Supabase hesabını paylaşıyor → her hasta aynı hesaba damgalanıyor ve
@@ -376,10 +381,14 @@ export function PatientScreen() {
     : matchedPatients.length === patients.length
       ? arastirmaSayaci
         ? t("hasta.liste.toplamArastirma", { count: patients.length })
-        : t("hasta.liste.toplam", { count: patients.length })
+        : evSahibi
+          ? t("hasta.liste.toplamSahip", { count: patients.length }) // UX-058: "2 hayvan"
+          : t("hasta.liste.toplam", { count: patients.length })
       : arastirmaSayaci
         ? t("hasta.liste.gosterilenArastirma", { gosterilen: matchedPatients.length, count: patients.length })
-        : t("hasta.liste.gosterilen", { gosterilen: matchedPatients.length, count: patients.length });
+        : evSahibi
+          ? t("hasta.liste.gosterilenSahip", { gosterilen: matchedPatients.length, count: patients.length })
+          : t("hasta.liste.gosterilen", { gosterilen: matchedPatients.length, count: patients.length });
 
   // ── SON ANALİZ ÖZETİ (sahip isteği 2026-09-12: "pet owner için ne ekleyebiliriz") ──
   // "Mia'ya en son ne zaman baktırdım?" sorusunun tek bakışta cevabı.

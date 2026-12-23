@@ -68,7 +68,8 @@ beforeEach(() => {
 
 async function formAc(kip: Kip = VET) {
   const u = await ekran([HASTA("h1", "Mia")], kip);
-  fireEvent.press(u.getByText(i18n.t("hasta.sozluk.klinikEkran.yeniKayit")));
+  // UX-058: ev sahibinde düğme "Hayvan Ekle"
+  fireEvent.press(u.getByText(i18n.t(kip === SAHIP ? "hasta.sozluk.sahip.ekle" : "hasta.sozluk.klinikEkran.yeniKayit")));
   return u;
 }
 

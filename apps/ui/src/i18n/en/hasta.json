@@ -119,6 +119,8 @@
     "eslesmeGerekli": "This device is not paired — enter the pairing code shown on the device screen to see the patients.",
     "gosterilenArastirma_one": "Showing {{gosterilen}} of {{count}} sample",
     "gosterilenArastirma_other": "Showing {{gosterilen}} of {{count}} samples",
+    "gosterilenSahip_one": "Showing {{gosterilen}} of {{count}} pet",
+    "gosterilenSahip_other": "Showing {{gosterilen}} of {{count}} pets",
     "gosterilen_one": "Showing {{gosterilen}} of {{count}} patient",
     "gosterilen_other": "Showing {{gosterilen}} of {{count}} patients",
     "seansBaslatEtiketi": "Start session for {{name}}",
@@ -128,6 +130,8 @@
     "silEtiketi": "Delete record for {{name}}",
     "toplamArastirma_one": "{{count}} sample",
     "toplamArastirma_other": "{{count}} samples",
+    "toplamSahip_one": "{{count}} pet",
+    "toplamSahip_other": "{{count}} pets",
     "toplam_one": "{{count}} patient",
     "toplam_other": "{{count}} patients",
     "tumKapsamEtiketi": "All {{tumKapsamKucuk}} {{kayitlarAd}}",
@@ -205,6 +209,8 @@
       "yeniKayit": "New Patient Record"
     },
     "sahip": {
+      "araEtiketi": "Search pets",
+      "araYer": "Search by pet name...",
       "belirtme": "pet",
       "benimListe": "My Pets",
       "bos": "You have no registered pets yet.",
