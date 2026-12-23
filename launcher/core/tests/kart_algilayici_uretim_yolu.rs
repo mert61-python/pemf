@@ -55,6 +55,14 @@ fn KRITIK_INC_C12_uretim_yolu_kart_YOKSA_45_sn_BEKLEMEZ() {
 
 #[test]
 fn INC_C12_kart_varligi_sistemden_PEMF_STM_PORT_u_okur() {
+    // INC-C-18 (C-G5L T5): yoklama düşerse `auto` da `Bilinmiyor` verir ve test BOŞA geçerdi → önce GERÇEK yoklamanın çalıştığı ve `auto`
+    // kuralının bu makinede kesin (Var / Yok) karar verdiği doğrulanır; ancak o zaman SIM'in Bilinmiyor'u ortam değişkeninin OKUNDUĞUNU kanıtlar.
+    #[cfg(windows)]
+    {
+        let portlar = backend::seri_portlari_kos_sureli("powershell", Duration::from_secs(30));
+        assert!(portlar.is_some(), "GERÇEK seri port yoklaması çalışmadı — aşağıdaki iddia boşa geçerdi");
+        assert_ne!(backend::kart_varligi(None, portlar.as_deref()), KartVarligi::Bilinmiyor, "auto kuralı kesin karar vermedi");
+    }
     // Seri olmayan hedef (simülatör) → bilinemez → beklenir; ortam değişkeni okunmasaydı `auto` kuralı uygulanırdı (Var / Yok).
     std::env::set_var(pemf_launcher_core::install::ENV_STM_PORT, "SIM");
     let k = backend::kart_varligi_sistemden();

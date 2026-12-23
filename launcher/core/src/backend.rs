@@ -404,9 +404,15 @@ pub fn komutu_sureli_kos(mut komut: std::process::Command, azami: Duration) -> O
 /// Seri portları yokla (konsol penceresi AÇMADAN — `platform::gizli_komut`; en çok `KART_YOKLAMA_AZAMI`, INC-C-7). PowerShell programı
 /// parametre: testler başlatılamayan bir adla başarısız kolu ölçer. Başlatılamadı / başarısız / süre doldu → `None`.
 pub fn seri_portlari_kos(program: &str) -> Option<Vec<SeriPort>> {
+    seri_portlari_kos_sureli(program, KART_YOKLAMA_AZAMI)
+}
+
+/// `seri_portlari_kos`un süre parametreli gövdesi (INC-C-18 — erken inceleme C-G5L T2 / T6): GERÇEK PowerShell testi yükte 3 sn sınırına
+/// takılmasın diye geniş süreyle, süre sınırı da 1 ms ile DAVRANIŞTAN ölçülür. Üretim yalnız `KART_YOKLAMA_AZAMI` ile çağırır.
+pub fn seri_portlari_kos_sureli(program: &str, azami: Duration) -> Option<Vec<SeriPort>> {
     let mut k = crate::platform::gizli_komut(program);
     k.args(["-NoProfile", "-NonInteractive", "-Command", SERI_PORT_BETIGI]);
-    let (basarili, cikti) = komutu_sureli_kos(k, KART_YOKLAMA_AZAMI)?;
+    let (basarili, cikti) = komutu_sureli_kos(k, azami)?;
     seri_portlari_yorumla(basarili, &cikti)
 }
 
@@ -2315,9 +2321,27 @@ mod tests {
     #[test]
     fn SHP3_seri_portlari_kos_gercek_ve_baslatilamayan() {
         assert_eq!(seri_portlari_kos("pemf-shp3-olmayan-powershell"), None);
+        // INC-C-18 (C-G5L T2): betik / tırnaklama sınaması üretimin 3 sn sınırına bağlı DEĞİL (yükte PowerShell açılışı aşabilir → sahte kırmızı).
         #[cfg(windows)]
-        assert!(seri_portlari_kos("powershell").is_some(), "PowerShell CIM yoklaması çalışmadı (betik / tırnaklama)");
+        assert!(
+            seri_portlari_kos_sureli("powershell", Duration::from_secs(30)).is_some(),
+            "PowerShell CIM yoklaması çalışmadı (betik / tırnaklama)"
+        );
         let _ = kart_varligi_sistemden(); // panik yok; sonucu makinenin donanımına bağlı
+    }
+
+    /// INC-C-18 (C-G5L T6): yoklamanın süre sınırı DAVRANIŞLA kilitli — gövde sınırsız `.output()`a dönerse 1 ms'lik sınırda da sonuç gelir
+    /// (KIRMIZI); üretim sarmalayıcısı `KART_YOKLAMA_AZAMI` ile çağırır.
+    #[cfg(windows)]
+    #[test]
+    fn INC_C18_seri_port_yoklamasi_SURE_SINIRINI_uygular() {
+        let t0 = Instant::now();
+        assert_eq!(seri_portlari_kos_sureli("powershell", Duration::from_millis(1)), None, "1 ms sınırda yoklama sonuç verdi (sınır yok)");
+        assert!(t0.elapsed() < Duration::from_secs(10), "süre sınırında kesilmedi: {:?}", t0.elapsed());
+        let src = include_str!("backend.rs");
+        let g = &src[src.find("pub fn seri_portlari_kos(program").expect("sarmalayıcı yok")..];
+        let g = &g[..g.find('}').expect("gövde")];
+        assert!(g.contains("seri_portlari_kos_sureli(program, KART_YOKLAMA_AZAMI)"), "üretim yoklaması KART_YOKLAMA_AZAMI kullanmıyor: {g}");
     }
 
     /// INC-C-7 (R243 erken inceleme C-G3-6 / GY-1, ORTA): kart yoklaması SÜRE SINIRLI — asılan süreç `azami` dolunca ÖLDÜRÜLÜR ve `None`
