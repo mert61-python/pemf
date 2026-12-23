@@ -122,6 +122,27 @@ describe("INC-A-4 · SON — sayfa sonundaki yazı SVG <text> olsa da ölçülü
   });
 });
 
+// INC-C-25 A kolu (R4a2-TD-2): SON en büyük kaydırılan kabı seçer (kısa içerikte sol RAY menüsü) ve yalnız DİKEY karşılaştırıyordu → rayın sağında
+// duran ACİL DURDUR çubuğu ray'ın son satırını "örtüyor" sayılıyordu (yatay telefonda yanlış pozitif; tabana metinsiz anahtarla girip o hücrenin
+// örtme denetimini susturuyordu). Örtme artık YATAY kesişim de ister.
+describe("INC-C-25 · SON — örtme yatay kesişim de ister (rayın sağındaki çubuk rayı örtmez)", () => {
+  const sayfa = (cubukSol: number) => `
+    <div id="ray" data-stil='{"overflowY":"auto"}' data-olcu="80,80,900,360" data-kutu="0,0,80,360">
+      <div data-kutu="0,330,80,20">Çıkış Yap</div>
+    </div>
+    <div role="button" data-kutu="${cubukSol},300,${400 - cubukSol},60">🚨 ACİL DURDUR (7 bobin)</div>`;
+
+  it("KRİTİK: çubuk rayın SAĞINDA (yatayda kesişmez) → örtmüyor", () => {
+    document.body.innerHTML = sayfa(100);
+    expect(kos<unknown>("SON")).toEqual({ kaydir: true, sonYazi: "Çıkış Yap", orten: false });
+  });
+
+  it("KARŞIT: çubuk rayın ÜSTÜNE taşıyor (yatayda kesişir) → örtüyor", () => {
+    document.body.innerHTML = sayfa(40);
+    expect(kos<unknown>("SON")).toEqual({ kaydir: true, sonYazi: "Çıkış Yap", orten: true });
+  });
+});
+
 describe("INC-A-4 · OLC — kesik ölçütü dikey kırpılmayı (line-clamp) da sayar", () => {
   const kesik = () => kos<{ kesik: string[] }>("OLC")?.kesik;
 

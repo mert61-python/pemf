@@ -99,11 +99,11 @@ OLC = r"""(() => {
 
 SON = r"""(() => { let k = null, en = 0; for (const e of document.querySelectorAll('body *')) { const s = getComputedStyle(e);
     if ((s.overflowY === 'auto' || s.overflowY === 'scroll') && e.scrollHeight > e.clientHeight + 4 && e.clientHeight * e.clientWidth > en) { en = e.clientHeight * e.clientWidth; k = e; } }
-  if (!k) return {kaydir: false}; k.scrollTop = k.scrollHeight; let alt = 0, metin = '';
+  if (!k) return {kaydir: false}; k.scrollTop = k.scrollHeight; let alt = 0, metin = '', sol = 0, sag = 0;
   for (const e of k.querySelectorAll('*')) { if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue; const r = e.getBoundingClientRect();
-    if (r.height > 1 && r.bottom > alt) { alt = r.bottom; metin = (e.innerText ?? e.textContent ?? '').trim().slice(0, 40); } }
-  let ust = null; for (const e of document.querySelectorAll('[role=button]')) if (/ACİL DURDUR/.test(e.innerText || '') && !k.contains(e)) { const r = e.getBoundingClientRect(); if (r.height > 5) ust = r.top; }
-  const orten = ust !== null && alt > ust + 2; k.scrollTop = 0; return {kaydir: true, sonYazi: metin, orten}; })()"""
+    if (r.height > 1 && r.bottom > alt) { alt = r.bottom; sol = r.left; sag = r.right; metin = (e.innerText ?? e.textContent ?? '').trim().slice(0, 40); } }
+  let ust = null, usol = 0, usag = 0; for (const e of document.querySelectorAll('[role=button]')) if (/ACİL DURDUR/.test(e.innerText || '') && !k.contains(e)) { const r = e.getBoundingClientRect(); if (r.height > 5) { ust = r.top; usol = r.left; usag = r.right; } }
+  const orten = ust !== null && alt > ust + 2 && sag > usol + 2 && sol < usag - 2; k.scrollTop = 0; return {kaydir: true, sonYazi: metin, orten}; })()"""
 
 #: Y578: başlıktaki (`kabuk-baslik`) hekim çipi (`operator-cipi`) görünür ve ekranın içinde mi. Başlık yoksa ölçü geçersiz (`baslik: false`).
 HEKIM = r"""(() => { const b = document.querySelector('[data-testid="kabuk-baslik"]'); if (!b) return {baslik: false, cip: false};
@@ -151,8 +151,11 @@ def bulgular(olcum: dict) -> list[str]:
         b.append(f"{on}|tasma")
     for tur in ("disari", "kesik", "binen", "kucuk"):
         b.extend(f"{on}|{tur}|{_metin(x)}" for x in olcum.get(tur, []))
-    if (olcum.get("son") or {}).get("orten"):
-        b.append(f"{on}|acil-durdur-ortuyor")
+    # INC-C-25 A kolu (R4a2-TD-2): örtme bulgusu son satırın METNİYLE — taban yalnız bilinen satırı affeder (metinsiz anahtar o hücrenin
+    # örtme denetimini kalıcı susturuyordu). Ölçü (SON) artık yatay kesişime de bakar: ray menüsünün sağındaki çubuk "örtmez".
+    son = olcum.get("son") or {}
+    if son.get("orten"):
+        b.append(f"{on}|acil-durdur-ortuyor|{_metin(str(son.get('sonYazi') or ''))}")
     if olcum["boyut"] in GENIS_BOYUTLAR and (olcum.get("hekim") or {}).get("cip") is False:
         b.append(f"{on}|hekim-iki-dokunus")
     return sorted(set(b))

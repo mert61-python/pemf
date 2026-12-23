@@ -140,7 +140,7 @@ def test_KRITIK_bulgu_anahtari_piksel_sayisindan_arinmis_ve_kararli():
         disari=["Yeni Hasta [-4–380]"],
         binen=["7 / 7 ⨯ Ana Ekran"],
         kucuk=["aygun@x.com 113×29"],
-        son={"orten": True},
+        son={"orten": True, "sonYazi": "Hasta Ekle"},
     )
     b = et.bulgular(o)
     assert "control|telefon|tasma" in b
@@ -149,7 +149,9 @@ def test_KRITIK_bulgu_anahtari_piksel_sayisindan_arinmis_ve_kararli():
     assert "control|telefon|disari|Yeni Hasta" in b
     assert "control|telefon|binen|7 / 7 ⨯ Ana Ekran" in b
     assert "control|telefon|kucuk|<eposta>" in b
-    assert "control|telefon|acil-durdur-ortuyor" in b
+    # INC-C-25 A kolu (R4a2-TD-2): örtme anahtarı son satırın (arınmış) METNİNİ taşır — taban yalnız o satırı affeder
+    assert "control|telefon|acil-durdur-ortuyor|Hasta Ekle" in b
+    assert "control|telefon|acil-durdur-ortuyor" not in b
     # aynı kusur farklı piksel ölçüsüyle AYNI anahtar
     assert et.bulgular(_olc(kesik=["Hoş Geldiniz (90/170)"])) == ["control|telefon|kesik|Hoş Geldiniz"]
     assert et.bulgular(_olc(tasma=1)) == []  # 1 px tolerans
