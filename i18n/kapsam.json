@@ -1289,7 +1289,15 @@
    "metin": 180,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Eşleştirme kodu (örn: A3F9K2) veya cihaz kimliği",
+     "sonra": [
+      "ayarlar.eslestirme.uzakBaglanIpucu"
+     ],
+     "gerekce": "INC-E-19 (istem 136E G4b3): eşleştirme kodu 6 → 8 karakter (SHP-5) — örnek 'A3F9K2' → 'A3F9K2MP'; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    }
+   ],
    "not": "I18N-0 pilotu"
   },
   "apps/ui/src/components/domain/BackupPassphraseDialog.tsx": {

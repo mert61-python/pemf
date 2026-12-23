@@ -5,7 +5,7 @@
  * kapalıyken çizilmez.
  * Y185 = D6.26 (B-6.23 · B-6.34 · İG-6.108) — (a) Evcil Hayvan Sahibi kartı profilin GERÇEK yetkilerini anlatır (ROUTE_ACCESS[pet_owner]
  * = teşhis / hastalar / AI geçmişi / ayarlar — seans ve kontrol YOK; eski "tek tuşla güvenli seans başlatın" vaadi); (b) eşleştirme
- * rehberindeki yol menünün ve kart başlığının BUGÜNKÜ adlarından (eski "Daha Fazla → …", kod 6 KARAKTER — harf + rakam, "haneli" değil).
+ * rehberindeki yol menünün ve kart başlığının BUGÜNKÜ adlarından (eski "Daha Fazla → …", kod 8 KARAKTER — harf + rakam, "haneli" değil; SHP-5 / R243 E:G4b 6 → 8, INC-E-19 E:G4b3).
  * GERÇEK `WelcomeScreen` / `AuthScreen` + GERÇEK i18n kataloğu. Mutant: vaadi / eski yolu kataloğa geri yazan → KIRMIZI.
  */
 jest.mock("@/services/apiClient", () => ({
@@ -143,13 +143,14 @@ describe("Y185 — profil kartı vaadi ve eşleştirme rehberi yolu GERÇEĞİ s
     }
   });
 
-  it.each(["tr", "en"])("KRİTİK (%s): eşleştirme rehberi yolu = bugünkü menü adı → kart başlığı; kod 6 KARAKTER", async (dil) => {
+  it.each(["tr", "en"])("KRİTİK (%s): eşleştirme rehberi yolu = bugünkü menü adı → kart başlığı; kod 8 KARAKTER", async (dil) => {
     await act(async () => {
       await i18n.changeLanguage(dil);
     });
     const metin = i18n.t("ayarlar.eslestirmeRehberi.ekranAciklama");
     expect(metin).toContain(`${i18n.t("kabuk.menu.ayarlar")} → ${i18n.t("ayarlar.uzakErisim.baslik")}`);
     expect(metin).not.toMatch(/Daha Fazla|More →|haneli|digit/);
-    expect(metin).toMatch(dil === "tr" ? /6 karakterlik/ : /6-character/);
+    expect(metin).toMatch(dil === "tr" ? /8 karakterlik/ : /8-character/);
+    expect(metin).not.toMatch(/\b6\b/); // eski 6 karakterlik kod anlatımı geri gelmez
   });
 });

@@ -52,6 +52,14 @@ it("KRİTİK SHP-5 (geç gelen veri): rehber açıkken 'eşleştirilmemiş' siny
   expect(u.getByText(i18n.t("ayarlar.eslestirmeRehberi.eslesmemis"))).toBeTruthy();
 });
 
+it.each(["tr", "en"])("KRİTİK INC-E-19 (%s): Ayarlar'daki uzaktan bağlanma kutusunun örnek kodu da GERÇEK uzunlukta (eskiden A3F9K2 — 6)", (dil) => {
+  const ipucu = i18n.getFixedT(dil)("ayarlar.eslestirme.uzakBaglanIpucu");
+  const ornekler = ipucu.match(/\b[A-Z0-9]{4,}\b/g) ?? [];
+  expect(ornekler).toHaveLength(1);
+  expect(ornekler[0].length).toBe(KOD_MAX_UZUNLUK);
+  expect(ornekler[0]).toBe(i18n.getFixedT(dil)("ayarlar.eslestirmeRehberi.kodOrnek").split(/\s+/).pop()); // rehberle AYNI örnek
+});
+
 it.each(["tr", "en"])("SHP-5: örnek kod GERÇEK uzunlukta (%s) ve açıklama TEK sayı söyler", async (dil) => {
   const t = i18n.getFixedT(dil);
   const ornek = t("ayarlar.eslestirmeRehberi.kodOrnek");

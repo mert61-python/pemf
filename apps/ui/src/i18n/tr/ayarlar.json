@@ -115,7 +115,7 @@
     "tekKullanimlik": "Kod tek kullanımlıktır: her başarılı eşleşmeden sonra yenisi üretilir ve burada görünür.",
     "uzakBaglanBaslik": "Uzak cihaza bağlan (kod ya da kimlik)",
     "uzakBaglanEtiketi": "Uzak cihaza bağlan: eşleştirme kodu veya cihaz kimliği",
-    "uzakBaglanIpucu": "Eşleştirme kodu (örn: A3F9K2) veya cihaz kimliği",
+    "uzakBaglanIpucu": "Eşleştirme kodu (örn: A3F9K2MP) veya cihaz kimliği",
     "uzaktanGecersiz": " (uzaktan geçersiz)"
   },
   "eslestirmeRehberi": {
