@@ -2101,9 +2101,16 @@
       function ilkSoruKartta() { return yedekIlkSoru || !!(yedekSorusuSon && yedekSorusuSon.ilk); }
       async function yedekSorusuGoster(ilk) {
         let d;
-        try { d = await invoke("yedek_hedefi_durumu"); } catch (_) { return; }
+        // INC-C-22 (C-G5L2-DG-2): ilk soru SORULAMADIYSA da `yedekIlkSoru` düşer (yoksa oturumun hatırlatma kolu kapalı kalırdı).
+        try { d = await invoke("yedek_hedefi_durumu"); } catch (_) { if (ilk) yedekIlkSoru = false; return; }
         if (!ilk && ilkSoruKartta()) return; // yanıt GEÇ gelse de: bu sırada ilk kurulum sorusu çizildiyse onu ezme
+        // INC-C-22 (C-G5L2-R2): kutuda yedek notu DURUYORSA hatırlatma zaten görünür — kartta ikinci kez çizilmez; hedefe bu arada
+        // ulaşılabildiyse kutudaki "ulaşılamıyor" notu da kalkar.
+        if (!ilk && yedekNotuDurum) { if (d && d.yol && d.erisilebilir) yedekHatirlatmaKapat(false); return; }
         yedekSorusuSon = d && !(d.yol && d.erisilebilir) ? { yol: d.yol || null, ilk: !!ilk } : null;
+        // INC-C-22 (C-G5L2-DG-2): ilk kurulumda hedef zaten erişilebilir → soru GEREKMEDİ; bayrak oturum boyu true kalıp disk sonra
+        // çıkarılınca "ulaşılamıyor" hatırlatmasını (`ilkSoruKartta`) kapatıyordu.
+        if (ilk && !yedekSorusuSon) yedekIlkSoru = false;
         // UX-062: kutu doluyken refreshEnv'in hatırlatması da haftada bir; İLK kurulumun sorusu her zaman. INC-C-17: oturumda açılan
         // hatırlatma ertelenene dek KALIR (ikinci refreshEnv gizlemez).
         if (yedekSorusuSon && !ilk && !yedekHatirlatmaGerekli()) yedekSorusuSon = null;

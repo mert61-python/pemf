@@ -405,7 +405,27 @@ _ONARIM_ILETILERI = ["ui.rtBlocked", "ui.rtRollbackFail"] + [
         "silinemedi",
     )
 ]
-_TIRNAKLI = re.compile(r"[‘'\"“]([^‘’'\"“”]{1,40})[’'\"”]")
+# INC-C-22 (C-G5L2-T1): açılış tırnağı kelime içi kesme olamaz ("Vet'i kapatıp 'Kurulumu onar'" — eskiden "'i kapatıp '" eşleşip asıl anmayı
+# tüketiyordu → bayat ileti yeşil geçerdi).
+_TIRNAKLI = re.compile(r"(?<!\w)[‘'\"“]([^‘’'\"“”]{1,40})[’'\"”]")
+
+
+def _bayat_onarim_anmalari(deger: dict, adlar: set, on: str) -> list:
+    return [
+        (a, v)
+        for a, v in deger.items()
+        if isinstance(v, str)
+        for m in _TIRNAKLI.finditer(v)
+        if m.group(1).strip() in adlar and not v[: m.start()].endswith(on)
+    ]
+
+
+def test_INC_C22_bayat_anma_kapisi_KELIME_ICI_kesmeye_kaymaz():
+    """Kapının kendi gücü (C-G5L2-T1): kelime içi kesmeli bayat ileti yakalanır; doğru yazılmış yol yakalanmaz."""
+    on, adlar = "‘Ayarlar’ › ", {"Kurulumu onar", "Onar"}
+    bayat = {"a": "PEMF Vet'i kapatıp 'Kurulumu onar' ile deneyin", "b": "Windows'ta \"Onar\" deyin"}
+    assert [a for a, _ in _bayat_onarim_anmalari(bayat, adlar, on)] == ["a", "b"]
+    assert _bayat_onarim_anmalari({"c": "Vet'i kapatıp ‘Ayarlar’ › ‘Kurulumu onar’ çalıştırın"}, adlar, on) == []
 
 
 def _yapraklar(o: dict, on: str = ""):
@@ -430,13 +450,7 @@ def test_KRITIK_INC_C15_onarima_yonlendiren_HER_ileti_AYARLAR_yolunu_GERCEK_adla
     eksik = [a for a in _ONARIM_ILETILERI if yol not in deger[a]]
     assert not eksik, f"INC-C-15: onarıma yönlendiren ileti ‘Ayarlar’ yolunu söylemiyor ({dil}): {eksik}"
     adlar = {x["repair"], "Onar" if dil == "tr" else "Repair"}
-    bayat = [
-        (a, v)
-        for a, v in deger.items()
-        if isinstance(v, str)
-        for m in _TIRNAKLI.finditer(v)
-        if m.group(1).strip() in adlar and not v[: m.start()].endswith(on)
-    ]
+    bayat = _bayat_onarim_anmalari(deger, adlar, on)
     assert not bayat, f"onarım düğmesini 'Ayarlar' yolu olmadan anan ileti ({dil}): {bayat}"
 
 
@@ -514,3 +528,66 @@ def test_KRITIK_INC_C21_yedek_yaniti_GEC_bekleyiste_kutu_BOS_kaldiysa_ya_da_KEND
         assert "N:/klinik-yedek" in (g["not"] or "") and g["kart"] is None, (
             f"INC-C-21 ({kol}): hatırlatma kutuda olmalıydı (iki yerde / yalnız kartta): {g}"
         )
+
+
+# ── INC-C-22 (erken inceleme C-G5-L2 DÜŞÜK'leri)
+@_node_gerek
+def test_INC_C22_DG2_ilk_soru_GEREKMEDIYSE_oturumun_hatirlatma_kolu_KAPANMAZ(tmp_path):
+    """C-G5L2-DG-2 (KISMEN): `ilkSoruKartta()` `yedekIlkSoru`yu da sayıyor; ilk kurulumda hedef ZATEN erişilebilirse kart hiç çizilmiyor ama
+    bayrak oturum boyunca true kalıyor → disk sonra çıkarılınca kutu doluyken refreshEnv'in `yedekSorusuGoster(false)`ı hemen dönüyor,
+    "yedek hedefine ulaşılamıyor" o oturumda hiçbir yerde çıkmıyordu. İlk soru gerekmediyse (ya da sorulamadıysa) bayrak düşer."""
+    out = _kos_yedek(
+        """
+  CEVAP.yedek_hedefi_durumu = { yol: "YEDEK-DISKI", erisilebilir: true };
+  yedekIlkSoru = true; await yedekSorusuGoster(true); await bekle(); OUT.ilk = gorunur();
+  CEVAP.yedek_hedefi_durumu = { yol: "YEDEK-DISKI", erisilebilir: false }; notice("BASKA-NOT");
+  await yedekSorusuGoster(false); await bekle(); OUT.diskCikti = gorunur();
+""",
+        tmp_path,
+        "tr",
+        "c22a",
+    )
+    assert out["ilk"] == {"not": None, "kart": None}, out["ilk"]
+    assert "YEDEK-DISKI" in (out["diskCikti"]["kart"] or ""), (
+        f"INC-C-22: ilk soru gerekmediği hâlde bayrak hatırlatmayı oturum boyu kapattı: {out['diskCikti']}"
+    )
+
+
+@_node_gerek
+def test_INC_C22_R2_kutuda_YEDEK_notu_varken_kartta_IKINCI_kez_cizilmez_ulasilinca_KALKAR(tmp_path):
+    """C-G5L2-R2: kutuda yedek notu dururken refreshEnv `yedekSorusuGoster(false)` koluna giriyor, hatırlatma oturumda açık olduğu için
+    aynı uyarı KARTTA da çiziliyordu (iki yerde birden); hedef bu arada erişilebilir olduysa kutudaki "ulaşılamıyor" notu da kalkmıyordu."""
+    out = _kos_yedek(
+        """
+  CEVAP.yedek_hedefi_durumu = { yol: "YEDEK-DISKI", erisilebilir: false };
+  await yedekHedefiKontrol(); await bekle(); OUT.kutuda = gorunur();
+  await yedekSorusuGoster(false); await bekle(); OUT.zincir = gorunur();
+  CEVAP.yedek_hedefi_durumu = { yol: "YEDEK-DISKI", erisilebilir: true };
+  await yedekSorusuGoster(false); await bekle(); OUT.ulasildi = gorunur();
+""",
+        tmp_path,
+        "tr",
+        "c22b",
+    )
+    assert "YEDEK-DISKI" in (out["kutuda"]["not"] or "") and out["kutuda"]["kart"] is None, out["kutuda"]
+    assert out["zincir"]["kart"] is None and "YEDEK-DISKI" in (out["zincir"]["not"] or ""), (
+        f"INC-C-22: aynı yedek uyarısı kutuda VE kartta: {out['zincir']}"
+    )
+    assert out["ulasildi"] == {"not": None, "kart": None}, (
+        f"hedefe ulaşıldı ama 'ulaşılamıyor' notu kaldı: {out['ulasildi']}"
+    )
+
+
+@_node_gerek
+def test_INC_C22_DG2_ilk_soru_SORULAMAZSA_da_bayrak_duser(tmp_path):
+    """DG-2 (hata kolu): `yedek_hedefi_durumu` hata verirse ilk soru çizilemez — bayrak yine oturum boyu kalmaz."""
+    out = _kos_yedek(
+        """
+  CEVAP.yedek_hedefi_durumu = new Error("komut yok");
+  yedekIlkSoru = true; await yedekSorusuGoster(true); await bekle(); OUT.bayrak = yedekIlkSoru; OUT.gor = gorunur();
+""",
+        tmp_path,
+        "tr",
+        "c22c",
+    )
+    assert out["bayrak"] is False and out["gor"] == {"not": None, "kart": None}, out
