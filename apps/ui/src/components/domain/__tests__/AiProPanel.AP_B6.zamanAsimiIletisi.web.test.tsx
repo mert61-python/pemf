@@ -53,8 +53,9 @@ jest.mock("@/services/config", () => ({
   serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api" },
   getClientInstanceId: jest.fn(async () => "web-id"),
 }));
+let mockKare: Record<string, unknown> | undefined;
 jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionData: undefined, aiVisionFresh: false }),
+  useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionData: mockKare, aiVisionFresh: !!mockKare }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "a@x.com" }) }));
@@ -71,6 +72,7 @@ import { apiPost, platformAlert } from "@/services/apiClient";
 import { AiProPanel } from "../AiProPanel";
 
 beforeEach(() => {
+  mockKare = undefined;
   jest.useFakeTimers();
   mockDurum = { active: false, localized: false };
   (apiPost as jest.Mock).mockClear();
@@ -103,6 +105,7 @@ it("KRİTİK B6: petri 2 dk → kabin kamerası iletisi + kapı nedeni; 'Hayvan'
 it("B6: kapı nedeni şeritte NEDEN + EYLEM (aranıyor değil); 45 sn ipucu kabin dilinde", async () => {
   mockDurum = { active: false, localized: false, hazirlikActive: true, model: "petri", kapiUyari: "Kuyu ızgarası doğrulanamadı — kuyular görünür olsun." };
   const u = await petriHazirlik();
+  mockKare = { imageBase64: "QUJD", detected: false, reliability: 0 }; // UX-046: kamera kare veriyor (yoksa 10 sn sonra "görüntü vermiyor")
   await ilerle(47);
   const serit = String(u.getByText(/Kuyu konumu doğrulanamadı/).props.children);
   expect(serit).toContain("Kuyu konumu doğrulanamadı — Kuyu ızgarası doğrulanamadı");

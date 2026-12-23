@@ -88,6 +88,7 @@ it("KRİTİK UX-083: hazırlık başında TEK ilerleyen satır; 'konum ölçül�
 
 it("UX-083: özne 10 sn'de bulunamazsa yerleştirme ipucu GELİR (önce değil)", async () => {
   const u = await fantomHazirlik();
+  mockVision = { imageBase64: "QUJD", detected: false, reliability: 0 }; // kamera kare veriyor (UX-046 kolu ayrı)
   await ilerle(3000);
   expect(metin(u)).not.toContain("Fantomu tepsinin ortasına");
   await ilerle(6000);

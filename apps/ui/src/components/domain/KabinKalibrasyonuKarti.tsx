@@ -127,11 +127,13 @@ export const ISARET_KARE_TAZE_MS = 15000;
 /** Sunucunun yerel zaman damgasından ("2026-12-15T16:14:32+0300") saat. Damga yoksa (eski backend) karenin geldiği an. */
 const denetimSaati = (zaman: string | null | undefined) => (zaman ? zaman.slice(11, 19) : new Date().toTimeString().slice(0, 8));
 
-export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik }: {
+export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, onKalibrasyonYok }: {
   model: "petri" | "fantom";
   kilitli?: boolean;
   /** UX-034: fantom modelinde kalibrasyon geçerli ama fantom kalınlığı girilmemiş → true (AI Pro "Hazırlığı Başlat"ı kapatır). */
   onFantomEksik?: (eksik: boolean) => void;
+  /** UX-046: sunucu "kalibrasyon yok" dedi (`var: false`) → true; okunamadıysa (null) bilinmiyor → false (yanlış yönlendirme yok). */
+  onKalibrasyonYok?: (yok: boolean) => void;
 }) {
   const { t } = useTranslation();
   const [durum, setDurum] = useState<Durum | null>(null);
@@ -177,6 +179,10 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik }
     onFantomEksik?.(fantomEksik);
     if (fantomEksik) setNumuneAcik(true);
   }, [fantomEksik, onFantomEksik]);
+  const kalibrasyonYok = durum?.var === false;
+  useEffect(() => {
+    onKalibrasyonYok?.(kalibrasyonYok);
+  }, [kalibrasyonYok, onKalibrasyonYok]);
   const durumUygula = useCallback((d: Durum | null, yoklama = false) => {
     // R4b-1: BAŞARISIZ okuma (null — yoklama / yeniden okuma zaman aşımı, ağ) son iyi durumu SİLMEZ: bölüm kaybolup klavye kapanıyordu.
     // Sunucu "kalibrasyon yok"u null ile değil `{ var: false }` ile söyler.

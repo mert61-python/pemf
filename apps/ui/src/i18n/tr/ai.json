@@ -1238,11 +1238,13 @@
       "olculemedi": "Konum ölçülemedi — kabin işareti (arka duvardaki kare kod) kadrajda görünmüyor. Kamerayı işaret ve hedef aynı karede kalacak şekilde ayarlayın.",
       "olculuyor": "3B konum ölçülüyor — kamera açık, ilk ölçüm bekleniyor."
     },
+    "kalibrasyonYok": "Kabin kalibre edilmedi — konum ölçülemez. Kabin işaretleri kadrajdayken Kabin kalibrasyonu kartında «İşaretleri denetle»ye basın (hazırlık sürüyorsa önce durdurun).",
     "kamera": {
       "cevirEtiketi": "Kamerayı çevir (ön/arka)",
       "durdu": "AI Pro durdu.",
       "durduBaslat": "AI Pro durdu. Başlat → kamera açılır.",
       "goruntuBekleniyor": "Görüntü bekleniyor…",
+      "goruntuYok": "Kamera görüntü vermiyor — hazırlığı durdurup Kabin kamerası kartında «Kameraları tara»ya basın.",
       "izinBekleniyor": "Kamera izni bekleniyor…",
       "koptu": "Kabin kamerası bağlantısı koptu — bobinler durduruldu. Kamerayı yeniden takın; görüntü gelince konum yeniden ölçülür.",
       "sunucuAciliyor": "Sunucu kamerası açılıyor… görüntü bekleniyor",

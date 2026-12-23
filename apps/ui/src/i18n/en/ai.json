@@ -1238,11 +1238,13 @@
       "olculemedi": "The position could not be measured — the cabin marker (the square code on the back wall) is not visible in the frame. Adjust the camera so that the marker and the target stay in the same frame.",
       "olculuyor": "3D position being measured — the camera is on, waiting for the first measurement."
     },
+    "kalibrasyonYok": "The cabin is not calibrated — the position cannot be measured. With the cabin markers in view, press «Check markers» on the Cabin calibration card (stop the preparation first if it is running).",
     "kamera": {
       "cevirEtiketi": "Flip the camera (front/back)",
       "durdu": "AI Pro stopped.",
       "durduBaslat": "AI Pro stopped. Start → the camera opens.",
       "goruntuBekleniyor": "Waiting for image…",
+      "goruntuYok": "The camera is not sending images — stop the preparation and press «Scan for cameras» on the Cabin camera card.",
       "izinBekleniyor": "Waiting for camera permission…",
       "koptu": "The cabin camera disconnected — the coils were stopped. Reconnect the camera; the position is measured again when the image returns.",
       "sunucuAciliyor": "Opening the server camera… waiting for image",

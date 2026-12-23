@@ -32,8 +32,9 @@ jest.mock("@/services/config", () => ({
   serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api" },
   getClientInstanceId: jest.fn(async () => "web-id"),
 }));
+let mockKare: Record<string, unknown> | undefined;
 jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionData: undefined, aiVisionFresh: false }),
+  useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionData: mockKare, aiVisionFresh: !!mockKare }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "a@x.com" }) }));
@@ -426,6 +427,7 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
 
   it("hazırlık şeridi (özne aranıyor): TR özne + ilerleme satırı, 10 sn sonra ipucu (UX-083); EN 'Looking for the phantom…'", async () => {
     let u = await arastirmaPanel();
+    mockKare = { imageBase64: "QUJD", detected: false, reliability: 0 }; // UX-046: kamera kare veriyor (yoksa 10 sn sonra "görüntü vermiyor")
     await act(async () => {
       fireEvent.press(u.getByLabelText(/Fantom Tümör/));
     });
@@ -435,7 +437,7 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
     await act(async () => {});
     // UX-083: yerleştirme ipucu yalnız özne 10 sn'de bulunamadıysa — önce yalnız "aranıyor" + ilerleme satırı
     expect(metin(u)).not.toContain("Fantomu tepsinin ortasına");
-    expect(metin(u)).toContain("◌ kamera · ◌ kabin konumu · ◌ fantom");
+    expect(metin(u)).toContain("✓ kamera · ◌ kabin konumu · ◌ fantom");
     for (let i = 0; i < 11; i++) await act(async () => { jest.advanceTimersByTime(1000); });
     expect(metin(u)).toContain("🔎 fantom aranıyor… Fantomu tepsinin ortasına düz yerleştirin; kabin işareti de kadrajda kalsın.");
     u.unmount();
@@ -448,9 +450,10 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
       fireEvent.press(u.getByLabelText("Start the AI Pro autonomous session"));
     });
     await act(async () => {});
-    expect(metin(u)).toContain("◌ camera · ◌ cabin position · ◌ phantom");
+    expect(metin(u)).toContain("✓ camera · ◌ cabin position · ◌ phantom");
     for (let i = 0; i < 11; i++) await act(async () => { jest.advanceTimersByTime(1000); });
     expect(metin(u)).toContain("🔎 Looking for the phantom… Place the phantom flat in the middle of the tray; keep the cabin marker in the frame too.");
+    mockKare = undefined;
   });
 });
 

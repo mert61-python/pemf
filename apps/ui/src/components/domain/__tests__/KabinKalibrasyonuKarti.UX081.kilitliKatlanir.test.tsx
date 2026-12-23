@@ -77,3 +77,21 @@ it("KARŞIT UX-081: kilitsiz kartta TEK 'İşaretleri denetle' + açıklama + ka
   expect(u.queryByTestId("kabin-kalibrasyonu-gelismis-ac")).not.toBeNull();
   expect(u.queryByText(/kabinin sabit işaretlerinden/)).not.toBeNull();
 });
+
+it("UX-046: kart 'kalibrasyon yok'u (var: false) ebeveyne bildirir; geçerli kalibrasyonda ve okunamayan durumda false", async () => {
+  const onYok = jest.fn();
+  mockGet.mockResolvedValue({ var: false, gecerli: false, isaret: null });
+  const u = await ciz(<KabinKalibrasyonuKarti model="petri" onKalibrasyonYok={onYok} />);
+  expect(onYok).toHaveBeenLastCalledWith(true);
+  u.unmount();
+  const onYok2 = jest.fn();
+  mockGet.mockResolvedValue(null);
+  const u2 = await ciz(<KabinKalibrasyonuKarti model="petri" onKalibrasyonYok={onYok2} />);
+  expect(onYok2).toHaveBeenLastCalledWith(false);
+  expect(onYok2).not.toHaveBeenCalledWith(true);
+  u2.unmount();
+  const onYok3 = jest.fn();
+  mockGet.mockResolvedValue(HAZIR);
+  await ciz(<KabinKalibrasyonuKarti model="petri" onKalibrasyonYok={onYok3} />);
+  expect(onYok3).not.toHaveBeenCalledWith(true);
+});

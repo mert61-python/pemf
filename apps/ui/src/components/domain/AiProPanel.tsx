@@ -104,6 +104,8 @@ const HAZIRLIK_TAVAN_MS = 120000;
 /** UX-083 (istem 136B G5b-3a): araştırma hazırlığında yerleştirme ipucu ("Fantomu tepsinin ortasına düz yerleştirin…") 2. saniyede, özne
  *  zaten yerindeyken çıkıyordu → yalnız bu süre özne bulunamadıysa. */
 const OZNE_IPUCU_MS = 10000;
+/** UX-046: web hazırlığında sunucu kamerası bu süre kare vermezse (WS bağlıyken) "kamera görüntü vermiyor" — numune ipucu bastırılır. */
+const KAMERA_KARE_YOK_MS = 10000;
 /** Bu değerin altındaki güven "sınırda" sayılır ve operatöre ayrıca işaretlenir. */
 const DUSUK_GUVEN = 0.5;
 /** AP-B4: sunucu öneri için 120 sn'den eski konumu reddeder (`/propose` tazelik); pencere bundan biraz önce "konum eskidi" der. */
@@ -355,7 +357,7 @@ export function AiProPanel({
   const { t } = useTranslation();
   const ORGANS = organListesi(t);
   const { width: pencereX, height: pencereY } = useResponsive();
-  const { aiVisionData: v } = useLiveData();
+  const { aiVisionData: v, wsConnected } = useLiveData();
   /** AP-B1 (S-AP.1): Kontrol belleği — panel sökülüp yeniden açılınca (rota / sekme değişimi) seçimler geri gelir. Sağlayıcı yoksa YOK. */
   const { kontrolHafizasi } = useAppNav();
   const hafiza = kontrolHafizasi?.current.aiPro;
@@ -460,6 +462,7 @@ export function AiProPanel({
   /** `arastirmaAiProFantomAcik` (FK1b · Y422): null = bilinmiyor (eski backend) → kart `arastirmaAcik`e düşer. */
   const [fantomAcik, setFantomAcik] = useState<boolean | null>(null);
   const [fantomEksik, setFantomEksik] = useState(false);  // UX-034: kabin kalibrasyonu kartı söyler
+  const [kalibrasyonYok, setKalibrasyonYok] = useState(false); // UX-046: kabin kalibrasyonu kartı söyler (sunucu `var: false`)
   /** Y142 `PEMF_KEDI_AIPRO_SURUS`: null = bilinmiyor (alan yok / durum okunamadı) → eski davranış. */
   const [kediSurusAcik, setKediSurusAcik] = useState<boolean | null>(null);
   /** Model kurulum durumu — `GET /api/ai/hazirlik` envanterinden BİR KEZ okunur (poll YOK). */
@@ -1565,13 +1568,19 @@ export function AiProPanel({
       : typeof mobileResult?.kapiEylem === "string"
         ? mobileResult.kapiEylem
         : kapiEylem) || "";
+  /** UX-046 (istem 136B G5b-3a): kalibrasyonsuz + görüntüsüz kamerada 50 sn "kamera açılıyor… görüntü bekleniyor" + "fantom bulunamadı:
+   *  numuneyi ortaya düz yerleştirin" — yanlış yere yönlendiriyordu, kalibrasyon yokluğu söylenmiyordu. Artık asıl neden söylenir ve
+   *  numune ipucu bastırılır. WS kopukken "kamera görüntü vermiyor" DENMEZ (kamera sağlam olabilir). */
+  const kameraKareYok = arastirmaKipi && IS_WEB && hazirlik && !overlayB64 && !!wsConnected && hazirlikGecen >= KAMERA_KARE_YOK_MS;
+  // kalibrasyon kartı yalnız araştırmada çizilir → `kalibrasyonYok` kedide hiç kurulmaz
+  const yonlendirmeEngeli = kameraKareYok || kalibrasyonYok;
   /** Şerit metni: araştırmada özneyi/hedefi model adıyla söyler. */
   const seritMetni = !hazirlik
     ? ""
     : arastirmaKipi
       ? asamaMetniArastirma({
           ozne: modelProf.ozne,
-          ozneIpucu: hazirlikGecen >= OZNE_IPUCU_MS ? modelProf.ozneIpucu : "",
+          ozneIpucu: hazirlikGecen >= OZNE_IPUCU_MS && !yonlendirmeEngeli ? modelProf.ozneIpucu : "",
           hedefEtiketi: modelProf.hedefEtiketi,
           hedefEtiketiKucuk: modelProf.hedefEtiketiKucuk,
           ozneVar: IS_WEB ? ozneVar || catDetected : catDetected,
@@ -1581,7 +1590,7 @@ export function AiProPanel({
           kapiEylem: kapiEylemAktif,
           kapiUyari: hazirlik ? kapiUyari : "",
           guvenYuzde,
-          gecikmeIpucu,
+          gecikmeIpucu: yonlendirmeEngeli ? "" : gecikmeIpucu,
         })
       : asamaMetni;
   /**
@@ -1708,7 +1717,7 @@ export function AiProPanel({
       {/* KD · Y260: kabin kalibrasyonu (sabit düzlem) — araştırma modelinde, HER platformda (kare arka uçtaki kabin kamerasından gelir);
           hazırlık / seans sürerken kilitli (sunucu da 409 verir). Petri / fantom sürüşü geçerli kalibrasyon olmadan başlamaz (Y259). */}
       {arastirmaKipi && (hedefModeli === "petri" || hedefModeli === "fantom") ? (
-        <KabinKalibrasyonuKarti model={hedefModeli} kilitli={modelKilitli} onFantomEksik={setFantomEksik} />
+        <KabinKalibrasyonuKarti model={hedefModeli} kilitli={modelKilitli} onFantomEksik={setFantomEksik} onKalibrasyonYok={setKalibrasyonYok} />
       ) : null}
 
       {/* Kamera görüntüsü: web = sunucudan (Image), mobil = telefon kamerası (CameraView) */}
@@ -1743,7 +1752,9 @@ export function AiProPanel({
                 : running
                   ? t("ai.pro.kamera.goruntuBekleniyor")
                   : hazirlik
-                    ? t("ai.pro.kamera.sunucuAciliyor")
+                    ? kameraKareYok
+                      ? t("ai.pro.kamera.goruntuYok")
+                      : t("ai.pro.kamera.sunucuAciliyor")
                     : t("ai.pro.kamera.durdu")}
             </Text>
           )
@@ -2099,6 +2110,13 @@ export function AiProPanel({
       {/* ⚠️ Pasif düğmenin SEBEBİ GÖRÜNÜR olmalı: yalnız `accessibilityHint`e yazmak, ekran
           okuyucu kullanmayan operatöre "düğme çalışmıyor" (yazılım arızası) izlenimi verirdi. */}
       {baslatKapali ? <Text style={styles.note}>{baslatKapaliNedeni}</Text> : null}
+      {/* UX-046: kalibrasyon yoksa nedeni ÖNCEDEN söylenir (başlatma kapatılmaz — "kalibre etmeden devam" kararı UX-095 / Servis; sunucu
+          kalibrasyonsuz sürmez, Y259). Hazırlıkta da aynı satır (numune ipucu yerine). */}
+      {kalibrasyonYok && !running ? (
+        <Text style={[styles.note, { color: colors.warning, fontWeight: "600" }]} testID="aipro-kalibrasyon-yok">
+          {t("ai.pro.kalibrasyonYok")}
+        </Text>
+      ) : null}
 
       {/* Per-coil diagnostik tablo (7 bobin; bobin 8 kapalı) */}
       <Text style={styles.label}>{t("ai.pro.bobinDiagnostigi")}</Text>

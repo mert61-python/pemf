@@ -27,8 +27,9 @@ jest.mock("@/services/config", () => ({
   serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api" },
   getClientInstanceId: jest.fn(async () => "web-id"),
 }));
+let mockKare: Record<string, unknown> | undefined;
 jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionData: undefined, aiVisionFresh: false }),
+  useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionData: mockKare, aiVisionFresh: !!mockKare }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "a@x.com" }) }));
@@ -43,6 +44,7 @@ import React from "react";
 import { AiProPanel } from "../AiProPanel";
 
 beforeEach(() => {
+  mockKare = undefined;
   jest.useFakeTimers();
   mockDurum = { active: false, localized: false };
   mockPost.mockClear();
@@ -84,6 +86,7 @@ it("KARŞIT K-3: hazırlık yokken düğme YOK", async () => {
 
 it("KRİTİK K-5: petride 45 sn sonra gecikme ipucu 'plakayı' der ('örneği' DEĞİL)", async () => {
   const u = await hazirlikta();
+  mockKare = { imageBase64: "QUJD", detected: false, reliability: 0 }; // UX-046: kamera kare veriyor (yoksa 10 sn sonra "görüntü vermiyor")
   await ilerle(48000);
   expect(metin(u)).toContain("Hâlâ bulunamadı: plakayı kabinin ortasına düz yerleştirin");
   expect(metin(u)).not.toContain("örneği kabinin ortasına");
