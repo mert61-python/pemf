@@ -154,3 +154,33 @@ it("R4-B.1 KARŞIT: konum ANLAMLI değişince (bulunan karede) öneri yine kendi
   await ilerle(9000, 3000);
   expect(cagrilar("/ai/pro/propose").length).toBeGreaterThan(oneri0);
 });
+
+// INC-B-6 (erken inceleme B:G2b, G2b-R4B1-1): son BULUNAN konum saklanmıyordu — X'e konumlanamayan karede basılınca (öneri gelince
+// hazırlık durur, son WS karesi kapıda kalmış olabilir; `konumTazele` zaman aşımı) kapatılan önerinin konumu null kaydediliyor, KP10
+// (plaka ≥ ONERI_YENIDEN_ACILMA_MM kaydırılınca öneri kendiliğinden açılır) o kapatma için HİÇ işlemiyordu. SÖZLEŞME: kapatmada SON
+// BULUNAN konum kaydedilir (konumlanamayan kare onu silmez); bastırma kararı "şimdiki" konumu yine yalnız bulunan karede okur (R4-B.1 AYNEN).
+async function kapatKonumlanamayanKarede(u: ReturnType<typeof render>) {
+  mockAiVision = { detected: false, reliability: 0, target: { x: 0, y: 0, z: 0 } }; // son WS karesi kapıda kaldı
+  await ilerle(3000, 1500); // yoklama yeniden çizer → panel bu kareyi görür
+  await act(async () => { fireEvent.press(u.getByLabelText("Kapat")); });
+  await ilerle(3000, 1500);
+}
+it("INC-B-6 KRİTİK: X konumlanamayan karede basıldı, sonra plaka ≥ 20 mm kaydırıldı → öneri kendiliğinden AÇILIR (KP10)", async () => {
+  const u = await oneriPenceresi();
+  const oneri0 = cagrilar("/ai/pro/propose").length;
+  await kapatKonumlanamayanKarede(u);
+  mockDurum = { ...LOKAL };
+  mockAiVision = { detected: true, reliability: 0.9, target: { ...KONUM, x: KONUM.x + ONERI_YENIDEN_ACILMA_MM + 1 } };
+  await ilerle(15000, 3000);
+  expect(cagrilar("/ai/pro/propose").length).toBeGreaterThan(oneri0);
+});
+it("INC-B-6 KARŞIT: X konumlanamayan karede basıldı, hedef AYNI yerde bulundu → bastırma KALIR (son bulunan konum kaydedildi)", async () => {
+  const u = await oneriPenceresi();
+  const oneri0 = cagrilar("/ai/pro/propose").length;
+  await kapatKonumlanamayanKarede(u);
+  mockDurum = { ...LOKAL };
+  mockAiVision = { detected: true, reliability: 0.9, target: { ...KONUM, x: KONUM.x + ONERI_YENIDEN_ACILMA_MM - 1 } };
+  await ilerle(15000, 3000);
+  expect(cagrilar("/ai/pro/propose").length).toBe(oneri0);
+  expect(u.getByTestId("aipro-oneri-kapatildi")).toBeTruthy();
+});

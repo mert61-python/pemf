@@ -549,6 +549,8 @@ export function AiProPanel({
   const kapatilanOneriRef = useRef<{ konum: [number, number, number] | null; organ: number } | null>(null);
   /** TE-9: son çizimdeki hedef konumu (efektler render SONRASI okur). */
   const sonHedefKonumRef = useRef<[number, number, number] | null>(null);
+  /** INC-B-6: SON BULUNAN hedef konumu — konumlanamayan kare SİLMEZ; X ile kapatmada bu kaydedilir (yoksa KP10 kaydırması işlemezdi). */
+  const sonBulunanKonumRef = useRef<[number, number, number] | null>(null);
   /** TE-9: kapatılan öneri bastırıldı → "Öneriyi göster" düğmesi. */
   const [oneriBastirildi, setOneriBastirildi] = useState(false);
   /** Ardışık doğrulanmış ölçüm sayacı (bkz. ARDISIK_ONAY). */
@@ -716,6 +718,7 @@ export function AiProPanel({
 
   const start = useCallback(async () => {
     kapatilanOneriRef.current = null; // TE-9: yeni hazırlık → kapatılan öneri bastırması kalkar
+    sonBulunanKonumRef.current = null; // INC-B-6: önceki hazırlığın konumu bu hazırlığın kapatmasına taşınmaz
     setOneriBastirildi(false);
     // ARAŞTIRMA KAPISI 1: model seçilmeden hazırlık başlatılamaz. Backend boş `model`i "kedi"
     // sayar (eski istemci uyumu) → seçim yapılmadan başlatmak SESSİZCE kedi hattını açardı.
@@ -1456,6 +1459,7 @@ export function AiProPanel({
     konumBulundu && typeof targetX === "number" && typeof targetY === "number" && typeof targetZ === "number"
       ? [targetX, targetY, targetZ]
       : null;
+  if (sonHedefKonumRef.current) sonBulunanKonumRef.current = sonHedefKonumRef.current;
   // TE-9: bastırılmış öneride hedef konumu ANLAMLI değişince (KP10 kaydırma) web öneri efekti yeniden koşar — `localized` kararlı boolean.
   useEffect(() => {
     if (!IS_WEB || !oneriBastirildi) return;
@@ -1635,7 +1639,8 @@ export function AiProPanel({
         onReject={rejectProposal}
         onDismiss={() => {
           // TE-9: kapatılan önerinin konumu + hedefi — konum anlamlı değişmedikçe kendiliğinden yeniden açılmaz ("Öneriyi göster").
-          kapatilanOneriRef.current = { konum: sonHedefKonumRef.current, organ: organId };
+          // INC-B-6: SON BULUNAN konum (X konumlanamayan karede basılsa da — öneri gelince hazırlık durur, son kare kapıda kalmış olabilir)
+          kapatilanOneriRef.current = { konum: sonBulunanKonumRef.current, organ: organId };
           setProposal(null);
           setPencereHatasi("");
           void hazirligiSurdur();
