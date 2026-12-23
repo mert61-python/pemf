@@ -50,6 +50,7 @@ async function kaydet(adres: string) {
   // B5 (E:G5b-5): Ayarlar bölümlü — bu dosyanın sınadığı kart "baglanti" bölümünde (derin bağlantı `baslangicBolumu`).
   const u = render(<SettingsScreen baslangicBolumu="baglanti" />);
   await act(async () => {});
+  fireEvent.press(u.getByTestId("baglanti-gelismis")); // SHP-7: elle adres + kaydet telefonda katlı "Gelişmiş" altında
   fireEvent.changeText(u.getByLabelText("Manuel sunucu adresi"), adres);
   await act(async () => { fireEvent.press(u.getByText("Ayarları Kaydet")); });
   return u;

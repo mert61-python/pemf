@@ -68,6 +68,7 @@ test("keşif REDDEDERSE: 'Bağlanamadı' + 'tarama başarısız' (info), WS yeni
   const u = render(<SettingsScreen baslangicBolumu="baglanti" />);
   await act(async () => {});
   await act(async () => {});
+  fireEvent.press(u.getByTestId("baglanti-gelismis")); // SHP-7: elle adres telefonda katlı "Gelişmiş" altında
   const manuel = () => u.getByLabelText(t("ayarlar.baglanti.manuelEtiketi")).props.value;
   const adresOnce = manuel();
   const tara = () => u.getByText(t("ayarlar.baglanti.yenidenTara"));

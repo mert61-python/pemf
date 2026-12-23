@@ -278,6 +278,10 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // Uzak cihaza bağlanmak için girilen kod/kimlik.
   const [remoteInput, setRemoteInput] = useState("");
   const [connecting, setConnecting] = useState(false);
+  // SHP-7: bulunulan yer — cihazın kendi ekranı (web + backend bu makinede) · telefon (yerel uygulama) · tarayıcıdan uzaktan erişim.
+  const telefon = Platform.OS !== "web";
+  const cihazEkrani = !telefon && backendBuMakinede();
+  const [gelismisAcik, setGelismisAcik] = useState(false);
 
   // Profil düzenleme (Supabase user_metadata → updateProfile). E-posta değiştirilemez.
   const [editP, setEditP] = useState(false);
@@ -358,45 +362,36 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     return () => { mounted = false; };
   }, []);
 
-  /** Bağlantıyı test eder. Web: app KENDİ origin'ine bağlıdır → onu test et, base'i ASLA repoint etme
-   *  (server_ip alanı native içindir; web'de repoint = çalışan bağlantıyı kırar). Native: girilen adresi test+kaydet. */
+  /** Girilen adresi test eder + kaydeder. SHP-7: YALNIZ TELEFONDA çizilir ("Gelişmiş"); web kolu (kendi kökenini yoklama) kalktı —
+   *  web'de taban sayfanın kökenidir, yazılan adres kullanılmıyordu. */
   const handleTestConnection = async () => {
     setSearching(true);
     setConnectionStatus("idle");
     try {
-      if (Platform.OS === "web") {
-        const origin = (typeof window !== "undefined" && window.location?.origin) ? window.location.origin : "";
-        const controller = new AbortController();
-        setTimeout(() => controller.abort(), 5000);
-        const res = await fetch(`${origin}/api/health`, { signal: controller.signal });
-        setConnectionStatus(res.ok ? "ok" : "fail");
-        showToast(res.ok ? t("ayarlar.baglanti.bagli") : t("ayarlar.baglanti.ulasilamadi"), res.ok ? "success" : "error");
-      } else {
-        const addr = settings.server_ip;
-        // GÜVENLİK (#24): eskiden yalnız `res.ok` kontrol ediliyordu → /api/health'e 200 dönen
-        // HERHANGİ bir host (router paneli, NAS, saldırganın sunucusu) kabul ediliyor, ardından
-        // updateServiceConfig ile taban oraya çevriliyordu; sonraki her istek cihaz X-API-Key'ini
-        // (https ise Supabase JWT'sini de) o host'a yolluyordu. discovery.checkHealth zaten
-        // `service === "PEMF-Vet"` + device_id kontrolü yapıyor — aynı kapıyı burada da kullan.
-        const ok = await checkHealth(addr, null);
-        if (ok) {
-          if (!updateServiceConfig(addr)) {   // #63 doğrulaması: geçersiz biçimde ayarı BOZMA
-            setConnectionStatus("fail");
-            showToast(t("ayarlar.baglanti.gecersizAdres"), "error");
-            return;
-          }
-          await AsyncStorage.setItem("@pemf_server_address", addr).catch(() => {});
-          // #5: REST tabanı değişti ama WS eski cihaza bağlı kalıyordu → komutlar YENİ cihaza,
-          // telemetri/"CANLI" rozeti ESKİ cihazdan geliyordu (iki cihazlı klinikte yanlış hasta
-          // verisi okuma riski). Diğer iki yol (otomatik arama, uzaktan bağlan) zaten reconnect
-          // ediyordu; bu yol atlanmıştı.
-          liveReconnect();
-          setConnectionStatus("ok");
-          showToast(t("ayarlar.baglanti.basarili"), "success");
-        } else {
+      const addr = settings.server_ip;
+      // GÜVENLİK (#24): eskiden yalnız `res.ok` kontrol ediliyordu → /api/health'e 200 dönen
+      // HERHANGİ bir host (router paneli, NAS, saldırganın sunucusu) kabul ediliyor, ardından
+      // updateServiceConfig ile taban oraya çevriliyordu; sonraki her istek cihaz X-API-Key'ini
+      // (https ise Supabase JWT'sini de) o host'a yolluyordu. discovery.checkHealth zaten
+      // `service === "PEMF-Vet"` + device_id kontrolü yapıyor — aynı kapıyı burada da kullan.
+      const ok = await checkHealth(addr, null);
+      if (ok) {
+        if (!updateServiceConfig(addr)) {   // #63 doğrulaması: geçersiz biçimde ayarı BOZMA
           setConnectionStatus("fail");
-          showToast(t("ayarlar.baglanti.cihazYok"), "error");
+          showToast(t("ayarlar.baglanti.gecersizAdres"), "error");
+          return;
         }
+        await AsyncStorage.setItem("@pemf_server_address", addr).catch(() => {});
+        // #5: REST tabanı değişti ama WS eski cihaza bağlı kalıyordu → komutlar YENİ cihaza,
+        // telemetri/"CANLI" rozeti ESKİ cihazdan geliyordu (iki cihazlı klinikte yanlış hasta
+        // verisi okuma riski). Diğer iki yol (otomatik arama, uzaktan bağlan) zaten reconnect
+        // ediyordu; bu yol atlanmıştı.
+        liveReconnect();
+        setConnectionStatus("ok");
+        showToast(t("ayarlar.baglanti.basarili"), "success");
+      } else {
+        setConnectionStatus("fail");
+        showToast(t("ayarlar.baglanti.cihazYok"), "error");
       }
     } catch {
       setConnectionStatus("fail");
@@ -405,23 +400,11 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     setSearching(false);
   };
 
-  /** Otomatik ağ tarama (yalnız NATIVE). Web: tarayıcı LAN cross-origin fetch'i engeller + sunucu
-   *  zaten bu sayfanın origin'i → tarama anlamsız/yanlış-negatif. Web'de origin'i doğrula, repoint YOK. */
+  /** Otomatik ağ tarama — SHP-7: YALNIZ TELEFONDA çizilir. (Web kolu kalktı: tarayıcı LAN cross-origin fetch'i engeller ve sunucu zaten
+   *  sayfanın kökeni — "tarama" yalnız kendi kökenini yokluyordu.) */
   const handleAutoSearch = async () => {
     setSearching(true);
     setConnectionStatus("idle");
-    if (Platform.OS === "web") {
-      try {
-        const origin = (typeof window !== "undefined" && window.location?.origin) ? window.location.origin : "";
-        const ctrl = new AbortController();
-        setTimeout(() => ctrl.abort(), 5000);
-        const res = await fetch(`${origin}/api/health`, { signal: ctrl.signal });
-        setConnectionStatus(res.ok ? "ok" : "fail");
-        showToast(res.ok ? t("ayarlar.baglanti.bagliBuSayfa") : t("ayarlar.baglanti.ulasilamadi"), res.ok ? "success" : "error");
-      } catch { setConnectionStatus("fail"); showToast(t("ayarlar.baglanti.ulasilamadi"), "error"); }
-      setSearching(false);
-      return;
-    }
     // NATIVE: app'in GERÇEK keşif merdivenini kullan (discovery.ts: kayıtlı-adres → mDNS → remote →
     // TAM /24 subnet 1-254). Eski sabit-liste [100,1,101,2,102,110,50,200] backend'in DHCP IP'sini
     // (ör. .37) KAÇIRIYORDU → "bağlı olmasına rağmen bulunamadı". discoverBackend zaten config'i uygular +
@@ -502,8 +485,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       // #72: adres eskiden DOĞRULANMADAN kaydediliyor ve updateServiceConfig'in `false` dönüşü
       // yok sayılıyordu → boş/bozuk bir server_ip kalıcı hâle gelip sonraki açılışta keşfi
       // bozabiliyordu. Yalnız GEÇERLİ bir adres kalıcılaştırılır; geçersizse mevcut ayar korunur.
+      // SHP-7: kaydet YALNIZ TELEFONDA ("Gelişmiş"); web dalı (taban yeniden yönlendirilmez) kalktı.
       const addr = (settings.server_ip || "").trim();
-      if (addr && Platform.OS !== "web") {
+      if (addr) {
         // ⚠️ D3.18 (B-6.28): "Test Et" ile AYNI PEMF kimlik kapısı (`service === "PEMF-Vet"` + kimlik). Eskiden Kaydet bunu
         // atlıyordu → doğrulanmamış bir LAN host'u taban + kalıcı adres oluyor, `/settings/` POST'u ve sonraki her istek (cihaz
         // anahtarı, Supabase JWT, operatör jetonu) oraya gidiyordu. Reddedilen adres KAYDEDİLMEZ, ayarlar oraya GÖNDERİLMEZ.
@@ -521,9 +505,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         }
       }
       if (addr) {
-        // KRİTİK: web'de app KENDİ origin'ine bağlıdır → base'i repoint ETME. Aksi halde bir sonraki
-        // apiPost("/settings/") yanlış/boş adrese gider → "Kaydetme hatası" + tüm bağlantı kopar (yeşil kalır).
-        const applied = Platform.OS === "web" ? true : updateServiceConfig(addr);
+        const applied = updateServiceConfig(addr);
         if (!applied) {
           setLoading(false);
           setSaveStatus(t("ayarlar.baglanti.adresKaydedilmedi"));
@@ -532,7 +514,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         // Canonical anahtar @pemf_server_address (discovery + ilk-yükleme bunu okur) + geri-uyum için ip.
         await AsyncStorage.setItem("@pemf_server_address", addr);
         await AsyncStorage.setItem("@pemf_server_ip", addr);
-        if (Platform.OS !== "web") liveReconnect(); // #5 ile aynı sebep: WS de yeni adrese geçsin
+        liveReconnect(); // #5 ile aynı sebep: WS de yeni adrese geçsin
       }
     } catch(e) {}
     const result = await apiPost<any>("/settings/", settings, { status: "error" });
@@ -788,6 +770,10 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
               {/* LE1 (istem 68 · Y329): eşleştirmeyi İPTAL yolu — yalnız cihazın kendi ekranında (backend de loopback ister). */}
               {backendBuMakinede() ? <EslesmisCihazlarKarti onKodYenilendi={setPairingCode} /> : null}
 
+              {/* SHP-7 (sahip 21-12, onaylı kapsam): CİHAZIN KENDİ EKRANINDA "Uzak cihaza bağlan" yok (kendine bağlanır; yazılan kod
+                  kullanılmıyordu) — kalır: eşleştirme kodu + Eşleşmiş cihazlar. Telefonda ve tarayıcıdan uzaktan erişimde kalır. */}
+              {!cihazEkrani ? (
+              <>
               <Text style={[styles.label, { marginTop: spacing.md }]}>{t("ayarlar.eslestirme.uzakBaglanBaslik")}</Text>
               <TextInput
                 style={styles.input}
@@ -808,9 +794,12 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                   : <Link2 color="#fff" size={16} />}
                 <Text style={styles.btnPrimaryText}>{connecting ? t("ayarlar.eslestirme.baglaniyor") : t("ayarlar.eslestirme.baglan")}</Text>
               </TouchableOpacity>
+              </>
+              ) : null}
             </View>
 
-            {/* Otomatik Bağlantı Butonları */}
+            {/* SHP-7: "Ağı Yeniden Tara" YALNIZ TELEFONDA (web kolu yalnız kendi kökenini yokluyordu — tarama değil). */}
+            {telefon ? (
             <View style={styles.autoConnectRow}>
               <TouchableOpacity
                 style={[styles.autoBtn, { borderColor: colors.primary }]}
@@ -825,6 +814,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                 </Text>
               </TouchableOpacity>
             </View>
+            ) : null}
 
             {/* Bağlantı Durum Göstergesi */}
             {connectionStatus !== "idle" && (
@@ -841,7 +831,17 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                 NOT (2026-08-06): sahip kararıyla araştırma profiline cihaz ROTALARI açıldı
                 (config/access.ts) ama SERVİS araçları bilinçli olarak veterinerde bırakıldı —
                 bunlar bağlantıyı/donanımı bozabilecek bakım işlemleri, araştırma iş akışının parçası değil. */}
-            {isExpert && (
+            {/* SHP-7: elle adres + "Bağlantıyı Test Et" + kaydet YALNIZ TELEFONDA, KAPALI "Gelişmiş" altında (web kolu yazılan adresi
+                kullanmıyordu: taban kendi kökenidir). */}
+            {telefon && isExpert ? (
+              <TouchableOpacity style={styles.gelismisBtn} onPress={() => setGelismisAcik((a) => !a)} testID="baglanti-gelismis"
+                accessibilityRole="button" accessibilityState={{ expanded: gelismisAcik }}
+                accessibilityLabel={t("ayarlar.baglanti.gelismis")}>
+                <Text style={styles.gelismisMetin}>{gelismisAcik ? "▾ " : "▸ "}{t("ayarlar.baglanti.gelismis")}</Text>
+              </TouchableOpacity>
+            ) : null}
+            {/* Açık durum yalnız yukarıdaki düğmeyle (telefon + uzman) kurulur — koşul ayrıca yinelenmez. */}
+            {gelismisAcik && (
               <>
                 <Text style={styles.label}>{t("ayarlar.baglanti.manuelBaslik")}</Text>
                 <TextInput
@@ -860,17 +860,16 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                 <Text style={styles.helperText}>
                   {t("ayarlar.baglanti.manuelAciklama")}
                 </Text>
+                <View style={styles.actions}>
+                  <TouchableOpacity style={styles.btnPrimary} onPress={handleSave} disabled={loading}>
+                    <Save color="#fff" size={16} />
+                    <Text style={styles.btnPrimaryText}>{loading ? t("ayarlar.kaydediliyor") : t("ayarlar.kaydetDugme")}</Text>
+                  </TouchableOpacity>
+                  {saveStatus ? <Text style={styles.statusText}>{saveStatus}</Text> : null}
+                </View>
               </>
             )}
           </Card>
-
-          <View style={styles.actions}>
-            <TouchableOpacity style={styles.btnPrimary} onPress={handleSave} disabled={loading}>
-              <Save color="#fff" size={16} />
-              <Text style={styles.btnPrimaryText}>{loading ? t("ayarlar.kaydediliyor") : t("ayarlar.kaydetDugme")}</Text>
-            </TouchableOpacity>
-            {saveStatus ? <Text style={styles.statusText}>{saveStatus}</Text> : null}
-          </View>
         </>
 
         </>
@@ -1390,6 +1389,9 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
     alignItems: 'center',
   },
+  // SHP-7: telefonda elle adres "Gelişmiş" altında katlı.
+  gelismisBtn: { minHeight: touch.min, justifyContent: 'center', alignSelf: 'flex-start', paddingHorizontal: spacing.xs },
+  gelismisMetin: { color: colors.primary, fontWeight: '700', fontSize: typography.small },
   testBtn: {
     minHeight: touch.min,
     flexDirection: 'row',

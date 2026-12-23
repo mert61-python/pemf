@@ -22,6 +22,7 @@
     "durumBaglanamadi": "❌ Could not connect",
     "durumBagli": "✅ Connected",
     "gecersizAdres": "❌ Invalid address format.",
+    "gelismis": "Advanced: enter the server address manually",
     "manuelAciklama": "Manual fallback: IP on the same Wi-Fi (192.168.x.x:8000), tunnel link on a different network (https://...trycloudflare.com).",
     "manuelBaslik": "Manual Server Address",
     "manuelEtiketi": "Manual server address",

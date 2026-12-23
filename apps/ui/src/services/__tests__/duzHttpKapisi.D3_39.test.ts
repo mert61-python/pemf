@@ -149,7 +149,7 @@ const IZINLI: Record<string, Sayim & { gerekce: string; kapi?: string }> = {
   "services/wsClient.ts": { ws: 1, gerekce: "openSocket — soketAdresiGuvenliMi kapısı", kapi: "soketAdresiGuvenliMi(wsBase)" },
   "services/discovery.ts": { fetch: 3, gerekce: "kimliksiz /api/health sondaları (jeton / başlık YOK); jeton ve takas korunanFetch'te" },
   "services/agTanisi.ts": { fetch: 1, gerekce: "kimliksiz /api/health sondası (ağ tanısı)" },
-  "screens/SettingsScreen.tsx": { fetch: 2, gerekce: "Test Et / Kaydet öncesi kimliksiz /api/health sondası" },
+  // SHP-7 (R243 E:G5b-5): SettingsScreen'in iki ham fetch'i (web "Test Et" / "Yeniden Tara" köken sondası) kolla birlikte KALKTI — 2 → 0.
   "services/updates.ts": { fetch: 1, gerekce: "sabit https manifest (MOBILE_MANIFEST)" },
   "services/mobileUpdate.ts": { fetch: 1, fs: 1, gerekce: "sabit https manifest + kaynakGuvenli pinli APK (D3.19)" },
   "utils/sesYukleme.ts": { fetch: 1, gerekce: "yalnız yerel kayıt URI'si (blob: / file:) — ağ değil" },

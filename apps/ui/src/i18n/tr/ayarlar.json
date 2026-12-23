@@ -22,6 +22,7 @@
     "durumBaglanamadi": "❌ Bağlanamadı",
     "durumBagli": "✅ Bağlı",
     "gecersizAdres": "❌ Geçersiz adres biçimi.",
+    "gelismis": "Gelişmiş: sunucu adresini elle gir",
     "manuelAciklama": "Manuel yedek: aynı Wi-Fi'de IP (192.168.x.x:8000), farklı ağda tünel linki (https://...trycloudflare.com).",
     "manuelBaslik": "Manuel Sunucu Adresi",
     "manuelEtiketi": "Manuel sunucu adresi",

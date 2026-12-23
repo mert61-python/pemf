@@ -126,6 +126,10 @@ async function ciz() {
   const u = render(<SettingsScreen baslangicBolumu={bolum} />);
   await act(async () => {});
   await act(async () => {});
+  // SHP-7 (E:G5b-5): telefonda elle adres + "Bağlantıyı Test Et" + kaydet KATLI "Gelişmiş" altında — bu dosyanın sınadığı kollar için açılır
+  // (katlı açılış ayrıca `SettingsBaglanti.SHP7` testinde).
+  const g = u.queryByTestId("baglanti-gelismis");
+  if (g) fireEvent.press(g);
   return u;
 }
 const toastlar = () => mockToast.mock.calls.map((c) => [String(c[0]), c[1]] as [string, unknown]);
@@ -293,6 +297,54 @@ describe("Ayarları Kaydet (yerel)", () => {
     expect(cagrilar.filter((c) => c.yontem === "POST" && /\/settings\/$/.test(c.url))).toEqual([]);
     expect(await AsyncStorage.getItem("@pemf_server_address")).toBeNull();
     expect(serviceConfig.apiBaseUrl).toBe("http://127.0.0.1:8000/api");
+  });
+
+  // SHP-7 (E:G5b-5): web'deki kaydetme kolları (durum satırı zamanlayıcısı, sunucu reddi) buraya taşındı — kaydet artık yalnız telefonda.
+  const kaydetBas = async (u: Awaited<ReturnType<typeof ciz>>) => {
+    await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydetDugme"))); });
+    for (let i = 0; i < 6; i++) await act(async () => { await Promise.resolve(); });
+  };
+  test("ayar kaydı başarılıysa 'Kaydedildi' satırı 3 sn sonra kendiliğinden silinir", async () => {
+    yanitlar["http://127.0.0.1:8000/api/settings/"] = [200, { status: "success" }];
+    const u = await ciz();
+    jest.useFakeTimers();
+    try {
+      await kaydetBas(u);
+      expect(u.queryByText(t("ayarlar.kaydedildi"))).toBeTruthy();
+      await act(async () => { jest.advanceTimersByTime(2999); });
+      expect(u.queryByText(t("ayarlar.kaydedildi"))).toBeTruthy();
+      await act(async () => { jest.advanceTimersByTime(1); });
+      expect(u.queryByText(t("ayarlar.kaydedildi"))).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  test("art arda iki başarılı kayıt: satır İKİNCİ kayıttan 3 sn sonra silinir (ilk zamanlayıcı erken silmez)", async () => {
+    yanitlar["http://127.0.0.1:8000/api/settings/"] = [200, { status: "success" }];
+    const u = await ciz();
+    jest.useFakeTimers();
+    try {
+      await kaydetBas(u);
+      await act(async () => { jest.advanceTimersByTime(2000); });
+      await kaydetBas(u);
+      expect(cagrilar.filter((k) => k.yontem === "POST" && /\/settings\/$/.test(k.url))).toHaveLength(2);
+      await act(async () => { jest.advanceTimersByTime(1000); }); // ilk kaydın 3 sn'si doldu
+      expect(u.queryByText(t("ayarlar.kaydedildi"))).toBeTruthy();
+      await act(async () => { jest.advanceTimersByTime(2000); });
+      expect(u.queryByText(t("ayarlar.kaydedildi"))).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  test("/settings/ kaydını sunucu reddederse (500) durum satırı 'Kaydetme hatası.' der", async () => {
+    yanitlar["http://127.0.0.1:8000/api/settings/"] = [500, { detail: "db kilitli" }];
+    const u = await ciz();
+    await kaydetBas(u);
+    await waitFor(() => expect(u.queryByText(t("ayarlar.kayitHatasi"))).toBeTruthy());
+    expect(cagrilar.filter((k) => k.yontem === "POST" && /\/settings\/$/.test(k.url))).toHaveLength(1);
+    expect(u.queryByText(t("ayarlar.kaydedildi"))).toBeNull();
   });
 });
 

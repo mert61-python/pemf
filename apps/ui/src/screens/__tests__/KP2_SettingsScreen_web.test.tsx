@@ -220,101 +220,10 @@ describe("yedek alma (tarayıcı / LAN yolu) — dosya içeriği doğrulanmadan 
   });
 });
 
-// ── Bağlantı (web: kendi kökeni) ───────────────────────────────────────────────────────────────────────────────────────────────
-describe("web bağlantı testi / yeniden tarama — taban DEĞİŞMEZ, kendi kökeni sınanır", () => {
-  const kokenSaglik = (c: Cagri) => c.url === `${window.location.origin}/api/health`;
-
-  test("Test Et: köken /api/health 200 → 'Bağlı' rozeti + 'sunucuya bağlısınız'; taban yeniden yönlendirilmez", async () => {
-    await ekran("http://127.0.0.1:8000/api");
-    await s.metneTikla(t("ayarlar.baglanti.testEt"));
-    await s.bosalt(5);
-    expect(cagrilar.filter(kokenSaglik)).toHaveLength(1);
-    expect(toastlar()).toEqual([[t("ayarlar.baglanti.bagli"), "success"]]);
-    expect(s.metin()).toContain(t("ayarlar.baglanti.durumBagli"));
-    expect(serviceConfig.apiBaseUrl).toBe("http://127.0.0.1:8000/api");
-    expect(mockReconnect).not.toHaveBeenCalled();
-  });
-
-  test("Test Et: köken 503 → 'Bağlanamadı' + 'sunucuya ulaşılamadı' (error)", async () => {
-    ozel = (_y, _m, url) => (url === `${window.location.origin}/api/health` ? sahteYanit({}, 503) : undefined);
-    await ekran();
-    await s.metneTikla(t("ayarlar.baglanti.testEt"));
-    await s.bosalt(5);
-    expect(toastlar()).toEqual([[t("ayarlar.baglanti.ulasilamadi"), "error"]]);
-    expect(s.metin()).toContain(t("ayarlar.baglanti.durumBaglanamadi"));
-  });
-
-  test("Test Et: ağ hatası (fetch reddi) → 'zaman aşımı' metni, arama kilidi kalkar", async () => {
-    ozel = (_y, _m, url) => (url === `${window.location.origin}/api/health` ? new TypeError("Failed to fetch") : undefined);
-    await ekran();
-    await s.metneTikla(t("ayarlar.baglanti.testEt"));
-    await s.bosalt(5);
-    expect(toastlar()).toEqual([[t("ayarlar.baglanti.zamanAsimi"), "error"]]);
-    expect(s.metin()).toContain(t("ayarlar.baglanti.durumBaglanamadi"));
-    expect(s.metin()).toContain(t("ayarlar.baglanti.yenidenTara"));
-    expect(s.metin()).not.toContain(t("ayarlar.baglanti.araniyor"));
-  });
-
-  test("Yeniden Tara (web): köken 200 → 'bu sayfanın sunucusu' metni; keşif taraması YAPILMAZ (tek istek)", async () => {
-    await ekran();
-    const once = cagrilar.length;
-    await s.metneTikla(t("ayarlar.baglanti.yenidenTara"));
-    await s.bosalt(5);
-    expect(cagrilar.slice(once).map((c) => c.url)).toEqual([`${window.location.origin}/api/health`]);
-    expect(toastlar()).toEqual([[t("ayarlar.baglanti.bagliBuSayfa"), "success"]]);
-    expect(s.metin()).toContain(t("ayarlar.baglanti.durumBagli"));
-  });
-
-  test("Yeniden Tara (web): köken 500 → 'ulaşılamadı' (error); fetch reddi → aynı metin, 'Bağlanamadı' rozeti", async () => {
-    ozel = (_y, _m, url) => (url === `${window.location.origin}/api/health` ? sahteYanit({}, 500) : undefined);
-    await ekran();
-    await s.metneTikla(t("ayarlar.baglanti.yenidenTara"));
-    await s.bosalt(5);
-    expect(toastlar()).toEqual([[t("ayarlar.baglanti.ulasilamadi"), "error"]]);
-    mockToast.mockReset();
-    ozel = (_y, _m, url) => (url === `${window.location.origin}/api/health` ? new TypeError("Failed to fetch") : undefined);
-    await s.metneTikla(t("ayarlar.baglanti.yenidenTara"));
-    await s.bosalt(5);
-    expect(toastlar()).toEqual([[t("ayarlar.baglanti.ulasilamadi"), "error"]]);
-    expect(s.metin()).toContain(t("ayarlar.baglanti.durumBaglanamadi"));
-  });
-});
-
+// SHP-7 (E:G5b-5): web'de "Bağlantıyı Test Et" / "Ağı Yeniden Tara" / "Ayarları Kaydet" YOK (yalnız kendi kökenini yokluyordu; yazılan adres
+// kullanılmıyordu) → o kolların testleri kod ile birlikte kalktı; kaydetme kolları telefona taşındı (KP2_SettingsScreen_native).
 // ── KP-7 B (işlev ölçüsü): zamanlı kollar ────────────────────────────────────────────────────────────────────────────────────
 describe("KP-7 B · zamanlı kollar — askıdaki köken yoklaması kesilir, indirme adresi ve kayıt satırı gecikmeyle temizlenir", () => {
-  const KOKEN = () => `${window.location.origin}/api/health`;
-  /** İstek ASKIDA kalır; yalnız iptal sinyaliyle reddedilir (yanıt vermeyen sunucu). */
-  const askida = (init?: RequestInit) =>
-    new Promise((_coz, reddet) => {
-      (init?.signal as AbortSignal | undefined)?.addEventListener("abort", () => reddet(new Error("AbortError")));
-    });
-
-  test("Test Et: köken yanıt vermezse 5 sn sonra kesilir → 'zaman aşımı', arama kilidi kalkar", async () => {
-    ozel = (_y, _m, url, init) => (url === KOKEN() ? askida(init) : undefined);
-    await ekran();
-    await s.metneTikla(t("ayarlar.baglanti.testEt"));
-    await act(async () => { jest.advanceTimersByTime(4999); });
-    await s.bosalt(5);
-    expect(toastlar()).toEqual([]);
-    await act(async () => { jest.advanceTimersByTime(1); });
-    await s.bosalt(5);
-    expect(toastlar()).toEqual([[t("ayarlar.baglanti.zamanAsimi"), "error"]]);
-    expect(s.metin()).not.toContain(t("ayarlar.baglanti.araniyor"));
-  });
-
-  test("Yeniden Tara (web): köken yanıt vermezse 5 sn sonra kesilir → 'ulaşılamadı', 'Bağlanamadı' rozeti", async () => {
-    ozel = (_y, _m, url, init) => (url === KOKEN() ? askida(init) : undefined);
-    await ekran();
-    await s.metneTikla(t("ayarlar.baglanti.yenidenTara"));
-    await act(async () => { jest.advanceTimersByTime(4999); });
-    await s.bosalt(5);
-    expect(toastlar()).toEqual([]);
-    await act(async () => { jest.advanceTimersByTime(1); });
-    await s.bosalt(5);
-    expect(toastlar()).toEqual([[t("ayarlar.baglanti.ulasilamadi"), "error"]]);
-    expect(s.metin()).toContain(t("ayarlar.baglanti.durumBaglanamadi"));
-  });
-
   test("LAN yedeği indirilince nesne adresi 10 sn SONRA bırakılır (hemen değil — indirme kesilmesin)", async () => {
     bolum = "yedek";
     const indir = jest.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
@@ -334,34 +243,6 @@ describe("KP-7 B · zamanlı kollar — askıdaki köken yoklaması kesilir, ind
     } finally {
       indir.mockRestore();
     }
-  });
-
-  test("ayar kaydı başarılıysa 'Kaydedildi' satırı 3 sn sonra kendiliğinden silinir", async () => {
-    ozel = (yol, yontem) => (yol === "/settings/" && yontem === "POST" ? sahteYanit({ status: "success" }) : undefined);
-    await ekran();
-    await s.metneTikla(t("ayarlar.kaydetDugme"));
-    await s.bosalt(5);
-    expect(s.metin()).toContain(t("ayarlar.kaydedildi"));
-    await act(async () => { jest.advanceTimersByTime(2999); });
-    expect(s.metin()).toContain(t("ayarlar.kaydedildi"));
-    await act(async () => { jest.advanceTimersByTime(1); });
-    expect(s.metin()).not.toContain(t("ayarlar.kaydedildi"));
-  });
-
-  test("art arda iki başarılı kayıt: satır İKİNCİ kayıttan 3 sn sonra silinir (ilk zamanlayıcı erken silmez)", async () => {
-    ozel = (yol, yontem) => (yol === "/settings/" && yontem === "POST" ? sahteYanit({ status: "success" }) : undefined);
-    await ekran();
-    await s.metneTikla(t("ayarlar.kaydetDugme"));
-    await s.bosalt(5);
-    await act(async () => { jest.advanceTimersByTime(2000); });
-    await act(async () => { jest.advanceTimersByTime(500); }); // düğmenin çift dokunuş korumasını aş
-    await s.metneTikla(t("ayarlar.kaydetDugme"));
-    await s.bosalt(5);
-    expect(istek("/settings/")).toHaveLength(2);
-    await act(async () => { jest.advanceTimersByTime(1000); }); // ilk kaydın 3 sn'si doldu
-    expect(s.metin()).toContain(t("ayarlar.kaydedildi"));
-    await act(async () => { jest.advanceTimersByTime(2000); });
-    expect(s.metin()).not.toContain(t("ayarlar.kaydedildi"));
   });
 
   test("geri yükleme: dosya SEÇİLMEDEN ya da parola girilmeden vazgeçilirse /data/import gönderilmez, onay sorulmaz", async () => {
@@ -542,13 +423,4 @@ describe("saklama süresi seçimi ve ayar kaydı", () => {
     expect(istek("/settings/retention", "GET").length).toBe(getOnce + 1);
   });
 
-  test("/settings/ kaydını sunucu reddederse (500) durum satırı 'Kaydetme hatası.' der", async () => {
-    ozel = (yol, yontem) => (yol === "/settings/" && yontem === "POST" ? sahteYanit({ detail: "db kilitli" }, 500) : undefined);
-    await ekran();
-    await s.metneTikla(t("ayarlar.kaydetDugme"));
-    await s.bosalt(5);
-    expect(istek("/settings/")).toHaveLength(1);
-    expect(s.metin()).toContain(t("ayarlar.kayitHatasi"));
-    expect(s.metin()).not.toContain(t("ayarlar.kaydedildi"));
-  });
 });
