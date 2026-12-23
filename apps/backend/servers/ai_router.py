@@ -2082,18 +2082,24 @@ def _ikize_paylas(frame) -> None:
 #: UX-080: hazırlık başında kendiliğinden işaret denetiminde okunan kare sayısı (Kabin kalibrasyonu "İşaretleri denetle" ile aynı — 3 karelik
 #: ardışık çözüm tek çağrıda doğrulanır).
 _HAZIRLIK_ISARET_KARE = 3
+#: INC-B-20 (VG-1): kesin olmayan sonuçta (aşağıdaki nedenler / hata) hazırlık başına en çok bu kadar kendiliğinden işaret denetimi.
+_HAZIRLIK_ISARET_AZAMI_DENEME = 3
+#: `kabin_isaret_konumu.guncelle` nedenleri — geçici (görüntü kalitesi · doğrulanmamış tek poz · uç meşgul) → yeniden denenir.
+_ISARET_YENIDEN_NEDENLER = frozenset({"kalite", "aday", "mesgul"})
 
 
-def _hazirlik_isaret_denetimi(cap, ilk_kare, sag) -> None:
+def _hazirlik_isaret_denetimi(cap, ilk_kare, sag) -> bool:
     """UX-080 (istem 136B G5b-3a; LISTE-243 karar 4 "her Hazırla'da kabin işareti denetimi kendiliğinden"): hazırlık önizlemesi kamera
     KARARLI olunca BİR KEZ kabin işaretlerinden kamera pozunu denetler (`kabin_isaret_konumu.guncelle`, kaynak `hazirlik` — OTOMATİK yol:
     ölçülemeyen sahne referans YAZDIRMAZ, INC-B-5). Kamera oynamışsa (poz farkı > POZ_FARK_MM ya da sahne ölçülüp kaymış) ardışık uyumlu
     çözümle yeni poz yazılır → `kamera_oynamis` kilidi operatör eylemi olmadan kalkar ve hemen yeniden ölçülür; yazılmazsa kilit AYNEN
     (panel nedeni söyler + "İşaretleri denetle ve sürdür"). Kapı GEVŞEMEZ: kare başı sabit sahne denetimi değişmedi; bobin SÜRÜLMEZ.
-    Kedi hattı (kabin işareti yok) atlanır. Hata önizlemeyi DURDURMAZ (günlük)."""
+    Kedi hattı (kabin işareti yok) atlanır. Hata önizlemeyi DURDURMAZ (günlük).
+    INC-B-20 (R4a-6 VG-1, istem 136B G5b-3b): döner True = sonuç KESİN DEĞİL (görüntü kalitesi · tek uyumlu poz "aday" · uç meşgul · hata) →
+    döngü sonraki kararlı karede YENİDEN dener (en çok `_HAZIRLIK_ISARET_AZAMI_DENEME`); eskiden bayrak sonuca bakmadan kalkıyordu."""
     global _ai_relocalize
     if _kedi_modeli_mi(sag):
-        return
+        return False
     try:
         from servers import kabin_isaret_konumu as kik
 
@@ -2109,10 +2115,12 @@ def _hazirlik_isaret_denetimi(cap, ilk_kare, sag) -> None:
         )
     except Exception:
         logger.warning("Hazırlık: kendiliğinden kabin işareti denetimi yapılamadı (önizleme sürer)", exc_info=True)
-        return
+        return True
     if ozet.get("yazildi"):
         _ai_relocalize = True  # yeni pozla aralık beklemeden yeniden ölç
         logger.info("Hazırlık: kabin işaret pozu kendiliğinden tazelendi (fark %s mm).", ozet.get("farkMm"))
+        return False
+    return ozet.get("neden") in _ISARET_YENIDEN_NEDENLER
 
 
 @yanit_onceligi.api_oncelikli  # R4-B.4 / TE-10 (Y524): GIL devri ~15,6 → ~1 ms (Windows zamanlayıcısı) — API beklemez
@@ -2179,7 +2187,9 @@ def _ai_hazirlik_loop():
     _acma = {"son": 0.0}
     # KA KP5: açılış kararlılığı (ısınmasız ilk kare lokalize edilmez); TE-5: sabit odakta bulanık kalırsa otomatik odak
     _izci = kabin_kamerasi.KararlilikIzci(cap=cap)
-    _isaret_denendi = False  # UX-080: hazırlık başına BİR kendiliğinden işaret denetimi
+    # UX-080: hazırlık başına kendiliğinden işaret denetimi — INC-B-20: kesin sonuca dek, en çok _HAZIRLIK_ISARET_AZAMI_DENEME
+    _isaret_denendi = False
+    _isaret_deneme = 0
     try:
         while _ai_hazirlik_active:
             if _ai_hazirlik_started_at and (time.monotonic() - _ai_hazirlik_started_at) >= _AI_HAZIRLIK_TAVAN_S:
@@ -2190,7 +2200,10 @@ def _ai_hazirlik_loop():
                 _okuma_hatasi += 1
                 if _okuma_hatasi >= _AI_LOST_STOP_STREAK:
                     _kamera_koptu_isaretle()
+                    _onceki_cap = cap
                     cap, _izci = _yeniden_ac_izle(cap, _acma, _izci)
+                    if cap is not _onceki_cap:  # INC-B-20: yeni açılan kamera → kendiliğinden işaret denetimi yeniden
+                        _isaret_denendi, _isaret_deneme = False, 0
                 time.sleep(0.3)
                 continue
             _okuma_hatasi = 0
@@ -2201,8 +2214,9 @@ def _ai_hazirlik_loop():
             now = time.time()
             _kararli = _izci.kare(frame)
             if _kararli and not _isaret_denendi:
-                _isaret_denendi = True
-                _hazirlik_isaret_denetimi(cap, frame, _sag)
+                _isaret_deneme += 1
+                _yeniden = _hazirlik_isaret_denetimi(cap, frame, _sag)
+                _isaret_denendi = not _yeniden or _isaret_deneme >= _HAZIRLIK_ISARET_AZAMI_DENEME
             need_localize = _kararli and (
                 _ai_relocalize
                 or _ai_organ_cache["organ_id"] != _ai_organ_id
