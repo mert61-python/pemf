@@ -667,6 +667,10 @@ class HardwareController:
             if _engel:
                 self.logger.warning("TÜM bobinler BAŞLATILMADI: %s", _engel)
                 return False
+            if not any(s.get("is_running") for s in self.coils_state.values()):
+                # INC-D-47 (G5S-INCD26-1): `update_coil` ile SİMETRİ — durmuş HC'de yeni START DY-1 kesiğini kaldırır (kalıntı kesikte
+                # her RUN sessizce ATLA'ya düşmesin); HC bir bobini "çalışıyor" sanıyorsa kaldırılmaz (gerekçe update_coil'de).
+                self._dy1_kesigini_kaldir("baslat")
             dur_min = _p["sure_dk"]
             # Audit P2: dur_min<=0'da kapaksiz kalmasin. ⚠️ Kapak PROTOKOL TAVANI DEGIL, klinik
             # varsayilan (bkz. GOZETIMSIZ_VARSAYILAN_DAKIKA ve update_coil'deki gerekce). TUM

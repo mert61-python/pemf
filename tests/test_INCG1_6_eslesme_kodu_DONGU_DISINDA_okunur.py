@@ -94,7 +94,13 @@ def test_INCD28_ASILI_kod_okumasi_ORTAK_havuzu_tuketmez_TEK_ucus_SURE_siniri(uc,
         assert gecen < 8.0, f"{gecen:.1f} sn — süre sınırı yok"
     finally:
         birak.set()
-    time.sleep(0.2)
+    # INC-D-47 (G5S-INCD28-T1): sabit 0,2 sn uyku yerine asılı okumanın geleceği KAPANANA dek bekle — yükte okuyucu iş parçacığı geç
+    # zamanlanırsa taze istek uçuştaki ESKİ geleceği yeniden kullanıyor, `len(sayac) == 2` sahte kırmızı oluyordu (ürün doğru).
+    from servers import system_router as _sr
+
+    _son = time.monotonic() + 10.0
+    while _sr._eslesme_ucusta is not None and not _sr._eslesme_ucusta.done() and time.monotonic() < _son:
+        time.sleep(0.01)
     taze = TestClient(api_server.app, client=YEREL, raise_server_exceptions=False).get(uc)
     assert taze.json()["pairingCode"] == "ABCD2345", "okuma bitince sonraki yoklama taze kodu almalı"
     assert len(sayac) == 2

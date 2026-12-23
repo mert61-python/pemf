@@ -352,3 +352,27 @@ def test_KRITIK_INCD26_G2a1_uretim_sirasinda_kartin_GEC_satiri_IKINCI_olay_verme
         core._handle_stm_line(WATCHDOG, None)  # DY2: satır gönderici uyandıktan 30–920 ms sonra işleniyordu
         time.sleep(0.2)
         assert len(_wd(yayinlanan)) == 1, "aynı kesik için kartın geç satırı İKİNCİ watchdog olayı yayınladı"
+
+
+@_OLUM
+def test_INCD47_start_all_coils_de_durmus_HCde_kesigi_kaldirir_KARSIT_surerken_kaldirmaz(tmp_path):
+    """INC-D-47 (Y658, erken inceleme D:G5-S G5S-INCD26-1): "durmuş HC'de yeni START kesiği kaldırır" kuralı yalnız `update_coil`'deydi;
+    aynı mandal / nesil kapısını kendi içinde koşan `start_all_coils` (eski istemci `/api/hardware/command`) kancayı çağırmıyordu → kalıntı
+    kesikte her RUN ATLA'ya düşerdi. Simetri: durmuş HC'de kaldırır, HC sürerken kaldırmaz."""
+    with _aparat(tmp_path / "k", olay=False) as (core, hc, d, api):
+        _olay_sayaci(core)
+        _kesik_kur(core, hc, d)
+        assert hc.start_all_coils(100.0, 30.0, 0.0, 1) is True  # KARŞIT: HC bobin 1'i "çalışıyor" sanıyor
+        assert core._canlilik_bekcisi.kesik, "HC sürerken gelen start_all_coils kesiği kaldırdı"
+        orj = hc._send_stm_manual_update
+        hc._send_stm_manual_update = lambda: False
+        hc.stop_all_coils()
+        hc._send_stm_manual_update = orj
+        time.sleep(0.2)
+        assert core._canlilik_bekcisi.kesik, "aparat: STOP yazılmadan kesik kalktı"
+        n0 = len(d.yazilan)
+        assert hc.start_all_coils(100.0, 30.0, 0.0, 1) is True
+        assert not core._canlilik_bekcisi.kesik, "durmuş HC'de start_all_coils kesiği KALDIRMADI"
+        hc._tick()
+        assert _bekle(lambda: _run_yazildi_mi(d, n0), 2.0), "kesik kalktı ama yeni sürüş porta yazılmadı"
+        hc.stop_all_coils()

@@ -6,6 +6,9 @@
 Artık kesit hapı sütunun ÜSTÜNDE (`-translate-y-full`: alt kenarı 57 %'te biter) ve doku sütunu + iki rozet TEK akış kabında yan yana (arada boşluk)
 — akıştaki öğeler birbirine binemez; rozetlerin kutuya göre yüzdeli konumu YOK.
 DEMA'nın birim test koşucusu yok (Vite uygulaması) → sözleşme kaynağın yerleşim sınıflarından ölçülür; görsel teyit gerçek ekranda (rapor).
+INC-D-47 (Y658, erken inceleme D:G5-S G5S-INCD1-T1): kap artık düzeltmenin KENDİ yorumuyla değil YAPIYLA bulunur (doku sütunundan önceki
+son `absolute flex … gap-` kabı) ve rozet / sütun bloklarında Tailwind konum sınıfları da (`left-[`, `top-[`, `translate-`, `relative`,
+negatif kenar boşluğu) yasak — yorum silinince sahte kırmızı, yorum kalıp yerleşim bozulunca sahte yeşil olmasın.
 """
 
 from __future__ import annotations
@@ -26,6 +29,30 @@ def _blok(kaynak: str, yorum: str) -> str:
     return kaynak[i : kaynak.index("</div>", i)]
 
 
+#: Kutuya göre konum (biner) — satır içi stil ya da Tailwind sınıfı.
+_KONUM = (
+    "absolute",
+    "left:",
+    "top:",
+    "left-[",
+    "top-[",
+    "right-[",
+    "bottom-[",
+    "translate-",
+    "relative",
+    "-ml-",
+    "ml-[-",
+    "-mt-",
+)
+
+
+def _kap(kaynak: str) -> tuple[int, str]:
+    """Doku sütunu + rozetlerin ortak akış kabı: `{/* Tissue Layer Labels */}`'tan önceki SON `<div` (yapıyla, yorumla değil)."""
+    i_sutun = kaynak.index("{/* Tissue Layer Labels */}")
+    i_kap = kaynak.rfind("<div", 0, i_sutun)
+    return i_kap, kaynak[i_kap : kaynak.index("{/* Field Concentration Zone Label */}")]
+
+
 def test_KRITIK_INCD1_kesit_hapi_doku_sutununun_USTUNDE_biter():
     k = _kaynak()
     blok = _blok(k, "{/* Doku Kesiti Label */}")
@@ -33,8 +60,7 @@ def test_KRITIK_INCD1_kesit_hapi_doku_sutununun_USTUNDE_biter():
         "kesit hapı dikey ortalı → doku sütununun üstüne biner"
     )
     top = float(re.search(r"top:\s*`([\d.]+)%`", blok).group(1))
-    assert "{/* INC-D-1: doku + rozetler" in k
-    kap = _blok(k, "{/* INC-D-1: doku + rozetler")
+    _i, kap = _kap(k)
     sutun_top = float(re.search(r"top:\s*`([\d.]+)%`", kap).group(1))
     assert top <= sutun_top, (top, sutun_top)
 
@@ -43,19 +69,13 @@ def test_KRITIK_INCD1_doku_sutunu_ve_rozetler_TEK_akis_kabinda_yuzdeli_konum_YOK
     k = _kaynak()
     for yorum in ("{/* Dielectric Info Badge */}", "{/* Induced E-Field Legend */}"):
         b = _blok(k, yorum)
-        assert "absolute" not in b and "left:" not in b and "top:" not in b, (
-            f"{yorum}: kutuya göre yüzdeli konum (dar kutuda biner)"
-        )
-    assert "{/* INC-D-1: doku + rozetler" in k, "doku sütunu ve rozetler ortak akış kabında değil"
-    i_kap = k.index("{/* INC-D-1: doku + rozetler")
+        assert not [t for t in _KONUM if t in b], f"{yorum}: kutuya göre konum (dar kutuda biner)"
+    i_kap, kap = _kap(k)
     i_sutun = k.index("{/* Tissue Layer Labels */}")
     i_yogun = k.index("{/* Dielectric Info Badge */}")
     i_alan = k.index("{/* Induced E-Field Legend */}")
     assert i_kap < i_sutun < i_yogun < i_alan, "sütun ve rozetler aynı kapta, bu sırada değil"
-    kap = k[i_kap : k.index("{/* Field Concentration Zone Label */}")]
     assert re.search(r'className="absolute flex[^"]*gap-', kap), "kap yan yana dizen akış kabı değil"
     for yorum in ("{/* Dielectric Info Badge */}", "{/* Induced E-Field Legend */}", "{/* Tissue Layer Labels */}"):
         b = _blok(k, yorum)
-        assert "absolute" not in b and "left:" not in b and "top:" not in b, (
-            f"{yorum}: kutuya göre yüzdeli konum kaldı (dar kutuda biner)"
-        )
+        assert not [t for t in _KONUM if t in b], f"{yorum}: kutuya göre konum kaldı (dar kutuda biner)"
