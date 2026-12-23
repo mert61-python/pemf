@@ -190,6 +190,13 @@ def _arastirma_kaydi_mi(session: dict, hasta: dict) -> bool:
     )
 
 
+def _yazili_profilli(session: dict, details) -> dict:
+    """INC-E-26: raporun seans satırı geçmiş sorgusundan (`get_session_history`) gelir ve seansın YAZILMIŞ profilini (`ts.profil`)
+    TAŞIMAZ → `_arastirma_kaydi_mi` yalnız AI Pro önekine bakıyordu (Manuel araştırma seansı veteriner sayılıyordu). Ayrıntı satırı
+    (`get_session_details`, `SELECT *`) taşır: satırda profil yoksa oradan eklenir (kopya; özgün satır değişmez)."""
+    return dict(session, profil=session.get("profil") or (details or {}).get("profil"))
+
+
 def _seans_saniyesi(details) -> float | None:
     """Seansın gerçek süresi (sn) — başlangıç / bitiş duvar damgasından (`started_epoch` / `ended_epoch`); damga yoksa / bozuksa None."""
     try:
@@ -755,7 +762,11 @@ class PDFReportGenerator:
         parameters = details.get('parameters', {}) if details else {}
         hasta = self._hasta_kaydi(session.get('id')) if include_patient_info else {}
         rows = self._session_info_rows(
-            session, parameters, include_patient_info, hasta=hasta, saniye=_seans_saniyesi(details)
+            _yazili_profilli(session, details),
+            parameters,
+            include_patient_info,
+            hasta=hasta,
+            saniye=_seans_saniyesi(details),
         )
 
         session_table = Table(rows, colWidths=[4 * cm, 6 * cm])
@@ -957,14 +968,37 @@ class PDFReportGenerator:
                 parameters.get('patient_surname', {}).get('value', '') or session.get('patient_surname') or ''
             )
             patient_full_name = f"{patient_name} {patient_surname}".strip()
-            rows.insert(4, [ceviri.t("pdf.seans.hastaAdi"), patient_full_name or ceviri.t("ai.deger.unknown")])
             # TE-7: yaş / tür / ırk / ağırlık / sahip — seans parametresi → HASTA KAYDI (kök neden `_hasta_kaydi`te).
             hasta = hasta or {}
+            # INC-E-22 (Y639): araştırma ÖRNEĞİ UX-040 etiketleriyle (Örnek adı · Tür / Hücre hattı · Grup); örnek formunda yaş / kilo
+            # yok → BOŞSA satır basılmaz (`_add_patient_header` ile aynı kural ve koşul).
+            ornek = _arastirma_kaydi_mi(session, hasta)
             tur_irk = [v for v in (_hasta_degeri(parameters, hasta, a) for a in ("species", "breed")) if v is not None]
-            rows.insert(5, [ceviri.t("pdf.seans.hastaYasi"), _hasta_degeri(parameters, hasta, "age")])
-            rows.insert(6, [ceviri.t("pdf.seans.turIrk"), " / ".join(str(v) for v in tur_irk)])
-            rows.insert(7, [ceviri.t("pdf.seans.agirlik"), _agirlik_metni(_hasta_degeri(parameters, hasta, "weight"))])
-            rows.insert(8, [ceviri.t("pdf.seans.sahip"), _hasta_degeri(parameters, hasta, "owner")])
+            yas = _hasta_degeri(parameters, hasta, "age")
+            agirlik = _hasta_degeri(parameters, hasta, "weight")
+            hasta_satirlari = [
+                [
+                    ceviri.t("pdf.seans.ornekAdi") if ornek else ceviri.t("pdf.seans.hastaAdi"),
+                    patient_full_name or ceviri.t("ai.deger.unknown"),
+                ]
+            ]
+            if not ornek or yas is not None:
+                hasta_satirlari.append([ceviri.t("pdf.seans.hastaYasi"), yas])
+            hasta_satirlari.append(
+                [
+                    ceviri.t("pdf.seans.turHucreHatti") if ornek else ceviri.t("pdf.seans.turIrk"),
+                    " / ".join(map(str, tur_irk)),
+                ]
+            )
+            if not ornek or agirlik is not None:
+                hasta_satirlari.append([ceviri.t("pdf.seans.agirlik"), _agirlik_metni(agirlik)])
+            hasta_satirlari.append(
+                [
+                    ceviri.t("pdf.seans.grup") if ornek else ceviri.t("pdf.seans.sahip"),
+                    _hasta_degeri(parameters, hasta, "owner"),
+                ]
+            )
+            rows[4:4] = hasta_satirlari
         # TE-7: boş değer TEK biçim — Tür/Irk, Hedef Durum, Veteriner … boş hücre kalmaz ("Belirtilmemiş" / "Not specified").
         bos = ceviri.t("pdf.belirtilmemis")
         return [[etiket, bos if _bos_mu(deger) else deger] for etiket, deger in rows]
@@ -1147,34 +1181,54 @@ class PDFReportGenerator:
             deger = _hasta_degeri(parameters, hasta, alan)
             return bos if deger is None else deger
 
-        patient_info = [
-            [
-                ceviri.t("pdf.hasta.adi"),
-                parameters.get('patient_name', {}).get('value')
-                or session.get('patient_name')
-                or ceviri.t("pdf.belirtilmemis"),
-            ],
-            [
-                ceviri.t("pdf.hasta.soyadi"),
-                parameters.get('patient_surname', {}).get('value')
-                or session.get('patient_surname')
-                or ceviri.t("pdf.belirtilmemis"),
-            ],
-            [ceviri.t("pdf.hasta.yas"), _alan("age")],
-            [ceviri.t("pdf.hasta.tur"), _alan("species")],
-            [ceviri.t("pdf.hasta.irk"), _alan("breed")],
-            [ceviri.t("pdf.hasta.agirlik"), _agirlik_metni(_alan("weight"))],  # UX-019: birimli
-            [ceviri.t("pdf.hasta.sahip"), _alan("owner")],
-            [ceviri.t("pdf.hasta.veteriner"), _alan("vet_contact")],
-            [ceviri.t("pdf.hasta.ilkTedavi"), _tarih_metni(session.get('session_date', ceviri.t("ai.deger.unknown")))],
-        ]
+        ad = parameters.get('patient_name', {}).get('value') or session.get('patient_name') or bos
+        ilk = [ceviri.t("pdf.hasta.ilkTedavi"), _tarih_metni(session.get('session_date', ceviri.t("ai.deger.unknown")))]
+        if _arastirma_kaydi_mi(_yazili_profilli(session, session_details), hasta):
+            # INC-E-26 / INC-E-22 (Y658 / Y639): araştırma ÖRNEĞİ UX-040 eşlemesiyle (PatientScreen `formAlanlari`) — Grup → owner,
+            # Not → vet_contact; "Veteriner" / "Sahip" etiketi YOK (not veteriner adı gibi basılıyordu, INC-D-41'in başlık eşi). Örnek
+            # formunda yaş / kilo / soyadı yok → BOŞSA satır basılmaz (doluysa — eski kayıt — basılır).
+            patient_info = [[ceviri.t("pdf.hasta.ornekAdi"), ad]]
+            if _hasta_degeri(parameters, hasta, "age") is not None:
+                patient_info.append([ceviri.t("pdf.hasta.yas"), _alan("age")])
+            patient_info += [
+                [ceviri.t("pdf.hasta.ornekTur"), _alan("species")],
+                [ceviri.t("pdf.hasta.hucreHatti"), _alan("breed")],
+            ]
+            if _hasta_degeri(parameters, hasta, "weight") is not None:
+                patient_info.append([ceviri.t("pdf.hasta.agirlik"), _agirlik_metni(_alan("weight"))])
+            patient_info += [
+                [ceviri.t("pdf.hasta.grup"), _alan("owner")],
+                [ceviri.t("pdf.hasta.not"), _alan("vet_contact")],
+                ilk,
+            ]
+        else:
+            patient_info = [
+                [ceviri.t("pdf.hasta.adi"), ad],
+                [
+                    ceviri.t("pdf.hasta.soyadi"),
+                    parameters.get('patient_surname', {}).get('value') or session.get('patient_surname') or bos,
+                ],
+                [ceviri.t("pdf.hasta.yas"), _alan("age")],
+                [ceviri.t("pdf.hasta.tur"), _alan("species")],
+                [ceviri.t("pdf.hasta.irk"), _alan("breed")],
+                [ceviri.t("pdf.hasta.agirlik"), _agirlik_metni(_alan("weight"))],  # UX-019: birimli
+                [ceviri.t("pdf.hasta.sahip"), _alan("owner")],
+                [ceviri.t("pdf.hasta.veteriner"), _alan("vet_contact")],
+                ilk,
+            ]
 
-        patient_table = Table(patient_info, colWidths=[3 * cm, 7 * cm])
+        # INC-E-22: düz metin hücre SARILMAZ, taşar — ilk sütun en uzun etiketi taşır (en az 3 cm; TE-7 bobin tablosunun deseni). Eskiden
+        # sabit 3 cm: EN "Patient Surname:" ve araştırmanın "Hücre Hattı / Fantom Kodu:" etiketi değer sütununa taşıyordu.
+        kalin = getattr(self, 'unicode_font_bold', 'Helvetica-Bold')
+        ilk_sutun = max(
+            [3 * cm] + [pdfmetrics.stringWidth(s[0], kalin, 11) + self._HUCRE_DOLGUSU for s in patient_info]
+        )
+        patient_table = Table(patient_info, colWidths=[ilk_sutun, 7 * cm])
         patient_table.setStyle(
             TableStyle(
                 [
                     ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                    ('FONTNAME', (0, 0), (0, -1), getattr(self, 'unicode_font_bold', 'Helvetica-Bold')),
+                    ('FONTNAME', (0, 0), (0, -1), kalin),
                     ('FONTNAME', (1, 0), (1, -1), getattr(self, 'unicode_font', 'Helvetica')),
                     ('FONTSIZE', (0, 0), (-1, -1), 11),
                     ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
