@@ -1692,6 +1692,9 @@
     },
     "yorumBaslik": "Yapay Zeka Yorumu"
   },
+  "sonucOzeti": {
+    "yuzBulunamadi": "Kedi yüzü bulunamadı"
+  },
   "sonucTablo": {
     "hepsindeKonumYok": "Hiçbirinde konum çözülemedi (kabin dışı / geçersiz kesişim)",
     "mm2Yok": "Alan: mm² hesaplanmadı (ölçek yok) — piksel alanı gösteriliyor",

@@ -536,6 +536,7 @@
       "vetDegerlendirme": "Veterinarian's assessment",
       "yonArtirdi": "increased the likelihood of this diagnosis",
       "yonAzaltti": "decreased the likelihood of this diagnosis",
+      "yuzBulunamadi": "Cat face not found",
       "yuzde": "{{deger}}%",
       "yuzdeAlti": "below 1%",
       "zayifEtki": "weak effect"

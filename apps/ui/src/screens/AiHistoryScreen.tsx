@@ -30,6 +30,7 @@ import {
 } from "@/utils/patientScope";
 import { downloadFileWithAuth } from "@/services/dosyaIndir";
 import { tarihSaatMetni } from "@/utils/tarihBicimi";
+import { aiOzetGosterimi } from "@/utils/aiOzetGosterimi";
 import i18n from "i18next";
 import { emitToast } from "@/services/toastBridge";
 import { TakipGrafigi } from "@/components/domain/TakipGrafigi";
@@ -506,7 +507,7 @@ export function AiHistoryScreen() {
                       {open ? <ChevronDown color={colors.textMuted} size={16} /> : <ChevronRight color={colors.textMuted} size={16} />}
                     </View>
 
-                    {it.result_summary ? <Text style={styles.summary}>{it.result_summary}</Text> : null}
+                    {it.result_summary ? <Text style={styles.summary}>{aiOzetGosterimi(it.result_summary)}</Text> : null}
 
                     <View style={styles.metaRow}>
                       <Text style={styles.meta}>{fmtDate(it.created_at)}</Text>

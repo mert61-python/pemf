@@ -15868,6 +15868,17 @@
    "birlesikIstisna": [],
    "not": "UX-028 (istem 136B G5-AI): güven bandı yardımcısı — metin katalogdan (ai.termal.guven*)"
   },
+  "apps/ui/src/utils/aiOzetGosterimi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-14 e (istem 136B G5b-4a): AI kayıt özetinin gösterimi — yüz bulunamadı metni katalogdan (ai.sonucOzeti.yuzBulunamadi)"
+  },
   "apps/ui/src/components/domain/IzinKutusu.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",

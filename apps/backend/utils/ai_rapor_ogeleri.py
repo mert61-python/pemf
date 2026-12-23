@@ -28,6 +28,7 @@ sahibi ona göre tamamen türkçe ve anlaşılır olmalı". Eski sürüm modül�
 from __future__ import annotations
 
 import math
+import re
 from datetime import datetime
 from typing import Any
 
@@ -516,6 +517,16 @@ def _etkileyen_belirtiler(xai: Any) -> list[str]:
     return satirlar
 
 
+#: SHP-14 e (istem 136B G5b-4a): eski kayıt özeti yüz bulunamayan FGS sonucunun boş puanını basıyordu ("FGS null/10 (…)"); yeni kayıtlar
+#: TR veri "Kedi yüzü bulunamadı" yazar. İkisi de PDF'te istek dilindeki tek ileti. Öteki özetler AYNEN (veri).
+_YUZ_YOK_OZETI = re.compile(r"^(FGS (null|undefined|-1)/10\b.*|Kedi yüzü bulunamadı)$")
+
+
+def _sonuc_ozeti(ozet):
+    s = str(ozet or "").strip()
+    return ceviri.t("ai.rapor.yuzBulunamadi") if _YUZ_YOK_OZETI.match(s) else ozet
+
+
 def analiz_pdf_ogeleri(kayit: dict) -> list[dict]:
     """Bir AI analiz kaydını `generate_xai_report`ın beklediği öğe listesine çevirir (okuyucu: veteriner + hayvan sahibi).
 
@@ -541,7 +552,7 @@ def analiz_pdf_ogeleri(kayit: dict) -> list[dict]:
     if tarih != "—":
         ogeler.append({"etiket": ceviri.t("ai.rapor.analizTarihi"), "aciklama": tarih})
     ekle(ceviri.t("ai.rapor.analizTuru"), kayit.get("module_label") or kayit.get("module_id"))
-    ekle(ceviri.t("ai.rapor.sonuc"), kayit.get("result_summary"))
+    ekle(ceviri.t("ai.rapor.sonuc"), _sonuc_ozeti(kayit.get("result_summary")))
     g = kayit.get("confidence")
     if isinstance(g, (int, float)) and not isinstance(g, bool) and _yuzde(g):
         ogeler.append(

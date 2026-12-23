@@ -1692,6 +1692,9 @@
     },
     "yorumBaslik": "AI Interpretation"
   },
+  "sonucOzeti": {
+    "yuzBulunamadi": "Cat face not found"
+  },
   "sonucTablo": {
     "hepsindeKonumYok": "Position not resolved for any of them (outside the cabin / invalid intersection)",
     "mm2Yok": "Area: mm² not computed (no scale) — pixel area shown",

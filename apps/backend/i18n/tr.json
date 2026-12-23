@@ -536,6 +536,7 @@
       "vetDegerlendirme": "Veteriner hekim değerlendirmesi",
       "yonArtirdi": "bu tanının olasılığını artırdı",
       "yonAzaltti": "bu tanının olasılığını azalttı",
+      "yuzBulunamadi": "Kedi yüzü bulunamadı",
       "yuzde": "%{{deger}}",
       "yuzdeAlti": "%1'in altında",
       "zayifEtki": "zayıf etki"
