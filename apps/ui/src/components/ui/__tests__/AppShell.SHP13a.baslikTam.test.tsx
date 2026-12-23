@@ -64,7 +64,7 @@ jest.mock("@/context/OperatorContext", () => ({
 }));
 
 import React from "react";
-import { Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
 
@@ -166,6 +166,31 @@ describe("SHP-13 a / SHP-14 a / SHP-20 — dar ekranda başlık tam", () => {
     mockRay = true;
     const u = ciz("Yapay zekâ ile ön değerlendirme");
     expect(u.getByText("Yapay zekâ ile ön değerlendirme").props.numberOfLines).toBe(2);
+  });
+
+  // G5b-1a gerçek ekran (23-12, iki tarama koşusu): Y578 e-posta çipi tablette başlığa dönünce sağ blok (çip 179 px + profil + bağlantı + zil)
+  // başlığa ~200 px bıraktı → "Yapay zekâ ile ön …" üç satır isteyip KESİLDİ (62 / 93 px). jsdom yerleşim ölçmez → yapısal karşılık:
+  // geniş düzende satır SARAR ve başlık bloğu en az BASLIK_EN_AZ px'te kalır (yer yetmezse sağ blok alt satıra, sağa yaslı iner).
+  it.each([
+    ["tablet ray 768 × 1024", () => { mockRay = true; }],
+    ["dizüstü 1366 × 768", () => { mockDar = false; }],
+  ])("KRİTİK: %s — başlık satırı sarar, başlık bloğu en az 280 px (çip başlıkta kalır — Y578)", (_ad, kur) => {
+    kur();
+    const u = ciz("Yapay zekâ ile ön değerlendirme");
+    const satir = u.getByTestId("kabuk-baslik-satir");
+    expect(StyleSheet.flatten(satir.props.style).flexWrap).toBe("wrap");
+    const sol = within(satir).getByTestId("kabuk-baslik-sol");
+    expect(StyleSheet.flatten(sol.props.style).minWidth).toBeGreaterThanOrEqual(280);
+    const sag = within(satir).getByTestId("kabuk-baslik-sag");
+    expect(StyleSheet.flatten(sag.props.style).marginLeft).toBe("auto"); // alt satıra inince de sağda
+    expect(within(sag).queryByTestId("operator-cipi")).not.toBeNull();
+  });
+
+  it("KARŞIT: dar ekranda başlık bloğuna en az genişlik VERİLMEZ (320 px telefonda yatay taşma olurdu)", () => {
+    const u = ciz("Yapay zekâ ile ön değerlendirme");
+    const satir = u.getByTestId("kabuk-baslik-satir");
+    const sol = within(satir).getByTestId("kabuk-baslik-sol");
+    expect(StyleSheet.flatten(sol.props.style).minWidth).toBe(0);
   });
 });
 

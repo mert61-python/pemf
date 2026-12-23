@@ -534,7 +534,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
             (varsa) hekim çipi alttaki satırda. Geniş ekranda düzen AYNEN (tek satır: başlık + sağ blok). */}
         <View style={[styles.header, responsive.isShort && styles.headerShort, dar && styles.headerDar]} testID="kabuk-baslik">
           <View style={styles.headerSatir} testID="kabuk-baslik-satir">
-            <View style={styles.headerLeft}>
+            <View style={[styles.headerLeft, !dar && styles.headerLeftGenis]} testID="kabuk-baslik-sol">
               {/* SHP-13 a (SESSİZ ölçü 22-12): başlık hiçbir boyutta kesilmez — tablette (768, ray) "Yapay zekâ ile ön değerlendirme"
                   397 / 416 px kesikti; en çok iki satır. */}
               <Text style={styles.title} numberOfLines={2}>{title}</Text>
@@ -902,6 +902,9 @@ function NavButton({ label, text, icon: Icon, active, compact, rail, danger, aci
   );
 }
 
+/** Geniş düzende sayfa başlığı bloğunun en az genişliği: en uzun başlık ("Yapay zekâ ile ön değerlendirme", rf(24) kalın) iki satıra sığar. */
+const BASLIK_EN_AZ = 280;
+
 const styles = StyleSheet.create({
   root: {
     backgroundColor: colors.bg,
@@ -1014,13 +1017,18 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.lg,
     gap: spacing.xs,
   },
-  headerSatir: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  // G5b-1a gerçek ekran (23-12): geniş düzende satır SARAR — Y578 çipi tablette (768) sağ bloğu büyütünce başlığa ~200 px kalıyor, "Yapay zekâ
+  // ile ön değerlendirme" üç satır isteyip kesiliyordu (SHP-13 a). Başlık bloğu en az BASLIK_EN_AZ px; yer yetmezse sağ blok alt satıra iner.
+  headerSatir: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", rowGap: spacing.sm },
   // SHP-13 a: dar ekranda düğme satırı — solda (varsa) hekim çipi, sağda düğmeler.
   headerAltSatir: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.xs },
   headerAltSol: { flex: 1, minWidth: 0 },
   profileMenuOperator: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   headerLeft: { flex: 1, minWidth: 0, marginRight: spacing.sm },
-  headerRight: { flexShrink: 0, flexDirection: "row", alignItems: "center", gap: spacing.md },
+  // Dar ekranda VERİLMEZ (320 px telefonda yatay taşardı; orada sağ blok zaten alt satırda — SHP-13 a).
+  headerLeftGenis: { minWidth: BASLIK_EN_AZ },
+  // marginLeft "auto": alt satıra inince de sağa yaslı (aynı satırda space-between zaten sağda).
+  headerRight: { flexShrink: 0, flexDirection: "row", alignItems: "center", gap: spacing.md, marginLeft: "auto" },
   // TE-14 (g): dar ekran — kenar boşluğu ve düğme aralığı küçülür (dokunma hedefleri 44 px AYNEN)
   headerDar: { paddingHorizontal: spacing.md },
   headerRightDar: { gap: spacing.xs },
