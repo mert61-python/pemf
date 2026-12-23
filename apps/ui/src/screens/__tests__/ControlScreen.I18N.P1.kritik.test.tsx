@@ -103,7 +103,7 @@ async function enYap() {
 describe("KRİTİK: Kontrol ekranı 'TÜM BOBİNLERİ ACİL DURDUR' — iki dilde görünür, eylem AYNI", () => {
   it("Türkçe: göç öncesiyle aynı düğme metni / erişim adı / ipucu", async () => {
     const u = await ekran();
-    expect(u.getByText("🚨 TÜM BOBİNLERİ ACİL DURDUR")).toBeTruthy();
+    expect(u.getByText("🚨 ACİL DURDUR — TÜM BOBİNLER")).toBeTruthy();
     const d = u.getByLabelText("Tüm bobinleri acil durdur");
     expect(d.props.accessibilityHint).toBe("Tüm bobinleri anında durdurur ve aktif seansı sonlandırır");
   });
@@ -111,7 +111,7 @@ describe("KRİTİK: Kontrol ekranı 'TÜM BOBİNLERİ ACİL DURDUR' — iki dild
   it("İngilizce: EMERGENCY STOP ALL COILS; basınca TR ile AYNI istek dizisi gider", async () => {
     const u = await ekran();
     await act(async () => {
-      fireEvent.press(u.getByText("🚨 TÜM BOBİNLERİ ACİL DURDUR"));
+      fireEvent.press(u.getByText("🚨 ACİL DURDUR — TÜM BOBİNLER"));
     });
     const trYollar = yollar();
     expect(trYollar.length).toBeGreaterThan(0);
@@ -119,11 +119,11 @@ describe("KRİTİK: Kontrol ekranı 'TÜM BOBİNLERİ ACİL DURDUR' — iki dild
     cagrilar.length = 0;
     await enYap();
     const v = await ekran();
-    expect(v.getByText("🚨 EMERGENCY STOP ALL COILS")).toBeTruthy();
+    expect(v.getByText("🚨 EMERGENCY STOP — ALL COILS")).toBeTruthy();
     const d = v.getByLabelText("Emergency stop all coils");
     expect(d.props.accessibilityHint).toBe("Stops all coils immediately and ends the active session");
     await act(async () => {
-      fireEvent.press(v.getByText("🚨 EMERGENCY STOP ALL COILS"));
+      fireEvent.press(v.getByText("🚨 EMERGENCY STOP — ALL COILS"));
     });
     expect(yollar()).toEqual(trYollar);
   });
@@ -135,9 +135,9 @@ describe("KRİTİK: Kontrol ekranı 'TÜM BOBİNLERİ ACİL DURDUR' — iki dild
     jest.spyOn(i18n, "exists").mockImplementation(((k: string, o?: object) => (String(k).startsWith("guvenlik.acilDurdur.") ? false : gercek(k, o as never))) as never);
     try {
       const u = await ekran();
-      expect(u.getByText("🚨 EMERGENCY STOP ALL COILS")).toBeTruthy();
+      expect(u.getByText("🚨 EMERGENCY STOP — ALL COILS")).toBeTruthy();
       await act(async () => {
-        fireEvent.press(u.getByText("🚨 EMERGENCY STOP ALL COILS"));
+        fireEvent.press(u.getByText("🚨 EMERGENCY STOP — ALL COILS"));
       });
       expect(yollar().length).toBeGreaterThan(0);
     } finally {

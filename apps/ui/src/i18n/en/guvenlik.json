@@ -15,7 +15,7 @@
     "seansKartiEtiketi": "Emergency stop — stop all coils immediately",
     "teyitsizBaslik": "⚠️ EMERGENCY STOP NOT CONFIRMED",
     "teyitsizGovde": "Could not confirm that the hardware stopped. The coils may still be running — switch the device off with its physical power button.",
-    "tumBobinlerDugme": "🚨 EMERGENCY STOP ALL COILS",
+    "tumBobinlerDugme": "🚨 EMERGENCY STOP — ALL COILS",
     "tumBobinlerEtiketi": "Emergency stop all coils"
   },
   "mandal": {

@@ -98,7 +98,7 @@ it("DEĞİŞMEYEN: ACİL DURDUR düğmesi her iki durumda da çizilir (bant metn
   for (const ws of [true, false]) {
     const u = await ekran(ws);
     expect(u.getByLabelText("Tüm bobinleri acil durdur")).toBeTruthy();
-    expect(u.getByText("🚨 TÜM BOBİNLERİ ACİL DURDUR")).toBeTruthy();
+    expect(u.getByText("🚨 ACİL DURDUR — TÜM BOBİNLER")).toBeTruthy();
     u.unmount();
   }
 });

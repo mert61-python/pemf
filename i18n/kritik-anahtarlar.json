@@ -581,7 +581,7 @@
    "anahtar": "guvenlik.acilDurdur.tumBobinlerDugme",
    "tur": "estop",
    "kaynak": "apps/ui/src/screens/ControlScreen.tsx",
-   "aciklama": "Kontrol ekranı: TÜM BOBİNLERİ ACİL DURDUR düğmesi — KRITIK_YEDEK"
+   "aciklama": "Kontrol ekranı: ACİL DURDUR — TÜM BOBİNLER düğmesi (UX-023 metin birliği) — KRITIK_YEDEK"
   },
   {
    "yuzey": "arayuz",

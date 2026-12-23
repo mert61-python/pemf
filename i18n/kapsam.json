@@ -2101,6 +2101,13 @@
    ],
    "birlesikIstisna": [
     {
+     "once": "🚨 TÜM BOBİNLERİ ACİL DURDUR",
+     "sonra": [
+      "guvenlik.acilDurdur.tumBobinlerDugme"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-023 metin birliği (\"🚨 ACİL DURDUR — TÜM BOBİNLER\"; R243 D:G5-S)"
+    },
+    {
      "once": "{{length}} bobin güncellendi: {{freq}} Hz · %{{duty}} · {{phase}}° · {{duration}} dk",
      "sonra": [
       "kontrol.ekran.uygulandiGovde"
