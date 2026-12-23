@@ -39,6 +39,11 @@ import { useTranslation } from "react-i18next";
 import i18n from "i18next";
 import { eslesmeDinle, eslesmeGerekliMi } from "@/services/eslesmeDurumu";
 
+/** SHP-13 f: kart başlığında adın (simge dahil) en az genişliği — üç eylem simgesiyle birlikte sığmazsa eylemler alt satıra iner. */
+export const AD_TABANI = 150;
+/** SHP-12 d: "Kedi · Tekir"; boş alan yazılmaz (eskiden tür / ırk boşken tek başına "·"). */
+export const turIrk = (p: Pick<Patient, "species" | "breed">): string => [p.species, p.breed].filter((v) => !!v && !!String(v).trim()).join(" · ");
+
 /** Y108: tekil silmede sunucu 404 (başka cihazda / sekmede zaten silinmiş) → bilgi; liste yenilenir. */
 export const zatenSilinmisHasta = (): string => i18n.t("hasta.silme.zatenSilinmis");
 
@@ -48,7 +53,8 @@ export function PatientScreen() {
   const { navigateTo, setSelectedPatient } = useAppNav();
   const { userMode, isExpert, isResearcher } = useUserMode();
   // SG.G1 / G2: kapsam düğmelerinin dili profile göre (araştırmada "Tüm Ekip" / "Benim Örneklerim"; veteriner metinleri AYNEN).
-  const SK = profilSozlugu({ petOwner: userMode === "pet_owner", researcher: !!isResearcher || userMode === "researcher" });
+  const evSahibi = userMode === "pet_owner";
+  const SK = profilSozlugu({ petOwner: evSahibi, researcher: !!isResearcher || userMode === "researcher" });
   const { session } = useAuth();
   // ⚠️ DENETİM 2026-08-09 (Tier 1): kimlik AKTİF OPERATÖRDÜR, giriş e-postası değil.
   // Klinik tek Supabase hesabını paylaşıyor → her hasta aynı hesaba damgalanıyor ve
@@ -520,7 +526,8 @@ export function PatientScreen() {
                     )}
                     <View style={styles.headerText}>
                       <Text style={styles.patientName} numberOfLines={1}>{p.name}</Text>
-                      <Text style={styles.patientSub} numberOfLines={1}>{p.species} · {p.breed}</Text>
+                      {/* SHP-12 d: tür / ırk boşken tek başına "·" yazmaz — yalnız dolu olanlar. */}
+                      {turIrk(p) ? <Text style={styles.patientSub} numberOfLines={1}>{turIrk(p)}</Text> : null}
                     </View>
                   </View>
                   <View style={styles.actions}>
@@ -546,7 +553,10 @@ export function PatientScreen() {
                   </View>
                 </View>
                 <View style={styles.detailsRow}>
-                  <Text style={styles.detailText} numberOfLines={1}>{t("hasta.kart.sahip")}<Text style={{fontWeight: "bold"}}>{p.owner || t("hasta.kart.belirtilmemis")}</Text></Text>
+                  {/* UX-058: ev sahibinin KENDİ hayvanında "Sahip: Belirtilmemiş / Demo" anlamsız — satır yalnız klinik / araştırmada. */}
+                  {!evSahibi ? (
+                    <Text style={styles.detailText} numberOfLines={1}>{t("hasta.kart.sahip")}<Text style={{fontWeight: "bold"}}>{p.owner || t("hasta.kart.belirtilmemis")}</Text></Text>
+                  ) : null}
                   <Text style={styles.detailText}>{t("hasta.kart.kilo", { kilo: p.weight || "-" })}</Text>
                   <Text style={styles.detailText}>{t("hasta.kart.yas", { yas: p.age || "-" })}</Text>
                   {/* Tüm Klinik görünümünde kaydı hangi hekimin oluşturduğunu göster. */}
@@ -623,8 +633,10 @@ const styles = StyleSheet.create({
   // ~200 px ölü alan bırakıyordu.
   list: { gap: spacing.md },
   patientCard: { gap: spacing.md },
-  cardHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.md },
-  headerLeft: { flex: 1, flexDirection: "row", alignItems: "center", gap: spacing.md },
+  // SHP-13 f (telefon 360: ad / ırk "Bon…" — üç eylem simgesi yer yiyordu): satır SARAR; ad bloğunun tabanı `AD_TABANI` — sığmazsa eylemler
+  // alt satıra iner (ad tam genişlik alır), geniş kartta tek satır kalır. Eskiden `flex: 1` (taban 0) adı simgelerin yanına sıkıştırıyordu.
+  cardHeader: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: spacing.md },
+  headerLeft: { flexGrow: 1, flexShrink: 1, flexBasis: AD_TABANI, minWidth: AD_TABANI, flexDirection: "row", alignItems: "center", gap: spacing.md },
   headerText: { flex: 1, minWidth: rs(0) },
   patientName: { color: colors.text, fontSize: typography.subtitle, fontWeight: "800" },
   patientSub: { color: colors.textMuted, fontSize: typography.small, marginTop: 2 },
@@ -633,7 +645,7 @@ const styles = StyleSheet.create({
   emptyText: { color: colors.textMuted, textAlign: "center", marginTop: spacing.xl },
   sayac: { color: colors.textMuted, fontSize: typography.small, fontWeight: "600" },
   stateBox: { alignItems: "center", justifyContent: "center", gap: spacing.md, marginTop: spacing.xl },
-  actions: { flexDirection: "row", gap: spacing.sm },
+  actions: { flexDirection: "row", gap: spacing.sm, marginLeft: "auto" },
   // WCAG 2.5.5 / platform kılavuzu: minimum 44pt dokunma hedefi. `padding: xs` ile ~28px kalıyordu
   // ve üç yıkıcı-yakın buton (sil / düzenle / seans başlat) yan yana duruyordu → yanlış dokunuş.
   actionBtnIcon: { padding: spacing.xs, minWidth: touch.min, minHeight: touch.min, alignItems: "center", justifyContent: "center" }
