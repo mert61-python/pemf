@@ -72,7 +72,7 @@ def test_sunucu_kor_bolge_ipucu_ve_kapi_metni_PROFIL_der(monkeypatch, dil, d):
     if d == "tr":
         assert (
             h.kor_bolge_ipucu()
-            == " Kamera ön profil çıkıntısından ilk ~4.5 cm'yi görmez — numune oraya konmuş olabilir; halkaların içine kaydırın."
+            == " Kamera ön profil çıkıntısından ilk ~4.5 cm'yi görmez — örnek oraya konmuş olabilir; halkaların içine kaydırın."
         )
         assert h.kapi_metni("kor_bolge_on").endswith(" Kamera ön profil çıkıntısından ilk ~4.5 cm'yi görmüyor.")
     else:

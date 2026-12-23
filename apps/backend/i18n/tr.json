@@ -259,7 +259,7 @@
           "isaretYok": "Kabin işaretleri görünmüyor — kameranın önünü ve kabin ışığını kontrol edin (iki yeşil halka ve taban çerçevesindeki siyah klipsler görünmeli).",
           "kameraYeri": "Kamera yeri değişmiş görünüyor — işaretler görünüyor ama kayıtlı kabin konumuyla uyuşmuyor. Kamerayı eski yerine oturtup 'İşaretleri denetle'ye basın; düzelmezse 'Kalibre et'.",
           "tanimYok": "Kabin tanımı okunamadı — uygulamayı yeniden kurun ya da güncelleyin.",
-          "yetersiz": "Yeterli işaret görülmedi — plaka ya da numune halkaları / taban klipslerini örtüyor olabilir; üstlerindekini kaldırıp 'İşaretleri denetle'ye basın."
+          "yetersiz": "Yeterli işaret görülmedi — plaka ya da örnek halkaları / taban klipslerini örtüyor olabilir; üstlerindekini kaldırıp 'İşaretleri denetle'ye basın."
         }
       },
       "kareYok": "Kalibrasyon karesi bulunamadı ya da süresi doldu — yeni kare alın.",
@@ -318,7 +318,7 @@
       "reddedildi": "Kalibrasyon kaydedilmedi — nedenleri aşağıda; düzeltip yeniden hesaplayın.",
       "sahneYenilemeBuyuk": "Kamera fazla oynamış (sabit sahne {{px}} px kaymış, kalibre etmeden devam sınırı {{esik}} px ≈ 2 cm) — kabin kalibrasyonunu yeniden yapın.",
       "seansSuruyor": "AI Pro seansı sürerken kabin kalibrasyonu değiştirilemez — önce seansı durdurun.",
-      "tabanGecersiz": "Uzaklık geçersiz — lens → numune tabanı uzaklığı en çok {{lens}} cm (kabin tabanı) ve tabanı en çok {{azami}} cm yükseltecek kadar küçük olmalı."
+      "tabanGecersiz": "Uzaklık geçersiz — lens → örnek tabanı uzaklığı en çok {{lens}} cm (kabin tabanı) ve tabanı en çok {{azami}} cm yükseltecek kadar küçük olmalı."
     },
     "kalite": {
       "bulanik": "Görüntü bulanık — kamera odaklanıyor olabilir; birkaç saniye bekleyin, sürerse kamerayı yeniden takın.",
@@ -398,13 +398,13 @@
         "kalibrasyonYok": "Kabin konumu hazır değil — kabin işaretleri bulunamadı. Kabini boşaltın, kabin ışığını açın ve Kabin kalibrasyonu bölümünde 'İşaretleri denetle'ye basın.",
         "kameraFarkli": "Kamera ya da çözünürlük kalibrasyondakinden farklı — kalibrasyon yapılan kabin kamerasını seçin ya da yeniden kalibre edin.",
         "kameraOynamis": "Kamera oynamış olabilir — kayıtlı kabin konumu bu görüntüyle uyuşmuyor. 'İşaretleri denetle'ye basın (konum kabin işaretlerinden yeniden bulunur); olmazsa kamerayı eski yerine oturtun.",
-        "korBolgeArka": "Numune arka camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi öne, halkanın içine kaydırın.",
-        "korBolgeOn": "Numune ön camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi arkaya, halkanın içine kaydırın.",
+        "korBolgeArka": "Örnek arka camın dibindeki kör bölgede (kısmen görünüyor) — örneği öne, halkanın içine kaydırın.",
+        "korBolgeOn": "Örnek ön camın dibindeki kör bölgede (kısmen görünüyor) — örneği arkaya, halkanın içine kaydırın.",
         "korBolgeOnSerit": "Kamera ön profil çıkıntısından ilk ~{{cm}} cm'yi görmüyor.",
-        "korBolgeSag": "Numune sağ camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi sola, halkanın içine kaydırın.",
-        "korBolgeSol": "Numune sol camın dibindeki kör bölgede (kısmen görünüyor) — numuneyi sağa, halkanın içine kaydırın.",
-        "kuyuAraligiSapti": "Kuyu aralığı beklenenden farklı ölçüldü (%{{sapma}}) — plaka eğik ya da numune tabanı ayarı yanlış olabilir. Plakayı cam tabana düz koyun; altlık kullanıyorsanız Kabin kalibrasyonu › Numune ayarları'ndan yüksekliği girin.",
-        "kuyuAraligiSaptiOlcusuz": "Kuyu aralığı beklenenden farklı ölçüldü — plaka eğik ya da numune tabanı ayarı yanlış olabilir. Plakayı cam tabana düz koyun; altlık kullanıyorsanız Kabin kalibrasyonu › Numune ayarları'ndan yüksekliği girin."
+        "korBolgeSag": "Örnek sağ camın dibindeki kör bölgede (kısmen görünüyor) — örneği sola, halkanın içine kaydırın.",
+        "korBolgeSol": "Örnek sol camın dibindeki kör bölgede (kısmen görünüyor) — örneği sağa, halkanın içine kaydırın.",
+        "kuyuAraligiSapti": "Kuyu aralığı beklenenden farklı ölçüldü (%{{sapma}}) — plaka eğik ya da örnek tabanı ayarı yanlış olabilir. Plakayı cam tabana düz koyun; altlık kullanıyorsanız Kabin kalibrasyonu › Örnek ayarları'ndan yüksekliği girin.",
+        "kuyuAraligiSaptiOlcusuz": "Kuyu aralığı beklenenden farklı ölçüldü — plaka eğik ya da örnek tabanı ayarı yanlış olabilir. Plakayı cam tabana düz koyun; altlık kullanıyorsanız Kabin kalibrasyonu › Örnek ayarları'ndan yüksekliği girin."
       }
     },
     "pro": {
@@ -455,7 +455,7 @@
         "hedefSecilemedi": "{{hedef_adi}} seçilemedi — hedefi tepsinin ortasına alın, kabin ışığını artırın ve işaret üzerinde parlama olmadığından emin olun.",
         "kabinDisi": "{{ad}} konumu kabin DIŞINDA ölçüldü — açıyı değiştirmek çözmez: kabin işaretinin (arka duvardaki kare kod) kadrajda, düz ve parlamasız göründüğünü kontrol edin; sürerse kabin yapılandırmasını teknik desteğe doğrulatın.",
         "konumOlculemedi": "Konum ölçülemedi: kabin işareti (arka duvardaki kare kod) kadrajda görünmüyor. Kamerayı işaret ve hedef AYNI karede kalacak şekilde ayarlayın.",
-        "korBolge": "Kamera ön profil çıkıntısından ilk ~{{cm}} cm'yi görmez — numune oraya konmuş olabilir; halkaların içine kaydırın.",
+        "korBolge": "Kamera ön profil çıkıntısından ilk ~{{cm}} cm'yi görmez — örnek oraya konmuş olabilir; halkaların içine kaydırın.",
         "petriYok": "Kadrajda petri plakası görünmüyor — plakayı tepsiye düz yerleştirin, kamerayı tepeden tam kadraja alın ve kabin işaretinin görünür kaldığından emin olun."
       },
       "mesaj": {
