@@ -194,3 +194,18 @@ def test_KARSIT_bozuk_erisim_YAKALANIR():
     ornek = "const x = t();\n$('a').textContent = x.instVerifyy;\nadimlar.map((x) => [x.t, x.b]);\nconst y = tf('olmayanKalip', {});\n"
     erisim = launcher_ui_erisimleri(ornek)
     assert {"instVerifyy", "olmayanKalip"} <= erisim and not ({"t", "b"} & erisim), erisim
+
+
+def test_K3_INCD31_durdurmaNedeni_defteri_KOD_TABLOLARIYLA_birebir():
+    """INC-D-31 (erken inceleme D-G2a I18N-3): `seans.durdurmaNedeni.` dinamik izin kümesi 3 kodda kalmıştı; sunucu
+    (`utils/seans_durum.DURDURMA_NEDENLERI`) ve arayüz (`seansDegerEtiketi.ts` DURDURMA_NEDENLERI) 7 kod — defter kodla BİREBİR."""
+    from utils.seans_durum import DURDURMA_NEDENLERI
+
+    ts = (KOK / "apps/ui/src/utils/seansDegerEtiketi.ts").read_text(encoding="utf-8")
+    arayuz = set(re.findall(r"""^\s*(\w+):\s*["']seans\.durdurmaNedeni\.""", ts, re.M))
+    defter = {d["yuzey"]: set(d["degerler"]) for d in DINAMIK["izinler"] if d.get("onek") == "seans.durdurmaNedeni."}
+    assert len(DURDURMA_NEDENLERI) >= 7 and arayuz == set(DURDURMA_NEDENLERI), (
+        "aparat: sunucu / arayüz kod tabloları ayrıştı"
+    )
+    assert defter.get("sunucu") == set(DURDURMA_NEDENLERI), f"sunucu defteri ≠ kod: {sorted(defter.get('sunucu', ()))}"
+    assert defter.get("arayuz") == arayuz, f"arayüz defteri ≠ kod: {sorted(defter.get('arayuz', ()))}"

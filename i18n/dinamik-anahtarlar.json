@@ -410,15 +410,15 @@
    "dosya": "apps/backend/utils/seans_durum.py",
    "ifade": "ceviri.t(neden_anahtari)",
    "onek": "seans.durdurmaNedeni.",
-   "degerler": ["hedef_kaybi", "plaka_dogrulanamadi", "plaka_kaydi"],
-   "gerekce": "YS2 a (B1): AI Pro durdurma nedeni KODU (`session_parameters.durdurma_nedeni`, `servers.ai_pro_surus_muhasebesi.NEDENLER`) DURDURMA_NEDENLERI'nde ANAHTARA eşlenir; değer kümesi KAPALI (3 kod), bilinmeyen kod etikete eklenmez"
+   "degerler": ["hedef_kaybi", "plaka_dogrulanamadi", "plaka_kaydi", "operator_acil", "kart_koptu", "kart_zaman_asimi", "uyku"],
+   "gerekce": "YS2 a (B1): AI Pro durdurma nedeni KODU (`session_parameters.durdurma_nedeni`, `servers.ai_pro_surus_muhasebesi.NEDENLER`) DURDURMA_NEDENLERI'nde ANAHTARA eşlenir; değer kümesi KAPALI (7 kod: AI Pro 3 + ACİL DURDUR kesinti 4 — `api_server.ACIL_DURDURMA_NEDENLERI`, DY-2 / SHP-21; INC-D-31), bilinmeyen kod etikete eklenmez"
   },
   {
    "yuzey": "arayuz",
    "dosya": "apps/ui/src/utils/seansDegerEtiketi.ts",
    "ifade": "t(anahtar as never)",
    "onek": "seans.durdurmaNedeni.",
-   "degerler": ["hedef_kaybi", "plaka_dogrulanamadi", "plaka_kaydi"],
+   "degerler": ["hedef_kaybi", "plaka_dogrulanamadi", "plaka_kaydi", "operator_acil", "kart_koptu", "kart_zaman_asimi", "uyku"],
    "gerekce": "YS2 a (B1): AI Pro durdurma nedeni KODU (backend `durdurma_nedeni`) DURDURMA_NEDENLERI'nde ANAHTARA eşlenir (sunucu `utils/seans_durum.DURDURMA_NEDENLERI` ile aynı); değer kümesi KAPALI, bilinmeyen kod eklenmez"
   },
   {
