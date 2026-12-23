@@ -274,22 +274,36 @@ def guncelle(bgrler: list, kare: dict, *, kaynak: str = "ekran", gosterim: int |
         _kilit.release()
 
 
-def _sahne_kaymis(kal: dict, und) -> bool:
+def _sahne_kaymis(kal: dict, und, kaynak: str = "ekran") -> bool:
     """R4-B.3 (2.4.2): sabit sahne, kare başına denetimin KESTİĞİ kadar (`SAHNE_KAYMA_ESIGI_PX` 12 px ≈ 5–6 mm) kaymış mı. "Oynamış" eşiği
     (`POZ_FARK_MM` 10 mm) bunun ÜSTÜNDE: aradaki küçük kaymada kayıt "güncel" sayılıp yenilenmezse `kamera_oynamis` kilidi "İşaretleri
     denetle" ile hiç AÇILMAZ. Dokunulmamış kamerada (ışık / plaka değişse de) ölçülen kayma ≤ 3,3 px (KA1 kareleri) → gürültü yazdırmaz.
-    R4-F.1: kapıyla (`sabit_duzlem.sahne_denetle`) AYNI karar — referans sahne denetimine uygunsa ÖLÇÜLEMEYEN sahne de (eşleşme yok;
-    odağı oturmamış açılış karesi referans olmuşsa) "kaymış" sayılır, yoksa kilit "İşaretleri denetle" ile açılmıyordu.
-    Referans kare yok / sahne denetimine uygun değil (kapı yalnız uyarır) → False (karar yalnız poz farkında)."""
+    Referans kare yok → False (karar yalnız poz farkında). Ölçülüp eşiği aşan sahne her kaynakta "kaymış".
+    INC-B-5 (R4-F.1'in dar kolları, erken inceleme B:G2b) — karar KAYNAĞA göre:
+    - OPERATÖR eylemi (`kaynak="ekran"`, "İşaretleri denetle"): R4-F.1 — ÖLÇÜLEMEYEN sahne "kaymış" (kapı onu `kamera_oynamis` sayar,
+      yoksa kilit açılmıyordu); referans sahne denetimine UYGUN DEĞİLSE ve YENİ kare uygun referans olacaksa (öznitelik ≥
+      `SAHNE_ASGARI_OZNITELIK`, `kal_kur`'un ölçütü) "kaymış" → yeni kare ardışık doğrulamadan geçerse referans olur (fantom hattı uygun
+      olmayan referansla HER karede keser; R4-F.1'in erken `False`'u bu kilidi hiç açmıyordu). Yeni kare de az öznitelikliyse yenileme
+      fayda vermez → 2.4.2 kararı (aynı poz her basışta yeniden YAZILMAZ, KI1).
+    - OTOMATİK yollar (`surus` seans içi, `kapi`): 2.4.2 kararı — ölçülemeyen sahne "kaymamış" (örtülü / elli kare operatörsüz referans
+      OLMAZ: STOP ve TE-4 Sürdür onayı atlanmaz); uygun olmayan referansta da ölçülüp kaymış sahne "kaymış" (R4-F.1'in erken `False`'u
+      bunu kesiyordu — "AYNEN" değildi)."""
     import cv2
     import numpy as np
 
     ref = kal.get("_referans_gri")
-    if ref is None or not (kal.get("referans") or {}).get("sahne_denetimi"):
+    if ref is None:
         return False
+    eylem = kaynak == "ekran"
     sd = _sd()
+    if not (kal.get("referans") or {}).get("sahne_denetimi"):
+        if eylem and sd.sahne_ozniteligi_say(und) >= sd.SAHNE_ASGARI_OZNITELIK:
+            return True
+        eylem = False
     maske = cv2.erode((ref > 0).astype(np.uint8) * 255, np.ones((7, 7), np.uint8))
     s = sd.sahne_kaymasi(ref, und, referans_maske=maske, tam_genislik=int(kal["kamera"]["genislik"]))
+    if not s.get("olculdu"):
+        return eylem
     return not s.get("gecti")
 
 
@@ -382,7 +396,7 @@ def _guncelle(bgrler, kare, kaynak, gosterim):
         and _ayni_kamera(eski, yeni)
         and fark is not None
         and fark <= ki.POZ_FARK_MM
-        and not _sahne_kaymis(eski, und)
+        and not _sahne_kaymis(eski, und, kaynak)
     ):
         _aday.clear()
         return _bitir(ozet)  # kayıtlı işaret pozu güncel (R4-B.3: sahne de kaymamış) — diske yazılmaz

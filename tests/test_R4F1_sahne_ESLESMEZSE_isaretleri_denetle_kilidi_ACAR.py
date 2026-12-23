@@ -72,10 +72,14 @@ def test_KRITIK_kapiyla_AYNI_karar_olculemeyen_sahne_KAYMIS_sayilir(kok, ham):
     assert _kik()._sahne_kaymis(kal, np.zeros_like(und)) is True
 
 
-def test_KARSIT_referans_SAHNE_DENETIMINE_uygun_degilse_olculemeyen_sahne_kaymis_SAYILMAZ(kok, ham):
-    """Kapı bu referansla yalnız UYARIR (`sahne_denetimi_yok`) → karar poz farkında kalır."""
+def test_KARSIT_referans_SAHNE_DENETIMINE_uygun_degilse_OTOMATIK_yolda_olculemeyen_sahne_kaymis_SAYILMAZ(kok, ham):
+    """Kapı bu referansla yalnız UYARIR (`sahne_denetimi_yok`) → otomatik yolda (seans içi `surus`) karar poz farkında kalır.
+    INC-B-5: operatör eylemi ("İşaretleri denetle", `ekran`) uygun olmayan referansı yeni kare uygun referans olacaksa YENİLER (fantom
+    hattı bu referansla keser); az öznitelikli yeni kareyle yenilemez — karar tablosu `test_INCB5_…`."""
     kal, _h = _sd().yukle(kok["yol"])
     kal["referans"] = {**kal["referans"], "sahne_denetimi": False}
-    assert _kik()._sahne_kaymis(kal, np.zeros_like(fy.duzelt(ham))) is False
+    assert _kik()._sahne_kaymis(kal, np.zeros_like(fy.duzelt(ham)), "surus") is False
+    assert _kik()._sahne_kaymis(kal, fy.duzelt(ham), "ekran") is True
+    assert _kik()._sahne_kaymis(kal, np.zeros_like(fy.duzelt(ham)), "ekran") is False
     kal.pop("referans")
-    assert _kik()._sahne_kaymis(kal, np.zeros_like(fy.duzelt(ham))) is False
+    assert _kik()._sahne_kaymis(kal, np.zeros_like(fy.duzelt(ham)), "surus") is False
