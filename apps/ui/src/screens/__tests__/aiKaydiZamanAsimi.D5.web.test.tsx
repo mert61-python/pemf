@@ -110,6 +110,6 @@ it("KRİTİK: uzun sınır da dolarsa metin kaydın SÜRÜYOR olabileceğini sö
   const h = hatalar();
   expect(h).toContain("hâlâ yazılıyor olabilir");
   expect(h).toContain("yeniden çalıştırmayın");
-  expect(h).toContain("AI Geçmişi");
+  expect(h).toContain("Geçmiş › Yapay zekâ"); // INC-B-26 (G5b-4a): gerçek Geçmiş yolu (eskiden olmayan "AI Geçmişi")
   expect(h).not.toMatch(/Tekrar deneyin/);
 });
