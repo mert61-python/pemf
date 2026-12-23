@@ -26,6 +26,8 @@ import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
 type Kaydirici = ScrollView;
 /** SHP-5: klavye açıldıktan sonra yerleşim değişmezse (dolgu gerekmedi / iOS) bekleyen kaydırmanın yedeği (ms). */
 export const YEDEK_KAYDIRMA_MS = 400;
+/** INC-E-16: rehber bağlantısız açık kaldıkça ağ tanısının yenilenme aralığı (bulut kaydı + sağlık yoklaması — dakikada bir hafif). */
+export const TANI_YENILEME_MS = 60 * 1000;
 import { Trans, useTranslation } from "react-i18next";
 
 /**
@@ -120,13 +122,28 @@ export function DevicePairingGuide({
     // rehberi yeniden açtığında BAYAT teşhisi görür (yeni tanı gelene kadar yanlış yönlendirme).
     return () => { iptal = true; setTani(null); };
   }, [visible, neden]);
+  // INC-E-16 (INC-E-13'ün ters yönü): rehber TEK açılışta uzun süre açık kalırsa tanı yeniden koşmuyordu → "hazırlanıyor"un 5 dk sınırı o
+  // açılışta hiç devreye girmez, tünel / uzaktan erişim arızasında ekran saatlerce "beklemek yeter" derdi. Görünür, bağlantısız ve kod
+  // istenmiyorken TANI_YENILEME_MS'de bir yeniden koşar (sonuç GEÇ gelir → her atamada yeniden çizilir); bağlanınca durur.
+  useEffect(() => {
+    if (!visible || neden === "eslesmemis" || wsConnected) return;
+    let iptal = false;
+    const zaman = setInterval(() => {
+      agTanisiYap()
+        .then((t) => { if (!iptal) setTani(t); })
+        .catch(() => { /* ilk tanıdaki gibi sessiz — önceki teşhis kalır */ });
+    }, TANI_YENILEME_MS);
+    return () => { iptal = true; clearInterval(zaman); };
+  }, [visible, neden, wsConnected]);
   // INC-E-13: bağlantı KURULUNCA soğuk açılış bitmiştir → "hazırlanıyor" saati sıfırlanır (sonraki yanıtsızlık yeni bir açılıştır). Rehber
   // kabukta hep bağlıdır (yalnız görünürlüğü değişir) → kapalıyken de koşar; eskiden saat ilk gözlemde kalıp ikinci açılışta "bulunamadı" derdi.
   useEffect(() => {
     if (wsConnected) hazirlikSaatiniSifirla();
   }, [wsConnected]);
 
-  const taniKutusu = tani ? taniMesaji(tani) : null;
+  // INC-E-16 (E-G4b-PUI-2): tanı "neden bağlanamıyor"un kanıtıdır — bağlantı SONRADAN kurulunca bayattır; eskiden kutu "Cihaz
+  // hazırlanıyor…" / izolasyon demeye devam ediyor, giriş metniyle çelişiyordu. Her çizimde yeniden hesaplanır (GEÇ GELEN VERİ).
+  const taniKutusu = tani && !wsConnected ? taniMesaji(tani) : null;
   // INC-D-22: soğuk açılışta (cihaz açık, henüz yanıtsız) giriş "bulunamadı" DEMEZ — "Cihaz hazırlanıyor…". Tanı GEÇ gelir (ağ isteği) ve
   // bağlantı sonradan kurulabilir → her çizimde yeniden hesaplanır (bağlanınca iddia düşer).
   const hazirlaniyor = !eslesmemis && tani?.durum === "hazirlaniyor" && !wsConnected;
