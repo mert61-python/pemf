@@ -139,7 +139,22 @@ function global:Get-ItemProperty {
   if ($null -ne $env:SAHTE_KAYIT_PEMF_HOTSPOT) { return [pscustomobject]@{ PEMF_HOTSPOT = $env:SAHTE_KAYIT_PEMF_HOTSPOT } }
   throw 'GOLGE: deger yok'
 }
-foreach ($ad in 'Get-NetIPAddress', 'Add-Type', 'netsh', 'Get-Process', 'AwaitAction', 'AwaitResult', 'Get-ItemProperty') {
+# INC-E-15 (E:G4b erken incelemesi E-G4b-3): kilit EL SIKIŞMASI — betik adlandırılmış mutex'i KURDUĞU an (WaitOne'dan hemen önce) işaret
+# dosyası yazılır; test tutucuyu ancak bunu gördükten sonra bıraktırır (sabit süre penceresi YOK). Yalnız işaret istenince gölgelenir; nesne
+# aynen döner (`,$o`: boş liste / dizi boru hattında açılmasın).
+$golgeler = @('Get-NetIPAddress', 'Add-Type', 'netsh', 'Get-Process', 'AwaitAction', 'AwaitResult', 'Get-ItemProperty')
+if ($env:SAHTE_KILIT_ISARETI) {
+  function global:New-Object {
+    $o = Microsoft.PowerShell.Utility\New-Object @args
+    if ($o -is [System.Threading.Mutex]) {
+      FYaz ('kilit-kuruldu ' + [DateTime]::UtcNow.Ticks)
+      [System.IO.File]::WriteAllText($env:SAHTE_KILIT_ISARETI, [string][DateTime]::UtcNow.Ticks)
+    }
+    return ,$o
+  }
+  $golgeler += 'New-Object'
+}
+foreach ($ad in $golgeler) {
   if (@(Get-Command $ad)[0].CommandType -ne 'Function') { Write-Output "GOLGE DEVREDE DEGIL: $ad"; exit 99 }
 }
 $ek = @{}

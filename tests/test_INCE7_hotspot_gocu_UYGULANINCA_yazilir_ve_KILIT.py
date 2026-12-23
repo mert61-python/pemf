@@ -15,6 +15,8 @@ import hashlib
 import os
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 from hotspot_winrt_sahte import PS51, SahteMakine
@@ -74,8 +76,18 @@ def _kilit_adi(m: SahteMakine) -> str:
     return "Local\\PEMF-Hotspot-" + hashlib.sha256(yol.encode("utf-8")).hexdigest().upper()[:16]
 
 
-def _tutucu(m: SahteMakine, sure_sn: float, birak: bool = True) -> tuple[subprocess.Popen, object, object]:
-    tutuyor, birakti = m.tmp / "tutuyor.txt", m.tmp / "birakti.txt"
+# ── INC-E-15 (E:G4b erken incelemesi E-G4b-3 · Y619 · R243 E:G4b2): kilit testleri EL SIKIŞMALI ─────────────────────────────────────────
+# ESKİ: tutucu kilidi SABİT 2 / 3 sn tutuyordu; ölçülen koşu soğuk PS 5.1 + sahte WinRT derlemesi (Add-Type) ile 1,5–3 sn'de kilide varıyordu →
+# yükte koşu kilide BIRAKILDIKTAN sonra varınca kilit kodu silinse de KRİTİK test yeşil, terk kolu hiç koşmadan TERK testi yeşil, Kontrol testi
+# (3 sn'de bitmezse) doğru kodda KIRMIZI. YENİ: tutucu kilidi `birak_iste` dosyası gelene dek tutar; sahte katman betiğin mutex'i KURDUĞU anı
+# (WaitOne'dan hemen önce) işaret dosyasına yazar (`SAHTE_KILIT_ISARETI`); test bıraktırmayı ancak işaretten SONRA yapar. Ölçüt süre değil SIRA.
+_PAROLA = "kedi-limon-bulut-elma-defne-47"
+_AP = {"ssid": "PEMF-Gateway", "parola": _PAROLA, "durum": "Off"}
+
+
+def _tutucu(m: SahteMakine, birak: bool = True) -> tuple[subprocess.Popen, Path, Path]:
+    """Kilidi alır, `birak_iste` gelene dek TUTAR (süre yok; güvenlik tavanı 120 sn), sonra bırakır ya da BIRAKMADAN çıkar (terk)."""
+    tutuyor, birak_iste, birakti = m.tmp / "tutuyor.txt", m.tmp / "birak_iste.txt", m.tmp / "birakti.txt"
     son = (
         f"[System.IO.File]::WriteAllText('{birakti}', [string][DateTime]::UtcNow.Ticks); $k.ReleaseMutex()"
         if birak
@@ -83,29 +95,53 @@ def _tutucu(m: SahteMakine, sure_sn: float, birak: bool = True) -> tuple[subproc
     )
     komut = (
         f"$k = New-Object System.Threading.Mutex($false, '{_kilit_adi(m)}'); [void]$k.WaitOne(); "
-        f"[System.IO.File]::WriteAllText('{tutuyor}', 'x'); Start-Sleep -Milliseconds {int(sure_sn * 1000)}; {son}"
+        f"[System.IO.File]::WriteAllText('{tutuyor}', 'x'); $n = 0; "
+        f"while (-not (Test-Path -LiteralPath '{birak_iste}') -and $n -lt 6000) {{ [System.Threading.Thread]::Sleep(20); $n++ }}; {son}"
     )
     p = subprocess.Popen([str(PS51), "-NoProfile", "-NonInteractive", "-Command", komut])
-    for _ in range(600):
-        if tutuyor.exists():
-            break
-        time.sleep(0.05)
-    assert tutuyor.exists(), "kilit tutucu süreç başlamadı (aparat)"
-    return p, tutuyor, birakti
+    assert _bekle(tutuyor.exists, 60), "kilit tutucu süreç başlamadı (aparat)"
+    return p, birak_iste, birakti
+
+
+def _bekle(kosul, sn: float = 240.0) -> bool:
+    son = time.monotonic() + sn
+    while time.monotonic() < son:
+        if kosul():
+            return True
+        time.sleep(0.02)
+    return bool(kosul())
 
 
 def _an(kayit: list[str]) -> int:
     return int(next(s for s in kayit if s.startswith("an ")).split()[1])
 
 
+def _kos_arkada(ex: ThreadPoolExecutor, m: SahteMakine, isaret: Path, *a, **k):
+    return ex.submit(m.kos, *a, ortam_ek={"SAHTE_KILIT_ISARETI": str(isaret)}, **k)
+
+
 def test_KRITIK_INCE7_kilit_tutulurken_koşu_BEKLER_durum_olcumu_birakmadan_SONRA(m):
-    m.conf_yaz("PEMF-Gateway", "kedi-limon-bulut-elma-defne-47")
-    p, _, birakti = _tutucu(m, 2.0)
+    m.conf_yaz("PEMF-Gateway", _PAROLA)
+    isaret = m.tmp / "kilit_isareti.txt"
+    p, birak_iste, birakti = _tutucu(m)
     try:
-        kayit, _, _ = m.kos(
-            "yok", ap={"ssid": "PEMF-Gateway", "parola": "kedi-limon-bulut-elma-defne-47", "durum": "Off"}
-        )
+        with ThreadPoolExecutor(1) as ex:
+            f = _kos_arkada(ex, m, isaret, "yok", ap=_AP)
+            try:
+                assert _bekle(lambda: isaret.exists() or f.done()), "koşu ne kilide vardı ne bitti (aparat)"
+                assert isaret.exists(), "koşu kilidi HİÇ kurmadı — bekçi / açılış yarışı korumasız"
+                # El sıkışma: koşu kilide VARDI; tutucu hâlâ tutuyor → koşu İLERLEMEMELİ (durum ölçümü yok, bitmedi).
+                time.sleep(0.5)
+                kayit_yolu = m.tmp / f"winrt_kayit{m.no}.txt"
+                assert "durum-olcumu" not in kayit_yolu.read_text(encoding="utf-8"), (
+                    "koşu kilit TUTULURKEN durumu ölçtü (beklemedi)"
+                )
+                assert not f.done(), "koşu kilit TUTULURKEN bitti (beklemedi)"
+            finally:
+                birak_iste.write_text("x", encoding="utf-8")
+            kayit, _, _ = f.result(timeout=240)
     finally:
+        birak_iste.write_text("x", encoding="utf-8")
         p.wait(timeout=60)
     assert birakti.exists()
     assert _an(kayit) >= int(birakti.read_text()), (
@@ -114,24 +150,44 @@ def test_KRITIK_INCE7_kilit_tutulurken_koşu_BEKLER_durum_olcumu_birakmadan_SONR
 
 
 def test_KARSIT_INCE7_Kontrol_kipi_kilit_BEKLEMEZ(m):
-    p, _, birakti = _tutucu(m, 3.0)
+    # Tutucu kilidi koşu boyunca TUTAR (süre yok): Kontrol kilidi kurmadan biter; durum ölçümü tutucu bırakmadan ÖNCE (sıra, süre değil).
+    isaret = m.tmp / "kilit_isareti.txt"
+    p, birak_iste, birakti = _tutucu(m)
     try:
-        kayit, _, _ = m.kos("sahip", kip="Kontrol")
-        assert not birakti.exists(), "Kontrol kipi kilidi bekledi"
-        assert _an(kayit)
+        with ThreadPoolExecutor(1) as ex:
+            f = _kos_arkada(ex, m, isaret, "sahip", kip="Kontrol")
+            try:
+                assert _bekle(lambda: f.done() or isaret.exists()), "Kontrol koşusu bitmedi (aparat)"
+                kilide_vardi = isaret.exists()
+            finally:
+                birak_iste.write_text("x", encoding="utf-8")  # kilide vardıysa da koşu bitsin (hızlı KIRMIZI)
+            kayit, _, _ = f.result(timeout=240)
     finally:
+        birak_iste.write_text("x", encoding="utf-8")
         p.wait(timeout=60)
+    assert not kilide_vardi, "Kontrol kipi hotspot kilidini kurdu / bekledi"
+    assert birakti.exists() and _an(kayit) < int(birakti.read_text()), "Kontrol kipi tutucu bırakana dek bekledi"
 
 
 def test_INCE7_TERK_EDILMIS_kilit_alinir_kosu_SURER(m):
-    # Tutucu kilidi BIRAKMADAN çıkar, betik o sırada BEKLİYOR (tanıtıcısı açık → çekirdek nesnesi yaşar → terk edilmiş istisnası).
-    m.conf_yaz("PEMF-Gateway", "kedi-limon-bulut-elma-defne-47")
-    p, _, _ = _tutucu(m, 2.0, birak=False)
+    # El sıkışma: koşu mutex'i KURDU (tanıtıcısı açık → çekirdek nesnesi yaşar); ANCAK SONRA tutucu kilidi BIRAKMADAN çıkar → koşunun
+    # WaitOne'ı (beklerken ya da hemen ardından) terk edilmiş istisnası alır — kol her koşuda GERÇEKTEN koşar (eskiden yükte koşmuyordu).
+    m.conf_yaz("PEMF-Gateway", _PAROLA)
+    isaret = m.tmp / "kilit_isareti.txt"
+    p, birak_iste, _ = _tutucu(m, birak=False)
     try:
-        kayit, gunluk, ap = m.kos(
-            "yok", ap={"ssid": "PEMF-Gateway", "parola": "kedi-limon-bulut-elma-defne-47", "durum": "Off"}
-        )
+        with ThreadPoolExecutor(1) as ex:
+            f = _kos_arkada(ex, m, isaret, "yok", ap=_AP)
+            try:
+                assert _bekle(lambda: isaret.exists() or f.done()), "koşu ne kilide vardı ne bitti (aparat)"
+                assert isaret.exists(), "koşu kilidi HİÇ kurmadı"
+            finally:
+                birak_iste.write_text("x", encoding="utf-8")
+            p.wait(timeout=60)
+            kayit, gunluk, ap = f.result(timeout=240)
     finally:
+        birak_iste.write_text("x", encoding="utf-8")
         p.wait(timeout=60)
+    assert "kilit-kuruldu" in " ".join(kayit)
     assert "baslat" in m.winrt(kayit) and ap["durum"] == "On", gunluk
     assert "bu kosu atlandi" not in gunluk
