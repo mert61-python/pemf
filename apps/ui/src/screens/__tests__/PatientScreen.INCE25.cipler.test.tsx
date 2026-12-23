@@ -118,3 +118,24 @@ describe("INC-E-25 (9) — araştırma grup çipleri", () => {
     expect(secili(u, "hasta-grup-deney")).toBe(true);
   });
 });
+
+describe("INC-E-25 (4) — araştırma formu GİZLİ alanları denetlemez (E-G5H-R1)", () => {
+  beforeEach(() => { mockToast.mockClear(); mockApiPost.mockClear(); });
+  // Araştırma ÖRNEK formu yaş / kilo / sahip e-postası kutularını çizmiyor ama kaydetmede bu GİZLİ alanların denetimi koşuyordu → kayıtlı
+  // değeri geçersiz eski örnek ("2 yaş" — bulut eşitlemesi / eski sürüm) hiç düzenlenemiyordu: ileti ekranda OLMAYAN kutuyu düzeltmeyi istiyor.
+  it("KRİTİK: araştırmada geçersiz gizli yaş / kilo / e-posta düzenlemeyi ENGELLEMEZ — yalnız değişen 'Not' gönderilir", async () => {
+    const u = await duzenle(ARASTIRMA, { age: "2 yaş", weight: "300", owner_email: "bozuk" });
+    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.notEtiketi")), "48 sa");
+    await act(async () => { fireEvent.press(u.getByText(i18n.t("guncelleme.guncelle"))); });
+    expect(mockToast.mock.calls.filter((c) => c[1] === "error")).toEqual([]);
+    expect(mockApiPost.mock.calls.at(-1)?.[1]).toEqual({ id: "h1", vet_contact: "48 sa" });
+  });
+
+  it("KARŞIT: veterinerde AYNI geçersiz yaş görünür kutuda — denetim KALIR (istek gitmez, örnekli ileti)", async () => {
+    const u = await duzenle(VET, { age: "2 yaş" });
+    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.kiloEtiketi")), "5");
+    await act(async () => { fireEvent.press(u.getByText(i18n.t("guncelleme.guncelle"))); });
+    expect(mockToast).toHaveBeenCalledWith(i18n.t("hasta.form.yasAraligi"), "error");
+    expect(mockApiPost).not.toHaveBeenCalled();
+  });
+});

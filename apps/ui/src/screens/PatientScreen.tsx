@@ -245,16 +245,19 @@ export function PatientScreen() {
     // UX-012: "ay" seçiliyse yıla çevrilir (4 ay → 0.33); üst sınır yıl cinsinden 50. Yaş doz / seans hesabına GİRMEZ (kayıt + rapor).
     const yasYil = yasBirimi === "ay" ? Math.round((ageN / 12) * 100) / 100 : ageN;
     const weightN = Number(String(form.weight).replace(",", "."));
-    if (form.age && (isNaN(ageN) || ageN < 0 || yasYil > 50)) {
+    // INC-E-25 (4) (E-G5H-R1): denetim yalnız formda ÇİZİLEN alanlar için — araştırma ÖRNEK formu yaş / kilo / e-posta göstermez; kayıtlı
+    // değeri geçersiz eski örnek ("2 yaş") ekranda olmayan bir kutu yüzünden hiç düzenlenemiyordu (değişmeyen gizli alan zaten gönderilmez).
+    const cizili = new Set<string>(formAlanlari.map((a) => a.ad));
+    if (cizili.has("age") && form.age && (isNaN(ageN) || ageN < 0 || yasYil > 50)) {
       showToast(t("hasta.form.yasAraligi"), "error");
       return;
     }
-    if (form.weight && (isNaN(weightN) || weightN < 0 || weightN > 200)) {
+    if (cizili.has("weight") && form.weight && (isNaN(weightN) || weightN < 0 || weightN > 200)) {
       showToast(t("hasta.form.kiloAraligi"), "error");
       return;
     }
     // E-posta opsiyonel; girildiyse basit format kontrolü (rapor gönderimi için).
-    if (form.owner_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.owner_email.trim())) {
+    if (cizili.has("owner_email") && form.owner_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.owner_email.trim())) {
       showToast(t("hasta.form.gecersizEposta"), "error");
       return;
     }
