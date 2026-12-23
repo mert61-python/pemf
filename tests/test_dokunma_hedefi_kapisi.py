@@ -174,9 +174,15 @@ def test_ortak_ilkeller_tabani_kaynakta_tasiyor():
     (`minHeight: touch.sm`'ye geri dönüş KIRMIZI — dokunma hedefi KÜÇÜLMEZ). Davranış: components/ui/__tests__/UX076.hedef44.test.tsx.
     """
     _arayuz_kaynagi()
-    for ad, beklenen in (("IconButton.tsx", "touch.min"), ("Chip.tsx", "minHeight: touch.min")):
+    # INC-D-34 (erken inceleme D-G5-M2): çapa YORUMSUZ kaynakta ve stil satırının kendisi aranır — "touch.min" IconButton'ın
+    # belge yorumunda da geçtiği için taban silinse de yeşil kalıyordu (boş çapa).
+    for ad, beklenen in (
+        ("IconButton.tsx", "olcu: { minWidth: touch.min, minHeight: touch.min }"),
+        ("Chip.tsx", "olcu: { minHeight: touch.min }"),
+    ):
         src = (_PF / "components" / "ui" / ad).read_text(encoding="utf-8")
-        assert beklenen in src, f"{ad} dokunma tabanını bırakmış"
+        kod = re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", src, flags=re.S))
+        assert beklenen in kod, f"{ad} dokunma tabanını bırakmış (yorum dışında `{beklenen}` yok)"
     tokens = (_PF / "theme" / "tokens.ts").read_text(encoding="utf-8")
     assert "Math.max(44, rs(44))" in tokens and "Math.max(40, rs(40))" in tokens, (
         "touch tabanı `rs()`e bırakılmış: 320 px'te 37/34 px'e düşer."
