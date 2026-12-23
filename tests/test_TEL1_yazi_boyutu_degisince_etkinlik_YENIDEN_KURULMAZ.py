@@ -24,9 +24,15 @@ _MANIFEST = _ANA / "AndroidManifest.xml"
 _ETKINLIK = _ANA / "java" / "com" / "pemf" / "vet" / "MainActivity.kt"
 _A = "{http://schemas.android.com/apk/res/android}"
 #: Yeniden kurulmadan karşılanması ZORUNLU olanlar (TEL-1 + 2.4.2'de var olanlar).
+#: INC-B-1 (erken inceleme B:G2b TEL-1 / TEL-1-a, Y643): Android 12+ "Kalın yazı" (yazı boyutuyla AYNI ayar sayfası) ve telefon dili
+#: değişimi de etkinliği yeniden yaratıyordu (aynı belirti). Bayrak adı SDK `attrs_manifest.xml`'deki gibi `fontWeightAdjustment`
+#: (`fontWeightAdjust` aapt2'de geçersiz değer olur, APK derlenmez).
 GEREKLI = {
     "fontScale",
     "density",
+    "fontWeightAdjustment",
+    "locale",
+    "layoutDirection",
     "keyboard",
     "keyboardHidden",
     "orientation",
