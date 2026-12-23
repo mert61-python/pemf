@@ -911,3 +911,71 @@ def test_INC_C25_VG1_desteklenmeyen_platformda_kartlar_ATANMAZ(tmp_path):
         tmp_path,
     )
     assert out["kartlar"] == [] and out["sonra"]["manifest"] == '{"models":{"vet":{"size":1}}}', out
+
+
+# ── INC-C-23 (erken inceleme C:G5-L3 — C-G5L3-DG-1 / C-G5L3-1 / UI-1 kısmı + C-G5L3-2): bekleyen güvenlik duvarı uyarısını çözen tek tetik
+# clearNotice'ti; Hazır'a DÖNÜŞ ("Profilleri değiştir" → Geri · kurulum sonrası show("s-ready")) tetik vermiyordu — kutu seçim ekranındayken
+# boşaldıysa uyarı bir sonraki "Başlat"a erteleniyordu. GERÇEK show + GERÇEK btn-change / btn-sel-cancel / onay-hayir (testler dönüşü
+# yapay clearNotice ile canlandırıyordu — C-G5L3-2).
+def _c23_parcalari() -> list[str]:
+    h = d.ham()
+    gercek_show = d.fonksiyon(h, "function show(id)").replace(
+        "function show(id) {", "function show(id) { EKRAN = id; KAYIT.ekran.push(id);", 1
+    )
+    return _kutu_yazicilari() + [
+        "const selected = new Set();",
+        d.satir(h, "const SCREENS = "),
+        gercek_show,
+        d.atama(h, '$("btn-change").onclick = () => {'),
+        d.satir(h, '$("btn-sel-cancel").onclick = () =>'),
+    ]
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C23_bekleyen_uyari_HAZIRA_DONUSTE_gelir_secim_ekraninda_gelmez(tmp_path, dil):
+    out = d.kos(
+        _GOZ
+        + _SIFIR
+        + """
+  show("s-ready");
+  CEVAP.firewall_durumu = "ertele"; const k = firewallKontrol(false); await bekle();
+  onayKartiGoster({ toplamBayt: 1 }); coz("firewall_durumu", { engelli: true }); await k; await bekle();   // uyarı BEKLER (INC-C-21)
+  CEVAP.firewall_durumu = { engelli: true }; const n0 = fwSorgu();
+  $("btn-change").onclick(); await bekle();                                            // "Profilleri değiştir"
+  $("onay-hayir").onclick(); await sifirZaman(); OUT.secimde = [EKRAN, fwSorgu() - n0, durum().bildirim];
+  $("btn-sel-cancel").onclick(); await sifirZaman(); OUT.donuste = [EKRAN, fwSorgu() - n0, durum().bildirim];
+""",
+        _c23_parcalari(),
+        tmp_path,
+        dil=dil,
+        ad="c23",
+    )
+    x = _katalog(dil)
+    assert out["secimde"] == ["s-select", 0, None], f"uyarı seçim ekranında çizildi / sorgulandı: {out}"
+    e, n, b = out["donuste"]
+    assert e == "s-ready" and n == 1 and x["fwEngel"] in (b or ""), (
+        f"INC-C-23: Hazır'a dönünce bekleyen güvenlik duvarı uyarısı gelmedi (sonraki Başlat'a ertelendi): {out}"
+    )
+
+
+@_node_gerek
+def test_INC_C23_hazira_donus_akis_SURERKEN_ya_da_kutu_DOLUYKEN_sorgu_baslatmaz(tmp_path):
+    """Aşırı tetik yok: show("s-ready") yeni bir yol açmaz — fwBekleyeniDene'nin koşulları (akış yok · kutu boş · bekleyen var) aynen."""
+    out = d.kos(
+        _GOZ
+        + _SIFIR
+        + """
+  show("s-ready"); CEVAP.firewall_durumu = { engelli: true }; const n0 = fwSorgu();
+  show("s-ready"); await sifirZaman(); OUT.bekleyenYok = fwSorgu() - n0;
+  CEVAP.firewall_durumu = "ertele"; const k = firewallKontrol(false); await bekle();
+  onayKartiGoster({ toplamBayt: 1 }); coz("firewall_durumu", { engelli: true }); await k; await bekle();
+  CEVAP.firewall_durumu = { engelli: true }; const n1 = fwSorgu();
+  show("s-ready"); await sifirZaman(); OUT.kutuDolu = [fwSorgu() - n1, !!$("onay-evet")];
+  busy = true; clearNotice(); show("s-ready"); await sifirZaman(); OUT.mesgul = fwSorgu() - n1; busy = false;
+""",
+        _c23_parcalari(),
+        tmp_path,
+        ad="c23k",
+    )
+    assert out["bekleyenYok"] == 0 and out["kutuDolu"] == [0, True] and out["mesgul"] == 0, out

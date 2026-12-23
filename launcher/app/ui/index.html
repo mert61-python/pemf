@@ -968,6 +968,9 @@
         // çıkış yollarına serpiştirmek, biri unutulduğunda düğmeyi KALICI kilitlerdi.
         // Kapı zaten açıksa `startKapisiAc` erken döner (bkz. dataset.kapi).
         if (id === "s-ready" && typeof startKapisiAc === "function") startKapisiAc();
+        // INC-C-23 (C-G5L3-DG-1 / UI-1): Hazır'a DÖNÜŞ da bekleyen güvenlik duvarı uyarısını yeniden dener (tek tetik clearNotice'ti — kutu
+        // seçim / kurulum ekranındayken boşaldıysa uyarı sonraki "Başlat"a erteleniyordu). Koşullar fwBekleyeniDene'de AYNEN (akış yok, kutu boş).
+        if (id === "s-ready" && typeof fwBekleyeniDene === "function") fwBekleyeniDene();
         // INC-C-25 (R4a2-M4): seçim ekranının başlığı o anki KİPE göre (her giriş yolu — "Profilleri değiştir", kaldırma sonrası, ilk kurulum).
         if (id === "s-select" && typeof secimBasligiYaz === "function") secimBasligiYaz();
       }
