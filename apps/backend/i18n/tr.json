@@ -596,7 +596,7 @@
     "alanDogrulanamadi": "⚠️ Kabin sensörü (MLX, kartta kanal {{coil}}) doğrulanamadı — ölçülen alan (mT) gösterilmiyor ve kayda yazılmıyor. Teknik desteğe bildirin (kod: FW-ALAN).",
     "alanDoygun": "⚠️ Kabin sensörünün (MLX, kartta kanal {{coil}}) ölçtüğü alan sensör aralığını AŞTI (±24,6 mT) — gösterilen mT GÜVENİLMEZ (taşma sarar, değer DÜŞÜK görünebilir)",
     "alanKaydiAcilamadi": "⚠️ Seans alan kaydı (CSV) açılamadı — tedavi etkilenmedi",
-    "alanKaydiBasladi": "📄 Seans alan kaydı başladı: {{yol}}",
+    "alanKaydiBasladi": "📄 Seans başladı · bitiş {{bitis}} — alan kaydı Seans Detayı'nda",
     "alanKaydiYazildi": "📄 Seans alan kaydı Seans CSV klasörüne yazıldı: {{name}}",
     "asiriSicaklik": "🌡️ Bobin {{coil}} kartı AŞIRI SICAKLIK bildirdi ({{atype}}) — yalnız bobin {{coil}} durduruldu; diğer bobinler sürüyor. Bobini kontrol edin.",
     "beklenmedikCalisiyordu": "⚠️ Bobin {{coil}} beklenmedik şekilde çalışıyordu — güvenlik durdurması gönderildi",

@@ -5167,6 +5167,13 @@
    ],
    "birlesikIstisna": [
     {
+     "once": "📄 Seans alan kaydı başladı: {{_csv_yolu}}",
+     "sonra": [
+      "bildirim.alanKaydiBasladi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-009 + INC-A-10 (Y583): bildirim dosya yolu göstermez, bitiş saati söyler (R243 D:G5-S)"
+    },
+    {
      "once": "Bobin {{b}} AI Pro planından çıkarıldı — operatör durdurdu; seans sonuna kadar AI Pro bu bobini sürmez, diğer bobinler sürüyor.",
      "sonra": [
       "bildirim.aiProPlandanCikti"

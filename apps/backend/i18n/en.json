@@ -596,7 +596,7 @@
     "alanDogrulanamadi": "⚠️ The cabin sensor (MLX, board channel {{coil}}) could not be verified — the measured field (mT) is not shown and is not written to the record. Report it to technical support (code: FW-ALAN).",
     "alanDoygun": "⚠️ The field measured by the cabin sensor (MLX, board channel {{coil}}) EXCEEDED the sensor range (±24.6 mT) — the displayed mT is UNRELIABLE (it wraps around, so the value may look LOW)",
     "alanKaydiAcilamadi": "⚠️ The session field log (CSV) could not be opened — the treatment is not affected",
-    "alanKaydiBasladi": "📄 Session field log started: {{yol}}",
+    "alanKaydiBasladi": "📄 Session started · ends {{bitis}} — field log in Session Details",
     "alanKaydiYazildi": "📄 Session field log saved to the Session CSV folder: {{name}}",
     "asiriSicaklik": "🌡️ The board of coil {{coil}} reported OVERTEMPERATURE ({{atype}}) — only coil {{coil}} was stopped; the other coils are still running. Check the coil.",
     "beklenmedikCalisiyordu": "⚠️ Coil {{coil}} was running unexpectedly — a safety stop was sent",

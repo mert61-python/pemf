@@ -5098,7 +5098,12 @@ async def start_session(payload: SessionStartPayload, request: Request):
             },
         )
         if _csv_yolu is not None:
-            _bildir(lambda d: ceviri.t("bildirim.alanKaydiBasladi", dil=d, yol=_csv_yolu), "info")
+            # UX-009 + INC-A-10 (Y583): bildirim dosya YOLU göstermez (kullanıcı adı görünür, satır kesilir) — yol yalnız Seans Detayı ›
+            # "Bu seansın verisi"; bitiş saati söylenir. Hasta adı YOK (BLD-K: zil telefona alt küme olarak gider — kilit ekranı).
+            _bitis = datetime.fromtimestamp(
+                float(_active_session.get("started_epoch") or time.time()) + 60 * payload.duration_minutes
+            ).strftime("%H:%M")
+            _bildir(lambda d: ceviri.t("bildirim.alanKaydiBasladi", dil=d, bitis=_bitis), "info")
         else:
             _bildir(lambda d: ceviri.t("bildirim.alanKaydiAcilamadi", dil=d), "warning")
     except Exception:

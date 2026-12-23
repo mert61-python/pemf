@@ -190,3 +190,42 @@ def test_ARTIK_kosu_kapatilamasa_da_ve_E_baglami_alan_kaydi_ACILAMASA_da_baslar(
     assert f"artik kosu kapatilamadi (bobin {artik})" in log
     assert "canlı E bağlamı temizlenemedi (seans akışı etkilenmez)" in log
     assert "seans alan kaydı açılamadı (seans akışı etkilenmez)" in log
+
+
+def test_KRITIK_UX009_INCA10_seans_baslangic_bildirimi_DOSYA_YOLU_gostermez_bitis_saatini_soyler(o, monkeypatch):
+    """UX-009 + INC-A-10 (Y583): Ana Ekran bildirimi "📄 Seans alan kaydı başladı: C:\\Users\\…" tam Windows yolunu (kullanıcı adı dahil)
+    gösteriyor ve kesiliyordu → yol yalnız Seans Detayı › "Bu seansın verisi"; bildirim bitiş saatini söyler. Hasta adı YOK (BLD-K)."""
+    import re
+    import time as _time
+    from datetime import datetime, timedelta
+    from pathlib import Path
+
+    a = o.api
+    yol = Path("C:/Users/veteriner.hekim/Desktop/PEMF_alan_seans11_2026-12-23.csv")
+    monkeypatch.setattr(
+        a, "_seans_alan", types.SimpleNamespace(seans_basladi=lambda *x, **k: yol, seans_bitti=lambda *x, **k: None)
+    )
+    t0 = _time.time()
+    r = o.c.post("/api/session/start", json={**GOVDE, "patient_name": "Pamuk"})
+    assert r.status_code == 200, r.text[:300]
+    mesajlar = [m for m, _t in o.bildirim if m.startswith("📄")]
+    assert len(mesajlar) == 1, o.bildirim
+    m = mesajlar[0]
+    for parca in ("Users", "veteriner", ":\\", ":/", ".csv", "Desktop"):
+        assert parca not in m, f"bildirim dosya yolu parçası taşıyor ({parca!r}): {m}"
+    assert "Pamuk" not in m, "bildirim hasta adı taşıyor (BLD-K: zil telefona alt küme olarak gider)"
+    saat = re.search(r"\b(\d{2}):(\d{2})\b", m)
+    assert saat, f"bitiş saati yok: {m}"
+    beklenen = {
+        (datetime.fromtimestamp(t0) + timedelta(minutes=GOVDE["duration_minutes"] + k)).strftime("%H:%M")
+        for k in (-1, 0, 1)
+    }
+    assert saat.group(0) in beklenen, (
+        f"bitiş saati {saat.group(0)} ≠ başlangıç + {GOVDE['duration_minutes']} dk ({beklenen})"
+    )
+    from utils import ceviri
+
+    en = ceviri.t("bildirim.alanKaydiBasladi", dil="en", bitis="23:38")
+    assert en == "📄 Session started · ends 23:38 — field log in Session Details", (
+        f"EN bildirim yolu / eski metni taşıyor: {en}"
+    )

@@ -27,7 +27,7 @@ TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 # (anahtar, parametreler, ESKİ Türkçe çıktı — bayt bayt)
 BILDIRIMLER = [
     ("bildirim.alanKaydiYazildi", {"name": "a.csv"}, "📄 Seans alan kaydı Seans CSV klasörüne yazıldı: a.csv"),
-    ("bildirim.alanKaydiBasladi", {"yol": "C:\\x\\a.csv"}, "📄 Seans alan kaydı başladı: C:\\x\\a.csv"),
+    ("bildirim.alanKaydiBasladi", {"bitis": "23:38"}, "📄 Seans başladı · bitiş 23:38 — alan kaydı Seans Detayı'nda"),
     ("bildirim.alanKaydiAcilamadi", {}, "⚠️ Seans alan kaydı (CSV) açılamadı — tedavi etkilenmedi"),
     ("bildirim.sistemBaglandi", {}, "Sistem bağlantısı kuruldu"),
     ("bildirim.sistemKesildi", {}, "Sistem bağlantısı kesildi"),
