@@ -766,6 +766,8 @@ export function ControlScreen() {
   const runningCount = coils.filter((c) => c?.running).length;
   /** Seans bayrağından BAĞIMSIZ donanım durumu (bkz. yukarıdaki uyarı bandı). */
   const hardwareRunningOutOfSession = runningCount > 0;
+  /** INC-A-34 (VG-2): kaydın toplam süresi (benimsemede / başlatmada kurulur; süre uzayınca ESKİ kalır — kart toplamı mutabakattan alır). */
+  const kayitToplamSn = treatment?.durationSec ?? 0;
 
   return (
     <View style={styles.container}>
@@ -796,13 +798,16 @@ export function ControlScreen() {
         mode={treatment?.mode ?? "Sistem Hazır"}
         elapsedSec={elapsedSec}
         remainingSec={remainingSec}
-        durationSec={treatment?.durationSec ?? 0}
+        // INC-A-34 (VG-2, D1.70): seans ortasında süre değişince toplam mutabakattan (geçen + kalan); süresiz / kapalıyken kaydın değeri.
+        durationSec={isActive && kayitToplamSn > 0 ? elapsedSec + remainingSec : kayitToplamSn}
         frequencyHz={treatment?.frequencyHz ?? 0}
         intensityMt={treatment?.intensityMt ?? 0}
         // D1.89 · İG-6.11 (b): ölçülen yoğunluk/tepe ve AI Pro duty temsili WS `activeTreatment`ten gelir — yerel kopya
         // (`useSessionControl`) bunları HİÇ doldurmuyordu, "(ölçülen)" rozeti üretimde çizilmiyordu.
-        measuredIntensityMt={treatment?.measuredIntensityMt ?? (wsSeans ? wsSeans.measuredIntensityMt ?? null : null)}
-        measuredPeakMt={treatment?.measuredPeakMt ?? (wsSeans ? wsSeans.measuredPeakMt ?? null : null)}
+        // INC-A-34 (VG-2): canlı durum VARKEN yalnız onun değeri — benimseme kopyası seans boyunca donuyor, ölçüm düşünce (D1.76 → null)
+        // eski mT ölçülmüş gibi kalıyordu (D1.89). Canlı durum yoksa kancanın değeri.
+        measuredIntensityMt={wsSeans ? wsSeans.measuredIntensityMt ?? null : treatment?.measuredIntensityMt ?? null}
+        measuredPeakMt={wsSeans ? wsSeans.measuredPeakMt ?? null : treatment?.measuredPeakMt ?? null}
         dutyTemsilYuzde={wsSeans ? wsSeans.dutyTemsilYuzde ?? null : null}
         odakDozMt={wsSeans ? wsSeans.odakDozMt ?? null : null}
         odakBobinSayisi={wsSeans ? wsSeans.odakBobinSayisi ?? null : null}
@@ -814,7 +819,9 @@ export function ControlScreen() {
         onEmergencyStop={emergencyStop}
         loading={sessionStopping}
         stopping={stopping}
-        stale={isActive && telemetryStale}
+        // INC-A-34 (VG-1): soket kopunca / eşleşme düşünce (SHP-6 canlı durumu boşaltır, `telemetryStale` de false olur) kart BAYAT — nabız
+        // atan "AKTİF SEANS" kalmaz (UX-101). Kart ve ACİL DURDUR'u yerinde kalır (durdurma erişimi azaltılmaz).
+        stale={isActive && (telemetryStale || baglantiYok)}
         acilDurdurRef={kartAcilDurdurRef}
       />
       {/* UX-023 gizle mantığı: kartın ACİL DURDUR'u (yalnız etkin seans kartında çizilir) görünür alandayken de kayan çubuk gizlenir. */}
