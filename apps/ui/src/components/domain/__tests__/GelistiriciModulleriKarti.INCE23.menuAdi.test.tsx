@@ -27,8 +27,9 @@ async function aciklama(): Promise<string> {
   mockApi.listele.mockResolvedValue({ tamam: true, veri: { gorunur: false } });
   const u = render(<GelistiriciModulleriKarti />);
   await act(async () => { await Promise.resolve(); });
-  const metinler = u.root.findAll((n) => typeof n.props.children === "string" && /modül|module/i.test(n.props.children));
-  const m = metinler.map((n) => String(n.props.children)).find((x) => x.length > 60) ?? "";
+  type Dugum = { props: { children?: unknown } };
+  const metinler = u.root.findAll((n: Dugum) => typeof n.props.children === "string" && /modül|module/i.test(n.props.children));
+  const m = metinler.map((n: Dugum) => String(n.props.children)).find((x: string) => x.length > 60) ?? "";
   u.unmount();
   return m;
 }
