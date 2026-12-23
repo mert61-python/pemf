@@ -235,7 +235,9 @@ export function AiSpecApprovalModal({
             </TouchableOpacity>
             {/* UX-085 (istem 136B G5b-3a): kirliyken "Yeniden hesapla" Onayla'nın YANINDA (eskiden gövdede, görünüm alanının dışında kalıyordu);
                 ileti tek: altlıktaki "Onay pasif: önce Yeniden hesapla'ya basın". Onay kapısı AYNEN (`onayPasif`). */}
-            {kirli && onYenidenHesapla && secim && !surusKapali ? (
+            {/* INC-B-17 (erken inceleme B:G5b-3a, Y650): sürüş KAPALIYKEN de (kedi, Y142) — gövde düğmesi `disDugme` ile yok, seçimi
+                uygulayacak tek düğme bu; onay düğmesi aşağıda "Sürüş kapalı" PASİF kalır. */}
+            {kirli && onYenidenHesapla && secim ? (
               <TouchableOpacity
                 style={[s.btn, s.btnGhost, (!secim.dozGecerli || busy) && s.btnDisabled, { minHeight: touch.min }]}
                 onPress={() => onYenidenHesapla(secim.doz as number, secim.kip, secim.kuyuDegisti ? secim.kuyu : undefined, secim.amac)}
