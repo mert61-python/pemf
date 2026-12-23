@@ -6,6 +6,13 @@
   "form": {
     "adEtiketi": "Patient name",
     "adYer": "Patient Name (e.g. Mia)",
+    "arastirma": {
+      "doldurun": "Please fill in the Sample name and Sample type fields.",
+      "duzenleBaslik": "Edit Sample Details",
+      "ekleBaslik": "Add New Sample",
+      "guncellendi": "Sample updated successfully.",
+      "kaydedildi": "Sample saved successfully."
+    },
     "doldurun": "Please fill in the Patient Name and Species fields.",
     "duzenleBaslik": "Edit Patient Details",
     "ekleBaslik": "Add New Patient",
@@ -29,6 +36,15 @@
     "ornekAdYer": "Sample name (e.g. Dish-3)",
     "ornekTurEtiketi": "Sample type",
     "ornekTurYer": "Type (e.g. Cell culture)",
+    "sahip": {
+      "adEtiketi": "Animal name",
+      "adYer": "Animal Name (e.g. Mia)",
+      "doldurun": "Please fill in the Animal Name and Species fields.",
+      "duzenleBaslik": "Edit Animal Details",
+      "ekleBaslik": "Add New Animal",
+      "guncellendi": "Animal updated successfully.",
+      "kaydedildi": "Animal saved successfully."
+    },
     "sahipEpostaEtiketi": "Owner email",
     "sahipEpostaYer": "Owner Email (for the report)",
     "sahipEtiketi": "Owner name",

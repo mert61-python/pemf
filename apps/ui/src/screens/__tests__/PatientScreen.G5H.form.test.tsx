@@ -296,7 +296,8 @@ describe("UX-110 (PatientScreen kolu) — ev sahibinin yeni hayvanı SEÇİLİ o
   const ekle = async (kip: Kip, yanit: Record<string, unknown>) => {
     const u = await formAc(kip);
     mockApiPost.mockImplementationOnce(async () => yanit);
-    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.adEtiketi")), "Pamuk");
+    // INC-E-24: ev sahibinde ad kutusunun etiketi "Hayvan adı" (profile göre)
+    fireEvent.changeText(u.getByLabelText(i18n.t(kip === SAHIP ? "hasta.form.sahip.adEtiketi" : "hasta.form.adEtiketi")), "Pamuk");
     fireEvent.press(u.getByTestId("hasta-tur-kedi"));
     await act(async () => { fireEvent.press(u.getByText(i18n.t("ayarlar.kaydet"))); });
     return u;

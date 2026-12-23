@@ -144,7 +144,9 @@ export function PatientScreen() {
     { ad: "owner", etiket: t("hasta.form.grupEtiketi"), yer: t("hasta.form.grupYer") },
     { ad: "vet_contact", etiket: t("hasta.form.notEtiketi"), yer: t("hasta.form.notYer") },
   ] : [
-    { ad: "name", etiket: t("hasta.form.adEtiketi"), yer: t("hasta.form.adYer") },
+    // INC-E-24: ev sahibinde kalıcı ad etiketi (UX-115 ile hep ekranda) "Hayvan adı".
+    { ad: "name", etiket: evSahibi ? t("hasta.form.sahip.adEtiketi") : t("hasta.form.adEtiketi"),
+      yer: evSahibi ? t("hasta.form.sahip.adYer") : t("hasta.form.adYer") },
     { ad: "species", etiket: t("hasta.form.turEtiketi"), yer: t("hasta.form.turYer") },
     { ad: "breed", etiket: t("hasta.form.irkEtiketi"), yer: t("hasta.form.irkYer") },
     { ad: "age", etiket: t("hasta.form.yasEtiketi"), yer: t("hasta.form.yasYer"), klavye: "numeric" },
@@ -154,6 +156,16 @@ export function PatientScreen() {
     { ad: "owner_email", etiket: t("hasta.form.sahipEpostaEtiketi"), yer: t("hasta.form.sahipEpostaYer"), klavye: "email-address", eposta: true },
   ];
   const formAlanlari = tumAlanlar.filter((a) => gorunurAlan(a.ad, { veteriner: isExpert && !arastirmaProfili }));
+  // INC-E-24 (Y647): formun başlığı · zorunlu alan hatası · kayıt bildirimi profile göre — klinik metni ("Yeni Hasta Ekle", "Hasta Adı")
+  // araştırmaya ("Örnek") ve ev sahibine ("Hayvan") sızmaz. Veteriner metinleri AYNEN. Tam anahtarlar (şablon dizgisi yok — tsc / i18n defteri).
+  const FM = arastirmaProfili
+    ? { ekle: t("hasta.form.arastirma.ekleBaslik"), duzenle: t("hasta.form.arastirma.duzenleBaslik"), doldurun: t("hasta.form.arastirma.doldurun"),
+        kaydedildi: t("hasta.form.arastirma.kaydedildi"), guncellendi: t("hasta.form.arastirma.guncellendi") }
+    : evSahibi
+      ? { ekle: t("hasta.form.sahip.ekleBaslik"), duzenle: t("hasta.form.sahip.duzenleBaslik"), doldurun: t("hasta.form.sahip.doldurun"),
+          kaydedildi: t("hasta.form.sahip.kaydedildi"), guncellendi: t("hasta.form.sahip.guncellendi") }
+      : { ekle: t("hasta.form.ekleBaslik"), duzenle: t("hasta.form.duzenleBaslik"), doldurun: t("hasta.form.doldurun"),
+          kaydedildi: t("hasta.form.kaydedildi"), guncellendi: t("hasta.form.guncellendi") };
   // "İleri": sonraki ÇİZİLİ kutu (`sonrakiKutu`).
   const sonrakiKutuyaGec = (i: number) => sonrakiKutu(girdiler.current.slice(0, formAlanlari.length), i)?.focus();
   const turSecenekleri = arastirmaProfili
@@ -208,7 +220,7 @@ export function PatientScreen() {
   const handleAddOrEditPatient = async () => {
     if (saving) return; // çift-tık koruması (mükerrer kayıt önleme)
     if (!form.name || !form.species) {
-      showToast(t("hasta.form.doldurun"), "error");
+      showToast(FM.doldurun, "error");
       return;
     }
 
@@ -265,7 +277,7 @@ export function PatientScreen() {
       setForm({ id: "", name: "", species: "", breed: "", age: "", weight: "", owner: "", vet_contact: "", owner_email: "" });
       setYasBirimi("yil");
       loadPatients();
-      showToast(editingId ? t("hasta.form.guncellendi") : t("hasta.form.kaydedildi"), "success");
+      showToast(editingId ? FM.guncellendi : FM.kaydedildi, "success");
     } else {
       showToast(t("hasta.form.islemHatasi"), "error");
     }
@@ -516,7 +528,7 @@ export function PatientScreen() {
 
       {isAdding && (
         <Card style={styles.formCard}>
-          <Text style={styles.formTitle}>{editingId ? t("hasta.form.duzenleBaslik") : t("hasta.form.ekleBaslik")}</Text>
+          <Text style={styles.formTitle}>{editingId ? FM.duzenle : FM.ekle}</Text>
           {/* UX-115: kutunun ÜSTÜNDE kalıcı etiket (yer tutucu yazmaya başlayınca kayboluyordu); klavyede "İleri" sonraki kutuya geçer,
               sonuncuda "Bitti" kaydeder. Alan tablosu `formAlanlari` (profile göre — UX-025 / UX-040 aynı tabloda). */}
           <ResponsiveGrid minItemWidth={200}>

@@ -6,6 +6,13 @@
   "form": {
     "adEtiketi": "Hasta adı",
     "adYer": "Hasta Adı (örn: Mia)",
+    "arastirma": {
+      "doldurun": "Lütfen Örnek adı ve Örnek türü alanlarını doldurun.",
+      "duzenleBaslik": "Örnek Bilgilerini Düzenle",
+      "ekleBaslik": "Yeni Örnek Ekle",
+      "guncellendi": "Örnek başarıyla güncellendi.",
+      "kaydedildi": "Örnek başarıyla kaydedildi."
+    },
     "doldurun": "Lütfen Hasta Adı ve Türü alanlarını doldurun.",
     "duzenleBaslik": "Hasta Bilgilerini Düzenle",
     "ekleBaslik": "Yeni Hasta Ekle",
@@ -29,6 +36,15 @@
     "ornekAdYer": "Örnek adı (ör. Petri-3)",
     "ornekTurEtiketi": "Örnek türü",
     "ornekTurYer": "Tür (ör. Hücre kültürü)",
+    "sahip": {
+      "adEtiketi": "Hayvan adı",
+      "adYer": "Hayvan Adı (örn: Mia)",
+      "doldurun": "Lütfen Hayvan Adı ve Türü alanlarını doldurun.",
+      "duzenleBaslik": "Hayvan Bilgilerini Düzenle",
+      "ekleBaslik": "Yeni Hayvan Ekle",
+      "guncellendi": "Hayvan başarıyla güncellendi.",
+      "kaydedildi": "Hayvan başarıyla kaydedildi."
+    },
     "sahipEpostaEtiketi": "Sahip e-posta",
     "sahipEpostaYer": "Sahip E-Posta (rapor için)",
     "sahipEtiketi": "Sahip adı",

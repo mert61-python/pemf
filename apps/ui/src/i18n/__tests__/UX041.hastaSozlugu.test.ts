@@ -15,7 +15,12 @@ function duzlestir(d: Record<string, unknown>, on = ""): [string, string][] {
   );
 }
 
-const ARASTIRMA = (k: string) => k.startsWith("sozluk.arastirma.") || (k.startsWith("liste.") && /Arastirma/.test(k));
+// INC-E-24 (Y647): araştırma FORMU da (`form.arastirma.*` + yalnız araştırmada çizilen `form.ornek*` / `hucreHatti*` / `grup*`) süzgece girer.
+const ARASTIRMA = (k: string) =>
+  k.startsWith("sozluk.arastirma.") || (k.startsWith("liste.") && /Arastirma/.test(k)) ||
+  k.startsWith("form.arastirma.") || /^form\.(ornek|hucreHatti|grup)/.test(k);
+/** INC-E-24: formun profile göre değişen metinleri — her birinin araştırma ve ev sahibi eşi OLMALI (klinik metni öteki profile sızmaz). */
+const PROFIL_FORM = ["ekleBaslik", "duzenleBaslik", "doldurun", "kaydedildi", "guncellendi"] as const;
 
 describe("UX-041 — hasta kataloğunda araştırma terimi tek sözcük: 'örnek'", () => {
   it("KRİTİK: araştırma sözlüğü (TR) 'numune' / 'denek' / 'sahipsiz' / 'hasta' içermez", () => {
@@ -28,6 +33,18 @@ describe("UX-041 — hasta kataloğunda araştırma terimi tek sözcük: 'örnek
     const anahtarlar = duzlestir(en as Record<string, unknown>).filter(([k]) => ARASTIRMA(k));
     expect(anahtarlar.length).toBeGreaterThan(20);
     expect(anahtarlar.filter(([, v]) => /subject|unowned|patient/i.test(v))).toEqual([]);
+  });
+
+  it("KRİTİK INC-E-24: form başlığı / doldurun / kaydedildi / güncellendi'nin araştırma + ev sahibi eşleri VAR; 'hasta' / 'patient' demez", () => {
+    for (const [dil, katalog, yasak] of [["tr", tr, /\bhasta/i], ["en", en, /patient/i]] as const) {
+      const d = Object.fromEntries(duzlestir(katalog as Record<string, unknown>));
+      const eksik = PROFIL_FORM.flatMap((k) => [`form.arastirma.${k}`, `form.sahip.${k}`]).filter((k) => !d[k]);
+      expect([dil, eksik]).toEqual([dil, []]);
+      const sizan = Object.entries(d).filter(([k, v]) => (k.startsWith("form.arastirma.") || k.startsWith("form.sahip.")) && yasak.test(v));
+      expect([dil, sizan]).toEqual([dil, []]);
+      // ev sahibinin kalıcı ad etiketi / yer tutucusu (UX-115 ile hep ekranda)
+      expect([dil, Boolean(d["form.sahip.adEtiketi"] && d["form.sahip.adYer"])]).toEqual([dil, true]);
+    }
   });
 
   it("karar metinleri: 'Örnek' · 'Örnek Veritabanı' · 'Örneğe bağlanmamış' (EN 'Sample' · 'Sample Database' · 'Not linked to a sample')", () => {
