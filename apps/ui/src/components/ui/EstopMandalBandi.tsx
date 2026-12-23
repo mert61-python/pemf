@@ -109,22 +109,27 @@ export function EstopMandalBandi() {
     }
   };
 
+  // UX-106: kutu DİKEY — üstte kilit + başlık + neden / eylem, altta TAM GENİŞLİK [Kilidi aç] (tek elle; eskiden sağ üstte küçük düğme).
+  // Onay penceresi KALIR (Y4). Kutunun ekrandaki yeri (Kontrol'de seans kartının yerinde) A:G5b-2'nin.
   return (
-    <View style={styles.bant} accessibilityRole="alert">
-      <Lock color={colors.danger} size={rs(18)} />
-      <View style={{ flex: 1 }}>
-        <Text style={styles.baslik}>{t("guvenlik.mandal.baslik")}</Text>
-        {/* 1-C inceleme i3-F-2: "Bobinler durduruldu" GÜVENCESİ yazılmaz — mandal iletisi teyit taşımaz, E-stop teyitsiz
-            bitebilir (kablo çıkık / ölü gönderici). Bant EYLEM söyler. */}
-        <Text style={styles.alt}>
-          {t("guvenlik.mandal.altMetin", {
-            neden: mandalNedeni(mandal.neden),
-            eylem: eylem ? eylem + " " : "",
-            sonuc: sifirlaSoylendi ? t("guvenlik.mandal.sifirlamaBaslatmaz") : t("guvenlik.mandal.onceSifirla"),
-          })}
-        </Text>
+    <View style={styles.bant} accessibilityRole="alert" testID="estop-mandal-kutusu">
+      <View style={styles.metinSatiri} testID="estop-mandal-metin-satiri">
+        <Lock color={colors.danger} size={rs(18)} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.baslik}>{t("guvenlik.mandal.baslik")}</Text>
+          {/* 1-C inceleme i3-F-2: "Bobinler durduruldu" GÜVENCESİ yazılmaz — mandal iletisi teyit taşımaz, E-stop teyitsiz
+              bitebilir (kablo çıkık / ölü gönderici). Bant EYLEM söyler. */}
+          <Text style={styles.alt}>
+            {t("guvenlik.mandal.altMetin", {
+              neden: mandalNedeni(mandal.neden),
+              eylem: eylem ? eylem + " " : "",
+              sonuc: sifirlaSoylendi ? t("guvenlik.mandal.sifirlamaBaslatmaz") : t("guvenlik.mandal.onceSifirla"),
+            })}
+          </Text>
+        </View>
       </View>
       <Pressable
+        testID="estop-mandal-kilidi-ac"
         onPress={sifirla}
         disabled={mesgul}
         style={[styles.dugme, mesgul && { opacity: 0.6 }]}
@@ -140,8 +145,7 @@ export function EstopMandalBandi() {
 
 const styles = StyleSheet.create({
   bant: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: "column",
     gap: spacing.sm,
     backgroundColor: colors.dangerSoft,
     borderWidth: 1,
@@ -150,9 +154,11 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
     margin: spacing.sm,
   },
+  metinSatiri: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm },
   baslik: { color: colors.text, fontSize: rf(13), fontWeight: "800" },
   alt: { color: colors.textMuted, fontSize: rf(11), marginTop: rs(2), lineHeight: rf(16) },
   dugme: {
+    alignSelf: "stretch",
     minHeight: touch.min,
     paddingHorizontal: spacing.md,
     borderRadius: radius.md,
