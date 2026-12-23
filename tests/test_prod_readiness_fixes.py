@@ -5,7 +5,6 @@ Kapsanan bulgular:
 - T-1 / D-1  : sync_worker cloud-PULL upsert'i yerel-özel kolonları (owner_email/last_treatment_at/
                anonymized) KORUR + patient_search_index'i FK-cascade ile SİLMEZ (ON CONFLICT DO UPDATE,
                eski INSERT OR REPLACE değil). sync_worker.py %0 kapsamdaydı → gerçek kod yolu çalıştırılır.
-- SEC-2      : login/reset kaba-kuvvet throttle mantığı (e-posta-başına login, global reset).
 - O-2        : düz-metin log formatter %(rid)s'i KeyError'suz render eder (correlation-id her satırda).
 """
 
@@ -117,9 +116,6 @@ def test_d1_sync_worker_uses_non_destructive_upsert():
     text = src.read_text(encoding="utf-8", errors="ignore")
     assert "ON CONFLICT(id) DO UPDATE" in text
     assert "INSERT OR REPLACE INTO patients" not in text.replace(" ", " ")
-
-
-# ─────────────────────────── SEC-2 : login/reset throttle ───────────────────────────
 
 
 # ─────────────────────────── O-2 : correlation-id düz-metin log ───────────────────────────

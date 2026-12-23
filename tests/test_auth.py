@@ -292,13 +292,9 @@ def test_non_ascii_code_does_not_500_and_counts_against_throttle():
     yazılmıyordu → saldırgan ASCII-dışı bayt ekleyerek kaba-kuvvet sayacını tamamen atlıyordu.
     """
     from fastapi.testclient import TestClient
-    from servers import api_server, auth_router
+    from servers import api_server
 
-    # Yardımcının kendisi: ASCII-dışı girdide çökmemeli, False dönmeli
-    assert auth_router._safe_compare("ŞİFRE-Ğ", "ŞİFRE-Ğ") is True, "eşit değerler eşleşmeli"
-    assert auth_router._safe_compare("ŞİFRE-Ğ", "başka") is False
-    assert auth_router._safe_compare("kod", None) is False
-
+    # INC-E-12 (E:G4b2): ölü `_safe_compare` silindi (son çağıranları SEC-1'in kaldırdığı uçlardı) — davranış takas ucunda ölçülür.
     c = TestClient(api_server.app)
     r = c.post("/api/auth/exchange", json={"code": "ĞÜŞİÖÇ"})
     assert r.status_code != 500, "ASCII-dışı kod 500 üretmemeli"

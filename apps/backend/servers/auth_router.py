@@ -114,7 +114,7 @@ _LOOPBACK_ORIGIN_RE = _re.compile(
 def _desktop_403() -> Response:
     """HER çağrıda TAZE Response — tek bir modül-düzeyi nesneyi paylaşmak, ara katmanların
     (güvenlik başlıkları/CORS) aynı nesnenin başlıklarını istekler arası mutasyona uğratmasına
-    yol açar. `_throttle_429()` ile aynı desen."""
+    yol açar. Bu dosyadaki öteki hata yanıtları da aynı desende (her dönüşte yeni Response)."""
     return Response(
         status_code=403,
         content=_json_govde(ceviri.t("oturum.hata.masaustuYerel")),
@@ -206,42 +206,10 @@ async def _clear_desktop_session(request: Request):
 
 # Kod→token takas throttle (tek-cihaz, global; kaba-kuvvete karşı).
 _exchange_throttle: dict = {}  # Audit P3: trusted-IP -> {"fails","until"} (eskiden GLOBAL kova → tek saldırgan herkesi kilitliyordu)
-
-_THROTTLE_MAX_FAILS = 10
-_THROTTLE_LOCK_SEC = 30.0
-
-
-def _throttle_locked(bucket: dict) -> bool:
-    return bucket.get("until", 0.0) > _time.time()
-
-
-def _throttle_note_fail(bucket: dict) -> None:
-    bucket["fails"] = bucket.get("fails", 0) + 1
-    if bucket["fails"] >= _THROTTLE_MAX_FAILS:
-        bucket["until"] = _time.time() + _THROTTLE_LOCK_SEC
-        bucket["fails"] = 0
-
-
-def _throttle_clear(bucket: dict) -> None:
-    bucket["fails"] = 0
-    bucket["until"] = 0.0
-
-
-def _safe_compare(a: str, b: str) -> bool:
-    """Sabit-zamanli karsilastirma — ASCII-DISI girdide COKMEZ.
-
-    DENETIM P3: `secrets.compare_digest` STR argumanlarda yalnizca ASCII kabul eder; kullanici
-    kontrolundeki kod/parola alanina Turkce harf ya da emoji konursa TypeError firlatiyordu.
-    Istisna handler'in DISINDA kaldigi icin iki sonuc doguyordu: (1) 403 yerine 500, (2) basarisiz
-    deneme throttle'a HIC yazilmiyor → saldirgan ASCII-disi bayt ekleyerek kaba-kuvvet sayacini
-    tamamen atlayabiliyordu. Bayta cevirerek karsilastirmak ikisini de koker.
-    """
-    import hmac as _h  # modul-duzeyinde _sec YOK (fonksiyon-ici import ediliyor) → yerel al
-
-    try:
-        return _h.compare_digest(str(a).encode("utf-8", "surrogatepass"), str(b).encode("utf-8", "surrogatepass"))
-    except Exception:
-        return False
+# INC-E-12 (R243 E:G4b2): SEC-1'in kaldırdığı login / reset / admin-code uçlarına ait `_throttle_*` yardımcıları, `_THROTTLE_*` sabitleri ve
+# `_safe_compare` (son çağıranları o uçlardı) SİLİNDİ — çağıransız gövdeler kapsam tabanını harcıyordu (Y439). Eşleştirme kodunun
+# karşılaştırması `eslesme.kodu_tuket`te; bu dosyada kalan TEK kısıtlama takas ucunun aşağıdaki kendi kovası.
+# Kapı: tests/test_INCE12_auth_router_OLU_yardimci_YOK.py
 
 
 def _exchange_bucket(ip: str) -> dict:
@@ -251,14 +219,6 @@ def _exchange_bucket(ip: str) -> dict:
         for k in [k for k, v in _exchange_throttle.items() if v.get("until", 0.0) < now]:
             _exchange_throttle.pop(k, None)
     return _exchange_throttle.setdefault(ip or "unknown", {"fails": 0, "until": 0.0})
-
-
-def _throttle_429() -> Response:
-    return Response(
-        status_code=429,
-        content=_json_govde(ceviri.t("oturum.hata.cokFazlaBasarisiz"), "error", ok=False),
-        media_type="application/json",
-    )
 
 
 @router.post("/api/auth/exchange")

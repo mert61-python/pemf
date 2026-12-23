@@ -5,8 +5,8 @@
 - `/api/auth/desktop-session`: sözlük olmayan JSON gövde boş sayılır → erişim jetonu yok → 422.
 - `/api/auth/exchange`: çözülemeyen gövde = boş kod → 403 + deneme sayılır; doğru kodda sır deposu patlarsa 500 ve sayaç SIFIRLANIR.
 - Kısıtlama kovası (eşleştirme): 1000'i aşınca YALNIZ süresi dolmuşlar atılır (etkin kilitler korunur).
-- `_safe_compare`: dizgeye çevrilemeyen girdi → False (500 değil, sayaca yazılabilir).
-- SEC-1 (R243 E:G4b): `/api/auth/register` · `/login` · `/reset` · `/admin-code` KALDIRILDI (çağıran yok) — kolları buradan çıktı.
+- SEC-1 (R243 E:G4b): `/api/auth/register` · `/login` · `/reset` · `/admin-code` KALDIRILDI (çağıran yok) — kolları buradan çıktı;
+  INC-E-12 (E:G4b2): onların bıraktığı ölü `_safe_compare` silindi → testi de buradan çıktı (ölü kod + testi BİRLİKTE).
 
 Sahte EN ALT katta: sır deposu (`utils.secrets_manager.get_secret`), kimlik DB nesnesi (`get_auth_db` dönüşü), saat (`_time`), istek nesnesi.
 """
@@ -132,12 +132,3 @@ def test_kisitlama_kovasi_1000_asinca_yalniz_suresi_dolanlar_atilir(monkeypatch,
     assert yeni == {"fails": 0, "until": 0.0}
     assert not any(k.startswith("dolmus") for k in kova), "süresi dolmuş kova atılmadı"
     assert sum(k.startswith("etkin") for k in kova) == 401, "ETKİN kilit temizlikte silindi"
-
-
-def test_guvenli_karsilastirma_cevrilemeyen_girdide_false():
-    class _Cevrilemez:
-        def __str__(self):
-            raise TypeError("dizgeye çevrilemez")
-
-    assert ar._safe_compare(_Cevrilemez(), "kod") is False
-    assert ar._safe_compare("kod", "kod") is True
