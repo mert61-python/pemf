@@ -39,9 +39,10 @@
     "adim1Arastirma": "Örneği kaydedin",
     "adim2": "Hastayı kabine yerleştirin",
     "adim2Arastirma": "Örneği kabine yerleştirin",
-    "adim3": "Kontrol'de değerleri görüp seansı başlatın",
-    "adim3Arastirma": "Kontrol › AI Pro'da deneyi başlatın",
-    "baslat": "Kontrol'e git",
+    "adim3": "Seans ekranında değerleri görüp seansı başlatın",
+    "adim3Arastirma": "Deney (AI Pro) ekranında deneyi başlatın",
+    "baslat": "Seans ekranına git",
+    "baslatArastirma": "Deney ekranına git",
     "baslik": "Hoş geldiniz — ilk seans 3 adımda",
     "baslikArastirma": "Hoş geldiniz — ilk deney 3 adımda",
     "ekle": "Hasta ekle",
@@ -105,14 +106,13 @@
     "tumu": "Tümü ›"
   },
   "yeniDeney": {
-    "aciklama": "Örneği kabine koyun; Kontrol › AI Pro hazırlar, sürüşten önce değerleri görüp onaylarsınız.",
+    "aciklama": "Örneği kabine koyun; Deney (AI Pro) ekranı hazırlar, sürüşten önce değerleri görüp onaylarsınız.",
     "baslik": "Yeni deney",
     "dugme": "🎯 AI Pro'yu aç"
   },
   "yeniSeans": {
     "aciklama": "Hasta seçin, değerleri görün, başlatın.",
     "baslik": "Yeni seans",
-    "dugme": "▶ Yeni seans",
-    "ipucu": "Kontrol ekranını açar; seans orada, değerler görülerek başlatılır."
+    "dugme": "▶ Yeni seans"
   }
 }

@@ -161,7 +161,7 @@ describe("SHP-12 b — ölçüler tek sıra, boş hasta alanı '·' / 'Sahip:' b
     const u = await ciz();
     const olcumler = u.getByTestId("ana-olcumler");
     expect(u.getAllByText(/Aktif Frekans|Bağlı Bobin|Yoğunluk/, { includeHiddenElements: true }).length).toBeGreaterThanOrEqual(3);
-    expect(u.queryByText("Kalan Süre")).toBeNull();
+    expect(u.queryByText("Kalan Süre", { includeHiddenElements: true })).toBeNull();
     expect(olcumler).toBeTruthy();
   });
 
@@ -179,6 +179,9 @@ describe("SHP-12 b — ölçüler tek sıra, boş hasta alanı '·' / 'Sahip:' b
     const u = await ciz();
     expect(u.getByText("Otomatik")).toBeTruthy();
     expect(u.getByText("Çalışan bobin: 1 | Kalan: 12 dk")).toBeTruthy();
+    // seans kartı YOKKEN kalan süre ölçü kartında da (kritik `ana.kalanSure`; kart varken yalnız kartta — UX-010)
+    expect(u.queryByText("Kalan Süre", { includeHiddenElements: true })).not.toBeNull();
+    expect(u.queryByText("12 dk")).not.toBeNull();
     mockSnap = anlik({ coils: bobinler(1), activeTreatment: { ...ws, mode: "" } });
     u.rerender(<DashboardScreen />);
     expect(u.getAllByText("Aktif Seans")).toHaveLength(2);
@@ -191,6 +194,8 @@ describe("SHP-12 b — ölçüler tek sıra, boş hasta alanı '·' / 'Sahip:' b
     expect(u.getByText(/Sahip: ?Ayşe/)).toBeTruthy();
     mockSnap = anlik({ coils: bobinler(1) });
     u.rerender(<DashboardScreen />);
-    expect(u.queryByTestId("ana-durum-hasta")).toBeNull();
+    // hasta bağlamı dışında enerjili donanım: eski "Hasta Özeti"nin bilgisi (kritik `ana.aktifHastaYok`)
+    expect(u.getByTestId("ana-durum-hasta").props.children).toBe("Aktif hasta yok — hasta seçip seans başlatınca burada görünür.");
+    expect(u.queryByText(/Sahip:/)).toBeNull();
   });
 });

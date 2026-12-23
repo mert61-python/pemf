@@ -69,7 +69,8 @@ function seansZamani(s: AnaSeans): string {
   return tarihSaatMetni(`${s.session_date ?? ""} ${s.start_time ?? ""}`.trim());
 }
 
-export function YeniSeansKarti({ arastirma, onBaslat }: { arastirma: boolean; onBaslat: () => void }) {
+/** `ipucu`: düğmenin erişilebilirlik ipucu — çağıran verir (Ana Ekran veterinerde kritik listeli `ana.kontrolPanelinden`, K-5 kaynağı orada). */
+export function YeniSeansKarti({ arastirma, ipucu, onBaslat }: { arastirma: boolean; ipucu: string; onBaslat: () => void }) {
   const { t } = useTranslation();
   return (
     <Card style={styles.kart}>
@@ -78,7 +79,7 @@ export function YeniSeansKarti({ arastirma, onBaslat }: { arastirma: boolean; on
       <Pressable
         testID={arastirma ? "ana-yeni-deney" : "ana-yeni-seans"}
         accessibilityRole="button"
-        accessibilityHint={arastirma ? t("ana.yeniDeney.aciklama") : t("ana.yeniSeans.ipucu")}
+        accessibilityHint={ipucu}
         onPress={onBaslat}
         style={styles.anaDugme}
       >
@@ -229,7 +230,7 @@ export function KarsilamaKarti({ arastirma, onEkle, onBaslat }: { arastirma: boo
           <Text style={styles.ikincilYazi}>{arastirma ? t("ana.karsilama.ekleArastirma") : t("ana.karsilama.ekle")}</Text>
         </Pressable>
         <Pressable testID="ana-karsilama-baslat" accessibilityRole="button" onPress={onBaslat} style={styles.ikincilDugme}>
-          <Text style={styles.ikincilYazi}>{t("ana.karsilama.baslat")}</Text>
+          <Text style={styles.ikincilYazi}>{arastirma ? t("ana.karsilama.baslatArastirma") : t("ana.karsilama.baslat")}</Text>
         </Pressable>
       </View>
     </Card>

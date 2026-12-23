@@ -226,7 +226,11 @@ export function DashboardScreen() {
       {bosta ? (
         <View style={[styles.isIzgara, isCompact && styles.isIzgaraDar]}>
           <View style={styles.isSol}>
-            <YeniSeansKarti arastirma={arastirmaProfili} onBaslat={arastirmaProfili ? deneyAc : () => seansAc()} />
+            <YeniSeansKarti
+              arastirma={arastirmaProfili}
+              ipucu={arastirmaProfili ? t("ana.yeniDeney.aciklama") : t("ana.kontrolPanelinden")}
+              onBaslat={arastirmaProfili ? deneyAc : () => seansAc()}
+            />
             {arastirmaProfili ? (
               ilkKurulumMu(deneyler) ? (
                 <KarsilamaKarti arastirma onEkle={() => navigateTo("patients")} onBaslat={deneyAc} />
@@ -271,7 +275,10 @@ export function DashboardScreen() {
             <Text style={styles.body} testID="ana-durum-hasta">
               {[snapshot.patient.name, snapshot.patient.species, snapshot.patient.breed].filter(Boolean).join(" · ")}
             </Text>
-          ) : null}
+          ) : (
+            // Enerjili donanım hasta bağlamı DIŞINDA (AI Pro / başka istemci / fiziksel) — eski "Hasta Özeti" kartının bilgisi burada sürer.
+            <Text style={styles.body} testID="ana-durum-hasta">{t("ana.aktifHastaYok")}</Text>
+          )}
           {snapshot.patient?.name && snapshot.patient.owner ? (
             <Text style={styles.body}>{t("hasta.kart.sahip")}{snapshot.patient.owner}</Text>
           ) : null}
@@ -313,6 +320,10 @@ export function DashboardScreen() {
               <MetricCard label={t("ana.aktifFrekans")} value={`${at.frequencyHz || 0} Hz`} tone={colors.primary} />
               {/* D1.89 · B-6.27: etiket HANGİ sayının gösterildiğini söyler (ölçülen / kayıt / AI Pro duty); yoksa "—". */}
               <MetricCard label={YOGUNLUK_ETIKETI[yogunluk.tur]} value={yogunluk.deger} tone={colors.warning} />
+              {/* Seans kartı YOKKEN sürdüğü görülen (henüz benimsenmemiş) seansın kalan süresi — kart varken kalan süre YALNIZ kartta (UX-010). */}
+              {at.isActive && !seansKarti ? (
+                <MetricCard label={t("ana.kalanSure")} value={t("ana.dakika", { dk: at.remainingMin || 0 })} tone={colors.success} />
+              ) : null}
               <MetricCard label={t("ana.bagliBobin")} value={`${connectedCount} / ${coilTotal}`} tone={colors.magenta} />
             </ResponsiveGrid>
           </View>

@@ -39,9 +39,10 @@
     "adim1Arastirma": "Register the sample",
     "adim2": "Place the patient in the cabin",
     "adim2Arastirma": "Place the sample in the cabin",
-    "adim3": "Review the values in Control and start the session",
-    "adim3Arastirma": "Start the experiment in Control › AI Pro",
-    "baslat": "Go to Control",
+    "adim3": "Review the values on the Session screen and start the session",
+    "adim3Arastirma": "Start the experiment on the Experiment (AI Pro) screen",
+    "baslat": "Go to the Session screen",
+    "baslatArastirma": "Go to the Experiment screen",
     "baslik": "Welcome — your first session in 3 steps",
     "baslikArastirma": "Welcome — your first experiment in 3 steps",
     "ekle": "Add patient",
@@ -105,14 +106,13 @@
     "tumu": "All ›"
   },
   "yeniDeney": {
-    "aciklama": "Place the sample in the cabin; Control › AI Pro prepares it and you review and confirm the values before anything runs.",
+    "aciklama": "Place the sample in the cabin; the Experiment (AI Pro) screen prepares it and you review and confirm the values before anything runs.",
     "baslik": "New experiment",
     "dugme": "🎯 Open AI Pro"
   },
   "yeniSeans": {
     "aciklama": "Select a patient, review the values, start.",
     "baslik": "New session",
-    "dugme": "▶ New session",
-    "ipucu": "Opens the Control screen; the session is started there after reviewing the values."
+    "dugme": "▶ New session"
   }
 }

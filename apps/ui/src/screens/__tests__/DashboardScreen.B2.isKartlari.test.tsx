@@ -45,6 +45,7 @@ jest.mock("@/context/AppNavContext", () => ({
 }));
 
 import { act, fireEvent, render } from "@testing-library/react-native";
+import i18n from "i18next";
 import React from "react";
 import { StyleSheet } from "react-native";
 import { apiGet } from "@/services/apiClient";
@@ -106,7 +107,8 @@ describe("UX-003 + UX-111 — veteriner: [▶ Yeni seans] + son 3 hasta", () => 
     fireEvent.press(u.getByTestId("ana-yeni-seans"));
     expect(mockNav.navigateTo).toHaveBeenCalledWith("control");
     expect(mockNav.setSelectedPatient).not.toHaveBeenCalled();
-    expect(u.getByTestId("ana-yeni-seans").props.accessibilityHint).toMatch(/Kontrol ekranını açar/);
+    // ipucu kritik listeli `ana.kontrolPanelinden` (K-5 kaynağı Ana Ekran; değeri D:G6a INC-D-40 menü adına çevirir)
+    expect(u.getByTestId("ana-yeni-seans").props.accessibilityHint).toBe(i18n.t("ana.kontrolPanelinden"));
   });
 
   it("son 3 hasta (4'ten) — '▶ Seans' O hastayı Kontrol'e taşır; boş ırk '·' bırakmaz; Tümü / Hasta ekle → Hastalar", async () => {
@@ -178,11 +180,12 @@ describe("UX-003 + UX-111 — veteriner: [▶ Yeni seans] + son 3 hasta", () => 
 });
 
 describe("UX-071 — hiç kayıt yokken 3 adımlı karşılama", () => {
-  it("veteriner, hasta listesi BOŞ → karşılama (3 adım); Hasta ekle → Hastalar, Kontrol'e git → Kontrol", async () => {
+  it("veteriner, hasta listesi BOŞ → karşılama (3 adım); Hasta ekle → Hastalar, Seans ekranına git → Kontrol", async () => {
     yanitlar["/patients"] = { status: "success", data: [] };
     const u = await ciz();
     expect(u.queryByText("Hoş geldiniz — ilk seans 3 adımda")).not.toBeNull();
-    for (const a of ["Hastayı kaydedin", "Hastayı kabine yerleştirin", "Kontrol'de değerleri görüp seansı başlatın"]) {
+    expect(u.queryByText("Seans ekranına git")).not.toBeNull();
+    for (const a of ["Hastayı kaydedin", "Hastayı kabine yerleştirin", "Seans ekranında değerleri görüp seansı başlatın"]) {
       expect(u.queryByText(a)).not.toBeNull();
     }
     expect(u.queryByTestId("ana-son-hastalar")).toBeNull();
@@ -200,6 +203,8 @@ describe("UX-071 — hiç kayıt yokken 3 adımlı karşılama", () => {
     expect(u.queryByText("Hoş geldiniz — ilk deney 3 adımda")).not.toBeNull();
     expect(u.queryByText("Örneği kaydedin")).not.toBeNull();
     expect(u.queryByText("Örnek ekle")).not.toBeNull();
+    expect(u.queryByText("Deney ekranına git")).not.toBeNull();
+    expect(u.queryByText("Deney (AI Pro) ekranında deneyi başlatın")).not.toBeNull();
     fireEvent.press(u.getByTestId("ana-karsilama-baslat"));
     expect(mockNav.kontrolHafizasi.current.sekme).toBe("aipro");
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("control");
@@ -216,6 +221,7 @@ describe("UX-042 — araştırma Ana Ekranı: deney · son deneyler · son anali
   it("KRİTİK: [Yeni deney] Kontrol'ü AI Pro sekmesinde açar (sürmez); hasta seçmez", async () => {
     const u = await ciz();
     expect(u.queryByText("Yeni deney")).not.toBeNull();
+    expect(u.getByTestId("ana-yeni-deney").props.accessibilityHint).toBe(i18n.t("ana.yeniDeney.aciklama"));
     fireEvent.press(u.getByTestId("ana-yeni-deney"));
     expect(mockNav.kontrolHafizasi.current.sekme).toBe("aipro");
     expect(mockNav.navigateTo).toHaveBeenCalledWith("control");
