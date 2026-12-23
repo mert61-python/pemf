@@ -63,11 +63,12 @@ jest.mock("@/services/supabaseAuth", () => ({
 import React from "react";
 import { act, render } from "@testing-library/react-native";
 import { Text, TextInput } from "react-native";
-import type { ReactTestInstance } from "react-test-renderer";
 import i18n from "i18next";
 import { WelcomeScreen } from "@/screens/WelcomeScreen";
 import { AuthScreen } from "@/screens/AuthScreen";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
+// tsc: `react-test-renderer`in tip paketi kurulu DEĞİL (paket kurulmaz) → öğe tipi RNTL dönüşünden türetilir.
+type ReactTestInstance = ReturnType<ReturnType<typeof render>["getByTestId"]>;
 
 mockSnap = { stm: "online", coils: [{ id: 1, running: false, connected: true }], activeTreatment: { isActive: false } };
 
@@ -103,7 +104,7 @@ describe("DIL-1 — giriş ve profil seçimi ekranında dil düğmesi yerinde, i
     await act(async () => {});
     const dil = ilkIndeks(u, dilSeciciMi);
     const etiketler = ["giris.hosGeldin.sahipProfilEtiketi", "giris.hosGeldin.veterinerProfilEtiketi", "giris.hosGeldin.arastirmaProfilEtiketi"]
-      .map((a) => i18n.t(a));
+      .map((a) => (i18n.t as unknown as (k: string) => string)(a));
     const ilkKart = ilkIndeks(u, (n) => typeof n.props.accessibilityLabel === "string" && etiketler.includes(n.props.accessibilityLabel));
     expect(dil).toBeGreaterThanOrEqual(0);
     expect(ilkKart).toBeGreaterThan(dil);

@@ -41,8 +41,9 @@ import React from "react";
 import { Text } from "react-native";
 import { fireEvent, render } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
-import type { ReactTestInstance } from "react-test-renderer";
 import type { RouteKey } from "@/types/domain";
+// tsc: `react-test-renderer`in tip paketi kurulu DEĞİL (paket kurulmaz) → öğe tipi RNTL dönüşünden türetilir.
+type ReactTestInstance = ReturnType<ReturnType<typeof render>["getByTestId"]>;
 
 const ciz = (aktif: RouteKey = "dashboard", git = jest.fn()) =>
   render(
