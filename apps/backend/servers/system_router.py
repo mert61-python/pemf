@@ -765,6 +765,11 @@ async def discovery_info(request: Request):
     }
 
 
+#: SHP-9 (a1): KPI "tamamlanmayan" sayımının DIŞINDA kalan durumlar (küçük harf) — tamamlanan ve AÇIK (sürüyor) seans. Geri kalan HER
+#: durum (iptal, durdurma, hata, kesinti, acil durdurma, donanım reddi …) tamamlanmayandır; yazıcının `SEANS_DURUMU_*` sabitleri buraya GİRMEZ.
+KPI_TAMAMLANMAYAN_DISI = ("completed", "active")
+
+
 @router.get("/api/kpi/summary")
 def get_kpi_summary(request: Request = None):
     """KPI Özeti — DB'den seans istatistikleri.
@@ -815,17 +820,14 @@ def get_kpi_summary(request: Request = None):
             completed = int(cur.fetchone()[0] or 0)
 
             # ⚠️ ACİL DURDURMA da "durdurulan" sayılır (kampanya bulgusu S09, 2026-08-14).
-            # Eskiden e-stop `'completed'` yazıyordu → gösterge tablosu `stoppedSessions=0` deyip
-            # "her şey yolunda" gösteriyordu. Durum sabiti TEK KAYNAKTAN gelir; burada elle string
-            # yazmak, yazan ile okuyanın ayrışıp sayacın SESSİZCE sıfırlanması demekti.
-            from database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
-
+            # SHP-9 (a1): elle sayılmış durum listesi (stopped / error / interrupted / EMERGENCY_STOPPED / %abort%) `cancelled`
+            # ("İptal Edildi") ve HARDWARE_REJECTED'i KAÇIRIYORDU → 27 seansın 1'i hiçbir yerde yoktu. Tamamlanmayan = tamamlanan ve AÇIK
+            # (sürüyor) DIŞINDAKİ her durum: toplam = tamamlanan + tamamlanmayan + açık; yazıcıya yeni durum eklenince KPI kaçırmaz.
             cur.execute(
                 "SELECT COUNT(*) FROM treatment_sessions "
-                "WHERE (LOWER(COALESCE(session_status,'')) IN ('stopped','error','interrupted',?) "
-                "   OR LOWER(COALESCE(session_status,'')) LIKE '%abort%') "
+                f"WHERE LOWER(COALESCE(session_status,'')) NOT IN ({','.join('?' * len(KPI_TAMAMLANMAYAN_DISI))}) "
                 f"AND {_ks}",
-                (SEANS_DURUMU_ACIL_DURDURMA.lower(), *_kp),
+                (*KPI_TAMAMLANMAYAN_DISI, *_kp),
             )
             stopped = int(cur.fetchone()[0] or 0)
 

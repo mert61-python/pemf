@@ -98,8 +98,17 @@ def test_KRITIK_KPI_SORGUSU_durum_sabitini_ICERIR():
     # ⚠️ Aranan şey, durumun ELLE YAZILMIŞ hâli DEĞİL, SABİTİN KENDİSİdir. Elle yazılmış bir
     # kopya "şu an doğru" olurdu ama sabit değişince sessizce ayrışırdı — kilitlenmesi gereken
     # değişmez tam olarak budur: okuyan, yazanla AYNI kaynağı kullanır.
-    assert "SEANS_DURUMU_ACIL_DURDURMA" in kaynak, (
-        "KPI sorgusu durum sabitini kullanmiyor → sabit degisince stoppedSessions SESSIZCE 0 kalir"
+    # SHP-9 (a1, R243 D:G5-S): KPI artık elle durum LİSTESİ tutmaz — tamamlanan / açık DIŞINDAKİ her durum sayılır (liste `cancelled`
+    # ve HARDWARE_REJECTED'i kaçırıyordu). Ayrışma değişmezi GÜÇLENDİ: sorgu dışlama sabitine bağlı VE yazıcının HİÇBİR durum sabiti
+    # dışlamada değil (yeni sabit eklenince de sayılır; davranış kolu tests/test_SHP9_kpi_SAYILAR_TUTAR_parcalar_toplama_esit.py).
+    from database import treatment_history_db as _thdb
+    from servers import system_router as _sr
+
+    assert "NOT IN" in kaynak and "KPI_TAMAMLANMAYAN_DISI" in kaynak, "KPI sorgusu dışlama sabitine bağlı değil"
+    yazici = [v.lower() for k, v in vars(_thdb).items() if k.startswith("SEANS_DURUMU_") and isinstance(v, str)]
+    assert SEANS_DURUMU_ACIL_DURDURMA.lower() in yazici
+    assert not set(yazici) & set(_sr.KPI_TAMAMLANMAYAN_DISI), (
+        "yazıcının bir durum sabiti KPI dışlamasında → stoppedSessions onu SESSIZCE saymaz"
     )
     assert SEANS_DURUMU_ACIL_DURDURMA == "EMERGENCY_STOPPED", "sabit degistiyse gecmis kayitlar da gozden gecirilmeli"
 
