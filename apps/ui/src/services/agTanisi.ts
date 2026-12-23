@@ -36,10 +36,13 @@ export const HAZIRLIK_AZAMI_MS = 5 * 60 * 1000;
 export const HAZIRLIK_BOSLUK_MS = 30 * 60 * 1000;
 let _hazirlikIlk: number | null = null;
 let _hazirlikSon = 0;
+/** INC-E-17: her sıfırlamada artar — sıfırlamadan ÖNCE başlayıp SONRA dönen tanı saati yeniden kurmaz. */
+let _hazirlikSifirlamaNesli = 0;
 /** INC-E-13: "hazırlanıyor" saatini sıfırla — bağlantı KURULUNCA soğuk açılış bitmiştir, sonraki "hazırlanıyor" yeni bir açılıştır
  *  (çağıran: DevicePairingGuide, `wsConnected`). */
 export function hazirlikSaatiniSifirla(): void {
   _hazirlikIlk = null;
+  _hazirlikSifirlamaNesli += 1;
 }
 
 /** Tanı sonucu — her durumun AYRI bir kullanıcı eylemi vardır. */
@@ -119,11 +122,15 @@ export async function agTanisiYap(deps: TaniBagimliliklari = {}): Promise<AgTani
   const sor = deps.saglikSor ?? saglikSor;
   const benimIp = deps.telefonIp ?? telefonIp;
   const simdi = deps.simdi ?? Date.now;
+  const nesil = _hazirlikSifirlamaNesli;
   const sonuc = await _tani(kimlikOku, uzakCoz, sor, benimIp);
   if (sonuc.durum !== "hazirlaniyor") {
     _hazirlikIlk = null;
     return sonuc;
   }
+  // INC-E-17 (E-G4b2-R3): tanı sürerken bağlantı kuruldu (saat sıfırlandı) → bu eski gözlem saati YENİDEN KURMAZ; aksi hâlde 30 dk
+  // içindeki yeni soğuk açılış, açılışı bitmiş bir önceki gözleme eklenip hemen "Cihaz bulunamadı" derdi.
+  if (nesil !== _hazirlikSifirlamaNesli) return sonuc;
   // INC-D-22: aynı kanıt (taze kalp atışı + yanıtsız) kesintisiz HAZIRLIK_AZAMI_MS'yi aşarsa soğuk açılış DEĞİL → eski teşhis.
   // INC-E-13: gözlemler arası HAZIRLIK_BOSLUK_MS'yi aşan boşluk kesintiyi bozar → yeni açılış penceresi.
   const an = simdi();

@@ -107,6 +107,26 @@ describe("agTanisiYap", () => {
     expect(HAZIRLIK_BOSLUK_MS).toBeGreaterThan(HAZIRLIK_AZAMI_MS); // aksi hâlde kesintisiz kanıt hiç birikmezdi
   });
 
+  it("KRİTİK INC-E-17: tanı sürerken bağlantı kurulup saat sıfırlanırsa GEÇ dönen 'hazırlanıyor' saati YENİDEN KURMAZ (sonraki soğuk açılış yine 'hazırlanıyor')", async () => {
+    // E-G4b2-R3 (Y620): saat `await _tani` dönüşünde kuruluyordu → rehber bağlantısız açılınca başlayan tanı, bağlantı (wsConnected →
+    // hazirlikSaatiniSifirla) GELDİKTEN sonra dönünce saati yeniden kuruyordu; 30 dk içindeki YENİ soğuk açılış hemen "Cihaz bulunamadı".
+    let an = 9_000_000;
+    let birak: () => void = () => {};
+    const kapi = new Promise<void>((c) => {
+      birak = c;
+    });
+    const gec = kur({ saglikSor: jest.fn(async () => { await kapi; return null; }), simdi: () => an });
+    const ilk = agTanisiYap(gec); // rehber bağlantısız açıldı, tanı uçuşta
+    hazirlikSaatiniSifirla(); // bu arada bağlantı kuruldu
+    birak();
+    expect(await ilk).toEqual({ durum: "hazirlaniyor" }); // dönen sonuç aynı (yalnız saat kurulmaz)
+    an += 11 * 60 * 1000; // 11 dk sonra YENİ soğuk açılış, rehber yeniden açılır
+    const d = kur({ saglikSor: jest.fn().mockResolvedValue(null), simdi: () => an });
+    expect(await agTanisiYap(d)).toEqual({ durum: "hazirlaniyor" }); // eskiden "cihaz_kapali" (eski tanı saati 11 dk önce kurmuştu)
+    an += HAZIRLIK_AZAMI_MS + 1; // KARŞIT: sıfırlamasız kesintisiz kanıt yine 5 dk'da "cihaz_kapali" der
+    expect(await agTanisiYap(d)).toEqual({ durum: "cihaz_kapali" });
+  });
+
   it("kayıt bayat / uzak adres yoksa 'cihaz_kapali'", async () => {
     for (const durum of ["bayat", "adres_yok"]) {
       const t = await agTanisiYap(kur({ uzakCoz: jest.fn().mockResolvedValue({ durum, device: {} }) }));
