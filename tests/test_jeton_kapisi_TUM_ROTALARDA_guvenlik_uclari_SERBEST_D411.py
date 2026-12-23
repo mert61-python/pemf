@@ -180,6 +180,9 @@ _JETONLU_ROTA_SINIFI = {
     "/api/ai/vision/histopath": "agir_arastirma",
     "/api/ai/vision/kidney_ct": "agir_arastirma",
     "/api/ai/vision/scratch": "agir_arastirma",
+    # INC-D-20 (B:G5b-4a): ısıtma ANALİZ DEĞİL ama `_SERBEST_AI_UCLARI` (jeton.py, SERIT-ATAMA'da sahipsiz — güvenlik değişmezi taşıyıcısı) B'nin
+    # dosyası değil → bugünkü GERÇEK sınıf yazıldı ([KOORDİNATÖR] K-b40: serbest listeye alınınca None). JETON_SAHIP_ACIK=False → ücret YOK.
+    "/api/ai/vision/scratch/isit": "goruntu",
     "/api/ai/sound/cat": "ses",
     "/api/ai/disease": "goruntu",
     "/api/ai/disease/kidney": "goruntu",

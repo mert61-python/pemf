@@ -76,6 +76,8 @@ GOLDEN_ROUTES = {
     ("/api/ai/vision/em_petri", "POST"),
     ("/api/ai/vision/histopath", "POST"),
     ("/api/ai/vision/scratch", "POST"),
+    # INC-D-20 (SHP-15 bellek kolu, B:G5b-4a): Yara Kapanma modülü açılınca modeli ısıt (idempotent; JSON gövde zorunlu).
+    ("/api/ai/vision/scratch/isit", "POST"),
     # AI hazırlık self-testi (2026-08-27 saha bulgusu): modül kodu ve model dosyası
     # AYRI raporlanır — "model paketi gerekli" yanlış-teşhisini kökünden ayırt eder.
     ("/api/ai/hazirlik", "GET"),
@@ -323,4 +325,5 @@ def test_route_contract_unchanged():
     # → 161 (+5 SHP-24 seans şablonları: seans-sablonlari GET+POST, /{kimlik} PUT+DELETE, /{kimlik}/yukle POST), 2026-12-22 (R243 E:G7a)
     # → 162 (+1 SHP-4 cihaz Wi-Fi karekodu: gateway/hotspot-karekod GET — yalnız cihazın kendi ekranı), 2026-12-22 (R243 E:G4a)
     # → 158 (−4 SEC-1: auth/register · auth/login · auth/reset POST + auth/admin-code GET KALDIRILDI — çağıran yok), 2026-12-23 (R243 E:G4b)
-    assert len(current) == len(beklenen) == 158 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)
+    # → 159 (+1 INC-D-20 yara modeli modül açılınca ısıtma: ai/vision/scratch/isit POST), 2026-12-24 (R243 B:G5b-4a)
+    assert len(current) == len(beklenen) == 159 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)

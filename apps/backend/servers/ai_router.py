@@ -5709,9 +5709,80 @@ async def analyze_scratch(
                 os.unlink(tmp.name)
             except Exception:
                 pass
+            _scratch_kullanildi()
         return {"status": "success", **sonuc}
     except Exception as e:
         raise _ai_fail(lambda d: ceviri.t("ai.hata.yaraKapanma", dil=d), e)
+
+
+#: INC-D-20 (SHP-15 bellek kolu, K-d13 (2)): yara modeli (CPN, ~2,5 GB özel bellek) son kullanımdan bu kadar sonra bellekten
+#: bırakılır (`inference_paper_dilek_hoca.birak`). Kullanım = ısıtma isteği ya da gömülü yolda analiz; her kullanım saati yeniler.
+SCRATCH_BOSTA_BIRAK_SN = 15 * 60
+_scratch_bosta = {"son": 0.0, "zamanlayici": None}
+_scratch_bosta_kilit = _ai_threading.Lock()
+
+
+def _scratch_kullanildi() -> None:
+    """Son kullanım saatini yenile + boşta-bırakma zamanlayıcısını (tek, daemon) kur."""
+    with _scratch_bosta_kilit:
+        _scratch_bosta["son"] = time.monotonic()
+        if _scratch_bosta["zamanlayici"] is None:
+            _scratch_bosta_zamanla(SCRATCH_BOSTA_BIRAK_SN)
+
+
+def _scratch_bosta_zamanla(sn: float) -> None:
+    """(kilit altında çağrılır) `sn` saniye sonra `_scratch_bosta_denetle`."""
+    z = _ai_threading.Timer(sn, _scratch_bosta_denetle)
+    z.daemon = True
+    z.name = "scratch-bosta-birak"
+    _scratch_bosta["zamanlayici"] = z
+    z.start()
+
+
+def _scratch_bosta_denetle() -> None:
+    """Zamanlayıcı: boşta süre dolduysa modeli bırak; dolmadıysa (arada kullanıldı) ya da analiz sürüyorsa yeniden kur."""
+    from ai_hub.inference_paper_dilek_hoca import inference_paper_dilek_hoca as _ipd
+
+    with _scratch_bosta_kilit:
+        _scratch_bosta["zamanlayici"] = None
+        kalan = SCRATCH_BOSTA_BIRAK_SN - (time.monotonic() - _scratch_bosta["son"])
+        if kalan > 0:
+            _scratch_bosta_zamanla(kalan)
+            return
+        if _ipd.durum() == "yok":
+            return
+        if not _ipd.birak():
+            # Analiz / ısıtma sürüyor (tek-iş kilidi) → sonra yeniden dene; kullanım bitince saat zaten yenilenir.
+            _scratch_bosta_zamanla(60.0)
+
+
+class ScratchIsitIstegi(BaseModel):
+    """JSON gövde ZORUNLU (`{}` yeter; D5: ön-uçuşsuz "basit POST" ısıtmayı tetikleyemez)."""
+
+
+@ai_router.post("/api/ai/vision/scratch/isit")
+async def scratch_isit(_istek: ScratchIsitIstegi, _res=Depends(require_research)):
+    """INC-D-20 (SHP-15 bellek kolu, K-d13 (2)): Yara Kapanma modülü AÇILINCA modeli arka planda ısıt (idempotent).
+
+    Model açılışta değil modül açılınca belleğe girer; son kullanımdan `SCRATCH_BOSTA_BIRAK_SN` sonra bırakılır.
+    Yanıt `durum`: "hazir" (yüklü) · "hazirlaniyor" (yükleniyor — arayüz ilk analizde "Model hazırlanıyor…" der) ·
+    "kurulu_degil" (cell paketi yok) · "mikroservis" (GPU servisi kendi ısıtır). Isıtma ayrı daemon iş parçacığında
+    (`isit` → A9 içe aktarma kilidi + tek-iş kilidi); varsayılan yürütücü (E-stop'un to_thread'i) İŞGAL EDİLMEZ.
+    """
+    if ai_service_enabled():
+        return {"status": "success", "durum": "mikroservis"}
+    import importlib.util
+
+    if importlib.util.find_spec("ai_hub.inference_paper_dilek_hoca.cell.cpn") is None:
+        return {"status": "success", "durum": "kurulu_degil"}
+    from ai_hub.inference_paper_dilek_hoca import inference_paper_dilek_hoca as _ipd
+
+    _scratch_kullanildi()
+    durum = _ipd.durum()
+    if durum == "yok":
+        _ai_threading.Thread(target=_ipd.isit, daemon=True, name="scratch-isit").start()
+        durum = "hazirlaniyor"
+    return {"status": "success", "durum": durum}
 
 
 #: SG.G5: GPU servisinin `/infer/cat_organ`ına AI Hub'ın gönderdiği İSTEK form alanı (yanıt alanı değil) — "bulunamadı"yı bilgi

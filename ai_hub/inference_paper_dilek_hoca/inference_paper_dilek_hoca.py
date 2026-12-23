@@ -894,3 +894,42 @@ def isit() -> "str | None":
     except Exception as e:
         _LOG.info("scratch warmup atlandı (model/cell hazır değil): %s", e)
         return None
+
+
+def durum() -> str:
+    """INC-D-20 (SHP-15 bellek kolu): model belleğe yüklü mü — ``"hazir"`` · ``"hazirlaniyor"`` · ``"yok"``.
+
+    "hazirlaniyor" = model henüz önbellekte DEĞİL ama tek-iş kilidi tutuluyor (ısıtma ya da ilk analiz modeli yüklüyor).
+    Kilit BEKLENMEZ (yalnız okunur) — istek yolunu bloklamaz."""
+    if "cpn" in _PREDICTOR_CACHE:
+        return "hazir"
+    return "hazirlaniyor" if _KILIT.locked() else "yok"
+
+
+def birak() -> bool:
+    """INC-D-20 (SHP-15 bellek kolu, K-d13 (1)): yara modelini (CPN, ~2,5 GB özel bellek) bellekten BIRAK.
+
+    Analiz ya da ısıtma sürüyorsa (tek-iş kilidi tutuluyor) HİÇBİR ŞEY yapmaz ve False döner — kilit BEKLENMEZ (çağıran
+    boşta-bırakma zamanlayıcısı sonra yeniden dener). Model yüklü değilse False. Bırakınca önbellek boşalır, ``gc`` koşar
+    ve torch zaten yüklüyse CUDA önbelleği boşaltılır (torch burada İÇE AKTARILMAZ — A9: yeni ağır içe aktarma yok).
+    Sonraki analiz / ısıtma modeli yeniden yükler (davranış bugünkü soğuk ilk analizle aynı)."""
+    if not _KILIT.acquire(blocking=False):
+        return False
+    try:
+        if _PREDICTOR_CACHE.pop("cpn", None) is None:
+            return False
+        import gc
+        import sys
+
+        gc.collect()
+        torch = sys.modules.get("torch")
+        if torch is not None:
+            try:
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+            except Exception as e:  # bırakma bir KOLAYLIK — CUDA hatası analiz yolunu etkilemez
+                _LOG.warning("Yara modeli bırakıldı ama CUDA önbelleği boşaltılamadı: %s", e)
+        _LOG.info("Yara-kapanma modeli boşta kaldığı için bellekten bırakıldı.")
+        return True
+    finally:
+        _KILIT.release()
