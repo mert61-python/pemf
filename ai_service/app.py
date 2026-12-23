@@ -1067,16 +1067,29 @@ def infer_rna(file: UploadFile = File(...), explain: str = Form(None)):
 
         import pandas as pd
 
+        # K-b12 (UX-067 GPU kolu): girdi sorunu 400 + `kod` — yönlendirici kodu KENDİ nedenli iletisine (istek dilinde) çevirir;
+        # eskiden ayrıştırma hatası `_err500` ile 500'e, yönlendiricide genel "RNA analizi başarısız"a dönüyordu (neden kayboluyordu).
         data = file.file.read()
         if len(data) < 50:
-            return JSONResponse({"error": "CSV boş/çok küçük"}, status_code=400)
-        df = pd.read_csv(_io.BytesIO(data), index_col=0)
+            return JSONResponse({"error": "CSV boş/çok küçük", "kod": "rnaCsvBos"}, status_code=400)
+        try:
+            df = pd.read_csv(_io.BytesIO(data), index_col=0)
+        except Exception as pe:
+            import logging as _lg
+
+            _lg.getLogger("ai_service").warning("RNA CSV okunamadı: %s", pe)
+            return JSONResponse({"error": "CSV okunamadı", "kod": "rnaCsvOkunamadi"}, status_code=400)
         if df.shape[0] == 0:
-            return JSONResponse({"error": "CSV boş — hasta satırı yok"}, status_code=400)
+            return JSONResponse({"error": "CSV boş — hasta satırı yok", "kod": "rnaCsvBos"}, status_code=400)
         pred = predictors.get("kidney_rna")
         if getattr(pred, "expected_cols", None) and df.shape[1] != pred.expected_cols:
             return JSONResponse(
-                {"error": f"gen sütun sayısı uyuşmuyor: beklenen {pred.expected_cols}, gelen {df.shape[1]}"},
+                {
+                    "error": f"gen sütun sayısı uyuşmuyor: beklenen {pred.expected_cols}, gelen {df.shape[1]}",
+                    "kod": "genSutunSayisi",
+                    "beklenen": pred.expected_cols,
+                    "gelen": int(df.shape[1]),
+                },
                 status_code=400,
             )
         t0 = time.time()

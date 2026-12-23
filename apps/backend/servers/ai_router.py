@@ -5079,6 +5079,35 @@ async def analyze_em_petri(
         raise _ai_fail(lambda d: ceviri.t("ai.hata.petriAnaliz", dil=d), e)
 
 
+#: K-b12 (UX-067 GPU kolu): GPU servisinin `/infer/rna` 400 `kod`u → yönlendiricinin gömülü yoldaki AYNI nedenli iletisi.
+_RNA_GIRDI_KODLARI = frozenset({"rnaCsvBos", "rnaCsvOkunamadi", "genSutunSayisi"})
+
+
+def _rna_devir_hatasi(hata: Exception) -> Exception:
+    """GPU servisinin girdi reddini (400 + `kod`) istemciye 400 + gömülü yolla AYNI nedenli EYLEM iletisi olarak geçir.
+
+    Bilinmeyen kod / 400 dışı durum / gövdesiz yanıt → hata AYNEN döner (dış `_ai_fail` genel iletiyi verir — bugünkü davranış)."""
+    import httpx
+
+    if not isinstance(hata, httpx.HTTPStatusError) or hata.response.status_code != 400:
+        return hata
+    try:
+        govde = hata.response.json()
+    except Exception:
+        return hata
+    kod = govde.get("kod") if isinstance(govde, dict) else None
+    if kod not in _RNA_GIRDI_KODLARI:
+        return hata
+    if kod == "genSutunSayisi":
+        return HTTPException(
+            status_code=400,
+            detail=ceviri.t("ai.hata.genSutunSayisi", beklenen=govde.get("beklenen"), gelen=govde.get("gelen")),
+        )
+    if kod == "rnaCsvBos":
+        return HTTPException(status_code=400, detail=ceviri.t("ai.hata.rnaCsvBos"))
+    return HTTPException(status_code=400, detail=ceviri.t("ai.hata.rnaCsvOkunamadi"))
+
+
 @ai_router.post("/api/ai/rna/kidney")
 async def analyze_kidney_rna(
     file: UploadFile = File(None),
@@ -5094,12 +5123,15 @@ async def analyze_kidney_rna(
     """
     try:
         if ai_service_enabled():
-            return await delegate_infer(
-                "rna",
-                file=file,
-                csv_base64=csv_base64,
-                data=({"explain": "true"} if explain else None),
-            )
+            try:
+                return await delegate_infer(
+                    "rna",
+                    file=file,
+                    csv_base64=csv_base64,
+                    data=({"explain": "true"} if explain else None),
+                )
+            except Exception as devir_hatasi:
+                raise _rna_devir_hatasi(devir_hatasi) from devir_hatasi
         if csv_base64:
             content = base64.b64decode(csv_base64)
         elif file:
