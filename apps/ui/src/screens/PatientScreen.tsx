@@ -120,7 +120,16 @@ export function PatientScreen() {
   const [editBaseline, setEditBaseline] = useState<Record<string, string>>({});
   // UX-115: formun metin kutuları sırayla ("İleri" zinciri) — `formAlanlari` sırasıyla aynı dizin.
   const girdiler = useRef<(TextInput | null)[]>([]);
-  const tumAlanlar: FormAlani[] = [
+  // UX-040 (önerilen (b) — YENİ SÜTUN / GÖÇ YOK): araştırma ÖRNEK formu mevcut sütunlara eşlenir — Örnek adı → name · Örnek türü →
+  // species · Hücre hattı / fantom kodu → breed · Grup [Deney / Kontrol] → owner · Not → vet_contact. Yaş / kilo / e-posta YOK (petri
+  // kartındaki "Kilo: - kg"); kayıt tarihi sunucunun (created_at), formda girilmez.
+  const tumAlanlar: FormAlani[] = arastirmaProfili ? [
+    { ad: "name", etiket: t("hasta.form.ornekAdEtiketi"), yer: t("hasta.form.ornekAdYer") },
+    { ad: "species", etiket: t("hasta.form.ornekTurEtiketi"), yer: t("hasta.form.ornekTurYer") },
+    { ad: "breed", etiket: t("hasta.form.hucreHattiEtiketi"), yer: t("hasta.form.hucreHattiYer") },
+    { ad: "owner", etiket: t("hasta.form.grupEtiketi"), yer: t("hasta.form.grupYer") },
+    { ad: "vet_contact", etiket: t("hasta.form.notEtiketi"), yer: t("hasta.form.notYer") },
+  ] : [
     { ad: "name", etiket: t("hasta.form.adEtiketi"), yer: t("hasta.form.adYer") },
     { ad: "species", etiket: t("hasta.form.turEtiketi"), yer: t("hasta.form.turYer") },
     { ad: "breed", etiket: t("hasta.form.irkEtiketi"), yer: t("hasta.form.irkYer") },
@@ -138,11 +147,23 @@ export function PatientScreen() {
       if (k) { k.focus(); return; }
     }
   };
-  const turCipli = !arastirmaProfili;
-  const turSecenekleri = [
-    { anahtar: "kedi", etiket: t("hasta.form.turKedi") },
-    { anahtar: "kopek", etiket: t("hasta.form.turKopek") },
-  ];
+  const turSecenekleri = arastirmaProfili
+    ? [
+        { anahtar: "fantom", etiket: t("hasta.form.turFantom") },
+        { anahtar: "petri", etiket: t("hasta.form.turPetri") },
+        { anahtar: "doku", etiket: t("hasta.form.turDoku") },
+      ]
+    : [
+        { anahtar: "kedi", etiket: t("hasta.form.turKedi") },
+        { anahtar: "kopek", etiket: t("hasta.form.turKopek") },
+      ];
+  // UX-040: araştırmada Grup için hızlı seçim (kutu yine yazılabilir — başka grup adı).
+  const grupSecenekleri = arastirmaProfili
+    ? [
+        { anahtar: "deney", etiket: t("hasta.form.grupDeney") },
+        { anahtar: "kontrol", etiket: t("hasta.form.grupKontrol") },
+      ]
+    : [];
   const turKipi = turKipiBul(form.species, turSecenekleri);
 
   const loadPatients = async () => {
@@ -505,7 +526,7 @@ export function PatientScreen() {
                   <Text style={styles.alanEtiketi}>{a.etiket}</Text>
                   {/* UX-012: tür için hızlı seçim çipi (Kedi · Köpek · Diğer); kutu HEP yerinde (erişilebilirlik adı + eski serbest metin kayıtları),
                       "Diğer" kutuyu boşaltıp odaklar. Etkin çip yazılı türden türetilir. */}
-                  {a.ad === "species" && turCipli ? (
+                  {a.ad === "species" ? (
                     <View style={styles.cipSatiri}>
                       {turSecenekleri.map((c) => (
                         <Chip
@@ -525,6 +546,19 @@ export function PatientScreen() {
                         }}
                         testID="hasta-tur-diger"
                       />
+                    </View>
+                  ) : null}
+                  {a.ad === "owner" && grupSecenekleri.length ? (
+                    <View style={styles.cipSatiri}>
+                      {grupSecenekleri.map((c) => (
+                        <Chip
+                          key={c.anahtar}
+                          label={c.etiket}
+                          active={form.owner === c.etiket}
+                          onPress={() => setForm((f) => ({ ...f, owner: c.etiket }))}
+                          testID={`hasta-grup-${c.anahtar}`}
+                        />
+                      ))}
                     </View>
                   ) : null}
                   {/* UX-012: yaş sayı + [yıl | ay] — 4 aylık yavru girilebilir; kayıt HER ZAMAN yıl (ondalık). */}
@@ -681,12 +715,22 @@ export function PatientScreen() {
                   </View>
                 </View>
                 <View style={styles.detailsRow}>
-                  {/* UX-058: ev sahibinin KENDİ hayvanında "Sahip: Belirtilmemiş / Demo" anlamsız — satır yalnız klinik / araştırmada. */}
-                  {!evSahibi ? (
-                    <Text style={styles.detailText} numberOfLines={1}>{t("hasta.kart.sahip")}<Text style={{fontWeight: "bold"}}>{p.owner || t("hasta.kart.belirtilmemis")}</Text></Text>
-                  ) : null}
-                  <Text style={styles.detailText}>{t("hasta.kart.kilo", { kilo: p.weight || "-" })}</Text>
-                  <Text style={styles.detailText}>{t("hasta.kart.yas", { yas: yasMetni(p.age) })}</Text>
+                  {arastirmaProfili ? (
+                    <>
+                      {/* UX-040: örnek kartı "Sahip / Kilo: - kg / Yaş" yazmaz — Grup ve Not (doluysa). */}
+                      {p.owner ? <Text style={styles.detailText} numberOfLines={1}>{t("hasta.kart.grup", { grup: p.owner })}</Text> : null}
+                      {p.vet_contact ? <Text style={styles.detailText} numberOfLines={2}>{t("hasta.kart.not", { not: p.vet_contact })}</Text> : null}
+                    </>
+                  ) : (
+                    <>
+                      {/* UX-058: ev sahibinin KENDİ hayvanında "Sahip: Belirtilmemiş / Demo" anlamsız — satır yalnız klinikte. */}
+                      {!evSahibi ? (
+                        <Text style={styles.detailText} numberOfLines={1}>{t("hasta.kart.sahip")}<Text style={{fontWeight: "bold"}}>{p.owner || t("hasta.kart.belirtilmemis")}</Text></Text>
+                      ) : null}
+                      <Text style={styles.detailText}>{t("hasta.kart.kilo", { kilo: p.weight || "-" })}</Text>
+                      <Text style={styles.detailText}>{t("hasta.kart.yas", { yas: yasMetni(p.age) })}</Text>
+                    </>
+                  )}
                   {/* Tüm Klinik görünümünde kaydı hangi hekimin oluşturduğunu göster. */}
                   {etkinScope === "all" && p.operator_email ? (
                     <Text style={styles.detailText} numberOfLines={1}>{t("hasta.kart.kaydeden", { eposta: p.operator_email })}</Text>

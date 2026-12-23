@@ -80,12 +80,12 @@ describe("SHP-12 d · SHP-13 f · UX-058 — hasta kartı", () => {
     expect(u.queryByText(i18n.t("hasta.kart.belirtilmemis"))).toBeNull();
   });
 
-  it("KARŞIT UX-058: veteriner / araştırma kartında 'Sahip:' satırı KALIR", async () => {
-    for (const kip of [VET, ARASTIRMA]) {
-      const u = await ekran([HASTA("h1", "Mia")], kip);
-      expect(u.queryByText(i18n.t("hasta.kart.sahip"), { exact: false })).not.toBeNull();
-      u.unmount();
-    }
+  it("KARŞIT UX-058: veteriner kartında 'Sahip:' satırı KALIR (araştırma kartı UX-040'ta 'Grup:' yazar)", async () => {
+    const u = await ekran([HASTA("h1", "Mia")], VET);
+    expect(u.queryByText(i18n.t("hasta.kart.sahip"), { exact: false })).not.toBeNull();
+    u.unmount();
+    const a = await ekran([HASTA("h1", "Mia", { owner: "Deney" })], ARASTIRMA);
+    expect(a.queryByText(i18n.t("hasta.kart.grup", { grup: "Deney" }))).not.toBeNull();
   });
 
   it("KRİTİK SHP-13 f: kart başlığı SARAR — ad bloğu tabanlı (flex: 1 değil), eylemler sığmazsa alt satıra iner", async () => {
