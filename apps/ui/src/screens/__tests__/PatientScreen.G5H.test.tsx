@@ -37,7 +37,7 @@ import i18n from "i18next";
 
 import { PatientScreen } from "@/screens/PatientScreen";
 import { colors, touch } from "@/theme/tokens";
-import { HASTA, VET, kontrast, stil, yukseklikTabani, type Hasta, type Kip } from "./hastaEkraniAparati";
+import { HASTA, VET, kontrast, stil, yukseklikTabani, type AgacDugumu, type Hasta, type Kip } from "./hastaEkraniAparati";
 
 function liste(hastalar: Hasta[]) {
   mockApiGet.mockReset();
@@ -67,27 +67,31 @@ describe("UX-076 · INC-D-5 — dokunma hedefi ≥ 44 px ve etkin kapsam sekmesi
     const u = await ekran(cok);
     expect(touch.min).toBeGreaterThanOrEqual(44);
     fireEvent.press(u.getByText(i18n.t("hasta.sozluk.klinikEkran.yeniKayit")));
-    for (const etiket of ["adEtiketi", "turEtiketi", "irkEtiketi", "yasEtiketi", "kiloEtiketi", "sahipEtiketi", "sahipEpostaEtiketi"]) {
-      expect([etiket, yukseklikTabani(u.getByLabelText(i18n.t(`hasta.form.${etiket}`)))]).toEqual([etiket, touch.min]);
+    const etiketler = [
+      "hasta.form.adEtiketi", "hasta.form.turEtiketi", "hasta.form.irkEtiketi", "hasta.form.yasEtiketi", "hasta.form.kiloEtiketi",
+      "hasta.form.sahipEtiketi", "hasta.form.sahipEpostaEtiketi",
+    ] as const;
+    for (const anahtar of etiketler) {
+      expect([anahtar, yukseklikTabani(u.getByLabelText(i18n.t(anahtar)))]).toEqual([anahtar, touch.min]);
     }
-    const aramaKutusu = u.root.findAll((n) => n.type === "View" && stil(n).height !== undefined && stil(n).flexDirection === "row");
+    const aramaKutusu = u.root.findAll((n: AgacDugumu) => n.type === "View" && stil(n).height !== undefined && stil(n).flexDirection === "row");
     expect(aramaKutusu.length).toBeGreaterThan(0);
     // `height: rs(48)` dar ekranda (320 px) ~41 px'e küçülür → TABAN ayrıca `minHeight` olmalı.
-    expect(aramaKutusu.map((n) => stil(n).minHeight)).toEqual(aramaKutusu.map(() => touch.min));
+    expect(aramaKutusu.map((n: AgacDugumu) => stil(n).minHeight)).toEqual(aramaKutusu.map(() => touch.min));
     const daha = u.getByLabelText(i18n.t("hasta.liste.dahaFazlaEtiketi", { count: 1 }));
     expect(yukseklikTabani(daha)).toBe(touch.min);
   });
 
   it("KRİTİK INC-D-5: etkin kapsam sekmesi primaryStrong zeminli — beyaz yazıyla ≥ 4,5:1 (eskiden primary 3,2:1)", async () => {
     const u = await ekran([HASTA("h1", "Mia")]);
-    const etkin = u.root.findAll((n) => {
+    const etkin = u.root.findAll((n: AgacDugumu) => {
       const s = n.props.style ? stil(n) : null;
       return !!s && s.backgroundColor === colors.primaryStrong && typeof n.props.onPress === "function";
     });
     expect(etkin.length).toBeGreaterThan(0);
     expect(kontrast(colors.primaryStrong, colors.white)).toBeGreaterThanOrEqual(4.5);
     expect(kontrast(colors.primary, colors.white)).toBeLessThan(4.5); // düzeltmenin gerekçesi: eski zemin AA'yı geçmiyordu
-    const sekmeYuks = etkin.map((n) => yukseklikTabani(n));
+    const sekmeYuks: number[] = etkin.map((n: AgacDugumu) => yukseklikTabani(n));
     expect(sekmeYuks.every((h) => h >= touch.min)).toBe(true);
   });
 });

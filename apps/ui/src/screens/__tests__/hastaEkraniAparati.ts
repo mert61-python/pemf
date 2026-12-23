@@ -16,6 +16,8 @@ export const HASTA = (id: string, ad: string, ek: Hasta = {}): Hasta => ({
 
 export const stil = (el: { props: { style?: unknown } }) => (StyleSheet.flatten(el.props.style as never) ?? {}) as Record<string, unknown>;
 export type Dugum = { props: { style?: unknown }; parent: Dugum | null };
+/** Test ağacı düğümü (`root.findAll` süzgeci için en küçük tip — react-test-renderer tipleri kurulu değil). */
+export type AgacDugumu = { type: unknown; props: { style?: unknown; onPress?: unknown; [k: string]: unknown } };
 /** Düğümden yukarı, koşulu sağlayan İLK ata (yoksa null). */
 export function ata(d: Dugum, kosul: (s: Record<string, unknown>) => boolean): Dugum | null {
   for (let n: Dugum | null = d; n; n = n.parent) if (n.props?.style && kosul(stil(n))) return n;
