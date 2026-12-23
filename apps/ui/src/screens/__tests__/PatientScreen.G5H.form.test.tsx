@@ -39,7 +39,7 @@ import React from "react";
 import { TextInput } from "react-native";
 import i18n from "i18next";
 
-import { PatientScreen, gorunurAlan, turKipiBul, yasMetni } from "@/screens/PatientScreen";
+import { PatientScreen, gorunurAlan, sonrakiKutu, turKipiBul, yasMetni } from "@/screens/PatientScreen";
 import { dilSec } from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { ARASTIRMA, HASTA, SAHIP, VET, ciftTikPayi, type Hasta, type Kip } from "./hastaEkraniAparati";
@@ -90,6 +90,11 @@ describe("UX-115 — kalıcı etiket ve klavye 'İleri' zinciri", () => {
     const son = kutular[kutular.length - 1];
     expect(kutular.slice(0, -1).map((k) => k.props.returnKeyType)).toEqual(kutular.slice(0, -1).map(() => "next"));
     expect(son.props.returnKeyType).toBe("done");
+    // Sıra kuralı saf işlevde (sahte TextInput'ların `focus`'u ortak — hangi kutu olduğu buradan ayırt edilmez):
+    expect(sonrakiKutu(["ad", null, "irk", undefined, "kilo"], 0)).toBe("irk"); // çizilmemiş kutu atlanır
+    expect(sonrakiKutu(["ad", null, "irk", undefined, "kilo"], 2)).toBe("kilo");
+    expect(sonrakiKutu(["ad", "irk"], 1)).toBeNull(); // sonuncudan sonra yok (son kutu kaydeder)
+    expect(sonrakiKutu(["ad", "irk"], 0)).toBe("irk"); // KENDİSİ / öncesi DEĞİL
     const odak = jest.spyOn((kutular[1].instance as { focus: () => void }), "focus");
     fireEvent(kutular[0], "submitEditing");
     expect(odak).toHaveBeenCalledTimes(1);

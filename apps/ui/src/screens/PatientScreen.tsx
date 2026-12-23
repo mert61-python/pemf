@@ -50,6 +50,15 @@ export function gorunurAlan(ad: FormAlanAdi, p: { veteriner: boolean }): boolean
   return !(p.veteriner && ad === "vet_contact");
 }
 
+/** UX-115: "İleri" — `i`'den SONRAKİ ilk çizili kutu (çizilmemiş / gizli alan atlanır); yoksa null (son kutu kaydeder). */
+export function sonrakiKutu<T>(kutular: (T | null | undefined)[], i: number): T | null {
+  for (let j = i + 1; j < kutular.length; j++) {
+    const k = kutular[j];
+    if (k) return k;
+  }
+  return null;
+}
+
 /** UX-012: kayıtlı tür çip etiketlerinden birine eşitse o çip; değilse (eski serbest metin / "Diğer") "diger"; boşsa seçim yok. */
 export function turKipiBul(tur: string, secenekler: { anahtar: string; etiket: string }[]): string | null {
   if (!tur.trim()) return null;
@@ -145,13 +154,8 @@ export function PatientScreen() {
     { ad: "owner_email", etiket: t("hasta.form.sahipEpostaEtiketi"), yer: t("hasta.form.sahipEpostaYer"), klavye: "email-address", eposta: true },
   ];
   const formAlanlari = tumAlanlar.filter((a) => gorunurAlan(a.ad, { veteriner: isExpert && !arastirmaProfili }));
-  // "İleri": sonraki ÇİZİLİ kutu (tür çipliyken tür kutusu yok — atlanır).
-  const sonrakiKutuyaGec = (i: number) => {
-    for (let j = i + 1; j < formAlanlari.length; j++) {
-      const k = girdiler.current[j];
-      if (k) { k.focus(); return; }
-    }
-  };
+  // "İleri": sonraki ÇİZİLİ kutu (`sonrakiKutu`).
+  const sonrakiKutuyaGec = (i: number) => sonrakiKutu(girdiler.current.slice(0, formAlanlari.length), i)?.focus();
   const turSecenekleri = arastirmaProfili
     ? [
         { anahtar: "fantom", etiket: t("hasta.form.turFantom") },
