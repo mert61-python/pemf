@@ -82,7 +82,9 @@ it("KRİTİK INC-B-24 (d): Servis'teki Doğrula KARESİ pencere genişliğinde",
   await act(async () => {
     fireEvent.press(pencere.getByTestId("kabin-kalibrasyonu-dogrula-baslat"));
   });
-  expect(genislikOf(pencere.getByTestId("kabin-kalibrasyonu-kare"))).toBeLessThanOrEqual(PENCERE_GENISLIK);
+  const w = genislikOf(pencere.getByTestId("kabin-kalibrasyonu-kare"));
+  expect(w).toBeLessThanOrEqual(PENCERE_GENISLIK);
+  expect(w).toBeGreaterThan(PENCERE_GENISLIK - 40); // ölçü gerçekten okundu (320 px yedeği değil)
 });
 
 it("KRİTİK INC-B-24 (d): kurulum sihirbazının işaret adımındaki kare sihirbaz genişliğinde", async () => {
@@ -95,7 +97,9 @@ it("KRİTİK INC-B-24 (d): kurulum sihirbazının işaret adımındaki kare sihi
   await act(async () => {
     fireEvent.press(e.getByTestId("kabin-kalibrasyonu-isaret-denetle"));
   });
-  expect(genislikOf(e.getByTestId("kabin-kalibrasyonu-isaret-kare"))).toBeLessThanOrEqual(PENCERE_GENISLIK);
+  const w = genislikOf(e.getByTestId("kabin-kalibrasyonu-isaret-kare"));
+  expect(w).toBeLessThanOrEqual(PENCERE_GENISLIK);
+  expect(w).toBeGreaterThan(PENCERE_GENISLIK - 40); // ölçü gerçekten okundu (320 px yedeği değil)
 });
 
 it("KARŞIT INC-B-24 (d): günlük karttaki işaretli kare KART genişliğiyle AYNEN (en çok 960)", async () => {

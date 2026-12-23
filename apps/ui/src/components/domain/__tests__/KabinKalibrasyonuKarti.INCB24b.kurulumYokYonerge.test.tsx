@@ -88,7 +88,7 @@ it("INC-B-24 (b): sihirbazın 'Kabin işaretleri' adımında (düğmenin olduğu
 
 it("KARŞIT INC-B-24 (b): kabin hazır, işaretler henüz denetlenmemiş → durum satırı + günlük 'İşaretleri denetle' AYNEN", async () => {
   const e = await kart(DENETLENMEDI);
-  expect(e.getByTestId("kabin-kalibrasyonu-isaret-durum").props.children).toBe(i18n.t("ai.kalibrasyon.isaret.durumBilinmiyor"));
-  expect(e.getByTestId("kabin-kalibrasyonu-isaret-denetle")).toBeTruthy();
+  expect(e.queryByTestId("kabin-kalibrasyonu-isaret-durum")?.props.children).toBe(i18n.t("ai.kalibrasyon.isaret.durumBilinmiyor"));
+  expect(e.queryByTestId("kabin-kalibrasyonu-isaret-denetle")).not.toBeNull();
   expect(e.queryByTestId("kabin-kurulum-gerekli")).toBeNull();
 });
