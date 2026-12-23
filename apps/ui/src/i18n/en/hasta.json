@@ -95,7 +95,7 @@
     "degistirEtiketi": "{{tekil}}: {{name}}. Change.",
     "eslesmeYok": "No matches.",
     "secEtiketi": "Select: {{name}}",
-    "sekmeyeGit": "{{ekle}} — go to the Patients tab"
+    "sekmeyeGit": "{{ekle}} — go to the {{menu}} screen"
   },
   "kart": {
     "belirtilmemis": "Not specified",

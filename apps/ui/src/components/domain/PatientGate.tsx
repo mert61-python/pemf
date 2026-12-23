@@ -30,6 +30,7 @@ import { aramaEslesir } from "@/utils/aramaNormalize";
 import { effectiveScope, inScope, kimlikIstemiMetni, kimlikIstemi } from "@/utils/patientScope";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 
 interface Hasta { id: string; name: string; species?: string; operator_email?: string | null }
 
@@ -49,6 +50,14 @@ interface Hasta { id: string; name: string; species?: string; operator_email?: s
  * panelinde akışın 1. adımı olarak da kullanılır (eskiden "seçilmedi" sorusu Başlat'a basınca çıkıyor, seçici sayfanın en üstündeydi).
  * Davranış PatientGate'tekiyle AYNI (kapsam süzgeci, kimlik istemi, profil sözlüğü); seçim AppNavContext'e yazılır.
  */
+/**
+ * INC-A-34 (Y644 · R4a5): "Hasta Ekle" yönlendirmesinin erişilebilirlik etiketi menüdeki GERÇEK adı söyler — AppShell NAV `patients` öğesinin
+ * etiketiyle AYNI kural (ev sahibi "Hayvanlarım", araştırma "Örnekler", veteriner "Hastalar"). Eskiden her profilde "Hastalar sekmesine git".
+ */
+function hastalarMenuAdi(t: TFunction, petOwner: boolean, researcher: boolean): string {
+  return petOwner ? t("kabuk.menu.hayvanlarim") : researcher ? t("kabuk.menu.ornekler") : t("kabuk.menu.hastalar");
+}
+
 export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   const { t } = useTranslation();
   const { setSelectedPatient, navigateTo } = useAppNav();
@@ -120,7 +129,7 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
             </ScrollView>
           )}
           <TouchableOpacity style={styles.ghostBtn} onPress={hastalaraGit}
-            accessibilityRole="button" accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle })}>
+            accessibilityRole="button" accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })}>
             <Plus color={colors.primary} size={rs(14)} />
             <Text style={[styles.ghostText, { color: colors.primary }]}>{S.ekle}</Text>
           </TouchableOpacity>
@@ -163,7 +172,7 @@ export function PatientGate({ children, soft = false }: { children: React.ReactN
                 <Text style={styles.primaryText}>{S.secKisa}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.ghostBtn} onPress={hastalaraGit}
-                accessibilityRole="button" accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle })}>
+                accessibilityRole="button" accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })}>
                 <Plus color={colors.primary} size={rs(14)} />
                 <Text style={[styles.ghostText, { color: colors.primary }]}>{S.ekle}</Text>
               </TouchableOpacity>

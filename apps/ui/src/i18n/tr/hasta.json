@@ -95,7 +95,7 @@
     "degistirEtiketi": "{{tekil}}: {{name}}. Değiştir.",
     "eslesmeYok": "Eşleşme yok.",
     "secEtiketi": "Seç: {{name}}",
-    "sekmeyeGit": "{{ekle}} — Hastalar sekmesine git"
+    "sekmeyeGit": "{{ekle}} — {{menu}} ekranına git"
   },
   "kart": {
     "belirtilmemis": "Belirtilmemiş",

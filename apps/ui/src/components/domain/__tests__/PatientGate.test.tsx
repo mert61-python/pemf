@@ -43,7 +43,7 @@ beforeEach(() => {
 describe("PatientGate — yönlendirme", () => {
   it("KRİTİK: 'Hasta Ekle' HASTALAR sekmesine götürür (satır-içi form yok)", () => {
     const { getByLabelText, queryByLabelText } = render(<PatientGate><Icerik /></PatientGate>);
-    fireEvent.press(getByLabelText("Hasta Ekle — Hastalar sekmesine git"));
+    fireEvent.press(getByLabelText("Hasta Ekle — Hastalar ekranına git"));
     expect(mockNav.navigateTo).toHaveBeenCalledWith("patients");
     // Satır-içi ad alanı ARTIK YOK — iki ayrı ekleme yüzeyi tutarsızlık üretiyordu.
     expect(queryByLabelText(/Hasta adı/i)).toBeNull();
@@ -51,10 +51,11 @@ describe("PatientGate — yönlendirme", () => {
 
   it("listedeki 'Hasta Ekle' de aynı yere götürür", async () => {
     mockApiGet.mockResolvedValue({ data: [{ id: "1", name: "Pamuk", species: "Kedi" }] });
-    const { getByLabelText, getAllByLabelText } = render(<PatientGate><Icerik /></PatientGate>);
+    const { getByLabelText, getAllByLabelText, queryAllByLabelText } = render(<PatientGate><Icerik /></PatientGate>);
     fireEvent.press(getByLabelText("Hasta seçin"));
-    await waitFor(() => getAllByLabelText("Hasta Ekle — Hastalar sekmesine git"));
-    fireEvent.press(getAllByLabelText("Hasta Ekle — Hastalar sekmesine git")[0]);
+    // INC-A-34 (b): açık listedeki (OrnekSecici) yönlendirme de menü adını taşır (liste açıkken başlık düğmesi yerine o çizilir)
+    await waitFor(() => expect(queryAllByLabelText("Hasta Ekle — Hastalar ekranına git")).toHaveLength(1));
+    fireEvent.press(getAllByLabelText("Hasta Ekle — Hastalar ekranına git")[0]);
     expect(mockNav.navigateTo).toHaveBeenCalledWith("patients");
   });
 });
@@ -88,16 +89,18 @@ describe("PatientGate — kapı sertliği", () => {
 });
 
 describe("PatientGate — profil sözlüğü", () => {
-  it("ev sahibi 'hasta' demez, 'Hayvan Ekle' der", () => {
+  // INC-A-34 (Y644 · R4a5): yönlendirme menüdeki GERÇEK adı söyler — ev sahibinde "Hayvanlarım", araştırmada "Örnekler" (eskiden her profilde
+  // "Hastalar sekmesine git": ev sahibinin menüsünde öyle bir öğe YOK).
+  it("ev sahibi 'hasta' demez, 'Hayvan Ekle' der; yönlendirme menü adıyla (Hayvanlarım)", () => {
     mockMode.isExpert = false;
-    const { getByLabelText } = render(<PatientGate><Icerik /></PatientGate>);
-    expect(getByLabelText("Hayvan Ekle — Hastalar sekmesine git")).toBeTruthy();
+    const { queryByLabelText } = render(<PatientGate><Icerik /></PatientGate>);
+    expect(queryByLabelText("Hayvan Ekle — Hayvanlarım ekranına git")).not.toBeNull();
   });
 
-  it("araştırma profili 'Örnek / Denek' terimini kullanır", () => {
+  it("araştırma profili 'Örnek / Denek' terimini kullanır; yönlendirme menü adıyla (Örnekler)", () => {
     mockMode.isExpert = false;
     mockMode.isResearcher = true;
-    const { getByLabelText } = render(<PatientGate><Icerik /></PatientGate>);
-    expect(getByLabelText("Örnek Ekle — Hastalar sekmesine git")).toBeTruthy();
+    const { queryByLabelText } = render(<PatientGate><Icerik /></PatientGate>);
+    expect(queryByLabelText("Örnek Ekle — Örnekler ekranına git")).not.toBeNull();
   });
 });
