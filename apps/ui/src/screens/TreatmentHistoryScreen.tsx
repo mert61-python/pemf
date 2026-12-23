@@ -45,6 +45,7 @@ import { TOPLU_SILME_ONAYI } from "@/services/topluSilme";
 import { kayitYogunlugu } from "@/utils/yogunlukGosterimi";
 import { CSV_MAX, PDF_MAX } from "@/screens/treatmentHistorySinirlari";
 import { useTranslation } from "react-i18next";
+import { canAccess } from "@/config/access";
 
 // Backend ham seans durumlarını (İngilizce) görüntüleme için Türkçeye çevirir.
 // NOT: Yalnızca gösterim amaçlıdır; backend ham değerleri (renk/durum mantığı) değiştirilmez.
@@ -99,7 +100,7 @@ const AKTIF_SEANS_DURUMLARI = new Set(["active", "running", "in_progress"]);
 
 export function TreatmentHistoryScreen() {
   const { t } = useTranslation();
-  const { selectedPatient } = useAppNav();
+  const { selectedPatient, navigateTo } = useAppNav();
   const { session } = useAuth();
   // ⚠️ DENETİM 2026-08-09 (Tier 1): "Benim Seanslarım" filtresi AKTİF OPERATÖRE göre olmalı.
   // Giriş e-postası kullanılınca paylaşılan hesaplı klinikte filtre ya hiçbir şey ya her şeyi
@@ -108,7 +109,7 @@ export function TreatmentHistoryScreen() {
   const myEmail = (op ? op.operatorEmail : (session?.email || "")).toLowerCase();
   // Y113: kimlik veritabanı okunamıyorsa kimliksiz istemler arızayı ve çareyi söyler ("operatörünüzü seçin" DEMEZ).
   const kimlikDbOkunamiyor = Boolean(op?.kimlikDbOkunamiyor);
-  const { isExpert, isResearcher } = useUserMode();
+  const { userMode, isExpert, isResearcher } = useUserMode();
   // SG.G1: kapsam düğmesinin dili profile göre (araştırmada "Tüm Ekip"; liste zaten profile göre ayrı — `X-PEMF-Profil`).
   const SK = profilSozlugu({ researcher: !!isResearcher });
   // Klinik-içi görünüm: "mine" = benim başlattığım seanslar (+ sahipsiz eski), "all" = tüm klinik.
@@ -378,6 +379,9 @@ export function TreatmentHistoryScreen() {
   };
 
 
+  // UX-079: süzülmemiş listede HİÇ kayıt yok (yüklendi, hata yok) → dışa aktarma / seçim düğmeleri gizli, ileti + tek düğme.
+  const gecmisBos = !loading && !loadError && sessions.length === 0;
+
   return (
     <View style={{ width: "100%", maxWidth: layoutMax.icerik, alignSelf: "center" }}>
   {/* [S4 adım 3] İç dikey ScrollView KALDIRILDI: kabuk (AppShell) zaten tek kaydırıcı ve
@@ -386,6 +390,9 @@ export function TreatmentHistoryScreen() {
   yutup 'Kaydet/Bağlan' düğmelerini İKİ dokunuş gerektiriyordu. */}
       <View style={styles.headerRow}>
         <Text style={styles.intro}>{SK.seansGecmisiGiris}</Text>
+        {/* UX-079 (R243 E:G5-H): HİÇ kayıt yokken (yüklendi, hata yok) seçim / CSV / PDF / iki klasör düğmesi ölü eylemdi → gizli; aşağıda
+            ileti + tek düğme. ⚠️ `sessions` (süzülmemiş): kapsam / arama / kimlik süzgecinde liste boş GÖRÜNÜR ama kayıt vardır (B2-3.4). */}
+        {gecmisBos ? null : (
         <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm}}>
           <TouchableOpacity
             style={[styles.btnOutline, secim.secimModu && styles.btnOutlineAktif]}
@@ -425,6 +432,7 @@ export function TreatmentHistoryScreen() {
             </TouchableOpacity>
           ) : null}
         </View>
+        )}
       </View>
 
       {myEmail ? (
@@ -462,15 +470,31 @@ export function TreatmentHistoryScreen() {
           </TouchableOpacity>
         </View>
       ) : filteredSessions.length === 0 ? (
-        <Text style={[styles.intro, { marginTop: spacing.md, flex: undefined, textAlign: "center" }]}>
-          {!myEmail
-            ? kimlikIstemi(kimlikIstemiMetni(), kimlikDbOkunamiyor)
-            : searchQuery
-            ? (hasMore
-                ? t("seans.gecmis.eslesmeYok")
-                : t("hasta.liste.aramaBos"))
-            : t("seans.gecmis.kayitYok")}
-        </Text>
+        <View style={styles.bosDurum}>
+          <Text style={[styles.intro, { marginTop: spacing.md, flex: undefined, textAlign: "center" }]}>
+            {!myEmail
+              ? kimlikIstemi(kimlikIstemiMetni(), kimlikDbOkunamiyor)
+              : searchQuery
+              ? (hasMore
+                  ? t("seans.gecmis.eslesmeYok")
+                  : t("hasta.liste.aramaBos"))
+              : t("seans.gecmis.kayitYok")}
+          </Text>
+          {/* UX-079: ilk seans yolu — yalnız Kontrol'e girebilen profilde (ev sahibi giremez → yalnız ileti; `config/access`). */}
+          {gecmisBos && myEmail && canAccess(userMode, "control") ? (
+            <>
+              <Text style={[styles.muted, { textAlign: "center" }]}>{t("ana.kontrolPanelinden")}</Text>
+              <TouchableOpacity
+                style={[styles.btnPrimary, styles.bosDugme]}
+                onPress={() => navigateTo("control")}
+                accessibilityRole="button"
+                testID="gecmis-bos-kontrol"
+              >
+                <Text style={styles.btnPrimaryText}>{t("kabuk.menu.kontrol")}</Text>
+              </TouchableOpacity>
+            </>
+          ) : null}
+        </View>
       ) : (
         <>
           {/* ⚠️ `gizliSayi`: geçmiş sayfalanarak gelir; yüklenmemiş kayıt varsa "Tümünü Seç"
@@ -824,6 +848,8 @@ const styles = StyleSheet.create({
     minWidth: rs(0),
     flexShrink: 1
   },
+  bosDurum: { alignItems: "center", gap: spacing.md },
+  bosDugme: { minHeight: touch.min, justifyContent: "center" },
   title: {
     color: colors.text,
     fontSize: typography.subtitle,

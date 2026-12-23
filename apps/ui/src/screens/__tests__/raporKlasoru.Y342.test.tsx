@@ -13,7 +13,10 @@ jest.mock("react-native", () => {
 let mockYanit: unknown = null;
 const mockApiPost = jest.fn(async () => mockYanit);
 jest.mock("@/services/apiClient", () => ({
-  apiGet: jest.fn(async () => []),
+  // UX-079 (R243 E:G5-H): boş geçmişte dışa aktarma / klasör düğmeleri GİZLİ → bu kapı en az bir seansla çizer.
+  apiGet: jest.fn(async (yol: string) =>
+    String(yol).startsWith("/history/?limit") && !String(yol).includes("cursor=") ? [{ id: 1, patient_name: "Tekir", session_date: "2026-11-25", start_time: "10:00", session_status: "completed", operator_email: "a@x.com" }] : [],
+  ),
   apiPost: (...a: unknown[]) => (mockApiPost as unknown as (...b: unknown[]) => Promise<unknown>)(...a),
   platformConfirm: jest.fn(async () => false),
   platformAlert: jest.fn(),

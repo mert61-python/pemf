@@ -1,0 +1,118 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * R243 E:G5-H — Seans Geçmişi (TreatmentHistoryScreen): UX-079 (boş listede ölü dışa aktarma / klasör düğmesi yok; ileti + tek düğme).
+ * ⚠️ Beklenen metinler katalogdan (`i18n.t`); ortak yardımcılar `hastaEkraniAparati`.
+ */
+jest.mock("react-native", () => {
+  const RN = jest.requireActual("react-native");
+  RN.Platform.OS = "web";
+  return RN;
+});
+
+const mockApiGet = jest.fn();
+jest.mock("@/services/apiClient", () => ({
+  apiGet: (...a: unknown[]) => mockApiGet(...a),
+  apiPost: jest.fn(async () => ({ status: "success" })),
+  platformConfirm: jest.fn(async () => false),
+  platformAlert: jest.fn(),
+  authHeaders: jest.fn(() => ({})),
+}));
+jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api" } }));
+jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
+const mockNavigate = jest.fn();
+jest.mock("@/context/AppNavContext", () => ({
+  useAppNav: () => ({ selectedPatient: null, navigateTo: mockNavigate, setSelectedPatient: jest.fn() }),
+}));
+jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
+let mockOpEposta = "a@x.com";
+jest.mock("@/context/OperatorContext", () => ({
+  useOperatorOptional: () => ({ operatorEmail: mockOpEposta, operators: [], kimlikDbOkunamiyor: false }),
+}));
+let mockKip: { userMode: string; isExpert: boolean; isResearcher: boolean } = { userMode: "veterinarian", isExpert: true, isResearcher: false };
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => mockKip }));
+jest.mock("@/services/dosyaIndir", () => ({ downloadFileWithAuth: jest.fn() }));
+jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => true }));
+jest.mock("@/services/desktopSession", () => ({ isDesktopHost: () => true }));
+jest.mock("expo-file-system/legacy", () => ({ cacheDirectory: "file:///", downloadAsync: jest.fn(), deleteAsync: jest.fn() }));
+jest.mock("expo-sharing", () => ({ isAvailableAsync: jest.fn(async () => false), shareAsync: jest.fn() }));
+
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import React from "react";
+import i18n from "i18next";
+
+import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
+import { ARASTIRMA, SAHIP, VET, type Kip } from "./hastaEkraniAparati";
+
+const SEANS = (id: number, ad: string, ek: Record<string, unknown> = {}) => ({
+  id, patient_name: ad, session_date: "2026-11-25", start_time: "10:00", session_status: "completed", operator_email: "a@x.com",
+  treatment_mode: "Manuel", target_condition: "", duration_minutes: 5, frequency_hz: 10, intensity_mt: null, patient_notes: "", ...ek,
+});
+
+function api(liste: unknown[] | null) {
+  mockApiGet.mockReset();
+  mockApiGet.mockImplementation(async (yol: string) =>
+    yol === "/history/statistics" ? { total_sessions: liste ? liste.length : 0 } : liste,
+  );
+}
+
+async function ekran(liste: unknown[] | null, kip: Kip = VET) {
+  mockKip = kip;
+  api(liste);
+  const u = render(<TreatmentHistoryScreen />);
+  await waitFor(() => expect(mockApiGet).toHaveBeenCalled());
+  await act(async () => {});
+  return u;
+}
+
+/** Beş düğme — CSV / PDF etiketi kapsamı izler ("Tümünü" / "Görünenleri"); her öğe olası etiketlerinin listesi. */
+const DISA_AKTARMA = () => [
+  [i18n.t("seans.gecmis.csvTumu"), i18n.t("seans.gecmis.csvGorunen")],
+  [i18n.t("seans.gecmis.pdfTumu"), i18n.t("seans.gecmis.pdfGorunen")],
+  [i18n.t("seans.gecmis.csvKlasoru")],
+  [i18n.t("seans.gecmis.raporKlasoru")],
+  [i18n.t("hasta.liste.sec")],
+];
+const varMi = (u: ReturnType<typeof render>, etiketler: string[]) => etiketler.some((m) => u.queryByText(m) !== null);
+
+beforeEach(() => {
+  mockKip = VET;
+  mockOpEposta = "a@x.com";
+  mockNavigate.mockClear();
+});
+
+describe("UX-079 — boş geçmişte ölü düğme yok; ileti + tek düğme", () => {
+  it("KRİTİK: HİÇ seans yokken CSV / PDF / iki klasör / Seç düğmesi YOK; ileti + 'Kontrol' → Kontrol ekranı", async () => {
+    const u = await ekran([]);
+    for (const m of DISA_AKTARMA()) expect([m[0], varMi(u, m)]).toEqual([m[0], false]);
+    expect(u.getByText(i18n.t("seans.gecmis.kayitYok"))).toBeTruthy();
+    expect(u.getByText(i18n.t("ana.kontrolPanelinden"))).toBeTruthy();
+    fireEvent.press(u.getByTestId("gecmis-bos-kontrol"));
+    expect(mockNavigate).toHaveBeenCalledWith("control");
+    expect(u.getByText(i18n.t("kabuk.menu.kontrol"))).toBeTruthy();
+  });
+
+  it("KARŞIT: seans VARKEN düğmeler AYNEN; araştırmada da Kontrol düğmesi; Kontrol'e giremeyen profilde (ev sahibi) yalnız ileti", async () => {
+    const dolu = await ekran([SEANS(1, "Tekir")]);
+    await waitFor(() => expect(dolu.getAllByText("Tekir").length).toBeGreaterThan(0));
+    for (const m of DISA_AKTARMA()) expect([m[0], varMi(dolu, m)]).toEqual([m[0], true]);
+    expect(dolu.queryByTestId("gecmis-bos-kontrol")).toBeNull();
+    dolu.unmount();
+    const arastirma = await ekran([], ARASTIRMA);
+    expect(arastirma.queryByTestId("gecmis-bos-kontrol")).not.toBeNull(); // sahip kararı 2026-08-06: araştırma Kontrol'e girer
+    arastirma.unmount();
+    const bos = await ekran([], SAHIP);
+    expect(bos.getByText(i18n.t("seans.gecmis.kayitYok"))).toBeTruthy();
+    expect(bos.queryByTestId("gecmis-bos-kontrol")).toBeNull();
+    expect(varMi(bos, DISA_AKTARMA()[0])).toBe(false);
+  });
+
+  it("KARŞIT: yükleme HATASINDA ve kimliksizken boş durum düğmesi çıkmaz (liste boş görünür ama 'kayıt yok' değildir)", async () => {
+    const hata = await ekran(null);
+    expect(hata.getByText(i18n.t("seans.gecmis.yuklenemedi"))).toBeTruthy();
+    expect(hata.queryByTestId("gecmis-bos-kontrol")).toBeNull();
+    hata.unmount();
+    mockOpEposta = "";
+    const kimliksiz = await ekran([]);
+    expect(kimliksiz.queryByTestId("gecmis-bos-kontrol")).toBeNull();
+  });
+});

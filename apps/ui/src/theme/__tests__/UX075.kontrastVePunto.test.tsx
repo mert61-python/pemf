@@ -123,7 +123,10 @@ describe("UX-075 — ekranlar (D şeridinin dosyaları)", () => {
   });
 
   it("KRİTİK: Seans Geçmişi — seçili 'Benim Seanslarım' ve 'PDF' ana düğmesi yazısı zemininde ≥ 4,5 : 1", async () => {
-    mockApiGet.mockImplementation(async (y: string, fb: unknown) => (y.startsWith("/history/?") ? [] : fb ?? null));
+    // UX-079 (R243 E:G5-H): boş geçmişte dışa aktarma / klasör düğmeleri GİZLİ → bu kapı en az bir seansla çizer.
+    mockApiGet.mockImplementation(async (y: string, fb: unknown) =>
+      y.startsWith("/history/?") ? (y.includes("cursor=") ? [] : [{ id: 1, patient_name: "Tekir", session_date: "2026-11-25", start_time: "10:00", session_status: "completed", operator_email: "a@x.com" }]) : fb ?? null,
+    );
     const u = render(<TreatmentHistoryScreen />);
     await act(async () => {});
     for (const m of [u.getByText("Benim Seanslarım"), u.getByText(/PDF İndir/)]) {
