@@ -105,10 +105,10 @@ describe("SHP-12 d · SHP-13 f · UX-058 — hasta kartı", () => {
 describe("UX-058 — ev sahibinde ekran dili 'Hayvanlarım'", () => {
   it("KRİTİK: ev sahibinde düğme 'Hayvan Ekle', sayaç 'N hayvan', arama 'Hayvan ara', boş liste 'Henüz kayıtlı hayvanınız yok.'", async () => {
     const u = await ekran([HASTA("h1", "Mia", { operator_email: "a@x.com" })], SAHIP);
-    expect(u.getByText(i18n.t("hasta.sozluk.sahip.ekle"))).toBeTruthy();
+    expect(u.queryByText(i18n.t("hasta.sozluk.sahip.ekle"))).not.toBeNull(); // assert (istisna değil)
     expect(u.queryByText(i18n.t("hasta.sozluk.klinikEkran.yeniKayit"))).toBeNull();
     expect(u.getByTestId("hasta-sayac").props.children).toBe(i18n.t("hasta.liste.toplamSahip", { count: 1 }));
-    expect(u.getByLabelText(i18n.t("hasta.sozluk.sahip.araEtiketi"))).toBeTruthy();
+    expect(u.queryByLabelText(i18n.t("hasta.sozluk.sahip.araEtiketi"))).not.toBeNull();
     u.unmount();
     const bos = await ekran([], SAHIP);
     expect(bos.getByText(i18n.t("hasta.sozluk.sahip.bos"))).toBeTruthy();

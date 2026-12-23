@@ -211,7 +211,7 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
       "4 ay", "2,5 yıl", "1 yıl", "1 ay", "iki", "-", "-",
     ]);
     const u = await ekran([HASTA("h1", "Yavru", { age: "0.33" })]);
-    expect(u.getByText(i18n.t("hasta.kart.yas", { yas: "4 ay" }))).toBeTruthy();
+    expect(u.queryByText(i18n.t("hasta.kart.yas", { yas: "4 ay" }))).not.toBeNull(); // assert (getBy istisnası mutantı "ölçülemedi"ye düşürürdü)
     __bayrakTestiAyarla(true);
     await act(async () => { await dilSec("en", depo); });
     expect([yasMetni("0.33"), yasMetni("2.5"), yasMetni("1"), yasMetni("0")]).toEqual(["4 months", "2.5 years", "1 year", "0 years"]);
