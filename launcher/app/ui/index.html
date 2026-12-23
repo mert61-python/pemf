@@ -2562,6 +2562,7 @@
         clearErr(); clearNotice();
         show("s-install"); resetInstallUI(); setInstallControls("running"); guncAdimBaslat(); startPolling();
         $("inst-title").textContent = t().rtTitle; $("status").textContent = t().rtLead;
+        let yenidenBaslat = false; // INC-C-18 (C-G5L-7): aşağıda `noop` kolu
         try {
           const r = await invoke("apply_runtime_update", { manifestRaw });
           const status = r && r.status;
@@ -2579,9 +2580,13 @@
           // SHP-3: "açıldı" + 4/4 yalnız pencere sayfayı yükleyince. INC-C-5: YALNIZ `ready`de — `noop` (yalnız profil / model güncellendi)
           // backend'i yeniden BAŞLATMAZ, pencere yüklenmez; beklemek 30 sn yanlış "pencere açılıyor" + kilitli Başlat bırakıyordu.
           if (status === "ready") await pencereYuklenmesiniBekle();
+          // INC-C-18 (C-G5L-7): `noop`ta Rust (`apply_runtime_update_ile`) backend'i güncellemeden ÖNCE durdurdu (E-stop → kill) ve yeniden
+          // BAŞLATMADI — açık uygulama penceresi ölü backend'e bağlı kalıyordu. Pencere açıksa uygulama yeniden başlatılır (Y253 "oto
+          // yeniden başlasın"; akış bitince, `busy` düştükten sonra — Başlat sahiplenir / yeni backend açar). Pencere kapalıysa açılmaz.
+          if (status === "noop" && appRunning) yenidenBaslat = true;
           await refreshEnv(); renderChips(); show("s-ready"); notice(t().rtDone);
-          // Güncelleme sonrası backend ZATEN çalışıyor (sağlık kapısı onu başlattı) →
-          // kullanıcı "Başlat"a bastığında ikinci bir süreç açılmaz (start_installed sahiplenir).
+          // `ready`: güncelleme sonrası backend ZATEN çalışıyor (sağlık kapısı onu başlattı) → kullanıcı "Başlat"a bastığında ikinci bir
+          // süreç açılmaz (start_installed sahiplenir). `noop`: backend durduruldu, YUKARIDA yeniden başlatılır (INC-C-18).
         } catch (e) {
           // En sık sebep: seans sürüyor (Rust kapısı). Kullanıcıyı kırmızı hatayla korkutma —
           // kurulum SAĞLAM, yalnız güncelleme ertelendi.
@@ -2590,6 +2595,7 @@
           if (/seans|session/i.test(m)) notice(t().rtBusy); else fail(e);
         }
         finally { guncAdimBitir(); busy = false; stopPolling(); depolamaCiz(); } // INC-C-11: iptal / hata kolu yeniden çizmiyordu
+        if (yenidenBaslat && !busy && curScreen() === "s-ready") $("btn-start").onclick();
         return true;
       }
 

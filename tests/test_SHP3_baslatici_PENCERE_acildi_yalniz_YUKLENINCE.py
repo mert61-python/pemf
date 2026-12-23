@@ -389,3 +389,34 @@ def test_INC_D23_yoklama_GELMEZSE_esikte_yazar_akis_BITINCE_yazmaz_YENI_akis_say
     assert out["yeniAkis"]["status"] == f"{x['starting']} (:8124)", (
         f"önceki akışın süresi yeni 'Başlat'a taşındı (hemen 'hazırlanıyor'): {out['yeniAkis']}"
     )
+
+
+# ── INC-C-18 (erken inceleme C-G5-L, C-G5L-7 = T·C-G5L-4): `noop`ta Rust backend'i durdurup (E-stop → kill) yeniden BAŞLATMIYOR — açık
+# uygulama penceresi ölü backend'e bağlı kalıyordu, UI "Uygulama güncellendi" diyordu. Pencere açıksa akış bitince uygulama yeniden
+# başlatılır (GERÇEK btn-start → start_installed); pencere kapalıysa açılmaz.
+_NOOP = """
+  manifestRaw = '{"m":1}'; CEVAP.check_runtime_update = { needed: true, cached: true }; CEVAP.apply_runtime_update = "ertele";
+  CEVAP.start_installed = "ertele"; appRunning = __ACIK__;
+  const akis = tryRuntimeUpdate(); await bekle();
+  coz("apply_runtime_update", { status: "noop" }); await akis; await bekle();
+  OUT.cagri = KAYIT.cagri.filter((c) => c === "start_installed").length; OUT.ekran = EKRAN;
+  if (OUT.cagri) { coz("start_installed", { status: "ok" }); await bekle(); }
+  OUT.sonra = durum(); OUT.calisiyor = appRunning; OUT.busy = busy;
+"""
+
+
+@_node_gerek
+def test_KRITIK_INC_C18_noop_guncellemede_ACIK_uygulama_YENIDEN_baslatilir(tmp_path):
+    out = _kos(_NOOP.replace("__ACIK__", "true"), tmp_path)
+    assert out["cagri"] == 1, (
+        f"INC-C-18: noop backend'i durdurdu, açık uygulama yeniden başlatılmadı (ölü backend): {out}"
+    )
+    assert out["sonra"]["ekran"] == "s-ready" and out["busy"] is False, out
+
+
+@_node_gerek
+def test_INC_C18_noop_guncellemede_KAPALI_uygulama_kendiliginden_ACILMAZ(tmp_path):
+    out = _kos(_NOOP.replace("__ACIK__", "false"), tmp_path)
+    x = _katalog("tr")
+    assert out["cagri"] == 0, f"pencere kapalıyken uygulama kendiliğinden açıldı: {out}"
+    assert out["sonra"]["ekran"] == "s-ready" and out["sonra"]["bildirim"] == x["rtDone"], out
