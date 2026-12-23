@@ -21,6 +21,11 @@ applyGlobalInter();
 // gerek yok, yükleme-yarışı yok). NOT: RN 0.85 Fabric TextInput native input fontFamily'yi uygulamıyor →
 // input alanları sistem fontunda kalır (küçük sınır). WEB: gerçek dosya yok → useFonts @font-face ile yükler.
 const isWeb = Platform.OS === "web";
+// SHP-9 (f): açık renkli kaydırma çubuğu koyu temada sırıtıyordu → web'de belge kökü koyu renk şeması (kaydırma çubuğu + yerli denetimler).
+// Dışa aktarılan sayfa bunu ilk karede zaten bildirir (scripts/postexport-web.js); bu kol geliştirme sunucusu ve öteki yollar için.
+if (isWeb && typeof document !== "undefined" && document.documentElement) {
+  document.documentElement.style.colorScheme = "dark";
+}
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts(isWeb ? INTER_FONTS : ({} as any));

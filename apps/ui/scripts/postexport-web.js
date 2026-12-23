@@ -20,6 +20,9 @@ if (!/<html\s+lang=/.test(h)) h = h.replace(/<html(\s|>)/, '<html lang="tr"$1');
 
 // 2) description + favicon (yoksa <head> kapanışından önce ekle)
 const inject = [];
+// SHP-9 (f): koyu tema — tarayıcı kaydırma çubuğunu ve yerli denetimleri ilk karede (betik yüklenmeden) koyu çizsin.
+if (!/name="color-scheme"/.test(h)) inject.push('<meta name="color-scheme" content="dark">');
+if (!/color-scheme:\s*dark/.test(h)) inject.push("<style>:root { color-scheme: dark; }</style>");
 if (!/name="description"/.test(h))
   inject.push('<meta name="description" content="PEMF Vet — veteriner PEMF terapi cihazı kontrol konsolu.">');
 if (!/rel="icon"/.test(h)) inject.push('<link rel="icon" href="/favicon.ico">');
@@ -27,7 +30,7 @@ if (inject.length) h = h.replace("</head>", "  " + inject.join("\n  ") + "\n</he
 
 if (h !== before) {
   fs.writeFileSync(f, h);
-  console.log("postexport-web: lang=tr + description + favicon uygulandı → dist/index.html");
+  console.log("postexport-web: lang=tr + description + favicon + color-scheme uygulandı → dist/index.html");
 } else {
   console.log("postexport-web: değişiklik gerekmedi (zaten uygulanmış).");
 }
