@@ -9,11 +9,31 @@
  *  - notun DB kimliği (`dbSessionId`, D1.66) seans sürerken saklanır;
  *  - düşen kenarda pencere açılır; AÇILMAZ: kancanın kendi durdurması teyitsizse (INC-G1-2 `durdurmaTeyitsiz`) · ACİL DURDUR mandalı
  *    kuruluysa (UX-001 · Y562 karar 5 — mandal sonradan gelse de bekleyen not düşer).
- * Pencerenin GÖRÜNÜRLÜĞÜ (enerjili bobin varken gizli) çağıranın işidir — ACİL DURDUR erişimi kapanmaz.
+ * Pencerenin GÖRÜNÜRLÜĞÜ çağıranın işidir — kural TEK yerde: `useGozlemNotuGosterilebilir` (aşağıda; Kontrol + Ana Ekran).
  */
 import { useEffect, useRef, useState } from "react";
 import type { ObsSession } from "@/components/domain/ObservationNotesModal";
-import type { ActiveTreatment } from "@/types/domain";
+import { useStmBelirsiz } from "@/hooks/useStmBelirsiz";
+import { useModulSuruyor } from "@/services/moduller";
+import type { ActiveTreatment, DashboardSnapshot } from "@/types/domain";
+
+/**
+ * INC-A-39 (1) (Y666 · erken inceleme A:G5b-1b A-G5b-1b-GY-2 · Ö.4-Y8 / A-59): gözlem notu penceresi RN `Modal` — native'de AYRI pencere
+ * katmanı, içinde ACİL DURDUR YOK → kabuğun kayan ACİL DURDUR'unu ÖRTER. Pencere YALNIZ kayan ACİL DURDUR'un gerekmediği anda görünür:
+ * çalışan bobin yok · canlı durumda seans yok · STM belirsiz değil (A-59: belirsiz = çalışıyor) · acil durdurma TEYİTSİZ değil (Y227: bobin
+ * çalışıyorduysa) · geliştirici modülü sürmüyor (canlı durumda yok) · ACİL DURDUR mandalı yok. Girdiler GlobalEmergencyStop'un görünürlük
+ * girdileriyle AYNI (ortak kancalar `useStmBelirsiz` / `useModulSuruyor`); çapraz kapı: `DashboardScreen.INCA39` her durumda GERÇEK çubuğu
+ * çizer — çubuk görünürken pencere HİÇBİR durumda açık değil. Durum geçince bekleyen not AÇILIR (kaybolmaz).
+ */
+export function useGozlemNotuGosterilebilir(snapshot: Partial<DashboardSnapshot>): boolean {
+  const belirsiz = useStmBelirsiz(snapshot);
+  const modulSuruyor = useModulSuruyor();
+  const calisan = (snapshot.coils ?? []).some((c) => c?.running);
+  const etkin = snapshot.activeTreatment?.isActive === true;
+  const teyitsiz = snapshot.estopTeyit?.teyitli === false && snapshot.estopTeyit?.calisiyordu !== false;
+  const mandal = snapshot.estopMandali?.aktif === true;
+  return !(calisan || etkin || belirsiz || teyitsiz || modulSuruyor || mandal);
+}
 
 export interface GozlemGirdisi {
   isActive: boolean;

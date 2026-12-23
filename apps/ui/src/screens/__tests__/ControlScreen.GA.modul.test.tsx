@@ -11,6 +11,8 @@ jest.mock("@/services/moduller", () => {
   return {
     modulAdi: gercek.modulAdi,
     modulHataMetni: gercek.modulHataMetni,
+    // INC-A-39 (1): Kontrol gözlem notu görünürlüğü modül sürüşüne bakar (useGozlemNotuGosterilebilir) — bu kapı pencereyi sınamaz.
+    useModulSuruyor: () => false,
     get modulApi() {
       return mockModulApi; // getter: fabrika hoist edilir (KP-8 dersi)
     },

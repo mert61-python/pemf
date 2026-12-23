@@ -18,6 +18,7 @@ import { colors, spacing, typography, rf, rs, layoutMax, touch, YAPISKAN_ACIL_DU
 import type { BaslatmaTuru, CoilStatus } from "@/types/domain";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useSessionControl, type BobinParametresi } from "@/hooks/useSessionControl";
+import { useGozlemNotuGosterilebilir } from "@/hooks/useGozlemNotuKenari";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { CoilParameterPanel, type BobinPanelDegerleri } from "@/components/domain/CoilParameterPanel";
 import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
@@ -723,6 +724,9 @@ export function ControlScreen() {
   useEffect(() => {
     if (mandalAktif && obsSession) setObsSession(null);
   }, [mandalAktif, obsSession]);
+  // INC-A-39 (1): pencere (RN Modal, içinde ACİL DURDUR yok) kayan ACİL DURDUR görünürken AÇILMAZ — çalışan bobin, mandal, STM belirsiz,
+  // teyitsiz acil durdurma, modül sürüşü, canlı seans; kural Ana Ekran'la tek kaynak (`useGozlemNotuGosterilebilir`).
+  const gozlemGosterilebilir = useGozlemNotuGosterilebilir(snapshot);
 
   // Denetim 2. tur [4.1]: her seansa (isActive YÜKSELEN kenarı) benzersiz obsKey — modal'ın
   // sıfırlama anahtarı; aynı isimli iki hastada A'nın notu B'ye bulaşmasın (modal sözleşmesi
@@ -1097,7 +1101,7 @@ export function ControlScreen() {
           UX-001: durdurma turu sürerken (bobin STOP'larının teyidi gelmeden) de AÇMA — teyitsiz biterse hiç açılmaz. */}
       <ObservationNotesModal
         // INC-G1-5: mandal kuruluyken pencere HİÇBİR karede görünmez (etki kapatana dek bir kare yanıp sönüyordu).
-        visible={obsSession !== null && !hardwareRunningOutOfSession && !stopRound && !mandalAktif}
+        visible={obsSession !== null && !stopRound && gozlemGosterilebilir}
         session={obsSession}
         onClose={() => setObsSession(null)}
         numune={userMode === "researcher"}

@@ -5,7 +5,7 @@ import { Clock, RadioTower, Wifi } from "lucide-react-native";
 import { CoilCard } from "@/components/domain/CoilCard";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { ObservationNotesModal } from "@/components/domain/ObservationNotesModal";
-import { useGozlemNotuKenari } from "@/hooks/useGozlemNotuKenari";
+import { useGozlemNotuGosterilebilir, useGozlemNotuKenari } from "@/hooks/useGozlemNotuKenari";
 import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
 import { bobinKartiVerisi } from "@/utils/kabinSensoru";
 import { Card } from "@/components/ui/Card";
@@ -137,6 +137,8 @@ export function DashboardScreen() {
     durdurmaTeyitsiz,
     mandalAktif: snapshot.estopMandali?.aktif === true,
   });
+  // INC-A-39 (1): pencere (RN Modal, içinde ACİL DURDUR yok) kayan ACİL DURDUR görünürken AÇILMAZ — kural Kontrol'le tek kaynak.
+  const gozlemGosterilebilir = useGozlemNotuGosterilebilir(snapshot);
   const { isCompact } = useResponsive();
   // Geç gelen veri: listeler bağlantı gelince ve seans / sürüş bitince yeniden okunur (S-242.5).
   const tazele = `${wsConnected}|${hardwareRunning}`;
@@ -404,7 +406,7 @@ export function DashboardScreen() {
       ) : null}
 
       <ObservationNotesModal
-        visible={gozlem !== null && runningCount === 0 && snapshot.estopMandali?.aktif !== true}
+        visible={gozlem !== null && gozlemGosterilebilir}
         session={gozlem}
         onClose={gozlemKapat}
         numune={arastirmaProfili}
