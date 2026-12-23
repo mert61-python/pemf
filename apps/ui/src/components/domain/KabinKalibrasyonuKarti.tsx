@@ -248,6 +248,14 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
   const yukle = useCallback(async (yoklama = false) => {
     durumUygula(await apiGet<Durum | null>("/ai/pro/kalibrasyon", null, { silent: true }), yoklama);
   }, [durumUygula]);
+  // INC-B-25 PUI-6 (Y660): kilit (hazırlık / seans — başka istemciden de) pencereleri KAPATIR; eskiden kilitli erken dönüş yalnız sökmüş,
+  // `servisAcik` / `kurulumAcik` true kalıyordu → kilit kalkınca pencere kullanıcı istemeden yeniden açılıyordu (sihirbaz baştan).
+  useEffect(() => {
+    if (kilitli) {
+      setServisAcik(false);
+      setKurulumAcik(false);
+    }
+  }, [kilitli]);
   const kurulumuKapat = useCallback(() => {
     setKurulumAcik(false);
     void yukle();
