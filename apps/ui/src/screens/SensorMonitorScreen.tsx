@@ -85,12 +85,16 @@ export function SensorMonitorScreen() {
   // SHP-11 (b) · Y6: °C yalnız bir kanal sıcaklık ÖLÇÜYORSA çizilir (ölçülmeyen 0,0 °C kesikli çizgi + −1…1 °C ekseni yoktu).
   const sicaklikOlculuyor = coils.some((c) => olcuyor(c, "objectTemp"));
   const grafikAnahtar = [KABIN_SENSORU_KANALI, ...ekOlcenler].join(",");
-  const grafikBobinleri = useMemo(
-    () => new Set(grafikAnahtar.split(",").map(Number).filter((id) => visibleCoils.has(id))),
-    [grafikAnahtar, visibleCoils],
-  );
+  // INC-D-11: çip satırı YALNIZ kabin dışında ölçen bobin varken çizilir — tek aday (kabin) kaldığında seçim gizli satırda takılı kalmasın
+  // (kapatılmış kabin çipi + satır kalktı = boş grafik, geri açacak düğme yok): tek aday HER ZAMAN çizilir.
+  const grafikBobinleri = useMemo(() => {
+    const adaylar = grafikAnahtar.split(",").map(Number);
+    return new Set(adaylar.length === 1 ? adaylar : adaylar.filter((id) => visibleCoils.has(id)));
+  }, [grafikAnahtar, visibleCoils]);
   const [showMagnetic, setShowMagnetic] = useState(true);
   const [showTemp, setShowTemp] = useState(true);
+  // INC-D-11: eksen satırı yalnız sıcaklık ÖLÇÜLÜYORKEN çizilir — satır gizliyken mT kapalı kalamaz (boş grafik); seçim satır dönünce geçerli.
+  const mtEtkin = showMagnetic || !sicaklikOlculuyor;
 
   const toggleCoil = useCallback((id: number) => {
     setVisibleCoils((prev) => {
@@ -169,7 +173,8 @@ export function SensorMonitorScreen() {
               label={kabinSensoruKanaliMi(id) ? t("kontrol.kabinSensoru.baslik") : t("kontrol.bobin.baslik", { id })}
               active={active}
               onPress={() => toggleCoil(id)}
-              accessibilityLabel={t("sensor.grafikGosterGizle", { id })}
+              // INC-D-10 (Y306): kabin sensörü çipi ekran okuyucuda da "Kabin sensörü" — "Bobin 6" DEĞİL
+              accessibilityLabel={kabinSensoruKanaliMi(id) ? t("sensor.kabinGrafikGosterGizle") : t("sensor.grafikGosterGizle", { id })}
               style={[styles.coilBtn, !connected && styles.coilBtnOffline]}
               activeStyle={{ backgroundColor: color + "33", borderColor: color }}
               textStyle={styles.coilBtnText}
@@ -187,7 +192,7 @@ export function SensorMonitorScreen() {
           <RealtimeChart
             history={sensorHistory}
             visibleCoils={grafikBobinleri}
-            showMagnetic={showMagnetic}
+            showMagnetic={mtEtkin}
             showTemp={showTemp && sicaklikOlculuyor}
             // [S7 adım 2] 1200 px kapağı kaldırıldı: eksen boşlukları artık genişlikten
             // türetiliyor, geniş ekranda grafik kabı tam kullanır.

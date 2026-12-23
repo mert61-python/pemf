@@ -137,6 +137,7 @@ describe("SHP-11 (c) — tek sensör: ana grafik kabin sensörü, bobinler durum
     const u = await ekran(STM());
     expect([...son().visibleCoils]).toEqual([6]);
     for (let id = 1; id <= 8; id++) expect(u.queryAllByLabelText(T("sensor.grafikGosterGizle", { id }))).toHaveLength(0);
+    expect(u.queryAllByLabelText(T("sensor.kabinGrafikGosterGizle"))).toHaveLength(0); // INC-D-10: kabin çipinin kendi etiketi
   });
 
   it("KRİTİK: durum şeridi her görünür bobini TEK satırda söyler — çalışan: Hz + %, boşta: hazır, bağlı değil", async () => {
@@ -167,7 +168,7 @@ describe("SHP-11 (c) — tek sensör: ana grafik kabin sensörü, bobinler durum
     const u = await ekran(c);
     expect([...son().visibleCoils].sort()).toEqual([6, 8]);
     expect(u.getByLabelText(T("sensor.grafikGosterGizle", { id: 8 }))).toBeTruthy();
-    expect(u.getByLabelText(T("sensor.grafikGosterGizle", { id: 6 }))).toBeTruthy();
+    expect(u.getByLabelText(T("sensor.kabinGrafikGosterGizle"))).toBeTruthy(); // INC-D-10 (Y306): kanal 6 = kabin sensörü, "Bobin 6" değil
     expect(u.queryByLabelText(T("sensor.grafikGosterGizle", { id: 1 }))).toBeNull();
     await act(async () => {
       fireEvent.press(u.getByLabelText(T("sensor.grafikGosterGizle", { id: 8 })));
