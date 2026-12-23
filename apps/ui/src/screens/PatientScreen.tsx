@@ -324,6 +324,9 @@ export function PatientScreen() {
   // ⚠️ Seçim yalnız EKRANDA GÖRÜNEN kayıtlara kapanır (bkz. useCokluSecim "hayalet seçim"):
   // kapsam/arama değişince operatörün artık göremediği kayıtlar silinmez.
   const secim = useCokluSecim<string>(filteredPatients.map((p) => p.id || p.name || ""));
+  // UX-079: boş listede (yüklendi, hata yok, HİÇ kayıt yok) "Seç" / "Tümünü Sil" ölü düğmedir → gizli; ileti + tek düğme ("Yeni … Kayıt").
+  // ⚠️ `patients` (süzülmemiş) — kimliksizken / aramada liste boş GÖRÜNÜR ama kayıt vardır (Y106 akışı sürer).
+  const listeDolu = !loading && !loadError && patients.length > 0;
   const [siliniyor, setSiliniyor] = useState(false);
 
   const secilenleriSil = async () => {
@@ -368,15 +371,17 @@ export function PatientScreen() {
 
   return (
     <View style={styles.container}>
+      {/* SHP-12 d: sayfa başlığını kabuğun üst çubuğu yazar ("Hasta Kayıtları") — ekranın kendi "Hasta Veritabanı" başlığı İKİNCİ başlıktı,
+          kaldırıldı. SHP-13 b: düğme satırı SARAR (telefon 360'ta "Yeni Hasta Kayıt" ekran dışına taşıyordu). */}
       <View style={styles.header}>
-        <Text style={styles.title}>{SK.veritabani}</Text>
-        <View style={{flexDirection: 'row', gap: spacing.sm}}>
+        <View style={styles.headerButonlari}>
           {/* Güvenlik/KVKK (inceleme): "Tümünü Sil" paylaşılan hasta-DB'sini yıkar → yalnız VETERİNER (isExpert).
               Araştırma modu (PIN'li de olsa) tüm klinik kayıtlarını silememeli.
               ⚠️ O-B.10 (A-03 · D2.11): arka uç kliniğin tamamını silmeyi YALNIZ cihazın kendisinden kabul eder (telefon, LAN,
               tünel → 403) → düğme de yalnız cihazın kendi ekranında (`isDesktopHost` — loopback) görünür; başka yerde ölü
-              eylemdi. Kapı: __tests__/tumunuSilGorunurluk.OB10.{lan,tunel,cihaz}.web.test.tsx */}
-          {isExpert && isDesktopHost() && (
+              eylemdi. Kapı: __tests__/tumunuSilGorunurluk.OB10.{lan,tunel,cihaz}.web.test.tsx
+              SHP-12 d: yıkıcı düğme İLK düğme değil — "Seç" kipinin İÇİNDE (onay penceresi AYNEN). UX-079: liste boşken ne o ne "Seç". */}
+          {isExpert && isDesktopHost() && secim.secimModu && listeDolu && (
             <Button
               label={t("hasta.sil.tumunuSil")}
               icon={<Trash2 color={colors.danger} size={16} />}
@@ -384,12 +389,14 @@ export function PatientScreen() {
               onPress={handleDeleteAll}
             />
           )}
-          <Button
-            label={secim.secimModu ? t("hasta.liste.secimiKapat") : t("hasta.liste.sec")}
-            icon={!secim.secimModu ? <CheckCircle color={colors.primary} size={16} /> : undefined}
-            variant="secondary"
-            onPress={secim.secimModunuDegistir}
-          />
+          {listeDolu ? (
+            <Button
+              label={secim.secimModu ? t("hasta.liste.secimiKapat") : t("hasta.liste.sec")}
+              icon={!secim.secimModu ? <CheckCircle color={colors.primary} size={16} /> : undefined}
+              variant="secondary"
+              onPress={secim.secimModunuDegistir}
+            />
+          ) : null}
           <Button
             label={isAdding ? t("ayarlar.iptal") : SK.yeniKayit}
             icon={!isAdding ? <PlusCircle color={colors.white} size={16} /> : undefined}
@@ -614,8 +621,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bgAlt,
   },
   loadMoreText: { color: colors.primary, fontWeight: "700", fontSize: typography.small },
-  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: spacing.md },
-  title: { color: colors.text, fontSize: typography.title, fontWeight: "800", marginBottom: spacing.xs },
+  header: { flexDirection: "row", justifyContent: "flex-end", alignItems: "center", flexWrap: "wrap", gap: spacing.md },
+  headerButonlari: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: spacing.sm },
   formCard: { gap: spacing.md, backgroundColor: colors.bgAlt, borderColor: colors.primarySoft, borderWidth: 1 },
   formTitle: { color: colors.primary, fontSize: typography.subtitle, fontWeight: "700" },
   input: { backgroundColor: colors.bg, color: colors.text, padding: spacing.md, minHeight: touch.min, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },

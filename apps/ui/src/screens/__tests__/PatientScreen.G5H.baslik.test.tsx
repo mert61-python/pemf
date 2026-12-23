@@ -1,0 +1,109 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * R243 E:G5-H — Hastalar ekranı başlık bloğu: SHP-12 d (tek başlık; "Tümünü Sil" Seç kipinde) · UX-079 (boş listede ölü düğme yok) ·
+ * SHP-13 b (düğme satırı sarar).
+ * ⚠️ Beklenen metinler katalogdan (`i18n.t`) okunur; profil `useUserMode` sahtesiyle seçilir (ortak yardımcılar `hastaEkraniAparati`).
+ */
+const mockApiGet = jest.fn();
+const mockApiPost = jest.fn(async (..._a: unknown[]) => ({ status: "success" }) as Record<string, unknown>);
+jest.mock("@/services/apiClient", () => ({
+  apiGet: (...a: unknown[]) => mockApiGet(...a),
+  apiPost: (...a: unknown[]) => mockApiPost(...a),
+  platformConfirm: jest.fn(async () => false),
+  platformAlert: jest.fn(),
+  authHeaders: jest.fn(() => ({})),
+}));
+jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api" } }));
+const mockToast = jest.fn();
+jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
+const mockNavigate = jest.fn();
+const mockSecHasta = jest.fn();
+jest.mock("@/context/AppNavContext", () => ({
+  useAppNav: () => ({ selectedPatient: null, navigateTo: mockNavigate, setSelectedPatient: mockSecHasta }),
+}));
+jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
+jest.mock("@/context/OperatorContext", () => ({
+  useOperatorOptional: () => ({ operatorEmail: "a@x.com", operators: [], kimlikDbOkunamiyor: false }),
+}));
+let mockKip: { userMode: string; isExpert: boolean; isResearcher: boolean } = { userMode: "veterinarian", isExpert: true, isResearcher: false };
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => mockKip }));
+jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => true }));
+let mockMasaustu = true;
+jest.mock("@/services/desktopSession", () => ({ isDesktopHost: () => mockMasaustu }));
+
+
+import { act, fireEvent, render } from "@testing-library/react-native";
+import React from "react";
+import i18n from "i18next";
+
+import { PatientScreen } from "@/screens/PatientScreen";
+import { profilSozlugu } from "@/utils/profilSozlugu";
+import { HASTA, VET, ata, ciftTikPayi, stil, type Dugum, type Hasta, type Kip } from "./hastaEkraniAparati";
+
+function liste(hastalar: Hasta[]) {
+  mockApiGet.mockReset();
+  mockApiGet.mockImplementation(async (yol: string) => (yol === "/patients" ? { status: "success", data: hastalar } : null));
+}
+
+async function ekran(hastalar: Hasta[] = [HASTA("h1", "Mia")], kip: Kip = VET) {
+  mockKip = kip;
+  liste(hastalar);
+  const u = render(<PatientScreen />);
+  await act(async () => {});
+  return u;
+}
+
+beforeEach(() => {
+  mockKip = VET;
+  mockMasaustu = true;
+  mockToast.mockClear();
+  mockNavigate.mockClear();
+  mockSecHasta.mockClear();
+  mockApiPost.mockClear();
+});
+
+describe("SHP-12 d · UX-079 · SHP-13 b — başlık bloğu", () => {
+  it("KRİTİK SHP-12 d: ekranda İKİNCİ başlık ('Hasta Veritabanı') YOK — başlığı kabuk yazar", async () => {
+    const u = await ekran([HASTA("h1", "Mia")]);
+    expect(u.queryByText(i18n.t("hasta.sozluk.klinikEkran.veritabani"))).toBeNull();
+  });
+
+  it("KRİTİK SHP-12 d: 'Tümünü Sil' ilk düğme DEĞİL — yalnız 'Seç' kipinde (veteriner, cihaz ekranı)", async () => {
+    const u = await ekran([HASTA("h1", "Mia")]);
+    expect(u.queryByText(i18n.t("hasta.sil.tumunuSil"))).toBeNull();
+    fireEvent.press(u.getByText(i18n.t("hasta.liste.sec")));
+    expect(u.getByText(i18n.t("hasta.sil.tumunuSil"))).toBeTruthy();
+    await ciftTikPayi();
+    fireEvent.press(u.getByText(i18n.t("hasta.liste.secimiKapat")));
+    expect(u.queryByText(i18n.t("hasta.sil.tumunuSil"))).toBeNull();
+  });
+
+  it("KRİTİK UX-079: boş listede 'Seç' / 'Tümünü Sil' ölü düğme YOK — ileti + tek düğme ('Yeni Hasta Kayıt')", async () => {
+    const u = await ekran([]);
+    expect(u.queryByText(i18n.t("hasta.liste.sec"))).toBeNull();
+    expect(u.queryByText(i18n.t("hasta.sil.tumunuSil"))).toBeNull();
+    expect(u.getByText(i18n.t("hasta.liste.bos"))).toBeTruthy();
+    expect(u.getByText(i18n.t("hasta.sozluk.klinikEkran.yeniKayit"))).toBeTruthy();
+  });
+
+  it("KARŞIT UX-079: arama eşleşmesi yokken (kayıt VAR) 'Seç' kalır; yükleme hatasında ölü düğme yok", async () => {
+    const u = await ekran([HASTA("h1", "Mia")]);
+    fireEvent.changeText(u.getByLabelText(profilSozlugu({ petOwner: false, researcher: false }).araEtiketi), "zzz");
+    expect(u.getByText(i18n.t("hasta.liste.aramaBos"))).toBeTruthy();
+    expect(u.getByText(i18n.t("hasta.liste.sec"))).toBeTruthy();
+    u.unmount();
+    mockApiGet.mockReset();
+    mockApiGet.mockImplementation(async (yol: string) => (yol === "/patients" ? { status: "error", data: [] } : null));
+    const h = render(<PatientScreen />);
+    await act(async () => {});
+    expect(h.getByText(i18n.t("hasta.liste.yuklenemedi"))).toBeTruthy();
+    expect(h.queryByText(i18n.t("hasta.liste.sec"))).toBeNull();
+  });
+
+  it("KRİTİK SHP-13 b: düğme satırı SARAR (telefon 360'ta 'Yeni Hasta Kayıt' ekran dışına taşmaz)", async () => {
+    const u = await ekran([HASTA("h1", "Mia")]);
+    const yeni = u.getByText(i18n.t("hasta.sozluk.klinikEkran.yeniKayit")) as unknown as Dugum;
+    const satir = ata(yeni, (s) => s.flexDirection === "row" && s.justifyContent === "flex-end");
+    expect(satir && stil(satir).flexWrap).toBe("wrap");
+  });
+});

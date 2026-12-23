@@ -88,6 +88,7 @@ async function tumunuSil(silYaniti: [number, unknown]) {
   await s.ilerlet(50);
   await s.bosalt(10);
   const listeOnce = kayit.filter((k) => k.yontem === "GET" && k.yol === "/patients").length;
+  await s.metneTikla("Seç"); // SHP-12 d (R243 E:G5-H): "Tümünü Sil" artık "Seç" kipinin İÇİNDE
   await s.metneTikla("Tümünü Sil");
   await s.bosalt(10);
   expect(kayit.filter((k) => k.yontem === "POST" && k.yol === "/patients/delete_all")).toHaveLength(1); // ARA: istek gitti

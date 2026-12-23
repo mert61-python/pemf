@@ -67,6 +67,7 @@ it("'Tümünü sil' onayı reddedilirse istek gitmez", async () => {
   mockOp = { operatorEmail: "v@x.com", operators: OPERATORLER, kimlikDbOkunamiyor: false };
   const u = await ekran([hasta("p1", "Boncuk", "v@x.com")]);
   mockConfirm.mockImplementationOnce(async () => false);
+  await act(async () => { fireEvent.press(u.getByText(T("hasta.liste.sec"))); }); // SHP-12 d (R243 E:G5-H): "Tümünü Sil" artık "Seç" kipinin İÇİNDE
   await act(async () => { fireEvent.press(u.getByText(T("hasta.sil.tumunuSil"))); });
   expect(mockConfirm).toHaveBeenCalledTimes(1);
   expect(mockApiPost).not.toHaveBeenCalled();

@@ -100,7 +100,8 @@ async function metin(ekran: EkranAdi, mod: UserMode): Promise<string> {
 
 // [ekran, veteriner metni (AYNEN kalmalı), araştırma metni]
 const BEKLENEN: [EkranAdi, string, string][] = [
-  ["hasta", "Hasta Veritabanı", "Örnek / Denek Veritabanı"],
+  // R243 E:G5-H SHP-12 d: Hastalar ekranının kendi "… Veritabanı" başlığı kaldırıldı (kabuk başlığıyla İKİNCİ başlıktı) — ekranın profil
+  // dili aşağıdaki "Yeni … Kayıt" satırıyla ölçülmeye devam eder.
   ["hasta", "Yeni Hasta Kayıt", "Yeni Örnek Kaydı"],
   ["seans", "Hastalarınıza ait geçmiş seans kayıtları ve raporlamalar.", "Örneklerinize ait geçmiş seans kayıtları ve raporlamalar."],
   ["ai", "Tüm hastalar", "Tüm örnekler"],

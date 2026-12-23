@@ -74,5 +74,9 @@ it("KRİTİK: LAN'dan açılan ekranda 'Tümünü Sil' GÖRÜNMEZ", async () => 
   await s.ilerlet(50);
   await s.bosalt(10);
   expect(s.metin()).toContain("HastaT"); // ARA DOĞRULAMA: ekran çizildi (veteriner, Kural 2)
+  // SHP-12 d (R243 E:G5-H): "Tümünü Sil" artık "Seç" kipinin İÇİNDE — kip açılmadan bakmak kapıyı boşa düşürürdü (düğme kip dışında hep gizli).
+  await s.metneTikla("Seç");
+  await s.bosalt(4);
+  expect(s.metin()).toContain("Seçimi Kapat"); // ARA DOĞRULAMA: seçim kipi açık
   expect(s.metin().includes("Tümünü Sil")).toBe(false);
 });

@@ -100,6 +100,7 @@ const silmeIstekleri = () => kayit.filter((k) => k.yontem === "POST" && k.yol ==
 describe("Y106 — 'Tümünü Sil' kayıtlı operatörlü klinikte seçili operatör ister", () => {
   it("KRİTİK: kimse seçili değilken istek GİTMEZ, onay penceresi açılmaz, operatör seçmesi söylenir", async () => {
     await kur(A, IKI_HEKIM);
+    await s.metneTikla("Seç"); // SHP-12 d (R243 E:G5-H): "Tümünü Sil" artık "Seç" kipinin İÇİNDE
     await s.metneTikla("Tümünü Sil");
     await s.bosalt(10);
     expect(silmeIstekleri()).toEqual([]);
@@ -114,6 +115,7 @@ describe("Y106 — 'Tümünü Sil' kayıtlı operatörlü klinikte seçili opera
     await s.tikla(cipEtiketi());
     await s.tikla("Oturumu kilitle");
     await s.bosalt(10);
+    await s.metneTikla("Seç"); // SHP-12 d (R243 E:G5-H): "Tümünü Sil" artık "Seç" kipinin İÇİNDE
     await s.metneTikla("Tümünü Sil");
     await s.bosalt(10);
     expect(silmeIstekleri()).toEqual([]);
@@ -123,6 +125,7 @@ describe("Y106 — 'Tümünü Sil' kayıtlı operatörlü klinikte seçili opera
     await kur(A, IKI_HEKIM);
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
+    await s.metneTikla("Seç"); // SHP-12 d (R243 E:G5-H): "Tümünü Sil" artık "Seç" kipinin İÇİNDE
     await s.metneTikla("Tümünü Sil");
     await s.bosalt(10);
     const t = silmeIstekleri();
@@ -133,6 +136,7 @@ describe("Y106 — 'Tümünü Sil' kayıtlı operatörlü klinikte seçili opera
 
   it("KARŞIT (Kural 2): operatörsüz klinikte istek gider", async () => {
     await kur("tek@klinik.com", []);
+    await s.metneTikla("Seç"); // SHP-12 d (R243 E:G5-H): "Tümünü Sil" artık "Seç" kipinin İÇİNDE
     await s.metneTikla("Tümünü Sil");
     await s.bosalt(10);
     expect(silmeIstekleri().length).toBe(1);
