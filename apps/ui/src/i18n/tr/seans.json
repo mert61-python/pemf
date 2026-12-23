@@ -6,7 +6,8 @@
   "denetim": {
     "baslatmaGeriAlindi": "Başlatma, uçuştayken verilen DURDUR ile geri alındı.",
     "hataOlustu": "Hata oluştu.",
-    "stopDogrulanamadi": "Bobin(ler) {{liste}} için donanım STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da cihazın fiziksel güç düğmesini kullanın.",
+    "stopDogrulanamadi": "Cihaz şu bobinlerin durduğunu bildirmedi: {{liste}} — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da cihazın fiziksel güç düğmesini kullanın.",
+    "stopDogrulanamadiTum": "Cihaz hiçbir bobinin durduğunu bildirmedi (tüm bobinler) — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da cihazın fiziksel güç düğmesini kullanın.",
     "sunucuyaUlasilamadi": "Sunucuya ulaşılamadı — donanım HÂLÂ ÇALIŞIYOR olabilir. Lütfen ACİL DURDUR'a basın ya da cihazın fiziksel güç düğmesini kullanın."
   },
   "detay": {

@@ -10,6 +10,7 @@ import { apiPost, apiGet, platformAlert } from "@/services/apiClient";
 import { emitToast } from "@/services/toastBridge";
 import { performEmergencyStop } from "@/services/emergencyStop";
 import { kritikMetin } from "@/i18n/kritik";
+import { STM_BOBIN_SAYISI } from "@/services/bobinGorunurlugu";
 import { baslatmaTuruOku, type ActiveTreatment, type BaslatmaTuru } from "@/types/domain";
 import { useTranslation } from "react-i18next";
 
@@ -313,9 +314,14 @@ export function useSessionControl(): SessionControlResult {
       // INC-G1-2: 409 (liste boş olsa da) ya da liste → teyitsiz; seans kapanmadan (setIsActive) ÖNCE kurulur.
       durdurmaTeyitsizRef.current = teyitsizHttp !== null || teyitsiz.length > 0;
       if (teyitsiz.length > 0) {
+        // UX-033: iç terim yok ("STOP'u DOĞRULANAMADI" → "cihaz durduğunu bildirmedi"); yedi STM bobininin HEPSİ teyitsizse uzun liste
+        // yerine "(tüm bobinler)". Güvenlik cümlesi (HÂLÂ ÇALIŞIYOR olabilir + ACİL DURDUR / güç düğmesi) iki metinde de AYNEN.
+        const tumu = Array.from({ length: STM_BOBIN_SAYISI }, (_, i) => i + 1).every((id) => teyitsiz.includes(id));
         platformAlert(
           t("kontrol.ekran.durdurmaOnaylanamadi"),
-          t("seans.denetim.stopDogrulanamadi", { liste: teyitsiz.join(", ") })
+          tumu
+            ? t("seans.denetim.stopDogrulanamadiTum")
+            : t("seans.denetim.stopDogrulanamadi", { liste: teyitsiz.join(", ") })
         );
       }
       stopTimer();

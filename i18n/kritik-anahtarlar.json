@@ -1124,6 +1124,13 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "seans.denetim.stopDogrulanamadiTum",
+   "tur": "estop",
+   "kaynak": "apps/ui/src/hooks/useSessionControl.ts",
+   "aciklama": "UX-033: yedi bobinin HEPSİ teyitsiz — cihaz hiçbir bobinin durduğunu bildirmedi, HÂLÂ ÇALIŞIYOR olabilirler"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "seans.denetim.baslatmaGeriAlindi",
    "tur": "seans",
    "kaynak": "apps/ui/src/hooks/useSessionControl.ts",

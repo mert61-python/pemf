@@ -6,7 +6,8 @@
   "denetim": {
     "baslatmaGeriAlindi": "The start was canceled by a STOP issued while it was in flight.",
     "hataOlustu": "An error occurred.",
-    "stopDogrulanamadi": "Hardware STOP could NOT be verified for coil(s) {{liste}} — they MAY STILL BE RUNNING. Press EMERGENCY STOP or use the device's physical power button.",
+    "stopDogrulanamadi": "The device did not report that these coils stopped: {{liste}} — they MAY STILL BE RUNNING. Press EMERGENCY STOP or use the device's physical power button.",
+    "stopDogrulanamadiTum": "The device did not report that any coil stopped (all coils) — they MAY STILL BE RUNNING. Press EMERGENCY STOP or use the device's physical power button.",
     "sunucuyaUlasilamadi": "Could not reach the server — the hardware MAY STILL BE RUNNING. Please press EMERGENCY STOP or use the device's physical power button."
   },
   "detay": {
