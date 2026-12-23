@@ -146,12 +146,96 @@ describe("INC-G1-9 (1) — kayıtlı kimlik yalnız UYGULANAN adresin cihazı", 
     expect(await AsyncStorage.getItem(JUST_PAIRED)).toBe("cihaz-B");
   });
 
-  it("alt ağ taraması: kazanan uygulanmazsa (nesil eskidi) kimlik YAZILMAZ; uygulanırsa yazılır", async () => {
+  it("KRİTİK INC-E-14 alt ağ yarışı: /24 parçası yanıt beklerken hafif yoklama A'ya bağlanır → kaybeden C ne KİMLİK ne ANAHTAR yazar", async () => {
+    // INC-E-14 (E:G4b erken incelemesi E-G4b-2 · Y619 · R243 E:G4b2): eski test yalnız "uygulanırsa yazılır" yarısını ölçüyordu —
+    // discoverSubnet'e `setStoredDeviceId(winner…)` geri eklense de yeşildi (mutant HAYATTA). Alt ağ yolu: kayıtlı A düşük, mDNS paketi yok,
+    // uzak yok → /24 taraması (telefonun 10.0.5'i boş, sonra 192.168.1). C eski bir backend gibi LAN'da anahtar VERİR (`/api/auth/token` 200).
+    await aBagliKur();
+    await AsyncStorage.setItem("@pemf_server_address", A);
+    const C = "http://192.168.1.1:8000";
+    let aAcik = false;
+    tablo[`${A}/api/health`] = async () => {
+      if (!aAcik) throw new TypeError("Network request failed");
+      return { ok: true, status: 200, json: async () => PEMF("cihaz-A") };
+    };
+    let cBirak: () => void = () => {};
+    const cBekle = new Promise<void>((c) => {
+      cBirak = c;
+    });
+    let cYoklandi: () => void = () => {};
+    const cYoklandiP = new Promise<void>((c) => {
+      cYoklandi = c;
+    });
+    tablo[`${C}/api/health`] = async () => {
+      cYoklandi();
+      await cBekle;
+      return { ok: true, status: 200, json: async () => PEMF("cihaz-C") };
+    };
+    tablo[`${C}/api/auth/token`] = { token: "anahtar-C" };
+    const tam = discoverBackend("tam");
+    await cYoklandiP; // tam tur alt ağ parçasında: C'nin sağlık yanıtı uçuşta
+    aAcik = true;
+    expect(await discoverBackend("hafif")).toEqual({ address: A, source: "saved" });
+    cBirak();
+    expect(await tam).toBeNull();
+    expect(serviceConfig.apiBaseUrl).toBe(`${A}/api`);
+    expect(serviceConfig.apiToken).toBe("anahtar-A"); // eskiden "anahtar-C" (kaybeden adayın provisionToken'ı): adres A, anahtar C → 401
+    expect(await getStoredDeviceId()).toBe("cihaz-A"); // mutant (kazananın kimliği taramada yazılır): "cihaz-C"
+    expect(await AsyncStorage.getItem(JUST_PAIRED)).toBeNull();
+    expect(istekler.filter((k) => k.url === `${C}/api/auth/token`)).toHaveLength(0);
+  });
+
+  it("KRİTİK INC-E-14 alt ağ yarışı (2): kazananın ANAHTAR isteği uçuştayken hafif yoklama A'ya bağlanır → gelen anahtar YAZILMAZ", async () => {
+    await aBagliKur();
+    await AsyncStorage.setItem("@pemf_server_address", A);
+    const C = "http://192.168.1.1:8000";
+    let aAcik = false;
+    tablo[`${A}/api/health`] = async () => {
+      if (!aAcik) throw new TypeError("Network request failed");
+      return { ok: true, status: 200, json: async () => PEMF("cihaz-A") };
+    };
+    tablo[`${C}/api/health`] = PEMF("cihaz-C");
+    let tBirak: () => void = () => {};
+    const tBekle = new Promise<void>((c) => {
+      tBirak = c;
+    });
+    let tIstendi: () => void = () => {};
+    const tIstendiP = new Promise<void>((c) => {
+      tIstendi = c;
+    });
+    tablo[`${C}/api/auth/token`] = async () => {
+      tIstendi();
+      await tBekle;
+      return { ok: true, status: 200, json: async () => ({ token: "anahtar-C" }) };
+    };
+    // Kimlik yazımları gözlenir: kaybeden adayın kimliği GEÇİCİ olarak bile yazılmaz (sonradan A'nınki üstüne yazsa da arada istekler
+    // "kimlik C" ile gider, "otomatik eşleştirildi" bayrağı kurulur).
+    const kimlikYazimi: string[] = [];
+    sar("setItem", (asil) => async (k, v) => {
+      if (k === "@pemf_device_id") kimlikYazimi.push(v);
+      return asil(k, v);
+    });
+    const tam = discoverBackend("tam");
+    await tIstendiP; // tam tur C'yi seçti, anahtar isteği uçuşta
+    aAcik = true;
+    expect(await discoverBackend("hafif")).toEqual({ address: A, source: "saved" });
+    tBirak();
+    expect(await tam).toBeNull();
+    expect(serviceConfig.apiBaseUrl).toBe(`${A}/api`);
+    expect(serviceConfig.apiToken).toBe("anahtar-A"); // eskiden "anahtar-C"
+    expect(await getStoredDeviceId()).toBe("cihaz-A");
+    expect(kimlikYazimi).not.toContain("cihaz-C"); // mutant (taramada kazananın kimliği yazılır): C yazılır, sonra A üstüne
+    expect(await AsyncStorage.getItem(JUST_PAIRED)).toBeNull();
+  });
+
+  it("KARŞIT alt ağ: kazanan UYGULANIRSA kimliği yazılır ve anahtarı çekilir (kendini onarma sürer)", async () => {
     // Alt ağ yolu: kayıtlı adres yok, mDNS paketi yok, uzak yok → /24 taraması .1'den başlar.
     const C = "http://192.168.1.1:8000";
     tablo[`${C}/api/health`] = PEMF("cihaz-C");
+    tablo[`${C}/api/auth/token`] = { token: "anahtar-C" };
     expect(await discoverBackend("tam")).toEqual({ address: C, source: "subnet" });
     expect(await getStoredDeviceId()).toBe("cihaz-C");
+    expect(serviceConfig.apiToken).toBe("anahtar-C");
   });
 });
 

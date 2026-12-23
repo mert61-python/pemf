@@ -67,7 +67,7 @@ function hostOf(addr: string): string {
  *  UZAK (tünel) isteğe 403 verir → token YALNIZ aynı-WiFi'deyken alınır. Sonra farklı ağda tünel
  *  üzerinden HTTP (X-API-Key) + WS (?token=) bu token'la geçer. (Auth alanı UI'dan kaldırıldığı için
  *  uzaktan auth aksi halde imkânsızdı → "uzaktan bağlanıyor ama veri/WS 401" kök çözümü.) */
-async function provisionToken(base: string): Promise<void> {
+async function provisionToken(base: string, gecersiz?: () => boolean): Promise<void> {
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), HEALTH_TIMEOUT_MS);
@@ -85,7 +85,9 @@ async function provisionToken(base: string): Promise<void> {
       return; // uzak=403 / eski-backend=404 → mevcut saklı token korunur
     }
     const d = await res.json();
-    if (d?.token) await setStoredApiToken(String(d.token));
+    // INC-E-14: yanıt beklenirken başka kaynak bağlandıysa (tam turun nesli eskidi) kaybeden adayın anahtarı YAZILMAZ — eskiden adres A,
+    // anahtar C (LAN'da anahtar veren eski backend) → 401 → eşleştirme rehberi.
+    if (d?.token && !gecersiz?.()) await setStoredApiToken(String(d.token));
   } catch {
     /* ignore */
   }
@@ -402,6 +404,9 @@ async function discoverSubnet(requireDeviceId: string | null | undefined, gecers
         .map((r) => r.value)
         .filter((v): v is ProbeHit => v !== null);
       if (hits.length === 0) continue;
+      // INC-E-14 (INC-G1-9'un alt ağ yarısı): parça yanıt beklerken hafif yoklama bağladıysa kazanan UYGULANMAZ → yan etkisi de (anahtar
+      // isteği) yok. Kimlik zaten yalnız `apply`ta yazılır (kapı: discovery.INCG19 "alt ağ yarışı").
+      if (gecersiz()) return null;
       // Kayıtlı cihaz varsa ONU tercih et (çok cihazlı klinikte yanlış makineyi sürmemek için);
       // yoksa ilk bulunanı al. Yan etkiler (device_id + token) YALNIZ kazanana uygulanır.
       const winner = (requireDeviceId && hits.find((h) => h.deviceId === requireDeviceId)) || hits[0];
@@ -411,7 +416,7 @@ async function discoverSubnet(requireDeviceId: string | null | undefined, gecers
       const base = `http://${winner.ip}:8000`;
       // R4-A.4 + INC-G1-9: anahtar da kimlik de `apply`ta (yalnız uygulanırsa) yazılır.
       if (winner.deviceId) _saglikKimligi.set(base, winner.deviceId);
-      await provisionToken(base); // yerel bulundu → token sakla (uzaktan erişim için)
+      await provisionToken(base, gecersiz); // yerel bulundu → token sakla (uzaktan erişim için; nesil eskidiyse YAZMAZ)
       return base;
     }
   }
