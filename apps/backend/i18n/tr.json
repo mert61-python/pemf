@@ -308,7 +308,7 @@
         },
         "onayYok": "İçe aktarma onaylanmadı — özeti okuyup içe aktarmayı onaylayın.",
         "suruyor": "Başka bir kabin kalibrasyonu içe aktarması sürüyor — bitmesini bekleyip yeniden deneyin.",
-        "yedekAtlandi": "Yedekteki kabin kalibrasyonu yüklenmedi — bu bilgisayarda zaten bir kabin kalibrasyonu var. Gerekirse 'Kabin kalibrasyonu › İçe aktar' ile yükleyin.",
+        "yedekAtlandi": "Yedekteki kabin kalibrasyonu yüklenmedi — bu bilgisayarda zaten bir kabin kalibrasyonu var. Gerekirse 'Kabin kalibrasyonu › Servis › İçe aktar' ile yükleyin.",
         "yedekGecersiz": "Yedekteki kabin kalibrasyonu yüklenmedi: {{neden}}",
         "yedektenYuklendi": "Yedekteki kabin kalibrasyonu da yüklendi (bu bilgisayarda kalibrasyon yoktu).",
         "yok": "Dışa aktarılacak kabin kalibrasyonu yok — bu bilgisayarda kalibrasyon dosyası bulunmuyor. Kalibrasyonu yapılmış bilgisayardan dışa aktarın."
@@ -485,7 +485,7 @@
           "surusKipiDegisti": "Sürüş kipi onaydan sonra değişti — plan bu kip için değil, sürülmedi. Kontrol sekmesinde ⚡ Sürüş Kipi'ni onaydaki kipe geri alın ya da yeni öneri isteyin.",
           "surusKipiKarma": "Sürüş kipi karışık (bobinlerin bir kısmı tek, bir kısmı çift yönlü) — ODAK yalnız hepsi çift ya da hepsi tek yönlüyle plan yapar, sürülmedi. Kontrol sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' ya da 'Hepsi Unipolar' seçip yeniden hesaplayın.",
           "tekYonluEgriBozuk": "Kalibrasyondaki tek yönlü duty eğrisi geçersiz (biçim ya da ölçek) — sürülmedi. Kontrol sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi doğru içeren kalibrasyonu yeniden içe aktarın.",
-          "tekYonluEgriYok": "Tek yönlü sürüş kipi için kalibrasyonda tek yönlü duty eğrisi yok — sürülmedi. Kontrol sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi içeren kalibrasyonu 'Kabin kalibrasyonu › İçe aktar' ile yükleyin."
+          "tekYonluEgriYok": "Tek yönlü sürüş kipi için kalibrasyonda tek yönlü duty eğrisi yok — sürülmedi. Kontrol sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi içeren kalibrasyonu 'Kabin kalibrasyonu › Servis › İçe aktar' ile yükleyin."
         },
         "izgaraOlcum": {
           "az": "yalnız {{eslesen}} kuyu doğrulandı, en az {{en_az}} gerekli",

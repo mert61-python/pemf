@@ -1025,7 +1025,9 @@ def test_KRITIK_veri_yedegi_kabin_kalibrasyonunu_KAPSAR_bos_bilgisayara_BAYT_BAY
     # ikinci geri yükleme: bu bilgisayarda artık kalibrasyon VAR → DOKUNULMAZ (başka kabininkini sessizce ezmez)
     (kok["yol"] / "kabin_kalibrasyonu" / "alan_kalibrasyonu.json").write_bytes(b'{"yerel": true}')
     g = _geri_yukle(c, j)
-    assert g["kabinKalibrasyonu"] == "atlandi" and "'Kabin kalibrasyonu › İçe aktar'" in g["uyari"]
+    assert (
+        g["kabinKalibrasyonu"] == "atlandi" and "'Kabin kalibrasyonu › Servis › İçe aktar'" in g["uyari"]
+    )  # INC-B-25 XS-2: paket Servis penceresinde
     assert (kok["yol"] / "kabin_kalibrasyonu" / "alan_kalibrasyonu.json").read_bytes() == b'{"yerel": true}'
 
 

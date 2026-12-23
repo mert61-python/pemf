@@ -308,7 +308,7 @@
         },
         "onayYok": "The import was not confirmed — read the summary and confirm the import.",
         "suruyor": "Another cabin calibration import is in progress — wait for it to finish and try again.",
-        "yedekAtlandi": "The cabin calibration in the backup was not loaded — this computer already has a cabin calibration. If needed, load it with 'Cabin calibration › Import'.",
+        "yedekAtlandi": "The cabin calibration in the backup was not loaded — this computer already has a cabin calibration. If needed, load it with 'Cabin calibration › Service › Import'.",
         "yedekGecersiz": "The cabin calibration in the backup was not loaded: {{neden}}",
         "yedektenYuklendi": "The cabin calibration in the backup was loaded too (this computer had no calibration).",
         "yok": "There is no cabin calibration to export — this computer has no calibration files. Export it from the computer where the calibration was done."
@@ -485,7 +485,7 @@
           "surusKipiDegisti": "The drive mode changed after approval — the plan is not for this mode; not driven. Set ⚡ Drive Mode on the Control tab back to the approved mode, or request a new proposal.",
           "surusKipiKarma": "The drive mode is mixed (some coils one-way, some two-way) — ODAK plans only with all coils two-way or all one-way; not driven. Choose 'All Bipolar' or 'All Unipolar' in ⚡ Drive Mode on the Control tab and recalculate.",
           "tekYonluEgriBozuk": "The one-way duty curve in the calibration is invalid (format or scale) — not driven. Choose 'All Bipolar' in ⚡ Drive Mode on the Control tab, or re-import a calibration that contains a valid one-way curve.",
-          "tekYonluEgriYok": "The calibration has no one-way duty curve for the one-way drive mode — not driven. Choose 'All Bipolar' in ⚡ Drive Mode on the Control tab, or load a calibration that includes the one-way curve with 'Cabin calibration › Import'."
+          "tekYonluEgriYok": "The calibration has no one-way duty curve for the one-way drive mode — not driven. Choose 'All Bipolar' in ⚡ Drive Mode on the Control tab, or load a calibration that includes the one-way curve with 'Cabin calibration › Service › Import'."
         },
         "izgaraOlcum": {
           "az": "only {{eslesen}} wells verified, at least {{en_az}} needed",
