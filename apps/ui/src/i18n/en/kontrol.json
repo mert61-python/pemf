@@ -138,6 +138,8 @@
     "manuelBaslatilamadi": "The manual session could not be started (there may already be an active session).",
     "manuelBaslik": "Manual Mode — Per-Coil Control",
     "onceBaglanin": "Connect to the device first — a session cannot be started without a connection.",
+    "ornekSecilmedi": "No sample selected",
+    "ornekSecilmediGovde": "Select a sample above before starting the session. The session is saved to the history together with the sample information.",
     "otomatikAciklama": "Select the target condition; the system sets literature-based parameters automatically.",
     "otomatikBaslat": "🤖 Start Automatic Session",
     "otomatikBaslik": "Preset (literature) — dose by goal",

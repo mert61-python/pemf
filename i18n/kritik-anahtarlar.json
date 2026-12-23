@@ -424,6 +424,20 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.ornekSecilmedi",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "K-e28: araştırma profilinde örnek seçilmedi (seans başlatma kapısı, başlık)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kontrol.ekran.ornekSecilmediGovde",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/screens/ControlScreen.tsx",
+   "aciklama": "K-e28: araştırma profilinde seansı başlatmadan önce örnek seçin"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "kontrol.ekran.gecersizDeger",
    "tur": "seans",
    "kaynak": "apps/ui/src/screens/ControlScreen.tsx",

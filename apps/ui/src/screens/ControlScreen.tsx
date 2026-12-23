@@ -301,9 +301,11 @@ export function ControlScreen() {
   // normalde HİÇ düşülmez; bu SON SAVUNMA hattıdır (ör. seçim oturum ortasında düşerse).
   const requirePatient = async (): Promise<boolean> => {
     if (selectedPatient?.id || (patientName ?? "").trim()) return true;
+    // K-e28 (UX-041): araştırma profilinde kayıt "Örnek / Denek" — kapı metni profil sözlüğüyle (kritik; kapının kendisi aynı).
+    const arastirma = userMode === "researcher";
     platformAlert(
-      t("kontrol.ekran.hastaSecilmedi"),
-      t("kontrol.ekran.hastaSecilmediGovde")
+      arastirma ? t("kontrol.ekran.ornekSecilmedi") : t("kontrol.ekran.hastaSecilmedi"),
+      arastirma ? t("kontrol.ekran.ornekSecilmediGovde") : t("kontrol.ekran.hastaSecilmediGovde")
     );
     return false;
   };
