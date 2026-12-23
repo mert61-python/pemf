@@ -120,7 +120,18 @@ def add_new_patient(patient: PatientInput, request: Request):
     payload = patient.dict()
     patient_id = payload.pop("id", "") or ""
     if patient_id:
-        success = db.update_patient(patient_id, payload)
+        # ⚠️ Y659 (R4a-7 R4a7-TD-1, KRİTİK): GÜNCELLEME yalnız GÖNDERİLEN alanları yazar. `patient.dict()` model varsayılanları (`str = ""`)
+        # yüzünden gönderilmeyen her alanı "" taşıyordu → arayüzün yalnız değişeni gönderen düzenlemesi (`duzenlemePayloadu`, lost-update
+        # savunması) ırkı değişen hastanın adını, türünü, yaşını, sahibini, telefonunu, e-postasını SİLİYORDU (2.4.2'de de). Açıkça ""
+        # gönderilen alan BOŞALTILIR (kullanıcı kutuyu sildi). Emsal: `settings_router.update_settings` "CANLI KAYIP" (`exclude_unset`).
+        # Ekleme kolu (aşağıda) AYNEN — tam satır. Kapı: tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py.
+        gonderilen = patient.dict(exclude_unset=True)
+        gonderilen.pop("id", None)
+        if not gonderilen:
+            # Hiçbir alan değişmeden "Güncelle" (arayüz yalnız `{id}` gönderir): kayda DOKUNULMAZ — hasta varsa başarı (eskiden bu
+            # istek bütün alanları siliyordu), yoksa "error" (eski güncelleme koluyla aynı sonuç).
+            return {"status": "success" if db.get_patient(patient_id) else "error", "patient_id": patient_id}
+        success = db.update_patient(patient_id, gonderilen)
         return {"status": "success" if success else "error", "patient_id": patient_id}
     # ⚠️ D2.41 (B-2.11): hastanın SAHİBİ sunucu kuralından (jeton; kanıtsız kayıtlı-hekim beyanı → sahipsiz; operatörsüz
     # klinikte beyan — Kural 2). Eskiden LAN'dan jetonsuz başka bir hekimin adına hasta açılabiliyordu ("Benim" listesine).
