@@ -101,6 +101,9 @@ const HAZIRLIK_UYARI_MS = 45000;
 /** Hazırlığın ÜST SINIRI — kare akışı sonsuza kadar pil/veri yakmasın. ⚠️ YALNIZ hazırlık:
  *  süren bir seansı KESMEZ (onun kendi süre-watchdog'u var). */
 const HAZIRLIK_TAVAN_MS = 120000;
+/** UX-083 (istem 136B G5b-3a): araştırma hazırlığında yerleştirme ipucu ("Fantomu tepsinin ortasına düz yerleştirin…") 2. saniyede, özne
+ *  zaten yerindeyken çıkıyordu → yalnız bu süre özne bulunamadıysa. */
+const OZNE_IPUCU_MS = 10000;
 /** Bu değerin altındaki güven "sınırda" sayılır ve operatöre ayrıca işaretlenir. */
 const DUSUK_GUVEN = 0.5;
 /** AP-B4: sunucu öneri için 120 sn'den eski konumu reddeder (`/propose` tazelik); pencere bundan biraz önce "konum eskidi" der. */
@@ -1568,7 +1571,7 @@ export function AiProPanel({
     : arastirmaKipi
       ? asamaMetniArastirma({
           ozne: modelProf.ozne,
-          ozneIpucu: modelProf.ozneIpucu,
+          ozneIpucu: hazirlikGecen >= OZNE_IPUCU_MS ? modelProf.ozneIpucu : "",
           hedefEtiketi: modelProf.hedefEtiketi,
           hedefEtiketiKucuk: modelProf.hedefEtiketiKucuk,
           ozneVar: IS_WEB ? ozneVar || catDetected : catDetected,
@@ -1869,7 +1872,9 @@ export function AiProPanel({
         <>
           <KalibrasyonRozeti
             yontem={yontemAktif}
-            gorunur={(hazirlik || running) && !kameraKoptu}
+            // UX-083: hazırlıkta konum yöntemi gelmeden "3B konum ölçülüyor — ilk ölçüm bekleniyor" ayrı ileti olarak çıkmaz — adım şeritteki
+            // ilerleme satırında (◌ kabin konumu).
+            gorunur={(hazirlik || running) && !kameraKoptu && (running || !!yontemAktif)}
             kameraAcik={hazirlik || running}
             localized={detected}
             kapiEylem={kapiEylemAktif}
@@ -1893,6 +1898,18 @@ export function AiProPanel({
           {/* AP-21: `GenisletilebilirMetin` stili içteki METNE gider; satırda esneyen onun KABI olmalı — yoksa uzun kapı nedeni
               "Vazgeç"i şeridin dışına iter (D ekran görüntüsü 14-11). */}
           <View style={styles.hazirlikMetinKap} testID="aipro-hazirlik-metin-kap">
+            {/* UX-083: hazırlığın ilk saniyelerinde 3 ayrı ileti (kamera açılıyor · konum ölçülüyor · yerleştirme ipucu) yerine TEK ilerleyen
+                satır: ✓ / ◌ kamera · kabin konumu · özne (yalnız araştırma, konumlanana dek). */}
+            {arastirmaKipi && !detected && !oneriHatasi ? (
+              <Text style={styles.hazirlikIlerleme} testID="aipro-hazirlik-ilerleme">
+                {t("ai.pro.hazirlikIlerleme", {
+                  kamera: overlayB64 ? "✓" : "◌",
+                  konum: yontemAktif ? "✓" : "◌",
+                  ozne: (ozneVar || catDetected) ? "✓" : "◌",
+                  ozneAdi: modelProf.ozne,
+                })}
+              </Text>
+            ) : null}
             <GenisletilebilirMetin style={styles.hazirlikMetin} satir={3} testID="aipro-hazirlik-metni">
               {oneriHatasi || seritMetni}
             </GenisletilebilirMetin>
@@ -2173,6 +2190,7 @@ const styles = StyleSheet.create({
   // R242 R2 izleme (dokunma hedefi cırcırı): Vazgeç / Bitir / Sürdür / Öneriyi göster / İşaretleri denetle ölçekle küçülmeyen 44 px taban
   hazirlikIptal: { paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: 6, backgroundColor: "#334155", flexShrink: 0,
     minHeight: touch.min, justifyContent: "center" },
+  hazirlikIlerleme: { color: "#cbd5e1", fontSize: typography.small, fontWeight: "700", marginBottom: 2 },
   hazirlikIptalMetin: { color: "#e2e8f0", fontWeight: "700", fontSize: typography.small },
   // TE-4 (Y521): kayıp duraklatması kutusu — neden + açıklama + [Sürdür] [Bitir] alt alta
   kayipKutu: { flexDirection: "column", alignItems: "stretch" },

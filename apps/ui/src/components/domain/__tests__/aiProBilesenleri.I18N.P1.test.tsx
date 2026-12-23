@@ -424,7 +424,7 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
     expect(m).not.toContain("Adım");
   });
 
-  it("hazırlık şeridi (özne aranıyor): TR özne + ipucu; EN 'Looking for the phantom…'", async () => {
+  it("hazırlık şeridi (özne aranıyor): TR özne + ilerleme satırı, 10 sn sonra ipucu (UX-083); EN 'Looking for the phantom…'", async () => {
     let u = await arastirmaPanel();
     await act(async () => {
       fireEvent.press(u.getByLabelText(/Fantom Tümör/));
@@ -433,6 +433,10 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
       fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat"));
     });
     await act(async () => {});
+    // UX-083: yerleştirme ipucu yalnız özne 10 sn'de bulunamadıysa — önce yalnız "aranıyor" + ilerleme satırı
+    expect(metin(u)).not.toContain("Fantomu tepsinin ortasına");
+    expect(metin(u)).toContain("◌ kamera · ◌ kabin konumu · ◌ fantom");
+    for (let i = 0; i < 11; i++) await act(async () => { jest.advanceTimersByTime(1000); });
     expect(metin(u)).toContain("🔎 fantom aranıyor… Fantomu tepsinin ortasına düz yerleştirin; kabin işareti de kadrajda kalsın.");
     u.unmount();
     await enYap();
@@ -444,6 +448,8 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
       fireEvent.press(u.getByLabelText("Start the AI Pro autonomous session"));
     });
     await act(async () => {});
+    expect(metin(u)).toContain("◌ camera · ◌ cabin position · ◌ phantom");
+    for (let i = 0; i < 11; i++) await act(async () => { jest.advanceTimersByTime(1000); });
     expect(metin(u)).toContain("🔎 Looking for the phantom… Place the phantom flat in the middle of the tray; keep the cabin marker in the frame too.");
   });
 });

@@ -1210,6 +1210,7 @@
       "oneriDenenecek": "The recommendation could not be obtained — localization is continuing, it will be retried.",
       "oneriDeneniyor": "The recommendation could not be obtained — localization is continuing, it is being retried."
     },
+    "hazirlikIlerleme": "{{kamera}} camera · {{konum}} cabin position · {{ozne}} {{ozneAdi}}",
     "hazirlikIptal": "Cancel the preparation",
     "hedef": {
       "adsiz": "target",

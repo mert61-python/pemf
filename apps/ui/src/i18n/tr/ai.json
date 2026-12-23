@@ -1210,6 +1210,7 @@
       "oneriDenenecek": "Öneri alınamadı — konumlandırma sürüyor, tekrar denenecek.",
       "oneriDeneniyor": "Öneri alınamadı — konumlandırma sürüyor, tekrar deneniyor."
     },
+    "hazirlikIlerleme": "{{kamera}} kamera · {{konum}} kabin konumu · {{ozne}} {{ozneAdi}}",
     "hazirlikIptal": "Hazırlığı iptal et",
     "hedef": {
       "adsiz": "hedef",
