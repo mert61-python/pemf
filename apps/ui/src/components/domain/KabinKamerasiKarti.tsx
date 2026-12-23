@@ -53,7 +53,13 @@ interface Aday {
  * tek ileti (seçilmedi / bağlı değil / seçili) + [Kameraları tara] — açıklama ve odak satırı yok (bulanıklığı KP2 kalite kapısı şeritte
  * söyler). Tarama / aday listesi AYNEN. Eski sunucu bağlılığı bildirmezse (`bagli === null`) gizlenmez. AiHub çağrıları prop'suz → AYNEN.
  */
-export function KabinKamerasiKarti({ kilitli = false, ozet = false }: { kilitli?: boolean; ozet?: boolean }) {
+/**
+ * INC-B-18 (erken inceleme B:G5b-3a G5b3a-2 / PUI-02 / O1, Y650): `ozet` kipinde kart "seçili + bağlı"yken gizleniyordu ama bağlılık yalnız
+ * açılışta okunuyordu; UX-046 "Kamera görüntü vermiyor — … Kabin kamerası kartında «Kameraları tara»ya basın" ve sunucunun
+ * `kimlikBulunamadi` metni GİZLİ karta yönlendiriyordu. `sorun` (YALNIZ AI Pro: kamera kare vermiyor / kamera koptu / hazırlık kamera
+ * hatasıyla durdu): kart gizlenmez ve sorun belirdiğinde durum YENİDEN okunur (GEÇ GELEN VERİ); odak yoklaması bağlılığı da tazeler.
+ */
+export function KabinKamerasiKarti({ kilitli = false, ozet = false, sorun = false }: { kilitli?: boolean; ozet?: boolean; sorun?: boolean }) {
   const { t } = useTranslation();
   const [secili, setSecili] = useState<Secim | null>(null);
   const [yuklendi, setYuklendi] = useState(false);
@@ -80,8 +86,11 @@ export function KabinKamerasiKarti({ kilitli = false, ozet = false }: { kilitli?
 
   // TE-5: kamera açılınca / bırakılınca odak durumu değişir; okunamayan tur eldekini SİLMEZ
   const odakTazele = useCallback(async () => {
-    const r = await apiGet<{ odak?: OdakDurumu } | null>("/settings/kabin-kamerasi", null, { silent: true });
-    if (r) setOdak(r.odak ?? null);
+    const r = await apiGet<({ odak?: OdakDurumu } & Baglanti) | null>("/settings/kabin-kamerasi", null, { silent: true });
+    if (r) {
+      setOdak(r.odak ?? null);
+      baglantiyiAl(r); // INC-B-18: kamera sonradan çıkarıldıysa / takıldıysa bağlılık da tazelenir (yalnız açılışta okunuyordu)
+    }
   }, []);
   useEffect(() => {
     if (!kilitli) return undefined;
@@ -95,6 +104,10 @@ export function KabinKamerasiKarti({ kilitli = false, ozet = false }: { kilitli?
   useEffect(() => {
     void yukle();
   }, [yukle]);
+  // INC-B-18 · GEÇ GELEN VERİ: panel kamera sorunu bildirdiğinde (sonradan) seçim + bağlılık yeniden okunur — bayat "bağlı" kararı kalmaz.
+  useEffect(() => {
+    if (sorun) void yukle();
+  }, [sorun, yukle]);
 
   const tara = async () => {
     /* istanbul ignore if -- ULASILAMAZ: Tara düğmesi kilitliyken pasif (tek çağıran) */
@@ -129,7 +142,7 @@ export function KabinKamerasiKarti({ kilitli = false, ozet = false }: { kilitli?
     }
   };
 
-  if (ozet && yuklendi && secili && bagli === true && !adaylar && !taraniyor) return null;
+  if (ozet && !sorun && yuklendi && secili && bagli === true && !adaylar && !taraniyor) return null;
 
   return (
     <View style={styles.kutu} testID="kabin-kamerasi-bolumu">

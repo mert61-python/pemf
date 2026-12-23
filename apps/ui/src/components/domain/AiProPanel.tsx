@@ -499,6 +499,8 @@ export function AiProPanel({
   const [webCatDetected, setWebCatDetected] = useState(false);
   /** B3: sunucu önizlemesinin bildirdiği hata (kamera açılamadı / model yüklenemedi) — kamera kutusunda. */
   const [hazirlikHata, setHazirlikHata] = useState("");
+  /** INC-B-18: hazırlık hatasının SINIFI (`kamera…` → kabin kamerası kartı gizlenmez). */
+  const [hazirlikHataKodu, setHazirlikHataKodu] = useState("");
   const [busy, setBusy] = useState(false);
   /**
    * 🔴 HAZIRLIK AŞAMASI (saha bildirimi 2026-08-24) — AI Pro mobilde HİÇ BAŞLAMIYORDU.
@@ -725,6 +727,7 @@ export function AiProPanel({
         setHazirlik(false);
         oneriIstendiRef.current = false;
         setHazirlikHata(st.hazirlikHata);
+        setHazirlikHataKodu(typeof st.hazirlikHataKodu === "string" ? st.hazirlikHataKodu : "");
         platformAlert(i18n.t("ai.pro.uyari.sunucuKamerasi"), st.hazirlikHata);
       }
       // ORTA fix: organId'yi YALNIZ aktif seansta backend'den senkronla. Seans yokken kullanıcının seçtiği
@@ -1589,6 +1592,18 @@ export function AiProPanel({
    *  numuneyi ortaya düz yerleştirin" — yanlış yere yönlendiriyordu, kalibrasyon yokluğu söylenmiyordu. Artık asıl neden söylenir ve
    *  numune ipucu bastırılır. WS kopukken "kamera görüntü vermiyor" DENMEZ (kamera sağlam olabilir). */
   const kameraKareYok = arastirmaKipi && IS_WEB && hazirlik && !overlayB64 && !!wsConnected && hazirlikGecen >= KAMERA_KARE_YOK_MS;
+  /** INC-B-18 (erken inceleme B:G5b-3a, Y650): kamera kare vermiyor / koptu / hazırlık kamera hatasıyla durdu → AI Pro'daki kabin kamerası
+   *  kartı (UX-088 özet) GİZLENMEZ — iletiler kullanıcıyı onun «Kameraları tara»sına yönlendiriyor. Sorun görüldükten sonra kamera yeniden
+   *  kare verene dek açık kalır (ileti "hazırlığı durdurup … tara" der; durdurunca `kameraKareYok` düşer). GEÇ GELEN VERİ: her çizimde. */
+  const kameraSorunuSimdi =
+    kameraKareYok || kameraKoptu || (!!hazirlikHata && hazirlikHataKodu.startsWith("kamera"));
+  const [kameraSorunuGoruldu, setKameraSorunuGoruldu] = useState(false);
+  useEffect(() => {
+    if (kameraSorunuSimdi) setKameraSorunuGoruldu(true);
+  }, [kameraSorunuSimdi]);
+  useEffect(() => {
+    if (overlayB64) setKameraSorunuGoruldu(false);
+  }, [overlayB64]);
   // kalibrasyon kartı yalnız araştırmada çizilir → `kalibrasyonYok` kedide hiç kurulmaz
   const yonlendirmeEngeli = kameraKareYok || kalibrasyonYok;
   /** Şerit metni: araştırmada özneyi/hedefi model adıyla söyler. */
@@ -1769,7 +1784,10 @@ export function AiProPanel({
 
       {/* T3 · Y190: kabin kamerası seçimi burada (Ayarlar'dan kalktı) — bu makinede; hazırlık / seans kamerayı tutarken kilitli. */}
       {/* UX-088: AI Pro'da özet kip — kamera seçili + bağlıysa kart gizli, değilse tek ileti + [Kameraları tara]. */}
-      {kabinKamerasiKullanilir() ? <KabinKamerasiKarti kilitli={modelKilitli} ozet /> : null}
+      {/* INC-B-18: kamera sorunu varken (ya da görüldüyse, kamera yeniden kare verene dek) kart özet kipinde de görünür. */}
+      {kabinKamerasiKullanilir() ? (
+        <KabinKamerasiKarti kilitli={modelKilitli} ozet sorun={kameraSorunuSimdi || kameraSorunuGoruldu} />
+      ) : null}
       {/* KD · Y260: kabin kalibrasyonu (sabit düzlem) — araştırma modelinde, HER platformda (kare arka uçtaki kabin kamerasından gelir);
           hazırlık / seans sürerken kilitli (sunucu da 409 verir). Petri / fantom sürüşü geçerli kalibrasyon olmadan başlamaz (Y259). */}
       {arastirmaKipi && (hedefModeli === "petri" || hedefModeli === "fantom") ? (
