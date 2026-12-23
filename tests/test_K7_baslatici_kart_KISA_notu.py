@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -22,6 +23,25 @@ import pytest
 KOK = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KOK / "scripts"))
 sn = importlib.import_module("surum_notlari")
+
+#: Yayınlanmış 2.4.2'nin commit'i (`release(2.4.2): R4b paketleri — manifest + … güncelleme kartı notu YEREL`) — `yayin/2.4.3`'ün atası; CI
+#: backend işleri tam geçmişle çeker (tests.yml `fetch-depth: 0`). INC-C-24 (R4a-2 R4a2-TD-1): karşılaştırma çalışma ağacındaki manifestle
+#: değil BURADAN — R3 manifesti 2.4.3 yazınca test atlıyordu (defterde olmayan D sınıfı atlama → CT1 c atlanan defteri KIRMIZI).
+YAYIN_242 = "80206ea26b13a64f95d8d278f2ab5de0a0cb35cb"
+
+
+def _yayindaki_242_manifesti() -> dict:
+    r = subprocess.run(
+        ["git", "-C", str(KOK), "show", f"{YAYIN_242}:pemf-app-packages/manifest.json"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    # Atlama YOK (D sınıfı deftere giremez): geçmişsiz klonda bu test KIRMIZI olur, nedenini söyler.
+    assert r.returncode == 0, (
+        f"2.4.2 yayın manifesti git'ten okunamadı ({YAYIN_242[:8]}; sığ klon mu?): {r.stderr.strip()[:200]}"
+    )
+    return json.loads(r.stdout)
 
 
 def _surumler() -> dict[str, str]:
@@ -114,10 +134,10 @@ def test_KRITIK_K7_GUNCEL_uygulama_surumunun_kart_notu_var_ve_SIGAR():
 
 
 def test_K7_2_4_2_kisa_notu_YAYINDAKI_manifest_kokuyle_BIREBIR():
-    """2.4.2 kök notu elle (betikle) yazılmıştı; defterdeki kısa not onunla bayt bayt aynı (taşınan metin)."""
-    m = json.loads((KOK / "pemf-app-packages" / "manifest.json").read_text(encoding="utf-8"))
-    if m.get("version") != "2.4.2":
-        pytest.skip("yayın manifesti 2.4.2 değil (R3 yeni manifesti `uygulama` komutuyla yazar)")
+    """2.4.2 kök notu elle (betikle) yazılmıştı; defterdeki kısa not YAYINLANAN manifestle (git, 2.4.2 commit'i) bayt bayt aynı (taşınan
+    metin). Çalışma ağacındaki manifest hangi sürümde olursa olsun ölçer (R3 2.4.3 manifestini yazınca da)."""
+    m = _yayindaki_242_manifesti()
+    assert m["version"] == "2.4.2", m.get("version")
     assert sn.kart_notlari_oku("2.4.2") == {"notes": m["notes"], "notes_en": m["notes_en"]}
 
 
