@@ -119,17 +119,11 @@ it("KRİTİK KP15: Gelişmiş açılınca elle kalibrasyon notları, Kalibre et,
   expect(e.queryByTestId("kabin-kalibrasyonu-elle")).toBeNull();
 });
 
-it("KRİTİK KP15: kilitliyken temel akış + katlardaki düğmeler PASİF", async () => {
+it("KRİTİK KP15 + UX-081: kilitliyken kart durum satırına katlanır — temel akış ve katların düğmeleri YOK (pasif kopya da yok)", async () => {
   const e = await ekran("fantom", true);
-  expect(e.getByTestId("kabin-kalibrasyonu-isaret-denetle").props.accessibilityState?.disabled).toBe(true);
-  expect(e.getByTestId("kabin-kalibrasyonu-dogrula-baslat").props.accessibilityState?.disabled).toBe(true);
-  expect(e.getByText("AI Pro hazırlığı / seansı sürerken kalibrasyon değiştirilemez.")).toBeTruthy();
-  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-numune-ac"));
-  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
-  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac"));
-  for (const id of ["taban-uygula", "fantom-kaydet", "baslat", "devam-et"]) {
-    expect(e.getByTestId(`kabin-kalibrasyonu-${id}`).props.accessibilityState?.disabled).toBe(true);
-  }
+  expect(e.getByTestId("kabin-kalibrasyonu-isaret-durum")).toBeTruthy();
+  for (const id of ["isaret-denetle", "dogrula-baslat", "gelismis-ac", "elle-ac", "baslat", "numune-ac", "taban-uygula", "fantom-kaydet", "devam-et", "yeniden-kare"]) expect(e.queryByTestId(`kabin-kalibrasyonu-${id}`)).toBeNull();
+  expect(e.queryByText("AI Pro hazırlığı / seansı sürerken kalibrasyon değiştirilemez.")).toBeNull();
 });
 
 it("KP15: 'son oynama' notu yalnız son 24 saatte; eski oynama gösterilmez", async () => {

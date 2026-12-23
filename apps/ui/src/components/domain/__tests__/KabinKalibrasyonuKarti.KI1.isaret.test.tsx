@@ -186,15 +186,19 @@ it("KRİTİK: son denetimde işaretler KAPALI ama kayıtlı poz geçerli → 'so
   expect(e2.getByTestId("kabin-kalibrasyonu-elle-kaynak")).toBeTruthy();
 });
 
-it("Elle kalibrasyon bölümü aç / kapa · kilitliyken İşaretleri denetle PASİF · EN", async () => {
+it("Elle kalibrasyon bölümü aç / kapa · kilitliyken kart katlı (UX-081: İşaretleri denetle YOK) · EN", async () => {
   await act(async () => {
     await i18n.changeLanguage("en");
   });
-  const e = render(<KabinKalibrasyonuKarti model="petri" kilitli />);
+  const k = render(<KabinKalibrasyonuKarti model="petri" kilitli />);
+  await k.findByTestId("kabin-kalibrasyonu-isaret-durum");
+  expect(k.getByTestId("kabin-kalibrasyonu-isaret-durum").props.children).toBe(doldur(EN["ai.kalibrasyon.isaret.durumHazir"], { n: 8, toplam: 9 }));
+  expect(k.queryByTestId("kabin-kalibrasyonu-isaret-denetle")).toBeNull();
+  expect(k.queryByTestId("kabin-kalibrasyonu-gelismis-ac")).toBeNull();
+  k.unmount();
+  const e = render(<KabinKalibrasyonuKarti model="petri" />);
   await e.findByTestId("kabin-kalibrasyonu-isaret-durum");
   expect(e.getByText(EN["ai.kalibrasyon.isaret.aciklama"])).toBeTruthy();
-  expect(e.getByTestId("kabin-kalibrasyonu-isaret-durum").props.children).toBe(doldur(EN["ai.kalibrasyon.isaret.durumHazir"], { n: 8, toplam: 9 }));
-  expect(e.getByTestId("kabin-kalibrasyonu-isaret-denetle").props.accessibilityState?.disabled).toBe(true);
   expect(e.queryByText(EN["ai.kalibrasyon.isaret.elleAc"])).toBeNull(); // KA KP15: elle kalibrasyon "Gelişmiş" katında (kapalı)
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
   expect(e.getByText(EN["ai.kalibrasyon.isaret.elleAc"])).toBeTruthy();

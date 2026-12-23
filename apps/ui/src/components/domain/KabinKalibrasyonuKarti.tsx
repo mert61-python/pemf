@@ -573,6 +573,39 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik }
     </>
   );
 
+  // UX-081 (istem 136B G5b-3a, B1 AZ): hazırlık / seans sürerken (kilitli) kart iki "İşaretleri denetle"den biri (pasif, soluk) + pasif
+  // "Doğrula" + "kalibrasyon değiştirilemez" satırıyla tam açıktı — ilk görülene basınca bir şey olmuyordu. Artık kilitliyken kart DURUM
+  // SATIRINA katlanır: başlık + durum + doğruluk uyarıları (eski kalibrasyon, fantom kalınlığı eksik); düğme yok — tek "İşaretleri denetle"
+  // panelin hazırlık şeridinde (kamera oynamışsa). Yoklama ve `onFantomEksik` sürer (kancalar yukarıda, her çizimde).
+  if (kilitli) {
+    return (
+      <View style={styles.kutu} testID="kabin-kalibrasyonu">
+        <View style={styles.satir}>
+          <Crosshair color={colors.primary} size={20} />
+          <Text style={styles.baslik}>{t("ai.kalibrasyon.baslik")}</Text>
+        </View>
+        {isaretMetni ? (
+          <Text
+            style={[styles.durum, durum?.gecerli ? (sonGecersiz ? styles.dikkat : styles.iyi) : styles.uyari]}
+            testID="kabin-kalibrasyonu-isaret-durum"
+          >
+            {isaretMetni}
+          </Text>
+        ) : null}
+        {durum?.gecerli && durum.eski ? (
+          <Text style={[styles.not, styles.dikkat]} testID="kabin-kalibrasyonu-eski">
+            {t("ai.kalibrasyon.eski", { tarih: String(durum.eskiTarih ?? "").slice(0, 16).replace("T", " ") })}
+          </Text>
+        ) : null}
+        {fantomEksik ? (
+          <Text style={[styles.not, { color: colors.warning, fontWeight: "600" }]} testID="kabin-kalibrasyonu-fantom-eksik">
+            {t("ai.kalibrasyon.fantomEksik")}
+          </Text>
+        ) : null}
+      </View>
+    );
+  }
+
   return (
     <View style={styles.kutu} testID="kabin-kalibrasyonu" onLayout={(e) => setGenislik(Math.round(e.nativeEvent.layout.width) - 2 * spacing.md)}>
       <View style={styles.satir}>
@@ -623,7 +656,6 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik }
           </TouchableOpacity>
         ) : null}
       </View>
-      {kilitli ? <Text style={styles.not}>{t("ai.kalibrasyon.kilitli")}</Text> : null}
 
       {denetleniyor ? (
         <View style={styles.satir} testID="kabin-kalibrasyonu-isaret-araniyor">

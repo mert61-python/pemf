@@ -300,18 +300,13 @@ it("Fantom ayarı yalnız fantom modelinde ve geçerli kalibrasyonda; değerler 
   expect(mockPost.mock.calls[0][1]).toEqual({ kalinlikCm: 3, tumorDerinligiCm: 0.5, boyCm: 10.4, enCm: 6.5 });
 });
 
-it("KRİTİK: hazırlık / seans sürerken (kilitli) kalibre et, doğrula, taban ve devam ÇALIŞMAZ", async () => {
+it("KRİTİK: hazırlık / seans sürerken (kilitli) kalibre et, doğrula, taban ve devam ÇALIŞMAZ — UX-081: kart durum satırına katlanır, düğme YOK", async () => {
   mockGet.mockResolvedValue(GECERLI);
   const ekran = render(<KabinKalibrasyonuKarti model="petri" kilitli />);
-  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
-  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
-  fireEvent.press(await ekran.findByTestId("kabin-kalibrasyonu-baslat"));
-  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-dogrula-baslat"));
-  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-numune-ac")); // KA KP15
-  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-taban-uygula"));
-  fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-devam-et"));
+  expect(await ekran.findByTestId("kabin-kalibrasyonu-isaret-durum")).toBeTruthy();
+  for (const id of ["isaret-denetle", "dogrula-baslat", "gelismis-ac", "elle-ac", "baslat", "numune-ac", "taban-uygula", "fantom-kaydet", "devam-et", "yeniden-kare"]) expect(ekran.queryByTestId(`kabin-kalibrasyonu-${id}`)).toBeNull();
   expect(mockPost).not.toHaveBeenCalled();
-  expect(ekran.getByText(TR["ai.kalibrasyon.kilitli"])).toBeTruthy();
+  expect(ekran.queryByText(TR["ai.kalibrasyon.kilitli"])).toBeNull(); // UX-092: sürekli "değiştirilemez" satırı yok
 });
 
 it("TR + EN: başlık, köşe adları ve sabit metinler iki dilde (TR birebir)", async () => {
