@@ -3742,6 +3742,13 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "ai.pro.kayip.baslikBaslamadi",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/components/domain/AiProPanel.tsx",
+   "aciklama": "K-b3 (R4-D.10): hiç sürülmemiş seansta kayıp başlığı — sürüş bekliyor, neden"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "ai.pro.kayip.aciklama",
    "tur": "seans",
    "kaynak": "apps/ui/src/components/domain/AiProPanel.tsx",

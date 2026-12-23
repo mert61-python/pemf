@@ -25,6 +25,8 @@ BEKLENEN = {
     ("arayuz", "ai.pro.uyari.surdurulemediGovde"),
     ("arayuz", "ai.pro.kayip.surdurEtiket"),
     ("arayuz", "ai.pro.kayip.bitirEtiket"),
+    # K-b3 (B:G2b R4-D.10 → D:G5-S KRİTİK-ADAY): hiç sürülmemiş seansta kayıp başlığı — kardeşi `ai.pro.kayip.baslik` gibi kritik
+    ("arayuz", "ai.pro.kayip.baslikBaslamadi"),
 }
 KATALOG = {
     "sunucu": lambda dil: [KOK / "apps" / "backend" / "i18n" / f"{dil}.json"],
