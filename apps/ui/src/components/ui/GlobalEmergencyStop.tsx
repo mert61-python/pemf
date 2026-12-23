@@ -153,6 +153,8 @@ export function GlobalEmergencyStop({
         onLayout={onYukseklik ? (e) => onYukseklik(Math.ceil(e.nativeEvent.layout.height)) : undefined}
       >
         <Pressable
+          // INC-A-23 (K15): öğretici (A:G8) çubuğu metinle değil bu kararlı kimlikle hedefler — dil / durumdan bağımsız, basılabilir öğede.
+          testID="acil-durdur-cubugu"
           onPress={onPress}
           style={[styles.btn, compact && styles.btnCompact, menuAlti && styles.btnMenuAlti]}
           accessibilityRole="button"
