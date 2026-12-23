@@ -310,8 +310,8 @@
           "use": {
             "u01": "Choose ‘Veterinarian’ and sign in.",
             "u02": "Add a new patient from ‘Patients’.",
-            "u03": "Start a session from ‘Control’ and adjust the coils.",
-            "u04": "Track the session via ‘Sensors’ and ‘Session History’; see clinic stats in ‘Reports’."
+            "u03": "Start a session from ‘Session’ and adjust the coils.",
+            "u04": "Track the session via ‘Sensors’ and ‘History’ › ‘Sessions’; see clinic stats in ‘Reports’."
           },
           "who": "For veterinarians and clinics"
         },
@@ -320,9 +320,9 @@
           "key": "research",
           "use": {
             "u01": "Choose ‘Research’ and sign in.",
-            "u02": "Pick the relevant research model from the ‘AI’ screen.",
+            "u02": "Pick the relevant research model from the ‘Analyses’ screen.",
             "u03": "Upload your image or data file.",
-            "u04": "Review the results and save them to ‘AI History’."
+            "u04": "Review the results and save them to ‘History’ › ‘Analyses’."
           },
           "who": "For researchers and laboratories"
         }

@@ -310,8 +310,8 @@
           "use": {
             "u01": "‘Veteriner Hekim’ profilini seçip girin.",
             "u02": "‘Hastalar’ ekranından yeni hasta ekleyin.",
-            "u03": "‘Kontrol’ ekranından seansı başlatın ve bobinleri ayarlayın.",
-            "u04": "‘Sensörler’ ve ‘Seans Geçmişi’ ile seansı izleyin; ‘Raporlar’ ile klinik istatistiklerinizi görün."
+            "u03": "‘Seans’ ekranından seansı başlatın ve bobinleri ayarlayın.",
+            "u04": "‘Sensörler’ ve ‘Geçmiş’ › ‘Seanslar’ ile seansı izleyin; ‘Raporlar’ ile klinik istatistiklerinizi görün."
           },
           "who": "Veteriner hekimler ve klinikler için"
         },
@@ -320,9 +320,9 @@
           "key": "research",
           "use": {
             "u01": "‘Araştırma’ profilini seçip girin.",
-            "u02": "‘Yapay zekâ’ ekranından ilgili araştırma modelini seçin.",
+            "u02": "‘Analizler’ ekranından ilgili araştırma modelini seçin.",
             "u03": "Görüntü veya veri dosyanızı yükleyin.",
-            "u04": "Sonuçları inceleyip ‘AI Geçmişi’ne kaydedin."
+            "u04": "Sonuçları inceleyip ‘Geçmiş’ › ‘Analizler’e kaydedin."
           },
           "who": "Araştırmacılar ve laboratuvarlar için"
         }

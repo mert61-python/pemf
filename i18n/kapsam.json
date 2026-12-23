@@ -12119,28 +12119,42 @@
     },
     {
      "metin": "‘Sensörler’ ve ‘Geçmiş’ ile seansı izleyin; ‘Raporlar’ ile klinik istatistiklerinizi görün.",
-     "gerekce": "INC-C-25 (R243 G5b-6a — R4a2-X-2) öncesi kılavuz adımı — TR taban karşılığı; uygulamada böyle bir menü yok (dar pencerede ‘Geçmiş’ AI Geçmişi'nin kısa adı) → ui.kilavuz.profiles.p02.use.u04 ‘Seans Geçmişi’",
+     "gerekce": "INC-C-25 / INC-C-26 (R243 G5b-6a — R4a2-X-2, Y638) öncesi kılavuz adımı — TR taban karşılığı; A:G5b-1a'dan beri menüde tek ‘Geçmiş’ (sekmeler ‘Seanslar’ / ‘Analizler’) → ui.kilavuz.profiles.p02.use.u04 ‘Geçmiş’ › ‘Seanslar’",
      "turler": [
       "dizi"
      ]
     },
     {
      "metin": "Sonuçları inceleyip ‘Geçmiş’e kaydedin.",
-     "gerekce": "INC-C-25 (R243 G5b-6a — R4a2-X-2) öncesi kılavuz adımı — TR taban karşılığı; uygulamada böyle bir menü yok (dar pencerede ‘Geçmiş’ AI Geçmişi'nin kısa adı) → ui.kilavuz.profiles.p03.use.u04 ‘AI Geçmişi’",
+     "gerekce": "INC-C-25 / INC-C-26 (R243 G5b-6a — R4a2-X-2, Y638) öncesi kılavuz adımı — TR taban karşılığı; A:G5b-1a'dan beri menüde tek ‘Geçmiş’ (sekmeler ‘Seanslar’ / ‘Analizler’) → ui.kilavuz.profiles.p03.use.u04 ‘Geçmiş’ › ‘Analizler’",
      "turler": [
       "dizi"
      ]
     },
     {
      "metin": "Track the session via ‘Sensors’ and ‘History’; see clinic stats in ‘Reports’.",
-     "gerekce": "INC-C-25 (R243 G5b-6a — R4a2-X-2) öncesi kılavuz adımınin EN sözlük değeri — TR taban karşılığı; uygulamada böyle bir menü yok (dar pencerede ‘Geçmiş’ AI Geçmişi'nin kısa adı) → ui.kilavuz.profiles.p02.use.u04 ‘Session History’",
+     "gerekce": "INC-C-25 / INC-C-26 (R243 G5b-6a — R4a2-X-2, Y638) öncesi kılavuz adımınin EN sözlük değeri — TR taban karşılığı; A:G5b-1a'dan beri menüde tek ‘Geçmiş’ (sekmeler ‘Seanslar’ / ‘Analizler’) → ui.kilavuz.profiles.p02.use.u04 ‘History’ › ‘Sessions’",
      "turler": [
       "dizi"
      ]
     },
     {
      "metin": "Review the results and save them to ‘History’.",
-     "gerekce": "INC-C-25 (R243 G5b-6a — R4a2-X-2) öncesi kılavuz adımınin EN sözlük değeri — TR taban karşılığı; uygulamada böyle bir menü yok (dar pencerede ‘Geçmiş’ AI Geçmişi'nin kısa adı) → ui.kilavuz.profiles.p03.use.u04 ‘AI History’",
+     "gerekce": "INC-C-25 / INC-C-26 (R243 G5b-6a — R4a2-X-2, Y638) öncesi kılavuz adımınin EN sözlük değeri — TR taban karşılığı; A:G5b-1a'dan beri menüde tek ‘Geçmiş’ (sekmeler ‘Seanslar’ / ‘Analizler’) → ui.kilavuz.profiles.p03.use.u04 ‘History’ › ‘Analyses’",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "‘Kontrol’ ekranından seansı başlatın ve bobinleri ayarlayın.",
+     "gerekce": "INC-C-26 (R243 G5b-6a, Y638) öncesi kılavuz adımı — TR taban karşılığı; A:G5b-1a'dan beri menüde ‘Seans’ (araştırmada ‘Deney (AI Pro)’) → ui.kilavuz.profiles.p02.use.u03",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Start a session from ‘Control’ and adjust the coils.",
+     "gerekce": "INC-C-26 (R243 G5b-6a, Y638) öncesi kılavuz adımının EN sözlük değeri — TR taban karşılığı; A:G5b-1a'dan beri menüde ‘Session’ → ui.kilavuz.profiles.p02.use.u03",
      "turler": [
       "dizi"
      ]
