@@ -24,7 +24,8 @@
     "dosyaOkunamadi": "mandal dosyası okunamadı",
     "eylem": {
       "kablo": "USB kablosunu kontrol edin.",
-      "komutReddi": "Cihaz kartı komutu reddetti — bobin ayarlarını (duty / sürüş kipi) kontrol edin; sürerse teknik desteği arayın."
+      "komutReddi": "Cihaz kartı komutu reddetti — bobin ayarlarını (duty / sürüş kipi) kontrol edin; sürerse teknik desteği arayın.",
+      "zamanAsimi": "Bilgisayarın uyku ayarını ve USB kablosunu kontrol edin."
     },
     "neden": {
       "espAlarm": "ESP güvenlik alarmı",
@@ -33,7 +34,7 @@
       "manual": "ACİL DURDUR düğmesi",
       "stmKopusu": "STM32 bağlantı kaybı",
       "uygulamaKapanisi": "uygulama seans ya da bobin çalışırken kapatıldı",
-      "watchdog": "STM32 watchdog zaman aşımı"
+      "watchdog": "cihaz kartı bilgisayardan sinyal alamadı (bilgisayar uykuya geçmiş, donmuş ya da USB kablosu çıkmış olabilir)"
     },
     "onceSifirla": "Yeniden başlatmak için önce \"Kilidi aç\"a basın; kilidi açmak bobinleri başlatmaz.",
     "oncekiOturum": "önceki oturumda ACİL DURDUR — kilidi açılmadı ({{asil}})",

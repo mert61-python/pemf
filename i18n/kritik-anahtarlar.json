@@ -987,7 +987,7 @@
    "anahtar": "guvenlik.mandal.neden.watchdog",
    "tur": "estop",
    "kaynak": "apps/ui/src/components/ui/EstopMandalBandi.tsx",
-   "aciklama": "neden: STM32 watchdog zaman aşımı"
+   "aciklama": "neden: kart bilgisayardan sinyal alamadı (watchdog — uyku / donma / kablo; INC-D-30)"
   },
   {
    "yuzey": "arayuz",
@@ -1009,6 +1009,13 @@
    "tur": "estop",
    "kaynak": "apps/ui/src/components/ui/EstopMandalBandi.tsx",
    "aciklama": "eylem: USB kablosunu kontrol edin"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.mandal.eylem.zamanAsimi",
+   "tur": "estop",
+   "kaynak": "apps/ui/src/components/ui/EstopMandalBandi.tsx",
+   "aciklama": "eylem (watchdog): bilgisayarın uyku ayarını ve USB kablosunu kontrol edin (INC-D-30)"
   },
   {
    "yuzey": "arayuz",

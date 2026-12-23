@@ -101,7 +101,9 @@ describe("EstopMandalBandi — Y4 mandal ve 'Sıfırla'", () => {
   it("neden metinleri iç adları değil operatör dilini gösterir", () => {
     expect(mandalNedeni("stm_disconnected")).toBe("STM32 bağlantı kaybı");
     expect(mandalNedeni("esp_alarm_8_overtemp")).toBe("ESP güvenlik alarmı");
-    expect(mandalNedeni("stm_watchdog_timeout")).toMatch(/watchdog/);
+    // INC-D-30: iç terim "watchdog" DEĞİL — operatör dili (bilgisayardan sinyal gelmedi: uyku / donma / kablo)
+    expect(mandalNedeni("stm_watchdog_timeout")).toMatch(/bilgisayardan sinyal alamadı/);
+    expect(mandalNedeni("stm_watchdog_timeout")).not.toMatch(/watchdog/);
     expect(mandalNedeni("bilinmeyen_ic_ad")).toBe("acil durdurma");
   });
 

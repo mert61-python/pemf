@@ -4,7 +4,7 @@
  *
  * ÖLÇÜLEN: "ACİL DURDUR düğmesi" · "kart komutları reddetti" · "STM32 bağlantı kaybı" — hepsi aynı cümleyi alıyordu ("Bobinlerin
  * durduğunu cihazda kontrol edin… Sıfırla"); kart reddinde NE reddedildiği, kopmada kablonun kontrol edilmesi gerektiği yoktu.
- * SÖZLEŞME: kablo (bağlantı kaybı / watchdog) → "USB kablosunu kontrol edin."; kart reddi → backend'in `eylem` metni (duty reddinde
+ * SÖZLEŞME: kablo (bağlantı kaybı) → "USB kablosunu kontrol edin."; watchdog → uyku ayarı + kablo (INC-D-30); kart reddi → backend'in `eylem` metni (duty reddinde
  * K3: "Bobin 1 çift yönlü kipte en fazla %50 çalışabilir; …"). "Sıfırla" bilinçli eylemi ve "sıfırlama bobinleri başlatmaz" KALIR (Y4).
  */
 let mockSnapshot: Record<string, unknown> = {};
@@ -30,7 +30,8 @@ it("KRITIK K12: bağlantı kaybı → 'USB kablosunu kontrol edin'", () => {
   const m = bant({ aktif: true, neden: "stm_disconnected" });
   expect(m).toContain("USB kablosunu kontrol edin.");
   expect(m).toContain('önce "Kilidi aç"a basın');
-  expect(bant({ aktif: true, neden: "onceki_oturum:stm_watchdog_timeout" })).toContain("USB kablosunu kontrol edin.");
+  // INC-D-30: watchdog = bilgisayardan sinyal gelmedi → uyku ayarı + kablo (yalnız kablo yanlış eylemdi)
+  expect(bant({ aktif: true, neden: "onceki_oturum:stm_watchdog_timeout" })).toContain("Bilgisayarın uyku ayarını ve USB kablosunu kontrol edin.");
 });
 
 it("KRITIK K12: kart reddi → backend'in K3 metni; 'Sıfırla' İKİ KEZ yazılmaz", () => {

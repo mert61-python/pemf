@@ -47,6 +47,6 @@ describe("Y46 — önceki oturumdan kalan mandalın bandı", () => {
   it("KARŞIT: bu oturumdaki mandal 'önceki oturum' DEMEZ", () => {
     const u = bant("manual", false);
     expect(u.queryByText(/önceki oturumda/)).toBeNull();
-    expect(mandalNedeni("stm_watchdog_timeout")).toBe("STM32 watchdog zaman aşımı");
+    expect(mandalNedeni("stm_watchdog_timeout")).toBe("cihaz kartı bilgisayardan sinyal alamadı (bilgisayar uykuya geçmiş, donmuş ya da USB kablosu çıkmış olabilir)"); // INC-D-30
   });
 });

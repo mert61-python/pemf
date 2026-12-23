@@ -62,7 +62,9 @@ export function mandalEylemi(neden?: string, eylem?: string, eylemler?: Partial<
   if (e) return e;
   const n = String(neden || "");
   const ic = n.startsWith("onceki_oturum:") ? n.slice("onceki_oturum:".length) : n;
-  if (ic === "stm_disconnected" || ic === "stm_watchdog_timeout") return i18n.t("guvenlik.mandal.eylem.kablo");
+  if (ic === "stm_disconnected") return i18n.t("guvenlik.mandal.eylem.kablo");
+  // INC-D-30: kartın watchdog'u = bilgisayardan sinyal gelmedi (uyku / donma / kablo) — yalnız "kabloyu kontrol edin" yanlış eylemdi.
+  if (ic === "stm_watchdog_timeout") return i18n.t("guvenlik.mandal.eylem.zamanAsimi");
   if (ic === "stm_komut_reddi") {
     return i18n.t("guvenlik.mandal.eylem.komutReddi");
   }

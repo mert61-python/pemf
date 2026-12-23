@@ -24,7 +24,8 @@
     "dosyaOkunamadi": "latch file could not be read",
     "eylem": {
       "kablo": "Check the USB cable.",
-      "komutReddi": "The device board rejected the command — check the coil settings (duty / drive mode); if it continues, call technical support."
+      "komutReddi": "The device board rejected the command — check the coil settings (duty / drive mode); if it continues, call technical support.",
+      "zamanAsimi": "Check the computer's sleep setting and the USB cable."
     },
     "neden": {
       "espAlarm": "ESP safety alarm",
@@ -33,7 +34,7 @@
       "manual": "EMERGENCY STOP button",
       "stmKopusu": "STM32 connection lost",
       "uygulamaKapanisi": "the app was closed while a session or coil was running",
-      "watchdog": "STM32 watchdog timeout"
+      "watchdog": "the device board stopped getting a signal from the computer (the computer may have gone to sleep or frozen, or the USB cable may be unplugged)"
     },
     "onceSifirla": "To start again, press \"Unlock\" first; unlocking does not start the coils.",
     "oncekiOturum": "EMERGENCY STOP in the previous app run — not unlocked ({{asil}})",

@@ -2266,6 +2266,13 @@
    "muaf": [],
    "birlesikIstisna": [
     {
+     "once": "STM32 watchdog zaman aşımı",
+     "sonra": [
+      "guvenlik.mandal.neden.watchdog"
+     ],
+     "gerekce": "TR DEĞİŞTİ — INC-D-30 (watchdog nedeni sade dil: uyku / donma / kablo; R243 D:G5-S)"
+    },
+    {
      "once": "önceki oturumda ACİL DURDUR — sıfırlanmadı ({{asil}})",
      "sonra": [
       "guvenlik.mandal.oncekiOturum"
