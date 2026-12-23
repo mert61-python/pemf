@@ -45,17 +45,18 @@ BOYUTLAR = [
 GENIS_BOYUTLAR = ("tablet", "tablet-yan", "dizustu", "fullhd", "buyuk")
 #: Tabana YAZILMAYAN bulgu türleri (sahip kararı ihlali tabana kilitlenip "bilinen" sayılmasın — her görüldüğünde YENİ).
 KALICI_TURLER = ("hekim-iki-dokunus",)
-#: Veteriner profilinin 10 ekranı (RouteKey) — AppShell `menu-<rota>` testID'leri.
+#: Veteriner profilinin 10 görünümü: 9 rota (RouteKey — AppShell `menu-<rota>` testID'leri) + B4 Geçmiş'in yapay zekâ SEKMESİ (`rota/sekme`:
+#: önce `menu-<rota>`, sonra ekran içi `<rota>-sekme-<sekme>` — eski `ai_history` ekranı artık Geçmiş'in sekmesi, ölçüden düşmesin).
 EKRANLAR = [
     "ai",
     "dashboard",
     "control",
     "patients",
     "sensors",
-    "history",
+    "gecmis",
+    "gecmis/yapayZeka",
     "kpi",
     "simulator",
-    "ai_history",
     "settings",
 ]
 #: Profil kartının erişim adı — katalog anahtarı (metin değişse de kapı bağlı kalır).
@@ -197,22 +198,33 @@ def taban_yaz(olcumler: list[dict], yol: Path = TABAN) -> None:
 def plan(ekranlar: list[str]) -> list[str]:
     """Kuru plan: her ekranın gezinme kimliği + boyutlar (tarayıcı açmadan)."""
     satir = [f"profil: aria-label = {katalog_degeri(*PROFIL_ANAHTARI)!r}"]
-    satir += [
-        f"ekran {e}: [data-testid=menu-{e}] × " + ", ".join(f"{a} {w}×{h}" for a, w, h in BOYUTLAR) for e in ekranlar
-    ]
+    satir += [f"ekran {e}: {_gezinme(e)} × " + ", ".join(f"{a} {w}×{h}" for a, w, h in BOYUTLAR) for e in ekranlar]
     return satir
 
 
+def _gezinme(ek: str) -> str:
+    """Kuru plan satırı: görünümün gezinme kimlikleri (`rota/sekme` → menü + ekran içi sekme)."""
+    rota, _, sekme = ek.partition("/")
+    return f"[data-testid=menu-{rota}]" + (f" › [data-testid={rota}-sekme-{sekme}]" if sekme else "")
+
+
 def menuye_git(js, ek: str, bekle=None) -> bool:
-    """`menu-<ek>`e tıklar. UX-072 (menü 10 → 6): seyrek ekranlar (Sensörler · Raporlar · Simülasyon · AI Geçmişi) kenar çubuğunda KAPALI
+    """`menu-<ek>`e tıklar. UX-072 (menü 10 → 6): seyrek ekranlar (Sensörler · Raporlar · Simülasyon) kenar çubuğunda KAPALI
     "Daha fazla" grubunun altında — kimlik yoksa grup (`menu-daha-fazla`) açılır, çizim beklenir, bir kez daha denenir. Grup da yoksa False
-    (çağıran "gezinme kimliği bulunamadı" der — sahte boş ölçü olmaz)."""
-    if js(TIK_KIMLIK % json.dumps(f"menu-{ek}")):
+    (çağıran "gezinme kimliği bulunamadı" der — sahte boş ölçü olmaz). B4: `rota/sekme` önce rotaya gider, çizim beklenir, sonra ekran içi
+    sekmeye (`<rota>-sekme-<sekme>`) basar — sekme yoksa False."""
+    bekle = bekle or __import__("time").sleep
+    rota, _, sekme = ek.partition("/")
+    if not js(TIK_KIMLIK % json.dumps(f"menu-{rota}")):
+        if not js(TIK_KIMLIK % json.dumps("menu-daha-fazla")):
+            return False
+        bekle(0.6)
+        if not js(TIK_KIMLIK % json.dumps(f"menu-{rota}")):
+            return False
+    if not sekme:
         return True
-    if not js(TIK_KIMLIK % json.dumps("menu-daha-fazla")):
-        return False
-    (bekle or __import__("time").sleep)(0.6)
-    return bool(js(TIK_KIMLIK % json.dumps(f"menu-{ek}")))
+    bekle(0.6)
+    return bool(js(TIK_KIMLIK % json.dumps(f"{rota}-sekme-{sekme}")))
 
 
 def tara(
@@ -301,7 +313,7 @@ def tara(
                 o.update(ekran=ek, boyut=ad, tik=ok, son=js(SON), hekim=js(HEKIM))
                 sonuc.append(o)
                 png = ws.cagir("Page.captureScreenshot", {"format": "jpeg", "quality": 70})
-                (cikti / f"{ek}__{ad}.jpg").write_bytes(base64.b64decode(png["data"]))
+                (cikti / f"{ek.replace('/', '-')}__{ad}.jpg").write_bytes(base64.b64decode(png["data"]))
         return sonuc
     finally:
         br.kill()

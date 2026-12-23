@@ -1,15 +1,16 @@
 // Author: mertaygn, cglrgrkn
 // ─── Route ───────────────────────────────────────────────────────────────────
+// B4 Geçmiş KABUĞU (istem 136 G5b-1a): seans geçmişi + yapay zekâ geçmişi TEK rota `gecmis` (eski `history` + `ai_history`); içindeki
+// sekmeler `config/access` `gecmisSekmeleri` ile (ev sahibine seans SIZMAZ).
 export type RouteKey =
   | "dashboard"
   | "control"
   | "sensors"
-  | "history"
+  | "gecmis"
   | "patients"
   | "kpi"
   | "simulator"
   | "ai"
-  | "ai_history"
   | "settings";
 
 // ─── Connection ──────────────────────────────────────────────────────────────

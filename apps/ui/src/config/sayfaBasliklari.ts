@@ -11,12 +11,12 @@ function routeMeta(): Record<RouteKey, SayfaMeta> {
     dashboard: { title: i18n.t("kabuk.sayfa.hosGeldiniz"), subtitle: i18n.t("kabuk.sayfa.anaEkranAlt") },
     control: { title: i18n.t("kabuk.sayfa.kontrol"), subtitle: i18n.t("kabuk.sayfa.kontrolAlt") },
     sensors: { title: i18n.t("kabuk.sayfa.sensorler"), subtitle: i18n.t("kabuk.sayfa.sensorlerAlt") },
-    history: { title: i18n.t("kabuk.menu.seansGecmisi"), subtitle: i18n.t("kabuk.sayfa.seansGecmisiAlt") },
+    // B4 (G5b-1a): seans + yapay zekâ geçmişi tek sayfa, sekmeli.
+    gecmis: { title: i18n.t("kabuk.menu.gecmis"), subtitle: i18n.t("kabuk.sayfa.gecmisAlt") },
     patients: { title: i18n.t("kabuk.sayfa.hastalar"), subtitle: i18n.t("kabuk.sayfa.hastalarAlt") },
     kpi: { title: i18n.t("kabuk.sayfa.raporlar"), subtitle: i18n.t("kabuk.sayfa.raporlarAlt") },
     simulator: { title: i18n.t("kabuk.sayfa.simulasyon"), subtitle: i18n.t("kabuk.sayfa.simulasyonAlt") },
     ai: { title: i18n.t("kabuk.menu.akilliTeshis"), subtitle: i18n.t("kabuk.sayfa.teshisAlt") },
-    ai_history: { title: i18n.t("kabuk.sayfa.aiGecmisi"), subtitle: i18n.t("kabuk.sayfa.aiGecmisiAlt") },
     settings: { title: i18n.t("kabuk.menu.ayarlar"), subtitle: i18n.t("kabuk.sayfa.ayarlarAlt") },
   };
 }
@@ -32,9 +32,24 @@ function arastirmaRouteMeta(): Partial<Record<RouteKey, SayfaMeta>> {
     kpi: { title: i18n.t("kabuk.sayfa.raporlar"), subtitle: i18n.t("kabuk.sayfa.raporlarAltArastirma") },
     simulator: { title: i18n.t("kabuk.sayfa.simulasyon"), subtitle: i18n.t("kabuk.sayfa.simulasyonAltArastirma") },
     ai: { title: i18n.t("kabuk.menu.akilliTeshis"), subtitle: i18n.t("kabuk.sayfa.teshisAltArastirma") },
+    gecmis: { title: i18n.t("kabuk.menu.gecmis"), subtitle: i18n.t("kabuk.sayfa.gecmisAltArastirma") },
+  };
+}
+
+/**
+ * B4 (G5b-1a): ev sahibinin Geçmiş'i YALNIZ yapay zekâ geçmişidir (seans sekmesi yok — `config/access` `GECMIS_SEKMELERI`) → başlık eskisi
+ * gibi "AI Analiz Geçmişi"; "Seanslar · …" alt başlığı ev sahibine seans VAR demezdi.
+ */
+function evSahibiRouteMeta(): Partial<Record<RouteKey, SayfaMeta>> {
+  return {
+    gecmis: { title: i18n.t("kabuk.sayfa.aiGecmisi"), subtitle: i18n.t("kabuk.sayfa.aiGecmisiAlt") },
   };
 }
 
 export function sayfaBasligi(userMode: string | null, route: RouteKey): SayfaMeta {
-  return (userMode === "researcher" && arastirmaRouteMeta()[route]) || routeMeta()[route];
+  return (
+    (userMode === "researcher" && arastirmaRouteMeta()[route]) ||
+    (userMode === "pet_owner" && evSahibiRouteMeta()[route]) ||
+    routeMeta()[route]
+  );
 }

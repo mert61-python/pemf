@@ -24,6 +24,12 @@
     "tumHesaplarGovde": "Bu cihazda açık {{hesapSayisi}} e-posta hesabının hepsinden çıkılacak; tekrar girmek için e-posta ve şifre gerekir.",
     "tumunden": "Tümünden çık"
   },
+  "gecmis": {
+    "analizler": "Analizler",
+    "seanslar": "Seanslar",
+    "sekmeler": "Geçmiş türü",
+    "yapayZeka": "Yapay zekâ"
+  },
   "genisletilebilir": {
     "dahaAz": "Daha az",
     "kisaltIpucu": "Metni kısaltmak için dokunun",
@@ -109,6 +115,8 @@
     "anaEkranAlt": "Bugün Hangi Dostumuza Seans Yapıyoruz?",
     "anaEkranAltArastirma": "Bugün hangi örnekle çalışıyoruz?",
     "ayarlarAlt": "Cihaz tercihleri ve gelişmiş mod.",
+    "gecmisAlt": "Seanslar · yapay zekâ sonuçları tek yerde",
+    "gecmisAltArastirma": "Seanslar · analiz sonuçları tek yerde",
     "hastalar": "Hasta Kayıtları",
     "hastalarAlt": "Dostlarımızın bilgileri.",
     "hosGeldiniz": "Hoş Geldiniz",

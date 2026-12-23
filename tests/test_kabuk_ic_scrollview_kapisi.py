@@ -33,6 +33,7 @@ _KABUK_EKRANLARI = (
     "AiHubScreen.tsx",
     "ControlScreen.tsx",
     "DashboardScreen.tsx",
+    "GecmisScreen.tsx",
     "KpiDashboardScreen.tsx",
     "PatientScreen.tsx",
     "SensorMonitorScreen.tsx",

@@ -2,7 +2,7 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BackHandler, Image, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View, PanResponder } from "react-native";
-import { Activity, BarChart3, Bell, BrainCircuit, ClipboardList, History, LayoutDashboard, MoreHorizontal, Settings, SlidersHorizontal, Waves, Users, Heart, Stethoscope, FlaskConical, ChevronDown, LogOut, Check, Mail, type LucideIcon } from "lucide-react-native";
+import { Activity, BarChart3, Bell, BrainCircuit, History, LayoutDashboard, MoreHorizontal, Settings, SlidersHorizontal, Waves, Users, Heart, Stethoscope, FlaskConical, ChevronDown, LogOut, Check, Mail, type LucideIcon } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -81,26 +81,25 @@ const logoutOgesi = (t: TFunction): Extract<NavEntry, { kind: "action" }> => ({
 // Görünürlük profile göre config/access (canAccess) ile filtrelenir; SIRA ve gruplama aşağıdaki MENU_DUZENI'nden (UX-072).
 // UX-078 (Y562 karar 8): menü "Teşhis" DEMEZ (uyarı "ön değerlendirmedir, kesin tanı değildir") — "Yapay zekâ"; ev sahibinde "Kedim".
 // Sayfa başlığı `kabuk.menu.akilliTeshis` = "Yapay zekâ ile ön değerlendirme" (sayfaBasliklari). Kapı: AppShell.UX078.adlar.test.tsx.
-// UX-072: adlar işi söyler — Kontrol → "Seans" (araştırmada "Deney (AI Pro)"), Seans Geçmişi → "Geçmiş", araştırmada Yapay zekâ → "Analizler",
-// ev sahibinde Hastalar → "Hayvanlarım" ve AI Geçmişi → "Geçmiş" (onun tek geçmişi).
+// UX-072: adlar işi söyler — Kontrol → "Seans" (araştırmada "Deney (AI Pro)"), araştırmada Yapay zekâ → "Analizler", ev sahibinde Hastalar →
+// "Hayvanlarım". B4 (G5b-1a): Seans Geçmişi + AI Geçmişi TEK öğe "Geçmiş" (`gecmis`; sekmeleri GecmisScreen / config/access).
 const navOgeleri = (t: TFunction, arastirma: boolean, evSahibi: boolean): NavItem[] => [
   { key: "dashboard", label: t("kabuk.menu.anaEkran"), icon: LayoutDashboard },
   { key: "control", label: arastirma ? t("kabuk.menu.deney") : t("kabuk.menu.seans"), icon: SlidersHorizontal },
   // ODD K-2: araştırmada menü "Örnekler" (sayfa başlığı zaten "Örnek / Denek Kayıtları").
   { key: "patients", label: evSahibi ? t("kabuk.menu.hayvanlarim") : arastirma ? t("kabuk.menu.ornekler") : t("kabuk.menu.hastalar"), icon: Users },
   { key: "ai", label: evSahibi ? t("kabuk.menu.kedim") : arastirma ? t("kabuk.menu.analizler") : t("kabuk.menu.yapayZeka"), icon: BrainCircuit },
-  { key: "history", label: t("kabuk.menu.gecmis"), icon: History },
+  { key: "gecmis", label: t("kabuk.menu.gecmis"), icon: History },
   { key: "settings", label: t("kabuk.menu.ayarlar"), icon: Settings },
   { key: "sensors", label: t("kabuk.menu.sensorler"), icon: Activity },
   { key: "kpi", label: t("kabuk.menu.raporlar"), icon: BarChart3 },
   { key: "simulator", label: t("kabuk.menu.simulasyon"), icon: Waves },
-  { key: "ai_history", label: evSahibi ? t("kabuk.menu.gecmis") : t("kabuk.menu.aiGecmisi"), icon: ClipboardList },
 ];
 
 /**
  * UX-072 (+109 / +111; Y562 karar 1, taslak `ZINCIR\ux\taslak\ux3\png\ana-{V,A,S}-ideal-1*`): menü 10 → 6 + "Daha fazla".
- *  - `ana`: kenar çubuğu / rayda SIRAYLA çizilen öğeler; kalan erişilebilir rotalar "Daha fazla ▸" altında (Sensörler · Raporlar · Simülasyon ·
- *    AI Geçmişi — seyrek işler). Ev sahibinde kalan YOK → "Daha fazla" çizilmez.
+ *  - `ana`: kenar çubuğu / rayda SIRAYLA çizilen öğeler; kalan erişilebilir rotalar "Daha fazla ▸" altında (Sensörler · Raporlar · Simülasyon —
+ *    seyrek işler; AI Geçmişi B4'ten beri Geçmiş'in sekmesi). Ev sahibinde kalan YOK → "Daha fazla" çizilmez.
  *  - `alt`: telefonun alt menüsü (UX-111: Ana Ekran · Seans · Hastalar · Geçmiş + "Daha Fazla" çekmecesi; ev sahibinde Kedim · Hayvanlarım ·
  *    Geçmiş · Ayarlar, "Daha Fazla" YOK — UX-109; çıkış profil menüsünde).
  * ERİŞİM burada DEĞİL: düzende olup profilin erişemediği rota çizilmez (`canAccess`), düzende olmayan erişilebilir rota "Daha fazla"ya düşer —
@@ -108,12 +107,12 @@ const navOgeleri = (t: TFunction, arastirma: boolean, evSahibi: boolean): NavIte
  */
 const MENU_DUZENI: Record<"klinik" | "evSahibi", { ana: RouteKey[]; alt: RouteKey[] }> = {
   klinik: {
-    ana: ["dashboard", "control", "patients", "ai", "history", "settings"],
-    alt: ["dashboard", "control", "patients", "history"],
+    ana: ["dashboard", "control", "patients", "ai", "gecmis", "settings"],
+    alt: ["dashboard", "control", "patients", "gecmis"],
   },
   evSahibi: {
-    ana: ["ai", "patients", "ai_history", "settings"],
-    alt: ["ai", "patients", "ai_history", "settings"],
+    ana: ["ai", "patients", "gecmis", "settings"],
+    alt: ["ai", "patients", "gecmis", "settings"],
   },
 };
 

@@ -60,7 +60,7 @@ jest.mock("@/screens/SettingsScreen", () => ({ SettingsScreen: () => require("re
 jest.mock("@/screens/AiHistoryScreen", () => ({ AiHistoryScreen: () => require("react").createElement(require("react-native").Text, null, "EKRAN:ai_history") }));
 
 import React from "react";
-import { act, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 import { PemfApp } from "@/PemfApp";
 
 const OTURUM = { email: "dr@klinik.com" };
@@ -91,10 +91,44 @@ describe("yönlendirici", () => {
   it("her rota kendi tembel ekranını çizer", async () => {
     const u = render(<PemfApp />);
     expect(u.getByText("EKRAN:dashboard")).toBeTruthy(); // veteriner açılış rotası
-    for (const r of ["control", "sensors", "history", "patients", "kpi", "simulator", "ai", "ai_history", "settings"]) {
+    for (const r of ["control", "sensors", "patients", "kpi", "simulator", "ai", "settings"]) {
       await act(async () => { mockKabuk!.onRouteChange(r); });
       expect(await u.findByText(`EKRAN:${r}`)).toBeTruthy();
       expect(mockKabuk!.activeRoute).toBe(r);
+    }
+  });
+
+  // B4 (G5b-1a): eski "history" + "ai_history" TEK rota "gecmis" → Geçmiş kabuğu; içerik ekranları (tembel) onun sekmeleri.
+  it("KRİTİK (B4): 'gecmis' rotası Geçmiş kabuğunu çizer — veteriner seans geçmişiyle açılır, sekmeyle yapay zekâ geçmişi", async () => {
+    const u = render(<PemfApp />);
+    await act(async () => { mockKabuk!.onRouteChange("gecmis"); });
+    expect(mockKabuk!.activeRoute).toBe("gecmis");
+    expect(u.queryByTestId("gecmis-ekrani")).not.toBeNull(); // kabuk EAGER — rota çizimi beklemeden iddia (findBy atışı assert sayılmaz)
+    expect(await u.findByText("EKRAN:history")).toBeTruthy();
+    expect(u.queryByText("EKRAN:ai_history")).toBeNull();
+    await act(async () => { fireEvent.press(u.getByTestId("gecmis-sekme-yapayZeka")); });
+    expect(u.queryByText("EKRAN:history")).toBeNull(); // basış seans içeriğini HEMEN kaldırır
+    expect(await u.findByText("EKRAN:ai_history")).toBeTruthy();
+    expect(u.queryByText("EKRAN:history")).toBeNull();
+  });
+
+  it("KRİTİK (B4): ev sahibinin Geçmiş'i YALNIZ yapay zekâ geçmişi — seans geçmişi ve sekme çubuğu YOK", async () => {
+    mockKip = "pet_owner";
+    const u = render(<PemfApp />);
+    await act(async () => { mockKabuk!.onRouteChange("gecmis"); });
+    expect(mockKabuk!.activeRoute).toBe("gecmis");
+    expect(u.queryByTestId("gecmis-ekrani")).not.toBeNull();
+    expect(await u.findByText("EKRAN:ai_history")).toBeTruthy();
+    expect(u.queryByText("EKRAN:history")).toBeNull();
+    expect(u.queryByTestId("gecmis-sekmeler")).toBeNull();
+  });
+
+  it("eski rota adları artık rota DEĞİL → açılış rotası (sahte boş ekran yok)", async () => {
+    const u = render(<PemfApp />);
+    for (const eski of ["history", "ai_history"]) {
+      await act(async () => { mockKabuk!.onRouteChange(eski); });
+      expect(mockKabuk!.activeRoute).toBe("dashboard");
+      expect(u.getByText("EKRAN:dashboard")).toBeTruthy();
     }
   });
 

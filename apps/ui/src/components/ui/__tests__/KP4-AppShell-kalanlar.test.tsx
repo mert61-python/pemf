@@ -107,7 +107,7 @@ it("telefonda alt bar sekmesi o rotaya götürür", async () => {
   await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.menu.seans"))); });
   expect(git).toHaveBeenLastCalledWith("control");
   await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.menu.gecmis"))); });
-  expect(git).toHaveBeenLastCalledWith("history");
+  expect(git).toHaveBeenLastCalledWith("gecmis");
 });
 
 it("KRİTİK: 'Daha Fazla' sayfası geri tuşuyla da, boşluğa dokununca da KAPANIR (rota değişmeden)", async () => {

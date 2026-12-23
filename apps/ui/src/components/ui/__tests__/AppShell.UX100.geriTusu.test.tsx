@@ -82,8 +82,8 @@ const geri = () => {
 };
 
 describe("UX-100 — Android geri tuşu", () => {
-  it("KRİTİK: alt ekranda (Seans Geçmişi) geri → Ana Ekran; uygulama KAPANMAZ", () => {
-    const { git } = ciz("history");
+  it("KRİTİK: alt ekranda (Geçmiş) geri → Ana Ekran; uygulama KAPANMAZ", () => {
+    const { git } = ciz("gecmis");
     expect(geri()).toBe(true);
     expect(git).toHaveBeenCalledWith("dashboard");
   });
@@ -121,7 +121,7 @@ describe("UX-100 — Android geri tuşu", () => {
   });
 
   it("kabuk sökülünce dinleyici kalkar", () => {
-    const { u } = ciz("history");
+    const { u } = ciz("gecmis");
     u.unmount();
     expect(dinleyiciler).toHaveLength(0);
   });

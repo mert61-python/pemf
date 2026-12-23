@@ -8,7 +8,7 @@
  * control/sensors/kpi/simulator eklendi. Bu testler kararı kilitler ve pet_owner izolasyonunun
  * bu değişiklikten ETKİLENMEDİĞİNİ kanıtlar.
  */
-import { ROUTE_ACCESS, canAccess, varsayilanRota } from "@/config/access";
+import { GECMIS_SEKMELERI, ROUTE_ACCESS, canAccess, gecmisSekmeleri, varsayilanRota } from "@/config/access";
 import type { RouteKey } from "@/types/domain";
 
 const YENI_ROTALAR: RouteKey[] = ["control", "sensors", "kpi", "simulator"];
@@ -21,7 +21,7 @@ describe("araştırma profili (2026-08-06 kararı)", () => {
   });
 
   it("eski rotaları KAYBETMEDİ (hasta/geçmiş/AI/ayarlar duruyor)", () => {
-    for (const r of ["dashboard", "patients", "history", "ai", "ai_history", "settings"] as RouteKey[]) {
+    for (const r of ["dashboard", "patients", "gecmis", "ai", "settings"] as RouteKey[]) {
       expect(canAccess("researcher", r)).toBe(true);
     }
   });
@@ -39,7 +39,8 @@ describe("diğer profiller ETKİLENMEDİ", () => {
     for (const r of YENI_ROTALAR as RouteKey[]) {   // control, sensors, kpi, simulator
       expect(canAccess("pet_owner", r)).toBe(false);
     }
-    expect(canAccess("pet_owner", "history" as RouteKey)).toBe(false);  // tedavi geçmişi = klinik
+    // tedavi (seans) geçmişi = klinik — B4 (G5b-1a) rota birleşiminden beri SEKME düzeyinde (aşağıda "B4 Geçmiş sekmeleri")
+    expect(gecmisSekmeleri("pet_owner")).not.toContain("seanslar");
   });
 
   it("pet_owner kendi rotalarını görür (hasta yönetimi DAHİL, cihaz ve ANA EKRAN HARİÇ)", () => {
@@ -47,7 +48,7 @@ describe("diğer profiller ETKİLENMEDİ", () => {
     // Ana Ekran bir CİHAZ panosudur (bağlantı rozetleri · aktif seans · bobinler · ACİL DURDUR);
     // bu profilde cihaz rotalarının hepsi zaten kapalı olduğundan panonun göstereceği hiçbir
     // şey YOK. SIRA ÖNEMLİ: ilk eleman AÇILIŞ rotasıdır (bkz. varsayilanRota).
-    expect(ROUTE_ACCESS.pet_owner).toEqual(["ai", "patients", "ai_history", "settings"]);
+    expect(ROUTE_ACCESS.pet_owner).toEqual(["ai", "patients", "gecmis", "settings"]);
   });
 
   it("KRİTİK: pet_owner ANA EKRANI göremez", () => {
@@ -103,5 +104,40 @@ describe("kapı davranışı", () => {
     for (const m of ["pet_owner", "veterinarian", "researcher"] as const) {
       expect(ROUTE_ACCESS[m]).not.toContain("logout" as unknown as RouteKey);
     }
+  });
+});
+
+// B4 Geçmiş KABUĞU (istem 136 G5b-1a): eski "history" (Seans Geçmişi) + "ai_history" TEK rota "gecmis"; sekmeleri TEK KAYNAK `GECMIS_SEKMELERI`.
+describe("B4 Geçmiş sekmeleri — ev sahibine seans SIZMAZ", () => {
+  it("KRİTİK: ev sahibinin Geçmiş'i YALNIZ yapay zekâ; veteriner / araştırma seans + yapay zekâ (seans ilk — açılış sekmesi)", () => {
+    expect(gecmisSekmeleri("pet_owner")).toEqual(["yapayZeka"]);
+    expect(gecmisSekmeleri("veterinarian")).toEqual(["seanslar", "yapayZeka"]);
+    expect(gecmisSekmeleri("researcher")).toEqual(["seanslar", "yapayZeka"]);
+  });
+
+  it("KRİTİK: KURAL — seans sekmesi yalnız cihaz (seans) rotasına erişen profilde (tablo sürüklenirse kırmızı)", () => {
+    for (const m of ["pet_owner", "veterinarian", "researcher"] as const) {
+      expect(`${m}: ${GECMIS_SEKMELERI[m].includes("seanslar")}`).toBe(`${m}: ${canAccess(m, "control")}`);
+    }
+  });
+
+  it("üç profil de Geçmiş'e erişir; eski iki rota hiçbir profilde YOK (menüde ikinci geçmiş öğesi çıkmaz)", () => {
+    for (const m of ["pet_owner", "veterinarian", "researcher"] as const) {
+      expect(canAccess(m, "gecmis")).toBe(true);
+      expect(ROUTE_ACCESS[m]).not.toContain("history" as unknown as RouteKey);
+      expect(ROUTE_ACCESS[m]).not.toContain("ai_history" as unknown as RouteKey);
+    }
+  });
+
+  it("profil yok ya da profil Geçmiş'e erişemiyor → HİÇ sekme (erişim rota tablosundan, sekme tablosu tek başına açmaz)", () => {
+    expect(gecmisSekmeleri(null)).toEqual([]);
+    const eski = ROUTE_ACCESS.veterinarian;
+    try {
+      ROUTE_ACCESS.veterinarian = eski.filter((r) => r !== "gecmis");
+      expect(gecmisSekmeleri("veterinarian")).toEqual([]);
+    } finally {
+      ROUTE_ACCESS.veterinarian = eski;
+    }
+    expect(gecmisSekmeleri("veterinarian")).toEqual(["seanslar", "yapayZeka"]);
   });
 });

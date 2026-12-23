@@ -68,7 +68,7 @@ describe("profile göre metin", () => {
   });
 
   it("KRİTİK: araştırma sayfa başlıklarında klinik / dostumuz / ağrı dili YOK; veteriner başlıkları AYNEN", () => {
-    const rotalar = ["dashboard", "control", "sensors", "history", "patients", "kpi", "simulator", "ai", "ai_history", "settings"] as const;
+    const rotalar = ["dashboard", "control", "sensors", "gecmis", "patients", "kpi", "simulator", "ai", "settings"] as const;
     for (const r of rotalar) {
       const { title, subtitle } = sayfaBasligi("researcher", r);
       expect(`${r}: ${title} ${subtitle}`).not.toMatch(/klinik|dostum|ağrı|Hasta Kayıt/i);
@@ -77,5 +77,15 @@ describe("profile göre metin", () => {
     expect(sayfaBasligi("veterinarian", "patients").title).toBe("Hasta Kayıtları");
     expect(sayfaBasligi(null, "dashboard").subtitle).toBe("Bugün Hangi Dostumuza Seans Yapıyoruz?");
     expect(sayfaBasligi("researcher", "patients").title).toBe("Örnek / Denek Kayıtları");
+  });
+
+  // B4 (G5b-1a): Seans Geçmişi + AI Geçmişi TEK sayfa "Geçmiş" (sekmeli). Ev sahibinin Geçmiş'i yalnız yapay zekâ → başlık eskisi gibi, "Seanslar" DEMEZ.
+  it("KRİTİK (B4): Geçmiş başlığı profile göre — veteriner / araştırma 'Geçmiş', ev sahibi 'AI Analiz Geçmişi' (seans demez)", () => {
+    expect(sayfaBasligi("veterinarian", "gecmis")).toEqual({ title: "Geçmiş", subtitle: "Seanslar · yapay zekâ sonuçları tek yerde" });
+    expect(sayfaBasligi("researcher", "gecmis")).toEqual({ title: "Geçmiş", subtitle: "Seanslar · analiz sonuçları tek yerde" });
+    const ev = sayfaBasligi("pet_owner", "gecmis");
+    expect(ev).toEqual({ title: "AI Analiz Geçmişi", subtitle: "Tüm modellerin analiz sonuçları — şifreli, detaylı kayıt." });
+    expect(`${ev.title} ${ev.subtitle}`).not.toMatch(/seans/i);
+    expect(sayfaBasligi("pet_owner", "settings")).toEqual(sayfaBasligi("veterinarian", "settings")); // ev sahibi farkı YALNIZ Geçmiş
   });
 });

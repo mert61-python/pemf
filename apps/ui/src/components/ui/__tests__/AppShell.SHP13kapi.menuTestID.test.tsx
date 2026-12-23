@@ -39,7 +39,7 @@ import { fireEvent, render } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
 import type { RouteKey } from "@/types/domain";
 
-const ROTALAR: RouteKey[] = ["ai", "dashboard", "control", "patients", "sensors", "history", "kpi", "simulator", "ai_history", "settings"];
+const ROTALAR: RouteKey[] = ["ai", "dashboard", "control", "patients", "sensors", "gecmis", "kpi", "simulator", "settings"];
 const ciz = (git = jest.fn()) =>
   render(
     <AppShell activeRoute="dashboard" title="T" subtitle="S" onRouteChange={git}>
@@ -69,10 +69,10 @@ describe("SHP-13 KAPI — menü öğelerinin kalıcı testID'leri", () => {
     const git = jest.fn();
     const u = ciz(git);
     // UX-111: alt menü Ana Ekran · Seans · Hastalar · Geçmiş; Yapay zekâ ve Ayarlar çekmecede.
-    for (const r of ["dashboard", "control", "patients", "history"]) expect(u.queryByTestId(`menu-${r}`)).not.toBeNull();
+    for (const r of ["dashboard", "control", "patients", "gecmis"]) expect(u.queryByTestId(`menu-${r}`)).not.toBeNull();
     expect(u.queryByTestId("menu-daha-fazla")).not.toBeNull();
     fireEvent.press(u.getByTestId("menu-daha-fazla"));
-    for (const r of ["ai", "sensors", "kpi", "simulator", "ai_history", "settings"]) expect(u.queryByTestId(`menu-${r}`)).not.toBeNull();
+    for (const r of ["ai", "sensors", "kpi", "simulator", "settings"]) expect(u.queryByTestId(`menu-${r}`)).not.toBeNull();
     expect(u.queryByTestId("menu-cikis")).not.toBeNull();
     fireEvent.press(u.getByTestId("menu-kpi"));
     expect(git).toHaveBeenCalledWith("kpi");

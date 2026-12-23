@@ -1,8 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
  * UX-072 (+109 / +111; Y562 karar 1 — taslak `ZINCIR\ux\taslak\ux3\png\ana-{V,A,S}-ideal-1*`) KAPI — menü 10 → 6 + "Daha fazla".
- *  - Veteriner kenar çubuğu / ray: Ana Ekran · Seans · Hastalar · Yapay zekâ · Geçmiş · Ayarlar, seyrek ekranlar (Sensörler · Raporlar · Simülasyon ·
- *    AI Geçmişi) "Daha fazla" ALTINDA (kapalı; etkin ekran içindeyse açık). Araştırma: Deney (AI Pro) · Örnekler · Analizler (rayda "Deney").
+ *  - Veteriner kenar çubuğu / ray: Ana Ekran · Seans · Hastalar · Yapay zekâ · Geçmiş · Ayarlar, seyrek ekranlar (Sensörler · Raporlar · Simülasyon;
+ *    AI Geçmişi B4'ten beri Geçmiş'in sekmesi) "Daha fazla" ALTINDA (kapalı; etkin ekran içindeyse açık). Araştırma: Deney (AI Pro) · Örnekler · Analizler (rayda "Deney").
  *  - Telefon alt menüsü (UX-111): Ana Ekran · Seans · Hastalar · Geçmiş + "Daha Fazla" (Yapay zekâ · Ayarlar · seyrekler · Çıkış).
  *  - Ev sahibi (UX-109): Kedim · Hayvanlarım · Geçmiş · Ayarlar — "Daha Fazla" YOK, başlıktaki Ayarlar dişlisi YOK; cihaz / seans ekranı menüde HİÇ yok.
  * GERÇEK AppShell + GERÇEK i18n kataloğu + GERÇEK `config/access`; sahte olan yalnız bağlamlar ve kabuk süsleri.
@@ -75,10 +75,10 @@ describe("UX-072 — kenar çubuğu: 6 ana öğe + 'Daha fazla'", () => {
   it("KRİTİK: veteriner — sıra Ana Ekran · Seans · Hastalar · Yapay zekâ · Geçmiş · Ayarlar · Daha fazla · Çıkış; seyrekler kapalı grupta", () => {
     const u = ciz();
     expect(menuSirasi(u)).toEqual([
-      "menu-dashboard", "menu-control", "menu-patients", "menu-ai", "menu-history", "menu-settings", "menu-daha-fazla", "menu-cikis",
+      "menu-dashboard", "menu-control", "menu-patients", "menu-ai", "menu-gecmis", "menu-settings", "menu-daha-fazla", "menu-cikis",
     ]);
     expect(ad(u, "control")).toBe("Seans");
-    expect(ad(u, "history")).toBe("Geçmiş");
+    expect(ad(u, "gecmis")).toBe("Geçmiş");
     expect(ad(u, "ai")).toBe("Yapay zekâ");
     expect(u.getByTestId("menu-daha-fazla").props.accessibilityState).toEqual(expect.objectContaining({ expanded: false }));
   });
@@ -88,8 +88,8 @@ describe("UX-072 — kenar çubuğu: 6 ana öğe + 'Daha fazla'", () => {
     const u = ciz("dashboard", git);
     fireEvent.press(u.getByTestId("menu-daha-fazla"));
     expect(menuSirasi(u)).toEqual([
-      "menu-dashboard", "menu-control", "menu-patients", "menu-ai", "menu-history", "menu-settings", "menu-daha-fazla",
-      "menu-sensors", "menu-kpi", "menu-simulator", "menu-ai_history", "menu-cikis",
+      "menu-dashboard", "menu-control", "menu-patients", "menu-ai", "menu-gecmis", "menu-settings", "menu-daha-fazla",
+      "menu-sensors", "menu-kpi", "menu-simulator", "menu-cikis",
     ]);
     expect(u.getByTestId("menu-daha-fazla").props.accessibilityState).toEqual(expect.objectContaining({ expanded: true }));
     fireEvent.press(u.getByTestId("menu-kpi"));
@@ -107,7 +107,7 @@ describe("UX-072 — kenar çubuğu: 6 ana öğe + 'Daha fazla'", () => {
   it("araştırma — Deney (AI Pro) · Örnekler · Analizler; rayda kısa 'Deney', sesli okuma tam ad", () => {
     mockMod = "researcher";
     let u = ciz();
-    expect(menuSirasi(u).slice(0, 6)).toEqual(["menu-dashboard", "menu-control", "menu-patients", "menu-ai", "menu-history", "menu-settings"]);
+    expect(menuSirasi(u).slice(0, 6)).toEqual(["menu-dashboard", "menu-control", "menu-patients", "menu-ai", "menu-gecmis", "menu-settings"]);
     expect(ad(u, "control")).toBe("Deney (AI Pro)");
     expect(ad(u, "patients")).toBe("Örnekler");
     expect(ad(u, "ai")).toBe("Analizler");
@@ -121,11 +121,11 @@ describe("UX-072 — kenar çubuğu: 6 ana öğe + 'Daha fazla'", () => {
   it("KRİTİK: ev sahibi — Kedim · Hayvanlarım · Geçmiş · Ayarlar · Çıkış; 'Daha fazla' ve cihaz / seans ekranı YOK", () => {
     mockMod = "pet_owner";
     const u = ciz("ai");
-    expect(menuSirasi(u)).toEqual(["menu-ai", "menu-patients", "menu-ai_history", "menu-settings", "menu-cikis"]);
+    expect(menuSirasi(u)).toEqual(["menu-ai", "menu-patients", "menu-gecmis", "menu-settings", "menu-cikis"]);
     expect(ad(u, "ai")).toBe("Kedim");
     expect(ad(u, "patients")).toBe("Hayvanlarım");
-    expect(ad(u, "ai_history")).toBe("Geçmiş");
-    for (const r of ["dashboard", "control", "history", "sensors", "kpi", "simulator"]) expect(u.queryByTestId(`menu-${r}`)).toBeNull();
+    expect(ad(u, "gecmis")).toBe("Geçmiş");
+    for (const r of ["dashboard", "control", "sensors", "kpi", "simulator"]) expect(u.queryByTestId(`menu-${r}`)).toBeNull();
   });
 });
 
@@ -134,11 +134,11 @@ describe("UX-111 / UX-109 — telefon alt menüsü", () => {
     mockKabuk = "bottom";
     const git = jest.fn();
     const u = ciz("dashboard", git);
-    expect(menuSirasi(u)).toEqual(["menu-dashboard", "menu-control", "menu-patients", "menu-history", "menu-daha-fazla"]);
+    expect(menuSirasi(u)).toEqual(["menu-dashboard", "menu-control", "menu-patients", "menu-gecmis", "menu-daha-fazla"]);
     fireEvent.press(u.getByTestId("menu-daha-fazla"));
     expect(menuSirasi(u)).toEqual([
-      "menu-dashboard", "menu-control", "menu-patients", "menu-history", "menu-daha-fazla",
-      "menu-ai", "menu-settings", "menu-sensors", "menu-kpi", "menu-simulator", "menu-ai_history", "menu-cikis",
+      "menu-dashboard", "menu-control", "menu-patients", "menu-gecmis", "menu-daha-fazla",
+      "menu-ai", "menu-settings", "menu-sensors", "menu-kpi", "menu-simulator", "menu-cikis",
     ]);
     fireEvent.press(u.getByTestId("menu-ai"));
     expect(git).toHaveBeenCalledWith("ai");
@@ -148,7 +148,7 @@ describe("UX-111 / UX-109 — telefon alt menüsü", () => {
     mockKabuk = "bottom";
     mockMod = "pet_owner";
     const u = ciz("ai");
-    expect(menuSirasi(u)).toEqual(["menu-ai", "menu-patients", "menu-ai_history", "menu-settings"]);
+    expect(menuSirasi(u)).toEqual(["menu-ai", "menu-patients", "menu-gecmis", "menu-settings"]);
     expect(u.queryByTestId("menu-daha-fazla")).toBeNull();
     // Ayarlar'a giden TEK yol alt menüdeki öğe (başlıktaki dişli de aynı etiketi taşırdı).
     const ayarlar = u.getAllByLabelText("Ayarlar").filter((n) => n.props.testID !== "menu-settings");
@@ -169,7 +169,7 @@ describe("TESTID-G8 — öğretici hedefleri (V1–V7 / VT1–VT4 menü adımlar
     mockKabuk = k;
     const u = ciz();
     fireEvent.press(u.getByTestId("menu-daha-fazla"));
-    for (const r of ["dashboard", "control", "patients", "ai", "history", "settings", "sensors", "kpi", "simulator", "ai_history"]) {
+    for (const r of ["dashboard", "control", "patients", "ai", "gecmis", "settings", "sensors", "kpi", "simulator"]) {
       expect(u.queryByTestId(`menu-${r}`)).not.toBeNull();
     }
     expect(u.queryByTestId("menu-cikis")).not.toBeNull();

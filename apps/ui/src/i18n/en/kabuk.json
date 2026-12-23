@@ -24,6 +24,12 @@
     "tumHesaplarGovde": "You will be signed out of all {{hesapSayisi}} email accounts open on this device; you will need your email and password to sign in again.",
     "tumunden": "Sign out of all"
   },
+  "gecmis": {
+    "analizler": "Analyses",
+    "seanslar": "Sessions",
+    "sekmeler": "History type",
+    "yapayZeka": "AI"
+  },
   "genisletilebilir": {
     "dahaAz": "Show less",
     "kisaltIpucu": "Tap to collapse the text",
@@ -109,6 +115,8 @@
     "anaEkranAlt": "Which Furry Friend Gets a Session Today?",
     "anaEkranAltArastirma": "Which sample are we working with today?",
     "ayarlarAlt": "Device preferences and advanced mode.",
+    "gecmisAlt": "Sessions · AI results in one place",
+    "gecmisAltArastirma": "Sessions · analysis results in one place",
     "hastalar": "Patient Records",
     "hastalarAlt": "Our furry friends' details.",
     "hosGeldiniz": "Welcome",

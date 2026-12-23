@@ -49,7 +49,14 @@ def test_KRITIK_gezinme_testID_ile_menu_adiyla_DEGIL():
         r"export type RouteKey\s*=([^;]+);", (KOK / "apps/ui/src/types/domain.ts").read_text(encoding="utf-8")
     ).group(1)
     for e in et.EKRANLAR:
-        assert f'"{e}"' in rota_tipi, e
+        assert f'"{e.split("/")[0]}"' in rota_tipi, e
+    # B4: ekran içi sekme görünümü (`rota/sekme`) GecmisScreen'in kalıcı sekme kimliğine ve erişim tablosundaki sekme adına bağlı
+    gecmis = (KOK / "apps/ui/src/screens/GecmisScreen.tsx").read_text(encoding="utf-8")
+    erisim = (KOK / "apps/ui/src/config/access.ts").read_text(encoding="utf-8")
+    alt = [e for e in et.EKRANLAR if "/" in e]
+    assert alt == ["gecmis/yapayZeka"]
+    assert "testID={`gecmis-sekme-${s}`}" in gecmis
+    assert re.search(r'export type GecmisSekmesi\s*=[^;]*"yapayZeka"', erisim)
 
 
 def test_KRITIK_UX072_seyrek_ekran_Daha_fazla_acilarak_bulunur():
@@ -78,6 +85,26 @@ def test_KRITIK_UX072_seyrek_ekran_Daha_fazla_acilarak_bulunur():
     grup_var = False
     assert et.menuye_git(js, "kpi", bekle=beklenen.append) is False
     assert tiklanan == ["menu-kpi", "menu-daha-fazla"]
+    # B4: `rota/sekme` — önce rota, çizim beklenir, sonra ekran içi sekme; sekme yoksa False (sahte boş ölçü yok)
+    tiklanan.clear()
+    beklenen.clear()
+    gorunen = {"menu-gecmis", "gecmis-sekme-yapayZeka"}
+    assert et.menuye_git(js, "gecmis/yapayZeka", bekle=beklenen.append) is True
+    assert tiklanan == ["menu-gecmis", "gecmis-sekme-yapayZeka"] and beklenen == [0.6]
+    tiklanan.clear()
+    gorunen = {"menu-gecmis"}
+    assert et.menuye_git(js, "gecmis/yapayZeka", bekle=beklenen.append) is False
+    assert tiklanan == ["menu-gecmis", "gecmis-sekme-yapayZeka"]
+    tiklanan.clear()
+    gorunen = set()
+    assert et.menuye_git(js, "gecmis/yapayZeka", bekle=beklenen.append) is False
+    assert tiklanan == ["menu-gecmis", "menu-daha-fazla"]  # rota da yoksa sekmeye hiç basılmaz
+    # grup açıldı ama öğe yine yok (profil o ekrana erişemiyor) → False; sekmeye basılmaz
+    tiklanan.clear()
+    beklenen.clear()
+    grup_var = True
+    assert et.menuye_git(js, "gecmis/yapayZeka", bekle=beklenen.append) is False
+    assert tiklanan == ["menu-gecmis", "menu-daha-fazla", "menu-gecmis"] and beklenen == [0.6]
     kabuk = (KOK / "apps/ui/src/components/ui/AppShell.tsx").read_text(encoding="utf-8")
     assert 'testID="menu-daha-fazla"' in kabuk, (
         "AppShell 'Daha fazla' grubu menu-daha-fazla kimliğini taşımıyor — seyrek ekranlara gidilemez"
@@ -100,8 +127,9 @@ def test_KRITIK_10_ekran_x_7_boyut_ve_profil_katalog_anahtarindan():
     assert etiket and isinstance(etiket, str)
     giris = json.loads((KOK / "apps/ui/src/i18n/tr/giris.json").read_text(encoding="utf-8"))
     assert etiket == giris["hosGeldin"]["veterinerProfilEtiketi"]
-    plan = et.plan(["control"])
+    plan = et.plan(["control", "gecmis/yapayZeka"])
     assert any("[data-testid=menu-control]" in s and "telefon 360×800" in s and "buyuk 2560×1340" in s for s in plan)
+    assert any("[data-testid=menu-gecmis] › [data-testid=gecmis-sekme-yapayZeka] ×" in s for s in plan)
     assert plan[0].startswith("profil: aria-label")
 
 

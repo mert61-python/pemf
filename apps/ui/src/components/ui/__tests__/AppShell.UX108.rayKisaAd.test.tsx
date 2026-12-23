@@ -61,9 +61,11 @@ describe("UX-108 — rayda simge + kısa ad", () => {
     const u = setup();
     fireEvent.press(u.getByTestId("menu-daha-fazla"));
     const ray = within(u.getByTestId("kabuk-kenar-cubugu"));
-    for (const ad of ["Ana Ekran", "Seans", "Hastalar", "Yapay zekâ", "Geçmiş", "Ayarlar", "Daha Fazla", "Sensörler", "Raporlar", "Simülasyon", "AI Geçmişi", "Çıkış Yap"]) {
+    for (const ad of ["Ana Ekran", "Seans", "Hastalar", "Yapay zekâ", "Geçmiş", "Ayarlar", "Daha Fazla", "Sensörler", "Raporlar", "Simülasyon", "Çıkış Yap"]) {
       expect(ray.queryByText(ad)).not.toBeNull();
     }
+    // B4 (G5b-1a): AI Geçmişi artık Geçmiş'in sekmesi — rayda ikinci bir geçmiş öğesi YOK
+    expect(ray.queryByText("AI Geçmişi")).toBeNull();
   });
 
   it("KRİTİK: rayda KISA ad görünür, sesli okuma TAM adı alır (araştırmanın 'Deney (AI Pro)'su → 'Deney')", () => {

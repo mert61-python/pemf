@@ -50,7 +50,7 @@ describe("UX-066 — bilgisayarda (cihazın kendi ekranı) bant: sade dil, yaln�
     expect(u.queryByText("Sonra hatırlat")).not.toBeNull();
   });
 
-  it.each(["control", "ai", "patients", "history"] as const)("KRİTİK: %s ekranında bant YOK (Kontrol / Teşhis düğmelerini örtmez)", async (rota) => {
+  it.each(["control", "ai", "patients", "gecmis"] as const)("KRİTİK: %s ekranında bant YOK (Kontrol / Teşhis düğmelerini örtmez)", async (rota) => {
     const u = render(<RecoveryCodeBanner rota={rota} />);
     await act(async () => {});
     expect(u.queryByText("Kayıtlarınızın yedek anahtarını saklayın")).toBeNull();

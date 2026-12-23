@@ -3,6 +3,8 @@ import { useState, lazy, Suspense } from "react";
 import { View, ActivityIndicator } from "react-native";
 import { AppShell } from "@/components/ui/AppShell";
 import { DashboardScreen } from "@/screens/DashboardScreen";
+// B4 (G5b-1a): Geçmiş kabuğu küçük (sekme çubuğu) → EAGER; içerik ekranları onun içinde TEMBEL (`tembelEkranlar`).
+import { GecmisScreen } from "@/screens/GecmisScreen";
 import { WelcomeScreen } from "@/screens/WelcomeScreen";
 import { colors } from "@/theme/tokens";
 import { RouteKey } from "@/types/domain";
@@ -26,11 +28,9 @@ const ControlScreen = lazy(tembelEkranlar.ControlScreen);
 const DemaSimulatorScreen = lazy(tembelEkranlar.DemaSimulatorScreen);
 const KpiDashboardScreen = lazy(tembelEkranlar.KpiDashboardScreen);
 const SensorMonitorScreen = lazy(tembelEkranlar.SensorMonitorScreen);
-const TreatmentHistoryScreen = lazy(tembelEkranlar.TreatmentHistoryScreen);
 const PatientScreen = lazy(tembelEkranlar.PatientScreen);
 const AiHubScreen = lazy(tembelEkranlar.AiHubScreen);
 const SettingsScreen = lazy(tembelEkranlar.SettingsScreen);
-const AiHistoryScreen = lazy(tembelEkranlar.AiHistoryScreen);
 
 function MainRouter() {
   useTranslation(); // sayfa başlıkları (`sayfaBasligi`) çağrı anında çevrilir → dil değişince yeniden çiz
@@ -67,12 +67,11 @@ function MainRouter() {
               ulaşamaz. Ekstra kontrol gereksiz + tutarsız olurdu; hepsi effectiveRoute'a güvenir. */}
           {effectiveRoute === "control" ? <ControlScreen /> : null}
           {effectiveRoute === "sensors" ? <SensorMonitorScreen /> : null}
-          {effectiveRoute === "history" ? <TreatmentHistoryScreen /> : null}
+          {effectiveRoute === "gecmis" ? <GecmisScreen /> : null}
           {effectiveRoute === "patients" ? <PatientScreen /> : null}
           {effectiveRoute === "kpi" ? <KpiDashboardScreen /> : null}
           {effectiveRoute === "simulator" ? <DemaSimulatorScreen /> : null}
           {effectiveRoute === "ai" ? <AiHubScreen /> : null}
-          {effectiveRoute === "ai_history" ? <AiHistoryScreen /> : null}
           {effectiveRoute === "settings" ? <SettingsScreen /> : null}
         </Suspense>
       </ErrorBoundary>

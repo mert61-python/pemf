@@ -20,7 +20,8 @@ import { UserMode } from "@/context/UserModeContext";
  * otonom tedavi sekmelerine de erişir. ACİL DURDUR (GlobalEmergencyStop) AppShell'de
  * profil-BAĞIMSIZ render edildiği için her rotada erişilebilir kalır — bu invaryant bozulmamalı.
  *
- * NOT: "ai_history" (AI Analiz Geçmişi) Faz 3'te eklenecek — her üç profile de.
+ * B4 Geçmiş KABUĞU (istem 136 G5b-1a): eski "history" (Seans Geçmişi) + "ai_history" (AI Analiz Geçmişi) TEK rota "gecmis"; içindeki
+ * sekmeler aşağıdaki `GECMIS_SEKMELERI`'nden (TEK KAYNAK burada).
  */
 export const ROUTE_ACCESS: Record<Exclude<UserMode, null>, RouteKey[]> = {
   // SAHİP KARARI 2026-08-08: pet_owner'a "patients" EKLENDİ. AI analizi artık hasta seçimi
@@ -33,16 +34,35 @@ export const ROUTE_ACCESS: Record<Exclude<UserMode, null>, RouteKey[]> = {
   // bobin durumları, ACİL DURDUR. Ev sahibi profilinde cihaz rotalarının hepsi zaten kapalı
   // (control/sensors/kpi/simulator), yani o panonun gösterdiği hiçbir şey bu profilde YOK.
   // Ev sahibi için ilk ekran artık "Akıllı Teşhis" — uygulamayı açma sebebinin kendisi.
-  pet_owner:    ["ai", "patients", "ai_history", "settings"],
-  veterinarian: ["dashboard", "control", "patients", "sensors", "history", "kpi", "simulator", "ai", "ai_history", "settings"],
+  pet_owner:    ["ai", "patients", "gecmis", "settings"],
+  veterinarian: ["dashboard", "control", "patients", "sensors", "gecmis", "kpi", "simulator", "ai", "settings"],
   // 2026-08-06: vet ile AYNI sıra ve AYNI küme (bkz. yukarıdaki sahip kararı). pet_owner'ın
   // izolasyonu DEĞİŞMEDİ — karar yalnız araştırma profilini kapsıyor.
-  researcher:   ["dashboard", "control", "patients", "sensors", "history", "kpi", "simulator", "ai", "ai_history", "settings"],
+  researcher:   ["dashboard", "control", "patients", "sensors", "gecmis", "kpi", "simulator", "ai", "settings"],
 };
 
 /** `mode` profili `route`'a erişebilir mi (null profil → hayır). */
 export function canAccess(mode: UserMode, route: RouteKey): boolean {
   return mode != null && ROUTE_ACCESS[mode].includes(route);
+}
+
+/** Geçmiş ekranının sekmeleri (B4): `seanslar` = cihaz seans kayıtları · `yapayZeka` = yapay zekâ analiz geçmişi. */
+export type GecmisSekmesi = "seanslar" | "yapayZeka";
+
+/**
+ * Profil → Geçmiş sekmeleri (sıra = çizim sırası; ilk sekme açılışta seçili). ⚠️ EV SAHİBİNE SEANS SIZMAZ: eski rota tablosunda
+ * pet_owner "history"e erişemiyordu (cihaz / tedavi rotaları kapalı — yukarıdaki 2026-08-08 kararı); rota birleşince aynı izolasyon
+ * SEKME düzeyinde burada sürer. Kural: `seanslar` yalnız cihaz (seans) rotasına erişen profilde — kapı `access.test.ts`.
+ */
+export const GECMIS_SEKMELERI: Record<Exclude<UserMode, null>, GecmisSekmesi[]> = {
+  pet_owner: ["yapayZeka"],
+  veterinarian: ["seanslar", "yapayZeka"],
+  researcher: ["seanslar", "yapayZeka"],
+};
+
+/** `mode` profilinin Geçmiş sekmeleri (Geçmiş'e erişemeyen ya da null profil → hiç). */
+export function gecmisSekmeleri(mode: UserMode): GecmisSekmesi[] {
+  return mode != null && canAccess(mode, "gecmis") ? GECMIS_SEKMELERI[mode] : [];
 }
 
 /**
