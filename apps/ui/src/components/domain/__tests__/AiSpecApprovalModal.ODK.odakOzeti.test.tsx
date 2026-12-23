@@ -105,7 +105,7 @@ it("KRİTİK ODK: İngilizce ekranda aynı bilgiler İngilizce", async () => {
   const m = metin(ac(ODAK));
   expect(m).toContain("Dose: 0.60 mT (± 7% position margin)");
   expect(m).toContain("Expected (physics check): 0.61 mT · ceiling 1.25 mT");
-  expect(m).toContain("Neighbouring wells also receive field");
+  expect(m).toContain("Neighboring wells also receive field"); // INC-B-19: ABD yazımı
   expect(m).toContain("24 wells — expected peak field (mT), plate as seen by the camera");
 });
 
