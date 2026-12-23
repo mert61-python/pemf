@@ -540,6 +540,7 @@ def test_KRITIK_INC_C15_onarima_yonlendiren_hata_HAZIR_ekraninda_AYARLAR_panelin
             d.fonksiyon(h, "function hataCumlesi(msg)"),
             d.fonksiyon(h, "function fail(msg)"),
             d.varsa_islev(h, "function bakimYoluVarsaAc(metin)"),
+            d.varsa_islev(h, "function hataGorunsun()"),  # INC-C-20: fail() hata kutusunu görünür alana getirir
         ],
         tmp_path,
         dil=dil,
@@ -554,3 +555,89 @@ def test_KRITIK_INC_C15_onarima_yonlendiren_hata_HAZIR_ekraninda_AYARLAR_panelin
     else:
         assert out["panel"] == [True, "false"], f"onarım yolunu söylemeyen hata paneli açtı: {out}"
     assert out["secimde"] is True, f"Hazır dışında panel açıldı: {out}"
+
+
+# ── INC-C-20 (R243 erken inceleme C:G5-L2 — C-G5L2-UI-1, ORTA, G5-L2 gerilemesi) ─────────────────────────────────────────────────────
+# INC-C-15 hata gelince "Ayarlar" panelini açıyor ama kaydırmıyordu; #error DOM'da panelin ALTINDA → 700 × 540 / 911 × 512 (1366 × 768 %150)
+# başsız Edge'de "geri alma tamamlanamadı" kutusu 532–597 px, görünür alan 77–497 (880 × 600'de 77–557: ilk satır görünür, alt kenar dışarıda).
+# GEÇ GELEN VERİ: kutunun ÜSTÜNE sonradan gelen depolama satırı / bildirim notu / yedek kartı onu yeniden aşağı iter (yedek notu geç gelince
+# 660–725 px). Gerçek tarayıcıda yerleşim değişimini ResizeObserver bildirir; düzenekte sahtesi — gözlemci kurulmazsa kayıt boş kalır.
+_GOZCU = r"""
+globalThis.GOZCULER = [];
+globalThis.ResizeObserver = class { constructor(f) { this.f = f; this.izlenen = []; GOZCULER.push(this); } observe(e) { this.izlenen.push(e.id); } };
+const yerlesimDegisti = (id) => { for (const g of GOZCULER) if (g.izlenen.includes(id)) g.f([]); };
+const kaydirma = () => (globalThis.KAYDIRILAN || []).filter((k) => k[0] === "error");
+"""
+
+
+def _hata_parcalari() -> list[str]:
+    h = d.ham()
+    return (
+        [_GOZCU]
+        + _akis_parcalari()
+        + [
+            d.fonksiyon(h, "function hataCumlesi(msg)"),
+            d.fonksiyon(h, "function fail(msg)"),
+            d.varsa_islev(h, "function bakimYoluVarsaAc(metin)"),
+            d.varsa_islev(h, "function hataGorunsun()"),
+            d.varsa_satir(h, "new ResizeObserver(() => hataGorunsun())"),
+        ]
+    )
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C20_hata_paneli_acinca_HATA_KUTUSU_gorunur_alana_gelir_GEC_gelen_yerlesimde_de(tmp_path, dil):
+    """Güncellemenin geri alınması tamamlanamadı (cihaz DOĞRULANMAMIŞ sürümde kalabilir) → Hazır + "Ayarlar" paneli açık + hata. Hata kutusu
+    en az kaydırmayla görünür alana gelir; depolama satırı (renderChips → depolamaYenile, boyut hesabı saniyeler sürer) ve bildirim notu
+    SONRA gelip kutuyu aşağı itince yeniden gelir. Kullanıcı uyarıyı okumadan açık duran "Başlat"a basmasın."""
+    out = d.kos(
+        _GOZ
+        + """
+  $("bakim").hidden = true; $("error").hidden = true;
+  CEVAP.check_runtime_update = { needed: true, cached: true };
+  manifestiAta('{"m":1}'); await bekle();
+  CEVAP.depolama_ozeti = "ertele";
+  CEVAP.apply_runtime_update = { status: "rolled_back", rollback_error: "yeniden adlandirilamadi" };
+  globalThis.KAYDIRILAN = []; await tryRuntimeUpdate(); await bekle();
+  OUT.panel = !$("bakim").hidden; OUT.hata = $("error").hidden ? null : $("error").textContent; OUT.hemen = kaydirma();
+  // GEÇ GELEN VERİ: depolama satırı panelin içinde (kutunun ÜSTÜNDE) şimdi gelir
+  globalThis.KAYDIRILAN = []; while ((BEKLEYEN.depolama_ozeti || []).length) coz("depolama_ozeti", { uygulama: GB, modeller: GB, onbellek: 5 * GB, silinebilir: 3 * GB });
+  await bekle(); yerlesimDegisti("s-ready"); OUT.depolama = kaydirma();
+  // ... ve refreshEnv zincirinin notu (güvenlik duvarı / yedek) kutunun hemen üstündeki #notice'e düşer
+  globalThis.KAYDIRILAN = []; notice("GEC-NOT"); yerlesimDegisti("notice"); OUT.bildirim = kaydirma();
+  globalThis.KAYDIRILAN = []; yerlesimDegisti("paylasim"); OUT.paylasim = kaydirma();
+  // INC-C-10 ilkesi: Hazır DIŞINDA kaydırılmaz (kullanıcının yeri kaymaz); hata gizliyken kaydırılmaz
+  EKRAN = "s-select"; globalThis.KAYDIRILAN = []; fail(t().rtRollbackFail); yerlesimDegisti("notice"); OUT.secimde = kaydirma();
+  EKRAN = "s-ready"; $("error").hidden = true; globalThis.KAYDIRILAN = []; yerlesimDegisti("s-ready"); OUT.gizli = kaydirma();
+""",
+        _hata_parcalari(),
+        tmp_path,
+        dil=dil,
+        ad="inc20",
+    )
+    x = _katalog(dil)
+    assert out["panel"] is True and x["rtRollbackFail"] in (out["hata"] or ""), (
+        f"düzenek geri alma hatasını kuramadı: {out}"
+    )
+    nearest = [["error", "nearest"]]
+    assert out["hemen"] == nearest, f"INC-C-20: panel açılınca hata kutusu görünür alana getirilmedi: {out}"
+    assert out["depolama"] == nearest, (
+        f"INC-C-20: GEÇ gelen depolama satırı hata kutusunu görünür alanın dışına itti: {out}"
+    )
+    assert out["bildirim"] == nearest and out["paylasim"] == nearest, (
+        f"INC-C-20: kutunun üstüne GEÇ gelen not / kart hata kutusunu dışarı itti: {out}"
+    )
+    assert out["secimde"] == [] and out["gizli"] == [], f"Hazır dışında ya da hata yokken sayfa kaydırıldı: {out}"
+
+
+def test_INC_C20_kaynak_SOZLESMESI_gozlemci_HATA_kutusunun_USTUNDEKI_kutulari_izler():
+    """Tamamlayıcı: gözlemci #error'un ÜSTÜNDEKİ her kutuyu izler (Hazır bölümü — panel / depolama / yedek kartı dahil —, #paylasim, #notice);
+    DOM sırası değişirse (ör. #error üste taşınırsa) bu sözleşme yeniden düşünülmeli."""
+    h = d.ham()
+    satir = d.varsa_satir(h, "new ResizeObserver(() => hataGorunsun())")
+    assert satir, "INC-C-20: hata kutusunu görünür tutan yerleşim gözlemcisi yok"
+    for kutu in ("s-ready", "paylasim", "notice"):
+        assert f'"{kutu}"' in satir, f"INC-C-20: gözlemci #{kutu}'yi izlemiyor: {satir}"
+    sira = [h.index(s) for s in ('<section id="s-ready"', '<div id="paylasim"', '<div id="notice"', '<div id="error"')]
+    assert sira == sorted(sira), "DOM sırası değişti: #error artık izlenen kutuların altında değil"

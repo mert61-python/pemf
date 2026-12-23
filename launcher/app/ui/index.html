@@ -1002,7 +1002,21 @@
         }
         kutu.hidden = false;
         bakimYoluVarsaAc(String(msg));
+        hataGorunsun();
       }
+      /** INC-C-20 (R243 erken inceleme C:G5-L2 — C-G5L2-UI-1): Hazır ekranındaki hata kutusu GÖRÜNÜR ALANDA tutulur. INC-C-15 hata gelince
+       *  "Ayarlar" panelini açıyor ama kaydırmıyordu; #error DOM'da panelin ALTINDA olduğundan 700 × 540 ve 911 × 512'de (1366 × 768 %150)
+       *  "geri alma tamamlanamadı" yazısı görünür alanın dışında kalıyordu (başsız Edge: kutu 532–597 px, görünür alan 77–497) — kullanıcı
+       *  uyarıyı okumadan açık "Başlat"a basabilirdi. GEÇ GELEN VERİ: kutunun ÜSTÜNE sonradan gelen depolama satırı / bildirim notu / yedek ya
+       *  da paylaşım kartı onu yeniden aşağı iter → aşağıdaki gözlemci yerleşim her değiştiğinde yeniden çağırır. En az kaydırma (görünüyorsa
+       *  kaydırmaz); YALNIZ Hazır ekranında (INC-C-10: öteki ekranlarda kullanıcının yeri kaymaz). */
+      function hataGorunsun() {
+        const kutu = $("error");
+        if (kutu.hidden || curScreen() !== "s-ready") return;
+        if (typeof kutu.scrollIntoView === "function") kutu.scrollIntoView({ block: "nearest" });
+      }
+      // INC-C-20: #error'un ÜSTÜNDEKİ kutular (Hazır bölümü — panel, depolama satırı, yedek kartı —, #paylasim, #notice) boyut değiştirince.
+      if (typeof ResizeObserver === "function") { const g = new ResizeObserver(() => hataGorunsun()); for (const id of ["s-ready", "paylasim", "notice"]) g.observe($(id)); }
       /** INC-C-15 (R243 erken inceleme C:G5-L — C-G5L-2 / P1): Hazır ekranında kurtarma yolu olarak ‘Ayarlar’ › ‘Kurulumu onar’ diyen hata
        *  (geri alma tamamlanamadı · çekirdeğin GERİ ALINAMADI / önbellek iletileri) "Ayarlar" panelini AÇIK çizer — düğme UX-062'den beri
        *  kapalı panelde; cihaz doğrulanmamış sürümde kalmışken aranmasın. Yol katalogdaki GERÇEK adlarla eşleşir (iletiler onunla yazılır). */

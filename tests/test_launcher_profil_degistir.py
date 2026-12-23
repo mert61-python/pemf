@@ -106,6 +106,7 @@ def _kos(
         _fonksiyon(
             ham, "function bakimYoluVarsaAc(metin)"
         ),  # INC-C-15: fail() onarım yolu diyen hatada Ayarlar panelini açar
+        _fonksiyon(ham, "function hataGorunsun()"),  # INC-C-20: fail() Hazır'daki hata kutusunu görünür alana getirir
         _satir(ham, "function clearErr()"),
         _fonksiyon(ham, "function kutuyuDevral()"),  # INC-C-14
         _fonksiyon(ham, "function notice(msg, onRetry)"),
