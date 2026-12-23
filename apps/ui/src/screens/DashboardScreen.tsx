@@ -205,9 +205,10 @@ export function DashboardScreen() {
             durationSec={seansKarti.durationSec > 0 ? elapsedSec + remainingSec : seansKarti.durationSec}
             frequencyHz={seansKarti.frequencyHz}
             intensityMt={seansKarti.intensityMt}
-            // INC-A-31 (VG-2): CANLI ölçüm önce — benimseme anındaki kopya seans boyunca donmasın (alan düşse de eski sayı kalıyordu).
-            measuredIntensityMt={wsSeans?.measuredIntensityMt ?? seansKarti.measuredIntensityMt ?? null}
-            measuredPeakMt={wsSeans?.measuredPeakMt ?? seansKarti.measuredPeakMt ?? null}
+            // INC-A-31 (VG-2): CANLI ölçüm önce — benimseme anındaki kopya seans boyunca donmasın. INC-A-39 (2): canlı durum VARKEN yalnız onun
+            // değeri — ölçüm DÜŞÜNCE (sensör sustu, D1.76 → null) "—"; `??` benimseme kopyasına düşüp eski mT'yi ölçülmüş gibi gösteriyordu (D1.89).
+            measuredIntensityMt={wsSeans ? wsSeans.measuredIntensityMt ?? null : seansKarti.measuredIntensityMt ?? null}
+            measuredPeakMt={wsSeans ? wsSeans.measuredPeakMt ?? null : seansKarti.measuredPeakMt ?? null}
             dutyTemsilYuzde={wsSeans ? wsSeans.dutyTemsilYuzde ?? null : null}
             odakDozMt={wsSeans ? wsSeans.odakDozMt ?? null : null}
             odakBobinSayisi={wsSeans ? wsSeans.odakBobinSayisi ?? null : null}

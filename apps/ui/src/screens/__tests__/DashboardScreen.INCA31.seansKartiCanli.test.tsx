@@ -157,6 +157,19 @@ describe("INC-A-31 (VG-2) — GEÇ GELEN VERİ: kart canlı ölçümle ve günce
     expect(within(kart(u)!).queryByText("0,40 mT")).not.toBeNull();
   });
 
+  it("KRİTİK SIRA (INC-A-39 (2) · D1.76 / D1.89): benimsenen seansta ölçüm DÜŞER (sensör sustu → null) → kart benimseme kopyasını GÖSTERMEZ", async () => {
+    const u = await ciz();
+    mockSnap = anlik({ activeTreatment: { ...WS_AKTIF, measuredIntensityMt: 0.8, measuredPeakMt: 1.6 }, coils: bobinler(true) });
+    u.rerender(<DashboardScreen />);
+    await act(async () => {});
+    expect(within(kart(u)!).queryByText("0,80 mT")).not.toBeNull(); // aparat: benimsendi, kopya dolu
+    mockSnap = anlik({ activeTreatment: { ...WS_AKTIF, measuredIntensityMt: null, measuredPeakMt: null }, coils: bobinler(true) });
+    u.rerender(<DashboardScreen />);
+    expect(kart(u)).not.toBeNull();
+    expect(within(kart(u)!).queryByText("0,80 mT")).toBeNull();
+    expect(within(kart(u)!).queryByText("1,60 mT")).toBeNull();
+  });
+
   it("KRİTİK SIRA (D1.70): seans ortasında süre uzatılır (başka istemci) → çubuk YENİ toplamdan (geçen 10 dk / 40 dk = %25)", async () => {
     oturum = AKTIF;
     mockSnap = anlik({ activeTreatment: { ...WS_AKTIF }, coils: bobinler(true) });
