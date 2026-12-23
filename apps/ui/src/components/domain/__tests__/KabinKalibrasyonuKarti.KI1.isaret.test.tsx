@@ -123,6 +123,7 @@ it("durum satırları: denetlenmedi · elle kalibrasyon kaynağı · kamera oyna
   e.unmount();
   mockGet.mockResolvedValueOnce({ var: true, gecerli: true, kaynak: "elle", tarih: "2026-11-13T14:45:00", konumSayisi: 2, izdusumHatasiPx: 1.2, isaret: { ...ISARET, gorunen: null, toplam: null } });
   const e2 = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(await e2.findByTestId("kabin-kalibrasyonu-gelismis-ac")); // UX-039 + UX-082: kaynak / son oynama "Gelişmiş" katında
   expect((await e2.findByTestId("kabin-kalibrasyonu-elle-kaynak")).props.children).toBe(
     doldur(TR["ai.kalibrasyon.isaret.elleKalibrasyon"], { tarih: "2026-11-13 14:45" }),
   );
@@ -130,6 +131,7 @@ it("durum satırları: denetlenmedi · elle kalibrasyon kaynağı · kamera oyna
   e2.unmount();
   mockGet.mockResolvedValueOnce({ var: true, gecerli: true, kaynak: "elle", isaret: null });
   const e7 = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(await e7.findByTestId("kabin-kalibrasyonu-gelismis-ac")); // UX-039 + UX-082: kaynak / son oynama "Gelişmiş" katında
   expect((await e7.findByTestId("kabin-kalibrasyonu-elle-kaynak")).props.children).toBe(doldur(TR["ai.kalibrasyon.isaret.elleKalibrasyon"], { tarih: "" }));
   e7.unmount();
   // KA KP15: "son oynama" notu yalnız son 24 saatteyse (yerel saat damgası, sunucunun biçimi)
@@ -138,12 +140,14 @@ it("durum satırları: denetlenmedi · elle kalibrasyon kaynağı · kamera oyna
   const damga = `${yakin.getFullYear()}-${iki(yakin.getMonth() + 1)}-${iki(yakin.getDate())}T${iki(yakin.getHours())}:${iki(yakin.getMinutes())}:00`;
   mockGet.mockResolvedValueOnce({ ...HAZIR, isaret: { ...ISARET, sonOynama: { tarih: damga, fark_mm: 4.25 } } });
   const e3 = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(await e3.findByTestId("kabin-kalibrasyonu-gelismis-ac")); // UX-039 + UX-082: kaynak / son oynama "Gelişmiş" katında
   expect((await e3.findByTestId("kabin-kalibrasyonu-oynadi")).props.children).toBe(
     doldur(TR["ai.kalibrasyon.isaret.oynadi"], { tarih: damga.slice(0, 16).replace("T", " "), mm: "4,3" }),
   );
   e3.unmount();
   mockGet.mockResolvedValueOnce({ ...HAZIR, isaret: { ...ISARET, sonOynama: { tarih: damga } } });
   const e5 = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(await e5.findByTestId("kabin-kalibrasyonu-gelismis-ac")); // UX-039 + UX-082: kaynak / son oynama "Gelişmiş" katında
   expect((await e5.findByTestId("kabin-kalibrasyonu-oynadi")).props.children).toBe(
     doldur(TR["ai.kalibrasyon.isaret.oynadi"], { tarih: damga.slice(0, 16).replace("T", " "), mm: "0,0" }),
   );
@@ -151,6 +155,7 @@ it("durum satırları: denetlenmedi · elle kalibrasyon kaynağı · kamera oyna
   mockGet.mockResolvedValueOnce({ ...HAZIR, isaret: { ...ISARET, sonOynama: {} } }); // zamanı bilinmeyen oynama: son 24 saat kanıtlanamaz
   const e8 = render(<KabinKalibrasyonuKarti model="petri" />);
   await e8.findByTestId("kabin-kalibrasyonu-isaret-durum");
+  fireEvent.press(await e8.findByTestId("kabin-kalibrasyonu-gelismis-ac")); // UX-039 + UX-082: kaynak / son oynama "Gelişmiş" katında
   expect(e8.queryByTestId("kabin-kalibrasyonu-oynadi")).toBeNull();
   e8.unmount();
   mockGet.mockResolvedValueOnce({ var: false, gecerli: false, kaynak: null, isaret: { ...ISARET, gecerli: false, eylem: null } });
@@ -183,6 +188,7 @@ it("KRİTİK: son denetimde işaretler KAPALI ama kayıtlı poz geçerli → 'so
       doldur(TR["ai.kalibrasyon.isaret.durumSonGecerli"], { n: 3, toplam: 9, neden: "" }),
     ),
   );
+  fireEvent.press(await e2.findByTestId("kabin-kalibrasyonu-gelismis-ac")); // UX-039 + UX-082: kaynak / son oynama "Gelişmiş" katında
   expect(e2.getByTestId("kabin-kalibrasyonu-elle-kaynak")).toBeTruthy();
 });
 

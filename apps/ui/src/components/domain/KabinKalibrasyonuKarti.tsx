@@ -573,6 +573,24 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik }
     </>
   );
 
+  // UX-039 + UX-082 (istem 136B G5b-3a, B1 AZ): kartta aynı anda "işaretler denetlenmedi — bas", "konum cetvelle yapılmış kalibrasyondan",
+  // "Kalibrasyon ESKİ … 1–2 cm sapabilir" ve "Kamera oynamış — kendiliğinden yenilendi" yazıyordu (birbirini yalanlayan iletiler, geçmiş
+  // günlük ekranda). Artık TEK durum satırı, öncelikle: eski kalibrasyon (doğruluk uyarısı — "Doğrula") → işaret durumu (KA KP11: son denetim
+  // geçersizse sarı "son geçerli konum", yeşil DEĞİL — AYNEN). Kaynak (elle) ve son oynama (geçmiş) "Gelişmiş" katında (Servis'e dek).
+  const eskiUyari = !!durum?.gecerli && !!durum.eski;
+  const durumSatiri = eskiUyari ? (
+    <Text style={[styles.durum, styles.dikkat]} testID="kabin-kalibrasyonu-eski">
+      {t("ai.kalibrasyon.eski", { tarih: String(durum?.eskiTarih ?? "").slice(0, 16).replace("T", " ") })}
+    </Text>
+  ) : isaretMetni ? (
+    <Text
+      style={[styles.durum, durum?.gecerli ? (sonGecersiz ? styles.dikkat : styles.iyi) : styles.uyari]}
+      testID="kabin-kalibrasyonu-isaret-durum"
+    >
+      {isaretMetni}
+    </Text>
+  ) : null;
+
   // UX-081 (istem 136B G5b-3a, B1 AZ): hazırlık / seans sürerken (kilitli) kart iki "İşaretleri denetle"den biri (pasif, soluk) + pasif
   // "Doğrula" + "kalibrasyon değiştirilemez" satırıyla tam açıktı — ilk görülene basınca bir şey olmuyordu. Artık kilitliyken kart DURUM
   // SATIRINA katlanır: başlık + durum + doğruluk uyarıları (eski kalibrasyon, fantom kalınlığı eksik); düğme yok — tek "İşaretleri denetle"
@@ -584,19 +602,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik }
           <Crosshair color={colors.primary} size={20} />
           <Text style={styles.baslik}>{t("ai.kalibrasyon.baslik")}</Text>
         </View>
-        {isaretMetni ? (
-          <Text
-            style={[styles.durum, durum?.gecerli ? (sonGecersiz ? styles.dikkat : styles.iyi) : styles.uyari]}
-            testID="kabin-kalibrasyonu-isaret-durum"
-          >
-            {isaretMetni}
-          </Text>
-        ) : null}
-        {durum?.gecerli && durum.eski ? (
-          <Text style={[styles.not, styles.dikkat]} testID="kabin-kalibrasyonu-eski">
-            {t("ai.kalibrasyon.eski", { tarih: String(durum.eskiTarih ?? "").slice(0, 16).replace("T", " ") })}
-          </Text>
-        ) : null}
+        {durumSatiri}
         {fantomEksik ? (
           <Text style={[styles.not, { color: colors.warning, fontWeight: "600" }]} testID="kabin-kalibrasyonu-fantom-eksik">
             {t("ai.kalibrasyon.fantomEksik")}
@@ -613,27 +619,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik }
         <Text style={styles.baslik}>{t("ai.kalibrasyon.baslik")}</Text>
       </View>
       <Text style={styles.aciklama}>{t("ai.kalibrasyon.isaret.aciklama")}</Text>
-      {isaretMetni ? (
-        <Text
-          style={[styles.durum, durum?.gecerli ? (sonGecersiz ? styles.dikkat : styles.iyi) : styles.uyari]}
-          testID="kabin-kalibrasyonu-isaret-durum"
-        >
-          {isaretMetni}
-        </Text>
-      ) : null}
-      {durum?.gecerli && durum.kaynak === "elle" ? (
-        <Text style={styles.not} testID="kabin-kalibrasyonu-elle-kaynak">
-          {t("ai.kalibrasyon.isaret.elleKalibrasyon", { tarih: String(durum.tarih ?? "").slice(0, 16).replace("T", " ") })}
-        </Text>
-      ) : null}
-      {isr?.sonOynama && oynamaYakin ? (
-        <Text style={[styles.not, styles.dikkat]} testID="kabin-kalibrasyonu-oynadi">
-          {t("ai.kalibrasyon.isaret.oynadi", {
-            tarih: String(isr.sonOynama.tarih ?? "").slice(0, 16).replace("T", " "),
-            mm: ondalikMetni(isr.sonOynama.fark_mm ?? 0, 1),
-          })}
-        </Text>
-      ) : null}
+      {durumSatiri}
       <View style={styles.satir}>
         <TouchableOpacity
           style={[styles.dugme, (kilitli || denetleniyor) && styles.kilitli]}
@@ -677,11 +663,6 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik }
             testID="kabin-kalibrasyonu-isaret-kare"
           />
         </>
-      ) : null}
-      {durum?.gecerli && durum.eski ? (
-        <Text style={[styles.not, styles.dikkat]} testID="kabin-kalibrasyonu-eski">
-          {t("ai.kalibrasyon.eski", { tarih: String(durum.eskiTarih ?? "").slice(0, 16).replace("T", " ") })}
-        </Text>
       ) : null}
       {kip === "dogrulama" ? kareBolumu : null}
       {dogrulama ? (
@@ -809,6 +790,20 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik }
       </TouchableOpacity>
       {gelismisAcik ? (
         <View style={styles.adimlar} testID="kabin-kalibrasyonu-gelismis">
+          {/* UX-039 + UX-082: durum satırının AYRINTISI — konumun kaynağı (elle) ve son kamera oynaması (24 sa) burada. */}
+          {durum?.gecerli && durum.kaynak === "elle" ? (
+            <Text style={styles.not} testID="kabin-kalibrasyonu-elle-kaynak">
+              {t("ai.kalibrasyon.isaret.elleKalibrasyon", { tarih: String(durum.tarih ?? "").slice(0, 16).replace("T", " ") })}
+            </Text>
+          ) : null}
+          {isr?.sonOynama && oynamaYakin ? (
+            <Text style={[styles.not, styles.dikkat]} testID="kabin-kalibrasyonu-oynadi">
+              {t("ai.kalibrasyon.isaret.oynadi", {
+                tarih: String(isr.sonOynama.tarih).slice(0, 16).replace("T", " "), // `oynamaYakin` ⇒ tarih okunmuş (boş olamaz)
+                mm: ondalikMetni(isr.sonOynama.fark_mm ?? 0, 1),
+              })}
+            </Text>
+          ) : null}
           {durum && durum.kaynak !== "isaret" ? (
             durum.gecerli ? (
               <Text style={styles.durum} testID="kabin-kalibrasyonu-durum">

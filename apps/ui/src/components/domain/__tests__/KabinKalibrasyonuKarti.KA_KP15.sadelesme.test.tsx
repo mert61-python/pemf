@@ -129,14 +129,17 @@ it("KRİTİK KP15 + UX-081: kilitliyken kart durum satırına katlanır — teme
 it("KP15: 'son oynama' notu yalnız son 24 saatte; eski oynama gösterilmez", async () => {
   mockGet.mockResolvedValueOnce({ ...HAZIR, isaret: { ...ISARET, sonOynama: { tarih: yakin(), fark_mm: 4.2 } } });
   const e = await ekran();
+  fireEvent.press(await e.findByTestId("kabin-kalibrasyonu-gelismis-ac")); // UX-039 + UX-082: kaynak / son oynama "Gelişmiş" katında
   expect(e.getByTestId("kabin-kalibrasyonu-oynadi")).toBeTruthy();
   e.unmount();
   mockGet.mockResolvedValueOnce({ ...HAZIR, isaret: { ...ISARET, sonOynama: { tarih: "2026-11-01T10:00:00", fark_mm: 4.2 } } });
   const e2 = await ekran();
+  fireEvent.press(await e2.findByTestId("kabin-kalibrasyonu-gelismis-ac")); // UX-039 + UX-082: kaynak / son oynama "Gelişmiş" katında
   expect(e2.queryByTestId("kabin-kalibrasyonu-oynadi")).toBeNull();
   e2.unmount();
   mockGet.mockResolvedValueOnce({ ...HAZIR, isaret: { ...ISARET, sonOynama: { tarih: "bozuk", fark_mm: 1 } } });
   const e3 = await ekran();
+  fireEvent.press(await e3.findByTestId("kabin-kalibrasyonu-gelismis-ac")); // UX-039 + UX-082: kaynak / son oynama "Gelişmiş" katında
   expect(e3.queryByTestId("kabin-kalibrasyonu-oynadi")).toBeNull();
 });
 
@@ -195,8 +198,8 @@ it("KP15 kolları: Örnek ayarlarında lens ölçümü yoksa uyarı; yükseltme 
 it("KP15 kolları: Gelişmiş notları eksik alanlarla (elle kalibrasyon özeti, kamera kimliği yok)", async () => {
   mockGet.mockResolvedValueOnce({ var: true, gecerli: true, kaynak: "elle", kameraAdi: "FHD Camera", isaret: null });
   const e = render(<KabinKalibrasyonuKarti model="petri" />);
+  fireEvent.press(await e.findByTestId("kabin-kalibrasyonu-gelismis-ac")); // UX-039: kaynak "Gelişmiş" katında
   await e.findByTestId("kabin-kalibrasyonu-elle-kaynak");
-  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
   expect(e.getByTestId("kabin-kalibrasyonu-durum").props.children).toBe(
     i18n.t("ai.kalibrasyon.durumVar", { tarih: "", n: 0, px: "0.00", cm: "—" }),
   );
