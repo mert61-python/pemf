@@ -54,7 +54,10 @@ jest.mock("expo-image-manipulator", () => ({
 }));
 
 import React from "react";
+import { StyleSheet } from "react-native";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+
+import { colors } from "@/theme/tokens";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
 
@@ -131,7 +134,12 @@ describe("AII-3.9: PEMF kapısı başlığı kutunun hükmüyle çelişmez", () 
     await waitFor(() => u.getByTestId("pemf-kapisi"));
     expect(u.getByText(/ESAS ALINMAZ/)).toBeTruthy();
     expect(u.queryByText(/✔ PEMF girdisi geçerli/)).toBeNull();
-    expect(u.queryByText(/✔ tespit güvenilir/)).toBeNull();
+    // INC-B-14 (R4a3-T1): UX-043 sonrası metin "✔ Tümör tespiti: güvenilir" — eski /✔ tespit güvenilir/ kalıbı hiçbir metinle eşleşmiyordu
+    // (iddia boşta). Tespit satırı testID ile TAM ölçülür: güvenilir tespit sürülemez sonuçta YEŞİL "✔" hükmü TAŞIMAZ, soluk renkte.
+    const tespit = u.getByTestId("pemf-kapisi-tespit");
+    expect(tespit.props.children).toBe("Tümör tespiti: güvenilir");
+    expect(StyleSheet.flatten(tespit.props.style).color).toBe(colors.textMuted);
+    expect(u.queryByText(/✔ Tümör tespiti/)).toBeNull();
     expect(u.getByText(/⛔ Sonuç bobin sürüşüne KULLANILAMAZ/)).toBeTruthy();
   });
 
