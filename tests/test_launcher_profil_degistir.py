@@ -119,6 +119,8 @@ def _kos(
         _fonksiyon(ham, "function yedekNotuCiz(d)"),
         _fonksiyon(ham, "function yedekNotuDiliYenile()"),
         _fonksiyon(ham, "async function yedekHedefiKontrol()"),
+        _satir(ham, "function kutuNotu()"),  # INC-C-21: geç yanıt bekleyişte yazılan notu ezmez
+        _fonksiyon(ham, "function kutuBeklerkenDoldu(onceki)"),
         # INC-C-17: oturumluk hatırlatma (yedekHedefiKontrol / yedekNotuCiz kullanır)
         _satir(ham, "let yedekHatirlatmaAcik = false"),
         _fonksiyon(ham, "function yedekHatirlatmaGerekli()"),

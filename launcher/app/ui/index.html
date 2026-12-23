@@ -1030,6 +1030,18 @@
       // INC-C-9 (R243 erken inceleme C-G3-5 / P2): kutuda "İnternet bağlantısı yok" notu mu duruyor — ağ dönünce YALNIZ o kalkar
       // (`agNotunuKaldir`); kutu başka nota geçince (`kutuyuDevral`) düşer.
       let agNotuGorunur = false;
+      // INC-C-21: geç dönen güvenlik duvarı uyarısı bekleyişte kutuya gelen nota yer verdi — kutu boşalınca durum yeniden sorulur (`fwBekleyeniDene`).
+      let fwBekleyen = null;
+      /** INC-C-21 (R243 erken inceleme C:G5-L2 — C-G5L2-DG-1 / R1 / UI-2): kutudaki notun kimliği (ilk düğümü) — not YERİNDE güncellenirse
+       *  (indirme yüzdesi) aynı kalır, kutu başka nota geçince değişir; kutu kapalıysa null. */
+      function kutuNotu() { const box = $("notice"); return box.hidden ? null : box.children[0] || null; }
+      /** INC-C-21: durumu GEÇ dönen denetim (yedek hedefi · güvenlik duvarı — yanıt saniyeler sürebilir) BEKLERKEN kutuya YENİ bir not geldi mi
+       *  (`onceki` = denetim başlarken `kutuNotu()`). Gelen not (güncelleme sorusu · rtBlocked · indirme kartı …) silinmez: `sonOnaySorusu` /
+       *  `sonBildirim` yüzünden o oturumda geri gelmiyordu. Kutudaki yedek notu sayılmaz (devralınınca kendi kartına geçer, INC-C-17). */
+      function kutuBeklerkenDoldu(onceki) {
+        const simdi = kutuNotu();
+        return !!simdi && simdi !== onceki && !yedekNotuDurum;
+      }
       /** INC-C-14 (R243 erken inceleme C:G5-L — C-G5L-1 / GY-1 / P3): #notice'i BAŞTAN yazan ya da temizleyen HER yol kutuyu bununla
        *  devralır — önceki notun durumu (ağ notu bayrağı · yedek notu) kutuyla birlikte düşer. Eskiden yalnız notice() / clearNotice()
        *  düşürüyordu; kutuya doğrudan yazan güvenlik duvarı uyarısı / onay kartı / yedek notu bayrağı TRUE bırakıyor, ağ dönünce
@@ -1054,7 +1066,7 @@
         }
         box.hidden = false;
       }
-      function clearNotice() { kutuyuDevral().hidden = true; stopPrefetchPoll(); }
+      function clearNotice() { kutuyuDevral().hidden = true; stopPrefetchPoll(); if (typeof fwBekleyeniDene === "function") fwBekleyeniDene(); }
       /** INC-C-9: "İnternet bağlantısı yok" notu (çevrimdışı açılış / giriş / seçim) — ağ dönünce `agNotunuKaldir` yalnız bunu kaldırır. */
       function agNotuYaz(msg, onRetry) {
         notice(msg, onRetry); agNotuGorunur = true;
@@ -1587,11 +1599,15 @@
       async function yedekHedefiKontrol() {
         // GY-B3: ilk kurulumun sorusu kendi kartında (aynı soru iki yerde çıkmasın).
         if (typeof yedekIlkSoru !== "undefined" && yedekIlkSoru) return;
+        const onceki = kutuNotu();
         let d;
         try { d = await invoke("yedek_hedefi_durumu"); } catch (_) { return; }
         if (!d) return;
         if (d.yol && d.erisilebilir) { yedekHatirlatmaKapat(false); return; } // yapılandırılmış ve erişilebilir — kalan "ulaşılamıyor" uyarısı da kalkar
         if (!yedekHatirlatmaGerekli()) return;                // UX-062: haftada bir · INC-C-17: oturumda açıldıysa ertelenene dek
+        // INC-C-21: yanıt GEÇ geldi (yanıt vermeyen ağ paylaşımında saniyeler) ve bu arada kutuya yeni not yazıldı → o not EZİLMEZ,
+        // hatırlatma KENDİ kartına (refreshEnv'in "kutu doluysa kart" koluyla aynı yer).
+        if (kutuBeklerkenDoldu(onceki)) { yedekNotuKartaTasi(d); return; }
         yedekNotuCiz(d);
       }
 
@@ -1615,12 +1631,20 @@
       async function firewallKontrol(backendCalisti) {
         // D3 T-g: paylaşım kartı (hasta verisine erişim yok) daha acil — ekrandayken güvenlik duvarı uyarısı gösterilmez.
         if (paylasimNotu) return;
+        const onceki = kutuNotu();
         let d;
         try { d = await invoke("firewall_durumu"); } catch (_) { return; }
         if (!d || d.gereksiz) return;
         const engel = !!d.engelli;
         const kuralYok = !!d.kural_yok && backendCalisti === true;
         if (!engel && !kuralYok) return;
+        // INC-C-21: yanıt GEÇ gelir (≈2,2–2,4 sn, soğuk açılışta daha uzun); bu arada kutuya yeni not yazıldıysa (güncelleme sorusu · rtBlocked ·
+        // indirme kartı) uyarı onu SİLMEZ, BEKLER — kutu boşalınca durum yeniden sorulur. "İnternet yok" notu devredilir (rozet kalır, INC-C-14).
+        if (kutuBeklerkenDoldu(onceki) && !agNotuGorunur) {
+          fwBekleyen = { backendCalisti: backendCalisti === true || !!(fwBekleyen && fwBekleyen.backendCalisti) };
+          return;
+        }
+        fwBekleyen = null;
         const box = kutuyuDevral();
         const p1 = document.createElement("div");
         p1.textContent = engel ? t().fwEngel : t().fwKuralYok;
@@ -1634,6 +1658,19 @@
         };
         box.appendChild(b);
         box.hidden = false;
+      }
+      /** INC-C-21: bekleyen güvenlik duvarı uyarısı — kutu boşalınca (`clearNotice`) bir sonraki turda, YALNIZ Hazır ekranında, akış yokken ve
+       *  kutu hâlâ boşsa durum YENİDEN sorulur (GEÇ GELEN VERİ: bayat sonuç değil güncel durum çizilir; bu arada çözüldüyse hiçbir şey).
+       *  Kutu boşaldığı an başka ekrana geçildiyse (Onar / güncelleme `clearNotice` → `show("s-install")`) ya da kutu aynı anda yeniden
+       *  yazıldıysa uyarı BEKLEMEYİ sürdürür. */
+      function fwBekleyeniDene() {
+        const b = fwBekleyen;
+        if (!b) return;
+        setTimeout(() => {
+          if (fwBekleyen !== b || busy || curScreen() !== "s-ready" || !$("notice").hidden) return;
+          fwBekleyen = null;
+          firewallKontrol(b.backendCalisti).catch(() => {});
+        }, 0);
       }
 
       /**

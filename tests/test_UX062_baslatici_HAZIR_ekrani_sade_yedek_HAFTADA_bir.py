@@ -70,6 +70,9 @@ def _yedek_parcalari() -> list[str]:
         d.varsa_islev(h, "function yedekHatirlatmaKapat(kayit)"),
         d.varsa_islev(h, "function yedekNotuKartaTasi(d)"),
         d.varsa_islev(h, "function ilkSoruKartta()"),
+        # INC-C-21: kutudaki notun kimliği + "beklerken yeni not geldi mi" (eski kaynakta yok → boş; önce-KIRMIZI davranışta düşer)
+        d.varsa_islev(h, "function kutuNotu()"),
+        d.varsa_islev(h, "function kutuBeklerkenDoldu(onceki)"),
     ]
 
 
@@ -435,3 +438,79 @@ def test_KRITIK_INC_C15_onarima_yonlendiren_HER_ileti_AYARLAR_yolunu_GERCEK_adla
         if m.group(1).strip() in adlar and not v[: m.start()].endswith(on)
     ]
     assert not bayat, f"onarım düğmesini 'Ayarlar' yolu olmadan anan ileti ({dil}): {bayat}"
+
+
+# ── INC-C-21 (R243 erken inceleme C:G5-L2 — C-G5L2-DG-1 / R1 / UI-2, ORTA, önceden var) ──────────────────────────────────────────────
+# GEÇ GELEN VERİ: refreshEnv zinciri kutuyu BOŞ görüp `yedek_hedefi_durumu`nu bekler (yanıt vermeyen ağ paylaşımında saniyeler — kabuk.rs);
+# bu arada bootNetwork kutuya güncelleme sorusunu (onay kartı, Y253) ya da rtBlocked'ı yazar; yanıt gelince yedekNotuCiz kutuyu koşulsuz
+# devralıp onları siliyordu — `sonOnaySorusu` / `sonBildirim` yüzünden o oturumda geri gelmiyorlardı (başsız Edge'de de: 880 × 600, 2,5 sn
+# geç yanıt → onay kartı yerine yedek notu). Artık bekleyişte kutuya YENİ not geldiyse hatırlatma KENDİ kartına (#yedek-soru) gider.
+def _c21_parcalari() -> list[str]:
+    h = d.ham()
+    return _yedek_parcalari() + [
+        d.satir(h, "const fmtBytes = (n) =>"),
+        d.fonksiyon(h, "function onayKartiGoster(oz)"),
+        d.fonksiyon(h, "function onayNotu(oz)"),
+        "function onaySatirlari() { return ['ONAY-SATIRI']; }",
+    ]
+
+
+_C21_GELEN = {"onay_karti": "onayKartiGoster({ toplamBayt: 1 });", "rtBlocked": "notice(t().rtBlocked);"}
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+@pytest.mark.parametrize("gelen", sorted(_C21_GELEN))
+def test_KRITIK_INC_C21_yedek_yaniti_GEC_gelince_bekleyiste_yazilan_notu_SILMEZ_hatirlatma_KARTTA(tmp_path, dil, gelen):
+    out = d.kos(
+        _DEPO
+        + """
+  CEVAP.yedek_hedefi_durumu = "ertele";
+  const k = yedekHedefiKontrol(); await bekle();                 // zincir kutuyu BOŞ gördü, yanıt asılı
+  __YAZ__ OUT.once = gorunur();                                  // bu arada bootNetwork kutuya yazdı
+  coz("yedek_hedefi_durumu", { yol: "N:/klinik-yedek", erisilebilir: false }); await k; await bekle();
+  OUT.sonra = gorunur(); OUT.onayDugmesi = !!$("onay-evet");
+""".replace("__YAZ__", _C21_GELEN[gelen]),
+        _c21_parcalari(),
+        tmp_path,
+        dil=dil,
+        ad="c21y",
+    )
+    x = _ui(dil)
+    once = out["once"]["not"]
+    assert once and (x["onayBaslik"] if gelen == "onay_karti" else x["rtBlocked"]) in once, (
+        f"düzenek notu kuramadı: {out}"
+    )
+    s = out["sonra"]
+    assert s["not"] == once, f"INC-C-21: GEÇ gelen yedek yanıtı bekleyişte yazılan notu ({gelen}) sildi: {s}"
+    if gelen == "onay_karti":
+        assert out["onayDugmesi"], f"INC-C-21: güncelleme sorusunun 'Güncelle' düğmesi kayboldu: {out}"
+    assert "N:/klinik-yedek" in (s["kart"] or ""), f"INC-C-21: hatırlatma kendi kartına geçmedi (kayboldu): {s}"
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C21_yedek_yaniti_GEC_bekleyiste_kutu_BOS_kaldiysa_ya_da_KENDI_notuysa_KUTUDA(tmp_path, dil):
+    """Karşı kollar (aşırı düzeltme olmasın): bekleyişte kutu boş kaldı · yazılıp TEMİZLENDİ · kutuda zaten yedek notunun kendisi var (başka
+    zincir) → hatırlatma KUTUDA (kartta ikinci kopya yok)."""
+    out = _kos_yedek(
+        """
+  const yanit = { yol: "N:/klinik-yedek", erisilebilir: false };
+  CEVAP.yedek_hedefi_durumu = "ertele";
+  let k = yedekHedefiKontrol(); await bekle(); coz("yedek_hedefi_durumu", yanit); await k; await bekle(); OUT.bos = gorunur();
+  yeniOturum(); SIMDI += 8 * __GUN__;
+  k = yedekHedefiKontrol(); await bekle(); notice("GECICI"); clearNotice(); coz("yedek_hedefi_durumu", yanit); await k; await bekle();
+  OUT.temizlendi = gorunur();
+  yeniOturum(); SIMDI += 8 * __GUN__;
+  k = yedekHedefiKontrol(); await bekle(); yedekHatirlatmaGerekli(); yedekNotuCiz(yanit); coz("yedek_hedefi_durumu", yanit); await k; await bekle();
+  OUT.kendi = gorunur();
+""",
+        tmp_path,
+        dil,
+        "c21y2",
+    )
+    for kol in ("bos", "temizlendi", "kendi"):
+        g = out[kol]
+        assert "N:/klinik-yedek" in (g["not"] or "") and g["kart"] is None, (
+            f"INC-C-21 ({kol}): hatırlatma kutuda olmalıydı (iki yerde / yalnız kartta): {g}"
+        )

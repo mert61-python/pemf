@@ -68,6 +68,9 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
             _fonksiyon(ham, "function kutuyuDevral()"),  # INC-C-14: yedek notu kutuyu bununla devralır
             _fonksiyon(ham, "function yedekNotuCiz(d)").replace('$("notice")', '$("notice")'),
             _fonksiyon(ham, "async function yedekHedefiKontrol()"),
+            # INC-C-21: yedekHedefiKontrol yanıt GEÇ gelince bekleyişte yazılan notu ezmez (kutunun not kimliği)
+            next(s for s in ham.splitlines() if s.strip().startswith("function kutuNotu()")),
+            _fonksiyon(ham, "function kutuBeklerkenDoldu(onceki)"),
             "function kart() { const k = $('yedek-soru'); return { gizli: k.hidden, metin: k.children[0] ? k.children[0].textContent : null,"
             " dugmeler: k.children.slice(1).map((b) => b.textContent) }; }",
             "(async () => {",

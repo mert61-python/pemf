@@ -136,6 +136,11 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
     ham = _ham()
     parcalar = [
         _satir(ham, "function clearNotice()"),
+        # INC-C-21: firewallKontrol geç yanıtta bekleyişte yazılan notu silmez (kutunun not kimliği + bekleyen uyarı)
+        _satir(ham, "let fwBekleyen = null;"),
+        _satir(ham, "function kutuNotu()"),
+        _fonksiyon(ham, "function kutuBeklerkenDoldu(onceki)"),
+        _fonksiyon(ham, "function fwBekleyeniDene()"),
         _satir(ham, "let depolamaSon = null;"),
         _satir(ham, "let depolamaSira = 0;"),
     ]
