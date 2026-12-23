@@ -87,12 +87,14 @@
   "sonAnalizler": {
     "baslik": "Son analizler",
     "bos": "Henüz analiz yok.",
+    "kapsamdaYok": "Son kayıtlarda size ait analiz yok.",
     "okunamadi": "Analiz listesi okunamadı."
   },
   "sonBilinen": "Son bilinen değerler · {{saat}}",
   "sonDeneyler": {
     "baslik": "Son deneyler",
     "disaAktar": "Geçmiş'te dışa aktar ›",
+    "kapsamdaYok": "Son kayıtlarda size ait deney yok.",
     "okunamadi": "Deney listesi okunamadı.",
     "ornekYok": "örnek seçilmedi",
     "satir": "{{tarih}} · {{ornek}} · {{mod}} · {{sure}} dk"
@@ -100,6 +102,7 @@
   "sonHastalar": {
     "baslik": "Son hastalar",
     "ekle": "+ Hasta ekle",
+    "kapsamdaYok": "Son kayıtlarda size ait hasta yok — hepsi için Tümü ›",
     "okunamadi": "Hasta listesi okunamadı — Hastalar ekranından yeniden deneyin.",
     "seans": "▶ Seans",
     "seansEtiketi": "{{ad}} için seans ekranını aç",

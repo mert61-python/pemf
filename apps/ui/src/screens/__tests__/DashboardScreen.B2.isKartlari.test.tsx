@@ -39,6 +39,11 @@ jest.mock("@/context/LiveDataContext", () => ({
 }));
 let mockMod = "veterinarian";
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockMod, setUserMode: jest.fn() }) }));
+// INC-A-38: kartlar kimlik + kapsam kapısından geçer — bu dosyanın kayıtları sahipsiz (operatörsüz cihaz: "Benim" = kendi + sahipsiz).
+// Kimliksiz / başka hekim kolları: DashboardScreen.INCA38.kapsamKimlik.test.tsx.
+jest.mock("@/context/OperatorContext", () => ({
+  useOperatorOptional: () => ({ operatorEmail: "hekim@klinik.test", operators: [], kimlikDbOkunamiyor: false }),
+}));
 let mockNav: { navigateTo: jest.Mock; setSelectedPatient: jest.Mock; kontrolHafizasi: { current: Record<string, unknown> } };
 jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ ...mockNav, selectedPatient: null, aiProModeli: "", setAiProModeli: jest.fn() }),
@@ -239,7 +244,7 @@ describe("UX-042 — araştırma Ana Ekranı: deney · son deneyler · son anali
     fireEvent.press(u.getByTestId("ana-son-deneyler-tumu"));
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("gecmis");
     expect(istenenler()).not.toContain("/patients");
-    expect(mockGet.mock.calls.map((c) => c[0])).toEqual(expect.arrayContaining(["/history/?limit=5", "/ai/log?limit=3"]));
+    expect(mockGet.mock.calls.map((c) => c[0])).toEqual(expect.arrayContaining(["/history/?limit=30", "/ai/log?limit=30"]));
   });
 
   it("son analizler (modül · örnek · tarih) + Tümü → Geçmiş; okunamayan / boş liste dürüst", async () => {

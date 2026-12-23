@@ -6,6 +6,7 @@
  * + son hastalar (araştırmada son deneyler + son analizler). Hiç kayıt yoksa 3 adımlı karşılama kartı (UX-071). Kartlar seansı BAŞLATMAZ:
  * Kontrol ekranını açar (sürüşten önce değerleri gösteren onay orada — LISTE-243 §3 "KALDIRILMAZ"); hasta seçimi Kontrol'e taşınır.
  * Veri ağdan GEÇ gelir (S-242.5): liste açılışta ve `tazele` her değiştiğinde (bağlantı gelince, seans bitince) yeniden okunur.
+ * INC-A-38 (Y666): kartlar GÖRÜNEN listeyi (`gorunenListe` — kimlik + kapsam kapısı, Ana Ekran uygular) çizer; kimliksizken kayıt YOK, istem VAR.
  */
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -13,19 +14,25 @@ import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/Card";
 import { apiGet } from "@/services/apiClient";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
-import { listeDurumu, type ListeDurumu } from "@/utils/anaEkran";
+import { listeDurumu, type GorunenListe, type ListeDurumu } from "@/utils/anaEkran";
 import { tarihSaatMetni } from "@/utils/tarihBicimi";
 import { modEtiketi } from "@/utils/seansDegerEtiketi";
 
 export const SON_HASTA_SAYISI = 3;
 export const SON_DENEY_SAYISI = 5;
 export const SON_ANALIZ_SAYISI = 3;
+/**
+ * INC-A-38 + DOG-3: listeler SAYFALI istenir (limitsiz `/patients` binlerce kayıtlı klinikte tüm tabloyu alan alan deşifre eder, DB kilidini
+ * tutar — DENETIM P2). Kapsam istemcide süzüldüğü için sayfa gösterilenden BÜYÜK: "Benim" son kayıtları başkalarınınkiler arasından seçilir.
+ */
+export const ANA_LISTE_SAYFASI = 30;
 
 export interface AnaHasta {
   id?: string;
   name: string;
   species?: string;
   breed?: string;
+  operator_email?: string | null;
 }
 
 export interface AnaSeans {
@@ -36,6 +43,7 @@ export interface AnaSeans {
   started_epoch?: number | null;
   treatment_mode?: string;
   duration_minutes?: number | null;
+  operator_email?: string | null;
 }
 
 export interface AnaAnaliz {
@@ -43,6 +51,7 @@ export interface AnaAnaliz {
   created_at?: string;
   module_label?: string;
   patient_name?: string;
+  operator_email?: string | null;
 }
 
 /**
@@ -101,13 +110,24 @@ function KartBasligi({ baslik, tumuTestID, onTumu }: { baslik: string; tumuTestI
   );
 }
 
+/** INC-A-38: kimliksizken kartın tek satırı — metin çağırandan (`kimlikIstemi` tek kaynak; Y113 arızası dahil). */
+function KimlikIstemiSatiri({ metin }: { metin: string }) {
+  return (
+    <Text style={styles.uyari} testID="ana-kimlik-istemi">
+      {metin}
+    </Text>
+  );
+}
+
 export function SonHastalarKarti({
   durum,
+  kimlikIstemi,
   onSeans,
   onTumu,
   onEkle,
 }: {
-  durum: ListeDurumu<AnaHasta>;
+  durum: GorunenListe<AnaHasta>;
+  kimlikIstemi: string;
   onSeans: (h: AnaHasta) => void;
   onTumu: () => void;
   onEkle: () => void;
@@ -120,6 +140,10 @@ export function SonHastalarKarti({
       <KartBasligi baslik={t("ana.sonHastalar.baslik")} tumuTestID="ana-son-hastalar-tumu" onTumu={onTumu} />
       {durum.tur === "okunamadi" ? (
         <Text style={styles.uyari}>{t("ana.sonHastalar.okunamadi")}</Text>
+      ) : durum.tur === "kimlikYok" ? (
+        <KimlikIstemiSatiri metin={kimlikIstemi} />
+      ) : durum.liste.length === 0 ? (
+        <Text style={styles.satirAlt}>{t("ana.sonHastalar.kapsamdaYok")}</Text>
       ) : (
         durum.liste.map((h, i) => (
           <View key={h.id ?? `${h.name}-${i}`} style={styles.satir}>
@@ -150,9 +174,11 @@ export function SonHastalarKarti({
 
 export function SonDeneylerKarti({
   durum,
+  kimlikIstemi,
   onTumu,
 }: {
-  durum: ListeDurumu<AnaSeans>;
+  durum: GorunenListe<AnaSeans>;
+  kimlikIstemi: string;
   onTumu: () => void;
 }) {
   const { t } = useTranslation();
@@ -163,6 +189,10 @@ export function SonDeneylerKarti({
       <KartBasligi baslik={t("ana.sonDeneyler.baslik")} tumuTestID="ana-son-deneyler-tumu" onTumu={onTumu} />
       {durum.tur === "okunamadi" ? (
         <Text style={styles.uyari}>{t("ana.sonDeneyler.okunamadi")}</Text>
+      ) : durum.tur === "kimlikYok" ? (
+        <KimlikIstemiSatiri metin={kimlikIstemi} />
+      ) : durum.liste.length === 0 ? (
+        <Text style={styles.satirAlt}>{t("ana.sonDeneyler.kapsamdaYok")}</Text>
       ) : (
         durum.liste.map((s, i) => (
           <Text key={s.id ?? i} style={styles.satirAlt} testID={`ana-son-deney-${i}`}>
@@ -184,7 +214,15 @@ export function SonDeneylerKarti({
   );
 }
 
-export function SonAnalizlerKarti({ durum, onTumu }: { durum: ListeDurumu<AnaAnaliz>; onTumu: () => void }) {
+export function SonAnalizlerKarti({
+  durum,
+  kimlikIstemi,
+  onTumu,
+}: {
+  durum: GorunenListe<AnaAnaliz>;
+  kimlikIstemi: string;
+  onTumu: () => void;
+}) {
   const { t } = useTranslation();
   if (durum.tur === "yukleniyor") return null;
   return (
@@ -193,8 +231,10 @@ export function SonAnalizlerKarti({ durum, onTumu }: { durum: ListeDurumu<AnaAna
       <KartBasligi baslik={t("ana.sonAnalizler.baslik")} tumuTestID="ana-son-analizler-tumu" onTumu={onTumu} />
       {durum.tur === "okunamadi" ? (
         <Text style={styles.uyari}>{t("ana.sonAnalizler.okunamadi")}</Text>
+      ) : durum.tur === "kimlikYok" ? (
+        <KimlikIstemiSatiri metin={kimlikIstemi} />
       ) : durum.liste.length === 0 ? (
-        <Text style={styles.satirAlt}>{t("ana.sonAnalizler.bos")}</Text>
+        <Text style={styles.satirAlt}>{durum.hamBos ? t("ana.sonAnalizler.bos") : t("ana.sonAnalizler.kapsamdaYok")}</Text>
       ) : (
         durum.liste.map((a, i) => (
           <Text key={a.id ?? i} style={styles.satirAlt} testID={`ana-son-analiz-${i}`}>

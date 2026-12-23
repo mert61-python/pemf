@@ -33,6 +33,7 @@ BU DOSYA NE ÖLÇER
 from __future__ import annotations
 
 import ast
+import re
 import sys
 from pathlib import Path
 
@@ -234,11 +235,60 @@ def test_KRITIK_kapsam_filtresi_kucuk_harf_KIYASI_yapiyor():
 #: ⚠️ Bu liste denetimde (2026-09-12, ikinci geçiş) doğdu: ev sahibi eklentileri için eklenen
 #: İKİ yeni çağrı (`PatientScreen` son-analiz özeti, `AiHubScreen` "kaldığın yerden" şeridi)
 #: süzgeci ATLAMIŞTI ve "Benim Hastalarım" kartının altında BAŞKA hekimin analizi görünüyordu.
+#: ⚠️ INC-A-38 (Y666): artık YALNIZ ön koşul (çapa) — çağıranlar aşağıda KAYNAKTAN türetilir (`_liste_okuyuculari`).
 AI_LOG_CAGIRAN_EKRANLAR = (
     "screens/AiHistoryScreen.tsx",
     "screens/PatientScreen.tsx",
     "screens/AiHubScreen.tsx",
+    "screens/DashboardScreen.tsx",
 )
+
+#: INC-A-38 (Y666 · erken inceleme A:G5b-1b G5b1b-K2): LİSTE ucunun yol dizgesi (sorgulu ya da sorgusuz) dosyanın HERHANGİ bir yerinde —
+#: `apiGet`'in ilk argümanı OLMASA da (genel bir liste kancasına argüman: `useAnaEkranListesi("/patients?limit=30", …)`) — geçiyorsa o dosya
+#: OKUYUCUDUR. Eski kapılar literal `apiGet("/patients"` deseni ve elle tutulan 3 ekranlık `/ai/log` listesiyle Ana Ekran'ın kancasını
+#: GÖRMÜYORDU (kancanın içi `apiGet(yol)`): kimliksiz cihazda Ana Ekran hasta / örnek adlarını gösterirken iki kapı da YEŞİLDİ.
+#: Yazma çağrısının argümanı (`apiPost("/patients", …)` — kayıt ekleme) okuyucu SAYILMAZ; alt yollar (`/patients/<id>`, `/ai/log/delete`,
+#: `/history/statistics`) liste değildir. Yorumlar `c_soy` ile sökülür (yorumdaki yol okuyucu yapmaz).
+_YAZMA_CAGRISI_ONU = re.compile(r"""api(?:Post|Put|Patch|Delete)\s*(?:<[^()]*>)?\s*\(\s*$""")
+
+
+def _okuyucu_mu(src: str, uc: str) -> bool:
+    """`src` (yorumları sökülmüş kaynak) `uc` LİSTE ucunu okuyor mu — yol dizgesi yazma çağrısının argümanı olmayan bir yerde geçiyor mu."""
+    desen = re.compile(r"""["'`]""" + re.escape(uc) + r"""(?:\?[^"'`]*)?["'`]""")
+    return any(not _YAZMA_CAGRISI_ONU.search(src[max(0, m.start() - 80) : m.start()]) for m in desen.finditer(src))
+
+
+def _liste_okuyuculari(uc: str) -> list[str]:
+    """`apps/ui/src` altında (testler hariç) `uc` liste ucunu okuyan dosyalar — ELLE TUTULMAZ, kaynaktan türetilir."""
+    from c_soyucu import c_soy
+
+    return sorted(
+        p.relative_to(_PF).as_posix()
+        for p in _PF.rglob("*.ts*")
+        if "__tests__" not in p.parts and _okuyucu_mu(c_soy(p.read_text(encoding="utf-8")), uc)
+    )
+
+
+@pytest.mark.parametrize(
+    ("src", "uc", "beklenen"),
+    [
+        ('apiGet<{ data?: Hasta[] }>("/patients", null)', "/patients", True),
+        ('useAnaEkranListesi<AnaHasta>(arastirma ? null : "/patients?limit=30", true, 3, tazele)', "/patients", True),
+        ("useAnaEkranListesi<AnaSeans>(a ? `/history/?limit=${N}` : null, false)", "/history/", True),
+        ("apiGet(`/ai/log?limit=${N}&before_id=${b}`, null)", "/ai/log", True),
+        ('const y = "/patients"; apiGet(y)', "/patients", True),
+        ('apiPost<{ status: string }>("/patients", payload)', "/patients", False),
+        ('apiPost("/ai/log", { module_id })', "/ai/log", False),
+        ('apiPost("/ai/log/delete", { id })', "/ai/log", False),
+        ("apiGet(`/patients/${id}`, null)", "/patients", False),
+        ('apiGet("/history/statistics", null)', "/history/", False),
+        ('apiGet("/patientsX", null)', "/patients", False),
+    ],
+)
+def test_INCA38_okuyucu_turetimi_degisken_yolu_ve_kancayi_gorur(src, uc, beklenen):
+    """Kapının kendi kapısı (INC-A-38): türetim yol dizgesini genel kanca argümanında da görür, yazma çağrısını ve alt yolu SAYMAZ.
+    MUTASYON: desen yeniden `apiGet\\s*\\(\\s*"…` biçimine daraltılırsa kanca satırları KIRMIZI; yazma süzgeci silinirse apiPost satırları."""
+    assert _okuyucu_mu(src, uc) is beklenen
 
 
 def test_KRITIK_ai_log_cagiran_HER_ekran_KAPSAM_suzuyor():
@@ -255,11 +305,12 @@ def test_KRITIK_ai_log_cagiran_HER_ekran_KAPSAM_suzuyor():
     from c_soyucu import c_soy
 
     eksik = []
+    cagiranlar = _liste_okuyuculari("/ai/log")
     for ekran in AI_LOG_CAGIRAN_EKRANLAR:
+        if ekran not in cagiranlar:
+            eksik.append(f"{ekran}: onkosul kayboldu (/ai/log liste okumasi yok) -> capa bayat")
+    for ekran in cagiranlar:
         src = c_soy((_PF / ekran).read_text(encoding="utf-8"))
-        if "/ai/log" not in src:
-            eksik.append(f"{ekran}: onkosul kayboldu (/ai/log cagrisi yok) -> capa bayat")
-            continue
         # ⚠️ ÇIPA `kapsamda(`YA PİNLİ, `inScope(`E DEĞİL. Mutasyonla ölçüldü (2026-09-12):
         # `PatientScreen` HASTA süzmesi için zaten `inScope` kullanıyor, bu yüzden ANALİZ
         # süzgeci silinse bile kapı YEŞİL kalıyordu. `kapsamda` analiz kayıtlarına özgü,
@@ -278,21 +329,28 @@ def test_KRITIK_patients_OKUYAN_HER_dosya_KAPSAM_suzuyor_D268():
     MUTASYON: PatientGate'ten `inScope(` süzgecini kaldır → KIRMIZI."""
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
     capraz.atla_yoksa("apps/ui/src/screens", izlenen=True)
-    import re
-
     from c_soyucu import c_soy
 
-    okuyucu = re.compile(r"""apiGet\s*(?:<[^()]*>)?\s*\(\s*["'`]/patients["'`]""")
-    cagiranlar = sorted(
-        p.relative_to(_PF).as_posix()
-        for p in _PF.rglob("*.ts*")
-        if "__tests__" not in p.parts and okuyucu.search(p.read_text(encoding="utf-8"))
-    )
-    assert "components/domain/PatientGate.tsx" in cagiranlar and "screens/PatientScreen.tsx" in cagiranlar, (
-        f"onkosul: /patients okuyucu turetimi bayat -> {cagiranlar}"
-    )
+    # INC-A-38: türetim yol dizgesine bakar (genel liste kancasının argümanı da) — eski `apiGet("/patients"` deseni Ana Ekran'ı görmüyordu.
+    cagiranlar = _liste_okuyuculari("/patients")
+    for capa in ("components/domain/PatientGate.tsx", "screens/PatientScreen.tsx", "screens/DashboardScreen.tsx"):
+        assert capa in cagiranlar, f"onkosul: /patients okuyucu turetimi bayat ({capa} yok) -> {cagiranlar}"
     eksik = [d for d in cagiranlar if "inScope(" not in c_soy((_PF / d).read_text(encoding="utf-8"))]
     assert not eksik, f"/patients okuyup KAPSAM SUZMEYEN dosya (KVKK + yanlis hastaya yazma): {eksik}"
+
+
+def test_KRITIK_history_OKUYAN_HER_dosya_KAPSAM_suzuyor_INCA38():
+    """INC-A-38 (Y666): `GET /history/` de operatör süzgeci UYGULAMAZ (yalnız profil) — seans listesini okuyan HER arayüz dosyası
+    `inScope(` uygulamalı (D2.70 · Y103: kimliksizken kayıt yok). Ana Ekran'ın 'Son deneyler' kartı süzmüyordu (örnek adları sızıyordu).
+    MUTASYON: DashboardScreen'den deney süzgecini kaldır → KIRMIZI."""
+    capraz.atla_yoksa("apps/ui/src/screens", izlenen=True)
+    from c_soyucu import c_soy
+
+    cagiranlar = _liste_okuyuculari("/history/")
+    for capa in ("screens/TreatmentHistoryScreen.tsx", "screens/DashboardScreen.tsx"):
+        assert capa in cagiranlar, f"onkosul: /history/ okuyucu turetimi bayat ({capa} yok) -> {cagiranlar}"
+    eksik = [d for d in cagiranlar if "inScope(" not in c_soy((_PF / d).read_text(encoding="utf-8"))]
+    assert not eksik, f"/history/ okuyup KAPSAM SUZMEYEN dosya (KVKK): {eksik}"
 
 
 def test_KRITIK_EV_SAHIBI_tum_klinige_CIKAMAZ():

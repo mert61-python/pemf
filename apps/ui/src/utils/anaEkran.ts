@@ -6,6 +6,7 @@
  *   "Cihaz hazır · 7/7 bobin bağlı"). Donanım metinleri YENİ yazılmaz — var olan (kritik listeli) anahtarlardan kurulur.
  * - `listeDurumu`: ağdan GEÇ gelen liste yanıtının tek yorumu (yükleniyor / okunamadı / liste) — "boş" ile "okunamadı" AYRI: okunamayan
  *   liste boş sayılırsa karşılama kartı (UX-071) dolu kurulumda yanlış çıkardı.
+ * - `gorunenListe` (INC-A-38): o listenin kartta GÖRÜNEN hâli — kimlik + kapsam kapısı (hedef ekranlarla aynı kural).
  */
 import type { TFunction } from "i18next";
 import type { ConnectionState } from "@/types/domain";
@@ -57,6 +58,23 @@ export function listeDurumu<T>(yanit: unknown, zarfli: boolean, enCok: number): 
     : yanit;
   if (!Array.isArray(ham)) return { tur: "okunamadi" };
   return { tur: "tamam", liste: ham.slice(0, enCok) as T[] };
+}
+
+/**
+ * INC-A-38 (Y666 · D2.70 / Y103 / O-A3.6): kartın GÖSTERDİĞİ liste. Uçlar (/patients · /history/ · /ai/log) operatör süzgeci UYGULAMAZ →
+ * kapsam istemcide ZORUNLU: kimlik YOKSA kayıt yok (kimlik istemi — "Tüm Klinik" dahil, fail-closed), varsa yalnız `kapsamda` olanların ilk
+ * `enCok`'u. `hamBos`: ham sayfa da boş muydu ("henüz yok" ile "size ait yok" ayrı söylenir). Karar her çizimde (kimlik kilitle düşer).
+ */
+export type GorunenListe<T> =
+  | { tur: "yukleniyor" }
+  | { tur: "okunamadi" }
+  | { tur: "kimlikYok" }
+  | { tur: "tamam"; liste: T[]; hamBos: boolean };
+
+export function gorunenListe<T>(d: ListeDurumu<T>, kimlikVar: boolean, kapsamda: (k: T) => boolean, enCok: number): GorunenListe<T> {
+  if (d.tur !== "tamam") return d;
+  if (!kimlikVar) return { tur: "kimlikYok" };
+  return { tur: "tamam", liste: d.liste.filter(kapsamda).slice(0, enCok), hamBos: d.liste.length === 0 };
 }
 
 /** Karşılama kartı (UX-071) YALNIZ liste okundu ve BOŞ ise — yüklenirken / okunamadıysa "ilk kurulum" denmez. */

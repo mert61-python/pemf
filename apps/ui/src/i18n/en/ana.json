@@ -87,12 +87,14 @@
   "sonAnalizler": {
     "baslik": "Recent analyses",
     "bos": "No analyses yet.",
+    "kapsamdaYok": "No recent analyses of yours.",
     "okunamadi": "Could not read the analysis list."
   },
   "sonBilinen": "Last known values · {{saat}}",
   "sonDeneyler": {
     "baslik": "Recent experiments",
     "disaAktar": "Export in History ›",
+    "kapsamdaYok": "No recent experiments of yours.",
     "okunamadi": "Could not read the experiment list.",
     "ornekYok": "no sample",
     "satir": "{{tarih}} · {{ornek}} · {{mod}} · {{sure}} min"
@@ -100,6 +102,7 @@
   "sonHastalar": {
     "baslik": "Recent patients",
     "ekle": "+ Add patient",
+    "kapsamdaYok": "No recent patients of yours — tap All › to see every patient",
     "okunamadi": "Could not read the patient list — try again from the Patients screen.",
     "seans": "▶ Session",
     "seansEtiketi": "Open the session screen for {{ad}}",

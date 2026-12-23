@@ -30,8 +30,12 @@ import { etkinBicimYereli } from "@/i18n/dil";
 import { useAppNav } from "@/context/AppNavContext";
 import { useResponsive } from "@/hooks/useResponsive";
 import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
-import { cihazOzeti, ilkKurulumMu } from "@/utils/anaEkran";
+import { cihazOzeti, gorunenListe, ilkKurulumMu } from "@/utils/anaEkran";
+import { useOperatorOptional } from "@/context/OperatorContext";
+import { effectiveScope, inScope, kimlikIstemi, kimlikIstemiMetni } from "@/utils/patientScope";
+import { kapsamda } from "@/utils/sonAnaliz";
 import {
+  ANA_LISTE_SAYFASI,
   KarsilamaKarti,
   SON_ANALIZ_SAYISI,
   SON_DENEY_SAYISI,
@@ -59,7 +63,7 @@ export function DashboardScreen() {
   // SHP-6: eşleşmesi kaldırılmış / eşleştirilmemiş telefon, soketi de kapalıyken "ÇEVRİMDIŞI" değil EŞLEŞTİRİLMEMİŞ der (kırmızı) —
   // cihaz ağda; eksik olan eşleşme. Açık ve geçerli soket varken (başka cihazın 401'i) CANLI doğrudur.
   const eslesmemisGoster = eslesmemis === true && !wsConnected;
-  const { userMode } = useUserMode();
+  const { userMode, isExpert, isResearcher } = useUserMode();
   const arastirmaProfili = userMode === "researcher"; // UX-042: araştırmanın Ana Ekranı deney · örnek · analiz
   const {
     emergencyStop, isActive: seansAktif, treatment, elapsedSec, remainingSec, stopSession, sessionStopping, stopping, loading, benimse,
@@ -136,13 +140,29 @@ export function DashboardScreen() {
   const { isCompact } = useResponsive();
   // Geç gelen veri: listeler bağlantı gelince ve seans / sürüş bitince yeniden okunur (S-242.5).
   const tazele = `${wsConnected}|${hardwareRunning}`;
-  const hastalar = useAnaEkranListesi<AnaHasta>(arastirmaProfili ? null : "/patients", true, SON_HASTA_SAYISI, tazele);
-  const deneyler = useAnaEkranListesi<AnaSeans>(
-    arastirmaProfili ? `/history/?limit=${SON_DENEY_SAYISI}` : null, false, SON_DENEY_SAYISI, tazele,
+  // INC-A-38 + DOG-3: sayfalı istek (limitsiz /patients tüm tabloyu deşifre eder); kapsam aşağıda istemcide süzülür.
+  const hamHastalar = useAnaEkranListesi<AnaHasta>(
+    arastirmaProfili ? null : `/patients?limit=${ANA_LISTE_SAYFASI}`, true, ANA_LISTE_SAYFASI, tazele,
   );
-  const analizler = useAnaEkranListesi<AnaAnaliz>(
-    arastirmaProfili ? `/ai/log?limit=${SON_ANALIZ_SAYISI}` : null, true, SON_ANALIZ_SAYISI, tazele,
+  const hamDeneyler = useAnaEkranListesi<AnaSeans>(
+    arastirmaProfili ? `/history/?limit=${ANA_LISTE_SAYFASI}` : null, false, ANA_LISTE_SAYFASI, tazele,
   );
+  const hamAnalizler = useAnaEkranListesi<AnaAnaliz>(
+    arastirmaProfili ? `/ai/log?limit=${ANA_LISTE_SAYFASI}` : null, true, ANA_LISTE_SAYFASI, tazele,
+  );
+  // ⚠️ INC-A-38 (Y666 · D2.70 / Y103 / D2.68 / O-A3.6): uçlar operatör süzgeci UYGULAMAZ (yalnız profil) → kapsam istemcide ZORUNLU.
+  // Kural hedef ekranlarla (Hastalar / Geçmiş / AI Geçmişi) AYNI: kimlik `operatorEmail` (sağlayıcı yoksa "" — fail-closed), kapsam
+  // onların varsayılanı "Benim" (kendi + sahipsiz; kayıtlı operatörlü cihazda ev sahibi kuralı `effectiveScope`'ta). Kimliksizken (kilit,
+  // operatör seçilmedi) kartlar hasta / örnek adı GÖSTERMEZ, kimlik ister — '▶ Seans' satırı da yok: PatientGate'in kimlik kapısı
+  // atlanamaz. Karar her çizimde (geç gelen veri: kimlik sonradan gelir / kilitle düşer).
+  const op = useOperatorOptional();
+  const myEmail = (op?.operatorEmail || "").toLowerCase();
+  const kimlikVar = myEmail !== "";
+  const kapsam = effectiveScope("mine", { isExpert, isResearcher, operatorKayitli: (op?.operators?.length ?? 0) > 0 });
+  const kartKimlikIstemi = kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor);
+  const hastalar = gorunenListe(hamHastalar, kimlikVar, (h) => inScope(h, kapsam, myEmail), SON_HASTA_SAYISI);
+  const deneyler = gorunenListe(hamDeneyler, kimlikVar, (s) => inScope(s, kapsam, myEmail), SON_DENEY_SAYISI);
+  const analizler = gorunenListe(hamAnalizler, kimlikVar, (a) => kapsamda(a, kapsam, myEmail), SON_ANALIZ_SAYISI);
   // Kartlar seansı BAŞLATMAZ: Kontrol'ü açar (sürüşten önce değerleri gösteren onay orada); seçilen hasta Kontrol'e taşınır.
   const seansAc = (h?: AnaHasta) => {
     if (h) setSelectedPatient({ id: h.id, name: h.name, species: h.species });
@@ -232,16 +252,17 @@ export function DashboardScreen() {
               onBaslat={arastirmaProfili ? deneyAc : () => seansAc()}
             />
             {arastirmaProfili ? (
-              ilkKurulumMu(deneyler) ? (
+              ilkKurulumMu(hamDeneyler) ? (
                 <KarsilamaKarti arastirma onEkle={() => navigateTo("patients")} onBaslat={deneyAc} />
               ) : (
-                <SonDeneylerKarti durum={deneyler} onTumu={() => navigateTo("gecmis")} />
+                <SonDeneylerKarti durum={deneyler} kimlikIstemi={kartKimlikIstemi} onTumu={() => navigateTo("gecmis")} />
               )
-            ) : ilkKurulumMu(hastalar) ? (
+            ) : ilkKurulumMu(hamHastalar) ? (
               <KarsilamaKarti arastirma={false} onEkle={() => navigateTo("patients")} onBaslat={() => seansAc()} />
             ) : (
               <SonHastalarKarti
                 durum={hastalar}
+                kimlikIstemi={kartKimlikIstemi}
                 onSeans={seansAc}
                 onTumu={() => navigateTo("patients")}
                 onEkle={() => navigateTo("patients")}
@@ -250,7 +271,7 @@ export function DashboardScreen() {
           </View>
           {arastirmaProfili ? (
             <View style={styles.isSag}>
-              <SonAnalizlerKarti durum={analizler} onTumu={() => navigateTo("gecmis")} />
+              <SonAnalizlerKarti durum={analizler} kimlikIstemi={kartKimlikIstemi} onTumu={() => navigateTo("gecmis")} />
             </View>
           ) : null}
         </View>
