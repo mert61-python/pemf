@@ -85,15 +85,22 @@ export function varsayilanRota(mode: UserMode): RouteKey {
  * - `bildirimler`: YER — içerik D:G6b'nin (SHP-22 / BLD); içerik yokken (`bildirim: false`) listede GÖRÜNMEZ (boş bölüm gösterilmez).
  * - `dil`: İngilizce bayrağı kapalıyken görünmez (Y161 `dilSecimiGorunur`; Türkçe görünüm aynen).
  * - `yedek` (veri taşıma + saklama) ve `servis` (kurulumu yapan: self-test, geliştirici modülleri, ikiz kamerası; Kabin servisi
- *   B:G5b-3b): UZMAN profillerde (veteriner / araştırma — SG.G3); Ev Sahibi'nde YOK (KVKK; "ev sahibi cihaz görmez", UX-057).
+ *   B:G5b-3b): UZMAN profillerde (veteriner / araştırma — SG.G3).
+ * - UX-057 (taslak `ayarlar-ideal-2`, "ev sahibi cihaz görmez"): Ev Sahibi'nde Dil · Hesabım · Hayvanlarım · Bildirimler · Hakkında —
+ *   bağlantı / yedek / servis YOK (mDNS, IP, eşleştirme kodu, cihaz kimliği, eşleşmiş cihazlar, geliştirici modülleri). Telefon eşleştirmesi
+ *   kaybolmaz: kabuk bağlantı bandı → eşleştirme rehberi (AppShell, her profilde). `hayvanlarim` içerik değil, Hayvanlarım ekranına geçiş.
+ * - Profil seçilmemişken (null) ortak bölümler + bağlantı (eşleştirme profil seçiminden ÖNCE gerekebilir).
  */
-export type AyarBolumu = "hesap" | "baglanti" | "bildirimler" | "dil" | "yedek" | "hakkinda" | "servis";
-export const AYAR_BOLUMU_SIRASI: readonly AyarBolumu[] = ["hesap", "baglanti", "bildirimler", "dil", "yedek", "hakkinda", "servis"];
+export type AyarBolumu = "hesap" | "baglanti" | "hayvanlarim" | "bildirimler" | "dil" | "yedek" | "hakkinda" | "servis";
+export const AYAR_BOLUMU_SIRASI: Readonly<Record<"uzman" | "evSahibi" | "profilsiz", readonly AyarBolumu[]>> = {
+  uzman: ["hesap", "baglanti", "bildirimler", "dil", "yedek", "hakkinda", "servis"],
+  evSahibi: ["dil", "hesap", "hayvanlarim", "bildirimler", "hakkinda"],
+  profilsiz: ["hesap", "baglanti", "bildirimler", "dil", "hakkinda"],
+};
 
 /** `mode` profilinin Ayarlar bölümleri (sırayla). `dil` / `bildirim`: o bölümün içeriği bu kurulumda var mı. */
 export function ayarBolumleri(mode: UserMode, kosul: { dil: boolean; bildirim: boolean }): AyarBolumu[] {
-  const uzman = mode === "veterinarian" || mode === "researcher";
-  return AYAR_BOLUMU_SIRASI.filter((b) =>
-    b === "bildirimler" ? kosul.bildirim : b === "dil" ? kosul.dil : b === "yedek" || b === "servis" ? uzman : true,
-  );
+  const sira = mode === "veterinarian" || mode === "researcher" ? AYAR_BOLUMU_SIRASI.uzman
+    : mode === "pet_owner" ? AYAR_BOLUMU_SIRASI.evSahibi : AYAR_BOLUMU_SIRASI.profilsiz;
+  return sira.filter((b) => (b === "bildirimler" ? kosul.bildirim : b === "dil" ? kosul.dil : true));
 }

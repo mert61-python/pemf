@@ -109,8 +109,9 @@ describe("B5 — bölümlü Ayarlar (ekran)", () => {
   it("KRİTİK KARŞIT: Ev Sahibi'nde yedek / servis YOK; o bölüm istenirse İLK bölüm açılır (boş içerik çizilmez)", async () => {
     mockKip = { isExpert: false, isResearcher: false };
     await ekran({ baslangicBolumu: "servis" });
-    expect(liste()).toEqual(["Hesabım ✓", "Cihaz bağlantısı", "Dil", "Hakkında"]);
-    expect(bolumu()).toBe("ayar-bolumu-hesap");
+    // UX-057 (E:G5b-5): ev sahibi sırası Dil · Hesabım · Hayvanlarım · (Bildirimler) · Hakkında — bağlantı da YOK
+    expect(liste()).toEqual(["Dil ✓", "Hesabım", "Hayvanlarım", "Hakkında"]);
+    expect(bolumu()).toBe("ayar-bolumu-dil");
     expect(s.metin()).not.toContain("Geliştirici modülleri");
   });
 
@@ -146,17 +147,18 @@ describe("B5 — bölümlü Ayarlar (ekran)", () => {
 
 describe("B5 — `ayarBolumleri` (access.ts, TEK KAYNAK)", () => {
   it("sıra sabit; veteriner = araştırma; ev sahibi uzman bölümlerini görmez; profil yoksa yalnız ortak bölümler", () => {
-    expect(AYAR_BOLUMU_SIRASI).toEqual(["hesap", "baglanti", "bildirimler", "dil", "yedek", "hakkinda", "servis"]);
+    expect(AYAR_BOLUMU_SIRASI.uzman).toEqual(["hesap", "baglanti", "bildirimler", "dil", "yedek", "hakkinda", "servis"]);
     const k = { dil: false, bildirim: false };
     expect(ayarBolumleri("veterinarian", k)).toEqual(["hesap", "baglanti", "yedek", "hakkinda", "servis"]);
     expect(ayarBolumleri("researcher", k)).toEqual(ayarBolumleri("veterinarian", k));
-    expect(ayarBolumleri("pet_owner", k)).toEqual(["hesap", "baglanti", "hakkinda"]);
+    expect(ayarBolumleri("pet_owner", k)).toEqual(["hesap", "hayvanlarim", "hakkinda"]); // UX-057
     expect(ayarBolumleri(null, k)).toEqual(["hesap", "baglanti", "hakkinda"]);
   });
 
   it("YER: 'bildirimler' içerik varken bağlantıdan hemen sonra; 'dil' bayrakla", () => {
     expect(ayarBolumleri("veterinarian", { dil: true, bildirim: true })).toEqual(
       ["hesap", "baglanti", "bildirimler", "dil", "yedek", "hakkinda", "servis"]);
-    expect(ayarBolumleri("pet_owner", { dil: true, bildirim: true })).toEqual(["hesap", "baglanti", "bildirimler", "dil", "hakkinda"]);
+    expect(ayarBolumleri("pet_owner", { dil: true, bildirim: true })).toEqual(["dil", "hesap", "hayvanlarim", "bildirimler", "hakkinda"]);
+    expect(ayarBolumleri(null, { dil: true, bildirim: true })).toEqual(["hesap", "baglanti", "bildirimler", "dil", "hakkinda"]);
   });
 });

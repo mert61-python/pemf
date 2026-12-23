@@ -61,8 +61,10 @@ it("KRİTİK SHP-7: telefonda kod girişi + 'Cihaza Bağlan' + 'Ağı Yeniden Ta
   expect(u.queryByLabelText(t("ayarlar.baglanti.manuelEtiketi"))).toBeNull(); // yeniden katlanır
 });
 
-it("KARŞIT: uzman OLMAYAN profilde (ev sahibi) 'Gelişmiş' hiç yok — elle adres eskiden de yalnız veterinerdeydi", async () => {
+// UX-057 (E:G5b-5): ev sahibinde bağlantı bölümü hiç yok → KARŞIT araştırma profiliyle (bağlantı var, elle adres yalnız veterinerde).
+it("KARŞIT: veteriner OLMAYAN profilde (araştırma) 'Gelişmiş' hiç yok — elle adres eskiden de yalnız veterinerdeydi", async () => {
   mockKip.isExpert = false;
+  mockKip.isResearcher = true;
   const u = await ciz();
   expect(u.queryByTestId("baglanti-gelismis")).toBeNull();
   expect(u.queryByText(t("ayarlar.baglanti.yenidenTara"))).toBeTruthy();

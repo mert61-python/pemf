@@ -40,6 +40,7 @@ import { AyarBolumListesi } from "@/components/domain/AyarBolumListesi";
 import { ayarBolumleri, type AyarBolumu } from "@/config/access";
 import type { UserMode } from "@/context/UserModeContext";
 import { useResponsive } from "@/hooks/useResponsive";
+import { useAppNav } from "@/context/AppNavContext";
 import { espEtkinMi } from "@/services/bobinGorunurlugu";
 
 
@@ -57,7 +58,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const { t } = useTranslation();
   const [bolumSecimi, setBolumSecimi] = useState<AyarBolumu>(baslangicBolumu ?? "hesap");
   const { contentWidth } = useResponsive();
-  const { setUserMode, isExpert, isResearcher } = useUserMode();
+  const { setUserMode, isExpert, isResearcher, userMode } = useUserMode();
+  const { navigateTo } = useAppNav();
   // SG.G3 (sahip, 2026-10-13: "araştırma profilinin ayarlar kısmında bunlar da olmalı … veri saklama süresi veri taşıma donanım
   // bakım"): bakım / taşıma / saklama kartları UZMAN profillerde (veteriner VEYA araştırma); Ev Sahibi'nde GİZLİ kalır (KVKK).
   // Profiller herkese açık (sahip kararı) → gerçek erişim genişlemez; uçlar profil bilmez. Taşıma ve saklama CİHAZ GENELİDİR.
@@ -539,13 +541,16 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
 
   // B5 (E:G5b-5): bölümlü Ayarlar. Profil → bölümler `config/access.ts` `ayarBolumleri` (TEK KAYNAK). `baslangicBolumu` derin bağlantı
   // (ör. zil → Bildirimler, D:G6b); seçili bölüm bu profilde yoksa (profil / dil bayrağı değişti) İLK bölüm — boş içerik çizilmez.
-  const profilKipi: UserMode = isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner";
+  const profilKipi: UserMode = userMode !== undefined ? userMode : isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner";
   const bolumler = ayarBolumleri(profilKipi, { dil: dilSecimiGorunur(), bildirim: false });
-  const bolum: AyarBolumu = bolumler.includes(bolumSecimi) ? bolumSecimi : bolumler[0];
+  // UX-057: "Hayvanlarım" içerik değil, Hayvanlarım (hastalar) ekranına GEÇİŞ — seçili bölüm olamaz.
+  const secilebilir: AyarBolumu[] = bolumler.filter((b) => b !== "hayvanlarim");
+  const bolum: AyarBolumu = secilebilir.includes(bolumSecimi) ? bolumSecimi : secilebilir[0];
+  const bolumSec = (b: AyarBolumu) => (b === "hayvanlarim" ? navigateTo("patients") : setBolumSecimi(b));
   const yanYana = contentWidth >= YAN_YANA_ESIGI;
   const BOLUM_ANAHTARI = {
     bildirimler: t("ayarlar.bolum.bildirimler"), dil: t("ayarlar.bolum.dil"), yedek: t("ayarlar.bolum.yedek"),
-    hakkinda: t("ayarlar.bolum.hakkinda"), servis: t("ayarlar.bolum.servis"),
+    hakkinda: t("ayarlar.bolum.hakkinda"), servis: t("ayarlar.bolum.servis"), hayvanlarim: t("ayarlar.bolum.hayvanlarim"),
   } as const;
   const bolumEtiketi = (b: AyarBolumu): string =>
     b === "hesap" ? (isResearcher ? t("ayarlar.bolum.hesapKurum") : isExpert ? t("ayarlar.bolum.hesapKlinik") : t("ayarlar.bolum.hesabim"))
@@ -564,7 +569,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       {/* B5 (E:G5b-5): bölümlü Ayarlar — bölüm listesi (geniş ekranda solda, telefonda üstte) + SEÇİLİ tek bölüm. Bölümler profile göre
           `config/access.ts` `ayarBolumleri` (TEK KAYNAK). "bildirimler" = YER: içeriği D:G6b bağlar (`bildirim: true` + aşağıya dal). */}
       <View style={yanYana ? styles.bolumDuzeniYanYana : undefined}>
-        <AyarBolumListesi bolumler={bolumler} secili={bolum} onSec={setBolumSecimi} etiket={bolumEtiketi} yanYana={yanYana} />
+        <AyarBolumListesi bolumler={bolumler} secili={bolum} onSec={bolumSec} etiket={bolumEtiketi} yanYana={yanYana} />
         <View style={yanYana ? styles.bolumIcerigiYanYana : undefined} testID={`ayar-bolumu-${bolum}`}>
 
       {bolum === "hesap" ? (
