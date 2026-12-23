@@ -6,6 +6,9 @@ import { rs, spacing } from "@/theme/tokens";
 
 interface ResponsiveGridProps extends PropsWithChildren {
   minItemWidth?: number;
+  /** SHP-9 (d2 / e): İZİNLİ sütun sayıları — hesaplanan sütun en yakın KÜÇÜK izinli değere iner, üst sınır en büyük izinli değerdir
+   * (ör. dört kartlık grup [1, 2, 4]: masaüstünde tek sıra, tablette 2 × 2 — asla "3 + 1"; iki grafik [1, 2]). Verilmezse eski kural. */
+  sutunSecenekleri?: number[];
 }
 
 /**
@@ -26,7 +29,7 @@ interface ResponsiveGridProps extends PropsWithChildren {
  *    hesabı büyük kartları zaten telefonda tek sütuna indirir; üst sınırın asıl işi geniş ekranda:
  *    2560 px'te 8 sütuna dağılmayı columns=4'te durdurur.
  */
-export function ResponsiveGrid({ children, minItemWidth = 260 }: ResponsiveGridProps) {
+export function ResponsiveGrid({ children, minItemWidth = 260, sutunSecenekleri }: ResponsiveGridProps) {
   const { contentWidth, columns } = useResponsive();
   const [olculen, setOlculen] = useState(0);
 
@@ -38,8 +41,9 @@ export function ResponsiveGrid({ children, minItemWidth = 260 }: ResponsiveGridP
 
   const izgaraGenislik = olculen || contentWidth + 2 * spacing.sm;
   const hucreEn = rs(minItemWidth) + 2 * spacing.sm;
-  const ustSinir = Math.max(columns, 2);
-  const sutun = Math.min(Math.max(1, Math.floor(izgaraGenislik / hucreEn)), ustSinir);
+  const ustSinir = sutunSecenekleri?.length ? Math.max(...sutunSecenekleri) : Math.max(columns, 2);
+  const sigan = Math.min(Math.max(1, Math.floor(izgaraGenislik / hucreEn)), ustSinir);
+  const sutun = sutunSecenekleri?.length ? Math.max(1, ...sutunSecenekleri.filter((n) => n <= sigan)) : sigan;
   const basis = `${100 / sutun}%` as const;
 
   // ORTA fix: Children.toArray → koşullu/falsy child'ları ELER (yoksa `{cond && <X/>}` false-child'ı

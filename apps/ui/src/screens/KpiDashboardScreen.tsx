@@ -264,8 +264,9 @@ export function KpiDashboardScreen() {
           legendFontColor: "#94a3b8", legendFontSize: typography.caption
         }))
       : [{ name: t("ana.kpi.veriYok"), population: 1, color: "#334155", legendFontColor: "#94a3b8", legendFontSize: typography.caption }];
+    // SHP-9 (e): iki grafik yan yana tam genişlik — üç sütunlu masaüstünde üçüncü sütun boş kalmasın.
     return (
-      <ResponsiveGrid minItemWidth={300}>
+      <ResponsiveGrid minItemWidth={300} sutunSecenekleri={[1, 2]}>
         <Card style={styles.chartCard}>
           <View style={styles.chartHeader}>
             <Text style={styles.chartTitle}>{t("ana.kpi.sonYediGun")}</Text>
@@ -339,7 +340,8 @@ export function KpiDashboardScreen() {
   olmadığı için kendi kaydırmasını hiç üretmiyordu; ama klavye açıkken dokunuşu
   yutup 'Kaydet/Bağlan' düğmelerini İKİ dokunuş gerektiriyordu. */}
       <Text style={styles.sectionTitle}>{SK.kpiBaslik}</Text>
-      <ResponsiveGrid>
+      {/* SHP-9 (d2): dört kartlık grup sığdığında TEK sıra, değilse 2 × 2 — asla "3 + 1" (masaüstü üst sınırı 3 idi). */}
+      <ResponsiveGrid minItemWidth={220} sutunSecenekleri={[1, 2, 4]}>
         <MetricCard
           label={t("ayarlar.sistemBilgi.toplamSeans")}
           value={loading ? "…" : String(kpi.totalSessions)}
@@ -369,7 +371,7 @@ export function KpiDashboardScreen() {
         </Text>
       )}
       <View style={instantStale ? { opacity: 0.55 } : undefined}>
-        <ResponsiveGrid>
+        <ResponsiveGrid minItemWidth={220} sutunSecenekleri={[1, 2, 4]}>
           {ANLIK_GUC_GORUNUR ? (
             <MetricCard label={t("ana.kpi.anlikGuc")} value={`${instantPowerW.toFixed(1)} W`} tone={colors.cyan} />
           ) : null}
@@ -463,7 +465,8 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
     marginBottom: spacing.sm,
   },
-  chartCard: { padding: spacing.sm, alignItems: 'center', overflow: "hidden" },
+  // SHP-9 (e): aynı satırdaki iki grafik kartı hücreyi doldurur → aynı yükseklik.
+  chartCard: { padding: spacing.sm, alignItems: 'center', overflow: "hidden", flexGrow: 1 },
   chartInner: { width: "100%", alignItems: "center" },
   pieLejant: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, paddingHorizontal: spacing.sm, justifyContent: "center" },
   pieLejantOge: { flexDirection: "row", alignItems: "center", gap: spacing.xs, maxWidth: "100%" },
