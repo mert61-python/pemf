@@ -37,7 +37,7 @@
     "yazdir": "Yazdır"
   },
   "surumFarki": {
-    "aciklama": "Bağlantı ve acil durdurma normal çalışır; ancak bu telefonda bazı düzeltmeler ve uyarılar eksik olabilir. Güncelleme, uygulama yeniden açıldığında tekrar önerilecek.",
+    "aciklama": "Bağlantı ve acil durdurma normal çalışır; ancak bu telefonda bazı düzeltmeler ve uyarılar eksik olabilir.",
     "baslik": "Telefon sürümü eski: {{mevcut}} → {{yeni}}",
     "buSurum": "bu sürüm",
     "kapatEtiketi": "Sürüm bildirimini kapat"

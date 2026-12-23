@@ -182,7 +182,7 @@
    "anahtar": "bant.surumFarki.aciklama",
    "tur": "estop",
    "kaynak": "apps/ui/src/components/domain/SurumFarkiBanner.tsx",
-   "aciklama": "bağlantı ve acil durdurma normal çalışır; düzeltmeler / uyarılar eksik olabilir"
+   "aciklama": "bağlantı ve acil durdurma normal çalışır; düzeltmeler / uyarılar eksik olabilir (INC-C-1: \"yeniden açıldığında tekrar önerilecek\" cümlesi SHP-2 sonrası kaldırıldı)"
   },
   {
    "yuzey": "arayuz",

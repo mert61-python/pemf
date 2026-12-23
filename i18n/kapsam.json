@@ -1449,7 +1449,15 @@
    "metin": 4,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Bağlantı ve acil durdurma normal çalışır; ancak bu telefonda bazı düzeltmeler ve uyarılar eksik olabilir. Güncelleme, uygulama yeniden açıldığında tekrar önerilecek.",
+     "sonra": [
+      "bant.surumFarki.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — INC-C-1 (SHP-2 sonrası yanlışlanan son cümle silindi; acil durdurma cümlesi AYNEN; R243 D:G5-S)"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/components/domain/SystemInfoPanel.tsx": {

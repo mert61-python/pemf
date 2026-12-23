@@ -37,7 +37,7 @@
     "yazdir": "Print"
   },
   "surumFarki": {
-    "aciklama": "The connection and emergency stop work normally; however, some fixes and warnings may be missing on this phone. The update will be suggested again when the app is reopened.",
+    "aciklama": "The connection and emergency stop work normally; however, some fixes and warnings may be missing on this phone.",
     "baslik": "Your phone's version is outdated: {{mevcut}} → {{yeni}}",
     "buSurum": "this version",
     "kapatEtiketi": "Dismiss version notice"

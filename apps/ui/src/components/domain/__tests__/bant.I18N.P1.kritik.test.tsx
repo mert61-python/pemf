@@ -83,22 +83,24 @@ describe("SurumFarkiBanner (telefon sürümü eski)", () => {
     mockSnapshot = { activeTreatment: { isActive: false } };
   });
 
-  it("Türkçe: başlık + acil durdurma cümlesi göç öncesiyle aynı", async () => {
+  it("Türkçe: başlık + acil durdurma cümlesi AYNEN; INC-C-1: yanlışlanan son cümle (\"yeniden açıldığında tekrar önerilecek\") YOK", async () => {
     const u = render(<SurumFarkiBanner />);
     expect(await u.findByText("Telefon sürümü eski: 2.3.21 → 2.3.22")).toBeTruthy();
     expect(
-      u.getByText(
-        "Bağlantı ve acil durdurma normal çalışır; ancak bu telefonda bazı düzeltmeler ve uyarılar eksik olabilir. Güncelleme, uygulama yeniden açıldığında tekrar önerilecek.",
+      u.queryByText(
+        "Bağlantı ve acil durdurma normal çalışır; ancak bu telefonda bazı düzeltmeler ve uyarılar eksik olabilir.",
       ),
-    ).toBeTruthy();
+    ).not.toBeNull();
     expect(u.getByLabelText("Sürüm bildirimini kapat")).toBeTruthy();
+    // INC-C-1 (SHP-2 sonrası): bantta artık "Güncelle" var — "uygulama yeniden açıldığında tekrar önerilecek" YANLIŞ söz olurdu
+    expect(u.queryByText(/yeniden açıldığında tekrar önerilecek/)).toBeNull();
   });
 
   it("İngilizce: metin İngilizce; SEANS SÜRERKEN yine gösterilmez (koşul dilden bağımsız)", async () => {
     await enYap();
     const u = render(<SurumFarkiBanner />);
     expect(await u.findByText("Your phone's version is outdated: 2.3.21 → 2.3.22")).toBeTruthy();
-    expect(u.getByText(/The connection and emergency stop work normally/)).toBeTruthy();
+    expect(u.queryByText("The connection and emergency stop work normally; however, some fixes and warnings may be missing on this phone.")).not.toBeNull(); // INC-C-1
     expect(u.getByLabelText("Dismiss version notice")).toBeTruthy();
     u.unmount();
     mockSnapshot = { activeTreatment: { isActive: true } };
