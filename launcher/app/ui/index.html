@@ -947,6 +947,7 @@
       function resetInstallUI() {
         dl = { what: null, done: 0, t: 0, speed: 0 };
         pencereAsamasi = null; pencereOnceYuklendi = false; // SHP-3: her akış "açıldı"yı kendi pencere olayıyla söyler
+        baslatmaBitir(); // INC-D-23: önceki akışın "hazırlanıyor" sayacı yeni akışa taşınmaz
         const bar = $("bar"); bar.classList.add("indet"); bar.querySelector("i").style.width = "0%";
         $("pct").textContent = ""; $("dl-bytes").textContent = "—";
         $("dl-speed").textContent = "—"; $("dl-eta").textContent = "—"; $("status").textContent = "";
@@ -2231,9 +2232,30 @@
 
       // ---------- progress events ----------
       const indet = (on) => { const b = $("bar"); b.classList.toggle("indet", on); if (on) b.querySelector("i").style.width = "34%"; };
+      // INC-D-23 (DY-4, istem 135 DY2): yoğun makinede soğuk açılışta backend 2,5–4 dk yanıtsız (sakinken 7–16 sn) — tek başına
+      // "başlatılıyor (:port)" takılmış gibi görünüyordu. Bu aşama BASLATMA_GEC_MS'yi aşınca durum satırı "Cihaz hazırlanıyor…" der.
+      // GEÇ GELEN VERİ: yoklama aynı adımı 150 ms'de bir YENİDEN getirir → yazı her çizimde geçen süreden hesaplanır (geri dönmez); yoklama /
+      // olay hiç gelmezse eşikte bir kez yazılır. Süre aşamanın İLK görüldüğü andan; başka adım ya da yeni akış (resetInstallUI) sıfırlar.
+      const BASLATMA_GEC_MS = 20000;
+      let baslatmaAni = null, baslatmaZamanlayici = null;
+      function baslatmaBitir() {
+        baslatmaAni = null;
+        if (baslatmaZamanlayici) { clearTimeout(baslatmaZamanlayici); baslatmaZamanlayici = null; }
+      }
+      function baslatmaDurumu(port) {
+        if (baslatmaAni === null) {
+          baslatmaAni = performance.now();
+          baslatmaZamanlayici = setTimeout(() => {
+            baslatmaZamanlayici = null;
+            if (baslatmaAni !== null && curScreen() === "s-install") $("status").textContent = t().cihazHazirlaniyor;
+          }, BASLATMA_GEC_MS);
+        }
+        return performance.now() - baslatmaAni >= BASLATMA_GEC_MS ? t().cihazHazirlaniyor : `${t().starting} (:${port})`;
+      }
       function applyProgress(p) {
         if (!p) return;
         guncAdimIlerle(p.step); // Y445: güncelleme akışı sürüyorsa adım listesi ilerler
+        if (p.step !== "starting_backend") baslatmaBitir(); // INC-D-23: aşama bitti → "hazırlanıyor" sayacı da
         const x = t(), fill = $("bar").querySelector("i");
         switch (p.step) {
           case "manifest_fetched":
@@ -2283,7 +2305,7 @@
             setInstallControls("yok"); // SHP-3: paket takas edildi — Duraklat / İptal bu aşamada işe yaramaz
             $("inst-title").textContent = x.instStart; indet(true); $("pct").textContent = "";
             $("dl-bytes").textContent = "—"; $("dl-speed").textContent = "—"; $("dl-eta").textContent = "—";
-            $("status").textContent = `${x.starting} (:${p.port})`;
+            $("status").textContent = baslatmaDurumu(p.port);
             break;
           case "ready":
             // SHP-3: backend sağlıklı ≠ pencere açıldı ("açıldı" yalnız `pencereYuklendiIsle`de).

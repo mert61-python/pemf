@@ -245,6 +245,7 @@
     "cancel": "Cancel",
     "cancelDl": "Cancel",
     "change": "Change profiles",
+    "cihazHazirlaniyor": "Preparing the device… This may take a few minutes if the computer is busy.",
     "cont": "Continue",
     "coreDesc": "Interface and shared models — required by every profile",
     "coreInstalled": "installed",

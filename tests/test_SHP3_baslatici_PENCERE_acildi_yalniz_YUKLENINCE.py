@@ -64,8 +64,11 @@ def _parcalar() -> list[str]:
             "let pencereAsamasi = null;",
             "let pencereOnceYuklendi = false;",
             "let pencereBekleyen = null;",
+            "const BASLATMA_GEC_MS = ",  # INC-D-23
+            "let baslatmaAni = null",
         )
     ]
+    p += [d.varsa_islev(h, imza) for imza in ("function baslatmaBitir()", "function baslatmaDurumu(port)")]
     p.append(d.atama(h, "const fmtEta = (sec) => {"))
     # GERÇEK `indet` (düzenekteki boş sahteyi ezer — sahte `function` bildirimi, gerçek `const` ile çakışmasın diye atama)
     p.append(d.satir(h, "const indet = (on) =>").replace("const indet =", "indet =", 1))
@@ -314,3 +317,75 @@ def test_INC_C5_kaynak_SOZLESMESI_pencere_beklemesi_YALNIZ_ready_durumunda():
     i = tru.index("await pencereYuklenmesiniBekle()")
     satir = tru[tru.rindex("\n", 0, i) : tru.index("\n", i)]
     assert 'status === "ready"' in satir, satir
+
+
+# ── INC-D-23 (DY-4, istem 135 DY2; Y597 K-d14): yoğun makinede soğuk açılışta backend 2,5–4 dk yanıtsız (sakinken 7–16 sn) — "Başlat"ın
+# tek yazısı "başlatılıyor (:port)" takılmış gibi görünüyordu. Eşik aşılınca "Cihaz hazırlanıyor…"; GEÇ GELEN VERİ: yoklama aynı adımı
+# yeniden getirir (yazı geri dönmemeli) · yoklama hiç gelmezse eşikte yazılır · akış bittiyse yazılmaz · yeni akış sayacı taşımaz.
+_BASLAT = """
+  const BGMS = typeof BASLATMA_GEC_MS === "number" ? BASLATMA_GEC_MS : -1;
+  CEVAP.start_installed = "ertele"; const b = $("btn-start").onclick(); await bekle();
+  await adim("starting_backend", { port: 8123 }); OUT.ilk = durum();
+"""
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_D23_uzun_baslatmada_CIHAZ_HAZIRLANIYOR_der_yoklamada_GERI_DONMEZ(tmp_path, dil):
+    out = _kos(
+        _BASLAT
+        + """
+  OUT.esik = BGMS;
+  SAAT += BGMS - 1000; await adim("starting_backend", { port: 8123 }); OUT.esikOncesi = durum();
+  SAAT += 1000; await adim("starting_backend", { port: 8123 }); OUT.esikte = durum();
+  SAAT += 150000; await adim("starting_backend", { port: 8123 }); await adim("starting_backend", { port: 8123 }); OUT.uzun = durum();
+  await adim("ready", { port: 8123 }); OUT.hazir = durum();
+  ZAMAN.bekleme.filter((x) => x.ms === BGMS).forEach((x) => x.f()); OUT.hazirSonraZamanlayici = durum();
+  coz("start_installed", { status: "ok" }); await b; await bekle(); OUT.sonra = durum();
+""",
+        tmp_path,
+        dil,
+    )
+    x = _katalog(dil)
+    bas = f"{x['starting']} (:8123)"
+    assert 10000 <= out["esik"] <= 30000, (
+        f"INC-D-23: 'hazırlanıyor' eşiği yok / makul değil (sakin açılış 7–16 sn): {out['esik']}"
+    )
+    assert out["ilk"]["status"] == bas and out["esikOncesi"]["status"] == bas, out
+    assert out["esikte"]["status"] == x["cihazHazirlaniyor"] and out["esikte"]["belirsiz"], (
+        f"INC-D-23: uzun başlatmada 'Cihaz hazırlanıyor…' yok: {out['esikte']}"
+    )
+    assert out["esikte"]["baslik"] == x["instStart"], out["esikte"]
+    assert out["uzun"]["status"] == x["cihazHazirlaniyor"], (
+        f"yoklama aynı adımı yeniden getirince yazı geri döndü: {out['uzun']}"
+    )
+    assert out["hazir"]["status"] == x["pencereAciliyor"], f"backend hazır olunca 'hazırlanıyor' kaldı: {out['hazir']}"
+    assert out["hazirSonraZamanlayici"]["status"] == x["pencereAciliyor"], (
+        f"aşama bitince eşik zamanlayıcısı kalkmadı — 'Kart / pencere' yazısını ezdi: {out['hazirSonraZamanlayici']}"
+    )
+    assert out["sonra"]["ekran"] == "s-ready", out["sonra"]
+
+
+@_node_gerek
+def test_INC_D23_yoklama_GELMEZSE_esikte_yazar_akis_BITINCE_yazmaz_YENI_akis_sayaci_TASIMAZ(tmp_path):
+    out = _kos(
+        _BASLAT
+        + """
+  SAAT += BGMS + 5000; const z = ZAMAN.bekleme.filter((x) => x.ms === BGMS); OUT.zamanlayici = z.length;
+  z.forEach((x) => x.f()); OUT.yoklamasiz = durum();
+  reddet("start_installed", new Error("backend 180 sn içinde hazır olmadı")); await b; await bekle(); OUT.hataSonrasi = durum();
+  $("status").textContent = "ESKI"; ZAMAN.bekleme.filter((x) => x.ms === BGMS).forEach((x) => x.f()); OUT.bayatZamanlayici = durum();
+  const b2 = $("btn-start").onclick(); await bekle();
+  await adim("starting_backend", { port: 8124 }); OUT.yeniAkis = durum();
+  coz("start_installed", { status: "ok" }); await b2; await bekle();
+""",
+        tmp_path,
+    )
+    x = _katalog("tr")
+    assert out["zamanlayici"] == 1, f"INC-D-23: eşik zamanlayıcısı kurulmadı (yoklama durursa yazı hiç değişmez): {out}"
+    assert out["yoklamasiz"]["status"] == x["cihazHazirlaniyor"], out["yoklamasiz"]
+    assert out["hataSonrasi"]["ekran"] == "s-ready", out["hataSonrasi"]
+    assert out["bayatZamanlayici"]["status"] == "ESKI", f"bitmiş akışın zamanlayıcısı yazdı: {out['bayatZamanlayici']}"
+    assert out["yeniAkis"]["status"] == f"{x['starting']} (:8124)", (
+        f"önceki akışın süresi yeni 'Başlat'a taşındı (hemen 'hazırlanıyor'): {out['yeniAkis']}"
+    )
