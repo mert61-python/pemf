@@ -287,6 +287,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const telefon = Platform.OS !== "web";
   const cihazEkrani = !telefon && backendBuMakinede();
   const [gelismisAcik, setGelismisAcik] = useState(false);
+  // UX-030: cihaz kimliği "Ayrıntı" altında katlı.
+  const [ayrintiAcik, setAyrintiAcik] = useState(false);
 
   // Profil düzenleme (Supabase user_metadata → updateProfile). E-posta değiştirilemez.
   const [editP, setEditP] = useState(false);
@@ -750,7 +752,15 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                       {t("ayarlar.eslestirme.tekKullanimlik")}
                     </Text>
                   ) : null}
+                  {/* UX-030: cihaz kimliği ("1e3473d5…") günlük ekranda değil — "Ayrıntı" altında (kopyalama aynen). */}
                   {deviceId ? (
+                    <TouchableOpacity style={styles.gelismisBtn} onPress={() => setAyrintiAcik((a) => !a)} testID="eslestirme-ayrinti"
+                      accessibilityRole="button" accessibilityState={{ expanded: ayrintiAcik }} aria-expanded={ayrintiAcik}
+                      accessibilityLabel={t("ayarlar.eslestirme.ayrinti")}>
+                      <Text style={styles.gelismisMetin}>{ayrintiAcik ? "▾ " : "▸ "}{t("ayarlar.eslestirme.ayrinti")}</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                  {deviceId && ayrintiAcik ? (
                     <TouchableOpacity
                       style={styles.copyRow}
                       onPress={() => copyValue(t("ayarlar.eslestirme.cihazKimligi"), deviceId)}
@@ -840,7 +850,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                 kullanmıyordu: taban kendi kökenidir). */}
             {telefon && isExpert ? (
               <TouchableOpacity style={styles.gelismisBtn} onPress={() => setGelismisAcik((a) => !a)} testID="baglanti-gelismis"
-                accessibilityRole="button" accessibilityState={{ expanded: gelismisAcik }}
+                accessibilityRole="button" accessibilityState={{ expanded: gelismisAcik }} aria-expanded={gelismisAcik}
                 accessibilityLabel={t("ayarlar.baglanti.gelismis")}>
                 <Text style={styles.gelismisMetin}>{gelismisAcik ? "▾ " : "▸ "}{t("ayarlar.baglanti.gelismis")}</Text>
               </TouchableOpacity>
@@ -868,7 +878,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                 <View style={styles.actions}>
                   <TouchableOpacity style={styles.btnPrimary} onPress={handleSave} disabled={loading}>
                     <Save color="#fff" size={16} />
-                    <Text style={styles.btnPrimaryText}>{loading ? t("ayarlar.kaydediliyor") : t("ayarlar.kaydetDugme")}</Text>
+                    {/* UX-030: "Ayarları Kaydet" neyi kaydettiğini söylemiyordu — kaydedilen yalnız bu adres. */}
+                    <Text style={styles.btnPrimaryText}>{loading ? t("ayarlar.kaydediliyor") : t("ayarlar.baglanti.adresiKaydet")}</Text>
                   </TouchableOpacity>
                   {saveStatus ? <Text style={styles.statusText}>{saveStatus}</Text> : null}
                 </View>

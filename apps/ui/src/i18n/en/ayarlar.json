@@ -12,6 +12,7 @@
   "altBaslik": "App preferences and device connection settings.",
   "baglanti": {
     "adresKaydedilmedi": "Invalid server address — not saved.",
+    "adresiKaydet": "Save address",
     "agdaYok": "⚠️ No PEMF device found on the network. Make sure you are on the same WiFi as the device, or enter the IP manually.",
     "araniyor": "Searching...",
     "bagli": "✅ Connected to the server.",
@@ -102,6 +103,7 @@
     "varsayilanAdTarayici": "Browser"
   },
   "eslestirme": {
+    "ayrinti": "Details: device ID",
     "baglan": "Connect to Device",
     "baglaniyor": "Connecting...",
     "baslik": "Device Pairing",

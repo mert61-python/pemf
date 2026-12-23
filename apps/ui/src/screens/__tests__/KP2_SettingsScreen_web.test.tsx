@@ -316,6 +316,7 @@ describe("eşleştirme kimliğini kopyalama (web)", () => {
     const uyari = jest.spyOn(window, "alert").mockImplementation(() => {});
     try {
       await ekran();
+      await s.testIdTikla("eslestirme-ayrinti"); // UX-030: cihaz kimliği "Ayrıntı" altında
       await s.metneTikla("cihaz-kp2-0001");
       expect(uyari).toHaveBeenCalledWith(
         `${t("ayarlar.eslestirme.cihazKimligi")}\n${t("ayarlar.kopyala.elle", { deger: "cihaz-kp2-0001" })}`,
@@ -334,6 +335,7 @@ describe("eşleştirme kimliğini kopyalama (web)", () => {
   test("KARŞIT TE-8: kod yokken (yalnız cihaz kimliği) not GÖRÜNMEZ", async () => {
     ozel = (yol) => (yol === "/health" ? sahteYanit({ deviceId: "cihaz-kp2-0001", cloudRegistry: "ok" }) : undefined);
     await ekran();
+    await s.testIdTikla("eslestirme-ayrinti"); // UX-030
     expect(document.body.textContent).toContain("cihaz-kp2-0001");
     expect(document.body.textContent).not.toContain(t("ayarlar.eslestirme.tekKullanimlik"));
   });

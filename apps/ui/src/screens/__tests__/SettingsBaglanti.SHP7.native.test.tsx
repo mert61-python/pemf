@@ -51,12 +51,12 @@ it("KRİTİK SHP-7: telefonda kod girişi + 'Cihaza Bağlan' + 'Ağı Yeniden Ta
   expect(g.props.accessibilityState).toEqual({ expanded: false });
   expect(u.queryByLabelText(t("ayarlar.baglanti.manuelEtiketi"))).toBeNull();
   expect(u.queryByText(t("ayarlar.baglanti.testEt"))).toBeNull();
-  expect(u.queryByText(t("ayarlar.kaydetDugme"))).toBeNull();
+  expect(u.queryByText(t("ayarlar.baglanti.adresiKaydet"))).toBeNull();
   fireEvent.press(g);
   expect(u.getByTestId("baglanti-gelismis").props.accessibilityState).toEqual({ expanded: true });
   expect(u.queryByLabelText(t("ayarlar.baglanti.manuelEtiketi"))).toBeTruthy();
   expect(u.queryByText(t("ayarlar.baglanti.testEt"))).toBeTruthy();
-  expect(u.queryByText(t("ayarlar.kaydetDugme"))).toBeTruthy();
+  expect(u.queryByText(t("ayarlar.baglanti.adresiKaydet"))).toBeTruthy();
   fireEvent.press(u.getByTestId("baglanti-gelismis"));
   expect(u.queryByLabelText(t("ayarlar.baglanti.manuelEtiketi"))).toBeNull(); // yeniden katlanır
 });
@@ -84,7 +84,7 @@ it("adres kutusu BOŞKEN kaydet: kimlik sondası yapılmaz, taban değişmez, ya
   const u = await ciz();
   fireEvent.press(u.getByTestId("baglanti-gelismis"));
   fireEvent.changeText(u.getByLabelText(t("ayarlar.baglanti.manuelEtiketi")), "   ");
-  await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydetDugme"))); });
+  await act(async () => { fireEvent.press(u.getByText(t("ayarlar.baglanti.adresiKaydet"))); });
   await act(async () => {});
   expect(checkHealth).not.toHaveBeenCalled();
   expect((apiPost as jest.Mock).mock.calls.map((c) => c[0])).toEqual(["/settings/"]);

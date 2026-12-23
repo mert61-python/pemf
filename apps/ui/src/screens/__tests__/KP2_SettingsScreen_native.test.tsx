@@ -278,6 +278,7 @@ describe("kopyalama (yerel — pano kütüphanesi yok)", () => {
     await waitFor(() => expect(u.getByText("KP2KOD")).toBeTruthy());
     fireEvent.press(u.getByText("KP2KOD"));
     expect(alertCasus).toHaveBeenLastCalledWith(t("ayarlar.eslestirme.kod"), t("ayarlar.kopyala.elle", { deger: "KP2KOD" }));
+    fireEvent.press(u.getByTestId("eslestirme-ayrinti")); // UX-030: cihaz kimliği "Ayrıntı" altında
     fireEvent.press(u.getByText("cihaz-kp2-0001"));
     expect(alertCasus).toHaveBeenLastCalledWith(
       t("ayarlar.eslestirme.cihazKimligi"),
@@ -292,7 +293,7 @@ describe("Ayarları Kaydet (yerel)", () => {
     yanitlar["http://192.168.1.1/kotu:8000/api/health"] = [200, PEMF("dX")];
     const u = await ciz();
     fireEvent.changeText(u.getByLabelText(MANUEL()), "192.168.1.1/kotu");
-    await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydetDugme"))); });
+    await act(async () => { fireEvent.press(u.getByText(t("ayarlar.baglanti.adresiKaydet"))); });
     await waitFor(() => expect(u.getByText(t("ayarlar.baglanti.adresKaydedilmedi"))).toBeTruthy());
     expect(cagrilar.filter((c) => c.yontem === "POST" && /\/settings\/$/.test(c.url))).toEqual([]);
     expect(await AsyncStorage.getItem("@pemf_server_address")).toBeNull();
@@ -301,7 +302,7 @@ describe("Ayarları Kaydet (yerel)", () => {
 
   // SHP-7 (E:G5b-5): web'deki kaydetme kolları (durum satırı zamanlayıcısı, sunucu reddi) buraya taşındı — kaydet artık yalnız telefonda.
   const kaydetBas = async (u: Awaited<ReturnType<typeof ciz>>) => {
-    await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydetDugme"))); });
+    await act(async () => { fireEvent.press(u.getByText(t("ayarlar.baglanti.adresiKaydet"))); });
     for (let i = 0; i < 6; i++) await act(async () => { await Promise.resolve(); });
   };
   test("ayar kaydı başarılıysa 'Kaydedildi' satırı 3 sn sonra kendiliğinden silinir", async () => {

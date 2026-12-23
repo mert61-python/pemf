@@ -12,6 +12,7 @@
   "altBaslik": "Uygulama tercihleri ve cihaz bağlantı ayarları.",
   "baglanti": {
     "adresKaydedilmedi": "Geçersiz sunucu adresi — kaydedilmedi.",
+    "adresiKaydet": "Adresi kaydet",
     "agdaYok": "⚠️ Ağda PEMF cihazı bulunamadı. Cihazla aynı WiFi'de olduğunuzdan emin olun ya da IP'yi elle girin.",
     "araniyor": "Aranıyor...",
     "bagli": "✅ Sunucuya bağlısınız.",
@@ -102,6 +103,7 @@
     "varsayilanAdTarayici": "Tarayıcı"
   },
   "eslestirme": {
+    "ayrinti": "Ayrıntı: cihaz kimliği",
     "baglan": "Cihaza Bağlan",
     "baglaniyor": "Bağlanıyor...",
     "baslik": "Cihaz Eşleştirme",

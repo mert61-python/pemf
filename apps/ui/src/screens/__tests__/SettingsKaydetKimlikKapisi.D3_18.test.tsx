@@ -52,7 +52,7 @@ async function kaydet(adres: string) {
   await act(async () => {});
   fireEvent.press(u.getByTestId("baglanti-gelismis")); // SHP-7: elle adres + kaydet telefonda katlı "Gelişmiş" altında
   fireEvent.changeText(u.getByLabelText("Manuel sunucu adresi"), adres);
-  await act(async () => { fireEvent.press(u.getByText("Ayarları Kaydet")); });
+  await act(async () => { fireEvent.press(u.getByText("Adresi kaydet")); }); // UX-030: eskiden "Ayarları Kaydet"
   return u;
 }
 

@@ -54,7 +54,7 @@ async function ekran() {
 }
 const KALKAN = () => [
   t("ayarlar.eslestirme.uzakBaglanBaslik"), t("ayarlar.eslestirme.baglan"), t("ayarlar.baglanti.yenidenTara"),
-  t("ayarlar.baglanti.manuelBaslik"), t("ayarlar.baglanti.testEt"), t("ayarlar.baglanti.manuelAciklama"), t("ayarlar.kaydetDugme"),
+  t("ayarlar.baglanti.manuelBaslik"), t("ayarlar.baglanti.testEt"), t("ayarlar.baglanti.manuelAciklama"), t("ayarlar.baglanti.adresiKaydet"),
   t("ayarlar.baglanti.gelismis"),
 ];
 
