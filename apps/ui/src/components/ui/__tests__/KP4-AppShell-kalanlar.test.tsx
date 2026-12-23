@@ -217,19 +217,26 @@ it("KRİTİK: Ev Sahibi tek-kullanıcı operatör penceresindeki 'E-posta hesapl
 
 // INC-A-24 (Bİ-3c 22-12, jest işlev kapsamı %99,96): SHP-13 a'dan sonra hekim çipi başlıkta YALNIZ aktif operatör / çok kullanıcılı / kimlik DB
 // arızasında kalır (Y103); o çipin `onBaskaHesap` geri çağrısını (AppShell `hekimCipi`) hiçbir test tetiklemiyordu — yukarıdaki test profil menüsü yolunu sınar.
+// INC-A-25 (erken inceleme A:G5-K3): üç durum Y103 koşulunun üç kolunu AYRI AYRI sınar — her durumda yalnız BİR kol doğru. "aktif operatör" eskiden
+// `multiUser: true` ile kuruluyordu → `op.active != null` kolunu silen değişiklik yeşil kalıyordu (tek kullanıcılı cihazda ilk kayıttan sonra
+// `operators` boş kalabilir: OperatorContext `enroll` → `refresh` ağ hatasında erken döner). "Profil menüsü açılmadı" ölçüsü BAĞLANTIYA basıldıktan
+// SONRA alınır (geri çağrı profil menüsünü açsaydı yakalanır; önceden alınması hiçbir şey ölçmüyordu).
 it.each([
   ["çok kullanıcılı (operatör seçilmemiş)", { active: null, multiUser: true, kimlikDbOkunamiyor: false }],
-  ["aktif operatör", { active: { email: "ayse@x.com", display_name: "Dr. Ayşe" }, multiUser: true, kimlikDbOkunamiyor: false }],
+  ["aktif operatör (tek kullanıcılı cihaz)", { active: { email: "ayse@x.com", display_name: "Dr. Ayşe" }, multiUser: false, kimlikDbOkunamiyor: false }],
   ["kimlik DB okunamıyor", { active: null, multiUser: false, kimlikDbOkunamiyor: true }],
-])("KRİTİK (INC-A-24): %s → BAŞLIKTAKİ hekim çipinin penceresindeki 'E-posta hesapları' hesap menüsünü açar (profil menüsü açılmadan)", async (_ad, op) => {
+])("KRİTİK (INC-A-24 / INC-A-25): %s → BAŞLIKTAKİ hekim çipinin penceresindeki 'E-posta hesapları' hesap menüsünü açar (profil menüsü açılmadan)", async (_ad, op) => {
   mockOperator = { operators: [], lock: jest.fn(), refresh: jest.fn(async () => undefined), operatorEmail: "", ...op };
   const { u } = await kur();
   expect(u.queryByTestId("hesap-menusu-aciklama")).toBeNull();
-  await act(async () => { fireEvent.press(within(u.getByTestId("kabuk-baslik")).getByTestId("operator-cipi")); });
-  expect(u.queryByTestId("profil-menu-kart")).toBeNull(); // yol profil menüsünden GEÇMİYOR (o satırın kendi bağlantısı yok)
+  // Çip BAŞLIKTA (assert ile — kol silinince çip profil menüsüne taşınır, burada bulunmaz).
+  const cip = within(u.getByTestId("kabuk-baslik")).queryByTestId("operator-cipi");
+  expect(cip).not.toBeNull();
+  await act(async () => { fireEvent.press(cip!); });
   // Bağlantı ve pencere assert ile aranır (getBy… istisnası "kırmızı" sayılmaz — mutant yalnız assert'le öldürülür).
   const baglanti = u.queryByLabelText(T("kabuk.profil.epostaHesaplari"));
   expect(baglanti).not.toBeNull();
   await act(async () => { fireEvent.press(baglanti!); });
   expect(u.queryByTestId("hesap-menusu-aciklama")).not.toBeNull();
+  expect(u.queryByTestId("profil-menu-kart")).toBeNull(); // yol profil menüsünden GEÇMEDİ (geri çağrı hesap menüsünü açar, profil menüsünü değil)
 });
