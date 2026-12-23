@@ -665,10 +665,12 @@ _BILDIRIM_MESAJLARI: contextvars.ContextVar[dict | None] = contextvars.ContextVa
 )
 
 
-#: UX-113: aynı (düzey, metin) bildirimi İLKİNDEN bu süre içinde yeniden gelirse YENİ satır açılmaz — var olan satırın `tekrar`
-#: sayacı artar, yayın gitmez (sayaç anlık görüntüyle görünür; zil aynı saniyedeki iki "Acil durdurma uygulandı" ile dolmaz). TEK kaynak:
-#: G6a (BLD-K) cihaz bildirimi de bu birleştirmeye dayanır. Yalnız BİLDİRİMİ etkiler — STOP yolları buraya bağlı değildir.
-BILDIRIM_TEKRAR_PENCERESI_S = 60.0
+#: UX-113 + INC-D-46 (Y658): aynı (düzey, metin) bildirimi İLKİNDEN bu süre içinde yeniden gelirse YENİ satır açılmaz — var olan
+#: satırın `tekrar` sayacı artar, yayın gitmez (zil aynı saniyedeki iki "Acil durdurma uygulandı" ile dolmaz). Pencere YALNIZ aynı olayın
+#: çift iletisini kapsar: eski 60 sn, AYRI bir güvenlik olayını (40 sn sonra ikinci ACİL DURDUR / watchdog / teyitsiz STOP) da yutuyordu —
+#: yayın yok, satır eski kimlik + istemcide "okundu" → zilde İZ YOKTU. BLD-K'nin "aynı olay 60 sn içinde tek CİHAZ bildirimi" kuralı
+#: zil değil telefon katmanıdır (G6a `cihaz_bildirimi`). Yalnız BİLDİRİMİ etkiler — STOP yolları buraya bağlı değildir.
+BILDIRIM_TEKRAR_PENCERESI_S = 2.0
 #: Birleştirme saati (monoton; testte sahtelenir).
 _bildirim_saati = time.monotonic
 #: (düzey, metin) → (satırın kimliği, ilk görülme anı). `_live_state_lock` altında.
@@ -700,7 +702,8 @@ def _tekrari_birlestir_locked(message: str, level: str) -> tuple[bool, float | N
 def _push_notification(message: str, level: str = "info", mesajlar: dict | None = None) -> None:
     """Bildirimi canlı duruma ekler ve WS ile yayınlar. `message` HER ZAMAN Türkçedir (eski istemci / günlük / denetim). `mesajlar`
     ({"tr": …, "en": …}) varsa arayüz KENDİ dilindekini gösterir (I18N-P1 · KURALLAR §4.9: sunucu metnine göre dallanılmaz, alan eklenir).
-    UX-113: aynı (düzey, metin) 60 sn içinde yeniden gelirse var olan satırın `tekrar` sayacı artar, yeni satır / yayın YOK."""
+    UX-113 / INC-D-46: aynı (düzey, metin) 2 sn içinde yeniden gelirse (aynı olayın çift iletisi) var olan satırın `tekrar` sayacı
+    artar, yeni satır / yayın YOK; ayrı olay (≥ 2 sn) YENİ satır + yayın."""
     global _notif_counter
     if mesajlar is None:
         mesajlar = _BILDIRIM_MESAJLARI.get()
