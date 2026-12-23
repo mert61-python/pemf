@@ -19,6 +19,7 @@ Bağımlılık: YALNIZ stdlib (gömülü python + CI setup-python'da pip yok). W
 Kullanım:
     python scripts/responsive_kapisi.py --hedef launcher
     python scripts/responsive_kapisi.py --hedef pf --pf-dist apps/ui/dist
+    python scripts/responsive_kapisi.py --hedef pf --tarayici-dili en-US   # ubuntu koşucusu taklidi (INC-A-26)
     python scripts/responsive_kapisi.py --hedef site --site-dist apps/web/dist
     python scripts/responsive_kapisi.py --hedef launcher --mutasyon "#btn-install{display:none}"  # → 1 bekle
 Çıkış: 0 temiz (yalnız baseline'daki bilinenler) · 1 YENİ bulgu · 2 kullanım/altyapı hatası (VAR ama çalışmayan tarayıcı:
@@ -96,20 +97,7 @@ def kova(w: int) -> str:
 # ── hedef tanımları: durumlar + kritik elemanlar ─────────────────────────────────────────
 # kritik: {"ad", "css" | "metin"(regex, role=button/a/button içinde)} — hepsi görünür+erişilebilir olmalı
 HEDEFLER = {
-    "pf": {
-        "giris": {
-            "hazirla": None,
-            "kritik": [
-                {"ad": "Giriş Yap (gönder)", "metin": r"^Giriş Yap$", "son": True},
-                {"ad": "Kayıt Ol sekmesi", "metin": r"^Kayıt Ol$"},
-                {"ad": "Şifremi unuttum", "metin": r"^Şifremi unuttum"},
-            ],
-        },
-        "kayit": {
-            "hazirla": "tikla:metin:^Kayıt Ol$",
-            "kritik": [{"ad": "Kayıt Ol (gönder)", "metin": r"^(Kayıt Ol|Hesap Oluştur)$", "son": True}],
-        },
-    },
+    "pf": {},  # durumlar `_pf_iki_dil()` ile katalogdan kurulur (INC-A-26, aşağıda)
     "launcher": {
         "login": {
             "kritik": [
@@ -173,6 +161,48 @@ def _site_iki_dil(sayfalar: dict) -> dict:
 
 
 HEDEFLER["site"] = _site_iki_dil(HEDEFLER["site"])
+
+# INC-A-26 (R243 R4 artımlı, R4a2-X-1): uygulamanın web dışa aktarımı da YS1h'nin düştüğü tuzağa düşüyordu — `--lang=tr-TR` GitHub ubuntu
+# koşucusunda dili belirlemez, uygulama `cihazYereli()` ile İngilizce açılır ("Sign in") ve yalnız Türkçe yazılmış kritik / hazırlık
+# metinleri hiçbir şey bulmaz → gerekli CI işi KIRMIZI. Uygulamada `?lang=` yok; dil uygulamanın KENDİ öncelik yoluyla sabitlenir: sayfa
+# betikleri koşmadan ÖNCE `localStorage["pemf.dil"]` (dil.ts kayıtlı seçim, cihaz dilinin önünde — Y161). TR durumları aynı adla (bilinen
+# bulgu anahtarları değişmez), EN `-en` ekiyle; kritik metinler `apps/ui/src/i18n/<dil>/giris.json`'dan o dilde kurulur.
+UYGULAMA_HEDEFI = "pf"
+PF_DIL_ANAHTARI = "pemf.dil"  # apps/ui/src/i18n/dil.ts DIL_DEPO_ANAHTARI (kapı testi ikisini bağlar)
+PF_KATALOG = _KOK / "apps" / "ui" / "src" / "i18n"
+DIL_SABITLE_JS = "try{localStorage.setItem(%s,%s)}catch(e){}"
+
+
+def _js_kacis(metin: str) -> str:
+    """Katalog metnini JS `RegExp`'inde BİREBİR eşleşecek biçime çevirir (yalnız düzenli ifade özel karakterleri kaçar)."""
+    return "".join("\\" + c if c in ".*+?^${}()|[]\\/" else c for c in metin)
+
+
+def _pf_iki_dil(katalog: Path = PF_KATALOG) -> dict:
+    iki: dict = {}
+    for dil, ek in (("tr", ""), ("en", "-en")):
+        g = json.loads((katalog / dil / "giris.json").read_text(encoding="utf-8"))
+        giris, kayit, unuttum, olustur = (
+            _js_kacis(g[k]) for k in ("girisYap", "kayitOl", "sifremiUnuttum", "hesapOlustur")
+        )
+        iki[f"giris{ek}"] = {
+            "dil": dil,
+            "hazirla": None,
+            "kritik": [
+                {"ad": "Giriş Yap (gönder)", "metin": f"^{giris}$", "son": True},
+                {"ad": "Kayıt Ol sekmesi", "metin": f"^{kayit}$"},
+                {"ad": "Şifremi unuttum", "metin": f"^{unuttum}"},
+            ],
+        }
+        iki[f"kayit{ek}"] = {
+            "dil": dil,
+            "hazirla": f"tikla:metin:^{kayit}$",
+            "kritik": [{"ad": "Kayıt Ol (gönder)", "metin": f"^({kayit}|{olustur})$", "son": True}],
+        }
+    return iki
+
+
+HEDEFLER[UYGULAMA_HEDEFI] = _pf_iki_dil()
 
 # ── launcher durum enjeksiyonu (ampirik ajanın _inject.js'i; index.html'e DOKUNMADAN geçici kopya) ─
 LAUNCHER_INJECT = r"""
@@ -454,7 +484,7 @@ def sunucu_baslat(dizin: Path) -> tuple[ThreadingHTTPServer, int]:
 _SANDBOX_BAYRAKLARI = [] if os.name == "nt" else ["--no-sandbox", "--disable-dev-shm-usage"]
 
 
-def tarayici_baslat(exe: str, profil: Path) -> tuple[subprocess.Popen, int]:
+def tarayici_baslat(exe: str, profil: Path, dil: str = "tr-TR") -> tuple[subprocess.Popen, int]:
     port = bos_port()
     shutil.rmtree(profil, ignore_errors=True)
     profil.parent.mkdir(parents=True, exist_ok=True)
@@ -470,7 +500,7 @@ def tarayici_baslat(exe: str, profil: Path) -> tuple[subprocess.Popen, int]:
             "--hide-scrollbars",
             "--no-first-run",
             "--no-default-browser-check",
-            "--lang=tr-TR",
+            f"--lang={dil}",  # INC-A-26: yalnız Windows'ta etkili; ubuntu koşucusu taklidi `--tarayici-dili en-US`
             "--force-device-scale-factor=1",
             "--font-render-hinting=none",
             "--disable-extensions",
@@ -522,7 +552,16 @@ def sekme_ac(port: int) -> dict:
 
 
 def olc(
-    port: int, url: str, w: int, h: int, mobil: bool, spec: dict, bekle: float, png: Path | None, mutasyon: str | None
+    port: int,
+    url: str,
+    w: int,
+    h: int,
+    mobil: bool,
+    spec: dict,
+    bekle: float,
+    png: Path | None,
+    mutasyon: str | None,
+    dil: str | None = None,
 ) -> dict:
     sekme = sekme_ac(port)
     ws = CdpWs(sekme["webSocketDebuggerUrl"])
@@ -533,6 +572,11 @@ def olc(
         if mobil:
             ws.cagir("Emulation.setTouchEmulationEnabled", {"enabled": True})
         ws.cagir("Page.enable")
+        if dil:  # INC-A-26: uygulama ilk karede kayıtlı seçimi okur → sayfa betiklerinden ÖNCE yazılmalı
+            ws.cagir(
+                "Page.addScriptToEvaluateOnNewDocument",
+                {"source": DIL_SABITLE_JS % (json.dumps(PF_DIL_ANAHTARI), json.dumps(dil))},
+            )
         ws.cagir("Page.navigate", {"url": url})
         ws.olay_bekle("Page.loadEventFired", 20)
         time.sleep(bekle)
@@ -658,6 +702,11 @@ def main(argv: list[str] | None = None) -> int:
         "--bayat-hata", action="store_true", help="baseline'da olup artık görülmeyen kayıt → hata (ratchet)"
     )
     ap.add_argument("--png-yok", action="store_true")
+    ap.add_argument(
+        "--tarayici-dili",
+        default="tr-TR",
+        help="tarayıcının `--lang`ı (yalnız Windows'ta etkili) — ubuntu koşucusu taklidi: en-US (INC-A-26; uygulama dili durumdan sabit)",
+    )
     a = ap.parse_args(argv)
 
     exe = tarayici_bul(a.tarayici)
@@ -692,7 +741,7 @@ def main(argv: list[str] | None = None) -> int:
     # ⚠️ D5.37 (B-10.216): VAR ama çalışmayan tarayıcı (CDP portu açılmadı) = ALTYAPI HATASI → çıkış 2. Eskiden istisna yakalanmıyor,
     # Python iz dökümüyle 1 ("YENİ bulgu") dönüyordu — sözleşme dışı. 9e14312 kararı korunur: bozuk tarayıcı KIRMIZI kalır (2 de kırmızı).
     try:
-        proc, port = tarayici_baslat(exe, cikti / "_profil")
+        proc, port = tarayici_baslat(exe, cikti / "_profil", a.tarayici_dili)
     except RuntimeError as e:
         print(f"ALTYAPI: {e}")
         if not a.zorunlu:  # --zorunlu altında "3 ile atla" önerisi GEÇERSİZ (orada 3 hiç dönmez)
@@ -720,7 +769,9 @@ def main(argv: list[str] | None = None) -> int:
                 met = None
                 for deneme in (1, 2):  # tek yeniden deneme: sekme/WS takılması bulgu DEĞİLDİR
                     try:
-                        met = olc(port, url_uret(durum), w, h, mobil, spec, bekle, png, a.mutasyon)
+                        met = olc(
+                            port, url_uret(durum), w, h, mobil, spec, bekle, png, a.mutasyon, dil=tanim.get("dil")
+                        )
                         break
                     except Exception as e:  # noqa: BLE001
                         met = {"hata": f"{type(e).__name__}: {e}"}
