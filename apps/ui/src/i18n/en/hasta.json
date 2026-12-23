@@ -135,8 +135,8 @@
     "eslesmeGerekli": "This device is not paired — enter the pairing code shown on the device screen to see the patients.",
     "gosterilenArastirma_one": "Showing {{gosterilen}} of {{count}} sample",
     "gosterilenArastirma_other": "Showing {{gosterilen}} of {{count}} samples",
-    "gosterilenSahip_one": "Showing {{gosterilen}} of {{count}} pet",
-    "gosterilenSahip_other": "Showing {{gosterilen}} of {{count}} pets",
+    "gosterilenSahip_one": "Showing {{gosterilen}} of {{count}} animal",
+    "gosterilenSahip_other": "Showing {{gosterilen}} of {{count}} animals",
     "gosterilen_one": "Showing {{gosterilen}} of {{count}} patient",
     "gosterilen_other": "Showing {{gosterilen}} of {{count}} patients",
     "seansBaslatEtiketi": "Start session for {{name}}",
@@ -146,8 +146,8 @@
     "silEtiketi": "Delete record for {{name}}",
     "toplamArastirma_one": "{{count}} sample",
     "toplamArastirma_other": "{{count}} samples",
-    "toplamSahip_one": "{{count}} pet",
-    "toplamSahip_other": "{{count}} pets",
+    "toplamSahip_one": "{{count}} animal",
+    "toplamSahip_other": "{{count}} animals",
     "toplam_one": "{{count}} patient",
     "toplam_other": "{{count}} patients",
     "tumKapsamEtiketi": "All {{tumKapsamKucuk}} {{kayitlarAd}}",
@@ -225,21 +225,21 @@
       "yeniKayit": "New Patient Record"
     },
     "sahip": {
-      "araEtiketi": "Search pets",
-      "araYer": "Search by pet name...",
-      "belirtme": "pet",
-      "benimListe": "My Pets",
-      "bos": "You have no registered pets yet.",
-      "ekle": "Add Pet",
+      "araEtiketi": "Search animals",
+      "araYer": "Search by animal name...",
+      "belirtme": "animal",
+      "benimListe": "My animals",
+      "bos": "You have no registered animals yet.",
+      "ekle": "Add animal",
       "kayitlarAd": "patients",
       "kpiBaslik": "📊 Clinical Indicators & Analytics",
-      "secKisa": "Select your pet",
-      "sizBaslat": "Start without a pet",
+      "secKisa": "Select your animal",
+      "sizBaslat": "Start without an animal",
       "tekil": "My Pet",
-      "tekilKisa": "Your pet",
+      "tekilKisa": "Your animal",
       "tumKapsam": "Entire Clinic",
       "tumKapsamKucuk": "clinic",
-      "uyari": "Select your pet first for the analysis — the result will be saved to its history."
+      "uyari": "Select your animal first for the analysis — the result will be saved to its history."
     }
   }
 }

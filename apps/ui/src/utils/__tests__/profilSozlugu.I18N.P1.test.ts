@@ -49,5 +49,5 @@ it("İngilizce: her alan dolu, profile göre ayrı terim; Türkçe harf kalmadı
   expect(profilSozlugu({ researcher: true }).tekil).toBe("Sample"); // UX-041 (R243 E:G5-H): "/ Subject" çıktı
   expect(JSON.stringify(profilSozlugu({ researcher: true }))).not.toMatch(/patient/i);
   expect(JSON.stringify(profilSozlugu({}))).not.toMatch(/sample/i);
-  expect(profilSozlugu({ petOwner: true }).tekilKisa).toBe("Your pet");
+  expect(profilSozlugu({ petOwner: true }).tekilKisa).toBe("Your animal"); // INC-E-25 (10): TR "Hayvanınız" → EN "animal"
 });
