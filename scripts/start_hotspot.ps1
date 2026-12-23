@@ -316,16 +316,24 @@ function Test-PemfHotspotDurumu {
 }
 # INC-E-7: bekçi (3 dk) ile açılış koşusu AYNI ANDA dosyayı okuyup iki ayrı parola üretmesin / AP'yi çapraz yapılandırmasın — aynı
 # hotspot.json için TEK koşu (adlandırılmış mutex; ad dosya yolundan). Kontrol (yalnız tespit) almaz. Süreç bitince işletim sistemi
-# bırakır (terk edilmiş mutex sonraki koşuda alınmış sayılır). 130 sn'de alınamazsa (backend'in 120 sn bekleme sınırından uzun) bu koşu atlanır.
+# bırakır (terk edilmiş mutex sonraki koşuda alınmış sayılır). INC-E-21 (R4a-4 GY-3): 60 sn'de alınamazsa bu koşu atlanır (eskiden 130 sn —
+# backend'in açılış koşusu için 120 sn'lik bütçesini bekleyerek tüketiyordu); kilit İÇİNDEKİ WinRT beklemeleri de üst sınırlı (`Wait-PemfGorev`)
+# → asılı bir koşu kilidi süresiz tutamaz (2.4.2'de kilit yoktu, sonraki koşu kendini onarıyordu).
 # INC-E-16 (E-G4b-7): Kapat da ALIR — eskiden süren bekçi / açılış koşusu, başlatıcının kapanış çağrısı AP'yi kapattıktan hemen sonra yeniden
 # açabiliyordu (başlatıcı Kapat'ı BEKLEMEZ → kapanış gecikmez).
+$KilitBeklemeMs = 60000
+$script:WinRtBeklemeMs = 20000
+# INC-E-21: WinRT görevini en çok `WinRtBeklemeMs` bekler; bitmezse istisna (çağıranın hata kolu — WinRT → netsh yedeği / "API hatası" günlüğü).
+function Wait-PemfGorev($nt) {
+    if (-not $nt.Wait($script:WinRtBeklemeMs)) { throw "WinRT islemi $([int]($script:WinRtBeklemeMs / 1000)) sn'de bitmedi" }
+}
 if (-not $Kontrol) {
     $kilitOzeti = [BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash(
         [System.Text.Encoding]::UTF8.GetBytes($HotspotConf.ToLowerInvariant()))).Replace('-', '').Substring(0, 16)
     $script:HotspotKilidi = New-Object System.Threading.Mutex($false, "Local\PEMF-Hotspot-$kilitOzeti")
     $alindi = $false
-    try { $alindi = $script:HotspotKilidi.WaitOne(130000) } catch [System.Threading.AbandonedMutexException] { $alindi = $true }
-    if (-not $alindi) { Log "Baska bir hotspot kosusu 130 sn'dir suruyor - bu kosu atlandi."; exit 0 }
+    try { $alindi = $script:HotspotKilidi.WaitOne($KilitBeklemeMs) } catch [System.Threading.AbandonedMutexException] { $alindi = $true }
+    if (-not $alindi) { Log "Baska bir hotspot kosusu $([int]($KilitBeklemeMs / 1000)) sn'dir suruyor - bu kosu atlandi."; exit 0 }
 }
 # R4-A.1: parola çözümünden ÖNCE ve TEK KEZ ölçülür (üretim ile uygulama aynı ölçüme bakar). -Kapat duruma bakmaz.
 $durum = $(if ($Kapat) { $null } else { Test-PemfHotspotDurumu })
@@ -359,7 +367,7 @@ if ($Kapat) {
         if (-not $cp) { $cp = ([Windows.Networking.Connectivity.NetworkInformation]::GetConnectionProfiles() | Select-Object -First 1) }
         if (-not $cp) { Log "Kapat: ag profili yok — hotspot yoneticisi kurulamadi, dokunulmadi."; exit 0 }
         $mgr = [Windows.Networking.NetworkOperators.NetworkOperatorTetheringManager]::CreateFromConnectionProfile($cp)
-        $bekle = { param($t) $nt = $asTaskKapat.MakeGenericMethod($sonucTuru).Invoke($null, @($t)); $nt.Wait(-1) | Out-Null; $nt.Result }
+        $bekle = { param($t) $nt = $asTaskKapat.MakeGenericMethod($sonucTuru).Invoke($null, @($t)); Wait-PemfGorev $nt; $nt.Result }
         Log "Kapat: $(Stop-PemfHotspot $mgr $Ssid $bekle)"
     } catch {
         # Acilisin netsh yedegiyle (eski surucu) acilmis olabilir → ayni yolla kapat (zararsiz: calismiyorsa yalniz bilgi doner).
@@ -398,8 +406,8 @@ try {
         $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
     $asTaskAction = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
         $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncAction' })[0]
-    function AwaitResult($t, $rt) { $at = $asTaskGeneric.MakeGenericMethod($rt); $nt = $at.Invoke($null, @($t)); $nt.Wait(-1) | Out-Null; $nt.Result }
-    function AwaitAction($t) { $nt = $asTaskAction.Invoke($null, @($t)); $nt.Wait(-1) | Out-Null }
+    function AwaitResult($t, $rt) { $at = $asTaskGeneric.MakeGenericMethod($rt); $nt = $at.Invoke($null, @($t)); Wait-PemfGorev $nt; $nt.Result }
+    function AwaitAction($t) { $nt = $asTaskAction.Invoke($null, @($t)); Wait-PemfGorev $nt }
 
     [Windows.Networking.NetworkOperators.NetworkOperatorTetheringManager, Windows.Networking.NetworkOperators, ContentType = WindowsRuntime] | Out-Null
     [Windows.Networking.Connectivity.NetworkInformation, Windows.Networking.Connectivity, ContentType = WindowsRuntime] | Out-Null
