@@ -839,7 +839,8 @@
       "acEtiket": "Open cabin service (installer / technical support)",
       "baslik": "Cabin service",
       "isaretBaslik": "Cabin markers",
-      "kim": "Tasks for the installer / technical support — not needed for daily experiments."
+      "kim": "Tasks for the installer / technical support — not needed for daily experiments.",
+      "surusteKapali": "Cabin service and setup cannot be opened while the coils are being driven — stop the drive first (EMERGENCY STOP is always available)."
     },
     "solCm": "Left — to the profile's inner lip (cm)",
     "sonuc": {

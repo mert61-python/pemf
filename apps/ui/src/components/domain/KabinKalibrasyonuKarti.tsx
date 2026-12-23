@@ -33,7 +33,7 @@ import {
 import { KabinKamerasiKarti } from "@/components/domain/KabinKamerasiKarti";
 import { kabinKamerasiKullanilir } from "@/components/domain/AnalizKosulu";
 import { KabinKurulumSihirbazi, type KurulumAdimi } from "@/components/domain/KabinKurulumSihirbazi";
-import { KabinServisi } from "@/components/domain/KabinServisi";
+import { KabinServisi, useKabinSurusu } from "@/components/domain/KabinServisi";
 
 type Kip = "kalibrasyon" | "dogrulama";
 interface Kare {
@@ -173,6 +173,10 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
   // UX-094 / UX-095 (G5b-3b): eski "Gelişmiş" katı → "Kabin servisi" penceresi; kurulum sihirbazı (kabin hazır değilse "Kabini hazırla")
   const [servisAcik, setServisAcik] = useState(false);
   const [kurulumAcik, setKurulumAcik] = useState(false);
+  // INC-B-23 (Y660, YÜKSEK — Y221): donanım AI Pro DIŞINDAN sürülürken / durumu belirsizken (Manuel, Otomatik, başka istemci, modül) bu iki
+  // tam ekran pencere AÇILMAZ (düğmeler pasif + neden); açıkken sürüş başlarsa pencere kendi ACİL DURDUR'unu çizer (web) ya da kapanır (native).
+  const surus = useKabinSurusu();
+  const servisiKapat = useCallback(() => setServisAcik(false), []);
   const [denetleniyor, setDenetleniyor] = useState(false);
   const [isaretKare, setIsaretKare] = useState<{ b64: string; w: number; h: number; zaman: string | null; saat: string } | null>(null);
   const [isaretKareSuresiDoldu, setIsaretKareSuresiDoldu] = useState(false);
@@ -237,6 +241,10 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
   const yukle = useCallback(async (yoklama = false) => {
     durumUygula(await apiGet<Durum | null>("/ai/pro/kalibrasyon", null, { silent: true }), yoklama);
   }, [durumUygula]);
+  const kurulumuKapat = useCallback(() => {
+    setKurulumAcik(false);
+    void yukle();
+  }, [yukle]);
 
   useEffect(() => {
     void yukle(true);
@@ -642,6 +650,11 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
   const kurulumGerekli = !!durum && !durum.gecerli;
   const isaretGunluk = !!durum?.gecerli && isr?.gecerli !== true;
   const dogrulaGunluk = eskiUyari;
+  const surusEngeli = (testID: string) => (
+    <Text style={[styles.not, styles.dikkat]} testID={testID}>
+      {t("ai.kalibrasyon.servis.surusteKapali")}
+    </Text>
+  );
   const mesajSatiri = mesaj ? (
     <Text style={styles.durum} testID="kabin-kalibrasyonu-mesaj">
       {mesaj}
@@ -1082,12 +1095,15 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
           setServisAcik(false);
           setKurulumAcik(true);
         }}
+        disabled={surus}
         accessibilityRole="button"
-        style={styles.silDugmesi}
+        accessibilityState={{ disabled: surus }}
+        style={[styles.silDugmesi, surus && styles.kilitli]}
         testID="kabin-kurulum-yeniden"
       >
         <Text style={styles.baglanti}>{t("ai.kalibrasyon.kurulum.yenidenAc")}</Text>
       </TouchableOpacity>
+      {surus ? surusEngeli("kabin-servisi-surus-engeli") : null}
       {mesajSatiri}
     </View>
   );
@@ -1100,20 +1116,31 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
         {/* Servis › — kurulum yapan / teknik destek (testID geriye uyum: eski "Gelişmiş" katının açıcısı) */}
         <TouchableOpacity
           onPress={() => setServisAcik(true)}
+          disabled={surus}
           accessibilityRole="button"
           accessibilityLabel={t("ai.kalibrasyon.servis.acEtiket")}
-          style={styles.silDugmesi}
+          accessibilityState={{ disabled: surus }}
+          style={[styles.silDugmesi, surus && styles.kilitli]}
           testID="kabin-kalibrasyonu-gelismis-ac"
         >
           <Text style={styles.baglanti}>{t("ai.kalibrasyon.servis.ac")}</Text>
         </TouchableOpacity>
       </View>
+      {/* INC-B-23: pasif düğmelerin nedeni GÖRÜNÜR (yalnız ipucuna yazmak "düğme bozuk" izlenimi verirdi) */}
+      {surus ? surusEngeli("kabin-kalibrasyonu-surus-engeli") : null}
       {durumSatiri}
       {kurulumGerekli ? (
         <View style={styles.adimlar} testID="kabin-kurulum-gerekli">
           <Text style={[styles.not, styles.dikkat]}>{t("ai.kalibrasyon.kurulum.gerekli")}</Text>
           <View style={styles.satir}>
-            <TouchableOpacity style={styles.dugme} onPress={() => setKurulumAcik(true)} accessibilityRole="button" testID="kabin-kurulum-ac">
+            <TouchableOpacity
+              style={[styles.dugme, surus && styles.kilitli]}
+              onPress={() => setKurulumAcik(true)}
+              disabled={surus}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: surus }}
+              testID="kabin-kurulum-ac"
+            >
               <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.kurulum.ac")}</Text>
             </TouchableOpacity>
           </View>
@@ -1185,17 +1212,10 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
       ) : null}
 
       {servisAcik || kurulumAcik ? null : mesajSatiri}
-      <KabinServisi visible={servisAcik} onKapat={() => setServisAcik(false)}>
+      <KabinServisi visible={servisAcik} onKapat={servisiKapat}>
         {servisIcerigi}
       </KabinServisi>
-      <KabinKurulumSihirbazi
-        visible={kurulumAcik}
-        adimlar={kurulumAdimlari}
-        onKapat={() => {
-          setKurulumAcik(false);
-          void yukle();
-        }}
-      />
+      <KabinKurulumSihirbazi visible={kurulumAcik} adimlar={kurulumAdimlari} onKapat={kurulumuKapat} />
     </View>
   );
 }

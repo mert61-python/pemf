@@ -6,40 +6,83 @@
  * kamera oynama geçmişi. Yeni ROTA YOK (pencere; kabin kalibrasyonu kartından açılır) · Y190: kamera SEÇİMİ Ayarlar'a girmez (AI Pro'da).
  * İçerik kartın kendisidir (durum, istekler, iletiler kartta — tek kaynak); bu bileşen yalnız pencere kabuğu: başlık, kimin işi, kapat.
  */
-import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { useEffect, type ReactNode } from "react";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react-native";
 
+import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
+import { useLiveData } from "@/context/LiveDataContext";
+import { useDonanimCalisiyor } from "@/hooks/useDonanimCalisiyor";
+import { useStmBelirsiz } from "@/hooks/useStmBelirsiz";
+import { useModulSuruyor } from "@/services/moduller";
 import { colors, rf, rs, spacing } from "@/theme/tokens";
+
+const IS_WEB = Platform.OS === "web";
+
+/**
+ * INC-B-23 (erken inceleme B:G5b-3b GUV-1 · PUI-1 · XS-4, Y660 — YÜKSEK; sahip "ACİL DURDUR her zaman görünür", Y221): Kabin servisi ve
+ * Kurulum sihirbazı tam ekran RN Modal'dır; kartın kilidi yalnız AI Pro'nun KENDİ sürüşüne bakıyordu → Manuel / Otomatik / başka istemci /
+ * geliştirici modülü sürerken açılıp ACİL DURDUR'u örtüyorlardı. Bu ölçü "donanım sürülüyor ya da durumu belirsiz" demektir — kayan ACİL
+ * DURDUR'un (`GlobalEmergencyStop`) görünme koşullarıyla AYNI kaynaklar (bobin / seans · STM belirsizliği · modül sürüşü · teyitsiz durdurma,
+ * Y227). YÖNETİMSEL bir yüzeyi kapamak içindir; ACİL DURDUR yolunu hiçbir koşulda kapılamaz.
+ */
+export function useKabinSurusu(): boolean {
+  const { snapshot } = useLiveData();
+  const calisiyor = useDonanimCalisiyor();
+  const belirsiz = useStmBelirsiz(snapshot);
+  const modul = useModulSuruyor();
+  const teyitsiz = snapshot?.estopTeyit?.teyitli === false && snapshot.estopTeyit.calisiyordu !== false;
+  return calisiyor || belirsiz || modul || teyitsiz;
+}
+
+/**
+ * INC-B-23: pencere açıkken donanım sürülmeye başlarsa — WEB: pencere açık kalır (sihirbaz ilerlemesi kaybolmaz) ve KENDİ ACİL DURDUR'unu
+ * çizer (HesapMenusu deseni; web'de body portalı, her Modal'ın üstünde — D1.E05; kabuk telefon / ray kabuğunda kayan düğmeyi Kontrol'ün
+ * yapışkan düğmesi "görünür" sanılıp gizliyor). NATIVE: RN Modal ayrı penceredir ve düğme onun İÇİNE konamaz (ortak `ScrollableModalCard`'ta
+ * katman yuvası yok) → pencere KAPANIR, kabuğun / Kontrol'ün ACİL DURDUR'u görünür kalır. Dönen değer: pencere çizilsin mi.
+ */
+export function usePencereSurusKorumasi(visible: boolean, onKapat: () => void): { acik: boolean; acilDurdur: boolean } {
+  const surus = useKabinSurusu();
+  const kapat = visible && surus && !IS_WEB;
+  useEffect(() => {
+    if (kapat) onKapat();
+  }, [kapat, onKapat]);
+  return { acik: visible && !kapat, acilDurdur: visible && surus && IS_WEB };
+}
 
 export function KabinServisi({ visible, onKapat, children }: { visible: boolean; onKapat: () => void; children: ReactNode }) {
   const { t } = useTranslation();
+  const { acik, acilDurdur } = usePencereSurusKorumasi(visible, onKapat);
   return (
-    <ScrollableModalCard
-      visible={visible}
-      onRequestClose={onKapat}
-      onBackdropPress={onKapat}
-      maxWidth={rs(640)}
-      testID="kabin-servisi"
-      accessibilityLabel={t("ai.kalibrasyon.servis.baslik")}
-      contentStyle={s.icerik}
-      header={
-        <View style={s.bas}>
-          <View style={s.basMetin}>
-            <Text style={s.baslik}>{t("ai.kalibrasyon.servis.baslik")}</Text>
-            <Text style={s.kim}>{t("ai.kalibrasyon.servis.kim")}</Text>
+    <>
+      <ScrollableModalCard
+        visible={acik}
+        onRequestClose={onKapat}
+        onBackdropPress={onKapat}
+        maxWidth={rs(640)}
+        testID="kabin-servisi"
+        accessibilityLabel={t("ai.kalibrasyon.servis.baslik")}
+        contentStyle={s.icerik}
+        header={
+          <View style={s.bas}>
+            <View style={s.basMetin}>
+              <Text style={s.baslik}>{t("ai.kalibrasyon.servis.baslik")}</Text>
+              <Text style={s.kim}>{t("ai.kalibrasyon.servis.kim")}</Text>
+            </View>
+            <IconButton label={t("ortak.kapat")} onPress={onKapat} testID="kabin-servisi-kapat">
+              <X size={rs(20)} color={colors.textMuted} />
+            </IconButton>
           </View>
-          <IconButton label={t("ortak.kapat")} onPress={onKapat} testID="kabin-servisi-kapat">
-            <X size={rs(20)} color={colors.textMuted} />
-          </IconButton>
-        </View>
-      }
-    >
-      {children}
-    </ScrollableModalCard>
+        }
+      >
+        {children}
+      </ScrollableModalCard>
+      {/* INC-B-23 (Ö.4-Y8 deseni): pencere açıkken bobin sürülüyorsa ACİL DURDUR pencerenin ÜSTÜNDE ve basılabilir */}
+      {acilDurdur ? <GlobalEmergencyStop /> : null}
+    </>
   );
 }
 

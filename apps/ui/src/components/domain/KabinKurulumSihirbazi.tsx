@@ -12,6 +12,8 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react-native";
 
+import { usePencereSurusKorumasi } from "@/components/domain/KabinServisi";
+import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
@@ -34,6 +36,8 @@ export function KabinKurulumSihirbazi({ visible, adimlar, onKapat }: {
 }) {
   const { t } = useTranslation();
   const [i, setI] = useState(0);
+  // INC-B-23 (Y660): sürüş başlarsa web'de KENDİ ACİL DURDUR'u (pencerenin üstünde), native'de pencere kapanır — bkz. KabinServisi
+  const { acik, acilDurdur } = usePencereSurusKorumasi(visible, onKapat);
   // her açılışta baştan (yarım kalan kurulum yeniden açılınca adımlar sırayla gezilir; yapılanın durumu adımda görünür)
   useEffect(() => {
     if (visible) setI(0);
@@ -42,70 +46,76 @@ export function KabinKurulumSihirbazi({ visible, adimlar, onKapat }: {
   const adim = adimlar[sinir];
   const son = sinir === adimlar.length - 1;
   return (
-    <ScrollableModalCard
-      visible={visible && !!adim}
-      onRequestClose={onKapat}
-      maxWidth={rs(640)}
-      testID="kabin-kurulum"
-      accessibilityLabel={t("ai.kalibrasyon.kurulum.baslik")}
-      contentStyle={s.icerik}
-      header={
-        <View style={s.bas}>
-          <View style={s.basMetin}>
-            <Text style={s.baslik} testID="kabin-kurulum-adim-no">
-              {t("ai.kalibrasyon.kurulum.adimNo", { n: sinir + 1, toplam: adimlar.length })}
-            </Text>
-            <Text style={s.not}>{t("ai.kalibrasyon.kurulum.birKez")}</Text>
-          </View>
-          <IconButton label={t("ortak.kapat")} onPress={onKapat} testID="kabin-kurulum-kapat">
-            <X size={rs(20)} color={colors.textMuted} />
-          </IconButton>
-        </View>
-      }
-      footer={
-        <View style={s.alt}>
-          <TouchableOpacity
-            style={[s.dugme, s.ikincil, sinir === 0 && s.pasif, { minHeight: touch.min }]}
-            onPress={() => setI(sinir - 1)}
-            disabled={sinir === 0}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: sinir === 0 }}
-            testID="kabin-kurulum-geri"
-          >
-            <Text style={[s.dugmeYazi, s.ikincilYazi]}>{t("ai.kalibrasyon.kurulum.geri")}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[s.dugme, { minHeight: touch.min }]}
-            onPress={son ? onKapat : () => setI(sinir + 1)}
-            accessibilityRole="button"
-            testID={son ? "kabin-kurulum-bitir" : "kabin-kurulum-ileri"}
-          >
-            <Text style={s.dugmeYazi}>{son ? t("ai.kalibrasyon.kurulum.bitir") : t("ai.kalibrasyon.kurulum.ileri")}</Text>
-          </TouchableOpacity>
-        </View>
-      }
-    >
-      {adim ? (
-        <View style={s.icerik} testID={`kabin-kurulum-adim-${adim.anahtar}`}>
-          {/* neredeyim: biten adım ✓, şimdiki ● (erişilebilir ad adım adıyla) */}
-          <View style={s.adimlar} accessibilityRole="progressbar">
-            {adimlar.map((a, j) => (
-              <Text key={a.anahtar} style={[s.adimAdi, j === sinir && s.adimSimdi]}>
-                {j < sinir ? `✓ ${a.baslik}` : j === sinir ? `● ${a.baslik}` : `${j + 1} ${a.baslik}`}
+    <>
+      <ScrollableModalCard
+        visible={acik && !!adim}
+        onRequestClose={onKapat}
+        // INC-B-23: perdeye dokunuş KAPATIR (yutulmuyordu — çıkış yalnız ✕ / Bitir / geri tuşuydu); çağıran durumu yeniden okur
+        onBackdropPress={onKapat}
+        maxWidth={rs(640)}
+        testID="kabin-kurulum"
+        accessibilityLabel={t("ai.kalibrasyon.kurulum.baslik")}
+        contentStyle={s.icerik}
+        header={
+          <View style={s.bas}>
+            <View style={s.basMetin}>
+              <Text style={s.baslik} testID="kabin-kurulum-adim-no">
+                {t("ai.kalibrasyon.kurulum.adimNo", { n: sinir + 1, toplam: adimlar.length })}
               </Text>
-            ))}
+              <Text style={s.not}>{t("ai.kalibrasyon.kurulum.birKez")}</Text>
+            </View>
+            <IconButton label={t("ortak.kapat")} onPress={onKapat} testID="kabin-kurulum-kapat">
+              <X size={rs(20)} color={colors.textMuted} />
+            </IconButton>
           </View>
-          <Text style={s.adimBaslik}>{adim.baslik}</Text>
-          <Text style={s.not}>{adim.aciklama}</Text>
-          {adim.durum ? (
-            <Text style={[s.durum, adim.durum.iyi ? s.iyi : s.uyari]} testID="kabin-kurulum-durum">
-              {adim.durum.metin}
-            </Text>
-          ) : null}
-          {adim.govde}
-        </View>
-      ) : null}
-    </ScrollableModalCard>
+        }
+        footer={
+          <View style={s.alt}>
+            <TouchableOpacity
+              style={[s.dugme, s.ikincil, sinir === 0 && s.pasif, { minHeight: touch.min }]}
+              onPress={() => setI(sinir - 1)}
+              disabled={sinir === 0}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: sinir === 0 }}
+              testID="kabin-kurulum-geri"
+            >
+              <Text style={[s.dugmeYazi, s.ikincilYazi]}>{t("ai.kalibrasyon.kurulum.geri")}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[s.dugme, { minHeight: touch.min }]}
+              onPress={son ? onKapat : () => setI(sinir + 1)}
+              accessibilityRole="button"
+              testID={son ? "kabin-kurulum-bitir" : "kabin-kurulum-ileri"}
+            >
+              <Text style={s.dugmeYazi}>{son ? t("ai.kalibrasyon.kurulum.bitir") : t("ai.kalibrasyon.kurulum.ileri")}</Text>
+            </TouchableOpacity>
+          </View>
+        }
+      >
+        {adim ? (
+          <View style={s.icerik} testID={`kabin-kurulum-adim-${adim.anahtar}`}>
+            {/* neredeyim: biten adım ✓, şimdiki ● (erişilebilir ad adım adıyla) */}
+            <View style={s.adimlar} accessibilityRole="progressbar">
+              {adimlar.map((a, j) => (
+                <Text key={a.anahtar} style={[s.adimAdi, j === sinir && s.adimSimdi]}>
+                  {j < sinir ? `✓ ${a.baslik}` : j === sinir ? `● ${a.baslik}` : `${j + 1} ${a.baslik}`}
+                </Text>
+              ))}
+            </View>
+            <Text style={s.adimBaslik}>{adim.baslik}</Text>
+            <Text style={s.not}>{adim.aciklama}</Text>
+            {adim.durum ? (
+              <Text style={[s.durum, adim.durum.iyi ? s.iyi : s.uyari]} testID="kabin-kurulum-durum">
+                {adim.durum.metin}
+              </Text>
+            ) : null}
+            {adim.govde}
+          </View>
+        ) : null}
+      </ScrollableModalCard>
+      {/* INC-B-23 (Ö.4-Y8 deseni): pencere açıkken bobin sürülüyorsa ACİL DURDUR pencerenin ÜSTÜNDE ve basılabilir */}
+      {acilDurdur ? <GlobalEmergencyStop /> : null}
+    </>
   );
 }
 

@@ -839,7 +839,8 @@
       "acEtiket": "Kabin servisini aç (kurulum yapan / teknik destek)",
       "baslik": "Kabin servisi",
       "isaretBaslik": "Kabin işaretleri",
-      "kim": "Kurulum yapan / teknik destek işleri — günlük deneyde gerekmez."
+      "kim": "Kurulum yapan / teknik destek işleri — günlük deneyde gerekmez.",
+      "surusteKapali": "Bobinler sürülürken kabin servisi ve kurulum açılmaz — önce sürüşü durdurun (ACİL DURDUR her zaman açık)."
     },
     "solCm": "Sol — profilin iç çıkıntısına (cm)",
     "sonuc": {
