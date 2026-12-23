@@ -1164,8 +1164,9 @@
         else if (!$("bg-pause")) bgDenetimKur(box);
         bgButonlariYaz();
         // Başsız Edge ölçümü (880 × 600): kart Hazır ekranının ALTINDA — Devam et / İptal görünür alanın dışında (601–633 px > 557) kalabiliyordu.
-        // Onay kartıyla aynı: en az kaydırmayla görünür alana getirilir (zaten görünüyorsa kaydırmaz).
-        if (typeof box.scrollIntoView === "function") box.scrollIntoView({ block: "nearest" });
+        // Onay kartıyla aynı: en az kaydırmayla görünür alana getirilir (zaten görünüyorsa kaydırmaz). INC-C-18 (C-G5L-6): YALNIZ Hazır
+        // ekranında (INC-C-10 ilkesi) — "Profilleri değiştir"de kullanıcının yeri kaymaz; Hazır'a dönünce depolamaCiz → eylemKartiGorunsun.
+        if (curScreen() === "s-ready" && typeof box.scrollIntoView === "function") box.scrollIntoView({ block: "nearest" });
       }
 
       /// SHP-1: ağ / oturum notunu kaldır — DURAKLATILMIŞ indirmenin kartı (Devam et + İptal) KALIR (eskiden `bootNetwork`'ün
@@ -1407,8 +1408,9 @@
         box.hidden = false;
         // Başlatıcı penceresi en çok 880 × 600: kart "Başlat"ın ALTINDA kalır ve düğmeler görünür alanın dışına düşer (kum havuzunda
         // ölçüldü — kullanıcı soruyu hiç görmeyebilirdi). Kartın TAMAMI (düğmeler dahil) en az kaydırmayla görünür alana getirilir; kart 600 px
-        // pencereye sığar, "Başlat" da görünür kalır (kum havuzunda 880 × 600 ölçüldü).
-        if (typeof box.scrollIntoView === "function") box.scrollIntoView({ block: "nearest" });
+        // pencereye sığar, "Başlat" da görünür kalır (kum havuzunda 880 × 600 ölçüldü). INC-C-18 (C-G5L-6): YALNIZ Hazır ekranında (6 saatlik
+        // tur / ağ dönüşü "Profilleri değiştir"de sayfayı alttaki karta kaydırıyordu); Hazır'a dönünce depolamaCiz → eylemKartiGorunsun.
+        if (curScreen() === "s-ready" && typeof box.scrollIntoView === "function") box.scrollIntoView({ block: "nearest" });
       }
 
       /// Katman / profil paketlerini önbelleğe indir (Duraklat / İptal kartı AÇIK; kuruluma dokunmaz, seansı etkilemez).

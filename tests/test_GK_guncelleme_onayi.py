@@ -520,3 +520,20 @@ def test_kart_dugmeleri_KUCUK_pencerede_gorunur_alana_kaydirilir(tmp_path):
         f"kart (düğmeleriyle) görünür alana kaydırılmadı: {k}"
     )
     assert k[0]["o"] == {"block": "nearest"}, f"en az kaydırma değil (Başlat ekrandan çıkabilir): {k}"
+
+
+@_node_gerek
+def test_INC_C18_kart_PROFILLERI_DEGISTIR_ekranindayken_KAYDIRMAZ(tmp_path):
+    """INC-C-18 (erken inceleme C-G5-L, C-G5L-6 / T·C-G5L-8): INC-C-10 kaydırmayı yalnız `eylemKartiGorunsun`da Hazır ekranına bağlamıştı;
+    `onayKartiGoster` ekran denetimsiz kaydırıyordu → 6 saatlik tur / ağ dönüşü "Profilleri değiştir"de (s-select) kullanıcının yerini
+    alttaki karta kaydırıyordu. Hazır'a dönünce kart zaten görünür alana gelir (depolamaCiz → eylemKartiGorunsun)."""
+    out = _kos(
+        f"""
+  for (const s of SCREENS) $(s).hidden = (s !== "s-select");
+  OZ = {_oz("sor", True, True)};
+  await guncellemeyiDegerlendir({{}}); await bekle(); OUT.a = durum();
+""",
+        tmp_path,
+    )["a"]
+    assert out["ekran"] == "s-select", out
+    assert out["kaydirilan"] == [], f"INC-C-18: onay kartı seçim ekranındayken sayfayı kaydırdı: {out['kaydirilan']}"

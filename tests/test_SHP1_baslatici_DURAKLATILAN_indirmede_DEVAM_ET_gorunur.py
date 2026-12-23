@@ -465,3 +465,18 @@ def test_KRITIK_INC_C8_IPTAL_karari_OTURUMLUK_tur_indirmeyi_kendiliginden_yenide
         f"INC-C-8: kullanıcı iptal ettiği hâlde tur indirmeyi bu oturumda yeniden başlattı: {out['tur']}"
     )
     assert out["onay"] == "prefetched" and out["onaydanSonraTur"] == ["onayli"], out
+
+
+@_node_gerek
+def test_INC_C18_duraklatilan_kart_PROFILLERI_DEGISTIR_ekranindayken_KAYDIRMAZ(tmp_path):
+    """INC-C-18 (C-G5L-6): `bgDuraklatildiYaz` de ekran denetimsiz kaydırıyordu (ön indirme 'paused' dönünce "Profilleri değiştir"de)."""
+    out = _kos(
+        """
+  EKRAN = "s-select"; globalThis.KAYDIRILAN = [];
+  await indirVeDuraklat(); OUT.duraklat = (globalThis.KAYDIRILAN || []).slice();
+""",
+        tmp_path,
+    )
+    assert ["notice", "nearest"] not in out["duraklat"], (
+        f"INC-C-18: seçim ekranında duraklatılmış kart sayfayı kaydırdı: {out}"
+    )
