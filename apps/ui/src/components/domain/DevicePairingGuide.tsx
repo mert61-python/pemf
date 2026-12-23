@@ -137,9 +137,26 @@ export function DevicePairingGuide({
   }, [visible, neden, wsConnected]);
   // INC-E-13: bağlantı KURULUNCA soğuk açılış bitmiştir → "hazırlanıyor" saati sıfırlanır (sonraki yanıtsızlık yeni bir açılıştır). Rehber
   // kabukta hep bağlıdır (yalnız görünürlüğü değişir) → kapalıyken de koşar; eskiden saat ilk gözlemde kalıp ikinci açılışta "bulunamadı" derdi.
+  // INC-E-25 (8) (E-G5H-R3): bağlanınca eski teşhis de SİLİNİR; bağlantı sonra KOPARSA (görünür + kod istenmiyorken) tanı HEMEN yeniden
+  // koşar — eskiden kutu bayat "izolasyon" / "hazırlanıyor"u geri getiriyor, yeni tanı ancak 60 sn sonra geliyordu. Yalnız bağlı → kopuk
+  // GEÇİŞİNDE (açılış tanısı ilk efektte — çift çağrı yok).
+  const bagliydi = useRef(false);
   useEffect(() => {
-    if (wsConnected) hazirlikSaatiniSifirla();
-  }, [wsConnected]);
+    if (wsConnected) {
+      bagliydi.current = true;
+      hazirlikSaatiniSifirla();
+      setTani(null);
+      return;
+    }
+    if (!bagliydi.current) return;
+    bagliydi.current = false;
+    if (!visible || neden === "eslesmemis") return;
+    let iptal = false;
+    agTanisiYap()
+      .then((t) => { if (!iptal) setTani(t); })
+      .catch(() => { /* ilk tanıdaki gibi sessiz */ });
+    return () => { iptal = true; };
+  }, [wsConnected, visible, neden]);
 
   // INC-E-16 (E-G4b-PUI-2): tanı "neden bağlanamıyor"un kanıtıdır — bağlantı SONRADAN kurulunca bayattır; eskiden kutu "Cihaz
   // hazırlanıyor…" / izolasyon demeye devam ediyor, giriş metniyle çelişiyordu. Her çizimde yeniden hesaplanır (GEÇ GELEN VERİ).

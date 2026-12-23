@@ -1,0 +1,101 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * INC-E-25 (8) (Y647, erken inceleme `E-G5-H.md` E-G5H-R3) — bağlantı rehberinin tanı kutusu, BAĞLANTI → KOPMA sırasında bayat teşhisi
+ * geri getiriyordu: tanı "izolasyon" → bağlanınca kutu gizlenir ama `tani` durumu AYNEN kalır → birkaç dakika sonra bağlantı koparsa kutu
+ * ESKİ teşhisi ("izolasyon" / "hazırlanıyor") gösterir; ilk tanı efekti [visible, neden] değişmediği için koşmaz, yenileme 60 sn sonra gelir.
+ * Kural: bağlanınca eski teşhis SİLİNİR; bağlantı koparsa (rehber görünür + kod istenmiyorken) tanı HEMEN yeniden koşar. GEÇ GELEN VERİ:
+ * sıra testi (bağlı → kopuk → yeni tanı sonradan gelir).
+ */
+let mockWs = false;
+let mockTaniCoz: (v: unknown) => void = () => {};
+const mockTani = jest.fn(
+  () =>
+    new Promise((c) => {
+      mockTaniCoz = c;
+    }),
+);
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: mockWs }) }));
+jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
+jest.mock("@/services/agTanisi", () => ({
+  ...jest.requireActual("@/services/agTanisi"),
+  agTanisiYap: () => mockTani(),
+}));
+
+import React from "react";
+import { act, render } from "@testing-library/react-native";
+import i18n from "i18next";
+
+import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
+
+const IZOLASYON = { durum: "izolasyon", cihazIp: "192.168.1.5" };
+const kutu = (u: ReturnType<typeof render>) => u.queryByTestId("tani-kutusu");
+const kutuMetni = (u: ReturnType<typeof render>) => JSON.stringify(kutu(u)?.props ?? null) + (kutu(u) ? "" : "");
+
+beforeEach(() => {
+  mockWs = false;
+  mockTani.mockClear();
+  jest.useFakeTimers(); // tanı yenileme aralığı sızarsa süreç asılı kalmasın (INCD22 dersi)
+});
+afterEach(() => {
+  jest.clearAllTimers();
+  jest.useRealTimers();
+});
+
+async function bagliKopuk(u: ReturnType<typeof render>) {
+  mockWs = true;
+  u.rerender(<DevicePairingGuide visible onClose={jest.fn()} />);
+  await act(async () => {});
+  mockWs = false;
+  u.rerender(<DevicePairingGuide visible onClose={jest.fn()} />);
+  await act(async () => {});
+}
+
+it("KRİTİK INC-E-25 (8) SIRA: bağlan → kop → ESKİ teşhis ('izolasyon') GERİ GELMEZ; tanı HEMEN yeniden koşar, yenisi gelince kutu onu gösterir", async () => {
+  const u = render(<DevicePairingGuide visible onClose={jest.fn()} />);
+  await act(async () => mockTaniCoz(IZOLASYON));
+  expect(kutu(u)).not.toBeNull();
+  const ilkCagri = mockTani.mock.calls.length;
+  await bagliKopuk(u);
+  expect(kutu(u)).toBeNull(); // bayat "izolasyon" gösterilmez
+  expect(mockTani.mock.calls.length).toBe(ilkCagri + 1); // 60 sn beklemeden yeni tanı
+  await act(async () => mockTaniCoz({ durum: "hazirlaniyor" }));
+  expect(kutu(u)).not.toBeNull();
+  expect(u.queryByText(i18n.t("ayarlar.ag.hazirlaniyorBaslik"))).not.toBeNull();
+});
+
+it("KARŞIT: rehber KAPALIYKEN ya da kod istenirken (eşleştirilmemiş) kopuşta tanı KOŞMAZ; ilk açılışta tanı TEK kez koşar", async () => {
+  const kapali = render(<DevicePairingGuide visible={false} onClose={jest.fn()} />);
+  mockWs = true;
+  kapali.rerender(<DevicePairingGuide visible={false} onClose={jest.fn()} />);
+  await act(async () => {});
+  mockWs = false;
+  kapali.rerender(<DevicePairingGuide visible={false} onClose={jest.fn()} />);
+  await act(async () => {});
+  expect(mockTani).not.toHaveBeenCalled();
+  kapali.unmount();
+  const kod = render(<DevicePairingGuide visible neden="eslesmemis" onClose={jest.fn()} />);
+  mockWs = true;
+  kod.rerender(<DevicePairingGuide visible neden="eslesmemis" onClose={jest.fn()} />);
+  await act(async () => {});
+  mockWs = false;
+  kod.rerender(<DevicePairingGuide visible neden="eslesmemis" onClose={jest.fn()} />);
+  await act(async () => {});
+  expect(mockTani).not.toHaveBeenCalled();
+  kod.unmount();
+  render(<DevicePairingGuide visible onClose={jest.fn()} />);
+  await act(async () => {});
+  expect(mockTani).toHaveBeenCalledTimes(1); // açılış: tek tanı (kopuş kolu çift çağrı üretmez)
+  void kutuMetni;
+});
+
+it("kopuştan sonra rehber kapanırsa geç gelen tanı yazılmaz (sökülmüş / gizli kutuya bayat yazım yok)", async () => {
+  const u = render(<DevicePairingGuide visible onClose={jest.fn()} />);
+  await act(async () => mockTaniCoz(IZOLASYON));
+  await bagliKopuk(u);
+  u.rerender(<DevicePairingGuide visible={false} onClose={jest.fn()} />);
+  await act(async () => mockTaniCoz(IZOLASYON));
+  u.rerender(<DevicePairingGuide visible onClose={jest.fn()} />);
+  await act(async () => {});
+  // yeniden açılış kendi tanısını başlatır; kapalıyken gelen eski yanıt kutuya düşmedi
+  expect(kutu(u)).toBeNull();
+});
