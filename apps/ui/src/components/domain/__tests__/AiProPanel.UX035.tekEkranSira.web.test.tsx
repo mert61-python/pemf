@@ -120,3 +120,37 @@ it("KARŞIT UX-035: kedi ekranında sıra AYNEN (metrikler ana düğmeden önce)
   const kap = StyleSheet.flatten(u.getByTestId("ai-pro-ana-dugme-kabi").props.style) as Record<string, unknown> | undefined;
   expect(kap?.position).not.toBe("sticky");
 });
+
+/**
+ * INC-B-24 (a) (erken inceleme B:G5b-3b DG-1 · PUI-3, Y660 — ORTA): yapışkan kap kaydırma alanının en altına (bottom 0) takılıyordu; telefon
+ * kabuğunda (alt menü, `shellKind` "bottom") o şeridi kabuğun mutlak konumlu alt menüsü örter → takılı düğme menünün ARKASINDA görünmezdi
+ * (RN-web yığın bağlamı: zIndex 2 menüyü aşamaz). SÖZLEŞME: yapışkanlık yalnız ALT MENÜSÜZ kabukta (kenar çubuğu / ray — AppShell `desktop`);
+ * telefon kabuğunda kap AKIŞTA (UX-035 sırasıyla frekans / sürenin hemen altında).
+ */
+const pencere = (width: number, height: number) =>
+  jest.spyOn(require("react-native"), "useWindowDimensions").mockReturnValue({ width, height, scale: 1, fontScale: 1 });
+
+it("KRİTİK INC-B-24 (a): telefon tarayıcısında (384×824, alt menü) ana düğme kabı YAPIŞKAN DEĞİL — alt menünün arkasına takılmaz", async () => {
+  const s = pencere(384, 824);
+  try {
+    const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom"]} kullaniciKipi="researcher" />);
+    await ilerle(3000);
+    const kap = StyleSheet.flatten(u.getByTestId("ai-pro-ana-dugme-kabi").props.style) as Record<string, unknown> | undefined;
+    expect(kap?.position).not.toBe("sticky");
+  } finally {
+    s.mockRestore();
+  }
+});
+
+it("INC-B-24 (a): masaüstünde (1366×768, kenar çubuğu) ana düğme kabı YAPIŞKAN kalır (alt menü yok)", async () => {
+  const s = pencere(1366, 768);
+  try {
+    const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom"]} kullaniciKipi="researcher" />);
+    await ilerle(3000);
+    const kap = StyleSheet.flatten(u.getByTestId("ai-pro-ana-dugme-kabi").props.style) as Record<string, unknown>;
+    expect(kap.position).toBe("sticky");
+    expect(kap.bottom).toBe(0);
+  } finally {
+    s.mockRestore();
+  }
+});

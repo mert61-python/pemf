@@ -363,7 +363,7 @@ export function AiProPanel({
 }) {
   const { t } = useTranslation();
   const ORGANS = organListesi(t);
-  const { width: pencereX, height: pencereY } = useResponsive();
+  const { width: pencereX, height: pencereY, shellKind } = useResponsive();
   const { aiVisionData: v, wsConnected } = useLiveData();
   /** AP-B1 (S-AP.1): Kontrol belleği — panel sökülüp yeniden açılınca (rota / sekme değişimi) seçimler geri gelir. Sağlayıcı yoksa YOK. */
   const { kontrolHafizasi } = useAppNav();
@@ -2123,8 +2123,13 @@ export function AiProPanel({
       {/* TEL-2: mobilde kamera izni reddedildiyse KALICI kutu (eskiden hiçbir şey olmuyordu). */}
       <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
       {/* UX-035 + UX-091 (G5b-3b): ana düğme kabı — web araştırmada YAPIŞKAN (alttan sabit, opak zemin): uzun sayfada kaydırırken de
-          görünür, telefon tarayıcısında başparmak bölgesinde. Kedi ekranı / mobil AYNEN (akışta). */}
-      <View testID="ai-pro-ana-dugme-kabi" style={IS_WEB && arastirmaKipi ? styles.anaDugmeYapiskan : undefined}>
+          görünür. Kedi ekranı / mobil AYNEN (akışta). INC-B-24 (a) (Y660): YALNIZ alt menüsüz kabukta (kenar çubuğu / ray) — telefon
+          kabuğunda kaydırma alanının alt şeridini kabuğun mutlak konumlu alt menüsü örter, takılı düğme menünün ARKASINDA kalıyordu
+          (RN-web yığın bağlamı); orada kap akışta (frekans / sürenin hemen altında). */}
+      <View
+        testID="ai-pro-ana-dugme-kabi"
+        style={IS_WEB && arastirmaKipi && shellKind !== "bottom" ? styles.anaDugmeYapiskan : undefined}
+      >
         {/* Start / Stop */}
         {/* a11y: otonom TEDAVİ başlatan/durduran düğmede rol ve etiket yoktu → ekran okuyucu
             kullanan operatör butonu ayırt edemiyordu. Durum da `accessibilityState` ile bildirilir. */}
