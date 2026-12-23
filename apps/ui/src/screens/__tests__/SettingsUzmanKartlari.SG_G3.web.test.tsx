@@ -70,7 +70,8 @@ async function ciz(isExpert: boolean, isResearcher: boolean): Promise<string> {
   return tumBolumlerMetni(s);
 }
 
-const KARTLAR = ["Donanım Bakım ve Servis", "Veri Taşıma (Cihaz Değişimi)", "Veri Saklama Süresi"];
+// SHP-8 (a) (E:G5b-5): "Donanım Bakım ve Servis" kartı KALKTI (self-test yalnız ESP etkinken Servis bölümünde) → iki kart.
+const KARTLAR = ["Veri Taşıma (Cihaz Değişimi)", "Veri Saklama Süresi"];
 
 test("KRİTİK: ARAŞTIRMA profilinde bakım, taşıma ve saklama kartları VAR ve kapsamın cihaz geneli olduğunu söyler", async () => {
   const m = await ciz(false, true);

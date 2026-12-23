@@ -4,7 +4,7 @@ import { StyleSheet, Text, View, TextInput, TouchableOpacity, ActivityIndicator,
 import { Card } from "@/components/ui/Card";
 import { colors, spacing, typography, radius, rf, rs, layoutMax, touch } from "@/theme/tokens";
 import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
-import { Save, UserCog, Network, ServerCrash, RefreshCcw, Trash2, Wifi, Search, Link2, Copy, Building2 } from "lucide-react-native";
+import { Save, UserCog, Network, RefreshCcw, Wifi, Search, Link2, Copy, Building2 } from "lucide-react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { updateServiceConfig, loadStoredApiToken, setStoredDeviceId } from "@/services/config";
 import { checkHealth, discoverBackend } from "@/services/discovery";
@@ -40,6 +40,7 @@ import { AyarBolumListesi } from "@/components/domain/AyarBolumListesi";
 import { ayarBolumleri, type AyarBolumu } from "@/config/access";
 import type { UserMode } from "@/context/UserModeContext";
 import { useResponsive } from "@/hooks/useResponsive";
+import { espEtkinMi } from "@/services/bobinGorunurlugu";
 
 
 /** S-F2-1.1: denetim izinin UTC ISO zamanını yerel tarih-saate çevirir; okunamazsa ham metin; YOKSA `bilinmiyor` (çevrilmiş metin).
@@ -61,7 +62,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // bakım"): bakım / taşıma / saklama kartları UZMAN profillerde (veteriner VEYA araştırma); Ev Sahibi'nde GİZLİ kalır (KVKK).
   // Profiller herkese açık (sahip kararı) → gerçek erişim genişlemez; uçlar profil bilmez. Taşıma ve saklama CİHAZ GENELİDİR.
   const uzmanProfil = isExpert || isResearcher;
-  const { reconnect: liveReconnect, wsConnected } = useLiveData();
+  const { reconnect: liveReconnect, wsConnected, snapshot } = useLiveData();
+  // SHP-8 (a): ESP alt sistemi bilinçli kapalı mı (Ö.4-Y7) — self-test yalnız etkinken.
+  const espEtkin = espEtkinMi(snapshot);
   const guardTeardown = useTeardownGuard();
   // "Ayarlar kaydedildi" mesajını 3sn sonra silen zamanlayıcı — unmount'ta temizlenmesi için ref'te.
   const saveStatusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1084,58 +1087,35 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
 
       {bolum === "servis" ? (
         <>
-      {uzmanProfil && (
-        <View style={{ marginTop: spacing.xl }}>
-          <Card style={[styles.card as any, { borderColor: colors.danger, borderWidth: 1 }]}>
-            <View style={styles.cardHeader}>
-              <ServerCrash color={colors.danger} size={20} />
-              <Text style={[styles.cardTitle, {color: colors.danger}]}>{t("ayarlar.bakim.baslik")}</Text>
-            </View>
-            <Text style={styles.helperText}>{t("ayarlar.bakim.aciklama")}</Text>
-
-            <View style={{ gap: spacing.md, marginTop: spacing.md }}>
-              <TouchableOpacity
-                style={[styles.btnOutline, { borderColor: colors.warning }]}
-                onPress={async () => {
-                  // HASTA GÜVENLİĞİ: self-test bobinleri sürebilir. Tedavi sürerken çalıştırmak
-                  // devam eden protokolü bozar → tek dokunuşla değil, onaylı ve seans-kontrollü.
-                  if (!(await guardTeardown(t("ayarlar.bakim.selfTestEylem")))) return;
-                  if (!(await platformConfirm(
-                    t("ayarlar.bakim.selfTestBaslik"),
-                    t("ayarlar.bakim.selfTestGovde"),
-                    t("ayarlar.bakim.selfTestBaslat")
-                  ))) return;
-                  const res = await apiPost<any>("/hardware/selftest", {}, {status: "error"});
-                  if (res.status === "success") showToast(t("ayarlar.bakim.selfTestGonderildi"), "success");
-                  else showToast(t("ayarlar.bakim.selfTestGonderilemedi"), "error");
-                }}
-              >
-                <RefreshCcw color={colors.warning} size={16} style={{marginRight: 8}} />
-                <Text style={[styles.btnOutlineText, { color: colors.warning }]}>{t("ayarlar.bakim.selfTestDugme")}</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[styles.btnOutline, { borderColor: colors.danger }]}
-                onPress={async () => {
-                  // Yön olarak GÜVENLİ (çıkışı sıfırlar) ama süren bir tedaviyi habersiz keser →
-                  // onay iste. Not: burada guardTeardown KULLANILMAZ; bu eylemin kendisi durdurmadır.
-                  if (!(await platformConfirm(
-                    t("ayarlar.bakim.pwmBaslik"),
-                    t("ayarlar.bakim.pwmGovde"),
-                    t("ayarlar.bakim.pwmSifirla")
-                  ))) return;
-                  const res = await apiPost<any>("/hardware/reset_pwm", {}, {status: "error"});
-                  if (res.status === "success") showToast(t("ayarlar.bakim.pwmSifirlandi"), "success");
-                  else showToast(t("ayarlar.bakim.pwmBasarisiz"), "error");
-                }}
-              >
-                <Trash2 color={colors.danger} size={16} style={{marginRight: 8}} />
-                <Text style={[styles.btnOutlineText, { color: colors.danger }]}>{t("ayarlar.bakim.pwmDugme")}</Text>
-              </TouchableOpacity>
-            </View>
-          </Card>
-        </View>
-      )}
+      {/* SHP-8 (a) (sahip Y549, 21-12): "Donanım Bakım ve Servis" kartı KALKTI. "Donanım Self-Test" yalnız ESP bobinlerine gider
+          (`trigger_hardware_selftest` → `_esp_control_broadcast`; ESP sahada kapalı, STM dinlemez) → hiçbir şey yapmadan "gönderildi"
+          diyordu; "Tüm PWM Sinyallerini Sıfırla" = bobinleri durdurmak, ACİL DURDUR'un zayıf eşi. Uçlar + ESP kodu SİLİNMEZ (Ö.4-Y7);
+          self-test YALNIZ ESP etkinken (`snapshot.espEtkin` — geç gelen veri: her çizimde canlı veriden türetilir). */}
+      {espEtkin ? (
+        <Card style={styles.card}>
+          <Text style={styles.cardTitle}>{t("ayarlar.bakim.selfTestBaslik")}</Text>
+          <TouchableOpacity
+            style={[styles.btnOutline, { borderColor: colors.warning }]}
+            accessibilityRole="button"
+            onPress={async () => {
+              // HASTA GÜVENLİĞİ: self-test bobinleri sürebilir. Tedavi sürerken çalıştırmak
+              // devam eden protokolü bozar → tek dokunuşla değil, onaylı ve seans-kontrollü.
+              if (!(await guardTeardown(t("ayarlar.bakim.selfTestEylem")))) return;
+              if (!(await platformConfirm(
+                t("ayarlar.bakim.selfTestBaslik"),
+                t("ayarlar.bakim.selfTestGovde"),
+                t("ayarlar.bakim.selfTestBaslat")
+              ))) return;
+              const res = await apiPost<any>("/hardware/selftest", {}, {status: "error"});
+              if (res.status === "success") showToast(t("ayarlar.bakim.selfTestGonderildi"), "success");
+              else showToast(t("ayarlar.bakim.selfTestGonderilemedi"), "error");
+            }}
+          >
+            <RefreshCcw color={colors.warning} size={16} style={{marginRight: 8}} />
+            <Text style={[styles.btnOutlineText, { color: colors.warning }]}>{t("ayarlar.bakim.selfTestDugme")}</Text>
+          </TouchableOpacity>
+        </Card>
+      ) : null}
 
       {/* GA (istem 53) B3 · Y299: geliştirici modülleri anahtarı — varsayılan KAPALI (satılan üründe görünmez). */}
       <GelistiriciModulleriKarti />

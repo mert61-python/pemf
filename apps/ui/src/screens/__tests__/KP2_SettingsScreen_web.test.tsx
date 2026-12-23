@@ -27,7 +27,11 @@ jest.mock("@/context/UserModeContext", () => ({
 const mockOturum: { session: unknown } = { session: null };
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => mockOturum }));
 const mockReconnect = jest.fn();
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: mockReconnect, wsConnected: true }) }));
+// SHP-8 (a): self-test yalnız ESP etkinken çizilir — bakım testleri `mockEsp` ile açar.
+let mockEsp = false;
+jest.mock("@/context/LiveDataContext", () => ({
+  useLiveData: () => ({ reconnect: mockReconnect, wsConnected: true, snapshot: { espEtkin: mockEsp } }),
+}));
 const mockGuard = jest.fn(async (_e: string) => true);
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => (e: string) => mockGuard(e) }));
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
@@ -335,7 +339,8 @@ describe("eşleştirme kimliğini kopyalama (web)", () => {
 
 // ── Bakım (self-test / PWM) ─────────────────────────────────────────────────────────────────────────────────────────────────
 describe("donanım bakım — onaysız komut GİTMEZ, sonuç sunucu durumuna göre", () => {
-  beforeEach(() => { bolum = "servis"; });
+  beforeEach(() => { bolum = "servis"; mockEsp = true; });
+  afterEach(() => { mockEsp = false; });
   test("self-test: söküm kapısı + onay → POST /hardware/selftest; success → 'gönderildi'", async () => {
     ozel = (yol, yontem) => (yol === "/hardware/selftest" && yontem === "POST" ? sahteYanit({ status: "success" }) : undefined);
     const onay = jest.spyOn(window, "confirm").mockReturnValue(true);
@@ -384,31 +389,7 @@ describe("donanım bakım — onaysız komut GİTMEZ, sonuç sunucu durumuna gö
     }
   });
 
-  test("PWM sıfırlama: onay → POST /hardware/reset_pwm; success → 'sıfırlandı', hata → 'başarısız'; onay reddi → istek yok", async () => {
-    let durum = "success";
-    ozel = (yol, yontem) => (yol === "/hardware/reset_pwm" && yontem === "POST" ? sahteYanit({ status: durum }) : undefined);
-    const onay = jest.spyOn(window, "confirm").mockReturnValue(false);
-    try {
-      await ekran();
-      await s.metneTikla(t("ayarlar.bakim.pwmDugme"));
-      await s.bosalt(5);
-      expect(onay.mock.calls[0][0]).toContain(t("ayarlar.bakim.pwmBaslik"));
-      expect(istek("/hardware/reset_pwm")).toHaveLength(0);
-      expect(mockGuard).not.toHaveBeenCalled(); // bu eylemin kendisi durdurmadır — söküm kapısı sorulmaz
-      onay.mockReturnValue(true);
-      await s.metneTikla(t("ayarlar.bakim.pwmDugme"));
-      await s.bosalt(5);
-      expect(istek("/hardware/reset_pwm")).toHaveLength(1);
-      expect(toastlar()).toEqual([[t("ayarlar.bakim.pwmSifirlandi"), "success"]]);
-      durum = "error";
-      mockToast.mockReset();
-      await s.metneTikla(t("ayarlar.bakim.pwmDugme"));
-      await s.bosalt(5);
-      expect(toastlar()).toEqual([[t("ayarlar.bakim.pwmBasarisiz"), "error"]]);
-    } finally {
-      onay.mockRestore();
-    }
-  });
+  // SHP-8 (a): "Tüm PWM Sinyallerini Sıfırla" arayüzden KALKTI (ACİL DURDUR'un zayıf eşi; uç SİLİNMEDİ) → testi düğmeyle birlikte kalktı.
 });
 
 // ── Saklama süresi / Kaydet ──────────────────────────────────────────────────────────────────────────────────────────────────
