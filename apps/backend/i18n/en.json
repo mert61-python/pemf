@@ -466,10 +466,10 @@
         "engel": {
           "dozGecersiz": "Invalid dose — not driven. Choose a dose (mT) greater than 0.",
           "dozSapmasi": "The model could not meet the requested dose at this position (expected {{beklenen}} mT, requested {{istenen}} mT; limit 10%) — not driven. Change the dose slightly and recalculate, or move the sample slightly.",
-          "dozTavanUstu": "At most {{tavan}} mT can be delivered at this position (coils at 50%) — not driven. Lower the dose to {{tavan}} mT or less, or move the sample closer to the cabin centre.",
+          "dozTavanUstu": "At most {{tavan}} mT can be delivered at this position (coils at 50%) — not driven. Lower the dose to {{tavan}} mT or less, or move the sample closer to the cabin center.",
           "eslemeDogrulanmadi": "The coil mapping is not verified — not driven. Verify the coil–field mapping with the MLX at the bench.",
-          "hedefKabinDisi": "The target is outside the inner glass box of the cabin — not driven. Move the sample toward the cabin centre and locate it again.",
-          "izgaraOturmadi": "The plate grid did not fit in this frame ({{olcum}}) — the selected well ({{hedef}}) could not be verified and was not driven. You do not need to select the well again: place the plate flat in the centre of the cabin; check the lighting and the lid.",
+          "hedefKabinDisi": "The target is outside the inner glass box of the cabin — not driven. Move the sample toward the cabin center and locate it again.",
+          "izgaraOturmadi": "The plate grid did not fit in this frame ({{olcum}}) — the selected well ({{hedef}}) could not be verified and was not driven. You do not need to select the well again: place the plate flat in the center of the cabin; check the lighting and the lid.",
           "kabinKimligiFarkli": "The cabin calibration may belong to another cabin (board) — not driven. If a coil or the board was replaced, recalibrate; if it is the same cabin, confirm the warning on the Cabin calibration card.",
           "kalibrasyonBozuk": "The field calibration cannot be read or is damaged — not driven. Take it again from the computer where the calibration was done with 'Cabin calibration › Export' and load it here with 'Import'.",
           "kalibrasyonEski": "The field calibration is from an old version — not driven. Repeat the bench measurement with this version.",

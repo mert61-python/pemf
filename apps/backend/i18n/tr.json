@@ -465,10 +465,10 @@
       "odak": {
         "engel": {
           "dozGecersiz": "Doz geçersiz — sürülmedi. 0'dan büyük bir doz (mT) seçin.",
-          "dozSapmasi": "Model bu konumda istenen dozu tutturamadı (beklenen {{beklenen}} mT, istenen {{istenen}} mT; sınır %10) — sürülmedi. Dozu biraz değiştirip yeniden hesaplayın ya da numuneyi hafifçe kaydırın.",
-          "dozTavanUstu": "Bu konumda en çok {{tavan}} mT verilebilir (bobinler %50) — sürülmedi. Dozu {{tavan}} mT ya da altına indirin ya da numuneyi kabin ortasına yaklaştırın.",
+          "dozSapmasi": "Model bu konumda istenen dozu tutturamadı (beklenen {{beklenen}} mT, istenen {{istenen}} mT; sınır %10) — sürülmedi. Dozu biraz değiştirip yeniden hesaplayın ya da örneği hafifçe kaydırın.",
+          "dozTavanUstu": "Bu konumda en çok {{tavan}} mT verilebilir (bobinler %50) — sürülmedi. Dozu {{tavan}} mT ya da altına indirin ya da örneği kabin ortasına yaklaştırın.",
           "eslemeDogrulanmadi": "Bobin eşlemesi doğrulanmamış — sürülmedi. Tezgâhta bobin–alan eşlemesini MLX ile doğrulayın.",
-          "hedefKabinDisi": "Hedef cam içi kabin kutusunun dışında — sürülmedi. Numuneyi kabinin ortasına doğru kaydırıp konumu yeniden bulun.",
+          "hedefKabinDisi": "Hedef cam içi kabin kutusunun dışında — sürülmedi. Örneği kabinin ortasına doğru kaydırıp konumu yeniden bulun.",
           "izgaraOturmadi": "Plaka ızgarası bu karede oturmadı ({{olcum}}) — seçilen kuyu ({{hedef}}) doğrulanamadı, sürülmedi. Kuyuyu yeniden seçmeniz gerekmez: plakayı kabinin ortasına düz yerleştirin; ışığı ve kapağı kontrol edin.",
           "kabinKimligiFarkli": "Kabin kalibrasyonu başka bir kabine (karta) ait olabilir — sürülmedi. Bobin / kart değiştiyse yeniden kalibre edin; aynı kabinse Kabin kalibrasyonu kartında uyarıyı onaylayın.",
           "kalibrasyonBozuk": "Alan kalibrasyonu okunamadı ya da bozuk — sürülmedi. Kalibrasyonu yapılmış bilgisayardan 'Kabin kalibrasyonu › Dışa aktar' ile yeniden alıp burada 'İçe aktar' ile yükleyin.",
