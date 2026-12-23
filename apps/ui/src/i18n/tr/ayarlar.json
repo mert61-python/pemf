@@ -53,6 +53,7 @@
   "baslik": "Sistem Ayarları",
   "bulut": {
     "guncellenemiyor": "Cihazın bulut kaydı şu an güncellenemiyor (ağ ya da sunucu hatası). Uzaktan erişim bilgileri eskimiş olabilir; sorun sürerse destek ekibine bildirin.",
+    "internetYok": "İnternet yok — uzaktan erişim internet gelince güncellenir.",
     "istemciYok": "Bulut bağlantısı kurulmadı: cihaz uzaktan erişim için kayıt olmuyor. Aynı ağdaki bağlantı etkilenmez.",
     "rpcEksik": "Bulut kaydı eksik yapılandırmayla yazılıyor: eşleştirme kodu buluta gönderilmiyor, bu yüzden kodla uzaktan bağlanma çalışmaz. Aynı ağdaki bağlantı etkilenmez.",
     "secretUyusmazligi": "Uzaktan erişim güncellenmiyor: bu cihazın kimliği bulutta başka bir güvenlik anahtarıyla kayıtlı (genellikle yeniden kurulum sonrası olur). Aşağıdaki eşleştirme kodu uzaktan bağlanmak için ÇALIŞMAZ. Aynı ağdaki bağlantı etkilenmez. Destek ekibinden cihazın bulut kaydının sıfırlanmasını isteyin."

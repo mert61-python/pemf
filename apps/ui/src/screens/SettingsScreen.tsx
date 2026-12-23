@@ -251,6 +251,21 @@ export function SettingsScreen() {
   // ⚠️ Bu bir ANLIK GÖRÜNTÜDÜR: aşağıdaki health çağrısı useEffect(..., []) içinde tek kez
   // koşar (polling yok), yani ekranın açıldığı andaki durumu gösterir.
   const [cloudRegistry, setCloudRegistry] = useState<string>("unknown");
+  // UX-021: sunucu internet yokluğunu da `cloudRegistry: "error"` diye yayınlar ("ağ ya da sunucu hatası") → veteriner arıza sanıyordu.
+  // İnternetin kendisi `/api/gateway/status`'tan (ölçülmediyse `internetBilinmiyor`); ölçülmüş yokluk → gri bilgi. GEÇ GELEN VERİ:
+  // iki yanıt ayrı uçlardan her sırada gelir — rozet çizimde ikisinden birlikte türetilir (atama sırası önemsiz).
+  const [internetYok, setInternetYok] = useState(false);
+  useEffect(() => {
+    let acik = true;
+    void (async () => {
+      const g = await apiGet<{ networkOnline?: boolean; internetBilinmiyor?: boolean } | null>("/gateway/status", null, { silent: true });
+      if (acik && g) setInternetYok(g.networkOnline === false && g.internetBilinmiyor === false);
+    })();
+    return () => { acik = false; };
+  }, []);
+  const bulutRozeti = cloudRegistry === "error" && internetYok
+    ? { seviye: "bilgi" as const, metin: t("ayarlar.bulut.internetYok") }
+    : bulutKayitRozeti(cloudRegistry);
   // Uzak cihaza bağlanmak için girilen kod/kimlik.
   const [remoteInput, setRemoteInput] = useState("");
   const [connecting, setConnecting] = useState(false);
@@ -674,16 +689,17 @@ export function SettingsScreen() {
               {/* Denetim #02: bulut kaydı bozuksa KODDAN ÖNCE söyle. Eskiden kod koşulsuz
                   "bu cihazın kodu" diye sunuluyordu; oysa buluta gitmediği için uzaktan
                   bağlanmakta işe yaramıyordu ve hiçbir ekran bunu söylemiyordu. */}
-              {bulutKayitRozeti(cloudRegistry) ? (
+              {bulutRozeti ? (
                 <Text
+                  testID={`bulut-kayit-${bulutRozeti.seviye}`}
                   style={
-                    bulutKayitRozeti(cloudRegistry)!.seviye === "hata"
+                    bulutRozeti.seviye === "hata"
                       ? styles.bulutKayitHata
-                      : styles.bulutKayitUyari
+                      : bulutRozeti.seviye === "bilgi" ? styles.bulutKayitBilgi : styles.bulutKayitUyari
                   }
                 >
-                  {bulutKayitRozeti(cloudRegistry)!.seviye === "hata" ? "⛔ " : "⚠️ "}
-                  {bulutKayitRozeti(cloudRegistry)!.metin}
+                  {bulutRozeti.seviye === "hata" ? "⛔ " : bulutRozeti.seviye === "bilgi" ? "" : "⚠️ "}
+                  {bulutRozeti.metin}
                 </Text>
               ) : null}
 
@@ -1162,6 +1178,12 @@ const styles = StyleSheet.create({
   bulutKayitUyari: {
     fontSize: typography.caption,
     color: colors.warning,
+    marginBottom: spacing.sm,
+  },
+  // UX-021: internet yokluğu arıza değil — gri bilgi.
+  bulutKayitBilgi: {
+    fontSize: typography.caption,
+    color: colors.textMuted,
     marginBottom: spacing.sm,
   },
   cardHeaderRow: {

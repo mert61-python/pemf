@@ -53,6 +53,7 @@
   "baslik": "System Settings",
   "bulut": {
     "guncellenemiyor": "The device's cloud record cannot be updated right now (network or server error). Remote access information may be outdated; if the problem persists, tell the support team.",
+    "internetYok": "No internet — remote access will update when the internet is back.",
     "istemciYok": "Cloud connection was not established: the device is not registering for remote access. Connections on the same network are not affected.",
     "rpcEksik": "The cloud record is being written with an incomplete configuration: the pairing code is not sent to the cloud, so connecting remotely with the code will not work. Connections on the same network are not affected.",
     "secretUyusmazligi": "Remote access is not updating: this device's identity is registered in the cloud with a different security key (usually happens after a reinstall). The pairing code below will NOT work for connecting remotely. Connections on the same network are not affected. Ask the support team to reset the device's cloud record."
