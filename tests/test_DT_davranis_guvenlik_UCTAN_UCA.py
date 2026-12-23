@@ -129,8 +129,14 @@ def test_DT_akis4_yavas_kabloda_STOP_bekleyen_RUNdan_SONRA_gitmez_karta_son_gide
 
 
 def _bildirimler(o, sonra_id: int) -> list[str]:
+    return [m for m, _tekrar in _bildirim_satirlari(o, sonra_id)]
+
+
+def _bildirim_satirlari(o, sonra_id: int) -> list[tuple[str, int]]:
+    """INC-D-50 (2) (Y665, R4a8-T-1): (metin, tekrar) — UX-113 aynı metnin çift üretimini satırın `tekrar` sayacına katlar; satır saymak
+    tek başına "TEK bildirim"i ölçmez (ikinci üretim ikinci satır açmaz). `tekrar` yoksa 1."""
     return [
-        n.get("message", "")
+        (n.get("message", ""), int(n.get("tekrar", 1) or 1))
         for n in o.c.get("/api/dashboard-snapshot").json().get("notifications", [])
         if int(n.get("id", 0)) > sonra_id
     ]
@@ -192,8 +198,9 @@ def test_DT_akis9_seansta_kart_REDDI_bobinler_DURUR_mandal_KURULU_bildirim_ve_ba
         assert parca in mandal.get("eylem", ""), f"bant eylemi {parca!r} demiyor: {mandal.get('eylem')!r}"
     # Bildirim: neyin reddedildiğini ve EYLEMİ söyler (Y74).
     assert bekle(lambda: any("Kilidi aç" in m for m in _bildirimler(o, n0)), 2.0), _bildirimler(o, n0)
-    m = [x for x in _bildirimler(o, n0) if "kabul edilmedi" in x]
-    assert len(m) == 1, f"tek red için {len(m)} red bildirimi: {_bildirimler(o, n0)}"
+    m = [(x, t) for x, t in _bildirim_satirlari(o, n0) if "kabul edilmedi" in x]
+    assert len(m) == 1 and m[0][1] == 1, f"tek red için {m} red bildirimi (satır, tekrar): {_bildirim_satirlari(o, n0)}"
+    m = [m[0][0]]
     for parca in ss["bildirim_icerir"]:
         assert parca in m[0], f"bildirim {parca!r} demiyor: {m[0]!r}"
     # Seans kapandı, koşu kayıtları kapandı (tıbbi kayıt sürülmeyen dozu göstermez).
@@ -220,8 +227,9 @@ def test_DT_akis9_seanssiz_kart_REDDI_mandal_KURMAZ_bildirim_SIFIRLA_demez_bobin
     assert (o.c.get("/api/dashboard-snapshot").json().get("estopMandali") or {}).get("aktif") is s["mandal_aktif"], (
         "seanssız kart reddi mandal KURDU (Y74 kapsamı dışı)"
     )
-    m = [x for x in _bildirimler(o, n0) if "kabul edilmedi" in x]
-    assert len(m) == 1, f"tek red için {len(m)} red bildirimi: {_bildirimler(o, n0)}"
+    m = [(x, t) for x, t in _bildirim_satirlari(o, n0) if "kabul edilmedi" in x]
+    assert len(m) == 1 and m[0][1] == 1, f"tek red için {m} red bildirimi (satır, tekrar): {_bildirim_satirlari(o, n0)}"
+    m = [m[0][0]]
     for parca in s["bildirim_icerir"]:
         assert parca in m[0], f"bildirim {parca!r} demiyor: {m[0]!r}"
     for parca in s["bildirim_icermez"]:
