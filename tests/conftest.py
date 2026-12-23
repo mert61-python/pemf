@@ -525,6 +525,18 @@ def _jeton_rezervleri_sizmaz():
 
 
 @pytest.fixture(autouse=True)
+def _bildirim_tekrari_testler_arasi_sizmaz():
+    """UX-113 — `live_state._son_bildirim` (aynı bildirimin 60 sn tekrar birleştirmesi) modül-geneldir: önceki testin "Acil durdurma
+    uygulandı"sı listede kaldıysa sonraki testin AYNI bildirimi yeni satır / yayın yerine sayaca düşer (yayını bekleyen test sahte
+    kırmızı, sayacı bekleyen sahte yeşil). Her test boş birleştirme tablosuyla başlar; `monkeypatch` istenmez (autouse sırası)."""
+    ls = sys.modules.get("servers.live_state")
+    if ls is not None and hasattr(ls, "_son_bildirim"):
+        with ls._live_state_lock:
+            ls._son_bildirim.clear()
+    yield
+
+
+@pytest.fixture(autouse=True)
 def _canli_tedavi_durumu_sizmaz():
     """H-5.2 (1-H incelemesi) — canlı durumun `activeTreatment`'ı (`live_state._live_state`) modül-geneldir. Ölçüldü:
     `test_nack_gorunurlugu.py` `_active_session`'ı kapatıp `activeTreatment.isActive=True` BIRAKIYOR (D1.41 nöbeti yalnız

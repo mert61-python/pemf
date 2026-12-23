@@ -665,13 +665,49 @@ _BILDIRIM_MESAJLARI: contextvars.ContextVar[dict | None] = contextvars.ContextVa
 )
 
 
+#: UX-113: aynı (düzey, metin) bildirimi İLKİNDEN bu süre içinde yeniden gelirse YENİ satır açılmaz — var olan satırın `tekrar`
+#: sayacı artar, yayın gitmez (sayaç anlık görüntüyle görünür; zil aynı saniyedeki iki "Acil durdurma uygulandı" ile dolmaz). TEK kaynak:
+#: G6a (BLD-K) cihaz bildirimi de bu birleştirmeye dayanır. Yalnız BİLDİRİMİ etkiler — STOP yolları buraya bağlı değildir.
+BILDIRIM_TEKRAR_PENCERESI_S = 60.0
+#: Birleştirme saati (monoton; testte sahtelenir).
+_bildirim_saati = time.monotonic
+#: (düzey, metin) → (satırın kimliği, ilk görülme anı). `_live_state_lock` altında.
+_son_bildirim: dict[tuple[str, str], tuple[int, float]] = {}
+
+
+def _tekrari_birlestir_locked(message: str, level: str) -> tuple[bool, float | None]:
+    """`_live_state_lock` ALTINDA: aynı bildirim pencere içinde zaten listedeyse sayacını artırır → (True, _). Değilse (False, şimdi).
+    ⚠️ I18NI-O.1: ASLA fırlatmaz — saat / durum okunamazsa birleştirme yapılmaz, bildirim YENİ satır olarak eklenir (kayıp yok)."""
+    try:
+        simdi = float(_bildirim_saati())
+        onceki = _son_bildirim.get((level, message))
+        if onceki is not None and simdi - onceki[1] < BILDIRIM_TEKRAR_PENCERESI_S:
+            var = next((n for n in _live_state["notifications"] if n.get("id") == onceki[0]), None)
+            if var is not None:  # zil temizlendi / 50 sınırıyla düştüyse eski kimliğe sayaç YAZILMAZ
+                var["tekrar"] = int(var.get("tekrar", 1)) + 1
+                var["sonTimestamp"] = datetime.now().isoformat()
+                return True, simdi
+        for k in [k for k, (_i, t0) in _son_bildirim.items() if simdi - t0 >= BILDIRIM_TEKRAR_PENCERESI_S]:
+            del _son_bildirim[k]
+        return False, simdi
+    except Exception:
+        logging.getLogger(__name__).warning(
+            "bildirim tekrar birleştirmesi yapılamadı — bildirim YENİ satır", exc_info=True
+        )
+        return False, None
+
+
 def _push_notification(message: str, level: str = "info", mesajlar: dict | None = None) -> None:
     """Bildirimi canlı duruma ekler ve WS ile yayınlar. `message` HER ZAMAN Türkçedir (eski istemci / günlük / denetim). `mesajlar`
-    ({"tr": …, "en": …}) varsa arayüz KENDİ dilindekini gösterir (I18N-P1 · KURALLAR §4.9: sunucu metnine göre dallanılmaz, alan eklenir)."""
+    ({"tr": …, "en": …}) varsa arayüz KENDİ dilindekini gösterir (I18N-P1 · KURALLAR §4.9: sunucu metnine göre dallanılmaz, alan eklenir).
+    UX-113: aynı (düzey, metin) 60 sn içinde yeniden gelirse var olan satırın `tekrar` sayacı artar, yeni satır / yayın YOK."""
     global _notif_counter
     if mesajlar is None:
         mesajlar = _BILDIRIM_MESAJLARI.get()
     with _live_state_lock:
+        birlesti, simdi = _tekrari_birlestir_locked(message, level)
+        if birlesti:
+            return
         # Audit P3: ID artışını KİLİT altına al — paho MQTT callback + STM seri-loop thread'leri
         # aynı anda okuyup yazarsa iki bildirim aynı id'yi paylaşır (ID'ye göre dedup eden React
         # istemci birini düşürür/yanlış render eder).
@@ -682,6 +718,8 @@ def _push_notification(message: str, level: str = "info", mesajlar: dict | None 
         _live_state["notifications"].insert(0, notif)
         if len(_live_state["notifications"]) > 50:
             _live_state["notifications"].pop()
+        if simdi is not None:
+            _son_bildirim[(level, message)] = (notif["id"], simdi)
     _ws_broadcast_sync({"type": "notification", "data": notif})
 
 
