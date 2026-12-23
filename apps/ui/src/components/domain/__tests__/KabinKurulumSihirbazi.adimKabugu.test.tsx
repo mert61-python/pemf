@@ -49,3 +49,10 @@ it("adım listesi kısalırsa son adıma sınırlanır; adım yoksa pencere çiz
   u.rerender(<KabinKurulumSihirbazi visible adimlar={[]} onKapat={() => {}} />);
   expect(u.queryByTestId("kabin-kurulum")).toBeNull();
 });
+
+it("INC-B-25 PUI-7 (erken inceleme B:G5b-3b, Y660): 'neredeyim' satırı DEĞERSİZ progressbar değil — web'de progressbar çocukları sunumsal (adım adları okunmazdı)", () => {
+  const u = render(<KabinKurulumSihirbazi visible adimlar={ADIMLAR} onKapat={jest.fn()} />);
+  expect(u.UNSAFE_queryAllByProps({ accessibilityRole: "progressbar" })).toHaveLength(0);
+  expect(u.getByText("● Bir")).toBeTruthy();
+  expect(u.getByText("2 İki")).toBeTruthy();
+});

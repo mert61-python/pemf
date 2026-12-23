@@ -94,8 +94,9 @@ export function KabinKurulumSihirbazi({ visible, adimlar, onKapat }: {
       >
         {adim ? (
           <View style={s.icerik} testID={`kabin-kurulum-adim-${adim.anahtar}`}>
-            {/* neredeyim: biten adım ✓, şimdiki ● (erişilebilir ad adım adıyla) */}
-            <View style={s.adimlar} accessibilityRole="progressbar">
+            {/* neredeyim: biten adım ✓, şimdiki ● — INC-B-25 PUI-7 (Y660): değersiz `progressbar` rolü YOK (web'de progressbar çocukları
+                sunumsal: adım adları ekran okuyucuda okunmuyordu); "Adım n / 5" başlıkta. */}
+            <View style={s.adimlar}>
               {adimlar.map((a, j) => (
                 <Text key={a.anahtar} style={[s.adimAdi, j === sinir && s.adimSimdi]}>
                   {j < sinir ? `✓ ${a.baslik}` : j === sinir ? `● ${a.baslik}` : `${j + 1} ${a.baslik}`}
