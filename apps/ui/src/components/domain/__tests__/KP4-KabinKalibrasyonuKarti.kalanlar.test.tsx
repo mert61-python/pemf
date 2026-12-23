@@ -229,6 +229,9 @@ it("KRİTİK: kalibrasyon sürerken kart kilitlenirse 'Yeniden kare' kamera iste
   await act(async () => {});
   expect(postlar("/ai/pro/kalibrasyon/kare")).toHaveLength(1);
   e.rerender(<KabinKalibrasyonuKarti model="petri" />); // kilit kalktı → yine çalışır
+  // INC-B-25 PUI-6 (Y660): kilit pencereyi KAPATTI (kilit kalkınca kendiliğinden açılmaz) — kullanıcı Servis'i yeniden açar; kare akışı korunur
+  expect(e.queryByTestId("kabin-servisi")).toBeNull();
+  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
   expect(e.getByTestId("kabin-kalibrasyonu-yeniden-kare").props.accessibilityState?.disabled).toBe(false);
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-yeniden-kare")); });
   await waitFor(() => expect(postlar("/ai/pro/kalibrasyon/kare")).toHaveLength(2));
