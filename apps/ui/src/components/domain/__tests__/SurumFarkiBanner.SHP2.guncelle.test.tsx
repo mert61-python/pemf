@@ -99,7 +99,7 @@ it("KRITIK SHP-2: ertelenmiş güncelleme bandında 'Güncelle' VAR → indirir,
   expect(queryByLabelText("Sürüm bildirimini kapat")).toBeTruthy();
 });
 
-it("KRITIK INC-C-13: 'Güncelle' dokunma hedefi touch.min tabanında (≥ 44 px) — ölçekle küçülmez", async () => {
+it("KRITIK INC-C-13: 'Güncelle' dokunma hedefi tabanlı (≥ 44 px, varsayılan jest cihazı) — ölçek: SurumFarkiBanner.INCC19.olcek (320 dp)", async () => {
   // Kaynak kapısı `tests/test_dokunma_hedefi_kapisi.py` yalnız `styles.X` adını çözer; bu test tabanı ÇİZİLEN düğmede ölçer
   // (stil nesnesinin adından bağımsız). Taban kalkarsa ikisi birlikte kırmızı.
   const { findByLabelText } = kur();
