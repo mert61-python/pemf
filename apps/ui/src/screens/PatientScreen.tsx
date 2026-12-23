@@ -440,6 +440,14 @@ export function PatientScreen() {
   // UX-079: boş listede (yüklendi, hata yok, HİÇ kayıt yok) "Seç" / "Tümünü Sil" ölü düğmedir → gizli; ileti + tek düğme ("Yeni … Kayıt").
   // ⚠️ `patients` (süzülmemiş) — kimliksizken / aramada liste boş GÖRÜNÜR ama kayıt vardır (Y106 akışı sürer).
   const listeDolu = !loading && !loadError && patients.length > 0;
+  // INC-E-25 (1) (E-G5H-1 / PUI-2): liste BOŞALINCA (tümü silindi) Seç kipi kapanır — yoksa ilk yeni kayıtta ekran kendiliğinden seçim
+  // kipinde, başlıkta "Tümünü Sil" ile açılıyordu (SHP-12 d: yıkıcı düğme yalnız bilerek açılan kipte). (`loadPatients` yeniden yüklemede
+  // listeyi boşaltmaz, hatada eskisini tutar → boş liste = gerçekten kayıt yok.)
+  const listeBos = patients.length === 0;
+  const { secimModu, secimModunuDegistir } = secim;
+  useEffect(() => {
+    if (listeBos && secimModu) secimModunuDegistir();
+  }, [listeBos, secimModu, secimModunuDegistir]);
   const [siliniyor, setSiliniyor] = useState(false);
 
   const secilenleriSil = async () => {

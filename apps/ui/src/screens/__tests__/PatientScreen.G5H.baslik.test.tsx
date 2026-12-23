@@ -95,6 +95,31 @@ describe("SHP-12 d · UX-079 · SHP-13 b — başlık bloğu", () => {
     mockOnay = false;
   });
 
+  it("KRİTİK INC-E-25 (1) SIRA: tümü silinip liste BOŞALINCA Seç kipi KAPANIR — ilk yeni kayıtta ekran seçim kipinde AÇILMAZ (SHP-12 d)", async () => {
+    // E-G5H-1 / PUI-2: kip açık kalıyordu → ilk yeni hastada kartlarda onay kutusu + başlıkta "Tümünü Sil" kendiliğinden çıkıyordu.
+    const u = await ekran([HASTA("h1", "Mia")]);
+    fireEvent.press(u.getByText(i18n.t("hasta.liste.sec")));
+    mockOnay = true;
+    mockApiPost.mockImplementationOnce(async () => ({ status: "success", vacuum_ok: true }));
+    liste([]);
+    await act(async () => { fireEvent.press(u.getByText(i18n.t("hasta.sil.tumunuSil"))); });
+    await act(async () => {});
+    mockOnay = false;
+    // ilk yeni kayıt (liste yeniden dolar) — kullanıcı Seç'e basmadı
+    liste([HASTA("h2", "Pamuk")]);
+    mockApiPost.mockImplementationOnce(async () => ({ status: "success", patient_id: "h2" }));
+    fireEvent.press(u.getByText(i18n.t("hasta.sozluk.klinikEkran.yeniKayit")));
+    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.adEtiketi")), "Pamuk");
+    fireEvent.press(u.getByTestId("hasta-tur-kedi"));
+    await ciftTikPayi();
+    await act(async () => { fireEvent.press(u.getByText(i18n.t("ayarlar.kaydet"))); });
+    await act(async () => {});
+    expect(u.queryByText("Pamuk")).not.toBeNull();
+    expect(u.queryByText(i18n.t("hasta.sil.tumunuSil"))).toBeNull();
+    expect(u.queryByText(i18n.t("hasta.liste.secimiKapat"))).toBeNull();
+    expect(u.queryByText(i18n.t("hasta.liste.sec"))).not.toBeNull();
+  });
+
   it("KRİTİK UX-079: boş listede 'Seç' / 'Tümünü Sil' ölü düğme YOK — ileti + tek düğme ('Yeni Hasta Kayıt')", async () => {
     const u = await ekran([]);
     expect(u.queryByText(i18n.t("hasta.liste.sec"))).toBeNull();
