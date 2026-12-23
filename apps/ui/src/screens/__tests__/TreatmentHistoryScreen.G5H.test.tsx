@@ -99,7 +99,8 @@ describe("UX-079 — boş geçmişte ölü düğme yok; ileti + tek düğme", ()
     expect(u.getByText(i18n.t("ana.kontrolPanelinden"))).toBeTruthy();
     fireEvent.press(u.getByTestId("gecmis-bos-kontrol"));
     expect(mockNavigate).toHaveBeenCalledWith("control");
-    expect(u.getByText(i18n.t("kabuk.menu.kontrol"))).toBeTruthy();
+    // INC-A-35 (Y647): düğme menüdeki gerçek adı taşır (UX-072 sonrası `kabuk.menu.kontrol` ölü anahtardı, INC-A-29 sildi)
+    expect(u.queryByText(i18n.t("kabuk.menu.seans"))).not.toBeNull();
   });
 
   it("KARŞIT: seans VARKEN düğmeler AYNEN; araştırmada da Kontrol düğmesi; Kontrol'e giremeyen profilde (ev sahibi) yalnız ileti", async () => {
@@ -110,6 +111,7 @@ describe("UX-079 — boş geçmişte ölü düğme yok; ileti + tek düğme", ()
     dolu.unmount();
     const arastirma = await ekran([], ARASTIRMA);
     expect(arastirma.queryByTestId("gecmis-bos-kontrol")).not.toBeNull(); // sahip kararı 2026-08-06: araştırma Kontrol'e girer
+    expect(arastirma.queryByText(i18n.t("kabuk.menu.deney"))).not.toBeNull(); // araştırma menüsündeki ad: "Deney (AI Pro)"
     arastirma.unmount();
     const bos = await ekran([], SAHIP);
     expect(bos.getByText(i18n.t("seans.gecmis.kayitYok"))).toBeTruthy();

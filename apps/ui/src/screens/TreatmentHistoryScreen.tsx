@@ -492,7 +492,8 @@ export function TreatmentHistoryScreen() {
                 accessibilityRole="button"
                 testID="gecmis-bos-kontrol"
               >
-                <Text style={styles.btnPrimaryText}>{t("kabuk.menu.kontrol")}</Text>
+                {/* INC-A-35 (Y647): düğme menüdeki AYNI ad — AppShell control öğesinin ifadesi (UX-072: "Seans"; araştırmada "Deney (AI Pro)") */}
+                <Text style={styles.btnPrimaryText}>{isResearcher ? t("kabuk.menu.deney") : t("kabuk.menu.seans")}</Text>
               </TouchableOpacity>
             </>
           ) : null}
