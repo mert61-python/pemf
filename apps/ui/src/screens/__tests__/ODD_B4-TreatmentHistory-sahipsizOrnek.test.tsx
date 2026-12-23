@@ -1,6 +1,6 @@
 /**
  * ODD B-4 (ODK-B keşfi 18-11, kum 21_gecmis): adı olmayan (sahipsiz) seans kaydı araştırma profilinde "Bilinmeyen Hasta" görünüyordu
- * (petri / fantom seansı bir hasta değil, bir ÖRNEKTİR). Araştırmada "Sahipsiz örnek" / "Unowned sample"; veteriner / ev sahibi
+ * (petri / fantom seansı bir hasta değil, bir ÖRNEKTİR). Araştırmada "Örneğe bağlanmamış" / "Not linked to a sample"; veteriner / ev sahibi
  * profillerinde "Bilinmeyen Hasta" AYNEN. Düzen `KP8-TreatmentHistory-kollari` ile aynı; profil `useUserMode` sahtesiyle.
  */
 const mockApiGet = jest.fn();
@@ -51,7 +51,7 @@ afterEach(async () => {
 
 it("KRİTİK B-4: araştırmada adsız kayıt 'Sahipsiz örnek' (Bilinmeyen Hasta DEĞİL); silme etiketi de", async () => {
   const u = await ekran([seans(1)]);
-  expect(u.getByText("Sahipsiz örnek")).toBeTruthy();
+  expect(u.getByText("Örneğe bağlanmamış")).toBeTruthy();
   expect(u.queryByText("Bilinmeyen Hasta")).toBeNull();
 });
 
@@ -60,7 +60,7 @@ it("KRİTİK B-4: İngilizce 'Unowned sample'", async () => {
     await i18n.changeLanguage("en");
   });
   const u = await ekran([seans(1)]);
-  expect(u.getByText("Unowned sample")).toBeTruthy();
+  expect(u.getByText("Not linked to a sample")).toBeTruthy();
 });
 
 it("KARŞIT B-4: veteriner profilinde 'Bilinmeyen Hasta' AYNEN; adı olan kayıt adıyla", async () => {
@@ -68,5 +68,5 @@ it("KARŞIT B-4: veteriner profilinde 'Bilinmeyen Hasta' AYNEN; adı olan kayıt
   const u = await ekran([seans(1), seans(2, { patient_name: "Plaka-7" })]);
   expect(u.getByText("Bilinmeyen Hasta")).toBeTruthy();
   expect(u.getByText("Plaka-7")).toBeTruthy();
-  expect(u.queryByText("Sahipsiz örnek")).toBeNull();
+  expect(u.queryByText("Örneğe bağlanmamış")).toBeNull();
 });

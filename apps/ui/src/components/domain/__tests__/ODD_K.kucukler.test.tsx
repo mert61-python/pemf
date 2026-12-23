@@ -99,7 +99,7 @@ it("KRİTİK K-11: canlı kart ilerleme yüzdesi TR '%2' (EN '2%'); ODAK dozu ka
 it("KRİTİK K-2: araştırma sözlüğü Örnek / Numune dili; klinik AYNEN", () => {
   const a = profilSozlugu({ researcher: true });
   expect([a.menuAd, a.araYer, a.bosListe, a.ozetBaslik, a.gecmisAraYer, a.sahipsizKayit]).toEqual([
-    "Örnekler", "Örnek ara...", "Henüz örnek kaydı yok.", "Örnek Özeti", "Örnek, not veya tarih ara...", "Sahipsiz örnek",
+    "Örnekler", "Örnek ara...", "Henüz örnek kaydı yok.", "Örnek Özeti", "Örnek, not veya tarih ara...", "Örneğe bağlanmamış", // UX-041 (R243 E:G5-H): "sahipsiz" → "örneğe bağlanmamış"
   ]);
   const k = profilSozlugu({});
   expect([k.menuAd, k.araYer, k.bosListe, k.ozetBaslik, k.gecmisAraYer, k.sahipsizKayit]).toEqual([

@@ -1782,7 +1782,22 @@
    "metin": 43,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Örnek / Denek",
+     "sonra": [
+      "hasta.sozluk.arastirma.tekil"
+     ],
+     "gerekce": "UX-041 (istem 136E G5-H): araştırma terimi tek sözcük 'örnek' — 'denek' çıktı; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Örnek / Denek Veritabanı",
+     "sonra": [
+      "hasta.sozluk.arastirma.veritabani"
+     ],
+     "gerekce": "UX-041 (istem 136E G5-H): araştırma terimi tek sözcük 'örnek' — 'denek' çıktı; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/components/domain/CoilCard.tsx": {

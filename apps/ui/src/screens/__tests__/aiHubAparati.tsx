@@ -160,11 +160,11 @@ export async function kurAiHub(
   );
 }
 
-/** PatientGate'in seçili hasta şeridi (`<Hasta|Evcil Hayvanım|Örnek / Denek>: <ad>. Değiştir.`). ⚠️ Operatör çipi de ". Değiştir."
+/** PatientGate'in seçili hasta şeridi (`<Hasta|Evcil Hayvanım|Örnek>: <ad>. Değiştir.` — UX-041 (R243 E:G5-H) "Örnek / Denek" → "Örnek"). ⚠️ Operatör çipi de ". Değiştir."
  *  ile biter ("Aktif operatör: Dr. A. Değiştir.") — genel sonek seçicisi çipi açıyordu (ölçüldü). */
 export function hastaSeridi(): HTMLElement | null {
   return (Array.from(document.querySelectorAll('[role="button"]')).find((e) =>
-    /^(Hasta|Evcil Hayvanım|Örnek \/ Denek): .*\. Değiştir\.$/.test(e.getAttribute("aria-label") || ""),
+    /^(Hasta|Evcil Hayvanım|Örnek): .*\. Değiştir\.$/.test(e.getAttribute("aria-label") || ""),
   ) as HTMLElement | undefined) ?? null;
 }
 

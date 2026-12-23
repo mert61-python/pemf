@@ -26,7 +26,7 @@ const PROFILLER = [
 it("Türkçe: üç profilin sözlüğü göç öncesiyle aynı (örnek alanlar)", () => {
   expect(profilSozlugu({})).toMatchObject({ tekil: "Hasta", belirtme: "hastaya", sizBaslat: "Hastasız başlat", tumKapsamKucuk: "klinik", kayitlarAd: "hastaları", veritabani: "Hasta Veritabanı" });
   expect(profilSozlugu({ petOwner: true })).toMatchObject({ tekil: "Evcil Hayvanım", belirtme: "hayvanınıza", tumKapsamKucuk: "klinik", seansGecmisiGiris: "Hastalarınıza ait geçmiş seans kayıtları ve raporlamalar." });
-  expect(profilSozlugu({ researcher: true })).toMatchObject({ tekil: "Örnek / Denek", belirtme: "örneğe", tumKapsamKucuk: "ekip", tumKapsam: "Tüm Ekip", tumListeCipi: "Tüm örnekler" });
+  expect(profilSozlugu({ researcher: true })).toMatchObject({ tekil: "Örnek", belirtme: "örneğe", tumKapsamKucuk: "ekip", tumKapsam: "Tüm Ekip", tumListeCipi: "Tüm örnekler" });
 });
 
 it("İngilizce: her alan dolu, profile göre ayrı terim; Türkçe harf kalmadı", async () => {
@@ -46,7 +46,7 @@ it("İngilizce: her alan dolu, profile göre ayrı terim; Türkçe harf kalmadı
   }
   expect(profilSozlugu({}).tekil).toBe("Patient");
   expect(profilSozlugu({}).belirtme).toBe("patient");
-  expect(profilSozlugu({ researcher: true }).tekil).toBe("Sample / Subject");
+  expect(profilSozlugu({ researcher: true }).tekil).toBe("Sample"); // UX-041 (R243 E:G5-H): "/ Subject" çıktı
   expect(JSON.stringify(profilSozlugu({ researcher: true }))).not.toMatch(/patient/i);
   expect(JSON.stringify(profilSozlugu({}))).not.toMatch(/sample/i);
   expect(profilSozlugu({ petOwner: true }).tekilKisa).toBe("Your pet");
