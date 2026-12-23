@@ -547,3 +547,33 @@ def test_KRITIK_INC_C18_BASLAT_surerken_onayli_indirme_onceki_IPTAL_bayragina_ta
     assert "resume_install" not in out["kurulumCagri"] and out["kurulumCtl"] == "pause", (
         f"kilit tutan ön plan akışının Duraklat'ı ezildi: {out}"
     )
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_INC_C18_ag_notu_KALKINCA_duraklatilmis_kart_YALNIZ_hazirda_geri_gelir_DAVRANIS(tmp_path, dil):
+    """INC-C-18 (erken inceleme C-G5-L, C-G5L-7 test boşluğu): INC-C-9'dan sonra `agNotunuKaldir` ağ notu GÖRÜNÜRKEN çalışır; INC-C-6 testi
+    önce clearNotice() çağırdığı için ilk satırda dönüyor, kartı geri getiren kol (`duraklatilmisKartCizilebilir` → bgDuraklatildiYaz) yalnız
+    kaynak metniyle korunuyordu. Şimdi ağ notu gerçekten görünürken: Hazır + akış yok → kart (Devam et + İptal) geri gelir · giriş ekranında /
+    kurulum sürerken gelmez, not yine kalkar."""
+    out = _kos(
+        """
+  await indirVeDuraklat();
+  agNotuYaz(t().offlineReady); await bekle(); OUT.agNotu = kart();
+  agNotunuKaldir(); await bekle(); OUT.hazir = kart();
+  show("s-login"); agNotuYaz(t().offlineLogin); await bekle(); agNotunuKaldir(); await bekle(); OUT.giris = kart();
+  show("s-install"); busy = true; agNotuYaz(t().offlineReady); await bekle(); agNotunuKaldir(); await bekle(); OUT.kurulum = kart();
+  OUT.cancel = KAYIT.cagri.filter((c) => c === "cancel_install").length;
+""",
+        tmp_path,
+        dil,
+    )
+    x = _katalog(dil)
+    assert out["agNotu"]["metin"] == x["offlineReady"], out["agNotu"]
+    _duraklatildi_mi(out["hazir"], x)
+    for ad in ("giris", "kurulum"):
+        k = out[ad]
+        assert not k["gorunur"] and k["devam"] is None and k["iptal"] is None, (
+            f"INC-C-6 / 18 {ad}: kart Hazır dışında çizildi: {k}"
+        )
+    assert out["cancel"] == 0, out
