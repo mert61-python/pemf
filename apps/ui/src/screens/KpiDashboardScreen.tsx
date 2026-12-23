@@ -42,6 +42,19 @@ export function cubukOrani(genislik: number, etiketSayisi: number, enUzunEtiket:
   return Math.max(0.25, Math.min(CUBUK_ORANI_EN_COK, (dilim - yarimEtiket) / 32));
 }
 
+/**
+ * INC-D-13 (G5M-PLT-5): punto 12 Inter ile "MM-DD" ≈ 37 px; telefon kartında dilim (W − 64) / n daha dar → komşu tarihler biniyordu. Her
+ * k. etiket yazılır (k = komşu iki etiketin genişliği + 2 px payı sığacak en küçük adım), SON gün (bugün) her zaman; geniş kartta hepsi.
+ */
+export function etiketleriSeyrelt(etiketler: string[], genislik: number, punto: number): string[] {
+  const n = etiketler.length;
+  const dilim = (genislik - CHART_KIT_SOL_PAY) / Math.max(1, n);
+  const enUzun = Math.max(0, ...etiketler.map((l) => String(l).length));
+  const gerek = enUzun * 0.62 * punto + 2;
+  const adim = dilim > 0 ? Math.max(1, Math.ceil(gerek / dilim)) : n;
+  return etiketler.map((l, i) => ((n - 1 - i) % adim === 0 ? l : ""));
+}
+
 /** Etkin profil — sağlayıcı dışında (yalın ekran testi) `null`; yalnız başlık metni için (kancanın kendisi her çizimde çağrılır). */
 function useEtkinProfil(): UserMode {
   try {
@@ -205,7 +218,8 @@ export function KpiDashboardScreen() {
       propsForBackgroundLines: { strokeDasharray: "4 6", stroke: "#334155", strokeWidth: 1 },
       // SHP-14 d + SHP-9 b: eksen etiketleri + çubuk üstü sayılar uygulamanın yazı tipinde (tek kök).
       // UX-075: etiket punto tabanı 12 (rf(11) 320 px telefonda 10 idi).
-      propsForLabels: { fontSize: typography.small, fontWeight: "600", fontFamily: svgYaziAilesi("600") },
+      // INC-D-13 (G5M-PLT-6): ağırlık aile ADINDA (Inter_600SemiBold) — ayrıca fontWeight verilirse web sentetik kalınlık uygular.
+      propsForLabels: { fontSize: typography.small, fontFamily: svgYaziAilesi("600") },
       propsForTopLabels: { fontFamily: svgYaziAilesi("700") },
       useShadowColorFromDataset: false
     };
@@ -235,6 +249,7 @@ export function KpiDashboardScreen() {
       Math.max(...barData.labels.map((l) => String(l).length)),
       chartConfig.propsForLabels.fontSize,
     );
+    barData.labels = etiketleriSeyrelt(barData.labels, chartW, chartConfig.propsForLabels.fontSize);
     // Mod dağılımı pie verisi
     const PIE_COLORS = ["#7c3aed", "#ec4899", "#0ea5e9", "#f59e0b", "#22c55e"];
     const modeEntries = Object.entries(kpi.modeDistribution);
