@@ -54,7 +54,8 @@ export function GelistiriciModulleriKarti() {
 }
 
 const styles = StyleSheet.create({
-  kart: { gap: rs(8), marginTop: spacing.md },
+  // SHP-14 f: Ayarlar kartlarıyla AYNI alt boşluk (eskiden yalnız üst boşluk → altındaki "Hakkında" kartına bitişikti).
+  kart: { gap: rs(8), marginBottom: spacing.md },
   satir: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   baslik: { flex: 1, color: colors.text, fontSize: rf(15), fontWeight: "700" },
   aciklama: { color: colors.textMuted, fontSize: rf(12) },

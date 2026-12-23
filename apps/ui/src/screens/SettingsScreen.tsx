@@ -578,7 +578,9 @@ export function SettingsScreen() {
             <Text style={styles.cardTitle}>{t("ayarlar.hesap.baslik")}</Text>
           </View>
           {!editP ? (
-            <TouchableOpacity onPress={startEditProfile} accessibilityLabel={t("ayarlar.hesap.duzenleEtiketi")}>
+            // UX-076 / UX-020: "Düzenle" 48 × 15 px metin bağlantısıydı → ≥ 44 px düğme.
+            <TouchableOpacity style={styles.duzenleBtn} onPress={startEditProfile} accessibilityRole="button"
+              accessibilityLabel={t("ayarlar.hesap.duzenleEtiketi")}>
               <Text style={styles.editLink}>{t("ayarlar.hesap.duzenle")}</Text>
             </TouchableOpacity>
           ) : null}
@@ -1196,6 +1198,14 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     fontSize: typography.small
   },
+  // UX-076 / UX-020: "Düzenle" dokunma tabanında düğme (SHP-13 h).
+  duzenleBtn: {
+    minHeight: touch.min,
+    minWidth: touch.min,
+    paddingHorizontal: spacing.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   row2: {
     flexDirection: 'row',
     gap: spacing.md
@@ -1232,7 +1242,9 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginTop: spacing.md
   },
+  // SHP-13 h (Ayarlar kolu): düğme stilleri ölçekle küçülmeyen `touch.min` tabanında (320 px telefonda 31–37 px kalıyordu).
   btnPrimary: {
+    minHeight: touch.min,
     backgroundColor: colors.primary,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
@@ -1247,6 +1259,7 @@ const styles = StyleSheet.create({
     fontSize: typography.body
   },
   btnOutline: {
+    minHeight: touch.min,
     borderWidth: 1,
     borderColor: colors.primary,
     paddingHorizontal: spacing.md,
@@ -1288,6 +1301,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   autoBtn: {
+    minHeight: touch.min,
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -1310,6 +1324,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   testBtn: {
+    minHeight: touch.min,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1351,6 +1366,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   copyRow: {
+    minHeight: touch.min,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

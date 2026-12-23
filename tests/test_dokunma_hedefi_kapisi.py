@@ -55,7 +55,9 @@ _PF = _KOK / "apps" / "ui" / "src"
 # 2026-12-23 (R243 E:G5-H UX-076): 112 → 109. Hastalar ekranının kapsam sekmeleri (`segmentBtn` ×2) ve "daha fazla" (`loadMoreBtn`)
 # → touch.min. ⚠️ Başka şeritlerin düşüşleriyle TOPLANIR (Y609 — Bİ adayda ölçer).
 # 2026-12-23 (R243 E:G5b-5 K6): 109 → 108. Kabuk başlığındaki operatör çipi (`OperatorSwitcher` `cip`) → touch.min.
-KALAN_IHLAL = 108
+# 2026-12-23 (R243 E:G5b-5 SHP-13 h · UX-076): 108 → 93. Ayarlar ekranının 15 dokunulabiliri (`btnOutline` · `btnPrimary` · `autoBtn` · `testBtn` ·
+# `copyRow` stilleri + "Düzenle" düğmesi `duzenleBtn`) → touch.min.
+KALAN_IHLAL = 93
 # Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular).
 MUAF_SAYISI = 2
 
