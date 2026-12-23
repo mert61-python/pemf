@@ -730,7 +730,7 @@ fn KRITIK_geri_alma_DUSERSE_hata_yutulmaz_iptal_maskesi_takilmaz() {
     let sonuc = flow::update_installed(&m2, kok, &mut on, &control);
     let hata = format!("{}", sonuc.err().expect("iptal edilen guncelleme basarili dondu"));
     assert!(
-        hata.contains("GERI ALINAMADI"),
+        hata.contains("GERİ ALINAMADI"), // INC-C-25: TR ileti düzgün Türkçe (rust.kurulum.guncellemeGeriAlinamadi)
         "geri alma DUSTU ama hata yutuldu — cagiran 'iptal edildi' sanir, cihaz dogrulanmamis \
          surumde kalir ve runtime.old sonraki turda tuketilir (bulgu [3.1]). Donen hata: {hata}"
     );

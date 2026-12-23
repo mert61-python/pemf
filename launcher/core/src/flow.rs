@@ -2438,7 +2438,7 @@ mod tests {
         let sonuc = app_katmanini_degistir(&zip_yolu, root, &mut butce, &mut on, &control);
         let hata = format!("{}", sonuc.err().expect("iptal + geri-alma-dusmesi basarili dondu"));
         assert!(
-            hata.contains("GERI ALINAMADI"),
+            hata.contains("GERİ ALINAMADI"), // INC-C-25: TR ileti düzgün Türkçe (rust.kurulum.appGeriAlinamadi)
             "app ic yolunda geri alma DUSTU ama hata YUTULDU — cagiran 'iptal edildi' sanir, cihaz \
              dogrulanmamis/yarim app agaciyla kalir (bulgu C4; dis yol [3.1] ile simetri). Donen hata: {hata}"
         );

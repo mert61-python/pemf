@@ -23,6 +23,8 @@ TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 #: ESKİ literaller (yer tutucular `{{ad}}`; biçim dizgisindeki `{e}` / `{}` / `{0}` → adlı yer tutucu).
 #: Bilinçli TR değişikliği (INC-C-15, R243 G5-L2): `rust.kurulum.*` onarım iletilerinde 'Onar' / 'Kurulumu onar' → ‘Ayarlar’ › ‘Kurulumu onar’
 #: (UX-062 düğmeyi kapalı "Ayarlar" paneline taşıdı; yol `test_UX062_…` INC_C15 kapısında katalogdaki gerçek adlarla denetlenir) — 9 satır.
+#: Bilinçli TR değişikliği (INC-C-25, R243 G5b-6a — R4a2-M5): `rust.kurulum.appGeriAlinamadi` / `guncellemeGeriAlinamadi` Türkçe harfsiz ve
+#: teknik dildeydi ("GERI ALINAMADI", "DOGRULANMAMIS/yarim app agaciyla") → düzgün Türkçe (kardeşleri gibi; kapı aşağıda) — 2 satır.
 ESKI_TR = {
     "rust.acma.butce": "açılım boyut bütçesi aşıldı",
     "rust.acma.butceSymlink": "açılım boyut bütçesi aşıldı (symlink)",
@@ -83,7 +85,7 @@ ESKI_TR = {
     "rust.giris.oturumGecersiz": "Kayıtlı oturum geçersiz — lütfen tekrar giriş yapın",
     "rust.giris.sunucuHatasi": "Giriş sunucusu hata verdi (HTTP {{kod}})",
     "rust.giris.yanitOkunamadi": "Giriş yanıtı okunamadı",
-    "rust.kurulum.appGeriAlinamadi": "app guncellemesi GERI ALINAMADI ({{geri}}) — cihaz DOGRULANMAMIS/yarim app agaciyla kalmis olabilir; ‘Ayarlar’ › ‘Kurulumu onar’ calistirin. (geri almayi tetikleyen adim: {{adim}})",
+    "rust.kurulum.appGeriAlinamadi": "uygulama güncellemesi GERİ ALINAMADI ({{geri}}) — cihaz doğrulanmamış ya da yarım kurulmuş bir uygulama sürümünde kalmış olabilir; ‘Ayarlar’ › ‘Kurulumu onar’ çalıştırın. (geri almayı tetikleyen adım: {{adim}})",
     "rust.kurulum.appYedegiYok": "app yedeği bulunamadı — geri alma YAPILAMADI (cihaz doğrulanmamış sürümde)",
     # D6.67: ekranda süreç adı "başlatıcı" (METIN-KILAVUZU §1)
     "rust.kurulum.baskaPencere": "Başka bir PEMF Vet başlatıcı penceresi kurulum/güncelleme yapıyor. Onun bitmesini bekleyin ya da diğer pencereyi kapatın. ({{hata}})",
@@ -92,7 +94,7 @@ ESKI_TR = {
     "rust.kurulum.eskiKurulumAlgilandi": "eski kurulum algılandı ({{adet}} profil)",
     "rust.kurulum.eskiPaketlerTemizlendi": "eski paketler temizlendi ({{boyut}})",
     "rust.kurulum.eskiSurumTemizleniyor": "eski sürüm temizleniyor",
-    "rust.kurulum.guncellemeGeriAlinamadi": "guncelleme GERI ALINAMADI ({{geri}}) — cihaz DOGRULANMAMIS yeni surumde olabilir; ‘Ayarlar’ › ‘Kurulumu onar’ calistirin. (geri almayi tetikleyen adim: {{adim}})",
+    "rust.kurulum.guncellemeGeriAlinamadi": "güncelleme GERİ ALINAMADI ({{geri}}) — cihaz doğrulanmamış yeni sürümde olabilir; ‘Ayarlar’ › ‘Kurulumu onar’ çalıştırın. (geri almayı tetikleyen adım: {{adim}})",
     "rust.kurulum.kalanOnbellekYok": "Kalan profil '{{profil}}' için önbellekte {{dosya}} yok — ortak dosyalar güvenle hesaplanamaz. ‘Ayarlar’ › ‘Kurulumu onar’ sonrası tekrar deneyin.",
     "rust.kurulum.katmanEksikDonuldu": "yeni uygulama katmanı eksik — eski sürüme dönüldü",
     "rust.kurulum.katmanEksikGeriAlinamadi": "yeni uygulama katmanı eksik ve GERİ ALINAMADI (yedek yok) — cihaz doğrulanmamış sürümde; ‘Ayarlar’ › ‘Kurulumu onar’ ile yeniden kurun",
@@ -205,3 +207,24 @@ def test_arayuz_metne_gore_dallanmalari_IKI_dilde_eslesir():
     assert re.search(r"no internet connection", _en()["rust.giris.cevrimdisi"], re.I)
     # diskte yer yok: arayüz `disk` sözcüğüne bakar — iki dilde de var
     assert "disk" in _tr()["rust.kurulum.yetersizDisk"].lower() and "disk" in _en()["rust.kurulum.yetersizDisk"].lower()
+
+
+#: INC-C-25 (R4a-2 R4a2-M5): kullanıcıya ham giden (hataCumlesi tanımaz → #error'a aynen) kurtarma iletileri Türkçe harfsiz (ASCII) ve
+#: teknik dille kalmıştı ("GERI ALINAMADI", "DOGRULANMAMIS/yarim app agaciyla", "calistirin") — kardeşleri (appYedegiYok,
+#: katmanEksikGeriAlinamadi) düzgün Türkçe. ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söyleyen `rust.kurulum.*` TR iletilerinde ASCII'ye
+#: indirgenmiş Türkçe sözcük KALMAZ.
+_ASCII_TURKCE = re.compile(
+    r"\b(GERI|DOGRULANMAMIS|dogrulanmamis|calistirin|guncelleme(?:si)?|surum(?:de|u)?|yarim|agac\w*|kalmis|almayi|adim)\b"
+)
+
+
+def test_KRITIK_INC_C25_onarim_yolu_soyleyen_kurulum_iletileri_TURKCE_harfli():
+    tr = {k: v for k, v in _tr().items() if k.startswith("rust.kurulum.") and "‘Kurulumu onar’" in v}
+    assert len(tr) >= 9, sorted(tr)
+    yalin = {k: re.sub(r"\{\{\w+\}\}", "", v) for k, v in tr.items()}  # yer tutucu adları ({{adim}}) metin değil
+    ascii_kalan = {k: _ASCII_TURKCE.findall(v) for k, v in yalin.items() if _ASCII_TURKCE.search(v)}
+    assert not ascii_kalan, f"INC-C-25: onarım iletisinde Türkçe harfsiz sözcük: {ascii_kalan}"
+    for k in ("rust.kurulum.appGeriAlinamadi", "rust.kurulum.guncellemeGeriAlinamadi"):
+        assert "GERİ ALINAMADI" in tr[k] and "doğrulanmamış" in tr[k], tr[
+            k
+        ]  # Rust testleri (flow.rs / upgrade_drill.rs) bu çapayı arar

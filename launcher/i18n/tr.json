@@ -158,7 +158,7 @@
       "aciklama": "Yedeklerin kopyalanacagi harici disk / ag paylasimi"
     },
     "kurulum": {
-      "appGeriAlinamadi": "app guncellemesi GERI ALINAMADI ({{geri}}) — cihaz DOGRULANMAMIS/yarim app agaciyla kalmis olabilir; ‘Ayarlar’ › ‘Kurulumu onar’ calistirin. (geri almayi tetikleyen adim: {{adim}})",
+      "appGeriAlinamadi": "uygulama güncellemesi GERİ ALINAMADI ({{geri}}) — cihaz doğrulanmamış ya da yarım kurulmuş bir uygulama sürümünde kalmış olabilir; ‘Ayarlar’ › ‘Kurulumu onar’ çalıştırın. (geri almayı tetikleyen adım: {{adim}})",
       "appYedegiYok": "app yedeği bulunamadı — geri alma YAPILAMADI (cihaz doğrulanmamış sürümde)",
       "baskaPencere": "Başka bir PEMF Vet başlatıcı penceresi kurulum/güncelleme yapıyor. Onun bitmesini bekleyin ya da diğer pencereyi kapatın. ({{hata}})",
       "enAzBirProfil": "En az bir profil kurulu kalmalı — önce başka bir profil kurun, sonra bunu kaldırın.",
@@ -166,7 +166,7 @@
       "eskiKurulumAlgilandi": "eski kurulum algılandı ({{adet}} profil)",
       "eskiPaketlerTemizlendi": "eski paketler temizlendi ({{boyut}})",
       "eskiSurumTemizleniyor": "eski sürüm temizleniyor",
-      "guncellemeGeriAlinamadi": "guncelleme GERI ALINAMADI ({{geri}}) — cihaz DOGRULANMAMIS yeni surumde olabilir; ‘Ayarlar’ › ‘Kurulumu onar’ calistirin. (geri almayi tetikleyen adim: {{adim}})",
+      "guncellemeGeriAlinamadi": "güncelleme GERİ ALINAMADI ({{geri}}) — cihaz doğrulanmamış yeni sürümde olabilir; ‘Ayarlar’ › ‘Kurulumu onar’ çalıştırın. (geri almayı tetikleyen adım: {{adim}})",
       "indirmeGerekliInternetYok": "{{paket}} paketinin indirilmesi gerekiyor ama indirilemedi ({{hata}}). İnternete bağlanıp yeniden deneyin.",
       "kalanOnbellekYok": "Kalan profil '{{profil}}' için önbellekte {{dosya}} yok — ortak dosyalar güvenle hesaplanamaz. ‘Ayarlar’ › ‘Kurulumu onar’ sonrası tekrar deneyin.",
       "katmanEksikDonuldu": "yeni uygulama katmanı eksik — eski sürüme dönüldü",
