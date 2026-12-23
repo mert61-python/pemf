@@ -632,7 +632,7 @@
     "mandalStmWatchdog": "🔒 The STM32 watchdog timed out while a coil was running — the EMERGENCY STOP latch was set. Check the coils; to start again, first press \"Unlock\".",
     "mlxDustu": "⚠️ The field sensor (MLX, board channel {{coil}}) is not sending data — the board is searching for it again. If it does not recover, unplug and reconnect the sensor cable, or power the board off and connect it again.",
     "mlxGeriGeldi": "The field sensor (MLX, board channel {{coil}}) is connected again — field measurement continues.",
-    "notAdEslesmesiBelirsiz": "An observation note from an older app version (which does not send the patient ID) was saved to the most recent session matching the patient name; there are {{aday}} sessions with this name in the last 12 hours — check in Session History that the note went to the right session.",
+    "notAdEslesmesiBelirsiz": "An observation note from an older app version (which does not send the patient ID) was saved to the most recent session matching the patient name; there are {{aday}} sessions with this name in the last 12 hours — check in History › Sessions that the note went to the right session.",
     "sebepYok": "no reason given",
     "selfTestAtlandi": "Coil {{coil}} self-test: skipped (PWM inactive)",
     "selfTestBasarisiz": "🚨 Coil {{coil}} self-test FAILED — {{ayrinti}}",
@@ -1108,7 +1108,7 @@
     },
     "uyari": {
       "espErisilemez": "No system connection — the ESP coils {{esp_coils}} may NOT be active (the STM coils are running).",
-      "notAdEslesmesiBelirsiz": "The note was saved to the MOST RECENT session matching the patient name; there are {{aday}} sessions with this name in the last 12 hours — check in Session History that the note went to the right session.",
+      "notAdEslesmesiBelirsiz": "The note was saved to the MOST RECENT session matching the patient name; there are {{aday}} sessions with this name in the last 12 hours — check in History › Sessions that the note went to the right session.",
       "stopDogrulanamadi": "The hardware STOP could NOT be VERIFIED for coil(s) {{bobinler}} — they may STILL BE RUNNING. Press EMERGENCY STOP or use the device's physical power button."
     }
   },
@@ -1203,7 +1203,7 @@
       "geriYuklemeHastaOkunamadi": "This device's patient records could not be read (the patient database cannot be opened) — the restore was NOT PERFORMED and the records on the device were NOT CHANGED. Restart the app; if the problem persists, contact technical support.",
       "geriYuklemeOnay": "This device already has records. A restore DELETES ALL treatment records on this device (sessions, coil runs, sensor data, session events, AI analyses) and replaces them with those in the backup. Patient cards are NOT deleted: the cards of patients not in the backup stay, but their session and analysis history on this device is deleted. To confirm, send {\"confirm\":\"REPLACE_ALL\"}.",
       "geriYuklemeSurerkenSeans": "A restore is in progress on this device — the session was NOT STARTED; start it again when the restore finishes.",
-      "geriYuklemeSuruyor": "A restore is in progress on this device — the records will appear when it finishes. Do not repeat the action and do not restart the app; refresh Session History in a few minutes.",
+      "geriYuklemeSuruyor": "A restore is in progress on this device — the records will appear when it finishes. Do not repeat the action and do not restart the app; refresh History › Sessions in a few minutes.",
       "geriYuklemeYazilamadi": "The restore COULD NOT BE PERFORMED — the treatment database could not be written (busy or disk error). The records on the device were NOT CHANGED. When the process using the database (maintenance, a second app) finishes, you can restart the restore.",
       "hastaOkunamadi": "Patient records could not be read (the patient database cannot be opened) — the backup was NOT CREATED. Restart the app; if the problem persists, contact technical support.",
       "kodlama": "The file could not be read (invalid encoding).",

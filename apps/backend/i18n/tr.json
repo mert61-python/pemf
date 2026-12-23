@@ -632,7 +632,7 @@
     "mandalStmWatchdog": "🔒 Bobin çalışırken STM32 watchdog zaman aşımı — ACİL DURDUR mandalı kuruldu. Bobinleri kontrol edin; yeniden başlatmak için önce \"Kilidi aç\"a basın.",
     "mlxDustu": "⚠️ Alan sensörü (MLX, kartta kanal {{coil}}) veri göndermiyor — kart sensörü yeniden arıyor. Düzelmezse sensör kablosunu çıkarıp yeniden takın ya da kartın gücünü kesip yeniden bağlayın.",
     "mlxGeriGeldi": "Alan sensörü (MLX, kartta kanal {{coil}}) yeniden bağlandı — alan ölçümü sürüyor.",
-    "notAdEslesmesiBelirsiz": "Eski uygulamadan (hasta kimliği göndermeyen) gelen gözlem notu, hasta adıyla eşleşen en son seansa kaydedildi; aynı adla son 12 saatte {{aday}} seans var — Seans Geçmişi'nden notun doğru seansa gittiğini kontrol edin.",
+    "notAdEslesmesiBelirsiz": "Eski uygulamadan (hasta kimliği göndermeyen) gelen gözlem notu, hasta adıyla eşleşen en son seansa kaydedildi; aynı adla son 12 saatte {{aday}} seans var — Geçmiş › Seanslar'dan notun doğru seansa gittiğini kontrol edin.",
     "sebepYok": "sebep bildirilmedi",
     "selfTestAtlandi": "Bobin {{coil}} self-test: atlandı (PWM pasif)",
     "selfTestBasarisiz": "🚨 Bobin {{coil}} self-test BAŞARISIZ — {{ayrinti}}",
@@ -1108,7 +1108,7 @@
     },
     "uyari": {
       "espErisilemez": "Sistem bağlantısı yok — ESP bobinleri {{esp_coils}} aktif OLMAYABİLİR (STM bobinleri çalışıyor).",
-      "notAdEslesmesiBelirsiz": "Not, hasta adıyla eşleşen EN SON seansa kaydedildi; aynı adla son 12 saatte {{aday}} seans var — notun doğru seansa gittiğini Seans Geçmişi'nden kontrol edin.",
+      "notAdEslesmesiBelirsiz": "Not, hasta adıyla eşleşen EN SON seansa kaydedildi; aynı adla son 12 saatte {{aday}} seans var — notun doğru seansa gittiğini Geçmiş › Seanslar'dan kontrol edin.",
       "stopDogrulanamadi": "Bobin {{bobinler}} için donanım STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da cihazın fiziksel güç düğmesini kullanın."
     }
   },
@@ -1203,7 +1203,7 @@
       "geriYuklemeHastaOkunamadi": "Bu cihazın hasta kayıtları okunamadı (hasta veritabanı açılamıyor) — geri yükleme YAPILMADI, cihazdaki kayıtlar DEĞİŞMEDİ. Uygulamayı yeniden başlatın; sürerse teknik desteğe başvurun.",
       "geriYuklemeOnay": "Bu cihazda zaten kayıt var. Geri yükleme bu cihazdaki TÜM tedavi kayıtlarını (seanslar, bobin koşuları, sensör verisi, seans olayları, AI analizleri) SİLER ve yedektekilerle değiştirir. Hasta kartları SİLİNMEZ: yedekte olmayan hastaların kartı kalır ama bu cihazdaki seans ve analiz geçmişleri silinir. Onaylamak için {\"confirm\":\"REPLACE_ALL\"} gönderin.",
       "geriYuklemeSurerkenSeans": "Geri yükleme bu cihazda sürüyor — seans BAŞLATILMADI; geri yükleme bitince yeniden başlatın.",
-      "geriYuklemeSuruyor": "Geri yükleme bu cihazda sürüyor — bitince kayıtlar görünür. İşlemi tekrarlamayın ve uygulamayı yeniden başlatmayın; birkaç dakika sonra Seans Geçmişi'ni yenileyin.",
+      "geriYuklemeSuruyor": "Geri yükleme bu cihazda sürüyor — bitince kayıtlar görünür. İşlemi tekrarlamayın ve uygulamayı yeniden başlatmayın; birkaç dakika sonra Geçmiş › Seanslar'ı yenileyin.",
       "geriYuklemeYazilamadi": "Geri yükleme YAPILAMADI — tedavi veritabanı yazılamadı (meşgul ya da disk hatası). Cihazdaki kayıtlar DEĞİŞMEDİ. Veritabanını kullanan işlem (bakım, ikinci uygulama) bitince geri yüklemeyi yeniden başlatabilirsiniz.",
       "hastaOkunamadi": "Hasta kayıtları okunamadı (hasta veritabanı açılamıyor) — yedek OLUŞTURULMADI. Uygulamayı yeniden başlatın; sürerse teknik desteğe başvurun.",
       "kodlama": "Dosya okunamadı (geçersiz kodlama).",

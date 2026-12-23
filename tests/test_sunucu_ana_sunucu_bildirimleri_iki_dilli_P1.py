@@ -242,7 +242,7 @@ BILDIRIMLER = [
     (
         "yedek.hata.geriYuklemeSuruyor",
         {},
-        "Geri yükleme bu cihazda sürüyor — bitince kayıtlar görünür. İşlemi tekrarlamayın ve uygulamayı yeniden başlatmayın; birkaç dakika sonra Seans Geçmişi'ni yenileyin.",
+        "Geri yükleme bu cihazda sürüyor — bitince kayıtlar görünür. İşlemi tekrarlamayın ve uygulamayı yeniden başlatmayın; birkaç dakika sonra Geçmiş › Seanslar'ı yenileyin.",
     ),
     (
         "yedek.hata.seansSurerkenGeriYukleme",
