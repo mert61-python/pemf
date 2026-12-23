@@ -127,6 +127,24 @@ describe("INC-A-39 (1) — kayan ACİL DURDUR görünürken gözlem notu pencere
     expect(pencereAcik(u)).toBe(true);
   });
 
+  it.each([
+    ["acil durdurma TEYİTSİZ gelir", { estopTeyit: { teyitli: false, calisiyordu: true, zaman: 9 } }],
+    ["bobin yeniden enerjilenir (başka istemci / AI Pro)", { coils: bobinler(true) }],
+    ["canlı durumda seans başlar", { activeTreatment: { ...BOS_TEDAVI, isActive: true, mode: "Otomatik" } }],
+  ])("KRİTİK SIRA (K-G5b2-1): pencere AÇIKKEN %s → ACİL DURDUR çıkar, pencere AYNI çizimde kapanır; durum geçince geri gelir", (_ad, sonra) => {
+    const u = durdur({});
+    expect(pencereAcik(u)).toBe(true); // aparat: not açık, çubuk yok
+    expect(acilDurdurGorunur(u)).toBe(false);
+    mockSnap = anlik(sonra);
+    u.rerender(<Ekran />);
+    expect(acilDurdurGorunur(u)).toBe(true);
+    expect(pencereAcik(u)).toBe(false);
+    mockSnap = anlik();
+    u.rerender(<Ekran />);
+    expect(acilDurdurGorunur(u)).toBe(false);
+    expect(pencereAcik(u)).toBe(true);
+  });
+
   it("KARŞIT: hiçbiri yokken (teyitli durdurma, STM çevrimiçi) ACİL DURDUR kalkar, pencere AÇILIR", () => {
     const u = durdur({});
     expect(acilDurdurGorunur(u)).toBe(false);
