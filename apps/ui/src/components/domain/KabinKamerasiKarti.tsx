@@ -9,7 +9,7 @@
  * bunu eylem söyleyerek gösterir. OpenCV kamera adı vermediği için tarama her kameradan küçük bir önizleme getirir — kullanıcı kabin
  * kamerasını görüntüden tanır. Tarama yalnız düğmeyle (kamera ışığı kısa yanar); hata iletisi sunucudan (eylem söyler).
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Camera } from "lucide-react-native";
@@ -46,6 +46,13 @@ interface Aday {
   yukseklik: number;
   onizleme: string | null;
 }
+
+/**
+ * INC-B-24 (c) (erken inceleme B:G5b-3b DG-3 · PUI-5, Y660 — GEÇ GELEN VERİ): aynı ekranda kartın birden çok örneği olabilir (AI Pro özet
+ * kartı + kurulum sihirbazının "Kamera" adımı). Bir örnekte seçim değişince (sunucu kabul etti) ÖBÜR örnekler seçimi sunucudan YENİDEN okur
+ * — panel sekme yeniden açılana dek bayat "seçilmedi" / eski kamera adı göstermez. Seçimi yapan örnek kendi yanıtını kullanır.
+ */
+const secimIzleyicileri = new Set<() => void>();
 
 /**
  * UX-088 (istem 136B G5b-3a, B1 AZ): AI Pro'da kart her açılışta 5 satırdı (açıklama + seçim + "Odak: otomatik — bu kamera sabit odağı
@@ -104,6 +111,16 @@ export function KabinKamerasiKarti({ kilitli = false, ozet = false, sorun = fals
   useEffect(() => {
     void yukle();
   }, [yukle]);
+  // INC-B-24 (c): başka örnekteki seçim → bu örnek yeniden okur (kendi seçiminde kendini okutmaz)
+  const kendiIzleyicisi = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    const izle = () => void yukle();
+    kendiIzleyicisi.current = izle;
+    secimIzleyicileri.add(izle);
+    return () => {
+      secimIzleyicileri.delete(izle);
+    };
+  }, [yukle]);
   // INC-B-18 · GEÇ GELEN VERİ: panel kamera sorunu bildirdiğinde (sonradan) seçim + bağlılık yeniden okunur — bayat "bağlı" kararı kalmaz.
   useEffect(() => {
     if (sorun) void yukle();
@@ -139,6 +156,9 @@ export function KabinKamerasiKarti({ kilitli = false, ozet = false, sorun = fals
       setOdak(null); // yeni kamera henüz açılmadı → odak bilinmiyor
       emitToast(t("ayarlar.kabinKamerasi.secildi", { indeks }), "success");
       baglantiyiAl(r); // AP-23: yeni seçimin bağlantı durumu
+      secimIzleyicileri.forEach((f) => {
+        if (f !== kendiIzleyicisi.current) f(); // INC-B-24 (c): aynı ekrandaki öbür örnekler
+      });
     }
   };
 
