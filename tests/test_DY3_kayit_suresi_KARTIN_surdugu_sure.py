@@ -146,17 +146,17 @@ def test_DY3_bekci_kartin_durdugu_an(monkeypatch):
     b = cb.CanlilikBekcisi()
     assert b.surus_bitti_mono is None
     b.yazildi(True, 1, c)
-    saat["t"] = 101.3  # boşluk 1,3 < ölü-adam → kart hâlâ sürüyordu, STOP şimdi
+    saat["t"] = 101.45  # boşluk 1,45: eşiğin (1,4) üstünde, ölü-adamın (1,5) altında → kart hâlâ sürüyordu, STOP şimdi
     assert b.karar(True, 2, c) == cb.KES
-    assert b.surus_bitti_mono == 101.3
+    assert b.surus_bitti_mono == 101.45
     assert b.kart_watchdog(2) is True
-    assert b.surus_bitti_mono == 101.3  # kesik zaten kurulu: ilk değer korunur
+    assert b.surus_bitti_mono == 101.45  # kesik zaten kurulu: ilk değer korunur
     b.yazildi(False, 3, c)
     assert b.surus_bitti_mono is None  # kesik kalktı
     b.yazildi(True, 4, c)
     saat["t"] = 104.0  # boşluk 3 sn → kart son RUN + 1,5'te durdu
     assert b.karar(True, 5, c) == cb.KES
-    assert b.surus_bitti_mono == pytest.approx(101.3 + 1.5)
+    assert b.surus_bitti_mono == pytest.approx(101.45 + 1.5)
     b2 = cb.CanlilikBekcisi()
     b2.yazildi(True, 1, c)
     saat["t"] = 200.0  # donma: kartın satırı uyanınca işlendi

@@ -3,7 +3,7 @@
 
 ÖLÇÜLEN KUSUR (`DENETIM/DAYANIKLILIK.md` DY2 "YENİ KOL"): yük altında karta giden paket akışı 1,56–5,7 sn kesildi → kart 1,5 sn
 ölü-adamla durdu; gönderici uyanınca kuyruktaki duty > 0 paketi yazdı → bobinler 0,03–0,92 sn yeniden sürüldü (7 / 6), ancak sonra
-`STM_ERR` → ACİL DURDUR. İSTENEN (önce-KIRMIZI, Y577): son yazılan RUN'dan bu yana > 1,2 sn geçtiyse yeniden açan paket GİTMEZ;
+`STM_ERR` → ACİL DURDUR. İSTENEN (önce-KIRMIZI, Y577): son yazılan RUN'dan bu yana > `ESIK_S` (1,4 sn; INC-D-18 / Y597) geçtiyse yeniden açan paket GİTMEZ;
 önce STOP + mandal (operatör Sıfırla bekler); seans ACİL DURDUR. Kartın watchdog satırı önce gelirse de gecikmiş RUN yazılmaz; olay
 tek kez. Olağan akış (0,5 sn keep-alive) ve boşta uzun aradan sonra yeni başlatma ETKİLENMEZ.
 
@@ -82,7 +82,9 @@ def test_KRITIK_DY1_kesik_suresince_RUN_yazilmaz_yukaridan_gelen_STOP_ile_kalkar
         assert not _run_yazildi_mi(d, n0), "kesik sürerken keep-alive RUN'ı porta yazıldı"
         assert len(_wd(yayinlanan)) == 1, f"watchdog olayı {len(_wd(yayinlanan))} kez (TEK olmalı)"
         assert _wd(yayinlanan)[0].get("kaynak") == "uygulama_canlilik"
-        assert _wd(yayinlanan)[0].get("bosluk_ms", 0) >= 1200
+        from utils.canlilik_bekcisi import ESIK_S
+
+        assert _wd(yayinlanan)[0].get("bosluk_ms", 0) >= ESIK_S * 1000
         hc.stop_all_coils()
         n1 = len(d.yazilan)
         assert _bekle(lambda: len(d.yazilan) > n1, 2.0), "STOP yazılmadı"

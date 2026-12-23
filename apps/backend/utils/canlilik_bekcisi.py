@@ -8,7 +8,7 @@ gönderici uyanıp KUYRUKTAKİ GECİKMİŞ duty > 0 paketi yazdı → bobinler 0
 ölü-adam kolu yalnız duty'yi 0'lar, sonraki paket yeniden açar), ancak sonra `STM_ERR` işlenip ACİL DURDUR. Ürün kuralı: kart
 durdurduktan sonra bobin operatör eylemi olmadan YENİDEN sürülmez.
 
-KURAL (bu modül): porta son yazılan paket RUN iken (kart bobin sürüyor) bir sonraki yazıma dek `ESIK_S` (1,2 sn) geçtiyse kart
+KURAL (bu modül): porta son yazılan paket RUN iken (kart bobin sürüyor) bir sonraki yazıma dek `ESIK_S` (1,4 sn) geçtiyse kart
 ölü-adama girmiş ya da girmek üzeredir → duty > 0 paket YAZILMAZ ("kes"): gönderici hemen STOP yazar ve kartın kendi watchdog
 olayıyla AYNI zinciri (mandal + HC durdurma + seans ACİL DURDUR + bildirim) TEK KEZ tetikler. Kesik sürerken gelen her RUN
 atlanır; kesik yalnız TETİKTEN SONRA kuyruğa girmiş bir STOP (yukarıdan gelen durdurma niyeti — `stop_all_coils`) yazılınca
@@ -17,7 +17,7 @@ zaman da yazılmaz) ve olay İKİNCİ kez yayınlanmaz. Bağlantı değişince (
 mandal / durdurma yolu var; ilk sürüş yanlışlıkla kesilmesin.
 
 Ölü-adam süresi (firmware 1 500 ms) ve ACİL DURDUR DEĞİŞMEZ. Eşik < 1,5 sn: yazım + iletim gecikmesi payı; > 2 × keep-alive
-(0,5 sn) — olağan akışta tetiklenmez (DY2: 94 normal seansta boşluk > 1 sn 0). Kapı: tests/test_DY1_*.py.
+(0,5 sn) — olağan akışta tetiklenmez (DY2: 94 normal seansta boşluk > 1 sn 0; yükte en uzun olağan aralık 1,31 sn). Kapı: tests/test_DY1_*.py.
 """
 
 from __future__ import annotations
@@ -27,7 +27,9 @@ import time
 
 from utils import uyku_onleyici
 
-ESIK_S = 1.2
+#: INC-D-18 (Y597 SAHİP KARARI 22-12): 1,2 → 1,4 sn — yükte 1,31 sn olağan paket aralığı ölçüldü (gereksiz ACİL DURDUR olmasın);
+#: kartın 1,5 sn ölü-adamına 100 ms pay kalır. Ölü-adam ve ACİL DURDUR DEĞİŞMEZ.
+ESIK_S = 1.4
 #: Firmware ölü-adam süresi (main.c `last_communication_ms > 1500`; `HardwareController._FIRMWARE_DEADMAN_MS` ile eşlik testi).
 OLU_ADAM_S = 1.5
 UYARI_S = 1.0

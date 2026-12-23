@@ -1752,7 +1752,7 @@ class HeadlessCore:
                 if _sira > getattr(self, "_hw_son_kuyruk_sira", 0):
                     self._hw_son_kuyruk_sira = _sira  # kartın watchdog satırı kesiği bu sıraya bağlar (okuyucu)
                 if _yaz_conn is not None and _yaz_conn.is_open and stm_msg:
-                    # DY-1: kart bobin sürerken (son yazılan RUN) > 1,2 sn yazılamadıysa kart ölü-adama girmiş olabilir → bu RUN
+                    # DY-1: kart bobin sürerken (son yazılan RUN) > ESIK_S (1,4 sn) yazılamadıysa kart ölü-adama girmiş olabilir → bu RUN
                     # bobini YENİDEN AÇARDI: yazılmaz, STOP + kartın watchdog zinciri (mandal, seans ACİL DURDUR) — tek kez.
                     _run = _cb.run_paketi_mi(stm_msg)
                     _karar = bekci.karar(_run, _sira, _yaz_conn)

@@ -55,20 +55,39 @@ def test_esik_firmware_olu_adamindan_KISA_keep_alive_ikilisinden_UZUN():
     assert m.UYARI_S < m.ESIK_S
 
 
+def test_KRITIK_INC_D18_esik_SAHIP_KARARI_1_4_sn_yukteki_olagan_aralik_KESMEZ(cb):
+    """INC-D-18 (Y597 SAHİP KARARI 22-12 20:3x): yükte 1,31 sn olağan paket aralığı ölçüldü → 1,2 sn eşik gereksiz ACİL DURDUR
+    verirdi; eşik 1,4 sn. Kartın 1,5 sn ölü-adamına ≥ 100 ms pay KALIR (ölü-adam / ACİL DURDUR DEĞİŞMEZ)."""
+    assert cb.ESIK_S == pytest.approx(1.4), "DY-1 bekçi eşiği sahip kararı 1,4 sn değil"
+    assert cb.OLU_ADAM_S == pytest.approx(1.5), "ölü-adam süresi DEĞİŞMEZ"
+    assert cb.OLU_ADAM_S - cb.ESIK_S >= 0.1 - 1e-9, "eşik ile kartın kesmesi arasında 100 ms pay kalmadı"
+    b = cb.CanlilikBekcisi()
+    c = object()
+    b.yazildi(True, 1, c)
+    cb.saat["t"] += 1.31  # DY2 yük ölçüsündeki olağan en uzun aralık
+    assert b.karar(True, 2, c) == cb.YAZ, "yükteki olağan 1,31 sn aralık kesildi (gereksiz ACİL DURDUR)"
+    b.yazildi(True, 2, c)
+    cb.saat["t"] += 1.39
+    assert b.karar(True, 3, c) == cb.YAZ
+    b.yazildi(True, 3, c)
+    cb.saat["t"] += 1.41
+    assert b.karar(True, 4, c) == cb.KES, "eşiğin üstündeki boşlukta gecikmiş RUN yine yazılıyor"
+
+
 def test_karar_tablosu_esik_siniri_ve_baglanti(cb):
     b = cb.CanlilikBekcisi()
     c1, c2 = object(), object()
     assert b.karar(True, 1, c1) == cb.YAZ  # ilk yazım: geçmiş yok
     b.yazildi(True, 1, c1)
-    cb.saat["t"] += 1.19
+    cb.saat["t"] += cb.ESIK_S - 0.01
     assert b.karar(True, 2, c1) == cb.YAZ  # eşiğin ALTINDA
     cb.saat["t"] += 0.0
     assert b.karar(False, 2, c1) == cb.YAZ  # STOP her zaman yazılır
     assert b.karar(True, 2, c2) == cb.YAZ  # bağlantı değişti → boşluk sayılmaz
-    cb.saat["t"] += 0.02  # 1,21 sn
+    cb.saat["t"] += 0.02  # eşik + 0,01 sn
     assert b.karar(True, 3, c2) == cb.YAZ  # eşiğin ÜSTÜNDE ama bağlantı değişti (yeniden bağlanma) → boşluk sayılmaz
     assert b.karar(True, 3, c1) == cb.KES
-    assert b.kesik and abs(b.son_bosluk_s - 1.21) < 1e-6
+    assert b.kesik and abs(b.son_bosluk_s - (cb.ESIK_S + 0.01)) < 1e-6
     assert b.karar(True, 4, c1) == cb.ATLA
     assert b.karar(True, 4, c2) == cb.ATLA  # kesik bağlantıdan bağımsız sürer
 
@@ -218,7 +237,7 @@ def test_kesik_isleme_STOP_yazar_olayi_bir_kez_yayinlar(cb):
     b = cb.CanlilikBekcisi()
     bag = _Bag()
     b.yazildi(True, 1, bag)
-    cb.saat["t"] += 1.4
+    cb.saat["t"] += 1.45
     assert b.karar(True, 2, bag) == cb.KES
     o._canlilik_kesigini_isle(bag, b)
     assert bag.yazilan == [build_stm32_zero_duty_packet()]
@@ -226,11 +245,11 @@ def test_kesik_isleme_STOP_yazar_olayi_bir_kez_yayinlar(cb):
     assert o.olay == [
         (
             "hardware.stm.watchdog_timeout",
-            {"kaynak": "uygulama_canlilik", "bosluk_ms": 1400, "surus_bitti_mono": 101.4},
+            {"kaynak": "uygulama_canlilik", "bosluk_ms": 1450, "surus_bitti_mono": 101.45},
         )
     ]
     assert o.sifirla == [1]
-    assert any(d == "warning" and "1400 ms" in m for d, m in o.logger.kayit)
+    assert any(d == "warning" and "1450 ms" in m for d, m in o.logger.kayit)
     o._canlilik_kesigini_isle(bag, b)  # aynı kesik: olay tekrarlanmaz
     assert len(o.olay) == 1 and o.sifirla == [1]
 
@@ -240,7 +259,7 @@ def test_kesik_isleme_STOP_yazilamasa_da_olay_yayinlanir(cb, caplog):
     b = cb.CanlilikBekcisi()
     bag = _YazilamayanBag()
     b.yazildi(True, 1, bag)
-    cb.saat["t"] += 1.3
+    cb.saat["t"] += 1.45
     assert b.karar(True, 2, bag) == cb.KES
     with caplog.at_level(logging.WARNING):
         o._canlilik_kesigini_isle(bag, b)
