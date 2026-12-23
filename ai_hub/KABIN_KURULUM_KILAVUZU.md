@@ -28,7 +28,8 @@ merkez farkı 0,3–0,9 cm. Aynı yandaki iki konum karşı yanı 1,9 cm kaçır
    arka-solunda — kalibrasyondan doğru adlanır). Uygulamada **Kabin kamerası** bölümünden kabini gösteren kamerayı
    seçin — liste kameranın Windows adını gösterir ("FHD Camera", VID_1BCF&PID_28C4 = Pusat). Seçim ADA + VID/PID'e + aygıt yoluna bağlıdır:
    Windows kamera sırasını değiştirse de aynı kamera açılır; kamera takılı değilse hiçbir kamera AÇILMAZ (başka kameraya düşülmez).
-2. **AI Pro** ▸ model **Petri Kuyu** ya da **Fantom Tümör** ▸ **Kabin kalibrasyonu** ▸ **Kalibre et**.
+2. **Deney (AI Pro)** ▸ model **Petri Kuyu** ya da **Fantom Tümör** ▸ **Kabin kalibrasyonu** kartında **Servis ›** ▸ **Kalibre et**
+   (kabin hiç kurulmamışsa kart tek düğme gösterir: **Kabini hazırla** — 5 adımlı kurulum sihirbazı).
 3. **Konum 1:** kuyuları pembe besiyeriyle **dolu**, KAPAKSIZ 24'lük plakayı kabinin bir yanına (ör. **sol halka**), tamamı görünecek
    şekilde koyun → kare gelir; kuyular kendiliğinden bulunur, plakanın dış köşeleri görüntüde **1–4** numaralı çizilir
    (1 ön-sol · 2 ön-sağ · 3 arka-sağ · 4 arka-sol). Bulunamazsa ekran nedenini söyler (kuyular dolu mu, plaka kör bölgede mi).
@@ -226,10 +227,13 @@ netleşmeli.**
 4. **Parlama:** işaret üzerinde yansıma olmasın; kabin ışığını hedefin üstüne, işaretin yüzüne
    değil doğrult.
 5. **⚠️ TELEFON KAMERASI KULLANILMAZ** (karar #15): konum kabin çerçevesinde ölçülür, telefon o
-   çerçevenin dışındadır. Araştırma AI Pro yalnız kabin bilgisayarındaki Kontrol → AI Pro
+   çerçevenin dışındadır. Araştırma AI Pro yalnız kabin bilgisayarındaki Deney (AI Pro) → AI Pro
    ekranında çalışır; telefonda kartlar "masaüstü kabin kamerası ister" der.
-6. **Kabin kamerası seçimi** (T3 · Y190, 2026-10-24): petri / fantom analiz ekranında ve Kontrol → AI Pro'da **"Kabin kamerası"**
-   bölümü ("Kameraları tara" → kabini gösteren önizlemede "Bunu seç"; Ayarlar'da artık YOK). Kabin bilgisayarında "Fotoğraf Çek" ve
+6. **Kabin kamerası seçimi** (T3 · Y190, 2026-10-24): **"Kabin kamerası"** kartı yalnız kabin bilgisayarında görünür — petri analiz
+   ekranında, fantomda «kamera göster» ile ve kurulum sihirbazının Kamera adımında ("Kameraları tara" → kabini gösteren önizlemede
+   "Bunu seç"; Ayarlar'da artık YOK). Deney (AI Pro) → AI Pro'da kart kamera seçili ve bağlıyken GİZLİDİR; kamera seçilmemiş ya da bağlı
+   değilken, görüntü vermediğinde, koptuğunda ya da seçili kamera kalibrasyonun kamerası değilken tek ileti ve «Kameraları tara» ile
+   görünür. Kabin bilgisayarında "Fotoğraf Çek" ve
    "Canlı Kamera" bu seçili kameradan 1920×1080 alır. Telefondaki "Fotoğraf Çek" / "Canlı Kamera" telefonun kendi kamerasıdır:
    analiz sonuç verir ama konum kabin çerçevesinde ölçülmez (madde 5) → bobine esas alınmaz.
 

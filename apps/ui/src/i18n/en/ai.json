@@ -866,11 +866,11 @@
     "yenidenKare": "Take the frame again"
   },
   "kopru": {
-    "etiket": "AI Pro session for this {{hedef}}: go to the Control screen",
+    "etiket": "AI Pro session for this {{hedef}}: go to the Experiment (AI Pro) screen",
     "hedefFantom": "tumor",
     "hedefPetri": "well",
     "ipucu": "The session starts only after approval; this button only opens the Control screen.",
-    "metin": "⚡ AI Pro session for this target → Control"
+    "metin": "⚡ AI Pro session for this target → Experiment (AI Pro)"
   },
   "kosul": {
     "etiket": "Analysis conditions",

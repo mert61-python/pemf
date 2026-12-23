@@ -866,11 +866,11 @@
     "yenidenKare": "Yeniden kare al"
   },
   "kopru": {
-    "etiket": "Bu {{hedef}} için AI Pro seansı: Kontrol ekranına git",
+    "etiket": "Bu {{hedef}} için AI Pro seansı: Deney (AI Pro) ekranına git",
     "hedefFantom": "tümör",
     "hedefPetri": "kuyu",
     "ipucu": "Seans onaydan sonra başlar; bu düğme yalnız Kontrol ekranını açar",
-    "metin": "⚡ Bu hedefe AI Pro seansı → Kontrol"
+    "metin": "⚡ Bu hedefe AI Pro seansı → Deney (AI Pro)"
   },
   "kosul": {
     "etiket": "Analiz koşulları",

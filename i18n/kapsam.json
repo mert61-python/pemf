@@ -3411,6 +3411,20 @@
       "ai.scratch.analizEdiliyor"
      ],
      "gerekce": "UX-118 (istem 136B G5-AI): bekleme metni 'Değerlendiriliyor…' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Bu {{deger1}} için AI Pro seansı: Kontrol ekranına git",
+     "sonra": [
+      "ai.kopru.etiket"
+     ],
+     "gerekce": "INC-B-16 (istem 136B G5b-4a, Y644): menüde 'Kontrol' YOK — köprü araştırmacının gerçek menü adını söyler ('Deney (AI Pro)'); bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "⚡ Bu hedefe AI Pro seansı → Kontrol",
+     "sonra": [
+      "ai.kopru.metin"
+     ],
+     "gerekce": "INC-B-16 (istem 136B G5b-4a, Y644): menüde 'Kontrol' YOK — köprü araştırmacının gerçek menü adını söyler ('Deney (AI Pro)'); bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""
