@@ -47,7 +47,13 @@ interface Aday {
   onizleme: string | null;
 }
 
-export function KabinKamerasiKarti({ kilitli = false }: { kilitli?: boolean }) {
+/**
+ * UX-088 (istem 136B G5b-3a, B1 AZ): AI Pro'da kart her açılışta 5 satırdı (açıklama + seçim + "Odak: otomatik — bu kamera sabit odağı
+ * kabul etmiyor … bekleyin" dahil). `ozet` (YALNIZ AI Pro geçirir): kamera seçili VE bağlı (sunucu doğruladı) iken kart HİÇ çizilmez; değilse
+ * tek ileti (seçilmedi / bağlı değil / seçili) + [Kameraları tara] — açıklama ve odak satırı yok (bulanıklığı KP2 kalite kapısı şeritte
+ * söyler). Tarama / aday listesi AYNEN. Eski sunucu bağlılığı bildirmezse (`bagli === null`) gizlenmez. AiHub çağrıları prop'suz → AYNEN.
+ */
+export function KabinKamerasiKarti({ kilitli = false, ozet = false }: { kilitli?: boolean; ozet?: boolean }) {
   const { t } = useTranslation();
   const [secili, setSecili] = useState<Secim | null>(null);
   const [yuklendi, setYuklendi] = useState(false);
@@ -123,13 +129,15 @@ export function KabinKamerasiKarti({ kilitli = false }: { kilitli?: boolean }) {
     }
   };
 
+  if (ozet && yuklendi && secili && bagli === true && !adaylar && !taraniyor) return null;
+
   return (
     <View style={styles.kutu} testID="kabin-kamerasi-bolumu">
       <View style={styles.baslikSatiri}>
         <Camera color={colors.primary} size={20} />
         <Text style={styles.baslik}>{t("ayarlar.kabinKamerasi.baslik")}</Text>
       </View>
-      <Text style={styles.aciklama}>{t("ayarlar.kabinKamerasi.aciklama")}</Text>
+      {ozet ? null : <Text style={styles.aciklama}>{t("ayarlar.kabinKamerasi.aciklama")}</Text>}
       {yuklendi ? (
         secili ? (
           <Text style={[styles.durum, secili.kimlik?.ad && bagli === false ? styles.uyari : null]} testID="kabin-kamerasi-secili">
@@ -149,7 +157,7 @@ export function KabinKamerasiKarti({ kilitli = false }: { kilitli?: boolean }) {
           </Text>
         )
       ) : null}
-      {secili && odak?.kip ? (
+      {!ozet && secili && odak?.kip ? (
         <Text style={styles.aciklama} testID="kabin-kamerasi-odak">
           {odak.kip === "sabit"
             ? t("ayarlar.kabinKamerasi.odakSabit", { deger: odak.deger })

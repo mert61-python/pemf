@@ -1713,7 +1713,8 @@ export function AiProPanel({
       ) : null}
 
       {/* T3 · Y190: kabin kamerası seçimi burada (Ayarlar'dan kalktı) — bu makinede; hazırlık / seans kamerayı tutarken kilitli. */}
-      {kabinKamerasiKullanilir() ? <KabinKamerasiKarti kilitli={modelKilitli} /> : null}
+      {/* UX-088: AI Pro'da özet kip — kamera seçili + bağlıysa kart gizli, değilse tek ileti + [Kameraları tara]. */}
+      {kabinKamerasiKullanilir() ? <KabinKamerasiKarti kilitli={modelKilitli} ozet /> : null}
       {/* KD · Y260: kabin kalibrasyonu (sabit düzlem) — araştırma modelinde, HER platformda (kare arka uçtaki kabin kamerasından gelir);
           hazırlık / seans sürerken kilitli (sunucu da 409 verir). Petri / fantom sürüşü geçerli kalibrasyon olmadan başlamaz (Y259). */}
       {arastirmaKipi && (hedefModeli === "petri" || hedefModeli === "fantom") ? (
