@@ -105,7 +105,7 @@ describe("D1.89 — Ana Ekran (GERÇEK LiveDataProvider)", () => {
   it("KRİTİK: ölçüm henüz yokken reçete '(kayıt)' etiketiyle (etiketsiz 'Yoğunluk' YOK)", async () => {
     // Seans başlarken backend ölçümü SIFIRLAR (`measuredIntensityMt: null`) — ilk telemetriden önceki gerçek hâl.
     const u = await anaEkran({ ...F.canliElle, measuredIntensityMt: null, measuredPeakMt: null });
-    expect(u.queryByLabelText("Yoğunluk (kayıt): 1.5 mT")).not.toBeNull();
+    expect(u.queryByLabelText("Yoğunluk (kayıt): 1,5 mT")).not.toBeNull(); // INC-D-2 (Y306): TR ondalık virgül
     expect(u.queryByLabelText(/^Yoğunluk: /)).toBeNull();
   });
 

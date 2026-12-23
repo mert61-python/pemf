@@ -1,5 +1,5 @@
 import i18n from "i18next";
-import { ondalikMetni } from "@/i18n/dil";
+import { etkinBicimYereli, ondalikMetni } from "@/i18n/dil";
 // Author: mertaygn, cglrgrkn
 /**
  * D1.89 · B-6.27 (+ İNCELEME-2 §10 #5 · İG-6.47 sınıfı) — yoğunluk gösteriminin TEK KAYNAĞI.
@@ -32,12 +32,18 @@ interface CanliSeans {
 
 const sayi = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
+/** INC-D-2 / INC-D-12 (Y306): reçete (kayıt) mT dile göre ondalık ayırıcıyla ve YUVARLANMADAN — operatörün yazdığı değer neyse o
+ * ("1,23456 mT"; eski 3 hane yuvarlaması 0 < mt < 0,0005 reçeteyi "0 mT" gösteriyordu). Binlik ayırıcı YOK. */
+function receteMetni(mt: number): string {
+  return `${mt.toLocaleString(etkinBicimYereli(), { useGrouping: false, maximumFractionDigits: 20 })} mT`;
+}
+
 /** Canlı seans kartları (Ana Ekran, Kontrol): önce ölçülen, yoksa reçete, yoksa (AI Pro) duty temsili, yoksa "—". */
 export function canliYogunluk(at: CanliSeans | null | undefined): YogunlukGosterimi {
   const olculen = at?.measuredIntensityMt;
   if (sayi(olculen)) return { tur: "olculen", deger: `${ondalikMetni(olculen, 2)} mT` }; // Y306: ondalık ayırıcı dile göre
   const recete = at?.intensityMt;
-  if (sayi(recete) && recete > 0) return { tur: "kayit", deger: `${recete} mT` };
+  if (sayi(recete) && recete > 0) return { tur: "kayit", deger: receteMetni(recete) };
   const odak = at?.odakDozMt;
   if (sayi(odak) && odak > 0) {
     const n = sayi(at?.odakBobinSayisi) ? at!.odakBobinSayisi! : 0;
@@ -50,12 +56,12 @@ export function canliYogunluk(at: CanliSeans | null | undefined): YogunlukGoster
 
 /** Kayıt görünümleri (Geçmiş, Seans Detayı): reçete; yoksa / 0 ise "—" (reçetesiz seans "0 mT" DEĞİLDİR). */
 export function kayitYogunlugu(mt: number | null | undefined): string {
-  return sayi(mt) && mt > 0 ? `${mt} mT` : "—";
+  return sayi(mt) && mt > 0 ? receteMetni(mt) : "—";
 }
 
 /** Koşu özetindeki ölçülen alan ortalaması; hiç ölçülmediyse (backend `None`) "—". */
 export function olculenAlanOrt(mt: number | null | undefined): string {
-  return sayi(mt) ? `${mt.toFixed(2)} mT` : "—";
+  return sayi(mt) ? `${ondalikMetni(mt, 2)} mT` : "—"; // Y306
 }
 
 export const YOGUNLUK_ETIKETI: Record<YogunlukTuru, string> = {

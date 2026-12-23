@@ -27,8 +27,8 @@ import {
 import Svg, { Line, Polyline, Rect, Text as SvgText } from "react-native-svg";
 import { colors, spacing, typography, rs, layoutMax, touch } from "@/theme/tokens";
 import { apiGet } from "@/services/apiClient";
-// UX-026: mT dile göre ondalık — `utils/mtMetni` (anlam yogunlukGosterimi ile aynı).
-import { kayitMtMetni, olculenMtMetni } from "@/utils/mtMetni";
+// UX-026 · INC-D-2: mT dile göre ondalık — TEK kaynak `utils/yogunlukGosterimi` (reçete yuvarlanmaz, INC-D-12).
+import { kayitYogunlugu, olculenAlanOrt } from "@/utils/yogunlukGosterimi";
 import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
 import { hedefEtiketi, modEtiketi, nedenliDurum, surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
 import { bobinAyarOzeti, type BobinAyarAraligi } from "@/utils/bobinAyarAraligi";
@@ -469,12 +469,12 @@ function CoilRunsSection({ coilRuns }: { coilRuns: CoilRun[] }) {
                     {run.duty_percent != null ? t("ai.ortak.yuzde", { deger: run.duty_percent }) : "—"}
                   </Text>
                   <Text style={[styles.td, styles.colMt]} {...VERI_HUCRE}>
-                    {kayitMtMetni(run.intensity_mt)}
+                    {kayitYogunlugu(run.intensity_mt)}
                   </Text>
                   <Text style={[styles.td, styles.colMt]} {...VERI_HUCRE} testID={`seans-bobin-olculen-alan-${coilId}`}>
                     {/* CH3 · Y152: ÷5 düzeltilmiş değer " *" ile işaretli (TEK dizge); not tablonun altında (backend metni).
                         Y306 (madde 6): kabin sensörü kanalının alanı BOBİNİN değil → bu satırda "—", değer aşağıdaki AYRI kabin satırında. */}
-                    {kabinSensoruKanaliMi(coilId) ? "—" : `${olculenMtMetni(summary?.field_avg)}${summary?.alan_notu ? " *" : ""}`}
+                    {kabinSensoruKanaliMi(coilId) ? "—" : `${olculenAlanOrt(summary?.field_avg)}${summary?.alan_notu ? " *" : ""}`}
                   </Text>
                   <Text style={[styles.td, styles.colHw]} {...VERI_HUCRE}>{hwLabel(run.hw_type)}</Text>
                   <Text style={[styles.td, styles.colNum]} {...VERI_HUCRE}>
@@ -597,7 +597,7 @@ function KabinSensoruSatiri({ coilRuns }: { coilRuns: CoilRun[] }) {
       {bos}
       <Text style={[styles.td, styles.colMt]} {...VERI_HUCRE}>{""}</Text>
       <Text style={[styles.td, styles.colMt]} {...VERI_HUCRE} testID="seans-kabin-sensoru-alan">
-        {`${olculenMtMetni(k.ort)}${k.not ? " *" : ""}`}
+        {`${olculenAlanOrt(k.ort)}${k.not ? " *" : ""}`}
       </Text>
       <Text style={[styles.td, styles.colHw]} {...VERI_HUCRE}>{""}</Text>
       {bos}

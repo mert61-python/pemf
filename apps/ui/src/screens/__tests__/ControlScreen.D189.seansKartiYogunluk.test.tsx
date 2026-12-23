@@ -94,5 +94,5 @@ it("KARŞIT: WS'te seans AKTİF DEĞİLSE önceki ölçüm karta taşınmaz (re�
   const u = await kart(F.aktifElle, { ...F.canliElle, isActive: false });
   expect(u.queryByText("YOĞUNLUK (ölçülen)")).toBeNull();
   expect(u.queryByText("YOĞUNLUK (kayıt)")).not.toBeNull();
-  expect(u.queryByText("1.5 mT")).not.toBeNull();
+  expect(u.queryByText("1,5 mT")).not.toBeNull(); // INC-D-2 (Y306): TR ondalık virgül
 });

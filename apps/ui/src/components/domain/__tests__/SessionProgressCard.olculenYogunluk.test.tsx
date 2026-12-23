@@ -44,13 +44,13 @@ describe("yoğunluk çipi — reçete / ölçüm ayrımı", () => {
     expect(u.queryByText("YOĞUNLUK (ölçülen)")).toBeTruthy();
     expect(u.queryByText("7,25 mT")).toBeTruthy();
     // Reçete sayısı çipte GÖRÜNMEMELİ — iki sayı yan yana operatörü yanıltır.
-    expect(u.queryByText("1.5 mT")).toBeNull();
+    expect(u.queryByText(/^1[.,]5 mT$/)).toBeNull(); // INC-D-2: reçete hiçbir ondalık biçimde görünmez
   });
 
   it("KRİTİK: ölçüm YOKSA reçeteye düşülür ve etiket '(kayıt)' KALIR", () => {
     const u = render(<SessionProgressCard {...temel} measuredIntensityMt={null} />);
     expect(u.queryByText("YOĞUNLUK (kayıt)")).toBeTruthy();
-    expect(u.queryByText("1.5 mT")).toBeTruthy();
+    expect(u.queryByText("1,5 mT")).toBeTruthy(); // INC-D-2 (Y306): reçete de dile göre ondalık (eskiden "1.5 mT")
     expect(u.queryByText("YOĞUNLUK (ölçülen)")).toBeNull();
   });
 
@@ -67,7 +67,7 @@ describe("yoğunluk çipi — reçete / ölçüm ayrımı", () => {
     const u = render(<SessionProgressCard {...temel} measuredIntensityMt={0} />);
     expect(u.queryByText("YOĞUNLUK (ölçülen)")).toBeTruthy();
     expect(u.queryByText("0,00 mT")).toBeTruthy();
-    expect(u.queryByText("1.5 mT")).toBeNull();
+    expect(u.queryByText(/^1[.,]5 mT$/)).toBeNull(); // INC-D-2: reçete hiçbir ondalık biçimde görünmez
   });
 });
 
