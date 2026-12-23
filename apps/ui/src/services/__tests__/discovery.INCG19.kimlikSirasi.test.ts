@@ -51,6 +51,7 @@ import {
   setStoredDeviceId,
 } from "@/services/config";
 import { eslesmeTamam } from "@/services/eslesmeDurumu";
+import { getRemoteUrlForDevice } from "@/services/deviceRegistry";
 
 type Kayit = { url: string; init: { method?: string; headers?: Record<string, string>; signal?: AbortSignal } };
 let istekler: Kayit[] = [];
@@ -341,5 +342,254 @@ describe("INC-G1-9 (3) — adres ve anahtar AYNI eşzamanlı adımda", () => {
     expect(await halkadakiAnahtar("")).toBeNull();
     await AsyncStorage.setItem("secure:pemf_anahtar_halkasi", JSON.stringify({ "cihaz-X": 5 }));
     expect(await halkadakiAnahtar("cihaz-X")).toBeNull();
+  });
+});
+
+describe("INC-E-17 — tam turun mDNS / kayıtlı adres / LAN yükseltmesi basamaklarında da kaybeden adayın ANAHTARI yazılmaz", () => {
+  // INC-E-17 (E:G4b2 erken incelemesi E-G4b2-R1 / PUI-1 · Y620 · R243 E:G5-H): INC-E-14 koruması yalnız alt ağdaydı; bu basamaklar
+  // `checkHealth(..., { anahtarSec: false })` → `provisionToken(base)`'i NESİLSİZ çağırıyordu → adres A, anahtar B (401 → eşleştirme rehberi).
+  // Eski INC-G1-9 (1) testinde B'nin `/api/auth/token`'ı tanımsızdı (fetch fırlatır, provisionToken yutar) → anahtar yazımı hiç sınanmıyordu.
+  it("KRİTİK mDNS: B'nin sağlığı uçuştayken hafif yoklama A'ya bağlanır; B anahtar VERSE de ne istenir ne yazılır", async () => {
+    await aBagliKur();
+    await AsyncStorage.setItem("@pemf_server_address", A);
+    mockZc.kip = "bul";
+    mockZc.adres = ["192.168.1.20"];
+    let bBirak: () => void = () => {};
+    const bBekle = new Promise<void>((c) => {
+      bBirak = c;
+    });
+    let aAcik = false;
+    tablo[`${A}/api/health`] = async () => {
+      if (!aAcik) throw new TypeError("Network request failed");
+      return { ok: true, status: 200, json: async () => PEMF("cihaz-A") };
+    };
+    tablo[`${B}/api/health`] = async () => {
+      await bBekle;
+      return { ok: true, status: 200, json: async () => PEMF("cihaz-B") };
+    };
+    tablo[`${B}/api/auth/token`] = { token: "anahtar-B-LAN" }; // 2.4.1 sınıfı: LAN'da eşleştirmesiz anahtar verir
+    const tam = discoverBackend("tam");
+    await bekle(100);
+    aAcik = true;
+    expect(await discoverBackend("hafif")).toEqual({ address: A, source: "saved" });
+    bBirak();
+    expect(await tam).toBeNull();
+    expect(serviceConfig.apiBaseUrl).toBe(`${A}/api`);
+    expect(serviceConfig.apiToken).toBe("anahtar-A"); // eskiden "anahtar-B-LAN" (adres A, anahtar B → 401)
+    expect(await getStoredDeviceId()).toBe("cihaz-A");
+    expect(istekler.filter((k) => k.url === `${B}/api/auth/token`)).toHaveLength(0); // nesil eskidi → yan etkili istek de yok
+  });
+
+  it("KRİTİK mDNS (2): B'nin ANAHTAR yanıtı uçuştayken hafif yoklama A'ya bağlanır → gelen anahtar YAZILMAZ", async () => {
+    await aBagliKur();
+    await AsyncStorage.setItem("@pemf_server_address", A);
+    mockZc.kip = "bul";
+    mockZc.adres = ["192.168.1.20"];
+    let aAcik = false;
+    tablo[`${A}/api/health`] = async () => {
+      if (!aAcik) throw new TypeError("Network request failed");
+      return { ok: true, status: 200, json: async () => PEMF("cihaz-A") };
+    };
+    tablo[`${B}/api/health`] = PEMF("cihaz-B");
+    let tBirak: () => void = () => {};
+    const tBekle = new Promise<void>((c) => {
+      tBirak = c;
+    });
+    let tIstendi: () => void = () => {};
+    const tIstendiP = new Promise<void>((c) => {
+      tIstendi = c;
+    });
+    tablo[`${B}/api/auth/token`] = async () => {
+      tIstendi();
+      await tBekle;
+      return { ok: true, status: 200, json: async () => ({ token: "anahtar-B-LAN" }) };
+    };
+    const tam = discoverBackend("tam");
+    await tIstendiP;
+    aAcik = true;
+    expect(await discoverBackend("hafif")).toEqual({ address: A, source: "saved" });
+    tBirak();
+    expect(await tam).toBeNull();
+    expect(serviceConfig.apiBaseUrl).toBe(`${A}/api`);
+    expect(serviceConfig.apiToken).toBe("anahtar-A");
+    expect(await AsyncStorage.getItem("secure:pemf_api_token")).toBe("anahtar-A"); // diske de yazılmadı
+  });
+
+  it("KRİTİK kayıtlı adres: B'nin sağlığı uçuştayken hafif yoklama (kayıt A'ya döndü) A'ya bağlanır → B'nin anahtarı YAZILMAZ", async () => {
+    await aBagliKur();
+    await AsyncStorage.setItem("@pemf_server_address", B);
+    let bBirak: () => void = () => {};
+    const bBekle = new Promise<void>((c) => {
+      bBirak = c;
+    });
+    let bYoklandi: () => void = () => {};
+    const bYoklandiP = new Promise<void>((c) => {
+      bYoklandi = c;
+    });
+    tablo[`${B}/api/health`] = async () => {
+      bYoklandi();
+      await bBekle;
+      return { ok: true, status: 200, json: async () => PEMF("cihaz-B") };
+    };
+    tablo[`${B}/api/auth/token`] = { token: "anahtar-B-LAN" };
+    tablo[`${A}/api/health`] = PEMF("cihaz-A");
+    const tam = discoverBackend("tam");
+    await bYoklandiP; // tam tur kayıtlı B'yi yokluyor
+    await AsyncStorage.setItem("@pemf_server_address", A);
+    expect(await discoverBackend("hafif")).toEqual({ address: A, source: "saved" });
+    bBirak();
+    expect(await tam).toBeNull();
+    expect(serviceConfig.apiBaseUrl).toBe(`${A}/api`);
+    expect(serviceConfig.apiToken).toBe("anahtar-A"); // eskiden "anahtar-B-LAN"
+    expect(istekler.filter((k) => k.url === `${B}/api/auth/token`)).toHaveLength(0);
+  });
+
+  it("KRİTİK LAN yükseltmesi: tünelden LAN'a geçiş denenirken hafif yoklama B'ye bağlanır → LAN adayı ne anahtar yazar ne uygulanır", async () => {
+    await aBagliKur();
+    const R = "https://pemf-a.trycloudflare.com";
+    const L = "http://192.168.1.30:8000";
+    (getRemoteUrlForDevice as jest.Mock).mockResolvedValueOnce(R);
+    tablo[`${R}/api/health`] = { ...PEMF("cihaz-A"), localIp: "192.168.1.30" };
+    let lBirak: () => void = () => {};
+    const lBekle = new Promise<void>((c) => {
+      lBirak = c;
+    });
+    let lYoklandi: () => void = () => {};
+    const lYoklandiP = new Promise<void>((c) => {
+      lYoklandi = c;
+    });
+    tablo[`${L}/api/health`] = async () => {
+      lYoklandi();
+      await lBekle;
+      return { ok: true, status: 200, json: async () => PEMF("cihaz-A") };
+    };
+    tablo[`${L}/api/auth/token`] = { token: "anahtar-L" };
+    tablo[`${B}/api/health`] = PEMF("cihaz-B");
+    const tam = discoverBackend("tam");
+    await lYoklandiP; // tam tur tünelde (R) bağlandı, LAN yükseltmesi L'yi yokluyor
+    await AsyncStorage.setItem("@pemf_server_address", B);
+    expect(await discoverBackend("hafif")).toEqual({ address: B, source: "saved" });
+    lBirak();
+    await tam;
+    expect(serviceConfig.apiBaseUrl).toBe(`${B}/api`); // eskiden L (hafif yoklamanın bağlantısını ezip WS hedefini çırpındırıyordu)
+    expect(serviceConfig.apiToken).toBe("anahtar-B");
+    expect(istekler.filter((k) => k.url === `${L}/api/auth/token`)).toHaveLength(0);
+  });
+
+  it("KARŞIT LAN yükseltmesi: yarış yoksa tünelden LAN'a geçilir ve LAN'ın anahtarı çekilir", async () => {
+    await aBagliKur();
+    const R = "https://pemf-a.trycloudflare.com";
+    const L = "http://192.168.1.30:8000";
+    (getRemoteUrlForDevice as jest.Mock).mockResolvedValueOnce(R);
+    tablo[`${R}/api/health`] = { ...PEMF("cihaz-A"), localIp: "192.168.1.30" };
+    tablo[`${L}/api/health`] = PEMF("cihaz-A");
+    tablo[`${L}/api/auth/token`] = { token: "anahtar-A" };
+    expect(await discoverBackend("tam")).toEqual({ address: L, source: "subnet" });
+    expect(serviceConfig.apiBaseUrl).toBe(`${L}/api`);
+    expect(istekler.filter((k) => k.url === `${L}/api/auth/token`)).toHaveLength(1);
+  });
+
+  it("KRİTİK nesil ADRES ATANDIĞI AN artar: hafif yoklamanın apply'ı kalıcı kayıt yazarken tam turun mDNS adayı (B) UYGULANMAZ", async () => {
+    // E-G4b2 ek DÜŞÜK: nesil eskiden `apply` BİTİNCE artıyordu — hafif yoklama adresi A'ya atayıp diske yazarken tam tur B'yi uyguluyor,
+    // hafif yoklama "A'ya bağlandı" diye dönüyordu (bellekte B).
+    await aBagliKur();
+    await AsyncStorage.setItem("@pemf_server_address", A);
+    mockZc.kip = "bul";
+    mockZc.adres = ["192.168.1.20"];
+    let aAcik = false;
+    tablo[`${A}/api/health`] = async () => {
+      if (!aAcik) throw new TypeError("Network request failed");
+      return { ok: true, status: 200, json: async () => PEMF("cihaz-A") };
+    };
+    let bBirak: () => void = () => {};
+    const bBekle = new Promise<void>((c) => {
+      bBirak = c;
+    });
+    tablo[`${B}/api/health`] = async () => {
+      await bBekle;
+      return { ok: true, status: 200, json: async () => PEMF("cihaz-B") };
+    };
+    tablo[`${B}/api/auth/token`] = { token: "anahtar-B-LAN" };
+    let yazimBirak: () => void = () => {};
+    const yazimBekle = new Promise<void>((c) => {
+      yazimBirak = c;
+    });
+    let yazimBasladi: () => void = () => {};
+    const yazimBasladiP = new Promise<void>((c) => {
+      yazimBasladi = c;
+    });
+    sar("setItem", (asil) => async (k, v) => {
+      if (k === "@pemf_server_address" && v === A && aAcik) {
+        yazimBasladi();
+        await yazimBekle;
+      }
+      return asil(k, v);
+    });
+    const tam = discoverBackend("tam");
+    await bekle(100); // tam tur: A düştü → mDNS B → B sağlığı uçuşta
+    aAcik = true;
+    const hafif = discoverBackend("hafif");
+    await yazimBasladiP; // hafif yoklama adresi A'ya ATADI, kalıcı kaydı yazıyor
+    expect(serviceConfig.apiBaseUrl).toBe(`${A}/api`);
+    bBirak();
+    expect(await tam).toBeNull(); // eskiden { B, mdns }: nesil henüz artmamıştı
+    yazimBirak();
+    expect(await hafif).toEqual({ address: A, source: "saved" });
+    expect(serviceConfig.apiBaseUrl).toBe(`${A}/api`);
+    expect(serviceConfig.apiToken).toBe("anahtar-A");
+    expect(await getStoredDeviceId()).toBe("cihaz-A");
+    expect(istekler.filter((k) => k.url === `${B}/api/auth/token`)).toHaveLength(0);
+  });
+
+  it("KRİTİK nesil HALKA OKUMASINDAN ÖNCE artar: hafif yoklama A'nın anahtarını halkadan okurken tam tur B'nin anahtarını ne ister ne uygular", async () => {
+    // Erken inceleme ajanı (G5-H çürütmesi): artış `halkadakiAnahtar` beklemesinden SONRA olsaydı bu pencerede tam tur B'nin LAN anahtarını
+    // yazıp B'yi uygulardı (halkada A yoksa tek yuvadaki A anahtarı da kaybolurdu).
+    await aBagliKur();
+    await AsyncStorage.setItem("@pemf_server_address", A);
+    mockZc.kip = "bul";
+    mockZc.adres = ["192.168.1.20"];
+    let aAcik = false;
+    tablo[`${A}/api/health`] = async () => {
+      if (!aAcik) throw new TypeError("Network request failed");
+      return { ok: true, status: 200, json: async () => PEMF("cihaz-A") };
+    };
+    let bBirak: () => void = () => {};
+    const bBekle = new Promise<void>((c) => {
+      bBirak = c;
+    });
+    tablo[`${B}/api/health`] = async () => {
+      await bBekle;
+      return { ok: true, status: 200, json: async () => PEMF("cihaz-B") };
+    };
+    tablo[`${B}/api/auth/token`] = { token: "anahtar-B-LAN" };
+    let okumaBirak: () => void = () => {};
+    const okumaBekle = new Promise<void>((c) => {
+      okumaBirak = c;
+    });
+    let okumaBasladi: () => void = () => {};
+    const okumaBasladiP = new Promise<void>((c) => {
+      okumaBasladi = c;
+    });
+    let tutuldu = false;
+    sar("getItem", (asil) => async (k) => {
+      if (k === "secure:pemf_anahtar_halkasi" && aAcik && !tutuldu) {
+        tutuldu = true;
+        okumaBasladi();
+        await okumaBekle;
+      }
+      return asil(k);
+    });
+    const tam = discoverBackend("tam");
+    await bekle(100); // tam tur: A düştü → mDNS B → B sağlığı uçuşta
+    aAcik = true;
+    const hafif = discoverBackend("hafif");
+    await okumaBasladiP; // hafif yoklama A'yı uygulamaya karar verdi, halkayı okuyor
+    bBirak();
+    expect(await tam).toBeNull();
+    okumaBirak();
+    expect(await hafif).toEqual({ address: A, source: "saved" });
+    expect(serviceConfig.apiBaseUrl).toBe(`${A}/api`);
+    expect(serviceConfig.apiToken).toBe("anahtar-A");
+    expect(istekler.filter((k) => k.url === `${B}/api/auth/token`)).toHaveLength(0);
   });
 });

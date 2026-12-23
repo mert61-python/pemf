@@ -68,6 +68,8 @@ function hostOf(addr: string): string {
  *  üzerinden HTTP (X-API-Key) + WS (?token=) bu token'la geçer. (Auth alanı UI'dan kaldırıldığı için
  *  uzaktan auth aksi halde imkânsızdı → "uzaktan bağlanıyor ama veri/WS 401" kök çözümü.) */
 async function provisionToken(base: string, gecersiz?: () => boolean): Promise<void> {
+  // INC-E-17: nesil istekten ÖNCE de eskidiyse (sağlık yanıtı beklenirken başka kaynak bağlandı) yan etkili anahtar isteği hiç gitmez.
+  if (gecersiz?.()) return;
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), HEALTH_TIMEOUT_MS);
@@ -186,7 +188,7 @@ export async function kimlikYoluErisimi(base: string): Promise<boolean> {
 export async function checkHealth(
   addr: string,
   requireDeviceId?: string | null,
-  secenekler?: { kimligiKaydet?: boolean; anahtarSec?: boolean },
+  secenekler?: { kimligiKaydet?: boolean; anahtarSec?: boolean; gecersiz?: () => boolean },
 ): Promise<boolean> {
   try {
     const base = toBase(addr);
@@ -211,7 +213,8 @@ export async function checkHealth(
           await setStoredDeviceId(String(data.deviceId)).catch(/* istanbul ignore next -- SAVUNMA: setStoredDeviceId reddetmez (iç try / catch) */ () => {});
         }
       }
-      await provisionToken(base); // yerelse token sakla; uzaksa backend 403 → no-op
+      // yerelse token sakla; uzaksa backend 403 → no-op. INC-E-17: keşif merdiveni neslini iletir — kaybeden adayın anahtarı YAZILMAZ.
+      await provisionToken(base, secenekler?.gecersiz);
     }
     // [17. parti] kimligiKaydet:false = ön-prob TAMAMEN yan-etkisiz: kimlikle birlikte TOKEN da
     // yazılmaz (registry LAN adresi döndürürse takas düşse bile B'nin token'ı saklanırdı — F3
@@ -225,11 +228,14 @@ export async function checkHealth(
 /** Adresi uygula + kalıcılaştır. `updateServiceConfig` GEÇERSİZ adreste false döner; eskiden bu
  *  sonuç yok sayılıp adres yine de kaydediliyordu → "cihaz bulundu" denip trafik ESKİ adrese
  *  gitmeye devam ediyor, üstelik bozuk adres bir sonraki açılışa kalıyordu. */
-async function apply(addr: string, gecersiz?: () => boolean): Promise<boolean> {
+async function apply(addr: string, gecersiz?: () => boolean, nesliArtir = false): Promise<boolean> {
   if (!servisTabanlariniCoz(addr)) {
     console.warn("Keşif: geçersiz adres biçimi, uygulanmadı:", addr);
     return false;
   }
+  // INC-E-17 (E-G4b2 ek DÜŞÜK): hafif yoklamanın nesli adres UYGULANMAYA KARAR VERİLDİĞİ AN (halka okumasından ÖNCE) artar — eskiden apply
+  // BİTİNCE artıyordu; arada (halka okuması + kalıcı kayıt beklemeleri) süren tam tur kendi adayını / anahtarını bu adresin üstüne yazabiliyordu.
+  if (nesliArtir) _baglantiNesli += 1;
   // R4-A.4: anahtar YALNIZ uygulanan adresin cihazı için seçilir (eskiden sağlık denetiminde — uygulanmayacak aday da seçebiliyordu).
   // INC-G1-9: halka ÖNCE okunur, adres ve anahtar AYNI eşzamanlı adımda atanır — eskiden adres atanıp iki depolama beklemesinden SONRA
   // anahtar seçiliyordu; aradaki istek yeni cihaza ESKİ cihazın anahtarıyla gidiyor (401 → eşleştirme rehberi). Okuma sürerken başka
@@ -456,6 +462,9 @@ async function preferLanIfReachable(result: DiscoveryResult | null): Promise<Dis
   if (!result) return result;
   if (Platform.OS === "web") return result; // web origin zaten doğru
   if (isPrivateHost(hostOf(result.address))) return result; // zaten LAN → yükseltme gereksiz
+  // INC-E-17: yükseltme sürerken hafif yoklama bağladıysa LAN adayı ne anahtar yazar ne uygulanır (iki kaynak WS hedefini çırpındırmaz).
+  const nesil = _baglantiNesli;
+  const gecersiz = () => _baglantiNesli !== nesil;
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), HEALTH_TIMEOUT_MS);
@@ -469,8 +478,8 @@ async function preferLanIfReachable(result: DiscoveryResult | null): Promise<Dis
     if (lan && lanYukseltmesiUygunMu(lan)) {
       const lanAddr = `http://${lan}:8000`;
       // Telefon aynı-WiFi'de mi? checkHealth GERÇEK LAN erişimini dener + (yerelse) güncel token'ı saklar.
-      if (await checkHealth(lanAddr, undefined, { anahtarSec: false })) {
-        if (await apply(lanAddr)) return { address: lanAddr, source: "subnet" };
+      if (await checkHealth(lanAddr, undefined, { anahtarSec: false, gecersiz })) {
+        if (await apply(lanAddr, gecersiz)) return { address: lanAddr, source: "subnet" };
       }
     }
   } catch {
@@ -500,8 +509,7 @@ async function _hafifYoklaImpl(): Promise<DiscoveryResult | null> {
     const saved = (await AsyncStorage.getItem(ADDR_KEY)) || (await AsyncStorage.getItem("@pemf_server_ip"));
     if (saved) {
       const requireId = isPrivateHost(hostOf(saved)) ? null : await getStoredDeviceId();
-      if ((await checkHealth(saved, requireId, { anahtarSec: false })) && (await apply(saved))) {
-        _baglantiNesli += 1;
+      if ((await checkHealth(saved, requireId, { anahtarSec: false })) && (await apply(saved, undefined, true))) {
         return { address: saved, source: "saved" };
       }
     }
@@ -509,8 +517,7 @@ async function _hafifYoklaImpl(): Promise<DiscoveryResult | null> {
     /* mDNS'e düş */
   }
   const m = await mdns;
-  if (m && (await checkHealth(m, undefined, { anahtarSec: false })) && (await apply(m))) {
-    _baglantiNesli += 1;
+  if (m && (await checkHealth(m, undefined, { anahtarSec: false })) && (await apply(m, undefined, true))) {
     return { address: m, source: "mdns" };
   }
   return null;
@@ -573,7 +580,7 @@ async function _discoverBackendImpl(): Promise<DiscoveryResult | null> {
       // TÜNEL için ZORUNLU olan device_id kontrolünü atlatabiliyordu. Gerçek IP kontrolü kullan.
       const isLan = isPrivateHost(hostOf(saved));
       const requireId = isLan ? null : await getStoredDeviceId();
-      if (await checkHealth(saved, requireId, { anahtarSec: false })) {
+      if (await checkHealth(saved, requireId, { anahtarSec: false, gecersiz })) {
         if (!gecersiz() && (await apply(saved, gecersiz))) return { address: saved, source: "saved" };
       }
     }
@@ -583,7 +590,7 @@ async function _discoverBackendImpl(): Promise<DiscoveryResult | null> {
   // 2) mDNS (aynı WiFi, sıfır-konfig — varsa anında bulur)
   const m = await discoverMdns();
   // INC-G1-9: mDNS taraması sürerken başka kaynak bağlandıysa aday sağlıktan da GEÇİRİLMEZ (yan etkili yoklama yok).
-  if (m && !gecersiz() && (await checkHealth(m, undefined, { anahtarSec: false })) && !gecersiz() && (await apply(m, gecersiz))) {
+  if (m && !gecersiz() && (await checkHealth(m, undefined, { anahtarSec: false, gecersiz })) && !gecersiz() && (await apply(m, gecersiz))) {
     return { address: m, source: "mdns" };
   }
   if (gecersiz()) return null;
