@@ -25,7 +25,10 @@ export function WelcomeScreen() {
   // `.edu` gate KALDIRILDI — araştırma modu tüm hesaplarda görünür. (Erişim, client-kurulumu +
   // aboneliğe göre belirlenecek; app tarafında e-posta şartı yok.)
   const { session, logout } = useAuth();
-  const { tier, trialing, trialDaysLeft, realtime, research, dogrulanamadi } = useEntitlement();
+  const { tier, trialing, trialDaysLeft, realtime, research, dogrulanamadi, dogrulamaNedeni } = useEntitlement();
+  // INC-D-14 (UX-070): "İnternet yok" YALNIZ ağ hatasında — yetki reddi / çevrimdışı devralınan oturumda internet VAR olabilir; o zaman rozet
+  // hiç çizilmez (Y562 abonelik dili geri gelmez, Y58 yer tutucu hak da gösterilmez).
+  const internetYok = dogrulanamadi && dogrulamaNedeni === "ag";
   // [S2 adım 7 / ekranA-13] Kendi `width < 768` eşiği yerine ortak kabuk kararı.
   // Welcome kabuk DIŞINDA olduğu için contentWidth = pencere genişliği → anlam AYNI.
   const { width, layout, isCompact } = useResponsive();
@@ -81,12 +84,14 @@ export function WelcomeScreen() {
           <View style={styles.planRow}>
             {/* UX-070 (Y562): internetsizken "abonelik doğrulanamadı" korkutuyordu (ödeme yüzeyi uykuda) → "İnternet yok — çalışmaya
                 devam eder". Y58 özü AYNEN: hak doğrulanamadıysa yer tutucu "Başlangıç" / deneme / gerçek-zamanlı / eklenti iddiası YOK. */}
+            {!dogrulanamadi || internetYok ? (
             <View style={styles.planPill} testID="karsilama-plan-rozeti">
-              {dogrulanamadi ? <WifiOff size={13} color={colors.textMuted} /> : <Sparkles size={13} color={colors.primary} />}
-              <Text style={[styles.planPillText, dogrulanamadi && styles.internetYokText]}>
-                {dogrulanamadi ? t("giris.hosGeldin.internetYok") : planRozetiMetni({ dogrulanamadi, trialing, trialDaysLeft, tier })}
+              {internetYok ? <WifiOff size={13} color={colors.textMuted} /> : <Sparkles size={13} color={colors.primary} />}
+              <Text style={[styles.planPillText, internetYok && styles.internetYokText]}>
+                {internetYok ? t("giris.hosGeldin.internetYok") : planRozetiMetni({ dogrulanamadi, trialing, trialDaysLeft, tier })}
               </Text>
             </View>
+            ) : null}
             {realtime && !dogrulanamadi && (
               <View style={styles.rtPill}>
                 <Zap size={12} color={colors.primary} />

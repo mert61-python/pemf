@@ -61,7 +61,7 @@ describe("UX-070 — ürün satırı + çevrimdışı rozet", () => {
   });
 
   it("KRİTİK: internet yokken rozet 'İnternet yok — çalışmaya devam eder' — 'Abonelik doğrulanamadı' ve yer tutucu hak YOK (Y58 özü)", () => {
-    mockHak = { ...YER_TUTUCU, dogrulanamadi: true };
+    mockHak = { ...YER_TUTUCU, dogrulanamadi: true, dogrulamaNedeni: "ag" }; // INC-D-14: internetsiz senaryo
     const u = render(<WelcomeScreen />);
     expect(u.queryAllByText("İnternet yok — çalışmaya devam eder")).toHaveLength(1);
     expect(u.queryByText(/Abonelik doğrulanamadı/)).toBeNull();
@@ -81,7 +81,7 @@ describe("UX-070 — ürün satırı + çevrimdışı rozet", () => {
     await act(async () => {
       await dilSec("en", depo);
     });
-    mockHak = { ...YER_TUTUCU, dogrulanamadi: true };
+    mockHak = { ...YER_TUTUCU, dogrulanamadi: true, dogrulamaNedeni: "ag" }; // INC-D-14: internetsiz senaryo
     const u = render(<WelcomeScreen />);
     expect(u.queryAllByText("Magnetic field session device for animals, with AI preliminary assessment")).toHaveLength(1);
     expect(u.queryAllByText("No internet — keeps working")).toHaveLength(1);
