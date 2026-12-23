@@ -67,9 +67,11 @@ def test_hata_ve_kedi(monkeypatch):
     assert air._hazirlik_isaret_denetimi(_Cap(), np.zeros((4, 4, 3), np.uint8), _sag("kedi")) is False
 
 
-def _dongu(monkeypatch, kameralar, yanitlar):
-    """Hazırlık döngüsü; `yanitlar` sırayla `_hazirlik_isaret_denetimi` dönüşü (yeniden dene?), çağrılan kare değerleri döner."""
+def _dongu(monkeypatch, kameralar, yanitlar, aralik=0.0):
+    """Hazırlık döngüsü; `yanitlar` sırayla `_hazirlik_isaret_denetimi` dönüşü (yeniden dene?), çağrılan kare değerleri döner.
+    `aralik`: INC-B-25 yeniden deneme aralığı (sn) — sayım / sıfırlama testlerinde 0 (her kararlı kare aday), aralık testinde gerçek değer."""
     denetim: list[int] = []
+    monkeypatch.setattr(air, "_HAZIRLIK_ISARET_YENIDEN_ARALIK_SN", aralik, raising=False)
 
     def _bitir():
         air._ai_hazirlik_active = False
@@ -124,3 +126,29 @@ def test_KRITIK_yeni_acilan_kamerada_denetim_YENIDEN(monkeypatch):
 def test_KARSIT_ayni_kamera_yeniden_acilamadiysa_sayac_SIFIRLANMAZ(monkeypatch):
     kamera = _Kamera(_kareler(1, None, None, None, 2, 3), lambda: None)
     assert _dongu(monkeypatch, [kamera], [False]) == [1]
+
+
+class _SaatliKamera(_Kamera):
+    """Her kare okunuşu sahte saati 1 sn ilerletir (gerçek kamera ~kare / sn değil; aralık ölçüsü için yeterli)."""
+
+    def __init__(self, kareler, saat):
+        super().__init__(kareler, lambda: None)
+        self.saat = saat
+
+    def read(self):
+        self.saat["t"] += 1.0
+        return super().read()
+
+
+def test_KRITIK_INCB25_yeniden_deneme_bitisik_karede_degil_ARALIKLI(monkeypatch):
+    """INC-B-25 (erken inceleme B:G5b-3b DG-4 · B-G5b-3b-4 · B-G5b-3b-02, Y660): kesin olmayan sonuçtan sonraki denemeler aralıksızdı —
+    KararlilikIzci bir kez tamam olunca her karede True döner, 3 deneme ~1 sn'de tükeniyordu; geçici neden (ışık henüz açılmadı · uç meşgul)
+    bu sürede geçmez. SÖZLEŞME: denemeler arasında en az `_HAZIRLIK_ISARET_YENIDEN_ARALIK_SN`; ilk deneme beklemez; sayı tavanı AYNEN."""
+    saat = {"t": 100.0}
+    monkeypatch.setattr(air.time, "monotonic", lambda: saat["t"])
+    kamera = _SaatliKamera(_kareler(*range(1, 13)), saat)
+    aralik = getattr(air, "_HAZIRLIK_ISARET_YENIDEN_ARALIK_SN", 3.0)  # önce-KIRMIZI: eski kodda sabit yok
+    adim = int(aralik)
+    assert adim >= 2
+    denetim = _dongu(monkeypatch, [kamera], [True] * 10, aralik=aralik)
+    assert denetim == [1, 1 + adim, 1 + 2 * adim]

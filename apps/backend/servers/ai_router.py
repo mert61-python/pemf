@@ -2086,6 +2086,10 @@ _HAZIRLIK_ISARET_KARE = 3
 _HAZIRLIK_ISARET_AZAMI_DENEME = 3
 #: `kabin_isaret_konumu.guncelle` nedenleri — geçici (görüntü kalitesi · doğrulanmamış tek poz · uç meşgul) → yeniden denenir.
 _ISARET_YENIDEN_NEDENLER = frozenset({"kalite", "aday", "mesgul"})
+#: INC-B-25 (erken inceleme B:G5b-3b DG-4 · B-G5b-3b-4 / -02, Y660): yeniden denemeler arası en az bu kadar sn. KararlilikIzci bir kez tamam
+#: olunca her karede True döner → aralıksız 3 deneme ~1 sn'de tükeniyordu; geçici neden (ışık henüz açılmadı · uç meşgul) o sürede geçmez.
+#: İlk deneme beklemez; sayı tavanı ve yazım kararı AYNEN (kapı gevşemez, bobin sürülmez).
+_HAZIRLIK_ISARET_YENIDEN_ARALIK_SN = 3.0
 
 
 def _hazirlik_isaret_denetimi(cap, ilk_kare, sag) -> bool:
@@ -2190,6 +2194,7 @@ def _ai_hazirlik_loop():
     # UX-080: hazırlık başına kendiliğinden işaret denetimi — INC-B-20: kesin sonuca dek, en çok _HAZIRLIK_ISARET_AZAMI_DENEME
     _isaret_denendi = False
     _isaret_deneme = 0
+    _isaret_son = float("-inf")  # INC-B-25: son denemenin zamanı (monotonic) — ilk deneme beklemez
     try:
         while _ai_hazirlik_active:
             if _ai_hazirlik_started_at and (time.monotonic() - _ai_hazirlik_started_at) >= _AI_HAZIRLIK_TAVAN_S:
@@ -2213,8 +2218,13 @@ def _ai_hazirlik_loop():
             _ikize_paylas(frame)  # DI3: dijital ikiz kamerası AI Pro'nun karesini okur (ikinci VideoCapture yok)
             now = time.time()
             _kararli = _izci.kare(frame)
-            if _kararli and not _isaret_denendi:
+            if (
+                _kararli
+                and not _isaret_denendi
+                and time.monotonic() - _isaret_son >= _HAZIRLIK_ISARET_YENIDEN_ARALIK_SN
+            ):
                 _isaret_deneme += 1
+                _isaret_son = time.monotonic()
                 _yeniden = _hazirlik_isaret_denetimi(cap, frame, _sag)
                 _isaret_denendi = not _yeniden or _isaret_deneme >= _HAZIRLIK_ISARET_AZAMI_DENEME
             need_localize = _kararli and (
