@@ -80,15 +80,15 @@ export function IlkGirisAdKlinik({ kip, profil, onBitti }: { kip: UserMode; prof
 
   return (
     <Card style={styles.kart}>
-      <Text style={styles.baslik}>{t(arastirma ? "ayarlar.ilkGiris.baslikArastirma" : "ayarlar.ilkGiris.baslik")}</Text>
+      <Text style={styles.baslik}>{(arastirma ? t("ayarlar.ilkGiris.baslikArastirma") : t("ayarlar.ilkGiris.baslik"))}</Text>
       <Text style={styles.aciklama}>{t("ayarlar.ilkGiris.aciklama")}</Text>
       <Text style={styles.etiket}>{t("ayarlar.ilkGiris.adEtiketi")}</Text>
       <TextInput style={styles.giris} value={ad} onChangeText={setAd} accessibilityLabel={t("ayarlar.ilkGiris.adEtiketi")}
         placeholder={t("ayarlar.ilkGiris.adYer")} placeholderTextColor={colors.textSubtle} returnKeyType="next" />
-      <Text style={styles.etiket}>{t(arastirma ? "ayarlar.ilkGiris.kurumEtiketi" : "ayarlar.ilkGiris.klinikEtiketi")}</Text>
+      <Text style={styles.etiket}>{(arastirma ? t("ayarlar.ilkGiris.kurumEtiketi") : t("ayarlar.ilkGiris.klinikEtiketi"))}</Text>
       <TextInput style={styles.giris} value={kurum} onChangeText={setKurum}
-        accessibilityLabel={t(arastirma ? "ayarlar.ilkGiris.kurumEtiketi" : "ayarlar.ilkGiris.klinikEtiketi")}
-        placeholder={t(arastirma ? "ayarlar.hesap.kurumOrnek" : "ayarlar.hesap.klinikAdi")} placeholderTextColor={colors.textSubtle}
+        accessibilityLabel={(arastirma ? t("ayarlar.ilkGiris.kurumEtiketi") : t("ayarlar.ilkGiris.klinikEtiketi"))}
+        placeholder={(arastirma ? t("ayarlar.hesap.kurumOrnek") : t("ayarlar.hesap.klinikAdi"))} placeholderTextColor={colors.textSubtle}
         returnKeyType="done" onSubmitEditing={() => void kaydet()} />
       {hata ? <Text style={styles.hata} testID="ilk-giris-hata">{hata}</Text> : null}
       <View style={styles.satir}>
