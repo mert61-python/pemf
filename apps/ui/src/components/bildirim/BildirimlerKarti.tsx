@@ -1,0 +1,71 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * SHP-22 / BLD-K (D:G6a) — Ayarlar › Bildirimler kartı: hangi kanalın telefona düşeceği (Güvenlik · Seans · Bilgi) + BLD-5
+ * "seansa 2 dk kala" (seçimli, varsayılan AÇIK). Güvenlik kapatılabilir ama kart UYARIR (K-5 kritik metin). Uygulama içindeki zil
+ * hep tüm bildirimleri gösterir. Yalnız BİLEŞEN — SettingsScreen'e G6b bağlar (E:G5b-5 birleşince).
+ */
+import { useEffect, useState } from "react";
+import { StyleSheet, Switch, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { Card } from "@/components/ui/Card";
+import { VARSAYILAN_TERCIHLER, type BildirimTercihleri } from "@/services/cihazBildirimi";
+import { tercihleriOku, tercihleriYaz } from "@/services/bildirimTercihleri";
+import { colors, rf, rs, spacing, touch } from "@/theme/tokens";
+
+const SATIRLAR: (keyof BildirimTercihleri)[] = ["guvenlik", "seans", "ikiDakika", "bilgi"];
+
+export function BildirimlerKarti() {
+  const { t } = useTranslation();
+  const [tercih, setTercih] = useState<BildirimTercihleri | null>(null);
+
+  useEffect(() => {
+    let canli = true;
+    void tercihleriOku().then((tr) => {
+      if (canli) setTercih(tr);
+    });
+    return () => {
+      canli = false;
+    };
+  }, []);
+
+  const degistir = (k: keyof BildirimTercihleri, v: boolean) => {
+    const yeni = { ...(tercih ?? VARSAYILAN_TERCIHLER), [k]: v };
+    setTercih(yeni);
+    void tercihleriYaz(yeni);
+  };
+
+  return (
+    <Card style={styles.kart}>
+      <Text style={styles.baslik} accessibilityRole="header">
+        {t("bildirim.ayar.baslik")}
+      </Text>
+      <Text style={styles.aciklama}>{t("bildirim.ayar.aciklama")}</Text>
+      {SATIRLAR.map((k) => (
+        <View key={k} style={styles.satir}>
+          <Text style={styles.etiket}>{t(`bildirim.ayar.${k}`)}</Text>
+          <Switch
+            value={tercih?.[k] === true}
+            disabled={tercih === null || (k === "ikiDakika" && tercih.seans === false)}
+            onValueChange={(v) => degistir(k, v)}
+            accessibilityLabel={t(`bildirim.ayar.${k}`)}
+            testID={`bildirim-tercih-${k}`}
+          />
+        </View>
+      ))}
+      {tercih?.guvenlik === false && (
+        <Text style={styles.uyari} testID="bildirim-guvenlik-kapali-uyari" accessibilityRole="alert">
+          {t("bildirim.ayar.guvenlikKapaliUyari")}
+        </Text>
+      )}
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  kart: { gap: rs(8), marginTop: spacing.md },
+  baslik: { color: colors.text, fontSize: rf(15), fontWeight: "700" },
+  aciklama: { color: colors.textMuted, fontSize: rf(12) },
+  satir: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: touch.min },
+  etiket: { flex: 1, color: colors.text, fontSize: rf(14) },
+  uyari: { color: colors.warning, fontSize: rf(13), fontWeight: "700" },
+});

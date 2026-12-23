@@ -15835,6 +15835,72 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "G5b-3b (istem 136B, B1 İDEAL): kabin kurulum sihirbazı adım kabuğu — metin katalogdan (ai.kalibrasyon.kurulum.*)"
+  },
+  "apps/ui/src/services/cihazBildirimi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
+  },
+  "apps/ui/src/services/bildirimKoprusu.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
+  },
+  "apps/ui/src/services/bildirimTercihleri.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
+  },
+  "apps/ui/src/hooks/useCihazBildirimi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
+  },
+  "apps/ui/src/components/bildirim/BildirimIzinKarti.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
+  },
+  "apps/ui/src/components/bildirim/BildirimlerKarti.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
   }
  }
 }

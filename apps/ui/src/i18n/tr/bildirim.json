@@ -1,0 +1,24 @@
+{
+  "ayar": {
+    "aciklama": "Hangi olayların bu telefona bildirim olarak geleceğini seçin. Uygulama içindeki zil her zaman tüm bildirimleri gösterir.",
+    "baslik": "Bildirimler",
+    "bilgi": "Bilgi (analiz hazır, yeni sürüm)",
+    "guvenlik": "Güvenlik (ACİL DURDUR, durdurma doğrulanamadı, kart bağlantısı)",
+    "guvenlikKapaliUyari": "Güvenlik bildirimleri kapalı: durdurma doğrulanamazsa ya da kart bağlantısı koparsa bu telefona haber gelmez. Uyarılar yalnız uygulama içindeki zilde görünür.",
+    "ikiDakika": "Seansa 2 dk kala haber ver",
+    "seans": "Seans (bitti, kesildi, kabin sensörü)"
+  },
+  "izin": {
+    "baslik": "Bildirim izni",
+    "dugme": "İzin ver",
+    "neden": "Seans bittiğinde, kesildiğinde ya da ACİL DURDUR uygulandığında bu telefona haber verebilmemiz için bildirim izni gerekir. Bildirimlerde hasta adı yer almaz; hiçbir bilgi buluta gönderilmez.",
+    "reddedildi": "Bildirim izni kapalı. Telefonun Ayarlar › Uygulamalar › PEMF Vet › Bildirimler bölümünden açabilirsiniz.",
+    "verildi": "Bildirimler açık."
+  },
+  "kanal": {
+    "bilgi": "Bilgi",
+    "guvenlik": "Güvenlik",
+    "seans": "Seans"
+  },
+  "tekrar": "({{sayi}} kez)"
+}

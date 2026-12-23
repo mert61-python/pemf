@@ -1,0 +1,130 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * SHP-22 (D:G6a) — `useCihazBildirimi`: WS `cihaz_bildirimi` dinleyicisi → karar → yerel bildirim. Kanallar bir kez kurulur; profil /
+ * ön plan / tercih / hasta adı kararın GÜNCEL değerleriyle (dinleyici yeniden kurulmadan); modül ya da dinleyici yoksa no-op.
+ */
+let mockDinle: ((b: unknown) => void) | null = null;
+let mockDinleVar = true;
+const mockBirak = jest.fn();
+let mockHasta: { name: string; owner: string } | null = { name: "Pamuk", owner: "Ayşe" };
+jest.mock("@/context/LiveDataContext", () => ({
+  useLiveData: () => ({
+    snapshot: { patient: mockHasta },
+    cihazBildirimiDinle: mockDinleVar
+      ? (fn: (b: unknown) => void) => {
+          mockDinle = fn;
+          return mockBirak;
+        }
+      : undefined,
+  }),
+}));
+let mockMod: string | null = "veterinarian";
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockMod }) }));
+let mockOnPlanda = false;
+jest.mock("@/hooks/useSayfaGorunur", () => ({ useSayfaGorunur: () => mockOnPlanda }));
+const mockGoster = jest.fn(async (..._a: unknown[]) => true);
+const mockKur = jest.fn(async (..._a: unknown[]) => true);
+jest.mock("@/services/bildirimKoprusu", () => ({
+  expoBildirimModulu: () => null,
+  kanallariKur: (...a: unknown[]) => mockKur(...a),
+  bildirimGoster: (...a: unknown[]) => mockGoster(...a),
+}));
+
+import { act, renderHook } from "@testing-library/react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useCihazBildirimi } from "@/hooks/useCihazBildirimi";
+import { tercihleriYaz } from "@/services/bildirimTercihleri";
+import { VARSAYILAN_TERCIHLER } from "@/services/cihazBildirimi";
+import type { ExpoBildirimModulu } from "@/services/bildirimKoprusu";
+
+const MOD = {} as ExpoBildirimModulu;
+const ileti = (x: Record<string, unknown> = {}) => ({
+  kimlik: "k-1",
+  tur: "BLD-1",
+  kanal: "guvenlik",
+  mesajlar: { tr: "Pamuk için STOP DOĞRULANAMADI", en: "x" },
+  tekrar: 1,
+  ...x,
+});
+
+beforeEach(async () => {
+  await AsyncStorage.clear();
+  mockDinle = null;
+  mockDinleVar = true;
+  mockMod = "veterinarian";
+  mockOnPlanda = false;
+  mockHasta = { name: "Pamuk", owner: "Ayşe" };
+  mockGoster.mockClear();
+  mockKur.mockClear();
+  mockBirak.mockClear();
+});
+
+it("KRİTİK: dinleyici iletiyi karar → yerel bildirime çevirir; hasta adı gövdede YOK; kanallar kurulur", async () => {
+  const h = renderHook(() => useCihazBildirimi(MOD));
+  await act(async () => undefined);
+  expect(mockKur).toHaveBeenCalledTimes(1);
+  act(() => mockDinle?.(ileti()));
+  expect(mockGoster).toHaveBeenCalledTimes(1);
+  const [karar, mod] = mockGoster.mock.calls[0] as unknown as [{ govde: string; identifier: string }, unknown];
+  expect(karar.identifier).toBe("pemf-k-1");
+  expect(karar.govde).not.toContain("Pamuk");
+  expect(mod).toBe(MOD);
+  h.unmount();
+  expect(mockBirak).toHaveBeenCalled();
+});
+
+it("KRİTİK (BLD-K): ev sahibi profilinde güvenlik bildirimi GİTMEZ; değişen profil dinleyici yeniden kurulmadan uygulanır", async () => {
+  const h = renderHook(() => useCihazBildirimi(MOD));
+  await act(async () => undefined);
+  mockMod = "pet_owner";
+  h.rerender({});
+  act(() => mockDinle?.(ileti()));
+  expect(mockGoster).not.toHaveBeenCalled();
+  mockHasta = null;
+  mockMod = "researcher";
+  mockOnPlanda = true;
+  h.rerender({});
+  act(() => mockDinle?.(ileti({ kanal: "seans", tur: "SEANS-BITTI" })));
+  expect(mockGoster).not.toHaveBeenCalled(); // önde: yalnız güvenlik
+  act(() => mockDinle?.(ileti()));
+  expect(mockGoster).toHaveBeenCalledTimes(1);
+});
+
+it("tercih: kayıtlı ve sonradan değişen tercih uygulanır", async () => {
+  await tercihleriYaz({ ...VARSAYILAN_TERCIHLER, guvenlik: false });
+  const h = renderHook(() => useCihazBildirimi(MOD));
+  await act(async () => undefined);
+  act(() => mockDinle?.(ileti()));
+  expect(mockGoster).not.toHaveBeenCalled();
+  await act(async () => {
+    await tercihleriYaz({ ...VARSAYILAN_TERCIHLER });
+  });
+  act(() => mockDinle?.(ileti()));
+  expect(mockGoster).toHaveBeenCalledTimes(1);
+  h.unmount();
+});
+
+it("modül yoksa (web / iOS) hiçbir şey kurmaz; dinleyici yoksa kanal kurar ama dinlemez", async () => {
+  const h = renderHook(() => useCihazBildirimi(null));
+  await act(async () => undefined);
+  expect(mockKur).not.toHaveBeenCalled();
+  expect(mockDinle).toBeNull();
+  h.unmount();
+  mockDinleVar = false;
+  const h2 = renderHook(() => useCihazBildirimi(MOD));
+  await act(async () => undefined);
+  expect(mockKur).toHaveBeenCalledTimes(1);
+  expect(mockDinle).toBeNull();
+  h2.unmount();
+  const h3 = renderHook(() => useCihazBildirimi());
+  await act(async () => undefined);
+  expect(mockKur).toHaveBeenCalledTimes(1); // varsayılan modül null → kurulmaz
+  h3.unmount();
+});
+
+it("söküldükten sonra gelen tercih okuması durum yazmaz (canlı bayrağı)", async () => {
+  const h = renderHook(() => useCihazBildirimi(MOD));
+  h.unmount();
+  await act(async () => undefined);
+  expect(mockGoster).not.toHaveBeenCalled();
+});

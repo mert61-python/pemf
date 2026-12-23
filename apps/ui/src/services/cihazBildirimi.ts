@@ -1,0 +1,126 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * SHP-22 / BLD-K (Y554 · Y567 · istem 136 D:G6a) — TELEFON (cihaz) BİLDİRİMİ ÇEKİRDEĞİ: saf karar işlevi.
+ * ==========================================================================================================
+ * Sunucu, zil bildirimlerinin SEÇİLMİŞ alt kümesini (BLD-1…8 + seans bitti / kesildi / ACİL DURDUR) WS `cihaz_bildirimi` iletisiyle
+ * yollar (`live_state.cihaz_bildirimi_yayinla`; aynı olay 60 sn içinde AYNI `kimlik` + `tekrar` → telefonda TEK bildirim, güncellenir).
+ * Bu dosya React / React Native / expo İÇE ALMAZ: iletiyi, profili, tercihleri ve ön plan durumunu alır, gösterilecek bildirimi ya da
+ * `null` döner. Gösterme `bildirimKoprusu.ts`'te (expo-notifications'ı içe alan TEK dosya), abonelik `useCihazBildirimi`'de.
+ *
+ * KURALLAR (BLD-K):
+ *  · ev sahibi profiline (pet_owner) cihaz bildirimi GİTMEZ — yalnız BLD-10 (analiz bitti, G6b) · profil seçilmemişse (null) GİTMEZ;
+ *  · kanal tercihi (Ayarlar › Bildirimler, `BildirimlerKarti`): Seans / Bilgi kapatılabilir; Güvenlik de kapatılabilir ama kart UYARIR;
+ *    BLD-5 ("seansa 2 dk kaldı") ayrıca seçimli, varsayılan AÇIK;
+ *  · uygulama ÖNDEYKEN yalnız Güvenlik telefona düşer (Seans / Bilgi zilde zaten görünür);
+ *  · bildirimde hasta adı YOK (kilit ekranı dahil): sunucu metni adsızdır; savunma olarak bilinen hasta adları gövdeden ÇIKARILIR;
+ *  · bulut push YOK (Y566): içerik yalnız mevcut yerel bağlantıdan gelir — kapı `cihazBildirimi.bulutPushYok.test.ts`.
+ */
+
+export type BildirimKanali = "guvenlik" | "seans" | "bilgi";
+export const BILDIRIM_KANALLARI: readonly BildirimKanali[] = ["guvenlik", "seans", "bilgi"];
+
+/** Sunucunun WS `cihaz_bildirimi` iletisinin `data` alanı (`live_state.cihaz_bildirimi_yayinla`). */
+export interface CihazBildirimi {
+  kimlik: string;
+  tur: string;
+  kanal: BildirimKanali;
+  duzey?: string;
+  mesajlar: { tr?: string; en?: string };
+  tekrar?: number;
+  zaman?: string;
+}
+
+export interface BildirimTercihleri {
+  guvenlik: boolean;
+  seans: boolean;
+  bilgi: boolean;
+  /** BLD-5 "seansa 2 dk kaldı" (seçimli, varsayılan AÇIK). */
+  ikiDakika: boolean;
+}
+
+export const VARSAYILAN_TERCIHLER: BildirimTercihleri = { guvenlik: true, seans: true, bilgi: true, ikiDakika: true };
+
+/** Ev sahibine giden TEK tür (BLD-10, G6b ai_router kancası). */
+export const EV_SAHIBINE_GIDEN_TURLER: ReadonlySet<string> = new Set(["BLD-10"]);
+
+/** Dokununca açılacak ekran (bağlama G6b'de; burada yalnız hedef adı). */
+export type BildirimHedefi = "kontrol" | "eslesme" | "gecmis";
+const HEDEFLER: Record<string, BildirimHedefi> = { "BLD-8": "eslesme", "BLD-10": "gecmis" };
+
+export interface BildirimKarari {
+  /** expo `identifier` — aynı kimlik aynı bildirimi DEĞİŞTİRİR (60 sn kuralı: telefonda tek bildirim). */
+  identifier: string;
+  kanalId: string;
+  kanal: BildirimKanali;
+  baslik: string;
+  govde: string;
+  hedef: BildirimHedefi;
+}
+
+export type Ceviri = (anahtar: string, secenek?: Record<string, unknown>) => string;
+
+export interface KararBaglami {
+  /** `useUserMode().userMode` — "pet_owner" | "veterinarian" | "researcher" | null. */
+  mod: string | null | undefined;
+  tercih: BildirimTercihleri;
+  onPlanda: boolean;
+  dil: string;
+  t: Ceviri;
+  /** Savunma: bilinen hasta adları (canlı hasta) — gövdede geçerse çıkarılır. */
+  gizliAdlar?: readonly (string | null | undefined)[];
+}
+
+export function kanalKimligi(kanal: BildirimKanali): string {
+  return `pemf-${kanal}`;
+}
+
+/** BLD-K: bu profil cihaz bildirimi alır mı? Ev sahibi yalnız BLD-10; profil yoksa hiçbiri. */
+export function cihazBildirimiAlirMi(mod: string | null | undefined, tur: string): boolean {
+  if (!mod) return false;
+  if (mod === "pet_owner") return EV_SAHIBINE_GIDEN_TURLER.has(tur);
+  return true;
+}
+
+function gecerliMi(b: unknown): b is CihazBildirimi {
+  if (!b || typeof b !== "object") return false;
+  const x = b as Partial<CihazBildirimi>;
+  return (
+    typeof x.kimlik === "string" &&
+    x.kimlik.length > 0 &&
+    typeof x.tur === "string" &&
+    BILDIRIM_KANALLARI.includes(x.kanal as BildirimKanali) &&
+    !!x.mesajlar &&
+    typeof x.mesajlar === "object"
+  );
+}
+
+function adlariCikar(govde: string, adlar: readonly (string | null | undefined)[] | undefined): string {
+  let sonuc = govde;
+  for (const ad of adlar ?? []) {
+    const a = typeof ad === "string" ? ad.trim() : "";
+    if (a.length >= 2) sonuc = sonuc.split(a).join("—");
+  }
+  return sonuc;
+}
+
+/** Gösterilecek cihaz bildirimi ya da `null` (gösterilmez). HİÇBİR koşulda fırlatmaz. */
+export function bildirimKarari(b: unknown, ctx: KararBaglami): BildirimKarari | null {
+  if (!gecerliMi(b)) return null;
+  if (!cihazBildirimiAlirMi(ctx.mod, b.tur)) return null;
+  if (!ctx.tercih[b.kanal]) return null;
+  if (b.tur === "BLD-5" && !ctx.tercih.ikiDakika) return null;
+  if (ctx.onPlanda && b.kanal !== "guvenlik") return null;
+  const ham = (ctx.dil === "en" ? b.mesajlar.en : b.mesajlar.tr) || b.mesajlar.tr || b.mesajlar.en || "";
+  if (!ham.trim()) return null;
+  let govde = adlariCikar(ham, ctx.gizliAdlar);
+  const tekrar = Number(b.tekrar);
+  if (Number.isFinite(tekrar) && tekrar > 1) govde = `${govde} ${ctx.t("bildirim.tekrar", { sayi: tekrar })}`;
+  return {
+    identifier: `pemf-${b.kimlik}`,
+    kanalId: kanalKimligi(b.kanal),
+    kanal: b.kanal,
+    baslik: ctx.t(`bildirim.kanal.${b.kanal}`),
+    govde,
+    hedef: HEDEFLER[b.tur] ?? "kontrol",
+  };
+}

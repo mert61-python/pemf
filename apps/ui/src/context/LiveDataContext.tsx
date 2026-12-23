@@ -20,6 +20,7 @@ import { serviceConfig, loadStoredApiToken } from "@/services/config";
 import { apiGet, apiPost } from "@/services/apiClient";
 import { connectPemfWebSocket, WsMessage, type WsKontrol } from "@/services/wsClient";
 import type { AlanHaritasiVerisi } from "@/services/alanHaritasi";
+import type { CihazBildirimi } from "@/services/cihazBildirimi";
 import { discoverBackend } from "@/services/discovery";
 import { eslesmeDinle, eslesmeGerekliMi, eslesmeTamam } from "@/services/eslesmeDurumu";
 import { mockSnapshot } from "@/services/mockData";
@@ -218,11 +219,15 @@ export interface LiveDataContextValue {
   /** DI2: `ikiz_geometri` / `ikiz_sensor` / `ikiz_hedef` dinleyicisi — React durumuna YAZILMAZ (≤ 10 Hz uygulamayı yeniden çizmesin);
    *  dönen işlev dinleyiciyi bırakır. */
   ikizDinle?: (dinleyici: IkizDinleyici) => () => void;
+  /** SHP-22 (D:G6a): WS `cihaz_bildirimi` dinleyicisi (zilin sunucuda SEÇİLMİŞ alt kümesi) — React durumuna YAZILMAZ, zile dokunmaz;
+   *  tüketici `useCihazBildirimi`. Dönen işlev dinleyiciyi bırakır. */
+  cihazBildirimiDinle?: (dinleyici: CihazBildirimiDinleyici) => () => void;
   /** SHP-6: bu telefon cihazla eşleştirilmemiş (ya da eşleşmesi kaldırıldı) — `eslesmeDurumu` sinyali. Göstergeler "canlı" demez. */
   eslesmemis?: boolean;
 }
 
 export type IkizDinleyici = (tur: string, veri: unknown) => void;
+export type CihazBildirimiDinleyici = (bildirim: CihazBildirimi) => void;
 const IKIZ_WS_TURLERI = new Set(["ikiz_geometri", "ikiz_sensor", "ikiz_hedef"]);
 
 const LiveDataContext = createContext<LiveDataContextValue>({
@@ -257,6 +262,8 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   // DI2 (istem 98): dijital ikiz v2 — abone sayacı + dinleyiciler (durumsuz).
   const ikizAboneSayisiRef = useRef(0);
   const ikizDinleyicileriRef = useRef(new Set<IkizDinleyici>());
+  // SHP-22 (D:G6a): cihaz bildirimi dinleyicileri (durumsuz).
+  const cihazBildirimiDinleyicileriRef = useRef(new Set<CihazBildirimiDinleyici>());
   // Faz3 medikal-güvenlik: GERÇEK veri geldi mi + son veri zamanı → donmuş/örnek veriyi 'canlı' gösterme.
   const [haveRealData, setHaveRealData] = useState(false);
   const lastDataTsRef = useRef(0);
@@ -332,6 +339,17 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
           } catch {
             /* bir dinleyicinin hatası diğerlerini ve canlı akışı bozmaz */
           }
+        }
+      }
+      return;
+    }
+    // SHP-22 (D:G6a): cihaz bildirimi yalnız dinleyicilere (zil `notification` iletisiyle AYRICA gelir); telemetri SAYILMAZ.
+    if ((msg.type as string) === "cihaz_bildirimi") {
+      for (const d of [...cihazBildirimiDinleyicileriRef.current]) {
+        try {
+          d(msg.data as CihazBildirimi);
+        } catch {
+          /* bir dinleyicinin hatası diğerlerini ve canlı akışı bozmaz */
         }
       }
       return;
@@ -673,6 +691,12 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
       ikizDinleyicileriRef.current.delete(dinleyici);
     };
   }, []);
+  const cihazBildirimiDinle = useCallback((dinleyici: CihazBildirimiDinleyici) => {
+    cihazBildirimiDinleyicileriRef.current.add(dinleyici);
+    return () => {
+      cihazBildirimiDinleyicileriRef.current.delete(dinleyici);
+    };
+  }, []);
   useEffect(() => {
     if (!tokenLoaded) return;
     const kontrol: WsKontrol = {
@@ -857,11 +881,12 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
       alanAbone,
       ikizAbone,
       ikizDinle,
+      cihazBildirimiDinle,
       eslesmemis,
     }),
     [snapshot, sensorHistory, wsConnected, unreadCount, markAllRead,
      clearNotifications, refresh, connectionQuality, telemetryStale, haveRealData, sonVeriZamani, reconnect,
-     aiVisionData, aiVisionFresh, donanimBelirsiz, alanHaritasi, alanAbone, ikizAbone, ikizDinle, eslesmemis]
+     aiVisionData, aiVisionFresh, donanimBelirsiz, alanHaritasi, alanAbone, ikizAbone, ikizDinle, cihazBildirimiDinle, eslesmemis]
   );
 
   return <LiveDataContext.Provider value={value}>{children}</LiveDataContext.Provider>;

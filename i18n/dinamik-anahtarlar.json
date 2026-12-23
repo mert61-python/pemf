@@ -468,6 +468,22 @@
    "onek": "",
    "degerler": ["ai.kalibrasyon.paket.neden.aktarimBozuk", "ai.kalibrasyon.paket.neden.zipYapisiBozuk"],
    "gerekce": "İstem 110 R1 (tezgâh 09-12 KI2 kırpık paket): `PaketHatasi.neden_anahtari` KAPALI küme — yalnız bu modülün iki `raise PaketHatasi(\"zipDegil\", neden_anahtari=…)` satırı (zip yapısı okunamadı · base64 aktarımı bozuk)"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "apps/ui/src/components/bildirim/BildirimlerKarti.tsx",
+   "ifade": "t(`bildirim.ayar.${k}`)",
+   "onek": "bildirim.ayar.",
+   "degerler": ["guvenlik", "seans", "ikiDakika", "bilgi"],
+   "gerekce": "SHP-22 (D:G6a): tercih satırı etiketi — değer kümesi `SATIRLAR` sabit dizisi (BildirimTercihleri anahtarları)"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "apps/ui/src/services/bildirimKoprusu.ts",
+   "ifade": "t(`bildirim.kanal.${kanal}`)",
+   "onek": "bildirim.kanal.",
+   "degerler": ["guvenlik", "seans", "bilgi"],
+   "gerekce": "SHP-22 (D:G6a): Android bildirim kanalı adı — değer kümesi `BILDIRIM_KANALLARI` sabit dizisi"
   }
  ]
 }

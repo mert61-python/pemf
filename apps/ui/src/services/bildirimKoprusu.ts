@@ -1,0 +1,134 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * SHP-22 (D:G6a) — expo-notifications KÖPRÜSÜ: paketi İÇE ALAN TEK DOSYA (kapı `cihazBildirimi.bulutPushYok.test.ts`).
+ * =============================================================================================================
+ *  · YALNIZ Android'de yüklenir (tembel `require`): web'de paket `UnavailabilityError` atar / uyarı basar, iOS derlenmiyor (K-d9).
+ *  · YEREL bildirim: `scheduleNotificationAsync` + `trigger: { channelId }` (hemen). Bulut push / jeton kaydı YOK (Y566) — push jeton
+ *    API'leri bu dosyada da ÇAĞRILMAZ; kapı kaynakta yasaklar.
+ *  · Üç kanal (BLD-K): Güvenlik (yüksek, sesli) · Seans (varsayılan) · Bilgi (düşük, sessiz).
+ *  · HİÇBİR işlev fırlatmaz: bildirim bir KOLAYLIKTIR, ACİL DURDUR / seans akışını bozamaz (hata günlüğe, sonuç `false` / durum).
+ * Bağımlılık `mod` argümanıyla verilir (test sahtesi); verilmezse Android'de paket yüklenir.
+ */
+import { Platform } from "react-native";
+import { BILDIRIM_KANALLARI, kanalKimligi, type BildirimKanali, type BildirimKarari, type BildirimHedefi, type Ceviri } from "@/services/cihazBildirimi";
+
+/** expo-notifications'tan kullanılan dar yüzey (tip bağımlılığı paketin kendisine bağlanmaz — web derlemesi paketi görmez). */
+export interface ExpoBildirimModulu {
+  AndroidImportance: { HIGH: number; DEFAULT: number; LOW: number };
+  setNotificationHandler: (h: unknown) => void;
+  setNotificationChannelAsync: (id: string, kanal: Record<string, unknown>) => Promise<unknown>;
+  scheduleNotificationAsync: (istek: Record<string, unknown>) => Promise<string>;
+  getPermissionsAsync: () => Promise<{ granted?: boolean; status?: string; canAskAgain?: boolean }>;
+  requestPermissionsAsync: () => Promise<{ granted?: boolean; status?: string; canAskAgain?: boolean }>;
+  addNotificationResponseReceivedListener: (fn: (yanit: unknown) => void) => { remove: () => void };
+}
+
+let _yuklu: ExpoBildirimModulu | null | undefined;
+
+/** Android'de paketi yükler (bir kez); başka platformda ya da yüklenemezse `null`. */
+export function expoBildirimModulu(platform: string = Platform.OS): ExpoBildirimModulu | null {
+  if (platform !== "android") return null;
+  if (_yuklu === undefined) {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      _yuklu = require("expo-notifications") as ExpoBildirimModulu;
+    } catch {
+      _yuklu = null;
+    }
+  }
+  return _yuklu;
+}
+
+/** Yalnız test: önbelleği sıfırlar. */
+export function __koprusuSifirla(): void {
+  _yuklu = undefined;
+}
+
+function _onem(mod: ExpoBildirimModulu, kanal: BildirimKanali): number {
+  if (kanal === "guvenlik") return mod.AndroidImportance.HIGH;
+  if (kanal === "seans") return mod.AndroidImportance.DEFAULT;
+  return mod.AndroidImportance.LOW;
+}
+
+/** Üç kanalı (adları kullanıcının dilinde) kurar + ön planda gösterim kuralını ayarlar. Başarı `true`. */
+export async function kanallariKur(t: Ceviri, mod: ExpoBildirimModulu | null = expoBildirimModulu()): Promise<boolean> {
+  if (!mod) return false;
+  try {
+    mod.setNotificationHandler({
+      handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+    });
+    for (const kanal of BILDIRIM_KANALLARI) {
+      await mod.setNotificationChannelAsync(kanalKimligi(kanal), {
+        name: t(`bildirim.kanal.${kanal}`),
+        importance: _onem(mod, kanal),
+        ...(kanal === "bilgi" ? { sound: null } : {}),
+        ...(kanal === "guvenlik" ? { vibrationPattern: [0, 400, 200, 400], bypassDnd: false } : {}),
+      });
+    }
+    return true;
+  } catch (e) {
+    console.warn("bildirim kanalları kurulamadı (uygulama içi zil sürer)", e);
+    return false;
+  }
+}
+
+export type IzinDurumu = "verildi" | "reddedildi" | "sorulmadi" | "desteklenmiyor";
+
+function _durum(s: { granted?: boolean; status?: string; canAskAgain?: boolean } | null | undefined): IzinDurumu {
+  if (s?.granted || s?.status === "granted") return "verildi";
+  if (s?.status === "denied") return "reddedildi";
+  return "sorulmadi";
+}
+
+export async function izinDurumu(mod: ExpoBildirimModulu | null = expoBildirimModulu()): Promise<IzinDurumu> {
+  if (!mod) return "desteklenmiyor";
+  try {
+    return _durum(await mod.getPermissionsAsync());
+  } catch {
+    return "sorulmadi";
+  }
+}
+
+/** İzni ister (Android 13+ sistem penceresi). Nedeni söyleyen kart (`BildirimIzinKarti`) çağırır — açılışta kendiliğinden SORULMAZ. */
+export async function izinIste(mod: ExpoBildirimModulu | null = expoBildirimModulu()): Promise<IzinDurumu> {
+  if (!mod) return "desteklenmiyor";
+  try {
+    return _durum(await mod.requestPermissionsAsync());
+  } catch {
+    return "sorulmadi";
+  }
+}
+
+/** Kararı yerel bildirim olarak gösterir (aynı `identifier` var olanı DEĞİŞTİRİR). Başarı `true`; fırlatmaz. */
+export async function bildirimGoster(k: BildirimKarari, mod: ExpoBildirimModulu | null = expoBildirimModulu()): Promise<boolean> {
+  if (!mod) return false;
+  try {
+    await mod.scheduleNotificationAsync({
+      identifier: k.identifier,
+      content: { title: k.baslik, body: k.govde, data: { hedef: k.hedef, kanal: k.kanal } },
+      trigger: { channelId: k.kanalId },
+    });
+    return true;
+  } catch (e) {
+    console.warn("cihaz bildirimi gösterilemedi (zil sürer)", e);
+    return false;
+  }
+}
+
+/** Bildirime dokunulunca hedef ekran (`kontrol` / `eslesme` / `gecmis`); bağlama G6b'de. Dönen işlev dinlemeyi bırakır. */
+export function dokunmaDinle(
+  fn: (hedef: BildirimHedefi) => void,
+  mod: ExpoBildirimModulu | null = expoBildirimModulu(),
+): () => void {
+  if (!mod) return () => undefined;
+  try {
+    const abone = mod.addNotificationResponseReceivedListener((yanit) => {
+      const hedef = (yanit as { notification?: { request?: { content?: { data?: { hedef?: unknown } } } } })?.notification?.request?.content
+        ?.data?.hedef;
+      if (hedef === "kontrol" || hedef === "eslesme" || hedef === "gecmis") fn(hedef);
+    });
+    return () => abone.remove();
+  } catch {
+    return () => undefined;
+  }
+}

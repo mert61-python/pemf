@@ -3781,6 +3781,13 @@
    "tur": "seans",
    "kaynak": "apps/ui/src/components/domain/AiProPanel.tsx",
    "aciklama": "TE-4 · Y521: duraklatılan seansı bitir (= Durdur) düğmesi"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "bildirim.ayar.guvenlikKapaliUyari",
+   "tur": "estop",
+   "kaynak": "apps/ui/src/components/bildirim/BildirimlerKarti.tsx",
+   "aciklama": "SHP-22 / BLD-K (D:G6a): Güvenlik bildirimleri kapatılınca uyarı — durdurma doğrulanamazsa / kart koparsa telefona haber gelmez"
   }
  ],
  "bekleyen": [

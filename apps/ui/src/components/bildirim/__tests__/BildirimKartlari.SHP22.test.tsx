@@ -1,0 +1,123 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * SHP-22 (D:G6a) — İzin kartı (izin İLK seansta, NEDENİ söylenerek; sistem penceresi YALNIZ "İzin ver"le) + Bildirimler kartı (kanal
+ * anahtarları; Güvenlik kapatılınca KRİTİK uyarı TR + EN; "2 dk kala" Seans kapalıyken pasif). Yalnız BİLEŞEN — ekrana bağlanmaz.
+ */
+import React from "react";
+import { act, fireEvent, render } from "@testing-library/react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { BildirimIzinKarti } from "@/components/bildirim/BildirimIzinKarti";
+import { BildirimlerKarti } from "@/components/bildirim/BildirimlerKarti";
+import { tercihleriOku } from "@/services/bildirimTercihleri";
+import { VARSAYILAN_TERCIHLER } from "@/services/cihazBildirimi";
+import type { ExpoBildirimModulu } from "@/services/bildirimKoprusu";
+import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { dilSec } from "@/i18n";
+import i18n from "i18next";
+
+const depo = { setItem: async () => undefined };
+function mod(durum: Record<string, unknown>, istek: Record<string, unknown> = { granted: true, status: "granted" }) {
+  return {
+    AndroidImportance: { HIGH: 6, DEFAULT: 5, LOW: 4 },
+    getPermissionsAsync: jest.fn(async () => durum),
+    requestPermissionsAsync: jest.fn(async () => istek),
+  } as unknown as ExpoBildirimModulu & { requestPermissionsAsync: jest.Mock };
+}
+
+beforeEach(async () => {
+  await AsyncStorage.clear();
+});
+afterEach(async () => {
+  __bayrakTestiAyarla(null);
+  await act(async () => {
+    await dilSec("tr", depo);
+  });
+});
+
+describe("BildirimIzinKarti", () => {
+  it("KRİTİK: sorulmamışken NEDENİ söyler, sistem penceresi YALNIZ 'İzin ver'e basınca; verilince kart kalkar", async () => {
+    const m = mod({ granted: false, status: "undetermined" });
+    const sonuc = jest.fn();
+    const u = render(<BildirimIzinKarti mod={m} onSonuc={sonuc} />);
+    await act(async () => undefined);
+    expect(u.getByText(i18n.t("bildirim.izin.neden"))).toBeTruthy();
+    expect(i18n.t("bildirim.izin.neden")).toContain("hasta adı yer almaz");
+    expect(m.requestPermissionsAsync).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.press(u.getByText(i18n.t("bildirim.izin.dugme")));
+    });
+    expect(m.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+    expect(sonuc).toHaveBeenCalledWith("verildi");
+    expect(u.queryByText(i18n.t("bildirim.izin.neden"))).toBeNull();
+  });
+
+  it("reddedilmişse düğme yerine telefon ayarı yolu; verilmiş / desteklenmiyorsa hiç çizmez", async () => {
+    const u = render(<BildirimIzinKarti mod={mod({ status: "denied", canAskAgain: false })} />);
+    await act(async () => undefined);
+    expect(u.getByTestId("bildirim-izin-reddedildi")).toBeTruthy();
+    expect(u.queryByText(i18n.t("bildirim.izin.dugme"))).toBeNull();
+    const v = render(<BildirimIzinKarti mod={mod({ granted: true })} />);
+    await act(async () => undefined);
+    expect(v.toJSON()).toBeNull();
+    const w = render(<BildirimIzinKarti mod={null} />);
+    await act(async () => undefined);
+    expect(w.toJSON()).toBeNull();
+    const x = render(<BildirimIzinKarti />);
+    await act(async () => undefined);
+    expect(x.toJSON()).toBeNull(); // varsayılan modül (jest: Android değil)
+  });
+
+  it("izin isteği reddedilirse kart reddedildi metnine geçer; söküldükten sonraki yanıt yazılmaz", async () => {
+    const m = mod({ status: "undetermined" }, { status: "denied" });
+    const u = render(<BildirimIzinKarti mod={m} />);
+    await act(async () => undefined);
+    await act(async () => {
+      fireEvent.press(u.getByText(i18n.t("bildirim.izin.dugme")));
+    });
+    expect(u.getByTestId("bildirim-izin-reddedildi")).toBeTruthy();
+    const s = render(<BildirimIzinKarti mod={mod({ status: "undetermined" })} />);
+    s.unmount();
+    await act(async () => undefined);
+  });
+});
+
+describe("BildirimlerKarti", () => {
+  it("varsayılan hepsi AÇIK; Seans kapanınca '2 dk kala' pasif; değişiklik yerel depoya yazılır", async () => {
+    const u = render(<BildirimlerKarti />);
+    await act(async () => undefined);
+    for (const k of ["guvenlik", "seans", "ikiDakika", "bilgi"]) expect(u.getByTestId(`bildirim-tercih-${k}`).props.value).toBe(true);
+    await act(async () => {
+      fireEvent(u.getByTestId("bildirim-tercih-seans"), "valueChange", false);
+    });
+    expect(u.getByTestId("bildirim-tercih-ikiDakika").props.disabled).toBe(true);
+    expect(await tercihleriOku()).toEqual({ ...VARSAYILAN_TERCIHLER, seans: false });
+    expect(u.queryByTestId("bildirim-guvenlik-kapali-uyari")).toBeNull();
+  });
+
+  it.each(["tr", "en"] as const)("KRİTİK (%s): Güvenlik kapatılınca uyarı — telefona haber gelmeyeceğini söyler", async (d) => {
+    __bayrakTestiAyarla(d === "en" ? true : null);
+    await act(async () => {
+      await dilSec(d, depo);
+    });
+    const u = render(<BildirimlerKarti />);
+    await act(async () => undefined);
+    await act(async () => {
+      fireEvent(u.getByTestId("bildirim-tercih-guvenlik"), "valueChange", false);
+    });
+    const uyari = u.getByTestId("bildirim-guvenlik-kapali-uyari");
+    expect(uyari.props.children).toBe(
+      d === "tr"
+        ? "Güvenlik bildirimleri kapalı: durdurma doğrulanamazsa ya da kart bağlantısı koparsa bu telefona haber gelmez. Uyarılar yalnız uygulama içindeki zilde görünür."
+        : "Safety notifications are off: if a stop cannot be confirmed or the board connection drops, this phone will not be notified. Warnings appear only in the in-app bell.",
+    );
+  });
+
+  it("tercih okunmadan önce anahtarlar pasif; söküldükten sonra okuma durum yazmaz", async () => {
+    const u = render(<BildirimlerKarti />);
+    expect(u.getByTestId("bildirim-tercih-guvenlik").props.disabled).toBe(true);
+    fireEvent(u.getByTestId("bildirim-tercih-bilgi"), "valueChange", false); // okunmadan: varsayılan üstüne
+    u.unmount();
+    await act(async () => undefined);
+    expect((await tercihleriOku()).bilgi).toBe(false);
+  });
+});
