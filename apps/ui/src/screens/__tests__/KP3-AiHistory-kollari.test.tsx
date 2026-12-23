@@ -39,9 +39,10 @@ async function ekran(ilk: unknown) {
   return u;
 }
 const p2 = (x: number) => String(x).padStart(2, "0");
+// INC-D-3 (UX-077): tarih uygulamanın TEK biçiminde (`utils/tarihBicimi`: TR "21.12.2026 23:22") — eskiden ISO benzeri "2026-12-21 23:22".
 const yerel = (ms: number) => {
   const d = new Date(ms);
-  return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  return `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
 };
 
 beforeEach(() => mockApiGet.mockReset());
@@ -53,8 +54,9 @@ it("tarih: saniye / milisaniye epoch (sayı ya da rakam dizgesi) yerel biçimde;
     kayit(3, { created_at: "2026-09-09T11:53:42.123", result_summary: "s-iso" }),
     kayit(4, { created_at: null, result_summary: "s-bos" }),
   ]));
-  expect(u.getAllByText(yerel(1_700_000_000_000)).length).toBe(2);
-  expect(u.getByText("2026-09-09 11:53")).toBeTruthy();
+  expect(u.queryAllByText(yerel(1_700_000_000_000)).length).toBe(2);
+  expect(u.queryByText("09.09.2026 11:53")).not.toBeNull(); // INC-D-3: tek biçim
+  expect(u.queryByText("2026-09-09 11:53")).toBeNull();
   expect(u.getByText("s-bos")).toBeTruthy(); // çökmeden çizildi
 });
 

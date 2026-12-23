@@ -29,6 +29,7 @@ import {
   yalnizKendiSilmeMetni,
 } from "@/utils/patientScope";
 import { downloadFileWithAuth } from "@/services/dosyaIndir";
+import { tarihSaatMetni } from "@/utils/tarihBicimi";
 import i18n from "i18next";
 import { emitToast } from "@/services/toastBridge";
 import { TakipGrafigi } from "@/components/domain/TakipGrafigi";
@@ -88,15 +89,13 @@ function fmtDate(iso: unknown): string {
   // YÜKSEK fix: created_at her zaman ISO string OLMAYABİLİR (backend epoch/number dönebilir). Ham `.replace`
   // çağrısı string olmayan değerde TypeError fırlatıp TÜM sekmeyi ErrorBoundary'e düşürüyordu. Güvenli çöz:
   if (iso == null || iso === "") return "";
+  // INC-D-3 (UX-077): uygulamanın TEK tarih biçimi (`utils/tarihBicimi`: TR "21.12.2026 23:22", EN dile göre) — eskiden "2026-12-21 23:22".
   if (typeof iso === "number" || /^\d+$/.test(String(iso))) {
     const n = Number(iso);
     const d = new Date(n < 1e12 ? n * 1000 : n); // 10-haneli epoch = saniye → ms
-    if (!isNaN(d.getTime())) {
-      const p = (x: number) => String(x).padStart(2, "0");
-      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-    }
+    if (!isNaN(d.getTime())) return tarihSaatMetni(d);
   }
-  return String(iso).replace("T", " ").slice(0, 16);
+  return tarihSaatMetni(String(iso).slice(0, 19));
 }
 
 export function AiHistoryScreen() {
@@ -680,7 +679,8 @@ const styles = StyleSheet.create({
   refreshText: { color: colors.primary, fontSize: typography.small, fontWeight: "700" },
   segment: { flexDirection: "row", backgroundColor: colors.bgAlt, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: rs(4), gap: rs(4), marginHorizontal: spacing.lg, marginBottom: spacing.sm },
   segmentBtn: { flex: 1, paddingVertical: spacing.sm, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
-  segmentBtnActive: { backgroundColor: colors.primary },
+  // INC-D-3 (UX-075): beyaz yazı #4F8CFF zeminde 3,2 : 1 idi → koyu birincil (≥ 5,4 : 1).
+  segmentBtnActive: { backgroundColor: colors.primaryStrong },
   segmentText: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "700" },
   segmentTextActive: { color: colors.white },
   chipsRow: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
