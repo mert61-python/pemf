@@ -705,7 +705,7 @@ def _tekrari_birlestir_locked(message: str, level: str) -> tuple[bool, float | N
 #: verir; meta `_BILDIRIM_META` contextvar'ıyla `_push_notification`'a taşınır (2 argümanlı imza DEĞİŞMEZ). Meta'sız bildirim YALNIZ zilde.
 CIHAZ_BILDIRIM_TURLERI: dict[str, str] = {
     "BLD-1": "guvenlik",  # durdurma DOĞRULANAMADI — bobinler hâlâ çalışıyor olabilir
-    "BLD-2": "guvenlik",  # bobin alarmı / aşırı sıcaklık / termal kesme (soğudu: yalnız zil)
+    "BLD-2": "guvenlik",  # bobin alarmı / aşırı sıcaklık uyarısı (soğudu: yalnız zil)
     "BLD-3": "guvenlik",  # kart koptu / kart gözetimi (watchdog) / kapanışta mandal / uyku kesintisi (SHP-22 "seans kesildi")
     "BLD-4": "guvenlik",  # beklenmedik çalışan bobin → güvenlik durdurması
     "BLD-5": "seans",  # seansa 2 dk kaldı (telefonda seçimli, varsayılan AÇIK)
