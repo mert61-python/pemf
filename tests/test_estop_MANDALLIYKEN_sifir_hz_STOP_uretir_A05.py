@@ -94,5 +94,5 @@ def test_KARSIT_mandalliyken_0Hz_OLMAYAN_START_hala_409(o, uc, govde):
     _mandalli_surulmus(o)
     once = ap.paket_sayisi(o)
     r = o.c.post(uc, json=govde)
-    assert r.status_code == 409 and "Sıfırla" in r.json().get("detail", ""), f"{uc}: {r.status_code} {r.text[:200]}"
+    assert r.status_code == 409 and "Kilidi aç" in r.json().get("detail", ""), f"{uc}: {r.status_code} {r.text[:200]}"
     assert not ap.surus_paketleri(o, once) and ap.calisan(o) == [], f"{uc}: mandallıyken START sürdü"

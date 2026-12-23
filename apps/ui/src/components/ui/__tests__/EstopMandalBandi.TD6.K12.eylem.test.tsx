@@ -29,21 +29,21 @@ const bant = (estopMandali: Record<string, unknown>) => {
 it("KRITIK K12: bağlantı kaybı → 'USB kablosunu kontrol edin'", () => {
   const m = bant({ aktif: true, neden: "stm_disconnected" });
   expect(m).toContain("USB kablosunu kontrol edin.");
-  expect(m).toContain('önce "Sıfırla"');
+  expect(m).toContain('önce "Kilidi aç"a basın');
   expect(bant({ aktif: true, neden: "onceki_oturum:stm_watchdog_timeout" })).toContain("USB kablosunu kontrol edin.");
 });
 
 it("KRITIK K12: kart reddi → backend'in K3 metni; 'Sıfırla' İKİ KEZ yazılmaz", () => {
   const m = bant({ aktif: true, neden: "stm_komut_reddi", eylem: K3 });
   expect(m).toContain(K3);
-  expect(m).not.toContain('önce "Sıfırla"');
-  expect(m).toContain("Sıfırlama bobinleri başlatmaz.");
+  expect(m).not.toContain('önce "Kilidi aç"a basın');
+  expect(m).toContain("Kilidi açmak bobinleri başlatmaz.");
 });
 
 it("K12: kart reddi eylemsizse (eski backend / önceki oturum) yine EYLEM söyler; düğme nedeni kablo DEMEZ", () => {
   expect(bant({ aktif: true, neden: "stm_komut_reddi" })).toMatch(/duty \/ sürüş kipi/);
   const d = bant({ aktif: true, neden: "manual" });
   expect(d).not.toContain("USB");
-  expect(d).toContain('önce "Sıfırla"');
+  expect(d).toContain('önce "Kilidi aç"a basın');
   expect(mandalEylemi("manual")).toBe("");
 });

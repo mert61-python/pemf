@@ -34,8 +34,8 @@ DUZELTMELER = [
     (
         "apps/ui/src/i18n/{}/guvenlik.json",
         "mandal.oncekiOturum",
-        "önceki oturumda ACİL DURDUR — sıfırlanmadı ({{asil}})",
-        "EMERGENCY STOP in the previous app run — not reset ({{asil}})",
+        "önceki oturumda ACİL DURDUR — kilidi açılmadı ({{asil}})",  # UX-011 TR DEĞİŞTİ (eski: "— sıfırlanmadı")
+        "EMERGENCY STOP in the previous app run — not unlocked ({{asil}})",
     ),
     (
         "apps/ui/src/i18n/{}/kontrol.json",

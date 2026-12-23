@@ -4,7 +4,7 @@
     "dugmeBaglantiYok": "🚨 ACİL DURDUR (bağlantı yok)",
     "dugmeBobin_one": "🚨 ACİL DURDUR ({{count}} bobin)",
     "dugmeBobin_other": "🚨 ACİL DURDUR ({{count}} bobin)",
-    "dugmeTeyitsiz": "🚨 ACİL DURDUR (teyitsiz)",
+    "dugmeTeyitsiz": "🚨 ACİL DURDUR (cihaz durduğunu bildirmedi)",
     "durduruldu": "Tüm bobinler durduruldu ✓",
     "durduruluyor": "🚨 DURDURULUYOR…",
     "erisimEtiketi": "Acil durdur",
@@ -20,7 +20,7 @@
   },
   "mandal": {
     "altMetin": "Neden: {{neden}}. {{eylem}}Bobinlerin durduğunu cihazda kontrol edin. {{sonuc}}",
-    "baslik": "ACİL DURDURMA MANDALLI — yeni başlatma kapalı",
+    "baslik": "ACİL DURDUR KİLİTLİ — yeni başlatma kapalı",
     "dosyaOkunamadi": "mandal dosyası okunamadı",
     "eylem": {
       "kablo": "USB kablosunu kontrol edin.",
@@ -35,19 +35,19 @@
       "uygulamaKapanisi": "uygulama seans ya da bobin çalışırken kapatıldı",
       "watchdog": "STM32 watchdog zaman aşımı"
     },
-    "onceSifirla": "Yeniden başlatmak için önce \"Sıfırla\"; sıfırlama bobinleri başlatmaz.",
-    "oncekiOturum": "önceki oturumda ACİL DURDUR — sıfırlanmadı ({{asil}})",
+    "onceSifirla": "Yeniden başlatmak için önce \"Kilidi aç\"a basın; kilidi açmak bobinleri başlatmaz.",
+    "oncekiOturum": "önceki oturumda ACİL DURDUR — kilidi açılmadı ({{asil}})",
     "pcKapandi": "PC'deki PEMF uygulaması kapatıldı — yeniden açılınca otomatik bağlanır",
-    "sifirla": "Sıfırla",
-    "sifirlaBaslik": "Acil durdurma mandalı sıfırlansın mı?",
-    "sifirlaEtiketi": "Acil durdurma mandalını sıfırla",
-    "sifirlaGovde": "Sıfırlama bobinleri BAŞLATMAZ. Bobinlerin durduğunu ve hastanın güvende olduğunu kontrol edin; seansa devam etmek için Başlat'a ayrıca basın.",
-    "sifirlaIpucu": "Mandalı kaldırır; bobinleri başlatmaz",
-    "sifirlamaBaslatmaz": "Sıfırlama bobinleri başlatmaz.",
-    "sifirlanamadi": "Mandal sıfırlanamadı",
+    "sifirla": "Kilidi aç",
+    "sifirlaBaslik": "Acil durdurma kilidi açılsın mı?",
+    "sifirlaEtiketi": "Acil durdurma kilidini aç",
+    "sifirlaGovde": "Kilidi açmak bobinleri BAŞLATMAZ. Bobinlerin durduğunu ve hastanın güvende olduğunu kontrol edin; seansa devam etmek için Başlat'a ayrıca basın.",
+    "sifirlaIpucu": "Kilidi kaldırır; bobinleri başlatmaz",
+    "sifirlamaBaslatmaz": "Kilidi açmak bobinleri başlatmaz.",
+    "sifirlanamadi": "Kilit açılamadı",
     "sifirlanamadiGovde": "Cihaza ulaşılamadı ya da istek reddedildi. Bağlantıyı kontrol edip yeniden deneyin.",
-    "sifirlandi": "Mandal sıfırlandı — başlatma yeniden mümkün (bobinler başlatılmadı)",
-    "sifirlaniyor": "Sıfırlanıyor…"
+    "sifirlandi": "Kilit açıldı — başlatma yeniden mümkün (bobinler başlatılmadı)",
+    "sifirlaniyor": "Kilit açılıyor…"
   },
   "stmUyum": {
     "ayrintiGizle": "Teknik ayrıntıyı gizle",

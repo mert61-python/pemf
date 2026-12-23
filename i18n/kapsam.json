@@ -2266,6 +2266,76 @@
    "muaf": [],
    "birlesikIstisna": [
     {
+     "once": "önceki oturumda ACİL DURDUR — sıfırlanmadı ({{asil}})",
+     "sonra": [
+      "guvenlik.mandal.oncekiOturum"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-011 ([Kilidi aç] adı + 'teyitsiz' açıklaması; R243 D:G5-S)"
+    },
+    {
+     "once": "Acil durdurma mandalı sıfırlansın mı?",
+     "sonra": [
+      "guvenlik.mandal.sifirlaBaslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-011 ([Kilidi aç] adı + 'teyitsiz' açıklaması; R243 D:G5-S)"
+    },
+    {
+     "once": "Mandal sıfırlandı — başlatma yeniden mümkün (bobinler başlatılmadı)",
+     "sonra": [
+      "guvenlik.mandal.sifirlandi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-011 ([Kilidi aç] adı + 'teyitsiz' açıklaması; R243 D:G5-S)"
+    },
+    {
+     "once": "Mandal sıfırlanamadı",
+     "sonra": [
+      "guvenlik.mandal.sifirlanamadi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-011 ([Kilidi aç] adı + 'teyitsiz' açıklaması; R243 D:G5-S)"
+    },
+    {
+     "once": "ACİL DURDURMA MANDALLI — yeni başlatma kapalı",
+     "sonra": [
+      "guvenlik.mandal.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-011 ([Kilidi aç] adı + 'teyitsiz' açıklaması; R243 D:G5-S)"
+    },
+    {
+     "once": "Sıfırlama bobinleri başlatmaz.",
+     "sonra": [
+      "guvenlik.mandal.sifirlamaBaslatmaz"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-011 ([Kilidi aç] adı + 'teyitsiz' açıklaması; R243 D:G5-S)"
+    },
+    {
+     "once": "Yeniden başlatmak için önce \"Sıfırla\"; sıfırlama bobinleri başlatmaz.",
+     "sonra": [
+      "guvenlik.mandal.onceSifirla"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-011 ([Kilidi aç] adı + 'teyitsiz' açıklaması; R243 D:G5-S)"
+    },
+    {
+     "once": "Acil durdurma mandalını sıfırla",
+     "sonra": [
+      "guvenlik.mandal.sifirlaEtiketi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-011 ([Kilidi aç] adı + 'teyitsiz' açıklaması; R243 D:G5-S)"
+    },
+    {
+     "once": "Mandalı kaldırır; bobinleri başlatmaz",
+     "sonra": [
+      "guvenlik.mandal.sifirlaIpucu"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-011 ([Kilidi aç] adı + 'teyitsiz' açıklaması; R243 D:G5-S)"
+    },
+    {
+     "once": "Sıfırlanıyor…",
+     "sonra": [
+      "guvenlik.mandal.sifirlaniyor"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-011 ([Kilidi aç] adı + 'teyitsiz' açıklaması; R243 D:G5-S)"
+    },
+    {
      "once": "Sıfırlama bobinleri BAŞLATMAZ. Bobinlerin durduğunu ve hastanın güvende olduğunu kontrol edin; tedaviye devam etmek için başlatmayı ayrıca verin.",
      "sonra": [
       "guvenlik.mandal.sifirlaGovde"
@@ -2290,6 +2360,13 @@
    "kritik": true,
    "muaf": [],
    "birlesikIstisna": [
+    {
+     "once": "🚨 ACİL DURDUR (teyitsiz)",
+     "sonra": [
+      "guvenlik.acilDurdur.dugmeTeyitsiz"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-011 ([Kilidi aç] adı + 'teyitsiz' açıklaması; R243 D:G5-S)"
+    },
     {
      "once": "🚨 ACİL DURDUR{{deger1}}",
      "sonra": [
@@ -5174,6 +5251,13 @@
    ],
    "birlesikIstisna": [
     {
+     "once": "🔒 Uygulama seans / bobin çalışırken kapatıldı — bobinler durduruldu, ACİL DURDUR mandalı kuruldu. Yeniden başlatmadan önce bobinleri kontrol edin ve \"Sıfırla\".",
+     "sonra": [
+      "bildirim.kapanisMandal"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-011 ([Kilidi aç] adı + 'teyitsiz' açıklaması; R243 D:G5-S)"
+    },
+    {
      "once": "Acil durdurma mandalı SIFIRLANDI — bobinler başlatılmadı; tedavi için başlatmayı ayrıca verin.",
      "sonra": [
       "bildirim.mandalSifirlandi"
@@ -6903,6 +6987,13 @@
    ],
    "birlesikIstisna": [
     {
+     "once": "Duty'yi %{{tavan}} veya altına indirin{{secenek}}, sonra 'Sıfırla'ya basın ve yeniden başlatın.",
+     "sonra": [
+      "bildirim.dutyReddi.eylemSifirla"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-011 ([Kilidi aç] adı + 'teyitsiz' açıklaması; R243 D:G5-S)"
+    },
+    {
      "once": "Bobin {{deger1}} {{kip}} kipte en fazla %{{tavan}} çalışabilir; %{{deger4}} kabul edilmedi{{deger5}}. {{eylem}}",
      "sonra": [
       "bildirim.dutyReddi.govde"
@@ -7103,7 +7194,7 @@
    "kritik": true,
    "muaf": [
     {
-     "metin": "ACİL DURDURMA MANDALLI — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Sıfırla' ile mandalı kaldırın ve başlatmayı yeniden verin.",
+     "metin": "ACİL DURDURMA MANDALLI — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Kilidi aç' ile kilidi kaldırın ve başlatmayı yeniden verin.",
      "gerekce": "ACİL DURDUR / başlatma kapısı metin SABİTİ: Türkçe kaynakta KALIR (fail-safe yedek + mandal EYLEM metni donmuş); gösterim katalogdan istek dilinde üretilir (eşlik testi)",
      "turler": [
       "sabit"
@@ -7159,7 +7250,15 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "ACİL DURDURMA MANDALLI — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Sıfırla' ile mandalı kaldırın ve başlatmayı yeniden verin.",
+     "sonra": [
+      "estop.mandalMesaji"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-011 ([Kilidi aç] adı; fail-safe sabit katalogla AYNI; R243 D:G5-S)"
+    }
+   ],
    "not": ""
   },
   "apps/backend/utils/firmware_yakma_penceresi.py": {

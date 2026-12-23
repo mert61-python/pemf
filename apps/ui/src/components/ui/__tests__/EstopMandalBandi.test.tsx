@@ -44,15 +44,15 @@ describe("EstopMandalBandi — Y4 mandal ve 'Sıfırla'", () => {
   it("KRITIK: mandal kuruluyken NEDEN ve 'Sıfırla' görünür", () => {
     mockSnapshot = MANDALLI;
     const u = render(<EstopMandalBandi />);
-    expect(u.getByText(/ACİL DURDURMA MANDALLI/)).toBeTruthy();
+    expect(u.getByText(/ACİL DURDUR KİLİTLİ/)).toBeTruthy();
     expect(u.getByText(/ACİL DURDUR düğmesi/)).toBeTruthy();
-    expect(u.getByLabelText("Acil durdurma mandalını sıfırla")).toBeTruthy();
+    expect(u.getByLabelText("Acil durdurma kilidini aç")).toBeTruthy();
   });
 
   it("KRITIK: 'Sıfırla' ONAY ister; onayla YALNIZ mandal ucu çağrılır — başlatma ucu YOK", async () => {
     mockSnapshot = MANDALLI;
     const u = render(<EstopMandalBandi />);
-    fireEvent.press(u.getByLabelText("Acil durdurma mandalını sıfırla"));
+    fireEvent.press(u.getByLabelText("Acil durdurma kilidini aç"));
     await waitFor(() => expect(mockPost).toHaveBeenCalled());
     expect(mockConfirm).toHaveBeenCalledTimes(1);
     expect(String(mockConfirm.mock.calls[0][1])).toMatch(/BAŞLATMAZ/);
@@ -66,11 +66,25 @@ describe("EstopMandalBandi — Y4 mandal ve 'Sıfırla'", () => {
     await waitFor(() => expect(mockToast).toHaveBeenCalled());
   });
 
+  it("UX-011: düğme [Kilidi aç] (Sıfırla değil), başlık 'ACİL DURDUR KİLİTLİ'; onay penceresi KALIR ve uçtan ÖNCE", async () => {
+    mockSnapshot = MANDALLI;
+    const u = render(<EstopMandalBandi />);
+    expect(u.getByText("Kilidi aç")).toBeTruthy();
+    expect(u.queryByText("Sıfırla")).toBeNull();
+    expect(u.getByText(/ACİL DURDUR KİLİTLİ — yeni başlatma kapalı/)).toBeTruthy();
+    fireEvent.press(u.getByLabelText("Acil durdurma kilidini aç"));
+    await waitFor(() => expect(mockPost).toHaveBeenCalled());
+    expect(mockConfirm).toHaveBeenCalledTimes(1);
+    expect(mockConfirm.mock.invocationCallOrder[0]).toBeLessThan(mockPost.mock.invocationCallOrder[0]);
+    expect(String(mockConfirm.mock.calls[0][0])).toBe("Acil durdurma kilidi açılsın mı?");
+    expect(String(mockConfirm.mock.calls[0][1])).toMatch(/^Kilidi açmak bobinleri BAŞLATMAZ\./);
+  });
+
   it("onay VERİLMEZSE uç çağrılmaz (bilinçli eylem)", async () => {
     mockSnapshot = MANDALLI;
     mockConfirm.mockResolvedValue(false);
     const u = render(<EstopMandalBandi />);
-    fireEvent.press(u.getByLabelText("Acil durdurma mandalını sıfırla"));
+    fireEvent.press(u.getByLabelText("Acil durdurma kilidini aç"));
     await waitFor(() => expect(mockConfirm).toHaveBeenCalled());
     expect(mockPost).not.toHaveBeenCalled();
   });
@@ -79,7 +93,7 @@ describe("EstopMandalBandi — Y4 mandal ve 'Sıfırla'", () => {
     mockSnapshot = MANDALLI;
     mockPost.mockResolvedValue(null);
     const u = render(<EstopMandalBandi />);
-    fireEvent.press(u.getByLabelText("Acil durdurma mandalını sıfırla"));
+    fireEvent.press(u.getByLabelText("Acil durdurma kilidini aç"));
     await waitFor(() => expect(mockAlert).toHaveBeenCalled());
     expect(mockToast).not.toHaveBeenCalled();
   });
@@ -101,7 +115,7 @@ describe("EstopMandalBandi — Y4 mandal ve 'Sıfırla'", () => {
       const u = render(<EstopMandalBandi />);
       expect(u.queryByText(/durduruldu/i)).toBeNull();
       expect(u.getByText(/kontrol edin/)).toBeTruthy();
-      expect(u.getByLabelText("Acil durdurma mandalını sıfırla")).toBeTruthy();
+      expect(u.getByLabelText("Acil durdurma kilidini aç")).toBeTruthy();
     }
   );
 });

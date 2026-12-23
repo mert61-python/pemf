@@ -60,7 +60,7 @@ def test_KRITIK_K3_duty_reddi_metni_SADE_ve_EYLEM():
     ), u
     s = ls.stm_duty_reddi_metni(_nack(1, 800, 500, "bipolar"), "seans DURDURULDU", sifirla=True)
     assert s.startswith("Bobin 1 çift yönlü kipte en fazla %50 çalışabilir; %80 kabul edilmedi; seans DURDURULDU. "), s
-    assert "sonra 'Sıfırla'ya basın" in s and not any(j in s for j in JARGON), s
+    assert "sonra 'Kilidi aç'a basın" in s and not any(j in s for j in JARGON), s
     assert ls.stm_duty_reddi_metni("-> STM_NACK: CRC") == ""
 
 
@@ -358,7 +358,7 @@ def test_KRITIK_K12_seansta_duty_reddi_mandal_bandina_K3_metnini_tasir(monkeypat
         d = estop_mandali.durum()
         assert d["aktif"] and d["neden"] == "stm_komut_reddi", d
         assert d["eylem"].startswith("Bobin 1 çift yönlü kipte en fazla %50 çalışabilir; %80 kabul edilmedi"), d
-        assert "sonra 'Sıfırla'ya basın" in d["eylem"], d
+        assert "sonra 'Kilidi aç'a basın" in d["eylem"], d
     finally:
         for t in [t for t in threading.enumerate() if t.name.startswith("estop-stm")]:
             t.join(15)

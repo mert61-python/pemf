@@ -45,9 +45,12 @@ def test_duty_reddi_EN_yuzde_ingilizce_bicimde(nack, sifirla):
 def test_duty_reddi_TR_bayt_bayt_ayni():
     from servers import live_state as ls
 
-    assert ls.stm_duty_reddi_metni(_nack(1, 800, 500, "bipolar"), "seans DURDURULDU", sifirla=True, dil="tr") == (
-        "Bobin 1 çift yönlü kipte en fazla %50 çalışabilir; %80 kabul edilmedi; seans DURDURULDU. "
-        "Duty'yi %50 veya altına indirin (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Sıfırla'ya basın ve yeniden başlatın."
+    assert (
+        ls.stm_duty_reddi_metni(_nack(1, 800, 500, "bipolar"), "seans DURDURULDU", sifirla=True, dil="tr")
+        == (
+            "Bobin 1 çift yönlü kipte en fazla %50 çalışabilir; %80 kabul edilmedi; seans DURDURULDU. "
+            "Duty'yi %50 veya altına indirin (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Kilidi aç'a basın ve yeniden başlatın."  # UX-011 TR DEĞİŞTİ
+        )
     )
 
 

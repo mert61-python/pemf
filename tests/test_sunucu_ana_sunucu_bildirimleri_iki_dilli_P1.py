@@ -79,12 +79,12 @@ BILDIRIMLER = [
     (
         "bildirim.mandalStmKopma",
         {},
-        '🔒 Bobin çalışırken STM32 bağlantısı koptu — ACİL DURDUR mandalı kuruldu. Bobinleri kontrol edin; yeniden başlatmak için önce "Sıfırla".',
+        '🔒 Bobin çalışırken STM32 bağlantısı koptu — ACİL DURDUR mandalı kuruldu. Bobinleri kontrol edin; yeniden başlatmak için önce "Kilidi aç"a basın.',  # UX-011 TR DEĞİŞTİ
     ),
     (
         "bildirim.mandalStmWatchdog",
         {},
-        '🔒 Bobin çalışırken STM32 watchdog zaman aşımı — ACİL DURDUR mandalı kuruldu. Bobinleri kontrol edin; yeniden başlatmak için önce "Sıfırla".',
+        '🔒 Bobin çalışırken STM32 watchdog zaman aşımı — ACİL DURDUR mandalı kuruldu. Bobinleri kontrol edin; yeniden başlatmak için önce "Kilidi aç"a basın.',  # UX-011 TR DEĞİŞTİ
     ),
     ("bildirim.stmKoptuSeansDurdu", {}, "⚠️ STM32 bağlantısı koptu — seans güvenlik için durduruldu"),
     (
@@ -153,12 +153,12 @@ BILDIRIMLER = [
     (
         "bildirim.kapanisMandal",
         {},
-        '🔒 Uygulama seans / bobin çalışırken kapatıldı — bobinler durduruldu, ACİL DURDUR mandalı kuruldu. Yeniden başlatmadan önce bobinleri kontrol edin ve "Sıfırla".',
+        '🔒 Uygulama seans / bobin çalışırken kapatıldı — bobinler durduruldu, ACİL DURDUR mandalı kuruldu. Yeniden başlatmadan önce bobinleri kontrol edin ve "Kilidi aç"a basın.',  # UX-011 TR DEĞİŞTİ
     ),
     (
         "bildirim.mandalSifirlandi",
         {},
-        "Acil durdurma mandalı SIFIRLANDI — bobinler başlatılmadı; seansa devam etmek için Başlat'a ayrıca basın.",  # UX-112
+        "ACİL DURDUR kilidi AÇILDI — bobinler başlatılmadı; seansa devam etmek için Başlat'a ayrıca basın.",  # UX-112 + UX-011
     ),
     (
         "donanim.uyari.fazSenkron",
@@ -294,14 +294,25 @@ def test_kritik_ACIL_DURDUR_ve_STOP_cumleleri_iki_dilde_ayni_anlami_tasir():
         assert "ACİL DURDUR'a basın" in ceviri.t(anahtar, dil="tr", **parametre)
         en = ceviri.t(anahtar, dil="en", **parametre)
         assert "Press EMERGENCY STOP" in en and "could NOT be VERIFIED" in en and "STILL BE RUNNING" in en
-    # mandal bildirimleri: "Sıfırla" ↔ arayüzdeki "Reset" düğmesi
+    # mandal bildirimleri ARAYÜZDEKİ düğmenin ADINI tırnakla söyler (UX-011: "Kilidi aç" / "Unlock"; düğme adı değişip bildirim
+    # eski adı söylerse operatör ekranda olmayan düğmeyi arar) — ad arayüz kataloğundan okunur, iki dilde.
+    import json
+
+    kok = Path(__file__).resolve().parents[1] / "apps" / "ui" / "src" / "i18n"
+    dugme = {
+        d: json.loads((kok / d / "guvenlik.json").read_text(encoding="utf-8"))["mandal"]["sifirla"]
+        for d in ("tr", "en")
+    }
+    assert dugme == {"tr": "Kilidi aç", "en": "Unlock"}, dugme
     for anahtar in ("bildirim.mandalStmKopma", "bildirim.mandalStmWatchdog", "bildirim.kapanisMandal"):
-        assert '"Sıfırla"' in ceviri.t(anahtar, dil="tr")
+        assert f'"{dugme["tr"]}"' in ceviri.t(anahtar, dil="tr")
         en = ceviri.t(anahtar, dil="en")
-        assert '"Reset"' in en and "EMERGENCY STOP latch" in en
-    assert "RESET" in ceviri.t("bildirim.mandalSifirlandi", dil="en") and "emergency stop latch" in ceviri.t(
-        "bildirim.mandalSifirlandi", dil="en"
-    )
+        assert f'"{dugme["en"]}"' in en and "EMERGENCY STOP latch" in en
+    for anahtar in ("bildirim.dutyReddi.eylemSifirla", "estop.mandalMesaji"):
+        assert f"'{dugme['tr']}'" in ceviri.t(anahtar, dil="tr", tavan=50, secenek=""), anahtar
+        assert f"'{dugme['en']}'" in ceviri.t(anahtar, dil="en", tavan=50, secenek=""), anahtar
+    assert "ACİL DURDUR kilidi AÇILDI" in ceviri.t("bildirim.mandalSifirlandi", dil="tr")
+    assert "EMERGENCY STOP was UNLOCKED" in ceviri.t("bildirim.mandalSifirlandi", dil="en")
     assert ceviri.t("bildirim.acilDurdurUygulandi", dil="en") == "Emergency stop applied"
 
 
@@ -442,16 +453,22 @@ def test_duty_reddi_metni_TR_bayt_bayt_EN_ingilizce():
         "Bobin 1 çift yönlü kipte en fazla %50 çalışabilir; %80 kabul edilmedi. "
         "Duty'yi %50 veya altına indirip yeniden başlatın (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın)."
     )
-    assert ls.stm_duty_reddi_metni(m, "seans DURDURULDU", sifirla=True, dil="tr") == (
-        "Bobin 1 çift yönlü kipte en fazla %50 çalışabilir; %80 kabul edilmedi; seans DURDURULDU. "
-        "Duty'yi %50 veya altına indirin (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Sıfırla'ya basın ve yeniden başlatın."
+    assert (
+        ls.stm_duty_reddi_metni(m, "seans DURDURULDU", sifirla=True, dil="tr")
+        == (
+            "Bobin 1 çift yönlü kipte en fazla %50 çalışabilir; %80 kabul edilmedi; seans DURDURULDU. "
+            "Duty'yi %50 veya altına indirin (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Kilidi aç'a basın ve yeniden başlatın."  # UX-011 TR DEĞİŞTİ
+        )
     )
     assert ls.stm_duty_reddi_metni(_nack(6, 1255, 1000, "unipolar"), dil="tr") == (
         "Bobin 6 tek yönlü kipte en fazla %100 çalışabilir; %125,5 kabul edilmedi. Duty'yi %100 veya altına indirip yeniden başlatın."
     )
-    assert ls.stm_duty_reddi_metni(m, "the session was STOPPED", sifirla=True, dil="en") == (
-        "Coil 1 can run at most 50% in two-way mode; 80% was not accepted; the session was STOPPED. "
-        "Lower the duty to 50% or below (or set this coil to Unipolar in ⚡ Drive Mode), then press 'Reset' and start again."
+    assert (
+        ls.stm_duty_reddi_metni(m, "the session was STOPPED", sifirla=True, dil="en")
+        == (
+            "Coil 1 can run at most 50% in two-way mode; 80% was not accepted; the session was STOPPED. "
+            "Lower the duty to 50% or below (or set this coil to Unipolar in ⚡ Drive Mode), then press 'Unlock' and start again."  # UX-011 TR DEĞİŞTİ
+        )
     )
     # ondalık ayracı dile göre: TR virgül, EN nokta
     assert "125.5%" in ls.stm_duty_reddi_metni(_nack(6, 1255, 1000, "unipolar"), dil="en")

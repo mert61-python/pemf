@@ -22,9 +22,9 @@ const depo = { setItem: async () => undefined };
 const TR_HARF = /[çğıöşüÇĞİÖŞÜ]/;
 // Sunucunun bugünkü `eylem` metni (dil="tr", sifirla=True) — göç öncesi f-string çıktısıyla bayt bayt aynı.
 const EYLEM_TR =
-  "Bobin 1 çift yönlü kipte en fazla %50 çalışabilir; %80 kabul edilmedi. Duty'yi %50 veya altına indirin (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Sıfırla'ya basın ve yeniden başlatın.";
+  "Bobin 1 çift yönlü kipte en fazla %50 çalışabilir; %80 kabul edilmedi. Duty'yi %50 veya altına indirin (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Kilidi aç'a basın ve yeniden başlatın.";
 const EYLEM_EN =
-  "Coil 1 can run at most 50% in two-way mode; 80% was not accepted. Lower the duty to 50% or below (or set this coil to Unipolar in ⚡ Drive Mode), then press 'Reset' and start again.";
+  "Coil 1 can run at most 50% in two-way mode; 80% was not accepted. Lower the duty to 50% or below (or set this coil to Unipolar in ⚡ Drive Mode), then press 'Unlock' and start again.";
 const yuk = (m: Record<string, unknown>) => ({
   coils: [],
   activeTreatment: { isActive: false },
@@ -44,7 +44,7 @@ it("TR: bant göç öncesiyle AYNI (eylem Türkçe, ikinci 'Sıfırla' cümlesi 
   mockSnapshot = yuk({ eylemler: { tr: EYLEM_TR, en: EYLEM_EN } });
   const u = render(<EstopMandalBandi />);
   expect(
-    u.getByText(`Neden: kart komutları reddetti. ${EYLEM_TR} Bobinlerin durduğunu cihazda kontrol edin. Sıfırlama bobinleri başlatmaz.`),
+    u.getByText(`Neden: kart komutları reddetti. ${EYLEM_TR} Bobinlerin durduğunu cihazda kontrol edin. Kilidi açmak bobinleri başlatmaz.`),
   ).toBeTruthy();
 });
 
@@ -56,7 +56,7 @@ it("EN: duty reddi mandal bandında Türkçe harf YOK (eylem etkin dilde)", asyn
   mockSnapshot = yuk({ eylemler: { tr: EYLEM_TR, en: EYLEM_EN } });
   const u = render(<EstopMandalBandi />);
   const metin = bantMetni(u);
-  expect(metin).toContain("EMERGENCY STOP LATCHED");
+  expect(metin).toContain("EMERGENCY STOP LOCKED");
   expect(metin).not.toMatch(TR_HARF);
   expect(metin).toContain(EYLEM_EN);
 });

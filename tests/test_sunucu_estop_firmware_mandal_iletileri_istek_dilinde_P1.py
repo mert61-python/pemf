@@ -21,7 +21,7 @@ for p in (KOK, KOK / "apps" / "backend"):
 
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 
-MANDAL_TR = "ACİL DURDURMA MANDALLI — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Sıfırla' ile mandalı kaldırın ve başlatmayı yeniden verin."
+MANDAL_TR = "ACİL DURDURMA MANDALLI — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Kilidi aç' ile kilidi kaldırın ve başlatmayı yeniden verin."  # UX-011 TR DEĞİŞTİ
 NESIL_TR = "Komut bir durdurma ya da acil durdurmadan ÖNCEYE ait (bayat sürüş niyeti) — uygulanmadı. Gerekirse yeniden başlatın."
 KAYIP_TR = "Hedef gözlemi bir hedef-kaybı durdurmasından ÖNCEYE ait (bayat gözlem) — sürülmedi."
 KAPANIS_TR = "Backend KAPANIYOR — yeni başlatma reddedildi (bobinler durduruluyor)."
@@ -75,7 +75,7 @@ def test_mandal_metinleri_TR_sabitle_BAYT_BAYT_AYNI_EN_ingilizce_acil_durdur_ifa
     assert em.kayip_mesaji("tr") == KAYIP_TR == em.KAYIP_MESAJI
     assert em.kapanis_mesaji("tr") == KAPANIS_TR == em.KAPANIS_MESAJI
     en = em.mandal_mesaji("en")
-    assert "EMERGENCY STOP LATCHED" in en and "'Reset'" in en and not TR_HARF.search(en)
+    assert "EMERGENCY STOP LATCHED" in en and "'Unlock'" in en and not TR_HARF.search(en)
     for f in (em.nesil_mesaji, em.kayip_mesaji, em.kapanis_mesaji):
         assert not TR_HARF.search(f("en")), f("en")
     em.sifirla("t")

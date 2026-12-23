@@ -38,7 +38,7 @@ from kayitci_donanim import gercek_hc  # noqa: E402
 import tools.stm32_simulator as sim  # noqa: E402
 
 _YANLIS_EYLEM = ("firmware sürümü", "yeniden programlayın", "firmware/protokol")
-_SIFIRLA = "sonra 'Sıfırla'ya basın"
+_SIFIRLA = "sonra 'Kilidi aç'a basın"  # UX-011 TR DEĞİŞTİ (düğme adı "Sıfırla" → "Kilidi aç")
 
 
 def _nack_satiri(bobin: int = 1, duty: float = 80.0) -> str:

@@ -68,8 +68,8 @@ from pathlib import Path
 from utils import ceviri
 
 MANDAL_MESAJI = (
-    "ACİL DURDURMA MANDALLI — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Sıfırla' ile "
-    "mandalı kaldırın ve başlatmayı yeniden verin."
+    "ACİL DURDURMA MANDALLI — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Kilidi aç' ile "
+    "kilidi kaldırın ve başlatmayı yeniden verin."
 )
 NESIL_MESAJI = "Komut bir durdurma ya da acil durdurmadan ÖNCEYE ait (bayat sürüş niyeti) — uygulanmadı. Gerekirse yeniden başlatın."
 

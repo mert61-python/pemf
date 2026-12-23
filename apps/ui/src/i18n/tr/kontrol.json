@@ -201,7 +201,7 @@
   },
   "modul": {
     "hata": {
-      "acilDurdurMandali": "ACİL DURDUR kilitli — önce \"Sıfırla\"ya basın, sonra modülü yeniden başlatın.",
+      "acilDurdurMandali": "ACİL DURDUR kilitli — önce \"Kilidi aç\"a basın, sonra modülü yeniden başlatın.",
       "ayarGecersiz": "{{alan}} değeri geçersiz — sayı girin.",
       "ayarSinirDisi": "{{alan}} değeri modülün sınırları dışında — değeri sınırlar içine alın.",
       "baglanamadi": "Modül kartına bağlanılamadı ({{neden}}) — kartın takılı ve açık olduğunu denetleyin.",

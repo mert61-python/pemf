@@ -145,7 +145,7 @@ def test_KRITIK_estop_sonrasi_TEKIL_START_reddedilir(ortam):
     assert r.status_code == 409, (
         f"mandallıyken tekil START {r.status_code} döndü (409 + 'Sıfırla' bekleniyor): {r.text[:200]}"
     )
-    assert "Sıfırla" in r.json().get("detail", ""), f"409 metni eylemi söylemiyor: {r.text[:200]}"
+    assert "Kilidi aç" in r.json().get("detail", ""), f"409 metni eylemi söylemiyor: {r.text[:200]}"
 
 
 def test_KRITIK_estop_sonrasi_BATCH_START_reddedilir(ortam):

@@ -96,13 +96,15 @@ describe("D1.E04 / İG-6.7 — teyitsiz E-stop'tan sonra kayan ACİL DURDUR kal�
     });
     await gonder(dizi);
     expect(u.queryByLabelText("Acil durdur")).not.toBeNull();
-    expect(u.queryByText(/teyitsiz/)).not.toBeNull();
+    // UX-011: "(teyitsiz)" iç terimi → "(cihaz durduğunu bildirmedi)" — kart STOP'u REDDETTİĞİNDE de doğru ("yanıt vermedi" olmazdı)
+    expect(u.queryByText(/ACİL DURDUR \(cihaz durduğunu bildirmedi\)/)).not.toBeNull();
+    expect(u.queryByText(/teyitsiz/)).toBeNull();
   });
 
   it("KRİTİK: başka istemcinin teyitsiz E-stop'u da (yalnız WS dizisi) düğmeyi tutar", async () => {
     const u = await kur();
     await gonder(dizi);
-    expect(u.queryByText(/teyitsiz/)).not.toBeNull();
+    expect(u.queryByText(/cihaz durduğunu bildirmedi/)).not.toBeNull();
   });
 
   it("KRİTİK: backend `estop_teyit` GÖNDERMESE de (eski backend / ileti yok) kendi teyitsiz basışından sonra running:false düğmeyi KALDIRMAZ", async () => {
@@ -117,7 +119,7 @@ describe("D1.E04 / İG-6.7 — teyitsiz E-stop'tan sonra kayan ACİL DURDUR kal�
     expect(teyitsizIletisiz.length).toBeLessThan(dizi.length); // aparat: dizide estop_teyit VARDI, çıkarıldı
     await gonder(teyitsizIletisiz);
     expect(u.queryByLabelText("Acil durdur")).not.toBeNull();
-    expect(u.queryByText(/teyitsiz/)).not.toBeNull();
+    expect(u.queryByText(/cihaz durduğunu bildirmedi/)).not.toBeNull();
   });
 
   it("KARŞIT: kartın tüm-sıfır ACK'iyle gelen teyit (estop_teyit teyitli:true) düğmeyi KALDIRIR (bobin çalışmıyor)", async () => {

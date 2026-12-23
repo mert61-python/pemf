@@ -4,7 +4,7 @@
     "dugmeBaglantiYok": "🚨 EMERGENCY STOP (no connection)",
     "dugmeBobin_one": "🚨 EMERGENCY STOP ({{count}} coil)",
     "dugmeBobin_other": "🚨 EMERGENCY STOP ({{count}} coils)",
-    "dugmeTeyitsiz": "🚨 EMERGENCY STOP (unconfirmed)",
+    "dugmeTeyitsiz": "🚨 EMERGENCY STOP (device did not confirm the stop)",
     "durduruldu": "All coils stopped ✓",
     "durduruluyor": "🚨 STOPPING…",
     "erisimEtiketi": "Emergency stop",
@@ -20,7 +20,7 @@
   },
   "mandal": {
     "altMetin": "Reason: {{neden}}. {{eylem}}Check on the device that the coils have stopped. {{sonuc}}",
-    "baslik": "EMERGENCY STOP LATCHED — new starts are disabled",
+    "baslik": "EMERGENCY STOP LOCKED — new starts are disabled",
     "dosyaOkunamadi": "latch file could not be read",
     "eylem": {
       "kablo": "Check the USB cable.",
@@ -35,19 +35,19 @@
       "uygulamaKapanisi": "the app was closed while a session or coil was running",
       "watchdog": "STM32 watchdog timeout"
     },
-    "onceSifirla": "To start again, press \"Reset\" first; resetting does not start the coils.",
-    "oncekiOturum": "EMERGENCY STOP in the previous app run — not reset ({{asil}})",
+    "onceSifirla": "To start again, press \"Unlock\" first; unlocking does not start the coils.",
+    "oncekiOturum": "EMERGENCY STOP in the previous app run — not unlocked ({{asil}})",
     "pcKapandi": "The PEMF app on the PC was closed — it will reconnect automatically when reopened",
-    "sifirla": "Reset",
-    "sifirlaBaslik": "Reset the emergency stop latch?",
-    "sifirlaEtiketi": "Reset the emergency stop latch",
-    "sifirlaGovde": "Resetting does NOT start the coils. Check that the coils have stopped and that the patient is safe; to continue the session, press Start separately.",
-    "sifirlaIpucu": "Clears the latch; does not start the coils",
-    "sifirlamaBaslatmaz": "Resetting does not start the coils.",
-    "sifirlanamadi": "The latch could not be reset",
+    "sifirla": "Unlock",
+    "sifirlaBaslik": "Unlock the emergency stop?",
+    "sifirlaEtiketi": "Unlock the emergency stop",
+    "sifirlaGovde": "Unlocking does NOT start the coils. Check that the coils have stopped and that the patient is safe; to continue the session, press Start separately.",
+    "sifirlaIpucu": "Removes the lock; does not start the coils",
+    "sifirlamaBaslatmaz": "Unlocking does not start the coils.",
+    "sifirlanamadi": "The lock could not be released",
     "sifirlanamadiGovde": "The device could not be reached or the request was rejected. Check the connection and try again.",
-    "sifirlandi": "Latch reset — starting is possible again (the coils were not started)",
-    "sifirlaniyor": "Resetting…"
+    "sifirlandi": "Unlocked — starting is possible again (the coils were not started)",
+    "sifirlaniyor": "Unlocking…"
   },
   "stmUyum": {
     "ayrintiGizle": "Hide technical details",

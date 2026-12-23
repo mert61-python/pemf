@@ -76,7 +76,7 @@ def test_DT_akis4_acil_durdur_KARTA_STOP_mandal_KURULU_baslat_REDDI_sifirla_BASL
     r = o.c.post("/api" + on["istek"]["yol"], json=on["istek"]["govde"])
     red = s["mandal"]["baslat_reddi"]
     assert r.status_code == red["durum"], (r.status_code, r.text[:300])
-    assert "Sıfırla" in r.json().get("detail", ""), "mandal reddi operatöre EYLEMİ (Sıfırla) söylemeli"
+    assert "Kilidi aç" in r.json().get("detail", ""), "mandal reddi operatöre EYLEMİ (Kilidi aç) söylemeli"
     assert r.json().get("detail") == red["detail"], (
         f"ekranda görünecek ret metni sözleşmeden farklı: {r.json().get('detail')!r}"
     )
@@ -191,7 +191,7 @@ def test_DT_akis9_seansta_kart_REDDI_bobinler_DURUR_mandal_KURULU_bildirim_ve_ba
     for parca in ss["mandal"]["eylem_icerir"]:
         assert parca in mandal.get("eylem", ""), f"bant eylemi {parca!r} demiyor: {mandal.get('eylem')!r}"
     # Bildirim: neyin reddedildiğini ve EYLEMİ söyler (Y74).
-    assert bekle(lambda: any("Sıfırla" in m for m in _bildirimler(o, n0)), 2.0), _bildirimler(o, n0)
+    assert bekle(lambda: any("Kilidi aç" in m for m in _bildirimler(o, n0)), 2.0), _bildirimler(o, n0)
     m = [x for x in _bildirimler(o, n0) if "kabul edilmedi" in x]
     assert len(m) == 1, f"tek red için {len(m)} red bildirimi: {_bildirimler(o, n0)}"
     for parca in ss["bildirim_icerir"]:

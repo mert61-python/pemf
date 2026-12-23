@@ -114,17 +114,17 @@
     "mandal": {
       "aktif": true,
       "neden": "stm_komut_reddi",
-      "eylem": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirin (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Sıfırla'ya basın ve yeniden başlatın.",
+      "eylem": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirin (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Kilidi aç'a basın ve yeniden başlatın.",
       "eylemSifirlaSoyler": true,
       "eylemler": {
-        "tr": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirin (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Sıfırla'ya basın ve yeniden başlatın.",
-        "en": "Coil 3 can run at most 50% in two-way mode; 60% was not accepted. Lower the duty to 50% or below (or set this coil to Unipolar in ⚡ Drive Mode), then press 'Reset' and start again."
+        "tr": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirin (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Kilidi aç'a basın ve yeniden başlatın.",
+        "en": "Coil 3 can run at most 50% in two-way mode; 60% was not accepted. Lower the duty to 50% or below (or set this coil to Unipolar in ⚡ Drive Mode), then press 'Unlock' and start again."
       },
       "bostaKapanis": false,
       "eylem_icerir": [
         "%50",
         "Unipolar",
-        "'Sıfırla'"
+        "'Kilidi aç'"
       ]
     },
     "bildirim_icerir": [
@@ -132,7 +132,7 @@
       "%60",
       "%50",
       "Unipolar",
-      "'Sıfırla'"
+      "'Kilidi aç'"
     ],
     "seans_aktif": false,
     "acik_kosu": 0,
@@ -226,6 +226,7 @@
       "%50"
     ],
     "bildirim_icermez": [
+      "Kilidi aç",
       "Sıfırla"
     ],
     "yanit": {

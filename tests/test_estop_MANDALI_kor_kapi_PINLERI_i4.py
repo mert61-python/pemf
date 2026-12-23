@@ -292,7 +292,7 @@ def test_KRITIK_i4F05_mandalliyken_ESP_bobinli_SEANS_ACILMAZ_409(o, monkeypatch,
     assert r.status_code == 409 and not aktif, (
         f"mandallıyken ESP bobinli seans {bobinler}: HTTP {r.status_code}, seans aktif={aktif}: {r.text[:160]}"
     )
-    assert "Sıfırla" in r.json().get("detail", ""), r.text[:160]
+    assert "Kilidi aç" in r.json().get("detail", ""), r.text[:160]
     with o.db._get_connection() as conn:
         satir = conn.execute("SELECT COUNT(*) FROM treatment_sessions").fetchone()[0]
     assert satir == 0, (
@@ -307,7 +307,7 @@ def test_KRITIK_i4F13_mandalliyken_BATCH_START_409_ve_SIFIRLA_eylemi(o):
         "/api/coil/batch",
         json={"coil_ids": [1, 2, 3], "start": True, "freq": 100, "duty": 40, "phase": 0, "duration": 60},
     )
-    assert r.status_code == 409 and "Sıfırla" in r.json().get("detail", ""), (
+    assert r.status_code == 409 and "Kilidi aç" in r.json().get("detail", ""), (
         f"mandallıyken batch START: HTTP {r.status_code} (409 + 'Sıfırla' bekleniyor): {r.text[:200]}"
     )
 
@@ -316,7 +316,7 @@ def test_KRITIK_i4F13_mandalliyken_BATCH_START_409_ve_SIFIRLA_eylemi(o):
 def test_KRITIK_i4F13_mandalliyken_LEGACY_START_409_ve_SIFIRLA_eylemi(o, komut):
     o.api._emergency_stop_all("manual")
     r = o.c.post("/api/hardware/command", json={"command": komut, "params": {"coil_id": 2, "duty": 40, "freq": 100}})
-    assert r.status_code == 409 and "Sıfırla" in r.json().get("detail", ""), (
+    assert r.status_code == 409 and "Kilidi aç" in r.json().get("detail", ""), (
         f"mandallıyken legacy {komut}: HTTP {r.status_code} (409 + 'Sıfırla' bekleniyor): {r.text[:200]}"
     )
 

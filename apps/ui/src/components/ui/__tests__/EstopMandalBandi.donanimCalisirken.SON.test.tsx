@@ -68,7 +68,7 @@ import { useDonanimCalisiyor } from "@/hooks/useDonanimCalisiyor";
 
 type Durum = "bosta" | "seans_aktif" | "seanssiz_bobin_calisiyor";
 const DURUMLAR: Durum[] = ["bosta", "seans_aktif", "seanssiz_bobin_calisiyor"];
-const SIFIRLA = "Acil durdurma mandalını sıfırla";
+const SIFIRLA = "Acil durdurma kilidini aç";
 
 function kur(durum: Durum) {
   mockSnap = {
@@ -93,7 +93,7 @@ describe("SON-A1.1 — ACİL DURDUR mandal bandı donanım çalışırken GİZLE
     kur(durum);
     const u = render(<EstopMandalBandi />);
     expect(u.queryByLabelText(SIFIRLA)).not.toBeNull();
-    expect(u.queryByText(/ACİL DURDURMA MANDALLI/)).not.toBeNull();
+    expect(u.queryByText(/ACİL DURDUR KİLİTLİ/)).not.toBeNull();
   });
 
   it.each(DURUMLAR)("KRİTİK kabuk: AppShell mandal kuruluyken (%s) GERÇEK bandı çizer", async (durum) => {
@@ -105,7 +105,7 @@ describe("SON-A1.1 — ACİL DURDUR mandal bandı donanım çalışırken GİZLE
     );
     await act(async () => {});
     expect(u.queryByLabelText(SIFIRLA)).not.toBeNull();
-    expect(u.queryByText(/ACİL DURDURMA MANDALLI/)).not.toBeNull();
+    expect(u.queryByText(/ACİL DURDUR KİLİTLİ/)).not.toBeNull();
     u.unmount();
   });
 });

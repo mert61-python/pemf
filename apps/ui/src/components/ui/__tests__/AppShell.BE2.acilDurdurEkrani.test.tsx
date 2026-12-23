@@ -3,7 +3,7 @@
  * BE 2 · Y226 / Y227 / Y228 — ACİL DURDUR EKRANI: boşta kapanışta alarm yok, teyitsiz düğme yalnız bir şey çalışıyorduysa,
  * bağlantı yokken mandal bandı yok, çevrimdışı tek bant.
  * ===========================================================================================================================
- * ÖLÇÜLEN KUSUR (31.10, sahip telefonda): başlatıcı boştayken kapatılınca telefon kırmızı "ACİL DURDURMA MANDALLI — uygulama seans ya da
+ * ÖLÇÜLEN KUSUR (31.10, sahip telefonda): başlatıcı boştayken kapatılınca telefon kırmızı "ACİL DURDUR KİLİTLİ — uygulama seans ya da
  * bobin çalışırken kapatıldı" (yanlış neden) + her ekranda "ACİL DURDUR (teyitsiz)" gösteriyordu; bağlantı kopukken son bilinen mandal
  * ve çalışamayan "Sıfırla" kalıyordu; Ana Ekran'da kabuğun "Cihaza bağlanılamıyor … DOKUNUN" bandına ek olarak ikinci bir "Canlı bağlantı
  * yok …" bandı vardı.
@@ -63,8 +63,8 @@ import { AppShell } from "@/components/ui/AppShell";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 
 const NOTR = "PC'deki PEMF uygulaması kapatıldı — yeniden açılınca otomatik bağlanır";
-const BANT = /ACİL DURDURMA MANDALLI/;
-const TEYITSIZ = /ACİL DURDUR \(teyitsiz\)/;
+const BANT = /ACİL DURDUR KİLİTLİ/;
+const TEYITSIZ = /ACİL DURDUR \(cihaz durduğunu bildirmedi\)/; // UX-011 (eski "(teyitsiz)")
 const KABUK_CEVRIMDISI = /Cihaza bağlanılamıyor/;
 const ANA_CEVRIMDISI = /Canlı bağlantı yok/;
 
@@ -102,7 +102,7 @@ describe("BE 2 — ACİL DURDUR ekranı (Y226–Y228)", () => {
     };
     const u = render(kabuk("patients"));
     expect(u.queryByText(BANT)).toBeNull();
-    expect(u.queryByText("Sıfırla")).toBeNull();
+    expect(u.queryByText("Kilidi aç")).toBeNull();
     expect(u.queryByText(TEYITSIZ)).toBeNull();
     expect(u.queryAllByText(NOTR)).toHaveLength(1);
   });
@@ -169,7 +169,7 @@ describe("BE 2 — ACİL DURDUR ekranı (Y226–Y228)", () => {
     };
     const u = render(kabuk());
     expect(u.queryByText(BANT)).toBeNull();
-    expect(u.queryByText("Sıfırla")).toBeNull();
+    expect(u.queryByText("Kilidi aç")).toBeNull();
     expect(u.queryAllByText(KABUK_CEVRIMDISI)).toHaveLength(1);
     expect(u.queryByText(ANA_CEVRIMDISI)).toBeNull();
     expect(u.queryAllByText(NOTR)).toHaveLength(0);
@@ -182,7 +182,7 @@ describe("BE 2 — ACİL DURDUR ekranı (Y226–Y228)", () => {
     };
     const u = render(kabuk());
     expect(u.queryByText(BANT)).not.toBeNull();
-    expect(u.queryByText("Sıfırla")).not.toBeNull();
+    expect(u.queryByText("Kilidi aç")).not.toBeNull();
   });
 
   it("KRİTİK (Ö.4-Y8): bobin çalışırken bağlantı koparsa ACİL DURDUR düğmesi KALIR", () => {
