@@ -15,7 +15,8 @@ Kullanıcı Kontrol'deki ayarını KENDİ verdiği adla kaydeder, sonra tek doku
   - Frekans / duty SINIRLANMAZ (sahip kararı 2026-09-08, `apps/ui/src/services/therapyLimits.ts`) — yalnız sonlu sayı; bobin / süre /
     başlatma türü `/api/session/start` gövdesinin (`SessionStartPayload`) aynı kurallarıyla.
   - Depo: veri kökünde `seans_sablonlari.json` (cihaz ayarı; hasta DB'sine girmez) — kilit + geçici dosya + `os.replace` (atomik).
-    Bozuk dosya SİLİNMEZ: `seans_sablonlari.bozuk-<zaman>.json` olarak yanına ayrılır, liste boş başlar. Okunan ama modelden geçmeyen
+    Bozuk dosya SİLİNMEZ: `seans_sablonlari.bozuk-<zaman>.json` olarak yanına ayrılır (ayrılamazsa ilk yazımdan önce kopyalanır,
+    INC-E-16), liste boş başlar. Okunan ama modelden geçmeyen
     kayıt (elle düzenleme / ileri sürüm) ya da ileri `surum` varsa ilk YAZIMDAN önce dosyanın kopyası `seans_sablonlari.yedek-<zaman>.json`
     olarak alınır (INC-E-1: yeniden yazım o kayıtları düşürür); kopya alınamazsa yazılmaz (503).
   - Kimlik muafiyeti YOK (LAN'dan eşleştirme anahtarı ister). Gövdesiz `/yukle` yalnız `application/json` (D5 basit-POST envanteri).
@@ -61,12 +62,29 @@ _Kimlik = Annotated[str, Path(pattern=r"^[0-9a-f]{12}$")]
 #: INC-E-3: denetim (Cc — C0 / DEL / C1 ör. U+0085), biçim (Cf — sıfır genişlikli boşluk, yön denetimi / bidi, yumuşak tire) ve
 #: satır / paragraf ayırıcı (Zl / Zp — U+2028 / U+2029) karakteri YOK: satır kırığı listeyi bozar, görünmez karakter aynı görünen iki
 #: ad üretir, yön denetimi adın görünümünü ters çevirir (`auth_router._istemci_cihaz_adi` deseni). Eskiden yalnız C0 + DEL reddediliyordu.
+#: Tek istisna (INC-E-16): emoji dizisinin iki emojisi ARASINDAKİ birleştirici (`_zwj_emoji_arasinda`).
 _AD_YASAK_SINIFLAR = frozenset({"Cc", "Cf", "Zl", "Zp"})
+_ZWJ = "\u200d"
+
+
+def _emoji_mi(ch: str) -> bool:
+    return unicodedata.category(ch) == "So"
+
+
+def _zwj_emoji_arasinda(ad: str, i: int) -> bool:
+    """INC-E-16 (E-G4b-4): sıfır genişlikli birleştirici (U+200D, Cf) YALNIZ iki emoji ARASINDA geçer — telefon klavyesinin emoji
+    dizileri (🐈‍⬛, 👩‍⚕️, 🏳️‍🌈, 👩🏽‍⚕️); öncesindeki emojiyi VS16 (U+FE0F) ya da ten rengi (U+1F3FB…U+1F3FF) izleyebilir. Harf arasında,
+    başta / sonda ya da çift ZWJ görünmez ayrım üretir → yine reddedilir (eskiden ZWJ'li her emoji dizisi 422 alıyordu)."""
+    j = i - 1
+    if j >= 0 and (ad[j] == "\ufe0f" or "\U0001f3fb" <= ad[j] <= "\U0001f3ff"):
+        j -= 1
+    return j >= 0 and i + 1 < len(ad) and _emoji_mi(ad[j]) and _emoji_mi(ad[i + 1])
 
 
 def _ad_karakterleri(ad: str) -> str:
-    if any(unicodedata.category(ch) in _AD_YASAK_SINIFLAR for ch in ad):
-        raise ValueError("gecersizKarakter")
+    for i, ch in enumerate(ad):
+        if unicodedata.category(ch) in _AD_YASAK_SINIFLAR and not (ch == _ZWJ and _zwj_emoji_arasinda(ad, i)):
+            raise ValueError("gecersizKarakter")
     return ad
 
 
@@ -189,7 +207,8 @@ def _dosya():
 
 
 def _ayir(yol, neden: str) -> None:
-    """Bozuk dosyayı SİLMEDEN yanına ayırır; ayrılamazsa dosyaya dokunmaz (liste yine boş döner, sonraki yazım dener)."""
+    """Bozuk dosyayı SİLMEDEN yanına ayırır; ayrılamazsa dosyaya dokunmaz (liste yine boş döner; sonraki yazım onu ezmeden ÖNCE
+    kopyalar, kopyalayamazsa yazmaz — `_yedekle_gerekirse`, INC-E-16)."""
     hedef = yol.with_name(yol.stem + ".bozuk-" + datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S%f") + yol.suffix)
     try:
         os.replace(yol, hedef)
@@ -252,14 +271,19 @@ def _kayit(k) -> Sablon | None:
 
 def _yedekle_gerekirse(yol) -> None:
     """INC-E-1: yeniden yazım diskteki bir şeyi DÜŞÜRECEKSE (ileri `surum` ya da modelden geçmeyen kayıt — `_oku` onları atlar) dosyanın
-    kopyası ÖNCE yanına alınır; alınamazsa yazılmaz (503). Okunamayan / bozuk dosya burada değil `_oku`da ele alınır."""
+    kopyası ÖNCE yanına alınır; alınamazsa yazılmaz (503). INC-E-16 (E-G4b-5): `_oku`nun ayıramadığı (AV / yedekleme kilidi) ve
+    yerinde kalan BOZUK dosya da aynı kuralla kopyalanır — eskiden ilk kayıt onu yedeksiz eziyordu. Okunamayan dosya (`OSError`:
+    yok ya da erişilemiyor) `_oku`da ele alınır."""
     try:
         veri = json.loads(yol.read_text(encoding="utf-8"))
         kayitlar = veri["sablonlar"]
         ileri = isinstance(veri.get("surum"), int) and veri["surum"] > SURUM
-    except (OSError, ValueError, TypeError, KeyError):
+        dusecek = ileri or not all(_kayit(k) is not None for k in kayitlar)
+    except OSError:
         return
-    if not ileri and all(_kayit(k) is not None for k in kayitlar):
+    except (ValueError, TypeError, KeyError, AttributeError):
+        dusecek = True
+    if not dusecek:
         return
     hedef = yol.with_name(yol.stem + ".yedek-" + datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S%f") + yol.suffix)
     try:
@@ -268,7 +292,8 @@ def _yedekle_gerekirse(yol) -> None:
         logger.warning("seans şablonları: yeniden yazımda düşecek kayıtların yedeği alınamadı — yazılmadı")
         raise _hata(503, "yazilamadi") from None
     logger.warning(
-        "seans şablonları: yeniden yazım ileri sürüm / geçersiz kaydı düşürecek — önce yedeklendi: %s", hedef.name
+        "seans şablonları: yeniden yazım bozuk dosyayı / ileri sürümü / geçersiz kaydı düşürecek — önce yedeklendi: %s",
+        hedef.name,
     )
 
 

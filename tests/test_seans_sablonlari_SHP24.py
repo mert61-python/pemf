@@ -814,3 +814,84 @@ def test_KRITIK_INCE3_yinelenen_ad_NFC_esdegeri_409(ortam, ilk, ikinci):
     _kaydet(c, ad=ilk)
     r = c.post(KOK, json={"ad": ikinci, "ayar": _ayar()})
     assert r.status_code == 409 and r.json()["detail"] == {"kod": "adKullaniliyor", "alan": "ad"}, (ikinci, r.text)
+
+
+# ── INC-E-16 (E:G4b erken incelemesi E-G4b-4 / E-G4b-5 · Y619 · R243 E:G5-H): ZWJ'li emoji adı · ayrılamayan bozuk dosyanın yedeği ──────
+
+
+@pytest.mark.parametrize(
+    "ad",
+    [
+        "\U0001f408\u200d\u2b1b diz 15 Hz",
+        "\U0001f469\u200d\u2695\ufe0f kontrol",
+        "\U0001f468\u200d\U0001f469\u200d\U0001f467 aile",
+        "\U0001f3f3\ufe0f\u200d\U0001f308 bayrak",
+        "\U0001f469\U0001f3fd\u200d\u2695\ufe0f ten rengi",
+    ],
+    ids=["kara_kedi", "saglikci_VS16", "aile_iki_ZWJ", "VS16_ZWJ_dan_once", "ten_rengi_ZWJ_dan_once"],
+)
+def test_KARSIT_INCE16_ZWJ_li_emoji_dizisi_adda_KABUL_ve_okuma_yolu_da_gecirir(ortam, ad):
+    # E-G4b-4: INC-E-3'ün Cf yasağı emoji dizilerindeki sıfır genişlikli birleştiriciyi (U+200D) de reddediyordu → "🐈‍⬛ diz" 422.
+    c, _, _ = ortam
+    assert _kaydet(c, ad=ad)["ad"] == ad
+    assert [s["ad"] for s in _liste(c)] == [ad]  # okuma yolu aynı `_Ad` modelinden geçer — kayıt düşmez
+
+
+@pytest.mark.parametrize(
+    "ad",
+    [
+        "a\u200db",
+        "\u200d\U0001f408 kedi",
+        "\U0001f408\u200d",
+        "\U0001f408\u200d\u200d\u2b1b",
+        "a\u200d\u2b1b",
+        "\U0001f408\u200da",
+    ],
+    ids=["harf_arasi", "basta", "sonda", "cift_ZWJ", "harften_sonra", "harften_once"],
+)
+def test_KRITIK_INCE16_emoji_ARASI_olmayan_ZWJ_hala_422(ortam, ad):
+    c, _, _ = ortam
+    r = c.post(KOK, json={"ad": ad, "ayar": _ayar()})
+    assert r.status_code == 422, (ad.encode("unicode_escape"), r.status_code)
+
+
+def _bozuk_ayrilamaz(m, monkeypatch) -> None:
+    gercek = os.replace
+
+    def _bozuga_patla(kaynak, hedef):
+        if ".bozuk-" in str(hedef):
+            raise OSError("kilitli")
+        return gercek(kaynak, hedef)
+
+    monkeypatch.setattr(m.os, "replace", _bozuga_patla)
+
+
+def test_KRITIK_INCE16_ayrilamayan_bozuk_dosya_yeniden_yazimdan_ONCE_yedeklenir(ortam, monkeypatch):
+    # E-G4b-5: `_oku` bozuk dosyayı ayıramayınca (AV / yedekleme kilidi) dosya yerinde kalıyor, ilk kayıt onu YEDEKSİZ eziyordu.
+    c, tmp_path, m = ortam
+    (tmp_path / _DOSYA_ADI).write_text("{bozuk", encoding="utf-8")
+    _bozuk_ayrilamaz(m, monkeypatch)
+    _kaydet(c, ad="yeni")
+    yedekler = sorted(tmp_path.glob("seans_sablonlari.yedek-*.json"))
+    assert [y.read_text(encoding="utf-8") for y in yedekler] == ["{bozuk"], sorted(p.name for p in tmp_path.iterdir())
+    assert [s["ad"] for s in _liste(c)] == ["yeni"]
+
+
+def test_KRITIK_INCE16_bozuk_dosyanin_yedegi_ALINAMAZSA_yazilmaz_503(ortam, monkeypatch):
+    c, tmp_path, m = ortam
+    (tmp_path / _DOSYA_ADI).write_text("{bozuk", encoding="utf-8")
+    _bozuk_ayrilamaz(m, monkeypatch)
+
+    def _kopyalanamaz(*a, **k):
+        raise OSError("disk dolu")
+
+    monkeypatch.setattr(m.shutil, "copy2", _kopyalanamaz)
+    r = c.post(KOK, json={"ad": "yeni", "ayar": _ayar()})
+    assert r.status_code == 503 and r.json()["detail"] == {"kod": "yazilamadi", "alan": ""}, r.text
+    assert (tmp_path / _DOSYA_ADI).read_text(encoding="utf-8") == "{bozuk"
+
+
+def test_KARSIT_INCE16_dosya_YOKKEN_ilk_kayit_yedek_ALMAZ(ortam):
+    c, tmp_path, _ = ortam
+    _kaydet(c, ad="ilk")
+    assert sorted(p.name for p in tmp_path.iterdir()) == [_DOSYA_ADI]
