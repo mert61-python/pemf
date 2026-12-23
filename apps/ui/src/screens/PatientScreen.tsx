@@ -76,6 +76,16 @@ export function yasMetni(yas: string | undefined): string {
   return i18n.t("hasta.kart.yasYil", { count: n, n: yazim });
 }
 
+/** INC-E-25 (2) (E-G5H-2 / PUI-5): düzenleme formu kayıtlı yaşı KARTLA AYNI birimde açar — 1 yıldan küçük ve ay karşılığı BİREBİR geri
+ *  dönen değer (`0.33` ↔ 4 ay) "4 + ay"; dönmeyen eski değer (ör. 0.4) ve 1 yaş üstü YIL kalır (kaydetmede sessizce yuvarlanmasın).
+ *  Eskiden birim hep "yıl"a sıfırlanıyordu → kart "4 ay" derken form "0.33"; "ay"a basan kullanıcı yaşı ≈ 10 güne indiriyordu. */
+export function kayitliYasFormu(yas: string): { deger: string; birim: "yil" | "ay" } {
+  const n = Number(String(yas).replace(",", "."));
+  if (!yas || !Number.isFinite(n) || n <= 0 || n >= 1) return { deger: yas, birim: "yil" };
+  const ay = Math.round(n * 12);
+  return ay >= 1 && Math.round((ay / 12) * 100) / 100 === n ? { deger: String(ay), birim: "ay" } : { deger: yas, birim: "yil" };
+}
+
 /** SHP-13 f: kart başlığında adın (simge dahil) en az genişliği — üç eylem simgesiyle birlikte sığmazsa eylemler alt satıra iner. */
 export const AD_TABANI = 150;
 /** SHP-12 d: "Kedi · Tekir"; boş alan yazılmaz (eskiden tür / ırk boşken tek başına "·"). */
@@ -295,9 +305,11 @@ export function PatientScreen() {
       vet_contact: p.vet_contact || "",
       owner_email: p.owner_email || ""
     };
-    setForm(loaded);
+    // INC-E-25 (2): yaş kartla aynı birimde (baseline HAM kayıt kalır — kaydetmede yıl karşılığı karşılaştırılır, değişmeyen yaş gitmez).
+    const yasFormu = kayitliYasFormu(loaded.age);
+    setForm({ ...loaded, age: yasFormu.deger });
     setEditBaseline(loaded);  // orijinal snapshot → kaydetmede diff için
-    setYasBirimi("yil"); // UX-012: kayıtlı yaş YIL
+    setYasBirimi(yasFormu.birim);
     setEditingId(p.id ?? null);
     setIsAdding(true);
   };

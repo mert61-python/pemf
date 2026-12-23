@@ -136,6 +136,53 @@ describe("UX-025 — veteriner formunda 'Veteriner iletişim telefonu' yok", () 
 });
 
 describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", () => {
+  // INC-E-25 (2) (E-G5H-2 / PUI-5): düzenlemede birim "yıl"a sıfırlanıyordu → "4 ay" kaydı formda "0.33 yıl"; kart "4 ay" dediği için "ay"a
+  // basan kullanıcı yaşı sessizce 0.03 yıla (≈ 10 gün) indiriyordu. Kural: ay karşılığı BİREBİR geri dönen kayıt "4 + ay" ile açılır.
+  const duzenle = async (yas: string) => {
+    const u = await ekran([HASTA("h1", "Mia", { age: yas })]);
+    fireEvent.press(u.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name: "Mia" })));
+    return u;
+  };
+  const yasKutusu = (u: Awaited<ReturnType<typeof ekran>>) => u.getByLabelText(i18n.t("hasta.form.yasEtiketi"));
+  const secili = (u: Awaited<ReturnType<typeof ekran>>, b: "yil" | "ay") => u.getByTestId(`hasta-yas-birimi-${b}`).props.accessibilityState?.selected;
+
+  it("KRİTİK INC-E-25 (2): '4 ay' (0.33) kaydı düzenlemede '4' + 'ay' açılır; yalnız kilo değişince yaş GÖNDERİLMEZ (sessizce değişmez)", async () => {
+    const u = await duzenle("0.33");
+    expect(yasKutusu(u).props.value).toBe("4");
+    expect([secili(u, "ay"), secili(u, "yil")]).toEqual([true, false]);
+    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.kiloEtiketi")), "3.5");
+    await act(async () => { fireEvent.press(u.getByText(i18n.t("guncelleme.guncelle"))); });
+    const govde = mockApiPost.mock.calls.at(-1)?.[1] as Record<string, string>;
+    expect(govde).toEqual({ id: "h1", weight: "3.5" });
+  });
+
+  it("INC-E-25 (2): ay karşılığı birebir dönmeyen eski kayıt (0.4) YIL kalır — kaydetmede 0.42'ye yuvarlanmaz; 1 yaş ve üstü yıl", async () => {
+    const a = await duzenle("0.4");
+    expect([yasKutusu(a).props.value, secili(a, "yil")]).toEqual(["0.4", true]);
+    await act(async () => { fireEvent.press(a.getByText(i18n.t("guncelleme.guncelle"))); });
+    expect(mockApiPost.mock.calls.at(-1)?.[1]).toEqual({ id: "h1" });
+    a.unmount();
+    const b = await duzenle("3");
+    expect([yasKutusu(b).props.value, secili(b, "yil")]).toEqual(["3", true]);
+    b.unmount();
+    const bir = await duzenle("1"); // sınır: tam 1 yaş "12 ay" değil "1 yıl"
+    expect([yasKutusu(bir).props.value, secili(bir, "yil")]).toEqual(["1", true]);
+    bir.unmount();
+    const c = await duzenle("");
+    expect([yasKutusu(c).props.value, secili(c, "yil")]).toEqual(["", true]);
+  });
+
+  it("INC-E-25 (2): 6 ay (0.5) ve 1 ay (0.08) da ay olarak açılır; ay → yıl elle değiştirilirse yeni değer gönderilir", async () => {
+    const u = await duzenle("0.5");
+    expect([yasKutusu(u).props.value, secili(u, "ay")]).toEqual(["6", true]);
+    u.unmount();
+    const v = await duzenle("0.08");
+    expect([yasKutusu(v).props.value, secili(v, "ay")]).toEqual(["1", true]);
+    fireEvent.press(v.getByTestId("hasta-yas-birimi-yil")); // bilinçli: "1 yıl"
+    await act(async () => { fireEvent.press(v.getByText(i18n.t("guncelleme.guncelle"))); });
+    expect(mockApiPost.mock.calls.at(-1)?.[1]).toEqual({ id: "h1", age: "1" });
+  });
+
   const depo = { setItem: async () => undefined };
   afterEach(async () => {
     __bayrakTestiAyarla(null);
