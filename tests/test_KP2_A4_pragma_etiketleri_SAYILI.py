@@ -39,9 +39,6 @@ BEKLENEN = {
     "apps/backend/database/patient_database.py": [("ULASILAMAZ", 1)],
     "apps/backend/servers/api_server.py": [("SAVUNMA", 2), ("SAVUNMA", 2)],
     "apps/backend/servers/history_router.py": [("SAVUNMA", 2)],
-    "apps/backend/servers/system_router.py": [
-        ("ULASILAMAZ", 2)
-    ],  # R243 E:G4a SHP-4 `_karekod_png` PNG kodlama hatası (E:G4b etiketledi)
     "apps/backend/servers/sync_worker.py": [("SAVUNMA", 2), ("SAVUNMA", 2)],
     "apps/backend/utils/kamera_kimligi.py": [("DONANIM", 66)],
     "apps/backend/utils/kurtarma_belgesi.py": [("PLATFORM", 2)],  # DK GY-B1 (istem 61 5b): çıkarılabilir sürücü listesi

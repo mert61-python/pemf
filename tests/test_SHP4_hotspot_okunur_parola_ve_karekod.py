@@ -498,3 +498,28 @@ def test_uc_karekod_URETILEMEZSE_503_icerik_gunluge_YAZILMAZ(uc, caplog):
     assert not [
         x for x in caplog.records if "kedi-limon" in x.getMessage() or (x.exc_info and "kedi" in str(x.exc_info[1]))
     ]
+
+
+def test_INCE11_png_kodlayici_BASARISIZ_derse_503_bozuk_karekod_VERILMEZ(uc, caplog):
+    """INC-E-11 (Y618 / Y242): `_karekod_png`'nin `cv2.imencode` başarısız kolu artık `pragma` ile değil TESTLE kapsanır. Sahte kodlayıcı
+    `ok=False` ile birlikte GEÇERLİ bir arabellek döndürür → denetim silinirse uç 200 + (kodlayıcının kendisinin bozuk dediği) karekod
+    verirdi; doğru kod 503 `karekodUretilemedi` der, parola günlüğe yazılmaz."""
+    import cv2
+
+    uc.yaz("hotspot.json", {"ssid": "PEMF-Gateway", "pass": "kedi-limon-bulut-elma-defne-47"})
+    gercek = cv2.imencode
+    cagri = []
+
+    def basarisiz(uzanti, goruntu, *a, **k):
+        cagri.append(uzanti)
+        _, arabellek = gercek(uzanti, goruntu, *a, **k)
+        return False, arabellek
+
+    uc.mp.setattr(cv2, "imencode", basarisiz)
+    with caplog.at_level(logging.DEBUG):
+        r = uc.iste()
+    assert cagri == [".png"]
+    assert r.status_code == 503 and r.json()["detail"] == {"kod": "karekodUretilemedi"}
+    assert "karekod" not in r.json()
+    assert any("karekodu üretilemedi" in x.getMessage() for x in caplog.records)
+    assert not [x for x in caplog.records if "kedi-limon" in x.getMessage()]
