@@ -242,10 +242,15 @@ export function PatientScreen() {
       // Yeni kayit: operator_email = giris yapan hekim (klinik-ici sahiplik). Duzenlemede DEGISMEZ.
       : { ...normalized, operator_email: myEmail };
     setSaving(true);
-    const res = await apiPost<{ status: string }>("/patients", payload, { status: "error" });
+    const res = await apiPost<{ status: string; patient_id?: string }>("/patients", payload, { status: "error" });
     setSaving(false);
 
     if (res.status === "success") {
+      // UX-110 (PatientScreen kolu): ev sahibi YENİ hayvan ekleyince o hayvan SEÇİLİ olur — Teşhis'e dönünce "hayvanınızı seçin" demez
+      // (+2 dokunuş). Düzenleme ve klinik / araştırma profili seçimi DEĞİŞTİRMEZ (hekim seçimi "Seans başlat"la yapar).
+      if (evSahibi && !editingId && res.patient_id) {
+        setSelectedPatient({ id: res.patient_id, name: form.name, species: form.species });
+      }
       setIsAdding(false);
       setEditingId(null);
       setForm({ id: "", name: "", species: "", breed: "", age: "", weight: "", owner: "", vet_contact: "", owner_email: "" });

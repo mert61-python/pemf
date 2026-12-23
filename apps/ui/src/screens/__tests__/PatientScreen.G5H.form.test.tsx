@@ -2,7 +2,8 @@
 /**
  * R243 E:G5-H — Hastalar ekranı FORMU: UX-115 (kutunun üstünde kalıcı etiket; klavyede "İleri" sonraki kutuya, sonuncuda kaydet) ·
  * UX-025 (veteriner profilinde "Veteriner iletişim telefonu" yok; ev sahibinde kalır) · UX-012 (tür çipi, yaş sayı + yıl / ay, kayıt YIL
- * ondalık, örnekli hata, kartta okunur yaş; doz riski: yaş seansa GİTMEZ) · UX-040 (araştırma ÖRNEK formu — mevcut sütunlara eşleme, göç YOK).
+ * ondalık, örnekli hata, kartta okunur yaş; doz riski: yaş seansa GİTMEZ) · UX-040 (araştırma ÖRNEK formu — mevcut sütunlara eşleme, göç YOK) ·
+ * UX-110 (PatientScreen kolu: ev sahibinin yeni hayvanı SEÇİLİ döner).
  * ⚠️ Beklenen metinler katalogdan (`i18n.t`) okunur; profil `useUserMode` sahtesiyle seçilir (ortak yardımcılar `hastaEkraniAparati`).
  */
 const mockApiGet = jest.fn();
@@ -282,5 +283,43 @@ describe("UX-040 — araştırma örnek formu (önerilen (b): mevcut sütunlara 
     expect(u.queryByTestId("hasta-grup-deney")).toBeNull();
     expect(u.queryByLabelText(i18n.t("hasta.form.notEtiketi"))).toBeNull();
     expect(u.queryByText(i18n.t("hasta.kart.kilo", { kilo: "4" }))).not.toBeNull();
+  });
+});
+
+describe("UX-110 (PatientScreen kolu) — ev sahibinin yeni hayvanı SEÇİLİ olur", () => {
+  const ekle = async (kip: Kip, yanit: Record<string, unknown>) => {
+    const u = await formAc(kip);
+    mockApiPost.mockImplementationOnce(async () => yanit);
+    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.adEtiketi")), "Pamuk");
+    fireEvent.press(u.getByTestId("hasta-tur-kedi"));
+    await act(async () => { fireEvent.press(u.getByText(i18n.t("ayarlar.kaydet"))); });
+    return u;
+  };
+
+  it("KRİTİK: ev sahibi yeni hayvanı kaydedince sunucunun kimliğiyle SEÇİLİ (Teşhis'e dönünce yeniden seçmez)", async () => {
+    await ekle(SAHIP, { status: "success", patient_id: "p9" });
+    expect(mockSecHasta).toHaveBeenCalledWith({ id: "p9", name: "Pamuk", species: i18n.t("hasta.form.turKedi") });
+  });
+
+  it("KARŞIT: veteriner eklemesi, kimliksiz yanıt ve başarısız kayıt seçimi DEĞİŞTİRMEZ", async () => {
+    const v = await ekle(VET, { status: "success", patient_id: "p9" });
+    v.unmount();
+    const k = await ekle(SAHIP, { status: "success" });
+    k.unmount();
+    await ekle(SAHIP, { status: "error" });
+    expect(mockSecHasta).not.toHaveBeenCalled();
+  });
+
+  it("KARŞIT: ev sahibinin DÜZENLEMESİ seçimi değiştirmez", async () => {
+    mockKip = SAHIP;
+    liste([HASTA("h1", "Mia")]);
+    const d = render(<PatientScreen />);
+    await act(async () => {});
+    fireEvent.press(d.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name: "Mia" })));
+    fireEvent.changeText(d.getByLabelText(i18n.t("hasta.form.irkEtiketi")), "Van");
+    mockApiPost.mockImplementationOnce(async () => ({ status: "success", patient_id: "h1" }));
+    await act(async () => { fireEvent.press(d.getByText(i18n.t("guncelleme.guncelle"))); });
+    expect(mockApiPost).toHaveBeenCalled();
+    expect(mockSecHasta).not.toHaveBeenCalled();
   });
 });
