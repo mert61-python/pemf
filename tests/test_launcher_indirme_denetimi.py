@@ -181,8 +181,9 @@ def test_KRITIK_periyodik_tur_KULLANICI_kararini_EZMIYOR():
     g = k.group(1)
     i = g.find('if (oz.karar === "zorunlu" || oz.karar === "onayli")')
     assert i >= 0 and re.search(
-        # INC-C-8: oturumluk iptal kararı (`prefetchOturumIptal`, iptal sonucunda silinmez) da aynı kapıda
-        r"if \(prefetchDuraklatildi \|\| prefetchIptalEdildi \|\| prefetchOturumIptal\) return\b",
+        # INC-C-8: oturumluk iptal kararı (`prefetchOturumIptal`, iptal sonucunda silinmez) da aynı kapıda. INC-C-18 (C-G5L-4): tek istisna
+        # iptal edilenden FARKLI manifestle gelen ZORUNLU güncelleme (`yeniZorunlu` — davranış testi SHP1 INC_C18); üç bayrak AYNEN.
+        r"if \(!yeniZorunlu && \(prefetchDuraklatildi \|\| prefetchIptalEdildi \|\| prefetchOturumIptal\)\) return\b",
         g[i : g.find("guncellemeyiUygula(", i)],
     ), "periyodik tur duraklatılmış/iptal edilmiş indirmeyi yeniden başlatabiliyor"
 

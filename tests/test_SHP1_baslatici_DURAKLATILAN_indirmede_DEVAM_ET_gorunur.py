@@ -71,6 +71,8 @@ def _parcalar() -> list[str]:
     p = [d.satir(h, s) for s in satirlar]
     p.append(d.varsa_satir(h, "let prefetchSonIlerleme = null;"))
     p.append(d.varsa_satir(h, "let prefetchOturumIptal = false;"))  # INC-C-8
+    p.append(d.varsa_satir(h, "let prefetchIptalManifesti = null;"))  # INC-C-18 (C-G5L-4)
+    p.append(d.varsa_satir(h, "let baslatSuruyor = false;"))  # INC-C-18 (C-G5L-5)
     p.append(d.varsa_satir(h, "let agNotuGorunur = false;"))  # INC-C-9
     p.append(d.atama(h, "const fmtEta = (sec) => {"))
     p += [d.fonksiyon(h, imza) for imza in _ISLEVLER]
@@ -479,4 +481,69 @@ def test_INC_C18_duraklatilan_kart_PROFILLERI_DEGISTIR_ekranindayken_KAYDIRMAZ(t
     )
     assert ["notice", "nearest"] not in out["duraklat"], (
         f"INC-C-18: seçim ekranında duraklatılmış kart sayfayı kaydırdı: {out}"
+    )
+
+
+# ── INC-C-18 (erken inceleme C-G5-L, C-G5L-4 / C-G5L-5 — INC-C-8'in kalanları)
+@_node_gerek
+def test_KRITIK_INC_C18_iptalden_sonra_YENI_manifestle_ZORUNLU_guncelleme_BASTIRILMAZ(tmp_path):
+    """C-G5L-4: oturumluk İptal kararı (`prefetchOturumIptal`) ZORUNLU geri çağırmayı da (min_supported_version) oturum boyunca sessizce
+    bastırıyordu — rtRecall bile çıkmıyordu; iptal edilen sürümle geri çağırmanın sürümü farklı olsa da. Karar iptal edilen HEDEFE aittir:
+    YENİ manifestle gelen zorunlu güncelleme uygulanır; aynı manifestle (ve onaylı kararla) bastırma sürer."""
+    ek = [
+        d.fonksiyon(d.ham(), "async function guncellemeyiDegerlendir(info)"),
+        "function guncellemeyiUygula(oz, kip) { (globalThis.UYGULA ||= []).push(kip); }",
+        "let onayAkisiSuruyor = false, sonOnaySorusu = 0;",
+    ]
+    out = d.kos(
+        _KART
+        + _CTL
+        + """
+  manifestRaw = '{"surum":"2.4.3"}';
+  await indirVeDuraklat();
+  $("bg-cancel").onclick(); await bekle(); await KAYIT.onay[0].cb(); await bekle();
+  CEVAP.guncelleme_ozeti = { karar: "zorunlu" }; globalThis.UYGULA = [];
+  await guncellemeyiDegerlendir(null); OUT.ayniManifest = globalThis.UYGULA.slice();
+  CEVAP.guncelleme_ozeti = { karar: "onayli" }; manifestRaw = '{"surum":"2.4.4"}'; globalThis.UYGULA = [];
+  await guncellemeyiDegerlendir(null); OUT.yeniOnayli = globalThis.UYGULA.slice();
+  CEVAP.guncelleme_ozeti = { karar: "zorunlu" }; globalThis.UYGULA = [];
+  await guncellemeyiDegerlendir(null); OUT.yeniZorunlu = globalThis.UYGULA.slice();
+""",
+        _parcalar() + ek,
+        tmp_path,
+        dil="tr",
+        ad="inc18z",
+    )
+    assert out["ayniManifest"] == [], f"iptal edilen AYNI hedef tur ile yeniden uygulandı: {out}"
+    assert out["yeniOnayli"] == [], f"onaylı karar oturumluk bastırmayı aştı: {out}"
+    assert out["yeniZorunlu"] == ["zorunlu"], (
+        f"INC-C-18: iptalden sonra YENİ zorunlu güncelleme oturum boyu bastırıldı: {out}"
+    )
+
+
+@_node_gerek
+def test_KRITIK_INC_C18_BASLAT_surerken_onayli_indirme_onceki_IPTAL_bayragina_takilmaz(tmp_path):
+    """C-G5L-5: INC-C-8'in `busy` istisnası ön plandaki akışın kurulum kilidini TUTTUĞUNU varsayıyordu; "Başlat" (start_installed) busy yapar
+    ama kilit / denetim bayrağı tutmaz → Başlat sürerken onay kartında "Güncelle" önceki iptalden kalan CANCEL'ı sıfırlamıyor, indirme
+    kullanıcı basmadan "iptal edildi"ye düşüyordu. Kurulum / onarım (busy, kilit tutan) sürerken bayrağa yine DOKUNULMAZ."""
+    out = _kos(
+        _CTL
+        + """
+  await indirVeDuraklat();
+  $("bg-cancel").onclick(); await bekle(); await KAYIT.onay[0].cb(); await bekle(); OUT.ctl = CTL;
+  CEVAP.start_installed = "ertele"; const b = $("btn-start").onclick(); await bekle(); OUT.busy = busy;
+  CEVAP.prefetch_runtime_update = () => ONINDIR(); CEVAP.get_prefetch_progress = null;
+  OUT.sonuc = await katmanlariIndir(); await bekle();
+  coz("start_installed", { status: "ok" }); await b; await bekle(); OUT.sonraBusy = busy;
+  CTL = "pause"; busy = true; KAYIT.cagri = []; await katmanlariIndir(); await bekle(); OUT.kurulumCagri = KAYIT.cagri.slice(); OUT.kurulumCtl = CTL;
+""",
+        tmp_path,
+    )
+    assert out["ctl"] == "cancel" and out["busy"] is True, out
+    assert out["sonuc"] == "prefetched", (
+        f"INC-C-18: Başlat sürerken onaylı indirme önceki iptal bayrağıyla '{out['sonuc']}' oldu: {out}"
+    )
+    assert out["sonraBusy"] is False, out
+    assert "resume_install" not in out["kurulumCagri"] and out["kurulumCtl"] == "pause", (
+        f"kilit tutan ön plan akışının Duraklat'ı ezildi: {out}"
     )

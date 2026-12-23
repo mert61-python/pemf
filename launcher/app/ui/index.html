@@ -1097,6 +1097,10 @@
       // INC-C-8 (R243 erken inceleme C-G3-4): kullanıcı bu oturumda indirmeyi İPTAL ETTİ — `prefetchIptalEdildi` iptal sonucunda
       // (`bgTemizle`) silindiği için oturumluk karar kayboluyordu; bu bayrak YALNIZ açık onayla ("Güncelle" → `katmanlariIndir`) düşer.
       let prefetchOturumIptal = false;
+      // INC-C-18 (C-G5L-4): iptal kararı iptal edilen HEDEFE aittir — iptal anındaki manifest (yeni manifestle gelen ZORUNLU güncelleme bastırılmaz).
+      let prefetchIptalManifesti = null;
+      // INC-C-18 (C-G5L-5): "Başlat" (start_installed) busy yapar ama kurulum kilidini / denetim bayrağını TUTMAZ (Duraklat'ı yok).
+      let baslatSuruyor = false;
       // SHP-1: son ilerleme — duraklatılan kart başka bir yol kutuyu temizledikten sonra da çubuk SON yüzdede yeniden çizilir.
       let prefetchSonIlerleme = null;
 
@@ -1241,7 +1245,7 @@
           // odak GÜVENLİ varsayılanda ("İndirmeye devam et"; Enter yanlışlıkla silmez). METIN-KILAVUZU §6.
           askConfirm(t().bgCancelTitle, t().bgCancelConfirm, async () => {
             const duraklatilmisti = prefetchDuraklatildi;
-            prefetchIptalEdildi = true; prefetchDuraklatildi = false; prefetchOturumIptal = true;
+            prefetchIptalEdildi = true; prefetchDuraklatildi = false; prefetchOturumIptal = true; prefetchIptalManifesti = manifestRaw;
             try { await invoke("cancel_install"); } catch (_) {}
             if (duraklatilmisti) prefetchSonucIsle({ status: "cancelled" }); else bgButonlariYaz();
           }, { danger: true, yesLabel: t().bgCancelYes, noLabel: t().bgCancelNo });
@@ -1357,7 +1361,10 @@
         if (oz.karar === "zorunlu" || oz.karar === "onayli") {
           // Kullanıcı bu oturumda indirmeyi DURAKLATTI / İPTAL ETTİ → tur onu kendiliğinden yeniden BAŞLATMAZ (saha bildirimi
           // 2026-08-28: "Duraklat" birkaç saat sonra sessizce geri alınmasın). Karar oturumluktur; sonraki açılışta yeniden iner.
-          if (prefetchDuraklatildi || prefetchIptalEdildi || prefetchOturumIptal) return "";
+          // INC-C-18 (C-G5L-4): ZORUNLU geri çağırma (min_supported_version) iptal edilenden FARKLI bir manifestle geldiyse bastırılmaz
+          // (oturum boyu sessiz kalıyordu, rtRecall bile çıkmıyordu). Duraklatılmış indirme (Devam et kartı görünür) yine bekler.
+          const yeniZorunlu = oz.karar === "zorunlu" && !prefetchDuraklatildi && prefetchIptalManifesti !== null && manifestRaw !== prefetchIptalManifesti;
+          if (!yeniZorunlu && (prefetchDuraklatildi || prefetchIptalEdildi || prefetchOturumIptal)) return "";
           guncellemeyiUygula(oz, oz.karar);
           return "";
         }
@@ -1419,8 +1426,9 @@
         // Açık onay yeni bir karardır: önceki "Duraklat" YA DA "İptal" (Rust `state.control`; INC-C-8 — duraklatılmış indirmenin İptal'i
         // CANCEL'ı okuyacak görev olmadan bırakıyordu → sonraki "Güncelle" kullanıcı basmadan "iptal edildi"ye düşüyordu) bu indirmeyi ilk
         // yığında durdurmasın. Ön planda akış sürerken (busy) bayrağa DOKUNULMAZ — onun Duraklat'ını ezmesin (ön-indirme o an kilitte atlanır).
-        const bayragiSifirla = prefetchDuraklatildi || !busy;
-        prefetchDuraklatildi = false; prefetchOturumIptal = false;
+        // INC-C-18 (C-G5L-5): "Başlat" kilit / bayrak tutmaz → onun busy'si istisna DEĞİL (yoksa önceki iptalin CANCEL'ı bu indirmeyi düşürür).
+        const bayragiSifirla = prefetchDuraklatildi || !busy || baslatSuruyor;
+        prefetchDuraklatildi = false; prefetchOturumIptal = false; prefetchIptalManifesti = null;
         if (bayragiSifirla) { try { await invoke("resume_install"); } catch (_) {} }
         prefetchIptalEdildi = false;
         sonBildirim = "indiriyor";
@@ -2607,7 +2615,7 @@
       $("btn-cancel").onclick = iptalTiklandi; // [5.6] duraklatılmışken de çalışan İptal
 
       $("btn-start").onclick = async () => {
-        if (busy) return; clearErr(); busy = true; show("s-install"); resetInstallUI(); startPolling();
+        if (busy) return; clearErr(); busy = true; baslatSuruyor = true; show("s-install"); resetInstallUI(); startPolling();
         $("inst-title").textContent = t().instStart; indet(true); $("status").textContent = t().starting;
         try {
           await invoke("start_installed");
@@ -2625,7 +2633,7 @@
         }
         catch (e) { show("s-ready"); setRunningUi(false); fail(e); }
         // R4-C.1: hesap `busy` sürerken döndüyse neden satırı "başka bir işlem sürüyor"da kalmasın (uygulama çalışırken kalıcıydı).
-        finally { busy = false; stopPolling(); depolamaCiz(); }
+        finally { busy = false; baslatSuruyor = false; stopPolling(); depolamaCiz(); }
       };
 
       // Uygulama penceresi kapatilinca odak client'a doner → durumu tazele ("Uygulamaya don"

@@ -99,7 +99,7 @@ function bul(id, kok) { for (const c of (kok || $("notice")).children) { if (c.i
 const t = () => new Proxy({}, { get: (_, k) => (typeof k === "string" ? k : undefined) });
 let LANG = "tr";
 let busy = false, baseInstalled = true, manifestRaw = "m1", sonBildirim = "", guncellemeTimer = null;
-let prefetchDuraklatildi = false, prefetchIptalEdildi = false, prefetchOturumIptal = false, yedekNotuDurum = null, paylasimNotu = false, agNotuGorunur = false;
+let prefetchDuraklatildi = false, prefetchIptalEdildi = false, prefetchOturumIptal = false, prefetchIptalManifesti = null, baslatSuruyor = false, yedekNotuDurum = null, paylasimNotu = false, agNotuGorunur = false;
 let resumeOp = null, pausedOp = false, appRunning = false;
 let sonOnaySorusu = 0, onayAkisiSuruyor = false, onayDevam = null;
 const NOT = [];
