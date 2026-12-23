@@ -762,7 +762,7 @@
         "baslik": "Alan kalibrasyonu"
       },
       "altlik": {
-        "aciklama": "Petri / fantom bir altlığın üstündeyse lensten örnek tabanına uzaklığı girin; altlık kullanmıyorsanız İleri'ye basın (sonra Örnek ayarları'ndan da değiştirilir).",
+        "aciklama": "Altlık kullanmıyorsanız değeri değiştirmeden İleri'ye basın; değer sonra Örnek ayarları'ndan da değiştirilir.",
         "baslik": "Örnek altlığı",
         "onceIsaret": "Önce kabin işaretleri bulunmalı (2. adım)."
       },

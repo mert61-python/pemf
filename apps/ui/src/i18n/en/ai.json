@@ -762,7 +762,7 @@
         "baslik": "Field calibration"
       },
       "altlik": {
-        "aciklama": "If the petri dish / phantom sits on a riser, enter the distance from the lens to the sample base; if you do not use a riser, press Next (it can also be changed later in Sample settings).",
+        "aciklama": "If you do not use a riser, press Next without changing the value; it can also be changed later in Sample settings.",
         "baslik": "Sample riser",
         "onceIsaret": "The cabin markers must be found first (step 2)."
       },
