@@ -91,3 +91,13 @@ it("INC-B-24 (e): Servis AÇILINCA günlük kartta başlatılmış bölüm pence
   expect(e.getAllByTestId("kabin-kalibrasyonu-isaret-denetle")).toHaveLength(1);
   expect(within(e.getByTestId("kabin-servisi")).queryByTestId("kabin-kalibrasyonu-isaret-denetle")).not.toBeNull();
 });
+
+it("INC-B-24 (e): günlük kartta başlatılan 'İşaretleri denetle' BAŞARILI olunca (engel kalktı) işaretli kare ve sonuç kartta KALIR", async () => {
+  mockPost.mockResolvedValue({ isaret: { gecerli: true, yazildi: true, eylem: null }, image_base64: "QUJD", kareBoyutu: [1280, 720], durum: HAZIR });
+  const e = await kart(SON_GECERSIZ);
+  await act(async () => {
+    fireEvent.press(e.getByTestId("kabin-kalibrasyonu-isaret-denetle"));
+  });
+  expect(e.queryByTestId("kabin-servisi")).toBeNull();
+  expect(e.queryByTestId("kabin-kalibrasyonu-isaret-kare")).not.toBeNull();
+});
