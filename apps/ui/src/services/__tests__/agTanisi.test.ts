@@ -12,9 +12,17 @@
  *     kullanıcıyı modem ayarlarında boşuna gezdirir.
  *   • Tanı YAN ETKİSİZ olmalı (kimlik/token yazmamalı) — `checkHealth` bilerek kullanılmıyor.
  */
-import { _hazirlikSaatiniSifirla, agTanisiYap, altAg, HAZIRLIK_AZAMI_MS, taniMesaji, type TaniBagimliliklari } from "../agTanisi";
+import {
+  agTanisiYap,
+  altAg,
+  HAZIRLIK_AZAMI_MS,
+  HAZIRLIK_BOSLUK_MS,
+  hazirlikSaatiniSifirla,
+  taniMesaji,
+  type TaniBagimliliklari,
+} from "../agTanisi";
 
-beforeEach(() => _hazirlikSaatiniSifirla());
+beforeEach(() => hazirlikSaatiniSifirla());
 
 const CIHAZ_IP = "192.168.1.44";
 const TUNEL = "https://x.trycloudflare.com";
@@ -82,6 +90,21 @@ describe("agTanisiYap", () => {
     // başka bir sonuç saati SIFIRLAR (cihaz kapandı / yeniden açılıyor → yeni açılış penceresi)
     expect(await agTanisiYap(kur({ uzakCoz: jest.fn().mockResolvedValue({ durum: "bayat", device: {} }), simdi: () => an }))).toEqual({ durum: "cihaz_kapali" });
     expect(await agTanisiYap(d)).toEqual({ durum: "hazirlaniyor" });
+  });
+
+  it("KRİTİK INC-E-13: gözlemler arası boşluk HAZIRLIK_BOSLUK_MS'yi AŞARSA saat yeniden kurulur (sınırda kesintisiz sayılır); bağlantıda sıfırlanır", async () => {
+    let an = 5_000_000;
+    const d = kur({ saglikSor: jest.fn().mockResolvedValue(null), simdi: () => an });
+    expect(await agTanisiYap(d)).toEqual({ durum: "hazirlaniyor" });
+    an += HAZIRLIK_BOSLUK_MS; // sınırda: kesintisiz → ilk gözlemden 30 dk > 5 dk
+    expect(await agTanisiYap(d)).toEqual({ durum: "cihaz_kapali" });
+    an += HAZIRLIK_BOSLUK_MS + 1; // boşluk aşıldı → yeni açılış penceresi
+    expect(await agTanisiYap(d)).toEqual({ durum: "hazirlaniyor" });
+    an += HAZIRLIK_AZAMI_MS + 1; // kesintisiz (boşluk küçük) 5 dk aşıldı
+    expect(await agTanisiYap(d)).toEqual({ durum: "cihaz_kapali" });
+    hazirlikSaatiniSifirla(); // bağlantı kuruldu (DevicePairingGuide, wsConnected)
+    expect(await agTanisiYap(d)).toEqual({ durum: "hazirlaniyor" });
+    expect(HAZIRLIK_BOSLUK_MS).toBeGreaterThan(HAZIRLIK_AZAMI_MS); // aksi hâlde kesintisiz kanıt hiç birikmezdi
   });
 
   it("kayıt bayat / uzak adres yoksa 'cihaz_kapali'", async () => {

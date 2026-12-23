@@ -10,9 +10,9 @@ jest.mock("@react-native-community/netinfo", () => ({ __esModule: true, default:
 
 import NetInfo from "@react-native-community/netinfo";
 import type { UzakCozumleme } from "../deviceRegistry";
-import { _hazirlikSaatiniSifirla, agTanisiYap } from "../agTanisi";
+import { hazirlikSaatiniSifirla, agTanisiYap } from "../agTanisi";
 
-beforeEach(() => _hazirlikSaatiniSifirla());
+beforeEach(() => hazirlikSaatiniSifirla());
 
 const TUNEL = "https://x.trycloudflare.com";
 const CIHAZ = "192.168.1.44";

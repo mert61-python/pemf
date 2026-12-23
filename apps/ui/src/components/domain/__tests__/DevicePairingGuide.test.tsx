@@ -27,6 +27,7 @@ jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast
 const mockTani = jest.fn();
 jest.mock("@/services/agTanisi", () => ({
   agTanisiYap: () => mockTani(),
+  hazirlikSaatiniSifirla: jest.fn(), // INC-E-13: bağlantı kurulunca rehber "hazırlanıyor" saatini sıfırlar (ayrı süit: INCE13)
   taniMesaji: (t: { durum: string }) =>
     t.durum === "bilinmiyor" ? null : { baslik: "SEBEP-BASLIK", metin: "SEBEP-METIN" },
 }));

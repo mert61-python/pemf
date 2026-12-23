@@ -29,9 +29,16 @@ const YOKLAMA_TIMEOUT_MS = 2500;
 /** INC-D-22: soğuk açılış (backend 2,5–4 dk yanıtsız, DY-4) için "hazırlanıyor" iddiasının üst sınırı — kanıt bundan uzun sürerse açılış
  *  değil başka bir arıza (tünel / uzaktan erişim kapalı) → "çevrimdışı görünüyor". */
 export const HAZIRLIK_AZAMI_MS = 5 * 60 * 1000;
+/** INC-E-13: iki "hazırlanıyor" gözlemi arası bundan uzunsa kanıt KESİNTİSİZ değildir → saat yeniden kurulur. Tanı yalnız rehber açılınca
+ *  koşar; eskiden saat süreç boyunca ilk gözlemde kalıyordu → aynı uygulama sürecinde saatler sonraki YENİ soğuk açılış hemen
+ *  "Cihaz bulunamadı" diyordu (INC-D-22'nin gidermek istediği teşhis). HAZIRLIK_AZAMI_MS'den uzun: rehberi birkaç dakikada bir
+ *  açan kullanıcıda kanıt kesintisiz sayılır ve tünel arızası sonsuza dek "hazırlanıyor" denmez. */
+export const HAZIRLIK_BOSLUK_MS = 30 * 60 * 1000;
 let _hazirlikIlk: number | null = null;
-/** Yalnız testler: "hazırlanıyor" saatini sıfırla. */
-export function _hazirlikSaatiniSifirla(): void {
+let _hazirlikSon = 0;
+/** INC-E-13: "hazırlanıyor" saatini sıfırla — bağlantı KURULUNCA soğuk açılış bitmiştir, sonraki "hazırlanıyor" yeni bir açılıştır
+ *  (çağıran: DevicePairingGuide, `wsConnected`). */
+export function hazirlikSaatiniSifirla(): void {
   _hazirlikIlk = null;
 }
 
@@ -118,8 +125,10 @@ export async function agTanisiYap(deps: TaniBagimliliklari = {}): Promise<AgTani
     return sonuc;
   }
   // INC-D-22: aynı kanıt (taze kalp atışı + yanıtsız) kesintisiz HAZIRLIK_AZAMI_MS'yi aşarsa soğuk açılış DEĞİL → eski teşhis.
+  // INC-E-13: gözlemler arası HAZIRLIK_BOSLUK_MS'yi aşan boşluk kesintiyi bozar → yeni açılış penceresi.
   const an = simdi();
-  if (_hazirlikIlk === null) _hazirlikIlk = an;
+  if (_hazirlikIlk === null || an - _hazirlikSon > HAZIRLIK_BOSLUK_MS) _hazirlikIlk = an;
+  _hazirlikSon = an;
   return an - _hazirlikIlk > HAZIRLIK_AZAMI_MS ? { durum: "cihaz_kapali" } : sonuc;
 }
 

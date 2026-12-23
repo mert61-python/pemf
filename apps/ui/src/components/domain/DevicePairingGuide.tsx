@@ -17,7 +17,7 @@ import { Link2, MonitorSmartphone, RefreshCcw, ShieldAlert, Wifi, X } from "luci
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useLiveData } from "@/context/LiveDataContext";
-import { agTanisiYap, taniMesaji, type AgTanisi } from "@/services/agTanisi";
+import { agTanisiYap, hazirlikSaatiniSifirla, taniMesaji, type AgTanisi } from "@/services/agTanisi";
 import { cihazaBaglan, eslesmeMesaji, KOD_MAX_UZUNLUK } from "@/services/pairing";
 import { colors, radius, rf, rs, spacing } from "@/theme/tokens";
 import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
@@ -120,6 +120,11 @@ export function DevicePairingGuide({
     // rehberi yeniden açtığında BAYAT teşhisi görür (yeni tanı gelene kadar yanlış yönlendirme).
     return () => { iptal = true; setTani(null); };
   }, [visible, neden]);
+  // INC-E-13: bağlantı KURULUNCA soğuk açılış bitmiştir → "hazırlanıyor" saati sıfırlanır (sonraki yanıtsızlık yeni bir açılıştır). Rehber
+  // kabukta hep bağlıdır (yalnız görünürlüğü değişir) → kapalıyken de koşar; eskiden saat ilk gözlemde kalıp ikinci açılışta "bulunamadı" derdi.
+  useEffect(() => {
+    if (wsConnected) hazirlikSaatiniSifirla();
+  }, [wsConnected]);
 
   const taniKutusu = tani ? taniMesaji(tani) : null;
   // INC-D-22: soğuk açılışta (cihaz açık, henüz yanıtsız) giriş "bulunamadı" DEMEZ — "Cihaz hazırlanıyor…". Tanı GEÇ gelir (ağ isteği) ve
