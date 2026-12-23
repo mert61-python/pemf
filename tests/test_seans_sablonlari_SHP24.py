@@ -912,3 +912,32 @@ def test_KRITIK_INCE21_BOMlu_dosya_OKUNUR_ayrilmaz_yeniden_yazimda_kayit_DUSMEZ(
     _kaydet(c, ad="ikinci")
     assert sorted(s["ad"] for s in _liste(c)) == ["ikinci", "ilk"]
     assert not list(tmp_path.glob("seans_sablonlari.yedek-*.json")), "geçerli dosya için gereksiz yedek alındı"
+
+
+# ── INC-E-25 (6) (Y647, E-G5H-3 / E-G5H-R5 · R243 E:G5b-5): ZWJ / VS16 yalnız "görünmez" ayrım → çakışma anahtarında AYIKLANIR ──────────
+
+
+@pytest.mark.parametrize(
+    ("ilk", "ikinci"),
+    [
+        ("Kedi \U0001f600\U0001f600", "Kedi \U0001f600\u200d\U0001f600"),
+        ("\U0001f408\u2b1b diz", "\U0001f408\u200d\u2b1b diz"),
+        ("\u2b50\u2b50 yıldız", "\u2b50\u200d\u2b50 yıldız"),
+        ("\u2764 kalp", "\u2764\ufe0f kalp"),
+    ],
+    ids=["birlesik_olmayan_ZWJ", "kara_kedi_ZWJsiz_esi", "yildiz_ZWJ", "VS16"],
+)
+def test_KRITIK_INCE25_ZWJ_ya_da_VS16_ile_ayrilan_AYNI_gorunen_ad_409(ortam, ilk, ikinci):
+    # E-G5H-3 / R5: `_zwj_emoji_arasinda` ZWJ'yi iki emoji arasında kabul ediyor (INC-E-16) ama çakışma anahtarı ZWJ / VS16'yı ATMIYORDU →
+    # aynı görünen iki "Kayıtlı ayarım" (farklı frekans / duty) kaydedilebiliyordu. Ad AYNEN saklanır; yalnız anahtar ayıklar.
+    c, _, _ = ortam
+    _kaydet(c, ad=ilk)
+    r = c.post(KOK, json={"ad": ikinci, "ayar": _ayar()})
+    assert r.status_code == 409 and r.json()["detail"] == {"kod": "adKullaniliyor", "alan": "ad"}, (ikinci, r.text)
+
+
+def test_KARSIT_INCE25_ZWJ_li_ad_AYNEN_saklanir_farkli_emoji_ayri_ad(ortam):
+    c, _, _ = ortam
+    kara = "\U0001f408\u200d\u2b1b diz"
+    assert _kaydet(c, ad=kara)["ad"] == kara  # anahtar ayıklar, kayıt DEĞİŞMEZ
+    assert _kaydet(c, ad="\U0001f408 diz")["ad"] == "\U0001f408 diz"  # görünür biçimde farklı ad — çakışma YOK

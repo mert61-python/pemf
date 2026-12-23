@@ -321,11 +321,22 @@ def _yaz(sablonlar: list[Sablon]) -> None:
         raise _hata(503, "yazilamadi") from None
 
 
+# INC-E-25 (6): yalnız ÇAKIŞMA anahtarında silinir (ad AYNEN saklanır) — sıfır genişlikli birleştirici + emoji biçim seçicisi.
+_GORUNMEZ_AYIRICILAR = {0x200D: None, 0xFE0F: None}
+
+
 def _ad_anahtari(ad: str) -> str:
     """Yinelenen ad denetimi: boşluk tekleşir, büyük / küçük harf duyarsız. Türkçe ı / İ: `casefold` tek başına "KISA" ile "Kısa"yı
     AYIRIR (I → i, ı → ı) — dört i biçimi tek harfe indirilir (daha sıkı eşleşme; yalnız çakışma denetimi, ad AYNEN saklanır).
-    INC-E-3: önce NFC — ayrıştırılmış (NFD) "İ" (I + U+0307) / "ç" (c + U+0327) hazır biçimiyle AYNI anahtara düşer (eskiden ayrı şablon)."""
-    return unicodedata.normalize("NFC", " ".join(ad.split())).translate(_I_BICIMLERI).casefold()
+    INC-E-3: önce NFC — ayrıştırılmış (NFD) "İ" (I + U+0307) / "ç" (c + U+0327) hazır biçimiyle AYNI anahtara düşer (eskiden ayrı şablon).
+    INC-E-25 (6) (E-G5H-3 / R5): ZWJ (U+200D) ve VS16 (U+FE0F) ANAHTARDAN atılır — birleşik glifi çizmeyen yazı tipinde (ve birleşik
+    emoji olmayan "😀‍😀" gibi çiftlerde her yerde) "🐈‍⬛" ile "🐈⬛" AYNI görünür; ayrı frekans / duty'li iki şablon ayırt edilemezdi."""
+    return (
+        unicodedata.normalize("NFC", " ".join(ad.split()))
+        .translate(_I_BICIMLERI)
+        .translate(_GORUNMEZ_AYIRICILAR)
+        .casefold()
+    )
 
 
 def _ad_cakisiyor(sablonlar: list[Sablon], ad: str, haric: str = "") -> bool:
