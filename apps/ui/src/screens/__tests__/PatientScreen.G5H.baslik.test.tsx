@@ -5,11 +5,12 @@
  * ⚠️ Beklenen metinler katalogdan (`i18n.t`) okunur; profil `useUserMode` sahtesiyle seçilir (ortak yardımcılar `hastaEkraniAparati`).
  */
 const mockApiGet = jest.fn();
+let mockOnay = false;
 const mockApiPost = jest.fn(async (..._a: unknown[]) => ({ status: "success" }) as Record<string, unknown>);
 jest.mock("@/services/apiClient", () => ({
   apiGet: (...a: unknown[]) => mockApiGet(...a),
   apiPost: (...a: unknown[]) => mockApiPost(...a),
-  platformConfirm: jest.fn(async () => false),
+  platformConfirm: jest.fn(async () => mockOnay),
   platformAlert: jest.fn(),
   authHeaders: jest.fn(() => ({})),
 }));
@@ -71,11 +72,27 @@ describe("SHP-12 d · UX-079 · SHP-13 b — başlık bloğu", () => {
   it("KRİTİK SHP-12 d: 'Tümünü Sil' ilk düğme DEĞİL — yalnız 'Seç' kipinde (veteriner, cihaz ekranı)", async () => {
     const u = await ekran([HASTA("h1", "Mia")]);
     expect(u.queryByText(i18n.t("hasta.sil.tumunuSil"))).toBeNull();
+    expect(u.queryByText(i18n.t("hasta.liste.sec"))).not.toBeNull(); // assert (getBy istisnası mutantı "ölçülemedi"ye düşürürdü)
     fireEvent.press(u.getByText(i18n.t("hasta.liste.sec")));
-    expect(u.getByText(i18n.t("hasta.sil.tumunuSil"))).toBeTruthy();
+    expect(u.queryByText(i18n.t("hasta.sil.tumunuSil"))).not.toBeNull();
     await ciftTikPayi();
     fireEvent.press(u.getByText(i18n.t("hasta.liste.secimiKapat")));
     expect(u.queryByText(i18n.t("hasta.sil.tumunuSil"))).toBeNull();
+  });
+
+  it("KRİTİK UX-079: 'Seç' kipindeyken liste BOŞALINCA (tümü silindi) 'Tümünü Sil' kalmaz", async () => {
+    const u = await ekran([HASTA("h1", "Mia")]);
+    fireEvent.press(u.getByText(i18n.t("hasta.liste.sec")));
+    expect(u.queryByText(i18n.t("hasta.sil.tumunuSil"))).not.toBeNull();
+    mockOnay = true;
+    mockApiPost.mockImplementationOnce(async () => ({ status: "success", vacuum_ok: true }));
+    liste([]); // silmeden sonraki yeniden yükleme boş döner (kip AÇIK kalır)
+    await act(async () => { fireEvent.press(u.getByText(i18n.t("hasta.sil.tumunuSil"))); });
+    await act(async () => {});
+    expect(mockApiPost).toHaveBeenCalledWith("/patients/delete_all", { confirm: "DELETE_ALL" }, { status: "error" });
+    expect(u.getByText(i18n.t("hasta.liste.bos"))).toBeTruthy();
+    expect(u.queryByText(i18n.t("hasta.sil.tumunuSil"))).toBeNull();
+    mockOnay = false;
   });
 
   it("KRİTİK UX-079: boş listede 'Seç' / 'Tümünü Sil' ölü düğme YOK — ileti + tek düğme ('Yeni Hasta Kayıt')", async () => {
@@ -90,7 +107,7 @@ describe("SHP-12 d · UX-079 · SHP-13 b — başlık bloğu", () => {
     const u = await ekran([HASTA("h1", "Mia")]);
     fireEvent.changeText(u.getByLabelText(profilSozlugu({ petOwner: false, researcher: false }).araEtiketi), "zzz");
     expect(u.getByText(i18n.t("hasta.liste.aramaBos"))).toBeTruthy();
-    expect(u.getByText(i18n.t("hasta.liste.sec"))).toBeTruthy();
+    expect(u.queryByText(i18n.t("hasta.liste.sec"))).not.toBeNull();
     u.unmount();
     mockApiGet.mockReset();
     mockApiGet.mockImplementation(async (yol: string) => (yol === "/patients" ? { status: "error", data: [] } : null));
