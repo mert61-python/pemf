@@ -229,6 +229,20 @@ export function AiSpecApprovalModal({
               <XCircle size={rs(16)} color={colors.danger} />
               <Text style={s.btnGhostText}>{t("ai.pro.onay.reddet")}</Text>
             </TouchableOpacity>
+            {/* UX-085 (istem 136B G5b-3a): kirliyken "Yeniden hesapla" Onayla'nın YANINDA (eskiden gövdede, görünüm alanının dışında kalıyordu);
+                ileti tek: altlıktaki "Onay pasif: önce Yeniden hesapla'ya basın". Onay kapısı AYNEN (`onayPasif`). */}
+            {kirli && onYenidenHesapla && secim && !surusKapali ? (
+              <TouchableOpacity
+                style={[s.btn, s.btnGhost, (!secim.dozGecerli || busy) && s.btnDisabled, { minHeight: touch.min }]}
+                onPress={() => onYenidenHesapla(secim.doz as number, secim.kip, secim.kuyuDegisti ? secim.kuyu : undefined, secim.amac)}
+                disabled={!secim.dozGecerli || !!busy}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: !secim.dozGecerli || !!busy }}
+                testID="odak-yeniden-hesapla"
+              >
+                <Text style={s.btnGhostText}>{t("ai.pro.onay.odak.yenidenHesapla")}</Text>
+              </TouchableOpacity>
+            ) : null}
             {surusKapali ? (
               // Y142: sürüş kapalıyken onay seans BAŞLATMAZ — düğme pasif ve etiketi bunu söyler (backend de 409 verir).
               <TouchableOpacity
@@ -306,6 +320,7 @@ export function AiSpecApprovalModal({
               onKonumTazele={onKonumTazele}
               onSecim={setSecim}
               oncekiHedef={hedefAdi}
+              disDugme
             />
           ) : null}
 
@@ -348,9 +363,7 @@ export function AiSpecApprovalModal({
 
           {/* [S5 adım 10] İç ScrollView → View: iç içe kaydırıcı Android'de dokunuşu çalıyordu.
               Tablo artık tek kaydırıcının (kart gövdesi) parçası. */}
-          {kirli ? (
-            <Text testID="ai-onay-tablo-eski" style={s.uyari}>{t("ai.pro.onay.odak.eskiPlan")}</Text>
-          ) : null}
+          {/* UX-085: kirliyken tablo SOLUK (önceki plan); ayrı "Önceki plan — yeniden hesaplanmadı" satırı yok — tek ileti altlıkta. */}
           <View style={[s.tableWrap, kirli && s.eski]} testID="ai-onay-tablo">
             <View style={[s.tr, s.trHead]}>
               <Text style={[s.th, s.cCoil]}>{t("ai.pro.tablo.bobin")}</Text>

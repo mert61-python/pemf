@@ -87,14 +87,15 @@ it("T-2 / T-3: fizik tavanı ve uygulanan fizik düzeltmesi SÖYLENİR", () => {
   expect(JSON.stringify(u.getByTestId("odak-duzeltme").props.children)).toMatch(/1,15.*0,52/);
 });
 
-it("KRİTİK T-4: kirliyken önceki planın SAYILARI gizli, 'Önceki plan (<hedef>)' görünür", () => {
+it("KRİTİK T-4: kirliyken önceki planın SAYILARI gizli; UX-085: pencerede tek ileti altlıkta ('Önceki plan' satırı yok)", () => {
   const u = ac();
   expect(metin(u)).toContain("0,59"); // B4 kuyusunun planlı değeri
   fireEvent.press(u.getByTestId("odak-kip-TUM_PETRI"));
   const m = metin(u);
   expect(m).not.toContain("0,59");
   expect(m).not.toContain("Beklenen (fizik denetimi)");
-  expect(JSON.stringify(u.getByTestId("odak-onceki-plan").props.children)).toContain("Kuyu B4");
+  expect(u.queryByTestId("odak-onceki-plan")).toBeNull();
+  expect(u.queryByTestId("ai-onay-kirli")).not.toBeNull();
 });
 
 it("KRİTİK T-5: kirliyken başlık ve hedef SEÇİMİ söyler; mühür metni kirliyken YOK", () => {
@@ -128,6 +129,6 @@ it("EN: yeni metinler İngilizce (Türkçe harf yok)", async () => {
     expect(JSON.stringify(u.getByTestId(id).props.children)).not.toMatch(/[çğıöşüÇĞİÖŞÜ]/);
   }
   fireEvent.press(u.getByTestId("odak-kip-TUM_PETRI"));
-  expect(JSON.stringify(u.getByTestId("odak-onceki-plan").props.children)).toMatch(/Previous plan/);
+  expect(metin(u)).toContain("Approval is disabled: press Recalculate first");
   expect(metin(u)).toContain("Whole well plate");
 });

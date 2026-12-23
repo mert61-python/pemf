@@ -57,9 +57,12 @@ it("KRİTİK B-2: temiz pencerede Onayla AÇIK; kip değişince PASİF + uyarı 
   fireEvent.press(u.getByTestId("odak-kip-TUM_PETRI"));
   expect(onay(u).props.accessibilityState.disabled).toBe(true);
   expect(u.getByTestId("ai-onay-kirli")).toBeTruthy();
-  expect(u.getByTestId("odak-kirli")).toBeTruthy();
-  expect(u.getByTestId("odak-harita-eski")).toBeTruthy();
-  expect(u.getByTestId("ai-onay-tablo-eski")).toBeTruthy();
+  // UX-085: tek ileti altlıkta (Onayla'nın yanında "Yeniden hesapla"); gövdedeki "Değişiklikler henüz uygulanmadı" ve harita / tablo
+  // "önceki plan" etiketleri YOK — harita ve tablo SOLUK, değerler "—"
+  expect(u.queryByTestId("odak-kirli")).toBeNull();
+  expect(u.queryByTestId("odak-harita-eski")).toBeNull();
+  expect(u.queryByTestId("ai-onay-tablo-eski")).toBeNull();
+  expect(u.queryByTestId("odak-yeniden-hesapla")).not.toBeNull();
   fireEvent.press(onay(u));
   expect(onApprove).not.toHaveBeenCalled();
   // geri alınca temiz
@@ -80,7 +83,7 @@ it("KRİTİK B-2: doz değişince ve haritadan başka kuyu seçilince de KİRLİ
   fireEvent.changeText(u.getByTestId("odak-doz-girdi"), "0,6");
   fireEvent.press(u.getByTestId("odak-kuyu-C6"));
   expect(onay(u).props.accessibilityState.disabled).toBe(true);
-  expect(u.getByTestId("odak-harita-eski")).toBeTruthy();
+  expect(u.getByTestId("ai-onay-kirli")).toBeTruthy(); // UX-085: tek ileti altlıkta
 });
 
 it("KRİTİK B-2: tavan YALNIZ hesaplandığı kipte — kip değişince 'en çok' sayısı yok, eski kipin tavanıyla doz REDDEDİLMEZ", () => {
@@ -121,8 +124,8 @@ it("KRİTİK B-2: İngilizce uyarılar", async () => {
   fireEvent.press(u.getByTestId("odak-kip-TUM_PETRI"));
   const m = metin(u);
   expect(m).toContain("Approval is disabled: press Recalculate first (what you approve must be the plan shown).");
-  expect(m).toContain("Changes not applied yet: the map and coil table still show the previous plan. Press Recalculate to apply them.");
-  expect(m).toContain("Previous plan — not recalculated");
+  expect(m).not.toContain("Changes not applied yet"); // UX-085: tek ileti altlıkta
+  expect(m).not.toContain("Previous plan — not recalculated");
   expect(m).toContain("Dose (mT) — the limit for this mode is shown after Recalculate");
 });
 

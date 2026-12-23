@@ -71,7 +71,15 @@ export const amacOku = (a?: string): Amac => (a === "en_yuksek" ? "en_yuksek" : 
 const YUVARLAMA_PAYI = 0.005;
 
 /** OTB T-5: penceredeki SEÇİM (kip + kuyu) — üst bileşen başlık / mühür metnini kirliyken buna göre yazar. */
-export type OdakSecim = { kip: string; kuyu: string };
+export type OdakSecim = {
+  kip: string;
+  kuyu: string;
+  /** UX-085: dış (altlık) "Yeniden hesapla" düğmesi için penceredeki seçim — `onYenidenHesapla` ile AYNI argümanlar. */
+  doz?: number;
+  amac?: string;
+  kuyuDegisti?: boolean;
+  dozGecerli?: boolean;
+};
 
 export const PETRI_KIPLERI = ["KUYUCUK", "TUM_PETRI"] as const;
 /** ODD K-6: hedef / çevre oranı bunun altındaysa (≈ 1) hedef komşularından ayrılmıyor — "bu dozda odak yok" açıkça söylenir. */
@@ -142,6 +150,7 @@ export function KuyuHaritasi({
   onSec,
   doz,
   eski = false,
+  eskiEtiketi = true,
 }: {
   kuyular: OdakKuyu[];
   /** AP-B3: kullanıcının haritada seçtiği kuyu (yoksa mühürdeki `secili`). */
@@ -150,6 +159,8 @@ export function KuyuHaritasi({
   onSec?: (etiket: string) => void;
   /** ODD B-2: seçim değişti, harita hâlâ ÖNCEKİ planı gösteriyor → soluk + "önceki plan" etiketi. */
   eski?: boolean;
+  /** UX-085: onay penceresinde (tek ileti altlıkta) "önceki plan" etiketi çizilmez — harita yine soluk, değerler "—". */
+  eskiEtiketi?: boolean;
   /** ODD K-6: haritanın hesaplandığı doz (mT) — başlık "seçilen dozda beklenen" der (tavanla karıştırılıyordu). */
   doz?: number;
 }) {
@@ -164,7 +175,7 @@ export function KuyuHaritasi({
       <Text style={s.haritaBaslik} testID="odak-harita-baslik">
         {typeof doz === "number" ? t("ai.pro.onay.odak.haritaBaslikDoz", { doz: sayi(doz) }) : t("ai.pro.onay.odak.haritaBaslik")}
       </Text>
-      {eski ? <Text testID="odak-harita-eski" style={s.uyari}>{t("ai.pro.onay.odak.eskiPlan")}</Text> : null}
+      {eski && eskiEtiketi ? <Text testID="odak-harita-eski" style={s.uyari}>{t("ai.pro.onay.odak.eskiPlan")}</Text> : null}
       <View style={[s.kutu, { width: rs(KUTU_G), height: rs(KUTU_Y) }, eski && s.eski]}>
         {kuyular.map((k, i) => {
           const isaretli = secilen ? k.etiket === secilen : !!k.secili;
@@ -223,7 +234,7 @@ export function KuyuHaritasi({
 }
 
 export function OdakOzeti({
-  odak, busy, onYenidenHesapla, onKirli, konumEski, onKonumTazele, onSecim, oncekiHedef,
+  odak, busy, onYenidenHesapla, onKirli, konumEski, onKonumTazele, onSecim, oncekiHedef, disDugme = false,
 }: {
   odak: OdakOzet;
   busy?: boolean;
@@ -240,6 +251,9 @@ export function OdakOzeti({
   onSecim?: (secim: OdakSecim) => void;
   /** OTB T-4: kirliyken "Önceki plan: <hedef>" satırının hedefi (önerinin gösterim adı). */
   oncekiHedef?: string;
+  /** UX-085 (istem 136B G5b-3a): onay penceresi "Yeniden hesapla"yı Onayla'nın YANINA (altlığa) koyar — gövdedeki düğme ve kirliyken
+   *  çıkan üç ileti ("Önceki plan …", "Seçilen kuyu: … basın", "Değişiklikler henüz uygulanmadı …") burada çizilmez; tek ileti altlıkta. */
+  disDugme?: boolean;
 }) {
   const { t } = useTranslation();
   const [dozMetni, setDozMetni] = useState(sayi(odak.doz_mT));
@@ -296,8 +310,8 @@ export function OdakOzeti({
     onKirli?.(kirli);
   }, [kirli, onKirli]);
   useEffect(() => {
-    onSecim?.({ kip, kuyu: secimKuyusu });
-  }, [kip, secimKuyusu, onSecim]);
+    onSecim?.({ kip, kuyu: secimKuyusu, doz, amac, kuyuDegisti, dozGecerli });
+  }, [kip, secimKuyusu, doz, amac, kuyuDegisti, dozGecerli, onSecim]);
   const petri = (PETRI_KIPLERI as readonly string[]).includes(odak.kip);
   const duzgunluk = odak.kip === "TUM_PETRI" || odak.kip === "KEDI_TV";
   const surus = surusTuru(odak);
@@ -305,7 +319,7 @@ export function OdakOzeti({
   return (
     <View testID="odak-ozeti" style={s.wrap}>
       {kirli ? (
-        <Text testID="odak-onceki-plan" style={s.uyari}>{t("ai.pro.onay.odak.oncekiPlan", { hedef: oncekiHedef || "—" })}</Text>
+        disDugme ? null : <Text testID="odak-onceki-plan" style={s.uyari}>{t("ai.pro.onay.odak.oncekiPlan", { hedef: oncekiHedef || "—" })}</Text>
       ) : (
         <>
       <Text style={s.satirKalin}>
@@ -387,6 +401,7 @@ export function OdakOzeti({
           kuyular={odak.kuyular}
           doz={odak.doz_mT}
           eski={kirli}
+          eskiEtiketi={!disDugme}
           secilen={secilenKuyu || undefined}
           onSec={
             onYenidenHesapla
@@ -398,7 +413,7 @@ export function OdakOzeti({
           }
         />
       ) : null}
-      {onYenidenHesapla && Array.isArray(odak.kuyular) && odak.kuyular.length ? (
+      {onYenidenHesapla && Array.isArray(odak.kuyular) && odak.kuyular.length && !(disDugme && kuyuDegisti) ? (
         <Text testID="odak-kuyu-sec-ipucu" style={kuyuDegisti ? s.uyari : s.olcek}>
           {kuyuDegisti ? t("ai.pro.onay.odak.secilenKuyu", { etiket: secilenKuyu }) : t("ai.pro.onay.odak.haritaSecIpucu")}
         </Text>
@@ -460,6 +475,7 @@ export function OdakOzeti({
                     : t("ai.pro.onay.odak.dozSecKipDegisti")
               }
             />
+            {disDugme ? null : (
             <TouchableOpacity
               testID="odak-yeniden-hesapla"
               style={[s.dugme, (!dozGecerli || busy) && s.dugmePasif, { minHeight: touch.min }]}
@@ -470,13 +486,14 @@ export function OdakOzeti({
             >
               <Text style={s.dugmeYazi}>{t("ai.pro.onay.odak.yenidenHesapla")}</Text>
             </TouchableOpacity>
+            )}
           </View>
           {!dozGecerli ? (
             <Text testID="odak-doz-hata" style={s.uyari}>
               {tavanGecerli ? t("ai.pro.onay.odak.dozGecersiz", { tavan: sayi(tavan) }) : t("ai.pro.onay.odak.dozGecersizTavansiz")}
             </Text>
           ) : null}
-          {kirli ? (
+          {kirli && !disDugme ? (
             <Text testID="odak-kirli" style={s.uyari} accessibilityLiveRegion="polite">{t("ai.pro.onay.odak.kirliUyari")}</Text>
           ) : null}
           {/* KA KP10 (istem 112): "Konumu tazele" ölçüm taze iken de GÖRÜNÜR (kaydırılan numune / hayvan için); eski uyarısı yalnız eskiyken. */}

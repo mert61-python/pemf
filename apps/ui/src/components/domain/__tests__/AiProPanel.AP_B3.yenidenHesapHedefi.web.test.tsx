@@ -92,6 +92,7 @@ const govdeler = (yol: string) => (apiPost as jest.Mock).mock.calls.filter((k) =
 it("KRİTİK AP-20: otomatik öneriden (istek hedefi 0, mühür 11) sonra yeniden hesap organ_id 0 ile istenir", async () => {
   const u = await oneriPenceresi();
   expect(govdeler("/ai/pro/propose")[0]).toMatchObject({ organ_id: 0 });
+  fireEvent.changeText(u.getByTestId("odak-doz-girdi"), "0,55"); // UX-085: "Yeniden hesapla" yalnız seçim değişince (Onayla'nın yanında)
   await act(async () => { fireEvent.press(u.getByTestId("odak-yeniden-hesapla")); });
   const ikinci = govdeler("/ai/pro/propose")[1];
   expect(ikinci).toMatchObject({ organ_id: 0 });

@@ -94,6 +94,7 @@ const sonOpts = (yol: string) => (apiPost as jest.Mock).mock.calls.filter((k) =>
 it("KRİTİK B4: 'Yeniden hesapla' reddi (dozSapmasi) pencerenin İÇİNDE, eylem metniyle; istek SESSİZ (arkada balon yok)", async () => {
   mockHesapRet = { durum: 409, detay: "Model bu konumda istenen dozu tutturamadı (beklenen 0,61 mT, istenen 0,55 mT; sınır %10) — sürülmedi. Dozu biraz değiştirip yeniden hesaplayın ya da örneği hafifçe kaydırın." };
   const u = await oneriPenceresi();
+  fireEvent.changeText(u.getByTestId("odak-doz-girdi"), "0,55"); // UX-085: "Yeniden hesapla" yalnız seçim değişince (Onayla'nın yanında)
   await act(async () => { fireEvent.press(u.getByTestId("odak-yeniden-hesapla")); });
   expect(sonOpts("/ai/pro/propose")).toMatchObject({ silent: true });
   const hata = u.getByTestId("ai-onay-hata");
@@ -107,6 +108,7 @@ it("B4 → ODD B-3: konum 2 dk'dan eskiyse pencerede 'Konumu tazele ve yeniden h
   mockHesapRet = { durum: 409, detay: "Kuyu C6 için konum ölçümü eski (2 dakikadan önce) — X." };
   const u = await oneriPenceresi();
   await act(async () => { jest.advanceTimersByTime(115000); });
+  fireEvent.changeText(u.getByTestId("odak-doz-girdi"), "0,55"); // UX-085: "Yeniden hesapla" yalnız seçim değişince (Onayla'nın yanında)
   await act(async () => { fireEvent.press(u.getByTestId("odak-yeniden-hesapla")); });
   const m = String(u.getByTestId("ai-onay-hata").props.children);
   expect(m).toContain("Kuyu C6 için konum ölçümü eski");
