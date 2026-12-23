@@ -47,7 +47,7 @@ except ImportError:
 
 from database.treatment_history_db import get_treatment_db
 
-from utils import bobin_ayarlari, ceviri
+from utils import bobin_ayarlari, ceviri, profil
 from utils.seans_durum import durum_etiketi, hedef_etiketi, mod_etiketi, surus_amaci_etiketi
 
 # DENETIM P2: rapor sorgulari SABIT limit=1000 kullaniyordu → yogun bir klinikte en yeni 1000
@@ -179,6 +179,15 @@ def _hasta_degeri(parameters: dict, hasta: dict, alan: str):
     if _bos_mu(v):
         v = hasta.get(alan)
     return None if _bos_mu(v) else v
+
+
+def _arastirma_kaydi_mi(session: dict, hasta: dict) -> bool:
+    """INC-D-41 (E-G5H-X6, Y647): seans ya da hastası ARAŞTIRMA kaydı mı? Araştırma profilinde hasta / denek kaydının `vet_contact`
+    sütunu Örnek ekranının "Not" alanıdır (E:G5-H, PatientScreen) — "Veteriner" satırının yedeği OLAMAZ. Seans profili
+    `utils/profil.seans_profili` (yazılmış profil; yoksa araştırma AI Pro öneki) YA DA denek kaydının yazılmış profili araştırma."""
+    return profil.seans_profili(session.get("profil"), session.get("treatment_mode")) == profil.ARASTIRMA or (
+        profil.gecerli_profil(hasta.get("profil")) == profil.ARASTIRMA
+    )
 
 
 def _seans_saniyesi(details) -> float | None:
@@ -897,9 +906,15 @@ class PDFReportGenerator:
             # (paketi genişlet + osiloskopla doğrula); o yapılana kadar rapor bunu İDDİA ETMEZ.
             # UX-019 (K-d26): veteriner sırası — seansı YÜRÜTEN hesap (operator_name) → hasta kaydının / parametrenin veteriner iletişimi →
             # "Belirtilmemiş" (eskiden parametre öndeydi, operatör yalnız parametre YOKKEN; hasta kaydı hiç okunmuyordu).
+            # INC-D-41: araştırma kaydında `vet_contact` "Not"tur → yedek ATLANIR (operatör → "Belirtilmemiş").
             [
                 ceviri.t("pdf.seans.veteriner"),
-                session.get('operator_name') or _hasta_degeri(parameters, hasta or {}, "vet_contact"),
+                session.get('operator_name')
+                or (
+                    None
+                    if _arastirma_kaydi_mi(session, hasta or {})
+                    else _hasta_degeri(parameters, hasta or {}, "vet_contact")
+                ),
             ],
         ]
         # KT1b (istem 89 · Y402 · KT1 S-KT.1): "Frekans" satırı seansın TOPLU değeridir; bobinler kendi kartındaki değerle
