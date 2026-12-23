@@ -1874,7 +1874,8 @@ export function AiProPanel({
             yontem={yontemAktif}
             // UX-083: hazırlıkta konum yöntemi gelmeden "3B konum ölçülüyor — ilk ölçüm bekleniyor" ayrı ileti olarak çıkmaz — adım şeritteki
             // ilerleme satırında (◌ kabin konumu).
-            gorunur={(hazirlik || running) && !kameraKoptu && (running || !!yontemAktif)}
+            // UX-045: kapı kalite / yerleşim nedeniyle kesip konum yokken rozet ("konum ölçülüyor") şeritteki nedenle ÇELİŞMESİN — tek durum şeritte.
+            gorunur={(hazirlik || running) && !kameraKoptu && (running || !!yontemAktif) && !(hazirlik && kapiUyari && !detected)}
             kameraAcik={hazirlik || running}
             localized={detected}
             kapiEylem={kapiEylemAktif}
@@ -1914,6 +1915,18 @@ export function AiProPanel({
               {oneriHatasi || seritMetni}
             </GenisletilebilirMetin>
           </View>
+          {/* UX-045: kapı nedeni (ör. "Görüntü çok parlak — oda ışığını azaltın") şeritteyken eylem yanında: [Tekrar dene] konumu hemen yeniden
+              ölçer (`relocalize`; hazırlık zaten açık — start() kapılarından geçilmiş). */}
+          {hazirlikCikisi && kapiUyari && !detected ? (
+            <TouchableOpacity
+              style={[styles.hazirlikIptal, { minHeight: touch.min, justifyContent: "center" }]}
+              onPress={() => void relocalize()}
+              accessibilityRole="button"
+              testID="aipro-kapi-tekrar-dene"
+            >
+              <Text style={styles.hazirlikIptalMetin}>{t("ortak.tekrarDene")}</Text>
+            </TouchableOpacity>
+          ) : null}
           {hazirlikCikisi ? null : (
           <TouchableOpacity
             style={styles.hazirlikIptal}
