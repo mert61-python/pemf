@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, ActivityIndicator, Platform, Modal } from "react-native";
+import { StyleSheet, Text, View, TextInput, TouchableOpacity, ActivityIndicator, Platform, Modal, ScrollView } from "react-native";
 import { Card } from "@/components/ui/Card";
 import { colors, spacing, typography, radius, rf, rs, layoutMax, touch } from "@/theme/tokens";
 import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
@@ -58,7 +58,10 @@ const YAN_YANA_ESIGI = 640;
 export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolumu }) {
   const { t } = useTranslation();
   const [bolumSecimi, setBolumSecimi] = useState<AyarBolumu>(baslangicBolumu ?? "hesap");
-  const { contentWidth } = useResponsive();
+  const { contentWidth, height: pencereYuksekligi } = useResponsive();
+  // SHP-8 c pencere gövdesinin tavanı (modal kaydırılabilirlik kapısı): pencere − kenar boşlukları − SABİT "Kapat" satırı; kısa / yatay telefonda
+  // gövde kayar, "Kapat" her zaman görünür (ScrollableModalCard'ın sözleşmesi — o "fade" açar, jsdom'da bitmez; burada "none").
+  const tasimaGovdeTavani = Math.max(rs(160), pencereYuksekligi - 6 * spacing.md - touch.min);
   const { setUserMode, isExpert, isResearcher, userMode } = useUserMode();
   const { navigateTo, kontrolHafizasi } = useAppNav();
   // INC-E-29: Ayarlar › Servis → AI Pro (Kabin kalibrasyonu › Servis penceresi B'nin kartında).
@@ -946,6 +949,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       <Modal visible={tasimaAcik} transparent animationType="none" onRequestClose={() => setTasimaAcik(false)}>
         <View style={styles.perde}>
           <Card style={styles.pencere}>
+          <ScrollView testID="veri-tasima-govde" style={[styles.pencereGovde, { maxHeight: tasimaGovdeTavani }]}
+            contentContainerStyle={styles.pencereIcerik} keyboardShouldPersistTaps="handled">
           <Text style={styles.cardTitle}>{t("ayarlar.veriTasima.baslik")}</Text>
           <Text style={styles.intro}>
             {isResearcher
@@ -975,6 +980,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
               ? t("ayarlar.veriTasima.geriYukleUyariArastirma")
               : t("ayarlar.veriTasima.geriYukleUyari")}
           </Text>
+          </ScrollView>
           <TouchableOpacity style={styles.btnOutline} onPress={() => setTasimaAcik(false)} testID="veri-tasima-kapat"
             accessibilityRole="button" accessibilityLabel={t("ortak.kapat")}>
             <Text style={styles.btnOutlineText}>{t("ortak.kapat")}</Text>
@@ -1475,6 +1481,8 @@ const styles = StyleSheet.create({
   tekSatirOk: { color: colors.textMuted, fontSize: typography.subtitle, fontWeight: '700' },
   perde: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: spacing.md },
   pencere: { width: '100%', maxWidth: 520, gap: spacing.sm },
+  pencereGovde: { flexGrow: 0, flexShrink: 1 },
+  pencereIcerik: { gap: spacing.sm },
   // SHP-7: telefonda elle adres "Gelişmiş" altında katlı.
   gelismisBtn: { minHeight: touch.min, justifyContent: 'center', alignSelf: 'flex-start', paddingHorizontal: spacing.xs },
   gelismisMetin: { color: colors.primary, fontWeight: '700', fontSize: typography.small },
