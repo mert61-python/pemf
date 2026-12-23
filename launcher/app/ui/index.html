@@ -1631,7 +1631,7 @@
       async function firewallKontrol(backendCalisti) {
         // D3 T-g: paylaşım kartı (hasta verisine erişim yok) daha acil — ekrandayken güvenlik duvarı uyarısı gösterilmez.
         if (paylasimNotu) return;
-        const onceki = kutuNotu();
+        const onceki = kutuNotu(), hazirdaBasladi = curScreen() === "s-ready";
         let d;
         try { d = await invoke("firewall_durumu"); } catch (_) { return; }
         if (!d || d.gereksiz) return;
@@ -1640,7 +1640,11 @@
         if (!engel && !kuralYok) return;
         // INC-C-21: yanıt GEÇ gelir (≈2,2–2,4 sn, soğuk açılışta daha uzun); bu arada kutuya yeni not yazıldıysa (güncelleme sorusu · rtBlocked ·
         // indirme kartı) uyarı onu SİLMEZ, BEKLER — kutu boşalınca durum yeniden sorulur. "İnternet yok" notu devredilir (rozet kalır, INC-C-14).
-        if (kutuBeklerkenDoldu(onceki) && !agNotuGorunur) {
+        // Çürütme eki: kutudaki güncelleme sorusu bekleyişten ÖNCE de dursa silinmez ("Başlat" → kural yok; soru 24 sa sorulmuyordu) ·
+        // denetim Hazır'da başladı ama yanıt gelene dek ekran değiştiyse (Onar → kurulum, Profilleri değiştir → seçim) uyarı oraya çizilmez.
+        const onayKartiKutuda = !!$("onay-evet"); // kart yalnız #notice içinde yaşar; kutu boşalınca (kutuyuDevral) söküldüğü için aranmaz
+        const yerDegisti = hazirdaBasladi && curScreen() !== "s-ready";
+        if ((kutuBeklerkenDoldu(onceki) && !agNotuGorunur) || onayKartiKutuda || yerDegisti) {
           fwBekleyen = { backendCalisti: backendCalisti === true || !!(fwBekleyen && fwBekleyen.backendCalisti) };
           return;
         }
@@ -1658,6 +1662,9 @@
         };
         box.appendChild(b);
         box.hidden = false;
+        // INC-C-21 (başsız Edge 880 × 600 EN): bekleyen uyarı kutu boşaldıktan SONRA (kaydırma 0) çizilince "İzin ver" alt çubuğun altında
+        // kalıyordu (439–571 > 557) — onay kartı gibi en az kaydırmayla görünür alana; YALNIZ Hazır'da (INC-C-10).
+        if (curScreen() === "s-ready" && typeof box.scrollIntoView === "function") box.scrollIntoView({ block: "nearest" });
       }
       /** INC-C-21: bekleyen güvenlik duvarı uyarısı — kutu boşalınca (`clearNotice`) bir sonraki turda, YALNIZ Hazır ekranında, akış yokken ve
        *  kutu hâlâ boşsa durum YENİDEN sorulur (GEÇ GELEN VERİ: bayat sonuç değil güncel durum çizilir; bu arada çözüldüyse hiçbir şey).

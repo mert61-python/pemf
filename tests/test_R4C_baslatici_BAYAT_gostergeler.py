@@ -721,6 +721,8 @@ _C21_KARSI = {
         True,
     ),  # bekleyişten ÖNCE yazılmış not: tasarlanan öncelik (güvenlik duvarı > bilgi notu)
     "yazildi_temizlendi": ("", 'notice("GECICI"); clearNotice();', True),
+    # çürütme eki yalnız Hazır'da BAŞLAYAN denetimi bekletir; başka ekranda başlayan (akış sonu refreshEnv) eskisi gibi çizer
+    "secimde_basladi": ('EKRAN = "s-select";', "", True),
     "ag_notu_geldi": (
         "",
         "agNotuYaz(t().offlineReady);",
@@ -748,8 +750,8 @@ def test_KRITIK_INC_C21_guvenlik_duvari_karsi_kollar_uyari_kutuyu_DEVRALIR(tmp_p
   CEVAP.firewall_durumu = "ertele";
   const k = firewallKontrol(false); await bekle();
   {arada}
-  coz("firewall_durumu", {{ engelli: true }}); await k; await bekle();
-  OUT.sonra = durum();
+  globalThis.KAYDIRILAN = []; coz("firewall_durumu", {{ engelli: true }}); await k; await bekle();
+  OUT.sonra = durum(); OUT.kaydir = (globalThis.KAYDIRILAN || []).filter((k) => k[0] === "notice");
 """,
         _c21_fw_parcalari(),
         tmp_path,
@@ -757,6 +759,8 @@ def test_KRITIK_INC_C21_guvenlik_duvari_karsi_kollar_uyari_kutuyu_DEVRALIR(tmp_p
     )
     x = _katalog("tr")
     assert x["fwEngel"] in (out["sonra"]["bildirim"] or ""), f"INC-C-21 ({kol}): uyarı kutuyu devralmadı: {out}"
+    beklenen = [] if kol == "secimde_basladi" else [["notice", "nearest"]]  # INC-C-10: Hazır dışında kaydırılmaz
+    assert out["kaydir"] == beklenen, f"uyarının görünür alana getirilmesi ({kol}): {out}"
 
 
 @_node_gerek
@@ -797,4 +801,71 @@ def test_KRITIK_INC_C21_bekleyen_uyari_YALNIZ_hazirda_akis_YOKKEN_ve_kutu_BOSKEN
     assert out["cozuldu"] is None, f"sorun çözülmüşken BAYAT uyarı çizildi: {out}"
     assert x["fwKuralYok"] in (out["kuralYok"] or ""), (
         f"Başlat sonrası kural-yok uyarısı yeniden sorguda kayboldu: {out}"
+    )
+
+
+@_node_gerek
+def test_KRITIK_INC_C21_curutme_ONAY_karti_once_dursa_da_BASLAT_sonrasi_uyari_onu_SILMEZ(tmp_path):
+    """Çürütme (G5-L3, DÜŞÜK, önceden var): güncelleme sorusu açıkken "Başlat"a basılır (kart engellemez), backend açılınca kural yok →
+    uyarı kutuyu devralıp kartı siliyordu (soru 24 sa sorulmuyordu) — kart bekleyişten ÖNCE de dursa korunur; uyarı bekler, "Şimdi değil"
+    ile kutu boşalınca kural-yok koluyla (backendCalisti) gelir. Aynı kol çevrimdışı "İnternet yok" notunda değişmedi (INC-C-14)."""
+    out = d.kos(
+        _GOZ
+        + _SIFIR
+        + """
+  onayKartiGoster({ toplamBayt: 1 }); CEVAP.firewall_durumu = { kural_yok: true }; CEVAP.start_installed = { status: "ok" };
+  await $("btn-start").onclick(); await bekle(); await sifirZaman();
+  OUT.baslatSonra = durum(); OUT.onay = !!$("onay-evet"); globalThis.KAYDIRILAN = [];
+  ($("onay-hayir") || { onclick: clearNotice }).onclick(); await sifirZaman(); OUT.simdiDegil = durum();
+  OUT.kaydir = (globalThis.KAYDIRILAN || []).filter((k) => k[0] === "notice");
+""",
+        _c21_fw_parcalari(),
+        tmp_path,
+        ad="c21fb",
+    )
+    x = _katalog("tr")
+    assert out["onay"] and x["onayBaslik"] in (out["baslatSonra"]["bildirim"] or ""), (
+        f"INC-C-21 çürütme: 'Başlat' sonrası güvenlik duvarı uyarısı açık güncelleme sorusunu sildi: {out}"
+    )
+    assert x["fwKuralYok"] in (out["simdiDegil"]["bildirim"] or ""), f"kart kapanınca kural-yok uyarısı gelmedi: {out}"
+    # Başsız Edge 880 × 600 EN: kutu boşalınca kaydırma 0'a iner; sonra çizilen uyarının "İzin ver"i alt çubuğun altında kalıyordu (439–571 > 557)
+    assert out["kaydir"] == [["notice", "nearest"]], f"geç çizilen uyarı görünür alana getirilmedi: {out}"
+
+
+@_node_gerek
+def test_KRITIK_INC_C21_curutme_yeniden_sorgu_SURERKEN_ekran_degisirse_uyari_ORAYA_cizilmez(tmp_path):
+    """Çürütme (G5-L3, DÜŞÜK): "Şimdi değil" → yeniden sorgu başladı; yanıt gelmeden (≈2,4 sn) "Profilleri değiştir" / "Onar" → yanıt
+    gelince kutu boş olduğu için "İzin ver"li uyarı kurulum / seçim ekranına çiziliyordu. Artık BEKLER; Hazır'a dönülüp kutu boşalınca gelir.
+    Ayrıca: aynı turda iki clearNotice tek yeniden sorgu üretir · art arda beklemelerde Başlat sonrası (kural-yok) bayrağı korunur."""
+    out = d.kos(
+        _GOZ
+        + _SIFIR
+        + """
+  const bekletilmis = async (arg, yanit) => { CEVAP.firewall_durumu = "ertele"; const k = firewallKontrol(arg); await bekle();
+    onayKartiGoster({ toplamBayt: 1 }); coz("firewall_durumu", yanit); await k; await bekle(); };
+  await bekletilmis(false, { engelli: true }); const n0 = fwSorgu();
+  CEVAP.firewall_durumu = "ertele"; clearNotice(); await sifirZaman();           // yeniden sorgu başladı, yanıt asılı
+  OUT.sorgu1 = fwSorgu() - n0; EKRAN = "s-select";                              // kullanıcı "Profilleri değiştir"e bastı
+  coz("firewall_durumu", { engelli: true }); await bekle(); OUT.kurulumda = durum().bildirim;
+  // Hazır'a dönüldü; aynı turda iki clearNotice — Rust yanıtı (IPC) zamanlayıcıdan SONRA gelir: tek yeniden sorgu
+  EKRAN = "s-ready"; CEVAP.firewall_durumu = "ertele";
+  clearNotice(); clearNotice(); await sifirZaman(); OUT.ikiTemizlik = fwSorgu() - n0;
+  while ((BEKLEYEN.firewall_durumu || []).length) coz("firewall_durumu", { engelli: true });
+  await bekle(); OUT.hazirda = [fwSorgu() - n0, durum().bildirim]; CEVAP.firewall_durumu = { engelli: true };
+  // art arda iki bekleme: önce Başlat sonrası (kural yok, backendCalisti), sonra açılış denetimi — bayrak düşmez
+  clearNotice(); await bekletilmis(true, { kural_yok: true }); await bekletilmis(false, { engelli: true, kural_yok: true });
+  CEVAP.firewall_durumu = { kural_yok: true }; clearNotice(); await sifirZaman(); OUT.kuralYok = durum().bildirim;
+""",
+        _c21_fw_parcalari(),
+        tmp_path,
+        ad="c21fr",
+    )
+    x = _katalog("tr")
+    assert out["sorgu1"] == 1, f"düzenek yeniden sorguyu başlatamadı: {out}"
+    assert out["kurulumda"] is None, f"INC-C-21 çürütme: yeniden sorgunun uyarısı SEÇİM ekranına çizildi: {out}"
+    assert out["ikiTemizlik"] == 2, f"aynı turdaki iki clearNotice durumu İKİ kez yeniden sordu: {out}"
+    h = out["hazirda"]
+    assert h[0] == 2 and x["fwEngel"] in (h[1] or ""), f"Hazır'a dönünce bekleyen uyarı gelmedi: {out}"
+    assert x["fwKuralYok"] in (out["kuralYok"] or ""), (
+        f"art arda beklemede Başlat sonrası (kural-yok) bayrağı düştü: {out}"
     )
