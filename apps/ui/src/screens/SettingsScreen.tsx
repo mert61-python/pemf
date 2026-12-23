@@ -4,7 +4,7 @@ import { StyleSheet, Text, View, TextInput, TouchableOpacity, ActivityIndicator,
 import { Card } from "@/components/ui/Card";
 import { colors, spacing, typography, radius, rf, rs, layoutMax, touch } from "@/theme/tokens";
 import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
-import { Save, UserCog, Network, RefreshCcw, Wifi, Search, Link2, Copy, Building2, LogOut } from "lucide-react-native";
+import { Save, UserCog, Network, RefreshCcw, Wifi, Search, Link2, Copy, Building2, LogOut, Trash2 } from "lucide-react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { updateServiceConfig, loadStoredApiToken, setStoredDeviceId } from "@/services/config";
 import { checkHealth, discoverBackend } from "@/services/discovery";
@@ -1165,6 +1165,29 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           </TouchableOpacity>
         </Card>
       ) : null}
+
+      {/* SHP-8 (a) KALAN: "Tüm PWM Sinyallerini Sıfırla" sahip kararıyla günlük ekrandan kalktı (ACİL DURDUR'un zayıf eşi) ama metinleri
+          `i18n/kritik-anahtarlar.json`'da (D'nin dosyası; kaynak bu ekran) — liste güncellenene dek yalnız SERVİS bölümünde KALIR (bir durdurma
+          yolunu sessizce silmemek güvenli yön; K-e). Onay AYNEN; söküm kapısı sorulmaz (bu eylemin kendisi durdurmadır). */}
+      <Card style={styles.card}>
+        <TouchableOpacity
+          style={[styles.btnOutline, { borderColor: colors.danger }]}
+          accessibilityRole="button"
+          onPress={async () => {
+            if (!(await platformConfirm(
+              t("ayarlar.bakim.pwmBaslik"),
+              t("ayarlar.bakim.pwmGovde"),
+              t("ayarlar.bakim.pwmSifirla")
+            ))) return;
+            const res = await apiPost<any>("/hardware/reset_pwm", {}, {status: "error"});
+            if (res.status === "success") showToast(t("ayarlar.bakim.pwmSifirlandi"), "success");
+            else showToast(t("ayarlar.bakim.pwmBasarisiz"), "error");
+          }}
+        >
+          <Trash2 color={colors.danger} size={16} style={{marginRight: 8}} />
+          <Text style={[styles.btnOutlineText, { color: colors.danger }]}>{t("ayarlar.bakim.pwmDugme")}</Text>
+        </TouchableOpacity>
+      </Card>
 
       {/* GA (istem 53) B3 · Y299: geliştirici modülleri anahtarı — varsayılan KAPALI (satılan üründe görünmez). */}
       <GelistiriciModulleriKarti />

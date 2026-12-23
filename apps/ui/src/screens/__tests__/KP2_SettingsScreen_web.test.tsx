@@ -393,7 +393,32 @@ describe("donanım bakım — onaysız komut GİTMEZ, sonuç sunucu durumuna gö
     }
   });
 
-  // SHP-8 (a): "Tüm PWM Sinyallerini Sıfırla" arayüzden KALKTI (ACİL DURDUR'un zayıf eşi; uç SİLİNMEDİ) → testi düğmeyle birlikte kalktı.
+  // SHP-8 (a) KALAN: PWM sıfırla Servis bölümünde KALDI (kritik anahtar listesi D'nin — K-e); ESP'ye bağlı DEĞİL.
+  test("PWM sıfırlama: onay → POST /hardware/reset_pwm; success → 'sıfırlandı', hata → 'başarısız'; onay reddi → istek yok", async () => {
+    let durum = "success";
+    ozel = (yol, yontem) => (yol === "/hardware/reset_pwm" && yontem === "POST" ? sahteYanit({ status: durum }) : undefined);
+    const onay = jest.spyOn(window, "confirm").mockReturnValue(false);
+    try {
+      await ekran();
+      await s.metneTikla(t("ayarlar.bakim.pwmDugme"));
+      await s.bosalt(5);
+      expect(onay.mock.calls[0][0]).toContain(t("ayarlar.bakim.pwmBaslik"));
+      expect(istek("/hardware/reset_pwm")).toHaveLength(0);
+      expect(mockGuard).not.toHaveBeenCalled(); // bu eylemin kendisi durdurmadır — söküm kapısı sorulmaz
+      onay.mockReturnValue(true);
+      await s.metneTikla(t("ayarlar.bakim.pwmDugme"));
+      await s.bosalt(5);
+      expect(istek("/hardware/reset_pwm")).toHaveLength(1);
+      expect(toastlar()).toEqual([[t("ayarlar.bakim.pwmSifirlandi"), "success"]]);
+      durum = "error";
+      mockToast.mockReset();
+      await s.metneTikla(t("ayarlar.bakim.pwmDugme"));
+      await s.bosalt(5);
+      expect(toastlar()).toEqual([[t("ayarlar.bakim.pwmBasarisiz"), "error"]]);
+    } finally {
+      onay.mockRestore();
+    }
+  });
 });
 
 // ── Saklama süresi / Kaydet ──────────────────────────────────────────────────────────────────────────────────────────────────

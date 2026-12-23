@@ -49,7 +49,7 @@ import i18n from "i18next";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorAparati";
-import { tumBolumlerMetni } from "./ayarlarAparati";
+import { herBolumde, tumBolumlerMetni } from "./ayarlarAparati";
 
 const t = (k: string) => i18n.t(k as never) as unknown as string;
 let s: Sahne;
@@ -86,19 +86,21 @@ const yayinla = async (snap: { espEtkin?: boolean }) => {
 };
 const selfTestVar = () => s.metin().includes(t("ayarlar.bakim.selfTestDugme"));
 
-it("KRİTİK SHP-8 a: ESP KAPALIYKEN Ayarlar'ın HİÇBİR bölümünde bakım kartı / self-test / PWM sıfırla YOK", async () => {
+it("KRİTİK SHP-8 a: ESP KAPALIYKEN Ayarlar'ın HİÇBİR bölümünde bakım kartı / self-test YOK; PWM sıfırla YALNIZ Servis'te (kritik liste — K-e)", async () => {
   await ekran("hesap");
   const m = await tumBolumlerMetni(s);
-  for (const yok of [t("ayarlar.bakim.baslik"), t("ayarlar.bakim.selfTestDugme"), t("ayarlar.bakim.pwmDugme"), t("ayarlar.bakim.aciklama")]) {
+  for (const yok of [t("ayarlar.bakim.baslik"), t("ayarlar.bakim.selfTestDugme"), t("ayarlar.bakim.aciklama")]) {
     expect([yok, m.includes(yok)]).toEqual([yok, false]);
   }
+  const nerede: string[] = [];
+  await herBolumde(s, (b) => { if (s.metin().includes(t("ayarlar.bakim.pwmDugme"))) nerede.push(b); });
+  expect(nerede).toEqual(["ayar-bolum-servis"]);
 });
 
-it("KRİTİK SHP-8 a: ESP etkinken self-test Servis'te; söküm kapısı + onay → POST /hardware/selftest; PWM sıfırla YİNE YOK", async () => {
+it("KRİTİK SHP-8 a: ESP etkinken self-test Servis'te; söküm kapısı + onay → POST /hardware/selftest; bakım kartı başlığı YOK", async () => {
   mockSnap = { espEtkin: true };
   await ekran();
   expect(selfTestVar()).toBe(true);
-  expect(s.metin()).not.toContain(t("ayarlar.bakim.pwmDugme"));
   expect(s.metin()).not.toContain(t("ayarlar.bakim.baslik"));
   await s.metneTikla(t("ayarlar.bakim.selfTestDugme"));
   await s.bosalt(5);
