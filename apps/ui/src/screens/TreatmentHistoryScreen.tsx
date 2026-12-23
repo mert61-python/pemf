@@ -95,6 +95,8 @@ function statusEtiketi(status?: string, neden?: string | null, kapanis?: string 
 
 /** İstem 110 R1: listede aktif seans varken yedek sessiz yenileme aralığı (canlı bitiş olayı kaçarsa — WS kopuk / başka cihaz). */
 export const GECMIS_YENILEME_MS = 30_000;
+/** INC-D-29: seans kartında ad / tarih sütununun en az genişliği — uzun durum etiketi sığmazsa alt satıra iner. */
+export const GECMIS_AD_TABANI = 150;
 /** Sürmekte olan seans durumları (ASCII kodlar; arama süzgeci DEĞİL — aramalar `aramaEslesir`le). */
 const AKTIF_SEANS_DURUMLARI = new Set(["active", "running", "in_progress"]);
 
@@ -686,7 +688,7 @@ function SessionCard({
           <Text style={styles.muted} numberOfLines={1} ellipsizeMode="tail">{seansTarihi(session)}</Text>
           {secimModu ? null : <Text style={styles.detailsHint} numberOfLines={1}>{t("seans.gecmis.bobinDetayi")}</Text>}
         </TouchableOpacity>
-        <View style={{flexShrink: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.sm}}>
+        <View style={styles.sagBlok}>
           <StatusPill label={statusEtiketi(session.session_status, session.durdurma_nedeni, session.kapanis_nedeni)} state={state} />
           {/* KA KP13 (istem 112): AI Pro sürüş amacı küçük ek ("Sürüş: Odaklı"); eski / AI Pro dışı kayıtta yok. */}
           {surusAmaciEtiketi(t, session.odak_amac) ? (
@@ -837,17 +839,23 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginBottom: spacing.md
   },
+  // INC-D-29 (R243 E:G5-H): telefonda ACİL DURDUR'la biten seansın uzun durum etiketi ("Acil Durduruldu (bilgisayar uykuya geçti …)")
+  // ad / tarih sütununu ~0'a sıkıştırıyordu (`titleArea` flex: 1 = taban 0, sağ blok içerik genişliği). Satır SARAR: ad sütununun tabanı
+  // `GECMIS_AD_TABANI` — sığmazsa durum / PDF / sil bloğu alt satıra (sağa yaslı, tam genişliğe dek) iner. StatusPill'e DOKUNULMADI.
   row: {
     alignItems: "center",
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     gap: spacing.md
   },
   titleArea: {
-    flex: 1,
-    minWidth: rs(0),
-    flexShrink: 1
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: GECMIS_AD_TABANI,
+    minWidth: GECMIS_AD_TABANI,
   },
+  sagBlok: { flexShrink: 1, maxWidth: "100%", marginLeft: "auto", flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: spacing.sm },
   bosDurum: { alignItems: "center", gap: spacing.md },
   bosDugme: { minHeight: touch.min, justifyContent: "center" },
   title: {

@@ -1,0 +1,91 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * R243 E:G5-H — Seans Geçmişi (TreatmentHistoryScreen): INC-D-29 (telefonda uzun durum etiketi ad / tarih sütununu sıkıştırmaz — satır
+ * sarar; StatusPill'e dokunulmaz).
+ * ⚠️ Beklenen metinler katalogdan (`i18n.t`); ortak yardımcılar `hastaEkraniAparati`.
+ */
+jest.mock("react-native", () => {
+  const RN = jest.requireActual("react-native");
+  RN.Platform.OS = "web";
+  return RN;
+});
+
+const mockApiGet = jest.fn();
+jest.mock("@/services/apiClient", () => ({
+  apiGet: (...a: unknown[]) => mockApiGet(...a),
+  apiPost: jest.fn(async () => ({ status: "success" })),
+  platformConfirm: jest.fn(async () => false),
+  platformAlert: jest.fn(),
+  authHeaders: jest.fn(() => ({})),
+}));
+jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api" } }));
+jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
+const mockNavigate = jest.fn();
+jest.mock("@/context/AppNavContext", () => ({
+  useAppNav: () => ({ selectedPatient: null, navigateTo: mockNavigate, setSelectedPatient: jest.fn() }),
+}));
+jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
+let mockOpEposta = "a@x.com";
+jest.mock("@/context/OperatorContext", () => ({
+  useOperatorOptional: () => ({ operatorEmail: mockOpEposta, operators: [], kimlikDbOkunamiyor: false }),
+}));
+let mockKip: { userMode: string; isExpert: boolean; isResearcher: boolean } = { userMode: "veterinarian", isExpert: true, isResearcher: false };
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => mockKip }));
+jest.mock("@/services/dosyaIndir", () => ({ downloadFileWithAuth: jest.fn() }));
+jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => true }));
+jest.mock("@/services/desktopSession", () => ({ isDesktopHost: () => true }));
+jest.mock("expo-file-system/legacy", () => ({ cacheDirectory: "file:///", downloadAsync: jest.fn(), deleteAsync: jest.fn() }));
+jest.mock("expo-sharing", () => ({ isAvailableAsync: jest.fn(async () => false), shareAsync: jest.fn() }));
+
+import { act, render, waitFor } from "@testing-library/react-native";
+import React from "react";
+import i18n from "i18next";
+
+import { GECMIS_AD_TABANI, TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
+import { VET, ata, stil, type Dugum, type Kip } from "./hastaEkraniAparati";
+
+const SEANS = (id: number, ad: string, ek: Record<string, unknown> = {}) => ({
+  id, patient_name: ad, session_date: "2026-11-25", start_time: "10:00", session_status: "completed", operator_email: "a@x.com",
+  treatment_mode: "Manuel", target_condition: "", duration_minutes: 5, frequency_hz: 10, intensity_mt: null, patient_notes: "", ...ek,
+});
+
+function api(liste: unknown[] | null) {
+  mockApiGet.mockReset();
+  mockApiGet.mockImplementation(async (yol: string) =>
+    yol === "/history/statistics" ? { total_sessions: liste ? liste.length : 0 } : liste,
+  );
+}
+
+async function ekran(liste: unknown[] | null, kip: Kip = VET) {
+  mockKip = kip;
+  api(liste);
+  const u = render(<TreatmentHistoryScreen />);
+  await waitFor(() => expect(mockApiGet).toHaveBeenCalled());
+  await act(async () => {});
+  return u;
+}
+
+beforeEach(() => {
+  mockKip = VET;
+  mockOpEposta = "a@x.com";
+  mockNavigate.mockClear();
+});
+
+describe("INC-D-29 — uzun durum etiketi ad / tarih sütununu sıkıştırmaz", () => {
+  it("KRİTİK: seans kartı satırı SARAR — ad sütunu tabanlı (flex: 1 değil); durum bloğu sığmazsa alt satıra, tam genişliğe dek", async () => {
+    const u = await ekran([SEANS(7, "Boncuk Prenses", { session_status: "emergency_stopped", durdurma_nedeni: "uyku" })]);
+    await waitFor(() => expect(u.getAllByText("Boncuk Prenses").length).toBeGreaterThan(0));
+    const ad = u.getAllByText("Boncuk Prenses")[0] as unknown as Dugum;
+    const sutun = ata(ad, (s) => s.minWidth === GECMIS_AD_TABANI);
+    expect(sutun).not.toBeNull();
+    const s = stil(sutun!);
+    expect(s.flex).toBeUndefined(); // flex: 1 (taban 0) adı sıfıra sıkıştırıyordu
+    expect([s.flexBasis, s.flexGrow, s.flexShrink]).toEqual([GECMIS_AD_TABANI, 1, 1]);
+    const satir = ata(sutun!.parent!, (x) => x.flexDirection === "row" && x.justifyContent === "space-between");
+    expect(satir && stil(satir).flexWrap).toBe("wrap");
+    const etiket = u.getByText(/Acil Durduruldu/) as unknown as Dugum;
+    const sag = ata(etiket, (x) => x.marginLeft === "auto");
+    expect(sag && [stil(sag).maxWidth, stil(sag).flexWrap]).toEqual(["100%", "wrap"]);
+    expect(GECMIS_AD_TABANI).toBeGreaterThanOrEqual(150);
+  });
+});
