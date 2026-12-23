@@ -132,7 +132,14 @@ function global:netsh {
   FYaz ('netsh ' + ($a -replace 'key=\S+', 'key=<P>')); 'taklit'
 }
 function global:Get-Process { [CmdletBinding()] param($Name) if ($env:SAHTE_BACKEND -eq '1') { [pscustomobject]@{ Name = 'PEMF_Backend' } } }
-foreach ($ad in 'Get-NetIPAddress', 'Add-Type', 'netsh', 'Get-Process', 'AwaitAction', 'AwaitResult') {
+# INC-E-8: PEMF_HOTSPOT kayıt defteri okuması gölgede (GERÇEK kayıt defteri teste sızmaz); SAHTE_KAYIT_PEMF_HOTSPOT verilirse o değer.
+function global:Get-ItemProperty {
+  [CmdletBinding()] param([Parameter(ValueFromRemainingArguments=$true)]$Rest)
+  FYaz 'kayit-defteri'
+  if ($null -ne $env:SAHTE_KAYIT_PEMF_HOTSPOT) { return [pscustomobject]@{ PEMF_HOTSPOT = $env:SAHTE_KAYIT_PEMF_HOTSPOT } }
+  throw 'GOLGE: deger yok'
+}
+foreach ($ad in 'Get-NetIPAddress', 'Add-Type', 'netsh', 'Get-Process', 'AwaitAction', 'AwaitResult', 'Get-ItemProperty') {
   if (@(Get-Command $ad)[0].CommandType -ne 'Function') { Write-Output "GOLGE DEVREDE DEGIL: $ad"; exit 99 }
 }
 $ek = @{}

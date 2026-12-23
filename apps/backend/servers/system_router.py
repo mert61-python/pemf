@@ -154,16 +154,23 @@ def _hotspot_yabanci_ssid() -> Optional[str]:
     None. Betik bu durumda hotspot'a dokunmaz, `-Kapat` da kapatmaz → ekran PEMF parolasını / "kapatıp yeniden açın"ı göstermemeli."""
     import json
 
-    for yol in _hotspot_durum_dosyalari():
+    # INC-E-8 (G4a-3): kayıtların EN YENİSİ geçerli — başka Windows hesabının ProgramData'ya yazdığı kayıt bu hesaptan silinemez; betik o
+    # durumda kullanıcı kopyasına (LOCALAPPDATA) DAHA YENİ bir `{"yabanciSsid": null}` işareti yazar. Eskiden ilk VAR olan dosya (ProgramData)
+    # kazanıyordu → PEMF'in kendi ağı açıkken de "başka erişim noktası açık". Eşit zamanda eski sıra (ProgramData önce).
+    adaylar = []
+    for sira, yol in enumerate(_hotspot_durum_dosyalari()):
         try:
             if not yol.is_file():
                 continue
             v = json.loads(yol.read_text(encoding="utf-8-sig"))
-            ad = v.get("yabanciSsid") if isinstance(v, dict) else None
-            return str(ad) if ad else None
+            if isinstance(v, dict):
+                adaylar.append((yol.stat().st_mtime, -sira, v.get("yabanciSsid")))
         except Exception:
             logger.warning("hotspot durum dosyası okunamadı (%s)", yol.name)
-    return None
+    if not adaylar:
+        return None
+    ad = max(adaylar, key=lambda a: (a[0], a[1]))[2]
+    return str(ad) if ad else None
 
 
 def _hotspot_pemf_acmiyor() -> bool:

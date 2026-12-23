@@ -98,12 +98,27 @@ function Get-PemfAcikSsid($Yonetici) {
     try { return [string]$Yonetici.GetCurrentAccessPointConfiguration().Ssid } catch { return '' }
 }
 
-# Dönüş: 'pemf' (dosya silindi) | 'yabanci' (yazıldı) | 'yabanci-yazilamadi' | 'bilinmiyor' (ad okunamadı — dokunulmadı).
+# Dönüş: 'pemf' (dosya silindi) | 'pemf-eski-kayit-silinemedi' | 'yabanci' (yazıldı) | 'yabanci-yazilamadi' | 'bilinmiyor' (ad okunamadı — dokunulmadı).
+# INC-E-8 (G4a-3): başka Windows hesabının ProgramData'ya yazdığı kayıt bu hesaptan SİLİNEMEZ (oluşturan sahip; Users yalnız okur) ve hata
+# sessizdi → ekran PEMF'in kendi ağı açıkken de "başka erişim noktası açık" diyordu. Artık silme sonucu denetlenir; kalan varsa kullanıcı
+# kopyasına (LOCALAPPDATA) DAHA YENİ bir "yabancı yok" işareti yazılır — cihaz ekranı (system_router) kayıtların EN YENİSİNE bakar.
 function Set-PemfAcikAgDurumu([string]$AcikSsid, [string]$Ssid, [string[]]$Dosyalar) {
     if (-not $AcikSsid) { return 'bilinmiyor' }
     if ($AcikSsid -ceq $Ssid) {
-        foreach ($d in $Dosyalar) { Remove-Item -LiteralPath $d -Force -ErrorAction SilentlyContinue }
-        return 'pemf'
+        $kalan = @()
+        foreach ($d in $Dosyalar) {
+            if (-not (Test-Path -LiteralPath $d)) { continue }
+            try { Remove-Item -LiteralPath $d -Force -ErrorAction Stop }
+            catch { $kalan += $d; Log "hotspot_durum.json silinemedi ($d): $($_.Exception.GetType().Name)" }
+        }
+        if ($kalan.Count -eq 0) { return 'pemf' }
+        $isaret = $Dosyalar[-1]
+        try {
+            $klasor = Split-Path -Parent $isaret
+            if (-not (Test-Path -LiteralPath $klasor)) { New-Item -ItemType Directory -Path $klasor -Force -ErrorAction Stop | Out-Null }
+            '{"yabanciSsid":null}' | Set-Content -LiteralPath $isaret -Encoding UTF8 -ErrorAction Stop
+        } catch { Log "hotspot_durum.json isareti yazilamadi ($isaret): $($_.Exception.GetType().Name)" }
+        return 'pemf-eski-kayit-silinemedi'
     }
     foreach ($d in $Dosyalar) {
         try {
@@ -118,6 +133,25 @@ function Set-PemfAcikAgDurumu([string]$AcikSsid, [string]$Ssid, [string[]]$Dosya
 
 if ($BekciKipi -and -not (Test-PemfBackendCalisiyor)) {
     Log "Bekci: PEMF backend calismiyor — hotspot ACILMADI (yalniz PEMF acikken acik tutulur)."
+    exit 0
+}
+
+# INC-E-8 (G4a-1): `PEMF_HOTSPOT=0` (operatörün belgelenen kapatma yolu — backend `_start_hotspot_safe` AYNI kural: kırpılmış değer "0" / "false" /
+# "False", büyük / küçük harfe DUYARLI) bekçi görevinde de geçerli. Eskiden bekçi değişkeni okumuyor, PEMF-Gateway'i PEMF'in parolasıyla
+# açmayı sürdürüyordu; ekran ise "bu kurulumda PEMF açmıyor" diyordu. Görev kullanıcı ortamıyla koşar; `setx` ile sonradan konan değer yeni
+# oturuma dek süreç ortamında olmayabilir → kullanıcı, sonra makine ortamı da okunur (Get-ItemProperty).
+function Test-PemfHotspotKapali {
+    $deger = $env:PEMF_HOTSPOT
+    if ($null -eq $deger) {
+        foreach ($k in 'HKCU:\Environment', 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment') {
+            try { $v = (Get-ItemProperty -LiteralPath $k -Name 'PEMF_HOTSPOT' -ErrorAction Stop).PEMF_HOTSPOT } catch { $v = $null }
+            if ($null -ne $v) { $deger = [string]$v; break }
+        }
+    }
+    return ($null -ne $deger) -and ($deger.Trim() -cin @('0', 'false', 'False'))
+}
+if ($BekciKipi -and (Test-PemfHotspotKapali)) {
+    Log "Bekci: PEMF_HOTSPOT kapali — hotspot ACILMADI (bu kurulumda PEMF cihaz Wi-Fi'sini acmaz)."
     exit 0
 }
 

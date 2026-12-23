@@ -113,9 +113,23 @@ export function GatewayStatusPanel() {
           bağlanamıyor, operatör sebebini hiçbir yerden göremiyordu. Backend hotspot'u açılışta
           otomatik başlatır (backend_service._start_hotspot_safe); bu satır sonucu görünür kılar.
           Y231 (BE 3b): adı ne olduğunu söyler — "Cihaz Wi-Fi'si (PEMF-Gateway)" (telefonların bağlandığı PC hotspot'u). */}
+      {/* INC-E-8 (G4a-3): satır aşağıdaki metinle TUTARLI — açık AP başka adla (yabancı) → "Uyarı"; bu kurulumda PEMF açmıyor →
+          "Devre dışı"; eskiden ikisinde de yeşil "Aktif" kalıyordu. */}
       <GatewayRow
         label={t("ayarlar.sistemDurumu.kablosuzBaglanti")}
-        state={stale ? "unknown" : gwInfo.hotspotActive ? "online" : "offline"}
+        state={
+          stale
+            ? "unknown"
+            : !gwInfo.hotspotActive
+              ? "offline"
+              : gwInfo.hotspotYabanciSsid
+                ? "warning"
+                : gwInfo.hotspotPemfAcmiyor
+                  ? "devre_disi"
+                  : "online"
+        }
+        devreDisiMetni={t("ayarlar.sistemDurumu.devreDisi")}
+        testID="sistem-durumu-kablosuz"
       />
       {/* HU-242.1 (Y538): parola artık CİHAZ BAŞINA (kurulumda üretilir) — sunucu yalnız cihazın kendi ekranına gönderir; yoksa (LAN /
           tünel / eski backend) çizilmez. SHP-4 (sahip 21-12): parola SÜREKLİ yazılı durmaz — "Telefonu bu Wi-Fi'ye bağla" düğmesi; basınca

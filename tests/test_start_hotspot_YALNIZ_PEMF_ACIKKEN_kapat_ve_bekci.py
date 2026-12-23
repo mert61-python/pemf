@@ -86,9 +86,11 @@ $ErrorActionPreference = 'Continue'
 $K = {_ps_lit(kayit)}
 function global:Get-Process {{ [CmdletBinding()] param([Parameter(ValueFromRemainingArguments=$true)]$Rest) Add-Content -LiteralPath $K -Value 'Get-Process'; @({surec}) }}
 function global:Get-NetIPAddress {{ [CmdletBinding()] param([Parameter(ValueFromRemainingArguments=$true)]$Rest) Add-Content -LiteralPath $K -Value 'Get-NetIPAddress'; @({adresler}) }}
+# INC-E-8: bekçi PEMF_HOTSPOT'u kayıt defterinden de okur — GERÇEK kayıt defteri teste sızmasın (gölge; değer yok)
+function global:Get-ItemProperty {{ [CmdletBinding()] param([Parameter(ValueFromRemainingArguments=$true)]$Rest) throw 'GOLGE: kayit defteri yok' }}
 function global:Add-Type {{ [CmdletBinding()] param([Parameter(ValueFromRemainingArguments=$true)]$Rest) Add-Content -LiteralPath $K -Value 'Add-Type'; throw 'GOLGE: WinRT yuklenmez' }}
 function global:netsh {{ Add-Content -LiteralPath $K -Value ('netsh ' + ($args -join ' ')); 'GOLGE netsh' }}
-foreach ($ad in 'Get-Process', 'Get-NetIPAddress', 'Add-Type', 'netsh') {{
+foreach ($ad in 'Get-Process', 'Get-NetIPAddress', 'Add-Type', 'netsh', 'Get-ItemProperty') {{
   if ((Get-Command $ad).CommandType -ne 'Function') {{ Write-Output "GOLGE DEVREDE DEGIL: $ad"; exit 99 }}
 }}
 & {_ps_lit(PS1)} {anahtar}
@@ -100,6 +102,9 @@ exit $LASTEXITCODE
     env.update({"LOCALAPPDATA": str(yerel), "PROGRAMDATA": str(pd)})
     env.pop("PEMF_HOTSPOT_SSID", None)
     env.pop("PEMF_HOTSPOT_PASS", None)
+    env.pop(
+        "PEMF_HOTSPOT", None
+    )  # INC-E-8: bekçi artık PEMF_HOTSPOT'a uyar — kafesin / CI eşinin `PEMF_HOTSPOT=0`'ı bekçiyi durdururdu
     r = _pwsh(tmp_path, "kos.ps1", govde, env)
     assert "GOLGE DEVREDE DEGIL" not in r.stdout, f"gölge devrede değil — betik KOŞTURULMADI: {r.stdout}"
     gunluk = yerel / "PEMF_System" / "hotspot.log"
