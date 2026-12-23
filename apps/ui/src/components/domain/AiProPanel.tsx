@@ -1987,6 +1987,9 @@ export function AiProPanel({
           <Text style={styles.label}>{t("ai.pro.kalan")}</Text>
           <Text style={styles.countdown}>{running ? fmtSec(remaining) : "—"}</Text>
         </View>
+        {/* UX-090 (istem 136B G5b-3a): araştırmada "Yeniden Konumla" ana düğmeyle AYNI işi yapıyordu (üstelik start() kapılarını —
+            model seçimi, fantom kalınlığı, örneksiz onayı — atlayarak) ve seans bitince yeşil "✓ Konumlandı" kalıyordu → yalnız kedi ekranında. */}
+        {arastirmaKipi ? null : (
         <View style={{ flex: 1, justifyContent: "flex-end" }}>
           <TouchableOpacity
           style={[styles.calBtn, localized && styles.calBtnDone]}
@@ -1997,6 +2000,7 @@ export function AiProPanel({
             <Text style={styles.calBtnText} numberOfLines={1} adjustsFontSizeToFit>{localized && (hazirlik || running) ? t("ai.pro.yenidenKonumla.konumlandi") : t("ai.pro.yenidenKonumla.dugme")}</Text>
           </TouchableOpacity>
         </View>
+        )}
       </View>
 
       {/* TEL-2: mobilde kamera izni reddedildiyse KALICI kutu (eskiden hiçbir şey olmuyordu). */}
