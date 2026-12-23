@@ -268,7 +268,7 @@ def _karekod_png(metin: str) -> bytes:
     kare = cv2.copyMakeBorder(kare, 4, 4, 4, 4, cv2.BORDER_CONSTANT, value=255)
     ok, png = cv2.imencode(".png", cv2.resize(kare, None, fx=8, fy=8, interpolation=cv2.INTER_NEAREST))
     # Ulaşılamaz kol (kanıt): cv2'nin PNG kodlayıcısı geçerli 2B uint8 görüntüde düşmez.
-    if not ok:  # pragma: no cover — ulaşılamaz (yukarıdaki not)
+    if not ok:  # pragma: no cover — ULASILAMAZ: cv2 PNG kodlayıcısı geçerli 2B uint8 görüntüde düşmez
         raise RuntimeError("png kodlanamadı")
     return png.tobytes()
 
