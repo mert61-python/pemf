@@ -21,11 +21,16 @@
     "sahipEpostaYer": "Sahip E-Posta (rapor için)",
     "sahipEtiketi": "Sahip adı",
     "sahipYer": "Sahibi",
+    "turDiger": "Diğer",
     "turEtiketi": "Hayvan türü",
+    "turKedi": "Kedi",
+    "turKopek": "Köpek",
     "turYer": "Türü (örn: Kedi)",
     "vetTelEtiketi": "Veteriner iletişim telefonu",
     "vetTelYer": "Veteriner / İletişim (Tel)",
-    "yasAraligi": "Yaş 0–50 aralığında sayısal olmalıdır.",
+    "yasAraligi": "Yaşı yalnız sayıyla yazın (ör. 2 ya da 1,5) ve birimini seçin — en çok 50 yıl.",
+    "yasBirimAy": "ay",
+    "yasBirimYil": "yıl",
     "yasEtiketi": "Yaş",
     "yasYer": "Yaş (Sayı)"
   },
@@ -67,7 +72,11 @@
     "kilo": "Kilo: {{kilo}} kg",
     "sahip": "Sahip: ",
     "sonAnaliz": "🔬 Son analiz: {{ozet}}",
-    "yas": "Yaş: {{yas}}"
+    "yas": "Yaş: {{yas}}",
+    "yasAy_one": "{{count}} ay",
+    "yasAy_other": "{{count}} ay",
+    "yasYil_one": "{{n}} yıl",
+    "yasYil_other": "{{n}} yıl"
   },
   "kimlik": {
     "baskaHekimSilme": "Bu cihazdan yalnız kendi kayıtlarınızı silebilirsiniz — başka hekimin ve sahipsiz kayıtları cihazın kendi ekranından silin.",

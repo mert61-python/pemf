@@ -21,11 +21,16 @@
     "sahipEpostaYer": "Owner Email (for the report)",
     "sahipEtiketi": "Owner name",
     "sahipYer": "Owner",
+    "turDiger": "Other",
     "turEtiketi": "Animal species",
+    "turKedi": "Cat",
+    "turKopek": "Dog",
     "turYer": "Species (e.g. Cat)",
     "vetTelEtiketi": "Veterinarian contact phone",
     "vetTelYer": "Veterinarian / Contact (Phone)",
-    "yasAraligi": "Age must be a number between 0 and 50.",
+    "yasAraligi": "Enter the age as a number only (e.g. 2 or 1.5) and pick its unit — at most 50 years.",
+    "yasBirimAy": "months",
+    "yasBirimYil": "years",
     "yasEtiketi": "Age",
     "yasYer": "Age (number)"
   },
@@ -67,7 +72,11 @@
     "kilo": "Weight: {{kilo}} kg",
     "sahip": "Owner: ",
     "sonAnaliz": "🔬 Latest analysis: {{ozet}}",
-    "yas": "Age: {{yas}}"
+    "yas": "Age: {{yas}}",
+    "yasAy_one": "{{count}} month",
+    "yasAy_other": "{{count}} months",
+    "yasYil_one": "{{n}} year",
+    "yasYil_other": "{{n}} years"
   },
   "kimlik": {
     "baskaHekimSilme": "From this device you can only delete your own records — delete other veterinarians' and ownerless records from the device's own screen.",

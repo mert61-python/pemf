@@ -1,7 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
  * R243 E:G5-H — Hastalar ekranı FORMU: UX-115 (kutunun üstünde kalıcı etiket; klavyede "İleri" sonraki kutuya, sonuncuda kaydet) ·
- * UX-025 (veteriner profilinde "Veteriner iletişim telefonu" yok; ev sahibinde kalır).
+ * UX-025 (veteriner profilinde "Veteriner iletişim telefonu" yok; ev sahibinde kalır) · UX-012 (tür çipi, yaş sayı + yıl / ay, kayıt YIL
+ * ondalık, örnekli hata, kartta okunur yaş; doz riski: yaş seansa GİTMEZ).
  * ⚠️ Beklenen metinler katalogdan (`i18n.t`) okunur; profil `useUserMode` sahtesiyle seçilir (ortak yardımcılar `hastaEkraniAparati`).
  */
 const mockApiGet = jest.fn();
@@ -37,8 +38,10 @@ import React from "react";
 import { TextInput } from "react-native";
 import i18n from "i18next";
 
-import { PatientScreen, gorunurAlan } from "@/screens/PatientScreen";
-import { HASTA, SAHIP, VET, type Hasta, type Kip } from "./hastaEkraniAparati";
+import { PatientScreen, gorunurAlan, turKipiBul, yasMetni } from "@/screens/PatientScreen";
+import { dilSec } from "@/i18n";
+import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { HASTA, SAHIP, VET, ciftTikPayi, type Hasta, type Kip } from "./hastaEkraniAparati";
 
 function liste(hastalar: Hasta[]) {
   mockApiGet.mockReset();
@@ -120,5 +123,95 @@ describe("UX-025 — veteriner formunda 'Veteriner iletişim telefonu' yok", () 
     expect(gorunurAlan("owner", { veteriner: true })).toBe(true);
     const u = await formAc(SAHIP);
     expect(u.queryByLabelText(i18n.t("hasta.form.vetTelEtiketi"))).not.toBeNull();
+  });
+});
+
+describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", () => {
+  const depo = { setItem: async () => undefined };
+  afterEach(async () => {
+    __bayrakTestiAyarla(null);
+    await act(async () => { await dilSec("tr", depo); });
+  });
+
+  it("KRİTİK: 'Kedi' çipi türü doldurur ve etkin görünür; 'Diğer' çip değerini boşaltır (kutu yazmaya açık)", async () => {
+    const u = await formAc();
+    const tur = () => u.getByLabelText(i18n.t("hasta.form.turEtiketi")).props.value;
+    fireEvent.press(u.getByTestId("hasta-tur-kedi"));
+    expect(tur()).toBe(i18n.t("hasta.form.turKedi"));
+    expect(u.getByTestId("hasta-tur-kedi").props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
+    fireEvent.press(u.getByTestId("hasta-tur-diger"));
+    expect(tur()).toBe("");
+    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.turEtiketi")), "Tavşan");
+    expect(u.getByTestId("hasta-tur-diger").props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
+    fireEvent.press(u.getByTestId("hasta-tur-diger")); // serbest metin silinmez
+    expect(tur()).toBe("Tavşan");
+    expect(turKipiBul("  köpek ", [{ anahtar: "kopek", etiket: "Köpek" }])).toBe("kopek");
+    expect(turKipiBul("", [{ anahtar: "kopek", etiket: "Köpek" }])).toBeNull();
+  });
+
+  it("KRİTİK: 4 aylık yavru girilebilir — '4' + ay → kayıt YIL ondalık '0.33'; üst sınır yıl cinsinden (600 ay geçer, 601 ay hata)", async () => {
+    const u = await formAc();
+    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.adEtiketi")), "Yavru");
+    fireEvent.press(u.getByTestId("hasta-tur-kedi"));
+    fireEvent.press(u.getByTestId("hasta-yas-birimi-ay"));
+    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.yasEtiketi")), "601");
+    await act(async () => { fireEvent.press(u.getByText(i18n.t("ayarlar.kaydet"))); });
+    expect(mockToast).toHaveBeenLastCalledWith(i18n.t("hasta.form.yasAraligi"), "error");
+    expect(i18n.t("hasta.form.yasAraligi")).toMatch(/ör\. 2/); // hata ÖRNEKLİ
+    expect(mockApiPost).not.toHaveBeenCalled();
+    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.yasEtiketi")), "4");
+    await ciftTikPayi();
+    await act(async () => { fireEvent.press(u.getByText(i18n.t("ayarlar.kaydet"))); });
+    expect(mockApiPost).toHaveBeenCalledWith("/patients", expect.objectContaining({ name: "Yavru", species: "Kedi", age: "0.33" }), { status: "error" });
+  });
+
+  it("KARŞIT: yıl biriminde '2,5' → '2.5'; '51' yıl hata; 600 ay = 50 yıl geçer", async () => {
+    const u = await formAc();
+    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.adEtiketi")), "Mia");
+    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.turEtiketi")), "Kedi");
+    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.yasEtiketi")), "51");
+    await act(async () => { fireEvent.press(u.getByText(i18n.t("ayarlar.kaydet"))); });
+    expect(mockApiPost).not.toHaveBeenCalled();
+    fireEvent.press(u.getByTestId("hasta-yas-birimi-ay"));
+    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.yasEtiketi")), "600");
+    fireEvent.press(u.getByTestId("hasta-yas-birimi-yil"));
+    fireEvent.press(u.getByTestId("hasta-yas-birimi-ay"));
+    await ciftTikPayi();
+    await act(async () => { fireEvent.press(u.getByText(i18n.t("ayarlar.kaydet"))); });
+    expect(mockApiPost).toHaveBeenLastCalledWith("/patients", expect.objectContaining({ age: "50" }), { status: "error" });
+  });
+
+  it("KRİTİK: düzenlemede '36' ay = kayıtlı 3 yıl → yaş DEĞİŞMEDİ, gönderilmez", async () => {
+    mockKip = VET;
+    liste([HASTA("h1", "Mia", { age: "3" })]);
+    const d = render(<PatientScreen />);
+    await act(async () => {});
+    fireEvent.press(d.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name: "Mia" })));
+    fireEvent.press(d.getByTestId("hasta-yas-birimi-ay"));
+    fireEvent.changeText(d.getByLabelText(i18n.t("hasta.form.yasEtiketi")), "36");
+    fireEvent.changeText(d.getByLabelText(i18n.t("hasta.form.irkEtiketi")), "Van");
+    await act(async () => { fireEvent.press(d.getByText(i18n.t("guncelleme.guncelle"))); });
+    const govde = mockApiPost.mock.calls.find((c) => c[0] === "/patients")?.[1] as Record<string, string>;
+    expect(govde).toEqual(expect.objectContaining({ id: "h1", breed: "Van" }));
+    expect(govde).not.toHaveProperty("age");
+  });
+
+  it("KRİTİK (doz riski): yaş seans / doz yoluna GİTMEZ — kart 'Seans başlat' yalnız kimlik + ad + tür paylaşır", async () => {
+    const u = await ekran([HASTA("h1", "Yavru", { age: "0.33" })]);
+    fireEvent.press(u.getByLabelText(i18n.t("hasta.liste.seansBaslatEtiketi", { name: "Yavru" })));
+    expect(mockSecHasta).toHaveBeenCalledWith({ id: "h1", name: "Yavru", species: "Kedi" });
+    expect(Object.keys(mockSecHasta.mock.calls[0][0]).sort()).toEqual(["id", "name", "species"]);
+    expect(mockNavigate).toHaveBeenCalledWith("control");
+  });
+
+  it("KRİTİK: kartta yaş okunur — '0.33' → '4 ay', '2.5' → '2,5 yıl'; eski serbest metin aynen; boş '-' (TR + EN)", async () => {
+    expect([yasMetni("0.33"), yasMetni("2.5"), yasMetni("1"), yasMetni("0.01"), yasMetni("iki"), yasMetni(""), yasMetni(undefined)]).toEqual([
+      "4 ay", "2,5 yıl", "1 yıl", "1 ay", "iki", "-", "-",
+    ]);
+    const u = await ekran([HASTA("h1", "Yavru", { age: "0.33" })]);
+    expect(u.getByText(i18n.t("hasta.kart.yas", { yas: "4 ay" }))).toBeTruthy();
+    __bayrakTestiAyarla(true);
+    await act(async () => { await dilSec("en", depo); });
+    expect([yasMetni("0.33"), yasMetni("2.5"), yasMetni("1"), yasMetni("0")]).toEqual(["4 months", "2.5 years", "1 year", "0 years"]);
   });
 });

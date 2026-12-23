@@ -4,6 +4,7 @@ import { StyleSheet, Text, TextInput, View, TouchableOpacity, ActivityIndicator 
 import { PlusCircle, Search, User, CheckCircle, Edit, Trash2, Activity, Check } from "lucide-react-native";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
 import { ResponsiveGrid } from "@/components/ui/ResponsiveGrid";
 import { colors, radius, spacing, typography, rs, layoutMax, touch } from "@/theme/tokens";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
@@ -49,6 +50,23 @@ export function gorunurAlan(ad: FormAlanAdi, p: { veteriner: boolean }): boolean
   return !(p.veteriner && ad === "vet_contact");
 }
 
+/** UX-012: kayıtlı tür çip etiketlerinden birine eşitse o çip; değilse (eski serbest metin / "Diğer") "diger"; boşsa seçim yok. */
+export function turKipiBul(tur: string, secenekler: { anahtar: string; etiket: string }[]): string | null {
+  if (!tur.trim()) return null;
+  const k = tur.trim().toLocaleLowerCase("tr-TR");
+  return secenekler.find((c) => c.etiket.toLocaleLowerCase("tr-TR") === k)?.anahtar ?? "diger";
+}
+
+/** UX-012: kartta yaş okunur — kayıt YIL (ondalık); 1 yaşından küçükse ay ("4 ay"), değilse "2,5 yıl"; sayı değilse (eski kayıt) aynen. */
+export function yasMetni(yas: string | undefined): string {
+  if (!yas) return "-";
+  const n = Number(String(yas).replace(",", "."));
+  if (!Number.isFinite(n) || n < 0) return yas;
+  if (n > 0 && n < 1) return i18n.t("hasta.kart.yasAy", { count: Math.max(1, Math.round(n * 12)) });
+  const yazim = String(n).replace(".", (i18n.language || "tr").startsWith("tr") ? "," : ".");
+  return i18n.t("hasta.kart.yasYil", { count: n, n: yazim });
+}
+
 /** SHP-13 f: kart başlığında adın (simge dahil) en az genişliği — üç eylem simgesiyle birlikte sığmazsa eylemler alt satıra iner. */
 export const AD_TABANI = 150;
 /** SHP-12 d: "Kedi · Tekir"; boş alan yazılmaz (eskiden tür / ırk boşken tek başına "·"). */
@@ -89,6 +107,8 @@ export function PatientScreen() {
    *  Sinyal (`eslesmeDurumu`) listeden SONRA da gelebilir → dinlenir (geç gelen veri); eşleşme tamamlanınca liste kendiliğinden yüklenir. */
   const [eslesmemis, setEslesmemis] = useState(eslesmeGerekliMi);
   const [saving, setSaving] = useState(false);
+  // UX-012: yaş birimi (kayıt HER ZAMAN yıl, ondalık). Seçili tür çipi metinden türetilir (`turKipiBul`) — ayrı durum yok.
+  const [yasBirimi, setYasBirimi] = useState<"yil" | "ay">("yil");
 
   const [form, setForm] = useState({
     id: "", name: "", species: "", breed: "", age: "", weight: "", owner: "", vet_contact: "", owner_email: ""
@@ -111,6 +131,19 @@ export function PatientScreen() {
     { ad: "owner_email", etiket: t("hasta.form.sahipEpostaEtiketi"), yer: t("hasta.form.sahipEpostaYer"), klavye: "email-address", eposta: true },
   ];
   const formAlanlari = tumAlanlar.filter((a) => gorunurAlan(a.ad, { veteriner: isExpert && !arastirmaProfili }));
+  // "İleri": sonraki ÇİZİLİ kutu (tür çipliyken tür kutusu yok — atlanır).
+  const sonrakiKutuyaGec = (i: number) => {
+    for (let j = i + 1; j < formAlanlari.length; j++) {
+      const k = girdiler.current[j];
+      if (k) { k.focus(); return; }
+    }
+  };
+  const turCipli = !arastirmaProfili;
+  const turSecenekleri = [
+    { anahtar: "kedi", etiket: t("hasta.form.turKedi") },
+    { anahtar: "kopek", etiket: t("hasta.form.turKopek") },
+  ];
+  const turKipi = turKipiBul(form.species, turSecenekleri);
 
   const loadPatients = async () => {
     setLoading(true);
@@ -151,8 +184,10 @@ export function PatientScreen() {
 
     // Validasyon — TR ondalık virgülünü kabul et (3,5 → 3.5).
     const ageN = Number(String(form.age).replace(",", "."));
+    // UX-012: "ay" seçiliyse yıla çevrilir (4 ay → 0.33); üst sınır yıl cinsinden 50. Yaş doz / seans hesabına GİRMEZ (kayıt + rapor).
+    const yasYil = yasBirimi === "ay" ? Math.round((ageN / 12) * 100) / 100 : ageN;
     const weightN = Number(String(form.weight).replace(",", "."));
-    if (form.age && (isNaN(ageN) || ageN < 0 || ageN > 50)) {
+    if (form.age && (isNaN(ageN) || ageN < 0 || yasYil > 50)) {
       showToast(t("hasta.form.yasAraligi"), "error");
       return;
     }
@@ -175,13 +210,14 @@ export function PatientScreen() {
     }
 
     // Ondalıkları nokta-normalize ederek gönder (backend/AI parse edebilsin).
-    const normalized = { ...form, age: form.age ? String(ageN) : "", weight: form.weight ? String(weightN) : "" };
+    const normalized = { ...form, age: form.age ? String(yasYil) : "", weight: form.weight ? String(weightN) : "" };
     // ⚠️ LOST-UPDATE SAVUNMASI: düzenlemede YALNIZ değişen alanları gönder (bkz. editBaseline).
     // Karşılaştırma ham `form` üzerinden (baseline ham yüklendi); gönderim `normalized` (nokta).
     // Boşaltma da bir değişikliktir → boş gönderilir → backend o alanı temizler (kasıtlı silme).
     // Backend field-merge, GÖNDERİLMEYEN alanı korur → iki cihaz çakışmaz.
     const payload: Record<string, string> = editingId
-      ? duzenlemePayloadu(form, editBaseline, normalized, editingId)
+      // UX-012: "ay" ile yazılan yaş ham metinle değil YIL karşılığıyla karşılaştırılır (36 ay = kayıtlı 3 yıl → değişmedi).
+      ? duzenlemePayloadu(yasBirimi === "ay" ? { ...form, age: normalized.age } : form, editBaseline, normalized, editingId)
       // Yeni kayit: operator_email = giris yapan hekim (klinik-ici sahiplik). Duzenlemede DEGISMEZ.
       : { ...normalized, operator_email: myEmail };
     setSaving(true);
@@ -192,6 +228,7 @@ export function PatientScreen() {
       setIsAdding(false);
       setEditingId(null);
       setForm({ id: "", name: "", species: "", breed: "", age: "", weight: "", owner: "", vet_contact: "", owner_email: "" });
+      setYasBirimi("yil");
       loadPatients();
       showToast(editingId ? t("hasta.form.guncellendi") : t("hasta.form.kaydedildi"), "success");
     } else {
@@ -213,6 +250,7 @@ export function PatientScreen() {
     };
     setForm(loaded);
     setEditBaseline(loaded);  // orijinal snapshot → kaydetmede diff için
+    setYasBirimi("yil"); // UX-012: kayıtlı yaş YIL
     setEditingId(p.id ?? null);
     setIsAdding(true);
   };
@@ -429,6 +467,7 @@ export function PatientScreen() {
               if (isAdding) {
                 setEditingId(null);
                 setForm({ id: "", name: "", species: "", breed: "", age: "", weight: "", owner: "", vet_contact: "", owner_email: "" });
+                setYasBirimi("yil");
               }
               setIsAdding(!isAdding);
             }}
@@ -444,24 +483,65 @@ export function PatientScreen() {
           <ResponsiveGrid minItemWidth={200}>
             {formAlanlari.map((a, i) => {
               const son = i === formAlanlari.length - 1;
+              const kutu = (
+                <TextInput
+                  ref={(r) => { girdiler.current[i] = r; }}
+                  style={styles.input}
+                  accessibilityLabel={a.etiket}
+                  placeholder={a.yer}
+                  placeholderTextColor={colors.textMuted}
+                  value={form[a.ad]}
+                  onChangeText={(v) => setForm((f) => ({ ...f, [a.ad]: v }))}
+                  keyboardType={a.klavye ?? "default"}
+                  autoCapitalize={a.eposta ? "none" : undefined}
+                  autoCorrect={a.eposta ? false : undefined}
+                  returnKeyType={son ? "done" : "next"}
+                  submitBehavior={son ? "blurAndSubmit" : "submit"}
+                  onSubmitEditing={() => (son ? handleAddOrEditPatient() : sonrakiKutuyaGec(i))}
+                />
+              );
               return (
                 <View key={a.ad} style={styles.alan}>
                   <Text style={styles.alanEtiketi}>{a.etiket}</Text>
-                  <TextInput
-                    ref={(r) => { girdiler.current[i] = r; }}
-                    style={styles.input}
-                    accessibilityLabel={a.etiket}
-                    placeholder={a.yer}
-                    placeholderTextColor={colors.textMuted}
-                    value={form[a.ad]}
-                    onChangeText={(v) => setForm((f) => ({ ...f, [a.ad]: v }))}
-                    keyboardType={a.klavye ?? "default"}
-                    autoCapitalize={a.eposta ? "none" : undefined}
-                    autoCorrect={a.eposta ? false : undefined}
-                    returnKeyType={son ? "done" : "next"}
-                    submitBehavior={son ? "blurAndSubmit" : "submit"}
-                    onSubmitEditing={() => (son ? handleAddOrEditPatient() : girdiler.current[i + 1]?.focus())}
-                  />
+                  {/* UX-012: tür için hızlı seçim çipi (Kedi · Köpek · Diğer); kutu HEP yerinde (erişilebilirlik adı + eski serbest metin kayıtları),
+                      "Diğer" kutuyu boşaltıp odaklar. Etkin çip yazılı türden türetilir. */}
+                  {a.ad === "species" && turCipli ? (
+                    <View style={styles.cipSatiri}>
+                      {turSecenekleri.map((c) => (
+                        <Chip
+                          key={c.anahtar}
+                          label={c.etiket}
+                          active={turKipi === c.anahtar}
+                          onPress={() => setForm((f) => ({ ...f, species: c.etiket }))}
+                          testID={`hasta-tur-${c.anahtar}`}
+                        />
+                      ))}
+                      <Chip
+                        label={t("hasta.form.turDiger")}
+                        active={turKipi === "diger"}
+                        onPress={() => {
+                          setForm((f) => (turSecenekleri.some((c) => c.etiket === f.species) ? { ...f, species: "" } : f));
+                          girdiler.current[i]?.focus(); // "Diğer": tür kutusuna yaz
+                        }}
+                        testID="hasta-tur-diger"
+                      />
+                    </View>
+                  ) : null}
+                  {/* UX-012: yaş sayı + [yıl | ay] — 4 aylık yavru girilebilir; kayıt HER ZAMAN yıl (ondalık). */}
+                  {a.ad === "age" ? (
+                    <View style={styles.yasSatiri}>
+                      <View style={styles.yasKutusu}>{kutu}</View>
+                      {(["yil", "ay"] as const).map((b) => (
+                        <Chip
+                          key={b}
+                          label={b === "yil" ? t("hasta.form.yasBirimYil") : t("hasta.form.yasBirimAy")}
+                          active={yasBirimi === b}
+                          onPress={() => setYasBirimi(b)}
+                          testID={`hasta-yas-birimi-${b}`}
+                        />
+                      ))}
+                    </View>
+                  ) : kutu}
                 </View>
               );
             })}
@@ -606,7 +686,7 @@ export function PatientScreen() {
                     <Text style={styles.detailText} numberOfLines={1}>{t("hasta.kart.sahip")}<Text style={{fontWeight: "bold"}}>{p.owner || t("hasta.kart.belirtilmemis")}</Text></Text>
                   ) : null}
                   <Text style={styles.detailText}>{t("hasta.kart.kilo", { kilo: p.weight || "-" })}</Text>
-                  <Text style={styles.detailText}>{t("hasta.kart.yas", { yas: p.age || "-" })}</Text>
+                  <Text style={styles.detailText}>{t("hasta.kart.yas", { yas: yasMetni(p.age) })}</Text>
                   {/* Tüm Klinik görünümünde kaydı hangi hekimin oluşturduğunu göster. */}
                   {etkinScope === "all" && p.operator_email ? (
                     <Text style={styles.detailText} numberOfLines={1}>{t("hasta.kart.kaydeden", { eposta: p.operator_email })}</Text>
@@ -667,6 +747,9 @@ const styles = StyleSheet.create({
   formCard: { gap: spacing.md, backgroundColor: colors.bgAlt, borderColor: colors.primarySoft, borderWidth: 1 },
   formTitle: { color: colors.primary, fontSize: typography.subtitle, fontWeight: "700" },
   alan: { gap: rs(4) },
+  cipSatiri: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  yasSatiri: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
+  yasKutusu: { flexGrow: 1, flexBasis: rs(120) },
   alanEtiketi: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "700" },
   input: { backgroundColor: colors.bg, color: colors.text, padding: spacing.md, minHeight: touch.min, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
   saveBtn: { marginTop: spacing.sm },

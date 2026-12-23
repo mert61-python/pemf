@@ -1711,6 +1711,13 @@
       "hasta.form.guncellendi",
       "hasta.form.kaydedildi"
      ]
+    },
+    {
+     "once": "Yaş 0–50 aralığında sayısal olmalıdır.",
+     "sonra": [
+      "hasta.form.yasAraligi"
+     ],
+     "gerekce": "UX-012 (istem 136E G5-H): hata ÖRNEKLİ ('yalnız sayı, ör. 2') ve yaş birimi (yıl / ay) seçilir — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""
