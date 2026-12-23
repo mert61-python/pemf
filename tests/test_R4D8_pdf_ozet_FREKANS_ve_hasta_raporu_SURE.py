@@ -85,3 +85,40 @@ def test_R4D8_frekans_metni_birim():
     assert prg._frekans_metni(50.0, "bobin", {"frequency": [7.83, 7.83]}) == "7.83"
     assert prg._frekans_metni(50.0, "bobin", {"frequency": [7.8, 100.0]}) == "7.8–100"
     assert prg._frekans_metni(50.0, "bobin", None) == "50"
+
+
+SURE = {"tr": "Süre", "en": "Duration"}
+DAKIKA = {"tr": "0 dakika", "en": "0 min"}
+TOPLAM = {"tr": "Toplam Seans Süresi", "en": "Total Session Duration"}
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INCD27_AI_Pro_SIFIRA_cekilen_seans_DUVAR_SAATIYLE_gorunmez(o, dil):  # noqa: F811
+    """INC-D-27 (erken inceleme D-G2a R4D8, ORTA): AI Pro kapanış düzeltmesi hiç sürülmemiş seansın dakikasını BİLEREK 0'a çeker; R4-D.8'in
+    kesir kolu `duration_minutes < 1` olan HER seansta duvar saatini yazıyordu → 10 dk görünüyordu. Kesir YALNIZ gerçek süre < 60 sn iken
+    (hasta tablosu, seans raporu "Süre", istatistik toplamı)."""
+    sifir = _seans(o, sure_sn=600.0, dakika=0, kosular=((1, 7.83, 25.0, 0.0),))
+    _bobin_ayarli(o, sifir, [7.83])
+    alt = _seans(o, hasta=False, sure_sn=59.0, dakika=0)
+    sinir = _seans(o, hasta=False, sure_sn=60.0, dakika=0)
+    for sid in (alt, sinir):
+        with o.db._get_connection() as conn:
+            conn.execute("UPDATE treatment_sessions SET patient_name=? WHERE id=?", ("Pamuk", sid))
+    _, story = _rapor(o, [sifir], dil, tur="hasta")
+    sureler = sorted(r[SURE_DK[dil]] for r in _hasta_tablosu(story, dil))
+    assert sureler == ["0", "0", "0.98"], (
+        f"sıfıra çekilen seans duvar saatiyle: {sureler} (600 sn / 0 dk → 0; 59 sn → 0.98; 60 sn / 0 dk → 0)"
+    )
+    _, story = _rapor(o, [sifir], dil)
+    assert _iki_sutunlu(story, SURE[dil])[SURE[dil]] == DAKIKA[dil], "seans raporu 'Süre' hücresi 600 saniye yazdı"
+    assert _iki_sutunlu(story, TOPLAM[dil])[TOPLAM[dil]] == DAKIKA[dil], "istatistik toplamı duvar saatini topladı"
+
+
+def test_INCD27_istatistik_KARISIK_kume_kisa_seans_saniyesi_sifirlanan_0(o):  # noqa: F811
+    """Kısa (30 sn) + sıfıra çekilmiş (600 sn duvar / 0 dk) seans: toplam 30 sn, ortalama 15 sn (sıfırlanan duvar saatiyle girmez)."""
+    kisa = _seans(o, sure_sn=30.0, dakika=0)
+    sifir = _seans(o, sure_sn=600.0, dakika=0)
+    _, story = _rapor(o, [kisa, sifir], "tr")
+    d = _iki_sutunlu(story, TOPLAM["tr"])
+    assert d[TOPLAM["tr"]] == "30 saniye", d
+    assert d["Ortalama Seans Süresi"] == "15 saniye", d

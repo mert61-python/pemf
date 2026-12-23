@@ -766,7 +766,8 @@ class PDFReportGenerator:
         tam sayıya kesildiği için 4 sn'lik seans "0 dakika" görünüyordu. Saniye gerçek başlangıç / bitiş damgasından; damgasız
         (eski / kurtarılmış) kayıtta dakika gösterimi bugünkü gibi."""
         dakika = PDFReportGenerator._format_duration(parameters, session)
-        if saniye is not None and float(dakika) < 1:
+        # INC-D-27: saniye YALNIZ gerçek süre < 60 sn iken — 0 dakika + uzun duvar saati = AI Pro kapanış düzeltmesi (hiç sürülmedi).
+        if saniye is not None and float(dakika) < 1 and saniye < 60:
             return ceviri.t("pdf.sure.saniye", n=f"{saniye:.0f}")
         return ceviri.t("pdf.sure.dakika", n=dakika)
 
@@ -778,9 +779,12 @@ class PDFReportGenerator:
         if sessions and total_duration < 1:
             saniyeler = [_seans_saniyesi(self.db.get_session_details(s.get('id'))) for s in sessions]
             if None not in saniyeler:
+                # INC-D-27: 0 dk + ≥ 60 sn duvar saati = AI Pro kapanış düzeltmesi (hiç sürülmedi) → 0 sn; yalnız gerçek kısa seans sayılır
+                saniyeler = [sn if sn < 60 else 0.0 for sn in saniyeler]
                 toplam = sum(saniyeler)
-                ort = toplam / len(saniyeler)
-                return ceviri.t("pdf.sure.saniye", n=f"{toplam:.0f}"), ceviri.t("pdf.sure.saniye", n=f"{ort:.0f}")
+                if toplam > 0:
+                    ort = toplam / len(saniyeler)
+                    return ceviri.t("pdf.sure.saniye", n=f"{toplam:.0f}"), ceviri.t("pdf.sure.saniye", n=f"{ort:.0f}")
         return (
             ceviri.t("pdf.sure.dakika", n=total_duration),
             ceviri.t("pdf.sure.dakika", n=f"{avg_duration:.1f}"),
@@ -1173,7 +1177,7 @@ class PDFReportGenerator:
         dakika = session.get('duration_minutes', 0) or 0
         if dakika < 1:
             saniye = _seans_saniyesi(self.db.get_session_details(session.get('id')))
-            if saniye:
+            if saniye and saniye < 60:  # INC-D-27: 0 dk + ≥ 60 sn duvar saati = AI Pro düzeltmesi (hiç sürülmedi) → "0"
                 return _fmt_ayar(round(saniye / 60.0, 2))
         return str(dakika)
 
