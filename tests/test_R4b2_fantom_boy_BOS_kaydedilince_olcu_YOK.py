@@ -6,6 +6,8 @@ kullanıcı "ölçü yok" diyemiyordu; R4-B.2'den beri kart Kaydet sonrası SUNU
 geliyordu. SÖZLEŞME: boy / en isteğe bağlı (katalog `ai.kalibrasyon.fantom.aciklama`) — boş → `boy_mm` YAZILMAZ, durum `boyCm: null`
 (kart boş); fantom hattı boş kabin denetiminde varsayılan boyu kullanır (`phantom_cv_v3.pipeline` — `test_FK1_…`). Dolu çift AYNEN
 (büyük / küçük sıralı); tek kutu dolu → 422 AYNEN; kalınlık / derinlik AYNEN. GERÇEK uç + gerçek kalibrasyon dosyası (KD düzeneği).
+INC-B-3 (G5b-3a): kayıtlı ölçünün silinmesi artık AÇIK istekle (`olcuSil: true` — 2.4.3 kartı iki kutu da boşken gönderir); null-null
+tek başına kayıtlı ölçüyü KORUR (2.4.2 istemcisi — `test_INCB3_…`).
 """
 
 from __future__ import annotations
@@ -31,7 +33,8 @@ def test_KRITIK_kayitli_boy_en_BOS_kaydedilince_SILINIR_kart_bos(env):
     )
     assert r.status_code == 200 and r.json()["durum"]["fantom"]["boyCm"] == [10.4, 6.5], r.text
     r = c.post(
-        "/api/ai/pro/kalibrasyon/fantom", json={"kalinlikCm": 3.0, "tumorDerinligiCm": 0.5, "boyCm": None, "enCm": None}
+        "/api/ai/pro/kalibrasyon/fantom",
+        json={"kalinlikCm": 3.0, "tumorDerinligiCm": 0.5, "boyCm": None, "enCm": None, "olcuSil": True},
     )
     assert r.status_code == 200, r.text
     assert r.json()["durum"]["fantom"] == {"kalinlikCm": 3.0, "tumorDerinligiCm": 0.5, "boyCm": None}, (

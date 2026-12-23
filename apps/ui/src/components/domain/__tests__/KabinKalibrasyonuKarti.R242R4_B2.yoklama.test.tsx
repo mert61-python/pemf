@@ -106,11 +106,38 @@ it("KRİTİK R4-B.2: silinen boy / en 5 sn sonra Kaydet'te null gider (eski öl�
   await yaz(e, "fantom-boy", "");
   await yaz(e, "fantom-en", "");
   await yoklama();
-  // sunucu: boş boy / en → ölçü YOK (R4b-2: kayıtlı ölçü silinir); derinlik boş → 0 (kabin_kalibrasyonu.kalibrasyon_fantom)
+  // sunucu: iki kutu da boş + AÇIK olcuSil → ölçü YOK (R4b-2 / INC-B-3: kayıtlı ölçü silinir); derinlik boş → 0 (kalibrasyon_fantom)
   mockPost.mockResolvedValue({ durum: { ...DURUM, fantom: { kalinlikCm: 3, tumorDerinligiCm: 0, boyCm: null } } });
   await bas(e, "fantom-kaydet");
-  expect(mockPost.mock.calls.find((c) => c[0] === "/ai/pro/kalibrasyon/fantom")?.[1]).toEqual({ kalinlikCm: 3, tumorDerinligiCm: 0, boyCm: null, enCm: null });
+  expect(mockPost.mock.calls.find((c) => c[0] === "/ai/pro/kalibrasyon/fantom")?.[1]).toEqual({
+    kalinlikCm: 3,
+    tumorDerinligiCm: 0,
+    boyCm: null,
+    enCm: null,
+    olcuSil: true,
+  });
   expect(kutular(e)).toEqual(["3", "0", "", "", "38.8"]);
+});
+
+it("KRİTİK INC-B-3: boy / en'e SAYI OLMAYAN metin yazılınca null gider ama olcuSil GİTMEZ (sunucu kayıtlı ölçüyü korur); dolu çiftte de yok", async () => {
+  const e = await numuneAcik();
+  await yaz(e, "fantom-boy", "9.9cm");
+  await yaz(e, "fantom-en", "x");
+  mockPost.mockResolvedValue({ durum: DURUM });
+  await bas(e, "fantom-kaydet");
+  const govde = mockPost.mock.calls.find((c) => c[0] === "/ai/pro/kalibrasyon/fantom")?.[1];
+  expect(govde).toMatchObject({ boyCm: null, enCm: null });
+  expect(govde).not.toHaveProperty("olcuSil");
+  for (const [boy, en] of [
+    ["9,9", "8,6"],
+    ["", "7"],
+  ]) {
+    mockPost.mockClear();
+    await yaz(e, "fantom-boy", boy);
+    await yaz(e, "fantom-en", en);
+    await bas(e, "fantom-kaydet");
+    expect(mockPost.mock.calls.find((c) => c[0] === "/ai/pro/kalibrasyon/fantom")?.[1]).not.toHaveProperty("olcuSil");
+  }
 });
 
 it("KRİTİK R4b-2: boy silinip yalnız en yazılınca YARIM çift olduğu gibi gider → sunucu 422 ('boy ve en birlikte'), kayıtlı ölçü SİLİNMEZ, kutular kalır", async () => {

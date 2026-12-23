@@ -358,13 +358,16 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik }
   const fantomKaydet = async () => {
     /* istanbul ignore if -- ULASILAMAZ: Fantom Kaydet düğmesi bu koşulla (ve kilitliyken) pasif */
     if (mesgul || !gecerliSayi(fantom.kalinlik)) return;
-    // R4b-2: boy / en AYRI AYRI gider — ikisi boş = ölçü YOK (sunucu kayıtlı ölçüyü siler); yalnız biri dolu → sunucu 422 ("boy ve en
-    // birlikte girilir"), kayıtlı ölçü SİLİNMEZ (eskiden yarım çift sessizce "ikisi de boş" sayılıyordu)
+    // R4b-2: boy / en AYRI AYRI gider; yalnız biri dolu → sunucu 422 ("boy ve en birlikte girilir"), kayıtlı ölçü SİLİNMEZ (eskiden yarım
+    // çift sessizce "ikisi de boş" sayılıyordu). INC-B-3: ölçüyü SİLME yalnız iki kutu da BOŞKEN açık `olcuSil` ile — sayı olmayan metin
+    // ("9.9cm") null gider ama kayıtlı ölçüyü silmez (sunucu null-null'da ölçüyü korur; 2.4.2 istemcisi de böyle gönderir)
+    const olcuSil = fantom.boy.trim() === "" && fantom.en.trim() === "";
     const r = await istek<{ durum: Durum }>("/ai/pro/kalibrasyon/fantom", {
       kalinlikCm: sayi(fantom.kalinlik),
       tumorDerinligiCm: gecerliSayi(fantom.derinlik) ? sayi(fantom.derinlik) : 0,
       boyCm: gecerliSayi(fantom.boy) ? sayi(fantom.boy) : null,
       enCm: gecerliSayi(fantom.en) ? sayi(fantom.en) : null,
+      ...(olcuSil ? { olcuSil: true } : {}),
     });
     if (r?.durum) {
       // R4-B.2: kutular SUNUCUDA KAYITLI değeri gösterir (R4b-2: boş boy / en → sunucuda ölçü yok → kutular boş). R4b-F.2: yanıt YALNIZ

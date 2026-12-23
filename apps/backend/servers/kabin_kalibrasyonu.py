@@ -86,6 +86,8 @@ class FantomGirdisi(BaseModel):
     tumorDerinligiCm: float = 0.0  # noqa: N815
     boyCm: float | None = None  # noqa: N815
     enCm: float | None = None  # noqa: N815
+    # INC-B-3: kayıtlı boy / en YALNIZ açık istekle silinir — 2.4.2 istemcisi yarım çifti / sayı olmayan metni null-null gönderir
+    olcuSil: bool = False  # noqa: N815
 
 
 class TabanGirdisi(BaseModel):
@@ -913,6 +915,7 @@ def kalibrasyon_fantom(g: FantomGirdisi):
         and 0 < g.kalinlikCm <= FANTOM_AZAMI_KALINLIK_CM
         and 0 <= g.tumorDerinligiCm < g.kalinlikCm
         and (all(v is None for v in boy) or (all(v is not None and _sonlu(v) and 0 < v <= 50 for v in boy)))
+        and not (g.olcuSil and any(v is not None for v in boy))  # INC-B-3: "sil" + ölçü çelişkili istek
     )
     if not gecerli:
         raise HTTPException(status_code=422, detail=ceviri.t("ai.kalibrasyon.fantomGecersiz"))
@@ -920,10 +923,13 @@ def kalibrasyon_fantom(g: FantomGirdisi):
     if kal is None:
         raise HTTPException(status_code=409, detail=_kalibrasyon_yok_metni(hata))
     ayar = {"kalinlik_mm": round(g.kalinlikCm * 10.0, 2), "tumor_derinligi_mm": round(g.tumorDerinligiCm * 10.0, 2)}
-    # R4b-2: boy / en İSTEĞE BAĞLI — boş kaydedilince ölçü YOK (eski ya da varsayılan ölçü YAZILMAZ; kart boş gösterir); hat boş kabin
-    # denetiminde varsayılan boyu kullanır (`phantom_cv_v3` `VARSAYILAN_FANTOM_BOY_MM`). Eskiden kayıtlı ölçü korunuyor, silinemiyordu.
+    # R4b-2: boy / en İSTEĞE BAĞLI — ölçü yokken varsayılan YAZILMAZ (kart boş gösterir); hat boş kabin denetiminde varsayılan boyu
+    # kullanır (`phantom_cv_v3` `VARSAYILAN_FANTOM_BOY_MM`). INC-B-3: kayıtlı ölçü YALNIZ `olcuSil` ile silinir (2.4.3 kartı iki kutu da
+    # boşken gönderir); null-null tek başına "değişiklik yok" — 2.4.2 istemcisinin yarım çifti ölçüyü sessizce silmez.
     if g.boyCm is not None:
         ayar["boy_mm"] = [round(max(boy) * 10.0, 2), round(min(boy) * 10.0, 2)]
+    elif not g.olcuSil and (kal.get("fantom") or {}).get("boy_mm"):
+        ayar["boy_mm"] = list(kal["fantom"]["boy_mm"])
     try:
         sd.fantom_ayari_yaz(_veri_koku(), ayar)
     except OSError as e:
