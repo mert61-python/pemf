@@ -12116,6 +12116,34 @@
      "turler": [
       "nesne"
      ]
+    },
+    {
+     "metin": "‘Sensörler’ ve ‘Geçmiş’ ile seansı izleyin; ‘Raporlar’ ile klinik istatistiklerinizi görün.",
+     "gerekce": "INC-C-25 (R243 G5b-6a — R4a2-X-2) öncesi kılavuz adımı — TR taban karşılığı; uygulamada böyle bir menü yok (dar pencerede ‘Geçmiş’ AI Geçmişi'nin kısa adı) → ui.kilavuz.profiles.p02.use.u04 ‘Seans Geçmişi’",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Sonuçları inceleyip ‘Geçmiş’e kaydedin.",
+     "gerekce": "INC-C-25 (R243 G5b-6a — R4a2-X-2) öncesi kılavuz adımı — TR taban karşılığı; uygulamada böyle bir menü yok (dar pencerede ‘Geçmiş’ AI Geçmişi'nin kısa adı) → ui.kilavuz.profiles.p03.use.u04 ‘AI Geçmişi’",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Track the session via ‘Sensors’ and ‘History’; see clinic stats in ‘Reports’.",
+     "gerekce": "INC-C-25 (R243 G5b-6a — R4a2-X-2) öncesi kılavuz adımınin EN sözlük değeri — TR taban karşılığı; uygulamada böyle bir menü yok (dar pencerede ‘Geçmiş’ AI Geçmişi'nin kısa adı) → ui.kilavuz.profiles.p02.use.u04 ‘Session History’",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Review the results and save them to ‘History’.",
+     "gerekce": "INC-C-25 (R243 G5b-6a — R4a2-X-2) öncesi kılavuz adımınin EN sözlük değeri — TR taban karşılığı; uygulamada böyle bir menü yok (dar pencerede ‘Geçmiş’ AI Geçmişi'nin kısa adı) → ui.kilavuz.profiles.p03.use.u04 ‘AI History’",
+     "turler": [
+      "dizi"
+     ]
     }
    ],
    "birlesikIstisna": [],

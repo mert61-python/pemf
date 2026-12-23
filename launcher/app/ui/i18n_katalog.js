@@ -103,7 +103,7 @@ window.PEMF_I18N_KATALOG = {
       "u01": "Choose ‘Veterinarian’ and sign in.",
       "u02": "Add a new patient from ‘Patients’.",
       "u03": "Start a session from ‘Control’ and adjust the coils.",
-      "u04": "Track the session via ‘Sensors’ and ‘History’; see clinic stats in ‘Reports’."
+      "u04": "Track the session via ‘Sensors’ and ‘Session History’; see clinic stats in ‘Reports’."
      },
      "who": "For veterinarians and clinics"
     },
@@ -114,7 +114,7 @@ window.PEMF_I18N_KATALOG = {
       "u01": "Choose ‘Research’ and sign in.",
       "u02": "Pick the relevant research model from the ‘AI’ screen.",
       "u03": "Upload your image or data file.",
-      "u04": "Review the results and save them to ‘History’."
+      "u04": "Review the results and save them to ‘AI History’."
      },
      "who": "For researchers and laboratories"
     }
@@ -384,7 +384,7 @@ window.PEMF_I18N_KATALOG = {
       "u01": "‘Veteriner Hekim’ profilini seçip girin.",
       "u02": "‘Hastalar’ ekranından yeni hasta ekleyin.",
       "u03": "‘Kontrol’ ekranından seansı başlatın ve bobinleri ayarlayın.",
-      "u04": "‘Sensörler’ ve ‘Geçmiş’ ile seansı izleyin; ‘Raporlar’ ile klinik istatistiklerinizi görün."
+      "u04": "‘Sensörler’ ve ‘Seans Geçmişi’ ile seansı izleyin; ‘Raporlar’ ile klinik istatistiklerinizi görün."
      },
      "who": "Veteriner hekimler ve klinikler için"
     },
@@ -395,7 +395,7 @@ window.PEMF_I18N_KATALOG = {
       "u01": "‘Araştırma’ profilini seçip girin.",
       "u02": "‘Yapay zekâ’ ekranından ilgili araştırma modelini seçin.",
       "u03": "Görüntü veya veri dosyanızı yükleyin.",
-      "u04": "Sonuçları inceleyip ‘Geçmiş’e kaydedin."
+      "u04": "Sonuçları inceleyip ‘AI Geçmişi’ne kaydedin."
      },
      "who": "Araştırmacılar ve laboratuvarlar için"
     }

@@ -73,3 +73,39 @@ def test_UX078_HTML_varsayilan_slogan_katalogla_AYNI():
     h = (KOK / "launcher" / "app" / "ui" / "index.html").read_text(encoding="utf-8")
     m = re.search(r'<p id="tagline">([^<]*)</p>', h)
     assert m and m.group(1) == _ui("tr")["tagline"], m and m.group(1)
+
+
+# ── INC-C-25 (R4a-2 R4a2-X-2 + R4a2-TD-4): kılavuzun kullanım adımlarındaki ‘…’ menü adları UYGULAMANIN menü kataloğundan
+# (`apps/ui/src/i18n/<dil>/kabuk.json` `menu.*`, A şeridinin kaynağı) okunur — sabit dizgi değil. Veteriner adımı (p02.u04) seansı
+# ‘Geçmiş’ / ‘History’ ile izlemeyi söylüyordu: geniş pencerede böyle bir menü YOK, dar pencerede (ray, UX-108) o kısa ad AI Geçmişi'nin.
+def _menu_adlari(dil: str) -> set[str]:
+    kabuk = json.loads((KOK / "apps" / "ui" / "src" / "i18n" / dil / "kabuk.json").read_text(encoding="utf-8"))
+    return {v for k, v in kabuk["menu"].items() if not k.startswith(("kisa", "dahaFazla", "digerEkranlar"))}
+
+
+_TIRNAK = re.compile("\u2018([^\u2019]+)\u2019")
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C25_kilavuz_kullanim_adimlarindaki_menu_adlari_UYGULAMA_katalogunda_VAR(dil):
+    menu = _menu_adlari(dil)
+    assert {"Kedim", "Seans Geçmişi", "AI Geçmişi"} <= menu or {"My cat", "Session History", "AI History"} <= menu, menu
+    p = _ui(dil)["kilavuz"]["profiles"]
+    yok = []
+    for prof, govde in p.items():
+        metinler = [("does", govde.get("does", ""))] + [
+            (u, v) for u, v in govde["use"].items() if u != "u01"
+        ]  # u01 = profil adı
+        for yer, metin in metinler:
+            yok += [(f"{prof}.{yer}", ad) for ad in _TIRNAK.findall(metin) if ad not in menu]
+    assert not yok, f"INC-C-25: kılavuz uygulamada OLMAYAN menü adını anıyor (kabuk.json menu.*): {yok}"
+
+
+@pytest.mark.parametrize(
+    "dil,anahtarlar",
+    [("tr", ("sensorler", "seansGecmisi", "raporlar")), ("en", ("sensorler", "seansGecmisi", "raporlar"))],
+)
+def test_INC_C25_veteriner_seansi_SEANS_GECMISI_ile_izler(dil, anahtarlar):
+    kabuk = json.loads((KOK / "apps" / "ui" / "src" / "i18n" / dil / "kabuk.json").read_text(encoding="utf-8"))["menu"]
+    u04 = _ui(dil)["kilavuz"]["profiles"]["p02"]["use"]["u04"]
+    assert [kabuk[k] for k in anahtarlar] == _TIRNAK.findall(u04), u04
