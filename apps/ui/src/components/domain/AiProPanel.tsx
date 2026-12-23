@@ -2145,8 +2145,9 @@ export function AiProPanel({
           style={[
             styles.toggle,
             running ? styles.toggleStop : hazirlikCikisi ? styles.toggleHazirlikDurdur : styles.toggleStart,
-            // INC-B-25 (B-G5b-3b-5 / -03): işaret denetimi sürerken de pasif → SOLUK (basılabilir görünüp tepkisiz kalmasın)
-            !hazirlikCikisi && (busy || baslatKapali || isaretDenetleniyor) && { opacity: 0.5 },
+            // INC-B-25 (B-G5b-3b-5 / -03): işaret denetimi sürerken de pasif → SOLUK (basılabilir görünüp tepkisiz kalmasın).
+            // INC-B-31 (DG-3): soluk ⇔ PASİF (`toggleKilitli`) — sürüşte Durdur isteği beklenirken etkin Durdur soluk görünmez (Y47).
+            toggleKilitli && { opacity: 0.5 },
           ]}
           onPress={running ? stop : hazirlikCikisi ? () => { void vazgec(); } : start}
           testID={hazirlikCikisi ? "ai-pro-hazirlik-durdur" : undefined}
