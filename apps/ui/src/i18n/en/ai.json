@@ -1157,15 +1157,7 @@
   },
   "pro": {
     "adim": {
-      "etiket": "Step {{adim}} / {{toplam}}: {{ad}}",
-      "geri": "Back",
-      "geriEtiket": "{{geriEtiketi}}: go back to the previous step",
-      "hedef": "Target",
-      "kamera": "Camera",
-      "metin": "Step {{adim}}/{{toplam}} · {{ad}}",
-      "model": "Model",
-      "onay": "Approval",
-      "seans": "Session"
+      "hedef": "Target"
     },
     "asama": {
       "dogrulaniyor": "✓ {{organAdi}} seen — verifying ({{ardisik}}/{{onay}}) · waiting for the second measurement…",
@@ -1186,7 +1178,7 @@
     "baslatKapali": {
       "fantomKalinligi": "Enter the phantom thickness first — Cabin calibration › Sample settings ▸",
       "mobil": "This model needs the desktop cabin camera — use the Control → AI Pro screen on the computer.",
-      "modelYok": "First choose a target model in Step 1."
+      "modelYok": "First choose a target model above."
     },
     "bobinAyrintisiAc": "📊 Coil details ▸",
     "bobinAyrintisiKapat": "📊 Coil details ▾",

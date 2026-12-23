@@ -1157,15 +1157,7 @@
   },
   "pro": {
     "adim": {
-      "etiket": "Adım {{adim}} / {{toplam}}: {{ad}}",
-      "geri": "Geri",
-      "geriEtiket": "{{geriEtiketi}}: önceki adıma dön",
-      "hedef": "Hedef",
-      "kamera": "Kamera",
-      "metin": "Adım {{adim}}/{{toplam}} · {{ad}}",
-      "model": "Model",
-      "onay": "Onay",
-      "seans": "Seans"
+      "hedef": "Hedef"
     },
     "asama": {
       "dogrulaniyor": "✓ {{organAdi}} görüldü — doğrulanıyor ({{ardisik}}/{{onay}}) · ikinci ölçüm bekleniyor…",
@@ -1186,7 +1178,7 @@
     "baslatKapali": {
       "fantomKalinligi": "Önce fantom kalınlığını girin — Kabin kalibrasyonu › Örnek ayarları ▸",
       "mobil": "Bu model masaüstü kabin kamerası ister — bilgisayardaki Kontrol → AI Pro ekranını kullanın.",
-      "modelYok": "Önce Adım 1'de bir hedef modeli seçin."
+      "modelYok": "Önce yukarıdan bir hedef modeli seçin."
     },
     "bobinAyrintisiAc": "📊 Bobin ayrıntısı ▸",
     "bobinAyrintisiKapat": "📊 Bobin ayrıntısı ▾",

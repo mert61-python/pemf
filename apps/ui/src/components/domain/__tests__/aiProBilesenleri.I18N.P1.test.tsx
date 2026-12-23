@@ -57,7 +57,6 @@ import { AiSpecApprovalModal } from "../AiSpecApprovalModal";
 import { PemfKapisiKutusu } from "../PemfKapisiKutusu";
 import { TakipGrafigi } from "../TakipGrafigi";
 import { modelProfili } from "../aiProProfilleri";
-import { AdimGostergesi } from "../aipro/AdimGostergesi";
 import { HedefHalkalari, HedefListesi } from "../aipro/HedefSecici";
 import { KalibrasyonRozeti } from "../aipro/KalibrasyonRozeti";
 import { ModelSecimKartlari } from "../aipro/ModelSecimKartlari";
@@ -385,21 +384,20 @@ describe("AiProPanel — kedi hattı", () => {
 });
 
 describe("AiProPanel — araştırma (fantom / petri)", () => {
-  it("TR: model kartları, adım göstergesi, seçilmeden başlatma sebebi", async () => {
+  it("TR: model kartları, seçilmeden başlatma sebebi", async () => {
     const u = await arastirmaPanel();
     const m = metin(u);
     expect(m).toContain("🔬 Hedef Modeli");
     expect(m).toContain("Fantom Tümör");
     expect(m).toContain("Silikon fantomdaki mavi tümör odaklarını bulur; odağa doz önerir.");
     expect(m).toContain("Petri plakasındaki kuyuları bulur; kanserli kuyuya doz önerir.");
-    expect(m).toContain("Adım 1/5 · Model");
-    expect(m).toContain("Önce Adım 1'de bir hedef modeli seçin.");
+    expect(m).not.toContain("Adım 1/5"); // UX-035 (G5b-3b): sahte adım göstergesi (AdimGostergesi) kaldırıldı — tek ekran
+    expect(m).toContain("Önce yukarıdan bir hedef modeli seçin.");
     expect(m).toContain("🚀 Hazırlığı Başlat");
     expect(m).toContain("🔬 Bu ekran deney hedefini kabin kamerasıyla bulur, 7 bobin için doz önerir ve SİZ onaylamadan hiçbir bobini çalıştırmaz.");
-    expect(u.getByLabelText("Adım 1 / 5: Model")).toBeTruthy();
   });
 
-  it("EN: model kartları, adım göstergesi, seçilmeden başlatma sebebi; veriye giden `model` değeri aynı", async () => {
+  it("EN: model kartları, seçilmeden başlatma sebebi; veriye giden `model` değeri aynı", async () => {
     await enYap();
     const u = await arastirmaPanel();
     const m = metin(u);
@@ -407,13 +405,12 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
     expect(m).toContain("Tumor Phantom");
     expect(m).toContain("Finds the blue tumor foci in the silicone phantom; recommends a dose for the focus.");
     expect(m).toContain("Finds the wells in the well plate; recommends a dose for the cancerous well.");
-    expect(m).toContain("Step 1/5 · Model");
-    expect(m).toContain("First choose a target model in Step 1.");
+    expect(m).not.toContain("Step 1/5");
+    expect(m).toContain("First choose a target model above.");
     expect(m).toContain("🚀 Start Preparation");
     expect(m).toContain(
       "🔬 This screen finds the experiment target with the cabin camera, recommends a dose for the 7 coils, and does NOT run any coil until YOU approve.",
     );
-    expect(u.getByLabelText("Step 1 / 5: Model")).toBeTruthy();
     await act(async () => {
       fireEvent.press(u.getByLabelText(/Tumor Phantom/));
     });
@@ -740,9 +737,7 @@ describe("aipro/* alt bileşenler ve profil tablosu", () => {
     { id: 2, pxn: [0.6, 0.5], reliability: 0.5, secili: false },
   ];
 
-  it("TR: adım göstergesi, hedef halka / satır etiketleri, kalibrasyon rozeti, model kartları, profil metinleri", () => {
-    expect(metin(render(<AdimGostergesi adim={3} onGeri={jest.fn()} />))).toContain("Adım 3/5 · Hedef");
-    expect(render(<AdimGostergesi adim={3} onGeri={jest.fn()} />).getByLabelText("Geri: önceki adıma dön")).toBeTruthy();
+  it("TR: hedef halka / satır etiketleri, kalibrasyon rozeti, model kartları, profil metinleri", () => {
     const h = render(<HedefHalkalari hedefler={HEDEFLER} seciliId={1} onSec={jest.fn()} kutu={{ width: 100, height: 100 }} />);
     expect(h.getByLabelText("Hedef 1 / 2: Tümör 1, güven yüzde 80, seçili")).toBeTruthy();
     expect(h.getByLabelText("Hedef 2 / 2: hedef, güven yüzde 50")).toBeTruthy();
@@ -775,10 +770,8 @@ describe("aipro/* alt bileşenler ve profil tablosu", () => {
     expect(modelProfili("fantom").hedefEtiketiKucuk).toBe("tümör");
   });
 
-  it("EN: adım göstergesi, hedef etiketleri, kalibrasyon rozeti, model kartları, profil metinleri", async () => {
+  it("EN: hedef etiketleri, kalibrasyon rozeti, model kartları, profil metinleri", async () => {
     await enYap();
-    expect(metin(render(<AdimGostergesi adim={3} onGeri={jest.fn()} />))).toContain("Step 3/5 · Target");
-    expect(render(<AdimGostergesi adim={3} onGeri={jest.fn()} />).getByLabelText("Back: go back to the previous step")).toBeTruthy();
     const h = render(<HedefHalkalari hedefler={HEDEFLER} seciliId={1} onSec={jest.fn()} kutu={{ width: 100, height: 100 }} />);
     expect(h.getByLabelText("Target 1 / 2: Tümör 1, confidence 80 percent, selected")).toBeTruthy();
     expect(h.getByLabelText("Target 2 / 2: target, confidence 50 percent")).toBeTruthy();
@@ -809,6 +802,5 @@ describe("aipro/* alt bileşenler ve profil tablosu", () => {
       "Place the plate flat on the tray, in the middle of the cabin camera's view.", // AP-B6
     ]);
     expect(modelProfili("kedi").ozneIpucu).toBe("Point the camera at the patient.");
-    expect(T("ai.pro.adim.model")).toBe("Model");
   });
 });

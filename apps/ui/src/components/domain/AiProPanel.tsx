@@ -20,7 +20,7 @@ import { useAppNav } from "@/context/AppNavContext";
 import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 import { OrnekSecici } from "@/components/domain/PatientGate";
-import { View, Text, StyleSheet, TouchableOpacity, Image, TextInput, Platform } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Image, TextInput, Platform, type ViewStyle } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { IzinKutusu, useIzinRed } from "@/components/domain/IzinKutusu";
 import { kabinKamerasiKullanilir, KosulSecici } from "@/components/domain/AnalizKosulu";
@@ -30,7 +30,6 @@ import { colors, spacing, typography, rf, rs, touch } from "@/theme/tokens";
 import { STM_BOBIN_SAYISI } from "@/services/bobinGorunurlugu";
 import { kameraKutusu, kareOrani } from "@/utils/kameraKutusu";
 import { type HedefModeli, MODUL_GEREKSINIMI, modelProfili } from "@/components/domain/aiProProfilleri";
-import { AdimGostergesi, type Adim } from "@/components/domain/aipro/AdimGostergesi";
 import { ModelSecimKartlari, type KurulumDurumu } from "@/components/domain/aipro/ModelSecimKartlari";
 import { HedefHalkalari, HedefListesi, type HedefAdayi } from "@/components/domain/aipro/HedefSecici";
 import { KalibrasyonRozeti } from "@/components/domain/aipro/KalibrasyonRozeti";
@@ -1626,21 +1625,6 @@ export function AiProPanel({
           gecikmeIpucu: yonlendirmeEngeli ? "" : gecikmeIpucu,
         })
       : asamaMetni;
-  /**
-   * SİHİRBAZ ADIMI — ayrı bir state DEĞİL, gerçek durumdan TÜRETİLİR. Ayrı state tutmak
-   * göstergenin gerçekle ayrışmasına (ekran "Adım 3" derken hazırlık ölmüş olması) açıktı.
-   */
-  const adim: Adim = running
-    ? 5
-    : proposal
-      ? 4
-      : hazirlik && hedefAdaylari.length > 0
-        ? 3
-        : hazirlik
-          ? 2
-          : hedefModeli
-            ? 2   // model seçili, kamera henüz açılmadı → "Hazırlığı Başlat" adımı
-            : 1;
   /** Seans ya da hazırlık sürerken model değiştirilemez (backend de 409 döndürür). */
   const modelKilitli = running || hazirlik;
   /**
@@ -1667,6 +1651,72 @@ export function AiProPanel({
     : fantomKalinligiYok
       ? t("ai.pro.baslatKapali.fantomKalinligi")
       : t("ai.pro.baslatKapali.modelYok");
+
+  /** UX-035 (G5b-3b): ölçüm (canlı metrikler + güven dökümü) — kedide kamera kutusunun altında, araştırmada ana düğmenin altında. */
+  const olcumBolumu = (
+    <>
+        {/* Canlı metrikler */}
+        <View style={styles.metricRow}>
+          <Metric
+            label={arastirmaKipi ? modelProf.hedefEtiketi : t("ai.pro.metrik.organ")}
+            value={detected ? (izgaraDogrulanmadi ? t("ai.pro.metrik.dogrulanmadi") : t("ai.pro.metrik.bulundu")) : "—"}
+          />
+          <Metric
+            label={t("ai.pro.metrik.guven")}
+            value={!kameraKoptu && !izgaraDogrulanmadi && typeof reliability === "number" ? t("ai.ortak.yuzde", { deger: Math.round(reliability * 100) }) : "—"}
+          />
+          <Metric label="X (mm)" value={`${targetX ?? "—"}`} />
+          <Metric label="Y (mm)" value={`${targetY ?? "—"}`} />
+          <Metric label="Z (mm)" value={`${targetZ ?? "—"}`} />
+        </View>
+
+        {/* Sunum-katmanı XAI (2026-08-26): "Güven %X"in NEDENİ — operatör düşük güvenin poz mu,
+            maske-dışı mı, kalibrasyonsuzluk mu olduğunu görür. Eski backend alanı göndermez → gizli. */}
+        {/* ⚠️ Sahip 2026-09-12: "üç nokta sorunu ve devamını göremeyiş" — güven dökümü bir
+            CÜMLEDİR ve iki satırda kesildiğinde gerekçenin yarısı (kalibrasyon uyarısı dahil)
+            okunamıyordu. Artık dokunuşla açılıyor. */}
+        {guvenDokumu && typeof guvenDokumu.pose_confidence === "number" ? (
+          <GenisletilebilirMetin style={styles.guvenDokumu} satir={2} testID="aipro-guven-dokumu">
+            {t("ai.pro.guven.dokum", {
+              poz: Math.round((guvenDokumu.pose_confidence ?? 0) * 100),
+              derinlik: ondalik(guvenDokumu.depth_factor ?? 1, 2),
+              maske: (guvenDokumu.mask_factor ?? 1) < 1 ? t("ai.pro.guven.maskeDisi") : "",
+              belirsizlik: ondalik(guvenDokumu.uncertainty_factor ?? 1, 2),
+              kalibrasyon:
+                guvenDokumu.calibration_cap != null
+                  ? t("ai.pro.guven.kalibrasyonsuz", { tavan: Math.round(guvenDokumu.calibration_cap * 100) })
+                  : "",
+            }) +
+              hatKalitesiMetni(guvenDokumu)}
+          </GenisletilebilirMetin>
+        ) : null}
+    </>
+  );
+  /** 3B konum rozeti + hedef listesi (yalnız araştırma; UX-035: ana düğmenin altında). */
+  const hedefBolumu = (
+    <>
+          <KalibrasyonRozeti
+            yontem={yontemAktif}
+            // UX-083: hazırlıkta konum yöntemi gelmeden "3B konum ölçülüyor — ilk ölçüm bekleniyor" ayrı ileti olarak çıkmaz — adım şeritteki
+            // ilerleme satırında (◌ kabin konumu).
+            // UX-045: kapı kalite / yerleşim nedeniyle kesip konum yokken rozet ("konum ölçülüyor") şeritteki nedenle ÇELİŞMESİN — tek durum şeritte.
+            gorunur={(hazirlik || running) && !kameraKoptu && (running || !!yontemAktif) && !(hazirlik && kapiUyari && !detected)}
+            kameraAcik={hazirlik || running}
+            localized={detected}
+            kapiEylem={kapiEylemAktif}
+          />
+          <HedefListesi
+            hedefler={hedefAdaylari}
+            seciliId={organId}
+            onSec={changeOrgan}
+            otomatikMi
+            kilitli={running}
+          />
+          {running && hedefAdaylari.length > 0 ? (
+            <Text style={styles.note} testID="ai-pro-hedef-kilit">{t("ai.pro.hedef.seansKilit")}</Text>
+          ) : null}
+    </>
+  );
 
   return (
     <View style={styles.wrap}>
@@ -1702,11 +1752,6 @@ export function AiProPanel({
         onKonumTazele={IS_WEB ? konumTazele : undefined}
         hata={pencereHatasi}
       />
-      {/* SİHİRBAZ (yalnız araştırma): neredeyim + geri nasıl dönerim. Veterinerde RENDER EDİLMEZ →
-          bugünkü ekran birebir korunur. UX-084: hazırlıkta "‹ Geri" (aynı `vazgec`) kalktı — tek çıkış ana düğme "Hazırlığı durdur". */}
-      {arastirmaKipi ? (
-        <AdimGostergesi adim={adim} geriEtiketi={t("ai.pro.adim.geri")} />
-      ) : null}
 
       {/* GİRİŞ CÜMLESİ: bir iddia değil KURAL — bu ekran onay olmadan bobin çalıştırmaz. */}
       <Text style={styles.note}>
@@ -1872,41 +1917,8 @@ export function AiProPanel({
         ) : null}
       </View>
 
-      {/* Canlı metrikler */}
-      <View style={styles.metricRow}>
-        <Metric
-          label={arastirmaKipi ? modelProf.hedefEtiketi : t("ai.pro.metrik.organ")}
-          value={detected ? (izgaraDogrulanmadi ? t("ai.pro.metrik.dogrulanmadi") : t("ai.pro.metrik.bulundu")) : "—"}
-        />
-        <Metric
-          label={t("ai.pro.metrik.guven")}
-          value={!kameraKoptu && !izgaraDogrulanmadi && typeof reliability === "number" ? t("ai.ortak.yuzde", { deger: Math.round(reliability * 100) }) : "—"}
-        />
-        <Metric label="X (mm)" value={`${targetX ?? "—"}`} />
-        <Metric label="Y (mm)" value={`${targetY ?? "—"}`} />
-        <Metric label="Z (mm)" value={`${targetZ ?? "—"}`} />
-      </View>
-
-      {/* Sunum-katmanı XAI (2026-08-26): "Güven %X"in NEDENİ — operatör düşük güvenin poz mu,
-          maske-dışı mı, kalibrasyonsuzluk mu olduğunu görür. Eski backend alanı göndermez → gizli. */}
-      {/* ⚠️ Sahip 2026-09-12: "üç nokta sorunu ve devamını göremeyiş" — güven dökümü bir
-          CÜMLEDİR ve iki satırda kesildiğinde gerekçenin yarısı (kalibrasyon uyarısı dahil)
-          okunamıyordu. Artık dokunuşla açılıyor. */}
-      {guvenDokumu && typeof guvenDokumu.pose_confidence === "number" ? (
-        <GenisletilebilirMetin style={styles.guvenDokumu} satir={2} testID="aipro-guven-dokumu">
-          {t("ai.pro.guven.dokum", {
-            poz: Math.round((guvenDokumu.pose_confidence ?? 0) * 100),
-            derinlik: ondalik(guvenDokumu.depth_factor ?? 1, 2),
-            maske: (guvenDokumu.mask_factor ?? 1) < 1 ? t("ai.pro.guven.maskeDisi") : "",
-            belirsizlik: ondalik(guvenDokumu.uncertainty_factor ?? 1, 2),
-            kalibrasyon:
-              guvenDokumu.calibration_cap != null
-                ? t("ai.pro.guven.kalibrasyonsuz", { tavan: Math.round(guvenDokumu.calibration_cap * 100) })
-                : "",
-          }) +
-            hatKalitesiMetni(guvenDokumu)}
-        </GenisletilebilirMetin>
-      ) : null}
+      {/* UX-035 (G5b-3b): araştırmada canlı metrikler + güven dökümü ana düğmenin ALTINDA (aşağıda); kedi ekranı AYNEN. */}
+      {arastirmaKipi ? null : olcumBolumu}
 
       {/* Y300 (ODD B-1): sabit numune seansında ölçüm doğrulanamadı → son onaylı plan sürüyor (kalan sn) ya da pencere doldu,
           bobinler durduruldu → sunucunun NEDENİ (eylem söyler). Yalnız seans sürerken; kedi hattında alanlar boş. */}
@@ -1955,33 +1967,6 @@ export function AiProPanel({
             {t("ai.pro.dogrulamaSuruyor", { sn: v.dogrulamaKalanSn })}
           </Text>
         </View>
-      ) : null}
-
-      {/* 3B KONUM ROZETİ + HEDEF LİSTESİ (yalnız araştırma). Rozet, işaret görünmediğinde önerinin
-          NEDEN gelmediğini peşinen söyler; liste halkaların ZORUNLU erişilebilir yedeğidir. */}
-      {arastirmaKipi ? (
-        <>
-          <KalibrasyonRozeti
-            yontem={yontemAktif}
-            // UX-083: hazırlıkta konum yöntemi gelmeden "3B konum ölçülüyor — ilk ölçüm bekleniyor" ayrı ileti olarak çıkmaz — adım şeritteki
-            // ilerleme satırında (◌ kabin konumu).
-            // UX-045: kapı kalite / yerleşim nedeniyle kesip konum yokken rozet ("konum ölçülüyor") şeritteki nedenle ÇELİŞMESİN — tek durum şeritte.
-            gorunur={(hazirlik || running) && !kameraKoptu && (running || !!yontemAktif) && !(hazirlik && kapiUyari && !detected)}
-            kameraAcik={hazirlik || running}
-            localized={detected}
-            kapiEylem={kapiEylemAktif}
-          />
-          <HedefListesi
-            hedefler={hedefAdaylari}
-            seciliId={organId}
-            onSec={changeOrgan}
-            otomatikMi
-            kilitli={running}
-          />
-          {running && hedefAdaylari.length > 0 ? (
-            <Text style={styles.note} testID="ai-pro-hedef-kilit">{t("ai.pro.hedef.seansKilit")}</Text>
-          ) : null}
-        </>
       ) : null}
 
       {/* HAZIRLIK ŞERİDİ — aşamayı ve çıkış yolunu gösterir (2026-08-24). */}
@@ -2133,43 +2118,47 @@ export function AiProPanel({
 
       {/* TEL-2: mobilde kamera izni reddedildiyse KALICI kutu (eskiden hiçbir şey olmuyordu). */}
       <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
-      {/* Start / Stop */}
-      {/* a11y: otonom TEDAVİ başlatan/durduran düğmede rol ve etiket yoktu → ekran okuyucu
-          kullanan operatör butonu ayırt edemiyordu. Durum da `accessibilityState` ile bildirilir. */}
-      <TouchableOpacity
-        style={[
-          styles.toggle,
-          running ? styles.toggleStop : hazirlikCikisi ? styles.toggleHazirlikDurdur : styles.toggleStart,
-          !hazirlikCikisi && (busy || baslatKapali) && { opacity: 0.5 },
-        ]}
-        onPress={running ? stop : hazirlikCikisi ? () => { void vazgec(); } : start}
-        testID={hazirlikCikisi ? "ai-pro-hazirlik-durdur" : undefined}
-        disabled={toggleKilitli}
-        accessibilityRole="button"
-        accessibilityState={{ busy, selected: running, disabled: toggleKilitli }}
-        accessibilityLabel={
-          running
-            ? t("ai.pro.dugme.durdurEtiket")
-            : hazirlikCikisi
-              ? t("ai.pro.dugme.hazirligiDurdurEtiket")
-              : kediSurusKapali
-              ? t("ai.pro.dugme.analizOneriEtiket")
-              : t("ai.pro.dugme.baslatEtiket")
-        }
-        accessibilityHint={
-          running
-            ? t("ai.pro.dugme.durdurIpucu")
-            : hazirlikCikisi
-              ? t("ai.pro.hazirlikIptal")
-              : baslatKapali
-              ? baslatKapaliNedeni
-              : kediSurusKapali
-                ? t("ai.pro.dugme.analizOneriIpucu")
-                : t("ai.pro.dugme.baslatIpucu")
-        }
-      >
-        <Text style={styles.toggleText} numberOfLines={1} adjustsFontSizeToFit>{running ? t("ai.pro.dugme.durdur") : hazirlikCikisi ? t("ai.pro.dugme.hazirligiDurdur") : hazirlik ? t("ai.pro.dugme.hazirlaniyor") : arastirmaKipi ? t("ai.pro.dugme.hazirligiBaslat") : kediSurusKapali ? t("ai.pro.dugme.analizOneri") : t("ai.pro.dugme.baslat", { f: frek })}</Text>
-      </TouchableOpacity>
+      {/* UX-035 + UX-091 (G5b-3b): ana düğme kabı — web araştırmada YAPIŞKAN (alttan sabit, opak zemin): uzun sayfada kaydırırken de
+          görünür, telefon tarayıcısında başparmak bölgesinde. Kedi ekranı / mobil AYNEN (akışta). */}
+      <View testID="ai-pro-ana-dugme-kabi" style={IS_WEB && arastirmaKipi ? styles.anaDugmeYapiskan : undefined}>
+        {/* Start / Stop */}
+        {/* a11y: otonom TEDAVİ başlatan/durduran düğmede rol ve etiket yoktu → ekran okuyucu
+            kullanan operatör butonu ayırt edemiyordu. Durum da `accessibilityState` ile bildirilir. */}
+        <TouchableOpacity
+          style={[
+            styles.toggle,
+            running ? styles.toggleStop : hazirlikCikisi ? styles.toggleHazirlikDurdur : styles.toggleStart,
+            !hazirlikCikisi && (busy || baslatKapali) && { opacity: 0.5 },
+          ]}
+          onPress={running ? stop : hazirlikCikisi ? () => { void vazgec(); } : start}
+          testID={hazirlikCikisi ? "ai-pro-hazirlik-durdur" : undefined}
+          disabled={toggleKilitli}
+          accessibilityRole="button"
+          accessibilityState={{ busy, selected: running, disabled: toggleKilitli }}
+          accessibilityLabel={
+            running
+              ? t("ai.pro.dugme.durdurEtiket")
+              : hazirlikCikisi
+                ? t("ai.pro.dugme.hazirligiDurdurEtiket")
+                : kediSurusKapali
+                ? t("ai.pro.dugme.analizOneriEtiket")
+                : t("ai.pro.dugme.baslatEtiket")
+          }
+          accessibilityHint={
+            running
+              ? t("ai.pro.dugme.durdurIpucu")
+              : hazirlikCikisi
+                ? t("ai.pro.hazirlikIptal")
+                : baslatKapali
+                ? baslatKapaliNedeni
+                : kediSurusKapali
+                  ? t("ai.pro.dugme.analizOneriIpucu")
+                  : t("ai.pro.dugme.baslatIpucu")
+          }
+        >
+          <Text style={styles.toggleText} numberOfLines={1} adjustsFontSizeToFit>{running ? t("ai.pro.dugme.durdur") : hazirlikCikisi ? t("ai.pro.dugme.hazirligiDurdur") : hazirlik ? t("ai.pro.dugme.hazirlaniyor") : arastirmaKipi ? t("ai.pro.dugme.hazirligiBaslat") : kediSurusKapali ? t("ai.pro.dugme.analizOneri") : t("ai.pro.dugme.baslat", { f: frek })}</Text>
+        </TouchableOpacity>
+      </View>
       {/* ODD K-3 (ODK-B keşfi 18-11, sahip 14.png): hazırlık sürerken ana düğme pasif görünümlü "Hazırlanıyor…" ve iptal yalnız şeritteki
           küçük "Vazgeç"ti → hazırlıkta GÖRÜNÜR, büyük "Hazırlığı durdur" (aynı `vazgec`: önizleme durur, kamera bırakılır). */}
       {hazirlik && !running && !arastirmaKipi ? (
@@ -2196,6 +2185,14 @@ export function AiProPanel({
         <Text style={[styles.note, { color: colors.warning, fontWeight: "600" }]} testID="aipro-kalibrasyon-yok">
           {t("ai.pro.kalibrasyonYok")}
         </Text>
+      ) : null}
+
+      {/* UX-035 (G5b-3b): araştırmada ölçüm + konum rozeti + hedef listesi ana düğmenin ALTINDA — düğme ~3 ekran aşağıdaydı. */}
+      {arastirmaKipi ? (
+        <>
+          {olcumBolumu}
+          {hedefBolumu}
+        </>
       ) : null}
 
       {/* Per-coil diagnostik tablo (7 bobin; bobin 8 kapalı). UX-089 (istem 136B G5b-3a): boştayken 7 satır "0 Hz 0% 0°" sayfayı uzatıyordu →
@@ -2335,6 +2332,8 @@ const styles = StyleSheet.create({
   calBtnDone: { backgroundColor: "#15803d" },
   calBtnText: { color: "#fff", fontWeight: "700", fontSize: typography.small },
   toggle: { borderRadius: 12, padding: spacing.md, alignItems: "center" },
+  // UX-035 + UX-091: web araştırmada ana düğme kabı alttan yapışkan (react-native-web `position: sticky`; RN tipinde yok → tür dönüşümü)
+  anaDugmeYapiskan: { position: "sticky", bottom: 0, zIndex: 2, backgroundColor: colors.bg, paddingVertical: spacing.xs } as unknown as ViewStyle,
   toggleStart: { backgroundColor: "#7c3aed" },
   toggleStop: { backgroundColor: "#ef4444" },
   ornekAdimi: { gap: spacing.xs, padding: spacing.sm, borderWidth: 1, borderColor: "#334155", borderRadius: 10 },

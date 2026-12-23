@@ -137,12 +137,12 @@ it("KRİTİK: model seçilmeden başlatılamaz — düğme PASİF, sebep GÖRÜN
   expect(dugme.props.accessibilityState?.disabled).toBe(true);
   // ⚠️ Sebep yalnız a11y ipucunda kalmamalı: ekran okuyucu kullanmayan operatör "düğme bozuk"
   // sanardı (eylem söyleyen hata kuralı).
-  expect(u.getByText("Önce Adım 1'de bir hedef modeli seçin.")).toBeTruthy();
+  expect(u.getByText("Önce yukarıdan bir hedef modeli seçin.")).toBeTruthy();
   await act(async () => { fireEvent.press(dugme); });
   expect(govde("/ai/pro/hazirlik/baslat")).toBeUndefined();
   // Model seçilince kapı KALKAR (karşıt kanıt: kapı sabit değil, duruma bağlı).
   await act(async () => { fireEvent.press(u.getByLabelText(/Fantom Tümör/)); });
-  expect(u.queryByText("Önce Adım 1'de bir hedef modeli seçin.")).toBeNull();
+  expect(u.queryByText("Önce yukarıdan bir hedef modeli seçin.")).toBeNull();
 });
 
 it("KRİTİK: seçilen model hazırlık gövdesinde TAŞINIR (fantom)", async () => {
@@ -280,12 +280,11 @@ it("KRİTİK: seans sürerken model DEĞİŞTİRİLEMEZ (kart kilitli; sebep yal
   expect(u.getByLabelText(/Fantom Tümör/).props.accessibilityState?.selected).toBe(true);
 });
 
-it("KRİTİK: sihirbaz adımı; hazırlıktan TEK çıkış (UX-084: '‹ Geri' kalktı, ana düğme 'Hazırlığı durdur') sunucu önizlemesini BIRAKIR", async () => {
+it("KRİTİK: hazırlıktan TEK çıkış (UX-084: '‹ Geri' kalktı, ana düğme 'Hazırlığı durdur') sunucu önizlemesini BIRAKIR; sahte adım göstergesi YOK (UX-035)", async () => {
   const u = ciz();
   await act(async () => {});
-  expect(u.getByLabelText("Adım 1 / 5: Model")).toBeTruthy();
+  expect(u.queryByLabelText(/Adım \d \/ 5/)).toBeNull();
   await act(async () => { fireEvent.press(u.getByLabelText(/Fantom Tümör/)); });
-  expect(u.getByLabelText("Adım 2 / 5: Kamera")).toBeTruthy();
   await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
   expect(u.queryByLabelText(/Geri: önceki adıma dön/)).toBeNull();
   await act(async () => { fireEvent.press(u.getByTestId("ai-pro-hazirlik-durdur")); });

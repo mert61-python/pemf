@@ -3365,6 +3365,13 @@
       "ai.pro.bobinDiagnostigi"
      ],
      "gerekce": "UX-050 (istem 136B G5-AI): 'Bobin Diagnostiği' → 'Bobin durumu' (jargon) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Önce Adım 1'de bir hedef modeli seçin.",
+     "sonra": [
+      "ai.pro.baslatKapali.modelYok"
+     ],
+     "gerekce": "UX-035 (istem 136B G5b-3b): sahte adım göstergesi ('Adım 1/5') kaldırıldı — neden adım numarası söylemez: 'Önce yukarıdan bir hedef modeli seçin.' (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""
@@ -3449,17 +3456,6 @@
    "sira": 6,
    "durum": "tamam",
    "metin": 13,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [],
-   "not": ""
-  },
-  "apps/ui/src/components/domain/aipro/AdimGostergesi.tsx": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-06b-ai-bilesen",
-   "sira": 6,
-   "durum": "tamam",
-   "metin": 9,
    "kritik": false,
    "muaf": [],
    "birlesikIstisna": [],
