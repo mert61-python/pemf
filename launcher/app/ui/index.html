@@ -1685,7 +1685,9 @@
         b.className = "nbtn"; b.textContent = t().fwIzinVer;
         b.onclick = async () => {
           b.disabled = true;
-          try { await invoke("firewall_kurali_ekle"); clearNotice(); }
+          // INC-C-23 (C-G5L3-3, GEÇ GELEN VERİ): UAC dakikalar sürebilir — bu arada kutuyu devralan güncelleme sorusu / not başarıda
+          // SİLİNMEZ: kutu yalnız HÂLÂ bu uyarıyı gösteriyorsa temizlenir, yoksa yalnız kendi satırı (devralınınca zaten söküldü) kalkar.
+          try { await invoke("firewall_kurali_ekle"); if (kutuNotu() === p1) clearNotice(); else { p1.remove(); b.remove(); } }
           catch (e) { p1.textContent = String(e); b.disabled = false; }
         };
         box.appendChild(b);

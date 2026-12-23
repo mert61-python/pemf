@@ -2650,8 +2650,10 @@ mod tests {
         // SON-A1.52 (22 · A1b, yaşayan j3_m3b): `await invoke("firewall_kurali_ekle").then(null, () => null); clearNotice();` (Rust Err'i
         // YUTAR, uyarı kapanır — engel sürerken kullanıcı "tamam" sanır) metin aramasından GEÇİYORDU. try gövdesi İZİN LİSTESİYLE.
         let dene_yalin: String = dene.split_whitespace().collect();
+        // INC-C-23 (R243 G5b-6a — erken inceleme C-G5L3-3): başarıda kutu yalnız HÂLÂ bu uyarıyı gösteriyorsa temizlenir (UAC sürerken kutuyu
+        // devralan güncelleme sorusu silinmez); yoksa yalnız kendi satırı / düğmesi kalkar. İzin listesi bu biçimi TAM metinle kilitler.
         assert_eq!(
-            dene_yalin, "try{awaitinvoke(\"firewall_kurali_ekle\");clearNotice();}",
+            dene_yalin, "try{awaitinvoke(\"firewall_kurali_ekle\");if(kutuNotu()===p1)clearNotice();else{p1.remove();b.remove();}}",
             "'İzin ver' try gövdesi komutun hatasını yutabilecek biçimde değişti (.then / .catch / ek deyim / sıra): {dene}"
         );
         let i_inv = dene.find("await invoke(\"firewall_kurali_ekle\")").expect("komut try içinde beklenmiyor (yalnız yorumda?)");

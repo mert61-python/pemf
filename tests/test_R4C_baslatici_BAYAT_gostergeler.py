@@ -979,3 +979,38 @@ def test_INC_C23_hazira_donus_akis_SURERKEN_ya_da_kutu_DOLUYKEN_sorgu_baslatmaz(
         ad="c23k",
     )
     assert out["bekleyenYok"] == 0 and out["kutuDolu"] == [0, True] and out["mesgul"] == 0, out
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_INC_C23_IZIN_VER_UAC_surerken_gelen_karti_basarida_SILMEZ(tmp_path, dil):
+    """INC-C-23 (erken inceleme C:G5-L3 — C-G5L3-3, önceden var; INC-C-21'in kardeş yolu, GEÇ GELEN VERİ): "İzin ver" UAC'yi bekler (kullanıcı
+    etkileşimi — dakikalar); bu arada güncelleme sorusu (Y253) kutuyu devralırsa UAC başarısında koşulsuz clearNotice() kartı siliyordu
+    (soru 24 sa sorulmuyordu). Artık yalnız kutuda HÂLÂ bu uyarı varsa temizlenir; yoksa yalnız kendi satırı (zaten sökülmüş) kaldırılır."""
+    out = d.kos(
+        _GOZ
+        + _SIFIR
+        + """
+  CEVAP.firewall_durumu = { engelli: true }; await firewallKontrol(false); await bekle(); OUT.uyari = durum();
+  const izin = $("notice").querySelectorAll("button").find((b) => b.textContent === t().fwIzinVer);
+  CEVAP.firewall_kurali_ekle = "ertele"; izin.onclick(); await bekle();                 // UAC penceresi açık
+  onayKartiGoster({ toplamBayt: 1 }); await bekle(); OUT.kartGeldi = !!$("onay-evet");
+  coz("firewall_kurali_ekle", null); await bekle(); OUT.uacSonra = [!!$("onay-evet"), durum().bildirim];
+  // karşı kol: kutuda hâlâ uyarı varken başarı → kutu boşalır
+  clearNotice(); await sifirZaman(); CEVAP.firewall_durumu = { engelli: true }; await firewallKontrol(false); await bekle();
+  const izin2 = $("notice").querySelectorAll("button").find((b) => b.textContent === t().fwIzinVer);
+  CEVAP.firewall_kurali_ekle = null; await izin2.onclick(); await bekle(); OUT.tekBasina = durum().bildirim;
+""",
+        _c21_fw_parcalari(),
+        tmp_path,
+        dil=dil,
+        ad="c23uac",
+    )
+    x = _katalog(dil)
+    assert x["fwEngel"] in (out["uyari"]["bildirim"] or ""), out
+    assert out["kartGeldi"], out
+    kart, bildirim = out["uacSonra"]
+    assert kart and x["onayBaslik"] in (bildirim or ""), (
+        f"INC-C-23: UAC başarısı bu arada gelen güncelleme sorusunu sildi: {out}"
+    )
+    assert out["tekBasina"] is None, f"uyarı tek başınayken başarıda kutu boşalmadı: {out}"
