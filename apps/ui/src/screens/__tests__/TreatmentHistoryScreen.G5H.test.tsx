@@ -41,6 +41,7 @@ import React from "react";
 import i18n from "i18next";
 
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
+import { profilSozlugu } from "@/utils/profilSozlugu";
 import { ARASTIRMA, SAHIP, VET, type Kip } from "./hastaEkraniAparati";
 
 const SEANS = (id: number, ad: string, ek: Record<string, unknown> = {}) => ({
@@ -81,6 +82,16 @@ beforeEach(() => {
 });
 
 describe("UX-079 — boş geçmişte ölü düğme yok; ileti + tek düğme", () => {
+  it("KARŞIT: kayıt VARKEN arama eşleşmesizse liste boş GÖRÜNÜR ama düğmeler KALIR (boşluk süzülmemiş listeye bakar)", async () => {
+    const u = await ekran([SEANS(1, "Tekir")]);
+    await waitFor(() => expect(u.getAllByText("Tekir").length).toBeGreaterThan(0));
+    fireEvent.changeText(u.getByPlaceholderText(profilSozlugu({ researcher: false }).gecmisAraYer), "zzz");
+    await act(async () => {});
+    expect(u.queryByText("Tekir")).toBeNull(); // ARA DOĞRULAMA: süzgeç listeyi boşalttı
+    for (const m of DISA_AKTARMA()) expect([m[0], varMi(u, m)]).toEqual([m[0], true]);
+    expect(u.queryByTestId("gecmis-bos-kontrol")).toBeNull();
+  });
+
   it("KRİTİK: HİÇ seans yokken CSV / PDF / iki klasör / Seç düğmesi YOK; ileti + 'Kontrol' → Kontrol ekranı", async () => {
     const u = await ekran([]);
     for (const m of DISA_AKTARMA()) expect([m[0], varMi(u, m)]).toEqual([m[0], false]);
@@ -110,6 +121,7 @@ describe("UX-079 — boş geçmişte ölü düğme yok; ileti + tek düğme", ()
     const hata = await ekran(null);
     expect(hata.getByText(i18n.t("seans.gecmis.yuklenemedi"))).toBeTruthy();
     expect(hata.queryByTestId("gecmis-bos-kontrol")).toBeNull();
+    expect(varMi(hata, DISA_AKTARMA()[0])).toBe(true); // hata ≠ boş: kayıt olabilir → dışa aktarma düğmeleri KALIR
     hata.unmount();
     mockOpEposta = "";
     const kimliksiz = await ekran([]);
