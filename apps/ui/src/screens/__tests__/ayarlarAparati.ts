@@ -24,6 +24,12 @@ export async function herBolumde(s: Sahne, topla: (bolum: string) => void): Prom
   }
 }
 
+/** SHP-8 (c): veri taşıma tek satırdan açılan pencerede — taşıma testleri önce pencereyi açar (yedek bölümü seçiliyken). */
+export async function tasimaPenceresiniAc(s: Sahne): Promise<void> {
+  await s.testIdTikla("veri-tasima-ac");
+  await s.bosalt(3);
+}
+
 /** Bütün bölümlerin görünen metni (bölüm bölüm, alt alta). */
 export async function tumBolumlerMetni(s: Sahne): Promise<string> {
   const parcalar: string[] = [];

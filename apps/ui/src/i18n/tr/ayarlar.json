@@ -339,6 +339,7 @@
     "iceAgHatasi": "Bağlantı koptu — geri yükleme cihazda başlamış olabilir. İşlemi tekrarlamayın; bağlantı dönünce birkaç dakika sonra Seans Geçmişi'ni yenileyin.",
     "iceZamanAsimi": "Geri yükleme cihazda sürüyor olabilir — bitince kayıtlar görünür. İşlemi tekrarlamayın ve uygulamayı yeniden başlatmayın; birkaç dakika sonra Seans Geçmişi'ni yenileyin.",
     "parolaUyarisi": "Yeni bilgisayara aynı parolayla geri yüklenir. Dosya parolasız açılamaz — parolayı kaybederseniz yedek kurtarılamaz.",
+    "tekSatir": "Yedek al / geri yükle",
     "yedekOlustur": "Şifreli Yedek Oluştur",
     "yukleniyor": "Yükleniyor…"
   },

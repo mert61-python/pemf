@@ -32,6 +32,7 @@ import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { setToastHandler } from "@/services/toastBridge";
 import { Sahne } from "../../context/__tests__/operatorAparati";
+import { tasimaPenceresiniAc } from "./ayarlarAparati";
 
 const PAROLA = "klinik-yedek-2026-ekran";
 const mockHata = jest.fn();
@@ -91,6 +92,7 @@ async function ekran(taban: string) {
   serviceConfig.apiBaseUrl = taban;
   // B5 (E:G5b-5): Ayarlar bölümlü — bu dosyanın sınadığı kart "yedek" bölümünde (derin bağlantı `baslangicBolumu`).
   await s.ciz(<SettingsScreen baslangicBolumu="yedek" />);
+  await tasimaPenceresiniAc(s); // SHP-8 (c): taşıma düğmeleri tek satırdan açılan pencerede
 }
 
 async function disaAktarBaslat() {

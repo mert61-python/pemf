@@ -45,6 +45,7 @@ import React, { act } from "react";
 import i18n from "i18next";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import type { AyarBolumu } from "@/config/access";
+import { tasimaPenceresiniAc } from "./ayarlarAparati";
 import { serviceConfig } from "@/services/config";
 import { setToastHandler } from "@/services/toastBridge";
 import { Sahne } from "../../context/__tests__/operatorAparati";
@@ -124,6 +125,7 @@ async function ekran(taban = "http://127.0.0.1:8000/api") {
   serviceConfig.apiBaseUrl = taban;
   await s.ciz(<SettingsScreen baslangicBolumu={bolum} />);
   await s.bosalt(10);
+  if (bolum === "yedek") await tasimaPenceresiniAc(s); // SHP-8 (c): taşıma düğmeleri tek satırdan açılan pencerede
 }
 
 const toastlar = () => mockToast.mock.calls.map((c) => [String(c[0]), c[1]] as [string, unknown]);

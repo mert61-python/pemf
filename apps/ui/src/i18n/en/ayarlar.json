@@ -339,6 +339,7 @@
     "iceAgHatasi": "Connection lost — the restore may have started on the device. Do not repeat the operation; once the connection returns, refresh Session History after a few minutes.",
     "iceZamanAsimi": "The restore may still be running on the device — your records will appear when it finishes. Do not repeat the operation or restart the app; refresh Session History in a few minutes.",
     "parolaUyarisi": "It is restored on the new computer with the same password. The file cannot be opened without the password — if you lose the password, the backup cannot be recovered.",
+    "tekSatir": "Back up / restore",
     "yedekOlustur": "Create Encrypted Backup",
     "yukleniyor": "Loading…"
   },

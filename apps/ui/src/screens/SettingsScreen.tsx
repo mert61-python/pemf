@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, ActivityIndicator, Platform } from "react-native";
+import { StyleSheet, Text, View, TextInput, TouchableOpacity, ActivityIndicator, Platform, Modal } from "react-native";
 import { Card } from "@/components/ui/Card";
 import { colors, spacing, typography, radius, rf, rs, layoutMax, touch } from "@/theme/tokens";
 import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
@@ -77,6 +77,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // Yalnız web (masaüstü client) yolu: veritabanı O makinede durur, taşıma orada yapılır.
   // Mobilde bölüm hiç gösterilmez → yeni bir yerel-dosya bağımlılığı (picker/fs) EKLENMEZ.
   const [tasimaMesgul, setTasimaMesgul] = useState<"" | "export" | "import">("");
+  // SHP-8 (c): taşıma penceresi (tek satırdan açılır).
+  const [tasimaAcik, setTasimaAcik] = useState(false);
 
   // ── VERİ SAKLAMA / PII MASKELEME (2026-08-09 denetimi, Tier 1) ────────────────────────
   // Seans kayıtlarındaki hasta/operatör adı ve notlar, süre dolunca `[REDACTED]` ile GERİ
@@ -894,8 +896,21 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           çıkmasın, kayıt kliniğin olsun). Bunun tek gerçek dezavantajı cihaz değişimiydi —
           çözümü bulut değil, kliniğin KENDİ kontrolündeki şifreli dosya.
           Uzman profillerde (veteriner / araştırma — SG.G3): cihazdaki verinin tamamını dışarı çıkarır; Ev Sahibi'nde gizli. */}
+      {/* SHP-8 (c) (sahip Y549): Veri Taşıma TEK SATIR "Yedek al / geri yükle"; açıklama, parola uyarısı ve SİLER uyarısı AÇILAN PENCEREDE
+          (Ayarlar kalabalığı). Düğme etiketleri / kollar AYNEN (D2.E01 / D2.E03 / D2-3.5); parola penceresi bunun ÜSTÜNE açılır (taşıma yalnız
+          web — iç içe pencere yerel platformda yok). */}
       {uzmanProfil && Platform.OS === "web" && (
         <Card style={styles.card}>
+          <TouchableOpacity style={styles.tekSatir} onPress={() => setTasimaAcik(true)} testID="veri-tasima-ac"
+            accessibilityRole="button" accessibilityLabel={t("ayarlar.veriTasima.tekSatir")}>
+            <Text style={styles.cardTitle}>{t("ayarlar.veriTasima.tekSatir")}</Text>
+            <Text style={styles.tekSatirOk}>›</Text>
+          </TouchableOpacity>
+        </Card>
+      )}
+      <Modal visible={tasimaAcik} transparent animationType="none" onRequestClose={() => setTasimaAcik(false)}>
+        <View style={styles.perde}>
+          <Card style={styles.pencere}>
           <Text style={styles.cardTitle}>{t("ayarlar.veriTasima.baslik")}</Text>
           <Text style={styles.intro}>
             {isResearcher
@@ -925,8 +940,13 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
               ? t("ayarlar.veriTasima.geriYukleUyariArastirma")
               : t("ayarlar.veriTasima.geriYukleUyari")}
           </Text>
-        </Card>
-      )}
+          <TouchableOpacity style={styles.btnOutline} onPress={() => setTasimaAcik(false)} testID="veri-tasima-kapat"
+            accessibilityRole="button" accessibilityLabel={t("ortak.kapat")}>
+            <Text style={styles.btnOutlineText}>{t("ortak.kapat")}</Text>
+          </TouchableOpacity>
+          </Card>
+        </View>
+      </Modal>
 
       {/* VERİ SAKLAMA — geri dönüşsüz maskeleme operatör kararıdır (2026-08-09 denetimi).
           Tıbbi-hukuki saklama süresi ülkeye/kliniğe göre değişir: KVKK silmeyi ister, açılmış
@@ -1369,6 +1389,11 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
     alignItems: 'center',
   },
+  // SHP-8 (c): veri taşıma tek satırı + açılan pencere.
+  tekSatir: { minHeight: touch.min, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  tekSatirOk: { color: colors.textMuted, fontSize: typography.subtitle, fontWeight: '700' },
+  perde: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: spacing.md },
+  pencere: { width: '100%', maxWidth: 520, gap: spacing.sm },
   // SHP-7: telefonda elle adres "Gelişmiş" altında katlı.
   gelismisBtn: { minHeight: touch.min, justifyContent: 'center', alignSelf: 'flex-start', paddingHorizontal: spacing.xs },
   gelismisMetin: { color: colors.primary, fontWeight: '700', fontSize: typography.small },

@@ -31,7 +31,7 @@ import React from "react";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorAparati";
-import { tumBolumlerMetni } from "./ayarlarAparati";
+import { tasimaPenceresiniAc, tumBolumlerMetni } from "./ayarlarAparati";
 import YENI from "./__fixtures__/retentionYeniKlinik.F235.json";
 
 let s: Sahne;
@@ -71,14 +71,17 @@ async function ciz(isExpert: boolean, isResearcher: boolean): Promise<string> {
 }
 
 // SHP-8 (a) (E:G5b-5): "Donanım Bakım ve Servis" kartı KALKTI (self-test yalnız ESP etkinken Servis bölümünde) → iki kart.
-const KARTLAR = ["Veri Taşıma (Cihaz Değişimi)", "Veri Saklama Süresi"];
+// SHP-8 (c): Veri Taşıma ekranda TEK SATIR ("Yedek al / geri yükle"); başlığı ve açıklaması açılan pencerede.
+const KARTLAR = ["Yedek al / geri yükle", "Veri Saklama Süresi"];
 
 test("KRİTİK: ARAŞTIRMA profilinde bakım, taşıma ve saklama kartları VAR ve kapsamın cihaz geneli olduğunu söyler", async () => {
   const m = await ciz(false, true);
   for (const k of KARTLAR) expect(m).toContain(k);
-  expect(m).toContain("Bu cihazdaki TÜM kayıtlar — klinik ve araştırma");
   expect(m).toContain("Saklama süresi bu cihazdaki TÜM seans kayıtlarına uygulanır (klinik ve araştırma).");
   await s.testIdTikla("ayar-bolum-yedek");
+  await tasimaPenceresiniAc(s);
+  expect(s.metin()).toContain("Veri Taşıma (Cihaz Değişimi)");
+  expect(s.metin()).toContain("Bu cihazdaki TÜM kayıtlar — klinik ve araştırma");
   expect(s.varMi("Bu cihazdaki tüm kayıtları şifreli dosyaya aktar")).toBe(true);
 });
 
@@ -87,6 +90,8 @@ test("KARŞIT: VETERİNER profilinde üç kart AYNEN (araştırma metni yok)", a
   for (const k of KARTLAR) expect(m).toContain(k);
   expect(m).not.toContain("klinik ve araştırma");
   await s.testIdTikla("ayar-bolum-yedek");
+  await tasimaPenceresiniAc(s);
+  expect(s.metin()).not.toContain("klinik ve araştırma");
   expect(s.varMi("Klinik verilerini şifreli dosyaya aktar")).toBe(true);
 });
 
