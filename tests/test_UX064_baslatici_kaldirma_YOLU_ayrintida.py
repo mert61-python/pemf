@@ -11,6 +11,7 @@ yine "kaldırma ile SİLİNMEZ" der. Ayrıntı kapalı başlar; ayrıntısı olm
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import baslatici_sira_duzenegi as d
@@ -78,3 +79,21 @@ def test_UX064_katalog_ANA_metin_yolsuz_AYRINTI_yer_tutuculu():
         assert "{{konum}}" not in x["uninBody"] and "{{ayrica}}" not in x["uninBody"], x["uninBody"]
         assert "{{konum}}" in x["uninKonumAyrinti"] and "{{ayrica}}" in x["uninKonumAyrinti"], x["uninKonumAyrinti"]
     assert _ui("tr")["ayrinti"] == "Ayrıntı" and _ui("en")["ayrinti"] == "Details"
+
+
+def test_INC_C18_ayrinti_ACILIR_OKU_gorunur_kapali_ve_acik():
+    """INC-C-18 (erken inceleme C-G5-L, C-G5L-P5): `.ayrinti summary { display: flex }` WebView2'de <summary>'nin açılır okunu (list-item
+    işareti) siliyordu — "Ayrıntı" düz metin gibi görünüyor, korunan veri yolunun içinde olduğu anlaşılmıyordu (UX-064 KVKK güvencesi
+    oraya taşındı). Ok elle çizilir: kapalı ▸, açık ▾ (aynı seçici, `[open]`)."""
+    h = (KOK / "launcher" / "app" / "ui" / "index.html").read_text(encoding="utf-8")
+    stil = h[h.index("<style") : h.index("</style>")]
+    kapali = re.search(r"\.ayrinti summary::before\s*\{[^}]*content:\s*\"([^\"]+)\"", stil)
+    acik = re.search(r"\.ayrinti\[open\] summary::before\s*\{[^}]*content:\s*\"([^\"]+)\"", stil)
+    assert kapali and acik, "INC-C-18: Ayrıntı'nın açılır oku yok (display:flex işareti siler)"
+    assert kapali.group(1) != acik.group(1) and kapali.group(1).strip() and acik.group(1).strip(), (
+        kapali.group(1),
+        acik.group(1),
+    )
+    assert re.search(r"\.ayrinti summary\s*\{[^}]*display:\s*flex", stil), (
+        "düzen değişti — ok kuralı yeniden değerlendirilmeli"
+    )

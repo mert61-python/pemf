@@ -381,6 +381,10 @@
       #confirm-body { white-space: pre-line; }
       .ayrinti { margin: 4px 0 8px; font-size: 12.5px; color: var(--muted); }
       .ayrinti summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; }
+      /* INC-C-18 (C-G5L-P5): `display: flex` WebView2'de <summary>'nin açılır okunu (list-item işareti) siler — "Ayrıntı" düz metin gibi
+         görünüyordu, korunan veri yolunun içinde olduğu anlaşılmıyordu. Ok elle: kapalı ▸ · açık ▾. */
+      .ayrinti summary::before { content: "▸"; display: inline-block; width: 1.1em; }
+      .ayrinti[open] summary::before { content: "▾"; }
       #confirm-ayrinti-metin { white-space: pre-line; overflow-wrap: anywhere; margin: 4px 0 0; }
       .modal .row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 7px 0;
         border-top: 1px solid var(--line); color: var(--muted); }
@@ -2064,7 +2068,8 @@
       // ---------- YEDEK HEDEFİ SORUSU (GY-B3 · Y337 · istem 61 5b) ----------
       // Makine dışı yedek hedefi (Y11) kurulumda HİÇ sorulmuyordu, varsayılan YOK; hatırlatma yalnız sonraki açılışlarda ve bildirim
       // kutusunu paylaştığı için paylaşım / güvenlik duvarı notu varken GÖRÜNMÜYORDU. Artık: ilk kurulum bitince soru KENDİ kartında;
-      // "Sonra hatırlat" yalnız bu oturumda gizler — hedef kurulana dek her açılışta yeniden hatırlatılır. Varsayılan yine YOK
+      // hatırlatma haftada bir (UX-062: "Sonra hatırlat" bir hafta erteler) ve o oturumda ertelenene dek KALIR (INC-C-17: başka not
+      // ezerse kendi kartına geçer) — hedef kurulana dek. (INC-C-18 / C-G5L-P6: bu yorum "her açılışta" diyordu, bayattı.) Varsayılan yine YOK
       // (harici disk o an takılı olmayabilir; zorla seçtirilmez) ama artık görünür.
       let yedekIlkSoru = false, yedekSorusuErtelendi = false, yedekSorusuSon = null;
       function yedekSorusuCiz() {
