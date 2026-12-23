@@ -72,7 +72,7 @@ export function yasMetni(yas: string | undefined): string {
   const n = Number(String(yas).replace(",", "."));
   if (!Number.isFinite(n) || n < 0) return yas;
   if (n > 0 && n < 1) return i18n.t("hasta.kart.yasAy", { count: Math.max(1, Math.round(n * 12)) });
-  const yazim = String(n).replace(".", (i18n.language || "tr").startsWith("tr") ? "," : ".");
+  const yazim = String(n).replace(".", String(i18n.language).startsWith("tr") ? "," : "."); // TR ondalık virgül
   return i18n.t("hasta.kart.yasYil", { count: n, n: yazim });
 }
 
