@@ -102,3 +102,19 @@ def test_recommend_parameters_ayni_etiket_sozlesmesi():
 @pytest.mark.parametrize("anahtar", sorted(CLINICAL_PROTOCOLS.keys()))
 def test_her_anahtar_tam_eslesmede_exact(anahtar):
     assert get_literature_recommendation(anahtar)["source"] == "literature_exact"
+
+
+def test_KRITIK_UX014_auto_preset_KANIT_DUZEYI_yalniz_TAM_eslesmede_UYDURULMAZ(istemci):
+    """UX-014 sunucu kolu (K3, koordinatör 22-12 09:1x): `auto_preset` yanıtı protokolün kanıt düzeyini (`evidence`, kaynak
+    `hybrid_recommender.CLINICAL_PROTOCOLS`) taşır. Kanıt YALNIZ tam (literature_exact) eşleşmede; alt-dize / belirsiz eşleşmede
+    (literature_partial) ve varsayılanda (default_wellness) None — kaynak UYDURULMAZ (dozun protokolü belirsizken 'yüksek kanıt' denmez)."""
+    akut = _oner(istemci, "akut ağrı")
+    assert (
+        akut["source"] == "literature_exact"
+        and akut["evidence"] == CLINICAL_PROTOCOLS["akut ağrı"]["evidence"] == "medium"
+    )
+    assert _oner(istemci, "Kırık İyileşmesi")["evidence"] == "high"
+    kismi = _oner(istemci, "Kaşıntı")
+    assert kismi["source"] == "literature_partial" and kismi["evidence"] is None, kismi
+    bilinmeyen = _oner(istemci, "zzz tanımsız hedef")
+    assert bilinmeyen["source"] == "default_wellness" and bilinmeyen["evidence"] is None, bilinmeyen

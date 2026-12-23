@@ -3697,9 +3697,13 @@ async def auto_preset(payload: AutoPresetPayload):
         # Fiziksel başlatma yalnız /api/session/start üzerinden (seans + kayıt + E-stop mandalı / STM başlatma kapıları;
         # tedavi clamp'i YOK — Y9 · termal interlock YOK — A-47).
         # (Eskiden burada start_all_coils yan-etkisi vardı → chip'e dokununca bobinler ateşleniyordu.)
+        # UX-014 (K3): kanıt düzeyi `CLINICAL_PROTOCOLS`'tan — YALNIZ tam eşleşmede; alt-dize / belirsiz eşleşme ve varsayılan doz için
+        # None (kaynak UYDURULMAZ: protokolü belirsiz dozda "yüksek kanıt" denmez).
+        kaynak = rec.get("source", "unknown")
+        kanit = rec.get("evidence") if kaynak == "literature_exact" else None
         return {
             "status": "success",
-            "parameters": {"freq": freq, "duty": duty, "duration": duration, "source": rec.get("source", "unknown")},
+            "parameters": {"freq": freq, "duty": duty, "duration": duration, "source": kaynak, "evidence": kanit},
         }
     except ImportError:
         raise HTTPException(status_code=501, detail=ceviri.t("ai.hata.onericiYok"))
