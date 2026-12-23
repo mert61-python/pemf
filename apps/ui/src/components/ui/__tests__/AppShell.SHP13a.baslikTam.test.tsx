@@ -7,8 +7,8 @@
  * kesik (SHP-14 a), büyük yazıda (1,3) daha da kısa (SHP-20).
  * KARAR (SURUM-243 SHP-13 a): "e-posta profil menüsüne, başlık tam".
  * SÖZLEŞME:
- *  1. Çip yalnız e-postayı gösterecekse (operatör yok, çok kullanıcılı değil, kimlik DB arızası yok) başlıkta ÇİZİLMEZ — profil menüsünde
- *     (e-posta satırının altında; operatör kaydı / hesap yolu kaybolmaz).
+ *  1. Çip yalnız e-postayı gösterecekse (operatör yok, çok kullanıcılı değil, kimlik DB arızası yok) TELEFON genişliğinde (dar / yan telefon)
+ *     başlıkta ÇİZİLMEZ — profil menüsünde (e-posta satırının altında; operatör kaydı / hesap yolu kaybolmaz). Y578: geniş ekranda başlıkta.
  *  2. Aktif operatör / çok kullanıcılı / kimlik DB arızası → çip başlıkta KALIR (kayıt kimin adına — Y103, KVKK).
  *  3. Dar ekranda başlık KENDİ SATIRINDA tam genişlikte, iki satıra iner (kesilmez); düğmeler altındaki satırda (44 px).
  */
@@ -29,10 +29,14 @@ jest.mock("expo-linear-gradient", () => ({ LinearGradient: () => null }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 let mockDar = true;
 let mockRay = false;
+let mockYanTelefon = false;
 jest.mock("@/hooks/useResponsive", () => ({
   useResponsive: () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const m = require("@/hooks/__tests__/responsiveMock");
+    if (mockRay && mockYanTelefon) {
+      return m.sahteRay({ width: 800, height: 360, layout: "phone", isTablet: false, isShort: true, isLandscape: true, isLandscapePhone: true, contentWidth: 680 });
+    }
     if (mockRay) return m.sahteRay({ width: 768, height: 1024 });
     return mockDar ? m.sahteTelefon({ width: 360, contentWidth: 312 }) : m.sahteMasaustu({ width: 1366, height: 768 });
   },
@@ -75,6 +79,7 @@ beforeEach(() => {
   mockOkunmamis = 0;
   mockDar = true;
   mockRay = false;
+  mockYanTelefon = false;
   mockOp = { active: null, multiUser: false, kimlikDbOkunamiyor: false };
 });
 
@@ -83,12 +88,6 @@ describe("SHP-13 a / h — e-posta rozeti başlıktan profil menüsüne", () => 
     const u = ciz();
     expect(within(u.getByTestId("kabuk-baslik")).queryByTestId("operator-cipi")).toBeNull();
     expect(u.queryByText("aygun.ornek@klinik-ornek.com")).toBeNull();
-  });
-
-  it("KRİTİK: tek kullanıcılı kurulumda başlıkta çip YOK — masaüstü / dizüstü de (rozet her boyutta 29 px idi)", () => {
-    mockDar = false;
-    const u = ciz();
-    expect(within(u.getByTestId("kabuk-baslik")).queryByTestId("operator-cipi")).toBeNull();
   });
 
   it("KRİTİK: e-posta ve hekim penceresi profil menüsünde — operatör kaydı / hesap yolu kaybolmaz", () => {
@@ -105,6 +104,42 @@ describe("SHP-13 a / h — e-posta rozeti başlıktan profil menüsüne", () => 
     ["kimlik DB okunamıyor", { active: null, multiUser: false, kimlikDbOkunamiyor: true }],
   ])("KARŞIT (Y103): %s → çip başlıkta KALIR", (_ad, op) => {
     mockOp = op as Op;
+    const u = ciz();
+    expect(within(u.getByTestId("kabuk-baslik")).queryByTestId("operator-cipi")).not.toBeNull();
+  });
+});
+
+// Y578 (sahip 22-12, Y576'yı düzeltir): GENİŞ ekranda (masaüstü / dizüstü / tablet) yalnız-e-posta çipi BAŞLIKTA kalır — hekim penceresi
+// 1 dokunuş (Y556); yalnız TELEFON genişliğinde (dar ya da yan telefon) profil menüsüne iner. Çip tek yerde (başlıkta ise profil menüsünde YOK).
+describe("Y578 — e-posta rozeti geniş ekranda başlıkta, yalnız telefonda profil menüsünde", () => {
+  const yanTelefon = () => { mockRay = true; mockYanTelefon = true; };
+  it.each([
+    ["dizüstü 1366 × 768", () => { mockDar = false; }],
+    ["tablet ray 768 × 1024", () => { mockRay = true; }],
+  ])("KRİTİK: %s · tek kullanıcılı kurulum → çip BAŞLIKTA, TEK dokunuşta hekim penceresi; profil menüsünde ikinci çip YOK", (_ad, kur) => {
+    kur();
+    const u = ciz();
+    const cip = within(u.getByTestId("kabuk-baslik")).queryByTestId("operator-cipi");
+    expect(cip).not.toBeNull();
+    expect(u.queryAllByTestId("operator-aciklama")).toHaveLength(0);
+    fireEvent.press(cip!); // 1 dokunuş
+    expect(u.queryAllByTestId("operator-aciklama").length).toBeGreaterThan(0);
+    fireEvent.press(u.getByLabelText("Profil değiştir"));
+    expect(within(u.getByTestId("profil-menu-kart")).queryByTestId("operator-cipi")).toBeNull();
+    expect(u.queryByTestId("profil-menu-hesaplar")).not.toBeNull(); // e-posta hesapları satırı profil menüsünde AYNEN
+  });
+
+  it("KRİTİK: yan telefon (800 × 360, kısa + yatay) → çip başlıkta YOK, profil menüsünde VAR (SHP-13 a başlık kesilmesi)", () => {
+    yanTelefon();
+    const u = ciz();
+    expect(within(u.getByTestId("kabuk-baslik")).queryByTestId("operator-cipi")).toBeNull();
+    fireEvent.press(u.getByLabelText("Profil değiştir"));
+    expect(within(u.getByTestId("profil-menu-kart")).queryByTestId("operator-cipi")).not.toBeNull();
+  });
+
+  it("KARŞIT (Y103): yan telefonda da aktif operatör çipi başlıkta KALIR", () => {
+    yanTelefon();
+    mockOp = { active: { id: "1", display_name: "Dr. Ayşe" }, multiUser: false, kimlikDbOkunamiyor: false };
     const u = ciz();
     expect(within(u.getByTestId("kabuk-baslik")).queryByTestId("operator-cipi")).not.toBeNull();
   });

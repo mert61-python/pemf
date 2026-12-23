@@ -22,7 +22,7 @@ import * as path from "path";
 const BETIK_YOLU = "scripts/ekran_taramasi.py";
 const KAYNAK = fs.readFileSync(path.resolve(__dirname, "../../../../../..", BETIK_YOLU), "utf8");
 
-function betik(ad: "OLC" | "SON"): string {
+function betik(ad: "OLC" | "SON" | "HEKIM"): string {
   const m = new RegExp(`^${ad} = r"""([\\s\\S]*?)"""`, "m").exec(KAYNAK);
   if (!m) throw new Error(`${BETIK_YOLU}: ${ad} betiği bulunamadı`);
   return m[1];
@@ -30,7 +30,7 @@ function betik(ad: "OLC" | "SON"): string {
 
 /** Ölçü betiğini sayfanın genel kapsamında koşar; istisnada null döner — `tara()` içindeki `js()` gibi (Runtime.evaluate
  * `exceptionDetails` → None: eski kapının "temiz" saydığı değer). */
-function kos<T>(ad: "OLC" | "SON"): T | null {
+function kos<T>(ad: "OLC" | "SON" | "HEKIM"): T | null {
   try {
     return (0, eval)(betik(ad)) as T;
   } catch {
@@ -140,5 +140,34 @@ describe("INC-A-4 · OLC — kesik ölçütü dikey kırpılmayı (line-clamp) d
       <div data-kutu="10,120,300,40" data-olcu="300,300,90,40" data-stil='{"webkitLineClamp":"2"}'>Görünür taşma</div>
       <div data-kutu="10,170,100,18" data-olcu="160,100,18,18" data-stil='{"overflowX":"hidden"}'>Yatay kesik</div>`;
     expect(kesik()).toEqual(["Yatay kesik (100/160)"]);
+  });
+});
+
+describe("Y578 · HEKIM — geniş ekranda hekim / e-posta çipi BAŞLIKTA mı (1 dokunuş)", () => {
+  const sayfa = (cip: string) => `<div data-testid="kabuk-baslik" data-kutu="0,0,1024,64">${cip}</div>
+    <div data-testid="profil-menu-kart" data-kutu="600,60,300,200"><div data-testid="operator-cipi" data-kutu="700,80,200,40">x@y.com</div></div>`;
+
+  it("çip başlıkta ve görünür → cip: true; başlıkta değil (yalnız profil menüsünde) → cip: false", () => {
+    document.body.innerHTML = sayfa(`<div data-testid="operator-cipi" data-kutu="700,12,200,40">x@y.com</div>`);
+    expect(kos<unknown>("HEKIM")).toEqual({ baslik: true, cip: true });
+    document.body.innerHTML = sayfa("");
+    expect(kos<unknown>("HEKIM")).toEqual({ baslik: true, cip: false });
+  });
+
+  it("KARŞIT: gizli / sıfır boyutlu / ekran dışındaki çip başlıkta SAYILMAZ; başlık yoksa ölçü geçersiz", () => {
+    for (const cip of [
+      `<div data-testid="operator-cipi" data-kutu="700,12,200,40" data-stil='{"display":"none"}'>x</div>`,
+      `<div data-testid="operator-cipi" data-kutu="700,12,200,40" data-stil='{"visibility":"hidden"}'>x</div>`,
+      `<div data-testid="operator-cipi" data-kutu="700,12,200,40" data-stil='{"opacity":"0"}'>x</div>`,
+      `<div data-testid="operator-cipi" data-kutu="700,12,0,40">x</div>`,
+      `<div data-testid="operator-cipi" data-kutu="700,12,200,1">x</div>`,
+      `<div data-testid="operator-cipi" data-kutu="${innerWidth - 100},12,200,40">x</div>`,
+      `<div data-testid="operator-cipi" data-kutu="-50,12,200,40">x</div>`,
+    ]) {
+      document.body.innerHTML = sayfa(cip);
+      expect(kos<unknown>("HEKIM")).toEqual({ baslik: true, cip: false });
+    }
+    document.body.innerHTML = `<div data-testid="operator-cipi" data-kutu="10,10,200,40">x</div>`;
+    expect(kos<unknown>("HEKIM")).toEqual({ baslik: false, cip: false });
   });
 });

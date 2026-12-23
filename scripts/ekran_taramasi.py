@@ -6,7 +6,8 @@ Kaynak: istem 136 ekran turu (21-12) `araclar/kum243/tara.py` — DEPOYA kapı o
 (`menu-<rota>`, AppShell; UX-072 / UX-078 adları değişince ölçü sahte boş dönmesin), profil kartı katalog anahtarının değeriyle
 (`giris.hosGeldin.veterinerProfilEtiketi`), bulgular piksel sayısından arındırılmış KARARLI anahtarla tabanla (`tests/ekran_taramasi_taban.json`)
 karşılaştırılır. Ölçü (tarayıcıda, her ekran × boyut): yatay taşma · ekran dışına çıkan yazı · kesik yazı · üst üste binen yazı · dokunma
-hedefi < 40 px (kısa kenar < 800: telefon / tablet / dizüstü) · sayfa sonu yazısı ACİL DURDUR çubuğunun ALTINDA mı.
+hedefi < 40 px (kısa kenar < 800: telefon / tablet / dizüstü) · sayfa sonu yazısı ACİL DURDUR çubuğunun ALTINDA mı · Y578: GENİŞ boyutta (tablet
+ve üstü) hekim / e-posta çipi BAŞLIKTA mı (hekim penceresi 1 dokunuş; ihlal tabana YAZILMAZ — her görüldüğünde YENİ).
 Ortam: `kum243` (gerçek backend + sahte kart; seans sürerken) — ⚠️ R243 ORTAK §5: ölçü paralel ya da DY2 sürerken ALINMAZ (SESSİZ-ÖLÇÜM).
 
 Kullanım:
@@ -40,6 +41,10 @@ BOYUTLAR = [
     ("fullhd", 1920, 1080),
     ("buyuk", 2560, 1340),
 ]
+#: Y578 (sahip 22-12): bu boyutlarda hekim / e-posta çipi başlıkta olmalı (telefon / telefon-yan'da profil menüsünde — SHP-13 a).
+GENIS_BOYUTLAR = ("tablet", "tablet-yan", "dizustu", "fullhd", "buyuk")
+#: Tabana YAZILMAYAN bulgu türleri (sahip kararı ihlali tabana kilitlenip "bilinen" sayılmasın — her görüldüğünde YENİ).
+KALICI_TURLER = ("hekim-iki-dokunus",)
 #: Veteriner profilinin 10 ekranı (RouteKey) — AppShell `menu-<rota>` testID'leri.
 EKRANLAR = [
     "ai",
@@ -99,6 +104,13 @@ SON = r"""(() => { let k = null, en = 0; for (const e of document.querySelectorA
   let ust = null; for (const e of document.querySelectorAll('[role=button]')) if (/ACİL DURDUR/.test(e.innerText || '') && !k.contains(e)) { const r = e.getBoundingClientRect(); if (r.height > 5) ust = r.top; }
   const orten = ust !== null && alt > ust + 2; k.scrollTop = 0; return {kaydir: true, sonYazi: metin, orten}; })()"""
 
+#: Y578: başlıktaki (`kabuk-baslik`) hekim çipi (`operator-cipi`) görünür ve ekranın içinde mi. Başlık yoksa ölçü geçersiz (`baslik: false`).
+HEKIM = r"""(() => { const b = document.querySelector('[data-testid="kabuk-baslik"]'); if (!b) return {baslik: false, cip: false};
+  const c = b.querySelector('[data-testid="operator-cipi"]'); if (!c) return {baslik: true, cip: false};
+  const s = getComputedStyle(c), r = c.getBoundingClientRect();
+  const cip = s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity !== 0 && r.width > 1 && r.height > 1 && r.left >= -1 && r.right <= innerWidth + 1;
+  return {baslik: true, cip}; })()"""
+
 _SAYI = re.compile(r"\s*[\[(]?-?\d+(?:[–/×x]-?\d+)?[\])]?\s*$")
 #: Değişken içerik → yer tutucu (22-12 SESSİZ ölçü: kum243 her açılışta yeni cihaz kimliği / saat / kayıt yolu üretir; anahtarda kalırsa taban
 #: her koşuda "YENİ" der). Sıra önemli: yol ve e-posta önce (içlerindeki sayı / onaltılık parçalar ayrıca değişmesin).
@@ -138,7 +150,15 @@ def bulgular(olcum: dict) -> list[str]:
         b.extend(f"{on}|{tur}|{_metin(x)}" for x in olcum.get(tur, []))
     if (olcum.get("son") or {}).get("orten"):
         b.append(f"{on}|acil-durdur-ortuyor")
+    if olcum["boyut"] in GENIS_BOYUTLAR and (olcum.get("hekim") or {}).get("cip") is False:
+        b.append(f"{on}|hekim-iki-dokunus")
     return sorted(set(b))
+
+
+def _kalici(bulgu: str) -> bool:
+    """`ekran|boyut|tür[|metin]` — tür KALICI_TURLER'de mi (tabana yazılmaz, tabanda olsa da YENİ)."""
+    parca = bulgu.split("|")
+    return len(parca) > 2 and parca[2] in KALICI_TURLER
 
 
 def olcum_eksigi(olcum: dict) -> str | None:
@@ -149,6 +169,11 @@ def olcum_eksigi(olcum: dict) -> str | None:
     son = olcum.get("son")
     if not isinstance(son, dict) or "kaydir" not in son:
         return "SON (sayfa sonu ACİL DURDUR altında mı)"
+    hekim = olcum.get("hekim")
+    if olcum.get("boyut") in GENIS_BOYUTLAR and (
+        not isinstance(hekim, dict) or "cip" not in hekim or not hekim.get("baslik")
+    ):
+        return "HEKIM (Y578 hekim çipi başlıkta mı)"
     return None
 
 
@@ -156,7 +181,7 @@ def degerlendir(olcumler: list[dict], taban: list[str]) -> tuple[list[str], list
     """(yeni bulgular, artık görülmeyen taban girdileri)."""
     hepsi = sorted({x for o in olcumler for x in bulgular(o)})
     bilinen = set(taban)
-    return [x for x in hepsi if x not in bilinen], sorted(bilinen - set(hepsi))
+    return [x for x in hepsi if x not in bilinen or _kalici(x)], sorted(bilinen - set(hepsi))
 
 
 def taban_oku(yol: Path = TABAN) -> list[str]:
@@ -165,7 +190,7 @@ def taban_oku(yol: Path = TABAN) -> list[str]:
 
 def taban_yaz(olcumler: list[dict], yol: Path = TABAN) -> None:
     eski = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {}
-    eski["bulgular"] = sorted({x for o in olcumler for x in bulgular(o)})
+    eski["bulgular"] = sorted({x for o in olcumler for x in bulgular(o) if not _kalici(x)})
     yol.write_text(json.dumps(eski, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
@@ -273,7 +298,7 @@ def tara(
                         break
                     onceki = su
                 o = js(OLC) or {}
-                o.update(ekran=ek, boyut=ad, tik=ok, son=js(SON))
+                o.update(ekran=ek, boyut=ad, tik=ok, son=js(SON), hekim=js(HEKIM))
                 sonuc.append(o)
                 png = ws.cagir("Page.captureScreenshot", {"format": "jpeg", "quality": 70})
                 (cikti / f"{ek}__{ad}.jpg").write_bytes(base64.b64decode(png["data"]))
@@ -325,7 +350,10 @@ def main(argv: list[str] | None = None) -> int:
     if a.taban_yaz:
         taban_yaz(olcumler, Path(a.taban))
         print(f"[OK] taban yazıldı: {Path(a.taban)}")
-        return 0
+        kalici = sorted({x for o in olcumler for x in bulgular(o) if _kalici(x)})
+        for x in kalici:
+            print(f"  ✗ YENİ (tabana yazılmaz — Y578): {x}")
+        return 1 if kalici else 0
     yeni, giden = degerlendir(olcumler, taban_oku(Path(a.taban)))
     for x in giden:
         print(f"  ✓ düzelmiş (tabandan çıkarılabilir): {x}")

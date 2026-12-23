@@ -35,6 +35,7 @@ def _olc(ekran="control", boyut="telefon", **k):
         "binen": [],
         "kucuk": [],
         "son": {"kaydir": False},
+        "hekim": {"baslik": True, "cip": True},
         **k,
     }
 
@@ -255,6 +256,42 @@ def test_KRITIK_INCA4_olcu_betiginin_jest_testi_frontend_suzgecinde():
     d = yaml.safe_load((KOK / ".github/workflows/frontend.yml").read_text(encoding="utf-8"))
     tetik = d.get("on") or d.get(True)
     assert f in tetik["push"]["paths"] and f in tetik["pull_request"]["paths"]
+
+
+def test_KRITIK_Y578_genis_ekranda_hekim_cipi_baslikta_ihlal_tabana_YAZILMAZ(tmp_path, capsys):
+    """Y578 (sahip 22-12): geniş ekranda (tablet ve üstü) yalnız-e-posta hekim çipi BAŞLIKTA — hekim penceresi 1 dokunuş (Y556). Telefon /
+    yan telefonda profil menüsünde (SHP-13 a). İhlal bir sahip kararı ihlalidir: tabana yazılmaz, tabanda olsa da YENİ sayılır."""
+    assert et.GENIS_BOYUTLAR == ("tablet", "tablet-yan", "dizustu", "fullhd", "buyuk")
+    assert set(et.GENIS_BOYUTLAR) | {"telefon", "telefon-yan"} == {b[0] for b in et.BOYUTLAR}
+    yok = {"baslik": True, "cip": False}
+    assert et.bulgular(_olc(boyut="dizustu", hekim=yok)) == ["control|dizustu|hekim-iki-dokunus"]
+    assert et.bulgular(_olc(boyut="tablet", hekim=yok)) == ["control|tablet|hekim-iki-dokunus"]
+    assert (
+        et.bulgular(_olc(boyut="telefon", hekim=yok)) == [] and et.bulgular(_olc(boyut="telefon-yan", hekim=yok)) == []
+    )
+    assert et.bulgular(_olc(boyut="fullhd")) == []  # KARŞIT: çip başlıkta → bulgu yok
+    olc = tmp_path / "olcum.json"
+    taban = tmp_path / "taban.json"
+    olc.write_text(json.dumps([_olc(boyut="dizustu", hekim=yok, kesik=["Başlık (1/2)"])]), encoding="utf-8")
+    assert et.main(["--olcum", str(olc), "--taban", str(taban), "--taban-yaz"]) == 1
+    assert json.loads(taban.read_text(encoding="utf-8"))["bulgular"] == ["control|dizustu|kesik|Başlık"]
+    assert "tabana yazılmaz — Y578): control|dizustu|hekim-iki-dokunus" in capsys.readouterr().out
+    taban.write_text(
+        json.dumps({"bulgular": ["control|dizustu|hekim-iki-dokunus", "control|dizustu|kesik|Başlık"]}),
+        encoding="utf-8",
+    )
+    assert et.main(["--olcum", str(olc), "--taban", str(taban)]) == 1  # tabanda olsa da YENİ
+    assert "YENİ: control|dizustu|hekim-iki-dokunus" in capsys.readouterr().out
+    # ÖLÇÜLEMEDİ: geniş boyutta HEKIM ölçüsü yok / başlık bulunamadı → 2 (sessiz yeşil yok); telefonda gerekmez
+    for bozuk in (None, {}, {"baslik": False, "cip": False}):
+        assert et.olcum_eksigi(_olc(boyut="buyuk", hekim=bozuk)) == "HEKIM (Y578 hekim çipi başlıkta mı)"
+    assert et.olcum_eksigi(_olc(boyut="telefon", hekim=None)) is None
+    olc.write_text(json.dumps([_olc(boyut="tablet-yan", hekim=None)]), encoding="utf-8")
+    assert et.main(["--olcum", str(olc), "--taban", str(taban)]) == 2
+    assert "HEKIM" in capsys.readouterr().out
+    assert "hekim=js(HEKIM)" in (KOK / "scripts/ekran_taramasi.py").read_text(
+        encoding="utf-8"
+    )  # tarayıcı kolu ölçüyü ALIR
 
 
 def test_kullanim_hatasi_ve_kuru(capsys):

@@ -379,6 +379,10 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   const op = useOperatorOptional();
   const operatorBaslikta = !!op && (op.active != null || op.multiUser || op.kimlikDbOkunamiyor);
   const dar = responsive.isCompact;
+  // Y578 (sahip 22-12, Y576'yı düzeltir): yalnız-e-posta çipi (tek kullanıcılı kurulum) GENİŞ ekranda (masaüstü / tablet) başlıkta KALIR —
+  // hekim penceresi 1 dokunuş (Y556). Profil menüsüne yalnız TELEFON genişliğinde iner (dar ekran ya da yan telefon — SHP-13 a başlık kesilmesi).
+  // Tek yer: çip ya başlıkta ya profil menüsünde (ikisinde birden değil). Kapı: AppShell.SHP13a.baslikTam.test.tsx (Y578 bloğu).
+  const cipBaslikta = operatorBaslikta || !(dar || responsive.isLandscapePhone);
   // UX-066 / UX-096 (Y562 karar 7): cihazın kendi ekranında kurtarma bandı içeriğin ÜSTÜNDE (yalnız Ana Ekran + Ayarlar); telefon / LAN
   // ekranında İÇERİKTE tek satır — kaydırmayla gider, HER profilde (INC-A-3 · Y562 karar 7 a), klavye açıkken gizli (UX-097). Tek örnek: yer buna göre seçilir.
   const kurtarmaYerel = backendBuMakinede();
@@ -391,7 +395,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
             yanlış hekime atfeder (KVKK + klinik sorumluluk). Dokununca PIN ile hızlı geçiş. */}
         {/* SG.G7: "Başka hesapla giriş yap" MEVCUT çıkış akışını (teardown korumalı) çağırır; profil yalnız metin içindir. */}
         {/* CH1 · Y151: "E-posta hesapları" bağlantısı hesap menüsünü açar (geçiş / ekleme / hesap başına çıkış). */}
-        {!dar && operatorBaslikta && hekimCipi}
+        {!dar && cipBaslikta && hekimCipi}
         {/* KALAN JETON (sahip isteği 2026-09-13): kullanıcı hakkının bittiğini, analiz
             reddedilene kadar göremiyordu. ⚠️ Ücretlendirme KAPALIYKEN hiçbir şey çizmez
             (karar backend'den gelir — arayüz "0" tahmin ETMEZ). Dar telefonda yalnız sayı. */}
@@ -543,7 +547,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
           </View>
           {dar && (
             <View style={styles.headerAltSatir}>
-              <View style={styles.headerAltSol}>{operatorBaslikta && hekimCipi}</View>
+              <View style={styles.headerAltSol}>{cipBaslikta && hekimCipi}</View>
               {sagBlok}
             </View>
           )}
@@ -600,7 +604,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
                 </Text>
               </Pressable>
               {/* SHP-13 a: başlıkta çizilmeyen hekim çipi (tek kullanıcılı kurulum) burada — hekim penceresi / operatör kaydı yolu kaybolmaz. */}
-              {!operatorBaslikta && (
+              {!cipBaslikta && (
                 <View style={styles.profileMenuOperator}>
                   <OperatorSwitcher
                     onBaskaHesap={() => { setProfileMenuOpen(false); setHesapMenusuAcik(true); }}
