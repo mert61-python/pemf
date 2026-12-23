@@ -129,6 +129,12 @@ export function useSessionControl(): SessionControlResult {
   const lastErrorRef = useRef<string | null>(null);
   /** INC-G1-2: son durdurma isteğinin teyitsizliği (bkz. arayüz `durdurmaTeyitsiz`). */
   const durdurmaTeyitsizRef = useRef(false);
+  /**
+   * INC-A-16 (Y596 · A-G5-K2 DG-1 / GY-1): `/session/stop` UÇUŞTA mı. Sunucu kaydı 409'dan ÖNCE kapatır → aradaki mutabakat seansı kapatırsa
+   * düşen kenar teyitsizlik bayrağından ÖNCE gelir, gözlem notu "Durdurma onaylanamadı" uyarısının ve ACİL DURDUR'un üstüne açılırdı. Uçuştayken
+   * seansı YALNIZ durdurma yanıtı kapatır (bayrak ondan önce kurulur).
+   */
+  const durdurmaUcustaRef = useRef(false);
   const setErrorBoth = useCallback((e: string | null) => {
     lastErrorRef.current = e;
     setError(e);
@@ -237,6 +243,7 @@ export function useSessionControl(): SessionControlResult {
       const tur = baslatmaTuruOku(sess.baslatma_turu);
       if (sess.is_active && tur) setTreatment((prev) => turuIsle(prev, tur));
       if (!sess.is_active) {
+        if (durdurmaUcustaRef.current) return; // INC-A-16: kapanışı durdurma yanıtı yapar (teyitsizlik bayrağı önce)
         stopTimer();
         setIsActive(false);
         setTreatment((prev) => (prev ? { ...prev, isActive: false } : null));
@@ -270,6 +277,7 @@ export function useSessionControl(): SessionControlResult {
     // D1.82: başlatma uçuştaysa geç gelen yanıttan sonra STOP yeniden gönderilsin (aşağıda startSession).
     if (startUcustaRef.current) startSonrasiDurdurRef.current = true;
     durdurmaTeyitsizRef.current = false;
+    durdurmaUcustaRef.current = true;
     setSessionStopping(true);
     try {
       // P1 audit 2026-06-28: apiPost ağ-hatası/non-2xx'te THROW ETMEZ → fallback(null) döner.
@@ -333,6 +341,7 @@ export function useSessionControl(): SessionControlResult {
     } catch {
       return false;
     } finally {
+      durdurmaUcustaRef.current = false;
       setSessionStopping(false);
     }
   }, [stopTimer, t]);
