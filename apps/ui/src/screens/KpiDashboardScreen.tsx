@@ -14,6 +14,7 @@ import { apiGet } from "@/services/apiClient";
 import { BarChart, PieChart } from "react-native-chart-kit";
 import { barBolumSayisi } from "@/utils/kpiGrafik";
 import { modEtiketi } from "@/utils/seansDegerEtiketi";
+import { gunAyMetni } from "@/utils/tarihBicimi";
 import { akimOlcumuAcik, alanGosterilebilir } from "@/utils/olculenAlan";
 import { ANLIK_GUC_GORUNUR, bobinGucuW } from "@/utils/bobinGucu";
 import { gorunurBobinler, STM_BOBIN_SAYISI, type GorunurlukGirdisi } from "@/services/bobinGorunurlugu";
@@ -220,7 +221,9 @@ export function KpiDashboardScreen() {
       // UX-075: etiket punto tabanı 12 (rf(11) 320 px telefonda 10 idi).
       // INC-D-13 (G5M-PLT-6): ağırlık aile ADINDA (Inter_600SemiBold) — ayrıca fontWeight verilirse web sentetik kalınlık uygular.
       propsForLabels: { fontSize: typography.small, fontFamily: svgYaziAilesi("600") },
-      propsForTopLabels: { fontFamily: svgYaziAilesi("700") },
+      // SHP-9 (e2): çubuk üstü sayı soluk mor (chart-kit `color(0.6)`) ve tepeye biniyordu → açık renk + üstte boşluk; SIFIR günde sayı yok.
+      propsForTopLabels: { fontFamily: svgYaziAilesi("700"), fill: colors.text, dy: -4 },
+      formatTopBarValue: (v: number) => (Number(v) > 0 ? String(v) : ""),
       useShadowColorFromDataset: false
     };
     // Son 7 gün bar chart verisi
@@ -231,13 +234,14 @@ export function KpiDashboardScreen() {
             // Güvenli MM-DD: backend string 'YYYY-MM-DD' bekleniyor ama sayı/epoch/ISO gelirse
             // ham .slice(5) ya yanlış etiket ya da (sayıda) TypeError → KPI beyaz ekran veriyordu.
             const raw: any = (d as any)?.date;
+            // SHP-9 (c): etkin dilin GÜN.AY biçimi (TR "15.12", EN "15/12") — tek kaynak `gunAyMetni`; ay-gün ("12-15") DEĞİL.
             if (typeof raw === "number") {
-              const dt = new Date(raw < 1e12 ? raw * 1000 : raw);
-              return `${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+              return gunAyMetni(new Date(raw < 1e12 ? raw * 1000 : raw)) ?? "—";
             }
             const s = String(raw ?? "");
-            const m = s.match(/\d{4}-(\d{2}-\d{2})/);
-            return m ? m[1] : (s.length >= 5 ? s.slice(5) : (s || "—"));
+            const m = s.match(/(\d{4}-\d{2}-\d{2})/);
+            const gunAy = m ? gunAyMetni(m[1]) : null;
+            return gunAy ?? (s.length >= 5 ? s.slice(5) : (s || "—"));
           })
         : ["—", "—", "—", "—", "—", "—", "—"],
       // ORTA fix: ham d.count null/NaN olursa chart-kit Math.max/ölçekleme NaN → bar grafik bozulur. Sanitize.

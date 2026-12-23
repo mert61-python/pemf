@@ -41,7 +41,8 @@ import { KpiDashboardScreen } from "@/screens/KpiDashboardScreen";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const p2 = (x: number) => String(x).padStart(2, "0");
-const aaGg = (ms: number) => { const d = new Date(ms); return `${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
+// SHP-9 c: gün etiketi etkin dilin GÜN.AY biçimi (bu test İngilizcede: en-GB "dd/mm"); eskiden ay-gün "MM-DD".
+const aaGg = (ms: number) => { const d = new Date(ms); return `${p2(d.getDate())}/${p2(d.getMonth() + 1)}`; };
 
 beforeEach(() => {
   mockApiGet.mockReset();
@@ -75,7 +76,7 @@ it("7 gün etiketleri: saniye / ms epoch ve ISO → AA-GG (en eski solda); mod l
   const kutular = u.UNSAFE_getAllByType(View).filter((v) => typeof v.props.onLayout === "function");
   await act(async () => { for (const k of kutular) fireEvent(k, "layout", { nativeEvent: { layout: { width: 320, height: 200 } } }); });
   const etiketler = mockCubuk[mockCubuk.length - 1].data.labels;
-  expect(etiketler).toEqual([aaGg(sn * 1000), aaGg((sn + 86400) * 1000), "11-07"]);
+  expect(etiketler).toEqual([aaGg(sn * 1000), aaGg((sn + 86400) * 1000), "07/11"]);
   const pasta = mockPasta[mockPasta.length - 1].data.map((d) => [d.name, d.population]);
   const aiPro = `AI Pro · ${T("ai.modul.kediOrgan.ad")} · ${T("ai.organ.ad.mide")}`;
   expect(aiPro).not.toBe("AI Pro · Kedi Organ · Mide"); // gerçekten çevrildi

@@ -54,3 +54,14 @@ export function tarihMetni(g: TarihGirdisi): string {
   const c = coz(g);
   return c ? gun(c.d) : String(g);
 }
+
+/** SHP-9 (c): grafik gün etiketi — etkin dilin GÜN.AY biçimi (TR "15.12", EN en-GB "15/12"); yıl / saat yok. Boş ya da çözülemeyen
+ * girdi → null (çağıran kendi yedeğini yazar; ham değer uydurulmaz). */
+export function gunAyMetni(g: TarihGirdisi): string | null {
+  if (bos(g)) return null;
+  const c = coz(g);
+  if (!c) return null;
+  // Uygulamanın TAM tarih biçiminden (`gun`: TR "15.12.2026", EN "15/12/2026") yıl atılır — CLDR'nin kısa gün-ay deseni TR'de "15/12"
+  // verir (ölçüldü) ve tam tarihle ayrışırdı.
+  return gun(c.d).replace(String(c.d.getFullYear()), "").replace(/^\D+|\D+$/g, "");
+}

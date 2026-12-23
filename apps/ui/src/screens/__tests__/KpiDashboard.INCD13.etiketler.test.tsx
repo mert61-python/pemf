@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * INC-D-13 (erken inceleme D:G5-M G5M-PLT-5 / PLT-6) — Raporlar "Son 7 gün" grafiği:
- *  (1) ETİKETLER BİRBİRİNE BİNİYOR: punto 12 Inter ile "MM-DD" ≈ 37 px; telefon kartında (300–320 px) dilim (W − 64) / 7 ≈ 34–37 px → komşu
+ *  (1) ETİKETLER BİRBİRİNE BİNİYOR: punto 12 Inter ile beş karakterli gün etiketi ≈ 37 px; telefon kartında (300–320 px) dilim (W − 64) / 7 ≈ 34–37 px → komşu
  *      tarihler bitişik / üst üste. Dar kartta etiketler SEYRELTİLİR (son gün — bugün — her zaman yazılır); geniş kartta hepsi AYNEN.
  *  (2) SAHTE KALINLIK: ağırlığı dosyasında taşıyan aileye (Inter_600SemiBold) ayrıca fontWeight "600" veriliyordu (web'de sentetik kalınlık;
  *      theme/fonts.ts kuralı: ağırlık font DOSYASIYLA gelir) → fontWeight verilmez.
@@ -77,13 +77,13 @@ function binenler(c: Cubuk): string[] {
 it.each([300, 320])("KRITIK INC-D-13: %i px telefon kartında görünen tarihler birbirine BİNMEZ; son gün (bugün) yazılı", async (w) => {
   const c = await ciz(w);
   expect(binenler(c)).toEqual([]);
-  expect(c.data.labels[c.data.labels.length - 1]).toBe("12-21");
+  expect(c.data.labels[c.data.labels.length - 1]).toBe("21.12"); // SHP-9 c: gün.ay
   expect(c.data.labels.filter((l) => l !== "").length).toBeGreaterThanOrEqual(3); // seyreltme, yok etme değil
 });
 
 it("KARŞIT INC-D-13: geniş kartta (600 px) yedi tarihin HEPSİ yazılır", async () => {
   const c = await ciz(600);
-  expect(c.data.labels).toEqual(["12-15", "12-16", "12-17", "12-18", "12-19", "12-20", "12-21"]);
+  expect(c.data.labels).toEqual(["15.12", "16.12", "17.12", "18.12", "19.12", "20.12", "21.12"]); // SHP-9 c: gün.ay
   expect(binenler(c)).toEqual([]);
 });
 
