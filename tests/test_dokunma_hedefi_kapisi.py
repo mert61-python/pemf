@@ -54,7 +54,8 @@ _PF = _KOK / "apps" / "ui" / "src"
 # BAĞIMSIZ ikinci düşüş (iki şerit aynı tabandan birer ihlal giderdi; Bİ-7 çakışma çözümü, Y609 yalnız AŞAĞI).
 # 2026-12-23 (R243 E:G5-H UX-076): 112 → 109. Hastalar ekranının kapsam sekmeleri (`segmentBtn` ×2) ve "daha fazla" (`loadMoreBtn`)
 # → touch.min. ⚠️ Başka şeritlerin düşüşleriyle TOPLANIR (Y609 — Bİ adayda ölçer).
-KALAN_IHLAL = 109
+# 2026-12-23 (R243 E:G5b-5 K6): 109 → 108. Kabuk başlığındaki operatör çipi (`OperatorSwitcher` `cip`) → touch.min.
+KALAN_IHLAL = 108
 # Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular).
 MUAF_SAYISI = 2
 

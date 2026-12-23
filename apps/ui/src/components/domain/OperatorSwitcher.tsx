@@ -294,9 +294,10 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
 }
 
 const styles = StyleSheet.create({
+  // K6 (koordinatör 22-12, E:G5b-5): çip başlıktaki öteki dokunulabilirler gibi ölçekle küçülmeyen `touch.min` tabanında (eskiden ~26 px).
   cip: { flexDirection: "row", alignItems: "center", gap: rs(5), paddingVertical: rs(5),
          paddingHorizontal: spacing.sm, borderRadius: radius.md, borderWidth: 1,
-         borderColor: colors.border, backgroundColor: colors.panel, maxWidth: rs(190) },
+         borderColor: colors.border, backgroundColor: colors.panel, maxWidth: rs(190), minHeight: touch.min },
   // TE-14 (g): dar ekranda başlığın altında — sütunun genişliğini AŞMAZ, ad "…" ile kısalır
   cipDar: { maxWidth: "100%", alignSelf: "flex-start" },
   cipText: { color: colors.text, fontSize: rf(11), fontWeight: "700", flexShrink: 1 },
