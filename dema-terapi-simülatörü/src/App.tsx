@@ -950,31 +950,36 @@ function DiagramVisualization({ params, isAnimating }: { params: SimulationParam
 
       {/* Doku Kesiti Label */}
       <div
-        className="absolute -translate-y-1/2 -translate-x-4 bg-white border-2 border-red-500 text-red-600 text-[7px] md:text-[10px] font-bold px-1 py-0 md:px-3 md:py-1 rounded-full shadow-sm whitespace-nowrap"
+        // INC-D-1: hap doku sütununun ÜSTÜNDE biter (alt kenarı 57 %) — dikey ortalıyken alt yarısı sütunun yazısına biniyordu.
+        className="absolute -translate-y-full -translate-x-4 bg-white border-2 border-red-500 text-red-600 text-[7px] md:text-[10px] font-bold px-1 py-0 md:px-3 md:py-1 rounded-full shadow-sm whitespace-nowrap"
         style={{ left: `21.66%`, top: `57%` }}
       >
         {t('doku.kesit')}
       </div>
 
-      {/* Tissue Layer Labels */}
-      <div className="absolute flex flex-col justify-around h-[30%]" style={{ left: `22.5%`, top: `60.5%` }}>
-        <span className="text-[5px] font-bold text-orange-800/60 uppercase tracking-tighter">{t('doku.deri')}</span>
-        <span className="text-[5px] font-bold text-yellow-800/60 uppercase tracking-tighter">{t('doku.yag')}</span>
-        <span className="text-[5px] font-bold text-red-800/60 uppercase tracking-tighter">{t('doku.kasDoku')}</span>
-      </div>
-
-      {/* Induced E-Field Legend */}
-      <div className="absolute flex items-center gap-1 md:gap-1.5 bg-amber-50/80 backdrop-blur-sm px-1 py-0.5 md:px-2 md:py-1 rounded border border-amber-100" style={{ left: `26%`, top: `81%` }}>
-        <div className="w-1 h-1 md:w-1.5 md:h-1.5 bg-amber-400 rounded-full animate-spin" style={{ animationDuration: `${Math.max(0.5, 3 / (frequency / 10 + 1))}s` }} />
-        <span className="text-[5px] md:text-[7px] font-bold text-amber-600 uppercase tracking-tighter hidden md:block">{t('alan.indukleneUzun')}</span>
-        <span className="text-[5px] font-bold text-amber-600 uppercase tracking-tighter md:hidden whitespace-nowrap">{t('alan.indukleneKisa')}</span>
-      </div>
-
-      {/* Dielectric Info Badge */}
-      <div className="absolute flex items-center gap-1 md:gap-1.5 bg-red-50/80 backdrop-blur-sm px-1 py-0.5 md:px-2 md:py-1 rounded border border-red-100" style={{ left: `26%`, top: `70%` }}>
-        <div className="w-1 h-1 md:w-1.5 md:h-1.5 bg-red-400 rounded-full animate-pulse" />
-        <span className="text-[5px] md:text-[7px] font-bold text-red-500 uppercase tracking-tighter hidden md:block">{t('alan.yogunUzun')}</span>
-        <span className="text-[5px] font-bold text-red-500 uppercase tracking-tighter md:hidden whitespace-nowrap">{t('alan.yogunKisa')}</span>
+      {/* INC-D-1: doku + rozetler TEK akış kabında yan yana — kutuya göre yüzdeyle konumlanınca dar kutuda (telefon / dar iframe) üst üste
+          biniyorlardı; akıştaki öğeler birbirine binemez. */}
+      <div className="absolute flex items-stretch gap-1 md:gap-2" style={{ left: `22.5%`, top: `60.5%`, height: '30%' }}>
+        {/* Tissue Layer Labels */}
+        <div className="flex flex-col justify-around">
+          <span className="text-[5px] font-bold text-orange-800/60 uppercase tracking-tighter">{t('doku.deri')}</span>
+          <span className="text-[5px] font-bold text-yellow-800/60 uppercase tracking-tighter">{t('doku.yag')}</span>
+          <span className="text-[5px] font-bold text-red-800/60 uppercase tracking-tighter">{t('doku.kasDoku')}</span>
+        </div>
+        <div className="flex flex-col justify-center gap-1">
+          {/* Dielectric Info Badge */}
+          <div className="flex items-center gap-1 md:gap-1.5 bg-red-50/80 backdrop-blur-sm px-1 py-0.5 md:px-2 md:py-1 rounded border border-red-100">
+            <div className="w-1 h-1 md:w-1.5 md:h-1.5 bg-red-400 rounded-full animate-pulse" />
+            <span className="text-[5px] md:text-[7px] font-bold text-red-500 uppercase tracking-tighter hidden md:block">{t('alan.yogunUzun')}</span>
+            <span className="text-[5px] font-bold text-red-500 uppercase tracking-tighter md:hidden whitespace-nowrap">{t('alan.yogunKisa')}</span>
+          </div>
+          {/* Induced E-Field Legend */}
+          <div className="flex items-center gap-1 md:gap-1.5 bg-amber-50/80 backdrop-blur-sm px-1 py-0.5 md:px-2 md:py-1 rounded border border-amber-100">
+            <div className="w-1 h-1 md:w-1.5 md:h-1.5 bg-amber-400 rounded-full animate-spin" style={{ animationDuration: `${Math.max(0.5, 3 / (frequency / 10 + 1))}s` }} />
+            <span className="text-[5px] md:text-[7px] font-bold text-amber-600 uppercase tracking-tighter hidden md:block">{t('alan.indukleneUzun')}</span>
+            <span className="text-[5px] font-bold text-amber-600 uppercase tracking-tighter md:hidden whitespace-nowrap">{t('alan.indukleneKisa')}</span>
+          </div>
+        </div>
       </div>
 
       {/* Field Concentration Zone Label */}
