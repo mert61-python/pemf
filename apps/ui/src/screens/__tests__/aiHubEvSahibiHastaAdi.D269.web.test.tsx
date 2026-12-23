@@ -82,8 +82,7 @@ async function evSahibiMiaIle() {
 it("KRİTİK D2.69: ev sahibi FGS analizi /ai/log'a seçili hastanın ADI ve KİMLİĞİYLE yazılır", async () => {
   await evSahibiMiaIle();
   aparat.dosyaSiradaki = new File([new Uint8Array([1, 2, 3])], "mia.jpg", { type: "image/jpeg" });
-  await s.metneTikla("Dosya seç");
-  await s.metneTikla("Değerlendir");
+  await s.metneTikla("Dosya seç"); // UX-053 (G5b-1b): seçim = değerlendirme — ayrıca "Değerlendir"e basılmaz
   const g = aiLogGovdeleri();
   expect(g).toHaveLength(1); // ARA: gerçek akış kaydı gönderdi
   expect(g[0].module_id).toBe("landmark");

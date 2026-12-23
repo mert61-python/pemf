@@ -586,7 +586,12 @@ function PetOwnerAiScreen() {
           // yükleniyor, aynı analiz platforma göre 8× farklı boyutta gidiyor ve backend'in
           // 1 MB multipart sınırına takılıyordu. `webIcinKucult` başarısızlıkta ORİJİNALİ
           // döndürür (fail-open) — küçültme bir optimizasyondur, kapı değil.
-          void webIcinKucult(file).then((k) => { setImageFile(k); setImageUri(URL.createObjectURL(k)); });
+          // UX-053 / UX-103: seçim = değerlendirme (tek dokunuş; ayrıca "Değerlendir"e basmak yok).
+          void webIcinKucult(file).then((k) => {
+            const u = URL.createObjectURL(k);
+            setImageFile(k); setImageUri(u);
+            void analyzeImage({ uri: u, base64: null, file: k });
+          });
         }
       };
       input.click();
@@ -594,10 +599,12 @@ function PetOwnerAiScreen() {
       let res = await ImagePicker.launchCameraAsync({ allowsEditing: true, quality: 0.7, base64: true });
       if (!res.canceled) {
         const shrunk = await shrinkForUpload(res.assets[0].uri);
+        const dosya = (res.assets[0] as any).file || null;
         setImageUri(shrunk.uri);
         setImageBase64(shrunk.base64);
-        setImageFile((res.assets[0] as any).file || null);
+        setImageFile(dosya);
         setResult(null); setTreatmentStatus("");
+        void analyzeImage({ uri: shrunk.uri, base64: shrunk.base64, file: dosya }); // UX-053: seçim = değerlendirme
       }
     }
   };
@@ -616,7 +623,12 @@ function PetOwnerAiScreen() {
           // yükleniyor, aynı analiz platforma göre 8× farklı boyutta gidiyor ve backend'in
           // 1 MB multipart sınırına takılıyordu. `webIcinKucult` başarısızlıkta ORİJİNALİ
           // döndürür (fail-open) — küçültme bir optimizasyondur, kapı değil.
-          void webIcinKucult(file).then((k) => { setImageFile(k); setImageUri(URL.createObjectURL(k)); });
+          // UX-053 / UX-103: seçim = değerlendirme (tek dokunuş; ayrıca "Değerlendir"e basmak yok).
+          void webIcinKucult(file).then((k) => {
+            const u = URL.createObjectURL(k);
+            setImageFile(k); setImageUri(u);
+            void analyzeImage({ uri: u, base64: null, file: k });
+          });
         }
       };
       input.click();
@@ -624,33 +636,40 @@ function PetOwnerAiScreen() {
       let res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: true, quality: 0.7, base64: true });
       if (!res.canceled) {
         const shrunk = await shrinkForUpload(res.assets[0].uri);
+        const dosya = (res.assets[0] as any).file || null;
         setImageUri(shrunk.uri);
         setImageBase64(shrunk.base64);
-        setImageFile((res.assets[0] as any).file || null);
+        setImageFile(dosya);
         setResult(null); setTreatmentStatus("");
+        void analyzeImage({ uri: shrunk.uri, base64: shrunk.base64, file: dosya }); // UX-053: seçim = değerlendirme
       }
     }
   };
 
-  const analyzeImage = async () => {
+  // UX-053: seçimden HEMEN sonra çağrılınca görüntü durum kapanışında henüz YOK (bu çizimin değeri) → yeni görüntü AÇIKÇA verilir;
+  // düğmeden (yeniden deneme) çağrılınca durumdaki görüntü.
+  const analyzeImage = async (girdi?: { uri: string; base64: string | null; file: any }) => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
+    const gUri = girdi ? girdi.uri : imageUri;
+    const gBase64 = girdi ? girdi.base64 : imageBase64;
+    const gFile = girdi ? girdi.file : imageFile;
     /* istanbul ignore if -- ULASILAMAZ: analiz düğmesi girdi yokken pasif (disabled aynı koşul) — işleyici girdisiz çağrılamaz */
-    if (!imageUri) return;
+    if (!gUri) return;
     setLoading(true);
     try {
       const formData = new FormData();
       if (Platform.OS === 'web') {
-        let blob = imageFile;
-        if (!blob && imageBase64) {
-          const bstr = atob(imageBase64);
+        let blob = gFile;
+        if (!blob && gBase64) {
+          const bstr = atob(gBase64);
           let n = bstr.length;
           const u8arr = new Uint8Array(n);
           while (n--) {
             u8arr[n] = bstr.charCodeAt(n);
           }
           blob = new Blob([u8arr], { type: 'image/jpeg' });
-        } else if (!blob && imageUri && imageUri.startsWith('data:')) {
-          const arr = imageUri.split(',');
+        } else if (!blob && gUri && gUri.startsWith('data:')) {
+          const arr = gUri.split(',');
           const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
           const bstr = atob(arr[1]);
           let n = bstr.length;
@@ -664,10 +683,10 @@ function PetOwnerAiScreen() {
         }
         formData.append("file", blob, "camera_capture.jpg");
       } else {
-        if (imageBase64) {
-          formData.append("image_base64", imageBase64);
+        if (gBase64) {
+          formData.append("image_base64", gBase64);
         } else {
-          formData.append("file", { uri: imageUri, name: "camera_capture.jpg", type: "image/jpeg" } as any);
+          formData.append("file", { uri: gUri, name: "camera_capture.jpg", type: "image/jpeg" } as any);
         }
       }
       // Zaman aşımı YOKTU: yarı-açık bağlantıda (tünel takılı / captive portal) fetch ne çözülür
@@ -714,10 +733,14 @@ function PetOwnerAiScreen() {
   olmadığı için kendi kaydırmasını hiç üretmiyordu; ama klavye açıkken dokunuşu
   yutup 'Kaydet/Bağlan' düğmelerini İKİ dokunuş gerektiriyordu. */}
       <Card style={styles.card}>
+        {/* UX-052: ilk ekran ev sahibinin sorusuyla açılır ("Pamuk nasıl?"); UX-078 adı ("Yapay zekâ ile ön değerlendirme") alt başlıkta KALIR. */}
         <View style={styles.cardHeader}>
           <Sparkles color={colors.primary} size={28} />
-          <Text style={[styles.title, { fontSize: rf(24) }]}>{t("ai.hayvanSahibi.baslik")}</Text>
+          <Text style={[styles.title, { fontSize: rf(24) }]} testID="pet-baslik">
+            {secili?.name ? t("ai.hayvanSahibi.nasil", { ad: secili.name }) : t("ai.hayvanSahibi.nasilGenel")}
+          </Text>
         </View>
+        <Text style={styles.subtitle}>{t("ai.hayvanSahibi.baslik")}</Text>
         <Text style={styles.subtitle}>{t("ai.hayvanSahibi.aciklama")}</Text>
 
         {/* ⚠️ YALNIZ SONUÇ EKRANDA YOKKEN: analiz sonucu dururken "son analiz" şeridi
@@ -735,21 +758,25 @@ function PetOwnerAiScreen() {
 
         {!imageUri ? (
           <>
+            {/* UX-103: telefonda "Kamerayı Aç" ilk ekranda YOKTU (ipuçlarının altında, 813 px) → yüz kartının başlığı + iki büyük düğme
+                ÜSTTE, ipuçları altta. Seçim = değerlendirme (UX-053) — ayrıca "Değerlendir"e basılmaz. */}
+            <Text style={styles.photoGuideTitle} testID="pet-yuz-baslik">{t("ai.hayvanSahibi.yuzBaslik")}</Text>
+            <View style={styles.actions}>
+              <TouchableOpacity style={styles.bigActionBtn} onPress={takePhoto} testID="pet-kamera">
+                <Camera color="#fff" size={32} />
+                <Text style={styles.bigActionText}>{t("ai.hayvanSahibi.kamerayiAc")}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.secondaryActionBtn} onPress={pickImage} testID="pet-galeri">
+                <ImageIcon color={colors.primary} size={24} />
+                <Text style={styles.secondaryActionText}>{galeriEtiketi()}</Text>
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.modelHint}>{t("ai.hayvanSahibi.secimDegerlendirir")}</Text>
             <View style={styles.photoGuide}>
               <Text style={styles.photoGuideTitle}>{t("ai.hayvanSahibi.netSonucIcin")}</Text>
               <Text style={styles.photoGuideItem}><Trans i18nKey="ai.hayvanSahibi.ipucuYuz" components={{ kalin: <Text style={styles.photoGuideBold} /> }} /></Text>
               <Text style={styles.photoGuideItem}>{t("ai.hayvanSahibi.ipucuIsik")}</Text>
               <Text style={styles.photoGuideItem}>{t("ai.hayvanSahibi.ipucuTekKedi")}</Text>
-            </View>
-            <View style={styles.actions}>
-              <TouchableOpacity style={styles.bigActionBtn} onPress={takePhoto}>
-                <Camera color="#fff" size={32} />
-                <Text style={styles.bigActionText}>{t("ai.hayvanSahibi.kamerayiAc")}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.secondaryActionBtn} onPress={pickImage}>
-                <ImageIcon color={colors.primary} size={24} />
-                <Text style={styles.secondaryActionText}>{galeriEtiketi()}</Text>
-              </TouchableOpacity>
             </View>
           </>
         ) : (
@@ -776,9 +803,13 @@ function PetOwnerAiScreen() {
                   setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null);
                 }} />
               </View>
-              <View style={{ flex: 1 }}>
-                <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.hayvanSahibi.teshisEt")} onPress={() => analyzeImage()} disabled={loading} icon={loading ? <ActivityIndicator color="#fff" /> : <Sparkles color="#fff" size={16} />} />
-              </View>
+              {/* UX-053 / UX-103: değerlendirme seçimle başlar; sonuç gelince düğme KALKAR (yeniden basıp geçmişe ikinci kayıt yazılmaz).
+                  Sonuç yokken (sürerken pasif / başarısız olunca yeniden dene) görünür. */}
+              {!result ? (
+                <View style={{ flex: 1 }}>
+                  <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.hayvanSahibi.teshisEt")} onPress={() => analyzeImage()} disabled={loading} icon={loading ? <ActivityIndicator color="#fff" /> : <Sparkles color="#fff" size={16} />} />
+                </View>
+              ) : null}
             </View>
             {/* INC-B-10: bekleme çubuğu + hata kutusu yan yana düğme satırının DIŞINDA, tam genişlikte — "Değerlendir"in yarım sütununda
                 telefonda (~140 dp) "Ne yapmalı" 15–20 satıra bölünüyordu (Kedi Sesi modülündeki yerleşimle aynı). */}

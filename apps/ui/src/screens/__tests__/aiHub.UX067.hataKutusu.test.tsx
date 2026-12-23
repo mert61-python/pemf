@@ -155,8 +155,7 @@ describe("UX-067 · analiz hatası kalıcı kutuda", () => {
     const ret = () => ({ ok: false, status: 422, json: async () => ({ detail: "Fotoğrafta kedi yüzü bulunamadı." }) });
     (global.fetch as jest.Mock).mockResolvedValueOnce(ret());
     const u = render(<Ekran />);
-    await act(async () => { fireEvent.press(u.getByText("Galeriden Seç")); });
-    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
+    await act(async () => { fireEvent.press(u.getByText("Galeriden Seç")); }); // UX-053 (G5b-1b): seçim = değerlendirme — ayrıca "Değerlendir"e basılmaz
     await waitFor(() => expect(kutu(u)).not.toBeNull());
     const once = (global.fetch as jest.Mock).mock.calls.length;
     (global.fetch as jest.Mock).mockResolvedValueOnce(ret());
@@ -172,8 +171,7 @@ describe("UX-067 · analiz hatası kalıcı kutuda", () => {
     let bitir: (v: any) => void = () => undefined;
     (global.fetch as jest.Mock).mockImplementationOnce(() => new Promise((r) => { bitir = r; }));
     const u = render(<Ekran />);
-    await act(async () => { fireEvent.press(u.getByText("Galeriden Seç")); });
-    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
+    await act(async () => { fireEvent.press(u.getByText("Galeriden Seç")); }); // UX-053 (G5b-1b): seçim = değerlendirme — ayrıca "Değerlendir"e basılmaz
     expect(yanYanaSatirda(u.getByTestId("analiz-bekleme"))).toBe(false);
     await act(async () => { bitir({ ok: false, status: 422, json: async () => ({ detail: "Fotoğrafta kedi yüzü bulunamadı." }) }); });
     await waitFor(() => expect(kutu(u)).not.toBeNull());

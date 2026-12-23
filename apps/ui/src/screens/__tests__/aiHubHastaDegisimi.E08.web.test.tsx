@@ -86,8 +86,7 @@ async function miaAnalizleri() {
   await kurAiHub(s, { mod: "pet_owner", hastalar: HASTALAR, ozel: yanitlar });
   await hastaSec(s, "Mia");
   aparat.dosyaSiradaki = MIA_FOTO;
-  await s.metneTikla("Dosya seç");
-  await s.metneTikla("Değerlendir");
+  await s.metneTikla("Dosya seç"); // UX-053 (G5b-1b): seçim = değerlendirme — ayrıca "Değerlendir"e basılmaz
   aparat.dosyaSiradaki = MIA_SES;
   await s.metneTikla("Ses Yükle");
   await s.metneTikla("Sesi değerlendir");
@@ -120,8 +119,7 @@ it("KRİTİK E08: Pamuk'a 'Sesi Analiz Et' Mia'nın sesini GÖNDEREMEZ; Pamuk'un
   if (metinVar("Sesi değerlendir")) await s.metneTikla("Sesi değerlendir"); // düğme etkinse bas — Mia'nın sesi gitmemeli
   expect(gidenDosyalar("/ai/sound/cat").slice(sesOnce)).toEqual([]);
   aparat.dosyaSiradaki = PAMUK_FOTO;
-  await s.metneTikla("Dosya seç");
-  await s.metneTikla("Değerlendir");
+  await s.metneTikla("Dosya seç"); // UX-053 (G5b-1b): seçim = değerlendirme — ayrıca "Değerlendir"e basılmaz
   // Dosyalar İÇERİKLE karşılaştırılır (MIA_FOTO = "MIA", PAMUK_FOTO = "PAM"): yalnız Mia'nın KENDİ analizi + Pamuk'unki.
   expect(await gidenDosyaIcerikleri("/ai/vision/landmark")).toEqual(["MIA", "PAM"]);
   const son = aiLogGovdeleri().slice(-1)[0];
@@ -134,7 +132,9 @@ it("KARŞIT E08: aynı hasta yeniden seçilince (sahip değişmez) Mia'nın sonu
   expect(s.metin()).toContain("Ağrı Skoru (FGS):");
   expect(s.metin()).toContain("Yapay Zeka Yorumu");
   expect(s.metin()).toContain("Gastroenteritis");
-  expect(metinVar("Değerlendir")).toBe(true);
+  // UX-053 / UX-103: fotoğraf KORUNUR ("Yeni Fotoğraf" görünür); sonuç dururken "Değerlendir" yok (geçmişe ikinci kayıt yazılmaz)
+  expect(metinVar("Yeni Fotoğraf")).toBe(true);
+  expect(metinVar("Değerlendir")).toBe(false);
 });
 
 it("KRİTİK E08 (hekim AI Hub — diğer modül): Mia'nın hastalık sonucu Pamuk'a geçince görünmez; modül yeniden açılınca da yok", async () => {

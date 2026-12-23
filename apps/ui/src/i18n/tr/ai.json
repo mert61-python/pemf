@@ -619,6 +619,8 @@
     "klinikTelefonuYokBaslik": "Klinik telefonu ayarlı değil",
     "klinikTelefonuYokGovde": "Kayıt (hesap) bilgilerinde klinik acil telefonu girilmemiş.",
     "modelHazirlaniyor": "Model hazırlanıyor, analiz sürüyor…",
+    "nasil": "{{ad}} nasıl?",
+    "nasilGenel": "Kediniz nasıl?",
     "netSonucIcin": "📸 Net sonuç için",
     "oneri": {
       "agriYok": "Dostunuzun yüz hatlarında herhangi bir ağrı veya stres belirtisi görülmüyor. Oldukça rahat görünüyor!",
@@ -627,10 +629,12 @@
       "siddetli": "ŞİDDETLİ AĞRI BELİRTİSİ! Dostumuz ciddi bir rahatsızlık yaşıyor olabilir. Lütfen vakit kaybetmeden VETERİNER HEKİMİNİZE BAŞVURUN.",
       "tespitYok": "Kedinin yüzü net tespit edilemedi. Lütfen yüzü net, iyi aydınlatılmış ve tam karşıdan çekilmiş bir fotoğrafla tekrar deneyin."
     },
+    "secimDegerlendirir": "Fotoğrafı seçince değerlendirme kendiliğinden başlar.",
     "sonAnaliz": "🔬 {{ad}} · son analiz",
     "sonucBaslik": "Yapay Zeka Analiz Sonucu",
     "teshisEt": "Değerlendir",
-    "yeniFotograf": "Yeni Fotoğraf"
+    "yeniFotograf": "Yeni Fotoğraf",
+    "yuzBaslik": "📷 Yüzünden ağrı var mı?"
   },
   "hub": {
     "acmakIcin": "Açmak için dokunun",

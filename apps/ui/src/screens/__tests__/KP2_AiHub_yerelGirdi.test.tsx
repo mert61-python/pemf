@@ -258,7 +258,7 @@ describe("yerel kamera: modüle özgü seçenekler, base64 kare, iptal", () => {
     await bosalt();
     await bas(u, T("ai.hayvanSahibi.kamerayiAc"));
     expect(ImagePicker.launchCameraAsync).toHaveBeenCalledWith({ allowsEditing: true, quality: 0.7, base64: true });
-    await bas(u, T("ai.hayvanSahibi.teshisEt"));
+    await bosalt(); // UX-053 (G5b-1b): seçim = değerlendirme — ayrıca "Değerlendir"e basılmaz
     const p = parcalar(postlar("/ai/vision/landmark")[0].init.body);
     expect(p).toEqual([["image_base64", "U0FISVA="]]);
     expect(u.getByText(T("ai.hayvanSahibi.oneri.agriYok"))).toBeTruthy();
@@ -272,7 +272,7 @@ describe("yerel kamera: modüle özgü seçenekler, base64 kare, iptal", () => {
     const u = ciz();
     await bosalt();
     await bas(u, T("ai.hayvanSahibi.kamerayiAc"));
-    await bas(u, T("ai.hayvanSahibi.teshisEt"));
+    await bosalt(); // UX-053 (G5b-1b): seçim = değerlendirme — ayrıca "Değerlendir"e basılmaz
     const p = parcalar(postlar("/ai/vision/landmark")[0].init.body);
     expect(p).toEqual([["file", { uri: "file:///sahip-ham.jpg", name: "camera_capture.jpg", type: "image/jpeg" }]]);
   });

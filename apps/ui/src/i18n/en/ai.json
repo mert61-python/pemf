@@ -619,6 +619,8 @@
     "klinikTelefonuYokBaslik": "Clinic phone not set",
     "klinikTelefonuYokGovde": "No emergency clinic phone number has been entered in the registration (account) details.",
     "modelHazirlaniyor": "Preparing the model, analysis in progress…",
+    "nasil": "How is {{ad}}?",
+    "nasilGenel": "How is your cat?",
     "netSonucIcin": "📸 For a clear result",
     "oneri": {
       "agriYok": "No signs of pain or stress are visible in your furry friend's facial features. They look quite relaxed!",
@@ -627,10 +629,12 @@
       "siddetli": "SIGNS OF SEVERE PAIN! Your furry friend may be in serious distress. Please CONTACT YOUR VETERINARIAN WITHOUT DELAY.",
       "tespitYok": "The cat's face could not be clearly detected. Please try again with a clear, well-lit photo taken straight on."
     },
+    "secimDegerlendirir": "The assessment starts as soon as you pick a photo.",
     "sonAnaliz": "🔬 {{ad}} · last analysis",
     "sonucBaslik": "AI Analysis Result",
     "teshisEt": "Evaluate",
-    "yeniFotograf": "New Photo"
+    "yeniFotograf": "New Photo",
+    "yuzBaslik": "📷 Any pain in the face?"
   },
   "hub": {
     "acmakIcin": "Tap to open",

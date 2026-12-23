@@ -101,8 +101,7 @@ const hastaAlanlari = (g: Record<string, unknown>) => [g.patient_id, g.patient_n
 it("KRİTİK E09/Y87: ev sahibi FGS uçuştayken hasta değişirse kayıt BAŞLATILAN hastaya (kimlik + ad) yazılır", async () => {
   const g = await ucustaHastaDegisir("pet_owner", "/ai/vision/landmark", FGS, async () => {
     aparat.dosyaSiradaki = new File([new Uint8Array([1])], "mia.jpg", { type: "image/jpeg" });
-    await s.metneTikla("Dosya seç");
-    await s.metneTikla("Değerlendir");
+    await s.metneTikla("Dosya seç"); // UX-053 (G5b-1b): seçim = değerlendirme — ayrıca "Değerlendir"e basılmaz
   });
   expect(g.map(hastaAlanlari)).toEqual([["u-mia", "Mia"]]);
 });

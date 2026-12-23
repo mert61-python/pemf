@@ -108,8 +108,7 @@ const FOTO = new File([new Uint8Array([70, 79, 84, 79])], "kedi.jpg", { type: "i
 
 async function fotografCekVeTeshis() {
   web.dosyaSiradaki = FOTO;
-  await metneBas(s, T("ai.hayvanSahibi.kamerayiAc"));
-  await metneBas(s, T("ai.hayvanSahibi.teshisEt"));
+  await metneBas(s, T("ai.hayvanSahibi.kamerayiAc")); // UX-053 (G5b-1b): seçim = değerlendirme — ayrıca "Değerlendir"e basılmaz
 }
 
 describe("web kamerası ve teşhis isteği", () => {
@@ -294,7 +293,7 @@ describe("web'de dosya nesnesi yokken (eski web seçicisi: base64 / data: URI)",
     ozel = (y, _g, m) => (m === "POST" && y === "/ai/vision/landmark" ? [200, { status: "success", detected: true, fgs_total: 0 }] : undefined);
     await ekraniCiz(s);
     await eskiSeciciylePick({ uri: "file:///eski.jpg" }, { uri: "file:///eski-k.jpg", base64: btoa("JPEGBAYT") });
-    await metneBas(s, T("ai.hayvanSahibi.teshisEt"));
+    // UX-053 (G5b-1b): seçim = değerlendirme — ayrıca "Değerlendir"e basılmaz (seçimle gitti)
     const f = alanlar(postlar("/ai/vision/landmark")[0].govde).file as File;
     expect(f.type).toBe("image/jpeg");
     expect(await blobMetni(f)).toBe("JPEGBAYT");
@@ -304,7 +303,7 @@ describe("web'de dosya nesnesi yokken (eski web seçicisi: base64 / data: URI)",
     ozel = (y, _g, m) => (m === "POST" && y === "/ai/vision/landmark" ? [200, { status: "success", detected: true, fgs_total: 0 }] : undefined);
     await ekraniCiz(s);
     await eskiSeciciylePick({ uri: `data:image/png;base64,${btoa("PNGBAYT")}` }, new Error("küçültülemedi"));
-    await metneBas(s, T("ai.hayvanSahibi.teshisEt"));
+    // UX-053 (G5b-1b): seçim = değerlendirme — ayrıca "Değerlendir"e basılmaz (seçimle gitti)
     const f = alanlar(postlar("/ai/vision/landmark")[0].govde).file as File;
     expect(f.type).toBe("image/png");
     expect(await blobMetni(f)).toBe("PNGBAYT");
@@ -313,7 +312,7 @@ describe("web'de dosya nesnesi yokken (eski web seçicisi: base64 / data: URI)",
   it("ne dosya ne base64 ne data: URI → istek GİTMEZ, hata iletisi görünür", async () => {
     await ekraniCiz(s);
     await eskiSeciciylePick({ uri: "file:///web-de-okunamaz.jpg" }, new Error("küçültülemedi"));
-    await metneBas(s, T("ai.hayvanSahibi.teshisEt"));
+    // UX-053 (G5b-1b): seçim = değerlendirme — ayrıca "Değerlendir"e basılmaz (seçimle gitti)
     expect(postlar("/ai/vision/landmark")).toHaveLength(0);
     expect(ileti()).toBe(T("ai.hata.baglanti"));
   });
