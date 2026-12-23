@@ -41,7 +41,7 @@
     "sifirla": "Reset",
     "sifirlaBaslik": "Reset the emergency stop latch?",
     "sifirlaEtiketi": "Reset the emergency stop latch",
-    "sifirlaGovde": "Resetting does NOT start the coils. Check that the coils have stopped and that the patient is safe; give the start command separately to continue the session.",
+    "sifirlaGovde": "Resetting does NOT start the coils. Check that the coils have stopped and that the patient is safe; to continue the session, press Start separately.",
     "sifirlaIpucu": "Clears the latch; does not start the coils",
     "sifirlamaBaslatmaz": "Resetting does not start the coils.",
     "sifirlanamadi": "The latch could not be reset",

@@ -627,7 +627,7 @@
     },
     "komutReddetti": "⚠️ Coil {{coil}} REJECTED the command — {{sebep}}",
     "kosuKaydiDuzeltildi": "; the run record was corrected",
-    "mandalSifirlandi": "The emergency stop latch was RESET — the coils were not started; give the start command separately for treatment.",
+    "mandalSifirlandi": "The emergency stop latch was RESET — the coils were not started; to continue the session, press Start separately.",
     "mandalStmKopma": "🔒 The STM32 connection was lost while a coil was running — the EMERGENCY STOP latch was set. Check the coils; to start again, first press \"Reset\".",
     "mandalStmWatchdog": "🔒 The STM32 watchdog timed out while a coil was running — the EMERGENCY STOP latch was set. Check the coils; to start again, first press \"Reset\".",
     "mlxDustu": "⚠️ The field sensor (MLX, board channel {{coil}}) is not sending data — the board is searching for it again. If it does not recover, unplug and reconnect the sensor cable, or power the board off and connect it again.",

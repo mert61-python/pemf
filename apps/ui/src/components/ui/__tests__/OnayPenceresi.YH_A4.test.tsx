@@ -132,3 +132,19 @@ it("sağlayıcı SÖKÜLÜNCE bekleyen soru false ile çözülür (askıda söz 
 });
 
 // Kök düzen testi → OnayPenceresi.YH_A4.kokDuzen.test.tsx (YH-B1: dış kayıtta önbelleğe alınan güvenli alan modülü yalıtılmış taklidi gölgeler).
+
+it("UX-112: onaydaki İptal ≥ 44 px dokunma hedefi — GENİŞLİK de (telefonda ~45 px'lik dar İptal ölçüldü)", async () => {
+  const { StyleSheet } = jest.requireActual("react-native");
+  agac();
+  let a: Promise<boolean>;
+  await act(async () => {
+    a = platformConfirm("Kilidi aç", "Bobinler başlatılmaz.");
+  });
+  const { touch } = jest.requireActual("@/theme/tokens");
+  const stil = StyleSheet.flatten(screen.getByTestId("onay-penceresi-vazgec").props.style);
+  // `touch.min` = max(44, rs(44)) her ölçekte ≥ 44; `touch.sm` (40) küçük telefonda 44'ün altına iner → taban touch.min'e göre
+  expect(stil.minWidth ?? 0).toBeGreaterThanOrEqual(Math.max(44, touch.min));
+  expect(stil.minHeight ?? 0).toBeGreaterThanOrEqual(Math.max(44, touch.min));
+  await act(async () => fireEvent.press(screen.getByTestId("onay-penceresi-vazgec")));
+  await expect(a!).resolves.toBe(false);
+});

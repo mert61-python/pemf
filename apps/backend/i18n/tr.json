@@ -627,7 +627,7 @@
     },
     "komutReddetti": "⚠️ Bobin {{coil}} komutu REDDETTİ — {{sebep}}",
     "kosuKaydiDuzeltildi": "; koşu kaydı düzeltildi",
-    "mandalSifirlandi": "Acil durdurma mandalı SIFIRLANDI — bobinler başlatılmadı; tedavi için başlatmayı ayrıca verin.",
+    "mandalSifirlandi": "Acil durdurma mandalı SIFIRLANDI — bobinler başlatılmadı; seansa devam etmek için Başlat'a ayrıca basın.",
     "mandalStmKopma": "🔒 Bobin çalışırken STM32 bağlantısı koptu — ACİL DURDUR mandalı kuruldu. Bobinleri kontrol edin; yeniden başlatmak için önce \"Sıfırla\".",
     "mandalStmWatchdog": "🔒 Bobin çalışırken STM32 watchdog zaman aşımı — ACİL DURDUR mandalı kuruldu. Bobinleri kontrol edin; yeniden başlatmak için önce \"Sıfırla\".",
     "mlxDustu": "⚠️ Alan sensörü (MLX, kartta kanal {{coil}}) veri göndermiyor — kart sensörü yeniden arıyor. Düzelmezse sensör kablosunu çıkarıp yeniden takın ya da kartın gücünü kesip yeniden bağlayın.",

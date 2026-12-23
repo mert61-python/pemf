@@ -158,7 +158,7 @@ BILDIRIMLER = [
     (
         "bildirim.mandalSifirlandi",
         {},
-        "Acil durdurma mandalı SIFIRLANDI — bobinler başlatılmadı; tedavi için başlatmayı ayrıca verin.",
+        "Acil durdurma mandalı SIFIRLANDI — bobinler başlatılmadı; seansa devam etmek için Başlat'a ayrıca basın.",  # UX-112
     ),
     (
         "donanim.uyari.fazSenkron",

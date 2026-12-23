@@ -102,6 +102,6 @@ const styles = StyleSheet.create({
               minHeight: touch.min, justifyContent: "center" },
   birincilText: { color: "#04121F", fontWeight: "800", fontSize: rf(13) },
   ikincil: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingVertical: rs(11),
-             paddingHorizontal: spacing.md, minHeight: touch.min, justifyContent: "center" },
+             paddingHorizontal: spacing.md, minHeight: touch.min, minWidth: touch.min, justifyContent: "center" }, // UX-112: dar İptal ≥ 44
   ikincilText: { color: colors.textMuted, fontWeight: "700", fontSize: rf(12) },
 });

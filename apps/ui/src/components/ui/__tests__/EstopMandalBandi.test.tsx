@@ -56,6 +56,9 @@ describe("EstopMandalBandi — Y4 mandal ve 'Sıfırla'", () => {
     await waitFor(() => expect(mockPost).toHaveBeenCalled());
     expect(mockConfirm).toHaveBeenCalledTimes(1);
     expect(String(mockConfirm.mock.calls[0][1])).toMatch(/BAŞLATMAZ/);
+    // UX-112: "Tedavi → Seans" kuralı + eylem dili — "tedaviye devam … başlatmayı ayrıca verin" DEĞİL
+    expect(String(mockConfirm.mock.calls[0][1])).toMatch(/seansa devam etmek için Başlat'a ayrıca basın/);
+    expect(String(mockConfirm.mock.calls[0][1])).not.toMatch(/tedavi/i);
     expect(mockPost.mock.calls.map((c) => c[0])).toEqual([SIFIRLA_YOLU]);
     expect(SIFIRLA_YOLU).toBe("/hardware/estop_mandali/sifirla");
     // 1-C inceleme i3-F-6: uç yalnız BİLİNÇLİ JSON isteği kabul eder ({"onay": true}; gövdesiz/çapraz köken POST reddedilir).

@@ -2266,6 +2266,13 @@
    "muaf": [],
    "birlesikIstisna": [
     {
+     "once": "Sıfırlama bobinleri BAŞLATMAZ. Bobinlerin durduğunu ve hastanın güvende olduğunu kontrol edin; tedaviye devam etmek için başlatmayı ayrıca verin.",
+     "sonra": [
+      "guvenlik.mandal.sifirlaGovde"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-112 (Tedavi → Seans + eylem dili; R243 D:G5-S)"
+    },
+    {
      "once": "Neden: {{deger1}}. {{deger2}}Bobinlerin durduğunu cihazda kontrol edin. {{deger11}}",
      "sonra": [
       "guvenlik.mandal.altMetin"
@@ -5166,6 +5173,13 @@
     }
    ],
    "birlesikIstisna": [
+    {
+     "once": "Acil durdurma mandalı SIFIRLANDI — bobinler başlatılmadı; tedavi için başlatmayı ayrıca verin.",
+     "sonra": [
+      "bildirim.mandalSifirlandi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-112 (Tedavi → Seans + eylem dili; R243 D:G5-S)"
+    },
     {
      "once": "📄 Seans alan kaydı başladı: {{_csv_yolu}}",
      "sonra": [
