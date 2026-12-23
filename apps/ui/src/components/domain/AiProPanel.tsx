@@ -819,6 +819,7 @@ export function AiProPanel({
     setArdisik(0);
     setOneriHatasi("");
     setHazirlikHata("");   // B3: yeni deneme taze
+    setHazirlikHataKodu(""); // INC-B-25 DG-6: yeni deneme — eski sunucu kodu (kamera_…) sonraki istemci hatasına ait değil
     setLocalized(false);   // bayat lokalizasyondan öneri tetiklenmesin (backend cache'i de sıfırlar)
     oneriBeklemeRef.current = 0;
     const hz = await apiPost<AiProAction | null>(
@@ -879,6 +880,7 @@ export function AiProPanel({
       return;
     }
     setHazirlikHata("");
+    setHazirlikHataKodu(""); // INC-B-25 DG-6: yeni deneme — eski sunucu kodu (kamera_…) sonraki istemci hatasına ait değil
     setLocalized(false);
     const hz = await apiPost<AiProAction | null>(
       "/ai/pro/hazirlik/baslat",
@@ -1333,6 +1335,7 @@ export function AiProPanel({
         ardisikRef.current = 0;
         setArdisik(0);
         setHazirlikHata("");   // B3: yeni deneme taze — bayat "⚠️ …" metni kutuda kalmasın
+        setHazirlikHataKodu(""); // INC-B-25 DG-6: yeni deneme — eski sunucu kodu (kamera_…) sonraki istemci hatasına ait değil
         const hz = await apiPost<AiProAction | null>(
           "/ai/pro/hazirlik/baslat",
           { organ_id: organId, client_id: clientIdRef.current, model: hedefModeliRef.current, kosulsuz: kosulsuzRef.current },
