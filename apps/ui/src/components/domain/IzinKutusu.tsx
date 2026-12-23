@@ -40,11 +40,13 @@ export function IzinKutusu({ tur, onKapat }: { tur: IzinTuru | null; onKapat: ()
   const ileti = web
     ? (mikrofon ? t("ai.izin.mikrofonRedWeb") : t("ai.izin.kameraRedWeb"))
     : (mikrofon ? t("ai.izin.mikrofonRed") : t("ai.izin.kameraRed"));
-  const ipucu = !web
-    ? null
+  // INC-B-13 (erken inceleme B:G5-AI3): `backendBuMakinede` masaüstü kabuğunu (Tauri / WebView2) aynı makinedeki TARAYICIDAN
+  // (başlatıcının tarayıcıya düşüş yolu, localhost) ayıramaz — ikisinde de Windows satırının ALTINDA tarayıcı ipucu da gösterilir.
+  const ipuclari = !web
+    ? []
     : backendBuMakinede()
-      ? (mikrofon ? t("ai.izin.masaustuMikrofon") : t("ai.izin.masaustuKamera"))
-      : t("ai.izin.webIpucu");
+      ? [mikrofon ? t("ai.izin.masaustuMikrofon") : t("ai.izin.masaustuKamera"), t("ai.izin.webIpucu")]
+      : [t("ai.izin.webIpucu")];
   return (
     <View
       testID="izin-kutusu"
@@ -52,7 +54,9 @@ export function IzinKutusu({ tur, onKapat }: { tur: IzinTuru | null; onKapat: ()
       style={{ borderWidth: 1, borderColor: colors.warning, borderRadius: 8, padding: spacing.sm, marginTop: spacing.sm, gap: spacing.xs }}
     >
       <Text style={{ color: colors.text, fontSize: typography.small, fontWeight: "600" }}>{ileti}</Text>
-      {ipucu ? <Text style={{ color: colors.textMuted, fontSize: typography.small }}>{ipucu}</Text> : null}
+      {ipuclari.map((ipucu) => (
+        <Text key={ipucu} style={{ color: colors.textMuted, fontSize: typography.small }}>{ipucu}</Text>
+      ))}
       <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" }}>
         {!web ? (
           <Button size="sm" variant="primary" label={t("ai.izin.ayarlariAc")} onPress={() => { Linking.openSettings().catch(() => undefined); }} />

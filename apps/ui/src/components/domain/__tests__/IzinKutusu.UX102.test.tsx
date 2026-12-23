@@ -42,14 +42,16 @@ describe("IzinKutusu", () => {
   it.each([
     ["kamera", "Kamera izni verilmedi — canlı görüntü alınamaz.", /Gizlilik ve güvenlik › Kamera'da kamera erişimini/],
     ["mikrofon", "Mikrofon izni verilmedi — kayıt alınamaz.", /Gizlilik ve güvenlik › Mikrofon'da mikrofon erişimini/],
-  ] as const)("INC-B-11 web — masaüstü uygulaması (backend BU makinede), %s: telefon / adres çubuğu yönergesi YOK, Windows gizlilik yönergesi VAR", (tur, ana, ipucu) => {
+  ] as const)("INC-B-11 + INC-B-13 web — backend BU makinede, %s: telefon yönergesi YOK; Windows gizlilik yönergesi VAR, ALTINDA tarayıcı (localhost) kilit ipucu da VAR", (tur, ana, ipucu) => {
     jest.replaceProperty(Platform, "OS", "web");
     const u = render(<IzinKutusu tur={tur} onKapat={jest.fn()} />);
     expect(u.queryByText(ana)).not.toBeNull();
     expect(u.queryByText(ipucu)).not.toBeNull();
     expect(u.queryByText(/yeniden açın/)).not.toBeNull();
     expect(u.queryByText(/Telefon ayarlar/)).toBeNull();
-    expect(u.queryByText(/adres çubuğu/)).toBeNull();
+    // INC-B-13: aynı makinede TARAYICIDA açılan localhost (başlatıcının tarayıcıya düşüş yolu) masaüstü kabuğundan ayırt edilemez —
+    // site izni engelinde tek çıkış yolu olan kilit simgesi ipucu kaybolmaz.
+    expect(u.queryByText("Tarayıcıda: adres çubuğundaki kilit simgesinden izni açıp sayfayı yenileyin.")).not.toBeNull();
   });
 
   it("INC-B-11 telefon: telefon metni + [Telefon ayarlarını aç] AYNEN; masaüstü / tarayıcı ipucu YOK", () => {
