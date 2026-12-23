@@ -56,7 +56,6 @@
     "var": "Uygulama güncellemesi var (v{{surum}}) — Dokun ve İndir"
   },
   "menu": {
-    "aiGecmisi": "AI Geçmişi",
     "akilliTeshis": "Yapay zekâ ile ön değerlendirme",
     "anaEkran": "Ana Ekran",
     "analizler": "Analizler",
@@ -70,13 +69,9 @@
     "hayvanlarim": "Hayvanlarım",
     "kedim": "Kedim",
     "kisaDeney": "Deney",
-    "kisaGecmis": "Geçmiş",
-    "kisaSeanslar": "Seanslar",
-    "kontrol": "Kontrol",
     "ornekler": "Örnekler",
     "raporlar": "Raporlar",
     "seans": "Seans",
-    "seansGecmisi": "Seans Geçmişi",
     "sensorler": "Sensörler",
     "simulasyon": "Simülasyon",
     "yapayZeka": "Yapay zekâ"
@@ -127,7 +122,6 @@
     "raporlar": "Performans Raporu",
     "raporlarAlt": "Cihaz ve klinik göstergeleri.",
     "raporlarAltArastirma": "Cihaz ve araştırma göstergeleri.",
-    "seansGecmisiAlt": "Geçmiş seansları incele ve rapor al.",
     "sensorler": "Cihaz Durumu",
     "sensorlerAlt": "Gerçek Zamanlı Sensör İzleme",
     "simulasyon": "Etki Simülasyonu",

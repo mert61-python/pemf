@@ -56,7 +56,6 @@
     "var": "App update available (v{{surum}}) — Tap to Download"
   },
   "menu": {
-    "aiGecmisi": "AI History",
     "akilliTeshis": "AI preliminary assessment",
     "anaEkran": "Home",
     "analizler": "Analyses",
@@ -70,13 +69,9 @@
     "hayvanlarim": "My animals",
     "kedim": "My cat",
     "kisaDeney": "Experiment",
-    "kisaGecmis": "History",
-    "kisaSeanslar": "Sessions",
-    "kontrol": "Control",
     "ornekler": "Samples",
     "raporlar": "Reports",
     "seans": "Session",
-    "seansGecmisi": "Session History",
     "sensorler": "Sensors",
     "simulasyon": "Simulation",
     "yapayZeka": "AI"
@@ -127,7 +122,6 @@
     "raporlar": "Performance Report",
     "raporlarAlt": "Device and clinic indicators.",
     "raporlarAltArastirma": "Device and research indicators.",
-    "seansGecmisiAlt": "Review past sessions and get reports.",
     "sensorler": "Device Status",
     "sensorlerAlt": "Real-Time Sensor Monitoring",
     "simulasyon": "Effect Simulation",

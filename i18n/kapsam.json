@@ -511,6 +511,28 @@
       "kabuk.menu.yapayZeka"
      ],
      "gerekce": "TR DEĞİŞTİ — UX-078 (Y562 karar 8, LISTE-243-TAMAM): menü 'Teşhis' demez (tıbbi tanı iddiası yok); bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
+     "once": "Kontrol",
+     "sonra": [
+      "kabuk.menu.seans",
+      "kabuk.menu.deney"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-072 (Y562 soru 1, LISTE-243-TAMAM B2): menü 'Kontrol' → 'Seans' (araştırmada 'Deney (AI Pro)'); bilinçli yeniden adlandırma, gerileme değil — eski ölü anahtar silindi (INC-A-29)"
+    },
+    {
+     "once": "Seans Geçmişi",
+     "sonra": [
+      "kabuk.menu.gecmis"
+     ],
+     "gerekce": "TR DEĞİŞTİ — B4 Geçmiş kabuğu + UX-072 (Y562 soru 1): 'Seans Geçmişi' ve 'AI Geçmişi' tek 'Geçmiş' menüsü (sekmeler Seanslar / Yapay zekâ); eski ölü anahtar silindi (INC-A-29)"
+    },
+    {
+     "once": "AI Geçmişi",
+     "sonra": [
+      "kabuk.menu.gecmis"
+     ],
+     "gerekce": "TR DEĞİŞTİ — B4 Geçmiş kabuğu + UX-072 (Y562 soru 1): 'Seans Geçmişi' ve 'AI Geçmişi' tek 'Geçmiş' menüsü (sekmeler Seanslar / Yapay zekâ); eski ölü anahtar silindi (INC-A-29)"
     }
    ],
    "not": ""
@@ -832,6 +854,20 @@
       "kabuk.menu.akilliTeshis"
      ],
      "gerekce": "TR DEĞİŞTİ — UX-078 (Y562 karar 8, LISTE-243-TAMAM): menü 'Teşhis' demez (tıbbi tanı iddiası yok); bilinçli içerik değişikliği, gerileme değil — sayfa başlığı 'Yapay zekâ ile ön değerlendirme' (anahtar aynı, değer değişti)"
+    },
+    {
+     "once": "Seans Geçmişi",
+     "sonra": [
+      "kabuk.menu.gecmis"
+     ],
+     "gerekce": "TR DEĞİŞTİ — B4 Geçmiş kabuğu + UX-072 (Y562 soru 1): 'Seans Geçmişi' ve 'AI Geçmişi' tek 'Geçmiş' menüsü (sekmeler Seanslar / Yapay zekâ); eski ölü anahtar silindi (INC-A-29)"
+    },
+    {
+     "once": "Geçmiş seansları incele ve rapor al.",
+     "sonra": [
+      "kabuk.sayfa.gecmisAlt"
+     ],
+     "gerekce": "TR DEĞİŞTİ — B4 Geçmiş kabuğu: sayfa alt başlığı tek 'Geçmiş' ekranının (seans + yapay zekâ) alt başlığı oldu; eski ölü anahtar silindi (INC-A-29)"
     }
    ],
    "not": ""
