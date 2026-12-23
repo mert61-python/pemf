@@ -38,6 +38,8 @@ import { apiGet, apiPost } from "@/services/apiClient";
 import { performEmergencyStop } from "@/services/emergencyStop";
 import { kritikMetin } from "@/i18n/kritik";
 import { DashboardScreen } from "@/screens/DashboardScreen";
+import { StyleSheet } from "react-native";
+import { spacing } from "@/theme/tokens";
 
 const BOS_SEANS = { isActive: false, mode: "", frequencyHz: 0, intensityMt: 0, remainingMin: 0, elapsedSec: 0, durationSec: 0 };
 const bobinler = (calisan: boolean) =>
@@ -91,6 +93,18 @@ describe("UX-098 / UX-010 — Ana Ekran'ın üstünde seans kartı", () => {
     expect(ic.getByText("20:00")).toBeTruthy();
     expect(ic.getByLabelText(i18n.t("seans.kart.durdurEtiketi"))).toBeTruthy();
     expect(ic.getByLabelText(kritikMetin("guvenlik.acilDurdur.seansKartiEtiketi"))).toBeTruthy();
+  });
+
+  // G5b-1a gerçek ekran (23-12, 360 × 800, iki tarama koşusu + kare): SessionProgressCard etkin seansta TÜM kartı nabızla 1,08'e büyütür
+  // (merkezden, her yönde ~%4 — telefonda ~15 px). Hasta satırıyla arada 4 px vardı → "Pamuk" kartın altında yarı kesikti, kartın altı
+  // da durum rozetlerine biniyordu (metin-metin ölçüsü kutu örtüşmesini görmez). jsdom yerleşim ölçmez → yapısal karşılık.
+  it("KRİTİK: hasta satırı ile kart arası ve kartın altı nabız taşmasından geniş — hasta adı kartın altında KALMAZ", async () => {
+    oturum = AKTIF;
+    mockSnap = anlik({ activeTreatment: { ...WS_AKTIF }, coils: bobinler(true) });
+    const u = await ciz();
+    const stil = StyleSheet.flatten(kart(u)!.props.style);
+    expect(Number(stil.gap ?? 0)).toBeGreaterThanOrEqual(spacing.xl);
+    expect(Number(stil.paddingBottom ?? 0)).toBeGreaterThanOrEqual(spacing.lg);
   });
 
   it("KRİTİK: kartın Durdur'u seansı durdurur (/session/stop), ACİL DURDUR'u acil durdurmayı gönderir — Kontrol'le aynı yollar", async () => {

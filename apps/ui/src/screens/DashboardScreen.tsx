@@ -287,7 +287,9 @@ const styles = StyleSheet.create({
   // UX-101: bağlantı yokken eski değerler soluk + son bilinen zaman satırı.
   soluk: { opacity: 0.45 },
   // UX-098 / UX-010: üstteki seans kartının kabı (hasta satırı + kart).
-  seansKartiKap: { gap: spacing.xs },
+  // G5b-1a gerçek ekran (23-12): SessionProgressCard etkin seansta TÜM kartı nabızla 1,08'e büyütür (merkezden, her yönde ~%4 — telefonda
+  // ~15 px) → arada 4 px varken hasta adı kartın altında yarı kesikti, kartın altı durum rozetlerine biniyordu. Ara + alt boşluk taşmadan geniş.
+  seansKartiKap: { gap: spacing.xl, paddingBottom: spacing.lg },
   seansHasta: { color: colors.text, fontSize: typography.subtitle, fontWeight: "800" },
   sonBilinen: { color: colors.warning, fontSize: typography.small, fontWeight: "700" },
   internetYok: {
