@@ -119,6 +119,8 @@ _DEGISKEN = [
     (re.compile(r"[A-Za-z]:\\\S*"), "<yol>"),
     (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "<eposta>"),
     (re.compile(r"\b[0-9A-Fa-f]{12,}\b"), "<kimlik>"),
+    # G5b-1a (23-12): Ayarlar'daki cihaz eşleştirme kodu (8 büyük harf + rakam, ikisi de var — "TDSX998Q") her kum243 açılışında yeni.
+    (re.compile(r"\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8}\b"), "<kod>"),
     (re.compile(r"\b\d{1,2}\.\d{1,2}\.\d{4}\b"), "<tarih>"),
     (re.compile(r"\b\d{1,3}:\d{2}(?::\d{2})?\b"), "<saat>"),
 ]

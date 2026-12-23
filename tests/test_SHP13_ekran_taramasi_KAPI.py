@@ -164,6 +164,7 @@ def test_KRITIK_anahtar_DEGISKEN_icerikten_arinmis_kimlik_tarih_saat_yol_eposta(
             "22.12.2026 10:40 (60/90)",
             "📄 Seans alan kaydı başladı: C:\\Users\\kisi\\AppData\\Local\\Te (207/943)",
             "175:17 (81/91)",
+            "Bu cihazın eşleştirme kodu: TDSX998Q (100/210)",
         ],
         disari=["02a721b7ad012d0a1504f2c4d50879b5"],
         kucuk=["gercek.kisi+1@ornek.com.tr 113×29"],
@@ -174,6 +175,7 @@ def test_KRITIK_anahtar_DEGISKEN_icerikten_arinmis_kimlik_tarih_saat_yol_eposta(
             "23.12.2026 9:05 (60/90)",
             "📄 Seans alan kaydı başladı: D:\\veri\\kum (207/943)",
             "19:24 (81/91)",
+            "Bu cihazın eşleştirme kodu: 7KQ2MZ4P (100/214)",
         ],
         disari=["4235c0b9cfd3eee9c04154d43ee0a1c6"],
         kucuk=["demo@example.invalid 113×29"],
@@ -185,6 +187,7 @@ def test_KRITIK_anahtar_DEGISKEN_icerikten_arinmis_kimlik_tarih_saat_yol_eposta(
         "control|telefon|kesik|<tarih> <saat>",
         "control|telefon|kesik|📄 Seans alan kaydı başladı: <yol>",
         "control|telefon|kesik|<saat>",
+        "control|telefon|kesik|Bu cihazın eşleştirme kodu: <kod>",  # G5b-1a: kum243 her açılışta yeni kod
         "control|telefon|disari|<kimlik>",
         "control|telefon|kucuk|<eposta>",
     ):
@@ -195,6 +198,14 @@ def test_KRITIK_anahtar_DEGISKEN_icerikten_arinmis_kimlik_tarih_saat_yol_eposta(
         "control|telefon|binen|7 / 7 ⨯ Ana Ekran",
         "control|telefon|kesik|Bobin 12 hazır",
         "control|telefon|kesik|Sınırlandırılmamış",
+    ]
+    # KARŞIT (<kod>): rakamsız büyük harf sözcük, harfsiz 8 rakam, 7 / 9 karakter ve küçük harfli parça arınmaz
+    assert et.bulgular(_olc(kesik=["DURDURUN", "Seri 12345678 tamam", "STM32F4 kart", "TDSX998QZ", "tdsx998q"])) == [
+        "control|telefon|kesik|DURDURUN",
+        "control|telefon|kesik|STM32F4 kart",
+        "control|telefon|kesik|Seri 12345678 tamam",
+        "control|telefon|kesik|TDSX998QZ",
+        "control|telefon|kesik|tdsx998q",
     ]
 
 
