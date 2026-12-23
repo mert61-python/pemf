@@ -8,12 +8,15 @@
  */
 let mockWs = false;
 let mockTaniCoz: (v: unknown) => void = () => {};
+let mockTaniRed: (e: unknown) => void = () => {};
 const mockTani = jest.fn(
   () =>
-    new Promise((c) => {
+    new Promise((c, r) => {
       mockTaniCoz = c;
+      mockTaniRed = r;
     }),
 );
+const gercekSonrakiTur = setImmediate; // sahte zamanlayıcıdan ÖNCE (beforeEach) yakalanır: işlenmeyen ret bir sonraki turda yayılır
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: mockWs }) }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
 jest.mock("@/services/agTanisi", () => ({
@@ -98,4 +101,32 @@ it("kopuştan sonra rehber kapanırsa geç gelen tanı yazılmaz (sökülmüş /
   await act(async () => {});
   // yeniden açılış kendi tanısını başlatır; kapalıyken gelen eski yanıt kutuya düşmedi
   expect(kutu(u)).toBeNull();
+});
+
+it("kopuştaki tanı HATA verirse sessiz yutulur — kutu boş kalır, işlenmeyen ret (unhandled rejection) YOK", async () => {
+  const u = render(<DevicePairingGuide visible onClose={jest.fn()} />);
+  await act(async () => mockTaniCoz(IZOLASYON));
+  await bagliKopuk(u);
+  // ret işleyicisi yoksa jest testi işlenmeyen ret (unhandled rejection) ile düşürür; iddia eşi aşağıda (işleyici BAĞLI mı).
+  await act(async () => mockTaniRed(new Error("ağ yok")));
+  await new Promise((c) => gercekSonrakiTur(c));
+  expect(kutu(u)).toBeNull();
+});
+
+it("kopuş tanısının sözüne RET İŞLEYİCİSİ bağlanır (iddia eşi — işleyicisiz zincir işlenmeyen ret üretir)", async () => {
+  const u = render(<DevicePairingGuide visible onClose={jest.fn()} />);
+  await act(async () => mockTaniCoz(IZOLASYON));
+  let retIsleyicisi = false;
+  const asili = new Promise<unknown>(() => {}); // hiç çözülmez — yalnız zincirin biçimi ölçülür
+  const izli = {
+    then(tamam?: (v: unknown) => unknown, ret?: (e: unknown) => unknown) {
+      if (ret) retIsleyicisi = true;
+      const q = asili.then(tamam, ret);
+      return { then: q.then.bind(q), catch: (h: (e: unknown) => unknown) => ((retIsleyicisi = true), q.catch(h)) };
+    },
+    catch: (h: (e: unknown) => unknown) => ((retIsleyicisi = true), asili.catch(h)),
+  };
+  mockTani.mockImplementationOnce(() => izli as unknown as Promise<unknown>);
+  await bagliKopuk(u);
+  expect([mockTani.mock.calls.length, retIsleyicisi]).toEqual([2, true]);
 });
