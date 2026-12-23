@@ -49,12 +49,63 @@ def test_UX060_HTML_varsayilan_baslik_katalogla_AYNI():
 def test_UX060_GERCEK_applyLang_basligi_yazar(tmp_path, dil):
     """Dil değişiminde başlığı yazan GERÇEK satır (`applyLang`) katalogdaki yeni değeri gösterir."""
     # Önekle bulunur: yanlış anahtar yazan satır çıkarımda değil DAVRANIŞTA kırmızı verir (mutant ölçülebilir).
-    satir = d.satir(d.ham(), '$("t-sel-title").textContent = ')
+    # INC-C-25 (R4a2-M4): başlık artık kipe göre `secimBasligiYaz`da; ilk kurulum kipi (geri dönüş satırı gizli — HTML varsayılanı).
+    h = d.ham()
+    satir = d.satir(h, 'if (typeof secimBasligiYaz === "function") secimBasligiYaz();')
     out = d.kos(
-        "  const x = t();\n  " + satir.strip() + '\n  OUT.baslik = $("t-sel-title").textContent;',
-        [],
+        '  $("sel-back-wrap").hidden = true;\n  ' + satir.strip() + '\n  OUT.baslik = $("t-sel-title").textContent;',
+        [d.fonksiyon(h, "function secimBasligiYaz()")],
         tmp_path,
         dil=dil,
         ad="ux060",
     )
     assert out["baslik"] == _ui(dil)["selTitle"], out
+
+
+# ── INC-C-25 (R4a-2 R4a2-M4): "Profilleri değiştir" aynı seçim ekranını açıyor; başlık "Hangi bölümleri indirelim?" kalıyordu — oysa işareti
+# kaldırılan KURULU profil "Uygula ve Başlat"ta ayrı onay sorulmadan silinir (profilleriUygula → profilKaldir). Kipe özel başlık + açıklama
+# (TR + EN); GERÇEK show / btn-change / btn-sel-cancel; dil değişimi kipi korur.
+def _kip_parcalari() -> list[str]:
+    h = d.ham()
+    return [
+        "const selected = new Set();",
+        d.satir(h, "const SCREENS = "),
+        d.fonksiyon(h, "function show(id)"),
+        d.varsa_islev(h, "function secimBasligiYaz()"),
+        d.atama(h, '$("btn-change").onclick = () => {'),
+        d.satir(h, '$("btn-sel-cancel").onclick = () =>'),
+    ]
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C25_profilleri_degistir_kipinde_baslik_SILMEYI_soyler(tmp_path, dil):
+    h = d.ham()
+    dil_satiri = d.varsa_satir(h, 'if (typeof secimBasligiYaz === "function") secimBasligiYaz();')
+    senaryo = """
+  const yaz = () => ({ ekran: SCREENS.find((s) => !$(s).hidden), baslik: $("t-sel-title").textContent, aciklama: $("t-sel-lead").textContent });
+  $("sel-back-wrap").hidden = true; show("s-select"); OUT.ilk = yaz();
+  show("s-ready"); $("btn-change").onclick(); OUT.degistir = yaz();
+  LANG = LANG === "tr" ? "en" : "tr"; { const x = t();
+    __DIL_SATIRI__
+  }
+  OUT.dilDegisti = yaz(); LANG = "__D__";
+  $("btn-sel-cancel").onclick(); OUT.geri = yaz();
+  show("s-select"); OUT.yeniden = yaz();
+""".replace("__DIL_SATIRI__", dil_satiri.strip()).replace("__D__", dil)
+    out = d.kos(senaryo, _kip_parcalari(), tmp_path, dil=dil, ad="ux060kip")
+    x, oteki = _ui(dil), _ui("en" if dil == "tr" else "tr")
+    assert out["ilk"]["baslik"] == x["selTitle"] and out["ilk"]["aciklama"] == x["selLead"], out["ilk"]
+    dg = out["degistir"]
+    assert dg["ekran"] == "s-select", dg
+    assert dg["baslik"] == x.get("selTitleDegistir") and dg["aciklama"] == x.get("selLeadDegistir"), (
+        f"INC-C-25 M4: 'Profilleri değiştir' kipinde başlık hâlâ indirmeyi soruyor: {dg}"
+    )
+    assert out["dilDegisti"]["baslik"] == oteki["selTitleDegistir"], f"dil değişimi kipi unuttu: {out['dilDegisti']}"
+    assert out["geri"]["ekran"] == "s-ready" and out["yeniden"]["baslik"] == x["selTitle"], out
+
+
+@pytest.mark.parametrize("dil,sil", [("tr", "silinir"), ("en", "removed")])
+def test_INC_C25_degistir_kipi_aciklamasi_SILMEYI_ve_verinin_KORUNDUGUNU_soyler(dil, sil):
+    lead = _ui(dil)["selLeadDegistir"]
+    assert sil in lead and ("hasta verisi korunur" in lead or "patient data is kept" in lead), lead

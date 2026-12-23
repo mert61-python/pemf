@@ -964,6 +964,16 @@
         // çıkış yollarına serpiştirmek, biri unutulduğunda düğmeyi KALICI kilitlerdi.
         // Kapı zaten açıksa `startKapisiAc` erken döner (bkz. dataset.kapi).
         if (id === "s-ready" && typeof startKapisiAc === "function") startKapisiAc();
+        // INC-C-25 (R4a2-M4): seçim ekranının başlığı o anki KİPE göre (her giriş yolu — "Profilleri değiştir", kaldırma sonrası, ilk kurulum).
+        if (id === "s-select" && typeof secimBasligiYaz === "function") secimBasligiYaz();
+      }
+      /** INC-C-25 (R4a2-M4): seçim ekranı başlığı KİPE göre — ilk kurulum "Hangi bölümleri indirelim?" (UX-060); "Profilleri değiştir"
+       *  (geri dönüş satırı açık) işareti kaldırılan kurulu bölümün bu bilgisayardan SİLİNECEĞİNİ söyler (profilleriUygula ayrı onay
+       *  sormadan kaldırır; kartta "kaldırılacak" rozeti var ama başlık indirmeyi anlatıyordu). */
+      function secimBasligiYaz() {
+        const x = t(), degistir = !$("sel-back-wrap").hidden;
+        $("t-sel-title").textContent = degistir ? x.selTitleDegistir : x.selTitle;
+        $("t-sel-lead").textContent = degistir ? x.selLeadDegistir : x.selLead;
       }
       /** Şu an görünen ekran (arka plandaki manifest işi kullanıcının ekranını ÇALMASIN diye). */
       function curScreen() { return SCREENS.find((s) => !$(s).hidden) || null; }
@@ -1812,7 +1822,7 @@
         $("guide-close").setAttribute("aria-label", x.guideClose);
         if ($("guide") && !$("guide").hidden) renderGuide();
         $("t-detect").textContent = x.detect;
-        $("t-sel-title").textContent = x.selTitle; $("t-sel-lead").textContent = x.selLead;
+        if (typeof secimBasligiYaz === "function") secimBasligiYaz(); // INC-C-25: kipe göre (UX-060 ilk kurulum başlığı)
         $("t-install").textContent = x.install; $("t-sel-cancel").textContent = x.selCancel;
         $("t-pause").textContent = x.pause; $("t-resume").textContent = x.resume; $("t-cancel").textContent = x.cancelDl;
         $("t-ready-title").textContent = x.readyTitle; $("t-ready-lead").textContent = x.readyLead;
