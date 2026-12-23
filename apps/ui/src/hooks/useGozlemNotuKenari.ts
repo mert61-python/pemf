@@ -13,6 +13,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { ObsSession } from "@/components/domain/ObservationNotesModal";
+import { useLiveData } from "@/context/LiveDataContext";
 import { useStmBelirsiz } from "@/hooks/useStmBelirsiz";
 import { useModulSuruyor } from "@/services/moduller";
 import type { ActiveTreatment, DashboardSnapshot } from "@/types/domain";
@@ -26,7 +27,9 @@ import type { ActiveTreatment, DashboardSnapshot } from "@/types/domain";
  * çizer — çubuk görünürken pencere HİÇBİR durumda açık değil. Durum geçince bekleyen not AÇILIR (kaybolmaz).
  */
 export function useGozlemNotuGosterilebilir(snapshot: Partial<DashboardSnapshot>): boolean {
-  const belirsiz = useStmBelirsiz(snapshot);
+  // INC-A-41: uygulama boyu kilit de (ekran STM koptuktan SONRA açıldıysa yerel kilit çalışmayı görmemiştir) — GES'le aynı.
+  const { donanimBelirsiz } = useLiveData();
+  const belirsiz = useStmBelirsiz(snapshot) || donanimBelirsiz === true;
   const modulSuruyor = useModulSuruyor();
   const calisan = (snapshot.coils ?? []).some((c) => c?.running);
   const etkin = snapshot.activeTreatment?.isActive === true;

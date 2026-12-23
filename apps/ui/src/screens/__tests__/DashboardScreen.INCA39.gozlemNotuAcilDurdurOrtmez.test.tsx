@@ -35,9 +35,10 @@ jest.mock("@/hooks/useSessionControl", () => ({
   }),
 }));
 let mockSnap: Record<string, unknown>;
+let mockBelirsiz = false; // uygulama boyu kilit (LiveDataProvider `donanimBelirsiz`) — INC-A-41
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({
-    snapshot: mockSnap, wsConnected: true, eslesmemis: false, sonVeriZamani: null, telemetryStale: false,
+    snapshot: mockSnap, donanimBelirsiz: mockBelirsiz, wsConnected: true, eslesmemis: false, sonVeriZamani: null, telemetryStale: false,
     connectionQuality: "live", haveRealData: true, sensorHistory: {}, unreadCount: 0, markAllRead: jest.fn(),
     clearNotifications: jest.fn(), refresh: jest.fn(), reconnect: jest.fn(), aiVisionFresh: false,
   }),
@@ -82,6 +83,7 @@ function durdur(sonra: Record<string, unknown>) {
 
 beforeEach(() => {
   mockModul = false;
+  mockBelirsiz = false;
 });
 
 describe("INC-A-39 (1) — kayan ACİL DURDUR görünürken gözlem notu penceresi AÇILMAZ (örtmez); durum geçince açılır", () => {
@@ -105,6 +107,22 @@ describe("INC-A-39 (1) — kayan ACİL DURDUR görünürken gözlem notu pencere
     expect(acilDurdurGorunur(u)).toBe(true);
     expect(pencereAcik(u)).toBe(false);
     mockModul = false;
+    u.rerender(<Ekran />);
+    expect(pencereAcik(u)).toBe(true);
+  });
+
+  it("KRİTİK SIRA (INC-A-41): STM ekran açılmadan ÖNCE koptu (yerel kilit çalışmayı görmedi), uygulama boyu kilit belirsiz → pencere KAPALI", () => {
+    mockBelirsiz = true;
+    mockKanca = { isActive: true, treatment: TEDAVI, dbSessionId: 41, durdurmaTeyitsiz: () => false };
+    mockSnap = anlik({ stm: "offline" }); // bobinler running:false (USB kopuk) — bu ekran hiç çalışma görmedi
+    const u = render(<Ekran />);
+    fireEvent.press(u.getByLabelText(i18n.t("seans.kart.durdurEtiketi")));
+    mockKanca = { ...mockKanca, isActive: false, treatment: null };
+    u.rerender(<Ekran />);
+    expect(acilDurdurGorunur(u)).toBe(true);
+    expect(pencereAcik(u)).toBe(false);
+    mockBelirsiz = false;
+    mockSnap = anlik();
     u.rerender(<Ekran />);
     expect(pencereAcik(u)).toBe(true);
   });

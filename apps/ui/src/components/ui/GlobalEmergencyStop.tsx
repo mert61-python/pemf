@@ -74,7 +74,7 @@ export function GlobalEmergencyStop({
    */
   gizle?: boolean;
 }) {
-  const { snapshot } = useLiveData();
+  const { snapshot, donanimBelirsiz } = useLiveData();
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState(false);
   useKritikDil(); // dil değişince yeniden çiz (abonelik bozulursa yedek dilde kalır)
@@ -90,7 +90,10 @@ export function GlobalEmergencyStop({
   // gizliyordu. KURAL: bir kez "çalışıyor" gördüysek (bobin ya da aktif tedavi), STM yeniden çevrimiçi olup "durdu" diyene
   // kadar düğme EKRANDA KALIR. Hiç çalışmamışsa (donanımsız/demo makine) gürültü yapmaz.
   // D1.E03: kural TEK kaynakta (`useStmBelirsiz`) — kabuk söküm kapısı (`useTeardownGuard`) aynı ölçütü kullanır.
-  const belirsiz = useStmBelirsiz(snapshot);
+  // INC-A-41 (Y672 · K-b41, INC-B-30 sınıfı): bileşen başı kilit `useState(false)` ile başlar — STM bobinler sürülürken koptuysa SONRADAN takılan
+  // çubuk (HesapMenusu, Giriş / Karşılama, Kabin pencereleri) çalışmayı hiç görmediği için kendini çizmiyordu. Uygulama boyu kilit
+  // (`donanimBelirsiz` — LiveDataProvider uygulama ömrünce yaşar) da okunur; yerel kilit yanında kalır (sağlayıcısız eski kapılar).
+  const belirsiz = useStmBelirsiz(snapshot) || donanimBelirsiz === true;
 
   // ⚠️ D1.E04 · İG-6.7: TEYİTSİZ acil durdurmadan sonra düğme EKRANDA KALIR. Backend teyitten bağımsız `running:false`
   // yayınlar (canlı durumu sıfırlar) — bu "durdu" kanıtı DEĞİLDİR; eskiden düğme tam burada kalkıyordu (ölçüldü). Teyit:
