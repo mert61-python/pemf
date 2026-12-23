@@ -138,7 +138,7 @@
     "yenidenDene": "Yeniden Dene"
   },
   "gelistiriciModulleri": {
-    "aciklama": "Açıkken Kontrol sekmesinde geliştiricilerin kontrol modülleri seçilebilir. Satılan üründe kapalı kalmalıdır. ACİL DURDUR her durumda çalışan modülleri de durdurur.",
+    "aciklama": "Açıkken Seans (araştırmada Deney) ekranında geliştiricilerin kontrol modülleri seçilebilir. Satılan üründe kapalı kalmalıdır. ACİL DURDUR her durumda çalışan modülleri de durdurur.",
     "anahtar": "Geliştirici modüllerini göster",
     "baslik": "Geliştirici modülleri",
     "hata": "Ayar kaydedilemedi — yeniden deneyin."
