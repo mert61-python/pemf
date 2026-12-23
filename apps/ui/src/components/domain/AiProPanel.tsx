@@ -1425,7 +1425,7 @@ export function AiProPanel({
     setIsaretDenetleniyor(true);
     setIsaretSonucu(null);
     await vazgec();
-    const r = await apiPost<{ isaret?: { gecerli?: boolean; yazildi?: boolean; eylem?: string | null } } | null>(
+    const r = await apiPost<{ isaret?: { gecerli?: boolean; yazildi?: boolean; eylem?: string | null; neden?: string | null } } | null>(
       "/ai/pro/kalibrasyon/isaret",
       {},
       null,
@@ -1435,7 +1435,9 @@ export function AiProPanel({
     setIsaretDenetleniyor(false);
     // UX-080: "İşaretleri denetle ve SÜRDÜR" — iyi poz (yazıldı ya da zaten güncel) bulunduysa hazırlık KENDİLİĞİNDEN sürer (start()
     // kapıları zaten geçilmişti; örneksiz onayı yeniden sorulmaz); bulunamadıysa neden + eylem yerinde (hazırlık durmuş kalır).
-    if (i && (i.yazildi || i.gecerli)) {
+    // INC-B-19 (GY-1): `gecerli` tek başına başarı DEĞİL — sunucu `yazilamadi` (poz diske yazılamadı) ve bilinmeyen nedenlerde de gecerli
+    // döner; panel sürdürüp aynı kilide dönüyordu. Sürdürme yalnız yazıldıysa ya da neden yok / "aday" (tek uyumlu poz, sonraki kare doğrular).
+    if (i && (i.yazildi || (i.gecerli && (!i.neden || i.neden === "aday")))) {
       setIsaretSonucu(null);
       await hazirligiSurdur();
       return;
@@ -1626,7 +1628,8 @@ export function AiProPanel({
         })
       : asamaMetni;
   /** Seans ya da hazırlık sürerken model değiştirilemez (backend de 409 döndürür). */
-  const modelKilitli = running || hazirlik;
+  // INC-B-19 (PUI-03): işaret denetimi (≤ 30 sn) sürerken hazırlık durmuştur — model / kalibrasyon / Başlat açık kalıp sürdürmeyle yarışıyordu.
+  const modelKilitli = running || hazirlik || isaretDenetleniyor;
   /**
    * BAŞLAT KAPISI — düğme pasifse SEBEBİ erişilebilirlik ipucunda söylenir. `start()` içindeki
    * kapılar KALDIRILMADI: düğme pasif olsa da (klavye/otomasyon) çağrı gelebilir.
@@ -1642,7 +1645,7 @@ export function AiProPanel({
    *  öbürleri kalkar (kedi ekranı AYNEN). Tek çıkış HİÇ kilitlenmez (Y47: kilit yalnız başlatma yönünde — hazırlık sürerken kart
    *  yoklaması `fantomEksik`'i sonradan getirse de durdurulabilir). */
   const hazirlikCikisi = arastirmaKipi && hazirlik && !running;
-  const toggleKilitli = !running && !hazirlikCikisi && (busy || baslatKapali);
+  const toggleKilitli = !running && !hazirlikCikisi && (busy || baslatKapali || isaretDenetleniyor);
   /** Y142: kedi panelinde sürüş KAPALI (durum ucu söyledi) → başlatma düğmesi yalnız analiz + öneri yapar ve bunu SÖYLER. */
   const kediSurusKapali = !arastirmaKipi && kediSurusAcik === false;
   const ornekSozluk = profilSozlugu({ researcher: arastirmaKipi }); // UX-036
@@ -1981,7 +1984,8 @@ export function AiProPanel({
               <Text style={styles.hazirlikIlerleme} testID="aipro-hazirlik-ilerleme">
                 {t("ai.pro.hazirlikIlerleme", {
                   kamera: overlayB64 ? "✓" : "◌",
-                  konum: yontemAktif ? "✓" : "◌",
+                  // INC-B-19 (G5b3a-4): kapı kesiyorken (kamera oynamış / kalite …) "✓ kabin konumu" DENMEZ — konum yöntemi bilinse de kullanılamıyor
+                  konum: yontemAktif && !kapiEylemAktif && !kapiUyari ? "✓" : "◌",
                   ozne: (ozneVar || catDetected) ? "✓" : "◌",
                   ozneAdi: modelProf.ozne,
                 })}
