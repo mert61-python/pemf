@@ -612,7 +612,9 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
     <Text style={[styles.durum, styles.dikkat]} testID="kabin-kalibrasyonu-eski">
       {t("ai.kalibrasyon.eski", { tarih: String(durum?.eskiTarih ?? "").slice(0, 16).replace("T", " ") })}
     </Text>
-  ) : isaretMetni ? (
+  ) : isaretMetni && (isaretSayili || durum?.gecerli) ? (
+    // INC-B-24 (b) (Y660): kabin KURULMAMIŞKEN (geçerli değil + işaret sayımı yok) "henüz denetlenmedi — 'İşaretleri denetle'ye basın" satırı
+    // ÇİZİLMEZ: o düğme günlük kartta yok (sihirbazın 2. adımında — orada satır AYNEN); tek yönerge kurulum satırı + "Kabini hazırla".
     <Text
       style={[styles.durum, durum?.gecerli ? (sonGecersiz ? styles.dikkat : styles.iyi) : styles.uyari]}
       testID="kabin-kalibrasyonu-isaret-durum"

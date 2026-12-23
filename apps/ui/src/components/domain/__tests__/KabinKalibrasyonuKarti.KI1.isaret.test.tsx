@@ -125,9 +125,9 @@ it("KRİTİK: İşaretleri denetle → sunucu (KAMERA süresi) → işaretli kar
 it("durum satırları: denetlenmedi · elle kalibrasyon kaynağı · kamera oynamış · durum yokken satır yok", async () => {
   mockGet.mockResolvedValueOnce({ ...YOK, isaret: { ...YOK.isaret, gorunen: null, toplam: null } });
   const e = render(<KabinKalibrasyonuKarti model="petri" />);
-  await waitFor(() =>
-    expect(e.getByTestId("kabin-kalibrasyonu-isaret-durum").props.children).toBe(TR["ai.kalibrasyon.isaret.durumBilinmiyor"]),
-  );
+  // INC-B-24 (b): kabin kurulmamışken günlük kartta işaret satırı YOK (tek yönerge "Kabini hazırla"); satır sihirbazın işaret adımında
+  await waitFor(() => expect(e.queryByTestId("kabin-kurulum-gerekli")).not.toBeNull());
+  expect(e.queryByTestId("kabin-kalibrasyonu-isaret-durum")).toBeNull();
   e.unmount();
   mockGet.mockResolvedValueOnce({ var: true, gecerli: true, kaynak: "elle", tarih: "2026-11-13T14:45:00", konumSayisi: 2, izdusumHatasiPx: 1.2, isaret: { ...ISARET, gorunen: null, toplam: null } });
   const e2 = render(<KabinKalibrasyonuKarti model="petri" />);

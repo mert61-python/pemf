@@ -1277,7 +1277,7 @@
       "olculemedi": "The position could not be measured — the cabin marker (the square code on the back wall) is not visible in the frame. Adjust the camera so that the marker and the target stay in the same frame.",
       "olculuyor": "3D position being measured — the camera is on, waiting for the first measurement."
     },
-    "kalibrasyonYok": "The cabin is not calibrated — the position cannot be measured. With the cabin markers in view, press «Check markers» on the Cabin calibration card (stop the preparation first if it is running).",
+    "kalibrasyonYok": "The cabin is not calibrated — the position cannot be measured. Press «Set up the cabin» on the Cabin calibration card (stop the preparation first if it is running).",
     "kamera": {
       "cevirEtiketi": "Flip the camera (front/back)",
       "durdu": "AI Pro stopped.",
