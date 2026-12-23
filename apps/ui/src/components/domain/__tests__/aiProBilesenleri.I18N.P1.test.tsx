@@ -691,8 +691,12 @@ describe("PemfKapisiKutusu", () => {
     m = metin(render(<PemfKapisiKutusu model="fantom" reliable kapi={KAPI({ surulebilir: true })} />));
     expect(m).toContain("✔ PEMF input is valid");
     expect(m).toContain("✔ Tumor detection: reliable");
-    m = metin(render(<PemfKapisiKutusu model="fantom" reliable={null} kapi={KAPI({})} />));
-    expect(m).not.toContain("detection is");
+    // INC-B-15 (R4a3-T2): UX-043 sonrası EN metinlerde "detection is" YOK → eski iddia boşta geçiyordu. Ölçülmemiş güvenilirlik
+    // (reliable null / alan yok) tespit satırı ÇİZMEZ — "NOT reliable" diye gösterilmez.
+    const yok = render(<PemfKapisiKutusu model="fantom" reliable={null} kapi={KAPI({})} />);
+    expect(yok.queryByTestId("pemf-kapisi-tespit")).toBeNull();
+    expect(metin(yok)).not.toContain("Tumor detection");
+    expect(render(<PemfKapisiKutusu model="fantom" kapi={KAPI({})} />).queryByTestId("pemf-kapisi-tespit")).toBeNull();
   });
 });
 
