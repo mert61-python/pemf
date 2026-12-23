@@ -732,7 +732,6 @@
     "kareZamanAsimi": "The cabin camera did not deliver a frame in time — check the camera cable, close any other app using the camera and try again.",
     "kaydedildi": "Calibration saved.",
     "kaydet": "Save calibration",
-    "kilitli": "The calibration cannot be changed while AI Pro preparation / a session is running.",
     "kimlik": {
       "ayni": "Cabin ID: the calibration belongs to this board ({{deger}}).",
       "bilinmiyor": "Cabin ID could not be checked — the board is not connected (calibration board {{deger}}).",
@@ -1232,8 +1231,7 @@
     "hedefOrganEtiket": "Target organ: {{name}}",
     "isaretDenetle": {
       "etiket": "Stop the preparation and find the position again from the cabin markers",
-      "surdur": "Check markers and continue",
-      "yenidenBaslat": "Start the preparation again."
+      "surdur": "Check markers and continue"
     },
     "kalan": "Remaining",
     "kalibrasyon": {

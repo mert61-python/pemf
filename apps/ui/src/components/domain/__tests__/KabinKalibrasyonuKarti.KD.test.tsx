@@ -306,7 +306,7 @@ it("KRİTİK: hazırlık / seans sürerken (kilitli) kalibre et, doğrula, taban
   expect(await ekran.findByTestId("kabin-kalibrasyonu-isaret-durum")).toBeTruthy();
   for (const id of ["isaret-denetle", "dogrula-baslat", "gelismis-ac", "elle-ac", "baslat", "numune-ac", "taban-uygula", "fantom-kaydet", "devam-et", "yeniden-kare"]) expect(ekran.queryByTestId(`kabin-kalibrasyonu-${id}`)).toBeNull();
   expect(mockPost).not.toHaveBeenCalled();
-  expect(ekran.queryByText(TR["ai.kalibrasyon.kilitli"])).toBeNull(); // UX-092: sürekli "değiştirilemez" satırı yok
+  expect(ekran.queryByText(/kalibrasyon değiştirilemez/)).toBeNull(); // UX-092: sürekli "değiştirilemez" satırı yok (anahtar silindi — INC-B-12)
 });
 
 it("TR + EN: başlık, köşe adları ve sabit metinler iki dilde (TR birebir)", async () => {

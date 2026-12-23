@@ -732,7 +732,6 @@
     "kareZamanAsimi": "Kabin kamerası zamanında kare vermedi — kamera kablosunu kontrol edin, kamerayı kullanan başka uygulamayı kapatın ve yeniden deneyin.",
     "kaydedildi": "Kalibrasyon kaydedildi.",
     "kaydet": "Kalibrasyonu kaydet",
-    "kilitli": "AI Pro hazırlığı / seansı sürerken kalibrasyon değiştirilemez.",
     "kimlik": {
       "ayni": "Kabin kimliği: kalibrasyon bu karta ait ({{deger}}).",
       "bilinmiyor": "Kabin kimliği denetlenemedi — kart bağlı değil (kalibrasyonun kartı {{deger}}).",
@@ -1232,8 +1231,7 @@
     "hedefOrganEtiket": "Hedef organ: {{name}}",
     "isaretDenetle": {
       "etiket": "Hazırlığı durdurup kabin işaretlerinden konumu yeniden bul",
-      "surdur": "İşaretleri denetle ve sürdür",
-      "yenidenBaslat": "Hazırlığı yeniden başlatın."
+      "surdur": "İşaretleri denetle ve sürdür"
     },
     "kalan": "Kalan",
     "kalibrasyon": {
