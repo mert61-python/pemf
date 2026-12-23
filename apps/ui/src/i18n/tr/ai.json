@@ -698,10 +698,6 @@
       "kaydet": "Fantom ayarını kaydet"
     },
     "fantomEksik": "⚠ Fantom kalınlığını girin — AI Pro hazırlığı kalınlık olmadan başlamaz (aşağıda, Örnek ayarları). Tümör derinliği boşsa 0 (yüzey) sayılır.",
-    "gelismis": {
-      "ac": "Gelişmiş (elle kalibrasyon, paket) ▸",
-      "kapat": "Gelişmiş ▾"
-    },
     "gorusAlani": "Kamera tabanda ön profil çıkıntısından ilk ~{{on}} cm'yi görmüyor (kör bölge) — örneği halkaların içine koyun.",
     "hata": "Kalibrasyon isteği başarısız — yeniden deneyin.",
     "hesapla": "Hesapla",
@@ -754,6 +750,40 @@
       "onSag": "Ön-sağ",
       "onSol": "Ön-sol"
     },
+    "kurulum": {
+      "ac": "Kabini hazırla",
+      "adimNo": "Kabin kurulumu · Adım {{n}} / {{toplam}}",
+      "alan": {
+        "aciklama": "Manyetik alan modelinin bu kabine ait ölçüsüdür; kalibrasyonu yapılmış bilgisayardan zip olarak alınır. Şimdi yoksa bu adımı geçip sonra Servis'ten yükleyebilirsiniz.",
+        "baslik": "Alan kalibrasyonu"
+      },
+      "altlik": {
+        "aciklama": "Petri / fantom bir altlığın üstündeyse lensten örnek tabanına uzaklığı girin; altlık kullanmıyorsanız İleri'ye basın (sonra Örnek ayarları'ndan da değiştirilir).",
+        "baslik": "Örnek altlığı",
+        "onceIsaret": "Önce kabin işaretleri bulunmalı (2. adım)."
+      },
+      "baslik": "Kabin kurulumu",
+      "birKez": "Bir kez yapılır · yaklaşık 3 dk",
+      "bitir": "Bitir",
+      "gerekli": "Kabin hazır değil — kurulum tamamlanmadı.",
+      "geri": "Geri",
+      "ileri": "İleri",
+      "isaret": {
+        "aciklama": "Kabini boşaltın, kapağı kapatın, ışığı açın. Kamera iki yeşil halkayı ve taban çerçevesindeki siyah klipsleri görmeli; ölçü gerekmez. Sonra 'İşaretleri denetle'ye basın.",
+        "baslik": "Kabin işaretleri"
+      },
+      "kamera": {
+        "aciklama": "Kabini üstten gören kabin kamerasını seçin. Kamera seçili ve bağlıysa İleri'ye basın.",
+        "baskaBilgisayar": "Kabin kamerası, cihazın bağlı olduğu bilgisayardaki uygulamadan seçilir.",
+        "baslik": "Kamera"
+      },
+      "korBolge": {
+        "aciklama": "Kamera camların dibini göremez — örneği her zaman halkaların içine koyun.",
+        "baslik": "Kör bölge",
+        "bilinmiyor": "Kör bölge, kabin işaretleri bulununca hesaplanır."
+      },
+      "yenidenAc": "Kurulum sihirbazını aç"
+    },
     "lens": {
       "on": "Ön — profilin iç çıkıntısına (cm)",
       "sol": "Sol — profilin iç çıkıntısına (cm)",
@@ -800,6 +830,13 @@
     },
     "plakaYuksekligi": "Plaka yüksekliği (cm)",
     "sahneYok": "Kalibrasyon karesinde sabit sahne zayıf — kamera kayması yalnız kuyu aralığından denetlenir; fantom sürülemez. Kabin tabanına desenli bir bant yapıştırıp yeniden kalibre edin.",
+    "servis": {
+      "ac": "Servis ›",
+      "acEtiket": "Kabin servisini aç (kurulum yapan / teknik destek)",
+      "baslik": "Kabin servisi",
+      "isaretBaslik": "Kabin işaretleri",
+      "kim": "Kurulum yapan / teknik destek işleri — günlük deneyde gerekmez."
+    },
     "solCm": "Sol — profilin iç çıkıntısına (cm)",
     "sonuc": {
       "capraz": "Çapraz doğrulama (her konum kalanlarla): {{liste}} cm",

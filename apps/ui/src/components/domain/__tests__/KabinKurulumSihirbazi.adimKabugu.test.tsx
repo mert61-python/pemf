@@ -1,0 +1,51 @@
+/**
+ * Kabin kurulum sihirbazı ADIM KABUĞU (istem 136B G5b-3b, B1 İDEAL): neredeyim (✓ biten · ● şimdiki · numaralı sonraki), adım başlığı /
+ * açıklaması / durum satırı (iyi yeşil, değilse uyarı), Geri (ilk adımda pasif) / İleri / son adımda Bitir (= kapat), her açılışta 1. adım.
+ * İleri hiçbir adımda KİLİTLENMEZ (eksik, adımın durum satırında söylenir). Adım yoksa pencere çizilmez.
+ */
+import { fireEvent, render } from "@testing-library/react-native";
+import React from "react";
+import { StyleSheet, Text } from "react-native";
+
+import { KabinKurulumSihirbazi, type KurulumAdimi } from "@/components/domain/KabinKurulumSihirbazi";
+import { colors } from "@/theme/tokens";
+
+const ADIMLAR: KurulumAdimi[] = [
+  { anahtar: "a", baslik: "Bir", aciklama: "birinci", durum: { metin: "tamam", iyi: true }, govde: <Text testID="govde-a">A</Text> },
+  { anahtar: "b", baslik: "İki", aciklama: "ikinci", durum: { metin: "eksik", iyi: false } },
+  { anahtar: "c", baslik: "Üç", aciklama: "üçüncü" },
+];
+
+it("adım gezintisi: ilerleme işaretleri, durum renkleri, Geri / İleri / Bitir; yeniden açılınca 1. adım", () => {
+  const kapat = jest.fn();
+  const u = render(<KabinKurulumSihirbazi visible adimlar={ADIMLAR} onKapat={kapat} />);
+  expect(u.queryByText("● Bir")).not.toBeNull();
+  expect(u.getByText("2 İki")).toBeTruthy();
+  expect(u.getByTestId("govde-a")).toBeTruthy();
+  expect(StyleSheet.flatten(u.getByTestId("kabin-kurulum-durum").props.style).color).toBe(colors.success);
+  fireEvent.press(u.getByTestId("kabin-kurulum-geri")); // ilk adımda pasif — yer değişmez
+  expect(u.getByTestId("kabin-kurulum-adim-a")).toBeTruthy();
+  fireEvent.press(u.getByTestId("kabin-kurulum-ileri"));
+  expect(u.queryByText("✓ Bir")).not.toBeNull();
+  expect(u.queryByText("● İki")).not.toBeNull();
+  expect(StyleSheet.flatten(u.getByTestId("kabin-kurulum-durum").props.style).color).toBe(colors.warning);
+  fireEvent.press(u.getByTestId("kabin-kurulum-ileri"));
+  expect(u.queryByTestId("kabin-kurulum-durum")).toBeNull();
+  expect(u.queryByTestId("kabin-kurulum-ileri")).toBeNull();
+  fireEvent.press(u.getByTestId("kabin-kurulum-bitir"));
+  expect(kapat).toHaveBeenCalledTimes(1);
+  u.rerender(<KabinKurulumSihirbazi visible={false} adimlar={ADIMLAR} onKapat={kapat} />);
+  u.rerender(<KabinKurulumSihirbazi visible adimlar={ADIMLAR} onKapat={kapat} />);
+  expect(u.queryByTestId("kabin-kurulum-adim-a")).not.toBeNull();
+});
+
+it("adım listesi kısalırsa son adıma sınırlanır; adım yoksa pencere çizilmez", () => {
+  const u = render(<KabinKurulumSihirbazi visible adimlar={ADIMLAR} onKapat={() => {}} />);
+  fireEvent.press(u.getByTestId("kabin-kurulum-ileri"));
+  fireEvent.press(u.getByTestId("kabin-kurulum-ileri"));
+  u.rerender(<KabinKurulumSihirbazi visible adimlar={ADIMLAR.slice(0, 2)} onKapat={() => {}} />);
+  expect(u.getByTestId("kabin-kurulum-adim-b")).toBeTruthy();
+  expect(u.getByTestId("kabin-kurulum-bitir")).toBeTruthy();
+  u.rerender(<KabinKurulumSihirbazi visible adimlar={[]} onKapat={() => {}} />);
+  expect(u.queryByTestId("kabin-kurulum")).toBeNull();
+});

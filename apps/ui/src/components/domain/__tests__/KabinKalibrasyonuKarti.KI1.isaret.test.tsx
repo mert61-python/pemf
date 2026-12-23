@@ -17,6 +17,12 @@ const mockGet = jest.fn();
 const mockPost = jest.fn();
 
 import { KabinKalibrasyonuKarti } from "@/components/domain/KabinKalibrasyonuKarti";
+
+/** UX-094 / UX-095 (G5b-3b): kabin HAZIRKEN "İşaretleri denetle" / "Doğrula" günlük kartta değil "Kabin servisi"nde — günlükte yoksa servisi açar. */
+const servisteBul = (e: { queryByTestId: (id: string) => unknown; getByTestId: (id: string) => any }, id: string) => {
+  if (!e.queryByTestId(id)) fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
+  return e.getByTestId(id);
+};
 import { EN, TR } from "@/i18n/__tests__/kaynakMetni";
 
 const doldur = (m: string, p: Record<string, string | number>) => Object.entries(p).reduce((s, [k, v]) => s.split(`{{${k}}}`).join(String(v)), m);
@@ -46,13 +52,15 @@ it("KRİTİK: normal ekranda ÖLÇÜ İSTENMEZ — cetvel / Kalibre et / Doğrul
   expect((await e.findByTestId("kabin-kalibrasyonu-isaret-durum")).props.children).toBe(
     doldur(TR["ai.kalibrasyon.isaret.durumHazir"], { n: 8, toplam: 9 }),
   );
-  // KA KP15: Doğrula artık TEMEL akışta (İşaretleri denetle'nin yanında); cetvelli elle akış "Gelişmiş" katında
-  expect(e.getByTestId("kabin-kalibrasyonu-dogrula-baslat")).toBeTruthy();
-  for (const id of ["baslat", "devam-et", "sol-0", "lens-sol", "hesapla", "durum", "elle"]) {
+  // G5b-3b (UX-094 / UX-095): kabin hazırken günlük kartta ölçü / düğme YOK — İşaretleri denetle, Doğrula, açıklama "Kabin servisi"nde
+  for (const id of ["baslat", "devam-et", "sol-0", "lens-sol", "hesapla", "durum", "elle", "isaret-denetle", "dogrula-baslat"]) {
     expect(e.queryByTestId(`kabin-kalibrasyonu-${id}`)).toBeNull();
   }
-  expect(e.getByTestId("kabin-kalibrasyonu-isaret-denetle")).toBeTruthy();
+  expect(e.queryByText(TR["ai.kalibrasyon.isaret.aciklama"])).toBeNull();
+  expect(servisteBul(e, "kabin-kalibrasyonu-dogrula-baslat")).toBeTruthy();
+  expect(e.queryByTestId("kabin-kalibrasyonu-isaret-denetle")).not.toBeNull();
   expect(e.getByText(TR["ai.kalibrasyon.isaret.aciklama"])).toBeTruthy();
+  fireEvent.press(e.getByTestId("kabin-servisi-kapat"));
   // KA KP15: örnek tabanı (sahibin ayarı) "Örnek ayarları" katında — kapalı, başlıkta özet; açılınca erişilir
   expect(e.queryByTestId("kabin-kalibrasyonu-taban")).toBeNull();
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-numune-ac"));
@@ -81,9 +89,9 @@ it("KRİTİK: İşaretleri denetle → sunucu (KAMERA süresi) → işaretli kar
   );
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon durum satırı "Gelişmiş" katında
   expect(e.getByTestId("kabin-kalibrasyonu-durum").props.children).toBe("SUNUCU: konum hazır değil");
-  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-isaret-denetle"));
+  fireEvent.press(servisteBul(e, "kabin-kalibrasyonu-isaret-denetle"));
   expect(await e.findByTestId("kabin-kalibrasyonu-isaret-araniyor")).toBeTruthy();
-  expect(e.getByTestId("kabin-kalibrasyonu-isaret-denetle").props.accessibilityState?.disabled).toBe(true);
+  expect(servisteBul(e, "kabin-kalibrasyonu-isaret-denetle").props.accessibilityState?.disabled).toBe(true);
   expect(mockPost.mock.calls[0][0]).toBe("/ai/pro/kalibrasyon/isaret");
   expect(mockPost.mock.calls[0][3].timeoutMs).toBe(120000);
   await act(async () => bitir());
@@ -94,24 +102,24 @@ it("KRİTİK: İşaretleri denetle → sunucu (KAMERA süresi) → işaretli kar
   expect(e.queryByTestId("kabin-kalibrasyonu-durum")).toBeNull(); // işaret kaynağında eski durum satırı yok
   // ikinci denetim: aynı poz → güncel; görüntüsüz yanıt → kare kalkar
   cevap = { isaret: { gecerli: true, yazildi: false, eylem: null }, image_base64: null, kareBoyutu: null, durum: HAZIR };
-  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-isaret-denetle"));
+  fireEvent.press(servisteBul(e, "kabin-kalibrasyonu-isaret-denetle"));
   await act(async () => bitir());
   await waitFor(() => expect(e.getByTestId("kabin-kalibrasyonu-mesaj").props.children).toBe(TR["ai.kalibrasyon.isaret.guncel"]));
   expect(e.queryByTestId("kabin-kalibrasyonu-isaret-kare")).toBeNull();
   // bulunamadı: sunucunun EYLEM metni; eylemsiz yanıt → genel hata metni
   cevap = { isaret: { gecerli: false, yazildi: false, eylem: "SUNUCU: halkalar kapalı" }, image_base64: null, kareBoyutu: null, durum: YOK };
-  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-isaret-denetle"));
+  fireEvent.press(servisteBul(e, "kabin-kalibrasyonu-isaret-denetle"));
   await act(async () => bitir());
   await waitFor(() => expect(e.getByTestId("kabin-kalibrasyonu-mesaj").props.children).toBe("SUNUCU: halkalar kapalı"));
   cevap = { isaret: { gecerli: false, yazildi: false, eylem: null }, image_base64: "QUJD", kareBoyutu: null, durum: YOK };
-  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-isaret-denetle"));
+  fireEvent.press(servisteBul(e, "kabin-kalibrasyonu-isaret-denetle"));
   await act(async () => bitir());
   await waitFor(() => expect(e.getByTestId("kabin-kalibrasyonu-mesaj").props.children).toBe(TR["ai.kalibrasyon.hata"]));
   // ağ hatası (null) → durum değişmez
   cevap = null;
-  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-isaret-denetle"));
+  fireEvent.press(servisteBul(e, "kabin-kalibrasyonu-isaret-denetle"));
   await act(async () => bitir());
-  await waitFor(() => expect(e.getByTestId("kabin-kalibrasyonu-isaret-denetle").props.accessibilityState?.disabled).toBe(false));
+  await waitFor(() => expect(servisteBul(e, "kabin-kalibrasyonu-isaret-denetle").props.accessibilityState?.disabled).toBe(false));
 });
 
 it("durum satırları: denetlenmedi · elle kalibrasyon kaynağı · kamera oynamış · durum yokken satır yok", async () => {
@@ -204,9 +212,9 @@ it("Elle kalibrasyon bölümü aç / kapa · kilitliyken kart katlı (UX-081: İ
   k.unmount();
   const e = render(<KabinKalibrasyonuKarti model="petri" />);
   await e.findByTestId("kabin-kalibrasyonu-isaret-durum");
-  expect(e.getByText(EN["ai.kalibrasyon.isaret.aciklama"])).toBeTruthy();
-  expect(e.queryByText(EN["ai.kalibrasyon.isaret.elleAc"])).toBeNull(); // KA KP15: elle kalibrasyon "Gelişmiş" katında (kapalı)
+  expect(e.queryByText(EN["ai.kalibrasyon.isaret.elleAc"])).toBeNull(); // elle kalibrasyon "Kabin servisi"nde (G5b-3b)
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
+  expect(e.getByText(EN["ai.kalibrasyon.isaret.aciklama"])).toBeTruthy();
   expect(e.getByText(EN["ai.kalibrasyon.isaret.elleAc"])).toBeTruthy();
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac"));
   expect(e.getByTestId("kabin-kalibrasyonu-elle")).toBeTruthy();

@@ -18,6 +18,12 @@ const mockPost = jest.fn();
 import i18n from "i18next";
 import { KabinKalibrasyonuKarti } from "@/components/domain/KabinKalibrasyonuKarti";
 
+/** UX-094 / UX-095 (G5b-3b): kabin HAZIRKEN "İşaretleri denetle" / "Doğrula" günlük kartta değil "Kabin servisi"nde — günlükte yoksa servisi açar. */
+const servisteBul = (e: { queryByTestId: (id: string) => unknown; getByTestId: (id: string) => any }, id: string) => {
+  if (!e.queryByTestId(id)) fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
+  return e.getByTestId(id);
+};
+
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const SUNUCU_TR = require("../../../../../backend/i18n/tr.json");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -39,7 +45,7 @@ async function geometriReddiKaresi(metin: string) {
   mockPost.mockResolvedValue({ ...KARE, plaka: { bulundu: false, kuyuSayisi: 0, kareSayisi: 4, neden: "geometri", olcu: { uzunMm: 97, kisaMm: 60 }, metin } });
   const e = render(<KabinKalibrasyonuKarti model="petri" />);
   await act(async () => {});
-  await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-dogrula-baslat")); });
+  { const d = servisteBul(e, "kabin-kalibrasyonu-dogrula-baslat"); await act(async () => { fireEvent.press(d); }); } // servis act DIŞINDA açılır
   await act(async () => {});
   return e;
 }

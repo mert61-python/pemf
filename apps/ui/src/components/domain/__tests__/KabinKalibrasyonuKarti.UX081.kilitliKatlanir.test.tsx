@@ -5,7 +5,7 @@
  * başlık + durum + doğruluk uyarıları (eski kalibrasyon, fantom kalınlığı eksik) KALIR; düğme yok, istek yok; yoklama sürer (geç gelen
  * durum katlı satırda da yenilenir — S-242.5). Kilitsiz kartta TEK "İşaretleri denetle". Y556: hazırlıkta ekran kısalır, tık artmaz.
  */
-import { act, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 
 jest.mock("@/services/apiClient", () => ({
   apiGet: (...a: unknown[]) => mockGet(...a),
@@ -71,10 +71,12 @@ it("UX-081 GEÇ GELEN VERİ: katlıyken yoklama sürer — sonradan gelen durum 
   expect(u.getByTestId("kabin-kalibrasyonu-isaret-durum").props.children).toBe("Kabin işaretleri: 8 / 9 görünüyor · konum hazır");
 });
 
-it("KARŞIT UX-081: kilitsiz kartta TEK 'İşaretleri denetle' + açıklama + katlar", async () => {
+it("KARŞIT UX-081 + G5b-3b: kilitsiz kartta Servis › açıcısı; serviste TEK 'İşaretleri denetle' + açıklama", async () => {
   const u = await ciz(<KabinKalibrasyonuKarti model="petri" />);
-  expect(u.queryAllByTestId("kabin-kalibrasyonu-isaret-denetle")).toHaveLength(1);
+  expect(u.queryAllByTestId("kabin-kalibrasyonu-isaret-denetle")).toHaveLength(0); // kabin hazır: günlük kartta düğme yok
   expect(u.queryByTestId("kabin-kalibrasyonu-gelismis-ac")).not.toBeNull();
+  fireEvent.press(u.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
+  expect(u.queryAllByTestId("kabin-kalibrasyonu-isaret-denetle")).toHaveLength(1);
   expect(u.queryByText(/kabinin sabit işaretlerinden/)).not.toBeNull();
 });
 

@@ -59,21 +59,25 @@ async function ekran(model: "petri" | "fantom" = "petri", kilitli = false) {
   await e.findByTestId("kabin-kalibrasyonu-isaret-durum");
   return e;
 }
+/** UX-094 / UX-095 (G5b-3b): kurulum / servis işleri (İşaretleri denetle, Doğrula, elle kalibrasyon, devam, paket) "Kabin servisi" penceresinde. */
+const servis = (e: ReturnType<typeof render>) => fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
 
-it("KRİTİK KP15: ilk çizimde İşaretleri denetle + Doğrula görünür; elle / devam / notlar / taban / fantom / paket GİZLİ; iki kat kapalı", async () => {
+it("KRİTİK KP15 + G5b-3b: kabin HAZIRKEN günlük kartta yalnız durum + Servis › + Örnek ayarları — denetle / Doğrula / elle / devam / notlar GİZLİ", async () => {
   const e = await ekran("fantom");
-  expect(e.getByTestId("kabin-kalibrasyonu-isaret-denetle")).toBeTruthy();
-  expect(e.getByTestId("kabin-kalibrasyonu-dogrula-baslat")).toBeTruthy();
+  expect(e.queryByTestId("kabin-kalibrasyonu-isaret-denetle")).toBeNull();
+  expect(e.queryByTestId("kabin-kalibrasyonu-dogrula-baslat")).toBeNull();
   for (const id of GIZLI) expect(e.queryByTestId(`kabin-kalibrasyonu-${id}`)).toBeNull();
   expect(e.getByTestId("kabin-kalibrasyonu-numune-ac")).toBeTruthy();
   expect(e.getByText("Örnek ayarları ▸")).toBeTruthy();
   expect(e.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Örnek tabanı +1.5 cm · Fantom 3.0 cm");
-  expect(e.getByText("Gelişmiş (elle kalibrasyon, paket) ▸")).toBeTruthy();
+  expect(e.getByText("Servis ›")).toBeTruthy();
+  expect(e.queryByTestId("kabin-servisi")).toBeNull();
   expect(mockPost).not.toHaveBeenCalled();
 });
 
-it("KRİTİK KP15: Doğrula TEMEL akışta — kare + köşe girişleri (profil etiketi) → aynı uç → doğrulama sonucu (Gelişmiş açılmadan)", async () => {
+it("KRİTİK KP15: Doğrula Serviste — kare + köşe girişleri (profil etiketi) → aynı uç → doğrulama sonucu", async () => {
   const e = await ekran();
+  servis(e);
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-dogrula-baslat")); });
   await e.findByTestId("kabin-kalibrasyonu-kare");
   expect(mockPost.mock.calls[0][0]).toBe("/ai/pro/kalibrasyon/kare");
@@ -85,7 +89,6 @@ it("KRİTİK KP15: Doğrula TEMEL akışta — kare + köşe girişleri (profil 
     kareKimligi: "k1", olcumler: [{ solCm: 12.5, onCm: 20 }, null, null, null],
   });
   expect((await e.findByTestId("kabin-kalibrasyonu-dogrulama-sonuc")).props.children).toContain("0,4");
-  expect(e.queryByTestId("kabin-kalibrasyonu-gelismis")).toBeNull();
 });
 
 it("KRİTİK KP15: Örnek ayarları açılınca taban + fantom erişilir ve eski uçları çağırır; kapanınca gizlenir", async () => {
@@ -102,10 +105,10 @@ it("KRİTİK KP15: Örnek ayarları açılınca taban + fantom erişilir ve eski
   expect(e.queryByTestId("kabin-kalibrasyonu-taban")).toBeNull();
 });
 
-it("KRİTİK KP15: Gelişmiş açılınca elle kalibrasyon notları, Kalibre et, kalibre etmeden devam ve paket erişilir", async () => {
+it("KRİTİK KP15 + UX-094 / UX-095: Kabin servisinde elle kalibrasyon notları, Kalibre et, kalibre etmeden devam ve paket erişilir", async () => {
   const e = await ekran();
-  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
-  expect(e.getByText("Gelişmiş ▾")).toBeTruthy();
+  servis(e);
+  expect(e.getByText("Kabin servisi")).toBeTruthy();
   // paket dışa / içe aktarma yalnız web yüzeyinde çizilir — Gelişmiş içindeki yeri KK1 web testinde
   for (const id of ["kamera", "gorus", "sahne-yok", "elle-ac"]) expect(e.getByTestId(`kabin-kalibrasyonu-${id}`)).toBeTruthy();
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac"));
@@ -115,7 +118,7 @@ it("KRİTİK KP15: Gelişmiş açılınca elle kalibrasyon notları, Kalibre et,
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-baslat")); });
   await e.findByTestId("kabin-kalibrasyonu-konumlar");
   expect(e.getByTestId("kabin-kalibrasyonu-konum-ekle")).toBeTruthy(); // kalibrasyon karesi elle katında
-  fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
+  fireEvent.press(e.getByTestId("kabin-servisi-kapat"));
   expect(e.queryByTestId("kabin-kalibrasyonu-elle")).toBeNull();
 });
 
@@ -162,12 +165,12 @@ it("KP15 EN: kat başlıkları ve özet İngilizce", async () => {
   });
   const e = await ekran("fantom");
   expect(e.getByText("Sample settings ▸")).toBeTruthy();
-  expect(e.getByText("Advanced (manual calibration, package) ▸")).toBeTruthy();
+  expect(e.getByText("Service ›")).toBeTruthy();
   expect(e.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Sample floor +1.5 cm · Phantom 3.0 cm");
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-numune-ac"));
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
   await waitFor(() => expect(e.getByText("Sample settings ▾")).toBeTruthy());
-  expect(e.getByText("Advanced ▾")).toBeTruthy();
+  expect(e.getByText("Cabin service")).toBeTruthy();
 });
 
 // ── taşınan bölümlerin eksik alan kolları (KP15'te yerleri değişti; davranış AYNEN) ──────────────────────────────────────────────
@@ -176,6 +179,7 @@ it("KP15 kolları: Doğrula karesinde plaka yok + sunucu metni yok → genel hat
     yol === "/ai/pro/kalibrasyon/kare" ? { ...KARE, plaka: { bulundu: false, kuyuSayisi: 0, kareSayisi: 3, metin: null } } : null,
   );
   const e = await ekran();
+  servis(e);
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-dogrula-baslat")); });
   expect((await e.findByTestId("kabin-kalibrasyonu-plaka-yok")).props.children).toBe(i18n.t("ai.kalibrasyon.hata"));
   expect(e.queryByTestId("kabin-kalibrasyonu-sol-0")).toBeNull();

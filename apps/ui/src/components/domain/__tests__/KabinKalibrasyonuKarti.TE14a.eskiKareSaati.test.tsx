@@ -18,6 +18,12 @@ const mockPost = jest.fn();
 
 import i18n from "i18next";
 import { ISARET_DURUM_YOKLAMA_MS, ISARET_KARE_TAZE_MS, KabinKalibrasyonuKarti } from "@/components/domain/KabinKalibrasyonuKarti";
+
+/** UX-094 / UX-095 (G5b-3b): kabin HAZIRKEN "İşaretleri denetle" / "Doğrula" günlük kartta değil "Kabin servisi"nde — günlükte yoksa servisi açar. */
+const servisteBul = (e: { queryByTestId: (id: string) => unknown; getByTestId: (id: string) => any }, id: string) => {
+  if (!e.queryByTestId(id)) fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
+  return e.getByTestId(id);
+};
 import { colors } from "@/theme/tokens";
 
 const ISARET = { gecerli: true, neden: null, eylem: null, gorunen: 7, toplam: 9, rmsPx: 5.4, zaman: "2026-12-15T16:14:32+0300", sonOynama: null };
@@ -41,7 +47,7 @@ async function ilerle(ms: number) {
 }
 type E = ReturnType<typeof render>;
 async function denetle(e: E) {
-  await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-isaret-denetle")); });
+  { const d = servisteBul(e, "kabin-kalibrasyonu-isaret-denetle"); await act(async () => { fireEvent.press(d); }); } // servis act DIŞINDA açılır
   await act(async () => {});
 }
 async function ac() {
@@ -130,7 +136,7 @@ describe("Doğrula karesi iletisinin rengi", () => {
   async function dogrulaKaresi(plaka: object) {
     mockPost.mockResolvedValue({ ...KARE, plaka: { bulundu: false, kuyuSayisi: 0, kareSayisi: 4, ...plaka } });
     const e = await ac();
-    await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-dogrula-baslat")); });
+    { const d = servisteBul(e, "kabin-kalibrasyonu-dogrula-baslat"); await act(async () => { fireEvent.press(d); }); } // servis act DIŞINDA açılır
     await act(async () => {});
     return e;
   }

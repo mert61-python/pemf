@@ -21,6 +21,12 @@ const mockPost = jest.fn();
 
 import { KabinKalibrasyonuKarti } from "@/components/domain/KabinKalibrasyonuKarti";
 
+/** UX-094 / UX-095 (G5b-3b): kabin HAZIRKEN "İşaretleri denetle" / "Doğrula" günlük kartta değil "Kabin servisi"nde — günlükte yoksa servisi açar. */
+const servisteBul = (e: { queryByTestId: (id: string) => unknown; getByTestId: (id: string) => any }, id: string) => {
+  if (!e.queryByTestId(id)) fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
+  return e.getByTestId(id);
+};
+
 const ISARET = { gecerli: true, neden: null, eylem: null, gorunen: 9, toplam: 9, rmsPx: 5.4, zaman: "2026-12-15T16:28:11", sonOynama: null };
 const DURUM = {
   var: true,
@@ -42,7 +48,7 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 async function bas(e: RenderResult, id: string) {
-  await act(async () => { fireEvent.press(e.getByTestId(`kabin-kalibrasyonu-${id}`)); });
+  { const d = servisteBul(e, `kabin-kalibrasyonu-${id}`); await act(async () => { fireEvent.press(d); }); } // servis act DIŞINDA açılır
   await act(async () => {});
 }
 async function yaz(e: RenderResult, id: string, metin: string) {

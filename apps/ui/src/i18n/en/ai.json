@@ -698,10 +698,6 @@
       "kaydet": "Save phantom setting"
     },
     "fantomEksik": "⚠ Enter the phantom thickness — AI Pro preparation does not start without it (below, Sample settings). An empty tumor depth counts as 0 (surface).",
-    "gelismis": {
-      "ac": "Advanced (manual calibration, package) ▸",
-      "kapat": "Advanced ▾"
-    },
     "gorusAlani": "On the floor the camera does not see the first ~{{on}} cm from the front profile lip (blind zone) — place the sample inside the rings.",
     "hata": "The calibration request failed — try again.",
     "hesapla": "Calculate",
@@ -754,6 +750,40 @@
       "onSag": "Front-right",
       "onSol": "Front-left"
     },
+    "kurulum": {
+      "ac": "Set up the cabin",
+      "adimNo": "Cabin setup · Step {{n}} / {{toplam}}",
+      "alan": {
+        "aciklama": "The magnetic field model's measurement for this cabin; it is taken as a zip from the computer where it was calibrated. If you do not have it now, skip this step and load it later from Service.",
+        "baslik": "Field calibration"
+      },
+      "altlik": {
+        "aciklama": "If the petri dish / phantom sits on a stand, enter the distance from the lens to the sample base; if you do not use a stand, press Next (it can also be changed later in Sample settings).",
+        "baslik": "Sample stand",
+        "onceIsaret": "The cabin markers must be found first (step 2)."
+      },
+      "baslik": "Cabin setup",
+      "birKez": "Done once · about 3 min",
+      "bitir": "Finish",
+      "gerekli": "The cabin is not ready — setup is not complete.",
+      "geri": "Back",
+      "ileri": "Next",
+      "isaret": {
+        "aciklama": "Empty the cabin, close the lid and switch the light on. The camera must see the two green rings and the black clips on the base frame; no measuring is needed. Then press 'Check markers'.",
+        "baslik": "Cabin markers"
+      },
+      "kamera": {
+        "aciklama": "Choose the cabin camera that looks down into the cabin. If it is selected and connected, press Next.",
+        "baskaBilgisayar": "The cabin camera is chosen in the app on the computer the device is connected to.",
+        "baslik": "Camera"
+      },
+      "korBolge": {
+        "aciklama": "The camera cannot see right next to the glass walls — always place the sample inside the rings.",
+        "baslik": "Blind zone",
+        "bilinmiyor": "The blind zone is calculated once the cabin markers are found."
+      },
+      "yenidenAc": "Open the setup wizard"
+    },
     "lens": {
       "on": "Front — to the profile's inner lip (cm)",
       "sol": "Left — to the profile's inner lip (cm)",
@@ -800,6 +830,13 @@
     },
     "plakaYuksekligi": "Plate height (cm)",
     "sahneYok": "The fixed scene in the calibration frame is weak — camera movement is checked only by the well spacing and the phantom cannot be driven. Stick a patterned tape on the cabin floor and calibrate again.",
+    "servis": {
+      "ac": "Service ›",
+      "acEtiket": "Open cabin service (installer / technical support)",
+      "baslik": "Cabin service",
+      "isaretBaslik": "Cabin markers",
+      "kim": "Tasks for the installer / technical support — not needed for daily experiments."
+    },
     "solCm": "Left — to the profile's inner lip (cm)",
     "sonuc": {
       "capraz": "Cross-validation (each position from the others): {{liste}} cm",

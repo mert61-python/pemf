@@ -17,6 +17,12 @@ const mockGet = jest.fn();
 const mockPost = jest.fn();
 
 import { KabinKalibrasyonuKarti } from "@/components/domain/KabinKalibrasyonuKarti";
+
+/** UX-094 / UX-095 (G5b-3b): kabin HAZIRKEN "İşaretleri denetle" / "Doğrula" günlük kartta değil "Kabin servisi"nde — günlükte yoksa servisi açar. */
+const servisteBul = (e: { queryByTestId: (id: string) => unknown; getByTestId: (id: string) => any }, id: string) => {
+  if (!e.queryByTestId(id)) fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
+  return e.getByTestId(id);
+};
 import { colors } from "@/theme/tokens";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -37,7 +43,7 @@ async function dogrulaKaresi(isaret: object) {
   mockPost.mockResolvedValue({ ...KARE, isaret, plaka: PLAKA });
   const e = render(<KabinKalibrasyonuKarti model="petri" />);
   await act(async () => {});
-  await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-dogrula-baslat")); });
+  { const d = servisteBul(e, "kabin-kalibrasyonu-dogrula-baslat"); await act(async () => { fireEvent.press(d); }); } // servis act DIŞINDA açılır
   await act(async () => {});
   return e;
 }
@@ -63,7 +69,7 @@ it("KARŞIT: eski sunucu (yanıtta isaret yok) — not yok, kart çalışır", a
   mockPost.mockResolvedValue({ ...KARE, plaka: PLAKA });
   const e = render(<KabinKalibrasyonuKarti model="petri" />);
   await act(async () => {});
-  await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-dogrula-baslat")); });
+  { const d = servisteBul(e, "kabin-kalibrasyonu-dogrula-baslat"); await act(async () => { fireEvent.press(d); }); } // servis act DIŞINDA açılır
   await act(async () => {});
   expect(e.queryByTestId("kabin-kalibrasyonu-isaret-hata")).toBeNull();
   expect(e.getByTestId("kabin-kalibrasyonu-kare")).toBeTruthy();
