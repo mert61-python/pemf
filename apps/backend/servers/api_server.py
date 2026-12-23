@@ -2386,6 +2386,10 @@ def _handle_backend_event(event) -> None:
                 _emergency_stop_async(reason="stm_watchdog_timeout", mode="STM Watchdog")
             except Exception:
                 logging.exception("STM watchdog STOP failed")
+            if _uyku_dakikasi is not None:
+                _uyku_olayini_yayinla(
+                    _uyku_dakikasi, data.get("bosluk_ms"), _sess_db_id
+                )  # INC-D-32: ACİL DURDUR'dan SONRA
         return
     if event.event_type in {"hardware.stm.error", "hardware.stm.nack"}:
         _ham = str(data.get("message", event.event_type))
@@ -5643,20 +5647,35 @@ def _uyku_kesinti_dakikasi(start_mono, surus_bitti_mono):
 
 
 def _uyku_kesintisi_bildir(dakika: int, bosluk_ms, db_session_id) -> None:
-    """SHP-21: "seans kesildi (uyku)" TEK kaynağı — operatöre iki dilli bildirim + olay `session.sleep_interrupted` (G6 telefon bildirimi buna
-    abone olur). Olay hasta adı / profil TAŞIMAZ (kilit ekranı). Watchdog dalında STOP'tan ÖNCE koşar → HİÇBİR koşulda fırlatmaz."""
+    """SHP-21: "seans kesildi (uyku)" TEK kaynağı — operatöre iki dilli bildirim (watchdog dalında STOP'tan ÖNCE; `_bildir` fırlatmaz).
+    Olay `session.sleep_interrupted` (G6 telefon bildirimi buna abone olur) AYRI: `_uyku_olayini_yayinla`, ACİL DURDUR'dan SONRA."""
     _bildir(lambda d: ceviri.t("bildirim.uykuSeansKesildi", dil=d, dakika=dakika), "error")
-    try:
-        from event_bus import EventPriority, publish
 
-        publish(
-            "session.sleep_interrupted",
-            {"dakika": dakika, "bosluk_ms": bosluk_ms, "db_session_id": db_session_id},
-            priority=EventPriority.HIGH,
-            source="api_server",
-        )
-    except Exception:
-        logging.getLogger(__name__).exception("SHP-21: session.sleep_interrupted olayi yayinlanamadi (STOP SURUYOR)")
+
+def _uyku_olayini_yayinla(dakika: int, bosluk_ms, db_session_id) -> None:
+    """INC-D-32: olay `session.sleep_interrupted` — watchdog dalında `_emergency_stop_async`'ten SONRA ve AYRI daemon iş parçacığında
+    (senkron abone, ör. G6 aboneliği K-d15, yayıncının HWSender / okuyucu iş parçacığında koşup ACİL DURDUR'u bekletemez). Olay hasta
+    adı / profil TAŞIMAZ (kilit ekranı). HİÇBİR koşulda fırlatmaz."""
+
+    def _yayinla() -> None:
+        try:
+            from event_bus import EventPriority, publish
+
+            publish(
+                "session.sleep_interrupted",
+                {"dakika": dakika, "bosluk_ms": bosluk_ms, "db_session_id": db_session_id},
+                priority=EventPriority.HIGH,
+                source="api_server",
+            )
+        except Exception:
+            logging.getLogger(__name__).exception(
+                "SHP-21: session.sleep_interrupted olayi yayinlanamadi (STOP SURUYOR)"
+            )
+
+    try:
+        threading.Thread(target=_yayinla, name="shp21-uyku-olayi", daemon=True).start()
+    except Exception:  # iş parçacığı açılamadı (kaynak tükenmesi) — ACİL DURDUR zaten başlatıldı; olay yine yayınlanır
+        _yayinla()
 
 
 def _acil_durdurma_nedeni(sebep: str):

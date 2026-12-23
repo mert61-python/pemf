@@ -14,7 +14,8 @@ Güç AYARI değişmez; süreç ölürse Windows engeli kendisi kaldırır. Wind
 
 UYKU AYRIMI (`uyku_kesintisi_mi`): kartın ölü-adamını tetikleyen boşluk ≥ `UYKU_ESIK_S` ise kesinti "bilgisayar uykuya geçti ya da
 yanıt vermedi" sayılır (DY1 / DY2'de yük boşlukları en çok 5,7 sn; uyku / donma onlarca sn) → seans kaydında neden `uyku`, operatöre
-"Seans N. dakikada kesildi" (`api_server._uyku_kesintisi_bildir`, olay `session.sleep_interrupted`). Kapı: tests/test_SHP21_*.py.
+"Seans N. dakikada kesildi" (`api_server._uyku_kesintisi_bildir`; olay `session.sleep_interrupted` ACİL DURDUR'dan SONRA ayrı iş parçacığında —
+`_uyku_olayini_yayinla`, INC-D-32). Kapı: tests/test_SHP21_*.py.
 """
 
 from __future__ import annotations

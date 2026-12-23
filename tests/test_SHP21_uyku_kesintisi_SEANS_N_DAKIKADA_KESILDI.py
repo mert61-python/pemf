@@ -201,3 +201,61 @@ def test_KRITIK_SHP21_olay_YAYINLANAMAZSA_bildirim_ve_STOP_yine_gider(ortam, mon
     _watchdog({"message": "Watchdog Timeout", "bosluk_ms": 90_000, "surus_bitti_mono": mono + 300.0})
     assert any("dakikada kesildi" in m for m, _t in bildirimler)
     assert _satir(db, sid)["durdurma_nedeni"] == "uyku", "olay hatası STOP / kapanışı durdurdu"
+
+
+def test_KRITIK_INCD32_uyku_olayi_ACIL_DURDURDAN_SONRA_ve_yayincinin_is_parcaciginda_DEGIL(ortam, monkeypatch):  # noqa: F811
+    """INC-D-32 (erken inceleme D-G2a G2a-3): `session.sleep_interrupted` watchdog dalında `_emergency_stop_async`'ten ÖNCE ve
+    senkron yayınlanıyordu → G6 aboneliği (K-d15) yayıncının (HWSender / okuyucu) iş parçacığında koşup ACİL DURDUR'u bekletebilirdi.
+    İSTENEN: olay ACİL DURDUR başlatıldıktan SONRA, ayrı iş parçacığında; yavaş abone watchdog işleyicisini bekletmez."""
+    import threading
+
+    import event_bus as eb
+
+    api, db, hw, bildirimler = ortam
+    sira: list = []
+    asil_estop = api._emergency_stop_async
+    monkeypatch.setattr(
+        api, "_emergency_stop_async", lambda *a, **k: (sira.append(("estop", None)), asil_estop(*a, **k))[1]
+    )
+
+    def _yavas_abone(e):
+        sira.append(("olay", threading.get_ident()))
+        time.sleep(2.0)
+
+    assert eb.subscribe("session.sleep_interrupted", _yavas_abone, "test.incd32")
+    sid, mono = _seans(api, db, once_sn=400.0)
+    yayinci = threading.get_ident()
+    t0 = time.monotonic()
+    assert eb.publish(
+        "hardware.stm.watchdog_timeout",
+        {"message": "Watchdog Timeout", "bosluk_ms": 90_000, "surus_bitti_mono": mono + 300.0},
+    )
+    gecen = time.monotonic() - t0
+    assert _bekle(lambda: any(t == "olay" for t, _ in sira), 5.0), "uyku olayı yayınlanmadı"
+    assert [t for t, _ in sira][:2] == ["estop", "olay"], f"olay ACİL DURDUR'dan ÖNCE yayınlandı: {sira}"
+    assert [i for t, i in sira if t == "olay"][0] != yayinci, (
+        "abone yayıncının (HWSender / okuyucu) iş parçacığında koştu"
+    )
+    assert gecen < 1.0, f"yavaş abone watchdog işleyicisini {gecen:.2f} sn bekletti"
+    assert _estop_bekle()
+
+
+def test_INCD32_is_parcacigi_ACILAMAZSA_olay_yine_yayinlanir_STOP_suruyor(ortam, monkeypatch):  # noqa: F811
+    import threading
+
+    api, db, hw, bildirimler = ortam
+    gelen = _olaylari_dinle()
+    gercek = threading.Thread
+
+    class _Acilmaz(gercek):
+        def start(self):
+            if str(self.name).startswith("shp21-"):
+                raise RuntimeError("can't start new thread")
+            return super().start()
+
+    monkeypatch.setattr(threading, "Thread", _Acilmaz)
+    sid, mono = _seans(api, db)
+    _watchdog({"message": "Watchdog Timeout", "bosluk_ms": 90_000, "surus_bitti_mono": mono + 300.0})
+    assert _bekle(lambda: gelen), "iş parçacığı açılamayınca uyku olayı hiç yayınlanmadı"
+    assert [t for t, _ in gelen] == ["session.sleep_interrupted"]
+    assert _satir(db, sid)["durdurma_nedeni"] == "uyku"
