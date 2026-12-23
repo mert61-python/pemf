@@ -139,7 +139,8 @@ def test_KRITIK_MODELIN_KENDI_on_islemesini_cagirir(bs):
     # `_a9_kilidinde(_ses.audio_to_mel_image, yol, logger=…)`. Bu da modelin KENDİ ön-işlemesinin
     # ÇAĞRISIDIR, ama YALNIZ şu ikisi birlikte doğruysa: (1) sarmalayıcının İLK konumsal argümanı
     # `audio_to_mel_image`'ın kendisi (başka işlev / kopya / ikinci argüman SAYILMAZ); (2) sarmalayıcı
-    # ilk parametresini her dönüş yolunda gerçekten ÇAĞIRIR (çağırmayan sarmalayıcı = çağrı yok).
+    # ilk parametresini her dönüş yolunda gerçekten ÇAĞIRIR (çağırmayan sarmalayıcı = çağrı yok) ve hiçbir yol return'süz
+    # bitmez (INC-D-36: açık return'ler + düşüş denetimi birlikte).
     def _ad(dugum):
         return dugum.id if isinstance(dugum, ast.Name) else getattr(dugum, "attr", "")
 
@@ -161,6 +162,27 @@ def test_KRITIK_MODELIN_KENDI_on_islemesini_cagirir(bs):
         assert donusler and all(isinstance(r.value, ast.Call) and _ad(r.value.func) == islev_param for r in donusler), (
             f"_a9_kilidinde ilk parametresini ({islev_param}) her donus yolunda CAGIRMIYOR — "
             "sarmalayiciya verilen audio_to_mel_image hic kosmayabilir (isitma sessizce bos)"
+        )
+
+        # INC-D-36 (erken inceleme D:G2a2): açık `return`'lerin hepsi çağırsa da gövde return'SÜZ bitebilir (ör. `try: pass`) →
+        # o yol işlevi hiç çağırmadan döner. Gövdenin HER yolu `return <param>(…)` ile bitmeli (If: iki kol · Try: gövde + her
+        # yakalayıcı — `finally` dönmez · With: gövde); başka bir son deyim = düşüş.
+        def _hep_cagirarak_biter(govde) -> bool:
+            if not govde:
+                return False
+            son = govde[-1]
+            if isinstance(son, ast.Return):
+                return isinstance(son.value, ast.Call) and _ad(son.value.func) == islev_param
+            if isinstance(son, ast.If):
+                return _hep_cagirarak_biter(son.body) and _hep_cagirarak_biter(son.orelse)
+            if isinstance(son, ast.Try):
+                return _hep_cagirarak_biter(son.body) and all(_hep_cagirarak_biter(h.body) for h in son.handlers)
+            if isinstance(son, ast.With):
+                return _hep_cagirarak_biter(son.body)
+            return False
+
+        assert _hep_cagirarak_biter(sarmalayici.body), (
+            f"_a9_kilidinde return'suz bitebiliyor — o yolda {islev_param} HIC CAGRILMAZ (isitma sessizce bos)"
         )
     # Uç de aynı fonksiyonu kullanmalı; biri değişip diğeri kalırsa kapı burada kırılır.
     router = (KOK / "ai_hub" / "inference_cat_sound" / "inference_cat_sound.py").read_text(encoding="utf-8")
