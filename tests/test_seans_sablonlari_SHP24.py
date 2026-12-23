@@ -895,3 +895,20 @@ def test_KARSIT_INCE16_dosya_YOKKEN_ilk_kayit_yedek_ALMAZ(ortam):
     c, tmp_path, _ = ortam
     _kaydet(c, ad="ilk")
     assert sorted(p.name for p in tmp_path.iterdir()) == [_DOSYA_ADI]
+
+
+# ── INC-E-21 (R4 artımlı R4a-4 VG-1 · Y634): BOM'lu UTF-8 şablon dosyası BOZUK sayılmaz ──────────────────────────────────────────
+
+
+def test_KRITIK_INCE21_BOMlu_dosya_OKUNUR_ayrilmaz_yeniden_yazimda_kayit_DUSMEZ(ortam):
+    c, tmp_path, _ = ortam
+    _kaydet(c, ad="ilk")
+    yol = tmp_path / _DOSYA_ADI
+    yol.write_bytes(
+        b"\xef\xbb\xbf" + yol.read_bytes()
+    )  # elle düzenleme (PS 5.1 Set-Content -Encoding UTF8 / eski Notepad)
+    assert [s["ad"] for s in _liste(c)] == ["ilk"]
+    assert not list(tmp_path.glob("seans_sablonlari.bozuk-*.json")), "geçerli BOM'lu dosya BOZUK sayılıp ayrıldı"
+    _kaydet(c, ad="ikinci")
+    assert sorted(s["ad"] for s in _liste(c)) == ["ikinci", "ilk"]
+    assert not list(tmp_path.glob("seans_sablonlari.yedek-*.json")), "geçerli dosya için gereksiz yedek alındı"

@@ -245,7 +245,9 @@ def _oku() -> list[Sablon]:
         logger.warning("seans şablonları dosyası okunamadı (erişim hatası) — dosyaya dokunulmadı")
         raise _hata(503, "okunamadi") from None
     try:
-        veri = json.loads(ham.decode("utf-8"))
+        # INC-E-21 (R4a-4 VG-1): BOM'lu UTF-8 (PS 5.1 `Set-Content -Encoding UTF8`, eski Notepad — elle düzenleme) GEÇERLİ dosyadır;
+        # eskiden `json.loads` düşüp dosya BOZUK sayılıyor, tüm "Kayıtlı ayarım" şablonları ekrandan kayboluyordu.
+        veri = json.loads(ham.decode("utf-8-sig"))
         kayitlar = veri["sablonlar"]
         if not isinstance(kayitlar, list):
             raise TypeError
@@ -275,7 +277,7 @@ def _yedekle_gerekirse(yol) -> None:
     yerinde kalan BOZUK dosya da aynı kuralla kopyalanır — eskiden ilk kayıt onu yedeksiz eziyordu. Okunamayan dosya (`OSError`:
     yok ya da erişilemiyor) `_oku`da ele alınır."""
     try:
-        veri = json.loads(yol.read_text(encoding="utf-8"))
+        veri = json.loads(yol.read_text(encoding="utf-8-sig"))
         kayitlar = veri["sablonlar"]
         ileri = isinstance(veri.get("surum"), int) and veri["surum"] > SURUM
         dusecek = ileri or not all(_kayit(k) is not None for k in kayitlar)
