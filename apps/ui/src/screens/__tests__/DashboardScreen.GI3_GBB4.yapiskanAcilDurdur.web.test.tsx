@@ -124,5 +124,6 @@ it("karşıt: bobin çalışmıyorken Ana Ekran ACİL DURDUR çizmez (işaret de
   mockSnap = snap(false);
   const u = render(<DashboardScreen />);
   expect(u.queryAllByLabelText(/acil durdur/i)).toHaveLength(0);
-  expect(u.getByText("Sistem Hazır")).toBeTruthy();
+  // G5b-1b (UX-008): boşta tek cihaz satırı "Cihaz hazır · N/N bobin bağlı" (eski "Sistem Hazır" özet kartı yerine)
+  expect(u.getByTestId("ana-cihaz-ozeti").props.children).toMatch(/^Cihaz hazır · \d+\/\d+ bobin bağlı$/);
 });

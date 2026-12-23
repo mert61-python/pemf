@@ -102,6 +102,9 @@ describe("BE 3 — ESP / MQTT yüzeyleri (Y230)", () => {
         <DashboardScreen />
       </AppShell>
     );
+    // G5b-1b (UX-008): bağlantı rozetleri Ana Ekran'da "Ayrıntı ▸" altında — açılınca ESP kuralı AYNEN; katlıyken hiç çizilmez.
+    expect(u.queryByText("ESP / MQTT")).toBeNull();
+    fireEvent.press(u.getByTestId("ana-ayrinti"));
     expect(u.queryByText("ESP / MQTT") !== null).toBe(gorunur);
   });
 

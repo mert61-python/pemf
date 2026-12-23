@@ -42,25 +42,31 @@ jest.mock("@/context/UserModeContext", () => ({
 }));
 jest.mock("@/components/ui/NotificationCenter", () => ({ NotificationCenter: () => null }));
 
-import { render } from "@testing-library/react-native";
+import { fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { StyleSheet } from "react-native";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 
 const SON = new Date(2026, 11, 22, 0, 52).getTime();
 const soluk = (u: ReturnType<typeof render>) => ((StyleSheet.flatten(u.getByTestId("ana-olcumler").props.style) ?? {}) as { opacity?: number }).opacity;
+const ozet = (u: ReturnType<typeof render>) => u.getByTestId("ana-cihaz-ozeti").props.children as string;
+// G5b-1b (UX-007 / UX-008): boşta ölçüler + rozetler "Ayrıntı ▸" altında KATLI — eski değerleri görmek için açılır.
+const ayrintiAc = (u: ReturnType<typeof render>) => fireEvent.press(u.getByTestId("ana-ayrinti"));
 
 describe("UX-101 — bağlantı yokken Ana Ekran eski değerleri 'gerçek' gibi sunmaz", () => {
-  it("KRİTİK: çevrimdışı → 'Cihaza bağlı değil' (Sistem Hazır DEĞİL), değerler soluk, 'son bilinen 00:52', rozet 'BAĞLI DEĞİL'", () => {
+  it("KRİTİK: çevrimdışı → 'Cihaza bağlı değil' (Sistem / Cihaz hazır DEĞİL), değerler soluk, 'son bilinen 00:52', rozet 'BAĞLI DEĞİL'", () => {
     mockCanli = { wsConnected: false, sonVeriZamani: SON };
     const u = render(<DashboardScreen />);
     expect(u.queryByText("Sistem Hazır")).toBeNull();
-    expect(u.queryByText("Cihaza bağlı değil")).not.toBeNull();
-    expect(u.queryByText("Önce cihaza bağlanın.")).not.toBeNull();
-    expect(u.queryByText("Son bilinen değerler · 00:52")).not.toBeNull();
-    expect(soluk(u) ?? 1).toBeLessThanOrEqual(0.5);
+    expect(u.queryByText(/Cihaz hazır/)).toBeNull();
+    expect(ozet(u)).toBe("Cihaza bağlı değil");
     expect(u.queryByText("BAĞLI DEĞİL")).not.toBeNull();
     expect(u.queryByText("OFFLINE")).toBeNull();
+    // katlıyken eski değer HİÇ çizilmez (gerçek gibi sunulamaz)
+    expect(u.queryByTestId("ana-olcumler")).toBeNull();
+    ayrintiAc(u);
+    expect(u.queryByText("Son bilinen değerler · 00:52")).not.toBeNull();
+    expect(soluk(u) ?? 1).toBeLessThanOrEqual(0.5);
     // "Donanım ●" yeşil DEĞİL: kartın durumu bilinmiyor → uyarı rengi
     expect((StyleSheet.flatten(u.getByText("Donanım").props.style) as { color: string }).color).toBe("#f59e0b");
   });
@@ -68,14 +74,16 @@ describe("UX-101 — bağlantı yokken Ana Ekran eski değerleri 'gerçek' gibi 
   it("çevrimdışı ve hiç gerçek veri yoksa saat yazılmaz: 'Değerler doğrulanamadı'", () => {
     mockCanli = { wsConnected: false, sonVeriZamani: null };
     const u = render(<DashboardScreen />);
+    ayrintiAc(u);
     expect(u.queryByText("Değerler doğrulanamadı")).not.toBeNull();
     expect(u.queryByText(/Son bilinen/)).toBeNull();
   });
 
-  it("KARŞIT: bağlıyken 'Sistem Hazır', soluk değil, 'son bilinen' YOK", () => {
+  it("KARŞIT: bağlıyken 'Cihaz hazır · 7/7 bobin bağlı', soluk değil, 'son bilinen' YOK", () => {
     mockCanli = { wsConnected: true, sonVeriZamani: SON };
     const u = render(<DashboardScreen />);
-    expect(u.queryByText("Sistem Hazır")).not.toBeNull();
+    expect(ozet(u)).toBe("Cihaz hazır · 7/7 bobin bağlı");
+    ayrintiAc(u);
     expect(u.queryByText(/Son bilinen/)).toBeNull();
     expect(soluk(u) ?? 1).toBe(1);
     expect((StyleSheet.flatten(u.getByText("Donanım").props.style) as { color: string }).color).toBe("#22c55e");
@@ -84,35 +92,41 @@ describe("UX-101 — bağlantı yokken Ana Ekran eski değerleri 'gerçek' gibi 
   it("KRİTİK SIRA (veri geç gelir): önce çevrimdışı çiz, sonra bağlantı GELSİN → gösterge kalkar", () => {
     mockCanli = { wsConnected: false, sonVeriZamani: SON };
     const u = render(<DashboardScreen />);
-    expect(u.queryByText("Cihaza bağlı değil")).not.toBeNull();
+    ayrintiAc(u);
+    expect(ozet(u)).toBe("Cihaza bağlı değil");
+    expect(u.queryByText(/Son bilinen/)).not.toBeNull();
     mockCanli = { wsConnected: true, sonVeriZamani: SON + 5000 };
     u.rerender(<DashboardScreen />);
     expect(u.queryByText("Cihaza bağlı değil")).toBeNull();
     expect(u.queryByText(/Son bilinen/)).toBeNull();
-    expect(u.queryByText("Sistem Hazır")).not.toBeNull();
+    expect(ozet(u)).toBe("Cihaz hazır · 7/7 bobin bağlı");
   });
 
   it("KRİTİK SIRA: önce bağlı çiz, sonra bağlantı GİTSİN → gösterge çizilir", () => {
     mockCanli = { wsConnected: true, sonVeriZamani: SON };
     const u = render(<DashboardScreen />);
+    ayrintiAc(u);
     mockCanli = { wsConnected: false, sonVeriZamani: SON };
     u.rerender(<DashboardScreen />);
     expect(u.queryByText("Son bilinen değerler · 00:52")).not.toBeNull();
-    expect(u.queryByText("Cihaza bağlı değil")).not.toBeNull();
+    expect(ozet(u)).toBe("Cihaza bağlı değil");
   });
 });
 
 // INC-A-5 (erken inceleme A-PLT-3): "Cihaz Ağı" rozeti bayat `snapshot.gateway` ile YEŞİL kalıyordu (Donanım rozeti uyarıya çekilmişti) —
-// bağlantı yokken ağ geçidinin durumu da BİLİNMİYOR → uyarı rengi; bağlantı gelince gerçek durum (sıra iki yönde).
+// bağlantı yokken ağ geçidinin durumu da BİLİNMİYOR → uyarı rengi; bağlantı gelince gerçek durum (sıra iki yönde). G5b-1b: rozet ayrıntıda.
 describe("INC-A-5 — bağlantı yokken 'Cihaz Ağı' rozeti yeşil kalmaz", () => {
   const renk = (u: ReturnType<typeof render>) => (StyleSheet.flatten(u.getByText("Cihaz Ağı").props.style) as { color: string }).color;
   it("KRİTİK: çevrimdışı → 'Cihaz Ağı' uyarı rengi (bayat 'online' yeşil DEĞİL)", () => {
     mockCanli = { wsConnected: false, sonVeriZamani: SON };
-    expect(renk(render(<DashboardScreen />))).toBe("#f59e0b");
+    const u = render(<DashboardScreen />);
+    ayrintiAc(u);
+    expect(renk(u)).toBe("#f59e0b");
   });
   it("KRİTİK SIRA: önce bağlı (yeşil) → bağlantı GİTSİN → uyarı; GELSİN → yeşil", () => {
     mockCanli = { wsConnected: true, sonVeriZamani: SON };
     const u = render(<DashboardScreen />);
+    ayrintiAc(u);
     expect(renk(u)).toBe("#22c55e");
     mockCanli = { wsConnected: false, sonVeriZamani: SON };
     u.rerender(<DashboardScreen />);

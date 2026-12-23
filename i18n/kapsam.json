@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 51
+   "dosyaSayisi": 52
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -15733,6 +15733,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "INC-A-28 (istem 136 G5b-1b) — kullanıcı metni YOK (yalnız gözlem notu seansı)"
+  },
+  "apps/ui/src/utils/anaEkran.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "B2 Ana Ekran saf kuralları (istem 136 G5b-1b) — metin yalnız t(ana.* / ayarlar.sistemBilgi.*), birleştirici ' · '"
   },
   "apps/ui/src/config/fgsOtonom.ts": {
    "yuzey": "arayuz",

@@ -8,6 +8,12 @@
   "bobinVerisiBekleniyor": "Waiting for coil data… (it will appear once connected)",
   "calisanBobinDisi": "Running coils: {{count}} | Outside a session context — hardware is energized",
   "calisanBobinKalan": "Running coils: {{count}} | Remaining: {{kalan}} min",
+  "cihaz": {
+    "ayrintiEtiketi": "Connection, coil and system details",
+    "ayrintiGizle": "Hide details ▾",
+    "ayrintiGoster": "Details ▸",
+    "hazir": "Device ready · {{bagli}}/{{toplam}} coils connected"
+  },
   "cihazAgi": "Device Network",
   "cihazaBagliDegil": "Not connected to the device",
   "dakika": "{{dk}} min",

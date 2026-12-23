@@ -139,11 +139,11 @@ describe("UX-098 / UX-010 — Ana Ekran'ın üstünde seans kartı", () => {
     expect(within(kart(u)!).getByLabelText(kritikMetin("guvenlik.acilDurdur.seansKartiEtiketi"))).toBeTruthy();
   });
 
-  it("KARŞIT: boşta kart YOK; 'Kalan Süre' ölçüsü ve 'Aktif Seans' kartı AYNEN", async () => {
+  it("KARŞIT: boşta seans kartı YOK; boşta 'Aktif Seans' özeti de YOK — tek cihaz satırı (G5b-1b UX-008 / UX-007)", async () => {
     const u = await ciz();
     expect(kart(u)).toBeNull();
-    expect(u.queryByText(i18n.t("ana.kalanSure"), { includeHiddenElements: true })).not.toBeNull();
-    expect(u.queryByText(i18n.t("ana.aktifSeans"))).not.toBeNull();
+    expect(u.getByTestId("ana-cihaz-durumu")).toBeTruthy();
+    expect(u.queryByText(i18n.t("ana.aktifSeans"))).toBeNull();
   });
 
   it("KARŞIT (güvenlik aynen): seanssız çalışan bobin → kart YOK, 'Aktif Seans' kartı 'donanım çalışıyor' der, yapışkan ACİL DURDUR çizilir", async () => {
@@ -200,6 +200,8 @@ describe("GEÇ GELEN VERİ (S-242.5) — kart, seans sonradan gelince de çizili
     await act(async () => { jest.advanceTimersByTime(2100); });
     await act(async () => {});
     expect(kart(u)).toBeNull();
-    expect(u.queryByText(i18n.t("ana.kalanSure"), { includeHiddenElements: true })).not.toBeNull();
+    // G5b-1b: seans bitince Ana Ekran boşta düzenine döner (ayrıntı katlanır) — geç gelen mutabakat da yeniden çizer.
+    expect(u.queryByTestId("ana-ayrinti-icerik")).toBeNull();
+    expect(u.getByTestId("ana-cihaz-durumu")).toBeTruthy();
   });
 });
