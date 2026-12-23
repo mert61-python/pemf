@@ -136,6 +136,50 @@ def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
     assert not disarida, f"başlatıcı ÜRÜN kodu Y433 / R241 listesi DIŞINDA değişti: {disarida}"
 
 
+#: INC-C-25 (R4a-2 R4a2-TD-3): yukarıdaki kapı 1.9.54'ten beri BİRİKİMLİ (listelerin birleşimi) — 2.4.3'te değişen dosyaların hepsi önceki
+#: listelerde olduğu için bilinçsiz bir değişikliği görmüyordu. Bu küme 2.4.3'ün KENDİ tabanından (yayındaki 2.4.2 = `80206ea2`) bilinçli
+#: başlatıcı değişiklikleridir; her satır maddesiyle. R3'ün sürüm dosyaları ÖNCEDEN yazılı (yayın anında yeni kırmızı doğmasın). 2.4.4'te taban
+#: 2.4.3'ün yayın commit'i, liste `_R244_…` olur.
+_R243_TABAN = "80206ea26b13a64f95d8d278f2ab5de0a0cb35cb"
+_R243_KENDI_TABANINDAN = {
+    "launcher/app/src/kabuk.rs": "SHP-3 (C:G3): pencere yüklendi olayı",
+    "launcher/app/src/main.rs": "SHP-3 · INC-C-4 (C:G3 / G5-L) · OK3 olu-kod / revert (pull_desktop_session)",
+    "launcher/app/ui/index.html": "SHP-1 / 3 · R4-C.1 / 2 / 4 · K7 · DIL-2 · UX-060…064 / 073 / 078 · INC-C-5…25 · INC-D-23 (C) · UX-065 (C:G5b-6)",
+    "launcher/app/ui/i18n_katalog.js": "launcher_uret.py çıktısı (tr / en.json ile birlikte)",
+    "launcher/i18n/tr.json": "DIL-2 · SHP-3 · UX-060…078 · INC-C-15 / 25 · INC-D-23 (TR)",
+    "launcher/i18n/en.json": "aynı anahtarlar (EN)",
+    "launcher/core/src/backend.rs": "SHP-3 · INC-C-7 / 12 (kart yoklaması) · OK3 olu-kod / revert",
+    "launcher/core/src/install.rs": "T9-145 kurulum kilidi dosyası iş bitince kalkar",
+    "launcher/core/src/manifest.rs": "K7 (yalnız belge yorumu)",
+    "launcher/core/src/flow.rs": "INC-C-25 M5 (yalnız cfg(test) çapası — TR ileti düzgün Türkçe)",
+    "launcher/Cargo.toml": "R3: sürüm 2.4.3 (sync_versions)",
+    "launcher/Cargo.lock": "R3: sürüm 2.4.3 (sync_versions)",
+    "launcher/app/tauri.conf.json": "R3: sürüm 2.4.3 (sync_versions)",
+    "launcher/README.md": "R3 / BAYATLAMA: README sürüm / komut satırı (belge)",
+}
+
+
+def test_KRITIK_INC_C25_2_4_3_baslatici_degisiklikleri_KENDI_tabanindan_DAR_listede():
+    """2.4.2 yayınından bu yana değişen her başlatıcı ürün dosyası `_R243_KENDI_TABANINDAN`'da gerekçesiyle (Rust test dosyaları hariç).
+    Geçmişsiz klonda ATLAMAZ (D sınıfı deftere giremez) — KIRMIZI, nedenini söyler (CI tam geçmişle çeker)."""
+    r = subprocess.run(
+        ["git", "diff", "--name-only", f"{_R243_TABAN}...HEAD", "--", "launcher"],
+        cwd=KOK,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert r.returncode == 0, (
+        f"2.4.2 yayın commit'i ({_R243_TABAN[:8]}) git'te yok (sığ klon mu?): {r.stderr.strip()[:200]}"
+    )
+    degisen = [s for s in r.stdout.splitlines() if s and not s.startswith("launcher/core/tests/")]
+    disarida = [s for s in degisen if s not in _R243_KENDI_TABANINDAN]
+    assert not disarida, (
+        f"INC-C-25: 2.4.3'te başlatıcı ürün dosyası DAR liste dışında değişti (gerekçesiyle ekle): {disarida}"
+    )
+    assert all(len(g) >= 10 for g in _R243_KENDI_TABANINDAN.values()), "gerekçesiz satır"
+
+
 def test_rust_yorum_soyucu_tam_satir_yorumlari_atar(pyt):
     metin = '/// `x/y`\n    // kok.join("a")\nlet a = "http://b"; // son\n//! modul\nkod();'
     assert pyt.rust_yorumsuz(metin) == 'let a = "http://b"; // son\nkod();'
