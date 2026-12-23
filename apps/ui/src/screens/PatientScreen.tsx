@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TextInput, View, TouchableOpacity, ActivityIndicator } from "react-native";
 import { PlusCircle, Search, User, CheckCircle, Edit, Trash2, Activity, Check } from "lucide-react-native";
 import { Card } from "@/components/ui/Card";
@@ -38,6 +38,10 @@ import { profilSozlugu } from "@/utils/profilSozlugu";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
 import { eslesmeDinle, eslesmeGerekliMi } from "@/services/eslesmeDurumu";
+
+/** UX-115: formun bir metin kutusu — `ad` form alanı (backend sütunu), `etiket` kutunun üstündeki kalıcı etiket + erişilebilirlik adı. */
+type FormAlanAdi = "name" | "species" | "breed" | "age" | "weight" | "owner" | "vet_contact" | "owner_email";
+type FormAlani = { ad: FormAlanAdi; etiket: string; yer: string; klavye?: "numeric" | "phone-pad" | "email-address"; eposta?: boolean };
 
 /** SHP-13 f: kart başlığında adın (simge dahil) en az genişliği — üç eylem simgesiyle birlikte sığmazsa eylemler alt satıra iner. */
 export const AD_TABANI = 150;
@@ -87,6 +91,18 @@ export function PatientScreen() {
   // İki cihaz aynı hastayı farklı alanlarda düzenlerse biri diğerini SİLMEZ. Tüm-form göndermek
   // (eski davranış) B'nin bayat değerini A'nın yeni değerinin üstüne yazıyordu.
   const [editBaseline, setEditBaseline] = useState<Record<string, string>>({});
+  // UX-115: formun metin kutuları sırayla ("İleri" zinciri) — `formAlanlari` sırasıyla aynı dizin.
+  const girdiler = useRef<(TextInput | null)[]>([]);
+  const formAlanlari: FormAlani[] = [
+    { ad: "name", etiket: t("hasta.form.adEtiketi"), yer: t("hasta.form.adYer") },
+    { ad: "species", etiket: t("hasta.form.turEtiketi"), yer: t("hasta.form.turYer") },
+    { ad: "breed", etiket: t("hasta.form.irkEtiketi"), yer: t("hasta.form.irkYer") },
+    { ad: "age", etiket: t("hasta.form.yasEtiketi"), yer: t("hasta.form.yasYer"), klavye: "numeric" },
+    { ad: "weight", etiket: t("hasta.form.kiloEtiketi"), yer: t("hasta.form.kiloEtiketi"), klavye: "numeric" },
+    { ad: "owner", etiket: t("hasta.form.sahipEtiketi"), yer: t("hasta.form.sahipYer") },
+    { ad: "vet_contact", etiket: t("hasta.form.vetTelEtiketi"), yer: t("hasta.form.vetTelYer"), klavye: "phone-pad" },
+    { ad: "owner_email", etiket: t("hasta.form.sahipEpostaEtiketi"), yer: t("hasta.form.sahipEpostaYer"), klavye: "email-address", eposta: true },
+  ];
 
   const loadPatients = async () => {
     setLoading(true);
@@ -415,15 +431,32 @@ export function PatientScreen() {
       {isAdding && (
         <Card style={styles.formCard}>
           <Text style={styles.formTitle}>{editingId ? t("hasta.form.duzenleBaslik") : t("hasta.form.ekleBaslik")}</Text>
+          {/* UX-115: kutunun ÜSTÜNDE kalıcı etiket (yer tutucu yazmaya başlayınca kayboluyordu); klavyede "İleri" sonraki kutuya geçer,
+              sonuncuda "Bitti" kaydeder. Alan tablosu `formAlanlari` (profile göre — UX-025 / UX-040 aynı tabloda). */}
           <ResponsiveGrid minItemWidth={200}>
-            <TextInput style={styles.input} accessibilityLabel={t("hasta.form.adEtiketi")} placeholder={t("hasta.form.adYer")} placeholderTextColor={colors.textMuted} value={form.name} onChangeText={t => setForm({...form, name: t})} />
-            <TextInput style={styles.input} accessibilityLabel={t("hasta.form.turEtiketi")} placeholder={t("hasta.form.turYer")} placeholderTextColor={colors.textMuted} value={form.species} onChangeText={t => setForm({...form, species: t})} />
-            <TextInput style={styles.input} accessibilityLabel={t("hasta.form.irkEtiketi")} placeholder={t("hasta.form.irkYer")} placeholderTextColor={colors.textMuted} value={form.breed} onChangeText={t => setForm({...form, breed: t})} />
-            <TextInput style={styles.input} accessibilityLabel={t("hasta.form.yasEtiketi")} placeholder={t("hasta.form.yasYer")} placeholderTextColor={colors.textMuted} value={form.age} onChangeText={t => setForm({...form, age: t})} keyboardType="numeric" />
-            <TextInput style={styles.input} accessibilityLabel={t("hasta.form.kiloEtiketi")} placeholder={t("hasta.form.kiloEtiketi")} placeholderTextColor={colors.textMuted} value={form.weight} onChangeText={t => setForm({...form, weight: t})} keyboardType="numeric" />
-            <TextInput style={styles.input} accessibilityLabel={t("hasta.form.sahipEtiketi")} placeholder={t("hasta.form.sahipYer")} placeholderTextColor={colors.textMuted} value={form.owner} onChangeText={t => setForm({...form, owner: t})} />
-            <TextInput style={styles.input} accessibilityLabel={t("hasta.form.vetTelEtiketi")} placeholder={t("hasta.form.vetTelYer")} placeholderTextColor={colors.textMuted} value={form.vet_contact} onChangeText={t => setForm({...form, vet_contact: t})} keyboardType="phone-pad" />
-            <TextInput style={styles.input} accessibilityLabel={t("hasta.form.sahipEpostaEtiketi")} placeholder={t("hasta.form.sahipEpostaYer")} placeholderTextColor={colors.textMuted} value={form.owner_email} onChangeText={t => setForm({...form, owner_email: t})} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
+            {formAlanlari.map((a, i) => {
+              const son = i === formAlanlari.length - 1;
+              return (
+                <View key={a.ad} style={styles.alan}>
+                  <Text style={styles.alanEtiketi}>{a.etiket}</Text>
+                  <TextInput
+                    ref={(r) => { girdiler.current[i] = r; }}
+                    style={styles.input}
+                    accessibilityLabel={a.etiket}
+                    placeholder={a.yer}
+                    placeholderTextColor={colors.textMuted}
+                    value={form[a.ad]}
+                    onChangeText={(v) => setForm((f) => ({ ...f, [a.ad]: v }))}
+                    keyboardType={a.klavye ?? "default"}
+                    autoCapitalize={a.eposta ? "none" : undefined}
+                    autoCorrect={a.eposta ? false : undefined}
+                    returnKeyType={son ? "done" : "next"}
+                    submitBehavior={son ? "blurAndSubmit" : "submit"}
+                    onSubmitEditing={() => (son ? handleAddOrEditPatient() : girdiler.current[i + 1]?.focus())}
+                  />
+                </View>
+              );
+            })}
           </ResponsiveGrid>
           <View style={styles.saveBtn}>
             <Button label={saving ? t("hesap.operator.kaydediliyor") : editingId ? t("guncelleme.guncelle") : t("ayarlar.kaydet")} icon={<CheckCircle color={colors.white} size={16} />} onPress={handleAddOrEditPatient} disabled={saving} />
@@ -625,6 +658,8 @@ const styles = StyleSheet.create({
   headerButonlari: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: spacing.sm },
   formCard: { gap: spacing.md, backgroundColor: colors.bgAlt, borderColor: colors.primarySoft, borderWidth: 1 },
   formTitle: { color: colors.primary, fontSize: typography.subtitle, fontWeight: "700" },
+  alan: { gap: rs(4) },
+  alanEtiketi: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "700" },
   input: { backgroundColor: colors.bg, color: colors.text, padding: spacing.md, minHeight: touch.min, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
   saveBtn: { marginTop: spacing.sm },
   segment: { flexDirection: "row", backgroundColor: colors.bgAlt, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: rs(4), gap: rs(4) },
