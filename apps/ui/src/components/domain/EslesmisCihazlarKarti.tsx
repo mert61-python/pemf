@@ -16,6 +16,7 @@ import { Card } from "@/components/ui/Card";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
 import { useToast } from "@/components/ui/ToastProvider";
+import { tarihSaatMetni } from "@/utils/tarihBicimi";
 
 export interface EslesmisCihaz {
   kimlik: string;
@@ -30,15 +31,15 @@ export interface EslesmisCihaz {
 export const LISTE_YENILEME_MS = 5000;
 const UA_TARAYICI = /^Mozilla\//;
 const UA_UYGULAMA = /^[A-Za-z][\w.-]*\/\d/;
-const kisaTarih = (iso: string) => (iso.length >= 16 ? `${iso.slice(8, 10)}-${iso.slice(5, 7)} ${iso.slice(11, 16)}` : iso);
 
 /** S-242.4: eski kayıtların adı istemcinin User-Agent'ıydı (`okhttp/4.12.0`, `Mozilla/5.0 …`) — iki telefon ayırt edilemiyordu. Böyle bir
  *  ad listede "Telefon (<eşleşme tarihi>)" / "Tarayıcı (<eşleşme tarihi>)" görünür; kayıt DEĞİŞMEZ (VERİ). */
 export function gorunenAd(c: EslesmisCihaz, t: TFunction): string {
   const ad = (c.ad || "").trim();
   if (!ad) return t("ayarlar.eslesmisCihazlar.adsiz");
-  if (UA_TARAYICI.test(ad)) return t("ayarlar.eslesmisCihazlar.tarayiciTarihli", { tarih: kisaTarih(c.tarih) });
-  if (UA_UYGULAMA.test(ad)) return t("ayarlar.eslesmisCihazlar.telefonTarihli", { tarih: kisaTarih(c.tarih) });
+  // INC-D-6 (Y585): tarih uygulamanın TEK biçiminde (`utils/tarihBicimi`, UX-077) — eskiden ayrı "GG-AA SS:DD" dilimleyicisi.
+  if (UA_TARAYICI.test(ad)) return t("ayarlar.eslesmisCihazlar.tarayiciTarihli", { tarih: tarihSaatMetni(c.tarih) });
+  if (UA_UYGULAMA.test(ad)) return t("ayarlar.eslesmisCihazlar.telefonTarihli", { tarih: tarihSaatMetni(c.tarih) });
   return ad;
 }
 
@@ -120,11 +121,11 @@ export function EslesmisCihazlarKarti({ onKodYenilendi }: { onKodYenilendi?: (ko
           <View key={c.kimlik} style={styles.satir} testID={`eslesmis-${c.kimlik}`}>
             <View style={styles.satirMetin}>
               <Text style={styles.ad} numberOfLines={1}>{gorunenAd(c, t)}</Text>
-              <Text style={styles.tarih}>{t("ayarlar.eslesmisCihazlar.tarih", { tarih: c.tarih.replace("T", " ") })}</Text>
+              <Text style={styles.tarih}>{t("ayarlar.eslesmisCihazlar.tarih", { tarih: tarihSaatMetni(c.tarih) })}</Text>
               {c.sonGorulme !== undefined ? (
                 <Text style={styles.tarih} testID={`eslesmis-gorulme-${c.kimlik}`}>
                   {c.sonGorulme
-                    ? t("ayarlar.eslesmisCihazlar.sonGorulme", { tarih: c.sonGorulme.replace("T", " ") })
+                    ? t("ayarlar.eslesmisCihazlar.sonGorulme", { tarih: tarihSaatMetni(c.sonGorulme) })
                     : t("ayarlar.eslesmisCihazlar.sonGorulmeYok")}
                 </Text>
               ) : null}

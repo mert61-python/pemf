@@ -56,17 +56,20 @@ it("KRİTİK GEÇ GELEN VERİ: ekran açıkken yeni eşleşme yoklamayla listeye
   expect(mockGet.mock.calls.length).toBe(n);
 });
 
+// INC-D-6 (Y585, E:G5b-5): satırdaki üç tarih (UA adının tarihi · "Eşleştirildi" · "Son görülme") uygulamanın TEK biçiminde (`utils/tarihBicimi`,
+// UX-077) — eskiden "09-12 17:28" · "2026-12-15 20:19:45" · "2026-12-15 20:26:10" (üç ayrı biçim).
 it("KRİTİK S-242.4 · TE-13: UA adı 'Telefon (tarih)' / 'Tarayıcı (tarih)'; verilen ad AYNEN; son görülme ayırt eder", async () => {
   mockGet.mockResolvedValue({ cihazlar: [ESKI, YENI, WEB] });
   const u = render(<EslesmisCihazlarKarti />);
   await bekle();
-  expect(u.getByText("Telefon (09-12 17:28)")).toBeTruthy();
+  expect(u.getByText("Telefon (09.12.2026 17:28)")).toBeTruthy();
   expect(u.getByText("samsung SM-S918B")).toBeTruthy();
-  expect(u.getByText("Tarayıcı (15-12 20:27)")).toBeTruthy();
+  expect(u.getByText("Tarayıcı (15.12.2026 20:27)")).toBeTruthy();
+  expect(u.queryByText("Eşleştirildi: 15.12.2026 20:19")).toBeTruthy(); // assert ile düşer (mutant "ölçülemedi"ye kaçmaz)
   expect(u.getByTestId("eslesmis-gorulme-e1").props.children).toBe("Son görülme: bu açılıştan beri görülmedi");
-  expect(u.getByTestId("eslesmis-gorulme-y2").props.children).toBe("Son görülme: 2026-12-15 20:26:10");
+  expect(u.getByTestId("eslesmis-gorulme-y2").props.children).toBe("Son görülme: 15.12.2026 20:26");
   expect(u.queryByTestId("eslesmis-gorulme-w3")).toBeNull(); // eski backend alanı göndermez → satır yok
-  expect(u.getByTestId("eslesmis-kaldir-e1").props.accessibilityLabel).toBe("Telefon (09-12 17:28) eşleştirmesini kaldır");
+  expect(u.getByTestId("eslesmis-kaldir-e1").props.accessibilityLabel).toBe("Telefon (09.12.2026 17:28) eşleştirmesini kaldır");
 });
 
 it("S-242.4 EN: Phone / Browser / Last seen", async () => {
@@ -74,15 +77,16 @@ it("S-242.4 EN: Phone / Browser / Last seen", async () => {
   mockGet.mockResolvedValue({ cihazlar: [ESKI, YENI, WEB] });
   const u = render(<EslesmisCihazlarKarti />);
   await bekle();
-  expect(u.getByText("Phone (09-12 17:28)")).toBeTruthy();
-  expect(u.getByText("Browser (15-12 20:27)")).toBeTruthy();
+  expect(u.getByText("Phone (09/12/2026 17:28)")).toBeTruthy(); // INC-D-6: EN biçimi en-GB (gün/ay/yıl, 24 saat)
+  expect(u.getByText("Browser (15/12/2026 20:27)")).toBeTruthy();
   expect(u.getByTestId("eslesmis-gorulme-e1").props.children).toBe("Last seen: not since this start");
-  expect(u.getByTestId("eslesmis-gorulme-y2").props.children).toBe("Last seen: 2026-12-15 20:26:10");
+  expect(u.getByTestId("eslesmis-gorulme-y2").props.children).toBe("Last seen: 15/12/2026 20:26");
 });
 
 it("gorunenAd: boş ad 'Adı bilinmeyen'; kısa / bozuk tarih olduğu gibi; ad içinde '/' olsa da UA değilse AYNEN", () => {
   const t = i18n.t.bind(i18n) as typeof i18n.t;
   expect(gorunenAd({ kimlik: "a", ad: "  ", tarih: "" }, t)).toBe("Adı bilinmeyen cihaz");
   expect(gorunenAd({ kimlik: "a", ad: "Dalvik/2.1.0 (Linux)", tarih: "?" }, t)).toBe("Telefon (?)");
+  expect(gorunenAd({ kimlik: "a", ad: "okhttp/4.12.0", tarih: "" }, t)).toBe("Telefon (—)");
   expect(gorunenAd({ kimlik: "a", ad: "Klinik 2 / ön masa", tarih: "2026-12-15T20:19:45" }, t)).toBe("Klinik 2 / ön masa");
 });

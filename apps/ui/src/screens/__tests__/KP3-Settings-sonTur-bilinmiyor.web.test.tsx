@@ -78,17 +78,32 @@ it("Türkçe arayüzde 'Son tur: Bilinmiyor'", async () => {
 });
 
 // KP-7 C · Y295 (17-11, sahip): son turun ZAMANI etkin dilde biçimlenir — İngilizcede İngiliz biçimi (`en-GB`: gün/ay/yıl, 24 saat),
-// Türkçede AYNEN (`tr-TR`). ÖNCE-KIRMIZI: İngilizce arayüzde "Last run: 17.11.2026 14:05:09" yazıyordu. Dil AÇIKÇA kurulur.
-it("KP-7 C · Y295: İngilizce arayüzde son tur 'Last run: 17/11/2026, 14:05:09 — patients: 2.'", async () => {
+// Türkçede `tr-TR`. ÖNCE-KIRMIZI: İngilizce arayüzde "Last run: 17.11.2026 14:05:09" yazıyordu. Dil AÇIKÇA kurulur.
+// INC-D-6 (Y585, R243 E:G5b-5): biçim uygulamanın TEK tarih biçimi `utils/tarihBicimi` (UX-077) — saniyesiz, virgülsüz; dil kuralı AYNEN.
+it("KP-7 C · Y295 · INC-D-6: İngilizce arayüzde son tur 'Last run: 17/11/2026 14:05 — patients: 2.'", async () => {
   sonTurAt = "2026-11-17T14:05:09";
   __bayrakTestiAyarla(true);
   await i18n.changeLanguage("en");
   await ekran();
-  expect(s.metin()).toMatch(/Last run: 17\/11\/2026, 14:05:09 — patients: 2\./);
+  expect(s.metin()).toMatch(/Last run: 17\/11\/2026 14:05 — patients: 2\./);
 });
 
-it("KP-7 C · Y295: Türkçe arayüzde son tur 'Son tur: 17.11.2026 14:05:09 — 2 hasta.' (aynen)", async () => {
+it("KP-7 C · Y295 · INC-D-6: Türkçe arayüzde son tur 'Son tur: 17.11.2026 14:05 — 2 hasta.'", async () => {
   sonTurAt = "2026-11-17T14:05:09";
   await ekran();
-  expect(s.metin()).toMatch(/Son tur: 17\.11\.2026 14:05:09 — 2 hasta\./);
+  expect(s.metin()).toMatch(/Son tur: 17\.11\.2026 14:05 — 2 hasta\./);
+});
+
+it("INC-D-6: denetim izinin UTC zamanı (`+00:00`) YEREL saate çevrilir; çözülemeyen zaman HAM kalır (kayıt gizlenmez)", async () => {
+  sonTurAt = "2026-11-17T11:05:09+00:00";
+  await ekran();
+  const yerel = new Date("2026-11-17T11:05:09+00:00");
+  const iki = (n: number) => String(n).padStart(2, "0");
+  const beklenen = `${iki(yerel.getDate())}.${iki(yerel.getMonth() + 1)}.${yerel.getFullYear()} ${iki(yerel.getHours())}:${iki(yerel.getMinutes())}`;
+  expect(s.metin()).toContain(`Son tur: ${beklenen} — 2 hasta.`);
+  await s.sok();
+  s = new Sahne();
+  sonTurAt = "dün gece";
+  await ekran();
+  expect(s.metin()).toContain("Son tur: dün gece — 2 hasta.");
 });

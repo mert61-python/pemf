@@ -25,7 +25,7 @@ import { backendBuMakinede } from "@/services/backendKonumu";
 import { DilSecimKarti } from "@/components/domain/DilSecimKarti";
 import { EslesmisCihazlarKarti } from "@/components/domain/EslesmisCihazlarKarti";
 import { dilSecimiGorunur } from "@/i18n";
-import { etkinBicimYereli } from "@/i18n/dil";
+import { tarihSaatMetni } from "@/utils/tarihBicimi";
 import {
   disaAktarmaAgHatasiMesaji,
   disaAktarmaZamanAsimiMesaji,
@@ -39,11 +39,10 @@ import { IkizKamerasiKarti } from "@/components/domain/IkizKamerasiKarti";
 
 
 /** S-F2-1.1: denetim izinin UTC ISO zamanını yerel tarih-saate çevirir; okunamazsa ham metin; YOKSA `bilinmiyor` (çevrilmiş metin).
- *  KP-3 (11-08): eskiden sabit Türkçe "bilinmiyor" döndürüyordu → İngilizce arayüzde "Last run: bilinmiyor". */
+ *  KP-3 (11-08): eskiden sabit Türkçe "bilinmiyor" döndürüyordu → İngilizce arayüzde "Last run: bilinmiyor".
+ *  INC-D-6 (Y585): biçim uygulamanın TEK tarih biçimi `utils/tarihBicimi` (UX-077; yerel etkin dilden — Y295 aynen). */
 function sonTurZamani(at: string | null | undefined, bilinmiyor: string): string {
-  if (!at) return bilinmiyor;
-  const t = new Date(at);
-  return Number.isNaN(t.getTime()) ? String(at) : t.toLocaleString(etkinBicimYereli()); // Y295: biçim etkin dilde
+  return at ? tarihSaatMetni(at) : bilinmiyor;
 }
 
 export function SettingsScreen() {

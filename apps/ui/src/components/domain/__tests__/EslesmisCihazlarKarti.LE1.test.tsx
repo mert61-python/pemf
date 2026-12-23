@@ -38,7 +38,7 @@ it("KRITIK: listeyi gösterir, Kaldır JSON POST eder, bildirir ve listeyi tazel
   const u = render(<EslesmisCihazlarKarti />);
   expect(await u.findByText("Android 14 · SM-S918B")).toBeTruthy();
   expect(u.getByText("Adı bilinmeyen cihaz")).toBeTruthy();
-  expect(u.getByText("Eşleştirildi: 2026-11-28 01:20:00")).toBeTruthy();
+  expect(u.queryByText("Eşleştirildi: 28.11.2026 01:20")).toBeTruthy(); // INC-D-6: tek tarih biçimi (UX-077)
   expect(u.getByText(/ACİL DURDUR her cihazdan/)).toBeTruthy();
   fireEvent.press(u.getByTestId("eslesmis-kaldir-a1b2"));
   await waitFor(() => expect(mockPost).toHaveBeenCalledWith("/auth/eslesmis-cihazlar/a1b2/kaldir", {}, null, { silent: true }));
