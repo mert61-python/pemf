@@ -102,8 +102,7 @@ async function fgsKaydet(u: ReturnType<typeof render>) {
   if (u.queryAllByText("Galeriden Seç").length === 0) {
     await act(async () => { fireEvent.press(u.getAllByText("Yeni Fotoğraf")[0]); });
   }
-  await act(async () => { fireEvent.press(u.getAllByText("Galeriden Seç")[0]); });
-  await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
+  await act(async () => { fireEvent.press(u.getAllByText("Galeriden Seç")[0]); }); // UX-053 (G5b-1b): seçim = değerlendirme — ayrıca "Değerlendir"e basılmaz
   await act(async () => {});
   await act(async () => {});
 }
