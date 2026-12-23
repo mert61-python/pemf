@@ -28,7 +28,8 @@
         "freq": 60.0,
         "duty": 37.0,
         "duration": 52.0,
-        "source": "literature_exact"
+        "source": "literature_exact",
+        "evidence": "high"
       }
     },
     "ekran": "kontrol.ekran.literaturUygulandi"
