@@ -104,6 +104,14 @@ export function AiHistoryScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [expanded, setExpanded] = useState<number | null>(null);
+  // UX-051: bu oturumda bilgisayarda Raporlar klasörüne KAYDEDİLEN analiz kayıtları → yanlarında [📂 Klasörü aç] (dosyayı bulabilsin).
+  const [kaydedilenler, setKaydedilenler] = useState<Set<number>>(() => new Set());
+  const raporKlasorunuAc = async () => {
+    const r = await apiPost<{ status: string; yol?: string } | null>("/history/raporlar_klasoru/ac", {}, null);
+    if (r?.status === "success") emitToast(t("seans.gecmis.raporKlasoruAcildi", { yol: r.yol ?? "" }), "success");
+    else if (r?.status === "uzak") emitToast(t("seans.gecmis.raporKlasoruUzak", { yol: r.yol ?? "" }), "info");
+    else emitToast(t("seans.gecmis.raporKlasoruAcilamadi"), "error");
+  };
   // ⚠️ D2.E12 (İG-6.115): yarım değerlendirme taslakları (kayıt kimliği → form + gerekçe) ÜST bileşende — kart kapanıp
   // açılınca (AiReviewControls sökülür) gerekçe kaybolmaz. YALNIZ BELLEKTE: diske/depoya yazılmaz (KVKK).
   const [taslaklar, setTaslaklar] = useState<Record<number, DegerlendirmeTaslagi>>({});
@@ -590,6 +598,13 @@ export function AiHistoryScreen() {
                             // kırıyordu. Köprü kayıtlı değilse sessizce false döner.
                             // `GlobalEmergencyStop` da aynı sebeple köprüyü kullanıyor.
                             (m, tur) => { emitToast(m, tur); },
+                            // UX-051: bilgisayarda ileti başka profilin ekranını ANMAZ + kaydın yanında [Klasörü aç] (telefonda paylaş penceresi AYNEN).
+                            {
+                              kaydedildi: (ad) => {
+                                emitToast(t("seans.indir.raporlaraKaydedildiYalin", { ad }), "success");
+                                setKaydedilenler((onceki) => new Set(onceki).add(it.id));
+                              },
+                            },
                           )
                         }
                         accessibilityRole="button"
@@ -598,6 +613,16 @@ export function AiHistoryScreen() {
                         <Share2 color={colors.primary} size={rs(14)} />
                         <Text style={styles.paylasText}>{t("ai.gecmis.paylas")}</Text>
                       </TouchableOpacity>
+                      {kaydedilenler.has(it.id) ? (
+                        <TouchableOpacity
+                          style={styles.paylasBtn}
+                          onPress={() => void raporKlasorunuAc()}
+                          accessibilityRole="button"
+                          accessibilityLabel={t("seans.indir.klasoruAcEtiketi")}
+                          testID={`ai-klasoru-ac-${it.id}`}>
+                          <Text style={styles.paylasText}>{t("seans.indir.klasoruAc")}</Text>
+                        </TouchableOpacity>
+                      ) : null}
                       {/* KVKK: tek kaydı silme. Kart AÇIKKEN görünür → listede kazara dokunma riski yok. */}
                       <TouchableOpacity
                         style={styles.silBtn}

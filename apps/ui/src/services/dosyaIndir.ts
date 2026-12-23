@@ -26,6 +26,9 @@ export async function downloadFileWithAuth(
   url: string,
   filename: string,
   toast?: (m: string, t?: "success" | "error" | "info") => void,
+  /** UX-051: bilgisayarda dosya Raporlar klasörüne yazılınca çağıranın KENDİ bildirimi (varsayılan ileti "Seans Geçmişi'ndeki «Raporlar
+   * klasörü» ile açın" der — ev sahibi profilinde Seans Geçmişi yok). Verilmezse varsayılan ileti AYNEN. */
+  secenek?: { kaydedildi?: (ad: string) => void },
 ): Promise<void> {
   // D3.39 (B-6.1): rapor indirmesi de düz-HTTP kapısından — üç dal da (masaüstü / tarayıcı / native) X-API-Key + hasta raporu taşır.
   // Genel bir http adresine istek GÖNDERİLMEZ; kullanıcıya bir kez söylenir.
@@ -47,7 +50,8 @@ export async function downloadFileWithAuth(
       const g = await res.json().catch(() => null);
       if (g?.status === "success" && g?.yol) {
         // Y342: backend artık masaüstüne DEĞİL `~/PEMF Vet/Raporlar`a yazar (OneDrive dışı) — bildirim klasörü ve açma yolunu söyler.
-        toast?.(i18n.t("seans.indir.raporlaraKaydedildi", { ad: g.ad }), "success");
+        if (secenek?.kaydedildi) secenek.kaydedildi(String(g.ad ?? safeName));
+        else toast?.(i18n.t("seans.indir.raporlaraKaydedildi", { ad: g.ad }), "success");
         return;
       }
       if (g?.status === "bos") { toast?.(g.mesaj || i18n.t("seans.gecmis.disaAktarilacakYok"), "info"); return; }
