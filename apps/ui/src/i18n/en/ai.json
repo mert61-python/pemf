@@ -1150,6 +1150,8 @@
       "mobil": "This model needs the desktop cabin camera — use the Control → AI Pro screen on the computer.",
       "modelYok": "First choose a target model in Step 1."
     },
+    "bobinAyrintisiAc": "📊 Coil details ▸",
+    "bobinAyrintisiKapat": "📊 Coil details ▾",
     "bobinDiagnostigi": "📊 Coil status",
     "degerlendirme": {
       "degerlendirilmedi": "This AI result has not been evaluated. The clinical decision belongs to the veterinarian.",
@@ -1218,6 +1220,8 @@
       "durumOtomatik": ", selected automatically",
       "durumSecili": ", selected",
       "etiket": "Target {{sira}} / {{toplam}}: {{ad}}, confidence {{guven}} percent{{durum}}",
+      "katliAc": "🎯 Targets ({{n}}) ▸",
+      "katliKapat": "🎯 Targets ({{n}}) ▾",
       "numara": "Target {{sira}}",
       "otomatik": "selected automatically",
       "seansKilit": "The session runs on the approved target — to change the target, stop the session and get a new recommendation."

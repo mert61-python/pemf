@@ -37,7 +37,7 @@ jest.mock("expo-camera", () => {
   return { CameraView: React2.forwardRef(() => null), useCameraPermissions: () => [{ granted: true }, jest.fn()] };
 });
 
-import { act, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 
 import { AiProPanel } from "../AiProPanel";
@@ -68,6 +68,9 @@ async function ciz() {
 it("KRİTİK B3: seans DURDUKTAN sonra tablo son karenin duty'lerini (36% / 17%) GÖSTERMEZ", async () => {
   mockVision = SON_KARE; // durdurmadan önceki son kare bağlamda kaldı
   const u = await ciz();
+  expect(u.queryByText("36%")).toBeNull();
+  // UX-089: araştırmada boştaki tablo katlı — açınca da son karenin duty'leri YOK
+  await act(async () => { fireEvent.press(u.getByTestId("ai-pro-bobin-ayrintisi-ac")); });
   expect(u.queryByText("36%")).toBeNull();
   expect(u.queryByText("17%")).toBeNull();
   expect(u.getAllByText("0%").length).toBeGreaterThan(0); // boş satırlar (bobinler durdu)

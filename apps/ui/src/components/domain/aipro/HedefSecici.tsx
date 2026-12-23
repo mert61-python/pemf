@@ -13,6 +13,7 @@
  * ⚠️ YEDEK LİSTE ZORUNLU: halkalar çakışabilir (yan yana kuyular) ve ekran okuyucuyla halka
  * gezinmek zordur. Aynı hedefler ≥44 px satırlarla listelenir; iki yol AYNI `onSec`i çağırır.
  */
+import { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { colors, spacing, typography, touch } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
@@ -96,6 +97,11 @@ export function HedefHalkalari({
 }
 
 /** Halkaların ZORUNLU yedeği: aynı hedefler dokunulabilir satırlar hâlinde. */
+/** UX-089 (istem 136B G5b-3a): petri panelinde 19–24 satırlık hedef listesi sayfayı ~6,5 ekrana uzatıyordu → bu sayının ÜSTÜNDE liste
+ *  katlı başlar ("🎯 Hedefler (19) ▸"); fantom (2–3 hedef) AYNEN açık. Halkalar aynı `onSec`'i çağırır — liste bir dokunuşla açılan
+ *  erişilebilir yedek olarak kalır. */
+export const HEDEF_LISTESI_KATLAMA_ESIGI = 6;
+
 export function HedefListesi({
   hedefler,
   seciliId,
@@ -111,11 +117,25 @@ export function HedefListesi({
   otomatikMi?: boolean;
 }) {
   const { t } = useTranslation();
+  const [acik, setAcik] = useState(false);
   if (hedefler.length === 0) return null;
+  const katli = hedefler.length > HEDEF_LISTESI_KATLAMA_ESIGI;
   return (
     <View style={styles.liste}>
-      <Text style={styles.label}>{t("ai.pro.hedef.baslik")}</Text>
-      {hedefler.map((h, i) => {
+      {katli ? (
+        <TouchableOpacity
+          onPress={() => setAcik((a) => !a)}
+          style={[styles.satir, { minHeight: touch.min }]}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: acik }}
+          testID="hedef-listesi-ac"
+        >
+          <Text style={styles.label}>{t(acik ? "ai.pro.hedef.katliKapat" : "ai.pro.hedef.katliAc", { n: hedefler.length })}</Text>
+        </TouchableOpacity>
+      ) : (
+        <Text style={styles.label}>{t("ai.pro.hedef.baslik")}</Text>
+      )}
+      {katli && !acik ? null : hedefler.map((h, i) => {
         const secim = seciliId > 0 ? h.id === seciliId : Boolean(h.secili);
         const guven = Math.round((Number(h.reliability) || 0) * 100);
         const oto = secim && otomatikMi && seciliId === 0;

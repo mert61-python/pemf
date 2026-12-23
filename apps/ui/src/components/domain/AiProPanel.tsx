@@ -462,7 +462,8 @@ export function AiProPanel({
   /** `arastirmaAiProFantomAcik` (FK1b · Y422): null = bilinmiyor (eski backend) → kart `arastirmaAcik`e düşer. */
   const [fantomAcik, setFantomAcik] = useState<boolean | null>(null);
   const [fantomEksik, setFantomEksik] = useState(false);  // UX-034: kabin kalibrasyonu kartı söyler
-  const [kalibrasyonYok, setKalibrasyonYok] = useState(false); // UX-046: kabin kalibrasyonu kartı söyler (sunucu `var: false`)
+  const [kalibrasyonYok, setKalibrasyonYok] = useState(false);
+  const [bobinAyrintisiAcik, setBobinAyrintisiAcik] = useState(false); // UX-089: boştaki bobin tablosu katı // UX-046: kabin kalibrasyonu kartı söyler (sunucu `var: false`)
   /** Y142 `PEMF_KEDI_AIPRO_SURUS`: null = bilinmiyor (alan yok / durum okunamadı) → eski davranış. */
   const [kediSurusAcik, setKediSurusAcik] = useState<boolean | null>(null);
   /** Model kurulum durumu — `GET /api/ai/hazirlik` envanterinden BİR KEZ okunur (poll YOK). */
@@ -2119,8 +2120,22 @@ export function AiProPanel({
         </Text>
       ) : null}
 
-      {/* Per-coil diagnostik tablo (7 bobin; bobin 8 kapalı) */}
-      <Text style={styles.label}>{t("ai.pro.bobinDiagnostigi")}</Text>
+      {/* Per-coil diagnostik tablo (7 bobin; bobin 8 kapalı). UX-089 (istem 136B G5b-3a): boştayken 7 satır "0 Hz 0% 0°" sayfayı uzatıyordu →
+          araştırmada seans sürmüyorken katlı "📊 Bobin ayrıntısı ▸" (dokununca açılır); seans sürerken AÇIK; kedi ekranı AYNEN. Y54 plan dışı
+          notu katın DIŞINDA. */}
+      {running || !arastirmaKipi ? (
+        <Text style={styles.label}>{t("ai.pro.bobinDiagnostigi")}</Text>
+      ) : (
+        <TouchableOpacity
+          onPress={() => setBobinAyrintisiAcik((a) => !a)}
+          style={{ minHeight: touch.min, justifyContent: "center" }}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: bobinAyrintisiAcik }}
+          testID="ai-pro-bobin-ayrintisi-ac"
+        >
+          <Text style={styles.label}>{t(bobinAyrintisiAcik ? "ai.pro.bobinAyrintisiKapat" : "ai.pro.bobinAyrintisiAc")}</Text>
+        </TouchableOpacity>
+      )}
       {/* Y54 (sahip): operatörün durdurduğu bobin otomasyona yenilmez — neden AÇIKÇA yazılır ("sürülmedi" yetmez). */}
       {tabloBobinleri.some((c) => c.planDisi) ? (
         <Text style={styles.note} testID="ai-pro-plan-disi">
@@ -2130,6 +2145,7 @@ export function AiProPanel({
             .join(" · ")}
         </Text>
       ) : null}
+      {running || !arastirmaKipi || bobinAyrintisiAcik ? (
       <View style={styles.table}>
         <View style={styles.tr}>
           <Text style={[styles.th, { flex: 1 }]}>{t("ai.pro.tablo.bobin")}</Text>
@@ -2154,6 +2170,7 @@ export function AiProPanel({
           </View>
         ))}
       </View>
+      ) : null}
     </View>
   );
 }

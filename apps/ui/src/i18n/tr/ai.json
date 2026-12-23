@@ -1150,6 +1150,8 @@
       "mobil": "Bu model masaüstü kabin kamerası ister — bilgisayardaki Kontrol → AI Pro ekranını kullanın.",
       "modelYok": "Önce Adım 1'de bir hedef modeli seçin."
     },
+    "bobinAyrintisiAc": "📊 Bobin ayrıntısı ▸",
+    "bobinAyrintisiKapat": "📊 Bobin ayrıntısı ▾",
     "bobinDiagnostigi": "📊 Bobin durumu",
     "degerlendirme": {
       "degerlendirilmedi": "Bu AI sonucu değerlendirilmedi. Klinik karar hekimindir.",
@@ -1218,6 +1220,8 @@
       "durumOtomatik": ", otomatik seçildi",
       "durumSecili": ", seçili",
       "etiket": "Hedef {{sira}} / {{toplam}}: {{ad}}, güven yüzde {{guven}}{{durum}}",
+      "katliAc": "🎯 Hedefler ({{n}}) ▸",
+      "katliKapat": "🎯 Hedefler ({{n}}) ▾",
       "numara": "Hedef {{sira}}",
       "otomatik": "otomatik seçildi",
       "seansKilit": "Seans onaylanan hedefle sürüyor — hedefi değiştirmek için seansı durdurup yeni öneri alın."
