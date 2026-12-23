@@ -609,6 +609,8 @@ def odak_ayarla(saglayici, odak, hedef_etiket: str = "") -> None:
         saglayici._sabit_izgara_dogrulanmadi = None  # TE-16: referansın ızgara doğrulama durumu da
     if hasattr(saglayici, "_aralik_penceresi"):
         saglayici._aralik_penceresi.clear()  # Y306: seans başında ortanca penceresi boşalır
+    if hasattr(saglayici, "_kademe_turu"):
+        saglayici._kademe_turu = 0  # INC-B-4: yeni seansın ilk turu varsayılan kademeyi önce dener
     if not odak or odak.get("doz_mT") is None:
         saglayici.odak_ayari = None
         return
@@ -1095,6 +1097,9 @@ class _EmCvSaglayici:
         #: R4-B.4: hattın geometri kapısından geçen SON pembe kademesi (`kabul_kademesi`) — seansta kademe sırası buradan başlar
         #: (`plate_grid.surus_kademe_sirasi`); kabul olmayan kare son değeri SİLMEZ.
         self._son_kademe: int | None = None
+        #: INC-B-4: seans turu sayacı — ilk tur ve her `plate_grid.SURUS_SIFIR_YOKLAMA_TUR` turda bir varsayılan kademe ÖNCE denenir
+        #: (gevşek kademe yapışmaz); `odak_ayarla` sıfırlar. `_son_kademe` SIFIRLANMAZ: seans taze hazırlığın kabulüyle başlar.
+        self._kademe_turu = 0
 
     # ── alt sınıf sözleşmesi ────────────────────────────────────────────────────────────
     def _yukleyici(self):
@@ -1659,7 +1664,12 @@ class PetriSaglayici(_EmCvSaglayici):
         # kapıdan geçmezken tur 4 ızgarayla uzuyor, kayıp STOP'u gecikiyordu. Hazırlık / Doğrula TAM sıra (TE-6b AYNEN).
         from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
 
-        pl.kademe_sirasi = plate_grid.surus_kademe_sirasi(self._son_kademe) if self.odak_ayari else None
+        # INC-B-4: seansın İLK turunda ve her SURUS_SIFIR_YOKLAMA_TUR turda bir (0, son) — ışık düzelince son kabul 0'a döner.
+        pl.kademe_sirasi = None
+        if self.odak_ayari:
+            sifir = self._kademe_turu % plate_grid.SURUS_SIFIR_YOKLAMA_TUR == 0
+            self._kademe_turu += 1
+            pl.kademe_sirasi = plate_grid.surus_kademe_sirasi(self._son_kademe, sifir_once=sifir)
         return pl
 
     def _ozne_yok_hatalari(self) -> tuple:

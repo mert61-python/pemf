@@ -127,15 +127,21 @@ PEMBE_KADEMESI = ((35, 90), (25, 70), (18, 60), (12, 50))
 #: R4-B.4: AI Pro SURUSUNDE (seans) bir karede en cok bu kadar kademe kurulur — plaka gorunur ama kapidan gecmezken 4 izgara turu ~4 kat
 #: uzatiyor, sabit numune kayip STOP'u (tolerans tur SONUNDA denetlenir) o kadar gecikiyordu. Hazirlik / Dogrula / kalibrasyon TAM sira.
 SURUS_KADEME_EN_COK = 2
+#: INC-B-4: seansin ILK turunda ve sonra her bu kadar turda bir varsayilan (0) ONCE denenir — gevsek kademe (k > 0) kapidan gectikce
+#: varsayilan maske bir daha kurulmuyordu (isik normale donse de seans sonuna dek normal isikta dogrulugu olculmemis gevsek izgara).
+SURUS_SIFIR_YOKLAMA_TUR = 5
 
 
-def surus_kademe_sirasi(son) -> tuple[int, ...]:
+def surus_kademe_sirasi(son, sifir_once: bool = False) -> tuple[int, ...]:
     """R4-B.4: surus sirasindaki kademe sirasi — SON KABUL edilen kademe once (isik seans boyunca cogunlukla ayni: tek izgarada kabul),
     sonra varsayilan (0; hicbiri gecmezse bugunku neden / olcu varsayilan maskeden); son kabul 0 / bilinmiyor / gecersizse 0 ve 1.
+    INC-B-4: `sifir_once` (yoklama turu) → varsayilan once, sonra son kabul (0, son) — gecerse son kabul 0'a doner.
     En cok `SURUS_KADEME_EN_COK`."""
     if not (type(son) is int and 0 <= son < len(PEMBE_KADEMESI)):
         son = 0
     sira = [son] + [i for i in range(len(PEMBE_KADEMESI)) if i != son]
+    if sifir_once and son:
+        sira = [0, son] + [i for i in range(1, len(PEMBE_KADEMESI)) if i != son]
     return tuple(sira[:SURUS_KADEME_EN_COK])
 
 

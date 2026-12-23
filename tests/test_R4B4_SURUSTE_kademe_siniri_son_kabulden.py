@@ -158,6 +158,8 @@ def test_KRITIK_saglayici_SEANSTA_surus_sirasi_HAZIRLIKTA_ve_durdurunca_TAM_sira
     s._son_kademe = 2
     assert s._pipeline_kur(cache).kademe_sirasi is None, "hazırlıkta sıra TAM kalmalı (TE-6b)"
     hedef.odak_ayarla(s, {"doz_mT": 0.3, "kip": "KUYUCUK"}, "Kuyu C3")
+    # INC-B-4: seansın ilk turu varsayılanı önce dener (yoklama), sonra son kabulden (`test_INCB4_…`)
+    assert s._pipeline_kur(cache).kademe_sirasi == (0, 2)
     assert s._pipeline_kur(cache).kademe_sirasi == (2, 0)
     hedef.odak_ayarla(s, None)
     assert s._pipeline_kur(cache).kademe_sirasi is None
