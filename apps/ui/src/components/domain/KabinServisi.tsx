@@ -16,7 +16,6 @@ import { IconButton } from "@/components/ui/IconButton";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useDonanimCalisiyor } from "@/hooks/useDonanimCalisiyor";
-import { useStmBelirsiz } from "@/hooks/useStmBelirsiz";
 import { useModulSuruyor } from "@/services/moduller";
 import { colors, rf, rs, spacing } from "@/theme/tokens";
 
@@ -30,9 +29,11 @@ const IS_WEB = Platform.OS === "web";
  * Y227). YÖNETİMSEL bir yüzeyi kapamak içindir; ACİL DURDUR yolunu hiçbir koşulda kapılamaz.
  */
 export function useKabinSurusu(): boolean {
-  const { snapshot } = useLiveData();
+  const { snapshot, donanimBelirsiz } = useLiveData();
   const calisiyor = useDonanimCalisiyor();
-  const belirsiz = useStmBelirsiz(snapshot);
+  // INC-B-30 (Y670): STM belirsizliği UYGULAMA BOYU kilitten (sağlayıcı; HesapMenusu / useTeardownGuard ile aynı kaynak). Bileşen başına
+  // `useStmBelirsiz` kilidi bileşenle doğar (`useState(false)`): Manuel sürüşte STM koptuktan SONRA takılan kart belirsizliği görmüyordu.
+  const belirsiz = donanimBelirsiz === true;
   const modul = useModulSuruyor();
   const teyitsiz = snapshot?.estopTeyit?.teyitli === false && snapshot.estopTeyit.calisiyordu !== false;
   return calisiyor || belirsiz || modul || teyitsiz;

@@ -22,7 +22,9 @@ jest.mock("@/services/apiClient", () => ({
 }));
 const mockGet = jest.fn();
 let mockSnap: Record<string, unknown>;
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: mockSnap }) }));
+// INC-B-30: STM belirsizliği sağlayıcının UYGULAMA BOYU kilidinden (`donanimBelirsiz`) okunur — sahte sağlayıcı onu da verir.
+let mockBelirsiz = false;
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: mockSnap, donanimBelirsiz: mockBelirsiz }) }));
 let mockModul = false;
 jest.mock("@/services/moduller", () => ({ useModulSuruyor: () => mockModul }));
 jest.mock("@/services/emergencyStop", () => ({ performEmergencyStop: jest.fn(async () => ({ confirmed: true })) }));
@@ -43,6 +45,7 @@ const NEDEN = "Bobinler sürülürken kabin servisi ve kurulum açılmaz — ön
 
 beforeEach(() => {
   mockSnap = BOSTA;
+  mockBelirsiz = false;
   mockModul = false;
   mockGet.mockReset().mockResolvedValue(HAZIR);
 });
@@ -105,6 +108,7 @@ it("KRİTİK INC-B-23: STM koptuktan sonra (bobin durumu BİLİNMİYOR) 'Servis 
   mockSnap = MANUEL;
   const e = await kart();
   mockSnap = { stm: "offline", coils: [{ id: 1, running: false }], activeTreatment: { isActive: false } };
+  mockBelirsiz = true; // sağlayıcı sürüşü gördü, STM koptu → durum BİLİNMİYOR
   await yeniden(e);
   expect(pasif(e, "kabin-kalibrasyonu-gelismis-ac")).toBe(true);
   expect(e.queryByTestId("kabin-kalibrasyonu-surus-engeli")).not.toBeNull();
