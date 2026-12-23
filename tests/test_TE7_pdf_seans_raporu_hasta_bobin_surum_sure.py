@@ -51,7 +51,13 @@ E = {
         "sn": "{} saniye",
         "dk": "{} dakika",
         "altBilgi": "Veteriner PEMF Seans Sistemi v{}",
-        "hasta": {"Yaş:": "3", "Tür:": "Kedi", "Irk:": "Tekir", "Ağırlık:": "4.2", "Sahip:": "Deneme Sahip"},
+        "hasta": {
+            "Yaş:": "3",
+            "Tür:": "Kedi",
+            "Irk:": "Tekir",
+            "Ağırlık:": "4,2 kg",
+            "Sahip:": "Deneme Sahip",
+        },  # UX-019: birimli
         "hastaVet": "Veteriner:",
     },
     "en": {
@@ -69,7 +75,13 @@ E = {
         "sn": "{} s",
         "dk": "{} min",
         "altBilgi": "Veterinary PEMF Session System v{}",
-        "hasta": {"Age:": "3", "Species:": "Kedi", "Breed:": "Tekir", "Weight:": "4.2", "Owner:": "Deneme Sahip"},
+        "hasta": {
+            "Age:": "3",
+            "Species:": "Kedi",
+            "Breed:": "Tekir",
+            "Weight:": "4.2 kg",
+            "Owner:": "Deneme Sahip",
+        },  # UX-019: birimli
         "hastaVet": "Veterinarian:",
     },
 }
@@ -172,7 +184,8 @@ def test_TE7_KRITIK_hasta_KAYDINDAKI_yas_tur_irk_seans_PDF_inde_gorunur(o, dil):
     e = E[dil]
     b = _iki_sutunlu(story, e["yas"])
     alinan = {k: b.get(e[k]) for k in ("yas", "turIrk", "agirlik", "sahip")}
-    assert alinan == {"yas": "3", "turIrk": "Kedi / Tekir", "agirlik": "4.2", "sahip": "Deneme Sahip"}, (
+    agirlik = {"tr": "4,2 kg", "en": "4.2 kg"}[dil]  # UX-019: birimli + dil ondalığı (eskiden "4.2")
+    assert alinan == {"yas": "3", "turIrk": "Kedi / Tekir", "agirlik": agirlik, "sahip": "Deneme Sahip"}, (
         f"hasta kaydında DOLU bilgi PDF'te yok ({dil}): {alinan}"
     )
     metin = _pdf_metni(yol)

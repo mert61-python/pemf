@@ -406,7 +406,11 @@ def test_DT_akis7_DT_K2_gecmis_CSV_seans_ve_hasta_PDF_Frekans_alani_KARTA_GIDEN_
     # Hasta raporu PDF'i: tedavi geçmişi tablosunda bu seansın satırı (Tarih · Süre · Mod · Frekans · Hedef).
     t = _pdf_metni(o, None, f"/api/history/export_patient_pdf?patient_name={liste[0]['patient_name']}")
     h = t.index(ceviri.t("pdf.hasta.frekansHz"))
-    d = t.index(liste[0]["session_date"], h)
+    from utils.pdf_report_generator import (
+        _tarih_metni,  # UX-077: PDF'te seans günü TEK biçimde ("23.12.2026"), ISO değil
+    )
+
+    d = t.index(_tarih_metni(liste[0]["session_date"]), h)
     assert t[d + 3] == k2["hasta_raporu_frekans"] and not _karta_gitmis(t[d + 3]), (
         f"hasta raporu Frekans hücresi {t[d + 3]!r} (satır {t[d : d + 5]})"
     )

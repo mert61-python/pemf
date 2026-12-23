@@ -6458,7 +6458,15 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Pulsed Electromagnetic Field Therapy - Veteriner Uygulaması",
+     "sonra": [
+      "pdf.baslik.altVarsayilan"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-019 (alt başlık rapor dilinde, PEMF açılımı parantezde; R243 D:G5-S)"
+    }
+   ],
    "not": "I18N-0 pilotu KISMİ (dilim: PDF başlık/bilgi/altbilgi · AI sonuç metni) — dosyanın kalanı bekliyor"
   },
   "apps/backend/utils/seans_durum.py": {

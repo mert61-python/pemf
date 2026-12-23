@@ -925,7 +925,7 @@
       "varsayilan": "This report was generated automatically by the PEMF (Pulsed Electromagnetic Field) device. Report date: {{tarih}} Veterinary PEMF Session System v{{surum}}"
     },
     "baslik": {
-      "altVarsayilan": "Pulsed Electromagnetic Field Therapy - Veterinary Application",
+      "altVarsayilan": "PEMF (Pulsed Electromagnetic Field Therapy) — Veterinary Application",
       "varsayilan": "PEMF SESSION REPORT"
     },
     "belirtilmemis": "Not specified",

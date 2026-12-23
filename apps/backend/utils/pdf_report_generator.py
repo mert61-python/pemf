@@ -6,6 +6,7 @@ Veteriner PEMF tedavi seansları için profesyonel PDF raporları oluşturur
 
 import logging
 import os
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -78,6 +79,41 @@ def _fmt_hms(epoch) -> str:
         return datetime.fromtimestamp(float(epoch)).strftime("%H:%M:%S")
     except (ValueError, OSError, OverflowError, TypeError):
         return "-"
+
+
+_ISO_TARIH = re.compile(r"^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?")
+
+
+def _tarih_metni(deger, saat: bool = False):
+    """UX-077 (R243 D:G5-S): PDF'in TEK tarih biçimi — arayüzün `utils/tarihBicimi`yle aynı: TR "21.12.2026[ 23:22]", EN (en-GB)
+    "21/12/2026[ 23:22]". Eskiden rapor tarihi "21/12/2026", seans günü ISO "2026-12-21", alt bilgi "21.12.2026" idi. `datetime` ya da
+    "YYYY-MM-DD[ HH:MM…]" alır; çözülemeyen değer AYNEN döner (uydurma tarih yok)."""
+    an = deger if isinstance(deger, datetime) else None
+    if an is None:
+        m = _ISO_TARIH.match(str(deger or "").strip())
+        if not m:
+            return deger
+        y, a, g, sa, dk = m.groups()
+        try:
+            an = datetime(int(y), int(a), int(g), int(sa or 0), int(dk or 0))
+        except ValueError:
+            return deger
+    ayrac = "." if ceviri.etkin_dil() == "tr" else "/"
+    gun = an.strftime(f"%d{ayrac}%m{ayrac}%Y")
+    return f"{gun} {an.strftime('%H:%M')}" if saat else gun
+
+
+def _agirlik_metni(deger):
+    """UX-019: ağırlık BİRİMLİ ve dile göre ondalık — TR "4,2 kg", EN "4.2 kg" (eskiden "4.2"). Sayıya çevrilemeyen değer AYNEN."""
+    if _bos_mu(deger):
+        return deger
+    ham = str(deger).strip().lower().removesuffix("kg").strip().replace(",", ".")
+    try:
+        sayi = float(ham)
+    except ValueError:
+        return deger
+    metin = f"{sayi:.2f}".rstrip("0").rstrip(".")
+    return f"{metin.replace('.', ',') if ceviri.etkin_dil() == 'tr' else metin} kg"
 
 
 def _fmt_num(v, fmt: str = "{:.1f}") -> str:
@@ -617,11 +653,12 @@ class PDFReportGenerator:
             subtitle = Paragraph(_esc(alt_baslik), self.styles['Normal'])
             subtitle.alignment = TA_CENTER
             story.append(subtitle)
-        story.append(Spacer(1, 20))
+        # UX-019: tek seans iki sayfaya taşıyordu (2. sayfada YALNIZ alt bilgi, ölçüldü) — bölüm arası boşluklar 20 → 10, alt bilgi 30 → 12.
+        story.append(Spacer(1, 10))
 
     def _add_report_info(self, story, session_count):
         """Rapor bilgilerini ekle"""
-        report_date = datetime.now().strftime("%d/%m/%Y %H:%M")
+        report_date = _tarih_metni(datetime.now(), saat=True)  # UX-077
 
         info_data = [
             [ceviri.t("pdf.bilgi.raporTarihi"), report_date],
@@ -643,7 +680,7 @@ class PDFReportGenerator:
         )
 
         story.append(info_table)
-        story.append(Spacer(1, 20))
+        story.append(Spacer(1, 10))
 
     def _add_statistics_section(self, story, session_ids):
         """İstatistik bölümünü ekle (toplam/ortalama süre + tedavi-modu dağılımı)."""
@@ -653,7 +690,7 @@ class PDFReportGenerator:
             story.append(Paragraph(ceviri.t("pdf.seans.istatistikYok"), self.styles['UnicodeNormal']))
             return
         story.append(self._build_stats_table(sessions))
-        story.append(Spacer(1, 20))
+        story.append(Spacer(1, 10))
 
     def _build_stats_table(self, sessions) -> "Table":
         """Seans listesinden özet istatistik tablosu (toplam/ortalama süre + mod sayıları)."""
@@ -701,7 +738,7 @@ class PDFReportGenerator:
 
     def _add_single_session(self, story, session, session_num, include_patient_info):
         """Tek seans detayını ekle: başlık + bilgi tablosu + hasta notları + bobin çalışmaları."""
-        tarih = _esc(session.get('session_date', ceviri.t("ai.deger.unknown")))
+        tarih = _esc(_tarih_metni(session.get('session_date', ceviri.t("ai.deger.unknown"))))
         title = ceviri.t("pdf.seans.baslik", no=session_num, tarih=tarih)
         story.append(Paragraph(title, self.styles['Heading3']))
 
@@ -828,7 +865,7 @@ class PDFReportGenerator:
             parameters.get('frequency', {}).get('value', session.get('frequency_hz', 0)), _tur, _aralik
         )
         rows = [
-            [ceviri.t("gecmis.csv.tarih"), session.get('session_date', ceviri.t("ai.deger.unknown"))],
+            [ceviri.t("gecmis.csv.tarih"), _tarih_metni(session.get('session_date', ceviri.t("ai.deger.unknown")))],
             [ceviri.t("pdf.seans.baslangicSaati"), session.get('start_time', ceviri.t("ai.deger.unknown"))],
             [ceviri.t("pdf.seans.bitisSaati"), session.get('end_time', ceviri.t("ai.deger.unknown"))],
             [ceviri.t("pdf.seans.sure"), self._sure_metni(parameters, session, saniye)],
@@ -858,11 +895,11 @@ class PDFReportGenerator:
             # Bu satır, hasta sahibine giden bir raporda UYGULANMAMIŞ bir dozu uygulanmış gibi
             # gösteriyordu — üçüncü kişiye yanlış tıbbi beyan. Gerçek çözüm firmware'dedir
             # (paketi genişlet + osiloskopla doğrula); o yapılana kadar rapor bunu İDDİA ETMEZ.
+            # UX-019 (K-d26): veteriner sırası — seansı YÜRÜTEN hesap (operator_name) → hasta kaydının / parametrenin veteriner iletişimi →
+            # "Belirtilmemiş" (eskiden parametre öndeydi, operatör yalnız parametre YOKKEN; hasta kaydı hiç okunmuyordu).
             [
                 ceviri.t("pdf.seans.veteriner"),
-                parameters.get('patient_vet_contact', {}).get(
-                    'value', session.get('operator_name', ceviri.t("pdf.belirtilmemis"))
-                ),
+                session.get('operator_name') or _hasta_degeri(parameters, hasta or {}, "vet_contact"),
             ],
         ]
         # KT1b (istem 89 · Y402 · KT1 S-KT.1): "Frekans" satırı seansın TOPLU değeridir; bobinler kendi kartındaki değerle
@@ -911,7 +948,7 @@ class PDFReportGenerator:
             tur_irk = [v for v in (_hasta_degeri(parameters, hasta, a) for a in ("species", "breed")) if v is not None]
             rows.insert(5, [ceviri.t("pdf.seans.hastaYasi"), _hasta_degeri(parameters, hasta, "age")])
             rows.insert(6, [ceviri.t("pdf.seans.turIrk"), " / ".join(str(v) for v in tur_irk)])
-            rows.insert(7, [ceviri.t("pdf.seans.agirlik"), _hasta_degeri(parameters, hasta, "weight")])
+            rows.insert(7, [ceviri.t("pdf.seans.agirlik"), _agirlik_metni(_hasta_degeri(parameters, hasta, "weight"))])
             rows.insert(8, [ceviri.t("pdf.seans.sahip"), _hasta_degeri(parameters, hasta, "owner")])
         # TE-7: boş değer TEK biçim — Tür/Irk, Hedef Durum, Veteriner … boş hücre kalmaz ("Belirtilmemiş" / "Not specified").
         bos = ceviri.t("pdf.belirtilmemis")
@@ -1111,10 +1148,10 @@ class PDFReportGenerator:
             [ceviri.t("pdf.hasta.yas"), _alan("age")],
             [ceviri.t("pdf.hasta.tur"), _alan("species")],
             [ceviri.t("pdf.hasta.irk"), _alan("breed")],
-            [ceviri.t("pdf.hasta.agirlik"), _alan("weight")],
+            [ceviri.t("pdf.hasta.agirlik"), _agirlik_metni(_alan("weight"))],  # UX-019: birimli
             [ceviri.t("pdf.hasta.sahip"), _alan("owner")],
             [ceviri.t("pdf.hasta.veteriner"), _alan("vet_contact")],
-            [ceviri.t("pdf.hasta.ilkTedavi"), session.get('session_date', ceviri.t("ai.deger.unknown"))],
+            [ceviri.t("pdf.hasta.ilkTedavi"), _tarih_metni(session.get('session_date', ceviri.t("ai.deger.unknown")))],
         ]
 
         patient_table = Table(patient_info, colWidths=[3 * cm, 7 * cm])
@@ -1142,8 +1179,8 @@ class PDFReportGenerator:
 
         # Tarih aralığı
         dates = [s.get('session_date', '') for s in sessions if s.get('session_date')]
-        first_date = min(dates) if dates else ceviri.t("ai.deger.unknown")
-        last_date = max(dates) if dates else ceviri.t("ai.deger.unknown")
+        first_date = _tarih_metni(min(dates)) if dates else ceviri.t("ai.deger.unknown")
+        last_date = _tarih_metni(max(dates)) if dates else ceviri.t("ai.deger.unknown")
 
         stats_data = [
             [ceviri.t("pdf.seans.toplamSeansSayisi"), str(total_sessions)],
@@ -1202,7 +1239,7 @@ class PDFReportGenerator:
 
         for session in sessions:
             row = [
-                session.get('session_date', ceviri.t("ai.deger.unknown")),
+                _tarih_metni(session.get('session_date', ceviri.t("ai.deger.unknown"))),
                 self._hasta_satiri_dakikasi(session),
                 mod_etiketi(session.get('treatment_mode', ceviri.t("ai.deger.unknown"))),
                 # DT-K2: bobin ayarlı seansta karta giden aralık · R4-D.8: bobin tablosuyla aynı biçim
@@ -1235,20 +1272,18 @@ class PDFReportGenerator:
 
     def _add_footer(self, story, metin: str | None = None):
         """Rapor alt bilgisini ekle (`metin` verilirse o + rapor tarihi)."""
-        story.append(Spacer(1, 30))
+        story.append(Spacer(1, 12))
         if metin:
             story.append(
                 Paragraph(
-                    _esc(
-                        ceviri.t("pdf.altBilgi.tarihli", metin=metin, tarih=datetime.now().strftime('%d.%m.%Y %H:%M'))
-                    ),
+                    _esc(ceviri.t("pdf.altBilgi.tarihli", metin=metin, tarih=_tarih_metni(datetime.now(), saat=True))),
                     self.styles['Footer'],
                 )
             )
             return
 
         # TE-7 (tezgâh 15-12): ürün sürümü TEK kaynaktan (`VERSION` → `get_app_version`) — eskiden katalogda sabit "v1.0" yazıyordu.
-        tarih, surum = datetime.now().strftime('%d/%m/%Y %H:%M'), get_app_version()
+        tarih, surum = _tarih_metni(datetime.now(), saat=True), get_app_version()  # UX-077
         footer_text = ceviri.t("pdf.altBilgi.varsayilan", tarih=tarih, surum=surum)
 
         footer = Paragraph(footer_text, self.styles['Footer'])

@@ -925,7 +925,7 @@
       "varsayilan": "\n        Bu rapor PEMF (Pulsed Electromagnetic Field) seans cihazı tarafından otomatik olarak oluşturulmuştur.\n        Rapor tarihi: {{tarih}}\n\n        Veteriner PEMF Seans Sistemi v{{surum}}\n        "
     },
     "baslik": {
-      "altVarsayilan": "Pulsed Electromagnetic Field Therapy - Veteriner Uygulaması",
+      "altVarsayilan": "PEMF (Pulsed Electromagnetic Field Therapy) — Veteriner Uygulaması",
       "varsayilan": "PEMF SEANS RAPORU"
     },
     "belirtilmemis": "Belirtilmemiş",
