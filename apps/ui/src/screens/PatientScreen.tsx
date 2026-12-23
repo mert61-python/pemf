@@ -60,10 +60,11 @@ export function sonrakiKutu<T>(kutular: (T | null | undefined)[], i: number): T 
 }
 
 /** UX-012: kayıtlı tür çip etiketlerinden birine eşitse o çip; değilse (eski serbest metin / "Diğer") "diger"; boşsa seçim yok. */
-export function turKipiBul(tur: string, secenekler: { anahtar: string; etiket: string }[]): string | null {
+export function turKipiBul(tur: string, secenekler: { anahtar: string; etiket: string; esler?: string[] }[]): string | null {
   if (!tur.trim()) return null;
   const k = tur.trim().toLocaleLowerCase("tr-TR");
-  return secenekler.find((c) => c.etiket.toLocaleLowerCase("tr-TR") === k)?.anahtar ?? "diger";
+  // INC-E-25 (3) (PUI-4): etiketin İKİ DİLDEKİ eşleri de sayılır — TR'de kaydedilen "Kedi" EN arayüzde "Cat" çipiyle etkin ("Other" değil).
+  return secenekler.find((c) => [c.etiket, ...(c.esler ?? [])].some((e) => e.toLocaleLowerCase("tr-TR") === k))?.anahtar ?? "diger";
 }
 
 /** UX-012: kartta yaş okunur — kayıt YIL (ondalık); 1 yaşından küçükse ay ("4 ay"), değilse "2,5 yıl"; sayı değilse (eski kayıt) aynen. */
@@ -180,22 +181,27 @@ export function PatientScreen() {
   const sonrakiKutuyaGec = (i: number) => sonrakiKutu(girdiler.current.slice(0, formAlanlari.length), i)?.focus();
   const turSecenekleri = arastirmaProfili
     ? [
-        { anahtar: "fantom", etiket: t("hasta.form.turFantom") },
-        { anahtar: "petri", etiket: t("hasta.form.turPetri") },
-        { anahtar: "doku", etiket: t("hasta.form.turDoku") },
+        { anahtar: "fantom", etiket: t("hasta.form.turFantom"), esler: [t("hasta.form.turFantom", { lng: "tr" }), t("hasta.form.turFantom", { lng: "en" })] },
+        { anahtar: "petri", etiket: t("hasta.form.turPetri"), esler: [t("hasta.form.turPetri", { lng: "tr" }), t("hasta.form.turPetri", { lng: "en" })] },
+        { anahtar: "doku", etiket: t("hasta.form.turDoku"), esler: [t("hasta.form.turDoku", { lng: "tr" }), t("hasta.form.turDoku", { lng: "en" })] },
       ]
     : [
-        { anahtar: "kedi", etiket: t("hasta.form.turKedi") },
-        { anahtar: "kopek", etiket: t("hasta.form.turKopek") },
+        { anahtar: "kedi", etiket: t("hasta.form.turKedi"), esler: [t("hasta.form.turKedi", { lng: "tr" }), t("hasta.form.turKedi", { lng: "en" })] },
+        { anahtar: "kopek", etiket: t("hasta.form.turKopek"), esler: [t("hasta.form.turKopek", { lng: "tr" }), t("hasta.form.turKopek", { lng: "en" })] },
       ];
   // UX-040: araştırmada Grup için hızlı seçim (kutu yine yazılabilir — başka grup adı).
   const grupSecenekleri = arastirmaProfili
     ? [
-        { anahtar: "deney", etiket: t("hasta.form.grupDeney") },
-        { anahtar: "kontrol", etiket: t("hasta.form.grupKontrol") },
+        { anahtar: "deney", etiket: t("hasta.form.grupDeney"), esler: [t("hasta.form.grupDeney", { lng: "tr" }), t("hasta.form.grupDeney", { lng: "en" })] },
+        { anahtar: "kontrol", etiket: t("hasta.form.grupKontrol"), esler: [t("hasta.form.grupKontrol", { lng: "tr" }), t("hasta.form.grupKontrol", { lng: "en" })] },
       ]
     : [];
   const turKipi = turKipiBul(form.species, turSecenekleri);
+  // INC-E-25 (3) / (9): grup çipi de tür çipiyle AYNI kural (harf duyarsız, iki dil).
+  const grupKipi = turKipiBul(form.owner, grupSecenekleri);
+  // INC-E-25 (3) (PUI-3): "Diğer" basıldığı anda seçili görünür — tür boşken etkin çip metinden türetilemez, seçim ayrı tutulur.
+  const [digerSecili, setDigerSecili] = useState(false);
+  const digerEtkin = turKipi === "diger" || (turKipi === null && digerSecili);
 
   const loadPatients = async () => {
     setLoading(true);
@@ -286,6 +292,7 @@ export function PatientScreen() {
       setEditingId(null);
       setForm({ id: "", name: "", species: "", breed: "", age: "", weight: "", owner: "", vet_contact: "", owner_email: "" });
       setYasBirimi("yil");
+      setDigerSecili(false);
       loadPatients();
       showToast(editingId ? FM.guncellendi : FM.kaydedildi, "success");
     } else {
@@ -310,6 +317,7 @@ export function PatientScreen() {
     setForm({ ...loaded, age: yasFormu.deger });
     setEditBaseline(loaded);  // orijinal snapshot → kaydetmede diff için
     setYasBirimi(yasFormu.birim);
+    setDigerSecili(false);
     setEditingId(p.id ?? null);
     setIsAdding(true);
   };
@@ -540,6 +548,7 @@ export function PatientScreen() {
                 setForm({ id: "", name: "", species: "", breed: "", age: "", weight: "", owner: "", vet_contact: "", owner_email: "" });
                 setYasBirimi("yil");
               }
+              setDigerSecili(false);
               setIsAdding(!isAdding);
             }}
           />
@@ -583,15 +592,17 @@ export function PatientScreen() {
                           key={c.anahtar}
                           label={c.etiket}
                           active={turKipi === c.anahtar}
-                          onPress={() => setForm((f) => ({ ...f, species: c.etiket }))}
+                          onPress={() => { setDigerSecili(false); setForm((f) => ({ ...f, species: c.etiket })); }}
                           testID={`hasta-tur-${c.anahtar}`}
                         />
                       ))}
                       <Chip
                         label={t("hasta.form.turDiger")}
-                        active={turKipi === "diger"}
+                        active={digerEtkin}
                         onPress={() => {
-                          setForm((f) => (turSecenekleri.some((c) => c.etiket === f.species) ? { ...f, species: "" } : f));
+                          // INC-E-25 (3) (E-G5H-5): bilinen tür (harf / dil duyarsız — etkin çiple AYNI kural) boşaltılır; serbest metin kalır.
+                          setDigerSecili(true);
+                          setForm((f) => { const k = turKipiBul(f.species, turSecenekleri); return k && k !== "diger" ? { ...f, species: "" } : f; });
                           girdiler.current[i]?.focus(); // "Diğer": tür kutusuna yaz
                         }}
                         testID="hasta-tur-diger"
@@ -604,7 +615,7 @@ export function PatientScreen() {
                         <Chip
                           key={c.anahtar}
                           label={c.etiket}
-                          active={form.owner === c.etiket}
+                          active={grupKipi === c.anahtar}
                           onPress={() => setForm((f) => ({ ...f, owner: c.etiket }))}
                           testID={`hasta-grup-${c.anahtar}`}
                         />
