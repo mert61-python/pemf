@@ -46,7 +46,7 @@ jest.mock("expo-camera", () => {
 
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, TouchableOpacity } from "react-native";
 
 import i18n from "@/i18n";
 
@@ -164,7 +164,9 @@ it("INC-B-25 (B-G5b-3b-5 / -03, Y660): denetim sürerken PASİF ana düğme SOLU
   const baslat = u.queryByLabelText("AI Pro otonom seansı başlat");
   expect(baslat).not.toBeNull();
   expect(baslat!.props.accessibilityState?.disabled).toBe(true);
-  expect(StyleSheet.flatten(baslat!.props.style).opacity).toBe(0.5);
+  // TouchableOpacity konak opaklığı animasyonla (bağlanma anındaki değerde kalabilir) → bileşenin İSTEDİĞİ stil ölçülür
+  const dokunulur = u.UNSAFE_getAllByType(TouchableOpacity).find((n) => n.props.accessibilityLabel === "AI Pro otonom seansı başlat");
+  expect(StyleSheet.flatten(dokunulur!.props.style).opacity).toBe(0.5);
   expect(baslat!.props.accessibilityHint).toBe(i18n.t("ai.kalibrasyon.isaret.denetleniyor"));
   mockDurum = { ...HAZIRLIK };
   await act(async () => { bitir({ isaret: { gecerli: true, yazildi: true, eylem: null } }); await Promise.resolve(); });

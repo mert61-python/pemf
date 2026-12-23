@@ -105,10 +105,10 @@ it("KRİTİK UX-035: ana düğme kamera görüntüsünden SONRA, canlı metrikle
 it("KRİTİK UX-091: web araştırmada ana düğme kabı YAPIŞKAN (alttan sabit, opak zemin)", async () => {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom"]} kullaniciKipi="researcher" />);
   await ilerle(3000);
-  const kap = StyleSheet.flatten(u.getByTestId("ai-pro-ana-dugme-kabi").props.style) as Record<string, unknown>;
-  expect(kap.position).toBe("sticky");
-  expect(kap.bottom).toBe(0);
-  expect(kap.backgroundColor).toBeTruthy();
+  const kap = StyleSheet.flatten(u.getByTestId("ai-pro-ana-dugme-kabi").props.style) as Record<string, unknown> | undefined;
+  expect(kap?.position).toBe("sticky");
+  expect(kap?.bottom).toBe(0);
+  expect(kap?.backgroundColor).toBeTruthy();
 });
 
 it("KARŞIT UX-035: kedi ekranında sıra AYNEN (metrikler ana düğmeden önce) ve düğme kabı yapışkan DEĞİL", async () => {
@@ -147,9 +147,9 @@ it("INC-B-24 (a): masaüstünde (1366×768, kenar çubuğu) ana düğme kabı YA
   try {
     const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom"]} kullaniciKipi="researcher" />);
     await ilerle(3000);
-    const kap = StyleSheet.flatten(u.getByTestId("ai-pro-ana-dugme-kabi").props.style) as Record<string, unknown>;
-    expect(kap.position).toBe("sticky");
-    expect(kap.bottom).toBe(0);
+    const kap = StyleSheet.flatten(u.getByTestId("ai-pro-ana-dugme-kabi").props.style) as Record<string, unknown> | undefined;
+    expect(kap?.position).toBe("sticky");
+    expect(kap?.bottom).toBe(0);
   } finally {
     s.mockRestore();
   }
