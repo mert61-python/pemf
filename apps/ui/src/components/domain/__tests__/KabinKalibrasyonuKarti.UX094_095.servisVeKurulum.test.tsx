@@ -179,13 +179,14 @@ it("kurulum: Servis'ten 'Kurulum sihirbazını aç' pencereyi kapatıp sihirbaz�
   expect(e.getByTestId("kabin-kalibrasyonu-taban-uzaklik")).toBeTruthy();
 });
 
-it("KRİTİK engel → tek düğme: son işaret denetimi geçersizken (KP11 sarı) 'İşaretleri denetle' günlük kartta, Serviste ikinci kopya YOK", async () => {
+// INC-B-24 (e) (Y660): Servis AÇIKKEN bölüm pencerede (günlük karttaki kopya pencerenin altında kalıyordu) — her an TEK kopya.
+it("KRİTİK engel → tek düğme: son işaret denetimi geçersizken (KP11 sarı) 'İşaretleri denetle' günlük kartta; Servis açıkken TEK kopya pencerede", async () => {
   mockGet.mockResolvedValue({ ...HAZIR, isaret: { ...ISARET, gecerli: false, gorunen: 4, eylem: "Halkaların üstündekini kaldırın." } });
   const e = await kart();
   expect(e.getAllByTestId("kabin-kalibrasyonu-isaret-denetle")).toHaveLength(1);
   servis(e);
   expect(e.getAllByTestId("kabin-kalibrasyonu-isaret-denetle")).toHaveLength(1);
-  expect(within(e.getByTestId("kabin-servisi")).queryByTestId("kabin-kalibrasyonu-isaret-denetle")).toBeNull();
+  expect(within(e.getByTestId("kabin-servisi")).queryByTestId("kabin-kalibrasyonu-isaret-denetle")).not.toBeNull();
   // Doğrula engel değil → Serviste
   expect(within(e.getByTestId("kabin-servisi")).getByTestId("kabin-kalibrasyonu-dogrula-baslat")).toBeTruthy();
 });

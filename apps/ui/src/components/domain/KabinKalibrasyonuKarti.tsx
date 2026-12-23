@@ -162,6 +162,13 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
   const mesajDenetimZamaniRef = useRef<string | null | undefined>(undefined);
   const [mesgul, setMesgul] = useState(false);
   const [genislik, setGenislik] = useState(0);
+  // INC-B-24 (d) (Y660): Servis / sihirbaz İÇERİĞİNİN ölçülen genişliği — oradaki kareler arkadaki kartın genişliğiyle değil bununla
+  // boyutlanır (pencere en çok rs(640) ve kırpar; kart masaüstünde ~1000 px → 960 px kare sağdan kırpılıyordu)
+  const [pencereGenislik, setPencereGenislik] = useState(0);
+  // INC-B-24 (e) (Y660): günlük kartta BAŞLATILAN işaret denetimi / Doğrula bölümü sonucu görünürken kartta kalır (sonuç durumu değiştirip
+  // bölümü kapalı Servis'e taşımaz); Servis açılınca bölümler pencereye geçer.
+  const [isaretGunlukte, setIsaretGunlukte] = useState(false);
+  const [dogrulaGunlukte, setDogrulaGunlukte] = useState(false);
   const [fantom, setFantom] = useState(BOS_FANTOM);
   const [tabanUzaklik, setTabanUzaklik] = useState("");
   // KK1 f (İ2): son kalibrasyonda ÖLÇÜLEN lens (dile göre ondalık) — kutular boşsa bununla dolar; eşitken "son kalibrasyondan" etiketi
@@ -304,9 +311,11 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
     void kareAl();
   };
 
-  const gosterim = kare
-    ? { w: Math.min(genislik || 320, 960), h: (Math.min(genislik || 320, 960) * kare.yukseklik) / kare.genislik }
-    : null;
+  /** Kare gösterim ölçüsü: bulunduğu yerin genişliği (günlük kart ya da pencere içeriği), en çok 960. */
+  const olcek = (gen: number, w: number, h: number) => {
+    const g = Math.min(gen || 320, 960);
+    return { w: g, h: (g * h) / w };
+  };
 
   // Numaralar arka uçla AYNI (`sabit_duzlem.KOSE_ADLARI`; görüntüde çizilen 1–4): ön-sol, ön-sağ, arka-sağ, arka-sol.
   const koseAdlari = [
@@ -501,103 +510,104 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
   ].join(" · ");
   // TE-14 (a): karenin denetiminden sonra sunucuda BAŞKA denetim varsa (sürüş döngüsü / AI Pro paneli) kare süre dolmadan da eskidir
   const isaretKareEski = isaretKareSuresiDoldu || (!!durum && !!isaretKare && (isr?.zaman ?? null) !== isaretKare.zaman);
-  const isaretGosterim = isaretKare
-    ? { w: Math.min(genislik || 320, 960), h: (Math.min(genislik || 320, 960) * isaretKare.h) / isaretKare.w }
-    : null;
 
   // KA KP15: kare bölümü (kare alınıyor · kare · köşe girişleri · Konum ekle / Doğrula hesapla) — Doğrula temel akışta, kalibrasyon elle katında.
-  const kareBolumu = (
-    <>
-        {aliniyor ? (
-          <View style={styles.satir} testID="kabin-kalibrasyonu-kare-aliniyor">
-            <ActivityIndicator color={colors.primary} />
-            <Text style={styles.not}>{t("ai.kalibrasyon.kareAliniyor")}</Text>
-          </View>
-        ) : null}
-
-        {kip && kare && gosterim ? (
-          <View style={styles.adimlar}>
-            <Image
-              source={{ uri: `data:image/jpeg;base64,${kare.image_base64}` }}
-              style={{ width: gosterim.w, height: gosterim.h }}
-              accessibilityLabel={t("ai.kalibrasyon.kareEtiketi")}
-              testID="kabin-kalibrasyonu-kare"
-            />
-            {plakaVar ? (
-              <Text style={styles.not}>{kip === "kalibrasyon" ? t("ai.kalibrasyon.olcuAciklama") : t("ai.kalibrasyon.dogrulaAciklama")}</Text>
-            ) : (
-              // TE-14 (a): görüntü kalitesi (karanlık / parlak / bulanık) hata DEĞİL, düzeltilebilir durum → sarı; plaka bulunamadı → kırmızı
-              <Text style={[styles.not, kare.plaka?.neden?.startsWith("kalite:") ? styles.dikkat : styles.uyari]} testID="kabin-kalibrasyonu-plaka-yok">
-                {kare.plaka?.metin ?? t("ai.kalibrasyon.hata")}
-              </Text>
-            )}
-            {kare.isaret?.neden === "hata" && kare.isaret.eylem ? (
-              // R4-B.2: işaret pozu beklenmeyen hatayla tazelenemedi → Doğrula son kayıtlı konumla; eylem sarı not (öteki nedenler üst satırda)
-              <Text style={[styles.not, styles.dikkat]} testID="kabin-kalibrasyonu-isaret-hata">
-                {kare.isaret.eylem}
-              </Text>
-            ) : null}
-            {plakaVar
-              ? olcum.map((o, i) => (
-                  <View key={i} style={styles.koseSatiri} testID={`kabin-kalibrasyonu-kose-${i}`}>
-                    <Text style={styles.koseAdi}>
-                      {i + 1} · {koseAdlari[i]}
-                    </Text>
-                    <OlcuGirisi
-                      birim={t("ai.kalibrasyon.birimCm")}
-                      value={o.sol}
-                      onChangeText={(s) => setOlcum((p) => p.map((x, j) => (j === i ? { ...x, sol: s } : x)))}
-                      placeholder={t("ai.kalibrasyon.solCm")}
-                      accessibilityLabel={`${i + 1} ${koseAdlari[i]} ${t("ai.kalibrasyon.solCm")}`}
-                      testID={`kabin-kalibrasyonu-sol-${i}`}
-                    />
-                    <OlcuGirisi
-                      birim={t("ai.kalibrasyon.birimCm")}
-                      value={o.on}
-                      onChangeText={(s) => setOlcum((p) => p.map((x, j) => (j === i ? { ...x, on: s } : x)))}
-                      placeholder={t("ai.kalibrasyon.onCm")}
-                      accessibilityLabel={`${i + 1} ${koseAdlari[i]} ${t("ai.kalibrasyon.onCm")}`}
-                      testID={`kabin-kalibrasyonu-on-${i}`}
-                    />
-                  </View>
-                ))
-              : null}
-            <View style={styles.satir}>
-              {kip === "kalibrasyon" ? (
-                <TouchableOpacity
-                  style={[styles.dugme, !eklenebilir && styles.kilitli]}
-                  onPress={konumEkle}
-                  disabled={!eklenebilir}
-                  accessibilityRole="button"
-                  testID="kabin-kalibrasyonu-konum-ekle"
-                >
-                  <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.konum.ekle")}</Text>
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  style={[styles.dugme, (!dogrulanabilir || mesgul) && styles.kilitli]}
-                  onPress={() => void dogrula()}
-                  disabled={!dogrulanabilir || mesgul}
-                  accessibilityRole="button"
-                  testID="kabin-kalibrasyonu-dogrula"
-                >
-                  {mesgul ? <ActivityIndicator color="#fff" /> : <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.dogrulaHesapla")}</Text>}
-                </TouchableOpacity>
-              )}
-              <TouchableOpacity
-                style={[styles.dugme, styles.ikincil, (kilitli || aliniyor) && styles.kilitli]}
-                onPress={() => void kareAl()}
-                disabled={kilitli || aliniyor}
-                accessibilityRole="button"
-                testID="kabin-kalibrasyonu-yeniden-kare"
-              >
-                <Text style={[styles.dugmeMetni, styles.ikincilMetin]}>{t("ai.kalibrasyon.yenidenKare")}</Text>
-              </TouchableOpacity>
+  // INC-B-24 (d): `gunluk` = günlük kartta mı (kart genişliği) yoksa pencerede mi (pencere içeriğinin genişliği).
+  const kareBolumu = (gunluk: boolean) => {
+    const gosterim = kare ? olcek(gunluk ? genislik : pencereGenislik, kare.genislik, kare.yukseklik) : null;
+    return (
+      <>
+          {aliniyor ? (
+            <View style={styles.satir} testID="kabin-kalibrasyonu-kare-aliniyor">
+              <ActivityIndicator color={colors.primary} />
+              <Text style={styles.not}>{t("ai.kalibrasyon.kareAliniyor")}</Text>
             </View>
-          </View>
-        ) : null}
-    </>
-  );
+          ) : null}
+
+          {kip && kare && gosterim ? (
+            <View style={styles.adimlar}>
+              <Image
+                source={{ uri: `data:image/jpeg;base64,${kare.image_base64}` }}
+                style={{ width: gosterim.w, height: gosterim.h }}
+                accessibilityLabel={t("ai.kalibrasyon.kareEtiketi")}
+                testID="kabin-kalibrasyonu-kare"
+              />
+              {plakaVar ? (
+                <Text style={styles.not}>{kip === "kalibrasyon" ? t("ai.kalibrasyon.olcuAciklama") : t("ai.kalibrasyon.dogrulaAciklama")}</Text>
+              ) : (
+                // TE-14 (a): görüntü kalitesi (karanlık / parlak / bulanık) hata DEĞİL, düzeltilebilir durum → sarı; plaka bulunamadı → kırmızı
+                <Text style={[styles.not, kare.plaka?.neden?.startsWith("kalite:") ? styles.dikkat : styles.uyari]} testID="kabin-kalibrasyonu-plaka-yok">
+                  {kare.plaka?.metin ?? t("ai.kalibrasyon.hata")}
+                </Text>
+              )}
+              {kare.isaret?.neden === "hata" && kare.isaret.eylem ? (
+                // R4-B.2: işaret pozu beklenmeyen hatayla tazelenemedi → Doğrula son kayıtlı konumla; eylem sarı not (öteki nedenler üst satırda)
+                <Text style={[styles.not, styles.dikkat]} testID="kabin-kalibrasyonu-isaret-hata">
+                  {kare.isaret.eylem}
+                </Text>
+              ) : null}
+              {plakaVar
+                ? olcum.map((o, i) => (
+                    <View key={i} style={styles.koseSatiri} testID={`kabin-kalibrasyonu-kose-${i}`}>
+                      <Text style={styles.koseAdi}>
+                        {i + 1} · {koseAdlari[i]}
+                      </Text>
+                      <OlcuGirisi
+                        birim={t("ai.kalibrasyon.birimCm")}
+                        value={o.sol}
+                        onChangeText={(s) => setOlcum((p) => p.map((x, j) => (j === i ? { ...x, sol: s } : x)))}
+                        placeholder={t("ai.kalibrasyon.solCm")}
+                        accessibilityLabel={`${i + 1} ${koseAdlari[i]} ${t("ai.kalibrasyon.solCm")}`}
+                        testID={`kabin-kalibrasyonu-sol-${i}`}
+                      />
+                      <OlcuGirisi
+                        birim={t("ai.kalibrasyon.birimCm")}
+                        value={o.on}
+                        onChangeText={(s) => setOlcum((p) => p.map((x, j) => (j === i ? { ...x, on: s } : x)))}
+                        placeholder={t("ai.kalibrasyon.onCm")}
+                        accessibilityLabel={`${i + 1} ${koseAdlari[i]} ${t("ai.kalibrasyon.onCm")}`}
+                        testID={`kabin-kalibrasyonu-on-${i}`}
+                      />
+                    </View>
+                  ))
+                : null}
+              <View style={styles.satir}>
+                {kip === "kalibrasyon" ? (
+                  <TouchableOpacity
+                    style={[styles.dugme, !eklenebilir && styles.kilitli]}
+                    onPress={konumEkle}
+                    disabled={!eklenebilir}
+                    accessibilityRole="button"
+                    testID="kabin-kalibrasyonu-konum-ekle"
+                  >
+                    <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.konum.ekle")}</Text>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    style={[styles.dugme, (!dogrulanabilir || mesgul) && styles.kilitli]}
+                    onPress={() => void dogrula()}
+                    disabled={!dogrulanabilir || mesgul}
+                    accessibilityRole="button"
+                    testID="kabin-kalibrasyonu-dogrula"
+                  >
+                    {mesgul ? <ActivityIndicator color="#fff" /> : <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.dogrulaHesapla")}</Text>}
+                  </TouchableOpacity>
+                )}
+                <TouchableOpacity
+                  style={[styles.dugme, styles.ikincil, (kilitli || aliniyor) && styles.kilitli]}
+                  onPress={() => void kareAl()}
+                  disabled={kilitli || aliniyor}
+                  accessibilityRole="button"
+                  testID="kabin-kalibrasyonu-yeniden-kare"
+                >
+                  <Text style={[styles.dugmeMetni, styles.ikincilMetin]}>{t("ai.kalibrasyon.yenidenKare")}</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : null}
+      </>
+    );
+  };
 
   // UX-039 + UX-082 (istem 136B G5b-3a, B1 AZ): kartta aynı anda "işaretler denetlenmedi — bas", "konum cetvelle yapılmış kalibrasyondan",
   // "Kalibrasyon ESKİ … 1–2 cm sapabilir" ve "Kamera oynamış — kendiliğinden yenilendi" yazıyordu (birbirini yalanlayan iletiler, geçmiş
@@ -663,50 +673,59 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
     </Text>
   ) : null;
 
-  const isaretBolumu = (
-    <>
-      <View style={styles.satir}>
-        <TouchableOpacity
-          style={[styles.dugme, denetleniyor && styles.kilitli]}
-          onPress={() => void isaretDenetle()}
-          disabled={denetleniyor}
-          accessibilityRole="button"
-          testID="kabin-kalibrasyonu-isaret-denetle"
-        >
-          <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.isaret.denetle")}</Text>
-        </TouchableOpacity>
-      </View>
-      {denetleniyor ? (
-        <View style={styles.satir} testID="kabin-kalibrasyonu-isaret-araniyor">
-          <ActivityIndicator color={colors.primary} />
-          <Text style={styles.not}>{t("ai.kalibrasyon.isaret.denetleniyor")}</Text>
+  const isaretBolumu = (gunluk: boolean) => {
+    const isaretGosterim = isaretKare ? olcek(gunluk ? genislik : pencereGenislik, isaretKare.w, isaretKare.h) : null;
+    return (
+      <>
+        <View style={styles.satir}>
+          <TouchableOpacity
+            style={[styles.dugme, denetleniyor && styles.kilitli]}
+            onPress={() => {
+              if (gunluk) setIsaretGunlukte(true);
+              void isaretDenetle();
+            }}
+            disabled={denetleniyor}
+            accessibilityRole="button"
+            testID="kabin-kalibrasyonu-isaret-denetle"
+          >
+            <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.isaret.denetle")}</Text>
+          </TouchableOpacity>
         </View>
-      ) : null}
-      {isaretKare && isaretGosterim ? (
-        <>
-          <Text style={[styles.not, isaretKareEski && styles.dikkat]} testID="kabin-kalibrasyonu-isaret-kare-saati">
-            {isaretKareEski
-              ? t("ai.kalibrasyon.isaret.kareEski", { saat: isaretKare.saat, denetle: t("ai.kalibrasyon.isaret.denetle") })
-              : t("ai.kalibrasyon.isaret.kareSaati", { saat: isaretKare.saat })}
-          </Text>
-          <Image
-            source={{ uri: `data:image/jpeg;base64,${isaretKare.b64}` }}
-            style={[{ width: isaretGosterim.w, height: isaretGosterim.h }, isaretKareEski && styles.eskiKare]}
-            accessibilityLabel={t("ai.kalibrasyon.isaret.kareEtiketi")}
-            testID="kabin-kalibrasyonu-isaret-kare"
-          />
-        </>
-      ) : null}
-    </>
-  );
+        {denetleniyor ? (
+          <View style={styles.satir} testID="kabin-kalibrasyonu-isaret-araniyor">
+            <ActivityIndicator color={colors.primary} />
+            <Text style={styles.not}>{t("ai.kalibrasyon.isaret.denetleniyor")}</Text>
+          </View>
+        ) : null}
+        {isaretKare && isaretGosterim ? (
+          <>
+            <Text style={[styles.not, isaretKareEski && styles.dikkat]} testID="kabin-kalibrasyonu-isaret-kare-saati">
+              {isaretKareEski
+                ? t("ai.kalibrasyon.isaret.kareEski", { saat: isaretKare.saat, denetle: t("ai.kalibrasyon.isaret.denetle") })
+                : t("ai.kalibrasyon.isaret.kareSaati", { saat: isaretKare.saat })}
+            </Text>
+            <Image
+              source={{ uri: `data:image/jpeg;base64,${isaretKare.b64}` }}
+              style={[{ width: isaretGosterim.w, height: isaretGosterim.h }, isaretKareEski && styles.eskiKare]}
+              accessibilityLabel={t("ai.kalibrasyon.isaret.kareEtiketi")}
+              testID="kabin-kalibrasyonu-isaret-kare"
+            />
+          </>
+        ) : null}
+      </>
+    );
+  };
 
   // Cetvelle doğrulama (geçerli kalibrasyonda) — kalibrasyon ESKİYKEN günlük kartta (uyarının dediği çare), değilse Serviste.
-  const dogrulaBolumu = durum?.gecerli ? (
+  const dogrulaBolumu = (gunluk: boolean) => durum?.gecerli ? (
     <>
       <View style={styles.satir}>
         <TouchableOpacity
           style={[styles.dugme, styles.ikincil, aliniyor && styles.kilitli]}
-          onPress={() => baslat("dogrulama")}
+          onPress={() => {
+            if (gunluk) setDogrulaGunlukte(true);
+            baslat("dogrulama");
+          }}
           disabled={aliniyor}
           accessibilityRole="button"
           testID="kabin-kalibrasyonu-dogrula-baslat"
@@ -714,7 +733,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
           <Text style={[styles.dugmeMetni, styles.ikincilMetin]}>{t("ai.kalibrasyon.dogrula")}</Text>
         </TouchableOpacity>
       </View>
-      {kip === "dogrulama" ? kareBolumu : null}
+      {kip === "dogrulama" ? kareBolumu(gunluk) : null}
       {dogrulama ? (
         <Text style={[styles.durum, dogrulama.gecti ? styles.iyi : styles.uyari]} testID="kabin-kalibrasyonu-dogrulama-sonuc">
           {dogrulama.gecti
@@ -799,10 +818,14 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
       aciklama: t("ai.kalibrasyon.kurulum.isaret.aciklama"),
       durum: isaretMetni ? { metin: isaretMetni, iyi: !!durum?.gecerli && isr?.gecerli === true } : null,
       govde: (
-        <>
-          {isaretBolumu}
+        <View
+          style={styles.adimlar}
+          testID="kabin-kurulum-isaret-govde"
+          onLayout={(e) => setPencereGenislik(Math.round(e.nativeEvent.layout.width))}
+        >
+          {isaretBolumu(false)}
           {mesajSatiri}
-        </>
+        </View>
       ),
     },
     {
@@ -835,11 +858,16 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
   ];
 
   const servisIcerigi = (
-    <View style={styles.adimlar} testID="kabin-kalibrasyonu-gelismis">
+    <View
+      style={styles.adimlar}
+      testID="kabin-kalibrasyonu-gelismis"
+      onLayout={(e) => setPencereGenislik(Math.round(e.nativeEvent.layout.width))}
+    >
       <Text style={styles.altBaslik}>{t("ai.kalibrasyon.servis.isaretBaslik")}</Text>
       <Text style={styles.aciklama}>{t("ai.kalibrasyon.isaret.aciklama")}</Text>
-      {isaretGunluk ? null : isaretBolumu}
-      {dogrulaGunluk ? null : dogrulaBolumu}
+      {/* INC-B-24 (e): pencere AÇIKKEN iki bölüm de burada (günlük kartta ikinci kopya yok) — eylemin sonucu bölümü pencereden kaçırmaz */}
+      {isaretBolumu(false)}
+      {dogrulaBolumu(false)}
       {/* UX-039 + UX-082: durum satırının AYRINTISI — konumun kaynağı (elle) ve son kamera oynaması (24 sa) burada. */}
       {durum?.gecerli && durum.kaynak === "elle" ? (
         <Text style={styles.not} testID="kabin-kalibrasyonu-elle-kaynak">
@@ -962,7 +990,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
             </View>
           ) : null}
 
-          {kip === "kalibrasyon" ? kareBolumu : null}
+          {kip === "kalibrasyon" ? kareBolumu(false) : null}
 
           {kip === "kalibrasyon" && konumlar.length > 0 ? (
             <View style={styles.adimlar}>
@@ -1117,7 +1145,11 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
         <Text style={[styles.baslik, styles.esnek]}>{t("ai.kalibrasyon.baslik")}</Text>
         {/* Servis › — kurulum yapan / teknik destek (testID geriye uyum: eski "Gelişmiş" katının açıcısı) */}
         <TouchableOpacity
-          onPress={() => setServisAcik(true)}
+          onPress={() => {
+            setIsaretGunlukte(false); // INC-B-24 (e): bölümler pencereye geçer
+            setDogrulaGunlukte(false);
+            setServisAcik(true);
+          }}
           disabled={surus}
           accessibilityRole="button"
           accessibilityLabel={t("ai.kalibrasyon.servis.acEtiket")}
@@ -1148,8 +1180,8 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
           </View>
         </View>
       ) : null}
-      {isaretGunluk && !kurulumAcik ? isaretBolumu : null}
-      {dogrulaGunluk && !kurulumAcik ? dogrulaBolumu : null}
+      {(isaretGunluk || isaretGunlukte) && !kurulumAcik && !servisAcik ? isaretBolumu(true) : null}
+      {(dogrulaGunluk || dogrulaGunlukte) && !kurulumAcik && !servisAcik ? dogrulaBolumu(true) : null}
 
       {/* UX-034: fantom kalınlığı yokken hazırlık 120 sn bekleyip "Kabin kalibrasyonu bölümünden girin" diyordu (alan kapalı
           katın içindeydi). Artık eksik ÖNCEDEN söylenir ve kat kendiliğinden açılır. */}

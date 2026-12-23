@@ -113,7 +113,9 @@ it("KARŞIT: kayıtta fantom boyutu yoksa (yalnız kalınlık) diğer alanlar BO
   expect(e.getByTestId("kabin-kalibrasyonu-fantom-en").props.value).toBe("");
 });
 
-it("KRİTİK: kare kartın ölçülen genişliğinde (iç boşluk düşülür), karenin oranında; 960 px tavan", async () => {
+// INC-B-24 (d) (Y660): elle kalibrasyon karesi Kabin servisi PENCERESİNDE — pencere içeriğinin ölçülen genişliğinde (arkadaki kartın değil;
+// pencere kırpar), karenin oranında; 960 px tavan. Günlük karttaki kare kart genişliğinde (INCB24d KARŞIT).
+it("KRİTİK: kare bulunduğu PENCERENİN ölçülen genişliğinde, karenin oranında; 960 px tavan", async () => {
   const e = render(<KabinKalibrasyonuKarti model="petri" />);
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac")); // KA KP15: elle kalibrasyon "Gelişmiş" katında
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-elle-ac")); // KI1: eski (cetvelli) akış "Elle kalibrasyon" bölümünde
@@ -124,11 +126,15 @@ it("KRİTİK: kare kartın ölçülen genişliğinde (iç boşluk düşülür), 
   };
   expect(boyut()).toEqual([320, 180]); // ölçüm yokken 320 px
   await act(async () => {
-    fireEvent(e.getByTestId("kabin-kalibrasyonu"), "layout", { nativeEvent: { layout: { width: 640 + 2 * spacing.md, height: 900 } } });
+    fireEvent(e.getByTestId("kabin-kalibrasyonu"), "layout", { nativeEvent: { layout: { width: 1100 + 2 * spacing.md, height: 900 } } });
+  });
+  expect(boyut()).toEqual([320, 180]); // kartın genişliği pencere içindeki kareyi BÜYÜTMEZ
+  await act(async () => {
+    fireEvent(e.getByTestId("kabin-kalibrasyonu-gelismis"), "layout", { nativeEvent: { layout: { width: 640, height: 900 } } });
   });
   expect(boyut()).toEqual([640, 360]);
   await act(async () => {
-    fireEvent(e.getByTestId("kabin-kalibrasyonu"), "layout", { nativeEvent: { layout: { width: 3000, height: 900 } } });
+    fireEvent(e.getByTestId("kabin-kalibrasyonu-gelismis"), "layout", { nativeEvent: { layout: { width: 3000, height: 900 } } });
   });
   expect(boyut()).toEqual([960, 540]);
 });
