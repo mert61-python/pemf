@@ -359,12 +359,13 @@ async def _eslesmis_cihazlar(request: Request):
         )
     # TE-8 (Y529-3): kod her başarılı eşleşmede yenilenir → cihaz ekranı (5 sn'lik liste yoklaması) güncel kodu buradan da alır (GEÇ GELEN
     # VERİ). Bu uç YALNIZ cihazın kendi ekranına açık (kod `/api/health` `pairingCode` ile aynı kural); okunamazsa alan yok (liste AYNEN).
-    try:
-        from utils.path_utils import get_pairing_code
+    # INC-E-31 (1) (R4a-8 R4a8-1 / VG-2): ortak `to_thread` havuzu DEĞİL — INC-D-28'in tek uçuşlu daemon + süre sınırı (ekran bu ucu 5 sn'de
+    # bir yoklar; asılı diskte her yoklama bir havuz işçisini sonsuza dek tutuyordu). Sınırda / hatada None → `kod` alanı yok, liste AYNEN.
+    from servers.system_router import _eslesme_kodu_dongu_disi
 
-        kod = await asyncio.to_thread(get_pairing_code)
-    except Exception:
-        logging.warning("eslestirme kodu okunamadi (liste yine doner)", exc_info=True)
+    kod = await _eslesme_kodu_dongu_disi()
+    if kod is None:
+        logging.warning("eslestirme kodu okunamadi / sure siniri (liste yine doner)")
         return {"cihazlar": cihazlar}
     return {"cihazlar": cihazlar, "kod": kod}
 
