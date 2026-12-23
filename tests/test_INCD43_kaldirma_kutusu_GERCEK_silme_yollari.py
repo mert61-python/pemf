@@ -1,0 +1,56 @@
+# -*- coding: utf-8 -*-
+"""INC-D-43 + K-C26 (Y640 / Y651, D:G6a) — KRİTİK (K-5) kaldırma kutusu `nsis.kaldirildiKutu` (hooks.nsi `PEMF_kaldirildiKutu`) uygulama
+içi silme yolunu GERÇEK menü adlarıyla söyler: "AI Geçmişi" menüsü yok (Geçmiş › Yapay zekâ sekmesi), "Tümünü Sil" Hastalar'da "Seç"
+kipinde. Anlam AYNEN: veri SİLİNMEDİ uyarısı, konum ve "elle silin ya da yeniden kurup uygulama içinden silin" yolu.
+Ayrıca hooks.nsi değişince TD-3 kendi-taban kapısı (`_R243_KENDI_TABANINDAN`) gerekçeli satırı ister (Y651 sahiplik: YALNIZ o satır).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+_KOK = Path(__file__).resolve().parents[1]
+_UI = _KOK / "apps" / "ui" / "src" / "i18n"
+
+
+def _launcher(dil: str) -> str:
+    return json.loads((_KOK / "launcher" / "i18n" / f"{dil}.json").read_text(encoding="utf-8"))["nsis"][
+        "kaldirildiKutu"
+    ]
+
+
+def _ui(dil: str, ad: str) -> dict:
+    return json.loads((_UI / dil / f"{ad}.json").read_text(encoding="utf-8"))
+
+
+def test_KRITIK_INCD43_kutu_GERCEK_menu_yollarini_soyler_TR_EN():
+    for dil in ("tr", "en"):
+        k = _launcher(dil)
+        kabuk, hasta = _ui(dil, "kabuk"), _ui(dil, "hasta")
+        hastalar, gecmis, yz = kabuk["menu"]["hastalar"], kabuk["menu"]["gecmis"], kabuk["gecmis"]["yapayZeka"]
+        sec, tumu, gsil = hasta["liste"]["sec"], hasta["sil"]["tumunuSil"], _ui(dil, "ai")["gecmis"]["gecmisiSil"]
+        assert f"{hastalar} → {sec} → '{tumu}'" in k, (dil, k[-160:])
+        assert f"{gecmis} › {yz} → '{gsil}'" in k, (dil, k[-160:])
+        assert not re.search(r"AI Geçmişi|AI History", k), f"{dil}: olmayan 'AI Geçmişi' menüsü: {k[-160:]}"
+
+
+def test_INCD43_anlam_AYNEN_silinmedi_konum_ve_hooks_nsi_katalogla_ayni():
+    tr, en = _launcher("tr"), _launcher("en")
+    assert "SİLİNMEDİ" in tr and "NOT DELETED" in en
+    assert "$PEMF_VeriKoku" in tr and "$PEMF_VeriKoku" in en
+    nsi = (_KOK / "launcher" / "app" / "windows" / "hooks.nsi").read_text(encoding="utf-8")
+    for dil, kod in (("tr", "1055"), ("en", "1033")):
+        satir = next(s for s in nsi.splitlines() if s.startswith(f"LangString PEMF_kaldirildiKutu {kod} "))
+        assert satir.endswith('"' + _launcher(dil).replace("\\\\", "\\") + '"'), f"hooks.nsi {dil} katalogla aynı değil"
+
+
+def test_INCD43_TD3_kendi_tabanindan_listesinde_hooks_nsi_GEREKCELI():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("_c0", _KOK / "tests" / "test_C0_baslatici_SOZLESME_listesi.py")
+    c0 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(c0)
+    gerekce = c0._R243_KENDI_TABANINDAN.get("launcher/app/windows/hooks.nsi", "")
+    assert "K-C26" in gerekce and "INC-D-43" in gerekce, gerekce

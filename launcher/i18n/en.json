@@ -4,7 +4,7 @@
     "estopDogrulanamadiKutu": "PEMF: coil emergency stop could NOT be confirmed ($0).$\\r$\\n$\\r$\\nCheck the coils MANUALLY (indicators on the device / switch the device off).$\\r$\\n$\\r$\\nDetails: $1$\\r$\\nLog: $PEMF_VeriKoku\\logs\\uninstall_estop.log",
     "estopDogrulandi": "PEMF: coil E-stop CONFIRMED — $1",
     "estopGonderiliyor": "PEMF: active session safety — sending E-stop to the coils (port $2)…",
-    "kaldirildiKutu": "PEMF Vet was uninstalled.$\\r$\\n$\\r$\\nPATIENT RECORDS, SESSION HISTORY and AI ANALYSIS HISTORY WERE NOT DELETED.$\\r$\\nThey are medical records, so they are kept when uninstalling.$\\r$\\n$\\r$\\nLocation:$\\r$\\n$PEMF_VeriKoku$\\r$\\n$\\r$\\nTo delete them permanently, delete this folder manually, or reinstall and delete them from within the app (Patients → 'Delete All', AI History → 'Delete History').",
+    "kaldirildiKutu": "PEMF Vet was uninstalled.$\\r$\\n$\\r$\\nPATIENT RECORDS, SESSION HISTORY and AI ANALYSIS HISTORY WERE NOT DELETED.$\\r$\\nThey are medical records, so they are kept when uninstalling.$\\r$\\n$\\r$\\nLocation:$\\r$\\n$PEMF_VeriKoku$\\r$\\n$\\r$\\nTo delete them permanently, delete this folder manually, or reinstall and delete them from within the app (Patients → Select → 'Delete All', History › AI → 'Delete History').",
     "kayitlarKorundu": "PEMF: Patient records, session history and AI analysis history were KEPT (medical records) — $PEMF_VeriKoku",
     "portGecersiz": "PEMF: backend.port is invalid ('$1') — trying the default port.",
     "portVeriKokunden": "PEMF: backend.port not found in $INSTDIR — read from the data folder.",
