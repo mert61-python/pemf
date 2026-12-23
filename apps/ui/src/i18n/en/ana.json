@@ -48,7 +48,7 @@
     "ekle": "Add patient",
     "ekleArastirma": "Add sample"
   },
-  "kontrolPanelinden": "You can start a session from the control panel.",
+  "kontrolPanelinden": "You can start a session from the Session screen.",
   "kpi": {
     "anlikCihaz": "⚡ Live Device Status",
     "anlikGuc": "Live Power",

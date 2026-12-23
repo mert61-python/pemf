@@ -2583,6 +2583,13 @@
      "sonra": [
       "ana.calisanBobinDisi"
      ]
+    },
+    {
+     "once": "Kontrol panelinden seans başlatabilirsiniz.",
+     "sonra": [
+      "ana.kontrolPanelinden"
+     ],
+     "gerekce": "TR DEĞİŞTİ — INC-D-40 (Y646 / Y663: menüdeki gerçek ad 'Seans'; K-5 listesinde kalır; R243 D:G6a)"
     }
    ],
    "not": ""
