@@ -1371,10 +1371,15 @@ def _saglayici_cache_alanlari() -> dict:
     `ai_vision` ve /frame yanıtları tek kaynaktan beslenir (kare üstü hedef seçimi + kalibrasyon
     rozeti)."""
     m = _saglayici_meta()
+    uyari_kodu, uyari_metni = ai_pro_hedef.kapi_uyari(
+        m.get("pemf_kapisi"), m.get("hata") or "", m, _izgara_destek_mi(m)
+    )
+    if uyari_kodu == ai_pro_hedef.IZGARA_REDDI:
+        _izgara_red["bu_denemede"] = True
     eylem, uyari = _kapi_ardisik_suz(
         m,
         "" if m.get("plaka_dogrulanmadi") == "plakaYok" else _kapi_fiziksel_eylemi(m.get("pemf_kapisi")),
-        ai_pro_hedef.kapi_uyari_metni(m.get("pemf_kapisi"), m.get("hata") or "", m),
+        uyari_metni,
     )
     return {
         "targets": m.get("targets") or [],
@@ -1417,6 +1422,28 @@ def _kapi_kodu(m: dict) -> tuple:
     if isinstance(kapi, dict) and kapi.get("surulebilir") is False:
         nedenler = tuple(str(n) for n in kapi.get("nedenler") or [])
     return (str(m.get("plaka_dogrulanmadi") or ""), str(m.get("hata") or "").split(":", 1)[0].strip(), nedenler)
+
+
+#: UX-093 (istem 136B G5b-3a): petri ızgara reddinde "teknik desteğe bildirin" cümlesi ilk denemede çıkıyordu → yalnız OPERATÖRÜN bu
+#: sayıncı denemesinde (deneme = hazırlık başlatma ya da "Tekrar dene" / yeniden konumla; kare başı otomatik lokalizasyon DEĞİL). Izgara
+#: doğrulanınca (kapı sürülebilir) sayaç sıfırlanır. Yalnız GÖSTERİM — kapı kararı değişmez.
+_IZGARA_DESTEK_DENEMESI = 3
+_izgara_red: dict = {"deneme": 0, "bu_denemede": False}
+
+
+def _izgara_denemesi_basladi() -> None:
+    """UX-093: operatör yeni deneme başlattı — önceki deneme ızgara reddi gördüyse sayılır."""
+    if _izgara_red["bu_denemede"]:
+        _izgara_red["deneme"] += 1
+    _izgara_red["bu_denemede"] = False
+
+
+def _izgara_destek_mi(m: dict) -> bool:
+    """UX-093: bu lokalizasyonun kapısı ızgarayı doğruladıysa sayaç sıfırlanır; destek cümlesi önceki (n−1) deneme de reddettiyse."""
+    kapi = m.get("pemf_kapisi")
+    if isinstance(kapi, dict) and kapi.get("surulebilir") is True:
+        _izgara_red.update({"deneme": 0, "bu_denemede": False})
+    return _izgara_red["deneme"] >= _IZGARA_DESTEK_DENEMESI - 1
 
 
 def _kapi_ardisik_sifirla() -> None:
@@ -3907,6 +3934,7 @@ def calibrate_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
         if not _ai_loop_active and not _muhurlu:
             _sabit_numune_referansini_birak()
     _ai_relocalize = True
+    _izgara_denemesi_basladi()  # UX-093: "Tekrar dene" / yeniden konumla = operatör denemesi
     return {"status": "success", "relocalize": True}
 
 
@@ -4000,6 +4028,7 @@ def ai_pro_hazirlik_baslat(payload: AiProStartPayload = AiProStartPayload()):
             _ai_organ_id = _saglayici.varsayilan_hedef
         _ai_relocalize = True  # yeni hazırlıkta taze lokalizasyon zorla
         _kapi_ardisik_sifirla()  # KA KP9: önceki önizlemenin engeli yeni hazırlığın ilk karesinde gösterilmesin
+        _izgara_denemesi_basladi()  # UX-093: yeni hazırlık = operatör denemesi
         # MINOR (adversaryal inceleme): bayat `localized`=True bir önceki önizlemeden kalmış olabilir →
         # önizleme TAZE lokalize etmeden panel bayat ölçümden öneri istemesin. Cache'i geçersiz kıl;
         # /status 'localized' önizleme yeni kare üretene kadar False döner (start_ai_pro:1434 paritesi).

@@ -895,46 +895,63 @@ def kapi_cevir(kapi, olcum=None):
     return out
 
 
-def kapi_uyari_metni(kapi, hata: str = "", meta=None) -> str:
+def kapi_uyari_metni(kapi, hata: str = "", meta=None, destek: bool = False) -> str:
+    """`kapi_uyari` metni (kod gerekmeyen çağıranlar için)."""
+    return kapi_uyari(kapi, hata, meta, destek)[1]
+
+
+#: UX-093 (istem 136B G5b-3a): kuyu ızgarası reddinin KODU — ai_router operatör denemelerini bununla sayar (destek cümlesi 3. denemede).
+IZGARA_REDDI = "few_candidates"
+
+
+def kapi_uyari(kapi, hata: str = "", meta=None, destek: bool = False) -> tuple:
     """AP-B6 (istem 48 · S-AP.6, sahip 14-11 "neden + eylem"): canlı hazırlıkta kare tüketim kapısının FİZİKSEL OLMAYAN (kalite /
     yerleşim) nedeni ya da plaka makullik reddi → istek dilinde NEDEN + EYLEM. Eskiden arayüze hiç gelmiyordu: şerit "kuyu / plaka aranıyor"
     deyip 120 sn sonra kedi + telefon iletisi veriyordu (13-11 tezgâh: koşullu kipte her kare `few_candidates` / `ecc_failed` / makullik
     reddi). Hocanın `pemf_kapisi._EYLEM` metinleri (AI Hub tek-foto bağlamı, "yeniden çekin") sabit kabin kamerasında yanlış eylemdir → canlı
     metin ayrı (`ai.pemf.canliUyari.*`). Koşulsuz kip ÖNERİLMEZ (sahip). Fiziksel neden kendi metniyle gider (`kapi_metni` / `kapiEylem`)
-    → burada "". Yalnız GÖSTERİM: kapı kararı değişmez."""
+    → burada "". Yalnız GÖSTERİM: kapı kararı değişmez.
+    UX-093: (kod, metin) döner; ızgara reddi kısa neden + eylem (60 sözcük → ~20), "teknik desteğe bildirin" cümlesi yalnız `destek`
+    (ai_router: operatörün 3. denemesi) iken eklenir."""
     from ai_hub.cv_ortak import pemf_kapisi as _pk
     from ai_hub.inference_petri_dish import plausibility as _pl
 
     _plaka = plaka_engel_plani(meta)
     if _plaka:
         # OTB T-12 / T-14: plaka doğrulanmadıysa gerçek neden SAYILARIYLA (görülen kuyu, sapma mm) — "Tümünü gör" artık bunu açar
-        return odak_engel_metni(_plaka)
+        return "plaka", odak_engel_metni(_plaka)
     if str(hata or "").startswith(_pl.PETRI_REJECT):
         # plaka bölgesi var, ızgara (ECC + aday) doğrulanamadı — TE-6: doğrulanan kuyu sayısıyla
-        return _dogrulanan_sayili(ceviri.t("ai.pemf.canliUyari.fewCandidates"), meta)
+        return IZGARA_REDDI, _izgara_reddi_metni(meta, destek)
     if not isinstance(kapi, dict) or kapi.get("surulebilir") is not False:
-        return ""
+        return "", ""
     nedenler = [str(n) for n in kapi.get("nedenler") or []]
     if any(n in _pk.FIZIKSEL for n in nedenler):
-        return ""
+        return "", ""
     for n in nedenler:
-        if n == "few_candidates":
-            return _dogrulanan_sayili(ceviri.t("ai.pemf.canliUyari.fewCandidates"), meta)
+        if n == IZGARA_REDDI:
+            return n, _izgara_reddi_metni(meta, destek)
         if n == "ecc_failed":
-            return ceviri.t("ai.pemf.canliUyari.eccFailed")
+            return n, ceviri.t("ai.pemf.canliUyari.eccFailed")
         if n == "plate_cropped":
-            return ceviri.t("ai.pemf.canliUyari.plateCropped")
+            return n, ceviri.t("ai.pemf.canliUyari.plateCropped")
         if n == "oblique_view":
-            return ceviri.t("ai.pemf.canliUyari.obliqueView")
+            return n, ceviri.t("ai.pemf.canliUyari.obliqueView")
         if n == "layout_mismatch":
-            return ceviri.t("ai.pemf.canliUyari.layoutMismatch")
+            return n, ceviri.t("ai.pemf.canliUyari.layoutMismatch")
         if n == "guvenilir_degil":
-            return ceviri.t("ai.pemf.canliUyari.guvenilirDegil")
+            return n, ceviri.t("ai.pemf.canliUyari.guvenilirDegil")
         if n in ("control_cancer_missed", "control_healthy_flagged"):
-            return ceviri.t("ai.pemf.canliUyari.kontrolKuyusu")
+            return n, ceviri.t("ai.pemf.canliUyari.kontrolKuyusu")
         if n == "plaka_dogrulanmadi":
-            return ceviri.t("ai.pemf.canliUyari.plakaDogrulanmadi")  # ODD B-5: koşulsuz kipte ODAK ızgarası oturmadı
-    return ""
+            return n, ceviri.t("ai.pemf.canliUyari.plakaDogrulanmadi")  # ODD B-5: koşulsuz kipte ODAK ızgarası oturmadı
+    return "", ""
+
+
+def _izgara_reddi_metni(meta, destek: bool) -> str:
+    """UX-093: ızgara reddi — kısa neden + eylem + (TE-6) doğrulanan kuyu sayısı; destek cümlesi yalnız 3. denemede."""
+    metin = _dogrulanan_sayili(ceviri.t("ai.pemf.canliUyari.fewCandidates"), meta)
+    return metin + " " + ceviri.t("ai.pemf.canliUyari.fewCandidatesDestek") if destek else metin
 
 
 def _dogrulanan_sayili(metin: str, meta) -> str:
