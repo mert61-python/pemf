@@ -4,7 +4,7 @@ import { StyleSheet, Text, View, TextInput, TouchableOpacity, ActivityIndicator,
 import { Card } from "@/components/ui/Card";
 import { colors, spacing, typography, radius, rf, rs, layoutMax, touch } from "@/theme/tokens";
 import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
-import { Save, UserCog, Network, RefreshCcw, Wifi, Search, Link2, Copy, Building2 } from "lucide-react-native";
+import { Save, UserCog, Network, RefreshCcw, Wifi, Search, Link2, Copy, Building2, LogOut } from "lucide-react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { updateServiceConfig, loadStoredApiToken, setStoredDeviceId } from "@/services/config";
 import { checkHealth, discoverBackend } from "@/services/discovery";
@@ -71,7 +71,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // "Ayarlar kaydedildi" mesajını 3sn sonra silen zamanlayıcı — unmount'ta temizlenmesi için ref'te.
   const saveStatusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (saveStatusTimerRef.current) clearTimeout(saveStatusTimerRef.current); }, []);
-  const { session } = useAuth();
+  const { session, logout, hesaplar } = useAuth();
   const prof = session?.profile || {};
   const { showToast } = useToast();
 
@@ -547,6 +547,19 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const secilebilir: AyarBolumu[] = bolumler.filter((b) => b !== "hayvanlarim");
   const bolum: AyarBolumu = secilebilir.includes(bolumSecimi) ? bolumSecimi : secilebilir[0];
   const bolumSec = (b: AyarBolumu) => (b === "hayvanlarim" ? navigateTo("patients") : setBolumSecimi(b));
+  // INC-A-22 (UX-109 Ayarlar kolu — A:G5b-1a K14): ev sahibinde "Çıkış yap" Ayarlar'ın SONUNDA. Kabuktaki çıkışla (`AppShell.handleLogout`)
+  // AYNI korumalı yol: seans sürerken söküm kapısı; boştayken onay; birden çok açık hesapta "Tümünden çık" (CH1 · Y151).
+  const evSahibi = profilKipi === "pet_owner";
+  // Açık hesap listesi yoksa tek hesap sayılır ("Tümünden çık" yalnız birden çok hesapta).
+  const hesapSayisi = hesaplar?.length ?? 1;
+  const cikisYap = async () => {
+    const ok = await guardTeardown(t("kabuk.cikis.eylemAdi"), {
+      confirmWhenIdle: hesapSayisi > 1
+        ? { title: t("kabuk.cikis.tumHesaplar"), body: t("kabuk.cikis.tumHesaplarGovde", { hesapSayisi }), confirmLabel: t("kabuk.cikis.tumunden") }
+        : { title: t("kabuk.cikis.baslik"), body: t("kabuk.cikis.govde"), confirmLabel: t("kabuk.cikis.etiket") },
+    });
+    if (ok) await logout();
+  };
   const yanYana = contentWidth >= YAN_YANA_ESIGI;
   const BOLUM_ANAHTARI = {
     bildirimler: t("ayarlar.bolum.bildirimler"), dil: t("ayarlar.bolum.dil"), yedek: t("ayarlar.bolum.yedek"),
@@ -1165,6 +1178,15 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         </View>
       </View>
 
+      {/* INC-A-22: ev sahibinde çıkış Ayarlar'ın SONUNDA (hangi bölüm seçili olursa olsun). */}
+      {evSahibi ? (
+        <TouchableOpacity style={[styles.btnOutline, styles.cikisBtn]} onPress={cikisYap} testID="ayarlar-cikis"
+          accessibilityRole="button" accessibilityLabel={t("kabuk.cikis.etiket")}>
+          <LogOut color={colors.danger} size={16} />
+          <Text style={[styles.btnOutlineText, { color: colors.danger }]}>{t("kabuk.cikis.etiket")}</Text>
+        </TouchableOpacity>
+      ) : null}
+
       {/* Yedek parolası — `window.prompt` yerine (2026-08-09 denetimi): iki kez sorar, asgari
           uzunluğu gösterir, parolayı düz metin sızdırmaz ve native'de de çalışır. */}
       <BackupPassphraseDialog
@@ -1405,6 +1427,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
     alignItems: 'center',
   },
+  // INC-A-22: ev sahibinin çıkış düğmesi (Ayarlar'ın sonunda).
+  cikisBtn: { flexDirection: 'row', gap: spacing.sm, borderColor: colors.danger, marginTop: spacing.md, alignSelf: 'flex-start' },
   // SHP-8 (c): veri taşıma tek satırı + açılan pencere.
   tekSatir: { minHeight: touch.min, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   tekSatirOk: { color: colors.textMuted, fontSize: typography.subtitle, fontWeight: '700' },
