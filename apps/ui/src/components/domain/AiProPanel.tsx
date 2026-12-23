@@ -2133,7 +2133,7 @@ export function AiProPanel({
           accessibilityState={{ expanded: bobinAyrintisiAcik }}
           testID="ai-pro-bobin-ayrintisi-ac"
         >
-          <Text style={styles.label}>{t(bobinAyrintisiAcik ? "ai.pro.bobinAyrintisiKapat" : "ai.pro.bobinAyrintisiAc")}</Text>
+          <Text style={styles.label}>{bobinAyrintisiAcik ? t("ai.pro.bobinAyrintisiKapat") : t("ai.pro.bobinAyrintisiAc")}</Text>
         </TouchableOpacity>
       )}
       {/* Y54 (sahip): operatörün durdurduğu bobin otomasyona yenilmez — neden AÇIKÇA yazılır ("sürülmedi" yetmez). */}

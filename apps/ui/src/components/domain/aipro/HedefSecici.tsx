@@ -130,7 +130,7 @@ export function HedefListesi({
           accessibilityState={{ expanded: acik }}
           testID="hedef-listesi-ac"
         >
-          <Text style={styles.label}>{t(acik ? "ai.pro.hedef.katliKapat" : "ai.pro.hedef.katliAc", { n: hedefler.length })}</Text>
+          <Text style={styles.label}>{acik ? t("ai.pro.hedef.katliKapat", { n: hedefler.length }) : t("ai.pro.hedef.katliAc", { n: hedefler.length })}</Text>
         </TouchableOpacity>
       ) : (
         <Text style={styles.label}>{t("ai.pro.hedef.baslik")}</Text>
