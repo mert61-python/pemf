@@ -873,6 +873,7 @@
       "kaldirJson": "Bu istek tanınmadı — eşleştirmeyi cihaz ekranında Ayarlar → Eşleşmiş cihazlar listesinden kaldırın.",
       "kayitSunucuHatasi": "Kayıt başarısız (sunucu hatası).",
       "kodYenilenemedi": "Eşleştirme kodu yenilenemedi — cihazı yeniden başlatıp tekrar deneyin; eski kod geçerli kaldı.",
+      "operatorCikarmaCihazdan": "Hekim kaydı yalnız cihazın kendi ekranından çıkarılabilir (eşleşmiş telefondan ya da uzaktan değil).",
       "operatorKaydedilemedi": "Operatör kaydedilemedi.",
       "operatorKilitli": "Çok fazla hatalı deneme — bu operatör geçici olarak kilitlendi.",
       "operatorYok": "Operatör bulunamadı.",

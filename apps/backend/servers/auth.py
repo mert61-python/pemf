@@ -38,9 +38,8 @@ _EXEMPT_PREFIXES = (
     "/api/health",
     "/api/discovery",
     "/api/auth/exchange",
-    "/api/auth/register",
-    "/api/auth/login",
-    "/api/auth/reset",  # operatör kayıt/giriş/şifre-sıfırlama (kullanıcı-katmanı; reset YÖNETİCİ-koduyla self-gate)
+    # INC-E-20 (R4a-4 · Y634): `/api/auth/register|login|reset` önekleri ÇIKTI — uçlar SEC-1'de (E:G4b) kaldırıldı; ölü muafiyet aynı adla
+    # eklenecek bir ucu kimliksiz açardı.
     "/api/ai/vision",
     "/api/ai/disease",
     "/api/ai/rna",

@@ -63,3 +63,18 @@ def test_KARSIT_SEC1_kullanilan_kimlik_uclari_YERINDE(yol):
     from servers import api_server
 
     assert yol in {getattr(r, "path", "") for r in api_server.app.routes}, f"{yol} yanlışlıkla kaldırıldı"
+
+
+@pytest.mark.parametrize("yol", ["/api/auth/register", "/api/auth/login", "/api/auth/reset", "/api/auth/login/x"])
+def test_KRITIK_INCE20_kaldirilan_uclarin_ONEKI_muaf_DEGIL(yol):
+    """INC-E-20 (R4a-4 · Y634): uçlar kaldırıldı ama `auth._EXEMPT_PREFIXES` önekleri kalmıştı — aynı adla eklenecek bir uç kimliksiz açılırdı."""
+    from servers import auth
+
+    assert not auth.is_exempt(yol), f"{yol} hâlâ kimlik muafiyetinde"
+
+
+@pytest.mark.parametrize("yol", ["/api/auth/exchange", "/api/health", "/api/session/stop"])
+def test_KARSIT_INCE20_kullanilan_muafiyetler_YERINDE(yol):
+    from servers import auth
+
+    assert auth.is_exempt(yol), f"{yol} muafiyeti düştü (eşleştirme takası / sağlık / STOP)"

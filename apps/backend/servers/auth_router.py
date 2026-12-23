@@ -453,6 +453,18 @@ def _yetki_iste(request: Request) -> None:
     enforce_privileged(request)
 
 
+def _cihaz_ekrani_iste(request: Request) -> None:
+    """INC-E-20 (R4 artımlı R4a-4 · Y634): hekim kaydını ÇIKARMAK yalnız cihazın KENDİ ekranından (loopback; tünel / ters-proxy SAYILMAZ,
+    eşleşmiş telefonun cihaz anahtarı KABUL EDİLMEZ — `auth.cihazin_kendisinden_mi`). Eskiden `enforce_privileged` (loopback VEYA cihaz
+    anahtarı) yetiyordu: hiçbir istemcinin çağırmadığı bu uçla eşleşmiş HER telefon bir hekimin PIN kaydını silip ardından `enroll` ile
+    AYNI e-postayı kendi PIN'iyle açabilirdi (iki adımda kimlik ele geçirme). Uç KALDIRILMADI: cihazın kendisi (yerel yönetim, testler)
+    kullanır; arayüzde eylem yok."""
+    from servers.auth import cihazin_kendisinden_mi
+
+    if not cihazin_kendisinden_mi(request):
+        raise HTTPException(status_code=403, detail=ceviri.t("kimlik.hata.operatorCikarmaCihazdan"))
+
+
 class _OperatorEnroll(BaseModel):
     email: str = ""
     display_name: str = ""
@@ -579,8 +591,8 @@ async def _operators_lock(request: Request):
 
 @router.post("/api/operators/remove")
 async def _operators_remove(payload: _OperatorRemove, request: Request):
-    """Operatörü cihazdan çıkar. ⚠️ Tıbbi KAYITLARI SİLMEZ (yasal saklama + klinik sürekliliği)."""
-    _yetki_iste(request)
+    """Operatörü cihazdan çıkar. ⚠️ Tıbbi KAYITLARI SİLMEZ (yasal saklama + klinik sürekliliği). YALNIZ cihazın kendi ekranından (INC-E-20)."""
+    _cihaz_ekrani_iste(request)
     from database.auth_db import get_auth_db
 
     from servers.auth import _jeton_kimligi

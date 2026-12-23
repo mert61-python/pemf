@@ -873,6 +873,7 @@
       "kaldirJson": "This request was not recognized — remove the pairing under Settings → Paired devices on the device screen.",
       "kayitSunucuHatasi": "Registration failed (server error).",
       "kodYenilenemedi": "The pairing code could not be renewed — restart the device and try again; the old code is still valid.",
+      "operatorCikarmaCihazdan": "A veterinarian record can only be removed on the device's own screen (not from a paired phone or remotely).",
       "operatorKaydedilemedi": "The operator could not be saved.",
       "operatorKilitli": "Too many wrong attempts — this operator is temporarily locked.",
       "operatorYok": "Operator not found.",

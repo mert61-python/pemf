@@ -56,7 +56,8 @@ AYRICALIKLI = [
     ("/api/ai/log/delete", {"id": 1}),
     ("/api/ai/log/delete_all", {"confirm": "DELETE_ALL"}),
     ("/api/operators/enroll", {"email": "a@x.com", "display_name": "A", "pin": "123456"}),
-    ("/api/operators/remove", {"email": "a@x.com"}),
+    # INC-E-20 (R243 E:G5-H · Y634): `/api/operators/remove` artık DAHA SIKI — yalnız cihazın kendi ekranı (eşleşmiş anahtar da 403);
+    # kapısı `tests/test_INCE20_operator_cikarma_YALNIZ_cihaz_ekranindan.py`.
 ]
 
 
