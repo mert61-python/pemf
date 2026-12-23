@@ -204,6 +204,17 @@
     "baslik": "Dijital ikize canlı kamera görüntüsü",
     "hata": "Ayar kaydedilemedi — yeniden deneyin."
   },
+  "ilkGiris": {
+    "aciklama": "Hesabınızda görünür; sonra Ayarlar › Hesap bölümünden değiştirebilirsiniz.",
+    "adBos": "Adınızı yazın ya da \"Şimdi değil\"e basın.",
+    "adEtiketi": "Adınız ve soyadınız",
+    "adYer": "ör. Ayşe Kaya",
+    "baslik": "Adınız ve kliniğinizin adı",
+    "baslikArastirma": "Adınız ve kurumunuz",
+    "klinikEtiketi": "Kliniğinizin adı",
+    "kurumEtiketi": "Kurumunuz",
+    "simdiDegil": "Şimdi değil"
+  },
   "iptal": "İptal",
   "kabinKamerasi": {
     "aciklama": "Analizin (Fotoğraf Çek, Canlı Kamera) ve AI Pro'nun kabini gördüğü kamera. Seçiminiz bu cihazda hatırlanır; kamera en yüksek çözünürlüğünde (kabin kalibrasyonu varsa onun çözünürlüğünde) açılır.",

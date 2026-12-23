@@ -2030,6 +2030,17 @@
    "birlesikIstisna": [],
    "not": "B5 (R243 E:G5b-5): katalogla doğdu (sabit metin yok; bölüm adları çağıranın `etiket`inden)"
   },
+  "apps/ui/src/components/domain/IlkGirisAdKlinik.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "UX-020 (R243 E:G5b-5): katalogla doğdu (sabit metin yok)"
+  },
   "apps/ui/src/components/domain/SurusKipiSecici.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05a-kontrol-kritik",

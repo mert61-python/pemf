@@ -204,6 +204,17 @@
     "baslik": "Live camera image in the digital twin",
     "hata": "The setting could not be saved — try again."
   },
+  "ilkGiris": {
+    "aciklama": "Shown in your account; you can change it later in Settings › Account.",
+    "adBos": "Enter your name or tap \"Not now\".",
+    "adEtiketi": "Your full name",
+    "adYer": "e.g. Ayşe Kaya",
+    "baslik": "Your name and your clinic's name",
+    "baslikArastirma": "Your name and your institution",
+    "klinikEtiketi": "Your clinic's name",
+    "kurumEtiketi": "Your institution",
+    "simdiDegil": "Not now"
+  },
   "iptal": "Cancel",
   "kabinKamerasi": {
     "aciklama": "The camera that sees the cabin for analysis (Take Photo, Live Camera) and AI Pro. Your choice is remembered on this device; the camera opens at its highest resolution (at the cabin calibration's resolution if one exists).",
