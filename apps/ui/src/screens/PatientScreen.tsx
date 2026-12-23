@@ -598,8 +598,9 @@ const styles = StyleSheet.create({
   onayKutusuSecili: { backgroundColor: colors.primary, borderColor: colors.primary },
   sonAnaliz: { color: colors.primary, fontSize: typography.small, fontWeight: "600", width: "100%" },
   container: { flex: 1, gap: spacing.lg, width: "100%", maxWidth: layoutMax.icerik, alignSelf: "center" },
+  // UX-076 (R243 E:G5-H): dokunma hedefi tabanı `touch.min` (≥ 44 px) — giriş kutuları ~39 px, kapsam sekmeleri / "daha fazla" tabansızdı.
   loadMoreBtn: {
-    marginTop: spacing.md, paddingVertical: spacing.md, alignItems: "center",
+    marginTop: spacing.md, paddingVertical: spacing.md, alignItems: "center", justifyContent: "center", minHeight: touch.min,
     borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bgAlt,
   },
   loadMoreText: { color: colors.primary, fontWeight: "700", fontSize: typography.small },
@@ -607,14 +608,15 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: typography.title, fontWeight: "800", marginBottom: spacing.xs },
   formCard: { gap: spacing.md, backgroundColor: colors.bgAlt, borderColor: colors.primarySoft, borderWidth: 1 },
   formTitle: { color: colors.primary, fontSize: typography.subtitle, fontWeight: "700" },
-  input: { backgroundColor: colors.bg, color: colors.text, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+  input: { backgroundColor: colors.bg, color: colors.text, padding: spacing.md, minHeight: touch.min, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
   saveBtn: { marginTop: spacing.sm },
   segment: { flexDirection: "row", backgroundColor: colors.bgAlt, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: rs(4), gap: rs(4) },
-  segmentBtn: { flex: 1, paddingVertical: spacing.sm, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
-  segmentBtnActive: { backgroundColor: colors.primary },
+  segmentBtn: { flex: 1, paddingVertical: spacing.sm, minHeight: touch.min, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
+  // INC-D-5 (UX-075 kalanı): `primary` zemin + beyaz yazı 3,2:1 → `primaryStrong` 5,4:1 (WCAG AA metin ≥ 4,5:1).
+  segmentBtnActive: { backgroundColor: colors.primaryStrong },
   segmentText: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "700" },
   segmentTextActive: { color: colors.white },
-  searchBox: { flexDirection: "row", alignItems: "center", backgroundColor: colors.bgAlt, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, height: rs(48), gap: spacing.sm },
+  searchBox: { flexDirection: "row", alignItems: "center", backgroundColor: colors.bgAlt, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, height: rs(48), minHeight: touch.min, gap: spacing.sm },
   searchInput: { flex: 1, color: colors.text, fontSize: typography.body },
   // [S4 adım 3] Alt boşluk TEK yerde: AppShell içerik ScrollView'ı rs(160)+güvenli alan (mobil) /
   // rs(84) (masaüstü) veriyor. Ekranın kendi paddingBottom'ı bunun ÜSTÜNE binip sayfa sonunda

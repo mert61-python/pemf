@@ -52,7 +52,9 @@ _PF = _KOK / "apps" / "ui" / "src"
 # (SHP-13 h, d:G5-M 4e90137f). ⚠️ Sabit YÜKSELTİLMEZ: başka kolun yeni ihlali (Bİ'de net sayı tutsa bile) tabanla kapatılır.
 # 2026-12-23 (R243 Bİ-7 · E:G4a INC-A-13, şeritte 114 → 113): 113 → 112. GatewayStatusPanel "↻" → `touch.min`; D:G5-M2'nin düşüşünden
 # BAĞIMSIZ ikinci düşüş (iki şerit aynı tabandan birer ihlal giderdi; Bİ-7 çakışma çözümü, Y609 yalnız AŞAĞI).
-KALAN_IHLAL = 112
+# 2026-12-23 (R243 E:G5-H UX-076): 112 → 109. Hastalar ekranının kapsam sekmeleri (`segmentBtn` ×2) ve "daha fazla" (`loadMoreBtn`)
+# → touch.min. ⚠️ Başka şeritlerin düşüşleriyle TOPLANIR (Y609 — Bİ adayda ölçer).
+KALAN_IHLAL = 109
 # Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular).
 MUAF_SAYISI = 2
 
