@@ -697,7 +697,7 @@
       "kaydedildi": "Phantom setting saved.",
       "kaydet": "Save phantom setting"
     },
-    "fantomEksik": "⚠ Enter the phantom thickness and tumor depth — AI Pro preparation does not start without them (below, Sample settings).",
+    "fantomEksik": "⚠ Enter the phantom thickness — AI Pro preparation does not start without it (below, Sample settings). An empty tumor depth counts as 0 (surface).",
     "gelismis": {
       "ac": "Advanced (manual calibration, package) ▸",
       "kapat": "Advanced ▾"

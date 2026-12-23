@@ -62,7 +62,7 @@ it("fantom + kalınlık YOK → uyarı, Örnek ayarları kendiliğinden açık (
   const bildir = jest.fn();
   const e = await ekran("fantom", bildir);
   await waitFor(() => expect(e.queryByTestId("kabin-kalibrasyonu-fantom-eksik")).not.toBeNull());
-  expect(e.queryByText("⚠ Fantom kalınlığını ve tümör derinliğini girin — AI Pro hazırlığı bunlar olmadan başlamaz (aşağıda, Örnek ayarları).")).not.toBeNull();
+  expect(e.queryByText("⚠ Fantom kalınlığını girin — AI Pro hazırlığı kalınlık olmadan başlamaz (aşağıda, Örnek ayarları). Tümör derinliği boşsa 0 (yüzey) sayılır.")).not.toBeNull();
   expect(e.queryByTestId("kabin-kalibrasyonu-numune")).not.toBeNull();
   expect(bildir).toHaveBeenLastCalledWith(true);
 });

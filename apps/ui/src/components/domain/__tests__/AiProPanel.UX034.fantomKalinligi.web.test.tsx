@@ -81,7 +81,7 @@ jest.mock("@/components/domain/KabinKalibrasyonuKarti", () => {
   const React = require("react");
   return {
     KabinKalibrasyonuKarti: ({ onFantomEksik }: { onFantomEksik?: (e: boolean) => void }) => {
-      React.useEffect(() => { onFantomEksik?.(mockFantomEksik); }, [onFantomEksik]);
+      React.useEffect(() => { onFantomEksik?.(mockFantomEksik); });
       return null;
     },
   };
@@ -96,14 +96,29 @@ async function panel() {
 }
 const NEDEN = "Önce fantom kalınlığını girin — Kabin kalibrasyonu › Örnek ayarları ▸";
 
-it("UX-034: fantom kalınlığı YOK → başlat PASİF + neden; basılsa da /calibrate GİTMEZ", async () => {
+it("UX-034: fantom kalınlığı YOK → başlat PASİF + neden; basılsa da hazırlık BAŞLAMAZ (web: /ai/pro/hazirlik/baslat GİTMEZ)", async () => {
   mockFantomEksik = true;
   const u = await panel();
   expect(u.queryByText(NEDEN)).not.toBeNull();
   const dugme = u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiket"));
   expect(dugme.props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
   await act(async () => { fireEvent.press(dugme); });
+  // INC-B-12 (BULGU-4): web hazırlığı /ai/pro/hazirlik/baslat ile başlar — eski "/calibrate GİTMEZ" iddiası web'de boştu
+  expect((apiPost as jest.Mock).mock.calls.filter((k) => k[0] === "/ai/pro/hazirlik/baslat")).toHaveLength(0);
   expect((apiPost as jest.Mock).mock.calls.filter((k) => k[0] === "/ai/pro/calibrate")).toHaveLength(0);
+});
+
+it("INC-B-12 GEÇ GELEN VERİ: kalınlık sonradan girilince (eksik → tamam) neden kalkar, başlat AÇILIR ve hazırlık başlar", async () => {
+  mockFantomEksik = true;
+  const u = await panel();
+  expect(u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiket")).props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
+  mockFantomEksik = false;
+  await act(async () => { jest.advanceTimersByTime(3000); await Promise.resolve(); });
+  expect(u.queryByText(NEDEN)).toBeNull();
+  const dugme = u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiket"));
+  expect(dugme.props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
+  await act(async () => { fireEvent.press(dugme); });
+  expect((apiPost as jest.Mock).mock.calls.filter((k) => k[0] === "/ai/pro/hazirlik/baslat").length).toBeGreaterThan(0);
 });
 
 it("KARŞIT UX-034: petri seçiliyken fantom eksikliği başlatmayı KAPATMAZ (yalnız fantom modelinde)", async () => {

@@ -475,6 +475,7 @@ export function AiProPanel({
   /** UX-036 (istem 136B G5b-3a): araştırmada örnek kararı akışın 1. adımında — seçici panelin içinde ya da AÇIK "Örneksiz devam et"
    *  kararı (denetim izi bilinçli karar olarak KALIR, yalnız öne alındı; karar verilmediyse Başlat'taki soru yedek olarak AYNEN). */
   const [orneksizKarar, setOrneksizKarar] = useState(false);
+  const fantomKalinligiYokRef = useRef(false); // INC-B-12: start() kapısı (render'da güncellenir)
   const [ornekSeciciAcik, setOrnekSeciciAcik] = useState(false);
   useEffect(() => { if (patientName?.trim()) setOrneksizKarar(false); }, [patientName]); // UX-046: kabin kalibrasyonu kartı söyler (sunucu `var: false`)
   /** Y142 `PEMF_KEDI_AIPRO_SURUS`: null = bilinmiyor (alan yok / durum okunamadı) → eski davranış. */
@@ -754,6 +755,9 @@ export function AiProPanel({
       platformAlert(i18n.t("ai.pro.uyari.kabinKamerasi"), i18n.t("ai.pro.uyari.kabinKamerasiGovde"));
       return;
     }
+    // INC-B-12 (BULGU-4, erken inceleme B:G5-AI): UX-034 fantom kalınlığı kapısı yalnız düğmedeydi — `start()` (klavye / otomasyon) da savunur.
+    /* istanbul ignore if -- ULASILAMAZ: Başlat düğmesi aynı koşulla pasif (UX-034); kapı start() içinde de KALIR */
+    if (fantomKalinligiYokRef.current) return;
     // DENETİM İZİ: AI Pro otonom tedavisi hiçbir hastaya BAĞLANMADAN başlatılabiliyordu —
     // seans kaydı sahipsiz kalıyor, tedavi geçmişinde hangi hayvana uygulandığı bilinmiyordu
     // (klinik izlenebilirlik). ControlScreen'deki `requirePatient` ile aynı yaklaşım: bloklamıyoruz,
@@ -1630,6 +1634,7 @@ export function AiProPanel({
    */
   // UX-034: fantom kalınlığı girilmeden "Hazırlığı Başlat" PASİF — eskiden hazırlık 120 sn sonra nedeni yazıyordu.
   const fantomKalinligiYok = arastirmaKipi && hedefModeli === "fantom" && fantomEksik;
+  fantomKalinligiYokRef.current = fantomKalinligiYok;
   const baslatKapali = !running && (arastirmaMobilKapali || (arastirmaKipi && !hedefModeli) || fantomKalinligiYok);
   /** ⚠️ GI3 GB-B5 · D1.82 · Y47 (sahip): ana düğmenin kilidi YALNIZ başlatma yönünde. Çalışırken `busy` (kendi `/ai/pro/stop` isteği
    *  askıda, ≤ 8 sn) yalnız görünümdür — eskiden `disabled={busy || baslatKapali}` ikinci Durdur basışını yutuyordu (idempotent STOP). */

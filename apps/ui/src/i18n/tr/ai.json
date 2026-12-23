@@ -697,7 +697,7 @@
       "kaydedildi": "Fantom ayarı kaydedildi.",
       "kaydet": "Fantom ayarını kaydet"
     },
-    "fantomEksik": "⚠ Fantom kalınlığını ve tümör derinliğini girin — AI Pro hazırlığı bunlar olmadan başlamaz (aşağıda, Örnek ayarları).",
+    "fantomEksik": "⚠ Fantom kalınlığını girin — AI Pro hazırlığı kalınlık olmadan başlamaz (aşağıda, Örnek ayarları). Tümör derinliği boşsa 0 (yüzey) sayılır.",
     "gelismis": {
       "ac": "Gelişmiş (elle kalibrasyon, paket) ▸",
       "kapat": "Gelişmiş ▾"
