@@ -2079,6 +2079,42 @@ def _ikize_paylas(frame) -> None:
         logger.debug("ikiz kare paylasimi atlandi", exc_info=True)
 
 
+#: UX-080: hazırlık başında kendiliğinden işaret denetiminde okunan kare sayısı (Kabin kalibrasyonu "İşaretleri denetle" ile aynı — 3 karelik
+#: ardışık çözüm tek çağrıda doğrulanır).
+_HAZIRLIK_ISARET_KARE = 3
+
+
+def _hazirlik_isaret_denetimi(cap, ilk_kare, sag) -> None:
+    """UX-080 (istem 136B G5b-3a; LISTE-243 karar 4 "her Hazırla'da kabin işareti denetimi kendiliğinden"): hazırlık önizlemesi kamera
+    KARARLI olunca BİR KEZ kabin işaretlerinden kamera pozunu denetler (`kabin_isaret_konumu.guncelle`, kaynak `hazirlik` — OTOMATİK yol:
+    ölçülemeyen sahne referans YAZDIRMAZ, INC-B-5). Kamera oynamışsa (poz farkı > POZ_FARK_MM ya da sahne ölçülüp kaymış) ardışık uyumlu
+    çözümle yeni poz yazılır → `kamera_oynamis` kilidi operatör eylemi olmadan kalkar ve hemen yeniden ölçülür; yazılmazsa kilit AYNEN
+    (panel nedeni söyler + "İşaretleri denetle ve sürdür"). Kapı GEVŞEMEZ: kare başı sabit sahne denetimi değişmedi; bobin SÜRÜLMEZ.
+    Kedi hattı (kabin işareti yok) atlanır. Hata önizlemeyi DURDURMAZ (günlük)."""
+    global _ai_relocalize
+    if _kedi_modeli_mi(sag):
+        return
+    try:
+        from servers import kabin_isaret_konumu as kik
+
+        kareler = [ilk_kare]
+        for _ in range(_HAZIRLIK_ISARET_KARE - 1):
+            ret, kare = cap.read()
+            if ret and kare is not None:
+                kareler.append(kare)
+        ozet = kik.guncelle(
+            kareler,
+            {"indeks": ai_pro_hedef.secili_kamera_indeksi(), "kimlik": ai_pro_hedef.secili_kamera_kimligi()},
+            kaynak="hazirlik",
+        )
+    except Exception:
+        logger.warning("Hazırlık: kendiliğinden kabin işareti denetimi yapılamadı (önizleme sürer)", exc_info=True)
+        return
+    if ozet.get("yazildi"):
+        _ai_relocalize = True  # yeni pozla aralık beklemeden yeniden ölç
+        logger.info("Hazırlık: kabin işaret pozu kendiliğinden tazelendi (fark %s mm).", ozet.get("farkMm"))
+
+
 @yanit_onceligi.api_oncelikli  # R4-B.4 / TE-10 (Y524): GIL devri ~15,6 → ~1 ms (Windows zamanlayıcısı) — API beklemez
 def _ai_hazirlik_loop():
     """WEB/sunucu-kameralı HAZIRLIK önizlemesi: kamerayı açar, seçili organı periyodik LOKALİZE eder
@@ -2143,6 +2179,7 @@ def _ai_hazirlik_loop():
     _acma = {"son": 0.0}
     # KA KP5: açılış kararlılığı (ısınmasız ilk kare lokalize edilmez); TE-5: sabit odakta bulanık kalırsa otomatik odak
     _izci = kabin_kamerasi.KararlilikIzci(cap=cap)
+    _isaret_denendi = False  # UX-080: hazırlık başına BİR kendiliğinden işaret denetimi
     try:
         while _ai_hazirlik_active:
             if _ai_hazirlik_started_at and (time.monotonic() - _ai_hazirlik_started_at) >= _AI_HAZIRLIK_TAVAN_S:
@@ -2162,7 +2199,11 @@ def _ai_hazirlik_loop():
                 _ai_relocalize = True  # KA KP5: kalite engeli kalktı → aralık beklemeden yeniden ölç
             _ikize_paylas(frame)  # DI3: dijital ikiz kamerası AI Pro'nun karesini okur (ikinci VideoCapture yok)
             now = time.time()
-            need_localize = _izci.kare(frame) and (
+            _kararli = _izci.kare(frame)
+            if _kararli and not _isaret_denendi:
+                _isaret_denendi = True
+                _hazirlik_isaret_denetimi(cap, frame, _sag)
+            need_localize = _kararli and (
                 _ai_relocalize
                 or _ai_organ_cache["organ_id"] != _ai_organ_id
                 or (now - _ai_organ_cache["at"]) >= _hazirlik_olcum_araligi()  # KA KP9: konumsuzsa 2 sn

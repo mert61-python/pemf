@@ -712,6 +712,7 @@
       "durumBilinmiyor": "Kabin işaretleri henüz denetlenmedi — 'İşaretleri denetle'ye basın.",
       "durumHazir": "Kabin işaretleri: {{n}} / {{toplam}} görünüyor · konum hazır",
       "durumHazirDegil": "Kabin işaretleri: {{n}} / {{toplam}} görünüyor · konum hazır değil — {{eylem}}",
+      "durumKameraOynamis": "Kamera yerinden oynamış — kabin konumu doğrulanamıyor; AI Pro şeridindeki «İşaretleri denetle ve sürdür»e basın.",
       "durumSonGecerli": "Kabin işaretleri: {{n}} / {{toplam}} görünüyor — {{neden}} Son geçerli konum kullanılıyor.",
       "elleAc": "Elle kalibrasyon (eski yöntem — yalnız işaretler bulunamıyorsa)",
       "elleAciklama": "Normalde gerekmez: konum kabin işaretlerinden bulunur. Bu bölüm yalnız işaretler hiç görünmüyorsa cetvelle kalibrasyon içindir.",
@@ -1140,6 +1141,7 @@
     "asamaArastirma": {
       "hedefAraniyor": "🔎 {{ozne}} görünüyor, {{hedefEtiketiKucuk}} aranıyor…{{gecikmeIpucu}}",
       "kalibrasyonEngeli": "⚠️ {{hedefEtiketi}} konumu ölçülemedi — {{eylem}}",
+      "kameraOynamis": "⚠️ Kamera yerinden oynamış — {{hedefEtiketi}} konumu doğrulanamıyor, bobin sürülmez. «İşaretleri denetle ve sürdür»e basın: konum kabin işaretlerinden yeniden bulunur.",
       "kapiUyari": "⚠️ {{hedefEtiketi}} konumu doğrulanamadı — {{uyari}}{{gecikmeIpucu}}",
       "konumOlculemedi": "✓ {{hedefEtiketi}} bulundu, konum ölçülemedi — kabin işareti (arka duvardaki kare kod) kadrajda görünmüyor. Kamerayı işaret ve hedef aynı karede kalacak şekilde ayarlayın.",
       "konumlandi": "✓ {{hedefEtiketi}} konumlandı — güven %{{guvenYuzde}} · öneri hesaplanıyor…",
@@ -1230,6 +1232,7 @@
     "hedefOrganEtiket": "Hedef organ: {{name}}",
     "isaretDenetle": {
       "etiket": "Hazırlığı durdurup kabin işaretlerinden konumu yeniden bul",
+      "surdur": "İşaretleri denetle ve sürdür",
       "yenidenBaslat": "Hazırlığı yeniden başlatın."
     },
     "kalan": "Kalan",

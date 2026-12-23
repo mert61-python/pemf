@@ -75,7 +75,7 @@ async function petriHazirlik() {
   return u;
 }
 
-it("KRİTİK TE-1 GEÇ GELEN VERİ: kilit kodu hazırlık sürerken SONRADAN gelir → 'İşaretleri denetle' çizilir; basınca önce hazırlık durur, sonra işaret denetimi; yazıldıysa sonuç + 'yeniden başlatın'", async () => {
+it("KRİTİK TE-1 GEÇ GELEN VERİ: kilit kodu hazırlık sürerken SONRADAN gelir → 'İşaretleri denetle ve sürdür' çizilir; basınca önce hazırlık durur, sonra işaret denetimi; yazıldıysa hazırlık KENDİLİĞİNDEN sürer (UX-080)", async () => {
   const u = await petriHazirlik();
   await ilerle(4);
   expect(u.queryByTestId("aipro-isaret-denetle")).toBeNull();
@@ -84,21 +84,35 @@ it("KRİTİK TE-1 GEÇ GELEN VERİ: kilit kodu hazırlık sürerken SONRADAN gel
   const dugme = u.getByTestId("aipro-isaret-denetle");
   expect(dugme.props.accessibilityRole).toBe("button");
   expect(u.getByLabelText(i18n.t("ai.pro.isaretDenetle.etiket"))).toBeTruthy();
-  expect(within(dugme).getByText("İşaretleri denetle")).toBeTruthy();
+  expect(within(dugme).getByText("İşaretleri denetle ve sürdür")).toBeTruthy();
+  expect(JSON.stringify(u.toJSON())).toContain("Kamera yerinden oynamış"); // UX-080: neden şeritte
   mockCagri.length = 0;
   await act(async () => { fireEvent.press(dugme); await Promise.resolve(); });
   await ilerle(1);
   const yollar = mockCagri.map((c) => c.yol);
   expect(yollar.indexOf("/ai/pro/hazirlik/durdur")).toBeGreaterThanOrEqual(0);
   expect(yollar.indexOf("/ai/pro/kalibrasyon/isaret")).toBeGreaterThan(yollar.indexOf("/ai/pro/hazirlik/durdur"));
-  expect(u.getByTestId("aipro-isaret-sonucu")).toBeTruthy();
-  expect(u.getByText(`${i18n.t("ai.kalibrasyon.isaret.yazildi")} ${i18n.t("ai.pro.isaretDenetle.yenidenBaslat")}`)).toBeTruthy();
-  expect(u.queryByTestId("aipro-isaret-denetle")).toBeNull(); // hazırlık bitti
+  // UX-080: iyi poz yazıldı → hazırlık KENDİLİĞİNDEN sürer (operatör yeniden başlatmaz; örneksiz onayı sorulmaz)
+  expect(yollar.lastIndexOf("/ai/pro/hazirlik/baslat")).toBeGreaterThan(yollar.indexOf("/ai/pro/kalibrasyon/isaret"));
+  expect(u.queryByTestId("aipro-isaret-sonucu")).toBeNull();
+  mockDurum = { ...HAZIRLIK }; // kilit kalktı
+  await ilerle(4);
+  expect(u.queryByTestId("aipro-isaret-denetle")).toBeNull();
+  expect(u.queryByTestId("ai-pro-hazirlik-durdur")).not.toBeNull(); // hazırlık sürüyor
 });
 
-it("TE-1: konum zaten güncel / yazılamadı (eylem) / yanıt yok — sonuç GERÇEĞİ söyler", async () => {
+it("TE-1: konum zaten güncel → hazırlık sürer (UX-080); yazılamadı (eylem) / yanıt yok — sonuç GERÇEĞİ söyler, hazırlık sürmez", async () => {
+  mockIsaret = { isaret: { gecerli: true, yazildi: false, eylem: null } };
+  mockDurum = { ...KILIT };
+  const g = await petriHazirlik();
+  await ilerle(4);
+  mockCagri.length = 0;
+  await act(async () => { fireEvent.press(g.getByTestId("aipro-isaret-denetle")); await Promise.resolve(); });
+  await ilerle(1);
+  expect(mockCagri.map((c) => c.yol)).toContain("/ai/pro/hazirlik/baslat");
+  expect(g.queryByTestId("aipro-isaret-sonucu")).toBeNull();
+  g.unmount();
   for (const [yanit, beklenen] of [
-    [{ isaret: { gecerli: true, yazildi: false, eylem: null } }, `${i18n.t("ai.kalibrasyon.isaret.guncel")} ${i18n.t("ai.pro.isaretDenetle.yenidenBaslat")}`],
     [{ isaret: { gecerli: false, yazildi: false, eylem: "Kamera yeri değişmiş görünüyor — …" } }, "Kamera yeri değişmiş görünüyor — …"],
     [{ isaret: { gecerli: false, yazildi: false, eylem: null } }, i18n.t("ai.kalibrasyon.hata")],
     [null, i18n.t("ai.kalibrasyon.hata")],
@@ -107,9 +121,11 @@ it("TE-1: konum zaten güncel / yazılamadı (eylem) / yanıt yok — sonuç GER
     mockDurum = { ...KILIT };
     const u = await petriHazirlik();
     await ilerle(4);
+    mockCagri.length = 0;
     await act(async () => { fireEvent.press(u.getByTestId("aipro-isaret-denetle")); await Promise.resolve(); });
     await ilerle(1);
-    expect(u.getByText(beklenen)).toBeTruthy();
+    expect(u.queryByText(beklenen)).not.toBeNull();
+    expect(mockCagri.map((c) => c.yol)).not.toContain("/ai/pro/hazirlik/baslat");
     u.unmount();
   }
 });
@@ -124,7 +140,7 @@ it("TE-1: denetim sürerken 'aranıyor' görünür; hazırlık yeniden başlayı
   apiPost.mockImplementationOnce(() => new Promise((r) => { bitir = r; }));
   await act(async () => { fireEvent.press(u.getByTestId("aipro-isaret-denetle")); await Promise.resolve(); });
   expect(u.getByText(i18n.t("ai.kalibrasyon.isaret.denetleniyor"))).toBeTruthy();
-  await act(async () => { bitir({ isaret: { gecerli: true, yazildi: true, eylem: null } }); await Promise.resolve(); });
+  await act(async () => { bitir({ isaret: { gecerli: false, yazildi: false, eylem: "Kamera yeri değişmiş görünüyor — …" } }); await Promise.resolve(); }); // poz bulunamadı → sonuç kalır
   expect(u.getByTestId("aipro-isaret-sonucu")).toBeTruthy();
   mockDurum = { ...HAZIRLIK };
   { const b = u.queryByLabelText("AI Pro otonom seansı başlat"); if (b) await act(async () => { fireEvent.press(b); }); } // UX-084: sunucu önizlemesi benimsendiyse ana düğme artık "Hazırlığı durdur" (yeniden başlatmaz)

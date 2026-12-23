@@ -95,3 +95,13 @@ it("UX-046: kart 'kalibrasyon yok'u (var: false) ebeveyne bildirir; geçerli kal
   await ciz(<KabinKalibrasyonuKarti model="petri" onKalibrasyonYok={onYok3} />);
   expect(onYok3).not.toHaveBeenCalledWith(true);
 });
+
+it("UX-080: kapı 'kamera oynamış' derken (kameraOynamis) katlı durum satırı yeşil 'konum hazır' DEMEZ — uyarı rengiyle neden", async () => {
+  const u = await ciz(<KabinKalibrasyonuKarti model="petri" kilitli kameraOynamis />);
+  const satir = u.queryByTestId("kabin-kalibrasyonu-isaret-durum");
+  expect(String(satir?.props.children)).toMatch(/Kamera yerinden oynamış/);
+  expect(String(satir?.props.children)).not.toMatch(/konum hazır/);
+  u.unmount();
+  const u2 = await ciz(<KabinKalibrasyonuKarti model="petri" kilitli />);
+  expect(u2.queryByTestId("kabin-kalibrasyonu-isaret-durum")?.props.children).toBe("Kabin işaretleri: 8 / 9 görünüyor · konum hazır");
+});

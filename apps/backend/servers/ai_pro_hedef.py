@@ -706,7 +706,8 @@ def duzlem_durumu() -> tuple:
 
 def isaret_tazele(frame_bgr) -> None:
     """KI1 (Y381): AI Pro karesinden kabin İŞARET pozunu tazele (`kabin_isaret_konumu.surus_karesi` — aralıklı; kamera oynadıysa yeni
-    poz + "kamera oynamış" günlüğü). YALNIZ sürüş döngüsünde (hazırlık önizlemesi / tekil analiz dosya yazmaz). Hata sürüşü
+    poz + "kamera oynamış" günlüğü). Kare başı tazeleme YALNIZ sürüş döngüsünde (tekil analiz dosya yazmaz; hazırlık önizlemesi yalnız
+    BAŞINDA bir kez — UX-080 `ai_router._hazirlik_isaret_denetimi`). Hata sürüşü
     DURDURMAZ; poz yoksa kilit AYNEN (kötü pozla hedeflenmez)."""
     from servers import ai_router as air
     from servers import kabin_isaret_konumu

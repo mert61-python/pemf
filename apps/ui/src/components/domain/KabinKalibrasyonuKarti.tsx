@@ -127,13 +127,15 @@ export const ISARET_KARE_TAZE_MS = 15000;
 /** Sunucunun yerel zaman damgasından ("2026-12-15T16:14:32+0300") saat. Damga yoksa (eski backend) karenin geldiği an. */
 const denetimSaati = (zaman: string | null | undefined) => (zaman ? zaman.slice(11, 19) : new Date().toTimeString().slice(0, 8));
 
-export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, onKalibrasyonYok }: {
+export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, onKalibrasyonYok, kameraOynamis = false }: {
   model: "petri" | "fantom";
   kilitli?: boolean;
   /** UX-034: fantom modelinde kalibrasyon geçerli ama fantom kalınlığı girilmemiş → true (AI Pro "Hazırlığı Başlat"ı kapatır). */
   onFantomEksik?: (eksik: boolean) => void;
   /** UX-046: sunucu "kalibrasyon yok" dedi (`var: false`) → true; okunamadıysa (null) bilinmiyor → false (yanlış yönlendirme yok). */
   onKalibrasyonYok?: (yok: boolean) => void;
+  /** UX-080: AI Pro kapısı şu an "kamera oynamış" diyor (panel hazırlığı) → durum satırı yeşil "konum hazır" DEMEZ (son denetim eski). */
+  kameraOynamis?: boolean;
 }) {
   const { t } = useTranslation();
   const [durum, setDurum] = useState<Durum | null>(null);
@@ -584,7 +586,11 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
   // günlük ekranda). Artık TEK durum satırı, öncelikle: eski kalibrasyon (doğruluk uyarısı — "Doğrula") → işaret durumu (KA KP11: son denetim
   // geçersizse sarı "son geçerli konum", yeşil DEĞİL — AYNEN). Kaynak (elle) ve son oynama (geçmiş) "Gelişmiş" katında (Servis'e dek).
   const eskiUyari = !!durum?.gecerli && !!durum.eski;
-  const durumSatiri = eskiUyari ? (
+  const durumSatiri = kameraOynamis ? (
+    <Text style={[styles.durum, styles.dikkat]} testID="kabin-kalibrasyonu-isaret-durum">
+      {t("ai.kalibrasyon.isaret.durumKameraOynamis")}
+    </Text>
+  ) : eskiUyari ? (
     <Text style={[styles.durum, styles.dikkat]} testID="kabin-kalibrasyonu-eski">
       {t("ai.kalibrasyon.eski", { tarih: String(durum?.eskiTarih ?? "").slice(0, 16).replace("T", " ") })}
     </Text>

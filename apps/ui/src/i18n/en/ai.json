@@ -712,6 +712,7 @@
       "durumBilinmiyor": "The cabin markers have not been checked yet — press 'Check markers'.",
       "durumHazir": "Cabin markers: {{n}} / {{toplam}} visible · position ready",
       "durumHazirDegil": "Cabin markers: {{n}} / {{toplam}} visible · position not ready — {{eylem}}",
+      "durumKameraOynamis": "The camera has moved — the cabin position cannot be verified; press «Check markers and continue» in the AI Pro strip.",
       "durumSonGecerli": "Cabin markers: {{n}} / {{toplam}} visible — {{neden}} The last valid position is used.",
       "elleAc": "Manual calibration (old method — only if the markers cannot be found)",
       "elleAciklama": "Normally not needed: the position is found from the cabin markers. This section is only for a ruler calibration when the markers are not visible at all.",
@@ -1140,6 +1141,7 @@
     "asamaArastirma": {
       "hedefAraniyor": "🔎 The {{ozne}} is visible, looking for the {{hedefEtiketiKucuk}}…{{gecikmeIpucu}}",
       "kalibrasyonEngeli": "⚠️ {{hedefEtiketi}} position not measured — {{eylem}}",
+      "kameraOynamis": "⚠️ The camera has moved — the {{hedefEtiketi}} position cannot be verified, the coils will not run. Press «Check markers and continue»: the position is found again from the cabin markers.",
       "kapiUyari": "⚠️ {{hedefEtiketi}} position not verified — {{uyari}}{{gecikmeIpucu}}",
       "konumOlculemedi": "✓ {{hedefEtiketi}} found, but the position could not be measured — the cabin marker (the square code on the back wall) is not visible in the frame. Adjust the camera so that the marker and the target stay in the same frame.",
       "konumlandi": "✓ {{hedefEtiketi}} located — confidence {{guvenYuzde}}% · calculating the recommendation…",
@@ -1230,6 +1232,7 @@
     "hedefOrganEtiket": "Target organ: {{name}}",
     "isaretDenetle": {
       "etiket": "Stop the preparation and find the position again from the cabin markers",
+      "surdur": "Check markers and continue",
       "yenidenBaslat": "Start the preparation again."
     },
     "kalan": "Remaining",

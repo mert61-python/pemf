@@ -96,7 +96,7 @@ def test_KARSIT_karar_tablosu_KAYNAGA_gore(kok, ham):
     bos = np.zeros_like(und)
     uygunsuz = {**kal, "referans": {**kal["referans"], "sahne_denetimi": False}}
     kaymis = fy.duzelt(_dondur(ham, *KUCUK_KAYMALAR[0]))
-    for kaynak in ("surus", "kapi"):
+    for kaynak in ("surus", "kapi", "hazirlik"):  # UX-080: hazırlık başı kendiliğinden denetim de OTOMATİK yol
         assert _kik()._sahne_kaymis(kal, bos, kaynak) is False, (
             f"{kaynak}: ölçülemeyen sahne otomatik yolda kaymış SAYILMAZ"
         )

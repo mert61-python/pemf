@@ -180,6 +180,8 @@ export function asamaMetniArastirma(a: {
   yontem: string;
   /** KD-3a: kapının FİZİKSEL eylem metni (kesmediyse ""). */
   kapiEylem?: string;
+  /** UX-080: kapının fiziksel neden KODU (`kamera_oynamis` …; kesmediyse ""). */
+  kapiEylemKodu?: string;
   /** AP-B6: kapının fiziksel OLMAYAN nedeni / makullik reddi (neden + eylem; kesmediyse ""). */
   kapiUyari?: string;
   guvenYuzde: number;
@@ -187,6 +189,11 @@ export function asamaMetniArastirma(a: {
 }): string {
   if (a.localized) {
     return i18n.t("ai.pro.asamaArastirma.konumlandi", { hedefEtiketi: a.hedefEtiketi, guvenYuzde: a.guvenYuzde });
+  }
+  // UX-080 (istem 136B G5b-3a): "kamera oynamış" kilidinde ekran yeşil "konum hazır" + "tümör aranıyor…" diyordu, asıl neden hiçbir
+  // yerde yoktu (yöntem sabit düzlem değilken bu kola hiç girilmiyordu). Neden + çözüm tek satırda, yöntemden BAĞIMSIZ; kapı AYNEN (sürmez).
+  if (a.kapiEylemKodu === "kamera_oynamis") {
+    return i18n.t("ai.pro.asamaArastirma.kameraOynamis", { hedefEtiketi: a.hedefEtiketiKucuk });
   }
   // KD-3a (B-KD3a.1): sabit düzlem kipinde kapı FİZİKSEL nedenle kestiyse (kamera oynamış / kör bölge / taban ayarı …) NEDEN ve EYLEM
   // — "plaka görünüyor, kuyu aranıyor" ya da ArUco "kabin işareti" metni değil (plaka ve kuyular bulundu, konum kalibrasyonda kesildi).
@@ -1413,17 +1420,16 @@ export function AiProPanel({
       { timeoutMs: ISARET_DENETIM_TIMEOUT_MS, silent: true },
     );
     const i = r?.isaret;
-    setIsaretSonucu(
-      !i
-        ? i18n.t("ai.kalibrasyon.hata")
-        : i.yazildi
-          ? `${i18n.t("ai.kalibrasyon.isaret.yazildi")} ${i18n.t("ai.pro.isaretDenetle.yenidenBaslat")}`
-          : i.gecerli
-            ? `${i18n.t("ai.kalibrasyon.isaret.guncel")} ${i18n.t("ai.pro.isaretDenetle.yenidenBaslat")}`
-            : (i.eylem ?? i18n.t("ai.kalibrasyon.hata")),
-    );
     setIsaretDenetleniyor(false);
-  }, [vazgec]);
+    // UX-080: "İşaretleri denetle ve SÜRDÜR" — iyi poz (yazıldı ya da zaten güncel) bulunduysa hazırlık KENDİLİĞİNDEN sürer (start()
+    // kapıları zaten geçilmişti; örneksiz onayı yeniden sorulmaz); bulunamadıysa neden + eylem yerinde (hazırlık durmuş kalır).
+    if (i && (i.yazildi || i.gecerli)) {
+      setIsaretSonucu(null);
+      await hazirligiSurdur();
+      return;
+    }
+    setIsaretSonucu(!i ? i18n.t("ai.kalibrasyon.hata") : (i.eylem ?? i18n.t("ai.kalibrasyon.hata")));
+  }, [vazgec, hazirligiSurdur]);
 
   useEffect(() => {
     if (hazirlik) setIsaretSonucu(null); // TE-1: hazırlık yeniden başlayınca eski denetim sonucu kalmaz
@@ -1589,6 +1595,7 @@ export function AiProPanel({
           hedefSayisi: hedefAdaylari.length,
           yontem: yontemAktif,
           kapiEylem: kapiEylemAktif,
+          kapiEylemKodu,
           kapiUyari: hazirlik ? kapiUyari : "",
           guvenYuzde,
           gecikmeIpucu: yonlendirmeEngeli ? "" : gecikmeIpucu,
@@ -1719,7 +1726,13 @@ export function AiProPanel({
       {/* KD · Y260: kabin kalibrasyonu (sabit düzlem) — araştırma modelinde, HER platformda (kare arka uçtaki kabin kamerasından gelir);
           hazırlık / seans sürerken kilitli (sunucu da 409 verir). Petri / fantom sürüşü geçerli kalibrasyon olmadan başlamaz (Y259). */}
       {arastirmaKipi && (hedefModeli === "petri" || hedefModeli === "fantom") ? (
-        <KabinKalibrasyonuKarti model={hedefModeli} kilitli={modelKilitli} onFantomEksik={setFantomEksik} onKalibrasyonYok={setKalibrasyonYok} />
+        <KabinKalibrasyonuKarti
+          model={hedefModeli}
+          kilitli={modelKilitli}
+          onFantomEksik={setFantomEksik}
+          onKalibrasyonYok={setKalibrasyonYok}
+          kameraOynamis={hazirlik && kapiEylemKodu === "kamera_oynamis"}
+        />
       ) : null}
 
       {/* Kamera görüntüsü: web = sunucudan (Image), mobil = telefon kamerası (CameraView) */}
@@ -1976,7 +1989,7 @@ export function AiProPanel({
           accessibilityLabel={t("ai.pro.isaretDenetle.etiket")}
           testID="aipro-isaret-denetle"
         >
-          <Text style={styles.hazirlikDurdurMetin}>{t("ai.kalibrasyon.isaret.denetle")}</Text>
+          <Text style={styles.hazirlikDurdurMetin}>{t("ai.pro.isaretDenetle.surdur")}</Text>
         </TouchableOpacity>
       ) : null}
       {!hazirlik && (isaretDenetleniyor || isaretSonucu) ? (
