@@ -265,14 +265,19 @@ it("KRİTİK Y369: envanterde em_* YOK (doz modelleri silindi) — fantom ağır
   expect(u.getByLabelText(/Petri Kuyu/).props.accessibilityState?.disabled).toBe(true);
 });
 
-it("KRİTİK: seans sürerken model DEĞİŞTİRİLEMEZ (kart kilitli + sebep)", async () => {
+it("KRİTİK: seans sürerken model DEĞİŞTİRİLEMEZ (kart kilitli; sebep yalnız dokununca — UX-092)", async () => {
   mockDurum = { active: true, localized: true, model: "fantom", method: "aruco_pnp" };
   const u = ciz();
   await act(async () => {});
   await bekle(u);
-  expect(u.getByText(/Seans\/hazırlık sürerken model değiştirilemez/)).toBeTruthy();
+  // UX-092: neden SÜREKLİ görünmez — yalnız kilitli karta dokununca; dokunuş modeli DEĞİŞTİRMEZ
+  expect(u.queryByText(/Seans\/hazırlık sürerken model değiştirilemez/)).toBeNull();
   const kart = u.getByLabelText(/Petri Kuyu/);
-  expect(kart.props.accessibilityState?.disabled).toBe(true);
+  expect(kart.props.accessibilityHint).toMatch(/model değiştirilemez/); // ekran okuyucu kilidi ipucundan duyar
+  await act(async () => { fireEvent.press(kart); });
+  expect(u.queryByText(/Seans\/hazırlık sürerken model değiştirilemez/)).not.toBeNull();
+  expect(u.getByLabelText(/Petri Kuyu/).props.accessibilityState?.selected).toBe(false);
+  expect(u.getByLabelText(/Fantom Tümör/).props.accessibilityState?.selected).toBe(true);
 });
 
 it("KRİTİK: sihirbaz adımı; hazırlıktan TEK çıkış (UX-084: '‹ Geri' kalktı, ana düğme 'Hazırlığı durdur') sunucu önizlemesini BIRAKIR", async () => {

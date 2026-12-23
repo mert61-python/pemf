@@ -16,6 +16,7 @@
  * kapatır ve not yalnız petriyi söyler. Eski backend alanı göndermezse fantom genel bayrağa düşer (eski "fantom/petri" notu);
  * T-f dönemi backend fantomu kapalı bildirirse kart genel "Deneysel" rozetini taşır (fantoma özel kilit metni kaldırıldı).
  */
+import { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { colors, spacing, typography, touch } from "@/theme/tokens";
 import { type HedefModeli, modelProfili } from "@/components/domain/aiProProfilleri";
@@ -50,6 +51,10 @@ export function ModelSecimKartlari({
   // Modelin SÜRÜŞ durumu — fantom backend'in bildirdiğine, öteki araştırma modelleri (petri) genel bayrağa bağlı.
   const surusAcik = (m: HedefModeli): boolean | null => (m === "fantom" && fantomAcik !== null ? fantomAcik : arastirmaAcik);
   const fantomKapali = modeller.includes("fantom") && surusAcik("fantom") === false;
+  /** UX-092 (istem 136B G5b-3a): "Seans/hazırlık sürerken model değiştirilemez — önce durdurun." hazırlık boyunca SÜREKLİ görünüyordu →
+   *  yalnız kilitli karta dokununca. Kilitliyken `onSec` ASLA çağrılmaz (ekran yanlış modeli göstermesin); kilit kalkınca neden gizlenir. */
+  const [nedenGorunur, setNedenGorunur] = useState(false);
+  useEffect(() => { if (!kilitli) setNedenGorunur(false); }, [kilitli]);
   return (
     <View style={styles.wrap}>
       <Text style={styles.label}>{t("ai.pro.model.baslik")}</Text>
@@ -63,11 +68,14 @@ export function ModelSecimKartlari({
           <TouchableOpacity
             key={m}
             style={[styles.kart, secim && styles.kartSecili, pasif && styles.kartPasif]}
-            onPress={() => onSec(m)}
-            disabled={pasif}
+            onPress={() => (kilitli ? setNedenGorunur(true) : onSec(m))}
+            disabled={eksik}
             accessibilityRole="button"
             accessibilityLabel={`${p.baslik}: ${p.aciklama}`}
-            accessibilityState={{ selected: secim, disabled: pasif }}
+            // UX-092: kilitli kart dokunulabilir (nedeni gösterir) — RN `disabled` erişilebilirlik durumunu ezer; ekran okuyucu kilidi
+            // ipucundan duyar (görünür neden dokununca).
+            accessibilityHint={kilitli && kilitNedeni ? kilitNedeni : undefined}
+            accessibilityState={{ selected: secim, disabled: eksik }}
           >
             <View style={styles.kartUst}>
               <Text style={styles.simge}>{p.simge}</Text>
@@ -92,7 +100,7 @@ export function ModelSecimKartlari({
           </TouchableOpacity>
         );
       })}
-      {kilitli && kilitNedeni ? <Text style={styles.kilit}>{kilitNedeni}</Text> : null}
+      {kilitli && kilitNedeni && nedenGorunur ? <Text style={styles.kilit} testID="aipro-model-kilit-nedeni">{kilitNedeni}</Text> : null}
       {arastirmaAcik === false ? (
         <Text style={styles.note}>
           {fantomKapali ? t("ai.pro.model.dozOnaylanamaz") : t("ai.pro.model.petriDozOnaylanamaz")}
