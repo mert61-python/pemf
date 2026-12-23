@@ -2848,7 +2848,13 @@
           $("btn-offline-start").hidden = true;
           // R4-C.2 (2.4.2 incelemesi): oturumsuz "Çevrimdışı başlat"tan sonra hazır ekranında da "İnternet bağlantısı yok" bildirimi kalkar ve
           // alınan manifest ATANIR (depolama satırındaki "alınamadı" uyarısı yeniden hesaplanır); duraklatılmış indirme kartı kalır (SHP-1).
-          if (!authed) { agNotunuKaldir(); if (info && info.raw) manifestiAta(info.raw); return; }
+          // INC-C-25 (R4a2-VG-1, GEÇ GELEN VERİ): bu atama yerinde profil kartı listesi / boyutları da (boyutlariAta — "manifesti alan HER yerde")
+          // yeniden hesaplanır; yoksa oturum boyunca "Profilleri değiştir"de yalnız çekirdek kartı çiziliyordu.
+          if (!authed) {
+            agNotunuKaldir();
+            if (info && info.raw) { manifestiAta(info.raw); if (info.platform_supported) boyutlariAta(info); }
+            return;
+          }
           if (curScreen() !== "s-login") await bootNetwork(envCache || {});
         } finally {
           agDeneniyor = false;

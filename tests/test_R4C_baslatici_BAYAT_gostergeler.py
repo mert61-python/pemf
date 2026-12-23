@@ -48,6 +48,7 @@ _YENI = [
     "function duraklatilmisKartCizilebilir()",  # INC-C-6
     "function agNotuYaz(msg, onRetry)",  # INC-C-9
     "function kutuyuDevral()",  # INC-C-14
+    "function boyutlariAta(info)",  # INC-C-25 (R4a2-VG-1)
 ]
 
 
@@ -869,3 +870,44 @@ def test_KRITIK_INC_C21_curutme_yeniden_sorgu_SURERKEN_ekran_degisirse_uyari_ORA
     assert x["fwKuralYok"] in (out["kuralYok"] or ""), (
         f"art arda beklemede Başlat sonrası (kural-yok) bayrağı düştü: {out}"
     )
+
+
+# ── INC-C-25 (R4a-2 R4a2-VG-1, GEÇ GELEN VERİ): oturumsuz "Çevrimdışı başlat" → ağ gelince alınan manifestte profil listesi / boyutları da
+# atanır (boyutlariAta "manifesti alan HER yerde" — bu kol atlıyordu; "Profilleri değiştir"de yalnız çekirdek kartı çiziliyordu). Eski test
+# `profiles: []` ile koştuğu için açığı görmüyordu.
+@_node_gerek
+def test_KRITIK_INC_C25_VG1_oturumsuz_cevrimdisi_AG_GELINCE_profil_kartlari_ve_boyutlari_ATANIR(tmp_path):
+    out = _kos(
+        _CEVRIMDISI_BASLAT
+        + """
+  let CIZIM = 0; renderCards = () => { CIZIM++; };
+  OUT.onceKartlar = profileKeys.slice();
+  const raw = JSON.stringify({ models: { vet: { size: 100 }, home: { size: 200 } }, model_parts: { vet: [{ size: 5 }] },
+    layers: { windows: { app: { size: 10 }, deps: { size: 7 } } } });
+  CEVAP.fetch_profiles = { raw, platform: "windows", platform_supported: true, profiles: ["vet", "home", "../kotu"], version: "2.4.3" };
+  await agiYenidenDene(); await bekle();
+  OUT.kartlar = profileKeys.slice(); OUT.boyut = Object.assign({}, sizes); OUT.cekirdek = baseBytes; OUT.cizim = CIZIM; OUT.sonra = durum();
+""",
+        tmp_path,
+    )
+    assert out["onceKartlar"] == [], out
+    assert out["kartlar"] == ["vet", "home"], f"INC-C-25 VG-1: geç gelen manifestte profil kartları atanmadı: {out}"
+    assert out["boyut"] == {"vet": 105, "home": 200} and out["cekirdek"] == 17, out
+    assert out["cizim"] >= 1, f"kartlar yeniden çizilmedi (açık seçim ekranı bayat kalır): {out}"
+    assert json.loads(out["sonra"]["manifest"])["models"]["home"] == {"size": 200}, out[
+        "sonra"
+    ]  # R4-C.2 ataması da sürüyor
+    assert out["sonra"]["bildirim"] is None, out["sonra"]
+
+
+@_node_gerek
+def test_INC_C25_VG1_desteklenmeyen_platformda_kartlar_ATANMAZ(tmp_path):
+    out = _kos(
+        _CEVRIMDISI_BASLAT
+        + """
+  CEVAP.fetch_profiles = { raw: '{"models":{"vet":{"size":1}}}', platform: "linux", platform_supported: false, profiles: ["vet"] };
+  await agiYenidenDene(); await bekle(); OUT.kartlar = profileKeys.slice(); OUT.sonra = durum();
+""",
+        tmp_path,
+    )
+    assert out["kartlar"] == [] and out["sonra"]["manifest"] == '{"models":{"vet":{"size":1}}}', out
