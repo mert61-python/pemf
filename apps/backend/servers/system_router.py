@@ -68,13 +68,9 @@ async def system_info(request: Request):
     except Exception:
         device_id = "PEMF-001"
     # Eşleştirme kodu — FE bu cihazın kodunu kullanıcıya gösterir.
-    try:
-        from utils.path_utils import get_pairing_code
-
-        # INC-G1-6: R4-A.3 okuma döngüsü PermissionError'da time.sleep ile bekler → olay döngüsünde DEĞİL (ACİL DURDUR beklemez).
-        pairing_code = await asyncio.to_thread(get_pairing_code)
-    except Exception:
-        pairing_code = None
+    # INC-G1-6: R4-A.3 okuma döngüsü PermissionError'da time.sleep ile bekler → olay döngüsünde DEĞİL (ACİL DURDUR beklemez);
+    # INC-D-28: ortak havuzda da DEĞİL — tek uçuşlu daemon + süre sınırı (`_eslesme_kodu_dongu_disi`).
+    pairing_code = await _eslesme_kodu_dongu_disi()
     try:
         from servers.tunnel_manager import get_tunnel_url
 
@@ -366,13 +362,9 @@ async def health_check(request: Request):
     except Exception:
         device_id = "PEMF-001"
     # Eşleştirme kodu — FE bu cihazın kodunu kullanıcıya gösterir.
-    try:
-        from utils.path_utils import get_pairing_code
-
-        # INC-G1-6: R4-A.3 okuma döngüsü PermissionError'da time.sleep ile bekler → olay döngüsünde DEĞİL (ACİL DURDUR beklemez).
-        pairing_code = await asyncio.to_thread(get_pairing_code)
-    except Exception:
-        pairing_code = None
+    # INC-G1-6: R4-A.3 okuma döngüsü PermissionError'da time.sleep ile bekler → olay döngüsünde DEĞİL (ACİL DURDUR beklemez);
+    # INC-D-28: ortak havuzda da DEĞİL — tek uçuşlu daemon + süre sınırı (`_eslesme_kodu_dongu_disi`).
+    pairing_code = await _eslesme_kodu_dongu_disi()
     # K1 fix (uzaktan auth-bypass): pairingCode/tunnelUrl UZAK (tünel) istemciye SIZDIRILMAZ — aksi
     # halde health→kod→/api/auth/exchange→token zinciri KİMLİKSİZ token verir. Yalnız YEREL/LAN'a ver;
     # uzak app pairing-kodunu operatörden (cihaz ekranından) OUT-OF-BAND alır.
@@ -580,6 +572,37 @@ def _saglik_db_durumu(_api) -> tuple:
     except Exception:
         hazir, sebep = False, ""
     return at_rest, bool(hazir), str(sebep or "")
+
+
+_eslesme_ucusta = None  # concurrent.futures.Future — sürmekte olan TEK eşleştirme kodu okuması (INC-D-28)
+_eslesme_kilit = threading.Lock()
+
+
+async def _eslesme_kodu_dongu_disi(sinir_sn: float = 1.0):
+    """INC-D-28 (erken inceleme D-G2a INCG16): eşleştirme kodu kendi daemon iş parçacığında (`_saglik_db_durumu_dongu_disi` deseni) —
+    INC-G1-6 okumayı ortak `asyncio.to_thread` havuzuna bağlamıştı; asılı diskte her yoklama bir havuz işçisini sonsuza dek tutar.
+    Önceki okuma bitmediyse YENİSİ BAŞLAMAZ (N eşzamanlı yoklama → tek okuma). `sinir_sn` (R4-A.3 PermissionError yeniden denemesi
+    ≈ 0,8 sn'yi kapsar) içinde sonuç yoksa ya da okuma hata verirse None — kod uydurulmaz, uç yine 200."""
+    global _eslesme_ucusta
+    with _eslesme_kilit:
+        f = _eslesme_ucusta
+        if f is None or f.done():
+            f = concurrent.futures.Future()
+
+            def _is(gelecek=f):
+                try:
+                    from utils.path_utils import get_pairing_code
+
+                    gelecek.set_result(get_pairing_code())
+                except BaseException:
+                    gelecek.set_result(None)
+
+            threading.Thread(target=_is, daemon=True, name="pemf-eslesme-kodu").start()
+            _eslesme_ucusta = f
+    try:
+        return await asyncio.wait_for(asyncio.shield(asyncio.wrap_future(f)), timeout=sinir_sn)
+    except Exception:
+        return None
 
 
 async def _saglik_db_durumu_dongu_disi(_api, sinir_sn: float = 2.5) -> tuple:
