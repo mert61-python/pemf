@@ -46,6 +46,7 @@ jest.mock("expo-camera", () => {
 
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
+import { StyleSheet } from "react-native";
 
 import i18n from "@/i18n";
 
@@ -147,4 +148,25 @@ it("KRİTİK INC-B-19 (3): kamera oynamış kilidinde ilerleme satırı '◌ kab
   u = await petriHazirlik();
   await ilerle(4);
   expect(String(u.getByTestId("aipro-hazirlik-ilerleme").props.children)).toContain("✓ kabin konumu");
+});
+
+it("INC-B-25 (B-G5b-3b-5 / -03, Y660): denetim sürerken PASİF ana düğme SOLUK görünür ve ipucu nedeni söyler (basılabilir sanılmaz)", async () => {
+  let bitir: (v: unknown) => void = () => {};
+  const { apiPost } = jest.requireMock("@/services/apiClient") as { apiPost: jest.Mock };
+  mockDurum = { ...KILIT };
+  const u = await petriHazirlik();
+  await ilerle(4);
+  apiPost.mockImplementationOnce(async (yol: string, govde: unknown) => { mockCagri.push({ yol, govde }); return { status: "success" }; }); // hazirlik/durdur
+  apiPost.mockImplementationOnce(() => new Promise((r) => { bitir = r; }));
+  await act(async () => { fireEvent.press(u.getByTestId("aipro-isaret-denetle")); await Promise.resolve(); });
+  mockDurum = { active: false, hazirlikActive: false, model: "petri", localized: false };
+  await ilerle(1);
+  const baslat = u.queryByLabelText("AI Pro otonom seansı başlat");
+  expect(baslat).not.toBeNull();
+  expect(baslat!.props.accessibilityState?.disabled).toBe(true);
+  expect(StyleSheet.flatten(baslat!.props.style).opacity).toBe(0.5);
+  expect(baslat!.props.accessibilityHint).toBe(i18n.t("ai.kalibrasyon.isaret.denetleniyor"));
+  mockDurum = { ...HAZIRLIK };
+  await act(async () => { bitir({ isaret: { gecerli: true, yazildi: true, eylem: null } }); await Promise.resolve(); });
+  await ilerle(1);
 });

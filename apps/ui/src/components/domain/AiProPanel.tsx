@@ -2140,7 +2140,8 @@ export function AiProPanel({
           style={[
             styles.toggle,
             running ? styles.toggleStop : hazirlikCikisi ? styles.toggleHazirlikDurdur : styles.toggleStart,
-            !hazirlikCikisi && (busy || baslatKapali) && { opacity: 0.5 },
+            // INC-B-25 (B-G5b-3b-5 / -03): işaret denetimi sürerken de pasif → SOLUK (basılabilir görünüp tepkisiz kalmasın)
+            !hazirlikCikisi && (busy || baslatKapali || isaretDenetleniyor) && { opacity: 0.5 },
           ]}
           onPress={running ? stop : hazirlikCikisi ? () => { void vazgec(); } : start}
           testID={hazirlikCikisi ? "ai-pro-hazirlik-durdur" : undefined}
@@ -2163,6 +2164,8 @@ export function AiProPanel({
                 ? t("ai.pro.hazirlikIptal")
                 : baslatKapali
                 ? baslatKapaliNedeni
+                : isaretDenetleniyor
+                ? t("ai.kalibrasyon.isaret.denetleniyor") // INC-B-25: kilidin nedeni
                 : kediSurusKapali
                   ? t("ai.pro.dugme.analizOneriIpucu")
                   : t("ai.pro.dugme.baslatIpucu")
