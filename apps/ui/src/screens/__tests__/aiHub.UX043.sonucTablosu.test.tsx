@@ -212,11 +212,11 @@ describe("INC-B-9 · piksel kipinde CSV konum başlığı (px)", () => {
     try {
       const px = await analiz("Tumor Phantom", "Evaluate", { ...FANTOM([tumor("T1", [1, 2, 0], null)]), method: "pixel", mm_per_px: 1.0 }, "Choose from Gallery");
       await act(async () => { fireEvent.press(px.getByText("Download CSV")); });
-      expect(mockIndir.mock.calls[0][1].split("\r\n")[0]).toBe("tumour,x (px),y (px),z (px),area (mm²),area (px²)");
+      expect(mockIndir.mock.calls[0][1].split("\r\n")[0]).toBe("tumor,x (px),y (px),z (px),area (mm²),area (px²)");
       px.unmount();
       const mm = await analiz("Tumor Phantom", "Evaluate", FANTOM([tumor("T1", [1, 2, 3], 10)]), "Choose from Gallery");
       await act(async () => { fireEvent.press(mm.getByText("Download CSV")); });
-      expect(mockIndir.mock.calls[1][1].split("\r\n")[0]).toBe("tumour,x (mm),y (mm),z (mm),area (mm²),area (px²)");
+      expect(mockIndir.mock.calls[1][1].split("\r\n")[0]).toBe("tumor,x (mm),y (mm),z (mm),area (mm²),area (px²)");
     } finally {
       await act(async () => { await i18n.changeLanguage("tr"); });
     }

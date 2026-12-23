@@ -680,7 +680,7 @@ describe("PemfKapisiKutusu", () => {
     await enYap();
     let m = metin(render(<PemfKapisiKutusu model="fantom" reliable={false} kapi={KAPI({})} />));
     expect(m).toContain("⛔ The result CANNOT BE USED for coil driving (cabin position is valid — reasons below)");
-    expect(m).toContain("⛔ Tumour detection: NOT reliable");
+    expect(m).toContain("⛔ Tumor detection: NOT reliable");
     expect(m).toContain("This result is NOT used as the basis for coil driving:");
     expect(m).not.toContain("D / P / E");
     expect(m).not.toContain("main dose determinant");
@@ -690,7 +690,7 @@ describe("PemfKapisiKutusu", () => {
     expect(m).not.toContain("main dose determinant");
     m = metin(render(<PemfKapisiKutusu model="fantom" reliable kapi={KAPI({ surulebilir: true })} />));
     expect(m).toContain("✔ PEMF input is valid");
-    expect(m).toContain("✔ Tumour detection: reliable");
+    expect(m).toContain("✔ Tumor detection: reliable");
     m = metin(render(<PemfKapisiKutusu model="fantom" reliable={null} kapi={KAPI({})} />));
     expect(m).not.toContain("detection is");
   });

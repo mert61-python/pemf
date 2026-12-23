@@ -131,6 +131,6 @@ describe("UX-022: konturlu termal harita — kısa başlık + ince ↔ kalın ö
     fetchYaniti({ ...KONTUR, xai_hedef: "Sick", prediction: { label: "Sick", confidence: 0.97, probability_sick: 0.97 } });
     await act(async () => { fireEvent.press(u.getByText("Evaluate")); });
     await waitFor(() => expect(u.queryByText("Where the model focused — “at risk” decision")).not.toBeNull());
-    expect(olcek(u).props.children).toBe("Cyan line: thin = little influence ↔ thick = strong influence. The other colours are the image's own temperature colours.");
+    expect(olcek(u).props.children).toBe("Cyan line: thin = little influence ↔ thick = strong influence. The other colors are the image's own temperature colors.");
   });
 });
