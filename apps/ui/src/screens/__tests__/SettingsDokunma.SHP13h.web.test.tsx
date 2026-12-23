@@ -35,6 +35,7 @@ import { GelistiriciModulleriKarti } from "@/components/domain/GelistiriciModull
 import { serviceConfig } from "@/services/config";
 import { spacing, touch } from "@/theme/tokens";
 import { Sahne } from "../../context/__tests__/operatorAparati";
+import { herBolumde } from "./ayarlarAparati";
 import BEKLEYEN from "./__fixtures__/retentionOnaysizBekleyen.F235.json";
 
 let s: Sahne;
@@ -54,19 +55,39 @@ beforeEach(() => {
 });
 afterEach(async () => { await s.sok(); });
 
-/** RN-web dokunulabilirleri (`TouchableOpacity` / `Pressable`) odaklanabilir DIV olarak çizer. */
+/** RN-web dokunulabilirleri (`TouchableOpacity` / `Pressable`): rolsüzler odaklanabilir DIV (`tabindex="0"`), `accessibilityRole="button"`
+ *  olanlar `role="button"` taşır (tabindex'siz) — İKİSİ birlikte (yalnız birine bakan sayım öbürünü ölçmüyordu). Anahtar (switch) hariç. */
 const dokunulabilirler = () =>
-  (Array.from(document.querySelectorAll('div[tabindex="0"]')) as HTMLElement[]).filter((e) => e.getAttribute("role") !== "switch");
+  (Array.from(document.querySelectorAll('div[tabindex="0"], [role="button"]')) as HTMLElement[]).filter(
+    (e) => e.getAttribute("role") !== "switch" &&
+      // Hesap kartının salt-okunur BİLGİ değerleri (ortak `GenisletilebilirMetin` — dokununca uzun değer açılır; düğme değil). Bileşen
+      // `components/ui`'de, E'nin dosyası DEĞİL → tabanı K-e32 (raporda); burada ayrıca sayılır ki gizlenmesin:
+      e.getAttribute("data-testid") !== "ayar-bilgi-deger",
+  );
+const bilgiDegerleri = () => document.querySelectorAll('[data-testid="ayar-bilgi-deger"]').length;
 const ad = (e: HTMLElement) => e.getAttribute("aria-label") || (e.textContent || "").trim().slice(0, 40);
 
 it("KRİTİK SHP-13 h: Ayarlar'daki HER dokunulabilir öğe ≥ touch.min (44 px) yükseklik tabanında", async () => {
   serviceConfig.apiBaseUrl = "http://127.0.0.1:18080";
   await s.ciz(<SettingsScreen />);
   await s.bosalt(10);
-  const hepsi = dokunulabilirler();
-  expect(hepsi.length).toBeGreaterThanOrEqual(8); // ARA DOĞRULAMA: profil · Düzenle · kopyala ×2 · bağlan · tara · test · kaydet · bakım …
-  const kucuk = hepsi.filter((e) => !(parseFloat(window.getComputedStyle(e).minHeight) >= touch.min)).map(ad);
+  // B5: Ayarlar bölümlü — her bölüm sırayla açılır, her bölümün dokunulabilirleri ölçülür (bölüm listesi dahil).
+  const kucuk: string[] = [];
+  let sayi = 0;
+  await herBolumde(s, (b) => {
+    const hepsi = dokunulabilirler();
+    sayi += hepsi.length;
+    kucuk.push(...hepsi.filter((e) => !(parseFloat(window.getComputedStyle(e).minHeight) >= touch.min)).map((e) => `${b}: ${ad(e)}`));
+  });
+  expect(sayi).toBeGreaterThanOrEqual(20); // ARA DOĞRULAMA: bölüm listesi ×5–6 her bölümde + profil · Düzenle · kopyala · bağlan · tara · bakım …
   expect(kucuk).toEqual([]);
+});
+
+it("hariç tutulan yalnız Hesap kartının bilgi değerleri (ad / e-posta / klinik) — başka dokunulabilir hariç DEĞİL", async () => {
+  serviceConfig.apiBaseUrl = "http://127.0.0.1:18080";
+  await s.ciz(<SettingsScreen />);
+  await s.bosalt(10);
+  expect(bilgiDegerleri()).toBe(3);
 });
 
 it("KRİTİK UX-076 / UX-020: Hesap kartının 'Düzenle'si ≥ 44 px düğme (eskiden 48 × 15 px metin bağlantısı)", async () => {

@@ -47,7 +47,8 @@ beforeEach(async () => {
 });
 
 async function kaydet(adres: string) {
-  const u = render(<SettingsScreen />);
+  // B5 (E:G5b-5): Ayarlar bölümlü — bu dosyanın sınadığı kart "baglanti" bölümünde (derin bağlantı `baslangicBolumu`).
+  const u = render(<SettingsScreen baslangicBolumu="baglanti" />);
   await act(async () => {});
   fireEvent.changeText(u.getByLabelText("Manuel sunucu adresi"), adres);
   await act(async () => { fireEvent.press(u.getByText("Ayarları Kaydet")); });

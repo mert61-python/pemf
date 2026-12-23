@@ -31,6 +31,7 @@ import React from "react";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorAparati";
+import { tumBolumlerMetni } from "./ayarlarAparati";
 import YENI from "./__fixtures__/retentionYeniKlinik.F235.json";
 
 let s: Sahne;
@@ -65,7 +66,8 @@ async function ciz(isExpert: boolean, isResearcher: boolean): Promise<string> {
   serviceConfig.apiBaseUrl = "http://127.0.0.1:8000";
   await s.ciz(<SettingsScreen />);
   await s.bosalt(10);
-  return s.metin();
+  // B5 (E:G5b-5): Ayarlar bölümlü — kartlar farklı bölümlerde (servis / yedek); iddia BÜTÜN bölümlerin metnine bakar.
+  return tumBolumlerMetni(s);
 }
 
 const KARTLAR = ["Donanım Bakım ve Servis", "Veri Taşıma (Cihaz Değişimi)", "Veri Saklama Süresi"];
@@ -75,6 +77,7 @@ test("KRİTİK: ARAŞTIRMA profilinde bakım, taşıma ve saklama kartları VAR 
   for (const k of KARTLAR) expect(m).toContain(k);
   expect(m).toContain("Bu cihazdaki TÜM kayıtlar — klinik ve araştırma");
   expect(m).toContain("Saklama süresi bu cihazdaki TÜM seans kayıtlarına uygulanır (klinik ve araştırma).");
+  await s.testIdTikla("ayar-bolum-yedek");
   expect(s.varMi("Bu cihazdaki tüm kayıtları şifreli dosyaya aktar")).toBe(true);
 });
 
@@ -82,6 +85,7 @@ test("KARŞIT: VETERİNER profilinde üç kart AYNEN (araştırma metni yok)", a
   const m = await ciz(true, false);
   for (const k of KARTLAR) expect(m).toContain(k);
   expect(m).not.toContain("klinik ve araştırma");
+  await s.testIdTikla("ayar-bolum-yedek");
   expect(s.varMi("Klinik verilerini şifreli dosyaya aktar")).toBe(true);
 });
 
@@ -92,6 +96,7 @@ test("KRİTİK: EV SAHİBİ profilinde üç kart GİZLİ kalır (KVKK)", async (
 
 test("KRİTİK: saklama süresi seçeneklerinde SEÇİLİ olan erişilebilir durumla ve görsel olarak ayırt edilir", async () => {
   await ciz(true, false);
+  await s.testIdTikla("ayar-bolum-yedek");
   const secili = s.etiket("Saklama süresi 365 gün");
   const digerleri = ["Maskelemeyi kapat", "Saklama süresi 730 gün", "Saklama süresi 1825 gün"].map((a) => s.etiket(a));
   expect(secili.getAttribute("aria-selected")).toBe("true");

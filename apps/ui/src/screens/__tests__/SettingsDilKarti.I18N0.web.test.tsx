@@ -43,7 +43,8 @@ afterEach(async () => {
 
 async function ciz(): Promise<string> {
   serviceConfig.apiBaseUrl = "http://127.0.0.1:8000";
-  await s.ciz(<SettingsScreen />);
+  // B5 (E:G5b-5): Ayarlar bölümlü — bu dosyanın sınadığı kart "dil" bölümünde (derin bağlantı `baslangicBolumu`).
+  await s.ciz(<SettingsScreen baslangicBolumu="dil" />);
   await s.bosalt(10);
   return s.metin();
 }

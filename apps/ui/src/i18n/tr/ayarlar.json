@@ -51,6 +51,18 @@
     "selfTestGovde": "Cihaz kendi kendini test edecek; bu sırada bobinler kısa süre enerjilenebilir. Hayvanın kabinde OLMADIĞINDAN emin olun."
   },
   "baslik": "Sistem Ayarları",
+  "bolum": {
+    "baglanti": "Cihaz bağlantısı",
+    "bildirimler": "Bildirimler",
+    "dil": "Dil",
+    "hakkinda": "Hakkında",
+    "hesabim": "Hesabım",
+    "hesapKlinik": "Hesap ve klinik",
+    "hesapKurum": "Hesap ve kurum",
+    "servis": "Servis (kurulumu yapan)",
+    "telefonlar": "Telefonlar",
+    "yedek": "Yedek ve veri saklama"
+  },
   "bulut": {
     "guncellenemiyor": "Cihazın bulut kaydı şu an güncellenemiyor (ağ ya da sunucu hatası). Uzaktan erişim bilgileri eskimiş olabilir; sorun sürerse destek ekibine bildirin.",
     "internetYok": "İnternet yok — uzaktan erişim internet gelince güncellenir.",

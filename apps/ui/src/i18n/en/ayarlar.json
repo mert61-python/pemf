@@ -51,6 +51,18 @@
     "selfTestGovde": "The device will test itself; the coils may be energized briefly during the test. Make sure the animal is NOT in the cabin."
   },
   "baslik": "System Settings",
+  "bolum": {
+    "baglanti": "Device connection",
+    "bildirimler": "Notifications",
+    "dil": "Language",
+    "hakkinda": "About",
+    "hesabim": "My account",
+    "hesapKlinik": "Account and clinic",
+    "hesapKurum": "Account and institution",
+    "servis": "Service (installer)",
+    "telefonlar": "Phones",
+    "yedek": "Backup and data retention"
+  },
   "bulut": {
     "guncellenemiyor": "The device's cloud record cannot be updated right now (network or server error). Remote access information may be outdated; if the problem persists, tell the support team.",
     "internetYok": "No internet — remote access will update when the internet is back.",

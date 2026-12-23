@@ -36,6 +36,10 @@ import {
 import { useTranslation } from "react-i18next";
 import { GelistiriciModulleriKarti } from "@/components/domain/GelistiriciModulleriKarti";
 import { IkizKamerasiKarti } from "@/components/domain/IkizKamerasiKarti";
+import { AyarBolumListesi } from "@/components/domain/AyarBolumListesi";
+import { ayarBolumleri, type AyarBolumu } from "@/config/access";
+import type { UserMode } from "@/context/UserModeContext";
+import { useResponsive } from "@/hooks/useResponsive";
 
 
 /** S-F2-1.1: denetim izinin UTC ISO zamanını yerel tarih-saate çevirir; okunamazsa ham metin; YOKSA `bilinmiyor` (çevrilmiş metin).
@@ -45,8 +49,13 @@ function sonTurZamani(at: string | null | undefined, bilinmiyor: string): string
   return at ? tarihSaatMetni(at) : bilinmiyor;
 }
 
-export function SettingsScreen() {
+/** B5: içerik bu genişliğin altında bölüm listesi içeriğin ÜSTÜNDE (telefon taslağı), üstünde SOLDA. */
+const YAN_YANA_ESIGI = 640;
+
+export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolumu }) {
   const { t } = useTranslation();
+  const [bolumSecimi, setBolumSecimi] = useState<AyarBolumu>(baslangicBolumu ?? "hesap");
+  const { contentWidth } = useResponsive();
   const { setUserMode, isExpert, isResearcher } = useUserMode();
   // SG.G3 (sahip, 2026-10-13: "araştırma profilinin ayarlar kısmında bunlar da olmalı … veri saklama süresi veri taşıma donanım
   // bakım"): bakım / taşıma / saklama kartları UZMAN profillerde (veteriner VEYA araştırma); Ev Sahibi'nde GİZLİ kalır (KVKK).
@@ -539,6 +548,21 @@ export function SettingsScreen() {
     }
   };
 
+  // B5 (E:G5b-5): bölümlü Ayarlar. Profil → bölümler `config/access.ts` `ayarBolumleri` (TEK KAYNAK). `baslangicBolumu` derin bağlantı
+  // (ör. zil → Bildirimler, D:G6b); seçili bölüm bu profilde yoksa (profil / dil bayrağı değişti) İLK bölüm — boş içerik çizilmez.
+  const profilKipi: UserMode = isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner";
+  const bolumler = ayarBolumleri(profilKipi, { dil: dilSecimiGorunur(), bildirim: false });
+  const bolum: AyarBolumu = bolumler.includes(bolumSecimi) ? bolumSecimi : bolumler[0];
+  const yanYana = contentWidth >= YAN_YANA_ESIGI;
+  const BOLUM_ANAHTARI = {
+    bildirimler: t("ayarlar.bolum.bildirimler"), dil: t("ayarlar.bolum.dil"), yedek: t("ayarlar.bolum.yedek"),
+    hakkinda: t("ayarlar.bolum.hakkinda"), servis: t("ayarlar.bolum.servis"),
+  } as const;
+  const bolumEtiketi = (b: AyarBolumu): string =>
+    b === "hesap" ? (isResearcher ? t("ayarlar.bolum.hesapKurum") : isExpert ? t("ayarlar.bolum.hesapKlinik") : t("ayarlar.bolum.hesabim"))
+    : b === "baglanti" ? (backendBuMakinede() ? t("ayarlar.bolum.telefonlar") : t("ayarlar.bolum.baglanti"))
+    : BOLUM_ANAHTARI[b];
+
   return (
     <View style={styles.container}>
   {/* [S4 adım 3] İç dikey ScrollView KALDIRILDI: kabuk (AppShell) zaten tek kaydırıcı ve
@@ -548,6 +572,14 @@ export function SettingsScreen() {
       <Text style={styles.headerTitle}>{t("ayarlar.baslik")}</Text>
       <Text style={styles.intro}>{t("ayarlar.altBaslik")}</Text>
 
+      {/* B5 (E:G5b-5): bölümlü Ayarlar — bölüm listesi (geniş ekranda solda, telefonda üstte) + SEÇİLİ tek bölüm. Bölümler profile göre
+          `config/access.ts` `ayarBolumleri` (TEK KAYNAK). "bildirimler" = YER: içeriği D:G6b bağlar (`bildirim: true` + aşağıya dal). */}
+      <View style={yanYana ? styles.bolumDuzeniYanYana : undefined}>
+        <AyarBolumListesi bolumler={bolumler} secili={bolum} onSec={setBolumSecimi} etiket={bolumEtiketi} yanYana={yanYana} />
+        <View style={yanYana ? styles.bolumIcerigiYanYana : undefined} testID={`ayar-bolumu-${bolum}`}>
+
+      {bolum === "hesap" ? (
+        <>
       <Card style={styles.card}>
         <View style={styles.cardHeader}>
           <UserCog color={colors.primary} size={20} />
@@ -564,9 +596,6 @@ export function SettingsScreen() {
           <Text style={styles.btnOutlineText}>{t("ayarlar.profil.gecisYap")}</Text>
         </TouchableOpacity>
       </Card>
-
-      {/* I18N (Y161): "Dil / Language" — İngilizce bayrağı kapalıyken HİÇ çizilmez (Türkçe görünüm aynen kalır). */}
-      {dilSecimiGorunur() ? <DilSecimKarti /> : null}
 
       {/* T3 · Y190 (sahip 2026-10-24): "Kabin kamerası" seçimi Ayarlar'dan KALKTI → petri / fantom analiz panelinde ve AI Pro'da. */}
 
@@ -669,6 +698,11 @@ export function SettingsScreen() {
         )}
       </Card>
 
+        </>
+      ) : null}
+
+      {bolum === "baglanti" ? (
+        <>
       {/* Bağlantı/eşleştirme TÜM profillerde görünür: AI modelleri backend bağlantısı olmadan çalışmaz →
           Evcil Hayvan Sahibi + Araştırma + Veteriner hepsi cihaza bağlanabilmeli (eskiden yalnız vet+araştırma). */}
       <>
@@ -839,59 +873,20 @@ export function SettingsScreen() {
           </View>
         </>
 
-      {uzmanProfil && (
-        <View style={{ marginTop: spacing.xl }}>
-          <Card style={[styles.card as any, { borderColor: colors.danger, borderWidth: 1 }]}>
-            <View style={styles.cardHeader}>
-              <ServerCrash color={colors.danger} size={20} />
-              <Text style={[styles.cardTitle, {color: colors.danger}]}>{t("ayarlar.bakim.baslik")}</Text>
-            </View>
-            <Text style={styles.helperText}>{t("ayarlar.bakim.aciklama")}</Text>
+        </>
+      ) : null}
 
-            <View style={{ gap: spacing.md, marginTop: spacing.md }}>
-              <TouchableOpacity
-                style={[styles.btnOutline, { borderColor: colors.warning }]}
-                onPress={async () => {
-                  // HASTA GÜVENLİĞİ: self-test bobinleri sürebilir. Tedavi sürerken çalıştırmak
-                  // devam eden protokolü bozar → tek dokunuşla değil, onaylı ve seans-kontrollü.
-                  if (!(await guardTeardown(t("ayarlar.bakim.selfTestEylem")))) return;
-                  if (!(await platformConfirm(
-                    t("ayarlar.bakim.selfTestBaslik"),
-                    t("ayarlar.bakim.selfTestGovde"),
-                    t("ayarlar.bakim.selfTestBaslat")
-                  ))) return;
-                  const res = await apiPost<any>("/hardware/selftest", {}, {status: "error"});
-                  if (res.status === "success") showToast(t("ayarlar.bakim.selfTestGonderildi"), "success");
-                  else showToast(t("ayarlar.bakim.selfTestGonderilemedi"), "error");
-                }}
-              >
-                <RefreshCcw color={colors.warning} size={16} style={{marginRight: 8}} />
-                <Text style={[styles.btnOutlineText, { color: colors.warning }]}>{t("ayarlar.bakim.selfTestDugme")}</Text>
-              </TouchableOpacity>
+      {bolum === "dil" ? (
+        <>
+      {/* I18N (Y161): "Dil / Language" — İngilizce bayrağı kapalıyken HİÇ çizilmez (Türkçe görünüm aynen kalır): B5'ten beri bölümün
+          KENDİSİ listede yok (`ayarBolumleri` `dil: dilSecimiGorunur()`). */}
+      <DilSecimKarti />
 
-              <TouchableOpacity
-                style={[styles.btnOutline, { borderColor: colors.danger }]}
-                onPress={async () => {
-                  // Yön olarak GÜVENLİ (çıkışı sıfırlar) ama süren bir tedaviyi habersiz keser →
-                  // onay iste. Not: burada guardTeardown KULLANILMAZ; bu eylemin kendisi durdurmadır.
-                  if (!(await platformConfirm(
-                    t("ayarlar.bakim.pwmBaslik"),
-                    t("ayarlar.bakim.pwmGovde"),
-                    t("ayarlar.bakim.pwmSifirla")
-                  ))) return;
-                  const res = await apiPost<any>("/hardware/reset_pwm", {}, {status: "error"});
-                  if (res.status === "success") showToast(t("ayarlar.bakim.pwmSifirlandi"), "success");
-                  else showToast(t("ayarlar.bakim.pwmBasarisiz"), "error");
-                }}
-              >
-                <Trash2 color={colors.danger} size={16} style={{marginRight: 8}} />
-                <Text style={[styles.btnOutlineText, { color: colors.danger }]}>{t("ayarlar.bakim.pwmDugme")}</Text>
-              </TouchableOpacity>
-            </View>
-          </Card>
-        </View>
-      )}
+        </>
+      ) : null}
 
+      {bolum === "yedek" ? (
+        <>
       {/* ── CİHAZ TAŞIMA (2026-08-08) ────────────────────────────────────────────────────
           Kayıtlar bilerek MAKİNEDE tutuluyor (bulut senkronu YOK: kişisel veri yurt dışına
           çıkmasın, kayıt kliniğin olsun). Bunun tek gerçek dezavantajı cihaz değişimiydi —
@@ -1064,12 +1059,11 @@ export function SettingsScreen() {
         </Card>
       )}
 
-      {/* GA (istem 53) B3 · Y299: geliştirici modülleri anahtarı — varsayılan KAPALI (satılan üründe görünmez). */}
-      <GelistiriciModulleriKarti />
+        </>
+      ) : null}
 
-      {/* DI3 (istem 98 · Y436): dijital ikize canlı kamera — varsayılan KAPALI; yalnız ikiz paketi kuruluyken görünür. */}
-      <IkizKamerasiKarti />
-
+      {bolum === "hakkinda" ? (
+        <>
       {/* KÜNYE (2026-08-07): üretici/satıcı kimliği uygulamada da görünür olmalı — tıbbi
           cihaz yazılımında kullanıcı hangi tüzel kişiye ulaşacağını bilmeli (site künyesiyle
           AYNI bilgiler; tek kaynak `FIRMA` sabiti). */}
@@ -1085,6 +1079,76 @@ export function SettingsScreen() {
         <Text style={styles.kunyeSatir}>{t("ayarlar.hakkinda.mersis")}{FIRMA.mersis}{t("ayarlar.hakkinda.vkn")}{FIRMA.vkn}</Text>
         <Text style={styles.kunyeSatir}>© {FIRMA.yil} {FIRMA.kisaUnvan}</Text>
       </Card>
+
+        </>
+      ) : null}
+
+      {bolum === "servis" ? (
+        <>
+      {uzmanProfil && (
+        <View style={{ marginTop: spacing.xl }}>
+          <Card style={[styles.card as any, { borderColor: colors.danger, borderWidth: 1 }]}>
+            <View style={styles.cardHeader}>
+              <ServerCrash color={colors.danger} size={20} />
+              <Text style={[styles.cardTitle, {color: colors.danger}]}>{t("ayarlar.bakim.baslik")}</Text>
+            </View>
+            <Text style={styles.helperText}>{t("ayarlar.bakim.aciklama")}</Text>
+
+            <View style={{ gap: spacing.md, marginTop: spacing.md }}>
+              <TouchableOpacity
+                style={[styles.btnOutline, { borderColor: colors.warning }]}
+                onPress={async () => {
+                  // HASTA GÜVENLİĞİ: self-test bobinleri sürebilir. Tedavi sürerken çalıştırmak
+                  // devam eden protokolü bozar → tek dokunuşla değil, onaylı ve seans-kontrollü.
+                  if (!(await guardTeardown(t("ayarlar.bakim.selfTestEylem")))) return;
+                  if (!(await platformConfirm(
+                    t("ayarlar.bakim.selfTestBaslik"),
+                    t("ayarlar.bakim.selfTestGovde"),
+                    t("ayarlar.bakim.selfTestBaslat")
+                  ))) return;
+                  const res = await apiPost<any>("/hardware/selftest", {}, {status: "error"});
+                  if (res.status === "success") showToast(t("ayarlar.bakim.selfTestGonderildi"), "success");
+                  else showToast(t("ayarlar.bakim.selfTestGonderilemedi"), "error");
+                }}
+              >
+                <RefreshCcw color={colors.warning} size={16} style={{marginRight: 8}} />
+                <Text style={[styles.btnOutlineText, { color: colors.warning }]}>{t("ayarlar.bakim.selfTestDugme")}</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.btnOutline, { borderColor: colors.danger }]}
+                onPress={async () => {
+                  // Yön olarak GÜVENLİ (çıkışı sıfırlar) ama süren bir tedaviyi habersiz keser →
+                  // onay iste. Not: burada guardTeardown KULLANILMAZ; bu eylemin kendisi durdurmadır.
+                  if (!(await platformConfirm(
+                    t("ayarlar.bakim.pwmBaslik"),
+                    t("ayarlar.bakim.pwmGovde"),
+                    t("ayarlar.bakim.pwmSifirla")
+                  ))) return;
+                  const res = await apiPost<any>("/hardware/reset_pwm", {}, {status: "error"});
+                  if (res.status === "success") showToast(t("ayarlar.bakim.pwmSifirlandi"), "success");
+                  else showToast(t("ayarlar.bakim.pwmBasarisiz"), "error");
+                }}
+              >
+                <Trash2 color={colors.danger} size={16} style={{marginRight: 8}} />
+                <Text style={[styles.btnOutlineText, { color: colors.danger }]}>{t("ayarlar.bakim.pwmDugme")}</Text>
+              </TouchableOpacity>
+            </View>
+          </Card>
+        </View>
+      )}
+
+      {/* GA (istem 53) B3 · Y299: geliştirici modülleri anahtarı — varsayılan KAPALI (satılan üründe görünmez). */}
+      <GelistiriciModulleriKarti />
+
+      {/* DI3 (istem 98 · Y436): dijital ikize canlı kamera — varsayılan KAPALI; yalnız ikiz paketi kuruluyken görünür. */}
+      <IkizKamerasiKarti />
+
+        </>
+      ) : null}
+
+        </View>
+      </View>
 
       {/* Yedek parolası — `window.prompt` yerine (2026-08-09 denetimi): iki kez sorar, asgari
           uzunluğu gösterir, parolayı düz metin sızdırmaz ve native'de de çalışır. */}
@@ -1114,6 +1178,9 @@ function Info({ label, value }: { label: string; value?: string }) {
 }
 
 const styles = StyleSheet.create({
+  // B5: geniş ekranda bölüm listesi solda, seçili bölüm sağda.
+  bolumDuzeniYanYana: { flexDirection: "row", alignItems: "flex-start" },
+  bolumIcerigiYanYana: { flex: 1, minWidth: 0 },
   container: {
     // [S4 adım 3] Alt boşluk TEK yerde: AppShell içerik ScrollView'ı veriyor (mobil rs(160)+güvenli
     // alan / masaüstü rs(84)); ekranın kendi dolgusu üstüne binip ~200 px ölü alan bırakıyordu.

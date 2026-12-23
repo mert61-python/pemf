@@ -40,6 +40,7 @@ jest.mock("expo-linear-gradient", () => {
 import React, { act } from "react";
 import i18n from "i18next";
 import { SettingsScreen } from "@/screens/SettingsScreen";
+import type { AyarBolumu } from "@/config/access";
 import { serviceConfig } from "@/services/config";
 import { setToastHandler } from "@/services/toastBridge";
 import { Sahne } from "../../context/__tests__/operatorAparati";
@@ -112,9 +113,12 @@ afterEach(async () => {
   delete (navigator as unknown as { clipboard?: unknown }).clipboard;
 });
 
+// B5 (E:G5b-5): Ayarlar bölümlü — varsayılan "baglanti"; yedek / bakım / saklama testleri kendi bölümünü kurar (`baslangicBolumu`).
+let bolum: AyarBolumu = "baglanti";
+beforeEach(() => { bolum = "baglanti"; });
 async function ekran(taban = "http://127.0.0.1:8000/api") {
   serviceConfig.apiBaseUrl = taban;
-  await s.ciz(<SettingsScreen />);
+  await s.ciz(<SettingsScreen baslangicBolumu={bolum} />);
   await s.bosalt(10);
 }
 
@@ -131,6 +135,7 @@ async function disaAktarBaslat() {
 }
 
 describe("yedek alma (tarayıcı / LAN yolu) — dosya içeriği doğrulanmadan 'indirme başladı' DENMEZ", () => {
+  beforeEach(() => { bolum = "yedek"; });
   test("LAN yolunda yanıt data_b64 taşımıyor → 'yedek alınamadı' hatası, indirme kurulmaz", async () => {
     const indir = jest.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     ozel = (yol, yontem) => (yol === "/data/export" && yontem === "POST" ? sahteYanit({ status: "success", counts: { patients: 2 } }) : undefined);
@@ -311,6 +316,7 @@ describe("KP-7 B · zamanlı kollar — askıdaki köken yoklaması kesilir, ind
   });
 
   test("LAN yedeği indirilince nesne adresi 10 sn SONRA bırakılır (hemen değil — indirme kesilmesin)", async () => {
+    bolum = "yedek";
     const indir = jest.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     ozel = (yol, yontem) =>
       yol === "/data/export" && yontem === "POST"
@@ -359,6 +365,7 @@ describe("KP-7 B · zamanlı kollar — askıdaki köken yoklaması kesilir, ind
   });
 
   test("geri yükleme: dosya SEÇİLMEDEN ya da parola girilmeden vazgeçilirse /data/import gönderilmez, onay sorulmaz", async () => {
+    bolum = "yedek";
     await ekran("http://127.0.0.1:8000/api");
     const gercekOlustur = document.createElement.bind(document);
     let girdi: HTMLInputElement | null = null;
@@ -447,6 +454,7 @@ describe("eşleştirme kimliğini kopyalama (web)", () => {
 
 // ── Bakım (self-test / PWM) ─────────────────────────────────────────────────────────────────────────────────────────────────
 describe("donanım bakım — onaysız komut GİTMEZ, sonuç sunucu durumuna göre", () => {
+  beforeEach(() => { bolum = "servis"; });
   test("self-test: söküm kapısı + onay → POST /hardware/selftest; success → 'gönderildi'", async () => {
     ozel = (yol, yontem) => (yol === "/hardware/selftest" && yontem === "POST" ? sahteYanit({ status: "success" }) : undefined);
     const onay = jest.spyOn(window, "confirm").mockReturnValue(true);
@@ -525,6 +533,7 @@ describe("donanım bakım — onaysız komut GİTMEZ, sonuç sunucu durumuna gö
 // ── Saklama süresi / Kaydet ──────────────────────────────────────────────────────────────────────────────────────────────────
 describe("saklama süresi seçimi ve ayar kaydı", () => {
   test("'2 yıl' seçeneği → POST /settings/retention {days: 730}, ardından durum YENİDEN okunur", async () => {
+    bolum = "yedek";
     await ekran();
     const getOnce = istek("/settings/retention", "GET").length;
     await s.tikla(t("ayarlar.saklama.sureEtiketi", { gun: 730 }));

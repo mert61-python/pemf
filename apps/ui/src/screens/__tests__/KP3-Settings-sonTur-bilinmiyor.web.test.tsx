@@ -60,7 +60,8 @@ afterEach(async () => {
 
 async function ekran() {
   serviceConfig.apiBaseUrl = "http://127.0.0.1:18080";
-  await s.ciz(<SettingsScreen />);
+  // B5 (E:G5b-5): Ayarlar bölümlü — bu dosyanın sınadığı kart "yedek" bölümünde (derin bağlantı `baslangicBolumu`).
+  await s.ciz(<SettingsScreen baslangicBolumu="yedek" />);
   await s.bosalt(10);
 }
 

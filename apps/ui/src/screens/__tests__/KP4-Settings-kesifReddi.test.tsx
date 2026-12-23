@@ -64,7 +64,8 @@ afterEach(async () => {
 });
 
 test("keşif REDDEDERSE: 'Bağlanamadı' + 'tarama başarısız' (info), WS yeniden bağlanmaz, düğme yeniden basılabilir", async () => {
-  const u = render(<SettingsScreen />);
+  // B5 (E:G5b-5): Ayarlar bölümlü — bu dosyanın sınadığı kart "baglanti" bölümünde (derin bağlantı `baslangicBolumu`).
+  const u = render(<SettingsScreen baslangicBolumu="baglanti" />);
   await act(async () => {});
   await act(async () => {});
   const manuel = () => u.getByLabelText(t("ayarlar.baglanti.manuelEtiketi")).props.value;

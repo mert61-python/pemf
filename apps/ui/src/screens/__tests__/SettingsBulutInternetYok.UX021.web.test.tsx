@@ -69,7 +69,8 @@ afterEach(async () => { await s.sok(); });
 
 async function ekran() {
   serviceConfig.apiBaseUrl = "http://127.0.0.1:18080";
-  await s.ciz(<SettingsScreen />);
+  // B5 (E:G5b-5): Ayarlar bölümlü — bu dosyanın sınadığı kart "baglanti" bölümünde (derin bağlantı `baslangicBolumu`).
+  await s.ciz(<SettingsScreen baslangicBolumu="baglanti" />);
   await s.bosalt(10);
 }
 // Yoksa "" (null değil): `toContain` iddiası assert ile düşer — mutant "ölçülemedi"ye kaçmaz.

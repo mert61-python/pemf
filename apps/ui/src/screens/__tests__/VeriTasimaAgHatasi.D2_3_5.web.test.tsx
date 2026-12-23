@@ -91,7 +91,8 @@ afterEach(async () => {
 
 async function ekran(taban: string) {
   serviceConfig.apiBaseUrl = taban;
-  await s.ciz(<SettingsScreen />);
+  // B5 (E:G5b-5): Ayarlar bölümlü — bu dosyanın sınadığı kart "yedek" bölümünde (derin bağlantı `baslangicBolumu`).
+  await s.ciz(<SettingsScreen baslangicBolumu="yedek" />);
 }
 
 async function disaAktarBaslat() {

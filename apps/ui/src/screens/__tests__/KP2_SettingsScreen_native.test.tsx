@@ -58,6 +58,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import i18n from "i18next";
 
 import { SettingsScreen } from "@/screens/SettingsScreen";
+import type { AyarBolumu } from "@/config/access";
 import { serviceConfig, updateServiceConfig } from "@/services/config";
 
 const t = (k: string, o?: Record<string, unknown>) => i18n.t(k, o as never) as unknown as string;
@@ -118,8 +119,11 @@ afterEach(async () => {
   await AsyncStorage.clear();
 });
 
+// B5 (E:G5b-5): Ayarlar bölümlü — bağlantı testleri "baglanti", profil düzenleme "hesap" bölümünde (derin bağlantı `baslangicBolumu`).
+let bolum: AyarBolumu = "baglanti";
+beforeEach(() => { bolum = "baglanti"; });
 async function ciz() {
-  const u = render(<SettingsScreen />);
+  const u = render(<SettingsScreen baslangicBolumu={bolum} />);
   await act(async () => {});
   await act(async () => {});
   return u;
@@ -300,6 +304,7 @@ const PROFIL = {
 };
 
 describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", () => {
+  beforeEach(() => { bolum = "hesap"; });
   test("VETERİNER: form tüm alanlarla dolar; düzenlenenler + gizli araştırma alanları Supabase'e birlikte gider; başarı → form kapanır", async () => {
     mockOturum.session = { email: "ayse@klinik.com", profile: { ...PROFIL } };
     const u = await ciz();

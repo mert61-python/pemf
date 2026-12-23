@@ -77,3 +77,23 @@ export function varsayilanRota(mode: UserMode): RouteKey {
   if (mode == null) return "settings";
   return ROUTE_ACCESS[mode][0] ?? "settings";
 }
+
+/**
+ * B5 — AYARLAR BÖLÜMLERİ (istem 136 G5b grup 5 · LİSTE-243-TAMAM B5 · E:G5b-5). Ayarlar tek uzun sayfa DEĞİL: bölüm listesi (geniş
+ * ekranda solda, telefonda üstte) + SEÇİLİ tek bölüm. Profil → görünür bölümler burada (TEK KAYNAK; rotalarla aynı ilke: ekran kendi
+ * kopyasını tutmaz). Sıra = çizim sırası; ilk bölüm açılışta seçili.
+ * - `bildirimler`: YER — içerik D:G6b'nin (SHP-22 / BLD); içerik yokken (`bildirim: false`) listede GÖRÜNMEZ (boş bölüm gösterilmez).
+ * - `dil`: İngilizce bayrağı kapalıyken görünmez (Y161 `dilSecimiGorunur`; Türkçe görünüm aynen).
+ * - `yedek` (veri taşıma + saklama) ve `servis` (kurulumu yapan: self-test, geliştirici modülleri, ikiz kamerası; Kabin servisi
+ *   B:G5b-3b): UZMAN profillerde (veteriner / araştırma — SG.G3); Ev Sahibi'nde YOK (KVKK; "ev sahibi cihaz görmez", UX-057).
+ */
+export type AyarBolumu = "hesap" | "baglanti" | "bildirimler" | "dil" | "yedek" | "hakkinda" | "servis";
+export const AYAR_BOLUMU_SIRASI: readonly AyarBolumu[] = ["hesap", "baglanti", "bildirimler", "dil", "yedek", "hakkinda", "servis"];
+
+/** `mode` profilinin Ayarlar bölümleri (sırayla). `dil` / `bildirim`: o bölümün içeriği bu kurulumda var mı. */
+export function ayarBolumleri(mode: UserMode, kosul: { dil: boolean; bildirim: boolean }): AyarBolumu[] {
+  const uzman = mode === "veterinarian" || mode === "researcher";
+  return AYAR_BOLUMU_SIRASI.filter((b) =>
+    b === "bildirimler" ? kosul.bildirim : b === "dil" ? kosul.dil : b === "yedek" || b === "servis" ? uzman : true,
+  );
+}

@@ -43,7 +43,8 @@ const KOD_ALANI = "Uzak cihaza bağlan: eşleştirme kodu veya cihaz kimliği";
 
 async function kodReddet() {
   mockCihazaBaglan.mockResolvedValue({ durum: "kod_reddedildi" });
-  const u = render(<SettingsScreen />);
+  // B5 (E:G5b-5): Ayarlar bölümlü — bu dosyanın sınadığı kart "baglanti" bölümünde (derin bağlantı `baslangicBolumu`).
+  const u = render(<SettingsScreen baslangicBolumu="baglanti" />);
   await act(async () => {});
   fireEvent.changeText(u.getByLabelText(KOD_ALANI), "MVPDDN");
   fireEvent.press(u.getByText("Cihaza Bağlan"));

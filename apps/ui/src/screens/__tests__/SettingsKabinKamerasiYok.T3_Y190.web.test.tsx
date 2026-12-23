@@ -31,6 +31,7 @@ import React from "react";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorAparati";
+import { tumBolumlerMetni } from "./ayarlarAparati";
 
 let s: Sahne;
 
@@ -52,7 +53,8 @@ test("KRİTİK: backend bu makinedeyken de Ayarlar'da 'Kabin kamerası' kartı Y
   serviceConfig.apiBaseUrl = "http://127.0.0.1:8000";
   await s.ciz(<SettingsScreen />);
   await s.bosalt(10);
-  const m = s.metin();
+  // B5 (E:G5b-5): Ayarlar bölümlü — "hiçbir yerde yok" iddiası BÜTÜN bölümlerin metnine bakar.
+  const m = await tumBolumlerMetni(s);
   expect(m).toContain("Veri Saklama Süresi"); // aparat: ekran gerçekten çizildi
   expect(m).not.toContain("Kabin kamerası");
   expect(m).not.toContain("Kameraları tara");
