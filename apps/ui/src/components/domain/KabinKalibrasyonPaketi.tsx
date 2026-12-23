@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
 import { AI_TIMEOUT_MS, apiPost } from "@/services/apiClient";
 import { backendBuMakinede } from "@/services/backendKonumu";
+import { tarihSaatMetni } from "@/utils/tarihBicimi";
 
 export interface KabinKimligiDurumu {
   durum: "ayni" | "farkli" | "bilinmiyor" | "kimliksiz" | string;
@@ -45,7 +46,8 @@ interface PaketOzeti {
 
 type Mesgul = "disa" | "incele" | "ice" | "kimlik" | null;
 
-const tarihMetni = (s: string | null | undefined) => String(s ?? "").slice(0, 16).replace("T", " ") || "—";
+/** INC-D-4 (UX-077): paket tarihleri uygulamanın TEK biçimiyle (TR "21.12.2026 23:22" · EN "21/12/2026 23:22"; boş "—"). */
+const tarihMetni = tarihSaatMetni;
 const kb = (n: number) => String(Math.max(1, Math.round(n / 1024)));
 
 /** Seçilen dosya → base64 (tarayıcı; `btoa` ikili dizgi ister). */

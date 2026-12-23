@@ -16,7 +16,7 @@ import i18n from "i18next";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { CheckCircle2, PencilLine, XCircle } from "lucide-react-native";
 
-import { colors, radius, rf, rs, spacing } from "@/theme/tokens";
+import { colors, radius, rf, rs, spacing, typography } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
 
 export type ReviewStatus = "" | "approved" | "rejected" | "corrected";
@@ -191,7 +191,7 @@ const s = StyleSheet.create({
   existing: { backgroundColor: colors.bgAlt, borderRadius: radius.md, padding: spacing.sm, gap: rs(2) },
   existingTitle: { fontSize: rf(12), fontWeight: "800" },
   existingNote: { color: colors.text, fontSize: rf(12) },
-  existingMeta: { color: colors.textSubtle, fontSize: rf(10) },
+  existingMeta: { color: colors.textSubtle, fontSize: typography.small },
   row: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
   btn: { flexDirection: "row", alignItems: "center", gap: rs(5), paddingVertical: rs(7), paddingHorizontal: spacing.sm, borderRadius: radius.md },
   ghost: { borderWidth: 1, borderColor: colors.border },
@@ -204,5 +204,5 @@ const s = StyleSheet.create({
   form: { gap: spacing.xs },
   formLabel: { color: colors.textMuted, fontSize: rf(11) },
   input: { minHeight: rs(56), backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, color: colors.text, padding: spacing.sm, fontSize: rf(12), textAlignVertical: "top" },
-  badge: { fontSize: rf(10), fontWeight: "800", borderWidth: 1, borderRadius: rs(6), paddingHorizontal: rs(6), paddingVertical: rs(2) },
+  badge: { fontSize: typography.small, fontWeight: "800", borderWidth: 1, borderRadius: rs(6), paddingHorizontal: rs(6), paddingVertical: rs(2) },
 });

@@ -2307,7 +2307,7 @@ const styles = StyleSheet.create({
   flipText: { fontSize: rf(16) },
   metricRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   metric: { flex: 1, backgroundColor: "#0f172a", borderRadius: 8, padding: spacing.sm, alignItems: "center" },
-  metricLabel: { color: colors.textMuted, fontSize: rf(10), fontWeight: "700" },
+  metricLabel: { color: colors.textMuted, fontSize: typography.small, fontWeight: "700" },
   metricValue: { color: colors.primary, fontSize: typography.body, fontWeight: "800" },
   label: { color: colors.textMuted, fontSize: typography.small, fontWeight: "700", marginBottom: spacing.xs },
   organGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },

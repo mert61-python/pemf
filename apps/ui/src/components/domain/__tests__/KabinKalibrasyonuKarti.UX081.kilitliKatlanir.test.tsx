@@ -54,7 +54,7 @@ it("KRİTİK UX-081: katlı kartta doğruluk uyarıları KALIR — eski kalibras
   expect(u.queryByTestId("kabin-kalibrasyonu-eski")).not.toBeNull();
   expect(u.queryByTestId("kabin-kalibrasyonu-fantom-eksik")).not.toBeNull();
   expect(onFantomEksik).toHaveBeenLastCalledWith(true);
-  expect(String(u.queryByTestId("kabin-kalibrasyonu-eski")?.props.children)).toMatch(/2026-11-01 10:00/);
+  expect(String(u.queryByTestId("kabin-kalibrasyonu-eski")?.props.children)).toMatch(/01\.11\.2026 10:00/); // INC-D-4 tek tarih biçimi
 });
 
 it("UX-081: eski kalibrasyonun tarihi bilinmiyorsa da uyarı katlı kartta KALIR", async () => {

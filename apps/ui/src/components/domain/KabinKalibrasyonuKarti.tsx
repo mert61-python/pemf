@@ -34,6 +34,7 @@ import { KabinKamerasiKarti } from "@/components/domain/KabinKamerasiKarti";
 import { kabinKamerasiKullanilir } from "@/components/domain/AnalizKosulu";
 import { KabinKurulumSihirbazi, type KurulumAdimi } from "@/components/domain/KabinKurulumSihirbazi";
 import { KabinServisi, useKabinSurusu } from "@/components/domain/KabinServisi";
+import { tarihSaatMetni } from "@/utils/tarihBicimi";
 
 type Kip = "kalibrasyon" | "dogrulama";
 interface Kare {
@@ -628,7 +629,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
     </Text>
   ) : eskiUyari ? (
     <Text style={[styles.durum, styles.dikkat]} testID="kabin-kalibrasyonu-eski">
-      {t("ai.kalibrasyon.eski", { tarih: String(durum?.eskiTarih ?? "").slice(0, 16).replace("T", " ") })}
+      {t("ai.kalibrasyon.eski", { tarih: tarihSaatMetni(durum?.eskiTarih) })}
     </Text>
   ) : isaretMetni && (isaretSayili || durum?.gecerli) ? (
     // INC-B-24 (b) (Y660): kabin KURULMAMIŞKEN (geçerli değil + işaret sayımı yok) "henüz denetlenmedi — 'İşaretleri denetle'ye basın" satırı
@@ -879,13 +880,13 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
       {/* UX-039 + UX-082: durum satırının AYRINTISI — konumun kaynağı (elle) ve son kamera oynaması (24 sa) burada. */}
       {durum?.gecerli && durum.kaynak === "elle" ? (
         <Text style={styles.not} testID="kabin-kalibrasyonu-elle-kaynak">
-          {t("ai.kalibrasyon.isaret.elleKalibrasyon", { tarih: String(durum.tarih ?? "").slice(0, 16).replace("T", " ") })}
+          {t("ai.kalibrasyon.isaret.elleKalibrasyon", { tarih: tarihSaatMetni(durum.tarih) })}
         </Text>
       ) : null}
       {isr?.sonOynama && oynamaYakin ? (
         <Text style={[styles.not, styles.dikkat]} testID="kabin-kalibrasyonu-oynadi">
           {t("ai.kalibrasyon.isaret.oynadi", {
-            tarih: String(isr.sonOynama.tarih).slice(0, 16).replace("T", " "), // `oynamaYakin` ⇒ tarih okunmuş (boş olamaz)
+            tarih: tarihSaatMetni(isr.sonOynama.tarih), // `oynamaYakin` ⇒ tarih okunmuş (boş olamaz)
             mm: ondalikMetni(isr.sonOynama.fark_mm ?? 0, 1),
           })}
         </Text>
@@ -894,7 +895,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
         durum.gecerli ? (
           <Text style={styles.durum} testID="kabin-kalibrasyonu-durum">
             {t("ai.kalibrasyon.durumVar", {
-              tarih: String(durum.tarih ?? "").slice(0, 16).replace("T", " "),
+              tarih: tarihSaatMetni(durum.tarih),
               n: durum.konumSayisi ?? 0,
               px: (durum.izdusumHatasiPx ?? 0).toFixed(2),
               cm: cm(durum.lensFarkiCm),

@@ -20,7 +20,7 @@ import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { IconButton } from "@/components/ui/IconButton";
 import { CheckCircle2, X, XCircle } from "lucide-react-native";
 
-import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
+import { colors, radius, rf, rs, spacing, touch, typography } from "@/theme/tokens";
 import { modelProfili } from "@/components/domain/aiProProfilleri";
 import { KalibrasyonRozeti } from "@/components/domain/aipro/KalibrasyonRozeti";
 import { OdakOzeti, type OdakOzet, type OdakSecim } from "@/components/domain/aipro/OdakOzeti";
@@ -443,7 +443,7 @@ const s = StyleSheet.create({
   bold: { color: colors.text, fontWeight: "800" },
   summary: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.xs },
   metaCell: { minWidth: rs(96), backgroundColor: colors.bgAlt, borderRadius: radius.md, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm },
-  metaLabel: { color: colors.textSubtle, fontSize: rf(10) },
+  metaLabel: { color: colors.textSubtle, fontSize: typography.small },
   metaValue: { color: colors.text, fontSize: rf(13), fontWeight: "700" },
   rel: { color: colors.textMuted, fontSize: rf(11) },
   relWarn: { color: colors.warning, fontWeight: "700" },

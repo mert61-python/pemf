@@ -142,7 +142,9 @@ def test_rf_9_ve_10_puntolari_azaliyor():
     # 2026-11-08 (KP-3 · Y242): 7 → 6 — Kontrol ekranının ÖLÜ `StatChip` bileşeni (hiç çizilmiyordu) silindi; `statChipLabel` rf(10) taşıyordu.
     # 2026-12-04 (KU2 · Y369): 6 → 5 — AI Hub fantom / petri D1–D7 çubukları (EM doz modeli silindi) ve `dBarLabel` rf(9) kalktı.
     # 2026-12-22 (R243 D:G5-M2 · INC-D-25 · Y598): 5 → 4 — Simülasyon ekranı iç adresi yazmıyor (SHP-12 e, d:G5-M 4e90137f); `urlText` rf(10) kalktı.
-    assert len(kalan) == 4, (
-        f"rf(9|10) punto sayısı {len(kalan)}, sabit 4.\nARTTIYSA: typography.small (11) kullanın.\n"
+    # 2026-12-24 (R243 B:G5b-4a · INC-D-4 · Y585): 4 → 0 — AI Pro metrik etiketi, inceleme denetimlerinin üst bilgi + rozeti ve öneri
+    # penceresinin üst bilgi etiketi `typography.small` (UX-075 en küçük punto 12). Faz D hedefi tuttu; yeni rf(9|10) KIRMIZI.
+    assert len(kalan) == 0, (
+        f"rf(9|10) punto sayısı {len(kalan)}, sabit 0.\nARTTIYSA: typography.small (11) kullanın.\n"
         "AZALDIYSA: bu sabiti düşürün.\n" + "\n".join(kalan)
     )

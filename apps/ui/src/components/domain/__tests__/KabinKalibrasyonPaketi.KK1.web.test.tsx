@@ -171,9 +171,9 @@ describe("KK1 KabinKalibrasyonPaketi (web)", () => {
     expect(onDurum).not.toHaveBeenCalled();
     const ozet = u.getByTestId("kabin-kalibrasyonu-paket-ozet");
     expect(ozet).toBeTruthy();
-    expect(u.getByText(t("ai.kalibrasyon.paket.ozetPaket", { tarih: "2026-11-27 01:00", surum: "1.9.54" }))).toBeTruthy();
+    expect(u.getByText(t("ai.kalibrasyon.paket.ozetPaket", { tarih: "27.11.2026 01:00", surum: "1.9.54" }))).toBeTruthy();
     expect(u.getByText(t("ai.kalibrasyon.paket.ozetAlan", { kimlik: "e6f0971a52f6d6a0" }))).toBeTruthy();
-    expect(u.getByText(t("ai.kalibrasyon.paket.ozetDuzlem", { tarih: "2026-11-13 14:45" }))).toBeTruthy();
+    expect(u.getByText(t("ai.kalibrasyon.paket.ozetDuzlem", { tarih: "13.11.2026 14:45" }))).toBeTruthy();
     expect(u.getByTestId("kabin-kalibrasyonu-paket-kabin").props.children).toBe(
       t("ai.kalibrasyon.paket.ozetKabin", { deger: "066DFF565251887067064422" }),
     );

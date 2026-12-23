@@ -205,7 +205,7 @@ it("KP15 kolları: Gelişmiş notları eksik alanlarla (elle kalibrasyon özeti,
   fireEvent.press(await e.findByTestId("kabin-kalibrasyonu-gelismis-ac")); // UX-039: kaynak "Gelişmiş" katında
   await e.findByTestId("kabin-kalibrasyonu-elle-kaynak");
   expect(e.getByTestId("kabin-kalibrasyonu-durum").props.children).toBe(
-    i18n.t("ai.kalibrasyon.durumVar", { tarih: "", n: 0, px: "0.00", cm: "—" }),
+    i18n.t("ai.kalibrasyon.durumVar", { tarih: "—", n: 0, px: "0.00", cm: "—" }), // INC-D-4: boş tarih "—" (tek biçim)
   );
   expect(e.getByTestId("kabin-kalibrasyonu-kamera").props.children).toBe(i18n.t("ai.kalibrasyon.kamera", { ad: "FHD Camera", vidpid: "?" }));
 });
