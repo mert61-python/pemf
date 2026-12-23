@@ -38,6 +38,7 @@ async function ekran() {
 }
 async function yarayiSil(u: ReturnType<typeof render>) {
   await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kayitEtiketi", { ad: "Yara", acik: "" }))); });
+  await act(async () => { fireEvent.press(u.getByTestId("ai-diger-2")); }); // UX-104: sil "⋯ Diğer işlemler"in içinde
   await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kaydiSilEtiketi", { ad: "Yara" }))); });
 }
 

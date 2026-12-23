@@ -1692,6 +1692,9 @@
     },
     "yorumBaslik": "Yapay Zeka Yorumu"
   },
+  "sonucKarti": {
+    "digerIslemler": "Diğer işlemler"
+  },
   "sonucOzeti": {
     "yuzBulunamadi": "Kedi yüzü bulunamadı"
   },

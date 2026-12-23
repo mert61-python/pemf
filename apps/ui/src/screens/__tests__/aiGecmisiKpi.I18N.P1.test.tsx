@@ -108,6 +108,9 @@ describe("AiHistoryScreen", () => {
     await act(async () => {
       fireEvent.press(kart);
     });
+    await act(async () => {
+      fireEvent.press(u.getByLabelText("Diğer işlemler")); // UX-104: sil "⋯ Diğer işlemler"in içinde
+    });
     m = metin(u);
     for (const s of ["Girdi tipi: Klinik değerler", "Güven: %62", "Kedi Astımı", "Bobin ayarları", "2 öğe", "Sonucu paylaş (PDF)", "Bu kaydı sil", "Veteriner"]) {
       expect(m).toContain(s);
@@ -131,6 +134,9 @@ describe("AiHistoryScreen", () => {
     await act(async () => {
       fireEvent.press(kart);
     });
+    await act(async () => {
+      fireEvent.press(u.getByLabelText("More actions")); // UX-104: sil "⋯ Diğer işlemler"in içinde
+    });
     m = metin(u);
     for (const s of ["Input type: Clinical values", "Confidence: 62%", "Feline Asthma", "Coil settings", "2 items", "Share result (PDF)", "Delete this record"]) {
       expect(m).toContain(s);
@@ -147,6 +153,9 @@ describe("AiHistoryScreen", () => {
       const u = await gecmis();
       await act(async () => {
         fireEvent.press(u.getByLabelText(kartEtiketi));
+      });
+      await act(async () => {
+        fireEvent.press(u.getByLabelText(/^(Diğer işlemler|More actions)$/)); // UX-104: sil "⋯ Diğer işlemler"in içinde
       });
       await act(async () => {
         fireEvent.press(u.getByLabelText(silEtiketi));

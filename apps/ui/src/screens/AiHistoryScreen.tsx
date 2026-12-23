@@ -154,6 +154,8 @@ export function AiHistoryScreen() {
   // Hekim değerlendirmesi (2026-08-06): hangi kaydın kararı gönderiliyor.
   const [reviewing, setReviewing] = useState<number | null>(null);
   const [silinen, setSilinen] = useState<number | null>(null);
+  // UX-104: geçmiş kaydında paylaş ÜSTTE, geri alınamaz "Bu kaydı sil" "⋯ Diğer işlemler"in içinde (aynı boyda kırmızı düğme paylaşın hemen altındaydı).
+  const [digerAcik, setDigerAcik] = useState<number | null>(null);
 
   /**
    * KVKK SİLME HAKKI (2026-08-08) — bugüne kadar AI geçmişini silmenin HİÇBİR yolu yoktu:
@@ -518,6 +520,50 @@ export function AiHistoryScreen() {
 
                   {open ? (
                     <View style={styles.detail}>
+                      {/* ⚠️ ANALİZİ PAYLAŞ (sahip isteği 2026-09-12, ev sahibi önerisi #3):
+                          ev sahibi sonucu veterinerine gönderemiyordu — PDF üretimi yalnız
+                          SEANS kayıtları içindi. Ekran görüntüsü eksik (sayısal detay kaybolur)
+                          ve kayıtsızdı. Artık kaydın kendi PDF'i üretilir.
+                          ⚠️ Masaüstünde dosya MASAÜSTÜNE yazılır, telefonda paylaşım sayfası
+                          açılır — `downloadFileWithAuth` bu farkı zaten yönetiyor. */}
+                      <TouchableOpacity
+                        style={styles.paylasBtn}
+                        onPress={() =>
+                          downloadFileWithAuth(
+                            `${serviceConfig.apiBaseUrl}/ai/log/${it.id}/pdf`,
+                            `PEMF_AI_${it.patient_name || "analiz"}_${it.id}.pdf`,
+                            // ⚠️ `emitToast` (köprü) kullanılır, `useToast` DEĞİL: bu ekran
+                            // sağlayıcısız da render ediliyor (mevcut akordeon testleri
+                            // öyle kuruyor) ve `useToast` sağlayıcı yokken FIRLATIYOR —
+                            // yani bir paylaşım düğmesi eklemek, ilgisiz dört testi
+                            // kırıyordu. Köprü kayıtlı değilse sessizce false döner.
+                            // `GlobalEmergencyStop` da aynı sebeple köprüyü kullanıyor.
+                            (m, tur) => { emitToast(m, tur); },
+                            // UX-051: bilgisayarda ileti başka profilin ekranını ANMAZ + kaydın yanında [Klasörü aç] (telefonda paylaş penceresi AYNEN).
+                            {
+                              kaydedildi: (ad) => {
+                                emitToast(t("seans.indir.raporlaraKaydedildiYalin", { ad }), "success");
+                                setKaydedilenler((onceki) => new Set(onceki).add(it.id));
+                              },
+                            },
+                          )
+                        }
+                        accessibilityRole="button"
+                        accessibilityLabel={t("ai.gecmis.paylasEtiketi", { ad: it.module_label || it.module_id })}
+                        testID={`ai-paylas-${it.id}`}>
+                        <Share2 color={colors.primary} size={rs(14)} />
+                        <Text style={styles.paylasText}>{t("ai.gecmis.paylas")}</Text>
+                      </TouchableOpacity>
+                      {kaydedilenler.has(it.id) ? (
+                        <TouchableOpacity
+                          style={styles.paylasBtn}
+                          onPress={() => void raporKlasorunuAc()}
+                          accessibilityRole="button"
+                          accessibilityLabel={t("seans.indir.klasoruAcEtiketi")}
+                          testID={`ai-klasoru-ac-${it.id}`}>
+                          <Text style={styles.paylasText}>{t("seans.indir.klasoruAc")}</Text>
+                        </TouchableOpacity>
+                      ) : null}
                       {it.input_type ? <Text style={styles.detailLine}>{t("ai.gecmis.girdiTipi", { tip: girdiAdi(it.input_type) || it.input_type })}</Text> : null}
                       {it.confidence != null ? (
                         <Text style={styles.detailLine}>{t("ai.gecmis.guven", { yuzde: Math.round(it.confidence * 100) })}</Text>
@@ -580,62 +626,30 @@ export function AiHistoryScreen() {
                         </View>
                       ) : null}
 
-                      {/* ⚠️ ANALİZİ PAYLAŞ (sahip isteği 2026-09-12, ev sahibi önerisi #3):
-                          ev sahibi sonucu veterinerine gönderemiyordu — PDF üretimi yalnız
-                          SEANS kayıtları içindi. Ekran görüntüsü eksik (sayısal detay kaybolur)
-                          ve kayıtsızdı. Artık kaydın kendi PDF'i üretilir.
-                          ⚠️ Masaüstünde dosya MASAÜSTÜNE yazılır, telefonda paylaşım sayfası
-                          açılır — `downloadFileWithAuth` bu farkı zaten yönetiyor. */}
+                      {/* KVKK: tek kaydı silme. Kart AÇIKKEN ve "⋯ Diğer işlemler" açılınca görünür (UX-104: paylaşın altında aynı boyda
+                          kırmızı düğme değil) — kazara dokunma riski yok; geri alınamaz silme onayı AYNEN (kaydiSil). */}
                       <TouchableOpacity
-                        style={styles.paylasBtn}
-                        onPress={() =>
-                          downloadFileWithAuth(
-                            `${serviceConfig.apiBaseUrl}/ai/log/${it.id}/pdf`,
-                            `PEMF_AI_${it.patient_name || "analiz"}_${it.id}.pdf`,
-                            // ⚠️ `emitToast` (köprü) kullanılır, `useToast` DEĞİL: bu ekran
-                            // sağlayıcısız da render ediliyor (mevcut akordeon testleri
-                            // öyle kuruyor) ve `useToast` sağlayıcı yokken FIRLATIYOR —
-                            // yani bir paylaşım düğmesi eklemek, ilgisiz dört testi
-                            // kırıyordu. Köprü kayıtlı değilse sessizce false döner.
-                            // `GlobalEmergencyStop` da aynı sebeple köprüyü kullanıyor.
-                            (m, tur) => { emitToast(m, tur); },
-                            // UX-051: bilgisayarda ileti başka profilin ekranını ANMAZ + kaydın yanında [Klasörü aç] (telefonda paylaş penceresi AYNEN).
-                            {
-                              kaydedildi: (ad) => {
-                                emitToast(t("seans.indir.raporlaraKaydedildiYalin", { ad }), "success");
-                                setKaydedilenler((onceki) => new Set(onceki).add(it.id));
-                              },
-                            },
-                          )
-                        }
+                        style={styles.digerBtn}
+                        onPress={() => setDigerAcik(digerAcik === it.id ? null : it.id)}
                         accessibilityRole="button"
-                        accessibilityLabel={t("ai.gecmis.paylasEtiketi", { ad: it.module_label || it.module_id })}
-                        testID={`ai-paylas-${it.id}`}>
-                        <Share2 color={colors.primary} size={rs(14)} />
-                        <Text style={styles.paylasText}>{t("ai.gecmis.paylas")}</Text>
+                        accessibilityState={{ expanded: digerAcik === it.id }}
+                        accessibilityLabel={t("ai.sonucKarti.digerIslemler")}
+                        testID={`ai-diger-${it.id}`}>
+                        <Text style={styles.digerText}>⋯</Text>
                       </TouchableOpacity>
-                      {kaydedilenler.has(it.id) ? (
+                      {digerAcik === it.id ? (
                         <TouchableOpacity
-                          style={styles.paylasBtn}
-                          onPress={() => void raporKlasorunuAc()}
+                          style={styles.silBtn}
+                          disabled={silinen === it.id}
+                          onPress={() => kaydiSil(it.id)}
                           accessibilityRole="button"
-                          accessibilityLabel={t("seans.indir.klasoruAcEtiketi")}
-                          testID={`ai-klasoru-ac-${it.id}`}>
-                          <Text style={styles.paylasText}>{t("seans.indir.klasoruAc")}</Text>
+                          accessibilityLabel={t("ai.gecmis.kaydiSilEtiketi", { ad: it.module_label || it.module_id })}>
+                          <Trash2 color={colors.danger} size={rs(14)} />
+                          <Text style={styles.silText}>
+                            {silinen === it.id ? t("ai.gecmis.siliniyor") : t("ai.gecmis.kaydiSil")}
+                          </Text>
                         </TouchableOpacity>
                       ) : null}
-                      {/* KVKK: tek kaydı silme. Kart AÇIKKEN görünür → listede kazara dokunma riski yok. */}
-                      <TouchableOpacity
-                        style={styles.silBtn}
-                        disabled={silinen === it.id}
-                        onPress={() => kaydiSil(it.id)}
-                        accessibilityRole="button"
-                        accessibilityLabel={t("ai.gecmis.kaydiSilEtiketi", { ad: it.module_label || it.module_id })}>
-                        <Trash2 color={colors.danger} size={rs(14)} />
-                        <Text style={styles.silText}>
-                          {silinen === it.id ? t("ai.gecmis.siliniyor") : t("ai.gecmis.kaydiSil")}
-                        </Text>
-                      </TouchableOpacity>
                     </View>
                   ) : null}
                 </Card>
@@ -696,6 +710,8 @@ const styles = StyleSheet.create({
             marginTop: spacing.sm, paddingVertical: rs(10), borderRadius: radius.md,
             borderWidth: 1, borderColor: colors.danger, minHeight: touch.min },
   silText: { color: colors.danger, fontWeight: "700", fontSize: rf(12) },
+  digerBtn: { alignSelf: "flex-start", minHeight: touch.min, minWidth: touch.min, alignItems: "center", justifyContent: "center", marginTop: spacing.xs },
+  digerText: { color: colors.textMuted, fontWeight: "800", fontSize: rf(18) },
   // Paylaş düğmesi silme ile AYNI ölçüde (dokunma tabanı `touch.min`), rengi birincil:
   // yıkıcı olmayan eylem kırmızıyla aynı görünmemeli.
   paylasBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: rs(6),

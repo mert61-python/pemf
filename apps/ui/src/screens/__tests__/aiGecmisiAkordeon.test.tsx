@@ -83,6 +83,9 @@ it("KRİTİK: düzeltme kutusu akordeon dokunuşunun İÇİNDE DEĞİL (kutuya d
 it("KRİTİK: gövdedeki DİĞER etkileşimler de toggle'ın dışında (Kaydet/Vazgeç/silme)", async () => {
   const u = await duzeltKipi();
   const toggle = u.getByLabelText(/Yara Kapanma \(Scratch\) kaydi, acik/);
+  await act(async () => {
+    fireEvent.press(u.getByLabelText("Diğer işlemler")); // UX-104: sil "⋯ Diğer işlemler"in içinde
+  });
 
   for (const etiket of ["Düzeltmeyi kaydet", "Yara Kapanma (Scratch) kaydını sil"]) {
     expect(u.getByLabelText(etiket)).toBeTruthy();

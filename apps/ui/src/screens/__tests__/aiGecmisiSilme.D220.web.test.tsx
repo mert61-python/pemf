@@ -102,6 +102,7 @@ async function kur(oturum: string, operatorler: SahteOperator[], sahipler: Recor
 
 async function kaydiSil(ad: string) {
   await s.tikla(`Mod${ad} kaydi`);
+  await s.tikla("Diğer işlemler"); // UX-104: sil "⋯ Diğer işlemler"in içinde
   await s.tikla(`Mod${ad} kaydını sil`);
   await s.bosalt(10);
 }

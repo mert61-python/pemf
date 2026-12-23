@@ -104,6 +104,7 @@ async function ucEylem() {
   await s.tikla("Mod0 kaydi");
   await s.tikla("AI sonucunu onayla");
   await s.bosalt(5);
+  await s.tikla("Diğer işlemler"); // UX-104: sil "⋯ Diğer işlemler"in içinde
   await s.tikla("Mod0 kaydını sil");
   await s.bosalt(5);
   await s.tikla("Kendi AI analiz geçmişimi sil");
