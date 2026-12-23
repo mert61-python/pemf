@@ -90,14 +90,20 @@ describe("UX-115 — kalıcı etiket ve klavye 'İleri' zinciri", () => {
     const son = kutular[kutular.length - 1];
     expect(kutular.slice(0, -1).map((k) => k.props.returnKeyType)).toEqual(kutular.slice(0, -1).map(() => "next"));
     expect(son.props.returnKeyType).toBe("done");
-    // Sıra kuralı saf işlevde (sahte TextInput'ların `focus`'u ortak — hangi kutu olduğu buradan ayırt edilmez):
+    // Sıra kuralı saf işlevde (çizilmemiş kutu atlanır; sonuncudan sonra yok):
     expect(sonrakiKutu(["ad", null, "irk", undefined, "kilo"], 0)).toBe("irk"); // çizilmemiş kutu atlanır
     expect(sonrakiKutu(["ad", null, "irk", undefined, "kilo"], 2)).toBe("kilo");
     expect(sonrakiKutu(["ad", "irk"], 1)).toBeNull(); // sonuncudan sonra yok (son kutu kaydeder)
     expect(sonrakiKutu(["ad", "irk"], 0)).toBe("irk"); // KENDİSİ / öncesi DEĞİL
-    const odak = jest.spyOn((kutular[1].instance as { focus: () => void }), "focus");
-    fireEvent(kutular[0], "submitEditing");
-    expect(odak).toHaveBeenCalledTimes(1);
+    // INC-E-25 (5) (E-G5H-T1): sahte TextInput'ların `focus`'u ORTAK bir jest.fn — sayaç HANGİ kutunun odaklandığını söylemez (eskiden
+    // `sonrakiKutuyaGec(i + 1)` / `girdiler.current[i + 1] = r` mutantı yeşil kalıyordu). Çağrının `this`'i (`mock.contexts`) söyler →
+    // çağrı yerinin dizini de bağlanır: Ad'da "İleri" → 2. kutu, 2.'de → 3. kutu.
+    const odak = (kutular[1].instance as { focus: jest.Mock }).focus;
+    for (const i of [0, 1]) {
+      odak.mockClear();
+      fireEvent(kutular[i], "submitEditing");
+      expect([i, odak.mock.contexts.length, odak.mock.contexts[0] === kutular[i + 1].instance]).toEqual([i, 1, true]);
+    }
     expect(mockApiPost).not.toHaveBeenCalled(); // ara kutu kaydetmez
     fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.adEtiketi")), "Pamuk");
     fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.turEtiketi")), "Kedi");
