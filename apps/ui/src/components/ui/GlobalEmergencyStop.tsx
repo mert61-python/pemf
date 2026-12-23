@@ -161,9 +161,10 @@ export function GlobalEmergencyStop({
           accessibilityLabel={kritikMetin("guvenlik.acilDurdur.erisimEtiketi")}
           accessibilityHint={kritikMetin("guvenlik.acilDurdur.erisimIpucu")}
         >
-          {/* INC-A-7 (Y222 metin kesilmez): menü altında satır sınırı / küçültme YOK — web `adjustsFontSizeToFit` uygulamaz, 2 satır kilidi
-              200 px menüde İngilizce niteleyiciyi kesiyordu; çubuk sarar, kabuk yeri ölçülen yüksekliğe göre ayırır. Yüzen çubukta AYNEN. */}
-          <Text style={styles.text} numberOfLines={menuAlti ? undefined : 1} adjustsFontSizeToFit={!menuAlti}>
+          {/* INC-A-7 + INC-D-45 (Y222 metin KESİLMEZ): HER kipte (menü altı · yüzen · compact · ray) satır sınırı / küçültme YOK — web
+              (telefon da react-native-web) `adjustsFontSizeToFit` uygulamaz, tek satır sınırı "…" ile keser: teyitsiz etiketin olumsuzluğu
+              ("bildirmedi") düşüyor, metin tersine okunabiliyordu. Çubuk ortalı ikinci satıra iner; düğme yalnız minHeight taşır (büyür). */}
+          <Text style={styles.text}>
             {busy
               ? kritikMetin("guvenlik.acilDurdur.durduruluyor")
               : teyitsiz
@@ -207,10 +208,10 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "#fff3",
   },
-  // Kısa ekranda dar ama TAM metinli (adjustsFontSizeToFit sığdırır); asla gizlenmez.
+  // Kısa ekranda dar ama TAM metinli (metin sarar — INC-D-45); asla gizlenmez.
   btnCompact: { maxWidth: rs(260), paddingHorizontal: spacing.md },
   // SHP-12 a: menü sütununda düğme sütunu DOLDURUR (aynı yükseklik + renk); dar sütunda yatay iç boşluk küçülür, metin sarar (INC-A-7).
   wrapMenuAlti: { alignItems: "stretch" },
   btnMenuAlti: { maxWidth: "100%", paddingHorizontal: spacing.md },
-  text: { color: "#fff", fontWeight: "800", fontSize: rf(15), letterSpacing: 0.4 },
+  text: { color: "#fff", fontWeight: "800", fontSize: rf(15), letterSpacing: 0.4, textAlign: "center" },
 });

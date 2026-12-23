@@ -93,12 +93,12 @@ describe("SHP-13 g — ray (yan telefon / tablet): çubuk menünün SAĞINDAN ba
 });
 
 describe("prop verilmezse eski yerleşim AYNEN (telefon, Y221 profil ekranı)", () => {
-  it("sol = sağ = boşluk, tek satır", () => {
+  it("sol = sağ = boşluk; metin satır sınırsız (INC-D-45: yüzen çubukta da sarar, Y222)", () => {
     mockSnapshot = CALISIYOR;
     const u = render(<GlobalEmergencyStop />);
     const { stil } = kapsayici(u.getByLabelText("Acil durdur") as never);
     expect(stil.left).toBe(spacing.md);
     expect(stil.right).toBe(spacing.md);
-    expect(u.getByText(/ACİL DURDUR/).props.numberOfLines).toBe(1);
+    expect(u.getByText(/ACİL DURDUR/).props.numberOfLines).toBeUndefined();
   });
 });

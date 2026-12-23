@@ -111,7 +111,7 @@ describe("kompakt (yatay telefon)", () => {
     expect(genis.kapStil.alignItems).toBe("center");
   });
 
-  it("compact metni KISALTMAZ (adjustsFontSizeToFit sığdırır)", () => {
+  it("compact metni KISALTMAZ (metin sarar — INC-D-45)", () => {
     const dar = ciz({ compact: true });
     expect(dar.getByText(/ACİL DURDUR/)).toBeTruthy();
   });
