@@ -64,7 +64,11 @@ export function DashboardScreen() {
     if (gecis && wsSeans && !seansAktif && !loading && !stopping) benimse(wsSeans);
   }, [wsSeans, seansAktif, loading, stopping, benimse]);
   // Kart TEK değere bağlı: kanca seansı açarken değerleri de aynı anda kurar (`isActive` ⇒ `treatment`); UX-010 gizlemeleri de buna bakar.
-  const seansKarti = seansAktif && treatment ? treatment : null;
+  const kancaSeansi = seansAktif && treatment ? treatment : null;
+  // INC-A-31 (R4a5-VG-1): kanca YEREL durumla sürer (eşleşmesi kaldırılan telefonda /session/active 401 → `if (!sess) return`, sayaç
+  // sürer). SHP-6: eşleşmemiş + soket kapalı telefon seansı canlı gibi GÖSTERMEZ (canlı durum boşaltıldı) → kart çizilmez; soket yalnız
+  // KOPUKSA kart BAYAT ("VERİ DOĞRULANMADI", nabız yok — UX-101). Karar her çizimde canlı bağlantıdan (geç gelen veri).
+  const seansKarti = kancaSeansi && !eslesmemisGoster ? kancaSeansi : null;
 
   // CRASH-GUARD: `snapshot` bir WS `snapshot` mesajı ya da HTTP fallback ile TÜMÜYLE değiştirilir
   // (merge değil). Gövde `activeTreatment` içermezse `at.isActive` TypeError atıyor, ErrorBoundary
@@ -132,11 +136,13 @@ export function DashboardScreen() {
             mode={seansKarti.mode}
             elapsedSec={elapsedSec}
             remainingSec={remainingSec}
-            durationSec={seansKarti.durationSec}
+            // INC-A-31 (VG-2, D1.70): seans ortasında süre değişince toplam mutabakattan (geçen + kalan); süresizde kaydın değeri.
+            durationSec={seansKarti.durationSec > 0 ? elapsedSec + remainingSec : seansKarti.durationSec}
             frequencyHz={seansKarti.frequencyHz}
             intensityMt={seansKarti.intensityMt}
-            measuredIntensityMt={seansKarti.measuredIntensityMt ?? (wsSeans ? wsSeans.measuredIntensityMt ?? null : null)}
-            measuredPeakMt={seansKarti.measuredPeakMt ?? (wsSeans ? wsSeans.measuredPeakMt ?? null : null)}
+            // INC-A-31 (VG-2): CANLI ölçüm önce — benimseme anındaki kopya seans boyunca donmasın (alan düşse de eski sayı kalıyordu).
+            measuredIntensityMt={wsSeans?.measuredIntensityMt ?? seansKarti.measuredIntensityMt ?? null}
+            measuredPeakMt={wsSeans?.measuredPeakMt ?? seansKarti.measuredPeakMt ?? null}
             dutyTemsilYuzde={wsSeans ? wsSeans.dutyTemsilYuzde ?? null : null}
             odakDozMt={wsSeans ? wsSeans.odakDozMt ?? null : null}
             odakBobinSayisi={wsSeans ? wsSeans.odakBobinSayisi ?? null : null}
@@ -146,7 +152,7 @@ export function DashboardScreen() {
             onEmergencyStop={emergencyStop}
             loading={sessionStopping}
             stopping={stopping}
-            stale={telemetryStale}
+            stale={telemetryStale || !wsConnected}
             acilDurdurRef={kartAcilDurdurRef}
           />
           <KendiDurdurmaIsareti hedef={kartAcilDurdurRef} />
