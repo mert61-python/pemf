@@ -15734,6 +15734,28 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "UX-102 + TEL-2 (istem 136B G5-AI): izin nedeni / ret kutusu — metin katalogdan (ai.izin.*)"
+  },
+  "apps/ui/src/components/domain/KabinServisi.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06b-ai-bilesen",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "UX-094 / UX-095 (istem 136B G5b-3b): kabin servisi pencere kabuğu — metin katalogdan (ai.kalibrasyon.servis.*)"
+  },
+  "apps/ui/src/components/domain/KabinKurulumSihirbazi.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06b-ai-bilesen",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "G5b-3b (istem 136B, B1 İDEAL): kabin kurulum sihirbazı adım kabuğu — metin katalogdan (ai.kalibrasyon.kurulum.*)"
   }
  }
 }
