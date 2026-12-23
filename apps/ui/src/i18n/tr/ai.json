@@ -1402,6 +1402,8 @@
       "gosterEtiket": "Kapatılan öneriyi yeniden göster",
       "not": "Öneri kapatıldı — canlı görüntü sürüyor. Hedefin konumu değişirse öneri yeniden açılır; şimdi görmek için 'Öneriyi göster'e basın."
     },
+    "orneksizDevam": "Örneksiz devam et",
+    "orneksizKarar": "Örneksiz devam edilecek: seans hiçbir kayda bağlanmadan kaydedilir; Başlat'ta yeniden sorulmaz. Örnek seçerseniz karar kalkar.",
     "planDisiBobin": "Bobin {{id}} AI Pro planından çıkarıldı",
     "profil": {
       "fantom": {

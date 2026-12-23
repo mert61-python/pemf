@@ -19,6 +19,7 @@ import { useOperator } from "@/context/OperatorContext";
 import { useAppNav } from "@/context/AppNavContext";
 import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
 import { profilSozlugu } from "@/utils/profilSozlugu";
+import { OrnekSecici } from "@/components/domain/PatientGate";
 import { View, Text, StyleSheet, TouchableOpacity, Image, TextInput, Platform } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { IzinKutusu, useIzinRed } from "@/components/domain/IzinKutusu";
@@ -470,7 +471,12 @@ export function AiProPanel({
   const [fantomAcik, setFantomAcik] = useState<boolean | null>(null);
   const [fantomEksik, setFantomEksik] = useState(false);  // UX-034: kabin kalibrasyonu kartı söyler
   const [kalibrasyonYok, setKalibrasyonYok] = useState(false);
-  const [bobinAyrintisiAcik, setBobinAyrintisiAcik] = useState(false); // UX-089: boştaki bobin tablosu katı // UX-046: kabin kalibrasyonu kartı söyler (sunucu `var: false`)
+  const [bobinAyrintisiAcik, setBobinAyrintisiAcik] = useState(false); // UX-089: boştaki bobin tablosu katı
+  /** UX-036 (istem 136B G5b-3a): araştırmada örnek kararı akışın 1. adımında — seçici panelin içinde ya da AÇIK "Örneksiz devam et"
+   *  kararı (denetim izi bilinçli karar olarak KALIR, yalnız öne alındı; karar verilmediyse Başlat'taki soru yedek olarak AYNEN). */
+  const [orneksizKarar, setOrneksizKarar] = useState(false);
+  const [ornekSeciciAcik, setOrnekSeciciAcik] = useState(false);
+  useEffect(() => { if (patientName?.trim()) setOrneksizKarar(false); }, [patientName]); // UX-046: kabin kalibrasyonu kartı söyler (sunucu `var: false`)
   /** Y142 `PEMF_KEDI_AIPRO_SURUS`: null = bilinmiyor (alan yok / durum okunamadı) → eski davranış. */
   const [kediSurusAcik, setKediSurusAcik] = useState<boolean | null>(null);
   /** Model kurulum durumu — `GET /api/ai/hazirlik` envanterinden BİR KEZ okunur (poll YOK). */
@@ -752,7 +758,7 @@ export function AiProPanel({
     // seans kaydı sahipsiz kalıyor, tedavi geçmişinde hangi hayvana uygulandığı bilinmiyordu
     // (klinik izlenebilirlik). ControlScreen'deki `requirePatient` ile aynı yaklaşım: bloklamıyoruz,
     // ama BİLİNÇLİ karar hâline getiriyoruz ve hasta bilgisini backend'e taşıyoruz.
-    if (!patientName?.trim()) {
+    if (!patientName?.trim() && !(arastirmaKipi && orneksizKarar)) {
       // Terminoloji (karar #12): araştırmacının önünde bir HASTA değil bir ÖRNEK vardır. Kapının
       // kendisi ve denetim izi AYNI; yalnız arayüz dili role uyar (sözlük: utils/profilSozlugu).
       const S = profilSozlugu({ researcher: arastirmaKipi });
@@ -821,7 +827,7 @@ export function AiProPanel({
       return;
     }
     setHazirlik(true);   // status /localized görününce web-öneri efekti propose'u tetikler
-  }, [organId, duration, permission, requestPermission, arastirmaKipi, arastirmaMobilKapali]);
+  }, [organId, duration, permission, requestPermission, arastirmaKipi, arastirmaMobilKapali, patientName, orneksizKarar]);
 
   /** TE-9: öneri istemeden önce — X ile kapatılan öneri varsa ve hedef aynı, konum `ONERI_YENIDEN_ACILMA_MM`'den az değiştiyse (ya da konum
    *  bilinmiyorsa) İSTEME (true) + düğme; hedef değiştiyse / konum anlamlı değiştiyse bastırma kalkar (false → öneri kendiliğinden açılır). */
@@ -1635,6 +1641,7 @@ export function AiProPanel({
   const toggleKilitli = !running && !hazirlikCikisi && (busy || baslatKapali);
   /** Y142: kedi panelinde sürüş KAPALI (durum ucu söyledi) → başlatma düğmesi yalnız analiz + öneri yapar ve bunu SÖYLER. */
   const kediSurusKapali = !arastirmaKipi && kediSurusAcik === false;
+  const ornekSozluk = profilSozlugu({ researcher: arastirmaKipi }); // UX-036
   const baslatKapaliNedeni = arastirmaMobilKapali
     ? t("ai.pro.baslatKapali.mobil")
     : fantomKalinligiYok
@@ -1695,6 +1702,41 @@ export function AiProPanel({
             ? t("ai.pro.not.kediWebSeans")
             : t("ai.pro.not.kediMobilSeans")}
       </Text>
+
+      {/* UX-036: ÖRNEK — araştırmada akışın 1. adımı (eskiden "örnek seçilmedi" sorusu Başlat'ta, seçici sayfanın en üstündeydi). Örnek
+          seçiliyse satır yok (sayfa üstündeki "Örnek / Denek: X ▾" şeridi AYNEN). */}
+      {arastirmaKipi && !running && !patientName?.trim() ? (
+        <View style={styles.ornekAdimi} testID="aipro-ornek-adimi">
+          <Text style={styles.label}>{ornekSozluk.secKisa}</Text>
+          <Text style={styles.note} testID={orneksizKarar ? "aipro-orneksiz-karar" : undefined}>
+            {orneksizKarar ? t("ai.pro.orneksizKarar") : ornekSozluk.uyari}
+          </Text>
+          {ornekSeciciAcik ? (
+            <OrnekSecici onKapat={() => setOrnekSeciciAcik(false)} />
+          ) : (
+            <View style={styles.ornekSatiri}>
+              <TouchableOpacity
+                style={[styles.ornekDugme, { minHeight: touch.min }]}
+                onPress={() => setOrnekSeciciAcik(true)}
+                accessibilityRole="button"
+                testID="aipro-ornek-sec"
+              >
+                <Text style={styles.ornekDugmeMetni}>{ornekSozluk.secKisa}</Text>
+              </TouchableOpacity>
+              {orneksizKarar ? null : (
+                <TouchableOpacity
+                  style={[styles.ornekDugme, styles.ornekDugmeIkincil, { minHeight: touch.min }]}
+                  onPress={() => setOrneksizKarar(true)}
+                  accessibilityRole="button"
+                  testID="aipro-orneksiz-devam"
+                >
+                  <Text style={styles.ornekDugmeMetni}>{t("ai.pro.orneksizDevam")}</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
+        </View>
+      ) : null}
 
       {/* ADIM 1 — MODEL: yalnız araştırma kipinde (karar #13: gizleme SİMETRİK). */}
       {arastirmaKipi ? (
@@ -2272,6 +2314,11 @@ const styles = StyleSheet.create({
   toggle: { borderRadius: 12, padding: spacing.md, alignItems: "center" },
   toggleStart: { backgroundColor: "#7c3aed" },
   toggleStop: { backgroundColor: "#ef4444" },
+  ornekAdimi: { gap: spacing.xs, padding: spacing.sm, borderWidth: 1, borderColor: "#334155", borderRadius: 10 },
+  ornekSatiri: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  ornekDugme: { borderRadius: 10, backgroundColor: colors.primary, paddingHorizontal: spacing.md, justifyContent: "center" },
+  ornekDugmeIkincil: { backgroundColor: "#1e293b", borderWidth: 1, borderColor: "#64748b" },
+  ornekDugmeMetni: { color: "#fff", fontWeight: "700", fontSize: typography.small },
   toggleHazirlikDurdur: { backgroundColor: "#1e293b", borderWidth: 1, borderColor: "#64748b" },
   toggleText: { color: "#fff", fontWeight: "800", fontSize: typography.body },
   table: { backgroundColor: "#0f172a", borderRadius: 10, overflow: "hidden", borderWidth: 1, borderColor: "#1e293b" },

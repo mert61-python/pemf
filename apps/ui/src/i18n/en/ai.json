@@ -1402,6 +1402,8 @@
       "gosterEtiket": "Show the closed proposal again",
       "not": "Proposal closed — the live view continues. If the target position changes, the proposal opens again; press 'Show proposal' to see it now."
     },
+    "orneksizDevam": "Continue without a sample",
+    "orneksizKarar": "Continuing without a sample: the session is saved without being linked to any record; you will not be asked again at Start. Selecting a sample cancels this choice.",
     "planDisiBobin": "Coil {{id}} was removed from the AI Pro plan",
     "profil": {
       "fantom": {

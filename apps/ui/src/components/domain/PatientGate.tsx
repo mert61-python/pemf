@@ -44,9 +44,14 @@ interface Hasta { id: string; name: string; species?: string; operator_email?: s
  *   (başlatma yolundaki sert kontrol); bu bileşen orada yalnız seçimi kolaylaştırır.
  *   `false` (varsayılan) → AI Hub gibi güvenlik-kritik kontrol İÇERMEYEN ekranlarda sert kapı.
  */
-export function PatientGate({ children, soft = false }: { children: React.ReactNode; soft?: boolean }) {
+/**
+ * UX-036 (istem 136B G5b-3a): kapının satır içi SEÇİCİSİ (liste + arama + "ekle → Hastalar sekmesi") ayrı bileşen — AI Pro araştırma
+ * panelinde akışın 1. adımı olarak da kullanılır (eskiden "seçilmedi" sorusu Başlat'a basınca çıkıyor, seçici sayfanın en üstündeydi).
+ * Davranış PatientGate'tekiyle AYNI (kapsam süzgeci, kimlik istemi, profil sözlüğü); seçim AppNavContext'e yazılır.
+ */
+export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   const { t } = useTranslation();
-  const { selectedPatient, setSelectedPatient, navigateTo } = useAppNav();
+  const { setSelectedPatient, navigateTo } = useAppNav();
   const { isExpert, isResearcher } = useUserMode();
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
   // ⚠️ D2.68 (B-6.12): KVKK kapsam TEK KAYNAĞI. Seçici eskiden `/patients`ın TAMAMINI listeliyordu → ev sahibi başka
@@ -57,8 +62,6 @@ export function PatientGate({ children, soft = false }: { children: React.ReactN
   const myEmail = (op?.operatorEmail || "").toLowerCase();
   // Y115: kayıtlı operatörlü cihazda ev sahibinin seçicisi sahipsiz hayvanı GÖSTERMEZ (analiz yazılamaz).
   const kapsam = effectiveScope("all", { isExpert, isResearcher, operatorKayitli: (op?.operators?.length ?? 0) > 0 });
-
-  const [acik, setAcik] = useState(false);
   const [liste, setListe] = useState<Hasta[] | null>(null);
   const [ara, setAra] = useState("");
 
@@ -67,17 +70,17 @@ export function PatientGate({ children, soft = false }: { children: React.ReactN
     setListe(r?.data ?? []);
   }, []);
 
-  useEffect(() => { if (acik && liste === null) void yukle(); }, [acik, liste, yukle]);
+  useEffect(() => { if (liste === null) void yukle(); }, [liste, yukle]);
 
   const sec = (h: Hasta) => {
     setSelectedPatient({ id: h.id, name: h.name });
-    setAcik(false);
     setAra("");
+    onKapat();
   };
 
   /** SAHİP KARARI 2026-08-08: "Hasta Ekle" satır-içi form AÇMAZ → Hastalar sekmesine götürür.
    *  Hasta yönetimi tek yerde toplanır ve orada sahip/yaş/kilo gibi alanlar da doldurulabilir. */
-  const hastalaraGit = () => { setAcik(false); navigateTo("patients"); };
+  const hastalaraGit = () => { onKapat(); navigateTo("patients"); };
 
   // ⚠️ DENETİM 2026-08-17: ham `toLowerCase()` Türkçe'de İ→'i'+U+0307 ürettiği için "İpek" kaydı
   // "ipek" ile aranınca "Eşleşme yok." veriyordu. (Arama BOŞKEN tam liste gösterilip seçtirildiği
@@ -85,11 +88,11 @@ export function PatientGate({ children, soft = false }: { children: React.ReactN
   const kapsamli = (liste ?? []).filter((h) => inScope(h, kapsam, myEmail));
   const suzulmus = kapsamli.filter((h) => aramaEslesir(h.name, ara));
 
-  const secici = (
+  return (
     <View style={{ gap: spacing.sm }}>
       <View style={styles.secHead}>
         <Text style={styles.secTitle}>{S.secKisa}</Text>
-        <IconButton label={t("ortak.kapat")} onPress={() => setAcik(false)}>
+        <IconButton label={t("ortak.kapat")} onPress={onKapat}>
           <X color={colors.textMuted} size={rs(17)} />
         </IconButton>
       </View>
@@ -131,6 +134,18 @@ export function PatientGate({ children, soft = false }: { children: React.ReactN
   // kartlarına girilen değerler "hasta seçin" uyarısından sonra hasta seçilince siliniyordu. Üst kısım (kart / şerit) tek öğe.
   // Kapı: screens/__tests__/Y469-ControlScreen-hasta-secimi-bobin-ayarlari.test.tsx.
   // ── Seçili hasta yok → KAPI (soft kipte çocuklar yine render edilir) ────────
+}
+
+export function PatientGate({ children, soft = false }: { children: React.ReactNode; soft?: boolean }) {
+  const { t } = useTranslation();
+  const { selectedPatient, navigateTo } = useAppNav();
+  const { isExpert, isResearcher } = useUserMode();
+  const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
+  // D2.68 / Y115 kapsam kuralı seçicide (`OrnekSecici`) — TEK KAYNAK.
+  const [acik, setAcik] = useState(false);
+  const hastalaraGit = () => { setAcik(false); navigateTo("patients"); };
+  const secici = <OrnekSecici onKapat={() => setAcik(false)} />;
+
   if (!selectedPatient?.name) {
     return (
       <>
