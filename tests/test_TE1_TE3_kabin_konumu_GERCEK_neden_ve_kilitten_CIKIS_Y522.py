@@ -59,10 +59,11 @@ def test_KRITIK_TE1_ORTUYOR_yalniz_SAYI_nedeninde_KAMERA_YERI_gercek_nedeni_soyl
 
 
 def test_KRITIK_TE1_kamera_oynamis_iletisi_CIKIS_yolunu_soyler_kendiliginden_DEMEZ():
-    """Hazırlıkta konum KENDİLİĞİNDEN yenilenmiyordu (yalnız sürüş döngüsünde) — ileti bunu vaat etmez, düğmeyi söyler."""
+    """Hazırlıkta konum KENDİLİĞİNDEN yenilenmiyordu (yalnız sürüş döngüsünde) — ileti bunu vaat etmez, düğmeyi söyler.
+    INC-B-20 (R4a-6 MET-2): panelin düğmesi UX-080'den beri "İşaretleri denetle ve sürdür" — ileti o adı söyler."""
     for dil, dugme, yasak in (
-        ("tr", "'İşaretleri denetle'", "kendiliğinden"),
-        ("en", "'Check markers'", "automatically"),
+        ("tr", "'İşaretleri denetle ve sürdür'", "kendiliğinden"),
+        ("en", "'Check markers and continue'", "automatically"),
     ):
         m = iy.katalog("sunucu", dil)["ai.pemf.kapi.kameraOynamis"]
         assert dugme in m and yasak not in m, (dil, m)
