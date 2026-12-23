@@ -126,17 +126,23 @@ export function DashboardScreen() {
   });
   // UX-003 / 042 / 111: iş kartları yalnız BOŞTA — seans (kancada sürse de) / enerjili bobin varken ekranın işi izlemek ve durdurmak.
   const bosta = !kancaSeansi && !hardwareRunning;
-  const { navigateTo, selectedPatient, setSelectedPatient, kontrolHafizasi } = useAppNav();
+  const { navigateTo, setSelectedPatient, kontrolHafizasi } = useAppNav();
   // INC-A-28 (DG-1): Ana Ekran'daki seans kartından durdurulan seansın da gözlem notu sorulur — Kontrol'le AYNI kural (UX-001: teyitsiz
   // durdurmada ve ACİL DURDUR mandalı kuruluyken açılmaz; enerjili bobin varken görünmez).
-  const { gozlem, kapat: gozlemKapat } = useGozlemNotuKenari({
+  // INC-A-40 (VG-1): not YALNIZ bu kartın Durdur'unda sorulur (benimsenen seansta oradaki hekimin notu ezilmez); ad SEANSIN hastasından
+  // (canlı durum) — son seçilen hasta başka hayvan olabilir.
+  const { gozlem, kapat: gozlemKapat, kendiDurdurmaBasildi } = useGozlemNotuKenari({
     isActive: seansAktif,
     treatment,
-    patientName: selectedPatient?.name || snapshot.patient?.name || "",
+    patientName: snapshot.patient?.name || "",
     dbSessionId: dbSessionId ?? null,
     durdurmaTeyitsiz,
     mandalAktif: snapshot.estopMandali?.aktif === true,
   });
+  const kartDurdur = () => {
+    kendiDurdurmaBasildi();
+    return stopSession();
+  };
   // INC-A-39 (1): pencere (RN Modal, içinde ACİL DURDUR yok) kayan ACİL DURDUR görünürken AÇILMAZ — kural Kontrol'le tek kaynak.
   const gozlemGosterilebilir = useGozlemNotuGosterilebilir(snapshot);
   const { isCompact } = useResponsive();
@@ -207,7 +213,7 @@ export function DashboardScreen() {
             odakBobinSayisi={wsSeans ? wsSeans.odakBobinSayisi ?? null : null}
             bobinFrekanslari={coils.filter((c) => c.running).map((c) => c.frequencyHz)}
             baslatmaTuru={seansKarti.baslatmaTuru ?? null}
-            onStop={stopSession}
+            onStop={kartDurdur}
             onEmergencyStop={emergencyStop}
             loading={sessionStopping}
             stopping={stopping}

@@ -52,6 +52,7 @@ let mockMod = "veterinarian";
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockMod, setUserMode: jest.fn() }) }));
 
 import { fireEvent, render } from "@testing-library/react-native";
+import i18n from "i18next";
 import React from "react";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 
@@ -68,12 +69,15 @@ const pencere = (u: ReturnType<typeof render>) => {
   const el = u.queryByTestId("gozlem-penceresi");
   return el ? (JSON.parse(el.props.children as string) as { session: Record<string, unknown>; numune: boolean }) : null;
 };
-/** Seans Ana Ekran'da sürerken çiz, sonra kancada kapat (kartın Durdur'u → `isActive` false). */
+/** INC-A-40 (VG-1): not YALNIZ Ana Ekran kartının kendi Durdur'unda — kapanıştan önce basılır. */
+const kartDurdur = (u: ReturnType<typeof render>) => fireEvent.press(u.getByLabelText(i18n.t("seans.kart.durdurEtiketi")));
+/** Seans Ana Ekran'da sürerken çiz, kartın Durdur'una bas, sonra kancada kapat (`isActive` false). */
 const durdur = (o: { teyitsiz?: boolean; snapSonra?: Record<string, unknown> } = {}) => {
   mockKanca = { isActive: true, treatment: TEDAVI, dbSessionId: 41, durdurmaTeyitsiz: () => o.teyitsiz === true };
   mockSnap = anlik({ coils: bobinler(true) });
   const u = render(<DashboardScreen />);
   expect(pencere(u)).toBeNull();
+  kartDurdur(u);
   mockKanca = { ...mockKanca, isActive: false, treatment: null };
   mockSnap = anlik(o.snapSonra);
   u.rerender(<DashboardScreen />);
@@ -132,6 +136,7 @@ describe("INC-A-28 — Ana Ekran'dan durdurulan seansın gözlem notu sorulur", 
     fireEvent.press(u.getByTestId("gozlem-penceresi"));
     mockKanca = { isActive: true, treatment: TEDAVI, dbSessionId: 42, durdurmaTeyitsiz: () => false };
     u.rerender(<DashboardScreen />);
+    kartDurdur(u);
     mockKanca = { ...mockKanca, isActive: false, treatment: null };
     u.rerender(<DashboardScreen />);
     expect(pencere(u)?.session).toMatchObject({ obsKey: 2, dbSessionId: 42 });
@@ -144,6 +149,7 @@ describe("INC-A-28 — Ana Ekran'dan durdurulan seansın gözlem notu sorulur", 
     mockKanca = { isActive: true, treatment: TEDAVI, dbSessionId: null };
     mockSnap = anlik();
     const u = render(<DashboardScreen />);
+    kartDurdur(u);
     mockKanca = { isActive: false, treatment: null, dbSessionId: null };
     u.rerender(<DashboardScreen />);
     expect(pencere(u)?.session).toMatchObject({ dbSessionId: null, patientName: "Pamuk" });
@@ -153,6 +159,7 @@ describe("INC-A-28 — Ana Ekran'dan durdurulan seansın gözlem notu sorulur", 
     mockKanca = { isActive: true, treatment: { mode: "Manuel", frequencyHz: 10, intensityMt: 1 } as Kanca["treatment"], dbSessionId: 7 };
     mockSnap = anlik();
     const u = render(<DashboardScreen />);
+    kartDurdur(u);
     mockKanca = { isActive: false, treatment: null, dbSessionId: 7 };
     u.rerender(<DashboardScreen />);
     expect(pencere(u)?.session).toMatchObject({ mode: "Manuel", durationMinutes: 0 });

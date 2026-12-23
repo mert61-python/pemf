@@ -44,7 +44,8 @@ jest.mock("@/context/LiveDataContext", () => ({
 }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", setUserMode: jest.fn() }) }));
 
-import { render } from "@testing-library/react-native";
+import { fireEvent, render } from "@testing-library/react-native";
+import i18n from "i18next";
 import React from "react";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
@@ -67,11 +68,12 @@ const Ekran = () => (
 const pencereAcik = (u: ReturnType<typeof render>) => u.queryByTestId("gozlem-penceresi") !== null;
 const acilDurdurGorunur = (u: ReturnType<typeof render>) => u.queryByTestId("acil-durdur-cubugu") !== null;
 
-/** Seans sürerken (bobinler enerjili) çiz, sonra kancada teyitli kapat; `sonra` = kapanış anındaki canlı durum. */
+/** Seans sürerken (bobinler enerjili) çiz, kartın Durdur'una bas (INC-A-40), kancada teyitli kapat; `sonra` = kapanış anındaki canlı durum. */
 function durdur(sonra: Record<string, unknown>) {
   mockKanca = { isActive: true, treatment: TEDAVI, dbSessionId: 41, durdurmaTeyitsiz: () => false };
   mockSnap = anlik({ coils: bobinler(true), activeTreatment: { ...BOS_TEDAVI, isActive: true, mode: "Otomatik" } });
   const u = render(<Ekran />);
+  fireEvent.press(u.getByLabelText(i18n.t("seans.kart.durdurEtiketi")));
   mockKanca = { ...mockKanca, isActive: false, treatment: null };
   mockSnap = anlik(sonra);
   u.rerender(<Ekran />);

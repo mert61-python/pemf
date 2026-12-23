@@ -7,7 +7,7 @@
  * Bu kanca Kontrol'deki kuralın AYNISINI taşır (ControlScreen D:G5-S → A:G5b-2 sırasında; ortak kancaya geçiş orada):
  *  - her seansın (yükselen kenar) benzersiz `obsKey`'i — aynı adlı iki hastada not bulaşmaz (Denetim 2. tur [4.1]);
  *  - notun DB kimliği (`dbSessionId`, D1.66) seans sürerken saklanır;
- *  - düşen kenarda pencere açılır; AÇILMAZ: kancanın kendi durdurması teyitsizse (INC-G1-2 `durdurmaTeyitsiz`) · ACİL DURDUR mandalı
+ *  - düşen kenarda — YALNIZ ekranın kendi Durdur'u basıldıysa (INC-A-40) — pencere açılır; AÇILMAZ: kancanın kendi durdurması teyitsizse (INC-G1-2 `durdurmaTeyitsiz`) · ACİL DURDUR mandalı
  *    kuruluysa (UX-001 · Y562 karar 5 — mandal sonradan gelse de bekleyen not düşer).
  * Pencerenin GÖRÜNÜRLÜĞÜ çağıranın işidir — kural TEK yerde: `useGozlemNotuGosterilebilir` (aşağıda; Kontrol + Ana Ekran).
  */
@@ -45,8 +45,20 @@ export interface GozlemGirdisi {
   mandalAktif: boolean;
 }
 
-export function useGozlemNotuKenari(g: GozlemGirdisi): { gozlem: ObsSession | null; kapat: () => void } {
+/**
+ * `kendiDurdurmaBasildi` — INC-A-40 (VG-1, Y668 · R4a9-VG-1): çağıran ekranın KENDİ Durdur'u basılınca çağrılır; pencere YALNIZ o zaman açılır
+ * (kanca her kenarda sıfırlar — basış sonraki / benimsenen seansa taşınmaz). Benimsenen (başka cihazda başlatılıp orada biten / süresi dolan)
+ * seansın notu burada BOŞ formla sorulup oradaki hekimin notunu EZMEZ (backend `patient_notes` üzerine yazar, iz metni tutmaz — D2.43).
+ */
+export interface GozlemKenari {
+  gozlem: ObsSession | null;
+  kapat: () => void;
+  kendiDurdurmaBasildi: () => void;
+}
+
+export function useGozlemNotuKenari(g: GozlemGirdisi): GozlemKenari {
   const { isActive, treatment, patientName, dbSessionId, durdurmaTeyitsiz, mandalAktif } = g;
+  const kendiDurdurduRef = useRef(false);
   const [gozlem, setGozlem] = useState<ObsSession | null>(null);
   const sonSeansRef = useRef<ObsSession | null>(null);
   const oncekiAktifRef = useRef(isActive);
@@ -70,9 +82,10 @@ export function useGozlemNotuKenari(g: GozlemGirdisi): { gozlem: ObsSession | nu
   }, [isActive, treatment, patientName, dbSessionId]);
 
   useEffect(() => {
-    if (oncekiAktifRef.current && !isActive && sonSeansRef.current && !durdurmaTeyitsiz?.()) {
+    if (oncekiAktifRef.current && !isActive && sonSeansRef.current && !durdurmaTeyitsiz?.() && kendiDurdurduRef.current) {
       setGozlem(sonSeansRef.current);
     }
+    kendiDurdurduRef.current = false; // INC-A-40: basış YALNIZ o seansın kapanışına sayılır (sonraki / benimsenen seansa taşınmaz)
     oncekiAktifRef.current = isActive;
     // Kenar YALNIZ `isActive` değişince değerlendirilir (Kontrol'le aynı). Mandal burada DENETLENMEZ: aşağıdaki etki bekleyen notu düşürür,
     // çağıranın görünürlük koşulu da mandalda gizler (eşdeğer — mutant kanıtı).
@@ -83,5 +96,11 @@ export function useGozlemNotuKenari(g: GozlemGirdisi): { gozlem: ObsSession | nu
     if (mandalAktif && gozlem) setGozlem(null);
   }, [mandalAktif, gozlem]);
 
-  return { gozlem, kapat: () => setGozlem(null) };
+  return {
+    gozlem,
+    kapat: () => setGozlem(null),
+    kendiDurdurmaBasildi: () => {
+      kendiDurdurduRef.current = true;
+    },
+  };
 }
