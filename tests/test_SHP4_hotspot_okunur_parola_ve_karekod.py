@@ -127,8 +127,10 @@ def test_KRITIK_uretilen_parola_OKUNUR_bicimde_listeden_ve_her_seferinde_FARKLI(
 
 
 @ps51_gerek
-def test_secim_YANSIZ_tum_aralik_listenin_SONU_ve_00_99_hepsi_cikar(tmp_path):
-    """% 1000 / ilk yarı / rakamda 10–99 gibi yanlı ya da kesik seçim → listenin son 24 kelimesi ya da bazı rakamlar HİÇ çıkmaz."""
+def test_secim_TUM_ARALIK_kapsanir_ve_rakam_RET_ornekleme_YANSIZ(tmp_path):
+    """% 1000 / ilk yarı / rakamda 10–99 gibi kesik seçim → listenin son 24 kelimesi ya da bazı rakamlar HİÇ çıkmaz (kapsama). INC-E-10:
+    ad yalnız kapsamayı söylüyordu — rakamdaki RET örneklemesi (bayt < 200) kaldırılırsa (bayt % 100) 00–55 olasılığı 0,56 → 0,656 olur:
+    2000 üretimde oran 0,56 ± 5σ ([0,505; 0,615]) içinde olmalı (yanlış alarm ~6e-7)."""
     sonuc, _ = _islevle(tmp_path, "1..2000 | ForEach-Object { Write-Output ('SONUC=' + (New-PemfHotspotParolasi)) }")
     k = _kelimeler()
     son = set(k[1000:])
@@ -137,6 +139,10 @@ def test_secim_YANSIZ_tum_aralik_listenin_SONU_ve_00_99_hepsi_cikar(tmp_path):
     assert len(cikan) > 900, len(cikan)
     rakam = {p[-2:] for p in sonuc}
     assert rakam == {f"{i:02d}" for i in range(100)}, sorted({f"{i:02d}" for i in range(100)} - rakam)
+    oran = sum(int(p[-2:]) <= 55 for p in sonuc) / len(sonuc)
+    assert 0.505 <= oran <= 0.615, (
+        f"rakam seçimi YANLI (00–55 oranı {oran:.3f}; yansız 0,56) — ret örneklemesi bozulmuş olabilir"
+    )
 
 
 def test_KRITIK_kriptografik_RNG_ve_Get_Random_YOK():
@@ -409,10 +415,25 @@ def _coz_png(yanit) -> str:
     assert d.startswith("data:image/png;base64,")
     img = cv2.imdecode(np.frombuffer(base64.b64decode(d.split(",", 1)[1]), np.uint8), cv2.IMREAD_GRAYSCALE)
     assert img is not None and min(img.shape) >= 200, "karekod ekranda okunur büyüklükte değil"
-    metin, _, _ = cv2.QRCodeDetector().detectAndDecode(
-        cv2.copyMakeBorder(img, 40, 40, 40, 40, cv2.BORDER_CONSTANT, value=255)
+    # INC-E-10: yapay kenar EKLENMEZ (eskiden 40 px eklenip çözülüyordu — sunucunun sessiz bölgesi ölçülmüyordu); bölge ≥ 4 modül.
+    assert _sessiz_bolge_modul(img) >= 4, (
+        f"karekod sessiz bölgesi {_sessiz_bolge_modul(img):.1f} modül (< 4) — telefon kamerası seçemeyebilir"
     )
+    metin, _, _ = cv2.QRCodeDetector().detectAndDecode(img)
     return metin
+
+
+def _sessiz_bolge_modul(img) -> float:
+    """Dört kenarın EN DARI (modül cinsinden). Modül pikseli = sol üst bulucu desenin ilk koyu satırındaki koyu koşu / 7."""
+    import numpy as np
+
+    koyu = img < 128
+    satirlar, sutunlar = np.where(koyu.any(axis=1))[0], np.where(koyu.any(axis=0))[0]
+    ust, alt, sol, sag = satirlar[0], img.shape[0] - 1 - satirlar[-1], sutunlar[0], img.shape[1] - 1 - sutunlar[-1]
+    ilk = koyu[ust]
+    kosu = int(np.argmin(ilk[sol:])) if not ilk[sol:].all() else len(ilk) - sol
+    modul = kosu / 7
+    return min(ust, alt, sol, sag) / modul
 
 
 def test_KRITIK_uc_cihaz_ekranina_KAREKOD_kamera_okur_ag_ve_parola_DOGRU_onbellege_GIRMEZ(uc, caplog):

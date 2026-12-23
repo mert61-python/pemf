@@ -243,3 +243,35 @@ test("SHP-4: düğme dokunma hedefi ≥ touch.min (44 px) yükseklik", async () 
   const s = StyleSheet.flatten(ekran.getByTestId(DUGME).props.style as ViewStyle) as ViewStyle;
   expect(Number(s.minHeight)).toBeGreaterThanOrEqual(touch.min);
 });
+
+test("KRİTİK INC-E-10: 'bu karekodu okutun' yönergesi YALNIZ karekod varken — yüklenirken ve alınamadığında YOK", async () => {
+  let birak: (v: unknown) => void = () => {};
+  const bekleyen = new Promise((c) => {
+    birak = c;
+  });
+  mockGet.mockReset().mockImplementation((yol: string) =>
+    yol === "/gateway/hotspot-karekod" ? bekleyen : Promise.resolve(CIHAZ(P1)),
+  );
+  const YONERGE = i18n.t("ayarlar.sistemDurumu.wifiKarekodYonerge"); // METİNLE (test kimliğiyle değil — eski kodda kimlik yoktu)
+  const ekran = render(<GatewayStatusPanel />);
+  await waitFor(() => expect(ekran.queryByTestId(DUGME)).not.toBeNull());
+  await act(async () => {
+    fireEvent.press(ekran.getByTestId(DUGME));
+  });
+  expect(ekran.queryByText(YONERGE)).toBeNull(); // yükleniyor
+  await act(async () => birak(null));
+  expect(ekran.queryByTestId("sistem-durumu-wifi-karekod-yok")).not.toBeNull();
+  expect(ekran.queryByText(YONERGE)).toBeNull(); // alınamadı → "okutun" demez
+  expect(ekran.queryByTestId(PAROLA_ID)).not.toBeNull(); // elle yazma yolu yine var
+});
+
+test("KARŞIT INC-E-10: karekod gelince yönerge karekodla BİRLİKTE çizilir", async () => {
+  kur([CIHAZ(P1)]);
+  const ekran = render(<GatewayStatusPanel />);
+  await waitFor(() => expect(ekran.queryByTestId(DUGME)).not.toBeNull());
+  await act(async () => {
+    fireEvent.press(ekran.getByTestId(DUGME));
+  });
+  await waitFor(() => expect(ekran.queryByTestId(KAREKOD_ID)).not.toBeNull());
+  expect(ekran.queryByTestId("sistem-durumu-wifi-karekod-yonerge")).not.toBeNull();
+});

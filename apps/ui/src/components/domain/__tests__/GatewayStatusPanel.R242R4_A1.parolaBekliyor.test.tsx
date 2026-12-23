@@ -30,8 +30,8 @@ afterEach(async () => {
 });
 
 test.each([
-  ["tr", "Bu Wi-Fi hâlâ önceki parolasıyla açık. Bu cihaza özel yeni parola için PEMF Vet Client'ı kapatıp yeniden açın; parola burada görünür."],
-  ["en", "This Wi-Fi is still on with its previous password. For the new password unique to this device, close PEMF Vet Client and open it again; the password will appear here."],
+  ["tr", "Bu Wi-Fi hâlâ önceki parolasıyla açık. Bu cihaza özel yeni parola için PEMF Vet Client'ı kapatıp yeniden açın; sonra burada “Telefonu bu Wi-Fi'ye bağla” düğmesi çıkar."], // INC-E-10: SHP-4'ten beri parola satırı yok — düğmeyi söyler
+  ["en", "This Wi-Fi is still on with its previous password. For the new password unique to this device, close PEMF Vet Client and open it again; a “Connect a phone to this Wi-Fi” button then appears here."],
 ])("KRİTİK R4-A.1: parola henüz üretilmediyse neden + eylem yazar, parola satırı YOK (%s)", async (dil, beklenen) => {
   await act(async () => {
     await i18n.changeLanguage(dil);

@@ -263,6 +263,9 @@ def _karekod_png(metin: str) -> bytes:
     import cv2
 
     kare = cv2.QRCodeEncoder.create().encode(metin)
+    # INC-E-10: cv2 kodlayıcısı yalnız 2 modül sessiz bölge bırakıyor (standart ≥ 4); koyu / desenli ekran zemininde telefon kamerası
+    # karekodu seçemeyebilir → her kenara 4 modül beyaz (toplam 6). Test yapay kenar EKLEMEDEN çözer ve bölgeyi ölçer.
+    kare = cv2.copyMakeBorder(kare, 4, 4, 4, 4, cv2.BORDER_CONSTANT, value=255)
     ok, png = cv2.imencode(".png", cv2.resize(kare, None, fx=8, fy=8, interpolation=cv2.INTER_NEAREST))
     # Ulaşılamaz kol (kanıt): cv2'nin PNG kodlayıcısı geçerli 2B uint8 görüntüde düşmez.
     if not ok:  # pragma: no cover — ulaşılamaz (yukarıdaki not)

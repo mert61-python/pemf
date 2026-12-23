@@ -197,15 +197,20 @@ function WifiBaglaKutusu({ ssid, parola }: { ssid: string; parola: string }) {
       </TouchableOpacity>
       {acik && (
         <View style={styles.wifiIcerik}>
-          <Text style={styles.hotspotParola}>{t("ayarlar.sistemDurumu.wifiKarekodYonerge")}</Text>
+          {/* INC-E-10: "bu karekodu okutun" yönergesi YALNIZ karekod varken (eskiden yüklenirken / alınamadığında da çiziliyordu). */}
           {karekod ? (
-            <Image
-              source={{ uri: karekod }}
-              style={styles.karekod}
-              resizeMode="contain"
-              accessibilityLabel={t("ayarlar.sistemDurumu.wifiKarekodEtiketi")}
-              testID="sistem-durumu-wifi-karekod"
-            />
+            <>
+              <Text style={styles.hotspotParola} testID="sistem-durumu-wifi-karekod-yonerge">
+                {t("ayarlar.sistemDurumu.wifiKarekodYonerge")}
+              </Text>
+              <Image
+                source={{ uri: karekod }}
+                style={styles.karekod}
+                resizeMode="contain"
+                accessibilityLabel={t("ayarlar.sistemDurumu.wifiKarekodEtiketi")}
+                testID="sistem-durumu-wifi-karekod"
+              />
+            </>
           ) : karekod === null ? (
             <Text style={styles.hotspotParola} testID="sistem-durumu-wifi-karekod-yok">
               {t("ayarlar.sistemDurumu.wifiKarekodYok")}
