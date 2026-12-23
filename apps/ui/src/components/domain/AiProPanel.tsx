@@ -1599,8 +1599,13 @@ export function AiProPanel({
   /** INC-B-18 (erken inceleme B:G5b-3a, Y650): kamera kare vermiyor / koptu / hazırlık kamera hatasıyla durdu → AI Pro'daki kabin kamerası
    *  kartı (UX-088 özet) GİZLENMEZ — iletiler kullanıcıyı onun «Kameraları tara»sına yönlendiriyor. Sorun görüldükten sonra kamera yeniden
    *  kare verene dek açık kalır (ileti "hazırlığı durdurup … tara" der; durdurunca `kameraKareYok` düşer). GEÇ GELEN VERİ: her çizimde. */
+  // INC-B-28 (1) (R4a-8 X-2, Y665): kapı "seçili kamera kalibrasyonun kamerası değil" derken (yanlış kamera kare veriyor — üç tetik çalışmaz)
+  // şerit "kalibrasyon yapılan kabin kamerasını seçin" der → kart görünür (seçim başka yerde yalnız sihirbazın 1. adımında).
   const kameraSorunuSimdi =
-    kameraKareYok || kameraKoptu || (!!hazirlikHata && hazirlikHataKodu.startsWith("kamera"));
+    kameraKareYok ||
+    kameraKoptu ||
+    (!!hazirlikHata && hazirlikHataKodu.startsWith("kamera")) ||
+    kapiEylemKodu === "kalibrasyon_kamera_farkli";
   const [kameraSorunuGoruldu, setKameraSorunuGoruldu] = useState(false);
   useEffect(() => {
     if (kameraSorunuSimdi) setKameraSorunuGoruldu(true);
