@@ -101,7 +101,7 @@ it("AP-12: kedi başlat düğmesi seçili frekansı yazar", async () => {
   expect(u.getByText("🚀 AI Pro Başlat (147 Hz)")).toBeTruthy();
 });
 
-it("AP-21: hazırlık şeridinde metin kabı ESNER (flex 1, minWidth 0) — uzun kapı nedeni Vazgeç'i şeritten taşırmaz", async () => {
+it("AP-21: hazırlık şeridinde metin kabı ESNER (flex 1, minWidth 0) — uzun kapı nedeni şeritten taşmaz (UX-084: araştırmada 'Vazgeç' YOK, çıkış ana düğme)", async () => {
   mockDurum = { active: false, localized: false, hazirlikActive: true, model: "petri", hazirlikGecenSn: 5, kosulsuz: false,
     kapiUyari: "Kuyu ızgarası doğrulanamadı — kuyular görünür olsun (sensör ya da kablo üstlerini örtmesin), plaka düz dursun ve kabin ışığı açık olsun." };
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />);
@@ -110,6 +110,6 @@ it("AP-21: hazırlık şeridinde metin kabı ESNER (flex 1, minWidth 0) — uzun
   const kap = StyleSheet.flatten(u.getByTestId("aipro-hazirlik-metin-kap").props.style);
   expect(kap.flex).toBe(1);
   expect(kap.minWidth).toBe(0);
-  const vazgec = StyleSheet.flatten(u.getByLabelText("Hazırlığı iptal et").props.style);
-  expect(vazgec.flexShrink).toBe(0);
+  expect(u.queryByLabelText("Hazırlığı iptal et")).toBeNull();
+  expect(u.queryAllByTestId("ai-pro-hazirlik-durdur")).toHaveLength(1);
 });

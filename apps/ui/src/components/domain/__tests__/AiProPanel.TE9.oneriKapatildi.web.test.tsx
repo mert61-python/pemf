@@ -145,7 +145,7 @@ it("TE-9: konum BİLİNMİYORSA (WS konum taşımıyor) kendiliğinden açılmaz
   await ilerle(9000, 3000);
   expect(cagrilar("/ai/pro/propose").length).toBe(oneri0);
   expect(u.getByTestId("aipro-oneri-kapatildi")).toBeTruthy();
-  await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("ai.pro.hazirlikIptal"))); });
+  await act(async () => { fireEvent.press(u.getByTestId("ai-pro-hazirlik-durdur")); }); // UX-084: araştırmada tek çıkış ana düğme
   await ilerle(1000);
   mockDurum = { active: false, localized: false, model: "petri" };
   await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });

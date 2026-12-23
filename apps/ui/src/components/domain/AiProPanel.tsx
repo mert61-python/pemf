@@ -1607,7 +1607,12 @@ export function AiProPanel({
   const baslatKapali = !running && (arastirmaMobilKapali || (arastirmaKipi && !hedefModeli) || fantomKalinligiYok);
   /** ⚠️ GI3 GB-B5 · D1.82 · Y47 (sahip): ana düğmenin kilidi YALNIZ başlatma yönünde. Çalışırken `busy` (kendi `/ai/pro/stop` isteği
    *  askıda, ≤ 8 sn) yalnız görünümdür — eskiden `disabled={busy || baslatKapali}` ikinci Durdur basışını yutuyordu (idempotent STOP). */
-  const toggleKilitli = !running && (busy || baslatKapali);
+  /** UX-084 (istem 136B G5b-3a): araştırmada hazırlık sürerken AYNI işi yapan 4 çıkış vardı (pasif görünümlü "Hazırlanıyor…" — basınca
+   *  hazırlığı YENİDEN başlatıyordu —, ayrı "Hazırlığı durdur", şeritte "Vazgeç", üstte "‹ Geri") → ana düğme "Hazırlığı durdur" olur,
+   *  öbürleri kalkar (kedi ekranı AYNEN). Tek çıkış HİÇ kilitlenmez (Y47: kilit yalnız başlatma yönünde — hazırlık sürerken kart
+   *  yoklaması `fantomEksik`'i sonradan getirse de durdurulabilir). */
+  const hazirlikCikisi = arastirmaKipi && hazirlik && !running;
+  const toggleKilitli = !running && !hazirlikCikisi && (busy || baslatKapali);
   /** Y142: kedi panelinde sürüş KAPALI (durum ucu söyledi) → başlatma düğmesi yalnız analiz + öneri yapar ve bunu SÖYLER. */
   const kediSurusKapali = !arastirmaKipi && kediSurusAcik === false;
   const baslatKapaliNedeni = arastirmaMobilKapali
@@ -1651,9 +1656,9 @@ export function AiProPanel({
         hata={pencereHatasi}
       />
       {/* SİHİRBAZ (yalnız araştırma): neredeyim + geri nasıl dönerim. Veterinerde RENDER EDİLMEZ →
-          bugünkü ekran birebir korunur. */}
+          bugünkü ekran birebir korunur. UX-084: hazırlıkta "‹ Geri" (aynı `vazgec`) kalktı — tek çıkış ana düğme "Hazırlığı durdur". */}
       {arastirmaKipi ? (
-        <AdimGostergesi adim={adim} onGeri={hazirlik ? vazgec : undefined} geriEtiketi={t("ai.pro.adim.geri")} />
+        <AdimGostergesi adim={adim} geriEtiketi={t("ai.pro.adim.geri")} />
       ) : null}
 
       {/* GİRİŞ CÜMLESİ: bir iddia değil KURAL — bu ekran onay olmadan bobin çalıştırmaz. */}
@@ -1892,6 +1897,7 @@ export function AiProPanel({
               {oneriHatasi || seritMetni}
             </GenisletilebilirMetin>
           </View>
+          {hazirlikCikisi ? null : (
           <TouchableOpacity
             style={styles.hazirlikIptal}
             onPress={vazgec}
@@ -1900,6 +1906,7 @@ export function AiProPanel({
           >
             <Text style={styles.hazirlikIptalMetin}>{t("ortak.vazgec")}</Text>
           </TouchableOpacity>
+          )}
         </View>
       ) : null}
       {/* TE-9: kapatılan öneri bastırıldı — canlı görüntü sürer; konum değişince kendiliğinden, şimdi görmek için düğme. */}
@@ -2011,35 +2018,40 @@ export function AiProPanel({
       <TouchableOpacity
         style={[
           styles.toggle,
-          running ? styles.toggleStop : styles.toggleStart,
-          (busy || baslatKapali) && { opacity: 0.5 },
+          running ? styles.toggleStop : hazirlikCikisi ? styles.toggleHazirlikDurdur : styles.toggleStart,
+          !hazirlikCikisi && (busy || baslatKapali) && { opacity: 0.5 },
         ]}
-        onPress={running ? stop : start}
+        onPress={running ? stop : hazirlikCikisi ? () => { void vazgec(); } : start}
+        testID={hazirlikCikisi ? "ai-pro-hazirlik-durdur" : undefined}
         disabled={toggleKilitli}
         accessibilityRole="button"
         accessibilityState={{ busy, selected: running, disabled: toggleKilitli }}
         accessibilityLabel={
           running
             ? t("ai.pro.dugme.durdurEtiket")
-            : kediSurusKapali
+            : hazirlikCikisi
+              ? t("ai.pro.dugme.hazirligiDurdurEtiket")
+              : kediSurusKapali
               ? t("ai.pro.dugme.analizOneriEtiket")
               : t("ai.pro.dugme.baslatEtiket")
         }
         accessibilityHint={
           running
             ? t("ai.pro.dugme.durdurIpucu")
-            : baslatKapali
+            : hazirlikCikisi
+              ? t("ai.pro.hazirlikIptal")
+              : baslatKapali
               ? baslatKapaliNedeni
               : kediSurusKapali
                 ? t("ai.pro.dugme.analizOneriIpucu")
                 : t("ai.pro.dugme.baslatIpucu")
         }
       >
-        <Text style={styles.toggleText} numberOfLines={1} adjustsFontSizeToFit>{running ? t("ai.pro.dugme.durdur") : hazirlik ? t("ai.pro.dugme.hazirlaniyor") : arastirmaKipi ? t("ai.pro.dugme.hazirligiBaslat") : kediSurusKapali ? t("ai.pro.dugme.analizOneri") : t("ai.pro.dugme.baslat", { f: frek })}</Text>
+        <Text style={styles.toggleText} numberOfLines={1} adjustsFontSizeToFit>{running ? t("ai.pro.dugme.durdur") : hazirlikCikisi ? t("ai.pro.dugme.hazirligiDurdur") : hazirlik ? t("ai.pro.dugme.hazirlaniyor") : arastirmaKipi ? t("ai.pro.dugme.hazirligiBaslat") : kediSurusKapali ? t("ai.pro.dugme.analizOneri") : t("ai.pro.dugme.baslat", { f: frek })}</Text>
       </TouchableOpacity>
       {/* ODD K-3 (ODK-B keşfi 18-11, sahip 14.png): hazırlık sürerken ana düğme pasif görünümlü "Hazırlanıyor…" ve iptal yalnız şeritteki
           küçük "Vazgeç"ti → hazırlıkta GÖRÜNÜR, büyük "Hazırlığı durdur" (aynı `vazgec`: önizleme durur, kamera bırakılır). */}
-      {hazirlik && !running ? (
+      {hazirlik && !running && !arastirmaKipi ? (
         <TouchableOpacity
           style={[styles.hazirlikDurdur, { minHeight: touch.min }]}
           onPress={vazgec}
@@ -2180,6 +2192,7 @@ const styles = StyleSheet.create({
   toggle: { borderRadius: 12, padding: spacing.md, alignItems: "center" },
   toggleStart: { backgroundColor: "#7c3aed" },
   toggleStop: { backgroundColor: "#ef4444" },
+  toggleHazirlikDurdur: { backgroundColor: "#1e293b", borderWidth: 1, borderColor: "#64748b" },
   toggleText: { color: "#fff", fontWeight: "800", fontSize: typography.body },
   table: { backgroundColor: "#0f172a", borderRadius: 10, overflow: "hidden", borderWidth: 1, borderColor: "#1e293b" },
   tr: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: "#1e293b" },

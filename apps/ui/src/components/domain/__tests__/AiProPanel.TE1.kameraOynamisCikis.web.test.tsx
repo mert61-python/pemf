@@ -71,7 +71,7 @@ async function petriHazirlik() {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />);
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  { const b = u.queryByLabelText("AI Pro otonom seansı başlat"); if (b) await act(async () => { fireEvent.press(b); }); } // UX-084: sunucu önizlemesi benimsendiyse ana düğme artık "Hazırlığı durdur" (yeniden başlatmaz)
   return u;
 }
 
@@ -127,11 +127,11 @@ it("TE-1: denetim sürerken 'aranıyor' görünür; hazırlık yeniden başlayı
   await act(async () => { bitir({ isaret: { gecerli: true, yazildi: true, eylem: null } }); await Promise.resolve(); });
   expect(u.getByTestId("aipro-isaret-sonucu")).toBeTruthy();
   mockDurum = { ...HAZIRLIK };
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  { const b = u.queryByLabelText("AI Pro otonom seansı başlat"); if (b) await act(async () => { fireEvent.press(b); }); } // UX-084: sunucu önizlemesi benimsendiyse ana düğme artık "Hazırlığı durdur" (yeniden başlatmaz)
   await ilerle(1);
   expect(u.queryByTestId("aipro-isaret-sonucu")).toBeNull();
   // yeni hazırlık iptal edilince ESKİ denetim sonucu GERİ GELMEZ (temizlendi, yalnız gizlenmedi)
-  await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("ai.pro.hazirlikIptal"))); });
+  await act(async () => { fireEvent.press(u.getByTestId("ai-pro-hazirlik-durdur")); }); // UX-084: araştırmada tek çıkış ana düğme
   await ilerle(1);
   expect(u.queryByTestId("aipro-isaret-sonucu")).toBeNull();
 });

@@ -88,7 +88,7 @@ it("KRİTİK S-AP.1: web önizlemesi sürerken sökülünce /hazirlik/durdur Gİ
   expect(cagrilar("/ai/pro/hazirlik/durdur")).toHaveLength(0);
   await act(async () => { u.rerender(<Kabuk goster />); });
   await bekle();
-  expect(u.getByText("🔎 Hazırlanıyor…")).toBeTruthy();
+  expect(u.getByTestId("ai-pro-hazirlik-durdur")).toBeTruthy(); // UX-084: araştırmada hazırlık göstergesi ana düğme "Hazırlığı durdur"
   expect(u.getByLabelText(/Petri Kuyu/).props.accessibilityState?.selected).toBe(true);
   expect(cagrilar("/ai/pro/hazirlik/baslat")).toHaveLength(1); // yeniden BAŞLATILMADI — sunucudaki sürer
 });
@@ -116,7 +116,7 @@ it("S-AP.1: bellek BOŞKEN (yeni açılış / başka masaüstü penceresi) sunuc
   const u = render(<Kabuk goster />);
   await bekle();
   expect(u.getByLabelText(/Petri Kuyu/).props.accessibilityState?.selected).toBe(true);
-  expect(u.getByText("🔎 Hazırlanıyor…")).toBeTruthy();
+  expect(u.getByTestId("ai-pro-hazirlik-durdur")).toBeTruthy(); // UX-084: araştırmada hazırlık göstergesi ana düğme "Hazırlığı durdur"
 });
 
 it("S-AP.1: geri açılan hazırlığın saati sunucunun GEÇEN süresinden sürer (120 sn tavanı ikisinde aynı anda)", async () => {
@@ -127,5 +127,5 @@ it("S-AP.1: geri açılan hazırlığın saati sunucunun GEÇEN süresinden sür
   await act(async () => {});
   for (let i = 0; i < 8; i++) await act(async () => { jest.advanceTimersByTime(1000); await Promise.resolve(); });
   expect(platformAlert).toHaveBeenCalledWith("Konumlandırma tamamlanamadı", expect.any(String));
-  expect(u.queryByText("🔎 Hazırlanıyor…")).toBeNull();
+  expect(u.queryByTestId("ai-pro-hazirlik-durdur")).toBeNull();
 });

@@ -65,7 +65,7 @@ const metin = (u: ReturnType<typeof render>) => JSON.stringify(u.toJSON());
 
 it("KRİTİK K-3: hazırlık sürerken GÖRÜNÜR 'Hazırlığı durdur' düğmesi — basınca hazırlık durur (yeniden BAŞLAMAZ)", async () => {
   const u = await hazirlikta();
-  expect(metin(u)).toContain("🔎 Hazırlanıyor…"); // durum göstergesi (kritik anahtar) AYNEN
+  // UX-084: araştırmada ana düğme hazırlıkta "Hazırlığı durdur" (kritik anahtarın DEĞERİ aynı; kedi ekranında AYNEN gösterilir — AiProPanel.UX084)
   const dugme = u.getByTestId("ai-pro-hazirlik-durdur");
   expect(dugme.props.accessibilityLabel).toBe("Hazırlığı durdur — kamera önizlemesi kapanır");
   expect(metin(u)).toContain("⏹ Hazırlığı durdur");

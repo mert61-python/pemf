@@ -275,14 +275,15 @@ it("KRİTİK: seans sürerken model DEĞİŞTİRİLEMEZ (kart kilitli + sebep)",
   expect(kart.props.accessibilityState?.disabled).toBe(true);
 });
 
-it("KRİTİK: sihirbaz adımı ve Geri — Geri sunucu önizlemesini BIRAKIR", async () => {
+it("KRİTİK: sihirbaz adımı; hazırlıktan TEK çıkış (UX-084: '‹ Geri' kalktı, ana düğme 'Hazırlığı durdur') sunucu önizlemesini BIRAKIR", async () => {
   const u = ciz();
   await act(async () => {});
   expect(u.getByLabelText("Adım 1 / 5: Model")).toBeTruthy();
   await act(async () => { fireEvent.press(u.getByLabelText(/Fantom Tümör/)); });
   expect(u.getByLabelText("Adım 2 / 5: Kamera")).toBeTruthy();
   await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
-  await act(async () => { fireEvent.press(u.getByLabelText(/Geri: önceki adıma dön/)); });
+  expect(u.queryByLabelText(/Geri: önceki adıma dön/)).toBeNull();
+  await act(async () => { fireEvent.press(u.getByTestId("ai-pro-hazirlik-durdur")); });
   expect((apiPost as jest.Mock).mock.calls.some((k) => k[0] === "/ai/pro/hazirlik/durdur")).toBe(true);
 });
 

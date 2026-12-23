@@ -85,7 +85,7 @@ async function petriHazirlik() {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />);
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  { const b = u.queryByLabelText("AI Pro otonom seansı başlat"); if (b) await act(async () => { fireEvent.press(b); }); } // UX-084: sunucu önizlemesi benimsendiyse ana düğme artık "Hazırlığı durdur" (yeniden başlatmaz)
   return u;
 }
 const govde = () => (platformAlert as jest.Mock).mock.calls.find((k) => k[0] === "Konumlandırma tamamlanamadı")?.[1] as string;
@@ -113,7 +113,7 @@ it("B6: kapı nedeni şeritte NEDEN + EYLEM (aranıyor değil); 45 sn ipucu kabi
 it("B6: kedi + web (kabin / sunucu kamerası) 2 dk → kabin iletisi, telefon YOK", async () => {
   const u = render(<AiProPanel patientName="Tekir" />);
   await act(async () => {});
-  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  { const b = u.queryByLabelText("AI Pro otonom seansı başlat"); if (b) await act(async () => { fireEvent.press(b); }); } // UX-084: sunucu önizlemesi benimsendiyse ana düğme artık "Hazırlığı durdur" (yeniden başlatmaz)
   await ilerle(122);
   const g = govde();
   expect(g).toContain("kabin kamerasında");
