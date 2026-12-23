@@ -289,6 +289,11 @@
     "sonTur": " Son tur: {{zaman}} — {{sayi}} hasta.",
     "sureEtiketi": "Saklama süresi {{gun}} gün"
   },
+  "servis": {
+    "kabinBaslik": "Kabin servisi",
+    "kabinGit": "AI Pro'yu aç",
+    "kabinYol": "Alan kalibrasyonu paketi, kalibrasyonsuz devam ve elle kalibrasyon AI Pro › Kabin kalibrasyonu › Servis penceresindedir."
+  },
   "sistemBilgi": {
     "baslik": "💻 Sistem Bilgileri",
     "calismaSuresi": "Çalışma Süresi",

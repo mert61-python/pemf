@@ -41,6 +41,7 @@ import { ayarBolumleri, type AyarBolumu } from "@/config/access";
 import type { UserMode } from "@/context/UserModeContext";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useAppNav } from "@/context/AppNavContext";
+import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
 import { espEtkinMi } from "@/services/bobinGorunurlugu";
 
 
@@ -59,7 +60,12 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const [bolumSecimi, setBolumSecimi] = useState<AyarBolumu>(baslangicBolumu ?? "hesap");
   const { contentWidth } = useResponsive();
   const { setUserMode, isExpert, isResearcher, userMode } = useUserMode();
-  const { navigateTo } = useAppNav();
+  const { navigateTo, kontrolHafizasi } = useAppNav();
+  // INC-E-29: Ayarlar › Servis → AI Pro (Kabin kalibrasyonu › Servis penceresi B'nin kartında).
+  const kabinServisineGit = () => {
+    kontrolHafizasinaYaz(kontrolHafizasi, "sekme", "aipro");
+    navigateTo("control");
+  };
   // SG.G3 (sahip, 2026-10-13: "araştırma profilinin ayarlar kısmında bunlar da olmalı … veri saklama süresi veri taşıma donanım
   // bakım"): bakım / taşıma / saklama kartları UZMAN profillerde (veteriner VEYA araştırma); Ev Sahibi'nde GİZLİ kalır (KVKK).
   // Profiller herkese açık (sahip kararı) → gerçek erişim genişlemez; uçlar profil bilmez. Taşıma ve saklama CİHAZ GENELİDİR.
@@ -1136,6 +1142,18 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
 
       {bolum === "servis" ? (
         <>
+      {/* INC-E-29 (Y660, B-G5b-3b XS-1): kabin servisi (alan kalibrasyonu paketi, kalibrasyonsuz devam, elle kalibrasyon) B'nin AI Pro ›
+          Kabin kalibrasyonu kartındaki "Servis" penceresinde KALIR (Y190: kamera seçimi o kartta; rota yok) — Ayarlar yalnız YÖNLENDİRİR,
+          içerik kopyalanmaz. Düğme Kontrol'ü AI Pro sekmesinde açar (Kontrol belleği `sekme`). */}
+      <Card style={styles.card}>
+        <Text style={styles.cardTitle}>{t("ayarlar.servis.kabinBaslik")}</Text>
+        <Text style={styles.helperText}>{t("ayarlar.servis.kabinYol")}</Text>
+        <TouchableOpacity style={styles.btnOutline} onPress={kabinServisineGit} testID="servis-kabin-git"
+          accessibilityRole="button" accessibilityLabel={t("ayarlar.servis.kabinGit")}>
+          <Text style={styles.btnOutlineText}>{t("ayarlar.servis.kabinGit")}</Text>
+        </TouchableOpacity>
+      </Card>
+
       {/* SHP-8 (a) (sahip Y549, 21-12): "Donanım Bakım ve Servis" kartı KALKTI. "Donanım Self-Test" yalnız ESP bobinlerine gider
           (`trigger_hardware_selftest` → `_esp_control_broadcast`; ESP sahada kapalı, STM dinlemez) → hiçbir şey yapmadan "gönderildi"
           diyordu; "Tüm PWM Sinyallerini Sıfırla" = bobinleri durdurmak, ACİL DURDUR'un zayıf eşi. Uçlar + ESP kodu SİLİNMEZ (Ö.4-Y7);

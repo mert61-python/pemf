@@ -84,8 +84,9 @@ export function varsayilanRota(mode: UserMode): RouteKey {
  * kopyasını tutmaz). Sıra = çizim sırası; ilk bölüm açılışta seçili.
  * - `bildirimler`: YER — içerik D:G6b'nin (SHP-22 / BLD); içerik yokken (`bildirim: false`) listede GÖRÜNMEZ (boş bölüm gösterilmez).
  * - `dil`: İngilizce bayrağı kapalıyken görünmez (Y161 `dilSecimiGorunur`; Türkçe görünüm aynen).
- * - `yedek` (veri taşıma + saklama) ve `servis` (kurulumu yapan: self-test, geliştirici modülleri, ikiz kamerası; Kabin servisi
- *   B:G5b-3b): UZMAN profillerde (veteriner / araştırma — SG.G3).
+ * - `yedek` (veri taşıma + saklama) ve `servis` (kurulumu yapan: self-test, PWM sıfırla, geliştirici modülleri, ikiz kamerası): UZMAN
+ *   profillerde (veteriner / araştırma — SG.G3). Kabin servisi (alan kalibrasyonu paketi vb.) BURADA DEĞİL: B'nin AI Pro › Kabin
+ *   kalibrasyonu kartındaki "Servis" penceresinde; Ayarlar › Servis yalnız oraya YÖNLENDİRİR (INC-E-29, Y660).
  * - UX-057 (taslak `ayarlar-ideal-2`, "ev sahibi cihaz görmez"): Ev Sahibi'nde Dil · Hesabım · Hayvanlarım · Bildirimler · Hakkında —
  *   bağlantı / yedek / servis YOK (mDNS, IP, eşleştirme kodu, cihaz kimliği, eşleşmiş cihazlar, geliştirici modülleri). Telefon eşleştirmesi
  *   kaybolmaz: kabuk bağlantı bandı → eşleştirme rehberi (AppShell, her profilde). `hayvanlarim` içerik değil, Hayvanlarım ekranına geçiş.
