@@ -6,6 +6,8 @@
  */
 let mockCanli: Record<string, unknown> = {};
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockCanli }));
+// UX-032: panel toplam seansı geçmiş istatistiğinden okur — bu kapı ağa çıkmaz.
+jest.mock("@/services/apiClient", () => ({ apiGet: jest.fn(async () => null) }));
 
 import React from "react";
 import { act, render } from "@testing-library/react-native";

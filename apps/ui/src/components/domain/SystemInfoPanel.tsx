@@ -1,13 +1,14 @@
 // Author: mertaygn, cglrgrkn
 /**
  * SystemInfoPanel — Python'daki "Sistem Bilgileri" panelinin React karşılığı.
- * Yazılım sürümü, donanım sürümü, cihaz ID, uptime, toplam seans.
+ * Yazılım sürümü, donanım sürümü, cihaz ID, uptime, toplam seans (UX-032: seans geçmişinin istatistiğinden).
  */
 import { StyleSheet, Text, View } from "react-native";
 import { useState, useEffect } from "react";
 import { colors, spacing, typography, rs, radius } from "@/theme/tokens";
 import { useLiveData } from "@/context/LiveDataContext";
 import { formatUptime } from "@/utils/uptime";
+import { apiGet } from "@/services/apiClient";
 import { useTranslation } from "react-i18next";
 
 export function SystemInfoPanel() {
@@ -50,6 +51,21 @@ export function SystemInfoPanel() {
     return () => clearInterval(id);
   }, [sysInfo?.startTime, uptimeKnown]);
 
+  // UX-032 (istem 134): "Toplam Seans 0 seans" yazıyordu, geçmişte 13 seans varken. `snapshot.system.totalSessions` HİÇ güncellenmiyor
+  // (backend canlı durumu 0 ile kurar, artıran yok — ne saydığı belirsizdi) → değer seans geçmişinin istatistiğinden (profil başlığına göre
+  // süzülü, Geçmiş ekranıyla aynı kaynak). GEÇ GELEN VERİ: okunana dek / okunamazsa "—" (uydurulmaz); bağlantı gelince ve seans bitince yeniden.
+  const seansSurerken = snapshot.activeTreatment?.isActive === true;
+  const [toplamSeans, setToplamSeans] = useState<number | null>(null);
+  useEffect(() => {
+    let gecerli = true;
+    void apiGet<{ total_sessions?: unknown } | null>("/history/statistics", null, { silent: true }).then((s) => {
+      if (gecerli) setToplamSeans(typeof s?.total_sessions === "number" ? s.total_sessions : null);
+    });
+    return () => {
+      gecerli = false;
+    };
+  }, [stale, seansSurerken]);
+
   return (
     <View style={styles.card}>
       <Text style={styles.title}>{t("ayarlar.sistemBilgi.baslik")}</Text>
@@ -57,7 +73,11 @@ export function SystemInfoPanel() {
       <InfoRow label={t("ayarlar.sistemBilgi.yazilimSurumu")} value={`v${sysInfo?.softwareVersion ?? "1"}`} accent />
       <InfoRow label={t("ayarlar.sistemBilgi.cihazId")} value={sysInfo?.deviceId ?? "PEMF-001"} />
       <InfoRow label={t("ayarlar.sistemBilgi.calismaSuresi")} value={uptime} />
-      <InfoRow label={t("ayarlar.sistemBilgi.toplamSeans")} value={t("ayarlar.sistemBilgi.seansSayisi", { count: sysInfo?.totalSessions ?? 0 })} />
+      <InfoRow
+        label={t("ayarlar.sistemBilgi.toplamSeans")}
+        value={toplamSeans === null ? "—" : t("ayarlar.sistemBilgi.seansSayisi", { count: toplamSeans })}
+        valueTestID="sistem-toplam-seans"
+      />
       <InfoRow
         label={t("ayarlar.sistemBilgi.stmBaglantisi")}
         value={

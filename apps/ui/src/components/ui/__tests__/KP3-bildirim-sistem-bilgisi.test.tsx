@@ -9,7 +9,10 @@
 let mockCanli: Record<string, unknown> = {};
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockCanli }));
 const mockOnay = jest.fn(async (..._a: unknown[]) => true);
-jest.mock("@/services/apiClient", () => ({ platformConfirm: (...a: unknown[]) => mockOnay(...a) }));
+jest.mock("@/services/apiClient", () => ({
+  platformConfirm: (...a: unknown[]) => mockOnay(...a),
+  apiGet: jest.fn(async () => null), // UX-032: SystemInfoPanel toplam seansı geçmiş istatistiğinden okur
+}));
 
 import React from "react";
 import { ScrollView } from "react-native";
