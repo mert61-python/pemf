@@ -43,6 +43,12 @@ import { eslesmeDinle, eslesmeGerekliMi } from "@/services/eslesmeDurumu";
 type FormAlanAdi = "name" | "species" | "breed" | "age" | "weight" | "owner" | "vet_contact" | "owner_email";
 type FormAlani = { ad: FormAlanAdi; etiket: string; yer: string; klavye?: "numeric" | "phone-pad" | "email-address"; eposta?: boolean };
 
+/** UX-025: "Veteriner iletişim telefonu" veteriner profilinde anlamsız (kendisi) → gizli; ev sahibinde KALIR. Gizli alanın kayıtlı değeri
+ *  düzenlemede korunur (değişmeyen alan gönderilmez — `duzenlemePayloadu`). */
+export function gorunurAlan(ad: FormAlanAdi, p: { veteriner: boolean }): boolean {
+  return !(p.veteriner && ad === "vet_contact");
+}
+
 /** SHP-13 f: kart başlığında adın (simge dahil) en az genişliği — üç eylem simgesiyle birlikte sığmazsa eylemler alt satıra iner. */
 export const AD_TABANI = 150;
 /** SHP-12 d: "Kedi · Tekir"; boş alan yazılmaz (eskiden tür / ırk boşken tek başına "·"). */
@@ -58,7 +64,8 @@ export function PatientScreen() {
   const { userMode, isExpert, isResearcher } = useUserMode();
   // SG.G1 / G2: kapsam düğmelerinin dili profile göre (araştırmada "Tüm Ekip" / "Benim Örneklerim"; veteriner metinleri AYNEN).
   const evSahibi = userMode === "pet_owner";
-  const SK = profilSozlugu({ petOwner: evSahibi, researcher: !!isResearcher || userMode === "researcher" });
+  const arastirmaProfili = !!isResearcher || userMode === "researcher";
+  const SK = profilSozlugu({ petOwner: evSahibi, researcher: arastirmaProfili });
   const { session } = useAuth();
   // ⚠️ DENETİM 2026-08-09 (Tier 1): kimlik AKTİF OPERATÖRDÜR, giriş e-postası değil.
   // Klinik tek Supabase hesabını paylaşıyor → her hasta aynı hesaba damgalanıyor ve
@@ -93,7 +100,7 @@ export function PatientScreen() {
   const [editBaseline, setEditBaseline] = useState<Record<string, string>>({});
   // UX-115: formun metin kutuları sırayla ("İleri" zinciri) — `formAlanlari` sırasıyla aynı dizin.
   const girdiler = useRef<(TextInput | null)[]>([]);
-  const formAlanlari: FormAlani[] = [
+  const tumAlanlar: FormAlani[] = [
     { ad: "name", etiket: t("hasta.form.adEtiketi"), yer: t("hasta.form.adYer") },
     { ad: "species", etiket: t("hasta.form.turEtiketi"), yer: t("hasta.form.turYer") },
     { ad: "breed", etiket: t("hasta.form.irkEtiketi"), yer: t("hasta.form.irkYer") },
@@ -103,6 +110,7 @@ export function PatientScreen() {
     { ad: "vet_contact", etiket: t("hasta.form.vetTelEtiketi"), yer: t("hasta.form.vetTelYer"), klavye: "phone-pad" },
     { ad: "owner_email", etiket: t("hasta.form.sahipEpostaEtiketi"), yer: t("hasta.form.sahipEpostaYer"), klavye: "email-address", eposta: true },
   ];
+  const formAlanlari = tumAlanlar.filter((a) => gorunurAlan(a.ad, { veteriner: isExpert && !arastirmaProfili }));
 
   const loadPatients = async () => {
     setLoading(true);

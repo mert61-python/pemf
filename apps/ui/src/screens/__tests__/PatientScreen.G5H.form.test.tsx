@@ -1,6 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
- * R243 E:G5-H — Hastalar ekranı FORMU: UX-115 (kutunun üstünde kalıcı etiket; klavyede "İleri" sonraki kutuya, sonuncuda kaydet).
+ * R243 E:G5-H — Hastalar ekranı FORMU: UX-115 (kutunun üstünde kalıcı etiket; klavyede "İleri" sonraki kutuya, sonuncuda kaydet) ·
+ * UX-025 (veteriner profilinde "Veteriner iletişim telefonu" yok; ev sahibinde kalır).
  * ⚠️ Beklenen metinler katalogdan (`i18n.t`) okunur; profil `useUserMode` sahtesiyle seçilir (ortak yardımcılar `hastaEkraniAparati`).
  */
 const mockApiGet = jest.fn();
@@ -36,8 +37,8 @@ import React from "react";
 import { TextInput } from "react-native";
 import i18n from "i18next";
 
-import { PatientScreen } from "@/screens/PatientScreen";
-import { HASTA, VET, type Hasta, type Kip } from "./hastaEkraniAparati";
+import { PatientScreen, gorunurAlan } from "@/screens/PatientScreen";
+import { HASTA, SAHIP, VET, type Hasta, type Kip } from "./hastaEkraniAparati";
 
 function liste(hastalar: Hasta[]) {
   mockApiGet.mockReset();
@@ -70,8 +71,8 @@ async function formAc(kip: Kip = VET) {
 describe("UX-115 — kalıcı etiket ve klavye 'İleri' zinciri", () => {
   it("KRİTİK: her kutunun ÜSTÜNDE kalıcı etiket — yazınca da görünür (yer tutucu kaybolsa da kutunun ne olduğu okunur)", async () => {
     const u = await formAc();
-    for (const k of ["adEtiketi", "irkEtiketi", "kiloEtiketi", "sahipEtiketi"]) {
-      const etiket = i18n.t(`hasta.form.${k}`);
+    for (const k of ["hasta.form.adEtiketi", "hasta.form.irkEtiketi", "hasta.form.kiloEtiketi", "hasta.form.sahipEtiketi"] as const) {
+      const etiket = i18n.t(k);
       fireEvent.changeText(u.getByLabelText(etiket), "x");
       expect([k, u.queryAllByText(etiket).length]).toEqual([k, 1]); // görünür Text (erişilebilirlik adı ayrıca)
     }
@@ -92,5 +93,32 @@ describe("UX-115 — kalıcı etiket ve klavye 'İleri' zinciri", () => {
     fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.turEtiketi")), "Kedi");
     await act(async () => { fireEvent(son, "submitEditing"); });
     expect(mockApiPost).toHaveBeenCalledWith("/patients", expect.objectContaining({ name: "Pamuk", species: "Kedi" }), { status: "error" });
+  });
+});
+
+describe("UX-025 — veteriner formunda 'Veteriner iletişim telefonu' yok", () => {
+  it("KRİTİK: veteriner profilinde kutu YOK; düzenlemede kayıtlı değer gönderilmez (korunur)", async () => {
+    expect(gorunurAlan("vet_contact", { veteriner: true })).toBe(false);
+    const u = await formAc(VET);
+    expect(u.queryByLabelText(i18n.t("hasta.form.vetTelEtiketi"))).toBeNull();
+    expect(u.queryByText(i18n.t("hasta.form.vetTelEtiketi"))).toBeNull();
+    u.unmount();
+    mockKip = VET;
+    liste([HASTA("h1", "Mia", { vet_contact: "0232 111" })]);
+    const d = render(<PatientScreen />);
+    await act(async () => {});
+    fireEvent.press(d.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name: "Mia" })));
+    fireEvent.changeText(d.getByLabelText(i18n.t("hasta.form.irkEtiketi")), "Van");
+    await act(async () => { fireEvent.press(d.getByText(i18n.t("guncelleme.guncelle"))); });
+    const govde = mockApiPost.mock.calls.find((c) => c[0] === "/patients")?.[1] as Record<string, string>;
+    expect(govde).toEqual(expect.objectContaining({ id: "h1", breed: "Van" }));
+    expect(govde).not.toHaveProperty("vet_contact"); // gizli alanın değeri ezilmez
+  });
+
+  it("KARŞIT: ev sahibi profilinde kutu KALIR (kendi veterinerinin telefonu)", async () => {
+    expect(gorunurAlan("vet_contact", { veteriner: false })).toBe(true);
+    expect(gorunurAlan("owner", { veteriner: true })).toBe(true);
+    const u = await formAc(SAHIP);
+    expect(u.queryByLabelText(i18n.t("hasta.form.vetTelEtiketi"))).not.toBeNull();
   });
 });

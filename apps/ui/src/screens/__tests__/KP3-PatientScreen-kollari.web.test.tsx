@@ -138,11 +138,11 @@ describe("form", () => {
     expect(postlar("/patients")).toHaveLength(0);
     await s.yaz(T("hasta.form.irkEtiketi"), "Van");
     await s.yaz(T("hasta.form.sahipEtiketi"), "Ali");
-    await s.yaz(T("hasta.form.vetTelEtiketi"), "0232");
+    // UX-025 (R243 E:G5-H): veteriner profilinde "Veteriner iletişim telefonu" kutusu YOK (ev sahibinde kalır) — alan boş gider.
     ozel = (yol, _g, y) => (y === "POST" && yol === "/patients" ? [500, { status: "error" }] : undefined);
     await kaydet();
     expect(postlar("/patients")[0].govde).toMatchObject({
-      name: "Minnoş", species: "Kedi", breed: "Van", age: "2.5", weight: "3.75", owner: "Ali", vet_contact: "0232",
+      name: "Minnoş", species: "Kedi", breed: "Van", age: "2.5", weight: "3.75", owner: "Ali", vet_contact: "",
       owner_email: "ali@ev.com", operator_email: BEN,
     });
     expect(sonTost()).toEqual([T("hasta.form.islemHatasi"), "error"]);
