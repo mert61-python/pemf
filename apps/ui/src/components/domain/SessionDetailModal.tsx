@@ -218,6 +218,9 @@ function sokuluDonanim(hw?: string): boolean {
  */
 const BASLIK_HUCRE = { numberOfLines: 1 as const, maxFontSizeMultiplier: 1.1 };
 const VERI_HUCRE = { ...BASLIK_HUCRE, adjustsFontSizeToFit: true, minimumFontScale: 0.75 };
+/** INC-D-9: mT başlıkları ("Alan şiddeti (kayıt)" / "Alan (ölçülen)") geniş sütunda ve gerekirse İKİ satırda — "(kayıt)" / "(ölçülen)" ayrımı
+ * (D1.89: reçete cihaza GİTMEZ, ölçülen ölçülür) kesilmez; eskiden rs(78) tek satırda ikisi de "Alan…" diye başlıyordu. */
+const BASLIK_HUCRE_MT = { numberOfLines: 2 as const, maxFontSizeMultiplier: 1.1 };
 
 export function SessionDetailModal({
   visible,
@@ -430,8 +433,8 @@ function CoilRunsSection({ coilRuns }: { coilRuns: CoilRun[] }) {
               <Text style={[styles.th, styles.colNum]} {...BASLIK_HUCRE}>{t("kontrol.bobin.frekans")}</Text>
               <Text style={[styles.th, styles.colNum]} {...BASLIK_HUCRE}>{t("kontrol.bobin.duty")}</Text>
               {/* D1.89 · B-6.27: reçete (kayıt) ile koşunun ÖLÇÜLEN alan ortalaması (summary.field_avg) AYRI sütun. */}
-              <Text style={[styles.th, styles.colNum]} {...BASLIK_HUCRE}>{t("seans.detay.siddetKayit")}</Text>
-              <Text style={[styles.th, styles.colNum]} {...BASLIK_HUCRE}>{t("seans.detay.alanOlculen")}</Text>
+              <Text style={[styles.th, styles.colMt]} {...BASLIK_HUCRE_MT}>{t("seans.detay.siddetKayit")}</Text>
+              <Text style={[styles.th, styles.colMt]} {...BASLIK_HUCRE_MT}>{t("seans.detay.alanOlculen")}</Text>
               <Text style={[styles.th, styles.colHw]} {...BASLIK_HUCRE}>{t("ana.donanim")}</Text>
               <Text style={[styles.th, styles.colNum]} {...BASLIK_HUCRE}>{t("seans.detay.ortC")}</Text>
               <Text style={[styles.th, styles.colNum]} {...BASLIK_HUCRE}>{t("seans.detay.maksC")}</Text>
@@ -465,10 +468,10 @@ function CoilRunsSection({ coilRuns }: { coilRuns: CoilRun[] }) {
                     {/* Y306 (OTB [SAHİBE] 3): yüzde işaretinin yeri dile göre — TR "%50", EN "50%" (katalog `ai.ortak.yuzde`). */}
                     {run.duty_percent != null ? t("ai.ortak.yuzde", { deger: run.duty_percent }) : "—"}
                   </Text>
-                  <Text style={[styles.td, styles.colNum]} {...VERI_HUCRE}>
+                  <Text style={[styles.td, styles.colMt]} {...VERI_HUCRE}>
                     {kayitMtMetni(run.intensity_mt)}
                   </Text>
-                  <Text style={[styles.td, styles.colNum]} {...VERI_HUCRE} testID={`seans-bobin-olculen-alan-${coilId}`}>
+                  <Text style={[styles.td, styles.colMt]} {...VERI_HUCRE} testID={`seans-bobin-olculen-alan-${coilId}`}>
                     {/* CH3 · Y152: ÷5 düzeltilmiş değer " *" ile işaretli (TEK dizge); not tablonun altında (backend metni).
                         Y306 (madde 6): kabin sensörü kanalının alanı BOBİNİN değil → bu satırda "—", değer aşağıdaki AYRI kabin satırında. */}
                     {kabinSensoruKanaliMi(coilId) ? "—" : `${olculenMtMetni(summary?.field_avg)}${summary?.alan_notu ? " *" : ""}`}
@@ -592,8 +595,8 @@ function KabinSensoruSatiri({ coilRuns }: { coilRuns: CoilRun[] }) {
       <Text style={[styles.td, styles.colDur]} {...VERI_HUCRE}>{""}</Text>
       {bos}
       {bos}
-      {bos}
-      <Text style={[styles.td, styles.colNum]} {...VERI_HUCRE} testID="seans-kabin-sensoru-alan">
+      <Text style={[styles.td, styles.colMt]} {...VERI_HUCRE}>{""}</Text>
+      <Text style={[styles.td, styles.colMt]} {...VERI_HUCRE} testID="seans-kabin-sensoru-alan">
         {`${olculenMtMetni(k.ort)}${k.not ? " *" : ""}`}
       </Text>
       <Text style={[styles.td, styles.colHw]} {...VERI_HUCRE}>{""}</Text>
@@ -863,8 +866,9 @@ const styles = StyleSheet.create({
   // YS2 b (B6): "Bu seansın CSV'si" — Kapat ile aynı ölçü, dolu (birincil eylem değil, ama ayırt edilsin).
   csvBtn: {
     borderWidth: 1,
-    borderColor: colors.primary,
-    backgroundColor: colors.primary,
+    // INC-D-16 (UX-075): beyaz 12 px yazı #4F8CFF üstünde 3,2 : 1 idi → koyu birincil (≥ 5,4 : 1)
+    borderColor: colors.primaryStrong,
+    backgroundColor: colors.primaryStrong,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: 8,
@@ -930,6 +934,7 @@ const styles = StyleSheet.create({
   colTime: { width: rs(92) },
   colDur: { width: rs(90) },
   colNum: { width: rs(78) },
+  colMt: { width: rs(150) }, // INC-D-9
   colHw: { width: rs(70) },
   hwNote: {
     color: colors.textSubtle,
