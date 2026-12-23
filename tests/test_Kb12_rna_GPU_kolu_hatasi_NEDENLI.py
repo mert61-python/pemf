@@ -73,8 +73,14 @@ def test_KRITIK_GPU_kolunda_gen_sutunu_ve_bos_csv_400_NEDENLI_istek_dilinde(gpu)
 
 @pytest.mark.parametrize(
     "yanit",
-    [(400, {"error": "bilinmeyen", "kod": "yeniKod"}), (400, None), (503, {"error": "model yok"}), (400, ["liste"])],
-    ids=["bilinmeyen_kod", "govdesiz", "503", "sozluk_degil"],
+    [
+        (400, {"error": "bilinmeyen", "kod": "yeniKod"}),
+        (400, None),
+        (503, {"error": "model yok"}),
+        (400, ["liste"]),
+        (422, {"error": "x", "kod": "rnaCsvBos"}),
+    ],
+    ids=["bilinmeyen_kod", "govdesiz", "503", "sozluk_degil", "422_kodlu"],
 )
 def test_KARSIT_GPU_kolunda_girdi_reddi_OLMAYAN_AYNEN_genel_500(gpu, yanit):
     client, devir = gpu

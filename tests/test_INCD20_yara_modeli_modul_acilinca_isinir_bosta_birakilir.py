@@ -223,7 +223,8 @@ def test_bosta_ARADA_KULLANILDIYSA_birakmaz_kalan_sureye_kurar(air, ipd):
     air._scratch_bosta["son"] = time.monotonic() - 60
     air._scratch_bosta_denetle()
     assert "cpn" in ipd._PREDICTOR_CACHE
-    (z,) = _SahteZamanlayici.kurulan
+    assert len(_SahteZamanlayici.kurulan) == 1
+    z = _SahteZamanlayici.kurulan[0]
     assert BOSTA_SN - 120 < z.sn <= BOSTA_SN - 60
     assert z.basladi and air._scratch_bosta["zamanlayici"] is z
 
@@ -234,8 +235,8 @@ def test_bosta_KILIT_DOLUYSA_60_sn_sonra_yeniden_model_YOKSA_kurmaz(air, ipd):
     assert ipd._KILIT.acquire(blocking=False)
     air._scratch_bosta_denetle()
     assert "cpn" in ipd._PREDICTOR_CACHE
-    (z,) = _SahteZamanlayici.kurulan
-    assert z.sn == 60.0
+    assert len(_SahteZamanlayici.kurulan) == 1, "kilit doluyken bırakma sonraya kurulmalı"
+    assert _SahteZamanlayici.kurulan[0].sn == 60.0
     ipd._KILIT.release()
     ipd._PREDICTOR_CACHE.clear()
     _SahteZamanlayici.kurulan = []
