@@ -35,6 +35,7 @@ BEKLENEN: dict[str, list[tuple[str, str]]] = {
     "apps/ui/src/components/domain/AiProPanel.tsx": [
         ("if", "ULASILAMAZ"),
         ("if", "ULASILAMAZ"),
+        ("if", "ULASILAMAZ"),  # INC-B-12 UX-034: start() fantom kalınlığı — düğme aynı koşulla pasif
         ("if", "SAVUNMA"),
         ("next", "SAVUNMA"),  # KP-7 B: getClientInstanceId reddetmez
         ("next", "SAVUNMA"),  # KP-7 B: apiPost fırlatmaz (AI Pro durdurma)
@@ -164,10 +165,10 @@ def test_etiket_toplami_ve_sinif_dagilimi_SABIT():
     toplam = Counter(e for v in BEKLENEN.values() for _, e in v)
     # KP-5 kapanış: 27 = ULASILAMAZ 13 + SAVUNMA 13 + PLATFORM 1 (sayı yalnız BİLİNÇLİ değişir)
     assert toplam == Counter(
-        {"ULASILAMAZ": 47, "SAVUNMA": 28, "PLATFORM": 2}
+        {"ULASILAMAZ": 48, "SAVUNMA": 28, "PLATFORM": 2}
     ), (  # KI1 +1 (İşaretleri denetle) · R243 E:G4b INC-G1-9: SAVUNMA 29 → 28
         toplam
-    )  # KP-7 B: SAVUNMA 13 → 21 · B2: ULASILAMAZ 13 → 31 · KP-8 D: ULASILAMAZ 31 → 45, SAVUNMA 21 → 29 · GA B3: PLATFORM 1 → 2 · KK1: ULASILAMAZ 45 → 46
+    )  # KP-7 B: SAVUNMA 13 → 21 · B2: ULASILAMAZ 13 → 31 · KP-8 D: ULASILAMAZ 31 → 45, SAVUNMA 21 → 29 · GA B3: PLATFORM 1 → 2 · KK1: ULASILAMAZ 45 → 46 · B:G5b-3a INC-B-12 (Y649): 47 → 48
     assert set(toplam) <= set(ETIKETLER)
 
 
