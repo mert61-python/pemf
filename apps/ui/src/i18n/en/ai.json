@@ -1309,6 +1309,8 @@
     },
     "onay": {
       "altBaslik": "Model estimate for research purposes",
+      "ayrintilarAc": "Details ▸ — position · calculation · coil table",
+      "ayrintilarKapat": "Details ▾",
       "baslatiliyor": "Starting…",
       "baslik": "AI Session Recommendation",
       "baslikArastirma": "AI Session Recommendation — {{modelAdi}} · {{hedefAdi}}",
@@ -1343,6 +1345,7 @@
         "dozSecKuyuSec": "Dose (mT) — first pick a well on the map",
         "duzeltme": "Physics correction applied: amplitude ×{{kat}} (first expected {{ilk}} mT).",
         "duzgunluk": "Uniformity (weakest / strongest): {{oran}}",
+        "enYuksekDene": "Try the highest field at the target ({{hedef}} mT) ›",
         "enYuksekUyari": "Highest field at target: the direction is chosen only to maximize the field at the target, ignoring the surroundings — the surroundings also receive a strong field and the coils heat up more (at full power all coils run at 50%).",
         "eskiPlan": "Previous plan — not recalculated",
         "fizikTavan": "At this position the model can reach at most {{tavan}} mT (physics ceiling {{fizik}} mT).",
@@ -1350,6 +1353,7 @@
         "haritaBaslik": "24 wells — expected peak field (mT), plate as seen by the camera",
         "haritaBaslikDoz": "Wells — expected peak field (mT) at the selected dose ({{doz}} mT), plate as seen by the camera",
         "haritaSecIpucu": "To change the target, tap a filled well, then press Recalculate.",
+        "hedefte": "At the target ≈ {{beklenen}} mT (requested {{doz}} mT)",
         "karsilastirmaBaslik": "Both modes (each at its own suggested dose):",
         "karsilastirmaDuzgunluk": "{{amac}}: {{hedef}} mT at the weakest point · uniformity {{oran}}",
         "karsilastirmaEngel": "{{amac}}: could not be computed at this position.",
@@ -1369,7 +1373,9 @@
         "kuyuEtiketBos": "{{etiket}}: empty well, {{deger}} mT",
         "kuyuEtiketSecili": "{{etiket}}: {{deger}} mT ({{secili}})",
         "kuyuSecIpucu": "Selects this well as the target; the recommendation is obtained with Recalculate",
+        "odakVar": "Focus ✓ — the target is {{oran}}× stronger than its surroundings",
         "odakYok": "No focus at this dose: the target is not stronger than its neighbours (ratio {{oran}}×) — neighbouring wells receive a similar field.",
+        "odakYokCevre": "No focus at this dose: the target is not stronger than its surroundings (ratio {{oran}}×) — the surrounding tissue receives a similar field.",
         "olcek": "Color: {{min}} – {{maks}} mT (blue low, red high)",
         "oncekiPlan": "Previous plan ({{hedef}}) — the numbers appear after «Recalculate».",
         "secilenKuyu": "Selected well: {{etiket}} — press Recalculate to get the recommendation for this well.",
@@ -1393,7 +1399,8 @@
       "surulenBobin": "Driven coils",
       "surusKapali": "Driving off",
       "surusKapaliEtiket": "Driving is off — approval does not start a session",
-      "surusKapaliLead": "You can review the parameters or reject with a reason; a session <kalin>cannot be started</kalin> from this screen."
+      "surusKapaliLead": "You can review the parameters or reject with a reason; a session <kalin>cannot be started</kalin> from this screen.",
+      "tabloOzet": "Coil duty (%): {{duty}} — phase {{faz}}"
     },
     "oneriKapali": {
       "goster": "Show proposal",

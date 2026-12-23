@@ -48,7 +48,7 @@ const SPECS = {
 const bos = () => {};
 
 function ac(odak?: Record<string, unknown>, onYenidenHesapla?: (d: number, k: string) => void) {
-  return render(
+  const u = render(
     <AiSpecApprovalModal
       visible
       specs={{ ...SPECS, ...(odak ? { odak } : {}) } as never}
@@ -59,6 +59,9 @@ function ac(odak?: Record<string, unknown>, onYenidenHesapla?: (d: number, k: st
       onYenidenHesapla={onYenidenHesapla}
     />,
   );
+  // UX-037 (G5b-3b): araştırmada hesap ayrıntısı (doz ± pay, beklenen / tavan, çevre, kaynak …) "Ayrıntılar ▸" katında
+  fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac"));
+  return u;
 }
 
 function metin(u: ReturnType<typeof render>): string {

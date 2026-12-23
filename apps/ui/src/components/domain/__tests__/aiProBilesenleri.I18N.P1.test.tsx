@@ -485,10 +485,14 @@ describe("AiSpecApprovalModal", () => {
       { feature: "duty_sum", etki: 0, ogrenilmemis: true },
     ],
   };
-  const ciz = (ekstra: Record<string, unknown> = {}) =>
-    render(
+  const ciz = (ekstra: Record<string, unknown> = {}) => {
+    const u = render(
       <AiSpecApprovalModal visible specs={SPECS} meta={META} onApprove={jest.fn()} onReject={jest.fn()} onDismiss={jest.fn()} {...ekstra} />,
     );
+    // UX-037 (G5b-3b): araştırmada hesap ayrıntısı (konum, rozet, tam bobin tablosu …) "Ayrıntılar ▸" katında
+    if (u.queryByTestId("ai-onay-ayrintilar-ac")) fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac"));
+    return u;
+  };
 
   it("TR (araştırma): göç öncesiyle aynı başlık / lead / ölçüler / açıklama satırları", () => {
     const m = metin(ciz());

@@ -133,6 +133,8 @@ it("KP10: X'te hazırlık komutu sunucuya ULAŞMAZSA hazırlığa girilmez, eyle
 it("KRİTİK KP10: ölçüm TAZE iken de 'Konumu tazele' GÖRÜNÜR (eski uyarısı YOK) ve konumTazele akışını çağırır", async () => {
   const u = await oneriPenceresi();
   expect(u.queryByTestId("odak-konum-eski")).toBeNull();
+  // UX-117 (G5b-3b): taze konumda "Konumu tazele" araştırma onay penceresinin "Ayrıntılar ▸" katında
+  fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac"));
   const dugme = u.getByTestId("odak-konum-tazele");
   const baslat0 = cagrilar("/ai/pro/hazirlik/baslat").length;
   await act(async () => { fireEvent.press(dugme); });

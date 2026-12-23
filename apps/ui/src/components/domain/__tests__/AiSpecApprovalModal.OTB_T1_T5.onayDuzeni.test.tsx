@@ -34,7 +34,7 @@ const SPECS = {
 };
 
 function ac(ek: Record<string, unknown> = {}, odak: Record<string, unknown> = ODAK, meta: Record<string, unknown> = {}) {
-  return render(
+  const u = render(
     <AiSpecApprovalModal
       visible
       specs={{ ...SPECS, odak } as never}
@@ -46,6 +46,9 @@ function ac(ek: Record<string, unknown> = {}, odak: Record<string, unknown> = OD
       {...ek}
     />
   );
+  // UX-037 (G5b-3b): araştırmada hesap ayrıntısı (fizik tavanı, düzeltme, iki kip …) "Ayrıntılar ▸" katında
+  fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac"));
+  return u;
 }
 const dozEtiketi = (u: ReturnType<typeof render>) => JSON.stringify(u.getByTestId("odak-doz-etiket").props.children);
 const metin = (u: ReturnType<typeof render>) => JSON.stringify(u.toJSON());

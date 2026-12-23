@@ -1309,6 +1309,8 @@
     },
     "onay": {
       "altBaslik": "Araştırma amaçlı model tahmini",
+      "ayrintilarAc": "Ayrıntılar ▸ — konum · hesap · bobin tablosu",
+      "ayrintilarKapat": "Ayrıntılar ▾",
       "baslatiliyor": "Başlatılıyor…",
       "baslik": "AI Seans Önerisi",
       "baslikArastirma": "AI Seans Önerisi — {{modelAdi}} · {{hedefAdi}}",
@@ -1343,6 +1345,7 @@
         "dozSecKuyuSec": "Doz (mT) — önce haritadan bir kuyu seçin",
         "duzeltme": "Fizik düzeltmesi uygulandı: genlik ×{{kat}} (ilk beklenen {{ilk}} mT).",
         "duzgunluk": "Düzgünlük (en zayıf / en güçlü): {{oran}}",
+        "enYuksekDene": "Hedefte en yüksek alanı dene ({{hedef}} mT) ›",
         "enYuksekUyari": "Hedefte en yüksek alan: yön yalnız hedefteki alanı en büyük yapacak biçimde seçilir, çevre gözetilmez — çevre de güçlü alan alır ve bobinler daha çok ısınır (tam güçte bütün bobinler %50).",
         "eskiPlan": "Önceki plan — yeniden hesaplanmadı",
         "fizikTavan": "Bu konumda modelin ulaşabildiği en çok {{tavan}} mT (fizik tavanı {{fizik}} mT).",
@@ -1350,6 +1353,7 @@
         "haritaBaslik": "24 kuyu — beklenen tepe alan (mT), plaka kameradaki yönüyle",
         "haritaBaslikDoz": "Kuyular — seçilen dozda ({{doz}} mT) beklenen tepe alan (mT), plaka kameradaki yönüyle",
         "haritaSecIpucu": "Hedefi değiştirmek için dolu bir kuyuya dokunun, sonra Yeniden hesapla'ya basın.",
+        "hedefte": "Hedefte ≈ {{beklenen}} mT (istenen {{doz}} mT)",
         "karsilastirmaBaslik": "İki kip (her biri kendi önerilen dozuyla):",
         "karsilastirmaDuzgunluk": "{{amac}}: en zayıf noktada {{hedef}} mT · düzgünlük {{oran}}",
         "karsilastirmaEngel": "{{amac}}: bu konumda hesaplanamadı.",
@@ -1369,7 +1373,9 @@
         "kuyuEtiketBos": "{{etiket}}: boş kuyu, {{deger}} mT",
         "kuyuEtiketSecili": "{{etiket}}: {{deger}} mT ({{secili}})",
         "kuyuSecIpucu": "Bu kuyuyu hedef seçer; öneri Yeniden hesapla ile alınır",
+        "odakVar": "Odak ✓ — hedef çevresinden {{oran}}× güçlü",
         "odakYok": "Bu dozda odak yok: hedef komşularından güçlü değil (oran {{oran}}×) — komşu kuyular da benzer alan alır.",
+        "odakYokCevre": "Bu dozda odak yok: hedef çevresinden güçlü değil (oran {{oran}}×) — çevre doku da benzer alan alır.",
         "olcek": "Renk: {{min}} – {{maks}} mT (mavi düşük, kırmızı yüksek)",
         "oncekiPlan": "Önceki plan ({{hedef}}) — sayılar «Yeniden hesapla»dan sonra görünür.",
         "secilenKuyu": "Seçilen kuyu: {{etiket}} — öneriyi bu kuyu için almak üzere Yeniden hesapla'ya basın.",
@@ -1393,7 +1399,8 @@
       "surulenBobin": "Sürülen bobin",
       "surusKapali": "Sürüş kapalı",
       "surusKapaliEtiket": "Sürüş kapalı — onay seansı başlatmaz",
-      "surusKapaliLead": "Parametreleri inceleyebilir ya da gerekçesiyle reddedebilirsiniz; bu ekrandan <kalin>seans başlatılamaz</kalin>."
+      "surusKapaliLead": "Parametreleri inceleyebilir ya da gerekçesiyle reddedebilirsiniz; bu ekrandan <kalin>seans başlatılamaz</kalin>.",
+      "tabloOzet": "Bobin duty (%): {{duty}} — faz {{faz}}"
     },
     "oneriKapali": {
       "goster": "Öneriyi göster",

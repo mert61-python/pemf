@@ -92,6 +92,8 @@ const cagrilar = (yol: string) => mockPost.mock.calls.filter((k: unknown[]) => k
 it("KRİTİK B-3: ölçüm taze iken 'konum eski' uyarısı YOK (KA KP10: 'Konumu tazele' her zaman görünür); 2 dk'yı geçince uyarı GÖRÜNÜR", async () => {
   const u = await oneriPenceresi();
   expect(u.queryByTestId("odak-konum-eski")).toBeNull();
+  // UX-117 (G5b-3b): taze konumda "Konumu tazele" araştırma onay penceresinin "Ayrıntılar ▸" katında (eskiyken özet kipinde de)
+  fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac"));
   expect(u.getByTestId("odak-konum-tazele")).toBeTruthy();
   await ilerle(115000, 5000);
   expect(u.getByTestId("odak-konum-tazele")).toBeTruthy();

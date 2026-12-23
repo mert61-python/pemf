@@ -35,6 +35,14 @@ it("KRITIK akış 5 — AI Pro onay penceresi her bobinin duty / faz'ını sunuc
     />,
   );
   await act(async () => {});
+  // UX-037 (G5b-3b): değerler sürüşten önce TEK satırda görünür (duty % · faz) — aynı plan; tam tablo "Ayrıntılar ▸" katında.
+  expect(u.getByTestId("ai-onay-tablo-ozet").props.children).toBe(
+    T("ai.pro.onay.tabloOzet", {
+      duty: y.specs.D.map((d) => (d * 100).toFixed(0)).join(" · "),
+      faz: y.specs.P.map((p) => `${p.toFixed(0)}°`).join(" / "),
+    }),
+  );
+  fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac"));
   // Tablo ekranda okunduğu sırayla: başlık (bobin / duty / faz), sonra her bobin satırı (bobin, duty, faz).
   const hucreler = within(u.getByTestId("ai-onay-tablo")).getAllByText(/./).map((x) => [x.props.children].flat().join(""));
   const satirlar = hucreler.slice(3);

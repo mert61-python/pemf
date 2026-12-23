@@ -165,6 +165,7 @@ it("KRİTİK: konum Türkçe ondalıkla; Y369: eski e_cancer / e_healthy gelse d
       meta={{ reliability: 0.8, method: "aruco_pnp", x_mm: -42.5, y_mm: 7.25, z_mm: 0 }}
       onApprove={bos} onReject={bos} onDismiss={bos} />,
   );
+  fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac")); // UX-037 (G5b-3b): konum araştırmada "Ayrıntılar ▸" katında
   expect(u.getByText("Konum (mm): x -42,5 · y 7,3 · z 0,0")).toBeTruthy();
   expect(u.queryByText(/Tahmini alan/)).toBeNull();
   expect(u.queryByText(/hedefte|çevrede/)).toBeNull();
@@ -175,6 +176,7 @@ it("KRİTİK: kabin işareti rozeti görünür; Y369: eski `ood` gelse de eğiti
     <AiSpecApprovalModal visible specs={FANTOM} meta={ESKI_META}
       onApprove={bos} onReject={bos} onDismiss={bos} />,
   );
+  fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac")); // UX-037 (G5b-3b): konum rozeti araştırmada "Ayrıntılar ▸" katında
   expect(u.getByText(/kabin işaretiyle doğrulandı/)).toBeTruthy();
   expect(u.queryByText(/eğitim aralığı dışında olabilir/)).toBeNull();
 });

@@ -33,7 +33,7 @@ jest.mock("expo-camera", () => {
   return { CameraView: React2.forwardRef(() => null), useCameraPermissions: () => [{ granted: true }, jest.fn()] };
 });
 
-import { act, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 
 import { __bayrakTestiAyarla } from "@/i18n/dil";
@@ -123,6 +123,7 @@ describe("KD-3a sabit düzlem rozeti", () => {
         onDismiss={jest.fn()}
       />,
     );
+    fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac")); // UX-037 (G5b-3b): konum rozeti araştırmada "Ayrıntılar ▸" katında
     const m = metin(u);
     expect(m).toContain("3B konum: kabin kalibrasyonuyla ölçüldü ✓");
     expect(m).not.toContain("kare kod");

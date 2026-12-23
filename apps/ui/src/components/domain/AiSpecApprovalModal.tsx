@@ -103,6 +103,8 @@ export function AiSpecApprovalModal({
   const [kirli, setKirli] = useState(false);
   /** OTB T-5: penceredeki seçim (kip + kuyu) — kirliyken başlık / hedef / mühür metni bunu söyler. */
   const [secim, setSecim] = useState<OdakSecim | null>(null);
+  /** UX-037 / UX-117 (istem 136B G5b-3b): araştırma önerisinde hesap ayrıntısı (konum, kaynak, iki kip, bobin tablosu …) katlı. */
+  const [ayrintiAcik, setAyrintiAcik] = useState(false);
   useEffect(() => {
     setKirli(false);
     setSecim(null);
@@ -146,6 +148,8 @@ export function AiSpecApprovalModal({
   const kuyuAraligiUyarilari = (meta?.kapi_uyarilari ?? []).filter(
     (u) => u?.kod === "kuyu_araligi_sapti" && typeof u.sapma === "number",
   );
+  /** UX-037: araştırmada ayrıntı satırları yalnız "Ayrıntılar ▸" açıkken; kedi önerisi AYNEN (her şey görünür). */
+  const ayrintiGorunur = !arastirma || ayrintiAcik;
 
   const kapat = () => { setRejecting(false); setReason(""); onDismiss(); };
 
@@ -302,14 +306,16 @@ export function AiSpecApprovalModal({
 
           {/* KONUM: araştırmada dozu belirleyen tek girdi 3B konumdur → onaylayan kişi SAYIYI görmeli
               (kedi hattında panelde zaten metrik satırı var, modal kalabalıklaşmasın). */}
-          {arastirma && konumVar ? (
-            <Text style={s.konum}>
+          {/* UX-037: araştırmada konum sayısı "Ayrıntılar"da (dozu belirleyen konum, onaylayan isterse bir dokunuşla). */}
+          {arastirma && konumVar && ayrintiAcik ? (
+            <Text style={s.konum} testID="ai-onay-konum">
               {t("ai.pro.onay.konum", { x: tr(meta!.x_mm!, 1), y: tr(meta!.y_mm!, 1), z: tr(meta!.z_mm!, 1) })}
             </Text>
           ) : null}
 
           {/* ODAK (istem 45): faz / duty ODAK planından → doz ± konum payı, tavan, çevre / oran, petride 24 kuyu haritası + doz seçici.
-              Eski "hedefte · çevrede · oran" satırı (hoca modelinin birimsiz E'si) Y369 ile KALKTI (model silindi). */}
+              Eski "hedefte · çevrede · oran" satırı (hoca modelinin birimsiz E'si) Y369 ile KALKTI (model silindi).
+              UX-037 / UX-086: araştırmada ÖZET kipi — tek sayı "Hedefte ≈ …" + odak satırı; hesap ayrıntısı "Ayrıntılar ▸"da. */}
           {specs.odak ? (
             <OdakOzeti
               odak={specs.odak}
@@ -321,13 +327,14 @@ export function AiSpecApprovalModal({
               onSecim={setSecim}
               oncekiHedef={hedefAdi}
               disDugme
+              ayrinti={arastirma ? ayrintiAcik : undefined}
             />
           ) : null}
 
           {/* 3B konum rozeti: karar #4 (kabin işareti ZORUNLU) — işaretsiz öneri zaten üretilmez,
               rozet onaylayan kişiye konumun NEYE dayandığını söyler. */}
           {/* KD-3a: öneri YALNIZ lokalize karede üretilir → sabit düzlem kipinde "kabin kalibrasyonuyla ölçüldü" (tezgâhta ArUco metni çıkıyordu). */}
-          {arastirma ? <KalibrasyonRozeti yontem={meta?.method} localized /> : null}
+          {arastirma && ayrintiAcik ? <KalibrasyonRozeti yontem={meta?.method} localized /> : null}
 
           {/* Y143: otomatik seçim onay anında MÜHÜRLENDİ — onaylanan hedef seans boyunca DEĞİŞMEZ (görülen = sürülen). */}
           {/* OTB T-5: kirliyken mühür metni gösterilmez (yeni seçim yeniden hesapla ile mühürlenir; başlık seçimi söyler). */}
@@ -354,16 +361,40 @@ export function AiSpecApprovalModal({
             </Text>
           ))}
 
-          {guven !== null && (
+          {/* UX-037: düşük güven HER ZAMAN görünür (sessiz kalmamalı); olağan güven yüzdesi araştırmada Ayrıntılar'da. */}
+          {guven !== null && (dusukGuven || ayrintiGorunur) && (
             <Text style={[s.rel, dusukGuven && s.relWarn]}>
               {t("ai.pro.onay.guven", { guven: Math.round(guven * 100) })}
               {dusukGuven ? t("ai.pro.onay.guvenDusuk") : ""}
             </Text>
           )}
 
+          {/* UX-037: sürüşten önce DEĞERLER görünür kalır — araştırmada bobin duty / faz TEK satır (kirliyken soluk, önceki plan); tam tablo
+              Ayrıntılar'da. */}
+          {arastirma ? (
+            <Text style={[s.tabloOzet, kirli && s.eski]} testID="ai-onay-tablo-ozet">
+              {t("ai.pro.onay.tabloOzet", {
+                duty: rows.map((r) => (r.duty * 100).toFixed(0)).join(" · "),
+                faz: rows.map((r) => `${r.phase.toFixed(0)}°`).join(" / "),
+              })}
+            </Text>
+          ) : null}
+          {arastirma ? (
+            <TouchableOpacity
+              onPress={() => setAyrintiAcik((a) => !a)}
+              style={[s.ayrintiDugme, { minHeight: touch.min }]}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: ayrintiAcik }}
+              testID="ai-onay-ayrintilar-ac"
+            >
+              <Text style={s.ayrintiYazi}>{ayrintiAcik ? t("ai.pro.onay.ayrintilarKapat") : t("ai.pro.onay.ayrintilarAc")}</Text>
+            </TouchableOpacity>
+          ) : null}
+
           {/* [S5 adım 10] İç ScrollView → View: iç içe kaydırıcı Android'de dokunuşu çalıyordu.
               Tablo artık tek kaydırıcının (kart gövdesi) parçası. */}
           {/* UX-085: kirliyken tablo SOLUK (önceki plan); ayrı "Önceki plan — yeniden hesaplanmadı" satırı yok — tek ileti altlıkta. */}
+          {ayrintiGorunur ? (
           <View style={[s.tableWrap, kirli && s.eski]} testID="ai-onay-tablo">
             <View style={[s.tr, s.trHead]}>
               <Text style={[s.th, s.cCoil]}>{t("ai.pro.tablo.bobin")}</Text>
@@ -380,6 +411,7 @@ export function AiSpecApprovalModal({
               </View>
             ))}
           </View>
+          ) : null}
     </ScrollableModalCard>
   );
 }
@@ -425,6 +457,10 @@ const s = StyleSheet.create({
   cPhase: { width: rs(64), textAlign: "right" },
   on: { color: colors.success, fontWeight: "700" },
   off: { color: colors.textSubtle },
+  // UX-037: bobin değerleri tek satır + "Ayrıntılar ▸" katı (araştırma)
+  tabloOzet: { color: colors.text, fontSize: rf(12) },
+  ayrintiDugme: { justifyContent: "center", alignSelf: "flex-start" },
+  ayrintiYazi: { color: colors.primary, fontSize: rf(12), fontWeight: "800" },
   rejectBox: { gap: spacing.xs },
   rejectLabel: { color: colors.textMuted, fontSize: rf(11) },
   input: { minHeight: rs(64), backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, color: colors.text, padding: spacing.sm, fontSize: rf(12), textAlignVertical: "top" },
