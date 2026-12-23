@@ -25,7 +25,7 @@ jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn() }));
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-const mockEstop = jest.fn(async () => ({ confirmed: true }));
+const mockEstop = jest.fn(async (..._a: unknown[]) => ({ confirmed: true }));
 jest.mock("@/services/emergencyStop", () => ({
   performEmergencyStop: (...a: unknown[]) => mockEstop(...a),
   EMERGENCY_STOP_UNCONFIRMED_TITLE: "t",
