@@ -633,6 +633,8 @@
     "mlxDustu": "⚠️ Alan sensörü (MLX, kartta kanal {{coil}}) veri göndermiyor — kart sensörü yeniden arıyor. Düzelmezse sensör kablosunu çıkarıp yeniden takın ya da kartın gücünü kesip yeniden bağlayın.",
     "mlxGeriGeldi": "Alan sensörü (MLX, kartta kanal {{coil}}) yeniden bağlandı — alan ölçümü sürüyor.",
     "notAdEslesmesiBelirsiz": "Eski uygulamadan (hasta kimliği göndermeyen) gelen gözlem notu, hasta adıyla eşleşen en son seansa kaydedildi; aynı adla son 12 saatte {{aday}} seans var — Geçmiş › Seanslar'dan notun doğru seansa gittiğini kontrol edin.",
+    "seansIkiDakika": "⏳ Seansa 2 dk kaldı — hayvanı almaya hazırlanın",
+    "seansTamamlandi": "✅ Seans tamamlandı (süre doldu)",
     "sebepYok": "sebep bildirilmedi",
     "selfTestAtlandi": "Bobin {{coil}} self-test: atlandı (PWM pasif)",
     "selfTestBasarisiz": "🚨 Bobin {{coil}} self-test BAŞARISIZ — {{ayrinti}}",

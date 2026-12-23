@@ -56,9 +56,13 @@ _sync_stm_coils_locked = live_state._sync_stm_coils_locked
 _push_notification = live_state._push_notification
 
 
-def _bildir(uret, level: str = "info") -> None:
-    """İKİ DİLLİ bildirim (`live_state._bildir`); gönderim bu modülün `_push_notification` takma adıyla (testler onu yakalar)."""
-    live_state._bildir(uret, level, _push_notification)
+def _bildir(uret, level: str = "info", meta: dict | None = None) -> None:
+    """İKİ DİLLİ bildirim (`live_state._bildir`); gönderim bu modülün `_push_notification` takma adıyla (testler onu yakalar).
+    SHP-22: `meta` (`live_state.cihaz_meta(tür)`) verilen bildirim telefona da gider (zilin seçilmiş alt kümesi)."""
+    if meta is None:
+        live_state._bildir(uret, level, _push_notification)
+    else:
+        live_state._bildir(uret, level, _push_notification, meta=meta)
 
 
 _build_ws_snapshot = live_state._build_ws_snapshot
@@ -1462,7 +1466,11 @@ def _esp_telemetry_watchdog():
                     logging.getLogger(__name__).warning(
                         "esp watchdog: bobin %s STOP publish DOĞRULANAMADI (broker erişilemez olabilir)", cid
                     )
-                    _bildir(lambda d, cid=cid: ceviri.t("bildirim.telemetriYanitYokStopYok", dil=d, coil=cid), "error")
+                    _bildir(
+                        lambda d, cid=cid: ceviri.t("bildirim.telemetriYanitYokStopYok", dil=d, coil=cid),
+                        "error",
+                        meta=live_state.cihaz_meta("BLD-1"),
+                    )
         except Exception:
             _dongu_hatasini_bildir("esp telemetry watchdog error")
         time.sleep(ESP_WATCHDOG_INTERVAL_SEC)
@@ -1507,6 +1515,7 @@ def _y53_yalniz_kendi_bobinini_durdur(coil_id: int, atype: str) -> None:
             + (ceviri.t("bildirim.stopDogrulanamadiEk", dil=d) if _teyitsiz else "")
         ),
         "warning",
+        meta=live_state.cihaz_meta("BLD-2"),
     )
 
 
@@ -1738,7 +1747,9 @@ def _on_mqtt_message_api(client, userdata, msg):
                     if event_type == "thermal_stop":
                         logging.error("YEREL TERMAL KESME bobin %s: %s", coil_id_str, _termal_msg)
                         _bildir(
-                            lambda d: ceviri.t("bildirim.termalKesme", dil=d, coil=coil_id_str, ayrinti=_ayr), "error"
+                            lambda d: ceviri.t("bildirim.termalKesme", dil=d, coil=coil_id_str, ayrinti=_ayr),
+                            "error",
+                            meta=live_state.cihaz_meta("BLD-2"),
                         )
                     elif event_type == "thermal_lock":
                         _bildir(
@@ -1834,7 +1845,11 @@ def _on_mqtt_message_api(client, userdata, msg):
                     _y53_yalniz_kendi_bobinini_durdur(int(coil_id_str), str(atype))
                     return
                 logging.error("ESP ALARM bobin %s: %s -> tum bobinler durduruluyor", coil_id_str, atype)
-                _bildir(lambda d: ceviri.t("bildirim.bobinAlarm", dil=d, coil=coil_id_str, atype=atype), "error")
+                _bildir(
+                    lambda d: ceviri.t("bildirim.bobinAlarm", dil=d, coil=coil_id_str, atype=atype),
+                    "error",
+                    meta=live_state.cihaz_meta("BLD-2"),
+                )
                 try:
                     _emergency_stop_async(reason=f"esp_alarm_{coil_id_str}_{atype}", mode="ESP Güvenlik Alarmı")
                 except Exception:
@@ -2089,6 +2104,7 @@ def _y45_mandal_sonrasi(neden: str) -> None:
                 else ceviri.t("bildirim.mandalStmWatchdog", dil=d)
             ),
             "error",
+            meta=live_state.cihaz_meta("BLD-3"),
         )
     except Exception:
         logging.getLogger(__name__).exception("Y45: mandal bildirimi yapilamadi")
@@ -2119,7 +2135,9 @@ def _handle_backend_event(event) -> None:
             _sess_coils = _active_session.get("coil_ids") or list(range(1, 9))
         if _sess_active and any(c in STM_COIL_IDS for c in _sess_coils):
             logging.error("STM baglanti kaybi: STM kullanan aktif seans durduruluyor (guvenlik).")
-            _bildir(lambda d: ceviri.t("bildirim.stmKoptuSeansDurdu", dil=d), "error")
+            _bildir(
+                lambda d: ceviri.t("bildirim.stmKoptuSeansDurdu", dil=d), "error", meta=live_state.cihaz_meta("BLD-3")
+            )
             try:
                 _emergency_stop_async(reason="stm_disconnected", mode="STM Bağlantı Kaybı")
             except Exception:
@@ -2239,10 +2257,12 @@ def _handle_backend_event(event) -> None:
         if _t_alan_degisti or _t_akim_degisti or _t_kayip_degisti:
             _ws_broadcast_sync({"type": "coil_status", "coilId": _t_coil_id, "data": _t_snap})
         if _t_kayip_degisti:
+            # BLD-7: telefona YALNIZ seans sürerken (seans yokken yalnız zil).
+            _t_meta = live_state.cihaz_meta("BLD-7") if _seans_suruyor() else None
             if _t_snap.get("alanKayip"):
-                _bildir(lambda d: ceviri.t("bildirim.mlxDustu", dil=d, coil=_t_coil_id), "warning")
+                _bildir(lambda d: ceviri.t("bildirim.mlxDustu", dil=d, coil=_t_coil_id), "warning", _t_meta)
             else:
-                _bildir(lambda d: ceviri.t("bildirim.mlxGeriGeldi", dil=d, coil=_t_coil_id), "info")
+                _bildir(lambda d: ceviri.t("bildirim.mlxGeriGeldi", dil=d, coil=_t_coil_id), "info", _t_meta)
         if data.get("akim_guvenilmez") and _t_idx not in _akim_guvenilmez_bildirildi:
             _akim_guvenilmez_bildirildi.add(_t_idx)
             _bildir(lambda d: ceviri.t("bildirim.akimGuvenilmez", dil=d, coil=_t_coil_id), "warning")
@@ -2373,6 +2393,7 @@ def _handle_backend_event(event) -> None:
                     else ceviri.t("bildirim.stmWatchdogSeanssiz", dil=d)
                 ),
                 "error",
+                meta=live_state.cihaz_meta("BLD-3"),
             )
         if _seans_durduruluyor:
             _kart_bitti = data.get("surus_bitti_mono")
@@ -2498,6 +2519,9 @@ def _register_event_bus_handlers() -> None:
         subscribe("mqtt.broker.*", _handle_backend_event, "api_server.mqtt_broker")
         subscribe("network.status", _handle_backend_event, "api_server.network_status")
         subscribe("discovery.*", _handle_backend_event, "api_server.discovery")
+        subscribe(
+            "session.sleep_interrupted", _uyku_cihaz_bildirimi, "api_server.uyku_cihaz_bildirimi"
+        )  # K-d15 (SHP-22)
         _event_bus_registered = True
     except Exception as exc:
         logging.warning("EventBus handler registration failed: %s", exc)
@@ -3318,7 +3342,11 @@ def _estop_ack_watch(coil_id: int, command_id: str) -> None:
             coil_id,
         )
         try:
-            _bildir(lambda d: ceviri.t("bildirim.estopEspReddetti", dil=d, coil=coil_id), "error")
+            _bildir(
+                lambda d: ceviri.t("bildirim.estopEspReddetti", dil=d, coil=coil_id),
+                "error",
+                meta=live_state.cihaz_meta("BLD-1"),
+            )
         except Exception:
             pass
         return
@@ -3327,7 +3355,11 @@ def _estop_ack_watch(coil_id: int, command_id: str) -> None:
         coil_id,
     )
     try:
-        _bildir(lambda d: ceviri.t("bildirim.estopEspOnayYok", dil=d, coil=coil_id), "error")
+        _bildir(
+            lambda d: ceviri.t("bildirim.estopEspOnayYok", dil=d, coil=coil_id),
+            "error",
+            meta=live_state.cihaz_meta("BLD-1"),
+        )
     except Exception:
         pass
 
@@ -3430,7 +3462,11 @@ def _reconcile_esp_calisiyor(coil_id: int, snapshot: dict) -> None:
                 _reconcile_last_notify[coil_id] = simdi_n
         if bildir:
             try:
-                _bildir(lambda d: ceviri.t("bildirim.beklenmedikCalisiyordu", dil=d, coil=coil_id), "warning")
+                _bildir(
+                    lambda d: ceviri.t("bildirim.beklenmedikCalisiyordu", dil=d, coil=coil_id),
+                    "warning",
+                    meta=live_state.cihaz_meta("BLD-4"),
+                )
             except Exception:
                 pass
 
@@ -5307,6 +5343,7 @@ def _bildir_teyitsiz_stop(teyitsiz, kaynak) -> None:
         _bildir(
             lambda d: ceviri.t("bildirim.teyitsizStop", dil=d, kaynak=_kaynak_metni(d), bobinler=_bobinler),
             "error",
+            meta=live_state.cihaz_meta("BLD-1"),
         )
     except Exception:
         logging.getLogger(__name__).warning(
@@ -5661,6 +5698,18 @@ def _uyku_kesintisi_bildir(dakika: int, bosluk_ms, db_session_id) -> None:
     _bildir(lambda d: ceviri.t("bildirim.uykuSeansKesildi", dil=d, dakika=dakika), "error")
 
 
+def _uyku_cihaz_bildirimi(event) -> None:
+    """K-d15 (Y597, SHP-22 · D:G6a): "seans kesildi (uyku)" TELEFON bildirimi TEK kaynak `session.sleep_interrupted` olayına abone — ayrı olay
+    ÜRETİLMEZ, uyku ikinci kez algılanmaz. Zil satırı `_uyku_kesintisi_bildir`te (STOP'tan ÖNCE, telefonsuz); bu abone ACİL DURDUR'dan
+    SONRA ayrı iş parçacığında (INC-D-32) aynı metni telefona verir. Olay hasta adı TAŞIMAZ. HİÇBİR koşulda fırlatmaz."""
+    try:
+        dakika = (getattr(event, "data", None) or {}).get("dakika")
+        mesajlar = {d: ceviri.t("bildirim.uykuSeansKesildi", dil=d, dakika=dakika) for d in ceviri.DILLER}
+        live_state.cihaz_bildirimi_yayinla(live_state.cihaz_meta("BLD-3"), mesajlar, "error")
+    except Exception:
+        logging.getLogger(__name__).warning("SHP-22: uyku cihaz bildirimi verilemedi (zil SÜRER)", exc_info=True)
+
+
 def _uyku_olayini_yayinla(dakika: int, bosluk_ms, db_session_id) -> None:
     """INC-D-32: olay `session.sleep_interrupted` — watchdog dalında `_emergency_stop_async`'ten SONRA ve AYRI daemon iş parçacığında
     (senkron abone, ör. G6 aboneliği K-d15, yayıncının HWSender / okuyucu iş parçacığında koşup ACİL DURDUR'u bekletemez). Olay hasta
@@ -5925,6 +5974,37 @@ def _planlanan_sure_doldu(sess: dict, pay_s: float = 0.0) -> bool:
     return total > 0 and _elapsed + pay_s >= total
 
 
+#: BLD-5 (D:G6a): "seansa 2 dk kaldı" — kalan süre bu eşiğin altına İLK kez inince bir kez (telefonda seçimli, varsayılan AÇIK).
+IKI_DAKIKA_SN = 120.0
+#: seans kimliği → 2 dk bildirimi verildi mi / gerekmez mi (ilk görüldüğünde zaten 2 dk'nın içindeyse: kısa seans → bildirim YOK).
+_iki_dakika_durumu: dict = {}
+
+
+def _iki_dakika_denetle(sess: dict) -> None:
+    """BLD-5: süre bekçisinin her turunda (seans sürerken, süre DOLMAMIŞKEN). Bildirim seans başına EN ÇOK bir kez; hasta adı yok.
+    Fırlatmaz (bekçi turunu bozamaz)."""
+    try:
+        sid = sess.get("session_id")
+        if not sid:
+            return
+        for k in [k for k in _iki_dakika_durumu if k != sid]:
+            del _iki_dakika_durumu[k]
+        icinde = _planlanan_sure_doldu(sess, pay_s=IKI_DAKIKA_SN)
+        if sid not in _iki_dakika_durumu:
+            _iki_dakika_durumu[sid] = icinde  # ilk görüldüğünde zaten içindeyse bir daha bakılmaz (kısa seans)
+            return
+        if icinde and not _iki_dakika_durumu[sid]:
+            _iki_dakika_durumu[sid] = True
+            _bildir(lambda d: ceviri.t("bildirim.seansIkiDakika", dil=d), "info", live_state.cihaz_meta("BLD-5"))
+    except Exception:
+        logging.getLogger(__name__).warning("BLD-5: 2 dk bildirimi denetlenemedi", exc_info=True)
+
+
+def _seans_suruyor() -> bool:
+    with _session_lock:
+        return bool(_active_session.get("is_active"))
+
+
 def _session_duration_watchdog():
     """KRİTİK GÜVENLİK: seans süresi dolunca bobinleri DONANIM düzeyinde durdurur.
     Firmware keep-alive süreyi her sn tazelediğinden tek başına auto-stop OLMAZ; bu watchdog
@@ -5940,6 +6020,8 @@ def _session_duration_watchdog():
                 # `parametre_guncelle` kesin bitiş anını (`bitis_mono`) yazar; varsa o esastır (yoksa planlanan toplam).
                 # Y306: ölçüt `_planlanan_sure_doldu`da TEK (durdurma ucunun durum ayrımı da onu kullanır).
                 _doldu = _planlanan_sure_doldu(sess)
+                if not _doldu:
+                    _iki_dakika_denetle(sess)
                 if _doldu:
                     # Audit P2 (TOCTOU seal): fiziksel STOP'tan HEMEN önce seansın HÂLÂ aynı olduğunu
                     # doğrula — aksi halde operatör A'yı durdurup B'yi aynı bobinlerde başlattıysa bayat
@@ -5973,6 +6055,12 @@ def _session_duration_watchdog():
                         )
                     except Exception:
                         pass
+                    # SHP-22: "seans bitti" (süre doldu) — zil + telefon (Seans kanalı); hasta adı YOK.
+                    _bildir(
+                        lambda d: ceviri.t("bildirim.seansTamamlandi", dil=d),
+                        "success",
+                        live_state.cihaz_meta("SEANS-BITTI"),
+                    )
                     logging.info("Süre doldu → seans otomatik durduruldu (watchdog): %s", sess.get("session_id"))
         except Exception:
             _dongu_hatasini_bildir("session_duration_watchdog hata")
@@ -6712,7 +6800,9 @@ async def stop_session():
     # yazılır — böylece uyarı en azından BİRİNE ulaşır ve destek sonradan izini sürebilir.
     try:
         _bildir(
-            lambda d: "🚨 " + ceviri.t("seans.uyari.stopDogrulanamadi", dil=d, bobinler=_teyitsiz_bobinler), "error"
+            lambda d: "🚨 " + ceviri.t("seans.uyari.stopDogrulanamadi", dil=d, bobinler=_teyitsiz_bobinler),
+            "error",
+            meta=live_state.cihaz_meta("BLD-1"),
         )
     except Exception:  # noqa: BLE001 — bildirim yolu çökse bile yanıt DÖNMELİ
         logging.exception("stop: teyitsiz-durdurma bildirimi gonderilemedi")
@@ -8429,7 +8519,9 @@ async def emergency_stop():
     # kalir; fonksiyon icindeki ESP publish'leri de paralel. ⚠️ O-1.1: KENDİ iş parçacığı — ortak havuz (`to_thread`)
     # asılı G/Ç ile doluyken ACİL DURDUR sıra beklemez.
     result = await _durdurma_is_parcaciginda(_emergency_stop_all, "manual", ad="estop-manual")
-    _bildir(lambda d: ceviri.t("bildirim.acilDurdurUygulandi", dil=d), "error")
+    _bildir(
+        lambda d: ceviri.t("bildirim.acilDurdurUygulandi", dil=d), "error", meta=live_state.cihaz_meta("ACIL-DURDUR")
+    )
     return result
 
 
@@ -8471,7 +8563,7 @@ async def kapanis_durdur(request: Request):
     )
     result["mandalKalici"] = _kalici
     if _kalici:
-        _bildir(lambda d: ceviri.t("bildirim.kapanisMandal", dil=d), "error")
+        _bildir(lambda d: ceviri.t("bildirim.kapanisMandal", dil=d), "error", meta=live_state.cihaz_meta("BLD-3"))
     return result
 
 

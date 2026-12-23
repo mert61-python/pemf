@@ -633,6 +633,8 @@
     "mlxDustu": "⚠️ The field sensor (MLX, board channel {{coil}}) is not sending data — the board is searching for it again. If it does not recover, unplug and reconnect the sensor cable, or power the board off and connect it again.",
     "mlxGeriGeldi": "The field sensor (MLX, board channel {{coil}}) is connected again — field measurement continues.",
     "notAdEslesmesiBelirsiz": "An observation note from an older app version (which does not send the patient ID) was saved to the most recent session matching the patient name; there are {{aday}} sessions with this name in the last 12 hours — check in History › Sessions that the note went to the right session.",
+    "seansIkiDakika": "⏳ 2 min left in the session — get ready to collect the animal",
+    "seansTamamlandi": "✅ Session completed (time is up)",
     "sebepYok": "no reason given",
     "selfTestAtlandi": "Coil {{coil}} self-test: skipped (PWM inactive)",
     "selfTestBasarisiz": "🚨 Coil {{coil}} self-test FAILED — {{ayrinti}}",

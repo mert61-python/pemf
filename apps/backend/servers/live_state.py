@@ -16,6 +16,7 @@ import logging
 import re
 import threading
 import time
+import uuid
 from collections import deque
 from datetime import datetime
 
@@ -699,6 +700,76 @@ def _tekrari_birlestir_locked(message: str, level: str) -> tuple[bool, float | N
         return False, None
 
 
+# ── SHP-22 / BLD-K (D:G6a) — TELEFON (cihaz) BİLDİRİMİ: zilin SEÇİLMİŞ alt kümesi ─────────────────────────────────────────────────
+#: Hangi tür telefona gider, hangi kanalla (Güvenlik yüksek / sesli · Seans · Bilgi sessiz). Çağıran `_bildir(..., meta=cihaz_meta(tür))`
+#: verir; meta `_BILDIRIM_META` contextvar'ıyla `_push_notification`'a taşınır (2 argümanlı imza DEĞİŞMEZ). Meta'sız bildirim YALNIZ zilde.
+CIHAZ_BILDIRIM_TURLERI: dict[str, str] = {
+    "BLD-1": "guvenlik",  # durdurma DOĞRULANAMADI — bobinler hâlâ çalışıyor olabilir
+    "BLD-2": "guvenlik",  # bobin alarmı / aşırı sıcaklık / termal kesme (soğudu: yalnız zil)
+    "BLD-3": "guvenlik",  # kart koptu / kart gözetimi (watchdog) / kapanışta mandal / uyku kesintisi (SHP-22 "seans kesildi")
+    "BLD-4": "guvenlik",  # beklenmedik çalışan bobin → güvenlik durdurması
+    "BLD-5": "seans",  # seansa 2 dk kaldı (telefonda seçimli, varsayılan AÇIK)
+    "BLD-6": "seans",  # AI Pro kendiliğinden durdu (kaynak ai_router — [KOORDİNATÖR] G6b)
+    "BLD-7": "seans",  # kabin alan sensörü (yalnız seans sürerken)
+    "BLD-8": "guvenlik",  # yeni cihaz eşleşti (kaynak auth_router — [KOORDİNATÖR])
+    "ACIL-DURDUR": "guvenlik",  # SHP-22: ACİL DURDUR basıldı
+    "SEANS-BITTI": "seans",  # SHP-22: seans süresi doldu, tamamlandı
+}
+#: BLD-K "aynı olay 60 sn içinde TEK bildirim": aynı (tür, metin) İLKİNDEN bu süre içinde yeniden gelirse AYNI `kimlik` + `tekrar` artar
+#: → telefon var olan bildirimi DEĞİŞTİRİR (yeni bildirim açmaz; ikinci olay sayaçla görünür). Zil ayrı (INC-D-46: ≤ 2 sn).
+CIHAZ_TEKRAR_PENCERESI_S = 60.0
+_BILDIRIM_META: contextvars.ContextVar[dict | None] = contextvars.ContextVar("pemf_bildirim_meta", default=None)
+#: (tür, TR metin) → (kimlik, ilk görülme anı, tekrar). `_live_state_lock` altında.
+_cihaz_son: dict[tuple[str, str], tuple[str, float, int]] = {}
+_cihaz_sayac = 0
+#: Süreç başına önek: sunucu yeniden başlayınca kimlik telefondaki ESKİ bildirimin yerine geçmez.
+_CIHAZ_ONEK = uuid.uuid4().hex[:6]
+
+
+def cihaz_meta(tur: str) -> dict:
+    """`_bildir(..., meta=…)` için meta. Bilinmeyen tür = çağıran hatası (KeyError, modül yüklenirken / testte yakalanır)."""
+    return {"tur": tur, "kanal": CIHAZ_BILDIRIM_TURLERI[tur]}
+
+
+def cihaz_bildirimi_yayinla(meta, mesajlar, level: str = "info") -> None:
+    """WS `cihaz_bildirimi` — telefon bildirimi çekirdeğinin (`apps/ui` `useCihazBildirimi`) TEK girdisi. Yük YALNIZ kimlik / tür / kanal /
+    düzey / iki dilli metin / tekrar / zaman taşır: hasta adı, profil, dosya yolu YOK (kilit ekranı). Bulut push YOK — yalnız mevcut WS.
+    ⚠️ I18NI-O.1: HİÇBİR koşulda FIRLATMAZ (bazı yollarda STOP'tan ÖNCE koşar)."""
+    global _cihaz_sayac
+    try:
+        tur = (meta or {}).get("tur")
+        kanal = CIHAZ_BILDIRIM_TURLERI.get(tur)
+        if kanal is None or not isinstance(mesajlar, dict):
+            return
+        tr = str(mesajlar.get("tr") or "")
+        if not tr:
+            return
+        en = str(mesajlar.get("en") or tr)
+        simdi = float(_bildirim_saati())
+        with _live_state_lock:
+            for k in [k for k, (_i, t0, _n) in _cihaz_son.items() if simdi - t0 >= CIHAZ_TEKRAR_PENCERESI_S]:
+                del _cihaz_son[k]
+            onceki = _cihaz_son.get((tur, tr))
+            if onceki is not None:
+                kimlik, t0, tekrar = onceki[0], onceki[1], onceki[2] + 1
+            else:
+                _cihaz_sayac += 1
+                kimlik, t0, tekrar = f"{_CIHAZ_ONEK}-{_cihaz_sayac}", simdi, 1
+            _cihaz_son[(tur, tr)] = (kimlik, t0, tekrar)
+        veri = {
+            "kimlik": kimlik,
+            "tur": tur,
+            "kanal": kanal,
+            "duzey": str(level),
+            "mesajlar": {"tr": tr, "en": en},
+            "tekrar": tekrar,
+            "zaman": datetime.now().isoformat(),
+        }
+        _ws_broadcast_sync({"type": "cihaz_bildirimi", "data": veri})
+    except Exception:
+        logging.getLogger(__name__).warning("cihaz bildirimi yayınlanamadı (zil SÜRER)", exc_info=True)
+
+
 def _push_notification(message: str, level: str = "info", mesajlar: dict | None = None) -> None:
     """Bildirimi canlı duruma ekler ve WS ile yayınlar. `message` HER ZAMAN Türkçedir (eski istemci / günlük / denetim). `mesajlar`
     ({"tr": …, "en": …}) varsa arayüz KENDİ dilindekini gösterir (I18N-P1 · KURALLAR §4.9: sunucu metnine göre dallanılmaz, alan eklenir).
@@ -724,16 +795,20 @@ def _push_notification(message: str, level: str = "info", mesajlar: dict | None 
         if simdi is not None:
             _son_bildirim[(level, message)] = (notif["id"], simdi)
     _ws_broadcast_sync({"type": "notification", "data": notif})
+    meta = _BILDIRIM_META.get()
+    if meta:  # SHP-22: seçilmiş alt küme telefona (zil çift iletisi yukarıda birleşti → telefona da gitmez)
+        cihaz_bildirimi_yayinla(meta, notif.get("mesajlar") or {"tr": message}, level)
 
 
-def _bildir(uret, level: str = "info", gonder=None) -> None:
+def _bildir(uret, level: str = "info", gonder=None, meta: dict | None = None) -> None:
     """İKİ DİLLİ bildirim (I18N-P1): `uret(dil) -> str` her dil için metni üretir (`ceviri.t("…", dil=dil, …)`). Bildirim bir istek
     bağlamında DEĞİL, arka plan iş parçacığında (MQTT / STM seri / bekçi) doğar → dili o an bilinmez; İKİ dilde de üretilir, arayüz
     seçili dilini gösterir. `message` = Türkçe (bayt bayt eskisi); `mesajlar` = {tr, en}.
 
     ⚠️ I18NI-O.1 (Ö.4-Y8): HİÇBİR koşulda FIRLATMAZ. Güvenlik yollarında (STM kopması / watchdog'u, ESP alarmı, seansta komut reddi)
     `_bildir` `_emergency_stop_async`'ten ÖNCE ve aynı try gövdesinde koşar — metin üretimi atsaydı STOP tetiklenmezdi. Bir dilin metni
-    üretilemezse öteki dilinki kullanılır; ikisi de üretilemezse bildirim yalnız günlüğe yazılır (STOP yine tetiklenir)."""
+    üretilemezse öteki dilinki kullanılır; ikisi de üretilemezse bildirim yalnız günlüğe yazılır (STOP yine tetiklenir).
+    SHP-22: `meta` (`cihaz_meta(tür)`) verilirse bildirim telefona da gider (`cihaz_bildirimi_yayinla`, contextvar ile)."""
     mesajlar = {}
     for dil in ceviri.DILLER:
         try:
@@ -747,9 +822,11 @@ def _bildir(uret, level: str = "info", gonder=None) -> None:
     for dil in ceviri.DILLER:
         mesajlar.setdefault(dil, next(iter(mesajlar.values())))
     jeton = _BILDIRIM_MESAJLARI.set(mesajlar)
+    jeton_meta = _BILDIRIM_META.set(meta)
     try:
         (gonder or _push_notification)(mesajlar[ceviri.YEDEK_DIL], level)
     finally:
+        _BILDIRIM_META.reset(jeton_meta)
         _BILDIRIM_MESAJLARI.reset(jeton)
 
 
