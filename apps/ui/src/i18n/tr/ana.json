@@ -34,6 +34,19 @@
     "okunamadi": "Jeton bakiyesi okunamadı (internet yok). Yapay zekâ analizi için internet gerekir; seans, acil durdurma ve sensör izleme internetsiz de çalışır."
   },
   "kalanSure": "Kalan Süre",
+  "karsilama": {
+    "adim1": "Hastayı kaydedin",
+    "adim1Arastirma": "Örneği kaydedin",
+    "adim2": "Hastayı kabine yerleştirin",
+    "adim2Arastirma": "Örneği kabine yerleştirin",
+    "adim3": "Kontrol'de değerleri görüp seansı başlatın",
+    "adim3Arastirma": "Kontrol › AI Pro'da deneyi başlatın",
+    "baslat": "Kontrol'e git",
+    "baslik": "Hoş geldiniz — ilk seans 3 adımda",
+    "baslikArastirma": "Hoş geldiniz — ilk deney 3 adımda",
+    "ekle": "Hasta ekle",
+    "ekleArastirma": "Örnek ekle"
+  },
   "kontrolPanelinden": "Kontrol panelinden seans başlatabilirsiniz.",
   "kpi": {
     "anlikCihaz": "⚡ Anlık Cihaz Durumu",
@@ -70,5 +83,36 @@
   "rozetCevrimdisi": "BAĞLI DEĞİL",
   "rozetEslesmemis": "EŞLEŞTİRİLMEMİŞ",
   "sistemHazir": "Sistem Hazır",
-  "sonBilinen": "Son bilinen değerler · {{saat}}"
+  "sonAnalizler": {
+    "baslik": "Son analizler",
+    "bos": "Henüz analiz yok.",
+    "okunamadi": "Analiz listesi okunamadı."
+  },
+  "sonBilinen": "Son bilinen değerler · {{saat}}",
+  "sonDeneyler": {
+    "baslik": "Son deneyler",
+    "disaAktar": "Geçmiş'te dışa aktar ›",
+    "okunamadi": "Deney listesi okunamadı.",
+    "ornekYok": "örnek seçilmedi",
+    "satir": "{{tarih}} · {{ornek}} · {{mod}} · {{sure}} dk"
+  },
+  "sonHastalar": {
+    "baslik": "Son hastalar",
+    "ekle": "+ Hasta ekle",
+    "okunamadi": "Hasta listesi okunamadı — Hastalar ekranından yeniden deneyin.",
+    "seans": "▶ Seans",
+    "seansEtiketi": "{{ad}} için seans ekranını aç",
+    "tumu": "Tümü ›"
+  },
+  "yeniDeney": {
+    "aciklama": "Örneği kabine koyun; Kontrol › AI Pro hazırlar, sürüşten önce değerleri görüp onaylarsınız.",
+    "baslik": "Yeni deney",
+    "dugme": "🎯 AI Pro'yu aç"
+  },
+  "yeniSeans": {
+    "aciklama": "Hasta seçin, değerleri görün, başlatın.",
+    "baslik": "Yeni seans",
+    "dugme": "▶ Yeni seans",
+    "ipucu": "Kontrol ekranını açar; seans orada, değerler görülerek başlatılır."
+  }
 }

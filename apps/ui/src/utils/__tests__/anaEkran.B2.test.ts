@@ -1,10 +1,11 @@
 // Author: mertaygn, cglrgrkn
 /**
- * G5b-1b (B2) — Ana Ekran saf kuralları: tek cihaz özeti (UX-008 / UX-007).
+ * G5b-1b (B2) — Ana Ekran saf kuralları: tek cihaz özeti (UX-008 / UX-007) ve geç gelen liste yorumu (UX-003 / 042 / 071).
  * Özet güvenlik sırası: eşleşme → bağlantı → kart (uyumsuz / doğrulanıyor / bekleniyor) → bobin verisi → hazır.
+ * "Okunamadı" BOŞ sayılmaz: okunamayan liste boş sayılsaydı dolu kurulumda "ilk kurulum" karşılaması çıkardı.
  */
 import i18n from "i18next";
-import { cihazOzeti } from "@/utils/anaEkran";
+import { cihazOzeti, ilkKurulumMu, listeDurumu } from "@/utils/anaEkran";
 
 const t = i18n.t.bind(i18n);
 const HAZIR = { wsConnected: true, eslesmemis: false, donanim: "online" as const, bagli: 7, toplam: 7 };
@@ -42,5 +43,30 @@ describe("cihazOzeti — tek satır, güvenlik sırası", () => {
   });
   it("KARŞIT: eşleşmemiş bayrağı varken soket AÇIKSA (başka cihazın 401'i) özet normal", () => {
     expect(cihazOzeti(t, { ...HAZIR, eslesmemis: true }).ton).toBe("iyi");
+  });
+});
+
+describe("listeDurumu — geç gelen yanıtın tek yorumu", () => {
+  it("zarflı başarı → ilk N", () => {
+    expect(listeDurumu({ status: "success", data: [1, 2, 3, 4] }, true, 3)).toEqual({ tur: "tamam", liste: [1, 2, 3] });
+  });
+  it("zarflı hata / dizi olmayan veri / null → OKUNAMADI (boş değil)", () => {
+    expect(listeDurumu({ status: "error", data: [] }, true, 3)).toEqual({ tur: "okunamadi" });
+    expect(listeDurumu({ status: "success", data: { detail: "x" } }, true, 3)).toEqual({ tur: "okunamadi" });
+    expect(listeDurumu(null, true, 3)).toEqual({ tur: "okunamadi" });
+    expect(listeDurumu("metin", true, 3)).toEqual({ tur: "okunamadi" });
+  });
+  it("çıplak dizi (geçmiş ucu) → ilk N; çıplak nesne → okunamadı", () => {
+    expect(listeDurumu([{ id: 1 }, { id: 2 }], false, 5)).toEqual({ tur: "tamam", liste: [{ id: 1 }, { id: 2 }] });
+    expect(listeDurumu({}, false, 5)).toEqual({ tur: "okunamadi" });
+  });
+});
+
+describe("ilkKurulumMu — karşılama YALNIZ okunmuş BOŞ listede", () => {
+  it("boş liste → evet; dolu / yükleniyor / okunamadı → hayır", () => {
+    expect(ilkKurulumMu({ tur: "tamam", liste: [] })).toBe(true);
+    expect(ilkKurulumMu({ tur: "tamam", liste: [1] })).toBe(false);
+    expect(ilkKurulumMu({ tur: "yukleniyor" })).toBe(false);
+    expect(ilkKurulumMu({ tur: "okunamadi" })).toBe(false);
   });
 });

@@ -1,0 +1,261 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * G5b-1b · B2 "üç profilin ana ekranı" — iş kartları (Y562 soru 1 İDEAL; taslak `ZINCIR\ux\taslak\ux3\ana-{V,A}-ideal`):
+ *  - UX-008 + UX-007: bağlantı bilgisi TEK satır (rozet + özet + "Ayrıntı ▸"); rozetler / ölçüler / bobinler / paneller boşta KATLI,
+ *    donanım çalışırken AÇIK (geç gelen veri: bobin sonradan çalışınca kendiliğinden açılır; kullanıcı seçimi kazanır).
+ *  - SHP-12 b: ölçü kartları tek sıra (3 — "3 + 1" yok); durum kartında boş alan tek başına "·" / "Sahip:" bırakmaz.
+ *  - UX-003 + UX-111: veteriner boşta büyük [▶ Yeni seans] + son 3 hasta (dokun → Kontrol O hastayla; seans BAŞLATMAZ).
+ *  - UX-042: araştırma [Yeni deney] (Kontrol › AI Pro) + son 5 deney + son analizler + [Geçmiş'te dışa aktar].
+ *  - UX-071: hiç kayıt yokken 3 adımlı karşılama — YALNIZ liste okundu ve boşsa (yüklenirken / okunamadıysa DEĞİL).
+ *  - GEÇ GELEN VERİ (S-242.5): listeler sonradan gelir; bağlantı gelince yeniden okunur.
+ */
+jest.mock("@/services/apiClient", () => ({
+  platformAlert: jest.fn(),
+  platformConfirm: jest.fn(async () => true),
+  apiGet: jest.fn(),
+  apiPost: jest.fn(async () => null),
+  authHeaders: jest.fn(() => ({})),
+}));
+jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api" } }));
+jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn() }));
+jest.mock("@/components/ui/NotificationCenter", () => ({ NotificationCenter: () => null }));
+jest.mock("@/components/domain/GatewayStatusPanel", () => ({ GatewayStatusPanel: () => null }));
+jest.mock("@/components/domain/SystemInfoPanel", () => ({ SystemInfoPanel: () => null }));
+jest.mock("@/hooks/useSessionControl", () => ({
+  useSessionControl: () => ({
+    isActive: false, treatment: null, elapsedSec: 0, remainingSec: 0, loading: false, stopping: false, sessionStopping: false,
+    error: null, lastError: () => null, startSession: jest.fn(), stopSession: jest.fn(), emergencyStop: jest.fn(), benimse: jest.fn(),
+    durdurmaTeyitsiz: () => false, dbSessionId: null,
+  }),
+}));
+let mockSnap: Record<string, unknown>;
+let mockWs = true;
+jest.mock("@/context/LiveDataContext", () => ({
+  useLiveData: () => ({
+    snapshot: mockSnap, wsConnected: mockWs, eslesmemis: false, sonVeriZamani: null, telemetryStale: false,
+    connectionQuality: mockWs ? "live" : "offline", haveRealData: true, sensorHistory: {}, unreadCount: 0, markAllRead: jest.fn(),
+    clearNotifications: jest.fn(), refresh: jest.fn(), reconnect: jest.fn(), aiVisionFresh: false,
+  }),
+}));
+let mockMod = "veterinarian";
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockMod, setUserMode: jest.fn() }) }));
+let mockNav: { navigateTo: jest.Mock; setSelectedPatient: jest.Mock; kontrolHafizasi: { current: Record<string, unknown> } };
+jest.mock("@/context/AppNavContext", () => ({
+  useAppNav: () => ({ ...mockNav, selectedPatient: null, aiProModeli: "", setAiProModeli: jest.fn() }),
+}));
+
+import { act, fireEvent, render } from "@testing-library/react-native";
+import React from "react";
+import { StyleSheet } from "react-native";
+import { apiGet } from "@/services/apiClient";
+import { DashboardScreen } from "@/screens/DashboardScreen";
+
+const mockGet = apiGet as jest.Mock;
+const bobinler = (calisan: number) =>
+  [1, 2, 3, 4, 5, 6, 7].map((id) => ({ id, running: id <= calisan, connected: true, stm32Driven: true, frequencyHz: 15, dutyCycle: 25,
+    objectTemp: 30, magneticMt: 1, currentA: 0.5, ambientTemp: 25, measuredFields: [] }));
+const anlik = (o: Record<string, unknown> = {}) => ({
+  gateway: "online", mqtt: "devre_disi", stm: "online", internet: "online", patient: null,
+  activeTreatment: { isActive: false, mode: "", frequencyHz: 0, intensityMt: 0, remainingMin: 0, elapsedSec: 0, durationSec: 0 },
+  coils: bobinler(0), notifications: [], system: {}, ...o,
+});
+const HASTALAR = [
+  { id: "u1", name: "Pamuk", species: "Kedi", breed: "Tekir" },
+  { id: "u2", name: "Boncuk", species: "Kedi", breed: "" },
+  { name: "Zeytin", species: "Köpek", breed: "" }, // eski kayıt: kimliksiz (taşıma öncesi) — satır yine çizilir
+  { id: "u4", name: "Dördüncü", species: "Kedi", breed: "" },
+];
+const SEANSLAR = [
+  { id: 9, patient_name: "Fantom A", session_date: "2026-12-21", start_time: "23:19:00", treatment_mode: "Otomatik", duration_minutes: 20 },
+  { id: 8, patient_name: "", started_epoch: Date.UTC(2026, 11, 20, 12, 2) / 1000, treatment_mode: "Manuel", duration_minutes: null },
+  { treatment_mode: "" }, // bozuk / eski satır: kimlik, tarih, mod yok — uydurulmaz
+];
+const ANALIZLER = [{ id: 3, module_label: "Petri", patient_name: "Petri 24-1", created_at: "2026-12-21T23:22:00" }, { module_label: "Fantom", patient_name: "" }];
+
+/** Yol → yanıt; `ertele` verilirse o yol elle çözülene dek bekler (geç gelen veri). */
+let yanitlar: Record<string, unknown>;
+const bekleyen: Record<string, (v: unknown) => void> = {};
+const yolAnahtari = (p: string) => p.split("?")[0];
+let ertele: Set<string>;
+
+beforeEach(() => {
+  mockSnap = anlik();
+  mockWs = true;
+  mockMod = "veterinarian";
+  mockNav = { navigateTo: jest.fn(), setSelectedPatient: jest.fn(), kontrolHafizasi: { current: {} } };
+  yanitlar = { "/patients": { status: "success", data: HASTALAR }, "/history/": SEANSLAR, "/ai/log": { status: "success", data: ANALIZLER } };
+  ertele = new Set();
+  mockGet.mockReset();
+  mockGet.mockImplementation((p: string) => {
+    const a = yolAnahtari(p);
+    if (ertele.has(a)) return new Promise((r) => (bekleyen[a] = r));
+    return Promise.resolve(a in yanitlar ? yanitlar[a] : null);
+  });
+});
+
+const ciz = async () => {
+  const u = render(<DashboardScreen />);
+  await act(async () => {});
+  return u;
+};
+const istenenler = () => mockGet.mock.calls.map((c) => yolAnahtari(c[0] as string));
+
+describe("UX-003 + UX-111 — veteriner: [▶ Yeni seans] + son 3 hasta", () => {
+  it("KRİTİK: Yeni seans → Kontrol (seans BAŞLATMAZ, hasta seçmez)", async () => {
+    const u = await ciz();
+    fireEvent.press(u.getByTestId("ana-yeni-seans"));
+    expect(mockNav.navigateTo).toHaveBeenCalledWith("control");
+    expect(mockNav.setSelectedPatient).not.toHaveBeenCalled();
+    expect(u.getByTestId("ana-yeni-seans").props.accessibilityHint).toMatch(/Kontrol ekranını açar/);
+  });
+
+  it("son 3 hasta (4'ten) — '▶ Seans' O hastayı Kontrol'e taşır; boş ırk '·' bırakmaz; Tümü / Hasta ekle → Hastalar", async () => {
+    const u = await ciz();
+    expect(u.queryByText("Son hastalar")).not.toBeNull();
+    expect(u.queryByTestId("ana-son-hasta-3")).toBeNull();
+    expect(u.queryByText("Kedi · Tekir")).not.toBeNull();
+    expect(u.queryAllByText("Kedi")).toHaveLength(1);
+    expect(u.getByTestId("ana-son-hasta-1").props.accessibilityLabel).toBe("Boncuk için seans ekranını aç");
+    fireEvent.press(u.getByTestId("ana-son-hasta-1"));
+    expect(mockNav.setSelectedPatient).toHaveBeenCalledWith({ id: "u2", name: "Boncuk", species: "Kedi" });
+    expect(mockNav.navigateTo).toHaveBeenLastCalledWith("control");
+    fireEvent.press(u.getByTestId("ana-son-hastalar-tumu"));
+    expect(mockNav.navigateTo).toHaveBeenLastCalledWith("patients");
+    mockNav.navigateTo.mockClear();
+    fireEvent.press(u.getByTestId("ana-hasta-ekle"));
+    expect(mockNav.navigateTo).toHaveBeenLastCalledWith("patients");
+  });
+
+  it("veteriner yalnız hasta listesini ister (geçmiş / analiz istenmez)", async () => {
+    await ciz();
+    expect(istenenler()).toEqual(expect.arrayContaining(["/patients"]));
+    expect(istenenler()).not.toContain("/history/");
+    expect(istenenler()).not.toContain("/ai/log");
+  });
+
+  it("GEÇ GELEN VERİ: liste gelmeden kart çizilmez; yanıt SONRA gelince çizilir", async () => {
+    ertele = new Set(["/patients"]);
+    const u = await ciz();
+    expect(u.queryByTestId("ana-son-hastalar")).toBeNull();
+    expect(u.queryByTestId("ana-karsilama")).toBeNull();
+    await act(async () => bekleyen["/patients"]({ status: "success", data: HASTALAR }));
+    expect(u.queryByTestId("ana-son-hastalar")).not.toBeNull();
+  });
+
+  it("GEÇ GELEN VERİ: okunamadı (bağlantı yok) → uyarı, karşılama DEĞİL; bağlantı GELİNCE yeniden okunur → liste", async () => {
+    yanitlar["/patients"] = null;
+    mockWs = false;
+    const u = await ciz();
+    expect(u.queryByText(/Hasta listesi okunamadı/)).not.toBeNull();
+    expect(u.queryByTestId("ana-karsilama")).toBeNull();
+    yanitlar["/patients"] = { status: "success", data: HASTALAR };
+    mockWs = true;
+    u.rerender(<DashboardScreen />);
+    await act(async () => {});
+    expect(u.queryByText(/Hasta listesi okunamadı/)).toBeNull();
+    expect(u.queryByTestId("ana-son-hasta-0")).not.toBeNull();
+  });
+
+  it("KARŞIT: eski (geçersizleşmiş) yanıt yenisinin üstüne YAZILMAZ", async () => {
+    ertele = new Set(["/patients"]);
+    mockWs = false;
+    const u = await ciz();
+    const eski = bekleyen["/patients"];
+    mockWs = true;
+    u.rerender(<DashboardScreen />);
+    await act(async () => bekleyen["/patients"]({ status: "success", data: HASTALAR.slice(0, 1) }));
+    await act(async () => eski({ status: "error" }));
+    expect(u.queryByTestId("ana-son-hasta-0")).not.toBeNull();
+    expect(u.queryByText(/Hasta listesi okunamadı/)).toBeNull();
+  });
+
+  it("KARŞIT: seans / enerjili bobin varken iş kartları YOK (ekranın işi izlemek ve durdurmak)", async () => {
+    mockSnap = anlik({ coils: bobinler(1) });
+    const u = await ciz();
+    expect(u.queryByTestId("ana-yeni-seans")).toBeNull();
+    expect(u.queryByTestId("ana-son-hastalar")).toBeNull();
+  });
+});
+
+describe("UX-071 — hiç kayıt yokken 3 adımlı karşılama", () => {
+  it("veteriner, hasta listesi BOŞ → karşılama (3 adım); Hasta ekle → Hastalar, Kontrol'e git → Kontrol", async () => {
+    yanitlar["/patients"] = { status: "success", data: [] };
+    const u = await ciz();
+    expect(u.queryByText("Hoş geldiniz — ilk seans 3 adımda")).not.toBeNull();
+    for (const a of ["Hastayı kaydedin", "Hastayı kabine yerleştirin", "Kontrol'de değerleri görüp seansı başlatın"]) {
+      expect(u.queryByText(a)).not.toBeNull();
+    }
+    expect(u.queryByTestId("ana-son-hastalar")).toBeNull();
+    fireEvent.press(u.getByTestId("ana-karsilama-ekle"));
+    expect(mockNav.navigateTo).toHaveBeenLastCalledWith("patients");
+    fireEvent.press(u.getByTestId("ana-karsilama-baslat"));
+    expect(mockNav.navigateTo).toHaveBeenLastCalledWith("control");
+    expect(u.queryByTestId("ana-yeni-seans")).not.toBeNull();
+  });
+
+  it("araştırma, deney listesi BOŞ → araştırma karşılaması (örnek dili); başlat → Kontrol › AI Pro", async () => {
+    mockMod = "researcher";
+    yanitlar["/history/"] = [];
+    const u = await ciz();
+    expect(u.queryByText("Hoş geldiniz — ilk deney 3 adımda")).not.toBeNull();
+    expect(u.queryByText("Örneği kaydedin")).not.toBeNull();
+    expect(u.queryByText("Örnek ekle")).not.toBeNull();
+    fireEvent.press(u.getByTestId("ana-karsilama-baslat"));
+    expect(mockNav.kontrolHafizasi.current.sekme).toBe("aipro");
+    expect(mockNav.navigateTo).toHaveBeenLastCalledWith("control");
+    fireEvent.press(u.getByTestId("ana-karsilama-ekle"));
+    expect(mockNav.navigateTo).toHaveBeenLastCalledWith("patients");
+  });
+});
+
+describe("UX-042 — araştırma Ana Ekranı: deney · son deneyler · son analizler · dışa aktar", () => {
+  beforeEach(() => {
+    mockMod = "researcher";
+  });
+
+  it("KRİTİK: [Yeni deney] Kontrol'ü AI Pro sekmesinde açar (sürmez); hasta seçmez", async () => {
+    const u = await ciz();
+    expect(u.queryByText("Yeni deney")).not.toBeNull();
+    fireEvent.press(u.getByTestId("ana-yeni-deney"));
+    expect(mockNav.kontrolHafizasi.current.sekme).toBe("aipro");
+    expect(mockNav.navigateTo).toHaveBeenCalledWith("control");
+    expect(mockNav.setSelectedPatient).not.toHaveBeenCalled();
+  });
+
+  it("son deneyler (tarih · örnek · mod · süre; örneksiz / süresiz kayıt dürüst) + Geçmiş'te dışa aktar / Tümü → Geçmiş", async () => {
+    const u = await ciz();
+    expect(u.getByTestId("ana-son-deney-0").props.children).toBe("21.12.2026 23:19 · Fantom A · Otomatik · 20 dk");
+    expect(u.getByTestId("ana-son-deney-1").props.children).toMatch(/^20\.12\.2026 \d\d:02 · örnek seçilmedi · Manuel · 0 dk$/);
+    expect(u.getByTestId("ana-son-deney-2").props.children).toBe("— · örnek seçilmedi · — · 0 dk");
+    fireEvent.press(u.getByTestId("ana-disa-aktar"));
+    expect(mockNav.navigateTo).toHaveBeenLastCalledWith("gecmis");
+    mockNav.navigateTo.mockClear();
+    fireEvent.press(u.getByTestId("ana-son-deneyler-tumu"));
+    expect(mockNav.navigateTo).toHaveBeenLastCalledWith("gecmis");
+    expect(istenenler()).not.toContain("/patients");
+    expect(mockGet.mock.calls.map((c) => c[0])).toEqual(expect.arrayContaining(["/history/?limit=5", "/ai/log?limit=3"]));
+  });
+
+  it("son analizler (modül · örnek · tarih) + Tümü → Geçmiş; okunamayan / boş liste dürüst", async () => {
+    const u = await ciz();
+    expect(u.getByTestId("ana-son-analiz-0").props.children).toBe("Petri · Petri 24-1 · 21.12.2026 23:22");
+    expect(u.getByTestId("ana-son-analiz-1").props.children).toBe("Fantom · örnek seçilmedi · —");
+    fireEvent.press(u.getByTestId("ana-son-analizler-tumu"));
+    expect(mockNav.navigateTo).toHaveBeenLastCalledWith("gecmis");
+  });
+
+  it("okunamadı: deney + analiz listesi uyarı verir (karşılama DEĞİL)", async () => {
+    yanitlar["/history/"] = { detail: "x" };
+    yanitlar["/ai/log"] = { status: "error" };
+    const u = await ciz();
+    expect(u.queryByText("Deney listesi okunamadı.")).not.toBeNull();
+    expect(u.queryByText("Analiz listesi okunamadı.")).not.toBeNull();
+    expect(u.queryByTestId("ana-karsilama")).toBeNull();
+  });
+
+  it("analiz yoksa 'Henüz analiz yok.'", async () => {
+    yanitlar["/ai/log"] = { status: "success", data: [] };
+    const u = await ciz();
+    expect(u.queryByText("Henüz analiz yok.")).not.toBeNull();
+  });
+});

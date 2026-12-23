@@ -143,6 +143,7 @@ describe("UX-098 / UX-010 — Ana Ekran'ın üstünde seans kartı", () => {
     const u = await ciz();
     expect(kart(u)).toBeNull();
     expect(u.getByTestId("ana-cihaz-durumu")).toBeTruthy();
+    expect(u.queryByTestId("ana-yeni-seans")).not.toBeNull(); // B2 iş kartı (UX-003)
     expect(u.queryByText(i18n.t("ana.aktifSeans"))).toBeNull();
   });
 
@@ -203,5 +204,6 @@ describe("GEÇ GELEN VERİ (S-242.5) — kart, seans sonradan gelince de çizili
     // G5b-1b: seans bitince Ana Ekran boşta düzenine döner (ayrıntı katlanır) — geç gelen mutabakat da yeniden çizer.
     expect(u.queryByTestId("ana-ayrinti-icerik")).toBeNull();
     expect(u.getByTestId("ana-cihaz-durumu")).toBeTruthy();
+    expect(u.queryByTestId("ana-yeni-seans")).not.toBeNull(); // boşta iş kartları geri gelir (UX-003)
   });
 });

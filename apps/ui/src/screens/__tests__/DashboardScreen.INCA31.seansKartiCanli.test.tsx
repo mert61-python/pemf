@@ -101,6 +101,8 @@ describe("INC-A-31 (VG-1) — eşleşme / bağlantı düşünce kart canlı GİB
     await mutabakat();
     expect(kart(u)).toBeNull();
     expect(u.getByText("EŞLEŞTİRİLMEMİŞ")).toBeTruthy();
+    // kanca seansı hâlâ sürüyor sayıyor → "boşta" iş kartları da ÇİZİLMEZ (cihazda seans sürebilir; "Yeni seans" önerilmez)
+    expect(u.queryByTestId("ana-yeni-seans")).toBeNull();
     oturum = AKTIF;
     mockCanli = { ws: true, eslesmemis: false };
     mockSnap = anlik({ activeTreatment: { ...WS_AKTIF }, coils: bobinler(true) });

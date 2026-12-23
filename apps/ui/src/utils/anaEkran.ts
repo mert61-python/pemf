@@ -4,6 +4,8 @@
  *
  * - `cihazOzeti`: bağlantı rozetinin yanındaki TEK satır (UX-008: aynı bilgi üç yerde değil; UX-007: boşta 35 boş değer yerine
  *   "Cihaz hazır · 7/7 bobin bağlı"). Donanım metinleri YENİ yazılmaz — var olan (kritik listeli) anahtarlardan kurulur.
+ * - `listeDurumu`: ağdan GEÇ gelen liste yanıtının tek yorumu (yükleniyor / okunamadı / liste) — "boş" ile "okunamadı" AYRI: okunamayan
+ *   liste boş sayılırsa karşılama kartı (UX-071) dolu kurulumda yanlış çıkardı.
  */
 import type { TFunction } from "i18next";
 import type { ConnectionState } from "@/types/domain";
@@ -42,4 +44,22 @@ export function cihazOzeti(t: TFunction, g: CihazGirdisi): CihazOzeti {
   }
   if (g.toplam === 0) return { ton: "uyari", metin: t("ana.bobinVerisiBekleniyor") };
   return { ton: g.bagli < g.toplam ? "uyari" : "iyi", metin: t("ana.cihaz.hazir", { bagli: g.bagli, toplam: g.toplam }) };
+}
+
+export type ListeDurumu<T> = { tur: "yukleniyor" } | { tur: "okunamadi" } | { tur: "tamam"; liste: T[] };
+
+/** Yanıt → durum. `{status, data}` zarfı ya da çıplak dizi; ŞEKİL DOĞRULAMASI: dizi olmayan gövde "okunamadı" (boş DEĞİL). */
+export function listeDurumu<T>(yanit: unknown, zarfli: boolean, enCok: number): ListeDurumu<T> {
+  const ham = zarfli
+    ? yanit && typeof yanit === "object" && (yanit as { status?: unknown }).status === "success"
+      ? (yanit as { data?: unknown }).data
+      : null
+    : yanit;
+  if (!Array.isArray(ham)) return { tur: "okunamadi" };
+  return { tur: "tamam", liste: ham.slice(0, enCok) as T[] };
+}
+
+/** Karşılama kartı (UX-071) YALNIZ liste okundu ve BOŞ ise — yüklenirken / okunamadıysa "ilk kurulum" denmez. */
+export function ilkKurulumMu(d: ListeDurumu<unknown>): boolean {
+  return d.tur === "tamam" && d.liste.length === 0;
 }

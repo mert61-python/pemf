@@ -28,7 +28,23 @@ import { kritikMetin, useKritikDil } from "@/i18n/kritik";
 import { useUserMode } from "@/context/UserModeContext";
 import { etkinBicimYereli } from "@/i18n/dil";
 import { useAppNav } from "@/context/AppNavContext";
-import { cihazOzeti } from "@/utils/anaEkran";
+import { useResponsive } from "@/hooks/useResponsive";
+import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
+import { cihazOzeti, ilkKurulumMu } from "@/utils/anaEkran";
+import {
+  KarsilamaKarti,
+  SON_ANALIZ_SAYISI,
+  SON_DENEY_SAYISI,
+  SON_HASTA_SAYISI,
+  SonAnalizlerKarti,
+  SonDeneylerKarti,
+  SonHastalarKarti,
+  YeniSeansKarti,
+  useAnaEkranListesi,
+  type AnaAnaliz,
+  type AnaHasta,
+  type AnaSeans,
+} from "@/components/domain/AnaEkranKartlari";
 
 export function DashboardScreen() {
   const { t } = useTranslation();
@@ -104,7 +120,9 @@ export function DashboardScreen() {
     bagli: connectedCount,
     toplam: coilTotal,
   });
-  const { selectedPatient } = useAppNav();
+  // UX-003 / 042 / 111: iş kartları yalnız BOŞTA — seans (kancada sürse de) / enerjili bobin varken ekranın işi izlemek ve durdurmak.
+  const bosta = !kancaSeansi && !hardwareRunning;
+  const { navigateTo, selectedPatient, setSelectedPatient, kontrolHafizasi } = useAppNav();
   // INC-A-28 (DG-1): Ana Ekran'daki seans kartından durdurulan seansın da gözlem notu sorulur — Kontrol'le AYNI kural (UX-001: teyitsiz
   // durdurmada ve ACİL DURDUR mandalı kuruluyken açılmaz; enerjili bobin varken görünmez).
   const { gozlem, kapat: gozlemKapat } = useGozlemNotuKenari({
@@ -115,6 +133,25 @@ export function DashboardScreen() {
     durdurmaTeyitsiz,
     mandalAktif: snapshot.estopMandali?.aktif === true,
   });
+  const { isCompact } = useResponsive();
+  // Geç gelen veri: listeler bağlantı gelince ve seans / sürüş bitince yeniden okunur (S-242.5).
+  const tazele = `${wsConnected}|${hardwareRunning}`;
+  const hastalar = useAnaEkranListesi<AnaHasta>(arastirmaProfili ? null : "/patients", true, SON_HASTA_SAYISI, tazele);
+  const deneyler = useAnaEkranListesi<AnaSeans>(
+    arastirmaProfili ? `/history/?limit=${SON_DENEY_SAYISI}` : null, false, SON_DENEY_SAYISI, tazele,
+  );
+  const analizler = useAnaEkranListesi<AnaAnaliz>(
+    arastirmaProfili ? `/ai/log?limit=${SON_ANALIZ_SAYISI}` : null, true, SON_ANALIZ_SAYISI, tazele,
+  );
+  // Kartlar seansı BAŞLATMAZ: Kontrol'ü açar (sürüşten önce değerleri gösteren onay orada); seçilen hasta Kontrol'e taşınır.
+  const seansAc = (h?: AnaHasta) => {
+    if (h) setSelectedPatient({ id: h.id, name: h.name, species: h.species });
+    navigateTo("control");
+  };
+  const deneyAc = () => {
+    kontrolHafizasinaYaz(kontrolHafizasi, "sekme", "aipro");
+    navigateTo("control");
+  };
 
   return (
     <View style={styles.container}>
@@ -184,6 +221,36 @@ export function DashboardScreen() {
           <Text style={styles.ayrintiYazi}>{ayrintiAcik ? t("ana.cihaz.ayrintiGizle") : t("ana.cihaz.ayrintiGoster")}</Text>
         </Pressable>
       </View>
+
+      {/* UX-003 / UX-111 (veteriner) · UX-042 (araştırma) · UX-071 (hiç kayıt yok): BOŞTA iş kartları. */}
+      {bosta ? (
+        <View style={[styles.isIzgara, isCompact && styles.isIzgaraDar]}>
+          <View style={styles.isSol}>
+            <YeniSeansKarti arastirma={arastirmaProfili} onBaslat={arastirmaProfili ? deneyAc : () => seansAc()} />
+            {arastirmaProfili ? (
+              ilkKurulumMu(deneyler) ? (
+                <KarsilamaKarti arastirma onEkle={() => navigateTo("patients")} onBaslat={deneyAc} />
+              ) : (
+                <SonDeneylerKarti durum={deneyler} onTumu={() => navigateTo("gecmis")} />
+              )
+            ) : ilkKurulumMu(hastalar) ? (
+              <KarsilamaKarti arastirma={false} onEkle={() => navigateTo("patients")} onBaslat={() => seansAc()} />
+            ) : (
+              <SonHastalarKarti
+                durum={hastalar}
+                onSeans={seansAc}
+                onTumu={() => navigateTo("patients")}
+                onEkle={() => navigateTo("patients")}
+              />
+            )}
+          </View>
+          {arastirmaProfili ? (
+            <View style={styles.isSag}>
+              <SonAnalizlerKarti durum={analizler} onTumu={() => navigateTo("gecmis")} />
+            </View>
+          ) : null}
+        </View>
+      ) : null}
 
       {/* Seans kartı YOKKEN enerjili donanım (AI Pro / başka istemci / fiziksel — seans bağlamı dışı) ya da henüz benimsenmemiş seans:
           durum kartı. UX-010: seans kartı üstteyken çizilmez. SHP-12 b: boş hasta alanı tek başına "·" / "Sahip:" bırakmaz. */}
@@ -377,6 +444,11 @@ const styles = StyleSheet.create({
   ayrintiDugme: { minHeight: touch.min, minWidth: touch.min, paddingHorizontal: spacing.sm, justifyContent: "center" },
   ayrintiYazi: { color: colors.primary, fontSize: typography.body, fontWeight: "700" },
   ayrintiIcerik: { gap: spacing.md },
+  // UX-003 / 042: iş kartları — geniş ekranda iki sütun (taslak ana-{V,A}-ideal), darda alt alta.
+  isIzgara: { flexDirection: "row", flexWrap: "wrap", gap: spacing.lg, alignItems: "flex-start" },
+  isIzgaraDar: { flexDirection: "column", alignItems: "stretch" },
+  isSol: { flexGrow: 1.6, flexShrink: 1, flexBasis: rs(320), minWidth: 0, gap: spacing.lg },
+  isSag: { flexGrow: 1, flexShrink: 1, flexBasis: rs(260), minWidth: 0, gap: spacing.lg },
 
   cardHeader: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
   cardTitle: { color: colors.text, fontSize: typography.subtitle, fontWeight: "800", flex: 1 },
