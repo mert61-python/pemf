@@ -4,6 +4,8 @@ import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
 import { Clock, HeartPulse, RadioTower, Wifi } from "lucide-react-native";
 import { CoilCard } from "@/components/domain/CoilCard";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
+import { ObservationNotesModal } from "@/components/domain/ObservationNotesModal";
+import { useGozlemNotuKenari } from "@/hooks/useGozlemNotuKenari";
 import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
 import { bobinKartiVerisi } from "@/utils/kabinSensoru";
 import { Card } from "@/components/ui/Card";
@@ -26,6 +28,7 @@ import { kritikMetin, useKritikDil } from "@/i18n/kritik";
 import { useUserMode } from "@/context/UserModeContext";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 import { etkinBicimYereli } from "@/i18n/dil";
+import { useAppNav } from "@/context/AppNavContext";
 
 export function DashboardScreen() {
   const { t } = useTranslation();
@@ -44,6 +47,7 @@ export function DashboardScreen() {
   const arastirmaProfili = userMode === "researcher"; // ODD K-2: «Hasta Özeti» → araştırmada «Örnek Özeti»
   const {
     emergencyStop, isActive: seansAktif, treatment, elapsedSec, remainingSec, stopSession, sessionStopping, stopping, loading, benimse,
+    durdurmaTeyitsiz, dbSessionId,
   } = useSessionControl();
   // UX-098: kendi düğmesi telefonda sayfanın çok altında (1 034 px) — işaret yalnız düğme görünür alandayken kayan çubuğu gizler.
   const acilDurdurRef = useRef<View>(null);
@@ -61,6 +65,17 @@ export function DashboardScreen() {
   }, [wsSeans, seansAktif, loading, stopping, benimse]);
   // Kart TEK değere bağlı: kanca seansı açarken değerleri de aynı anda kurar (`isActive` ⇒ `treatment`); UX-010 gizlemeleri de buna bakar.
   const seansKarti = seansAktif && treatment ? treatment : null;
+  const { selectedPatient } = useAppNav();
+  // INC-A-28 (DG-1): Ana Ekran'daki seans kartından durdurulan seansın da gözlem notu sorulur — Kontrol'le AYNI kural (UX-001: teyitsiz
+  // durdurmada ve ACİL DURDUR mandalı kuruluyken açılmaz; enerjili bobin varken görünmez).
+  const { gozlem, kapat: gozlemKapat } = useGozlemNotuKenari({
+    isActive: seansAktif,
+    treatment,
+    patientName: selectedPatient?.name || snapshot.patient?.name || "",
+    dbSessionId: dbSessionId ?? null,
+    durdurmaTeyitsiz,
+    mandalAktif: snapshot.estopMandali?.aktif === true,
+  });
 
   // CRASH-GUARD: `snapshot` bir WS `snapshot` mesajı ya da HTTP fallback ile TÜMÜYLE değiştirilir
   // (merge değil). Gövde `activeTreatment` içermezse `at.isActive` TypeError atıyor, ErrorBoundary
@@ -279,6 +294,13 @@ export function DashboardScreen() {
           <GatewayStatusPanel />
         </View>
       </View>
+
+      <ObservationNotesModal
+        visible={gozlem !== null && runningCount === 0 && snapshot.estopMandali?.aktif !== true}
+        session={gozlem}
+        onClose={gozlemKapat}
+        numune={arastirmaProfili}
+      />
     </View>
   );
 }

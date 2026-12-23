@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 50
+   "dosyaSayisi": 51
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -15686,6 +15686,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "B4 Geçmiş kabuğu (istem 136 G5b-1a) — metin yalnız t(kabuk.gecmis.*)"
+  },
+  "apps/ui/src/hooks/useGozlemNotuKenari.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "INC-A-28 (istem 136 G5b-1b) — kullanıcı metni YOK (yalnız gözlem notu seansı)"
   },
   "apps/ui/src/config/fgsOtonom.ts": {
    "yuzey": "arayuz",
