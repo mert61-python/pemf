@@ -169,7 +169,7 @@ function global:Get-NetIPAddress {
   if ($Durum -eq 'sahip') { return [pscustomobject]@{ IPAddress = '192.168.137.1'; PrefixOrigin = 'Manual'; InterfaceAlias = 'f1' } }
 }
 function global:Add-Type { FYaz 'winrt'; throw 'TAKLIT: WinRT yok' }
-function global:netsh { FYaz ('netsh ' + (($args -join ' ') -replace 'key=\S+', 'key=<P>')); 'taklit' }
+function global:netsh { FYaz ('netsh ' + (($args -join ' ') -replace 'key=\S+', 'key=<P>')); $global:LASTEXITCODE = 0; 'taklit' }
 function global:Get-Process { }
 foreach ($ad in 'Get-NetIPAddress', 'Add-Type', 'netsh', 'Get-Process') {
   if (@(Get-Command $ad)[0].CommandType -ne 'Function') { Write-Output "GOLGE DEVREDE DEGIL: $ad"; exit 99 }

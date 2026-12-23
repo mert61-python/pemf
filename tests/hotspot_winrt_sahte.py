@@ -42,8 +42,10 @@ using System.IO;
 namespace Windows.Networking.Connectivity {
   public class ConnectionProfile { }
   public static class NetworkInformation {
-    public static ConnectionProfile GetInternetConnectionProfile() { return new ConnectionProfile(); }
-    public static ConnectionProfile[] GetConnectionProfiles() { return new ConnectionProfile[] { new ConnectionProfile() }; }
+    // INC-E-16: SAHTE_PROFIL_YOK=1 → ağ profili yok (betik WinRT'yi denemeden netsh'e düşer).
+    static bool ProfilYok() { return Environment.GetEnvironmentVariable("SAHTE_PROFIL_YOK") == "1"; }
+    public static ConnectionProfile GetInternetConnectionProfile() { return ProfilYok() ? null : new ConnectionProfile(); }
+    public static ConnectionProfile[] GetConnectionProfiles() { return ProfilYok() ? new ConnectionProfile[0] : new ConnectionProfile[] { new ConnectionProfile() }; }
   }
 }
 namespace Windows.Networking.NetworkOperators {
@@ -129,7 +131,11 @@ function global:Get-NetIPAddress {
 function global:netsh {
   $a = ($args -join ' ')
   if ($env:SAHTE_ESKI_PAROLA -and $a.Contains('key=' + $env:SAHTE_ESKI_PAROLA)) { FYaz 'netsh-anahtar ESKI' } elseif ($a -match 'key=') { FYaz 'netsh-anahtar YENI' }
-  FYaz ('netsh ' + ($a -replace 'key=\S+', 'key=<P>')); 'taklit'
+  FYaz ('netsh ' + ($a -replace 'key=\S+', 'key=<P>'))
+  # INC-E-16: SAHTE_NETSH_DUSER=set|start → o netsh adımı çıkış 1 (sürücü barındırılan ağı desteklemiyor); öteki adımlar 0.
+  $dus = ($env:SAHTE_NETSH_DUSER -eq 'set' -and $a -match '^wlan set hostednetwork') -or ($env:SAHTE_NETSH_DUSER -eq 'start' -and $a -match '^wlan start hostednetwork')
+  $global:LASTEXITCODE = $(if ($dus) { 1 } else { 0 })
+  $(if ($dus) { 'The hosted network couldn''t be started.' } else { 'taklit' })
 }
 function global:Get-Process { [CmdletBinding()] param($Name) if ($env:SAHTE_BACKEND -eq '1') { [pscustomobject]@{ Name = 'PEMF_Backend' } } }
 # INC-E-8: PEMF_HOTSPOT kayıt defteri okuması gölgede (GERÇEK kayıt defteri teste sızmaz); SAHTE_KAYIT_PEMF_HOTSPOT verilirse o değer.

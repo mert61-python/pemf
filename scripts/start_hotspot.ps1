@@ -315,9 +315,11 @@ function Test-PemfHotspotDurumu {
     return [pscustomobject]@{ Durum = 'yok'; Ip = ''; Arayuz = '' }
 }
 # INC-E-7: bekçi (3 dk) ile açılış koşusu AYNI ANDA dosyayı okuyup iki ayrı parola üretmesin / AP'yi çapraz yapılandırmasın — aynı
-# hotspot.json için TEK koşu (adlandırılmış mutex; ad dosya yolundan). Kontrol (yalnız tespit) ve Kapat almaz. Süreç bitince işletim sistemi
+# hotspot.json için TEK koşu (adlandırılmış mutex; ad dosya yolundan). Kontrol (yalnız tespit) almaz. Süreç bitince işletim sistemi
 # bırakır (terk edilmiş mutex sonraki koşuda alınmış sayılır). 130 sn'de alınamazsa (backend'in 120 sn bekleme sınırından uzun) bu koşu atlanır.
-if (-not ($Kontrol -or $Kapat)) {
+# INC-E-16 (E-G4b-7): Kapat da ALIR — eskiden süren bekçi / açılış koşusu, başlatıcının kapanış çağrısı AP'yi kapattıktan hemen sonra yeniden
+# açabiliyordu (başlatıcı Kapat'ı BEKLEMEZ → kapanış gecikmez).
+if (-not $Kontrol) {
     $kilitOzeti = [BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash(
         [System.Text.Encoding]::UTF8.GetBytes($HotspotConf.ToLowerInvariant()))).Replace('-', '').Substring(0, 16)
     $script:HotspotKilidi = New-Object System.Threading.Mutex($false, "Local\PEMF-Hotspot-$kilitOzeti")
@@ -466,9 +468,16 @@ catch { Log "Mobile Hotspot API hatası: $_ → netsh denenecek."; $useNetsh = $
 # Eski WiFi sürücüleri için HostedNetwork fallback (modern sürücülerde desteklenmeyebilir)
 if ($useNetsh) {
     netsh wlan set hostednetwork mode=allow ssid="$Ssid" key="$Pass" | Out-Null
-    Save-PemfHotspotGocu $kimlik  # INC-E-7: barındırılan ağ yeni parolayla kuruldu → dosyaya yaz
+    # INC-E-16 (E-G4b-3 / 6): sonuç DENETLENİR — eskiden barındırılan ağı desteklemeyen sürücüde de göç parolası dosyaya yazılıyordu
+    # (dosya YENİ, ağ ESKİ parolada → cihaz ekranı çalışmayan parolayı / karekodu gösterirdi).
+    $kuruldu = ($LASTEXITCODE -eq 0)
+    if ($kuruldu) { Save-PemfHotspotGocu $kimlik }  # INC-E-7: barındırılan ağ yeni parolayla kuruldu → dosyaya yaz
+    else { Log "UYARI: netsh barindirilan ag kurulamadi (cikis $LASTEXITCODE) - parola dosyasi DEGISMEDI." }
     $res = (netsh wlan start hostednetwork 2>&1) -join ' '
+    $basladi = ($LASTEXITCODE -eq 0)
     Log "netsh hostednetwork: $res"
-    # R4b-F.1 (a): barındırılan ağ PEMF'in adıyla kurulur → önceki "başka ad" kaydı kalkar.
-    [void](Set-PemfAcikAgDurumu -AcikSsid $Ssid -Ssid $Ssid -Dosyalar $HotspotDurumDosyalari)
+    # R4b-F.1 (a): barındırılan ağ PEMF'in adıyla kurulur → önceki "başka ad" kaydı kalkar — YALNIZ PEMF'in adıyla KURULUP BAŞLADIYSA
+    # (INC-E-16; kurulamadıysa başlayan ağ önceki yapılandırmadır, adı bilinmez).
+    if ($kuruldu -and $basladi) { [void](Set-PemfAcikAgDurumu -AcikSsid $Ssid -Ssid $Ssid -Dosyalar $HotspotDurumDosyalari) }
+    else { Log "UYARI: netsh barindirilan ag PEMF adiyla acilamadi (kuruldu=$kuruldu, basladi=$basladi) - acik ag kaydi DEGISMEDI." }
 }

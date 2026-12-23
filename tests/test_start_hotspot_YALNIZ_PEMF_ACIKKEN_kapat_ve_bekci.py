@@ -89,7 +89,7 @@ function global:Get-NetIPAddress {{ [CmdletBinding()] param([Parameter(ValueFrom
 # INC-E-8: bekçi PEMF_HOTSPOT'u kayıt defterinden de okur — GERÇEK kayıt defteri teste sızmasın (gölge; değer yok)
 function global:Get-ItemProperty {{ [CmdletBinding()] param([Parameter(ValueFromRemainingArguments=$true)]$Rest) throw 'GOLGE: kayit defteri yok' }}
 function global:Add-Type {{ [CmdletBinding()] param([Parameter(ValueFromRemainingArguments=$true)]$Rest) Add-Content -LiteralPath $K -Value 'Add-Type'; throw 'GOLGE: WinRT yuklenmez' }}
-function global:netsh {{ Add-Content -LiteralPath $K -Value ('netsh ' + ($args -join ' ')); 'GOLGE netsh' }}
+function global:netsh {{ Add-Content -LiteralPath $K -Value ('netsh ' + ($args -join ' ')); $global:LASTEXITCODE = 0; 'GOLGE netsh' }}
 foreach ($ad in 'Get-Process', 'Get-NetIPAddress', 'Add-Type', 'netsh', 'Get-ItemProperty') {{
   if ((Get-Command $ad).CommandType -ne 'Function') {{ Write-Output "GOLGE DEVREDE DEGIL: $ad"; exit 99 }}
 }}
