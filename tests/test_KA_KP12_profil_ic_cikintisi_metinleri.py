@@ -38,7 +38,7 @@ def test_KRITIK_olcu_aciklamasi_CIKINTIYI_ve_CAMA_OLCMEMEYI_soyler():
         and "~1,5 cm" in tr
         and "sol cama ve ön cama" not in tr
     )
-    assert "INNER LIP" in en and "aluminium profiles" in en and "not the glass" in en and "~1.5 cm" in en
+    assert "INNER LIP" in en and "aluminum profiles" in en and "not the glass" in en and "~1.5 cm" in en
 
 
 @pytest.mark.parametrize(

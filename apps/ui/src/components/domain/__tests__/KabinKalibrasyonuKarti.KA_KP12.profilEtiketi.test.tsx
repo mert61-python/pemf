@@ -67,5 +67,5 @@ it("KP12 EN: profile inner lip labels", async () => {
   const e = await kareliEkran();
   expect(e.getByTestId("kabin-kalibrasyonu-sol-0").props.placeholder).toBe("Left — to the profile's inner lip (cm)");
   expect(e.getByTestId("kabin-kalibrasyonu-on-0").props.placeholder).toBe("Front — to the profile's inner lip (cm)");
-  expect(e.getByText(/INNER LIP of the left and front aluminium profiles/)).toBeTruthy();
+  expect(e.getByText(/INNER LIP of the left and front aluminum profiles/)).toBeTruthy();
 });

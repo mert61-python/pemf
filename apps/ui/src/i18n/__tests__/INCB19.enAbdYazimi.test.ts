@@ -15,7 +15,8 @@ function duzlestir(d: Record<string, unknown>, on = ""): [string, string][] {
   );
 }
 
-const INGILIZ = /\b(tumour|colour|neighbour|grey|recognis|centre|behaviour)/i;
+// INC-B-28 (R4a-8 MET-5): "aluminium" de (kalibrasyon kataloğunda kaçmıştı)
+const INGILIZ = /\b(tumour|colour|neighbour|grey|recognis|centre|behaviour|aluminium)/i;
 
 describe("INC-B-19 — EN yapay zekâ metinleri ABD yazımı", () => {
   it("ai.json (gecmis.* ve kritik anahtarlar dışında) İngiliz yazımı içermez", () => {

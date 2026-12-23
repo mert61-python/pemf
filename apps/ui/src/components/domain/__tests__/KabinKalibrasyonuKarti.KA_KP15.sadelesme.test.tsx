@@ -166,7 +166,7 @@ it("KP15 EN: kat başlıkları ve özet İngilizce", async () => {
   const e = await ekran("fantom");
   expect(e.getByText("Sample settings ▸")).toBeTruthy();
   expect(e.getByText("Service ›")).toBeTruthy();
-  expect(e.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Sample floor +1.5 cm · Phantom 3.0 cm");
+  expect(e.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Sample base +1.5 cm · Phantom 3.0 cm");
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-numune-ac"));
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
   await waitFor(() => expect(e.getByText("Sample settings ▾")).toBeTruthy());

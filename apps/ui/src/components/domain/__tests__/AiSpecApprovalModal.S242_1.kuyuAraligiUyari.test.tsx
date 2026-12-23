@@ -52,7 +52,7 @@ it("S-242.1 EN: aynı uyarı İngilizce, ondalık nokta", async () => {
   });
   const { u } = ac({ kapi_uyarilari: [{ kod: "kuyu_araligi_sapti", sapma: 0.0712 }] });
   expect(uyarilar(u)).toEqual([
-    "⚠ Well spacing deviates by 7.1% — the target position may be off; check the plate riser / sample floor height.",
+    "⚠ Well spacing deviates by 7.1% — the target position may be off; check the plate riser / sample base height.",
   ]);
 });
 

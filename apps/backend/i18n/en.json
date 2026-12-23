@@ -403,8 +403,8 @@
         "korBolgeOnSerit": "The camera does not see the first ~{{cm}} cm from the front profile lip.",
         "korBolgeSag": "The sample is in the blind zone at the right glass (partly visible) — move it left, inside the ring.",
         "korBolgeSol": "The sample is in the blind zone at the left glass (partly visible) — move it right, inside the ring.",
-        "kuyuAraligiSapti": "The well spacing differs from the expected value ({{sapma}}%) — the plate may be tilted or the sample floor setting may be wrong. Place the plate flat on the glass floor; if you use a riser, enter its height under Cabin calibration › Sample settings.",
-        "kuyuAraligiSaptiOlcusuz": "The well spacing differs from the expected value — the plate may be tilted or the sample floor setting may be wrong. Place the plate flat on the glass floor; if you use a riser, enter its height under Cabin calibration › Sample settings."
+        "kuyuAraligiSapti": "The well spacing differs from the expected value ({{sapma}}%) — the plate may be tilted or the sample base setting may be wrong. Place the plate flat on the glass floor; if you use a riser, enter its height under Cabin calibration › Sample settings.",
+        "kuyuAraligiSaptiOlcusuz": "The well spacing differs from the expected value — the plate may be tilted or the sample base setting may be wrong. Place the plate flat on the glass floor; if you use a riser, enter its height under Cabin calibration › Sample settings."
       }
     },
     "pro": {

@@ -762,8 +762,8 @@
         "baslik": "Field calibration"
       },
       "altlik": {
-        "aciklama": "If the petri dish / phantom sits on a stand, enter the distance from the lens to the sample base; if you do not use a stand, press Next (it can also be changed later in Sample settings).",
-        "baslik": "Sample stand",
+        "aciklama": "If the petri dish / phantom sits on a riser, enter the distance from the lens to the sample base; if you do not use a riser, press Next (it can also be changed later in Sample settings).",
+        "baslik": "Sample riser",
         "onceIsaret": "The cabin markers must be found first (step 2)."
       },
       "baslik": "Cabin setup",
@@ -799,9 +799,9 @@
       "ac": "Sample settings ▸",
       "kapat": "Sample settings ▾",
       "ozetFantom": "Phantom {{kalinlik}} cm",
-      "ozetTaban": "Sample floor +{{cm}} cm"
+      "ozetTaban": "Sample base +{{cm}} cm"
     },
-    "olcuAciklama": "Enter the distance in cm to the INNER LIP of the left and front aluminium profiles for at least two of the numbered corners in the image (preferably diagonal: 1 and 3 or 2 and 4) (not the glass — measuring to the glass adds ~1.5 cm per axis).",
+    "olcuAciklama": "Enter the distance in cm to the INNER LIP of the left and front aluminum profiles for at least two of the numbered corners in the image (preferably diagonal: 1 and 3 or 2 and 4) (not the glass — measuring to the glass adds ~1.5 cm per axis).",
     "onCm": "Front — to the profile's inner lip (cm)",
     "paket": {
       "aciklama": "The calibration belongs to the cabin. 'Export' creates a single zip file; load it with 'Import' on the other computer that uses the cabin. Move the zip as it is — do not send the files inside it one by one.",
@@ -1358,7 +1358,7 @@
       "konumEskidi": "The position measurement is more than two minutes old — close this window, start the preparation again, then recalculate.",
       "konumTazelenemedi": "The position could not be refreshed: the camera did not find the target again within 30 s. Check that the sample has not moved and try again, or close the window and start the preparation again.",
       "kosulsuz": "⚠ UNCONDITIONAL proposal: plate, quality and confidence checks were skipped; the position may be unverified. If you approve, the session runs in this mode.",
-      "kuyuAraligiUyari": "⚠ Well spacing deviates by {{sapma}}% — the target position may be off; check the plate riser / sample floor height.",
+      "kuyuAraligiUyari": "⚠ Well spacing deviates by {{sapma}}% — the target position may be off; check the plate riser / sample base height.",
       "leadDeney": "An experiment session <kalin>does not start without approval</kalin>. Review the parameters below and approve, or reject with a reason.",
       "leadOtonom": "An autonomous session <kalin>does not start without approval</kalin>. Review the parameters below and approve, or reject with a reason.",
       "odak": {
