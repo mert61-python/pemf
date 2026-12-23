@@ -56,8 +56,9 @@ it.each(["tr", "en"])("KRİTİK INC-E-19 (%s): Ayarlar'daki uzaktan bağlanma ku
   const ipucu = i18n.getFixedT(dil)("ayarlar.eslestirme.uzakBaglanIpucu");
   const ornekler = ipucu.match(/\b[A-Z0-9]{4,}\b/g) ?? [];
   expect(ornekler).toHaveLength(1);
-  expect(ornekler[0].length).toBe(KOD_MAX_UZUNLUK);
-  expect(ornekler[0]).toBe(i18n.getFixedT(dil)("ayarlar.eslestirmeRehberi.kodOrnek").split(/\s+/).pop()); // rehberle AYNI örnek
+  const [ornek = ""] = ornekler;
+  expect(ornek.length).toBe(KOD_MAX_UZUNLUK);
+  expect(ornek).toBe(i18n.getFixedT(dil)("ayarlar.eslestirmeRehberi.kodOrnek").split(/\s+/).pop()); // rehberle AYNI örnek
 });
 
 it.each(["tr", "en"])("SHP-5: örnek kod GERÇEK uzunlukta (%s) ve açıklama TEK sayı söyler", async (dil) => {
