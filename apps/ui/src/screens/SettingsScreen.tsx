@@ -949,7 +949,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       <Modal visible={tasimaAcik} transparent animationType="none" onRequestClose={() => setTasimaAcik(false)}>
         <View style={styles.perde}>
           <Card style={styles.pencere}>
-          <ScrollView testID="veri-tasima-govde" style={[styles.pencereGovde, { maxHeight: tasimaGovdeTavani }]}
+          <ScrollView testID="veri-tasima-govde" nestedScrollEnabled style={[styles.pencereGovde, { maxHeight: tasimaGovdeTavani }]}
             contentContainerStyle={styles.pencereIcerik} keyboardShouldPersistTaps="handled">
           <Text style={styles.cardTitle}>{t("ayarlar.veriTasima.baslik")}</Text>
           <Text style={styles.intro}>
