@@ -2,7 +2,7 @@
 /**
  * B5 (E:G5b-5) — Ayarlar BÖLÜM LİSTESİ: geniş ekranda solda dikey liste, telefonda içeriğin üstünde (taslak `ZINCIR\ux\taslak\ux3\png\
  * ayarlar-ideal-*`). Bölümler profile göre `config/access.ts` `ayarBolumleri` (TEK KAYNAK); bu bileşen yalnız çizer.
- * Seçili bölüm renkle TEK BAŞINA söylenmez: dolgu + `accessibilityState.selected` (+ RN-web için `aria-selected`). Her öğe `touch.min`.
+ * Seçili bölüm renkle TEK BAŞINA söylenmez: dolgu + `accessibilityState.selected` (+ RN-web için `aria-current="page"`). Her öğe `touch.min`.
  */
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { AyarBolumu } from "@/config/access";
@@ -29,8 +29,9 @@ export function AyarBolumListesi({ bolumler, secili, onSec, etiket, yanYana }: {
             onPress={() => onSec(b)}
             accessibilityRole="button"
             accessibilityState={{ selected: s }}
-            // RN-web 0.21 `accessibilityState`i DOM'a eşlemez (yalnız aria-*): seçili durum web'de aria-selected ile söylenir.
-            aria-selected={s}
+            // RN-web 0.21 `accessibilityState`i DOM'a eşlemez (yalnız aria-*). INC-E-34 (3) (E-G5b-5 PUI-4): `aria-selected` `button` rolünde
+            // GEÇERSİZ (ARIA 1.2 — yalnız tab / option / row …; Chromium / WebView2 + NVDA / Narrator duyurmaz) → web'de `aria-current="page"`.
+            aria-current={s ? "page" : undefined}
             accessibilityLabel={etiket(b)}
           >
             <Text style={[styles.metin, s && styles.metinSecili]}>{etiket(b)}</Text>

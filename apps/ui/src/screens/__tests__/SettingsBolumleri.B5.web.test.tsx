@@ -63,7 +63,9 @@ async function ekran(props: React.ComponentProps<typeof SettingsScreen> = {}) {
 }
 const liste = () => (Array.from(document.querySelectorAll('[data-testid^="ayar-bolum-"]')) as HTMLElement[])
   .filter((e) => e.getAttribute("data-testid") !== "ayar-bolum-listesi")
-  .map((e) => `${e.textContent}${e.getAttribute("aria-selected") === "true" ? " ✓" : ""}`);
+  // INC-E-34 (3) (E-G5b-5 PUI-4): seçili bölüm `aria-current="page"` — `aria-selected` `button` rolünde geçersiz (ARIA 1.2; Chromium /
+  // WebView2 + NVDA / Narrator duyurmaz). Öğe yine `role="button"` (dokunulabilir); seçili OLMAYANDA aria-current hiç yok.
+  .map((e) => `${e.textContent}${e.getAttribute("aria-current") === "page" ? " ✓" : ""}`);
 const bolumu = () => document.querySelector('[data-testid^="ayar-bolumu-"]')?.getAttribute("data-testid");
 
 describe("B5 — bölümlü Ayarlar (ekran)", () => {
@@ -78,8 +80,12 @@ describe("B5 — bölümlü Ayarlar (ekran)", () => {
     expect(s.metin()).not.toContain("Geliştirici modülleri");
   });
 
-  it("KRİTİK: bölüme dokununca içerik o bölüme geçer; seçili durum aria-selected ile söylenir", async () => {
+  it("KRİTİK: bölüme dokununca içerik o bölüme geçer; seçili durum aria-current ile söylenir (button rolünde aria-selected YOK)", async () => {
     await ekran();
+    const ogeler = () => (Array.from(document.querySelectorAll('[data-testid^="ayar-bolum-"]')) as HTMLElement[])
+      .filter((e) => e.getAttribute("data-testid") !== "ayar-bolum-listesi");
+    expect(ogeler().map((e) => [e.getAttribute("role"), e.hasAttribute("aria-selected")])).toEqual(ogeler().map(() => ["button", false]));
+    expect(ogeler().filter((e) => e.hasAttribute("aria-current")).length).toBe(1);
     await s.testIdTikla("ayar-bolum-hakkinda");
     expect(bolumu()).toBe("ayar-bolumu-hakkinda");
     expect(liste()).toContain("Hakkında ✓");
