@@ -3099,6 +3099,27 @@
      "turler": [
       "nesne"
      ]
+    },
+    {
+     "metin": "{{apiBaseUrl}}/ai/log/{{kayitKimligi}}/pdf",
+     "gerekce": "API yolu (sunucuya giden) — metin değil (UX-104, G5b-4a: sonuç kartının Veterinere gönder'i)",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "PEMF_AI_{{deger1}}_{{kayitKimligi}}.pdf",
+     "gerekce": "indirilen dosya adı (veri) — dilden bağımsız (UX-104)",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "analiz",
+     "gerekce": "indirilen dosya adı yedek parçası (veri) — dilden bağımsız (UX-104)",
+     "turler": [
+      "sablon-parcasi"
+     ]
     }
    ],
    "birlesikIstisna": [

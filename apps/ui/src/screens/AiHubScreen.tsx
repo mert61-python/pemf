@@ -174,9 +174,11 @@ async function logAiResult(
   module: string,
   summary: string,
   extra?: { moduleId?: string; inputType?: string; detail?: unknown; confidence?: number }
-) {
+): Promise<number | string | null> {
+  // UX-104 (B6, G5b-4a): kaydın KİMLİĞİ döner (sonuç kartının "Veterinere gönder"i o kaydın PDF'ini paylaşır); kayıt yazılamazsa null.
+  let yanit: { id?: number | string } | null = null;
   try {
-    await apiPost("/ai/log", {
+    yanit = await apiPost<{ id?: number | string } | null>("/ai/log", {
       patient_name: hasta.name || "",
       module,
       summary,
@@ -198,6 +200,7 @@ async function logAiResult(
   } catch {
     /* audit başarısız — kullanıcı akışını bozma */
   }
+  return yanit?.id ?? null;
 }
 
 /** Yakalanan hatadan (unknown) güvenli mesaj çıkarır — `catch (e: any)` yerine (audit B-2.4). */
@@ -305,6 +308,14 @@ function basarisizGorselSonuc(d: any): boolean {
   if (d?.cat_count !== undefined) return !(d.cat_count > 0);
   return d?.prediction?.label ? d?.girdi_dogrulama?.dogrulandi === false : false;
 }
+
+/**
+ * UX-104: "Veterinere gönder"in indirme / paylaşım modülü YALNIZ basışta yüklenir — `services/dosyaIndir` `expo-sharing` yerel modülünü
+ * çeker; üstte içe aktarılınca bu ekranı çizen her (web) jest süiti "Cannot find native module 'ExpoSharing'" ile yüklenemiyordu (ölçüldü;
+ * `utils/sonucDisaAktar.ts` / `services/backendKonumu.ts` ile aynı ders). Dinamik `import()` jest'te çalışmaz (mobileUpdate.ts notu).
+ */
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const paylasimModulu = (): typeof import("@/services/dosyaIndir") => require("@/services/dosyaIndir");
 
 function summarizeVision(d: any): string {
   if (d?.fgs_total !== undefined) return `FGS ${d.fgs_total}/10${d?.pain_level ? ` (${trValue(d.pain_level)})` : ""}`;
@@ -525,7 +536,7 @@ function PetOwnerAiScreen() {
   const { t } = useTranslation();
   // Galeri ASIL okuma yuzeyi: daha yuksek tavan, AYNI responsive oran (bkz. useGaleriYuksekligi).
   const galeriH = useGaleriYuksekligi();
-  const { showToast, analizHatasi } = useAnalizHatasi();  // UX-067
+  const { showToast, anlikToast, analizHatasi } = useAnalizHatasi();  // UX-067 · UX-104: indirme iletisi anlık tost (analiz hata kutusuna düşmez)
   const { session } = useAuth();
   // Sonuç + görüntü modül-cache'ten init → tab değişip geri gelince KAYBOLMAZ (yeni analize/hastaya kadar kalıcı).
   const [imageUri, setImageUri] = useState<string | null>(moduleCache.pet_owner?.imageUri ?? null);
@@ -547,6 +558,8 @@ function PetOwnerAiScreen() {
   // ARTIRMAZ — uçuştaki analiz başlatıldığı hastaya yazılır.
   const istekRef = useRef(0);
   const ucustakiRef = useRef<AbortController | null>(null);
+  // UX-104 (B6, G5b-4a): sonucun Geçmiş kaydı — "Veterinere gönder" o kaydın PDF'ini paylaşır (eskiden Geçmiş → kayıt → kaydır → 962 px).
+  const [kayitKimligi, setKayitKimligi] = useState<number | string | null>(null);
   // Cache'i güncel tut → unmount'ta (tab değişimi) sonuç/görüntü korunur. resetAiCachesForOwner (profil/hasta değişimi) temizler.
   useEffect(() => { moduleCache.pet_owner = { result, imageUri, imageBase64, imageFile }; }, [result, imageUri, imageBase64, imageFile]);
 
@@ -680,6 +693,7 @@ function PetOwnerAiScreen() {
     if (!gUri) return;
     const benimIstek = ++istekRef.current; // INC-B-29
     setLoading(true);
+    setKayitKimligi(null); // UX-104: önceki analizin kaydı yeni sonuca bağlanmaz (yeni kayıt kimliği gelene dek düğme yok)
     try {
       const formData = new FormData();
       if (Platform.OS === 'web') {
@@ -736,7 +750,10 @@ function PetOwnerAiScreen() {
         // AI Geçmişi'ne kaydet (Evcil Hayvan Sahibi FGS ağrı analizi de audit'e yazılsın — eskiden atlanıyordu).
         // ⚠️ D2.69 (B-6.29): seçili hastanın ADIYLA — eskiden "" yazılıyordu, ev sahibi geçmişinde hayvan ayrımı oluşmuyordu.
         // UX-069: yüz bulunamadıysa kayıt YAZILMAZ (ekranda "yüz net görünmüyor — karşıdan çekin")
-        if (!basarisizGorselSonuc(data)) logAiResult(hasta, "Ağrı Analizi (FGS)", summarizeVision(data), { moduleId: "landmark", inputType: "image", detail: data });
+        if (!basarisizGorselSonuc(data)) {
+          void logAiResult(hasta, "Ağrı Analizi (FGS)", summarizeVision(data), { moduleId: "landmark", inputType: "image", detail: data })
+            .then((kimlik) => { if (benimIstek === istekRef.current) setKayitKimligi(kimlik); }); // UX-104: eskimiş analizin kaydı karta bağlanmaz
+        }
       } else {
         showToast(aiDetayCumlesi(data?.detail, t("ai.hata.teshisSirasinda")), "error");
       }
@@ -918,6 +935,22 @@ function PetOwnerAiScreen() {
                 )}
               </View>
 
+              {/* UX-104 (B6, G5b-4a): sonuç kartında tek dokunuşla [📤 Veterinere gönder] — kaydın PDF'i (telefonda paylaş penceresi,
+                  bilgisayarda Raporlar klasörü; `downloadFileWithAuth`). Kayıt yokken (yazılamadı / yüz bulunamadı) düğme yok. */}
+              {kayitKimligi != null && !notDetected ? (
+                <View style={{ marginTop: spacing.md }}>
+                  <Button
+                    variant="secondary"
+                    label={t("ai.hayvanSahibi.veterinereGonder")}
+                    onPress={() => paylasimModulu().downloadFileWithAuth(
+                      `${serviceConfig.apiBaseUrl}/ai/log/${kayitKimligi}/pdf`,
+                      `PEMF_AI_${secili?.name || "analiz"}_${kayitKimligi}.pdf`,
+                      (m, tur) => anlikToast(m, tur),
+                      { kaydedildi: (ad) => anlikToast(t("seans.indir.raporlaraKaydedildiYalin", { ad }), "success") },
+                    )}
+                  />
+                </View>
+              ) : null}
               {treatmentStatus ? <Text style={[styles.statusText, { textAlign: 'center', marginTop: spacing.md }]}>{treatmentStatus}</Text> : null}
             </View>
           );
