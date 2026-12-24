@@ -2090,7 +2090,7 @@ export function AiProPanel({
           <TouchableOpacity
             key={f}
             testID={`aipro-frek-${f}`}
-            style={[styles.organChip, { minHeight: touch.min }, frek === f && styles.organChipActive]}
+            style={[styles.organChip, frek === f && styles.organChipActive]}
             onPress={() => setFrek(f)}
             disabled={running}
             accessibilityRole="radio"
@@ -2122,7 +2122,7 @@ export function AiProPanel({
           accessibilityRole="button"
           accessibilityLabel={localized ? t("ai.pro.yenidenKonumla.konumlandiEtiket") : t("ai.pro.yenidenKonumla.etiket")}
         >
-            <Text style={styles.calBtnText} numberOfLines={1} adjustsFontSizeToFit>{localized && (hazirlik || running) ? t("ai.pro.yenidenKonumla.konumlandi") : t("ai.pro.yenidenKonumla.dugme")}</Text>
+            <Text style={styles.calBtnText} numberOfLines={2}>{localized && (hazirlik || running) ? t("ai.pro.yenidenKonumla.konumlandi") : t("ai.pro.yenidenKonumla.dugme")}</Text>
           </TouchableOpacity>
         </View>
         )}
@@ -2314,7 +2314,7 @@ const styles = StyleSheet.create({
   organGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   organChip: {
     backgroundColor: "#1e293b", borderRadius: 16, paddingHorizontal: spacing.md, paddingVertical: spacing.xs,
-    borderWidth: 1, borderColor: "#334155",
+    borderWidth: 1, borderColor: "#334155", minHeight: touch.min, justifyContent: "center", // INC-B-42: organ çipi ~25 px idi
   },
   organChipActive: { backgroundColor: "#1d4ed8", borderColor: "#3b82f6" },
   organText: { color: colors.textMuted, fontSize: typography.small },
@@ -2349,9 +2349,9 @@ const styles = StyleSheet.create({
   hazirlikDurdur: { marginTop: spacing.xs, borderRadius: 10, borderWidth: 1, borderColor: "#64748b", backgroundColor: "#1e293b",
     alignItems: "center", justifyContent: "center", paddingVertical: spacing.xs, minHeight: touch.min },
   hazirlikDurdurMetin: { color: "#e2e8f0", fontWeight: "800", fontSize: typography.small },
-  calBtn: { backgroundColor: "#334155", borderRadius: 8, padding: spacing.sm, alignItems: "center" },
+  calBtn: { backgroundColor: "#334155", borderRadius: 8, padding: spacing.sm, alignItems: "center", minHeight: touch.min, justifyContent: "center" },
   calBtnDone: { backgroundColor: "#15803d" },
-  calBtnText: { color: "#fff", fontWeight: "700", fontSize: typography.small },
+  calBtnText: { color: "#fff", fontWeight: "700", fontSize: typography.small, textAlign: "center" }, // INC-B-42: dar telefonda iki satır (kesilmez)
   toggle: { borderRadius: 12, padding: spacing.md, alignItems: "center" },
   // UX-035 + UX-091: web araştırmada ana düğme kabı alttan yapışkan (react-native-web `position: sticky`; RN tipinde yok → tür dönüşümü)
   anaDugmeYapiskan: { position: "sticky", bottom: 0, zIndex: 2, backgroundColor: colors.bg, paddingVertical: spacing.xs } as unknown as ViewStyle,
