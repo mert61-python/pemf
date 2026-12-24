@@ -25,6 +25,7 @@ import { IlkGirisAdKlinik, adKlinikAtlandiMi, adKlinikSorulsunMu } from "@/compo
 import { OgreticiProvider } from "@/ogretici/OgreticiContext";
 import { OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
 import { TanitimOnerisi } from "@/ogretici/TanitimOnerisi";
+import { bolumleriKaydet } from "@/ogretici/bolumler";
 import { useTanitimDurumu, useTanitimEngeli } from "@/ogretici/tanitimKarti";
 
 // audit B-6.1: code-splitting — ilk-boyama (Welcome/Dashboard) EAGER; ağır/nadir ekranlar LAZY. KP-5 (Y279): `import()` fabrikaları
@@ -36,6 +37,8 @@ const SensorMonitorScreen = lazy(tembelEkranlar.SensorMonitorScreen);
 const PatientScreen = lazy(tembelEkranlar.PatientScreen);
 const AiHubScreen = lazy(tembelEkranlar.AiHubScreen);
 const SettingsScreen = lazy(tembelEkranlar.SettingsScreen);
+
+bolumleriKaydet(); // SHP-23 / INC-A-64 (1): öğretici bölümleri tek noktadan, uygulama yüklenirken bir kez
 
 /**
  * İLK AÇILIŞ SIRASI — TEK YER (istem 136A G8.1; UX-020 → UX-071 → SHP-23): profil seçildikten sonra (1) UX-020 ilk giriş "Adınız · Kliniğiniz"

@@ -1,0 +1,69 @@
+{
+  "v1": {
+    "a1": "Start a session here. Put the cat in the cabin, then tap this button.",
+    "a2": "Choose the patient first; the session is saved to their history.",
+    "a3": "Tap the sample patient. Use \"Add Patient\" below to add a new one.",
+    "a4": "Frequency, duration and coils are above. If they are right, start. No coil runs in the tour.",
+    "a5": "The session has started. Elapsed and remaining time are on this card.",
+    "a6": "If something goes wrong, EMERGENCY STOP stops all coils at once. You do not need to press it now.",
+    "a7": "Use Stop to end the session early. Try it now.",
+    "a8": "The session has ended. You can note the cat's reaction here.",
+    "a9": "The finished session is in History; get its PDF report there. End of this part!",
+    "baslik": "First session"
+  },
+  "v2": {
+    "a1": "Add a new patient here.",
+    "a2": "Type the name. Name and species are required; the rest can wait.",
+    "a3": "Choose the species with one tap.",
+    "a4": "Enter the age as a number; choose \"months\" for a kitten.",
+    "a5": "Tap Save; the patient is added to the list.",
+    "a6": "This button starts a session for that patient. Tap the name to see sessions and the AI result.",
+    "baslik": "Adding a patient",
+    "ornekAd": "Mia (sample)"
+  },
+  "v3": {
+    "a1": "This button stops all coils at once. Do not press it now; we will show a sample of what follows.",
+    "a2": "Pressing it locks new sessions. Look at the cabin and check that the coils have stopped.",
+    "a3": "If the stop is not confirmed, you see this. Press EMERGENCY STOP again; if that fails, cut the power.",
+    "a4": "If all is well, press \"Unlock\" in the warning; you are asked to confirm first.",
+    "a5": "Unlocking does not start a session; you start a new session yourself. End of this part!",
+    "baslik": "EMERGENCY STOP and unlocking"
+  },
+  "v4": {
+    "a1": "All sessions are here. Type a patient name in the box above to search.",
+    "a2": "Tap the row; the session details open.",
+    "a3": "Duration, coils and measurements are in this window. Close it now.",
+    "a4": "This makes the session report as a PDF. No file is created in the tour.",
+    "a5": "AI results are in the same place, in the second tab. Tap it.",
+    "baslik": "History and PDF"
+  },
+  "v5": {
+    "a1": "Preliminary assessment from a photo, sound or signs. Let's open facial pain: tap it.",
+    "a2": "The result is saved to this patient's history. Tap here to change the patient.",
+    "a3": "Here you choose a front photo with the cat's whole face visible. You do not need to choose one now.",
+    "a4": "The result looks like this: the first line is the answer, the explanation is below.",
+    "a5": "The score and measurements are under \"Details\". The result is not a diagnosis; you decide.",
+    "a6": "If the whole face is not visible, no score is given. Retake it from the front. End of this part!",
+    "baslik": "AI assessment"
+  },
+  "vt1": {
+    "a1": "During a session the card stays on top: patient, remaining time, stop.",
+    "a2": "If something goes wrong, EMERGENCY STOP stops all coils at once. Do not press it now.",
+    "a3": "You can stop the session on the phone too. Try it now.",
+    "a4": "To start a session on the phone, tap Session below. End of this part!",
+    "baslik": "Watching and stopping a session on the phone"
+  },
+  "vt2": {
+    "a1": "Choose the patient first. Tap; the list opens.",
+    "a2": "Tap the sample patient. For a new one use \"Add Patient\" at the bottom.",
+    "a3": "Check the values and start. No coil runs in the tour.",
+    "a4": "The session card opened at the top; Stop is here too. End of this part!",
+    "baslik": "Starting a session on the phone"
+  },
+  "vt4": {
+    "a1": "Finished sessions are in History in the bottom menu. Tap it.",
+    "a2": "Tap the row; the details open. Close them and the tour continues.",
+    "a3": "Share the PDF report by WhatsApp or e-mail. No file is created in the tour. End of this part!",
+    "baslik": "History and sharing a PDF"
+  }
+}

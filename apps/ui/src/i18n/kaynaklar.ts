@@ -42,6 +42,8 @@ import trBildirim from "./tr/bildirim.json";
 import enBildirim from "./en/bildirim.json";
 import trOgretici from "./tr/ogretici.json";
 import enOgretici from "./en/ogretici.json";
+import trOgreticiVeteriner from "./tr/ogreticiVeteriner.json";
+import enOgreticiVeteriner from "./en/ogreticiVeteriner.json";
 
 export const trKaynak = {
   ayarlar: trAyarlar,
@@ -62,6 +64,7 @@ export const trKaynak = {
   ai: trAi,
   bildirim: trBildirim,
   ogretici: trOgretici,
+  ogreticiVeteriner: trOgreticiVeteriner,
 };
 
 export const enKaynak: typeof trKaynak = {
@@ -83,6 +86,7 @@ export const enKaynak: typeof trKaynak = {
   ai: enAi,
   bildirim: enBildirim,
   ogretici: enOgretici,
+  ogreticiVeteriner: enOgreticiVeteriner,
 };
 
 export const kaynaklar = {

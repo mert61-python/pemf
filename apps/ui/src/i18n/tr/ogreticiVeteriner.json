@@ -1,0 +1,69 @@
+{
+  "v1": {
+    "a1": "Seansa buradan başlayın. Kediyi kabine koyduktan sonra bu düğmeye dokunun.",
+    "a2": "Önce hastayı seçin; seans onun geçmişine yazılır.",
+    "a3": "Örnek hastaya dokunun. Yeni hastayı alttaki \"Hasta Ekle\" ile eklersiniz.",
+    "a4": "Frekans, süre ve bobinler yukarıda. Değerler doğruysa başlatın. Tanıtımda bobin çalışmaz.",
+    "a5": "Seans başladı. Geçen ve kalan süre bu kartta.",
+    "a6": "Sorun olursa ACİL DURDUR bütün bobinleri hemen durdurur. Şimdi basmanız gerekmiyor.",
+    "a7": "Seansı erken bitirmek için Durdur. Şimdi deneyin.",
+    "a8": "Seans bitti. İsterseniz kedinin tepkisini buradan not edin.",
+    "a9": "Biten seans Geçmiş'te; raporunu PDF olarak oradan alırsınız. Bölüm bitti!",
+    "baslik": "İlk seans"
+  },
+  "v2": {
+    "a1": "Yeni hastayı buradan ekleyin.",
+    "a2": "Adını yazın. Ad ve tür zorunlu, gerisi sonra da doldurulur.",
+    "a3": "Türü tek dokunuşla seçin.",
+    "a4": "Yaşı sayıyla yazın; yavru için \"ay\"ı seçin.",
+    "a5": "Kaydet'e dokunun; hasta listeye eklenir.",
+    "a6": "Bu düğmeyle o hastaya seans başlatırsınız. Adına dokununca seansları ve yapay zekâ sonucu açılır.",
+    "baslik": "Hasta ekleme",
+    "ornekAd": "Mia (örnek)"
+  },
+  "v3": {
+    "a1": "Bu düğme bütün bobinleri anında durdurur. Şimdi basmayın; sonrasını örnekle gösterelim.",
+    "a2": "Basınca yeni seans kilitlenir. Kabine bakıp bobinlerin durduğunu görün.",
+    "a3": "Cihaz durduğunu bildirmezse bu uyarı çıkar. ACİL DURDUR'a yeniden basın; olmazsa cihazın gücünü kesin.",
+    "a4": "Her şey yolundaysa uyarıdaki \"Kilidi aç\"a basın; önce onay sorulur.",
+    "a5": "Kilidi açmak seansı başlatmaz; yeni seans için ayrıca başlatırsınız. Bölüm bitti!",
+    "baslik": "ACİL DURDUR ve kilidi açma"
+  },
+  "v4": {
+    "a1": "Bütün seanslar burada. Yukarıdaki kutuya hasta adını yazarak arayın.",
+    "a2": "Satıra dokunun; seansın ayrıntısı açılır.",
+    "a3": "Süre, bobinler ve ölçümler bu pencerede. Şimdi kapatın.",
+    "a4": "Seans raporu buradan PDF olur. Tanıtımda dosya oluşturulmaz.",
+    "a5": "Yapay zekâ sonuçları da aynı yerde, ikinci sekmede. Dokunun.",
+    "baslik": "Geçmiş ve PDF"
+  },
+  "v5": {
+    "a1": "Fotoğraf, ses ya da belirtilerden ön değerlendirme. Yüz ağrısını açalım: dokunun.",
+    "a2": "Sonuç bu hastanın geçmişine yazılır. Başka hasta için buraya dokunursunuz.",
+    "a3": "Kedinin karşıdan, yüzü tam görünen fotoğrafını buradan seçersiniz. Şimdi seçmeniz gerekmiyor.",
+    "a4": "Sonuç böyle görünür: ilk satır cevap, altında açıklaması.",
+    "a5": "Puan ve ölçüler \"Ayrıntı\" altındadır. Sonuç tanı değildir; kararı siz verirsiniz.",
+    "a6": "Yüz tam görünmüyorsa puan verilmez. Karşıdan yeniden çekin. Bölüm bitti!",
+    "baslik": "Yapay zekâ ile değerlendirme"
+  },
+  "vt1": {
+    "a1": "Seans sürerken kart hep en üstte: hasta, kalan süre, durdurma.",
+    "a2": "Sorun olursa ACİL DURDUR bütün bobinleri hemen durdurur. Şimdi basmayın.",
+    "a3": "Seansı telefondan da durdurabilirsiniz. Şimdi deneyin.",
+    "a4": "Telefondan seans başlatmak için alttaki Seans'a dokunursunuz. Bölüm bitti!",
+    "baslik": "Seansı telefondan izleme ve durdurma"
+  },
+  "vt2": {
+    "a1": "Önce hastayı seçin. Dokunun; liste açılır.",
+    "a2": "Örnek hastaya dokunun. Yeni hasta için en alttaki \"Hasta Ekle\".",
+    "a3": "Değerleri görün, başlatın. Tanıtımda bobin çalışmaz.",
+    "a4": "Seans kartı en üstte açıldı; Durdur da burada. Bölüm bitti!",
+    "baslik": "Telefondan seans başlatma"
+  },
+  "vt4": {
+    "a1": "Biten seanslar alt menüdeki Geçmiş'te. Dokunun.",
+    "a2": "Satıra dokunun; ayrıntı açılır. Kapatınca tanıtım sürer.",
+    "a3": "PDF, raporu hazırlar; WhatsApp ya da e-postayla paylaşırsınız. Tanıtımda dosya oluşturulmaz. Bölüm bitti!",
+    "baslik": "Geçmiş ve PDF paylaşma"
+  }
+}
