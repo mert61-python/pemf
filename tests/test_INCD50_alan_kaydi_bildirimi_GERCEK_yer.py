@@ -25,7 +25,13 @@ def test_KRITIK_INCD50_baslangic_bildirimi_alan_kaydinin_GERCEK_yerini_soyler_TR
         kabuk, seans = _ui(dil, "kabuk"), _ui(dil, "seans")
         yer = f"{kabuk['menu']['gecmis']} › {kabuk['gecmis']['seanslar']}"
         assert yer in m, f"{dil}: menü yolu ({yer}) yok: {m!r}"
-        assert seans["gecmis"]["csvKlasoru"] in m, f"{dil}: düğme adı yok: {m!r}"
+        # INC-D-54 (Y676, Bİ-9j tara) + INC-D-53 DG-4: Ana Ekran son bildirim satırı telefon / tablette ~59 karakterden sonra KESİLİYORDU
+        # ve zil iletisi telefona / uzak istemciye de gider — orada «📂 Seans CSV klasörü» düğmesi YOK (yalnız cihaz bilgisayarında) → ileti
+        # kısa kalır ve yalnız HER istemcide var olan yolu (menü › sekme) anar.
+        assert seans["gecmis"]["csvKlasoru"] not in m, (
+            f"{dil}: yalnız cihaz bilgisayarında olan düğmeyi anıyor (DG-4): {m!r}"
+        )
+        assert len(m) <= 58, f"{dil}: Ana Ekran satırına sığmaz ({len(m)} > 58, INC-D-54): {m!r}"
         assert "Seans Detayı" not in m and "Session Details" not in m, (
             f"{dil}: alan kaydı Seans Detayı'nda DEĞİL: {m!r}"
         )

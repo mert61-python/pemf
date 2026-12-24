@@ -227,7 +227,7 @@ def test_KRITIK_UX009_INCA10_seans_baslangic_bildirimi_DOSYA_YOLU_gostermez_biti
 
     en = ceviri.t("bildirim.alanKaydiBasladi", dil="en", bitis="23:38")
     assert (
-        en == "📄 Session started · ends 23:38 — field log in «📂 Session CSV folder» under History › Sessions"
-    ), (  # INC-D-50
+        en == "📄 Session started · ends 23:38 — log: History › Sessions"
+    ), (  # INC-D-50 + INC-D-54 (Ana Ekran satırına sığar)
         f"EN bildirim yolu / eski metni taşıyor: {en}"
     )

@@ -30,7 +30,7 @@ BILDIRIMLER = [
     (
         "bildirim.alanKaydiBasladi",
         {"bitis": "23:38"},
-        "📄 Seans başladı · bitiş 23:38 — alan kaydı Geçmiş › Seanslar'daki «📂 Seans CSV klasörü»nde",  # INC-D-50
+        "📄 Seans başladı · bitiş 23:38 — kayıt: Geçmiş › Seanslar",  # INC-D-50 + INC-D-54 (TR DEĞİŞTİ: Ana Ekran satırına sığar)
     ),
     ("bildirim.alanKaydiAcilamadi", {}, "⚠️ Seans alan kaydı (CSV) açılamadı — tedavi etkilenmedi"),
     ("bildirim.sistemBaglandi", {}, "Sistem bağlantısı kuruldu"),
