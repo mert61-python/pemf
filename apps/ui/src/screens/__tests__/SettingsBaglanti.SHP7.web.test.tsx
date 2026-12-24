@@ -68,6 +68,22 @@ it("KRİTİK SHP-7: cihazın KENDİ ekranında kalan yalnız eşleştirme kodu +
   expect(s.varMi(t("ayarlar.baglanti.manuelEtiketi"))).toBe(false);
 });
 
+// INC-E-36 (Y682, R4a-12 MET-2): SHP-7'den beri cihaz ekranında kartın altında YALNIZ kod + Eşleşmiş cihazlar var; açıklama yine "Aşağısı yalnız
+// otomatik bağlantı olmazsa MANUEL yedektir", ipucu "aşağıdaki KİMLİĞİ paylaşın" diyordu (kimlik UX-030'dan beri "Ayrıntı" altında katlı) →
+// hekim kodu "yedek" sanıp telefona söylemiyordu (LE1: aynı Wi-Fi'de de ilk bağlantıda bir kez kod gerekir). Cihaz ekranına AYRI metin.
+it("INC-E-36 MET-2: cihaz ekranında açıklama kodu ilk bağlantıda GEREKLİ diye söyler ('MANUEL yedek' DEMEZ), ipucu 'kodu' der; tarayıcıda eski metin AYNEN", async () => {
+  await ekran();
+  expect([s.metin().includes(t("ayarlar.uzakErisim.aciklamaCihazEkrani")), s.metin().includes(t("ayarlar.eslestirme.paylasinKod"))]).toEqual([true, true]);
+  expect([s.metin().includes(t("ayarlar.uzakErisim.aciklama").split("\n")[0]), s.metin().includes(t("ayarlar.eslestirme.paylasin"))]).toEqual([false, false]);
+  expect(t("ayarlar.uzakErisim.aciklamaCihazEkrani")).not.toMatch(/MANUEL|yedek/i);
+  await s.sok();
+  s = new Sahne();
+  mockYerel = false;
+  await ekran();
+  expect([s.metin().includes(t("ayarlar.uzakErisim.aciklama").split("\n")[0]), s.metin().includes(t("ayarlar.eslestirme.paylasin"))]).toEqual([true, true]);
+  expect(s.metin().includes(t("ayarlar.uzakErisim.aciklamaCihazEkrani"))).toBe(false);
+});
+
 it("KRİTİK SHP-7: TARAYICIDAN uzaktan erişimde kod girişi + 'Cihaza Bağlan' KALIR; tarama / elle adres / test / kaydet YOK; Eşleşmiş cihazlar YOK", async () => {
   mockYerel = false;
   await ekran();

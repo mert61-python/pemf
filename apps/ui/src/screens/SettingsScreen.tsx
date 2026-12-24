@@ -751,8 +751,10 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
               <Network color={colors.primary} size={20} />
               <Text style={styles.cardTitle}>{t("ayarlar.uzakErisim.baslik")}</Text>
             </View>
+            {/* INC-E-36 (R4a-12 MET-2): cihaz ekranında altta yalnız kod + Eşleşmiş cihazlar (SHP-7) → "MANUEL yedek" anlatımı yanlıştı;
+                kod LE1 ile ilk bağlantıda GEREKLİ. Telefonda / tarayıcıda (otomatik bağlantı + elle yedek) eski metin. */}
             <Text style={styles.helperText}>
-              {t("ayarlar.uzakErisim.aciklama")}
+              {cihazEkrani ? t("ayarlar.uzakErisim.aciklamaCihazEkrani") : t("ayarlar.uzakErisim.aciklama")}
             </Text>
             </>
             ) : null}
@@ -784,7 +786,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
               {(pairingCode || deviceId) ? (
                 <View style={styles.pairIdentity}>
                   <Text style={styles.helperText}>
-                    {t("ayarlar.eslestirme.paylasin")}
+                    {/* MET-2: cihaz ekranında görünen KOD (kimlik "Ayrıntı" altında katlı — UX-030). */}
+                    {cihazEkrani ? t("ayarlar.eslestirme.paylasinKod") : t("ayarlar.eslestirme.paylasin")}
                   </Text>
                   {pairingCode ? (
                     <TouchableOpacity

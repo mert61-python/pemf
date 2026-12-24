@@ -115,6 +115,7 @@
     "kod": "Eşleştirme kodu",
     "koduEtiketi": "Bu cihazın eşleştirme kodu: ",
     "paylasin": "Bu cihazı uzaktan açmak için aşağıdaki kimliği başka bir cihazla paylaşın.",
+    "paylasinKod": "Telefonun eşleştirme ekranına aşağıdaki kodu girin.",
     "sonuc": {
       "adresYok": "Cihaz bulundu ama uzaktan erişim adresi yok. Cihaz açıksa ve uzaktan erişim etkinse, cihazın Ayarlar ekranındaki bulut kaydı uyarısını kontrol edin.",
       "adresYokBayat_one": "Cihaz kayıtlı ama uzaktan erişim adresi yok ve bulut kaydı {{count}} gündür güncellenmemiş. Bu genellikle cihazın buluta yazamadığı anlamına gelir (cihaz açık olsa bile). Cihazın Ayarlar ekranındaki uyarıyı kontrol edin; sorun sürerse destek ekibine bildirin.",
@@ -341,6 +342,7 @@
   },
   "uzakErisim": {
     "aciklama": "Cihaz OTOMATİK bağlanır — IP girmeniz gerekmez.\n📡 Aynı Wi-Fi → mDNS ile anında bulunur.\n🌐 Farklı ağ → bir kez eşleştikten sonra cihazın buluttaki güncel adresinden otomatik bağlanır.\nAşağısı yalnız otomatik bağlantı olmazsa MANUEL yedektir.",
+    "aciklamaCihazEkrani": "Telefonu bu cihaza bağlamak için telefona aşağıdaki eşleştirme kodunu girin — aynı Wi-Fi'de de ilk bağlantıda bir kez gerekir; sonraki bağlantılar otomatiktir.",
     "baslik": "Uzaktan Erişim Bağlantısı"
   },
   "veriTasima": {
