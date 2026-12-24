@@ -977,8 +977,8 @@ export function ControlScreen() {
             {/* KT1b (Y402): İKİ Başlat — adı, rengi ve ikonu ayrı; altında NE ile sürdüğünü söyleyen satır (Düğme etiketi gerçeği
                 söylesin). İkisi de TEK `/session/start` (tek paket, aynı an); seans kartı hangisiyle başladığını yazar. */}
             {onceBaglanin}
-            <View style={styles.manualBtnRow}>
-              <View style={{ flex: 1 }}>
+            <View style={styles.manualBtnRow} testID="kontrol-baslat-satiri">
+              <View style={styles.manualBtnHucre} testID="kontrol-baslat-hucre">
                 <StartButton
                   label={t("kontrol.ekran.topluBaslat")}
                   onPress={handleStartToplu}
@@ -987,7 +987,7 @@ export function ControlScreen() {
                 />
                 <Text style={styles.hint}>{t("kontrol.ekran.topluBaslatIpucu")}</Text>
               </View>
-              <View style={{ flex: 1 }}>
+              <View style={styles.manualBtnHucre} testID="kontrol-baslat-hucre">
                 <StartButton
                   label={t("kontrol.ekran.bobinAyarlariylaBaslat")}
                   onPress={handleStartBobin}
@@ -998,12 +998,12 @@ export function ControlScreen() {
                 <Text style={styles.hint}>{t("kontrol.ekran.bobinAyarlariylaBaslatIpucu")}</Text>
               </View>
             </View>
-            <View style={styles.manualBtnRow}>
+            <View style={styles.manualBtnRow} testID="kontrol-durdur-satiri">
               {/* PARAMETRE GÜNCELLE — yalnız donanım ÇALIŞIRKEN görünür.
                   ⚠️ Seans kapalıyken göstermek anlamsız (güncellenecek sürüş yok) ve
                   operatörü "başlat" ile karıştırırdı. */}
               {hardwareRunningOutOfSession && (
-                <View style={{ flex: 1 }}>
+                <View style={styles.manualBtnHucre}>
                   <StartButton
                     label={t("kontrol.ekran.parametreleriUygula")}
                     onPress={handleParametreGuncelle}
@@ -1016,7 +1016,7 @@ export function ControlScreen() {
                   </Text>
                 </View>
               )}
-              <View style={{ flex: 1 }}>
+              <View style={styles.manualBtnHucre} testID="kontrol-durdur-hucre">
                 {/* ⚠️ D1.82 · Y47 (sahip): durdurma kontrolü HİÇBİR istek sürerken kilitlenmez. Eskiden
                     `disabled={loading}` idi: `/session/start` askıdayken (≤ 8 sn) Durdur basılamıyordu (ölçüldü).
                     Etiket, sessizce yutulan dokunuş yerine geri bildirim verir. */}
@@ -1220,7 +1220,8 @@ function StartButton({
       disabled={disabled}
       testID={testID}
     >
-      <Text style={styles.startBtnText} numberOfLines={2}>{label}</Text>
+      {/* INC-A-14 / Y222: satır sınırı YOK — dar ekranda / büyük yazıda metin sarar, kırpılmaz. */}
+      <Text style={styles.startBtnText}>{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -1376,7 +1377,9 @@ const styles = StyleSheet.create({
   startBtnDisabled: { opacity: 0.4 },
   // UX-101: bağlantı yokken başlatma düğmelerinin nedeni.
   onceBaglanin: { color: colors.warning, fontSize: typography.small, fontWeight: "700", marginBottom: spacing.sm },
-  manualBtnRow: { flexDirection: "row", gap: spacing.sm },
+  // INC-A-14 + SHP-14 c: satır SARAR — telefonda (360 px) iki hücre yan yana sığmaz, her düğme tam genişlikte tek satır; genişte yan yana.
+  manualBtnRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  manualBtnHucre: { flexGrow: 1, flexBasis: 200 },
   startBtnText: { color: "#fff", fontWeight: "800", fontSize: typography.body, textAlign: "center", alignSelf: "stretch" },
 
 
