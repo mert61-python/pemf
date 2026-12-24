@@ -399,6 +399,7 @@
       "baslik": "No signs of pain — FGS {{s}}/10",
       "metin": "No sign of pain or stress is seen in the facial features; the cat looks relaxed."
     },
+    "agriYokDogrulanmadi": "ℹ️ No pain signs seen — but the face could not be fully verified",
     "analiziBaslat": "Evaluate",
     "au": {
       "bas": "• Head Position: {{puan}}",

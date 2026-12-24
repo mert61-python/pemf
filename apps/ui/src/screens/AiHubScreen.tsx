@@ -894,24 +894,28 @@ function PetOwnerAiScreen() {
             orta: t("ai.hayvanSahibi.ozet.agri"),
             siddetli: t("ai.hayvanSahibi.ozet.agri"),
           }[bant];
-          const tonRengi = TONE_COLOR[FGS_TON[bant].ton];
+          // D1.E09 · 1-D inceleme i3-F-2: hekimsiz kullanıcıya örtülü yüzde uyarısız "ağrı yok" güvencesi verilmez. INC-B-34 (2) G5b4a-01:
+          // nokta görünürlüğü doğrulanmadıysa ilk satır yeşil 🙂 güvence DEĞİL, nötr cümle; uyarı başlığın HEMEN altında, soluk değil
+          // (UX-054 ilk satırı kartın en baskın öğesi — uyarı altta küçük kalınca güvenceyi nitelemiyordu).
+          const noktaDogrulanmadi = !notDetected && !!result.nokta_gorunurlugu_dogrulanmadi;
+          const guvenceNotr = noktaDogrulanmadi && bant === "agriYok";
+          const tonRengi = guvenceNotr ? colors.text : TONE_COLOR[FGS_TON[bant].ton];
 
           return (
             <View style={styles.petOwnerResult}>
               <Text style={[styles.petOwnerOzet, { color: tonRengi }]} testID="pet-fgs-ozet" accessibilityRole="header">
-                {`${FGS_TON[bant].emoji} ${ozet}`}
+                {guvenceNotr ? t("ai.fgs.agriYokDogrulanmadi") : `${FGS_TON[bant].emoji} ${ozet}`}
               </Text>
+              {noktaDogrulanmadi ? (
+                <Text testID="pet-fgs-nokta-uyarisi" style={[styles.body, { color: colors.text, marginBottom: spacing.sm }]}>
+                  {noktaGorunurluguUyarisi()}
+                </Text>
+              ) : null}
 
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm }}>
                 <Text style={styles.body}>{t("ai.hayvanSahibi.agriSkoru")}</Text>
                 <Text style={[styles.title, { color: notDetected ? colors.textMuted : tonRengi }]}>{notDetected ? "—" : `${score} / 10`}</Text>
               </View>
-              {/* D1.E09 · 1-D inceleme i3-F-2: hekimsiz kullanıcıya örtülü yüzde uyarısız "ağrı yok" güvencesi verilmez. */}
-              {!notDetected && result.nokta_gorunurlugu_dogrulanmadi ? (
-                <Text style={[styles.body, { fontSize: typography.small, color: colors.textMuted, marginBottom: spacing.sm }]}>
-                  {noktaGorunurluguUyarisi()}
-                </Text>
-              ) : null}
 
               <View style={[styles.recommendationBox, requiresVet && { backgroundColor: colors.danger + "22", borderColor: colors.danger }]}>
                 <Text style={[styles.recommendationText, requiresVet && { color: colors.danger, fontWeight: 'bold' }]}>

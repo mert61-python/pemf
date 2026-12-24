@@ -399,6 +399,7 @@
       "baslik": "Ağrı belirtisi yok — FGS {{s}}/10",
       "metin": "Yüz hatlarında ağrı ya da stres bulgusu görülmüyor; kedi rahat görünüyor."
     },
+    "agriYokDogrulanmadi": "ℹ️ Ağrı işareti görülmedi — ancak yüz tam doğrulanamadı",
     "analiziBaslat": "Değerlendir",
     "au": {
       "bas": "• Baş Pozisyonu: {{puan}}",
