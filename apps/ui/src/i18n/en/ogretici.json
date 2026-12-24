@@ -12,12 +12,13 @@
   },
   "engel": {
     "gercekSuruyor": "Available when the session ends",
-    "mandal": "Available when the EMERGENCY STOP lock is released"
+    "mandal": "Available when the EMERGENCY STOP lock is released",
+    "teyitsiz": "Available when the device confirms it has stopped"
   },
   "geri": "‹ Back",
   "ileri": "Next",
   "kapanis": {
-    "acilDurdur": "EMERGENCY STOP applied — the demo stopped.",
+    "acilDurdur": "EMERGENCY STOP sent — the demo stopped. Check the result on screen.",
     "gercekKart": "The real device started running — the demo stopped.",
     "tamam": "OK"
   },

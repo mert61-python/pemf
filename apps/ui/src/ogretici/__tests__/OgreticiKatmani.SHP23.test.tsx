@@ -114,6 +114,7 @@ describe("SHP-23 (1) ilk açılış önerisi + kabul (3): gerçek kart sürerken
     ["bobin çalışıyor", { coils: [{ id: 1, running: true }] }, false, "Seans bitince açılır"],
     ["STM belirsiz", {}, true, "Seans bitince açılır"],
     ["ACİL DURDUR mandalı", { estopMandali: { aktif: true } }, false, "ACİL DURDUR kilidi açılınca açılır"],
+    ["durdurma teyitsiz", { estopTeyit: { teyitli: false, calisiyordu: true } }, false, "Cihaz durduğunu bildirince açılır"],
   ])("KRİTİK: %s → [Başla] SOLUK + neden; basılsa da tanıtım açılmaz", async (_ad, gercek, belirsiz, neden) => {
     mockGercek = gercek;
     mockBelirsiz = belirsiz as boolean;
@@ -315,7 +316,8 @@ describe("SHP-23 (1) DIL-3 + adımlar", () => {
 
 describe("SHP-23 (1) şart 3 — GERÇEK ACİL DURDUR / gerçek kart tanıtımı DIŞARIDAN kapatınca", () => {
   it.each([
-    ["acilDurdur", "ACİL DURDUR uygulandı — tanıtım durdu."],
+    // INC-A-62 (3) (PLT-6): sonuç bilinmeden "uygulandı" DENMEZ (teyitsizse çubuğun "DOĞRULANAMADI" iletisiyle çelişiyordu).
+    ["acilDurdur", "ACİL DURDUR gönderildi — tanıtım durdu. Sonucu ekrandan izleyin."],
     ["gercekKart", "Gerçek cihaz çalışmaya başladı — tanıtım durdu."],
   ])("KRİTİK: %s → öğretici durur, ileti gösterilir; [Tamam] kaldırır", async (neden, ileti) => {
     const u = await ciz();

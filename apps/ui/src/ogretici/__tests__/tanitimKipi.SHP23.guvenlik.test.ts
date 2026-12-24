@@ -155,24 +155,27 @@ describe("SHP-23 (1) şart 3 — GERÇEK ACİL DURDUR tanıtımda da ÇALIŞIR",
 });
 
 describe("SHP-23 (1) şart 2 — gerçek kart sürerken tanıtım AÇILMAZ", () => {
+  const YOK = { belirsiz: false, modulSuruyor: false, yerelTeyitsiz: false };
   const bobin = (running: boolean) => ({ id: 1, running, connected: true });
   it.each([
-    ["seans etkin", { activeTreatment: { isActive: true } }, false, "gercekSuruyor"],
-    ["bobin çalışıyor", { coils: [bobin(true)] }, false, "gercekSuruyor"],
-    ["STM belirsiz (A-59)", {}, true, "gercekSuruyor"],
-    ["ACİL DURDUR mandalı", { estopMandali: { aktif: true } }, false, "mandal"],
-  ])("KRİTİK: %s → engel, `ac` AÇMAZ", (_ad, gercek, belirsiz, beklenen) => {
-    const engel = tanitimEngeli(gercek as Partial<DashboardSnapshot>, belirsiz as boolean);
+    ["seans etkin", { activeTreatment: { isActive: true } }, {}, "gercekSuruyor"],
+    ["bobin çalışıyor", { coils: [bobin(true)] }, {}, "gercekSuruyor"],
+    ["STM belirsiz (A-59)", {}, { belirsiz: true }, "gercekSuruyor"],
+    ["geliştirici modülü sürüyor", {}, { modulSuruyor: true }, "gercekSuruyor"],
+    ["durdurma teyitsiz (backend)", { estopTeyit: { teyitli: false, calisiyordu: true } }, {}, "teyitsiz"],
+    ["durdurma teyitsiz (bu istemcinin basışı)", {}, { yerelTeyitsiz: true }, "teyitsiz"],
+    ["ACİL DURDUR mandalı", { estopMandali: { aktif: true } }, {}, "mandal"],
+  ])("KRİTİK: %s → engel, `ac` AÇMAZ", (_ad, gercek, girdi, beklenen) => {
+    const engel = tanitimEngeli(gercek as unknown as Partial<DashboardSnapshot>, { ...YOK, ...girdi });
     expect(engel).toBe(beklenen);
     expect(tanitimDeposu.ac(engel)).toBe(beklenen);
     expect(tanitimDeposu.acikMi()).toBe(false);
     expect(tanitimGecidiAcik()).toBe(false);
   });
 
-  it("geliştirici modülü sürüyor → engel; boşta (bobin durmuş, seans yok) → engel YOK", () => {
-    expect(tanitimEngeli({}, false, true)).toBe("gercekSuruyor");
-    expect(tanitimEngeli({ coils: [bobin(false)] } as unknown as Partial<DashboardSnapshot>, false)).toBeNull();
-    expect(tanitimEngeli(null, false)).toBeNull();
+  it("KARŞIT: boşta (bobin durmuş, seans yok) → engel YOK", () => {
+    expect(tanitimEngeli({ coils: [bobin(false)] } as unknown as Partial<DashboardSnapshot>, YOK)).toBeNull();
+    expect(tanitimEngeli({}, YOK)).toBeNull();
   });
 });
 
@@ -184,12 +187,14 @@ describe("sahte kart — anlık görüntü ve seans yaşam döngüsü", () => {
     }, null as never);
     expect(r.session.db_session_id).toBe(TANITIM_SEANS_KIMLIGI);
     simdi += 30_000;
-    const a = tanitimDeposu.anlikGoruntu(GERCEK_BOS);
+    // INC-A-61 (2) / Y708: mandal + teyit SAHTELENMEZ — gerçek değer AYNEN geçer.
+    const gercekDurdurma = { estopMandali: { aktif: false, neden: "gerçek" }, estopTeyit: { teyitli: true, zaman: 3 } };
+    const a = tanitimDeposu.anlikGoruntu({ ...GERCEK_BOS, ...gercekDurdurma } as unknown as DashboardSnapshot);
+    expect(a).toMatchObject(gercekDurdurma);
     expect(a.activeTreatment).toMatchObject({ isActive: true, elapsedSec: 30, durationSec: 120, remainingMin: 2, mode: "Manuel", frequencyHz: 15 });
     expect(a.coils.filter((c) => c.running).map((c) => c.id)).toEqual([2, 3]);
     expect(a.patient).toMatchObject({ name: "Pamuk (örnek)", species: "Kedi" });
     expect(a.stm).toBe("online");
-    expect(a.estopMandali).toEqual({ aktif: false });
     expect(await apiGet("/session/active", null)).toMatchObject({ is_active: true, elapsed_sec: 30, db_session_id: TANITIM_SEANS_KIMLIGI });
     simdi += 200_000;
     const b = tanitimDeposu.anlikGoruntu(GERCEK_BOS);

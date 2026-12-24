@@ -28,7 +28,7 @@ import { gelisDamgala } from "@/services/ikizKoprusu";
 import { useNetworkReachability } from "@/hooks/useNetworkReachability";
 import { useForegroundReconnect } from "@/hooks/useForegroundReconnect";
 import { useStmBelirsiz } from "@/hooks/useStmBelirsiz";
-import { tanitimDeposu, tanitimEngeli, useTanitimDurumu } from "@/ogretici/tanitimKarti";
+import { tanitimDeposu, useTanitimDurumu, useTanitimEngeli } from "@/ogretici/tanitimKarti";
 import { stmBobiniMi } from "@/services/bobinGorunurlugu";
 import type {
   ActiveTreatment,
@@ -864,14 +864,14 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   // context'i canlı-veri / durağan-API olarak İKİYE bölmek gerekir — bu ayrı bir refactor.)
   // D1.E03 · A-59: STM belirsizliği uygulama boyu kilitli (kabuk söküm kapısı ekran değişse de görür).
   const donanimBelirsiz = useStmBelirsiz(snapshot);
-  // SHP-23 (1) (A:G8.1) TANITIM KİPİ: açıkken ekranlar sahte kart + örnek veriyi görür. GÜVENLİK: GERÇEK kart sürüyor / belirsiz (A-59) ya da
-  // ACİL DURDUR mandalı kurulu → tanıtım GÖRÜNMEZ (aynı çizimde gerçek görüntü) ve kapanır — gerçek durum bir an bile gizlenmez (şart 2).
+  // SHP-23 (1) (A:G8.1) TANITIM KİPİ: açıkken ekranlar sahte kart + örnek veriyi görür. GÜVENLİK: kayan ACİL DURDUR'u gerektiren HER
+  // neden (gerçek kart / modül sürüyor · belirsiz A-59 · durdurma teyitsiz — INC-A-61 (2)) ya da ACİL DURDUR mandalı → tanıtım GÖRÜNMEZ (aynı çizimde gerçek görüntü) ve kapanır — gerçek durum bir an bile gizlenmez (şart 2).
   // `donanimBelirsiz` GERÇEK görüntüden (kabuk söküm kapısı + ACİL DURDUR görünürlüğü gerçeği okur).
   const tanitim = useTanitimDurumu();
-  const tanitimEngel = tanitimEngeli(snapshot, donanimBelirsiz === true);
+  const tanitimEngel = useTanitimEngeli(snapshot, donanimBelirsiz === true);
   const tanitimEtkin = tanitim.acik && tanitimEngel === null;
   useEffect(() => {
-    if (tanitim.acik && tanitimEngel) tanitimDeposu.kapat(tanitimEngel === "mandal" ? "acilDurdur" : "gercekKart");
+    if (tanitim.acik && tanitimEngel) tanitimDeposu.kapat(tanitimEngel === "gercekSuruyor" ? "gercekKart" : "acilDurdur");
   }, [tanitim.acik, tanitimEngel]);
   // Tanıtım seansı sürerken geçen / kalan süre saniyede bir (sahte kartın "telemetrisi").
   const [tanitimTik, setTanitimTik] = useState(0);

@@ -17,14 +17,18 @@
 import { useEffect, useState } from "react";
 import type { DashboardSnapshot } from "@/types/domain";
 
-export function useStmBelirsiz(snapshot: Partial<DashboardSnapshot> | undefined): boolean {
+export function useStmBelirsiz(snapshot: (Partial<DashboardSnapshot> & { tanitim?: true }) | undefined): boolean {
   const running = (snapshot?.coils ?? []).filter((c) => c?.running).length;
   const active = snapshot?.activeTreatment?.isActive === true;
   const stmBelirsiz = snapshot?.stm !== "online";
+  // INC-A-62 (2) (PLT-1): tanıtımın SAHTE görüntüsü kilidi kurmaz / kaldırmaz — kart takılı değilken tanıtım seansından çıkınca hiç
+  // sürülmemiş bobin için "ACİL DURDUR (bağlantı yok)" çubuğu asılı kalıyordu.
+  const sahte = snapshot?.tanitim === true;
   const [kilit, setKilit] = useState(false);
   useEffect(() => {
+    if (sahte) return;
     if (running > 0 || active) setKilit(true);
     else if (!stmBelirsiz) setKilit(false);
-  }, [running, active, stmBelirsiz]);
+  }, [sahte, running, active, stmBelirsiz]);
   return stmBelirsiz && kilit && running === 0 && !active;
 }

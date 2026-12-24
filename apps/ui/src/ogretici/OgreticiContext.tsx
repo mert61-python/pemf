@@ -17,7 +17,7 @@ import { useUserMode, type UserMode } from "@/context/UserModeContext";
 import { useResponsive } from "@/hooks/useResponsive";
 import { BOS_KAYIT, bolumler, kaydiOku, kaydiYaz, sonucuIsle, type OgreticiKaydi } from "@/ogretici/kayit";
 import { BOS_MOTOR, etkinAdim, motor, type Adim, type Bolum, type Cihaz, type MotorDurumu } from "@/ogretici/motor";
-import { tanitimDeposu, tanitimEngeli, useTanitimDurumu, type AcmaSonucu, type TanitimEngeli, type TanitimKapanisi } from "@/ogretici/tanitimKarti";
+import { tanitimDeposu, useTanitimDurumu, useTanitimEngeli, type AcmaSonucu, type TanitimEngeli, type TanitimKapanisi } from "@/ogretici/tanitimKarti";
 
 export interface OgreticiDegeri {
   durum: MotorDurumu;
@@ -59,7 +59,7 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
 
   const cihaz: Cihaz = isCompact ? "telefon" : "masaustu";
   const liste = bolumler(userMode, cihaz);
-  const engel = tanitimEngeli(gercekSnapshot ?? snapshot, donanimBelirsiz === true);
+  const engel = useTanitimEngeli(gercekSnapshot ?? snapshot, donanimBelirsiz === true);
 
   // Kayıt profil başına okunur (profil değişince yeniden — geç gelen veri).
   useEffect(() => {

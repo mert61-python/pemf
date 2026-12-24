@@ -22,6 +22,7 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { platformAlert } from "@/services/apiClient";
 import { performEmergencyStop } from "@/services/emergencyStop";
 import { emitToast } from "@/services/toastBridge";
+import { estopTeyitsizMi, yerelTeyitsizDuyur } from "@/services/acilDurdurNedenleri";
 import { useModulSuruyor } from "@/services/moduller";
 // I18N (T11a): metinler `kritikMetin` ile — katalog bozuk / anahtar eksik / i18n başlatılamamış olsa da sabit iki dilli yedek;
 // react-i18next'e (Suspense / hazır-değil) BAĞLANMAZ. Kapı: tests/test_i18n_kritik_K5.py + GlobalEmergencyStop.I18N0.kritik.test.tsx.
@@ -106,7 +107,13 @@ export function GlobalEmergencyStop({
   }, [backendTeyitli, snapshot.estopTeyit?.zaman]);
   // Y227 (BE 2b · sahip): teyitsiz durdurma düğmeyi YALNIZ durdurma ANINDA bobin / seans varsa ya da durum okunamadıysa tutar
   // (`calisiyordu !== false`; alan yoksa = eski backend → eski davranış). Boştayken verilen durdurmanın teyitsizliği düğmeyi tutmaz.
-  const teyitsiz = (snapshot.estopTeyit?.teyitli === false && snapshot.estopTeyit?.calisiyordu !== false) || yerelTeyitsiz;
+  const teyitsiz = estopTeyitsizMi(snapshot) || yerelTeyitsiz;
+  // INC-A-61 (2): bu çubuğun kendi teyitsizliği tanıtım engeline de duyurulur (nedenler tek kaynakta: `services/acilDurdurNedenleri`).
+  const [cubuk] = useState(() => ({}));
+  useEffect(() => {
+    yerelTeyitsizDuyur(cubuk, yerelTeyitsiz);
+    return () => yerelTeyitsizDuyur(cubuk, false);
+  }, [cubuk, yerelTeyitsiz]);
   // GI3 GI2-B.2: geliştirici modülü sürerken de görünür — modül sürüşü canlı anlık görüntüde YOK (panel Kontrol'den çıkınca sökülür,
   // modül sürmeye devam eder). Yalnız GÖRÜNÜRLÜK: basış aynı `performEmergencyStop` (sunucu modüllere de yayar).
   const modulSuruyor = useModulSuruyor();

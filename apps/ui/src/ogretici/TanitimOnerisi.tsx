@@ -10,21 +10,22 @@ import { useTranslation } from "react-i18next";
 
 import { Card } from "@/components/ui/Card";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
+import { engelMetni } from "@/ogretici/engelMetni";
 import { useOgretici } from "@/ogretici/OgreticiContext";
 
 export function TanitimOnerisi() {
   const { t } = useTranslation();
   const o = useOgretici();
   if (!o || !o.oneriGoster) return null;
-  const engelli = o.engel !== null;
+  const engelli = !!o.engel;
   return (
     <View style={styles.kap} testID="ogretici-oneri">
     <Card style={styles.kart}>
       <Text style={styles.baslik}>{t("ogretici.oneri.baslik")}</Text>
       <Text style={styles.aciklama}>{t("ogretici.oneri.aciklama")}</Text>
-      {engelli ? (
+      {o.engel ? (
         <Text style={styles.engel} testID="ogretici-oneri-engel">
-          {o.engel === "mandal" ? t("ogretici.engel.mandal") : t("ogretici.engel.gercekSuruyor")}
+          {engelMetni(t, o.engel)}
         </Text>
       ) : null}
       <View style={styles.satir}>

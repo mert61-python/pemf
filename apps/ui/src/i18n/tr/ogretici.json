@@ -12,12 +12,13 @@
   },
   "engel": {
     "gercekSuruyor": "Seans bitince açılır",
-    "mandal": "ACİL DURDUR kilidi açılınca açılır"
+    "mandal": "ACİL DURDUR kilidi açılınca açılır",
+    "teyitsiz": "Cihaz durduğunu bildirince açılır"
   },
   "geri": "‹ Geri",
   "ileri": "İleri",
   "kapanis": {
-    "acilDurdur": "ACİL DURDUR uygulandı — tanıtım durdu.",
+    "acilDurdur": "ACİL DURDUR gönderildi — tanıtım durdu. Sonucu ekrandan izleyin.",
     "gercekKart": "Gerçek cihaz çalışmaya başladı — tanıtım durdu.",
     "tamam": "Tamam"
   },

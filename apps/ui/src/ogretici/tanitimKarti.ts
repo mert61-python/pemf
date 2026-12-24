@@ -7,20 +7,22 @@
  *  - ÖRNEK VERİ: örnek hasta "Pamuk (örnek)", tanıtımda biten seanslar, notlar, eklenen hastalar YALNIZ bellekte; tanıtım kapanınca
  *    SİLİNİR → geçmişe / rapora / PDF'e / yedeğe KARIŞMAZ (kabul (2));
  *  - GERÇEK ACİL DURDUR bu depodan GEÇMEZ: apiClient `/hardware/emergency_stop`'u gördüğü an geçidi kapatıp isteği GERÇEK sunucuya yollar
- *    (ham `fetch` 1. adım zaten geçitsiz) ve tanıtım "ACİL DURDUR uygulandı" nedeniyle kapanır (kabul / şart 3).
+ *    (ham `fetch` 1. adım zaten geçitsiz) ve tanıtım "acilDurdur" nedeniyle kapanır (kabul / şart 3).
  * LiveDataContext tanıtım açıkken ekranlara bu deponun anlık görüntüsünü verir; GERÇEK kart sürerse / belirsizse tanıtım AYNI çizimde
  * kapanır (gerçek durum asla gizlenmez — şart 2).
  */
 import { useSyncExternalStore } from "react";
+import { acilDurdurNedeni, useYerelTeyitsiz, type NedenGirdileri } from "@/services/acilDurdurNedenleri";
 import { tanitimGecidiKur } from "@/services/apiClient";
 import { STM_BOBIN_SAYISI } from "@/services/bobinGorunurlugu";
+import { useModulSuruyor } from "@/services/moduller";
 import type { ActiveTreatment, CoilStatus, DashboardSnapshot } from "@/types/domain";
 
 /** Tanıtımın kapanma nedeni (öğretici iletisi buna göre). */
 export type TanitimKapanisi = "acilDurdur" | "gercekKart" | "kullanici";
 
 /** Tanıtımın açılamama nedeni (null = açılabilir). */
-export type TanitimEngeli = "gercekSuruyor" | "mandal" | null;
+export type TanitimEngeli = "gercekSuruyor" | "teyitsiz" | "mandal" | null;
 
 /** Örnek hastanın sabit kimliği — gerçek kimliklerle (UUID / sayı) çakışmaz. */
 export const ORNEK_HASTA_KIMLIGI = "tanitim-ornek-1";
@@ -100,15 +102,23 @@ export function tanitimSaatiniKur(f: (() => number) | null) {
   saat = f ?? Date.now;
 }
 
-/** Gerçek kartın tanıtıma izin verip vermediği (saf; LiveDataContext + öğretici "?" / öneri kartı aynı kuralı kullanır). */
-export function tanitimEngeli(gercek: Partial<DashboardSnapshot> | null | undefined, donanimBelirsiz: boolean, modulSuruyor = false): TanitimEngeli {
-  const s = gercek ?? {};
-  const suruyor =
-    s.activeTreatment?.isActive === true || (s.coils ?? []).some((c) => c?.running === true) || donanimBelirsiz || modulSuruyor;
-  if (suruyor) return "gercekSuruyor";
-  if (s.estopMandali?.aktif === true) return "mandal";
-  return null;
+/**
+ * Gerçek kartın tanıtıma izin verip vermediği (saf). INC-A-61 (2): kayan ACİL DURDUR'un görünme nedenlerinin TAMAMI (`acilDurdurNedeni`, tek
+ * kaynak) + mandal → çubuk gerekirken sahte kart hiçbir durumda gösterilmez. Üründe yalnız `useTanitimEngeli` ile çağrılır.
+ */
+export function tanitimEngeli(gercek: Partial<DashboardSnapshot>, g: NedenGirdileri): TanitimEngeli {
+  const neden = acilDurdurNedeni(gercek, g);
+  if (neden) return neden === "teyitsiz" ? "teyitsiz" : "gercekSuruyor";
+  return gercek.estopMandali?.aktif === true ? "mandal" : null;
 }
+
+/** GERÇEK görüntüden engel (LiveDataContext + öğretici "?" / öneri kartı AYNI kanca — girdilerden biri unutulamaz). */
+export function useTanitimEngeli(gercek: Partial<DashboardSnapshot>, donanimBelirsiz: boolean): TanitimEngeli {
+  return tanitimEngeli(gercek, { belirsiz: donanimBelirsiz, modulSuruyor: useModulSuruyor(), yerelTeyitsiz: useYerelTeyitsiz() });
+}
+
+/** Tanıtımın ürettiği görüntü (sahte kart) işaretlidir: gerçek kartın durumunu İZLEYEN kilitler (`useStmBelirsiz`) onu saymaz. */
+export type TanitimGoruntusu = DashboardSnapshot & { tanitim: true };
 
 function ornekHasta(): OrnekHasta {
   return {
@@ -181,8 +191,9 @@ export const tanitimDeposu = {
     return { deger: yazmaYaniti(yolu, (govde ?? {}) as Record<string, unknown>) };
   },
 
-  /** Tanıtım anlık görüntüsü — gerçek görüntünün ÜSTÜNE yalnız sahte kart + örnek hasta + tanıtım seansı. */
-  anlikGoruntu(gercek: DashboardSnapshot): DashboardSnapshot {
+  /** Tanıtım anlık görüntüsü — gerçek görüntünün ÜSTÜNE yalnız sahte kart + örnek hasta + tanıtım seansı. ACİL DURDUR mandalı ve teyidi
+   *  SAHTELENMEZ (Y708): gerçek değer geçer (engel kuralı gereği tanıtım açıkken ikisi de zaten boştur). */
+  anlikGoruntu(gercek: DashboardSnapshot): TanitimGoruntusu {
     const s = durum.seans;
     const simdi = saat();
     const gecen = s ? Math.min(s.sureSn, Math.max(0, Math.floor((simdi - s.baslangicMs) / 1000))) : 0;
@@ -203,6 +214,7 @@ export const tanitimDeposu = {
       : { mode: "", frequencyHz: 0, intensityMt: 0, remainingMin: 0, elapsedSec: 0, durationSec: 0, isActive: false };
     return {
       ...gercek,
+      tanitim: true,
       gateway: "online",
       mqtt: gercek.mqtt,
       stm: "online",
@@ -211,8 +223,6 @@ export const tanitimDeposu = {
       coils: bobinler,
       notifications: [],
       sessions: [],
-      estopMandali: { aktif: false } as DashboardSnapshot["estopMandali"],
-      estopTeyit: null,
       stmUyum: null,
       kartGuncelleme: null,
     };
