@@ -258,6 +258,11 @@ def _okuyucu_mu(src: str, uc: str) -> bool:
     return any(not _YAZMA_CAGRISI_ONU.search(src[max(0, m.start() - 80) : m.start()]) for m in desen.finditer(src))
 
 
+# SHP-23 (1) (A:G8.1): tanıtım kipinin sahte sunucusu bu uçları YANITLAR (örnek veri, sahipsiz `operator_email: null`), OKUMAZ — yanıtı
+# okuyan ekranlar kapsamı zaten uygular (tanıtım verisi de `inScope`'tan geçer). Kendi kapısı: `test_tanitim_yanitlayicisi_OKUMAZ`.
+_TANITIM_YANITLAYICI = {"ogretici/tanitimKarti.ts"}
+
+
 def _liste_okuyuculari(uc: str) -> list[str]:
     """`apps/ui/src` altında (testler hariç) `uc` liste ucunu okuyan dosyalar — ELLE TUTULMAZ, kaynaktan türetilir."""
     from c_soyucu import c_soy
@@ -265,8 +270,20 @@ def _liste_okuyuculari(uc: str) -> list[str]:
     return sorted(
         p.relative_to(_PF).as_posix()
         for p in _PF.rglob("*.ts*")
-        if "__tests__" not in p.parts and _okuyucu_mu(c_soy(p.read_text(encoding="utf-8")), uc)
+        if "__tests__" not in p.parts
+        and p.relative_to(_PF).as_posix() not in _TANITIM_YANITLAYICI
+        and _okuyucu_mu(c_soy(p.read_text(encoding="utf-8")), uc)
     )
+
+
+def test_tanitim_yanitlayicisi_OKUMAZ():
+    """İstisnanın kendi kapısı: tanıtım yanıtlayıcısı ağa ÇIKMAZ (apiGet / fetch / korunanFetch yok) — yalnız yanıtlar."""
+    from c_soyucu import c_soy
+
+    for d in _TANITIM_YANITLAYICI:
+        kod = c_soy((_PF / d).read_text(encoding="utf-8"))
+        for yasak in ("apiGet(", "fetch(", "korunanFetch(", "useAnaEkranListesi("):
+            assert yasak not in kod, f"{d}: '{yasak}' — tanıtım yanıtlayıcısı OKUYUCU oldu; istisnadan çıkar"
 
 
 @pytest.mark.parametrize(

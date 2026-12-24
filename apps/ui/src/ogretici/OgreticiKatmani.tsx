@@ -8,7 +8,7 @@
  * yalnız şerit + balon. Hedef dokunuşu web'de belge düzeyinde yakalanır (öğe KENDİ işini yapar, sonra sonraki adım).
  */
 import { useEffect, useState } from "react";
-import { BackHandler, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { BackHandler, Platform, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
@@ -151,7 +151,8 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none" testID="ogretici-katmani">
       {(parcalar ?? []).map((p, i) => (
-        <Pressable key={i} testID="ogretici-karartma" onPress={o.yanlis} accessible={false}
+        // Dokunuşu YAKALAYAN karartma (düğme değil — boyutu deliğe göre; dokunma hedefi tabanı UYGULANMAZ, uygulanırsa ACİL DURDUR deliği daralır).
+        <View key={i} testID="ogretici-karartma" accessible={false} onStartShouldSetResponder={() => true} onResponderRelease={o.yanlis}
           style={[styles.karartma, { left: p.x, top: p.y, width: p.w, height: p.h }]} />
       ))}
       {hedef && parcalar ? (

@@ -82,6 +82,13 @@ const bas = async (u: ReturnType<typeof render>, id: string) => {
     fireEvent.press(u.getAllByTestId(id)[0]);
   });
 };
+const karartmayaDokun = async (u: ReturnType<typeof render>) => {
+  const p = u.getAllByTestId("ogretici-karartma")[0];
+  expect(p.props.onStartShouldSetResponder()).toBe(true); // dokunuş alttaki öğeye GEÇMEZ
+  await act(async () => {
+    fireEvent(p, "responderRelease");
+  });
+};
 const dugmeYazisi = (u: ReturnType<typeof render>, id: string) =>
   String((u.getByTestId(id).findByType(Text as never) as unknown as { props: { children: unknown } }).props.children);
 
@@ -214,11 +221,11 @@ describe("SHP-23 (1) DIL-3 + adımlar", () => {
       o!.baslat("deneme");
     });
     expect(u.queryByTestId("ogretici-suraya")).toBeNull();
-    await bas(u, "ogretici-karartma");
+    await karartmayaDokun(u);
     expect(u.queryByTestId("ogretici-suraya")).not.toBeNull();
     expect(u.queryByTestId("ogretici-benim-yerime")).toBeNull();
-    await bas(u, "ogretici-karartma");
-    await bas(u, "ogretici-karartma");
+    await karartmayaDokun(u);
+    await karartmayaDokun(u);
     await bas(u, "ogretici-benim-yerime");
     expect(u.getByTestId("ogretici-balon-metni").props.children).toBe(i18n.t("ogretici.serit"));
   });
