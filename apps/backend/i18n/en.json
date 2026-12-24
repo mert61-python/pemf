@@ -1007,7 +1007,8 @@
       "turHucreHatti": "Type / Cell Line",
       "turIrk": "Species/Breed",
       "uyariEksik": "WARNING: {{eksik}} of the {{istenen}} requested sessions were not found (they may have been deleted) and are NOT included in this report.",
-      "veteriner": "Veterinarian"
+      "veteriner": "Veterinarian",
+      "yas": "Age"
     },
     "sure": {
       "dakika": "{{n}} min",

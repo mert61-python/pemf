@@ -203,9 +203,19 @@ def test_INCE22_seans_raporu_arastirma_kaydinda_ORNEK_etiketleri(o, dil):
     assert {k: d[k] for k in S[dil]["deger"]} == S[dil]["deger"], d
 
 
-def test_INCE22_seans_raporu_arastirma_kaydinda_DOLU_yas_agirlik_BASILIR(o):
-    hasta_bolumu, _d = _seans_tablosu(o, "tr", dict(ORNEK, age="2", weight="0.03"), "researcher")
-    assert hasta_bolumu == ["Örnek Adı", "Hasta Yaşı", "Tür / Hücre Hattı", "Ağırlık", "Grup"], hasta_bolumu
+@pytest.mark.parametrize(
+    "dil, beklenen",
+    [
+        ("tr", ["Örnek Adı", "Yaş", "Tür / Hücre Hattı", "Ağırlık", "Grup"]),
+        ("en", ["Sample Name", "Age", "Type / Cell Line", "Weight", "Group"]),
+    ],
+)
+def test_INCE22_seans_raporu_arastirma_kaydinda_DOLU_yas_agirlik_BASILIR(o, dil, beklenen):
+    """INC-E-34 (3) (Y679, E-G5b-5 G5b5-D5 / PUI-8): yaşı dolu eski araştırma örneğinde seans tablosu klinik "Hasta Yaşı" / "Patient Age"
+    basıyordu (başlık tablosu nötr "Yaş:"); INC-E-26'nın gidermeye çalıştığı klinik terim sızıntısı — satır nötr "Yaş" / "Age"."""
+    hasta_bolumu, _d = _seans_tablosu(o, dil, dict(ORNEK, age="2", weight="0.03"), "researcher")
+    assert hasta_bolumu == beklenen, hasta_bolumu
+    assert not any(e in hasta_bolumu for e in ("Hasta Yaşı", "Patient Age")), "araştırma raporunda klinik terim"
 
 
 def test_KRITIK_INCE26_GERCEK_yol_seansin_YAZILI_profili_okunur_INCD41_esi(o):

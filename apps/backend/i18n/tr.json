@@ -1007,7 +1007,8 @@
       "turHucreHatti": "Tür / Hücre Hattı",
       "turIrk": "Tür/Irk",
       "uyariEksik": "UYARI: İstenen {{istenen}} seanstan {{eksik}} tanesi bulunamadı (silinmiş olabilir) ve bu rapora GİRMEDİ.",
-      "veteriner": "Veteriner"
+      "veteriner": "Veteriner",
+      "yas": "Yaş"
     },
     "sure": {
       "dakika": "{{n}} dakika",

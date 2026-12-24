@@ -1009,7 +1009,9 @@ class PDFReportGenerator:
                 ]
             ]
             if not ornek or yas is not None:
-                hasta_satirlari.append([ceviri.t("pdf.seans.hastaYasi"), _yas_metni(yas)])  # INC-E-22: "4 ay"
+                # INC-E-22: "4 ay" · INC-E-34 (3) (G5b5-D5): araştırma örneğinde nötr "Yaş" (başlık tablosu gibi) — klinik "Hasta Yaşı" sızmaz.
+                yas_etiketi = ceviri.t("pdf.seans.yas") if ornek else ceviri.t("pdf.seans.hastaYasi")
+                hasta_satirlari.append([yas_etiketi, _yas_metni(yas)])
             hasta_satirlari.append(
                 [
                     ceviri.t("pdf.seans.turHucreHatti") if ornek else ceviri.t("pdf.seans.turIrk"),
