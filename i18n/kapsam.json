@@ -1482,7 +1482,7 @@
      "sonra": [
       "bant.kurtarma.aciklamaSade"
      ],
-     "gerekce": "TR DEĞİŞTİ — UX-066 (Y562 karar 7, LISTE-243-TAMAM): kurtarma bandı dili sade, dosya yolu yalnız 'Göster' penceresinde; bilinçli içerik değişikliği, gerileme değil (güvenlik uyarısı KALIR)"
+     "gerekce": "TR DEĞİŞTİ — UX-066 (Y562 karar 7, LISTE-243-TAMAM): kurtarma bandı dili sade, dosya yolu yalnız 'Göster' penceresinde; bilinçli içerik değişikliği, gerileme değil (güvenlik uyarısı KALIR) · INC-A-48 (1) (Y690 / Y694): 'hasta kayıtları' → 'kayıtlarınız' — bant üç profilde de görünür (ev sahibi / araştırma için 'hasta' yanlıştı); uyarının anlamı ve vurgusu AYNEN"
     }
    ],
    "not": ""

@@ -9,7 +9,7 @@
     "varsayilanSebep": "Tıbbi kayıt veritabanı hazır değil; yeni seans başlatılamaz."
   },
   "kurtarma": {
-    "aciklamaSade": "Bilgisayar bozulursa hasta kayıtları yalnız bu yedek anahtarla (kurtarma kodu) açılır; bir kopyasını bilgisayarın dışında saklayın.",
+    "aciklamaSade": "Bilgisayar bozulursa kayıtlarınız yalnız bu yedek anahtarla (kurtarma kodu) açılır; bir kopyasını bilgisayarın dışında saklayın.",
     "baslik": "Kayıtlarınızın yedek anahtarını saklayın",
     "dogrula": "Doğrula",
     "dogrulaBaslik": "Kaydettiğinizi doğrulayın",
