@@ -150,3 +150,59 @@ it("KRİTİK INC-E-34 (3) SIRA: tanı yoldayken BAĞLAN → tanı şimdi döner 
   await act(async () => mockTaniCoz({ durum: "hazirlaniyor" }));
   expect(u.queryByText(i18n.t("ayarlar.ag.hazirlaniyorBaslik"))).not.toBeNull();
 });
+
+// INC-E-37 (2) (Y685, erken inceleme E-G5b-5b DG-2 / E5b-2 / M3): INC-E-34 (3) koruması "yanıt geldiği AN bağlı mı" bayrağıydı — açılış tanısı
+// bağlan + KOP sonrasına uzarsa bayrak yine false'tu ve bağlantı ÖNCESİ teşhis yazılıyordu: kopuş tanısından ÖNCE dönerse bayat teşhis görünür,
+// SONRA dönerse taze teşhisi EZER. Kural: bağlantı NESLİ — açılış tanısı başlarken nesli yakalar; arada bağlantı kurulduysa yanıt bayattır.
+const IZOLASYON_BASLIK = () => i18n.t("ayarlar.ag.izolasyonBaslik");
+const HAZIRLANIYOR_BASLIK = () => i18n.t("ayarlar.ag.hazirlaniyorBaslik");
+
+async function yoldayBaglanKop(u: ReturnType<typeof render>) {
+  expect(mockTani).toHaveBeenCalledTimes(1); // açılış tanısı yolda (çözülmedi)
+  const acilisCoz = mockTaniCoz;
+  await bagliKopuk(u);
+  expect(mockTani).toHaveBeenCalledTimes(2); // kopuş tanısı yolda
+  return { acilisCoz, kopusCoz: mockTaniCoz };
+}
+
+it("KRİTİK INC-E-37 (2) TERS SIRA: tanı yoldayken bağlan → kop → kopuş tanısı ÖNCE döner, açılış tanısı SONRA: taze teşhis EZİLMEZ", async () => {
+  const u = render(<DevicePairingGuide visible onClose={jest.fn()} />);
+  const { acilisCoz, kopusCoz } = await yoldayBaglanKop(u);
+  await act(async () => kopusCoz({ durum: "hazirlaniyor" }));
+  expect(u.queryByText(HAZIRLANIYOR_BASLIK())).not.toBeNull();
+  await act(async () => acilisCoz(IZOLASYON)); // bağlantı öncesine ait — yazılmamalı
+  expect(u.queryByText(IZOLASYON_BASLIK())).toBeNull();
+  expect(u.queryByText(HAZIRLANIYOR_BASLIK())).not.toBeNull();
+});
+
+it("KRİTİK INC-E-37 (2) SIRA: açılış tanısı kopuştan SONRA ama kopuş tanısından ÖNCE döner → bayat teşhis görünmez; kopuş tanısı gelince o görünür", async () => {
+  const u = render(<DevicePairingGuide visible onClose={jest.fn()} />);
+  const { acilisCoz, kopusCoz } = await yoldayBaglanKop(u);
+  await act(async () => acilisCoz(IZOLASYON));
+  expect(kutu(u)).toBeNull();
+  await act(async () => kopusCoz({ durum: "hazirlaniyor" }));
+  expect(u.queryByText(HAZIRLANIYOR_BASLIK())).not.toBeNull();
+  expect(u.queryByText(IZOLASYON_BASLIK())).toBeNull();
+});
+
+it("KARŞIT INC-E-37 (2): bağlantı HİÇ değişmediyse açılış tanısı yazılır (nesil koruması geçerli yanıtı yutmaz)", async () => {
+  const u = render(<DevicePairingGuide visible onClose={jest.fn()} />);
+  await act(async () => mockTaniCoz(IZOLASYON));
+  expect(u.queryByText(IZOLASYON_BASLIK())).not.toBeNull();
+});
+
+it("INC-E-37 (2): BAĞLIYKEN açılan rehberin açılış tanısı bağlıyken döner → kopuşta kutu boş (bayat yok), kopuş tanısı gelince o görünür", async () => {
+  mockWs = true;
+  const u = render(<DevicePairingGuide visible onClose={jest.fn()} />);
+  await act(async () => {});
+  expect(mockTani).toHaveBeenCalledTimes(1);
+  const acilisCoz = mockTaniCoz;
+  await act(async () => acilisCoz(IZOLASYON));
+  mockWs = false;
+  u.rerender(<DevicePairingGuide visible onClose={jest.fn()} />);
+  await act(async () => {});
+  expect(mockTani).toHaveBeenCalledTimes(2);
+  expect(kutu(u)).toBeNull();
+  await act(async () => mockTaniCoz({ durum: "hazirlaniyor" }));
+  expect(u.queryByText(HAZIRLANIYOR_BASLIK())).not.toBeNull();
+});

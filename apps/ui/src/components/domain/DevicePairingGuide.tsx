@@ -110,17 +110,24 @@ export function DevicePairingGuide({
   // ⚠️ Rehber AÇILDIĞINDA sebebi araştır (2026-08-14 saha bildirimi: modemde istemci izolasyonu
   // açıktı; ekran yalnız "cihaz bulunamadı" diyordu ve kullanıcının bunu bulma şansı yoktu).
   // Tanı ağ isteği yapar → yalnız görünürken ve bir kez; sonuç yoksa hiçbir şey gösterilmez.
-  // `bagliydi`: bağlantı şu an kurulu mu (aşağıdaki bağlantı efekti yazar) — açılış tanısının GEÇ yanıtı buna bakar.
+  // `bagliydi`: bağlantı şu an kurulu mu (aşağıdaki bağlantı efekti yazar) — bağlı → kopuk GEÇİŞİNİ ayırt eder.
   const bagliydi = useRef(false);
+  // INC-E-37 (2) (E-G5b-5b DG-2 / M3): bağlantı NESLİ — bağlantı efekti bağlıyken her koşuşunda artırır. Açılış tanısı başlarken nesli
+  // yakalar; yanıt geldiğinde nesil değiştiyse (arada bağlantı kuruldu — sonra kopmuş olsa da) yanıt BAYATTIR. Eski koruma "yanıt geldiği AN
+  // bağlı mı" bayrağıydı: tanı bağlan + kop sonrasına uzarsa bağlantı öncesi teşhis taze kopuş tanısını eziyordu.
+  const baglantiNesli = useRef(0);
   useEffect(() => {
     // HU-242.2 (a) (LE2-2): "eşleştirilmemiş" nedeniyle açıldıysa cihaz YANIT VERDİ (401 / 403) — ağ tanısı ("cihaz çevrimdışı görünüyor",
     // bulut kaydının bayatlığından) yanlış yönlendirirdi: cihaz açık, eksik olan kod. Tanı yalnız bağlantı kurulamadığında.
     if (!visible || neden === "eslesmemis") return;
     let iptal = false;
+    // Bağlıyken açılırsa bağlantı efekti (bağımlılıkları bunun üst kümesi, SONRA koşar) nesli hemen artırır → bağlıyken başlayan tanı da
+    // yazılmaz (bağlıyken kutu zaten gizli; kopuşta tanıyı bağlantı efekti yeniden koşar).
+    const nesil = baglantiNesli.current;
     agTanisiYap()
-      // INC-E-34 (3) (E-G5b-5-2): tanı yoldayken bağlantı kurulduysa yanıt BAYATTIR — yazılmaz (yoksa kopuşta yeni tanı dönene dek eski
-      // "izolasyon" / "hazırlanıyor" görünürdü). Kopuşta tanıyı bağlantı efekti yeniden koşar.
-      .then((t) => { if (!iptal && !bagliydi.current) setTani(t); })
+      // INC-E-34 (3) (E-G5b-5-2) + INC-E-37 (2): tanı yoldayken bağlantı kurulduysa yanıt BAYATTIR — yazılmaz (yoksa kopuşta eski "izolasyon" /
+      // "hazırlanıyor" görünür ya da taze kopuş tanısının üstüne yazılırdı).
+      .then((t) => { if (!iptal && nesil === baglantiNesli.current) setTani(t); })
       .catch(() => { /* tanı BAŞARISIZ olsa da rehber çalışır — sessiz geç */ });
     // ⚠️ Sıfırlama TEMİZLEMEDE: kapanışta eski teşhis silinmezse kullanıcı modemi düzeltip
     // rehberi yeniden açtığında BAYAT teşhisi görür (yeni tanı gelene kadar yanlış yönlendirme).
@@ -147,6 +154,7 @@ export function DevicePairingGuide({
   useEffect(() => {
     if (wsConnected) {
       bagliydi.current = true;
+      baglantiNesli.current += 1;
       hazirlikSaatiniSifirla();
       setTani(null);
       return;
