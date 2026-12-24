@@ -4171,9 +4171,24 @@
      "turler": [
       "jsx-metin"
      ]
+    },
+    {
+     "metin": "Cihaz Oranı",
+     "gerekce": "TR KALDIRILDI — INC-D-37 d1 / SHP-9 d (Y631): 'Cihaz Oranı' = Bağlı Bobin'in yüzdesi (tekrar), kart kalktı; ana.kpi.cihazOrani silindi. Bilinçli kaldırma, gerileme değil",
+     "turler": [
+      "oznitelik"
+     ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Dur. / Hata",
+     "sonra": [
+      "ana.kpi.durdurulanIptal"
+     ],
+     "gerekce": "TR DEĞİŞTİ — INC-D-37 a2 / SHP-9 a (Y631): sunucu sayımı durdurulan + iptal (a1); etiket 'Durdurulan / iptal'. Bilinçli içerik değişikliği, gerileme değil"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/utils/kpiGrafik.ts": {

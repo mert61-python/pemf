@@ -173,9 +173,6 @@ export function KpiDashboardScreen() {
     ? Math.round((kpi.completedSessions / kpi.totalSessions) * 100)
     : null;
 
-  const uptimePct = connectedCoils.length > 0
-    ? Math.round((connectedCoils.length / coilCount) * 100)
-    : 0;
 
   // Grafik genişliği kartın GERÇEK iç genişliğinden (onLayout) ölçülür → her telefon/
   // yoğunluk/yön ve tek/çift-kolon gridde kart sınırına TAM oturur. Sabit Dimensions
@@ -257,6 +254,8 @@ export function KpiDashboardScreen() {
     // Mod dağılımı pie verisi
     const PIE_COLORS = ["#7c3aed", "#ec4899", "#0ea5e9", "#f59e0b", "#22c55e"];
     const modeEntries = Object.entries(kpi.modeDistribution);
+    // INC-D-37 e3 (SHP-9 e3): tek mod varken pasta tek renk daire (bilgi yok) → tek satır "<mod> · N seans".
+    const tekMod = modeEntries.length === 1 ? modeEntries[0] : null;
     const pieData = modeEntries.length > 0
       ? modeEntries.map(([name, count], i) => ({
           name: modEtiketi(t, name), population: Number(count) || 0,
@@ -298,7 +297,11 @@ export function KpiDashboardScreen() {
         <Card style={styles.chartCard}>
           <Text style={styles.chartTitle}>{t("ana.kpi.modDagilimi")}</Text>
           <View style={styles.chartInner} onLayout={(e) => setChartW(e.nativeEvent.layout.width)}>
-            {chartW > 0 && (
+            {tekMod ? (
+              <Text style={styles.tekModSatiri} testID="kpi-tek-mod">
+                {t("ana.kpi.tekModSatiri", { mod: modEtiketi(t, tekMod[0]), count: Number(tekMod[1]) || 0 })}
+              </Text>
+            ) : chartW > 0 && (
               <>
                 {/* [S7 adım 3 / ekranC-2] Lejant chart-kit'in SVG'si İÇİNDE, x = width/2.5 sabit
                     konumunda çiziliyordu: 300 px'lik kartta mod adları ("Yara İyileşmesi") pastanın
@@ -358,7 +361,8 @@ export function KpiDashboardScreen() {
           tone={colors.violet}
         />
         <MetricCard
-          label={t("ana.kpi.durHata")}
+          // INC-D-37 a2 (SHP-9 a): sunucu sayımı durdurulan + iptal (a1, D) — etiket aynı şeyi söyler.
+          label={t("ana.kpi.durdurulanIptal")}
           value={loading ? "…" : String(kpi.stoppedSessions)}
           tone={colors.magenta}
         />
@@ -371,13 +375,13 @@ export function KpiDashboardScreen() {
         </Text>
       )}
       <View style={instantStale ? { opacity: 0.55 } : undefined}>
+        {/* INC-A-36 + INC-D-37 d1: "Cihaz Oranı" (Bağlı Bobin'in yüzdesi — tekrar) kalktı → TAM 4 kart, geniş ekranda tek sıra (4 + 1 değil). */}
         <ResponsiveGrid minItemWidth={220} sutunSecenekleri={[1, 2, 4]}>
           {ANLIK_GUC_GORUNUR ? (
             <MetricCard label={t("ana.kpi.anlikGuc")} value={`${instantPowerW.toFixed(1)} W`} tone={colors.cyan} />
           ) : null}
           <MetricCard label={t("ana.bagliBobin")} value={`${connectedCoils.length} / ${coilCount}`} tone={colors.primary} />
           <MetricCard label={t("ana.kpi.calisanBobin")} value={`${runningCoils.length} / ${coilCount}`} tone={colors.success} />
-          <MetricCard label={t("ana.kpi.cihazOrani")} value={t("ai.ortak.yuzde", { deger: uptimePct })} tone={colors.violet} />
           {/* ⚠️ DENETİM 2026-08-17: ortalama `connectedCoils.length`'e bölünüyordu ve STM bobinleri
               (1-5) sıcaklık ÖLÇMEDİĞİ için `objectTemp: 0` ile ortalamayı seyreltiyordu — 3 bobin
               50 °C iken kart 18,8 °C, yalnız-STM kabinde 0,0 °C ("serin" diye okunur) gösteriyordu.
@@ -469,6 +473,7 @@ const styles = StyleSheet.create({
   chartCard: { padding: spacing.sm, alignItems: 'center', overflow: "hidden", flexGrow: 1 },
   chartInner: { width: "100%", alignItems: "center" },
   pieLejant: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, paddingHorizontal: spacing.sm, justifyContent: "center" },
+  tekModSatiri: { color: colors.text, fontSize: typography.body, fontWeight: "700", textAlign: "center", paddingVertical: spacing.lg },
   pieLejantOge: { flexDirection: "row", alignItems: "center", gap: spacing.xs, maxWidth: "100%" },
   pieLejantNokta: { width: rs(10), height: rs(10), borderRadius: rs(5) },
   pieLejantMetin: { color: colors.textMuted, fontSize: typography.small, flexShrink: 1 },

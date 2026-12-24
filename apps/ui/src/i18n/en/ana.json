@@ -55,8 +55,7 @@
     "bayatUyari": "⚠️ Connection stale/offline — the live values below may come from the last known data, NOT REAL-TIME.",
     "bobinDetaylari": "🔬 Coil Details",
     "calisanBobin": "Running Coils",
-    "cihazOrani": "Device Ratio",
-    "durHata": "Stopped / Errors",
+    "durdurulanIptal": "Stopped / cancelled",
     "modDagilimi": "Session Mode Distribution",
     "olcumYok": "no measurement",
     "ortManyetik": "Avg. Magnetic",
@@ -70,6 +69,8 @@
     "sonYediGun": "Last 7 Days — Session Count",
     "sureDk": "{{sure}} min",
     "tamamlanmaOrani": "Completion Rate",
+    "tekModSatiri_one": "{{mod}} · {{count}} session",
+    "tekModSatiri_other": "{{mod}} · {{count}} sessions",
     "toplamRozet": "Total {{n}}",
     "veriYok": "No Data"
   },

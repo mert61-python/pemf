@@ -140,8 +140,8 @@ it("7 gün: tarihsiz '—', kısa dizge aynen, tiresiz uzun dizge 5. karakterden
   // en eski SOLDA (sunucu yeniden eskiye gönderir)
   expect(son.labels).toEqual(["11/07", "abc", "—", "—"]);
   expect(son.datasets[0].data).toEqual([0, 0, 2, 1]);
-  const pasta = mockPasta[mockPasta.length - 1].data.map((d) => d.population);
-  expect(pasta).toEqual([0]);
+  // INC-D-37 e3: tek modda pasta yok — tek satır; sayısız adet yine 0
+  expect(u.getByTestId("kpi-tek-mod").props.children).toBe("Manuel · 0 seans");
 });
 
 it("canlı veri bayatsa uyarı çıkar ve anlık kartlar soluklaşır; bobin listesi hiç gelmezse kartlar 0 / 7 (STM yuvaları)", async () => {

@@ -99,7 +99,7 @@ it("KRİTİK: Raporlar (bobin tablosu başlığı dahil) en küçük yazı ≥ 1
   mockCanli.snapshot = ANLIK([{ id: 1, connected: true, running: false, magneticMt: 0, objectTemp: 30, currentA: 0, frequencyHz: 10, measuredFields: ["objectTemp"] }]);
   mockApiGet.mockImplementation(async (yol: string) => (yol === "/kpi/summary" ? {
     totalSessions: 3, completedSessions: 3, stoppedSessions: 0, avgDurationMin: 20,
-    last7Days: [{ date: "2026-12-21", count: 3 }], modeDistribution: { Manuel: 3 },
+    last7Days: [{ date: "2026-12-21", count: 3 }], modeDistribution: { Manuel: 2, Otomatik: 1 }, // iki mod: pasta + lejant ölçülür (tek modda pasta yok — INC-D-37 e3)
   } : null));
   const u = render(<KpiDashboardScreen />);
   await act(async () => {});
