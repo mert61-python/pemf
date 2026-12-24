@@ -43,13 +43,13 @@ beforeEach(() => {
 describe("INC-A-30 — ev sahibinde kapsamdaki TEK hayvan kendiliğinden seçili", () => {
   it("KRİTİK: kendi 1 hayvan (+ başkasının) → o seçilir", async () => {
     await ciz();
-    expect(mockNav.setSelectedPatient).toHaveBeenCalledWith({ id: "p1", name: "Pamuk" });
+    expect(mockNav.setSelectedPatient).toHaveBeenCalledWith({ id: "p1", name: "Pamuk", kendiliginden: "pet_owner" });
   });
 
   it("KRİTİK (Y115): kayıtlı operatörlü cihazda sahipsiz hayvan SAYILMAZ — kendi 1 + sahipsiz 1 → kendi seçilir", async () => {
     mockApiGet.mockResolvedValue({ status: "success", data: [KENDI, { ...KENDI, id: "p0", name: "Sahipsiz", operator_email: "" }] });
     await ciz();
-    expect(mockNav.setSelectedPatient).toHaveBeenCalledWith({ id: "p1", name: "Pamuk" });
+    expect(mockNav.setSelectedPatient).toHaveBeenCalledWith({ id: "p1", name: "Pamuk", kendiliginden: "pet_owner" });
   });
 
   it("KARŞIT (Kural 2): operatörsüz cihazda sahipsiz de kapsamda → kendi 1 + sahipsiz 1 = 2 → seçilmez", async () => {
@@ -103,7 +103,7 @@ describe("INC-A-30 — ev sahibinde kapsamdaki TEK hayvan kendiliğinden seçili
     mockOp.operatorEmail = "sahip@ev.com";
     u.rerender(<PatientGate><Text>ICERIK</Text></PatientGate>);
     await act(async () => {});
-    expect(mockNav.setSelectedPatient).toHaveBeenCalledWith({ id: "p1", name: "Pamuk" });
+    expect(mockNav.setSelectedPatient).toHaveBeenCalledWith({ id: "p1", name: "Pamuk", kendiliginden: "pet_owner" });
   });
 
   it("KARŞIT: yanıt söküldükten sonra gelirse seçim YAZILMAZ", async () => {

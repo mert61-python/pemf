@@ -178,7 +178,8 @@ export function PatientGate({ children, soft = false, seansSuruyor = false }: {
       setIlkKurulum(Array.isArray(r?.data) && r.data.length === 0);
       const kapsam = effectiveScope("all", { isExpert: false, isResearcher: false, operatorKayitli });
       const benim = (r?.data ?? []).filter((h) => inScope(h, kapsam, benimEposta));
-      if (benim.length === 1) setSelectedPatient({ id: benim[0].id, name: benim[0].name });
+      // INC-A-56 (1): kendiliğinden seçim İŞARETLİ — yalnız ev sahibi profilinde geçerli (AppNav başka profilde yok sayar).
+      if (benim.length === 1) setSelectedPatient({ id: benim[0].id, name: benim[0].name, kendiliginden: "pet_owner" });
     });
     return () => { iptal = true; };
   }, [evSahibi, seciliAd, benimEposta, operatorKayitli, setSelectedPatient]);

@@ -16,6 +16,10 @@ export interface SelectedPatient {
   id?: string;
   name?: string;
   species?: string;
+  /** INC-A-56 (1) (Y701 · R4a16-GUV-1): KENDİLİĞİNDEN seçimin profili (INC-A-30: ev sahibinde kapsamdaki TEK hayvan). Yalnız O profilde
+   *  geçerlidir — profil menüsünden başka profile YERİNDE geçilince seçim YOK sayılır (sahip 2026-08-07: hasta seçilmeden tedavi
+   *  başlamaz). Elle seçimde alan YOK (davranış aynen). */
+  kendiliginden?: Exclude<import("@/context/UserModeContext").UserMode, null>;
 }
 
 /**
@@ -73,11 +77,16 @@ const AppNavContext = createContext<AppNavValue>({
 export function AppNavProvider({
   navigateTo,
   children,
+  profil,
 }: {
   navigateTo: (route: RouteKey) => void;
   children: React.ReactNode;
+  /** INC-A-56 (1): etkin profil — kendiliğinden seçim yalnız kendi profilinde görünür (verilmezse süzgeç yok: eski çizimler / testler). */
+  profil?: import("@/context/UserModeContext").UserMode;
 }) {
-  const [selectedPatient, setSelectedPatient] = useState<SelectedPatient | null>(null);
+  const [hamSecim, setSelectedPatient] = useState<SelectedPatient | null>(null);
+  // INC-A-56 (1): kendiliğinden seçim başka profilde GEÇERSİZ — AYNI çizimde (profil değişimi Kontrol'ün kapısını bir an bile açmaz).
+  const selectedPatient = hamSecim?.kendiliginden && profil !== undefined && hamSecim.kendiliginden !== profil ? null : hamSecim;
   const [aiProModeli, setAiProModeli] = useState("");
   const kontrolHafizasi = useRef<KontrolHafizasi>({});
   const gecmisIstegi = useRef<GecmisSekmesi | null>(null);

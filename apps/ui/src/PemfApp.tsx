@@ -52,8 +52,9 @@ function MainRouter() {
   const effectiveRoute =
     activeRoute && canAccess(userMode, activeRoute) ? activeRoute : acilis;
 
+  // INC-A-56 (1): etkin profil — ev sahibinde kendiliğinden seçilen hayvan profil menüsüyle geçilen başka profilde GEÇERSİZ.
   return (
-    <AppNavProvider navigateTo={setActiveRoute}>
+    <AppNavProvider navigateTo={setActiveRoute} profil={userMode}>
     <AppShell activeRoute={effectiveRoute} title={sayfaBasligi(userMode, effectiveRoute).title} subtitle={sayfaBasligi(userMode, effectiveRoute).subtitle} onRouteChange={setActiveRoute}>
       {/* audit B-10.3: EKRAN-bazlı ErrorBoundary — bir ekran çökse bile nav-shell hayatta kalır
           (tüm uygulama beyaz-ekrana düşmez). key={route} → route değişince boundary sıfırlanır.
