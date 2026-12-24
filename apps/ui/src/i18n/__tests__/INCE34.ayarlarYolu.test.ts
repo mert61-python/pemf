@@ -15,6 +15,8 @@ const KOK = path.resolve(__dirname, "../../../../..");
 type Dil = "tr" | "en";
 const YOL_BASI: Record<Dil, string> = { tr: "Ayarlar", en: "Settings" };
 const OK = /^\s(→|›)\s/;
+/** "Ayarlar"dan hemen önce gelirse yol İŞLETİM SİSTEMİNİN Ayarlar'ıdır (taranmaz). */
+const ISLETIM_SISTEMI = ["Windows ", "Telefonun ", "phone's ", "Android "];
 
 // [KOORDİNATÖR] (E-G5b-5 G5b5-D1 / PUI-5): sahibi D / A-B şeridi — önerilen metin YAYIN-243-SERIT-E.md G5b-5b bölümünde.
 const BEKLEYEN = new Set(["sunucu:bildirim.yeniEslesme", "kontrol.modul.hata.gizli"]);
@@ -50,7 +52,8 @@ export function yolHatalari(metin: string, dil: Dil): string[] {
   const bas = YOL_BASI[dil];
   for (let i = duz.indexOf(bas); i >= 0; i = duz.indexOf(bas, i + 1)) {
     const ok = OK.exec(duz.slice(i + bas.length));
-    if (!ok || duz.slice(0, i).endsWith("Windows ")) continue; // işletim sisteminin Ayarlar uygulaması (kamera / mikrofon izni) — bizim ekran değil
+    // işletim sisteminin Ayarlar uygulaması (Windows kamera / mikrofon izni, telefonun bildirim izni — D:G6a) — bizim ekran değil
+    if (!ok || ISLETIM_SISTEMI.some((o) => duz.slice(0, i).endsWith(o))) continue;
     const kalan = duz.slice(i + bas.length + ok[0].length);
     const bolum = kalan.startsWith("{{bolum}}") ? "{{bolum}}" : bolumler.find((b) => kalan.startsWith(b));
     if (!bolum) {
@@ -91,6 +94,7 @@ describe.each(["tr", "en"] as const)("INC-E-34 (3) (%s): Ayarlar'a yol tarif ede
     expect(yolHatalari(`${YOL_BASI[dil]} › ${telefonlar} › Yok Böyle Kart`, dil)).toHaveLength(1);
     expect(yolHatalari(`${YOL_BASI[dil]} › {{bolum}}`, dil)).toEqual([]);
     expect(yolHatalari(`Windows ${YOL_BASI[dil]} › Gizlilik`, dil)).toEqual([]); // işletim sistemi Ayarlar'ı sayılmaz
+    expect(yolHatalari(`${dil === "tr" ? "Telefonun" : "the phone's"} ${YOL_BASI[dil]} › Uygulamalar`, dil)).toEqual([]);
     expect(yolHatalari(`${YOL_BASI[dil]} › Gizlilik`, dil)).toHaveLength(1);
   });
 });
