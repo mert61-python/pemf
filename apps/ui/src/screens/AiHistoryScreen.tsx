@@ -147,7 +147,11 @@ export function AiHistoryScreen() {
   // Burada eksik kalmıştı: sekme yalnız `myEmail`e bağlıydı, PROFİLE değil → ev sahibi tıklayıp
   // kliniğin tüm AI analizlerini HASTA ADLARIYLA görebiliyordu. Kural utils/patientScope.ts'te
   // TEK yerde; iki ekran da onu kullanır ki bir daha ayrışmasın.
-  const { isExpert, isResearcher } = useUserMode();
+  const { userMode, isExpert, isResearcher } = useUserMode();
+  // TEL-4 + UX-056 (telefon 22-12): ev sahibi ayrıntıda ham alan adları ("fgs_bantlari · 8 alan"), çift olumsuz satır ("… doğrulanmadı: Evet")
+  // ve hekim düğmeleri (Onayla / Reddet / Düzelt) görüyordu → ev sahibinde YALNIZ sade sonuç + tarih + [📤 Veterinere gönder]; hekim
+  // değerlendirmesi ve teknik ayrıntı klinik profillerinde AYNEN.
+  const evSahibi = userMode === "pet_owner";
   // SG.G2: kapsam düğmesinin dili profile göre (araştırmada "Tüm Ekip"; liste zaten profile göre ayrı — `X-PEMF-Profil`).
   const SK = profilSozlugu({ researcher: !!isResearcher });
   // Y115: kayıtlı operatörlü cihazda ev sahibinin kapsamı sahipsiz kayıtları içermez.
@@ -639,7 +643,7 @@ export function AiHistoryScreen() {
                         accessibilityLabel={t("ai.gecmis.paylasEtiketi", { ad: it.module_label || it.module_id })}
                         testID={`ai-paylas-${it.id}`}>
                         <Share2 color={colors.primary} size={rs(14)} />
-                        <Text style={styles.paylasText}>{t("ai.gecmis.paylas")}</Text>
+                        <Text style={styles.paylasText}>{evSahibi ? t("ai.hayvanSahibi.veterinereGonder") : t("ai.gecmis.paylas")}</Text>
                       </TouchableOpacity>
                       {kaydedilenler.has(it.id) ? (
                         <TouchableOpacity
@@ -651,6 +655,8 @@ export function AiHistoryScreen() {
                           <Text style={styles.paylasText}>{t("seans.indir.klasoruAc")}</Text>
                         </TouchableOpacity>
                       ) : null}
+                      {evSahibi ? null : (
+                      <>
                       {it.input_type ? <Text style={styles.detailLine}>{t("ai.gecmis.girdiTipi", { tip: girdiAdi(it.input_type) || it.input_type })}</Text> : null}
                       {it.confidence != null ? (
                         <Text style={styles.detailLine}>{t("ai.gecmis.guven", { yuzde: Math.round(it.confidence * 100) })}</Text>
@@ -712,6 +718,8 @@ export function AiHistoryScreen() {
                           )}
                         </View>
                       ) : null}
+                      </>
+                      )}
 
                       {/* KVKK: tek kaydı silme. Kart AÇIKKEN ve "⋯ Diğer işlemler" açılınca görünür (UX-104: paylaşın altında aynı boyda
                           kırmızı düğme değil) — kazara dokunma riski yok; geri alınamaz silme onayı AYNEN (kaydiSil). */}

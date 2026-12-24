@@ -59,12 +59,10 @@ it("KRİTİK UX-104: açılan kayıtta paylaş ÜSTTE; 'Bu kaydı sil' '⋯' aç
   const sil = () => u.queryByLabelText(T("ai.gecmis.kaydiSilEtiketi", { ad: "Ağrı Analizi (FGS)" }));
   expect(u.queryByTestId("ai-paylas-7")).not.toBeNull();
   expect(sil()).toBeNull();
-  // paylaş, ayrıntı satırlarından (girdi tipi) ÖNCE çizilir
+  // paylaş ayrıntının en üstünde; TEL-4 (R243 D:G5b-4b): ev sahibinde teknik ayrıntı satırları (girdi tipi vb.) hiç YOK
   const json = JSON.stringify(u.toJSON());
   expect(json.indexOf("ai-paylas-7")).toBeGreaterThan(-1);
-  const girdi = json.indexOf("Girdi tipi");
-  expect(girdi).toBeGreaterThan(-1);
-  expect(json.indexOf("ai-paylas-7")).toBeLessThan(girdi);
+  expect(json.indexOf("Girdi tipi")).toBe(-1);
   const diger = u.getByTestId("ai-diger-7");
   expect(diger.props.accessibilityLabel).toBe(T("ai.sonucKarti.digerIslemler"));
   await act(async () => { fireEvent.press(diger); });
