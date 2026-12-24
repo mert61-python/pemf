@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { colors, spacing, typography, rf, rs, layoutMax, touch, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
 import { emitToast } from "@/services/toastBridge";
+import { HastaHizliSecim } from "@/components/domain/HastaHizliSecim";
 import type { BaslatmaTuru, CoilStatus } from "@/types/domain";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useSessionControl, type BobinParametresi } from "@/hooks/useSessionControl";
@@ -131,6 +132,8 @@ export function ControlScreen() {
   // (eskiden ekran sökülüp "Manuel" ile açılıyordu). Bellek yoksa (sağlayıcısız çizim) eskisi gibi "Manuel".
   // UX-005: bellek varken (uygulama) ilk açılış "Hazır ayar (literatür)" — son kullanılan sekme AYNEN geri gelir; sağlayıcısız eski çizimler Manuel.
   const [activeTab, setActiveTab] = useState<TabKey>(() => (kontrolHafizasi ? kontrolHafizasi.current.sekme ?? "automatic" : "manual"));
+  // UX-031: hasta seçmeden Başlat'a basıldı → hızlı seçim paneli (seçilince / kapatılınca kalkar).
+  const [hastaIstendi, setHastaIstendi] = useState(false);
   // GA (istem 53) B3: seçili geliştirici modülü (null = PEMF cihazı); bir anda TEK modül — seçiliyken sekmeler yerine modül paneli.
   const [etkinModul, setEtkinModul] = useState<string | null>(null);
   useEffect(() => {
@@ -312,6 +315,7 @@ export function ControlScreen() {
     if (selectedPatient?.id || (patientName ?? "").trim()) return true;
     // K-e28 (UX-041): araştırma profilinde kayıt "Örnek / Denek" — kapı metni profil sözlüğüyle (kritik; kapının kendisi aynı).
     const arastirma = userMode === "researcher";
+    setHastaIstendi(true); // UX-031: uyarı kapanınca Başlat'ın HEMEN üstünde son kayıtlar
     platformAlert(
       arastirma ? t("kontrol.ekran.ornekSecilmedi") : t("kontrol.ekran.hastaSecilmedi"),
       arastirma ? t("kontrol.ekran.ornekSecilmediGovde") : t("kontrol.ekran.hastaSecilmediGovde")
@@ -351,6 +355,7 @@ export function ControlScreen() {
   };
   // UX-004: seans sürerken Başlat'ın HEMEN üstünde "<hasta> için seans sürüyor". Hazır ayar sekmesinde yanında "Seansı durdur" (kartın Durdur'uyla
   // AYNI yol — erişim artar, azalmaz); Manuel'de Durdur zaten hemen altında (bütün bobinlere STOP turu) → ikinci, farklı davranan düğme YOK.
+  const hizliHastaSecimi = hastaIstendi && !selectedPatient?.id ? <HastaHizliSecim onKapat={() => setHastaIstendi(false)} /> : null;
   const seansSuruyorSatiri = (durdurlu: boolean) => (isActive ? (
     <View style={styles.suruyorSatiri} testID="kontrol-seans-suruyor">
       <Text style={styles.suruyorMetin}>
@@ -1003,6 +1008,7 @@ export function ControlScreen() {
           <CoilSelector coils={coils} selected={selectedCoils} onToggle={toggleCoil} stmConnected={isStmConnected} gorunur={gorunurBobinler} />
 
           {onceBaglanin}
+          {hizliHastaSecimi}
           {seansSuruyorSatiri(true)}
           <StartButton
             label={t("kontrol.ekran.otomatikBaslat")}
@@ -1048,6 +1054,7 @@ export function ControlScreen() {
             {/* KT1b (Y402): İKİ Başlat — adı, rengi ve ikonu ayrı; altında NE ile sürdüğünü söyleyen satır (Düğme etiketi gerçeği
                 söylesin). İkisi de TEK `/session/start` (tek paket, aynı an); seans kartı hangisiyle başladığını yazar. */}
             {onceBaglanin}
+            {hizliHastaSecimi}
             {seansSuruyorSatiri(false)}
             <View style={styles.manualBtnRow} testID="kontrol-baslat-satiri">
               <View style={styles.manualBtnHucre} testID="kontrol-baslat-hucre">

@@ -1,0 +1,89 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * UX-031 (B3 · A:G5b-2) — HASTA SEÇMEDEN BAŞLAT'A BASINCA hızlı seçim: "Hasta seçilmedi — yukarıdan hasta seçin" uyarısı (kritik metin, AYNEN)
+ * kapanınca seçici 480 px yukarıdaydı. Başlat'ın HEMEN üstünde son 3 kayıt (sunucu sırası yeniden eskiye) + [Hasta ekle] + kapat; seçince
+ * hasta seçilir, Başlat'a bir kez daha basılır (başlatma kendiliğinden YAPILMAZ — değer onayı / kapı aynı yol).
+ * KAPSAM: seçicinin kuralı AYNEN — `effectiveScope` + `inScope` (D2.68 · Y103 fail-closed · Y115); yapısal kapı `/patients` okuyan her dosyada
+ * `inScope(` arar (tests/test_kapsam_sahipligi.py).
+ */
+import { useEffect, useState } from "react";
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useTranslation } from "react-i18next";
+
+import { useAppNav } from "@/context/AppNavContext";
+import { useOperatorOptional } from "@/context/OperatorContext";
+import { useUserMode } from "@/context/UserModeContext";
+import { apiGet } from "@/services/apiClient";
+import { colors, radius, rf, spacing, touch } from "@/theme/tokens";
+import { effectiveScope, inScope, kimlikIstemi, kimlikIstemiMetni } from "@/utils/patientScope";
+import { profilSozlugu } from "@/utils/profilSozlugu";
+
+interface Hasta { id: string; name: string; species?: string; operator_email?: string | null }
+
+/** Kaç kayıt (UX-031: "son 3 hasta"). */
+export const HIZLI_SECIM_SAYISI = 3;
+
+export function HastaHizliSecim({ onKapat }: { onKapat: () => void }) {
+  const { t } = useTranslation();
+  const { setSelectedPatient, navigateTo } = useAppNav();
+  const { isExpert, isResearcher } = useUserMode();
+  const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
+  const op = useOperatorOptional();
+  const myEmail = (op?.operatorEmail || "").toLowerCase();
+  const kapsam = effectiveScope("all", { isExpert, isResearcher, operatorKayitli: (op?.operators?.length ?? 0) > 0 });
+  const [liste, setListe] = useState<Hasta[] | null>(null);
+
+  useEffect(() => {
+    let iptal = false;
+    void apiGet<{ data?: Hasta[] } | null>("/patients", null, { silent: true }).then((r) => {
+      if (!iptal) setListe(r?.data ?? []);
+    });
+    return () => { iptal = true; };
+  }, []);
+
+  const son = (liste ?? []).filter((h) => inScope(h, kapsam, myEmail)).slice(0, HIZLI_SECIM_SAYISI);
+
+  return (
+    <View style={styles.kap} testID="kontrol-hasta-hizli">
+      <View style={styles.basSatir}>
+        <Text style={styles.baslik}>{t("hasta.kapi.hizliBaslik")}</Text>
+        <TouchableOpacity style={styles.kapat} onPress={onKapat} accessibilityRole="button" accessibilityLabel={t("ortak.kapat")}
+          testID="kontrol-hasta-hizli-kapat">
+          <Text style={styles.kapatYazi}>✕</Text>
+        </TouchableOpacity>
+      </View>
+      {liste === null ? (
+        <ActivityIndicator color={colors.primary} />
+      ) : son.length === 0 ? (
+        <Text style={styles.not}>{!myEmail ? kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor) : S.bos}</Text>
+      ) : (
+        son.map((h) => (
+          <TouchableOpacity key={h.id} style={styles.satir} accessibilityRole="button" accessibilityLabel={t("hasta.kapi.secEtiketi", { name: h.name })}
+            onPress={() => { setSelectedPatient({ id: h.id, name: h.name }); onKapat(); }}>
+            <Text style={styles.ad} numberOfLines={1}>{h.name}</Text>
+            {h.species ? <Text style={styles.tur}>{h.species}</Text> : null}
+          </TouchableOpacity>
+        ))
+      )}
+      <TouchableOpacity style={styles.ekle} onPress={() => { onKapat(); navigateTo("patients"); }} accessibilityRole="button"
+        testID="kontrol-hasta-hizli-ekle">
+        <Text style={styles.ekleYazi}>{S.ekle}</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  kap: { gap: spacing.xs, padding: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderColor: colors.warning, backgroundColor: colors.panel },
+  basSatir: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  baslik: { flex: 1, color: colors.text, fontSize: rf(13), fontWeight: "700" },
+  kapat: { minHeight: touch.min, minWidth: touch.min, alignItems: "center", justifyContent: "center" },
+  kapatYazi: { color: colors.textMuted, fontSize: rf(14), fontWeight: "700" },
+  satir: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: touch.min, paddingHorizontal: spacing.md,
+    borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+  ad: { flex: 1, color: colors.text, fontSize: rf(13), fontWeight: "600" },
+  tur: { color: colors.textSubtle, fontSize: rf(11) },
+  not: { color: colors.textSubtle, fontSize: rf(12) },
+  ekle: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md },
+  ekleYazi: { color: colors.primary, fontSize: rf(13), fontWeight: "700" },
+});

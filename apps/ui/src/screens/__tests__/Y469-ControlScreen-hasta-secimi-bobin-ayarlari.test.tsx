@@ -123,7 +123,8 @@ it("KRITIK (tezgâh A1): kartlara değer → Başlat 'hasta seçin' der → üst
   // Üstteki hasta kartı: "Hasta seç" → listeden "Fındık".
   await act(async () => { fireEvent.press(u.getAllByLabelText(T("hasta.sozluk.klinik.secKisa"))[0]); });
   await act(async () => {});
-  await act(async () => { fireEvent.press(u.getByLabelText(T("hasta.kapi.secEtiketi", { name: "Fındık" }))); });
+  // UX-031: aynı ad hızlı seçim panelinde de var — [0] üstteki hasta kartı (kapı çocuklardan önce çizilir)
+  await act(async () => { fireEvent.press(u.getAllByLabelText(T("hasta.kapi.secEtiketi", { name: "Fındık" }))[0]); });
 
   expect(degerler(u, "kontrol.panel.frekansHz").slice(1)).toEqual(FREKANS.map(String));
   expect(degerler(u, "kontrol.panel.fazDerece").slice(1)).toEqual(FAZ.map(String));
@@ -164,7 +165,8 @@ it("KRITIK (üst menü): Hastalar'a gidip dönünce (Kontrol sökülür) toplu s
     fireEvent.press(u.getAllByLabelText(T("hasta.sozluk.klinik.secKisa"))[0]);
   });
   await act(async () => {});
-  await act(async () => { fireEvent.press(u.getByLabelText(T("hasta.kapi.secEtiketi", { name: "Fındık" }))); });
+  // UX-031: aynı ad hızlı seçim panelinde de var — [0] üstteki hasta kartı (kapı çocuklardan önce çizilir)
+  await act(async () => { fireEvent.press(u.getAllByLabelText(T("hasta.kapi.secEtiketi", { name: "Fındık" }))[0]); });
   await act(async () => { fireEvent.press(u.getByText(T("kontrol.ekran.topluBaslat"))); });
   expect(sonBaslatma()?.coilIds).toEqual([1, 2, 3, 5, 6, 7]);
   expect(sonBaslatma()).toMatchObject({ duty: 40, durationMinutes: 30 });
@@ -203,7 +205,8 @@ it("KRITIK (PatientGate kök neden 1): soft kapıda hasta seçilince çocuk ağa
   expect(u.getByText("sayac:2")).toBeTruthy();
   await act(async () => { fireEvent.press(u.getAllByLabelText(T("hasta.sozluk.klinik.secKisa"))[0]); });
   await act(async () => {});
-  await act(async () => { fireEvent.press(u.getByLabelText(T("hasta.kapi.secEtiketi", { name: "Fındık" }))); });
+  // UX-031: aynı ad hızlı seçim panelinde de var — [0] üstteki hasta kartı (kapı çocuklardan önce çizilir)
+  await act(async () => { fireEvent.press(u.getAllByLabelText(T("hasta.kapi.secEtiketi", { name: "Fındık" }))[0]); });
   expect(u.getByLabelText(T("hasta.kapi.degistirEtiketi", { tekil: T("hasta.sozluk.klinik.tekil"), name: "Fındık" }))).toBeTruthy();
   expect(u.getByText("sayac:2")).toBeTruthy(); // eskiden "sayac:0" (çocuk yeniden kuruluyordu)
 });

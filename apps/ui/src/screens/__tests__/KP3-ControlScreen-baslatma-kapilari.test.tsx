@@ -40,7 +40,11 @@ jest.mock("@/context/LiveDataContext", () => ({
 let mockHasta: { id: string; name: string } | undefined;
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian" }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operator: "Dr. X", operatorEmail: "v@x.com" }) }));
+// UX-031: hasta seçmeden Başlat → hızlı seçim paneli (HastaHizliSecim) kimliği useOperatorOptional'dan okur
+jest.mock("@/context/OperatorContext", () => ({
+  useOperator: () => ({ operator: "Dr. X", operatorEmail: "v@x.com" }),
+  useOperatorOptional: () => ({ operatorEmail: "v@x.com", operators: [], kimlikDbOkunamiyor: false }),
+}));
 jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigate: jest.fn(), goTo: jest.fn(), selectedPatient: mockHasta }),
 }));
