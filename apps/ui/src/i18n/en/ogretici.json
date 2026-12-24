@@ -15,6 +15,10 @@
     "mandal": "Available when the EMERGENCY STOP lock is released",
     "teyitsiz": "Available when the device confirms it has stopped"
   },
+  "gecit": {
+    "raporYok": "No file is created in the tour. In a real session the report opens here.",
+    "yapilmaz": "This isn't done in the tour; the real device and records don't change."
+  },
   "geri": "‹ Back",
   "ileri": "Next",
   "kapanis": {

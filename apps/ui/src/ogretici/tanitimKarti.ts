@@ -2,20 +2,20 @@
 /**
  * SHP-23 (1) (A:G8.1) — TANITIM KİPİ: SAHTE KART + ÖRNEK VERİ (senaryo `DENETIM\ZINCIR\ux\ogretici.md` §1).
  *
- * Tanıtım açıkken `apiClient` her isteği önce buraya sorar (`tanitimGecidi`, apiClient.ts). Buradaki depo:
+ * Tanıtım açıkken bütün ağ kapıları her isteği önce buraya sorar (`services/tanitimGecidi`). Buradaki depo:
  *  - SAHTE KART: seans başlat / durdur, bobin komutları yalnız bu depoda "çalışır" — gerçek karta HİÇ komut gitmez (kabul (1));
  *  - ÖRNEK VERİ: örnek hasta "Pamuk (örnek)", tanıtımda biten seanslar, notlar, eklenen hastalar YALNIZ bellekte; tanıtım kapanınca
  *    SİLİNİR → geçmişe / rapora / PDF'e / yedeğe KARIŞMAZ (kabul (2));
- *  - GERÇEK ACİL DURDUR bu depodan GEÇMEZ: apiClient `/hardware/emergency_stop`'u gördüğü an geçidi kapatıp isteği GERÇEK sunucuya yollar
+ *  - GERÇEK ACİL DURDUR bu depodan GEÇMEZ: geçit `/hardware/emergency_stop`'u gördüğü an geçidi kapatıp isteği GERÇEK sunucuya yollar
  *    (ham `fetch` 1. adım zaten geçitsiz) ve tanıtım "acilDurdur" nedeniyle kapanır (kabul / şart 3).
  * LiveDataContext tanıtım açıkken ekranlara bu deponun anlık görüntüsünü verir; GERÇEK kart sürerse / belirsizse tanıtım AYNI çizimde
  * kapanır (gerçek durum asla gizlenmez — şart 2).
  */
 import { useSyncExternalStore } from "react";
 import { acilDurdurNedeni, useYerelTeyitsiz, type NedenGirdileri } from "@/services/acilDurdurNedenleri";
-import { tanitimGecidiKur } from "@/services/apiClient";
 import { STM_BOBIN_SAYISI } from "@/services/bobinGorunurlugu";
 import { useModulSuruyor } from "@/services/moduller";
+import { TANITIM_KIMLIK_ONEKI, tanitimGecidiKur, type TanitimYontemi } from "@/services/tanitimGecidi";
 import type { ActiveTreatment, CoilStatus, DashboardSnapshot } from "@/types/domain";
 
 /** Tanıtımın kapanma nedeni (öğretici iletisi buna göre). */
@@ -25,9 +25,9 @@ export type TanitimKapanisi = "acilDurdur" | "gercekKart" | "kullanici";
 export type TanitimEngeli = "gercekSuruyor" | "teyitsiz" | "mandal" | null;
 
 /** Örnek hastanın sabit kimliği — gerçek kimliklerle (UUID / sayı) çakışmaz. */
-export const ORNEK_HASTA_KIMLIGI = "tanitim-ornek-1";
-/** Tanıtımın verdiği hasta kimliği mi (örnek hasta + tanıtımda eklenenler)? Gerçek kullanımda böyle bir hasta SEÇİLEMEZ (INC-A-60). */
-export const ornekKimlikMi = (id: string | undefined): boolean => id !== undefined && id.startsWith("tanitim-");
+export const ORNEK_HASTA_KIMLIGI = `${TANITIM_KIMLIK_ONEKI}ornek-1`;
+/** Tanıtımın verdiği hasta kimliği mi? Gerçek kullanımda böyle bir hasta SEÇİLEMEZ (INC-A-60). */
+export { ornekKimlikMi } from "@/services/tanitimGecidi";
 /** Tanıtım seansı DB kimliği — gerçek kimlik pozitif tam sayıdır; tanıtımınki negatif (gözlem notu gerçek kayda bağlanamaz). */
 export const TANITIM_SEANS_KIMLIGI = -1;
 
@@ -181,14 +181,15 @@ export const tanitimDeposu = {
   },
 
   /**
-   * Tanıtımdaki bir isteğin yanıtı. `undefined` → bu depo bilmiyor: GET ise gerçek sunucuya (YALNIZ okuma) gidilebilir; yazma istekleri
-   * apiClient'ta ASLA gerçeğe gitmez (bilinmeyen yazma için `{ status: "success", tanitim: true }`).
+   * Tanıtımdaki bir isteğin yanıtı. `undefined` → bu depo tanımıyor: GET ise gerçek sunucuya (YALNIZ okuma) gidilebilir; yazma
+   * gönderilmez ve çağıran başarı GÖRMEZ (`services/tanitimGecidi`; sahtelenen yazmalar SAYILIDIR — `yazmaYaniti`).
    */
-  yanitla(yontem: "GET" | "POST" | "DELETE", yol: string, govde?: unknown): { deger: unknown } | undefined {
+  yanitla(yontem: TanitimYontemi, yol: string, govde?: unknown): { deger: unknown } | undefined {
     if (!durum.acik) return undefined;
     const [yolu, sorgu = ""] = yol.split("?");
     if (yontem === "GET") return getYaniti(yolu, new URLSearchParams(sorgu));
-    return { deger: yazmaYaniti(yolu, (govde ?? {}) as Record<string, unknown>) };
+    const deger = yontem === "POST" ? yazmaYaniti(yolu, (govde ?? {}) as Govde) : undefined;
+    return deger ? { deger } : undefined;
   },
 
   /** Tanıtım anlık görüntüsü — gerçek görüntünün ÜSTÜNE yalnız sahte kart + örnek hasta + tanıtım seansı. ACİL DURDUR mandalı ve teyidi
@@ -270,44 +271,64 @@ function seansiBitir() {
   yayinla({ ...durum, seans: null, biten: [...durum.biten, biten], sayac });
 }
 
-function yazmaYaniti(yol: string, g: Record<string, unknown>): unknown {
-  if (yol === "/session/start") {
-    const ad = String(g.patient_name || "") || dil.ornekHastaAdi;
-    const hasta = durum.hastalar.find((h) => h.name === ad);
-    // D5.42: bobin sayısı TEK kaynaktan (STM bobinleri; ESP slotu sahte kartta yok).
-    const bobinler = Array.isArray(g.coil_ids) && g.coil_ids.length ? (g.coil_ids as number[]) : Array.from({ length: STM_BOBIN_SAYISI }, (_, i) => i + 1);
-    yayinla({
-      ...durum,
-      seans: {
-        baslangicMs: saat(), sureSn: Math.max(60, Number(g.duration_minutes || 0) * 60), mod: String(g.mode || "Manuel"),
-        frekansHz: Number(g.frequency || 0), yogunlukMt: Number(g.intensity || 0), hastaAdi: ad, hastaTuru: hasta?.species ?? "", bobinler,
-      },
-    });
-    return { status: "success", session: { db_session_id: TANITIM_SEANS_KIMLIGI }, tanitim: true };
-  }
-  if (yol === "/session/stop") {
-    seansiBitir();
-    return { status: "success", tanitim: true };
-  }
-  if (yol === "/hardware/command" && (g.command === "stop_all_coils")) {
-    seansiBitir();
-    return { status: "success", tanitim: true };
-  }
-  if (yol === "/session/notes") {
+type Govde = Record<string, unknown>;
+const TAMAM = { status: "success", tanitim: true };
+
+function seansiBaslat(g: Govde) {
+  const ad = String(g.patient_name || "") || dil.ornekHastaAdi;
+  const hasta = durum.hastalar.find((h) => h.name === ad);
+  // D5.42: bobin sayısı TEK kaynaktan (STM bobinleri; ESP slotu sahte kartta yok).
+  const bobinler = Array.isArray(g.coil_ids) && g.coil_ids.length ? (g.coil_ids as number[]) : Array.from({ length: STM_BOBIN_SAYISI }, (_, i) => i + 1);
+  yayinla({
+    ...durum,
+    seans: {
+      baslangicMs: saat(), sureSn: Math.max(60, Number(g.duration_minutes || 0) * 60), mod: String(g.mode || "Manuel"),
+      frekansHz: Number(g.frequency || 0), yogunlukMt: Number(g.intensity || 0), hastaAdi: ad, hastaTuru: hasta?.species ?? "", bobinler,
+    },
+  });
+  return { ...TAMAM, session: { db_session_id: TANITIM_SEANS_KIMLIGI } };
+}
+
+function hastaYaz(g: Govde) {
+  if (typeof g.name !== "string" || !g.name.trim()) return undefined;
+  const sayac = durum.sayac + 1;
+  const yeni: OrnekHasta = {
+    id: `${TANITIM_KIMLIK_ONEKI}hasta-${sayac}`, name: g.name.trim(), species: String(g.species ?? ""), breed: String(g.breed ?? ""),
+    owner: String(g.owner_name ?? g.owner ?? ""), operator_email: null,
+  };
+  yayinla({ ...durum, hastalar: [yeni, ...durum.hastalar], sayac });
+  return { ...TAMAM, data: yeni, id: yeni.id };
+}
+
+/** Bobin komutu: durdurma her zaman kabul; başlatma / güncelleme yalnız tanıtım seansı sürerken (yoksa "çalıştı" denip bobin durur görünürdü). */
+const bobinKomutu = (g: Govde) => (g.start === false || aktifSeans() ? TAMAM : undefined);
+
+/**
+ * SAHTELENEN YAZMALAR — SAYILI liste (Y709). Burada olmayan yazma tanıtımda gönderilmez ve çağıran BAŞARI GÖRMEZ (`undefined` →
+ * `services/tanitimGecidi` `ret`). Uygulamanın her yazma yolu `tanitimGecidi.INCA62.yollar` kapısında sınıflanır: yeni uç → KIRMIZI.
+ */
+const YAZMALAR: [RegExp, (g: Govde) => unknown][] = [
+  [/^\/session\/start$/, seansiBaslat],
+  [/^\/session\/stop$/, () => (seansiBitir(), TAMAM)],
+  [/^\/hardware\/command$/, (g) => (g.command === "stop_all_coils" ? (seansiBitir(), TAMAM) : undefined)],
+  [/^\/coil\/(batch|\d+\/control)$/, bobinKomutu],
+  [/^\/session\/parametre_guncelle$/, (g) => {
+    if (!durum.seans) return undefined;
+    yayinla({ ...durum, seans: { ...durum.seans, frekansHz: Number(g.frequency ?? durum.seans.frekansHz) } });
+    return TAMAM;
+  }],
+  [/^\/session\/notes$/, (g) => {
     const son = durum.biten[durum.biten.length - 1];
     if (son) yayinla({ ...durum, biten: [...durum.biten.slice(0, -1), { ...son, notes: String(g.notes ?? "") }] });
-    return { status: "success", tanitim: true };
-  }
-  if (yol === "/patients" && typeof g.name === "string" && g.name.trim()) {
-    const sayac = durum.sayac + 1;
-    const yeni: OrnekHasta = {
-      id: `tanitim-hasta-${sayac}`, name: g.name.trim(), species: String(g.species ?? ""), breed: String(g.breed ?? ""),
-      owner: String(g.owner_name ?? g.owner ?? ""), operator_email: null,
-    };
-    yayinla({ ...durum, hastalar: [yeni, ...durum.hastalar], sayac });
-    return { status: "success", data: yeni, id: yeni.id, tanitim: true };
-  }
-  return { status: "success", tanitim: true };
+    return TAMAM;
+  }],
+  // Örnek analizin kaydı: yazılmaz (geçit buraya yalnız ÖRNEK kaydı yollar — gerçek analiz gerçeğe gider, XS-2).
+  [/^\/ai\/log$/, () => TAMAM],
+  [/^\/patients$/, hastaYaz],
+];
+
+function yazmaYaniti(yol: string, g: Govde): unknown {
+  return YAZMALAR.find(([k]) => k.test(yol))?.[1](g);
 }
 
 /** Tanıtım deposunun değişimine abone kanca (React). */

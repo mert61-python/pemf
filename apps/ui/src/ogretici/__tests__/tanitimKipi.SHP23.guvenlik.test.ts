@@ -12,8 +12,9 @@ jest.mock("@/services/config", () => ({
 }));
 jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn() }));
 
-import { apiDelete, apiGet, apiPost, tanitimGecidiAcik, tanitimGecidiKur } from "@/services/apiClient";
+import { apiDelete, apiGet, apiPost } from "@/services/apiClient";
 import { performEmergencyStop } from "@/services/emergencyStop";
+import { tanitimGecidiAcik, tanitimGecidiKur } from "@/services/tanitimGecidi";
 import { ORNEK_HASTA_KIMLIGI, TANITIM_SEANS_KIMLIGI, tanitimDeposu, tanitimEngeli, tanitimSaatiniKur } from "@/ogretici/tanitimKarti";
 import type { DashboardSnapshot } from "@/types/domain";
 
@@ -46,23 +47,26 @@ afterAll(() => tanitimSaatiniKur(null));
 
 describe("SHP-23 (1) kabul (1) — tanıtımda gerçek karta HİÇ komut gitmez", () => {
   it.each([
-    ["/session/start", { patient_name: "Pamuk", mode: "Manuel", frequency: 15, duration_minutes: 10, coil_ids: [1, 2] }],
-    ["/session/stop", {}],
-    ["/hardware/auto_preset", { target: "x" }],
-    ["/hardware/command", { command: "start_coil", params: { coil_id: 1 } }],
-    ["/coil/batch", { coils: [{ id: 1, start: true }] }],
-    ["/coil/3/control", { start: true }],
-    ["/session/parametre_guncelle", { frequency: 20 }],
-    ["/coil/surus_kipi", { kip: "tek" }],
-    ["/moduller/baslat", { id: "m1" }],
-    ["/ai/pro/start", {}],
-    ["/hardware/selftest", {}],
-    ["/hardware/estop_mandali/sifirla", {}],
-  ])("KRİTİK: tanıtımda POST %s → ağ YOK (sahte kart yanıtlar)", async (yol, govde) => {
+    // Tanıyan sahte kart yanıtlar; tanımadığı yazma başarı DÖNMEZ (Y709 — bütün uçlar: `tanitimGecidi.INCA62.yollar`).
+    ["/session/start", { patient_name: "Pamuk", mode: "Manuel", frequency: 15, duration_minutes: 10, coil_ids: [1, 2] }, true],
+    ["/session/stop", {}, true],
+    ["/hardware/command", { command: "stop_all_coils" }, true],
+    ["/hardware/command", { command: "start_coil", params: { coil_id: 1 } }, false],
+    ["/coil/batch", { coil_ids: [1], start: false }, true],
+    ["/coil/batch", { coil_ids: [1], start: true }, false],
+    ["/coil/3/control", { start: true }, false],
+    ["/session/parametre_guncelle", { frequency: 20 }, false],
+    ["/coil/surus_kipi", { kip: "tek" }, false],
+    ["/moduller/baslat", { id: "m1" }, false],
+    ["/ai/pro/start", {}, false],
+    ["/hardware/selftest", {}, false],
+    ["/hardware/estop_mandali/sifirla", {}, false],
+  ])("KRİTİK: tanıtımda POST %s %j → ağ YOK (sahte kart: %s)", async (yol, govde, taniyor) => {
     expect(tanitimDeposu.ac(null, DIL)).toBeNull();
-    const r = await apiPost<{ status?: string; tanitim?: boolean } | null>(yol, govde, null, { silent: true, durdurma: yol.includes("stop") });
+    const r = await apiPost<{ status?: string; tanitim?: boolean } | null>(yol, govde, null, { silent: true });
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(r).toMatchObject({ status: "success", tanitim: true });
+    if (taniyor) expect(r).toMatchObject({ status: "success", tanitim: true });
+    else expect(r).toBeNull();
   });
 
   it("KARŞIT: tanıtım KAPALIYKEN aynı istek gerçek sunucuya gider (geçit yalnız tanıtımda)", async () => {
@@ -76,7 +80,7 @@ describe("SHP-23 (1) kabul (2) — gerçek kayıt YAZILMAZ; örnek kayıtlar tan
     tanitimDeposu.ac(null, DIL);
     await apiPost("/patients", { name: "Yeni Kedi", species: "Kedi" }, null, { silent: true });
     await apiPost("/session/notes", { notes: "sakin" }, null, { silent: true });
-    await apiPost("/ai/log", { module: "fgs" }, null, { silent: true });
+    await apiPost("/ai/log", { module: "fgs", patient_id: ORNEK_HASTA_KIMLIGI }, null, { silent: true });
     await apiPost("/history/update_notes", { id: 1 }, null, { silent: true });
     await apiPost("/data/import", {}, null, { silent: true });
     await apiPost("/patients/delete_all", {}, null, { silent: true });
@@ -253,8 +257,8 @@ describe("sahte kart — anlık görüntü ve seans yaşam döngüsü", () => {
 
   it("geçidin kendi güvenlik yedeği: yanıtlamayan geçitte bile yazma ağa ÇIKMAZ; geçit kapalıyken DELETE gerçeğe gider", async () => {
     tanitimGecidiKur({ yanitla: () => undefined, acilDurdurGecti: jest.fn() });
-    expect(await apiPost("/bilinmeyen/yazma", {}, null)).toEqual({ status: "success", tanitim: true });
-    expect(await apiDelete("/bilinmeyen/silme", null)).toEqual({ status: "success", tanitim: true });
+    expect(await apiPost("/bilinmeyen/yazma", {}, null)).toBeNull();
+    expect(await apiDelete("/bilinmeyen/silme", null)).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
     tanitimGecidiKur(null);
     await apiDelete("/patients/x", null, { silent: true });

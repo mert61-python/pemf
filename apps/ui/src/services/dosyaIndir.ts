@@ -18,6 +18,7 @@ import * as Sharing from "expo-sharing";
 import { backendBuMakinede } from "@/services/backendKonumu";
 import { authHeaders } from "@/services/apiClient";
 import { guvensizBaglantiBildir, isCleartextAllowed } from "@/services/duzHttpKapisi";
+import { indirmeTanitimdaMi } from "@/services/tanitimGecidi";
 import i18n from "i18next";
 
 export { backendBuMakinede };
@@ -30,6 +31,11 @@ export async function downloadFileWithAuth(
    * yolunu söyler — INC-D-49: "Geçmiş › Seanslar'da «Dışa aktar ▾» …"; ev sahibi profilinde seanslar sekmesi yok). Verilmezse varsayılan ileti. */
   secenek?: { kaydedildi?: (ad: string) => void },
 ): Promise<void> {
+  // INC-A-58 (1): tanıtımda rapor istenmez (gerçek geçmişin dosyası örnek ekrandan inmesin) ve olmayan dosya için "kaydedildi" DENMEZ.
+  if (indirmeTanitimdaMi(url)) {
+    toast?.(i18n.t("ogretici.gecit.raporYok"), "info");
+    return;
+  }
   // D3.39 (B-6.1): rapor indirmesi de düz-HTTP kapısından — üç dal da (masaüstü / tarayıcı / native) X-API-Key + hasta raporu taşır.
   // Genel bir http adresine istek GÖNDERİLMEZ; kullanıcıya bir kez söylenir.
   if (!isCleartextAllowed(url)) {

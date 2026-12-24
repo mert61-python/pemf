@@ -27,7 +27,8 @@ import { OgreticiProvider, useOgretici } from "@/ogretici/OgreticiContext";
 import { OgreticiKatmani, olcucusuz } from "@/ogretici/OgreticiKatmani";
 import { bolumKaydet, defteriBosalt } from "@/ogretici/kayit";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
-import { apiPost, tanitimGecidiAcik } from "@/services/apiClient";
+import { apiPost } from "@/services/apiClient";
+import { tanitimGecidiAcik } from "@/services/tanitimGecidi";
 
 const ADIM = { ekran: null, hedef: null, metin: () => "metin", beklenen: "ileri" as const };
 let o: ReturnType<typeof useOgretici> = null;

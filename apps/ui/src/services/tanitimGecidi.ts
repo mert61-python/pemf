@@ -1,0 +1,96 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * SHP-23 (1) — TANITIM GEÇİDİ (INC-A-58 (1) + INC-A-62 (1)). Tanıtım (öğretici) açıkken uygulamanın BÜTÜN ağ kapıları — `apiClient`
+ * (apiGet / apiPost / apiDelete), `korunanFetch` (AI yüklemeleri, kabin kamerası) ve `dosyaIndir` (PDF / CSV) — önce buraya sorar.
+ *
+ * YAZMA kararı (`yazmaKarari`), sırayla:
+ *  1. GERÇEK ACİL DURDUR (`/hardware/emergency_stop`): geçit O AN (eşzamanlı) kapanır, istek GERÇEK sunucuya gider; ardından gelen
+ *     `stop_all_coils` / `/session/stop` yedekleri de gerçeğe gider. 1. adım (ham `fetch`, emergencyStop.ts) zaten geçitsiz.
+ *  2. `GERCEK_YAZMALAR` (oturum / kimlik, dil tercihi, hata günlüğü, önceden başlamış işin durdurulması): gerçeğe gider — kayıt ya da sürüş
+ *     değildir; yutulursa çıkış, operatör kilidi ve PIN sessizce işlemez (DG-4 / GUV-6).
+ *  3. Yapay zekâ kaydı isteğin BAŞLADIĞI kipe göre (XS-2): gerçek hastada başlayan analizin kaydı tanıtım açılsa da gerçeğe yazılır.
+ *  4. Tanıtım deposunun tanıdığı (sayılı) yollar: örnek yanıt, ağ yok.
+ *  5. TANINMAYAN yazma: gönderilmez, `ret` — çağıran BAŞARI GÖRMEZ (Y709). Tanınmayan DURDURMA ise yutulmaz, gerçeğe gider.
+ * ÖRNEK KAYIT (kimliği `tanitim-…` / negatif) tanıtım kapandıktan sonra gelse de gerçek sunucuya ASLA yazılmaz.
+ *
+ * Bu modül apiClient'e BAĞLI DEĞİL (`duzHttpKapisi` gibi): apiClient'i sahteleyen bir test geçidi sessizce silemesin.
+ */
+export type TanitimYontemi = "GET" | "POST" | "DELETE";
+
+export interface TanitimGecidi {
+  /** Deponun yanıtı; `undefined` = tanımıyor. */
+  yanitla(yontem: TanitimYontemi, yol: string, govde?: unknown): { deger: unknown } | undefined;
+  acilDurdurGecti(): void;
+}
+
+/** `deger`: örnek yanıt (ağ yok) · `ret`: gönderilmedi, çağıran hata görür · `undefined`: gerçek sunucuya. */
+export type GecitKarari = { deger: unknown } | { ret: true } | undefined;
+
+let gecit: TanitimGecidi | null = null;
+/** Tanıtım deposu açılırken kurar, kapanırken `null`. */
+export function tanitimGecidiKur(g: TanitimGecidi | null): void {
+  gecit = g;
+}
+export function tanitimGecidiAcik(): boolean {
+  return gecit !== null;
+}
+
+/** Tanıtımın verdiği hasta kimliği (örnek hasta + tanıtımda eklenenler) — gerçek kimlik (UUID / sayı) böyle başlamaz. */
+export const TANITIM_KIMLIK_ONEKI = "tanitim-";
+export const ornekKimlikMi = (id: unknown): boolean => typeof id === "string" && id.startsWith(TANITIM_KIMLIK_ONEKI);
+
+const ORNEK_YOL = /[/=,](?:tanitim-|-\d)/;
+/** İstek tanıtımın örnek hastasına / örnek seansına mı ait (tanıtım o anda kapalı olsa bile)? */
+function ornekKayitMi(yol: string, govde: unknown): boolean {
+  if (ORNEK_YOL.test(yol)) return true;
+  if (!govde || typeof govde !== "object") return false;
+  const g = govde as { patient_id?: unknown; session_id?: unknown; result_detail?: { tanitim?: unknown } | null };
+  return ornekKimlikMi(g.patient_id) || (typeof g.session_id === "number" && g.session_id < 0) || g.result_detail?.tanitim === true;
+}
+
+const ACIL_DURDUR_YOLU = "/hardware/emergency_stop";
+/** Tanıtımda da GERÇEK sunucuya giden yazmalar: kimlik · dil · hata günlüğü · önceden başlamış işin durdurulması. Hasta kaydı / sürüş GİRMEZ. */
+const GERCEK_YAZMALAR = [
+  /^\/auth\/(desktop-session|exchange)$/, /^\/operators\/(lock|verify)$/, /^\/settings\/arayuz-dili$/, /^\/client\/error$/,
+  /^\/(ai\/pro\/hazirlik|ikiz\/kamera|moduller)\/durdur$/, /^\/moduller\/birak$/,
+];
+const AI_KAYDI = /^\/ai\/log$/;
+
+export function yazmaKarari(yontem: "POST" | "DELETE", yol: string, govde: unknown, durdurma: boolean): GecitKarari {
+  const ornek = ornekKayitMi(yol, govde);
+  if (!gecit) return ornek ? { ret: true } : undefined;
+  const yolu = yol.split("?")[0];
+  if (yolu === ACIL_DURDUR_YOLU) {
+    const g = gecit;
+    gecit = null;
+    g.acilDurdurGecti();
+    return undefined;
+  }
+  if (GERCEK_YAZMALAR.some((k) => k.test(yolu)) || (AI_KAYDI.test(yolu) && !ornek)) return undefined;
+  return gecit.yanitla(yontem, yol, govde) ?? (durdurma ? undefined : { ret: true });
+}
+
+/** OKUMA: tanıtım deposu biliyorsa örnek veri; bilmiyorsa gerçek sunucudan yalnız okuma. */
+export function okumaKarari(yol: string): { deger: unknown } | undefined {
+  return gecit?.yanitla("GET", yol);
+}
+
+/** Tanıtım KAPALIYKEN gönderilmiş gövdeler: 429'da kendiliğinden yinelenen gerçek analiz AYNI gövdeyle gelir → tanıtım yanıtına düşmez (XS-2). */
+const gercekGovdeler = new WeakSet<object>();
+
+/** Ham ağ çağrısı (`korunanFetch`) için karar — tam adres; yol `…/api` sonrasıdır. */
+export function hamKarar(url: string, init?: RequestInit): GecitKarari {
+  const yol = url.replace(/^https?:\/\/[^/]+(?:\/api(?=\/))?/i, "");
+  if ((init?.method ?? "GET").toUpperCase() === "GET") return okumaKarari(yol);
+  const govde = init?.body as unknown;
+  if (govde && typeof govde === "object") {
+    if (!gecit) gercekGovdeler.add(govde);
+    else if (gercekGovdeler.has(govde)) return undefined;
+  }
+  return yazmaKarari("POST", yol, undefined, false);
+}
+
+/** Bu adresten rapor indirilmesin mi: tanıtım açık ya da adres örnek kayda ait. */
+export function indirmeTanitimdaMi(url: string): boolean {
+  return gecit !== null || ORNEK_YOL.test(url.replace(/^https?:\/\/[^/]+/i, ""));
+}

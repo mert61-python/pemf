@@ -7,6 +7,7 @@
 import { Alert, Platform } from "react-native";
 import i18n from "i18next";
 import { emitToast } from "@/services/toastBridge";
+import { hamKarar } from "@/services/tanitimGecidi";
 
 /**
  * Nokta-dörtlü IPv4'ün BAĞLANILACAK oktetleri; değilse null.
@@ -97,12 +98,21 @@ export class GuvensizBaglantiHatasi extends Error {
 
 /** Ham `fetch`in düz-HTTP kapılı biçimi. Ağ adresi (http / https) `isCleartextAllowed`dan geçmezse istek GÖNDERİLMEZ, kullanıcıya bir
  *  kez söylenir ve `GuvensizBaglantiHatasi` fırlatılır (çağıranın catch'i akışı durdurur). Yerel URI'ler (file: / blob: / data: /
- *  content:) ağ değildir — doğrudan okunur. */
+ *  content:) ağ değildir — doğrudan okunur. INC-A-58 (1): ağ çağrısı tanıtım geçidinden de geçer (`tanitimGecidi`): tanıtımda örnek yanıt
+ *  ya da 409 + neden; dosya gerçek sunucuya YÜKLENMEZ. */
 export async function korunanFetch(url: string, init?: RequestInit): Promise<Response> {
   const adres = String(url);
-  if (/^https?:\/\//i.test(adres) && !isCleartextAllowed(adres)) {
-    guvensizBaglantiBildir(adres);
-    throw new GuvensizBaglantiHatasi(adres);
+  if (/^https?:\/\//i.test(adres)) {
+    const tanitim = hamKarar(adres, init);
+    if (tanitim) {
+      const ret = "ret" in tanitim;
+      const govde = ret ? { status: "error", tanitim: true, detail: i18n.t("ogretici.gecit.yapilmaz") } : tanitim.deger;
+      return new Response(JSON.stringify(govde), { status: ret ? 409 : 200, headers: { "Content-Type": "application/json" } });
+    }
+    if (!isCleartextAllowed(adres)) {
+      guvensizBaglantiBildir(adres);
+      throw new GuvensizBaglantiHatasi(adres);
+    }
   }
   return fetch(adres, init);
 }

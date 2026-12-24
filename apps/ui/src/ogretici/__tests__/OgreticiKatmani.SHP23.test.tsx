@@ -13,7 +13,7 @@ const mockNav = jest.fn();
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigateTo: mockNav }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian" }) }));
 const mockSec = jest.fn(async (_d: string) => {
-  mockSecAnindaGecit.push(require("@/services/apiClient").tanitimGecidiAcik());
+  mockSecAnindaGecit.push(require("@/services/tanitimGecidi").tanitimGecidiAcik());
 });
 const mockSecAnindaGecit: boolean[] = [];
 jest.mock("@/components/domain/DilSecimKarti", () => ({ useDilSecimi: () => ({ etkin: "tr", sec: mockSec }) }));
@@ -31,7 +31,7 @@ import { TanitimOnerisi } from "@/ogretici/TanitimOnerisi";
 import { bolumKaydet, defteriBosalt, kaydiOku, OGRETICI_KAYIT_ONEKI } from "@/ogretici/kayit";
 import { kesisir, DELIK_PAYI, type Dikdortgen } from "@/ogretici/karartma";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
-import { tanitimGecidiAcik } from "@/services/apiClient";
+import { tanitimGecidiAcik } from "@/services/tanitimGecidi";
 
 const EKRAN = { x: 0, y: 0, w: 1000, h: 800 };
 const HEDEF: Dikdortgen = { x: 400, y: 200, w: 200, h: 60 };

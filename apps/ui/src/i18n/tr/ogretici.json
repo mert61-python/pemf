@@ -15,6 +15,10 @@
     "mandal": "ACİL DURDUR kilidi açılınca açılır",
     "teyitsiz": "Cihaz durduğunu bildirince açılır"
   },
+  "gecit": {
+    "raporYok": "Tanıtımda dosya oluşturulmaz. Gerçek seansta rapor burada açılır.",
+    "yapilmaz": "Tanıtımda bu işlem yapılmaz; gerçek cihaz ve kayıtlar değişmez."
+  },
   "geri": "‹ Geri",
   "ileri": "İleri",
   "kapanis": {

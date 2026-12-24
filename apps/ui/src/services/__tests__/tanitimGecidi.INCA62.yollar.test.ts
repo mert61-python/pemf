@@ -1,0 +1,260 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * INC-A-62 (1) + INC-A-58 (1) — TANITIM GEÇİDİ KAPISI: uygulamanın kaynağındaki HER yazma isteği (apiPost / apiDelete / modül istemcisi /
+ * `korunanFetch` POST) sınıflıdır ve sınıfı GERÇEK geçit + GERÇEK tanıtım deposuyla ölçülür:
+ *  SAHTE   örnek yanıt, ağ YOK · GERCEK gerçek sunucuya gider (kimlik / dil / hata günlüğü) · RET gönderilmez ve çağıran BAŞARI GÖRMEZ.
+ * Yeni bir yazma ucu eklenince liste eksik kalır → KIRMIZI (sınıfı bilerek seçilir). Y709: tanınmayan yazma sessizce başarı dönmez.
+ */
+import * as fs from "fs";
+import * as path from "path";
+import * as ts from "typescript";
+
+jest.mock("@/services/config", () => ({
+  serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api", bridgeBaseUrl: "http://127.0.0.1:8000/api", websocketUrl: "ws://x" },
+}));
+const mockTost = jest.fn();
+jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => mockTost(...a) }));
+
+const mockIndir = jest.fn(async () => ({ uri: "/tmp/r.pdf", status: 500 }));
+jest.mock("expo-file-system/legacy", () => ({ cacheDirectory: "/tmp/", downloadAsync: () => mockIndir(), deleteAsync: jest.fn(async () => undefined) }));
+jest.mock("expo-sharing", () => ({ isAvailableAsync: jest.fn(async () => false), shareAsync: jest.fn() }));
+
+import { apiDelete, apiPost } from "@/services/apiClient";
+import { downloadFileWithAuth } from "@/services/dosyaIndir";
+import { korunanFetch } from "@/services/duzHttpKapisi";
+import { tanitimDeposu } from "@/ogretici/tanitimKarti";
+
+type Sinif = "SAHTE" | "GERCEK" | "RET";
+const DUR = { start: false }; // bobin DURDURMA gövdesi
+/** Kaynaktaki yazma (yöntem + yol kalıbı; HAM = `korunanFetch` POST) → sınıf [+ örnek gövde]. */
+const YAZMALAR: Record<string, Sinif | [Sinif, unknown]> = {
+  // Oturum / kimlik · dil tercihi · hata günlüğü — yutulursa çıkış, kilit ve PIN sessizce işlemez (DG-4 / GUV-6)
+  "DELETE /auth/desktop-session": "GERCEK", "POST /auth/desktop-session": "GERCEK", "HAM /auth/exchange": "GERCEK",
+  "POST /operators/lock": "GERCEK", "POST /operators/verify": "GERCEK", "POST /settings/arayuz-dili": "GERCEK", "POST /client/error": "GERCEK",
+  // Gerçek durdurma / bırakma: tanıtımdan ÖNCE başlamış iş durdurulabilir kalır
+  "POST /hardware/emergency_stop": "GERCEK", "POST /ai/pro/hazirlik/durdur": "GERCEK", "POST /ikiz/kamera/durdur": "GERCEK",
+  "POST /moduller/durdur": "GERCEK", "POST /moduller/birak": "GERCEK",
+  // Sahte kart + örnek kayıt
+  "POST /session/start": ["SAHTE", { patient_name: "Pamuk", duration_minutes: 5 }], "POST /session/stop": "SAHTE", "POST /session/notes": "SAHTE",
+  "POST /hardware/command": ["SAHTE", { command: "stop_all_coils" }], "POST /coil/batch": ["SAHTE", DUR],
+  "POST /coil/<coilId>/control": ["SAHTE", DUR], "POST /coil/<id>/control": ["SAHTE", DUR],
+  "POST /patients": ["SAHTE", { name: "Yeni" }], "POST /ai/log": ["SAHTE", { patient_id: "tanitim-ornek-1" }],
+  // Tanıtımda yapılmaz
+  "POST /session/parametre_guncelle": "RET", // seanssız; seans sürerken SAHTE — aşağıda ayrıca
+  "POST /hardware/auto_preset": "RET", "POST /hardware/reset_pwm": "RET", "POST /hardware/selftest": "RET", "POST /coil/surus_kipi": "RET",
+  "POST <SIFIRLA_YOLU> @EstopMandalBandi.tsx": "RET", "POST /operators/enroll": "RET",
+  "POST /auth/eslesmis-cihazlar/<encodeURIComponent(c.kimlik)>/kaldir": "RET", "POST /auth/eslestirme-kodu/yenile": "RET",
+  "POST /patients/<id>/delete": "RET", "POST /patients/delete_all": "RET", "POST /patients/delete_bulk": "RET",
+  "POST /history/delete": "RET", "POST /history/delete_bulk": "RET", "POST /history/update_notes": "RET", "POST /history/raporlar_klasoru/ac": "RET",
+  "POST <uc> @TreatmentHistoryScreen.tsx": "RET",
+  "POST /history/<seansId>/sensor_konumu": "RET", "DELETE /history/<seansId>/sensor_konumu/<kayitId>": "RET", "POST /session/sensor_konumu": "RET",
+  "POST /ai/log/delete": "RET", "POST /ai/log/delete_all": "RET", "POST /ai/log/review": "RET",
+  "POST /ai/disease": "RET", "POST /ai/disease/kidney": "RET", "POST /ai/vision/scratch/isit": "RET",
+  "HAM /ai/vision/landmark": "RET", "HAM /ai/sound/cat": "RET", "HAM /ai/vision/scratch": "RET", "HAM /ai/vision/cat_organ": "RET", "HAM /ai/vision/em_fantom": "RET",
+  "HAM /ai/vision/em_petri": "RET", "HAM /ai/vision/histopath": "RET", "HAM /ai/vision/kidney_ct": "RET", "HAM /ai/rna/kidney": "RET", "HAM /ai<endpoint>": "RET",
+  "HAM /ai/ai_pro/frame": "RET", "HAM /settings/kabin-kamerasi<yol>": "RET",
+  "POST /ai/pro/approve": "RET", "POST /ai/pro/calibrate": "RET", "POST /ai/pro/hazirlik/baslat": "RET", "POST /ai/pro/kalibrasyon/isaret": "RET",
+  "POST /ai/pro/kalibrasyon/kare": "RET", "POST /ai/pro/organ": "RET", "POST /ai/pro/propose": "RET", "POST /ai/pro/reject": "RET", "POST /ai/pro/start": "RET",
+  "POST /ai/pro/surdur": "RET", "POST /ai/pro/stop": "RET", // `durdurma: true` ile gelir → gerçeğe gider (aşağıda ayrıca)
+  "POST /ikiz/kamera/baslat": "RET", "POST /moduller/<encodeURIComponent(kimlik)>/sec": "RET", "POST /moduller/baslat": "RET",
+  "POST /moduller/gorunurluk": "RET", "POST /moduller/uygula": "RET",
+  "POST /data/export": "RET", "POST /data/import": "RET", "POST /notifications/clear": "RET", "POST /settings/": "RET", "POST /settings/retention": "RET",
+  "POST /settings/kabin-kamerasi": "RET", "POST /settings/kabin-kamerasi/tara": "RET", "POST /system/recovery-ack": "RET",
+  "POST /system/recovery-code/kaydet": "RET",
+  // Yolu değişken yardımcılar: kalibrasyon kartlarının uçları + modül istemcisinin içi (uçları yukarıda tek tek)
+  "POST <yol> @KabinKalibrasyonPaketi.tsx": "RET", "POST <yol> @KabinKalibrasyonuKarti.tsx": "RET", "POST <yol> @moduller.ts": "RET",
+};
+
+const KOK = path.resolve(__dirname, "../..");
+function kaynaklar(d: string, acc: string[] = []): string[] {
+  for (const ad of fs.readdirSync(d)) {
+    const tam = path.join(d, ad);
+    if (fs.statSync(tam).isDirectory()) {
+      if (ad !== "__tests__" && ad !== "node_modules") kaynaklar(tam, acc);
+    } else if (/\.tsx?$/.test(ad) && !ad.endsWith(".d.ts")) acc.push(tam);
+  }
+  return acc;
+}
+
+/** İfadenin yol kalıpları: sabit parça AYNEN, değişken `<ad>`; koşullu ifade iki kalıp. */
+function kaliplar(e: ts.Expression): string[] {
+  if (ts.isParenthesizedExpression(e)) return kaliplar(e.expression);
+  if (ts.isStringLiteralLike(e)) return [e.text];
+  if (ts.isConditionalExpression(e)) return [...kaliplar(e.whenTrue), ...kaliplar(e.whenFalse)];
+  if (ts.isBinaryExpression(e)) return kaliplar(e.left).flatMap((a) => kaliplar(e.right).map((b) => a + b));
+  if (ts.isTemplateExpression(e)) return [e.head.text + e.templateSpans.map((s) => `<${s.expression.getText()}>${s.literal.text}`).join("")];
+  return [`<${e.getText()}>`];
+}
+
+/** Dosyadaki yazma çağrıları: "POST /yol" / "DELETE /yol" / "HAM /yol"; yolu bütünüyle değişken olan çağrı dosya adıyla ("POST <uc> @Dosya"). */
+function yazmalar(kaynak: string, ad: string): string[] {
+  const sf = ts.createSourceFile(ad, kaynak, ts.ScriptTarget.Latest, true, ad.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const cikti: string[] = [];
+  const gez = (n: ts.Node) => {
+    if (ts.isCallExpression(n) && ts.isIdentifier(n.expression)) {
+      const f = n.expression.text;
+      const [a, b, c] = n.arguments;
+      const yontem =
+        f === "apiPost" ? "POST" : f === "apiDelete" ? "DELETE"
+        : f === "cagir" && c?.kind === ts.SyntaxKind.FalseKeyword ? "POST"
+        : f === "korunanFetch" && b && /\bmethod\s*:/.test(b.getText()) ? "HAM" : null;
+      for (const k of yontem ? kaliplar(a) : []) {
+        const yol = k.replace(/^<[^>]*>(\/api(?=\/))?/, ""); // sunucu tabanı
+        cikti.push(`${yontem} ${yol || `${k} @${path.basename(ad)}`}`);
+      }
+    }
+    ts.forEachChild(n, gez);
+  };
+  gez(sf);
+  return cikti;
+}
+
+const BULUNAN = new Set(kaynaklar(KOK).flatMap((f) => yazmalar(fs.readFileSync(f, "utf8"), f)));
+
+const fetchMock = jest.fn(async (_u: string) => new Response(JSON.stringify({ status: "success", gercek: true }), { status: 200 }));
+const DIL = { ornekHastaAdi: "Pamuk", ornekTur: "Kedi", ornekIrk: "", ornekSahip: "" };
+beforeAll(() => void tanitimDeposu.seridiBagla());
+beforeEach(() => {
+  (globalThis as { fetch?: unknown }).fetch = fetchMock;
+  fetchMock.mockClear();
+  mockTost.mockClear();
+  tanitimDeposu.kapat("kullanici");
+  tanitimDeposu.ac(null, DIL);
+});
+
+it("KRİTİK: kaynaktaki HER yazma isteği sınıflı; listede olup kaynakta olmayan yok", () => {
+  expect(BULUNAN.size).toBeGreaterThan(60); // tarayıcı çalışıyor
+  expect([...BULUNAN].sort()).toEqual(Object.keys(YAZMALAR).sort());
+});
+
+it.each(Object.entries(YAZMALAR).map(([k, v]) => [k, ...(Array.isArray(v) ? v : [v, {}])] as [string, Sinif, unknown]))(
+  "tanıtımda %s → %s", async (kalip, sinif, govde) => {
+    const [yontem, ham] = kalip.replace(/ @.*$/, "").split(" ");
+    const yol = ham.replace(/<[^>]*>/g, "1").replace(/^(?!\/)/, "/");
+    const yedek = { yedek: true };
+    let r: unknown;
+    let kod = 200;
+    if (yontem === "HAM") {
+      const y = await korunanFetch(`http://127.0.0.1:8000/api${yol}`, { method: "POST", body: new FormData() });
+      kod = y.status;
+      r = await y.json();
+    } else if (yontem === "DELETE") r = await apiDelete<unknown>(yol, yedek);
+    else r = await apiPost<unknown>(yol, govde, yedek);
+    expect(fetchMock).toHaveBeenCalledTimes(sinif === "GERCEK" ? 1 : 0);
+    if (sinif === "GERCEK") expect(String(fetchMock.mock.calls[0][0])).toBe(`http://127.0.0.1:8000/api${yol}`);
+    else if (sinif === "SAHTE") expect(r).toMatchObject({ status: "success", tanitim: true });
+    else if (yontem === "HAM") {
+      expect(kod).toBe(409);
+      expect(r).toEqual({ status: "error", tanitim: true, detail: "Tanıtımda bu işlem yapılmaz; gerçek cihaz ve kayıtlar değişmez." });
+    } else {
+      expect(r).toBe(yedek); // başarı DÖNMEZ
+      expect(mockTost).toHaveBeenCalledWith("Tanıtımda bu işlem yapılmaz; gerçek cihaz ve kayıtlar değişmez.", "info");
+    }
+  });
+
+describe("ret, çağıranın istediği biçimde söylenir", () => {
+  it("silent → tost yok; gerekceyiCagiranGosterir → yalnız onHttpError(409, neden)", async () => {
+    await apiPost("/hardware/selftest", {}, null, { silent: true });
+    const hata = jest.fn();
+    await apiPost("/hardware/selftest", {}, null, { gerekceyiCagiranGosterir: true, onHttpError: hata });
+    expect(mockTost).not.toHaveBeenCalled();
+    expect(hata).toHaveBeenCalledWith(409, "Tanıtımda bu işlem yapılmaz; gerçek cihaz ve kayıtlar değişmez.");
+  });
+
+  it("KRİTİK: tanınmayan DURDURMA yutulmaz — gerçeğe gider (`/ai/pro/stop`, `durdurma: true`)", async () => {
+    await apiPost("/ai/pro/stop", {}, null, { durdurma: true });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("bobin komutu + canlı parametre: yalnız tanıtım seansı sürerken örnek yanıt", () => {
+  it("seanssız BAŞLAT ret; seansta kabul ve frekans örnek karta işlenir", async () => {
+    expect(await apiPost("/coil/3/control", { start: true }, null)).toBeNull();
+    await apiPost("/session/start", { frequency: 10, duration_minutes: 5, coil_ids: [3] }, null);
+    expect(await apiPost("/coil/3/control", { start: true }, null)).toMatchObject({ status: "success" });
+    expect(await apiPost("/session/parametre_guncelle", { frequency: 22 }, null)).toMatchObject({ status: "success" });
+    expect(tanitimDeposu.durum().seans?.frekansHz).toBe(22);
+    expect(await apiPost("/session/parametre_guncelle", {}, null)).toMatchObject({ status: "success" });
+    expect(tanitimDeposu.durum().seans?.frekansHz).toBe(22); // frekanssız güncelleme değeri silmez
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("XS-2 — yapay zekâ kaydı isteğin BAŞLADIĞI kipe göre", () => {
+  const TABAN = "http://127.0.0.1:8000/api";
+  it("KRİTİK: gerçek hastada başlayan analizin kaydı tanıtım AÇIKKEN gerçeğe yazılır (kayıp yok)", async () => {
+    await apiPost("/ai/log", { patient_id: "u-mia", result_detail: { fgs_total: 2 } }, null);
+    await apiPost("/ai/log", { patient_id: "", result_detail: {} }, null); // hasta seçilmeden yapılan gerçek analiz
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["örnek hasta", "/ai/log", { patient_id: "tanitim-ornek-1" }],
+    ["hastasız örnek analiz", "/ai/log", { patient_id: "", result_detail: { tanitim: true } }],
+    ["örnek hastayla seans", "/session/start", { patient_id: "tanitim-hasta-2" }],
+    ["örnek seansın notu", "/session/notes", { session_id: -1, notes: "x" }],
+    ["örnek hasta yolu", "/patients/tanitim-ornek-1/delete", {}],
+    ["örnek seans yolu", "/history/-2/sensor_konumu", null],
+  ])("KRİTİK: %s — tanıtım KAPANDIKTAN sonra gelen yazma gerçeğe gitmez, sessizdir", async (_ad, yol, govde) => {
+    tanitimDeposu.kapat("kullanici");
+    expect(await apiPost(yol, govde, null)).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mockTost).not.toHaveBeenCalled();
+  });
+
+  it("KARŞIT: tanıtım kapalıyken gerçek kayıtlar gider", async () => {
+    tanitimDeposu.kapat("kullanici");
+    await apiPost("/session/notes", { session_id: 12, notes: "x" }, null);
+    await apiPost("/patients/9f-tanitim-1/delete", {}, null);
+    await korunanFetch(`${TABAN}/ai/vision/landmark`, { method: "POST", body: new FormData() });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("KRİTİK: gerçek analizin 429 yinelemesi (AYNI gövde) tanıtıma düşmez; yeni gövde düşer", async () => {
+    tanitimDeposu.kapat("kullanici");
+    const govde = new FormData();
+    await korunanFetch(`${TABAN}/ai/vision/scratch`, { method: "POST", body: govde });
+    tanitimDeposu.ac(null, DIL);
+    await korunanFetch(`${TABAN}/ai/vision/scratch`, { method: "POST", body: govde });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect((await korunanFetch(`${TABAN}/ai/vision/scratch`, { method: "POST", body: new FormData() })).status).toBe(409);
+    expect((await korunanFetch(`${TABAN}/ai/vision/scratch`, { method: "POST", body: "metin" })).status).toBe(409);
+    expect((await korunanFetch(`${TABAN}/ai/vision/scratch`, { method: "POST" })).status).toBe(409);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("rapor indirme (PDF / CSV)", () => {
+  const YOK = "Tanıtımda dosya oluşturulmaz. Gerçek seansta rapor burada açılır.";
+  it("KRİTİK: tanıtımda rapor İSTENMEZ (gerçek geçmişin dosyası inmez), 'kaydedildi' DENMEZ; örnek seansın raporu kapandıktan sonra da istenmez", async () => {
+    const tost = jest.fn();
+    const kaydedildi = jest.fn();
+    await downloadFileWithAuth("http://127.0.0.1:8000/api/history/export_pdf?session_ids=12", "r.pdf", tost, { kaydedildi });
+    tanitimDeposu.kapat("kullanici");
+    await downloadFileWithAuth("http://127.0.0.1:8000/api/history/export_pdf?session_ids=-2", "r.pdf", tost, { kaydedildi });
+    await downloadFileWithAuth("http://127.0.0.1:8000/api/history/-2/coil_runs.csv", "r.csv", undefined);
+    expect(tost.mock.calls).toEqual([[YOK, "info"], [YOK, "info"]]);
+    expect(kaydedildi).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mockIndir).not.toHaveBeenCalled();
+  });
+
+  it("KARŞIT: tanıtım kapalıyken gerçek rapor istenir (tireli tarih örnek kimlik SANILMAZ)", async () => {
+    tanitimDeposu.kapat("kullanici");
+    await downloadFileWithAuth("http://127.0.0.1:8000/api/history/export_pdf?session_ids=12&from=2026-12-01", "r.pdf");
+    expect(mockIndir).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("korunanFetch okuma + yerel adres", () => {
+  it("GET: depo biliyorsa örnek, bilmiyorsa gerçek; yerel dosya (blob: / file:) geçide girmez", async () => {
+    const y = await korunanFetch("http://127.0.0.1:8000/api/patients?limit=5");
+    expect(y.status).toBe(200);
+    expect(await y.json()).toMatchObject({ data: [{ name: "Pamuk" }] });
+    expect(fetchMock).not.toHaveBeenCalled();
+    await korunanFetch("http://127.0.0.1:8000/api/system/info", { headers: {} });
+    await korunanFetch("blob:http://127.0.0.1/x");
+    await korunanFetch("file:///x/api/patients");
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+});
