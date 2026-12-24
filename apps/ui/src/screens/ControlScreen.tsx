@@ -47,7 +47,8 @@ import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
 import { bobinOlcumAlanlari } from "@/utils/kabinSensoru";
 
 // ─── Tab types ────────────────────────────────────────────────────────────────
-type TabKey = "automatic" | "manual" | "aipro";
+// TESTID-G7-G6 / SHP-24: "sablon" (Kayıtlı ayarım, B:G7b) türde açık — sekme girdisini B ekler (TABS); kimlik `kontrol-sekme-<anahtar>`.
+type TabKey = "automatic" | "manual" | "aipro" | "sablon";
 /** KT1b (Y402): okunan bobin değeri — süre her zaman dolu (toplu kaynakta üst satırın süresi). */
 type BobinOkumasi = BobinParametresi & { durationMinutes: number };
 
@@ -72,7 +73,8 @@ type BobinOkumasi = BobinParametresi & { durationMinutes: number };
 const TABS: { key: TabKey; label: string; icon: string }[] = [
   // UX-014 (Y562 karar 9): sekme adı "Hazır ayar (literatür)"; seans MODU değeri / gösterimi "Otomatik" AYNEN (kayıt + geçmiş).
   { key: "automatic", get label() { return i18n.t("kontrol.sekme.hazirAyar"); }, icon: "🤖" },
-  { key: "manual",    get label() { return i18n.t("kontrol.sekme.manuel"); },   icon: "🎛" },
+  // SHP-12 c (a): "🎛" renkli emoji (koyu gri düğmeler) koyu zeminde görünmüyordu → metin sunumlu glif, sekme yazısının renginde.
+  { key: "manual",    get label() { return i18n.t("kontrol.sekme.manuel"); },   icon: "⚙\uFE0E" },
   { key: "aipro",     get label() { return i18n.t("kontrol.sekme.aiPro"); },   icon: "🎯" },
 ];
 
@@ -872,8 +874,9 @@ export function ControlScreen() {
             accessibilityRole="tab"
             accessibilityState={{ selected: activeTab === tab.key }}
             accessibilityLabel={tab.label}
+            testID={`kontrol-sekme-${tab.key}`}
           >
-            <Text style={styles.tabIcon}>{tab.icon}</Text>
+            <Text style={[styles.tabIcon, styles.tabLabel, activeTab === tab.key && styles.tabLabelActive, styles.tabIconBoyut]}>{tab.icon}</Text>
             {/* SHP-13 (SESSİZ ölçü 22-12): web `adjustsFontSizeToFit` uygulamaz → tek satırda "Hazır ayar (literatür)" 360'ta kesikti. */}
             <Text style={[styles.tabLabel, activeTab === tab.key && styles.tabLabelActive]} numberOfLines={2} adjustsFontSizeToFit>
               {tab.label}
@@ -1263,6 +1266,7 @@ const styles = StyleSheet.create({
   },
   tabActive: { backgroundColor: "#1e3a5f" },
   tabIcon: { fontSize: rf(18) },
+  tabIconBoyut: { fontSize: rf(18), fontWeight: "400" }, // yazı rengini alır, boyutu simge boyu (SHP-12 c (a))
   tabLabel: { color: colors.textMuted, fontSize: typography.small, fontWeight: "600", textAlign: "center" },
   tabLabelActive: { color: colors.primary, fontWeight: "700" },
 

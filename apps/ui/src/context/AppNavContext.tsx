@@ -25,7 +25,7 @@ export interface SelectedPatient {
  * (`/ai/pro/status`) okunur — bellek yalnız seçimleri taşır.
  */
 export interface KontrolHafizasi {
-  sekme?: "automatic" | "manual" | "aipro";
+  sekme?: "automatic" | "manual" | "aipro" | "sablon"; // "sablon": SHP-24 Kayıtlı ayarım (B:G7b) — A açtı (B AppNavContext'e yazamaz)
   aiPro?: { hedefModeli: string; kosulsuz: boolean; frek: number; duration: string; organId: number };
   /** Y469 (sahip, tezgâh 09-12): Manuel sekmenin "Toplu Uygulama" satırı + bobin seçimi — hasta seçmek için Hastalar'a gidip dönünce SİLİNMEZ. */
   manuel?: { freq: string; duty: string; phase: string; duration: string; secili: number[] };
