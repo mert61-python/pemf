@@ -151,7 +151,12 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   // ── Seçili hasta yok → KAPI (soft kipte çocuklar yine render edilir) ────────
 }
 
-export function PatientGate({ children, soft = false }: { children: React.ReactNode; soft?: boolean }) {
+export function PatientGate({ children, soft = false, seansSuruyor = false }: {
+  children: React.ReactNode;
+  soft?: boolean;
+  /** SHP-12 c (c): seans sürerken (hasta seçili değilken) kart içeriğin ALTINA iner — seans kartı / durdurma üstte kalır. */
+  seansSuruyor?: boolean;
+}) {
   const { t } = useTranslation();
   const { selectedPatient, navigateTo, setSelectedPatient } = useAppNav();
   const { isExpert, isResearcher } = useUserMode();
@@ -183,8 +188,7 @@ export function PatientGate({ children, soft = false }: { children: React.ReactN
   const secici = <OrnekSecici onKapat={() => setAcik(false)} />;
 
   if (!selectedPatient?.name) {
-    return (
-      <>
+    const kart = (
         <Card style={styles.gate}>
           <View style={styles.gateHead}>
             <PawPrint color={colors.primary} size={rs(20)} />
@@ -215,7 +219,13 @@ export function PatientGate({ children, soft = false }: { children: React.ReactN
             </View>
           )}
         </Card>
+    );
+    // Y469: çocuklar HER durumda parçanın 2. konumunda; SHP-12 c (c): seans sürerken kart 3. konuma (içeriğin altına) iner.
+    return (
+      <>
+        {seansSuruyor ? null : kart}
         {soft ? children : null}
+        {seansSuruyor ? kart : null}
       </>
     );
   }

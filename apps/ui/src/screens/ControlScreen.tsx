@@ -822,7 +822,7 @@ export function ControlScreen() {
           ⚠️ Sert kapı burada TEHLİKELİ olurdu: hasta seçili değilken ACİL DURDUR butonu da
           gizlenir, bobinler çalışırken operatör onlara ULAŞAMAZDI. Seansı asıl engelleyen
           şey başlatma yolundaki `requirePatient` sert kontrolüdür. */}
-      <PatientGate soft>
+      <PatientGate soft seansSuruyor={isActive}>
       {/* ── Active Session Progress ────────────────────────────── */}
       {/* DONANIM UYARISI: kart yalnız KENDİ seans state'ine (useSessionControl) bakıyordu. AI Pro,
           AI-Auto, fiziksel kontrol veya başka bir istemci bobinleri enerjileyebilir ama session_*

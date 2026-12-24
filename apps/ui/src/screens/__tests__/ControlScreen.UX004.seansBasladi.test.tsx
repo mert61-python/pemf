@@ -49,7 +49,10 @@ jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel:
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
-jest.mock("@/components/domain/PatientGate", () => ({ PatientGate: ({ children }: { children: React.ReactNode }) => children }));
+let mockKapi: { seansSuruyor?: boolean } = {};
+jest.mock("@/components/domain/PatientGate", () => ({
+  PatientGate: (p: { children: React.ReactNode; seansSuruyor?: boolean }) => { mockKapi = p; return p.children; },
+}));
 
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
@@ -117,6 +120,17 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     const u = render(<ControlScreen />);
     await act(async () => {});
     expect(u.queryByText("Seans sürüyor")).not.toBeNull();
+  });
+
+  it("SHP-12 c (c): Kontrol hasta kapısına seansın sürdüğünü bildirir (kart içeriğin altına iner)", async () => {
+    mockAktif = true;
+    render(<ControlScreen />);
+    await act(async () => {});
+    expect(mockKapi.seansSuruyor).toBe(true);
+    mockAktif = false;
+    render(<ControlScreen />);
+    await act(async () => {});
+    expect(mockKapi.seansSuruyor).toBe(false);
   });
 
   it("KARŞIT: seans yokken satır YOK", async () => {
