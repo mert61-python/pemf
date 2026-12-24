@@ -101,7 +101,15 @@ export const zatenSilinmisHasta = (): string => i18n.t("hasta.silme.zatenSilinmi
 export function PatientScreen() {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { navigateTo, setSelectedPatient } = useAppNav();
+  const { navigateTo, selectedPatient, setSelectedPatient } = useAppNav();
+  // INC-D-65 (Y701): SİLİNEN hayvan seçili kalmaz — kalsaydı sonraki analiz / seans silinmiş kimliğe yazılırdı. Karar silme BİTTİĞİNDEKİ
+  // seçime bakar (istek sürerken başka hasta seçildiyse o kalır); anahtar listeninkiyle aynı (kimlik, kimliksiz eski kayıtta ad).
+  const seciliHasta = useRef(selectedPatient);
+  seciliHasta.current = selectedPatient;
+  const silinenSeciliyseBirak = (silinenler: readonly string[] | "hepsi") => {
+    const anahtar = seciliHasta.current?.id || seciliHasta.current?.name;
+    if (anahtar && (silinenler === "hepsi" || silinenler.includes(anahtar))) setSelectedPatient(null);
+  };
   const { userMode, isExpert, isResearcher } = useUserMode();
   // SG.G1 / G2: kapsam düğmelerinin dili profile göre (araştırmada "Tüm Ekip" / "Benim Örneklerim"; veteriner metinleri AYNEN).
   const evSahibi = userMode === "pet_owner";
@@ -345,9 +353,11 @@ export function PatientScreen() {
       { silent: true, onHttpError: (durum, detay) => { hata.durum = durum; hata.detay = detay || ""; } });
     if (res.status === "success" || res.status === undefined) {
       showToast(t("hasta.sil.silindi"), "success");
+      silinenSeciliyseBirak([id]);
       loadPatients();
     } else if (hata.durum === 404) {
       showToast(zatenSilinmisHasta(), "info");
+      silinenSeciliyseBirak([id]);
       loadPatients();
     } else {
       showToast(hata.detay || t("hasta.sil.silinemedi"), "error");
@@ -364,6 +374,7 @@ export function PatientScreen() {
     const res = await apiPost<{ status: string; vacuum_ok?: boolean }>(`/patients/delete_all`, { confirm: "DELETE_ALL" }, { status: "error" });
     if (res.status === "success") {
       showToast(t("hasta.sil.tumuSilindi"), "success");
+      silinenSeciliyseBirak("hepsi");
       // ⚠️ D2.57 (B-3.109): silme GERÇEKLEŞTİ ama VACUUM düştüyse (disk dolu / G-Ç) bu AYRICA söylenir — silinen veri dosyanın boş
       // sayfalarında kalabilir. Eskiden backend bu durumda "error" dönüyor, ekran "başarısız" deyip listeyi yenilemiyordu.
       if (res.vacuum_ok === false) {
@@ -551,6 +562,7 @@ export function PatientScreen() {
         n === kimlikler.length ? t("hasta.sil.silindiSayi", { count: n }) : t("hasta.sil.kismenSilindi", { n, toplam: kimlikler.length }),
         "success",
       );
+      silinenSeciliyseBirak(kimlikler);
       secim.temizle();
       loadPatients();
     } else {
