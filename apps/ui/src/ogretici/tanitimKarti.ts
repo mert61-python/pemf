@@ -31,6 +31,8 @@ export const ORNEK_HASTA_KIMLIGI = `${TANITIM_KIMLIK_ONEKI}ornek-1`;
 export { ornekKimlikMi } from "@/services/tanitimGecidi";
 /** Tanıtım seansı DB kimliği — gerçek kimlik pozitif tam sayıdır; tanıtımınki negatif (gözlem notu gerçek kayda bağlanamaz). */
 export const TANITIM_SEANS_KIMLIGI = -1;
+/** Bölüm başında eklenen "dün bitmiş" örnek seansın kimliği — Geçmiş'teki satırı (`gecmis-ac-<kimlik>`) bununla bulunur. */
+export const ORNEK_GECMIS_KIMLIGI = -2;
 
 interface OrnekHasta {
   id: string;
@@ -188,8 +190,7 @@ export const tanitimDeposu = {
     const s: TanitimSeansi = {
       baslangicMs: saat() - 24 * 3_600_000, sureSn: 20 * 60, mod: "Otomatik", frekansHz: 50, yogunlukMt: 1, hastaAdi: h.name, hastaTuru: h.species, bobinler: [],
     };
-    const sayac = durum.sayac + 1;
-    yayinla({ ...durum, biten: [bitenSatiri(-(sayac + 1), s, saat())], sayac });
+    yayinla({ ...durum, biten: [bitenSatiri(ORNEK_GECMIS_KIMLIGI, s, saat())], sayac: durum.sayac + 1 }); // sonrakiler -3'ten başlar
   },
   /** Bölümün örnek hastası — ürünün kayıt ucuyla aynı yoldan. */
   ornekHastaEkle: (name: string, species: string) => void tanitimDeposu.yanitla("POST", "/patients", { name, species }),

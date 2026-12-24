@@ -10,7 +10,7 @@
 import i18n from "@/i18n";
 import { bolumKaydet } from "@/ogretici/kayit";
 import type { Adim, Bolum, Hedef } from "@/ogretici/motor";
-import { ORNEK_HASTA_KIMLIGI, tanitimDeposu, type TanitimDurumu } from "@/ogretici/tanitimKarti";
+import { ORNEK_GECMIS_KIMLIGI, ORNEK_HASTA_KIMLIGI, tanitimDeposu, type TanitimDurumu } from "@/ogretici/tanitimKarti";
 
 const ornekHastaAdi = () => tanitimDeposu.durum().hastalar.find((h) => h.id === ORNEK_HASTA_KIMLIGI)?.name;
 const seansSuruyor = (d: TanitimDurumu) => d.seans !== null;
@@ -18,7 +18,7 @@ const seansBitti = (d: TanitimDurumu) => d.seans === null;
 
 const HASTA_SEC: Hedef = { ad: () => i18n.t("hasta.sozluk.klinik.secKisa") };
 const ORNEK_HASTA_SATIRI: Hedef = { ad: () => i18n.t("hasta.kapi.secEtiketi", { name: ornekHastaAdi() }), kap: "hasta-secici-liste" };
-const SEANS_SATIRI: Hedef = { ad: () => i18n.t("seans.gecmis.detayiAc") };
+const SEANS_SATIRI: Hedef = `gecmis-ac-${ORNEK_GECMIS_KIMLIGI}`; // satırın adı seansın içeriğini de okur → adla aranmaz
 const SEANS_PDF: Hedef = { ad: () => i18n.t("seans.gecmis.pdfEtiketi") };
 const durdur = (kap: string): Hedef => ({ ad: () => i18n.t("seans.kart.durdurEtiketi"), kap });
 
