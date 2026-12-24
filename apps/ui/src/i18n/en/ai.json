@@ -1531,6 +1531,8 @@
   },
   "retikulosit": {
     "agrege": "Aggregate Reticulocytes: {{sayi}}",
+    "azHucre": "Only {{n}} cells were counted — capture a wider area",
+    "azHucreMetin": "The ratio is not reliable with few cells; the ratio and interpretation are given once at least {{asgari}} cells are counted.",
     "dusuk": "The reticulocyte ratio appears to be in the low-to-normal range. If anemia is present it may be non-regenerative; a definitive interpretation requires clinical context.",
     "eritrosit": "Erythrocytes: {{sayi}}",
     "nokta": "The numbers belong to a single microscope field and are not a diagnostic reference range.",

@@ -1531,6 +1531,8 @@
   },
   "retikulosit": {
     "agrege": "Agrege Retikülosit: {{sayi}}",
+    "azHucre": "Yalnız {{n}} hücre sayıldı — daha geniş alan çekin",
+    "azHucreMetin": "Oran az hücrede güvenilir değil; en az {{asgari}} hücre sayılınca oran ve yorum verilir.",
     "dusuk": "Retikülosit oranı düşük–normal aralıkta görünüyor. Anemi varsa non-rejeneratif olabilir; kesin yorum klinik bağlam gerektirir.",
     "eritrosit": "Eritrosit: {{sayi}}",
     "nokta": "Sayılar tek bir mikroskop alanına aittir, tanısal referans aralığı değildir.",
