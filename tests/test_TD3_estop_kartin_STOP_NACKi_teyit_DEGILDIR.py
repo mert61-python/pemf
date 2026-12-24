@@ -209,6 +209,9 @@ def ortam(monkeypatch):
 
         core._stm_dogrulama_sonucu = _dogrulama_gozlemi
         t = threading.Thread(target=core._hw_sender_worker, daemon=True, name="test-HWSender-TD3")
+        # INC-D-72: üretimde `HeadlessCore.__init__` atar. Atanmazsa E-stop göndericiyi "ÖLÜ" sanıp İKİNCİ çalışanı başlatır; onun
+        # `connect_serial`'ı bağlantıyı düşürür ve yük altında ilk çalışandan önce sıra alırsa STOP porta HİÇ yazılmaz (3 'yük kırmızısı').
+        core._hw_sender_thread = t
         t.start()
         hc = HardwareController(core)
         calisan.append((core, t, hc))
@@ -246,7 +249,10 @@ def ortam(monkeypatch):
 def _estop(o):
     t0 = time.monotonic()
     sonuc = o.api._emergency_stop_all("manual")
-    return sonuc, time.monotonic() - t0, t0
+    sure = time.monotonic() - t0
+    # INC-D-72: gönderici CANLI — E-stop yeniden başlatma yapmış olamaz (yapsaydı ölçülen, ürünün değil aparatın yolu olurdu).
+    assert o.core._hw_son_canlandirma == 0.0, "aparat: ACİL DURDUR canlı göndericiyi ölü sanıp ikincisini başlattı"
+    return sonuc, sure, t0
 
 
 def test_KRITIK_kart_STOPu_NACKlerse_confirmed_FALSE_ve_EYLEM_metni(ortam):
