@@ -12,7 +12,7 @@ jest.mock("@/services/apiClient", () => ({
   authHeaders: jest.fn(() => ({})),
   platformAlert: jest.fn(),
   platformConfirm: jest.fn(async () => true),
-  AI_TIMEOUT_MS: 120000,
+  AI_TIMEOUT_MS: 2000, // askıda kalan yanıtın sayacı süreci açık tutmasın (jest 2 dk kapanmıyordu)
   aiHataMesaji: jest.fn(() => "hata"),
 }));
 jest.mock("@/services/config", () => ({
@@ -138,7 +138,7 @@ describe.each([["Termal", "Değerlendir"], ["Kedi Organ", "Değerlendir"]])("%s 
   it("KRİTİK SIRA: eski görüntünün geç SONUCU yeni görüntüde gösterilmez ama kayda gider", async () => {
     const { u, yanitla } = await ucusta(modul, dugme);
     await sec(u, "file:///b.jpg");
-    await yanitla(true, { status: "success", n_organs: 7, organs: {}, prediction: "healthy", prob: 0.9, image_base64: "ESKISONUC" });
+    await yanitla(true, { status: "success", n_organs: 7, organs: [], prediction: "healthy", prob: 0.9, image_base64: "ESKISONUC" });
     expect(JSON.stringify(u.toJSON())).not.toContain("ESKISONUC");
     expect(kayitlar()).toHaveLength(1);
   });
