@@ -1664,7 +1664,22 @@
    "metin": 4,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Geri yükleme cihazda sürüyor olabilir — bitince kayıtlar görünür. İşlemi tekrarlamayın ve uygulamayı yeniden başlatmayın; birkaç dakika sonra Seans Geçmişi'ni yenileyin.",
+     "sonra": [
+      "ayarlar.veriTasima.iceZamanAsimi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — INC-E-30 (Y663, A:G5b-1b DG-3): B4 Geçmiş kabuğundan sonra menüde 'Seans Geçmişi' yok; yönlendirme gerçek yolu söyler ('Geçmiş › Seanslar'); öteki cümleler aynen — bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
+     "once": "Bağlantı koptu — geri yükleme cihazda başlamış olabilir. İşlemi tekrarlamayın; bağlantı dönünce birkaç dakika sonra Seans Geçmişi'ni yenileyin.",
+     "sonra": [
+      "ayarlar.veriTasima.iceAgHatasi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — INC-E-30 (Y663, A:G5b-1b DG-3): B4 Geçmiş kabuğundan sonra menüde 'Seans Geçmişi' yok; yönlendirme gerçek yolu söyler ('Geçmiş › Seanslar'); öteki cümleler aynen — bilinçli içerik değişikliği, gerileme değil"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/components/domain/ObservationNotesModal.tsx": {
