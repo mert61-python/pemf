@@ -65,6 +65,7 @@ describe("SHP-22 bildirimKarari", () => {
     expect(g("Şimşek geldi; XŞimşek 1Şimşek Şimşek2 Şimşekğ kaldı (Şimşek)", "Şimşek")).toBe("— geldi; XŞimşek 1Şimşek Şimşek2 Şimşekğ kaldı (—)");
     expect(g("Ada Ada Ada", "Ada")).toBe("— — —");
     expect(g("Ali Veli durdu", "Ali Veli", "Ali")).toBe("— durdu");
+    expect(g("A bobini durdu", "A")).toBe("A bobini durdu"); // tek harf ad sayılmaz (uyarıyı bozmasın)
   });
 
   it("tercih: kapalı kanal gösterilmez; BLD-5 ayrı seçim (varsayılan AÇIK)", () => {
