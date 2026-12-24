@@ -28,7 +28,7 @@
     "pdfKaydet": "Save as PDF",
     "pencereBaslik": "Recovery code",
     "sonraHatirlat": "Remind me later",
-    "sonraHatirlatEtiketi": "Remind me later: hides it for this session; it comes back when the app is reopened",
+    "sonraHatirlatEtiketi": "Remind me later: hides it until the app is restarted, then it comes back",
     "soruAlinamadi": "The verification question could not be loaded — close the window and open it again.",
     "talimat": "Save this code in your password manager, or write it down and keep it in a safe. Do not keep it only on this computer.",
     "telefonSatiri": "A security task is waiting on the computer ›",
