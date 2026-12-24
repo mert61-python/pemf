@@ -53,7 +53,7 @@ export interface ProfilSozlugu {
    *  bugünkü "Bilinmeyen Hasta" (petri seansı geçmişte "Bilinmeyen Hasta" görünüyordu). */
   sahipsizKayit: string;
   /** ODD K-2 (ODK-B keşfi 18-11): araştırmada menü "Hastalar", arama "Hasta veya Sahip Ara…", boş liste "Henüz hasta kaydı yok.",
-   *  Ana Ekran "Hasta Özeti", geçmiş araması "Hasta, Not veya Tarih ara…" — sayfa ise "Örnek / Denek Kayıtları". Klinik / ev sahibi AYNEN. */
+   *  Ana Ekran "Hasta Özeti", geçmiş araması "Hasta, Not veya Tarih ara…" — sayfa ise "Örnek Kayıtları" (INC-A-42). Klinik / ev sahibi AYNEN. */
   menuAd: string;
   araYer: string;
   araEtiketi: string;

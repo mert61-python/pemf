@@ -849,6 +849,13 @@
    "muaf": [],
    "birlesikIstisna": [
     {
+     "once": "Örnek / Denek Kayıtları",
+     "sonra": [
+      "kabuk.sayfa.ornekler"
+     ],
+     "gerekce": "TR DEĞİŞTİ — INC-A-42 (Y677 · E:G5b-5 K-e36, UX-041 tek terim): araştırma kaydı 'Örnek' (sözlük 'Örnek Veritabanı', seçici 'Örnek:'); 'Örnek / Denek Kayıtları' → 'Örnek Kayıtları'. Bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
      "once": "Akıllı Teşhis",
      "sonra": [
       "kabuk.menu.akilliTeshis"

@@ -76,7 +76,9 @@ describe("profile göre metin", () => {
     expect(sayfaBasligi("veterinarian", "kpi").subtitle).toBe("Cihaz ve klinik göstergeleri.");
     expect(sayfaBasligi("veterinarian", "patients").title).toBe("Hasta Kayıtları");
     expect(sayfaBasligi(null, "dashboard").subtitle).toBe("Bugün Hangi Dostumuza Seans Yapıyoruz?");
-    expect(sayfaBasligi("researcher", "patients").title).toBe("Örnek / Denek Kayıtları");
+    // INC-A-42 (Y677 · E:G5b-5 K-e36, UX-041 tek terim): "Örnek / Denek Kayıtları" → "Örnek Kayıtları" (sözlük "Örnek Veritabanı" ile aynı terim).
+    expect(sayfaBasligi("researcher", "patients").title).toBe("Örnek Kayıtları");
+    expect(`${sayfaBasligi("researcher", "patients").title}`).not.toMatch(/Denek/);
   });
 
   // B4 (G5b-1a): Seans Geçmişi + AI Geçmişi TEK sayfa "Geçmiş" (sekmeli). Ev sahibinin Geçmiş'i yalnız yapay zekâ → başlık eskisi gibi, "Seanslar" DEMEZ.
