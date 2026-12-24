@@ -144,6 +144,20 @@ it("7 gün: tarihsiz '—', kısa dizge aynen, tiresiz uzun dizge 5. karakterden
   expect(u.getByTestId("kpi-tek-mod").props.children).toBe("Manuel · 0 seans");
 });
 
+// INC-A-56 (3) (Y701 · R4a16-TD-4): INC-D-37 e3 tek modda pastayı kaldırınca "mod sayısı sayısızsa pastada 0" iddiası düşmüştü — pastanın
+// kendi temizliği (`population: Number(count) || 0`) iki ya da daha çok modda ölçülmüyordu.
+it("iki ya da daha çok modda pasta: sayısız / boş adet 0 (NaN dilim çizilmez), sayısal adet aynen", async () => {
+  mockApiGet.mockImplementation(async (yol: string) => (yol === "/kpi/summary" ? {
+    totalSessions: 5, completedSessions: 5, stoppedSessions: 0, avgDurationMin: 10, last7Days: [],
+    modeDistribution: { Manuel: "çok", Otomatik: 5, "AI Pro": null },
+  } : null));
+  const u = render(<KpiDashboardScreen />);
+  await act(async () => {});
+  await olc(u);
+  expect(u.queryByTestId("kpi-tek-mod")).toBeNull();
+  expect(mockPasta[mockPasta.length - 1].data.map((d) => d.population)).toEqual([0, 5, 0]);
+});
+
 it("canlı veri bayatsa uyarı çıkar ve anlık kartlar soluklaşır; bobin listesi hiç gelmezse kartlar 0 / 7 (STM yuvaları)", async () => {
   mockApiGet.mockResolvedValue(null);
   mockCanli.snapshot = anlik(undefined);

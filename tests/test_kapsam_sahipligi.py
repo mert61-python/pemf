@@ -252,10 +252,15 @@ AI_LOG_CAGIRAN_EKRANLAR = (
 _YAZMA_CAGRISI_ONU = re.compile(r"""api(?:Post|Put|Patch|Delete)\s*(?:<[^()]*>)?\s*\(\s*$""")
 
 
+def _okuma_sayisi(src: str, uc: str) -> int:
+    """`src` (yorumları sökülmüş kaynak) `uc` LİSTE ucunu KAÇ yerde okuyor — yol dizgesi yazma çağrısının argümanı olmayan yerler."""
+    desen = re.compile(r"""["'`]""" + re.escape(uc) + r"""(?:\?[^"'`]*)?["'`]""")
+    return sum(1 for m in desen.finditer(src) if not _YAZMA_CAGRISI_ONU.search(src[max(0, m.start() - 80) : m.start()]))
+
+
 def _okuyucu_mu(src: str, uc: str) -> bool:
     """`src` (yorumları sökülmüş kaynak) `uc` LİSTE ucunu okuyor mu — yol dizgesi yazma çağrısının argümanı olmayan bir yerde geçiyor mu."""
-    desen = re.compile(r"""["'`]""" + re.escape(uc) + r"""(?:\?[^"'`]*)?["'`]""")
-    return any(not _YAZMA_CAGRISI_ONU.search(src[max(0, m.start() - 80) : m.start()]) for m in desen.finditer(src))
+    return _okuma_sayisi(src, uc) > 0
 
 
 # SHP-23 (1) (A:G8.1): tanıtım kipinin sahte sunucusu bu uçları YANITLAR (örnek veri, sahipsiz `operator_email: null`), OKUMAZ — yanıtı
@@ -354,6 +359,16 @@ def test_KRITIK_patients_OKUYAN_HER_dosya_KAPSAM_suzuyor_D268():
         assert capa in cagiranlar, f"onkosul: /patients okuyucu turetimi bayat ({capa} yok) -> {cagiranlar}"
     eksik = [d for d in cagiranlar if "inScope(" not in c_soy((_PF / d).read_text(encoding="utf-8"))]
     assert not eksik, f"/patients okuyup KAPSAM SUZMEYEN dosya (KVKK + yanlis hastaya yazma): {eksik}"
+    # INC-A-56 (3) (Y701 · R4a16-TD-2): INC-A-30 PatientGate'e İKİNCİ `/patients` okuması + `inScope(` ekledi — dosyada TEK `inScope(` dizgesi
+    # aramak seçicinin süzgeci silinse de yeşildi. Her okuma yerine en az bir süzgeç: okuma sayısı ≤ `inScope(` sayısı.
+    az = {}
+    for d in cagiranlar:
+        kod = c_soy((_PF / d).read_text(encoding="utf-8"))
+        if kod.count("inScope(") < _okuma_sayisi(kod, "/patients"):
+            az[d] = (_okuma_sayisi(kod, "/patients"), kod.count("inScope("))
+    assert not az, (
+        f"/patients OKUMA sayisi > inScope( sayisi (bir okuma suzulmuyor olabilir) — dosya: (okuma, suzgec) {az}"
+    )
 
 
 def test_KRITIK_history_OKUYAN_HER_dosya_KAPSAM_suzuyor_INCA38():
