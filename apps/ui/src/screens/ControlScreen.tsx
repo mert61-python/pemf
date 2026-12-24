@@ -38,6 +38,8 @@ import { PatientGate } from "@/components/domain/PatientGate";
 import { ObservationNotesModal } from "@/components/domain/ObservationNotesModal";
 import { ResponsiveGrid } from "@/components/ui/ResponsiveGrid";
 import { SurusKipiSecici } from "@/components/domain/SurusKipiSecici";
+import { KayitliAyarim } from "@/components/domain/KayitliAyarim";
+import { bobinListesi, type Sablon } from "@/services/seansSablonlari";
 import { gorunurBobinler, espEtkinMi, espSlotuGorunur, STM_BOBIN_SAYISI, stmBobiniMi, tumSlotIdleri } from "@/services/bobinGorunurlugu";
 import { KendiDurdurmaIsareti } from "@/components/ui/KendiDurdurmaKontrolu";
 import { akimOlcumuAcik } from "@/utils/olculenAlan";
@@ -49,7 +51,7 @@ import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
 import { bobinOlcumAlanlari } from "@/utils/kabinSensoru";
 
 // ─── Tab types ────────────────────────────────────────────────────────────────
-// TESTID-G7-G6 / SHP-24: "sablon" (Kayıtlı ayarım, B:G7b) türde açık — sekme girdisini B ekler (TABS); kimlik `kontrol-sekme-<anahtar>`.
+// TESTID-G7-G6: kimlik `kontrol-sekme-<anahtar>`. "sablon": SHP-24 Kayıtlı ayarım.
 type TabKey = "automatic" | "manual" | "aipro" | "sablon";
 /** KT1b (Y402): okunan bobin değeri — süre her zaman dolu (toplu kaynakta üst satırın süresi). */
 type BobinOkumasi = BobinParametresi & { durationMinutes: number };
@@ -77,6 +79,7 @@ const TABS: { key: TabKey; label: string; icon: string }[] = [
   { key: "automatic", get label() { return i18n.t("kontrol.sekme.hazirAyar"); }, icon: "🤖" },
   // SHP-12 c (a): "🎛" renkli emoji (koyu gri düğmeler) koyu zeminde görünmüyordu → metin sunumlu glif, sekme yazısının renginde.
   { key: "manual",    get label() { return i18n.t("kontrol.sekme.manuel"); },   icon: "⚙\uFE0E" },
+  { key: "sablon",    get label() { return i18n.t("kontrol.sekme.kayitliAyarim"); }, icon: "★" },
   { key: "aipro",     get label() { return i18n.t("kontrol.sekme.aiPro"); },   icon: "🎯" },
 ];
 
@@ -780,6 +783,8 @@ export function ControlScreen() {
   // UX-006: Manuel toplu satırın "Gelişmiş ▸" katı (duty / faz) — varsayılan KAPALI; açık / kapalı Kontrol belleğinde (AP-B1 deseni: Hastalar'a
   // gidip dönünce açtığı kat açık kalır).
   const [gelismisAcik, setGelismisAcik] = useState(() => kontrolHafizasi?.current.gelismisAcik === true);
+  /** SHP-24: Manuel'e yazılan kayıtlı ayar — "yüklendi, BAŞLAMADI" satırı; seans başlayınca / kapatılınca kalkar. */
+  const [yuklenen, setYuklenen] = useState<Sablon | null>(null);
   const gelismisDegistir = () => {
     const yeni = !gelismisAcik;
     setGelismisAcik(yeni);
@@ -816,6 +821,7 @@ export function ControlScreen() {
     if (isActive && !sayacOncekiAktifRef.current) {
       seansSayacRef.current += 1;
       teyitsizDurdurmaRef.current = false; // UX-001: yeni seans — önceki seansın teyitsizliği bunun notunu kapatmaz
+      setYuklenen(null); // SHP-24: "yüklendi — BAŞLAMADI" seans başlayınca yanlış olur
       // INC-B-40 (3): dokunulmamış not satırı yeni seansa kalmaz (B'nin notu A'nın kaydına yazılabiliyordu). AÇIK pencerenin notu korunur.
       setObsSession((bekleyen) => (bekleyen !== null && bekleyen === acikNot ? bekleyen : null));
     }
@@ -845,6 +851,41 @@ export function ControlScreen() {
 
   // ─── Render ───────────────────────────────────────────────────────────────
   const coils = snapshot.coils ?? [];
+  // SHP-24: bobinin sürüş kipi — kayıtlı istek, yoksa kartın bildirdiği; ikisi de yoksa BİLİNMİYOR (null; varsayılmaz).
+  const kipi = (id: number): boolean | null => {
+    const c = coils.find((x) => x.id === id);
+    return c?.unipolarIstek ?? c?.unipolar ?? null;
+  };
+  const kipler = Array.from({ length: STM_BOBIN_SAYISI }, (_, i) => kipi(i + 1));
+  const sablonGirdisi = {
+    freq: masterFreq, duty: masterDuty, phase: masterPhase, duration: masterDuration,
+    secili: Array.from(selectedCoils).filter((id) => stmBobiniMi(id) || gorunurBobinler(coils).some((c) => c.id === id)).sort((a, b) => a - b),
+    unipolar: kipler.includes(null) ? null : (kipler as boolean[]),
+  };
+  /** SHP-24 · YÜKLEME ≠ BAŞLATMA: değerler Manuel'in girişlerine yazılır ve o sekme (duty / faz katı AÇIK) gösterilir — karta komut GİTMEZ,
+   *  sürüş kipi YAZILMAZ. Kartlar da üst satırı izler (elle yazımdaki gibi); ayarda kart değeri varsa kart onu alır. */
+  const sablonYuklendi = (s: Sablon) => {
+    const a = s.ayar;
+    const ust = { freq: String(a.frequency), duty: String(a.duty), phase: String(a.phase), duration: String(a.duration_minutes) };
+    setMasterFreq(ust.freq);
+    setMasterDuty(ust.duty);
+    setMasterPhase(ust.phase);
+    setMasterDuration(ust.duration);
+    setSelectedCoils(new Set(a.coil_ids.length ? a.coil_ids : tumSlotIdleri()));
+    tumSlotIdleri().forEach((id) => panelDegeriniKaydet(id, ust));
+    a.bobin_parametreleri.forEach((b) => panelDegeriniKaydet(b.coil_id, {
+      freq: String(b.frequency), duty: String(b.duty), phase: String(b.phase), duration: String(b.duration_minutes ?? a.duration_minutes),
+    }));
+    if (!gelismisAcik) gelismisDegistir();
+    setYuklenen(s);
+    setActiveTab("manual");
+  };
+  /** Ayar kaydedilirkenki kipten farklı bobinler — GEÇ GELEN VERİ: canlı durumdan her çizimde; kip bilinmiyorsa fark iddia edilmez. */
+  const kipiFarkli = yuklenen === null ? [] : (yuklenen.ayar.unipolar ?? []).flatMap((kayitli, i) => {
+    const secilen = yuklenen.ayar.coil_ids;
+    const simdi = kipler[i] ?? null;
+    return (secilen.length === 0 || secilen.includes(i + 1)) && simdi !== null && simdi !== kayitli ? [i + 1] : [];
+  });
   const runningCount = coils.filter((c) => c?.running).length;
   /** Seans bayrağından BAĞIMSIZ donanım durumu (bkz. yukarıdaki uyarı bandı). */
   const hardwareRunningOutOfSession = runningCount > 0;
@@ -1058,6 +1099,25 @@ export function ControlScreen() {
       {etkinModul === null && activeTab === "manual" && (
         <View style={styles.section}>
           <SectionTitle text={t("kontrol.ekran.manuelBaslik")} />
+          {yuklenen !== null && !isActive ? (
+            <View style={styles.sablonSatiri} testID="kontrol-sablon-yuklendi">
+              <View style={styles.sablonSatirMetin}>
+                <Text style={styles.suruyorMetin} accessibilityLiveRegion="polite">
+                  {t("kontrol.sablon.yuklendi", {
+                    ad: yuklenen.ad,
+                    dugme: yuklenen.ayar.baslatma_turu === "bobin" ? t("kontrol.ekran.bobinAyarlariylaBaslat") : t("kontrol.ekran.topluBaslat"),
+                  })}
+                </Text>
+                {kipiFarkli.length > 0 ? (
+                  <Text style={styles.kaynakUyari}>{t("kontrol.sablon.kipFarkli", { liste: bobinListesi(kipiFarkli) })}</Text>
+                ) : null}
+              </View>
+              <TouchableOpacity style={styles.gozlemSatirAtla} onPress={() => setYuklenen(null)} testID="kontrol-sablon-yuklendi-kapat"
+                accessibilityRole="button" accessibilityLabel={t("ortak.kapat")}>
+                <Text style={styles.gozlemSatirAtlaYazi}>✕</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
 
           {/* Master controls */}
           <View style={styles.masterCard}>
@@ -1202,6 +1262,12 @@ export function ControlScreen() {
             ))}
           </ResponsiveGrid>
         </View>
+      )}
+
+      {/* ── TAB: Kayıtlı ayarım (SHP-24) ──────────────────────── */}
+      {etkinModul === null && activeTab === "sablon" && (
+        <KayitliAyarim manuel={sablonGirdisi} kartlariAl={() => ({ ...panelDegerleriRef.current })} seansSuruyor={isActive}
+          baglantiYok={baglantiYok} onYukle={sablonYuklendi} />
       )}
 
       {/* ── TAB: AI ───────────────────────────────────────────── */}
@@ -1504,6 +1570,10 @@ const styles = StyleSheet.create({
   gozlemSatirYazi: { color: colors.text, fontSize: typography.body, fontWeight: "600" },
   gozlemSatirAtla: { minHeight: touch.min, minWidth: touch.min, alignItems: "center", justifyContent: "center" },
   gozlemSatirAtlaYazi: { color: colors.textMuted, fontSize: typography.body, fontWeight: "700" },
+  // SHP-24: "yüklendi — seans BAŞLAMADI" satırı
+  sablonSatiri: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, padding: spacing.sm, borderRadius: 10, borderWidth: 1,
+    borderColor: colors.primary, backgroundColor: "#0f172a" },
+  sablonSatirMetin: { flex: 1, gap: spacing.xs },
   // UX-004: seans sürerken Başlat'ın üstündeki durum satırı + Durdur (≥ dokunma hedefi)
   suruyorSatiri: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm, padding: spacing.sm,
     borderRadius: 10, borderWidth: 1, borderColor: colors.success, backgroundColor: "#052e1a" },

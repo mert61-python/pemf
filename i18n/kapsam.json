@@ -15740,6 +15740,28 @@
    "birlesikIstisna": [],
    "not": "UX-052 (istem 136B G7b): yeni dosya — bütün kullanıcı metni katalogdan (ai.tanitim.* + ai.hayvanSahibi.*)"
   },
+  "apps/ui/src/components/domain/KayitliAyarim.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-24 (istem 136B G7b): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.sablon.*)"
+  },
+  "apps/ui/src/services/seansSablonlari.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-24 (istem 136B G7b): yeni dosya — kullanıcı metni yok (hata kodu döner; metin kontrol.sablon.hata.*)"
+  },
   "apps/ui/src/components/domain/AlanHaritasiKarti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",

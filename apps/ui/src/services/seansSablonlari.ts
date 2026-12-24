@@ -1,0 +1,149 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * SHP-24 (Y554 / Y557 · R243 B:G7b) — "Kayıtlı ayarım" istemcisi (`/api/seans-sablonlari`, sunucu `servers/seans_sablonu_router.py`).
+ *
+ * YÜKLEME ≠ BAŞLATMA: `yukle` yalnız değerleri döndürür; karta / seansa komut gitmez, sürüş kipi karta YAZILMAZ. Şablonda hasta alanı
+ * yoktur (sunucu bilinmeyen alanı 422 ile reddeder). Hazır tedavi / tıbbi ad uygulamadan gelmez — adı kullanıcı verir.
+ * Sunucu hatayı `{"detail": {"kod", "alan"}}` ile döner; metin arayüz kataloğunda (`kontrol.sablon.hata.*`, iki dilde eylem).
+ */
+import { authHeaders } from "@/services/apiClient";
+import { serviceConfig } from "@/services/config";
+import { korunanFetch } from "@/services/duzHttpKapisi";
+import { eslesmeGerekli, eslesmemisYanitMi } from "@/services/eslesmeDurumu";
+import { clampTherapyParams } from "@/services/therapyLimits";
+
+const ZAMAN_ASIMI_MS = 8000;
+
+export interface SablonBobini {
+  coil_id: number;
+  frequency: number;
+  duty: number;
+  phase: number;
+  duration_minutes: number | null;
+}
+
+export interface SablonAyari {
+  frequency: number;
+  duty: number;
+  phase: number;
+  duration_minutes: number;
+  coil_ids: number[];
+  bobin_parametreleri: SablonBobini[];
+  unipolar: boolean[] | null;
+  baslatma_turu: "" | "toplu" | "bobin";
+}
+
+export interface Sablon {
+  kimlik: string;
+  ad: string;
+  ayar: SablonAyari;
+  olusturma: string;
+  son_kullanim: string | null;
+  kullanim_sayisi: number;
+}
+
+const BILINEN_KODLAR = ["sinirDolu", "adKullaniliyor", "sablonYok", "yazilamadi", "okunamadi"] as const;
+export type SablonHatasi = (typeof BILINEN_KODLAR)[number] | "adGecersiz" | "baglanti" | "genel";
+export type SablonSonucu<T> = { tamam: true; veri: T } | { tamam: false; hata: SablonHatasi };
+
+function hataKodu(durum: number, govde: unknown): SablonHatasi {
+  const detay = (govde as { detail?: unknown } | null)?.detail;
+  if (durum === 422) {
+    const adda = Array.isArray(detay) && detay.some((x: { loc?: unknown[] }) => x?.loc?.[1] === "ad");
+    return adda ? "adGecersiz" : "genel";
+  }
+  const kod = (detay as { kod?: unknown } | null | undefined)?.kod;
+  return BILINEN_KODLAR.find((k) => k === kod) ?? "genel";
+}
+
+async function cagir<T>(yontem: "GET" | "POST" | "PUT" | "DELETE", yol: string, govde?: unknown): Promise<SablonSonucu<T>> {
+  const ctrl = new AbortController();
+  const sure = setTimeout(() => ctrl.abort(), ZAMAN_ASIMI_MS);
+  try {
+    const yanit = await korunanFetch(`${serviceConfig.apiBaseUrl}/seans-sablonlari${yol}`, {
+      method: yontem,
+      headers: { Accept: "application/json", "Content-Type": "application/json", ...authHeaders() },
+      body: govde === undefined ? undefined : JSON.stringify(govde),
+      signal: ctrl.signal,
+    });
+    const veri: unknown = await yanit.json().catch(() => null);
+    if (yanit.ok && veri !== null) return { tamam: true, veri: veri as T };
+    if (eslesmemisYanitMi(yanit.status, veri)) eslesmeGerekli(); // LE1: eşleştirilmemiş telefon → rehber
+    return { tamam: false, hata: hataKodu(yanit.status, veri) };
+  } catch {
+    return { tamam: false, hata: "baglanti" }; // ağ yok / zaman aşımı / şifresiz genel adres (kapı kendi uyarısını verir)
+  } finally {
+    clearTimeout(sure);
+  }
+}
+
+export const sablonApi = {
+  listele: () => cagir<{ sablonlar: Sablon[]; azami: number }>("GET", ""),
+  kaydet: (ad: string, ayar: SablonAyari) => cagir<{ sablon: Sablon }>("POST", "", { ad, ayar }),
+  adDegistir: (kimlik: string, ad: string) => cagir<{ sablon: Sablon }>("PUT", `/${kimlik}`, { ad }),
+  sil: (kimlik: string) => cagir<{ silindi: string }>("DELETE", `/${kimlik}`),
+  yukle: (kimlik: string) => cagir<{ sablon: Sablon }>("POST", `/${kimlik}/yukle`, {}),
+};
+
+/** Manuel sekmesinin giriş METİNLERİ (üst satır + bobin kartları). */
+export interface KartMetinleri { freq: string; duty: string; phase: string; duration: string }
+export interface ManuelGirdisi extends KartMetinleri {
+  /** Seçili ve GÖRÜNÜR bobinler. */
+  secili: number[];
+  kartlar: Record<number, KartMetinleri>;
+  /** Bobin başına sürüş kipi (kartın / kayıtlı isteğin bildirdiği); biri bilinmiyorsa null. */
+  unipolar: boolean[] | null;
+}
+export type ToplananAyar = { tamam: true; ayar: SablonAyari } | { tamam: false; neden: "bobinYok" } | { tamam: false; neden: "gecersiz"; ham: string };
+
+class Gecersiz extends Error {}
+/** Boş alan → `yedek`; sayı olmayan metin → `Gecersiz` (sessizce varsayılana DÖNMEZ — ControlScreen `readNum` kuralı). */
+function sayi(ham: string, yedek: number): number {
+  const s = ham.trim().replace(",", ".");
+  if (s === "") return yedek;
+  const n = parseFloat(s);
+  if (!Number.isFinite(n)) throw new Gecersiz(ham);
+  return n;
+}
+
+/**
+ * Manuel sekmesinin görünen değerleri → kaydedilecek ayar. Boş alan Başlat'taki varsayılanla (100 Hz · %25 · 0° · 20 dk), boş kart alanı
+ * üst satırla dolar; faz / süre arayüz aralığına çekilir (Başlat'la aynı kural), frekans / duty SINIRLANMAZ. Kartlardan biri üst satırdan
+ * farklıysa kart değerleri de yazılır ve ayar "Bobin Ayarlarıyla Başlat" içindir.
+ */
+export function ayariTopla(g: ManuelGirdisi): ToplananAyar {
+  if (g.secili.length === 0) return { tamam: false, neden: "bobinYok" };
+  const oku = (m: KartMetinleri, y: { freq: number; duty: number; phase: number; duration: number }) => {
+    const v = clampTherapyParams({
+      freq: sayi(m.freq, y.freq), duty: sayi(m.duty, y.duty), phase: sayi(m.phase, y.phase), duration: sayi(m.duration, y.duration),
+    }).values;
+    const dk = Math.round(v.duration);
+    if (dk < 1) throw new Gecersiz(m.duration); // süresiz / 1 dk'dan kısa ayar kaydedilmez (Başlat da kart süresini böyle reddeder)
+    return { freq: v.freq, duty: v.duty, phase: v.phase, duration: dk };
+  };
+  try {
+    const ust = oku(g, { freq: 100, duty: 25, phase: 0, duration: 20 });
+    const satirlar = g.secili.map((id) => {
+      const k = g.kartlar[id] ? oku(g.kartlar[id], ust) : ust;
+      return { coil_id: id, frequency: k.freq, duty: k.duty, phase: k.phase, duration_minutes: k.duration };
+    });
+    const farkli = satirlar.some((s) =>
+      s.frequency !== ust.freq || s.duty !== ust.duty || s.phase !== ust.phase || s.duration_minutes !== ust.duration);
+    return {
+      tamam: true,
+      ayar: {
+        frequency: ust.freq, duty: ust.duty, phase: ust.phase, duration_minutes: ust.duration, coil_ids: [...g.secili],
+        bobin_parametreleri: farkli ? satirlar : [], unipolar: g.unipolar, baslatma_turu: farkli ? "bobin" : "toplu",
+      },
+    };
+  } catch (e) {
+    return { tamam: false, neden: "gecersiz", ham: (e as Error).message };
+  }
+}
+
+/** Bobin listesi metni: ardışık üç ve üstü "1–7", ötekiler "1, 3, 5". */
+export function bobinListesi(idler: readonly number[]): string {
+  const s = [...idler].sort((a, b) => a - b);
+  const ardisik = s.length > 2 && s[s.length - 1] - s[0] === s.length - 1;
+  return ardisik ? `${s[0]}–${s[s.length - 1]}` : s.join(", ");
+}
