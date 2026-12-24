@@ -1147,8 +1147,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                   disabled={retMesgul} onPress={() => retentionKaydet({ days: g })}
                   accessibilityRole="button"
                   accessibilityState={{ selected: secili, disabled: retMesgul }}
-                  // RN-web 0.21 `accessibilityState`i DOM'a eşlemez (yalnız aria-*): web'de seçili durum aria-selected ile söylenir.
-                  aria-selected={secili}
+                  // RN-web 0.21 `accessibilityState`i DOM'a eşlemez (yalnız aria-*). INC-E-37 (5): `button` rolünde aria-selected GEÇERSİZ
+                  // (ARIA 1.2; WebView2 + NVDA / Narrator duyurmaz) → web'de geçiş düğmesi `aria-pressed`; yerelde accessibilityState.selected.
+                  aria-pressed={secili}
                   accessibilityLabel={g === 0 ? t("ayarlar.saklama.maskeKapatEtiketi") : t("ayarlar.saklama.sureEtiketi", { gun: g })}>
                   <Text style={[styles.btnOutlineText, secili && styles.saklamaSecenekSeciliMetin]} numberOfLines={1}>
                     {g === 0 ? t("ayarlar.saklama.secenekKapali") : g === 365 ? t("ayarlar.saklama.secenek1Yil") : g === 730 ? t("ayarlar.saklama.secenek2Yil") : t("ayarlar.saklama.secenek5Yil")}

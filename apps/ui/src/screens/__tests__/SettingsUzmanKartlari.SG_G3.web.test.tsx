@@ -105,8 +105,11 @@ test("KRİTİK: saklama süresi seçeneklerinde SEÇİLİ olan erişilebilir dur
   await s.testIdTikla("ayar-bolum-yedek");
   const secili = s.etiket("Saklama süresi 365 gün");
   const digerleri = ["Maskelemeyi kapat", "Saklama süresi 730 gün", "Saklama süresi 1825 gün"].map((a) => s.etiket(a));
-  expect(secili.getAttribute("aria-selected")).toBe("true");
-  for (const d of digerleri) expect(d.getAttribute("aria-selected")).toBe("false");
+  // INC-E-37 (5) (Y685, erken inceleme E-G5b-5b DG-5): `button` rolünde `aria-selected` GEÇERSİZ (ARIA 1.2; Chromium / WebView2 + NVDA /
+  // Narrator duyurmaz — PUI-4'ün eşi) → geçiş düğmesi `aria-pressed`. Erişilebilir ad ("Saklama süresi 365 gün") seçili bilgisini taşımaz.
+  for (const e of [secili, ...digerleri]) expect([e.getAttribute("role"), e.hasAttribute("aria-selected")]).toEqual(["button", false]);
+  expect(secili.getAttribute("aria-pressed")).toBe("true");
+  for (const d of digerleri) expect(d.getAttribute("aria-pressed")).toBe("false");
   const arka = (e: HTMLElement) => window.getComputedStyle(e).backgroundColor;
   expect(arka(secili)).not.toBe(arka(digerleri[0]));
 });
