@@ -17,11 +17,11 @@ const ISLETIM_SISTEMI = ["Windows ", "Telefonun ", "phone's ", "Android "];
 /**
  * Sahibi başka şerit / sahip olan, raporda [KOORDİNATÖR] / [SAHİBE]'ye verilen anahtarlar (yalnız onlar — yenisi kırmızı). Düzeltilen
  * anahtar burada KALIRSA katalog kapısı kırmızı (bayat istisna — INC-E-37 (7)).
- * - sunucu:bildirim.yeniEslesme (D) · kontrol.modul.hata.gizli (A / B) — E-G5b-5 G5b5-D1 / PUI-5, önerilen metin YAYIN-243-SERIT-E.md G5b-5b.
+ * - kontrol.modul.hata.gizli (A / B) — E-G5b-5 G5b5-D1 / PUI-5, önerilen metin YAYIN-243-SERIT-E.md G5b-5b.
  * - web:yasal.kvkk.39 / .41 — site KVKK metni "Ayarlar → Veri Saklama Süresi" (bölüm "Yedek ve veri saklama"); yasal metin hukuki onay
  *   altında (f69b529e) → [SAHİBE] (E-G5b-5b M4), önerilen metin YAYIN-243-SERIT-E.md G5b-5c.
  */
-export const BEKLEYEN = new Set(["sunucu:bildirim.yeniEslesme", "kontrol.modul.hata.gizli", "web:yasal.kvkk.39", "web:yasal.kvkk.41"]);
+export const BEKLEYEN = new Set(["kontrol.modul.hata.gizli", "web:yasal.kvkk.39", "web:yasal.kvkk.41"]);
 
 const okuJson = (p: string): Record<string, unknown> => JSON.parse(fs.readFileSync(p, "utf-8"));
 export function duzle(o: unknown, yol: string, cikti: [string, string][]): [string, string][] {

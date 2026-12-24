@@ -473,9 +473,9 @@
           "hedefKabinDisi": "The target is outside the inner glass box of the cabin — not driven. Move the sample toward the cabin center and locate it again.",
           "izgaraOturmadi": "The plate grid did not fit in this frame ({{olcum}}) — the selected well ({{hedef}}) could not be verified and was not driven. You do not need to select the well again: place the plate flat in the center of the cabin; check the lighting and the lid.",
           "kabinKimligiFarkli": "The cabin calibration may belong to another cabin (board) — not driven. If a coil or the board was replaced, recalibrate; if it is the same cabin, confirm the warning on the Cabin calibration card.",
-          "kalibrasyonBozuk": "The field calibration cannot be read or is damaged — not driven. Take it again from the computer where the calibration was done with 'Cabin calibration › Export' and load it here with 'Import'.",
+          "kalibrasyonBozuk": "The field calibration cannot be read or is damaged — not driven. Take it again from the computer where the calibration was done with 'Cabin calibration › Service › Export' and load it here with 'Cabin calibration › Service › Import'.",
           "kalibrasyonEski": "The field calibration is from an old version — not driven. Repeat the bench measurement with this version.",
-          "kalibrasyonYok": "No field calibration — not driven. Take it from the computer where the calibration was done with 'Cabin calibration › Export' and load it here with 'Import'.",
+          "kalibrasyonYok": "No field calibration — not driven. Take it from the computer where the calibration was done with 'Cabin calibration › Service › Export' and load it here with 'Cabin calibration › Service › Import'.",
           "kediGovdeYok": "The cat's body orientation could not be determined from the camera (at least one chest organ and the bladder or intestine must be visible) — not driven. Position the cat fully in view and recalculate.",
           "kuyuYok": "The selected well ({{hedef}}) is not in the plate grid — not driven. Select the well again on the frame.",
           "modelEski": "The ODAK model was not trained with this cabin calibration — not driven. Update the application or bring the field measurement (bench) to the model's version.",
@@ -666,7 +666,7 @@
     "termalSogudu": "✅ Coil {{coil}} has cooled down — start is allowed again",
     "teyitsizStop": "⚠️ {{kaynak}}: the hardware STOP could NOT be VERIFIED for coil(s) {{bobinler}} — they may STILL BE RUNNING. Press EMERGENCY STOP or check the coils by hand.",
     "uykuSeansKesildi": "⚠️ Session interrupted at minute {{dakika}} — the computer went to sleep or stopped responding; the board stopped the coils safely",
-    "yeniEslesme": "New device paired: {{ad}} ({{kimlik}}). If this was not you, remove it under Settings → Paired devices. The pairing code was renewed."
+    "yeniEslesme": "New device paired: {{ad}} ({{kimlik}}). If this was not you, remove it on the device screen under Settings → Phones → Paired devices. The pairing code was renewed."
   },
   "donanim": {
     "hata": {

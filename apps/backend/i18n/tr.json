@@ -473,9 +473,9 @@
           "hedefKabinDisi": "Hedef cam içi kabin kutusunun dışında — sürülmedi. Örneği kabinin ortasına doğru kaydırıp konumu yeniden bulun.",
           "izgaraOturmadi": "Plaka ızgarası bu karede oturmadı ({{olcum}}) — seçilen kuyu ({{hedef}}) doğrulanamadı, sürülmedi. Kuyuyu yeniden seçmeniz gerekmez: plakayı kabinin ortasına düz yerleştirin; ışığı ve kapağı kontrol edin.",
           "kabinKimligiFarkli": "Kabin kalibrasyonu başka bir kabine (karta) ait olabilir — sürülmedi. Bobin / kart değiştiyse yeniden kalibre edin; aynı kabinse Kabin kalibrasyonu kartında uyarıyı onaylayın.",
-          "kalibrasyonBozuk": "Alan kalibrasyonu okunamadı ya da bozuk — sürülmedi. Kalibrasyonu yapılmış bilgisayardan 'Kabin kalibrasyonu › Dışa aktar' ile yeniden alıp burada 'İçe aktar' ile yükleyin.",
+          "kalibrasyonBozuk": "Alan kalibrasyonu okunamadı ya da bozuk — sürülmedi. Kalibrasyonu yapılmış bilgisayardan 'Kabin kalibrasyonu › Servis › Dışa aktar' ile yeniden alıp burada 'Kabin kalibrasyonu › Servis › İçe aktar' ile yükleyin.",
           "kalibrasyonEski": "Alan kalibrasyonu eski sürümde — sürülmedi. Tezgâh ölçümünü bu sürümle yineleyin.",
-          "kalibrasyonYok": "Alan kalibrasyonu yok — sürülmedi. Kalibrasyonu yapılmış bilgisayardan 'Kabin kalibrasyonu › Dışa aktar' ile alıp burada 'İçe aktar' ile yükleyin.",
+          "kalibrasyonYok": "Alan kalibrasyonu yok — sürülmedi. Kalibrasyonu yapılmış bilgisayardan 'Kabin kalibrasyonu › Servis › Dışa aktar' ile alıp burada 'Kabin kalibrasyonu › Servis › İçe aktar' ile yükleyin.",
           "kediGovdeYok": "Kedinin gövde yönü kameradan çıkarılamadı (göğüs organlarından en az biri ve mesane / bağırsaktan biri görünmeli) — sürülmedi. Kediyi kamerada tam görünecek şekilde yerleştirip yeniden hesaplayın.",
           "kuyuYok": "Seçilen kuyu ({{hedef}}) plaka ızgarasında yok — sürülmedi. Kuyuyu kare üstünde yeniden seçin.",
           "modelEski": "ODAK modeli bu kabin kalibrasyonuyla eğitilmemiş — sürülmedi. Uygulamayı güncelleyin ya da alan ölçümünü (tezgâh) modelle aynı sürüme getirin.",
@@ -666,7 +666,7 @@
     "termalSogudu": "✅ Bobin {{coil}} soğudu — start yeniden serbest",
     "teyitsizStop": "⚠️ {{kaynak}}: bobin(ler) {{bobinler}} için donanım STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da bobinleri elle kontrol edin.",
     "uykuSeansKesildi": "⚠️ Seans {{dakika}}. dakikada kesildi — bilgisayar uykuya geçti ya da yanıt vermedi; kart bobinleri güvenle durdurdu",
-    "yeniEslesme": "Yeni cihaz eşleştirildi: {{ad}} ({{kimlik}}). Siz eşleştirmediyseniz Ayarlar → Eşleşmiş cihazlar'dan kaldırın. Eşleştirme kodu yenilendi."
+    "yeniEslesme": "Yeni cihaz eşleştirildi: {{ad}} ({{kimlik}}). Siz eşleştirmediyseniz cihaz ekranında Ayarlar → Telefonlar → Eşleşmiş cihazlar'dan kaldırın. Eşleştirme kodu yenilendi."
   },
   "donanim": {
     "hata": {

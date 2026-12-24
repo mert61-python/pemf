@@ -957,8 +957,9 @@ def test_B10_yaniltici_MLX_metni_KALKTI_ice_aktarma_eylemi_iki_dilde():
 
     for anahtar in ("ai.pro.odak.engel.kalibrasyonYok", "ai.pro.odak.engel.kalibrasyonBozuk"):
         tr, en = ceviri.t(anahtar, dil="tr"), ceviri.t(anahtar, dil="en")
-        assert "MLX" not in tr and "tezgâh" not in tr and "'İçe aktar'" in tr and "Dışa aktar" in tr, tr
-        assert "MLX" not in en and "'Import'" in en and "Export" in en, en
+        # INC-D-60 (Y687): düğmeler Kabin kalibrasyonu › Servis penceresinde — tırnak içi yol TAM (kapı: test_INCB25_paket_yolu_…)
+        assert "MLX" not in tr and "tezgâh" not in tr and "› İçe aktar'" in tr and "› Dışa aktar'" in tr, tr
+        assert "MLX" not in en and "› Import'" in en and "› Export'" in en, en
     for kod in ("bozuk", "yol", "bag", "boyut", "zipDegil", "kunyeSurum", "duzlemGecersiz", "yazilamadi"):
         for dil in ("tr", "en"):
             m = ceviri.t(f"ai.kalibrasyon.paket.hata.{kod}", dil=dil, neden="X")

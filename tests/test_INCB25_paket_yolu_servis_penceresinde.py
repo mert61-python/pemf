@@ -5,9 +5,8 @@ iletilerinde arayüzdeki GERÇEK yeri söyler.
 ÖLÇÜLEN (yayin a1a74916): f1cfddec'ten sonra `KabinKalibrasyonPaketi` (Dışa / İçe aktar) Kabin kalibrasyonu kartında DEĞİL, kartın
 "Servis ›" penceresinde (ve kurulum sihirbazının 5. adımında); kritik OLMAYAN iki sunucu iletisi (`ai.kalibrasyon.paket.yedekAtlandi`,
 `ai.pro.odak.engel.tekYonluEgriYok`) hâlâ "'Kabin kalibrasyonu › İçe aktar'" diyordu — kullanıcı kartta düğmeyi bulamaz.
-KAPI: sunucu kataloğunda "Kabin kalibrasyonu ›" ile başlayıp paket düğmesine ("Dışa aktar" / "İçe aktar") giden her KRİTİK DIŞI yol Servis
-basamağını (arayüzdeki düğme adı, TR + EN) içerir. KRİTİK anahtarlar (`kalibrasyonYok` / `kalibrasyonBozuk`) D'nin — KRİTİK-ADAY olarak
-devredildi (YAYIN-243-SERIT-B.md G5b-3c), bu kapıdan muaf.
+KAPI: sunucu kataloğunda "Kabin kalibrasyonu ›" ile başlayıp paket düğmesine ("Dışa aktar" / "İçe aktar") giden HER yol Servis basamağını
+(arayüzdeki düğme adı, TR + EN) içerir. KRİTİK `ai.pro.odak.engel.kalibrasyonYok` / `kalibrasyonBozuk` önce muaftı; INC-D-60 (Y687) düzeltti.
 """
 
 from __future__ import annotations
@@ -39,11 +38,6 @@ def _servis_adi(dil: str) -> str:
     return ac.replace("›", "").strip()
 
 
-def _kritik() -> set[str]:
-    d = json.loads((_KOK / "i18n" / "kritik-anahtarlar.json").read_text(encoding="utf-8"))
-    return {a.get("anahtar") for a in d.get("anahtarlar", []) if isinstance(a, dict)}
-
-
 _YOL = {
     "tr": re.compile(r"Kabin kalibrasyonu ›[^']*aktar"),
     "en": re.compile(r"Cabin calibration ›[^']*(Import|Export)"),
@@ -51,15 +45,16 @@ _YOL = {
 
 
 def test_paket_yolu_SERVIS_basamagini_soyler():
-    kritik = _kritik()
-    assert "ai.pro.odak.engel.kalibrasyonYok" in kritik  # muafiyet listesinin kaynağı gerçekten okunuyor
-    bulunan = 0
+    # INC-D-60 (Y687): kritik kalibrasyon iletileri de aynı yolu söyler → muafiyet KALKTI
+    bulunan: dict[str, int] = {}
     for dil in ("tr", "en"):
         servis = _servis_adi(dil)
         for k, v in _sunucu(dil).items():
-            if k in kritik or not isinstance(v, str):
+            if not isinstance(v, str):
                 continue
             for m in _YOL[dil].finditer(v):
-                bulunan += 1
+                bulunan[k] = bulunan.get(k, 0) + 1
                 assert f"› {servis} ›" in m.group(0), (dil, k, m.group(0))
-    assert bulunan >= 4  # yedekAtlandi + tekYonluEgriYok, iki dilde
+    # kritik iki ileti hem dışa hem içe aktarma yolunu TAM söyler (2 yol × 2 dil)
+    assert [bulunan.get(f"ai.pro.odak.engel.kalibrasyon{x}") for x in ("Yok", "Bozuk")] == [4, 4], bulunan
+    assert sum(bulunan.values()) >= 12, bulunan  # + yedekAtlandi + tekYonluEgriYok

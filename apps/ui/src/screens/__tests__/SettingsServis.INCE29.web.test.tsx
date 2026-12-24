@@ -70,9 +70,10 @@ it("KRİTİK INC-E-29: Servis bölümünde 'Kabin servisi' YÖNLENDİRİR — yo
   expect(s.metin()).toContain("Kabin servisi");
   expect(s.metin()).toContain("AI Pro › Kabin kalibrasyonu › Servis");
   // INC-E-37 (6) (Y685, erken inceleme E-G5b-5b E5b-4): B'nin Kabin kalibrasyonu kartı SEÇİLİ hedef modeli de ister (AiProPanel
-  // `arastirmaKipi && (petri || fantom)`; ilk kullanımda hedef boş) → yol Adım 1'deki ön koşulu AI Pro'nun GERÇEK kart adlarıyla söyler.
+  // `arastirmaKipi && (petri || fantom)`; ilk kullanımda hedef boş) → yol ön koşulu AI Pro'nun GERÇEK bölüm ve kart adlarıyla söyler (INC-D-62: 'Adım 1' etiketi AI Pro'da yok).
   for (const kart of [t("ai.modul.fantomTumor.ad"), t("ai.modul.petriKuyu.ad")]) expect([kart, s.metin().includes(kart)]).toEqual([kart, true]);
-  expect(t("ayarlar.servis.kabinYol")).toMatch(/Adım 1/);
+  expect(t("ayarlar.servis.kabinYol")).toContain(`'${t("ai.pro.model.baslik")}'`);
+  expect(t("ayarlar.servis.kabinYol")).not.toMatch(/Adım \d/);
   await s.testIdTikla("servis-kabin-git");
   expect(mockBellek.current.sekme).toBe("aipro");
   expect(mockGit).toHaveBeenCalledWith("control");
@@ -114,7 +115,8 @@ it("EN: 'Cabin service' · 'AI Pro › Cabin calibration › Service' · 'Open A
   expect(s.metin()).toContain("Cabin service");
   expect(s.metin()).toContain("AI Pro › Cabin calibration › Service");
   expect(s.metin()).toContain("Open AI Pro");
-  // INC-E-37 (6): ön koşul EN'de de — AI Pro'nun EN kart adları ("Tumor Phantom" / "Well Plate") + "Step 1"
+  // INC-E-37 (6): ön koşul EN'de de — AI Pro'nun EN kart adları ("Tumor Phantom" / "Well Plate") + bölüm adı (INC-D-62)
   for (const kart of [t("ai.modul.fantomTumor.ad"), t("ai.modul.petriKuyu.ad")]) expect([kart, s.metin().includes(kart)]).toEqual([kart, true]);
-  expect(s.metin()).toContain("Step 1");
+  expect(t("ai.pro.model.baslik")).toBe("🔬 Target Model"); // EN katalog gerçekten etkin
+  expect(s.metin()).toContain(`'${t("ai.pro.model.baslik")}'`);
 });
