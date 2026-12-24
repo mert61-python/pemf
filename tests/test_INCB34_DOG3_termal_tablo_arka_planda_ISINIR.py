@@ -6,12 +6,14 @@
 kuruluyordu (~0,5–1 sn) — o sürede HTTP ACİL DURDUR eşyordamı da bekliyordu (ilk ev sahibi FGS fotoğrafı).
 SÖZLEŞME: modül yüklenince tablo ARKA PLAN iş parçacığında (`termal-tablo-isit`) kurulur; çağıran iş parçacığı kurmaz; tablo hazırsa /
 kapı kapalıysa iş parçacığı açılmaz; koşan ısıtma ikinci kez açılmaz; arka plan hatası süreci düşürmez (ilk istek kurar ve A-24 ile reddeder).
+INC-B-37 (B-G5b-4a2 BI-DOG3-PYTHONPATH / DOG3-ICE-AKTARMA-IPLIK): çocuk süreç yolu PYTHONPATH'e DEĞİL argümana bağlıdır (gömülü KÖK Python'un
+`python310._pth`'si PYTHONPATH + çalışma dizinini yok sayar → Y30 koşusunda kırmızıydı; çocuk aynı yalıtımı CI eşinde de kurar); iş parçacığı
+BAŞLATILAMAZSA modül yine yüklenir (api_server içe aktarır → HTTP ACİL DURDUR ucu ayakta kalır), tabloyu ilk istek kurar.
 """
 
 from __future__ import annotations
 
 import logging
-import os
 import subprocess
 import sys
 import threading
@@ -33,7 +35,28 @@ def idm(monkeypatch):
     return m
 
 
-def test_modul_yuklenince_tablo_ARKA_PLANDA_kurulur():
+_YALITIM = (
+    "import os, sys\n"
+    "sys.path[:] = [p for p in sys.path if p and not os.path.normcase(p).startswith(os.path.normcase(sys.argv[2]))]\n"
+    "sys.path.insert(0, sys.argv[1])\n"
+)
+
+
+def _yalitik_cocuk(betik: str, monkeypatch) -> subprocess.CompletedProcess:
+    """Gömülü KÖK Python'unki gibi PYTHONPATH + çalışma dizini YOK SAYILIR (depo yolları çocukta atılır) — yol yalnız argümandan gelir."""
+    monkeypatch.setenv("PEMF_AI_DOMAIN_GUARD", "1")
+    monkeypatch.setenv("PYTHONUTF8", "1")
+    return subprocess.run(
+        [sys.executable, "-c", _YALITIM + betik, str(KOK / "apps" / "backend"), str(KOK)],
+        cwd=str(KOK),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=180,
+    )
+
+
+def test_modul_yuklenince_tablo_ARKA_PLANDA_kurulur(monkeypatch):
     """Ayrı süreç: yalnız `import` — termal_analiz çağrılmadan tablo `termal-tablo-isit` iş parçacığında hazır olur."""
     betik = (
         "import threading\n"
@@ -44,12 +67,59 @@ def test_modul_yuklenince_tablo_ARKA_PLANDA_kurulur():
         "assert m._TERMAL_TABLO is not None and len(m._TERMAL_TABLO) == len(m._TERMAL_CV_PALETLERI) + 1\n"
         "print('ISIT-TAMAM')\n"
     )
-    ortam = {**os.environ, "PYTHONPATH": str(KOK / "apps" / "backend"), "PEMF_AI_DOMAIN_GUARD": "1"}
-    r = subprocess.run(
-        [sys.executable, "-c", betik], cwd=str(KOK), env=ortam, capture_output=True, text=True, timeout=180
-    )
+    r = _yalitik_cocuk(betik, monkeypatch)
     assert r.returncode == 0, r.stderr[-2000:]
     assert "ISIT-TAMAM" in r.stdout
+
+
+def test_KRITIK_is_parcacigi_BASLATILAMAZSA_modul_yine_YUKLENIR(monkeypatch):
+    """INC-B-37 (3): `Thread.start` RuntimeError verirse ("can't start new thread") içe aktarma DÜŞMEZ — api_server modülü modül düzeyinde
+    alır; düşseydi sunucu hiç açılmaz, HTTP ACİL DURDUR ucu da olmazdı. Uyarı yazılır, tablo ilk istekte kurulur."""
+    betik = (
+        "import threading\n"
+        "import cv2, numpy\n"
+        "gercek = threading.Thread.start\n"
+        "def _acilamaz(self):\n"
+        "    if self.name == 'termal-tablo-isit':\n"
+        "        raise RuntimeError(\"can't start new thread\")\n"
+        "    return gercek(self)\n"
+        "threading.Thread.start = _acilamaz\n"
+        "from utils import image_domain as m\n"
+        "assert m._ISIT_IPLIGI is None and m._TERMAL_TABLO is None\n"
+        "assert len(m._termal_tablosu()) == len(m._TERMAL_CV_PALETLERI) + 1\n"
+        "print('YUKLENDI')\n"
+    )
+    r = _yalitik_cocuk(betik, monkeypatch)
+    assert r.returncode == 0, r.stderr[-2000:]
+    assert "YUKLENDI" in r.stdout
+    assert "arka planda başlatılamadı" in r.stderr
+
+
+def test_is_parcacigi_baslatilamazsa_UYARI_yazar_sonraki_cagri_yeniden_dener(idm, monkeypatch, caplog):
+    acilan: list[str] = []
+
+    class _Iplik:
+        def __init__(self, target, name, daemon):
+            self.name, self._acik = name, False
+
+        def start(self):
+            if not acilan:
+                acilan.append("ret")
+                raise RuntimeError("can't start new thread")
+            acilan.append("acildi")
+            self._acik = True
+
+        def is_alive(self):
+            return self._acik
+
+    monkeypatch.setattr(idm, "_TERMAL_TABLO", None)
+    monkeypatch.setattr(idm.threading, "Thread", _Iplik)
+    with caplog.at_level(logging.WARNING, logger=idm.logger.name):
+        assert idm.termal_tablosunu_isit() is None
+    assert idm._ISIT_IPLIGI is None
+    assert any("arka planda başlatılamadı" in r.getMessage() for r in caplog.records)
+    assert idm.termal_tablosunu_isit() is not None
+    assert acilan == ["ret", "acildi"]
 
 
 def test_isitma_cagiran_is_parcaciginda_KURMAZ(idm, monkeypatch):

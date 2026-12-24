@@ -362,13 +362,19 @@ def termal_tablosunu_isit() -> threading.Thread | None:
     UX-002'den beri landmark (yüz ağrısı) kapısı da `termal_analiz`i koşar; tablo (8 palet × 32768 kutu) süreçteki İLK istekte
     `ai_router._decode_image` içinde, OLAY DÖNGÜSÜNDE kuruluyordu (~0,5–1 sn) — o sürede HTTP ACİL DURDUR eşyordamı da bekliyordu.
     numpy ağır adımlarda GIL'i bırakır. Tablo hazırsa ya da kapı kapalıysa (PEMF_AI_DOMAIN_GUARD=0) iş parçacığı açılmaz; koşan
-    ısıtma varsa o döner (ikinci iş parçacığı yok)."""
+    ısıtma varsa o döner (ikinci iş parçacığı yok). İş parçacığı BAŞLATILAMAZSA (INC-B-37: RuntimeError "can't start new thread") uyarı +
+    None: bu modül api_server'ın içe aktarma zincirinde — fırlatsaydı sunucu (ve HTTP ACİL DURDUR ucu) hiç açılmazdı; tabloyu ilk istek kurar."""
     global _ISIT_IPLIGI
     if _TERMAL_TABLO is not None or not guard_enabled():
         return None
     if _ISIT_IPLIGI is None or not _ISIT_IPLIGI.is_alive():
-        _ISIT_IPLIGI = threading.Thread(target=_isit_govde, name="termal-tablo-isit", daemon=True)
-        _ISIT_IPLIGI.start()
+        iplik = threading.Thread(target=_isit_govde, name="termal-tablo-isit", daemon=True)
+        try:
+            iplik.start()
+        except RuntimeError:
+            logger.warning("Termal palet tablosu arka planda başlatılamadı — ilk istek kuracak", exc_info=True)
+            iplik = None
+        _ISIT_IPLIGI = iplik
     return _ISIT_IPLIGI
 
 
