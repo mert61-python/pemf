@@ -383,6 +383,12 @@ export function TreatmentHistoryScreen() {
 
   // UX-079: süzülmemiş listede HİÇ kayıt yok (yüklendi, hata yok) → dışa aktarma / seçim düğmeleri gizli, ileti + tek düğme.
   const gecmisBos = !loading && !loadError && sessions.length === 0;
+  // INC-D-42 (E-G5H-1 Geçmiş kolu; Hastalar'daki INC-E-25 (1) ile aynı kural): liste BOŞALINCA (tümü silindi / başka cihaz sildi) Seç kipi
+  // kapanır — başlıktaki Seç düğmesi boşken gizli olduğundan kip açık kalıyor, sonraki seans kartı seçim kipinde geliyordu.
+  const { secimModu: secimAcik, secimModunuDegistir } = secim;
+  useEffect(() => {
+    if (gecmisBos && secimAcik) secimModunuDegistir();
+  }, [gecmisBos, secimAcik, secimModunuDegistir]);
 
   return (
     <View style={{ width: "100%", maxWidth: layoutMax.icerik, alignSelf: "center" }}>
@@ -394,8 +400,11 @@ export function TreatmentHistoryScreen() {
         <Text style={styles.intro}>{SK.seansGecmisiGiris}</Text>
         {/* UX-079 (R243 E:G5-H): HİÇ kayıt yokken (yüklendi, hata yok) seçim / CSV / PDF / iki klasör düğmesi ölü eylemdi → gizli; aşağıda
             ileti + tek düğme. ⚠️ `sessions` (süzülmemiş): kapsam / arama / kimlik süzgecinde liste boş GÖRÜNÜR ama kayıt vardır (B2-3.4). */}
-        {gecmisBos ? null : (
+        {/* INC-D-48 (R4a-7 VG-1): boşken YALNIZ seçim / CSV / PDF gizli — iki klasör düğmesi KALIR (klasörlerde seans olmasa da hasta
+            dosyaları — AI PDF'i, eski CSV — olabilir; onları açan başka yer yok). */}
         <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm}}>
+          {gecmisBos ? null : (
+          <>
           <TouchableOpacity
             style={[styles.btnOutline, secim.secimModu && styles.btnOutlineAktif]}
             onPress={secim.secimModunuDegistir}
@@ -411,6 +420,8 @@ export function TreatmentHistoryScreen() {
           <TouchableOpacity style={styles.btnPrimary} onPress={downloadAllPdf}>
             <Text style={styles.btnPrimaryText}>{kapsamDaraltilmis ? t("seans.gecmis.pdfGorunen") : t("seans.gecmis.pdfTumu")}</Text>
           </TouchableOpacity>
+          </>
+          )}
           {backendBuMakinede() ? (
             <TouchableOpacity
               style={[styles.btnOutline, { minHeight: touch.min, justifyContent: "center" }]}
@@ -434,7 +445,6 @@ export function TreatmentHistoryScreen() {
             </TouchableOpacity>
           ) : null}
         </View>
-        )}
       </View>
 
       {myEmail ? (

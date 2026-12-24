@@ -92,9 +92,10 @@ describe("UX-079 — boş geçmişte ölü düğme yok; ileti + tek düğme", ()
     expect(u.queryByTestId("gecmis-bos-kontrol")).toBeNull();
   });
 
-  it("KRİTİK: HİÇ seans yokken CSV / PDF / iki klasör / Seç düğmesi YOK; ileti + 'Kontrol' → Kontrol ekranı", async () => {
+  it("KRİTİK: HİÇ seans yokken CSV / PDF / Seç düğmesi YOK (iki klasör KALIR — INC-D-48); ileti + 'Kontrol' → Kontrol ekranı", async () => {
     const u = await ekran([]);
-    for (const m of DISA_AKTARMA()) expect([m[0], varMi(u, m)]).toEqual([m[0], false]);
+    for (const m of [DISA_AKTARMA()[0], DISA_AKTARMA()[1], DISA_AKTARMA()[4]]) expect([m[0], varMi(u, m)]).toEqual([m[0], false]);
+    for (const m of [DISA_AKTARMA()[2], DISA_AKTARMA()[3]]) expect([m[0], varMi(u, m)]).toEqual([m[0], true]);
     expect(u.getByText(i18n.t("seans.gecmis.kayitYok"))).toBeTruthy();
     expect(u.getByText(i18n.t("ana.kontrolPanelinden"))).toBeTruthy();
     fireEvent.press(u.getByTestId("gecmis-bos-kontrol"));
@@ -103,7 +104,7 @@ describe("UX-079 — boş geçmişte ölü düğme yok; ileti + tek düğme", ()
     expect(u.queryByText(i18n.t("kabuk.menu.seans"))).not.toBeNull();
   });
 
-  it("KARŞIT: seans VARKEN düğmeler AYNEN; araştırmada da Kontrol düğmesi; Kontrol'e giremeyen profilde (ev sahibi) yalnız ileti", async () => {
+  it("KARŞIT: seans VARKEN düğmeler AYNEN; araştırmada da Kontrol düğmesi; savunma katmanı: ekran Kontrol'e giremeyen profille DOĞRUDAN çizilirse yalnız ileti (ev sahibinde seanslar sekmesi YOK — ulaşılamaz dal, INC-D-48 TD-2)", async () => {
     const dolu = await ekran([SEANS(1, "Tekir")]);
     await waitFor(() => expect(dolu.getAllByText("Tekir").length).toBeGreaterThan(0));
     for (const m of DISA_AKTARMA()) expect([m[0], varMi(dolu, m)]).toEqual([m[0], true]);
