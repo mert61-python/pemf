@@ -5,69 +5,11 @@
  * kart "Telefonlar" bölümünde; "Ayarlar › Hesap" — bölüm "Hesap ve klinik"). INC-E-30 / INC-E-23'ün eşi sınıf; bu kapı yolu KATALOGDAN okur:
  * "Ayarlar → X" / "Settings › X"te X GERÇEK bir bölüm adıyla (`ayarlar.bolum.*`) başlamalı; ardından bir ok daha varsa sıradaki ad Ayarlar
  * kataloğundaki bir kart başlığı (`ayarlar.*.baslik`) olmalı. Bölüm yeniden adlandırılırsa ya da yeni metin bölümsüz yol söylerse KIRMIZI.
- * Taranan: arayüz katalogları (tr / en, hepsi) + sunucu kataloğu (tr / en). Sahibi başka şerit olup raporda [KOORDİNATÖR]'e verilen anahtarlar
- * BEKLEYEN'de (yalnız onlar — yenisi kırmızı).
+ * Taranan: arayüz katalogları (tr / en, hepsi) + sunucu kataloğu (tr / en) + INC-E-37 (7) site katalogları (KVKK metni de Ayarlar'a yol
+ * tarif eder). Sahibi başka şerit / sahip olan anahtarlar BEKLEYEN'de (yalnız onlar — yenisi kırmızı; düzeltilen anahtar orada kalırsa da
+ * kırmızı). Kartın o bölümde, o profilde GERÇEKTEN çizildiği `INCE34.ayarlarYolu.profil.web.test.tsx`'te (INC-E-37 (7)).
  */
-import fs from "fs";
-import path from "path";
-
-const KOK = path.resolve(__dirname, "../../../../..");
-type Dil = "tr" | "en";
-const YOL_BASI: Record<Dil, string> = { tr: "Ayarlar", en: "Settings" };
-const OK = /^\s(→|›)\s/;
-/** "Ayarlar"dan hemen önce gelirse yol İŞLETİM SİSTEMİNİN Ayarlar'ıdır (taranmaz). */
-const ISLETIM_SISTEMI = ["Windows ", "Telefonun ", "phone's ", "Android "];
-
-// [KOORDİNATÖR] (E-G5b-5 G5b5-D1 / PUI-5): sahibi D / A-B şeridi — önerilen metin YAYIN-243-SERIT-E.md G5b-5b bölümünde.
-const BEKLEYEN = new Set(["sunucu:bildirim.yeniEslesme", "kontrol.modul.hata.gizli"]);
-
-const okuJson = (p: string): Record<string, unknown> => JSON.parse(fs.readFileSync(p, "utf-8"));
-function duzle(o: unknown, yol: string, cikti: [string, string][]): [string, string][] {
-  if (typeof o === "string") cikti.push([yol, o]);
-  else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) duzle(v, yol ? `${yol}.${k}` : k, cikti);
-  return cikti;
-}
-
-/** Bir dilin bütün katalog değerleri: arayüz `<ad alanı>.<anahtar>`, sunucu `sunucu:<anahtar>`. */
-function degerler(dil: Dil): [string, string][] {
-  const cikti: [string, string][] = [];
-  const ui = path.join(KOK, "apps/ui/src/i18n", dil);
-  for (const f of fs.readdirSync(ui).filter((x) => x.endsWith(".json")).sort()) duzle(okuJson(path.join(ui, f)), f.replace(/\.json$/, ""), cikti);
-  for (const [k, v] of duzle(okuJson(path.join(KOK, "apps/backend/i18n", `${dil}.json`)), "", [])) cikti.push([`sunucu:${k}`, v]);
-  return cikti;
-}
-
-function ayarlarAdlari(dil: Dil): { bolumler: string[]; kartlar: string[] } {
-  const a = okuJson(path.join(KOK, "apps/ui/src/i18n", dil, "ayarlar.json"));
-  const bolumler = Object.values(a.bolum as Record<string, string>).sort((x, y) => y.length - x.length); // en uzun önce
-  const kartlar = duzle(a, "", []).filter(([k]) => k.endsWith(".baslik")).map(([, v]) => v);
-  return { bolumler, kartlar };
-}
-
-/** Metindeki her "<Ayarlar> → …" yolunun hatası (boş dizi = hepsi gerçek). `{{bolum}}` çalışma anında bölüm etiketinden doldurulur. */
-export function yolHatalari(metin: string, dil: Dil): string[] {
-  const { bolumler, kartlar } = ayarlarAdlari(dil);
-  const duz = metin.replace(/<\/?[a-z]+>/gi, "");
-  const hatalar: string[] = [];
-  const bas = YOL_BASI[dil];
-  for (let i = duz.indexOf(bas); i >= 0; i = duz.indexOf(bas, i + 1)) {
-    const ok = OK.exec(duz.slice(i + bas.length));
-    // işletim sisteminin Ayarlar uygulaması (Windows kamera / mikrofon izni, telefonun bildirim izni — D:G6a) — bizim ekran değil
-    if (!ok || ISLETIM_SISTEMI.some((o) => duz.slice(0, i).endsWith(o))) continue;
-    const kalan = duz.slice(i + bas.length + ok[0].length);
-    const bolum = kalan.startsWith("{{bolum}}") ? "{{bolum}}" : bolumler.find((b) => kalan.startsWith(b));
-    if (!bolum) {
-      hatalar.push(`bölüm adı değil: "${kalan.slice(0, 40)}"`);
-      continue;
-    }
-    const ok2 = OK.exec(kalan.slice(bolum.length));
-    if (ok2) {
-      const kart = kalan.slice(bolum.length + ok2[0].length);
-      if (!kartlar.some((k) => kart.startsWith(k))) hatalar.push(`"${bolum}" altında kart adı değil: "${kart.slice(0, 40)}"`);
-    }
-  }
-  return hatalar;
-}
+import { ayarlarAdlari, BEKLEYEN, degerler, YOL_BASI, yolHatalari } from "./ayarlarYolu";
 
 describe.each(["tr", "en"] as const)("INC-E-34 (3) (%s): Ayarlar'a yol tarif eden her katalog metni GERÇEK bölüm adını söyler", (dil) => {
   it("KRİTİK: bölümsüz / yanlış bölümlü yol YOK (BEKLEYEN dışında)", () => {
@@ -85,7 +27,7 @@ describe.each(["tr", "en"] as const)("INC-E-34 (3) (%s): Ayarlar'a yol tarif ede
     for (const k of ["sunucu:kimlik.hata.eslesmeKaydiDolu", "sunucu:kimlik.hata.kaldirJson", "ayarlar.eslestirmeRehberi.ekranAciklama"]) {
       expect([k, yolu(k).includes(`${YOL_BASI[dil]} `)]).toEqual([k, true]);
     }
-    const { bolumler } = ayarlarAdlari(dil);
+    const bolumler = ayarlarAdlari(dil).bolumler.map(([, b]) => b);
     const telefonlar = dil === "tr" ? "Telefonlar" : "Phones";
     expect(bolumler).toContain(telefonlar);
     const kart = dil === "tr" ? "Eşleşmiş cihazlar" : "Paired devices";
@@ -96,5 +38,19 @@ describe.each(["tr", "en"] as const)("INC-E-34 (3) (%s): Ayarlar'a yol tarif ede
     expect(yolHatalari(`Windows ${YOL_BASI[dil]} › Gizlilik`, dil)).toEqual([]); // işletim sistemi Ayarlar'ı sayılmaz
     expect(yolHatalari(`${dil === "tr" ? "Telefonun" : "the phone's"} ${YOL_BASI[dil]} › Uygulamalar`, dil)).toEqual([]);
     expect(yolHatalari(`${YOL_BASI[dil]} › Gizlilik`, dil)).toHaveLength(1);
+  });
+
+  // INC-E-37 (7) (Y685, erken inceleme E-G5b-5b E5b-5 (b) + M4): BEKLEYEN için bayatlık denetimi yoktu — sahibi şerit anahtarı düzeltse de
+  // istisna kalır, anahtara sonradan yine bölümsüz yol yazılırsa kapı sessiz geçerdi. Site kataloğu da taranmıyordu (KVKK metni).
+  it("KRİTİK INC-E-37 (7): her BEKLEYEN anahtarı VAR ve hâlâ en az bir yol hatası taşır (düzeltildiyse istisna SİLİNMELİ)", () => {
+    const tumu = new Map(degerler(dil));
+    const durum = [...BEKLEYEN].map((k) => [k, tumu.has(k), yolHatalari(tumu.get(k) ?? "", dil).length > 0]);
+    expect(durum).toEqual([...BEKLEYEN].map((k) => [k, true, true]));
+  });
+
+  it("INC-E-37 (7): site katalogları (apps/web) taranır — KVKK metnindeki Ayarlar yolu görülür", () => {
+    const web = degerler(dil).filter(([k]) => k.startsWith("web:"));
+    expect(web.some(([k]) => k.startsWith("web:yasal."))).toBe(true);
+    expect(web.filter(([, v]) => v.includes(`${YOL_BASI[dil]} →`)).map(([k]) => k)).toEqual(["web:yasal.kvkk.39", "web:yasal.kvkk.41"]);
   });
 });
