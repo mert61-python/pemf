@@ -101,7 +101,7 @@
     "hizliOkunamadi": "The record list could not be read — this does not mean there are no records. Try again before creating a new record.",
     "karsilama": {
       "adim1": "1. Add your animal (name and species).",
-      "adim2": "2. Take a photo or pick one from the gallery.",
+      "adim2": "2. Take a photo or choose one.",
       "adim3": "3. See the result; it is kept in your history.",
       "baslik": "Welcome — your first assessment in three steps"
     },
