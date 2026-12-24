@@ -231,12 +231,16 @@ def test_AI_UCLARI_tedavi_DB_YOKSA_urun_kodu_ve_metni(o, monkeypatch, yontem, yo
     assert (r.status_code, r.json()["detail"]) == (kod, _tr(anahtar))
 
 
-def test_AI_LISTE_tedavi_DB_YOKSA_basari_ve_BOS_liste(o, monkeypatch):
-    """GET /api/ai/log + DB yok → 200 {"status": "success", "data": []} (liste ekranı hata göstermez)."""
+def test_KRITIK_INCD51_AI_LISTE_tedavi_DB_YOKSA_OKUNAMADI_der_bos_gostermez(o, monkeypatch):
+    """GET /api/ai/log + DB yok → 200 {"status": "error", ürün metni, "data": []}: liste ekranı "okunamadı" der (D2.66), kayıt yokmuş gibi
+    göstermez; `data` alanı eski istemci için durur."""
     monkeypatch.setattr(o.a, "_get_treatment_db", lambda: None)
     with TestClient(o.a.app, client=CIHAZ) as c:
         r = c.get("/api/ai/log")
-    assert (r.status_code, r.json()) == (200, {"status": "success", "data": []})
+    assert (r.status_code, r.json()) == (
+        200,
+        {"status": "error", "detail": _tr("ai.hata.kayitDbAcilamadi"), "data": []},
+    )
 
 
 class _YurutucuKapali:

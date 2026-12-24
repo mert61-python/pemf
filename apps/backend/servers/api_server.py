@@ -5155,8 +5155,9 @@ async def start_session(payload: SessionStartPayload, request: Request):
             },
         )
         if _csv_yolu is not None:
-            # UX-009 + INC-A-10 (Y583): bildirim dosya YOLU göstermez (kullanıcı adı görünür, satır kesilir) — INC-D-50: dosyanın gerçek
-            # yeri Geçmiş › Seanslar'daki «📂 Seans CSV klasörü» (Seans Detayı'nda alan kaydı YOK); bitiş saati söylenir. Hasta adı YOK (BLD-K: zil telefona alt küme olarak gider — kilit ekranı).
+            # UX-009 + INC-A-10 (Y583): bildirim dosya YOLU göstermez (kullanıcı adı görünür, satır kesilir) — yalnız bitiş saati ve kaydın
+            # yeri: Geçmiş › Seanslar (INC-D-53 DG-4; Seans Detayı'nda alan kaydı YOK). Hasta adı YOK (BLD-K: zil telefona alt küme olarak
+            # gider — kilit ekranı).
             _bitis = datetime.fromtimestamp(
                 float(_active_session.get("started_epoch") or time.time()) + 60 * payload.duration_minutes
             ).strftime("%H:%M")
@@ -7156,7 +7157,9 @@ async def get_ai_log(
     try:
         db = _get_treatment_db()
         if db is None:
-            return {"status": "success", "data": []}
+            # INC-D-51 (D2.66): "okunamadı" ≠ "boş" — DB'siz kipte (açılış arızası / göç) kayıtlı analizler yokmuş gibi gösterilmez.
+            # Aşağıdaki okuma hatasıyla AYNI sözleşme (200 + "error"): liste ekranı "okunamadı" der, yan okuyucular pencere açmaz.
+            return {"status": "error", "detail": ceviri.t("ai.hata.kayitDbAcilamadi"), "data": []}
         data = await asyncio.to_thread(
             db.get_ai_analyses,
             int(limit),
