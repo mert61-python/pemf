@@ -44,6 +44,7 @@ it("KRİTİK: tanıtım kapalıyken hiçbir araç hasta seçmez / kayıt üretme
   a.seansBitir();
   a.gecmisEkle();
   a.hastaEkle("x", "Kedi");
+  a.ayarKaydet("x");
   expect(sec).not.toHaveBeenCalled();
-  expect(tanitimDeposu.durum()).toMatchObject({ acik: false, seans: null, hastalar: [], biten: [] });
+  expect(tanitimDeposu.durum()).toMatchObject({ acik: false, seans: null, hastalar: [], biten: [], ayarlar: [] });
 });

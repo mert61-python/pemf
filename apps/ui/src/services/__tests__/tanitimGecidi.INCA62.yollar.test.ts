@@ -53,6 +53,7 @@ const YAZMALAR: Record<string, Sinif | [Sinif, unknown]> = {
   "POST /ai/disease": "RET", "POST /ai/disease/kidney": "RET", "POST /ai/vision/scratch/isit": "RET",
   "HAM /ai/vision/landmark": "RET", "HAM /ai/sound/cat": "RET", "HAM /ai/vision/scratch": "RET", "HAM /ai/vision/cat_organ": "RET", "HAM /ai/vision/em_fantom": "RET",
   "HAM /ai/vision/em_petri": "RET", "HAM /ai/vision/histopath": "RET", "HAM /ai/vision/kidney_ct": "RET", "HAM /ai/rna/kidney": "RET", "HAM /ai<endpoint>": "RET",
+  "HAM /seans-sablonlari<yol>": "RET", // ad değiştirme / silme; kaydetme + yükleme örnek listede (`tanitimKarti.SHP24.kayitliAyar`)
   "HAM /ai/ai_pro/frame": "RET", "HAM /settings/kabin-kamerasi<yol>": "RET",
   "POST /ai/pro/approve": "RET", "POST /ai/pro/calibrate": "RET", "POST /ai/pro/hazirlik/baslat": "RET", "POST /ai/pro/kalibrasyon/isaret": "RET",
   "POST /ai/pro/kalibrasyon/kare": "RET", "POST /ai/pro/organ": "RET", "POST /ai/pro/propose": "RET", "POST /ai/pro/reject": "RET", "POST /ai/pro/start": "RET",
@@ -219,9 +220,13 @@ describe("XS-2 — yapay zekâ kaydı isteğin BAŞLADIĞI kipe göre", () => {
     await korunanFetch(`${TABAN}/ai/vision/scratch`, { method: "POST", body: govde });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect((await korunanFetch(`${TABAN}/ai/vision/scratch`, { method: "POST", body: new FormData() })).status).toBe(409);
-    expect((await korunanFetch(`${TABAN}/ai/vision/scratch`, { method: "POST", body: "metin" })).status).toBe(409);
     expect((await korunanFetch(`${TABAN}/ai/vision/scratch`, { method: "POST" })).status).toBe(409);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("gövdesi JSON olmayan ham istek de tanıtımda reddedilir — istek patlamaz", async () => {
+    const kodlar = [new FormData(), "metin", undefined].map((body) => korunanFetch(`${TABAN}/ai/vision/scratch`, { method: "POST", body }).then((y) => y.status, String));
+    expect(await Promise.all(kodlar)).toEqual([409, 409, 409]);
   });
 });
 

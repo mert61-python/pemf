@@ -106,6 +106,17 @@ import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 import { AuthGate } from "@/PemfApp";
 
 const fetchMock = jest.fn(async (_u: string, _i?: RequestInit) => ({ ok: false, status: 404, headers: { get: () => "application/json" }, text: async () => "{}", json: async () => ({}) }));
+/** jsdom'da `Response` yok (tarayıcıda ve uygulamada var) — geçidin ham isteğe verdiği örnek yanıt (kayıtlı ayarlar) okunabilsin. */
+class JsdomYaniti {
+  readonly status: number;
+  constructor(private readonly govde: string, init: { status: number }) {
+    this.status = init.status;
+  }
+  get ok() {
+    return this.status < 300;
+  }
+  json = async () => JSON.parse(this.govde);
+}
 const PENCERE: Record<Cihaz, [number, number]> = { masaustu: [1366, 768], telefon: [390, 844] };
 let kok: Root;
 
@@ -153,6 +164,7 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   document.body.innerHTML = "";
   (globalThis as { fetch?: unknown }).fetch = fetchMock;
+  (globalThis as { Response?: unknown }).Response = JsdomYaniti;
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   fetchMock.mockClear();
   Element.prototype.scrollIntoView = jest.fn();

@@ -5,6 +5,8 @@
  */
 import type { SelectedPatient } from "@/context/AppNavContext";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
+import { STM_BOBIN_SAYISI } from "@/services/bobinGorunurlugu";
+import type { SablonAyari } from "@/services/seansSablonlari";
 
 export interface OrnekAraclari {
   /** Örnek hastayı ("Pamuk (örnek)") seç. */
@@ -15,8 +17,15 @@ export interface OrnekAraclari {
   /** Geçmiş'e bitmiş bir örnek seans (zaten varsa eklemez). */
   gecmisEkle(): void;
   hastaEkle(ad: string, tur: string): void;
+  /** Kontrol › "Kayıtlı ayarım" listesine örnek ayar. */
+  ayarKaydet(ad: string): void;
 }
 
+/** Manuel sekmesinin açılış değerleri. */
+const ORNEK_AYAR: SablonAyari = {
+  frequency: 100, duty: 25, phase: 0, duration_minutes: 20, coil_ids: Array.from({ length: STM_BOBIN_SAYISI }, (_, i) => i + 1),
+  bobin_parametreleri: [], unipolar: null, baslatma_turu: "toplu",
+};
 const yolla = (yol: string, govde: unknown = {}) => void tanitimDeposu.yanitla("POST", yol, govde);
 
 export function ornekAraclari(setSelectedPatient: (p: SelectedPatient | null) => void): OrnekAraclari {
@@ -33,5 +42,6 @@ export function ornekAraclari(setSelectedPatient: (p: SelectedPatient | null) =>
     seansBitir: () => yolla("/session/stop"),
     gecmisEkle: () => tanitimDeposu.ornekGecmisEkle(),
     hastaEkle: (ad, tur) => tanitimDeposu.ornekHastaEkle(ad, tur),
+    ayarKaydet: (ad) => yolla("/seans-sablonlari", { ad, ayar: ORNEK_AYAR }),
   };
 }

@@ -15,6 +15,7 @@ import { useSyncExternalStore } from "react";
 import { acilDurdurNedeni, useYerelTeyitsiz, type NedenGirdileri } from "@/services/acilDurdurNedenleri";
 import { STM_BOBIN_SAYISI } from "@/services/bobinGorunurlugu";
 import { useModulSuruyor } from "@/services/moduller";
+import type { Sablon } from "@/services/seansSablonlari";
 import { TANITIM_KIMLIK_ONEKI, tanitimGecidiKur, type TanitimYontemi } from "@/services/tanitimGecidi";
 import type { ActiveTreatment, CoilStatus, DashboardSnapshot } from "@/types/domain";
 
@@ -76,6 +77,8 @@ export interface TanitimDurumu {
   seans: TanitimSeansi | null;
   hastalar: OrnekHasta[];
   biten: BitenSeans[];
+  /** Kontrol › "Kayıtlı ayarım" listesi (SHP-24): tanıtımda kullanıcının GERÇEK ayarları yerine yalnız örnekler. */
+  ayarlar: Sablon[];
   sonKapanis: TanitimKapanisi | null;
   sayac: number;
 }
@@ -91,7 +94,7 @@ export interface TanitimDili {
 const VARSAYILAN_DIL: TanitimDili = { ornekHastaAdi: "", ornekTur: "", ornekIrk: "", ornekSahip: "" };
 
 function ilkDurum(nesil: number, sonKapanis: TanitimKapanisi | null): TanitimDurumu {
-  return { acik: false, nesil, seans: null, hastalar: [], biten: [], sonKapanis, sayac: 0 };
+  return { acik: false, nesil, seans: null, hastalar: [], biten: [], ayarlar: [], sonKapanis, sayac: 0 };
 }
 
 let durum: TanitimDurumu = ilkDurum(0, null);
@@ -266,6 +269,7 @@ function getYaniti(yol: string, sorgu: URLSearchParams): { deger: unknown } | un
     const yeniden = [...durum.biten].reverse().filter((b) => !oncesi || b.id > oncesi);
     return { deger: yeniden.slice(0, Number(sorgu.get("limit")) || undefined) };
   }
+  if (yol === "/seans-sablonlari") return { deger: { sablonlar: durum.ayarlar, azami: AYAR_AZAMI } };
   if (yol === "/history/statistics") return { deger: { total_sessions: durum.biten.length } };
   const ayrintiYolu = /^\/history\/(-?\d+)\/details$/.exec(yol);
   if (ayrintiYolu) return ayrinti(Number(ayrintiYolu[1]));
@@ -360,6 +364,25 @@ function hastaYaz(g: Govde) {
   return { ...TAMAM, patient_id: yeni.id };
 }
 
+/** Sunucunun kayıtlı ayar sınırı (`seans_sablonu_router`) — yalnız yanıtın alanı; örnek liste onu doldurmaz. */
+const AYAR_AZAMI = 50;
+/** Kayıtlı ayar (SHP-24): örnek listeye eklenir; adı olmayan istek kabul edilmez (düğme de adsız pasiftir). */
+function ayarKaydet(g: Govde) {
+  const ad = String(g.ad ?? "").trim();
+  if (!ad) return undefined;
+  const sayac = durum.sayac + 1;
+  const sablon: Sablon = {
+    kimlik: `${TANITIM_KIMLIK_ONEKI}ayar-${sayac}`, ad, ayar: g.ayar as Sablon["ayar"], olusturma: new Date(saat()).toISOString(), son_kullanim: null, kullanim_sayisi: 0,
+  };
+  yayinla({ ...durum, ayarlar: [sablon, ...durum.ayarlar], sayac });
+  return { sablon };
+}
+/** YÜKLEME ≠ BAŞLATMA: yalnız değerler döner, sahte kart başlamaz. */
+const ayarYukle = (kimlik: string) => {
+  const sablon = durum.ayarlar.find((a) => a.kimlik === kimlik);
+  return sablon && { sablon };
+};
+
 /** Bobin komutu: durdurma her zaman kabul; başlatma / güncelleme yalnız tanıtım seansı sürerken (yoksa "çalıştı" denip bobin durur görünürdü). */
 const bobinKomutu = (g: Govde) => (g.start === false || aktifSeans() ? TAMAM : undefined);
 
@@ -367,7 +390,7 @@ const bobinKomutu = (g: Govde) => (g.start === false || aktifSeans() ? TAMAM : u
  * SAHTELENEN YAZMALAR — SAYILI liste (Y709). Burada olmayan yazma tanıtımda gönderilmez ve çağıran BAŞARI GÖRMEZ (`undefined` →
  * `services/tanitimGecidi` `ret`). Uygulamanın her yazma yolu `tanitimGecidi.INCA62.yollar` kapısında sınıflanır: yeni uç → KIRMIZI.
  */
-const YAZMALAR: [RegExp, (g: Govde) => unknown][] = [
+const YAZMALAR: [RegExp, (g: Govde, yolParcasi: string) => unknown][] = [
   [/^\/session\/start$/, seansiBaslat],
   [/^\/session\/stop$/, () => (seansiBitir(), TAMAM)],
   [/^\/hardware\/command$/, (g) => (g.command === "stop_all_coils" ? (seansiBitir(), TAMAM) : undefined)],
@@ -390,10 +413,13 @@ const YAZMALAR: [RegExp, (g: Govde) => unknown][] = [
   // Örnek analizin kaydı: yazılmaz (geçit buraya yalnız ÖRNEK kaydı yollar — gerçek analiz gerçeğe gider, XS-2).
   [/^\/ai\/log$/, () => TAMAM],
   [/^\/patients$/, hastaYaz],
+  [/^\/seans-sablonlari$/, ayarKaydet],
+  [/^\/seans-sablonlari\/([^/]+)\/yukle$/, (_g, kimlik) => ayarYukle(kimlik)],
 ];
 
 function yazmaYaniti(yol: string, g: Govde): unknown {
-  return YAZMALAR.find(([k]) => k.test(yol))?.[1](g);
+  const kural = YAZMALAR.find(([k]) => k.test(yol));
+  return kural?.[1](g, kural[0].exec(yol)![1]);
 }
 
 /** Tanıtım deposunun değişimine abone kanca (React). */

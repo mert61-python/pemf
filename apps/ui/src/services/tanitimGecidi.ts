@@ -78,6 +78,15 @@ export function okumaKarari(yol: string): { deger: unknown } | undefined {
 /** Tanıtım KAPALIYKEN gönderilmiş gövdeler: 429'da kendiliğinden yinelenen gerçek analiz AYNI gövdeyle gelir → tanıtım yanıtına düşmez (XS-2). */
 const gercekGovdeler = new WeakSet<object>();
 
+/** JSON dizgisi gövde (`seansSablonlari`) → nesne; çözülmeyen (`FormData`, düz metin, gövdesiz) → `undefined`. */
+function dizgiGovde(govde: unknown): unknown {
+  try {
+    return JSON.parse(govde as string);
+  } catch {
+    return undefined;
+  }
+}
+
 /** Ham ağ çağrısı (`korunanFetch`) için karar — tam adres; yol `…/api` sonrasıdır. */
 export function hamKarar(url: string, init?: RequestInit): GecitKarari {
   const yol = url.replace(/^https?:\/\/[^/]+(?:\/api(?=\/))?/i, "");
@@ -87,7 +96,7 @@ export function hamKarar(url: string, init?: RequestInit): GecitKarari {
     if (!gecit) gercekGovdeler.add(govde);
     else if (gercekGovdeler.has(govde)) return undefined;
   }
-  return yazmaKarari("POST", yol, undefined, false);
+  return yazmaKarari("POST", yol, dizgiGovde(govde), false);
 }
 
 /** Bu adresten rapor indirilmesin mi: tanıtım açık ya da adres örnek kayda ait. */

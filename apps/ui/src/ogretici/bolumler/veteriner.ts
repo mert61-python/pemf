@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * VETERİNER BÖLÜMLERİ (senaryo §3 / §4) — yalnız VERİ. Bilgisayar V1–V5, telefon VT1 / VT2 / VT4. Ad alanı `ogreticiVeteriner`.
+ * VETERİNER BÖLÜMLERİ (senaryo §3 / §4) — yalnız VERİ. Bilgisayar V1–V5 + V7, telefon VT1 / VT2 / VT4. Ad alanı `ogreticiVeteriner`.
  *
  * - Hedefler ekrandaki GERÇEK öğeler: testID, yoksa ürünle AYNI anahtardan okunan erişilebilir ad. Kapı `bolumler.G82.hedefler` her adımı
  *   gerçek ekranda dolaşır (TR + EN) → düğme kalkarsa / adı değişirse KIRMIZI.
@@ -120,6 +120,27 @@ const V5: Bolum = {
   ],
 };
 
+const V7: Bolum = {
+  id: "v7",
+  baslik: () => i18n.t("ogreticiVeteriner.v7.baslik"),
+  ekranlar: ["control"],
+  adimlar: [
+    { id: "v7.a1", ekran: "control", hedef: "kontrol-sekme-sablon", metin: () => i18n.t("ogreticiVeteriner.v7.a1"), beklenen: "hedef" },
+    {
+      id: "v7.a2", ekran: "control", hedef: "sablon-ad", metin: () => i18n.t("ogreticiVeteriner.v7.a2"), beklenen: "ileri",
+      yaz: () => i18n.t("ogreticiVeteriner.v7.ornekAd"),
+    },
+    {
+      id: "v7.a3", ekran: "control", hedef: "sablon-kaydet", metin: () => i18n.t("ogreticiVeteriner.v7.a3"), beklenen: "hedef",
+      tamam: (d) => d.ayarlar.length > 0, yap: (a) => a.ayarKaydet(i18n.t("ogreticiVeteriner.v7.ornekAd")),
+    },
+    {
+      id: "v7.a4", ekran: "control", metin: () => i18n.t("ogreticiVeteriner.v7.a4"), beklenen: "ileri",
+      hedef: { ad: () => i18n.t("kontrol.sablon.yukleEtiketi", { ad: tanitimDeposu.durum().ayarlar[0]?.ad }), kap: "kontrol-sablon" },
+    },
+  ],
+};
+
 const VT1: Bolum = {
   id: "vt1",
   baslik: () => i18n.t("ogreticiVeteriner.vt1.baslik"),
@@ -157,7 +178,7 @@ const VT4: Bolum = {
   ],
 };
 
-export const VETERINER_BILGISAYAR: readonly Bolum[] = [V1, V2, V3, V4, V5];
+export const VETERINER_BILGISAYAR: readonly Bolum[] = [V1, V2, V3, V4, V5, V7];
 export const VETERINER_TELEFON: readonly Bolum[] = [VT1, VT2, VT4];
 
 export function kaydetVeteriner(): void {

@@ -32,7 +32,7 @@ afterAll(async () => {
 });
 
 it("veteriner bölümleri iki cihazda da kayıtlı, sırasıyla ve bir kez", () => {
-  expect(bolumler("veterinarian", "masaustu").map((b) => b.id)).toEqual(["v1", "v2", "v3", "v4", "v5"]);
+  expect(bolumler("veterinarian", "masaustu").map((b) => b.id)).toEqual(["v1", "v2", "v3", "v4", "v5", "v7"]);
   expect(bolumler("veterinarian", "telefon").map((b) => b.id)).toEqual(["vt1", "vt2", "vt4"]);
 });
 

@@ -46,6 +46,14 @@
     "a6": "Yüz tam görünmüyorsa puan verilmez. Karşıdan yeniden çekin. Bölüm bitti!",
     "baslik": "Yapay zekâ ile değerlendirme"
   },
+  "v7": {
+    "a1": "Sık kullandığınız ayarı kaydeder, sonra tek dokunuşla getirirsiniz. Kayıtlı ayarım sekmesine dokunun.",
+    "a2": "Ayarı anlatan bir ad yazın; hayvan adı yazmayın. Kaydedilecek değerler hemen yukarıda.",
+    "a3": "Kaydedin. Tanıtımda kendi ayar listenize bir şey eklenmez.",
+    "a4": "Kayıtlı ayarlar bu sekmede. Yüklemek seansı başlatmaz; Başlat'a ayrıca basarsınız. Bölüm bitti!",
+    "baslik": "Ayarı kaydetme ve yükleme",
+    "ornekAd": "Deneme ayarı (örnek)"
+  },
   "vt1": {
     "a1": "Seans sürerken kart hep en üstte: hasta, kalan süre, durdurma.",
     "a2": "Sorun olursa ACİL DURDUR bütün bobinleri hemen durdurur. Şimdi basmayın.",
