@@ -52,6 +52,9 @@ import {
   type AnaSeans,
 } from "@/components/domain/AnaEkranKartlari";
 
+/** INC-A-53 (1): Wi-Fi göç / parola uyarısının kat dışı yoklaması — ağ geçidi paneliyle (GatewayStatusPanel) AYNI periyot. */
+const GOC_UYARISI_TAZELEME_MS = 8000;
+
 export function DashboardScreen() {
   const { t } = useTranslation();
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir
@@ -124,16 +127,25 @@ export function DashboardScreen() {
   const hataBildirimi = (snapshot.notifications ?? []).some((n) => n?.level === "error" && n.read !== true);
   // X-1 (INC-A-40): SHP-4 Wi-Fi göç / parola uyarısı ağ geçidi panelinde KATLI kalmaz. GEÇ GELEN VERİ: açılışta + bağlantı her
   // değiştiğinde yeniden okunur (panelin kendisi E'nin — yalnız yeri değişir).
+  // INC-A-53 (1) (PLT-2 / GG-1): masaüstünde WS kopmaz, hotspot birkaç saniye SONRA açılıp parola bekler → kat KAPALIYKEN durum panelle
+  // AYNI periyotla yeniden okunur (kalkan uyarı da kat dışından çekilir); kat açıkken panelin kendi yoklaması yeter, kapanınca hemen okunur.
   const [gocUyarisi, setGocUyarisi] = useState(false);
   useEffect(() => {
+    if (ayrintiAcik) return undefined;
     let iptal = false;
-    void apiGet<{ hotspotParolaBekliyor?: boolean; hotspotYabanciSsid?: string | null; hotspotPemfAcmiyor?: boolean } | null>(
-      "/gateway/status", null, { silent: true },
-    ).then((d) => {
-      if (!iptal) setGocUyarisi(Boolean(d && (d.hotspotParolaBekliyor || d.hotspotYabanciSsid || d.hotspotPemfAcmiyor)));
-    });
-    return () => { iptal = true; };
-  }, [wsConnected]);
+    const oku = () =>
+      void apiGet<{ hotspotParolaBekliyor?: boolean; hotspotYabanciSsid?: string | null; hotspotPemfAcmiyor?: boolean } | null>(
+        "/gateway/status", null, { silent: true },
+      ).then((d) => {
+        if (!iptal) setGocUyarisi(Boolean(d && (d.hotspotParolaBekliyor || d.hotspotYabanciSsid || d.hotspotPemfAcmiyor)));
+      });
+    oku();
+    const zamanlayici = setInterval(oku, GOC_UYARISI_TAZELEME_MS);
+    return () => {
+      iptal = true;
+      clearInterval(zamanlayici);
+    };
+  }, [wsConnected, ayrintiAcik]);
   const ozetHam = cihazOzeti(t, {
     wsConnected,
     eslesmemis: eslesmemis === true,

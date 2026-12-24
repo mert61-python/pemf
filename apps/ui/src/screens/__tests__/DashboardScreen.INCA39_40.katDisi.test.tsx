@@ -217,3 +217,60 @@ describe("X-1 — Wi-Fi göç / parola uyarısı katlı kalmaz", () => {
     expect(u.queryByTestId("sahte-agGecidi")).toBeNull();
   });
 });
+
+// INC-A-53 (1) (Y696 · erken inceleme A:G5b-2 PLT-2 / GG-1, ORTA): uyarı yalnız açılışta + `wsConnected` değişince okunuyordu. Masaüstünde
+// WS localhost'a bağlı kalır, hotspot birkaç saniye SONRA açılıp parola bekler → uyarı ekran yeniden kurulana dek katlı kalıyordu.
+// KURAL (GEÇ GELEN VERİ): kat kapalıyken durum panelle AYNI periyotla (8 sn) yeniden okunur; kalkan uyarı da kat dışından çekilir.
+describe("INC-A-53 (1) — bağlantı sabitken SONRADAN beliren / kalkan Wi-Fi uyarısı", () => {
+  const sayGateway = () => mockGet.mock.calls.filter(([p]) => yolAnahtari(p as string) === "/gateway/status").length;
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("KRİTİK SIRA: WS bağlı kalır, hotspot parolası sonradan beklenir → 8 sn içinde panel katın DIŞINA çıkar; uyarı kalkınca geri çekilir", async () => {
+    jest.useFakeTimers();
+    yanitlar["/gateway/status"] = { status: "ok", hotspotParolaBekliyor: false };
+    const u = await ciz();
+    expect(u.queryByTestId("sahte-agGecidi")).toBeNull();
+    yanitlar["/gateway/status"] = { status: "ok", hotspotParolaBekliyor: true };
+    await act(async () => {
+      jest.advanceTimersByTime(8000);
+    });
+    expect(katAcik(u)).toBe(false);
+    expect(u.queryAllByTestId("sahte-agGecidi")).toHaveLength(1);
+    yanitlar["/gateway/status"] = { status: "ok" };
+    await act(async () => {
+      jest.advanceTimersByTime(8000);
+    });
+    expect(u.queryByTestId("sahte-agGecidi")).toBeNull();
+  });
+
+  it("KARŞIT: kat AÇIKKEN ikinci yoklama yok (panelin kendisi yokluyor); kat kapanınca hemen yeniden okunur", async () => {
+    jest.useFakeTimers();
+    yanitlar["/gateway/status"] = { status: "ok" };
+    const u = await ciz();
+    fireEvent.press(u.getByTestId("ana-ayrinti"));
+    expect(katAcik(u)).toBe(true);
+    const once = sayGateway();
+    await act(async () => {
+      jest.advanceTimersByTime(24000);
+    });
+    expect(sayGateway()).toBe(once);
+    yanitlar["/gateway/status"] = { status: "ok", hotspotYabanciSsid: "EvAgim" };
+    fireEvent.press(u.getByTestId("ana-ayrinti"));
+    await act(async () => {});
+    expect(sayGateway()).toBe(once + 1);
+    expect(u.queryAllByTestId("sahte-agGecidi")).toHaveLength(1);
+  });
+
+  it("söküm sonrası yoklama durur (zamanlayıcı sızmaz)", async () => {
+    jest.useFakeTimers();
+    const u = await ciz();
+    u.unmount();
+    const once = sayGateway();
+    await act(async () => {
+      jest.advanceTimersByTime(24000);
+    });
+    expect(sayGateway()).toBe(once);
+  });
+});
