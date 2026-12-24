@@ -36,8 +36,9 @@ jest.mock("@/components/domain/PatientGate", () => ({
   PatientGate: ({ children }: { children: React.ReactNode }) => children,
 }));
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, render, within } from "@testing-library/react-native";
 import React from "react";
+import { kritikMetin } from "@/i18n/kritik";
 import { ControlScreen } from "@/screens/ControlScreen";
 
 const yanit = (o: unknown) =>
@@ -64,13 +65,13 @@ beforeEach(() => {
 
 const secili = (u: ReturnType<typeof render>, ad: string) => u.getByLabelText(ad).props.accessibilityState?.selected;
 let aktif = false;
+const AKTIF_SEANS = { is_active: true, mode: "Manuel", frequency: 50, intensity: 1, duration_minutes: 30, elapsed_sec: 10 };
 
 beforeEach(() => {
   aktif = false;
   (global as any).fetch = jest.fn((url: string) => {
     const yol = String(url).replace("http://127.0.0.1:8000/api", "");
-    if (yol === "/session/active")
-      return yanit(aktif ? { is_active: true, mode: "Manuel", frequency: 50, intensity: 1, duration_minutes: 30, elapsed_sec: 10 } : { is_active: false });
+    if (yol === "/session/active") return yanit(aktif ? AKTIF_SEANS : { is_active: false });
     return yanit({ status: "success" });
   });
 });
@@ -98,17 +99,20 @@ describe("UX-005 — Kontrol varsayılan sekme + boş seans kartı yok", () => {
     expect(secili(u, "Manuel")).toBe(true);
   });
 
-  it("KRİTİK SIRA: seans yokken boş 'Seans Bekleniyor' kartı YOK → seans başlayınca kart (ACİL DURDUR'uyla) çizilir", async () => {
+  // INC-B-38 (4) TD-4: eskiden ekran sökülüp seans AÇILIŞTA veriliyordu (sıra ölçülmüyordu) ve kartın ACİL DURDUR'u hiç aranmıyordu.
+  it("KRİTİK SIRA: seans yokken boş 'Seans Bekleniyor' kartı YOK → seans SONRADAN gelince AYNI ekranda kart ACİL DURDUR'uyla çizilir", async () => {
     mockHafiza = { current: {} };
     const u = render(<ControlScreen />);
     await act(async () => {});
     expect(u.queryByText("Seans Bekleniyor")).toBeNull();
     expect(u.queryByTestId("kontrol-seans-karti")).toBeNull();
     aktif = true;
+    mockSnap = { ...mockSnap, activeTreatment: { isActive: true, mode: "Manuel", frequencyHz: 50, intensityMt: 1, remainingMin: 30, elapsedSec: 10, durationSec: 1800 } };
+    await act(async () => { u.rerender(<ControlScreen />); });
+    await act(async () => {});
+    const kart = u.queryByTestId("kontrol-seans-karti");
+    expect(kart).not.toBeNull();
+    expect(within(kart!).queryByLabelText(kritikMetin("guvenlik.acilDurdur.seansKartiEtiketi"))).not.toBeNull();
     u.unmount();
-    const v = render(<ControlScreen />);
-    await act(async () => {});
-    await act(async () => {});
-    expect(v.queryByTestId("kontrol-seans-karti")).not.toBeNull();
   });
 });
