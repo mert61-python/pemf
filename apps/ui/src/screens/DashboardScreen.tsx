@@ -53,7 +53,7 @@ import {
 export function DashboardScreen() {
   const { t } = useTranslation();
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir
-  const { snapshot, wsConnected, eslesmemis, sonVeriZamani, telemetryStale } = useLiveData();
+  const { snapshot, wsConnected, eslesmemis, sonVeriZamani, telemetryStale, donanimBelirsiz } = useLiveData();
   // UX-101: bağlantı yokken eski değerler "gerçek" gibi sunulmaz — soluk + "son bilinen HH:MM"; "Sistem Hazır" yerine "Cihaza bağlı
   // değil". Bağlantı / zaman her çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince gösterge kalkar). Kırmızı bant kabukta KALIR.
   const baglantiYok = !wsConnected;
@@ -125,7 +125,8 @@ export function DashboardScreen() {
     toplam: coilTotal,
   });
   // UX-003 / 042 / 111: iş kartları yalnız BOŞTA — seans (kancada sürse de) / enerjili bobin varken ekranın işi izlemek ve durdurmak.
-  const bosta = !kancaSeansi && !hardwareRunning;
+  // INC-A-41 eki (Y675 · R4a-10 GUV-1): STM belirsizken (A-59: belirsiz = ÇALIŞIYOR sayılır) boşta DEĞİL — uygulama boyu kilit, GES'le aynı kaynak.
+  const bosta = !kancaSeansi && !hardwareRunning && donanimBelirsiz !== true;
   const { navigateTo, setSelectedPatient, kontrolHafizasi } = useAppNav();
   // INC-A-28 (DG-1): Ana Ekran'daki seans kartından durdurulan seansın da gözlem notu sorulur — Kontrol'le AYNI kural (UX-001: teyitsiz
   // durdurmada ve ACİL DURDUR mandalı kuruluyken açılmaz; enerjili bobin varken görünmez).
