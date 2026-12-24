@@ -6,6 +6,7 @@
 değişti: 2026-08-22 iletişim e-postası (COMPANY.email), 2026-10-10 KVKK metni (`92e86e6c` D2.54 anonimleştirme onayı, `bc4469fb` D2.55 maskeleme
 onayının süreye bağlılığı — `git show bc4469fb -- apps/web/src/pages/Legal.tsx`). 2026-10-21 i18n göçü (`f69b529e`) metni TR BAYT BAYT aynı taşıdı;
 2026-10-22 `52a71d68` yalnız İNGİLİZCE çeviriyi düzeltti (bağlayıcı metin Türkçedir). → Bağlayıcı metnin son değişikliği 10 Ekim 2026.
+2026-12-24 INC-D-64 (sahip onayı Y700): KVKK metninde yalnız menü yolu düzeltildi → son değişiklik 24 Aralık 2026.
 
 ÖLÇÜT (git geçmişine BAĞIMLI DEĞİL — CI `actions/checkout` fetch-depth=1, orkestratör notu C2b): yayınlanan TR yasal içeriğin ÖZETİ (SHA-256:
 `yasal.json` TR — sayfa kabuğu hariç · yasal belge başlıkları · COMPANY satıcı kimliği) bu dosyadaki MÜHÜRLE eşit olmalı ve ekrandaki tarih mührün
@@ -32,10 +33,10 @@ if str(KOK) not in sys.path:
 import capraz  # noqa: E402
 
 MUHUR = {
-    "ozet": "f14ddb36eb04d7a3790e137053457d86f6cb05cb358e2b3619d95f9025fc0a59",
-    "tarih_tr": "10 Ekim 2026",
-    "tarih_en": "October 10, 2026",
-    "tarih_iso": "2026-10-10",
+    "ozet": "bcd1f5dbb49cbb6b3aa7b45ab2744b262b37e6029a7c1de19efa6ece52192f2c",
+    "tarih_tr": "24 Aralık 2026",
+    "tarih_en": "December 24, 2026",
+    "tarih_iso": "2026-12-24",
     #: Bağlayıcı TR metni son değiştiren commit (KVKK D2.55) — geçmiş kolu bunu doğrular.
     "kaynak_commit": "bc4469fb",
 }

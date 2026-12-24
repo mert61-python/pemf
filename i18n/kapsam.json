@@ -14867,6 +14867,13 @@
    ],
    "birlesikIstisna": [
     {
+     "once": "10 Ekim 2026",
+     "sonra": [
+      "icerik.sirket.guncelleme"
+     ],
+     "gerekce": "TR DEĞİŞTİ — INC-D-64 (sahip onayı Y700): KVKK metninin menü yolu düzeltildi → yasal sayfaların son güncelleme günü 24 Aralık 2026"
+    },
+    {
      "once": "Başlatıcı düzeltmesi: kurulabilir paket varken “paket henüz yayınlanmadı” denip kurulumun ve güncellemenin kilitlenmesi bir daha olmaz.",
      "sonra": [
       "icerik.surum.n1"
@@ -15505,7 +15512,22 @@
    "metin": 249,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "(Ayarlar → Veri Saklama Süresi, bekleyen hasta sayısı gösterilir). Tedavi verileri (uygulanan doz, süre, sensör ölçümleri), tür/ırk bilgisi ve tedaviyi uygulayan hekimin adı kalır.",
+     "sonra": [
+      "yasal.kvkk.39"
+     ],
+     "gerekce": "TR DEĞİŞTİ — INC-D-64 (sahip onayı Y700): site KVKK metninde yalnız menü yolu ('Ayarlar → Yedek ve veri saklama → Veri Saklama Süresi')"
+    },
+    {
+     "once": "Maskeleme süresi klinik tarafından uygulama içinden değiştirilebilir (Ayarlar → Veri Saklama Süresi) veya tamamen kapatılabilir; tıbbi ve hukuki saklama yükümlülüğü ülkeye ve olaya göre değiştiğinden karar veri sorumlusu kliniğe aittir.",
+     "sonra": [
+      "yasal.kvkk.41"
+     ],
+     "gerekce": "TR DEĞİŞTİ — INC-D-64 (sahip onayı Y700): site KVKK metninde yalnız menü yolu ('Ayarlar → Yedek ve veri saklama → Veri Saklama Süresi')"
+    }
+   ],
    "not": ""
   },
   "dema-terapi-simülatörü/index.html": {
