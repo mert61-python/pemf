@@ -101,7 +101,8 @@ beforeEach(() => {
   });
 });
 
-async function durdurulmus(sonra: Record<string, unknown>) {
+async function durdurulmus(sonra: Record<string, unknown>, once: Record<string, unknown> = {}) {
+  mockSnap = { ...temelAnlik(), ...once };
   const u = render(<ControlScreen />);
   sonEkran = u;
   await act(async () => {});
@@ -140,7 +141,8 @@ describe("INC-A-39 (1) Kontrol eşi — kayan ACİL DURDUR görünürken gözlem
 
   it("KRİTİK: canlı durumda seans hâlâ etkin (WS kapanışı geç) → KAPALI; kapanış gelince açılır", async () => {
     const etkin = { ...temelAnlik().activeTreatment, isActive: true, mode: "Manuel" };
-    const u = await durdurulmus({ activeTreatment: etkin });
+    // Canlı durum seans boyunca ETKİNDİ (gerçek sıra): "yok → var" geçişi yok, kanca bunu yeni seans diye benimsemez (Y212).
+    const u = await durdurulmus({ activeTreatment: etkin }, { activeTreatment: etkin });
     expect(notSunuldu()).toBe(false);
     expect(mockGorunur).not.toContain(true);
     mockSnap = temelAnlik();

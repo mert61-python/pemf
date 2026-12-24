@@ -268,6 +268,30 @@ describe("UX-001 (+087) — gözlem notu pencere DEĞİL, isteğe bağlı tek sa
     expect(u.queryByTestId("kontrol-gozlem-satiri")).toBeNull(); // pencere açıkken satır yok
   });
 
+  // INC-B-40 (3) (R4a16-VG-2): A'nın dokunulmamış satırı B seansı boyunca bekliyor, B'nin teyitsiz (409) bitişinde yeniden beliriyordu → B için
+  // yazılan not A'nın tıbbi kaydına gidiyordu.
+  it("KRİTİK SIRA: A bitti (satıra dokunulmadı) → B başladı → B teyitsiz durduruldu → A'nın satırı GERİ GELMEZ", async () => {
+    const u = await seansliEkran();
+    await seansBitti(u);
+    expect(notSatiri()).not.toBeNull(); // A'nın satırı bekliyor
+    mockSc = { isActive: true, treatment: TEDAVI, dbSessionId: 42, durdurmaTeyitsiz: () => true } as never;
+    await cizdir(u);
+    mockSc = { isActive: false, treatment: null, dbSessionId: 42, durdurmaTeyitsiz: () => true } as never;
+    await cizdir(u);
+    expect(notSunuldu()).toBe(false);
+    expect(mockModal.session).toBeNull();
+  });
+
+  it("KARŞIT: A'nın penceresi AÇIKKEN B başlarsa yazılmakta olan not SİLİNMEZ (gozlemNotuKorunmasi)", async () => {
+    const u = await seansliEkran();
+    await seansBitti(u);
+    expect(notuAc()).toBe(true);
+    const a = mockModal.session;
+    mockSc = { isActive: true, treatment: TEDAVI, dbSessionId: 42 } as never;
+    await cizdir(u);
+    expect(mockModal.session).toBe(a);
+  });
+
   it("araştırma profilinde satır numune gözlemini söyler", async () => {
     mockKip = "researcher";
     const u = await seansliEkran();

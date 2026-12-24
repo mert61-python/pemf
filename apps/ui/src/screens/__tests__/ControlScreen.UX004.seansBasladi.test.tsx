@@ -8,13 +8,16 @@
 const mockEmit = jest.fn((..._a: unknown[]) => true);
 jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => mockEmit(...a) }));
 let mockAktif = false;
+let mockDurduruluyor = false;
+let mockBagli = true;
+let mockBayat = false;
 let mockHasta: { id: string; name: string } | null = { id: "h1", name: "Pamuk" };
 const mockStart = jest.fn(async () => true);
 const mockStop = jest.fn(async () => true);
 jest.mock("@/hooks/useSessionControl", () => ({
   useSessionControl: () => ({
     isActive: mockAktif, treatment: mockAktif ? { mode: "Otomatik", frequencyHz: 87, intensityMt: 1, remainingMin: 30, elapsedSec: 5, durationSec: 1800, isActive: true } : null,
-    elapsedSec: mockAktif ? 5 : 0, remainingSec: mockAktif ? 1795 : 0, loading: false, stopping: false, sessionStopping: false, error: null,
+    elapsedSec: mockAktif ? 5 : 0, remainingSec: mockAktif ? 1795 : 0, loading: false, stopping: false, sessionStopping: mockDurduruluyor, error: null,
     lastError: () => null, startSession: mockStart, stopSession: mockStop, emergencyStop: jest.fn(), benimse: jest.fn(),
     durdurmaTeyitsiz: () => false, dbSessionId: null,
   }),
@@ -34,7 +37,7 @@ const mockSnap: Record<string, unknown> = {
 };
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({
-    snapshot: mockSnap, wsConnected: true, connectionQuality: "live", haveRealData: true, telemetryStale: false, sensorHistory: {}, unreadCount: 0,
+    snapshot: mockSnap, wsConnected: mockBagli, connectionQuality: "live", haveRealData: true, telemetryStale: mockBayat, sensorHistory: {}, unreadCount: 0,
     markAllRead: jest.fn(), clearNotifications: jest.fn(), refresh: jest.fn(), reconnect: jest.fn(), aiVisionFresh: false,
   }),
 }));
@@ -60,6 +63,9 @@ import { ControlScreen } from "@/screens/ControlScreen";
 
 beforeEach(() => {
   mockAktif = false;
+  mockDurduruluyor = false;
+  mockBagli = true;
+  mockBayat = false;
   mockHasta = { id: "h1", name: "Pamuk" };
   mockSnap.patient = null;
   mockEmit.mockClear();
@@ -166,6 +172,43 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     await act(async () => { u.rerender(<ControlScreen />); });
     expect(u.queryByText("Seans sürüyor")).not.toBeNull();
     expect(u.queryByText("Pamuk için seans sürüyor")).toBeNull();
+  });
+
+  // INC-B-40 (4) (R4a16-GUV-3 / MET-1): seans kartı bağlantı düşünce "VERİ DOĞRULANMADI" derken bu satır "sürüyor" demeye devam ediyordu.
+  it.each([
+    ["bağlantı düştü", () => { mockBagli = false; }],
+    ["canlı veri bayatladı", () => { mockBayat = true; }],
+  ])("KRİTİK SIRA (INC-B-40): seans sürerken %s → satır 'sürüyor' DEMEZ, 'olabilir — doğrulanamadı' der, Durdur KALIR; geri gelince canlı metin", async (_ad, dussun) => {
+    mockAktif = true;
+    mockSnap.patient = { name: "Pamuk" };
+    const u = render(<ControlScreen />);
+    await act(async () => {});
+    expect(u.queryByText("Pamuk için seans sürüyor")).not.toBeNull();
+    dussun();
+    await act(async () => { u.rerender(<ControlScreen />); });
+    expect(u.queryByText("Pamuk için seans sürüyor")).toBeNull();
+    expect(u.queryByText("⚠️ Pamuk için seans sürüyor olabilir — durum doğrulanamadı")).not.toBeNull();
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-seans-suruyor-durdur")); });
+    expect(mockStop).toHaveBeenCalledTimes(1);
+    mockSnap.patient = null;
+    await act(async () => { u.rerender(<ControlScreen />); });
+    expect(u.queryByText("⚠️ Seans sürüyor olabilir — durum doğrulanamadı")).not.toBeNull();
+    mockBagli = true;
+    mockBayat = false;
+    mockSnap.patient = { name: "Pamuk" };
+    await act(async () => { u.rerender(<ControlScreen />); });
+    expect(u.queryByText("Pamuk için seans sürüyor")).not.toBeNull();
+  });
+
+  it("KRİTİK (INC-B-40, D1.82): durdurma uçuştayken satırın düğmesi 'Durduruluyor…' der ve KİLİTLENMEZ", async () => {
+    mockAktif = true;
+    mockDurduruluyor = true;
+    const u = render(<ControlScreen />);
+    await act(async () => {});
+    expect(u.queryByText("⏹ Seansı durdur")).toBeNull();
+    expect(u.queryByText("⏳ Durduruluyor…")).not.toBeNull();
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-seans-suruyor-durdur")); });
+    expect(mockStop).toHaveBeenCalledTimes(1);
   });
 
   it("SHP-12 c (c): Kontrol hasta kapısına seansın sürdüğünü bildirir (kart içeriğin altına iner)", async () => {

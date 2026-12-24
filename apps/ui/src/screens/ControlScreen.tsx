@@ -25,7 +25,7 @@ import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { CoilParameterPanel, type BobinPanelDegerleri } from "@/components/domain/CoilParameterPanel";
 import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
 import { clampTherapyParams } from "@/services/therapyLimits";
-import { useAppNav } from "@/context/AppNavContext";
+import { useAppNav, type OtomatikAlan } from "@/context/AppNavContext";
 import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
 import { useAuth } from "@/context/AuthContext";
 import { AiProPanel } from "@/components/domain/AiProPanel";
@@ -150,15 +150,26 @@ export function ControlScreen() {
     : t("kontrol.ekran.aiProFantomPetri");
 
   // ── Otomatik Mod state ─────────────────────────────────────────────────
-  const [autoTarget, setAutoTarget] = useState(AUTO_TARGETS[0]);
-  const [autoFreq, setAutoFreq] = useState("50");
-  const [autoDuty, setAutoDuty] = useState("25");
-  const [autoDuration, setAutoDuration] = useState("20");
-  const [autoIntensity, setAutoIntensity] = useState("1.0");
+  // INC-B-40 (1) (Y701 · Y469 "hasta seçimi değerleri silmemeli"): hedef + doz + kaynak satırı Kontrol belleğinden (Manuel'in eşi).
+  const [otoBellek] = useState(() => kontrolHafizasi?.current.otomatik);
+  const [autoTarget, setAutoTarget] = useState(otoBellek?.hedef ?? AUTO_TARGETS[0]);
+  const [autoFreq, setAutoFreq] = useState(otoBellek?.freq ?? "50");
+  const [autoDuty, setAutoDuty] = useState(otoBellek?.duty ?? "25");
+  const [autoDuration, setAutoDuration] = useState(otoBellek?.duration ?? "20");
+  const [autoIntensity, setAutoIntensity] = useState(otoBellek?.intensity ?? "1.0");
   const [autoLoading, setAutoLoading] = useState(false);
   // auto_preset yanıtındaki "source": "literature_exact" | "default_wellness" (denetim #01 rozeti).
-  const [autoKaynak, setAutoKaynak] = useState<string | null>(null);
-  const [autoKanit, setAutoKanit] = useState<KanitDuzeyi | null>(null);
+  const [autoKaynak, setAutoKaynak] = useState<string | null>(otoBellek?.kaynak ?? null);
+  const [autoKanit, setAutoKanit] = useState<KanitDuzeyi | null>(otoBellek?.kanit ?? null);
+  /** INC-B-40 (2): seçili hedefte ELLE yazılan alanlar — geç gelen öneri yalnız bunları ezmez. Yeni hedef seçilince boşalır. */
+  const [elleAlanlar, setElleAlanlar] = useState<readonly OtomatikAlan[]>(otoBellek?.elle ?? []);
+  const elleAlanlarRef = useRef<ReadonlySet<OtomatikAlan>>(new Set(elleAlanlar));
+  useEffect(() => {
+    kontrolHafizasinaYaz(kontrolHafizasi, "otomatik", {
+      hedef: autoTarget, freq: autoFreq, duty: autoDuty, duration: autoDuration, intensity: autoIntensity,
+      kaynak: autoKaynak, kanit: autoKanit, elle: [...elleAlanlar], bekliyor: autoLoading,
+    });
+  }, [kontrolHafizasi, autoTarget, autoFreq, autoDuty, autoDuration, autoIntensity, autoKaynak, autoKanit, elleAlanlar, autoLoading]);
 
   // ── Manuel Mod state ───────────────────────────────────────────────────
   // Y469 (istem 110 R1 · tezgâh 09-12, sahip: "silinmemeli"): toplu satır, bobin seçimi ve kart değerleri Kontrol belleğinden (AP-B1:
@@ -235,17 +246,21 @@ export function ControlScreen() {
     setAutoKaynak(null);
     setAutoKanit(null);
   }, []);
-  // INC-A-19: elle düzenleme uçuştaki öneriyi geçersiz kılar (sıra artar → geç yanıt elle yazılanı EZMEZ); finally sırayı tutmayacağı için
-  // "alınıyor…" ipucu da burada kalkar.
-  const elleDegis = (yaz: (v: string) => void) => (v: string) => {
-    ++presetSiraRef.current;
-    setAutoLoading(false);
+  // INC-A-19 · INC-B-40 (2): geç gelen öneri elle yazılan ALANI ezmez, öteki alanları doldurur. (Eskiden sıra artıyor, yanıtın TAMAMI atılıyordu
+  // → yeni hedefin adı eski hedefin dozuyla kalıyordu.)
+  const elleAyarla = useCallback((alanlar: readonly OtomatikAlan[]) => {
+    elleAlanlarRef.current = new Set(alanlar);
+    setElleAlanlar(alanlar);
+  }, []);
+  const elleDegis = (alan: OtomatikAlan, yaz: (v: string) => void) => (v: string) => {
+    elleAyarla([...new Set([...elleAlanlarRef.current, alan])]);
     yaz(v);
     kaynakSil();
   };
-  // Hedef seçilince literatür-tabanlı parametreleri backend'den çek (auto_preset).
-  const applyAutoPreset = useCallback(async (target: string) => {
+  // Hedef seçilince literatür-tabanlı parametreleri backend'den çek (auto_preset). `elle`: yalnız yarım kalan istek yinelenirken dolu.
+  const applyAutoPreset = useCallback(async (target: string, elle: readonly OtomatikAlan[] = []) => {
     setAutoTarget(target);
+    elleAyarla(elle);
     setAutoLoading(true);
     kaynakSil();
     const sira = ++presetSiraRef.current;
@@ -254,10 +269,12 @@ export function ControlScreen() {
       if (sira !== presetSiraRef.current) return; // INC-A-6: eski isteğin geç yanıtı
       const p = rec?.parameters;
       if (p) {
-        if (p.freq != null) setAutoFreq(String(p.freq));
-        if (p.duty != null) setAutoDuty(String(p.duty));
-        if (p.duration != null) setAutoDuration(String(Math.round(p.duration)));
-        if (p.intensity != null) setAutoIntensity(String(p.intensity));
+        const korunan = elleAlanlarRef.current;
+        if (p.freq != null && !korunan.has("freq")) setAutoFreq(String(p.freq));
+        if (p.duty != null && !korunan.has("duty")) setAutoDuty(String(p.duty));
+        if (p.duration != null && !korunan.has("duration")) setAutoDuration(String(Math.round(p.duration)));
+        if (p.intensity != null && !korunan.has("intensity")) setAutoIntensity(String(p.intensity));
+        if (korunan.size > 0) return; // INC-A-6: karışık (elle + öneri) değerin kaynak / kanıt satırı yazılmaz
         // Denetim 2026-08-28 #01: literatürde karşılığı olmayan hedef SESSİZCE genel wellness
         // dozuna düşüyordu — ekranda hiçbir fark yoktu, vet hedefe özel doz aldığını sanıyordu.
         setAutoKaynak(typeof p.source === "string" ? p.source : null);
@@ -269,7 +286,11 @@ export function ControlScreen() {
     } finally {
       if (sira === presetSiraRef.current) setAutoLoading(false);
     }
-  }, [kaynakSil]);
+  }, [kaynakSil, elleAyarla]);
+  // INC-B-40 (1), geç gelen veri: öneri uçuştayken ekrandan çıkıldıysa yanıt sökülen ekrana gelir → dönüşte aynı hedef için yeniden istenir.
+  useEffect(() => {
+    if (otoBellek?.bekliyor) void applyAutoPreset(otoBellek.hedef, otoBellek.elle);
+  }, [otoBellek, applyAutoPreset]);
 
   // ─── Session start handlers ───────────────────────────────────────────────
   // YÜKSEK fix: Seçili bobinlerden bağlı OLANLARı döndür (STM 1-5 isStmConnected + ESP 6-8 coil.connected);
@@ -362,15 +383,20 @@ export function ControlScreen() {
   // UX-004: seans sürerken Başlat'ın HEMEN üstünde "<hasta> için seans sürüyor". Hazır ayar sekmesinde yanında "Seansı durdur" (kartın Durdur'uyla
   // AYNI yol — erişim artar, azalmaz); Manuel'de Durdur zaten hemen altında (bütün bobinlere STOP turu) → ikinci, farklı davranan düğme YOK.
   const hizliHastaSecimi = hastaIstendi && !selectedPatient?.id ? <HastaHizliSecim onKapat={() => setHastaIstendi(false)} /> : null;
+  // INC-B-40 (4) · INC-A-34 (VG-1): kart ve bu satır AYNI ölçütle bayatlar — bağlantı yokken / canlı veri eskiyken "sürüyor" denmez; Durdur kalır.
+  const seansBayat = isActive && (telemetryStale || baglantiYok);
+  const suruyorMetni = seansBayat
+    ? (seansHastaAdi ? t("kontrol.ekran.seansSuruyorBayat", { ad: seansHastaAdi }) : t("kontrol.ekran.seansSuruyorBayatAdsiz"))
+    : (seansHastaAdi ? t("kontrol.ekran.seansSuruyor", { ad: seansHastaAdi }) : t("kontrol.ekran.seansSuruyorAdsiz"));
   const seansSuruyorSatiri = (durdurlu: boolean) => (isActive ? (
-    <View style={styles.suruyorSatiri} testID="kontrol-seans-suruyor">
+    <View style={[styles.suruyorSatiri, seansBayat && styles.suruyorSatiriBayat]} testID="kontrol-seans-suruyor">
       <Text style={styles.suruyorMetin}>
-        {seansHastaAdi ? t("kontrol.ekran.seansSuruyor", { ad: seansHastaAdi }) : t("kontrol.ekran.seansSuruyorAdsiz")}
+        {suruyorMetni}
       </Text>
       {durdurlu ? (
         <TouchableOpacity style={styles.suruyorDurdur} onPress={() => void stopSession()} testID="kontrol-seans-suruyor-durdur"
           accessibilityRole="button" accessibilityLabel={t("seans.kart.durdurEtiketi")}>
-          <Text style={styles.suruyorDurdurYazi}>{t("kontrol.ekran.seansiDurdur")}</Text>
+          <Text style={styles.suruyorDurdurYazi}>{sessionStopping ? t("kontrol.ekran.durduruluyor") : t("kontrol.ekran.seansiDurdur")}</Text>
         </TouchableOpacity>
       ) : null}
     </View>
@@ -790,6 +816,8 @@ export function ControlScreen() {
     if (isActive && !sayacOncekiAktifRef.current) {
       seansSayacRef.current += 1;
       teyitsizDurdurmaRef.current = false; // UX-001: yeni seans — önceki seansın teyitsizliği bunun notunu kapatmaz
+      // INC-B-40 (3): dokunulmamış not satırı yeni seansa kalmaz (B'nin notu A'nın kaydına yazılabiliyordu). AÇIK pencerenin notu korunur.
+      setObsSession((bekleyen) => (bekleyen !== null && bekleyen === acikNot ? bekleyen : null));
     }
     sayacOncekiAktifRef.current = isActive;
     if (isActive && treatment) {
@@ -803,7 +831,7 @@ export function ControlScreen() {
         dbSessionId, // D1.66: not O seansın satırına gider (sunucu son seansı TAHMİN etmez)
       };
     }
-  }, [isActive, treatment, seansHastaAdi, dbSessionId]);
+  }, [isActive, treatment, seansHastaAdi, dbSessionId, acikNot]);
 
   useEffect(() => {
     // INC-G1-2: kancanın KENDİ durdurma sonucu (/session/stop 409 · kartın Durdur'u · teyitsiz ACİL DURDUR) da pencereyi açmaz — kanca
@@ -878,7 +906,7 @@ export function ControlScreen() {
         stopping={stopping}
         // INC-A-34 (VG-1): soket kopunca / eşleşme düşünce (SHP-6 canlı durumu boşaltır, `telemetryStale` de false olur) kart BAYAT — nabız
         // atan "AKTİF SEANS" kalmaz (UX-101). Kart ve ACİL DURDUR'u yerinde kalır (durdurma erişimi azaltılmaz).
-        stale={isActive && (telemetryStale || baglantiYok)}
+        stale={seansBayat}
         acilDurdurRef={kartAcilDurdurRef}
       />
       </View>
@@ -977,16 +1005,16 @@ export function ControlScreen() {
           </View>
 
           <View style={styles.paramRow}>
-            <ParamField label={t("kontrol.panel.frekansHz")} value={autoFreq} onChangeText={elleDegis(setAutoFreq)} />
-            <ParamField label={t("kontrol.panel.dutyYuzde")} value={autoDuty} onChangeText={elleDegis(setAutoDuty)} />
+            <ParamField label={t("kontrol.panel.frekansHz")} value={autoFreq} onChangeText={elleDegis("freq", setAutoFreq)} />
+            <ParamField label={t("kontrol.panel.dutyYuzde")} value={autoDuty} onChangeText={elleDegis("duty", setAutoDuty)} />
             {/* ⚠️ DENETİM 2026-08-09 (Tier 2): bu değer CİHAZA GÖNDERİLMEZ. STM binary paketi
                 (duty/phase/freq/duration) ve ESP MQTT komutu (freq/duty/phase/duration) mT alanı
                 TAŞIMAZ — girilen sayı yalnız kayda yazılır. Etiket bunu söylemezse operatör
                 yoğunluğu ayarladığını sanır ve gerçek doz beklediğinden farklı olur.
                 Gerçek çözüm firmware'dedir (paketi genişlet + osiloskopla doğrula). */}
             <ParamField label={t("kontrol.ekran.yogunlukKayit")} value={autoIntensity}
-              onChangeText={elleDegis(setAutoIntensity)} />
-            <ParamField label={t("kontrol.panel.sureDk")} value={autoDuration} onChangeText={elleDegis(setAutoDuration)} />
+              onChangeText={elleDegis("intensity", setAutoIntensity)} />
+            <ParamField label={t("kontrol.panel.sureDk")} value={autoDuration} onChangeText={elleDegis("duration", setAutoDuration)} />
           </View>
           {autoLoading && <Text style={styles.hint}>{t("kontrol.ekran.literaturAliniyor")}</Text>}
           {/* Denetim #01: doz kaynağı görünür olmalı. "default_wellness" = seçilen hedefin
@@ -1479,6 +1507,7 @@ const styles = StyleSheet.create({
   // UX-004: seans sürerken Başlat'ın üstündeki durum satırı + Durdur (≥ dokunma hedefi)
   suruyorSatiri: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm, padding: spacing.sm,
     borderRadius: 10, borderWidth: 1, borderColor: colors.success, backgroundColor: "#052e1a" },
+  suruyorSatiriBayat: { borderColor: colors.warning, backgroundColor: "#2a1f05" },
   suruyorMetin: { flex: 1, minWidth: 160, color: colors.text, fontSize: typography.body, fontWeight: "700" },
   suruyorDurdur: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md, borderRadius: 10, backgroundColor: "#ef4444" },
   suruyorDurdurYazi: { color: "#fff", fontWeight: "800", fontSize: typography.body },

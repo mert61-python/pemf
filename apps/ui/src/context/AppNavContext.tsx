@@ -22,6 +22,9 @@ export interface SelectedPatient {
   kendiliginden?: Exclude<import("@/context/UserModeContext").UserMode, null>;
 }
 
+/** INC-B-40: Hazır ayar sekmesinin elle yazılabilen alanları. */
+export type OtomatikAlan = "freq" | "duty" | "duration" | "intensity";
+
 /**
  * AP-B1 (S-AP.1, sahip 13 Kasım 2026 "Seans sürsün"): Kontrol ekranının BU UYGULAMA OTURUMUNDAKİ belleği — rota / sekme değişince ekran
  * sökülse de son sekme ve AI Pro panelinin seçimleri dönüşte geri gelir. KALICI DEĞİL (diske / hesaba yazılmaz: "profil seçimi kalıcı
@@ -33,6 +36,14 @@ export interface KontrolHafizasi {
   aiPro?: { hedefModeli: string; kosulsuz: boolean; frek: number; duration: string; organId: number };
   /** Y469 (sahip, tezgâh 09-12): Manuel sekmenin "Toplu Uygulama" satırı + bobin seçimi — hasta seçmek için Hastalar'a gidip dönünce SİLİNMEZ. */
   manuel?: { freq: string; duty: string; phase: string; duration: string; secili: number[] };
+  /**
+   * INC-B-40 (1) (Y701 · Y469 gerekçesi): Hazır ayar sekmesinin hedefi, dozu (giriş METİNLERİ) ve kaynak / kanıt satırı. `elle`: elle yazılan
+   * alanlar; `bekliyor`: literatür isteği uçuşta — ekran sökülürse dönüşte yeniden istenir (yeni hedef adı + eski doz kalmasın).
+   */
+  otomatik?: {
+    hedef: string; freq: string; duty: string; duration: string; intensity: string;
+    kaynak: string | null; kanit: "high" | "medium" | "low" | null; elle: OtomatikAlan[]; bekliyor: boolean;
+  };
   /** UX-006: Manuel toplu satırın "Gelişmiş ▸" katı (duty / faz) açık mı. */
   gelismisAcik?: boolean;
   /** Y469: bobin kartlarının giriş METİNLERİ (bobin no → frekans / duty / faz / süre). */

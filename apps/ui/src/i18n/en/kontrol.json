@@ -154,6 +154,8 @@
     "seansKartDisinda_other": "⚠️ ACTIVE SESSION running — started outside this card (another client or AI Pro); {{count}} coils energized. You can stop it with EMERGENCY STOP below.",
     "seansSuruyor": "Session running for {{ad}}",
     "seansSuruyorAdsiz": "Session running",
+    "seansSuruyorBayat": "⚠️ The session for {{ad}} may still be running — status could not be verified",
+    "seansSuruyorBayatAdsiz": "⚠️ A session may still be running — status could not be verified",
     "seansiDurdur": "⏹ Stop session",
     "secili": "selected",
     "seciliDegil": "not selected",

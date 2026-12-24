@@ -3,7 +3,8 @@
  * INC-A-19 (Y596 · erken inceleme A:G5-K2 A-G5K2-DG-1, DÜŞÜK) — INC-A-6 / UX-014: hazır ayar (literatür) yanıtı UÇUŞTAYKEN operatörün elle
  * yazdığı frekans / duty / süre / yoğunluk değeri, yanıt gelince EZİLİYORDU (elle düzenleme istek sıra numarasını artırmıyordu) ve "bu hedefe
  * özel doz" kaynak satırı elle yazılmış değerin kaynağıymış gibi geri geliyordu.
- * KURAL: elle düzenleme uçuştaki öneriyi geçersiz kılar — geç yanıt hiçbir alanı / kaynak satırını yazmaz, "alınıyor…" ipucu kalkar.
+ * KURAL (INC-B-40 (2), R4a16-GUV-2): geç yanıt YALNIZ elle yazılan alanı ezmez; ötekiler yeni hedefin değerleriyle dolar — eskiden yanıtın TAMAMI
+ * atılıyor, yeni hedefin adı ESKİ hedefin dozuyla kalıyordu. Karışık değerin kaynak satırı YAZILMAZ; "alınıyor…" ipucu yanıta dek durur.
  */
 let mockKaynak = "literature_exact";
 let mockKanit: string | undefined;
@@ -75,13 +76,13 @@ beforeEach(() => {
 
 const TAM = "📖 Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe özel doz.";
 
-describe("INC-A-19 — elle düzenleme uçuştaki hazır ayar yanıtını geçersiz kılar", () => {
+describe("INC-A-19 · INC-B-40 (2) — uçuştaki hazır ayar yanıtı elle yazılan alanı ezmez, ötekileri doldurur", () => {
   it.each([
-    ["frekans", "50", "33"],
-    ["duty", "25", "34"],
-    ["süre", "20", "35"],
-    ["yoğunluk", "1.0", "1.5"],
-  ])("KRİTİK: %s elle yazılınca geç gelen yanıt hiçbir alanı ve kaynak satırını yazmaz", async (_ad, eski, yeni) => {
+    ["frekans", "50", "33", "87"],
+    ["duty", "25", "34", "47"],
+    ["süre", "20", "35", "27"],
+    ["yoğunluk", "1.0", "1.5", "1.25"],
+  ])("KRİTİK: %s elle yazılınca geç yanıt o alanı ve kaynak satırını yazmaz; öteki üç alan yeni hedefin değerini alır", async (_ad, eski, yeni, onerilen) => {
     let coz!: (v: unknown) => void;
     mockApiPost.mockImplementationOnce(() => new Promise((r) => (coz = r)) as never);
     render(<ControlScreen />);
@@ -93,14 +94,27 @@ describe("INC-A-19 — elle düzenleme uçuştaki hazır ayar yanıtını geçer
     expect(screen.queryByText("Literatür önerisi alınıyor…")).not.toBeNull();
     fireEvent.changeText(screen.getByDisplayValue(eski), yeni);
     await act(async () => {});
-    expect(screen.queryByText("Literatür önerisi alınıyor…")).toBeNull();
+    expect(screen.queryByText("Literatür önerisi alınıyor…")).not.toBeNull(); // öteki alanlar hâlâ bekliyor
     await act(async () => {
       coz({ status: "success", parameters: { freq: 87, duty: 47, duration: 27, intensity: 1.25, source: "literature_exact" } });
     });
     expect(screen.queryByDisplayValue(yeni)).not.toBeNull();
-    for (const v of ["87", "47", "27", "1.25"]) expect(screen.queryByDisplayValue(v)).toBeNull();
+    expect(screen.queryByDisplayValue(onerilen)).toBeNull();
+    for (const v of ["87", "47", "27", "1.25"].filter((x) => x !== onerilen)) expect(screen.queryByDisplayValue(v)).not.toBeNull();
     expect(screen.queryByText(TAM)).toBeNull();
     expect(screen.queryByText("Literatür önerisi alınıyor…")).toBeNull();
+  });
+
+  it("KARŞIT: elle yazma YENİ hedef seçilince unutulur — sonraki hedefin yanıtı dört alanı ve kaynak satırını yazar", async () => {
+    render(<ControlScreen />);
+    await act(async () => {});
+    fireEvent.press(screen.getByText("Hazır ayar (literatür)"));
+    await act(async () => {});
+    fireEvent.changeText(screen.getByDisplayValue("50"), "33");
+    fireEvent.press(screen.getByText("Enflamasyon Azaltma"));
+    await act(async () => {});
+    for (const v of ["87", "47", "27", "1.25"]) expect(screen.queryByDisplayValue(v)).not.toBeNull();
+    expect(screen.queryByText(TAM)).not.toBeNull();
   });
 
   it("KARŞIT: elle düzenleme yoksa yanıt alanları ve kaynak satırını yazar", async () => {
