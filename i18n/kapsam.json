@@ -2800,6 +2800,13 @@
      ]
     },
     {
+     "metin": "Termal: {{deger1}}",
+     "gerekce": "kalıcı AI geçmişi kaydına giden özet — veri (UX-069, G5b-4a: doğrulanamayan termal girdi kayda gitmez → ek kalktı; eski iki biçim TR tabanı için muafta KALIR)",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
      "metin": "Eritrosit {{deger1}} / Retikülosit {{deger2}}",
      "gerekce": "kalıcı AI geçmişi kaydına giden özet — veri",
      "turler": [

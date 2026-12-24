@@ -1402,30 +1402,35 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     expect(enKayit[0].summary).toBe(trKayit[0].summary);
   });
 
+  // UX-069 (B6, G5b-4a): "kedi bulunamadı" sonucu ekranda AYNEN; kayda YAZILMAZ (başarılı organ özeti TR kalır)
   it("Kedi Organ: tek organ çoğulu ve 'kedi bulunamadı' iki dilde; kayıt özeti TR kalır", async () => {
     const bir = { ...ORGAN, n_organs: 1, organs: [ORGAN.organs[0]] };
     const yok = { status: "success", n_organs: 0, organs: [], bulunamadi: "kedi_bulunamadi", image_base64: "QUJD" };
     const tr = render(<AiHubScreen />);
     await organAnaliz(tr, "Kedi Organ", "Galeriden Seç", "Değerlendir", bir);
     expect(tr.getByText(/1 organ bulundu · en güvenilir: Kalp \(%80\)$/)).toBeTruthy();
+    const trKayit = logKayitlari().slice(-1)[0];
+    expect(trKayit.summary).toBe("1 organ lokalize");
     tr.unmount();
     mockHastaNo += 1;
     const tr2 = render(<AiHubScreen />);
+    const kayitOnce = logKayitlari().length;
     await organAnaliz(tr2, "Kedi Organ", "Galeriden Seç", "Değerlendir", yok);
     expect(tr2.getByText(/Kedi bulunamadı$/)).toBeTruthy();
-    const trKayit = logKayitlari().slice(-1)[0];
-    expect(trKayit.summary).toBe("Kedi bulunamadı");
+    expect(logKayitlari()).toHaveLength(kayitOnce);
     tr2.unmount();
     mockHastaNo += 1;
     await enYap();
     const en = render(<AiHubScreen />);
     await organAnaliz(en, "Feline Organ", "Choose from Gallery", "Evaluate", bir);
     expect(en.getByText(/1 organ found · most reliable: Heart \(80%\)$/)).toBeTruthy();
+    expect(logKayitlari().slice(-1)[0].summary).toBe(trKayit.summary); // kayıt özeti dilden bağımsız TR
     en.unmount();
     mockHastaNo += 1;
     const en2 = render(<AiHubScreen />);
     await organAnaliz(en2, "Feline Organ", "Choose from Gallery", "Evaluate", yok);
+    const enOnce = logKayitlari().length;
     expect(en2.getByText(/Cat not found$/)).toBeTruthy();
-    expect(logKayitlari().slice(-1)[0].summary).toBe(trKayit.summary);
+    expect(logKayitlari()).toHaveLength(enOnce);
   });
 });

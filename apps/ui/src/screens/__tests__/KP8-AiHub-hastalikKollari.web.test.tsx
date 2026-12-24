@@ -139,10 +139,11 @@ async function teshis(yanit: unknown) {
   expect(postlar("/ai/disease")).toHaveLength(1);
 }
 
-it("eşleşme yok → 'eşleşme yok' yorumu; kayıt 'Belirgin sonuç yok'", async () => {
+// UX-069 (B6, G5b-4a): eşleşme yoksa kayıt YAZILMAZ (eskiden "Belirgin sonuç yok" kaydı)
+it("eşleşme yok → 'eşleşme yok' yorumu; kayıt YAZILMAZ", async () => {
   await teshis({ status: "success", results: [] });
   expect(govdeMetni()).toContain(T("ai.hastalik.sonuc.eslesmeYok"));
-  expect(sonKayitOzeti()).toContain("Belirgin sonuç yok");
+  expect(postlar("/ai/log")).toHaveLength(0);
 });
 
 it("en olası < %60 → bilgi tonu + 'birden çok'; %30–60 sarı, %30 altı soluk", async () => {

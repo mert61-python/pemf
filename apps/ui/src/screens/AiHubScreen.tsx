@@ -294,12 +294,23 @@ interface AiResult {
   bulunamadi?: string; bulunamadi_mesaji?: string;
 }
 
+/**
+ * UX-069 (B6, istem 136B G5b-4a): BAŞARISIZ görüntü sonucu Geçmiş'e YAZILMAZ — her deneme yazılıyordu (gerçek kullanımda 12 kaydın 4'ü
+ * "yüz bulunamadı", biri yanlış görüntüye "9/10"); kayıtlar Geçmiş'te ve hayvan kartında uyarısız duruyordu. Başarısız = yüz bulunamadı
+ * (FGS: detected false / puan yok / < 0 — `fgsBandi`), kedi bulunamadı (segmentasyon `cat_count` 0), termal girdi doğrulanamadı (yanlış
+ * görüntü). Sonuç ekranda AYNEN gösterilir (neden + yeniden dene); yalnız kayda gitmez.
+ */
+function basarisizGorselSonuc(d: any): boolean {
+  if (d?.fgs_total !== undefined) return fgsBandi(d) === "tespitYok";
+  if (d?.cat_count !== undefined) return !(d.cat_count > 0);
+  return d?.prediction?.label ? d?.girdi_dogrulama?.dogrulandi === false : false;
+}
+
 function summarizeVision(d: any): string {
   if (d?.fgs_total !== undefined) return `FGS ${d.fgs_total}/10${d?.pain_level ? ` (${trValue(d.pain_level)})` : ""}`;
   if (d?.cat_count !== undefined) return `${d.cat_count} kedi tespit edildi`;
-  if (d?.prediction?.label) {
-    return `Termal: ${trValue(d.prediction.label)}${d?.girdi_dogrulama?.dogrulandi === false ? " · girdi termal olarak doğrulanamadı" : ""}`;
-  }
+  // UX-069: termal girdi doğrulanamadıysa kayıt YAZILMAZ (`basarisizGorselSonuc`) → özetin "doğrulanamadı" eki kalktı
+  if (d?.prediction?.label) return `Termal: ${trValue(d.prediction.label)}`;
   if (d?.counts) return `Eritrosit ${d.counts["erythrocyte"] ?? "?"} / Retikülosit ${(d.counts["punctate reticulocyte"] ?? 0) + (d.counts["aggregate reticulocyte"] ?? 0)}`;
   return "Analiz tamamlandı";
 }
@@ -724,7 +735,8 @@ function PetOwnerAiScreen() {
         setResult(data);
         // AI Geçmişi'ne kaydet (Evcil Hayvan Sahibi FGS ağrı analizi de audit'e yazılsın — eskiden atlanıyordu).
         // ⚠️ D2.69 (B-6.29): seçili hastanın ADIYLA — eskiden "" yazılıyordu, ev sahibi geçmişinde hayvan ayrımı oluşmuyordu.
-        logAiResult(hasta, "Ağrı Analizi (FGS)", summarizeVision(data), { moduleId: "landmark", inputType: "image", detail: data });
+        // UX-069: yüz bulunamadıysa kayıt YAZILMAZ (ekranda "yüz net görünmüyor — karşıdan çekin")
+        if (!basarisizGorselSonuc(data)) logAiResult(hasta, "Ağrı Analizi (FGS)", summarizeVision(data), { moduleId: "landmark", inputType: "image", detail: data });
       } else {
         showToast(aiDetayCumlesi(data?.detail, t("ai.hata.teshisSirasinda")), "error");
       }
@@ -923,6 +935,14 @@ function PetOwnerAiScreen() {
   );
 }
 
+/**
+ * UX-016 / UX-114 (B6, istem 136B G5b-4a): sunucu ses sonucunu `guvenilir:false` ile işaretlediyse sınıf ve eylem cümlesi GÖSTERİLMEZ
+ * (yalnız "net değil — tekrar kaydedin"). GÜVENLİK İSTİSNASI (sahip kararı 2026-08-15 — ölçümde gerçek bir ağrı kaydı da düşük
+ * güvendeydi): AĞRI sınıfı uyarıyla birlikte gösterilir. Güvenilmez sonuç kayda hiç yazılmaz (iki modülün `logAiResult` koşulu).
+ */
+const sesNetDegil = (r: { guvenilir?: boolean; top_1_class?: string } | null | undefined): boolean =>
+  r?.guvenilir === false && r.top_1_class !== "Paining";
+
 /** Kedi sesi tek sınıf → evcil hayvan sahibi için dostça yorum + ton (renk/aksiyon). */
 const catSoundAdvice = (): Record<string, { emoji: string; title: string; text: string; tone: "positive" | "info" | "alert" | "pain" }> => ({
   Happy: { emoji: "😊", title: i18n.t("ai.ses.oneri.mutlu.baslik"), text: i18n.t("ai.ses.oneri.mutlu.metin"), tone: "positive" },
@@ -1023,7 +1043,8 @@ function PetOwnerSoundCard() {
       const data = await response.json();
       if (response.ok && data.status === "success") {
         setResult(data);
-        logAiResult(hasta, "Kedi Sesi", `${trValue(data.top_1_class)} %${Math.round((data.top_1_prob || 0) * 100)}`, { moduleId: "cat_sound", inputType: "audio", detail: data, confidence: data.top_1_prob });
+        // UX-016 / UX-114: güvenilmez ses sonucu kayda YAZILMAZ (Geçmiş'te / hayvan kartında uyarısız "Kavga %56" kalıyordu)
+        if (data.guvenilir !== false) logAiResult(hasta, "Kedi Sesi", `${trValue(data.top_1_class)} %${Math.round((data.top_1_prob || 0) * 100)}`, { moduleId: "cat_sound", inputType: "audio", detail: data, confidence: data.top_1_prob });
       } else {
         showToast(aiDetayCumlesi(data?.detail, t("ai.hata.analizSirasinda")), "error");
       }
@@ -1090,13 +1111,19 @@ function PetOwnerSoundCard() {
               </Text>
             </View>
           )}
-          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: spacing.sm }}>
-            <Text style={{ fontSize: rf(32) }}>{advice.emoji}</Text>
-            <Text style={[styles.title, { color: toneColor, flex: 1 }]}>{advice.title}</Text>
-          </View>
-          <View style={[styles.recommendationBox, advice.tone === "pain" && { backgroundColor: colors.danger + "22", borderColor: colors.danger }]}>
-            <Text style={[styles.recommendationText, advice.tone === "pain" && { color: colors.danger, fontWeight: "bold" }]}>{advice.text}</Text>
-          </View>
+          {/* UX-016 (B6, G5b-4a): güvenilmez seste "⚠ güvenilir değil"in hemen altında "🙀 Kavga sesi — güvenli yere alın" diyordu →
+              yalnız "net değil — tekrar kaydedin". GÜVENLİK İSTİSNASI (yukarıdaki 2026-08-15 kararı): AĞRI sınıfı uyarıyla gösterilir. */}
+          {sesNetDegil(result) ? null : (
+            <>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: spacing.sm }}>
+                <Text style={{ fontSize: rf(32) }}>{advice.emoji}</Text>
+                <Text style={[styles.title, { color: toneColor, flex: 1 }]}>{advice.title}</Text>
+              </View>
+              <View style={[styles.recommendationBox, advice.tone === "pain" && { backgroundColor: colors.danger + "22", borderColor: colors.danger }]}>
+                <Text style={[styles.recommendationText, advice.tone === "pain" && { color: colors.danger, fontWeight: "bold" }]}>{advice.text}</Text>
+              </View>
+            </>
+          )}
           {treatmentStatus ? <Text style={[styles.statusText, { textAlign: "center", marginTop: spacing.md }]}>{treatmentStatus}</Text> : null}
         </View>
       )}
@@ -1495,7 +1522,8 @@ function DiseaseModule({ patientName }: { patientName: string }) {
       setXai(res.xai ?? null); // sunum-katmanı XAI (alan yoksa satır gizli)
       setResultUsedDefaults(usedDefaults);
       const top = res.results?.[0];
-      logAiResult(hasta, "Hastalık Analizi", top ? `${trValue(top.disease)} (%${(top.probability * 100).toFixed(0)})` : "Belirgin sonuç yok", { moduleId: "disease", inputType: "clinical", detail: res, confidence: top?.probability });
+      // UX-069: eşleşme yoksa (sonuç listesi boş) kayıt YAZILMAZ — eskiden "Belirgin sonuç yok" kaydı düşüyordu
+      if (top) logAiResult(hasta, "Hastalık Analizi", `${trValue(top.disease)} (%${(top.probability * 100).toFixed(0)})`, { moduleId: "disease", inputType: "clinical", detail: res, confidence: top.probability });
     }
     // Hata durumunda apiClient zaten kullanıcıya bildirim gösterir (çift-popup önlendi).
   };
@@ -2079,7 +2107,9 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
       const data = await response.json();
       const basarili = response.ok && data.status === "success";
       // D2.E09 (Y87): kayıt ekrandan BAĞIMSIZ — modül kapansa / hasta değişse de başlatılan hastaya (sadece manuel analizler).
-      if (basarili && !isLive) logAiResult(hasta, MODUL_KAYIT_ADI[endpoint] ?? endpoint, summarizeVision(data), { moduleId: endpoint.replace("/vision/", ""), inputType: "image", detail: data });
+      // UX-069: başarısız sonuç (yüz / kedi bulunamadı, termal doğrulanamadı) kayda gitmez. Modül adı tablodan (dört VisionModule ucunun
+      // hepsi `MODUL_KAYIT_ADI`'nda — renderModuleBody; ulaşılamayan `?? endpoint` yedeği kalktı).
+      if (basarili && !isLive && !basarisizGorselSonuc(data)) logAiResult(hasta, MODUL_KAYIT_ADI[endpoint], summarizeVision(data), { moduleId: endpoint.replace("/vision/", ""), inputType: "image", detail: data });
       if (!mountedRef.current) return; // unmount olduysa stale setState yapma
       if (basarili) {
         setResult(data);
@@ -4021,7 +4051,8 @@ function CatSoundModule({ patientName }: { patientName: string }) {
       const data = await response.json();
       if (response.ok && data.status === "success") {
         setResult(data);
-        logAiResult(hasta, "Kedi Sesi", `${trValue(data.top_1_class)} %${Math.round((data.top_1_prob ?? 0) * 100)}`, { moduleId: "cat_sound", inputType: "audio", detail: data, confidence: data.top_1_prob });
+        // UX-016 / UX-114: güvenilmez ses sonucu kayda YAZILMAZ
+        if (data.guvenilir !== false) logAiResult(hasta, "Kedi Sesi", `${trValue(data.top_1_class)} %${Math.round((data.top_1_prob ?? 0) * 100)}`, { moduleId: "cat_sound", inputType: "audio", detail: data, confidence: data.top_1_prob });
       } else {
         showToast(aiDetayCumlesi(data?.detail, t("ai.hata.analizSirasinda")), "error");
       }
@@ -4104,6 +4135,8 @@ function CatSoundModule({ patientName }: { patientName: string }) {
               <Text style={styles.sesGuvenUyariText}>{t("ai.ses.guvenilirDegil")}</Text>
             </View>
           )}
+          {/* UX-016: güvenilmez seste (ağrı sınıfı DIŞINDA) yorum + olasılık çubukları gösterilmez — yalnız "net değil" uyarısı */}
+          {sesNetDegil(result) ? null : (<>
           {(() => {
             const tc = result.top_1_class ?? "";
             const a = catSoundAdvice()[tc];
@@ -4134,6 +4167,7 @@ function CatSoundModule({ patientName }: { patientName: string }) {
               );
             })}
           </View>
+          </>)}
           {/* Sunum-katmanı XAI (Faz 2): mel-spektrogram ısı haritası — istenip üretildiyse. */}
           {result.xai_image_base64 && (
             <XaiIsiHaritasi base64={result.xai_image_base64} etiket={t("ai.ses.melIsiHaritasi")} />
@@ -4677,9 +4711,9 @@ function ScratchModule({ patientName }: { patientName: string }) {
       if (istekRef.current !== benimIstek) return; // stale yanıt: girdi/parametre değişti
       const basarili = r.ok && data.status === "success";
       // D2.E09 (Y87): kayıt ekrandan BAĞIMSIZ — modül kapansa / hasta değişse de başlatılan hastaya.
-      if (basarili) {
-        logAiResult(hasta, "Yara Kapanma (Scratch)",
-          data.uyari ? "Hücre tespit edilemedi" : `Kapanma %${data.closure?.closure_pct ?? "?"} · ${data.n_cells} hücre`,
+      // UX-069: hücre tespit edilemediyse (`uyari`) kayıt YAZILMAZ
+      if (basarili && !data.uyari) {
+        logAiResult(hasta, "Yara Kapanma (Scratch)", `Kapanma %${data.closure?.closure_pct ?? "?"} · ${data.n_cells} hücre`,
           { moduleId: "cell_scratch", inputType: "image", detail: data });
       }
       if (!mountedRef.current) return;
@@ -5064,7 +5098,8 @@ function CatOrganModule({ patientName }: { patientName: string }) {
       if (isLiveRef.current) return;
       if (response.ok && data.status === "success") {
         setResult(data);
-        logAiResult(hasta, "Kedi Organ", data.bulunamadi ? (data.bulunamadi === "kedi_bulunamadi" ? "Kedi bulunamadı" : "Organ çıkarılamadı") : `${data.n_organs} organ lokalize`, { moduleId: "cat_organ", inputType: "image", detail: data });
+        // UX-069: kedi / organ bulunamadıysa kayıt YAZILMAZ
+        if (!data.bulunamadi) logAiResult(hasta, "Kedi Organ", `${data.n_organs} organ lokalize`, { moduleId: "cat_organ", inputType: "image", detail: data });
       } else {
         showToast(aiDetayCumlesi(data?.detail, t("ai.hata.analizSirasinda")), "error");
       }

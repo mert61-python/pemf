@@ -63,6 +63,7 @@ import React from "react";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { apiPost } from "@/services/apiClient";
 
 const TAM_YANIT = {
   status: "success", n_cells: 2085, coverage_ratio: 0.47, score_mean: 0.61,
@@ -252,5 +253,24 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
     // 🔴 Eski metin "yaraya dik ROI kuşağı" idi ve çizim de öyle yapılıyordu (arıza).
     expect(u.queryByText(/yaraya dik/)).toBeNull();
     expect(u.getByText(/yarayı içine alan ilgi bölgesi kuşağı/)).toBeTruthy(); // UX-047: ROI → ilgi bölgesi
+  });
+
+  // UX-069 (B6, istem 136B G5b-4a): hücre tespit edilemediyse (`uyari`) kayıt Geçmiş'e YAZILMAZ (eskiden "Hücre tespit edilemedi" kaydı);
+  // KARŞIT: başarılı kapanma AYNEN tek kayıt.
+  it("KRITIK UX-069: hücre-yok `uyari` sonucu Geçmiş'e yazılmaz; başarılı sonuç tek kayıt", async () => {
+    const kayitlar = () => (apiPost as jest.Mock).mock.calls.filter((c) => c[0] === "/ai/log");
+    (apiPost as jest.Mock).mockClear();
+    const u = render(<Ekran />);
+    await moduluAcVeSec(u);
+    fetchYaniti({ status: "success", n_cells: 0, closure: null, uyari: "Hucre tespit edilemedi",
+      input_image_base64: "GIRDI64", scratch_yonu: "dikey", pixel_mm: 0.0016, device: "cpu" });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
+    await waitFor(() => u.getByText(/Hucre tespit edilemedi/));
+    expect(kayitlar()).toHaveLength(0);
+    await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
+    fetchYaniti({ ...TAM_YANIT });
+    await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
+    await waitFor(() => expect(kayitlar()).toHaveLength(1));
+    expect(String(kayitlar()[0][1].summary)).toMatch(/^Kapanma %/);
   });
 });

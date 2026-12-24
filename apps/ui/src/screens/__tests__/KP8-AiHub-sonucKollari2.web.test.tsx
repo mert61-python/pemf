@@ -218,7 +218,8 @@ it("Termal: güven gelmezse yüzdesiz başlık (anormallik ve normal); Retikülo
   expect(g).toContain("🔍 KP8 cam yok");
 });
 
-it("Kedi Organ: güveni gelmeyen organ %0, en güvenilir başlıkta; 'organ çıkarılamadı' kaydı", async () => {
+// UX-069 (B6, G5b-4a): organ çıkarılamadıysa kayıt YAZILMAZ (eskiden "Organ çıkarılamadı" kaydı düşüyordu)
+it("Kedi Organ: güveni gelmeyen organ %0, en güvenilir başlıkta; 'organ çıkarılamadı' kayda YAZILMAZ", async () => {
   await analizEt("veterinarian", "ai.modul.kediOrgan.ad", "ai.ortak.dosyaSec", foto("O"), "ai.organ.analiziBaslat", "/ai/vision/cat_organ", [
     { status: "success", n_organs: 2, organs: [{ name: "KP8-A" }, { name: "KP8-B", reliability: 0.4 }] },
     { status: "success", bulunamadi: "organ_cikarilamadi", organs: [] },
@@ -228,7 +229,8 @@ it("Kedi Organ: güveni gelmeyen organ %0, en güvenilir başlıkta; 'organ çı
       expect(g).toContain(T("ai.organ.bulundu", { count: 2, bestName: "KP8-B", bestPct: 40 }));
       expect(g).toContain(T("ai.ortak.yuzde", { deger: 0 }));
     } else {
-      expect(sonKayitOzeti()).toContain("Organ çıkarılamadı");
+      expect(postlar("/ai/log")).toHaveLength(1); // yalnız ilk (başarılı) analiz
+      expect(sonKayitOzeti()).not.toContain("Organ çıkarılamadı");
     }
   });
 });
