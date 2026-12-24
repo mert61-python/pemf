@@ -18,6 +18,7 @@
     "adresiKaydet": "Adresi kaydet",
     "agdaYok": "⚠️ Ağda PEMF cihazı bulunamadı. Cihazla aynı WiFi'de olduğunuzdan emin olun ya da IP'yi elle girin.",
     "araniyor": "Aranıyor...",
+    "ayarlarGonderilemedi": "Adres kaydedildi; ayarlar cihaza gönderilemedi. Telefon bu cihazla eşleşmediyse eşleştirme kodunu girip yeniden deneyin.",
     "bagli": "✅ Sunucuya bağlısınız.",
     "bagliBuSayfa": "✅ Sunucuya bağlısınız (bu sayfanın sunucusu).",
     "basarili": "✅ Bağlantı başarılı! Adres kaydedildi.",

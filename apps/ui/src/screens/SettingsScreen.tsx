@@ -519,6 +519,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     }
     setLoading(true);
     setSaveStatus(t("ayarlar.kaydediliyor"));
+    let adresKalici = false; // INC-E-38 (1): adres kalıcı yazıldı mı (sonuç satırı buna bağlı)
     try {
       // #72: adres eskiden DOĞRULANMADAN kaydediliyor ve updateServiceConfig'in `false` dönüşü
       // yok sayılıyordu → boş/bozuk bir server_ip kalıcı hâle gelip sonraki açılışta keşfi
@@ -548,11 +549,17 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       // Canonical anahtar @pemf_server_address (discovery + ilk-yükleme bunu okur) + geri-uyum için ip.
       await AsyncStorage.setItem("@pemf_server_address", addr);
       await AsyncStorage.setItem("@pemf_server_ip", addr);
+      adresKalici = true;
       liveReconnect(); // #5 ile aynı sebep: WS de yeni adrese geçsin
     } catch(e) {}
     const result = await apiPost<any>("/settings/", settings, { status: "error" });
     setLoading(false);
-    if (result.status === "success") {
+    // INC-E-38 (1) (R4a-13 VG-1 / MET-4): sonuç ADRES adımına bağlı. Adres kalıcı yazılamadıysa (depolama hatası) "Adres kaydedildi"
+    // denmez; adres kaydedildi ama ardından giden /settings/ düştüyse (eşleşmemiş cihaz 401, sunucu hatası) bu AYRI ve eylemle söylenir —
+    // eskiden adres kaydedilip bağlantı ona geçtiği hâlde yalnız "Kaydetme hatası." deniyordu.
+    if (!adresKalici) {
+      setSaveStatus(t("ayarlar.kayitHatasi"));
+    } else if (result.status === "success") {
       // MET-5: düğme "Adresi kaydet" — sonuç da adresi söyler (genel "Ayarlar başarıyla kaydedildi." değil).
       setSaveStatus(t("ayarlar.baglanti.adresKaydedildi"));
       // #124: bu zamanlayıcı takip edilmiyordu → ekran 3sn dolmadan kapatılırsa unmount sonrası
@@ -560,7 +567,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       if (saveStatusTimerRef.current) clearTimeout(saveStatusTimerRef.current);
       saveStatusTimerRef.current = setTimeout(() => setSaveStatus(""), 3000);
     } else {
-      setSaveStatus(t("ayarlar.kayitHatasi"));
+      setSaveStatus(t("ayarlar.baglanti.ayarlarGonderilemedi"));
     }
   };
 

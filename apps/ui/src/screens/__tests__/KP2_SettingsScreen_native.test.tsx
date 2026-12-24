@@ -340,13 +340,38 @@ describe("Ayarları Kaydet (yerel)", () => {
     }
   });
 
-  test("/settings/ kaydını sunucu reddederse (500) durum satırı 'Kaydetme hatası.' der", async () => {
+  // INC-E-38 (1) (Y686, R4a-13 VG-1 / MET-4): adres kimlik sondasından geçip KALICI yazıldıktan ve bağlantı ona geçtikten SONRA giden ilgisiz
+  // /settings/ POST'u sonucu belirliyordu — POST düşerse (eşleşmemiş cihaz 401, sunucu 500) adres kaydedildiği hâlde "Kaydetme hatası." deniyordu
+  // (Y151). Sonuç adres adımına bağlı: adres kaydedildiyse bunu söyler, POST hatası AYRI ve eylemli; adres kalıcılaşmadıysa "Kaydetme hatası.".
+  test("KRİTİK INC-E-38 (1): /settings/ reddedilirse (500) adres YİNE kaydedilmiştir — satır bunu söyler + ayarların gönderilemediğini ve ne yapılacağını", async () => {
     yanitlar["http://127.0.0.1:8000/api/settings/"] = [500, { detail: "db kilitli" }];
     const u = await ciz();
     await kaydetBas(u);
-    await waitFor(() => expect(u.queryByText(t("ayarlar.kayitHatasi"))).toBeTruthy());
+    await waitFor(() => expect(u.queryByText(t("ayarlar.baglanti.ayarlarGonderilemedi"))).toBeTruthy());
     expect(cagrilar.filter((k) => k.yontem === "POST" && /\/settings\/$/.test(k.url))).toHaveLength(1);
-    expect(u.queryByText(t("ayarlar.baglanti.adresKaydedildi"))).toBeNull();
+    expect(await AsyncStorage.getItem("@pemf_server_address")).toBe("127.0.0.1"); // adres (alandaki) GERÇEKTEN kalıcı
+    expect(u.queryByText(t("ayarlar.kayitHatasi"))).toBeNull();
+    expect(t("ayarlar.baglanti.ayarlarGonderilemedi")).toMatch(/^Adres kaydedildi; .*eşleştirme kodunu/);
+  });
+
+  test("INC-E-38 (1): adres KALICI yazılamadıysa (depolama hatası) POST başarılı olsa da 'Adres kaydedildi' DENMEZ — 'Kaydetme hatası.'", async () => {
+    yanitlar["http://127.0.0.1:8000/api/settings/"] = [200, { status: "success" }];
+    const u = await ciz();
+    // ⚠️ spyOn + mockRestore depo sahtesinin ASIL uygulamasını siler (yukarıdaki KP-7 B notu) — asıl uygulama saklanır, geri konur.
+    const yaz = AsyncStorage.setItem as unknown as jest.Mock;
+    const gercek = yaz.getMockImplementation()!;
+    yaz.mockImplementation((k: string, v: string) =>
+      k === "@pemf_server_address" ? Promise.reject(new Error("disk dolu")) : gercek(k, v),
+    );
+    try {
+      await kaydetBas(u);
+      await waitFor(() => expect(u.queryByText(t("ayarlar.kayitHatasi"))).toBeTruthy());
+      expect(cagrilar.filter((k) => k.yontem === "POST" && /\/settings\/$/.test(k.url))).toHaveLength(1); // POST başarılıydı
+      expect(u.queryByText(t("ayarlar.baglanti.adresKaydedildi"))).toBeNull();
+      expect(u.queryByText(t("ayarlar.baglanti.ayarlarGonderilemedi"))).toBeNull();
+    } finally {
+      yaz.mockImplementation(gercek);
+    }
   });
 });
 

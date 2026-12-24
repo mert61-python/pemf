@@ -18,6 +18,7 @@
     "adresiKaydet": "Save address",
     "agdaYok": "⚠️ No PEMF device found on the network. Make sure you are on the same WiFi as the device, or enter the IP manually.",
     "araniyor": "Searching...",
+    "ayarlarGonderilemedi": "Address saved; the settings could not be sent to the device. If this phone is not paired with the device, enter the pairing code and try again.",
     "bagli": "✅ Connected to the server.",
     "bagliBuSayfa": "✅ Connected to the server (this page's server).",
     "basarili": "✅ Connection successful! Address saved.",
