@@ -24,7 +24,7 @@ import { useAppNav } from "@/context/AppNavContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
 import { apiGet } from "@/services/apiClient";
-import { colors, radius, rf, rs, spacing } from "@/theme/tokens";
+import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import { IconButton } from "@/components/ui/IconButton";
 import { aramaEslesir } from "@/utils/aramaNormalize";
 import { effectiveScope, inScope, kimlikIstemiMetni, kimlikIstemi } from "@/utils/patientScope";
@@ -225,28 +225,29 @@ const styles = StyleSheet.create({
   gateHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   gateTitle: { color: colors.text, fontSize: rf(15), fontWeight: "800" },
   gateHint: { color: colors.textMuted, fontSize: rf(12), lineHeight: rf(18) },
+  // UX-076: PatientGate'in her dokunulabilir öğesi ≥ touch.min (ölçü: şerit 34, düğmeler 36–38, satır 38 px idi).
   bar: { flexDirection: "row", alignItems: "center", gap: rs(7), backgroundColor: colors.panel,
-         borderWidth: 1, borderColor: colors.border, borderRadius: radius.md,
+         borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, minHeight: touch.min,
          paddingVertical: rs(8), paddingHorizontal: spacing.md, marginBottom: spacing.sm },
   barLabel: { color: colors.textMuted, fontSize: rf(12) },
   barValue: { flex: 1, color: colors.text, fontSize: rf(13), fontWeight: "700" },
   secHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   secTitle: { color: colors.text, fontSize: rf(14), fontWeight: "700" },
   input: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
-           borderRadius: radius.md, color: colors.text, padding: spacing.sm, fontSize: rf(13) },
+           borderRadius: radius.md, color: colors.text, padding: spacing.sm, fontSize: rf(13), minHeight: touch.min },
   listeKutu: { maxHeight: rs(190), borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
   satirOge: { flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-              paddingVertical: rs(9), paddingHorizontal: spacing.md,
+              paddingVertical: rs(9), paddingHorizontal: spacing.md, minHeight: touch.min,
               borderBottomWidth: 1, borderBottomColor: colors.border },
   ogeAd: { flex: 1, color: colors.text, fontSize: rf(13), fontWeight: "600" },
   ogeTur: { color: colors.textSubtle, fontSize: rf(11) },
   satir: { flexDirection: "row", gap: spacing.sm, alignItems: "center", flexWrap: "wrap" },
   primaryBtn: { flexDirection: "row", alignItems: "center", gap: rs(6), backgroundColor: colors.cyan,
-                borderRadius: radius.md, paddingVertical: rs(10), paddingHorizontal: spacing.md },
+                borderRadius: radius.md, paddingVertical: rs(10), paddingHorizontal: spacing.md, minHeight: touch.min },
   primaryText: { color: "#04121F", fontWeight: "800", fontSize: rf(13) },
   ghostBtn: { flexDirection: "row", alignItems: "center", gap: rs(6), borderWidth: 1,
               borderColor: colors.border, borderRadius: radius.md,
-              paddingVertical: rs(9), paddingHorizontal: spacing.md },
+              paddingVertical: rs(9), paddingHorizontal: spacing.md, minHeight: touch.min },
   ghostText: { color: colors.textMuted, fontWeight: "700", fontSize: rf(12) },
   not: { color: colors.textSubtle, fontSize: rf(11) },
 });

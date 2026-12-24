@@ -1255,9 +1255,11 @@ const styles = StyleSheet.create({
   tab: {
     flex: 1,
     alignItems: "center",
+    justifyContent: "center",
     padding: spacing.sm,
     borderRadius: 10,
     gap: 2,
+    minHeight: touch.min, // UX-076: 34 px idi
   },
   tabActive: { backgroundColor: "#1e3a5f" },
   tabIcon: { fontSize: rf(18) },
@@ -1310,6 +1312,8 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
+    minHeight: touch.sm, // UX-076: 25 px idi (ikincil hedef)
+    justifyContent: "center",
     borderWidth: 1,
     borderColor: "#334155",
   },
