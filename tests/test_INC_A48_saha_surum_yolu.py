@@ -49,5 +49,22 @@ def test_apk_surumu_uygulamada_gosterilmiyorsa_telefonun_ayarlari():
         if "__tests__" not in p.parts and "APP_VERSION" in _oku(p)
     ]
     satir = next(s for s in _oku(MD).splitlines() if s.startswith("| 6.2 |"))
-    if not gosteren:
-        assert re.search(r"Telefonun kendi Ayarlar → Uygulamalar → PEMF Vet", satir), satir
+    assert _satir_uygun(satir, bool(gosteren)), (
+        f"6.2 satırı uygulamayla uyuşmuyor (sürümü gösteren ekran: {gosteren or 'yok'}): {satir}"
+    )
+
+
+def _satir_uygun(satir: str, uygulama_gosteriyor: bool) -> bool:
+    """INC-A-63 (TD-12): uygulama sürümü göstermiyorsa 6.2 telefonun ayarlarına yönlendirir; göstermeye başlayınca "gösterilmez" DİYEMEZ."""
+    if uygulama_gosteriyor:
+        return "gösterilmez" not in satir and "sürüm YOK" not in satir
+    return bool(re.search(r"Telefonun kendi Ayarlar → Uygulamalar → PEMF Vet", satir))
+
+
+def test_satir_kurali_iki_yonde_de_dusebilir():
+    bugun = (
+        "| 6.2 | Telefonun kendi Ayarlar → Uygulamalar → PEMF Vet → sürüm (uygulama içinde APK sürümü gösterilmez) |"
+    )
+    ileride = "| 6.2 | Ayarlar → Hakkında → sürüm numarasına bak |"
+    assert _satir_uygun(bugun, False) and not _satir_uygun(bugun, True)
+    assert _satir_uygun(ileride, True) and not _satir_uygun(ileride, False)

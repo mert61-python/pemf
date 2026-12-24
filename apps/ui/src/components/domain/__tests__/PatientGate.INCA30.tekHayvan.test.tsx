@@ -43,8 +43,9 @@ beforeEach(() => {
   mockCanli.wsConnected = true;
 });
 
-// INC-A-56 (3) (Y701 · R4a16-VG-3 · GEÇ GELEN VERİ): okuma başarısızsa (zaman aşımı / Wi-Fi kopması / 503) bir daha denenmiyordu — tek hayvan seçilmez,
-// boş listede karşılama çıkmaz; ekran yeniden açılana dek. Bağlantı her geldiğinde (ve değiştiğinde) yeniden okunur.
+// INC-A-56 (3) (Y701 · R4a16-VG-3 · GEÇ GELEN VERİ): okuma başarısızsa bir daha denenmiyordu — tek hayvan seçilmez, boş listede karşılama çıkmaz;
+// ekran yeniden açılana dek. Bağlantı her geldiğinde (ve değiştiğinde) yeniden okunur.
+// ⚠️ INC-A-63 (TD-7): bağlantı SABİTKEN gelen tek 503 bu düzeltmenin KAPSAMINDA DEĞİL (ekran yeniden açılınca okunur; hayvan elle seçilebilir).
 describe("INC-A-56 (3) VG-3 — okuma başarısızsa bağlantı gelince yeniden okunur", () => {
   it("KRİTİK SIRA: bağlantısızken okuma null → bağlantı gelir → yeniden okunur → tek hayvan seçilir", async () => {
     mockCanli.wsConnected = false;
@@ -57,11 +58,18 @@ describe("INC-A-56 (3) VG-3 — okuma başarısızsa bağlantı gelince yeniden 
     expect(mockNav.setSelectedPatient).toHaveBeenCalledWith({ id: "p1", name: "Pamuk", kendiliginden: "pet_owner" });
   });
 
-  it("KARŞIT: bağlantı değişmezse aynı çizimde yeniden okuma YOK (yoklama döngüsü kurulmaz)", async () => {
-    await ciz();
-    const n = mockApiGet.mock.calls.length;
-    await act(async () => {});
-    expect(mockApiGet.mock.calls.length).toBe(n);
+  it("KARŞIT: bağlantı değişmezse yeniden çizimde ve zamanla yeniden okuma YOK (yoklama döngüsü kurulmaz)", async () => {
+    jest.useFakeTimers();
+    try {
+      const u = await ciz();
+      expect(mockApiGet).toHaveBeenCalledTimes(1);
+      await act(async () => void jest.advanceTimersByTime(120_000));
+      u.rerender(<PatientGate><Text>ICERIK</Text></PatientGate>);
+      await act(async () => void jest.advanceTimersByTime(120_000));
+      expect(mockApiGet).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
 

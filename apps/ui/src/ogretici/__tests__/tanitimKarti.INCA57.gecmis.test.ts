@@ -1,12 +1,9 @@
 // Author: mertaygn, cglrgrkn
 /**
  * INC-A-57 — tanıtımın ÖRNEK SEANS KAYDI gerçek ucun alan adlarını taşır: Geçmiş satırı, seans ayrıntısı, hasta sayfası ve istatistik tanıtımda
- * boş / bozuk satır göstermez. Alan adları sunucunun KAYNAĞIYLA karşılaştırılır (uydurma alan ya da sunucuda adı değişen alan → KIRMIZI).
+ * boş / bozuk satır göstermez. Alan adlarının sunucu kaynağıyla karşılaştırması: `tests/test_INC_A57_tanitim_gecmis_alanlari.py`.
  * Not, silme ve hasta düzenleme yalnız ÖRNEK kayda işler; gerçek kimlik verilirse geçit `ret` der (gerçek kayıt değişmez).
  */
-import * as fs from "fs";
-import * as path from "path";
-
 jest.mock("@/services/config", () => ({
   serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api", bridgeBaseUrl: "http://127.0.0.1:8000/api", websocketUrl: "ws://x" },
 }));
@@ -55,16 +52,6 @@ describe("örnek kaydın alanları", () => {
   it("süresi dolan seans `completed`; bitişi süresini AŞMAZ (geç durdurma süreyi uzatmaz)", async () => {
     await seans(5, 9 * 60_000);
     expect((await gecmis())[0]).toMatchObject({ end_time: "14:10:09", duration_minutes: 5, session_status: "completed" });
-  });
-
-  it("KRİTİK: her alan adı sunucunun döndürdüğü adlardan biri", async () => {
-    await seans(5, 60_000);
-    const [satir] = await gecmis();
-    const kaynak = fs.readFileSync(path.resolve(__dirname, "../../../../backend/database/thdb_seans.py"), "utf8");
-    const govde = kaynak.slice(kaynak.indexOf("def get_session_history("), kaynak.indexOf("def get_session_details("));
-    const adlar = new Set([...govde.matchAll(/\bts\.(\w+)|\bas (\w+)/g)].map((m) => m[1] ?? m[2]));
-    expect(adlar.size).toBeGreaterThan(20); // tarayıcı çalışıyor
-    expect(Object.keys(satir).filter((a) => !adlar.has(a))).toEqual([]);
   });
 });
 

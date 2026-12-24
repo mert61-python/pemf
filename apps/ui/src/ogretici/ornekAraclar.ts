@@ -32,6 +32,6 @@ export function ornekAraclari(setSelectedPatient: (p: SelectedPatient | null) =>
     },
     seansBitir: () => yolla("/session/stop"),
     gecmisEkle: () => tanitimDeposu.ornekGecmisEkle(),
-    hastaEkle: (name, species) => yolla("/patients", { name, species }),
+    hastaEkle: (ad, tur) => tanitimDeposu.ornekHastaEkle(ad, tur),
   };
 }

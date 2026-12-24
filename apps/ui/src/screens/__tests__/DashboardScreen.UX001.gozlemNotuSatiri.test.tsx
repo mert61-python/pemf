@@ -54,6 +54,7 @@ jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: 
 import { fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import React from "react";
+import { StyleSheet } from "react-native";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 
 const TEDAVI = { mode: "Otomatik", frequencyHz: 15, intensityMt: 1.2, durationSec: 1800 };
@@ -105,6 +106,11 @@ describe("INC-A-49 — UX-001 (+087) Ana Ekran'da da: gözlem notu pencere DEĞ�
     const atla = u.getByTestId("ana-gozlem-satiri-atla");
     expect(atla.props.accessibilityLabel).toBe(i18n.t("hasta.gozlem.satirAtla"));
     expect(u.getByTestId("ana-gozlem-satiri-ac").props.accessibilityRole).toBe("button");
+    // INC-A-63 (TD-8): başlıktaki "dokunma hedefi" sözü ÖLÇÜLÜR — iki düğme de ≥ 44 px yüksek, ✕ ≥ 44 px geniş.
+    const boy = (id: string) => StyleSheet.flatten(u.getByTestId(id).props.style) as { minHeight?: number; minWidth?: number };
+    expect(Number(boy("ana-gozlem-satiri-ac").minHeight)).toBeGreaterThanOrEqual(44);
+    expect(Number(boy("ana-gozlem-satiri-atla").minHeight)).toBeGreaterThanOrEqual(44);
+    expect(Number(boy("ana-gozlem-satiri-atla").minWidth)).toBeGreaterThanOrEqual(44);
   });
 
   it("araştırma profilinde satır numune gözlemini söyler, pencere NUMUNE kipinde", () => {
@@ -155,13 +161,17 @@ describe("INC-A-49 — UX-001 (+087) Ana Ekran'da da: gözlem notu pencere DEĞ�
     mockKanca = { isActive: true, treatment: TEDAVI, dbSessionId: 41, durdurmaTeyitsiz: () => false };
     mockSnap = anlik({ coils: bobinler(true), activeTreatment: { ...TEDAVI, isActive: true, remainingMin: 20, elapsedSec: 60 } });
     const u = render(<DashboardScreen />);
+    // INC-A-63 (TD-8): yer ÇİZİM SIRASIYLA ölçülür — kart da satır da cihaz satırının ÜSTÜNDE.
+    const sira = (id: string) => JSON.stringify(u.toJSON()).indexOf(`"testID":"${id}"`);
+    expect(sira("ana-seans-karti")).toBeGreaterThan(-1);
+    expect(sira("ana-seans-karti")).toBeLessThan(sira("ana-cihaz-durumu"));
     expect(satir(u)).toBeNull();
     kartDurdur(u);
     mockKanca = { ...mockKanca, isActive: false, treatment: null };
     mockSnap = anlik();
     u.rerender(<DashboardScreen />);
     expect(u.queryByTestId("ana-seans-karti")).toBeNull();
-    const kok = u.getByTestId("ana-gozlem-satiri").parent;
-    expect(kok).not.toBeNull();
+    expect(sira("ana-gozlem-satiri")).toBeGreaterThan(-1);
+    expect(sira("ana-gozlem-satiri")).toBeLessThan(sira("ana-cihaz-durumu"));
   });
 });

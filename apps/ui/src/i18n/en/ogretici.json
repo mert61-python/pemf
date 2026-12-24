@@ -31,13 +31,13 @@
     "tamam": "OK"
   },
   "liste": {
-    "aciklama": "Runs with a sample patient; the real device does not run and nothing is recorded.",
+    "aciklama": "Runs with sample data; the real device does not run and nothing is saved.",
     "baslik": "Tours",
     "dugme": "Tour of this screen",
     "goruldu": "{{ad}} — watched"
   },
   "oneri": {
-    "aciklama": "We will show the program with a sample patient; the real device does not run and nothing is saved.",
+    "aciklama": "We will show the program with sample data; the real device does not run and nothing is saved.",
     "basla": "Start",
     "baslik": "A 2-minute tour?",
     "sonra": "Later"

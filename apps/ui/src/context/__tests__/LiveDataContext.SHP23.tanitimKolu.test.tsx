@@ -52,13 +52,14 @@ const gercekAnlik = (o: Record<string, unknown> = {}) => ({
 });
 
 /** Her çizimin (tanıtım etkin mi, çalışan bobinler) kaydı — "AYNI çizimde" iddiası ara çizimleri de görür. */
-const cizimler: { tanitim: boolean; calisan: string; hasta: string }[] = [];
+const cizimler: { tanitim: boolean; calisan: string; hasta: string; bagli: boolean }[] = [];
 function Probe() {
   const v = useLiveData();
   cizimler.push({
     tanitim: v.tanitimAcik === true,
     calisan: v.snapshot.coils.filter((c) => c.running).map((c) => c.id).join(","),
     hasta: v.snapshot.patient?.name ?? "",
+    bagli: v.wsConnected,
   });
   return (
     <>
@@ -189,6 +190,17 @@ describe("SHP-23 (1) LiveDataContext tanıtım kolu", () => {
     expect(metin(u, "tanitim")).toBe("false");
     expect(metin(u, "baglanti")).toMatch(/^false offline true /);
     expect(u.queryAllByTestId("acil-durdur-cubugu")).toHaveLength(1);
+  });
+
+  it("KRİTİK SIRA: bağlantı kopukken (HTTP yedeği) gerçek bobin çalışmaya başlar → HİÇBİR çizimde 'bağlı' denmez", async () => {
+    const u = await ciz();
+    await act(async () => mockWs.onState?.(false));
+    await tanitimdaSeansBaslat();
+    cizimler.length = 0;
+    await act(async () => mockWs.onMessage?.({ type: "snapshot", data: gercekAnlik({ coils: [1, 2, 3, 4, 5, 6, 7].map((i) => bobin(i, i === 5)) }) }));
+    expect(metin(u, "calisan")).toBe("5");
+    expect(cizimler.length).toBeGreaterThan(0);
+    expect(cizimler.filter((c) => c.bagli)).toEqual([]);
   });
 
   it("sağlayıcının HTTP yenilemesi tanıtımda da GERÇEK sunucudan okur (`gercek: true`)", async () => {

@@ -188,6 +188,8 @@ export const tanitimDeposu = {
     const sayac = durum.sayac + 1;
     yayinla({ ...durum, biten: [bitenSatiri(-(sayac + 1), s, saat())], sayac });
   },
+  /** Bölümün örnek hastası — ürünün kayıt ucuyla aynı yoldan. */
+  ornekHastaEkle: (name: string, species: string) => void tanitimDeposu.yanitla("POST", "/patients", { name, species }),
   acikMi: () => durum.acik,
   durum: () => durum,
   abone(f: () => void) {

@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 
 import { useLiveData } from "@/context/LiveDataContext";
 import { useUserMode } from "@/context/UserModeContext";
-import { useResponsive } from "@/hooks/useResponsive";
+import { useOgreticiCihazi } from "@/ogretici/cihaz";
 import { engelMetni } from "@/ogretici/engelMetni";
 import { gosterimBolumu, gosterimIste } from "@/ogretici/gosterim";
 import { useTanitimEngeli } from "@/ogretici/tanitimKarti";
@@ -19,10 +19,10 @@ import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
 export function GosterimDugmesi() {
   const { t } = useTranslation();
   const { setUserMode } = useUserMode();
-  const { isCompact } = useResponsive();
+  const cihaz = useOgreticiCihazi();
   const { gercekSnapshot, snapshot, donanimBelirsiz } = useLiveData();
   const engel = useTanitimEngeli(gercekSnapshot ?? snapshot, donanimBelirsiz === true);
-  const gosterim = gosterimBolumu(isCompact ? "telefon" : "masaustu", installedModes());
+  const gosterim = gosterimBolumu(cihaz, installedModes());
   if (!gosterim) return null;
   return (
     <View style={styles.kap}>

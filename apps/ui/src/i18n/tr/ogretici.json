@@ -31,13 +31,13 @@
     "tamam": "Tamam"
   },
   "liste": {
-    "aciklama": "Örnek hastayla çalışır; gerçek cihaz çalışmaz, kayıt yazılmaz.",
+    "aciklama": "Örnek verilerle çalışır; gerçek cihaz çalışmaz, kayıt yazılmaz.",
     "baslik": "Tanıtımlar",
     "dugme": "Bu ekranın tanıtımı",
     "goruldu": "{{ad}} — izlendi"
   },
   "oneri": {
-    "aciklama": "Programı örnek bir hastayla gösterelim; gerçek cihaz çalışmaz, kayıt yazılmaz.",
+    "aciklama": "Programı örnek verilerle gösterelim; gerçek cihaz çalışmaz, kayıt yazılmaz.",
     "basla": "Başla",
     "baslik": "2 dakikalık tanıtım?",
     "sonra": "Sonra"

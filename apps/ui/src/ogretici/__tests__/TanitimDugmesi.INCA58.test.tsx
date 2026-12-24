@@ -116,7 +116,7 @@ describe("Tanıtımlar listesi", () => {
     const u = await ciz({ acik: true });
     expect(u.getByTestId("ogretici-liste-v1").props.accessibilityLabel).toBe("Bölüm v1");
     expect(u.getByTestId("ogretici-liste-v2").props.accessibilityLabel).toBe("Bölüm v2 — izlendi");
-    expect(u.queryAllByText("Örnek hastayla çalışır; gerçek cihaz çalışmaz, kayıt yazılmaz.")).toHaveLength(1);
+    expect(u.queryAllByText("Örnek verilerle çalışır; gerçek cihaz çalışmaz, kayıt yazılmaz.")).toHaveLength(1);
     await act(async () => void fireEvent.press(u.getByTestId("ogretici-liste-v3")));
     expect(onKapat).toHaveBeenCalledTimes(1);
     expect(o!.durum.bolum?.id).toBe("v3");

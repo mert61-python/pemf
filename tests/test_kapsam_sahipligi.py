@@ -266,6 +266,7 @@ def _okuyucu_mu(src: str, uc: str) -> bool:
 # SHP-23 (1) (A:G8.1): tanıtım kipinin sahte sunucusu bu uçları YANITLAR (örnek veri, sahipsiz `operator_email: null`), OKUMAZ — yanıtı
 # okuyan ekranlar kapsamı zaten uygular (tanıtım verisi de `inScope`'tan geçer). Kendi kapısı: `test_tanitim_yanitlayicisi_OKUMAZ`.
 _TANITIM_YANITLAYICI = {"ogretici/tanitimKarti.ts"}
+_AG_OKUYUCU = re.compile(r"\b(?:apiGet|fetch|korunanFetch|useAnaEkranListesi)\b")
 
 
 def _liste_okuyuculari(uc: str) -> list[str]:
@@ -286,9 +287,24 @@ def test_tanitim_yanitlayicisi_OKUMAZ():
     from c_soyucu import c_soy
 
     for d in _TANITIM_YANITLAYICI:
-        kod = c_soy((_PF / d).read_text(encoding="utf-8"))
-        for yasak in ("apiGet(", "fetch(", "korunanFetch(", "useAnaEkranListesi("):
-            assert yasak not in kod, f"{d}: '{yasak}' — tanıtım yanıtlayıcısı OKUYUCU oldu; istisnadan çıkar"
+        okur = _AG_OKUYUCU.findall(c_soy((_PF / d).read_text(encoding="utf-8")))
+        assert not okur, f"{d}: {okur} — tanıtım yanıtlayıcısı OKUYUCU oldu; istisnadan çıkar"
+
+
+@pytest.mark.parametrize(
+    ("kod", "okuyucu"),
+    [
+        ('apiGet<{ data?: Hasta[] }>("/patients", null)', True),  # projedeki çağrıların neredeyse tamamı tür argümanlı
+        ('apiGet("/patients", null)', True),
+        ("const oku = apiGet;", True),  # takma adla da kaçamaz
+        ("void fetch(url)", True),
+        ('import { tanitimGecidiKur } from "@/services/tanitimGecidi";', False),
+        ('tanitimDeposu.yanitla("POST", "/patients", govde)', False),
+    ],
+)
+def test_ag_okuyucu_deseni_KENDI_ornekleri(kod, okuyucu):
+    """INC-A-63 (TD-9): istisna kapısı `apiGet(` dizgesini arıyordu, `apiGet<…>(` biçimini GÖRMÜYORDU."""
+    assert bool(_AG_OKUYUCU.search(kod)) is okuyucu
 
 
 @pytest.mark.parametrize(

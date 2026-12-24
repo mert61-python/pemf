@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import { useAppNav } from "@/context/AppNavContext";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useUserMode, type UserMode } from "@/context/UserModeContext";
-import { useResponsive } from "@/hooks/useResponsive";
+import { useOgreticiCihazi } from "@/ogretici/cihaz";
 import { BOS_KAYIT, bolumler, kaydiOku, kaydiYaz, sonucuIsle, type OgreticiKaydi } from "@/ogretici/kayit";
 import { engelMetni } from "@/ogretici/engelMetni";
 import { gosterimBolumu, gosterimIsteginiAl } from "@/ogretici/gosterim";
@@ -61,13 +61,12 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
   const { navigateTo, setSelectedPatient } = useAppNav();
   const araclar = useMemo(() => ornekAraclari(setSelectedPatient), [setSelectedPatient]);
   const { gercekSnapshot, snapshot, donanimBelirsiz } = useLiveData();
-  const { isCompact } = useResponsive();
   const tanitim = useTanitimDurumu();
   const [durum, gonder] = useReducer(motor, BOS_MOTOR);
   const [kayit, setKayit] = useState<OgreticiKaydi | null>(null);
   const kayitRef = useRef<OgreticiKaydi>(BOS_KAYIT);
 
-  const cihaz: Cihaz = isCompact ? "telefon" : "masaustu";
+  const cihaz = useOgreticiCihazi();
   const liste = bolumler(userMode, cihaz);
   const engel = useTanitimEngeli(gercekSnapshot ?? snapshot, donanimBelirsiz === true);
 

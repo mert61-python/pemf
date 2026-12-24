@@ -13,6 +13,7 @@ KAPI: jest test / yardımcı dosyalarının (yorumlar atılmış KOD içinde, do
 from __future__ import annotations
 
 import json
+import posixpath
 import re
 from pathlib import Path
 
@@ -26,6 +27,8 @@ _OKUR = re.compile(r"readFileSync|readdirSync|existsSync")
 _DEPO_YOLU = re.compile(
     r"""["'`]((?:\.\./)*(?:apps/(?:backend|web)|docs|moduller|scripts|tests|i18n|launcher|ai_hub|firmware)(?:/[^"'`\s]*)?)["'`]"""
 )
+#: INC-A-63 (TD-11): dosyanın KENDİ klasörüne göreli yol (`require("../../../../backend/i18n/tr.json")` — `apps/` öneki yok, `readFileSync` de yok).
+_GORELI_YOL = re.compile(r"""["'`]((?:\.\./)+[^"'`\s]+)["'`]""")
 
 
 def _paths(anahtar: str) -> list[str]:
@@ -49,12 +52,18 @@ def _kapsar(desen: str, yol: str) -> bool:
 
 
 def jest_okudugu_depo_yollari(kaynaklar: dict[str, str]) -> dict[str, set[str]]:
-    """`{göreli dosya: kaynak}` → `{depo yolu: {okuyan dosyalar}}` (yorumlar atılır; yalnız dosya okuyan dosyalar)."""
+    """`{göreli dosya: kaynak}` → `{depo yolu: {okuyan dosyalar}}` (yorumlar atılır; depo köküne göre yazılan yol yalnız dosya okuyan
+    dosyalarda, dosyanın kendi klasörüne göreli yol — `require` / `import` / `path.resolve(__dirname, …)` — her dosyada)."""
     sonuc: dict[str, set[str]] = {}
     for ad, kaynak in kaynaklar.items():
+        kod = _YORUM.sub("", kaynak)
+        for m in _GORELI_YOL.finditer(kod):  # "." = yalnız depo kökü (asıl yollar aşağıdaki desenle bulunur)
+            yol = posixpath.normpath(posixpath.join(posixpath.dirname(ad), m.group(1)))
+            if ad.startswith("apps/ui/") and not yol.startswith(("apps/ui/", "../")) and yol != ".":
+                sonuc.setdefault(yol, set()).add(ad)
         if not _OKUR.search(kaynak):
             continue
-        for m in _DEPO_YOLU.finditer(_YORUM.sub("", kaynak)):
+        for m in _DEPO_YOLU.finditer(kod):
             yol = re.sub(r"^(?:\.\./)+", "", m.group(1)).rstrip("/")
             sonuc.setdefault(yol, set()).add(ad)
     return sonuc
@@ -75,6 +84,17 @@ def test_tarayici_kendi_ornekleri():
         "c.test.ts": 'expect("docs/OKUMAYAN.md").toBeTruthy();',
     }
     assert jest_okudugu_depo_yollari(ornek) == {"apps/backend/i18n": {"a.test.ts"}, "scripts/i18n/x.cjs": {"b.test.ts"}}
+    # INC-A-63 (TD-11): klasöre göreli `require` / `import` / `path.resolve` — `readFileSync` olmasa da.
+    d = "apps/ui/src/hooks/__tests__/"
+    goreli = {
+        d
+        + "e.test.ts": 'const k = require("../../../../backend/config/x.json"); jest.mock("../../services/apiClient");',
+        d + "f.test.ts": 'import kritik from "../../../../../i18n/kritik-anahtarlar.json";',
+    }
+    assert jest_okudugu_depo_yollari(goreli) == {
+        "apps/backend/config/x.json": {d + "e.test.ts"},
+        "i18n/kritik-anahtarlar.json": {d + "f.test.ts"},
+    }
     assert _kapsar("i18n/**", "i18n") and _kapsar("i18n/**", "i18n/kapsam.json") and not _kapsar("i18n/**", "i18nx")
     assert _kapsar("docs/RUNBOOK.md", "docs/RUNBOOK.md") and not _kapsar("docs/RUNBOOK.md", "docs")
 
