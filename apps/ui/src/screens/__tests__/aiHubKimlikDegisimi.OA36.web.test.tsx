@@ -79,7 +79,7 @@ async function drAMiaAnalizi() {
   await s.metneTikla("İştah Kaybı");
   await s.metneTikla("Kusma");
   await s.metneTikla("Belirtileri değerlendir");
-  expect(s.metin()).toContain("Gastroenteritis"); // ARA: Dr. A'nın sonucu ekranda
+  expect(s.metin()).toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */); // ARA: Dr. A'nın sonucu ekranda
   expect(aiLogGovdeleri().map((g) => g.patient_id)).toEqual(["u-mia"]);
 }
 
@@ -90,7 +90,7 @@ it("KRİTİK O-A3.6: 'Kilitle' sonrası seçili hasta DÜŞER — kimliksiz ekra
   expect(aktifOperator()).toBeNull(); // ARA: kilit gerçekten kimliği düşürdü
   expect(hastaSeridi()).toBeNull(); // seçili hasta şeridi yok
   expect(metinVar("Belirtileri değerlendir")).toBe(false);
-  expect(s.metin()).not.toContain("Gastroenteritis");
+  expect(s.metin()).not.toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */);
 });
 
 it("KRİTİK O-A3.6: Dr. A → Dr. B geçişinde seçim düşer; Dr. B Mia'yı seçince Dr. A'nın sonucu önbellekten GELMEZ", async () => {
@@ -102,7 +102,7 @@ it("KRİTİK O-A3.6: Dr. A → Dr. B geçişinde seçim düşer; Dr. B Mia'yı s
   await ciftTikKorumasiniBekle(s);
   await s.metneTikla("Hastalık");
   expect(metinVar("Belirtileri değerlendir")).toBe(true); // ARA: modül Dr. B için açıldı
-  expect(s.metin()).not.toContain("Gastroenteritis");
+  expect(s.metin()).not.toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */);
 });
 
 it("KARŞIT O-A3.6 (Kural 2): kayıtlı operatörsüz klinikte kimlik değişmez — seçim ve sonuç KORUNUR", async () => {
@@ -115,6 +115,6 @@ it("KARŞIT O-A3.6 (Kural 2): kayıtlı operatörsüz klinikte kimlik değişmez
   await s.metneTikla("Belirtileri değerlendir");
   await s.bosalt(10);
   expect(hastaSeridi()).not.toBeNull();
-  expect(s.metin()).toContain("Gastroenteritis");
+  expect(s.metin()).toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */);
   expect(aiLogGovdeleri().map((g) => [g.patient_id, g.patient_name])).toEqual([["u-mia", "Mia"]]);
 });

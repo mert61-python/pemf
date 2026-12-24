@@ -149,7 +149,7 @@ it("eşleşme yok → 'eşleşme yok' yorumu; kayıt YAZILMAZ", async () => {
 it("en olası < %60 → bilgi tonu + 'birden çok'; %30–60 sarı, %30 altı soluk", async () => {
   await teshis({ status: "success", results: [{ disease: "KP8-A", probability: 0.5 }, { disease: "KP8-B", probability: 0.2 }] });
   const g = govdeMetni();
-  expect(g).toContain(T("ai.hastalik.sonuc.birdenCok", { disease: "KP8-A", pct: 50 }));
+  expect(g).toContain(T("ai.hastalik.sonuc.birdenCok", { disease: "KP8-A", olasilik: T("ai.hastalik.olasilik.dusuk") })); // UX-015: nitel
   expect(renk(T("ai.ortak.yuzde", { deger: "50.0" }))).toBe(hex(colors.warning));
   expect(renk(T("ai.ortak.yuzde", { deger: "20.0" }))).toBe(hex(colors.textMuted));
 });

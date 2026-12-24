@@ -91,7 +91,7 @@ async function analizKaydiAskida() {
   await s.metneTikla("Belirtileri değerlendir");
   await s.bosalt();
   expect(aiLogGovdeleri()).toHaveLength(1); // ARA: kayıt gönderildi ve ASKIDA
-  expect(s.metin()).toContain("Gastroenteritis");
+  expect(s.metin()).toContain("Gastroenterit"); // UX-015 (B6, G5b-4a): ad arayüz dilinde
 }
 
 it("KRİTİK: kayıt 8 sn'yi aşınca 'Tekrar deneyin' zaman aşımı GÖSTERİLMEZ; sunucu yazınca da hata yok, tek kayıt", async () => {

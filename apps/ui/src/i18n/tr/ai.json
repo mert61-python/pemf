@@ -551,6 +551,11 @@
     },
     "gecersizAralik": "{{label}} geçersiz ({{lo}}–{{hi}} aralığında olmalı).",
     "ipucu": "En az 2 belirti seçmeniz yeterli. Nabız, ateş ve kilo zorunlu değildir — bilmiyorsanız boş bırakın; girerseniz değerlendirme belirginleşir.",
+    "olasilik": {
+      "cokOlasi": "çok olası",
+      "dusuk": "düşük olasılık",
+      "olasi": "olası"
+    },
     "ozellik": {
       "atesSemptom": "Ateş (belirti)",
       "burunAkintisi": "Burun akıntısı",
@@ -581,13 +586,14 @@
       "topallik": "Topallık"
     },
     "sonuc": {
-      "birdenCok": "Semptomlar birden çok olası duruma işaret ediyor; en yükseği \"{{disease}}\" (%{{pct}}). Güven düşük olduğundan hekim muayenesiyle netleştirmek gerekir.",
-      "enOlasi": "En olası: {{disease}}  ·  %{{pct}}",
+      "birdenCok": "Belirtiler birden çok olası duruma işaret ediyor; en yükseği \"{{disease}}\" ({{olasilik}}). Güven düşük olduğundan hekim muayenesiyle netleştirmek gerekir.",
+      "enOlasi": "En olası: {{disease}}  ·  {{olasilik}}",
       "eslesmeYok": "Belirgin bir eşleşme bulunamadı",
       "eslesmeYokMetin": "Seçtiğiniz belirtilerle yüksek olasılıklı bir hastalık eşleşmedi. Farklı ya da daha fazla belirti ekleyerek tekrar deneyebilir; belirtiler sürüyorsa veteriner hekime danışabilirsiniz.",
+      "sinirliBelirti": "Seçilen {{n}} belirtiyle sınırlı tahmin — daha fazla belirti eklemek sonucu netleştirir.",
       "siralamaNotu": "Aşağıda tüm olasılıklar güvene göre sıralı.",
       "tumOlasiliklar": "Tüm olasılıklar (güvene göre)",
-      "uyumlu": "Girilen belirtiler en çok \"{{disease}}\" tablosuyla uyumlu (%{{pct}}). Bu bir ön-değerlendirmedir, kesin teşhis değildir — belirtiler sürüyorsa veteriner hekim muayenesi önerilir.",
+      "uyumlu": "Girilen belirtiler en çok \"{{disease}}\" tablosuyla uyumlu ({{olasilik}}). Bu bir ön-değerlendirmedir, kesin teşhis değildir — belirtiler sürüyorsa veteriner hekim muayenesi önerilir.",
       "yuzdeNotu": "Yüzde = modelin o hastalığa güveni; hastalığın şiddeti DEĞİL."
     },
     "teshisiBaslat": "Belirtileri değerlendir",

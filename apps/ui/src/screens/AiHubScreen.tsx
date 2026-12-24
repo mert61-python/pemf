@@ -49,7 +49,7 @@ import { ckdOnKontrol } from "@/utils/ckdOnKontrol"; // B5: CKD gönderim-önces
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { serviceConfig } from "@/services/config";
 import { useUserMode, UserMode } from "@/context/UserModeContext";
-import { cleanDetail, trValue } from "@/utils/aiDetail";
+import { cleanDetail, degerAdi, trValue } from "@/utils/aiDetail";
 import { sesFormDataHazirla } from "@/utils/sesYukleme";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useAppNav } from "@/context/AppNavContext";
@@ -63,7 +63,7 @@ import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
 import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, type AnalizKaydi } from "@/utils/sonAnaliz";
 import { effectiveScope } from "@/utils/patientScope";
 import { FGS_OTONOM_DUGMELERI_GORUNUR } from "@/config/fgsOtonom";
-import { guvenBandiMetni as guvenDuzeyi } from "@/utils/guvenBandi";
+import { guvenBandi, guvenBandiMetni as guvenDuzeyi } from "@/utils/guvenBandi";
 import { FGS_TON, fgsBandi, fgsVeterinerGerekir } from "@/utils/fgsBandi";
 import i18n from "i18next";
 import { Trans, useTranslation } from "react-i18next";
@@ -1474,10 +1474,23 @@ const diseaseFeatureAdi = (f: string): string => {
 
 type DiseaseXai = { disease?: string; top_features?: { feature: string; attribution: number }[] } | null;
 
+/**
+ * UX-015 (B6, G5b-4a): hastalık olasılığı başlıkta NİTEL (yüzde kesinlik izlenimi verir: "%100 Gastroenteritis") — `guvenBandi` bantları
+ * (≥ %90 çok olası · ≥ %70 olası · altı düşük olasılık). Yüzdeler "Tüm olasılıklar" listesinde AYNEN.
+ */
+const olasilikMetni = (p: number): string => {
+  const b = guvenBandi(p);
+  return b === "yuksek" ? i18n.t("ai.hastalik.olasilik.cokOlasi") : b === "orta" ? i18n.t("ai.hastalik.olasilik.olasi") : i18n.t("ai.hastalik.olasilik.dusuk");
+};
+/** UX-015: girilen (boş bırakılmayan) vital — boşsa modele sağlıklı kedi normali gider (`analyze`), "kararı sürükleyen" sayılmaz. */
+const vitalGirildi = (v: string): boolean => !!parseFloat(v);
+
 /** Ortak XAI satırı: "🔍 Kararı sürükleyenler: Öksürük ↑ · Süre ↑ · Nabız ↓" (↑ tahmin lehine). */
 function XaiSatiri({ xai, etiketle }: { xai: DiseaseXai; etiketle: (f: string) => string }) {
   const { t } = useTranslation();
-  if (!xai?.top_features?.length) return null;
+  // UX-055 (B6, G5b-4a): ev sahibine teknik "Kararı sürükleyenler" satırı gösterilmez (hekim / araştırmacıda AYNEN)
+  const { userMode } = useUserMode();
+  if (userMode === "pet_owner" || !xai?.top_features?.length) return null;
   const metin = xai.top_features
     .slice(0, 5)
     .map((oz) => `${etiketle(oz.feature)} ${oz.attribution >= 0 ? "↑" : "↓"}`)
@@ -1495,7 +1508,9 @@ function DiseaseModule({ patientName }: { patientName: string }) {
   const girdiler = useRef<(TextInput | null)[]>([]);  // UX-115: klavyede "İleri" → sonraki kutu
   const [selectedSymptoms, setSelectedSymptoms] = useState<number[]>(moduleCache.disease?.symptoms ?? []);
   const [resultUsedDefaults, setResultUsedDefaults] = useState<boolean>(moduleCache.disease?.usedDefaults ?? false);
-  useEffect(() => { moduleCache.disease = { result, xai, form, symptoms: selectedSymptoms, usedDefaults: resultUsedDefaults }; }, [result, xai, form, selectedSymptoms, resultUsedDefaults]);
+  // UX-015: sonucun dayandığı belirti sayısı ("N belirtiyle sınırlı tahmin")
+  const [resultBelirtiSayisi, setResultBelirtiSayisi] = useState<number>(moduleCache.disease?.belirtiSayisi ?? 0);
+  useEffect(() => { moduleCache.disease = { result, xai, form, symptoms: selectedSymptoms, usedDefaults: resultUsedDefaults, belirtiSayisi: resultBelirtiSayisi }; }, [result, xai, form, selectedSymptoms, resultUsedDefaults, resultBelirtiSayisi]);
 
   const toggleSymptom = (idx: number) => {
     if (selectedSymptoms.includes(idx)) setSelectedSymptoms(selectedSymptoms.filter(i => i !== idx));
@@ -1551,12 +1566,23 @@ function DiseaseModule({ patientName }: { patientName: string }) {
     }, { status: "error" }, { timeoutMs: AI_TIMEOUT_MS });
     setLoading(false);
     if (res.status === "success") {
+      // UX-015: kullanıcının GİRMEDİĞİ vital (varsayılan normal değerle gönderilen) "kararı sürükleyen" sayılmaz — ekranda ve kayıtta
+      // (PDF'in "etkileyen belirtiler"i kaydın xai'sinden) AYNI süzgeç; girilmeyen yaş / ateş "yaş ↑, ateş ↑" diye görünüyordu.
+      const girilmeyen = new Set([
+        ...(vitalGirildi(form.age) ? [] : ["Age"]), ...(vitalGirildi(form.weight) ? [] : ["Weight"]),
+        ...(vitalGirildi(form.hr) ? [] : ["Heart_Rate"]), ...(vitalGirildi(form.temp) ? [] : ["Body_Temperature"]),
+        ...(vitalGirildi(form.duration) ? [] : ["Duration_days"]),
+      ]);
+      const suzulmusXai: DiseaseXai = res.xai
+        ? { ...res.xai, top_features: (res.xai.top_features ?? []).filter((oz: { feature: string }) => !girilmeyen.has(oz.feature)) }
+        : null;
       setResult(res.results);
-      setXai(res.xai ?? null); // sunum-katmanı XAI (alan yoksa satır gizli)
+      setXai(suzulmusXai); // sunum-katmanı XAI (alan yoksa satır gizli)
       setResultUsedDefaults(usedDefaults);
+      setResultBelirtiSayisi(selectedSymptoms.length);
       const top = res.results?.[0];
       // UX-069: eşleşme yoksa (sonuç listesi boş) kayıt YAZILMAZ — eskiden "Belirgin sonuç yok" kaydı düşüyordu
-      if (top) logAiResult(hasta, "Hastalık Analizi", `${trValue(top.disease)} (%${(top.probability * 100).toFixed(0)})`, { moduleId: "disease", inputType: "clinical", detail: res, confidence: top.probability });
+      if (top) logAiResult(hasta, "Hastalık Analizi", `${trValue(top.disease)} (%${(top.probability * 100).toFixed(0)})`, { moduleId: "disease", inputType: "clinical", detail: { ...res, xai: suzulmusXai }, confidence: top.probability });
     }
     // Hata durumunda apiClient zaten kullanıcıya bildirim gösterir (çift-popup önlendi).
   };
@@ -1611,23 +1637,25 @@ function DiseaseModule({ patientName }: { patientName: string }) {
             <>
               {(() => {
                 const top = result[0];
-                const pct = Math.round(top.probability * 100);
                 const strong = top.probability > 0.6;
+                // UX-015: ad arayüz dilinde (ai.deger.*), olasılık nitel; "N belirtiyle sınırlı tahmin"
+                const ad = degerAdi(top.disease);
+                const olasilik = olasilikMetni(top.probability);
                 return (
                   <ResultInterpretation
                     tone={strong ? "alert" : "info"} emoji="🩺"
-                    title={t("ai.hastalik.sonuc.enOlasi", { disease: top.disease, pct })}
+                    title={t("ai.hastalik.sonuc.enOlasi", { disease: ad, olasilik })}
                     text={strong
-                      ? t("ai.hastalik.sonuc.uyumlu", { disease: top.disease, pct })
-                      : t("ai.hastalik.sonuc.birdenCok", { disease: top.disease, pct })}
-                    points={[t("ai.hastalik.sonuc.yuzdeNotu"), t("ai.hastalik.sonuc.siralamaNotu")]}
+                      ? t("ai.hastalik.sonuc.uyumlu", { disease: ad, olasilik })
+                      : t("ai.hastalik.sonuc.birdenCok", { disease: ad, olasilik })}
+                    points={[t("ai.hastalik.sonuc.sinirliBelirti", { n: resultBelirtiSayisi }), t("ai.hastalik.sonuc.yuzdeNotu"), t("ai.hastalik.sonuc.siralamaNotu")]}
                   />
                 );
               })()}
               <Text style={styles.ctSubLabel}>{t("ai.hastalik.sonuc.tumOlasiliklar")}</Text>
               {result.map((r, i) => (
                 <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.xs }}>
-                  <Text style={[styles.resultText, { flex: 1 }]}>{i + 1}. {r.disease}</Text>
+                  <Text style={[styles.resultText, { flex: 1 }]}>{i + 1}. {degerAdi(r.disease)}</Text>
                   <Text style={[styles.resultText, { fontWeight: 'bold', color: r.probability > 0.6 ? colors.danger : r.probability > 0.3 ? colors.warning : colors.textMuted }]}>
                     {t("ai.ortak.yuzde", { deger: (r.probability * 100).toFixed(1) })}
                   </Text>

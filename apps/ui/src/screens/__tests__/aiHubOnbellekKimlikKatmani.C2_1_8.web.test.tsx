@@ -79,13 +79,13 @@ it("KRİTİK C2-1.8 (katman kolu): seçim kimlik değişiminde KORUNSA bile Dr. 
   await s.metneTikla("İştah Kaybı");
   await s.metneTikla("Kusma");
   await s.metneTikla("Belirtileri değerlendir");
-  expect(s.metin()).toContain("Gastroenteritis"); // ARA: Dr. A'nın sonucu ekranda
+  expect(s.metin()).toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */); // ARA: Dr. A'nın sonucu ekranda
   await pinleSec(s, "Dr. B");
   expect(aktifOperator()).toBe("Dr. B");
   expect(hastaSeridi()).not.toBeNull(); // ARA: bu kolda seçim KORUNDU (yalnız önbellek anahtarı katmanı ölçülüyor)
-  expect(s.metin()).not.toContain("Gastroenteritis");
+  expect(s.metin()).not.toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */);
   await ciftTikKorumasiniBekle(s);
   if (!metinVar("Belirtileri değerlendir")) await s.metneTikla("Hastalık");
   expect(metinVar("Belirtileri değerlendir")).toBe(true); // ARA: modül Dr. B için açık
-  expect(s.metin()).not.toContain("Gastroenteritis");
+  expect(s.metin()).not.toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */);
 });

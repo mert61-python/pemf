@@ -94,10 +94,10 @@ it("KRİTİK C2-1.9b: AYNI ADLI iki hayvan — Mia (Kedi) → Mia (Köpek): Hast
   await s.metneTikla("İştah Kaybı");
   await s.metneTikla("Kusma");
   await s.metneTikla("Belirtileri değerlendir");
-  expect(s.metin()).toContain("Gastroenteritis"); // ARA
+  expect(s.metin()).toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */); // ARA
   await hastaSec(s, "Mia", "Köpek");
   await ciftTikKorumasiniBekle(s);
   if (!metinVar("Belirtileri değerlendir")) await s.metneTikla("Hastalık");
   expect(metinVar("Belirtileri değerlendir")).toBe(true); // ARA: modül ikinci Mia için açık
-  expect(s.metin()).not.toContain("Gastroenteritis");
+  expect(s.metin()).not.toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */);
 });

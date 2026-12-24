@@ -89,7 +89,7 @@ it("KRİTİK D2.56: GERÇEK backend AI kaydını yazamayınca hekim 'kaydedileme
   await hastalikAnalizi([YAZILAMADI.durum, YAZILAMADI.govde]);
   const hatalar = bildirimler.filter((b) => b.tur === "error");
   expect(hatalar.map((b) => b.mesaj).join(" | ")).toContain("kaydedilemedi");
-  expect(s.metin()).toContain("Gastroenteritis"); // sonuç ekranda KALIR (yalnız kayıt düştü)
+  expect(s.metin()).toContain("Gastroenterit"); // UX-015 (B6, G5b-4a): ad arayüz dilinde // sonuç ekranda KALIR (yalnız kayıt düştü)
 });
 
 it("KARŞIT D2.56: kayıt yazılınca HATA bildirimi YOK", async () => {

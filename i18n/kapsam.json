@@ -3120,6 +3120,41 @@
      "turler": [
       "sablon-parcasi"
      ]
+    },
+    {
+     "metin": "Age",
+     "gerekce": "sunucu modelinin özellik kimliği (veri; UX-015, G5b-4a: girilmeyen vital süzgeci) — metin değil",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Weight",
+     "gerekce": "sunucu modelinin özellik kimliği (veri; UX-015, G5b-4a: girilmeyen vital süzgeci) — metin değil",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Heart_Rate",
+     "gerekce": "sunucu modelinin özellik kimliği (veri; UX-015, G5b-4a: girilmeyen vital süzgeci) — metin değil",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Body_Temperature",
+     "gerekce": "sunucu modelinin özellik kimliği (veri; UX-015, G5b-4a: girilmeyen vital süzgeci) — metin değil",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Duration_days",
+     "gerekce": "sunucu modelinin özellik kimliği (veri; UX-015, G5b-4a: girilmeyen vital süzgeci) — metin değil",
+     "turler": [
+      "dizi"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -3477,6 +3512,34 @@
       "ai.fgs.agriYok.baslik"
      ],
      "gerekce": "B6 / TEL-5 / UX-054 / UX-068 (istem 136B G5b-4a): FGS tek bant tablosu (sunucunun compute_fgs bandı) — 'ağrı yok' bandı 0–1 (sunucu), başlık puanı söyler; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "En olası: {{disease}}  ·  %{{pct}}",
+     "sonra": [
+      "ai.hastalik.sonuc.enOlasi"
+     ],
+     "gerekce": "UX-015 (istem 136B G5b-4a): hastalık olasılığı başlıkta / yorumda NİTEL (guvenBandi: çok olası · olası · düşük olasılık) — yüzde kesinlik izlenimi veriyordu; 'Semptomlar' → 'Belirtiler' (K-b22 #20); bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "En olası: {{disease}} · %{{pct}}",
+     "sonra": [
+      "ai.hastalik.sonuc.enOlasi"
+     ],
+     "gerekce": "UX-015 (istem 136B G5b-4a): hastalık olasılığı başlıkta / yorumda NİTEL (guvenBandi: çok olası · olası · düşük olasılık) — yüzde kesinlik izlenimi veriyordu; 'Semptomlar' → 'Belirtiler' (K-b22 #20); bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Semptomlar birden çok olası duruma işaret ediyor; en yükseği \"{{disease}}\" (%{{pct}}). Güven düşük olduğundan hekim muayenesiyle netleştirmek gerekir.",
+     "sonra": [
+      "ai.hastalik.sonuc.birdenCok"
+     ],
+     "gerekce": "UX-015 (istem 136B G5b-4a): hastalık olasılığı başlıkta / yorumda NİTEL (guvenBandi: çok olası · olası · düşük olasılık) — yüzde kesinlik izlenimi veriyordu; 'Semptomlar' → 'Belirtiler' (K-b22 #20); bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Girilen belirtiler en çok \"{{disease}}\" tablosuyla uyumlu (%{{pct}}). Bu bir ön-değerlendirmedir, kesin teşhis değildir — belirtiler sürüyorsa veteriner hekim muayenesi önerilir.",
+     "sonra": [
+      "ai.hastalik.sonuc.uyumlu"
+     ],
+     "gerekce": "UX-015 (istem 136B G5b-4a): hastalık olasılığı başlıkta / yorumda NİTEL (guvenBandi: çok olası · olası · düşük olasılık) — yüzde kesinlik izlenimi veriyordu; 'Semptomlar' → 'Belirtiler' (K-b22 #20); bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""

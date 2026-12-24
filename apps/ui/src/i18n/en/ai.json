@@ -551,6 +551,11 @@
     },
     "gecersizAralik": "{{label}} is invalid (must be between {{lo}} and {{hi}}).",
     "ipucu": "Selecting at least 2 signs is enough. Heart rate, temperature and weight are not required — if you do not know them, leave it blank; entering them makes the assessment more distinct.",
+    "olasilik": {
+      "cokOlasi": "very likely",
+      "dusuk": "low likelihood",
+      "olasi": "likely"
+    },
     "ozellik": {
       "atesSemptom": "Fever (sign)",
       "burunAkintisi": "Nasal discharge",
@@ -581,13 +586,14 @@
       "topallik": "Lameness"
     },
     "sonuc": {
-      "birdenCok": "The symptoms point to more than one possible condition; the highest is \"{{disease}}\" ({{pct}}%). Since confidence is low, it should be clarified with a veterinarian's examination.",
-      "enOlasi": "Most likely: {{disease}}  ·  {{pct}}%",
+      "birdenCok": "The signs point to more than one possible condition; the highest is \"{{disease}}\" ({{olasilik}}). Since confidence is low, it should be clarified with a veterinarian's examination.",
+      "enOlasi": "Most likely: {{disease}}  ·  {{olasilik}}",
       "eslesmeYok": "No clear match found",
       "eslesmeYokMetin": "No high-probability disease matched your selected signs. You can try again by adding different or more signs; if the signs continue, you can consult a veterinarian.",
+      "sinirliBelirti": "Estimate limited to the {{n}} selected signs — adding more signs makes the result clearer.",
       "siralamaNotu": "All probabilities are listed below, sorted by confidence.",
       "tumOlasiliklar": "All probabilities (by confidence)",
-      "uyumlu": "The entered signs best match the \"{{disease}}\" picture ({{pct}}%). This is a preliminary assessment, not a definitive diagnosis — if the signs continue, an examination by a veterinarian is recommended.",
+      "uyumlu": "The entered signs best match the \"{{disease}}\" picture ({{olasilik}}). This is a preliminary assessment, not a definitive diagnosis — if the signs continue, an examination by a veterinarian is recommended.",
       "yuzdeNotu": "Percentage = the model's confidence in that disease; NOT the severity of the disease."
     },
     "teshisiBaslat": "Evaluate signs",

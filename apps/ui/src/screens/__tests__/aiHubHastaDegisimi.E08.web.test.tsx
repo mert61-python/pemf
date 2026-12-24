@@ -96,7 +96,7 @@ async function miaAnalizleri() {
   // ARA: üç sonuç da Mia için ekranda, üç kayıt Mia'ya yazıldı
   expect(s.metin()).toContain("Ağrı Skoru (FGS):");
   expect(s.metin()).toContain("Yapay Zeka Yorumu");
-  expect(s.metin()).toContain("Gastroenteritis");
+  expect(s.metin()).toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */);
   expect(aiLogGovdeleri().map((g) => g.patient_id)).toEqual(["u-mia", "u-mia", "u-mia"]);
 }
 
@@ -108,7 +108,7 @@ it("KRİTİK E08: Mia → Pamuk: önceki hastanın fotoğrafı, ses dosyası ve 
   expect(s.metin()).not.toContain("Ağrı Skoru (FGS):");
   expect(s.metin()).not.toContain("Yapay Zeka Yorumu");
   expect(s.metin()).not.toContain("mia.wav");
-  expect(s.metin()).not.toContain("Gastroenteritis");
+  expect(s.metin()).not.toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */);
 });
 
 it("KRİTİK E08: Pamuk'a 'Sesi Analiz Et' Mia'nın sesini GÖNDEREMEZ; Pamuk'un fotoğrafı kendi dosyasıyla gider", async () => {
@@ -131,7 +131,7 @@ it("KARŞIT E08: aynı hasta yeniden seçilince (sahip değişmez) Mia'nın sonu
   await hastaSec(s, "Mia");
   expect(s.metin()).toContain("Ağrı Skoru (FGS):");
   expect(s.metin()).toContain("Yapay Zeka Yorumu");
-  expect(s.metin()).toContain("Gastroenteritis");
+  expect(s.metin()).toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */);
   // UX-053 / UX-103: fotoğraf KORUNUR ("Yeni Fotoğraf" görünür); sonuç dururken "Değerlendir" yok (geçmişe ikinci kayıt yazılmaz)
   expect(metinVar("Yeni Fotoğraf")).toBe(true);
   expect(metinVar("Değerlendir")).toBe(false);
@@ -144,11 +144,11 @@ it("KRİTİK E08 (hekim AI Hub — diğer modül): Mia'nın hastalık sonucu Pam
   await s.metneTikla("İştah Kaybı");
   await s.metneTikla("Kusma");
   await s.metneTikla("Belirtileri değerlendir");
-  expect(s.metin()).toContain("Gastroenteritis"); // ARA: Mia'nın sonucu ekranda
+  expect(s.metin()).toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */); // ARA: Mia'nın sonucu ekranda
   await hastaSec(s, "Pamuk");
-  expect(s.metin()).not.toContain("Gastroenteritis");
+  expect(s.metin()).not.toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */);
   await ciftTikKorumasiniBekle(s);
   await s.metneTikla("Hastalık");
   expect(s.metin()).toContain("Belirtileri değerlendir"); // ARA: modül Pamuk için açıldı
-  expect(s.metin()).not.toContain("Gastroenteritis");
+  expect(s.metin()).not.toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */);
 });

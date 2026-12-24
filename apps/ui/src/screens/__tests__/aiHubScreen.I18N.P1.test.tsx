@@ -319,9 +319,10 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     const u = render(<AiHubScreen />);
     await analizeGit(u, "Hastalık", ["Kusma", "Öksürük"], "Belirtileri değerlendir");
     // getByText boşlukları tek boşluğa indirger (RNTL normalizer): ham değerdeki çift boşluk burada tek görünür
-    expect(u.getByText(/En olası: Panleukopenia · %80$/)).toBeTruthy();
+    // UX-015 (B6, G5b-4a): başlıkta yüzde yerine nitel olasılık (%80 → "olası"); bilinmeyen ad AYNEN; girilmeyen yaş sürükleyende YOK
+    expect(u.getByText(/En olası: Panleukopenia · olası$/)).toBeTruthy();
     expect(u.getByText("%80.0")).toBeTruthy(); // olasılık listesi: TR önek biçimi
-    expect(u.getByText("🔍 Kararı sürükleyenler: Öksürük ↑ · Yaş ↓")).toBeTruthy();
+    expect(u.getByText("🔍 Kararı sürükleyenler: Öksürük ↑")).toBeTruthy();
     expect(u.getByText("Tüm olasılıklar (güvene göre)")).toBeTruthy();
     expect(u.getByText("ℹ️ Bu tahmin, girilmeyen vitaller için sağlıklı kedi ortalamaları (nabız ~140, ateş ~38.5°C, kilo ~4 kg) varsayılarak yapıldı. Gerçek ölçümleri girerseniz sonuç daha isabetli olur.")).toBeTruthy();
     const kayit = logCagrisi();
@@ -340,9 +341,9 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     await enYap();
     const en = render(<AiHubScreen />);
     await analizeGit(en, "Disease", ["Vomiting", "Coughing"], "Evaluate signs");
-    expect(en.getByText(/Most likely: Panleukopenia · 80%$/)).toBeTruthy();
+    expect(en.getByText(/Most likely: Panleukopenia · likely$/)).toBeTruthy();
     expect(en.getByText("80.0%")).toBeTruthy(); // EN sonek biçimi
-    expect(en.getByText("🔍 Decision drivers: Coughing ↑ · Age ↓")).toBeTruthy();
+    expect(en.getByText("🔍 Decision drivers: Coughing ↑")).toBeTruthy();
     expect(en.getByText("All probabilities (by confidence)")).toBeTruthy();
     const enKayit = logCagrisi();
     expect(enKayit).toHaveLength(1);
