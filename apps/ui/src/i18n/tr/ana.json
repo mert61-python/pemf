@@ -12,7 +12,8 @@
     "ayrintiEtiketi": "Bağlantı, bobin ve sistem ayrıntısı",
     "ayrintiGizle": "Ayrıntıyı gizle ▾",
     "ayrintiGoster": "Ayrıntı ▸",
-    "hazir": "Cihaz hazır · {{bagli}}/{{toplam}} bobin bağlı"
+    "hazir": "Cihaz hazır · {{bagli}}/{{toplam}} bobin bağlı",
+    "kilitli": "Cihaz kilitli — yeni seans için önce ACİL DURDUR kilidini açın"
   },
   "cihazAgi": "Cihaz Ağı",
   "cihazaBagliDegil": "Cihaza bağlı değil",

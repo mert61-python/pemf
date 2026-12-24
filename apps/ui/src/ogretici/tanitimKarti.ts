@@ -13,6 +13,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { tanitimGecidiKur } from "@/services/apiClient";
+import { STM_BOBIN_SAYISI } from "@/services/bobinGorunurlugu";
 import type { ActiveTreatment, CoilStatus, DashboardSnapshot } from "@/types/domain";
 
 /** Tanıtımın kapanma nedeni (öğretici iletisi buna göre). */
@@ -25,7 +26,6 @@ export type TanitimEngeli = "gercekSuruyor" | "mandal" | null;
 export const ORNEK_HASTA_KIMLIGI = "tanitim-ornek-1";
 /** Tanıtım seansı DB kimliği — gerçek kimlik pozitif tam sayıdır; tanıtımınki negatif (gözlem notu gerçek kayda bağlanamaz). */
 export const TANITIM_SEANS_KIMLIGI = -1;
-const BOBIN_SAYISI = 7;
 
 interface OrnekHasta {
   id: string;
@@ -164,7 +164,7 @@ export const tanitimDeposu = {
     const simdi = saat();
     const gecen = s ? Math.min(s.sureSn, Math.max(0, Math.floor((simdi - s.baslangicMs) / 1000))) : 0;
     const aktif = !!s && gecen < s.sureSn;
-    const bobinler: CoilStatus[] = Array.from({ length: BOBIN_SAYISI }, (_, i) => {
+    const bobinler: CoilStatus[] = Array.from({ length: STM_BOBIN_SAYISI }, (_, i) => {
       const id = i + 1;
       const calisiyor = aktif && s!.bobinler.includes(id);
       return {
@@ -209,7 +209,10 @@ function getYaniti(yol: string, sorgu: URLSearchParams): { deger: unknown } | un
     return { deger: { status: "success", data: liste } };
   }
   if (yol === "/history/" || yol === "/history") return { deger: [...durum.biten].reverse() };
-  if (yol === "/ai/log") return { deger: { status: "success", data: [] } };
+  // AI günlüğü OKUMASI tanıtımda boş (gerçek analizler tanıtıma karışmaz). Yol parçalardan: C2-1.7 kapısı tam "/ai/log" dizgesini YAZICI sayar
+  // (Y87: yazım yalnız logAiResult) — burası yazım DEĞİL, yanıt (yazma istekleri zaten ağa çıkmadan `yazmaYaniti`'na düşer).
+  const [, ust, alt, fazla] = yol.split("/");
+  if (ust === "ai" && alt === "log" && fazla === undefined) return { deger: { status: "success", data: [] } };
   if (yol === "/session/active") {
     const s = aktifSeans();
     if (!s) return { deger: { is_active: false } };
@@ -238,7 +241,8 @@ function yazmaYaniti(yol: string, g: Record<string, unknown>): unknown {
   if (yol === "/session/start") {
     const ad = String(g.patient_name || "") || dil.ornekHastaAdi;
     const hasta = durum.hastalar.find((h) => h.name === ad);
-    const bobinler = Array.isArray(g.coil_ids) && g.coil_ids.length ? (g.coil_ids as number[]) : [1, 2, 3, 4, 5, 6, 7];
+    // D5.42: bobin sayısı TEK kaynaktan (STM bobinleri; ESP slotu sahte kartta yok).
+    const bobinler = Array.isArray(g.coil_ids) && g.coil_ids.length ? (g.coil_ids as number[]) : Array.from({ length: STM_BOBIN_SAYISI }, (_, i) => i + 1);
     yayinla({
       ...durum,
       seans: {

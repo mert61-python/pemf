@@ -12,7 +12,8 @@
     "ayrintiEtiketi": "Connection, coil and system details",
     "ayrintiGizle": "Hide details ▾",
     "ayrintiGoster": "Details ▸",
-    "hazir": "Device ready · {{bagli}}/{{toplam}} coils connected"
+    "hazir": "Device ready · {{bagli}}/{{toplam}} coils connected",
+    "kilitli": "Device locked — release the EMERGENCY STOP lock before a new session"
   },
   "cihazAgi": "Device Network",
   "cihazaBagliDegil": "Not connected to the device",

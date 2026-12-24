@@ -158,7 +158,7 @@ export function DashboardScreen() {
     estopUyari: estopTeyitsiz
       ? kritikMetin("guvenlik.acilDurdur.teyitsizBaslik")
       : snapshot.estopMandali?.aktif === true
-        ? t("guvenlik.mandal.baslik")
+        ? t("ana.cihaz.kilitli") // bant başlığını ("ACİL DURDUR KİLİTLİ …") YİNELEMEZ — durum + eylem
         : null,
   });
   const ozet = hataBildirimi ? { ...ozetHam, ton: "tehlike" as const } : ozetHam;

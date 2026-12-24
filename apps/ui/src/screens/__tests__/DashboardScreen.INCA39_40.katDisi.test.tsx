@@ -290,10 +290,11 @@ describe("INC-A-56 (3) MET-3 — teyitsiz ACİL DURDUR / mandal 'Cihaz hazır' D
     expect(ozetStili(u).color).not.toBe(iyiRenk);
     expect(u.queryByTestId("ana-yeni-seans")).toBeNull();
   });
-  it("KRİTİK: ACİL DURDUR mandalı kurulu → özet 'ACİL DURDUR KİLİTLİ — yeni başlatma kapalı'", async () => {
+  it("KRİTİK: ACİL DURDUR mandalı kurulu → özet 'Cihaz kilitli — … kilidini açın' (bant başlığını YİNELEMEZ)", async () => {
     mockSnap = anlik({ estopMandali: { aktif: true } });
     const u = await ciz();
-    expect(ozetMetni(u)).toBe(i18n.t("guvenlik.mandal.baslik"));
+    expect(ozetMetni(u)).toBe(i18n.t("ana.cihaz.kilitli"));
+    expect(ozetMetni(u)).not.toMatch(/ACİL DURDUR KİLİTLİ/);
   });
   it("KARŞIT (Y227): teyitsiz AMA bobin çalışmıyordu → özet yine 'Cihaz hazır'; kartlar var", async () => {
     mockSnap = anlik({ estopTeyit: { teyitli: false, calisiyordu: false, zaman: 3 } });
