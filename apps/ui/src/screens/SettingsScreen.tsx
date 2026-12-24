@@ -574,6 +574,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const evSahibi = profilKipi === "pet_owner";
   // Açık hesap listesi yoksa tek hesap sayılır ("Tümünden çık" yalnız birden çok hesapta).
   const hesapSayisi = hesaplar?.length ?? 1;
+  const cikisEtiketi = hesapSayisi > 1 ? t("kabuk.cikis.tumHesaplar") : t("kabuk.cikis.etiket");
   const cikisYap = async () => {
     const ok = await guardTeardown(t("kabuk.cikis.eylemAdi"), {
       confirmWhenIdle: hesapSayisi > 1
@@ -1248,11 +1249,12 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       </View>
 
       {/* INC-A-22: ev sahibinde çıkış Ayarlar'ın SONUNDA (hangi bölüm seçili olursa olsun). */}
+      {/* INC-E-34 (3) (G5b5-D3): düğmenin kendisi de gerçeği söyler — birden çok açık hesapta "Tüm hesaplardan çık" (HesapMenusu ile aynı). */}
       {evSahibi ? (
         <TouchableOpacity style={[styles.btnOutline, styles.cikisBtn]} onPress={cikisYap} testID="ayarlar-cikis"
-          accessibilityRole="button" accessibilityLabel={t("kabuk.cikis.etiket")}>
+          accessibilityRole="button" accessibilityLabel={cikisEtiketi}>
           <LogOut color={colors.danger} size={16} />
-          <Text style={[styles.btnOutlineText, { color: colors.danger }]}>{t("kabuk.cikis.etiket")}</Text>
+          <Text style={[styles.btnOutlineText, { color: colors.danger }]}>{cikisEtiketi}</Text>
         </TouchableOpacity>
       ) : null}
 

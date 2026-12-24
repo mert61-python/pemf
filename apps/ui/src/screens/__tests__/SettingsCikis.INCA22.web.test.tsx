@@ -102,6 +102,20 @@ it("birden çok açık hesapta onay 'Tümünden çık' der (etiket gerçeği sö
   expect((mockKapi.mock.calls.at(-1)?.[1] as { confirmWhenIdle: { title: string } }).confirmWhenIdle.title).toBe(t("kabuk.cikis.baslik"));
 });
 
+// INC-E-34 (3) (Y679, E-G5b-5 G5b5-D3): düğmenin KENDİSİ de gerçeği söyler — kabuktaki profil menüsü gibi (HesapMenusu) birden çok açık
+// hesapta "Tüm hesaplardan çık"; eskiden düğme ve ekran okuyucu adı her zaman "Çıkış yap" idi, eylem ise tümünden çıkmaktı.
+it("KRİTİK INC-E-34 (3): birden çok açık hesapta düğme ve erişilebilirlik adı 'Tüm hesaplardan çık'; tek hesapta 'Çıkış yap'", async () => {
+  const dugme = () => document.querySelector('[data-testid="ayarlar-cikis"]') as HTMLElement;
+  mockHesaplar = ["sahip@ornek.com", "es@ornek.com"];
+  await ekran();
+  expect([dugme().getAttribute("aria-label"), dugme().textContent]).toEqual([t("kabuk.cikis.tumHesaplar"), t("kabuk.cikis.tumHesaplar")]);
+  await s.sok();
+  s = new Sahne();
+  mockHesaplar = ["sahip@ornek.com"];
+  await ekran();
+  expect([dugme().getAttribute("aria-label"), dugme().textContent]).toEqual([t("kabuk.cikis.etiket"), t("kabuk.cikis.etiket")]);
+});
+
 it("KARŞIT: veteriner ve araştırma Ayarlar'ında çıkış YOK (profil menüsünde)", async () => {
   mockKip = { isExpert: true, isResearcher: false };
   await ekran();
