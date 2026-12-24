@@ -56,7 +56,8 @@ function hataKodu(durum: number, govde: unknown): SablonHatasi {
   return BILINEN_KODLAR.find((k) => k === kod) ?? "genel";
 }
 
-async function cagir<T>(yontem: "GET" | "POST" | "PUT" | "DELETE", yol: string, govde?: unknown): Promise<SablonSonucu<T>> {
+/** `alan`: başarılı yanıtın taşıması ŞART olan alan — yoksa (tanıtım geçidinin genel «tamam»ı) başarı sayılmaz, ekran boş veriyle çökmez. */
+async function cagir<T>(yontem: "GET" | "POST" | "PUT" | "DELETE", yol: string, alan: keyof T, govde?: unknown): Promise<SablonSonucu<T>> {
   const ctrl = new AbortController();
   const sure = setTimeout(() => ctrl.abort(), ZAMAN_ASIMI_MS);
   try {
@@ -67,7 +68,7 @@ async function cagir<T>(yontem: "GET" | "POST" | "PUT" | "DELETE", yol: string, 
       signal: ctrl.signal,
     });
     const veri: unknown = await yanit.json().catch(() => null);
-    if (yanit.ok && veri !== null) return { tamam: true, veri: veri as T };
+    if (yanit.ok && (veri as T | null)?.[alan] !== undefined) return { tamam: true, veri: veri as T };
     if (eslesmemisYanitMi(yanit.status, veri)) eslesmeGerekli(); // LE1: eşleştirilmemiş telefon → rehber
     return { tamam: false, hata: hataKodu(yanit.status, veri) };
   } catch {
@@ -78,11 +79,11 @@ async function cagir<T>(yontem: "GET" | "POST" | "PUT" | "DELETE", yol: string, 
 }
 
 export const sablonApi = {
-  listele: () => cagir<{ sablonlar: Sablon[]; azami: number }>("GET", ""),
-  kaydet: (ad: string, ayar: SablonAyari) => cagir<{ sablon: Sablon }>("POST", "", { ad, ayar }),
-  adDegistir: (kimlik: string, ad: string) => cagir<{ sablon: Sablon }>("PUT", `/${kimlik}`, { ad }),
-  sil: (kimlik: string) => cagir<{ silindi: string }>("DELETE", `/${kimlik}`),
-  yukle: (kimlik: string) => cagir<{ sablon: Sablon }>("POST", `/${kimlik}/yukle`, {}),
+  listele: () => cagir<{ sablonlar: Sablon[]; azami: number }>("GET", "", "sablonlar"),
+  kaydet: (ad: string, ayar: SablonAyari) => cagir<{ sablon: Sablon }>("POST", "", "sablon", { ad, ayar }),
+  adDegistir: (kimlik: string, ad: string) => cagir<{ sablon: Sablon }>("PUT", `/${kimlik}`, "sablon", { ad }),
+  sil: (kimlik: string) => cagir<{ silindi: string }>("DELETE", `/${kimlik}`, "silindi"),
+  yukle: (kimlik: string) => cagir<{ sablon: Sablon }>("POST", `/${kimlik}/yukle`, "sablon", {}),
 };
 
 /** Manuel sekmesinin giriş METİNLERİ (üst satır + bobin kartları). */

@@ -81,6 +81,15 @@ describe("ağ", () => {
     yanitla(200, async () => { throw new SyntaxError("html"); });
     expect(await sablonApi.listele()).toEqual({ tamam: false, hata: "genel" });
   });
+  it("KRİTİK: beklenen alanı taşımayan başarılı yanıt (tanıtım geçidinin genel «tamam»ı, eski sunucu) başarı SAYILMAZ — ekran çökmez", async () => {
+    yanitla(200, async () => ({ status: "success", tanitim: true }));
+    for (const is of [sablonApi.listele(), sablonApi.kaydet("a", ayar({})), sablonApi.adDegistir("k", "b"), sablonApi.sil("k"), sablonApi.yukle("k")])
+      expect(await is).toEqual({ tamam: false, hata: "genel" });
+    yanitla(200, async () => ({ silindi: "k" }));
+    expect(await sablonApi.sil("k")).toEqual({ tamam: true, veri: { silindi: "k" } });
+    yanitla(200, async () => "tamam");
+    expect(await sablonApi.listele()).toEqual({ tamam: false, hata: "genel" });
+  });
   it("KRİTİK: eşleştirilmemiş telefon reddi → eşleştirme rehberi; başka 401 → rehber YOK", async () => {
     yanitla(401, async () => ({ kod: ESLESMEMIS_KODU, detail: "x" }));
     expect(await sablonApi.listele()).toEqual({ tamam: false, hata: "genel" });
