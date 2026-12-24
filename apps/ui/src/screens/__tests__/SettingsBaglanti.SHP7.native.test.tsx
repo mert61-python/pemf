@@ -23,6 +23,7 @@ jest.mock("@/services/apiClient", () => ({
 
 import React from "react";
 import { Platform } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import { SettingsScreen } from "@/screens/SettingsScreen";
@@ -87,6 +88,9 @@ it("KRİTİK INC-E-36 MET-5: adres kutusu BOŞKEN kaydet → kimlik sondası YOK
   (checkHealth as jest.Mock).mockClear();
   (apiPost as jest.Mock).mockClear();
   const u = await ciz();
+  const onceTaban = serviceConfig.apiBaseUrl;
+  const yaz = AsyncStorage.setItem as unknown as jest.Mock;
+  yaz.mockClear();
   fireEvent.press(u.getByTestId("baglanti-gelismis"));
   fireEvent.changeText(u.getByLabelText(t("ayarlar.baglanti.manuelEtiketi")), "   ");
   await act(async () => { fireEvent.press(u.getByText(t("ayarlar.baglanti.adresiKaydet"))); });
@@ -94,7 +98,10 @@ it("KRİTİK INC-E-36 MET-5: adres kutusu BOŞKEN kaydet → kimlik sondası YOK
   expect(checkHealth).not.toHaveBeenCalled();
   expect((apiPost as jest.Mock).mock.calls.map((c) => c[0])).toEqual([]);
   expect(u.queryByText(t("ayarlar.baglanti.adresBos"))).toBeTruthy();
-  expect(u.queryByText(t("ayarlar.kaydedildi"))).toBeNull();
+  // INC-E-38 (2) (Y686, R4a-13 TD-1): eski `ayarlar.kaydedildi` yokluk iddiası hiçbir şey ölçmüyordu (anahtarı çizen dal yok). Başlıktaki
+  // "taban değişmez" GERÇEK davranışla: REST tabanı aynı ve kalıcı adres anahtarlarına HİÇ yazılmadı.
+  expect(serviceConfig.apiBaseUrl).toBe(onceTaban);
+  expect(yaz.mock.calls.map((c) => c[0]).filter((k) => /^@pemf_server_/.test(String(k)))).toEqual([]);
   expect(u.queryByText(t("ayarlar.kaydediliyor"))).toBeNull(); // kilit / "Kaydediliyor…" kalmaz
   // tamamen BOŞ kutu (yalnız boşluk değil) — aynı sonuç
   fireEvent.changeText(u.getByLabelText(t("ayarlar.baglanti.manuelEtiketi")), "");
