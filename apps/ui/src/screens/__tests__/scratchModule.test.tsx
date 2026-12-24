@@ -64,6 +64,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
 import { apiPost } from "@/services/apiClient";
+import i18n from "i18next";
 
 const TAM_YANIT = {
   status: "success", n_cells: 2085, coverage_ratio: 0.47, score_mean: 0.61,
@@ -272,5 +273,52 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => expect(kayitlar()).toHaveLength(1));
     expect(String(kayitlar()[0][1].summary)).toMatch(/^Kapanma %/);
+  });
+
+  // INC-D-20 arayüz kolu (Y597 / K-d13): yara modeli modül AÇILINCA ısınır (`POST /ai/vision/scratch/isit`, JSON gövde); sunucu
+  // "hazirlaniyor" derse İLK analizde 8 sn beklemeden "Model hazırlanıyor…" görünür; model yanıt verince ipucu kalkar.
+  describe("INC-D-20 — modül açılınca model ısıtma", () => {
+    const ipucu = () => i18n.t("ai.scratch.modelHazirlaniyor");
+    const isitCagrilari = () => (apiPost as jest.Mock).mock.calls.filter((c) => c[0] === "/ai/vision/scratch/isit");
+    // uçuştaki analiz istekleri test SONUNDA (başarısız olsa da) çözülür — 300 sn'lik zaman aşımı zamanlayıcısı jest'i bekletmesin
+    let acikIstekler: ((v: unknown) => void)[] = [];
+    const bekleyenFetch = () => new Promise((r) => { acikIstekler.push(r); });
+    afterEach(async () => {
+      await act(async () => { acikIstekler.forEach((c) => c({ ok: true, json: async () => ({ ...TAM_YANIT }) })); });
+      acikIstekler = [];
+      (apiPost as jest.Mock).mockImplementation(async () => null);
+    });
+
+    it("KRİTİK: modül açılınca ısıtma ucu JSON gövdeyle BİR KEZ çağrılır", async () => {
+      (apiPost as jest.Mock).mockClear();
+      const u = render(<Ekran />);
+      await moduluAcVeSec(u);
+      expect(isitCagrilari()).toHaveLength(1);
+      expect(isitCagrilari()[0][1]).toEqual({});
+    });
+
+    it("KRİTİK: sunucu 'hazirlaniyor' → ilk analiz sürerken ipucu HEMEN (8 sn beklemeden); yanıttan sonra ikinci analizde ipucu YOK", async () => {
+      (apiPost as jest.Mock).mockImplementation(async (yol: string) => (yol === "/ai/vision/scratch/isit" ? { status: "success", durum: "hazirlaniyor" } : null));
+      const u = render(<Ekran />);
+      await moduluAcVeSec(u);
+      (global.fetch as jest.Mock).mockImplementationOnce(bekleyenFetch);
+      await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
+      expect(u.queryByText(ipucu())).not.toBeNull();
+      await act(async () => { acikIstekler.shift()?.({ ok: true, json: async () => ({ ...TAM_YANIT }) }); });
+      await waitFor(() => expect(u.queryByText(ipucu())).toBeNull());
+      await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
+      (global.fetch as jest.Mock).mockImplementationOnce(bekleyenFetch);
+      await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
+      expect(u.queryByText(ipucu())).toBeNull();
+    });
+
+    it("KARŞIT: model zaten hazır → analiz sürerken (8 sn dolmadan) ipucu YOK", async () => {
+      (apiPost as jest.Mock).mockImplementation(async (yol: string) => (yol === "/ai/vision/scratch/isit" ? { status: "success", durum: "hazir" } : null));
+      const u = render(<Ekran />);
+      await moduluAcVeSec(u);
+      (global.fetch as jest.Mock).mockImplementationOnce(bekleyenFetch);
+      await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
+      expect(u.queryByText(ipucu())).toBeNull();
+    });
   });
 });

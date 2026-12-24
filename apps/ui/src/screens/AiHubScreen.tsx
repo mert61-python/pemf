@@ -4725,6 +4725,17 @@ function ScratchModule({ patientName }: { patientName: string }) {
   const { showToast, analizHatasi } = useAnalizHatasi();  // UX-067
   // ⚠️ D2.E09 (Y87): unmount'ta uçuştaki analiz İPTAL EDİLMEZ — sonuç başlatıldığı hastaya kaydedilir (atılmaz); ekran güncellenmez.
   useEffect(() => () => { mountedRef.current = false; }, []);
+  // INC-D-20 arayüz kolu (Y597, K-d13 (1)–(2); SHP-15 bellek): yara modeli (CPN ~2,5 GB) artık açılışta değil modül AÇILINCA ısınır —
+  // sunucu `POST /ai/vision/scratch/isit` (idempotent; JSON gövde — D5 basit POST değil). "hazirlaniyor" dönerse ilk analizde 8 sn
+  // beklemeden "Model hazırlanıyor…" denir (model belleğe giriyor). Hata sessiz: ısıtma bir optimizasyondur, analiz yine çalışır.
+  const [modelIsiniyor, setModelIsiniyor] = useState(false);
+  useEffect(() => {
+    let gecerli = true;
+    void apiPost<{ durum?: string } | null>("/ai/vision/scratch/isit", {}, null, { silent: true }).then((r) => {
+      if (gecerli && r?.durum === "hazirlaniyor") setModelIsiniyor(true);
+    });
+    return () => { gecerli = false; };
+  }, []);
   // Kalıcılık: moduleCache (hasta/profil değişince resetAiCachesForOwner temizler — KRİTİK desen).
   // `imageUri` alias'ı BİLİNÇLİ: resetAiCachesForOwner blob revoke'unu bu alandan yapar
   // (düşman-doğrulama: dosya.uri altında saklanan web blob'u temizlikte kaçıyordu).
@@ -4802,6 +4813,7 @@ function ScratchModule({ patientName }: { patientName: string }) {
           { moduleId: "cell_scratch", inputType: "image", detail: data });
       }
       if (!mountedRef.current) return;
+      setModelIsiniyor(false); // INC-D-20: model yanıt verdi → artık bellekte (sonraki analizde ipucu yok)
       if (basarili) {
         // B4 (2026-09-03): ısı haritası bu analizde İSTENDİ mi → istenip gelmeyeni sessiz bırakmamak için.
         setResult({ ...data, _xai_istendi: xaiAc }); setYenidenGerek(false);
@@ -4887,7 +4899,7 @@ function ScratchModule({ patientName }: { patientName: string }) {
       </TouchableOpacity>
 
       <Button label={loading ? t("ai.scratch.analizEdiliyor") : t("ai.scratch.analizEt")} onPress={analiz} disabled={!dosya || loading} loading={loading} block /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analiz} tekrarOlmaz={!dosya} />
-      {loading && longLoading && (
+      {loading && (longLoading || modelIsiniyor) && (
         <Text style={styles.modelHint}>{t("ai.scratch.modelHazirlaniyor")}</Text>
       )}
       {yenidenGerek && !loading && (
