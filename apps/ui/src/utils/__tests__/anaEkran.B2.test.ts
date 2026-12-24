@@ -70,3 +70,16 @@ describe("ilkKurulumMu — karşılama YALNIZ okunmuş BOŞ listede", () => {
     expect(ilkKurulumMu({ tur: "okunamadi" })).toBe(false);
   });
 });
+
+// INC-A-56 (3) (Y701 · R4a16-MET-3): ACİL DURDUR TEYİTSİZ ya da mandal kuruluyken özet "Cihaz hazır" DEMEZ — çağıranın verdiği güvenlik metni
+// (kritik / güvenlik kataloğundan, yalnız okunur) tehlike tonuyla; bağlantı / kart sorunları yine önce.
+describe("cihazOzeti — ACİL DURDUR teyitsiz / mandal", () => {
+  it("KRİTİK: güvenlik uyarısı varsa 'hazır' yerine o metin (tehlike); enerjili durumdan da önce", () => {
+    expect(cihazOzeti(t, { ...HAZIR, estopUyari: "⚠️ ACİL DURDURMA DOĞRULANAMADI" })).toEqual({ ton: "tehlike", metin: "⚠️ ACİL DURDURMA DOĞRULANAMADI" });
+    expect(cihazOzeti(t, { ...HAZIR, calisiyor: true, estopUyari: "KİLİTLİ" })).toEqual({ ton: "tehlike", metin: "KİLİTLİ" });
+  });
+  it("KARŞIT: bağlantı yokken bağlantı iletisi önce; uyarı yoksa (null) eski davranış", () => {
+    expect(cihazOzeti(t, { ...HAZIR, wsConnected: false, estopUyari: "x" }).metin).toBe(t("ana.cihazaBagliDegil"));
+    expect(cihazOzeti(t, { ...HAZIR, estopUyari: null }).ton).toBe("iyi");
+  });
+});

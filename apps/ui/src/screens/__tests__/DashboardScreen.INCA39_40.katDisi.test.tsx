@@ -274,3 +274,31 @@ describe("INC-A-53 (1) — bağlantı sabitken SONRADAN beliren / kalkan Wi-Fi u
     expect(sayGateway()).toBe(once);
   });
 });
+
+// INC-A-56 (3) (Y701 · R4a16-MET-3): ACİL DURDUR teyitsizken (bobin çalışıyordu) ya da mandal kuruluyken satır "Cihaz hazır" diyordu ve teyitsizde
+// "▶ Yeni seans" kartı çıkıyordu (backend teyitten bağımsız running:false yayınlar). Özet güvenlik metnini söyler; teyitsizde iş kartları YOK.
+describe("INC-A-56 (3) MET-3 — teyitsiz ACİL DURDUR / mandal 'Cihaz hazır' DEĞİL", () => {
+  const ozetMetni = (u: ReturnType<typeof render>) => String(u.getByTestId("ana-cihaz-ozeti").props.children);
+  it("KRİTİK: teyitsiz ACİL DURDUR (bobin çalışıyordu) → özet 'ACİL DURDURMA DOĞRULANAMADI' (tehlike), Yeni seans kartı YOK", async () => {
+    const iyi = await ciz();
+    const iyiRenk = ozetStili(iyi).color;
+    expect(iyi.queryByTestId("ana-yeni-seans")).not.toBeNull();
+    iyi.unmount();
+    mockSnap = anlik({ estopTeyit: { teyitli: false, calisiyordu: true, zaman: 3 } });
+    const u = await ciz();
+    expect(ozetMetni(u)).toBe(i18n.t("guvenlik.acilDurdur.teyitsizBaslik"));
+    expect(ozetStili(u).color).not.toBe(iyiRenk);
+    expect(u.queryByTestId("ana-yeni-seans")).toBeNull();
+  });
+  it("KRİTİK: ACİL DURDUR mandalı kurulu → özet 'ACİL DURDUR KİLİTLİ — yeni başlatma kapalı'", async () => {
+    mockSnap = anlik({ estopMandali: { aktif: true } });
+    const u = await ciz();
+    expect(ozetMetni(u)).toBe(i18n.t("guvenlik.mandal.baslik"));
+  });
+  it("KARŞIT (Y227): teyitsiz AMA bobin çalışmıyordu → özet yine 'Cihaz hazır'; kartlar var", async () => {
+    mockSnap = anlik({ estopTeyit: { teyitli: false, calisiyordu: false, zaman: 3 } });
+    const u = await ciz();
+    expect(ozetMetni(u)).toMatch(/Cihaz hazır/);
+    expect(u.queryByTestId("ana-yeni-seans")).not.toBeNull();
+  });
+});

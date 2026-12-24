@@ -146,6 +146,7 @@ export function DashboardScreen() {
       clearInterval(zamanlayici);
     };
   }, [wsConnected, ayrintiAcik]);
+  const estopTeyitsiz = snapshot.estopTeyit?.teyitli === false && snapshot.estopTeyit?.calisiyordu !== false;
   const ozetHam = cihazOzeti(t, {
     wsConnected,
     eslesmemis: eslesmemis === true,
@@ -153,11 +154,18 @@ export function DashboardScreen() {
     bagli: connectedCount,
     toplam: coilTotal,
     calisiyor: hardwareRunning,
+    // INC-A-56 (3) (R4a16-MET-3): teyitsiz ACİL DURDUR (Y227: bobin çalışıyorduysa) / mandal — "Cihaz hazır" DENMEZ (metinler yalnız okunur).
+    estopUyari: estopTeyitsiz
+      ? kritikMetin("guvenlik.acilDurdur.teyitsizBaslik")
+      : snapshot.estopMandali?.aktif === true
+        ? t("guvenlik.mandal.baslik")
+        : null,
   });
   const ozet = hataBildirimi ? { ...ozetHam, ton: "tehlike" as const } : ozetHam;
   // UX-003 / 042 / 111: iş kartları yalnız BOŞTA — seans (kancada sürse de) / enerjili bobin varken ekranın işi izlemek ve durdurmak.
   // INC-A-41 eki (Y675 · R4a-10 GUV-1): STM belirsizken (A-59: belirsiz = ÇALIŞIYOR sayılır) boşta DEĞİL — uygulama boyu kilit, GES'le aynı kaynak.
-  const bosta = !kancaSeansi && !hardwareRunning && donanimBelirsiz !== true;
+  // INC-A-56 (3) MET-3: teyitsiz ACİL DURDUR'da da boşta DEĞİL (bobinler çalışıyor OLABİLİR — backend teyitten bağımsız running:false yayınlar).
+  const bosta = !kancaSeansi && !hardwareRunning && donanimBelirsiz !== true && !estopTeyitsiz;
   const { navigateTo, setSelectedPatient, kontrolHafizasi, gecmisSekmesiIste } = useAppNav();
   // INC-A-40 X-2: "Tümü" Geçmiş'in DOĞRU sekmesini açar (analizler → yapay zekâ / Analizler; deneyler → Seanslar).
   const gecmiseGit = (sekme: GecmisSekmesi) => {

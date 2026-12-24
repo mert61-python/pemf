@@ -29,6 +29,9 @@ export interface CihazGirdisi {
   toplam: number;
   /** G5b1b-5 (INC-A-39 (3)): bobin enerjili / seans sürüyor — özet "Cihaz hazır" DEMEZ. */
   calisiyor?: boolean;
+  /** INC-A-56 (3) (R4a16-MET-3): ACİL DURDUR teyitsiz / mandal kurulu — çağıranın verdiği güvenlik metni (kritik / güvenlik kataloğundan,
+   *  yalnız okunur); varsa "hazır" DENMEZ. */
+  estopUyari?: string | null;
 }
 
 /** Bağlantı rozetinin yanındaki özet. Sıra güvenlik önceliğidir: eşleşme → bağlantı → kart → bobin. */
@@ -45,6 +48,8 @@ export function cihazOzeti(t: TFunction, g: CihazGirdisi): CihazOzeti {
   if (g.donanim !== "online") {
     return { ton: "uyari", metin: `${t("ana.donanim")} · ${t("ayarlar.sistemBilgi.stmBekleniyor")}` };
   }
+  // INC-A-56 (3) MET-3: ACİL DURDUR teyitsiz / mandal → güvenlik metni (enerjili durumdan da önce — bobin çalışıyor OLABİLİR).
+  if (g.estopUyari) return { ton: "tehlike", metin: g.estopUyari };
   // G5b1b-5: enerjili donanımda "hazır" denmez — kritik listeli var olan metin (yalnız okunur).
   if (g.calisiyor) return { ton: "uyari", metin: t("ana.donanimCalisiyor") };
   if (g.toplam === 0) return { ton: "uyari", metin: t("ana.bobinVerisiBekleniyor") };
