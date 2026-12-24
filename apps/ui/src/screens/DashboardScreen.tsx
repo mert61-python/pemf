@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View, TouchableOpacity } from "react-nativ
 import { Clock, RadioTower, Wifi } from "lucide-react-native";
 import { CoilCard } from "@/components/domain/CoilCard";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
-import { ObservationNotesModal } from "@/components/domain/ObservationNotesModal";
+import { ObservationNotesModal, type ObsSession } from "@/components/domain/ObservationNotesModal";
 import { useGozlemNotuGosterilebilir, useGozlemNotuKenari } from "@/hooks/useGozlemNotuKenari";
 import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
 import { bobinKartiVerisi } from "@/utils/kabinSensoru";
@@ -168,6 +168,9 @@ export function DashboardScreen() {
     kendiDurdurmaBasildi();
     return stopSession();
   };
+  // INC-A-49 (UX-001 +087, Y691): Kontrol'deki gibi pencere KENDİLİĞİNDEN açılmaz — kartın yerinde isteğe bağlı tek satır; satıra
+  // dokununca O seansın penceresi açılır. Kimlik karşılaştırması: `gozlem` her seansta yeni nesne → eski "açık" bilgisi taşınmaz.
+  const [acikNot, setAcikNot] = useState<ObsSession | null>(null);
   // INC-A-39 (1): pencere (RN Modal, içinde ACİL DURDUR yok) kayan ACİL DURDUR görünürken AÇILMAZ — kural Kontrol'le tek kaynak.
   const gozlemGosterilebilir = useGozlemNotuGosterilebilir(snapshot);
   const { isCompact } = useResponsive();
@@ -247,6 +250,20 @@ export function DashboardScreen() {
             acilDurdurRef={kartAcilDurdurRef}
           />
           <KendiDurdurmaIsareti hedef={kartAcilDurdurRef} />
+        </View>
+      ) : null}
+      {/* INC-A-49 (UX-001 +087): gözlem notu satırı seans kartının YERİNDE — güvenlik koşulları penceresiyle AYNI (`useGozlemNotuKenari`:
+          teyitsiz durdurmada / mandalda not yok · `useGozlemNotuGosterilebilir`: enerjili bobinde, canlı seansta, STM belirsizken YOK). */}
+      {gozlem !== null && acikNot !== gozlem && gozlemGosterilebilir ? (
+        <View style={styles.gozlemSatiri} testID="ana-gozlem-satiri">
+          <TouchableOpacity style={styles.gozlemSatirAc} onPress={() => setAcikNot(gozlem)} testID="ana-gozlem-satiri-ac"
+            accessibilityRole="button">
+            <Text style={styles.gozlemSatirYazi}>{arastirmaProfili ? t("hasta.gozlem.satirAcNumune") : t("hasta.gozlem.satirAc")}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.gozlemSatirAtla} onPress={gozlemKapat} testID="ana-gozlem-satiri-atla"
+            accessibilityRole="button" accessibilityLabel={t("hasta.gozlem.satirAtla")}>
+            <Text style={styles.gozlemSatirAtlaYazi}>✕</Text>
+          </TouchableOpacity>
         </View>
       ) : null}
       {/* UX-008 + UX-007 (B2): TEK cihaz satırı — bağlantı rozeti (SHP-6 / UX-101 renkleri AYNEN) + özet + "Ayrıntı ▸". */}
@@ -449,7 +466,7 @@ export function DashboardScreen() {
       ) : null}
 
       <ObservationNotesModal
-        visible={gozlem !== null && gozlemGosterilebilir}
+        visible={gozlem !== null && acikNot === gozlem && gozlemGosterilebilir}
         session={gozlem}
         onClose={gozlemKapat}
         numune={arastirmaProfili}
@@ -465,6 +482,13 @@ const styles = StyleSheet.create({
   // G5b-1a gerçek ekran (23-12): SessionProgressCard etkin seansta TÜM kartı nabızla 1,08'e büyütür (merkezden, her yönde ~%4 — telefonda
   // ~15 px) → arada 4 px varken hasta adı kartın altında yarı kesikti, kartın altı durum rozetlerine biniyordu. Ara + alt boşluk taşmadan geniş.
   seansKartiKap: { gap: spacing.xl, paddingBottom: spacing.lg },
+  // INC-A-49 (UX-001): isteğe bağlı gözlem notu satırı (≥ dokunma hedefi) — Kontrol'deki satırla aynı görünüm
+  gozlemSatiri: { flexDirection: "row", alignItems: "center", gap: spacing.sm, borderRadius: 10, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: "#0f172a" },
+  gozlemSatirAc: { flex: 1, minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md },
+  gozlemSatirYazi: { color: colors.text, fontSize: typography.body, fontWeight: "600" },
+  gozlemSatirAtla: { minHeight: touch.min, minWidth: touch.min, alignItems: "center", justifyContent: "center" },
+  gozlemSatirAtlaYazi: { color: colors.textMuted, fontSize: typography.body, fontWeight: "700" },
   seansHasta: { color: colors.text, fontSize: typography.subtitle, fontWeight: "800" },
   sonBilinen: { color: colors.warning, fontSize: typography.small, fontWeight: "700" },
   internetYok: {

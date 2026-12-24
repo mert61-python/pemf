@@ -78,6 +78,13 @@ const pencere = (u: ReturnType<typeof render>) => {
   const el = u.queryByTestId("gozlem-penceresi");
   return el ? (JSON.parse(el.props.children as string) as { session: Record<string, unknown> }) : null;
 };
+// INC-A-49 (UX-001 +087): pencere kendiliğinden açılmaz — "sunuldu" = satır VAR ya da pencere açık; notuAc = satıra dokun → pencere.
+const notSunuldu = (u: ReturnType<typeof render>) => u.queryByTestId("ana-gozlem-satiri") !== null || pencere(u) !== null;
+const notuAc = (u: ReturnType<typeof render>) => {
+  const satir = u.queryByTestId("ana-gozlem-satiri-ac");
+  if (satir) fireEvent.press(satir);
+  return pencere(u);
+};
 const kartDurdur = (u: ReturnType<typeof render>) => fireEvent.press(u.getByLabelText(i18n.t("seans.kart.durdurEtiketi")));
 /** Seans Ana Ekran'da sürerken çiz (bobinler enerjili); `basildi`: Ana Ekran kartının Durdur'u; sonra kancada seans kapanır. */
 function seansBiter(basildi: boolean, dbSessionId = 42) {
@@ -98,18 +105,18 @@ beforeEach(() => {
 
 describe("INC-A-40 (VG-1) — Ana Ekran gözlem notu YALNIZ Ana Ekran'ın kendi Durdur'unda", () => {
   it("KRİTİK: başka cihazda başlatılıp orada biten (benimsenen) seans → pencere AÇILMAZ (oradaki hekimin notu ezilmez)", () => {
-    expect(pencere(seansBiter(false))).toBeNull();
+    expect(notSunuldu(seansBiter(false))).toBe(false);
   });
 
   it("KRİTİK: Ana Ekran kartının Durdur'u → pencere açılır; hasta adı SEANSIN hastası (son seçim 'Zeytin' DEĞİL)", () => {
     mockSecili = { id: "z", name: "Zeytin" };
     const u = seansBiter(true);
-    expect(pencere(u)?.session).toMatchObject({ patientName: "Boncuk", dbSessionId: 42 });
+    expect(notuAc(u)?.session).toMatchObject({ patientName: "Boncuk", dbSessionId: 42 });
   });
 
   it("KARŞIT: önceki seansın Durdur basışı SONRAKİ (benimsenen, başka yerde biten) seansa taşınmaz", () => {
     const u = seansBiter(true, 42);
-    expect(pencere(u)).not.toBeNull();
+    expect(notuAc(u)).not.toBeNull();
     fireEvent.press(u.getByTestId("gozlem-penceresi"));
     mockKanca = { isActive: true, treatment: TEDAVI, dbSessionId: 43, durdurmaTeyitsiz: () => false };
     mockSnap = anlik({ coils: bobinler(true) });
@@ -117,6 +124,6 @@ describe("INC-A-40 (VG-1) — Ana Ekran gözlem notu YALNIZ Ana Ekran'ın kendi 
     mockKanca = { ...mockKanca, isActive: false, treatment: null };
     mockSnap = anlik();
     u.rerender(<DashboardScreen />);
-    expect(pencere(u)).toBeNull();
+    expect(notSunuldu(u)).toBe(false);
   });
 });

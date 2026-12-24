@@ -67,6 +67,14 @@ const Ekran = () => (
   </>
 );
 const pencereAcik = (u: ReturnType<typeof render>) => u.queryByTestId("gozlem-penceresi") !== null;
+// INC-A-49 (UX-001 +087): Ana Ekran'da da pencere kendiliğinden açılmaz. "Sunuldu" = satır VAR ya da pencere açık (güvenlik iddiası İKİSİNİ
+// de yasaklar — yalnız pencereye bakmak artık boşuna geçerdi); notuAc = satıra dokun → pencere açık mı (Kontrol'deki UX001 / INCA39 kalıbı).
+const notSunuldu = (u: ReturnType<typeof render>) => u.queryByTestId("ana-gozlem-satiri") !== null || pencereAcik(u);
+const notuAc = (u: ReturnType<typeof render>) => {
+  const satir = u.queryByTestId("ana-gozlem-satiri-ac");
+  if (satir) fireEvent.press(satir);
+  return pencereAcik(u);
+};
 const acilDurdurGorunur = (u: ReturnType<typeof render>) => u.queryByTestId("acil-durdur-cubugu") !== null;
 
 /** Seans sürerken (bobinler enerjili) çiz, kartın Durdur'una bas (INC-A-40), kancada teyitli kapat; `sonra` = kapanış anındaki canlı durum. */
@@ -94,21 +102,21 @@ describe("INC-A-39 (1) — kayan ACİL DURDUR görünürken gözlem notu pencere
   ])("KRİTİK: %s → ACİL DURDUR görünür, pencere KAPALI; durum geçince bekleyen not AÇILIR", (_ad, sonra) => {
     const u = durdur(sonra);
     expect(acilDurdurGorunur(u)).toBe(true);
-    expect(pencereAcik(u)).toBe(false);
+    expect(notSunuldu(u)).toBe(false);
     mockSnap = anlik();
     u.rerender(<Ekran />);
     expect(acilDurdurGorunur(u)).toBe(false);
-    expect(pencereAcik(u)).toBe(true);
+    expect(notuAc(u)).toBe(true);
   });
 
   it("KRİTİK: geliştirici modülü sürüyor (canlı durumda yok) → ACİL DURDUR görünür, pencere KAPALI; sürüş bitince açılır", () => {
     mockModul = true;
     const u = durdur({});
     expect(acilDurdurGorunur(u)).toBe(true);
-    expect(pencereAcik(u)).toBe(false);
+    expect(notSunuldu(u)).toBe(false);
     mockModul = false;
     u.rerender(<Ekran />);
-    expect(pencereAcik(u)).toBe(true);
+    expect(notuAc(u)).toBe(true);
   });
 
   it("KRİTİK SIRA (INC-A-41): STM ekran açılmadan ÖNCE koptu (yerel kilit çalışmayı görmedi), uygulama boyu kilit belirsiz → pencere KAPALI", () => {
@@ -120,11 +128,11 @@ describe("INC-A-39 (1) — kayan ACİL DURDUR görünürken gözlem notu pencere
     mockKanca = { ...mockKanca, isActive: false, treatment: null };
     u.rerender(<Ekran />);
     expect(acilDurdurGorunur(u)).toBe(true);
-    expect(pencereAcik(u)).toBe(false);
+    expect(notSunuldu(u)).toBe(false);
     mockBelirsiz = false;
     mockSnap = anlik();
     u.rerender(<Ekran />);
-    expect(pencereAcik(u)).toBe(true);
+    expect(notuAc(u)).toBe(true);
   });
 
   it.each([
@@ -133,27 +141,27 @@ describe("INC-A-39 (1) — kayan ACİL DURDUR görünürken gözlem notu pencere
     ["canlı durumda seans başlar", { activeTreatment: { ...BOS_TEDAVI, isActive: true, mode: "Otomatik" } }],
   ])("KRİTİK SIRA (K-G5b2-1): pencere AÇIKKEN %s → ACİL DURDUR çıkar, pencere AYNI çizimde kapanır; durum geçince geri gelir", (_ad, sonra) => {
     const u = durdur({});
-    expect(pencereAcik(u)).toBe(true); // aparat: not açık, çubuk yok
+    expect(notuAc(u)).toBe(true); // aparat: satıra dokunuldu, not açık, çubuk yok
     expect(acilDurdurGorunur(u)).toBe(false);
     mockSnap = anlik(sonra);
     u.rerender(<Ekran />);
     expect(acilDurdurGorunur(u)).toBe(true);
-    expect(pencereAcik(u)).toBe(false);
+    expect(notSunuldu(u)).toBe(false);
     mockSnap = anlik();
     u.rerender(<Ekran />);
     expect(acilDurdurGorunur(u)).toBe(false);
-    expect(pencereAcik(u)).toBe(true);
+    expect(pencereAcik(u)).toBe(true); // açık pencere AYNI seansla geri gelir (satıra yeniden dokunmadan)
   });
 
   it("KARŞIT: hiçbiri yokken (teyitli durdurma, STM çevrimiçi) ACİL DURDUR kalkar, pencere AÇILIR", () => {
     const u = durdur({});
     expect(acilDurdurGorunur(u)).toBe(false);
-    expect(pencereAcik(u)).toBe(true);
+    expect(notuAc(u)).toBe(true);
   });
 
   it("KARŞIT: acil durdurma teyitsiz AMA bobin çalışmıyordu (Y227 — boştayken verilen) pencereyi tutmaz", () => {
     const u = durdur({ estopTeyit: { teyitli: false, calisiyordu: false, zaman: 6 } });
     expect(acilDurdurGorunur(u)).toBe(false);
-    expect(pencereAcik(u)).toBe(true);
+    expect(notuAc(u)).toBe(true);
   });
 });
