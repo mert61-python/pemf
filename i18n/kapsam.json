@@ -15992,6 +15992,17 @@
    "birlesikIstisna": [],
    "not": "UX-013 (Y562, R243 D:G5b-4b) yeni dosya — Seans Geçmişi tek kullanımlık hasta süzgeci isteği (kullanıcı metni yok)"
   },
+  "apps/ui/src/utils/seansHastasi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "INC-D-69 (Y704, R243 D:G6a2) yeni dosya — bir seans bu hastanın mı kararı (kullanıcı metni yok)"
+  },
   "apps/ui/src/utils/seansSuresi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
