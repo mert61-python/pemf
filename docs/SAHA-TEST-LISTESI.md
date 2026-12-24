@@ -206,7 +206,7 @@ Bu bölümdeki her başarısızlık yayını durdurur.
 | # | Senaryo | Beklenen |
 |---|---|---|
 | 6.1 | APK'yı temiz telefona kur, ilk açılış | Açılır; hangi izinleri neden istediği anlaşılır |
-| 6.2 | Ayarlar → sürüm numarasına bak | Kurduğun APK'nın sürümüyle **aynı** |
+| 6.2 | Telefonun kendi Ayarlar → Uygulamalar → PEMF Vet → sürüm numarasına bak (uygulama içinde APK sürümü gösterilmez; Ayarlar → Hakkında'da sürüm YOK) | Kurduğun APK'nın sürümüyle **aynı** |
 | 6.3 | Uygulamayı kapat-aç 5 kez üst üste | Her seferinde aynı ekrana açılır; rastgele beyaz ekran yok |
 | 6.4 | Telefonu yeniden başlat, uygulamayı aç | Oturum korunur (yeniden giriş istemez) |
 | 6.5 | Uygulamayı **arka plandan öldür**, hemen aç | Bağlantı yeniden kurulur; "bağlanıyor" sonsuza kadar dönmez |
@@ -322,6 +322,6 @@ Bir senaryo beklenenden saparsa şunları yaz — düzeltme bunlar olmadan tahmi
 - **Senaryo no** ve tam adımlar (kaçıncı denemede oldu, her seferinde mi?)
 - **Ne bekliyordun / ne oldu**
 - **Ekran görüntüsü / video** (özellikle mobil — 2026-08-17 hatası ekran görüntüsüyle çözüldü)
-- **Sürümler**: client, mobil (Ayarlar → sürüm), backend
+- **Sürümler**: client, mobil (telefonun Ayarlar → Uygulamalar → PEMF Vet), backend (Ana Ekran → Ayrıntı ▸ → Sistem Bilgileri → Yazılım Sürümü)
 - **Ortam**: hangi ağ, hangi telefon/Android sürümü, donanım bağlı mıydı
 - **Log**: client log dosyası, `adb logcat` (mobil), backend konsolu

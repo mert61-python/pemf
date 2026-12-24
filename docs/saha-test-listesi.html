@@ -264,7 +264,7 @@
       <li><b>Senaryo no</b> ve tam adımlar — kaçıncı denemede oldu, her seferinde mi?</li>
       <li><b>Ne bekliyordun / ne oldu</b> — ikisi de yazılı olsun</li>
       <li><b>Ekran görüntüsü veya video</b> — 2026-08-17 hatası tek ekran görüntüsüyle çözüldü</li>
-      <li><b>Sürümler</b> — client, mobil (Ayarlar → sürüm), backend</li>
+      <li><b>Sürümler</b> — client, mobil (telefonun Ayarlar → Uygulamalar → PEMF Vet), backend (Ana Ekran → Ayrıntı ▸ → Sistem Bilgileri → Yazılım Sürümü)</li>
       <li><b>Ortam</b> — hangi ağ, hangi telefon/Android sürümü, donanım bağlı mıydı</li>
       <li><b>Log</b> — client log dosyası, <code>adb logcat</code> (mobil), backend konsolu</li>
     </ul>
@@ -432,7 +432,7 @@
       gruplar: [
         { alt: "Kurulum, açılış, sürüm", items: [
           ["6.1", "APK'yı temiz telefona kur, ilk açılış", "Açılır; hangi izinleri neden istediği anlaşılır"],
-          ["6.2", "Ayarlar → sürüm numarasına bak", "Kurduğun APK'nın sürümüyle <b>aynı</b>"],
+          ["6.2", "Telefonun kendi Ayarlar → Uygulamalar → PEMF Vet → sürüm numarasına bak (uygulama içinde APK sürümü gösterilmez; Ayarlar → Hakkında'da sürüm YOK)", "Kurduğun APK'nın sürümüyle <b>aynı</b>"],
           ["6.3", "Uygulamayı kapat-aç 5 kez üst üste", "Her seferinde aynı ekrana açılır; rastgele beyaz ekran yok"],
           ["6.4", "Telefonu yeniden başlat, uygulamayı aç", "Oturum korunur (yeniden giriş istemez)"],
           ["6.5", "Uygulamayı <b>arka plandan öldür</b>, hemen aç", "Bağlantı yeniden kurulur; \"bağlanıyor\" sonsuza kadar dönmez"],
