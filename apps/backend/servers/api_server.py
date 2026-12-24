@@ -299,44 +299,6 @@ else:
 
 
 @asynccontextmanager
-def _scratch_isit_baslat() -> None:
-    """Yara-kapanma (CPN, 872 MB) modelini AÇILIŞTA arka planda ısıt — saha bildirimi 2026-08-27.
-
-    ÖLÇÜLEN ARIZA: ısıtma YALNIZ GPU mikroserviste (ai_service) vardı; klinik kurulumda model
-    ilk "Analiz Et" anında yükleniyordu. Ölçüm (bu makinede, boşta): İLK istek 32,8 sn, ikinci
-    22,4 sn — yani ilk analizin ~10 sn'si saf model yüklemesi ve o süre boyunca predictor kilidi
-    tutuluyor. Yük altındaki bir klinik makinesinde bu fark büyür; kullanıcı ilk denemeyi
-    "çalışmıyor" sanıp ikinci kez basıyor (sahadan bildirilen davranış tam buydu).
-
-    ⚠️ CI DERSİ (ai_service, exit 134): cell/ teslim edilmemişken daemon thread isit() içinde
-    hemen bitip kısa ömürlü interpreter kapanışıyla yarışıyor ve SIGABRT üretebiliyordu →
-    thread YALNIZ alt-modül (cell.cpn) gerçekten varsa başlatılır; ucuz senkron ön-kontrol.
-    ⚠️ Ayrı thread ŞART: default executor'da yapılırsa 872 MB yükleme boyunca E-stop dahil
-    to_thread çağrıları kuyruğa girerdi (ölçülmüş executor-tükenmesi bulgusu).
-    Kapatma: PEMF_SCRATCH_WARMUP=0 (araştırma profili kurulu olmayan makinede RAM'i boşa yemesin).
-    """
-    if os.environ.get("PEMF_SCRATCH_WARMUP", "1") != "1":
-        return
-    try:
-        import importlib.util
-
-        if importlib.util.find_spec("ai_hub.inference_paper_dilek_hoca.cell.cpn") is None:
-            return
-        from ai_hub.inference_paper_dilek_hoca import inference_paper_dilek_hoca as _ipd
-
-        threading.Thread(target=_ipd.isit, daemon=True, name="scratch-warmup").start()
-        logging.info("Yara-kapanma modeli arka planda ısıtılıyor (ilk analiz beklemesin).")
-    except Exception as e:  # ısıtma bir KOLAYLIK — hiçbir hatası servisi düşürmez
-        # 🔴 A9 dersi: bu satır `info` + zincirsizdi ve 2026-09-20'de YANILTICI teşhis
-        # üretti ("model/cell hazır değil" derken gerçek sebep zehirlenmiş torch'tu).
-        # Kolaylık düşebilir; ama NEDEN düştüğü okunabilir olmalı.
-        logging.warning(
-            "Yara-kapanma ısıtması BAŞARISIZ (%s) — ilk analiz ~33 sn sürebilir; tam zincir aşağıda",
-            type(e).__name__,
-            exc_info=True,
-        )
-
-
 async def lifespan(app: FastAPI):
     """Uygulama yaşam-döngüsü (audit B-2.2: deprecated @app.on_event yerine + import-zamanı
     thread yan-etkisini kaldırır). Arka-plan thread'leri (safety süre-watchdog dahil) YALNIZ sunucu
@@ -352,12 +314,11 @@ async def lifespan(app: FastAPI):
     threading.Thread(target=_start_mdns_service, daemon=True, name="PEMFmDNSService").start()
     # Arka-plan daemon'ları (süre-watchdog + sensör-persist + günlük-bakım + opsiyonel sim).
     _start_background_threads()
-    # ⚠️ A9 — SIRA ÖNEMLİ: torch, ısıtma thread'i başlamadan ve `yield` ile istek kabulü
-    # açılmadan ÖNCE, SENKRON kurulur (ölçüm 1,92 sn). Aksi halde `scratch-warmup` thread'i
-    # ile ilk AI isteği aynı yarı-kurulu torch'u paylaşıyordu → 38 kez `NameError: _C`.
-    # Bu satırı `_scratch_isit_baslat()`ın ALTINA almak arızayı geri getirir.
+    # ⚠️ A9 — SIRA ÖNEMLİ: torch, `yield` ile istek kabulü açılmadan ÖNCE, SENKRON kurulur (ölçüm 1,92 sn). Aksi halde ilk AI
+    # istekleri (ve isteğin başlattığı model ısıtması) aynı yarı-kurulu torch'u paylaşır → 38 kez `NameError: _C`.
+    # INC-D-21 (SHP-15): yara modeli (CPN, ~2,5 GB) burada ISITILMAZ — hiç kullanılmasa da bellekte kalıyordu. Modül açılınca ısınır,
+    # 15 dk kullanılmayınca bırakılır: `ai_router` `POST /api/ai/vision/scratch/isit` (INC-D-20).
     _torch_isit()
-    _scratch_isit_baslat()
     try:
         yield
     finally:

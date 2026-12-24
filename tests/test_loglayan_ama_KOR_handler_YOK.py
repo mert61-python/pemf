@@ -523,7 +523,6 @@ def test_muafiyetler_GERCEKTEN_gerekli_ve_KANITLI():
     "rel,fonksiyon,kayip_yetenek",
     [
         ("apps/backend/backend_service.py", "_calistir", "AI ısıtma"),
-        ("apps/backend/servers/api_server.py", "_scratch_isit_baslat", "Yara-kapanma ısıtması"),
         ("apps/backend/servers/sync_worker.py", "_ensure_client", "BULUT SENKRONU KAPALI"),
         ("apps/backend/utils/zeroconf_singleton.py", "_real_lan_ipv4s", "InterfaceChoice.All"),
     ],

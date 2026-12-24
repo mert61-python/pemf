@@ -7,9 +7,10 @@ tek koşumda 38 kez. Kök: `lifespan` `scratch-warmup` thread'ini başlatıp HEM
 ediyordu; sunucu, ısıtma sürerken istek kabul ediyordu.
 
 ⚠️ BU KAPININ ASIL İDDİASI SIRALAMADIR, VARLIK DEĞİL. `_torch_isit()` çağrısının var
-olması hiçbir şey kanıtlamaz — `_scratch_isit_baslat()`ın ALTINA ya da `yield`in SONRASINA
-alınırsa arıza aynen geri gelir ve "çağrı var" diyen bir test bunu GÖREMEZ. Bu yüzden sıra
-AST'den okunuyor.
+olması hiçbir şey kanıtlamaz — `yield`in SONRASINA alınırsa arıza aynen geri gelir ve
+"çağrı var" diyen bir test bunu GÖREMEZ. Bu yüzden sıra AST'den okunuyor.
+(INC-D-21: açılıştaki `scratch-warmup` thread'i kalktı — yara modeli modül açılınca ısınır; torch o ısıtmadan ve her
+istekten önce `yield` ÖNCESİNDE kurulmuş olur. Kapı: tests/test_scratch_isitma.py)
 
 ⚠️ Davranış testi (test_eszamanli_import_SERILESIR) çıpayı gerçek kilide pinler: yapısal
 iddialar doğruyken bile kilit fiilen serileştirmiyorsa kırmızı olur.
@@ -65,22 +66,6 @@ def _cagri_satirlari(dugum, ad: str) -> list[int]:
 # ──────────────────────────────────────────────────────────────────────────
 
 
-def test_torch_isitmasi_SCRATCH_ISITMASINDAN_ONCE():
-    """`_torch_isit()` `_scratch_isit_baslat()`tan ÖNCE çağrılmalı.
-
-    Sonra çağrılırsa ısıtma thread'i torch'u yarı-kurulu bırakırken kurulum yarışır.
-    """
-    lifespan = _fonksiyon(_agac(API_SERVER), "lifespan")
-    isit = _cagri_satirlari(lifespan, "_torch_isit")
-    scratch = _cagri_satirlari(lifespan, "_scratch_isit_baslat")
-    assert isit, "lifespan içinde _torch_isit() çağrısı YOK — A9 geri geldi"
-    assert scratch, "lifespan içinde _scratch_isit_baslat() çağrısı YOK (saha düzeltmesi silinmiş)"
-    assert min(isit) < min(scratch), (
-        f"SIRA BOZULDU: _torch_isit() satır {min(isit)}, _scratch_isit_baslat() satır "
-        f"{min(scratch)}. torch ısıtma thread'inden ÖNCE tamamlanmalı (A9)."
-    )
-
-
 def test_torch_isitmasi_YIELD_ONCESINDE():
     """`_torch_isit()` `yield`DEN önce olmalı — `yield` istek kabulünü açar."""
     lifespan = _fonksiyon(_agac(API_SERVER), "lifespan")
@@ -90,15 +75,6 @@ def test_torch_isitmasi_YIELD_ONCESINDE():
     assert isit < min(yieldler), (
         f"_torch_isit() satır {isit}, yield satır {min(yieldler)}. yield'den SONRA ısıtmak "
         "sunucu istek alırken ısıtmak demektir — ölçülen arızanın ta kendisi."
-    )
-
-
-def test_scratch_isitmasi_HALA_VAR():
-    """2026-08-27 saha düzeltmesi silinmemeli — A9 'ısıtmayı kaldır' ile çözülmedi."""
-    kaynak = API_SERVER.read_text(encoding="utf-8")
-    assert "scratch-warmup" in kaynak, (
-        "scratch ısıtma thread'i kaldırılmış. A9 düzeltmesi ısıtmayı KALDIRMAK değil, "
-        "SERİLEŞTİRMEKTİ (ilk analiz 32,8 sn → saha bildirimi 2026-08-27)."
     )
 
 
