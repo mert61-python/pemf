@@ -67,6 +67,7 @@ function Probe() {
       <Text testID="gercekHasta">{v.gercekSnapshot?.patient?.name ?? ""}</Text>
       <Text testID="calisan">{v.snapshot.coils.filter((c) => c.running).map((c) => c.id).join(",")}</Text>
       <Text testID="gecen">{String(v.snapshot.activeTreatment.elapsedSec)}</Text>
+      <Text testID="baglanti">{`${v.wsConnected} ${v.connectionQuality} ${v.telemetryStale} ${v.donanimBelirsiz}`}</Text>
     </>
   );
 }
@@ -168,6 +169,26 @@ describe("SHP-23 (1) LiveDataContext tanıtım kolu", () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it("Y707: bağlantı yokken de tanıtım yürür (ekranlar örnek karta bağlı); başlıktaki bağlantı durumu GERÇEĞİ söyler, kapanınca hepsi gerçek", async () => {
+    const u = await ciz();
+    await act(async () => mockWs.onState?.(false));
+    expect(metin(u, "baglanti")).toBe("false offline false false");
+    await tanitimdaSeansBaslat();
+    expect(metin(u, "baglanti")).toBe("true offline false false");
+    await act(async () => tanitimDeposu.kapat("kullanici"));
+    expect(metin(u, "baglanti")).toBe("false offline false false");
+  });
+
+  it("KRİTİK KARŞIT: tanıtım sürerken gerçek bobin çalışmaya başlar, sonra bağlantı KOPAR → tanıtım kapalı, bağlantı / belirsizlik gerçek, ACİL DURDUR ekranda", async () => {
+    const u = await ciz();
+    await tanitimdaSeansBaslat();
+    await act(async () => mockWs.onMessage?.({ type: "snapshot", data: gercekAnlik({ coils: [1, 2, 3, 4, 5, 6, 7].map((i) => bobin(i, i === 5)) }) }));
+    await act(async () => mockWs.onState?.(false));
+    expect(metin(u, "tanitim")).toBe("false");
+    expect(metin(u, "baglanti")).toMatch(/^false offline true /);
+    expect(u.queryAllByTestId("acil-durdur-cubugu")).toHaveLength(1);
   });
 
   it("sağlayıcının HTTP yenilemesi tanıtımda da GERÇEK sunucudan okur (`gercek: true`)", async () => {

@@ -894,7 +894,10 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
       gercekSnapshot: snapshot,
       tanitimAcik: tanitimEtkin,
       sensorHistory,
-      wsConnected,
+      // Y707: tanıtımda ekranlar ÖRNEK karta bağlı sayılır (yoksa bağlı değilken Başlat pasif kalır, tanıtım yürümez). Yalnız BU bayrak: başlıktaki
+      // bağlantı rozeti (`connectionQuality`), `donanimBelirsiz`, teyit / mandal ve ACİL DURDUR gerçek veriden. `telemetryStale` zaten yalnız gerçek
+      // seans / bobin sürerken doğrudur — o durumda tanıtım kapanır.
+      wsConnected: tanitimEtkin || wsConnected,
       unreadCount,
       markAllRead,
       clearNotifications,
