@@ -143,6 +143,8 @@
     "dahaFazlaEtiketi_other": "Show {{count}} more patients",
     "duzenleEtiketi": "Edit record for {{name}}",
     "eslesmeGerekli": "This device is not paired — enter the pairing code shown on the device screen to see the patients.",
+    "eslesmeGerekliArastirma": "This device is not paired — enter the pairing code shown on the device screen to see the samples.",
+    "eslesmeGerekliSahip": "This device is not paired — enter the pairing code shown on the device screen to see your animals.",
     "gosterilenArastirma_one": "Showing {{gosterilen}} of {{count}} sample",
     "gosterilenArastirma_other": "Showing {{gosterilen}} of {{count}} samples",
     "gosterilenSahip_one": "Showing {{gosterilen}} of {{count}} animal",
@@ -161,7 +163,9 @@
     "toplam_one": "{{count}} patient",
     "toplam_other": "{{count}} patients",
     "tumKapsamEtiketi": "All {{tumKapsamKucuk}} {{kayitlarAd}}",
-    "yuklenemedi": "Patients could not be loaded. Check the connection."
+    "yuklenemedi": "Patients could not be loaded. Check the connection.",
+    "yuklenemediArastirma": "Samples could not be loaded. Check the connection.",
+    "yuklenemediSahip": "Your animals could not be loaded. Check the connection."
   },
   "sil": {
     "baslik": "Delete Patient",

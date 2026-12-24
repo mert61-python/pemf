@@ -143,6 +143,8 @@
     "dahaFazlaEtiketi_other": "{{count}} hasta daha göster",
     "duzenleEtiketi": "{{name}} kaydını düzenle",
     "eslesmeGerekli": "Bu cihaz eşleştirilmemiş — hastaları görmek için cihaz ekranındaki eşleştirme kodunu girin.",
+    "eslesmeGerekliArastirma": "Bu cihaz eşleştirilmemiş — örnekleri görmek için cihaz ekranındaki eşleştirme kodunu girin.",
+    "eslesmeGerekliSahip": "Bu cihaz eşleştirilmemiş — hayvanlarınızı görmek için cihaz ekranındaki eşleştirme kodunu girin.",
     "gosterilenArastirma_one": "{{gosterilen}} / {{count}} örnek gösteriliyor",
     "gosterilenArastirma_other": "{{gosterilen}} / {{count}} örnek gösteriliyor",
     "gosterilenSahip_one": "{{gosterilen}} / {{count}} hayvan gösteriliyor",
@@ -161,7 +163,9 @@
     "toplam_one": "{{count}} hasta",
     "toplam_other": "{{count}} hasta",
     "tumKapsamEtiketi": "Tüm {{tumKapsamKucuk}} {{kayitlarAd}}",
-    "yuklenemedi": "Hastalar yüklenemedi. Bağlantıyı kontrol edin."
+    "yuklenemedi": "Hastalar yüklenemedi. Bağlantıyı kontrol edin.",
+    "yuklenemediArastirma": "Örnekler yüklenemedi. Bağlantıyı kontrol edin.",
+    "yuklenemediSahip": "Hayvanlarınız yüklenemedi. Bağlantıyı kontrol edin."
   },
   "sil": {
     "baslik": "Hasta Sil",

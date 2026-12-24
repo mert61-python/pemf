@@ -706,7 +706,11 @@ export function PatientScreen() {
         ) : loadError ? (
           <View style={styles.stateBox}>
             <Text style={styles.emptyText}>
-              {loadErrorDetail || (eslesmemis ? t("hasta.liste.eslesmeGerekli") : t("hasta.liste.yuklenemedi"))}
+              {/* INC-D-63 (Y698): eşleşmemiş / yükleme hatası iletisi profilin dilinde (ev sahibi "hayvanlarınız", araştırma "örnekler"). */}
+              {loadErrorDetail ||
+                (eslesmemis
+                  ? evSahibi ? t("hasta.liste.eslesmeGerekliSahip") : arastirmaProfili ? t("hasta.liste.eslesmeGerekliArastirma") : t("hasta.liste.eslesmeGerekli")
+                  : evSahibi ? t("hasta.liste.yuklenemediSahip") : arastirmaProfili ? t("hasta.liste.yuklenemediArastirma") : t("hasta.liste.yuklenemedi"))}
             </Text>
             <Button label={t("ortak.tekrarDene")} variant="secondary" onPress={loadPatients} />
           </View>
