@@ -841,8 +841,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                   {t("ayarlar.eslestirme.kimlikYalnizBagliyken")}
                 </Text>
               )}
-              {/* LE1 (istem 68 · Y329): eşleştirmeyi İPTAL yolu — yalnız cihazın kendi ekranında (backend de loopback ister). */}
-              {backendBuMakinede() ? <EslesmisCihazlarKarti onKodYenilendi={setPairingCode} /> : null}
+              {/* LE1 (istem 68 · Y329): eşleştirmeyi İPTAL yolu — yalnız cihazın kendi ekranında (backend de loopback ister). INC-E-37 (3):
+                  `cihazEkrani` (bölüm adıyla AYNI koşul) — telefonda taban ilk kurulumda loopback, `backendBuMakinede()` tek başına yanılır. */}
+              {cihazEkrani ? <EslesmisCihazlarKarti onKodYenilendi={setPairingCode} /> : null}
 
               {/* SHP-7 (sahip 21-12, onaylı kapsam): CİHAZIN KENDİ EKRANINDA "Uzak cihaza bağlan" yok (kendine bağlanır; yazılan kod
                   kullanılmıyordu) — kalır: eşleştirme kodu + Eşleşmiş cihazlar. Telefonda ve tarayıcıdan uzaktan erişimde kalır. */}

@@ -27,7 +27,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { checkHealth } from "@/services/discovery";
-import { apiPost } from "@/services/apiClient";
+import { apiGet, apiPost } from "@/services/apiClient";
 import { serviceConfig } from "@/services/config";
 
 const t = (k: string) => i18n.t(k as never) as unknown as string;
@@ -114,6 +114,23 @@ it("KRİTİK INC-E-34 (1): telefonda (ilk kurulum, taban loopback) bağlantı b�
     const u = await ciz();
     expect(u.getByTestId("ayar-bolum-baglanti").props.accessibilityLabel).toBe(t("ayarlar.bolum.baglanti"));
     expect(u.queryByText(t("ayarlar.bolum.telefonlar"))).toBeNull();
+  } finally {
+    serviceConfig.apiBaseUrl = eski;
+  }
+});
+
+// INC-E-37 (3) (Y685, erken inceleme E-G5b-5b DG-3): aynı kök neden, bırakılan kardeş yol — "Eşleşmiş cihazlar" kartı hâlâ
+// `backendBuMakinede()`'ye bakıyordu: ilk kurulumda telefonda (taban loopback) kart çizilip 5 sn'de bir telefonun KENDİ loopback'ine
+// /auth/eslesmis-cihazlar soruyor, "liste alınamadı" + işe yaramayan "Eşleştirme kodunu yenile" gösteriyordu. Kart (LE1) YALNIZ cihazın kendi ekranında.
+it("KRİTİK INC-E-37 (3): telefonda (ilk kurulum, taban loopback) 'Eşleşmiş cihazlar' kartı YOK ve liste istenmez", async () => {
+  const eski = serviceConfig.apiBaseUrl;
+  serviceConfig.apiBaseUrl = "http://127.0.0.1:8000";
+  (apiGet as jest.Mock).mockClear();
+  try {
+    const u = await ciz();
+    expect(u.queryByText(t("ayarlar.eslesmisCihazlar.baslik"))).toBeNull();
+    expect((apiGet as jest.Mock).mock.calls.map((c) => c[0])).not.toContain("/auth/eslesmis-cihazlar");
+    expect(u.queryByText(t("ayarlar.eslestirme.baslik"))).toBeTruthy(); // bölüm çizildi (kod girişi kutusu) — boş ekran değil
   } finally {
     serviceConfig.apiBaseUrl = eski;
   }

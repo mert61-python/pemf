@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * "Eşleşmiş cihazlar" kartı — LE1 (istem 68 · sahip Y329): klinik ağında yetkili erişim YALNIZ eşleştirilmiş cihaza; eşleştirmeyi
- * iptal yolu CİHAZIN KENDİ EKRANINDA. Ayarlar onu yalnız backend bu makinedeyken (`backendBuMakinede()`) çizer; backend de liste ve
+ * iptal yolu CİHAZIN KENDİ EKRANINDA. Ayarlar onu yalnız cihazın kendi ekranında (`cihazEkrani` = web + backend bu makinede; INC-E-37 (3)) çizer; backend de liste ve
  * kaldırma uçlarını yalnız loopback'ten kabul eder (telefon kendi ya da başkasının eşleştirmesini yönetemez).
  *
  * Kaldırılan cihazın anahtarı sunucuda ANINDA geçersiz olur; o cihaz yeniden kod girmeden hasta verisine ulaşamaz. ACİL DURDUR her
