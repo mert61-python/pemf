@@ -57,6 +57,7 @@ def test_KRITIK_gezinme_testID_ile_menu_adiyla_DEGIL():
     assert alt == [
         "control/manual",
         "control/aipro",
+        "control/sablon",
         "gecmis/yapayZeka",
         "settings/baglanti",
         "settings/yedek",
@@ -135,7 +136,7 @@ def test_KRITIK_UX072_seyrek_ekran_Daha_fazla_acilarak_bulunur():
     assert tiklanan == ["menu-control", "kontrol-sekme-manual"]
     kontrol = (KOK / "apps/ui/src/screens/ControlScreen.tsx").read_text(encoding="utf-8")
     assert "testID={`kontrol-sekme-${tab.key}`}" in kontrol
-    for sekme in ("manual", "aipro"):
+    for sekme in ("manual", "aipro", "sablon"):
         assert f'key: "{sekme}"' in kontrol, f"Kontrol TABS'ta '{sekme}' sekmesi yok — tarama ölçemez"
     kabuk = (KOK / "apps/ui/src/components/ui/AppShell.tsx").read_text(encoding="utf-8")
     assert 'testID="menu-daha-fazla"' in kabuk, (
@@ -143,13 +144,14 @@ def test_KRITIK_UX072_seyrek_ekran_Daha_fazla_acilarak_bulunur():
     )
 
 
-def test_KRITIK_16_ekran_x_7_boyut_ve_profil_katalog_anahtarindan():
+def test_KRITIK_17_ekran_x_7_boyut_ve_profil_katalog_anahtarindan():
     # INC-A-43 B1: 10 → 14 (Ayarlar'ın dört koşulsuz bölümü — varsayılan "hesap" düz `settings`)
     # INC-A-56 (2) (Y701 · R4a16-TD-1 / BUT-1): 14 → 16 — UX-005'ten beri Kontrol "Hazır ayar" sekmesiyle açılır; Manuel (iki Başlat,
     # Parametreleri Uygula, Gelişmiş ▸, 7 bobin kartı) ve AI Pro sekmesi ölçülmüyordu. Düz `control` İLK (bellek boşken varsayılan sekme).
-    assert len(et.EKRANLAR) == 16 and len(set(et.EKRANLAR)) == 16
+    # INC-A-65 (Y717): 16 → 17 — "Kayıtlı ayarım" sekmesi (SHP-24, B:G7b).
+    assert len(et.EKRANLAR) == 17 and len(set(et.EKRANLAR)) == 17
     i = et.EKRANLAR.index("control")
-    assert et.EKRANLAR[i + 1 : i + 3] == ["control/manual", "control/aipro"]
+    assert et.EKRANLAR[i + 1 : i + 4] == ["control/manual", "control/aipro", "control/sablon"]
     assert et._alt_kimlik("control", "manual") == "kontrol-sekme-manual"
     assert [b[0] for b in et.BOYUTLAR] == [
         "telefon",

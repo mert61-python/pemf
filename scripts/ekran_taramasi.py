@@ -45,7 +45,7 @@ BOYUTLAR = [
 GENIS_BOYUTLAR = ("tablet", "tablet-yan", "dizustu", "fullhd", "buyuk")
 #: Tabana YAZILMAYAN bulgu türleri (sahip kararı ihlali tabana kilitlenip "bilinen" sayılmasın — her görüldüğünde YENİ).
 KALICI_TURLER = ("hekim-iki-dokunus",)
-#: Veteriner profilinin 16 görünümü: 9 rota (RouteKey — AppShell `menu-<rota>` testID'leri) + B4 Geçmiş'in yapay zekâ SEKMESİ (`rota/sekme`:
+#: Veteriner profilinin 17 görünümü: 9 rota (RouteKey — AppShell `menu-<rota>` testID'leri) + B4 Geçmiş'in yapay zekâ SEKMESİ (`rota/sekme`:
 #: önce `menu-<rota>`, sonra ekran içi `<rota>-sekme-<sekme>` — eski `ai_history` ekranı artık Geçmiş'in sekmesi, ölçüden düşmesin).
 EKRANLAR = [
     "ai",
@@ -56,6 +56,7 @@ EKRANLAR = [
     # sonra `kontrol-sekme-<sekme>`.
     "control/manual",
     "control/aipro",
+    "control/sablon",  # INC-A-65 (Y717): "Kayıtlı ayarım" (SHP-24)
     "patients",
     "sensors",
     "gecmis",
