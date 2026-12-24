@@ -96,7 +96,9 @@ def test_KI_G4_belirsizlik_yorumu_bobin_araligi_kodla_ayni():
     `normalizeStmCoils`'un yüklemi gerçekten `stmBobiniMi` (davranış değişmez — yalnız yorum)."""
     src = _oku(_GES)
     bas = src.find("HASTA GÜVENLİĞİ — [ekranB-2")
-    son = src.find("const belirsiz = useStmBelirsiz(snapshot);")
+    # INC-A-41 (Y672): çağrı artık uygulama boyu kilitle birlikte (`useStmBelirsiz(snapshot) || donanimBelirsiz === true`) —
+    # çapa çağrının BAŞINI tanır; KI G4 iddiası (yorumdaki bobin aralığı = kod) AYNEN.
+    son = src.find("const belirsiz = useStmBelirsiz(snapshot)")
     assert 0 <= bas < son, "GES belirsizlik yorumu / çağrısı bulunamadı (yapı değişti)"
     yorum = src[bas:son]
     for eski in (r"\b1\s*[-–]\s*5\b", r"\b6\s*[-–]\s*8\b", r"WiFi\s+bobin"):
