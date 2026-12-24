@@ -81,6 +81,10 @@ describe("profile göre metin", () => {
     expect(`${sayfaBasligi("researcher", "patients").title}`).not.toMatch(/Denek/);
     // INC-A-30 (UX-110 / UX-058 A kolu): ev sahibinin hayvan sayfası "Hayvanlarım" (menüyle aynı ad) — "Hasta Kayıtları" / "Dostlarımız" DEMEZ.
     expect(sayfaBasligi("pet_owner", "patients")).toEqual({ title: "Hayvanlarım", subtitle: "Hayvanlarınızın bilgileri." });
+    // INC-A-43 B2 (R4a-12, Y682): ev sahibinin Ayarlar'ında cihaz / gelişmiş mod bölümü YOK (UX-057) → alt başlık onları anmaz.
+    expect(sayfaBasligi("pet_owner", "settings")).toEqual({ title: "Ayarlar", subtitle: "Dil, hesap ve hayvanlarınız." });
+    expect(sayfaBasligi("pet_owner", "settings").subtitle).not.toMatch(/[Cc]ihaz|gelişmiş/);
+    expect(sayfaBasligi("veterinarian", "settings").subtitle).toBe("Cihaz tercihleri ve gelişmiş mod.");
   });
 
   // B4 (G5b-1a): Seans Geçmişi + AI Geçmişi TEK sayfa "Geçmiş" (sekmeli). Ev sahibinin Geçmiş'i yalnız yapay zekâ → başlık eskisi gibi, "Seanslar" DEMEZ.
@@ -90,6 +94,7 @@ describe("profile göre metin", () => {
     const ev = sayfaBasligi("pet_owner", "gecmis");
     expect(ev).toEqual({ title: "AI Analiz Geçmişi", subtitle: "Tüm modellerin analiz sonuçları — şifreli, detaylı kayıt." });
     expect(`${ev.title} ${ev.subtitle}`).not.toMatch(/seans/i);
-    expect(sayfaBasligi("pet_owner", "settings")).toEqual(sayfaBasligi("veterinarian", "settings")); // ev sahibi farkı YALNIZ Geçmiş
+    // ev sahibi farkı: Geçmiş (B4) + Hayvanlarım (INC-A-30) + Ayarlar alt başlığı (INC-A-43 B2); öteki rotalar AYNEN
+    expect(sayfaBasligi("pet_owner", "ai")).toEqual(sayfaBasligi("veterinarian", "ai"));
   });
 });
