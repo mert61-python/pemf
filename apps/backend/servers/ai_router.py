@@ -5710,6 +5710,8 @@ async def analyze_scratch(
         try:
             from ai_hub.inference_paper_dilek_hoca import inference_paper_dilek_hoca as _ipd
 
+            # K-b49 (DOG-1): beklemeden ÖNCEKİ durum da saklanır — ısıtma 5 sn'lik kilit beklemesi dolarken bitmiş olabilir.
+            hazirlaniyordu = _ipd.durum() == "hazirlaniyor"
             try:
                 sonuc = await asyncio.to_thread(
                     _ipd.scratch_analiz,
@@ -5722,6 +5724,14 @@ async def analyze_scratch(
             except _ipd.ScratchMesgul as mesgul:
                 # Kilit KISA timeout'la denenir (modül) — thread'ler dakikalarca
                 # executor işgal etmez; istemciye dürüst 429.
+                if hazirlaniyordu or _ipd.durum() == "hazirlaniyor":
+                    # K-b49: model belleğe giriyor (modül açılış ısıtması / ilk analiz) — neden AYRI söylenir, arayüz bekleyip kendiliğinden
+                    # yeniden dener. Başlıkla: gövde `detail` sözleşmesi (dizge) değişmez; istisna olarak kalır (dönen yanıt jeton düşürürdü).
+                    raise HTTPException(
+                        status_code=429,
+                        detail=ceviri.t("ai.hata.scratchHazirlaniyor"),
+                        headers={"X-PEMF-Neden": "model_hazirlaniyor"},
+                    ) from mesgul
                 raise HTTPException(status_code=429, detail=ceviri.t("ai.hata.scratchMesgul")) from mesgul
             except _ipd.ModelKurulumEksik as kurulum_hatasi:
                 # DAR eşleme (düşman-doğrulama: genel RuntimeError CUDA-OOM'u da
@@ -5771,8 +5781,24 @@ def _scratch_bosta_zamanla(sn: float) -> None:
     z.start()
 
 
+def _donanim_suruluyor() -> bool:
+    """Bobin sürülüyor / sürülmek üzere mi: seans, AI Pro döngüsü ya da hazırlığı, canlı durumda çalışan bobin."""
+    if _ai_loop_active or _ai_hazirlik_active:
+        return True
+    from servers import api_server as _api
+
+    with _api._session_lock:
+        if _api._active_session.get("is_active"):
+            return True
+    with _api._live_state_lock:
+        return any(c.get("running") for c in _api._live_state["coils"].values())
+
+
 def _scratch_bosta_denetle() -> None:
-    """Zamanlayıcı: boşta süre dolduysa modeli bırak; dolmadıysa (arada kullanıldı) ya da analiz sürüyorsa yeniden kur."""
+    """Zamanlayıcı: boşta süre dolduysa modeli bırak; dolmadıysa (arada kullanıldı), analiz ya da SÜRÜŞ sürüyorsa yeniden kur.
+
+    INC-B-36 (GUV-1): bırakma ağırdır (gc + GB'larca boşaltma, GIL altında) → bobin sürülürken yapılmaz ve `_scratch_bosta_kilit`
+    TUTULMADAN çağrılır (olay döngüsü aynı kilidi `_scratch_kullanildi`de alır; ACİL DURDUR ucu o döngüde koşar)."""
     from ai_hub.inference_paper_dilek_hoca import inference_paper_dilek_hoca as _ipd
 
     with _scratch_bosta_kilit:
@@ -5781,11 +5807,13 @@ def _scratch_bosta_denetle() -> None:
         if kalan > 0:
             _scratch_bosta_zamanla(kalan)
             return
-        if _ipd.durum() == "yok":
-            return
-        if not _ipd.birak():
-            # Analiz / ısıtma sürüyor (tek-iş kilidi) → sonra yeniden dene; kullanım bitince saat zaten yenilenir.
-            _scratch_bosta_zamanla(60.0)
+    if _ipd.durum() == "yok":
+        return
+    if _donanim_suruluyor() or not _ipd.birak():
+        # Bobin sürülüyor ya da analiz / ısıtma sürüyor (tek-iş kilidi) → sonra yeniden dene; kullanım bitince saat zaten yenilenir.
+        with _scratch_bosta_kilit:
+            if _scratch_bosta["zamanlayici"] is None:
+                _scratch_bosta_zamanla(60.0)
 
 
 class ScratchIsitIstegi(BaseModel):

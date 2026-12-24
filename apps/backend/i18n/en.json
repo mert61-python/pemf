@@ -234,6 +234,7 @@
       "rnaCsvBuyuk": "The CSV is too large (60 MB limit) — split the file or keep only the patients you need.",
       "rnaCsvOkunamadi": "The CSV could not be read — expected: row = patient, column = gene, 1st column the patient ID; check that the file is comma-separated text.",
       "rnaCsvYok": "No CSV data was found — choose a .csv file.",
+      "scratchHazirlaniyor": "The wound closure model is loading — try again in a moment.",
       "scratchKurulum": "The wound closure model is not ready in this installation — a GPU AI service or the model package is required.",
       "scratchMesgul": "The wound closure model is busy right now (the model is loading or another analysis is running) — try again in a moment.",
       "scratchYonu": "scratch_yonu must be 'dikey' or 'yatay'",

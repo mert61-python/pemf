@@ -162,6 +162,21 @@ def _agir_kilit():
         return contextlib.nullcontext()
 
 
+def _sakli_yigin_izlerini_birak(paket: str = "celldetection") -> None:
+    """INC-B-36 (GUV-1 olcumu): `paket` modullerinin SAKLADIGI hatalarin yigin izini birak.
+
+    OLCULDU (24-12, gercek model): `celldetection.mpi.mpi` mpi4py yokken ModuleNotFoundError'i modul genelinde tutar; yigin izi
+    ilk ice aktarmayi yapan cerceveleri — dolayisiyla `CellSegmentationPredictor.__init__`in `self`ini — sonsuza dek yasatir.
+    `birak()` onbellegi bosaltiyor ama surec 3,9 GB'ta KALIYORDU. Hatanin kendisi (iletisi) durur, yalniz iz gider."""
+    import sys
+
+    for ad, modul in list(sys.modules.items()):
+        if ad == paket or ad.startswith(paket + "."):
+            for deger in list(vars(modul).values()):
+                if isinstance(deger, BaseException):
+                    deger.__traceback__ = None
+
+
 def _cell_import():
     """cell paketini paket-nitelikli yoldan getir; yoksa ACIK hata (sessiz degil).
 
@@ -172,6 +187,7 @@ def _cell_import():
         with _agir_kilit():
             from ai_hub.inference_paper_dilek_hoca.cell.cpn import CpnInterface
             from ai_hub.inference_paper_dilek_hoca.cell.prep import multi_norm
+        _sakli_yigin_izlerini_birak()
         return CpnInterface, multi_norm
     except ImportError as e:
         raise ModelKurulumEksik(
@@ -906,12 +922,38 @@ def durum() -> str:
     return "hazirlaniyor" if _KILIT.locked() else "yok"
 
 
+#: INC-B-36: bırakılan modelin belleğini işletim sistemine geri verdiren tur sayısı / bekleme / tetik boyu (float32 öğe).
+_AYIRICI_TUR = 4
+_AYIRICI_BEKLEME_SN = 1.0
+_AYIRICI_BOY = 20_000_000
+
+
+def _ayiriciyi_bosalt(torch) -> None:
+    """Bırakılan modelin belleğini işletim sistemine geri verdir (torch CPU ayırıcısı).
+
+    ÖLÇÜLDÜ (24-12, torch 2.1.2 CPU, Windows): ayırıcı (mimalloc) serbest bloğu kısa bir gecikmeden sonra, ancak SONRAKİ büyük ayırmada
+    geri verir ve her seferinde bir bölümünü — model bırakılınca süreç 3901 MB'ta kalıyor, bekle + ayır turlarıyla 1540 MB'a iniyordu.
+    Analiz / ısıtma başlarsa (tek-iş kilidi) durur: bellek zaten yeniden kullanılacak."""
+    import time
+
+    ayir = getattr(torch, "empty", None)
+    if ayir is None:
+        return
+    for _ in range(_AYIRICI_TUR):
+        time.sleep(_AYIRICI_BEKLEME_SN)
+        if _KILIT.locked():
+            return
+        ayir(_AYIRICI_BOY)
+
+
 def birak() -> bool:
     """INC-D-20 (SHP-15 bellek kolu, K-d13 (1)): yara modelini (CPN, ~2,5 GB özel bellek) bellekten BIRAK.
 
     Analiz ya da ısıtma sürüyorsa (tek-iş kilidi tutuluyor) HİÇBİR ŞEY yapmaz ve False döner — kilit BEKLENMEZ (çağıran
     boşta-bırakma zamanlayıcısı sonra yeniden dener). Model yüklü değilse False. Bırakınca önbellek boşalır, ``gc`` koşar
-    ve torch zaten yüklüyse CUDA önbelleği boşaltılır (torch burada İÇE AKTARILMAZ — A9: yeni ağır içe aktarma yok).
+    (ŞART — ölçüldü: model başvuru döngüsü taşır, yalnız sayaçla bellekten çıkmaz; ~0,2 sn, bu yüzden çağıran sürüş sürerken
+    ERTELER) ve torch zaten yüklüyse CUDA önbelleği boşaltılır, CPU ayırıcısı belleği geri verir (`_ayiriciyi_bosalt`, kilit
+    dışında). torch burada İÇE AKTARILMAZ — A9: yeni ağır içe aktarma yok.
     Sonraki analiz / ısıtma modeli yeniden yükler (davranış bugünkü soğuk ilk analizle aynı)."""
     if not _KILIT.acquire(blocking=False):
         return False
@@ -930,6 +972,7 @@ def birak() -> bool:
             except Exception as e:  # bırakma bir KOLAYLIK — CUDA hatası analiz yolunu etkilemez
                 _LOG.warning("Yara modeli bırakıldı ama CUDA önbelleği boşaltılamadı: %s", e)
         _LOG.info("Yara-kapanma modeli boşta kaldığı için bellekten bırakıldı.")
-        return True
     finally:
         _KILIT.release()
+    _ayiriciyi_bosalt(torch)
+    return True

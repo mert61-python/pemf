@@ -234,6 +234,7 @@
       "rnaCsvBuyuk": "CSV çok büyük (60 MB sınırı) — dosyayı bölün ya da yalnız gereken hastaları bırakın.",
       "rnaCsvOkunamadi": "CSV okunamadı — beklenen: satır = hasta, sütun = gen, 1. sütun hasta kimliği; dosyanın virgülle ayrılmış metin olduğunu denetleyin.",
       "rnaCsvYok": "CSV verisi bulunamadı — bir .csv dosyası seçin.",
+      "scratchHazirlaniyor": "Yara-kapanma modeli hazırlanıyor — birazdan yeniden deneyin.",
       "scratchKurulum": "Yara kapanma modeli bu kurulumda hazır değil — GPU AI servisi ya da model paketi gerekli.",
       "scratchMesgul": "Yara-kapanma modeli şu anda meşgul (model hazırlanıyor ya da başka bir analiz sürüyor) — birazdan yeniden deneyin.",
       "scratchYonu": "scratch_yonu 'dikey' ya da 'yatay' olmalı",
