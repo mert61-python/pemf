@@ -37,6 +37,7 @@ jest.mock("@/components/domain/AnalizKosulu", () => ({
 }));
 
 import { KabinKalibrasyonuKarti } from "@/components/domain/KabinKalibrasyonuKarti";
+import { useStmBelirsiz } from "@/hooks/useStmBelirsiz";
 
 const ISARET = { gecerli: true, neden: null, eylem: null, gorunen: 9, toplam: 9, rmsPx: 5.1, zaman: "2026-12-23T18:00:00", sonOynama: null, kalite: null };
 const HAZIR = { var: true, gecerli: true, kaynak: "isaret", tarih: "2026-12-23T18:00:00+0300", isaret: ISARET, olculenLensTabanCm: 38.8, tabanYukseltmesiCm: 0 };
@@ -108,4 +109,39 @@ it("KARŞIT INC-B-30: hiç sürülmemiş makinede STM çevrimdışı (kilit yok)
   expect(ac.props.accessibilityState?.disabled).toBe(false);
   fireEvent.press(ac);
   expect(e.queryByTestId("kabin-servisi")).not.toBeNull();
+});
+
+// INC-B-32 GUV-1 (Y675; R4a-10, Bİ-9i incelemesi — DÜŞÜK): birleşik uçta a:G5b-1b'nin Ana Ekran iş kartı "Yeni deney" AI Pro'yu açar →
+// kart TAZE takılır. Sağlayıcı (LiveDataProvider) uygulama boyu yaşar ve kilidini GERÇEK `useStmBelirsiz` ile tutar; sıra baştan sona
+// bu kancayla sürülür (sahte `donanimBelirsiz` sabiti DEĞİL): Ana Ekran (kart yok) → Manuel sürüş → STM kopar → "Yeni deney" → kart.
+function Uygulama({ snap, aiProAcik }: { snap: Record<string, unknown>; aiProAcik: boolean }) {
+  mockBelirsiz = useStmBelirsiz(snap as never); // sağlayıcının uygulama boyu kilidi (kart takılmadan önce de yaşar)
+  mockSnap = snap;
+  return aiProAcik ? <KabinKalibrasyonuKarti model="petri" /> : null;
+}
+
+it("KRİTİK INC-B-32 GUV-1 (sıra): Ana Ekran'da Manuel sürüş → STM kopar → 'Yeni deney' → AI Pro: 'Servis ›' PASİF, pencere AÇILAMAZ", async () => {
+  const e = render(<Uygulama snap={BOSTA} aiProAcik={false} />);
+  await act(async () => {});
+  e.rerender(<Uygulama snap={MANUEL} aiProAcik={false} />);
+  await act(async () => {});
+  e.rerender(<Uygulama snap={KOPUK} aiProAcik={false} />);
+  await act(async () => {});
+  e.rerender(<Uygulama snap={KOPUK} aiProAcik />); // "Yeni deney" → Kontrol › AI Pro: kart şimdi takılır
+  await act(async () => {});
+  const ac = e.getByTestId("kabin-kalibrasyonu-gelismis-ac");
+  expect(ac.props.accessibilityState?.disabled).toBe(true);
+  expect(e.queryByTestId("kabin-kalibrasyonu-surus-engeli")).not.toBeNull();
+  fireEvent.press(ac);
+  expect(e.queryByTestId("kabin-servisi")).toBeNull();
+});
+
+it("KARŞIT INC-B-32 GUV-1: hiç sürülmeden STM çevrimdışı → 'Yeni deney' → 'Servis ›' ETKİN (gürültü yok)", async () => {
+  const e = render(<Uygulama snap={BOSTA} aiProAcik={false} />);
+  await act(async () => {});
+  e.rerender(<Uygulama snap={KOPUK} aiProAcik={false} />);
+  await act(async () => {});
+  e.rerender(<Uygulama snap={KOPUK} aiProAcik />);
+  await act(async () => {});
+  expect(e.getByTestId("kabin-kalibrasyonu-gelismis-ac").props.accessibilityState?.disabled).toBe(false);
 });
