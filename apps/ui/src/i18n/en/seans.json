@@ -117,6 +117,8 @@
     "eslesmeYok": "No match in the loaded pages — it may be in older records; use “Load More” below.",
     "gosterilenSeans_one": "Showing {{gosterilen}} of {{count}} session",
     "gosterilenSeans_other": "Showing {{gosterilen}} of {{count}} sessions",
+    "hastaSuzgeci": "{{tur}}: {{ad}}",
+    "hastaSuzgeciKaldir": "Remove the {{ad}} filter — show all sessions",
     "kaydiSec": "Select record",
     "kaydiSilBaslik": "Delete Record",
     "kaydiSilEtiketi": "Delete the record of {{ad}}",

@@ -15919,6 +15919,17 @@
    "birlesikIstisna": [],
    "not": "KT1b (istem 89 · Y402) yeni dosya; KT1c'de deftere eklendi (commit'e dek git ls-files'ta görünmüyordu)"
   },
+  "apps/ui/src/utils/gecmisHastaSuzgeci.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "UX-013 (Y562, R243 D:G5b-4b) yeni dosya — Seans Geçmişi tek kullanımlık hasta süzgeci isteği (kullanıcı metni yok)"
+  },
   "apps/ui/src/utils/seansSuresi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",

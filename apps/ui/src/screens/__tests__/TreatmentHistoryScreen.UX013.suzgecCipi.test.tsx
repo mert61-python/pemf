@@ -1,0 +1,87 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * R243 D:G5b-4b — UX-013 (Y562): Seans Geçmişi açılınca arama kutusuna son seçilen hastanın adı KENDİLİĞİNDEN yazılıyordu (13 seanstan 3'ü).
+ * Artık: menüden açılan Geçmiş süzgeçsiz (seçili hasta olsa da); bilerek istenen süzgeç (hasta sayfası) GÖRÜNÜR çip "Hasta: Boncuk ✕",
+ * dışa aktarma da o kapsamla (tam döküm DEĞİL), ✕ süzgeci kaldırır.
+ */
+jest.mock("react-native", () => {
+  const RN = jest.requireActual("react-native");
+  RN.Platform.OS = "web";
+  return RN;
+});
+const mockApiGet = jest.fn();
+jest.mock("@/services/apiClient", () => ({
+  apiGet: (...a: unknown[]) => mockApiGet(...a),
+  apiPost: jest.fn(async () => ({ status: "success" })),
+  platformConfirm: jest.fn(async () => true),
+  platformAlert: jest.fn(),
+  authHeaders: jest.fn(() => ({})),
+}));
+jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api" } }));
+jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
+jest.mock("@/context/AppNavContext", () => ({
+  useAppNav: () => ({ selectedPatient: { id: "h1", name: "Boncuk" }, navigateTo: jest.fn(), setSelectedPatient: jest.fn() }),
+}));
+jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => ({ operatorEmail: "a@x.com", operators: [], kimlikDbOkunamiyor: false }) }));
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", isExpert: true, isResearcher: false }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null }) }));
+const mockIndir = jest.fn();
+jest.mock("@/services/dosyaIndir", () => ({ downloadFileWithAuth: (...a: unknown[]) => mockIndir(...a) }));
+jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => false }));
+jest.mock("@/components/domain/SessionDetailModal", () => ({ SessionDetailModal: () => null }));
+
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import React from "react";
+import i18n from "i18next";
+import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
+import { gecmisHastaSuzgeciIste } from "@/utils/gecmisHastaSuzgeci";
+import { profilSozlugu } from "@/utils/profilSozlugu";
+import { csvIndir } from "./gecmisEkraniAparati";
+
+const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
+const SEANS = (id: number, ad: string) => ({
+  id, patient_name: ad, session_date: "2026-12-21", start_time: "10:00:00", session_status: "completed", operator_email: "a@x.com",
+  treatment_mode: "Manuel", duration_minutes: 5, frequency_hz: 10, patient_notes: "",
+});
+async function ekran() {
+  mockApiGet.mockReset();
+  mockApiGet.mockImplementation(async (yol: string) => (yol === "/history/statistics" ? { total_sessions: 3 } : [SEANS(1, "Boncuk"), SEANS(2, "Pamuk"), SEANS(3, "boncuk")]));
+  const u = render(<TreatmentHistoryScreen />);
+  await waitFor(() => expect(mockApiGet).toHaveBeenCalled());
+  await act(async () => {});
+  return u;
+}
+const ara = () => profilSozlugu({ researcher: false }).gecmisAraYer;
+
+describe("UX-013 — Geçmiş arama kutusu kendiliğinden dolmaz; bilinçli süzgeç çip", () => {
+  it("KRİTİK: seçili hasta (Kontrol) olsa da arama BOŞ, tüm seanslar görünür, çip YOK", async () => {
+    const u = await ekran();
+    expect(u.getByPlaceholderText(ara()).props.value).toBe("");
+    expect(u.queryByText("Pamuk")).not.toBeNull();
+    expect(u.queryByTestId("gecmis-hasta-suzgeci")).toBeNull();
+  });
+
+  it("KRİTİK: hasta sayfasından istenen süzgeç GÖRÜNÜR çip; yalnız o hastanın seansları (harf duyarsız); Excel o kapsamla; ✕ kaldırır", async () => {
+    gecmisHastaSuzgeciIste("Boncuk");
+    const u = await ekran();
+    expect(u.queryByText(T("seans.gecmis.hastaSuzgeci", { tur: profilSozlugu({ researcher: false }).tekilKisa, ad: "Boncuk" }))).not.toBeNull();
+    expect(u.queryByText("Pamuk")).toBeNull();
+    expect(u.queryAllByText(/^boncuk$/i)).toHaveLength(2);
+    expect(u.getByPlaceholderText(ara()).props.value).toBe("");
+    await act(async () => { fireEvent.press(u.getByLabelText(T("seans.gecmis.tumKapsamEtiketi", { tumKapsamKucuk: "klinik" }))); });
+    await csvIndir(u);
+    expect(String(mockIndir.mock.calls[0][0])).toMatch(/export_csv\?session_ids=1,3$/); // süzgeçli kapsam: tam döküm DEĞİL
+    await act(async () => { fireEvent.press(u.getByTestId("gecmis-hasta-suzgeci")); });
+    expect(u.queryByTestId("gecmis-hasta-suzgeci")).toBeNull();
+    expect(u.queryByText("Pamuk")).not.toBeNull();
+  });
+
+  it("KARŞIT: istek tek kullanımlık — sonraki açılış süzgeçsiz", async () => {
+    gecmisHastaSuzgeciIste("Boncuk");
+    (await ekran()).unmount();
+    const u = await ekran();
+    expect(u.queryByTestId("gecmis-hasta-suzgeci")).toBeNull();
+    expect(u.queryByText("Pamuk")).not.toBeNull();
+  });
+});

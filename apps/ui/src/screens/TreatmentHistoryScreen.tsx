@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View, TouchableOpacity, ActivityIndicator, TextInput } from "react-native";
-import { Check, EllipsisVertical, FileText, StickyNote, Trash2 } from "lucide-react-native";
+import { Check, EllipsisVertical, FileText, StickyNote, Trash2, X } from "lucide-react-native";
 import { colors, spacing, typography, rs, radius, layoutMax, touch } from "@/theme/tokens";
 import { serviceConfig } from "@/services/config";
 import { apiGet, apiPost, platformConfirm, platformAlert } from "@/services/apiClient";
@@ -11,7 +11,8 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { useAuth } from "@/context/AuthContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
-import { aramaEslesir } from "@/utils/aramaNormalize";
+import { aramaEslesir, aramaNormalize } from "@/utils/aramaNormalize";
+import { gecmisHastaSuzgeciAl } from "@/utils/gecmisHastaSuzgeci";
 import { hedefEtiketi, modEtiketi, nedenliDurum, surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
 import {
   inScope,
@@ -134,7 +135,7 @@ const AKTIF_SEANS_DURUMLARI = new Set(["active", "running", "in_progress"]);
 
 export function TreatmentHistoryScreen() {
   const { t } = useTranslation();
-  const { selectedPatient, navigateTo } = useAppNav();
+  const { navigateTo } = useAppNav();
   const { session } = useAuth();
   // ⚠️ DENETİM 2026-08-09 (Tier 1): "Benim Seanslarım" filtresi AKTİF OPERATÖRE göre olmalı.
   // Giriş e-postası kullanılınca paylaşılan hesaplı klinikte filtre ya hiçbir şey ya her şeyi
@@ -164,8 +165,10 @@ export function TreatmentHistoryScreen() {
   const PAGE_SIZE = 50;
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  // Hastalar tabından "geçmiş"e gelindiyse aramayı o hastayla önceden doldur.
-  const [searchQuery, setSearchQuery] = useState(selectedPatient?.name || "");
+  // UX-013 (Y562): arama kutusu KENDİLİĞİNDEN dolmaz (eskiden Kontrol'de seçilen hastanın adı yazılıyordu — 13 seanstan 3'ü görünüyor, süzgeç
+  // fark edilmiyordu). Bilerek istenen hasta süzgeci (hasta sayfası → "Tüm seanslar") GÖRÜNÜR çiptir ("Hasta: Boncuk ✕"), tek kullanımlık.
+  const [searchQuery, setSearchQuery] = useState("");
+  const [hastaSuzgeci, setHastaSuzgeci] = useState(() => gecmisHastaSuzgeciAl());
   // Seans BOBİN-DETAYI modalı için seçili seans (null → kapalı).
   const [selectedSessionId, setSelectedSessionId] = useState<string | number | null>(null);
   // SHP-10: "Dışa aktar ▾" menüsü (PDF · Excel · klasörler) — açık / kapalı.
@@ -281,6 +284,7 @@ export function TreatmentHistoryScreen() {
     // ⚠️ D2.70 (B-6.19 · Y103): kural burada KENDİ kopyasıyla yazılıydı (`scope === "mine" && myEmail`) — kimlik düşünce
     // tüm kliniğin seansları "Benim" görünüyordu. TEK KAYNAK `inScope`: kimliksizken kayıt yok (fail-closed).
     if (!inScope(s, scope, myEmail)) return false;
+    if (hastaSuzgeci && aramaNormalize(s.patient_name) !== aramaNormalize(hastaSuzgeci.ad)) return false;
     // ⚠️ DENETİM 2026-08-17: ham `toLowerCase()` Türkçe'de İ→'i'+U+0307 ürettiği için "İpek"
     // kaydı "ipek" ile aranınca bulunamıyordu. BURADAKİ ETKİ EN AĞIRI: süzme yalnız YÜKLENMİŞ
     // sayfalar üzerinde çalışır, dolayısıyla hekim "bu hastanın geçmişi yok" sonucuna varıyor ve
@@ -342,7 +346,7 @@ export function TreatmentHistoryScreen() {
    */
   // ⚠️ B2-3.4 (2-B incelemesi): KİMLİKSİZKEN de daraltılmış (Y103 · D2.70) — kilitten sonra `scope` "all" kalınca id listesiz
   // istek kliniğin TÜM seans geçmişini (hasta adı, not) indiriyordu; liste boşken döküm dolu. Kural 2'de `myEmail` = oturum.
-  const kapsamDaraltilmis = !myEmail || scope === "mine" || searchQuery.trim().length > 0 || secim.secimModu;
+  const kapsamDaraltilmis = !myEmail || scope === "mine" || searchQuery.trim().length > 0 || secim.secimModu || hastaSuzgeci !== null;
 
   const downloadCsv = async () => {
     let url = `${serviceConfig.apiBaseUrl}/history/export_csv`;
@@ -537,6 +541,19 @@ export function TreatmentHistoryScreen() {
             <Text style={[styles.segmentText, scope === "all" && styles.segmentTextActive]} numberOfLines={1}>{SK.tumKapsam}</Text>
           </TouchableOpacity>
         </View>
+      ) : null}
+
+      {hastaSuzgeci ? (
+        <TouchableOpacity
+          style={styles.suzgecCipi}
+          onPress={() => setHastaSuzgeci(null)}
+          accessibilityRole="button"
+          accessibilityLabel={t("seans.gecmis.hastaSuzgeciKaldir", { ad: hastaSuzgeci.ad })}
+          testID="gecmis-hasta-suzgeci"
+        >
+          <Text style={styles.suzgecYazi} numberOfLines={1}>{t("seans.gecmis.hastaSuzgeci", { tur: SK.tekilKisa, ad: hastaSuzgeci.ad })}</Text>
+          <X color={colors.primary} size={16} />
+        </TouchableOpacity>
       ) : null}
 
       <View style={styles.searchBox}>
@@ -1011,6 +1028,21 @@ const styles = StyleSheet.create({
     borderColor: colors.success,
   },
   kaydedildiYazi: { color: colors.text, fontSize: typography.small, flexShrink: 1, flexGrow: 1, flexBasis: rs(180) },
+  suzgecCipi: {
+    alignSelf: "flex-start",
+    maxWidth: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    minHeight: touch.min,
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.md,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
+  },
+  suzgecYazi: { color: colors.primary, fontSize: typography.small, fontWeight: "700", flexShrink: 1 },
   searchBox: {
     marginBottom: spacing.md,
     backgroundColor: colors.bgAlt,

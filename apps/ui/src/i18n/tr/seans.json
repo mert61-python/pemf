@@ -117,6 +117,8 @@
     "eslesmeYok": "Yüklü sayfalarda eşleşme yok — daha eski kayıtlarda olabilir, aşağıdan “Daha Fazla Yükle”.",
     "gosterilenSeans_one": "{{gosterilen}} / {{count}} seans gösteriliyor",
     "gosterilenSeans_other": "{{gosterilen}} / {{count}} seans gösteriliyor",
+    "hastaSuzgeci": "{{tur}}: {{ad}}",
+    "hastaSuzgeciKaldir": "{{ad}} süzgecini kaldır — tüm seansları göster",
     "kaydiSec": "Kaydı seç",
     "kaydiSilBaslik": "Kaydı Sil",
     "kaydiSilEtiketi": "{{ad}} kaydını sil",
