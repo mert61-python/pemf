@@ -19,6 +19,9 @@ export interface SeansHastasi {
 
 export type SeansHastaEslesmesi = "evet" | "belirsiz" | "hayir";
 
+/** Ad karşılaştırması: harf / aksan (`aramaNormalize`) + kenar boşluğu (telefon klavyesi "Boncuk " bırakır; INC-D-70 DG-7). */
+const adAnahtari = (ad: string | null | undefined): string => aramaNormalize(ad).trim();
+
 export function seansHastaEslesmesi(
   seans: { patient_uuid?: string | null; patient_name?: string | null },
   hasta: SeansHastasi,
@@ -26,12 +29,12 @@ export function seansHastaEslesmesi(
   const seansKimligi = kimlikAnahtari(seans.patient_uuid);
   const hastaKimligi = kimlikAnahtari(hasta.id);
   if (seansKimligi && hastaKimligi) return seansKimligi === hastaKimligi ? "evet" : "hayir";
-  if (aramaNormalize(seans.patient_name) !== aramaNormalize(hasta.ad)) return "hayir";
+  if (adAnahtari(seans.patient_name) !== adAnahtari(hasta.ad)) return "hayir";
   return hasta.adTek ? "evet" : "belirsiz";
 }
 
 /** Kayıtlı hastalar içinde bu adı taşıyan en çok bir kayıt mı var? (kapsamdan BAĞIMSIZ: başka hekimin adaşı da belirsizlik doğurur) */
 export function adTekMi(hastalar: readonly { name?: string | null }[], ad: string): boolean {
-  const n = aramaNormalize(ad);
-  return hastalar.filter((h) => aramaNormalize(h.name) === n).length <= 1;
+  const n = adAnahtari(ad);
+  return hastalar.filter((h) => adAnahtari(h.name) === n).length <= 1;
 }

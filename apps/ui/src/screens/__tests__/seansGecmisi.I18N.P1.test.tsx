@@ -133,7 +133,7 @@ describe("TreatmentHistoryScreen", () => {
     expect(u.getByLabelText("Tekir kaydını sil")).toBeTruthy();
     expect(u.getByLabelText("Bilinmeyen Hasta kaydını sil")).toBeTruthy();
     expect(u.getByLabelText("Tekir kaydı için diğer işlemler (not, sil)")).toBeTruthy();
-    expect(u.getAllByLabelText("Seans detayını aç").length).toBe(3);
+    expect(u.getAllByLabelText(/^Seans detayını aç/).length).toBe(3);
     expect(u.getAllByLabelText("Seans raporunu PDF olarak al").length).toBe(3);
     expect(u.getByLabelText("Toplu seçim kipini aç veya kapat")).toBeTruthy();
     expect(zatenSilinmisSeans()).toBe("Bu seans zaten silinmiş — liste yenilendi.");
@@ -170,7 +170,7 @@ describe("TreatmentHistoryScreen", () => {
     expect(u.getByLabelText("All clinic sessions")).toBeTruthy();
     expect(u.getByLabelText("Delete the record of Tekir")).toBeTruthy();
     expect(u.getByLabelText("More actions for the record of Unknown Patient (note, delete)")).toBeTruthy();
-    expect(u.getAllByLabelText("Open session details").length).toBe(3);
+    expect(u.getAllByLabelText(/^Open session details/).length).toBe(3);
     expect(u.getAllByLabelText("Get the session report as a PDF").length).toBe(3);
     expect(u.getByLabelText("Toggle multi-select mode")).toBeTruthy();
     expect(zatenSilinmisSeans()).toBe("This session has already been deleted — the list was refreshed.");

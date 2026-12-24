@@ -816,7 +816,7 @@ export function PatientScreen() {
                       style={styles.headerText}
                       onPress={() => (secim.secimModu ? secim.degistir(p.id || p.name || "") : setAcikHasta(p))}
                       accessibilityRole="button"
-                      accessibilityLabel={secim.secimModu ? t("hasta.liste.secimEtiketi", { name: p.name }) : t("hasta.sayfa.acEtiketi", { name: p.name })}
+                      accessibilityLabel={secim.secimModu ? t("hasta.liste.secimEtiketi", { name: p.name }) : seanslarGorunur ? t("hasta.sayfa.acEtiketi", { name: p.name }) : t("hasta.sayfa.acEtiketiSeanssiz", { name: p.name })}
                       testID={`hasta-kart-${p.id || p.name}`}
                     >
                       <Text style={styles.patientName} numberOfLines={1}>{p.name}</Text>

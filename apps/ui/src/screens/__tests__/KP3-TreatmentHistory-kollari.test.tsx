@@ -153,7 +153,7 @@ describe("kart + toplu silme", () => {
   it("bilinmeyen durum okunaklı; kart bobin detayını açar / kapanır", async () => {
     const u = await ekran([seans(3, { session_status: "beklemede_x" }), seans(4, { session_status: "running" })]);
     expect(u.getByText("Beklemede_x")).toBeTruthy();
-    await act(async () => { fireEvent.press(u.getAllByLabelText(T("seans.gecmis.detayiAc"))[0]); });
+    await act(async () => { fireEvent.press(u.getAllByLabelText(new RegExp(`^${T("seans.gecmis.detayiAc")}`))[0]); });
     expect(mockDetay).toMatchObject({ visible: true, sessionId: 3 });
     await act(async () => { mockDetay!.onClose(); });
     expect(mockDetay).toMatchObject({ visible: false, sessionId: null });

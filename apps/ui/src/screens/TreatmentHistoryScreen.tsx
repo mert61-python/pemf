@@ -577,7 +577,8 @@ export function TreatmentHistoryScreen() {
               bobinler orada). */}
           <View style={styles.liste}>
             {gunGruplari(filteredSessions).map((g) => (
-              <View key={g.gun} style={styles.gun} testID={`gecmis-gun-${g.gun}`}>
+              // INC-D-70 (DG-9 / PUI-10): bilgisayar saati geri alınıp düzeltildiyse aynı gün İKİ kez gelebilir → anahtar ilk seansla tekil.
+              <View key={`${g.gun}-${g.seanslar[0].id}`} style={styles.gun} testID={`gecmis-gun-${g.gun}`}>
                 <Text style={styles.gunBaslik} accessibilityRole="header">{g.gun}</Text>
                 <View style={styles.gunKutu}>
                   {g.seanslar.map((session) => (
@@ -804,7 +805,11 @@ function SessionRow({
           style={styles.titleArea}
           onPress={secimModu ? onSecimDegistir : onOpenDetails}
           accessibilityRole="button"
-          accessibilityLabel={secimModu ? t("seans.gecmis.kaydiSec") : t("seans.gecmis.detayiAc")}
+          // INC-D-70 (PUI-9): etiket çocuk metinlerin YERİNE okunur → satırın içeriğini de söyler (yoksa her satır aynı duyulur).
+          accessibilityLabel={[
+            secimModu ? t("seans.gecmis.kaydiSec") : t("seans.gecmis.detayiAc"), ad, saat, baslatmaTuru && baslatmaRozetiMetni(t, baslatmaTuru),
+            baslatmaTuru && bobinAraligi, ozet, amac && t("ai.pro.onay.odak.amacSatiri", { amac }), notVar && t("seans.gecmis.notVar"),
+          ].filter(Boolean).join(", ")}
           testID={`gecmis-ac-${session.id}`}
         >
           <View style={styles.baslikSatiri}>

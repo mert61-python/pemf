@@ -443,6 +443,8 @@ export function AiHistoryScreen() {
     setTopluSiliniyor(false);
     setItems((prev) => prev.filter((x) => !silinen.includes(x.id)));
     secim.temizle();
+    // INC-D-70 (TD-8): ekrandakilerin HEPSİ silindi ama yüklenmemiş eski kayıt var → liste yeniden okunur ("kayıt yok" denmez).
+    if (hasMore && shown.every((x) => silinen.includes(x.id))) void load();
     if (silinen.length === kendi.length) emitToast(i18n.t("ai.gecmis.silindi", { count: silinen.length }), "success");
     else emitToast(i18n.t("ai.gecmis.silindiKismi", { n: silinen.length, adet: kendi.length }), "error");
   };
@@ -583,23 +585,27 @@ export function AiHistoryScreen() {
                   <TouchableOpacity
                     activeOpacity={0.85}
                     onPress={() => (secim.secimModu ? secim.degistir(it.id) : setExpanded(open ? null : it.id))}
-                    accessibilityRole="button"
-                    accessibilityState={{ expanded: open }}
-                    accessibilityLabel={t("ai.gecmis.kayitEtiketi", { ad: it.module_label || it.module_id || "AI", acik: open ? t("ai.gecmis.acikEk") : "" })}
-                    accessibilityHint={open ? t("ai.gecmis.ayrintiKapat") : t("ai.gecmis.ayrintiAc")}
+                    {...(secim.secimModu
+                      ? {
+                          // INC-D-70 (PUI-8): seçim kipinde başlık BÜTÜNÜYLE onay kutusudur — ekran okuyucu eylemi ve seçili durumu söyler.
+                          accessibilityRole: "checkbox" as const,
+                          accessibilityState: { checked: secim.secilimi(it.id) },
+                          accessibilityLabel: t("ai.gecmis.secimEtiketi", { ad: it.module_label || it.module_id || "AI" }),
+                          testID: `ai-secim-${it.id}`,
+                        }
+                      : {
+                          accessibilityRole: "button" as const,
+                          accessibilityState: { expanded: open },
+                          accessibilityLabel: t("ai.gecmis.kayitEtiketi", { ad: it.module_label || it.module_id || "AI", acik: open ? t("ai.gecmis.acikEk") : "" }),
+                          accessibilityHint: open ? t("ai.gecmis.ayrintiKapat") : t("ai.gecmis.ayrintiAc"),
+                        })}
                   >
                     <View style={styles.cardHead}>
                       {/* UX-076: seçim kipinde başlık dokunuşu SEÇER (ayrıntı açmaz — iki eylem aynı dokunuşa bindirilmez). */}
                       {secim.secimModu ? (
-                        <TouchableOpacity
-                          style={[styles.onayKutusu, secim.secilimi(it.id) && styles.onayKutusuSecili]}
-                          onPress={() => secim.degistir(it.id)}
-                          accessibilityRole="checkbox"
-                          accessibilityState={{ checked: secim.secilimi(it.id) }}
-                          accessibilityLabel={t("ai.gecmis.secimEtiketi", { ad: it.module_label || it.module_id || "AI" })}
-                          testID={`ai-secim-${it.id}`}>
+                        <View style={[styles.onayKutusu, secim.secilimi(it.id) && styles.onayKutusuSecili]}>
                           {secim.secilimi(it.id) ? <Check color={colors.white} size={16} /> : null}
-                        </TouchableOpacity>
+                        </View>
                       ) : null}
                       <Brain color={colors.primary} size={18} />
                       <Text style={styles.module} numberOfLines={1}>{it.module_label || it.module_id || "AI"}</Text>

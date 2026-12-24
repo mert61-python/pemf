@@ -170,6 +170,7 @@
   },
   "sayfa": {
     "acEtiketi": "Open the page of {{name}} (details, recent sessions, AI result)",
+    "acEtiketiSeanssiz": "Open the page of {{name}} (details, AI result)",
     "adBelirsiz_one": "{{count}} older session with the same name does not say who it belongs to; it is not shown here.",
     "adBelirsiz_other": "{{count}} older sessions with the same name do not say who they belong to; they are not shown here.",
     "duzenle": "Edit",

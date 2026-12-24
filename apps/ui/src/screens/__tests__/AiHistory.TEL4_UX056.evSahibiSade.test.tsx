@@ -60,5 +60,11 @@ describe("TEL-4 / UX-056 — ev sahibinde sade AI geçmiş ayrıntısı", () => 
     expect(u.queryByText(T("ai.gecmis.guven", { yuzde: 82 }))).not.toBeNull();
     expect(u.queryByText(T("ai.gecmis.paylas"))).not.toBeNull();
     expect(u.queryByText(T("ai.hayvanSahibi.veterinereGonder"))).toBeNull();
+    // UX-104 (INC-D-70 TD-6): paylaş ayrıntının ÜSTÜNDE — teknik satırlardan ve hekim değerlendirmesinden önce (962 px kaydırma kusuru)
+    const json = JSON.stringify(u.toJSON());
+    const [paylas, guven, onayla] = ["ai-paylas-9", T("ai.gecmis.guven", { yuzde: 82 }), T("ai.pro.degerlendirme.onaylaEtiket")].map((x) => json.indexOf(x));
+    expect(paylas).toBeGreaterThan(-1);
+    expect(guven).toBeGreaterThan(paylas);
+    expect(onayla).toBeGreaterThan(paylas);
   });
 });

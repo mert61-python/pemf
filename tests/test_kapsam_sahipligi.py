@@ -430,3 +430,9 @@ def test_KRITIK_AI_gecmisi_KIMLIK_kapisi_TEK_kaynak_OB4():
         g = _usecallback_govdesi(src, ad)
         assert "if (kimlikYok)" in g, f"{ad} tek kaynak kimlik kapısını (kimlikYok) kullanmıyor"
         assert "!myEmail" not in g, f"{ad} kendi kimlik koşulunu taşıyor (iki kapı ayrışabilir)"
+    # INC-D-70 (TD-9): dördüncü yol — Seç kipinin toplu silmesi (düz async işlev)
+    bas = src.index("const secilenleriSil = async () => {")
+    g = src[bas : src.index("\n  };", bas)]
+    assert "if (kimlikYok)" in g and "!myEmail" not in g, (
+        "secilenleriSil tek kaynak kimlik kapısını (kimlikYok) kullanmıyor"
+    )

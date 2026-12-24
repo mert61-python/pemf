@@ -122,7 +122,7 @@ describe("UX-026 — TR: tek ad + ondalık virgül", () => {
         <TreatmentHistoryScreen />
       </LiveDataProvider>
     );
-    await waitFor(() => expect(u.queryAllByLabelText("Seans detayını aç").length).toBeGreaterThan(0));
+    await waitFor(() => expect(u.queryAllByLabelText(/^Seans detayını aç/).length).toBeGreaterThan(0));
     expect(u.queryByText(/0 mT/)).toBeNull(); // SHP-10: reçetesiz seansta mT parçası hiç yazılmaz
     expect(u.queryByText(/alan şiddeti/)).toBeNull();
   });

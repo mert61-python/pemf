@@ -47,6 +47,7 @@ import { TreatmentHistoryScreen, gunGruplari, seansDegerOzeti, seansSureMetni } 
 import { colors, touch } from "@/theme/tokens";
 import { csvIndir, digerMenusunuAc, disaAktarMenusunuAc, notuDuzenle, pdfIndir } from "./gecmisEkraniAparati";
 import { stil } from "./hastaEkraniAparati";
+import { profilSozlugu } from "@/utils/profilSozlugu";
 
 const T = (k: string, o?: Record<string, unknown>) => i18n.t(k as never, o as never) as unknown as string;
 const SEANS = (id: number, ad: string, ek: Record<string, unknown> = {}) => ({
@@ -145,6 +146,43 @@ describe("SHP-10 — üst şerit iki düğme + Dışa aktar menüsü", () => {
     expect(String(mockIndir.mock.calls[0][0])).toMatch(/export_pdf\?session_ids=7$/);
     expect(String(mockIndir.mock.calls[1][0])).toMatch(/export_csv\?session_ids=7$/);
     expect(mockIndir.mock.calls[0][1]).toBe("PEMF_Rapor_1_seans.pdf");
+  });
+
+  it("KRİTİK (KVKK; INC-D-70 TD-2): 'Tüm Klinik' kapsamında da Seç açıkken Excel YALNIZ seçilen seansı indirir — tüm döküm inmez", async () => {
+    const u = await ekran([SEANS(1, "Tekir"), SEANS(2, "Pamuk", { operator_email: "b@x.com" })]);
+    await act(async () => { fireEvent.press(u.getByLabelText(T("seans.gecmis.tumKapsamEtiketi", { tumKapsamKucuk: "klinik" }))); });
+    await act(async () => { fireEvent.press(u.getByTestId("gecmis-secim-kipi")); });
+    await act(async () => { fireEvent.press(u.getByTestId("gecmis-secim-2")); });
+    await disaAktarMenusunuAc(u);
+    expect(u.queryByText(T("seans.gecmis.csvIndirTumu"))).toBeNull();
+    expect(u.getByText(T("seans.gecmis.csvIndir", { count: 1 }))).toBeTruthy();
+    await csvIndir(u);
+    expect(String(mockIndir.mock.calls[0][0])).toMatch(/export_csv\?session_ids=2$/);
+  });
+
+  it("KRİTİK (INC-D-70 DG-9 / PUI-10): aynı gün iki kez gelirse (saat geri alınıp düzeltilmiş) arama eski grubu ekranda BIRAKMAZ", async () => {
+    const hata = jest.spyOn(console, "error").mockImplementation(() => undefined);
+    const u = await ekran([SEANS(3, "Tekir"), SEANS(2, "Pamuk", { session_date: "2026-12-20" }), SEANS(1, "Mia")]);
+    expect(u.getAllByTestId("gecmis-gun-21.12.2026")).toHaveLength(2);
+    await act(async () => { fireEvent.changeText(u.getByPlaceholderText(profilSozlugu({ researcher: false }).gecmisAraYer), "Pamuk"); });
+    expect(u.queryAllByTestId(/^gecmis-satir-/).map((x) => x.props.testID)).toEqual(["gecmis-satir-2"]);
+    expect(hata.mock.calls.filter((c) => String(c[0]).includes("same key"))).toEqual([]);
+    hata.mockRestore();
+  });
+
+  it("KRİTİK (INC-D-70 PUI-9): ekran okuyucu etiketi satırın içeriğini söyler (ad, saat, başlatma, özet, not); Seç kipinde eylem 'Kaydı seç'", async () => {
+    const u = await ekran([SEANS(1, "Tekir", { baslatma_turu: "toplu", bobin_araligi: "1-7", patient_notes: "Topallıyor" }), SEANS(2, "", { frequency_hz: null, intensity_mt: null }),
+      SEANS(3, "Mia", { baslatma_turu: "ai_pro", odak_amac: "en_yuksek" })]);
+    const etiket = (id: number) => u.getByTestId(`gecmis-ac-${id}`).props.accessibilityLabel as string;
+    const ozet = u.getByTestId("gecmis-ozet-1").props.children as string;
+    expect(etiket(1).startsWith(`${T("seans.gecmis.detayiAc")}, Tekir, 23:08, `)).toBe(true);
+    expect(etiket(1)).toContain(ozet);
+    expect(etiket(1).endsWith(T("seans.gecmis.notVar"))).toBe(true);
+    expect(within(u.getByTestId("gecmis-baslatma-1")).getAllByText(/./).every((x) => etiket(1).includes(String(x.props.children)))).toBe(true);
+    expect(etiket(3)).toContain(u.getByTestId("gecmis-amac-3").props.children as string); // AI Pro sürüş amacı da okunur
+    expect(etiket(2)).not.toMatch(/, ,|undefined|null|false|, $/);
+    await act(async () => { fireEvent.press(u.getByTestId("gecmis-secim-kipi")); });
+    expect(etiket(1).startsWith(`${T("seans.gecmis.kaydiSec")}, Tekir, 23:08`)).toBe(true);
   });
 
   it("KARŞIT: Seç kapalıyken yüklenmemiş sayfa varsa kapsam uyarısı AYNEN (PDF + Excel)", async () => {

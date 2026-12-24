@@ -120,7 +120,7 @@ describe("UX-076 — 'Geçmişi Sil' Seç kipinde", () => {
   it("KRİTİK: Seç kipinde kart dokunuşu SEÇER, ayrıntı AÇMAZ; liste boşalınca kip KAPANIR", async () => {
     const u = await ekran([kayit(1)]);
     await bas(u, "ai-secim-kipi");
-    await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kayitEtiketi", { ad: "Modül1", acik: "" }))); });
+    await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.secimEtiketi", { ad: "Modül1" }))); });
     expect(u.getByTestId("ai-secim-1").props.accessibilityState).toMatchObject({ checked: true });
     expect(u.queryByTestId("ai-paylas-1")).toBeNull(); // ayrıntı açılmadı
     await bas(u, "ai-secim-cubugu-sil");
@@ -173,5 +173,55 @@ describe("UX-076 — 'Geçmişi Sil' Seç kipinde", () => {
     expect(u.getByTestId("ai-secim-cubugu-sil").props.accessibilityState).toMatchObject({ disabled: true });
     await bas(u, "ai-secim-cubugu-sil");
     expect(mockApiPost).not.toHaveBeenCalled();
+  });
+});
+
+describe("INC-D-70 — Seç kipi düşük bulguları", () => {
+  it("KRİTİK (DG-8 / TD-7): kendi + sahipsiz karışık seçimde onay sahipsizi 'başka hekimin' saymaz", async () => {
+    const u = await ekran([kayit(1), kayit(2, { operator_email: "" })]);
+    await bas(u, "ai-secim-kipi");
+    await bas(u, "ai-secim-cubugu-tumunu");
+    await bas(u, "ai-secim-cubugu-sil");
+    expect((mockOnay.mock.calls[0] as unknown[])[1]).toContain("Başka bir hekime ait ya da sahipsiz 1 kayıt silinmeyecek.");
+    expect(mockApiPost.mock.calls.map((c) => (c[1] as { id: number }).id)).toEqual([1]);
+  });
+
+  it("KRİTİK (TD-8): yüklü sayfanın tamamı silinince eski kayıtlar yeniden okunur — 'kayıt yok' denmez", async () => {
+    const u = await ekran(Array.from({ length: 300 }, (_, i) => kayit(i + 1)));
+    await bas(u, "ai-secim-kipi");
+    await bas(u, "ai-secim-cubugu-tumunu");
+    mockVeri = [kayit(900)]; // sunucuda kalan eski kayıt
+    await bas(u, "ai-secim-cubugu-sil");
+    expect(mockApiPost).toHaveBeenCalledTimes(300);
+    expect(u.queryByText("özet-900")).not.toBeNull();
+  });
+
+  it("KARŞIT (TD-8): ekranda kayıt kaldıysa ya da yüklenmemiş kayıt yoksa liste yeniden okunmaz", async () => {
+    const u = await ekran(Array.from({ length: 300 }, (_, i) => kayit(i + 1)));
+    const okuma = () => mockApiGet.mock.calls.filter((c) => String(c[0]).startsWith("/ai/log")).length;
+    const once = okuma();
+    await bas(u, "ai-secim-kipi");
+    await bas(u, "ai-secim-1");
+    await bas(u, "ai-secim-cubugu-sil");
+    expect(okuma()).toBe(once);
+    u.unmount();
+    const v = await ekran([kayit(1)]);
+    const sonra = okuma();
+    await bas(v, "ai-secim-kipi");
+    await bas(v, "ai-secim-1");
+    await bas(v, "ai-secim-cubugu-sil");
+    expect(okuma()).toBe(sonra);
+  });
+
+  it("KRİTİK (PUI-8): Seç kipinde başlık onay kutusudur (seçili durumu + eylemi söyler); kip kapalıyken 'ayrıntı aç' düğmesi", async () => {
+    const u = await ekran([kayit(1)]);
+    const etiket = T("ai.gecmis.kayitEtiketi", { ad: "Modül1", acik: "" });
+    expect(u.getByLabelText(etiket).props).toMatchObject({ accessibilityRole: "button", accessibilityState: { expanded: false }, accessibilityHint: T("ai.gecmis.ayrintiAc") });
+    await bas(u, "ai-secim-kipi");
+    expect(u.queryByLabelText(etiket)).toBeNull();
+    const kutu = u.getByTestId("ai-secim-1").props;
+    expect(kutu).toMatchObject({ accessibilityRole: "checkbox", accessibilityState: { checked: false }, accessibilityLabel: T("ai.gecmis.secimEtiketi", { ad: "Modül1" }) });
+    expect(kutu.accessibilityHint).toBeUndefined();
+    expect(u.getAllByRole("checkbox")).toHaveLength(1); // iç içe ikinci onay kutusu yok
   });
 });

@@ -134,6 +134,8 @@ describe("UX-024 — hasta sayfası", () => {
 
   it("KRİTİK (ev sahibi): seans bölümü / Seans başlat / Geçmiş bağı YOK, geçmiş isteği GİTMEZ (seans sızmaz)", async () => {
     const u = await ekran(SAHIP);
+    // INC-D-70 (DG-10 / PUI-11): kartın ekran okuyucu etiketi de olmayan seans bölümünü VAAT ETMEZ
+    expect(u.getByTestId("hasta-kart-h1").props.accessibilityLabel).toBe("Mia sayfasını aç (bilgi, yapay zekâ sonucu)");
     await ac(u);
     const s = within(u.getByTestId("hasta-sayfasi"));
     expect(s.queryByTestId("hasta-sayfasi-seanslar")).toBeNull();
@@ -173,13 +175,22 @@ describe("UX-024 — hasta sayfası", () => {
     await ac(v);
     const s = within(v.getByTestId("hasta-sayfasi"));
     expect(s.getByText(`${T("hasta.kart.sahip")}${T("hasta.kart.belirtilmemis")}`)).toBeTruthy();
-    expect(s.queryByText(new RegExp(T("hasta.kart.kilo", { kilo: "" }).replace(/[()]/g, "")))).toBeNull();
+    // INC-D-70 (TD-4): RNTL metni sadeleştirir (kenar + yinelenen boşluk) → satır BAŞI sözcüğüyle aranır; Yaş da ölçülür
+    const satirBasi = (k: string, d: string) => new RegExp(`^${T(k, { [d]: "" }).split(":")[0]}:`);
+    expect(s.queryByText(satirBasi("hasta.kart.kilo", "kilo"))).toBeNull();
+    expect(s.queryByText(satirBasi("hasta.kart.yas", "yas"))).toBeNull();
     v.unmount();
+    mockHastalar = [HASTA("h1", "Mia", { weight: "4", age: "7" })];
+    const w = await ekran(VET);
+    await ac(w);
+    const dolu = within(w.getByTestId("hasta-sayfasi"));
+    expect(dolu.queryByText(satirBasi("hasta.kart.kilo", "kilo"))).not.toBeNull(); // ölçütün kendisi satırı GÖRÜR
+    expect(dolu.queryByText(satirBasi("hasta.kart.yas", "yas"))).not.toBeNull();
+    w.unmount();
     mockHastalar = [HASTA("h1", "Mia", { owner: "", vet_contact: "", species: "", breed: "" }), HASTA("h2", "Pamuk", { vet_contact: "Kontrol grubu" })];
     const a = await ekran(ARASTIRMA);
     await ac(a);
-    expect(within(a.getByTestId("hasta-sayfasi")).queryByText(new RegExp(T("hasta.kart.grup", { grup: "" })))).toBeNull();
-    expect(within(a.getByTestId("hasta-sayfasi")).queryByText("Tekir")).toBeNull(); // tür / ırk yok → alt başlık yok
+    expect(within(a.getByTestId("hasta-sayfasi")).queryByText(satirBasi("hasta.kart.grup", "grup"))).toBeNull();
     await act(async () => { fireEvent.press(a.getByTestId("hasta-sayfasi-kapat")); });
     await ac(a, "h2");
     expect(within(a.getByTestId("hasta-sayfasi")).queryByText(T("hasta.kart.not", { not: "Kontrol grubu" }))).not.toBeNull();

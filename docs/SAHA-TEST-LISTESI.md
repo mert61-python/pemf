@@ -142,8 +142,8 @@ Bu bölümdeki her başarısızlık yayını durdurur.
 |---|---|---|
 | 4.14 | Seans geçmişini CSV indir, Excel'de aç | "Durum" sütunu **Türkçe** ("Tamamlandı", "Acil Durduruldu", "Donanım Reddetti") — İngilizce `completed` YOK |
 | 4.15 | Türkçe karakterli hasta için seans PDF'i indir, aç | `ı ş ğ İ Ş Ğ` harfleri **doğru** basılır — siyah kutucuk YOK. Başlıklar/kalın yazılar dahil kontrol et |
-| 4.16 | Kapsam "Benim Seanslarım" iken dışa aktar | Düğme "**Görünenleri** Excel/CSV İndir" der ve gerçekten yalnız görünenleri indirir |
-| 4.17 | Kapsam "Tüm Klinik" iken dışa aktar | Düğme "**Tümünü** Excel/CSV İndir" der |
+| 4.16 | Kapsam "Benim Seanslarım" iken dışa aktar | "Dışa aktar ▾" menüsünde "Excel olarak indir · **N seans**" yazar (N = görünen seans sayısı) ve gerçekten yalnız görünenleri indirir |
+| 4.17 | Kapsam "Tüm Klinik" iken dışa aktar | "Dışa aktar ▾" menüsünde "Excel olarak indir · **tüm seanslar**" yazar |
 | 4.18 | AI analizi detayından "Sonucu paylaş (PDF)" | PDF açılır; sayısal detaylar ve hasta adı içinde |
 | 4.19 | Masaüstünde indirme düğmesine bas | Dosya gerçekten kaydedilir ve **nereye kaydedildiği söylenir** — sessiz ölüm yok |
 

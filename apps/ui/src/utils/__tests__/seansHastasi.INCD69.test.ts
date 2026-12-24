@@ -24,3 +24,11 @@ it("adTekMi: adaş (harf duyarsız) → false; tek ya da listede yok → true", 
   expect(adTekMi(liste, "Mia")).toBe(true);
   expect(adTekMi(liste, "Zeytin")).toBe(true);
 });
+
+it("KRİTİK (INC-D-70 DG-7): adın kenar boşluğu (telefon klavyesi) eski seansı hastasından KOPARMAZ; iki yönde de", () => {
+  const seans = { patient_uuid: null, patient_name: "Boncuk " };
+  expect(seansHastaEslesmesi(seans, { id: "h1", ad: "Boncuk", adTek: true })).toBe("evet");
+  expect(seansHastaEslesmesi({ ...seans, patient_name: "Boncuk" }, { id: "h1", ad: " boncuk ", adTek: true })).toBe("evet");
+  expect(seansHastaEslesmesi(seans, { id: "h1", ad: "Bon cuk", adTek: true })).toBe("hayir"); // iç boşluk ayrı addır
+  expect(adTekMi([{ name: "Boncuk " }, { name: "Boncuk" }], "Boncuk")).toBe(false); // iki adaş: belirsiz → tahmin edilmez
+});
