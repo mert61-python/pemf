@@ -591,6 +591,7 @@
     }
   },
   "bildirim": {
+    "acilDurdurTeyitsiz": "⛔ ACİL DURDUR doğrulanamadı — STOP komutu cihaz kartına ulaşmamış olabilir, bobinler durmamış olabilir. Cihazın gücünü kesin ya da USB kablosunu çıkarın.",
     "acilDurdurUygulandi": "Acil durdurma uygulandı",
     "aiProDozUretmedi": "⚠️ AI Pro: doz modeli geçerli doz üretmedi — bobinler bu karede SÜRÜLMEDİ (sürerse durdurulur). AI Pro'yu durdurup yeniden başlatın; tekrarlarsa teknik desteğe başvurun.",
     "aiProKabinYapilandirma": "⚠️ AI Pro: kabin yapılandırması okunamıyor — hedef doğrulanamadığı için bobinler SÜRÜLMEZ. Hayvanı yeniden konumlamak çözmez: kabin yapılandırma dosyasını (kurulum) kontrol edin ya da teknik desteğe başvurun.",
@@ -617,6 +618,7 @@
     "estopEspOnayYok": "⚠️ Bobin {{coil}}: acil durdurma ESP onayı GELMEDİ — bobini elle kontrol edin",
     "estopEspReddetti": "⚠️ Bobin {{coil}}: acil durdurma komutu ESP tarafından REDDEDİLDİ — bobini elle kontrol edin",
     "kapanisMandal": "🔒 Uygulama seans / bobin çalışırken kapatıldı — bobinler durduruldu, ACİL DURDUR mandalı kuruldu. Yeniden başlatmadan önce bobinleri kontrol edin ve \"Kilidi aç\"a basın.",
+    "kapanisMandalTeyitsiz": "🔒 Uygulama seans / bobin çalışırken kapatıldı — bobinlerin durduğu doğrulanamadı, ACİL DURDUR mandalı kuruldu. Yeniden başlatmadan önce bobinleri kontrol edin ve \"Kilidi aç\"a basın.",
     "kaynak": {
       "aiProBaslatilamadi": "AI Pro başlatılamadı — durdurma",
       "aiProDurdurma": "AI Pro durdurma",

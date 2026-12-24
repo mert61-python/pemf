@@ -591,6 +591,7 @@
     }
   },
   "bildirim": {
+    "acilDurdurTeyitsiz": "⛔ EMERGENCY STOP could not be verified — the STOP command may not have reached the device board, the coils may not have stopped. Cut the device's power or unplug the USB cable.",
     "acilDurdurUygulandi": "Emergency stop applied",
     "aiProDozUretmedi": "⚠️ AI Pro: the dose model did not produce a valid dose — the coils were NOT driven in this frame (if they were, they are stopped). Stop AI Pro and start it again; if it repeats, contact technical support.",
     "aiProKabinYapilandirma": "⚠️ AI Pro: the cabin configuration cannot be read — the coils will NOT be driven because the target cannot be verified. Repositioning the animal will not fix this: check the cabin configuration file (installation) or contact technical support.",
@@ -617,6 +618,7 @@
     "estopEspOnayYok": "⚠️ Coil {{coil}}: the ESP did NOT confirm the emergency stop — check the coil by hand",
     "estopEspReddetti": "⚠️ Coil {{coil}}: the emergency stop command was REJECTED by the ESP — check the coil by hand",
     "kapanisMandal": "🔒 The app was closed while a session / coil was running — the coils were stopped and the EMERGENCY STOP latch was set. Before restarting, check the coils and press \"Unlock\".",
+    "kapanisMandalTeyitsiz": "🔒 The app was closed while a session / coil was running — it could not be verified that the coils stopped, and the EMERGENCY STOP latch was set. Before restarting, check the coils and press \"Unlock\".",
     "kaynak": {
       "aiProBaslatilamadi": "AI Pro could not start — stop",
       "aiProDurdurma": "AI Pro stop",

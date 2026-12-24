@@ -1367,6 +1367,7 @@ def _stm_red_aktif_seansi_durdur(ham: str) -> bool:
                 else ceviri.t("bildirim.stmRedSeansDurdu", dil=d, neden=stm_red_mesaji(d))
             ),
             "error",
+            meta=live_state.cihaz_meta("BLD-3"),  # INC-D-52: seans kesildi → telefon da öğrenir
         )
         _emergency_stop_async(reason="stm_komut_reddi", mode="Duty Reddedildi" if _duty_var else "Firmware Uyuşmazlığı")
         return True
@@ -6032,10 +6033,8 @@ def _session_duration_watchdog():
                         ) == sess.get("session_id")
                     if not _still_same:
                         continue  # seans devralındı/durduruldu → bayat watchdog turu dokunmasın
-                    _bildir_teyitsiz_stop(
-                        _stop_session_coils(sess.get("coil_ids", list(range(1, 9))), yetkiyi_kes=True),  # D1.81
-                        lambda d: ceviri.t("bildirim.kaynak.sureDoldu", dil=d),
-                    )
+                    _teyitsiz = _stop_session_coils(sess.get("coil_ids", list(range(1, 9))), yetkiyi_kes=True)  # D1.81
+                    _bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.sureDoldu", dil=d))
                     with _session_lock:
                         if _active_session.get("session_id") == sess.get("session_id"):
                             _active_session["is_active"] = False
@@ -6055,12 +6054,14 @@ def _session_duration_watchdog():
                         )
                     except Exception:
                         pass
-                    # SHP-22: "seans bitti" (süre doldu) — zil + telefon (Seans kanalı); hasta adı YOK.
-                    _bildir(
-                        lambda d: ceviri.t("bildirim.seansTamamlandi", dil=d),
-                        "success",
-                        live_state.cihaz_meta("SEANS-BITTI"),
-                    )
+                    # SHP-22: "seans bitti" (süre doldu) — zil + telefon (Seans kanalı); hasta adı YOK. INC-D-52: STOP teyitsizse
+                    # "✅ tamamlandı" DENMEZ (yukarıdaki BLD-1 "HÂLÂ ÇALIŞIYOR olabilirler" ile çelişirdi).
+                    if not _teyitsiz:
+                        _bildir(
+                            lambda d: ceviri.t("bildirim.seansTamamlandi", dil=d),
+                            "success",
+                            live_state.cihaz_meta("SEANS-BITTI"),
+                        )
                     logging.info("Süre doldu → seans otomatik durduruldu (watchdog): %s", sess.get("session_id"))
         except Exception:
             _dongu_hatasini_bildir("session_duration_watchdog hata")
@@ -8425,16 +8426,36 @@ def _emergency_stop_all(reason: str = "manual", mode: str = "Acil Durdurma", kal
         logging.getLogger(__name__).error("E-stop: kart STOP'u REDDETTI (STM_NACK, kabul yok) — teyit YOK")
         try:
             if kalici:
-                _bildir(lambda d: "⛔ " + _stm32_kimlik.estop_kart_red_metni(d), "error")
+                _bildir(
+                    lambda d: "⛔ " + _stm32_kimlik.estop_kart_red_metni(d),
+                    "error",
+                    meta=live_state.cihaz_meta("BLD-1"),
+                )
         except Exception:
             logging.getLogger(__name__).exception("E-stop: kart reddi bildirilemedi (durdurma tamam)")
     elif _stm_yanitsiz:
         logging.getLogger(__name__).error("E-stop: kart STOP'a YANIT VERMEDI (tum-sifir STM_OK / NACK yok) — teyit YOK")
         try:
             if kalici:
-                _bildir(lambda d: "⛔ " + _stm32_kimlik.estop_kart_yanitsiz_metni(d), "error")
+                _bildir(
+                    lambda d: "⛔ " + _stm32_kimlik.estop_kart_yanitsiz_metni(d),
+                    "error",
+                    meta=live_state.cihaz_meta("BLD-1"),
+                )
         except Exception:
             logging.getLogger(__name__).exception("E-stop: kart yanitsizligi bildirilemedi (durdurma tamam)")
+    elif not (_stm_ok and _esp_ok):
+        # INC-D-52: STOP porta yazılamadı / kart programlanıyor / (ESP açıkken) yayın düştü — teyit yok ama iletisi de yoktu.
+        logging.getLogger(__name__).error("E-stop: durdurma TEYİT EDİLEMEDİ (STM=%s, ESP=%s)", _stm_ok, _esp_ok)
+        try:
+            if kalici:
+                _bildir(
+                    lambda d: ceviri.t("bildirim.acilDurdurTeyitsiz", dil=d),
+                    "error",
+                    meta=live_state.cihaz_meta("BLD-1"),
+                )
+        except Exception:
+            logging.getLogger(__name__).exception("E-stop: teyitsizlik bildirilemedi (durdurma tamam)")
     return {
         "status": _status,
         "confirmed": bool(_stm_ok and _esp_ok),
@@ -8519,9 +8540,13 @@ async def emergency_stop():
     # kalir; fonksiyon icindeki ESP publish'leri de paralel. ⚠️ O-1.1: KENDİ iş parçacığı — ortak havuz (`to_thread`)
     # asılı G/Ç ile doluyken ACİL DURDUR sıra beklemez.
     result = await _durdurma_is_parcaciginda(_emergency_stop_all, "manual", ad="estop-manual")
-    _bildir(
-        lambda d: ceviri.t("bildirim.acilDurdurUygulandi", dil=d), "error", meta=live_state.cihaz_meta("ACIL-DURDUR")
-    )
+    # INC-D-52: "uygulandı" YALNIZ teyitliyken — teyitsiz kolun uyarısı (BLD-1) `_emergency_stop_all`'dan çıktı.
+    if result.get("confirmed"):
+        _bildir(
+            lambda d: ceviri.t("bildirim.acilDurdurUygulandi", dil=d),
+            "error",
+            meta=live_state.cihaz_meta("ACIL-DURDUR"),
+        )
     return result
 
 
@@ -8563,7 +8588,16 @@ async def kapanis_durdur(request: Request):
     )
     result["mandalKalici"] = _kalici
     if _kalici:
-        _bildir(lambda d: ceviri.t("bildirim.kapanisMandal", dil=d), "error", meta=live_state.cihaz_meta("BLD-3"))
+        _teyitli = bool(result.get("confirmed"))  # INC-D-52: teyitsizken "bobinler durduruldu" DENMEZ
+        _bildir(
+            lambda d: (
+                ceviri.t("bildirim.kapanisMandal", dil=d)
+                if _teyitli
+                else ceviri.t("bildirim.kapanisMandalTeyitsiz", dil=d)
+            ),
+            "error",
+            meta=live_state.cihaz_meta("BLD-3"),
+        )
     return result
 
 

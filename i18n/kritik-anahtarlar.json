@@ -2174,6 +2174,13 @@
   },
   {
    "yuzey": "sunucu",
+   "anahtar": "bildirim.acilDurdurTeyitsiz",
+   "tur": "estop",
+   "kaynak": "apps/backend/servers/api_server.py",
+   "aciklama": "ACİL DURDUR doğrulanamadı: gücü kesin ya da USB'yi çıkarın"
+  },
+  {
+   "yuzey": "sunucu",
    "anahtar": "bildirim.mandalStmKopma",
    "tur": "estop",
    "kaynak": "apps/backend/servers/api_server.py",
@@ -2192,6 +2199,13 @@
    "tur": "estop",
    "kaynak": "apps/backend/servers/api_server.py",
    "aciklama": "uygulama bobin çalışırken kapandı: mandal kuruldu, bobinleri kontrol edin"
+  },
+  {
+   "yuzey": "sunucu",
+   "anahtar": "bildirim.kapanisMandalTeyitsiz",
+   "tur": "estop",
+   "kaynak": "apps/backend/servers/api_server.py",
+   "aciklama": "kapanışta bobinlerin durduğu doğrulanamadı: mandal kuruldu, bobinleri kontrol edin"
   },
   {
    "yuzey": "sunucu",

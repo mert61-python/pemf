@@ -44,7 +44,7 @@ def seans(monkeypatch):
     monkeypatch.setattr(
         api_server, "_emergency_stop_async", lambda reason="manual", mode="": estop_mandali.mandalla(reason)
     )
-    monkeypatch.setattr(api_server, "_bildir", lambda uret, level="info": None)
+    monkeypatch.setattr(api_server, "_bildir", lambda uret, level="info", meta=None: None)
     yield api_server, estop_mandali
     estop_mandali.sifirla("test")
     with api_server._session_lock:

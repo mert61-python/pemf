@@ -20,6 +20,7 @@ BEKLENEN = {
     "bildirim.telemetriYanitYokStopYok": "BLD-1",
     "bildirim.estopEspReddetti": "BLD-1",
     "bildirim.estopEspOnayYok": "BLD-1",
+    "bildirim.acilDurdurTeyitsiz": "BLD-1",  # INC-D-52
     "bildirim.asiriSicaklik": "BLD-2",
     "bildirim.termalKesme": "BLD-2",
     "bildirim.bobinAlarm": "BLD-2",
@@ -28,6 +29,8 @@ BEKLENEN = {
     "bildirim.stmKoptuSeansDurdu": "BLD-3",
     "bildirim.stmWatchdogSeansDurdu": "BLD-3",
     "bildirim.kapanisMandal": "BLD-3",
+    "bildirim.kapanisMandalTeyitsiz": "BLD-3",
+    "bildirim.stmRedSeansDurdu": "BLD-3",
     "bildirim.uykuSeansKesildi": None,  # K-d15: telefon `session.sleep_interrupted` abonesinden
     "bildirim.beklenmedikCalisiyordu": "BLD-4",
     "bildirim.seansIkiDakika": "BLD-5",
@@ -82,3 +85,95 @@ def test_BEKLENEN_turler_live_state_tablosunda():
 
     for t in {t.rstrip("?") for t in BEKLENEN.values() if t}:
         assert t in ls.CIHAZ_BILDIRIM_TURLERI, t
+
+
+# ── INC-D-52: `error` düzeyli HİÇBİR ileti telefondan sessizce düşmez (dinamik metin DAHİL) ───────────────────────────────────────────
+_SUNUCULAR = _KAYNAK.parent
+
+#: "dosya · işlev · metni üreten anahtar / çağrı" → neden YALNIZ zilde. Buraya satır eklemek bilinçli karardır; güvenlik iletisi EKLENMEZ.
+YALNIZ_ZIL = {
+    "api_server.py · _uyku_kesintisi_bildir · bildirim.uykuSeansKesildi": "telefon `session.sleep_interrupted` abonesinden (K-d15)",
+    "api_server.py · _stm_duty_reddini_isle · stm_duty_reddi_metni": "aynı reddin tekrarı; seansı durduran ilk ileti telefona gitti",
+    "api_server.py · _stm_duty_reddini_isle · _duty_cikislar_metni": "seans YOK: operatör elle sürüşte ekranın başında",
+    "api_server.py · _handle_backend_event · stm_red_mesaji": "seans YOK: kart komutu kabul etmedi, sürüş başlamadı",
+    "api_server.py · _handle_backend_event · _push_notification:_ham": "seans YOK: kart komutu kabul etmedi, sürüş başlamadı",
+    "api_server.py · _on_mqtt_message_api · bildirim.selfTestBasarisiz": "ESP açılış testi, sürüş yok",
+    "api_server.py · _on_mqtt_message_api · bildirim.komutReddetti": "ESP komutu almadı, bobin başlamadı",
+    "api_server.py · _start_ack_watch · bildirim.startReddedildi": "ESP başlatmayı almadı, bobin çalışmıyor",
+    "api_server.py · _start_ack_watch · bildirim.kosuKaydiDuzeltildi": "ESP başlatmayı almadı, bobin çalışmıyor",
+    "api_server.py · estop_mandalini_sifirla · yazim.get": "mandal dosyası yazılamadı: kurulum arızası, bobin durumu değil",
+    "api_server.py ·  · yazim.get": "mandal dosyası yazılamadı: kurulum arızası, bobin durumu değil",
+    "ai_router.py · _kabin_okunamaz_bildir · bildirim.aiProKabinYapilandirma": "AI Pro kendiliğinden durdu → BLD-6 (G6b, ai_router)",
+    "ai_router.py · _doz_hatasi_bildir · bildirim.aiProDozUretmedi": "AI Pro kendiliğinden durdu → BLD-6 (G6b, ai_router)",
+}
+
+
+def _metin_kaynaklari(ifade: ast.AST) -> set:
+    """Metin nereden geliyor: katalog anahtarları + (anahtar yoksa) metni üreten çağrıların adı."""
+    anahtar = {
+        n.value
+        for n in ast.walk(ifade)
+        if isinstance(n, ast.Constant) and isinstance(n.value, str) and re.fullmatch(r"[a-z]+(\.\w+)+", n.value)
+    }
+    if anahtar:
+        return anahtar
+    cagri = set()
+    for n in ast.walk(ifade):
+        if isinstance(n, ast.Call):
+            if isinstance(n.func, ast.Name):
+                cagri.add(n.func.id)
+            elif isinstance(n.func, ast.Attribute):
+                cagri.add("yazim.get" if n.func.attr == "get" else n.func.attr)
+    return cagri or {f"_push_notification:{getattr(ifade, 'id', '?')}"}
+
+
+def _duzey(c: ast.Call):
+    return c.args[1] if len(c.args) > 1 else next((k.value for k in c.keywords if k.arg == "level"), None)
+
+
+def _meta_siz_hatalar(kaynak: str, dosya: str) -> set:
+    """`error` düzeyine çıkabilen, meta'sız her bildirim çağrısı → "dosya · işlev · metin kaynağı"."""
+    bulunan: set = set()
+
+    def gez(dugum, islev):
+        for c in ast.iter_child_nodes(dugum):
+            ic = c.name if isinstance(c, (ast.FunctionDef, ast.AsyncFunctionDef)) else islev
+            if ic != "_bildir" and isinstance(c, ast.Call) and c.args:
+                ad = getattr(c.func, "id", getattr(c.func, "attr", ""))
+                duzey = _duzey(c)
+                hata = duzey is not None and any(
+                    isinstance(n, ast.Constant) and n.value == "error" for n in ast.walk(duzey)
+                )
+                if ad in ("_bildir", "_push_notification") and hata and _meta_turu(c) is None:
+                    bulunan.update(f"{dosya} · {ic} · {k}" for k in _metin_kaynaklari(c.args[0]))
+            gez(c, ic)
+
+    gez(ast.parse(kaynak), "")
+    return bulunan
+
+
+def test_KRITIK_INCD52_error_duzeyli_her_ileti_META_li_ya_da_gerekceli_YALNIZ_ZIL():
+    bulunan: set = set()
+    for p in sorted(_SUNUCULAR.glob("*.py")):
+        bulunan |= _meta_siz_hatalar(p.read_text(encoding="utf-8"), p.name)
+    assert bulunan - set(YALNIZ_ZIL) == set(), (
+        "telefona gitmeyen `error` iletisi: meta ver ya da gerekçeyle YALNIZ_ZIL'e yaz"
+    )
+    assert set(YALNIZ_ZIL) - bulunan == set(), "YALNIZ_ZIL'de artık olmayan çağrı: satırı sil"
+
+
+def test_INCD52_kapi_DINAMIK_metni_ve_kosullu_duzeyi_gorur():
+    """Kapının kendisi: katalog anahtarı taşımayan çağrı (kart kimliği metni), koşullu düzey, adla verilen düzey."""
+    k = (
+        "def f(a):\n"
+        "    _bildir(lambda d: '⛔ ' + _stm32_kimlik.estop_kart_red_metni(d), 'error')\n"
+        "    _bildir(lambda d: ceviri.t('bildirim.x', dil=d), 'error' if a else 'info')\n"
+        "    _bildir(lambda d: ceviri.t('bildirim.y', dil=d), level='error')\n"
+        "    _bildir(lambda d: ceviri.t('bildirim.z', dil=d), 'error', meta=live_state.cihaz_meta('BLD-1'))\n"
+        "    _bildir(lambda d: ceviri.t('bildirim.w', dil=d), 'warning')\n"
+    )
+    assert _meta_siz_hatalar(k, "x.py") == {
+        "x.py · f · estop_kart_red_metni",
+        "x.py · f · bildirim.x",
+        "x.py · f · bildirim.y",
+    }
