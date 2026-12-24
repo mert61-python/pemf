@@ -235,7 +235,7 @@
       "rnaCsvOkunamadi": "CSV okunamadı — beklenen: satır = hasta, sütun = gen, 1. sütun hasta kimliği; dosyanın virgülle ayrılmış metin olduğunu denetleyin.",
       "rnaCsvYok": "CSV verisi bulunamadı — bir .csv dosyası seçin.",
       "scratchKurulum": "Yara kapanma modeli bu kurulumda hazır değil — GPU AI servisi ya da model paketi gerekli.",
-      "scratchMesgul": "Şu anda başka bir yara-kapanma analizi sürüyor — birazdan yeniden deneyin.",
+      "scratchMesgul": "Yara-kapanma modeli şu anda meşgul (model hazırlanıyor ya da başka bir analiz sürüyor) — birazdan yeniden deneyin.",
       "scratchYonu": "scratch_yonu 'dikey' ya da 'yatay' olmalı",
       "segmentasyon": "Segmentasyon hatası",
       "sesAnaliz": "Ses analiz hatası",

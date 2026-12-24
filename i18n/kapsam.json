@@ -6256,7 +6256,15 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Şu anda başka bir yara-kapanma analizi sürüyor — birazdan yeniden deneyin.",
+     "sonra": [
+      "ai.hata.scratchMesgul"
+     ],
+     "gerekce": "INC-B-34 DOG-1 (istem 136B G5b-4a2, Y688): ısıtma tek-iş kilidini tutarken de 429 — ileti iki gerçek nedeni söyler (model hazırlanıyor ya da başka analiz); bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    }
+   ],
    "not": "I18N-0 pilotu KISMİ (dilim: PDF başlık/bilgi/altbilgi · AI sonuç metni) — dosyanın kalanı bekliyor"
   },
   "apps/backend/utils/image_domain.py": {

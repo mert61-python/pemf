@@ -215,7 +215,12 @@ ESKI = [
         {},
         "Yara kapanma modeli bu kurulumda hazır değil — GPU AI servisi ya da model paketi gerekli.",
     ),
-    ("ai.hata.scratchMesgul", {}, "Şu anda başka bir yara-kapanma analizi sürüyor — birazdan yeniden deneyin."),
+    # INC-B-34 DOG-1 (Y688) TR DEĞİŞTİ: ısıtma sürerken de 429 — iki gerçek neden
+    (
+        "ai.hata.scratchMesgul",
+        {},
+        "Yara-kapanma modeli şu anda meşgul (model hazırlanıyor ya da başka bir analiz sürüyor) — birazdan yeniden deneyin.",
+    ),
     ("ai.hata.gecersizParametre", {}, "Geçersiz parametre"),
     (
         "ai.hata.petriPlakaDegil",
