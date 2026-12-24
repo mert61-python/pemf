@@ -21,7 +21,7 @@
  * bir sonrakinde arızayı yeniden doğururdu — bu deponun tekrar eden sınıfı.
  */
 import { useState } from "react";
-import { StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity } from "react-native";
+import { StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, ViewStyle } from "react-native";
 import { colors, typography } from "@/theme/tokens";
 import { kirpikOlabilir } from "@/utils/metinKirpma";
 import { useTranslation } from "react-i18next";
@@ -30,6 +30,7 @@ export function GenisletilebilirMetin({
   children,
   satir = 2,
   style,
+  kapStili,
   testID,
   acEtiketi,
   kapatEtiketi,
@@ -38,6 +39,8 @@ export function GenisletilebilirMetin({
   /** Kapalıyken gösterilecek satır sayısı (eski `numberOfLines` değeri ne ise o). */
   satir?: number;
   style?: StyleProp<TextStyle>;
+  /** INC-A-18: dokunulabilir KABIN stili (ör. en az dokunma hedefi) — satır sınırlı metne minHeight verilmez (web line-clamp kırpıntısı). */
+  kapStili?: StyleProp<ViewStyle>;
   testID?: string;
   acEtiketi?: string;
   kapatEtiketi?: string;
@@ -53,6 +56,7 @@ export function GenisletilebilirMetin({
       accessibilityState={{ expanded: acik }}
       accessibilityHint={acik ? t("kabuk.genisletilebilir.kisaltIpucu") : t("kabuk.genisletilebilir.tamamiIpucu")}
       activeOpacity={0.7}
+      style={kapStili}
       testID={testID}
     >
       {/* ⚠️ `numberOfLines` AÇIKKEN `undefined` OLMALI, 0 DEĞİL: React Native'de 0 da

@@ -124,6 +124,7 @@ function NotificationItem({ notification: n, compact }: { notification: AppNotif
           // INC-A-11: sıkışık kipte (Ana Ekran) de iki satır — tek satır uzun bildirimi baştan kesiyordu (tamamı yine dokununca açılır).
           satir={compact ? 2 : 3}
           style={StyleSheet.flatten([styles.itemMsg, compact && styles.itemMsgCompact])}
+          kapStili={styles.itemMsgKap}
           testID="bildirim-metni"
         >
           {metin}
@@ -195,8 +196,10 @@ const styles = StyleSheet.create({
   },
   itemIcon: { fontSize: rf(14), marginTop: 1 },
   itemBody: { flex: 1, gap: 2 },
-  // INC-A-11: metin en az dokunma hedefi yüksekliğinde → genişlet / daralt düğmesi (metin + varsa "Tümünü gör") her durumda ≥ 44 px (37 idi).
-  itemMsg: { color: colors.text, fontSize: typography.small, lineHeight: rf(18), minHeight: touch.min },
+  // INC-A-11 → INC-A-18: genişlet / daralt düğmesinin KABI en az dokunma hedefi (≥ 44 px; 37 idi) — satır sınırlı metne minHeight verilmez
+  // (web'de line-clamp + minHeight kırpılan 3. satırın üstünü gösterebiliyordu).
+  itemMsg: { color: colors.text, fontSize: typography.small, lineHeight: rf(18) },
+  itemMsgKap: { minHeight: touch.min, justifyContent: "center" },
   itemMsgCompact: { fontSize: rf(12) },
   itemTime: { color: colors.textMuted, fontSize: rf(11) },
 

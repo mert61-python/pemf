@@ -36,13 +36,13 @@ beforeEach(() => {
 });
 
 describe.each([true, false])("INC-A-11 — bildirim satırı dokunma hedefi (sıkışık=%s)", (sikisik) => {
-  it("KRİTİK: her bildirimin metni (dolayısıyla genişlet düğmesi) en az dokunma hedefi yüksekliğinde", async () => {
+  it("KRİTİK: her bildirimin genişlet düğmesi (kap — INC-A-18) en az dokunma hedefi yüksekliğinde", async () => {
     const u = render(<NotificationCenter compact={sikisik} />);
-    await waitFor(() => u.getAllByTestId("bildirim-metni-metin"));
-    const metinler = u.getAllByTestId("bildirim-metni-metin");
+    await waitFor(() => u.getAllByTestId("bildirim-metni"));
+    const metinler = u.getAllByTestId("bildirim-metni");
     expect(metinler).toHaveLength(2);
     for (const m of metinler) {
-      const st = StyleSheet.flatten(m.props.style) as { minHeight?: number };
+      const st = (StyleSheet.flatten(m.props.style) ?? {}) as { minHeight?: number };
       expect(st.minHeight ?? 0).toBeGreaterThanOrEqual(touch.min);
     }
   });
