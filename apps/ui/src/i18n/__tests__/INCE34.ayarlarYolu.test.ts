@@ -48,6 +48,12 @@ describe.each(["tr", "en"] as const)("INC-E-34 (3) (%s): Ayarlar'a yol tarif ede
     expect(durum).toEqual([...BEKLEYEN].map((k) => [k, true, true]));
   });
 
+  // INC-E-38 (4) (Y686, R4a-13 TD-2): destek / kurulum belgeleri de taranır (yalnız Türkçe yazılı).
+  it("INC-E-38 (4): destek belgeleri (RUNBOOK, moduller/README) taranır — Ayarlar yolları görülür (yalnız TR)", () => {
+    const belge = degerler(dil).filter(([k, v]) => k.startsWith("belge:") && v.includes("Ayarlar →")).map(([k]) => k.replace(/:\d+$/, ""));
+    expect([...new Set(belge)].sort()).toEqual(dil === "tr" ? ["belge:docs/RUNBOOK.md", "belge:moduller/README.md"] : []);
+  });
+
   it("INC-E-37 (7): site katalogları (apps/web) taranır — KVKK metnindeki Ayarlar yolu görülür", () => {
     const web = degerler(dil).filter(([k]) => k.startsWith("web:"));
     expect(web.some(([k]) => k.startsWith("web:yasal."))).toBe(true);

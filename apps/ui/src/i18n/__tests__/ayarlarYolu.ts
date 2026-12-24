@@ -36,12 +36,26 @@ function dizinKatalogu(dizin: string, onek: string, cikti: [string, string][]): 
   }
 }
 
-/** Bir dilin bütün katalog değerleri: arayüz `<ad alanı>.<anahtar>`, sunucu `sunucu:<anahtar>`, site `web:<ad alanı>.<anahtar>`. */
+/**
+ * INC-E-38 (4) (Y686, R4a-13 TD-2): Ayarlar'a yol tarif eden DESTEK / KURULUM belgeleri (yalnız Türkçe) — B5'ten sonra "Ayarlar → Veri
+ * Saklama" / "Ayarlar → Geliştirici modülleri" diyorlardı. Liste bilinçli dar: plan / tarihî belgeler (eski ekran adlarını alıntılar) DIŞI.
+ */
+export const BELGELER = ["docs/RUNBOOK.md", "moduller/README.md"];
+
+/**
+ * Bir dilin bütün katalog değerleri: arayüz `<ad alanı>.<anahtar>`, sunucu `sunucu:<anahtar>`, site `web:<ad alanı>.<anahtar>`; TR'de ayrıca
+ * belge satırları `belge:<yol>:<satır>`.
+ */
 export function degerler(dil: Dil): [string, string][] {
   const cikti: [string, string][] = [];
   dizinKatalogu(path.join(KOK, "apps/ui/src/i18n", dil), "", cikti);
   for (const [k, v] of duzle(okuJson(path.join(KOK, "apps/backend/i18n", `${dil}.json`)), "", [])) cikti.push([`sunucu:${k}`, v]);
   dizinKatalogu(path.join(KOK, "apps/web/src/i18n", dil), "web:", cikti);
+  if (dil === "tr") {
+    for (const b of BELGELER) {
+      fs.readFileSync(path.join(KOK, b), "utf-8").split(/\r?\n/).forEach((satir, i) => cikti.push([`belge:${b}:${i + 1}`, satir]));
+    }
+  }
   return cikti;
 }
 
