@@ -4,8 +4,9 @@
  * ====================================================================
  * KUSUR: Hastalar listesinde karta dokununca hiçbir şey açılmıyordu; yalnız üç yazısız simge vardı, hastanın geçmişine giden yol yoktu.
  * Karta dokun → bu sayfa: bilgi · son seanslar · son yapay zekâ sonucu · [▶ Seans başlat] [Düzenle] [Sil] (yazılı).
- * - Son seanslar Geçmiş listesinden (`/history/`, profil süzgeci sunucuda — `X-PEMF-Profil`) adla süzülür; en çok 5; "Tüm seansları Geçmiş'te
- *   gör ›" Geçmiş'i bu hastanın GÖRÜNÜR süzgeciyle açar (UX-013 tek kullanımlık istek).
+ * - Son seanslar Geçmiş listesinden (`/history/`, profil süzgeci sunucuda — `X-PEMF-Profil`) KİMLİKLE süzülür (INC-D-69, `seansHastasi`); en çok
+ *   5; "Tüm seansları Geçmiş'te gör ›" Geçmiş'i bu hastanın GÖRÜNÜR süzgeciyle açar (UX-013 tek kullanımlık istek).
+ * - "Kayıtlı seans yok" YALNIZ doğruyken yazılır: bakılan sayfa doluysa "daha eski kayıtlar olabilir", "Benim" kapsamında "kendi seanslarınız".
  * - Ev sahibine seans / cihaz kaydı SIZMAZ (Geçmiş'te seanslar sekmesi yok — `gecmisSekmeleri`): çağıran `seanslarGoster` vermez.
  * - Eylemler çağıranın (PatientScreen) mevcut işlevleridir — silme / düzenleme / başlatma kuralları AYNEN orada (kimlik, Y92, Y349).
  */
@@ -14,20 +15,24 @@ import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TouchableOpacit
 import { useTranslation } from "react-i18next";
 import { apiGet } from "@/services/apiClient";
 import { useSurusteKapananPencere } from "@/hooks/useSurusteKapananPencere";
-import { aramaNormalize } from "@/utils/aramaNormalize";
 import { colors, layoutMax, radius, rs, spacing, touch, typography } from "@/theme/tokens";
 import { seansDurumTonu } from "@/utils/seansDurumTonu";
 import { inScope, type PatientScope } from "@/utils/patientScope";
+import { seansHastaEslesmesi } from "@/utils/seansHastasi";
 import { seansSureMetni, seansTarihi, statusEtiketi } from "@/utils/seansSatiri";
 
 /** Son seanslar listesinin en çok satırı (fazlası "Tüm seanslar" ile Geçmiş'te). */
 export const HASTA_SAYFASI_SEANS = 5;
+/** Bakılan en yeni seans sayısı (tek sayfa) — sayfa DOLU geldiyse daha eskisi olabilir. */
+export const HASTA_SAYFASI_BAKILAN = 50;
 
 
 const TON_RENGI = { iyi: colors.success, dikkat: colors.warning, gri: colors.textMuted, kotu: colors.danger, suruyor: colors.primary } as const;
 
 export function HastaSayfasi({
+  id,
   ad,
+  adTek,
   altBaslik,
   bilgiler,
   sonAnaliz,
@@ -38,8 +43,12 @@ export function HastaSayfasi({
   onSil,
   onClose,
 }: {
+  /** Hastanın kimliği — seanslar bununla eşlenir (kimliksiz eski kayıtta yok). */
+  id?: string | null;
   /** Hasta / örnek / hayvan adı (sayfa yalnız açıkken çizilir — çağıran söker). */
   ad: string;
+  /** Bu ad kayıtlı hastalar içinde tek mi (`adTekMi`). */
+  adTek: boolean;
   altBaslik: string;
   /** Çağıranın kartla AYNI kuralla hazırladığı dolu bilgi satırları (profil sözlüğü orada). */
   bilgiler: string[];
@@ -54,7 +63,7 @@ export function HastaSayfasi({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const [seanslar, setSeanslar] = useState<any[] | null | "hata">(null);
+  const [okunan, setOkunan] = useState<any[] | null | "hata">(null);
   const seanslarGoster = onTumSeanslar !== undefined;
   // INC-D-68 (Y221): telefonda bu pencere kabuğun ACİL DURDUR'unu örter → sürüşte / belirsizlikte çizilmez, açıksa kapanır.
   const acik = useSurusteKapananPencere(true, onClose);
@@ -62,15 +71,19 @@ export function HastaSayfasi({
   useEffect(() => {
     if (!seanslarGoster) return undefined;
     let canli = true;
-    setSeanslar(null);
-    void apiGet<any[] | null>("/history/?limit=50", null, { silent: true }).then((liste) => {
-      if (!canli) return;
-      if (!Array.isArray(liste)) { setSeanslar("hata"); return; }
-      const n = aramaNormalize(ad);
-      setSeanslar(liste.filter((s) => inScope(s, kapsam.scope, kapsam.myEmail) && aramaNormalize(s.patient_name) === n).slice(0, HASTA_SAYFASI_SEANS));
+    setOkunan(null);
+    void apiGet<any[] | null>(`/history/?limit=${HASTA_SAYFASI_BAKILAN}`, null, { silent: true }).then((liste) => {
+      if (canli) setOkunan(Array.isArray(liste) ? liste : "hata");
     });
     return () => { canli = false; };
-  }, [seanslarGoster, ad, kapsam.scope, kapsam.myEmail]);
+  }, [seanslarGoster]);
+
+  // Süzme ÇİZERKEN (kimlik, kapsam ya da hasta listesi sonradan değişirse yanıt beklenmeden yeniden süzülür).
+  const kapsamdakiler = Array.isArray(okunan) ? okunan.filter((s) => inScope(s, kapsam.scope, kapsam.myEmail)) : [];
+  const eslesme = (s: any) => seansHastaEslesmesi(s, { id, ad, adTek });
+  const seanslar = kapsamdakiler.filter((s) => eslesme(s) === "evet").slice(0, HASTA_SAYFASI_SEANS);
+  const belirsiz = kapsamdakiler.filter((s) => eslesme(s) === "belirsiz").length;
+  const eskisiOlabilir = Array.isArray(okunan) && okunan.length >= HASTA_SAYFASI_BAKILAN && seanslar.length < HASTA_SAYFASI_SEANS;
 
   return (
     <Modal visible={acik} transparent animationType="slide" onRequestClose={onClose}>
@@ -95,12 +108,12 @@ export function HastaSayfasi({
             {seanslarGoster ? (
               <View style={styles.bolum} testID="hasta-sayfasi-seanslar">
                 <Text style={styles.bolumBaslik} accessibilityRole="header">{t("hasta.sayfa.sonSeanslar")}</Text>
-                {seanslar === null ? (
+                {okunan === null ? (
                   <ActivityIndicator color={colors.primary} />
-                ) : seanslar === "hata" ? (
+                ) : okunan === "hata" ? (
                   <Text style={styles.soluk}>{t("hasta.sayfa.seanslarYuklenemedi")}</Text>
                 ) : seanslar.length === 0 ? (
-                  <Text style={styles.soluk}>{t("hasta.sayfa.seansYok")}</Text>
+                  eskisiOlabilir ? null : <Text style={styles.soluk}>{kapsam.scope === "all" ? t("hasta.sayfa.seansYok") : t("hasta.sayfa.seansYokBenim")}</Text>
                 ) : (
                   seanslar.map((s) => {
                     const sure = seansSureMetni(t, s);
@@ -114,6 +127,8 @@ export function HastaSayfasi({
                     );
                   })
                 )}
+                {eskisiOlabilir ? <Text style={styles.soluk} testID="hasta-sayfasi-eskisi-olabilir">{t("hasta.sayfa.yalnizSonlar", { n: HASTA_SAYFASI_BAKILAN })}</Text> : null}
+                {belirsiz > 0 ? <Text style={styles.soluk} testID="hasta-sayfasi-ad-belirsiz">{t("hasta.sayfa.adBelirsiz", { count: belirsiz })}</Text> : null}
                 <TouchableOpacity style={styles.bag} onPress={onTumSeanslar} accessibilityRole="link" testID="hasta-sayfasi-tum-seanslar">
                   <Text style={styles.bagYazi}>{t("hasta.sayfa.tumSeanslar")}</Text>
                 </TouchableOpacity>

@@ -170,12 +170,16 @@
   },
   "sayfa": {
     "acEtiketi": "{{name}} sayfasını aç (bilgi, son seanslar, yapay zekâ sonucu)",
+    "adBelirsiz_one": "Adı aynı olan {{count}} eski seansın kime ait olduğu kayıtta yazmıyor; burada gösterilmedi.",
+    "adBelirsiz_other": "Adı aynı olan {{count}} eski seansın kime ait olduğu kayıtta yazmıyor; burada gösterilmedi.",
     "duzenle": "Düzenle",
     "seansBaslat": "▶ Seans başlat",
     "seansYok": "Kayıtlı seans yok.",
+    "seansYokBenim": "Kendi seanslarınız arasında kayıt yok.",
     "seanslarYuklenemedi": "Seanslar yüklenemedi.",
     "sonSeanslar": "Son seanslar",
-    "tumSeanslar": "Tüm seansları Geçmiş'te gör ›"
+    "tumSeanslar": "Tüm seansları Geçmiş'te gör ›",
+    "yalnizSonlar": "Yalnız son {{n}} seansa bakıldı — daha eski kayıtlar olabilir, Geçmiş'te bakın."
   },
   "sil": {
     "baslik": "Hasta Sil",

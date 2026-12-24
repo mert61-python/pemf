@@ -20,6 +20,7 @@ import { useAuth } from "@/context/AuthContext";
 import { canAccess, gecmisSekmeleri } from "@/config/access";
 import { HastaSayfasi } from "@/components/domain/HastaSayfasi";
 import { gecmisHastaSuzgeciIste } from "@/utils/gecmisHastaSuzgeci";
+import { adTekMi } from "@/utils/seansHastasi";
 import {
   canChooseScope,
   eklemeKimlikIstemiMetni,
@@ -376,6 +377,9 @@ export function PatientScreen() {
 
   // UX-024 (Y562): karta dokununca HASTA SAYFASI (bilgi · son seanslar · son yapay zekâ sonucu · yazılı eylemler). null → kapalı.
   const [acikHasta, setAcikHasta] = useState<Patient | null>(null);
+  // INC-D-69 (2) (Y103): kimlik düşünce (otomatik kilit) ya da operatör değişince açık sayfa KAPANIR — hasta / sahip adı kilitli ekranda kalmaz,
+  // "Seans başlat" kimliksiz seçim kurmaz; aynı kişi geri gelince de kendiliğinden açılmaz.
+  useEffect(() => { setAcikHasta(null); }, [myEmail]);
   // Ev sahibine seans / cihaz kaydı SIZMAZ: seans bölümü yalnız Geçmiş'te seanslar sekmesi olan profilde (`gecmisSekmeleri`, tek kaynak).
   const seanslarGorunur = gecmisSekmeleri(userMode).includes("seanslar");
   /** Kartın AYNI kuralıyla dolu bilgi satırları (araştırmada Grup / Not; klinikte Sahip (ev sahibinde yok) · Kilo · Yaş). */
@@ -393,13 +397,19 @@ export function PatientScreen() {
     const ozet = sonAnalizOzeti(hastaninSonAnalizi(sonAnalizler, h));
     return (
       <HastaSayfasi
+        id={h.id}
         ad={h.name}
+        adTek={adTekMi(patients, h.name)}
         altBaslik={turIrk(h)}
         bilgiler={hastaBilgileri(h)}
         sonAnaliz={ozet ? t("hasta.kart.sonAnaliz", { ozet }) : null}
         kapsam={{ scope: etkinScope, myEmail }}
         onSeansBaslat={canAccess(userMode, "control") ? () => { setAcikHasta(null); handleStartSession(h); } : undefined}
-        onTumSeanslar={seanslarGorunur ? () => { gecmisHastaSuzgeciIste(h.name); setAcikHasta(null); navigateTo("gecmis"); } : undefined}
+        onTumSeanslar={seanslarGorunur ? () => {
+          gecmisHastaSuzgeciIste({ id: h.id, ad: h.name, adTek: adTekMi(patients, h.name), kapsam: etkinScope === "all" ? "all" : "mine" });
+          setAcikHasta(null);
+          navigateTo("gecmis");
+        } : undefined}
         onDuzenle={() => { setAcikHasta(null); handleEdit(h); }}
         onSil={() => { setAcikHasta(null); void handleDelete(h.id!); }}
         onClose={() => setAcikHasta(null)}

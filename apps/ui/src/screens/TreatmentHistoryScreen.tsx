@@ -11,8 +11,9 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { useAuth } from "@/context/AuthContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
-import { aramaEslesir, aramaNormalize } from "@/utils/aramaNormalize";
+import { aramaEslesir } from "@/utils/aramaNormalize";
 import { gecmisHastaSuzgeciAl } from "@/utils/gecmisHastaSuzgeci";
+import { seansHastaEslesmesi } from "@/utils/seansHastasi";
 import { hedefEtiketi, modEtiketi, surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
 import {
   inScope,
@@ -84,8 +85,14 @@ export function TreatmentHistoryScreen() {
   const { userMode, isExpert, isResearcher } = useUserMode();
   // SG.G1: kapsam düğmesinin dili profile göre (araştırmada "Tüm Ekip"; liste zaten profile göre ayrı — `X-PEMF-Profil`).
   const SK = profilSozlugu({ researcher: !!isResearcher });
-  // Klinik-içi görünüm: "mine" = benim başlattığım seanslar (+ sahipsiz eski), "all" = tüm klinik.
-  const [scope, setScope] = useState<"mine" | "all">("mine");
+  // UX-013 (Y562): arama kutusu KENDİLİĞİNDEN dolmaz (eskiden Kontrol'de seçilen hastanın adı yazılıyordu — 13 seanstan 3'ü görünüyor, süzgeç
+  // fark edilmiyordu). Bilerek istenen hasta süzgeci (hasta sayfası → "Tüm seanslar") GÖRÜNÜR çiptir ("Hasta: Boncuk ✕"), tek kullanımlık.
+  const [hastaSuzgeci, setHastaSuzgeci] = useState(() => gecmisHastaSuzgeciAl());
+  // INC-D-69 (2) sınıfı (Y103): kimlik düşünce hasta adı taşıyan çip de kalkar.
+  useEffect(() => { if (!myEmail) setHastaSuzgeci(null); }, [myEmail]);
+  // Klinik-içi görünüm: "mine" = benim başlattığım seanslar (+ sahipsiz eski), "all" = tüm klinik. INC-D-69 (5): hasta sayfasından gelindiyse
+  // O sayfanın kapsamı — "Tüm Klinik"te görülen seanslar burada kaybolmaz.
+  const [scope, setScope] = useState<"mine" | "all">(hastaSuzgeci?.kapsam ?? "mine");
   // D2.72 · Y92: seans (tıbbi kayıt) silme yetkisinin bağlamı — tek kaynak `silinebilir`; kayıtlı operatör yoksa Kural 2.
   const silmeBaglami = {
     myEmail, operatorKayitli: (op?.operators?.length ?? 0) > 0, kapsam: scope, isExpert,
@@ -102,10 +109,7 @@ export function TreatmentHistoryScreen() {
   const PAGE_SIZE = 50;
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  // UX-013 (Y562): arama kutusu KENDİLİĞİNDEN dolmaz (eskiden Kontrol'de seçilen hastanın adı yazılıyordu — 13 seanstan 3'ü görünüyor, süzgeç
-  // fark edilmiyordu). Bilerek istenen hasta süzgeci (hasta sayfası → "Tüm seanslar") GÖRÜNÜR çiptir ("Hasta: Boncuk ✕"), tek kullanımlık.
   const [searchQuery, setSearchQuery] = useState("");
-  const [hastaSuzgeci, setHastaSuzgeci] = useState(() => gecmisHastaSuzgeciAl());
   // Seans BOBİN-DETAYI modalı için seçili seans (null → kapalı).
   const [selectedSessionId, setSelectedSessionId] = useState<string | number | null>(null);
   // SHP-10: "Dışa aktar ▾" menüsü (PDF · Excel · klasörler) — açık / kapalı.
@@ -221,7 +225,7 @@ export function TreatmentHistoryScreen() {
     // ⚠️ D2.70 (B-6.19 · Y103): kural burada KENDİ kopyasıyla yazılıydı (`scope === "mine" && myEmail`) — kimlik düşünce
     // tüm kliniğin seansları "Benim" görünüyordu. TEK KAYNAK `inScope`: kimliksizken kayıt yok (fail-closed).
     if (!inScope(s, scope, myEmail)) return false;
-    if (hastaSuzgeci && aramaNormalize(s.patient_name) !== aramaNormalize(hastaSuzgeci.ad)) return false;
+    if (hastaSuzgeci && seansHastaEslesmesi(s, hastaSuzgeci) !== "evet") return false; // INC-D-69 (1): ad değil KİMLİK
     // ⚠️ DENETİM 2026-08-17: ham `toLowerCase()` Türkçe'de İ→'i'+U+0307 ürettiği için "İpek"
     // kaydı "ipek" ile aranınca bulunamıyordu. BURADAKİ ETKİ EN AĞIRI: süzme yalnız YÜKLENMİŞ
     // sayfalar üzerinde çalışır, dolayısıyla hekim "bu hastanın geçmişi yok" sonucuna varıyor ve
@@ -232,6 +236,11 @@ export function TreatmentHistoryScreen() {
       aramaEslesir(s.session_date, searchQuery)
     );
   });
+
+  // INC-D-69 (1): kimliği yazılmamış, adı birden çok hastada geçen eski seanslar listeye (ve PDF / Excel'e) GİRMEZ — sayısı söylenir.
+  const belirsizSeans = hastaSuzgeci
+    ? sessions.filter((s) => inScope(s, scope, myEmail) && seansHastaEslesmesi(s, hastaSuzgeci) === "belirsiz").length
+    : 0;
 
   // ── TOPLU SEÇİM (sahip bildirimi 2026-09-12) ──────────────────────────────────
   // ⚠️ Seçim YALNIZ EKRANDA GÖRÜNEN kayıtlara kapanır (bkz. useCokluSecim "hayalet seçim"):
@@ -492,6 +501,7 @@ export function TreatmentHistoryScreen() {
           <X color={colors.primary} size={16} />
         </TouchableOpacity>
       ) : null}
+      {belirsizSeans > 0 ? <Text style={styles.sayac} testID="gecmis-ad-belirsiz">{t("hasta.sayfa.adBelirsiz", { count: belirsizSeans })}</Text> : null}
 
       <View style={styles.searchBox}>
         <TextInput
@@ -521,10 +531,10 @@ export function TreatmentHistoryScreen() {
           <Text style={[styles.intro, { marginTop: spacing.md, flex: undefined, textAlign: "center" }]}>
             {!myEmail
               ? kimlikIstemi(kimlikIstemiMetni(), kimlikDbOkunamiyor)
-              : searchQuery
+              : searchQuery || hastaSuzgeci
               ? (hasMore
                   ? t("seans.gecmis.eslesmeYok")
-                  : t("hasta.liste.aramaBos"))
+                  : (searchQuery ? t("hasta.liste.aramaBos") : t("seans.gecmis.suzgecBos")))
               : t("seans.gecmis.kayitYok")}
           </Text>
           {/* UX-079: ilk seans yolu — yalnız Kontrol'e girebilen profilde (ev sahibi giremez → yalnız ileti; `config/access`). */}

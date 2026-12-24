@@ -28,7 +28,7 @@ it("KRİTİK: web'de sürüşte pencereler açık kalır; kapatma istenmez, ilet
   const bos = () => undefined;
   const e = render(
     <>
-      <HastaSayfasi ad="Mia" altBaslik="" bilgiler={[]} sonAnaliz={null} kapsam={{ scope: "mine", myEmail: "a@x.com" }} onDuzenle={bos} onSil={bos} onClose={kapat} />
+      <HastaSayfasi ad="Mia" adTek altBaslik="" bilgiler={[]} sonAnaliz={null} kapsam={{ scope: "mine", myEmail: "a@x.com" }} onDuzenle={bos} onSil={bos} onClose={kapat} />
       <SessionDetailModal visible sessionId={7} onClose={kapat} />
     </>,
   );

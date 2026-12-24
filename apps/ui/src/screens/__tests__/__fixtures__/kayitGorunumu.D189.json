@@ -209,6 +209,7 @@
   "patient_owner": null,
   "patient_species": null,
   "patient_surname": null,
+  "patient_uuid": null,
   "patient_vet_contact": null,
   "patient_veteriner": null,
   "patient_weight": null,
@@ -217,7 +218,7 @@
   "session_status": "stopped",
   "start_time": "SABIT",
   "target_condition": null,
-  "treatment_duration": null,
+  "treatment_duration": "5",
   "treatment_mode": "Manuel"
  }
 }

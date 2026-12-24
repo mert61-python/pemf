@@ -517,7 +517,7 @@
     "siliniyor": "Siliniyor…",
     "tumKapsamEtiketi": "Tüm {{tumKapsamKucuk}} analizleri",
     "tumu": "Tümü",
-    "tumunuSilIpucu": "Yüklenmemiş ve sahipsiz kayıtlar dahil kapsamın tamamı:",
+    "tumunuSilIpucu": "Silinecekler, listede henüz yüklenmemiş kayıtlar dahil: {{kapsamMetni}}",
     "yenile": "Yenile",
     "yenileEtiketi": "Geçmişi yenile",
     "yuklenemedi": "Geçmiş yüklenemedi. Cihaza bağlı olduğunuzdan emin olun, sonra Yenile'ye dokunun."

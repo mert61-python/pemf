@@ -23,7 +23,8 @@ jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ selectedPatient: { id: "h1", name: "Boncuk" }, navigateTo: jest.fn(), setSelectedPatient: jest.fn() }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => ({ operatorEmail: "a@x.com", operators: [], kimlikDbOkunamiyor: false }) }));
+let mockKimlik = "a@x.com";
+jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => ({ operatorEmail: mockKimlik, operators: [], kimlikDbOkunamiyor: false }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", isExpert: true, isResearcher: false }) }));
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null }) }));
 const mockIndir = jest.fn();
@@ -40,18 +41,21 @@ import { profilSozlugu } from "@/utils/profilSozlugu";
 import { csvIndir } from "./gecmisEkraniAparati";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
-const SEANS = (id: number, ad: string) => ({
+const SEANS = (id: number, ad: string, ek: Record<string, unknown> = {}) => ({
   id, patient_name: ad, session_date: "2026-12-21", start_time: "10:00:00", session_status: "completed", operator_email: "a@x.com",
-  treatment_mode: "Manuel", duration_minutes: 5, frequency_hz: 10, patient_notes: "",
+  treatment_mode: "Manuel", duration_minutes: 5, frequency_hz: 10, patient_notes: "", patient_uuid: null, treatment_duration: null, ...ek,
 });
-async function ekran() {
+const UCLU = [SEANS(1, "Boncuk"), SEANS(2, "Pamuk"), SEANS(3, "boncuk")];
+async function ekran(liste: unknown[] = UCLU) {
   mockApiGet.mockReset();
-  mockApiGet.mockImplementation(async (yol: string) => (yol === "/history/statistics" ? { total_sessions: 3 } : [SEANS(1, "Boncuk"), SEANS(2, "Pamuk"), SEANS(3, "boncuk")]));
+  mockApiGet.mockImplementation(async (yol: string) => (yol === "/history/statistics" ? { total_sessions: 3 } : liste));
   const u = render(<TreatmentHistoryScreen />);
   await waitFor(() => expect(mockApiGet).toHaveBeenCalled());
   await act(async () => {});
   return u;
 }
+const BONCUK = { id: "h1", ad: "Boncuk", adTek: true, kapsam: "mine" as const };
+beforeEach(() => { mockKimlik = "a@x.com"; mockIndir.mockClear(); });
 const ara = () => profilSozlugu({ researcher: false }).gecmisAraYer;
 
 describe("UX-013 — Geçmiş arama kutusu kendiliğinden dolmaz; bilinçli süzgeç çip", () => {
@@ -63,7 +67,7 @@ describe("UX-013 — Geçmiş arama kutusu kendiliğinden dolmaz; bilinçli süz
   });
 
   it("KRİTİK: hasta sayfasından istenen süzgeç GÖRÜNÜR çip; yalnız o hastanın seansları (harf duyarsız); Excel o kapsamla; ✕ kaldırır", async () => {
-    gecmisHastaSuzgeciIste("Boncuk");
+    gecmisHastaSuzgeciIste(BONCUK);
     const u = await ekran();
     expect(u.queryByText(T("seans.gecmis.hastaSuzgeci", { tur: profilSozlugu({ researcher: false }).tekilKisa, ad: "Boncuk" }))).not.toBeNull();
     expect(u.queryByText("Pamuk")).toBeNull();
@@ -78,10 +82,56 @@ describe("UX-013 — Geçmiş arama kutusu kendiliğinden dolmaz; bilinçli süz
   });
 
   it("KARŞIT: istek tek kullanımlık — sonraki açılış süzgeçsiz", async () => {
-    gecmisHastaSuzgeciIste("Boncuk");
+    gecmisHastaSuzgeciIste(BONCUK);
     (await ekran()).unmount();
     const u = await ekran();
     expect(u.queryByTestId("gecmis-hasta-suzgeci")).toBeNull();
     expect(u.queryByText("Pamuk")).not.toBeNull();
+  });
+});
+
+describe("INC-D-69 — hasta çipi KİMLİKLE süzer, kapsamı taşır, 'bulunamadı' yanıltmaz", () => {
+  const IKI_BONCUK = [
+    SEANS(1, "Boncuk", { patient_uuid: "h1" }), SEANS(2, "Boncuk", { patient_uuid: "h2" }), SEANS(3, "Boncuk"),
+    SEANS(4, "Boncuk", { patient_uuid: "h1", operator_email: "b@x.com" }),
+  ];
+
+  it("KRİTİK (1): iki Boncuk'tan yalnız süzülenin seansları; Excel de öyle; kimliksiz eski kayıt sayısıyla söylenir", async () => {
+    gecmisHastaSuzgeciIste({ ...BONCUK, adTek: false });
+    const u = await ekran(IKI_BONCUK);
+    expect(u.queryAllByText("Boncuk")).toHaveLength(1);
+    expect(u.queryByTestId("gecmis-ad-belirsiz")?.props.children).toBe(T("hasta.sayfa.adBelirsiz", { count: 1 }));
+    await csvIndir(u);
+    expect(String(mockIndir.mock.calls[0][0])).toMatch(/export_csv\?session_ids=1$/);
+    await act(async () => { fireEvent.press(u.getByTestId("gecmis-hasta-suzgeci")); }); // çip kalkınca not da kalkar
+    expect(u.queryByTestId("gecmis-ad-belirsiz")).toBeNull();
+  });
+
+  it("KRİTİK (5): hasta sayfası 'Tüm Klinik'teyse Geçmiş de öyle açılır — görülen seans kaybolmaz", async () => {
+    gecmisHastaSuzgeciIste({ ...BONCUK, kapsam: "all" });
+    const u = await ekran(IKI_BONCUK);
+    expect(u.queryAllByText("Boncuk")).toHaveLength(3); // 1 + 4 (başka hekimin) + adı tek sayılan kimliksiz 3
+  });
+
+  it("KRİTİK (3): yüklenmemiş sayfa varken 'bulunamadı' DEĞİL 'daha eski kayıtlarda olabilir'; sayfa dolu değilse süzgeç iletisi", async () => {
+    gecmisHastaSuzgeciIste(BONCUK);
+    const u = await ekran(Array.from({ length: 50 }, (_, i) => SEANS(100 + i, "Pamuk")));
+    expect(u.queryByText(T("seans.gecmis.eslesmeYok"))).not.toBeNull();
+    expect(u.queryByText(T("seans.gecmis.kayitYok"))).toBeNull();
+    u.unmount();
+    gecmisHastaSuzgeciIste(BONCUK);
+    const v = await ekran([SEANS(2, "Pamuk")]);
+    expect(v.queryByText(T("seans.gecmis.suzgecBos"))).not.toBeNull();
+    fireEvent.changeText(v.getByPlaceholderText(ara()), "zzz");
+    expect(v.queryByText(T("hasta.liste.aramaBos"))).not.toBeNull();
+  });
+
+  it("KRİTİK (2 · Y103): kimlik düşünce hasta adını taşıyan çip de kalkar", async () => {
+    gecmisHastaSuzgeciIste(BONCUK);
+    const u = await ekran();
+    mockKimlik = "";
+    await act(async () => { u.rerender(<TreatmentHistoryScreen />); });
+    expect(u.queryByTestId("gecmis-hasta-suzgeci")).toBeNull();
+    expect(u.queryByText(/Boncuk/i)).toBeNull();
   });
 });

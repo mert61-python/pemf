@@ -155,6 +155,7 @@
     "sureDk": "{{sure}} min",
     "sureDkPlan": "{{sure}} / {{plan}} min",
     "sureSnPlan": "{{s}} s / {{plan}} min",
+    "suzgecBos": "No records match this filter.",
     "toplamSeans_one": "{{count}} session",
     "toplamSeans_other": "{{count}} sessions",
     "topluSilBaslik": "Delete Selected Records",

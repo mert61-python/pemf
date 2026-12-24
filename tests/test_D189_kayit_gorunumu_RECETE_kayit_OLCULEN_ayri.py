@@ -44,7 +44,16 @@ def _kararli(v, anahtar: str = ""):
     a = anahtar.lower()
     if v is None or isinstance(v, bool):
         return v
-    if a in ("id", "session_id", "coil_run_id", "patient_id", "db_session_id", "surus_nesli", "onay_kimligi"):
+    if a in (
+        "id",
+        "session_id",
+        "coil_run_id",
+        "patient_id",
+        "db_session_id",
+        "surus_nesli",
+        "onay_kimligi",
+        "patient_uuid",
+    ):
         return 1 if isinstance(v, (int, float)) else "SABIT"
     if any(
         p in a

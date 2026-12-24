@@ -33,7 +33,7 @@ const bos = () => undefined;
 function HastaSarmal({ izle }: { izle: jest.Mock }) {
   const [acik, setAcik] = useState(true);
   return acik ? (
-    <HastaSayfasi ad="Mia" altBaslik="" bilgiler={[]} sonAnaliz={null} kapsam={{ scope: "mine", myEmail: "a@x.com" }} onDuzenle={bos} onSil={bos}
+    <HastaSayfasi ad="Mia" adTek altBaslik="" bilgiler={[]} sonAnaliz={null} kapsam={{ scope: "mine", myEmail: "a@x.com" }} onDuzenle={bos} onSil={bos}
       onClose={() => { izle(); setAcik(false); }} />
   ) : null;
 }
@@ -107,7 +107,7 @@ it("KRİTİK: üst ekran kapatmayı hemen işlemese de sürüşte pencere BİR A
   const kapat = jest.fn();
   const e = render(
     <>
-      <HastaSayfasi ad="Mia" altBaslik="" bilgiler={[]} sonAnaliz={null} kapsam={{ scope: "mine", myEmail: "a@x.com" }} onDuzenle={bos} onSil={bos} onClose={kapat} />
+      <HastaSayfasi ad="Mia" adTek altBaslik="" bilgiler={[]} sonAnaliz={null} kapsam={{ scope: "mine", myEmail: "a@x.com" }} onDuzenle={bos} onSil={bos} onClose={kapat} />
       <SessionDetailModal visible sessionId={7} onClose={kapat} />
     </>,
   );

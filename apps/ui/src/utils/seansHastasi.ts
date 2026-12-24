@@ -1,0 +1,37 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * INC-D-69 (1) (Y704) — BİR SEANS BU HASTANIN MI? (hasta sayfasının "Son seanslar"ı · Seans Geçmişi'nin hasta çipi ve o süzgeçle PDF / Excel)
+ * ==========================================================================================================================
+ * KUSUR: ikisi de hastayı YALNIZ ADLA eşliyordu → aynı adlı iki hayvandan birinin sayfasında ötekinin seansları görünüyordu; aynı sayfadaki
+ * son yapay zekâ sonucu ise kimlikle bulunuyordu (sahip kararı A-62: aynı adlı ikinci hayvan birincinin kaydını görmez).
+ * KURAL: iki tarafta da kimlik varsa YALNIZ kimlik konuşur (ad değişse de seans hastada kalır). Kimliği yazılmamış ESKİ seans adla eşlenir —
+ * o ad kayıtlı hastalar içinde TEKSE hastanındır, değilse "belirsiz": gösterilmez, ekranda SAYISI söylenir (tahmin edilmez).
+ */
+import { aramaNormalize } from "@/utils/aramaNormalize";
+import { kimlikAnahtari } from "@/utils/sonAnaliz";
+
+export interface SeansHastasi {
+  id?: string | null;
+  ad: string;
+  /** Bu adı taşıyan tek kayıt mı (`adTekMi`) — kimliksiz eski seans ancak o zaman hastaya yazılır. */
+  adTek: boolean;
+}
+
+export type SeansHastaEslesmesi = "evet" | "belirsiz" | "hayir";
+
+export function seansHastaEslesmesi(
+  seans: { patient_uuid?: string | null; patient_name?: string | null },
+  hasta: SeansHastasi,
+): SeansHastaEslesmesi {
+  const seansKimligi = kimlikAnahtari(seans.patient_uuid);
+  const hastaKimligi = kimlikAnahtari(hasta.id);
+  if (seansKimligi && hastaKimligi) return seansKimligi === hastaKimligi ? "evet" : "hayir";
+  if (aramaNormalize(seans.patient_name) !== aramaNormalize(hasta.ad)) return "hayir";
+  return hasta.adTek ? "evet" : "belirsiz";
+}
+
+/** Kayıtlı hastalar içinde bu adı taşıyan en çok bir kayıt mı var? (kapsamdan BAĞIMSIZ: başka hekimin adaşı da belirsizlik doğurur) */
+export function adTekMi(hastalar: readonly { name?: string | null }[], ad: string): boolean {
+  const n = aramaNormalize(ad);
+  return hastalar.filter((h) => aramaNormalize(h.name) === n).length <= 1;
+}

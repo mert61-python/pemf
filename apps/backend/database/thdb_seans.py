@@ -40,6 +40,10 @@ from utils import ceviri
 from database.db_hatalari import _DB_ERROR
 from database.thdb_telemetri import KanitOkunamadi
 
+#: INC-D-69 (4): başlatmada PLANLANAN süre (dk) — gerçekleşen `duration_minutes`tan AYRI. ⚠️ Adı `duration` OLAMAZ: PDF'in "Süre" hücresi
+#: o parametreyi gerçekleşen sürenin yerine yazar (`pdf_report_generator._format_duration`).
+PLANLANAN_SURE_PARAMETRESI = "planlanan_sure_dk"
+
 
 class SeansKarisimi:
     #: ⚠️ D2.50 · A-07: SÜRESİZ saklanan kritik seans olayları — önemi bu kümede olan HER olay ...
@@ -481,6 +485,9 @@ class SeansKarisimi:
             before_id: audit B-8.2 keyset (cursor) pagination — verilirse yalnız bu id'den ESKİ
                        (daha küçük id) seanslar döner. Bir sonraki sayfa için: son öğenin id'sini geçir.
 
+        INC-D-69 (Y704): `patient_uuid` = hastanın kimliği (TE-7 bağı; kimliksiz / eski seansta None) — aynı adlı iki hayvanın seansları
+        ADLA ayrılamaz. `treatment_duration` = başlatmada PLANLANAN dakika; seans ortasında süre değiştiyse None (eski plan yanıltır).
+
         Returns:
             List[Dict]: Tedavi seansları listesi (id DESC = kronolojik, yeni önce)
         """
@@ -501,7 +508,12 @@ class SeansKarisimi:
                            sp_owner.parameter_value as patient_owner,
                            sp_vet.parameter_value as patient_vet_contact,
                            sp_veteriner.parameter_value as patient_veteriner,
-                           sp_duration.parameter_value as treatment_duration,
+                           CASE WHEN EXISTS (
+                                    SELECT 1 FROM session_parameters sd
+                                    WHERE sd.session_id = ts.id AND sd.parameter_name LIKE 'degisiklik_sure_dk@%'
+                                ) THEN NULL
+                                ELSE COALESCE(sp_plan.parameter_value, sp_duration.parameter_value) END as treatment_duration,
+                           NULLIF(pt.patient_uuid, '') as patient_uuid,
                            COALESCE(NULLIF(sp_owner_email.parameter_value, ''), pt.owner_email) as owner_email,
                            sp_durdurma.parameter_value as durdurma_nedeni,
                            sp_baslatma.parameter_value as baslatma_turu,
@@ -519,6 +531,7 @@ class SeansKarisimi:
                     LEFT JOIN session_parameters sp_vet ON ts.id = sp_vet.session_id AND sp_vet.parameter_name = 'patient_vet_contact'
                     LEFT JOIN session_parameters sp_veteriner ON ts.id = sp_veteriner.session_id AND sp_veteriner.parameter_name = 'patient_veteriner'
                     LEFT JOIN session_parameters sp_duration ON ts.id = sp_duration.session_id AND sp_duration.parameter_name = 'duration'
+                    LEFT JOIN session_parameters sp_plan ON ts.id = sp_plan.session_id AND sp_plan.parameter_name = 'planlanan_sure_dk'
                     LEFT JOIN session_parameters sp_owner_email ON ts.id = sp_owner_email.session_id AND sp_owner_email.parameter_name = 'patient_owner_email'
                     LEFT JOIN session_parameters sp_durdurma ON ts.id = sp_durdurma.session_id AND sp_durdurma.parameter_name = 'durdurma_nedeni'
                     LEFT JOIN session_parameters sp_baslatma ON ts.id = sp_baslatma.session_id AND sp_baslatma.parameter_name = 'baslatma_turu'

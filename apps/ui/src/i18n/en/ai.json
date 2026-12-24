@@ -517,7 +517,7 @@
     "siliniyor": "Deleting…",
     "tumKapsamEtiketi": "All {{tumKapsamKucuk}} analyses",
     "tumu": "All",
-    "tumunuSilIpucu": "The whole scope, including records not loaded and unowned ones:",
+    "tumunuSilIpucu": "To be deleted, including records not yet loaded in the list: {{kapsamMetni}}",
     "yenile": "Refresh",
     "yenileEtiketi": "Refresh history",
     "yuklenemedi": "History could not be loaded. Make sure you are connected to the device, then tap Refresh."

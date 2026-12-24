@@ -170,12 +170,16 @@
   },
   "sayfa": {
     "acEtiketi": "Open the page of {{name}} (details, recent sessions, AI result)",
+    "adBelirsiz_one": "{{count}} older session with the same name does not say who it belongs to; it is not shown here.",
+    "adBelirsiz_other": "{{count}} older sessions with the same name do not say who they belong to; they are not shown here.",
     "duzenle": "Edit",
     "seansBaslat": "▶ Start session",
     "seansYok": "No sessions recorded.",
+    "seansYokBenim": "No sessions among your own records.",
     "seanslarYuklenemedi": "Sessions could not be loaded.",
     "sonSeanslar": "Recent sessions",
-    "tumSeanslar": "See all sessions in History ›"
+    "tumSeanslar": "See all sessions in History ›",
+    "yalnizSonlar": "Only the last {{n}} sessions were checked — there may be older records; look in History."
   },
   "sil": {
     "baslik": "Delete Patient",

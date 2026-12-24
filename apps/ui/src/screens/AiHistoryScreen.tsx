@@ -86,6 +86,9 @@ const modeEtiketi = (mode: string): string =>
       : mode === "researcher"
         ? i18n.t("kabuk.mod.arastirmaKisa")
         : "";
+/** Yanıt "yüz noktalarının görünürlüğü doğrulanmadı" diyor mu (D1.E09; `result_detail` modüle göre değişir, boş da olabilir). */
+const noktaDogrulanmadiMi = (ayrinti: unknown): boolean =>
+  (ayrinti as { nokta_gorunurlugu_dogrulanmadi?: unknown } | null)?.nokta_gorunurlugu_dogrulanmadi === true;
 const AI_HISTORY_LIMIT = 300; // sayfa başına çekilen maks. kayıt (backend before_id keyset-pagination'a hazır)
 
 function fmtDate(iso: unknown): string {
@@ -231,23 +234,24 @@ export function AiHistoryScreen() {
     setLoading(false);
   }, []);
 
+  // ⚠️ Y112 (S-B2.4): cihaz DIŞINDAN (LAN / telefon / tünel) kayıtlı operatörlü klinikte "Tüm Klinik" yalnız KENDİ kayıtları siler
+  // (backend kapsamı); sahipsizler ve başka hekimlerinki yalnız cihazın kendi ekranından. Metin gerçeği söyler.
+  // Kapı: __tests__/aiTumKlinikSilme.Y112.lan.web.test.tsx (+ .cihaz).
+  // ⚠️ Y105 (S-B.2): operatörsüz (tek kullanıcılı) cihazda "kendi" silmesi SAHİPSİZ eski kayıtları da siler (backend kapsamı);
+  // metin bunu söyler. Kapı: __tests__/aiKendiSilme.Y105.web.test.tsx
+  // ⚠️ INC-D-69 (6): düğmenin yanındaki ipucu da onay penceresi de BU metni gösterir — ipucu eskiden her kapsamda "sahipsiz kayıtlar
+  // dahil" diyordu (KVKK: silinmeyecek kayıt silinecek sanılıyordu). Kapı: __tests__/AiHistory.INCD69.kapsamVeUyari.test.tsx
+  const kapsamMetni = kendiKapsami
+    ? (roller.operatorKayitli ? t("ai.gecmis.kapsam.kendi") : t("ai.gecmis.kapsam.kendiSahipsiz"))
+    : !isDesktopHost() && roller.operatorKayitli
+      ? t("ai.gecmis.kapsam.uzaktan")
+      : t("ai.gecmis.kapsam.klinik");
+
   const tumunuSil = useCallback(async () => {
     if (kimlikYok) {
       await kimlikIste(i18n.t("ai.gecmis.eylemSilme"));
       return;
     }
-    // ⚠️ Y112 (S-B2.4): cihaz DIŞINDAN (LAN / telefon / tünel) kayıtlı operatörlü klinikte "Tüm Klinik" yalnız KENDİ + SAHİPSİZ
-    // kayıtları siler (backend kapsamı); başka hekimlerinki dahil TAMAMI yalnız cihazın kendi ekranından. Onay metni gerçeği
-    // söyler. Kapı: __tests__/aiTumKlinikSilme.Y112.lan.web.test.tsx (+ .cihaz).
-    const operatorKayitli = (op?.operators?.length ?? 0) > 0;
-    const uzaktanKayitli = !isDesktopHost() && operatorKayitli;
-    // ⚠️ Y105 (S-B.2): operatörsüz (tek kullanıcılı) cihazda "kendi" silmesi SAHİPSİZ eski kayıtları da siler (backend kapsamı);
-    // onay bunu söyler. Kapı: __tests__/aiKendiSilme.Y105.web.test.tsx
-    const kapsamMetni = kendiKapsami
-      ? (operatorKayitli ? i18n.t("ai.gecmis.kapsam.kendi") : i18n.t("ai.gecmis.kapsam.kendiSahipsiz"))
-      : uzaktanKayitli
-        ? i18n.t("ai.gecmis.kapsam.uzaktan")
-        : i18n.t("ai.gecmis.kapsam.klinik");
     const onay = await platformConfirm(i18n.t("ai.gecmis.gecmisiSilBaslik"), i18n.t("ai.gecmis.gecmisiSilGovde", { kapsamMetni }));
     if (!onay) return;
     const res = await apiPost<{ status?: string; deleted?: number } | null>(
@@ -260,7 +264,7 @@ export function AiHistoryScreen() {
     );
     if (!res) return;
     await load();
-  }, [silmeKapsami, kendiKapsami, kimlikYok, kimlikIste, op?.operators]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [silmeKapsami, kapsamMetni, kimlikYok, kimlikIste]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Onay/red/düzeltme gönder. Başarılıysa kaydı YERİNDE güncelle — tüm listeyi yeniden
    *  çekmek açık kartı kapatır ve hekimin yerini kaybettirir. */
@@ -529,9 +533,9 @@ export function AiHistoryScreen() {
             gizliSayi={hasMore ? 1 : 0}
             testID="ai-secim-cubugu"
           />
-          {/* KVKK silme hakkı (2026-08-08): kapsamın TAMAMI (yüklenmemiş + sahipsiz dahil) — onay AYNEN (`tumunuSil`, kapsamı söyler). */}
+          {/* KVKK silme hakkı (2026-08-08): kapsamın TAMAMI, yüklenmemiş sayfalar dahil — ipucu ve onay (`tumunuSil`) aynı `kapsamMetni`. */}
           <View style={styles.tumunuSilSatiri}>
-            <Text style={styles.meta}>{t("ai.gecmis.tumunuSilIpucu")}</Text>
+            <Text style={styles.meta}>{t("ai.gecmis.tumunuSilIpucu", { kapsamMetni })}</Text>
             <TouchableOpacity style={[styles.silBtn, styles.tumunuSilBtn]} onPress={tumunuSil}
               accessibilityRole="button"
               accessibilityLabel={kendiKapsami ? t("ai.gecmis.kendiSilEtiketi") : t("ai.gecmis.klinikSilEtiketi")}
@@ -614,6 +618,11 @@ export function AiHistoryScreen() {
 
                   {open && !secim.secimModu ? (
                     <View style={styles.detail}>
+                      {/* ⚠️ INC-D-69 (7) / D1.E09: ev sahibine örtülü yüzde uyarısız "ağrı yok" güvencesi verilmez — teknik satırlar ev
+                          sahibinde kalktı (TEL-4), uyarı sonuç kartındaki (AiHubScreen) metinle burada da durur. */}
+                      {evSahibi && noktaDogrulanmadiMi(it.result_detail) ? (
+                        <Text style={styles.detailLine} testID={`ai-nokta-uyarisi-${it.id}`}>{t("ai.ortak.noktaGorunurluguUyarisi")}</Text>
+                      ) : null}
                       {/* ⚠️ ANALİZİ PAYLAŞ (sahip isteği 2026-09-12, ev sahibi önerisi #3):
                           ev sahibi sonucu veterinerine gönderemiyordu — PDF üretimi yalnız
                           SEANS kayıtları içindi. Ekran görüntüsü eksik (sayısal detay kaybolur)

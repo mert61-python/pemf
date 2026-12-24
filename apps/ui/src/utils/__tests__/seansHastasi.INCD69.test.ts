@@ -1,0 +1,26 @@
+// Author: mertaygn, cglrgrkn
+/** INC-D-69 (1) — seans ↔ hasta eşlemesi: kimlik varsa YALNIZ kimlik; kimliksiz eski kayıt ancak ad TEKSE hastanın (`utils/seansHastasi`). */
+import { adTekMi, seansHastaEslesmesi } from "@/utils/seansHastasi";
+
+const H = { id: "h1", ad: "İpek", adTek: true };
+
+describe("seansHastaEslesmesi", () => {
+  it.each([
+    ["kimlik aynı, ad değişmiş", { patient_uuid: "h1", patient_name: "Eski ad" }, H, "evet"],
+    ["kimlik farklı, ad aynı", { patient_uuid: "h2", patient_name: "İpek" }, H, "hayir"],
+    ["seans kimliksiz, ad aynı (TR harf / boşluk katlanır) ve tek", { patient_uuid: null, patient_name: "ipek" }, H, "evet"],
+    ["seans kimliksiz, ad aynı ama adaş var", { patient_uuid: "  ", patient_name: "İpek" }, { ...H, adTek: false }, "belirsiz"],
+    ["seans kimliksiz, ad başka", { patient_name: "Mia" }, { ...H, adTek: false }, "hayir"],
+    ["hasta kimliksiz (eski kayıt), ad tek", { patient_uuid: "h9", patient_name: "İpek" }, { ad: "İpek", adTek: true }, "evet"],
+    ["hasta kimliksiz, adaş var", { patient_uuid: "h9", patient_name: "İpek" }, { id: null, ad: "İpek", adTek: false }, "belirsiz"],
+  ])("KRİTİK: %s → %s", (_ad, seans, hasta, beklenen) => {
+    expect(seansHastaEslesmesi(seans, hasta)).toBe(beklenen);
+  });
+});
+
+it("adTekMi: adaş (harf duyarsız) → false; tek ya da listede yok → true", () => {
+  const liste = [{ name: "İpek" }, { name: "ipek" }, { name: "Mia" }, { name: null }];
+  expect(adTekMi(liste, "İPEK")).toBe(false);
+  expect(adTekMi(liste, "Mia")).toBe(true);
+  expect(adTekMi(liste, "Zeytin")).toBe(true);
+});

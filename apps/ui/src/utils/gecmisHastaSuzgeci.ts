@@ -8,17 +8,19 @@
  * İstek bellekte (kalıcı DEĞİL — "profil seçimi kalıcı değil" ilkesi) ve OKUNUNCA SİLİNİR (sonraki ziyaret süzgeçsiz). AppNavContext A'nın
  * dosyası → bu küçük modül (D:G5b-4b UX-013 "AppNavContext'e YAZMAZ").
  */
-export interface GecmisHastaSuzgeci {
-  /** Hasta / örnek adı (geçmiş listesi kayıtları adla taşır). */
-  ad: string;
+import type { SeansHastasi } from "@/utils/seansHastasi";
+
+/** INC-D-69: süzgeç KİMLİK taşır (aynı adlı iki hayvan karışmaz) + hasta sayfasının KAPSAMI ("Tüm Klinik"te görülen seans Geçmiş'te kaybolmaz). */
+export interface GecmisHastaSuzgeci extends SeansHastasi {
+  kapsam: "mine" | "all";
 }
 
 let bekleyen: GecmisHastaSuzgeci | null = null;
 
 /** Hasta sayfası Geçmiş'e geçmeden ÖNCE çağırır. Boş ad istek değildir. */
-export function gecmisHastaSuzgeciIste(ad: string | null | undefined): void {
-  const temiz = (ad ?? "").trim();
-  bekleyen = temiz ? { ad: temiz } : null;
+export function gecmisHastaSuzgeciIste(istek: GecmisHastaSuzgeci): void {
+  const ad = istek.ad.trim();
+  bekleyen = ad ? { ...istek, ad } : null;
 }
 
 /** Seans Geçmişi açılışta BİR KEZ okur — okuyunca istek silinir. */

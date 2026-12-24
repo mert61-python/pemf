@@ -21,8 +21,9 @@ jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ selectedPatient: null, navigateTo: mockNavigate, setSelectedPatient: mockSecHasta }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
+let mockKimlik = "a@x.com"; // INC-D-69 (2): otomatik kilit bunu "" yapar
 jest.mock("@/context/OperatorContext", () => ({
-  useOperatorOptional: () => ({ operatorEmail: "a@x.com", operators: [], kimlikDbOkunamiyor: false }),
+  useOperatorOptional: () => ({ operatorEmail: mockKimlik, operators: [], kimlikDbOkunamiyor: false }),
 }));
 let mockKip: { userMode: string; isExpert: boolean; isResearcher: boolean } = { userMode: "veterinarian", isExpert: true, isResearcher: false };
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => mockKip }));
@@ -42,7 +43,7 @@ import { profilSozlugu } from "@/utils/profilSozlugu";
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const SEANS = (id: number, ad: string, ek: Record<string, unknown> = {}) => ({
   id, patient_name: ad, session_date: "2026-12-21", start_time: "10:00:00", session_status: "completed", operator_email: "a@x.com",
-  duration_minutes: 20, treatment_duration: "20", ...ek,
+  duration_minutes: 20, treatment_duration: "20", patient_uuid: null, ...ek, // sunucunun gerçek alanları (INC-D-69)
 });
 let mockSeanslar: unknown = [];
 let mockHastalar: unknown[] = [];
@@ -64,6 +65,7 @@ const ac = async (u: Awaited<ReturnType<typeof ekran>>, id = "h1", acilmali = tr
 };
 
 beforeEach(() => {
+  mockKimlik = "a@x.com";
   mockNavigate.mockClear();
   mockSecHasta.mockClear();
   mockConfirm.mockClear();
@@ -107,7 +109,7 @@ describe("UX-024 — hasta sayfası", () => {
     await ac(u);
     await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-tum-seanslar")); });
     expect(mockNavigate).toHaveBeenCalledWith("gecmis");
-    expect(gecmisHastaSuzgeciAl()).toEqual({ ad: "Mia" });
+    expect(gecmisHastaSuzgeciAl()).toEqual({ id: "h1", ad: "Mia", adTek: true, kapsam: "mine" });
     expect(u.queryByTestId("hasta-sayfasi")).toBeNull();
     await ac(u);
     await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-baslat")); });
@@ -144,7 +146,7 @@ describe("UX-024 — hasta sayfası", () => {
     mockSeanslar = [];
     const u = await ekran(ARASTIRMA);
     await ac(u);
-    expect(within(u.getByTestId("hasta-sayfasi")).getByText(T("hasta.sayfa.seansYok"))).toBeTruthy();
+    expect(within(u.getByTestId("hasta-sayfasi")).getByText(T("hasta.sayfa.seansYokBenim"))).toBeTruthy(); // varsayılan kapsam "Benim"
     expect(within(u.getByTestId("hasta-sayfasi")).getByText(T("hasta.kart.grup", { grup: "Ayşe" }))).toBeTruthy();
     await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-kapat")); });
     mockSeanslar = null;
@@ -193,5 +195,127 @@ describe("UX-024 — hasta sayfası", () => {
     await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-kapat")); });
     await act(async () => { bitir([SEANS(1, "Mia")]); });
     expect(u.queryByTestId("hasta-sayfasi")).toBeNull();
+  });
+});
+
+const tumKapsamaGec = async (u: Awaited<ReturnType<typeof ekran>>) =>
+  act(async () => { fireEvent.press(u.getByText(new RegExp(`^${profilSozlugu({ researcher: false }).tumKapsam}`))); });
+const sayfadakiler = (u: Awaited<ReturnType<typeof ekran>>) =>
+  u.queryAllByTestId(/^hasta-sayfasi-seans-/).map((x) => String(x.props.testID).replace("hasta-sayfasi-seans-", ""));
+
+describe("INC-D-69 (1) — hasta KİMLİKLE eşlenir (aynı adlı iki hayvan karışmaz)", () => {
+  beforeEach(() => {
+    mockHastalar = [HASTA("h1", "Boncuk"), HASTA("h2", "Boncuk", { owner: "Mehmet" }), HASTA("h3", "Mia")];
+    mockSeanslar = [
+      SEANS(1, "Boncuk", { patient_uuid: "h1" }),
+      SEANS(2, "Boncuk", { patient_uuid: "h2" }),
+      SEANS(3, "Boncuk"), // kimliği yazılmamış eski kayıt
+      SEANS(4, "Boncuk K.", { patient_uuid: "h1" }), // ad sonradan düzenlendi: kimlik konuşur
+      SEANS(5, "Mia"),
+    ];
+  });
+
+  it("KRİTİK: her Boncuk yalnız KENDİ seanslarını görür; kimliksiz eski seans gösterilmez, sayısı söylenir", async () => {
+    const u = await ekran(VET);
+    await ac(u, "h1");
+    expect(sayfadakiler(u)).toEqual(["1", "4"]);
+    expect(u.queryByTestId("hasta-sayfasi-ad-belirsiz")?.props.children).toBe(T("hasta.sayfa.adBelirsiz", { count: 1 }));
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-kapat")); });
+    await ac(u, "h2");
+    expect(sayfadakiler(u)).toEqual(["2"]);
+  });
+
+  it("KARŞIT: adı TEK olan hastada kimliksiz eski seans hastanındır (kaybolmaz), belirsizlik notu yok", async () => {
+    const u = await ekran(VET);
+    await ac(u, "h3");
+    expect(sayfadakiler(u)).toEqual(["5"]);
+    expect(u.queryByTestId("hasta-sayfasi-ad-belirsiz")).toBeNull();
+  });
+
+  it("KRİTİK (5): 'Tüm seansları Geçmiş'te gör' kimliği, ad belirsizliğini ve KAPSAMI taşır", async () => {
+    const u = await ekran(VET);
+    await tumKapsamaGec(u);
+    await ac(u, "h2");
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-tum-seanslar")); });
+    expect(gecmisHastaSuzgeciAl()).toEqual({ id: "h2", ad: "Boncuk", adTek: false, kapsam: "all" });
+  });
+});
+
+describe("INC-D-69 (2) — kimlik düşünce açık hasta sayfası KAPANIR (Y103)", () => {
+  it("KRİTİK: sayfa açıkken otomatik kilit → ad / sahip ekranda kalmaz, 'Seans başlat' yok; aynı kişi dönünce kendiliğinden AÇILMAZ", async () => {
+    const u = await ekran(VET);
+    await ac(u);
+    mockKimlik = "";
+    await act(async () => { u.rerender(<PatientScreen />); });
+    expect(u.queryByTestId("hasta-sayfasi")).toBeNull();
+    expect(u.queryByText("Mia")).toBeNull();
+    expect(u.queryByTestId("hasta-sayfasi-baslat")).toBeNull();
+    expect(mockSecHasta).not.toHaveBeenCalled();
+    mockKimlik = "a@x.com";
+    await act(async () => { u.rerender(<PatientScreen />); });
+    expect(u.queryByTestId("hasta-sayfasi")).toBeNull();
+    await ac(u); // karta yeniden dokununca açılır
+  });
+
+  it("operatör değişince (kimlik boşalmadan) de kapanır", async () => {
+    const u = await ekran(VET);
+    await ac(u);
+    mockKimlik = "b@x.com";
+    await act(async () => { u.rerender(<PatientScreen />); });
+    expect(u.queryByTestId("hasta-sayfasi")).toBeNull();
+  });
+
+  it("SIRA: seans yanıtı kilitten SONRA gelirse sayfa geri açılmaz", async () => {
+    let bitir: (v: unknown) => void = () => {};
+    const u = await ekran(VET);
+    mockApiGet.mockImplementation(async (yol: string) => (yol.startsWith("/history/") ? new Promise((c) => { bitir = c; }) : null));
+    await ac(u);
+    mockKimlik = "";
+    await act(async () => { u.rerender(<PatientScreen />); });
+    await act(async () => { bitir([SEANS(1, "Mia")]); });
+    expect(u.queryByTestId("hasta-sayfasi")).toBeNull();
+    expect(sayfadakiler(u)).toEqual([]);
+  });
+});
+
+describe("INC-D-69 (3) — 'kayıtlı seans yok' YALNIZ doğruyken", () => {
+  const DOLU_SAYFA = Array.from({ length: 50 }, (_, i) => SEANS(100 + i, "Pamuk"));
+  it("KRİTİK: bakılan 50 seans DOLU ve hastanınki yoksa 'daha eski kayıtlar olabilir'", async () => {
+    mockSeanslar = DOLU_SAYFA;
+    const u = await ekran(VET);
+    await ac(u);
+    expect(u.getByTestId("hasta-sayfasi-eskisi-olabilir").props.children).toBe(T("hasta.sayfa.yalnizSonlar", { n: 50 }));
+    expect(u.queryByText(T("hasta.sayfa.seansYok"))).toBeNull();
+    expect(u.queryByText(T("hasta.sayfa.seansYokBenim"))).toBeNull();
+  });
+
+  it("dolu sayfada 5'ten az bulunursa liste + aynı not; 5 bulunursa not yok; sayfa dolu değilse not yok", async () => {
+    mockSeanslar = [SEANS(1, "Mia"), ...DOLU_SAYFA.slice(1)];
+    const u = await ekran(VET);
+    await ac(u);
+    expect(sayfadakiler(u)).toEqual(["1"]);
+    expect(u.queryByTestId("hasta-sayfasi-eskisi-olabilir")).not.toBeNull();
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-kapat")); });
+    mockSeanslar = [...[1, 2, 3, 4, 5].map((i) => SEANS(i, "Mia")), ...DOLU_SAYFA.slice(5)];
+    await ac(u);
+    expect(sayfadakiler(u)).toHaveLength(HASTA_SAYFASI_SEANS);
+    expect(u.queryByTestId("hasta-sayfasi-eskisi-olabilir")).toBeNull();
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-kapat")); });
+    mockSeanslar = [SEANS(1, "Mia"), ...DOLU_SAYFA.slice(2)]; // 49 kayıt
+    await ac(u);
+    expect(u.queryByTestId("hasta-sayfasi-eskisi-olabilir")).toBeNull();
+  });
+
+  it("KRİTİK: 'Benim'de başka hekimin seansı gizliyken 'Kayıtlı seans yok' DENMEZ ('kendi seanslarınız'); 'Tüm Klinik'te gerçekten yoksa denir", async () => {
+    mockSeanslar = [SEANS(2, "Mia", { operator_email: "b@x.com" })];
+    const u = await ekran(VET);
+    await ac(u);
+    expect(u.queryByText(T("hasta.sayfa.seansYokBenim"))).not.toBeNull();
+    expect(u.queryByText(T("hasta.sayfa.seansYok"))).toBeNull();
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-kapat")); });
+    await tumKapsamaGec(u);
+    mockSeanslar = [];
+    await ac(u);
+    expect(u.queryByText(T("hasta.sayfa.seansYok"))).not.toBeNull();
   });
 });

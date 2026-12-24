@@ -82,6 +82,17 @@ def _canli_alan_surus_kipi() -> int:
     return hw.surus_kipi_istegi() if hw is not None else 0
 
 
+def _planlanan_sureyi_yaz(db, sid, dakika) -> None:
+    """INC-D-69 (4): seansın PLANLANAN süresi (dk) kayda — Geçmiş "4 sn / 20 dk" yazar (Y550). Best-effort: seansı DÜŞÜRMEZ."""
+    try:
+        from database.thdb_seans import PLANLANAN_SURE_PARAMETRESI
+
+        if int(dakika or 0) > 0:
+            db.set_session_parameter(sid, PLANLANAN_SURE_PARAMETRESI, str(int(dakika)), "dk")
+    except Exception:
+        logging.getLogger(__name__).debug("set_session_parameter(planlanan_sure_dk) hatasi", exc_info=True)
+
+
 def _seans_surus_kipi_yaz(db, sid) -> None:
     """TY2d (istem 85 · Y424 · BI-A4): seansın Sürüş Kipi'ni (canlı alanla AYNI tek kaynak; seans içinde 409 ile sabit — TY2b) kayda
     yazar → detay / CSV / PDF model tahmini seansın SÜRÜLDÜĞÜ kiple (`sensor_konumu.dilimler`). Yalnız 1–5'ten biri tek yönlüyse yazılır
@@ -4779,6 +4790,7 @@ async def start_session(payload: SessionStartPayload, request: Request):
                     db.set_session_parameter(_sid, "audit_ref", str(_ref), "")
             except Exception:
                 logging.getLogger(__name__).debug("set_session_parameter(audit_ref) hatasi", exc_info=True)
+            _planlanan_sureyi_yaz(db, _sid, payload.duration_minutes)
             _seans_surus_kipi_yaz(db, _sid)  # TY2d: tek yönlü seansın ayrıntısı tek yönlü modelle
             # KT1b (Y402 · KT1 S-KT.1): başlatma türü + bobin başına PLANLANAN frekans / duty / faz / süre (karta GİDEN normalize
             # değer). Seans satırının frekansı toplu değerdir; geçmiş / PDF "bobin başına ayar" satırını buradan kurar. Gerçekte
@@ -5606,6 +5618,7 @@ def start_ai_session(
                 # Y386: ODAK sürüş amacı (odaklı / hedefte en yüksek alan) — VERİ (kod), çevrilmez
                 if (kayit or {}).get("amac"):
                     _db.set_session_parameter(_ai_sid, "odak_amac", str(kayit["amac"]), "")
+                _planlanan_sureyi_yaz(_db, _ai_sid, duration_minutes)
                 _seans_surus_kipi_yaz(_db, _ai_sid)  # TY2d: tek yönlü seansın ayrıntısı tek yönlü modelle
         except Exception:
             logging.getLogger(__name__).debug("AI set_session_meta hatasi", exc_info=True)
