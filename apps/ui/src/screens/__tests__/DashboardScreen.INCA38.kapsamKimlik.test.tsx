@@ -144,7 +144,10 @@ describe("INC-A-38 — veteriner: Son hastalar kapsam + kimlik kapısı", () => 
   it("kapsamda kayıt yok (yalnız başkalarınınki) → dürüst ileti; karşılama ('ilk kurulum') DEĞİL", async () => {
     yanitlar["/patients"] = { status: "success", data: HASTALAR.filter((h) => h.operator_email === OTEKI) };
     const u = await ciz();
-    expect(u.queryByText(i18n.t("ana.sonHastalar.kapsamdaYok"))).not.toBeNull();
+    expect(u.queryByText(i18n.t("ana.sonHastalar.kapsamdaYok"))).toBeNull(); // INC-A-56 (3) MET-4: yönlendirme gerçek sekmeyi söyler
+    // INC-A-56 (3) (R4a16-MET-4): "Tümü ›" Hastalar'ı "Benim" kapsamıyla açar — ileti GERÇEK yolu (menü › klinik sekmesi) söyler; sekme adı
+    // Hastalar ekranının KENDİ sözlüğünden (profilSozlugu klinik tumKapsam), menü adı kabuktan (bağlı — biri değişirse ileti de değişir).
+    expect(u.queryByText("Son kayıtlarda size ait hasta yok — kliniğin tüm hastaları: Hastalar › Tüm Klinik")).not.toBeNull();
     expect(u.queryByTestId("ana-karsilama")).toBeNull();
     expect(u.queryByTestId("ana-son-hasta-0")).toBeNull();
   });

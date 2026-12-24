@@ -145,7 +145,7 @@ export function SonHastalarKarti({
       ) : durum.tur === "kimlikYok" ? (
         <KimlikIstemiSatiri metin={kimlikIstemi} />
       ) : durum.liste.length === 0 ? (
-        <Text style={styles.satirAlt}>{t("ana.sonHastalar.kapsamdaYok")}</Text>
+        <Text style={styles.satirAlt}>{t("ana.sonHastalar.kapsamdaYok", { hastalar: t("kabuk.menu.hastalar"), tumKapsam: t("hasta.sozluk.klinik.tumKapsam") })}</Text>
       ) : (
         durum.liste.map((h, i) => (
           <View key={h.id ?? `${h.name}-${i}`} style={styles.satir}>

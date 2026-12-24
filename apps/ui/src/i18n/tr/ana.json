@@ -103,7 +103,7 @@
   "sonHastalar": {
     "baslik": "Son hastalar",
     "ekle": "+ Hasta ekle",
-    "kapsamdaYok": "Son kayıtlarda size ait hasta yok — hepsi için Tümü ›",
+    "kapsamdaYok": "Son kayıtlarda size ait hasta yok — kliniğin tüm hastaları: {{hastalar}} › {{tumKapsam}}",
     "okunamadi": "Hasta listesi okunamadı — Hastalar ekranından yeniden deneyin.",
     "seans": "▶ Seans",
     "seansEtiketi": "{{ad}} için seans ekranını aç",

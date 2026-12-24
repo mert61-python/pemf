@@ -103,7 +103,7 @@
   "sonHastalar": {
     "baslik": "Recent patients",
     "ekle": "+ Add patient",
-    "kapsamdaYok": "No recent patients of yours — tap All › to see every patient",
+    "kapsamdaYok": "No recent patients of yours — every patient in the clinic: {{hastalar}} › {{tumKapsam}}",
     "okunamadi": "Could not read the patient list — try again from the Patients screen.",
     "seans": "▶ Session",
     "seansEtiketi": "Open the session screen for {{ad}}",
