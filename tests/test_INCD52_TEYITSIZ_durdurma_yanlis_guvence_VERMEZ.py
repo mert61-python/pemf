@@ -26,12 +26,15 @@ def ortam(monkeypatch):
     from fastapi.testclient import TestClient
     from servers import api_server as a
     from servers import live_state as ls
+    from servers.seans_alan_kaydi import SeansAlanKaydi
     from utils import estop_mandali
 
     yayin: list = []
     monkeypatch.setattr(ls, "_ws_broadcast_sync", lambda m, **k: yayin.append(copy.deepcopy(m)))
     monkeypatch.setattr(a, "_ws_broadcast_sync", lambda m, **k: yayin.append(copy.deepcopy(m)))
     monkeypatch.setattr(a, "_mqtt_publish", lambda t, p: False)  # ESP sökülü (varsayılan): yayın yok → `devre_disi`
+    # Önceki testin açık bıraktığı alan kaydı burada kapanıp zile "CSV yazıldı" düşürmesin (ortak modül nesnesi).
+    monkeypatch.setattr(a, "_seans_alan", SeansAlanKaydi())
     with a._session_lock:
         seans_once = dict(a._active_session)
         a._active_session.clear()
