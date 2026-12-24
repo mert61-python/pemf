@@ -92,22 +92,27 @@ export function RecoveryCodeBanner({ rota, klavyeAcik = false }: {
   );
 
   if (!ekranda) {
-    if (klavyeAcik) return pencere;
+    // INC-A-17: pencere iki durumda da AYNI konumda (parçanın 2. çocuğu) — klavye açılınca yalnız satır kalkar; kök öğe değişseydi React
+    // pencereyi söküp yeniden takar, yazılan grup silinir ve sunucudan yeni soru istenirdi (INC-A-3 etkisiz kalırdı).
     return (
-      <View style={styles.satirKap} testID="kurtarma-telefon-satiri">
-        <Pressable style={styles.satir} onPress={() => setSatirAcik((a) => !a)} accessibilityRole="button"
-          accessibilityState={{ expanded: satirAcik }}>
-          <ShieldAlert color={colors.warning} size={rs(14)} />
-          <Text style={styles.satirMetin}>{t("bant.kurtarma.telefonSatiri")}</Text>
-        </Pressable>
-        {satirAcik ? (
-          <View style={styles.satirGovde}>
-            <Text style={styles.alt}>{`${t("bant.kurtarma.aciklamaSade")}\n${t("bant.kurtarma.ekranUyarisi")}`}</Text>
-            {kaydettim}
+      <>
+        {!klavyeAcik && (
+          <View style={styles.satirKap} testID="kurtarma-telefon-satiri">
+            <Pressable style={styles.satir} onPress={() => setSatirAcik((a) => !a)} accessibilityRole="button"
+              accessibilityState={{ expanded: satirAcik }}>
+              <ShieldAlert color={colors.warning} size={rs(14)} />
+              <Text style={styles.satirMetin}>{t("bant.kurtarma.telefonSatiri")}</Text>
+            </Pressable>
+            {satirAcik ? (
+              <View style={styles.satirGovde}>
+                <Text style={styles.alt}>{`${t("bant.kurtarma.aciklamaSade")}\n${t("bant.kurtarma.ekranUyarisi")}`}</Text>
+                {kaydettim}
+              </View>
+            ) : null}
           </View>
-        ) : null}
+        )}
         {pencere}
-      </View>
+      </>
     );
   }
 
