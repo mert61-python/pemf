@@ -121,7 +121,8 @@ def test_GECMIS_muhur_kaynak_commiti_O_GUN_yasal_metni_degistirdi():
         capraz.atla(
             f"git geçmişinde {MUHUR['kaynak_commit']} yok (sığ klon / CI fetch-depth=1) — mühür geçmiş kolu koşamaz"
         )
-    gun = _git("show", "-s", "--format=%cs", MUHUR["kaynak_commit"]).stdout.strip()
+    # Yazar günü (%as): metnin değiştiği gündür; yeniden tabanlama / cherry-pick yalnız commit gününü (%cs) değiştirir.
+    gun = _git("show", "-s", "--format=%as", MUHUR["kaynak_commit"]).stdout.strip()
     assert gun == MUHUR["tarih_iso"], f"mührün kaynak commit'i {gun} tarihli, mühür {MUHUR['tarih_iso']}"
     dokunan = _git("show", "--name-only", "--format=", MUHUR["kaynak_commit"]).stdout.split()
     assert any(d in _YASAL_DOSYALARI for d in dokunan), f"kaynak commit yasal metne dokunmuyor: {dokunan}"
