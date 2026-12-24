@@ -190,7 +190,7 @@ it.each([["0"], ["-3"], ["abc"]])("kart süresi %s → 'Geçersiz değer' uyarı
   await bas(u, "kontrol.ekran.bobinAyarlariylaBaslat");
   expect(mockStart).not.toHaveBeenCalled();
   expect(mockAlert).toHaveBeenCalledWith(
-    T("kontrol.ekran.gecersizDeger"), T("kontrol.ekran.gecersizDegerGovde", { raw: deger, key: "duration" }),
+    T("kontrol.ekran.gecersizDeger"), T("kontrol.ekran.gecersizDegerGovde", { raw: deger, key: T("kontrol.panel.sureDk") }),
   );
 });
 

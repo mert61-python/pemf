@@ -367,10 +367,14 @@ export function ControlScreen() {
     fields: Record<string, [string, number]>
   ): Record<string, number> | null => {
     const out: Record<string, number> = {};
+    // INC-B-40 (5) MET-5: uyarı alanın EKRANDAKİ adını söyler ("phase" değil "Faz (°)").
+    const alanAdi: Record<string, string> = {
+      freq: t("kontrol.panel.frekansHz"), duty: t("kontrol.panel.dutyYuzde"), phase: t("kontrol.panel.fazDerece"),
+    };
     for (const [key, [raw, dflt]] of Object.entries(fields)) {
       const v = readNum(raw, dflt);
       if (v === null) {
-        platformAlert(t("kontrol.ekran.gecersizDeger"), t("kontrol.ekran.gecersizDegerGovde", { raw, key }));
+        platformAlert(t("kontrol.ekran.gecersizDeger"), t("kontrol.ekran.gecersizDegerGovde", { raw, key: alanAdi[key] }));
         return null;
       }
       out[key] = v;
@@ -482,7 +486,7 @@ export function ControlScreen() {
         const ham = readNum(pd.duration, p.duration);
         dk = ham === null ? 0 : Math.round(sinirla({ duration: ham }).duration);
         if (dk < 1) {
-          platformAlert(t("kontrol.ekran.gecersizDeger"), t("kontrol.ekran.gecersizDegerGovde", { raw: pd.duration, key: "duration" }));
+          platformAlert(t("kontrol.ekran.gecersizDeger"), t("kontrol.ekran.gecersizDegerGovde", { raw: pd.duration, key: t("kontrol.panel.sureDk") }));
           return null;
         }
       }
@@ -1131,7 +1135,7 @@ export function ControlScreen() {
             <TouchableOpacity style={styles.gelismisBaslik} onPress={gelismisDegistir} testID="kontrol-gelismis"
               accessibilityRole="button" accessibilityState={{ expanded: gelismisAcik }}>
               <Text style={styles.gelismisYazi}>
-                {gelismisAcik ? t("kontrol.ekran.gelismisAcik") : t("kontrol.ekran.gelismisKapali", { duty: masterDuty, faz: masterPhase })}
+                {gelismisAcik ? t("kontrol.ekran.gelismisAcik") : t("kontrol.ekran.gelismisKapali", { duty: masterDuty.trim() || "25", faz: masterPhase.trim() || "0" }) /* boş alan → Başlat'ın kullandığı varsayılan */}
               </Text>
             </TouchableOpacity>
             {gelismisAcik ? (
@@ -1493,7 +1497,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
-    minHeight: touch.sm, // UX-076: 25 px idi (ikincil hedef)
+    minHeight: touch.min, // UX-076 (R4a16-TD-3): 25 px idi, ölçüt ≥ 44
     justifyContent: "center",
     borderWidth: 1,
     borderColor: "#334155",

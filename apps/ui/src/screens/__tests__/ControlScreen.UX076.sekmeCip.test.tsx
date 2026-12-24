@@ -80,16 +80,16 @@ describe("UX-076 — Kontrol sekmeleri ve hedef çipleri dokunma hedefinde", () 
   it("KRİTİK: üç sekme (Hazır ayar / Manuel / AI Pro) ≥ touch.min", async () => {
     render(<ControlScreen />);
     await act(async () => {});
-    for (const ad of ["Hazır ayar (literatür)", "Manuel"]) {
+    for (const ad of ["Hazır ayar (literatür)", "Manuel", "AI Pro"]) {
       expect(yukseklik(dokunulan(screen.getByText(ad) as unknown as Dugum))).toBeGreaterThanOrEqual(touch.min);
     }
   });
 
-  it("KRİTİK: hazır ayar hedef çipleri ≥ touch.sm", async () => {
+  it("KRİTİK: hazır ayar hedef çipleri ≥ touch.min (UX-076 ölçütü 44 px; 40'tı)", async () => {
     render(<ControlScreen />);
     await act(async () => {});
     fireEvent.press(screen.getByText("Hazır ayar (literatür)"));
     await act(async () => {});
-    expect(yukseklik(dokunulan(screen.getByText("Enflamasyon Azaltma") as unknown as Dugum))).toBeGreaterThanOrEqual(touch.sm);
+    expect(yukseklik(dokunulan(screen.getByText("Enflamasyon Azaltma") as unknown as Dugum))).toBeGreaterThanOrEqual(touch.min);
   });
 });

@@ -67,6 +67,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 
 import { ControlScreen } from "@/screens/ControlScreen";
+import { platformAlert } from "@/services/apiClient";
 
 const manuel = async () => {
   const u = render(<ControlScreen />);
@@ -100,6 +101,21 @@ describe("UX-006 (kısmi) — duty / faz 'Gelişmiş ▸' katında, başlık de�
     expect(u.queryByText("Gelişmiş ▸ · duty %40 · faz 90°")).not.toBeNull();
     fireEvent.press(u.getByTestId("kontrol-gelismis"));
     expect(u.getByLabelText("Duty (%)").props.value).toBe("40"); // değer korunur
+  });
+
+  it("KRİTİK (R4a16-MET-5): alan BOŞKEN başlık Başlat'ın kullanacağı varsayılanı söyler; geçersiz değerde uyarı alanın EKRANDAKİ adını verir", async () => {
+    const u = await manuel();
+    fireEvent.press(u.getByTestId("kontrol-gelismis"));
+    fireEvent.changeText(u.getByLabelText("Duty (%)"), " ");
+    fireEvent.changeText(u.getByLabelText("Faz (°)"), "");
+    fireEvent.press(u.getByTestId("kontrol-gelismis"));
+    expect(u.queryByText("Gelişmiş ▸ · duty %25 · faz 0°")).not.toBeNull();
+    fireEvent.press(u.getByTestId("kontrol-gelismis"));
+    fireEvent.changeText(u.getByLabelText("Faz (°)"), ".");
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-toplu-baslat")); });
+    expect((platformAlert as jest.Mock).mock.calls).toEqual([
+      ["Geçersiz değer", "\".\" sayı olarak okunamadı. Lütfen Faz (°) alanını kontrol edin."],
+    ]);
   });
 
   it("KARŞIT (AP-B1): açık kat Kontrol belleğinde — ekran sökülüp dönünce AÇIK", async () => {
