@@ -47,7 +47,7 @@ describe("SHP-23 (1) öğretici kaydı", () => {
   });
 
   it("bölüm defteri: profil × cihaz ayrı; aynı kimlik yerine geçer; profilsiz boş", () => {
-    const b = (id: string, n = 1) => ({ id, baslik: id, adimlar: Array.from({ length: n }, (_, i) => ({ id: `${id}${i}`, ekran: null, hedef: null, metin: "m", beklenen: "ileri" as const })) });
+    const b = (id: string, n = 1) => ({ id, baslik: id, adimlar: Array.from({ length: n }, (_, i) => ({ id: `${id}${i}`, ekran: null, hedef: null, metin: () => "m", beklenen: "ileri" as const })) });
     bolumKaydet("veterinarian", "masaustu", b("V1"));
     bolumKaydet("veterinarian", "masaustu", b("V2"));
     bolumKaydet("veterinarian", "masaustu", b("V1", 3));

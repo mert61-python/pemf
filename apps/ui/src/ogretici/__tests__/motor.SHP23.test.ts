@@ -8,9 +8,9 @@ const BOLUM: Bolum = {
   id: "deneme",
   baslik: "ogretici.deneme",
   adimlar: [
-    { id: "a1", ekran: "dashboard", hedef: "ana-yeni-seans", metin: "m1", beklenen: "hedef" },
-    { id: "a2", ekran: "control", hedef: null, metin: "m2", beklenen: "ileri" },
-    { id: "a3", ekran: null, hedef: "acil-durdur-cubugu", metin: "m3", beklenen: "anladim" },
+    { id: "a1", ekran: "dashboard", hedef: "ana-yeni-seans", metin: () => "m1", beklenen: "hedef" },
+    { id: "a2", ekran: "control", hedef: null, metin: () => "m2", beklenen: "ileri" },
+    { id: "a3", ekran: null, hedef: "acil-durdur-cubugu", metin: () => "m3", beklenen: "anladim" },
   ],
 };
 const basla = (dilSor = false, adim?: number): MotorDurumu => motor(BOS_MOTOR, { tur: "basla", bolum: BOLUM, dilSor, adim });

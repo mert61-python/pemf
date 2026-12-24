@@ -18,6 +18,7 @@ jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => ({ isCompact: f
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api", bridgeBaseUrl: "http://127.0.0.1:8000/api" } }));
 
 import React from "react";
+import i18n from "i18next";
 import { act, render } from "@testing-library/react-native";
 import { OgreticiProvider, useOgretici } from "@/ogretici/OgreticiContext";
 import { OgreticiKatmani, acilDurdurEtiketiMi, webOlcucu } from "@/ogretici/OgreticiKatmani";
@@ -100,9 +101,9 @@ describe("SHP-23 (1) klavye (web) + [Benim yerime yap] tıklaması", () => {
       id: "k",
       baslik: "x",
       adimlar: [
-        { id: "1", ekran: null, hedef: null, metin: "ogretici.serit", beklenen: "ileri" },
-        { id: "2", ekran: null, hedef: "hedef-web", metin: "ogretici.cik", beklenen: "hedef" },
-        { id: "3", ekran: null, hedef: null, metin: "ogretici.atla", beklenen: "ileri" },
+        { id: "1", ekran: null, hedef: null, metin: () => i18n.t("ogretici.serit"), beklenen: "ileri" },
+        { id: "2", ekran: null, hedef: "hedef-web", metin: () => i18n.t("ogretici.cik"), beklenen: "hedef" },
+        { id: "3", ekran: null, hedef: null, metin: () => i18n.t("ogretici.atla"), beklenen: "ileri" },
       ],
     });
   });

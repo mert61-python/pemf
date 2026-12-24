@@ -19,8 +19,9 @@ export interface Adim {
   ekran: RouteKey | null;
   /** Vurgulanan GERÇEK öğenin testID'si (kalıcı kapı: o ekranda VAR). null = vurgu yok (yalnız balon). */
   hedef: string | null;
-  /** Balon metninin i18n anahtarı (profil başına AYRI ad alanı). */
-  metin: string;
+  /** Balon metni — bölüm dosyası DEĞİŞMEZ anahtarla çağırır (`() => i18n.t("ogreticiVeteriner.v1.a1")`; K-3: dinamik anahtar YOK, profil başına
+   *  AYRI ad alanı). Çizim anında çağrılır → dil değişince yeni dilde. */
+  metin: () => string;
   beklenen: Beklenen;
 }
 

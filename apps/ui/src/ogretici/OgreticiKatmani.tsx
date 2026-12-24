@@ -155,7 +155,7 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
     return (
       <View style={styles.kapanisKap} pointerEvents="box-none" testID="ogretici-kapanis-iletisi">
         <View style={styles.balon} accessibilityLiveRegion="assertive">
-          <Text style={styles.metin}>{t(o.kapanis === "acilDurdur" ? "ogretici.kapanis.acilDurdur" : "ogretici.kapanis.gercekKart")}</Text>
+          <Text style={styles.metin}>{o.kapanis === "acilDurdur" ? t("ogretici.kapanis.acilDurdur") : t("ogretici.kapanis.gercekKart")}</Text>
           <TouchableOpacity style={styles.birincil} onPress={o.kapanisiOkundu} accessibilityRole="button" testID="ogretici-kapanis-tamam">
             <Text style={styles.birincilYazi}>{t("ogretici.kapanis.tamam")}</Text>
           </TouchableOpacity>
@@ -196,7 +196,7 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
         ) : adim ? (
           <View style={styles.balon} testID="ogretici-balon" accessibilityLiveRegion="polite">
             <Text style={styles.sayac}>{t("ogretici.adimSayaci", { n: o.durum.adim + 1, toplam })}</Text>
-            <Text style={styles.metin} testID="ogretici-balon-metni">{t(adim.metin as never)}</Text>
+            <Text style={styles.metin} testID="ogretici-balon-metni">{adim.metin()}</Text>
             {o.durum.yanlis > 0 ? <Text style={styles.uyari} testID="ogretici-suraya">{t("ogretici.surayaDokunun")}</Text> : null}
             <View style={styles.satir}>
               {o.durum.adim > 0 ? (
@@ -220,7 +220,7 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
               ) : (
                 <TouchableOpacity style={styles.birincil} onPress={o.ileri} accessibilityRole="button" testID="ogretici-ileri">
                   <Text style={styles.birincilYazi}>
-                    {t(o.durum.adim >= toplam - 1 ? "ogretici.bitir" : adim.beklenen === "anladim" ? "ogretici.anladim" : "ogretici.ileri")}
+                    {o.durum.adim >= toplam - 1 ? t("ogretici.bitir") : adim.beklenen === "anladim" ? t("ogretici.anladim") : t("ogretici.ileri")}
                   </Text>
                 </TouchableOpacity>
               )}

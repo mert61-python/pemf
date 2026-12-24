@@ -24,7 +24,7 @@ export function TanitimOnerisi() {
       <Text style={styles.aciklama}>{t("ogretici.oneri.aciklama")}</Text>
       {engelli ? (
         <Text style={styles.engel} testID="ogretici-oneri-engel">
-          {t(o.engel === "mandal" ? "ogretici.engel.mandal" : "ogretici.engel.gercekSuruyor")}
+          {o.engel === "mandal" ? t("ogretici.engel.mandal") : t("ogretici.engel.gercekSuruyor")}
         </Text>
       ) : null}
       <View style={styles.satir}>

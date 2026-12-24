@@ -55,9 +55,9 @@ const BOLUM = {
   id: "deneme",
   baslik: "ogretici.oneri.baslik",
   adimlar: [
-    { id: "a1", ekran: "dashboard" as const, hedef: "hedef-1", metin: "ogretici.oneri.aciklama", beklenen: "hedef" as const },
-    { id: "a2", ekran: "control" as const, hedef: null, metin: "ogretici.serit", beklenen: "ileri" as const },
-    { id: "a3", ekran: null, hedef: null, metin: "ogretici.kapanis.tamam", beklenen: "anladim" as const },
+    { id: "a1", ekran: "dashboard" as const, hedef: "hedef-1", metin: () => i18n.t("ogretici.oneri.aciklama"), beklenen: "hedef" as const },
+    { id: "a2", ekran: "control" as const, hedef: null, metin: () => i18n.t("ogretici.serit"), beklenen: "ileri" as const },
+    { id: "a3", ekran: null, hedef: null, metin: () => i18n.t("ogretici.kapanis.tamam"), beklenen: "anladim" as const },
   ],
 };
 
