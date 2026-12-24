@@ -17,6 +17,7 @@ import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
 import { balonYeri, karartmaParcalari, kesisir, type Dikdortgen, type Olcum } from "@/ogretici/karartma";
 import { BENIM_YERIME_ESIGI } from "@/ogretici/motor";
 import { useOgretici } from "@/ogretici/OgreticiContext";
+import { tanitimDeposu, useTanitimDurumu } from "@/ogretici/tanitimKarti";
 
 /** Hedef / ACİL DURDUR ölçücüsü (testte sahte verilir). */
 export interface HedefOlcucu {
@@ -73,7 +74,7 @@ export const olcucusuz: HedefOlcucu = {
 };
 
 /** DIL-3 dil sorusu — seçim Ayarlar'daki AYNI yoldan (`useDilSecimi().sec`: `pemf.dil` + masaüstünde sunucuya), tanıtım geçidi henüz KAPALI. */
-function DilSorusu({ onSecildi }: { onSecildi: () => void }) {
+function DilSorusu({ onSecildi, onCik }: { onSecildi: () => void; onCik: () => void }) {
   const { t } = useTranslation();
   const { sec } = useDilSecimi();
   const sec_ = async (d: Dil) => {
@@ -84,6 +85,9 @@ function DilSorusu({ onSecildi }: { onSecildi: () => void }) {
     <View style={styles.balon} testID="ogretici-dil-sorusu" accessibilityLiveRegion="polite">
       <Text style={styles.metin}>{t("ogretici.dil.soru")}</Text>
       <View style={styles.satir}>
+        <TouchableOpacity style={styles.ikincil} onPress={onCik} accessibilityRole="button" testID="ogretici-dil-cik">
+          <Text style={styles.ikincilYazi}>{t("ogretici.cik")}</Text>
+        </TouchableOpacity>
         <TouchableOpacity style={styles.birincil} onPress={() => void sec_("tr")} accessibilityRole="button" testID="ogretici-dil-tr">
           <Text style={styles.birincilYazi}>{t("ogretici.dil.tr")}</Text>
         </TouchableOpacity>
@@ -105,7 +109,11 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
   const dar = width < 600;
   const [olcum, setOlcum] = useState<{ ekran: Dikdortgen; hedef: Olcum; acil: Olcum[] } | null>(null);
   const adim = o?.adim ?? null;
-  const acik = !!o?.durum.bolum;
+  // INC-A-61 (1): şerit çizili ⟺ tanıtım geçidi AÇIK (depodan okunur, motordan değil). Katman söküldüğü an geçit kapanır.
+  const serit = useTanitimDurumu().acik;
+  const acik = !!o?.durum.bolum || serit;
+  const saglayici = !!o;
+  useEffect(() => (saglayici ? tanitimDeposu.seridiBagla() : undefined), [saglayici]);
 
   // Ölçüm: adım değişince + kısa aralıkla (kaydırma / yerleşim değişir).
   useEffect(() => {
@@ -137,8 +145,8 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
     return () => window.removeEventListener("keydown", tus);
   }, [acik, adim, ileri, cik]);
 
-  // Android geri = ‹ Geri.
-  const geri = o?.geri;
+  // Android geri = ‹ Geri; dil sorusunda geri gidecek adım yok → çık.
+  const geri = o?.durum.dilSorusu ? cik : o?.geri;
   useEffect(() => {
     if (!acik || !geri) return undefined;
     const abone = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -171,7 +179,7 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
   let ust = balonYeri(ekran, hedef, BALON_YUKSEKLIGI, dar).ust;
   const balonKutusu = { x: ekran.x, y: ust, w: ekran.w, h: BALON_YUKSEKLIGI };
   if ((olcum?.acil ?? []).some((a) => a && kesisir(a, balonKutusu))) ust = 56; // balon ACİL DURDUR'un üstüne binmez
-  const toplam = o.durum.bolum!.adimlar.length;
+  const toplam = o.durum.bolum?.adimlar.length ?? 0;
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none" testID="ogretici-katmani">
@@ -184,15 +192,17 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
         <View pointerEvents="none" testID="ogretici-vurgu"
           style={[styles.vurgu, { left: hedef.x - 4, top: hedef.y - 4, width: hedef.w + 8, height: hedef.h + 8 }]} />
       ) : null}
-      <View style={styles.serit} pointerEvents="box-none" testID="ogretici-tanitim-seridi">
-        <Text style={styles.seritYazi}>{t("ogretici.serit")}</Text>
-        <TouchableOpacity style={styles.seritDugme} onPress={o.cik} accessibilityRole="button" testID="ogretici-cik">
-          <Text style={styles.seritDugmeYazi}>{t("ogretici.cik")}</Text>
-        </TouchableOpacity>
-      </View>
+      {serit ? (
+        <View style={styles.serit} pointerEvents="box-none" testID="ogretici-tanitim-seridi">
+          <Text style={styles.seritYazi}>{t("ogretici.serit")}</Text>
+          <TouchableOpacity style={styles.seritDugme} onPress={o.cik} accessibilityRole="button" testID="ogretici-cik">
+            <Text style={styles.seritDugmeYazi}>{t("ogretici.cik")}</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
       <View style={[styles.balonKap, { top: ust }]} pointerEvents="box-none">
         {o.durum.dilSorusu ? (
-          <DilSorusu onSecildi={o.dilSecildi} />
+          <DilSorusu onSecildi={o.dilSecildi} onCik={o.cik} />
         ) : adim ? (
           <View style={styles.balon} testID="ogretici-balon" accessibilityLiveRegion="polite">
             <Text style={styles.sayac}>{t("ogretici.adimSayaci", { n: o.durum.adim + 1, toplam })}</Text>

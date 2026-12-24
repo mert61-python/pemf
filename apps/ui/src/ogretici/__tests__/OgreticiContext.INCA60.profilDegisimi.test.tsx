@@ -31,6 +31,8 @@ const Agac = () => (
 );
 const ADIM = { ekran: null, hedef: null, metin: () => "x", beklenen: "ileri" as const };
 
+/** INC-A-61 (1): depo yalnız TANITIM şeridi takılıyken açılır — bu dosya katmanı çizmez, şeridi elle bağlar. */
+beforeAll(() => void tanitimDeposu.seridiBagla());
 beforeEach(async () => {
   await AsyncStorage.clear();
   defteriBosalt();

@@ -37,6 +37,8 @@ const ac = () => act(() => void tanitimDeposu.ac(null));
 const kapat = (n: "acilDurdur" | "gercekKart" | "kullanici" = "kullanici") => act(() => tanitimDeposu.kapat(n));
 const sec = (p: typeof ORNEK | null) => act(() => nav.setSelectedPatient(p));
 
+/** INC-A-61 (1): depo yalnız TANITIM şeridi takılıyken açılır — bu dosya katmanı çizmez, şeridi elle bağlar. */
+beforeAll(() => void tanitimDeposu.seridiBagla());
 beforeEach(() => {
   mockKimlik = "vet@klinik.com";
   cizimler = [];

@@ -32,6 +32,8 @@ const GERCEK_BOS = {
 } as unknown as DashboardSnapshot;
 
 let simdi = 1_000_000;
+/** INC-A-61 (1): depo yalnız TANITIM şeridi takılıyken açılır — bu dosya katmanı çizmez, şeridi elle bağlar. */
+beforeAll(() => void tanitimDeposu.seridiBagla());
 beforeEach(() => {
   (globalThis as { fetch?: unknown }).fetch = fetchMock;
   fetchMock.mockClear();

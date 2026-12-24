@@ -92,6 +92,8 @@ const tanitimdaSeansBaslat = async () => {
   });
 };
 
+/** INC-A-61 (1): depo yalnız TANITIM şeridi takılıyken açılır — bu dosya katmanı çizmez, şeridi elle bağlar. */
+beforeAll(() => void tanitimDeposu.seridiBagla());
 beforeEach(() => {
   mockWs.onMessage = undefined;
   mockWs.onState = undefined;

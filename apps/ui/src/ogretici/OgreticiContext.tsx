@@ -17,7 +17,7 @@ import { useUserMode, type UserMode } from "@/context/UserModeContext";
 import { useResponsive } from "@/hooks/useResponsive";
 import { BOS_KAYIT, bolumler, kaydiOku, kaydiYaz, sonucuIsle, type OgreticiKaydi } from "@/ogretici/kayit";
 import { BOS_MOTOR, etkinAdim, motor, type Adim, type Bolum, type Cihaz, type MotorDurumu } from "@/ogretici/motor";
-import { tanitimDeposu, tanitimEngeli, useTanitimDurumu, type TanitimEngeli, type TanitimKapanisi } from "@/ogretici/tanitimKarti";
+import { tanitimDeposu, tanitimEngeli, useTanitimDurumu, type AcmaSonucu, type TanitimEngeli, type TanitimKapanisi } from "@/ogretici/tanitimKarti";
 
 export interface OgreticiDegeri {
   durum: MotorDurumu;
@@ -31,7 +31,7 @@ export interface OgreticiDegeri {
   oneriGoster: boolean;
   /** Dışarıdan kapanış iletisi (ACİL DURDUR / gerçek kart) — kullanıcı okuyana dek. */
   kapanis: TanitimKapanisi | null;
-  baslat: (bolumId?: string, secenek?: { ilkAcilis?: boolean }) => TanitimEngeli;
+  baslat: (bolumId?: string, secenek?: { ilkAcilis?: boolean }) => AcmaSonucu;
   ileri: () => void;
   geri: () => void;
   atla: () => void;
@@ -94,26 +94,36 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
 
   const sonBolumRef = useRef<{ id: string; profil: UserMode } | null>(null);
   const baslat = useCallback(
-    (bolumId?: string, secenek?: { ilkAcilis?: boolean }): TanitimEngeli => {
+    (bolumId?: string, secenek?: { ilkAcilis?: boolean }): AcmaSonucu => {
       if (engel) return engel;
       const bolum = (bolumId ? liste.find((b) => b.id === bolumId) : undefined) ?? liste[0];
       if (!bolum) return null;
       const kaldigi = kayitRef.current.kaldigi;
       const adim = kaldigi && kaldigi.bolum === bolum.id ? kaldigi.adim : 0;
       const dilSor = secenek?.ilkAcilis === true;
+      const sonuc = dilSor ? null : tanitimDeposu.ac(engel, ornekDil());
+      if (sonuc) return sonuc; // geçit açılmadıysa balon da çizilmez (balon varken gerçek karta komut gitmesin)
       sonBolumRef.current = { id: bolum.id, profil: userMode };
-      if (!dilSor) tanitimDeposu.ac(engel, ornekDil());
       gonder({ tur: "basla", bolum, dilSor, adim });
       return null;
     },
     [engel, liste, ornekDil, userMode],
   );
 
+  // INC-A-61 (1): dil seçimi sunucuyu bekler (≤ 8 sn) → yanıt geldiğinde O ANKİ durum okunur (eski çizimin kapanışı değil). Beklerken çıkıldıysa
+  // ya da sağlayıcı söküldüyse tanıtım AÇILMAZ; gerçek kart sürmeye başladıysa öğretici kapanır.
+  const sonHalRef = useRef<{ dilSorusu: boolean; engel: TanitimEngeli }>({ dilSorusu: false, engel: null });
+  useEffect(() => {
+    sonHalRef.current = { dilSorusu: durum.dilSorusu, engel };
+    return () => {
+      sonHalRef.current = { dilSorusu: false, engel: null };
+    };
+  }, [durum.dilSorusu, engel]);
   const dilSecildi = useCallback(() => {
-    // Engel YENİDEN denetlenir: dil sorusu açıkken gerçek kart sürmeye başladıysa tanıtım AÇILMAZ, öğretici kapanır.
-    if (tanitimDeposu.ac(engel, ornekDil()) === null) gonder({ tur: "dilSecildi" });
+    if (!sonHalRef.current.dilSorusu) return;
+    if (tanitimDeposu.ac(sonHalRef.current.engel, ornekDil()) === null) gonder({ tur: "dilSecildi" });
     else gonder({ tur: "cik" });
-  }, [ornekDil, engel]);
+  }, [ornekDil]);
 
   // Adımın ekranına gez (adım değişince).
   const adim = etkinAdim(durum);
@@ -145,11 +155,11 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
     if (durum.bolum && sonBolumRef.current?.profil !== userMode) gonder({ tur: "cik" });
   }, [durum.bolum, userMode]);
 
-  // Tanıtım DIŞARIDAN kapandı (ACİL DURDUR / gerçek kart) → motor durur, ileti kalır.
+  // Tanıtım DIŞARIDAN kapandı (ACİL DURDUR / gerçek kart → ileti kalır; şerit söküldü) → motor durur: geçit kapalıyken balon çizilmez.
   const kapanis = tanitim.sonKapanis === "acilDurdur" || tanitim.sonKapanis === "gercekKart" ? tanitim.sonKapanis : null;
   useEffect(() => {
-    if (kapanis && durum.bolum && !durum.dilSorusu) gonder({ tur: "cik" });
-  }, [kapanis, durum.bolum, durum.dilSorusu]);
+    if (!tanitim.acik && durum.bolum && !durum.dilSorusu) gonder({ tur: "cik" });
+  }, [tanitim.acik, durum.bolum, durum.dilSorusu]);
 
   const deger = useMemo<OgreticiDegeri>(
     () => ({
@@ -164,7 +174,10 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
       ileri: () => gonder({ tur: "ileri" }),
       geri: () => gonder({ tur: "geri" }),
       atla: () => gonder({ tur: "atla" }),
-      cik: () => gonder({ tur: "cik" }),
+      cik: () => {
+        if (!durum.bolum) tanitimDeposu.kapat("kullanici"); // bölümsüz açık kalmış tanıtım: şeridin düğmesi yine kapatır
+        gonder({ tur: "cik" });
+      },
       yanlis: () => gonder({ tur: "yanlis" }),
       hedefDokundu: (hedef: string) => gonder({ tur: "hedefDokundu", hedef }),
       dilSecildi,

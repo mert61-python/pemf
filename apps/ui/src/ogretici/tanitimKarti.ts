@@ -121,12 +121,31 @@ function ornekHasta(): OrnekHasta {
   };
 }
 
+/** `ac`ın sonucu: gerçek kart engeli ya da "seritYok" (TANITIM şeridini çizecek katman takılı değil — INC-A-61). */
+export type AcmaSonucu = TanitimEngeli | "seritYok";
+let takiliSerit = 0;
+
 const BOS_HASTA = { name: "", species: "", breed: "", owner: "" };
 
 export const tanitimDeposu = {
-  /** Tanıtımı aç (örnek veri sıfırdan). Engel varsa AÇMAZ, engeli döndürür. */
-  ac(engel: TanitimEngeli, yeniDil?: TanitimDili): TanitimEngeli {
+  /**
+   * INC-A-61 (1) DEĞİŞMEZ KURAL: TANITIM şeridi çizilmiyorsa geçit KAPALI. Şeridi çizen katman takılınca bağlanır, sökülünce (profil değişimi,
+   * çıkış, hesap geçişi, çizim hatası) dönen işlevle bırakır; son şerit gidince tanıtım kapanır.
+   */
+  seridiBagla(): () => void {
+    takiliSerit += 1;
+    let bagli = true;
+    return () => {
+      if (!bagli) return;
+      bagli = false;
+      takiliSerit -= 1;
+      if (takiliSerit === 0) tanitimDeposu.kapat("kullanici");
+    };
+  },
+  /** Tanıtımı aç (örnek veri sıfırdan). Engel varsa ya da şerit takılı değilse AÇMAZ, nedenini döndürür. */
+  ac(engel: TanitimEngeli, yeniDil?: TanitimDili): AcmaSonucu {
     if (engel) return engel;
+    if (!takiliSerit) return "seritYok";
     dil = yeniDil ?? VARSAYILAN_DIL; // örnek adlar o anki dilde (çağıran verir)
     yayinla({ ...ilkDurum(durum.nesil + 1, null), acik: true, hastalar: [ornekHasta()] });
     tanitimGecidiKur({ yanitla: (y, yol, g) => tanitimDeposu.yanitla(y, yol, g), acilDurdurGecti: () => tanitimDeposu.kapat("acilDurdur") });
