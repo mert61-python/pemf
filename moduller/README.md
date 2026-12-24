@@ -1,7 +1,7 @@
 # Geliştirici modülleri
 
 Bu klasördeki her alt klasör bir **kontrol modülüdür** (istem 53, sahip kararları Y298 / Y299). Modüller satılan üründe
-**varsayılan olarak gizlidir**; Ayarlar → Servis (kurulumu yapan) → Geliştirici modülleri açılınca Kontrol sekmesindeki seçicide görünürler.
+**varsayılan olarak gizlidir**; Ayarlar → Servis (kurulumu yapan) → Geliştirici modülleri açılınca Seans (araştırmada Deney) ekranındaki modül seçicide görünürler.
 Aynı anda yalnızca **bir** modül sürülebilir.
 
 Her modül klasöründe şunlar bulunur:
