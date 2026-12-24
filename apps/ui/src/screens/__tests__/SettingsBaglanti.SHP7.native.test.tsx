@@ -96,6 +96,12 @@ it("KRİTİK INC-E-36 MET-5: adres kutusu BOŞKEN kaydet → kimlik sondası YOK
   expect(u.queryByText(t("ayarlar.baglanti.adresBos"))).toBeTruthy();
   expect(u.queryByText(t("ayarlar.kaydedildi"))).toBeNull();
   expect(u.queryByText(t("ayarlar.kaydediliyor"))).toBeNull(); // kilit / "Kaydediliyor…" kalmaz
+  // tamamen BOŞ kutu (yalnız boşluk değil) — aynı sonuç
+  fireEvent.changeText(u.getByLabelText(t("ayarlar.baglanti.manuelEtiketi")), "");
+  await act(async () => { fireEvent.press(u.getByText(t("ayarlar.baglanti.adresiKaydet"))); });
+  await act(async () => {});
+  expect([(apiPost as jest.Mock).mock.calls.length, (checkHealth as jest.Mock).mock.calls.length]).toEqual([0, 0]);
+  expect(u.queryByText(t("ayarlar.baglanti.adresBos"))).toBeTruthy();
 });
 
 // INC-E-34 (1) (Y679, erken inceleme E-G5b-5 PUI-1): telefonda keşif başarılı olana dek taban loopback (`config.ts` getRuntimeBaseUrl —
