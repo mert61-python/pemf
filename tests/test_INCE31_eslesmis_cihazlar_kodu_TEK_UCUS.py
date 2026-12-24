@@ -53,7 +53,16 @@ def test_KRITIK_INCE31_ASILI_kod_okumasi_ORTAK_havuzu_tuketmez_TEK_ucus_liste_yi
         assert gecen < 8.0, f"{gecen:.1f} sn — süre sınırı yok"
     finally:
         birak.set()
-    time.sleep(0.2)
+    # INC-E-34 (3) (Y679, erken inceleme E-G5b-5 X-1 ↔ INC-D-47): sabit 0,2 sn uyku yerine asılı okumanın geleceği KAPANANA dek bekle —
+    # yükte okuyucu iş parçacığı geç zamanlanırsa taze istek uçuştaki ESKİ geleceği yeniden kullanır, `len(sayac) == 2` sahte kırmızı olurdu
+    # (ürün doğru). D:G6a INCG1_6'da aynı tek uçuşlu geleceği paylaşan deseni düzeltmişti; bu kopya ona ulaşmıyordu.
+    son = time.monotonic() + 10.0
+    while (
+        system_router._eslesme_ucusta is not None
+        and not system_router._eslesme_ucusta.done()
+        and time.monotonic() < son
+    ):
+        time.sleep(0.01)
     taze = TestClient(api_server.app, client=YEREL, raise_server_exceptions=False).get(UC).json()
     assert taze.get("kod") == "ABCD2345", (
         "okuma bitince sonraki yoklama taze kodu almalı (TE-8: ekran güncel kodu buradan alır)"
