@@ -86,7 +86,8 @@ export function varsayilanRota(mode: UserMode): RouteKey {
  * - `dil`: İngilizce bayrağı kapalıyken görünmez (Y161 `dilSecimiGorunur`; Türkçe görünüm aynen).
  * - `yedek` (veri taşıma + saklama) ve `servis` (kurulumu yapan: self-test, PWM sıfırla, geliştirici modülleri, ikiz kamerası): UZMAN
  *   profillerde (veteriner / araştırma — SG.G3). Kabin servisi (alan kalibrasyonu paketi vb.) BURADA DEĞİL: B'nin AI Pro › Kabin
- *   kalibrasyonu kartındaki "Servis" penceresinde; Ayarlar › Servis yalnız oraya YÖNLENDİRİR (INC-E-29, Y660).
+ *   kalibrasyonu kartındaki "Servis" penceresinde; Ayarlar › Servis yalnız oraya YÖNLENDİRİR (INC-E-29, Y660) — o kart yalnız araştırma
+ *   AI Pro'sunda (petri / fantom) olduğu için yönlendirme satırı da yalnız orada (INC-E-34 (2), Y679; veterinerde çıkmaz yol olurdu).
  * - UX-057 (taslak `ayarlar-ideal-2`, "ev sahibi cihaz görmez"): Ev Sahibi'nde Dil · Hesabım · Hayvanlarım · Bildirimler · Hakkında —
  *   bağlantı / yedek / servis YOK (mDNS, IP, eşleştirme kodu, cihaz kimliği, eşleşmiş cihazlar, geliştirici modülleri). Telefon eşleştirmesi
  *   kaybolmaz: kabuk bağlantı bandı → eşleştirme rehberi (AppShell, her profilde). `hayvanlarim` içerik değil, Hayvanlarım ekranına geçiş.

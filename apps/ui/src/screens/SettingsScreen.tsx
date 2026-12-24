@@ -43,6 +43,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { useAppNav } from "@/context/AppNavContext";
 import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
 import { espEtkinMi } from "@/services/bobinGorunurlugu";
+import { modelleriAl } from "@/components/domain/aiProProfilleri";
 
 
 /** S-F2-1.1: denetim izinin UTC ISO zamanını yerel tarih-saate çevirir; okunamazsa ham metin; YOKSA `bilinmiyor` (çevrilmiş metin).
@@ -581,6 +582,10 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     });
     if (ok) await logout();
   };
+  // INC-E-34 (2) (Y679, E-G5b-5 PUI-2 / X-2): B'nin Kabin kalibrasyonu kartı (Servis penceresinin TEK girişi) yalnız araştırma AI Pro'sunda
+  // (petri / fantom hedefi — AiProPanel `arastirmaKipi && (petri || fantom)`). Veterinerde (yalnız kedi) kart yok → "Kabin servisi" satırı
+  // çıkmaz yol tarif ediyordu; satır yalnız kartın VAR olduğu profilde. Koşul profil ↔ model TEK KAYNAĞINDAN (`aiProProfilleri`) türetilir.
+  const kabinServisiVar = modelleriAl(profilKipi).some((m) => m === "petri" || m === "fantom");
   const yanYana = contentWidth >= YAN_YANA_ESIGI;
   const BOLUM_ANAHTARI = {
     bildirimler: t("ayarlar.bolum.bildirimler"), dil: t("ayarlar.bolum.dil"), yedek: t("ayarlar.bolum.yedek"),
@@ -1165,7 +1170,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         <>
       {/* INC-E-29 (Y660, B-G5b-3b XS-1): kabin servisi (alan kalibrasyonu paketi, kalibrasyonsuz devam, elle kalibrasyon) B'nin AI Pro ›
           Kabin kalibrasyonu kartındaki "Servis" penceresinde KALIR (Y190: kamera seçimi o kartta; rota yok) — Ayarlar yalnız YÖNLENDİRİR,
-          içerik kopyalanmaz. Düğme Kontrol'ü AI Pro sekmesinde açar (Kontrol belleği `sekme`). */}
+          içerik kopyalanmaz. Düğme Kontrol'ü AI Pro sekmesinde açar (Kontrol belleği `sekme`). INC-E-34 (2): yalnız kartın var olduğu profilde. */}
+      {kabinServisiVar ? (
       <Card style={styles.card}>
         <Text style={styles.cardTitle}>{t("ayarlar.servis.kabinBaslik")}</Text>
         <Text style={styles.helperText}>{t("ayarlar.servis.kabinYol")}</Text>
@@ -1174,6 +1180,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           <Text style={styles.btnOutlineText}>{t("ayarlar.servis.kabinGit")}</Text>
         </TouchableOpacity>
       </Card>
+      ) : null}
 
       {/* SHP-8 (a) (sahip Y549, 21-12): "Donanım Bakım ve Servis" kartı KALKTI. "Donanım Self-Test" yalnız ESP bobinlerine gider
           (`trigger_hardware_selftest` → `_esp_control_broadcast`; ESP sahada kapalı, STM dinlemez) → hiçbir şey yapmadan "gönderildi"

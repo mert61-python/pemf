@@ -60,7 +60,12 @@ async function ekran(bolum: "servis" | "hesap" = "servis") {
   await s.bosalt(10);
 }
 
+// INC-E-34 (2) (Y679, E-G5b-5 PUI-2 / X-2): B'nin Kabin kalibrasyonu kartı (ve Servis penceresi) YALNIZ araştırma AI Pro'sunda (petri /
+// fantom — AiProPanel `arastirmaKipi`). Satır yalnız kartın VAR olduğu profilde çizilir → yönlendirme testleri araştırma profilinde koşar.
+const ARASTIRMA = { isExpert: false, isResearcher: true };
+
 it("KRİTİK INC-E-29: Servis bölümünde 'Kabin servisi' YÖNLENDİRİR — yol metni + düğme Kontrol'ü AI Pro sekmesinde açar", async () => {
+  mockKip = ARASTIRMA;
   await ekran();
   expect(s.metin()).toContain("Kabin servisi");
   expect(s.metin()).toContain("AI Pro › Kabin kalibrasyonu › Servis");
@@ -70,6 +75,7 @@ it("KRİTİK INC-E-29: Servis bölümünde 'Kabin servisi' YÖNLENDİRİR — yo
 });
 
 it("KRİTİK: kabin servisi İÇERİĞİ Ayarlar'a kopyalanmaz — kabin kalibrasyonu kartı / paket / kamera seçimi hiçbir bölümde yok (Y190)", async () => {
+  mockKip = ARASTIRMA;
   await ekran("hesap");
   const m = await tumBolumlerMetni(s);
   // kartın KENDİ içeriği (başlığı yönlendirme yolunda geçer — o sayılmaz)
@@ -77,18 +83,27 @@ it("KRİTİK: kabin servisi İÇERİĞİ Ayarlar'a kopyalanmaz — kabin kalibra
   expect(m.split("Kabin servisi").length - 1).toBe(1); // tek satır (yönlendirme), servis bölümünde
 });
 
-it("araştırmada da yönlendirme VAR; Ev Sahibi'nde Servis bölümü yok", async () => {
-  mockKip = { isExpert: false, isResearcher: true };
+it("KRİTİK INC-E-34 (2): VETERİNERDE 'Kabin servisi' satırı YOK (kedi AI Pro'sunda Kabin kalibrasyonu kartı yok — çıkmaz yol); Servis bölümü kendi kartlarıyla durur", async () => {
   await ekran();
-  expect(document.querySelector('[data-testid="servis-kabin-git"]')).not.toBeNull();
+  expect(document.querySelector('[data-testid="ayar-bolumu-servis"]')).not.toBeNull(); // ARA: bölüm açık
+  expect(document.querySelector('[data-testid="servis-kabin-git"]')).toBeNull();
+  expect(s.metin().includes(t("ayarlar.servis.kabinBaslik"))).toBe(false);
+  expect(s.metin().includes(t("ayarlar.servis.kabinYol"))).toBe(false);
+  expect(s.metin()).toContain(t("ayarlar.bakim.pwmDugme")); // Servis'in kendi içeriği yerinde
   await s.sok();
   s = new Sahne();
+  await ekran("hesap");
+  expect((await tumBolumlerMetni(s)).includes(t("ayarlar.servis.kabinBaslik"))).toBe(false);
+});
+
+it("Ev Sahibi'nde Servis bölümü yok (kabin satırı da yok)", async () => {
   mockKip = { isExpert: false, isResearcher: false };
   await ekran("hesap");
   expect((await tumBolumlerMetni(s)).includes("Kabin servisi")).toBe(false);
 });
 
 it("EN: 'Cabin service' · 'AI Pro › Cabin calibration › Service' · 'Open AI Pro'", async () => {
+  mockKip = ARASTIRMA;
   __bayrakTestiAyarla(true);
   await i18n.changeLanguage("en");
   await ekran();
