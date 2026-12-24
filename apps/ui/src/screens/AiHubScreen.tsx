@@ -3410,6 +3410,8 @@ function PetriModule({ patientName }: { patientName: string }) {
       if (kosulsuz) formData.append("kosulsuz", "true");  // T3 · Y189 (koşulluda HİÇ gönderilmez = eski istek)
       return true;
   };
+  // INC-B-37 (4) R2: "canlı mı" hata kutusunun GİRDİSİ değildir — geçersiz ayar canlıyı durdurunca neden aynı çizimde siliniyordu.
+  // Canlıya BASINCA eski kutu kapanır (aşağıdaki düğme); ayar / görüntü değişince de kapanır (girdi).
   const canli = useEmCanli({ endpoint: "/vision/em_petri", dosyaAdi: "petri.jpg", formuDoldur: formAlanlari, onKare: kareGeldi });
 
   const analyze = async () => {
@@ -3606,7 +3608,7 @@ function PetriModule({ patientName }: { patientName: string }) {
             variant={canli.isLive ? "danger" : "secondary"}
             icon={canli.aciliyor ? <ActivityIndicator color={colors.primary} /> : <Video color={canli.isLive ? colors.white : colors.primary} size={16} />}
             disabled={canli.aciliyor || loading || kabinKaresi.cekiyor}
-            onPress={canli.toggle}
+            onPress={() => { if (!canli.isLive) analizHatasi.kapat(); void canli.toggle(); }}
           />
           {!canli.kabin && !canli.isLive && !canli.kameraIzinli ? <IzinNedeni tur="kamera" /> : null}
         </View>
@@ -3614,7 +3616,7 @@ function PetriModule({ patientName }: { patientName: string }) {
       <IzinKutusu tur={canli.izin.red} onKapat={canli.izin.kapat} />
 
       <View style={styles.analyzeBtn}>
-        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.petri.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading || canli.isLive} onPress={analyze} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!imageUri || canli.isLive} girdi={`${imageUri ?? ""}|${canli.isLive}`} />
+        <Button variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.petri.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading || canli.isLive} onPress={analyze} /><AnalizBekleme yukleniyor={loading} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!imageUri || canli.isLive} girdi={`${imageUri ?? ""}|${JSON.stringify([adv, kontrolSaglikli, kontrolKanser, a1Kose])}`} />
       </View>
       {longLoading && <Text style={styles.modelHint}>{t("ai.ortak.modelHazirlaniyor")}</Text>}
 
