@@ -1331,7 +1331,57 @@
    "durum": "tamam",
    "metin": 180,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "✅ Sunucuya bağlısınız.",
+     "gerekce": "TR KALDIRILDI — INC-D-55 (Y677): Ayarlar yeniden kurulunca (SHP-7 / SHP-8) hiçbir ekranın okumadığı anahtar silindi; bilinçli kaldırma, gerileme değil",
+     "turler": [
+      "ileti"
+     ]
+    },
+    {
+     "metin": "❌ Sunucuya ulaşılamadı.",
+     "gerekce": "TR KALDIRILDI — INC-D-55 (Y677): Ayarlar yeniden kurulunca (SHP-7 / SHP-8) hiçbir ekranın okumadığı anahtar silindi; bilinçli kaldırma, gerileme değil",
+     "turler": [
+      "ileti"
+     ]
+    },
+    {
+     "metin": "✅ Sunucuya bağlısınız (bu sayfanın sunucusu).",
+     "gerekce": "TR KALDIRILDI — INC-D-55 (Y677): Ayarlar yeniden kurulunca (SHP-7 / SHP-8) hiçbir ekranın okumadığı anahtar silindi; bilinçli kaldırma, gerileme değil",
+     "turler": [
+      "ileti"
+     ]
+    },
+    {
+     "metin": "Ayarlar başarıyla kaydedildi.",
+     "gerekce": "TR KALDIRILDI — INC-D-55 (Y677): Ayarlar yeniden kurulunca (SHP-7 / SHP-8) hiçbir ekranın okumadığı anahtar silindi; bilinçli kaldırma, gerileme değil",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "Ayarları Kaydet",
+     "gerekce": "TR KALDIRILDI — INC-D-55 (Y677): Ayarlar yeniden kurulunca (SHP-7 / SHP-8) hiçbir ekranın okumadığı anahtar silindi; bilinçli kaldırma, gerileme değil",
+     "turler": [
+      "jsx-ifade"
+     ]
+    },
+    {
+     "metin": "Donanım Bakım ve Servis",
+     "gerekce": "TR KALDIRILDI — INC-D-55 (Y677): Ayarlar yeniden kurulunca (SHP-7 / SHP-8) hiçbir ekranın okumadığı anahtar silindi; bilinçli kaldırma, gerileme değil",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "Sadece acil durumlarda veya sistem kilitlenmelerinde kullanın.",
+     "gerekce": "TR KALDIRILDI — INC-D-55 (Y677): Ayarlar yeniden kurulunca (SHP-7 / SHP-8) hiçbir ekranın okumadığı anahtar silindi; bilinçli kaldırma, gerileme değil",
+     "turler": [
+      "jsx-metin"
+     ]
+    }
+   ],
    "birlesikIstisna": [
     {
      "once": "Eşleştirme kodu (örn: A3F9K2) veya cihaz kimliği",

@@ -2,8 +2,8 @@
 /**
  * INC-A-18 (Y596 · erken inceleme A:G5-K2 AG5K2-DG-3 + A-G5K2-PLT-4, DÜŞÜK) — INC-A-11 dokunma hedefini (≥ 44 px) satır sınırlı METNE
  * `minHeight` vererek sağlamıştı: web'de (WebView2) `numberOfLines` line-clamp + minHeight birlikte kırpılan 3. satırın üst yarısını
- * gösterebilir; ayrıca dokunulan öğe metin değil genişlet / daralt KABI. KURAL: minHeight dokunulabilir kapta (`GenisletilebilirMetin`
- * `kapStili`), satır sınırlı metinde YOK; kap her durumda ≥ dokunma hedefi.
+ * gösterebilir; ayrıca dokunulan öğe metin değil genişlet / daralt KABI. KURAL: minHeight dokunulabilir kapta (INC-D-55'ten beri
+ * `GenisletilebilirMetin`'in kendi kabında — her kullanıcıda), satır sınırlı metinde YOK; kap her durumda ≥ dokunma hedefi.
  */
 jest.mock("@/services/apiClient", () => ({
   platformConfirm: jest.fn(async () => true),
@@ -52,7 +52,11 @@ describe.each([true, false])("INC-A-18 — dokunma hedefi kapta, satır sınırl
   });
 });
 
-it("KARŞIT: `kapStili` verilmeyen kullanıcılarda (AI Pro, Ayarlar …) kap stili AYNEN yok", () => {
+it("INC-D-55: `kapStili` verilmeyen kullanıcılarda da (AI Pro, Ayarlar bilgi değeri, seans ayrıntısı …) kap ≥ dokunma hedefi; metinde minHeight YOK", () => {
   const u = render(<GenisletilebilirMetin testID="g">kısa</GenisletilebilirMetin>);
-  expect(StyleSheet.flatten(u.getByTestId("g").props.style)?.minHeight).toBeUndefined();
+  expect(StyleSheet.flatten(u.getByTestId("g").props.style).minHeight).toBe(touch.min);
+  expect(touch.min).toBeGreaterThanOrEqual(44);
+  expect((StyleSheet.flatten(u.getByTestId("g-metin").props.style) as { minHeight?: number } | undefined)?.minHeight).toBeUndefined();
+  const v = render(<GenisletilebilirMetin testID="k" kapStili={{ marginTop: 3 }}>kısa</GenisletilebilirMetin>);
+  expect(StyleSheet.flatten(v.getByTestId("k").props.style)).toMatchObject({ minHeight: touch.min, marginTop: 3 }); // ek stil tabanı silmez
 });

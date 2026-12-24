@@ -63,7 +63,8 @@ _PF = _KOK / "apps" / "ui" / "src"
 # 2026-12-24 (R243 D:G5b-4b INC-A-12): 75 → 74 (kendi tabanımda 82 → 81). AI Geçmişi "Yenile" (`refreshBtn` + `dokunmaTabani`) → touch.min.
 # 2026-12-24 (R243 D:G5b-4b UX-076): 74 → 73 (kendi tabanımda 81 → 80). AI Geçmişi "Geçmişi Sil" (85×16 yazı) başlıktan Seç kipine — `silBtn` touch.min.
 # 2026-12-24 (R243 B:G7b INC-B-42): 73 → 71. AI Pro organ çipleri (`organChip`) ve "🎯 Yeniden Konumla" (`calBtn`) → touch.min.
-KALAN_IHLAL = 71
+# 2026-12-24 (R243 D:G6a2 INC-D-55): 71 → 70 (kendi tabanımda 73 → 72). `GenisletilebilirMetin` kabı (Ayarlar bilgi değeri, AI Pro, seans ayrıntısı …) → touch.min.
+KALAN_IHLAL = 70
 # Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular).
 MUAF_SAYISI = 2
 

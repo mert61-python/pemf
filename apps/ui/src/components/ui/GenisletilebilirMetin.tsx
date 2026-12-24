@@ -22,7 +22,7 @@
  */
 import { useState } from "react";
 import { StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, ViewStyle } from "react-native";
-import { colors, typography } from "@/theme/tokens";
+import { colors, touch, typography } from "@/theme/tokens";
 import { kirpikOlabilir } from "@/utils/metinKirpma";
 import { useTranslation } from "react-i18next";
 
@@ -39,7 +39,8 @@ export function GenisletilebilirMetin({
   /** Kapalıyken gösterilecek satır sayısı (eski `numberOfLines` değeri ne ise o). */
   satir?: number;
   style?: StyleProp<TextStyle>;
-  /** INC-A-18: dokunulabilir KABIN stili (ör. en az dokunma hedefi) — satır sınırlı metne minHeight verilmez (web line-clamp kırpıntısı). */
+  /** Dokunulabilir KABIN ek stili. En az dokunma hedefi zaten kapta (INC-D-55); satır sınırlı METNE minHeight verilmez (INC-A-18: web
+   *  line-clamp kırpıntısı). */
   kapStili?: StyleProp<ViewStyle>;
   testID?: string;
   acEtiketi?: string;
@@ -56,7 +57,7 @@ export function GenisletilebilirMetin({
       accessibilityState={{ expanded: acik }}
       accessibilityHint={acik ? t("kabuk.genisletilebilir.kisaltIpucu") : t("kabuk.genisletilebilir.tamamiIpucu")}
       activeOpacity={0.7}
-      style={kapStili}
+      style={[styles.kap, kapStili]}
       testID={testID}
     >
       {/* ⚠️ `numberOfLines` AÇIKKEN `undefined` OLMALI, 0 DEĞİL: React Native'de 0 da
@@ -75,6 +76,7 @@ export function GenisletilebilirMetin({
 }
 
 const styles = StyleSheet.create({
+  kap: { minHeight: touch.min, justifyContent: "center" },
   ipucu: {
     color: colors.primary,
     fontSize: typography.small,

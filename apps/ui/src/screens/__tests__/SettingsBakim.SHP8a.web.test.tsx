@@ -89,9 +89,8 @@ const selfTestVar = () => s.metin().includes(t("ayarlar.bakim.selfTestDugme"));
 it("KRİTİK SHP-8 a: ESP KAPALIYKEN Ayarlar'ın HİÇBİR bölümünde bakım kartı / self-test YOK; PWM sıfırla YALNIZ Servis'te (kritik liste — K-e)", async () => {
   await ekran("hesap");
   const m = await tumBolumlerMetni(s);
-  for (const yok of [t("ayarlar.bakim.baslik"), t("ayarlar.bakim.selfTestDugme"), t("ayarlar.bakim.aciklama")]) {
-    expect([yok, m.includes(yok)]).toEqual([yok, false]);
-  }
+  // Eski bakım kartının başlığı / açıklaması katalogdan da silindi (INC-D-55; geri gelmesini ölü anahtar kapısı yakalar)
+  expect(m.includes(t("ayarlar.bakim.selfTestDugme"))).toBe(false);
   const nerede: string[] = [];
   await herBolumde(s, (b) => { if (s.metin().includes(t("ayarlar.bakim.pwmDugme"))) nerede.push(b); });
   expect(nerede).toEqual(["ayar-bolum-servis"]);
@@ -101,7 +100,6 @@ it("KRİTİK SHP-8 a: ESP etkinken self-test Servis'te; söküm kapısı + onay 
   mockSnap = { espEtkin: true };
   await ekran();
   expect(selfTestVar()).toBe(true);
-  expect(s.metin()).not.toContain(t("ayarlar.bakim.baslik"));
   await s.metneTikla(t("ayarlar.bakim.selfTestDugme"));
   await s.bosalt(5);
   expect(istekler.filter((i) => i.yol === "/hardware/selftest" && i.yontem === "POST")).toHaveLength(1);

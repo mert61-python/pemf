@@ -19,8 +19,6 @@
     "agdaYok": "⚠️ Ağda PEMF cihazı bulunamadı. Cihazla aynı WiFi'de olduğunuzdan emin olun ya da IP'yi elle girin.",
     "araniyor": "Aranıyor...",
     "ayarlarGonderilemedi": "Adres kaydedildi; ayarlar cihaza gönderilemedi. Telefon bu cihazla eşleşmediyse eşleştirme kodunu girip yeniden deneyin.",
-    "bagli": "✅ Sunucuya bağlısınız.",
-    "bagliBuSayfa": "✅ Sunucuya bağlısınız (bu sayfanın sunucusu).",
     "basarili": "✅ Bağlantı başarılı! Adres kaydedildi.",
     "bulundu": "✅ PEMF cihazı bulundu: {{adres}}",
     "cihazYok": "❌ Bu adreste bir PEMF cihazı bulunamadı.",
@@ -35,13 +33,10 @@
     "taramaBasarisiz": "⚠️ Tarama başarısız. Cihaz IP'sini elle girin.",
     "taraniyor": "🔍 Ağ taranıyor...",
     "testEt": "Bağlantıyı Test Et",
-    "ulasilamadi": "❌ Sunucuya ulaşılamadı.",
     "yenidenTara": "Ağı Yeniden Tara",
     "zamanAsimi": "❌ Bağlantı zaman aşımına uğradı."
   },
   "bakim": {
-    "aciklama": "Sadece acil durumlarda veya sistem kilitlenmelerinde kullanın.",
-    "baslik": "Donanım Bakım ve Servis",
     "pwmBasarisiz": "PWM sıfırlama başarısız.",
     "pwmBaslik": "Tüm PWM sinyallerini sıfırla",
     "pwmDugme": "Tüm PWM Sinyallerini Sıfırla (Reset)",
@@ -245,10 +240,8 @@
     "taramaZamanAsimi": "Kamera taraması zamanında bitmedi — kameralar açılırken yanıt vermedi. Kamera kablosunu kontrol edin, kamerayı kullanan başka bir uygulama (ör. Windows Kamera) açıksa kapatın ve yeniden tarayın.",
     "taraniyor": "Kameralar açılıyor — bu birkaç saniye sürebilir."
   },
-  "kaydedildi": "Ayarlar başarıyla kaydedildi.",
   "kaydediliyor": "Kaydediliyor...",
   "kaydet": "Kaydet",
-  "kaydetDugme": "Ayarları Kaydet",
   "kayitHatasi": "Kaydetme hatası.",
   "kopyala": {
     "elle": "Bu değeri kopyalayın:\n\n{{deger}}",

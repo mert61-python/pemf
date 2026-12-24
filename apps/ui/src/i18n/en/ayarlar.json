@@ -19,8 +19,6 @@
     "agdaYok": "⚠️ No PEMF device found on the network. Make sure you are on the same WiFi as the device, or enter the IP manually.",
     "araniyor": "Searching...",
     "ayarlarGonderilemedi": "Address saved; the settings could not be sent to the device. If this phone is not paired with the device, enter the pairing code and try again.",
-    "bagli": "✅ Connected to the server.",
-    "bagliBuSayfa": "✅ Connected to the server (this page's server).",
     "basarili": "✅ Connection successful! Address saved.",
     "bulundu": "✅ PEMF device found: {{adres}}",
     "cihazYok": "❌ No PEMF device was found at this address.",
@@ -35,13 +33,10 @@
     "taramaBasarisiz": "⚠️ Scan failed. Enter the device IP manually.",
     "taraniyor": "🔍 Scanning the network...",
     "testEt": "Test Connection",
-    "ulasilamadi": "❌ Could not reach the server.",
     "yenidenTara": "Rescan Network",
     "zamanAsimi": "❌ The connection timed out."
   },
   "bakim": {
-    "aciklama": "Use only in emergencies or when the system locks up.",
-    "baslik": "Hardware Maintenance and Service",
     "pwmBasarisiz": "PWM reset failed.",
     "pwmBaslik": "Reset all PWM signals",
     "pwmDugme": "Reset All PWM Signals (Reset)",
@@ -245,10 +240,8 @@
     "taramaZamanAsimi": "The camera scan did not finish in time — the cameras did not respond while opening. Check the camera cable, close any other app that is using the camera (e.g., Windows Camera) and scan again.",
     "taraniyor": "Opening the cameras — this may take a few seconds."
   },
-  "kaydedildi": "Settings saved successfully.",
   "kaydediliyor": "Saving...",
   "kaydet": "Save",
-  "kaydetDugme": "Save Settings",
   "kayitHatasi": "Save error.",
   "kopyala": {
     "elle": "Copy this value:\n\n{{deger}}",
