@@ -65,15 +65,15 @@ async function ekran(liste: unknown[] | null, kip: Kip = VET) {
   return u;
 }
 
-/** Beş düğme — CSV / PDF etiketi kapsamı izler ("Tümünü" / "Görünenleri"); her öğe olası etiketlerinin listesi. */
-const DISA_AKTARMA = () => [
-  [i18n.t("seans.gecmis.csvTumu"), i18n.t("seans.gecmis.csvGorunen")],
-  [i18n.t("seans.gecmis.pdfTumu"), i18n.t("seans.gecmis.pdfGorunen")],
-  [i18n.t("seans.gecmis.csvKlasoru")],
-  [i18n.t("seans.gecmis.raporKlasoru")],
-  [i18n.t("hasta.liste.sec")],
-];
-const varMi = (u: ReturnType<typeof render>, etiketler: string[]) => etiketler.some((m) => u.queryByText(m) !== null);
+/** SHP-10: üst şerit "Seç" + "Dışa aktar ▾"; menüde PDF · Excel · iki klasör (testID — metin kapsamı izler). */
+const SEC = "gecmis-secim-kipi";
+const MENU = "gecmis-disa-aktar";
+const DISA = ["gecmis-disa-pdf", "gecmis-disa-csv"];
+const KLASOR = ["gecmis-rapor-klasoru", "gecmis-csv-klasoru"];
+const varMi = (u: ReturnType<typeof render>, id: string) => u.queryByTestId(id) !== null;
+async function menuyuAc(u: ReturnType<typeof render>) {
+  if (varMi(u, MENU)) await act(async () => { fireEvent.press(u.getByTestId(MENU)); });
+}
 
 beforeEach(() => {
   mockKip = VET;
@@ -88,14 +88,16 @@ describe("UX-079 — boş geçmişte ölü düğme yok; ileti + tek düğme", ()
     fireEvent.changeText(u.getByPlaceholderText(profilSozlugu({ researcher: false }).gecmisAraYer), "zzz");
     await act(async () => {});
     expect(u.queryByText("Tekir")).toBeNull(); // ARA DOĞRULAMA: süzgeç listeyi boşalttı
-    for (const m of DISA_AKTARMA()) expect([m[0], varMi(u, m)]).toEqual([m[0], true]);
+    await menuyuAc(u);
+    for (const m of [SEC, MENU, ...DISA, ...KLASOR]) expect([m, varMi(u, m)]).toEqual([m, true]);
     expect(u.queryByTestId("gecmis-bos-kontrol")).toBeNull();
   });
 
   it("KRİTİK: HİÇ seans yokken CSV / PDF / Seç düğmesi YOK (iki klasör KALIR — INC-D-48); ileti + 'Kontrol' → Kontrol ekranı", async () => {
     const u = await ekran([]);
-    for (const m of [DISA_AKTARMA()[0], DISA_AKTARMA()[1], DISA_AKTARMA()[4]]) expect([m[0], varMi(u, m)]).toEqual([m[0], false]);
-    for (const m of [DISA_AKTARMA()[2], DISA_AKTARMA()[3]]) expect([m[0], varMi(u, m)]).toEqual([m[0], true]);
+    await menuyuAc(u);
+    for (const m of [SEC, ...DISA]) expect([m, varMi(u, m)]).toEqual([m, false]);
+    for (const m of KLASOR) expect([m, varMi(u, m)]).toEqual([m, true]);
     expect(u.getByText(i18n.t("seans.gecmis.kayitYok"))).toBeTruthy();
     expect(u.getByText(i18n.t("ana.kontrolPanelinden"))).toBeTruthy();
     fireEvent.press(u.getByTestId("gecmis-bos-kontrol"));
@@ -107,7 +109,8 @@ describe("UX-079 — boş geçmişte ölü düğme yok; ileti + tek düğme", ()
   it("KARŞIT: seans VARKEN düğmeler AYNEN; araştırmada da Kontrol düğmesi; savunma katmanı: ekran Kontrol'e giremeyen profille DOĞRUDAN çizilirse yalnız ileti (ev sahibinde seanslar sekmesi YOK — ulaşılamaz dal, INC-D-48 TD-2)", async () => {
     const dolu = await ekran([SEANS(1, "Tekir")]);
     await waitFor(() => expect(dolu.getAllByText("Tekir").length).toBeGreaterThan(0));
-    for (const m of DISA_AKTARMA()) expect([m[0], varMi(dolu, m)]).toEqual([m[0], true]);
+    await menuyuAc(dolu);
+    for (const m of [SEC, MENU, ...DISA, ...KLASOR]) expect([m, varMi(dolu, m)]).toEqual([m, true]);
     expect(dolu.queryByTestId("gecmis-bos-kontrol")).toBeNull();
     dolu.unmount();
     const arastirma = await ekran([], ARASTIRMA);
@@ -117,14 +120,16 @@ describe("UX-079 — boş geçmişte ölü düğme yok; ileti + tek düğme", ()
     const bos = await ekran([], SAHIP);
     expect(bos.getByText(i18n.t("seans.gecmis.kayitYok"))).toBeTruthy();
     expect(bos.queryByTestId("gecmis-bos-kontrol")).toBeNull();
-    expect(varMi(bos, DISA_AKTARMA()[0])).toBe(false);
+    await menuyuAc(bos);
+    expect(varMi(bos, DISA[1])).toBe(false);
   });
 
   it("KARŞIT: yükleme HATASINDA ve kimliksizken boş durum düğmesi çıkmaz (liste boş görünür ama 'kayıt yok' değildir)", async () => {
     const hata = await ekran(null);
     expect(hata.getByText(i18n.t("seans.gecmis.yuklenemedi"))).toBeTruthy();
     expect(hata.queryByTestId("gecmis-bos-kontrol")).toBeNull();
-    expect(varMi(hata, DISA_AKTARMA()[0])).toBe(true); // hata ≠ boş: kayıt olabilir → dışa aktarma düğmeleri KALIR
+    await menuyuAc(hata);
+    expect(varMi(hata, DISA[1])).toBe(true); // hata ≠ boş: kayıt olabilir → dışa aktarma satırları KALIR
     hata.unmount();
     mockOpEposta = "";
     const kimliksiz = await ekran([]);

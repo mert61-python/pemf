@@ -96,9 +96,10 @@ it("eşleşme yok: yüklenmemiş sayfa varsa 'yüklenenlerde yok', yoksa 'aramay
   expect(u2.getByText(T("hasta.liste.aramaBos"))).toBeTruthy();
 });
 
-it("adı / modu / notu olmayan eski seans: mod '-', PDF 'hasta' adıyla iner", async () => {
+it("adı / modu / notu olmayan eski seans: SHP-10 boş alan YAZILMAZ ('-' yok), PDF 'hasta' adıyla iner", async () => {
   const u = await ekran([seans(9, { patient_name: undefined, treatment_mode: undefined, patient_notes: undefined })]);
-  expect(u.getAllByText("-").length).toBeGreaterThan(0);
+  expect(u.queryAllByText("-")).toHaveLength(0);
+  expect(u.queryByTestId("gecmis-not-isareti-9")).toBeNull(); // notsuz kayıtta not işareti yok
   await bas(u, T("seans.gecmis.pdfEtiketi"));
   expect(mockIndir.mock.calls[0][1]).toBe("PEMF_Rapor_hasta_9.pdf");
 });

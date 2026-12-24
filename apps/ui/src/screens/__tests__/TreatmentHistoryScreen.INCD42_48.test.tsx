@@ -49,6 +49,7 @@ import i18n from "i18next";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
 import { gecmisSekmeleri } from "@/config/access";
 import { SAHIP, VET } from "./hastaEkraniAparati";
+import { disaAktarMenusunuAc, klasoruAc } from "./gecmisEkraniAparati";
 
 const SEANS = (id: number, ad: string) => ({
   id, patient_name: ad, session_date: "2026-11-25", start_time: "10:00", session_status: "completed", operator_email: "a@x.com",
@@ -117,13 +118,11 @@ describe("INC-D-48 — boş geçmişte klasör düğmeleri KALIR", () => {
     const u = await ekran([]);
     expect(u.getByText(i18n.t("seans.gecmis.kayitYok"))).toBeTruthy();
     expect(u.queryByTestId("gecmis-secim-kipi")).toBeNull();
-    for (const k of ["csvTumu", "csvGorunen", "pdfTumu", "pdfGorunen"] as const) expect([k, u.queryByText(i18n.t(`seans.gecmis.${k}`))]).toEqual([k, null]);
-    await act(async () => {
-      fireEvent.press(u.getByTestId("gecmis-csv-klasoru"));
-    });
-    await act(async () => {
-      fireEvent.press(u.getByTestId("gecmis-rapor-klasoru"));
-    });
+    expect(u.queryByTestId("gecmis-disa-aktar")).not.toBeNull(); // boşken de klasörler için menü düğmesi VAR
+    await disaAktarMenusunuAc(u);
+    for (const k of ["gecmis-disa-pdf", "gecmis-disa-csv"]) expect([k, u.queryByTestId(k)]).toEqual([k, null]);
+    await klasoruAc(u, "csv");
+    await klasoruAc(u, "rapor");
     expect(mockApiPost).toHaveBeenCalledWith("/history/seans_csv_klasoru/ac", {}, null);
     expect(mockApiPost).toHaveBeenCalledWith("/history/raporlar_klasoru/ac", {}, null);
   });
@@ -131,6 +130,7 @@ describe("INC-D-48 — boş geçmişte klasör düğmeleri KALIR", () => {
   it("KARŞIT: uzak istemcide (backend bu makinede değil) klasör düğmesi boşken de YOK (Y331 / Y342 AYNEN)", async () => {
     mockBuMakine = false;
     const u = await ekran([]);
+    expect(u.queryByTestId("gecmis-disa-aktar")).toBeNull(); // boş + uzak: menüde gösterecek satır yok → düğme de yok
     expect(u.queryByTestId("gecmis-csv-klasoru")).toBeNull();
     expect(u.queryByTestId("gecmis-rapor-klasoru")).toBeNull();
   });

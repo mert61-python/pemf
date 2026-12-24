@@ -24,7 +24,7 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: 
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigate: jest.fn(), goTo: jest.fn() }) }));
 
 import React from "react";
-import { act, render } from "@testing-library/react-native";
+import { act, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
@@ -85,11 +85,12 @@ it("Y472 (4) KRITIK: bobin ayarlı + reçetesiz seansta 'Yoğunluk (kayıt)' sat
   mockApiGet.mockImplementation(async (yol: string) => (yol.startsWith("/history/?limit=") ? [bobinAyarli({ intensity_mt: null })] : null));
   const u = render(<TreatmentHistoryScreen />);
   await act(async () => {});
-  expect(u.getByText("76–147 Hz")).toBeTruthy();
-  expect(u.queryByText(T("seans.detay.siddetKayit"))).toBeNull(); // UX-026: Geçmiş kartı Seans Detayı ile tek ad
+  expect(within(u.getByTestId("gecmis-baslatma-9")).getByText(/^76–147 Hz · /)).toBeTruthy(); // SHP-10: frekans TEK yerde (aralık ipucunda)
+  expect(u.getByTestId("gecmis-ozet-9").props.children).not.toContain("Hz");
+  expect(u.getByTestId("gecmis-ozet-9").props.children).not.toContain("mT"); // reçete mT yok → parça YAZILMAZ
 });
 
-it("Y472 (4) KARŞIT: toplu / reçeteli seansta 'Yoğunluk (kayıt)' satırı AYNEN (değer ya da —)", async () => {
+it("Y472 (4) KARŞIT: reçeteli seansta 'alan şiddeti (kayıt)' özette; reçetesiz toplu seansta SHP-10 boş alan yazılmaz", async () => {
   mockApiGet.mockImplementation(async (yol: string) =>
     yol.startsWith("/history/?limit=")
       ? [bobinAyarli({ intensity_mt: 1.5 }), seans({ id: 3, duration_minutes: 5, start_time: "10:00:00", end_time: "10:05:00", baslatma_turu: "toplu", intensity_mt: null })]
@@ -97,6 +98,6 @@ it("Y472 (4) KARŞIT: toplu / reçeteli seansta 'Yoğunluk (kayıt)' satırı AY
   );
   const u = render(<TreatmentHistoryScreen />);
   await act(async () => {});
-  expect(u.getAllByText(T("seans.detay.siddetKayit"))).toHaveLength(2);
-  expect(u.getByText("1,5 mT")).toBeTruthy(); // UX-026 + Y306: TR virgül
+  expect(u.getByTestId("gecmis-ozet-9").props.children).toContain(T("seans.gecmis.ozetSiddet", { deger: "1,5 mT" })); // UX-026 + Y306: TR virgül
+  expect(u.getByTestId("gecmis-ozet-3").props.children).not.toContain("mT");
 });

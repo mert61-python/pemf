@@ -56,6 +56,7 @@ import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { PatientScreen } from "@/screens/PatientScreen";
 import { TreatmentHistoryScreen, zatenSilinmisSeans } from "@/screens/TreatmentHistoryScreen";
 import { baskaHekimSilmeMetni } from "@/utils/patientScope";
+import i18n from "i18next";
 import { aktifOperator, pinleSec, Sahne, sahteSunucu, type Istek, type SahteOperator } from "../../context/__tests__/operatorAparati";
 
 const A = "dr.a@klinik.com";
@@ -108,6 +109,14 @@ const EKRAN = {
 } as const;
 
 let s: Sahne;
+/** Tekil sil: Hastalar'da düğme kartta; Seans Geçmişi'nde (SHP-10 / TEL-3) satırın "⋮" menüsünde → önce ⋮. */
+async function tekilSil(ekran: EkranAdi, ad: string) {
+  if (ekran === "seans") {
+    await s.tikla(i18n.t("seans.gecmis.digerIslemler", { ad: `Seans${ad}` }));
+    await s.bosalt(2);
+  }
+  await s.tikla(EKRAN[ekran].tekilEtiket(ad));
+}
 let onaylar: string[];
 let kayit: Istek[];
 /** D2.43: tekil seans silmesinin sunucu yanıt kodu (404 = zaten silinmiş). */
@@ -212,7 +221,7 @@ describe.each(["hasta", "seans"] as EkranAdi[])("D2.72 · Y92 — %s silme yaln�
     await s.bosalt(10);
     await s.tikla(e.tumKlinik);
     for (const ad of ["B", "S", "X"]) {
-      await s.tikla(e.tekilEtiket(ad));
+      await tekilSil(ekran, ad);
       await s.bosalt(5);
     }
     expect(silmeler(ekran)).toEqual([]);
@@ -227,7 +236,7 @@ describe.each(["hasta", "seans"] as EkranAdi[])("D2.72 · Y92 — %s silme yaln�
     await s.bosalt(10);
     await s.tikla(e.tumKlinik);
     for (const ad of ["B", "S", "X"]) {
-      await s.tikla(e.tekilEtiket(ad));
+      await tekilSil(ekran, ad);
       await s.bosalt(5);
     }
     const t = silmeler(ekran);
@@ -240,7 +249,7 @@ describe.each(["hasta", "seans"] as EkranAdi[])("D2.72 · Y92 — %s silme yaln�
     await kur(ekran, "veterinarian", A, IKI_HEKIM, { A, B, S: "" });
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
-    await s.tikla(e.tekilEtiket("A"));
+    await tekilSil(ekran, "A");
     const t = silmeler(ekran);
     expect(t.length).toBe(1);
     expect(t[0].operator).toBe(`JETON-${A}`);
@@ -297,7 +306,7 @@ describe("D2.43 · B-2.7 — tekil seans silmesi 404 (zaten silinmiş)", () => {
     await s.bosalt(10);
     tekilDurum = 404;
     const once = kayit.filter((k) => k.yontem === "GET" && k.yol.startsWith("/history/")).length;
-    await s.tikla(EKRAN.seans.tekilEtiket("A"));
+    await tekilSil("seans", "A");
     await s.bosalt(10);
     expect(silmeler("seans").length).toBe(1); // ARA DOĞRULAMA: istek gitti, sunucu 404 dedi
     expect(mockToast.mock.calls).toContainEqual([zatenSilinmisSeans(), "info"]);
@@ -309,7 +318,7 @@ describe("D2.43 · B-2.7 — tekil seans silmesi 404 (zaten silinmiş)", () => {
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
     tekilDurum = 500;
-    await s.tikla(EKRAN.seans.tekilEtiket("A"));
+    await tekilSil("seans", "A");
     await s.bosalt(10);
     expect(toastlar()).not.toContain(zatenSilinmisSeans());
     expect(mockToast.mock.calls.some((c) => c[1] === "error")).toBe(true);

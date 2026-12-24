@@ -41,6 +41,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
+import { disaAktarMenusunuAc, klasoruAc } from "./gecmisEkraniAparati";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { dilSec } from "@/i18n";
 
@@ -69,6 +70,7 @@ async function ekran() {
 it("KRİTİK Y342: masaüstünde 'Raporlar klasörü' eylemi RAPORLAR klasörünü açtırır (CSV klasörünü değil) ve yolu söyler", async () => {
   mockYanit = { status: "success", yol: YOL };
   const u = await ekran();
+  await disaAktarMenusunuAc(u); // SHP-10: klasör satırı "Dışa aktar ▾" menüsünde
   const d = u.getByTestId("gecmis-rapor-klasoru");
   expect(u.getByText("📂 Raporlar klasörü")).toBeTruthy();
   expect(d.props.accessibilityLabel).toBe("İndirilen PDF / CSV raporlarının klasörünü bu bilgisayarda aç");
@@ -81,23 +83,23 @@ it("KRİTİK Y342: masaüstünde 'Raporlar klasörü' eylemi RAPORLAR klasörün
 it("uzak yanıt → yol bilgi olarak; yanıt yok → hata söylenir; yolsuz yanıt 'undefined' yazmaz", async () => {
   mockYanit = { status: "uzak", yol: YOL };
   const u = await ekran();
-  await act(async () => { fireEvent.press(u.getByTestId("gecmis-rapor-klasoru")); });
+  await klasoruAc(u, "rapor");
   expect(mockToast).toHaveBeenLastCalledWith(`Raporlar cihaz bilgisayarında: ${YOL}`, "info");
   mockYanit = null;
-  await act(async () => { fireEvent.press(u.getByTestId("gecmis-rapor-klasoru")); });
+  await klasoruAc(u, "rapor");
   expect(mockToast).toHaveBeenLastCalledWith("Raporlar klasörü açılamadı.", "error");
   mockYanit = { status: "success" };
-  await act(async () => { fireEvent.press(u.getByTestId("gecmis-rapor-klasoru")); });
+  await klasoruAc(u, "rapor");
   expect(mockToast).toHaveBeenLastCalledWith("Raporlar klasörü açıldı: ", "success");
   mockYanit = { status: "uzak" };
-  await act(async () => { fireEvent.press(u.getByTestId("gecmis-rapor-klasoru")); });
+  await klasoruAc(u, "rapor");
   expect(mockToast).toHaveBeenLastCalledWith("Raporlar cihaz bilgisayarında: ", "info");
 });
 
 it("KARŞIT: Y331 'Seans CSV klasörü' eylemi ortak yoldan sonra da KENDİ klasörünü açar", async () => {
   mockYanit = { status: "success", yol: "C:\\Users\\vet\\PEMF Vet\\Seans CSV" };
   const u = await ekran();
-  await act(async () => { fireEvent.press(u.getByTestId("gecmis-csv-klasoru")); });
+  await klasoruAc(u, "csv");
   expect(mockApiPost).toHaveBeenCalledWith("/history/seans_csv_klasoru/ac", {}, null);
   expect(mockToast).toHaveBeenLastCalledWith("Seans CSV klasörü açıldı: C:\\Users\\vet\\PEMF Vet\\Seans CSV", "success");
 });
@@ -105,6 +107,7 @@ it("KARŞIT: Y331 'Seans CSV klasörü' eylemi ortak yoldan sonra da KENDİ klas
 it("KARŞIT: backend bu bilgisayarda değilse (telefon / tarayıcı) eylem ÇİZİLMEZ", async () => {
   mockBuMakine = false;
   const u = await ekran();
+  if (u.queryByTestId("gecmis-disa-aktar")) await disaAktarMenusunuAc(u); // menü (varsa) açık iken de satır YOK
   expect(u.queryByTestId("gecmis-rapor-klasoru")).toBeNull();
 });
 
@@ -115,7 +118,8 @@ it("EN: etiket ve bildirim İngilizce", async () => {
   });
   mockYanit = { status: "success", yol: YOL };
   const u = await ekran();
+  await disaAktarMenusunuAc(u);
   expect(u.getByText("📂 Reports folder")).toBeTruthy();
-  await act(async () => { fireEvent.press(u.getByTestId("gecmis-rapor-klasoru")); });
+  await klasoruAc(u, "rapor");
   expect(mockToast).toHaveBeenLastCalledWith(`Reports folder opened: ${YOL}`, "success");
 });

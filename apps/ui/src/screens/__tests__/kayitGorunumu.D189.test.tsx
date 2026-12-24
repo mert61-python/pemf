@@ -135,12 +135,12 @@ describe("D1.89 — Tedavi Geçmişi (GERÇEK TreatmentHistoryScreen)", () => {
         <TreatmentHistoryScreen />
       </LiveDataProvider>
     );
-    // UX-026 (Y562): Geçmiş ile Seans Detayı TEK ad "Alan şiddeti (kayıt)" + TR ondalık virgül ("(kayıt)" ayrımı aynen).
-    await waitFor(() => expect(u.queryByText("Alan şiddeti (kayıt)")).not.toBeNull());
-    expect(u.queryByText("1,5 mT")).not.toBeNull();
+    // UX-026 (Y562): Geçmiş ile Seans Detayı TEK ad "alan şiddeti (kayıt)" + TR ondalık virgül ("(kayıt)" ayrımı aynen); SHP-10: satırın
+    // değer özetinde ("Manuel · 10 Hz · alan şiddeti (kayıt) 1,5 mT").
+    await waitFor(() => expect(u.queryByText(/alan şiddeti \(kayıt\) 1,5 mT/)).not.toBeNull());
   });
 
-  it("KARŞIT: reçetesiz kayıt '0 mT' DEĞİL '—'", async () => {
+  it("KARŞIT: reçetesiz kayıt '0 mT' DEĞİL — SHP-10: boş alan YAZILMAZ (özette mT parçası yok)", async () => {
     mockApiGet.mockImplementation(async (yol: string, fb: unknown) =>
       yol.startsWith("/history/?") ? [{ ...F.listeOgesi, intensity_mt: null }] : fb ?? null
     );
@@ -149,8 +149,9 @@ describe("D1.89 — Tedavi Geçmişi (GERÇEK TreatmentHistoryScreen)", () => {
         <TreatmentHistoryScreen />
       </LiveDataProvider>
     );
-    await waitFor(() => expect(u.queryByText("Alan şiddeti (kayıt)")).not.toBeNull());
-    expect(u.queryByText("0 mT")).toBeNull();
+    await waitFor(() => expect(u.queryAllByLabelText("Seans detayını aç").length).toBeGreaterThan(0));
+    expect(u.queryByText(/0 mT/)).toBeNull();
+    expect(u.queryByText(/alan şiddeti/)).toBeNull();
   });
 });
 

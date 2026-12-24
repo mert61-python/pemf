@@ -57,7 +57,10 @@ _PF = _KOK / "apps" / "ui" / "src"
 # 2026-12-23 (R243 E:G5b-5 K6): 109 → 108. Kabuk başlığındaki operatör çipi (`OperatorSwitcher` `cip`) → touch.min.
 # 2026-12-23 (R243 E:G5b-5 SHP-13 h · UX-076): 108 → 93. Ayarlar ekranının 15 dokunulabiliri (`btnOutline` · `btnPrimary` · `autoBtn` · `testBtn` ·
 # `copyRow` stilleri + "Düzenle" düğmesi `duzenleBtn`) → touch.min.
-KALAN_IHLAL = 86  # A:G5b-2 UX-076 (PatientGate 5 öğe + Kontrol sekme / hedef çipi): 93 → 86
+# A:G5b-2 UX-076 (PatientGate 5 öğe + Kontrol sekme / hedef çipi): 93 → 86
+# 2026-12-24 (R243 D:G5b-4b SHP-10 / TEL-3): 86 → 75 (Bİ öncesi kendi tabanımda 93 → 82). Seans Geçmişi kart ızgarası → gruplu liste: eski kartın 11 küçük hedefi (üst şeritte
+# `btnOutline` CSV / Seç · satırda PDF · çöp kutusu `iconBtn` · not kalemi / Kaydet / İptal yazıları) → touch.min (`ustDugme` · `satirDugme` · `digerBtn`).
+KALAN_IHLAL = 75
 # Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular).
 MUAF_SAYISI = 2
 

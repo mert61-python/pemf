@@ -40,6 +40,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
+import { disaAktarMenusunuAc, klasoruAc } from "./gecmisEkraniAparati";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { dilSec } from "@/i18n";
 
@@ -68,6 +69,7 @@ async function ekran() {
 it("KRİTİK Y331: masaüstünde 'Seans CSV klasörü' eylemi klasörü açtırır ve yolu söyler", async () => {
   mockYanit = { status: "success", yol: YOL };
   const u = await ekran();
+  await disaAktarMenusunuAc(u); // SHP-10: klasör satırı "Dışa aktar ▾" menüsünde
   const d = u.getByTestId("gecmis-csv-klasoru");
   expect(u.getByText("📂 Seans CSV klasörü")).toBeTruthy();
   expect(d.props.accessibilityLabel).toBe("Seans alan CSV'lerinin klasörünü bu bilgisayarda aç");
@@ -79,23 +81,24 @@ it("KRİTİK Y331: masaüstünde 'Seans CSV klasörü' eylemi klasörü açtır�
 it("uzak yanıt → yol bilgi olarak; yanıt yok → hata söylenir", async () => {
   mockYanit = { status: "uzak", yol: YOL };
   const u = await ekran();
-  await act(async () => { fireEvent.press(u.getByTestId("gecmis-csv-klasoru")); });
+  await klasoruAc(u, "csv");
   expect(mockToast).toHaveBeenLastCalledWith(`Seans CSV'leri cihaz bilgisayarında: ${YOL}`, "info");
   mockYanit = null;
-  await act(async () => { fireEvent.press(u.getByTestId("gecmis-csv-klasoru")); });
+  await klasoruAc(u, "csv");
   expect(mockToast).toHaveBeenLastCalledWith("Seans CSV klasörü açılamadı.", "error");
   // Yol taşımayan (eski / bozuk) yanıt: metin "undefined" YAZMAZ
   mockYanit = { status: "success" };
-  await act(async () => { fireEvent.press(u.getByTestId("gecmis-csv-klasoru")); });
+  await klasoruAc(u, "csv");
   expect(mockToast).toHaveBeenLastCalledWith("Seans CSV klasörü açıldı: ", "success");
   mockYanit = { status: "uzak" };
-  await act(async () => { fireEvent.press(u.getByTestId("gecmis-csv-klasoru")); });
+  await klasoruAc(u, "csv");
   expect(mockToast).toHaveBeenLastCalledWith("Seans CSV'leri cihaz bilgisayarında: ", "info");
 });
 
 it("KARŞIT: backend bu bilgisayarda değilse (telefon / tarayıcı) eylem ÇİZİLMEZ", async () => {
   mockBuMakine = false;
   const u = await ekran();
+  if (u.queryByTestId("gecmis-disa-aktar")) await disaAktarMenusunuAc(u); // menü (varsa) açık iken de satır YOK
   expect(u.queryByTestId("gecmis-csv-klasoru")).toBeNull();
 });
 
@@ -105,5 +108,6 @@ it("EN: etiket İngilizce", async () => {
     await dilSec("en", depo);
   });
   const u = await ekran();
+  await disaAktarMenusunuAc(u);
   expect(u.getByText("📂 Session CSV folder")).toBeTruthy();
 });

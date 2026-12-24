@@ -3974,6 +3974,13 @@
       "seans.detay.siddetKayit"
      ],
      "gerekce": "TR DEĞİŞTİ — UX-026 (Y562, LİSTE-243-TAMAM): Geçmiş 'Yoğunluk (kayıt)' ile Detay 'Şiddet (kayıt)' aynı değere iki ad → tek ad 'Alan şiddeti (kayıt)' (anahtar aynı, değer değişti); bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
+     "once": "{{m}}dk {{s}}sn",
+     "sonra": [
+      "seans.detay.sureDkSn"
+     ],
+     "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): KUSUR '0sn' → '0 sn' (birimle sayı arasında boşluk; anahtar aynı, değer değişti)"
     }
    ],
    "not": ""
@@ -4034,9 +4041,61 @@
      "turler": [
       "oznitelik"
      ]
+    },
+    {
+     "metin": "{{frequency_hz}} Hz",
+     "gerekce": "birim (Hz) — iki dilde aynı (SHP-10 değer özeti)",
+     "turler": [
+      "cagri"
+     ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Görünenleri",
+     "sonra": [
+      "seans.gecmis.pdfIndir",
+      "seans.gecmis.csvIndir"
+     ],
+     "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): 'Görünenleri' sözcüğü kalktı; Dışa aktar menüsü kaç seansın ineceğini yazar ('PDF olarak indir · 27 seans')"
+    },
+    {
+     "once": "Excel/CSV İndir",
+     "sonra": [
+      "seans.gecmis.csvIndir",
+      "seans.gecmis.csvIndirTumu"
+     ],
+     "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): üst şeritteki dışa aktarma düğmeleri 'Dışa aktar ▾' menüsüne girdi ('Excel olarak indir · N seans' / '· tüm seanslar')"
+    },
+    {
+     "once": "PDF İndir",
+     "sonra": [
+      "seans.gecmis.pdfIndir"
+     ],
+     "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): üst şeritteki PDF düğmesi 'Dışa aktar ▾' menüsünde ('PDF olarak indir · N seans')"
+    },
+    {
+     "once": "Bobin detayını gör ›",
+     "sonra": [
+      "seans.gecmis.detayiAc"
+     ],
+     "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): satıra dokununca Seans Detayı açılır (SHP-14 b: kesik ipucu satırı kalktı; erişilebilir ad 'Seans detayını aç')"
+    },
+    {
+     "once": "Notlar:",
+     "sonra": [
+      "seans.gecmis.notDuzenle"
+     ],
+     "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): not satırı Seans Detayı'nda; listede ⋮ › 'Not' ile düzenlenir"
+    },
+    {
+     "once": "Not eklenmemiş.",
+     "sonra": [
+      "seans.gecmis.notVar"
+     ],
+     "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): boş alan yazılmaz; not varsa küçük işaret ('Not var')"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/screens/treatmentHistorySinirlari.ts": {
@@ -4699,6 +4758,17 @@
    ],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "apps/ui/src/utils/seansDurumTonu.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-10 (Y550, R243 D:G5b-4b) yeni dosya — Seans Geçmişi durum rengi tek kaynak (kullanıcı metni yok)"
   },
   "apps/backend/servers/ai_approval.py": {
    "yuzey": "sunucu",

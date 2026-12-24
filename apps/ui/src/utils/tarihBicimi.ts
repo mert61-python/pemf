@@ -55,6 +55,14 @@ export function tarihMetni(g: TarihGirdisi): string {
   return c ? gun(c.d) : String(g);
 }
 
+/** SHP-10 (Y550): günlere gruplu listede satırın YALNIZ saati ("23:08", 24 saat; gün grup başlığında). Saatsiz girdi ("2026-12-21"),
+ *  boş ya da çözülemeyen değer → "" (saat uydurulmaz; gün başlıkta zaten var). */
+export function saatMetni(g: TarihGirdisi): string {
+  if (bos(g)) return "";
+  const c = coz(g);
+  return c && c.saatli ? saat(c.d) : "";
+}
+
 /** SHP-9 (c): grafik gün etiketi — etkin dilin GÜN.AY biçimi (TR "15.12", EN en-GB "15/12"); yıl / saat yok. Boş ya da çözülemeyen
  * girdi → null (çağıran kendi yedeğini yazar; ham değer uydurulmaz). */
 export function gunAyMetni(g: TarihGirdisi): string | null {

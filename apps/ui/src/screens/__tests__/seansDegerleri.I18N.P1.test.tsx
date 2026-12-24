@@ -135,20 +135,19 @@ describe("TreatmentHistoryScreen kartı", () => {
 
   it("TR: 'Otomatik' / 'Ödem Azaltma' / 'Manuel' / serbest 'Eklem' göç öncesiyle aynı", async () => {
     const u = await ekran();
-    expect(u.getAllByText("Otomatik").length).toBe(1);
-    expect(u.getAllByText("Ödem Azaltma").length).toBe(1);
-    expect(u.getAllByText("Manuel").length).toBe(1);
-    expect(u.getAllByText("Eklem").length).toBe(1);
+    // SHP-10: mod / hedef satırın değer özetinde ("Otomatik · Ödem Azaltma · 10 Hz").
+    const ozet = (id: number) => String(u.getByTestId(`gecmis-ozet-${id}`).props.children);
+    expect(ozet(1)).toMatch(/^Otomatik · Ödem Azaltma · /);
+    expect(ozet(2)).toMatch(/^Manuel · Eklem · /);
   });
 
   it("EN: mod ve hedef İngilizce; serbest metin AYNEN; ham Türkçe değer ekranda KALMADI", async () => {
     await enYap();
     const u = await ekran();
-    expect(u.getAllByText("Automatic").length).toBe(1);
-    expect(u.getAllByText("Edema Reduction").length).toBe(1);
-    expect(u.getAllByText("Manual").length).toBe(1);
-    expect(u.getAllByText("Eklem").length).toBe(1); // serbest metin: çevrilmez
-    for (const ham of ["Otomatik", "Ödem Azaltma", "Manuel"]) expect(u.queryByText(ham)).toBeNull();
+    const ozet = (id: number) => String(u.getByTestId(`gecmis-ozet-${id}`).props.children);
+    expect(ozet(1)).toMatch(/^Automatic · Edema Reduction · /);
+    expect(ozet(2)).toMatch(/^Manual · Eklem · /); // serbest metin: çevrilmez
+    for (const ham of ["Otomatik", "Ödem Azaltma", "Manuel"]) expect(`${ozet(1)} ${ozet(2)}`).not.toContain(ham);
   });
 });
 

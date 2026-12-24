@@ -38,10 +38,11 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: 
 
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
-import { Edit3 } from "lucide-react-native";
 import i18n from "i18next";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
-import { StatusPill } from "@/components/ui/StatusPill";
+import { colors } from "@/theme/tokens";
+import { csvIndir, notuDuzenle, pdfIndir } from "./gecmisEkraniAparati";
+import { stil } from "./hastaEkraniAparati";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -95,10 +96,10 @@ describe("sayfalama", () => {
 });
 
 describe("notlar", () => {
-  it("kalem → düzenle; Kaydet notu seans kimliğiyle gönderir (başarı: bildirim + yenile; hata: ileti); iptal eski notu geri koyar", async () => {
+  it("⋮ → Not → düzenle (SHP-10); Kaydet notu seans kimliğiyle gönderir (başarı: bildirim + yenile; hata: ileti); iptal eski notu geri koyar", async () => {
     mockApiGet.mockResolvedValue([seans(7, { patient_notes: "eski not" })]); // yenileme de aynı listeyi döner
     const u = await ekran([seans(7, { patient_notes: "eski not" })]);
-    await act(async () => { fireEvent.press(u.UNSAFE_getAllByType(Edit3)[0]); });
+    await notuDuzenle(u, 7);
     await act(async () => { fireEvent.changeText(u.getByPlaceholderText(T("seans.gecmis.notPlaceholder")), "yeni not"); });
     const okuma = mockApiGet.mock.calls.length;
     await metin(u, T("ayarlar.kaydet"));
@@ -106,14 +107,14 @@ describe("notlar", () => {
     expect(mockToast).toHaveBeenLastCalledWith(T("seans.gecmis.notlarKaydedildi"), "success");
     expect(mockApiGet.mock.calls.length).toBeGreaterThan(okuma);
 
-    await act(async () => { fireEvent.press(u.UNSAFE_getAllByType(Edit3)[0]); });
+    await notuDuzenle(u, 7);
     mockApiPost.mockResolvedValueOnce({ status: "error" });
     await metin(u, T("ayarlar.kaydet"));
     expect(mockToast).toHaveBeenLastCalledWith(T("seans.gecmis.notlarKaydedilemedi"), "error");
     await act(async () => { fireEvent.changeText(u.getByPlaceholderText(T("seans.gecmis.notPlaceholder")), "vazgeçilecek"); });
     await metin(u, T("ayarlar.iptal"));
     expect(u.queryByPlaceholderText(T("seans.gecmis.notPlaceholder"))).toBeNull();
-    await act(async () => { fireEvent.press(u.UNSAFE_getAllByType(Edit3)[0]); });
+    await notuDuzenle(u, 7);
     expect(u.getByPlaceholderText(T("seans.gecmis.notPlaceholder")).props.value).toBe("eski not");
   });
 });
@@ -122,12 +123,12 @@ describe("dışa aktarma", () => {
   it("yüklenmemiş kayıt varken PDF ve görünen CSV ONAY ister; reddedilirse indirme YOK", async () => {
     const u = await ekran(sayfa(1, 50));
     mockConfirm.mockImplementation(async () => false);
-    await metin(u, T("seans.gecmis.pdfGorunen"));
-    await metin(u, T("seans.gecmis.csvGorunen"));
+    await pdfIndir(u);
+    await csvIndir(u);
     expect(mockConfirm.mock.calls.map((c) => c[0])).toEqual([T("seans.gecmis.yalnizYuklenen"), T("seans.gecmis.yalnizYuklenen")]);
     expect(mockIndir).not.toHaveBeenCalled();
     mockConfirm.mockImplementation(async () => true);
-    await metin(u, T("seans.gecmis.csvGorunen"));
+    await csvIndir(u);
     expect(String(mockIndir.mock.calls[0][0])).toMatch(/export_csv\?session_ids=1,2,/);
   });
 
@@ -137,7 +138,7 @@ describe("dışa aktarma", () => {
       mockApiGet.mockImplementationOnce(async () => sayfa(51 + i * 50, 50));
       await bas(u, T("seans.gecmis.dahaFazlaEtiket"));
     }
-    await metin(u, T("seans.gecmis.pdfGorunen"));
+    await pdfIndir(u);
     expect(mockAlert).toHaveBeenCalledWith(T("seans.gecmis.cokKayit"), T("seans.gecmis.pdfSinir", { adet: 250, enCok: 200 }));
     const url = String(mockIndir.mock.calls[0][0]);
     expect(url.split("session_ids=")[1].split(",")).toHaveLength(200);
@@ -177,10 +178,10 @@ describe("kart + toplu silme", () => {
   });
 });
 
-// KP-7 B (deyim ölçüsü): durum hapı — tamamlandı → yeşil (online), sürüyor → sarı (warning), YARIDA KALDI / hata / kurtarıldı → gri
-// (offline) — yarıda kalan seans "tamamlandı" gibi yeşil GÖRÜNMEZ.
-describe("KP-7 B · durum hapı", () => {
-  it("tamamlandı yeşil, sürüyor sarı; yarıda kaldı / hata / kurtarıldı gri", async () => {
+// KP-7 B (deyim ölçüsü) → SHP-10 (Y550) renkleri: tamamlandı YEŞİL · sürüyor MAVİ · yarıda kaldı / kurtarıldı (durduruldu) SARI · hata KIRMIZI —
+// yarıda kalan seans "tamamlandı" gibi yeşil GÖRÜNMEZ (KP-7 B'nin anlamı korunur).
+describe("KP-7 B · SHP-10 durum rengi", () => {
+  it("tamamlandı yeşil, sürüyor mavi; yarıda kaldı / kurtarıldı sarı; hata kırmızı", async () => {
     const u = await ekran([
       seans(11, { session_status: "completed" }),
       seans(12, { session_status: "running" }),
@@ -188,7 +189,7 @@ describe("KP-7 B · durum hapı", () => {
       seans(14, { session_status: "error" }),
       seans(15, { session_status: "aborted_recovered" }),
     ]);
-    const durumlar = u.UNSAFE_getAllByType(StatusPill).map((p) => p.props.state);
-    expect(durumlar).toEqual(["online", "warning", "offline", "offline", "offline"]);
+    const durumlar = [11, 12, 13, 14, 15].map((id) => stil(u.getByTestId(`gecmis-durum-${id}`) as never).borderColor);
+    expect(durumlar).toEqual([colors.success, colors.primary, colors.warning, colors.danger, colors.warning]);
   });
 });

@@ -33,6 +33,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import { Edit3 } from "lucide-react-native";
 import i18n from "i18next";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
+import { digerMenusunuAc } from "./gecmisEkraniAparati";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 
@@ -74,6 +75,7 @@ it("gerekçesiz ret → genel 'silme başarısız' iletisi", async () => {
   });
   const u = await ekran([seans(5, { patient_name: "Pamuk" })]);
   const once = mockApiGet.mock.calls.length;
+  await digerMenusunuAc(u, 5); // SHP-10 / TEL-3: Sil satırın "⋮" menüsünde
   await bas(u, T("seans.gecmis.kaydiSilEtiketi", { ad: "Pamuk" }));
   expect(mockApiPost.mock.calls[0][0]).toBe("/history/delete");
   expect(mockToast).toHaveBeenCalledWith(T("seans.gecmis.silmeBasarisiz"), "error");

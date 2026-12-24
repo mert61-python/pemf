@@ -117,9 +117,9 @@ const tumuIstekleri = () =>
   kayit.filter((k) => k.yontem === "GET" && k.yol.startsWith("/history/export_csv") && !/session_ids=\d/.test(k.yol));
 
 async function csvTikla() {
-  const metin = ["Tümünü Excel/CSV İndir", "Görünenleri Excel/CSV İndir"].find((m) => s.metin().includes(m));
-  if (!metin) throw new Error(`CSV düğmesi yok. Govde: ${s.metin().slice(0, 300)}`);
-  await s.metneTikla(metin);
+  // SHP-10 (Y550): Excel satırı "Dışa aktar ▾" menüsünde (etiket kapsamı izler: "· N seans" / "· tüm seanslar").
+  if (!document.querySelector('[data-testid="gecmis-disa-aktar-menu"]')) await s.testIdTikla("gecmis-disa-aktar");
+  await s.testIdTikla("gecmis-disa-csv");
   await s.bosalt(10);
 }
 

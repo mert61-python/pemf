@@ -31,6 +31,7 @@ import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
+import { csvIndir, pdfIndir } from "./gecmisEkraniAparati";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const seans = (id: number) => ({
@@ -56,7 +57,7 @@ beforeEach(() => {
 
 it("KRİTİK: görünen CSV sınırı AŞINCA uyarı (kaç kayıt / en çok kaç) + YALNIZ ilk N kimlik gider", async () => {
   const u = await ekran(5);
-  await act(async () => { fireEvent.press(u.getByText(T("seans.gecmis.csvGorunen"))); });
+  await csvIndir(u);
   expect(mockAlert).toHaveBeenCalledWith(T("seans.gecmis.cokKayit"), T("seans.gecmis.csvSinir", { adet: 5, enCok: 3 }));
   expect(String(mockIndir.mock.calls[0][0])).toMatch(/\/history\/export_csv\?session_ids=/);
   expect(kimlikler()).toEqual(["1", "2", "3"]);
@@ -64,14 +65,14 @@ it("KRİTİK: görünen CSV sınırı AŞINCA uyarı (kaç kayıt / en çok kaç
 
 it("KARŞIT: sınırda (= N) uyarı YOK, hepsi gider", async () => {
   const u = await ekran(3);
-  await act(async () => { fireEvent.press(u.getByText(T("seans.gecmis.csvGorunen"))); });
+  await csvIndir(u);
   expect(mockAlert).not.toHaveBeenCalled();
   expect(kimlikler()).toEqual(["1", "2", "3"]);
 });
 
 it("PDF de AYNI modülün sınırını kullanır (sahte 2): uyarı + ilk 2", async () => {
   const u = await ekran(3);
-  await act(async () => { fireEvent.press(u.getByText(T("seans.gecmis.pdfGorunen"))); });
+  await pdfIndir(u);
   expect(mockAlert).toHaveBeenCalledWith(T("seans.gecmis.cokKayit"), T("seans.gecmis.pdfSinir", { adet: 3, enCok: 2 }));
   expect(kimlikler()).toEqual(["1", "2"]);
 });

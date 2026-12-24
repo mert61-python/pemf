@@ -44,6 +44,7 @@ import { TreatmentHistoryScreen, zatenSilinmisSeans } from "@/screens/TreatmentH
 import { platformConfirm } from "@/services/apiClient";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { dilSec } from "@/i18n";
+import { csvIndir, digerMenusunuAc, disaAktarMenusunuAc, pdfIndir } from "./gecmisEkraniAparati";
 
 const depo = { setItem: async () => undefined };
 
@@ -100,26 +101,27 @@ async function ekran() {
 }
 
 describe("TreatmentHistoryScreen", () => {
-  it("TR: liste, durum rozetleri, kart etiketleri, düğmeler göç öncesiyle aynı", async () => {
+  it("TR: liste, durum rozetleri, satır özeti, düğmeler (SHP-10: gün başlığı + saat, Seç + Dışa aktar ▾, satırda PDF + ⋮)", async () => {
     const u = await ekran();
+    await disaAktarMenusunuAc(u);
+    await digerMenusunuAc(u, 1);
+    await digerMenusunuAc(u, 3);
     const m = metin(u);
     for (const s of [
       "Tamamlandı",
       "Acil Durduruldu",
       "Donanım Reddetti",
       "Bilinmeyen Hasta",
-      "Bobin detayını gör ›",
-      "Mod",
-      "Hedef",
-      "Süre",
+      "01.10.2026",
+      "10:00",
       "20 dk",
-      "Frekans",
       "10 Hz",
-      "Notlar:",
-      "Not eklenmemiş.",
       "Benim Seanslarım",
-      "Görünenleri Excel/CSV İndir",
-      "Görünenleri PDF İndir",
+      "Dışa aktar ▾",
+      "PDF olarak indir · 3 seans",
+      "Excel olarak indir · 3 seans",
+      "Not",
+      "Sil",
       "Seç",
     ]) {
       expect(m).toContain(s);
@@ -127,35 +129,37 @@ describe("TreatmentHistoryScreen", () => {
     expect(u.getByPlaceholderText("Hasta, Not veya Tarih ara...")).toBeTruthy();
     expect(u.getByLabelText("Benim seanslarım")).toBeTruthy();
     expect(u.getByLabelText("Tüm klinik seansları")).toBeTruthy();
+    for (const eski of ["Bobin detayını gör ›", "Notlar:", "Not eklenmemiş.", "Görünenleri"]) expect(m).not.toContain(eski); // SHP-10: boş alan / ölü sözcük yok
     expect(u.getByLabelText("Tekir kaydını sil")).toBeTruthy();
     expect(u.getByLabelText("Bilinmeyen Hasta kaydını sil")).toBeTruthy();
+    expect(u.getByLabelText("Tekir kaydı için diğer işlemler (not, sil)")).toBeTruthy();
     expect(u.getAllByLabelText("Seans detayını aç").length).toBe(3);
     expect(u.getAllByLabelText("Seans raporunu PDF olarak al").length).toBe(3);
     expect(u.getByLabelText("Toplu seçim kipini aç veya kapat")).toBeTruthy();
     expect(zatenSilinmisSeans()).toBe("Bu seans zaten silinmiş — liste yenilendi.");
   });
 
-  it("EN: liste, durum rozetleri, kart etiketleri, düğmeler; Türkçe harf KALMADI", async () => {
+  it("EN: liste, durum rozetleri, satır özeti, düğmeler; Türkçe harf KALMADI", async () => {
     await enYap();
     const u = await ekran();
+    await disaAktarMenusunuAc(u);
+    await digerMenusunuAc(u, 1);
     const m = metin(u);
     for (const s of [
       "Completed",
       "Emergency Stopped",
       "Hardware Rejected",
       "Unknown Patient",
-      "View coil details ›",
-      "Mode",
-      "Target",
-      "Duration",
+      "01/10/2026",
+      "10:00",
       "20 min",
-      "Frequency",
       "10 Hz",
-      "Notes:",
-      "No note added.",
       "My Sessions",
-      "Download Visible as Excel/CSV",
-      "Download Visible as PDF",
+      "Export ▾",
+      "Download as PDF · 3 sessions",
+      "Download as Excel · 3 sessions",
+      "Note",
+      "Delete",
       "Select",
     ]) {
       expect(m).toContain(s);
@@ -165,7 +169,7 @@ describe("TreatmentHistoryScreen", () => {
     expect(u.getByLabelText("My sessions")).toBeTruthy();
     expect(u.getByLabelText("All clinic sessions")).toBeTruthy();
     expect(u.getByLabelText("Delete the record of Tekir")).toBeTruthy();
-    expect(u.getByLabelText("Delete the record of Unknown Patient")).toBeTruthy();
+    expect(u.getByLabelText("More actions for the record of Unknown Patient (note, delete)")).toBeTruthy();
     expect(u.getAllByLabelText("Open session details").length).toBe(3);
     expect(u.getAllByLabelText("Get the session report as a PDF").length).toBe(3);
     expect(u.getByLabelText("Toggle multi-select mode")).toBeTruthy();
@@ -176,12 +180,8 @@ describe("TreatmentHistoryScreen", () => {
     const calis = async () => {
       mockIndir.mockClear();
       const u = await ekran();
-      await act(async () => {
-        fireEvent.press(u.getByText(/Excel\/CSV/));
-      });
-      await act(async () => {
-        fireEvent.press(u.getAllByText(/PDF/)[0]);
-      });
+      await csvIndir(u);
+      await pdfIndir(u);
       const c = mockIndir.mock.calls.map((x) => [x[0], x[1]]);
       u.unmount();
       return c;
@@ -196,6 +196,7 @@ describe("TreatmentHistoryScreen", () => {
 
   it("KRİTİK: tekil silme onayı (başlık / soru / düğme) iki dilde; onay verilmezse istek GİTMEZ", async () => {
     let u = await ekran();
+    await digerMenusunuAc(u, 1);
     await act(async () => {
       fireEvent.press(u.getByLabelText("Tekir kaydını sil"));
     });
@@ -204,6 +205,7 @@ describe("TreatmentHistoryScreen", () => {
     u.unmount();
     await enYap();
     u = await ekran();
+    await digerMenusunuAc(u, 1);
     await act(async () => {
       fireEvent.press(u.getByLabelText("Delete the record of Tekir"));
     });
@@ -251,9 +253,7 @@ describe("TreatmentHistoryScreen", () => {
     expect(metin(u)).toContain("Daha Fazla Yükle");
     expect(u.getByLabelText("Daha fazla geçmiş yükle")).toBeTruthy();
     (platformConfirm as jest.Mock).mockClear();
-    await act(async () => {
-      fireEvent.press(u.getAllByText(/PDF/)[0]);
-    });
+    await pdfIndir(u);
     expect(platformConfirm).toHaveBeenLastCalledWith(
       "Yalnızca yüklenen kayıtlar",
       'Şu ana kadar 50 seans yüklendi ve daha fazlası var. Rapor YALNIZ yüklenmiş 50 kaydı içerecek.\n\nTümünü almak için önce "Daha Fazla Yükle" ile listeyi tamamlayın.',
@@ -265,9 +265,7 @@ describe("TreatmentHistoryScreen", () => {
     expect(metin(u)).toContain("Load More");
     expect(u.getByLabelText("Load more history")).toBeTruthy();
     (platformConfirm as jest.Mock).mockClear();
-    await act(async () => {
-      fireEvent.press(u.getAllByText(/PDF/)[0]);
-    });
+    await pdfIndir(u);
     expect(platformConfirm).toHaveBeenLastCalledWith(
       "Only loaded records",
       'So far 50 sessions have been loaded and there are more. The report will include ONLY the 50 loaded records.\n\nTo get everything, first complete the list with "Load More".',
@@ -354,8 +352,8 @@ describe("SessionDetailModal", () => {
       "Maks. °C",
       "Bobin 1",
       "Bobin 8",
-      "2dk 5sn",
-      "45sn",
+      "2 dk 5 sn", // SHP-10 KUSUR: "0sn" → "0 sn" (TR DEĞİŞTİ)
+      "45 sn",
       "ESP (sökülü)",
       // D6.24 (B-6.11): bayat "STM bobinleri (1-5) … sensörü içermez" notu gerçeğe indirildi (TR DEĞİŞTİ — RAPOR_C1).
       "Not: sıcaklık ve alan yalnız sensör takılı bobinlerde ölçülür; ölçülmeyen değerler boş (—) görünür.",

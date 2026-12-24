@@ -86,12 +86,11 @@ async function detay() {
 }
 
 describe("UX-026 — TR: tek ad + ondalık virgül", () => {
-  it("KRİTİK: Geçmiş kartı 'Alan şiddeti (kayıt)' · '1,5 mT' ('Yoğunluk (kayıt)' / nokta YOK)", async () => {
+  it("KRİTİK: Geçmiş satırı 'alan şiddeti (kayıt) 1,5 mT' ('Yoğunluk (kayıt)' / nokta YOK; SHP-10 değer özeti)", async () => {
     const u = await gecmis();
-    expect(u.queryByText("Alan şiddeti (kayıt)")).not.toBeNull();
-    expect(u.queryByText("Yoğunluk (kayıt)")).toBeNull();
-    expect(u.queryByText("1,5 mT")).not.toBeNull();
-    expect(u.queryByText("1.5 mT")).toBeNull();
+    expect(u.queryByText(/alan şiddeti \(kayıt\) 1,5 mT/)).not.toBeNull();
+    expect(u.queryByText(/Yoğunluk \(kayıt\)/)).toBeNull();
+    expect(u.queryByText(/1\.5 mT/)).toBeNull();
   });
 
   it("KRİTİK: Seans Detayı aynı ad · reçete '1,5 mT' · ölçülen '0,80 mT' ('Şiddet (kayıt)' YOK)", async () => {
@@ -123,8 +122,9 @@ describe("UX-026 — TR: tek ad + ondalık virgül", () => {
         <TreatmentHistoryScreen />
       </LiveDataProvider>
     );
-    await waitFor(() => expect(u.queryByText("Alan şiddeti (kayıt)")).not.toBeNull());
-    expect(u.queryByText(/^0 mT$/)).toBeNull();
+    await waitFor(() => expect(u.queryAllByLabelText("Seans detayını aç").length).toBeGreaterThan(0));
+    expect(u.queryByText(/0 mT/)).toBeNull(); // SHP-10: reçetesiz seansta mT parçası hiç yazılmaz
+    expect(u.queryByText(/alan şiddeti/)).toBeNull();
   });
 });
 
@@ -134,8 +134,7 @@ describe("UX-026 — EN: aynı ad, nokta", () => {
       await dilSec("en", depo);
     });
     const g = await gecmis();
-    expect(g.queryByText("Field strength (recorded)")).not.toBeNull();
-    expect(g.queryByText("1.5 mT")).not.toBeNull();
+    expect(g.queryByText(/field strength \(recorded\) 1\.5 mT/)).not.toBeNull();
     g.unmount();
     const d = await detay();
     expect(d.queryByText("Field strength (recorded)")).not.toBeNull();
