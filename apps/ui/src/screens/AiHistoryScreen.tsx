@@ -414,7 +414,8 @@ export function AiHistoryScreen() {
               <Text style={[styles.refreshText, { color: colors.danger }]}>{t("ai.gecmis.gecmisiSil")}</Text>
             </TouchableOpacity>
           ) : null}
-          <TouchableOpacity style={styles.refreshBtn} onPress={load} accessibilityRole="button" accessibilityLabel={t("ai.gecmis.yenileEtiketi")}>
+          {/* INC-A-12 (Y583, SHP-13 h kalanı): "Yenile" 16 px yüksekliğindeydi → dokunma hedefi ≥ 44 px. */}
+          <TouchableOpacity style={[styles.refreshBtn, styles.dokunmaTabani]} onPress={load} accessibilityRole="button" accessibilityLabel={t("ai.gecmis.yenileEtiketi")}>
             <RefreshCcw color={colors.primary} size={16} />
             <Text style={styles.refreshText}>{t("ai.gecmis.yenile")}</Text>
           </TouchableOpacity>
@@ -706,6 +707,7 @@ const styles = StyleSheet.create({
   },
   count: { color: colors.textMuted, fontSize: typography.small, fontWeight: "600" },
   refreshBtn: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
+  dokunmaTabani: { minHeight: touch.min, minWidth: touch.min, justifyContent: "center", paddingHorizontal: spacing.sm },
   silBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: rs(6),
             marginTop: spacing.sm, paddingVertical: rs(10), borderRadius: radius.md,
             borderWidth: 1, borderColor: colors.danger, minHeight: touch.min },
