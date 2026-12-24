@@ -28,6 +28,7 @@ import i18n from "i18next";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { checkHealth } from "@/services/discovery";
 import { apiPost } from "@/services/apiClient";
+import { serviceConfig } from "@/services/config";
 
 const t = (k: string) => i18n.t(k as never) as unknown as string;
 const orijinalOS = Platform.OS;
@@ -90,4 +91,19 @@ it("adres kutusu BOŞKEN kaydet: kimlik sondası yapılmaz, taban değişmez, ya
   await act(async () => {});
   expect(checkHealth).not.toHaveBeenCalled();
   expect((apiPost as jest.Mock).mock.calls.map((c) => c[0])).toEqual(["/settings/"]);
+});
+
+// INC-E-34 (1) (Y679, erken inceleme E-G5b-5 PUI-1): telefonda keşif başarılı olana dek taban loopback (`config.ts` getRuntimeBaseUrl —
+// yerel uygulamada window.location yok → "http://127.0.0.1:8000"); bölüm adı `backendBuMakinede()`'ye bakınca ilk kurulumda "Telefonlar"
+// çıkıyordu — tam bağlanmak için menü aranırken. "Telefonlar" YALNIZ cihazın kendi ekranında (web + backend bu makinede = `cihazEkrani`).
+it("KRİTİK INC-E-34 (1): telefonda (ilk kurulum, taban loopback) bağlantı bölümünün adı 'Cihaz bağlantısı' — 'Telefonlar' DEĞİL", async () => {
+  const eski = serviceConfig.apiBaseUrl;
+  serviceConfig.apiBaseUrl = "http://127.0.0.1:8000";
+  try {
+    const u = await ciz();
+    expect(u.getByTestId("ayar-bolum-baglanti").props.accessibilityLabel).toBe(t("ayarlar.bolum.baglanti"));
+    expect(u.queryByText(t("ayarlar.bolum.telefonlar"))).toBeNull();
+  } finally {
+    serviceConfig.apiBaseUrl = eski;
+  }
 });

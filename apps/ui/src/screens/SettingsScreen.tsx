@@ -588,7 +588,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   } as const;
   const bolumEtiketi = (b: AyarBolumu): string =>
     b === "hesap" ? (isResearcher ? t("ayarlar.bolum.hesapKurum") : isExpert ? t("ayarlar.bolum.hesapKlinik") : t("ayarlar.bolum.hesabim"))
-    : b === "baglanti" ? (backendBuMakinede() ? t("ayarlar.bolum.telefonlar") : t("ayarlar.bolum.baglanti"))
+    // INC-E-34 (1) (PUI-1): "Telefonlar" yalnız cihazın KENDİ ekranında (web + backend bu makinede). Telefonda taban keşif bitene dek
+    // loopback'tir (`config.ts`) — `backendBuMakinede()` tek başına ilk kurulumda telefona "Telefonlar" dedirtiyordu.
+    : b === "baglanti" ? (cihazEkrani ? t("ayarlar.bolum.telefonlar") : t("ayarlar.bolum.baglanti"))
     : BOLUM_ANAHTARI[b];
 
   return (
