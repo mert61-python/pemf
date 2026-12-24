@@ -311,7 +311,10 @@ export function DashboardScreen() {
             <Text style={styles.body} testID="ana-durum-hasta">{t("ana.aktifHastaYok")}</Text>
           )}
           {snapshot.patient?.name && snapshot.patient.owner ? (
-            <Text style={styles.body}>{t("hasta.kart.sahip")}{snapshot.patient.owner}</Text>
+            // INC-A-37: araştırmada `owner` örneğin GRUBU (E:G5-H UX-040) → "Grup: …"; klinikte "Sahip: …" AYNEN.
+            <Text style={styles.body}>
+              {arastirmaProfili ? t("hasta.kart.grup", { grup: snapshot.patient.owner }) : `${t("hasta.kart.sahip")}${snapshot.patient.owner}`}
+            </Text>
           ) : null}
         </Card>
       ) : null}
