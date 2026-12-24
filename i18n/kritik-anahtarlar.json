@@ -3804,6 +3804,20 @@
    "aciklama": "SHP-22 / BLD-K (D:G6a): Güvenlik bildirimleri kapatılınca uyarı — ACİL DURDUR / doğrulanamayan durdurma / kesilen seans / kart kopması telefona haber gelmez (INC-D-56)"
   },
   {
+   "yuzey": "arayuz",
+   "anahtar": "bildirim.baglanti.koptu",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/hooks/useBaglantiBildirimi.ts",
+   "aciklama": "SHP-22 / BLD-9 (Y567): seans sürerken telefon cihazla bağlantısını kaybetti — seans sürer, durdurma cihazın başında"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "bildirim.baglanti.dondu",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/hooks/useBaglantiBildirimi.ts",
+   "aciklama": "SHP-22 / BLD-9 (Y567): telefon cihaza yeniden bağlandı"
+  },
+  {
    "yuzey": "sunucu",
    "anahtar": "bildirim.seansIkiDakika",
    "tur": "seans",

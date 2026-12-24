@@ -74,11 +74,23 @@ export function kanalKimligi(kanal: BildirimKanali): string {
   return `pemf-${kanal}`;
 }
 
+export function bildirimTanimlayici(kimlik: string): string {
+  return `pemf-${kimlik}`;
+}
+
 /** BLD-K: bu profil cihaz bildirimi alır mı? Ev sahibi yalnız BLD-10; profil yoksa hiçbiri. */
 export function cihazBildirimiAlirMi(mod: string | null | undefined, tur: string): boolean {
   if (!mod) return false;
   if (mod === "pet_owner") return EV_SAHIBINE_GIDEN_TURLER.has(tur);
   return true;
+}
+
+/** Ayarlar › Bildirimler satırı → o satırın yönettiği türlerden biri (satır, profil bu türü alıyorsa çizilir). */
+const SATIR_TURU: Record<keyof BildirimTercihleri, string> = { guvenlik: "BLD-1", seans: "SEANS-BITTI", ikiDakika: "BLD-5", bilgi: "BLD-10" };
+
+/** X-G6a-3: bu profilin alabileceği bildirimlerin tercih satırları (ev sahibi yalnız Bilgi; profil yoksa boş → bölüm hiç çizilmez). */
+export function bildirimSatirlari(mod: string | null | undefined): (keyof BildirimTercihleri)[] {
+  return (Object.keys(SATIR_TURU) as (keyof BildirimTercihleri)[]).filter((k) => cihazBildirimiAlirMi(mod, SATIR_TURU[k]));
 }
 
 function gecerliMi(b: unknown): b is CihazBildirimi {
@@ -124,7 +136,7 @@ export function bildirimKarari(b: unknown, ctx: KararBaglami): BildirimKarari | 
   const tekrar = Number(b.tekrar);
   if (Number.isFinite(tekrar) && tekrar > 1) govde = `${govde} ${ctx.t("bildirim.tekrar", { sayi: tekrar })}`;
   return {
-    identifier: `pemf-${b.kimlik}`,
+    identifier: bildirimTanimlayici(b.kimlik),
     kanalId: kanalKimligi(b.kanal),
     kanal: b.kanal,
     baslik: ctx.t(`bildirim.kanal.${b.kanal}`),

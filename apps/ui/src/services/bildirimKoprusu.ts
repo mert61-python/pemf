@@ -10,7 +10,7 @@
  * Bağımlılık `mod` argümanıyla verilir (test sahtesi); verilmezse Android'de paket yüklenir.
  */
 import { Platform } from "react-native";
-import { BILDIRIM_KANALLARI, kanalKimligi, type BildirimKanali, type BildirimKarari, type BildirimHedefi, type Ceviri } from "@/services/cihazBildirimi";
+import { BILDIRIM_KANALLARI, bildirimTanimlayici, kanalKimligi, type BildirimKanali, type BildirimKarari, type BildirimHedefi, type Ceviri } from "@/services/cihazBildirimi";
 
 /** expo-notifications'tan kullanılan dar yüzey (tip bağımlılığı paketin kendisine bağlanmaz — web derlemesi paketi görmez). */
 export interface ExpoBildirimModulu {
@@ -18,6 +18,7 @@ export interface ExpoBildirimModulu {
   setNotificationHandler: (h: unknown) => void;
   setNotificationChannelAsync: (id: string, kanal: Record<string, unknown>) => Promise<unknown>;
   scheduleNotificationAsync: (istek: Record<string, unknown>) => Promise<string>;
+  dismissNotificationAsync: (identifier: string) => Promise<void>;
   getPermissionsAsync: () => Promise<{ granted?: boolean; status?: string; canAskAgain?: boolean }>;
   requestPermissionsAsync: () => Promise<{ granted?: boolean; status?: string; canAskAgain?: boolean }>;
   addNotificationResponseReceivedListener: (fn: (yanit: unknown) => void) => { remove: () => void };
@@ -112,6 +113,18 @@ export async function bildirimGoster(k: BildirimKarari, mod: ExpoBildirimModulu 
     return true;
   } catch (e) {
     console.warn("cihaz bildirimi gösterilemedi (zil sürer)", e);
+    return false;
+  }
+}
+
+/** Gösterilmiş bildirimi kaldırır (artık doğru değilse); yoksa sessiz. Fırlatmaz. */
+export async function bildirimKaldir(kimlik: string, mod: ExpoBildirimModulu | null = expoBildirimModulu()): Promise<boolean> {
+  if (!mod) return false;
+  try {
+    await mod.dismissNotificationAsync(bildirimTanimlayici(kimlik));
+    return true;
+  } catch (e) {
+    console.warn("eski bildirim kaldırılamadı", e);
     return false;
   }
 }

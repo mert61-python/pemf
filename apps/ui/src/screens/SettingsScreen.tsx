@@ -38,7 +38,11 @@ import { useTranslation } from "react-i18next";
 import { GelistiriciModulleriKarti } from "@/components/domain/GelistiriciModulleriKarti";
 import { IkizKamerasiKarti } from "@/components/domain/IkizKamerasiKarti";
 import { AyarBolumListesi } from "@/components/domain/AyarBolumListesi";
+import { BildirimIzinKarti } from "@/components/bildirim/BildirimIzinKarti";
+import { BildirimlerKarti } from "@/components/bildirim/BildirimlerKarti";
 import { ayarBolumleri, type AyarBolumu } from "@/config/access";
+import { expoBildirimModulu } from "@/services/bildirimKoprusu";
+import { bildirimSatirlari } from "@/services/cihazBildirimi";
 import type { UserMode } from "@/context/UserModeContext";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useAppNav } from "@/context/AppNavContext";
@@ -579,7 +583,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // (ör. zil → Bildirimler, D:G6b); seçili bölüm bu profilde yoksa (profil / dil bayrağı değişti) İLK bölüm — boş içerik çizilmez.
   const profilKipi: UserMode = userMode !== undefined ? userMode : isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner";
   // INC-E-35: ev sahibinde bağlantı ("Telefonlar") yalnız cihazın kendi ekranında — kod + Eşleşmiş cihazlar başka hiçbir yerde yok.
-  const bolumler = ayarBolumleri(profilKipi, { dil: dilSecimiGorunur(), bildirim: false, cihazEkrani });
+  // SHP-22 (D:G6a2): "Bildirimler" yalnız bildirim gösterebilen kurulumda (Android uygulaması) ve bu profil bir bildirim alıyorsa.
+  const bildirimVar = expoBildirimModulu() !== null && bildirimSatirlari(profilKipi).length > 0;
+  const bolumler = ayarBolumleri(profilKipi, { dil: dilSecimiGorunur(), bildirim: bildirimVar, cihazEkrani });
   // UX-057: "Hayvanlarım" içerik değil, Hayvanlarım (hastalar) ekranına GEÇİŞ — seçili bölüm olamaz.
   const secilebilir: AyarBolumu[] = bolumler.filter((b) => b !== "hayvanlarim");
   const bolum: AyarBolumu = secilebilir.includes(bolumSecimi) ? bolumSecimi : secilebilir[0];
@@ -626,10 +632,17 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       <Text style={styles.intro}>{evSahibi ? t("ayarlar.altBaslikEvSahibi") : t("ayarlar.altBaslik")}</Text>
 
       {/* B5 (E:G5b-5): bölümlü Ayarlar — bölüm listesi (geniş ekranda solda, telefonda üstte) + SEÇİLİ tek bölüm. Bölümler profile göre
-          `config/access.ts` `ayarBolumleri` (TEK KAYNAK). "bildirimler" = YER: içeriği D:G6b bağlar (`bildirim: true` + aşağıya dal). */}
+          `config/access.ts` `ayarBolumleri` (TEK KAYNAK). */}
       <View style={yanYana ? styles.bolumDuzeniYanYana : undefined}>
         <AyarBolumListesi bolumler={bolumler} secili={bolum} onSec={bolumSec} etiket={bolumEtiketi} yanYana={yanYana} />
         <View style={yanYana ? styles.bolumIcerigiYanYana : undefined} testID={`ayar-bolumu-${bolum}`}>
+
+      {bolum === "bildirimler" ? (
+        <>
+          <BildirimIzinKarti />
+          <BildirimlerKarti mod={profilKipi} />
+        </>
+      ) : null}
 
       {bolum === "hesap" ? (
         <>

@@ -1,31 +1,36 @@
 // Author: mertaygn, cglrgrkn
 /**
  * SHP-22 (D:G6a) — cihaz bildirimi ABONELİĞİ: WS `cihaz_bildirimi` (LiveDataContext `cihazBildirimiDinle`) → saf karar
- * (`bildirimKarari`: profil · tercih · ön plan · hasta adı çıkarma) → yerel bildirim (`bildirimGoster`). Kanallar bir kez kurulur.
+ * (`bildirimKarari`: profil · tercih · ön plan · hasta adı çıkarma) → yerel bildirim (`bildirimGoster`). Telefonun KENDİ olayları da
+ * aynı süzgeçten geçer: BLD-9 bağlantı (`useBaglantiBildirimi`) ve BLD-11 yeni sürüm (`useYeniSurumBildirimi`).
  *
- * ⚠️ BAĞLAMA YOK (istem 136 D:G6a): bu kanca hiçbir ekrana / PemfApp'e TAKILMAZ — G6b (izin kartı Kontrol'e, Bildirimler Ayarlar'a)
- * ya da ilk açılış sırasının TEK yeri A:G8.1 bağlar ([KOORDİNATÖR]). `UserModeProvider` altında çağrılmalı (profil okunur).
+ * ⚠️ BAĞLAMA YOK: bu kanca henüz hiçbir ekrana / PemfApp'e TAKILMADI — G6b bağlar ([KOORDİNATÖR], K-d55). `UserModeProvider` altında
+ * çağrılmalı (profil okunur). Takılana dek Ayarlar › Bildirimler tercihleri yalnız saklanır.
  * Web'de / iOS'ta köprü `null` → hiçbir şey göstermez (zil aynen).
  */
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useUserMode } from "@/context/UserModeContext";
 import { useSayfaGorunur } from "@/hooks/useSayfaGorunur";
-import { bildirimKarari, VARSAYILAN_TERCIHLER, type BildirimTercihleri, type Ceviri, type CihazBildirimi } from "@/services/cihazBildirimi";
-import { bildirimGoster, expoBildirimModulu, kanallariKur, type ExpoBildirimModulu } from "@/services/bildirimKoprusu";
+import { useBaglantiBildirimi } from "@/hooks/useBaglantiBildirimi";
+import { useYeniSurumBildirimi } from "@/hooks/useYeniSurumBildirimi";
+import { bildirimKarari, cihazBildirimiAlirMi, VARSAYILAN_TERCIHLER, type BildirimTercihleri, type Ceviri, type CihazBildirimi } from "@/services/cihazBildirimi";
+import { bildirimGoster, bildirimKaldir, expoBildirimModulu, kanallariKur, type ExpoBildirimModulu } from "@/services/bildirimKoprusu";
 import { tercihDinle, tercihleriOku } from "@/services/bildirimTercihleri";
 
 export function useCihazBildirimi(mod: ExpoBildirimModulu | null = expoBildirimModulu()): void {
-  const { cihazBildirimiDinle, snapshot } = useLiveData();
+  const { cihazBildirimiDinle, snapshot, gercekSnapshot, wsConnected, donanimBelirsiz } = useLiveData();
+  // Tanıtım kipinde `snapshot` örnek veridir: gizlenecek ad ve seans durumu GERÇEK karttan okunur.
+  const gercek = gercekSnapshot ?? snapshot;
   const { userMode } = useUserMode();
   const { t: ceviriT, i18n } = useTranslation();
   // Anahtar dinamik (`bildirim.kanal.<kanal>`) → katalog tipinden bağımsız dar imza.
   const t: Ceviri = (anahtar, secenek) => String(ceviriT(anahtar as never, secenek as never));
   const onPlanda = useSayfaGorunur();
   const tercihRef = useRef<BildirimTercihleri>({ ...VARSAYILAN_TERCIHLER });
-  const baglamRef = useRef({ userMode, onPlanda, t, dil: i18n.language, ad: snapshot.patient?.name, sahip: snapshot.patient?.owner });
-  baglamRef.current = { userMode, onPlanda, t, dil: i18n.language, ad: snapshot.patient?.name, sahip: snapshot.patient?.owner };
+  const baglamRef = useRef({ userMode, onPlanda, t, dil: i18n.language, ad: gercek.patient?.name, sahip: gercek.patient?.owner });
+  baglamRef.current = { userMode, onPlanda, t, dil: i18n.language, ad: gercek.patient?.name, sahip: gercek.patient?.owner };
 
   useEffect(() => {
     let canli = true;
@@ -47,19 +52,32 @@ export function useCihazBildirimi(mod: ExpoBildirimModulu | null = expoBildirimM
     if (mod) void kanallariKur(baglamRef.current.t, mod);
   }, [mod, i18n.language]);
 
+  const gonder = useCallback(async (b: CihazBildirimi): Promise<boolean> => {
+    const c = baglamRef.current;
+    const karar = mod && bildirimKarari(b, {
+      mod: c.userMode,
+      tercih: tercihRef.current,
+      onPlanda: c.onPlanda,
+      dil: c.dil,
+      t: c.t,
+      gizliAdlar: [c.ad, c.sahip],
+    });
+    return karar ? bildirimGoster(karar, mod) : false;
+  }, [mod]);
+
   useEffect(() => {
     if (!mod || !cihazBildirimiDinle) return undefined;
-    return cihazBildirimiDinle((b: CihazBildirimi) => {
-      const c = baglamRef.current;
-      const karar = bildirimKarari(b, {
-        mod: c.userMode,
-        tercih: tercihRef.current,
-        onPlanda: c.onPlanda,
-        dil: c.dil,
-        t: c.t,
-        gizliAdlar: [c.ad, c.sahip],
-      });
-      if (karar) void bildirimGoster(karar, mod);
-    });
-  }, [mod, cihazBildirimiDinle]);
+    return cihazBildirimiDinle((b: CihazBildirimi) => void gonder(b));
+  }, [mod, cihazBildirimiDinle, gonder]);
+
+  const seansSuruyor = gercek.activeTreatment?.isActive === true;
+  useBaglantiBildirimi({
+    bagli: wsConnected, seansSuruyor, onPlanda, t, gonder,
+    kaldir: (kimlik) => void bildirimKaldir(kimlik, mod),
+  });
+  useYeniSurumBildirimi({
+    onPlanda, t, gonder,
+    mesgul: seansSuruyor || donanimBelirsiz === true || (gercek.coils ?? []).some((c) => c.running),
+    istenir: mod !== null && tercihRef.current.bilgi && cihazBildirimiAlirMi(userMode, "BLD-11"),
+  });
 }

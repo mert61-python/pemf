@@ -3,10 +3,15 @@
     "aciklama": "Hangi olayların bu telefona bildirim olarak geleceğini seçin. Uygulama içindeki zil her zaman tüm bildirimleri gösterir.",
     "baslik": "Bildirimler",
     "bilgi": "Bilgi (analiz hazır, yeni sürüm)",
+    "bilgiEvSahibi": "Bilgi (analiz hazır)",
     "guvenlik": "Güvenlik (ACİL DURDUR, durdurma doğrulanamadı, seans kesildi, kart bağlantısı)",
     "guvenlikKapaliUyari": "Güvenlik bildirimleri kapalı: ACİL DURDUR uygulanırsa, durdurma doğrulanamazsa, seans kesilirse ya da kart bağlantısı koparsa bu telefona haber gelmez. Uyarılar yalnız uygulama içindeki zilde görünür.",
     "ikiDakika": "Seansa 2 dk kala haber ver",
-    "seans": "Seans (bitti, 2 dk kaldı, kabin sensörü)"
+    "seans": "Seans (bitti, 2 dk kaldı, kabin sensörü, telefon bağlantısı)"
+  },
+  "baglanti": {
+    "dondu": "Telefon cihaza yeniden bağlandı. Seansın güncel durumu uygulamada.",
+    "koptu": "Telefonun cihazla bağlantısı koptu. Seans bilgisayarda sürüyor; telefon yeniden bağlanıyor. Durdurmak gerekirse cihazın başında ACİL DURDUR'a basın."
   },
   "izin": {
     "baslik": "Bildirim izni",
@@ -19,5 +24,6 @@
     "guvenlik": "Güvenlik",
     "seans": "Seans"
   },
-  "tekrar": "({{sayi}} kez)"
+  "tekrar": "({{sayi}} kez)",
+  "yeniSurum": "Yeni sürüm hazır: {{surum}}. Kurmak için uygulamayı açın; siz onaylamadan kurulmaz."
 }

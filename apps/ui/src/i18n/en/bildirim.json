@@ -3,10 +3,15 @@
     "aciklama": "Choose which events reach this phone as notifications. The bell in the app always shows all notifications.",
     "baslik": "Notifications",
     "bilgi": "Information (analysis ready, new version)",
+    "bilgiEvSahibi": "Information (analysis ready)",
     "guvenlik": "Safety (EMERGENCY STOP, stop not confirmed, session interrupted, board connection)",
     "guvenlikKapaliUyari": "Safety notifications are off: if an EMERGENCY STOP is applied, a stop cannot be confirmed, a session is interrupted or the board connection drops, this phone will not be notified. Warnings appear only in the in-app bell.",
     "ikiDakika": "Notify 2 min before the session ends",
-    "seans": "Session (finished, 2 min left, cabin sensor)"
+    "seans": "Session (finished, 2 min left, cabin sensor, phone connection)"
+  },
+  "baglanti": {
+    "dondu": "The phone is connected to the device again. See the app for the current session status.",
+    "koptu": "The phone lost its connection to the device. The session continues on the computer; the phone is reconnecting. If you need to stop it, press EMERGENCY STOP at the device."
   },
   "izin": {
     "baslik": "Notification permission",
@@ -19,5 +24,6 @@
     "guvenlik": "Safety",
     "seans": "Session"
   },
-  "tekrar": "({{sayi}} times)"
+  "tekrar": "({{sayi}} times)",
+  "yeniSurum": "A new version is ready: {{surum}}. Open the app to install it; nothing is installed without your approval."
 }

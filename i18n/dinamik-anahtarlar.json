@@ -475,7 +475,7 @@
    "ifade": "t(`bildirim.ayar.${k}`)",
    "onek": "bildirim.ayar.",
    "degerler": ["guvenlik", "seans", "ikiDakika", "bilgi"],
-   "gerekce": "SHP-22 (D:G6a): tercih satırı etiketi — değer kümesi `SATIRLAR` sabit dizisi (BildirimTercihleri anahtarları)"
+   "gerekce": "SHP-22 (D:G6a): tercih satırı etiketi — değer kümesi `bildirimSatirlari` (BildirimTercihleri anahtarları)"
   },
   {
    "yuzey": "arayuz",

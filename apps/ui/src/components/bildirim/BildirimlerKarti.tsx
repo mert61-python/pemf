@@ -2,20 +2,22 @@
 /**
  * SHP-22 / BLD-K (D:G6a) — Ayarlar › Bildirimler kartı: hangi kanalın telefona düşeceği (Güvenlik · Seans · Bilgi) + BLD-5
  * "seansa 2 dk kala" (seçimli, varsayılan AÇIK). Güvenlik kapatılabilir ama kart UYARIR (K-5 kritik metin). Uygulama içindeki zil
- * hep tüm bildirimleri gösterir. Yalnız BİLEŞEN — SettingsScreen'e G6b bağlar (E:G5b-5 birleşince).
+ * hep tüm bildirimleri gösterir. SettingsScreen "Bildirimler" bölümünde çizilir (yalnız bildirim gösterebilen Android uygulamasında).
  */
 import { useEffect, useState } from "react";
 import { StyleSheet, Switch, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/Card";
-import { VARSAYILAN_TERCIHLER, type BildirimTercihleri } from "@/services/cihazBildirimi";
+import { bildirimSatirlari, VARSAYILAN_TERCIHLER, type BildirimTercihleri } from "@/services/cihazBildirimi";
 import { tercihleriOku, tercihleriYaz } from "@/services/bildirimTercihleri";
 import { colors, rf, rs, spacing, touch } from "@/theme/tokens";
 
-const SATIRLAR: (keyof BildirimTercihleri)[] = ["guvenlik", "seans", "ikiDakika", "bilgi"];
-
-export function BildirimlerKarti() {
+/** `mod`: etkin profil — yalnız o profilin alabileceği bildirimlerin satırları çizilir (X-G6a-3). */
+export function BildirimlerKarti({ mod }: { mod: string | null | undefined }) {
   const { t } = useTranslation();
+  const satirlar = bildirimSatirlari(mod);
+  const etiket = (k: keyof BildirimTercihleri): string =>
+    k === "bilgi" && !satirlar.includes("seans") ? t("bildirim.ayar.bilgiEvSahibi") : t(`bildirim.ayar.${k}`);
   const [tercih, setTercih] = useState<BildirimTercihleri | null>(null);
 
   useEffect(() => {
@@ -40,19 +42,19 @@ export function BildirimlerKarti() {
         {t("bildirim.ayar.baslik")}
       </Text>
       <Text style={styles.aciklama}>{t("bildirim.ayar.aciklama")}</Text>
-      {SATIRLAR.map((k) => (
+      {satirlar.map((k) => (
         <View key={k} style={styles.satir}>
-          <Text style={styles.etiket}>{t(`bildirim.ayar.${k}`)}</Text>
+          <Text style={styles.etiket}>{etiket(k)}</Text>
           <Switch
             value={tercih?.[k] === true}
             disabled={tercih === null || (k === "ikiDakika" && tercih.seans === false)}
             onValueChange={(v) => degistir(k, v)}
-            accessibilityLabel={t(`bildirim.ayar.${k}`)}
+            accessibilityLabel={etiket(k)}
             testID={`bildirim-tercih-${k}`}
           />
         </View>
       ))}
-      {tercih?.guvenlik === false && (
+      {tercih?.guvenlik === false && satirlar.includes("guvenlik") && (
         <Text style={styles.uyari} testID="bildirim-guvenlik-kapali-uyari" accessibilityRole="alert" accessibilityLiveRegion="assertive">
           {t("bildirim.ayar.guvenlikKapaliUyari")}
         </Text>

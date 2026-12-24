@@ -7,9 +7,13 @@ let mockDinle: ((b: unknown) => void) | null = null;
 let mockDinleVar = true;
 const mockBirak = jest.fn();
 let mockHasta: { name: string; owner: string } | null = { name: "Pamuk", owner: "Ayşe" };
+/** Bağlamın geri kalanı (tanıtım kipi gerçek görüntüsü · bağlantı · seans); testler değiştirir. */
+let mockCanli: Record<string, unknown> = {};
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({
     snapshot: { patient: mockHasta },
+    wsConnected: true,
+    ...mockCanli,
     cihazBildirimiDinle: mockDinleVar
       ? (fn: (b: unknown) => void) => {
           mockDinle = fn;
@@ -24,7 +28,13 @@ let mockOnPlanda = false;
 jest.mock("@/hooks/useSayfaGorunur", () => ({ useSayfaGorunur: () => mockOnPlanda }));
 const mockGoster = jest.fn(async (..._a: unknown[]) => true);
 const mockKur = jest.fn(async (..._a: unknown[]) => true);
+const mockKaldir = jest.fn(async (..._a: unknown[]) => true);
+let mockBaglanti: BaglantiBildirimiGirdisi;
+jest.mock("@/hooks/useBaglantiBildirimi", () => ({ useBaglantiBildirimi: (g: BaglantiBildirimiGirdisi) => { mockBaglanti = g; } }));
+let mockSurum: YeniSurumGirdisi;
+jest.mock("@/hooks/useYeniSurumBildirimi", () => ({ useYeniSurumBildirimi: (g: YeniSurumGirdisi) => { mockSurum = g; } }));
 jest.mock("@/services/bildirimKoprusu", () => ({
+  bildirimKaldir: (...a: unknown[]) => mockKaldir(...a),
   expoBildirimModulu: () => null,
   kanallariKur: (...a: unknown[]) => mockKur(...a),
   bildirimGoster: (...a: unknown[]) => mockGoster(...a),
@@ -35,6 +45,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCihazBildirimi } from "@/hooks/useCihazBildirimi";
 import { tercihleriYaz } from "@/services/bildirimTercihleri";
 import { VARSAYILAN_TERCIHLER } from "@/services/cihazBildirimi";
+import type { BaglantiBildirimiGirdisi } from "@/hooks/useBaglantiBildirimi";
+import type { YeniSurumGirdisi } from "@/hooks/useYeniSurumBildirimi";
 import type { ExpoBildirimModulu } from "@/services/bildirimKoprusu";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { dilSec } from "@/i18n";
@@ -56,6 +68,8 @@ beforeEach(async () => {
   mockMod = "veterinarian";
   mockOnPlanda = false;
   mockHasta = { name: "Pamuk", owner: "Ayşe" };
+  mockCanli = {};
+  mockKaldir.mockClear();
   mockGoster.mockClear();
   mockKur.mockClear();
   mockBirak.mockClear();
@@ -150,4 +164,64 @@ it("söküldükten sonra gelen tercih okuması durum yazmaz (canlı bayrağı)",
   h.unmount();
   await act(async () => undefined);
   expect(mockGoster).not.toHaveBeenCalled();
+});
+
+it("KRİTİK (INC-D-56): tanıtım kipinde görüntü örnektir — gizlenen ad GERÇEK kartın hastasıdır", async () => {
+  mockHasta = { name: "Örnek", owner: "Örnek Sahip" };
+  mockCanli = { gercekSnapshot: { patient: { name: "Pamuk", owner: "Ayşe" } } };
+  const h = renderHook(() => useCihazBildirimi(MOD));
+  await act(async () => undefined);
+  act(() => mockDinle?.(ileti()));
+  expect((mockGoster.mock.calls[0][0] as { govde: string }).govde).toBe("— için STOP DOĞRULANAMADI");
+  h.unmount();
+});
+
+const yerel = (x: Record<string, unknown> = {}) =>
+  ({ kimlik: "yerel-baglanti", tur: "BLD-9", kanal: "seans", mesajlar: { tr: "koptu", en: "koptu" }, ...x }) as never;
+
+it("KRİTİK (BLD-9): bağlantı + GERÇEK seans durumu kancaya gider; telefonun kendi bildirimi aynı süzgeçten geçer", async () => {
+  mockCanli = { wsConnected: false, snapshot: { activeTreatment: { isActive: false } }, gercekSnapshot: { activeTreatment: { isActive: true } } };
+  const h = renderHook(() => useCihazBildirimi(MOD));
+  await act(async () => undefined);
+  expect([mockBaglanti.bagli, mockBaglanti.seansSuruyor, mockBaglanti.onPlanda]).toEqual([false, true, false]);
+  await expect(mockBaglanti.gonder(yerel())).resolves.toBe(true);
+  expect(mockGoster).toHaveBeenLastCalledWith(expect.objectContaining({ identifier: "pemf-yerel-baglanti", kanalId: "pemf-seans", govde: "koptu" }), MOD);
+  mockMod = "pet_owner";
+  h.rerender({});
+  await expect(mockBaglanti.gonder(yerel())).resolves.toBe(false);
+  expect(mockGoster).toHaveBeenCalledTimes(1);
+  mockBaglanti.kaldir("yerel-baglanti");
+  expect(mockKaldir).toHaveBeenCalledWith("yerel-baglanti", MOD);
+  h.unmount();
+});
+
+it("KRİTİK (BLD-11): seans, çalışan bobin ya da bilinmeyen kart durumu 'meşgul'dür; boştayken değil", async () => {
+  const mesgul = async (canli: Record<string, unknown>) => {
+    mockCanli = canli;
+    const h = renderHook(() => useCihazBildirimi(MOD));
+    await act(async () => undefined);
+    h.unmount();
+    return mockSurum.mesgul;
+  };
+  expect(await mesgul({ gercekSnapshot: { activeTreatment: { isActive: true } } })).toBe(true);
+  expect(await mesgul({ gercekSnapshot: { coils: [{ running: false }, { running: true }] } })).toBe(true);
+  expect(await mesgul({ donanimBelirsiz: true })).toBe(true);
+  expect(await mesgul({ gercekSnapshot: { activeTreatment: { isActive: false }, coils: [{ running: false }] } })).toBe(false);
+});
+
+it("BLD-11: Bilgi tercihi kapalıysa, ev sahibinde ve bildirim gösterilemeyen kurulumda sürüm denetimi istenmez", async () => {
+  const h = renderHook((p: { m: ExpoBildirimModulu | null }) => useCihazBildirimi(p.m), { initialProps: { m: MOD as ExpoBildirimModulu | null } });
+  await act(async () => undefined);
+  expect(mockSurum.istenir).toBe(true);
+  h.rerender({ m: null });
+  expect(mockSurum.istenir).toBe(false);
+  await expect(mockSurum.gonder(yerel())).resolves.toBe(false);
+  mockMod = "pet_owner";
+  h.rerender({ m: MOD });
+  expect(mockSurum.istenir).toBe(false);
+  mockMod = "researcher";
+  await act(async () => { await tercihleriYaz({ ...VARSAYILAN_TERCIHLER, bilgi: false }); });
+  h.rerender({ m: MOD });
+  expect(mockSurum.istenir).toBe(false);
+  h.unmount();
 });

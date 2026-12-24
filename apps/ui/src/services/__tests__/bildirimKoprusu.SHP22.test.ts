@@ -7,6 +7,7 @@
 import {
   __koprusuSifirla,
   bildirimGoster,
+  bildirimKaldir,
   dokunmaDinle,
   expoBildirimModulu,
   izinDurumu,
@@ -14,6 +15,7 @@ import {
   kanallariKur,
   type ExpoBildirimModulu,
 } from "@/services/bildirimKoprusu";
+import { bildirimTanimlayici } from "@/services/cihazBildirimi";
 
 type Sahte = ExpoBildirimModulu & {
   setNotificationHandler: jest.Mock;
@@ -153,4 +155,24 @@ it("varsayılan modül (jest platformu Android değil) → hepsi sessiz no-op", 
   expect(await izinIste()).toBe("desteklenmiyor");
   expect(await bildirimGoster(k)).toBe(false);
   expect(dokunmaDinle(() => undefined)()).toBeUndefined();
+});
+
+describe("bildirimKaldir (BLD-9, D:G6a2)", () => {
+  const kopru = (dismissNotificationAsync: jest.Mock) => ({ dismissNotificationAsync }) as unknown as ExpoBildirimModulu;
+
+  it("KRİTİK: gösterirken kullanılan AYNI tanımlayıcıyı kaldırır; modül yoksa no-op", async () => {
+    const kaldir = jest.fn(async () => undefined);
+    await expect(bildirimKaldir("yerel-baglanti", kopru(kaldir))).resolves.toBe(true);
+    expect(kaldir).toHaveBeenCalledWith(bildirimTanimlayici("yerel-baglanti"));
+    expect(bildirimTanimlayici("yerel-baglanti")).toBe("pemf-yerel-baglanti");
+    await expect(bildirimKaldir("yerel-baglanti", null)).resolves.toBe(false);
+    await expect(bildirimKaldir("yerel-baglanti")).resolves.toBe(false); // varsayılan modül (jest: Android değil)
+  });
+
+  it("kaldırılamazsa fırlatmaz, günlüğe yazar", async () => {
+    const uyari = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+    await expect(bildirimKaldir("x", kopru(jest.fn(async () => { throw new Error("yok"); })))).resolves.toBe(false);
+    expect(uyari).toHaveBeenCalledTimes(1);
+    uyari.mockRestore();
+  });
 });

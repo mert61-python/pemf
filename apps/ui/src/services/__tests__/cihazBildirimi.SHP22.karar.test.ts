@@ -6,6 +6,7 @@
  */
 import {
   bildirimKarari,
+  bildirimSatirlari,
   cihazBildirimiAlirMi,
   kanalKimligi,
   VARSAYILAN_TERCIHLER,
@@ -101,5 +102,16 @@ describe("SHP-22 bildirimKarari", () => {
     for (const x of [null, undefined, 5, "x", {}, { ...b(), kimlik: "" }, { ...b(), kimlik: 3 }, { ...b(), tur: 1 }, { ...b(), kanal: "yok" }, { ...b(), mesajlar: null }])
       expect(bildirimKarari(x, ctx())).toBeNull();
     expect(kanalKimligi("bilgi")).toBe("pemf-bilgi");
+  });
+});
+
+describe("bildirimSatirlari — Ayarlar › Bildirimler satırları (X-G6a-3, D:G6a2)", () => {
+  it("KRİTİK: uzman profilleri dördünü, ev sahibi yalnız Bilgi'yi görür; profil yoksa boş", () => {
+    const hepsi = ["guvenlik", "seans", "ikiDakika", "bilgi"];
+    expect(bildirimSatirlari("veterinarian")).toEqual(hepsi);
+    expect(bildirimSatirlari("researcher")).toEqual(hepsi);
+    expect(bildirimSatirlari("pet_owner")).toEqual(["bilgi"]);
+    expect(bildirimSatirlari(null)).toEqual([]);
+    expect(bildirimSatirlari(undefined)).toEqual([]);
   });
 });

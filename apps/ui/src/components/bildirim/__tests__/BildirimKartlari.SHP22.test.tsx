@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * SHP-22 (D:G6a) — İzin kartı (izin İLK seansta, NEDENİ söylenerek; sistem penceresi YALNIZ "İzin ver"le) + Bildirimler kartı (kanal
- * anahtarları; Güvenlik kapatılınca KRİTİK uyarı TR + EN; "2 dk kala" Seans kapalıyken pasif). Yalnız BİLEŞEN — ekrana bağlanmaz.
+ * anahtarları; Güvenlik kapatılınca KRİTİK uyarı TR + EN; "2 dk kala" Seans kapalıyken pasif). Ekrana bağlantı: SettingsBolumleri.SHP22.
  */
 import React from "react";
 import { AppState, Linking } from "react-native";
@@ -9,7 +9,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BildirimIzinKarti } from "@/components/bildirim/BildirimIzinKarti";
 import { BildirimlerKarti } from "@/components/bildirim/BildirimlerKarti";
-import { tercihleriOku } from "@/services/bildirimTercihleri";
+import { tercihleriOku, tercihleriYaz } from "@/services/bildirimTercihleri";
 import { VARSAYILAN_TERCIHLER } from "@/services/cihazBildirimi";
 import type { ExpoBildirimModulu } from "@/services/bildirimKoprusu";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
@@ -140,7 +140,7 @@ describe("BildirimIzinKarti — INC-D-53 / INC-D-56", () => {
 
 describe("BildirimlerKarti", () => {
   it("varsayılan hepsi AÇIK; Seans kapanınca '2 dk kala' pasif; değişiklik yerel depoya yazılır", async () => {
-    const u = render(<BildirimlerKarti />);
+    const u = render(<BildirimlerKarti mod="veterinarian" />);
     await act(async () => undefined);
     for (const k of ["guvenlik", "seans", "ikiDakika", "bilgi"]) expect(u.getByTestId(`bildirim-tercih-${k}`).props.value).toBe(true);
     await act(async () => {
@@ -156,7 +156,7 @@ describe("BildirimlerKarti", () => {
     await act(async () => {
       await dilSec(d, depo);
     });
-    const u = render(<BildirimlerKarti />);
+    const u = render(<BildirimlerKarti mod="veterinarian" />);
     await act(async () => undefined);
     await act(async () => {
       fireEvent(u.getByTestId("bildirim-tercih-guvenlik"), "valueChange", false);
@@ -177,11 +177,30 @@ describe("BildirimlerKarti", () => {
   });
 
   it("tercih okunmadan önce anahtarlar pasif; söküldükten sonra okuma durum yazmaz", async () => {
-    const u = render(<BildirimlerKarti />);
+    const u = render(<BildirimlerKarti mod="veterinarian" />);
     expect(u.getByTestId("bildirim-tercih-guvenlik").props.disabled).toBe(true);
     fireEvent(u.getByTestId("bildirim-tercih-bilgi"), "valueChange", false); // okunmadan: varsayılan üstüne
     u.unmount();
     await act(async () => undefined);
     expect((await tercihleriOku()).bilgi).toBe(false);
+  });
+});
+
+describe("BildirimlerKarti — profil (X-G6a-3, D:G6a2)", () => {
+  it("KRİTİK: ev sahibi yalnız alabileceği bildirimi (analiz hazır) görür; öteki satırlar ve güvenlik uyarısı çizilmez", async () => {
+    await tercihleriYaz({ ...VARSAYILAN_TERCIHLER, guvenlik: false });
+    const u = render(<BildirimlerKarti mod="pet_owner" />);
+    await act(async () => undefined);
+    expect(u.getByTestId("bildirim-tercih-bilgi").props.accessibilityLabel).toBe("Bilgi (analiz hazır)");
+    expect(u.getByText("Bilgi (analiz hazır)")).toBeTruthy();
+    for (const k of ["guvenlik", "seans", "ikiDakika"]) expect(u.queryByTestId(`bildirim-tercih-${k}`)).toBeNull();
+    expect(u.queryByTestId("bildirim-guvenlik-kapali-uyari")).toBeNull();
+  });
+
+  it("uzman profili satırları yeni sürümü ve telefon bağlantısını da söyler", async () => {
+    const u = render(<BildirimlerKarti mod="researcher" />);
+    await act(async () => undefined);
+    expect(u.getByText("Bilgi (analiz hazır, yeni sürüm)")).toBeTruthy();
+    expect(u.getByText("Seans (bitti, 2 dk kaldı, kabin sensörü, telefon bağlantısı)")).toBeTruthy();
   });
 });
