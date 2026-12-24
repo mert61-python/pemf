@@ -31,12 +31,25 @@ function genislet(d: Dikdortgen, pay: number, ekran: Dikdortgen): Dikdortgen {
   return { x, y, w: Math.max(0, sag - x), h: Math.max(0, alt - y) };
 }
 
+function ortusme(a: Dikdortgen, b: Dikdortgen): number {
+  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  return w > 0 && h > 0 ? w * h : 0;
+}
+
+/** Hedefin çoğu görünür alanda mı (alandan büyük hedefte alanın üçte biri yeter). */
+export function gorunurMu(ekran: Dikdortgen, hedef: Dikdortgen): boolean {
+  const gorunen = ortusme(ekran, hedef);
+  return gorunen > 0 && gorunen >= Math.min(hedef.w * hedef.h * 0.6, (ekran.w * ekran.h) / 3);
+}
+
 /**
  * Karartma parçaları. `hedef` vurgulanan öğe; `acilDurdurlar` ekrandaki her ACİL DURDUR öğesinin ölçümü.
- * Dönüş `null` → KARARTMA YOK (fail-safe: hedef ya da herhangi bir ACİL DURDUR ölçülemedi).
+ * Dönüş `null` → KARARTMA YOK (fail-safe: hedef ya da herhangi bir ACİL DURDUR ölçülemedi; hedef görünür alanın dışında — kullanıcı
+ * kaydırabilsin, INC-A-62 (6)).
  */
 export function karartmaParcalari(ekran: Dikdortgen, hedef: Olcum, acilDurdurlar: Olcum[]): Dikdortgen[] | null {
-  if (!hedef) return null;
+  if (!hedef || !gorunurMu(ekran, hedef)) return null;
   if (acilDurdurlar.some((a) => a === null)) return null;
   const delikler = [hedef, ...acilDurdurlar.filter((a): a is Dikdortgen => !!a)]
     .map((d) => genislet(d, DELIK_PAYI, ekran))
@@ -70,12 +83,61 @@ export function kesisir(a: Dikdortgen, b: Dikdortgen): boolean {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
 
-/** Balon yeri: hedefin altında yer varsa altı, yoksa üstü; telefonda (dar) tam genişlik. Hedef yoksa ekranın alt üçte biri. */
-export function balonYeri(ekran: Dikdortgen, hedef: Dikdortgen | null | undefined, balonYuksekligi: number, dar: boolean): { ust: number } {
-  if (!hedef) return { ust: Math.max(ekran.y, ekran.y + ekran.h - balonYuksekligi - 24) };
-  const altBosluk = ekran.y + ekran.h - (hedef.y + hedef.h + DELIK_PAYI);
-  if (altBosluk >= balonYuksekligi + 12) return { ust: hedef.y + hedef.h + DELIK_PAYI + 8 };
-  const ustBosluk = hedef.y - DELIK_PAYI - ekran.y;
-  if (ustBosluk >= balonYuksekligi + 12 || !dar) return { ust: Math.max(ekran.y, hedef.y - DELIK_PAYI - 8 - balonYuksekligi) };
-  return { ust: Math.max(ekran.y, ekran.y + ekran.h - balonYuksekligi - 8) };
+/** Balonun gerçek boyutu (çizildikten sonra ölçülür). */
+export interface Boyut {
+  w: number;
+  h: number;
+}
+
+/** Balonun ekran kenarına ve hedefe uzaklığı. */
+export const BALON_BOSLUGU = 8;
+
+/** Balona göre hedefin yönü ("Şuraya dokunun" oku). */
+export type HedefYonu = "yukari" | "asagi" | "sol" | "sag";
+
+function yonBul(balon: Dikdortgen, hedef: Olcum): HedefYonu {
+  if (!hedef || hedef.y + hedef.h <= balon.y) return "yukari";
+  if (hedef.y >= balon.y + balon.h) return "asagi";
+  return hedef.x + hedef.w / 2 < balon.x + balon.w / 2 ? "sol" : "sag";
+}
+
+/**
+ * Balon yeri (INC-A-62 (4)(6) · DG-8 / PLT-4 / PLT-7). `ekran` kullanılabilir alan (TANITIM şeridinin ALTI), `balon` ÖLÇÜLEN boyut.
+ *  - ACİL DURDUR ile kesişen yer YASAK — her aday yeniden denetlenir (eskiden sabit 56 px'e alınıp bakılmıyordu);
+ *  - hedefin ve açık pencerenin düğmelerinin üstü pahalı: örtmeyen yer varken seçilmez;
+ *  - ekrandan taşan aday içeri çekilir; hiç uygun yer yoksa `null` → balon çizilmez, şerit ve [Tanıtımdan çık] kalır.
+ * Tercih sırası: bilgisayarda hedefin sağı, solu, altı, üstü; dar ekranda altı, üstü; sonra ekranın altı, üstü ve ACİL DURDUR'ların yanı.
+ */
+export function balonYerlestir(
+  ekran: Dikdortgen, hedef: Olcum, acilDurdurlar: Olcum[], kacin: Dikdortgen[], balon: Boyut, dar: boolean,
+): { x: number; y: number; yon: HedefYonu } | null {
+  const enSag = ekran.x + ekran.w - BALON_BOSLUGU - balon.w;
+  const enAlt = ekran.y + ekran.h - BALON_BOSLUGU - balon.h;
+  const enSol = ekran.x + BALON_BOSLUGU;
+  const enUst = ekran.y + BALON_BOSLUGU;
+  if (enSag < enSol || enAlt < enUst) return null;
+  const orta = ekran.x + (ekran.w - balon.w) / 2;
+  const uzak = DELIK_PAYI + BALON_BOSLUGU;
+  const acil = acilDurdurlar.filter((a): a is Dikdortgen => !!a);
+  const adaylar: [number, number][] = [];
+  if (hedef) {
+    const hx = hedef.x + hedef.w / 2 - balon.w / 2;
+    const hy = hedef.y + hedef.h / 2 - balon.h / 2;
+    if (!dar) adaylar.push([hedef.x + hedef.w + uzak, hy], [hedef.x - uzak - balon.w, hy]);
+    adaylar.push([hx, hedef.y + hedef.h + uzak], [hx, hedef.y - uzak - balon.h]);
+  }
+  adaylar.push([orta, enAlt], [orta, enUst]);
+  for (const a of acil) for (const x of [orta, enSol, enSag]) adaylar.push([x, a.y - uzak - balon.h], [x, a.y + a.h + uzak]);
+  let en: { x: number; y: number } | null = null;
+  let enAz = Infinity;
+  for (const [ax, ay] of adaylar) {
+    const k = { x: Math.min(Math.max(ax, enSol), enSag), y: Math.min(Math.max(ay, enUst), enAlt), w: balon.w, h: balon.h };
+    if (acil.some((a) => kesisir(k, { x: a.x - DELIK_PAYI, y: a.y - DELIK_PAYI, w: a.w + 2 * DELIK_PAYI, h: a.h + 2 * DELIK_PAYI }))) continue;
+    const bedel = (hedef ? ortusme(k, hedef) * 10 : 0) + kacin.reduce((t, d) => t + ortusme(k, d), 0);
+    if (bedel < enAz) {
+      enAz = bedel;
+      en = { x: k.x, y: k.y };
+    }
+  }
+  return en && { ...en, yon: yonBul({ ...en, ...balon }, hedef) };
 }

@@ -19,7 +19,8 @@ import React from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, render } from "@testing-library/react-native";
 import { OgreticiProvider, useOgretici } from "@/ogretici/OgreticiContext";
-import { OgreticiKatmani, olcucusuz } from "@/ogretici/OgreticiKatmani";
+import { OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
+import { olcucusuz } from "@/ogretici/olcucu";
 import { bolumKaydet, defteriBosalt } from "@/ogretici/kayit";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 

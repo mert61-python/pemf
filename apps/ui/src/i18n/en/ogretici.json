@@ -33,9 +33,13 @@
     "sonra": "Later"
   },
   "ornek": {
+    "etiket": "EXAMPLE",
     "hastaAdi": "Pamuk (sample)",
     "tur": "Cat"
   },
   "serit": "DEMO — the real device does not run, nothing is saved",
-  "surayaDokunun": "Tap here ↑"
+  "surayaDokunun": "Tap here ↑",
+  "surayaDokununAsagi": "Tap here ↓",
+  "surayaDokununSag": "Tap here →",
+  "surayaDokununSol": "Tap here ←"
 }

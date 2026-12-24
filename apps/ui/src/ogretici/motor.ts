@@ -7,6 +7,7 @@
  *  - DIL-3 (Y565): her bölüm dizisinin başında İLK açılışta bir kez dil sorusu ("?" ile yeniden oynatmada SORULMAZ).
  * Bölüm (V1–V7 / VT1–VT4 A:G8.2; araştırma + ev sahibi + Gösterim B:G8.3) yalnız VERİ: `Bolum` — motor bölümden bağımsız.
  */
+import type { TanitimDurumu } from "@/ogretici/tanitimKarti";
 import type { RouteKey } from "@/types/domain";
 
 /** Adımın nasıl ilerlediği: öğeye dokunma (`hedef`) ya da balon düğmesi (İleri / Anladım / Bitir). */
@@ -23,6 +24,13 @@ export interface Adim {
    *  AYRI ad alanı). Çizim anında çağrılır → dil değişince yeni dilde. */
   metin: () => string;
   beklenen: Beklenen;
+  /** Dokunuş adımı GERÇEKTEN oldu mu — örnek kartın durumundan (ör. seans başladı). Tanımlıysa öğeye dokunmak tek başına ilerletmez: arada
+   *  onay penceresi olabilir. Adıma girerken zaten doğruysa ([‹ Geri] ile dönüş) [İleri] görünür. */
+  tamam?: (tanitim: TanitimDurumu) => boolean;
+  /** Dokunuşun örnek kart üstündeki karşılığı — [Benim yerime yap] ve dokunuşun dinlenemediği telefonda [İleri] bunu yapar. */
+  yap?: () => void;
+  /** Balonun içinde «ÖRNEK» uyarı kartı (Y709: ACİL DURDUR kilidi ve teyitsiz durdurma tanıtımda SAHTELENMEZ, yalnız gösterilir). */
+  ornek?: "mandal" | "teyitsiz";
 }
 
 export type Cihaz = "masaustu" | "telefon";
@@ -54,7 +62,7 @@ export type Eylem =
   | { tur: "atla" }
   | { tur: "cik" }
   | { tur: "yanlis" }
-  | { tur: "hedefDokundu"; hedef: string }
+  | { tur: "hedefDokundu"; hedef: string | null }
   | { tur: "sifirla" };
 
 /** 3. yanlış dokunuşta balona [Benim yerime yap] gelir. */

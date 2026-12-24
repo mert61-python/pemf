@@ -63,7 +63,8 @@ interface BitenSeans {
   notes?: string;
 }
 
-interface Durum {
+/** Tanıtım deposunun durumu — adımların `tamam` koşulu da bunu okur. */
+export interface TanitimDurumu {
   acik: boolean;
   nesil: number;
   seans: TanitimSeansi | null;
@@ -83,16 +84,16 @@ export interface TanitimDili {
 /** Örnek adlar çağırandan (öğretici bağlamı: `t("ogretici.ornek.*")`, o anki dilde) — verilmezse boş. */
 const VARSAYILAN_DIL: TanitimDili = { ornekHastaAdi: "", ornekTur: "", ornekIrk: "", ornekSahip: "" };
 
-function ilkDurum(nesil: number, sonKapanis: TanitimKapanisi | null): Durum {
+function ilkDurum(nesil: number, sonKapanis: TanitimKapanisi | null): TanitimDurumu {
   return { acik: false, nesil, seans: null, hastalar: [], biten: [], sonKapanis, sayac: 0 };
 }
 
-let durum: Durum = ilkDurum(0, null);
+let durum: TanitimDurumu = ilkDurum(0, null);
 let dil: TanitimDili = VARSAYILAN_DIL;
 let saat: () => number = Date.now;
 const dinleyiciler = new Set<() => void>();
 
-function yayinla(yeni: Durum) {
+function yayinla(yeni: TanitimDurumu) {
   durum = yeni;
   dinleyiciler.forEach((d) => d());
 }
@@ -332,6 +333,6 @@ function yazmaYaniti(yol: string, g: Govde): unknown {
 }
 
 /** Tanıtım deposunun değişimine abone kanca (React). */
-export function useTanitimDurumu(): Durum {
+export function useTanitimDurumu(): TanitimDurumu {
   return useSyncExternalStore(tanitimDeposu.abone, tanitimDeposu.durum, tanitimDeposu.durum);
 }

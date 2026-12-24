@@ -100,7 +100,8 @@ function MainRouter() {
   return (
     <AppNavProvider navigateTo={setActiveRoute} profil={userMode}>
     <OgreticiProvider>
-    <View style={{ flex: 1 }}>
+    {/* SHP-23 (1): öğretici katmanı kabuğu SARAR — şerit içeriği aşağı iter, karartmada ACİL DURDUR öğeleri DELİK (ölçülemezse karartma yok). */}
+    <OgreticiKatmani>
     <AppShell activeRoute={effectiveRoute} title={sayfaBasligi(userMode, effectiveRoute).title} subtitle={sayfaBasligi(userMode, effectiveRoute).subtitle} onRouteChange={setActiveRoute}>
       <IlkAcilisSirasi />
       {/* audit B-10.3: EKRAN-bazlı ErrorBoundary — bir ekran çökse bile nav-shell hayatta kalır
@@ -124,9 +125,7 @@ function MainRouter() {
         </Suspense>
       </ErrorBoundary>
     </AppShell>
-    {/* SHP-23 (1): öğretici katmanı kabuğun ÜSTÜNDE — karartmada ACİL DURDUR öğeleri DELİK (ölçülemezse karartma yok). */}
-    <OgreticiKatmani />
-    </View>
+    </OgreticiKatmani>
     </OgreticiProvider>
     </AppNavProvider>
   );

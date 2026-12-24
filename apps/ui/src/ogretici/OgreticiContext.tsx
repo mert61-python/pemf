@@ -37,7 +37,7 @@ export interface OgreticiDegeri {
   atla: () => void;
   cik: () => void;
   yanlis: () => void;
-  hedefDokundu: (hedef: string) => void;
+  hedefDokundu: (hedef: string | null) => void;
   /** DIL-3: dil SEÇİLDİ (seçimi katmanın dil balonu Ayarlar'daki `useDilSecimi().sec` ile yaptı — tanıtım geçidi KAPALIYKEN) → tanıtım açılır. */
   dilSecildi: () => void;
   oneriyiKapat: () => void;
@@ -179,7 +179,7 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
         gonder({ tur: "cik" });
       },
       yanlis: () => gonder({ tur: "yanlis" }),
-      hedefDokundu: (hedef: string) => gonder({ tur: "hedefDokundu", hedef }),
+      hedefDokundu: (hedef: string | null) => gonder({ tur: "hedefDokundu", hedef }),
       dilSecildi,
       oneriyiKapat: () => kayitGuncelle((k) => ({ ...k, oneriKapandi: true })),
       kapanisiOkundu: () => tanitimDeposu.kapanisiOkundu(),

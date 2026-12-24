@@ -33,9 +33,13 @@
     "sonra": "Sonra"
   },
   "ornek": {
+    "etiket": "ÖRNEK",
     "hastaAdi": "Pamuk (örnek)",
     "tur": "Kedi"
   },
   "serit": "TANITIM — gerçek cihaz çalışmaz, kayıt yazılmaz",
-  "surayaDokunun": "Şuraya dokunun ↑"
+  "surayaDokunun": "Şuraya dokunun ↑",
+  "surayaDokununAsagi": "Şuraya dokunun ↓",
+  "surayaDokununSag": "Şuraya dokunun →",
+  "surayaDokununSol": "Şuraya dokunun ←"
 }

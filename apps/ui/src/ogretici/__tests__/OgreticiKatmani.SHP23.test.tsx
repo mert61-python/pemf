@@ -26,10 +26,11 @@ import { BackHandler, StyleSheet, Text } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import { OgreticiProvider, useOgretici } from "@/ogretici/OgreticiContext";
-import { OgreticiKatmani, olcucusuz, type HedefOlcucu } from "@/ogretici/OgreticiKatmani";
+import { OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
+import { olcucusuz, type HedefOlcucu } from "@/ogretici/olcucu";
 import { TanitimOnerisi } from "@/ogretici/TanitimOnerisi";
 import { bolumKaydet, defteriBosalt, kaydiOku, OGRETICI_KAYIT_ONEKI } from "@/ogretici/kayit";
-import { kesisir, DELIK_PAYI, type Dikdortgen } from "@/ogretici/karartma";
+import { kesisir, BALON_BOSLUGU, DELIK_PAYI, type Dikdortgen } from "@/ogretici/karartma";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 import { tanitimGecidiAcik } from "@/services/tanitimGecidi";
 
@@ -39,6 +40,7 @@ const ACIL: Dikdortgen = { x: 20, y: 700, w: 240, h: 70 };
 let mockAcil: (Dikdortgen | null)[] = [ACIL];
 let dokunus: (() => void) | null = null;
 const olcucu: HedefOlcucu = {
+  olcer: true,
   ekran: () => EKRAN,
   olc: (id) => (id === "hedef-1" ? HEDEF : undefined),
   acilDurdurlar: () => mockAcil,
@@ -48,6 +50,8 @@ const olcucu: HedefOlcucu = {
       dokunus = null;
     };
   },
+  pencere: () => null,
+  kaydir: () => undefined,
   bas: () => false,
 };
 
@@ -191,19 +195,23 @@ describe("SHP-23 (1) DIL-3 + adımlar", () => {
     expect(mockNav).toHaveBeenLastCalledWith("control");
   });
 
-  it("KRİTİK: balon ACİL DURDUR'un ÜSTÜNE binmez (balonun yeri ACİL DURDUR'la çakışırsa üste alınır)", async () => {
-    mockAcil = [{ x: 0, y: HEDEF.y + HEDEF.h + 20, w: 1000, h: 60 }]; // hedefin hemen altında, balonun varsayılan yerinde
+  it("KRİTİK: balon ACİL DURDUR'un ÜSTÜNE binmez (yeri çakışırsa başka yere alınır, her aday yeniden denetlenir)", async () => {
+    const yer = (u: ReturnType<typeof render>): Dikdortgen => {
+      const s = StyleSheet.flatten(u.getByTestId("ogretici-balon-yeri").props.style) as { left: number; top: number; width: number };
+      return { x: s.left, y: s.top, w: s.width, h: 180 };
+    };
+    // Hedefin altı, ekranın altı VE üstü (şeridin hemen altındaki yapışkan kart düğmesi) ACİL DURDUR ile dolu.
+    mockAcil = [{ x: 0, y: HEDEF.y + HEDEF.h + 20, w: 1000, h: 60 }, { x: 0, y: 700, w: 1000, h: 80 }, { x: 0, y: 70, w: 1000, h: 60 }];
     const u = await ciz();
     await act(async () => {
       o!.baslat("deneme");
     });
-    const kap = u.getByTestId("ogretici-balon").parent!.parent!;
-    expect((StyleSheet.flatten(kap.props.style) as { top: number }).top).toBe(56);
-    mockAcil = [ACIL]; // çakışma yoksa hedefin altında
+    for (const a of mockAcil) expect(kesisir(yer(u), a!)).toBe(false);
+    mockAcil = [ACIL]; // çakışma yoksa hedefin yanında / altında
     await act(async () => {
       await new Promise((r) => setTimeout(r, 450));
     });
-    expect((StyleSheet.flatten(u.getByTestId("ogretici-balon").parent!.parent!.props.style) as { top: number }).top).toBe(HEDEF.y + HEDEF.h + DELIK_PAYI + 8);
+    expect(yer(u).y).toBe(HEDEF.y + HEDEF.h + DELIK_PAYI + BALON_BOSLUGU);
   });
 
   it("KRİTİK FAIL-SAFE: ekrandaki bir ACİL DURDUR ölçülemiyorsa karartma HİÇ çizilmez (balon yine var)", async () => {
@@ -346,6 +354,8 @@ describe("sağlayıcısız / ölçücüsüz", () => {
     expect(olcucusuz.acilDurdurlar()).toEqual([]);
     expect(olcucusuz.bas("x")).toBe(false);
     expect(olcucusuz.ekran()).toEqual({ x: 0, y: 0, w: 0, h: 0 });
+    expect(olcucusuz.pencere("x")).toBeNull();
     olcucusuz.dokunusDinle("x", jest.fn())();
+    olcucusuz.kaydir("x");
   });
 });

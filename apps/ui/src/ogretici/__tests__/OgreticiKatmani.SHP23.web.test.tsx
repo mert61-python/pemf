@@ -21,7 +21,8 @@ import React from "react";
 import i18n from "i18next";
 import { act, render } from "@testing-library/react-native";
 import { OgreticiProvider, useOgretici } from "@/ogretici/OgreticiContext";
-import { OgreticiKatmani, acilDurdurEtiketiMi, webOlcucu } from "@/ogretici/OgreticiKatmani";
+import { OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
+import { acilDurdurEtiketiMi, pencereAcikMi, webOlcucu } from "@/ogretici/olcucu";
 import { bolumKaydet, defteriBosalt } from "@/ogretici/kayit";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 
@@ -35,6 +36,7 @@ function oge(attr: Record<string, string>, rect = { left: 10, top: 20, width: 10
 
 beforeEach(() => {
   document.body.innerHTML = "";
+  Element.prototype.scrollIntoView = jest.fn(); // jsdom'da yok
   RN.Platform.OS = "web";
 });
 
@@ -88,6 +90,33 @@ describe("SHP-23 (1) web ölçücüsü", () => {
   });
 });
 
+describe("INC-A-62 (6) açık pencere (RN-web Modal: aria-modal) + kaydırma", () => {
+  it("pencere yoksa null; açıkken hedefin pencerede olup olmadığı ve görünen düğmeleri verir; iç içe pencerede ÜSTTEKİ", () => {
+    expect(webOlcucu.pencere("hedef")).toBeNull();
+    expect(pencereAcikMi()).toBe(false);
+    const p = oge({ "aria-modal": "true" });
+    const dugme = oge({ role: "button", "data-testid": "onayla" }, { left: 5, top: 6, width: 90, height: 44 });
+    const gizli = oge({ role: "button" }, { left: 0, top: 0, width: 0, height: 0 });
+    p.append(dugme, gizli);
+    oge({ "data-testid": "disarida" });
+    expect(pencereAcikMi()).toBe(true);
+    expect(webOlcucu.pencere("onayla")).toEqual({ hedefIcinde: true, dugmeler: [{ x: 5, y: 6, w: 90, h: 44 }] });
+    expect(webOlcucu.pencere("disarida")!.hedefIcinde).toBe(false);
+    expect(webOlcucu.pencere(null)!.hedefIcinde).toBe(false);
+    oge({ "aria-modal": "true" }); // üstte ikinci pencere
+    expect(webOlcucu.pencere("onayla")).toEqual({ hedefIcinde: false, dugmeler: [] });
+  });
+
+  it("kaydir öğeyi görünür alana getirir; öğe yoksa sessiz", () => {
+    const el = oge({ "data-testid": "asagida" });
+    const f = jest.fn();
+    el.scrollIntoView = f;
+    webOlcucu.kaydir("asagida");
+    expect(f).toHaveBeenCalledWith({ block: "center" });
+    expect(() => webOlcucu.kaydir("yok")).not.toThrow();
+  });
+});
+
 describe("SHP-23 (1) klavye (web) + [Benim yerime yap] tıklaması", () => {
   let o: ReturnType<typeof useOgretici> = null;
   function Yakala() {
@@ -106,6 +135,32 @@ describe("SHP-23 (1) klavye (web) + [Benim yerime yap] tıklaması", () => {
         { id: "3", ekran: null, hedef: null, metin: () => i18n.t("ogretici.atla"), beklenen: "ileri" },
       ],
     });
+  });
+
+  const tus = (key: string) => act(async () => void window.dispatchEvent(new KeyboardEvent("keydown", { key })));
+
+  it("KRİTİK (INC-A-62 (6) PLT-5): pencere açıkken Esc tanıtımı KAPATMAZ (yalnız pencereyi); pencere kapanınca kapatır", async () => {
+    render(<OgreticiProvider><Yakala /><OgreticiKatmani /></OgreticiProvider>);
+    await act(async () => void o!.baslat("k"));
+    const p = oge({ "aria-modal": "true" });
+    await tus("Escape");
+    expect(tanitimDeposu.acikMi()).toBe(true);
+    p.remove();
+    await tus("Escape");
+    expect(tanitimDeposu.acikMi()).toBe(false);
+  });
+
+  it.each(["button", "input"])("odak bir düğme / kutudayken (%s) Enter adımı atlatmaz — o öğenin kendi işidir", async (tur) => {
+    render(<OgreticiProvider><Yakala /><OgreticiKatmani /></OgreticiProvider>);
+    await act(async () => void o!.baslat("k"));
+    const el = tur === "button" ? oge({ role: "button", tabindex: "0" }) : document.body.appendChild(document.createElement("input"));
+    (el as HTMLElement).focus();
+    expect(document.activeElement).toBe(el);
+    await tus("Enter");
+    expect(o!.durum.adim).toBe(0);
+    (el as HTMLElement).blur();
+    await tus("Enter");
+    expect(o!.durum.adim).toBe(1);
   });
 
   it("Enter = sonraki (dokunuş adımında değil); Esc = tanıtımdan çık; 3 yanlıştan sonra [Benim yerime yap] öğeyi TIKLAR", async () => {

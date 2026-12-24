@@ -1,77 +1,43 @@
 // Author: mertaygn, cglrgrkn
 /**
- * SHP-23 (1) (A:G8.1) — ÖĞRETİCİ KATMANI: mor TANITIM şeridi + karartma (vurgulanan GERÇEK öğe ve her ACİL DURDUR DELİK) + balon
- * (metin · "Şuraya dokunun ↑" · [Benim yerime yap] · [‹ Geri] [Atla] [İleri / Anladım / Bitir]) + DIL-3 dil sorusu + dışarıdan kapanış
- * iletisi. Klavye: Enter = sonraki, Esc = çık (web); Android geri = ‹ Geri. Balon ekran okuyucuya okunur (canlı bölge); düğmeler ≥ 44 px.
+ * SHP-23 (1) (A:G8.1 · INC-A-62) — ÖĞRETİCİ KATMANI. Uygulamayı SARAR: mor TANITIM şeridi + balon (metin · "Şuraya dokunun" · [Benim yerime
+ * yap] · [‹ Geri] [Atla] [İleri / Anladım / Bitir]) + DIL-3 dil sorusu + dışarıdan kapanış iletisi. Klavye: Enter = sonraki, Esc = çık (web);
+ * Android geri = ‹ Geri. Balon ekran okuyucuya okunur (canlı bölge); düğmeler ≥ 44 px.
  *
- * ÖLÇÜM: web'de DOM'dan (`data-testid` / ACİL DURDUR etiketleri); native'de ölçücü YOK → karartma çizilmez (fail-safe — ACİL DURDUR örtülmez),
- * yalnız şerit + balon. Hedef dokunuşu web'de belge düzeyinde yakalanır (öğe KENDİ işini yapar, sonra sonraki adım).
+ * YERLEŞİM — ACİL DURDUR hiçbir kipte örtülmez:
+ *  - Şerit ve kapanış iletisi uygulamanın ÜSTÜNDE yer açar (içeriği aşağı iter, üstüne binmez).
+ *  - Web (`olcucu.olcer`): şerit, karartma ve balon `UstKatman` portalında — açık pencerelerin (RN Modal) üstünde, kayan ACİL DURDUR'un
+ *    altında. Karartmada vurgulanan GERÇEK öğe ve her ACİL DURDUR DELİK; balonun yeri ölçülür (`balonYerlestir`), uygun yer yoksa çizilmez.
+ *  - Native: konum ölçülemez → karartma yok, balon da akışta (uygulamayı iter); dokunuş adımında [İleri] görünür.
+ * Tanıtım açılıp kapanınca sarılan uygulama YENİDEN KURULMAZ (aynı yerde, aynı anahtarla çizilir).
  */
-import { useEffect, useState } from "react";
-import { BackHandler, Platform, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { BackHandler, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, type LayoutChangeEvent, type ViewStyle } from "react-native";
+import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import { useDilSecimi } from "@/components/domain/DilSecimKarti";
+import { GES_WEB_KATMAN } from "@/components/ui/GlobalEmergencyStop";
+import { UstKatman } from "@/components/ui/UstKatman";
 import type { Dil } from "@/i18n/dil";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
-import { balonYeri, karartmaParcalari, kesisir, type Dikdortgen, type Olcum } from "@/ogretici/karartma";
-import { BENIM_YERIME_ESIGI } from "@/ogretici/motor";
-import { useOgretici } from "@/ogretici/OgreticiContext";
+import { balonYerlestir, gorunurMu, karartmaParcalari, type Boyut, type Dikdortgen, type HedefYonu, type Olcum } from "@/ogretici/karartma";
+import { BENIM_YERIME_ESIGI, type Adim } from "@/ogretici/motor";
+import { useOgretici, type OgreticiDegeri } from "@/ogretici/OgreticiContext";
+import { olcucusuz, pencereAcikMi, webOlcucu, type AcikPencere, type HedefOlcucu } from "@/ogretici/olcucu";
+import { OrnekUyari } from "@/ogretici/OrnekUyari";
 import { tanitimDeposu, useTanitimDurumu } from "@/ogretici/tanitimKarti";
 
-/** Hedef / ACİL DURDUR ölçücüsü (testte sahte verilir). */
-export interface HedefOlcucu {
-  ekran(): Dikdortgen;
-  olc(testID: string): Olcum;
-  acilDurdurlar(): Olcum[];
-  dokunusDinle(testID: string, f: () => void): () => void;
-  bas(testID: string): boolean;
-}
+/** Açık pencerelerin (RN-web Modal: 9999) üstünde, kayan ACİL DURDUR'un altında. */
+export const OGRETICI_WEB_KATMANI = GES_WEB_KATMAN - 1000;
+const webKatman = { position: "fixed", zIndex: OGRETICI_WEB_KATMANI } as unknown as ViewStyle;
 
-/** ACİL DURDUR öğesi mi (etiket TR / EN — kritik metinler iki dilde de bu sözcükleri taşır). */
-export function acilDurdurEtiketiMi(etiket: string): boolean {
-  const k = etiket.toLocaleLowerCase("tr");
-  return k.includes("acil durdur") || etiket.toLowerCase().includes("emergency stop");
-}
-
-function dikdortgen(el: Element): Olcum {
-  const r = el.getBoundingClientRect();
-  return r.width > 0 && r.height > 0 ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
-}
-
-/** Web ölçücüsü — RN-web `testID` → `data-testid`, `accessibilityLabel` → `aria-label`. */
-export const webOlcucu: HedefOlcucu = {
-  ekran: () => ({ x: 0, y: 0, w: window.innerWidth, h: window.innerHeight }),
-  olc: (id) => {
-    const el = document.querySelector(`[data-testid="${id}"]`);
-    return el ? dikdortgen(el) : undefined;
-  },
-  acilDurdurlar: () =>
-    Array.from(document.querySelectorAll("[data-testid], [aria-label]"))
-      .filter((el) => (el.getAttribute("data-testid") ?? "").includes("acil-durdur") || acilDurdurEtiketiMi(el.getAttribute("aria-label") ?? ""))
-      .map(dikdortgen),
-  dokunusDinle: (id, f) => {
-    const dinle = (e: Event) => {
-      if ((e.target as Element | null)?.closest?.(`[data-testid="${id}"]`)) setTimeout(f, 0); // öğe önce KENDİ işini yapar
-    };
-    document.addEventListener("click", dinle, true);
-    return () => document.removeEventListener("click", dinle, true);
-  },
-  bas: (id) => {
-    const el = document.querySelector(`[data-testid="${id}"]`) as HTMLElement | null;
-    el?.click();
-    return !!el;
-  },
-};
-
-/** Native: konum ölçülemez → karartma YOK (fail-safe), dokunuş / bas yok. */
-export const olcucusuz: HedefOlcucu = {
-  ekran: () => ({ x: 0, y: 0, w: 0, h: 0 }),
-  olc: () => null,
-  acilDurdurlar: () => [],
-  dokunusDinle: () => () => undefined,
-  bas: () => false,
-};
+const OLCUM_ARALIGI_MS = 400;
+/** Hedef bu kadar ölçüm boyunca ekranda yoksa (≈ 1 sn) adım [İleri] ile de geçilir — kullanıcı takılmaz. */
+const HEDEF_YOK_ESIGI = 3;
+const BALON_AZAMI = 520;
+const BALON_ILK_YUKSEKLIK = 180;
 
 /** DIL-3 dil sorusu — seçim Ayarlar'daki AYNI yoldan (`useDilSecimi().sec`: `pemf.dil` + masaüstünde sunucuya), tanıtım geçidi henüz KAPALI. */
 function DilSorusu({ onSecildi, onCik }: { onSecildi: () => void; onCik: () => void }) {
@@ -99,47 +65,186 @@ function DilSorusu({ onSecildi, onCik }: { onSecildi: () => void; onCik: () => v
   );
 }
 
-const OLCUM_ARALIGI_MS = 400;
-const BALON_YUKSEKLIGI = 180;
+function surayaDokunun(t: TFunction, yon: HedefYonu): string {
+  switch (yon) {
+    case "asagi":
+      return t("ogretici.surayaDokununAsagi");
+    case "sol":
+      return t("ogretici.surayaDokununSol");
+    case "sag":
+      return t("ogretici.surayaDokununSag");
+    default:
+      return t("ogretici.surayaDokunun");
+  }
+}
 
-export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : olcucusuz }: { olcucu?: HedefOlcucu }) {
+/** Balonun içi: dil sorusu ya da etkin adım. `ileriAcik`: dokunuş adımı [İleri] ile de geçilir (dokunuş dinlenemiyor / hedef ekranda yok). */
+function Balon({ o, olcucu, ileriAcik, yon = "yukari" }: { o: OgreticiDegeri; olcucu: HedefOlcucu; ileriAcik: boolean; yon?: HedefYonu }) {
   const { t } = useTranslation();
-  const o = useOgretici();
+  const tanitim = useTanitimDurumu();
+  if (o.durum.dilSorusu) return <DilSorusu onSecildi={o.dilSecildi} onCik={o.cik} />;
+  const adim = o.adim;
+  if (!adim) return null;
+  const toplam = o.durum.bolum!.adimlar.length;
+  const dokunus = adim.beklenen === "hedef";
+  const zatenTamam = adim.tamam?.(tanitim) === true;
+  const gec = () => {
+    if (!dokunus) return o.ileri();
+    if (!zatenTamam) adim.yap?.();
+    o.hedefDokundu(adim.hedef);
+  };
+  const ileriGoster = !dokunus || ileriAcik || zatenTamam;
+  return (
+    <View style={styles.balon} testID="ogretici-balon" accessibilityLiveRegion="polite">
+      <Text style={styles.sayac}>{t("ogretici.adimSayaci", { n: o.durum.adim + 1, toplam })}</Text>
+      <Text style={styles.metin} testID="ogretici-balon-metni">{adim.metin()}</Text>
+      {adim.ornek ? <OrnekUyari tur={adim.ornek} /> : null}
+      {o.durum.yanlis > 0 ? (
+        <Text style={styles.uyari} testID="ogretici-suraya">{surayaDokunun(t, yon)}</Text>
+      ) : null}
+      <View style={styles.satir}>
+        {o.durum.adim > 0 ? (
+          <TouchableOpacity style={styles.ikincil} onPress={o.geri} accessibilityRole="button" testID="ogretici-geri">
+            <Text style={styles.ikincilYazi}>{t("ogretici.geri")}</Text>
+          </TouchableOpacity>
+        ) : null}
+        <TouchableOpacity style={styles.ikincil} onPress={o.atla} accessibilityRole="button" testID="ogretici-atla">
+          <Text style={styles.ikincilYazi}>{t("ogretici.atla")}</Text>
+        </TouchableOpacity>
+        {ileriGoster ? (
+          <TouchableOpacity style={styles.birincil} onPress={gec} accessibilityRole="button" testID="ogretici-ileri">
+            <Text style={styles.birincilYazi}>
+              {o.durum.adim >= toplam - 1 ? t("ogretici.bitir") : adim.beklenen === "anladim" ? t("ogretici.anladim") : t("ogretici.ileri")}
+            </Text>
+          </TouchableOpacity>
+        ) : o.durum.yanlis >= BENIM_YERIME_ESIGI ? (
+          <TouchableOpacity style={styles.birincil} accessibilityRole="button" testID="ogretici-benim-yerime"
+            onPress={() => {
+              // Web: öğe kendi işini yapar, dokunuş dinleyicisi / `tamam` ilerletir. Adımın kendi işi (`yap`) varsa o kullanılır.
+              if (!adim.yap && adim.hedef && olcucu.bas(adim.hedef)) return;
+              gec();
+            }}>
+            <Text style={styles.birincilYazi}>{t("ogretici.benimYerimeYap")}</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+/** Mor şerit: geçit açıkken HER ZAMAN çizilir (INC-A-61). `onLayout` → web'de altında o kadar yer açılır. */
+function Serit({ ust, onCik, onYukseklik }: { ust: number; onCik: () => void; onYukseklik?: (h: number) => void }) {
+  const { t } = useTranslation();
+  return (
+    <View style={[styles.serit, { paddingTop: ust + spacing.xs }]} testID="ogretici-tanitim-seridi"
+      onLayout={(e: LayoutChangeEvent) => onYukseklik?.(e.nativeEvent.layout.height)}>
+      <Text style={styles.seritYazi}>{t("ogretici.serit")}</Text>
+      <TouchableOpacity style={styles.seritDugme} onPress={onCik} accessibilityRole="button" testID="ogretici-cik">
+        <Text style={styles.seritDugmeYazi}>{t("ogretici.cik")}</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+interface EkranOlcumu {
+  adim: string | null;
+  ekran: Dikdortgen;
+  hedef: Olcum;
+  acil: Olcum[];
+  pencere: AcikPencere | null;
+  /** Hedef art arda kaç ölçümdür ekranda yok. */
+  yok: number;
+}
+
+/** Web: karartma + vurgu + balon (yeri ölçülür). Ölçüm adım değişince ve kısa aralıkla (kaydırma / yerleşim / pencere değişir). */
+function OlculuKatman({ o, olcucu, ustSinir }: { o: OgreticiDegeri; olcucu: HedefOlcucu; ustSinir: number }) {
   const { width } = useWindowDimensions();
-  const dar = width < 600;
-  const [olcum, setOlcum] = useState<{ ekran: Dikdortgen; hedef: Olcum; acil: Olcum[] } | null>(null);
-  const adim = o?.adim ?? null;
-  // INC-A-61 (1): şerit çizili ⟺ tanıtım geçidi AÇIK (depodan okunur, motordan değil). Katman söküldüğü an geçit kapanır.
-  const serit = useTanitimDurumu().acik;
-  const acik = !!o?.durum.bolum || serit;
-  const saglayici = !!o;
-  useEffect(() => (saglayici ? tanitimDeposu.seridiBagla() : undefined), [saglayici]);
-
-  // Ölçüm: adım değişince + kısa aralıkla (kaydırma / yerleşim değişir).
+  const [olcum, setOlcum] = useState<EkranOlcumu | null>(null);
+  const [yukseklik, setYukseklik] = useState(BALON_ILK_YUKSEKLIK);
+  const adim = o.adim;
+  const kaydirilanRef = useRef<Adim | null>(null);
   useEffect(() => {
-    if (!acik) return undefined;
-    const olc = () => setOlcum({ ekran: olcucu.ekran(), hedef: adim?.hedef ? olcucu.olc(adim.hedef) : undefined, acil: olcucu.acilDurdurlar() });
+    const id = adim?.hedef ?? null;
+    const olc = () => {
+      const tam = olcucu.ekran();
+      const ekran = { ...tam, y: tam.y + ustSinir, h: Math.max(0, tam.h - ustSinir) };
+      const hedef = id ? olcucu.olc(id) : undefined;
+      const pencere = olcucu.pencere(id);
+      if (id && hedef && kaydirilanRef.current !== adim) {
+        kaydirilanRef.current = adim; // adım başına BİR kez: kullanıcının kaydırmasıyla çekişmez
+        if (!gorunurMu(ekran, hedef)) olcucu.kaydir(id);
+      }
+      setOlcum((onceki) => {
+        const yok = id && !hedef ? Math.min(HEDEF_YOK_ESIGI, (onceki?.adim === adim?.id ? onceki!.yok : 0) + 1) : 0;
+        const yeni: EkranOlcumu = { adim: adim?.id ?? null, ekran, hedef, acil: olcucu.acilDurdurlar(), pencere, yok };
+        return JSON.stringify(yeni) === JSON.stringify(onceki) ? onceki : yeni;
+      });
+    };
     olc();
-    const id = setInterval(olc, OLCUM_ARALIGI_MS);
-    return () => clearInterval(id);
-  }, [acik, adim, olcucu]);
+    const zamanlayici = setInterval(olc, OLCUM_ARALIGI_MS);
+    return () => clearInterval(zamanlayici);
+  }, [adim, olcucu, ustSinir]);
 
-  // Hedef dokunuşu → sonraki adım.
+  if (!olcum) return null;
+  // Açık pencere hedefi içermiyorsa (ör. Başlat'tan önceki onay) karartma ve vurgu YOK: kullanıcı önce pencereyi yanıtlar.
+  const hedef = olcum.pencere && !olcum.pencere.hedefIcinde ? null : olcum.hedef;
+  const parcalar = karartmaParcalari(olcum.ekran, hedef, olcum.acil);
+  const boyut: Boyut = { w: Math.min(BALON_AZAMI, olcum.ekran.w - 2 * spacing.md), h: yukseklik };
+  const yer = balonYerlestir(olcum.ekran, hedef, olcum.acil, olcum.pencere?.dugmeler ?? [], boyut, width < 600);
+  return (
+    <>
+      {(parcalar ?? []).map((p, i) => (
+        // Dokunuşu YAKALAYAN karartma (düğme değil — boyutu deliğe göre; dokunma hedefi tabanı UYGULANMAZ, uygulanırsa ACİL DURDUR deliği daralır).
+        <View key={i} testID="ogretici-karartma" accessible={false} onStartShouldSetResponder={() => true} onResponderRelease={o.yanlis}
+          style={[styles.karartma, { left: p.x, top: p.y, width: p.w, height: p.h }]} />
+      ))}
+      {hedef && parcalar ? (
+        <View pointerEvents="none" testID="ogretici-vurgu"
+          style={[styles.vurgu, { left: hedef.x - 4, top: hedef.y - 4, width: hedef.w + 8, height: hedef.h + 8 }]} />
+      ) : null}
+      {yer ? (
+        <View testID="ogretici-balon-yeri" style={{ position: "absolute", left: yer.x, top: yer.y, width: boyut.w }}
+          onLayout={(e: LayoutChangeEvent) => setYukseklik(e.nativeEvent.layout.height)}>
+          <Balon o={o} olcucu={olcucu} ileriAcik={olcum.yok >= HEDEF_YOK_ESIGI} yon={yer.yon} />
+        </View>
+      ) : null}
+    </>
+  );
+}
+
+/** Odak bir düğmede / kutudaysa Enter onundur (balon düğmesi zaten kendi işini yapar → adım iki kez atlanmaz). */
+function odakMesgul(): boolean {
+  const el = document.activeElement;
+  return !!el && el !== document.body && (el.getAttribute("role") === "button" || /^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+}
+
+/** Adımın kendiliğinden ilerlemesi (dokunuş / `tamam`), klavye ve Android geri tuşu. */
+function useAdimOlaylari(o: OgreticiDegeri | null, olcucu: HedefOlcucu, acik: boolean) {
+  const tanitim = useTanitimDurumu();
+  const adim = o?.adim ?? null;
   const hedefDokundu = o?.hedefDokundu;
+  // Hedef dokunuşu → sonraki adım. `tamam` tanımlıysa dokunuş yetmez (onay penceresi / hata olabilir): örnek kartın durumu ilerletir.
   useEffect(() => {
-    if (!adim?.hedef || adim.beklenen !== "hedef" || !hedefDokundu) return undefined;
-    const h = adim.hedef;
-    return olcucu.dokunusDinle(h, () => hedefDokundu(h));
+    if (!adim?.hedef || adim.beklenen !== "hedef" || adim.tamam || !hedefDokundu) return undefined;
+    return olcucu.dokunusDinle(adim.hedef, () => hedefDokundu(adim.hedef));
   }, [adim, hedefDokundu, olcucu]);
+  const oncekiRef = useRef<{ adim: Adim | null; tamam: boolean }>({ adim: null, tamam: false });
+  useEffect(() => {
+    const tamam = adim?.tamam?.(tanitim) === true;
+    const ayniAdim = oncekiRef.current.adim === adim;
+    const olustu = ayniAdim && tamam && !oncekiRef.current.tamam; // adıma girerken zaten tamamsa ([‹ Geri]) kendiliğinden atlanmaz
+    oncekiRef.current = { adim, tamam };
+    if (olustu) hedefDokundu?.(adim!.hedef);
+  }, [adim, tanitim, hedefDokundu]);
 
-  // Klavye (web): Enter = sonraki (dokunuş beklemeyen adım), Esc = çık.
   const ileri = o?.ileri;
   const cik = o?.cik;
   useEffect(() => {
     if (!acik || Platform.OS !== "web" || !ileri || !cik) return undefined;
     const tus = (e: KeyboardEvent) => {
-      if (e.key === "Escape") cik();
-      else if (e.key === "Enter" && adim && adim.beklenen !== "hedef") ileri();
+      // RN-web Modal Esc'i `keyup`'ta dinler: pencere açıkken Esc yalnız PENCEREYİ kapatır.
+      if (e.key === "Escape" && !pencereAcikMi()) cik();
+      else if (e.key === "Enter" && adim && adim.beklenen !== "hedef" && !odakMesgul()) ileri();
     };
     window.addEventListener("keydown", tus);
     return () => window.removeEventListener("keydown", tus);
@@ -155,110 +260,84 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
     });
     return () => abone.remove();
   }, [acik, geri]);
+}
 
-  if (!o) return null;
+export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : olcucusuz, children }: { olcucu?: HedefOlcucu; children?: ReactNode }) {
+  const { t } = useTranslation();
+  const o = useOgretici();
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const [seritYuksekligi, setSeritYuksekligi] = useState<number>(touch.min + 2 * spacing.xs);
+  // INC-A-61 (1): şerit çizili ⟺ tanıtım geçidi AÇIK (depodan okunur, motordan değil). Katman söküldüğü an geçit kapanır.
+  const serit = useTanitimDurumu().acik;
+  const acik = !!o?.durum.bolum || serit;
+  const saglayici = !!o;
+  useEffect(() => (saglayici ? tanitimDeposu.seridiBagla() : undefined), [saglayici]);
+  useAdimOlaylari(o, olcucu, acik);
 
-  if (!acik) {
-    if (!o.kapanis) return null;
-    return (
-      <View style={styles.kapanisKap} pointerEvents="box-none" testID="ogretici-kapanis-iletisi">
-        <View style={styles.balon} accessibilityLiveRegion="assertive">
-          <Text style={styles.metin}>{o.kapanis === "acilDurdur" ? t("ogretici.kapanis.acilDurdur") : t("ogretici.kapanis.gercekKart")}</Text>
-          <TouchableOpacity style={styles.birincil} onPress={o.kapanisiOkundu} accessibilityRole="button" testID="ogretici-kapanis-tamam">
-            <Text style={styles.birincilYazi}>{t("ogretici.kapanis.tamam")}</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    );
-  }
-
-  // Dil sorusunda adım (hedef) yok → karartma da yok (karartmaParcalari hedefsiz null döner).
-  const parcalar = olcum ? karartmaParcalari(olcum.ekran, olcum.hedef, olcum.acil) : null;
-  const hedef = olcum?.hedef ?? null;
-  const ekran = olcum?.ekran ?? { x: 0, y: 0, w: width, h: 0 };
-  let ust = balonYeri(ekran, hedef, BALON_YUKSEKLIGI, dar).ust;
-  const balonKutusu = { x: ekran.x, y: ust, w: ekran.w, h: BALON_YUKSEKLIGI };
-  if ((olcum?.acil ?? []).some((a) => a && kesisir(a, balonKutusu))) ust = 56; // balon ACİL DURDUR'un üstüne binmez
-  const toplam = o.durum.bolum?.adimlar.length ?? 0;
+  const kapanis = !acik ? o?.kapanis ?? null : null;
+  const balonAkista = acik && !olcucu.olcer;
+  // Üst güvenli alan payını en üstteki öğe alır; altındaki uygulamaya 0 verilir (iki kez pay bırakılmaz).
+  const ustDolu = serit || balonAkista || kapanis !== null;
+  const icInsets = useMemo(() => (ustDolu ? { ...insets, top: 0 } : insets), [ustDolu, insets]);
+  if (!o) return <>{children}</>;
 
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="box-none" testID="ogretici-katmani">
-      {(parcalar ?? []).map((p, i) => (
-        // Dokunuşu YAKALAYAN karartma (düğme değil — boyutu deliğe göre; dokunma hedefi tabanı UYGULANMAZ, uygulanırsa ACİL DURDUR deliği daralır).
-        <View key={i} testID="ogretici-karartma" accessible={false} onStartShouldSetResponder={() => true} onResponderRelease={o.yanlis}
-          style={[styles.karartma, { left: p.x, top: p.y, width: p.w, height: p.h }]} />
-      ))}
-      {hedef && parcalar ? (
-        <View pointerEvents="none" testID="ogretici-vurgu"
-          style={[styles.vurgu, { left: hedef.x - 4, top: hedef.y - 4, width: hedef.w + 8, height: hedef.h + 8 }]} />
-      ) : null}
-      {serit ? (
-        <View style={styles.serit} pointerEvents="box-none" testID="ogretici-tanitim-seridi">
-          <Text style={styles.seritYazi}>{t("ogretici.serit")}</Text>
-          <TouchableOpacity style={styles.seritDugme} onPress={o.cik} accessibilityRole="button" testID="ogretici-cik">
-            <Text style={styles.seritDugmeYazi}>{t("ogretici.cik")}</Text>
-          </TouchableOpacity>
+    <View style={styles.kok}>
+      {ustDolu ? (
+        <View key="ust" testID="ogretici-ust-bant">
+          {serit && olcucu.olcer ? <View style={{ height: seritYuksekligi }} /> : null}
+          {serit && !olcucu.olcer ? <Serit ust={insets.top} onCik={o.cik} /> : null}
+          {balonAkista ? (
+            <ScrollView style={{ flexGrow: 0, maxHeight: height / 2, marginTop: serit ? 0 : insets.top }} testID="ogretici-akis-balonu">
+              <Balon o={o} olcucu={olcucu} ileriAcik />
+            </ScrollView>
+          ) : null}
+          {kapanis ? (
+            <View style={[styles.balon, { marginTop: insets.top }]} accessibilityLiveRegion="assertive" testID="ogretici-kapanis-iletisi">
+              <Text style={styles.metin}>{kapanis === "acilDurdur" ? t("ogretici.kapanis.acilDurdur") : t("ogretici.kapanis.gercekKart")}</Text>
+              <View style={styles.satir}>
+                <TouchableOpacity style={styles.birincil} onPress={o.kapanisiOkundu} accessibilityRole="button" testID="ogretici-kapanis-tamam">
+                  <Text style={styles.birincilYazi}>{t("ogretici.kapanis.tamam")}</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : null}
         </View>
       ) : null}
-      <View style={[styles.balonKap, { top: ust }]} pointerEvents="box-none">
-        {o.durum.dilSorusu ? (
-          <DilSorusu onSecildi={o.dilSecildi} onCik={o.cik} />
-        ) : adim ? (
-          <View style={styles.balon} testID="ogretici-balon" accessibilityLiveRegion="polite">
-            <Text style={styles.sayac}>{t("ogretici.adimSayaci", { n: o.durum.adim + 1, toplam })}</Text>
-            <Text style={styles.metin} testID="ogretici-balon-metni">{adim.metin()}</Text>
-            {o.durum.yanlis > 0 ? <Text style={styles.uyari} testID="ogretici-suraya">{t("ogretici.surayaDokunun")}</Text> : null}
-            <View style={styles.satir}>
-              {o.durum.adim > 0 ? (
-                <TouchableOpacity style={styles.ikincil} onPress={o.geri} accessibilityRole="button" testID="ogretici-geri">
-                  <Text style={styles.ikincilYazi}>{t("ogretici.geri")}</Text>
-                </TouchableOpacity>
-              ) : null}
-              <TouchableOpacity style={styles.ikincil} onPress={o.atla} accessibilityRole="button" testID="ogretici-atla">
-                <Text style={styles.ikincilYazi}>{t("ogretici.atla")}</Text>
-              </TouchableOpacity>
-              {adim.beklenen === "hedef" ? (
-                o.durum.yanlis >= BENIM_YERIME_ESIGI && adim.hedef ? (
-                  <TouchableOpacity style={styles.birincil} accessibilityRole="button" testID="ogretici-benim-yerime"
-                    onPress={() => {
-                      if (adim.hedef && olcucu.bas(adim.hedef)) return; // web: öğe kendi işini yapar, dokunuş dinleyicisi ilerletir
-                      o.hedefDokundu(adim.hedef!);
-                    }}>
-                    <Text style={styles.birincilYazi}>{t("ogretici.benimYerimeYap")}</Text>
-                  </TouchableOpacity>
-                ) : null
-              ) : (
-                <TouchableOpacity style={styles.birincil} onPress={o.ileri} accessibilityRole="button" testID="ogretici-ileri">
-                  <Text style={styles.birincilYazi}>
-                    {o.durum.adim >= toplam - 1 ? t("ogretici.bitir") : adim.beklenen === "anladim" ? t("ogretici.anladim") : t("ogretici.ileri")}
-                  </Text>
-                </TouchableOpacity>
-              )}
-            </View>
+      <SafeAreaInsetsContext.Provider key="uygulama" value={icInsets}>
+        <View style={styles.kok}>{children}</View>
+      </SafeAreaInsetsContext.Provider>
+      {acik && olcucu.olcer ? (
+        <UstKatman key="katman">
+          <View style={[StyleSheet.absoluteFill, Platform.OS === "web" && webKatman]} pointerEvents="box-none" testID="ogretici-katmani">
+            <OlculuKatman o={o} olcucu={olcucu} ustSinir={serit ? seritYuksekligi : insets.top} />
+            {serit ? (
+              <View style={styles.seritYeri} pointerEvents="box-none">
+                <Serit ust={insets.top} onCik={o.cik} onYukseklik={setSeritYuksekligi} />
+              </View>
+            ) : null}
           </View>
-        ) : null}
-      </View>
+        </UstKatman>
+      ) : null}
     </View>
   );
 }
 
 const MOR = "#6d28d9";
 const styles = StyleSheet.create({
+  kok: { flex: 1 },
   karartma: { position: "absolute", backgroundColor: "rgba(2, 6, 23, 0.72)" },
   vurgu: { position: "absolute", borderWidth: 3, borderColor: "#facc15", borderRadius: radius.md },
+  seritYeri: { position: "absolute", top: 0, left: 0, right: 0 },
   serit: {
-    position: "absolute", top: 0, left: 0, right: 0, flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm,
-    paddingHorizontal: spacing.md, paddingVertical: spacing.xs, backgroundColor: MOR,
+    flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm, paddingHorizontal: spacing.md, paddingBottom: spacing.xs,
+    backgroundColor: MOR,
   },
   seritYazi: { flex: 1, minWidth: 160, color: colors.white, fontSize: typography.body, fontWeight: "800" },
   seritDugme: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.white },
   seritDugmeYazi: { color: colors.white, fontSize: typography.body, fontWeight: "700" },
-  balonKap: { position: "absolute", left: spacing.md, right: spacing.md, alignItems: "center" },
-  balon: {
-    width: "100%", maxWidth: 520, gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.panel,
-    borderWidth: 2, borderColor: MOR,
-  },
-  kapanisKap: { position: "absolute", left: spacing.md, right: spacing.md, top: 56, alignItems: "center" },
+  balon: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.panel, borderWidth: 2, borderColor: MOR },
   sayac: { color: colors.textSubtle, fontSize: typography.small, fontWeight: "700" },
   metin: { color: colors.text, fontSize: typography.body, lineHeight: 22 },
   uyari: { color: colors.warning, fontSize: typography.body, fontWeight: "700" },
