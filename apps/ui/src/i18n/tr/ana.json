@@ -83,21 +83,21 @@
   "rozetCanli": "CANLI",
   "rozetCevrimdisi": "BAĞLI DEĞİL",
   "rozetEslesmemis": "EŞLEŞTİRİLMEMİŞ",
-  "sistemHazir": "Sistem Hazır",
   "sonAnalizler": {
     "baslik": "Son analizler",
     "bos": "Henüz analiz yok.",
     "kapsamdaYok": "Son kayıtlarda size ait analiz yok.",
-    "okunamadi": "Analiz listesi okunamadı."
+    "okunamadi": "Analiz listesi okunamadı — Geçmiş › Analizler'den yeniden deneyin."
   },
   "sonBilinen": "Son bilinen değerler · {{saat}}",
   "sonDeneyler": {
     "baslik": "Son deneyler",
     "disaAktar": "Geçmiş'te dışa aktar ›",
     "kapsamdaYok": "Son kayıtlarda size ait deney yok.",
-    "okunamadi": "Deney listesi okunamadı.",
+    "okunamadi": "Deney listesi okunamadı — Geçmiş › Seanslar'dan yeniden deneyin.",
     "ornekYok": "örnek seçilmedi",
-    "satir": "{{tarih}} · {{ornek}} · {{mod}} · {{sure}} dk"
+    "satir": "{{tarih}} · {{ornek}} · {{mod}} · {{sure}} dk",
+    "satirSuresiz": "{{tarih}} · {{ornek}} · {{mod}}"
   },
   "sonHastalar": {
     "baslik": "Son hastalar",

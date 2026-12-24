@@ -10,6 +10,7 @@
  */
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/Card";
 import { apiGet } from "@/services/apiClient";
@@ -49,6 +50,7 @@ export interface AnaSeans {
 export interface AnaAnaliz {
   id?: number;
   created_at?: string;
+  module_id?: string;
   module_label?: string;
   patient_name?: string;
   operator_email?: string | null;
@@ -194,16 +196,21 @@ export function SonDeneylerKarti({
       ) : durum.liste.length === 0 ? (
         <Text style={styles.satirAlt}>{t("ana.sonDeneyler.kapsamdaYok")}</Text>
       ) : (
-        durum.liste.map((s, i) => (
-          <Text key={s.id ?? i} style={styles.satirAlt} testID={`ana-son-deney-${i}`}>
-            {t("ana.sonDeneyler.satir", {
-              tarih: seansZamani(s),
-              ornek: s.patient_name || t("ana.sonDeneyler.ornekYok"),
-              mod: modEtiketi(t, s.treatment_mode || "") || "—",
-              sure: s.duration_minutes ?? 0,
-            })}
-          </Text>
-        ))
+        durum.liste.map((s, i) => {
+          const alan = {
+            tarih: seansZamani(s),
+            ornek: s.patient_name || t("ana.sonDeneyler.ornekYok"),
+            mod: modEtiketi(t, s.treatment_mode || "") || "—",
+          };
+          return (
+            <Text key={s.id ?? i} style={styles.satirAlt} testID={`ana-son-deney-${i}`}>
+              {/* G5b1b-8: süresi bilinmeyen deney "0 dk" yazmaz (uydurma) — süresiz satır. */}
+              {s.duration_minutes == null
+                ? t("ana.sonDeneyler.satirSuresiz", alan)
+                : t("ana.sonDeneyler.satir", { ...alan, sure: s.duration_minutes })}
+            </Text>
+          );
+        })
       )}
       {/* UX-042 [Dışa aktar]: dışa aktarma (CSV / PDF, seçimli) Geçmiş'te — düğme gerçeği söyler: oraya götürür */}
       <Pressable testID="ana-disa-aktar" accessibilityRole="link" onPress={onTumu} style={styles.bagDugme}>
@@ -212,6 +219,23 @@ export function SonDeneylerKarti({
     </Card>
     </View>
   );
+}
+
+/**
+ * MET-4 (INC-A-40): sunucu `module_label`'ı TÜRKÇE yazar (kayıt anının dili) — bilinen modül kimliği seçili dildeki başlık anahtarına
+ * eşlenir (anahtarlar B'nin `ai.json`'u, YALNIZ OKUNUR; TR değerleri sunucu etiketiyle BAYT BAYT aynı). Bilinmeyen kimlikte etiket AYNEN.
+ */
+export function analizModulAdi(t: TFunction, a: AnaAnaliz): string | undefined {
+  switch (a.module_id) {
+    case "em_petri":
+      return t("ai.petri.baslik");
+    case "em_fantom":
+      return t("ai.fantom.baslik");
+    case "kidney_ct":
+      return t("ai.modul.bobrekCt.ad");
+    default:
+      return a.module_label;
+  }
 }
 
 export function SonAnalizlerKarti({
@@ -238,7 +262,7 @@ export function SonAnalizlerKarti({
       ) : (
         durum.liste.map((a, i) => (
           <Text key={a.id ?? i} style={styles.satirAlt} testID={`ana-son-analiz-${i}`}>
-            {[a.module_label, a.patient_name || t("ana.sonDeneyler.ornekYok"), tarihSaatMetni(a.created_at)].filter(Boolean).join(" · ")}
+            {[analizModulAdi(t, a), a.patient_name || t("ana.sonDeneyler.ornekYok"), tarihSaatMetni(a.created_at)].filter(Boolean).join(" · ")}
           </Text>
         ))
       )}

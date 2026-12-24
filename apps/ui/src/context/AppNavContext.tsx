@@ -7,9 +7,10 @@
  * Böylece Hastalar ekranından "Seans Başlat" → Kontrol ekranına gidip hastayı
  * seansta kullanabiliriz.
  */
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import type { RouteKey } from "@/types/domain";
+import type { GecmisSekmesi } from "@/config/access";
 
 export interface SelectedPatient {
   id?: string;
@@ -50,6 +51,13 @@ interface AppNavValue {
   setAiProModeli: (m: string) => void;
   /** AP-B1: Kontrol belleği (yalnız sağlayıcı varken; yoksa — tek başına çizilen ekran / test — bellek YOK, davranış eskisi). */
   kontrolHafizasi?: MutableRefObject<KontrolHafizasi>;
+  /**
+   * INC-A-40 X-2: Geçmiş'in AÇILIŞ sekmesi isteği — TEK KULLANIMLIK (Geçmiş açılınca okur ve temizler; menüden sonraki ziyaret varsayılan
+   * sekmeyle açılır). Ana Ekran "Son analizler › Tümü" → Analizler. Yalnız sağlayıcı varken. `null` isteği temizler.
+   */
+  gecmisSekmesiIste?: (sekme: GecmisSekmesi | null) => void;
+  /** INC-A-40 X-2: bekleyen açılış sekmesi isteği (yalnız OKUR; Geçmiş açılınca `gecmisSekmesiIste(null)` ile temizler). */
+  gecmisIstegiOku?: () => GecmisSekmesi | null;
 }
 
 const AppNavContext = createContext<AppNavValue>({
@@ -70,6 +78,11 @@ export function AppNavProvider({
   const [selectedPatient, setSelectedPatient] = useState<SelectedPatient | null>(null);
   const [aiProModeli, setAiProModeli] = useState("");
   const kontrolHafizasi = useRef<KontrolHafizasi>({});
+  const gecmisIstegi = useRef<GecmisSekmesi | null>(null);
+  const gecmisSekmesiIste = useCallback((sekme: GecmisSekmesi | null) => {
+    gecmisIstegi.current = sekme;
+  }, []);
+  const gecmisIstegiOku = useCallback(() => gecmisIstegi.current, []);
   // ⚠️ O-A3.6 (2-B incelemesi): seçili hasta KİMLİĞE bağlıdır. Operatör değişince ya da kilitlenince (kimlik düşer) seçim
   // DÜŞER — eskiden kalıyordu: "Kilitle"den sonra önceki hekimin seçtiği hastaya kimliksiz (sahipsiz) analiz/seans
   // başlatılabiliyordu. Kimlik aynı kaldıkça seçim korunur (Kural 2: kimlik oturum e-postası, değişmez). Sağlayıcı yoksa
@@ -85,8 +98,8 @@ export function AppNavProvider({
   // DÜŞÜK fix: value'yu memoize et → her render'da yeni obje üretip tüm useAppNav tüketicilerini
   // gereksiz yere render etme (setSelectedPatient stabil setter, navigateTo stabil prop).
   const value = useMemo(
-    () => ({ navigateTo, selectedPatient, setSelectedPatient, aiProModeli, setAiProModeli, kontrolHafizasi }),
-    [navigateTo, selectedPatient, aiProModeli],
+    () => ({ navigateTo, selectedPatient, setSelectedPatient, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku }),
+    [navigateTo, selectedPatient, aiProModeli, gecmisSekmesiIste, gecmisIstegiOku],
   );
   return (
     <AppNavContext.Provider value={value}>

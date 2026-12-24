@@ -236,8 +236,8 @@ describe("UX-042 — araştırma Ana Ekranı: deney · son deneyler · son anali
   it("son deneyler (tarih · örnek · mod · süre; örneksiz / süresiz kayıt dürüst) + Geçmiş'te dışa aktar / Tümü → Geçmiş", async () => {
     const u = await ciz();
     expect(u.getByTestId("ana-son-deney-0").props.children).toBe("21.12.2026 23:19 · Fantom A · Otomatik · 20 dk");
-    expect(u.getByTestId("ana-son-deney-1").props.children).toMatch(/^20\.12\.2026 \d\d:02 · örnek seçilmedi · Manuel · 0 dk$/);
-    expect(u.getByTestId("ana-son-deney-2").props.children).toBe("— · örnek seçilmedi · — · 0 dk");
+    expect(u.getByTestId("ana-son-deney-1").props.children).toMatch(/^20\.12\.2026 \d\d:02 · örnek seçilmedi · Manuel$/); // G5b1b-8: süresiz "0 dk" uydurmaz
+    expect(u.getByTestId("ana-son-deney-2").props.children).toBe("— · örnek seçilmedi · —");
     fireEvent.press(u.getByTestId("ana-disa-aktar"));
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("gecmis");
     mockNav.navigateTo.mockClear();
@@ -259,8 +259,8 @@ describe("UX-042 — araştırma Ana Ekranı: deney · son deneyler · son anali
     yanitlar["/history/"] = { detail: "x" };
     yanitlar["/ai/log"] = { status: "error" };
     const u = await ciz();
-    expect(u.queryByText("Deney listesi okunamadı.")).not.toBeNull();
-    expect(u.queryByText("Analiz listesi okunamadı.")).not.toBeNull();
+    expect(u.queryByText("Deney listesi okunamadı — Geçmiş › Seanslar'dan yeniden deneyin.")).not.toBeNull(); // MET-3
+    expect(u.queryByText("Analiz listesi okunamadı — Geçmiş › Analizler'den yeniden deneyin.")).not.toBeNull();
     expect(u.queryByTestId("ana-karsilama")).toBeNull();
   });
 

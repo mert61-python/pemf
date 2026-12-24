@@ -83,21 +83,21 @@
   "rozetCanli": "LIVE",
   "rozetCevrimdisi": "OFFLINE",
   "rozetEslesmemis": "NOT PAIRED",
-  "sistemHazir": "System Ready",
   "sonAnalizler": {
     "baslik": "Recent analyses",
     "bos": "No analyses yet.",
     "kapsamdaYok": "No recent analyses of yours.",
-    "okunamadi": "Could not read the analysis list."
+    "okunamadi": "Could not read the analysis list — try again from History › Analyses."
   },
   "sonBilinen": "Last known values · {{saat}}",
   "sonDeneyler": {
     "baslik": "Recent experiments",
     "disaAktar": "Export in History ›",
     "kapsamdaYok": "No recent experiments of yours.",
-    "okunamadi": "Could not read the experiment list.",
+    "okunamadi": "Could not read the experiment list — try again from History › Sessions.",
     "ornekYok": "no sample",
-    "satir": "{{tarih}} · {{ornek}} · {{mod}} · {{sure}} min"
+    "satir": "{{tarih}} · {{ornek}} · {{mod}} · {{sure}} min",
+    "satirSuresiz": "{{tarih}} · {{ornek}} · {{mod}}"
   },
   "sonHastalar": {
     "baslik": "Recent patients",

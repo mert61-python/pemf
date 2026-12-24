@@ -29,6 +29,7 @@ import { kritikMetin, useKritikDil } from "@/i18n/kritik";
 import { useUserMode } from "@/context/UserModeContext";
 import { etkinBicimYereli } from "@/i18n/dil";
 import { useAppNav } from "@/context/AppNavContext";
+import type { GecmisSekmesi } from "@/config/access";
 import { useResponsive } from "@/hooks/useResponsive";
 import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
 import { cihazOzeti, gorunenListe, ilkKurulumMu } from "@/utils/anaEkran";
@@ -145,7 +146,12 @@ export function DashboardScreen() {
   // UX-003 / 042 / 111: iş kartları yalnız BOŞTA — seans (kancada sürse de) / enerjili bobin varken ekranın işi izlemek ve durdurmak.
   // INC-A-41 eki (Y675 · R4a-10 GUV-1): STM belirsizken (A-59: belirsiz = ÇALIŞIYOR sayılır) boşta DEĞİL — uygulama boyu kilit, GES'le aynı kaynak.
   const bosta = !kancaSeansi && !hardwareRunning && donanimBelirsiz !== true;
-  const { navigateTo, setSelectedPatient, kontrolHafizasi } = useAppNav();
+  const { navigateTo, setSelectedPatient, kontrolHafizasi, gecmisSekmesiIste } = useAppNav();
+  // INC-A-40 X-2: "Tümü" Geçmiş'in DOĞRU sekmesini açar (analizler → yapay zekâ / Analizler; deneyler → Seanslar).
+  const gecmiseGit = (sekme: GecmisSekmesi) => {
+    gecmisSekmesiIste?.(sekme);
+    navigateTo("gecmis");
+  };
   // INC-A-28 (DG-1): Ana Ekran'daki seans kartından durdurulan seansın da gözlem notu sorulur — Kontrol'le AYNI kural (UX-001: teyitsiz
   // durdurmada ve ACİL DURDUR mandalı kuruluyken açılmaz; enerjili bobin varken görünmez).
   // INC-A-40 (VG-1): not YALNIZ bu kartın Durdur'unda sorulur (benimsenen seansta oradaki hekimin notu ezilmez); ad SEANSIN hastasından
@@ -291,7 +297,7 @@ export function DashboardScreen() {
               ilkKurulumMu(hamDeneyler) ? (
                 <KarsilamaKarti arastirma onEkle={() => navigateTo("patients")} onBaslat={deneyAc} />
               ) : (
-                <SonDeneylerKarti durum={deneyler} kimlikIstemi={kartKimlikIstemi} onTumu={() => navigateTo("gecmis")} />
+                <SonDeneylerKarti durum={deneyler} kimlikIstemi={kartKimlikIstemi} onTumu={() => gecmiseGit("seanslar")} />
               )
             ) : ilkKurulumMu(hamHastalar) ? (
               <KarsilamaKarti arastirma={false} onEkle={() => navigateTo("patients")} onBaslat={() => seansAc()} />
@@ -307,7 +313,7 @@ export function DashboardScreen() {
           </View>
           {arastirmaProfili ? (
             <View style={styles.isSag}>
-              <SonAnalizlerKarti durum={analizler} kimlikIstemi={kartKimlikIstemi} onTumu={() => navigateTo("gecmis")} />
+              <SonAnalizlerKarti durum={analizler} kimlikIstemi={kartKimlikIstemi} onTumu={() => gecmiseGit("yapayZeka")} />
             </View>
           ) : null}
         </View>

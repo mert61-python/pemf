@@ -2622,6 +2622,13 @@
      "turler": [
       "oznitelik"
      ]
+    },
+    {
+     "metin": "Sistem Hazır",
+     "gerekce": "TR KALDIRILDI — UX-101 (G5-K) eski 'Sistem Hazır' rozetini 'Cihaza bağlı değil' / B2 cihaz özetine çevirdi; INC-A-40 BS-2 (R4a-9, Y668) ölü ana.sistemHazir silindi. Bilinçli kaldırma, gerileme değil (ölü anahtar kapısı tests/test_INC_A40_ana_OLU_anahtar_YOK.py)",
+     "turler": [
+      "jsx-ifade"
+     ]
     }
    ],
    "birlesikIstisna": [

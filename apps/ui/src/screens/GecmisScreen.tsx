@@ -11,10 +11,11 @@
  * eskisi gibi doğrudan yapay zekâ geçmişi). Kapı: `screens/__tests__/GecmisScreen.B4.kabuk.test.tsx`.
  * Seçili sekme ekran içi durumdur (rota / sekme değişince sıfırlanır — kalıcı DEĞİL, "profil seçimi kalıcı değil" ilkesi).
  */
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useUserMode } from "@/context/UserModeContext";
+import { useAppNav } from "@/context/AppNavContext";
 import { gecmisSekmeleri, type GecmisSekmesi } from "@/config/access";
 import { tembelEkranlar } from "@/tembelEkranlar";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
@@ -27,7 +28,12 @@ export function GecmisScreen() {
   const { t } = useTranslation();
   const { userMode } = useUserMode();
   const sekmeler = gecmisSekmeleri(userMode);
-  const [secili, setSecili] = useState<GecmisSekmesi | null>(null);
+  // INC-A-40 X-2: tek kullanımlık açılış sekmesi isteği (Ana Ekran "Son analizler › Tümü" → Analizler); okunur ve temizlenir.
+  const { gecmisIstegiOku, gecmisSekmesiIste } = useAppNav();
+  const [secili, setSecili] = useState<GecmisSekmesi | null>(() => gecmisIstegiOku?.() ?? null);
+  useEffect(() => {
+    gecmisSekmesiIste?.(null);
+  }, [gecmisSekmesiIste]);
   // Seçim profilin sekmeleri içinde değilse (profil yerinde değişti) ilk sekmeye düşer — erişilemeyen sekme ÇİZİLMEZ.
   const etkin: GecmisSekmesi | undefined = secili && sekmeler.includes(secili) ? secili : sekmeler[0];
   const etiket = (s: GecmisSekmesi): string =>
