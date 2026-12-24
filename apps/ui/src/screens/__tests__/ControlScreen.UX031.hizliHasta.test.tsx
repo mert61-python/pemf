@@ -16,7 +16,7 @@ jest.mock("@/hooks/useSessionControl", () => ({
   }),
 }));
 jest.mock("@/services/apiClient", () => ({
-  apiGet: jest.fn(async (yol: string) => (yol === "/patients" ? { data: ["Pamuk", "Boncuk", "Zeytin", "Duman"].map((name, i) => ({ id: `h${i}`, name })) } : null)),
+  apiGet: jest.fn(async (yol: string) => (yol.split("?")[0] === "/patients" ? /* INC-A-53 (3): hızlı seçim sayfalı ister */ { data: ["Pamuk", "Boncuk", "Zeytin", "Duman"].map((name, i) => ({ id: `h${i}`, name })) } : null)),
   apiPost: jest.fn(async () => ({ status: "success", parameters: { freq: 87, duty: 47, duration: 30, intensity: 1, source: "literature_exact" } })),
   platformAlert: (...a: unknown[]) => mockAlert(...a), platformConfirm: jest.fn(async () => true), authHeaders: jest.fn(() => ({})),
 }));

@@ -98,6 +98,7 @@
     "degistirEtiketi": "{{tekil}}: {{name}}. Change.",
     "eslesmeYok": "No matches.",
     "hizliBaslik": "Choose to start — recent records:",
+    "hizliOkunamadi": "The record list could not be read — this does not mean there are no records. Try again before creating a new record.",
     "karsilama": {
       "adim1": "1. Add your animal (name and species).",
       "adim2": "2. Take a photo or pick one from the gallery.",

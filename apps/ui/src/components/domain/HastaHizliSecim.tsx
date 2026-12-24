@@ -22,6 +22,8 @@ interface Hasta { id: string; name: string; species?: string; operator_email?: s
 
 /** Kaç kayıt (UX-031: "son 3 hasta"). */
 export const HIZLI_SECIM_SAYISI = 3;
+/** INC-A-53 (3) (PF-1 / DOG-3): sayfalı istek — limitsiz /patients 3 satır için bütün tabloyu deşifre ettirir (Ana Ekran'la aynı sayfa). */
+export const HIZLI_SECIM_SAYFASI = 30;
 
 export function HastaHizliSecim({ onKapat }: { onKapat: () => void }) {
   const { t } = useTranslation();
@@ -31,17 +33,19 @@ export function HastaHizliSecim({ onKapat }: { onKapat: () => void }) {
   const op = useOperatorOptional();
   const myEmail = (op?.operatorEmail || "").toLowerCase();
   const kapsam = effectiveScope("all", { isExpert, isResearcher, operatorKayitli: (op?.operators?.length ?? 0) > 0 });
-  const [liste, setListe] = useState<Hasta[] | null>(null);
+  // INC-A-53 (3) (DG-5): "okunamadı" BOŞ liste DEĞİL (503 "DB açılamadı" → "Kayıtlı hasta yok" + [Hasta ekle] = ÇİFT kart; D2-3.1 / D2.66).
+  const [liste, setListe] = useState<Hasta[] | "okunamadi" | null>(null);
+  const [deneme, setDeneme] = useState(0);
 
   useEffect(() => {
     let iptal = false;
-    void apiGet<{ data?: Hasta[] } | null>("/patients", null, { silent: true }).then((r) => {
-      if (!iptal) setListe(r?.data ?? []);
+    void apiGet<{ data?: Hasta[] } | null>(`/patients?limit=${HIZLI_SECIM_SAYFASI}`, null, { silent: true }).then((r) => {
+      if (!iptal) setListe(r && Array.isArray(r.data) ? r.data : "okunamadi");
     });
     return () => { iptal = true; };
-  }, []);
+  }, [deneme]);
 
-  const son = (liste ?? []).filter((h) => inScope(h, kapsam, myEmail)).slice(0, HIZLI_SECIM_SAYISI);
+  const son = (Array.isArray(liste) ? liste : []).filter((h) => inScope(h, kapsam, myEmail)).slice(0, HIZLI_SECIM_SAYISI);
 
   return (
     <View style={styles.kap} testID="kontrol-hasta-hizli">
@@ -54,6 +58,14 @@ export function HastaHizliSecim({ onKapat }: { onKapat: () => void }) {
       </View>
       {liste === null ? (
         <ActivityIndicator color={colors.primary} />
+      ) : liste === "okunamadi" ? (
+        <View style={styles.okunamadi} testID="kontrol-hasta-hizli-okunamadi">
+          <Text style={styles.not}>{t("hasta.kapi.hizliOkunamadi")}</Text>
+          <TouchableOpacity style={styles.ekle} onPress={() => { setListe(null); setDeneme((n) => n + 1); }} accessibilityRole="button"
+            testID="kontrol-hasta-hizli-yeniden">
+            <Text style={styles.ekleYazi}>{t("ortak.tekrarDene")}</Text>
+          </TouchableOpacity>
+        </View>
       ) : son.length === 0 ? (
         <Text style={styles.not}>{!myEmail ? kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor) : S.bos}</Text>
       ) : (
@@ -84,6 +96,7 @@ const styles = StyleSheet.create({
   ad: { flex: 1, color: colors.text, fontSize: rf(13), fontWeight: "600" },
   tur: { color: colors.textSubtle, fontSize: rf(11) },
   not: { color: colors.textSubtle, fontSize: rf(12) },
+  okunamadi: { gap: spacing.xs },
   ekle: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md },
   ekleYazi: { color: colors.primary, fontSize: rf(13), fontWeight: "700" },
 });

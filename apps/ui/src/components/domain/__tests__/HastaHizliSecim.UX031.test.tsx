@@ -72,6 +72,36 @@ describe("UX-031 — hızlı hasta seçimi", () => {
     expect(onKapat).toHaveBeenCalledTimes(2);
   });
 
+  // INC-A-53 (3) (Y696 · erken inceleme A:G5b-2 DG-5 / PF-1 / PLT-4): okuma hatası (apiGet null — 503 "DB açılamadı") BOŞ liste sayılıyordu →
+  // Başlat'ın üstünde "Kayıtlı hasta yok." + [Hasta ekle] → masadaki hayvana ÇİFT kart (D2-3.1 / D2.66 sınıfı). İstek de limitsizdi (DOG-3).
+  it.each([[null], [{ status: "error" }], [{ data: "bozuk" }]])(
+    "KRİTİK (DG-5): okunamayan liste (%o) 'kayıtlı hasta yok' DEĞİL — 'okunamadı' + [Tekrar Dene]; boş metni YOK",
+    async (yanit) => {
+      mockApiGet.mockResolvedValue(yanit);
+      const u = await ciz();
+      expect(u.queryByTestId("kontrol-hasta-hizli-okunamadi")).not.toBeNull();
+      expect(u.queryByText("Kayıtlı hasta yok.")).toBeNull();
+      mockApiGet.mockResolvedValue({ data: HASTALAR });
+      fireEvent.press(u.getByTestId("kontrol-hasta-hizli-yeniden"));
+      await act(async () => {});
+      expect(u.queryByTestId("kontrol-hasta-hizli-okunamadi")).toBeNull();
+      expect(u.queryByLabelText("Seç: Pamuk")).not.toBeNull();
+    },
+  );
+
+  it("KARŞIT: GERÇEKTEN boş liste hâlâ profilin 'henüz yok' metni (okunamadı DEĞİL)", async () => {
+    mockApiGet.mockResolvedValue({ data: [] });
+    const u = await ciz();
+    expect(u.queryByTestId("kontrol-hasta-hizli-okunamadi")).toBeNull();
+    expect(u.queryByText("Kayıtlı hasta yok.")).not.toBeNull();
+  });
+
+  it("KRİTİK (PF-1 / DOG-3): istek sayfalı — limitsiz /patients tüm tabloyu deşifre ettirmez", async () => {
+    await ciz();
+    expect(mockApiGet).toHaveBeenCalledTimes(1);
+    expect(mockApiGet.mock.calls[0][0]).toBe("/patients?limit=30");
+  });
+
   it("KARŞIT: yanıt söküldükten sonra gelirse yazılmaz; yüklenirken kayıt yok", async () => {
     let coz!: (v: unknown) => void;
     mockApiGet.mockImplementation(() => new Promise((r) => (coz = r)));
