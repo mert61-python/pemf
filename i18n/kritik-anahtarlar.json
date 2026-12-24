@@ -1271,6 +1271,13 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "seans.gecmis.bosArastirma",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/screens/TreatmentHistoryScreen.tsx",
+   "aciklama": "INC-D-57 (Y681): araştırma profilinde boş Geçmiş — deneyi başlatan ekranın menüdeki adı ('Deney (AI Pro)'); `ana.kontrolPanelinden`ın araştırma eşi"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "ana.bobinDurumlari",
    "tur": "bobin",
    "kaynak": "apps/ui/src/screens/DashboardScreen.tsx",

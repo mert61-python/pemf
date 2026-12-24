@@ -96,6 +96,7 @@
     "benim": "My Sessions",
     "benimEtiket": "My sessions",
     "bilinmeyenHasta": "Unknown Patient",
+    "bosArastirma": "You can start an experiment from the Experiment (AI Pro) screen.",
     "cokKayit": "Too many records",
     "csvIndirTumu": "Download as Excel · all sessions",
     "csvIndir_one": "Download as Excel · {{count}} session",

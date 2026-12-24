@@ -576,7 +576,8 @@ export function TreatmentHistoryScreen() {
           {/* UX-079: ilk seans yolu — yalnız Kontrol'e girebilen profilde (ev sahibi giremez → yalnız ileti; `config/access`). */}
           {gecmisBos && myEmail && canAccess(userMode, "control") ? (
             <>
-              <Text style={[styles.muted, { textAlign: "center" }]}>{t("ana.kontrolPanelinden")}</Text>
+              {/* INC-D-57 (Y681): araştırmada ipucu düğmeyle AYNI adı söyler ("Deney (AI Pro)") — "Seans ekranı" demez (K-5 kritik eş). */}
+              <Text style={[styles.muted, { textAlign: "center" }]}>{isResearcher ? t("seans.gecmis.bosArastirma") : t("ana.kontrolPanelinden")}</Text>
               <TouchableOpacity
                 style={[styles.btnPrimary, styles.bosDugme]}
                 onPress={() => navigateTo("control")}

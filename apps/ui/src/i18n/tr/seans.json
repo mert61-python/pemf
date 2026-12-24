@@ -96,6 +96,7 @@
     "benim": "Benim Seanslarım",
     "benimEtiket": "Benim seanslarım",
     "bilinmeyenHasta": "Bilinmeyen Hasta",
+    "bosArastirma": "Deney (AI Pro) ekranından deney başlatabilirsiniz.",
     "cokKayit": "Çok fazla kayıt",
     "csvIndirTumu": "Excel olarak indir · tüm seanslar",
     "csvIndir_one": "Excel olarak indir · {{count}} seans",
