@@ -5217,7 +5217,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
       {!imageUri && !isLive && (
         <View style={styles.photoGuide}>
           <Text style={styles.photoGuideTitle}>{t("ai.organ.nasil")}</Text>
-          <Text style={styles.photoGuideItem}><Trans i18nKey="ai.organ.ipucuTekKare" components={{ kalin: <Text style={styles.photoGuideBold} /> }} /></Text>
+          <Text style={styles.photoGuideItem}><Trans i18nKey="ai.organ.ipucuTekKare" values={{ galeri: galeriEtiketi() }} components={{ kalin: <Text style={styles.photoGuideBold} /> }} /></Text>
           <Text style={styles.photoGuideItem}><Trans i18nKey="ai.organ.ipucuCanli" components={{ kalin: <Text style={styles.photoGuideBold} /> }} /></Text>
           <Text style={styles.photoGuideItem}>{t("ai.organ.ipucuTum")}</Text>
           <Text style={styles.photoGuideItem}>{t("ai.organ.ipucuAruco")}</Text>

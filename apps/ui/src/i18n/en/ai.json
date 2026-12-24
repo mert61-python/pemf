@@ -984,7 +984,7 @@
     "guvenilir": "The organs were located reliably. The list below gives each organ's 3D position (cm) and confidence level.",
     "ipucuAruco": "• If the cabin has an ArUco marker, the 3D position is given in cabin coordinates",
     "ipucuCanli": "• Frame the cat with <kalin>Live Camera</kalin>; the organ map updates every few seconds",
-    "ipucuTekKare": "• Analyze a single frame with <kalin>Choose from Gallery</kalin> or <kalin>Take Photo</kalin>",
+    "ipucuTekKare": "• Analyze a single frame with <kalin>{{galeri}}</kalin> or <kalin>Take Photo</kalin>",
     "ipucuTum": "• Use a sharp side / top view in which the whole cat is visible",
     "kediYok": "Cat not found",
     "konumGovde": "({{x}}, {{y}}, {{z}}) cm · relative to the cat's body — uncalibrated (not a cabin position)",

@@ -984,7 +984,7 @@
     "guvenilir": "Organlar güvenilir şekilde konumlandı. Aşağıdaki listede her organın 3B konumu (cm) ve güven düzeyi var.",
     "ipucuAruco": "• Kabinde ArUco işaretçi varsa 3B konum kabin koordinatında verilir",
     "ipucuCanli": "• <kalin>Canlı Kamera</kalin> ile kediyi kadraja alın; organ haritası her birkaç saniyede güncellenir",
-    "ipucuTekKare": "• <kalin>Galeriden Seç</kalin> veya <kalin>Fotoğraf Çek</kalin> ile tek kare analiz edin",
+    "ipucuTekKare": "• <kalin>{{galeri}}</kalin> veya <kalin>Fotoğraf Çek</kalin> ile tek kare analiz edin",
     "ipucuTum": "• Kedinin tümü görünür, yandan/üstten net bir görüntü kullanın",
     "kediYok": "Kedi bulunamadı",
     "konumGovde": "({{x}}, {{y}}, {{z}}) cm · kedinin gövdesine göre — kalibrasyonsuz (kabin konumu değil)",
