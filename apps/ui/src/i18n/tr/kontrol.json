@@ -116,6 +116,8 @@
     "durmusBobinSeansta": "Bobin {{bobinler}} durmuş — \"{{uygula}}\" durmuş bobini yeniden başlatmaz (yalnız çalışan bobinleri günceller). Yeniden başlatmak için seansı \"{{durdur}}\" ile bitirip \"{{baslat}}\" ile yeniden başlatın.",
     "gecersizDeger": "Geçersiz değer",
     "gecersizDegerGovde": "\"{{raw}}\" sayı olarak okunamadı. Lütfen {{key}} alanını kontrol edin.",
+    "gelismisAcik": "Gelişmiş ▾",
+    "gelismisKapali": "Gelişmiş ▸ · duty %{{duty}} · faz {{faz}}°",
     "guncellenemedi": "Parametre güncellenemedi",
     "guncellenemediGovde": "Bir veya daha fazla bobine yeni parametre ULAŞMADI — bobinler ESKİ parametrelerle sürülmeye devam ediyor olabilir.",
     "hastaSecilmedi": "Hasta seçilmedi",

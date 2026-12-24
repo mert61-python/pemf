@@ -740,6 +740,14 @@ export function ControlScreen() {
   // UX-001 (+087, LISTE-243-TAMAM §1-5): not penceresi kendiliğinden AÇILMAZ — seans kartının yerinde isteğe bağlı TEK SATIR, dokununca
   // pencere. Açılan pencere YALNIZ o seansın (kimlik eşitliği): yeni seans biterse satır yeniden sorar, eski "açık" bilgisi taşınmaz.
   const [acikNot, setAcikNot] = useState<ObsSess | null>(null);
+  // UX-006: Manuel toplu satırın "Gelişmiş ▸" katı (duty / faz) — varsayılan KAPALI; açık / kapalı Kontrol belleğinde (AP-B1 deseni: Hastalar'a
+  // gidip dönünce açtığı kat açık kalır).
+  const [gelismisAcik, setGelismisAcik] = useState(() => kontrolHafizasi?.current.gelismisAcik === true);
+  const gelismisDegistir = () => {
+    const yeni = !gelismisAcik;
+    setGelismisAcik(yeni);
+    kontrolHafizasinaYaz(kontrolHafizasi, "gelismisAcik", yeni);
+  };
   // Durdurma turu KAPISI. Ref senkron (iki hızlı basış aynı batch'te state'i görmez); state
   // YALNIZ etiket için. ⚠️ Butonun `disabled`ına EKLENMEZ (sahip kararı: durdurma kontrolü
   // kilitlenmez) — kullanıcı sessizce yutulan bir dokunuş yerine "⏳ Durduruluyor…" görür.
@@ -1013,12 +1021,24 @@ export function ControlScreen() {
           {/* Master controls */}
           <View style={styles.masterCard}>
             <Text style={styles.masterTitle}>{t("kontrol.ekran.topluUygulama")}</Text>
+            {/* UX-006 (Y684 a): üstte Frekans · Süre; duty / faz "Gelişmiş ▸" altında — katlıyken başlık DEĞERLERİ söyler (görünmeyen değerle
+                sürüş olmaz). DUTY / FREKANS SINIRI EKLENMEZ (yalnız yerleşim); sürüş kipi açıkta (kip kolu 2.4.4 — INC-A-44). */}
             <View style={styles.paramRow}>
               <ParamField label={t("kontrol.panel.frekansHz")} value={masterFreq} onChangeText={setMasterFreq} />
-              <ParamField label={t("kontrol.panel.dutyYuzde")} value={masterDuty} onChangeText={setMasterDuty} />
-              <ParamField label={t("kontrol.panel.fazDerece")} value={masterPhase} onChangeText={setMasterPhase} />
               <ParamField label={t("kontrol.panel.sureDk")} value={masterDuration} onChangeText={setMasterDuration} />
             </View>
+            <TouchableOpacity style={styles.gelismisBaslik} onPress={gelismisDegistir} testID="kontrol-gelismis"
+              accessibilityRole="button" accessibilityState={{ expanded: gelismisAcik }}>
+              <Text style={styles.gelismisYazi}>
+                {gelismisAcik ? t("kontrol.ekran.gelismisAcik") : t("kontrol.ekran.gelismisKapali", { duty: masterDuty, faz: masterPhase })}
+              </Text>
+            </TouchableOpacity>
+            {gelismisAcik ? (
+              <View style={styles.paramRow} testID="kontrol-gelismis-icerik">
+                <ParamField label={t("kontrol.panel.dutyYuzde")} value={masterDuty} onChangeText={setMasterDuty} />
+                <ParamField label={t("kontrol.panel.fazDerece")} value={masterPhase} onChangeText={setMasterPhase} />
+              </View>
+            ) : null}
             <CoilSelector coils={coils} selected={selectedCoils} onToggle={toggleCoil} stmConnected={isStmConnected} gorunur={gorunurBobinler} />
             {/* Sürüş kipi TOPLU panelde: bobin başına kip seçilir ama tek bir pakette
                 gider (protokolde tek maske alanı var) → tek yer, tek kaynak. Seans
@@ -1432,6 +1452,9 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   startBtnDisabled: { opacity: 0.4 },
+  // UX-006: "Gelişmiş ▸" başlığı (≥ dokunma hedefi)
+  gelismisBaslik: { minHeight: touch.min, justifyContent: "center" },
+  gelismisYazi: { color: colors.primary, fontSize: typography.body, fontWeight: "700" },
   // UX-001: isteğe bağlı gözlem notu satırı (≥ dokunma hedefi)
   gozlemSatiri: { flexDirection: "row", alignItems: "center", gap: spacing.sm, borderRadius: 10, borderWidth: 1, borderColor: colors.border,
     backgroundColor: "#0f172a" },

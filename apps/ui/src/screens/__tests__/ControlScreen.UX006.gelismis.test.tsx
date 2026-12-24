@@ -1,0 +1,113 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * UX-006 (B3 · Y684 (a) — KISMİ: duty / faz; sürüş kipi katlanması 2.4.4 INC-A-44) — Manuel açılınca duty / faz / PWM ayrıntısı üstte; ilk bakışta
+ * gereken Frekans · Süre · Bobinler aşağıda kalıyordu. KURAL: toplu satırda Frekans + Süre üstte; duty / faz "Gelişmiş ▸" altında, varsayılan
+ * KAPALI; KATLIYKEN başlık güncel duty ve faz DEĞERİNİ söyler (görünmeyen değerle sürüş olmaz); açınca alanlar, değer korunur. DUTY / FREKANS
+ * SINIRI EKLENMEZ. Sürüş kipi açıkta. Açık / kapalı Kontrol belleğinde (AP-B1).
+ */
+let mockKaynak = "literature_exact";
+let mockKanit: string | undefined;
+const mockApiPost = jest.fn(async () => ({
+  status: "success",
+  parameters: { freq: 87, duty: 47, duration: 27, intensity: 1.25, source: mockKaynak, ...(mockKanit ? { evidence: mockKanit } : {}) },
+}));
+
+jest.mock("@/services/apiClient", () => ({
+  apiGet: jest.fn(async () => null),
+  apiPost: (...a: unknown[]) => mockApiPost(...(a as [])),
+  platformAlert: jest.fn(),
+  platformConfirm: jest.fn(async () => true),
+  authHeaders: jest.fn(() => ({})),
+}));
+
+jest.mock("@/hooks/useSessionControl", () => ({
+  useSessionControl: () => ({
+    isActive: false, treatment: null, elapsedSec: 0, remainingSec: 600,
+    loading: false, stopping: false, error: null, lastError: () => null,
+    startSession: jest.fn(), stopSession: jest.fn(), emergencyStop: jest.fn(),
+  }),
+}));
+jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://x/api" } }));
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+
+const mockSnap = {
+  gateway: "online", mqtt: "online", stm: "online",
+  patient: { name: "Boncuk", species: "Kedi", breed: "", owner: "S" },
+  activeTreatment: { isActive: false, mode: "Manuel", frequencyHz: 10, intensityMt: 1, remainingMin: 10, elapsedSec: 0, durationSec: 600 },
+  notifications: [],
+  coils: Array.from({ length: 8 }, (_, i) => ({
+    id: i + 1, running: false, connected: true, freq: 10, duty: 0.2, temperature: 30, objectTemp: 30, magneticMt: 1,
+  })),
+  system: {}, sessions: [],
+};
+jest.mock("@/context/LiveDataContext", () => ({
+  useLiveData: () => ({
+    snapshot: mockSnap, wsConnected: true, connectionQuality: "live", haveRealData: true,
+    telemetryStale: false, sensorHistory: {}, unreadCount: 0, markAllRead: jest.fn(),
+    clearNotifications: jest.fn(), refresh: jest.fn(), reconnect: jest.fn(), aiVisionFresh: false,
+  }),
+}));
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian" }) }));
+jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operator: "Dr. X" }) }));
+let mockHafiza: { current: Record<string, unknown> } | undefined;
+jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigate: jest.fn(), goTo: jest.fn(), kontrolHafizasi: mockHafiza }) }));
+jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
+jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
+jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
+jest.mock("@/components/domain/PatientGate", () => ({
+  PatientGate: ({ children }: { children: React.ReactNode }) => children,
+}));
+
+import { act, fireEvent, render } from "@testing-library/react-native";
+import React from "react";
+
+import { ControlScreen } from "@/screens/ControlScreen";
+
+const manuel = async () => {
+  const u = render(<ControlScreen />);
+  await act(async () => {});
+  fireEvent.press(u.getByText("Manuel"));
+  await act(async () => {});
+  return u;
+};
+
+beforeEach(() => {
+  mockHafiza = undefined;
+});
+
+describe("UX-006 (kısmi) — duty / faz 'Gelişmiş ▸' katında, başlık değeri söyler", () => {
+  it("KRİTİK: varsayılan KATLI — duty / faz alanı YOK, başlık 'Gelişmiş ▸ · duty %25 · faz 0°'; Frekans + Süre üstte", async () => {
+    const u = await manuel();
+    expect(u.queryByLabelText("Duty (%)")).toBeNull();
+    expect(u.queryByLabelText("Faz (°)")).toBeNull();
+    expect(u.queryByText("Gelişmiş ▸ · duty %25 · faz 0°")).not.toBeNull();
+    expect(u.queryAllByLabelText("Frekans (Hz)").length).toBeGreaterThan(0);
+    expect(u.queryAllByLabelText("Süre (dk)").length).toBeGreaterThan(0);
+  });
+
+  it("KRİTİK: aç → alanlar; değer değiştir → kapat → başlık YENİ değeri söyler (görünmeyen değerle sürüş yok)", async () => {
+    const u = await manuel();
+    fireEvent.press(u.getByTestId("kontrol-gelismis"));
+    fireEvent.changeText(u.getByLabelText("Duty (%)"), "40");
+    fireEvent.changeText(u.getByLabelText("Faz (°)"), "90");
+    expect(u.queryByText("Gelişmiş ▾")).not.toBeNull();
+    fireEvent.press(u.getByTestId("kontrol-gelismis"));
+    expect(u.queryByText("Gelişmiş ▸ · duty %40 · faz 90°")).not.toBeNull();
+    fireEvent.press(u.getByTestId("kontrol-gelismis"));
+    expect(u.getByLabelText("Duty (%)").props.value).toBe("40"); // değer korunur
+  });
+
+  it("KARŞIT (AP-B1): açık kat Kontrol belleğinde — ekran sökülüp dönünce AÇIK", async () => {
+    mockHafiza = { current: {} };
+    const u = await manuel();
+    fireEvent.press(u.getByTestId("kontrol-gelismis"));
+    u.unmount();
+    const v = await manuel();
+    expect(v.queryByLabelText("Duty (%)")).not.toBeNull();
+  });
+});

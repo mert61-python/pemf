@@ -83,6 +83,8 @@ async function manuelEkran() {
   const u = render(<ControlScreen />);
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByText(T("kontrol.sekme.manuel"))); });
+  // UX-006 (Y684): duty / faz "Gelişmiş ▸" katında — toplu satırın alanlarına basmadan önce kat açılır (iddialar AYNEN)
+  await act(async () => { fireEvent.press(u.getByTestId("kontrol-gelismis")); });
   return u;
 }
 /** Etiketteki girişler: [0] = Toplu Uygulama, [1..7] = bobin 1..7 panelleri. */

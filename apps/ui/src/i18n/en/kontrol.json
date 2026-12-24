@@ -116,6 +116,8 @@
     "durmusBobinSeansta": "Coil {{bobinler}} is stopped — \"{{uygula}}\" does not restart a stopped coil (it only updates running coils). To restart it, end the session with \"{{durdur}}\" and start again with \"{{baslat}}\".",
     "gecersizDeger": "Invalid value",
     "gecersizDegerGovde": "\"{{raw}}\" could not be read as a number. Please check the {{key}} field.",
+    "gelismisAcik": "Advanced ▾",
+    "gelismisKapali": "Advanced ▸ · duty {{duty}}% · phase {{faz}}°",
     "guncellenemedi": "Parameters could not be updated",
     "guncellenemediGovde": "The new parameters did NOT reach one or more coils — the coils may still be running with the OLD parameters.",
     "hastaSecilmedi": "No patient selected",

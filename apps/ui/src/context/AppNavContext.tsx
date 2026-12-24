@@ -29,6 +29,8 @@ export interface KontrolHafizasi {
   aiPro?: { hedefModeli: string; kosulsuz: boolean; frek: number; duration: string; organId: number };
   /** Y469 (sahip, tezgâh 09-12): Manuel sekmenin "Toplu Uygulama" satırı + bobin seçimi — hasta seçmek için Hastalar'a gidip dönünce SİLİNMEZ. */
   manuel?: { freq: string; duty: string; phase: string; duration: string; secili: number[] };
+  /** UX-006: Manuel toplu satırın "Gelişmiş ▸" katı (duty / faz) açık mı. */
+  gelismisAcik?: boolean;
   /** Y469: bobin kartlarının giriş METİNLERİ (bobin no → frekans / duty / faz / süre). */
   bobinKartlari?: Record<number, { freq: string; duty: string; phase: string; duration: string }>;
 }

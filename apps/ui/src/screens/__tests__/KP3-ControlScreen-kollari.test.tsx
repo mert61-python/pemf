@@ -87,6 +87,8 @@ async function ekran(o: Parameters<typeof snapshot>[0], hasta?: { id: string; na
   return u;
 }
 async function yaz(u: ReturnType<typeof render>, etiket: string, deger: string) {
+  // UX-006 (Y684): toplu satırın duty / faz'ı "Gelişmiş ▸" katında — alan yoksa önce kat açılır (iddialar AYNEN)
+  if (!u.queryByLabelText(etiket) && u.queryByTestId("kontrol-gelismis")) await act(async () => { fireEvent.press(u.getByTestId("kontrol-gelismis")); });
   await act(async () => { fireEvent.changeText(u.getByLabelText(etiket), deger); });
 }
 async function bas(u: ReturnType<typeof render>, metin: string) {

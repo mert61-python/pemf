@@ -88,6 +88,8 @@ async function manuelEkran(s: Sozlesme) {
   const u = render(<ControlScreen />);
   await act(async () => {});
   await bas(u, "kontrol.sekme.manuel");
+  // UX-006 (Y684): duty / faz "Gelişmiş ▸" katında — toplu satırın alanlarına basmadan önce kat açılır (iddialar AYNEN)
+  await act(async () => { fireEvent.press(u.getByTestId("kontrol-gelismis")); });
   return u;
 }
 
