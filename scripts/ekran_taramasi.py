@@ -45,7 +45,7 @@ BOYUTLAR = [
 GENIS_BOYUTLAR = ("tablet", "tablet-yan", "dizustu", "fullhd", "buyuk")
 #: Tabana YAZILMAYAN bulgu türleri (sahip kararı ihlali tabana kilitlenip "bilinen" sayılmasın — her görüldüğünde YENİ).
 KALICI_TURLER = ("hekim-iki-dokunus",)
-#: Veteriner profilinin 10 görünümü: 9 rota (RouteKey — AppShell `menu-<rota>` testID'leri) + B4 Geçmiş'in yapay zekâ SEKMESİ (`rota/sekme`:
+#: Veteriner profilinin 14 görünümü: 9 rota (RouteKey — AppShell `menu-<rota>` testID'leri) + B4 Geçmiş'in yapay zekâ SEKMESİ (`rota/sekme`:
 #: önce `menu-<rota>`, sonra ekran içi `<rota>-sekme-<sekme>` — eski `ai_history` ekranı artık Geçmiş'in sekmesi, ölçüden düşmesin).
 EKRANLAR = [
     "ai",
@@ -58,7 +58,22 @@ EKRANLAR = [
     "kpi",
     "simulator",
     "settings",
+    # INC-A-43 B1 (R4a-12): Ayarlar B5'ten (E:G5b-5) beri seçili TEK bölümü çizer — yalnız `menu-settings` varsayılan "hesap"ı ölçüyordu.
+    # Veteriner profilinin KOŞULSUZ bölümleri (`access.ts` AYAR_BOLUMU_SIRASI.uzman; dil — EN bayrağı, bildirimler — telefon bildirimi
+    # kuruluma bağlı → kimlik yoksa çıkış 2 olurdu, ölçüye alınmaz): önce `menu-settings`, sonra `ayar-bolum-<bölüm>`.
+    "settings/baglanti",
+    "settings/yedek",
+    "settings/hakkinda",
+    "settings/servis",
 ]
+#: Ekran içi alt görünüm kimliği (rota → desen); verilmeyen rotada `<rota>-sekme-<alt>` (B4 Geçmiş).
+ALT_KIMLIK = {"settings": "ayar-bolum-{}"}
+
+
+def _alt_kimlik(rota: str, alt: str) -> str:
+    return ALT_KIMLIK.get(rota, rota + "-sekme-{}").format(alt)
+
+
 #: Profil kartının erişim adı — katalog anahtarı (metin değişse de kapı bağlı kalır).
 PROFIL_ANAHTARI = ("giris", "hosGeldin.veterinerProfilEtiketi")
 
@@ -210,7 +225,7 @@ def plan(ekranlar: list[str]) -> list[str]:
 def _gezinme(ek: str) -> str:
     """Kuru plan satırı: görünümün gezinme kimlikleri (`rota/sekme` → menü + ekran içi sekme)."""
     rota, _, sekme = ek.partition("/")
-    return f"[data-testid=menu-{rota}]" + (f" › [data-testid={rota}-sekme-{sekme}]" if sekme else "")
+    return f"[data-testid=menu-{rota}]" + (f" › [data-testid={_alt_kimlik(rota, sekme)}]" if sekme else "")
 
 
 def menuye_git(js, ek: str, bekle=None) -> bool:
@@ -229,7 +244,7 @@ def menuye_git(js, ek: str, bekle=None) -> bool:
     if not sekme:
         return True
     bekle(0.6)
-    return bool(js(TIK_KIMLIK % json.dumps(f"{rota}-sekme-{sekme}")))
+    return bool(js(TIK_KIMLIK % json.dumps(_alt_kimlik(rota, sekme))))
 
 
 def tara(

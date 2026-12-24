@@ -54,9 +54,15 @@ def test_KRITIK_gezinme_testID_ile_menu_adiyla_DEGIL():
     gecmis = (KOK / "apps/ui/src/screens/GecmisScreen.tsx").read_text(encoding="utf-8")
     erisim = (KOK / "apps/ui/src/config/access.ts").read_text(encoding="utf-8")
     alt = [e for e in et.EKRANLAR if "/" in e]
-    assert alt == ["gecmis/yapayZeka"]
+    assert alt == ["gecmis/yapayZeka", "settings/baglanti", "settings/yedek", "settings/hakkinda", "settings/servis"]
     assert "testID={`gecmis-sekme-${s}`}" in gecmis
     assert re.search(r'export type GecmisSekmesi\s*=[^;]*"yapayZeka"', erisim)
+    # INC-A-43 B1 (R4a-12): Ayarlar bölümleri (B5) — `ayar-bolum-<bölüm>` kimliği ve veteriner profilinin KOŞULSUZ bölümleri
+    liste = (KOK / "apps/ui/src/components/domain/AyarBolumListesi.tsx").read_text(encoding="utf-8")
+    assert "testID={`ayar-bolum-${b}`}" in liste
+    uzman = re.search(r"uzman:\s*\[([^\]]+)\]", erisim).group(1)
+    for e in alt[1:]:
+        assert f'"{e.split("/")[1]}"' in uzman, e
 
 
 def test_KRITIK_UX072_seyrek_ekran_Daha_fazla_acilarak_bulunur():
@@ -105,14 +111,24 @@ def test_KRITIK_UX072_seyrek_ekran_Daha_fazla_acilarak_bulunur():
     grup_var = True
     assert et.menuye_git(js, "gecmis/yapayZeka", bekle=beklenen.append) is False
     assert tiklanan == ["menu-gecmis", "menu-daha-fazla", "menu-gecmis"] and beklenen == [0.6]
+    # INC-A-43 B1: Ayarlar bölümü `ayar-bolum-<bölüm>` ile seçilir (`settings-sekme-*` DEĞİL); bölüm yoksa False (sahte boş ölçü yok)
+    tiklanan.clear()
+    beklenen.clear()
+    gorunen = {"menu-settings", "ayar-bolum-yedek"}
+    assert et.menuye_git(js, "settings/yedek", bekle=beklenen.append) is True
+    assert tiklanan == ["menu-settings", "ayar-bolum-yedek"] and beklenen == [0.6]
+    tiklanan.clear()
+    assert et.menuye_git(js, "settings/servis", bekle=beklenen.append) is False
+    assert tiklanan == ["menu-settings", "ayar-bolum-servis"]
     kabuk = (KOK / "apps/ui/src/components/ui/AppShell.tsx").read_text(encoding="utf-8")
     assert 'testID="menu-daha-fazla"' in kabuk, (
         "AppShell 'Daha fazla' grubu menu-daha-fazla kimliğini taşımıyor — seyrek ekranlara gidilemez"
     )
 
 
-def test_KRITIK_10_ekran_x_7_boyut_ve_profil_katalog_anahtarindan():
-    assert len(et.EKRANLAR) == 10 and len(set(et.EKRANLAR)) == 10
+def test_KRITIK_14_ekran_x_7_boyut_ve_profil_katalog_anahtarindan():
+    # INC-A-43 B1: 10 → 14 (Ayarlar'ın dört koşulsuz bölümü — varsayılan "hesap" düz `settings`)
+    assert len(et.EKRANLAR) == 14 and len(set(et.EKRANLAR)) == 14
     assert [b[0] for b in et.BOYUTLAR] == [
         "telefon",
         "telefon-yan",
@@ -130,6 +146,9 @@ def test_KRITIK_10_ekran_x_7_boyut_ve_profil_katalog_anahtarindan():
     plan = et.plan(["control", "gecmis/yapayZeka"])
     assert any("[data-testid=menu-control]" in s and "telefon 360×800" in s and "buyuk 2560×1340" in s for s in plan)
     assert any("[data-testid=menu-gecmis] › [data-testid=gecmis-sekme-yapayZeka] ×" in s for s in plan)
+    assert any(
+        "[data-testid=menu-settings] › [data-testid=ayar-bolum-servis] ×" in s for s in et.plan(["settings/servis"])
+    )
     assert plan[0].startswith("profil: aria-label")
 
 
