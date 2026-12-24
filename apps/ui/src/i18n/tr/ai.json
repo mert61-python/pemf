@@ -850,9 +850,12 @@
       "ac": "Servis ›",
       "acEtiket": "Kabin servisini aç (kurulum yapan / teknik destek)",
       "baslik": "Kabin servisi",
+      "belirsizKapali": "Kartla bağlantı koptu, bobinlerin durumu bilinmiyor — kabin servisi ve kurulum kart yeniden bağlanınca açılır (ACİL DURDUR her zaman kullanılabilir).",
       "isaretBaslik": "Kabin işaretleri",
       "kim": "Kurulum yapan / teknik destek işleri — günlük deneyde gerekmez.",
-      "surusteKapali": "Bobinler sürülürken kabin servisi ve kurulum açılmaz — önce sürüşü durdurun (ACİL DURDUR her zaman açık)."
+      "pencereKilitli": "Donanım sürülürken ya da durumu belirsizken bu penceredeki işlemler kilitli (ACİL DURDUR her zaman kullanılabilir).",
+      "surusteKapali": "Bobinler sürülürken kabin servisi ve kurulum açılmaz — önce sürüşü durdurun (ACİL DURDUR her zaman kullanılabilir).",
+      "teyitsizKapali": "Durdurma kartça henüz doğrulanmadı — kabin servisi ve kurulum doğrulama gelince açılır (ACİL DURDUR her zaman kullanılabilir)."
     },
     "solCm": "Sol — profilin iç çıkıntısına (cm)",
     "sonuc": {

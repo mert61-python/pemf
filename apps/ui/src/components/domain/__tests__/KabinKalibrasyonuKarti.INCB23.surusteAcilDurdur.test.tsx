@@ -41,7 +41,7 @@ const HAZIR = { var: true, gecerli: true, kaynak: "isaret", tarih: "2026-12-23T1
 const YOK = { var: false, gecerli: false, kaynak: null, hataMetni: "Kalibrasyon yok", isaret: null };
 const BOSTA = { stm: "online", coils: [{ id: 1, running: false }], activeTreatment: { isActive: false } };
 const MANUEL = { stm: "online", coils: [{ id: 1, running: true }], activeTreatment: { isActive: false } };
-const NEDEN = "Bobinler sürülürken kabin servisi ve kurulum açılmaz — önce sürüşü durdurun (ACİL DURDUR her zaman açık).";
+const NEDEN = "Bobinler sürülürken kabin servisi ve kurulum açılmaz — önce sürüşü durdurun (ACİL DURDUR her zaman kullanılabilir)."; // INC-B-32 MET-2 (TR DEĞİŞTİ)
 
 beforeEach(() => {
   mockSnap = BOSTA;

@@ -28,7 +28,13 @@ const IS_WEB = Platform.OS === "web";
  * DURDUR'un (`GlobalEmergencyStop`) görünme koşullarıyla AYNI kaynaklar (bobin / seans · STM belirsizliği · modül sürüşü · teyitsiz durdurma,
  * Y227). YÖNETİMSEL bir yüzeyi kapamak içindir; ACİL DURDUR yolunu hiçbir koşulda kapılamaz.
  */
-export function useKabinSurusu(): boolean {
+/**
+ * INC-B-31 I18N-1 (Y670): kilidin NEDENİ — dört kol tek cümleyle "önce sürüşü durdurun" diyordu; STM belirsizken ya da durdurma teyit
+ * beklerken çare durdurmak DEĞİL. Öncelik: teyitsiz durdurma > STM belirsiz > sürüş (bobin / seans / modül). Kilidin kendisi AYNEN.
+ */
+export type KabinKilitNedeni = "surus" | "belirsiz" | "teyitsiz" | null;
+
+export function useKabinSurusuNedeni(): KabinKilitNedeni {
   const { snapshot, donanimBelirsiz } = useLiveData();
   const calisiyor = useDonanimCalisiyor();
   // INC-B-30 (Y670): STM belirsizliği UYGULAMA BOYU kilitten (sağlayıcı; HesapMenusu / useTeardownGuard ile aynı kaynak). Bileşen başına
@@ -36,7 +42,13 @@ export function useKabinSurusu(): boolean {
   const belirsiz = donanimBelirsiz === true;
   const modul = useModulSuruyor();
   const teyitsiz = snapshot?.estopTeyit?.teyitli === false && snapshot.estopTeyit.calisiyordu !== false;
-  return calisiyor || belirsiz || modul || teyitsiz;
+  if (teyitsiz) return "teyitsiz";
+  if (belirsiz) return "belirsiz";
+  return calisiyor || modul ? "surus" : null;
+}
+
+export function useKabinSurusu(): boolean {
+  return useKabinSurusuNedeni() !== null;
 }
 
 /**

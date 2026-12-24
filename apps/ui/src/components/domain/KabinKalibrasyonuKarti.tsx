@@ -33,7 +33,7 @@ import {
 import { KabinKamerasiKarti } from "@/components/domain/KabinKamerasiKarti";
 import { kabinKamerasiKullanilir } from "@/components/domain/AnalizKosulu";
 import { KabinKurulumSihirbazi, type KurulumAdimi } from "@/components/domain/KabinKurulumSihirbazi";
-import { KabinServisi, useKabinSurusu } from "@/components/domain/KabinServisi";
+import { KabinServisi, useKabinSurusuNedeni } from "@/components/domain/KabinServisi";
 import { tarihSaatMetni } from "@/utils/tarihBicimi";
 
 type Kip = "kalibrasyon" | "dogrulama";
@@ -183,7 +183,8 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
   const [kurulumAcik, setKurulumAcik] = useState(false);
   // INC-B-23 (Y660, YÜKSEK — Y221): donanım AI Pro DIŞINDAN sürülürken / durumu belirsizken (Manuel, Otomatik, başka istemci, modül) bu iki
   // tam ekran pencere AÇILMAZ (düğmeler pasif + neden); açıkken sürüş başlarsa pencere kendi ACİL DURDUR'unu çizer (web) ya da kapanır (native).
-  const surus = useKabinSurusu();
+  const kilitNedeni = useKabinSurusuNedeni(); // INC-B-31 I18N-1: neden başına doğru eylem metni
+  const surus = kilitNedeni !== null;
   const servisiKapat = useCallback(() => setServisAcik(false), []);
   const [denetleniyor, setDenetleniyor] = useState(false);
   const [isaretKare, setIsaretKare] = useState<{ b64: string; w: number; h: number; zaman: string | null; saat: string } | null>(null);
@@ -671,9 +672,17 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
   const kurulumGerekli = !!durum && !durum.gecerli;
   const isaretGunluk = !!durum?.gecerli && isr?.gecerli !== true;
   const dogrulaGunluk = eskiUyari;
-  const surusEngeli = (testID: string) => (
+  // INC-B-31 I18N-1 · INC-B-32 MET-2: neden başına eylem (sürüş → durdurun · STM belirsiz → kart bağlanınca · teyitsiz → doğrulama
+  // gelince); açık PENCERENİN içinde "açılmaz" değil "bu penceredeki işlemler kilitli". Dördü de "ACİL DURDUR her zaman kullanılabilir".
+  const surusEngeli = (testID: string, pencerede = false) => (
     <Text style={[styles.not, styles.dikkat]} testID={testID}>
-      {t("ai.kalibrasyon.servis.surusteKapali")}
+      {pencerede
+        ? t("ai.kalibrasyon.servis.pencereKilitli")
+        : kilitNedeni === "teyitsiz"
+          ? t("ai.kalibrasyon.servis.teyitsizKapali")
+          : kilitNedeni === "belirsiz"
+            ? t("ai.kalibrasyon.servis.belirsizKapali")
+            : t("ai.kalibrasyon.servis.surusteKapali")}
     </Text>
   );
   const mesajSatiri = mesaj ? (
@@ -1142,7 +1151,7 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
       >
         <Text style={styles.baglanti}>{t("ai.kalibrasyon.kurulum.yenidenAc")}</Text>
       </TouchableOpacity>
-      {surus ? surusEngeli("kabin-servisi-surus-engeli") : null}
+      {surus ? surusEngeli("kabin-servisi-surus-engeli", true) : null}
       {mesajSatiri}
     </View>
   );

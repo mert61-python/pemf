@@ -850,9 +850,12 @@
       "ac": "Service ›",
       "acEtiket": "Open cabin service (installer / technical support)",
       "baslik": "Cabin service",
+      "belirsizKapali": "The connection to the board was lost and the coil state is unknown — cabin service and setup open once the board reconnects (EMERGENCY STOP is always available).",
       "isaretBaslik": "Cabin markers",
       "kim": "Tasks for the installer / technical support — not needed for daily experiments.",
-      "surusteKapali": "Cabin service and setup cannot be opened while the coils are being driven — stop the drive first (EMERGENCY STOP is always available)."
+      "pencereKilitli": "While the hardware is being driven or its state is unknown, the actions in this window are locked (EMERGENCY STOP is always available).",
+      "surusteKapali": "Cabin service and setup cannot be opened while the coils are being driven — stop the drive first (EMERGENCY STOP is always available).",
+      "teyitsizKapali": "The board has not confirmed the stop yet — cabin service and setup open once it is confirmed (EMERGENCY STOP is always available)."
     },
     "solCm": "Left — to the profile's inner lip (cm)",
     "sonuc": {
