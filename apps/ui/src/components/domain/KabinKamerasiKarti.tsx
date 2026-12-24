@@ -126,6 +126,13 @@ export function KabinKamerasiKarti({ kilitli = false, ozet = false, sorun = fals
     if (sorun) void yukle();
   }, [sorun, yukle]);
 
+  // INC-B-24 (c) · INC-B-32 VG-1: seçimi değiştiren eylemden (seçim / tarama) sonra aynı ekrandaki ÖBÜR örnekler sunucudan yeniden okur
+  const oburOrnekleriTazele = () => {
+    secimIzleyicileri.forEach((f) => {
+      if (f !== kendiIzleyicisi.current) f();
+    });
+  };
+
   const tara = async () => {
     /* istanbul ignore if -- ULASILAMAZ: Tara düğmesi kilitliyken pasif (tek çağıran) */
     if (kilitli) return;
@@ -141,6 +148,7 @@ export function KabinKamerasiKarti({ kilitli = false, ozet = false, sorun = fals
         setAdaylar(r.kameralar);
         setSecili(r.secili);
         baglantiyiAl(r); // AP-23: takıldıysa "BAĞLI DEĞİL"den çıkar
+        oburOrnekleriTazele(); // INC-B-32 VG-1: tarama da seçimi / bağlılığı değiştirebilir (kamera takıldı) → öbür örnekler yeniden okur
       }
     } finally {
       setTaraniyor(false);
@@ -156,9 +164,7 @@ export function KabinKamerasiKarti({ kilitli = false, ozet = false, sorun = fals
       setOdak(null); // yeni kamera henüz açılmadı → odak bilinmiyor
       emitToast(t("ayarlar.kabinKamerasi.secildi", { indeks }), "success");
       baglantiyiAl(r); // AP-23: yeni seçimin bağlantı durumu
-      secimIzleyicileri.forEach((f) => {
-        if (f !== kendiIzleyicisi.current) f(); // INC-B-24 (c): aynı ekrandaki öbür örnekler
-      });
+      oburOrnekleriTazele(); // INC-B-24 (c): aynı ekrandaki öbür örnekler
     }
   };
 

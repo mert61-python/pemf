@@ -90,3 +90,24 @@ it("INC-B-24 (c): sökülen örnek izleyiciden çıkar (sonraki seçim onu okutm
   await act(async () => { fireEvent.press(v.getByTestId("kabin-kamerasi-sec-1")); });
   expect(mockGet.mock.calls.length).toBe(okuma);
 });
+
+// INC-B-32 VG-1 (Y675; R4a-10 — DÜŞÜK, GEÇ GELEN VERİ): tarama da sunucudaki seçimi / bağlılığı değiştirebilir (kamera takıldı, ayardaki
+// kamera bulundu) → öbür örnekler yalnız `sec`te değil TARAMADAN SONRA da yeniden okur.
+it("KRİTİK INC-B-32 VG-1 (sıra): sihirbazda 'Kameraları tara' seçili kamerayı BULUR → paneldeki özet kart yeniden okur ve kalkar", async () => {
+  const u = await ciz();
+  expect(within(u.getByTestId("panel")).getByTestId("kabin-kamerasi-secilmedi")).toBeTruthy();
+  sunucuSecili = SECIM; // kamera sonradan takıldı: sunucu taramada ayardaki kamerayı buldu
+  const okuma = mockGet.mock.calls.length;
+  await act(async () => { fireEvent.press(within(u.getByTestId("sihirbaz")).getByTestId("kabin-kamerasi-tara")); });
+  await act(async () => { await Promise.resolve(); });
+  expect(mockGet.mock.calls.length).toBe(okuma + 1); // yalnız panel okudu (tarayan örnek kendi yanıtını kullanır)
+  expect(within(u.getByTestId("panel")).queryByTestId("kabin-kamerasi-bolumu")).toBeNull();
+});
+
+it("INC-B-32 VG-1: tarama yanıtsız (sunucu hatası) → öbür örnek yeniden OKUMAZ", async () => {
+  const u = await ciz();
+  mockPost.mockImplementation(async () => null);
+  const okuma = mockGet.mock.calls.length;
+  await act(async () => { fireEvent.press(within(u.getByTestId("sihirbaz")).getByTestId("kabin-kamerasi-tara")); });
+  expect(mockGet.mock.calls.length).toBe(okuma);
+});
