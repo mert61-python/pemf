@@ -32,7 +32,6 @@ export function useYeniSurumBildirimi(g: YeniSurumGirdisi): void {
   const sonDenetim = useRef(0);
 
   useEffect(() => {
-    if (g.onPlanda) return;
     const uygun = () => ref.current.istenir && !ref.current.mesgul && !ref.current.onPlanda;
     const simdi = Date.now();
     if (!uygun() || (sonDenetim.current > 0 && simdi - sonDenetim.current < DENETIM_ARALIGI_MS)) return;

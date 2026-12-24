@@ -16375,6 +16375,28 @@
    "birlesikIstisna": [],
    "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
   },
+  "apps/ui/src/hooks/useBaglantiBildirimi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-22 / BLD-9 (R243 D:G6a2) yeni dosya — metinler `bildirim.baglanti.*` katalogundan"
+  },
+  "apps/ui/src/hooks/useYeniSurumBildirimi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-22 / BLD-11 (R243 D:G6a2) yeni dosya — metin `bildirim.yeniSurum` katalogundan"
+  },
   "apps/ui/src/hooks/useCihazBildirimi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
