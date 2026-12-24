@@ -45,12 +45,17 @@ BOYUTLAR = [
 GENIS_BOYUTLAR = ("tablet", "tablet-yan", "dizustu", "fullhd", "buyuk")
 #: Tabana YAZILMAYAN bulgu türleri (sahip kararı ihlali tabana kilitlenip "bilinen" sayılmasın — her görüldüğünde YENİ).
 KALICI_TURLER = ("hekim-iki-dokunus",)
-#: Veteriner profilinin 14 görünümü: 9 rota (RouteKey — AppShell `menu-<rota>` testID'leri) + B4 Geçmiş'in yapay zekâ SEKMESİ (`rota/sekme`:
+#: Veteriner profilinin 16 görünümü: 9 rota (RouteKey — AppShell `menu-<rota>` testID'leri) + B4 Geçmiş'in yapay zekâ SEKMESİ (`rota/sekme`:
 #: önce `menu-<rota>`, sonra ekran içi `<rota>-sekme-<sekme>` — eski `ai_history` ekranı artık Geçmiş'in sekmesi, ölçüden düşmesin).
 EKRANLAR = [
     "ai",
     "dashboard",
     "control",
+    # INC-A-56 (2) (Y701 · R4a16-TD-1 / BUT-1): UX-005'ten beri Kontrol "Hazır ayar" sekmesiyle açılır — Manuel (iki Başlat, Parametreleri
+    # Uygula, Gelişmiş ▸, 7 bobin kartı) ve AI Pro sekmesi HİÇ ölçülmüyordu. Düz `control` ÖNCE (Kontrol belleği boşken varsayılan sekme),
+    # sonra `kontrol-sekme-<sekme>`.
+    "control/manual",
+    "control/aipro",
     "patients",
     "sensors",
     "gecmis",
@@ -67,7 +72,7 @@ EKRANLAR = [
     "settings/servis",
 ]
 #: Ekran içi alt görünüm kimliği (rota → desen); verilmeyen rotada `<rota>-sekme-<alt>` (B4 Geçmiş).
-ALT_KIMLIK = {"settings": "ayar-bolum-{}"}
+ALT_KIMLIK = {"settings": "ayar-bolum-{}", "control": "kontrol-sekme-{}"}
 
 
 def _alt_kimlik(rota: str, alt: str) -> str:

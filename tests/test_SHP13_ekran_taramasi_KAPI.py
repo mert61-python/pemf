@@ -54,14 +54,22 @@ def test_KRITIK_gezinme_testID_ile_menu_adiyla_DEGIL():
     gecmis = (KOK / "apps/ui/src/screens/GecmisScreen.tsx").read_text(encoding="utf-8")
     erisim = (KOK / "apps/ui/src/config/access.ts").read_text(encoding="utf-8")
     alt = [e for e in et.EKRANLAR if "/" in e]
-    assert alt == ["gecmis/yapayZeka", "settings/baglanti", "settings/yedek", "settings/hakkinda", "settings/servis"]
+    assert alt == [
+        "control/manual",
+        "control/aipro",
+        "gecmis/yapayZeka",
+        "settings/baglanti",
+        "settings/yedek",
+        "settings/hakkinda",
+        "settings/servis",
+    ]
     assert "testID={`gecmis-sekme-${s}`}" in gecmis
     assert re.search(r'export type GecmisSekmesi\s*=[^;]*"yapayZeka"', erisim)
     # INC-A-43 B1 (R4a-12): Ayarlar bölümleri (B5) — `ayar-bolum-<bölüm>` kimliği ve veteriner profilinin KOŞULSUZ bölümleri
     liste = (KOK / "apps/ui/src/components/domain/AyarBolumListesi.tsx").read_text(encoding="utf-8")
     assert "testID={`ayar-bolum-${b}`}" in liste
     uzman = re.search(r"uzman:\s*\[([^\]]+)\]", erisim).group(1)
-    for e in alt[1:]:
+    for e in [a for a in alt if a.startswith("settings/")]:
         assert f'"{e.split("/")[1]}"' in uzman, e
 
 
@@ -120,15 +128,29 @@ def test_KRITIK_UX072_seyrek_ekran_Daha_fazla_acilarak_bulunur():
     tiklanan.clear()
     assert et.menuye_git(js, "settings/servis", bekle=beklenen.append) is False
     assert tiklanan == ["menu-settings", "ayar-bolum-servis"]
+    # INC-A-56 (2): Kontrol sekmesi `kontrol-sekme-<sekme>` ile seçilir (ControlScreen TABS testID'leri — kaynakta VAR olmalı)
+    tiklanan.clear()
+    gorunen = {"menu-control", "kontrol-sekme-manual"}
+    assert et.menuye_git(js, "control/manual", bekle=beklenen.append) is True
+    assert tiklanan == ["menu-control", "kontrol-sekme-manual"]
+    kontrol = (KOK / "apps/ui/src/screens/ControlScreen.tsx").read_text(encoding="utf-8")
+    assert "testID={`kontrol-sekme-${tab.key}`}" in kontrol
+    for sekme in ("manual", "aipro"):
+        assert f'key: "{sekme}"' in kontrol, f"Kontrol TABS'ta '{sekme}' sekmesi yok — tarama ölçemez"
     kabuk = (KOK / "apps/ui/src/components/ui/AppShell.tsx").read_text(encoding="utf-8")
     assert 'testID="menu-daha-fazla"' in kabuk, (
         "AppShell 'Daha fazla' grubu menu-daha-fazla kimliğini taşımıyor — seyrek ekranlara gidilemez"
     )
 
 
-def test_KRITIK_14_ekran_x_7_boyut_ve_profil_katalog_anahtarindan():
+def test_KRITIK_16_ekran_x_7_boyut_ve_profil_katalog_anahtarindan():
     # INC-A-43 B1: 10 → 14 (Ayarlar'ın dört koşulsuz bölümü — varsayılan "hesap" düz `settings`)
-    assert len(et.EKRANLAR) == 14 and len(set(et.EKRANLAR)) == 14
+    # INC-A-56 (2) (Y701 · R4a16-TD-1 / BUT-1): 14 → 16 — UX-005'ten beri Kontrol "Hazır ayar" sekmesiyle açılır; Manuel (iki Başlat,
+    # Parametreleri Uygula, Gelişmiş ▸, 7 bobin kartı) ve AI Pro sekmesi ölçülmüyordu. Düz `control` İLK (bellek boşken varsayılan sekme).
+    assert len(et.EKRANLAR) == 16 and len(set(et.EKRANLAR)) == 16
+    i = et.EKRANLAR.index("control")
+    assert et.EKRANLAR[i + 1 : i + 3] == ["control/manual", "control/aipro"]
+    assert et._alt_kimlik("control", "manual") == "kontrol-sekme-manual"
     assert [b[0] for b in et.BOYUTLAR] == [
         "telefon",
         "telefon-yan",
