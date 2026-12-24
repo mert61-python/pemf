@@ -2367,6 +2367,20 @@
    "kritik": true,
    "muaf": [
     {
+     "metin": "Seans Bekleniyor",
+     "gerekce": "TR KALDIRILDI — INC-D-61 (Y691): UX-005'ten sonra hiç çizilmeyen boşta kolu silindi; bilinçli kaldırma, gerileme değil",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "Parametreleri ayarlayıp seansı başlatın.",
+     "gerekce": "TR KALDIRILDI — INC-D-61 (Y691): UX-005'ten sonra hiç çizilmeyen boşta kolu silindi; bilinçli kaldırma, gerileme değil",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
      "metin": "{{frekans}} Hz",
      "gerekce": "birim biçimi (\"N Hz\") — sayı + birim, kullanıcı metni değil",
      "turler": [
@@ -2685,6 +2699,13 @@
       "ana.kontrolPanelinden"
      ],
      "gerekce": "TR DEĞİŞTİ — INC-D-40 (Y646 / Y663: menüdeki gerçek ad 'Seans'; K-5 listesinde kalır; R243 D:G6a)"
+    },
+    {
+     "once": "Aktif hasta yok — hasta seçip seans başlatınca burada görünür.",
+     "sonra": [
+      "ana.aktifHastaYok"
+     ],
+     "gerekce": "TR DEĞİŞTİ — INC-D-61 (Y691): satır artık yalnız seans dışında enerjili donanım kartında; 'seans başlatınca görünür' çalışan bobinle çelişiyordu (K-5 listesinde kalır; R243 D:G6a2)"
     }
    ],
    "not": ""

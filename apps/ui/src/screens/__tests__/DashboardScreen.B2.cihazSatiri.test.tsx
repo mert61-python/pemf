@@ -196,7 +196,7 @@ describe("SHP-12 b — ölçüler tek sıra, boş hasta alanı '·' / 'Sahip:' b
     mockSnap = anlik({ coils: bobinler(1) });
     u.rerender(<DashboardScreen />);
     // hasta bağlamı dışında enerjili donanım: eski "Hasta Özeti"nin bilgisi (kritik `ana.aktifHastaYok`)
-    expect(u.getByTestId("ana-durum-hasta").props.children).toBe("Aktif hasta yok — hasta seçip seans başlatınca burada görünür.");
+    expect(u.getByTestId("ana-durum-hasta").props.children).toBe("Aktif hasta yok."); // INC-D-61: bobin çalışırken "seans başlatınca görünür" demez
     expect(u.queryByText(/Sahip:/)).toBeNull();
   });
 });

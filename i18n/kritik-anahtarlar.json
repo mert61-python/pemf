@@ -1166,20 +1166,6 @@
   },
   {
    "yuzey": "arayuz",
-   "anahtar": "seans.kart.bekleniyor",
-   "tur": "seans",
-   "kaynak": "apps/ui/src/components/domain/SessionProgressCard.tsx",
-   "aciklama": "K-5 bekleyen: Seans Bekleniyor"
-  },
-  {
-   "yuzey": "arayuz",
-   "anahtar": "seans.kart.bekleniyorAlt",
-   "tur": "seans",
-   "kaynak": "apps/ui/src/components/domain/SessionProgressCard.tsx",
-   "aciklama": "K-5 bekleyen: Parametreleri ayarlayıp seansı başlatın."
-  },
-  {
-   "yuzey": "arayuz",
    "anahtar": "seans.kart.aktifSeans",
    "tur": "seans",
    "kaynak": "apps/ui/src/components/domain/SessionProgressCard.tsx",
@@ -1239,7 +1225,7 @@
    "anahtar": "ana.aktifHastaYok",
    "tur": "seans",
    "kaynak": "apps/ui/src/screens/DashboardScreen.tsx",
-   "aciklama": "K-5 bekleyen: Aktif hasta yok — hasta seçip seans başlatınca burada görünü"
+   "aciklama": "Ana Ekran: seans bağlamı dışında enerjili donanım kartında hasta satırı (INC-D-61: eski ikinci cümle çalışan bobinle çelişiyordu)"
   },
   {
    "yuzey": "arayuz",

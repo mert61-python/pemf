@@ -1,6 +1,6 @@
 {
   "aktifFrekans": "Active Frequency",
-  "aktifHastaYok": "No active patient — it will appear here once you select a patient and start a session.",
+  "aktifHastaYok": "No active patient.",
   "aktifSeans": "Active Session",
   "bagliBobin": "Connected Coils",
   "bagliSayisi": "{{bagli}}/{{toplam}} Connected",

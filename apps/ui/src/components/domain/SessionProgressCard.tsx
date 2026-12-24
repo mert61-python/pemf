@@ -148,15 +148,8 @@ export function SessionProgressCard({
     return () => loop.stop();
   }, [isActive, stale]);
 
-  if (!isActive) {
-    return (
-      <View style={styles.idleCard}>
-        <Text style={styles.idleIcon}>⚡</Text>
-        <Text style={styles.idleTitle}>{t("seans.kart.bekleniyor")}</Text>
-        <Text style={styles.idleSubtitle}>{t("seans.kart.bekleniyorAlt")}</Text>
-      </View>
-    );
-  }
+  // INC-D-61: kart yalnız etkin seansta çizilir (UX-005; Kontrol ve Ana Ekran da öyle çağırır) — etkin değilken "AKTİF SEANS" asla görünmez.
+  if (!isActive) return null;
 
   return (
     <View style={styles.card}>
@@ -273,18 +266,6 @@ function ParamChip({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  idleCard: {
-    backgroundColor: "#1e293b",
-    borderRadius: 16,
-    padding: spacing.xl,
-    alignItems: "center",
-    borderWidth: 1,
-    borderStyle: "dashed",
-    borderColor: "#334155",
-  },
-  idleIcon: { fontSize: rf(36), marginBottom: spacing.sm },
-  idleTitle: { color: colors.text, fontWeight: "700", fontSize: typography.subtitle },
-  idleSubtitle: { color: colors.textMuted, fontSize: typography.small, marginTop: spacing.xs, textAlign: "center" },
 
   card: {
     backgroundColor: "#0f1729",
