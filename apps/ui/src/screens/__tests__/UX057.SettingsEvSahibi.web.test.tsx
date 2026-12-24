@@ -180,8 +180,13 @@ it("profil SEÇİLMEDEN (userMode null) bağlantı bölümü KALIR — eşleşti
 
 // INC-E-34 (3) (Y679, E-G5b-5 PUI-6): UX-057'den beri ev sahibinin Ayarlar'ında cihaz bölümü yok; üst satır yine de "cihaz bağlantı ayarları"
 // vaat ediyordu. Alt başlık profile göre: ev sahibinde cihazsız metin; bağlantı bölümü olan profillerde (uzman / profilsiz) eskisi AYNEN.
-it("KRİTİK INC-E-34 (3): ev sahibinde alt başlık cihaz bağlantısı VAAT ETMEZ; veteriner ve profilsizde eski metin aynen", async () => {
+// INC-E-37 (8) (Y685, erken inceleme E-G5b-5b UI-3): gerekçe ("ev sahibinde cihaz bölümü yok") yalnız telefon / tarayıcı kolunda doğru —
+// INC-E-35'ten beri cihazın kendi ekranında ev sahibine "Telefonlar" var. İddia o kola daraltıldı (cihaz ekranı varsayılanı mockYerel = true idi).
+it("KRİTİK INC-E-34 (3): telefonda / tarayıcıda ev sahibinin alt başlığı cihaz bağlantısı VAAT ETMEZ; veteriner ve profilsizde eski metin aynen", async () => {
+  mockYerel = false; // backend bu makinede DEĞİL — ev sahibinde bağlantı bölümü yok (UX-057)
   await ekran();
+  expect(liste()).not.toContain(t("ayarlar.bolum.telefonlar")); // ARA: gerçekten cihaz bölümsüz kol
+  expect(liste()).not.toContain(t("ayarlar.bolum.baglanti"));
   expect(s.metin()).not.toContain(t("ayarlar.altBaslik"));
   expect(s.metin()).toContain(t("ayarlar.altBaslikEvSahibi"));
   expect(t("ayarlar.altBaslikEvSahibi")).not.toMatch(/cihaz|bağlantı/i);
