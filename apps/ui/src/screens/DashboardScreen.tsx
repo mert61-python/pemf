@@ -168,7 +168,7 @@ export function DashboardScreen() {
   // durdurmada ve ACİL DURDUR mandalı kuruluyken açılmaz; enerjili bobin varken görünmez).
   // INC-A-40 (VG-1): not YALNIZ bu kartın Durdur'unda sorulur (benimsenen seansta oradaki hekimin notu ezilmez); ad SEANSIN hastasından
   // (canlı durum) — son seçilen hasta başka hayvan olabilir.
-  const { gozlem, kapat: gozlemKapat, kendiDurdurmaBasildi } = useGozlemNotuKenari({
+  const { gozlem, kapat: gozlemKapat, kendiDurdurmaBasildi, kendiDurdurmaGeriAl } = useGozlemNotuKenari({
     isActive: seansAktif,
     treatment,
     patientName: snapshot.patient?.name || "",
@@ -178,7 +178,12 @@ export function DashboardScreen() {
   });
   const kartDurdur = () => {
     kendiDurdurmaBasildi();
-    return stopSession();
+    const sonuc = stopSession();
+    // INC-A-53 (2b): durdurma başarısızsa (false — ağ / 5xx, seans sürer) "kendi durdurdum" işareti geri alınır.
+    void Promise.resolve(sonuc).then((ok) => {
+      if (ok === false) kendiDurdurmaGeriAl();
+    });
+    return sonuc;
   };
   // INC-A-49 (UX-001 +087, Y691): Kontrol'deki gibi pencere KENDİLİĞİNDEN açılmaz — kartın yerinde isteğe bağlı tek satır; satıra
   // dokununca O seansın penceresi açılır. Kimlik karşılaştırması: `gozlem` her seansta yeni nesne → eski "açık" bilgisi taşınmaz.

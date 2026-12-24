@@ -57,6 +57,9 @@ export interface GozlemKenari {
   gozlem: ObsSession | null;
   kapat: () => void;
   kendiDurdurmaBasildi: () => void;
+  /** INC-A-53 (2b) (DG-3 / DV-3, Y696): ekranın Durdur'u BAŞARISIZ döndü (seans sürüyor) → işaret geri alınır; seans sonra başka yerde bitince
+   *  boş not sorulup oradaki hekimin notu ezilmez. Kapanış yanıttan ÖNCE geldiyse (not zaten sunuldu) etkisizdir. */
+  kendiDurdurmaGeriAl: () => void;
 }
 
 export function useGozlemNotuKenari(g: GozlemGirdisi): GozlemKenari {
@@ -72,9 +75,12 @@ export function useGozlemNotuKenari(g: GozlemGirdisi): GozlemKenari {
     if (isActive && !sayacOncekiRef.current) sayacRef.current += 1;
     sayacOncekiRef.current = isActive;
     if (isActive && treatment) {
+      // INC-A-53 (2a) (DG-2): backend durdurmada HTTP yanıtından ÖNCE `patient=None` yayınlar — AYNI seansta bilinen ad boş adla EZİLMEZ
+      // (ad sonradan gelirse yine yazılır; yeni seans `obsKey` değiştiği için öncekinin adını taşımaz).
+      const onceki = sonSeansRef.current;
       sonSeansRef.current = {
         obsKey: sayacRef.current,
-        patientName,
+        patientName: patientName || (onceki?.obsKey === sayacRef.current ? onceki.patientName : ""),
         mode: treatment.mode,
         frequency: treatment.frequencyHz,
         intensity: treatment.intensityMt,
@@ -104,6 +110,9 @@ export function useGozlemNotuKenari(g: GozlemGirdisi): GozlemKenari {
     kapat: () => setGozlem(null),
     kendiDurdurmaBasildi: () => {
       kendiDurdurduRef.current = true;
+    },
+    kendiDurdurmaGeriAl: () => {
+      kendiDurdurduRef.current = false;
     },
   };
 }
