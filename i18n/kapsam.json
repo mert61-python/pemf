@@ -16567,6 +16567,13 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "Otomatik",
+     "gerekce": "örnek geçmiş satırının seans modu VERİ değeri (DB `treatment_mode`; gösterimi Geçmiş ekranı çevirir) — çevrilmez",
+     "turler": [
+      "nesne"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -16678,7 +16685,15 @@
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "[aria-label], [role=\"button\"], [tabindex=\"0\"], button",
+     "gerekce": "CSS seçici (öğretici hedefinin aranacağı öğeler) — ekrana yazılmaz",
+     "turler": [
+      "sabit"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": "INC-A-58 … INC-A-64 (istem 136A G8.2) — yeni dosya, kullanıcı metni yok ya da baştan katalogdan"
   },
