@@ -3816,6 +3816,27 @@
    "tur": "seans",
    "kaynak": "apps/backend/servers/api_server.py",
    "aciklama": "SHP-22: seans süresi doldu ve STOP teyitli (teyitsizse bu ileti GİTMEZ — INC-D-52)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ogretici.serit",
+   "tur": "donanim",
+   "kaynak": "apps/ui/src/ogretici/OgreticiKatmani.tsx",
+   "aciklama": "INC-D-71: tanıtım kipi şeridi — gerçek cihaz çalışmaz, kayıt yazılmaz"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ogretici.engel.mandal",
+   "tur": "donanim",
+   "kaynak": "apps/ui/src/ogretici/TanitimOnerisi.tsx",
+   "aciklama": "INC-D-71: ACİL DURDUR kilidi kapalıyken tanıtım başlatılamaz"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ana.cihaz.kilitli",
+   "tur": "donanim",
+   "kaynak": "apps/ui/src/screens/DashboardScreen.tsx",
+   "aciklama": "INC-D-71: Ana Ekran cihaz satırı — kilitli, yeni seans için önce ACİL DURDUR kilidi açılır"
   }
  ],
  "bekleyen": [

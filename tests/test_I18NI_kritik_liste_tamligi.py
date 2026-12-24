@@ -53,6 +53,10 @@ EKSIK = [
     ("sunucu", "seans.durum.emergency_stopped"),
     ("sunucu", "seans.durum.hardware_rejected"),
     ("sunucu", "seans.durum.aborted_due_to_power"),
+    # INC-D-71 (Y705): tanıtım kipi (cihaz ÇALIŞMAZ) + ACİL DURDUR kilidi durumu — eylemi / güvenlik durumunu tek başına söyleyen satırlar
+    ("arayuz", "ogretici.serit"),
+    ("arayuz", "ogretici.engel.mandal"),
+    ("arayuz", "ana.cihaz.kilitli"),
     # Seans sürerken güncelleme / onarım / kaldırma engeli — arayüz eşi `guncelleme.bilgi.seansSuruyor` LİSTEDE
     ("sunucu", "guncelleme.apply.tedaviSuruyor"),
     ("sunucu", "guncelleme.apply.indirmedeTedavi"),
