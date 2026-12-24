@@ -1648,7 +1648,8 @@ function DiseaseModule({ patientName }: { patientName: string }) {
             <>
               {(() => {
                 const top = result[0];
-                const strong = top.probability > 0.6;
+                // PUI-1 (INC-B-34): ton + yorum nitel olasılıkla AYNI eşikten (`guvenBandi`) — 0,6–0,7'de "uyumlu (düşük olasılık)" çelişkisi
+                const strong = guvenBandi(top.probability) !== "dusuk";
                 // UX-015: ad arayüz dilinde (ai.deger.*), olasılık nitel; "N belirtiyle sınırlı tahmin"
                 const ad = degerAdi(top.disease);
                 const olasilik = olasilikMetni(top.probability);
@@ -1667,7 +1668,7 @@ function DiseaseModule({ patientName }: { patientName: string }) {
               {result.map((r, i) => (
                 <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.xs }}>
                   <Text style={[styles.resultText, { flex: 1 }]}>{i + 1}. {degerAdi(r.disease)}</Text>
-                  <Text style={[styles.resultText, { fontWeight: 'bold', color: r.probability > 0.6 ? colors.danger : r.probability > 0.3 ? colors.warning : colors.textMuted }]}>
+                  <Text style={[styles.resultText, { fontWeight: 'bold', color: guvenBandi(r.probability) !== "dusuk" ? colors.danger : r.probability > 0.3 ? colors.warning : colors.textMuted }]}>
                     {t("ai.ortak.yuzde", { deger: (r.probability * 100).toFixed(1) })}
                   </Text>
                 </View>
