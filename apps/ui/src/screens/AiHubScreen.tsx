@@ -528,6 +528,13 @@ function PetOwnerAiScreen() {
     const t = setTimeout(() => setLongLoading(true), 8000);
     return () => clearTimeout(t);
   }, [loading]);
+  // INC-B-29 (Y666; erken inceleme A:G5b-1b P2 / DOG-2): seçim = değerlendirme (UX-053) olunca uçuştaki istek "Yeni Fotoğraf" + yeni
+  // seçimle YARIŞIYORDU — eski yanıt yeni görüntünün altına düşüyor, Geçmiş'e yanlış görüntünün sonucu yazılıyor, ilk `finally` yeni
+  // değerlendirme sürerken bekleme göstergesini kapatıyordu. İstek NESLİ (ScratchModule `istekRef` deseni): "Yeni Fotoğraf" uçuştaki
+  // isteği İPTAL eder ve neslini geçersiz kılar — eski yanıt ne ekrana ne kayda. ⚠️ D2.E09 (Y87): unmount (hasta değişimi) nesli
+  // ARTIRMAZ — uçuştaki analiz başlatıldığı hastaya yazılır.
+  const istekRef = useRef(0);
+  const ucustakiRef = useRef<AbortController | null>(null);
   // Cache'i güncel tut → unmount'ta (tab değişimi) sonuç/görüntü korunur. resetAiCachesForOwner (profil/hasta değişimi) temizler.
   useEffect(() => { moduleCache.pet_owner = { result, imageUri, imageBase64, imageFile }; }, [result, imageUri, imageBase64, imageFile]);
 
@@ -587,7 +594,9 @@ function PetOwnerAiScreen() {
           // 1 MB multipart sınırına takılıyordu. `webIcinKucult` başarısızlıkta ORİJİNALİ
           // döndürür (fail-open) — küçültme bir optimizasyondur, kapı değil.
           // UX-053 / UX-103: seçim = değerlendirme (tek dokunuş; ayrıca "Değerlendir"e basmak yok).
+          const secim = ++istekRef.current; // INC-B-29: küçültme sürerken yapılan ikinci seçim kazanır
           void webIcinKucult(file).then((k) => {
+            if (secim !== istekRef.current) return;
             const u = URL.createObjectURL(k);
             setImageFile(k); setImageUri(u);
             void analyzeImage({ uri: u, base64: null, file: k });
@@ -624,7 +633,9 @@ function PetOwnerAiScreen() {
           // 1 MB multipart sınırına takılıyordu. `webIcinKucult` başarısızlıkta ORİJİNALİ
           // döndürür (fail-open) — küçültme bir optimizasyondur, kapı değil.
           // UX-053 / UX-103: seçim = değerlendirme (tek dokunuş; ayrıca "Değerlendir"e basmak yok).
+          const secim = ++istekRef.current; // INC-B-29: küçültme sürerken yapılan ikinci seçim kazanır
           void webIcinKucult(file).then((k) => {
+            if (secim !== istekRef.current) return;
             const u = URL.createObjectURL(k);
             setImageFile(k); setImageUri(u);
             void analyzeImage({ uri: u, base64: null, file: k });
@@ -655,6 +666,7 @@ function PetOwnerAiScreen() {
     const gFile = girdi ? girdi.file : imageFile;
     /* istanbul ignore if -- ULASILAMAZ: analiz düğmesi girdi yokken pasif (disabled aynı koşul) — işleyici girdisiz çağrılamaz */
     if (!gUri) return;
+    const benimIstek = ++istekRef.current; // INC-B-29
     setLoading(true);
     try {
       const formData = new FormData();
@@ -692,6 +704,7 @@ function PetOwnerAiScreen() {
       // Zaman aşımı YOKTU: yarı-açık bağlantıda (tünel takılı / captive portal) fetch ne çözülür
       // ne reddedilir → `finally` hiç çalışmaz, buton sonsuza dek "Analiz Ediliyor…"da kilitlenirdi.
       const ctrl = new AbortController();
+      ucustakiRef.current = ctrl; // INC-B-29: "Yeni Fotoğraf" bunu iptal eder
       const to = setTimeout(() => ctrl.abort(), AI_TIMEOUT_MS); // ilk kullanımda model yüklemesi uzun sürebilir
       let response: Response;
       try {
@@ -705,6 +718,7 @@ function PetOwnerAiScreen() {
         clearTimeout(to);
       }
       const data = await response.json();
+      if (benimIstek !== istekRef.current) return; // INC-B-29: eskimiş istek — ne ekrana ne kayda
       if (response.ok && data.status === "success") {
         setResult(data);
         // AI Geçmişi'ne kaydet (Evcil Hayvan Sahibi FGS ağrı analizi de audit'e yazılsın — eskiden atlanıyordu).
@@ -714,12 +728,13 @@ function PetOwnerAiScreen() {
         showToast(aiDetayCumlesi(data?.detail, t("ai.hata.teshisSirasinda")), "error");
       }
     } catch (error) {
+      if (benimIstek !== istekRef.current) return; // INC-B-29: "Yeni Fotoğraf"ın iptal ettiği istek hata söylemez
       // Satır-içi AbortError ayrımı `aiHataMesaji`ye devredildi (2026-08-12): mesaj tek
       // kaynaktan gelsin. Eski metin "bağlantıyı kontrol edin" diyordu — zaman aşımında
       // bağlantı SAĞLAMDIR, yanıltıcıydı.
       showToast(aiHataMesaji(error, t("ai.hata.baglanti")), "error");
     } finally {
-      setLoading(false);
+      if (benimIstek === istekRef.current) { setLoading(false); ucustakiRef.current = null; } // INC-B-29: yalnız SON istek kapatır
     }
   };
 
@@ -798,7 +813,12 @@ function PetOwnerAiScreen() {
                     yüklemediği bir fotoğrafın sonucuna bakıyor sanıyordu. */}
                 {/* KP-7 G1 (sahip kararı 17-11): önceki görüntünün blob: adresi BIRAKILIR — eskiden bırakılmadan siliniyordu, gün boyu
                     açık klinik istemcisinde tam boyutlu görüntüler bellekte birikiyordu. Yerelde (file://) bırakılacak adres yok. */}
+                {/* INC-B-29: uçuştaki değerlendirme İPTAL edilir ve nesli geçersiz kılınır (eski yanıt ne ekrana ne kayda). */}
                 <Button variant="secondary" label={t("ai.hayvanSahibi.yeniFotograf")} onPress={() => {
+                  istekRef.current++;
+                  ucustakiRef.current?.abort();
+                  ucustakiRef.current = null;
+                  setLoading(false);
                   if (imageUri && imageUri.startsWith("blob:")) URL.revokeObjectURL(imageUri);
                   setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null);
                 }} />
