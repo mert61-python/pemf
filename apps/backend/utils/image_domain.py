@@ -346,6 +346,32 @@ def _termal_tablosu() -> dict:
     return _TERMAL_TABLO
 
 
+_ISIT_IPLIGI: threading.Thread | None = None
+
+
+def _isit_govde() -> None:
+    try:
+        _termal_tablosu()
+    except Exception:  # iç hata: ilk istek tabloyu kendisi kurmayı dener ve hatada REDDEDER (A-24 — check)
+        logger.warning("Termal palet tablosu arka planda kurulamadı — ilk istek kuracak", exc_info=True)
+
+
+def termal_tablosunu_isit() -> threading.Thread | None:
+    """INC-B-34 (3) DOG-3: palet tablosunu ARKA PLAN iş parçacığında kurar (modül yüklenince — api_server açılışı).
+
+    UX-002'den beri landmark (yüz ağrısı) kapısı da `termal_analiz`i koşar; tablo (8 palet × 32768 kutu) süreçteki İLK istekte
+    `ai_router._decode_image` içinde, OLAY DÖNGÜSÜNDE kuruluyordu (~0,5–1 sn) — o sürede HTTP ACİL DURDUR eşyordamı da bekliyordu.
+    numpy ağır adımlarda GIL'i bırakır. Tablo hazırsa ya da kapı kapalıysa (PEMF_AI_DOMAIN_GUARD=0) iş parçacığı açılmaz; koşan
+    ısıtma varsa o döner (ikinci iş parçacığı yok)."""
+    global _ISIT_IPLIGI
+    if _TERMAL_TABLO is not None or not guard_enabled():
+        return None
+    if _ISIT_IPLIGI is None or not _ISIT_IPLIGI.is_alive():
+        _ISIT_IPLIGI = threading.Thread(target=_isit_govde, name="termal-tablo-isit", daemon=True)
+        _ISIT_IPLIGI.start()
+    return _ISIT_IPLIGI
+
+
 def termal_analiz(img: np.ndarray) -> tuple[str, dict]:
     """BGR görüntünün termal makulliği: (`TERMAL_*` durumu, ölçümler). Saf, yan etkisiz; iç hata yukarı fırlar (A-24: `check`
     onu REDDE çevirir). Boş / çözülemeyen girdi: `UNKNOWN` (yukarıdaki modalite ilkesi — decode katmanı kendi iletisini verir)."""
@@ -648,6 +674,9 @@ def check(img: np.ndarray, label: str) -> None:
         "ALAN UYUŞMAZLIĞI [%s]: beklenen=%s algılanan=%s ölçüm=%s", label, sorted(expected), detected, metrics
     )
     raise DomainMismatch(label, detected, expected, metrics)
+
+
+termal_tablosunu_isit()
 
 
 def denetlenir_mi(label: str) -> bool:

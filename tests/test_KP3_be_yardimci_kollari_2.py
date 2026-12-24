@@ -384,6 +384,9 @@ def test_termal_hesap_patlarsa_dogrulama_firlatmaz(monkeypatch, caplog):
 def test_termal_tablo_yarisinda_kazananin_tablosu_kullanilir(monkeypatch):
     from utils import image_domain as idm
 
+    # INC-B-34 DOG-3: yükleme anındaki arka plan ısıtması global tabloyla yarışmasın
+    if idm._ISIT_IPLIGI is not None and idm._ISIT_IPLIGI.is_alive():
+        idm._ISIT_IPLIGI.join(60)
     kazanan = {"jet": "baska-is-parcaciginin-tablosu"}
 
     class _YarisanKilit:
