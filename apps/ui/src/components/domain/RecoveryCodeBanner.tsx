@@ -38,6 +38,7 @@ import { ShieldAlert } from "lucide-react-native";
 
 import { RecoveryCodeModal, type KurtarmaKipi } from "@/components/domain/RecoveryCodeModal";
 import { useDonanimCalisiyor } from "@/hooks/useDonanimCalisiyor";
+import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
 import { backendBuMakinede } from "@/services/backendKonumu";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
@@ -60,6 +61,8 @@ export function RecoveryCodeBanner({ rota, klavyeAcik = false }: {
 }) {
   const { t } = useTranslation();
   const donanimCalisiyor = useDonanimCalisiyor();
+  // UX-106: ACİL DURDUR mandalı kuruluyken ikinci uyarı bandı yok (ekranın yarısını iki uyarı dolduruyordu); mandal kalkınca geri gelir.
+  const mandalKurulu = useLiveData().snapshot?.estopMandali?.aktif === true;
   const [durum, setDurum] = useState<KurtarmaDurumu | null>(null);
   const [kip, setKip] = useState<KurtarmaKipi | null>(null);
   const [ertelendi, setErtelendi] = useState(false);
@@ -78,7 +81,7 @@ export function RecoveryCodeBanner({ rota, klavyeAcik = false }: {
   const kapat = useCallback(() => setKip(null), []);
   const dogrulandi = useCallback(() => { setKip(null); setDurum({ warn: false }); }, []);
 
-  if (!durum?.warn || donanimCalisiyor || ertelendi) return null;
+  if (!durum?.warn || donanimCalisiyor || mandalKurulu || ertelendi) return null;
   const ekranda = backendBuMakinede();
   const pencere = (
     <RecoveryCodeModal kip={kip} onKapat={kapat} onDogrulandi={dogrulandi} dosyaYolu={durum.codeFilePath || "KURTARMA-KODU.txt"} />
