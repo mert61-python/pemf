@@ -407,6 +407,8 @@
       "goz": "• Orbital Tightening: {{puan}}",
       "kulak": "• Ear Position: {{puan}}"
     },
+    "ayrintiAc": "Details ▸ — action units and measurements",
+    "ayrintiKapat": "Hide details ▾",
     "bantAraligi": "  [{{alt}} – {{ust}}]",
     "bantAraligiDisinda": "  [{{alt}} – {{ust}}]  ← outside band",
     "bantNotu": "The band is the p5–p95 range of the healthy calibration population; a value outside the band is not a diagnosis on its own.",

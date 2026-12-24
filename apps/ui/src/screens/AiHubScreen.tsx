@@ -1800,6 +1800,8 @@ const MODUL_KAYIT_ADI: Record<string, string> = {
 
 function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, explainDestegi }: { endpoint: string, title: string, subtitle: string, patientName: string, galleryOnly?: boolean, explainDestegi?: boolean }) {
   const { t } = useTranslation();
+  // UX-029 (B6, G5b-4a): FGS ham ölçüleri (5 eylem birimi + 8 ölçü / popülasyon bandı) "Ayrıntı ▸" katında — kapalı başlar
+  const [fgsAyrintiAcik, setFgsAyrintiAcik] = useState(false);
   // [S1 adım 7 / aihub-10] Sahne yüksekliği CANLI: pencere küçülünce/cihaz yan yatınca daralır.
   const sahneH = useStageHeight();
   // Galeri ASIL okuma yuzeyi: daha yuksek tavan, AYNI responsive oran (bkz. useGaleriYuksekligi).
@@ -2434,7 +2436,20 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
                   {noktaGorunurluguUyarisi()}
                 </Text>
               ) : null}
-              {result.raw_fgs?.action_units && (
+              {/* UX-029 (B6, G5b-4a): "Kulak açısı 67.300 [43.31–71.71] P5–P95" gibi 8 ham ölçü + 5 eylem birimi sonucun hemen altındaydı →
+                  "Ayrıntı ▸" katında (desen AiSpecApprovalModal `ayrintiAcik`); puan ve yorum AYNEN üstte. */}
+              {result.raw_fgs?.action_units || result.raw_fgs?.measurements ? (
+                <TouchableOpacity
+                  onPress={() => setFgsAyrintiAcik((a) => !a)}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: fgsAyrintiAcik }}
+                  style={{ minHeight: touch.min, justifyContent: "center", alignSelf: "flex-start" }}
+                  testID="ai-fgs-ayrinti"
+                >
+                  <Text style={styles.ctSubLabel}>{fgsAyrintiAcik ? t("ai.fgs.ayrintiKapat") : t("ai.fgs.ayrintiAc")}</Text>
+                </TouchableOpacity>
+              ) : null}
+              {fgsAyrintiAcik && result.raw_fgs?.action_units && (
                 <View style={{ marginTop: spacing.sm, paddingLeft: spacing.md, borderLeftWidth: 2, borderLeftColor: colors.primarySoft }}>
                   <Text style={[styles.resultText, {fontSize: typography.small}]}>{t("ai.fgs.au.kulak", { puan: result.raw_fgs.action_units["AU1_Ear_Position"]?.score ?? "-" })}</Text>
                   <Text style={[styles.resultText, {fontSize: typography.small}]}>{t("ai.fgs.au.goz", { puan: result.raw_fgs.action_units["AU2_Orbital_Tightening"]?.score ?? "-" })}</Text>
@@ -2443,7 +2458,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
                   <Text style={[styles.resultText, {fontSize: typography.small}]}>{t("ai.fgs.au.bas", { puan: result.raw_fgs.action_units["AU5_Head_Position"]?.score ?? "-" })}</Text>
                 </View>
               )}
-              {result.raw_fgs?.measurements && (result as any).fgs_bantlari ? (() => {
+              {fgsAyrintiAcik && result.raw_fgs?.measurements && (result as any).fgs_bantlari ? (() => {
                 const OLCUM_TR: Record<string, string> = {
                   ear_angle: t("ai.fgs.olcum.kulakAcisi"), ear_elev: t("ai.fgs.olcum.kulakYuksekligi"), ear_spread: t("ai.fgs.olcum.kulakAciklik"),
                   eye_ratio_avg: t("ai.fgs.olcum.gozOrani"), mouth_aspect: t("ai.fgs.olcum.agizOrani"), muzzle_compact: t("ai.fgs.olcum.burunSikiligi"),

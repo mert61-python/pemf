@@ -116,6 +116,11 @@ describe("XAI §KALAN A-grubu davranış kilitleri", () => {
     fetchYaniti(FGS_TAM);
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
+    // UX-029 (B6, G5b-4a): ölçüm paneli "Ayrıntı ▸" katında — kapalı başlar
+    await waitFor(() => u.getByText(/FGS Skoru:/));
+    expect(u.queryByTestId("ai-fgs-ayrinti")).not.toBeNull();
+    expect(u.queryByText("Ölçümler · popülasyon bandı (p5–p95)")).toBeNull();
+    fireEvent.press(u.getByTestId("ai-fgs-ayrinti"));
     await waitFor(() => u.getByText("Ölçümler · popülasyon bandı (p5–p95)"));
     // ear_angle: 0.9 > 0.8 → satırında bant-dışı işareti VAR; eye_ratio_avg içeride → YOK
     // (sayım yerine satır-birleşik regex: iç içe Text'ler aynı metni iki düğümde eşletiyor)
@@ -123,6 +128,9 @@ describe("XAI §KALAN A-grubu davranış kilitleri", () => {
     expect(u.getByText(/\[0\.20 – 0\.80\]/)).toBeTruthy();
     expect(u.getByText(/Göz oranı/)).toBeTruthy();
     expect(u.queryByText(/Göz oranı[\s\S]*bant dışı/)).toBeNull();
+    // kat yeniden kapanır
+    fireEvent.press(u.getByTestId("ai-fgs-ayrinti"));
+    expect(u.queryByText("Ölçümler · popülasyon bandı (p5–p95)")).toBeNull();
   });
 
   it("A4 KARŞIT: eski backend (fgs_bantlari YOK) → panel hiç yok, skor yine görünür", async () => {
@@ -133,6 +141,7 @@ describe("XAI §KALAN A-grubu davranış kilitleri", () => {
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
     await waitFor(() => u.getByText(/FGS Skoru:/));
+    fireEvent.press(u.getByTestId("ai-fgs-ayrinti")); // UX-029: kat açık da olsa bantsız yanıtta panel yok
     expect(u.queryByText("Ölçümler · popülasyon bandı (p5–p95)")).toBeNull();
   });
 

@@ -407,6 +407,8 @@
       "goz": "• Göz Kısma: {{puan}}",
       "kulak": "• Kulak Pozisyonu: {{puan}}"
     },
+    "ayrintiAc": "Ayrıntı ▸ — eylem birimleri ve ölçüler",
+    "ayrintiKapat": "Ayrıntıyı gizle ▾",
     "bantAraligi": "  [{{alt}} – {{ust}}]",
     "bantAraligiDisinda": "  [{{alt}} – {{ust}}]  ← bant dışı",
     "bantNotu": "Bant, sağlıklı kalibrasyon popülasyonunun p5–p95 aralığıdır; bant dışı değer tek başına tanı değildir.",

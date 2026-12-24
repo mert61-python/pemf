@@ -417,6 +417,10 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     const tr = render(<AiHubScreen />);
     await gorselAnaliz(tr, "Yüz Ağrısı (FGS)", "Galeriden Seç", "Değerlendir", FGS);
     expect(tr.getByText(/Orta derece ağrı — FGS 4\/10$/)).toBeTruthy();
+    // UX-029 (B6, G5b-4a): eylem birimleri / ölçüler "Ayrıntı ▸" katında — kapalı başlar
+    expect(tr.queryByText("• Kulak Pozisyonu: 1")).toBeNull();
+    expect(tr.queryByText("Ayrıntı ▸ — eylem birimleri ve ölçüler")).not.toBeNull();
+    fireEvent.press(tr.getByText("Ayrıntı ▸ — eylem birimleri ve ölçüler"));
     expect(tr.getByText("• Kulak Pozisyonu: 1")).toBeTruthy();
     expect(tr.getByText("• Göz Kısma: 0.5")).toBeTruthy();
     expect(tr.queryAllByText(SURUS_IDDIASI)).toHaveLength(0);
@@ -431,6 +435,7 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     const en = render(<AiHubScreen />);
     await gorselAnaliz(en, "Facial Pain (FGS)", "Choose from Gallery", "Evaluate", FGS);
     expect(en.getByText(/Moderate pain — FGS 4\/10$/)).toBeTruthy();
+    fireEvent.press(en.getByText("Details ▸ — action units and measurements"));
     expect(en.getByText("• Ear Position: 1")).toBeTruthy();
     expect(en.getByText("• Orbital Tightening: 0.5")).toBeTruthy();
     expect(en.queryAllByText(SURUS_IDDIASI)).toHaveLength(0);
