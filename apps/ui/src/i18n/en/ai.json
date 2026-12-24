@@ -396,7 +396,7 @@
   },
   "fgs": {
     "agriYok": {
-      "baslik": "No signs of pain (FGS 0/10)",
+      "baslik": "No signs of pain — FGS {{s}}/10",
       "metin": "No sign of pain or stress is seen in the facial features; the cat looks relaxed."
     },
     "analiziBaslat": "Evaluate",
@@ -625,13 +625,18 @@
     "oneri": {
       "agriYok": "No signs of pain or stress are visible in your furry friend's facial features. They look quite relaxed!",
       "hafif": "Your furry friend may have a mild discomfort or tiredness. This may be temporary, but keep observing. If the signs continue, consult your veterinarian.",
-      "orta": "Moderate signs of pain or stress were detected! There is noticeable tension in the facial features. If the signs last longer than 1–2 days, consult your veterinarian.",
+      "orta": "Moderate signs of pain or stress were detected! There is noticeable tension in the facial features. Call your veterinarian.",
       "siddetli": "SIGNS OF SEVERE PAIN! Your furry friend may be in serious distress. Please CONTACT YOUR VETERINARIAN WITHOUT DELAY.",
       "tespitYok": "The cat's face could not be clearly detected. Please try again with a clear, well-lit photo taken straight on."
     },
+    "ozet": {
+      "agri": "Signs of pain — call your veterinarian",
+      "agriYok": "No clear sign of pain",
+      "hafif": "There may be mild discomfort",
+      "tespitYok": "The face is not clearly visible — take the photo straight on"
+    },
     "secimDegerlendirir": "The assessment starts as soon as you pick a photo.",
     "sonAnaliz": "🔬 {{ad}} · last analysis",
-    "sonucBaslik": "AI Analysis Result",
     "teshisEt": "Evaluate",
     "yeniFotograf": "New Photo",
     "yuzBaslik": "📷 Any pain in the face?"

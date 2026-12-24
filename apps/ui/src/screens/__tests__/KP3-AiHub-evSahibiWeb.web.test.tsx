@@ -131,7 +131,7 @@ describe("web kamerası ve teşhis isteği", () => {
     await ekraniCiz(s);
     await fotografCekVeTeshis();
     expect(ileti()).toBe("Görüntü çözünürlüğü yetersiz, yeniden çekin.");
-    expect(s.metin()).not.toContain(T("ai.hayvanSahibi.sonucBaslik"));
+    expect(s.metin()).not.toContain(T("ai.hayvanSahibi.agriSkoru")); // B6 (G5b-4a): sonuç kartı (ilk satır + puan) çizilmez
   });
 
   it("fetch reddi (TypeError: Failed to fetch) → 'istek gönderilemedi' iletisi, analiz kaydı yazılmaz", async () => {

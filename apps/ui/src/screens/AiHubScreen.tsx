@@ -64,6 +64,7 @@ import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, typ
 import { effectiveScope } from "@/utils/patientScope";
 import { FGS_OTONOM_DUGMELERI_GORUNUR } from "@/config/fgsOtonom";
 import { guvenBandiMetni as guvenDuzeyi } from "@/utils/guvenBandi";
+import { FGS_TON, fgsBandi, fgsVeterinerGerekir } from "@/utils/fgsBandi";
 import i18n from "i18next";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -841,32 +842,39 @@ function PetOwnerAiScreen() {
         {longLoading && <Text style={styles.modelHint}>{t("ai.hayvanSahibi.modelHazirlaniyor")}</Text>}
 
         {result && (() => {
-          let recommendation = "";
-          let requiresVet = false;
+          // B6 sonuç kartı tek kalıp — TEL-5 · UX-054 · UX-068 (istem 136B G5b-4a): aynı FGS puanı üç bant tablosuyla üç cümle söylüyordu
+          // (FGS 1 yeşil "ağrı yok" + altında "hafif rahatsızlık, veterinere danışın"; Kliniği Ara yalnız 6'dan; Geçmiş / PDF sunucunun
+          // bandı). Bant artık SUNUCUNUN `compute_fgs` bandı (`fgsBandi`); İLK satır büyük, renkli, simgeli tek cümle, puan altta; veteriner
+          // çağrısı sunucunun ağrı eşiğinden (≥ 4). GÜVENLİK: tespit yoksa (detected=false / puan yok / < 0) "ağrı yok" güvencesi VERİLMEZ.
           const score = result.fgs_total;
-          // GÜVENLİK: tespit yoksa (detected=false / score yok / <0) "ağrı yok" YANLIŞ güvencesi VERME.
-          const notDetected = result.detected === false || score == null || score < 0;
-
-          if (notDetected) {
-            recommendation = t("ai.hayvanSahibi.oneri.tespitYok");
-          } else if (score === 0) {
-            recommendation = t("ai.hayvanSahibi.oneri.agriYok");
-          } else if (score > 0 && score <= 3) {
-            recommendation = t("ai.hayvanSahibi.oneri.hafif");
-          } else if (score > 3 && score <= 5) {
-            recommendation = t("ai.hayvanSahibi.oneri.orta");
-          } else {
-            recommendation = t("ai.hayvanSahibi.oneri.siddetli");
-            requiresVet = true;
-          }
+          const bant = fgsBandi(result);
+          const notDetected = bant === "tespitYok";
+          const requiresVet = fgsVeterinerGerekir(bant);
+          const recommendation = {
+            tespitYok: t("ai.hayvanSahibi.oneri.tespitYok"),
+            agriYok: t("ai.hayvanSahibi.oneri.agriYok"),
+            hafif: t("ai.hayvanSahibi.oneri.hafif"),
+            orta: t("ai.hayvanSahibi.oneri.orta"),
+            siddetli: t("ai.hayvanSahibi.oneri.siddetli"),
+          }[bant];
+          const ozet = {
+            tespitYok: t("ai.hayvanSahibi.ozet.tespitYok"),
+            agriYok: t("ai.hayvanSahibi.ozet.agriYok"),
+            hafif: t("ai.hayvanSahibi.ozet.hafif"),
+            orta: t("ai.hayvanSahibi.ozet.agri"),
+            siddetli: t("ai.hayvanSahibi.ozet.agri"),
+          }[bant];
+          const tonRengi = TONE_COLOR[FGS_TON[bant].ton];
 
           return (
             <View style={styles.petOwnerResult}>
-              <Text style={styles.petOwnerResultTitle}>{t("ai.hayvanSahibi.sonucBaslik")}</Text>
+              <Text style={[styles.petOwnerOzet, { color: tonRengi }]} testID="pet-fgs-ozet" accessibilityRole="header">
+                {`${FGS_TON[bant].emoji} ${ozet}`}
+              </Text>
 
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm }}>
                 <Text style={styles.body}>{t("ai.hayvanSahibi.agriSkoru")}</Text>
-                <Text style={[styles.title, { color: notDetected ? colors.textMuted : score > 3 ? colors.danger : colors.success }]}>{notDetected ? "—" : `${score} / 10`}</Text>
+                <Text style={[styles.title, { color: notDetected ? colors.textMuted : tonRengi }]}>{notDetected ? "—" : `${score} / 10`}</Text>
               </View>
               {/* D1.E09 · 1-D inceleme i3-F-2: hekimsiz kullanıcıya örtülü yüzde uyarısız "ağrı yok" güvencesi verilmez. */}
               {!notDetected && result.nokta_gorunurlugu_dogrulanmadi ? (
@@ -2281,12 +2289,14 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
               if (notDet) return <ResultInterpretation tone="alert" emoji="⚠️" title={t("ai.fgs.yuzYok.baslik")}
                 text={t("ai.fgs.yuzYok.metin")} />;
               const s = result.fgs_total ?? 0;  // null/negatif yukarıda notDet ile döndü → burada geçerli sayı
-              if (s === 0) return <ResultInterpretation tone="positive" emoji="😌" title={t("ai.fgs.agriYok.baslik")}
+              // B6 / UX-068: hekim yorum bandı ev sahibi kartıyla ve Geçmiş / PDF'le AYNI tablo (sunucunun `compute_fgs` bandı, `fgsBandi`)
+              const bant = fgsBandi(result);
+              if (bant === "agriYok") return <ResultInterpretation tone="positive" emoji="😌" title={t("ai.fgs.agriYok.baslik", { s })}
                 text={t("ai.fgs.agriYok.metin")} />;
-              if (s <= 3) return <ResultInterpretation tone="info" emoji="🙂" title={t("ai.fgs.hafif.baslik", { s })}
+              if (bant === "hafif") return <ResultInterpretation tone="info" emoji="🙂" title={t("ai.fgs.hafif.baslik", { s })}
                 text={t("ai.fgs.hafif.metin")}
                 points={[t("ai.fgs.hafif.nokta1"), t("ai.fgs.hafif.nokta2")]} />;
-              if (s <= 5) return <ResultInterpretation tone="alert" emoji="😾" title={t("ai.fgs.orta.baslik", { s })}
+              if (bant === "orta") return <ResultInterpretation tone="alert" emoji="😾" title={t("ai.fgs.orta.baslik", { s })}
                 text={t("ai.fgs.orta.metin")} />;
               return <ResultInterpretation tone="critical" emoji="🚨" title={t("ai.fgs.siddetli.baslik", { s })}
                 text={t("ai.fgs.siddetli.metin")} />;
@@ -5381,6 +5391,8 @@ const styles = StyleSheet.create({
   previewImage: { width: '100%', height: rs(300), borderRadius: radius.md, backgroundColor: colors.bg },
   petOwnerResult: { marginTop: spacing.lg, padding: spacing.md, backgroundColor: colors.bgAlt, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
   petOwnerResultTitle: { fontSize: typography.subtitle, color: colors.text, fontWeight: '800', marginBottom: spacing.sm },
+  // UX-054: ev sahibi sonuç kartının İLK satırı — büyük, renkli tek cümle (puan altta)
+  petOwnerOzet: { fontSize: rf(22), fontWeight: '800', marginBottom: spacing.sm },
   // Düşük güven uyarısı: sonuç GÖSTERİLİR ama kesin bulgu gibi okunmasın diye üstünde durur.
   sesGuvenUyari: {
     backgroundColor: colors.warning + "22", borderColor: colors.warning, borderWidth: 1,

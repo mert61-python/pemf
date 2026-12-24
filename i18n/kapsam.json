@@ -3425,6 +3425,30 @@
       "ai.kopru.metin"
      ],
      "gerekce": "INC-B-16 (istem 136B G5b-4a, Y644): menüde 'Kontrol' YOK — köprü araştırmacının gerçek menü adını söyler ('Deney (AI Pro)'); bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Orta derecede ağrı veya stres belirtileri tespit edildi! Yüz hatlarında belirgin bir gerginlik var. Belirtiler 1-2 günden uzun sürerse veteriner hekiminize danışın.",
+     "sonra": [
+      "ai.hayvanSahibi.oneri.orta"
+     ],
+     "gerekce": "B6 / TEL-5 / UX-054 / UX-068 (istem 136B G5b-4a): FGS tek bant tablosu (sunucunun compute_fgs bandı) — orta bantta (FGS 4–6, sunucunun ağrı eşiği) Kliniği Ara görünür, öneri 'arayın' der; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Yapay Zeka Analiz Sonucu",
+     "sonra": [
+      "ai.hayvanSahibi.ozet.agriYok",
+      "ai.hayvanSahibi.ozet.hafif",
+      "ai.hayvanSahibi.ozet.agri",
+      "ai.hayvanSahibi.ozet.tespitYok"
+     ],
+     "gerekce": "B6 / TEL-5 / UX-054 / UX-068 (istem 136B G5b-4a): FGS tek bant tablosu (sunucunun compute_fgs bandı) — ev sahibi kartının ilk satırı genel başlık yerine bant cümlesi (UX-054); bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Ağrı belirtisi yok (FGS 0/10)",
+     "sonra": [
+      "ai.fgs.agriYok.baslik"
+     ],
+     "gerekce": "B6 / TEL-5 / UX-054 / UX-068 (istem 136B G5b-4a): FGS tek bant tablosu (sunucunun compute_fgs bandı) — 'ağrı yok' bandı 0–1 (sunucu), başlık puanı söyler; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""
@@ -15867,6 +15891,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "UX-028 (istem 136B G5-AI): güven bandı yardımcısı — metin katalogdan (ai.termal.guven*)"
+  },
+  "apps/ui/src/utils/fgsBandi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "B6 / TEL-5 / UX-054 / UX-068 (istem 136B G5b-4a): FGS bant tablosu (sunucunun compute_fgs bandı) — metin yok, simge tablosu; metin katalogdan (ai.hayvanSahibi.ozet.* / ai.fgs.*)"
   },
   "apps/ui/src/utils/aiOzetGosterimi.ts": {
    "yuzey": "arayuz",

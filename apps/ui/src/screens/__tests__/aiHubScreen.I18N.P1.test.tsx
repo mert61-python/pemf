@@ -191,9 +191,14 @@ describe("bölüm 2 — evcil hayvan sahibi ekranı (FGS + ses) ve ortak metinle
     "ai.hayvanSahibi.oneri.tespitYok": "Kedinin yüzü net tespit edilemedi. Lütfen yüzü net, iyi aydınlatılmış ve tam karşıdan çekilmiş bir fotoğrafla tekrar deneyin.",
     "ai.hayvanSahibi.oneri.agriYok": "Dostunuzun yüz hatlarında herhangi bir ağrı veya stres belirtisi görülmüyor. Oldukça rahat görünüyor!",
     "ai.hayvanSahibi.oneri.hafif": "Dostunuzda hafif bir rahatsızlık veya yorgunluk belirtisi olabilir. Bu durum geçici olabilir ancak gözlemlemeye devam edin. Belirtiler sürerse veteriner hekiminize danışın.",
-    "ai.hayvanSahibi.oneri.orta": "Orta derecede ağrı veya stres belirtileri tespit edildi! Yüz hatlarında belirgin bir gerginlik var. Belirtiler 1-2 günden uzun sürerse veteriner hekiminize danışın.",
+    // B6 / TEL-5 (G5b-4a): orta bantta (FGS 4–6, sunucunun ağrı eşiği) Kliniği Ara görünür → öneri "arayın" der (TR DEĞİŞTİ)
+    "ai.hayvanSahibi.oneri.orta": "Orta derecede ağrı veya stres belirtileri tespit edildi! Yüz hatlarında belirgin bir gerginlik var. Veteriner hekiminizi arayın.",
     "ai.hayvanSahibi.oneri.siddetli": "ŞİDDETLİ AĞRI BELİRTİSİ! Dostumuz ciddi bir rahatsızlık yaşıyor olabilir. Lütfen vakit kaybetmeden VETERİNER HEKİMİNİZE BAŞVURUN.",
-    "ai.hayvanSahibi.sonucBaslik": "Yapay Zeka Analiz Sonucu",
+    // B6 / UX-054: kartın ilk satırı bant cümlesi ("Yapay Zeka Analiz Sonucu" başlığı kalktı)
+    "ai.hayvanSahibi.ozet.agriYok": "Belirgin ağrı işareti yok",
+    "ai.hayvanSahibi.ozet.hafif": "Hafif rahatsızlık olabilir",
+    "ai.hayvanSahibi.ozet.agri": "Ağrı belirtisi — veterinerinizi arayın",
+    "ai.hayvanSahibi.ozet.tespitYok": "Yüz net görünmüyor — karşıdan çekin",
     "ai.hayvanSahibi.agriSkoru": "Ağrı Skoru (FGS):",
     "ai.hayvanSahibi.klinikTelefonuYokBaslik": "Klinik telefonu ayarlı değil",
     "ai.hayvanSahibi.klinikTelefonuYokGovde": "Kayıt (hesap) bilgilerinde klinik acil telefonu girilmemiş.",

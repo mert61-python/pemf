@@ -334,17 +334,18 @@ describe("KP-7 B · canlı döngüde askıda istek ve bozuk gövde", () => {
 });
 
 describe("Görüntü modülü yorumları", () => {
-  it("KRİTİK: FGS 6/10 'şiddetli' yorumu (5'in üstü); 5/10 'orta'", async () => {
-    rotalar["/ai/vision/landmark"] = [basari({ status: "success", fgs_total: 6 }), basari({ status: "success", fgs_total: 5 })];
+  // B6 / UX-068 (G5b-4a): hekim yorum bandı SUNUCUNUN `compute_fgs` bandı (4–6 orta · 7–10 şiddetli) — eskiden 6 "şiddetli" idi
+  it("KRİTİK: FGS 7/10 'şiddetli' yorumu (6'nın üstü); 6/10 'orta'", async () => {
+    rotalar["/ai/vision/landmark"] = [basari({ status: "success", fgs_total: 7 }), basari({ status: "success", fgs_total: 6 })];
     const u = await modulAc(T("ai.modul.yuzAgrisi.ad"));
     await bas(u, T("ai.ortak.galeridenSec"));
     await bas(u, T("ai.fgs.analiziBaslat"));
-    expect(u.getByText(`🚨 ${T("ai.fgs.siddetli.baslik", { s: 6 })}`)).toBeTruthy();
+    expect(u.getByText(`🚨 ${T("ai.fgs.siddetli.baslik", { s: 7 })}`)).toBeTruthy();
     await ilerle(500);
     await bas(u, T("ai.fgs.analiziBaslat"));
     expect(cagrilar("/ai/vision/landmark")).toHaveLength(2);
-    expect(u.getByText(`😾 ${T("ai.fgs.orta.baslik", { s: 5 })}`)).toBeTruthy();
-    expect(u.queryByText(`🚨 ${T("ai.fgs.siddetli.baslik", { s: 5 })}`)).toBeNull();
+    expect(u.getByText(`😾 ${T("ai.fgs.orta.baslik", { s: 6 })}`)).toBeTruthy();
+    expect(u.queryByText(`🚨 ${T("ai.fgs.siddetli.baslik", { s: 6 })}`)).toBeNull();
   });
 
   it("KRİTİK: tanınan alan taşımayan başarılı yanıtta yorum UYDURULMAZ; kayıt özeti 'Analiz tamamlandı'", async () => {

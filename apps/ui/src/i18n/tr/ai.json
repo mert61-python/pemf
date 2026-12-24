@@ -396,7 +396,7 @@
   },
   "fgs": {
     "agriYok": {
-      "baslik": "Ağrı belirtisi yok (FGS 0/10)",
+      "baslik": "Ağrı belirtisi yok — FGS {{s}}/10",
       "metin": "Yüz hatlarında ağrı ya da stres bulgusu görülmüyor; kedi rahat görünüyor."
     },
     "analiziBaslat": "Değerlendir",
@@ -625,13 +625,18 @@
     "oneri": {
       "agriYok": "Dostunuzun yüz hatlarında herhangi bir ağrı veya stres belirtisi görülmüyor. Oldukça rahat görünüyor!",
       "hafif": "Dostunuzda hafif bir rahatsızlık veya yorgunluk belirtisi olabilir. Bu durum geçici olabilir ancak gözlemlemeye devam edin. Belirtiler sürerse veteriner hekiminize danışın.",
-      "orta": "Orta derecede ağrı veya stres belirtileri tespit edildi! Yüz hatlarında belirgin bir gerginlik var. Belirtiler 1-2 günden uzun sürerse veteriner hekiminize danışın.",
+      "orta": "Orta derecede ağrı veya stres belirtileri tespit edildi! Yüz hatlarında belirgin bir gerginlik var. Veteriner hekiminizi arayın.",
       "siddetli": "ŞİDDETLİ AĞRI BELİRTİSİ! Dostumuz ciddi bir rahatsızlık yaşıyor olabilir. Lütfen vakit kaybetmeden VETERİNER HEKİMİNİZE BAŞVURUN.",
       "tespitYok": "Kedinin yüzü net tespit edilemedi. Lütfen yüzü net, iyi aydınlatılmış ve tam karşıdan çekilmiş bir fotoğrafla tekrar deneyin."
     },
+    "ozet": {
+      "agri": "Ağrı belirtisi — veterinerinizi arayın",
+      "agriYok": "Belirgin ağrı işareti yok",
+      "hafif": "Hafif rahatsızlık olabilir",
+      "tespitYok": "Yüz net görünmüyor — karşıdan çekin"
+    },
     "secimDegerlendirir": "Fotoğrafı seçince değerlendirme kendiliğinden başlar.",
     "sonAnaliz": "🔬 {{ad}} · son analiz",
-    "sonucBaslik": "Yapay Zeka Analiz Sonucu",
     "teshisEt": "Değerlendir",
     "yeniFotograf": "Yeni Fotoğraf",
     "yuzBaslik": "📷 Yüzünden ağrı var mı?"
