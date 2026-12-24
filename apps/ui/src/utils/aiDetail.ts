@@ -41,6 +41,15 @@ export const INTERNAL_KEYS = new Set([
 ]);
 
 /**
+ * INC-B-41 (Y702): kayıtta KALAN (PDF / XAI kullanır), geçmiş ayrıntısında GÖSTERİLMEYEN hesap alanları — referans bantları, açıklama (XAI) gövdeleri,
+ * ölçek / entropi. Hekim "fgs_bantlari · 8 alan" görüyordu; ağrı bandı ve açıklama sonuç kartında. `INTERNAL_KEYS`e KONMAZ (o küme kayıttan da siler).
+ */
+const GOSTERIM_DISI = new Set([
+  "fgs_bantlari", "xai", "explain", "xai_error", "xai_method", "xai_gosterim", "xai_hedef", "xai_disagreement_max", "girdi_dogrulama",
+  "pnp_scale_px_per_cm", "reliability_components", "anatomic_consistency", "rms_dbfs", "belirsizlik", "prob_ckd", "bulunamadi",
+]);
+
+/**
  * Katalog metni. Tablo DEĞERLERİ katalog ANAHTARIDIR (KURALLAR §4.5; kapalı küme — K-3 izni). `lng` verilirse O dilde (VERİ yolu: kayda / özete
  * giden metin arayüz dili EN olsa da TR kalır), verilmezse arayüz dilinde (EKRAN).
  */
@@ -91,6 +100,9 @@ export const DETAIL_LABELS: Record<string, string> = {
   pemf_valid: "ai.etiket.pemf_valid", reliable: "ai.etiket.reliable", coord_frame: "ai.etiket.coord_frame",
   pemf_source: "ai.etiket.pemf_source", warnings: "ai.etiket.warnings", tumor_id: "ai.etiket.tumor_id",
   pemf_kapisi: "ai.etiket.pemf_kapisi", surulebilir: "ai.etiket.surulebilir", pemf_gecerli: "ai.etiket.pemf_gecerli",
+  bulunamadi_mesaji: "ai.etiket.bulunamadi_mesaji", kabin_uyarisi: "ai.etiket.kabin_uyarisi", mirror_warning: "ai.etiket.mirror_warning",
+  guvenilir: "ai.etiket.guvenilir", low_evidence: "ai.etiket.low_evidence", filled_fields: "ai.etiket.filled_fields",
+  total_fields: "ai.etiket.total_fields", imputed_fields: "ai.etiket.imputed_fields",
   eylem: "ai.etiket.eylem", cancer_reasons: "ai.etiket.cancer_reasons", source: "ai.etiket.source",
 };
 
@@ -197,7 +209,7 @@ function fmtScalar(v: unknown): string {
 
 /** Düz nesneyi "etiket: değer, ..." biçiminde çevir; iç-içe nesne alt-değerleri ATLANIR ([object Object] önlenir). */
 function fmtFlatObject(o: Record<string, unknown>): string {
-  const keys = Object.keys(o).filter((k) => !isHeavyKey(k) && !INTERNAL_KEYS.has(k));
+  const keys = Object.keys(o).filter((k) => !isHeavyKey(k) && !INTERNAL_KEYS.has(k) && !GOSTERIM_DISI.has(k));
   const parts: string[] = [];
   for (const k of keys.slice(0, 8)) {
     const val = o[k];
@@ -251,7 +263,7 @@ export function detailRows(detail: unknown): { label: string; value: string }[] 
   if (!detail || typeof detail !== "object") return [];
   const rows: { label: string; value: string }[] = [];
   for (const [k, v] of Object.entries(detail as Record<string, unknown>)) {
-    if (INTERNAL_KEYS.has(k) || isHeavyKey(k)) continue;
+    if (INTERNAL_KEYS.has(k) || GOSTERIM_DISI.has(k) || isHeavyKey(k)) continue;
     if (typeof v === "string" && v.length > DISPLAY_STRING_LEN) continue;
     const value = fmtVal(v);
     // Anlamsız boş satırları atla (null/boş nesne → "—"), ama gerçek 0/false gösterilir.
