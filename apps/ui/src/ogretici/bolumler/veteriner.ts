@@ -174,7 +174,8 @@ const VT4: Bolum = {
   adimlar: [
     { id: "vt4.a1", ekran: "dashboard", hedef: "menu-gecmis", metin: () => i18n.t("ogreticiVeteriner.vt4.a1"), beklenen: "hedef" },
     { id: "vt4.a2", ekran: "gecmis", hedef: SEANS_SATIRI, metin: () => i18n.t("ogreticiVeteriner.vt4.a2"), beklenen: "hedef" },
-    { id: "vt4.a3", ekran: "gecmis", hedef: SEANS_PDF, metin: () => i18n.t("ogreticiVeteriner.vt4.a3"), beklenen: "ileri" },
+    { id: "vt4.a3", ekran: "gecmis", hedef: { ad: () => i18n.t("ortak.kapat") }, metin: () => i18n.t("ogreticiVeteriner.vt4.a3"), beklenen: "hedef" },
+    { id: "vt4.a4", ekran: "gecmis", hedef: SEANS_PDF, metin: () => i18n.t("ogreticiVeteriner.vt4.a4"), beklenen: "ileri" },
   ],
 };
 

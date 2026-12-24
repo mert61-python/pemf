@@ -70,8 +70,9 @@
   },
   "vt4": {
     "a1": "Biten seanslar alt menüdeki Geçmiş'te. Dokunun.",
-    "a2": "Satıra dokunun; ayrıntı açılır. Kapatınca tanıtım sürer.",
-    "a3": "PDF, raporu hazırlar; WhatsApp ya da e-postayla paylaşırsınız. Tanıtımda dosya oluşturulmaz. Bölüm bitti!",
+    "a2": "Satıra dokunun; seansın ayrıntısı açılır.",
+    "a3": "Pencerede süre, bobinler ve ölçümler var. Kapat'a dokununca listeye dönersiniz.",
+    "a4": "PDF, raporu hazırlar; WhatsApp ya da e-postayla paylaşırsınız. Tanıtımda dosya oluşturulmaz. Bölüm bitti!",
     "baslik": "Geçmiş ve PDF paylaşma"
   }
 }
