@@ -147,8 +147,9 @@ def test_KRITIK_INCB25_yeniden_deneme_bitisik_karede_degil_ARALIKLI(monkeypatch)
     saat = {"t": 100.0}
     monkeypatch.setattr(air.time, "monotonic", lambda: saat["t"])
     kamera = _SaatliKamera(_kareler(*range(1, 13)), saat)
-    aralik = getattr(air, "_HAZIRLIK_ISARET_YENIDEN_ARALIK_SN", 3.0)  # önce-KIRMIZI: eski kodda sabit yok
-    adim = int(aralik)
-    assert adim >= 2
-    denetim = _dongu(monkeypatch, [kamera], [True] * 10, aralik=aralik)
-    assert denetim == [1, 1 + adim, 1 + 2 * adim]
+    # INC-B-31 T3 (erken inceleme B:G5b-3c, Y670): beklenen değer denetlenen sabitten TÜRETİLMEZ — sözleşme "en az 3 sn" sabitlenir
+    # (2,0 / 4,0 mutantları ve `>=` → `>` yaşıyordu; tamsayı olmayan değerde int() kesmesi testin anlamını bozuyordu). Önce-KIRMIZI: eski
+    # kodda sabit yok → None.
+    assert getattr(air, "_HAZIRLIK_ISARET_YENIDEN_ARALIK_SN", None) == 3.0
+    denetim = _dongu(monkeypatch, [kamera], [True] * 10, aralik=air._HAZIRLIK_ISARET_YENIDEN_ARALIK_SN)
+    assert denetim == [1, 4, 7]  # her okunuş 1 sn: kare 1'de ilk deneme, sonra ancak 3 sn GEÇİNCE (kare 4, kare 7)
