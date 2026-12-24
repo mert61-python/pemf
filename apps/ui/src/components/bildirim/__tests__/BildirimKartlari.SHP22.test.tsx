@@ -4,6 +4,7 @@
  * anahtarları; Güvenlik kapatılınca KRİTİK uyarı TR + EN; "2 dk kala" Seans kapalıyken pasif). Yalnız BİLEŞEN — ekrana bağlanmaz.
  */
 import React from "react";
+import { AppState, Linking } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BildirimIzinKarti } from "@/components/bildirim/BildirimIzinKarti";
@@ -28,6 +29,7 @@ beforeEach(async () => {
   await AsyncStorage.clear();
 });
 afterEach(async () => {
+  jest.restoreAllMocks();
   __bayrakTestiAyarla(null);
   await act(async () => {
     await dilSec("tr", depo);
@@ -81,6 +83,61 @@ describe("BildirimIzinKarti", () => {
   });
 });
 
+describe("BildirimIzinKarti — INC-D-53 / INC-D-56", () => {
+  it("ilk retten sonra telefon yeniden sordurabiliyorsa (canAskAgain) 'İzin ver' KALIR ve yeniden ister", async () => {
+    const m = mod({ status: "denied", canAskAgain: true }, { status: "denied", canAskAgain: false });
+    const u = render(<BildirimIzinKarti mod={m} />);
+    await act(async () => undefined);
+    expect(u.queryByTestId("bildirim-izin-reddedildi")).toBeNull();
+    expect(u.queryByText(i18n.t("ai.izin.ayarlariAc"))).toBeNull();
+    await act(async () => {
+      fireEvent.press(u.getByText(i18n.t("bildirim.izin.dugme")));
+    });
+    expect(m.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+    expect(u.getByTestId("bildirim-izin-reddedildi")).toBeTruthy(); // ikinci ret: artık yalnız telefon ayarı
+  });
+
+  it.each(["tr", "en"] as const)("%s: ret metni telefondaki GERÇEK uygulama adını söyler; düğme telefon ayarını açar (açılamazsa çökmez)", async (d) => {
+    __bayrakTestiAyarla(d === "en" ? true : null);
+    await act(async () => {
+      await dilSec(d, depo);
+    });
+    const ac = jest.spyOn(Linking, "openSettings").mockRejectedValue(new Error("yok"));
+    ac.mockClear(); // RN'in kurulu sahtesi: sayaç önceki dilden kalır
+    const u = render(<BildirimIzinKarti mod={mod({ status: "denied" })} />);
+    await act(async () => undefined);
+    const ad = (require("../../../../app.json") as { expo: { name: string } }).expo.name;
+    expect(u.getByTestId("bildirim-izin-reddedildi").props.children).toContain(`› ${ad} ›`);
+    await act(async () => {
+      fireEvent.press(u.getByText(i18n.t("ai.izin.ayarlariAc")));
+    });
+    expect(ac).toHaveBeenCalledTimes(1);
+  });
+
+  it("KRİTİK (VG-2): izin telefon ayarından değişip uygulamaya dönülünce kart yeniden okur (iki yönde); arkaya geçerken okumaz", async () => {
+    const dinleyiciler: ((s: string) => void)[] = [];
+    jest.spyOn(AppState, "addEventListener").mockImplementation(((_o: string, fn: (s: string) => void) => {
+      dinleyiciler.push(fn);
+      return { remove: () => undefined };
+    }) as never);
+    const m = mod({ status: "denied" }) as unknown as ExpoBildirimModulu & { getPermissionsAsync: jest.Mock };
+    const gec = async (s: string) => act(async () => dinleyiciler.forEach((fn) => fn(s)));
+    const u = render(<BildirimIzinKarti mod={m} />);
+    await act(async () => undefined);
+    expect(u.getByTestId("bildirim-izin-reddedildi")).toBeTruthy();
+    await gec("background");
+    expect(m.getPermissionsAsync).toHaveBeenCalledTimes(1);
+    m.getPermissionsAsync.mockResolvedValue({ granted: true });
+    await gec("active");
+    expect(m.getPermissionsAsync).toHaveBeenCalledTimes(2);
+    expect(u.toJSON()).toBeNull(); // izin ayarlardan verildi → kart kalkar
+    await gec("background");
+    m.getPermissionsAsync.mockResolvedValue({ status: "denied" });
+    await gec("active");
+    expect(u.getByTestId("bildirim-izin-reddedildi")).toBeTruthy(); // izin geri alındı → kart döner
+  });
+});
+
 describe("BildirimlerKarti", () => {
   it("varsayılan hepsi AÇIK; Seans kapanınca '2 dk kala' pasif; değişiklik yerel depoya yazılır", async () => {
     const u = render(<BildirimlerKarti />);
@@ -107,9 +164,16 @@ describe("BildirimlerKarti", () => {
     const uyari = u.getByTestId("bildirim-guvenlik-kapali-uyari");
     expect(uyari.props.children).toBe(
       d === "tr"
-        ? "Güvenlik bildirimleri kapalı: durdurma doğrulanamazsa ya da kart bağlantısı koparsa bu telefona haber gelmez. Uyarılar yalnız uygulama içindeki zilde görünür."
-        : "Safety notifications are off: if a stop cannot be confirmed or the board connection drops, this phone will not be notified. Warnings appear only in the in-app bell.",
+        ? "Güvenlik bildirimleri kapalı: ACİL DURDUR uygulanırsa, durdurma doğrulanamazsa, seans kesilirse ya da kart bağlantısı koparsa bu telefona haber gelmez. Uyarılar yalnız uygulama içindeki zilde görünür."
+        : "Safety notifications are off: if an EMERGENCY STOP is applied, a stop cannot be confirmed, a session is interrupted or the board connection drops, this phone will not be notified. Warnings appear only in the in-app bell.",
     );
+    // INC-D-53 (PLT-7): anahtar çevrilince ekran okuyucu uyarıyı KENDİLİĞİNDEN okur (Android canlı bölge)
+    expect(uyari.props.accessibilityLiveRegion).toBe("assertive");
+    // INC-D-56 (VG-1): satır etiketleri kanalların GERÇEK içeriğini söyler — kesilen seans Güvenlik'tedir, Seans'ta değil
+    const kesildi = d === "tr" ? "kesildi" : "interrupted";
+    expect(i18n.t("bildirim.ayar.guvenlik")).toContain(kesildi);
+    expect(i18n.t("bildirim.ayar.seans")).not.toContain(kesildi);
+    expect(i18n.t("bildirim.ayar.seans")).toContain(d === "tr" ? "2 dk kaldı" : "2 min left");
   });
 
   it("tercih okunmadan önce anahtarlar pasif; söküldükten sonra okuma durum yazmaz", async () => {

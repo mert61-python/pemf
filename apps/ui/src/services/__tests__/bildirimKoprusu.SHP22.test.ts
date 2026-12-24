@@ -95,6 +95,13 @@ it("izin durumu: verildi / reddedildi / sorulmadi / desteklenmiyor; hata → sor
   expect(await izinDurumu(m)).toBe("verildi");
   m.getPermissionsAsync.mockResolvedValueOnce({ granted: false, status: "denied", canAskAgain: false });
   expect(await izinDurumu(m)).toBe("reddedildi");
+  // INC-D-53 (PLT-5): Android ilk retten sonra bir kez daha sordurur (`canAskAgain`) → uygulama içinden yeniden istenebilir kalmalı
+  m.getPermissionsAsync.mockResolvedValueOnce({ granted: false, status: "denied", canAskAgain: true });
+  expect(await izinDurumu(m)).toBe("sorulmadi");
+  m.requestPermissionsAsync.mockResolvedValueOnce({ granted: false, status: "denied", canAskAgain: true } as never);
+  expect(await izinIste(m)).toBe("sorulmadi");
+  m.requestPermissionsAsync.mockResolvedValueOnce({ granted: false, status: "denied" } as never);
+  expect(await izinIste(m)).toBe("reddedildi");
   m.requestPermissionsAsync.mockResolvedValueOnce(null as never);
   expect(await izinIste(m)).toBe("sorulmadi");
   m.getPermissionsAsync.mockRejectedValueOnce(new Error("x"));

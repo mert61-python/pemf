@@ -94,11 +94,19 @@ function gecerliMi(b: unknown): b is CihazBildirimi {
   );
 }
 
+/** Harf ya da rakam mı (Türkçe harfler dahil; Hermes'te garanti olmayan `\p{L}` düzenli ifadesi kullanılmaz). */
+const sozcukKarakteri = (c: string): boolean => c !== "" && (c.toLowerCase() !== c.toUpperCase() || (c >= "0" && c <= "9"));
+
+/** INC-D-56 (TD-1): ad yalnız BÜTÜN sözcükken çıkarılır — hastanın adı "Bobi" iken "Bobin 3 AŞIRI SICAKLIK" okunur kalmalı. */
 function adlariCikar(govde: string, adlar: readonly (string | null | undefined)[] | undefined): string {
   let sonuc = govde;
   for (const ad of adlar ?? []) {
     const a = typeof ad === "string" ? ad.trim() : "";
-    if (a.length >= 2) sonuc = sonuc.split(a).join("—");
+    if (a.length < 2) continue;
+    for (let i = sonuc.indexOf(a); i >= 0; i = sonuc.indexOf(a, i + 1)) {
+      if (sozcukKarakteri(sonuc.charAt(i - 1)) || sozcukKarakteri(sonuc.charAt(i + a.length))) continue;
+      sonuc = `${sonuc.slice(0, i)}—${sonuc.slice(i + a.length)}`;
+    }
   }
   return sonuc;
 }

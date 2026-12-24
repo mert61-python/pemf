@@ -53,7 +53,7 @@ export function BildirimlerKarti() {
         </View>
       ))}
       {tercih?.guvenlik === false && (
-        <Text style={styles.uyari} testID="bildirim-guvenlik-kapali-uyari" accessibilityRole="alert">
+        <Text style={styles.uyari} testID="bildirim-guvenlik-kapali-uyari" accessibilityRole="alert" accessibilityLiveRegion="assertive">
           {t("bildirim.ayar.guvenlikKapaliUyari")}
         </Text>
       )}

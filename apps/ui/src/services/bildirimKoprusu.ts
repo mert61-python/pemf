@@ -76,7 +76,8 @@ export type IzinDurumu = "verildi" | "reddedildi" | "sorulmadi" | "desteklenmiyo
 
 function _durum(s: { granted?: boolean; status?: string; canAskAgain?: boolean } | null | undefined): IzinDurumu {
   if (s?.granted || s?.status === "granted") return "verildi";
-  if (s?.status === "denied") return "reddedildi";
+  // INC-D-53 (PLT-5): Android ilk retten sonra bir kez daha sormaya izin verir (`canAskAgain`) → "İzin ver" düğmesi KALIR.
+  if (s?.status === "denied" && s.canAskAgain !== true) return "reddedildi";
   return "sorulmadi";
 }
 

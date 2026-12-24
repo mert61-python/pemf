@@ -715,20 +715,22 @@ CIHAZ_BILDIRIM_TURLERI: dict[str, str] = {
     "ACIL-DURDUR": "guvenlik",  # SHP-22: ACİL DURDUR basıldı
     "SEANS-BITTI": "seans",  # SHP-22: seans süresi doldu, tamamlandı
 }
-#: BLD-K "aynı olay 60 sn içinde TEK bildirim": aynı (tür, metin) İLKİNDEN bu süre içinde yeniden gelirse AYNI `kimlik` + `tekrar` artar
-#: → telefon var olan bildirimi DEĞİŞTİRİR (yeni bildirim açmaz; ikinci olay sayaçla görünür). Zil ayrı (INC-D-46: ≤ 2 sn).
+#: BLD-K "aynı olay 60 sn içinde TEK bildirim": aynı (tür, olay) İLKİNDEN bu süre içinde yeniden gelirse AYNI `kimlik` → telefon var olan
+#: bildirimi DEĞİŞTİRİR (yeni bildirim açmaz). Aynı metin → `tekrar` artar; farklı metin (INC-D-53: kablo çıkınca "kilit kuruldu" +
+#: "seans durduruldu") → aynı bildirime SATIR eklenir, hiçbir ileti kaybolmaz. Olay verilmemişse metnin kendisi. Zil ayrı (INC-D-46: ≤ 2 sn).
 CIHAZ_TEKRAR_PENCERESI_S = 60.0
 _BILDIRIM_META: contextvars.ContextVar[dict | None] = contextvars.ContextVar("pemf_bildirim_meta", default=None)
-#: (tür, TR metin) → (kimlik, ilk görülme anı, tekrar). `_live_state_lock` altında.
-_cihaz_son: dict[tuple[str, str], tuple[str, float, int]] = {}
+#: (tür, olay ya da TR metin) → (kimlik, ilk görülme anı, tekrar, satırlar [(TR, EN)]). `_live_state_lock` altında.
+_cihaz_son: dict[tuple[str, str], tuple[str, float, int, tuple[tuple[str, str], ...]]] = {}
 _cihaz_sayac = 0
 #: Süreç başına önek: sunucu yeniden başlayınca kimlik telefondaki ESKİ bildirimin yerine geçmez.
 _CIHAZ_ONEK = uuid.uuid4().hex[:6]
 
 
-def cihaz_meta(tur: str) -> dict:
-    """`_bildir(..., meta=…)` için meta. Bilinmeyen tür = çağıran hatası (KeyError, modül yüklenirken / testte yakalanır)."""
-    return {"tur": tur, "kanal": CIHAZ_BILDIRIM_TURLERI[tur]}
+def cihaz_meta(tur: str, olay: str | None = None) -> dict:
+    """`_bildir(..., meta=…)` için meta. Bilinmeyen tür = çağıran hatası (KeyError, modül yüklenirken / testte yakalanır).
+    `olay`: TEK fiziksel olayın birden çok iletisini telefonda tek bildirimde toplayan ad (ör. "stm_disconnected") — INC-D-53."""
+    return {"tur": tur, "kanal": CIHAZ_BILDIRIM_TURLERI[tur], "olay": olay}
 
 
 def cihaz_bildirimi_yayinla(meta, mesajlar, level: str = "info") -> None:
@@ -747,21 +749,24 @@ def cihaz_bildirimi_yayinla(meta, mesajlar, level: str = "info") -> None:
         en = str(mesajlar.get("en") or tr)
         simdi = float(_bildirim_saati())
         with _live_state_lock:
-            for k in [k for k, (_i, t0, _n) in _cihaz_son.items() if simdi - t0 >= CIHAZ_TEKRAR_PENCERESI_S]:
+            for k in [k for k, v in _cihaz_son.items() if simdi - v[1] >= CIHAZ_TEKRAR_PENCERESI_S]:
                 del _cihaz_son[k]
-            onceki = _cihaz_son.get((tur, tr))
-            if onceki is not None:
-                kimlik, t0, tekrar = onceki[0], onceki[1], onceki[2] + 1
-            else:
+            anahtar = (tur, str(meta.get("olay") or tr))
+            onceki = _cihaz_son.get(anahtar)
+            if onceki is None:
                 _cihaz_sayac += 1
-                kimlik, t0, tekrar = f"{_CIHAZ_ONEK}-{_cihaz_sayac}", simdi, 1
-            _cihaz_son[(tur, tr)] = (kimlik, t0, tekrar)
+                kimlik, t0, tekrar, satirlar = f"{_CIHAZ_ONEK}-{_cihaz_sayac}", simdi, 1, ((tr, en),)
+            elif (tr, en) in onceki[3]:
+                kimlik, t0, tekrar, satirlar = onceki[0], onceki[1], onceki[2] + 1, onceki[3]
+            else:
+                kimlik, t0, tekrar, satirlar = onceki[0], onceki[1], onceki[2], (*onceki[3], (tr, en))
+            _cihaz_son[anahtar] = (kimlik, t0, tekrar, satirlar)
         veri = {
             "kimlik": kimlik,
             "tur": tur,
             "kanal": kanal,
             "duzey": str(level),
-            "mesajlar": {"tr": tr, "en": en},
+            "mesajlar": {"tr": "\n".join(s[0] for s in satirlar), "en": "\n".join(s[1] for s in satirlar)},
             "tekrar": tekrar,
             "zaman": datetime.now().isoformat(),
         }

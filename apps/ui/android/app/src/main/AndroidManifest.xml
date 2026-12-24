@@ -5,6 +5,8 @@
   <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
   <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
   <uses-permission android:name="android.permission.INTERNET"/>
+  <!-- SHP-22: Android 13+ yerel bildirim izni (yalnız kullanıcı 'İzin ver' deyince sorulur). -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" tools:replace="android:maxSdkVersion"/>
   <uses-permission android:name="android.permission.RECORD_AUDIO"/>
   <!-- Uygulama ici oto-guncelleme (2026-08-08): indirilen APK icin kurulum niyeti. -->
@@ -23,6 +25,11 @@
     <meta-data android:name="expo.modules.updates.ENABLE_BSDIFF_PATCH_SUPPORT" android:value="true"/>
     <meta-data android:name="expo.modules.updates.EXPO_UPDATES_CHECK_ON_LAUNCH" android:value="ALWAYS"/>
     <meta-data android:name="expo.modules.updates.EXPO_UPDATES_LAUNCH_WAIT_MS" android:value="0"/>
+    <!-- INC-D-53 (PLT-6): durum çubuğu simgesi yalnız saydamlıktan çizilir; tanımsızsa uygulama simgesi dolu kare görünür. -->
+    <meta-data android:name="expo.modules.notifications.default_notification_icon" android:resource="@drawable/ic_bildirim"/>
+    <meta-data android:name="expo.modules.notifications.default_notification_color" android:resource="@color/bildirimVurgu"/>
+    <!-- Y566 / K-d39: bulut push YOK; paketin manifest birleştirmesiyle getirdiği Firebase ileti hizmeti çıkarılır. -->
+    <service android:name="expo.modules.notifications.service.ExpoFirebaseMessagingService" tools:node="remove"/>
     <activity android:name=".MainActivity" android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize|fontScale|density|fontWeightAdjustment|locale|layoutDirection" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:theme="@style/Theme.App.SplashScreen" android:exported="true" android:screenOrientation="unspecified">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>

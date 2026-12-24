@@ -178,9 +178,12 @@ def test_KRITIK_BLD5_iki_dakika_seans_basina_BIR_kez_kisa_seansta_HIC(ortam, mon
     from servers import api_server as a
 
     simdi = {"t": 1000.0}
+    import threading
     import time as _time
 
-    monkeypatch.setattr(_time, "monotonic", lambda: simdi["t"])
+    ana, asil = threading.get_ident(), _time.monotonic
+    # INC-D-53 (G6a-7): yama iş parçacığına YEREL — arkadaki bekçiler donmuş saat görmez.
+    monkeypatch.setattr(_time, "monotonic", lambda: simdi["t"] if threading.get_ident() == ana else asil())
     a._iki_dakika_durumu.clear()
     uzun = {"session_id": "s1", "duration_minutes": 10, "start_mono": 1000.0}
     a._iki_dakika_denetle(uzun)  # ilk görüş: 10 dk kaldı

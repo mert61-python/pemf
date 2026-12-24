@@ -41,10 +41,14 @@ export function useCihazBildirimi(mod: ExpoBildirimModulu | null = expoBildirimM
     };
   }, []);
 
+  // INC-D-53 (PLT-4): kayıtlı dil açılışta GEÇ gelir ve Ayarlar'dan değişebilir → kanal adları (telefonun bildirim ayarlarında görünür)
+  // dil her değiştiğinde yeniden yazılır; aynı kimlikli kanal yalnız adını günceller.
   useEffect(() => {
-    if (!mod) return undefined;
-    void kanallariKur(baglamRef.current.t, mod);
-    if (!cihazBildirimiDinle) return undefined;
+    if (mod) void kanallariKur(baglamRef.current.t, mod);
+  }, [mod, i18n.language]);
+
+  useEffect(() => {
+    if (!mod || !cihazBildirimiDinle) return undefined;
     return cihazBildirimiDinle((b: CihazBildirimi) => {
       const c = baglamRef.current;
       const karar = bildirimKarari(b, {

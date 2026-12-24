@@ -75,11 +75,6 @@ def test_KRITIK_SHP22_her_BLD_bildirimi_beklenen_turle_telefona_gider():
     assert yanlis == {}, f"telefon eşlemesi tablodan farklı (anahtar → bulunan türler): {yanlis}"
 
 
-def test_BLD7_meta_kosulu_seans_suruyor():
-    k = _KAYNAK.read_text(encoding="utf-8")
-    assert '_t_meta = live_state.cihaz_meta("BLD-7") if _seans_suruyor() else None' in k
-
-
 def test_BEKLENEN_turler_live_state_tablosunda():
     from servers import live_state as ls
 

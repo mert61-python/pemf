@@ -3,17 +3,16 @@
     "aciklama": "Choose which events reach this phone as notifications. The bell in the app always shows all notifications.",
     "baslik": "Notifications",
     "bilgi": "Information (analysis ready, new version)",
-    "guvenlik": "Safety (EMERGENCY STOP, stop not confirmed, board connection)",
-    "guvenlikKapaliUyari": "Safety notifications are off: if a stop cannot be confirmed or the board connection drops, this phone will not be notified. Warnings appear only in the in-app bell.",
+    "guvenlik": "Safety (EMERGENCY STOP, stop not confirmed, session interrupted, board connection)",
+    "guvenlikKapaliUyari": "Safety notifications are off: if an EMERGENCY STOP is applied, a stop cannot be confirmed, a session is interrupted or the board connection drops, this phone will not be notified. Warnings appear only in the in-app bell.",
     "ikiDakika": "Notify 2 min before the session ends",
-    "seans": "Session (finished, interrupted, cabin sensor)"
+    "seans": "Session (finished, 2 min left, cabin sensor)"
   },
   "izin": {
     "baslik": "Notification permission",
     "dugme": "Allow",
-    "neden": "We need notification permission to let this phone know when a session ends, is interrupted or an emergency stop is applied. Notifications never include the patient's name; nothing is sent to the cloud.",
-    "reddedildi": "Notification permission is off. You can turn it on in the phone's Settings › Apps › PEMF Vet › Notifications.",
-    "verildi": "Notifications are on."
+    "neden": "We need notification permission to let this phone know when a session ends, is interrupted or an EMERGENCY STOP is applied. Notifications never include the patient's name; nothing is sent to the cloud.",
+    "reddedildi": "Notification permission is off. You can turn it on in the phone's Settings › Apps › PEMF Vet Mobil › Notifications."
   },
   "kanal": {
     "bilgi": "Information",

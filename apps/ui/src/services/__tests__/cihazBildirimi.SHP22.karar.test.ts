@@ -58,6 +58,15 @@ describe("SHP-22 bildirimKarari", () => {
     expect(k?.govde).toBe("— seansı durdu — —");
   });
 
+  it("KRİTİK (INC-D-56 TD-1): ad yalnız BÜTÜN sözcükken çıkar — 'Bobi' adlı hayvan 'Bobin 3' uyarısını okunmaz yapmaz", () => {
+    const g = (tr: string, ...gizliAdlar: string[]) => bildirimKarari(b({ mesajlar: { tr } }), ctx({ gizliAdlar }))?.govde;
+    expect(g("Bobin 3 AŞIRI SICAKLIK", "Bobi")).toBe("Bobin 3 AŞIRI SICAKLIK");
+    expect(g("Bobi: Bobin 3 durdu, Bobi'nin seansı kesildi", "Bobi")).toBe("—: Bobin 3 durdu, —'nin seansı kesildi");
+    expect(g("Şimşek geldi; XŞimşek 1Şimşek Şimşek2 Şimşekğ kaldı (Şimşek)", "Şimşek")).toBe("— geldi; XŞimşek 1Şimşek Şimşek2 Şimşekğ kaldı (—)");
+    expect(g("Ada Ada Ada", "Ada")).toBe("— — —");
+    expect(g("Ali Veli durdu", "Ali Veli", "Ali")).toBe("— durdu");
+  });
+
   it("tercih: kapalı kanal gösterilmez; BLD-5 ayrı seçim (varsayılan AÇIK)", () => {
     expect(bildirimKarari(b({ kanal: "seans", tur: "BLD-7" }), ctx({ tercih: { ...VARSAYILAN_TERCIHLER, seans: false } }))).toBeNull();
     expect(bildirimKarari(b(), ctx({ tercih: { ...VARSAYILAN_TERCIHLER, guvenlik: false } }))).toBeNull();

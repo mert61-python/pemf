@@ -2116,7 +2116,9 @@ def _y45_mandal_sonrasi(neden: str) -> None:
                 else ceviri.t("bildirim.mandalStmWatchdog", dil=d)
             ),
             "error",
-            meta=live_state.cihaz_meta("BLD-3"),
+            meta=live_state.cihaz_meta(
+                "BLD-3", olay=neden
+            ),  # INC-D-53: seans iletisiyle AYNI olay → telefonda tek bildirim
         )
     except Exception:
         logging.getLogger(__name__).exception("Y45: mandal bildirimi yapilamadi")
@@ -2148,7 +2150,9 @@ def _handle_backend_event(event) -> None:
         if _sess_active and any(c in STM_COIL_IDS for c in _sess_coils):
             logging.error("STM baglanti kaybi: STM kullanan aktif seans durduruluyor (guvenlik).")
             _bildir(
-                lambda d: ceviri.t("bildirim.stmKoptuSeansDurdu", dil=d), "error", meta=live_state.cihaz_meta("BLD-3")
+                lambda d: ceviri.t("bildirim.stmKoptuSeansDurdu", dil=d),
+                "error",
+                meta=live_state.cihaz_meta("BLD-3", olay="stm_disconnected"),
             )
             try:
                 _emergency_stop_async(reason="stm_disconnected", mode="STM Bağlantı Kaybı")
@@ -2405,7 +2409,7 @@ def _handle_backend_event(event) -> None:
                     else ceviri.t("bildirim.stmWatchdogSeanssiz", dil=d)
                 ),
                 "error",
-                meta=live_state.cihaz_meta("BLD-3"),
+                meta=live_state.cihaz_meta("BLD-3", olay="stm_watchdog_timeout"),
             )
         if _seans_durduruluyor:
             _kart_bitti = data.get("surus_bitti_mono")
@@ -5719,7 +5723,9 @@ def _uyku_cihaz_bildirimi(event) -> None:
     try:
         dakika = (getattr(event, "data", None) or {}).get("dakika")
         mesajlar = {d: ceviri.t("bildirim.uykuSeansKesildi", dil=d, dakika=dakika) for d in ceviri.DILLER}
-        live_state.cihaz_bildirimi_yayinla(live_state.cihaz_meta("BLD-3"), mesajlar, "error")
+        live_state.cihaz_bildirimi_yayinla(
+            live_state.cihaz_meta("BLD-3", olay="stm_watchdog_timeout"), mesajlar, "error"
+        )
     except Exception:
         logging.getLogger(__name__).warning("SHP-22: uyku cihaz bildirimi verilemedi (zil SÜRER)", exc_info=True)
 
@@ -5990,12 +5996,14 @@ def _planlanan_sure_doldu(sess: dict, pay_s: float = 0.0) -> bool:
 
 #: BLD-5 (D:G6a): "seansa 2 dk kaldı" — kalan süre bu eşiğin altına İLK kez inince bir kez (telefonda seçimli, varsayılan AÇIK).
 IKI_DAKIKA_SN = 120.0
-#: seans kimliği → 2 dk bildirimi verildi mi / gerekmez mi (ilk görüldüğünde zaten 2 dk'nın içindeyse: kısa seans → bildirim YOK).
+#: seans kimliği → (bitiş anahtarı, 2 dk bildirimi verildi mi / gerekmez mi). O bitişle İLK görüldüğünde zaten 2 dk'nın içindeyse (kısa
+#: seans / süresi 2 dk'nın altına indirilen seans) bildirim YOK. INC-D-56 (VG-1): süre seans ortasında değişirse durum YENİ bitişe göre
+#: baştan kurulur (uzatılan seans yeni bitişinden 2 dk önce yine haber verir).
 _iki_dakika_durumu: dict = {}
 
 
 def _iki_dakika_denetle(sess: dict) -> None:
-    """BLD-5: süre bekçisinin her turunda (seans sürerken, süre DOLMAMIŞKEN). Bildirim seans başına EN ÇOK bir kez; hasta adı yok.
+    """BLD-5: süre bekçisinin her turunda (seans sürerken, süre DOLMAMIŞKEN). Bildirim her bitiş anı için EN ÇOK bir kez; hasta adı yok.
     Fırlatmaz (bekçi turunu bozamaz)."""
     try:
         sid = sess.get("session_id")
@@ -6004,11 +6012,13 @@ def _iki_dakika_denetle(sess: dict) -> None:
         for k in [k for k in _iki_dakika_durumu if k != sid]:
             del _iki_dakika_durumu[k]
         icinde = _planlanan_sure_doldu(sess, pay_s=IKI_DAKIKA_SN)
-        if sid not in _iki_dakika_durumu:
-            _iki_dakika_durumu[sid] = icinde  # ilk görüldüğünde zaten içindeyse bir daha bakılmaz (kısa seans)
+        bitis = (sess.get("bitis_mono"), sess.get("duration_minutes"))
+        onceki = _iki_dakika_durumu.get(sid)
+        if onceki is None or onceki[0] != bitis:
+            _iki_dakika_durumu[sid] = (bitis, icinde)
             return
-        if icinde and not _iki_dakika_durumu[sid]:
-            _iki_dakika_durumu[sid] = True
+        if icinde and not onceki[1]:
+            _iki_dakika_durumu[sid] = (bitis, True)
             _bildir(lambda d: ceviri.t("bildirim.seansIkiDakika", dil=d), "info", live_state.cihaz_meta("BLD-5"))
     except Exception:
         logging.getLogger(__name__).warning("BLD-5: 2 dk bildirimi denetlenemedi", exc_info=True)

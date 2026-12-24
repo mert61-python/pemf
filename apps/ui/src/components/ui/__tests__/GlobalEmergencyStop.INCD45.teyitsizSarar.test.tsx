@@ -15,7 +15,8 @@
  *
  * SIĞMA ÖLÇÜSÜ (320 / 360 px, TR + EN): jest'te düzen motoru yok → kaba ama TUTUCU ölçü: her harf kalın 800'de en geniş harf payıyla
  * (0,78 em) + harf aralığı; emoji 1,3 em. İddia: (a) hiçbir SÖZCÜK düğmenin iç genişliğini aşmaz (sarılınca sözcük içinden kesilmez /
- * yatay taşmaz) · (b) açgözlü satır kırmayla teyitsiz etiket ≤ 3 satır. Gerçek ekran: TELEFONDA-BAK-d (INC-D-45).
+ * yatay taşmaz) · (b) açgözlü satır kırmayla teyitsiz etiket ≤ 3 satır. Kap / iç boşluk / üst genişlik / punto ÇİZİLEN bileşenden okunur
+ * (INC-D-53 G6a-6: sabit yazılınca stil daralması yeşil kalıyordu); compact kip (yatay telefon, en dar düğme) de ölçülür. Gerçek ekran: TELEFONDA-BAK-d (INC-D-45).
  *
  * ⚠️ MUTASYON: yüzen dalda `numberOfLines={1}` (ya da 2) geri gelirse 1. vaka · `adjustsFontSizeToFit` geri gelirse 1. vaka · metin
  * kısaltılırsa (anahtar / slice) tam eşleşme · `textAlign` kalkarsa ortalama vakası · düğmeye `height` / `overflow:hidden` eklenirse 3. vaka KIRILIR.
@@ -39,6 +40,7 @@ import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { dilSec } from "@/i18n";
 import { kritikMetin } from "@/i18n/kritik";
+import { MAX_FONT_SCALE, OLCEK } from "@/theme/tokens";
 
 const depo = { setItem: async () => undefined };
 
@@ -149,18 +151,28 @@ function satirSayisi(metin: string, genislik: number, punto: number, aralik: num
   return satir;
 }
 
-describe.each([
-  [320, "dikey"],
-  [360, "dikey"],
-])("INC-D-45 sığma ölçüsü — %i px %s telefon", (ekran) => {
-  it.each(["tr", "en"] as const)("%s: hiçbir sözcük iç genişliği aşmaz, teyitsiz etiket ≤ 3 satır", async (d) => {
+describe.each([320, 360])("INC-D-45 sığma ölçüsü — %i px telefon", (ekran) => {
+  it.each([
+    ["tr", "yüzen", {}],
+    ["en", "yüzen", {}],
+    ["tr", "compact", { compact: true }],
+    ["en", "compact", { compact: true }],
+  ] as const)("%s %s: hiçbir sözcük iç genişliği aşmaz, teyitsiz etiket ≤ 3 satır", async (d, _kip, prop) => {
     await dil(d);
-    // Yüzen çubuk: kap sol / sağ spacing.md, düğme iç boşluk spacing.xl, çerçeve 2 + 2. Ölçek tabanı (320 px'te 0,85 alt sınır) yerine
-    // ölçeksiz değerler alınır → iç genişlik AZ, punto ÇOK sayılır (tutucu): 15 px kalın, harf aralığı 0,4.
-    const ic = ekran - 2 * 12 - 2 * 24 - 4;
-    const punto = 15 * 1.2; // MAX_FONT_SCALE 1,2 (erişilebilirlik büyütmesi) dahil
+    mockSnapshot = TEYITSIZ;
+    const u = render(<GlobalEmergencyStop {...prop} />);
     const tam = kritikMetin("guvenlik.acilDurdur.dugmeTeyitsiz");
-    for (const s of tam.split(" ")) expect(sozcukPx(s, punto, 0.4)).toBeLessThan(ic);
-    expect(satirSayisi(tam, ic, punto, 0.4)).toBeLessThanOrEqual(3);
+    const dugme = u.getByTestId("acil-durdur-cubugu");
+    const st = StyleSheet.flatten(dugme.props.style) as Record<string, number>;
+    const kap = StyleSheet.flatten(u.UNSAFE_getByProps({ pointerEvents: "box-none" }).props.style) as Record<string, number>;
+    const yazi = metinProplari(u, tam).stil as Record<string, number>;
+    // Bileşenin ölçeği geri alınır (320 px'te 0,85 alt sınırı) → ölçeksiz değerler: iç genişlik AZ, punto ÇOK sayılır (tutucu).
+    const ham = (x: number) => x / OLCEK;
+    const kapGenisligi = ekran - ham(kap.left) - ham(kap.right);
+    const ic = Math.min(kapGenisligi, ham(st.maxWidth)) - 2 * ham(st.paddingHorizontal) - 2 * st.borderWidth;
+    expect(ic).toBeGreaterThan(200);
+    const punto = Math.max(15, ham(yazi.fontSize)) * MAX_FONT_SCALE; // erişilebilirlik büyütmesi dahil
+    for (const s of tam.split(" ")) expect(sozcukPx(s, punto, yazi.letterSpacing)).toBeLessThan(ic);
+    expect(satirSayisi(tam, ic, punto, yazi.letterSpacing)).toBeLessThanOrEqual(3);
   });
 });

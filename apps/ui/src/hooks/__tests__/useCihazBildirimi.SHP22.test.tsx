@@ -36,6 +36,8 @@ import { useCihazBildirimi } from "@/hooks/useCihazBildirimi";
 import { tercihleriYaz } from "@/services/bildirimTercihleri";
 import { VARSAYILAN_TERCIHLER } from "@/services/cihazBildirimi";
 import type { ExpoBildirimModulu } from "@/services/bildirimKoprusu";
+import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { dilSec } from "@/i18n";
 
 const MOD = {} as ExpoBildirimModulu;
 const ileti = (x: Record<string, unknown> = {}) => ({
@@ -88,6 +90,27 @@ it("KRİTİK (BLD-K): ev sahibi profilinde güvenlik bildirimi GİTMEZ; değişe
   expect(mockGoster).not.toHaveBeenCalled(); // önde: yalnız güvenlik
   act(() => mockDinle?.(ileti()));
   expect(mockGoster).toHaveBeenCalledTimes(1);
+});
+
+it("INC-D-53 (PLT-4): kayıtlı dil GEÇ gelir / Ayarlar'dan değişirse kanal adları yeni dilde yeniden kurulur", async () => {
+  const depo = { setItem: async () => undefined };
+  const h = renderHook(() => useCihazBildirimi(MOD));
+  await act(async () => undefined);
+  const ad = (i: number) => (mockKur.mock.calls[i][0] as (k: string) => string)("bildirim.kanal.guvenlik");
+  expect(ad(0)).toBe("Güvenlik");
+  __bayrakTestiAyarla(true);
+  await act(async () => {
+    await dilSec("en", depo);
+  });
+  expect(mockKur).toHaveBeenCalledTimes(2);
+  expect(ad(1)).toBe("Safety");
+  h.rerender({});
+  expect(mockKur).toHaveBeenCalledTimes(2); // dil aynıyken yeniden kurulmaz
+  h.unmount();
+  __bayrakTestiAyarla(null);
+  await act(async () => {
+    await dilSec("tr", depo);
+  });
 });
 
 it("tercih: kayıtlı ve sonradan değişen tercih uygulanır", async () => {
