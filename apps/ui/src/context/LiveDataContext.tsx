@@ -28,6 +28,7 @@ import { gelisDamgala } from "@/services/ikizKoprusu";
 import { useNetworkReachability } from "@/hooks/useNetworkReachability";
 import { useForegroundReconnect } from "@/hooks/useForegroundReconnect";
 import { useStmBelirsiz } from "@/hooks/useStmBelirsiz";
+import { tanitimDeposu, tanitimEngeli, useTanitimDurumu } from "@/ogretici/tanitimKarti";
 import { stmBobiniMi } from "@/services/bobinGorunurlugu";
 import type {
   ActiveTreatment,
@@ -224,6 +225,11 @@ export interface LiveDataContextValue {
   cihazBildirimiDinle?: (dinleyici: CihazBildirimiDinleyici) => () => void;
   /** SHP-6: bu telefon cihazla eşleştirilmemiş (ya da eşleşmesi kaldırıldı) — `eslesmeDurumu` sinyali. Göstergeler "canlı" demez. */
   eslesmemis?: boolean;
+  /** SHP-23 (1) (A:G8.1): tanıtım (öğretici) kipi ETKİN — `snapshot` sahte kart + örnek veridir. Gerçek kart sürerken / mandal kuruluyken
+   *  ASLA true değildir (aynı çizimde kapanır). */
+  tanitimAcik?: boolean;
+  /** SHP-23 (1): GERÇEK kartın anlık görüntüsü (tanıtım açıkken de) — öğreticinin "gerçek kart sürüyor mu" kararı buradan. */
+  gercekSnapshot?: DashboardSnapshot;
 }
 
 export type IkizDinleyici = (tur: string, veri: unknown) => void;
@@ -305,7 +311,8 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   const refresh = useCallback(async () => {
     // apiGet üzerinden: X-API-Key (uzaktan auth) + zaman aşımı + 401'de token temizleme.
     // (Audit: ham fetch tokensiz/timeout'suzdu → tünelde her 5sn 401, fallback hiç çalışmıyordu.)
-    const data = await apiGet<DashboardSnapshot | null>("/dashboard-snapshot", null, { silent: true });
+    // SHP-23 (1): `gercek` — tanıtım açıkken de GERÇEK kartın durumu okunur (gerçek kart sürerse tanıtım kapanır).
+    const data = await apiGet<DashboardSnapshot | null>("/dashboard-snapshot", null, { silent: true, gercek: true });
     if (!data) return;
     const normalized = normalizeStmCoils(data);
     gelisDamgala(normalized.activeTreatment); // R4-A.3: ikiz geçen süresi sunucu elapsedSec + gelişten bu yana
@@ -857,12 +864,35 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   // context'i canlı-veri / durağan-API olarak İKİYE bölmek gerekir — bu ayrı bir refactor.)
   // D1.E03 · A-59: STM belirsizliği uygulama boyu kilitli (kabuk söküm kapısı ekran değişse de görür).
   const donanimBelirsiz = useStmBelirsiz(snapshot);
+  // SHP-23 (1) (A:G8.1) TANITIM KİPİ: açıkken ekranlar sahte kart + örnek veriyi görür. GÜVENLİK: GERÇEK kart sürüyor / belirsiz (A-59) ya da
+  // ACİL DURDUR mandalı kurulu → tanıtım GÖRÜNMEZ (aynı çizimde gerçek görüntü) ve kapanır — gerçek durum bir an bile gizlenmez (şart 2).
+  // `donanimBelirsiz` GERÇEK görüntüden (kabuk söküm kapısı + ACİL DURDUR görünürlüğü gerçeği okur).
+  const tanitim = useTanitimDurumu();
+  const tanitimEngel = tanitimEngeli(snapshot, donanimBelirsiz === true);
+  const tanitimEtkin = tanitim.acik && tanitimEngel === null;
+  useEffect(() => {
+    if (tanitim.acik && tanitimEngel) tanitimDeposu.kapat(tanitimEngel === "mandal" ? "acilDurdur" : "gercekKart");
+  }, [tanitim.acik, tanitimEngel]);
+  // Tanıtım seansı sürerken geçen / kalan süre saniyede bir (sahte kartın "telemetrisi").
+  const [tanitimTik, setTanitimTik] = useState(0);
+  useEffect(() => {
+    if (!tanitimEtkin || !tanitim.seans) return undefined;
+    const id = setInterval(() => setTanitimTik((n) => n + 1), 1000);
+    return () => clearInterval(id);
+  }, [tanitimEtkin, tanitim.seans]);
+  const gorunenSnapshot = useMemo(
+    () => (tanitimEtkin ? tanitimDeposu.anlikGoruntu(snapshot) : snapshot),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `tanitim` (depo durumu) + saniye tıkı yeniden hesaplatır
+    [tanitimEtkin, snapshot, tanitim, tanitimTik],
+  );
   // UX-101: son gerçek verinin zamanı dışarı verilir (ref → çizim anındaki değer; bağlantı değişince değer yeniden okunur).
   const sonVeriZamani = haveRealData ? lastDataTsRef.current : null;
 
   const value = useMemo(
     () => ({
-      snapshot,
+      snapshot: gorunenSnapshot,
+      gercekSnapshot: snapshot,
+      tanitimAcik: tanitimEtkin,
       sensorHistory,
       wsConnected,
       unreadCount,
@@ -884,7 +914,7 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
       cihazBildirimiDinle,
       eslesmemis,
     }),
-    [snapshot, sensorHistory, wsConnected, unreadCount, markAllRead,
+    [gorunenSnapshot, snapshot, tanitimEtkin, sensorHistory, wsConnected, unreadCount, markAllRead,
      clearNotifications, refresh, connectionQuality, telemetryStale, haveRealData, sonVeriZamani, reconnect,
      aiVisionData, aiVisionFresh, donanimBelirsiz, alanHaritasi, alanAbone, ikizAbone, ikizDinle, cihazBildirimiDinle, eslesmemis]
   );

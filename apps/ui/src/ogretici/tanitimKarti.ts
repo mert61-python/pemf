@@ -1,0 +1,278 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * SHP-23 (1) (A:G8.1) — TANITIM KİPİ: SAHTE KART + ÖRNEK VERİ (senaryo `DENETIM\ZINCIR\ux\ogretici.md` §1).
+ *
+ * Tanıtım açıkken `apiClient` her isteği önce buraya sorar (`tanitimGecidi`, apiClient.ts). Buradaki depo:
+ *  - SAHTE KART: seans başlat / durdur, bobin komutları yalnız bu depoda "çalışır" — gerçek karta HİÇ komut gitmez (kabul (1));
+ *  - ÖRNEK VERİ: örnek hasta "Pamuk (örnek)", tanıtımda biten seanslar, notlar, eklenen hastalar YALNIZ bellekte; tanıtım kapanınca
+ *    SİLİNİR → geçmişe / rapora / PDF'e / yedeğe KARIŞMAZ (kabul (2));
+ *  - GERÇEK ACİL DURDUR bu depodan GEÇMEZ: apiClient `/hardware/emergency_stop`'u gördüğü an geçidi kapatıp isteği GERÇEK sunucuya yollar
+ *    (ham `fetch` 1. adım zaten geçitsiz) ve tanıtım "ACİL DURDUR uygulandı" nedeniyle kapanır (kabul / şart 3).
+ * LiveDataContext tanıtım açıkken ekranlara bu deponun anlık görüntüsünü verir; GERÇEK kart sürerse / belirsizse tanıtım AYNI çizimde
+ * kapanır (gerçek durum asla gizlenmez — şart 2).
+ */
+import { useSyncExternalStore } from "react";
+import { tanitimGecidiKur } from "@/services/apiClient";
+import type { ActiveTreatment, CoilStatus, DashboardSnapshot } from "@/types/domain";
+
+/** Tanıtımın kapanma nedeni (öğretici iletisi buna göre). */
+export type TanitimKapanisi = "acilDurdur" | "gercekKart" | "kullanici";
+
+/** Tanıtımın açılamama nedeni (null = açılabilir). */
+export type TanitimEngeli = "gercekSuruyor" | "mandal" | null;
+
+/** Örnek hastanın sabit kimliği — gerçek kimliklerle (UUID / sayı) çakışmaz. */
+export const ORNEK_HASTA_KIMLIGI = "tanitim-ornek-1";
+/** Tanıtım seansı DB kimliği — gerçek kimlik pozitif tam sayıdır; tanıtımınki negatif (gözlem notu gerçek kayda bağlanamaz). */
+export const TANITIM_SEANS_KIMLIGI = -1;
+const BOBIN_SAYISI = 7;
+
+interface OrnekHasta {
+  id: string;
+  name: string;
+  species: string;
+  breed: string;
+  owner: string;
+  operator_email: string | null;
+}
+
+interface TanitimSeansi {
+  baslangicMs: number;
+  sureSn: number;
+  mod: string;
+  frekansHz: number;
+  yogunlukMt: number;
+  hastaAdi: string;
+  hastaTuru: string;
+  bobinler: number[];
+}
+
+interface BitenSeans {
+  id: number;
+  date: string;
+  patient_name: string;
+  mode: string;
+  frequency: number;
+  intensity: number;
+  duration_minutes: number;
+  operator_email: string | null;
+  notes?: string;
+}
+
+interface Durum {
+  acik: boolean;
+  nesil: number;
+  seans: TanitimSeansi | null;
+  hastalar: OrnekHasta[];
+  biten: BitenSeans[];
+  sonKapanis: TanitimKapanisi | null;
+  sayac: number;
+}
+
+export interface TanitimDili {
+  ornekHastaAdi: string;
+  ornekTur: string;
+  ornekIrk: string;
+  ornekSahip: string;
+}
+
+const VARSAYILAN_DIL: TanitimDili = { ornekHastaAdi: "Pamuk", ornekTur: "Kedi", ornekIrk: "", ornekSahip: "" };
+
+function ilkDurum(nesil: number, sonKapanis: TanitimKapanisi | null): Durum {
+  return { acik: false, nesil, seans: null, hastalar: [], biten: [], sonKapanis, sayac: 0 };
+}
+
+let durum: Durum = ilkDurum(0, null);
+let dil: TanitimDili = VARSAYILAN_DIL;
+let saat: () => number = Date.now;
+const dinleyiciler = new Set<() => void>();
+
+function yayinla(yeni: Durum) {
+  durum = yeni;
+  dinleyiciler.forEach((d) => d());
+}
+
+/** Yalnız TEST: saati sabitle. */
+export function tanitimSaatiniKur(f: (() => number) | null) {
+  saat = f ?? Date.now;
+}
+
+/** Gerçek kartın tanıtıma izin verip vermediği (saf; LiveDataContext + öğretici "?" / öneri kartı aynı kuralı kullanır). */
+export function tanitimEngeli(gercek: Partial<DashboardSnapshot> | null | undefined, donanimBelirsiz: boolean, modulSuruyor = false): TanitimEngeli {
+  const s = gercek ?? {};
+  const suruyor =
+    s.activeTreatment?.isActive === true || (s.coils ?? []).some((c) => c?.running === true) || donanimBelirsiz || modulSuruyor;
+  if (suruyor) return "gercekSuruyor";
+  if (s.estopMandali?.aktif === true) return "mandal";
+  return null;
+}
+
+function ornekHasta(): OrnekHasta {
+  return {
+    id: ORNEK_HASTA_KIMLIGI,
+    name: dil.ornekHastaAdi,
+    species: dil.ornekTur,
+    breed: dil.ornekIrk,
+    owner: dil.ornekSahip,
+    operator_email: null, // sahipsiz → "Benim" kapsamında görünür (kimlik kuralı aynen)
+  };
+}
+
+export const tanitimDeposu = {
+  /** Tanıtımı aç (örnek veri sıfırdan). Engel varsa AÇMAZ, engeli döndürür. */
+  ac(engel: TanitimEngeli, yeniDil?: TanitimDili): TanitimEngeli {
+    if (engel) return engel;
+    dil = yeniDil ?? VARSAYILAN_DIL; // örnek adlar o anki dilde (çağıran verir)
+    yayinla({ ...ilkDurum(durum.nesil + 1, null), acik: true, hastalar: [ornekHasta()] });
+    tanitimGecidiKur({ yanitla: (y, yol, g) => tanitimDeposu.yanitla(y, yol, g), acilDurdurGecti: () => tanitimDeposu.kapat("acilDurdur") });
+    return null;
+  },
+  /** Tanıtımı kapat — bütün örnek kayıtlar SİLİNİR. */
+  kapat(neden: TanitimKapanisi) {
+    if (!durum.acik) return;
+    tanitimGecidiKur(null);
+    yayinla(ilkDurum(durum.nesil + 1, neden));
+  },
+  /** Son kapanış nedenini okudu (ileti bir kez). */
+  kapanisiOkundu() {
+    if (durum.sonKapanis !== null) yayinla({ ...durum, sonKapanis: null });
+  },
+  acikMi: () => durum.acik,
+  durum: () => durum,
+  abone(f: () => void) {
+    dinleyiciler.add(f);
+    return () => {
+      dinleyiciler.delete(f);
+    };
+  },
+
+  /**
+   * Tanıtımdaki bir isteğin yanıtı. `undefined` → bu depo bilmiyor: GET ise gerçek sunucuya (YALNIZ okuma) gidilebilir; yazma istekleri
+   * apiClient'ta ASLA gerçeğe gitmez (bilinmeyen yazma için `{ status: "success", tanitim: true }`).
+   */
+  yanitla(yontem: "GET" | "POST" | "DELETE", yol: string, govde?: unknown): { deger: unknown } | undefined {
+    if (!durum.acik) return undefined;
+    const [yolu, sorgu = ""] = yol.split("?");
+    if (yontem === "GET") return getYaniti(yolu, new URLSearchParams(sorgu));
+    return { deger: yazmaYaniti(yolu, (govde ?? {}) as Record<string, unknown>) };
+  },
+
+  /** Tanıtım anlık görüntüsü — gerçek görüntünün ÜSTÜNE yalnız sahte kart + örnek hasta + tanıtım seansı. */
+  anlikGoruntu(gercek: DashboardSnapshot): DashboardSnapshot {
+    const s = durum.seans;
+    const simdi = saat();
+    const gecen = s ? Math.min(s.sureSn, Math.max(0, Math.floor((simdi - s.baslangicMs) / 1000))) : 0;
+    const aktif = !!s && gecen < s.sureSn;
+    const bobinler: CoilStatus[] = Array.from({ length: BOBIN_SAYISI }, (_, i) => {
+      const id = i + 1;
+      const calisiyor = aktif && s!.bobinler.includes(id);
+      return {
+        id, connected: true, running: calisiyor, stm32Driven: true, frequencyHz: calisiyor ? s!.frekansHz : 0, dutyCycle: calisiyor ? 25 : 0,
+        magneticMt: 0, objectTemp: 0, ambientTemp: 0, currentA: 0, measuredFields: [],
+      } as CoilStatus;
+    });
+    const tedavi: ActiveTreatment = aktif
+      ? {
+          mode: s!.mod, frequencyHz: s!.frekansHz, intensityMt: s!.yogunlukMt, measuredIntensityMt: null, measuredPeakMt: null,
+          remainingMin: Math.ceil((s!.sureSn - gecen) / 60), elapsedSec: gecen, durationSec: s!.sureSn, isActive: true,
+        }
+      : { mode: "", frequencyHz: 0, intensityMt: 0, remainingMin: 0, elapsedSec: 0, durationSec: 0, isActive: false };
+    return {
+      ...gercek,
+      gateway: "online",
+      mqtt: gercek.mqtt,
+      stm: "online",
+      patient: aktif ? { name: s!.hastaAdi, species: s!.hastaTuru, breed: "", owner: "" } : gercek.patient,
+      activeTreatment: tedavi,
+      coils: bobinler,
+      notifications: [],
+      sessions: [],
+      estopMandali: { aktif: false } as DashboardSnapshot["estopMandali"],
+      estopTeyit: null,
+      stmUyum: null,
+      kartGuncelleme: null,
+    };
+  },
+};
+
+function aktifSeans(): TanitimSeansi | null {
+  const s = durum.seans;
+  if (!s) return null;
+  return Math.floor((saat() - s.baslangicMs) / 1000) < s.sureSn ? s : null;
+}
+
+function getYaniti(yol: string, sorgu: URLSearchParams): { deger: unknown } | undefined {
+  if (yol === "/patients") {
+    const limit = Number(sorgu.get("limit") || 0);
+    const liste = limit > 0 ? durum.hastalar.slice(0, limit) : durum.hastalar;
+    return { deger: { status: "success", data: liste } };
+  }
+  if (yol === "/history/" || yol === "/history") return { deger: [...durum.biten].reverse() };
+  if (yol === "/ai/log") return { deger: { status: "success", data: [] } };
+  if (yol === "/session/active") {
+    const s = aktifSeans();
+    if (!s) return { deger: { is_active: false } };
+    return {
+      deger: {
+        is_active: true, mode: s.mod, frequency: s.frekansHz, intensity: s.yogunlukMt, duration_minutes: s.sureSn / 60,
+        elapsed_sec: Math.floor((saat() - s.baslangicMs) / 1000), db_session_id: TANITIM_SEANS_KIMLIGI, patient_name: s.hastaAdi,
+      },
+    };
+  }
+  return undefined;
+}
+
+function seansiBitir() {
+  const s = durum.seans;
+  if (!s) return;
+  const sayac = durum.sayac + 1;
+  const biten: BitenSeans = {
+    id: -(sayac + 1), date: new Date(saat()).toISOString(), patient_name: s.hastaAdi, mode: s.mod, frequency: s.frekansHz,
+    intensity: s.yogunlukMt, duration_minutes: Math.round(s.sureSn / 60), operator_email: null,
+  };
+  yayinla({ ...durum, seans: null, biten: [...durum.biten, biten], sayac });
+}
+
+function yazmaYaniti(yol: string, g: Record<string, unknown>): unknown {
+  if (yol === "/session/start") {
+    const ad = String(g.patient_name || "") || dil.ornekHastaAdi;
+    const hasta = durum.hastalar.find((h) => h.name === ad);
+    const bobinler = Array.isArray(g.coil_ids) && g.coil_ids.length ? (g.coil_ids as number[]) : [1, 2, 3, 4, 5, 6, 7];
+    yayinla({
+      ...durum,
+      seans: {
+        baslangicMs: saat(), sureSn: Math.max(60, Number(g.duration_minutes || 0) * 60), mod: String(g.mode || "Manuel"),
+        frekansHz: Number(g.frequency || 0), yogunlukMt: Number(g.intensity || 0), hastaAdi: ad, hastaTuru: hasta?.species ?? "", bobinler,
+      },
+    });
+    return { status: "success", session: { db_session_id: TANITIM_SEANS_KIMLIGI }, tanitim: true };
+  }
+  if (yol === "/session/stop") {
+    seansiBitir();
+    return { status: "success", tanitim: true };
+  }
+  if (yol === "/hardware/command" && (g.command === "stop_all_coils")) {
+    seansiBitir();
+    return { status: "success", tanitim: true };
+  }
+  if (yol === "/session/notes") {
+    const son = durum.biten[durum.biten.length - 1];
+    if (son) yayinla({ ...durum, biten: [...durum.biten.slice(0, -1), { ...son, notes: String(g.notes ?? "") }] });
+    return { status: "success", tanitim: true };
+  }
+  if (yol === "/patients" && typeof g.name === "string" && g.name.trim()) {
+    const sayac = durum.sayac + 1;
+    const yeni: OrnekHasta = {
+      id: `tanitim-hasta-${sayac}`, name: g.name.trim(), species: String(g.species ?? ""), breed: String(g.breed ?? ""),
+      owner: String(g.owner_name ?? g.owner ?? ""), operator_email: null,
+    };
+    yayinla({ ...durum, hastalar: [yeni, ...durum.hastalar], sayac });
+    return { status: "success", data: yeni, id: yeni.id, tanitim: true };
+  }
+  return { status: "success", tanitim: true };
+}
+
+/** Tanıtım deposunun değişimine abone kanca (React). */
+export function useTanitimDurumu(): Durum {
+  return useSyncExternalStore(tanitimDeposu.abone, tanitimDeposu.durum, tanitimDeposu.durum);
+}

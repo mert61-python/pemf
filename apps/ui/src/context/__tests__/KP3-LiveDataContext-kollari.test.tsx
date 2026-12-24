@@ -133,7 +133,7 @@ describe("HTTP yedeği + keşif", () => {
     expect(ctx.snapshot.coils.length).not.toBe(3);
     apiGet.mockResolvedValueOnce({ ...ANLIK, coils: [bobin(1, true), bobin(2), bobin(3)] });
     await act(async () => { await ctx.refresh(); });
-    expect(apiGet).toHaveBeenLastCalledWith("/dashboard-snapshot", null, { silent: true });
+    expect(apiGet).toHaveBeenLastCalledWith("/dashboard-snapshot", null, { silent: true, gercek: true }); // SHP-23 (1): tanıtımda da GERÇEK kart okunur
     expect(ctx.snapshot.coils.find((c) => c.id === 1)?.running).toBe(true);
     expect(ctx.haveRealData).toBe(true);
   });

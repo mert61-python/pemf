@@ -119,6 +119,44 @@ export interface ApiOpts {
    *  gönderiyordu. Başlıklar AYNI (`authHeaders`: Bearer / operatör jetonu güvenli taban kapısında kalır). Kullanım yerleri
    *  kapıda sabit: `acilDurdur.Y8.duzHttp.D3I.test.tsx`. */
   durdurma?: boolean;
+  /** SHP-23 (1) (A:G8.1): tanıtım kipi açıkken bile GERÇEK sunucudan oku (yalnız `apiGet`) — canlı veri sağlayıcısının kendi
+   *  yenilemesi gerçek kartın durumunu izlemeye devam eder (gerçek kart sürerse tanıtım kapanır). */
+  gercek?: boolean;
+}
+
+/**
+ * SHP-23 (1) (A:G8.1) — TANITIM GEÇİDİ. Tanıtım (öğretici) açıkken her istek önce buraya sorulur (`ogretici/tanitimKarti`):
+ *  - YAZMA (POST / DELETE) ASLA gerçek sunucuya gitmez — gerçek karta komut, gerçek kayıt YOK (kabul (1) / (2)); bilinmeyen yazma
+ *    `{ status: "success", tanitim: true }` alır (ağ yok);
+ *  - OKUMA (GET): tanıtım deposu biliyorsa örnek veri, bilmiyorsa gerçek sunucudan YALNIZ okuma;
+ *  - GERÇEK ACİL DURDUR (`/hardware/emergency_stop`): geçit O AN kapanır (sonraki `stop_all_coils` / `/session/stop` yedekleri de
+ *    gerçeğe gider) ve istek GERÇEK sunucuya yollanır; 1. adım (ham `fetch`, emergencyStop.ts) zaten geçitsiz. Tanıtım "ACİL DURDUR
+ *    uygulandı" nedeniyle kapanır. Bu sıra eşzamanlıdır (apiPost'un ilk `await`inden ÖNCE) — yedekler bir an bile tanıtıma düşmez.
+ */
+export interface TanitimGecidi {
+  yanitla(yontem: "GET" | "POST" | "DELETE", yol: string, govde?: unknown): { deger: unknown } | undefined;
+  acilDurdurGecti(): void;
+}
+let _tanitimGecidi: TanitimGecidi | null = null;
+/** Tanıtım deposu açılırken kurar, kapanırken `null`. */
+export function tanitimGecidiKur(g: TanitimGecidi | null): void {
+  _tanitimGecidi = g;
+}
+export function tanitimGecidiAcik(): boolean {
+  return _tanitimGecidi !== null;
+}
+const ACIL_DURDUR_YOLU = "/hardware/emergency_stop";
+function tanitimYaniti(yontem: "GET" | "POST" | "DELETE", yol: string, govde?: unknown): { deger: unknown } | undefined {
+  const g = _tanitimGecidi;
+  if (!g) return undefined;
+  if (yontem === "POST" && yol === ACIL_DURDUR_YOLU) {
+    _tanitimGecidi = null;
+    g.acilDurdurGecti();
+    return undefined; // GERÇEK ACİL DURDUR — her zaman gerçek sunucuya
+  }
+  const y = g.yanitla(yontem, yol, govde);
+  if (yontem === "GET") return y;
+  return y ?? { deger: { status: "success", tanitim: true } };
 }
 
 /** AI çıkarım uçları için zaman aşımı — ilk çağrıdaki model yükleme + JIT derlemesini kapsar. */
@@ -324,6 +362,10 @@ async function parseJsonSafe<T>(response: Response, fallback: T): Promise<T> {
 }
 
 export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Promise<T> {
+  if (!opts?.gercek) {
+    const tanitim = tanitimYaniti("GET", path);
+    if (tanitim) return tanitim.deger as T;
+  }
   const url = `${serviceConfig.apiBaseUrl}${path}`;
   if (!isCleartextAllowed(serviceConfig.apiBaseUrl)) {
     console.error("Şifresiz istek engellendi (public host, http):", serviceConfig.apiBaseUrl);
@@ -401,6 +443,8 @@ export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Prom
  *  oturumu da silinmeli, aksi halde sayfa yenilenince uygulama kendini tekrar hydrate eder
  *  ve masaüstünde "çıkış yapılamıyor" tuzağı oluşur. */
 export async function apiDelete<T>(path: string, fallback: T, opts?: ApiOpts): Promise<T> {
+  const tanitim = tanitimYaniti("DELETE", path);
+  if (tanitim) return tanitim.deger as T;
   if (!isCleartextAllowed(serviceConfig.apiBaseUrl)) {
     console.error("Şifresiz istek engellendi (public host, http):", serviceConfig.apiBaseUrl);
     if (!opts?.silent) showError(i18n.t("ortak.hata.guvensizBaglanti"), i18n.t("ortak.hata.sifresizAdres"));
@@ -433,6 +477,8 @@ export async function apiDelete<T>(path: string, fallback: T, opts?: ApiOpts): P
 }
 
 export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?: ApiOpts): Promise<T> {
+  const tanitim = tanitimYaniti("POST", path, body);
+  if (tanitim) return tanitim.deger as T;
   if (opts?.durdurma !== true && !isCleartextAllowed(serviceConfig.apiBaseUrl)) {
     console.error("Şifresiz istek engellendi (public host, http):", serviceConfig.apiBaseUrl);
     if (!opts?.silent) showError(i18n.t("ortak.hata.guvensizBaglanti"), i18n.t("ortak.hata.sifresizAdres"));
