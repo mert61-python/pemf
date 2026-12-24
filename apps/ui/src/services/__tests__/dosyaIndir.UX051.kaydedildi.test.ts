@@ -31,10 +31,11 @@ test("KRITIK UX-051: `kaydedildi` verilince çağrılır (dosya adıyla), varsay
   expect(toastlar).toEqual([]);
 });
 
-test("KARŞIT UX-051: parametre yoksa eski ileti AYNEN (Seans Geçmişi kendi yüzeyinde doğru)", async () => {
+test("KARŞIT UX-051: parametre yoksa varsayılan ileti (INC-D-49: gerçek yol Geçmiş › Seanslar › Dışa aktar ▾)", async () => {
   await downloadFileWithAuth("http://localhost:8000/api/history/1/pdf", "a.pdf", toast);
   expect(toastlar).toHaveLength(1);
-  expect(toastlar[0][0]).toMatch(/Seans Geçmişi/);
+  expect(toastlar[0][0]).toMatch(/Geçmiş › Seanslar/);
+  expect(toastlar[0][0]).not.toMatch(/Seans Geçmişi/);
   expect(toastlar[0][1]).toBe("success");
 });
 

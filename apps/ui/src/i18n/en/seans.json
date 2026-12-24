@@ -173,7 +173,7 @@
     "kaydedilemediDurum": "Could not be saved ({{status}}).",
     "klasoruAc": "📂 Open folder",
     "klasoruAcEtiketi": "Open the Reports folder on this computer",
-    "raporlaraKaydedildi": "Saved to the Reports folder: {{ad}} — open it with “📂 Reports folder” in Session History.",
+    "raporlaraKaydedildi": "Saved to the Reports folder: {{ad}} — open it with “📂 Reports folder” in the “Export ▾” menu under History › Sessions.",
     "raporlaraKaydedildiYalin": "Saved to the Reports folder: {{ad}}",
     "sunucuBeklenmeyen": "Could not be saved — the server returned an unexpected response."
   },

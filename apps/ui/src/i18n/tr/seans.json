@@ -173,7 +173,7 @@
     "kaydedilemediDurum": "Kaydedilemedi ({{status}}).",
     "klasoruAc": "📂 Klasörü aç",
     "klasoruAcEtiketi": "Raporlar klasörünü bu bilgisayarda aç",
-    "raporlaraKaydedildi": "Raporlar klasörüne kaydedildi: {{ad}} — Seans Geçmişi'ndeki «📂 Raporlar klasörü» ile açın.",
+    "raporlaraKaydedildi": "Raporlar klasörüne kaydedildi: {{ad}} — Geçmiş › Seanslar'da «Dışa aktar ▾» menüsündeki «📂 Raporlar klasörü» ile açın.",
     "raporlaraKaydedildiYalin": "Raporlar klasörüne kaydedildi: {{ad}}",
     "sunucuBeklenmeyen": "Kaydedilemedi — sunucu beklenmeyen yanıt verdi."
   },

@@ -26,8 +26,8 @@ export async function downloadFileWithAuth(
   url: string,
   filename: string,
   toast?: (m: string, t?: "success" | "error" | "info") => void,
-  /** UX-051: bilgisayarda dosya Raporlar klasörüne yazılınca çağıranın KENDİ bildirimi (varsayılan ileti "Seans Geçmişi'ndeki «Raporlar
-   * klasörü» ile açın" der — ev sahibi profilinde Seans Geçmişi yok). Verilmezse varsayılan ileti AYNEN. */
+  /** UX-051: bilgisayarda dosya Raporlar klasörüne yazılınca çağıranın KENDİ bildirimi (varsayılan ileti seans geçmişindeki klasör satırının
+   * yolunu söyler — INC-D-49: "Geçmiş › Seanslar'da «Dışa aktar ▾» …"; ev sahibi profilinde seanslar sekmesi yok). Verilmezse varsayılan ileti. */
   secenek?: { kaydedildi?: (ad: string) => void },
 ): Promise<void> {
   // D3.39 (B-6.1): rapor indirmesi de düz-HTTP kapısından — üç dal da (masaüstü / tarayıcı / native) X-API-Key + hasta raporu taşır.

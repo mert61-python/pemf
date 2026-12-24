@@ -4117,7 +4117,15 @@
    "metin": 10,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Raporlar klasörüne kaydedildi: {{ad}} — Seans Geçmişi'ndeki «📂 Raporlar klasörü» ile açın.",
+     "sonra": [
+      "seans.indir.raporlaraKaydedildi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — INC-D-49 (Y663, A:G5b-1b DG-3; R243 D:G5b-4b): eski menü adı 'Seans Geçmişi' UX-072 sonrası yok; SHP-10 sonrası klasör satırı Geçmiş › Seanslar › «Dışa aktar ▾» menüsünde (anahtar aynı, değer değişti)"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/services/topluSilme.ts": {
