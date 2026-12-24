@@ -189,6 +189,7 @@ describe("Y113 — kimlik veritabanı okunamazken arayüz arızayı ve çareyi s
     // yüzü "Geçmişi Sil"dir (ham liste doluyken görünür).
     ag.operatorler = "ariza";
     await kur(A, IKI_HEKIM, { A }, ["ai"]);
+    if (!document.querySelector('[data-testid="ai-secim-alani"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Geçmişi Sil" Seç kipinde
     await s.tikla("Kendi AI analiz geçmişimi sil");
     await s.bosalt(5);
     const metinler = onay.mock.calls.map((c) => String(c[0]));

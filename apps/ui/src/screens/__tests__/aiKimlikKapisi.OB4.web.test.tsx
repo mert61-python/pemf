@@ -107,6 +107,7 @@ async function ucEylem() {
   await s.tikla("Diğer işlemler"); // UX-104: sil "⋯ Diğer işlemler"in içinde
   await s.tikla("Mod0 kaydını sil");
   await s.bosalt(5);
+  if (!document.querySelector('[data-testid="ai-secim-alani"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Geçmişi Sil" Seç kipinde
   await s.tikla("Kendi AI analiz geçmişimi sil");
   await s.bosalt(5);
 }

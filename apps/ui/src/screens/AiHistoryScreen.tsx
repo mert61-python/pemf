@@ -7,7 +7,9 @@ import { Chip as OrtakChip } from "@/components/ui/Chip";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
 import { useAuth } from "@/context/AuthContext";
 import { detailRows, girdiAdi } from "@/utils/aiDetail";
-import { Brain, ChevronDown, ChevronRight, RefreshCcw, Trash2, Share2 } from "lucide-react-native";
+import { Brain, Check, ChevronDown, ChevronRight, RefreshCcw, Trash2, Share2 } from "lucide-react-native";
+import { useCokluSecim } from "@/hooks/useCokluSecim";
+import { SecimCubugu } from "@/components/ui/SecimCubugu";
 import {
   AiReviewControls,
   reviewEtiketi,
@@ -391,6 +393,49 @@ export function AiHistoryScreen() {
     [items, filter, hastaFiltre, etkinScope, myEmail]
   );
 
+  // UX-076 (Y562): yıkıcı "Geçmişi Sil" başlıktaki 16 px yazıydı (HEPSİNİ siler) → "Seç" kipine taşındı (onay AYNEN). Seçim YALNIZ ekranda
+  // görünen kayıtlara kapanır (`useCokluSecim` hayalet seçim kuralı); silme isteği yalnız KİMLİĞİN KENDİ kayıtlarıyla gider (D2.20 · Y83).
+  const secim = useCokluSecim<number>(shown.map((x) => x.id));
+  const [topluSiliniyor, setTopluSiliniyor] = useState(false);
+  const { secimModu: secimAcik, secimModunuDegistir } = secim;
+  // INC-D-42 ile aynı kural: liste BOŞALINCA (tümü silindi) seçim kipi kapanır — sonraki kayıt seçim kipinde gelmez.
+  const listeBos = !loading && !error && items.length === 0;
+  useEffect(() => {
+    if (listeBos && secimAcik) secimModunuDegistir();
+  }, [listeBos, secimAcik, secimModunuDegistir]);
+  const secilenleriSil = async () => {
+    /* istanbul ignore next — kanıtlanmış ulaşılamaz savunma: kimliksizken liste (`shown`) boş (Y103 fail-closed) ve seçim yalnız ekrandaki
+       kayıtlara kapanır → seçili kayıt OLAMAZ (test: AiHistory.UX076 "kimliksizken seçilecek kayıt yok"); boş e-posta sahipsiz kayıtla
+       eşleşmesin diye korunur. */
+    if (kimlikYok) {
+      await kimlikIste(i18n.t("ai.gecmis.eylemSilme"));
+      return;
+    }
+    const secilen = secim.seciliKimlikler;
+    if (secilen.length === 0 || topluSiliniyor) return;
+    const sahipler = new Map(items.map((x) => [x.id, (x.operator_email || "").trim().toLowerCase()]));
+    const kendi = secilen.filter((id) => sahipler.get(id) === myEmail);
+    if (kendi.length === 0) {
+      await platformConfirm(i18n.t("ai.gecmis.silinemez"), yalnizKendiSilmeMetni());
+      return;
+    }
+    const kalan = secilen.length - kendi.length;
+    const govde = i18n.t("ai.gecmis.secilenleriSilGovde", { count: kendi.length }) + (kalan > 0 ? ` ${i18n.t("ai.gecmis.secilenlerdenKalan", { count: kalan })}` : "");
+    if (!(await platformConfirm(i18n.t("ai.gecmis.secilenleriSilBaslik"), govde))) return;
+    setTopluSiliniyor(true);
+    // Sunucuda toplu AI kaydı silme ucu YOK → kayıt başına (tekil uç, aynı kimlik kuralı); yarıda kalırsa kaç tanesinin gittiği SÖYLENİR.
+    const silinen: number[] = [];
+    for (const id of kendi) {
+      const r = await apiPost<{ status?: string } | null>("/ai/log/delete", { id, operator_email: myEmail }, null, { silent: true });
+      if (r) silinen.push(id);
+    }
+    setTopluSiliniyor(false);
+    setItems((prev) => prev.filter((x) => !silinen.includes(x.id)));
+    secim.temizle();
+    if (silinen.length === kendi.length) emitToast(i18n.t("ai.gecmis.silindi", { count: silinen.length }), "success");
+    else emitToast(i18n.t("ai.gecmis.silindiKismi", { n: silinen.length, adet: kendi.length }), "error");
+  };
+
   // ⚠️ SERİ SÜZÜLMÜŞ LİSTEDEN KURULUR (`shown`): ekranda hangi kayıtlar varsa grafik de
   // onları gösterir. Ham `items`ten kurmak, kapsam/modül filtresi aktifken grafiğin
   // listeyle ÇELİŞMESİNE yol açardı.
@@ -405,13 +450,15 @@ export function AiHistoryScreen() {
       <View style={styles.headerRow}>
         <Text style={styles.count}>{(filter !== "__all__" || hastaFiltre !== "__all__") ? t("ai.gecmis.kayitSayisiFiltreli", { count: shown.length }) : t("ai.gecmis.kayitSayisi", { count: shown.length })}</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
-          {/* KVKK silme hakkı: kayıt yokken düğmeyi gösterme (ölü aksiyon). */}
+          {/* UX-076: kayıt yokken "Seç" gösterilmez (ölü aksiyon); yıkıcı "Geçmişi Sil" yalnız Seç kipinde (aşağıda). */}
           {items.length > 0 ? (
-            <TouchableOpacity style={styles.refreshBtn} onPress={tumunuSil}
+            <TouchableOpacity
+              style={[styles.refreshBtn, styles.dokunmaTabani, secim.secimModu && styles.secimAcik]}
+              onPress={secim.secimModunuDegistir}
               accessibilityRole="button"
-              accessibilityLabel={kendiKapsami ? t("ai.gecmis.kendiSilEtiketi") : t("ai.gecmis.klinikSilEtiketi")}>
-              <Trash2 color={colors.danger} size={16} />
-              <Text style={[styles.refreshText, { color: colors.danger }]}>{t("ai.gecmis.gecmisiSil")}</Text>
+              accessibilityLabel={t("ai.gecmis.secimKipiEtiketi")}
+              testID="ai-secim-kipi">
+              <Text style={styles.refreshText}>{secim.secimModu ? t("hasta.liste.secimiKapat") : t("hasta.liste.sec")}</Text>
             </TouchableOpacity>
           ) : null}
           {/* INC-A-12 (Y583, SHP-13 h kalanı): "Yenile" 16 px yüksekliğindeydi → dokunma hedefi ≥ 44 px. */}
@@ -462,6 +509,33 @@ export function AiHistoryScreen() {
         <TakipGrafigi seri={takipSeri} hasta={seciliHastaEtiketi} />
       ) : null}
 
+      {secim.secimModu && items.length > 0 ? (
+        <View style={styles.secimAlani} testID="ai-secim-alani">
+          <SecimCubugu
+            seciliSayi={secim.seciliSayi}
+            hepsiSecili={secim.hepsiSecili}
+            onTumunuSec={secim.tumunuSec}
+            onTemizle={secim.temizle}
+            onSil={() => void secilenleriSil()}
+            onVazgec={secim.secimModunuDegistir}
+            siliniyor={topluSiliniyor}
+            gizliSayi={hasMore ? 1 : 0}
+            testID="ai-secim-cubugu"
+          />
+          {/* KVKK silme hakkı (2026-08-08): kapsamın TAMAMI (yüklenmemiş + sahipsiz dahil) — onay AYNEN (`tumunuSil`, kapsamı söyler). */}
+          <View style={styles.tumunuSilSatiri}>
+            <Text style={styles.meta}>{t("ai.gecmis.tumunuSilIpucu")}</Text>
+            <TouchableOpacity style={[styles.silBtn, styles.tumunuSilBtn]} onPress={tumunuSil}
+              accessibilityRole="button"
+              accessibilityLabel={kendiKapsami ? t("ai.gecmis.kendiSilEtiketi") : t("ai.gecmis.klinikSilEtiketi")}
+              testID="ai-gecmisi-sil">
+              <Trash2 color={colors.danger} size={rs(14)} />
+              <Text style={styles.silText}>{t("ai.gecmis.gecmisiSil")}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : null}
+
       {loading ? (
         <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: spacing.xxl }} />
       ) : error ? (
@@ -497,13 +571,25 @@ export function AiHistoryScreen() {
                       Kapi: pf/src/screens/__tests__/aiGecmisiAkordeon.test.tsx */}
                   <TouchableOpacity
                     activeOpacity={0.85}
-                    onPress={() => setExpanded(open ? null : it.id)}
+                    onPress={() => (secim.secimModu ? secim.degistir(it.id) : setExpanded(open ? null : it.id))}
                     accessibilityRole="button"
                     accessibilityState={{ expanded: open }}
                     accessibilityLabel={t("ai.gecmis.kayitEtiketi", { ad: it.module_label || it.module_id || "AI", acik: open ? t("ai.gecmis.acikEk") : "" })}
                     accessibilityHint={open ? t("ai.gecmis.ayrintiKapat") : t("ai.gecmis.ayrintiAc")}
                   >
                     <View style={styles.cardHead}>
+                      {/* UX-076: seçim kipinde başlık dokunuşu SEÇER (ayrıntı açmaz — iki eylem aynı dokunuşa bindirilmez). */}
+                      {secim.secimModu ? (
+                        <TouchableOpacity
+                          style={[styles.onayKutusu, secim.secilimi(it.id) && styles.onayKutusuSecili]}
+                          onPress={() => secim.degistir(it.id)}
+                          accessibilityRole="checkbox"
+                          accessibilityState={{ checked: secim.secilimi(it.id) }}
+                          accessibilityLabel={t("ai.gecmis.secimEtiketi", { ad: it.module_label || it.module_id || "AI" })}
+                          testID={`ai-secim-${it.id}`}>
+                          {secim.secilimi(it.id) ? <Check color={colors.white} size={16} /> : null}
+                        </TouchableOpacity>
+                      ) : null}
                       <Brain color={colors.primary} size={18} />
                       <Text style={styles.module} numberOfLines={1}>{it.module_label || it.module_id || "AI"}</Text>
                       <ReviewBadge status={it.review_status} />
@@ -519,7 +605,7 @@ export function AiHistoryScreen() {
                     </View>
                   </TouchableOpacity>
 
-                  {open ? (
+                  {open && !secim.secimModu ? (
                     <View style={styles.detail}>
                       {/* ⚠️ ANALİZİ PAYLAŞ (sahip isteği 2026-09-12, ev sahibi önerisi #3):
                           ev sahibi sonucu veterinerine gönderemiyordu — PDF üretimi yalnız
@@ -708,6 +794,20 @@ const styles = StyleSheet.create({
   count: { color: colors.textMuted, fontSize: typography.small, fontWeight: "600" },
   refreshBtn: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   dokunmaTabani: { minHeight: touch.min, minWidth: touch.min, justifyContent: "center", paddingHorizontal: spacing.sm },
+  secimAcik: { backgroundColor: colors.bgAlt, borderRadius: radius.md },
+  secimAlani: { paddingHorizontal: spacing.lg, gap: spacing.sm },
+  tumunuSilSatiri: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: spacing.sm },
+  tumunuSilBtn: { marginTop: 0, paddingHorizontal: spacing.md },
+  onayKutusu: {
+    width: touch.min,
+    height: touch.min,
+    borderRadius: rs(6),
+    borderWidth: 2,
+    borderColor: colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  onayKutusuSecili: { backgroundColor: colors.primary, borderColor: colors.primary },
   silBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: rs(6),
             marginTop: spacing.sm, paddingVertical: rs(10), borderRadius: radius.md,
             borderWidth: 1, borderColor: colors.danger, minHeight: touch.min },

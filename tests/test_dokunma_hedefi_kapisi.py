@@ -60,8 +60,9 @@ _PF = _KOK / "apps" / "ui" / "src"
 # A:G5b-2 UX-076 (PatientGate 5 öğe + Kontrol sekme / hedef çipi): 93 → 86
 # 2026-12-24 (R243 D:G5b-4b SHP-10 / TEL-3): 86 → 75 (Bİ öncesi kendi tabanımda 93 → 82). Seans Geçmişi kart ızgarası → gruplu liste: eski kartın 11 küçük hedefi (üst şeritte
 # `btnOutline` CSV / Seç · satırda PDF · çöp kutusu `iconBtn` · not kalemi / Kaydet / İptal yazıları) → touch.min (`ustDugme` · `satirDugme` · `digerBtn`).
-# 2026-12-24 (R243 D:G5b-4b INC-A-12): 75 → 74. AI Geçmişi "Yenile" (`refreshBtn` + `dokunmaTabani`) → touch.min.
-KALAN_IHLAL = 74
+# 2026-12-24 (R243 D:G5b-4b INC-A-12): 75 → 74 (kendi tabanımda 82 → 81). AI Geçmişi "Yenile" (`refreshBtn` + `dokunmaTabani`) → touch.min.
+# 2026-12-24 (R243 D:G5b-4b UX-076): 74 → 73 (kendi tabanımda 81 → 80). AI Geçmişi "Geçmişi Sil" (85×16 yazı) başlıktan Seç kipine — `silBtn` touch.min.
+KALAN_IHLAL = 73
 # Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular).
 MUAF_SAYISI = 2
 

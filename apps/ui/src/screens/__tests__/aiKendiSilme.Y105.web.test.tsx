@@ -97,6 +97,7 @@ describe("Y105 — operatörsüz cihazda 'kendi geçmişimi sil' sahipsiz eski k
     "KRİTİK (%s, operatörsüz cihaz): onay 'kendi ve sahipsiz (eski)' der; istek oturum kimliğiyle gider",
     async (mod) => {
       await kur(mod, "sahip@ev.com", []);
+      if (!document.querySelector('[data-testid="ai-secim-alani"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Geçmişi Sil" Seç kipinde
       await s.tikla("Kendi AI analiz geçmişimi sil");
       await s.bosalt(10);
       expect(onaylar.length).toBe(1);
@@ -112,6 +113,7 @@ describe("Y105 — operatörsüz cihazda 'kendi geçmişimi sil' sahipsiz eski k
     await kur("veterinarian", A, [{ email: A, display_name: "Dr. A" }, { email: "dr.b@klinik.com", display_name: "Dr. B" }]);
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
+    if (!document.querySelector('[data-testid="ai-secim-alani"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Geçmişi Sil" Seç kipinde
     await s.tikla("Kendi AI analiz geçmişimi sil");
     await s.bosalt(10);
     expect(onaylar.length).toBe(1);

@@ -98,8 +98,13 @@ describe("AiHistoryScreen", () => {
   it("TR: başlık çubuğu, kapsam düğmeleri, hasta / modül çipleri, kart ve açılan ayrıntı göç öncesiyle aynı", async () => {
     const u = await gecmis();
     let m = metin(u);
-    for (const s of ["1 kayıt", "Geçmişi Sil", "Yenile", "Benim Analizlerim", "Tümü"]) expect(m).toContain(s);
+    for (const s of ["1 kayıt", "Seç", "Yenile", "Benim Analizlerim", "Tümü"]) expect(m).toContain(s);
+    // UX-076: yıkıcı "Geçmişi Sil" yalnız Seç kipinde
+    expect(u.queryByLabelText("Kendi AI analiz geçmişimi sil")).toBeNull();
+    await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
+    expect(metin(u)).toContain("Geçmişi Sil");
     expect(u.getByLabelText("Kendi AI analiz geçmişimi sil")).toBeTruthy();
+    await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
     expect(u.getByLabelText("Geçmişi yenile")).toBeTruthy();
     expect(u.getByLabelText("Benim analizlerim")).toBeTruthy();
     expect(u.getByLabelText("Tüm klinik analizleri")).toBeTruthy();
@@ -124,8 +129,11 @@ describe("AiHistoryScreen", () => {
     await enYap();
     const u = await gecmis();
     let m = metin(u);
-    for (const s of ["1 record", "Delete History", "Refresh", "My Analyses", "All"]) expect(m).toContain(s);
+    for (const s of ["1 record", "Select", "Refresh", "My Analyses", "All"]) expect(m).toContain(s);
+    await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
+    expect(metin(u)).toContain("Delete History");
     expect(u.getByLabelText("Delete my AI analysis history")).toBeTruthy();
+    await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
     expect(u.getByLabelText("Refresh history")).toBeTruthy();
     expect(u.getByLabelText("My analyses")).toBeTruthy();
     expect(u.getByLabelText("All clinic analyses")).toBeTruthy();
@@ -161,6 +169,9 @@ describe("AiHistoryScreen", () => {
         fireEvent.press(u.getByLabelText(silEtiketi));
       });
       const tekil = (platformConfirm as jest.Mock).mock.calls.pop();
+      await act(async () => {
+        fireEvent.press(u.getByTestId("ai-secim-kipi")); // UX-076: toplu silme Seç kipinde
+      });
       await act(async () => {
         fireEvent.press(u.getByLabelText(gecmisiSil));
       });
