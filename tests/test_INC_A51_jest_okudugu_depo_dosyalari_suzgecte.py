@@ -1,0 +1,107 @@
+# -*- coding: utf-8 -*-
+# Author: mertaygn, cglrgrkn
+"""INC-A-51 (1) (Y693 · erken inceleme E:G5b-5c BI-2) — jest kapıları apps/ui DIŞINDAKİ depo dosyalarını da okuyor; frontend-ci yol süzgeci görmüyordu.
+
+Örnek: INC-E-34 / INC-E-38 kapıları (`i18n/__tests__/ayarlarYolu.ts`) sunucu kataloğunu (`apps/backend/i18n`), site kataloğunu (`apps/web/src/i18n`)
+ve destek belgelerini (`docs/RUNBOOK.md`, `moduller/README.md`) okur; K-2 / kritik anahtar kapıları kök `i18n/` ve `scripts/i18n/` okur. Bu dosyaları
+YALNIZ değiştiren commit frontend-ci'yi tetiklemiyordu ve `scripts/ci_durum.py alan_degisti()` yalnız sözleşmedeki `yollar`a baktığı için yayın CI
+kapısı eski yeşili geçerli sayıyordu → uçta jest kırmızıyken "yeşil". GI3 kapısı (`test_GI3_GBC3_…`) yalnız iş adımlarını ve jest.config.js'i görür.
+KAPI: jest test / yardımcı dosyalarının (yorumlar atılmış KOD içinde, dosya okuyan dosyalarda) andığı her depo yolu frontend.yml push + pull_request
+`paths` süzgecinde VE `scripts/ci_sozlesmesi.json` frontend `yollar` listesinde kapsanır; üç liste aynı.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[1]
+UI_SRC = KOK / "apps" / "ui" / "src"
+IS_AKISI = KOK / ".github" / "workflows" / "frontend.yml"
+SOZLESME = KOK / "scripts" / "ci_sozlesmesi.json"
+
+_YORUM = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
+_OKUR = re.compile(r"readFileSync|readdirSync|existsSync")
+_DEPO_YOLU = re.compile(
+    r"""["'`]((?:\.\./)*(?:apps/(?:backend|web)|docs|moduller|scripts|tests|i18n|launcher|ai_hub|firmware)(?:/[^"'`\s]*)?)["'`]"""
+)
+
+
+def _paths(anahtar: str) -> list[str]:
+    metin = IS_AKISI.read_text(encoding="utf-8")
+    blok = metin.split(f"\n  {anahtar}:", 1)[1]
+    m = re.search(r"paths:\s*\[(.*?)\]", blok, re.S)
+    assert m, f"frontend.yml {anahtar}: paths süzgeci bulunamadı"
+    return re.findall(r'"([^"]+)"', m.group(1))
+
+
+def _sozlesme_yollari() -> list[str]:
+    d = json.loads(SOZLESME.read_text(encoding="utf-8"))
+    return next(i for i in d["kosulluysa_gerekli"] if i["dosya"] == "frontend.yml")["yollar"]
+
+
+def _kapsar(desen: str, yol: str) -> bool:
+    if desen.endswith("/**"):
+        on = desen[:-3]
+        return yol == on or yol.startswith(on + "/")
+    return yol == desen
+
+
+def jest_okudugu_depo_yollari(kaynaklar: dict[str, str]) -> dict[str, set[str]]:
+    """`{göreli dosya: kaynak}` → `{depo yolu: {okuyan dosyalar}}` (yorumlar atılır; yalnız dosya okuyan dosyalar)."""
+    sonuc: dict[str, set[str]] = {}
+    for ad, kaynak in kaynaklar.items():
+        if not _OKUR.search(kaynak):
+            continue
+        for m in _DEPO_YOLU.finditer(_YORUM.sub("", kaynak)):
+            yol = re.sub(r"^(?:\.\./)+", "", m.group(1)).rstrip("/")
+            sonuc.setdefault(yol, set()).add(ad)
+    return sonuc
+
+
+def _jest_kaynaklari() -> dict[str, str]:
+    return {
+        p.relative_to(KOK).as_posix(): p.read_text(encoding="utf-8")
+        for p in UI_SRC.rglob("*")
+        if p.suffix in (".ts", ".tsx", ".js") and "__tests__" in p.parts
+    }
+
+
+def test_tarayici_kendi_ornekleri():
+    ornek = {
+        "a.test.ts": 'const K = path.join(KOK, "apps/backend/i18n", "tr.json"); fs.readFileSync(K);',
+        "b.test.ts": '// "docs/YORUMDA.md" sayılmaz\nfs.readFileSync(path.resolve(__dirname, "../../../../../scripts/i18n/x.cjs"));',
+        "c.test.ts": 'expect("docs/OKUMAYAN.md").toBeTruthy();',
+    }
+    assert jest_okudugu_depo_yollari(ornek) == {"apps/backend/i18n": {"a.test.ts"}, "scripts/i18n/x.cjs": {"b.test.ts"}}
+    assert _kapsar("i18n/**", "i18n") and _kapsar("i18n/**", "i18n/kapsam.json") and not _kapsar("i18n/**", "i18nx")
+    assert _kapsar("docs/RUNBOOK.md", "docs/RUNBOOK.md") and not _kapsar("docs/RUNBOOK.md", "docs")
+
+
+def test_push_pr_ve_sozlesme_ayni_liste():
+    assert _paths("push") == _paths("pull_request") == _sozlesme_yollari()
+
+
+def test_KRITIK_jest_okudugu_depo_dosyalari_suzgecte():
+    desenler = _paths("push")
+    eksik = {
+        yol: sorted(okuyan)
+        for yol, okuyan in jest_okudugu_depo_yollari(_jest_kaynaklari()).items()
+        if not any(_kapsar(d, yol) for d in desenler)
+    }
+    assert eksik == {}, f"frontend.yml paths + ci_sozlesmesi yollar bu depo yollarını kapsamıyor (jest okuyor): {eksik}"
+
+
+def test_INC_A51_yollari_acikca_listede():
+    # E:G5b-5c kapıları (ayarlarYolu.ts) bu dal ucunda henüz yoksa da süzgeç onları kapsar — birleşince sessiz açık kalmaz.
+    yollar = set(_sozlesme_yollari())
+    for y in (
+        "apps/backend/i18n/**",
+        "apps/web/src/i18n/**",
+        "docs/RUNBOOK.md",
+        "moduller/README.md",
+        "i18n/**",
+        "scripts/i18n/**",
+    ):
+        assert y in yollar, y

@@ -14,7 +14,7 @@
  ],
  "kosulluysa_gerekli": [
   {"is_akisi": "frontend-ci", "ad": "frontend (lint + tsc + jest)", "dosya": "frontend.yml",
-   "yollar": ["apps/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py", "scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "scripts/ekran_taramasi.py"]},
+   "yollar": ["apps/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py", "scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "scripts/ekran_taramasi.py", "apps/backend/i18n/**", "apps/web/src/i18n/**", "docs/RUNBOOK.md", "moduller/README.md", "i18n/**", "scripts/i18n/**"]},
   {"is_akisi": "site-ci", "ad": "site (lint + tsc + vitest + build)", "dosya": "site.yml",
    "yollar": ["apps/web/**", ".github/workflows/site.yml", "scripts/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tests/kapsam_tabani.json", "scripts/fark_kapsami.py"]}
  ],
