@@ -205,7 +205,7 @@
     "hata": "The setting could not be saved — try again."
   },
   "ilkGiris": {
-    "aciklama": "Shown in your account; you can change it later in Settings › Account.",
+    "aciklama": "Shown in your account; you can change it later in Settings › {{bolum}}.",
     "adBos": "Enter your name or tap \"Not now\".",
     "adEtiketi": "Your full name",
     "adYer": "e.g. Ayşe Kaya",

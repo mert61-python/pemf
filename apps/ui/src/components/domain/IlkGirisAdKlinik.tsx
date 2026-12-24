@@ -3,11 +3,13 @@
  * UX-020 (LİSTE-243-TAMAM, E:G5b-5 — BİLEŞEN; ilk açılış sırasına bağlanması A:G8.1, "ilk açılış sırası TEK yerde") — klinik adı ve hekimin
  * kendi adı yalnız Ayarlar › Hesap'taki küçük "Düzenle"nin içindeydi; ilk açılışta hiç sorulmuyordu. Bu kart ilk girişte TEK ekranda
  * "Adınız · Kliniğinizin adı" (araştırmada "Kurumunuz") sorar; ATLANABİLİR ("Şimdi değil" bir daha sormaz). Ev Sahibi'ne sorulmaz.
- * Kayıt yalnız değişen alanları yazar (Supabase user_metadata birleştirir — öteki profil alanları SİLİNMEZ; Ayarlar'daki düzenlemeyle aynı
- * hesap alanları: first_name / last_name / full_name / clinic_name | institution).
+ * Kayıt yalnız ilgili alanları yazar (Supabase user_metadata birleştirir — öteki profil alanları SİLİNMEZ; Ayarlar'daki düzenlemeyle aynı
+ * hesap alanları: first_name / last_name / full_name / clinic_name | institution). INC-E-34 (3) (E-G5b-5-3): ad alanları YALNIZ ad ön
+ * doldurulandan farklıysa yazılır — `adiBol` son sözcüğü soyad sayar; Ayarlar'da ayrı girilmiş birleşik soyad ("Kaya Demir") yalnız klinik
+ * yazıldı diye bölünüp bozulmasın. Yazılacak bir şey yoksa sunucuya gidilmez, kart kapanır.
  * Bağlayan için: `adKlinikSorulsunMu(profil, kip, atlandi)` + `adKlinikAtlandiMi()` + `<IlkGirisAdKlinik onBitti={…} />`.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTranslation } from "react-i18next";
@@ -45,24 +47,35 @@ export function adiBol(tam: string): { first_name: string; last_name: string } {
   return p.length <= 1 ? { first_name: p[0] ?? "", last_name: "" } : { first_name: p.slice(0, -1).join(" "), last_name: p[p.length - 1] };
 }
 
+/** Karşılaştırma / kayıt biçimi: baş-son boşluk atılır, iç boşluklar teke iner. */
+const tekBosluk = (s: string): string => s.trim().replace(/\s+/g, " ");
+
 export function IlkGirisAdKlinik({ kip, profil, onBitti }: { kip: UserMode; profil?: ProfilAlanlari | null; onBitti: () => void }) {
   const { t } = useTranslation();
   const arastirma = kip === "researcher";
   const p = profil ?? {};
-  const [ad, setAd] = useState((p.full_name || [p.first_name, p.last_name].filter(Boolean).join(" ")).trim());
+  // Ön doldurulan ad (değişip değişmediği buna göre — INC-E-34 (3)).
+  const [adBaslangic] = useState(() => tekBosluk(p.full_name || [p.first_name, p.last_name].filter(Boolean).join(" ")));
+  const [ad, setAd] = useState(adBaslangic);
   const [kurum, setKurum] = useState(((arastirma ? p.institution : p.clinic_name) ?? "").trim());
   const [mesgul, setMesgul] = useState(false);
   const [hata, setHata] = useState("");
+  // PUI-7 a: ad kutusunda "İleri" klinik / kurum kutusuna geçer (Android'de odak JS'ten yönetilmezse klavye kapanıyordu).
+  const kurumKutusu = useRef<TextInput>(null);
 
   const kaydet = async () => {
     if (!ad.trim()) {
       setHata(t("ayarlar.ilkGiris.adBos"));
       return;
     }
+    const meta: Record<string, string> = tekBosluk(ad) !== adBaslangic ? { ...adiBol(ad), full_name: tekBosluk(ad) } : {};
+    if (kurum.trim()) meta[arastirma ? "institution" : "clinic_name"] = kurum.trim();
+    if (!Object.keys(meta).length) {
+      onBitti(); // yazılacak değişiklik yok
+      return;
+    }
     setMesgul(true);
     setHata("");
-    const meta: Record<string, string> = { ...adiBol(ad), full_name: ad.trim().replace(/\s+/g, " ") };
-    if (kurum.trim()) meta[arastirma ? "institution" : "clinic_name"] = kurum.trim();
     const r = await updateProfile(meta);
     setMesgul(false);
     if (r.ok) onBitti();
@@ -81,12 +94,16 @@ export function IlkGirisAdKlinik({ kip, profil, onBitti }: { kip: UserMode; prof
   return (
     <Card style={styles.kart}>
       <Text style={styles.baslik}>{(arastirma ? t("ayarlar.ilkGiris.baslikArastirma") : t("ayarlar.ilkGiris.baslik"))}</Text>
-      <Text style={styles.aciklama}>{t("ayarlar.ilkGiris.aciklama")}</Text>
+      {/* INC-E-34 (3) (PUI-5 / BK-2): yol Ayarlar'daki GERÇEK bölüm adını söyler ("Hesap ve klinik" / "Hesap ve kurum" — B5 bölüm etiketi). */}
+      <Text style={styles.aciklama}>
+        {t("ayarlar.ilkGiris.aciklama", { bolum: arastirma ? t("ayarlar.bolum.hesapKurum") : t("ayarlar.bolum.hesapKlinik") })}
+      </Text>
       <Text style={styles.etiket}>{t("ayarlar.ilkGiris.adEtiketi")}</Text>
       <TextInput style={styles.giris} value={ad} onChangeText={setAd} accessibilityLabel={t("ayarlar.ilkGiris.adEtiketi")}
-        placeholder={t("ayarlar.ilkGiris.adYer")} placeholderTextColor={colors.textSubtle} returnKeyType="next" />
+        placeholder={t("ayarlar.ilkGiris.adYer")} placeholderTextColor={colors.textSubtle} returnKeyType="next"
+        submitBehavior="submit" onSubmitEditing={() => kurumKutusu.current?.focus()} />
       <Text style={styles.etiket}>{(arastirma ? t("ayarlar.ilkGiris.kurumEtiketi") : t("ayarlar.ilkGiris.klinikEtiketi"))}</Text>
-      <TextInput style={styles.giris} value={kurum} onChangeText={setKurum}
+      <TextInput ref={kurumKutusu} style={styles.giris} value={kurum} onChangeText={setKurum}
         accessibilityLabel={(arastirma ? t("ayarlar.ilkGiris.kurumEtiketi") : t("ayarlar.ilkGiris.klinikEtiketi"))}
         placeholder={(arastirma ? t("ayarlar.hesap.kurumOrnek") : t("ayarlar.hesap.klinikAdi"))} placeholderTextColor={colors.textSubtle}
         returnKeyType="done" onSubmitEditing={() => void kaydet()} />

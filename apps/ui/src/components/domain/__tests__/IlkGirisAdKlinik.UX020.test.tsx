@@ -11,6 +11,8 @@ import React from "react";
 import i18n from "i18next";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render } from "@testing-library/react-native";
+import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { TextInput } from "react-native";
 import {
   AD_KLINIK_ATLANDI_ANAHTARI, IlkGirisAdKlinik, adKlinikAtlandiMi, adKlinikSorulsunMu, adiBol,
 } from "@/components/domain/IlkGirisAdKlinik";
@@ -81,6 +83,7 @@ describe("IlkGirisAdKlinik — kart", () => {
     const bitti = jest.fn();
     mockGuncelle.mockResolvedValueOnce({ ok: false, error: "Sunucuya ulaşılamadı." }).mockResolvedValueOnce({ ok: false });
     const u = render(<IlkGirisAdKlinik kip="veterinarian" profil={{ full_name: "Ada Demir" }} onBitti={bitti} />);
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.ilkGiris.klinikEtiketi")), "Pati"); // yazılacak alan var (INC-E-34 (3))
     await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
     expect(u.queryByTestId("ilk-giris-hata")?.props.children).toBe("Sunucuya ulaşılamadı.");
     await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
@@ -96,10 +99,12 @@ describe("IlkGirisAdKlinik — kart", () => {
     expect(kurum.props.value).toBe("İKÇÜ");
     expect(u.getByLabelText(t("ayarlar.ilkGiris.adEtiketi")).props.value).toBe("Ada Demir");
     await act(async () => { fireEvent(kurum, "submitEditing"); });
-    expect(mockGuncelle).toHaveBeenLastCalledWith({ first_name: "Ada", last_name: "Demir", full_name: "Ada Demir", institution: "İKÇÜ" });
+    // INC-E-34 (3): ad ön doldurulanla aynı → ad alanları yazılmaz (ayrık ad / soyad korunur)
+    expect(mockGuncelle).toHaveBeenLastCalledWith({ institution: "İKÇÜ" });
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.ilkGiris.adEtiketi")), "Ada Nur Demir");
     fireEvent.changeText(kurum, "  ");
     await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
-    expect(mockGuncelle).toHaveBeenLastCalledWith({ first_name: "Ada", last_name: "Demir", full_name: "Ada Demir" });
+    expect(mockGuncelle).toHaveBeenLastCalledWith({ first_name: "Ada Nur", last_name: "Demir", full_name: "Ada Nur Demir" }); // boş kurum yazılmaz
   });
 
   it("KRİTİK: 'Şimdi değil' kalıcı işareti yazar ve kartı kapatır (sunucuya gidilmez); işaret yazılamasa da kapanır", async () => {
@@ -118,9 +123,77 @@ describe("IlkGirisAdKlinik — kart", () => {
     let coz: (v: unknown) => void = () => {};
     mockGuncelle.mockReturnValueOnce(new Promise((r) => (coz = r)));
     const u = render(<IlkGirisAdKlinik kip="veterinarian" profil={{ full_name: "Ada" }} onBitti={jest.fn()} />);
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.ilkGiris.klinikEtiketi")), "Pati");
     await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
     expect(u.queryByText(t("ayarlar.kaydediliyor"))).toBeTruthy();
     expect(u.getByTestId("ilk-giris-atla").props.accessibilityState?.disabled ?? u.getByTestId("ilk-giris-atla").props.disabled).toBeTruthy();
     await act(async () => { coz({ ok: true }); });
+  });
+});
+
+// INC-E-34 (3) (Y679, erken inceleme E-G5b-5-3 / G5b5-D6 · PUI-5 / BK-2 · PUI-7 a)
+describe("IlkGirisAdKlinik — INC-E-34 (3)", () => {
+  it("KRİTİK E-G5b-5-3: ad DEĞİŞMEDİYSE ad alanları YAZILMAZ — Ayarlar'da ayrı girilmiş birleşik soyad ('Kaya Demir') bozulmaz", async () => {
+    const bitti = jest.fn();
+    const u = render(<IlkGirisAdKlinik kip="veterinarian" profil={{ first_name: "Ayşe", last_name: "Kaya Demir", full_name: "Ayşe Kaya Demir" }} onBitti={bitti} />);
+    expect(u.getByLabelText(t("ayarlar.ilkGiris.adEtiketi")).props.value).toBe("Ayşe Kaya Demir"); // ARA: ön dolu
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.ilkGiris.klinikEtiketi")), "Pati");
+    await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
+    expect(mockGuncelle.mock.calls).toEqual([[{ clinic_name: "Pati" }]]);
+    expect(bitti).toHaveBeenCalledTimes(1);
+  });
+
+  it("ad DEĞİŞTİYSE bölünüp yazılır (fazla boşluk değişiklik sayılmaz)", async () => {
+    const u = render(<IlkGirisAdKlinik kip="veterinarian" profil={{ full_name: "Ada Demir" }} onBitti={jest.fn()} />);
+    const ad = u.getByLabelText(t("ayarlar.ilkGiris.adEtiketi"));
+    fireEvent.changeText(ad, "  Ada   Demir ");
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.ilkGiris.klinikEtiketi")), "Pati");
+    await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
+    expect(mockGuncelle).toHaveBeenLastCalledWith({ clinic_name: "Pati" });
+    fireEvent.changeText(ad, "Ada Nur Demir");
+    await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
+    expect(mockGuncelle).toHaveBeenLastCalledWith({ first_name: "Ada Nur", last_name: "Demir", full_name: "Ada Nur Demir", clinic_name: "Pati" });
+  });
+
+  it("yazılacak değişiklik YOKSA (ad aynı, kurum boş) sunucuya gidilmez, kart kapanır", async () => {
+    const bitti = jest.fn();
+    const u = render(<IlkGirisAdKlinik kip="veterinarian" profil={{ full_name: "Ada Demir" }} onBitti={bitti} />);
+    await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
+    expect(mockGuncelle).not.toHaveBeenCalled();
+    expect(bitti).toHaveBeenCalledTimes(1);
+  });
+
+  it("açıklama Ayarlar'daki GERÇEK bölüm adını söyler: veteriner 'Hesap ve klinik', araştırma 'Hesap ve kurum' (TR + EN)", async () => {
+    const metin = (kip: "veterinarian" | "researcher") => {
+      const u = render(<IlkGirisAdKlinik kip={kip} onBitti={jest.fn()} />);
+      const m = u.toJSON() ? JSON.stringify(u.toJSON()) : "";
+      u.unmount();
+      return m;
+    };
+    try {
+      for (const dil of ["tr", "en"] as const) {
+        if (dil === "en") __bayrakTestiAyarla(true);
+        await i18n.changeLanguage(dil);
+        expect([dil, metin("veterinarian").includes(`› ${t("ayarlar.bolum.hesapKlinik")}`)]).toEqual([dil, true]);
+        expect([dil, metin("researcher").includes(`› ${t("ayarlar.bolum.hesapKurum")}`)]).toEqual([dil, true]);
+      }
+      expect(t("ayarlar.bolum.hesapKlinik")).toBe("Account and clinic"); // ARA: EN gerçekten açıldı
+    } finally {
+      __bayrakTestiAyarla(null);
+      await i18n.changeLanguage("tr");
+    }
+  });
+
+  it("PUI-7 a: ad kutusunda 'İleri' odağı klinik / kurum kutusuna geçirir (klavye kapanmaz)", () => {
+    const u = render(<IlkGirisAdKlinik kip="researcher" onBitti={jest.fn()} />);
+    // bileşik TextInput örnekleri (sahte `focus` ORTAK jest.fn — `mock.contexts` HANGİ kutunun odaklandığını söyler; G5H.form deseni)
+    const [ad, kurum] = u.UNSAFE_getAllByType(TextInput);
+    expect([ad.props.accessibilityLabel, kurum.props.accessibilityLabel]).toEqual([t("ayarlar.ilkGiris.adEtiketi"), t("ayarlar.ilkGiris.kurumEtiketi")]);
+    expect(ad.props.submitBehavior).toBe("submit");
+    const odak = (kurum.instance as { focus: jest.Mock }).focus;
+    odak.mockClear();
+    fireEvent(ad, "submitEditing");
+    expect([odak.mock.contexts.length, odak.mock.contexts[0] === kurum.instance]).toEqual([1, true]);
+    expect(mockGuncelle).not.toHaveBeenCalled(); // ara kutu kaydetmez
   });
 });
