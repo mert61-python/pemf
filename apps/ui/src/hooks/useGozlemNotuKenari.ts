@@ -44,6 +44,8 @@ export interface GozlemGirdisi {
   /** `useSessionControl().durdurmaTeyitsiz` — sahte kancalarda olmayabilir (teyitli sayılır). */
   durdurmaTeyitsiz?: () => boolean;
   mandalAktif: boolean;
+  /** Penceresi AÇILMIŞ not (çağıranın durumu): yeni seans başlarken yalnız DOKUNULMAMIŞ satır düşer, açık pencerenin notu kalır. */
+  acikNot: ObsSession | null;
 }
 
 /**
@@ -54,15 +56,18 @@ export interface GozlemGirdisi {
 export interface GozlemKenari {
   gozlem: ObsSession | null;
   kapat: () => void;
-  kendiDurdurmaBasildi: () => void;
+  /** Basışın numarasını döndürür — geri alma yalnız O basışı siler (DG-11). */
+  kendiDurdurmaBasildi: () => number;
   /** INC-A-53 (2b) (DG-3 / DV-3, Y696): ekranın Durdur'u BAŞARISIZ döndü (seans sürüyor) → işaret geri alınır; seans sonra başka yerde bitince
    *  boş not sorulup oradaki hekimin notu ezilmez. Kapanış yanıttan ÖNCE geldiyse (not zaten sunuldu) etkisizdir. */
-  kendiDurdurmaGeriAl: () => void;
+  kendiDurdurmaGeriAl: (basis: number) => void;
 }
 
 export function useGozlemNotuKenari(g: GozlemGirdisi): GozlemKenari {
-  const { isActive, treatment, patientName, dbSessionId, durdurmaTeyitsiz, mandalAktif } = g;
-  const kendiDurdurduRef = useRef(false);
+  const { isActive, treatment, patientName, dbSessionId, durdurmaTeyitsiz, mandalAktif, acikNot } = g;
+  // INC-A-63 (DG-11): Durdur kilitlenmez (D1.82 · Y47) — her basış AYRI sayılır; başarısız basış yalnız KENDİ işaretini geri alır.
+  const basislarRef = useRef(new Set<number>());
+  const basisNoRef = useRef(0);
   const [gozlem, setGozlem] = useState<ObsSession | null>(null);
   const sonSeansRef = useRef<ObsSession | null>(null);
   const oncekiAktifRef = useRef(isActive);
@@ -89,10 +94,12 @@ export function useGozlemNotuKenari(g: GozlemGirdisi): GozlemKenari {
   }, [isActive, treatment, patientName, dbSessionId]);
 
   useEffect(() => {
-    if (oncekiAktifRef.current && !isActive && sonSeansRef.current && !durdurmaTeyitsiz?.() && kendiDurdurduRef.current) {
+    if (oncekiAktifRef.current && !isActive && sonSeansRef.current && !durdurmaTeyitsiz?.() && basislarRef.current.size > 0) {
       setGozlem(sonSeansRef.current);
     }
-    kendiDurdurduRef.current = false; // INC-A-40: basış YALNIZ o seansın kapanışına sayılır (sonraki / benimsenen seansa taşınmaz)
+    // INC-A-63 (XS-3, Kontrol'le aynı — INC-B-40 (3)): yeni seans başlayınca DOKUNULMAMIŞ not satırı düşer (sonraki hastanınki sanılmasın).
+    if (isActive) setGozlem((n) => (n === acikNot ? n : null));
+    basislarRef.current.clear(); // INC-A-40: basış YALNIZ o seansın kapanışına sayılır (sonraki / benimsenen seansa taşınmaz)
     oncekiAktifRef.current = isActive;
     // Kenar YALNIZ `isActive` değişince değerlendirilir (Kontrol'le aynı). Mandal burada DENETLENMEZ: aşağıdaki etki bekleyen notu düşürür,
     // çağıranın görünürlük koşulu da mandalda gizler (eşdeğer — mutant kanıtı).
@@ -107,10 +114,12 @@ export function useGozlemNotuKenari(g: GozlemGirdisi): GozlemKenari {
     gozlem,
     kapat: () => setGozlem(null),
     kendiDurdurmaBasildi: () => {
-      kendiDurdurduRef.current = true;
+      basisNoRef.current += 1;
+      basislarRef.current.add(basisNoRef.current);
+      return basisNoRef.current;
     },
-    kendiDurdurmaGeriAl: () => {
-      kendiDurdurduRef.current = false;
+    kendiDurdurmaGeriAl: (basis) => {
+      basislarRef.current.delete(basis);
     },
   };
 }

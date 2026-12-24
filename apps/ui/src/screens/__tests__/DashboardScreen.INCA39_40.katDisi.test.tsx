@@ -17,7 +17,8 @@ jest.mock("@/services/apiClient", () => ({
   apiPost: jest.fn(async () => null),
   authHeaders: jest.fn(() => ({})),
 }));
-jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api" } }));
+const mockConfig = { apiBaseUrl: "http://127.0.0.1:8000/api" };
+jest.mock("@/services/config", () => ({ get serviceConfig() { return mockConfig; } }));
 jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn() }));
 jest.mock("@/components/ui/NotificationCenter", () => ({
   NotificationCenter: () => require("react").createElement(require("react-native").Text, { testID: "sahte-bildirimler" }, "B"),
@@ -85,6 +86,7 @@ let ertele = false;
 beforeEach(() => {
   mockSnap = anlik();
   mockWs = true;
+  mockConfig.apiBaseUrl = "http://127.0.0.1:8000/api";
   mockMod = "veterinarian";
   mockNav = { navigateTo: jest.fn(), setSelectedPatient: jest.fn(), kontrolHafizasi: { current: {} } };
   yanitlar = { "/patients": { status: "success", data: HASTALAR }, "/history/": SEANSLAR, "/ai/log": { status: "success", data: ANALIZLER } };
@@ -261,6 +263,50 @@ describe("INC-A-53 (1) — bağlantı sabitken SONRADAN beliren / kalkan Wi-Fi u
     await act(async () => {});
     expect(sayGateway()).toBe(once + 1);
     expect(u.queryAllByTestId("sahte-agGecidi")).toHaveLength(1);
+  });
+
+  // INC-A-63 (DG-12 / PLT-8): `apiGet` hata / zaman aşımında null döndürür — okunamayan yanıt "uyarı yok" DEĞİL (panelin kendi kuralı: son iyi
+  // değer korunur). Uyarı alanlarını sunucu yalnız CİHAZIN KENDİ ekranına doldurur (`_cihaz_ekrani`) → telefon / tünelde yoklama yok.
+  it("KRİTİK SIRA: uyarı görünürken bir okuma başarısız olur (null) → panel YERİNDE kalır; sonraki okuma uyarısızsa kalkar", async () => {
+    jest.useFakeTimers();
+    yanitlar["/gateway/status"] = { status: "ok", hotspotParolaBekliyor: true };
+    const u = await ciz();
+    expect(u.queryAllByTestId("sahte-agGecidi")).toHaveLength(1);
+    yanitlar["/gateway/status"] = null;
+    const once = sayGateway();
+    await act(async () => {
+      jest.advanceTimersByTime(8000);
+    });
+    expect(sayGateway()).toBe(once + 1);
+    expect(u.queryAllByTestId("sahte-agGecidi")).toHaveLength(1);
+    yanitlar["/gateway/status"] = { status: "ok" };
+    await act(async () => {
+      jest.advanceTimersByTime(8000);
+    });
+    expect(u.queryByTestId("sahte-agGecidi")).toBeNull();
+  });
+
+  it("telefonda (sunucu başka makinede) yoklama YOK; adres sonradan bu makineye dönerse okunur, uzaklaşırsa uyarı kalkar", async () => {
+    jest.useFakeTimers();
+    mockConfig.apiBaseUrl = "http://192.168.137.1:8000/api";
+    yanitlar["/gateway/status"] = { status: "ok", hotspotParolaBekliyor: true };
+    const u = await ciz();
+    await act(async () => {
+      jest.advanceTimersByTime(24000);
+    });
+    expect(sayGateway()).toBe(0);
+    mockConfig.apiBaseUrl = "http://127.0.0.1:8000/api";
+    await act(async () => {
+      jest.advanceTimersByTime(8000);
+    });
+    expect(sayGateway()).toBe(1);
+    expect(u.queryAllByTestId("sahte-agGecidi")).toHaveLength(1);
+    mockConfig.apiBaseUrl = "http://192.168.137.1:8000/api";
+    await act(async () => {
+      jest.advanceTimersByTime(8000);
+    });
+    expect(sayGateway()).toBe(1);
+    expect(u.queryByTestId("sahte-agGecidi")).toBeNull();
   });
 
   it("söküm sonrası yoklama durur (zamanlayıcı sızmaz)", async () => {

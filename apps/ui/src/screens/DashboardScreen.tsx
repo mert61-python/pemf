@@ -18,6 +18,7 @@ import { GatewayStatusPanel } from "@/components/domain/GatewayStatusPanel";
 import { colors, spacing, typography, rf, rs, layoutMax, radius, touch, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
+import { backendBuMakinede } from "@/services/backendKonumu";
 import { useSessionControl } from "@/hooks/useSessionControl";
 import { espEtkinMi, gorunurBobinler } from "@/services/bobinGorunurlugu";
 import { canliYogunluk, YOGUNLUK_ETIKETI } from "@/utils/yogunlukGosterimi";
@@ -133,12 +134,19 @@ export function DashboardScreen() {
   useEffect(() => {
     if (ayrintiAcik) return undefined;
     let iptal = false;
-    const oku = () =>
+    const oku = () => {
+      // INC-A-63 (PLT-8): sunucu bu alanları yalnız CİHAZIN KENDİ ekranına doldurur → telefonda / tünelde okunmaz (adres her turda bakılır:
+      // keşif sonradan değiştirebilir). (DG-12) Okunamayan yanıt (null) "uyarı yok" DEĞİL — son iyi değer kalır (panelin kendi kuralı).
+      if (!backendBuMakinede()) {
+        setGocUyarisi(false);
+        return;
+      }
       void apiGet<{ hotspotParolaBekliyor?: boolean; hotspotYabanciSsid?: string | null; hotspotPemfAcmiyor?: boolean } | null>(
         "/gateway/status", null, { silent: true },
       ).then((d) => {
-        if (!iptal) setGocUyarisi(Boolean(d && (d.hotspotParolaBekliyor || d.hotspotYabanciSsid || d.hotspotPemfAcmiyor)));
+        if (!iptal && d) setGocUyarisi(Boolean(d.hotspotParolaBekliyor || d.hotspotYabanciSsid || d.hotspotPemfAcmiyor));
       });
+    };
     oku();
     const zamanlayici = setInterval(oku, GOC_UYARISI_TAZELEME_MS);
     return () => {
@@ -176,6 +184,9 @@ export function DashboardScreen() {
   // durdurmada ve ACİL DURDUR mandalı kuruluyken açılmaz; enerjili bobin varken görünmez).
   // INC-A-40 (VG-1): not YALNIZ bu kartın Durdur'unda sorulur (benimsenen seansta oradaki hekimin notu ezilmez); ad SEANSIN hastasından
   // (canlı durum) — son seçilen hasta başka hayvan olabilir.
+  // INC-A-49 (UX-001 +087, Y691): Kontrol'deki gibi pencere KENDİLİĞİNDEN açılmaz — kartın yerinde isteğe bağlı tek satır; satıra
+  // dokununca O seansın penceresi açılır. Kimlik karşılaştırması: `gozlem` her seansta yeni nesne → eski "açık" bilgisi taşınmaz.
+  const [acikNot, setAcikNot] = useState<ObsSession | null>(null);
   const { gozlem, kapat: gozlemKapat, kendiDurdurmaBasildi, kendiDurdurmaGeriAl } = useGozlemNotuKenari({
     isActive: seansAktif,
     treatment,
@@ -183,19 +194,17 @@ export function DashboardScreen() {
     dbSessionId: dbSessionId ?? null,
     durdurmaTeyitsiz,
     mandalAktif: snapshot.estopMandali?.aktif === true,
+    acikNot,
   });
   const kartDurdur = () => {
-    kendiDurdurmaBasildi();
+    const basis = kendiDurdurmaBasildi();
     const sonuc = stopSession();
-    // INC-A-53 (2b): durdurma başarısızsa (false — ağ / 5xx, seans sürer) "kendi durdurdum" işareti geri alınır.
+    // INC-A-53 (2b): durdurma başarısızsa (false — ağ / 5xx, seans sürer) BU basışın "kendi durdurdum" işareti geri alınır.
     void Promise.resolve(sonuc).then((ok) => {
-      if (ok === false) kendiDurdurmaGeriAl();
+      if (ok === false) kendiDurdurmaGeriAl(basis);
     });
     return sonuc;
   };
-  // INC-A-49 (UX-001 +087, Y691): Kontrol'deki gibi pencere KENDİLİĞİNDEN açılmaz — kartın yerinde isteğe bağlı tek satır; satıra
-  // dokununca O seansın penceresi açılır. Kimlik karşılaştırması: `gozlem` her seansta yeni nesne → eski "açık" bilgisi taşınmaz.
-  const [acikNot, setAcikNot] = useState<ObsSession | null>(null);
   // INC-A-39 (1): pencere (RN Modal, içinde ACİL DURDUR yok) kayan ACİL DURDUR görünürken AÇILMAZ — kural Kontrol'le tek kaynak.
   const gozlemGosterilebilir = useGozlemNotuGosterilebilir(snapshot);
   const { isCompact } = useResponsive();
