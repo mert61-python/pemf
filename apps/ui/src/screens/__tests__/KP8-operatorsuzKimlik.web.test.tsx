@@ -149,7 +149,7 @@ it("AI geçmişi: liste alanı dizi değilse boş liste ('kayıt yok'), çökmez
   );
   await s.ilerlet(50);
   await s.bosalt(10);
-  expect(s.metin()).toContain(T("ai.gecmis.kayitYok"));
+  expect(s.metin()).toContain(T("ai.gecmis.kayitYok", { ekran: T("kabuk.menu.yapayZeka") })); // UX-078: menüdeki gerçek ad
 });
 
 it("hasta: adı / türü olmayan kayıt düzenlenince alanlar BOŞ yüklenir", async () => {

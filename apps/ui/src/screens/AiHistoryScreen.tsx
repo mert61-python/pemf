@@ -152,6 +152,9 @@ export function AiHistoryScreen() {
   // ve hekim düğmeleri (Onayla / Reddet / Düzelt) görüyordu → ev sahibinde YALNIZ sade sonuç + tarih + [📤 Veterinere gönder]; hekim
   // değerlendirmesi ve teknik ayrıntı klinik profillerinde AYNEN.
   const evSahibi = userMode === "pet_owner";
+  // UX-078 kolu (A:G5-K K5): boş geçmiş analizi başlatan ekranın MENÜDEKİ adını söyler (AppShell `ai` öğesiyle aynı anahtarlar) — eski
+  // "Akıllı Teşhis" adı menüde yok.
+  const aiMenuAdi = evSahibi ? t("kabuk.menu.kedim") : isResearcher ? t("kabuk.menu.analizler") : t("kabuk.menu.yapayZeka");
   // SG.G2: kapsam düğmesinin dili profile göre (araştırmada "Tüm Ekip"; liste zaten profile göre ayrı — `X-PEMF-Profil`).
   const SK = profilSozlugu({ researcher: !!isResearcher });
   // Y115: kayıtlı operatörlü cihazda ev sahibinin kapsamı sahipsiz kayıtları içermez.
@@ -550,7 +553,7 @@ export function AiHistoryScreen() {
             ? kimlikIstemi(kimlikIstemiMetni(), kimlikDbOkunamiyor)
             : filter !== "__all__"
             ? t("ai.gecmis.filtreKayitYok")
-            : t("ai.gecmis.kayitYok")}
+            : t("ai.gecmis.kayitYok", { ekran: aiMenuAdi })}
         </Text>
       ) : (
         <View style={styles.list}>

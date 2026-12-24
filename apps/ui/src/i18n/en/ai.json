@@ -483,7 +483,7 @@
     "kayitSayisiFiltreli_other": "{{count}} records (filtered)",
     "kayitSayisi_one": "{{count}} record",
     "kayitSayisi_other": "{{count}} records",
-    "kayitYok": "There are no AI analysis records yet. Run an analysis from Smart Diagnosis — the result is stored here, encrypted and in detail.",
+    "kayitYok": "There are no AI analysis records yet. Run an analysis from the “{{ekran}}” screen — the result is stored here, encrypted and in detail.",
     "kendiSilEtiketi": "Delete my AI analysis history",
     "kimlikSecin": "Before {{eylem}}, first choose from the top bar which veterinarian you are.",
     "klinikSilEtiketi": "Delete the clinic's entire AI analysis history",

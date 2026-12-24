@@ -199,12 +199,12 @@ describe("AiHistoryScreen", () => {
   it("boş / hata / filtre iletileri iki dilde; çoğul sayaç (1 / 3 kayıt)", async () => {
     mockKayitlar = [];
     let u = render(<AiHistoryScreen />);
-    await waitFor(() => expect(metin(u)).toContain("Henüz AI analiz kaydı yok. Akıllı Teşhis'ten bir analiz çalıştırın — sonuç burada şifreli, detaylı saklanır."));
+    await waitFor(() => expect(metin(u)).toContain("Henüz AI analiz kaydı yok. «Yapay zekâ» ekranından bir analiz çalıştırın — sonuç burada şifreli, detaylı saklanır." /* UX-078 */));
     u.unmount();
     await enYap();
     u = render(<AiHistoryScreen />);
     await waitFor(() =>
-      expect(metin(u)).toContain("There are no AI analysis records yet. Run an analysis from Smart Diagnosis — the result is stored here, encrypted and in detail."),
+      expect(metin(u)).toContain("There are no AI analysis records yet. Run an analysis from the “AI” screen — the result is stored here, encrypted and in detail."),
     );
     u.unmount();
     mockKayitlar = [KAYIT(1), KAYIT(2), KAYIT(3)];

@@ -4183,7 +4183,15 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Henüz AI analiz kaydı yok. Akıllı Teşhis'ten bir analiz çalıştırın — sonuç burada şifreli, detaylı saklanır.",
+     "sonra": [
+      "ai.gecmis.kayitYok"
+     ],
+     "gerekce": "TR DEĞİŞTİ — UX-078 kolu (A:G5-K K5 → R243 D:G5b-4b): 'Akıllı Teşhis' menüde yok (UX-072 / UX-078); ileti profilin menüsündeki gerçek adı söyler («Yapay zekâ» / «Analizler» / «Kedim»), anahtar aynı"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/screens/KpiDashboardScreen.tsx": {

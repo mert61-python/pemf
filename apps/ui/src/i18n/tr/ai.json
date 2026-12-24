@@ -483,7 +483,7 @@
     "kayitSayisiFiltreli_other": "{{count}} kayıt (filtreli)",
     "kayitSayisi_one": "{{count}} kayıt",
     "kayitSayisi_other": "{{count}} kayıt",
-    "kayitYok": "Henüz AI analiz kaydı yok. Akıllı Teşhis'ten bir analiz çalıştırın — sonuç burada şifreli, detaylı saklanır.",
+    "kayitYok": "Henüz AI analiz kaydı yok. «{{ekran}}» ekranından bir analiz çalıştırın — sonuç burada şifreli, detaylı saklanır.",
     "kendiSilEtiketi": "Kendi AI analiz geçmişimi sil",
     "kimlikSecin": "{{eylem}} için önce üst bardan hangi hekim olduğunuzu seçin.",
     "klinikSilEtiketi": "Kliniğin tüm AI analiz geçmişini sil",
