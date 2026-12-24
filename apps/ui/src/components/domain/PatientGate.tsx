@@ -147,9 +147,27 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
 
 export function PatientGate({ children, soft = false }: { children: React.ReactNode; soft?: boolean }) {
   const { t } = useTranslation();
-  const { selectedPatient, navigateTo } = useAppNav();
+  const { selectedPatient, navigateTo, setSelectedPatient } = useAppNav();
   const { isExpert, isResearcher } = useUserMode();
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
+  // INC-A-30 (UX-110 PatientGate kolu): ev sahibinde KAPSAMDAKİ tek hayvan kendiliğinden seçili. Kimlik + kapsam kuralı seçiciyle AYNI
+  // (Y103 fail-closed · D2.68 / Y115); klinik / araştırmada YOK (yanlış hasta riski). GEÇ GELEN VERİ: kimlik sonradan gelince yeniden denenir.
+  const op = useOperatorOptional();
+  const benimEposta = (op?.operatorEmail || "").toLowerCase();
+  const evSahibi = !isExpert && !isResearcher;
+  const operatorKayitli = (op?.operators?.length ?? 0) > 0;
+  const seciliAd = selectedPatient?.name;
+  useEffect(() => {
+    if (!evSahibi || seciliAd || !benimEposta) return;
+    let iptal = false;
+    void apiGet<{ data?: Hasta[] } | null>("/patients", null, { silent: true }).then((r) => {
+      if (iptal) return;
+      const kapsam = effectiveScope("all", { isExpert: false, isResearcher: false, operatorKayitli });
+      const benim = (r?.data ?? []).filter((h) => inScope(h, kapsam, benimEposta));
+      if (benim.length === 1) setSelectedPatient({ id: benim[0].id, name: benim[0].name });
+    });
+    return () => { iptal = true; };
+  }, [evSahibi, seciliAd, benimEposta, operatorKayitli, setSelectedPatient]);
   // D2.68 / Y115 kapsam kuralı seçicide (`OrnekSecici`) — TEK KAYNAK.
   const [acik, setAcik] = useState(false);
   const hastalaraGit = () => { setAcik(false); navigateTo("patients"); };

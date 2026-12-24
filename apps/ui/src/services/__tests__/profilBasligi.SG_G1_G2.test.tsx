@@ -79,6 +79,8 @@ describe("profile göre metin", () => {
     // INC-A-42 (Y677 · E:G5b-5 K-e36, UX-041 tek terim): "Örnek / Denek Kayıtları" → "Örnek Kayıtları" (sözlük "Örnek Veritabanı" ile aynı terim).
     expect(sayfaBasligi("researcher", "patients").title).toBe("Örnek Kayıtları");
     expect(`${sayfaBasligi("researcher", "patients").title}`).not.toMatch(/Denek/);
+    // INC-A-30 (UX-110 / UX-058 A kolu): ev sahibinin hayvan sayfası "Hayvanlarım" (menüyle aynı ad) — "Hasta Kayıtları" / "Dostlarımız" DEMEZ.
+    expect(sayfaBasligi("pet_owner", "patients")).toEqual({ title: "Hayvanlarım", subtitle: "Hayvanlarınızın bilgileri." });
   });
 
   // B4 (G5b-1a): Seans Geçmişi + AI Geçmişi TEK sayfa "Geçmiş" (sekmeli). Ev sahibinin Geçmiş'i yalnız yapay zekâ → başlık eskisi gibi, "Seanslar" DEMEZ.

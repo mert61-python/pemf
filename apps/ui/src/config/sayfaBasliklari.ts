@@ -43,6 +43,8 @@ function arastirmaRouteMeta(): Partial<Record<RouteKey, SayfaMeta>> {
 function evSahibiRouteMeta(): Partial<Record<RouteKey, SayfaMeta>> {
   return {
     gecmis: { title: i18n.t("kabuk.sayfa.aiGecmisi"), subtitle: i18n.t("kabuk.sayfa.aiGecmisiAlt") },
+    // INC-A-30 (UX-110 / UX-058 A kolu): hayvan sayfası menüyle AYNI ad ("Hayvanlarım") — "Hasta Kayıtları" / "Dostlarımız" klinik dili değil.
+    patients: { title: i18n.t("kabuk.menu.hayvanlarim"), subtitle: i18n.t("kabuk.sayfa.hayvanlarimAlt") },
   };
 }
 

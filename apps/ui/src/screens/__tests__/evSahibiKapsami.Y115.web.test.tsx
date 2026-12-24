@@ -64,6 +64,8 @@ const A = "dr.a@klinik.com";
 const KAYITLI = [{ email: A, display_name: "Dr. A" }, { email: S, display_name: "Ev Sahibi" }];
 const HASTALAR = [
   { id: "u-mia", name: "Mia", operator_email: S, species: "Kedi" },
+  // INC-A-30: ev sahibinin kapsamdaki TEK hayvanı kendiliğinden seçilir — seçici süzgecini ölçmek için ikinci kendi hayvanı (kapı açık kalır).
+  { id: "u-tekir", name: "Tekir", operator_email: S, species: "Kedi" },
   { id: "u-pamuk", name: "Pamuk", operator_email: A, species: "Kedi" },
   { id: "u-boncuk", name: "Boncuk", operator_email: "", species: "Köpek" }, // sahipsiz (operatörler kurulmadan önce)
 ];
@@ -100,12 +102,12 @@ it("KRİTİK Y115 (seçici): kayıtlı operatörlü cihazda ev sahibi SAHİPSİZ
   await kurAiHub(s, { mod: "pet_owner", hastalar: HASTALAR, operatorler: KAYITLI, operatorCipi: true });
   await pinleSec(s, "Ev Sahibi");
   expect(aktifOperator()).toBe("Ev Sahibi"); // ARA: kimlik kuruldu
-  expect(await seciciListesi()).toEqual(["Mia"]);
+  expect((await seciciListesi()).sort()).toEqual(["Mia", "Tekir"]);
 });
 
 it("KARŞIT Y115 (Kural 2): operatörsüz cihazda ev sahibi sahipsiz hayvanı GÖRMEYE devam eder (bugünkü gibi)", async () => {
   await kurAiHub(s, { mod: "pet_owner", hastalar: HASTALAR });
-  expect((await seciciListesi()).sort()).toEqual(["Boncuk", "Mia"]);
+  expect((await seciciListesi()).sort()).toEqual(["Boncuk", "Mia", "Tekir"]);
 });
 
 it("KARŞIT Y115 (hekim — Y104): kayıtlı operatörlü cihazda hekimin seçicisi sahipsiz hastayı GÖSTERİR", async () => {

@@ -45,6 +45,8 @@ import { sahteSunucu, type Istek } from "../../../context/__tests__/operatorApar
 
 const HASTALAR = [
   { id: "p-kendi", name: "Benimki", species: "Kedi", operator_email: "sahip@ev.com" },
+  // INC-A-30: ev sahibinin kapsamdaki TEK hayvanı kendiliğinden seçilir — seçici süzgecini ölçmek için ikinci kendi hayvanı (kapı açık kalır).
+  { id: "p-kendi2", name: "Benimki2", species: "Kedi", operator_email: "sahip@ev.com" },
   { id: "p-b", name: "BaskasininB", species: "Kedi", operator_email: "dr.b@klinik.com" },
   { id: "p-c", name: "BaskasininC", species: "Kedi", operator_email: "dr.c@klinik.com" },
 ];
