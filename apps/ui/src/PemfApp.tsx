@@ -8,7 +8,7 @@ import { GecmisScreen } from "@/screens/GecmisScreen";
 import { WelcomeScreen } from "@/screens/WelcomeScreen";
 import { colors } from "@/theme/tokens";
 import { RouteKey } from "@/types/domain";
-import { UserModeProvider, useUserMode } from "@/context/UserModeContext";
+import { UserModeProvider, useUserMode, type UserMode } from "@/context/UserModeContext";
 import { canAccess, varsayilanRota } from "@/config/access";
 import { sayfaBasligi } from "@/config/sayfaBasliklari";
 import { useTranslation } from "react-i18next";
@@ -25,7 +25,7 @@ import { IlkGirisAdKlinik, adKlinikAtlandiMi, adKlinikSorulsunMu } from "@/compo
 import { OgreticiProvider } from "@/ogretici/OgreticiContext";
 import { OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
 import { TanitimOnerisi } from "@/ogretici/TanitimOnerisi";
-import { useTanitimDurumu } from "@/ogretici/tanitimKarti";
+import { useTanitimDurumu, useTanitimEngeli } from "@/ogretici/tanitimKarti";
 
 // audit B-6.1: code-splitting — ilk-boyama (Welcome/Dashboard) EAGER; ağır/nadir ekranlar LAZY. KP-5 (Y279): `import()` fabrikaları
 // `tembelEkranlar` küçük modülünde (jest `import()` çalıştıramaz — gerekçeli etiket orada); burada yalnız `lazy` bağlanır.
@@ -43,13 +43,19 @@ const SettingsScreen = lazy(tembelEkranlar.SettingsScreen);
  * (2) o bitince SHP-23 tanıtım önerisi (yalnız oynatılacak bölüm varken). UX-071 karşılama kartları ekranın İÇERİĞİDİR (Ana Ekran / kapı).
  * GEÇ GELEN VERİ (INC-A-46): karar her çizimde hesap profilinden — profil sonradan gelirse yeniden hesaplanır; bileşen ön doldurmayı yeniler.
  * Kart içerik akışında (pencere DEĞİL) → kabuğun ACİL DURDUR'u her an erişilebilir.
+ * INC-A-62 (7) (DG-9): cihaz çalışırken / durumu belirsizken / durdurma teyitsizken ve tanıtım açıkken İKİSİ DE ÇİZİLMEZ — en üstte seans
+ * kartı ve Durdur kalır (Y562 karar 6); durum geçince kart geri gelir.
  */
 /** Dışa açık YALNIZ test için (`__tests__/PemfApp.G81.ilkAcilisSirasi`). */
 export function IlkAcilisSirasi() {
   const { userMode } = useUserMode();
   const { session } = useAuth();
   const [atlandi, setAtlandi] = useState<boolean | null>(null);
-  const [adKlinikBitti, setAdKlinikBitti] = useState(false);
+  // DG-13: "bitti" profil başına — veterinerde yanıtlanan kart araştırmanın eksik kurumunu sorulmuş saymaz.
+  const [bitenler, setBitenler] = useState<UserMode[]>([]);
+  const { snapshot, gercekSnapshot, donanimBelirsiz } = useLiveData();
+  const engel = useTanitimEngeli(gercekSnapshot ?? snapshot, donanimBelirsiz === true);
+  const { acik: tanitimAcik } = useTanitimDurumu();
   useEffect(() => {
     let iptal = false;
     void adKlinikAtlandiMi().then((a) => {
@@ -60,9 +66,10 @@ export function IlkAcilisSirasi() {
     };
   }, []);
   const profil = session?.profile;
-  if (!userMode) return null;
-  const adSor = profil !== undefined && atlandi === false && !adKlinikBitti && adKlinikSorulsunMu(profil, userMode, false);
-  if (adSor) return <IlkGirisAdKlinik kip={userMode} profil={profil} onBitti={() => setAdKlinikBitti(true)} />;
+  if (!userMode || tanitimAcik || engel === "gercekSuruyor" || engel === "teyitsiz") return null;
+  const adSor = profil !== undefined && atlandi === false && !bitenler.includes(userMode) && adKlinikSorulsunMu(profil, userMode, false);
+  // key: profil yerinde değişince (Y339) kart yeniden kurulur — klinik kutusuna yazılan ad "Kurumunuz" kutusuna taşınmaz.
+  if (adSor) return <IlkGirisAdKlinik key={userMode} kip={userMode} profil={profil} onBitti={() => setBitenler((b) => [...b, userMode])} />;
   return atlandi === null ? null : <TanitimOnerisi />;
 }
 

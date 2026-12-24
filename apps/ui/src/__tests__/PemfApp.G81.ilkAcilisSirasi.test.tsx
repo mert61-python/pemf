@@ -8,6 +8,8 @@ let mockSession: { email: string; profile?: Record<string, string> } | null = nu
 let mockMod: string | null = "veterinarian";
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: mockSession }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockMod }) }));
+let mockCanli: Record<string, unknown> = {};
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockCanli }));
 jest.mock("@/ogretici/TanitimOnerisi", () => {
   const { Text } = jest.requireActual("react-native");
   return { TanitimOnerisi: () => <Text testID="sahte-oneri">öneri</Text> };
@@ -20,9 +22,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { IlkAcilisSirasi } from "@/PemfApp";
 import { AD_KLINIK_ATLANDI_ANAHTARI } from "@/components/domain/IlkGirisAdKlinik";
+import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 
 const EKSIK = { first_name: "", last_name: "", full_name: "", clinic_name: "" };
 const TAM = { first_name: "Ada", last_name: "Demir", full_name: "Ada Demir", clinic_name: "Pati Klinik" };
+const BOSTA = { activeTreatment: { isActive: false }, coils: [] };
 const ciz = async () => {
   const u = render(<IlkAcilisSirasi />);
   await act(async () => {});
@@ -35,6 +39,7 @@ beforeEach(async () => {
   mockSession = { email: "ada@k.com", profile: EKSIK };
   mockMod = "veterinarian";
   mockGuncelle.mockClear();
+  mockCanli = { snapshot: BOSTA, gercekSnapshot: BOSTA, donanimBelirsiz: false };
 });
 
 describe("G8.1 ilk açılış sırası (UX-020 → SHP-23)", () => {
@@ -101,5 +106,68 @@ describe("G8.1 ilk açılış sırası (UX-020 → SHP-23)", () => {
     expect(mockGuncelle).toHaveBeenCalledWith({ clinic_name: "Pati" }); // ad değişmedi → ad YAZILMAZ
     expect(kart(u)).toBeNull();
     expect(u.queryByTestId("sahte-oneri")).not.toBeNull();
+  });
+});
+
+describe("INC-A-62 (7) (DG-9) — cihaz çalışırken en üstte seans kartı kalır", () => {
+  const SURUYOR: [string, Record<string, unknown>][] = [
+    ["seans etkin", { snapshot: { ...BOSTA, activeTreatment: { isActive: true } } }],
+    ["bobin çalışıyor", { snapshot: { ...BOSTA, coils: [{ id: 1, running: true }] } }],
+    ["durum belirsiz (A-59)", { snapshot: BOSTA, donanimBelirsiz: true }],
+    ["durdurma teyitsiz", { snapshot: { ...BOSTA, estopTeyit: { teyitli: false, calisiyordu: true } } }],
+    ["gerçek kart sürüyor, görünen görüntü boşta", { snapshot: BOSTA, gercekSnapshot: { ...BOSTA, activeTreatment: { isActive: true } } }],
+  ];
+  it.each(SURUYOR)("KRİTİK: %s → ad / klinik kartı da öneri de ÇİZİLMEZ; durum geçince (geç gelen veri) kart geri gelir", async (_ad, canli) => {
+    mockCanli = canli;
+    const u = await ciz();
+    expect(u.toJSON()).toBeNull();
+    mockCanli = { snapshot: BOSTA };
+    u.rerender(<IlkAcilisSirasi />);
+    expect(kart(u)).not.toBeNull();
+    mockSession = { email: "ada@k.com", profile: TAM };
+    u.rerender(<IlkAcilisSirasi />);
+    expect(u.queryByTestId("sahte-oneri")).not.toBeNull();
+    mockCanli = canli;
+    u.rerender(<IlkAcilisSirasi />);
+    expect(u.toJSON()).toBeNull();
+  });
+
+  it("KARŞIT: ACİL DURDUR kilidi kurulu ama cihaz duruyor → kartlar çizilir (öneri kendi nedenini yazar)", async () => {
+    mockCanli = { snapshot: { ...BOSTA, estopMandali: { aktif: true } } };
+    expect(kart(await ciz())).not.toBeNull();
+  });
+
+  it("tanıtım açıkken ('?' ile) kart örnek ekranın üstünde durmaz; kapanınca geri gelir", async () => {
+    const birak = tanitimDeposu.seridiBagla();
+    const u = await ciz();
+    act(() => void tanitimDeposu.ac(null));
+    expect(u.toJSON()).toBeNull();
+    act(() => birak());
+    expect(kart(u)).not.toBeNull();
+  });
+});
+
+describe("DG-13 — profil yerinde değişince (Y339) ilk giriş kartı o profile aittir", () => {
+  it("KRİTİK: klinik kutusuna yazılan ad araştırmanın 'Kurumunuz' kutusuna TAŞINMAZ; veterinerde bitince araştırmada yine sorulur", async () => {
+    const u = await ciz();
+    fireEvent.changeText(u.getByLabelText("Kliniğinizin adı"), "Pati Klinik");
+    mockMod = "researcher";
+    u.rerender(<IlkAcilisSirasi />);
+    expect(kart(u)).not.toBeNull();
+    expect(u.queryByDisplayValue("Pati Klinik")).toBeNull();
+    mockMod = "veterinarian";
+    u.rerender(<IlkAcilisSirasi />);
+    fireEvent.changeText(u.getByLabelText("Adınız ve soyadınız"), "Ada Demir");
+    fireEvent.changeText(u.getByLabelText("Kliniğinizin adı"), "Pati Klinik");
+    await act(async () => {
+      fireEvent.press(u.getByTestId("ilk-giris-kaydet"));
+    });
+    expect(kart(u)).toBeNull(); // veterinerde bitti
+    mockMod = "researcher";
+    u.rerender(<IlkAcilisSirasi />);
+    expect(kart(u)).not.toBeNull();
+    mockMod = "veterinarian";
+    u.rerender(<IlkAcilisSirasi />);
+    expect(kart(u)).toBeNull();
   });
 });
