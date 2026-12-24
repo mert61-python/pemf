@@ -223,7 +223,11 @@ export function ControlScreen() {
     setAutoKaynak(null);
     setAutoKanit(null);
   }, []);
+  // INC-A-19: elle düzenleme uçuştaki öneriyi geçersiz kılar (sıra artar → geç yanıt elle yazılanı EZMEZ); finally sırayı tutmayacağı için
+  // "alınıyor…" ipucu da burada kalkar.
   const elleDegis = (yaz: (v: string) => void) => (v: string) => {
+    ++presetSiraRef.current;
+    setAutoLoading(false);
     yaz(v);
     kaynakSil();
   };
