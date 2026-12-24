@@ -400,6 +400,7 @@
       "metin": "Yüz hatlarında ağrı ya da stres bulgusu görülmüyor; kedi rahat görünüyor."
     },
     "agriYokDogrulanmadi": "ℹ️ Ağrı işareti görülmedi — ancak yüz tam doğrulanamadı",
+    "agriYokDogrulanmadiOneri": "Bu fotoğrafta ağrı işareti görülmedi; bu sonuç tek başına dostunuzun iyi olduğunu göstermez. İştahında, hareketinde ya da davranışında değişiklik görürseniz veteriner hekiminize danışın.",
     "analiziBaslat": "Değerlendir",
     "au": {
       "bas": "• Baş Pozisyonu: {{puan}}",

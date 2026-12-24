@@ -882,9 +882,15 @@ function PetOwnerAiScreen() {
           const bant = fgsBandi(result);
           const notDetected = bant === "tespitYok";
           const requiresVet = fgsVeterinerGerekir(bant);
+          // D1.E09 · 1-D inceleme i3-F-2: hekimsiz kullanıcıya örtülü yüzde uyarısız "ağrı yok" güvencesi verilmez. INC-B-34 (2) G5b4a-01:
+          // nokta görünürlüğü doğrulanmadıysa ilk satır yeşil 🙂 güvence DEĞİL, nötr cümle; uyarı başlığın HEMEN altında, soluk değil
+          // (UX-054 ilk satırı kartın en baskın öğesi — uyarı altta küçük kalınca güvenceyi nitelemiyordu). INC-B-37 (2): öneri kutusu da
+          // "Oldukça rahat görünüyor!" demez.
+          const noktaDogrulanmadi = !notDetected && !!result.nokta_gorunurlugu_dogrulanmadi;
+          const guvenceNotr = noktaDogrulanmadi && bant === "agriYok";
           const recommendation = {
             tespitYok: t("ai.hayvanSahibi.oneri.tespitYok"),
-            agriYok: t("ai.hayvanSahibi.oneri.agriYok"),
+            agriYok: guvenceNotr ? t("ai.fgs.agriYokDogrulanmadiOneri") : t("ai.hayvanSahibi.oneri.agriYok"),
             hafif: t("ai.hayvanSahibi.oneri.hafif"),
             orta: t("ai.hayvanSahibi.oneri.orta"),
             siddetli: t("ai.hayvanSahibi.oneri.siddetli"),
@@ -896,11 +902,6 @@ function PetOwnerAiScreen() {
             orta: t("ai.hayvanSahibi.ozet.agri"),
             siddetli: t("ai.hayvanSahibi.ozet.agri"),
           }[bant];
-          // D1.E09 · 1-D inceleme i3-F-2: hekimsiz kullanıcıya örtülü yüzde uyarısız "ağrı yok" güvencesi verilmez. INC-B-34 (2) G5b4a-01:
-          // nokta görünürlüğü doğrulanmadıysa ilk satır yeşil 🙂 güvence DEĞİL, nötr cümle; uyarı başlığın HEMEN altında, soluk değil
-          // (UX-054 ilk satırı kartın en baskın öğesi — uyarı altta küçük kalınca güvenceyi nitelemiyordu).
-          const noktaDogrulanmadi = !notDetected && !!result.nokta_gorunurlugu_dogrulanmadi;
-          const guvenceNotr = noktaDogrulanmadi && bant === "agriYok";
           const tonRengi = guvenceNotr ? colors.text : TONE_COLOR[FGS_TON[bant].ton];
 
           return (
@@ -920,7 +921,7 @@ function PetOwnerAiScreen() {
               </View>
 
               <View style={[styles.recommendationBox, requiresVet && { backgroundColor: colors.danger + "22", borderColor: colors.danger }]}>
-                <Text style={[styles.recommendationText, requiresVet && { color: colors.danger, fontWeight: 'bold' }]}>
+                <Text testID="pet-fgs-oneri" style={[styles.recommendationText, requiresVet && { color: colors.danger, fontWeight: 'bold' }]}>
                   {recommendation}
                 </Text>
 

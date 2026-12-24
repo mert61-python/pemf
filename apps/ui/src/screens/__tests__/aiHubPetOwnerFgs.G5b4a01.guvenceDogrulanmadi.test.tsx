@@ -5,6 +5,8 @@
  * küçük ve soluk kalıyordu — kartın en baskın öğesi uyarısız güvence. Sevk edilen modelde alan yüzü bulunan HER yanıtta true.
  * SÖZLEŞME: noktalar doğrulanmadıysa "ağrı yok" ilk satırı nötr ("ℹ️ … yüz tam doğrulanamadı", yeşil DEĞİL), uyarı başlığın HEMEN altında
  * (puandan ÖNCE) ve soluk değil; ağrı bantlarında başlık AYNEN, uyarı yine üstte; doğrulandıysa 🙂 güvence AYNEN.
+ * INC-B-37 (2) (B-G5b-4a2 DOG-A / R1 / PUI-1): ilk satır nötrleşmişti ama hemen altındaki ÖNERİ kutusu "Oldukça rahat görünüyor!" demeyi
+ * sürdürüyordu → doğrulanmadıysa öneri de güvence vermez (tek başına "iyi" demez, davranış değişirse hekim); ağrı bantlarında AYNEN.
  */
 jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async () => null),
@@ -90,6 +92,7 @@ async function sahipAnalizi(ek: object) {
 }
 const ozet = (u: ReturnType<typeof render>) => u.getByTestId("pet-fgs-ozet");
 const ozetMetni = (u: ReturnType<typeof render>) => duz(ozet(u).props.children);
+const oneri = (u: ReturnType<typeof render>) => duz(u.getByTestId("pet-fgs-oneri").props.children);
 const ozetRengi = (u: ReturnType<typeof render>) => StyleSheet.flatten(ozet(u).props.style)?.color;
 /** Uyarı puan satırından ÖNCE mi (ekran sırası). */
 const uyariPuandanOnce = (u: ReturnType<typeof render>) => {
@@ -103,18 +106,24 @@ it("KRİTİK G5b4a-01: FGS 0 + noktalar doğrulanmadı → ilk satır NÖTR (�
   expect(ozetMetni(u)).toBe("ℹ️ Ağrı işareti görülmedi — ancak yüz tam doğrulanamadı");
   expect(ozetRengi(u)).not.toBe(colors.success);
   expect(uyariPuandanOnce(u)).toBe(true);
+  expect(oneri(u)).toBe(
+    "Bu fotoğrafta ağrı işareti görülmedi; bu sonuç tek başına dostunuzun iyi olduğunu göstermez. İştahında, hareketinde ya da davranışında değişiklik görürseniz veteriner hekiminize danışın.",
+  );
+  expect(duz(u.toJSON())).not.toMatch(/rahat görünüyor/i); // kartın HİÇBİR yerinde güvence cümlesi
   expect(StyleSheet.flatten(u.getByTestId("pet-fgs-nokta-uyarisi").props.style)?.color).not.toBe(colors.textMuted);
 });
 
 it("KRİTİK G5b4a-01: ağrılı bantta (FGS 4) başlık AYNEN, uyarı yine puandan ÖNCE", async () => {
   const u = await sahipAnalizi({ fgs_total: 4, pain_level: "Moderate", nokta_gorunurlugu_dogrulanmadi: true });
   expect(ozetMetni(u)).toBe("🚨 Ağrı belirtisi — veterinerinizi arayın");
+  expect(oneri(u)).toContain("Orta derecede ağrı veya stres belirtileri tespit edildi!"); // INC-B-37 (2): yalnız "ağrı yok" bandı nötrleşir
   expect(uyariPuandanOnce(u)).toBe(true);
 });
 
 it("KARŞIT: noktalar DOĞRULANDI (FGS 0) → '🙂 Belirgin ağrı işareti yok' yeşil, uyarı YOK", async () => {
   const u = await sahipAnalizi({ nokta_gorunurlugu_dogrulanmadi: false });
   expect(ozetMetni(u)).toBe("🙂 Belirgin ağrı işareti yok");
+  expect(oneri(u)).toContain("Oldukça rahat görünüyor!");
   expect(ozetRengi(u)).toBe(colors.success);
   expect(u.queryByTestId("pet-fgs-nokta-uyarisi")).toBeNull();
 });
