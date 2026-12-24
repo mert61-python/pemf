@@ -15,11 +15,15 @@
 const mockApiPost = jest.fn();
 const mockAlert = jest.fn();
 let mockAktif = true;
+let mockKalanSn = 595;
+let mockSessizMutabakat = false;
 jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async (yol: string) =>
     yol === "/session/active"
-      ? mockAktif
-        ? { is_active: true, mode: "Manuel", frequency: 10, intensity: 1, duration_minutes: 10, elapsed_sec: 5, db_session_id: 41 }
+      ? mockSessizMutabakat
+        ? null
+        : mockAktif
+        ? { is_active: true, mode: "Manuel", frequency: 10, intensity: 1, duration_minutes: 10, elapsed_sec: 600 - mockKalanSn, db_session_id: 41 }
         : { is_active: false }
       : null,
   ),
@@ -91,6 +95,8 @@ beforeEach(() => {
   mockAlert.mockReset();
   mockGorunur.length = 0;
   mockAktif = true;
+  mockKalanSn = 595;
+  mockSessizMutabakat = false;
   durdurmaYaniti = null;
   mockSnap = {
     gateway: "devre_disi", mqtt: "devre_disi", stm: "online",
@@ -129,11 +135,40 @@ describe("INC-A-16 — durdurma uçuştayken gelen mutabakat seansı kapatmaz; 4
     fireEvent.press(u.getByText("kart-durdur"));
     await mutabakatBekle();
     expect(durdurmaYaniti).not.toBeNull(); // aparat: durdurma uçuşta, mutabakat koştu
+    // INC-B-38 (2): UX-001'den beri pencere kendiliğinden açılmaz → yalnız `mockGorunur`a bakan iddia her koşulda doğruydu; SATIR da ölçülür.
+    expect(notSunuldu()).toBe(false);
     expect(mockGorunur).not.toContain(true);
     await act(async () => durdurmaYaniti!("409"));
     await act(async () => {});
     expect(mockAlert.mock.calls.map((c) => String(c[0]))).toContain("Durdurma onaylanamadı");
+    expect(notSunuldu()).toBe(false);
     expect(mockGorunur).not.toContain(true);
+  }, 15000);
+
+  // INC-B-38 (4) GY-1: aynı sıra, bu kez kapanışı mutabakat değil YEREL SAYAÇ dener (süreli seansın son saniyesinde basılan Durdur).
+  it("KRİTİK SIRA (GY-1): durdurma uçuştayken yerel sayaç 0'a iner → seans kapanmaz; 409 → not SUNULMAZ", async () => {
+    mockKalanSn = 1;
+    const u = await seansliEkran();
+    fireEvent.press(u.getByText("kart-durdur"));
+    mockSessizMutabakat = true; // mutabakat yanıtsız: yalnız yerel sayaç yürür
+    await mutabakatBekle();
+    expect(durdurmaYaniti).not.toBeNull();
+    expect(u.queryByText("kart-durdur")).not.toBeNull(); // seans kartı duruyor: kapanışı durdurma yanıtı yapar
+    expect(notSunuldu()).toBe(false);
+    await act(async () => durdurmaYaniti!("409"));
+    await act(async () => {});
+    expect(mockAlert.mock.calls.map((c) => String(c[0]))).toContain("Durdurma onaylanamadı");
+    expect(notSunuldu()).toBe(false);
+  }, 15000);
+
+  it("KARŞIT (GY-1): durdurma uçuşta DEĞİLKEN sayaç 0'a inince seans yerelde kapanır (eski davranış), not sunulur", async () => {
+    mockKalanSn = 1;
+    mockSessizMutabakat = false;
+    const u = await seansliEkran();
+    mockSessizMutabakat = true;
+    await mutabakatBekle();
+    expect(u.queryByText("kart-durdur")).toBeNull();
+    expect(notuAc()).toBe(true);
   }, 15000);
 
   it("KARŞIT: teyitli durdurma (200) mutabakattan SONRA gelse de not AÇILIR (kaybolmaz)", async () => {

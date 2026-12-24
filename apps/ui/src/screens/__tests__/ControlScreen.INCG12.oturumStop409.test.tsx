@@ -135,6 +135,7 @@ describe("INC-G1-2 — /session/stop 409 yolunda gözlem notu teyitsiz uyarını
     await act(async () => {});
     expect(mockApiPost.mock.calls.map((c) => c[0])).toEqual(expect.arrayContaining(["/session/stop", "/coil/batch"]));
     expect(uyarilar()).toContain("Durdurma onaylanamadı");
+    expect(notSunuldu()).toBe(false);
     expect(mockGorunur).not.toContain(true);
     expect(mockModal.session ?? null).toBeNull();
   });
@@ -147,6 +148,7 @@ describe("INC-G1-2 — /session/stop 409 yolunda gözlem notu teyitsiz uyarını
     });
     await act(async () => {});
     expect(uyarilar()).toContain("Durdurma onaylanamadı");
+    expect(notSunuldu()).toBe(false);
     expect(mockGorunur).not.toContain(true);
   });
 
@@ -159,6 +161,7 @@ describe("INC-G1-2 — /session/stop 409 yolunda gözlem notu teyitsiz uyarını
     });
     await act(async () => {});
     expect(mockEstop).toHaveBeenCalled();
+    expect(notSunuldu()).toBe(false);
     expect(mockGorunur).not.toContain(true);
   });
 
@@ -188,12 +191,14 @@ describe("INC-G1-5 — mandal kuruluyken gözlem notu bir kare bile açılmaz", 
     });
     await act(async () => {});
     expect(uyarilar()).not.toContain("Durdurma onaylanamadı"); // aparat: teyitli kol (pencereyi yalnız mandal kapatır)
+    expect(notSunuldu()).toBe(false);
     expect(mockGorunur).not.toContain(true);
     // Mandal sonradan kalkınca ("Sıfırla") bekleyen not GERİ GELMEZ.
     mockSnap = { ...mockSnap, estopMandali: { aktif: false, neden: null, zaman: 2 } };
     await act(async () => {
       u.rerender(<ControlScreen />);
     });
+    expect(notSunuldu()).toBe(false);
     expect(mockGorunur).not.toContain(true);
   });
 

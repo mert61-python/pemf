@@ -117,6 +117,7 @@ async function durdurulmus(sonra: Record<string, unknown>) {
 describe("INC-A-39 (1) Kontrol eşi — kayan ACİL DURDUR görünürken gözlem notu AÇILMAZ; durum geçince açılır", () => {
   it("KRİTİK: acil durdurma TEYİTSİZ (bobin çalışıyordu) → pencere KAPALI; teyit gelince bekleyen not AÇILIR", async () => {
     const u = await durdurulmus({ estopTeyit: { teyitli: false, calisiyordu: true, zaman: 5 } });
+    expect(notSunuldu()).toBe(false);
     expect(mockGorunur).not.toContain(true);
     mockSnap = { ...temelAnlik(), estopTeyit: { teyitli: true, calisiyordu: true, zaman: 6 } };
     await act(async () => {
@@ -128,6 +129,7 @@ describe("INC-A-39 (1) Kontrol eşi — kayan ACİL DURDUR görünürken gözlem
   it("KRİTİK: geliştirici modülü sürüyor → pencere KAPALI; sürüş bitince açılır", async () => {
     mockModul = true;
     const u = await durdurulmus({});
+    expect(notSunuldu()).toBe(false);
     expect(mockGorunur).not.toContain(true);
     mockModul = false;
     await act(async () => {
@@ -139,12 +141,34 @@ describe("INC-A-39 (1) Kontrol eşi — kayan ACİL DURDUR görünürken gözlem
   it("KRİTİK: canlı durumda seans hâlâ etkin (WS kapanışı geç) → KAPALI; kapanış gelince açılır", async () => {
     const etkin = { ...temelAnlik().activeTreatment, isActive: true, mode: "Manuel" };
     const u = await durdurulmus({ activeTreatment: etkin });
+    expect(notSunuldu()).toBe(false);
     expect(mockGorunur).not.toContain(true);
     mockSnap = temelAnlik();
     await act(async () => {
       u.rerender(<ControlScreen />);
     });
     expect(notuAc()).toBe(true);
+  });
+
+  // INC-B-38 (3) (AG5b2-TD-2): pencere artık satıra dokununca açılıyor → asıl tehlike ÖNCE açılıp SONRA güvensiz duruma geçmek (pencere
+  // native'de kayan ACİL DURDUR'u örter). Ana Ekran'daki eşi K-G5b2-1. Mandal kolunu ayrı etki de kapatır; aşağıdakileri YALNIZ görünürlük kapatır.
+  it.each([
+    ["başka istemci bobini enerjiledi", { coils: [1, 2, 3, 4, 5, 6, 7].map((id) => ({ ...bobin(id), running: id === 3 })) }],
+    ["teyitsiz ACİL DURDUR geldi", { estopTeyit: { teyitli: false, calisiyordu: true, zaman: 9 } }],
+    ["canlı durumda seans başladı", { activeTreatment: { ...temelAnlik().activeTreatment, isActive: true, mode: "AI Pro" } }],
+  ])("KRİTİK SIRA: pencere AÇIKKEN %s → pencere KAPANIR; durum geçince yazılmakta olan not GERİ gelir", async (_ad, tehlike) => {
+    const u = await durdurulmus({});
+    expect(notuAc()).toBe(true); // aparat: pencere gerçekten açık
+    mockSnap = { ...temelAnlik(), ...tehlike };
+    await act(async () => {
+      u.rerender(<ControlScreen />);
+    });
+    expect(mockGorunur[mockGorunur.length - 1]).toBe(false);
+    mockSnap = temelAnlik();
+    await act(async () => {
+      u.rerender(<ControlScreen />);
+    });
+    expect(mockGorunur[mockGorunur.length - 1]).toBe(true);
   });
 
   it("KARŞIT: hiçbiri yokken teyitli durdurmada pencere AÇILIR", async () => {

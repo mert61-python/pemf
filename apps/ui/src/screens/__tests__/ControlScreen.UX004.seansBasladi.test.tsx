@@ -25,7 +25,7 @@ jest.mock("@/services/apiClient", () => ({
 }));
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://x/api" } }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
-const mockSnap = {
+const mockSnap: Record<string, unknown> = {
   gateway: "online", mqtt: "online", stm: "online", patient: null,
   activeTreatment: { isActive: false, mode: "Manuel", frequencyHz: 10, intensityMt: 1, remainingMin: 10, elapsedSec: 0, durationSec: 600 },
   notifications: [],
@@ -61,6 +61,7 @@ import { ControlScreen } from "@/screens/ControlScreen";
 beforeEach(() => {
   mockAktif = false;
   mockHasta = { id: "h1", name: "Pamuk" };
+  mockSnap.patient = null;
   mockEmit.mockClear();
   mockStart.mockClear().mockResolvedValue(true);
   mockStop.mockClear();
@@ -95,6 +96,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
 
   it("KRİTİK: seans sürerken Hazır ayar sekmesinde 'Pamuk için seans sürüyor' + 'Seansı durdur' → stopSession", async () => {
     mockAktif = true;
+    mockSnap.patient = { name: "Pamuk" };
     const u = render(<ControlScreen />);
     await act(async () => {});
     expect(u.queryByTestId("kontrol-seans-suruyor")).not.toBeNull();
@@ -105,6 +107,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
 
   it("KRİTİK: Manuel'de satır VAR ama ikinci Durdur YOK (Manuel'in '⏹ Durdur'u bütün bobinlere STOP turu — tek ve aynı metin)", async () => {
     mockAktif = true;
+    mockSnap.patient = { name: "Pamuk" };
     const u = render(<ControlScreen />);
     await act(async () => {});
     fireEvent.press(u.getByText("Manuel"));
@@ -120,6 +123,49 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     const u = render(<ControlScreen />);
     await act(async () => {});
     expect(u.queryByText("Seans sürüyor")).not.toBeNull();
+  });
+
+  // INC-B-38 (1) (AG5b2-DG-1 / DV-1 / PLT-1): satır SEÇİLİ hastayı değil SEANSIN hastasını yazar (canlı durum; Ana Ekran'ın INC-A-40 kuralı).
+  it("KRİTİK (INC-B-38): benimsenen seansta seçili hasta BAŞKA → satır seansın hastasını yazar, seçileni yazmaz", async () => {
+    mockAktif = true;
+    mockSnap.patient = { name: "Boncuk" };
+    const u = render(<ControlScreen />);
+    await act(async () => {});
+    expect(u.queryByText("Boncuk için seans sürüyor")).not.toBeNull();
+    expect(u.queryByText("Pamuk için seans sürüyor")).toBeNull();
+  });
+
+  it("KRİTİK SIRA (INC-B-38): seans sürerken başka hasta seçilir → ad DEĞİŞMEZ; seansın adı GEÇ gelir → o ana dek adsız, gelince yazılır", async () => {
+    mockAktif = true;
+    const u = render(<ControlScreen />);
+    await act(async () => {});
+    expect(u.queryByText("Seans sürüyor")).not.toBeNull(); // canlı durumda ad yok: seçili hasta TAHMİN edilmez
+    expect(u.queryByText("Pamuk için seans sürüyor")).toBeNull();
+    mockSnap.patient = { name: "Boncuk" };
+    await act(async () => { u.rerender(<ControlScreen />); });
+    expect(u.queryByText("Boncuk için seans sürüyor")).not.toBeNull();
+    mockHasta = { id: "h9", name: "Zeytin" };
+    await act(async () => { u.rerender(<ControlScreen />); });
+    expect(u.queryByText("Boncuk için seans sürüyor")).not.toBeNull();
+    expect(u.queryByText("Zeytin için seans sürüyor")).toBeNull();
+  });
+
+  it("KARŞIT (INC-B-38): BU ekrandan başlatılan seansta ad canlı durum gelmeden de yazılır; seans bitince sonraki (benimsenen) seansa TAŞINMAZ", async () => {
+    mockStart.mockImplementation(async () => { mockAktif = true; return true; });
+    const u = render(<ControlScreen />);
+    await act(async () => {});
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
+    await act(async () => { u.rerender(<ControlScreen />); });
+    expect(u.queryByText("Pamuk için seans sürüyor")).not.toBeNull();
+    mockHasta = { id: "h9", name: "Zeytin" }; // seçim değişti: başlatılan seansın adı kalır
+    await act(async () => { u.rerender(<ControlScreen />); });
+    expect(u.queryByText("Pamuk için seans sürüyor")).not.toBeNull();
+    mockAktif = false;
+    await act(async () => { u.rerender(<ControlScreen />); });
+    mockAktif = true; // başka istemcide başladı, adı henüz bilinmiyor
+    await act(async () => { u.rerender(<ControlScreen />); });
+    expect(u.queryByText("Seans sürüyor")).not.toBeNull();
+    expect(u.queryByText("Pamuk için seans sürüyor")).toBeNull();
   });
 
   it("SHP-12 c (c): Kontrol hasta kapısına seansın sürdüğünü bildirir (kart içeriğin altına iner)", async () => {

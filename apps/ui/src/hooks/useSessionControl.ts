@@ -176,7 +176,8 @@ export function useSessionControl(): SessionControlResult {
       // D1.70 (Y5): toplam REF'ten okunur — seans ortası süre değişikliğini mutabakat günceller (kapanışta sabit DEĞİL).
       const remaining = Math.max(0, durationSecRef.current - elapsedRef.current);
       setRemainingSec(remaining);
-      if (remaining === 0) {
+      // INC-B-38 (GY-1): durdurma uçuştayken yerel sayaç da seansı KAPATMAZ (INC-A-16 ile aynı kural); yanıt gelmezse sonraki saniye kapatır.
+      if (remaining === 0 && !durdurmaUcustaRef.current) {
         stopTimer();
         setIsActive(false);
         setTreatment((prev) => prev ? { ...prev, isActive: false } : null);

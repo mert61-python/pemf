@@ -200,6 +200,11 @@ export function ControlScreen() {
   }, []);
 
   const patientName = selectedPatient?.name || snapshot.patient?.name || "";
+  // INC-B-38 (1): seans SÜRERKEN ad SEANSIN hastasıdır (canlı durum; Ana Ekran'ın INC-A-40 kuralı) — son SEÇİLEN hasta başka hayvan olabilir
+  // (benimsenen seans, seans ortasında seçim). Canlı durum gelene dek yalnız BU ekrandan başlatılan seansın adı bilinir; o da yoksa ad
+  // yazılmaz ("Seans sürüyor") — seçili hasta TAHMİN edilmez.
+  const [baslatilanAd, setBaslatilanAd] = useState("");
+  const seansHastaAdi = snapshot.patient?.name || baslatilanAd;
   const isStmConnected = snapshot.stm === "online";
   const isCoilConnected = useCallback(
     (coil: { id: number; connected?: boolean }) =>
@@ -351,6 +356,7 @@ export function ControlScreen() {
 
   // UX-004 (+099): "Başlat'a bastım, başladı mı?" — başlatma TEYİT edilince ileti (tost; ToastProvider'a dokunulmaz, köprü çağrılır).
   const basladiIletisi = (dk: number) => {
+    setBaslatilanAd(patientName);
     emitToast(t("kontrol.ekran.seansBasladi", { ad: patientName, dk }), "success");
   };
   // UX-004: seans sürerken Başlat'ın HEMEN üstünde "<hasta> için seans sürüyor". Hazır ayar sekmesinde yanında "Seansı durdur" (kartın Durdur'uyla
@@ -359,7 +365,7 @@ export function ControlScreen() {
   const seansSuruyorSatiri = (durdurlu: boolean) => (isActive ? (
     <View style={styles.suruyorSatiri} testID="kontrol-seans-suruyor">
       <Text style={styles.suruyorMetin}>
-        {patientName ? t("kontrol.ekran.seansSuruyor", { ad: patientName }) : t("kontrol.ekran.seansSuruyorAdsiz")}
+        {seansHastaAdi ? t("kontrol.ekran.seansSuruyor", { ad: seansHastaAdi }) : t("kontrol.ekran.seansSuruyorAdsiz")}
       </Text>
       {durdurlu ? (
         <TouchableOpacity style={styles.suruyorDurdur} onPress={() => void stopSession()} testID="kontrol-seans-suruyor-durdur"
@@ -789,7 +795,7 @@ export function ControlScreen() {
     if (isActive && treatment) {
       lastSessionRef.current = {
         obsKey: seansSayacRef.current,
-        patientName,
+        patientName: seansHastaAdi, // INC-B-38 (1): not penceresindeki ad da seansın hastası
         mode: treatment.mode,
         frequency: treatment.frequencyHz,
         intensity: treatment.intensityMt,
@@ -797,7 +803,7 @@ export function ControlScreen() {
         dbSessionId, // D1.66: not O seansın satırına gider (sunucu son seansı TAHMİN etmez)
       };
     }
-  }, [isActive, treatment, patientName, dbSessionId]);
+  }, [isActive, treatment, seansHastaAdi, dbSessionId]);
 
   useEffect(() => {
     // INC-G1-2: kancanın KENDİ durdurma sonucu (/session/stop 409 · kartın Durdur'u · teyitsiz ACİL DURDUR) da pencereyi açmaz — kanca
@@ -805,6 +811,7 @@ export function ControlScreen() {
     if (prevActiveRef.current && !isActive && lastSessionRef.current && !teyitsizDurdurmaRef.current && !durdurmaTeyitsiz?.()) {
       setObsSession(lastSessionRef.current);
     }
+    if (prevActiveRef.current && !isActive) setBaslatilanAd(""); // INC-B-38 (1): biten seansın adı sonrakine taşınmaz
     prevActiveRef.current = isActive;
   }, [isActive]);
 
