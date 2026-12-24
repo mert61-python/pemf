@@ -108,6 +108,10 @@ function toAuthSession(s: Session | null): AuthSession | null {
       city: m.city || "",
       district: m.district || "",
       address: m.address || "",
+      // INC-A-54 (Y699): araştırma alanları da — yoksa Ayarlar formu (session.profile'dan dolar, TAMAMINI yazar) kayıtlı kurumu SİLİYORDU.
+      institution: m.institution || "",
+      department: m.department || "",
+      academic_title: m.academic_title || "",
     },
   };
 }
