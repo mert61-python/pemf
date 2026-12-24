@@ -15729,6 +15729,17 @@
    "birlesikIstisna": [],
    "not": "ODD B-6 (18-11): yeni dosya — metinler baştan katalogdan (bant.alanSensoru.*)"
   },
+  "apps/ui/src/components/domain/EvSahibiTanitimKartlari.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "UX-052 (istem 136B G7b): yeni dosya — bütün kullanıcı metni katalogdan (ai.tanitim.* + ai.hayvanSahibi.*)"
+  },
   "apps/ui/src/components/domain/AlanHaritasiKarti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",

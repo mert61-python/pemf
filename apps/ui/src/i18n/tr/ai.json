@@ -1737,6 +1737,20 @@
     "mm2Yok": "Alan: mm² hesaplanmadı (ölçek yok) — piksel alanı gösteriliyor",
     "pikselAlan": "{{px}} px²"
   },
+  "tanitim": {
+    "belirti": {
+      "aciklama": "Gördüğünüz belirtilerden olası durumları sıralar; teşhis değildir.",
+      "baslik": "📝 Belirtileri ne olabilir?"
+    },
+    "ipucu": "Dokunup hayvanınızı seçin, değerlendirme açılır.",
+    "ses": {
+      "aciklama": "Kısa bir ses kaydından ruh hâlini tahmin eder.",
+      "baslik": "🎙 Miyavlaması ne anlatıyor?"
+    },
+    "yuz": {
+      "aciklama": "Yüz fotoğrafından ağrı işaretlerine bakar."
+    }
+  },
   "termal": {
     "anormallik": "Sıcaklık farkı var — iltihap olabilir, bölgeyi muayene edin",
     "anormallikGuven": "Sıcaklık farkı var — iltihap olabilir, bölgeyi muayene edin · model güveni {{duzey}}",

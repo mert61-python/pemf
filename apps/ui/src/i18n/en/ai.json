@@ -1737,6 +1737,20 @@
     "mm2Yok": "Area: mm² not computed (no scale) — pixel area shown",
     "pikselAlan": "{{px}} px²"
   },
+  "tanitim": {
+    "belirti": {
+      "aciklama": "Lists possible conditions from the signs you see; it is not a diagnosis.",
+      "baslik": "📝 What could the signs mean?"
+    },
+    "ipucu": "Tap and choose your pet to open the assessment.",
+    "ses": {
+      "aciklama": "Estimates the mood from a short sound recording.",
+      "baslik": "🎙 What is the meow saying?"
+    },
+    "yuz": {
+      "aciklama": "Looks for signs of pain in a photo of the face."
+    }
+  },
   "termal": {
     "anormallik": "Temperature difference — may be inflammation, examine the area",
     "anormallikGuven": "Temperature difference — may be inflammation, examine the area · model confidence {{duzey}}",

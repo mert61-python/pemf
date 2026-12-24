@@ -60,6 +60,7 @@ import { useEntitlement } from "@/context/EntitlementContext";
 import { UpgradeModal, type UpgradeFeature } from "@/components/UpgradeModal";
 import { useResponsive } from "@/hooks/useResponsive";
 import { PatientGate } from "@/components/domain/PatientGate";
+import { EvSahibiTanitimKartlari } from "@/components/domain/EvSahibiTanitimKartlari";
 import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
 import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, type AnalizKaydi } from "@/utils/sonAnaliz";
 import { effectiveScope } from "@/utils/patientScope";
@@ -393,10 +394,14 @@ export function AiHubScreen() {
   // profilinde "Hastalar" ekranı olmadığı için hasta ekleme de bu kapının içinde yapılır.
   if (!hasAiHub) {
     return (
-      <PatientGate>
-        {/* D2.E08: hasta/profil değişince ev sahibi ekranı (FGS + ses kartı + hastalık formu) YENİDEN KURULUR. */}
-        <PetOwnerAiScreen key={aiCacheOwnerKey} />
-      </PatientGate>
+      <>
+        <PatientGate>
+          {/* D2.E08: hasta/profil değişince ev sahibi ekranı (FGS + ses kartı + hastalık formu) YENİDEN KURULUR. */}
+          <PetOwnerAiScreen key={aiCacheOwnerKey} />
+        </PatientGate>
+        {/* UX-052: hayvan seçilmeden de ne yapılabildiği görünür (yüz · ses · belirti); seçim kartın içinde, kapı AYNEN. */}
+        {!selectedPatient?.name && <EvSahibiTanitimKartlari />}
+      </>
     );
   }
 

@@ -1,0 +1,140 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * UX-052 AiHub kolu (INC-B-36, K-G5b2-11): ev sahibi hayvan seçmeden de üç kartı (yüz · ses · belirti) görür; seçim kartın İÇİNDE.
+ * ÖLÇÜLEN: hayvan seçili değilken ekranda yalnız "Hayvanınızı seçin" kartı vardı — uygulamanın ne yaptığı görünmüyordu.
+ * Hasta kapısı AYNEN: seçimden önce kamera / kayıt / analiz düğmesi yok, analiz isteği gitmez. GERÇEK: AiHubScreen, PatientGate, seçici.
+ */
+let mockKip: "pet_owner" | "veterinarian" = "pet_owner";
+let mockSecili: { id: string; name: string } = { id: "", name: "" };
+const mockAboneler = new Set<() => void>();
+const mockGit = jest.fn();
+jest.mock("@/context/UserModeContext", () => ({
+  useUserMode: () => ({ userMode: mockKip, hasAiHub: mockKip !== "pet_owner", isExpert: mockKip === "veterinarian", isResearcher: false }),
+}));
+jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "ev@x.com" } }) }));
+jest.mock("@/context/OperatorContext", () => ({
+  useOperator: () => ({ operatorEmail: "ev@x.com" }),
+  useOperatorOptional: () => ({ operatorEmail: "ev@x.com", operators: [] }),
+}));
+jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: false, realtime: false }) }));
+jest.mock("@/context/AppNavContext", () => {
+  const R = require("react");
+  return {
+    useAppNav: () => {
+      const [, yenile] = R.useState(0);
+      R.useEffect(() => {
+        const abone = () => yenile((n: number) => n + 1);
+        mockAboneler.add(abone);
+        return () => { mockAboneler.delete(abone); };
+      }, []);
+      return {
+        navigateTo: mockGit, setAiProModeli: jest.fn(), selectedPatient: mockSecili,
+        setSelectedPatient: (h: { id: string; name: string }) => { mockSecili = h; mockAboneler.forEach((f) => f()); },
+      };
+    },
+  };
+});
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }) }));
+jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: true }, jest.fn()] }));
+jest.mock("expo-audio", () => ({
+  useAudioRecorder: () => ({ record: jest.fn(), stop: jest.fn(), prepareToRecordAsync: jest.fn(), uri: null }),
+  RecordingPresets: { HIGH_QUALITY: {} }, setAudioModeAsync: jest.fn(),
+  requestRecordingPermissionsAsync: jest.fn(async () => ({ granted: true })),
+}));
+jest.mock("expo-image-picker", () => ({ MediaTypeOptions: { Images: "Images" }, launchImageLibraryAsync: jest.fn(), launchCameraAsync: jest.fn() }));
+jest.mock("expo-image-manipulator", () => ({ SaveFormat: { JPEG: "jpeg" }, manipulateAsync: jest.fn() }));
+jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn() }));
+jest.mock("expo-file-system/legacy", () => ({ readAsStringAsync: jest.fn() }));
+
+import React from "react";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
+import i18n from "i18next";
+
+import { AiHubScreen } from "@/screens/AiHubScreen";
+import { ToastProvider } from "@/components/ui/ToastProvider";
+
+const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
+const HAYVANLAR = [
+  { id: "h1", name: "Pamuk", species: "Kedi", operator_email: "ev@x.com" },
+  { id: "h2", name: "Mia", species: "Kedi", operator_email: "ev@x.com" },
+];
+let istekler: { yol: string; yontem: string }[] = [];
+
+beforeEach(() => {
+  mockKip = "pet_owner";
+  mockSecili = { id: "", name: "" };
+  mockGit.mockClear();
+  istekler = [];
+  global.fetch = jest.fn(async (url: unknown, init: { method?: string } = {}) => {
+    const yol = String(url).replace(/^[a-z]+:\/\/[^/]+/i, "").replace(/^\/api/, "");
+    istekler.push({ yol, yontem: init.method || "GET" });
+    const veri = yol.startsWith("/patients") ? { data: HAYVANLAR } : { status: "success", data: [] };
+    return { ok: true, status: 200, json: async () => veri, text: async () => JSON.stringify(veri), headers: { get: () => "application/json" } };
+  }) as unknown as typeof fetch;
+});
+
+async function ciz() {
+  const u = render(<ToastProvider><AiHubScreen /></ToastProvider>);
+  await act(async () => { await Promise.resolve(); });
+  return u;
+}
+const bas = async (dugme: Parameters<typeof fireEvent.press>[0]) => { await act(async () => { fireEvent.press(dugme); }); };
+const KARTLAR = [
+  ["yuz", "ai.hayvanSahibi.yuzBaslik", "ai.tanitim.yuz.aciklama"],
+  ["ses", "ai.tanitim.ses.baslik", "ai.tanitim.ses.aciklama"],
+  ["belirti", "ai.tanitim.belirti.baslik", "ai.tanitim.belirti.aciklama"],
+] as const;
+
+it("KRİTİK: hayvan seçilmeden üç kart görünür; kapı AYNEN — analiz düğmesi yok, analiz isteği gitmez", async () => {
+  const u = await ciz();
+  for (const [id, baslik, aciklama] of KARTLAR) {
+    const kart = u.queryByTestId(`tanitim-${id}`);
+    expect(kart).not.toBeNull();
+    expect(within(kart!).queryByText(T(baslik))).not.toBeNull();
+    expect(within(kart!).queryByText(T(aciklama))).not.toBeNull();
+    await bas(within(kart!).getByLabelText(T(baslik)));
+  }
+  expect(u.queryByTestId("pet-kamera")).toBeNull();
+  expect(u.queryByTestId("pet-galeri")).toBeNull();
+  expect(istekler.filter((i) => i.yontem !== "GET")).toHaveLength(0);
+});
+
+it.each(KARTLAR)("KRİTİK: %s kartına dokununca seçim O KARTIN içinde açılır; seçince değerlendirme ekranı gelir", async (id, baslik) => {
+  const u = await ciz();
+  const kart = () => u.getByTestId(`tanitim-${id}`);
+  expect(within(kart()).queryByText("Mia")).toBeNull();
+  expect(within(kart()).getByLabelText(T(baslik)).props.accessibilityState).toEqual({ expanded: false });
+  await bas(within(kart()).getByLabelText(T(baslik)));
+  expect(within(kart()).getByLabelText(T(baslik)).props.accessibilityState).toEqual({ expanded: true });
+  for (const [diger] of KARTLAR.filter((k) => k[0] !== id)) expect(within(u.getByTestId(`tanitim-${diger}`)).queryByText("Mia")).toBeNull();
+  await bas(within(kart()).getByLabelText(T("hasta.kapi.secEtiketi", { name: "Mia" })));
+  expect(mockSecili).toEqual({ id: "h2", name: "Mia" });
+  expect(u.queryByTestId("ev-sahibi-tanitim")).toBeNull();
+  expect(u.queryByText(T("ai.hayvanSahibi.nasil", { ad: "Mia" }))).not.toBeNull();
+  expect(u.queryByTestId("pet-kamera")).not.toBeNull();
+});
+
+it("aynı anda tek kart açık; ikinci dokunuş ya da Kapat kapatır", async () => {
+  const u = await ciz();
+  const dugme = (id: string, baslik: string) => within(u.getByTestId(`tanitim-${id}`)).getByLabelText(T(baslik));
+  await bas(dugme("yuz", KARTLAR[0][1]));
+  await bas(dugme("ses", KARTLAR[1][1]));
+  expect(within(u.getByTestId("tanitim-yuz")).queryByText("Mia")).toBeNull();
+  expect(within(u.getByTestId("tanitim-ses")).queryByText("Mia")).not.toBeNull();
+  await bas(dugme("ses", KARTLAR[1][1]));
+  expect(u.queryByText("Mia")).toBeNull();
+  await bas(dugme("belirti", KARTLAR[2][1]));
+  await bas(within(u.getByTestId("tanitim-belirti")).getByLabelText(T("ortak.kapat")));
+  expect(u.queryByText("Mia")).toBeNull();
+});
+
+it("KARŞIT: hayvan seçiliyken ve klinik profilinde tanıtım kartları YOK", async () => {
+  mockSecili = { id: "h1", name: "Pamuk" };
+  const u = await ciz();
+  expect(u.queryByTestId("ev-sahibi-tanitim")).toBeNull();
+  u.unmount();
+  mockSecili = { id: "", name: "" };
+  mockKip = "veterinarian";
+  const v = await ciz();
+  expect(v.queryByTestId("ev-sahibi-tanitim")).toBeNull();
+});
