@@ -1,0 +1,80 @@
+/**
+ * @jest-environment jsdom
+ */
+// Author: mertaygn, cglrgrkn
+/**
+ * INC-A-64 — testID'si olmayan öğe ERİŞİLEBİLİR ADIYLA bulunur (ürünle aynı katalog anahtarı). Kural: `aria-label` varsa ad odur, yoksa yazısı;
+ * `kap` aramayı bir kaba sınırlar; aynı addan birden çok varsa ekranda yer kaplayan ilki; düz yazı (dokunulamaz) hedef DEĞİL.
+ */
+import { bul, webOlcucu } from "@/ogretici/olcucu";
+
+function oge(html: string, gorunur = true, ust: Element = document.body): Element {
+  const s = document.createElement("div");
+  s.innerHTML = html;
+  const el = s.firstElementChild!;
+  const [w, h] = gorunur ? [100, 40] : [0, 0];
+  el.getBoundingClientRect = () => ({ left: 10, top: 20, width: w, height: h }) as DOMRect;
+  ust.appendChild(el);
+  return el;
+}
+const ad = (metin: string, kap?: string) => ({ ad: () => metin, kap });
+
+beforeEach(() => {
+  document.body.innerHTML = "";
+  Element.prototype.scrollIntoView = jest.fn();
+});
+
+it("etiket, yoksa yazı; düz yazı ve başka etiketli öğe SAYILMAZ", () => {
+  oge("<div>Hasta Seç</div>");
+  oge('<div role="button" aria-label="Başka">Hasta Seç</div>');
+  const etiketli = oge('<div aria-label="Hasta Ekle">+</div>');
+  const yazili = oge('<div tabindex="0"><span> Hasta Seç </span></div>');
+  expect(bul(ad("Hasta Ekle"))).toBe(etiketli);
+  expect(bul(ad("Hasta Seç"))).toBe(yazili);
+  expect(bul(ad("Hasta"))).toBeNull(); // parça eşleşmez
+});
+
+it("aynı ad: görünür olan; hiçbiri görünmüyorsa ilki (gizli → konum null, yok → undefined)", () => {
+  const gizli = oge('<button aria-label="Kapat">x</button>', false);
+  expect(bul(ad("Kapat"))).toBe(gizli);
+  expect(webOlcucu.olc(ad("Kapat"))).toBeNull();
+  const gorunen = oge('<button aria-label="Kapat">x</button>');
+  expect(bul(ad("Kapat"))).toBe(gorunen);
+  expect(webOlcucu.olc(ad("Kapat"))).toEqual({ x: 10, y: 20, w: 100, h: 40 });
+  expect(webOlcucu.olc(ad("Yok"))).toBeUndefined();
+});
+
+it("`kap`: yalnız o kabın içinde; kap yoksa bulunmaz", () => {
+  oge('<button aria-label="Seansı durdur">x</button>');
+  const kart = oge('<div data-testid="kontrol-seans-karti"></div>');
+  const icteki = oge('<button aria-label="Seansı durdur">x</button>', true, kart);
+  expect(bul(ad("Seansı durdur", "kontrol-seans-karti"))).toBe(icteki);
+  expect(bul(ad("Seansı durdur", "ana-seans-karti"))).toBeNull();
+});
+
+it("dokunuş, basma, kaydırma ve açık pencere adlı hedefle de çalışır", () => {
+  jest.useFakeTimers();
+  try {
+    const pencere = oge('<div aria-modal="true"></div>');
+    const el = oge('<button aria-label="Kaydet"><span>K</span></button>', true, pencere);
+    oge('<button aria-label="Dışarıda">x</button>');
+    expect(webOlcucu.pencere(ad("Kaydet"))!.hedefIcinde).toBe(true);
+    expect(webOlcucu.pencere(ad("Dışarıda"))!.hedefIcinde).toBe(false);
+    expect(webOlcucu.pencere(ad("Yok"))!.hedefIcinde).toBe(false);
+    const f = jest.fn();
+    const birak = webOlcucu.dokunusDinle(ad("Kaydet"), f);
+    document.body.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    jest.runOnlyPendingTimers();
+    expect(f).not.toHaveBeenCalled();
+    expect(webOlcucu.bas(ad("Kaydet"))).toBe(true);
+    el.firstElementChild!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    jest.runOnlyPendingTimers();
+    expect(f).toHaveBeenCalledTimes(2);
+    birak();
+    expect(webOlcucu.bas(ad("Yok"))).toBe(false);
+    webOlcucu.kaydir(ad("Kaydet"));
+    expect((Element.prototype.scrollIntoView as jest.Mock).mock.contexts).toEqual([el]);
+  } finally {
+    jest.useRealTimers();
+  }
+});

@@ -69,7 +69,7 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   (globalThis as { fetch?: unknown }).fetch = fetchMock;
   defteriBosalt();
-  bolumKaydet("veterinarian", "masaustu", { id: "V1", baslik: "x", adimlar: [{ id: "1", ...ADIM }, { id: "2", ...ADIM }] });
+  bolumKaydet("veterinarian", "masaustu", { id: "V1", baslik: () => "x", ekranlar: [], adimlar: [{ id: "1", ...ADIM }, { id: "2", ...ADIM }] });
   mockGercek = {};
 });
 

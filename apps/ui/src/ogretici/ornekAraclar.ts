@@ -1,0 +1,37 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * ÖRNEK ARAÇLAR — bölümlerin örnek kart / örnek hasta üstündeki işlemleri (yalnız tanıtım deposu ve tanıtımın seçimi; gerçek karta ve kayda
+ * dokunmaz). `Bolum.hazirla` (bölümün başlangıç sahnesi) ve `Adim.yap` ([Benim yerime yap] / telefonda [İleri] / kaldığı yerden sürdürme) kullanır.
+ */
+import type { SelectedPatient } from "@/context/AppNavContext";
+import { tanitimDeposu } from "@/ogretici/tanitimKarti";
+
+export interface OrnekAraclari {
+  /** Örnek hastayı ("Pamuk (örnek)") seç. */
+  hastaSec(): void;
+  /** Örnek hastayla 20 dakikalık örnek seans (sürüyorsa dokunmaz). */
+  seansBaslat(): void;
+  seansBitir(): void;
+  /** Geçmiş'e bitmiş bir örnek seans (zaten varsa eklemez). */
+  gecmisEkle(): void;
+  hastaEkle(ad: string, tur: string): void;
+}
+
+const yolla = (yol: string, govde: unknown = {}) => void tanitimDeposu.yanitla("POST", yol, govde);
+
+export function ornekAraclari(setSelectedPatient: (p: SelectedPatient | null) => void): OrnekAraclari {
+  const ornek = () => tanitimDeposu.durum().hastalar.at(-1); // örnek hasta listenin EN ESKİSİ (sonradan eklenenler başa gelir)
+  return {
+    hastaSec() {
+      const h = ornek();
+      if (h) setSelectedPatient({ id: h.id, name: h.name, species: h.species });
+    },
+    seansBaslat() {
+      if (tanitimDeposu.durum().seans) return;
+      yolla("/session/start", { patient_name: ornek()?.name, mode: "Otomatik", frequency: 50, intensity: 1, duration_minutes: 20 });
+    },
+    seansBitir: () => yolla("/session/stop"),
+    gecmisEkle: () => tanitimDeposu.ornekGecmisEkle(),
+    hastaEkle: (name, species) => yolla("/patients", { name, species }),
+  };
+}

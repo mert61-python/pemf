@@ -122,6 +122,7 @@ export function AppNavProvider({
   const [tanitimProfili, setTanitimProfili] = useState<{ profil: typeof profil } | null>(null);
   if (tanitimProfili && tanitimProfili.profil !== profil) {
     setGercekSecim(BOS_SECIM);
+    setTanitimSecimi({ ...BOS_SECIM, nesil: -1 }); // INC-A-64 (2): Gösterim kipi profil değiştirince örnek seçim de sonraki profile taşınmaz
     setTanitimProfili(null);
   } else if (tanitimAcik !== (tanitimProfili !== null)) {
     setTanitimProfili(tanitimAcik ? { profil } : null);

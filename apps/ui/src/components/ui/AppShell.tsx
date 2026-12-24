@@ -2,7 +2,7 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BackHandler, Image, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View, PanResponder } from "react-native";
-import { Activity, BarChart3, Bell, BrainCircuit, History, LayoutDashboard, MoreHorizontal, Settings, SlidersHorizontal, Waves, Users, Heart, Stethoscope, FlaskConical, ChevronDown, LogOut, Check, Mail, type LucideIcon } from "lucide-react-native";
+import { Activity, BarChart3, Bell, BrainCircuit, History, LayoutDashboard, MoreHorizontal, Settings, SlidersHorizontal, Waves, Users, Heart, Stethoscope, FlaskConical, ChevronDown, LogOut, Check, Mail, CircleHelp, type LucideIcon } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -41,6 +41,10 @@ import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { HesapMenusu } from "@/components/domain/HesapMenusu";
 import { JetonRozeti } from "@/components/ui/JetonRozeti";
+import { engelMetni } from "@/ogretici/engelMetni";
+import { useOgretici } from "@/ogretici/OgreticiContext";
+import { TanitimDugmesi } from "@/ogretici/TanitimDugmesi";
+import { TanitimlarPenceresi } from "@/ogretici/TanitimlarPenceresi";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
@@ -236,6 +240,10 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   // [S2] Ölçülen içerik genişliği → ResponsiveGrid/isCompact gerçek alandan karar verir.
   const [icerikGenislik, setIcerikGenislik] = useState<number | null>(null);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  // SHP-23 (INC-A-58 (2)): "?" (bu ekranın tanıtımı) + profil menüsünde "Tanıtımlar" → bölüm listesi. Sağlayıcı / bölüm yoksa çizilmez.
+  const ogretici = useOgretici();
+  const tanitimEngeli = ogretici?.engel ? engelMetni(t, ogretici.engel) : null;
+  const [tanitimlarAcik, setTanitimlarAcik] = useState(false);
   const profileMeta = PROFILE_LIST.find((p) => p.mode === userMode);
   const ProfileIcon = profileMeta?.icon ?? Heart;
 
@@ -386,6 +394,9 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   // ekranında İÇERİKTE tek satır — kaydırmayla gider, HER profilde (INC-A-3 · Y562 karar 7 a), klavye açıkken gizli (UX-097). Tek örnek: yer buna göre seçilir.
   const kurtarmaYerel = backendBuMakinede();
 
+  // SHP-23 §1 şart 5: "?" — dar ekranda başlığın sağında (alttaki düğme satırı dolu), genişte sağ blokta.
+  const soruDugmesi = <TanitimDugmesi rota={activeRoute} onListe={() => setTanitimlarAcik(true)} />;
+
   // Başlığın sağ bloğu (jeton · profil · ayar · bağlantı · zil): geniş ekranda başlıkla aynı satırda, darda alttaki satırda (SHP-13 a).
   const sagBlok = (
       <View style={[styles.headerRight, responsive.isCompact && styles.headerRightDar]} testID="kabuk-baslik-sag">
@@ -399,6 +410,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
             reddedilene kadar göremiyordu. ⚠️ Ücretlendirme KAPALIYKEN hiçbir şey çizmez
             (karar backend'den gelir — arayüz "0" tahmin ETMEZ). Dar telefonda yalnız sayı. */}
         <JetonRozeti kompakt={responsive.isCompact} />
+        {!dar && soruDugmesi}
         {userMode && (
           <Pressable style={styles.profileChip} onPress={() => setProfileMenuOpen(true)} accessibilityRole="button" accessibilityLabel={t("kabuk.profil.degistirEtiketi")}>
             <ProfileIcon size={16} color={colors.primary} />
@@ -543,6 +555,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               {!responsive.isShort && !dar && <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text>}
             </View>
             {!dar && sagBlok}
+            {dar && soruDugmesi}
           </View>
           {dar && (
             <View style={styles.headerAltSatir}>
@@ -602,6 +615,22 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
                   {`${t("kabuk.profil.epostaHesaplari")}${session?.email ? ` · ${session.email}` : ""}${hesapSayisi > 1 ? ` (+${hesapSayisi - 1})` : ""}`}
                 </Text>
               </Pressable>
+              {/* SHP-23 (INC-A-58 (2)): bütün tanıtım bölümleri. Gerçek cihaz sürerken / kilitliyken açılmaz — nedeni satırın altında. */}
+              {ogretici && ogretici.bolumler.length > 0 && !ogretici.durum.bolum ? (
+                <Pressable
+                  onPress={() => { setProfileMenuOpen(false); setTanitimlarAcik(true); }}
+                  disabled={!!tanitimEngeli}
+                  style={[styles.profileMenuRow, { minHeight: touch.min }, !!tanitimEngeli && styles.profileMenuSoluk]}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: !!tanitimEngeli }}
+                  testID="profil-menu-tanitimlar"
+                >
+                  <CircleHelp size={18} color={colors.textMuted} />
+                  <Text style={styles.profileMenuLabel}>
+                    {tanitimEngeli ? `${t("ogretici.liste.baslik")} · ${tanitimEngeli}` : t("ogretici.liste.baslik")}
+                  </Text>
+                </Pressable>
+              ) : null}
               {/* SHP-13 a: başlıkta çizilmeyen hekim çipi (tek kullanıcılı kurulum) burada — hekim penceresi / operatör kaydı yolu kaybolmaz. */}
               {!cipBaslikta && (
                 <View style={styles.profileMenuOperator}>
@@ -631,6 +660,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
           </Pressable>
         </Modal>
 
+        <TanitimlarPenceresi acik={tanitimlarAcik} onKapat={() => setTanitimlarAcik(false)} />
         {/* CH1 · Y151: e-posta hesapları menüsü ("Tüm hesaplardan çık" = mevcut teardown korumalı çıkış). */}
         <HesapMenusu visible={hesapMenusuAcik} onClose={() => setHesapMenusuAcik(false)} onTumundenCik={handleLogout} />
 
@@ -1058,6 +1088,7 @@ const styles = StyleSheet.create({
   profileMenuRowActive: { backgroundColor: colors.primarySoft },
   profileMenuLabel: { flex: 1, color: colors.textMuted, fontSize: typography.body, fontWeight: "600" },
   profileMenuLabelActive: { color: colors.text, fontWeight: "800" },
+  profileMenuSoluk: { opacity: 0.45 },
   profileMenuDivider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.xs, marginHorizontal: spacing.sm },
   // Yıkıcı satırı profil satırlarından görsel olarak ayır (yanlış-dokunuş riski).
   profileMenuDanger: { backgroundColor: colors.danger + "14", borderWidth: 1, borderColor: colors.danger + "44", marginTop: spacing.xs },

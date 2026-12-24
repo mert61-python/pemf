@@ -16,8 +16,13 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { useUserMode, type UserMode } from "@/context/UserModeContext";
 import { useResponsive } from "@/hooks/useResponsive";
 import { BOS_KAYIT, bolumler, kaydiOku, kaydiYaz, sonucuIsle, type OgreticiKaydi } from "@/ogretici/kayit";
-import { BOS_MOTOR, etkinAdim, motor, type Adim, type Bolum, type Cihaz, type MotorDurumu } from "@/ogretici/motor";
+import { engelMetni } from "@/ogretici/engelMetni";
+import { gosterimBolumu, gosterimIsteginiAl } from "@/ogretici/gosterim";
+import { BOS_MOTOR, etkinAdim, motor, type Adim, type Bolum, type Cihaz, type Hedef, type MotorDurumu } from "@/ogretici/motor";
+import { ornekAraclari, type OrnekAraclari } from "@/ogretici/ornekAraclar";
 import { tanitimDeposu, useTanitimDurumu, useTanitimEngeli, type AcmaSonucu, type TanitimEngeli, type TanitimKapanisi } from "@/ogretici/tanitimKarti";
+import { installedModes } from "@/services/installedProfiles";
+import { emitToast } from "@/services/toastBridge";
 
 export interface OgreticiDegeri {
   durum: MotorDurumu;
@@ -27,6 +32,10 @@ export interface OgreticiDegeri {
   bolumler: Bolum[];
   /** Gerçek kart engeli (null = öğretici açılabilir). "?" düğmesi ve öneri kartı bununla SOLUKLAŞIR. */
   engel: TanitimEngeli;
+  /** Bu profilde izlenmiş (bitirilmiş / atlanmış) bölümler — "Tanıtımlar" listesindeki işaret. */
+  goruldu: string[];
+  /** Adımların örnek kart / örnek hasta araçları (`Adim.yap`). */
+  araclar: OrnekAraclari;
   /** İlk açılış önerisi gösterilsin mi (bölüm var · hiçbiri görülmedi · öneri kapatılmadı · kayıt okundu). */
   oneriGoster: boolean;
   /** Dışarıdan kapanış iletisi (ACİL DURDUR / gerçek kart) — kullanıcı okuyana dek. */
@@ -37,7 +46,7 @@ export interface OgreticiDegeri {
   atla: () => void;
   cik: () => void;
   yanlis: () => void;
-  hedefDokundu: (hedef: string | null) => void;
+  hedefDokundu: (hedef: Hedef | null) => void;
   /** DIL-3: dil SEÇİLDİ (seçimi katmanın dil balonu Ayarlar'daki `useDilSecimi().sec` ile yaptı — tanıtım geçidi KAPALIYKEN) → tanıtım açılır. */
   dilSecildi: () => void;
   oneriyiKapat: () => void;
@@ -48,8 +57,9 @@ const OgreticiContext = createContext<OgreticiDegeri | null>(null);
 
 export function OgreticiProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
-  const { userMode } = useUserMode();
-  const { navigateTo } = useAppNav();
+  const { userMode, setUserMode } = useUserMode();
+  const { navigateTo, setSelectedPatient } = useAppNav();
+  const araclar = useMemo(() => ornekAraclari(setSelectedPatient), [setSelectedPatient]);
   const { gercekSnapshot, snapshot, donanimBelirsiz } = useLiveData();
   const { isCompact } = useResponsive();
   const tanitim = useTanitimDurumu();
@@ -92,7 +102,15 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
     [t],
   );
 
-  const sonBolumRef = useRef<{ id: string; profil: UserMode } | null>(null);
+  const sonBolumRef = useRef<{ id: string; profil: UserMode; gosterim?: boolean } | null>(null);
+  /** Tanıtım AÇILINCA: başlangıç sahnesi + (kaldığı yerden sürerse) önceki adımların örnek karta etkisi. */
+  const sahneyiKur = useCallback(
+    (bolum: Bolum, adim: number) => {
+      bolum.hazirla?.(araclar);
+      bolum.adimlar.slice(0, adim).forEach((a) => a.yap?.(araclar));
+    },
+    [araclar],
+  );
   const baslat = useCallback(
     (bolumId?: string, secenek?: { ilkAcilis?: boolean }): AcmaSonucu => {
       if (engel) return engel;
@@ -104,51 +122,77 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
       const sonuc = dilSor ? null : tanitimDeposu.ac(engel, ornekDil());
       if (sonuc) return sonuc; // geçit açılmadıysa balon da çizilmez (balon varken gerçek karta komut gitmesin)
       sonBolumRef.current = { id: bolum.id, profil: userMode };
+      if (!dilSor) sahneyiKur(bolum, adim);
       gonder({ tur: "basla", bolum, dilSor, adim });
       return null;
     },
-    [engel, liste, ornekDil, userMode],
+    [engel, liste, ornekDil, sahneyiKur, userMode],
   );
 
   // INC-A-61 (1): dil seçimi sunucuyu bekler (≤ 8 sn) → yanıt geldiğinde O ANKİ durum okunur (eski çizimin kapanışı değil). Beklerken çıkıldıysa
   // ya da sağlayıcı söküldüyse tanıtım AÇILMAZ; gerçek kart sürmeye başladıysa öğretici kapanır.
-  const sonHalRef = useRef<{ dilSorusu: boolean; engel: TanitimEngeli }>({ dilSorusu: false, engel: null });
+  const sonHalRef = useRef<{ bekleyen: MotorDurumu | null; engel: TanitimEngeli }>({ bekleyen: null, engel: null });
   useEffect(() => {
-    sonHalRef.current = { dilSorusu: durum.dilSorusu, engel };
+    sonHalRef.current = { bekleyen: durum.dilSorusu ? durum : null, engel };
     return () => {
-      sonHalRef.current = { dilSorusu: false, engel: null };
+      sonHalRef.current = { bekleyen: null, engel: null };
     };
-  }, [durum.dilSorusu, engel]);
+  }, [durum, engel]);
   const dilSecildi = useCallback(() => {
-    if (!sonHalRef.current.dilSorusu) return;
-    if (tanitimDeposu.ac(sonHalRef.current.engel, ornekDil()) === null) gonder({ tur: "dilSecildi" });
-    else gonder({ tur: "cik" });
-  }, [ornekDil]);
+    const { bekleyen, engel: sonEngel } = sonHalRef.current;
+    if (!bekleyen) return;
+    if (tanitimDeposu.ac(sonEngel, ornekDil()) !== null) return gonder({ tur: "cik" });
+    sahneyiKur(bekleyen.bolum!, bekleyen.adim);
+    gonder({ tur: "dilSecildi" });
+  }, [ornekDil, sahneyiKur]);
+
+  // INC-A-64 (2): GÖSTERİM KİPİ — istek profil seçim ekranından (tek kullanımlık) gelir; dil sorusu yok (o ekranda dil düğmesi var).
+  // Bağımlılık dizisi bilinçli yok: istek ilk çizimin etkisinde alınır ve o çizimin değerleriyle (cihaz, engel, dil) başlatılır.
+  useEffect(() => {
+    if (!gosterimIsteginiAl()) return;
+    const bolum = gosterimBolumu(cihaz, installedModes());
+    if (!bolum) return;
+    const sonuc = tanitimDeposu.ac(engel, ornekDil());
+    if (sonuc) {
+      if (sonuc !== "seritYok") emitToast(engelMetni(t, sonuc), "info");
+      setUserMode(null); // düğmeye basıldıktan sonra gerçek cihaz çalıştı → profil seçilmiş SAYILMAZ
+      return;
+    }
+    sonBolumRef.current = { id: bolum.id, profil: userMode, gosterim: true };
+    sahneyiKur(bolum, 0);
+    gonder({ tur: "basla", bolum, dilSor: false });
+  });
 
   // Adımın ekranına gez (adım değişince).
   const adim = etkinAdim(durum);
   useEffect(() => {
+    const b = sonBolumRef.current;
+    if (b?.gosterim && adim?.profil && adim.profil !== b.profil) {
+      b.profil = adim.profil; // motorun KENDİ geçişi — aşağıdaki "profil değişti → kapan" kuralı yalnız kullanıcının geçişinde işler
+      setUserMode(adim.profil);
+    }
     if (adim?.ekran) navigateTo(adim.ekran);
-  }, [adim, navigateTo]);
+  }, [adim, navigateTo, setUserMode]);
 
   // Bölüm bitti / atlandı / çıkıldı → kayıt + tanıtım kapanır.
   const oncekiSonRef = useRef(durum.son);
   useEffect(() => {
     if (durum.son && durum.son !== oncekiSonRef.current && sonBolumRef.current) {
-      const { id, profil } = sonBolumRef.current;
+      const { id, profil, gosterim } = sonBolumRef.current;
       const son = durum.son;
       // Bölüm BAŞLADIĞI profilin kaydına işlenir; profil değiştiği için kapandıysa yeni profilin kaydına YAZILMAZ.
-      if (profil === userMode) kayitGuncelle((k) => sonucuIsle(k, id, son, durum.kaldigiAdim));
+      if (profil === userMode && !gosterim) kayitGuncelle((k) => sonucuIsle(k, id, son, durum.kaldigiAdim));
       sonBolumRef.current = null;
       // Kullanıcı bitirdi / atladı / çıktı → tanıtım kapanır. DIŞARIDAN kapandıysa (ACİL DURDUR / gerçek kart) depo zaten kapalı:
       // kapanış iletisi SİLİNMEZ (kullanıcı okuyana dek kalır).
       if (tanitimDeposu.acikMi()) {
         tanitimDeposu.kapat("kullanici");
         tanitimDeposu.kapanisiOkundu();
+        if (gosterim && profil === userMode) setUserMode(null); // gösterim profil SEÇMEZ → profil ekranına dönülür (kullanıcı kendisi seçtiyse kalır)
       }
     }
     oncekiSonRef.current = durum.son;
-  }, [durum.son, durum.kaldigiAdim, kayitGuncelle, userMode]);
+  }, [durum.son, durum.kaldigiAdim, kayitGuncelle, setUserMode, userMode]);
 
   // INC-A-60: profil menüsünden profil değişince (yerinde — sağlayıcı sökülmez) o profilin bölümü sürdürülmez → tanıtım kapanır.
   useEffect(() => {
@@ -168,6 +212,8 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
       cihaz,
       bolumler: liste,
       engel,
+      goruldu: kayit?.goruldu ?? [],
+      araclar,
       oneriGoster: !!kayit && liste.length > 0 && !kayit.oneriKapandi && kayit.goruldu.length === 0 && !durum.bolum,
       kapanis,
       baslat,
@@ -179,12 +225,12 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
         gonder({ tur: "cik" });
       },
       yanlis: () => gonder({ tur: "yanlis" }),
-      hedefDokundu: (hedef: string | null) => gonder({ tur: "hedefDokundu", hedef }),
+      hedefDokundu: (hedef: Hedef | null) => gonder({ tur: "hedefDokundu", hedef }),
       dilSecildi,
       oneriyiKapat: () => kayitGuncelle((k) => ({ ...k, oneriKapandi: true })),
       kapanisiOkundu: () => tanitimDeposu.kapanisiOkundu(),
     }),
-    [durum, adim, cihaz, liste, engel, kayit, kapanis, baslat, dilSecildi, kayitGuncelle],
+    [durum, adim, cihaz, liste, engel, araclar, kayit, kapanis, baslat, dilSecildi, kayitGuncelle],
   );
 
   return <OgreticiContext.Provider value={deger}>{children}</OgreticiContext.Provider>;

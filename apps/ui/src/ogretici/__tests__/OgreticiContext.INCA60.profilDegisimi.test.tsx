@@ -37,7 +37,7 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   defteriBosalt();
   mockMod = "veterinarian";
-  bolumKaydet("veterinarian", "masaustu", { id: "V1", baslik: "x", adimlar: [{ id: "1", ...ADIM }, { id: "2", ...ADIM }] });
+  bolumKaydet("veterinarian", "masaustu", { id: "V1", baslik: () => "x", ekranlar: [], adimlar: [{ id: "1", ...ADIM }, { id: "2", ...ADIM }] });
 });
 afterEach(() => act(() => tanitimDeposu.kapat("kullanici")));
 

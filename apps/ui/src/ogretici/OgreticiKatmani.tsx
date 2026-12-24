@@ -78,6 +78,10 @@ function surayaDokunun(t: TFunction, yon: HedefYonu): string {
   }
 }
 
+const ornekYaz = (adim: Adim, olcucu: HedefOlcucu) => {
+  if (adim.hedef && adim.yaz) olcucu.yaz(adim.hedef, adim.yaz());
+};
+
 /** Balonun içi: dil sorusu ya da etkin adım. `ileriAcik`: dokunuş adımı [İleri] ile de geçilir (dokunuş dinlenemiyor / hedef ekranda yok). */
 function Balon({ o, olcucu, ileriAcik, yon = "yukari" }: { o: OgreticiDegeri; olcucu: HedefOlcucu; ileriAcik: boolean; yon?: HedefYonu }) {
   const { t } = useTranslation();
@@ -89,8 +93,11 @@ function Balon({ o, olcucu, ileriAcik, yon = "yukari" }: { o: OgreticiDegeri; ol
   const dokunus = adim.beklenen === "hedef";
   const zatenTamam = adim.tamam?.(tanitim) === true;
   const gec = () => {
-    if (!dokunus) return o.ileri();
-    if (!zatenTamam) adim.yap?.();
+    if (!dokunus) {
+      ornekYaz(adim, olcucu);
+      return o.ileri();
+    }
+    if (!zatenTamam) adim.yap?.(o.araclar);
     o.hedefDokundu(adim.hedef);
   };
   const ileriGoster = !dokunus || ileriAcik || zatenTamam;
@@ -244,11 +251,14 @@ function useAdimOlaylari(o: OgreticiDegeri | null, olcucu: HedefOlcucu, acik: bo
     const tus = (e: KeyboardEvent) => {
       // RN-web Modal Esc'i `keyup`'ta dinler: pencere açıkken Esc yalnız PENCEREYİ kapatır.
       if (e.key === "Escape" && !pencereAcikMi()) cik();
-      else if (e.key === "Enter" && adim && adim.beklenen !== "hedef" && !odakMesgul()) ileri();
+      else if (e.key === "Enter" && adim && adim.beklenen !== "hedef" && !odakMesgul()) {
+        ornekYaz(adim, olcucu);
+        ileri();
+      }
     };
     window.addEventListener("keydown", tus);
     return () => window.removeEventListener("keydown", tus);
-  }, [acik, adim, ileri, cik]);
+  }, [acik, adim, ileri, cik, olcucu]);
 
   // Android geri = ‹ Geri; dil sorusunda geri gidecek adım yok → çık.
   const geri = o?.durum.dilSorusu ? cik : o?.geri;

@@ -6,7 +6,7 @@ import { BENIM_YERIME_ESIGI, BOS_MOTOR, etkinAdim, motor, type Bolum, type Motor
 
 const BOLUM: Bolum = {
   id: "deneme",
-  baslik: "ogretici.deneme",
+  baslik: () => "ogretici.deneme", ekranlar: [],
   adimlar: [
     { id: "a1", ekran: "dashboard", hedef: "ana-yeni-seans", metin: () => "m1", beklenen: "hedef" },
     { id: "a2", ekran: "control", hedef: null, metin: () => "m2", beklenen: "ileri" },
@@ -75,7 +75,7 @@ describe("SHP-23 (1) öğretici motoru", () => {
     expect(basla(false, -3).adim).toBe(0);
     expect(motor(BOS_MOTOR, { tur: "ileri" })).toBe(BOS_MOTOR);
     expect(motor(basla(), { tur: "sifirla" })).toBe(BOS_MOTOR);
-    const bos = motor(BOS_MOTOR, { tur: "basla", bolum: { id: "b", baslik: "x", adimlar: [] }, dilSor: false });
+    const bos = motor(BOS_MOTOR, { tur: "basla", bolum: { id: "b", baslik: () => "x", ekranlar: [], adimlar: [] }, dilSor: false });
     expect(bos.adim).toBe(0);
     expect(etkinAdim(bos)).toBeNull();
   });

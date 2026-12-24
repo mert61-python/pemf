@@ -1,30 +1,47 @@
 // Author: mertaygn, cglrgrkn
 /**
- * SHP-23 V3 — «ÖRNEK» uyarı kartı (Y709): ACİL DURDUR kilidi ve teyitsiz durdurma tanıtımda SAHTELENMEZ (gerçek durum her zaman gerçek
- * karttan okunur). Öğretici aynı güvenlik metinlerini bu kartta, «ÖRNEK» etiketiyle gösterir; kart dokunulamaz ve alarm duyurmaz.
+ * SHP-23 V3 / V5 — «ÖRNEK» kartı (Y709): ACİL DURDUR kilidi ve teyitsiz durdurma tanıtımda SAHTELENMEZ (gerçek durum her zaman gerçek
+ * karttan okunur); yapay zekâ sonucu da uydurulmaz. Öğretici ürünün AYNI metinlerini bu kartta, «ÖRNEK» etiketiyle gösterir; kart dokunulamaz
+ * ve alarm duyurmaz.
  */
 import { StyleSheet, Text, View } from "react-native";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import { kritikMetin, useKritikDil } from "@/i18n/kritik";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
 
-export function OrnekUyari({ tur }: { tur: "mandal" | "teyitsiz" }) {
+export type OrnekTuru = "mandal" | "teyitsiz" | "agriYok" | "yuzYok";
+
+function ornek(t: TFunction, tur: OrnekTuru): { baslik: string; govde: string; renk: string } {
+  switch (tur) {
+    case "mandal":
+      return { baslik: t("guvenlik.mandal.baslik"), govde: t("guvenlik.mandal.onceSifirla"), renk: colors.danger };
+    case "teyitsiz":
+      return { baslik: kritikMetin("guvenlik.acilDurdur.teyitsizBaslik"), govde: kritikMetin("guvenlik.acilDurdur.teyitsizGovde"), renk: colors.danger };
+    case "agriYok":
+      return { baslik: t("ai.fgs.agriYok.baslik", { s: 1 }), govde: t("ai.fgs.agriYok.metin"), renk: colors.success };
+    case "yuzYok":
+      return { baslik: t("ai.fgs.yuzYok.baslik"), govde: t("ai.fgs.yuzYok.metin"), renk: colors.warning };
+  }
+}
+
+export function OrnekUyari({ tur }: { tur: OrnekTuru }) {
   const { t } = useTranslation();
   useKritikDil();
-  const mandal = tur === "mandal";
+  const o = ornek(t, tur);
   return (
-    <View style={styles.kart} pointerEvents="none" testID={`ogretici-ornek-${tur}`}>
+    <View style={[styles.kart, { borderColor: o.renk }]} pointerEvents="none" testID={`ogretici-ornek-${tur}`}>
       <Text style={styles.etiket}>{t("ogretici.ornek.etiket")}</Text>
-      <Text style={styles.baslik}>{mandal ? t("guvenlik.mandal.baslik") : kritikMetin("guvenlik.acilDurdur.teyitsizBaslik")}</Text>
-      <Text style={styles.govde}>{mandal ? t("guvenlik.mandal.onceSifirla") : kritikMetin("guvenlik.acilDurdur.teyitsizGovde")}</Text>
+      <Text style={[styles.baslik, { color: o.renk }]}>{o.baslik}</Text>
+      <Text style={styles.govde}>{o.govde}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  kart: { gap: spacing.xs, padding: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderStyle: "dashed", borderColor: colors.danger },
+  kart: { gap: spacing.xs, padding: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderStyle: "dashed" },
   etiket: { alignSelf: "flex-start", color: colors.textSubtle, fontSize: typography.small, fontWeight: "800" },
-  baslik: { color: colors.danger, fontSize: typography.body, fontWeight: "800" },
+  baslik: { fontSize: typography.body, fontWeight: "800" },
   govde: { color: colors.text, fontSize: typography.body, lineHeight: 22 },
 });

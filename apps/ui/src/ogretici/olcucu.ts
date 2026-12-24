@@ -5,6 +5,7 @@
  * (ACİL DURDUR örtülmez), balon uygulamayı iterek AKIŞTA durur ve dokunuş adımında [İleri] görünür (INC-A-62 (5)).
  */
 import type { Dikdortgen, Olcum } from "@/ogretici/karartma";
+import type { Hedef } from "@/ogretici/motor";
 
 export interface AcikPencere {
   /** Vurgulanan öğe açık pencerenin içinde mi. */
@@ -17,14 +18,16 @@ export interface AcikPencere {
 export interface HedefOlcucu {
   olcer: boolean;
   ekran(): Dikdortgen;
-  olc(testID: string): Olcum;
+  olc(hedef: Hedef): Olcum;
   acilDurdurlar(): Olcum[];
   /** Açık pencere yoksa `null`. */
-  pencere(testID: string | null): AcikPencere | null;
-  dokunusDinle(testID: string, f: () => void): () => void;
+  pencere(hedef: Hedef | null): AcikPencere | null;
+  dokunusDinle(hedef: Hedef, f: () => void): () => void;
   /** Öğeyi görünür alana kaydırır. */
-  kaydir(testID: string): void;
-  bas(testID: string): boolean;
+  kaydir(hedef: Hedef): void;
+  bas(hedef: Hedef): boolean;
+  /** Boş metin kutusuna yazar (dolu kutuya dokunmaz). */
+  yaz(hedef: Hedef, metin: string): void;
 }
 
 /** ACİL DURDUR öğesi mi (etiket TR / EN — kritik metinler iki dilde de bu sözcükleri taşır). */
@@ -38,7 +41,16 @@ function dikdortgen(el: Element): Olcum {
   return r.width > 0 && r.height > 0 ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
 }
 
-const bul = (id: string) => document.querySelector(`[data-testid="${id}"]`);
+/** Adla arama yalnız dokunulabilir ya da etiketli öğelerde (RN-web `Pressable` → `tabindex`). */
+const ADLI = '[aria-label], [role="button"], [tabindex="0"], button';
+/** Hedefin öğesi: testID ya da erişilebilir ad (`aria-label`, yoksa yazısı). Aynı ad birden çoksa ekranda yer kaplayan ilki. */
+export function bul(h: Hedef): Element | null {
+  if (typeof h === "string") return document.querySelector(`[data-testid="${h}"]`);
+  const kap = h.kap ? document.querySelector(`[data-testid="${h.kap}"]`) : document;
+  const ad = h.ad();
+  const uyan = Array.from(kap?.querySelectorAll(ADLI) ?? []).filter((el) => (el.getAttribute("aria-label") ?? el.textContent?.trim()) === ad);
+  return uyan.find((el) => dikdortgen(el)) ?? uyan[0] ?? null;
+}
 /** RN-web her açık `Modal`'ı `aria-modal="true"` kapsayıcıyla çizer; iç içeyse en son açılan üsttedir. */
 const PENCERE = '[aria-modal="true"]';
 export const pencereAcikMi = (): boolean => document.querySelector(PENCERE) !== null;
@@ -59,11 +71,11 @@ export const webOlcucu: HedefOlcucu = {
     const acik = Array.from(document.querySelectorAll(PENCERE)).pop();
     if (!acik) return null;
     const dugmeler = Array.from(acik.querySelectorAll('[role="button"], button, input, textarea')).map(dikdortgen);
-    return { hedefIcinde: !!id && !!acik.querySelector(`[data-testid="${id}"]`), dugmeler: dugmeler.filter((d): d is Dikdortgen => !!d) };
+    return { hedefIcinde: !!id && acik.contains(bul(id)), dugmeler: dugmeler.filter((d): d is Dikdortgen => !!d) };
   },
   dokunusDinle: (id, f) => {
     const dinle = (e: Event) => {
-      if ((e.target as Element | null)?.closest?.(`[data-testid="${id}"]`)) setTimeout(f, 0); // öğe önce KENDİ işini yapar
+      if (bul(id)?.contains(e.target as Node | null)) setTimeout(f, 0); // öğe önce KENDİ işini yapar
     };
     document.addEventListener("click", dinle, true);
     return () => document.removeEventListener("click", dinle, true);
@@ -73,6 +85,12 @@ export const webOlcucu: HedefOlcucu = {
     const el = bul(id) as HTMLElement | null;
     el?.click();
     return !!el;
+  },
+  yaz: (id, metin) => {
+    const el = bul(id);
+    if (!(el instanceof HTMLInputElement) || el.value.trim()) return;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(el, metin); // React'in denetimli kutusu değişimi böyle görür
+    el.dispatchEvent(new Event("input", { bubbles: true }));
   },
 };
 
@@ -86,4 +104,5 @@ export const olcucusuz: HedefOlcucu = {
   dokunusDinle: () => () => undefined,
   kaydir: () => undefined,
   bas: () => false,
+  yaz: () => undefined,
 };

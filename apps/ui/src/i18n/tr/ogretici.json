@@ -20,11 +20,21 @@
     "yapilmaz": "Tanıtımda bu işlem yapılmaz; gerçek cihaz ve kayıtlar değişmez."
   },
   "geri": "‹ Geri",
+  "gosterim": {
+    "aciklama": "Programı örnek verilerle baştan sona gösterir. Gerçek cihaz çalışmaz, kayıt yazılmaz.",
+    "dugme": "Gösterim kipi"
+  },
   "ileri": "İleri",
   "kapanis": {
     "acilDurdur": "ACİL DURDUR gönderildi — tanıtım durdu. Sonucu ekrandan izleyin.",
     "gercekKart": "Gerçek cihaz çalışmaya başladı — tanıtım durdu.",
     "tamam": "Tamam"
+  },
+  "liste": {
+    "aciklama": "Örnek hastayla çalışır; gerçek cihaz çalışmaz, kayıt yazılmaz.",
+    "baslik": "Tanıtımlar",
+    "dugme": "Bu ekranın tanıtımı",
+    "goruldu": "{{ad}} — izlendi"
   },
   "oneri": {
     "aciklama": "Programı örnek bir hastayla gösterelim; gerçek cihaz çalışmaz, kayıt yazılmaz.",

@@ -17,6 +17,7 @@ import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 import { EstopMandalBandi } from "@/components/ui/EstopMandalBandi";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { DilSecici } from "@/components/domain/DilSecici";
+import { GosterimDugmesi } from "@/ogretici/GosterimDugmesi";
 import { useTranslation } from "react-i18next";
 
 export function WelcomeScreen() {
@@ -165,6 +166,8 @@ export function WelcomeScreen() {
             </FadeInView>
           )}
         </View>
+        {/* INC-A-64 (3): programı birine göstermek için — profil seçtirmeden, örnek verilerle. */}
+        <GosterimDugmesi />
       </ScrollView>
       {/* D1.87 · A-58 / Y23 (sahip) + 1-C §9 #1: oturum açılmamışken / internet yokken de çalışan bobin DURDURULABİLİR.
           Eskiden burada yalnız mandal bandı ("Sıfırla") vardı — ekran durduramadan mandalı kaldırabiliyordu. Görünürlük

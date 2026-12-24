@@ -19,7 +19,7 @@ jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127
 
 import React from "react";
 import i18n from "i18next";
-import { act, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 import { OgreticiProvider, useOgretici } from "@/ogretici/OgreticiContext";
 import { OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
 import { acilDurdurEtiketiMi, pencereAcikMi, webOlcucu } from "@/ogretici/olcucu";
@@ -128,7 +128,7 @@ describe("SHP-23 (1) klavye (web) + [Benim yerime yap] tıklaması", () => {
     tanitimDeposu.kapat("kullanici");
     bolumKaydet("veterinarian", "masaustu", {
       id: "k",
-      baslik: "x",
+      baslik: () => "x", ekranlar: [],
       adimlar: [
         { id: "1", ekran: null, hedef: null, metin: () => i18n.t("ogretici.serit"), beklenen: "ileri" },
         { id: "2", ekran: null, hedef: "hedef-web", metin: () => i18n.t("ogretici.cik"), beklenen: "hedef" },
@@ -161,6 +161,31 @@ describe("SHP-23 (1) klavye (web) + [Benim yerime yap] tıklaması", () => {
     (el as HTMLElement).blur();
     await tus("Enter");
     expect(o!.durum.adim).toBe(1);
+  });
+
+  it("örnek metinli adımda [İleri] / Enter kutu BOŞSA örneği yazar; kullanıcının yazdığına, kutu olmayan ya da ekranda olmayan hedefe dokunmaz", async () => {
+    const kutu = (id: string, deger = "") => {
+      const el = document.createElement("input");
+      el.setAttribute("data-testid", id);
+      el.value = deger;
+      document.body.appendChild(el);
+      return el;
+    };
+    const adim = (id: string, ek: object) => ({ id, ekran: null, hedef: id, metin: () => id, beklenen: "ileri" as const, yaz: () => "Mia", ...ek });
+    const [bos, dolu, yazisiz] = [kutu("bos"), kutu("dolu", "Karabaş"), kutu("yazisiz")];
+    const duz = oge({ "data-testid": "duz" });
+    const degisti = jest.fn();
+    bos.addEventListener("input", degisti);
+    bolumKaydet("veterinarian", "masaustu", {
+      id: "Y", baslik: () => "Y", ekranlar: [], adimlar: [adim("bos", {}), adim("dolu", {}), adim("yazisiz", { yaz: undefined }), adim("duz", {}), adim("yok", {}), adim("hedefsiz", { hedef: null })],
+    });
+    const u = render(<OgreticiProvider><Yakala /><OgreticiKatmani /></OgreticiProvider>);
+    await act(async () => void o!.baslat("Y"));
+    await act(async () => void fireEvent.press(u.getByTestId("ogretici-ileri")));
+    expect([bos.value, degisti.mock.calls.length]).toEqual(["Mia", 1]);
+    for (let i = 1; i < 6; i += 1) await tus("Enter");
+    expect([dolu.value, yazisiz.value, duz.textContent]).toEqual(["Karabaş", "", ""]);
+    expect(o!.durum.bolum).toBeNull(); // hiçbiri adımı durdurmadı
   });
 
   it("Enter = sonraki (dokunuş adımında değil); Esc = tanıtımdan çık; 3 yanlıştan sonra [Benim yerime yap] öğeyi TIKLAR", async () => {

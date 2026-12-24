@@ -53,11 +53,12 @@ const olcucu: HedefOlcucu = {
   pencere: () => null,
   kaydir: () => undefined,
   bas: () => false,
+  yaz: () => undefined,
 };
 
 const BOLUM = {
   id: "deneme",
-  baslik: "ogretici.oneri.baslik",
+  baslik: () => "ogretici.oneri.baslik", ekranlar: [],
   adimlar: [
     { id: "a1", ekran: "dashboard" as const, hedef: "hedef-1", metin: () => i18n.t("ogretici.oneri.aciklama"), beklenen: "hedef" as const },
     { id: "a2", ekran: "control" as const, hedef: null, metin: () => i18n.t("ogretici.serit"), beklenen: "ileri" as const },

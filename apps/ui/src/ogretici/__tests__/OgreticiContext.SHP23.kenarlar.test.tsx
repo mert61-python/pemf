@@ -49,8 +49,8 @@ beforeEach(async () => {
 
 describe("SHP-23 (1) öğretici bağlamı — kenar kolları", () => {
   it("telefonda (dar) TELEFON bölümleri; gerçekSnapshot yoksa görünen görüntü (çalışan bobin) engel sayılır", async () => {
-    bolumKaydet("veterinarian", "telefon", { id: "VT", baslik: "x", adimlar: [] });
-    bolumKaydet("veterinarian", "masaustu", { id: "V", baslik: "x", adimlar: [] });
+    bolumKaydet("veterinarian", "telefon", { id: "VT", baslik: () => "x", ekranlar: [], adimlar: [] });
+    bolumKaydet("veterinarian", "masaustu", { id: "V", baslik: () => "x", ekranlar: [], adimlar: [] });
     ciz();
     await act(async () => {});
     expect(o!.cihaz).toBe("telefon");
@@ -60,7 +60,7 @@ describe("SHP-23 (1) öğretici bağlamı — kenar kolları", () => {
 
   it("profil seçilmeden: kayıt okunmaz, öneri yok; [Sonra] etkisiz (yazılacak profil yok)", async () => {
     mockMod = null;
-    bolumKaydet("veterinarian", "telefon", { id: "VT", baslik: "x", adimlar: [] });
+    bolumKaydet("veterinarian", "telefon", { id: "VT", baslik: () => "x", ekranlar: [], adimlar: [] });
     ciz();
     await act(async () => {});
     expect(o!.oneriGoster).toBe(false);
@@ -79,7 +79,7 @@ describe("SHP-23 (1) öğretici bağlamı — kenar kolları", () => {
 
   it("adımsız bölüm: şerit çizilir, balon yok (motor boş bölümde durur)", async () => {
     mockDar = false;
-    bolumKaydet("veterinarian", "masaustu", { id: "bos", baslik: "x", adimlar: [] });
+    bolumKaydet("veterinarian", "masaustu", { id: "bos", baslik: () => "x", ekranlar: [], adimlar: [] });
     const u = ciz();
     await act(async () => {});
     expect(o!.baslat("bos")).toBe("gercekSuruyor"); // gerçek bobin çalışıyor → açılmaz

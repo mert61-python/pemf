@@ -4,7 +4,7 @@
   "atla": "Skip",
   "benimYerimeYap": "Do it for me",
   "bitir": "Finish",
-  "cik": "Exit demo",
+  "cik": "Exit tour",
   "dil": {
     "en": "English",
     "soru": "Which language shall we continue in?",
@@ -20,11 +20,21 @@
     "yapilmaz": "This isn't done in the tour; the real device and records don't change."
   },
   "geri": "‹ Back",
+  "gosterim": {
+    "aciklama": "Shows the whole program with sample data. The real device does not run and nothing is recorded.",
+    "dugme": "Demo mode"
+  },
   "ileri": "Next",
   "kapanis": {
-    "acilDurdur": "EMERGENCY STOP sent — the demo stopped. Check the result on screen.",
-    "gercekKart": "The real device started running — the demo stopped.",
+    "acilDurdur": "EMERGENCY STOP sent — the tour stopped. Check the result on screen.",
+    "gercekKart": "The real device started running — the tour stopped.",
     "tamam": "OK"
+  },
+  "liste": {
+    "aciklama": "Runs with a sample patient; the real device does not run and nothing is recorded.",
+    "baslik": "Tours",
+    "dugme": "Tour of this screen",
+    "goruldu": "{{ad}} — watched"
   },
   "oneri": {
     "aciklama": "We will show the program with a sample patient; the real device does not run and nothing is saved.",
@@ -37,7 +47,7 @@
     "hastaAdi": "Pamuk (sample)",
     "tur": "Cat"
   },
-  "serit": "DEMO — the real device does not run, nothing is saved",
+  "serit": "TOUR — the real device does not run, nothing is saved",
   "surayaDokunun": "Tap here ↑",
   "surayaDokununAsagi": "Tap here ↓",
   "surayaDokununSag": "Tap here →",

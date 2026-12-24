@@ -31,7 +31,7 @@ import { OgreticiProvider, useOgretici } from "@/ogretici/OgreticiContext";
 import { OGRETICI_WEB_KATMANI, OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
 import { bolumKaydet, defteriBosalt } from "@/ogretici/kayit";
 import { kesisir, type Dikdortgen, type Olcum } from "@/ogretici/karartma";
-import type { Adim } from "@/ogretici/motor";
+import type { Adim, Hedef } from "@/ogretici/motor";
 import { olcucusuz, type AcikPencere, type HedefOlcucu } from "@/ogretici/olcucu";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 
@@ -39,7 +39,7 @@ const HEDEF: Dikdortgen = { x: 400, y: 200, w: 200, h: 60 };
 let hedefOlcumu: Olcum = HEDEF;
 let acil: Olcum[] = [];
 let pencere: AcikPencere | null = null;
-let dinlenen: string[] = [];
+let dinlenen: Hedef[] = [];
 const kaydir = jest.fn();
 const bas = jest.fn((_id: string) => true);
 const olcucu: HedefOlcucu = {
@@ -54,11 +54,12 @@ const olcucu: HedefOlcucu = {
   },
   kaydir,
   bas,
+  yaz: jest.fn(),
 };
 
 const yap = jest.fn(() => void tanitimDeposu.yanitla("POST", "/session/start", { duration_minutes: 5 }));
 const adim = (id: string, ek: Partial<Adim> = {}): Adim => ({ id, ekran: null, hedef: null, metin: () => `metin-${id}`, beklenen: "ileri", ...ek });
-const kaydet = (...adimlar: Adim[]) => bolumKaydet("veterinarian", "masaustu", { id: "b", baslik: "x", adimlar });
+const kaydet = (...adimlar: Adim[]) => bolumKaydet("veterinarian", "masaustu", { id: "b", baslik: () => "x", ekranlar: [], adimlar });
 
 let o: ReturnType<typeof useOgretici> = null;
 let kurulum = 0;
@@ -154,6 +155,14 @@ describe("(5) telefon (APK): şerit ve balon AKIŞTA — uygulamayı iter, hiçb
 });
 
 describe("(4) kapanış iletisi ve balon ACİL DURDUR'u örtmez", () => {
+  it("telefonda örnek metin adımı da [İleri] ile geçilir (kutuya yazılamaz, adım takılmaz)", async () => {
+    kaydet(adim("a", { hedef: "ad-kutusu", yaz: () => "Mia" }), adim("b"));
+    const u = await ciz(olcucusuz);
+    await baslat();
+    await act(async () => void fireEvent.press(u.getByTestId("ogretici-ileri")));
+    expect(o!.adim?.id).toBe("b");
+  });
+
   it.each([["web", olcucu], ["telefon", olcucusuz]])("KRİTİK (DG-8): gerçek kart sürmeye başlayınca ileti AKIŞTA, uygulamanın üstünde yer açar (%s)", async (_ad, olc) => {
     kaydet(adim("1"));
     const u = await ciz(olc);

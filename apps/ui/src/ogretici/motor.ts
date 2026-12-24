@@ -7,19 +7,28 @@
  *  - DIL-3 (Y565): her bölüm dizisinin başında İLK açılışta bir kez dil sorusu ("?" ile yeniden oynatmada SORULMAZ).
  * Bölüm (V1–V7 / VT1–VT4 A:G8.2; araştırma + ev sahibi + Gösterim B:G8.3) yalnız VERİ: `Bolum` — motor bölümden bağımsız.
  */
+import type { UserMode } from "@/context/UserModeContext";
+import type { OrnekAraclari } from "@/ogretici/ornekAraclar";
+import type { OrnekTuru } from "@/ogretici/OrnekUyari";
 import type { TanitimDurumu } from "@/ogretici/tanitimKarti";
 import type { RouteKey } from "@/types/domain";
 
 /** Adımın nasıl ilerlediği: öğeye dokunma (`hedef`) ya da balon düğmesi (İleri / Anladım / Bitir). */
 export type Beklenen = "hedef" | "ileri" | "anladim";
 
+/**
+ * Vurgulanan GERÇEK öğe: testID ya da — testID'si olmayan öğede — erişilebilir ADI (ekran okuyucu etiketi, yoksa yazısı; `kap` verilirse o
+ * testID'li kabın içinde). Ad ürünle AYNI katalog anahtarından gelir → düğmenin adı değişince hedef de değişir (kapı: bolumler testi).
+ */
+export type Hedef = string | { ad: () => string; kap?: string };
+
 export interface Adim {
   /** Kalıcı kimlik (kaldığı yer bununla değil sırayla tutulur; kimlik kapı testleri içindir). */
   id: string;
   /** Adımın ekranı — motor bu rotaya gezinir (null = olduğu yerde). */
   ekran: RouteKey | null;
-  /** Vurgulanan GERÇEK öğenin testID'si (kalıcı kapı: o ekranda VAR). null = vurgu yok (yalnız balon). */
-  hedef: string | null;
+  /** Vurgulanan GERÇEK öğe (kalıcı kapı: o ekranda VAR). null = vurgu yok (yalnız balon). */
+  hedef: Hedef | null;
   /** Balon metni — bölüm dosyası DEĞİŞMEZ anahtarla çağırır (`() => i18n.t("ogreticiVeteriner.v1.a1")`; K-3: dinamik anahtar YOK, profil başına
    *  AYRI ad alanı). Çizim anında çağrılır → dil değişince yeni dilde. */
   metin: () => string;
@@ -27,18 +36,27 @@ export interface Adim {
   /** Dokunuş adımı GERÇEKTEN oldu mu — örnek kartın durumundan (ör. seans başladı). Tanımlıysa öğeye dokunmak tek başına ilerletmez: arada
    *  onay penceresi olabilir. Adıma girerken zaten doğruysa ([‹ Geri] ile dönüş) [İleri] görünür. */
   tamam?: (tanitim: TanitimDurumu) => boolean;
-  /** Dokunuşun örnek kart üstündeki karşılığı — [Benim yerime yap] ve dokunuşun dinlenemediği telefonda [İleri] bunu yapar. */
-  yap?: () => void;
-  /** Balonun içinde «ÖRNEK» uyarı kartı (Y709: ACİL DURDUR kilidi ve teyitsiz durdurma tanıtımda SAHTELENMEZ, yalnız gösterilir). */
-  ornek?: "mandal" | "teyitsiz";
+  /** Dokunuşun örnek kart üstündeki karşılığı — [Benim yerime yap] ve dokunuşun dinlenemediği telefonda [İleri] bunu yapar;
+   *  kaldığı yerden sürdürürken önceki adımların `yap`ı yeniden uygulanır (örnek kart o adıma gelinmiş hâle gelir). */
+  yap?: (a: OrnekAraclari) => void;
+  /** Hedef metin kutusuysa ve kullanıcı BOŞ bıraktıysa [İleri] bu örnek metni yazar (web) — zorunlu alan boş kalıp sonraki "Kaydet" adımı takılmasın. */
+  yaz?: () => string;
+  /** Balonun içinde «ÖRNEK» kartı (Y709: ACİL DURDUR kilidi, teyitsiz durdurma ve yapay zekâ sonucu SAHTELENMEZ, yalnız gösterilir). */
+  ornek?: OrnekTuru;
+  /** YALNIZ Gösterim kipi (INC-A-64 (2)): adımın profili — motor o profile geçer. Normal bölümde profil değişince tanıtım kapanır. */
+  profil?: Exclude<UserMode, null>;
 }
 
 export type Cihaz = "masaustu" | "telefon";
 
 export interface Bolum {
   id: string;
-  /** Bölümün başlığı (i18n anahtarı) — Ayarlar › Yardım listesi ve "?" için. */
-  baslik: string;
+  /** Bölümün başlığı — "Tanıtımlar" listesinde (değişmez anahtarla çağrılır; K-3). */
+  baslik: () => string;
+  /** Hangi ekranların başlığındaki "?" bu bölümü oynatır. */
+  ekranlar: RouteKey[];
+  /** Başlangıç sahnesi: tanıtım açılır açılmaz (ör. örnek seans sürüyor olsun). */
+  hazirla?: (a: OrnekAraclari) => void;
   adimlar: Adim[];
 }
 
@@ -62,7 +80,7 @@ export type Eylem =
   | { tur: "atla" }
   | { tur: "cik" }
   | { tur: "yanlis" }
-  | { tur: "hedefDokundu"; hedef: string | null }
+  | { tur: "hedefDokundu"; hedef: Hedef | null }
   | { tur: "sifirla" };
 
 /** 3. yanlış dokunuşta balona [Benim yerime yap] gelir. */

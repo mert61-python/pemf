@@ -109,7 +109,7 @@ it("KRİTİK TD-3: kendiliğinden seçilen hasta profil menüsüyle geçilen pro
 
 it("KRİTİK TD-4: tanıtım açılınca VE kapanınca ekran yeniden kurulur; adım değişince kurulmaz", async () => {
   const bolum: Bolum = {
-    id: "deneme", baslik: "ogretici.oneri.baslik",
+    id: "deneme", baslik: () => "ogretici.oneri.baslik", ekranlar: [],
     adimlar: [
       { id: "a1", ekran: null, hedef: null, metin: () => "bir", beklenen: "ileri" },
       { id: "a2", ekran: null, hedef: null, metin: () => "iki", beklenen: "ileri" },
