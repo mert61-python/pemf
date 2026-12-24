@@ -143,12 +143,13 @@ describe("Y185 — profil kartı vaadi ve eşleştirme rehberi yolu GERÇEĞİ s
     }
   });
 
-  it.each(["tr", "en"])("KRİTİK (%s): eşleştirme rehberi yolu = bugünkü menü adı → kart başlığı; kod 8 KARAKTER", async (dil) => {
+  // INC-E-34 (3) (G5b5-D1): B5'ten beri kart cihaz ekranında "Telefonlar" bölümünde → yol menü → bölüm → kart.
+  it.each(["tr", "en"])("KRİTİK (%s): eşleştirme rehberi yolu = bugünkü menü adı → bölüm adı → kart başlığı; kod 8 KARAKTER", async (dil) => {
     await act(async () => {
       await i18n.changeLanguage(dil);
     });
     const metin = i18n.t("ayarlar.eslestirmeRehberi.ekranAciklama");
-    expect(metin).toContain(`${i18n.t("kabuk.menu.ayarlar")} → ${i18n.t("ayarlar.uzakErisim.baslik")}`);
+    expect(metin).toContain(`${i18n.t("kabuk.menu.ayarlar")} → ${i18n.t("ayarlar.bolum.telefonlar")} → ${i18n.t("ayarlar.uzakErisim.baslik")}`);
     expect(metin).not.toMatch(/Daha Fazla|More →|haneli|digit/);
     expect(metin).toMatch(dil === "tr" ? /8 karakterlik/ : /8-character/);
     expect(metin).not.toMatch(/\b6\b/); // eski 6 karakterlik kod anlatımı geri gelmez
