@@ -167,6 +167,15 @@
     "yuklenemediArastirma": "Örnekler yüklenemedi. Bağlantıyı kontrol edin.",
     "yuklenemediSahip": "Hayvanlarınız yüklenemedi. Bağlantıyı kontrol edin."
   },
+  "sayfa": {
+    "acEtiketi": "{{name}} sayfasını aç (bilgi, son seanslar, yapay zekâ sonucu)",
+    "duzenle": "Düzenle",
+    "seansBaslat": "▶ Seans başlat",
+    "seansYok": "Kayıtlı seans yok.",
+    "seanslarYuklenemedi": "Seanslar yüklenemedi.",
+    "sonSeanslar": "Son seanslar",
+    "tumSeanslar": "Tüm seansları Geçmiş'te gör ›"
+  },
   "sil": {
     "baslik": "Hasta Sil",
     "govde": "Bu hastayı silmek istediğinizden emin misiniz?",

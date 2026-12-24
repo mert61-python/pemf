@@ -33,7 +33,8 @@ KOK = Path(__file__).resolve().parents[1]
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-_TS = KOK / "apps" / "ui" / "src" / "screens" / "TreatmentHistoryScreen.tsx"
+# R243 D:G5b-4b (UX-024): Seans Geçmişi listesinin STATUS_ANAHTARLARI haritası utils/seansSatiri.ts'e taşındı (hasta sayfası da kullanır).
+_TS = KOK / "apps" / "ui" / "src" / "utils" / "seansSatiri.ts"
 #: SON-O.1 (22-SON inceleme): seans detay modalının KENDİ haritası var — bu kapı yalnız geçmiş ekranını taradığı için modal üç üretim
 #: durumunu (EMERGENCY_STOPPED / ABORTED_DUE_TO_POWER / HARDWARE_REJECTED) çeviremiyor, ham "Emergency_stopped" gösteriyordu.
 _TS_MODAL = KOK / "apps" / "ui" / "src" / "components" / "domain" / "SessionDetailModal.tsx"

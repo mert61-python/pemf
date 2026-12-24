@@ -1387,6 +1387,17 @@
    ],
    "not": ""
   },
+  "apps/ui/src/components/domain/HastaSayfasi.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "UX-024 (Y562, R243 D:G5b-4b) yeni dosya — hasta sayfası (metinler katalogdan)"
+  },
   "apps/ui/src/components/domain/GatewayStatusPanel.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
@@ -4785,6 +4796,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "SHP-10 (Y550, R243 D:G5b-4b) yeni dosya — Seans Geçmişi durum rengi tek kaynak (kullanıcı metni yok)"
+  },
+  "apps/ui/src/utils/seansSatiri.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "R243 D:G5b-4b yeni dosya — Seans Geçmişi satır yardımcıları TreatmentHistoryScreen'den taşındı (kullanıcı metni yok; durum anahtar haritası)"
   },
   "apps/backend/servers/ai_approval.py": {
    "yuzey": "sunucu",

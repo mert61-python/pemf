@@ -13,7 +13,7 @@ import { useOperatorOptional } from "@/context/OperatorContext";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
 import { aramaEslesir, aramaNormalize } from "@/utils/aramaNormalize";
 import { gecmisHastaSuzgeciAl } from "@/utils/gecmisHastaSuzgeci";
-import { hedefEtiketi, modEtiketi, nedenliDurum, surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
+import { hedefEtiketi, modEtiketi, surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
 import {
   inScope,
   kimlikIstemiMetni,
@@ -25,12 +25,11 @@ import {
 } from "@/utils/patientScope";
 import { useUserMode } from "@/context/UserModeContext";
 import { profilSozlugu } from "@/utils/profilSozlugu";
-import { saatMetni, tarihMetni, tarihSaatMetni } from "@/utils/tarihBicimi";
+import { saatMetni, tarihMetni } from "@/utils/tarihBicimi";
 import i18n from "i18next";
 import type { TFunction } from "i18next";
 import { gecmisBaslatmaTuruOku, type GecmisBaslatmaTuru } from "@/types/domain";
 import { bobinAyarOzeti } from "@/utils/bobinAyarAraligi";
-import { kisaSeansSaniyesi } from "@/utils/seansSuresi";
 import { seansDurumTonu, type SeansDurumTonu } from "@/utils/seansDurumTonu";
 
 /** D2.43: tekil silmede seans sunucuda yoksa (başka cihaz/hekim az önce silmiş) gösterilen metin. */
@@ -45,47 +44,10 @@ import { CSV_MAX, PDF_MAX } from "@/screens/treatmentHistorySinirlari";
 import { useTranslation } from "react-i18next";
 import { canAccess } from "@/config/access";
 
-// Backend ham seans durumlarını (İngilizce) görüntüleme için Türkçeye çevirir.
-// NOT: Yalnızca gösterim amaçlıdır; backend ham değerleri (renk/durum mantığı) değiştirilmez.
-const STATUS_ANAHTARLARI: Record<string, string> = {
-  completed: "seans.durum.completed",
-  active: "seans.durum.active",
-  running: "seans.durum.running",
-  in_progress: "seans.durum.in_progress",
-  pending: "seans.durum.pending",
-  stopped: "seans.durum.stopped",
-  interrupted: "seans.durum.interrupted",
-  aborted_recovered: "seans.durum.aborted_recovered",
-  cancelled: "seans.durum.cancelled",
-  canceled: "seans.durum.canceled",
-  error: "seans.durum.error",
-  failed: "seans.durum.failed",
-  success: "seans.durum.success",
-  // ⚠️ ÜRETİMDE KULLANILAN AMA HARİTADA OLMAYAN İKİ DURUM (2026-09-12'de bulundu):
-  // backend bunları gerçekten yazıyor (acil durdurma / güç kesintisi mutabakatı) ama
-  // harita çeviremediği için ekranda ham "Emergency_stopped" görünüyordu.
-  emergency_stopped: "seans.durum.emergency_stopped",
-  aborted_due_to_power: "seans.durum.aborted_due_to_power",
-  // ⚠️ Donanım komutu reddetti → seans HİÇ başlamadı. "Tamamlandı" yazmak,
-  // uygulanmamış bir tedaviyi uygulanmış olarak belgelemek olurdu.
-  hardware_rejected: "seans.durum.hardware_rejected",
-  // Y207 (S-D5.3): kanıtı 3 açılış boyunca okunamayan seans — süre / doz bilinmiyor (uydurulmadı).
-  aborted_duration_unknown: "seans.durum.aborted_duration_unknown"
-};
-
-type SeansZamani = { started_epoch?: number | null; session_date?: string; start_time?: string };
-/** `started_epoch` varsa ondan (yerel saat), yoksa `session_date` + `start_time` — tek çözüm (tarih / gün / saat aynı girdiden). */
-const zamanGirdisi = (s: SeansZamani): string | number =>
-  typeof s.started_epoch === "number" && Number.isFinite(s.started_epoch)
-    ? s.started_epoch * 1000
-    : `${s.session_date ?? ""} ${s.start_time ?? ""}`.trim();
-
-/** ODD K-8 · Y295: kart tarihi etkin dilin biçiminde — `started_epoch` varsa ondan, yoksa `session_date` + `start_time` (yerel saat).
- *  UX-077 (Y562): TEK biçim `utils/tarihBicimi` (TR "18.11.2026 14:47" · EN "18/11/2026 14:47", virgülsüz); bozuk değer ham. */
-export function seansTarihi(s: SeansZamani): string {
-  const g = zamanGirdisi(s);
-  return g === "" ? "" : tarihSaatMetni(g);
-}
+// Durum etiketi haritası / tarih / süre yardımcıları `utils/seansSatiri` (TEK KAYNAK — hasta sayfası UX-024 de kullanır); eski içe aktaranlar için
+// buradan yeniden dışa verilir.
+import { seansSureMetni, seansTarihi, statusEtiketi, zamanGirdisi, type SeansZamani } from "@/utils/seansSatiri";
+export { seansSureMetni, seansTarihi, statusEtiketi };
 
 /** SHP-10 (Y550): GÜNE GÖRE GRUPLU LİSTE — grup başlığı yalnız gün ("21.12.2026"), satırda yalnız saat ("23:08"). Çözülemeyen tarihin
  *  ham değeri kendi grubunda (uydurulmaz), saati boş. Gruplar listenin sırasını korur (sunucu yeniden eskiye verir). */
@@ -99,31 +61,6 @@ export function gunGruplari<T extends SeansZamani>(liste: T[]): { gun: string; s
     else gruplar.push({ gun, seanslar: [s] });
   }
   return gruplar;
-}
-
-function statusEtiketi(status?: string, neden?: string | null, kapanis?: string | null): string {
-  if (!status) return i18n.t("ai.deger.unknown");
-  const key = status.toLowerCase();
-  const anahtar = STATUS_ANAHTARLARI[key];
-  // YS2 a (B1): AI Pro durdurma nedeni → "Durduruldu (plaka kaydı)" (PDF / CSV ile aynı kaynak ve etiket).
-  if (typeof anahtar === "string") return nedenliDurum(i18n.t, i18n.t(anahtar as never) as string, neden, kapanis);
-  // Bilinmeyen durumu en azından okunaklı göster (ilk harf büyük).
-  return status.charAt(0).toUpperCase() + status.slice(1);
-}
-
-/** SHP-10: süre "gerçekleşen / planlanan" ("4 sn / 20 dk", "3 / 30 dk"); plan yoksa ya da gerçekleşen planı tutuyorsa tek değer ("30 dk").
- *  Gerçekleşen bilinmiyorsa (sürüyor / Y207 süre bilinmiyor) süre YAZILMAZ — plan gerçekleşmiş gibi gösterilmez. */
-export function seansSureMetni(
-  t: TFunction,
-  s: { duration_minutes?: number | null; treatment_duration?: string | number | null; start_time?: string; end_time?: string },
-): string | null {
-  const kisaSn = kisaSeansSaniyesi(s);
-  const planHam = Number(String(s.treatment_duration ?? "").replace(",", "."));
-  const plan = Number.isFinite(planHam) && planHam > 0 ? Math.round(planHam) : null;
-  if (kisaSn !== null) return plan ? t("seans.gecmis.sureSnPlan", { s: kisaSn, plan }) : t("seans.detay.sureSn", { s: kisaSn });
-  if (typeof s.duration_minutes !== "number" || !Number.isFinite(s.duration_minutes)) return null;
-  const sure = s.duration_minutes;
-  return plan && sure < plan ? t("seans.gecmis.sureDkPlan", { sure, plan }) : t("seans.gecmis.sureDk", { sure });
 }
 
 /** İstem 110 R1: listede aktif seans varken yedek sessiz yenileme aralığı (canlı bitiş olayı kaçarsa — WS kopuk / başka cihaz). */

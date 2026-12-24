@@ -1931,21 +1931,21 @@
    "yuzey": "arayuz",
    "anahtar": "seans.durum.emergency_stopped",
    "tur": "estop",
-   "kaynak": "apps/ui/src/screens/TreatmentHistoryScreen.tsx",
+   "kaynak": "apps/ui/src/utils/seansSatiri.ts",
    "aciklama": "seans durumu: Acil Durduruldu"
   },
   {
    "yuzey": "arayuz",
    "anahtar": "seans.durum.aborted_due_to_power",
    "tur": "bobin",
-   "kaynak": "apps/ui/src/screens/TreatmentHistoryScreen.tsx",
+   "kaynak": "apps/ui/src/utils/seansSatiri.ts",
    "aciklama": "seans durumu: Elektrik Kesintisi"
   },
   {
    "yuzey": "arayuz",
    "anahtar": "seans.durum.hardware_rejected",
    "tur": "donanim",
-   "kaynak": "apps/ui/src/screens/TreatmentHistoryScreen.tsx",
+   "kaynak": "apps/ui/src/utils/seansSatiri.ts",
    "aciklama": "seans durumu: Donanım Reddetti (seans hiç başlamadı)"
   },
   {

@@ -187,7 +187,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/screens/TreatmentHistoryScreen.tsx",
+   "dosya": "apps/ui/src/utils/seansSatiri.ts",
    "ifade": "i18n.t(anahtar as never)",
    "onek": "",
    "degerler": ["seans.durum.aborted_due_to_power", "seans.durum.aborted_recovered", "seans.durum.active", "seans.durum.canceled", "seans.durum.cancelled", "seans.durum.completed", "seans.durum.emergency_stopped", "seans.durum.error", "seans.durum.failed", "seans.durum.hardware_rejected", "seans.durum.in_progress", "seans.durum.interrupted", "seans.durum.pending", "seans.durum.running", "seans.durum.stopped", "seans.durum.success"],

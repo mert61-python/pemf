@@ -167,6 +167,15 @@
     "yuklenemediArastirma": "Samples could not be loaded. Check the connection.",
     "yuklenemediSahip": "Your animals could not be loaded. Check the connection."
   },
+  "sayfa": {
+    "acEtiketi": "Open the page of {{name}} (details, recent sessions, AI result)",
+    "duzenle": "Edit",
+    "seansBaslat": "▶ Start session",
+    "seansYok": "No sessions recorded.",
+    "seanslarYuklenemedi": "Sessions could not be loaded.",
+    "sonSeanslar": "Recent sessions",
+    "tumSeanslar": "See all sessions in History ›"
+  },
   "sil": {
     "baslik": "Delete Patient",
     "govde": "Are you sure you want to delete this patient?",

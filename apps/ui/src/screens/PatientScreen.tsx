@@ -17,7 +17,9 @@ import { useOperatorOptional } from "@/context/OperatorContext";
 import { isDesktopHost } from "@/services/desktopSession";
 import { backendBuMakinede } from "@/services/backendKonumu";
 import { useAuth } from "@/context/AuthContext";
-import { canAccess } from "@/config/access";
+import { canAccess, gecmisSekmeleri } from "@/config/access";
+import { HastaSayfasi } from "@/components/domain/HastaSayfasi";
+import { gecmisHastaSuzgeciIste } from "@/utils/gecmisHastaSuzgeci";
 import {
   canChooseScope,
   eklemeKimlikIstemiMetni,
@@ -370,6 +372,39 @@ export function PatientScreen() {
     } else {
       showToast(t("hasta.sil.topluBasarisiz"), "error");
     }
+  };
+
+  // UX-024 (Y562): karta dokununca HASTA SAYFASI (bilgi · son seanslar · son yapay zekâ sonucu · yazılı eylemler). null → kapalı.
+  const [acikHasta, setAcikHasta] = useState<Patient | null>(null);
+  // Ev sahibine seans / cihaz kaydı SIZMAZ: seans bölümü yalnız Geçmiş'te seanslar sekmesi olan profilde (`gecmisSekmeleri`, tek kaynak).
+  const seanslarGorunur = gecmisSekmeleri(userMode).includes("seanslar");
+  /** Kartın AYNI kuralıyla dolu bilgi satırları (araştırmada Grup / Not; klinikte Sahip (ev sahibinde yok) · Kilo · Yaş). */
+  const hastaBilgileri = (p: Patient): string[] =>
+    arastirmaProfili
+      ? [p.owner ? t("hasta.kart.grup", { grup: p.owner }) : "", p.vet_contact ? t("hasta.kart.not", { not: p.vet_contact }) : ""].filter(Boolean)
+      : [
+          evSahibi ? "" : `${t("hasta.kart.sahip")}${p.owner || t("hasta.kart.belirtilmemis")}`,
+          p.weight ? t("hasta.kart.kilo", { kilo: p.weight }) : "",
+          p.age ? t("hasta.kart.yas", { yas: yasMetni(p.age) }) : "",
+        ].filter(Boolean);
+
+  /** UX-024: hasta sayfası YALNIZ açıkken çizilir (kapanınca sökülür) — eylemler açık hastayla, kuralları aşağıdaki işlevlerde AYNEN. */
+  const hastaSayfasi = (h: Patient) => {
+    const ozet = sonAnalizOzeti(hastaninSonAnalizi(sonAnalizler, h));
+    return (
+      <HastaSayfasi
+        ad={h.name}
+        altBaslik={turIrk(h)}
+        bilgiler={hastaBilgileri(h)}
+        sonAnaliz={ozet ? t("hasta.kart.sonAnaliz", { ozet }) : null}
+        kapsam={{ scope: etkinScope, myEmail }}
+        onSeansBaslat={canAccess(userMode, "control") ? () => { setAcikHasta(null); handleStartSession(h); } : undefined}
+        onTumSeanslar={seanslarGorunur ? () => { gecmisHastaSuzgeciIste(h.name); setAcikHasta(null); navigateTo("gecmis"); } : undefined}
+        onDuzenle={() => { setAcikHasta(null); handleEdit(h); }}
+        onSil={() => { setAcikHasta(null); void handleDelete(h.id!); }}
+        onClose={() => setAcikHasta(null)}
+      />
+    );
   };
 
   const handleStartSession = (p: Patient) => {
@@ -754,11 +789,18 @@ export function PatientScreen() {
                     ) : (
                       <User color={colors.primary} size={24} />
                     )}
-                    <View style={styles.headerText}>
+                    {/* UX-024: kartın ad / tür alanına dokununca hasta sayfası açılır (seçim kipinde SEÇER — iki eylem aynı dokunuşa bindirilmez). */}
+                    <TouchableOpacity
+                      style={styles.headerText}
+                      onPress={() => (secim.secimModu ? secim.degistir(p.id || p.name || "") : setAcikHasta(p))}
+                      accessibilityRole="button"
+                      accessibilityLabel={secim.secimModu ? t("hasta.liste.secimEtiketi", { name: p.name }) : t("hasta.sayfa.acEtiketi", { name: p.name })}
+                      testID={`hasta-kart-${p.id || p.name}`}
+                    >
                       <Text style={styles.patientName} numberOfLines={1}>{p.name}</Text>
                       {/* SHP-12 d: tür / ırk boşken tek başına "·" yazmaz — yalnız dolu olanlar. */}
                       {turIrk(p) ? <Text style={styles.patientSub} numberOfLines={1}>{turIrk(p)}</Text> : null}
-                    </View>
+                    </TouchableOpacity>
                   </View>
                   <View style={styles.actions}>
                     {/* Seans Başlat yalnız control erişimi olan profillere (vet) — araştırma modu control'e
@@ -829,6 +871,7 @@ export function PatientScreen() {
           </TouchableOpacity>
         )}
       </View>
+      {acikHasta ? hastaSayfasi(acikHasta) : null}
     </View>
   );
 }
@@ -882,7 +925,8 @@ const styles = StyleSheet.create({
   // alt satıra iner (ad tam genişlik alır), geniş kartta tek satır kalır. Eskiden `flex: 1` (taban 0) adı simgelerin yanına sıkıştırıyordu.
   cardHeader: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: spacing.md },
   headerLeft: { flexGrow: 1, flexShrink: 1, flexBasis: AD_TABANI, minWidth: AD_TABANI, flexDirection: "row", alignItems: "center", gap: spacing.md },
-  headerText: { flex: 1, minWidth: rs(0) },
+  // UX-024: ad / tür alanı artık dokunulabilir (hasta sayfası) → dokunma tabanı.
+  headerText: { flex: 1, minWidth: rs(0), minHeight: touch.min, justifyContent: "center" },
   patientName: { color: colors.text, fontSize: typography.subtitle, fontWeight: "800" },
   patientSub: { color: colors.textMuted, fontSize: typography.small, marginTop: 2 },
   detailsRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.lg, backgroundColor: colors.bgAlt, padding: spacing.sm, borderRadius: radius.sm },
