@@ -69,6 +69,10 @@ it("KRİTİK INC-E-29: Servis bölümünde 'Kabin servisi' YÖNLENDİRİR — yo
   await ekran();
   expect(s.metin()).toContain("Kabin servisi");
   expect(s.metin()).toContain("AI Pro › Kabin kalibrasyonu › Servis");
+  // INC-E-37 (6) (Y685, erken inceleme E-G5b-5b E5b-4): B'nin Kabin kalibrasyonu kartı SEÇİLİ hedef modeli de ister (AiProPanel
+  // `arastirmaKipi && (petri || fantom)`; ilk kullanımda hedef boş) → yol Adım 1'deki ön koşulu AI Pro'nun GERÇEK kart adlarıyla söyler.
+  for (const kart of [t("ai.modul.fantomTumor.ad"), t("ai.modul.petriKuyu.ad")]) expect([kart, s.metin().includes(kart)]).toEqual([kart, true]);
+  expect(t("ayarlar.servis.kabinYol")).toMatch(/Adım 1/);
   await s.testIdTikla("servis-kabin-git");
   expect(mockBellek.current.sekme).toBe("aipro");
   expect(mockGit).toHaveBeenCalledWith("control");
@@ -110,4 +114,7 @@ it("EN: 'Cabin service' · 'AI Pro › Cabin calibration › Service' · 'Open A
   expect(s.metin()).toContain("Cabin service");
   expect(s.metin()).toContain("AI Pro › Cabin calibration › Service");
   expect(s.metin()).toContain("Open AI Pro");
+  // INC-E-37 (6): ön koşul EN'de de — AI Pro'nun EN kart adları ("Tumor Phantom" / "Well Plate") + "Step 1"
+  for (const kart of [t("ai.modul.fantomTumor.ad"), t("ai.modul.petriKuyu.ad")]) expect([kart, s.metin().includes(kart)]).toEqual([kart, true]);
+  expect(s.metin()).toContain("Step 1");
 });

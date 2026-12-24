@@ -297,7 +297,7 @@
   "servis": {
     "kabinBaslik": "Cabin service",
     "kabinGit": "Open AI Pro",
-    "kabinYol": "The field calibration package, continuing without calibration and manual calibration are in AI Pro › Cabin calibration › Service."
+    "kabinYol": "The field calibration package, continuing without calibration and manual calibration are in AI Pro › Cabin calibration › Service. The Cabin calibration card appears once Tumor Phantom or Well Plate is selected in Step 1 of AI Pro."
   },
   "sistemBilgi": {
     "baslik": "💻 System Information",

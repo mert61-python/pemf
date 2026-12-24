@@ -297,7 +297,7 @@
   "servis": {
     "kabinBaslik": "Kabin servisi",
     "kabinGit": "AI Pro'yu aç",
-    "kabinYol": "Alan kalibrasyonu paketi, kalibrasyonsuz devam ve elle kalibrasyon AI Pro › Kabin kalibrasyonu › Servis penceresindedir."
+    "kabinYol": "Alan kalibrasyonu paketi, kalibrasyonsuz devam ve elle kalibrasyon AI Pro › Kabin kalibrasyonu › Servis penceresindedir. Kabin kalibrasyonu kartı, AI Pro'da Adım 1'de Fantom Tümör ya da Petri Kuyu seçilince görünür."
   },
   "sistemBilgi": {
     "baslik": "💻 Sistem Bilgileri",
