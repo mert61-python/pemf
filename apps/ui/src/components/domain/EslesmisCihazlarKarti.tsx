@@ -17,6 +17,7 @@ import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
 import { useToast } from "@/components/ui/ToastProvider";
 import { tarihSaatMetni } from "@/utils/tarihBicimi";
+import type { UserMode } from "@/context/UserModeContext";
 
 export interface EslesmisCihaz {
   kimlik: string;
@@ -43,8 +44,9 @@ export function gorunenAd(c: EslesmisCihaz, t: TFunction): string {
   return ad;
 }
 
-/** `onKodYenilendi`: S-LE.3 — yeni eşleştirme kodu (Ayarlar ekrandaki kodu günceller). */
-export function EslesmisCihazlarKarti({ onKodYenilendi }: { onKodYenilendi?: (kod: string) => void }) {
+/** `onKodYenilendi`: S-LE.3 — yeni eşleştirme kodu (Ayarlar ekrandaki kodu günceller). `profilKipi`: INC-E-38 (3) — açıklamanın dili
+ *  (ev sahibinde "hayvanlarınızın bilgileri", araştırmada "örnek kayıtları" — sahip kararı #12; verilmezse klinik metni). */
+export function EslesmisCihazlarKarti({ onKodYenilendi, profilKipi }: { onKodYenilendi?: (kod: string) => void; profilKipi?: UserMode }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const [cihazlar, setCihazlar] = useState<EslesmisCihaz[] | null>(null);
@@ -111,7 +113,10 @@ export function EslesmisCihazlarKarti({ onKodYenilendi }: { onKodYenilendi?: (ko
         <MonitorSmartphone color={colors.primary} size={20} />
         <Text style={styles.baslik}>{t("ayarlar.eslesmisCihazlar.baslik")}</Text>
       </View>
-      <Text style={styles.aciklama}>{t("ayarlar.eslesmisCihazlar.aciklama")}</Text>
+      <Text style={styles.aciklama}>
+        {profilKipi === "pet_owner" ? t("ayarlar.eslesmisCihazlar.aciklamaEvSahibi")
+          : profilKipi === "researcher" ? t("ayarlar.eslesmisCihazlar.aciklamaArastirma") : t("ayarlar.eslesmisCihazlar.aciklama")}
+      </Text>
       {hata ? (
         <Text style={styles.hata} testID="eslesmis-hata">{t("ayarlar.eslesmisCihazlar.listeAlinamadi")}</Text>
       ) : cihazlar && cihazlar.length === 0 ? (

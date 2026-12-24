@@ -150,6 +150,27 @@ it("KARŞIT INC-E-37 (4): veterinerde ek AYNEN 'uzaktan geçersiz' (rozet nedeni
     .toEqual([true, false, false]);
 });
 
+// INC-E-38 (3) (Y686, R4a-13 MET-2): INC-E-35 Eşleşmiş cihazlar kartını ilk kez ev sahibine gösterdi; açıklaması profilden bağımsız klinik
+// "hasta verisi" diyordu (ev sahibi arayüzü her yerde "hayvan" der — INC-E-24 sınıfı). Araştırmada da "hasta" yazmaz (sahip kararı #12).
+it("KRİTİK INC-E-38 (3): Eşleşmiş cihazlar açıklaması profile göre — ev sahibinde 'hayvanlarınızın', araştırmada 'örnek'; 'hasta' YOK; veteriner AYNEN", async () => {
+  const ev = await telefonlarMetni();
+  expect([ev.includes(t("ayarlar.eslesmisCihazlar.aciklamaEvSahibi")), /hasta|patient/i.test(ev)]).toEqual([true, false]);
+  for (const [kip, anahtar] of [
+    [{ isExpert: false, isResearcher: true }, "ayarlar.eslesmisCihazlar.aciklamaArastirma"],
+    [{ isExpert: true, isResearcher: false }, "ayarlar.eslesmisCihazlar.aciklama"],
+  ] as const) {
+    await s.sok();
+    s = new Sahne();
+    mockKip = { ...kip };
+    const m = await telefonlarMetni();
+    expect([anahtar, m.includes(t(anahtar))]).toEqual([anahtar, true]);
+  }
+  for (const k of ["aciklamaEvSahibi", "aciklamaArastirma"]) {
+    expect([k, /hasta|patient/i.test(t(`ayarlar.eslesmisCihazlar.${k}`))]).toEqual([k, false]);
+    expect(t(`ayarlar.eslesmisCihazlar.${k}`)).toMatch(/ACİL DURDUR|EMERGENCY STOP/); // güvence cümlesi korunur
+  }
+});
+
 it("KRİTİK UX-057: 'Hayvanlarım' satırı Hayvanlarım ekranına geçer (Ayarlar içinde boş bölüm açmaz)", async () => {
   await ekran();
   const once = document.querySelector('[data-testid^="ayar-bolumu-"]')?.getAttribute("data-testid");
