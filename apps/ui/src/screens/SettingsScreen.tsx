@@ -799,8 +799,12 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                     >
                       <Text selectable style={styles.pairCodeText}>
                         {t("ayarlar.eslestirme.koduEtiketi")}<Text style={styles.pairCodeValue}>{pairingCode}</Text>
+                        {/* INC-E-37 (4) (E-G5b-5b DG-4 / UI-2): ev sahibinde bulut rozeti (neden + eylem) gizli → açıklamasız kırmızı
+                            "uzaktan geçersiz" yerine gerçeği söyleyen gri not: kod aynı Wi-Fi'de geçerli (LE1); uzmanlarda ek AYNEN. */}
                         {!eslestirmeKoduUzaktanGecerliMi(cloudRegistry) ? (
-                          <Text style={styles.bulutKayitHata}>{t("ayarlar.eslestirme.uzaktanGecersiz")}</Text>
+                          evSahibi
+                            ? <Text style={styles.bulutKayitBilgi}>{t("ayarlar.eslestirme.yalnizAyniAg")}</Text>
+                            : <Text style={styles.bulutKayitHata}>{t("ayarlar.eslestirme.uzaktanGecersiz")}</Text>
                         ) : null}
                       </Text>
                       <Copy color={colors.primary} size={16} />

@@ -118,6 +118,38 @@ it("KARŞIT INC-E-35: veterinerin cihaz ekranındaki 'Telefonlar' AYNEN — uzak
   ]).toEqual([true, true, true, true]);
 });
 
+// INC-E-37 (4) (Y685, erken inceleme E-G5b-5b DG-4 / E5b-3 / UI-2): INC-E-35 ev sahibinde bulut rozetini (nedeni + eylemi söyleyen satır) gizledi
+// ama kodun yanındaki kırmızı " (uzaktan geçersiz)" eki kaldı — ev sahibi açıklamasız bir arıza uyarısı görüp kodu bozuk sanabilirdi. Eki
+// gizlemek elde kalan TEK ipucunu silerdi (doğrulayıcı); ev sahibine gerçeği söyleyen not: kod yalnız aynı Wi-Fi'de geçerli (LE1).
+const KAYIT_DURUMLARI = ["secret_mismatch", "rpc_missing"] as const;
+async function telefonlarMetni() {
+  await ekran();
+  await s.testIdTikla("ayar-bolum-baglanti");
+  await s.bosalt(5);
+  return s.metin();
+}
+it.each(KAYIT_DURUMLARI)("KRİTİK INC-E-37 (4) (%s): ev sahibinin cihaz ekranında kodun yanında 'yalnız aynı Wi-Fi'de geçerli' — açıklamasız 'uzaktan geçersiz' YOK", async (durum) => {
+  mockSaglikEk = { cloudRegistry: durum };
+  const m = await telefonlarMetni();
+  expect([m.includes("AB12CD34"), m.includes(t("ayarlar.eslestirme.yalnizAyniAg").trim())]).toEqual([true, true]);
+  expect(m).not.toContain(t("ayarlar.eslestirme.uzaktanGecersiz").trim());
+  expect(t("ayarlar.eslestirme.yalnizAyniAg")).toMatch(/Wi-Fi/);
+});
+
+it("KARŞIT INC-E-37 (4): veterinerde ek AYNEN 'uzaktan geçersiz' (rozet nedeni söyler); bulut kaydı sağlamken ev sahibinde not YOK", async () => {
+  mockKip = { isExpert: true, isResearcher: false };
+  mockSaglikEk = { cloudRegistry: "secret_mismatch" };
+  const vet = await telefonlarMetni();
+  expect([vet.includes(t("ayarlar.eslestirme.uzaktanGecersiz").trim()), vet.includes(t("ayarlar.eslestirme.yalnizAyniAg").trim())]).toEqual([true, false]);
+  await s.sok();
+  s = new Sahne();
+  mockKip = { isExpert: false, isResearcher: false };
+  mockSaglikEk = { cloudRegistry: "ok" };
+  const ev = await telefonlarMetni();
+  expect([ev.includes("AB12CD34"), ev.includes(t("ayarlar.eslestirme.yalnizAyniAg").trim()), ev.includes(t("ayarlar.eslestirme.uzaktanGecersiz").trim())])
+    .toEqual([true, false, false]);
+});
+
 it("KRİTİK UX-057: 'Hayvanlarım' satırı Hayvanlarım ekranına geçer (Ayarlar içinde boş bölüm açmaz)", async () => {
   await ekran();
   const once = document.querySelector('[data-testid^="ayar-bolumu-"]')?.getAttribute("data-testid");

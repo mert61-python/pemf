@@ -137,7 +137,8 @@
     "uzakBaglanBaslik": "Connect to a remote device (code or ID)",
     "uzakBaglanEtiketi": "Connect to a remote device: pairing code or device ID",
     "uzakBaglanIpucu": "Pairing code (e.g. A3F9K2MP) or device ID",
-    "uzaktanGecersiz": " (invalid remotely)"
+    "uzaktanGecersiz": " (invalid remotely)",
+    "yalnizAyniAg": " (valid on the same Wi-Fi only)"
   },
   "eslestirmeRehberi": {
     "ayniWifi": "Are you on the same Wi-Fi?",
