@@ -63,13 +63,19 @@ jest.mock("@/tembelEkranlar", () => {
       ControlScreen: ekran("ControlScreen", () => require("@/screens/ControlScreen")), PatientScreen: ekran("PatientScreen", () => require("@/screens/PatientScreen")),
       TreatmentHistoryScreen: ekran("TreatmentHistoryScreen", () => require("@/screens/TreatmentHistoryScreen")),
       AiHistoryScreen: ekran("AiHistoryScreen", () => require("@/screens/AiHistoryScreen")), AiHubScreen: ekran("AiHubScreen", () => require("@/screens/AiHubScreen")),
-      DemaSimulatorScreen: yok, KpiDashboardScreen: yok, SensorMonitorScreen: yok, SettingsScreen: yok,
+      SettingsScreen: ekran("SettingsScreen", () => require("@/screens/SettingsScreen")),
+      DemaSimulatorScreen: yok, KpiDashboardScreen: yok, SensorMonitorScreen: yok,
     },
   };
 });
 jest.mock("@/services/config", () => ({
   ...jest.requireActual("@/services/config"),
   serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api", bridgeBaseUrl: "http://127.0.0.1:8000/api", websocketUrl: "ws://x" },
+}));
+// VT3 yalnız bildirim gösterebilen Android uygulamasında kayıtlı → telefon yürüyüşünde sahte bildirim modülü (izin verilmiş).
+let mockBildirimModulu: unknown = null;
+jest.mock("@/services/bildirimKoprusu", () => ({
+  ...jest.requireActual("@/services/bildirimKoprusu"), expoBildirimModulu: () => mockBildirimModulu, izinDurumu: async () => "verildi",
 }));
 jest.mock("lucide-react-native", () => new Proxy({}, { get: (_h, ad) => (ad === "__esModule" ? true : () => null) })); // simgeler ölçülmez
 jest.mock("expo-blur", () => ({ BlurView: () => null }));
@@ -105,7 +111,13 @@ import { bul } from "@/ogretici/olcucu";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 import { AuthGate } from "@/PemfApp";
 
-const fetchMock = jest.fn(async (_u: string, _i?: RequestInit) => ({ ok: false, status: 404, headers: { get: () => "application/json" }, text: async () => "{}", json: async () => ({}) }));
+const KOD = "A3F9K2MP";
+/** Gerçek sunucu: yalnız cihazın eşleştirme kodu (Ayarlar › Telefonlar) okunur, öteki uçlar 404. */
+const fetchMock = jest.fn(async (u: string, _i?: RequestInit) => {
+  const saglik = String(u).endsWith("/health");
+  const govde = saglik ? { status: "ok", pairingCode: KOD, deviceId: "cihaz-1" } : {};
+  return { ok: saglik, status: saglik ? 200 : 404, headers: { get: () => "application/json" }, text: async () => JSON.stringify(govde), json: async () => govde };
+});
 /** jsdom'da `Response` yok (tarayıcıda ve uygulamada var) — geçidin ham isteğe verdiği örnek yanıt (kayıtlı ayarlar) okunabilsin. */
 class JsdomYaniti {
   readonly status: number;
@@ -183,6 +195,7 @@ it.each(DURUMLAR)("KRİTİK: %s (%s, %s) — her hedef ekranda; bölüm gerçek 
   __bayrakTestiAyarla(true);
   await i18n.changeLanguage(dil);
   const [genislik, yukseklik] = PENCERE[cihaz];
+  mockBildirimModulu = cihaz === "telefon" ? {} : null;
   Object.assign(window, { innerWidth: genislik, innerHeight: yukseklik });
   Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, value: genislik });
   Object.defineProperty(document.documentElement, "clientHeight", { configurable: true, value: yukseklik });

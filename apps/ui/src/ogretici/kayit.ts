@@ -67,8 +67,12 @@ export function bolumKaydet(profil: UserMode, cihaz: Cihaz, bolum: Bolum): void 
   defter.set(a, [...liste, bolum]);
 }
 
+/** Kayıtlı bütün bölümler (kurulum koşuluna bakmadan). */
+export const kayitliBolumler = (profil: UserMode, cihaz: Cihaz): Bolum[] => defter.get(`${profil}:${cihaz}`) ?? [];
+
+/** Şu an oynatılabilen bölümler: koşulu tutmayan (öğeleri bu kurulumda olmayan) bölüm listelenmez. */
 export function bolumler(profil: UserMode | null, cihaz: Cihaz): Bolum[] {
-  return profil ? defter.get(`${profil}:${cihaz}`) ?? [] : [];
+  return profil ? kayitliBolumler(profil, cihaz).filter((b) => b.kosul?.() !== false) : [];
 }
 
 /** Yalnız TEST: defteri boşalt. */

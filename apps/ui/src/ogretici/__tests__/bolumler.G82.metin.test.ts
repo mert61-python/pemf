@@ -4,17 +4,22 @@
  * bölüm ≤ 10 adım · balon ≤ 20 sözcük · kimlikler tekil ve bölüm adıyla başlar · her metin TR + EN dolu ve FARKLI · dokunuş adımının hedefi var.
  * + bölümler TEK noktadan kaydedilir (INC-A-64 (1)): uygulama yüklenince defter dolu, ikinci kayıt çoğaltmaz.
  */
+let mockModul: unknown = null;
+jest.mock("@/services/bildirimKoprusu", () => ({ expoBildirimModulu: () => mockModul }));
+
+import { Platform } from "react-native";
 import i18n from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { bolumleriKaydet } from "@/ogretici/bolumler";
-import { bolumler, defteriBosalt } from "@/ogretici/kayit";
+import { bolumler, defteriBosalt, kayitliBolumler } from "@/ogretici/kayit";
 import type { Bolum, Cihaz } from "@/ogretici/motor";
 import { ornekAraclari } from "@/ogretici/ornekAraclar";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
+import { serviceConfig } from "@/services/config";
 
 const PROFILLER = ["veterinarian", "researcher", "pet_owner"] as const;
 const CIHAZLAR: Cihaz[] = ["masaustu", "telefon"];
-const hepsi = (): [string, Bolum][] => PROFILLER.flatMap((p) => CIHAZLAR.flatMap((c) => bolumler(p, c).map((b) => [`${p}/${c}/${b.id}`, b] as [string, Bolum])));
+const hepsi = (): [string, Bolum][] => PROFILLER.flatMap((p) => CIHAZLAR.flatMap((c) => kayitliBolumler(p, c).map((b) => [`${p}/${c}/${b.id}`, b] as [string, Bolum])));
 const dilde = async (dil: string, f: () => string) => {
   await i18n.changeLanguage(dil);
   return f();
@@ -32,8 +37,38 @@ afterAll(async () => {
 });
 
 it("veteriner bölümleri iki cihazda da kayıtlı, sırasıyla ve bir kez", () => {
-  expect(bolumler("veterinarian", "masaustu").map((b) => b.id)).toEqual(["v1", "v2", "v3", "v4", "v5", "v7"]);
-  expect(bolumler("veterinarian", "telefon").map((b) => b.id)).toEqual(["vt1", "vt2", "vt4"]);
+  expect(kayitliBolumler("veterinarian", "masaustu").map((b) => b.id)).toEqual(["v1", "v2", "v3", "v4", "v5", "v6", "v7"]);
+  expect(kayitliBolumler("veterinarian", "telefon").map((b) => b.id)).toEqual(["vt1", "vt2", "vt3", "vt4"]);
+});
+
+describe("KRİTİK: bölüm yalnız öğeleri o kurulumda VARSA listelenir (geç gelen bilgi: her soruşta yeniden bakılır)", () => {
+  const listede = (id: string, c: Cihaz) => bolumler("veterinarian", c).some((b) => b.id === id);
+  const adres = serviceConfig.apiBaseUrl;
+  const isletim = Platform.OS;
+  const kur = (os: string, taban: string) => {
+    Object.defineProperty(Platform, "OS", { configurable: true, value: os });
+    serviceConfig.apiBaseUrl = taban;
+  };
+  afterEach(() => {
+    kur(isletim, adres);
+    mockModul = null;
+  });
+
+  it.each([
+    ["cihazın kendi ekranı", "web", "http://127.0.0.1:8000/api", true],
+    ["tarayıcıdan uzaktan", "web", "http://192.168.1.20:8000/api", false],
+    ["telefon / tablet uygulaması (taban keşiften önce loopback)", "android", "http://127.0.0.1:8000/api", false],
+  ])("V6 (telefonu bağlama): %s", (_ad, os, taban, beklenen) => {
+    kur(os, taban);
+    expect(listede("v6", "masaustu")).toBe(beklenen);
+    expect(listede("v7", "masaustu")).toBe(true);
+  });
+
+  it("VT3 (bildirimler): yalnız bildirim gösterebilen uygulamada", () => {
+    expect(listede("vt3", "telefon")).toBe(false);
+    mockModul = {};
+    expect(listede("vt3", "telefon")).toBe(true);
+  });
 });
 
 it("her bölüm: ≤ 10 adım, en az bir '?' ekranı; adım kimlikleri tekil ve bölümün adıyla; dokunuş adımının hedefi var", () => {

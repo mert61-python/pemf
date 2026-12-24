@@ -55,6 +55,8 @@ export interface Bolum {
   baslik: () => string;
   /** Hangi ekranların başlığındaki "?" bu bölümü oynatır. */
   ekranlar: RouteKey[];
+  /** Bu kurulumda oynatılabilir mi (ör. yalnız cihazın kendi ekranında olan bölüm). Liste her çizimde yeniden sorar; yoksa her yerde. */
+  kosul?: () => boolean;
   /** Başlangıç sahnesi: tanıtım açılır açılmaz (ör. örnek seans sürüyor olsun). */
   hazirla?: (a: OrnekAraclari) => void;
   adimlar: Adim[];

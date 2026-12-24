@@ -1,16 +1,19 @@
 // Author: mertaygn, cglrgrkn
 /**
- * VETERİNER BÖLÜMLERİ (senaryo §3 / §4) — yalnız VERİ. Bilgisayar V1–V5 + V7, telefon VT1 / VT2 / VT4. Ad alanı `ogreticiVeteriner`.
+ * VETERİNER BÖLÜMLERİ (senaryo §3 / §4) — yalnız VERİ. Bilgisayar V1–V7, telefon VT1–VT4. Ad alanı `ogreticiVeteriner`.
  *
  * - Hedefler ekrandaki GERÇEK öğeler: testID, yoksa ürünle AYNI anahtardan okunan erişilebilir ad. Kapı `bolumler.G82.hedefler` her adımı
  *   gerçek ekranda dolaşır (TR + EN) → düğme kalkarsa / adı değişirse KIRMIZI.
  * - ACİL DURDUR yalnız GÖSTERİLİR (basılması istenmez) ve seans sürerken, Durdur'dan ÖNCE anlatılır; kilit ve teyitsiz durdurma «ÖRNEK» kartla (Y709).
  * - Yapay zekâ sonucu da «ÖRNEK» kartla: kullanıcının seçeceği gerçek fotoğrafa uydurma sonuç verilmez (istek tanıtımda gönderilmez).
  */
+import { Platform } from "react-native";
 import i18n from "@/i18n";
 import { bolumKaydet } from "@/ogretici/kayit";
 import type { Adim, Bolum, Hedef } from "@/ogretici/motor";
 import { ORNEK_GECMIS_KIMLIGI, ORNEK_HASTA_KIMLIGI, tanitimDeposu, type TanitimDurumu } from "@/ogretici/tanitimKarti";
+import { backendBuMakinede } from "@/services/backendKonumu";
+import { expoBildirimModulu } from "@/services/bildirimKoprusu";
 
 const ornekHastaAdi = () => tanitimDeposu.durum().hastalar.find((h) => h.id === ORNEK_HASTA_KIMLIGI)?.name;
 const seansSuruyor = (d: TanitimDurumu) => d.seans !== null;
@@ -120,6 +123,19 @@ const V5: Bolum = {
   ],
 };
 
+/** Eşleştirme kodu ve bağlı telefonlar yalnız cihazın KENDİ ekranında (Ayarlar'daki `cihazEkrani` ile aynı koşul). */
+const V6: Bolum = {
+  id: "v6",
+  baslik: () => i18n.t("ogreticiVeteriner.v6.baslik"),
+  ekranlar: ["settings"],
+  kosul: () => Platform.OS === "web" && backendBuMakinede(),
+  adimlar: [
+    { id: "v6.a1", ekran: "settings", hedef: "ayar-bolum-baglanti", metin: () => i18n.t("ogreticiVeteriner.v6.a1"), beklenen: "hedef" },
+    { id: "v6.a2", ekran: "settings", hedef: "eslestirme-kodu-tek-kullanimlik", metin: () => i18n.t("ogreticiVeteriner.v6.a2"), beklenen: "ileri" },
+    { id: "v6.a3", ekran: "settings", hedef: null, metin: () => i18n.t("ogreticiVeteriner.v6.a3"), beklenen: "ileri" },
+  ],
+};
+
 const V7: Bolum = {
   id: "v7",
   baslik: () => i18n.t("ogreticiVeteriner.v7.baslik"),
@@ -166,6 +182,18 @@ const VT2: Bolum = {
   ],
 };
 
+/** Ayarlar › Bildirimler yalnız bildirim gösterebilen Android uygulamasında var. */
+const VT3: Bolum = {
+  id: "vt3",
+  baslik: () => i18n.t("ogreticiVeteriner.vt3.baslik"),
+  ekranlar: ["settings"],
+  kosul: () => expoBildirimModulu() !== null,
+  adimlar: [
+    { id: "vt3.a1", ekran: "settings", hedef: "ayar-bolum-bildirimler", metin: () => i18n.t("ogreticiVeteriner.vt3.a1"), beklenen: "hedef" },
+    { id: "vt3.a2", ekran: "settings", hedef: "bildirim-tercih-seans", metin: () => i18n.t("ogreticiVeteriner.vt3.a2"), beklenen: "ileri" },
+  ],
+};
+
 const VT4: Bolum = {
   id: "vt4",
   baslik: () => i18n.t("ogreticiVeteriner.vt4.baslik"),
@@ -179,8 +207,8 @@ const VT4: Bolum = {
   ],
 };
 
-export const VETERINER_BILGISAYAR: readonly Bolum[] = [V1, V2, V3, V4, V5, V7];
-export const VETERINER_TELEFON: readonly Bolum[] = [VT1, VT2, VT4];
+export const VETERINER_BILGISAYAR: readonly Bolum[] = [V1, V2, V3, V4, V5, V6, V7];
+export const VETERINER_TELEFON: readonly Bolum[] = [VT1, VT2, VT3, VT4];
 
 export function kaydetVeteriner(): void {
   VETERINER_BILGISAYAR.forEach((b) => bolumKaydet("veterinarian", "masaustu", b));

@@ -46,6 +46,12 @@
     "a6": "Yüz tam görünmüyorsa puan verilmez. Karşıdan yeniden çekin. Bölüm bitti!",
     "baslik": "Yapay zekâ ile değerlendirme"
   },
+  "v6": {
+    "a1": "Seansı telefondan izlemek için telefonu bir kez bağlarsınız. Telefonlar'a dokunun.",
+    "a2": "Telefonda PEMF Vet uygulamasını açın, hemen üstteki eşleştirme kodunu girin. Her kod bir kez kullanılır.",
+    "a3": "Bağlanan telefonlar altta listelenir. Kaybolan telefonu \"Kaldır\" ile çıkarırsınız; tanıtımda çıkarılmaz. Bölüm bitti!",
+    "baslik": "Telefonu bağlama"
+  },
   "v7": {
     "a1": "Sık kullandığınız ayarı kaydeder, sonra tek dokunuşla getirirsiniz. Kayıtlı ayarım sekmesine dokunun.",
     "a2": "Ayarı anlatan bir ad yazın; hayvan adı yazmayın. Kaydedilecek değerler hemen yukarıda.",
@@ -67,6 +73,11 @@
     "a3": "Değerleri görün, başlatın. Tanıtımda bobin çalışmaz.",
     "a4": "Seans kartı en üstte açıldı; Durdur da burada. Bölüm bitti!",
     "baslik": "Telefondan seans başlatma"
+  },
+  "vt3": {
+    "a1": "Seans bitince, kesilince ya da ACİL DURDUR'da telefonunuza haber gelir. Bildirimler'e dokunun.",
+    "a2": "Bildirimler bölümünde hangi haberlerin geleceğini seçin; izin istenirse \"İzin ver\"e dokunun. Hasta adı yazmaz. Bölüm bitti!",
+    "baslik": "Telefona gelen bildirimler"
   },
   "vt4": {
     "a1": "Biten seanslar alt menüdeki Geçmiş'te. Dokunun.",

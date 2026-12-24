@@ -46,6 +46,12 @@
     "a6": "If the whole face is not visible, no score is given. Retake it from the front. End of this part!",
     "baslik": "AI assessment"
   },
+  "v6": {
+    "a1": "Connect your phone once to follow sessions on it. Tap Phones.",
+    "a2": "Open the PEMF Vet app on the phone and enter the pairing code just above. Each code works once.",
+    "a3": "Connected phones are listed below. \"Remove\" takes out a lost phone, but not in the tour. End of this part!",
+    "baslik": "Connecting a phone"
+  },
   "v7": {
     "a1": "Save a setting you use often and bring it back with one tap. Tap the Saved presets tab.",
     "a2": "Type a name that describes the setting, not a pet's name. The values to be saved are just above.",
@@ -67,6 +73,11 @@
     "a3": "Check the values and start. No coil runs in the tour.",
     "a4": "The session card opened at the top; Stop is here too. End of this part!",
     "baslik": "Starting a session on the phone"
+  },
+  "vt3": {
+    "a1": "Your phone alerts you when a session ends, is interrupted or EMERGENCY STOP is applied. Tap Notifications.",
+    "a2": "In Notifications, choose which alerts you get; if asked, tap \"Allow\". No patient name is shown. End of this part!",
+    "baslik": "Notifications on the phone"
   },
   "vt4": {
     "a1": "Finished sessions are in History in the bottom menu. Tap it.",
