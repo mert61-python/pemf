@@ -332,7 +332,7 @@ export function AiHubScreen() {
   const { selectedPatient } = useAppNav();
   const { session } = useAuth();
   // null = hepsi kapalı (akordeon). Karta tıkla → altında açılır; tekrar tıkla → kapanır.
-  const { research } = useEntitlement();
+  const { research, loading: hakYukleniyor, dogrulanamadi: hakDogrulanamadi } = useEntitlement();
   const [upgradeFor, setUpgradeFor] = useState<UpgradeFeature | null>(null);
   // ⚠️ ÇOKLU AÇIK MODÜL (saha bildirimi 2026-08-12). Eskiden `activeModule` TEK bir modül
   // tutuyordu: ikinci modüle dokunulduğunda birincinin gövdesi KAPANIYOR, geriye yalnız başlığı
@@ -461,8 +461,9 @@ export function AiHubScreen() {
             <Trans i18nKey="ai.hub.ilkAnalizNotu" components={{ kalin: <Text style={styles.aiWelcomeBold} /> }} />
           </Text>
         </View>
-        {/* UX-049: kilit nedeni kart başına değil, ızgaranın üstünde BİR kez. */}
-        {MODULES.some((m) => m.modes.includes("researcher") && !research) && (
+        {/* UX-049: kilit nedeni kart başına değil, ızgaranın üstünde BİR kez. VG-2 (GEÇ GELEN VERİ): yalnız hak BİLİNİYORKEN — yüklenirken /
+            Y58 "doğrulanamadı"da varsayılan hak research=false olur, eklentisi olana "kurulu değil" denmez; hak gelince yeniden çizilir. */}
+        {!hakYukleniyor && !hakDogrulanamadi && MODULES.some((m) => m.modes.includes("researcher") && !research) && (
           <Text testID="eklenti-aciklama" style={styles.moduleDesc}>{t("ai.hub.eklentiAciklama")}</Text>
         )}
         <View style={styles.moduleGrid}>
