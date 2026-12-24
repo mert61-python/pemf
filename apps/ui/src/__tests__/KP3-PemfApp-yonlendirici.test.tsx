@@ -19,7 +19,8 @@ jest.mock("@/context/LiveDataContext", () => ({
 jest.mock("@/context/EntitlementContext", () => ({ EntitlementProvider: ({ children }: { children: unknown }) => children }));
 jest.mock("@/context/UserModeContext", () => ({ UserModeProvider: ({ children }: { children: unknown }) => children, useUserMode: () => ({ userMode: mockKip }) }));
 jest.mock("@/context/OperatorContext", () => ({ OperatorProvider: ({ children }: { children: unknown }) => children }));
-jest.mock("@/context/AppNavContext", () => ({ AppNavProvider: ({ children }: { children: unknown }) => children }));
+// INC-A-40 X-2: Geçmiş kabuğu AppNav'dan tek kullanımlık açılış sekmesi isteğini okur (sağlayıcısız: istek yok → varsayılan sekme).
+jest.mock("@/context/AppNavContext", () => ({ AppNavProvider: ({ children }: { children: unknown }) => children, useAppNav: () => ({}) }));
 let mockKabuk: { activeRoute: string; onRouteChange: (r: string) => void } | null = null;
 jest.mock("@/components/ui/AppShell", () => ({
   AppShell: (p: { activeRoute: string; onRouteChange: (r: string) => void; children: unknown }) => { mockKabuk = p; return p.children; },
