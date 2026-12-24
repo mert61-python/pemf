@@ -300,13 +300,15 @@ interface AiResult {
 /**
  * UX-069 (B6, istem 136B G5b-4a): BAŞARISIZ görüntü sonucu Geçmiş'e YAZILMAZ — her deneme yazılıyordu (gerçek kullanımda 12 kaydın 4'ü
  * "yüz bulunamadı", biri yanlış görüntüye "9/10"); kayıtlar Geçmiş'te ve hayvan kartında uyarısız duruyordu. Başarısız = yüz bulunamadı
- * (FGS: detected false / puan yok / < 0 — `fgsBandi`), kedi bulunamadı (segmentasyon `cat_count` 0), termal girdi doğrulanamadı (yanlış
- * görüntü). Sonuç ekranda AYNEN gösterilir (neden + yeniden dene); yalnız kayda gitmez.
+ * (FGS: detected false / puan yok / < 0 — `fgsBandi`), kedi bulunamadı (segmentasyon `cat_count` 0), termal girdi KESİN uyumsuz (yanlış
+ * görüntü; kapı açıkken sunucu zaten 422 döner — savunma). Sonuç ekranda AYNEN gösterilir (neden + yeniden dene); yalnız kayda gitmez.
+ * INC-B-34 (4) DOG-2 / G5b4a-02 (Y688): termal "doğrulanamadı" (akromatik beyaz-sıcak, kararsız palet, kapı kapalı, ölçülemedi) SG.G4'ün
+ * bilerek GEÇİRDİĞİ meşru girdidir — kayda uyarı ekiyle (`summarizeVision`) YAZILIR; eskiden sessizce hiç yazılmıyordu.
  */
 function basarisizGorselSonuc(d: any): boolean {
   if (d?.fgs_total !== undefined) return fgsBandi(d) === "tespitYok";
   if (d?.cat_count !== undefined) return !(d.cat_count > 0);
-  return d?.prediction?.label ? d?.girdi_dogrulama?.dogrulandi === false : false;
+  return d?.prediction?.label ? d?.girdi_dogrulama?.durum === "uyumsuz" : false;
 }
 
 /**
@@ -320,8 +322,8 @@ const paylasimModulu = (): typeof import("@/services/dosyaIndir") => require("@/
 function summarizeVision(d: any): string {
   if (d?.fgs_total !== undefined) return `FGS ${d.fgs_total}/10${d?.pain_level ? ` (${trValue(d.pain_level)})` : ""}`;
   if (d?.cat_count !== undefined) return `${d.cat_count} kedi tespit edildi`;
-  // UX-069: termal girdi doğrulanamadıysa kayıt YAZILMAZ (`basarisizGorselSonuc`) → özetin "doğrulanamadı" eki kalktı
-  if (d?.prediction?.label) return `Termal: ${trValue(d.prediction.label)}`;
+  // DOG-2: doğrulanamayan (meşru) termal girdi kayda YAZILIR, özetin ekiyle (PDF uyarı dalı `ai_rapor_ogeleri` bunu okur)
+  if (d?.prediction?.label) return `Termal: ${trValue(d.prediction.label)}${d?.girdi_dogrulama?.dogrulandi === false ? " · girdi termal olarak doğrulanamadı" : ""}`;
   if (d?.counts) return `Eritrosit ${d.counts["erythrocyte"] ?? "?"} / Retikülosit ${(d.counts["punctate reticulocyte"] ?? 0) + (d.counts["aggregate reticulocyte"] ?? 0)}`;
   return "Analiz tamamlandı";
 }

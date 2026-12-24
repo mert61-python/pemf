@@ -120,8 +120,9 @@ describe("UX-069 — başarısız görüntü sonucu Geçmiş'e yazılmaz", () =>
   it.each([
     ["yüz bulunamadı (FGS detected:false)", "ai.modul.yuzAgrisi.ad", "/ai/vision/landmark", { status: "success", detected: false, fgs_total: null }],
     ["kedi bulunamadı (segmentasyon 0)", "ai.modul.segmentasyon.ad", "/ai/vision/segmentation", { status: "success", cat_count: 0, detections: [] }],
-    ["termal girdi doğrulanamadı", "ai.modul.termal.ad", "/ai/vision/thermal",
-      { status: "success", prediction: { label: "Healthy", confidence: 0.9 }, girdi_dogrulama: { dogrulandi: false, uyari: "Görüntü termal değil." } }],
+    // INC-B-34 DOG-2 (Y688): yalnız KESİN uyumsuz termal (savunma — kapı açıkken 422) kayıt dışı; "doğrulanamadı" meşru girdi aşağıda YAZILIR
+    ["termal girdi KESİN uyumsuz", "ai.modul.termal.ad", "/ai/vision/thermal",
+      { status: "success", prediction: { label: "Healthy", confidence: 0.9 }, girdi_dogrulama: { durum: "uyumsuz", dogrulandi: false, uyari: "Görüntü termal değil." } }],
   ])("KRİTİK: hekim — %s → kayıt YOK", async (_ad, modul, uc, yanit) => {
     await analizEt("veterinarian", modul, "ai.ortak.dosyaSec", foto("X"), "ai.fgs.analiziBaslat", uc, [yanit]);
     expect(kayitSayisi()).toBe(0);
@@ -135,6 +136,22 @@ describe("UX-069 — başarısız görüntü sonucu Geçmiş'e yazılmaz", () =>
   ])("KARŞIT: hekim — %s → TEK kayıt", async (_ad, modul, uc, yanit) => {
     await analizEt("veterinarian", modul, "ai.ortak.dosyaSec", foto("X"), "ai.fgs.analiziBaslat", uc, [yanit]);
     expect(kayitSayisi()).toBe(1);
+  });
+
+  // INC-B-34 (4) DOG-2 / G5b4a-02: SG.G4'ün GEÇİRDİĞİ doğrulanamayan termal (beyaz-sıcak akromatik · kararsız palet · kapı kapalı · ölçülemedi)
+  // Geçmiş'e sessizce DÜŞMEZ — TEK kayıt, özet "· girdi termal olarak doğrulanamadı" ekiyle.
+  it.each([["akromatik"], ["kararsiz"], ["kapali"], ["unknown"]])("KRİTİK: hekim — termal doğrulanamadı (%s) → TEK kayıt, özet uyarı ekli", async (durum) => {
+    await analizEt("veterinarian", "ai.modul.termal.ad", "ai.ortak.dosyaSec", foto("X"), "ai.fgs.analiziBaslat", "/ai/vision/thermal",
+      [{ status: "success", prediction: { label: "Healthy", confidence: 0.9 }, girdi_dogrulama: { durum, dogrulandi: false, uyari: "Girdi termal olarak doğrulanamadı." } }]);
+    expect(kayitSayisi()).toBe(1);
+    expect(sonKayitOzeti()).toContain("girdi termal olarak doğrulanamadı");
+  });
+
+  it("KARŞIT: termal doğrulandı → özette 'doğrulanamadı' eki YOK", async () => {
+    await analizEt("veterinarian", "ai.modul.termal.ad", "ai.ortak.dosyaSec", foto("X"), "ai.fgs.analiziBaslat", "/ai/vision/thermal",
+      [{ status: "success", prediction: { label: "Healthy", confidence: 0.9 }, girdi_dogrulama: { durum: "termal_paleti", dogrulandi: true } }]);
+    expect(kayitSayisi()).toBe(1);
+    expect(sonKayitOzeti()).not.toContain("doğrulanamadı");
   });
 
   it("KRİTİK: ev sahibi — yüz bulunamadı → kayıt YOK; KARŞIT FGS 2 → tek kayıt", async () => {
