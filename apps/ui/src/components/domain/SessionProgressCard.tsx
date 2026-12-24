@@ -138,7 +138,8 @@ export function SessionProgressCard({
     // SHP-17: SONSUZ nabız kalktı (telefonda boşta ~66 kare / sn, bir çekirdeğin %26–41'i) → seans başlayınca / veri tazelenince 2 atım.
     const loop = RNAnimated.loop(
       RNAnimated.sequence([
-        RNAnimated.timing(pulseAnim, { toValue: 1.08, duration: 1000, easing: RNEasing.ease, useNativeDriver: true }),
+        // INC-A-27: nabız YALNIZ durum noktasında (8 px'te 1,08 görünmez → 1,5); kart ölçeklenmez (komşu karta değmez).
+        RNAnimated.timing(pulseAnim, { toValue: 1.5, duration: 1000, easing: RNEasing.ease, useNativeDriver: true }),
         RNAnimated.timing(pulseAnim, { toValue: 1.0, duration: 1000, easing: RNEasing.ease, useNativeDriver: true }),
       ]),
       { iterations: 2 },
@@ -158,11 +159,11 @@ export function SessionProgressCard({
   }
 
   return (
-    <RNAnimated.View style={[styles.card, { transform: [{ scale: pulseAnim }] }]}>
+    <View style={styles.card}>
       {/* Header */}
       <View style={styles.header}>
         <View style={[styles.activeBadge, stale && styles.staleBadge]}>
-          <View style={[styles.pulseDot, stale && styles.staleDot]} />
+          <RNAnimated.View testID="seans-nabiz-noktasi" style={[styles.pulseDot, stale && styles.staleDot, { transform: [{ scale: pulseAnim }] }]} />
           <Text style={[styles.activeBadgeText, stale && styles.staleBadgeText]}>
             {stale ? t("seans.kart.veriDogrulanmadi") : t("seans.kart.aktifSeans")}
           </Text>
@@ -258,7 +259,7 @@ export function SessionProgressCard({
           </Text>
         </TouchableOpacity>
       </View>
-    </RNAnimated.View>
+    </View>
   );
 }
 
