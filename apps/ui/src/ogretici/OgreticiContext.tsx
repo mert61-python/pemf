@@ -11,12 +11,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useDilSecimi } from "@/components/domain/DilSecimKarti";
 import { useAppNav } from "@/context/AppNavContext";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useUserMode } from "@/context/UserModeContext";
 import { useResponsive } from "@/hooks/useResponsive";
-import type { Dil } from "@/i18n/dil";
 import { BOS_KAYIT, bolumler, kaydiOku, kaydiYaz, sonucuIsle, type OgreticiKaydi } from "@/ogretici/kayit";
 import { BOS_MOTOR, etkinAdim, motor, type Adim, type Bolum, type Cihaz, type MotorDurumu } from "@/ogretici/motor";
 import { tanitimDeposu, tanitimEngeli, useTanitimDurumu, type TanitimEngeli, type TanitimKapanisi } from "@/ogretici/tanitimKarti";
@@ -40,7 +38,8 @@ export interface OgreticiDegeri {
   cik: () => void;
   yanlis: () => void;
   hedefDokundu: (hedef: string) => void;
-  dilSec: (d: Dil) => Promise<void>;
+  /** DIL-3: dil SEÇİLDİ (seçimi katmanın dil balonu Ayarlar'daki `useDilSecimi().sec` ile yaptı — tanıtım geçidi KAPALIYKEN) → tanıtım açılır. */
+  dilSecildi: () => void;
   oneriyiKapat: () => void;
   kapanisiOkundu: () => void;
 }
@@ -53,7 +52,6 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
   const { navigateTo } = useAppNav();
   const { gercekSnapshot, snapshot, donanimBelirsiz } = useLiveData();
   const { isCompact } = useResponsive();
-  const { sec } = useDilSecimi();
   const tanitim = useTanitimDurumu();
   const [durum, gonder] = useReducer(motor, BOS_MOTOR);
   const [kayit, setKayit] = useState<OgreticiKaydi | null>(null);
@@ -111,15 +109,11 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
     [engel, liste, ornekDil],
   );
 
-  const dilSec = useCallback(
-    async (d: Dil) => {
-      await sec(d); // Ayarlar'daki AYNI yol (pemf.dil + masaüstünde sunucuya) — tanıtım geçidi henüz KAPALI
-      // Engel YENİDEN denetlenir: dil sorusu açıkken gerçek kart sürmeye başladıysa tanıtım AÇILMAZ, öğretici kapanır.
-      if (tanitimDeposu.ac(engel, ornekDil()) === null) gonder({ tur: "dilSecildi" });
-      else gonder({ tur: "cik" });
-    },
-    [sec, ornekDil, engel],
-  );
+  const dilSecildi = useCallback(() => {
+    // Engel YENİDEN denetlenir: dil sorusu açıkken gerçek kart sürmeye başladıysa tanıtım AÇILMAZ, öğretici kapanır.
+    if (tanitimDeposu.ac(engel, ornekDil()) === null) gonder({ tur: "dilSecildi" });
+    else gonder({ tur: "cik" });
+  }, [ornekDil, engel]);
 
   // Adımın ekranına gez (adım değişince).
   const adim = etkinAdim(durum);
@@ -167,11 +161,11 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
       cik: () => gonder({ tur: "cik" }),
       yanlis: () => gonder({ tur: "yanlis" }),
       hedefDokundu: (hedef: string) => gonder({ tur: "hedefDokundu", hedef }),
-      dilSec,
+      dilSecildi,
       oneriyiKapat: () => kayitGuncelle((k) => ({ ...k, oneriKapandi: true })),
       kapanisiOkundu: () => tanitimDeposu.kapanisiOkundu(),
     }),
-    [durum, adim, cihaz, liste, engel, kayit, kapanis, baslat, dilSec, kayitGuncelle],
+    [durum, adim, cihaz, liste, engel, kayit, kapanis, baslat, dilSecildi, kayitGuncelle],
   );
 
   return <OgreticiContext.Provider value={deger}>{children}</OgreticiContext.Provider>;

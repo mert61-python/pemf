@@ -197,3 +197,33 @@ describe("IlkGirisAdKlinik — INC-E-34 (3)", () => {
     expect(mockGuncelle).not.toHaveBeenCalled(); // ara kutu kaydetmez
   });
 });
+
+// INC-A-46 (Y686 · R4a-13 VG-2 · GEÇ GELEN VERİ): ön doldurma ve "ad değişmediyse yazma" tabanı yalnız İLK çizimdeki profilden alınıyordu.
+describe("INC-A-46 — profil kart çizildikten SONRA gelir", () => {
+  it("KRİTİK SIRA: profilsiz çizim → profil gelir → kutular dolar; dokunmadan Kaydet adı YAZMAZ (taban yeni profil)", async () => {
+    const onBitti = jest.fn();
+    const u = render(<IlkGirisAdKlinik kip="veterinarian" profil={null} onBitti={onBitti} />);
+    expect(u.getByLabelText(t("ayarlar.ilkGiris.adEtiketi")).props.value).toBe("");
+    u.rerender(<IlkGirisAdKlinik kip="veterinarian" profil={{ full_name: "Ada  Demir", clinic_name: "" }} onBitti={onBitti} />);
+    expect(u.getByLabelText(t("ayarlar.ilkGiris.adEtiketi")).props.value).toBe("Ada Demir");
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.ilkGiris.klinikEtiketi")), "Pati");
+    await act(async () => {
+      fireEvent.press(u.getByTestId("ilk-giris-kaydet"));
+    });
+    expect(mockGuncelle).toHaveBeenCalledWith({ clinic_name: "Pati" });
+  });
+
+  it("KARŞIT: kullanıcının ELLE yazdığı ad / kurum geç gelen profille EZİLMEZ (taban yine güncellenir)", async () => {
+    const onBitti = jest.fn();
+    const u = render(<IlkGirisAdKlinik kip="researcher" profil={undefined} onBitti={onBitti} />);
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.ilkGiris.adEtiketi")), "Ada Nur Demir");
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.ilkGiris.kurumEtiketi")), "İKÇÜ");
+    u.rerender(<IlkGirisAdKlinik kip="researcher" profil={{ full_name: "Eski Ad", institution: "Eski Kurum" }} onBitti={onBitti} />);
+    expect(u.getByLabelText(t("ayarlar.ilkGiris.adEtiketi")).props.value).toBe("Ada Nur Demir");
+    expect(u.getByLabelText(t("ayarlar.ilkGiris.kurumEtiketi")).props.value).toBe("İKÇÜ");
+    await act(async () => {
+      fireEvent.press(u.getByTestId("ilk-giris-kaydet"));
+    });
+    expect(mockGuncelle).toHaveBeenCalledWith({ first_name: "Ada Nur", last_name: "Demir", full_name: "Ada Nur Demir", institution: "İKÇÜ" });
+  });
+});

@@ -246,6 +246,11 @@ describe("sahte kart — anlık görüntü ve seans yaşam döngüsü", () => {
     expect(yollar()).toEqual(["/patients/x"]);
   });
 
+  it("örnek adlar yalnız çağırandan: verilmezse BOŞ (yerleşik ad yok — K-2)", async () => {
+    tanitimDeposu.ac(null);
+    expect((await apiGet<{ data: { name: string; species: string }[] }>("/patients", { data: [] })).data[0]).toMatchObject({ name: "", species: "" });
+  });
+
   it("abonelik: aç / kapat dinleyiciyi uyarır; kapanış iletisi bir kez okunur", () => {
     const d = jest.fn();
     const birak = tanitimDeposu.abone(d);

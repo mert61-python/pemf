@@ -9,7 +9,7 @@
  * yazıldı diye bölünüp bozulmasın. Yazılacak bir şey yoksa sunucuya gidilmez, kart kapanır.
  * Bağlayan için: `adKlinikSorulsunMu(profil, kip, atlandi)` + `adKlinikAtlandiMi()` + `<IlkGirisAdKlinik onBitti={…} />`.
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTranslation } from "react-i18next";
@@ -54,10 +54,23 @@ export function IlkGirisAdKlinik({ kip, profil, onBitti }: { kip: UserMode; prof
   const { t } = useTranslation();
   const arastirma = kip === "researcher";
   const p = profil ?? {};
+  const profilAdi = tekBosluk(p.full_name || [p.first_name, p.last_name].filter(Boolean).join(" "));
+  const profilKurumu = ((arastirma ? p.institution : p.clinic_name) ?? "").trim();
   // Ön doldurulan ad (değişip değişmediği buna göre — INC-E-34 (3)).
-  const [adBaslangic] = useState(() => tekBosluk(p.full_name || [p.first_name, p.last_name].filter(Boolean).join(" ")));
-  const [ad, setAd] = useState(adBaslangic);
-  const [kurum, setKurum] = useState(((arastirma ? p.institution : p.clinic_name) ?? "").trim());
+  const [adBaslangic, setAdBaslangic] = useState(profilAdi);
+  const [ad, setAd] = useState(profilAdi);
+  const [kurum, setKurum] = useState(profilKurumu);
+  // INC-A-46 (Y686, R4a13-VG-2 · GEÇ GELEN VERİ): profil kart çizildikten SONRA gelirse (oturum geç dolar / USER_UPDATED) ön doldurma ve
+  // "ad değişmediyse yazma" tabanı YENİDEN hesaplanır — kullanıcının elle yazdığı kutu ezilmez.
+  const adElle = useRef(false);
+  const kurumElle = useRef(false);
+  useEffect(() => {
+    setAdBaslangic(profilAdi);
+    if (!adElle.current) setAd(profilAdi);
+  }, [profilAdi]);
+  useEffect(() => {
+    if (!kurumElle.current) setKurum(profilKurumu);
+  }, [profilKurumu]);
   const [mesgul, setMesgul] = useState(false);
   const [hata, setHata] = useState("");
   // PUI-7 a: ad kutusunda "İleri" klinik / kurum kutusuna geçer (Android'de odak JS'ten yönetilmezse klavye kapanıyordu).
@@ -99,11 +112,11 @@ export function IlkGirisAdKlinik({ kip, profil, onBitti }: { kip: UserMode; prof
         {t("ayarlar.ilkGiris.aciklama", { bolum: arastirma ? t("ayarlar.bolum.hesapKurum") : t("ayarlar.bolum.hesapKlinik") })}
       </Text>
       <Text style={styles.etiket}>{t("ayarlar.ilkGiris.adEtiketi")}</Text>
-      <TextInput style={styles.giris} value={ad} onChangeText={setAd} accessibilityLabel={t("ayarlar.ilkGiris.adEtiketi")}
+      <TextInput style={styles.giris} value={ad} onChangeText={(v) => { adElle.current = true; setAd(v); }} accessibilityLabel={t("ayarlar.ilkGiris.adEtiketi")}
         placeholder={t("ayarlar.ilkGiris.adYer")} placeholderTextColor={colors.textSubtle} returnKeyType="next"
         submitBehavior="submit" onSubmitEditing={() => kurumKutusu.current?.focus()} />
       <Text style={styles.etiket}>{(arastirma ? t("ayarlar.ilkGiris.kurumEtiketi") : t("ayarlar.ilkGiris.klinikEtiketi"))}</Text>
-      <TextInput ref={kurumKutusu} style={styles.giris} value={kurum} onChangeText={setKurum}
+      <TextInput ref={kurumKutusu} style={styles.giris} value={kurum} onChangeText={(v) => { kurumElle.current = true; setKurum(v); }}
         accessibilityLabel={(arastirma ? t("ayarlar.ilkGiris.kurumEtiketi") : t("ayarlar.ilkGiris.klinikEtiketi"))}
         placeholder={(arastirma ? t("ayarlar.hesap.kurumOrnek") : t("ayarlar.hesap.klinikAdi"))} placeholderTextColor={colors.textSubtle}
         returnKeyType="done" onSubmitEditing={() => void kaydet()} />

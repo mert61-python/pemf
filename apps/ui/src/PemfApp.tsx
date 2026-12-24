@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { useState, lazy, Suspense } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { View, ActivityIndicator } from "react-native";
 import { AppShell } from "@/components/ui/AppShell";
 import { DashboardScreen } from "@/screens/DashboardScreen";
@@ -21,6 +21,11 @@ import { EntitlementProvider } from "@/context/EntitlementContext";
 import { AuthScreen } from "@/screens/AuthScreen";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { tembelEkranlar } from "@/tembelEkranlar";
+import { IlkGirisAdKlinik, adKlinikAtlandiMi, adKlinikSorulsunMu } from "@/components/domain/IlkGirisAdKlinik";
+import { OgreticiProvider } from "@/ogretici/OgreticiContext";
+import { OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
+import { TanitimOnerisi } from "@/ogretici/TanitimOnerisi";
+import { useTanitimDurumu } from "@/ogretici/tanitimKarti";
 
 // audit B-6.1: code-splitting — ilk-boyama (Welcome/Dashboard) EAGER; ağır/nadir ekranlar LAZY. KP-5 (Y279): `import()` fabrikaları
 // `tembelEkranlar` küçük modülünde (jest `import()` çalıştıramaz — gerekçeli etiket orada); burada yalnız `lazy` bağlanır.
@@ -32,9 +37,41 @@ const PatientScreen = lazy(tembelEkranlar.PatientScreen);
 const AiHubScreen = lazy(tembelEkranlar.AiHubScreen);
 const SettingsScreen = lazy(tembelEkranlar.SettingsScreen);
 
+/**
+ * İLK AÇILIŞ SIRASI — TEK YER (istem 136A G8.1; UX-020 → UX-071 → SHP-23): profil seçildikten sonra (1) UX-020 ilk giriş "Adınız · Kliniğiniz"
+ * (E:G5b-5 bileşeni; hesap profili BİLİNİYOR ve eksikse — çevrimdışı oturumda profil bilinmez → sorulmaz; "Şimdi değil" bir daha sormaz),
+ * (2) o bitince SHP-23 tanıtım önerisi (yalnız oynatılacak bölüm varken). UX-071 karşılama kartları ekranın İÇERİĞİDİR (Ana Ekran / kapı).
+ * GEÇ GELEN VERİ (INC-A-46): karar her çizimde hesap profilinden — profil sonradan gelirse yeniden hesaplanır; bileşen ön doldurmayı yeniler.
+ * Kart içerik akışında (pencere DEĞİL) → kabuğun ACİL DURDUR'u her an erişilebilir.
+ */
+/** Dışa açık YALNIZ test için (`__tests__/PemfApp.G81.ilkAcilisSirasi`). */
+export function IlkAcilisSirasi() {
+  const { userMode } = useUserMode();
+  const { session } = useAuth();
+  const [atlandi, setAtlandi] = useState<boolean | null>(null);
+  const [adKlinikBitti, setAdKlinikBitti] = useState(false);
+  useEffect(() => {
+    let iptal = false;
+    void adKlinikAtlandiMi().then((a) => {
+      if (!iptal) setAtlandi(a);
+    });
+    return () => {
+      iptal = true;
+    };
+  }, []);
+  const profil = session?.profile;
+  if (!userMode) return null;
+  const adSor = profil !== undefined && atlandi === false && !adKlinikBitti && adKlinikSorulsunMu(profil, userMode, false);
+  if (adSor) return <IlkGirisAdKlinik kip={userMode} profil={profil} onBitti={() => setAdKlinikBitti(true)} />;
+  return atlandi === null ? null : <TanitimOnerisi />;
+}
+
 function MainRouter() {
   useTranslation(); // sayfa başlıkları (`sayfaBasligi`) çağrı anında çevrilir → dil değişince yeniden çiz
   const { userMode } = useUserMode();
+  // SHP-23 (1): tanıtım açılınca / kapanınca ekranlar YENİDEN KURULUR — tanıtımda yüklenen örnek listeler kapanınca gerçek veriyle yeniden
+  // okunur (geç gelen veri; ekranların kendi tazeleme anahtarları tanıtım geçişini görmez).
+  const { nesil: tanitimNesli } = useTanitimDurumu();
   // ⚠️ `null` = rota henüz seçilmedi → profilin AÇILIŞ rotası kullanılır (aşağıda).
   // Sabit "dashboard" ile başlamak, o rotanın kapalı olduğu pet_owner profilinde
   // yedeğe düşüp yine "dashboard"a dönmek demekti (2026-09-12'de kaldırıldı).
@@ -55,13 +92,16 @@ function MainRouter() {
   // INC-A-56 (1): etkin profil — ev sahibinde kendiliğinden seçilen hayvan profil menüsüyle geçilen başka profilde GEÇERSİZ.
   return (
     <AppNavProvider navigateTo={setActiveRoute} profil={userMode}>
+    <OgreticiProvider>
+    <View style={{ flex: 1 }}>
     <AppShell activeRoute={effectiveRoute} title={sayfaBasligi(userMode, effectiveRoute).title} subtitle={sayfaBasligi(userMode, effectiveRoute).subtitle} onRouteChange={setActiveRoute}>
+      <IlkAcilisSirasi />
       {/* audit B-10.3: EKRAN-bazlı ErrorBoundary — bir ekran çökse bile nav-shell hayatta kalır
           (tüm uygulama beyaz-ekrana düşmez). key={route} → route değişince boundary sıfırlanır.
           ⚠️ Y339 (GY-B6, sahip 26-11): anahtar PROFİL + rota. Kabuktaki profil menüsü profili YERİNDE değiştirir; anahtar yalnız rota
           iken aynı rotadaki ekran yeniden KURULMUYOR, listeler yalnız kurulumda yüklendiği için önceki profilin listesi kalıyordu
           (sahip üç profilde de veteriner dilimini gördü). `X-PEMF-Profil` zaten eşzamanlı güncelleniyor (`setUserMode`). */}
-      <ErrorBoundary key={`${userMode}:${effectiveRoute}`}>
+      <ErrorBoundary key={`${userMode}:${effectiveRoute}:${tanitimNesli}`}>
         <Suspense fallback={<View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg }}><ActivityIndicator size="large" color={colors.primary} /></View>}>
           {effectiveRoute === "dashboard"  ? <DashboardScreen /> : null}
           {/* Gate TEK KAYNAK: effectiveRoute yukarıda canAccess ile kapılandı → erişilemez rota buraya
@@ -77,6 +117,10 @@ function MainRouter() {
         </Suspense>
       </ErrorBoundary>
     </AppShell>
+    {/* SHP-23 (1): öğretici katmanı kabuğun ÜSTÜNDE — karartmada ACİL DURDUR öğeleri DELİK (ölçülemezse karartma yok). */}
+    <OgreticiKatmani />
+    </View>
+    </OgreticiProvider>
     </AppNavProvider>
   );
 }

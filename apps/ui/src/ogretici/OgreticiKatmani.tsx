@@ -11,6 +11,8 @@ import { useEffect, useState } from "react";
 import { BackHandler, Platform, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { useDilSecimi } from "@/components/domain/DilSecimKarti";
+import type { Dil } from "@/i18n/dil";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
 import { balonYeri, karartmaParcalari, kesisir, type Dikdortgen, type Olcum } from "@/ogretici/karartma";
 import { BENIM_YERIME_ESIGI } from "@/ogretici/motor";
@@ -69,6 +71,29 @@ export const olcucusuz: HedefOlcucu = {
   dokunusDinle: () => () => undefined,
   bas: () => false,
 };
+
+/** DIL-3 dil sorusu — seçim Ayarlar'daki AYNI yoldan (`useDilSecimi().sec`: `pemf.dil` + masaüstünde sunucuya), tanıtım geçidi henüz KAPALI. */
+function DilSorusu({ onSecildi }: { onSecildi: () => void }) {
+  const { t } = useTranslation();
+  const { sec } = useDilSecimi();
+  const sec_ = async (d: Dil) => {
+    await sec(d);
+    onSecildi();
+  };
+  return (
+    <View style={styles.balon} testID="ogretici-dil-sorusu" accessibilityLiveRegion="polite">
+      <Text style={styles.metin}>{t("ogretici.dil.soru")}</Text>
+      <View style={styles.satir}>
+        <TouchableOpacity style={styles.birincil} onPress={() => void sec_("tr")} accessibilityRole="button" testID="ogretici-dil-tr">
+          <Text style={styles.birincilYazi}>{t("ogretici.dil.tr")}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.birincil} onPress={() => void sec_("en")} accessibilityRole="button" testID="ogretici-dil-en">
+          <Text style={styles.birincilYazi}>{t("ogretici.dil.en")}</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
 
 const OLCUM_ARALIGI_MS = 400;
 const BALON_YUKSEKLIGI = 180;
@@ -167,17 +192,7 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
       </View>
       <View style={[styles.balonKap, { top: ust }]} pointerEvents="box-none">
         {o.durum.dilSorusu ? (
-          <View style={styles.balon} testID="ogretici-dil-sorusu" accessibilityLiveRegion="polite">
-            <Text style={styles.metin}>{t("ogretici.dil.soru")}</Text>
-            <View style={styles.satir}>
-              <TouchableOpacity style={styles.birincil} onPress={() => void o.dilSec("tr")} accessibilityRole="button" testID="ogretici-dil-tr">
-                <Text style={styles.birincilYazi}>{t("ogretici.dil.tr")}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.birincil} onPress={() => void o.dilSec("en")} accessibilityRole="button" testID="ogretici-dil-en">
-                <Text style={styles.birincilYazi}>{t("ogretici.dil.en")}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+          <DilSorusu onSecildi={o.dilSecildi} />
         ) : adim ? (
           <View style={styles.balon} testID="ogretici-balon" accessibilityLiveRegion="polite">
             <Text style={styles.sayac}>{t("ogretici.adimSayaci", { n: o.durum.adim + 1, toplam })}</Text>
