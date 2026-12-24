@@ -64,6 +64,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockDurum = { active: false, localized: false };
   mockPost.mockClear();
+  mockPost.mockImplementation(async () => ({ status: "success" })); // testler kendi sahtesini kurar — öncekininki sızmaz
   mockVision = undefined;
   mockWs = true;
   mockKalYok = false;
@@ -110,6 +111,71 @@ it("INC-B-25 DG-6 (sıra): kamera hatasından SONRA gelen istemci hatası kamera
   // komut gerçekten denendi ve ulaşmadı (ileti kare varken kamera kutusunda değil — kare yokken görünür)
   expect(mockPost.mock.calls.filter((c) => c[0] === "/ai/pro/hazirlik/baslat").length).toBe(2);
   // kamera yeniden kare verdi → kamera sorunu mandalı düşer; eski kod istemci hatasını kamera sorununa ÇEVİRMEZ
+  mockVision = { imageBase64: "QkJD", detected: false, reliability: 0 };
+  await ilerle(3000);
+  expect(sorun(u)).toBe("false");
+});
+
+// INC-B-31 T2 (erken inceleme B:G5b-3c G5b-3c-T2, Y670 — DÜŞÜK): DG-6 sıfırlaması start() DIŞINDAKİ iki yeni deneme yolunda da (öneri
+// penceresinin X'i → `hazirligiSurdur` · "Yeniden konumla" → `relocalize`) ölçülür — satır silinirse eski "kamera_…" kodu kalır, sonraki
+// istemci hatası kamera sorunu sayılır ve kamera yeniden kare verse de kart kapanmaz.
+it("INC-B-31 T2 (sıra, X → hazırlığı sürdür): öneri isteği uçuştayken kamera hatası gelir; X'teki istemci hatası kamera sorunu SAYILMAZ", async () => {
+  let oneriCoz: (v: unknown) => void = () => {};
+  mockPost.mockImplementation(async (yol: string) => {
+    if (yol === "/ai/pro/propose") return new Promise((c) => { oneriCoz = c; });
+    return { status: "success" };
+  });
+  const u = await hazirlikta();
+  mockVision = { imageBase64: "QUJD", detected: false, reliability: 0 };
+  mockDurum = { active: false, localized: true, hazirlikActive: true, model: "petri" };
+  await ilerle(3000);
+  expect(mockPost.mock.calls.filter((c) => c[0] === "/ai/pro/propose").length).toBe(1); // öneri isteği uçuşta
+  // uçuştayken sunucu önizlemesi kamera hatasıyla öldü
+  mockDurum = { active: false, localized: false, hazirlikActive: false, hazirlikHata: "Seçili kabin kamerası bağlı değil.", hazirlikHataKodu: "kamera_bulunamadi" };
+  await ilerle(3000);
+  expect(sorun(u)).toBe("true"); // KARŞIT: sunucunun kamera hatası AYNEN (INC-B-18)
+  mockDurum = { active: false, localized: false, hazirlikActive: false };
+  await act(async () => {
+    oneriCoz({
+      proposalId: "p-1",
+      specs: { organ_id: 11, duration_minutes: 20, coil_ids: [1, 2, 3, 4, 5, 6, 7], D: [0.2, 0, 0, 0, 0, 0, 0], P: [0, 0, 0, 0, 0, 0, 0],
+        e_field: 0, model: "petri", target_label: "Kuyu C6",
+        odak: { kip: "KUYUCUK", doz_mT: 0.6, beklenen_mT: 0.6, tavan_mT: 1.2, pay_yuzde: 5, kuyular: [] } },
+      meta: {},
+      expiresAt: 0,
+    });
+    await Promise.resolve();
+  });
+  await ilerle(1000, 500);
+  expect(u.getByTestId("odak-ozeti")).toBeTruthy(); // geç gelen öneri penceresi açık
+  // X → hazırlığı sürdür; komut sunucuya ULAŞMAZ (istemci hatası — kamera değil)
+  mockPost.mockImplementation(async (yol: string) => (yol === "/ai/pro/hazirlik/baslat" ? null : { status: "success" }));
+  const baslat0 = mockPost.mock.calls.filter((c) => c[0] === "/ai/pro/hazirlik/baslat").length;
+  await act(async () => { fireEvent.press(u.getByLabelText("Kapat")); });
+  await ilerle(3000);
+  expect(mockPost.mock.calls.filter((c) => c[0] === "/ai/pro/hazirlik/baslat").length).toBe(baslat0 + 1);
+  mockVision = { imageBase64: "QkJD", detected: false, reliability: 0 };
+  await ilerle(3000);
+  expect(sorun(u)).toBe("false");
+});
+
+it("INC-B-31 T2 (sıra, Yeniden konumla): kamera hatasından SONRA 'Yeniden konumla'nın istemci hatası kamera sorunu SAYILMAZ", async () => {
+  const u = render(<AiProPanel patientName="Pati" secilebilirModeller={["kedi"]} kullaniciKipi="veterinarian" />);
+  await ilerle(3000);
+  // kedi ekranında "Yeniden konumla" hazırlığı (önizlemeyi) kendisi açar
+  await act(async () => { fireEvent.press(u.getByLabelText("Hedef organı yeniden konumla")); });
+  mockDurum = { active: false, localized: false, hazirlikActive: true, model: "kedi" };
+  await ilerle(3000);
+  mockVision = { imageBase64: "QUJD", detected: false, reliability: 0 };
+  mockDurum = { active: false, localized: false, hazirlikActive: false, hazirlikHata: "Seçili kabin kamerası bağlı değil.", hazirlikHataKodu: "kamera_bulunamadi" };
+  await ilerle(3000);
+  expect(sorun(u)).toBe("true");
+  mockDurum = { active: false, localized: false, hazirlikActive: false };
+  mockPost.mockImplementation(async (yol: string) => (yol === "/ai/pro/hazirlik/baslat" ? null : { status: "success" }));
+  const baslat0 = mockPost.mock.calls.filter((c) => c[0] === "/ai/pro/hazirlik/baslat").length;
+  await act(async () => { fireEvent.press(u.getByLabelText("Hedef organı yeniden konumla")); });
+  await ilerle(3000);
+  expect(mockPost.mock.calls.filter((c) => c[0] === "/ai/pro/hazirlik/baslat").length).toBe(baslat0 + 1);
   mockVision = { imageBase64: "QkJD", detected: false, reliability: 0 };
   await ilerle(3000);
   expect(sorun(u)).toBe("false");
