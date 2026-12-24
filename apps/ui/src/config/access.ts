@@ -89,8 +89,10 @@ export function varsayilanRota(mode: UserMode): RouteKey {
  *   kalibrasyonu kartındaki "Servis" penceresinde; Ayarlar › Servis yalnız oraya YÖNLENDİRİR (INC-E-29, Y660) — o kart yalnız araştırma
  *   AI Pro'sunda (petri / fantom) olduğu için yönlendirme satırı da yalnız orada (INC-E-34 (2), Y679; veterinerde çıkmaz yol olurdu).
  * - UX-057 (taslak `ayarlar-ideal-2`, "ev sahibi cihaz görmez"): Ev Sahibi'nde Dil · Hesabım · Hayvanlarım · Bildirimler · Hakkında —
- *   bağlantı / yedek / servis YOK (mDNS, IP, eşleştirme kodu, cihaz kimliği, eşleşmiş cihazlar, geliştirici modülleri). Telefon eşleştirmesi
- *   kaybolmaz: kabuk bağlantı bandı → eşleştirme rehberi (AppShell, her profilde). `hayvanlarim` içerik değil, Hayvanlarım ekranına geçiş.
+ *   bağlantı / yedek / servis YOK (mDNS, IP, eşleştirme kodu, cihaz kimliği, eşleşmiş cihazlar, geliştirici modülleri). İLK eşleştirme ve
+ *   kopuş kaybolmaz: kabuk bandı (yalnız eşleşmemiş / çevrimdışıyken) → eşleştirme rehberi (AppShell, her profilde). BAĞLIYKEN başka bir
+ *   cihaza kodla geçiş yolu ev sahibinde YOK (taslak "ev sahibi cihaz görmez" — INC-E-34 (3) G5b5-D2, [SAHİBE] S-e4). `hayvanlarim` içerik
+ *   değil, Hayvanlarım ekranına geçiş.
  * - Profil seçilmemişken (null) ortak bölümler + bağlantı (eşleştirme profil seçiminden ÖNCE gerekebilir).
  */
 export type AyarBolumu = "hesap" | "baglanti" | "hayvanlarim" | "bildirimler" | "dil" | "yedek" | "hakkinda" | "servis";
