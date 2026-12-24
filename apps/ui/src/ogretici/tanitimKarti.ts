@@ -51,16 +51,22 @@ interface TanitimSeansi {
   bobinler: number[];
 }
 
+/** INC-A-57: `/history/` satırı — alan adları GERÇEK uçla aynı (`thdb_seans.get_session_history`): Geçmiş, ayrıntı ve hasta sayfası okur. */
 interface BitenSeans {
   id: number;
-  date: string;
-  patient_name: string;
-  mode: string;
-  frequency: number;
-  intensity: number;
+  session_date: string;
+  start_time: string;
+  end_time: string;
   duration_minutes: number;
+  treatment_duration: string;
+  treatment_mode: string;
+  frequency_hz: number;
+  intensity_mt: number;
+  patient_name: string;
+  patient_species: string;
+  patient_notes: string;
+  session_status: "completed" | "stopped";
   operator_email: string | null;
-  notes?: string;
 }
 
 /** Tanıtım deposunun durumu — adımların `tamam` koşulu da bunu okur. */
@@ -172,6 +178,16 @@ export const tanitimDeposu = {
   kapanisiOkundu() {
     if (durum.sonKapanis !== null) yayinla({ ...durum, sonKapanis: null });
   },
+  /** Bölümün başlangıç sahnesi: dün bitmiş bir örnek seans (Geçmiş boşsa). */
+  ornekGecmisEkle() {
+    if (!durum.acik || durum.biten.length > 0) return;
+    const [h] = durum.hastalar;
+    const s: TanitimSeansi = {
+      baslangicMs: saat() - 24 * 3_600_000, sureSn: 20 * 60, mod: "Otomatik", frekansHz: 50, yogunlukMt: 1, hastaAdi: h.name, hastaTuru: h.species, bobinler: [],
+    };
+    const sayac = durum.sayac + 1;
+    yayinla({ ...durum, biten: [bitenSatiri(-(sayac + 1), s, saat())], sayac });
+  },
   acikMi: () => durum.acik,
   durum: () => durum,
   abone(f: () => void) {
@@ -243,7 +259,14 @@ function getYaniti(yol: string, sorgu: URLSearchParams): { deger: unknown } | un
     const liste = limit > 0 ? durum.hastalar.slice(0, limit) : durum.hastalar;
     return { deger: { status: "success", data: liste } };
   }
-  if (yol === "/history/" || yol === "/history") return { deger: [...durum.biten].reverse() };
+  if (yol === "/history/" || yol === "/history") {
+    const oncesi = Number(sorgu.get("cursor") ?? 0); // örnek kimlikler negatif: daha eski = daha büyük
+    const yeniden = [...durum.biten].reverse().filter((b) => !oncesi || b.id > oncesi);
+    return { deger: yeniden.slice(0, Number(sorgu.get("limit")) || undefined) };
+  }
+  if (yol === "/history/statistics") return { deger: { total_sessions: durum.biten.length } };
+  const ayrintiYolu = /^\/history\/(-?\d+)\/details$/.exec(yol);
+  if (ayrintiYolu) return ayrinti(Number(ayrintiYolu[1]));
   // AI günlüğü OKUMASI tanıtımda boş (gerçek analizler tanıtıma karışmaz). Yol parçalardan: C2-1.7 kapısı tam "/ai/log" dizgesini YAZICI sayar
   // (Y87: yazım yalnız logAiResult) — burası yazım DEĞİL, yanıt (yazma istekleri zaten ağa çıkmadan `yazmaYaniti`'na düşer).
   const [, ust, alt, fazla] = yol.split("/");
@@ -261,16 +284,42 @@ function getYaniti(yol: string, sorgu: URLSearchParams): { deger: unknown } | un
   return undefined;
 }
 
+const ikiHane = (n: number) => String(n).padStart(2, "0");
+/** Yerel gün ve saat — sunucunun yazdığı biçim ("YYYY-MM-DD" / "HH:MM:SS"). */
+const gunu = (d: Date) => `${d.getFullYear()}-${ikiHane(d.getMonth() + 1)}-${ikiHane(d.getDate())}`;
+const saati = (d: Date) => `${ikiHane(d.getHours())}:${ikiHane(d.getMinutes())}:${ikiHane(d.getSeconds())}`;
+
+function bitenSatiri(id: number, s: TanitimSeansi, bitisMs: number): BitenSeans {
+  const bas = new Date(s.baslangicMs);
+  const son = Math.min(bitisMs, s.baslangicMs + s.sureSn * 1000);
+  return {
+    id, session_date: gunu(bas), start_time: saati(bas), end_time: saati(new Date(son)),
+    duration_minutes: Math.floor((son - s.baslangicMs) / 60_000), treatment_duration: String(s.sureSn / 60), treatment_mode: s.mod,
+    frequency_hz: s.frekansHz, intensity_mt: s.yogunlukMt, patient_name: s.hastaAdi, patient_species: s.hastaTuru, patient_notes: "",
+    session_status: son - s.baslangicMs >= s.sureSn * 1000 ? "completed" : "stopped", operator_email: null,
+  };
+}
+
 function seansiBitir() {
   const s = durum.seans;
   if (!s) return;
   const sayac = durum.sayac + 1;
-  const biten: BitenSeans = {
-    id: -(sayac + 1), date: new Date(saat()).toISOString(), patient_name: s.hastaAdi, mode: s.mod, frequency: s.frekansHz,
-    intensity: s.yogunlukMt, duration_minutes: Math.round(s.sureSn / 60), operator_email: null,
-  };
-  yayinla({ ...durum, seans: null, biten: [...durum.biten, biten], sayac });
+  yayinla({ ...durum, seans: null, biten: [...durum.biten, bitenSatiri(-(sayac + 1), s, saat())], sayac });
 }
+
+/** `/history/<id>/details` — yalnız örnek kayıt (negatif kimlik). Ayrıntı ucu başlangıç anını da verir; bobin ve sensör örneği UYDURULMAZ. */
+function ayrinti(id: number): { deger: unknown } | undefined {
+  const s = durum.biten.find((b) => b.id === id);
+  if (!s) return id < 0 ? { deger: null } : undefined;
+  const started_epoch = new Date(`${s.session_date}T${s.start_time}`).getTime() / 1000;
+  return { deger: { session: { ...s, started_epoch }, coil_runs: [], sensor_samples: [] } };
+}
+
+const bitenDegistir = (id: unknown, f: (b: BitenSeans) => BitenSeans[]) => {
+  if (!durum.biten.some((b) => b.id === id)) return undefined;
+  yayinla({ ...durum, biten: durum.biten.flatMap((b) => (b.id === id ? f(b) : [b])) });
+  return TAMAM;
+};
 
 type Govde = Record<string, unknown>;
 const TAMAM = { status: "success", tanitim: true };
@@ -291,6 +340,14 @@ function seansiBaslat(g: Govde) {
 }
 
 function hastaYaz(g: Govde) {
+  // Düzenleme: gövdede `id` + YALNIZ değişen alanlar (sunucu alan birleştirir — A-61).
+  const eski = durum.hastalar.find((h) => h.id === g.id);
+  if (eski) {
+    const metin = (yeni: unknown, onceki: string) => (yeni === undefined ? onceki : String(yeni));
+    const yeni = { ...eski, name: metin(g.name, eski.name), species: metin(g.species, eski.species), breed: metin(g.breed, eski.breed), owner: metin(g.owner, eski.owner) };
+    yayinla({ ...durum, hastalar: durum.hastalar.map((h) => (h === eski ? yeni : h)) });
+    return { ...TAMAM, patient_id: eski.id };
+  }
   if (typeof g.name !== "string" || !g.name.trim()) return undefined;
   const sayac = durum.sayac + 1;
   const yeni: OrnekHasta = {
@@ -298,7 +355,7 @@ function hastaYaz(g: Govde) {
     owner: String(g.owner_name ?? g.owner ?? ""), operator_email: null,
   };
   yayinla({ ...durum, hastalar: [yeni, ...durum.hastalar], sayac });
-  return { ...TAMAM, data: yeni, id: yeni.id };
+  return { ...TAMAM, patient_id: yeni.id };
 }
 
 /** Bobin komutu: durdurma her zaman kabul; başlatma / güncelleme yalnız tanıtım seansı sürerken (yoksa "çalıştı" denip bobin durur görünürdü). */
@@ -320,9 +377,14 @@ const YAZMALAR: [RegExp, (g: Govde) => unknown][] = [
   }],
   [/^\/session\/notes$/, (g) => {
     const son = durum.biten[durum.biten.length - 1];
-    if (son) yayinla({ ...durum, biten: [...durum.biten.slice(0, -1), { ...son, notes: String(g.notes ?? "") }] });
+    if (son) yayinla({ ...durum, biten: [...durum.biten.slice(0, -1), { ...son, patient_notes: String(g.notes ?? "") }] });
     return TAMAM;
   }],
+  // INC-A-57: Geçmiş'teki not ve silme — yalnız örnek kayıtta.
+  [/^\/history\/update_notes$/, (g) => bitenDegistir(g.session_id, (b) => [{ ...b, patient_notes: String(g.notes ?? "") }])],
+  [/^\/history\/delete$/, (g) => bitenDegistir(g.session_id, () => [])],
+  // Hazır ayar önerisi: örnek değerler — kaynak / kanıt düzeyi YAZILMAZ (literatür iddiası uydurulmaz).
+  [/^\/hardware\/auto_preset$/, () => ({ ...TAMAM, parameters: { freq: 50, duty: 25, duration: 20, intensity: 1 } })],
   // Örnek analizin kaydı: yazılmaz (geçit buraya yalnız ÖRNEK kaydı yollar — gerçek analiz gerçeğe gider, XS-2).
   [/^\/ai\/log$/, () => TAMAM],
   [/^\/patients$/, hastaYaz],

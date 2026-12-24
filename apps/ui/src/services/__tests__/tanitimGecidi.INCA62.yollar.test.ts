@@ -38,14 +38,15 @@ const YAZMALAR: Record<string, Sinif | [Sinif, unknown]> = {
   "POST /session/start": ["SAHTE", { patient_name: "Pamuk", duration_minutes: 5 }], "POST /session/stop": "SAHTE", "POST /session/notes": "SAHTE",
   "POST /hardware/command": ["SAHTE", { command: "stop_all_coils" }], "POST /coil/batch": ["SAHTE", DUR],
   "POST /coil/<coilId>/control": ["SAHTE", DUR], "POST /coil/<id>/control": ["SAHTE", DUR],
-  "POST /patients": ["SAHTE", { name: "Yeni" }], "POST /ai/log": ["SAHTE", { patient_id: "tanitim-ornek-1" }],
+  "POST /patients": ["SAHTE", { name: "Yeni" }], "POST /hardware/auto_preset": "SAHTE", "POST /ai/log": ["SAHTE", { patient_id: "tanitim-ornek-1" }],
   // Tanıtımda yapılmaz
   "POST /session/parametre_guncelle": "RET", // seanssız; seans sürerken SAHTE — aşağıda ayrıca
-  "POST /hardware/auto_preset": "RET", "POST /hardware/reset_pwm": "RET", "POST /hardware/selftest": "RET", "POST /coil/surus_kipi": "RET",
+  "POST /hardware/reset_pwm": "RET", "POST /hardware/selftest": "RET", "POST /coil/surus_kipi": "RET",
   "POST <SIFIRLA_YOLU> @EstopMandalBandi.tsx": "RET", "POST /operators/enroll": "RET",
   "POST /auth/eslesmis-cihazlar/<encodeURIComponent(c.kimlik)>/kaldir": "RET", "POST /auth/eslestirme-kodu/yenile": "RET",
   "POST /patients/<id>/delete": "RET", "POST /patients/delete_all": "RET", "POST /patients/delete_bulk": "RET",
-  "POST /history/delete": "RET", "POST /history/delete_bulk": "RET", "POST /history/update_notes": "RET", "POST /history/raporlar_klasoru/ac": "RET",
+  "POST /history/delete": "RET", "POST /history/update_notes": "RET", // yalnız ÖRNEK kayıtta SAHTE (`tanitimKarti.INCA57.gecmis`)
+  "POST /history/delete_bulk": "RET", "POST /history/raporlar_klasoru/ac": "RET",
   "POST <uc> @TreatmentHistoryScreen.tsx": "RET",
   "POST /history/<seansId>/sensor_konumu": "RET", "DELETE /history/<seansId>/sensor_konumu/<kayitId>": "RET", "POST /session/sensor_konumu": "RET",
   "POST /ai/log/delete": "RET", "POST /ai/log/delete_all": "RET", "POST /ai/log/review": "RET",

@@ -97,9 +97,9 @@ describe("SHP-23 (1) kabul (2) — gerçek kayıt YAZILMAZ; örnek kayıtlar tan
     await apiPost("/session/notes", { notes: "sakin" }, null, { silent: true });
     const hastalar = await apiGet<{ data: { id: string; name: string }[] }>("/patients?limit=30", { data: [] });
     expect(hastalar.data.map((h) => h.name)).toEqual(["Yeni Kedi", "Pamuk"]);
-    const gecmis = await apiGet<{ patient_name: string; notes?: string; id: number }[]>("/history/?limit=30", []);
+    const gecmis = await apiGet<{ patient_name: string; patient_notes: string; id: number }[]>("/history/?limit=30", []);
     expect(gecmis).toHaveLength(1);
-    expect(gecmis[0]).toMatchObject({ patient_name: "Yeni Kedi", notes: "sakin" });
+    expect(gecmis[0]).toMatchObject({ patient_name: "Yeni Kedi", patient_notes: "sakin" });
     expect(gecmis[0].id).toBeLessThan(0); // gerçek kimlikle çakışmaz
     expect(fetchMock).not.toHaveBeenCalled();
     tanitimDeposu.kapat("kullanici");
@@ -247,7 +247,7 @@ describe("sahte kart — anlık görüntü ve seans yaşam döngüsü", () => {
     expect(tanitimDeposu.anlikGoruntu(GERCEK_BOS).patient).toMatchObject({ name: "Bilinmeyen", species: "" });
     await apiPost("/session/stop", {}, null);
     await apiPost("/session/notes", {}, null);
-    expect((await apiGet<{ notes?: string }[]>("/history/", []))[0].notes).toBe("");
+    expect((await apiGet<{ patient_notes?: string }[]>("/history/", []))[0].patient_notes).toBe("");
     await apiPost("/patients", { name: "Tekir", breed: "Van", owner_name: "Ayşe" }, null);
     await apiPost("/patients", { name: "Sarman", owner: "Ali" }, null);
     const l = (await apiGet<{ data: { name: string; breed: string; owner: string; species: string }[] }>("/patients", { data: [] })).data;
