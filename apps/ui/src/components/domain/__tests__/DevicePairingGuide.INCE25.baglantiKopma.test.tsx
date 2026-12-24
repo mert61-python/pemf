@@ -130,3 +130,23 @@ it("kopuş tanısının sözüne RET İŞLEYİCİSİ bağlanır (iddia eşi — 
   await bagliKopuk(u);
   expect([mockTani.mock.calls.length, retIsleyicisi]).toEqual([2, true]);
 });
+
+// INC-E-34 (3) (Y679, erken inceleme E-G5b-5-2): açılış tanısı YOLDAYKEN bağlantı kurulursa (`[visible, neden]` değişmez → açılış efektinin
+// iptali kalkmaz) yanıt bağlandıktan SONRA gelip `tani`ye bayat "izolasyon"u yazıyordu; bağlıyken kutu gizli, kopunca yeni tanı dönene dek
+// (2,5 sn zaman aşımlı yoklamalar) eski teşhis görünüyordu. Eski SIRA testi ilk tanıyı bağlanmadan ÖNCE çözüyordu — bu sıra sınanmıyordu.
+it("KRİTİK INC-E-34 (3) SIRA: tanı yoldayken BAĞLAN → tanı şimdi döner → KOP: bayat teşhis kutuda GÖRÜNMEZ; yeni tanı gelince o görünür", async () => {
+  const u = render(<DevicePairingGuide visible onClose={jest.fn()} />);
+  expect(mockTani).toHaveBeenCalledTimes(1); // açılış tanısı yolda (çözülmedi)
+  const acilisCoz = mockTaniCoz;
+  mockWs = true;
+  u.rerender(<DevicePairingGuide visible onClose={jest.fn()} />);
+  await act(async () => {});
+  await act(async () => acilisCoz(IZOLASYON)); // bağlıyken döner — yazılmamalı
+  mockWs = false;
+  u.rerender(<DevicePairingGuide visible onClose={jest.fn()} />);
+  await act(async () => {});
+  expect(mockTani).toHaveBeenCalledTimes(2); // kopuş tanısı yolda
+  expect(kutu(u)).toBeNull(); // bayat "izolasyon" YOK
+  await act(async () => mockTaniCoz({ durum: "hazirlaniyor" }));
+  expect(u.queryByText(i18n.t("ayarlar.ag.hazirlaniyorBaslik"))).not.toBeNull();
+});

@@ -110,13 +110,17 @@ export function DevicePairingGuide({
   // ⚠️ Rehber AÇILDIĞINDA sebebi araştır (2026-08-14 saha bildirimi: modemde istemci izolasyonu
   // açıktı; ekran yalnız "cihaz bulunamadı" diyordu ve kullanıcının bunu bulma şansı yoktu).
   // Tanı ağ isteği yapar → yalnız görünürken ve bir kez; sonuç yoksa hiçbir şey gösterilmez.
+  // `bagliydi`: bağlantı şu an kurulu mu (aşağıdaki bağlantı efekti yazar) — açılış tanısının GEÇ yanıtı buna bakar.
+  const bagliydi = useRef(false);
   useEffect(() => {
     // HU-242.2 (a) (LE2-2): "eşleştirilmemiş" nedeniyle açıldıysa cihaz YANIT VERDİ (401 / 403) — ağ tanısı ("cihaz çevrimdışı görünüyor",
     // bulut kaydının bayatlığından) yanlış yönlendirirdi: cihaz açık, eksik olan kod. Tanı yalnız bağlantı kurulamadığında.
     if (!visible || neden === "eslesmemis") return;
     let iptal = false;
     agTanisiYap()
-      .then((t) => { if (!iptal) setTani(t); })
+      // INC-E-34 (3) (E-G5b-5-2): tanı yoldayken bağlantı kurulduysa yanıt BAYATTIR — yazılmaz (yoksa kopuşta yeni tanı dönene dek eski
+      // "izolasyon" / "hazırlanıyor" görünürdü). Kopuşta tanıyı bağlantı efekti yeniden koşar.
+      .then((t) => { if (!iptal && !bagliydi.current) setTani(t); })
       .catch(() => { /* tanı BAŞARISIZ olsa da rehber çalışır — sessiz geç */ });
     // ⚠️ Sıfırlama TEMİZLEMEDE: kapanışta eski teşhis silinmezse kullanıcı modemi düzeltip
     // rehberi yeniden açtığında BAYAT teşhisi görür (yeni tanı gelene kadar yanlış yönlendirme).
@@ -140,7 +144,6 @@ export function DevicePairingGuide({
   // INC-E-25 (8) (E-G5H-R3): bağlanınca eski teşhis de SİLİNİR; bağlantı sonra KOPARSA (görünür + kod istenmiyorken) tanı HEMEN yeniden
   // koşar — eskiden kutu bayat "izolasyon" / "hazırlanıyor"u geri getiriyor, yeni tanı ancak 60 sn sonra geliyordu. Yalnız bağlı → kopuk
   // GEÇİŞİNDE (açılış tanısı ilk efektte — çift çağrı yok).
-  const bagliydi = useRef(false);
   useEffect(() => {
     if (wsConnected) {
       bagliydi.current = true;
