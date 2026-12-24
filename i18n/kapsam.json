@@ -1362,6 +1362,20 @@
       "ayarlar.eslestirmeRehberi.ekranAciklama"
      ],
      "gerekce": "SHP-5 (R243 E:G4b, sahip 21-12): kod 8 karakter — rehber tek sayı söyler (8 karakterlik eşleştirme kodu); eski 6 karakterlik kod sunucuda geçerli kalır, ilk eşleşmede yenilenir"
+    },
+    {
+     "once": "Ayarlar → Uzaktan Erişim Bağlantısı",
+     "sonra": [
+      "ayarlar.eslestirmeRehberi.ekranAciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — INC-E-34 (3) G5b5-D1 (R243 E:G5b-5b, Y679): B5'ten beri kart cihaz ekranında 'Telefonlar' bölümünde → yol 'Ayarlar → Telefonlar → Uzaktan Erişim Bağlantısı' (kapı i18n/__tests__/INCE34.ayarlarYolu); bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
+     "once": "bölümünde",
+     "sonra": [
+      "ayarlar.eslestirmeRehberi.ekranAciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — INC-E-34 (3) G5b5-D1 (R243 E:G5b-5b, Y679): 'Uzaktan Erişim Bağlantısı' bir bölüm değil KART → 'kartında'; bilinçli içerik değişikliği, gerileme değil"
     }
    ],
    "not": ""
