@@ -167,7 +167,6 @@ beforeEach(async () => {
   (globalThis as { Response?: unknown }).Response = JsdomYaniti;
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   fetchMock.mockClear();
-  Element.prototype.scrollIntoView = jest.fn();
   jest.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ left: 200, top: 200, right: 320, bottom: 248, width: 120, height: 48, x: 200, y: 200 } as DOMRect);
 });
 afterEach(async () => {

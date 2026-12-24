@@ -80,7 +80,16 @@ export const webOlcucu: HedefOlcucu = {
     document.addEventListener("click", dinle, true);
     return () => document.removeEventListener("click", dinle, true);
   },
-  kaydir: (id) => bul(id)?.scrollIntoView({ block: "center" }),
+  // Yalnız KENDİ kayan kapsayıcısı: `scrollIntoView` kesen (`overflow: hidden`) uygulama kabuğunu da iter → başlık şeridin altında kalır, altta
+  // boş bant açılır ve tanıtım kapanınca da düzelmez.
+  kaydir: (id) => {
+    const el = bul(id);
+    for (let k = el?.parentElement; k; k = k.parentElement) {
+      if (!/auto|scroll/.test(getComputedStyle(k).overflowY)) continue;
+      const [h, kap] = [el!.getBoundingClientRect(), k.getBoundingClientRect()];
+      k.scrollTop += h.top + h.height / 2 - (kap.top + kap.height / 2);
+    }
+  },
   bas: (id) => {
     const el = bul(id) as HTMLElement | null;
     el?.click();

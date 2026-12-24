@@ -36,7 +36,6 @@ function oge(attr: Record<string, string>, rect = { left: 10, top: 20, width: 10
 
 beforeEach(() => {
   document.body.innerHTML = "";
-  Element.prototype.scrollIntoView = jest.fn(); // jsdom'da yok
   RN.Platform.OS = "web";
 });
 
@@ -107,12 +106,23 @@ describe("INC-A-62 (6) açık pencere (RN-web Modal: aria-modal) + kaydırma", (
     expect(webOlcucu.pencere("onayla")).toEqual({ hedefIcinde: false, dugmeler: [] });
   });
 
-  it("kaydir öğeyi görünür alana getirir; öğe yoksa sessiz", () => {
-    const el = oge({ "data-testid": "asagida" });
-    const f = jest.fn();
-    el.scrollIntoView = f;
+  it("KRİTİK: kaydir öğeyi KAYAN kapsayıcısının ortasına getirir; kesen kabuğu İTMEZ (başlık şeridin altında kalmaz); öğe yoksa sessiz", () => {
+    const kutu = (stil: string, top: number, height: number) => {
+      const e = document.createElement("div");
+      e.style.cssText = stil;
+      e.getBoundingClientRect = () => ({ top, height }) as DOMRect;
+      return e;
+    };
+    const kabuk = kutu("overflow-y: hidden", 0, 768);
+    const dis = kutu("overflow-y: scroll", 100, 600);
+    const duz = kutu("", 0, 5000);
+    const ic = kutu("overflow-y: auto", 200, 400);
+    const el = oge({ "data-testid": "asagida" }, { left: 0, top: 900, width: 100, height: 40 });
+    [kabuk, dis, duz, ic, el].reduce((ust, alt) => (ust.appendChild(alt), alt));
+    document.body.appendChild(kabuk);
+    ic.scrollTop = 50;
     webOlcucu.kaydir("asagida");
-    expect(f).toHaveBeenCalledWith({ block: "center" });
+    expect([ic, duz, dis, kabuk].map((e) => e.scrollTop)).toEqual([50 + 920 - 400, 0, 920 - 400, 0]);
     expect(() => webOlcucu.kaydir("yok")).not.toThrow();
   });
 });

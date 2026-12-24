@@ -21,7 +21,6 @@ const ad = (metin: string, kap?: string) => ({ ad: () => metin, kap });
 
 beforeEach(() => {
   document.body.innerHTML = "";
-  Element.prototype.scrollIntoView = jest.fn();
 });
 
 it("etiket, yoksa yazı; düz yazı ve başka etiketli öğe SAYILMAZ", () => {
@@ -72,8 +71,11 @@ it("dokunuş, basma, kaydırma ve açık pencere adlı hedefle de çalışır", 
     expect(f).toHaveBeenCalledTimes(2);
     birak();
     expect(webOlcucu.bas(ad("Yok"))).toBe(false);
+    const kap = el.parentElement!;
+    kap.style.overflowY = "auto";
+    kap.getBoundingClientRect = () => ({ top: 0, height: 0 }) as DOMRect;
     webOlcucu.kaydir(ad("Kaydet"));
-    expect((Element.prototype.scrollIntoView as jest.Mock).mock.contexts).toEqual([el]);
+    expect(kap.scrollTop).toBe(40); // öğenin ortası (20 + 40 / 2) kapsayıcının ortasına (0)
   } finally {
     jest.useRealTimers();
   }
