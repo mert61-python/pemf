@@ -29,6 +29,8 @@ const SICAKLIK_UYARI_ESIGI_C = 48;
 interface Props {
   coilId: number;
   connected: boolean;
+  /** INC-A-20: uygulama–cihaz bağlantısı yok (kart `connected=false` alır) — bant "Cihaza bağlantı yok" der, "Bobin bağlı değil" DEMEZ. */
+  cihazBaglantisiYok?: boolean;
   running: boolean;
   objectTemp: number;
   /** GERÇEKTEN ölçülmüş alan adları; yoksa ilgili okuma kısa çizgi (—) gösterilir. */
@@ -78,6 +80,7 @@ export interface BobinPanelDegerleri {
 export function CoilParameterPanel({
   coilId,
   connected,
+  cihazBaglantisiYok = false,
   running,
   objectTemp,
   measuredFields,
@@ -482,7 +485,7 @@ export function CoilParameterPanel({
 
       {!connected && (
         <View style={styles.offlineBanner}>
-          <Text style={styles.offlineText}>{t("kontrol.panel.bobinBagliDegil")}</Text>
+          <Text style={styles.offlineText}>{cihazBaglantisiYok ? t("kontrol.panel.cihazaBaglantiYok") : t("kontrol.panel.bobinBagliDegil")}</Text>
         </View>
       )}
     </View>

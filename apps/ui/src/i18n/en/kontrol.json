@@ -244,6 +244,7 @@
     "baslat": "▶ Start",
     "baslatEtiketi": "Start coil",
     "bobinBagliDegil": "⚡ Coil not connected",
+    "cihazaBaglantiYok": "⚡ No connection to the device — check that the device is on and connected to the network",
     "dcYuzde": "DC%",
     "durdur": "⏹ Stop",
     "durdurEtiketi": "Stop coil",

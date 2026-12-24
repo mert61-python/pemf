@@ -41,9 +41,9 @@ let mockHasta: { id: string; name: string } | null = null;
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
-const mockPanel: { coilId: number; connected: boolean }[] = [];
+const mockPanel: { coilId: number; connected: boolean; cihazBaglantisiYok?: boolean }[] = [];
 jest.mock("@/components/domain/CoilParameterPanel", () => ({
-  CoilParameterPanel: (p: { coilId: number; connected: boolean }) => {
+  CoilParameterPanel: (p: { coilId: number; connected: boolean; cihazBaglantisiYok?: boolean }) => {
     mockPanel.push(p);
     return null;
   },
@@ -160,6 +160,31 @@ describe("INC-A-5 — bağlantı yokken bobin kartlarının Başlat'ı da pasif"
     u.rerender(<ControlScreen />);
     await act(async () => {});
     expect([...sonKartlar().values()].slice(0, 7).every((c) => c === true)).toBe(true);
+    u.unmount();
+  });
+});
+
+// INC-A-20 (erken inceleme A:G5-K2 PLT-2): kart bağlantı yokken "Bobin bağlı değil" DEMEZ — ekran kartlara bağlantının yokluğunu ayrıca
+// bildirir (bant "Cihaza bağlantı yok"); bağlantı gelince (veri geç gelir) bayrak kalkar.
+describe("INC-A-20 — bağlantı yokken bobin kartlarına 'cihaz bağlantısı yok' bilgisi", () => {
+  const sonBayrak = () => {
+    const son = new Map<number, boolean | undefined>();
+    for (const p of mockPanel) son.set(p.coilId, p.cihazBaglantisiYok);
+    return son;
+  };
+  it("KRİTİK: bağlantı yok → her kart `cihazBaglantisiYok=true`; bağlantı GELİNCE false", async () => {
+    mockBagli = false;
+    mockHasta = { id: "h1", name: "Boncuk" };
+    mockPanel.length = 0;
+    const u = await ekran();
+    const yok = sonBayrak();
+    expect(yok.size).toBeGreaterThanOrEqual(7);
+    expect([...yok.values()].every((c) => c === true)).toBe(true);
+    mockPanel.length = 0;
+    mockBagli = true;
+    u.rerender(<ControlScreen />);
+    await act(async () => {});
+    expect([...sonBayrak().values()].slice(0, 7).every((c) => c === false)).toBe(true);
     u.unmount();
   });
 });

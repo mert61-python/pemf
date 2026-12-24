@@ -1054,6 +1054,7 @@ export function ControlScreen() {
                 coilId={coil.id}
                 // INC-A-5 (UX-101): bağlantı yokken kartın durumu bilinmez → "bağlı değil" (Başlat + girişler pasif; DURDUR panelde bundan BAĞIMSIZ).
                 connected={isCoilConnected(coil) && !baglantiYok}
+                cihazBaglantisiYok={baglantiYok}
                 running={coil.running}
                 objectTemp={coil.objectTemp}
                 frequencyHz={coil.frequencyHz}
