@@ -30,6 +30,7 @@ let mockBuMakinede = false;
 let mockHastaNo = 47000;
 const mockGit = jest.fn();
 const mockAiProModeli = jest.fn();
+const mockKontrolBellek: { current: { sekme?: string } } = { current: {} };
 jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => mockBuMakinede }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockKip, hasAiHub: true }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "dr@klinik.com" } }) }));
@@ -39,7 +40,7 @@ jest.mock("@/context/OperatorContext", () => ({
 }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: true, realtime: true }) }));
 jest.mock("@/context/AppNavContext", () => ({
-  useAppNav: () => ({ navigateTo: mockGit, setAiProModeli: mockAiProModeli,
+  useAppNav: () => ({ navigateTo: mockGit, setAiProModeli: mockAiProModeli, kontrolHafizasi: mockKontrolBellek,
     selectedPatient: { id: `kp4w-${mockHastaNo}`, name: `Pamuk-${mockHastaNo}` } }),
 }));
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }) }));
@@ -251,7 +252,11 @@ describe.each([
     await metneBas(s, T(baslat));
     expect(postlar(uc)).toHaveLength(1);
     expect(mockGit).not.toHaveBeenCalled();
+    // INC-B-36 X1 (Y691): Kontrol son sekmesini hatırlar — köprü "AI Pro seansı" deyip Manuel sekmesinde açılıyordu
+    mockKontrolBellek.current = { sekme: "manuel" };
+    mockGit.mockImplementationOnce(() => { expect(mockKontrolBellek.current.sekme).toBe("aipro"); });
     await etiketeBas(s, T("ai.kopru.etiket", { hedef: T(hedef) }));
+    expect(mockKontrolBellek.current.sekme).toBe("aipro");
     expect(mockAiProModeli).toHaveBeenCalledWith(model);
     expect(mockGit).toHaveBeenCalledWith("control");
     expect(web.istekler.filter((i) => i.yol.startsWith("/ai/pro/"))).toHaveLength(0);

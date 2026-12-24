@@ -320,5 +320,133 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
       await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
       expect(u.queryByText(ipucu())).toBeNull();
     });
+
+    // INC-B-36 (VG-1 / GGV-1): durum yalnız AÇILIŞTA soruluyordu → model o arada hazır olsa da ilk analizde "Model hazırlanıyor…" yazıyordu.
+    it("KRİTİK (VG-1): açılışta 'hazirlaniyor', analizden ÖNCE model hazır oldu → analizde ipucu YOK", async () => {
+      let durum = "hazirlaniyor";
+      (apiPost as jest.Mock).mockImplementation(async (yol: string) => (yol === "/ai/vision/scratch/isit" ? { status: "success", durum } : null));
+      const u = render(<Ekran />);
+      await moduluAcVeSec(u);
+      durum = "hazir";
+      (global.fetch as jest.Mock).mockImplementationOnce(bekleyenFetch);
+      await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
+      expect(u.queryByText(i18n.t("ai.scratch.analizEdiliyor"))).not.toBeNull();
+      expect(u.queryByText(ipucu())).toBeNull();
+    });
+
+    it("KARŞIT: ısıtma sorusu başarısız (yanıt yok) → 'hazırlanıyor' SÖYLENMEZ", async () => {
+      const u = render(<Ekran />);
+      await moduluAcVeSec(u);
+      (global.fetch as jest.Mock).mockImplementationOnce(bekleyenFetch);
+      await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
+      expect(u.queryByText(i18n.t("ai.scratch.analizEdiliyor"))).not.toBeNull();
+      expect(u.queryByText(ipucu())).toBeNull();
+    });
+
+    it("KRİTİK (GEÇ GELEN): açılış sorusunun 'hazirlaniyor' yanıtı ilk analiz BİTTİKTEN sonra, ikinci analiz sürerken gelir → ipucu YOK", async () => {
+      let gecYanit: ((v: unknown) => void) | undefined;
+      (apiPost as jest.Mock).mockImplementation((yol: string) => (yol === "/ai/vision/scratch/isit"
+        ? new Promise((c) => { gecYanit = c; }) : Promise.resolve(null)));
+      const u = render(<Ekran />);
+      await moduluAcVeSec(u);
+      fetchYaniti(TAM_YANIT);
+      await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
+      await waitFor(() => u.getByText("%29.3"));
+      await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
+      (global.fetch as jest.Mock).mockImplementationOnce(bekleyenFetch);
+      await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
+      expect(u.queryByText(i18n.t("ai.scratch.analizEdiliyor"))).not.toBeNull();
+      expect(gecYanit).toBeDefined();
+      await act(async () => { gecYanit?.({ status: "success", durum: "hazirlaniyor" }); });
+      expect(u.queryByText(ipucu())).toBeNull();
+    });
+  });
+
+  // K-b49 (INC-B-36): model belleğe girerken gelen analiz 429 + `X-PEMF-Neden: model_hazirlaniyor` alır; ekran bekleyip KENDİSİ yineler.
+  describe("K-b49 — model hazırlanırken gelen analiz kendiliğinden yinelenir", () => {
+    const HAZIRLANIYOR = "Yara-kapanma modeli hazırlanıyor — birazdan yeniden deneyin.";
+    const yanit429 = (neden: string | null, detail: string) => ({
+      ok: false, status: 429, headers: { get: (ad: string) => (ad === "X-PEMF-Neden" ? neden : null) }, json: async () => ({ detail }),
+    });
+    const ipucu = () => i18n.t("ai.scratch.modelHazirlaniyor");
+    const ilerlet = async (ms: number) => { await act(async () => { await jest.advanceTimersByTimeAsync(ms); }); };
+    const basla = async () => {
+      const u = render(<Ekran />);
+      await moduluAcVeSec(u);
+      jest.useFakeTimers();
+      await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
+      await ilerlet(0);
+      return u;
+    };
+    afterEach(() => { jest.useRealTimers(); });
+
+    it("KRİTİK: 429 (model hazırlanıyor) → hata YOK, ipucu var; 4 sn sonra aynı girdi kendiliğinden gider ve sonuç gelir", async () => {
+      (global.fetch as jest.Mock)
+        .mockResolvedValueOnce(yanit429("model_hazirlaniyor", HAZIRLANIYOR))
+        .mockResolvedValueOnce(yanit429("model_hazirlaniyor", HAZIRLANIYOR))
+        .mockResolvedValueOnce({ ok: true, status: 200, json: async () => TAM_YANIT });
+      const u = await basla();
+      expect(u.queryByText(ipucu())).not.toBeNull();
+      expect(u.queryByText(HAZIRLANIYOR)).toBeNull();
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+      await ilerlet(3_900);
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+      await ilerlet(200);
+      expect(global.fetch).toHaveBeenCalledTimes(2);
+      await ilerlet(4_000);
+      expect(global.fetch).toHaveBeenCalledTimes(3);
+      const istekler = (global.fetch as jest.Mock).mock.calls;
+      expect(istekler[2][0]).toBe(istekler[0][0]);
+      expect(istekler[2][1].body).toBe(istekler[0][1].body);
+      expect(u.queryByText("%29.3")).not.toBeNull();
+      expect(u.queryByText(ipucu())).toBeNull();
+    });
+
+    it("KARŞIT: başlıksız 429 (başka analiz sürüyor) → yinelenmez, sunucunun iletisi görünür", async () => {
+      (global.fetch as jest.Mock).mockResolvedValue(yanit429(null, "Yara-kapanma modeli şu anda meşgul"));
+      const u = await basla();
+      expect(u.queryByText(/şu anda meşgul/)).not.toBeNull();
+      await ilerlet(20_000);
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it("KRİTİK: model 3 dk içinde hazır olmazsa yineleme DURUR ve ileti görünür", async () => {
+      (global.fetch as jest.Mock).mockImplementation(async () => yanit429("model_hazirlaniyor", HAZIRLANIYOR));
+      const u = await basla();
+      await ilerlet(170_000);
+      expect(u.queryByText(HAZIRLANIYOR)).toBeNull();
+      await ilerlet(15_000);
+      expect(u.queryByText(HAZIRLANIYOR)).not.toBeNull();
+      const sayi = (global.fetch as jest.Mock).mock.calls.length;
+      expect(sayi).toBe(46);
+      await ilerlet(60_000);
+      expect(global.fetch).toHaveBeenCalledTimes(sayi);
+    });
+
+    it("KRİTİK: beklerken yön değişti → eski parametreli istek YENİDEN GÖNDERİLMEZ, düğme açılır", async () => {
+      (global.fetch as jest.Mock).mockImplementation(async () => yanit429("model_hazirlaniyor", HAZIRLANIYOR));
+      const u = await basla();
+      await act(async () => { fireEvent.press(u.getByText(i18n.t("ai.scratch.yatay"))); });
+      await ilerlet(10_000);
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+      expect(u.queryByText("Değerlendir")).not.toBeNull();
+      expect(u.queryByText(HAZIRLANIYOR)).toBeNull();
+    });
+
+    it("Y87: beklerken ekran kapandı → istek sürer, sonuç başlatıldığı hastaya yazılır", async () => {
+      (apiPost as jest.Mock).mockClear();
+      const hasta = `Deney-${mockHastaId}`;
+      (global.fetch as jest.Mock)
+        .mockResolvedValueOnce(yanit429("model_hazirlaniyor", HAZIRLANIYOR))
+        .mockResolvedValueOnce(yanit429("model_hazirlaniyor", HAZIRLANIYOR))
+        .mockResolvedValueOnce({ ok: true, status: 200, json: async () => TAM_YANIT });
+      const u = await basla();
+      u.unmount();
+      await ilerlet(8_100);
+      expect(global.fetch).toHaveBeenCalledTimes(3);
+      const kayit = (apiPost as jest.Mock).mock.calls.filter((c) => c[0] === "/ai/log");
+      expect(kayit).toHaveLength(1);
+      expect(JSON.stringify(kayit[0][1])).toContain(hasta);
+    });
   });
 });

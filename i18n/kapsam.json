@@ -3584,6 +3584,13 @@
       "ai.hastalik.sonuc.uyumlu"
      ],
      "gerekce": "UX-015 (istem 136B G5b-4a): hastalık olasılığı başlıkta / yorumda NİTEL (guvenBandi: çok olası · olası · düşük olasılık) — yüzde kesinlik izlenimi veriyordu; 'Semptomlar' → 'Belirtiler' (K-b22 #20); bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Yüz hatlarında belirgin gerginlik var. Otonom PEMF terapisi uygulanabilir; belirti 1-2 günden uzun sürerse veteriner hekime danışın.",
+     "sonra": [
+      "ai.fgs.orta.metin"
+     ],
+     "gerekce": "INC-B-36 MET-2 (K-b52, Y691): orta ağrı bandı ev sahibine de görünür — cihaz tedavisi önermez ve bekletmez, hekime yönlendirir; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""

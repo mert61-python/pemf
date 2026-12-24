@@ -34,6 +34,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { webIcinKucult } from "@/services/gorselKucult";
 import { apiGet, apiPost, authHeaders, platformAlert, AI_TIMEOUT_MS, aiHataMesaji } from "@/services/apiClient";
 import { korunanFetch } from "@/services/duzHttpKapisi";
+import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
 import { aiDetayCumlesi } from "@/utils/aiHataDetayi";
 import {
   CANLI_ASGARI_ARALIK_MS,
@@ -1423,7 +1424,7 @@ const TONE_COLOR: Record<InterpTone, string> = {
  */
 function AiProKopruDugmesi({ model }: { model: "fantom" | "petri" }) {
   const { t } = useTranslation();
-  const { navigateTo, setAiProModeli } = useAppNav();
+  const { navigateTo, setAiProModeli, kontrolHafizasi } = useAppNav();
   // dal başına SABİT anahtar (K-3: iç içe dinamik t() yok)
   const hedef = model === "fantom" ? t("ai.kopru.hedefFantom") : t("ai.kopru.hedefPetri");
   return (
@@ -1431,6 +1432,7 @@ function AiProKopruDugmesi({ model }: { model: "fantom" | "petri" }) {
       style={styles.aiProKopru}
       onPress={() => {
         setAiProModeli(model);   // Kontrol ekranındaki AI Pro paneli kartı seçili açar
+        kontrolHafizasinaYaz(kontrolHafizasi, "sekme", "aipro"); // INC-B-36 X1: son sekme Manuel ise ekran orada açılıyordu
         navigateTo("control");
       }}
       accessibilityRole="button"
@@ -4708,6 +4710,9 @@ const relColor = (r: number) => (r >= 0.6 ? colors.success : r >= 0.4 ? colors.w
 // Modül-LOKAL 300sn timeout: 872MB CPN soğuk başlatması CPU'da dakikalar (karar 0.1) — global
 // AI_TIMEOUT_MS'e DOKUNULMAZ (13 modülü etkiler).
 const SCRATCH_TIMEOUT_MS = 300_000;
+/** K-b49: model hazırlanırken gelen 429'da yeniden deneme aralığı ve toplam sınırı. */
+const SCRATCH_HAZIRLIK_BEKLEME_MS = 4_000;
+const SCRATCH_HAZIRLIK_AZAMI_MS = 180_000;
 const SCRATCH_OBJEKTIFLER = [
   { ad: "4×", pmm: "0.0016" }, { ad: "10×", pmm: "0.00065" },
   { ad: "20×", pmm: "0.00033" }, { ad: "40×", pmm: "0.00016" },
@@ -4753,13 +4758,15 @@ function ScratchModule({ patientName }: { patientName: string }) {
   // sunucu `POST /ai/vision/scratch/isit` (idempotent; JSON gövde — D5 basit POST değil). "hazirlaniyor" dönerse ilk analizde 8 sn
   // beklemeden "Model hazırlanıyor…" denir (model belleğe giriyor). Hata sessiz: ısıtma bir optimizasyondur, analiz yine çalışır.
   const [modelIsiniyor, setModelIsiniyor] = useState(false);
-  useEffect(() => {
-    let gecerli = true;
+  // INC-B-36 (VG-1 / GGV-1): yalnız SON sorunun yanıtı geçerlidir — geç gelen eski "hazırlanıyor" hazır modele ipucu yazmaz.
+  const isitRef = useRef(0);
+  const modelDurumunuSor = useCallback(() => {
+    const soru = ++isitRef.current;
     void apiPost<{ durum?: string } | null>("/ai/vision/scratch/isit", {}, null, { silent: true }).then((r) => {
-      if (gecerli && r?.durum === "hazirlaniyor") setModelIsiniyor(true);
+      if (mountedRef.current && isitRef.current === soru) setModelIsiniyor(r?.durum === "hazirlaniyor");
     });
-    return () => { gecerli = false; };
   }, []);
+  useEffect(() => { modelDurumunuSor(); }, [modelDurumunuSor]);
   // Kalıcılık: moduleCache (hasta/profil değişince resetAiCachesForOwner temizler — KRİTİK desen).
   // `imageUri` alias'ı BİLİNÇLİ: resetAiCachesForOwner blob revoke'unu bu alandan yapar
   // (düşman-doğrulama: dosya.uri altında saklanan web blob'u temizlikte kaçıyordu).
@@ -4797,6 +4804,8 @@ function ScratchModule({ patientName }: { patientName: string }) {
     /* istanbul ignore if -- ULASILAMAZ: analiz düğmesi girdi yokken pasif (disabled aynı koşul) — işleyici girdisiz çağrılamaz */
     if (!dosya || loading) return;
     setLoading(true); setLongLoading(false);
+    // INC-B-36 (VG-1): modül açılırken "hazırlanıyor" denmişti — model o arada hazır olmuş olabilir; durum yeniden sorulur
+    if (modelIsiniyor) { setModelIsiniyor(false); modelDurumunuSor(); }
     const benimIstek = ++istekRef.current;
     const uzun = setTimeout(() => { if (mountedRef.current) setLongLoading(true); }, 8000);
     try {
@@ -4820,13 +4829,28 @@ function ScratchModule({ patientName }: { patientName: string }) {
       fd.append("scratch_yonu", yon);
       fd.append("pixel_mm", pmm);
       if (xaiAc) fd.append("explain", "true");
-      const ctrl = new AbortController();
-      const to = setTimeout(() => ctrl.abort(), SCRATCH_TIMEOUT_MS);
-      const r = await korunanFetch(serviceConfig.apiBaseUrl + "/ai/vision/scratch", {
-        method: "POST", body: fd,
-        headers: { Accept: "application/json", ...authHeaders() }, signal: ctrl.signal,
-      });
-      clearTimeout(to);
+      const gonder = async () => {
+        const ctrl = new AbortController();
+        const to = setTimeout(() => ctrl.abort(), SCRATCH_TIMEOUT_MS);
+        const yanit = await korunanFetch(serviceConfig.apiBaseUrl + "/ai/vision/scratch", {
+          method: "POST", body: fd,
+          headers: { Accept: "application/json", ...authHeaders() }, signal: ctrl.signal,
+        });
+        clearTimeout(to);
+        return yanit;
+      };
+      const ilkGonderim = Date.now();
+      let r = await gonder();
+      // K-b49: model belleğe girerken gelen analiz 429 + `X-PEMF-Neden: model_hazirlaniyor` alır (jeton düşmez) → kullanıcı düğmeye
+      // yeniden basmaz; ekran bekler ve kendisi yineler. Süre dolarsa sunucunun iletisi gösterilir.
+      while (r.status === 429 && r.headers.get("X-PEMF-Neden") === "model_hazirlaniyor"
+        && Date.now() - ilkGonderim < SCRATCH_HAZIRLIK_AZAMI_MS) {
+        isitRef.current++;
+        if (mountedRef.current) setModelIsiniyor(true);
+        await new Promise((c) => setTimeout(c, SCRATCH_HAZIRLIK_BEKLEME_MS));
+        if (istekRef.current !== benimIstek) return; // beklerken girdi/parametre değişti → eski girdi yeniden gönderilmez
+        r = await gonder();
+      }
       const data = await r.json();
       if (istekRef.current !== benimIstek) return; // stale yanıt: girdi/parametre değişti
       const basarili = r.ok && data.status === "success";
@@ -4837,7 +4861,7 @@ function ScratchModule({ patientName }: { patientName: string }) {
           { moduleId: "cell_scratch", inputType: "image", detail: data });
       }
       if (!mountedRef.current) return;
-      setModelIsiniyor(false); // INC-D-20: model yanıt verdi → artık bellekte (sonraki analizde ipucu yok)
+      isitRef.current++; setModelIsiniyor(false); // INC-D-20: model yanıt verdi → artık bellekte (sonraki analizde ipucu yok)
       if (basarili) {
         // B4 (2026-09-03): ısı haritası bu analizde İSTENDİ mi → istenip gelmeyeni sessiz bırakmamak için.
         setResult({ ...data, _xai_istendi: xaiAc }); setYenidenGerek(false);

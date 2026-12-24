@@ -28,7 +28,7 @@ merkez farkı 0,3–0,9 cm. Aynı yandaki iki konum karşı yanı 1,9 cm kaçır
    arka-solunda — kalibrasyondan doğru adlanır). Uygulamada **Kabin kamerası** bölümünden kabini gösteren kamerayı
    seçin — liste kameranın Windows adını gösterir ("FHD Camera", VID_1BCF&PID_28C4 = Pusat). Seçim ADA + VID/PID'e + aygıt yoluna bağlıdır:
    Windows kamera sırasını değiştirse de aynı kamera açılır; kamera takılı değilse hiçbir kamera AÇILMAZ (başka kameraya düşülmez).
-2. **Deney (AI Pro)** ▸ model **Petri Kuyu** ya da **Fantom Tümör** ▸ **Kabin kalibrasyonu** kartında **Servis ›** ▸ **Kalibre et**
+2. **Deney (AI Pro) → AI Pro** ▸ model **Petri Kuyu** ya da **Fantom Tümör** ▸ **Kabin kalibrasyonu** kartında **Servis ›** ▸ **Kalibre et**
    (kabin hiç kurulmamışsa kart tek düğme gösterir: **Kabini hazırla** — 5 adımlı kurulum sihirbazı).
 3. **Konum 1:** kuyuları pembe besiyeriyle **dolu**, KAPAKSIZ 24'lük plakayı kabinin bir yanına (ör. **sol halka**), tamamı görünecek
    şekilde koyun → kare gelir; kuyular kendiliğinden bulunur, plakanın dış köşeleri görüntüde **1–4** numaralı çizilir

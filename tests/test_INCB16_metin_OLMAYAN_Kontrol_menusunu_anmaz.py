@@ -137,7 +137,13 @@ def test_INCB16_ODAK_surulmedi_iletisi_GERCEK_ekran_adini_soyler(kod, dil):
 def test_INCB16_kabin_kurulum_kilavuzu_GERCEK_menu_adini_soyler():
     metin = (KOK / "ai_hub" / "KABIN_KURULUM_KILAVUZU.md").read_text(encoding="utf-8")
     assert "Kontrol → AI Pro" not in metin
-    assert metin.count("Deney (AI Pro) → AI Pro") >= 2, "madde 5 + 6 menüdeki gerçek yolu söylemeli"
+    assert metin.count("Deney (AI Pro) → AI Pro") >= 3, (
+        "ölçüm yordamı 2. adım + madde 5 + 6 menüdeki gerçek yolu söylemeli"
+    )
+    adim2 = next(s for s in metin.splitlines() if s.startswith("2. ") and "Petri Kuyu" in s)
+    assert "Deney (AI Pro) → AI Pro" in adim2, (
+        f"INC-B-36 X2 (Y691): ekran son sekmede açılır — sekme basamağı da yazılmalı: {adim2!r}"
+    )
     assert "**Servis ›** ▸ **Kalibre et**" in metin and "**Kabini hazırla**" in metin, (
         "kalibrasyon adımı kartın bugünkü düğmelerini söylemeli"
     )
