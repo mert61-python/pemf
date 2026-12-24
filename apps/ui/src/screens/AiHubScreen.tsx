@@ -5480,7 +5480,8 @@ const styles = StyleSheet.create({
   tumorRow: { marginTop: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.primarySoft },
   tumorHeader: { color: colors.text, fontSize: typography.body, fontWeight: "700" },
   actions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
-  bigActionBtn: { flex: 1, backgroundColor: colors.primary, borderRadius: radius.md, alignItems: 'center', padding: spacing.xl, gap: spacing.sm },
+  // INC-D-4 (Y585): beyaz yazı colors.primary zeminde ≈ 3,2 : 1 idi → primaryStrong (≈ 5,4 : 1, AA)
+  bigActionBtn: { flex: 1, backgroundColor: colors.primaryStrong, borderRadius: radius.md, alignItems: 'center', padding: spacing.xl, gap: spacing.sm },
   bigActionText: { color: '#fff', fontSize: typography.subtitle, fontWeight: '800' },
   secondaryActionBtn: { flex: 1, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, alignItems: 'center', padding: spacing.xl, gap: spacing.sm },
   secondaryActionText: { color: colors.primary, fontSize: typography.subtitle, fontWeight: '700' },
