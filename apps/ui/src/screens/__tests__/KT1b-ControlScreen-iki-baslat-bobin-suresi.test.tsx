@@ -292,7 +292,7 @@ it("ESP slotu çalışıyorsa Uygula ona KENDİ kart süresini (sn) gönderir", 
 
 it("seans kartına başlatma türü gider (seans yoksa null)", async () => {
   await manuelEkran();
-  expect(mockKart.baslatmaTuru).toBeNull();
+  expect(mockKart).toEqual({}); // UX-005: seans yokken kart HİÇ çizilmez
   mockAktif = true;
   mockTedavi = { mode: "Manuel", frequencyHz: 100, intensityMt: 0, remainingMin: 3, elapsedSec: 0, durationSec: 180, isActive: true, baslatmaTuru: "bobin" };
   await manuelEkran();

@@ -66,7 +66,7 @@ it("KRİTİK S-AP.1: AI Pro sekmesinden başka ekrana gidip dönünce Kontrol AI
   mockHafiza = { current: {} };
   const u = render(<ControlScreen />);
   await act(async () => {});
-  expect(sekme(u, "Manuel")).toBe(true);
+  expect(sekme(u, "Hazır ayar (literatür)")).toBe(true); // UX-005: bellek varken varsayılan sekme
   await act(async () => { fireEvent.press(u.getByLabelText("AI Pro")); });
   expect(sekme(u, "AI Pro")).toBe(true);
   u.unmount(); // rota değişimi (Sensörler) ekranı söker

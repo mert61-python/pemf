@@ -128,7 +128,8 @@ export function ControlScreen() {
 
   // AP-B1 (S-AP.1): son sekme Kontrol belleğinden — AI Pro seansı sürerken Sensörler'e gidip dönen kullanıcı AI Pro sekmesine döner
   // (eskiden ekran sökülüp "Manuel" ile açılıyordu). Bellek yoksa (sağlayıcısız çizim) eskisi gibi "Manuel".
-  const [activeTab, setActiveTab] = useState<TabKey>(() => kontrolHafizasi?.current.sekme ?? "manual");
+  // UX-005: bellek varken (uygulama) ilk açılış "Hazır ayar (literatür)" — son kullanılan sekme AYNEN geri gelir; sağlayıcısız eski çizimler Manuel.
+  const [activeTab, setActiveTab] = useState<TabKey>(() => (kontrolHafizasi ? kontrolHafizasi.current.sekme ?? "automatic" : "manual"));
   // GA (istem 53) B3: seçili geliştirici modülü (null = PEMF cihazı); bir anda TEK modül — seçiliyken sekmeler yerine modül paneli.
   const [etkinModul, setEtkinModul] = useState<string | null>(null);
   useEffect(() => {
@@ -799,6 +800,9 @@ export function ControlScreen() {
           </Text>
         </View>
       )}
+      {/* UX-005 (+099): seans YOKKEN boş "Seans Bekleniyor" kartı çizilmez — sekmeler hasta kartının hemen altında. */}
+      {isActive ? (
+      <View testID="kontrol-seans-karti">
       <SessionProgressCard
         isActive={isActive}
         mode={treatment?.mode ?? "Sistem Hazır"}
@@ -830,6 +834,8 @@ export function ControlScreen() {
         stale={isActive && (telemetryStale || baglantiYok)}
         acilDurdurRef={kartAcilDurdurRef}
       />
+      </View>
+      ) : null}
       {/* UX-023 gizle mantığı: kartın ACİL DURDUR'u (yalnız etkin seans kartında çizilir) görünür alandayken de kayan çubuk gizlenir. */}
       {isActive && <KendiDurdurmaIsareti hedef={kartAcilDurdurRef} />}
 

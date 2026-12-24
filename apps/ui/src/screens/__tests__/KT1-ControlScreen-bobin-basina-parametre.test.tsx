@@ -250,7 +250,7 @@ it("geçersiz panel metni: Parametreleri Uygula hiçbir istek göndermez", async
 it("seans kartına kartın sürdüğü bobin frekansları gider (yalnız seans aktifken)", async () => {
   mockSnap = calisanSnap();
   await manuelEkran();
-  expect(mockKart.bobinFrekanslari).toBeNull();
+  expect(mockKart).toEqual({}); // UX-005: seans yokken kart HİÇ çizilmez (frekanslar kartsız)
   mockAktif = true;
   await manuelEkran();
   expect(mockKart.bobinFrekanslari).toEqual(FREKANS);

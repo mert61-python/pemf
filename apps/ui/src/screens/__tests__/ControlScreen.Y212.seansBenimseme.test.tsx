@@ -73,7 +73,7 @@ async function ekranSonraUzakBaslat() {
   const u = render(<ControlScreen />);
   await act(async () => {});
   await act(async () => {});
-  expect(u.queryByText("Seans Bekleniyor")).not.toBeNull(); // ARA: açılışta seans yok
+  expect(u.queryByTestId("kontrol-seans-karti")).toBeNull(); // ARA: açılışta seans yok (UX-005: boş kart çizilmez)
   const acilis = cagrilar.filter((c) => c.endsWith("/session/active")).length;
   backendSeans = true; // başka istemci / AI Pro başlattı
   mockSnap = snap(true);
@@ -106,9 +106,9 @@ it("KARŞIT: yerel durdurmadan SONRA WS'te seans hâlâ görünse de (geç tik) 
     fireEvent.press(u.getByLabelText("Seansı durdur"));
   });
   await act(async () => {});
-  expect(u.queryByText("Seans Bekleniyor")).not.toBeNull();
+  expect(u.queryByTestId("kontrol-seans-karti")).toBeNull(); // UX-005: seanssız kart yok
   mockSnap = { ...snap(true), activeTreatment: { ...F.canliElle, elapsedSec: 3 } }; // geç tik: hâlâ etkin
   u.rerender(<ControlScreen />);
   await act(async () => {});
-  expect(u.queryByText("Seans Bekleniyor")).not.toBeNull();
+  expect(u.queryByTestId("kontrol-seans-karti")).toBeNull(); // UX-005: seanssız kart yok
 });
