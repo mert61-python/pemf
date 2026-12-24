@@ -1368,14 +1368,14 @@
      "sonra": [
       "ayarlar.eslestirmeRehberi.ekranAciklama"
      ],
-     "gerekce": "TR DEĞİŞTİ — INC-E-34 (3) G5b5-D1 (R243 E:G5b-5b, Y679): B5'ten beri kart cihaz ekranında 'Telefonlar' bölümünde → yol 'Ayarlar → Telefonlar → Uzaktan Erişim Bağlantısı' (kapı i18n/__tests__/INCE34.ayarlarYolu); bilinçli içerik değişikliği, gerileme değil"
+     "gerekce": "TR DEĞİŞTİ — INC-E-34 (3) G5b5-D1 (R243 E:G5b-5b, Y679): B5'ten beri kart cihaz ekranında 'Telefonlar' bölümünde → yol 'Ayarlar → Telefonlar → …'; INC-E-37 (1) (E:G5b-5c, Y685): INC-E-35 ev sahibinde 'Uzaktan Erişim Bağlantısı' başlığını gizler → yol HER profilde görünen 'Cihaz Eşleştirme' başlığını söyler (kapı i18n/__tests__/INCE34.ayarlarYolu); bilinçli içerik değişikliği, gerileme değil"
     },
     {
      "once": "bölümünde",
      "sonra": [
       "ayarlar.eslestirmeRehberi.ekranAciklama"
      ],
-     "gerekce": "TR DEĞİŞTİ — INC-E-34 (3) G5b5-D1 (R243 E:G5b-5b, Y679): 'Uzaktan Erişim Bağlantısı' bir bölüm değil KART → 'kartında'; bilinçli içerik değişikliği, gerileme değil"
+     "gerekce": "TR DEĞİŞTİ — INC-E-34 (3) G5b5-D1 (R243 E:G5b-5b, Y679): 'Uzaktan Erişim Bağlantısı' bir bölüm değil KART → 'kartında'; INC-E-37 (1) (E:G5b-5c): 'Cihaz Eşleştirme' kodun üstündeki kutu başlığı → 'altında'; bilinçli içerik değişikliği, gerileme değil"
     }
    ],
    "not": ""

@@ -144,12 +144,15 @@ describe("Y185 — profil kartı vaadi ve eşleştirme rehberi yolu GERÇEĞİ s
   });
 
   // INC-E-34 (3) (G5b5-D1): B5'ten beri kart cihaz ekranında "Telefonlar" bölümünde → yol menü → bölüm → kart.
-  it.each(["tr", "en"])("KRİTİK (%s): eşleştirme rehberi yolu = bugünkü menü adı → bölüm adı → kart başlığı; kod 8 KARAKTER", async (dil) => {
+  // INC-E-37 (1) (Y685, erken inceleme E-G5b-5b DG-1 / E5b-1 / UI-1 / M2 / SERIT-ICI-1): INC-E-35 ev sahibinin cihaz ekranında "Uzaktan Erişim
+  // Bağlantısı" başlığını GİZLER — yol HER profilde görünen başlığı ("Cihaz Eşleştirme", kodun hemen üstündeki kutu) söyler.
+  it.each(["tr", "en"])("KRİTİK (%s): eşleştirme rehberi yolu = bugünkü menü adı → bölüm adı → HER profilde görünen başlık; kod 8 KARAKTER", async (dil) => {
     await act(async () => {
       await i18n.changeLanguage(dil);
     });
     const metin = i18n.t("ayarlar.eslestirmeRehberi.ekranAciklama");
-    expect(metin).toContain(`${i18n.t("kabuk.menu.ayarlar")} → ${i18n.t("ayarlar.bolum.telefonlar")} → ${i18n.t("ayarlar.uzakErisim.baslik")}`);
+    expect(metin).toContain(`${i18n.t("kabuk.menu.ayarlar")} → ${i18n.t("ayarlar.bolum.telefonlar")} → ${i18n.t("ayarlar.eslestirme.baslik")}`);
+    expect(metin).not.toContain(i18n.t("ayarlar.uzakErisim.baslik")); // ev sahibinin cihaz ekranında yok
     expect(metin).not.toMatch(/Daha Fazla|More →|haneli|digit/);
     expect(metin).toMatch(dil === "tr" ? /8 karakterlik/ : /8-character/);
     expect(metin).not.toMatch(/\b6\b/); // eski 6 karakterlik kod anlatımı geri gelmez
