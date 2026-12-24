@@ -34,6 +34,21 @@
    "not": "Hayvan sahibi / Evcil hayvan sahibi → Owner / Pet owner."
   },
   {
+   "tr": "hayvanlar[ıi]n[ıi]z[ıi]n bilgi",
+   "en": "your animals' information",
+   "not": "INC-A-51 (2) (Y693, E-G5b-5c XS-2): ev sahibinin 'hayvanlarınızın bilgileri' TEK karşılık 'your animals' information' (Ayarlar › Telefonlar açıklaması ile Hayvanlarım alt başlığı aynı)."
+  },
+  {
+   "tr": "altl[ıi]",
+   "en": "riser",
+   "not": "INC-A-47 (Y687, B-G5b-3c M2): kabin kalibrasyonu 'örnek altlığı / plaka altlığı' → riser (stand / base plate YOK)."
+  },
+  {
+   "tr": "örnek taban",
+   "en": "sample base",
+   "not": "INC-A-47 (Y687, B-G5b-3c M2): kabin kalibrasyonu 'örnek tabanı' → sample base."
+  },
+  {
    "tr": "hekim",
    "en": "veterinarian|\\bvets?\\b",
    "not": "Hekim / Veteriner hekim → Veterinarian (kısa 'vet' YALNIZ dar alanda: rozet, sekme)."

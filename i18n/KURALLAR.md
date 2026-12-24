@@ -242,7 +242,8 @@ Seans → Session (treatment / therapy YOK; TR'de "tedavi / terapi" geçiyorsa s
 Bobin → Coil · Alan şiddeti → Field strength · Hasta → Patient · Hayvan sahibi → Owner · Hekim → Veterinarian (dar alanda vet) · Seans
 Geçmişi → Session History · Jeton → Credit (token YOK) · Kullandıkça öde → Pay as you go · Araştırma modu → Research mode · Veteriner modu →
 Veterinary mode · Termal → Thermal · Segmentasyon → Segmentation · Ana Ekran → Home · Odaklı → Focused · Hedefte en yüksek alan → Highest
-field at target (ODAK sürüş amaçları, Y386) · ürün adları (PEMF Vet, AI Pro, DEMA, FGS) çevrilmez.
+field at target (ODAK sürüş amaçları, Y386) · Altlık → Riser · Örnek tabanı → Sample base (kabin kalibrasyonu, INC-A-47) ·
+Hayvanlarınızın bilgileri → Your animals' information (ev sahibi, INC-A-51) · ürün adları (PEMF Vet, AI Pro, DEMA, FGS) çevrilmez.
 Gerekçeli istisna: `terimler.json → istisnalar` (ör. "Pulsed Electromagnetic Field Therapy" PEMF açılımı).
 
 ## 7. Üslup (EN)
