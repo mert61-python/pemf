@@ -411,9 +411,9 @@ export function AiHistoryScreen() {
     if (listeBos && secimAcik) secimModunuDegistir();
   }, [listeBos, secimAcik, secimModunuDegistir]);
   const secilenleriSil = async () => {
-    /* istanbul ignore next — kanıtlanmış ulaşılamaz savunma: kimliksizken liste (`shown`) boş (Y103 fail-closed) ve seçim yalnız ekrandaki
-       kayıtlara kapanır → seçili kayıt OLAMAZ (test: AiHistory.UX076 "kimliksizken seçilecek kayıt yok"); boş e-posta sahipsiz kayıtla
-       eşleşmesin diye korunur. */
+    // Kimliksizken seçili kayıt OLAMAZ (test: AiHistory.UX076 "kimliksizken seçilecek kayıt yok"); boş e-posta sahipsiz kayıtla eşleşmesin
+    // diye korunur (Y103 fail-closed).
+    /* istanbul ignore next -- ULASILAMAZ: kimliksizken liste (`shown`) boş, seçim yalnız ekrandaki kayıtlara kapanır */
     if (kimlikYok) {
       await kimlikIste(i18n.t("ai.gecmis.eylemSilme"));
       return;
