@@ -1899,6 +1899,9 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
   useEffect(() => {
     visionCache[endpoint] = { imageUri, imageBase64, result };
   }, [endpoint, imageUri, imageBase64, result]);
+  // INC-B-37 (4) DOG-C: uçuştaki analizin yanıtı yalnız BAŞLADIĞI görüntü hâlâ ekrandaysa gösterilir (yeni görüntünün altında eski ret / sonuç).
+  const ekrandakiRef = useRef(imageUri);
+  useEffect(() => { ekrandakiRef.current = imageUri; }, [imageUri]);
 
   // ── P0 (hasta güvenliği): otonom mod yaşam döngüsü ────────────────────────────────────────────
   // ESKİDEN: bu effect mount'ta (isLive=false, autoAdjust=false) ELSE dalına düşüp KOŞULSUZ
@@ -2209,13 +2212,14 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
       // hepsi `MODUL_KAYIT_ADI`'nda — renderModuleBody; ulaşılamayan `?? endpoint` yedeği kalktı).
       if (basarili && !isLive && !basarisizGorselSonuc(data)) logAiResult(hasta, MODUL_KAYIT_ADI[endpoint], summarizeVision(data), { moduleId: endpoint.replace("/vision/", ""), inputType: "image", detail: data });
       if (!mountedRef.current) return; // unmount olduysa stale setState yapma
+      if (ekrandakiRef.current !== uriToAnalyze) return; // kayıt yukarıda yazıldı; ekranda başka görüntü var
       if (basarili) {
         setResult(data);
         if (isLive) setImageUri(`data:image/jpeg;base64,${data.image_base64}`); // overlay updated
       }
       else if (!isLive) showToast(aiDetayCumlesi(data?.detail, t("ai.hata.analizSirasinda")), "error");
     } catch (error) {
-      if (mountedRef.current && !isLive) showToast(aiHataMesaji(error), "error");
+      if (mountedRef.current && !isLive && ekrandakiRef.current === uriToAnalyze) showToast(aiHataMesaji(error), "error");
     } finally {
       if (mountedRef.current) setLoading(false);
       loadingRef.current = false;
@@ -5090,6 +5094,9 @@ function CatOrganModule({ patientName }: { patientName: string }) {
   useEffect(() => { isLiveRef.current = isLive; }, [isLive]);
 
   useEffect(() => { visionCache[CK] = { imageUri, imageBase64, result }; }, [imageUri, imageBase64, result]);
+  // INC-B-37 (4) DOG-C: VisionModule ile AYNI kural — geç yanıt yalnız başladığı görüntü ekrandayken gösterilir.
+  const ekrandakiRef = useRef(imageUri);
+  useEffect(() => { ekrandakiRef.current = imageUri; }, [imageUri]);
   useEffect(() => {
     if (!loading) { setLongLoading(false); return; }
     const t = setTimeout(() => setLongLoading(true), 8000);
@@ -5190,6 +5197,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
     if (imageUri && imageUri.startsWith('blob:')) { try { URL.revokeObjectURL(imageUri); } catch { /* ignore */ } }
     setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null);
     setCanliDurum(null); setSonKareZamani(null);
+    analizHatasi.kapat(); // DOG-B: kutu canlıda sökülür, girdi değişimini göremez → dönüşte eski ret geri gelirdi
   };
 
   const takePhoto = async () => {
@@ -5248,15 +5256,16 @@ function CatOrganModule({ patientName }: { patientName: string }) {
       const data = await response.json();
       // B1: analiz sürerken "Canlı Kamera"ya geçildiyse statik sonuç canlı kadrajın üstüne düşmesin.
       if (isLiveRef.current) return;
+      const ayniGoruntu = ekrandakiRef.current === imageUri;
       if (response.ok && data.status === "success") {
-        setResult(data);
+        if (ayniGoruntu) setResult(data);
         // UX-069: kedi / organ bulunamadıysa kayıt YAZILMAZ
         if (!data.bulunamadi) logAiResult(hasta, "Kedi Organ", `${data.n_organs} organ lokalize`, { moduleId: "cat_organ", inputType: "image", detail: data });
-      } else {
+      } else if (ayniGoruntu) {
         showToast(aiDetayCumlesi(data?.detail, t("ai.hata.analizSirasinda")), "error");
       }
     } catch (e) {
-      showToast(aiHataMesaji(e), "error");
+      if (ekrandakiRef.current === imageUri) showToast(aiHataMesaji(e), "error");
     } finally {
       setLoading(false);
     }
