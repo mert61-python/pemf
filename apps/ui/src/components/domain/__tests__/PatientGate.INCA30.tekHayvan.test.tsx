@@ -19,6 +19,8 @@ jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => mockNav }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => mockMode }));
 jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => mockOp }));
 jest.mock("@/services/apiClient", () => ({ apiGet: (...a: unknown[]) => mockApiGet(...a) }));
+const mockCanli = { wsConnected: true };
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockCanli }));
 
 import { PatientGate } from "../PatientGate";
 
@@ -38,6 +40,29 @@ beforeEach(() => {
   mockOp.operatorEmail = "sahip@ev.com";
   mockOp.operators = [{ email: "sahip@ev.com" }];
   mockApiGet.mockReset().mockResolvedValue({ status: "success", data: [KENDI, BASKA] });
+  mockCanli.wsConnected = true;
+});
+
+// INC-A-56 (3) (Y701 · R4a16-VG-3 · GEÇ GELEN VERİ): okuma başarısızsa (zaman aşımı / Wi-Fi kopması / 503) bir daha denenmiyordu — tek hayvan seçilmez,
+// boş listede karşılama çıkmaz; ekran yeniden açılana dek. Bağlantı her geldiğinde (ve değiştiğinde) yeniden okunur.
+describe("INC-A-56 (3) VG-3 — okuma başarısızsa bağlantı gelince yeniden okunur", () => {
+  it("KRİTİK SIRA: bağlantısızken okuma null → bağlantı gelir → yeniden okunur → tek hayvan seçilir", async () => {
+    mockCanli.wsConnected = false;
+    mockApiGet.mockResolvedValueOnce(null);
+    const u = await ciz();
+    expect(mockNav.setSelectedPatient).not.toHaveBeenCalled();
+    mockCanli.wsConnected = true;
+    u.rerender(<PatientGate><Text>ICERIK</Text></PatientGate>);
+    await act(async () => {});
+    expect(mockNav.setSelectedPatient).toHaveBeenCalledWith({ id: "p1", name: "Pamuk", kendiliginden: "pet_owner" });
+  });
+
+  it("KARŞIT: bağlantı değişmezse aynı çizimde yeniden okuma YOK (yoklama döngüsü kurulmaz)", async () => {
+    await ciz();
+    const n = mockApiGet.mock.calls.length;
+    await act(async () => {});
+    expect(mockApiGet.mock.calls.length).toBe(n);
+  });
 });
 
 describe("INC-A-30 — ev sahibinde kapsamdaki TEK hayvan kendiliğinden seçili", () => {

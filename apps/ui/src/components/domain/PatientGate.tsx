@@ -21,6 +21,7 @@ import { ChevronDown, PawPrint, Plus, Search, X } from "lucide-react-native";
 
 import { Card } from "@/components/ui/Card";
 import { useAppNav } from "@/context/AppNavContext";
+import { useLiveData } from "@/context/LiveDataContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -170,6 +171,8 @@ export function PatientGate({ children, soft = false, seansSuruyor = false }: {
   const seciliAd = selectedPatient?.name;
   // UX-071 (ev sahibi kolu): liste OKUNDU ve HAM liste BOŞ → ilk kurulum karşılaması ("size ait yok" / "okunamadı" ilk kurulum DEĞİL).
   const [ilkKurulum, setIlkKurulum] = useState(false);
+  // INC-A-56 (3) (R4a16-VG-3 · GEÇ GELEN VERİ): okuma başarısızsa (zaman aşımı / kopma / 503) bağlantı gelince YENİDEN okunur.
+  const { wsConnected } = useLiveData();
   useEffect(() => {
     if (!evSahibi || seciliAd || !benimEposta) return;
     let iptal = false;
@@ -182,7 +185,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false }: {
       if (benim.length === 1) setSelectedPatient({ id: benim[0].id, name: benim[0].name, kendiliginden: "pet_owner" });
     });
     return () => { iptal = true; };
-  }, [evSahibi, seciliAd, benimEposta, operatorKayitli, setSelectedPatient]);
+  }, [evSahibi, seciliAd, benimEposta, operatorKayitli, setSelectedPatient, wsConnected]);
   // D2.68 / Y115 kapsam kuralı seçicide (`OrnekSecici`) — TEK KAYNAK.
   const [acik, setAcik] = useState(false);
   const hastalaraGit = () => { setAcik(false); navigateTo("patients"); };
