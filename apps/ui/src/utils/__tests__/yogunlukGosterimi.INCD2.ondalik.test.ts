@@ -8,7 +8,6 @@ import { act } from "@testing-library/react-native";
 import { dilSec } from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { canliYogunluk, kayitYogunlugu, olculenAlanOrt } from "@/utils/yogunlukGosterimi";
-import { kayitMtMetni, olculenMtMetni } from "@/utils/mtMetni";
 
 const depo = { setItem: async () => undefined };
 afterEach(async () => {
@@ -30,9 +29,7 @@ it("KRITIK INC-D-12: reçete YUVARLANMAZ — 1,23456 → '1,23456 mT'; çok kü�
   expect(kayitYogunlugu(0.0003)).toBe("0,0003 mT");
   expect(kayitYogunlugu(0.0003)).not.toBe("0 mT");
   expect(canliYogunluk({ intensityMt: 1.23456 }).deger).toBe("1,23456 mT");
-  // ekranların eski sarmalayıcısı (kaldırılana dek) tek kaynağın AYNISI
-  expect(kayitMtMetni(1.23456)).toBe(kayitYogunlugu(1.23456));
-  expect(olculenMtMetni(0.8)).toBe(olculenAlanOrt(0.8));
+  // K-d29 (R243 D:G5b-4b): `utils/mtMetni.ts` takma adları silindi — son çağıran (Seans Geçmişi) doğrudan `kayitYogunlugu`yu kullanır.
 });
 
 it("KARŞIT: reçetesiz / 0 / ölçülmemiş → '—' (D1.89, sayı uydurulmaz); binlik ayırıcı YOK", () => {

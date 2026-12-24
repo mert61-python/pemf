@@ -11,7 +11,6 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { useAuth } from "@/context/AuthContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
-import { kayitMtMetni } from "@/utils/mtMetni";
 import { aramaEslesir } from "@/utils/aramaNormalize";
 import { hedefEtiketi, modEtiketi, nedenliDurum, surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
 import {
@@ -725,7 +724,7 @@ export function seansDegerOzeti(t: TFunction, session: any): string {
   // yanında); öteki seanslarda kaydın tek frekansı burada.
   if (!bobinAraligiMetni(t, session) && Number(session.frequency_hz) > 0) parcalar.push(`${session.frequency_hz} Hz`);
   // D1.89 · B-6.27 · UX-026: reçete CİHAZA GÖNDERİLMEZ → "(kayıt)"; reçetesiz seansta satır YOK.
-  if (kayitYogunlugu(session.intensity_mt) !== "—") parcalar.push(t("seans.gecmis.ozetSiddet", { deger: kayitMtMetni(session.intensity_mt) }));
+  if (kayitYogunlugu(session.intensity_mt) !== "—") parcalar.push(t("seans.gecmis.ozetSiddet", { deger: kayitYogunlugu(session.intensity_mt) }));
   return parcalar.join(" · ");
 }
 
