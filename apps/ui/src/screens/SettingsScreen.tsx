@@ -606,7 +606,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   olmadığı için kendi kaydırmasını hiç üretmiyordu; ama klavye açıkken dokunuşu
   yutup 'Kaydet/Bağlan' düğmelerini İKİ dokunuş gerektiriyordu. */}
       <Text style={styles.headerTitle}>{t("ayarlar.baslik")}</Text>
-      <Text style={styles.intro}>{t("ayarlar.altBaslik")}</Text>
+      {/* INC-E-34 (3) (PUI-6): ev sahibinde cihaz bölümü yok (UX-057) → alt başlık cihaz bağlantısı vaat etmez. */}
+      <Text style={styles.intro}>{evSahibi ? t("ayarlar.altBaslikEvSahibi") : t("ayarlar.altBaslik")}</Text>
 
       {/* B5 (E:G5b-5): bölümlü Ayarlar — bölüm listesi (geniş ekranda solda, telefonda üstte) + SEÇİLİ tek bölüm. Bölümler profile göre
           `config/access.ts` `ayarBolumleri` (TEK KAYNAK). "bildirimler" = YER: içeriği D:G6b bağlar (`bildirim: true` + aşağıya dal). */}

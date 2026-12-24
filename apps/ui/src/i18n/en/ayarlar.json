@@ -10,6 +10,7 @@
     "izolasyonMetin": "The device can be reached over the internet, but not directly on the same Wi-Fi ({{cihazIp}}). \"Client isolation\" (AP Isolation) may be enabled on your modem, or your phone may be on a guest network. Turn this option off in the modem settings or move your phone to the main Wi-Fi network. If you prefer, you can also connect over the internet with the code below."
   },
   "altBaslik": "App preferences and device connection settings.",
+  "altBaslikEvSahibi": "App preferences and account settings.",
   "baglanti": {
     "adresKaydedilmedi": "Invalid server address — not saved.",
     "adresiKaydet": "Save address",

@@ -10,6 +10,7 @@
     "izolasyonMetin": "Cihaza internet üzerinden ulaşılıyor ama aynı Wi-Fi'de doğrudan ulaşılamıyor ({{cihazIp}}). Modeminizde \"istemci izolasyonu\" (AP Isolation) açık olabilir ya da telefonunuz misafir ağında olabilir. Modem ayarlarından bu seçeneği kapatın veya telefonu ana Wi-Fi ağına alın. Dilerseniz aşağıdaki kodla internet üzerinden de bağlanabilirsiniz."
   },
   "altBaslik": "Uygulama tercihleri ve cihaz bağlantı ayarları.",
+  "altBaslikEvSahibi": "Uygulama tercihleri ve hesap ayarları.",
   "baglanti": {
     "adresKaydedilmedi": "Geçersiz sunucu adresi — kaydedilmedi.",
     "adresiKaydet": "Adresi kaydet",
