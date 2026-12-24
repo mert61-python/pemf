@@ -510,6 +510,13 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   };
 
   const handleSave = async () => {
+    // INC-E-36 (R4a-12 MET-5): düğme "Adresi kaydet" — kutu BOŞKEN hiçbir adres kaydedilmez; eskiden /settings/ gönderilip genel
+    // "Ayarlar başarıyla kaydedildi." deniyordu. İstek YOK, neden söylenir.
+    const addr = (settings.server_ip || "").trim();
+    if (!addr) {
+      setSaveStatus(t("ayarlar.baglanti.adresBos"));
+      return;
+    }
     setLoading(true);
     setSaveStatus(t("ayarlar.kaydediliyor"));
     try {
@@ -517,41 +524,37 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       // yok sayılıyordu → boş/bozuk bir server_ip kalıcı hâle gelip sonraki açılışta keşfi
       // bozabiliyordu. Yalnız GEÇERLİ bir adres kalıcılaştırılır; geçersizse mevcut ayar korunur.
       // SHP-7: kaydet YALNIZ TELEFONDA ("Gelişmiş"); web dalı (taban yeniden yönlendirilmez) kalktı.
-      const addr = (settings.server_ip || "").trim();
-      if (addr) {
-        // ⚠️ D3.18 (B-6.28): "Test Et" ile AYNI PEMF kimlik kapısı (`service === "PEMF-Vet"` + kimlik). Eskiden Kaydet bunu
-        // atlıyordu → doğrulanmamış bir LAN host'u taban + kalıcı adres oluyor, `/settings/` POST'u ve sonraki her istek (cihaz
-        // anahtarı, Supabase JWT, operatör jetonu) oraya gidiyordu. Reddedilen adres KAYDEDİLMEZ, ayarlar oraya GÖNDERİLMEZ.
-        let dogrulandi = false;
-        try {
-          dogrulandi = await checkHealth(addr, null);
-        } catch {
-          /* istanbul ignore next -- SAVUNMA: checkHealth gövdesi try / catch, fırlatmaz */
-          dogrulandi = false;
-        }
-        if (!dogrulandi) {
-          setLoading(false);
-          setSaveStatus(t("ayarlar.baglanti.cihazYok"));
-          return;
-        }
+      // ⚠️ D3.18 (B-6.28): "Test Et" ile AYNI PEMF kimlik kapısı (`service === "PEMF-Vet"` + kimlik). Eskiden Kaydet bunu
+      // atlıyordu → doğrulanmamış bir LAN host'u taban + kalıcı adres oluyor, `/settings/` POST'u ve sonraki her istek (cihaz
+      // anahtarı, Supabase JWT, operatör jetonu) oraya gidiyordu. Reddedilen adres KAYDEDİLMEZ, ayarlar oraya GÖNDERİLMEZ.
+      let dogrulandi = false;
+      try {
+        dogrulandi = await checkHealth(addr, null);
+      } catch {
+        /* istanbul ignore next -- SAVUNMA: checkHealth gövdesi try / catch, fırlatmaz */
+        dogrulandi = false;
       }
-      if (addr) {
-        const applied = updateServiceConfig(addr);
-        if (!applied) {
-          setLoading(false);
-          setSaveStatus(t("ayarlar.baglanti.adresKaydedilmedi"));
-          return;
-        }
-        // Canonical anahtar @pemf_server_address (discovery + ilk-yükleme bunu okur) + geri-uyum için ip.
-        await AsyncStorage.setItem("@pemf_server_address", addr);
-        await AsyncStorage.setItem("@pemf_server_ip", addr);
-        liveReconnect(); // #5 ile aynı sebep: WS de yeni adrese geçsin
+      if (!dogrulandi) {
+        setLoading(false);
+        setSaveStatus(t("ayarlar.baglanti.cihazYok"));
+        return;
       }
+      const applied = updateServiceConfig(addr);
+      if (!applied) {
+        setLoading(false);
+        setSaveStatus(t("ayarlar.baglanti.adresKaydedilmedi"));
+        return;
+      }
+      // Canonical anahtar @pemf_server_address (discovery + ilk-yükleme bunu okur) + geri-uyum için ip.
+      await AsyncStorage.setItem("@pemf_server_address", addr);
+      await AsyncStorage.setItem("@pemf_server_ip", addr);
+      liveReconnect(); // #5 ile aynı sebep: WS de yeni adrese geçsin
     } catch(e) {}
     const result = await apiPost<any>("/settings/", settings, { status: "error" });
     setLoading(false);
     if (result.status === "success") {
-      setSaveStatus(t("ayarlar.kaydedildi"));
+      // MET-5: düğme "Adresi kaydet" — sonuç da adresi söyler (genel "Ayarlar başarıyla kaydedildi." değil).
+      setSaveStatus(t("ayarlar.baglanti.adresKaydedildi"));
       // #124: bu zamanlayıcı takip edilmiyordu → ekran 3sn dolmadan kapatılırsa unmount sonrası
       // setState (React uyarısı + boşa iş). Ref'te tut, unmount'ta temizle.
       if (saveStatusTimerRef.current) clearTimeout(saveStatusTimerRef.current);

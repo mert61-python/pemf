@@ -305,17 +305,18 @@ describe("Ayarları Kaydet (yerel)", () => {
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.baglanti.adresiKaydet"))); });
     for (let i = 0; i < 6; i++) await act(async () => { await Promise.resolve(); });
   };
-  test("ayar kaydı başarılıysa 'Kaydedildi' satırı 3 sn sonra kendiliğinden silinir", async () => {
+  // INC-E-36 (R4a-12 MET-5): düğme "Adresi kaydet" → sonuç da "Adres kaydedildi." (genel "Ayarlar başarıyla kaydedildi." değil).
+  test("adres kaydı başarılıysa 'Adres kaydedildi' satırı 3 sn sonra kendiliğinden silinir", async () => {
     yanitlar["http://127.0.0.1:8000/api/settings/"] = [200, { status: "success" }];
     const u = await ciz();
     jest.useFakeTimers();
     try {
       await kaydetBas(u);
-      expect(u.queryByText(t("ayarlar.kaydedildi"))).toBeTruthy();
+      expect(u.queryByText(t("ayarlar.baglanti.adresKaydedildi"))).toBeTruthy();
       await act(async () => { jest.advanceTimersByTime(2999); });
-      expect(u.queryByText(t("ayarlar.kaydedildi"))).toBeTruthy();
+      expect(u.queryByText(t("ayarlar.baglanti.adresKaydedildi"))).toBeTruthy();
       await act(async () => { jest.advanceTimersByTime(1); });
-      expect(u.queryByText(t("ayarlar.kaydedildi"))).toBeNull();
+      expect(u.queryByText(t("ayarlar.baglanti.adresKaydedildi"))).toBeNull();
     } finally {
       jest.useRealTimers();
     }
@@ -331,9 +332,9 @@ describe("Ayarları Kaydet (yerel)", () => {
       await kaydetBas(u);
       expect(cagrilar.filter((k) => k.yontem === "POST" && /\/settings\/$/.test(k.url))).toHaveLength(2);
       await act(async () => { jest.advanceTimersByTime(1000); }); // ilk kaydın 3 sn'si doldu
-      expect(u.queryByText(t("ayarlar.kaydedildi"))).toBeTruthy();
+      expect(u.queryByText(t("ayarlar.baglanti.adresKaydedildi"))).toBeTruthy();
       await act(async () => { jest.advanceTimersByTime(2000); });
-      expect(u.queryByText(t("ayarlar.kaydedildi"))).toBeNull();
+      expect(u.queryByText(t("ayarlar.baglanti.adresKaydedildi"))).toBeNull();
     } finally {
       jest.useRealTimers();
     }
@@ -345,7 +346,7 @@ describe("Ayarları Kaydet (yerel)", () => {
     await kaydetBas(u);
     await waitFor(() => expect(u.queryByText(t("ayarlar.kayitHatasi"))).toBeTruthy());
     expect(cagrilar.filter((k) => k.yontem === "POST" && /\/settings\/$/.test(k.url))).toHaveLength(1);
-    expect(u.queryByText(t("ayarlar.kaydedildi"))).toBeNull();
+    expect(u.queryByText(t("ayarlar.baglanti.adresKaydedildi"))).toBeNull();
   });
 });
 

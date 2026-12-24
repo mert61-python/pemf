@@ -81,7 +81,9 @@ it("telefonda 'Test Et' kimlik sondası beklenmedik biçimde fırlatırsa: 'Bağ
   expect(u.queryByText(t("ayarlar.baglanti.durumBaglanamadi"))).toBeTruthy();
 });
 
-it("adres kutusu BOŞKEN kaydet: kimlik sondası yapılmaz, taban değişmez, yalnız /settings/ gönderilir", async () => {
+// INC-E-36 (Y682, R4a-12 MET-5): düğme "Adresi kaydet" — kutu BOŞKEN eskiden /settings/ gönderilip "Ayarlar başarıyla kaydedildi." deniyordu
+// (hiçbir adres kaydedilmediği hâlde). Artık hiçbir istek gitmez, satır "Önce cihaz adresini yazın." der; dolu adreste sonuç "Adres kaydedildi.".
+it("KRİTİK INC-E-36 MET-5: adres kutusu BOŞKEN kaydet → kimlik sondası YOK, istek YOK, taban değişmez; satır 'Önce cihaz adresini yazın.'", async () => {
   (checkHealth as jest.Mock).mockClear();
   (apiPost as jest.Mock).mockClear();
   const u = await ciz();
@@ -90,7 +92,10 @@ it("adres kutusu BOŞKEN kaydet: kimlik sondası yapılmaz, taban değişmez, ya
   await act(async () => { fireEvent.press(u.getByText(t("ayarlar.baglanti.adresiKaydet"))); });
   await act(async () => {});
   expect(checkHealth).not.toHaveBeenCalled();
-  expect((apiPost as jest.Mock).mock.calls.map((c) => c[0])).toEqual(["/settings/"]);
+  expect((apiPost as jest.Mock).mock.calls.map((c) => c[0])).toEqual([]);
+  expect(u.queryByText(t("ayarlar.baglanti.adresBos"))).toBeTruthy();
+  expect(u.queryByText(t("ayarlar.kaydedildi"))).toBeNull();
+  expect(u.queryByText(t("ayarlar.kaydediliyor"))).toBeNull(); // kilit / "Kaydediliyor…" kalmaz
 });
 
 // INC-E-34 (1) (Y679, erken inceleme E-G5b-5 PUI-1): telefonda keşif başarılı olana dek taban loopback (`config.ts` getRuntimeBaseUrl —

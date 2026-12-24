@@ -12,6 +12,8 @@
   "altBaslik": "Uygulama tercihleri ve cihaz bağlantı ayarları.",
   "altBaslikEvSahibi": "Uygulama tercihleri ve hesap ayarları.",
   "baglanti": {
+    "adresBos": "Önce cihaz adresini yazın.",
+    "adresKaydedildi": "Adres kaydedildi.",
     "adresKaydedilmedi": "Geçersiz sunucu adresi — kaydedilmedi.",
     "adresiKaydet": "Adresi kaydet",
     "agdaYok": "⚠️ Ağda PEMF cihazı bulunamadı. Cihazla aynı WiFi'de olduğunuzdan emin olun ya da IP'yi elle girin.",

@@ -12,6 +12,8 @@
   "altBaslik": "App preferences and device connection settings.",
   "altBaslikEvSahibi": "App preferences and account settings.",
   "baglanti": {
+    "adresBos": "Enter the device address first.",
+    "adresKaydedildi": "Address saved.",
     "adresKaydedilmedi": "Invalid server address — not saved.",
     "adresiKaydet": "Save address",
     "agdaYok": "⚠️ No PEMF device found on the network. Make sure you are on the same WiFi as the device, or enter the IP manually.",
