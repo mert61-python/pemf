@@ -1,0 +1,36 @@
+{
+  "adimSayaci": "{{n}} / {{toplam}}",
+  "anladim": "Anladım",
+  "atla": "Atla",
+  "benimYerimeYap": "Benim yerime yap",
+  "bitir": "Bitir",
+  "cik": "Tanıtımdan çık",
+  "dil": {
+    "en": "English",
+    "soru": "Hangi dilde devam edelim?",
+    "tr": "Türkçe"
+  },
+  "engel": {
+    "gercekSuruyor": "Seans bitince açılır",
+    "mandal": "ACİL DURDUR kilidi açılınca açılır"
+  },
+  "geri": "‹ Geri",
+  "ileri": "İleri",
+  "kapanis": {
+    "acilDurdur": "ACİL DURDUR uygulandı — tanıtım durdu.",
+    "gercekKart": "Gerçek cihaz çalışmaya başladı — tanıtım durdu.",
+    "tamam": "Tamam"
+  },
+  "oneri": {
+    "aciklama": "Programı örnek bir hastayla gösterelim; gerçek cihaz çalışmaz, kayıt yazılmaz.",
+    "basla": "Başla",
+    "baslik": "2 dakikalık tanıtım?",
+    "sonra": "Sonra"
+  },
+  "ornek": {
+    "hastaAdi": "Pamuk (örnek)",
+    "tur": "Kedi"
+  },
+  "serit": "TANITIM — gerçek cihaz çalışmaz, kayıt yazılmaz",
+  "surayaDokunun": "Şuraya dokunun ↑"
+}

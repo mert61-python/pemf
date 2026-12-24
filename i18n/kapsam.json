@@ -16264,6 +16264,99 @@
    "birlesikIstisna": [],
    "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
   },
+  "apps/ui/src/ogretici/OgreticiContext.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-23 (1) öğretici bağlamı (istem 136A G8.1) — metin yalnız t(ogretici.*)"
+  },
+  "apps/ui/src/ogretici/OgreticiKatmani.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "[data-testid=\"{{id}}\"]",
+     "gerekce": "DOM seçicisi (RN-web testID özniteliği) — görünür metin değil",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "SHP-23 (1) öğretici katmanı (G8.1) — metin yalnız t(ogretici.*) + bölümün kendi anahtarı; yeni dosya, metinler baştan katalogdan"
+  },
+  "apps/ui/src/ogretici/TanitimOnerisi.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-23 (1) ilk açılış tanıtım önerisi (G8.1) — metin yalnız t(ogretici.*)"
+  },
+  "apps/ui/src/ogretici/motor.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-23 (1) öğretici motoru (G8.1) — saf indirgeyici, kullanıcı metni YOK"
+  },
+  "apps/ui/src/ogretici/kayit.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-23 (1) öğretici kaydı + bölüm defteri (G8.1) — kullanıcı metni YOK"
+  },
+  "apps/ui/src/ogretici/karartma.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-23 (1) karartma geometrisi (G8.1) — kullanıcı metni YOK"
+  },
+  "apps/ui/src/ogretici/tanitimKarti.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "Manuel",
+     "gerekce": "sahte kartın seans modu VERİ değeri (/session/start gövdesinde mod yoksa — useSessionControl yedeğiyle aynı) — çevrilmez",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "SHP-23 (1) tanıtım kipi sahte kart (G8.1) — örnek adlar çağırandan (t(ogretici.ornek.*)); kullanıcı metni YOK"
+  },
   "apps/ui/src/hooks/useSurusteKapananPencere.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",

@@ -22,6 +22,7 @@ const yanit = (govde: unknown, ok = true) => ({
   text: async () => JSON.stringify(govde), json: async () => govde,
 });
 const fetchMock = jest.fn(async (url: string) => yanit(url.includes("emergency_stop") ? { confirmed: true } : { status: "success", data: ["GERCEK"] }));
+const DIL = { ornekHastaAdi: "Pamuk", ornekTur: "Kedi", ornekIrk: "", ornekSahip: "" };
 const yollar = () => fetchMock.mock.calls.map(([u]) => String(u).replace("http://127.0.0.1:8000/api", ""));
 
 const GERCEK_BOS = {
@@ -56,7 +57,7 @@ describe("SHP-23 (1) kabul (1) — tanıtımda gerçek karta HİÇ komut gitmez"
     ["/hardware/selftest", {}],
     ["/hardware/estop_mandali/sifirla", {}],
   ])("KRİTİK: tanıtımda POST %s → ağ YOK (sahte kart yanıtlar)", async (yol, govde) => {
-    expect(tanitimDeposu.ac(null)).toBeNull();
+    expect(tanitimDeposu.ac(null, DIL)).toBeNull();
     const r = await apiPost<{ status?: string; tanitim?: boolean } | null>(yol, govde, null, { silent: true, durdurma: yol.includes("stop") });
     expect(fetchMock).not.toHaveBeenCalled();
     expect(r).toMatchObject({ status: "success", tanitim: true });
@@ -70,7 +71,7 @@ describe("SHP-23 (1) kabul (1) — tanıtımda gerçek karta HİÇ komut gitmez"
 
 describe("SHP-23 (1) kabul (2) — gerçek kayıt YAZILMAZ; örnek kayıtlar tanıtım kapanınca silinir", () => {
   it("KRİTİK: hasta / not / AI günlüğü / geçmiş / yedek / silme yazmaları ağa ÇIKMAZ", async () => {
-    tanitimDeposu.ac(null);
+    tanitimDeposu.ac(null, DIL);
     await apiPost("/patients", { name: "Yeni Kedi", species: "Kedi" }, null, { silent: true });
     await apiPost("/session/notes", { notes: "sakin" }, null, { silent: true });
     await apiPost("/ai/log", { module: "fgs" }, null, { silent: true });
@@ -82,7 +83,7 @@ describe("SHP-23 (1) kabul (2) — gerçek kayıt YAZILMAZ; örnek kayıtlar tan
   });
 
   it("KRİTİK: tanıtımda eklenen hasta ve biten seans YALNIZ tanıtım listesinde; kapanınca SİLİNİR, gerçek liste gerçek sunucudan", async () => {
-    tanitimDeposu.ac(null);
+    tanitimDeposu.ac(null, DIL);
     await apiPost("/patients", { name: "Yeni Kedi", species: "Kedi" }, null, { silent: true });
     await apiPost("/session/start", { patient_name: "Yeni Kedi", mode: "Manuel", frequency: 10, duration_minutes: 5 }, null, { silent: true });
     simdi += 30_000;
@@ -102,14 +103,14 @@ describe("SHP-23 (1) kabul (2) — gerçek kayıt YAZILMAZ; örnek kayıtlar tan
     expect(tanitimDeposu.durum().seans).toBeNull();
     const gercek = await apiGet<{ data: unknown[] }>("/patients?limit=30", { data: [] }, { silent: true });
     expect(gercek.data).toEqual(["GERCEK"]);
-    tanitimDeposu.ac(null);
+    tanitimDeposu.ac(null, DIL);
     const yeniden = await apiGet<{ data: { id: string }[] }>("/patients", { data: [] });
     expect(yeniden.data.map((h) => h.id)).toEqual([ORNEK_HASTA_KIMLIGI]); // önceki tanıtımın kaydı TAŞINMAZ
     expect(await apiGet("/history/", [])).toEqual([]);
   });
 
   it("okuma: tanıtım deposunun bilmediği GET gerçek sunucudan YALNIZ okunur; `gercek` seçeneği tanıtımı atlar", async () => {
-    tanitimDeposu.ac(null);
+    tanitimDeposu.ac(null, DIL);
     await apiGet("/gateway/status", null, { silent: true });
     await apiGet("/patients", null, { silent: true, gercek: true });
     expect(yollar()).toEqual(["/gateway/status", "/patients"]);
@@ -118,7 +119,7 @@ describe("SHP-23 (1) kabul (2) — gerçek kayıt YAZILMAZ; örnek kayıtlar tan
 
 describe("SHP-23 (1) şart 3 — GERÇEK ACİL DURDUR tanıtımda da ÇALIŞIR", () => {
   it("KRİTİK: tanıtım açıkken performEmergencyStop'un DÖRT adımı da gerçek sunucuya gider; tanıtım 'acilDurdur' ile kapanır", async () => {
-    tanitimDeposu.ac(null);
+    tanitimDeposu.ac(null, DIL);
     await apiPost("/session/start", { patient_name: "Pamuk", mode: "Manuel", frequency: 15, duration_minutes: 10 }, null, { silent: true });
     expect(fetchMock).not.toHaveBeenCalled();
     const r = await performEmergencyStop();
@@ -144,7 +145,7 @@ describe("SHP-23 (1) şart 3 — GERÇEK ACİL DURDUR tanıtımda da ÇALIŞIR",
   });
 
   it("KARŞIT: tanıtımın kendi 'Durdur'u (seans durdur) gerçeğe gitmez ve tanıtımı KAPATMAZ (yalnız ACİL DURDUR kapatır)", async () => {
-    tanitimDeposu.ac(null);
+    tanitimDeposu.ac(null, DIL);
     await apiPost("/session/stop", {}, null, { silent: true, durdurma: true });
     expect(fetchMock).not.toHaveBeenCalled();
     expect(tanitimDeposu.acikMi()).toBe(true);
@@ -196,7 +197,7 @@ describe("sahte kart — anlık görüntü ve seans yaşam döngüsü", () => {
   });
 
   it("seanssız anlık görüntü gerçek hastayı korur; bobin listesi boşsa tüm bobinler; tanımsız gövde ve ad yedeği", async () => {
-    tanitimDeposu.ac(null);
+    tanitimDeposu.ac(null, DIL);
     expect(tanitimDeposu.anlikGoruntu(GERCEK_BOS).activeTreatment.isActive).toBe(false);
     await apiPost("/session/start", undefined, null);
     const a = tanitimDeposu.anlikGoruntu(GERCEK_BOS);
@@ -211,7 +212,7 @@ describe("sahte kart — anlık görüntü ve seans yaşam döngüsü", () => {
   it("not / durdurma seanssızken etkisiz; boş adlı hasta eklenmez; AI günlüğü boş; kapalıyken depo yanıtlamaz", async () => {
     expect(tanitimDeposu.yanitla("GET", "/patients")).toBeUndefined();
     tanitimDeposu.kapat("kullanici"); // kapalıyken kapat etkisiz
-    tanitimDeposu.ac(null);
+    tanitimDeposu.ac(null, DIL);
     await apiPost("/session/stop", {}, null);
     await apiPost("/session/notes", { notes: "x" }, null);
     await apiPost("/patients", { name: "  " }, null);
@@ -221,7 +222,7 @@ describe("sahte kart — anlık görüntü ve seans yaşam döngüsü", () => {
   });
 
   it("listede olmayan hasta adıyla seans (tür boş) · notsuz not isteği · ırk / sahip alanlı ve alansız hasta ekleme", async () => {
-    tanitimDeposu.ac(null);
+    tanitimDeposu.ac(null, DIL);
     expect(await apiGet("/session/active", null)).toEqual({ is_active: false }); // seans yok
     await apiPost("/session/start", { patient_name: "Bilinmeyen", duration_minutes: 3 }, null);
     expect(tanitimDeposu.anlikGoruntu(GERCEK_BOS).patient).toMatchObject({ name: "Bilinmeyen", species: "" });
@@ -248,7 +249,7 @@ describe("sahte kart — anlık görüntü ve seans yaşam döngüsü", () => {
   it("abonelik: aç / kapat dinleyiciyi uyarır; kapanış iletisi bir kez okunur", () => {
     const d = jest.fn();
     const birak = tanitimDeposu.abone(d);
-    tanitimDeposu.ac(null);
+    tanitimDeposu.ac(null, DIL);
     tanitimDeposu.kapat("gercekKart");
     expect(d).toHaveBeenCalledTimes(2);
     expect(tanitimDeposu.durum().sonKapanis).toBe("gercekKart");
@@ -257,7 +258,7 @@ describe("sahte kart — anlık görüntü ve seans yaşam döngüsü", () => {
     tanitimDeposu.kapanisiOkundu();
     expect(d).toHaveBeenCalledTimes(3);
     birak();
-    tanitimDeposu.ac(null);
+    tanitimDeposu.ac(null, DIL);
     expect(d).toHaveBeenCalledTimes(3);
   });
 });

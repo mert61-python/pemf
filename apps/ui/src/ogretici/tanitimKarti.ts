@@ -76,7 +76,8 @@ export interface TanitimDili {
   ornekSahip: string;
 }
 
-const VARSAYILAN_DIL: TanitimDili = { ornekHastaAdi: "Pamuk", ornekTur: "Kedi", ornekIrk: "", ornekSahip: "" };
+/** Örnek adlar çağırandan (öğretici bağlamı: `t("ogretici.ornek.*")`, o anki dilde) — verilmezse boş. */
+const VARSAYILAN_DIL: TanitimDili = { ornekHastaAdi: "", ornekTur: "", ornekIrk: "", ornekSahip: "" };
 
 function ilkDurum(nesil: number, sonKapanis: TanitimKapanisi | null): Durum {
   return { acik: false, nesil, seans: null, hastalar: [], biten: [], sonKapanis, sayac: 0 };

@@ -1,0 +1,36 @@
+{
+  "adimSayaci": "{{n}} / {{toplam}}",
+  "anladim": "Got it",
+  "atla": "Skip",
+  "benimYerimeYap": "Do it for me",
+  "bitir": "Finish",
+  "cik": "Exit demo",
+  "dil": {
+    "en": "English",
+    "soru": "Which language shall we continue in?",
+    "tr": "Türkçe"
+  },
+  "engel": {
+    "gercekSuruyor": "Available when the session ends",
+    "mandal": "Available when the EMERGENCY STOP lock is released"
+  },
+  "geri": "‹ Back",
+  "ileri": "Next",
+  "kapanis": {
+    "acilDurdur": "EMERGENCY STOP applied — the demo stopped.",
+    "gercekKart": "The real device started running — the demo stopped.",
+    "tamam": "OK"
+  },
+  "oneri": {
+    "aciklama": "We will show the program with a sample patient; the real device does not run and nothing is saved.",
+    "basla": "Start",
+    "baslik": "A 2-minute tour?",
+    "sonra": "Later"
+  },
+  "ornek": {
+    "hastaAdi": "Pamuk (sample)",
+    "tur": "Cat"
+  },
+  "serit": "DEMO — the real device does not run, nothing is saved",
+  "surayaDokunun": "Tap here ↑"
+}

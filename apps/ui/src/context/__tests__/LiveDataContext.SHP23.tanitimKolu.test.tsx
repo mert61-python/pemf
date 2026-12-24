@@ -87,7 +87,7 @@ const ciz = async () => {
 const metin = (u: ReturnType<typeof render>, id: string) => String(u.getByTestId(id).props.children);
 const tanitimdaSeansBaslat = async () => {
   await act(async () => {
-    tanitimDeposu.ac(null);
+    tanitimDeposu.ac(null, { ornekHastaAdi: "Pamuk", ornekTur: "Kedi", ornekIrk: "", ornekSahip: "" });
     tanitimDeposu.yanitla("POST", "/session/start", { patient_name: "Pamuk", mode: "Manuel", frequency: 15, duration_minutes: 10, coil_ids: [2] });
   });
 };
@@ -142,7 +142,7 @@ describe("SHP-23 (1) LiveDataContext tanıtım kolu", () => {
 
   it("KRİTİK SIRA: gerçek bobin çalışırken GERÇEK ACİL DURDUR çubuğu tanıtımın arkasında KALMAZ (görünür)", async () => {
     const u = await ciz();
-    await act(async () => tanitimDeposu.ac(null));
+    await act(async () => tanitimDeposu.ac(null, { ornekHastaAdi: "Pamuk", ornekTur: "Kedi", ornekIrk: "", ornekSahip: "" }));
     expect(u.queryByTestId("acil-durdur-cubugu")).toBeNull(); // tanıtım boşta: sahte kart da boşta
     await act(async () => {
       mockWs.onMessage?.({ type: "snapshot", data: gercekAnlik({ coils: [1, 2, 3, 4, 5, 6, 7].map((i) => bobin(i, i === 1)) }) });

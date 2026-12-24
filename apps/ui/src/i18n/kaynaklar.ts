@@ -40,6 +40,8 @@ import trAi from "./tr/ai.json";
 import enAi from "./en/ai.json";
 import trBildirim from "./tr/bildirim.json";
 import enBildirim from "./en/bildirim.json";
+import trOgretici from "./tr/ogretici.json";
+import enOgretici from "./en/ogretici.json";
 
 export const trKaynak = {
   ayarlar: trAyarlar,
@@ -59,6 +61,7 @@ export const trKaynak = {
   sensor: trSensor,
   ai: trAi,
   bildirim: trBildirim,
+  ogretici: trOgretici,
 };
 
 export const enKaynak: typeof trKaynak = {
@@ -79,6 +82,7 @@ export const enKaynak: typeof trKaynak = {
   sensor: enSensor,
   ai: enAi,
   bildirim: enBildirim,
+  ogretici: enOgretici,
 };
 
 export const kaynaklar = {
