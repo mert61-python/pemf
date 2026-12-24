@@ -97,6 +97,12 @@
     "araYer": "Search…",
     "degistirEtiketi": "{{tekil}}: {{name}}. Change.",
     "eslesmeYok": "No matches.",
+    "karsilama": {
+      "adim1": "1. Add your animal (name and species).",
+      "adim2": "2. Take a photo or pick one from the gallery.",
+      "adim3": "3. See the result; it is kept in your history.",
+      "baslik": "Welcome — your first assessment in three steps"
+    },
     "secEtiketi": "Select: {{name}}",
     "sekmeyeGit": "{{ekle}} — go to the {{menu}} screen"
   },

@@ -1,0 +1,80 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * UX-071 (ev sahibi kolu · B3 · A:G5b-2; veteriner / araştırma kolu G5b-1b Ana Ekran'da) — ev sahibi ilk kurulumda "Hayvanınızı seçin"
+ * kapısında boş liste ve "Henüz hayvan yok" ile kalıyordu; ne yapacağını söyleyen bir şey yoktu. KURAL: kimlik VARKEN, liste OKUNDU ve HAM
+ * liste BOŞSA (ilk kurulum — "size ait yok" ya da "okunamadı" DEĞİL) kapıda 3 adımlı karşılama; [Hayvan Ekle] AYNEN altında. Klinik /
+ * araştırma profilinde yok. "Tanıtımı izle" A:G8.1'de.
+ */
+import React from "react";
+import { act, render } from "@testing-library/react-native";
+import { Text } from "react-native";
+import i18n from "i18next";
+
+const mockNav = { selectedPatient: null as null | { id: string; name: string }, setSelectedPatient: jest.fn(), navigateTo: jest.fn() };
+const mockMode = { isExpert: false, isResearcher: false };
+const mockOp = { operatorEmail: "sahip@ev.com", operators: [{ email: "sahip@ev.com" }], kimlikDbOkunamiyor: false };
+const mockApiGet = jest.fn();
+jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => mockNav }));
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => mockMode }));
+jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => mockOp }));
+jest.mock("@/services/apiClient", () => ({ apiGet: (...a: unknown[]) => mockApiGet(...a) }));
+
+import { PatientGate } from "../PatientGate";
+
+const ciz = async () => {
+  const u = render(<PatientGate><Text>ICERIK</Text></PatientGate>);
+  await act(async () => {});
+  return u;
+};
+
+beforeEach(() => {
+  mockNav.selectedPatient = null;
+  mockMode.isExpert = false;
+  mockMode.isResearcher = false;
+  mockOp.operatorEmail = "sahip@ev.com";
+  mockApiGet.mockReset().mockResolvedValue({ status: "success", data: [] });
+});
+
+describe("UX-071 — ev sahibinin ilk kurulumunda kapıda 3 adımlı karşılama", () => {
+  it("KRİTİK: hiç hayvan yok → karşılama (başlık + 3 adım) + 'Hayvan Ekle' AYNEN", async () => {
+    const u = await ciz();
+    expect(u.queryByTestId("kapi-karsilama")).not.toBeNull();
+    for (const m of [i18n.t("hasta.kapi.karsilama.baslik"), i18n.t("hasta.kapi.karsilama.adim1"), i18n.t("hasta.kapi.karsilama.adim2"), i18n.t("hasta.kapi.karsilama.adim3")]) {
+      expect(u.queryByText(m)).not.toBeNull();
+    }
+    expect(u.queryByLabelText(/Hayvan Ekle/)).not.toBeNull();
+  });
+
+  it("KARŞIT: liste okunamadı (null) → karşılama YOK (boş SAYILMAZ)", async () => {
+    mockApiGet.mockResolvedValue(null);
+    const u = await ciz();
+    expect(u.queryByTestId("kapi-karsilama")).toBeNull();
+  });
+
+  it("KARŞIT: başkalarının hayvanı var, kendisinin yok → ilk kurulum DEĞİL, karşılama YOK", async () => {
+    mockApiGet.mockResolvedValue({ status: "success", data: [{ id: "p9", name: "Zeytin", operator_email: "dr.b@klinik.com" }] });
+    const u = await ciz();
+    expect(u.queryByTestId("kapi-karsilama")).toBeNull();
+  });
+
+  it("KARŞIT: veteriner profilinde karşılama YOK", async () => {
+    mockMode.isExpert = true;
+    const u = await ciz();
+    expect(u.queryByTestId("kapi-karsilama")).toBeNull();
+  });
+
+  it("KRİTİK SIRA (Y103): karşılama görünürken kimlik düşer (Kilitle) → karşılama KALKAR", async () => {
+    const u = await ciz();
+    expect(u.queryByTestId("kapi-karsilama")).not.toBeNull();
+    mockOp.operatorEmail = "";
+    u.rerender(<PatientGate><Text>ICERIK</Text></PatientGate>);
+    await act(async () => {});
+    expect(u.queryByTestId("kapi-karsilama")).toBeNull();
+  });
+
+  it("KARŞIT (Y103): kimliksizken karşılama YOK", async () => {
+    mockOp.operatorEmail = "";
+    const u = await ciz();
+    expect(u.queryByTestId("kapi-karsilama")).toBeNull();
+  });
+});

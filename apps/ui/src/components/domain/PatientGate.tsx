@@ -157,11 +157,14 @@ export function PatientGate({ children, soft = false }: { children: React.ReactN
   const evSahibi = !isExpert && !isResearcher;
   const operatorKayitli = (op?.operators?.length ?? 0) > 0;
   const seciliAd = selectedPatient?.name;
+  // UX-071 (ev sahibi kolu): liste OKUNDU ve HAM liste BOŞ → ilk kurulum karşılaması ("size ait yok" / "okunamadı" ilk kurulum DEĞİL).
+  const [ilkKurulum, setIlkKurulum] = useState(false);
   useEffect(() => {
     if (!evSahibi || seciliAd || !benimEposta) return;
     let iptal = false;
     void apiGet<{ data?: Hasta[] } | null>("/patients", null, { silent: true }).then((r) => {
       if (iptal) return;
+      setIlkKurulum(Array.isArray(r?.data) && r.data.length === 0);
       const kapsam = effectiveScope("all", { isExpert: false, isResearcher: false, operatorKayitli });
       const benim = (r?.data ?? []).filter((h) => inScope(h, kapsam, benimEposta));
       if (benim.length === 1) setSelectedPatient({ id: benim[0].id, name: benim[0].name });
@@ -181,7 +184,16 @@ export function PatientGate({ children, soft = false }: { children: React.ReactN
             <PawPrint color={colors.primary} size={rs(20)} />
             <Text style={styles.gateTitle}>{S.secKisa}</Text>
           </View>
-          <Text style={styles.gateHint}>{S.uyari}</Text>
+          {evSahibi && benimEposta && ilkKurulum ? (
+            <View style={styles.karsilama} testID="kapi-karsilama">
+              <Text style={styles.karsilamaBaslik}>{t("hasta.kapi.karsilama.baslik")}</Text>
+              <Text style={styles.gateHint}>{t("hasta.kapi.karsilama.adim1")}</Text>
+              <Text style={styles.gateHint}>{t("hasta.kapi.karsilama.adim2")}</Text>
+              <Text style={styles.gateHint}>{t("hasta.kapi.karsilama.adim3")}</Text>
+            </View>
+          ) : (
+            <Text style={styles.gateHint}>{S.uyari}</Text>
+          )}
           {acik ? secici : (
             <View style={styles.satir}>
               <TouchableOpacity style={styles.primaryBtn} onPress={() => setAcik(true)}
@@ -225,6 +237,8 @@ const styles = StyleSheet.create({
   gateHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   gateTitle: { color: colors.text, fontSize: rf(15), fontWeight: "800" },
   gateHint: { color: colors.textMuted, fontSize: rf(12), lineHeight: rf(18) },
+  karsilama: { gap: rs(4) },
+  karsilamaBaslik: { color: colors.text, fontSize: rf(13), fontWeight: "700" },
   // UX-076: PatientGate'in her dokunulabilir öğesi ≥ touch.min (ölçü: şerit 34, düğmeler 36–38, satır 38 px idi).
   bar: { flexDirection: "row", alignItems: "center", gap: rs(7), backgroundColor: colors.panel,
          borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, minHeight: touch.min,

@@ -97,6 +97,12 @@
     "araYer": "Ara…",
     "degistirEtiketi": "{{tekil}}: {{name}}. Değiştir.",
     "eslesmeYok": "Eşleşme yok.",
+    "karsilama": {
+      "adim1": "1. Hayvanınızı ekleyin (adı ve türü).",
+      "adim2": "2. Fotoğrafını çekin ya da galeriden seçin.",
+      "adim3": "3. Sonucu görün; geçmişte saklanır.",
+      "baslik": "Hoş geldiniz — ilk değerlendirme üç adımda"
+    },
     "secEtiketi": "Seç: {{name}}",
     "sekmeyeGit": "{{ekle}} — {{menu}} ekranına git"
   },
