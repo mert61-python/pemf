@@ -45,7 +45,7 @@ function evSahibiRouteMeta(): Partial<Record<RouteKey, SayfaMeta>> {
     gecmis: { title: i18n.t("kabuk.sayfa.aiGecmisi"), subtitle: i18n.t("kabuk.sayfa.aiGecmisiAlt") },
     // INC-A-30 (UX-110 / UX-058 A kolu): hayvan sayfası menüyle AYNI ad ("Hayvanlarım") — "Hasta Kayıtları" / "Dostlarımız" klinik dili değil.
     patients: { title: i18n.t("kabuk.menu.hayvanlarim"), subtitle: i18n.t("kabuk.sayfa.hayvanlarimAlt") },
-    // INC-A-43 B2 (R4a-12): ev sahibinin Ayarlar'ında cihaz / gelişmiş mod bölümü yok (UX-057) — alt başlık onları anmaz.
+    // INC-A-43 B2 (R4a-12) + INC-A-45 (Y685): ev sahibinin Ayarlar'ında cihaz / gelişmiş mod yok (UX-057) — alt başlık E'nin ekran içi metniyle BİREBİR.
     settings: { title: i18n.t("kabuk.menu.ayarlar"), subtitle: i18n.t("kabuk.sayfa.ayarlarAltEvSahibi") },
   };
 }

@@ -82,8 +82,11 @@ describe("profile göre metin", () => {
     // INC-A-30 (UX-110 / UX-058 A kolu): ev sahibinin hayvan sayfası "Hayvanlarım" (menüyle aynı ad) — "Hasta Kayıtları" / "Dostlarımız" DEMEZ.
     expect(sayfaBasligi("pet_owner", "patients")).toEqual({ title: "Hayvanlarım", subtitle: "Hayvanlarınızın bilgileri." });
     // INC-A-43 B2 (R4a-12, Y682): ev sahibinin Ayarlar'ında cihaz / gelişmiş mod bölümü YOK (UX-057) → alt başlık onları anmaz.
-    expect(sayfaBasligi("pet_owner", "settings")).toEqual({ title: "Ayarlar", subtitle: "Dil, hesap ve hayvanlarınız." });
-    expect(sayfaBasligi("pet_owner", "settings").subtitle).not.toMatch(/[Cc]ihaz|gelişmiş/);
+    // INC-A-45 (Y685 · E-G5b-5b CAPRAZ-1): kabuk alt başlığı E'nin ekran içi metniyle BİREBİR (geniş ekranda iki farklı alt başlık alt alta
+    // görünüyordu; bölüm saymaz — cihaz ekranına gelen "Telefonlar" bölümünde de doğru).
+    expect(sayfaBasligi("pet_owner", "settings").title).toBe("Ayarlar");
+    expect(sayfaBasligi("pet_owner", "settings").subtitle).toBe("Uygulama tercihleri ve hesap ayarları.");
+    expect(sayfaBasligi("pet_owner", "settings").subtitle).not.toMatch(/[Cc]ihaz|gelişmiş|hayvan/);
     expect(sayfaBasligi("veterinarian", "settings").subtitle).toBe("Cihaz tercihleri ve gelişmiş mod.");
   });
 
