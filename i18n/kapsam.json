@@ -1757,6 +1757,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "apps/ui/src/components/domain/HastaHizliSecim.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "UX-031 (A:G5b-2): Kontrol hızlı hasta seçimi — yeni dosya, metinler baştan katalogdan (hasta.kapi.* / profil sözlüğü)"
+  },
   "apps/ui/src/components/domain/PatientGate.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
