@@ -26,6 +26,8 @@ jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
 jest.mock("@/services/pairing", () => ({ cihazaBaglan: jest.fn(), eslesmeMesaji: jest.fn() }));
 let mockYerel = true; // backend bu makinede mi (cihazın kendi ekranı)
 jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => mockYerel }));
+// Dijital ikiz kamerası kartı (Servis) yalnız ikiz paketi kuruluyken — kapı paketli kurulumun kartını da görsün.
+jest.mock("@/services/ikizKoprusu", () => ({ ...jest.requireActual("@/services/ikizKoprusu"), ikizPaketiVarMi: async () => true }));
 jest.mock("expo-linear-gradient", () => {
   const R = require("react");
   const { View } = require("react-native-web");
@@ -37,6 +39,7 @@ import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorAparati";
 import { bolumKimlikleri } from "../../screens/__tests__/ayarlarAparati";
+import RETENTION from "../../screens/__tests__/__fixtures__/retentionYeniKlinik.F235.json";
 import { ayarlarAdlari, BEKLEYEN, degerler, type Dil, yollar } from "./ayarlarYolu";
 
 const KIPLER: Record<string, typeof mockKip> = {
@@ -50,15 +53,19 @@ const YERLER: Record<string, boolean> = { cihazEkrani: true, tarayici: false };
 /** Bir çizim: `<kip>/<yer>` → bölüm anahtarı (`bolum.*`) → o bölümde görünen kart başlığı anahtarları. */
 type Cizim = { ad: string; bolumler: Map<string, Set<string>> };
 
-beforeEach(() => {
+// Çizimler beforeAll'da → sahte fetch de ORADA kurulur (beforeEach çizimden SONRA koşar: kartlar verisiz çizilirdi).
+function sahteFetchKur(): void {
   (global as unknown as { fetch: unknown }).fetch = jest.fn((url: string) => {
     const yol = String(url).replace(/^[a-z]+:\/\/[^/]+/i, "").replace(/^\/api/, "").split("?")[0];
+    // Veriye bağlı kartlar da çizilsin (yoksa kapı onları "görünmüyor" sanardı): saklama kartı yalnız retention yanıtıyla — GERÇEK fikstür.
+    // Bilinmeyen uç 404 (boş `{}` her veri kapısını açıp fikstürü yük taşımaz kılardı — mutant "retention_yok" hayatta kalıyordu).
     const veri = yol === "/health" ? { status: "ok", pairingCode: "AB12CD34", deviceId: "cihaz-kimligi-1", cloudRegistry: "ok" }
-      : yol === "/auth/eslesmis-cihazlar" ? { cihazlar: [] } : {};
-    const metin = JSON.stringify(veri);
-    return Promise.resolve({ ok: true, status: 200, headers: { get: () => "application/json" }, text: async () => metin, json: async () => JSON.parse(metin) });
+      : yol === "/auth/eslesmis-cihazlar" ? { cihazlar: [] } : yol === "/settings/retention" ? RETENTION.govde : null;
+    const metin = JSON.stringify(veri ?? { detail: "Not Found" });
+    const durum = veri ? 200 : 404;
+    return Promise.resolve({ ok: !!veri, status: durum, headers: { get: () => "application/json" }, text: async () => metin, json: async () => JSON.parse(metin) });
   });
-});
+}
 
 async function ciz(kip: string, yer: string): Promise<Cizim> {
   const { bolumler: bolumAdlari, kartlar } = ayarlarAdlari("tr");
@@ -88,6 +95,7 @@ async function ciz(kip: string, yer: string): Promise<Cizim> {
 
 let CIZIMLER: Cizim[] = [];
 beforeAll(async () => {
+  sahteFetchKur();
   for (const kip of Object.keys(KIPLER)) for (const yer of Object.keys(YERLER)) CIZIMLER.push(await ciz(kip, yer));
 }, 120_000);
 afterAll(() => { CIZIMLER = []; });
@@ -147,4 +155,19 @@ it("çizim körleşmesin: dört profil × iki yer çizildi; ev sahibinde 'Telefo
   const telefonlarOlan = CIZIMLER.filter((c) => c.bolumler.has("bolum.telefonlar")).map((c) => c.ad);
   expect(telefonlarOlan).toEqual(["veteriner/cihazEkrani", "arastirma/cihazEkrani", "evSahibi/cihazEkrani", "profilsiz/cihazEkrani"]);
   expect(CIZIMLER.every((c) => c.bolumler.size > 0 && [...c.bolumler.values()].some((k) => k.size > 0))).toBe(true);
+});
+
+// Veriye bağlı bir kart çizimde kaybolursa ("görünmüyor" sahte kırmızısı ya da yolun hiç sınanmaması) yakalansın: Ayarlar'ın HER kart başlığı
+// en az bir çizimde görünür — Ayarlar'ın BÖLÜMLERİNDE olmayanlar dışında: rehber penceresi (kabuk) · bağlanmamış ilk giriş kartı (A:G8.1) ·
+// kabin kamerası (Y190) · Sistem Bilgileri / Sistem Durumu (Ana sayfa paneli) · veri taşıma PENCERESİNİN başlığı (bölümde yalnız açma satırı,
+// SHP-8 c) · `bakim.baslik` (katalogda, hiçbir ekranda çizilmiyor — servis kartının başlığı `bakim.*` başka anahtarlarla).
+const AYARLARDA_YOK = [
+  "bakim.baslik", "eslestirmeRehberi.baslik", "ilkGiris.baslik", "kabinKamerasi.baslik", "sistemBilgi.baslik", "sistemDurumu.baslik",
+  "veriTasima.baslik",
+];
+it("çizim körleşmesin: Ayarlar'ın her kart başlığı en az bir profilde / yerde çizildi (veriye bağlı saklama kartı dahil)", () => {
+  const gorulen = new Set(CIZIMLER.flatMap((c) => [...c.bolumler.values()].flatMap((k) => [...k])));
+  const eksik = ayarlarAdlari("tr").kartlar.map(([k]) => k).filter((k) => !gorulen.has(k) && !AYARLARDA_YOK.includes(k)).sort();
+  expect(eksik).toEqual([]);
+  expect(AYARLARDA_YOK.filter((k) => gorulen.has(k))).toEqual([]); // liste bayatlarsa (kart Ayarlar'a girdi) kırmızı
 });
