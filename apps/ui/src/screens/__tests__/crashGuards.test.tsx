@@ -75,8 +75,9 @@ it("Ana Ekran: snapshot TAMAMEN boş `{}` olsa da çökmez (parseJsonSafe zincir
 
 it("Ana Ekran: donanım seans DIŞINDA çalışıyorsa uyarır (isActive false ama bobin running)", () => {
   mockSnap = { ...FULL_SNAPSHOT, coils: [{ id: 1, running: true, connected: true }] };
-  const { getByText } = render(<DashboardScreen />);
-  expect(getByText(/DONANIM ÇALIŞIYOR/)).toBeTruthy();
+  const { getAllByText } = render(<DashboardScreen />);
+  // durum kartı + cihaz özeti (G5b1b-5 — enerjiliyken özet "Cihaz hazır" DEMEZ)
+  expect(getAllByText(/DONANIM ÇALIŞIYOR/)).toHaveLength(2);
 });
 
 it("KRİTİK: bobin verisi NORMALİZE EDİLMEMİŞ gelse de (undefined/string alanlar) Ana Ekran çökmez", () => {

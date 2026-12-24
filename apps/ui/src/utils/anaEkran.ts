@@ -27,6 +27,8 @@ export interface CihazGirdisi {
   donanim: ConnectionState;
   bagli: number;
   toplam: number;
+  /** G5b1b-5 (INC-A-39 (3)): bobin enerjili / seans sürüyor — özet "Cihaz hazır" DEMEZ. */
+  calisiyor?: boolean;
 }
 
 /** Bağlantı rozetinin yanındaki özet. Sıra güvenlik önceliğidir: eşleşme → bağlantı → kart → bobin. */
@@ -43,6 +45,8 @@ export function cihazOzeti(t: TFunction, g: CihazGirdisi): CihazOzeti {
   if (g.donanim !== "online") {
     return { ton: "uyari", metin: `${t("ana.donanim")} · ${t("ayarlar.sistemBilgi.stmBekleniyor")}` };
   }
+  // G5b1b-5: enerjili donanımda "hazır" denmez — kritik listeli var olan metin (yalnız okunur).
+  if (g.calisiyor) return { ton: "uyari", metin: t("ana.donanimCalisiyor") };
   if (g.toplam === 0) return { ton: "uyari", metin: t("ana.bobinVerisiBekleniyor") };
   return { ton: g.bagli < g.toplam ? "uyari" : "iyi", metin: t("ana.cihaz.hazir", { bagli: g.bagli, toplam: g.toplam }) };
 }

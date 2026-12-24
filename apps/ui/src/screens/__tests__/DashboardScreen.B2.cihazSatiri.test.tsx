@@ -160,7 +160,8 @@ describe("SHP-12 b — ölçüler tek sıra, boş hasta alanı '·' / 'Sahip:' b
     mockSnap = anlik({ coils: bobinler(1) });
     const u = await ciz();
     const olcumler = u.getByTestId("ana-olcumler");
-    expect(u.getAllByText(/Aktif Frekans|Bağlı Bobin|Yoğunluk/, { includeHiddenElements: true }).length).toBeGreaterThanOrEqual(3);
+    // G5b1b-6 (INC-A-39 (3)): TAM 3 — "≥ 3" 4. kartı (eski "3 + 1") yakalamazdı.
+    expect(u.getAllByText(/Aktif Frekans|Bağlı Bobin|Yoğunluk/, { includeHiddenElements: true })).toHaveLength(3);
     expect(u.queryByText("Kalan Süre", { includeHiddenElements: true })).toBeNull();
     expect(olcumler).toBeTruthy();
   });
@@ -170,7 +171,7 @@ describe("SHP-12 b — ölçüler tek sıra, boş hasta alanı '·' / 'Sahip:' b
     const u = await ciz();
     expect(u.getByTestId("ana-durum-hasta").props.children).toBe("Pamuk · Kedi");
     expect(u.queryByText(/Sahip:/)).toBeNull();
-    expect(u.getByText(/DONANIM ÇALIŞIYOR/)).toBeTruthy();
+    expect(u.getAllByText(/DONANIM ÇALIŞIYOR/)).toHaveLength(2); // durum kartı + cihaz özeti (G5b1b-5)
   });
 
   it("benimsenmemiş seans (WS'te aktif, kanca boşta): durum kartı modu + 'Kalan: N dk' söyler; mod boşsa 'Aktif Seans'", async () => {

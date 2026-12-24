@@ -17,6 +17,7 @@ import { SystemInfoPanel } from "@/components/domain/SystemInfoPanel";
 import { GatewayStatusPanel } from "@/components/domain/GatewayStatusPanel";
 import { colors, spacing, typography, rf, rs, layoutMax, radius, touch, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
 import { useLiveData } from "@/context/LiveDataContext";
+import { apiGet } from "@/services/apiClient";
 import { useSessionControl } from "@/hooks/useSessionControl";
 import { espEtkinMi, gorunurBobinler } from "@/services/bobinGorunurlugu";
 import { canliYogunluk, YOGUNLUK_ETIKETI } from "@/utils/yogunlukGosterimi";
@@ -115,15 +116,32 @@ export function DashboardScreen() {
   // UX-008 + UX-007 (B2): bağlantı bilgisi TEK satırda (rozet + özet); rozetler, ölçüler, bobinler ve paneller "Ayrıntı ▸" altında KATLI.
   // Donanım ÇALIŞIRKEN ayrıntı varsayılan AÇIK (hangi bobin enerjili görünür; kullanıcı kapatabilir) — karar her çizimde canlı veriden
   // (geç gelen veri: bobin sonradan çalışmaya başlayınca ayrıntı kendiliğinden açılır).
-  const [ayrintiSecimi, setAyrintiSecimi] = useState<boolean | null>(null);
-  const ayrintiAcik = ayrintiSecimi ?? hardwareRunning;
-  const ozet = cihazOzeti(t, {
+  // DOG-5 (INC-A-39 (3)): seçim VERİLDİĞİ durumla saklanır — boşta verilen "kapat" bobin sonradan enerjilenince geçerli DEĞİL (varsayılan döner).
+  const [ayrintiSecimi, setAyrintiSecimi] = useState<{ acik: boolean; calisirken: boolean } | null>(null);
+  const ayrintiAcik = ayrintiSecimi && ayrintiSecimi.calisirken === hardwareRunning ? ayrintiSecimi.acik : hardwareRunning;
+  // GY-3 (INC-A-39 (3)): okunmamış HATA bildirimi (ör. teyitsiz STOP) katlı listede kalmaz, özet yeşil kalmaz.
+  const hataBildirimi = (snapshot.notifications ?? []).some((n) => n?.level === "error" && n.read !== true);
+  // X-1 (INC-A-40): SHP-4 Wi-Fi göç / parola uyarısı ağ geçidi panelinde KATLI kalmaz. GEÇ GELEN VERİ: açılışta + bağlantı her
+  // değiştiğinde yeniden okunur (panelin kendisi E'nin — yalnız yeri değişir).
+  const [gocUyarisi, setGocUyarisi] = useState(false);
+  useEffect(() => {
+    let iptal = false;
+    void apiGet<{ hotspotParolaBekliyor?: boolean; hotspotYabanciSsid?: string | null; hotspotPemfAcmiyor?: boolean } | null>(
+      "/gateway/status", null, { silent: true },
+    ).then((d) => {
+      if (!iptal) setGocUyarisi(Boolean(d && (d.hotspotParolaBekliyor || d.hotspotYabanciSsid || d.hotspotPemfAcmiyor)));
+    });
+    return () => { iptal = true; };
+  }, [wsConnected]);
+  const ozetHam = cihazOzeti(t, {
     wsConnected,
     eslesmemis: eslesmemis === true,
     donanim: donanimRozetDurumu(snapshot),
     bagli: connectedCount,
     toplam: coilTotal,
+    calisiyor: hardwareRunning,
   });
+  const ozet = hataBildirimi ? { ...ozetHam, ton: "tehlike" as const } : ozetHam;
   // UX-003 / 042 / 111: iş kartları yalnız BOŞTA — seans (kancada sürse de) / enerjili bobin varken ekranın işi izlemek ve durdurmak.
   // INC-A-41 eki (Y675 · R4a-10 GUV-1): STM belirsizken (A-59: belirsiz = ÇALIŞIYOR sayılır) boşta DEĞİL — uygulama boyu kilit, GES'le aynı kaynak.
   const bosta = !kancaSeansi && !hardwareRunning && donanimBelirsiz !== true;
@@ -235,7 +253,7 @@ export function DashboardScreen() {
         </View>
         <Text
           style={[styles.cihazOzet, ozet.ton === "uyari" && styles.ozetUyari, ozet.ton === "tehlike" && styles.ozetTehlike]}
-          numberOfLines={2}
+          // P8 (INC-A-39 (3)): satır sınırı YOK — EN uzun özet kırpılmaz, sarar.
           testID="ana-cihaz-ozeti"
         >
           {ozet.metin}
@@ -245,12 +263,20 @@ export function DashboardScreen() {
           accessibilityRole="button"
           accessibilityLabel={t("ana.cihaz.ayrintiEtiketi")}
           accessibilityState={{ expanded: ayrintiAcik }}
-          onPress={() => setAyrintiSecimi(!ayrintiAcik)}
+          onPress={() => setAyrintiSecimi({ acik: !ayrintiAcik, calisirken: hardwareRunning })}
           style={styles.ayrintiDugme}
         >
           <Text style={styles.ayrintiYazi}>{ayrintiAcik ? t("ana.cihaz.ayrintiGizle") : t("ana.cihaz.ayrintiGoster")}</Text>
         </Pressable>
       </View>
+
+      {/* GY-3 + X-1: kat KAPALIYKEN okunmamış hata bildirimi ve Wi-Fi göç / parola uyarısı katın dışında (açıkken içerde, tek kez). */}
+      {!ayrintiAcik && (hataBildirimi || gocUyarisi) ? (
+        <View style={styles.katDisi} testID="ana-kat-disi">
+          {hataBildirimi ? <NotificationCenter maxVisible={4} compact /> : null}
+          {gocUyarisi ? <GatewayStatusPanel /> : null}
+        </View>
+      ) : null}
 
       {/* UX-003 / UX-111 (veteriner) · UX-042 (araştırma) · UX-071 (hiç kayıt yok): BOŞTA iş kartları. */}
       {bosta ? (
@@ -489,6 +515,7 @@ const styles = StyleSheet.create({
   ayrintiDugme: { minHeight: touch.min, minWidth: touch.min, paddingHorizontal: spacing.sm, justifyContent: "center" },
   ayrintiYazi: { color: colors.primary, fontSize: typography.body, fontWeight: "700" },
   ayrintiIcerik: { gap: spacing.md },
+  katDisi: { gap: spacing.md },
   // UX-003 / 042: iş kartları — geniş ekranda iki sütun (taslak ana-{V,A}-ideal), darda alt alta.
   isIzgara: { flexDirection: "row", flexWrap: "wrap", gap: spacing.lg, alignItems: "flex-start" },
   isIzgaraDar: { flexDirection: "column", alignItems: "stretch" },
