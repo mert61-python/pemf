@@ -175,6 +175,9 @@ it("geri yükleme: 'zaten vardı' + 'aktarılamadı' parantez içinde, başarıs
   yanit = (yol) =>
     yol === "/data/import" ? sahteYanit({ status: "success", counts: { patients: 1, treatment_sessions: 0, ai_analyses: 0 } }) : null;
   mockToast.mockReset();
+  // INC-E-33: işlem bitince pencere kapanır (sonuç tostu perdenin altında kalmasın) — ikinci geri yükleme pencereyi yeniden açar.
+  expect(document.querySelector('[data-testid="veri-tasima-govde"]')).toBeNull();
+  await tasimaPenceresiniAc(s);
   await iceAktarBaslat();
   const iki = mockToast.mock.calls[mockToast.mock.calls.length - 1];
   expect(iki[1]).toBe("success");

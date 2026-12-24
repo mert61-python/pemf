@@ -164,6 +164,9 @@ describe("D2-3.5 — veri taşıma: ağ hatası SESSİZ değil, dosya okunamazsa
     const m = metinler();
     expect(m.filter((x) => /başlamış olabilir|sürüyor olabilir/.test(x)).length).toBe(1);
     expect(m.filter((x) => /tekrar deneyin/i.test(x))).toEqual([]);
+    // INC-E-33: işlem bitince pencere kapanır (tost perdenin altında kalmaz); yeniden açılınca düğme KİLİTLİ değil.
+    expect(document.querySelector('[data-testid="veri-tasima-govde"]')).toBeNull();
+    await tasimaPenceresiniAc(s);
     expect(s.etiket("Şifreli yedekten geri yükle").getAttribute("aria-disabled")).not.toBe("true");
   });
 
@@ -200,6 +203,9 @@ describe("D2-3.5 — veri taşıma: ağ hatası SESSİZ değil, dosya okunamazsa
     } finally {
       casus.mockRestore(); onay.mockRestore();
     }
+    // INC-E-33: hata sonrası pencere kapanır; yeniden açılınca kilit açık ve "Yükleniyor…" yok.
+    expect(document.querySelector('[data-testid="veri-tasima-govde"]')).toBeNull();
+    await tasimaPenceresiniAc(s);
     expect({
       kilitli: s.etiket("Şifreli yedekten geri yükle").getAttribute("aria-disabled") === "true",
       yukleniyor: s.metin().includes("Yükleniyor…"),

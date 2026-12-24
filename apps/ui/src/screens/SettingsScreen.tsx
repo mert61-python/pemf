@@ -90,6 +90,14 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const [tasimaMesgul, setTasimaMesgul] = useState<"" | "export" | "import">("");
   // SHP-8 (c): taşıma penceresi (tek satırdan açılır).
   const [tasimaAcik, setTasimaAcik] = useState(false);
+  // INC-E-33 (Y679): parola penceresi ve SİLER onayı açıkken taşıma penceresi GİZLENİR. RN-web her Modal'ın portal div'ini ilk çizimde
+  // body sonuna ekler, kapsayıcılar eşit z-index (9999) → DOM sırası kazanır: Ayarlar "Hesap"ta açılıp "Yedek"e geçilince taşıma penceresi
+  // parola penceresinden (her zaman çizili) ve kökteki onay sağlayıcısından SONRA eklenir, ikisini de örterdi (yedek / geri yükleme kilitli).
+  // Bayrak alt pencere AÇILMADAN konur, ikisi de kapanınca kalkar (parola → onay arasında taşıma penceresi bir kare bile geri gelmez).
+  const [tasimaGizli, setTasimaGizli] = useState(false);
+  // İşlem BİTİNCE pencere kapanır: sonuç / hata tostu (ToastProvider portalsız, kök içinde) pencerenin karartma perdesinin ALTINDA kalırdı
+  // (E-G5b-5 PUI-3). İşlem sürerken pencere "Hazırlanıyor…" / "Yükleniyor…" ile açık kalır (D2.E03: düğmeler kilitli).
+  const tasimaBitti = useCallback(() => { setTasimaMesgul(""); setTasimaAcik(false); }, []);
 
   // ── VERİ SAKLAMA / PII MASKELEME (2026-08-09 denetimi, Tier 1) ────────────────────────
   // Seans kayıtlarındaki hasta/operatör adı ve notlar, süre dolunca `[REDACTED]` ile GERİ
@@ -152,7 +160,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   }, []);
 
   const disaAktar = useCallback(async () => {
+    setTasimaGizli(true);
     const parola = await parolaSor("olustur");
+    setTasimaGizli(false);
     if (!parola) return;
     // ⚠️ D2.E01 (İG-6.20): masaüstü uygulamasında (backend BU makinede) dosyayı BACKEND yazar ve doğrular — `<a download>` WebView2'de
     // sessizce ölebiliyor (09-11 saha arızası, `dosyaIndir.ts`) ve eskiden dosya oluşmasa da "Yedek oluşturuldu" deniyordu (ölçüldü).
@@ -165,7 +175,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       "/data/export", yerel ? { passphrase: parola, kaydet: true } : { passphrase: parola }, null,
       { timeoutMs: VERI_TASIMA_ZAMAN_ASIMI_MS, zamanAsimiMesaji: disaAktarmaZamanAsimiMesaji(),
         agHatasiMesaji: disaAktarmaAgHatasiMesaji() });
-    setTasimaMesgul("");
+    tasimaBitti();
     if (!res) return;                                 // hata mesajını apiPost gösterdi
     const c = res.counts || {};
     const sayim = t("ayarlar.yedek.sayim", { hasta: c.patients ?? 0, seans: c.treatment_sessions ?? 0, analiz: c.ai_analyses ?? 0 });
@@ -199,7 +209,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     } catch {
       showToast(t("ayarlar.yedek.kaydedilemedi"), "error");
     }
-  }, [showToast, parolaSor, t]);
+  }, [showToast, parolaSor, tasimaBitti, t]);
 
   const iceAktar = useCallback(async () => {
     const inp = document.createElement("input");
@@ -208,13 +218,15 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     inp.onchange = async () => {
       const f = inp.files?.[0];
       if (!f) return;
+      setTasimaGizli(true);
       const parola = await parolaSor("gir");
-      if (!parola) return;
-      if (!(await platformConfirm(
+      const onay = !!parola && (await platformConfirm(
         t("ayarlar.yedek.geriYukleBaslik"),
         // ⚠️ Y12: metin GERÇEĞİ söyler — tedavi geçmişinin TAMAMI değişir; hasta kartları SİLİNMEZ (yedekte olmayanların kartı kalır).
         t("ayarlar.yedek.geriYukleOnay"),
-        t("ayarlar.yedek.geriYukleDugme")))) return;
+        t("ayarlar.yedek.geriYukleDugme")));
+      setTasimaGizli(false);
+      if (!onay) return;
       setTasimaMesgul("import");
       // ⚠️ D2-3.5 (2-D incelemesi): dosya okunamazsa (arrayBuffer reddi) kilit açılır ve neden söylenir — eskiden düğmeler KALICI
       // kilitli, "Yükleniyor…" sonsuza dek kalıyordu (işlenmeyen ret). Kapı: screens/__tests__/VeriTasimaAgHatasi.D2_3_5.web.test.tsx
@@ -223,7 +235,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         const buf = new Uint8Array(await f.arrayBuffer());
         for (let i = 0; i < buf.length; i++) s += String.fromCharCode(buf[i]);
       } catch {
-        setTasimaMesgul("");
+        tasimaBitti();
         showToast(t("ayarlar.yedek.okunamadi"), "error");
         return;
       }
@@ -232,7 +244,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         "/data/import", { passphrase: parola, blob_b64: btoa(s), confirm: "REPLACE_ALL" }, null,
         { timeoutMs: VERI_TASIMA_ZAMAN_ASIMI_MS, zamanAsimiMesaji: iceAktarmaZamanAsimiMesaji(),
           agHatasiMesaji: iceAktarmaAgHatasiMesaji() });
-      setTasimaMesgul("");
+      tasimaBitti();
       if (!res?.counts) return;
       const c = res.counts;
       // Denetim 2026-08-28 #05: backend "eklendi / zaten vardı / BAŞARISIZ" ayrımını BİLEREK
@@ -253,7 +265,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       );
     };
     inp.click();
-  }, [showToast, parolaSor, t]);
+  }, [showToast, parolaSor, tasimaBitti, t]);
   // Klinik/profil bilgisi artık KAYIT (login) formunda toplanır (Supabase user_metadata) → burada salt-okunur gösterilir.
   const [settings, setSettings] = useState({
     ble_gateway_mac: "",
@@ -935,8 +947,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           çözümü bulut değil, kliniğin KENDİ kontrolündeki şifreli dosya.
           Uzman profillerde (veteriner / araştırma — SG.G3): cihazdaki verinin tamamını dışarı çıkarır; Ev Sahibi'nde gizli. */}
       {/* SHP-8 (c) (sahip Y549): Veri Taşıma TEK SATIR "Yedek al / geri yükle"; açıklama, parola uyarısı ve SİLER uyarısı AÇILAN PENCEREDE
-          (Ayarlar kalabalığı). Düğme etiketleri / kollar AYNEN (D2.E01 / D2.E03 / D2-3.5); parola penceresi bunun ÜSTÜNE açılır (taşıma yalnız
-          web — iç içe pencere yerel platformda yok). */}
+          (Ayarlar kalabalığı). Düğme etiketleri / kollar AYNEN (D2.E01 / D2.E03 / D2-3.5). INC-E-33: parola penceresi ve SİLER onayı açıkken
+          bu pencere GİZLİ (`tasimaGizli` — RN-web'de eşit z-index'te sonra eklenen portal üstte kalırdı); işlem bitince kapanır (taşıma yalnız
+          web — iç içe pencere yerel platformda yok). Kapı: SettingsVeriTasima.INCE33.pencereSirasi.web.test.tsx */}
       {uzmanProfil && Platform.OS === "web" && (
         <Card style={styles.card}>
           <TouchableOpacity style={styles.tekSatir} onPress={() => setTasimaAcik(true)} testID="veri-tasima-ac"
@@ -946,7 +959,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           </TouchableOpacity>
         </Card>
       )}
-      <Modal visible={tasimaAcik} transparent animationType="none" onRequestClose={() => setTasimaAcik(false)}>
+      <Modal visible={tasimaAcik && !tasimaGizli} transparent animationType="none" onRequestClose={() => setTasimaAcik(false)}>
         <View style={styles.perde}>
           <Card style={styles.pencere}>
           <ScrollView testID="veri-tasima-govde" nestedScrollEnabled style={[styles.pencereGovde, { maxHeight: tasimaGovdeTavani }]}
