@@ -141,6 +141,21 @@ describe("INC-C-25 · SON — örtme yatay kesişim de ister (rayın sağındaki
     document.body.innerHTML = sayfa(40);
     expect(kos<unknown>("SON")).toEqual({ kaydir: true, sonYazi: "Çıkış Yap", orten: true });
   });
+
+  // G5b1b-7 (INC-A-39 (3), erken inceleme A-G5b-1b): yatay kesişimin `sol < usag - 2` yarısı sınanmıyordu — çubuk son satırın tamamen SOLUNDA.
+  const sayfaSol = (cubukGenislik: number) => `
+    <div id="ray" data-stil='{"overflowY":"auto"}' data-olcu="80,80,900,360" data-kutu="200,0,80,360">
+      <div data-kutu="200,330,80,20">Çıkış Yap</div>
+    </div>
+    <div role="button" data-kutu="0,300,${cubukGenislik},60">🚨 ACİL DURDUR (7 bobin)</div>`;
+  it("KRİTİK: çubuk son satırın tamamen SOLUNDA → örtmüyor; sınır ±2 px (sağ kenar 202 örtmez, 203 örter)", () => {
+    document.body.innerHTML = sayfaSol(150);
+    expect(kos<unknown>("SON")).toEqual({ kaydir: true, sonYazi: "Çıkış Yap", orten: false });
+    document.body.innerHTML = sayfaSol(202);
+    expect(kos<unknown>("SON")).toEqual({ kaydir: true, sonYazi: "Çıkış Yap", orten: false });
+    document.body.innerHTML = sayfaSol(203);
+    expect(kos<unknown>("SON")).toEqual({ kaydir: true, sonYazi: "Çıkış Yap", orten: true });
+  });
 });
 
 describe("INC-A-4 · OLC — kesik ölçütü dikey kırpılmayı (line-clamp) da sayar", () => {

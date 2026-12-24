@@ -24,7 +24,8 @@ jest.mock("@/hooks/useSessionControl", () => ({
   useSessionControl: () => ({
     isActive: false, treatment: null, elapsedSec: 0, remainingSec: 0,
     loading: false, stopping: false, error: null, lastError: () => null,
-    startSession: jest.fn(), stopSession: jest.fn(), emergencyStop: jest.fn(),
+    startSession: jest.fn(), stopSession: jest.fn(), emergencyStop: jest.fn(), benimse: jest.fn(),
+    durdurmaTeyitsiz: () => false, dbSessionId: null,
   }),
 }));
 
@@ -41,7 +42,7 @@ jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: 
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
 
 import React from "react";
-import { render, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { apiGet } from "@/services/apiClient";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
@@ -71,6 +72,26 @@ it("KRİTİK: snapshot `activeTreatment` İÇERMESE BİLE Ana Ekran çökmez (E-
 it("Ana Ekran: snapshot TAMAMEN boş `{}` olsa da çökmez (parseJsonSafe zinciri)", () => {
   mockSnap = {};
   expect(() => render(<DashboardScreen />)).not.toThrow();
+});
+
+// TD-1 (INC-A-40, R4a-9): B2'den beri bildirimler / sistem bilgisi / ağ geçidi / bobin ızgarası "Ayrıntı ▸" KATINDA — yalnız katlı görünümü çizen
+// çökme kapıları o bileşenleri hiç çizmiyordu (ör. NotificationCenter `notifications ?? []` kalkarsa yeşil kalırdı). Katı da açıp ölç.
+it("KRİTİK (TD-1): snapshot `{}` + 'Ayrıntı ▸' AÇIK (bildirimler, sistem bilgisi, ağ geçidi, bobin ızgarası) çökmez", () => {
+  mockSnap = {};
+  let u!: ReturnType<typeof render>;
+  expect(() => {
+    u = render(<DashboardScreen />);
+    fireEvent.press(u.getByTestId("ana-ayrinti"));
+  }).not.toThrow();
+  expect(u.queryByTestId("ana-ayrinti-icerik")).not.toBeNull();
+});
+
+it("KRİTİK (TD-1): çalışan bobin + eksik alanlı anlık durum (bildirim / tedavi yok) → kat kendiliğinden AÇIK, çökmez", () => {
+  mockSnap = { coils: [{ id: 1, running: true, connected: true }] };
+  let u!: ReturnType<typeof render>;
+  expect(() => { u = render(<DashboardScreen />); }).not.toThrow();
+  expect(u.queryByTestId("ana-ayrinti-icerik")).not.toBeNull();
+  expect(u.getAllByText(/DONANIM ÇALIŞIYOR/).length).toBeGreaterThan(0);
 });
 
 it("Ana Ekran: donanım seans DIŞINDA çalışıyorsa uyarır (isActive false ama bobin running)", () => {
