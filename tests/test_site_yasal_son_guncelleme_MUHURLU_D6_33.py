@@ -37,8 +37,8 @@ MUHUR = {
     "tarih_tr": "24 Aralık 2026",
     "tarih_en": "December 24, 2026",
     "tarih_iso": "2026-12-24",
-    #: Bağlayıcı TR metni son değiştiren commit (KVKK D2.55) — geçmiş kolu bunu doğrular.
-    "kaynak_commit": "bc4469fb",
+    #: Bağlayıcı TR metni son değiştiren commit (KVKK menü yolu, INC-D-64) — geçmiş kolu bunu doğrular. Dal yeniden tabanlanırsa kimlik değişir → yenileyin.
+    "kaynak_commit": "9d560016",
 }
 
 _WEB = KOK / "apps" / "web"
