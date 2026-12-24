@@ -62,7 +62,8 @@ _PF = _KOK / "apps" / "ui" / "src"
 # `btnOutline` CSV / Seç · satırda PDF · çöp kutusu `iconBtn` · not kalemi / Kaydet / İptal yazıları) → touch.min (`ustDugme` · `satirDugme` · `digerBtn`).
 # 2026-12-24 (R243 D:G5b-4b INC-A-12): 75 → 74 (kendi tabanımda 82 → 81). AI Geçmişi "Yenile" (`refreshBtn` + `dokunmaTabani`) → touch.min.
 # 2026-12-24 (R243 D:G5b-4b UX-076): 74 → 73 (kendi tabanımda 81 → 80). AI Geçmişi "Geçmişi Sil" (85×16 yazı) başlıktan Seç kipine — `silBtn` touch.min.
-KALAN_IHLAL = 73
+# 2026-12-24 (R243 B:G7b INC-B-42): 73 → 71. AI Pro organ çipleri (`organChip`) ve "🎯 Yeniden Konumla" (`calBtn`) → touch.min.
+KALAN_IHLAL = 71
 # Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular).
 MUAF_SAYISI = 2
 
