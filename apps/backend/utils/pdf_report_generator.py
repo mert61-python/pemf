@@ -533,8 +533,8 @@ class PDFReportGenerator:
             output_path = output_path or self._default_output_path("PEMF_Hasta_Raporu", patient_name)
             story = []
             self._add_header(story)
-            self._add_patient_header(story, patient_sessions[0], patient_name)
-            self._add_patient_statistics(story, patient_sessions)
+            arastirma = self._add_patient_header(story, patient_sessions[0], patient_name)
+            self._add_patient_statistics(story, patient_sessions, arastirma=arastirma)
             self._add_patient_treatment_history(story, patient_sessions)
             self._add_footer(story)
             return self._build_pdf(story, output_path, "Hasta raporu")
@@ -811,11 +811,13 @@ class PDFReportGenerator:
         )
         story.append(session_table)
 
-        # Hasta notları (varsa)
+        # Hasta notları (varsa) — INC-E-36 (R4a-12 MET-1): araştırma kaydında "Örnek Notları:" (tablo gibi).
         patient_notes = session.get('patient_notes', '')
         if patient_notes:
             story.append(Spacer(1, 10))
-            story.append(Paragraph(ceviri.t("pdf.seans.hastaNotlari"), self.styles['UnicodeNormal']))
+            ornek = _arastirma_kaydi_mi(_yazili_profilli(session, details), hasta)
+            notlar = ceviri.t("pdf.seans.ornekNotlari") if ornek else ceviri.t("pdf.seans.hastaNotlari")
+            story.append(Paragraph(notlar, self.styles['UnicodeNormal']))
             story.append(Paragraph(_esc(patient_notes), self.styles['PatientInfo']))
 
         # Bobin çalışmaları tablosu (best-effort; hata olursa mevcut PDF'i bozmadan atla).
@@ -1186,12 +1188,8 @@ class PDFReportGenerator:
         )
         return table
 
-    def _add_patient_header(self, story, session, patient_name):
-        """Hasta raporu başlığını ekle"""
-        story.append(
-            Paragraph(ceviri.t("pdf.hasta.baslik", ad=_esc(patient_name).upper()), self.styles['SectionHeader'])
-        )
-
+    def _add_patient_header(self, story, session, patient_name) -> bool:
+        """Hasta raporu başlığını ekle. Dönüş: araştırma kaydı mı (istatistik başlığı da ona göre — INC-E-36)."""
         # Hasta bilgileri - Parametrelerden al
         session_details = self.db.get_session_details(session.get('id'))
         parameters = session_details.get('parameters', {}) if session_details else {}
@@ -1211,7 +1209,15 @@ class PDFReportGenerator:
 
         ad = parameters.get('patient_name', {}).get('value') or session.get('patient_name') or bos
         ilk = [ceviri.t("pdf.hasta.ilkTedavi"), _tarih_metni(session.get('session_date', ceviri.t("ai.deger.unknown")))]
-        if _arastirma_kaydi_mi(_yazili_profilli(session, session_details), hasta):
+        arastirma = _arastirma_kaydi_mi(_yazili_profilli(session, session_details), hasta)
+        # INC-E-36 (Y682, R4a-12 MET-1): araştırma kaydında bölüm BAŞLIĞI da örnek dilinde — tablo UX-040 etiketlerindeyken başlık
+        # "HASTA RAPORU" diyordu (belge kendi içinde çelişiyordu; UX-041: araştırmada tek terim "örnek").
+        ad_buyuk = _esc(patient_name).upper()
+        baslik = (
+            ceviri.t("pdf.hasta.baslikOrnek", ad=ad_buyuk) if arastirma else ceviri.t("pdf.hasta.baslik", ad=ad_buyuk)
+        )
+        story.append(Paragraph(baslik, self.styles['SectionHeader']))
+        if arastirma:
             # INC-E-26 / INC-E-22 (Y658 / Y639): araştırma ÖRNEĞİ UX-040 eşlemesiyle (PatientScreen `formAlanlari`) — Grup → owner,
             # Not → vet_contact; "Veteriner" / "Sahip" etiketi YOK (not veteriner adı gibi basılıyordu, INC-D-41'in başlık eşi). Örnek
             # formunda yaş / kilo / soyadı yok → BOŞSA satır basılmaz (doluysa — eski kayıt — basılır).
@@ -1266,10 +1272,12 @@ class PDFReportGenerator:
 
         story.append(patient_table)
         story.append(Spacer(1, 20))
+        return arastirma
 
-    def _add_patient_statistics(self, story, sessions):
-        """Hasta istatistiklerini ekle"""
-        story.append(Paragraph(ceviri.t("pdf.hasta.istatistikler"), self.styles['SectionHeader']))
+    def _add_patient_statistics(self, story, sessions, arastirma: bool = False):
+        """Hasta istatistiklerini ekle (INC-E-36: araştırma kaydında başlık "ÖRNEK İSTATİSTİKLERİ")."""
+        baslik = ceviri.t("pdf.hasta.istatistiklerOrnek") if arastirma else ceviri.t("pdf.hasta.istatistikler")
+        story.append(Paragraph(baslik, self.styles['SectionHeader']))
 
         total_sessions = len(sessions)
         toplam_metni, ortalama_metni = self._sure_ozeti(sessions)

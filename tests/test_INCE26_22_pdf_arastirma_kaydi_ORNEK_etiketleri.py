@@ -248,3 +248,83 @@ def test_INCE22_baslik_etiketleri_ILK_SUTUNA_SIGAR(o, dil, kip):
     ]
     assert not tasan, f"başlık etiketi ilk sütuna sığmıyor ({dil}, {kip}): {tasan}"
     assert sum(t._colWidths) <= 17 * 28.3465 + 0.01, "tablo A4 metin alanından (17 cm) geniş"
+
+
+# ── INC-E-36 (Y682, R4a-12 MET-1 / TD-1): bölüm BAŞLIKLARI da araştırmada örnek dilinde + genel karşıt ────────────────────────────────────
+# Başlık tablosu UX-040 etiketlerine geçmişti; aynı sayfanın başlıkları ("HASTA RAPORU: PAMUK", "HASTA İSTATİSTİKLERİ") ve seans raporunun not
+# başlığı ("Hasta Notları:") koşulsuz klinikti → belge kendi içinde çelişiyordu (UX-041: araştırmada tek terim "örnek"). Beklenen metin burada
+# SABİT (katalogdan okunmaz). "Veteriner" satırı INC-D-41 (Y647) kararıyla seans tablosunda KALIR (araştırma notu oraya sızmaz — yukarıda).
+BASLIK = {
+    "tr": {
+        "vet": ("HASTA RAPORU: PAMUK", "HASTA İSTATİSTİKLERİ"),
+        "ornek": ("ÖRNEK RAPORU: PAMUK", "ÖRNEK İSTATİSTİKLERİ"),
+    },
+    "en": {
+        "vet": ("PATIENT REPORT: PAMUK", "PATIENT STATISTICS"),
+        "ornek": ("SAMPLE REPORT: PAMUK", "SAMPLE STATISTICS"),
+    },
+}
+NOT_BASLIGI = {
+    "tr": {"vet": "Hasta Notları:", "ornek": "Örnek Notları:"},
+    "en": {"vet": "Patient Notes:", "ornek": "Sample Notes:"},
+}
+KLINIK = {"tr": ("Hasta", "HASTA"), "en": ("Patient", "PATIENT")}
+
+
+def _paragraflar(story):
+    return [str(getattr(x, "text", "")) for x in story if type(x).__name__ == "Paragraph"]
+
+
+def _notlu_seans(o, kayit, seans_profili):
+    kimlik = o.hdb.add_patient(dict(kayit))
+    pid = o.db.upsert_patient({"name": "Pamuk", "patient_uuid": kimlik})
+    sid = o.db.start_session(treatment_mode="Manuel", patient_name="Pamuk", profil=seans_profili)
+    assert sid, "aparat: seans yazılamadı"
+    o.db.set_session_meta(sid, started_epoch=T0, ended_epoch=T0 + 4.0, patient_id=pid)
+    o.db.end_session(sid, patient_notes="plaka 2 kenarda", duration_minutes=0, session_status="stopped")
+    return sid
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INCE36_hasta_raporu_bolum_basliklari_arastirmada_ORNEK(o, dil):
+    _kayitli_seans(o, ORNEK, "researcher")
+    _yol, story = _rapor(o, ["hasta"], dil, tur="hasta")
+    p = _paragraflar(story)
+    assert [b in p for b in BASLIK[dil]["ornek"]] == [True, True], p
+    assert [b in p for b in BASLIK[dil]["vet"]] == [False, False], p
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_INCE36_hasta_raporu_bolum_basliklari_veterinerde_AYNEN(o, dil):
+    _kayitli_seans(o, dict(HASTA, profil="veterinarian"), "veterinarian")
+    _yol, story = _rapor(o, ["hasta"], dil, tur="hasta")
+    p = _paragraflar(story)
+    assert [b in p for b in BASLIK[dil]["vet"]] == [True, True], p
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+@pytest.mark.parametrize("kip", ["ornek", "vet"])
+def test_INCE36_seans_raporu_not_basligi_profile_gore(o, dil, kip):
+    kayit = ORNEK if kip == "ornek" else dict(HASTA, profil="veterinarian")
+    sid = _notlu_seans(o, kayit, "researcher" if kip == "ornek" else "veterinarian")
+    _yol, story = _rapor(o, [sid], dil)
+    p = _paragraflar(story)
+    assert any(NOT_BASLIGI[dil][kip] in x for x in p), p
+    karsi = "vet" if kip == "ornek" else "ornek"
+    assert not any(NOT_BASLIGI[dil][karsi] in x for x in p), p
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INCE36_TD1_arastirma_raporlarinda_klinik_HASTA_terimi_YOK(o, dil):
+    """TD-1 genel karşıtı: araştırma örneğinin (yaş / kilo DOLU eski kayıt dahil) hasta + seans raporunun HİÇBİR tablo etiketi ve paragrafı
+    "Hasta" / "Patient" demez. (INC-D-41: seans tablosunun "Veteriner" satırı bilerek kalır — klinik terim değil, kurum alanı.)"""
+    sid = _notlu_seans(o, dict(ORNEK, age="2", weight="0.03"), "researcher")
+    metinler = []
+    for tur, sidler in (("hasta", ["hasta"]), ("seans", [sid])):
+        _yol, story = _rapor(o, sidler, dil, tur=tur)
+        metinler += _paragraflar(story)
+        for x in story:
+            if type(x).__name__ == "Table":
+                metinler += [str(h) for r in x._cellvalues for h in r[:1]]
+    sizan = [m for m in metinler if any(k in m for k in KLINIK[dil])]
+    assert sizan == [], f"araştırma raporunda klinik terim ({dil}): {sizan}"
