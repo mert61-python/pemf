@@ -284,7 +284,8 @@ export function SessionDetailModal({
         <View style={styles.card}>
           {/* Başlık + Kapat */}
           <View style={styles.headerRow}>
-            <Text style={styles.title} numberOfLines={1}>
+            {/* SHP-14 i-başlık (R243 D:G5b-4b): 360 px'te "Seans…" kesiliyordu — başlık küçülmez, satır sarar (düğmeler alta iner). */}
+            <Text style={styles.title} numberOfLines={2}>
               {t("seans.detay.baslik")}
             </Text>
             {session ? (
@@ -850,11 +851,13 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
     gap: spacing.md,
   },
-  title: { color: colors.text, fontSize: typography.subtitle, fontWeight: "800", flex: 1 },
+  // SHP-14 i-başlık: `flex: 1` (taban 0) başlığı düğmeler yanında sıfıra sıkıştırıyordu → içerik genişliğinde, küçülmez; büyüyebilir.
+  title: { color: colors.text, fontSize: typography.subtitle, fontWeight: "800", flexGrow: 1, flexShrink: 0, maxWidth: "100%" },
   closeBtn: {
     borderWidth: 1,
     borderColor: colors.primary,
