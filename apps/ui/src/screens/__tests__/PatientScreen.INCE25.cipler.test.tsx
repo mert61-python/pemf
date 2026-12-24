@@ -117,6 +117,19 @@ describe("INC-E-25 (9) — araştırma grup çipleri", () => {
     expect(u.queryByText("Control group")).not.toBeNull();
     expect(secili(u, "hasta-grup-deney")).toBe(true);
   });
+
+  // INC-E-34 (3) (Y679, E-G5b-5 G5b5-D4): yer tutucu "Grup (ör. Deney)" idi, çip "Deney grubu" — örneğe uyup "Deney" yazan araştırmacıda hiçbir
+  // çip etkin görünmüyor, aynı kol "Deney" / "Deney grubu" diye ikiye bölünüyordu. Yer tutucunun örneği çipin KENDİ etiketi.
+  it.each(["tr", "en"] as const)("KRİTİK INC-E-34 (3) (%s): grup kutusunun yer tutucu örneği çip etiketiyle AYNI; örnek yazılınca o çip etkin", async (dil) => {
+    if (dil === "en") __bayrakTestiAyarla(true);
+    await i18n.changeLanguage(dil);
+    const u = await duzenle(ARASTIRMA, {});
+    const kutu = u.getByLabelText(i18n.t("hasta.form.grupEtiketi"));
+    const ornek = String(kutu.props.placeholder).match(/\((?:ör\.|e\.g\.)\s*(.+)\)$/)?.[1];
+    expect(ornek).toBe(i18n.t("hasta.form.grupDeney"));
+    fireEvent.changeText(kutu, ornek!);
+    expect(secili(u, "hasta-grup-deney")).toBe(true);
+  });
 });
 
 describe("INC-E-25 (4) — araştırma formu GİZLİ alanları denetlemez (E-G5H-R1)", () => {
