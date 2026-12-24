@@ -69,6 +69,17 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { ControlScreen } from "@/screens/ControlScreen";
 
+// UX-001 (+087, LISTE-243-TAMAM §1-5): not penceresi artık kendiliğinden AÇILMAZ — seans kartının yerinde isteğe bağlı TEK SATIR.
+// "Sunuldu" = satır VAR ya da pencere açık (güvenlik iddiası ikisini de yasaklar); notuAc = satıra dokun → pencere açık mı.
+let sonEkran: ReturnType<typeof render> | null = null;
+const notSatiri = () => sonEkran?.queryByTestId("kontrol-gozlem-satiri-ac") ?? null;
+const notSunuldu = () => notSatiri() !== null || mockModal.visible === true;
+const notuAc = () => {
+  const satir = notSatiri();
+  if (satir) fireEvent.press(satir);
+  return mockModal.visible === true;
+};
+
 const bobin = (id: number) => ({
   id, running: false, connected: true, stm32Driven: id <= 7, frequencyHz: 0, dutyCycle: 0,
   objectTemp: 0, magneticMt: 0, currentA: 0, ambientTemp: 0, measuredFields: [],
@@ -92,6 +103,7 @@ function sunucu(oturumStop: "409" | "409bos" | "ok") {
 
 async function seansliEkran() {
   const u = render(<ControlScreen />);
+  sonEkran = u;
   await act(async () => {}); // /session/active → seans sürüyor
   await act(async () => {});
   return u;
@@ -158,7 +170,7 @@ describe("INC-G1-2 — /session/stop 409 yolunda gözlem notu teyitsiz uyarını
     });
     await act(async () => {});
     expect(uyarilar()).not.toContain("Durdurma onaylanamadı");
-    expect(mockModal.visible).toBe(true);
+    expect(notuAc()).toBe(true);
   });
 
 });
@@ -192,7 +204,7 @@ describe("INC-G1-5 — mandal kuruluyken gözlem notu bir kare bile açılmaz", 
       fireEvent.press(u.getByText("kart-durdur"));
     });
     await act(async () => {});
-    expect(mockModal.visible).toBe(true); // aparat: teyitli durdurma → not açık
+    expect(notuAc()).toBe(true); // aparat: teyitli durdurma → not açık
     const once = mockGorunur.length;
     mockSnap = { ...mockSnap, estopMandali: { aktif: true, neden: "manual", zaman: 3 } };
     await act(async () => {

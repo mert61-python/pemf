@@ -68,6 +68,17 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { ControlScreen } from "@/screens/ControlScreen";
 
+// UX-001 (+087, LISTE-243-TAMAM §1-5): not penceresi artık kendiliğinden AÇILMAZ — seans kartının yerinde isteğe bağlı TEK SATIR.
+// "Sunuldu" = satır VAR ya da pencere açık (güvenlik iddiası ikisini de yasaklar); notuAc = satıra dokun → pencere açık mı.
+let sonEkran: ReturnType<typeof render> | null = null;
+const notSatiri = () => sonEkran?.queryByTestId("kontrol-gozlem-satiri-ac") ?? null;
+const notSunuldu = () => notSatiri() !== null || mockGorunur[mockGorunur.length - 1] === true;
+const notuAc = () => {
+  const satir = notSatiri();
+  if (satir) fireEvent.press(satir);
+  return mockGorunur[mockGorunur.length - 1] === true;
+};
+
 const bobin = (id: number) => ({
   id, running: false, connected: true, stm32Driven: id <= 7, frequencyHz: 0, dutyCycle: 0,
   objectTemp: 0, magneticMt: 0, currentA: 0, ambientTemp: 0, measuredFields: [],
@@ -104,6 +115,7 @@ beforeEach(() => {
 
 async function seansliEkran() {
   const u = render(<ControlScreen />);
+  sonEkran = u;
   await act(async () => {});
   await act(async () => {});
   return u;
@@ -130,7 +142,7 @@ describe("INC-A-16 — durdurma uçuştayken gelen mutabakat seansı kapatmaz; 4
     await mutabakatBekle();
     await act(async () => durdurmaYaniti!("ok"));
     await act(async () => {});
-    expect(mockGorunur[mockGorunur.length - 1]).toBe(true);
+    expect(notuAc()).toBe(true);
   }, 15000);
 
   it("KARŞIT: durdurma uçuşta DEĞİLKEN (süre doldu / başka istemci durdurdu) mutabakat seansı bugünkü gibi kapatır, not açılır", async () => {
@@ -138,7 +150,7 @@ describe("INC-A-16 — durdurma uçuştayken gelen mutabakat seansı kapatmaz; 4
     mockAktif = false;
     expect(mockGorunur).not.toContain(true); // aparat: seans sürüyor, not yok
     await mutabakatBekle();
-    expect(mockGorunur[mockGorunur.length - 1]).toBe(true);
+    expect(notuAc()).toBe(true);
   }, 15000);
 
   it("KARŞIT: durdurma YANITLANINCA (sunucuya ulaşılamadı — seans kapanmaz) bekleme biter: sonraki mutabakat seansı yine kapatır", async () => {
@@ -150,6 +162,6 @@ describe("INC-A-16 — durdurma uçuştayken gelen mutabakat seansı kapatmaz; 4
     expect(mockGorunur).not.toContain(true); // aparat: seans kapanmadı
     mockAktif = false; // seans sunucuda sonra bitti (ör. süre doldu)
     await mutabakatBekle();
-    expect(mockGorunur[mockGorunur.length - 1]).toBe(true);
+    expect(notuAc()).toBe(true);
   }, 15000);
 });

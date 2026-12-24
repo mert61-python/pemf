@@ -78,6 +78,9 @@
     "notlar": "Notlar",
     "notlarEtiketi": "Gözlem notları",
     "reddedildi": "Sunucu isteği reddetti ({{durum}}). {{gerekce}}\n\nNotunuz burada duruyor — tekrar deneyebilirsiniz.",
+    "satirAc": "📝 Gözlem notu ekle (isteğe bağlı) ›",
+    "satirAcNumune": "📝 Numune gözlem notu ekle (isteğe bağlı) ›",
+    "satirAtla": "Gözlem notunu atla",
     "tepki": {
       "endiseli": "Endişeli",
       "hareketEtti": "Hareket etti",

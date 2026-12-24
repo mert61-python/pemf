@@ -78,6 +78,9 @@
     "notlar": "Notes",
     "notlarEtiketi": "Observation notes",
     "reddedildi": "The server rejected the request ({{durum}}). {{gerekce}}\n\nYour note is still here — you can try again.",
+    "satirAc": "📝 Add an observation note (optional) ›",
+    "satirAcNumune": "📝 Add a sample observation note (optional) ›",
+    "satirAtla": "Skip the observation note",
     "tepki": {
       "endiseli": "Anxious",
       "hareketEtti": "Moved around",

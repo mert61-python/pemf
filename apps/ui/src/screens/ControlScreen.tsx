@@ -737,6 +737,9 @@ export function ControlScreen() {
     dbSessionId?: number | null;
   };
   const [obsSession, setObsSession] = useState<ObsSess | null>(null);
+  // UX-001 (+087, LISTE-243-TAMAM §1-5): not penceresi kendiliğinden AÇILMAZ — seans kartının yerinde isteğe bağlı TEK SATIR, dokununca
+  // pencere. Açılan pencere YALNIZ o seansın (kimlik eşitliği): yeni seans biterse satır yeniden sorar, eski "açık" bilgisi taşınmaz.
+  const [acikNot, setAcikNot] = useState<ObsSess | null>(null);
   // Durdurma turu KAPISI. Ref senkron (iki hızlı basış aynı batch'te state'i görmez); state
   // YALNIZ etiket için. ⚠️ Butonun `disabled`ına EKLENMEZ (sahip kararı: durdurma kontrolü
   // kilitlenmez) — kullanıcı sessizce yutulan bir dokunuş yerine "⏳ Durduruluyor…" görür.
@@ -859,6 +862,20 @@ export function ControlScreen() {
         acilDurdurRef={kartAcilDurdurRef}
       />
       </View>
+      ) : null}
+      {/* UX-001 (+087): gözlem notu satırı — güvenlik koşulları penceresiyle AYNI (durdurma turu yok · `useGozlemNotuGosterilebilir`: teyitsiz
+          durdurmada, mandalda, enerjili bobinde, canlı seansta YOK). Atla = not sorulmaz (pencerenin "Atla"sıyla aynı). */}
+      {obsSession !== null && acikNot !== obsSession && !stopRound && gozlemGosterilebilir ? (
+        <View style={styles.gozlemSatiri} testID="kontrol-gozlem-satiri">
+          <TouchableOpacity style={styles.gozlemSatirAc} onPress={() => setAcikNot(obsSession)} testID="kontrol-gozlem-satiri-ac"
+            accessibilityRole="button">
+            <Text style={styles.gozlemSatirYazi}>{userMode === "researcher" ? t("hasta.gozlem.satirAcNumune") : t("hasta.gozlem.satirAc")}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.gozlemSatirAtla} onPress={() => setObsSession(null)} testID="kontrol-gozlem-satiri-atla"
+            accessibilityRole="button" accessibilityLabel={t("hasta.gozlem.satirAtla")}>
+            <Text style={styles.gozlemSatirAtlaYazi}>✕</Text>
+          </TouchableOpacity>
+        </View>
       ) : null}
       {/* UX-023 gizle mantığı: kartın ACİL DURDUR'u (yalnız etkin seans kartında çizilir) görünür alandayken de kayan çubuk gizlenir. */}
       {isActive && <KendiDurdurmaIsareti hedef={kartAcilDurdurRef} />}
@@ -1148,7 +1165,7 @@ export function ControlScreen() {
           UX-001: durdurma turu sürerken (bobin STOP'larının teyidi gelmeden) de AÇMA — teyitsiz biterse hiç açılmaz. */}
       <ObservationNotesModal
         // INC-G1-5: mandal kuruluyken pencere HİÇBİR karede görünmez (etki kapatana dek bir kare yanıp sönüyordu).
-        visible={obsSession !== null && !stopRound && gozlemGosterilebilir}
+        visible={obsSession !== null && acikNot === obsSession && !stopRound && gozlemGosterilebilir}
         session={obsSession}
         onClose={() => setObsSession(null)}
         numune={userMode === "researcher"}
@@ -1415,6 +1432,13 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   startBtnDisabled: { opacity: 0.4 },
+  // UX-001: isteğe bağlı gözlem notu satırı (≥ dokunma hedefi)
+  gozlemSatiri: { flexDirection: "row", alignItems: "center", gap: spacing.sm, borderRadius: 10, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: "#0f172a" },
+  gozlemSatirAc: { flex: 1, minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md },
+  gozlemSatirYazi: { color: colors.text, fontSize: typography.body, fontWeight: "600" },
+  gozlemSatirAtla: { minHeight: touch.min, minWidth: touch.min, alignItems: "center", justifyContent: "center" },
+  gozlemSatirAtlaYazi: { color: colors.textMuted, fontSize: typography.body, fontWeight: "700" },
   // UX-004: seans sürerken Başlat'ın üstündeki durum satırı + Durdur (≥ dokunma hedefi)
   suruyorSatiri: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm, padding: spacing.sm,
     borderRadius: 10, borderWidth: 1, borderColor: colors.success, backgroundColor: "#052e1a" },

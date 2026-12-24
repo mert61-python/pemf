@@ -41,7 +41,8 @@ jest.mock("@/context/LiveDataContext", () => ({
     clearNotifications: jest.fn(), refresh: jest.fn(), reconnect: jest.fn(), aiVisionFresh: false,
   }),
 }));
-jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian" }) }));
+let mockKip = "veterinarian";
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockKip }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operator: "Dr. X" }) }));
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigate: jest.fn(), goTo: jest.fn() }) }));
@@ -63,6 +64,17 @@ jest.mock("@/components/domain/PatientGate", () => ({
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { ControlScreen } from "@/screens/ControlScreen";
+
+// UX-001 (+087, LISTE-243-TAMAM §1-5): not penceresi artık kendiliğinden AÇILMAZ — seans kartının yerinde isteğe bağlı TEK SATIR.
+// "Sunuldu" = satır VAR ya da pencere açık (güvenlik iddiası ikisini de yasaklar); notuAc = satıra dokun → pencere açık mı.
+let sonEkran: ReturnType<typeof render> | null = null;
+const notSatiri = () => sonEkran?.queryByTestId("kontrol-gozlem-satiri-ac") ?? null;
+const notSunuldu = () => notSatiri() !== null || mockModal.visible === true;
+const notuAc = () => {
+  const satir = notSatiri();
+  if (satir) fireEvent.press(satir);
+  return mockModal.visible === true;
+};
 
 const TEDAVI = { mode: "Manuel", frequencyHz: 10, intensityMt: 1, durationSec: 600 };
 const bobin = (id: number) => ({
@@ -93,6 +105,7 @@ const TEYITSIZ = { status: "success", results: [{ status: "stm_unavailable" }] }
 async function seansliEkran() {
   mockSc = { isActive: true, treatment: TEDAVI };
   const u = render(<ControlScreen />);
+  sonEkran = u;
   await act(async () => {});
   return u;
 }
@@ -110,6 +123,7 @@ async function cizdir(u: ReturnType<typeof render>) {
 }
 
 beforeEach(() => {
+  mockKip = "veterinarian";
   mockApiPost.mockReset();
   mockAlert.mockReset();
   mockStop.mockReset();
@@ -131,12 +145,12 @@ describe("UX-001 — gözlem notu teyitsiz durdurmanın / ACİL DURDUR'un üstü
     });
     await cizdir(u); // seans kapandı (isActive düştü), bobin STOP yanıtı HENÜZ yok
     expect(mockModal.session).toBeTruthy(); // aparat: düşen kenar görüldü, not bekliyor
-    expect(mockModal.visible).toBe(false);
+    expect(notSunuldu()).toBe(false);
     await act(async () => {
       tur.coz(TEYITSIZ);
     });
     expect(mockAlert.mock.calls.map((c) => String(c[0]))).toContain("Durdurma onaylanamadı");
-    expect(mockModal.visible).toBe(false);
+    expect(notSunuldu()).toBe(false);
     expect(mockModal.session).toBeNull();
   });
 
@@ -154,7 +168,7 @@ describe("UX-001 — gözlem notu teyitsiz durdurmanın / ACİL DURDUR'un üstü
     });
     await cizdir(u);
     expect(mockModal.session).toBeTruthy();
-    expect(mockModal.visible).toBe(false);
+    expect(notSunuldu()).toBe(false);
   });
 
   it("KARŞIT (teyit SONRA, teyitli): tur bitip bobinler teyit edilince pencere AÇILIR (not kaybolmaz)", async () => {
@@ -169,12 +183,12 @@ describe("UX-001 — gözlem notu teyitsiz durdurmanın / ACİL DURDUR'un üstü
       fireEvent.press(u.getByText("⏹ Durdur"));
     });
     await cizdir(u);
-    expect(mockModal.visible).toBe(false);
+    expect(notSunuldu()).toBe(false);
     await act(async () => {
       tur.coz(OK);
     });
     expect(mockAlert).not.toHaveBeenCalled();
-    expect(mockModal.visible).toBe(true);
+    expect(notuAc()).toBe(true);
     expect((mockModal.session as { dbSessionId?: number }).dbSessionId).toBe(41);
   });
 
@@ -187,7 +201,7 @@ describe("UX-001 — gözlem notu teyitsiz durdurmanın / ACİL DURDUR'un üstü
     });
     expect(mockAlert.mock.calls.map((c) => String(c[0]))).toContain("Durdurma onaylanamadı");
     await seansBitti(u);
-    expect(mockModal.visible).toBe(false);
+    expect(notSunuldu()).toBe(false);
     expect(mockModal.session).toBeNull();
   });
 
@@ -202,12 +216,12 @@ describe("UX-001 — gözlem notu teyitsiz durdurmanın / ACİL DURDUR'un üstü
       fireEvent.press(u.getByText("⏹ Durdur"));
     });
     await cizdir(u);
-    expect(mockModal.visible).toBe(false);
+    expect(notSunuldu()).toBe(false);
     // İkinci seans: başka istemciden başladı, süresi doldu (Durdur'a basılmadı) → normal bitiş.
     mockSc = { isActive: true, treatment: TEDAVI };
     await cizdir(u);
     await seansBitti(u);
-    expect(mockModal.visible).toBe(true);
+    expect(notuAc()).toBe(true);
   });
 
   it("KRİTİK (ACİL DURDUR ÖNCE): mandal seans kapanmadan geldi → pencere AÇILMAZ, Sıfırla'dan sonra da AÇILMAZ", async () => {
@@ -215,29 +229,73 @@ describe("UX-001 — gözlem notu teyitsiz durdurmanın / ACİL DURDUR'un üstü
     mockSnap = snap(true);
     await cizdir(u);
     await seansBitti(u);
-    expect(mockModal.visible).toBe(false);
+    expect(notSunuldu()).toBe(false);
     mockSnap = snap(false); // operatör "Sıfırla"
     await cizdir(u);
-    expect(mockModal.visible).toBe(false);
+    expect(notSunuldu()).toBe(false);
     expect(mockModal.session).toBeNull();
   });
 
   it("KRİTİK (ACİL DURDUR SONRA): seans bitti, pencere açıldı, mandal GEÇ geldi → pencere kapanır, Sıfırla'dan sonra açılmaz", async () => {
     const u = await seansliEkran();
     await seansBitti(u);
-    expect(mockModal.visible).toBe(true); // aparat: mandal gelmeden normal bitiş gibi açıldı
+    expect(notuAc()).toBe(true); // aparat: mandal gelmeden normal bitiş gibi açıldı
     mockSnap = snap(true);
     await cizdir(u);
-    expect(mockModal.visible).toBe(false);
+    expect(notSunuldu()).toBe(false);
     mockSnap = snap(false);
     await cizdir(u);
-    expect(mockModal.visible).toBe(false);
+    expect(notSunuldu()).toBe(false);
   });
 
   it("KARŞIT (normal bitiş): mandal yok, durdurma turu yok → pencere AÇILIR (eski davranış)", async () => {
     const u = await seansliEkran();
     mockSnap = snap(false);
     await seansBitti(u);
+    expect(notuAc()).toBe(true);
+  });
+});
+
+describe("UX-001 (+087) — gözlem notu pencere DEĞİL, isteğe bağlı tek satır", () => {
+  it("KRİTİK: normal bitişte pencere KENDİLİĞİNDEN açılmaz; satır görünür, dokununca o seansın penceresi açılır", async () => {
+    const u = await seansliEkran();
+    await seansBitti(u);
+    expect(mockModal.visible).toBe(false);
+    expect(u.queryByTestId("kontrol-gozlem-satiri")).not.toBeNull();
+    expect(u.queryByText("📝 Gözlem notu ekle (isteğe bağlı) ›")).not.toBeNull();
+    fireEvent.press(u.getByTestId("kontrol-gozlem-satiri-ac"));
     expect(mockModal.visible).toBe(true);
+    expect(u.queryByTestId("kontrol-gozlem-satiri")).toBeNull(); // pencere açıkken satır yok
+  });
+
+  it("araştırma profilinde satır numune gözlemini söyler", async () => {
+    mockKip = "researcher";
+    const u = await seansliEkran();
+    await seansBitti(u);
+    expect(u.queryByText("📝 Numune gözlem notu ekle (isteğe bağlı) ›")).not.toBeNull();
+  });
+
+  it("KRİTİK SIRA (güvenlik koşulu satırda da): seans bitti ama bir bobin HÂLÂ enerjili → satır SUNULMAZ; bobin durunca sunulur", async () => {
+    const u = await seansliEkran();
+    mockSnap = { ...snap(), coils: [1, 2, 3, 4, 5, 6, 7].map((id) => ({ ...bobin(id), running: id === 2 })) };
+    await seansBitti(u);
+    expect(u.queryByTestId("kontrol-gozlem-satiri")).toBeNull();
+    expect(mockModal.visible).toBe(false);
+    mockSnap = snap();
+    await cizdir(u);
+    expect(u.queryByTestId("kontrol-gozlem-satiri")).not.toBeNull();
+  });
+
+  it("KRİTİK: 'Atla' (✕) → satır kalkar, pencere açılmaz; SONRAKİ seans bitince yeniden sorar (eski 'açık' bilgisi taşınmaz)", async () => {
+    const u = await seansliEkran();
+    await seansBitti(u);
+    fireEvent.press(u.getByTestId("kontrol-gozlem-satiri-atla"));
+    expect(u.queryByTestId("kontrol-gozlem-satiri")).toBeNull();
+    expect(mockModal.visible).toBe(false);
+    mockSc = { isActive: true, treatment: { ...TEDAVI, dbSessionId: 42 } };
+    await cizdir(u);
+    await seansBitti(u);
+    expect(u.queryByTestId("kontrol-gozlem-satiri")).not.toBeNull();
+    expect(mockModal.visible).toBe(false);
   });
 });

@@ -64,6 +64,17 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { ControlScreen } from "@/screens/ControlScreen";
 
+// UX-001 (+087, LISTE-243-TAMAM §1-5): not penceresi artık kendiliğinden AÇILMAZ — seans kartının yerinde isteğe bağlı TEK SATIR.
+// "Sunuldu" = satır VAR ya da pencere açık (güvenlik iddiası ikisini de yasaklar); notuAc = satıra dokun → pencere açık mı.
+let sonEkran: ReturnType<typeof render> | null = null;
+const notSatiri = () => sonEkran?.queryByTestId("kontrol-gozlem-satiri-ac") ?? null;
+const notSunuldu = () => notSatiri() !== null || mockGorunur[mockGorunur.length - 1] === true;
+const notuAc = () => {
+  const satir = notSatiri();
+  if (satir) fireEvent.press(satir);
+  return mockGorunur[mockGorunur.length - 1] === true;
+};
+
 const bobin = (id: number) => ({
   id, running: false, connected: true, stm32Driven: id <= 7, frequencyHz: 0, dutyCycle: 0,
   objectTemp: 0, magneticMt: 0, currentA: 0, ambientTemp: 0, measuredFields: [],
@@ -92,6 +103,7 @@ beforeEach(() => {
 
 async function durdurulmus(sonra: Record<string, unknown>) {
   const u = render(<ControlScreen />);
+  sonEkran = u;
   await act(async () => {});
   await act(async () => {});
   mockSnap = { ...temelAnlik(), ...sonra };
@@ -110,7 +122,7 @@ describe("INC-A-39 (1) Kontrol eşi — kayan ACİL DURDUR görünürken gözlem
     await act(async () => {
       u.rerender(<ControlScreen />);
     });
-    expect(mockGorunur[mockGorunur.length - 1]).toBe(true);
+    expect(notuAc()).toBe(true);
   });
 
   it("KRİTİK: geliştirici modülü sürüyor → pencere KAPALI; sürüş bitince açılır", async () => {
@@ -121,7 +133,7 @@ describe("INC-A-39 (1) Kontrol eşi — kayan ACİL DURDUR görünürken gözlem
     await act(async () => {
       u.rerender(<ControlScreen />);
     });
-    expect(mockGorunur[mockGorunur.length - 1]).toBe(true);
+    expect(notuAc()).toBe(true);
   });
 
   it("KRİTİK: canlı durumda seans hâlâ etkin (WS kapanışı geç) → KAPALI; kapanış gelince açılır", async () => {
@@ -132,11 +144,11 @@ describe("INC-A-39 (1) Kontrol eşi — kayan ACİL DURDUR görünürken gözlem
     await act(async () => {
       u.rerender(<ControlScreen />);
     });
-    expect(mockGorunur[mockGorunur.length - 1]).toBe(true);
+    expect(notuAc()).toBe(true);
   });
 
   it("KARŞIT: hiçbiri yokken teyitli durdurmada pencere AÇILIR", async () => {
     await durdurulmus({});
-    expect(mockGorunur[mockGorunur.length - 1]).toBe(true);
+    expect(notuAc()).toBe(true);
   });
 });
