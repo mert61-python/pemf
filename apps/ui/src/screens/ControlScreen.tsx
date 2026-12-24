@@ -15,6 +15,7 @@ import {
   TextInput,
 } from "react-native";
 import { colors, spacing, typography, rf, rs, layoutMax, touch, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
+import { emitToast } from "@/services/toastBridge";
 import type { BaslatmaTuru, CoilStatus } from "@/types/domain";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useSessionControl, type BobinParametresi } from "@/hooks/useSessionControl";
@@ -344,6 +345,26 @@ export function ControlScreen() {
     return out;
   };
 
+  // UX-004 (+099): "Başlat'a bastım, başladı mı?" — başlatma TEYİT edilince ileti (tost; ToastProvider'a dokunulmaz, köprü çağrılır).
+  const basladiIletisi = (dk: number) => {
+    emitToast(t("kontrol.ekran.seansBasladi", { ad: patientName, dk }), "success");
+  };
+  // UX-004: seans sürerken Başlat'ın HEMEN üstünde "<hasta> için seans sürüyor". Hazır ayar sekmesinde yanında "Seansı durdur" (kartın Durdur'uyla
+  // AYNI yol — erişim artar, azalmaz); Manuel'de Durdur zaten hemen altında (bütün bobinlere STOP turu) → ikinci, farklı davranan düğme YOK.
+  const seansSuruyorSatiri = (durdurlu: boolean) => (isActive ? (
+    <View style={styles.suruyorSatiri} testID="kontrol-seans-suruyor">
+      <Text style={styles.suruyorMetin}>
+        {patientName ? t("kontrol.ekran.seansSuruyor", { ad: patientName }) : t("kontrol.ekran.seansSuruyorAdsiz")}
+      </Text>
+      {durdurlu ? (
+        <TouchableOpacity style={styles.suruyorDurdur} onPress={() => void stopSession()} testID="kontrol-seans-suruyor-durdur"
+          accessibilityRole="button" accessibilityLabel={t("seans.kart.durdurEtiketi")}>
+          <Text style={styles.suruyorDurdurYazi}>{t("kontrol.ekran.seansiDurdur")}</Text>
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  ) : null);
+
   const handleStartAuto = async () => {
     if (!(await requirePatient())) return;
     const effective = resolveEffectiveCoils();
@@ -371,6 +392,7 @@ export function ControlScreen() {
       operatorEmail: operatorEmail,
     });
     if (!ok) platformAlert(t("ayarlar.sistemDurumu.hata"), lastError() ?? t("kontrol.ekran.seansBaslatilamadi"));
+    else basladiIletisi(p.duration);
   };
 
   // Manuel "Toplu Uygulama" → SEANS olarak başlat (ilerleme/timer/gözlem-notu/history +
@@ -444,6 +466,7 @@ export function ControlScreen() {
     // S-KT1d.4 (istem 110 R1 · Y425): 0 Hz ile PARK edilen bobin sürülmez → kart süresi seansı UZATMAZ (sunucuyla aynı kural); hepsi
     // parktaysa en uzun kart (sunucu seansı zaten geri alır — KT1d3).
     const surulenler = bobinParametreleri.filter((b) => b.frequency !== 0);
+    const dk = Math.max(...(surulenler.length ? surulenler : bobinParametreleri).map((b) => b.durationMinutes));
     const ok = await startSession({
       patientId: selectedPatient?.id,
       patientName,
@@ -452,13 +475,14 @@ export function ControlScreen() {
       duty: p.duty,
       intensity: 0, // Manuel'de hedef mT yok (parametre-temelli sürüş)
       phase: p.phase,
-      durationMinutes: Math.max(...(surulenler.length ? surulenler : bobinParametreleri).map((b) => b.durationMinutes)),
+      durationMinutes: dk,
       coilIds: effective,
       bobinParametreleri,
       baslatmaTuru: tur,
       operatorEmail: operatorEmail,
     });
     if (!ok) platformAlert(t("ayarlar.sistemDurumu.hata"), lastError() ?? t("kontrol.ekran.manuelBaslatilamadi"));
+    else basladiIletisi(dk);
   };
   const handleStartToplu = () => handleStart("toplu");
   const handleStartBobin = () => handleStart("bobin");
@@ -954,6 +978,7 @@ export function ControlScreen() {
           <CoilSelector coils={coils} selected={selectedCoils} onToggle={toggleCoil} stmConnected={isStmConnected} gorunur={gorunurBobinler} />
 
           {onceBaglanin}
+          {seansSuruyorSatiri(true)}
           <StartButton
             label={t("kontrol.ekran.otomatikBaslat")}
             onPress={handleStartAuto}
@@ -986,6 +1011,7 @@ export function ControlScreen() {
             {/* KT1b (Y402): İKİ Başlat — adı, rengi ve ikonu ayrı; altında NE ile sürdüğünü söyleyen satır (Düğme etiketi gerçeği
                 söylesin). İkisi de TEK `/session/start` (tek paket, aynı an); seans kartı hangisiyle başladığını yazar. */}
             {onceBaglanin}
+            {seansSuruyorSatiri(false)}
             <View style={styles.manualBtnRow} testID="kontrol-baslat-satiri">
               <View style={styles.manualBtnHucre} testID="kontrol-baslat-hucre">
                 <StartButton
@@ -1389,6 +1415,12 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   startBtnDisabled: { opacity: 0.4 },
+  // UX-004: seans sürerken Başlat'ın üstündeki durum satırı + Durdur (≥ dokunma hedefi)
+  suruyorSatiri: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm, padding: spacing.sm,
+    borderRadius: 10, borderWidth: 1, borderColor: colors.success, backgroundColor: "#052e1a" },
+  suruyorMetin: { flex: 1, minWidth: 160, color: colors.text, fontSize: typography.body, fontWeight: "700" },
+  suruyorDurdur: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md, borderRadius: 10, backgroundColor: "#ef4444" },
+  suruyorDurdurYazi: { color: "#fff", fontWeight: "800", fontSize: typography.body },
   // UX-101: bağlantı yokken başlatma düğmelerinin nedeni.
   onceBaglanin: { color: colors.warning, fontSize: typography.small, fontWeight: "700", marginBottom: spacing.sm },
   // INC-A-14 + SHP-14 c: satır SARAR — telefonda (360 px) iki hücre yan yana sığmaz, her düğme tam genişlikte tek satır; genişte yan yana.

@@ -1,0 +1,127 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * UX-004 (+ UX-099 kolu · B3) — "Başlat'a bastım, başladı mı?": seans kartı görünümün yüzlerce px üstünde, yalnız düğme soluyordu.
+ * KURAL: başlatma TEYİT edilince (startSession true) "<hasta> için seans başladı · N dk" iletisi (tost) + seans sürerken Başlat'ın HEMEN üstünde
+ * "<hasta> için seans sürüyor" satırı ve Durdur (kartın Durdur'uyla AYNI yol — stopSession; durdurma erişimi artar, azalmaz). Başlatma
+ * başarısızsa ileti YOK. (Web'de kart görünüme kaydırılır; yerel uygulamada kabuk ScrollView'ı A:G5b-2 zincirinde değil → [KOORDİNATÖR].)
+ */
+const mockEmit = jest.fn((..._a: unknown[]) => true);
+jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => mockEmit(...a) }));
+let mockAktif = false;
+let mockHasta: { id: string; name: string } | null = { id: "h1", name: "Pamuk" };
+const mockStart = jest.fn(async () => true);
+const mockStop = jest.fn(async () => true);
+jest.mock("@/hooks/useSessionControl", () => ({
+  useSessionControl: () => ({
+    isActive: mockAktif, treatment: mockAktif ? { mode: "Otomatik", frequencyHz: 87, intensityMt: 1, remainingMin: 30, elapsedSec: 5, durationSec: 1800, isActive: true } : null,
+    elapsedSec: mockAktif ? 5 : 0, remainingSec: mockAktif ? 1795 : 0, loading: false, stopping: false, sessionStopping: false, error: null,
+    lastError: () => null, startSession: mockStart, stopSession: mockStop, emergencyStop: jest.fn(), benimse: jest.fn(),
+    durdurmaTeyitsiz: () => false, dbSessionId: null,
+  }),
+}));
+jest.mock("@/services/apiClient", () => ({
+  apiGet: jest.fn(async () => null), apiPost: jest.fn(async () => ({ status: "success", parameters: { freq: 87, duty: 47, duration: 30, intensity: 1, source: "literature_exact" } })),
+  platformAlert: jest.fn(), platformConfirm: jest.fn(async () => true), authHeaders: jest.fn(() => ({})),
+}));
+jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://x/api" } }));
+jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+const mockSnap = {
+  gateway: "online", mqtt: "online", stm: "online", patient: null,
+  activeTreatment: { isActive: false, mode: "Manuel", frequencyHz: 10, intensityMt: 1, remainingMin: 10, elapsedSec: 0, durationSec: 600 },
+  notifications: [],
+  coils: Array.from({ length: 7 }, (_, i) => ({ id: i + 1, running: false, connected: true, stm32Driven: true, freq: 10, duty: 0.2, temperature: 30, objectTemp: 30, magneticMt: 1 })),
+  system: {}, sessions: [],
+};
+jest.mock("@/context/LiveDataContext", () => ({
+  useLiveData: () => ({
+    snapshot: mockSnap, wsConnected: true, connectionQuality: "live", haveRealData: true, telemetryStale: false, sensorHistory: {}, unreadCount: 0,
+    markAllRead: jest.fn(), clearNotifications: jest.fn(), refresh: jest.fn(), reconnect: jest.fn(), aiVisionFresh: false,
+  }),
+}));
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian" }) }));
+jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operator: "Dr. X" }) }));
+jest.mock("@/context/AppNavContext", () => ({
+  useAppNav: () => ({ navigateTo: jest.fn(), selectedPatient: mockHasta, kontrolHafizasi: { current: {} } }),
+}));
+jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
+jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
+jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
+jest.mock("@/components/domain/PatientGate", () => ({ PatientGate: ({ children }: { children: React.ReactNode }) => children }));
+
+import { act, fireEvent, render } from "@testing-library/react-native";
+import React from "react";
+import { ControlScreen } from "@/screens/ControlScreen";
+
+beforeEach(() => {
+  mockAktif = false;
+  mockHasta = { id: "h1", name: "Pamuk" };
+  mockEmit.mockClear();
+  mockStart.mockClear().mockResolvedValue(true);
+  mockStop.mockClear();
+});
+
+describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sürüyor · Durdur'", () => {
+  it("KRİTİK: hazır ayarla başlat TEYİT → '<hasta> için seans başladı · N dk' iletisi (success)", async () => {
+    const u = render(<ControlScreen />);
+    await act(async () => {});
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
+    expect(mockStart).toHaveBeenCalledTimes(1);
+    expect(mockEmit).toHaveBeenCalledWith("Pamuk için seans başladı · 20 dk", "success");
+  });
+
+  it("KRİTİK: Manuel 'Toplu Başlat' TEYİT → aynı ileti (süre bobin değerlerinden)", async () => {
+    const u = render(<ControlScreen />);
+    await act(async () => {});
+    fireEvent.press(u.getByText("Manuel"));
+    await act(async () => {});
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-toplu-baslat")); });
+    expect(mockStart).toHaveBeenCalledTimes(1);
+    expect(mockEmit.mock.calls.filter((c) => c[1] === "success").map((c) => c[0])).toEqual([expect.stringMatching(/^Pamuk için seans başladı · \d+ dk$/)]);
+  });
+
+  it("KARŞIT: başlatma başarısız → 'başladı' iletisi YOK", async () => {
+    mockStart.mockResolvedValue(false);
+    const u = render(<ControlScreen />);
+    await act(async () => {});
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
+    expect(mockEmit.mock.calls.filter((c) => c[1] === "success")).toHaveLength(0);
+  });
+
+  it("KRİTİK: seans sürerken Hazır ayar sekmesinde 'Pamuk için seans sürüyor' + 'Seansı durdur' → stopSession", async () => {
+    mockAktif = true;
+    const u = render(<ControlScreen />);
+    await act(async () => {});
+    expect(u.queryByTestId("kontrol-seans-suruyor")).not.toBeNull();
+    expect(u.queryByText("Pamuk için seans sürüyor")).not.toBeNull();
+    await act(async () => { fireEvent.press(u.getByText("⏹ Seansı durdur")); });
+    expect(mockStop).toHaveBeenCalledTimes(1);
+  });
+
+  it("KRİTİK: Manuel'de satır VAR ama ikinci Durdur YOK (Manuel'in '⏹ Durdur'u bütün bobinlere STOP turu — tek ve aynı metin)", async () => {
+    mockAktif = true;
+    const u = render(<ControlScreen />);
+    await act(async () => {});
+    fireEvent.press(u.getByText("Manuel"));
+    await act(async () => {});
+    expect(u.queryByText("Pamuk için seans sürüyor")).not.toBeNull();
+    expect(u.queryByTestId("kontrol-seans-suruyor-durdur")).toBeNull();
+    expect(u.queryAllByText("⏹ Durdur")).toHaveLength(1);
+  });
+
+  it("KARŞIT: adı bilinmeyen (benimsenen) seansta 'Seans sürüyor' (boş ad yazılmaz)", async () => {
+    mockAktif = true;
+    mockHasta = null;
+    const u = render(<ControlScreen />);
+    await act(async () => {});
+    expect(u.queryByText("Seans sürüyor")).not.toBeNull();
+  });
+
+  it("KARŞIT: seans yokken satır YOK", async () => {
+    const u = render(<ControlScreen />);
+    await act(async () => {});
+    expect(u.queryByTestId("kontrol-seans-suruyor")).toBeNull();
+  });
+});
