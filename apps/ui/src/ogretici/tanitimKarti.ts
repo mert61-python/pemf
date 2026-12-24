@@ -24,6 +24,8 @@ export type TanitimEngeli = "gercekSuruyor" | "mandal" | null;
 
 /** Örnek hastanın sabit kimliği — gerçek kimliklerle (UUID / sayı) çakışmaz. */
 export const ORNEK_HASTA_KIMLIGI = "tanitim-ornek-1";
+/** Tanıtımın verdiği hasta kimliği mi (örnek hasta + tanıtımda eklenenler)? Gerçek kullanımda böyle bir hasta SEÇİLEMEZ (INC-A-60). */
+export const ornekKimlikMi = (id: string | undefined): boolean => id !== undefined && id.startsWith("tanitim-");
 /** Tanıtım seansı DB kimliği — gerçek kimlik pozitif tam sayıdır; tanıtımınki negatif (gözlem notu gerçek kayda bağlanamaz). */
 export const TANITIM_SEANS_KIMLIGI = -1;
 
@@ -119,6 +121,8 @@ function ornekHasta(): OrnekHasta {
   };
 }
 
+const BOS_HASTA = { name: "", species: "", breed: "", owner: "" };
+
 export const tanitimDeposu = {
   /** Tanıtımı aç (örnek veri sıfırdan). Engel varsa AÇMAZ, engeli döndürür. */
   ac(engel: TanitimEngeli, yeniDil?: TanitimDili): TanitimEngeli {
@@ -183,7 +187,7 @@ export const tanitimDeposu = {
       gateway: "online",
       mqtt: gercek.mqtt,
       stm: "online",
-      patient: aktif ? { name: s!.hastaAdi, species: s!.hastaTuru, breed: "", owner: "" } : gercek.patient,
+      patient: aktif ? { name: s!.hastaAdi, species: s!.hastaTuru, breed: "", owner: "" } : BOS_HASTA, // INC-A-60: gerçek hastanın adı tanıtımda görünmez
       activeTreatment: tedavi,
       coils: bobinler,
       notifications: [],

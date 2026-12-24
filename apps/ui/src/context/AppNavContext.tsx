@@ -11,6 +11,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useOperatorOptional } from "@/context/OperatorContext";
 import type { RouteKey } from "@/types/domain";
 import type { GecmisSekmesi } from "@/config/access";
+import { ornekKimlikMi, tanitimDeposu, useTanitimDurumu } from "@/ogretici/tanitimKarti";
 
 export interface SelectedPatient {
   id?: string;
@@ -77,6 +78,18 @@ interface AppNavValue {
   gecmisIstegiOku?: () => GecmisSekmesi | null;
 }
 
+/** Bir "dünyanın" (gerçek kullanım ya da TEK bir tanıtım) seçimleri — INC-A-60. */
+interface SecimHali {
+  hasta: SelectedPatient | null;
+  aiProModeli: string;
+}
+const BOS_SECIM: SecimHali = { hasta: null, aiProModeli: "" };
+/** Çağrı anındaki "dünya": 0 = gerçek kullanım, tanıtımda deponun nesli (her açılışta yeni sayı — hiç yinelenmez). */
+const dunyaNo = (): number => {
+  const { acik, nesil } = tanitimDeposu.durum();
+  return acik ? nesil : 0;
+};
+
 const AppNavContext = createContext<AppNavValue>({
   navigateTo: () => {},
   selectedPatient: null,
@@ -95,16 +108,43 @@ export function AppNavProvider({
   /** INC-A-56 (1): etkin profil — kendiliğinden seçim yalnız kendi profilinde görünür (verilmezse süzgeç yok: eski çizimler / testler). */
   profil?: import("@/context/UserModeContext").UserMode;
 }) {
-  const [hamSecim, setSelectedPatient] = useState<SelectedPatient | null>(null);
+  /**
+   * INC-A-60 (Y707, yayını tıkar): TANITIMIN seçimleri GERÇEKTEN AYRI. Tanıtımda seçilen "Pamuk (örnek)" tanıtım kapanınca seçili kalıyordu
+   * → "hasta seçilmeden tedavi başlamaz" kapısı açık geliyor, gerçek seans var olmayan hastaya yazılabiliyordu; önceden seçili gerçek
+   * hastanın adı da tanıtımda görünüyordu. Tanıtım açıkken yalnız O tanıtımın (depo `nesil`i) seçimi / belleği okunur ve yazılır; kapanınca
+   * AYNI çizimde gerçek seçime dönülür. Kapı: AppNavContext.INCA60.tanitimSecimi.test.tsx.
+   */
+  const { acik: tanitimAcik, nesil: tanitimNesli } = useTanitimDurumu();
+  const [gercekSecim, setGercekSecim] = useState<SecimHali>(BOS_SECIM);
+  const [tanitimSecimi, setTanitimSecimi] = useState<SecimHali & { nesil: number }>({ ...BOS_SECIM, nesil: -1 });
+  // Gerçek seçim kapanınca geri gelir; tanıtım sırasında (ya da kapanışla aynı anda) PROFİL değiştiyse gelmez → çizim içinde düşürülür
+  // (React "önceki çizimden türetilen durum" deseni: çocuklar eski seçimi bir çizimde bile görmez).
+  const [tanitimProfili, setTanitimProfili] = useState<{ profil: typeof profil } | null>(null);
+  if (tanitimProfili && tanitimProfili.profil !== profil) {
+    setGercekSecim(BOS_SECIM);
+    setTanitimProfili(null);
+  } else if (tanitimAcik !== (tanitimProfili !== null)) {
+    setTanitimProfili(tanitimAcik ? { profil } : null);
+  }
+  const secim = !tanitimAcik ? gercekSecim : tanitimSecimi.nesil === tanitimNesli ? tanitimSecimi : BOS_SECIM;
+  const secimYaz = useCallback((yama: Partial<SecimHali>) => {
+    const nesil = dunyaNo(); // çağrı ANINDAKİ durum (uçuşta kalan yanıt eski çizimden yazabilir)
+    if (nesil) setTanitimSecimi((o) => ({ ...(o.nesil === nesil ? o : BOS_SECIM), ...yama, nesil }));
+    else if (!ornekKimlikMi(yama.hasta?.id)) setGercekSecim((o) => ({ ...o, ...yama }));
+  }, []);
+  const setSelectedPatient = useCallback((hasta: SelectedPatient | null) => secimYaz({ hasta }), [secimYaz]);
+  const setAiProModeli = useCallback((aiProModeli: string) => secimYaz({ aiProModeli }), [secimYaz]);
+  const { hasta: hamSecim, aiProModeli } = secim;
   // INC-A-56 (1): kendiliğinden seçim başka profilde GEÇERSİZ — AYNI çizimde (profil değişimi Kontrol'ün kapısını bir an bile açmaz).
   const selectedPatient = hamSecim?.kendiliginden && profil !== undefined && hamSecim.kendiliginden !== profil ? null : hamSecim;
-  const [aiProModeli, setAiProModeli] = useState("");
-  const kontrolHafizasi = useRef<KontrolHafizasi>({});
-  const gecmisIstegi = useRef<GecmisSekmesi | null>(null);
+  const gercekHafiza = useRef<KontrolHafizasi>({});
+  const tanitimHafizasi = useMemo<MutableRefObject<KontrolHafizasi> & { nesil: number }>(() => ({ nesil: tanitimNesli, current: {} }), [tanitimNesli]);
+  const kontrolHafizasi = tanitimAcik ? tanitimHafizasi : gercekHafiza;
+  const gecmisIstegi = useRef<Record<number, GecmisSekmesi | null>>({});
   const gecmisSekmesiIste = useCallback((sekme: GecmisSekmesi | null) => {
-    gecmisIstegi.current = sekme;
+    gecmisIstegi.current[dunyaNo()] = sekme;
   }, []);
-  const gecmisIstegiOku = useCallback(() => gecmisIstegi.current, []);
+  const gecmisIstegiOku = useCallback(() => gecmisIstegi.current[dunyaNo()] ?? null, []);
   // ⚠️ O-A3.6 (2-B incelemesi): seçili hasta KİMLİĞE bağlıdır. Operatör değişince ya da kilitlenince (kimlik düşer) seçim
   // DÜŞER — eskiden kalıyordu: "Kilitle"den sonra önceki hekimin seçtiği hastaya kimliksiz (sahipsiz) analiz/seans
   // başlatılabiliyordu. Kimlik aynı kaldıkça seçim korunur (Kural 2: kimlik oturum e-postası, değişmez). Sağlayıcı yoksa
@@ -114,14 +154,15 @@ export function AppNavProvider({
   useEffect(() => {
     if (sonKimlik.current === kimlik) return;
     sonKimlik.current = kimlik;
-    setSelectedPatient(null);
-    kontrolHafizasi.current = {}; // AP-B1: önceki hekimin seçimleri yeni kimliğe taşınmaz
+    setGercekSecim((o) => ({ ...o, hasta: null }));
+    setTanitimSecimi((o) => ({ ...o, hasta: null })); // INC-A-60: tanıtımdaki seçim de düşer; kapanınca eski gerçek seçim geri GELMEZ
+    gercekHafiza.current = {}; // AP-B1: önceki hekimin seçimleri yeni kimliğe taşınmaz
   }, [kimlik]);
   // DÜŞÜK fix: value'yu memoize et → her render'da yeni obje üretip tüm useAppNav tüketicilerini
   // gereksiz yere render etme (setSelectedPatient stabil setter, navigateTo stabil prop).
   const value = useMemo(
     () => ({ navigateTo, selectedPatient, setSelectedPatient, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku }),
-    [navigateTo, selectedPatient, aiProModeli, gecmisSekmesiIste, gecmisIstegiOku],
+    [navigateTo, selectedPatient, setSelectedPatient, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku],
   );
   return (
     <AppNavContext.Provider value={value}>

@@ -196,7 +196,15 @@ describe("sahte kart — anlık görüntü ve seans yaşam döngüsü", () => {
     expect(await apiGet("/session/active", null)).toEqual({ is_active: false });
   });
 
-  it("seanssız anlık görüntü gerçek hastayı korur; bobin listesi boşsa tüm bobinler; tanımsız gövde ve ad yedeği", async () => {
+  it("INC-A-60: seans yokken GERÇEK hastanın adı tanıtımda GÖRÜNMEZ (son / önceki hasta); tanıtım seansında örnek hasta", async () => {
+    tanitimDeposu.ac(null, DIL);
+    const gercek = { ...GERCEK_BOS, patient: { name: "Gerçek Hasta", species: "Köpek", breed: "Golden", owner: "Ayşe" } } as DashboardSnapshot;
+    expect(tanitimDeposu.anlikGoruntu(gercek).patient).toEqual({ name: "", species: "", breed: "", owner: "" });
+    await apiPost("/session/start", { patient_name: "Pamuk" }, null);
+    expect(tanitimDeposu.anlikGoruntu(gercek).patient).toEqual({ name: "Pamuk", species: "Kedi", breed: "", owner: "" });
+  });
+
+  it("seanssız anlık görüntüde seans yok; bobin listesi boşsa tüm bobinler; tanımsız gövde ve ad yedeği", async () => {
     tanitimDeposu.ac(null, DIL);
     expect(tanitimDeposu.anlikGoruntu(GERCEK_BOS).activeTreatment.isActive).toBe(false);
     await apiPost("/session/start", undefined, null);

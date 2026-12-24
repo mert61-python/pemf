@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next";
 
 import { useAppNav } from "@/context/AppNavContext";
 import { useLiveData } from "@/context/LiveDataContext";
-import { useUserMode } from "@/context/UserModeContext";
+import { useUserMode, type UserMode } from "@/context/UserModeContext";
 import { useResponsive } from "@/hooks/useResponsive";
 import { BOS_KAYIT, bolumler, kaydiOku, kaydiYaz, sonucuIsle, type OgreticiKaydi } from "@/ogretici/kayit";
 import { BOS_MOTOR, etkinAdim, motor, type Adim, type Bolum, type Cihaz, type MotorDurumu } from "@/ogretici/motor";
@@ -92,7 +92,7 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
     [t],
   );
 
-  const sonBolumRef = useRef<string | null>(null);
+  const sonBolumRef = useRef<{ id: string; profil: UserMode } | null>(null);
   const baslat = useCallback(
     (bolumId?: string, secenek?: { ilkAcilis?: boolean }): TanitimEngeli => {
       if (engel) return engel;
@@ -101,12 +101,12 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
       const kaldigi = kayitRef.current.kaldigi;
       const adim = kaldigi && kaldigi.bolum === bolum.id ? kaldigi.adim : 0;
       const dilSor = secenek?.ilkAcilis === true;
-      sonBolumRef.current = bolum.id;
+      sonBolumRef.current = { id: bolum.id, profil: userMode };
       if (!dilSor) tanitimDeposu.ac(engel, ornekDil());
       gonder({ tur: "basla", bolum, dilSor, adim });
       return null;
     },
-    [engel, liste, ornekDil],
+    [engel, liste, ornekDil, userMode],
   );
 
   const dilSecildi = useCallback(() => {
@@ -125,9 +125,10 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
   const oncekiSonRef = useRef(durum.son);
   useEffect(() => {
     if (durum.son && durum.son !== oncekiSonRef.current && sonBolumRef.current) {
-      const id = sonBolumRef.current;
+      const { id, profil } = sonBolumRef.current;
       const son = durum.son;
-      kayitGuncelle((k) => sonucuIsle(k, id, son, durum.kaldigiAdim));
+      // Bölüm BAŞLADIĞI profilin kaydına işlenir; profil değiştiği için kapandıysa yeni profilin kaydına YAZILMAZ.
+      if (profil === userMode) kayitGuncelle((k) => sonucuIsle(k, id, son, durum.kaldigiAdim));
       sonBolumRef.current = null;
       // Kullanıcı bitirdi / atladı / çıktı → tanıtım kapanır. DIŞARIDAN kapandıysa (ACİL DURDUR / gerçek kart) depo zaten kapalı:
       // kapanış iletisi SİLİNMEZ (kullanıcı okuyana dek kalır).
@@ -137,7 +138,12 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
       }
     }
     oncekiSonRef.current = durum.son;
-  }, [durum.son, durum.kaldigiAdim, kayitGuncelle]);
+  }, [durum.son, durum.kaldigiAdim, kayitGuncelle, userMode]);
+
+  // INC-A-60: profil menüsünden profil değişince (yerinde — sağlayıcı sökülmez) o profilin bölümü sürdürülmez → tanıtım kapanır.
+  useEffect(() => {
+    if (durum.bolum && sonBolumRef.current?.profil !== userMode) gonder({ tur: "cik" });
+  }, [durum.bolum, userMode]);
 
   // Tanıtım DIŞARIDAN kapandı (ACİL DURDUR / gerçek kart) → motor durur, ileti kalır.
   const kapanis = tanitim.sonKapanis === "acilDurdur" || tanitim.sonKapanis === "gercekKart" ? tanitim.sonKapanis : null;
