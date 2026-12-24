@@ -65,7 +65,7 @@ import React from "react";
 import { StyleSheet } from "react-native";
 
 import { ControlScreen } from "@/screens/ControlScreen";
-import { touch } from "@/theme/tokens";
+import { spacing, touch } from "@/theme/tokens";
 
 type Dugum = { props: { style?: unknown; accessibilityRole?: string; onPress?: unknown }; parent: Dugum | null };
 const yukseklik = (d: Dugum) => (StyleSheet.flatten(d.props.style as never) as { minHeight?: number } | undefined)?.minHeight ?? 0;
@@ -77,12 +77,32 @@ const dokunulan = (d: Dugum): Dugum => {
 };
 
 describe("UX-076 — Kontrol sekmeleri ve hedef çipleri dokunma hedefinde", () => {
-  it("KRİTİK: üç sekme (Hazır ayar / Manuel / AI Pro) ≥ touch.min", async () => {
+  it("KRİTİK: dört sekme (Hazır ayar / Manuel / Kayıtlı ayarım / AI Pro) ≥ touch.min", async () => {
     render(<ControlScreen />);
     await act(async () => {});
-    for (const ad of ["Hazır ayar (literatür)", "Manuel", "AI Pro"]) {
+    for (const ad of ["Hazır ayar (literatür)", "Manuel", "Kayıtlı ayarım", "AI Pro"]) {
       expect(yukseklik(dokunulan(screen.getByText(ad) as unknown as Dugum))).toBeGreaterThanOrEqual(touch.min);
     }
+  });
+
+  // SHP-24 dördüncü sekmeyi ekleyince 360 px'te sekme başına ~49 px yazı kaldı → "Hazır ayar (literatür)" kesildi (ekran taraması 24-12).
+  it("SHP-24: telefonda uzun adlı sekme daha geniş, yan boşluklar dar; masaüstünde dört sekme eşit", async () => {
+    const sekme = (k: string) => StyleSheet.flatten(screen.getByTestId(`kontrol-sekme-${k}`).props.style as never) as { flex: number; padding: number; paddingHorizontal?: number };
+    const olc = async (width: number, height: number) => {
+      const casus = jest.spyOn(require("react-native"), "useWindowDimensions").mockReturnValue({ width, height, scale: 1, fontScale: 1 });
+      const u = render(<ControlScreen />);
+      await act(async () => {});
+      const s = ["automatic", "manual", "sablon", "aipro"].map(sekme);
+      u.unmount();
+      casus.mockRestore();
+      return s;
+    };
+    const dar = await olc(360, 800);
+    expect(dar.map((s) => s.paddingHorizontal)).toEqual([spacing.xs, spacing.xs, spacing.xs, spacing.xs]);
+    expect(dar[0].flex).toBeGreaterThan(1.5);
+    expect(dar.slice(1).map((s) => s.flex)).toEqual([1, 1, 1]);
+    const genis = await olc(1366, 768);
+    expect(genis.map((s) => [s.flex, s.paddingHorizontal])).toEqual([[1, undefined], [1, undefined], [1, undefined], [1, undefined]]);
   });
 
   it("KRİTİK: hazır ayar hedef çipleri ≥ touch.min (UX-076 ölçütü 44 px; 40'tı)", async () => {

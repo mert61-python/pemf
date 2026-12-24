@@ -20,6 +20,7 @@ import { HastaHizliSecim } from "@/components/domain/HastaHizliSecim";
 import type { BaslatmaTuru, CoilStatus } from "@/types/domain";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useSessionControl, type BobinParametresi } from "@/hooks/useSessionControl";
+import { useResponsive } from "@/hooks/useResponsive";
 import { useGozlemNotuGosterilebilir } from "@/hooks/useGozlemNotuKenari";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { CoilParameterPanel, type BobinPanelDegerleri } from "@/components/domain/CoilParameterPanel";
@@ -100,6 +101,7 @@ const AUTO_TARGETS = [
 export function ControlScreen() {
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir; çeviri sisteminden BAĞIMSIZ
   const { t } = useTranslation();
+  const { isCompact } = useResponsive(); // yalnız sekme çubuğunun payları
   const { snapshot, telemetryStale, wsConnected } = useLiveData();
   // UX-101: bağlantı yokken Başlat PASİF + "önce bağlanın" (eskiden etkin görünüyordu). ACİL DURDUR her zaman etkin. Bağlantı her
   // çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince düğmeler yeniden etkin).
@@ -1009,7 +1011,7 @@ export function ControlScreen() {
         {TABS.map((tab) => (
           <TouchableOpacity
             key={tab.key}
-            style={[styles.tab, activeTab === tab.key && styles.tabActive]}
+            style={[styles.tab, isCompact && styles.tabDar, isCompact && tab.key === "automatic" && styles.tabUzunAd, activeTab === tab.key && styles.tabActive]}
             onPress={() => setActiveTab(tab.key)}
             accessibilityRole="tab"
             accessibilityState={{ selected: activeTab === tab.key }}
@@ -1445,6 +1447,9 @@ const styles = StyleSheet.create({
     gap: 2,
     minHeight: touch.min, // UX-076: 34 px idi
   },
+  // SHP-24: dört sekme 360 px'e eşit paylarla sığmıyordu ("Hazır ayar (literatür)" kesikti) — uzun adlı sekme daha geniş, yan boşluk dar.
+  tabDar: { paddingHorizontal: spacing.xs },
+  tabUzunAd: { flex: 1.6 },
   tabActive: { backgroundColor: "#1e3a5f" },
   tabIcon: { fontSize: rf(18) },
   tabIconBoyut: { fontSize: rf(18), fontWeight: "400" }, // yazı rengini alır, boyutu simge boyu (SHP-12 c (a))
