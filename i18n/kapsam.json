@@ -1758,7 +1758,15 @@
    "metin": 8,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "{{ekle}} — Hastalar sekmesine git",
+     "sonra": [
+      "hasta.kapi.sekmeyeGit"
+     ],
+     "gerekce": "TR DEĞİŞTİ — INC-A-34 (b) (Y644, R4a-5): yönlendirme menünün gerçek adını söyler ('{{ekle}} — {{menu}} ekranına git'; ev sahibi Hayvanlarım, araştırma Örnekler, veteriner Hastalar); bilinçli içerik değişikliği, gerileme değil"
+    }
+   ],
    "not": ""
   },
   "apps/ui/src/screens/PatientScreen.tsx": {
