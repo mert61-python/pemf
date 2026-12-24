@@ -188,15 +188,16 @@ describe("UX-067 · analiz hatası kalıcı kutuda", () => {
     return u;
   }
 
-  it("Kedi Sesi: kutu açıkken kayıt başlarsa (ses yok) [Tekrar dene] PASİF — analiz düğmesiyle aynı kapı, istek GİTMEZ", async () => {
+  // K-b22 #1 (B-G5AI-2, G5b-4a2): kayıt başlayınca girdi (ses) DEĞİŞİR → eski sesin hata kutusu KALKAR (eskiden kutu kalıp [Tekrar dene]
+  // pasifleşiyordu). Korunan özellik AYNEN: kayıt sürerken eski hatadan istek GİTMEZ (kutu ve düğmesi yok).
+  it("Kedi Sesi: kutu açıkken kayıt başlarsa (yeni girdi) kutu KALKAR, istek GİTMEZ", async () => {
     const u = await kediSesiHatali();
     const tekrar = () => u.getByRole("button", { name: "Tekrar dene" });
     expect(tekrar().props.accessibilityState?.disabled).toBe(false);
-    await act(async () => { fireEvent.press(u.getByText("🎙 Kaydı başlat")); });
-    expect(kutu(u)).not.toBeNull();
-    expect(tekrar().props.accessibilityState?.disabled).toBe(true);
     const once = (global.fetch as jest.Mock).mock.calls.length;
-    await act(async () => { fireEvent.press(tekrar()); });
+    await act(async () => { fireEvent.press(u.getByText("🎙 Kaydı başlat")); });
+    expect(kutu(u)).toBeNull();
+    expect(u.queryAllByRole("button", { name: "Tekrar dene" })).toHaveLength(0);
     expect((global.fetch as jest.Mock).mock.calls.length).toBe(once);
   });
 
