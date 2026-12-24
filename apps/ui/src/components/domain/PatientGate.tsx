@@ -23,6 +23,7 @@ import { Card } from "@/components/ui/Card";
 import { useAppNav } from "@/context/AppNavContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
+import { useResponsive } from "@/hooks/useResponsive";
 import { apiGet } from "@/services/apiClient";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import { IconButton } from "@/components/ui/IconButton";
@@ -60,9 +61,11 @@ function hastalarMenuAdi(t: TFunction, petOwner: boolean, researcher: boolean): 
 
 export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   const { t } = useTranslation();
-  const { setSelectedPatient, navigateTo } = useAppNav();
+  const { setSelectedPatient, navigateTo, selectedPatient } = useAppNav();
   const { isExpert, isResearcher } = useUserMode();
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
+  // UX-105: telefonda (alt menülü kabuk) tam boy seçim — kutu sınırı yok (sayfa akışında, kabuğun kaydırmasıyla; modal yok → ACİL DURDUR örtülmez).
+  const telefon = useResponsive().shellKind === "bottom";
   // ⚠️ D2.68 (B-6.12): KVKK kapsam TEK KAYNAĞI. Seçici eskiden `/patients`ın TAMAMINI listeliyordu → ev sahibi başka
   // hekimin/sahibin hayvanını seçip ona AI analizi yazdırabiliyordu (yanlış hastaya yazma; ölçüldü). Klinik profilleri
   // tüm kliniği seçer (A-01/A-28 açık model); ev sahibi HER ZAMAN "benim" (`effectiveScope`). Kimlik `operatorEmail`
@@ -95,7 +98,10 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   // "ipek" ile aranınca "Eşleşme yok." veriyordu. (Arama BOŞKEN tam liste gösterilip seçtirildiği
   // için hasta ULAŞILAMAZ değildi — kırık olan arama kısayoluydu.) Tek kaynak: aramaEslesir.
   const kapsamli = (liste ?? []).filter((h) => inScope(h, kapsam, myEmail));
-  const suzulmus = kapsamli.filter((h) => aramaEslesir(h.name, ara));
+  // UX-105: seçili (son kullanılan) hasta başta; kalan sıra sunucunun (yeniden eskiye) AYNEN.
+  const suzulmus = kapsamli
+    .filter((h) => aramaEslesir(h.name, ara))
+    .sort((a, b) => Number(b.id === selectedPatient?.id) - Number(a.id === selectedPatient?.id));
 
   return (
     <View style={{ gap: spacing.sm }}>
@@ -118,9 +124,9 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
           {suzulmus.length === 0 ? (
             <Text style={styles.not}>{!myEmail ? kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor) : ara.trim() ? t("hasta.kapi.eslesmeYok") : S.bos}</Text>
           ) : (
-            <ScrollView style={styles.listeKutu} nestedScrollEnabled>
+            <ScrollView style={telefon ? styles.listeKutuTamBoy : styles.listeKutu} nestedScrollEnabled testID="hasta-secici-liste">
               {suzulmus.map((h) => (
-                <TouchableOpacity key={h.id} style={styles.satirOge} onPress={() => sec(h)}
+                <TouchableOpacity key={h.id} style={[styles.satirOge, telefon && styles.satirOgeTelefon]} onPress={() => sec(h)}
                   accessibilityRole="button" accessibilityLabel={t("hasta.kapi.secEtiketi", { name: h.name })}>
                   <Text style={styles.ogeAd} numberOfLines={1}>{h.name}</Text>
                   {h.species ? <Text style={styles.ogeTur}>{h.species}</Text> : null}
@@ -250,6 +256,8 @@ const styles = StyleSheet.create({
   input: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
            borderRadius: radius.md, color: colors.text, padding: spacing.sm, fontSize: rf(13), minHeight: touch.min },
   listeKutu: { maxHeight: rs(190), borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
+  listeKutuTamBoy: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
+  satirOgeTelefon: { minHeight: Math.max(48, touch.min) },
   satirOge: { flexDirection: "row", alignItems: "center", justifyContent: "space-between",
               paddingVertical: rs(9), paddingHorizontal: spacing.md, minHeight: touch.min,
               borderBottomWidth: 1, borderBottomColor: colors.border },
