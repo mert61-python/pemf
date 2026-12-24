@@ -13,7 +13,8 @@
       "denetimKisa": "The image type (modality) check could not be run; the analysis was NOT PERFORMED.",
       "gri": "grayscale medical image (CT / X-ray / ultrasound)",
       "renkli": "color photograph",
-      "uyusmuyor": "This module expects {{bekl}}; the uploaded image looks like {{tespit}}. A result produced with the wrong image would be misleading — please upload an image of the right type."
+      "uyusmuyor": "This module expects {{bekl}}; the uploaded image looks like {{tespit}}. A result produced with the wrong image would be misleading — please upload an image of the right type.",
+      "yuzTermal": "This is a thermal (heat) camera image — the facial pain assessment works on color photos. Take a color photo of the cat's face straight on."
     },
     "belirti": {
       "Age": "Age",

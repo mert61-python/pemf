@@ -393,6 +393,26 @@ class TermalUyumsuz(DomainMismatch):
         return TERMAL_UYUMSUZ_MESAJI
 
 
+YUZ_TERMAL_MESAJI = (
+    "Bu bir termal (ısı) kamera görüntüsü — yüz ağrısı değerlendirmesi renkli fotoğrafla yapılır. Kedinin yüzünü karşıdan, "
+    "renkli bir fotoğrafla çekin."
+)
+
+
+class YuzIcinTermal(DomainMismatch):
+    """UX-002 (istem 136B G5b-4a): yüz ağrısı (landmark) ucuna DOĞRULANMIŞ termal palet görüntüsü verildi — analiz YAPILMAZ (422).
+
+    Renk paletli termal kare (inferno / iron / jet …) `analyze`'da "renkli fotoğraf" sayılıyordu → landmark modeli yan yatmış kedinin
+    termaline "Şiddetli ağrı 9/10" diyordu. Yalnız `termal_analiz` paleti DOĞRULARSA reddedilir; kararsız / akromatik geçer (SG.G4
+    muhafazakârlık ilkesi — meşru fotoğrafı yanlış pozitifle bloklamamak)."""
+
+    def __init__(self, metrics: dict):
+        super().__init__("landmark", TERMAL_PALET, {COLOR}, metrics)
+
+    def user_message(self) -> str:
+        return YUZ_TERMAL_MESAJI
+
+
 def termal_girdi_dogrulamasi(img: np.ndarray) -> dict:
     """Termal yanıtına eklenen girdi doğrulaması: {durum, dogrulandi, uyari, yon_notu, olcum}. Arayüz yalnız GÖSTERİR (kural burada).
 
@@ -612,6 +632,16 @@ def check(img: np.ndarray, label: str) -> None:
         # A-24: iç hatada REDDET (eskiden DEBUG + `return` = denetim sessizce atlanıyordu).
         logger.warning("MODALİTE DENETİMİ ÇALIŞTIRILAMADI [%s] — analiz REDDEDİLDİ (A-24)", label, exc_info=True)
         raise DomainCheckError(label, f"{type(e).__name__}: {e}") from e
+    if detected == COLOR and label == "landmark":
+        # UX-002: renkli sayılan görüntü termal paletse yüz ağrısı skoru VERİLMEZ. İç hata = REDDET (A-24, termal kapısıyla aynı).
+        try:
+            t_durum, t_olcum = termal_analiz(img)
+        except Exception as e:
+            logger.warning("TERMAL PALET DENETİMİ (landmark) ÇALIŞTIRILAMADI — analiz REDDEDİLDİ (A-24)", exc_info=True)
+            raise DomainCheckError(label, f"{type(e).__name__}: {e}") from e
+        if t_durum == TERMAL_PALET:
+            logger.warning("YÜZ AĞRISI ucuna TERMAL görüntü: ölçüm=%s", t_olcum)
+            raise YuzIcinTermal(t_olcum)
     if detected == UNKNOWN or detected in expected:
         return  # UNKNOWN → modalite belirlenemedi, denetim yapma (fail-open, yukarıya bkz.)
     logger.warning(

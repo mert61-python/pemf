@@ -6413,6 +6413,10 @@
      "turler": [
       "sozluk?"
      ]
+    },
+    {
+     "metin": "Bu bir termal (ısı) kamera görüntüsü — yüz ağrısı değerlendirmesi renkli fotoğrafla yapılır. Kedinin yüzünü karşıdan, renkli bir fotoğrafla çekin.",
+     "gerekce": "mikroservis ortak yaprak modül (docker/Dockerfile.ai imajına yalnız bu üç utils dosyası girer; katalog / ceviri YOK) — Türkçe kaynak sabit; gömülü yolda backend aynı metni katalogdan istek dilinde üretir (UX-002, G5b-4a: ai.alan.yuzTermal; eşlik testi)"
     }
    ],
    "birlesikIstisna": [],

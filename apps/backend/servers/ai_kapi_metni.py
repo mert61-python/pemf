@@ -42,6 +42,8 @@ def alan_ret_metni(dm, dil: str | None = None) -> str:
         return scratch_metni(dm.metrics.get("neden"), dil)
     if isinstance(dm, _dom.TermalUyumsuz):
         return ceviri.t("ai.termal.uyumsuz", dil=dil)
+    if isinstance(dm, _dom.YuzIcinTermal):  # UX-002
+        return ceviri.t("ai.alan.yuzTermal", dil=dil)
     bekl = ceviri.t("ai.alan.ayrac", dil=dil).join(sorted(modalite_adi(e, dil) for e in dm.expected))
     return ceviri.t("ai.alan.uyusmuyor", dil=dil, bekl=bekl, tespit=modalite_adi(dm.detected, dil))
 

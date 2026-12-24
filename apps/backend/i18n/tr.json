@@ -13,7 +13,8 @@
       "denetimKisa": "Görüntü türü (modalite) denetimi çalıştırılamadı; analiz YAPILMADI.",
       "gri": "gri tonlamalı tıbbi görüntü (CT / röntgen / ultrason)",
       "renkli": "renkli fotoğraf",
-      "uyusmuyor": "Bu modül {{bekl}} bekliyor; yüklenen görüntü {{tespit}} gibi görünüyor. Yanlış görüntüyle üretilen sonuç yanıltıcı olur — lütfen doğru türde bir görüntü yükleyin."
+      "uyusmuyor": "Bu modül {{bekl}} bekliyor; yüklenen görüntü {{tespit}} gibi görünüyor. Yanlış görüntüyle üretilen sonuç yanıltıcı olur — lütfen doğru türde bir görüntü yükleyin.",
+      "yuzTermal": "Bu bir termal (ısı) kamera görüntüsü — yüz ağrısı değerlendirmesi renkli fotoğrafla yapılır. Kedinin yüzünü karşıdan, renkli bir fotoğrafla çekin."
     },
     "belirti": {
       "Age": "Yaş",
