@@ -335,6 +335,12 @@ export function AiHubScreen() {
   const { session } = useAuth();
   // null = hepsi kapalı (akordeon). Karta tıkla → altında açılır; tekrar tıkla → kapanır.
   const { research, loading: hakYukleniyor, dogrulanamadi: hakDogrulanamadi } = useEntitlement();
+  // INC-B-39 (R4a-15 VG-1 / MET-1; GEÇ GELEN VERİ): "🔒 Kilitli" yalnız hak BİLİNİYORKEN — ilk yüklemede / Y58 "doğrulanamadı"da varsayılan
+  // hak research=false'tur, eklentisi olana kilit gösterilmez; her çizimde yeniden hesaplanır. Bilinen hak YENİLENİRKEN (refresh her
+  // seferinde loading=true yapar) son bilinen kalır — rozet / açıklama yanıp sönmez, ızgara kaymaz (B4a2-PUI-5).
+  const hakBilindiRef = useRef(false);
+  if (!hakYukleniyor) hakBilindiRef.current = !hakDogrulanamadi;
+  const eklentiYok = hakBilindiRef.current && !research;
   const [upgradeFor, setUpgradeFor] = useState<UpgradeFeature | null>(null);
   // ⚠️ ÇOKLU AÇIK MODÜL (saha bildirimi 2026-08-12). Eskiden `activeModule` TEK bir modül
   // tutuyordu: ikinci modüle dokunulduğunda birincinin gövdesi KAPANIYOR, geriye yalnız başlığı
@@ -463,9 +469,8 @@ export function AiHubScreen() {
             <Trans i18nKey="ai.hub.ilkAnalizNotu" components={{ kalin: <Text style={styles.aiWelcomeBold} /> }} />
           </Text>
         </View>
-        {/* UX-049: kilit nedeni kart başına değil, ızgaranın üstünde BİR kez. VG-2 (GEÇ GELEN VERİ): yalnız hak BİLİNİYORKEN — yüklenirken /
-            Y58 "doğrulanamadı"da varsayılan hak research=false olur, eklentisi olana "kurulu değil" denmez; hak gelince yeniden çizilir. */}
-        {!hakYukleniyor && !hakDogrulanamadi && MODULES.some((m) => m.modes.includes("researcher") && !research) && (
+        {/* UX-049: kilit nedeni kart başına değil, ızgaranın üstünde BİR kez. VG-2: yalnız hak BİLİNİYORKEN (`eklentiYok`). */}
+        {eklentiYok && MODULES.some((m) => m.modes.includes("researcher")) && (
           <Text testID="eklenti-aciklama" style={styles.moduleDesc}>{t("ai.hub.eklentiAciklama")}</Text>
         )}
         <View style={styles.moduleGrid}>
@@ -495,7 +500,7 @@ export function AiHubScreen() {
   function modulKarti(m: (typeof MODULES)[number]) {
     const Icon = m.icon;
     const active = acikModuller.has(m.id);
-    const gated = m.modes.includes("researcher") && !research;
+    const gated = m.modes.includes("researcher") && eklentiYok;
     return (
       <View key={m.id}>
         {/* a11y: akordeon kartında rol/durum yoktu → ekran okuyucu başlığı okuyor ama
