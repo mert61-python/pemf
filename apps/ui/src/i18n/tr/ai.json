@@ -972,6 +972,8 @@
     "analiziBaslat": "Değerlendir",
     "anatomik": "⚠ Anatomik tutarlılık uyarısı: organ dizilimi beklenen anatomiyle çelişiyor — lokalizasyona temkinli yaklaşın.",
     "ayna": "⚠ Ayna belirsizliği: bu karede sağ/sol organ ayrımı güvenilir olmayabilir — farklı açıdan ikinci kare önerilir.",
+    "ayrintiAc": "Ayrıntı ▸ — koordinatlar ve teknik bilgi",
+    "ayrintiKapat": "Ayrıntıyı gizle ▾",
     "baslik": "Kedi Organ Lokalizasyonu",
     "bulunamadiMetin": "Bu görüntüde kedi/organ net seçilemedi. Kedinin tümü kadraja girsin, ışık iyi ve görüntü net olsun; yandan/üstten daha yakın bir kare deneyin.",
     "bulundu_one": "{{count}} organ bulundu · en güvenilir: {{bestName}} (%{{bestPct}})",

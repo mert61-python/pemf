@@ -4983,6 +4983,8 @@ function ScratchModule({ patientName }: { patientName: string }) {
 
 function CatOrganModule({ patientName }: { patientName: string }) {
   const { t } = useTranslation();
+  // UX-018 (B6, G5b-4a): organ koordinatları + teknik satır (poz / PnP) "Ayrıntı ▸" katında — kapalı başlar
+  const [organAyrintiAcik, setOrganAyrintiAcik] = useState(false);
   // [S1 adım 7 / aihub-10] Sahne yüksekliği CANLI: pencere küçülünce/cihaz yan yatınca daralır.
   const sahneH = useStageHeight();
   // Galeri ASIL okuma yuzeyi: daha yuksek tavan, AYNI responsive oran (bkz. useGaleriYuksekligi).
@@ -5297,7 +5299,10 @@ function CatOrganModule({ patientName }: { patientName: string }) {
             const best = organs.reduce((a: AiOrgan, b: AiOrgan) => ((b.reliability || 0) > (a.reliability || 0) ? b : a), organs[0]);
             const bestPct = Math.round(Math.max(0, Math.min(1, best.reliability || 0)) * 100);
             const bestName = organAdi(best.name);
-            const strong = bestPct >= 60;
+            // UX-018 (B6, G5b-4a): "güvenilir şekilde konumlandı" EN DÜŞÜK organ güveniyle (≥ %60) — en iyisiyle sentetik görüntüye de
+            // "güvenilir" deniyordu; tek bir organ %30'daysa bütün konumlama güvenilir değildir.
+            const enDusukPct = Math.round(Math.max(0, Math.min(1, Math.min(...organs.map((o: AiOrgan) => o.reliability || 0)))) * 100);
+            const strong = enDusukPct >= 60;
             return <ResultInterpretation
               tone={strong ? "positive" : "info"} emoji="🐾"
               title={t("ai.organ.bulundu", { count: organs.length, bestName, bestPct })}
@@ -5311,16 +5316,28 @@ function CatOrganModule({ patientName }: { patientName: string }) {
               Backend tarafı ADIM 2'de düzeltildi; burası İKİNCİ savunma: alan yoksa
               teknik satırda "—" çıkar. Bir sayı uydurmak (0px) daha kötü olurdu —
               operatör onu "mükemmel uyum" diye okur. */}
-          <Text style={styles.ctSubLabel}>
-            {t("ai.organ.teknik", { poz: result.pose_type ?? "?", pnp: typeof result.pnp_residual_px === "number" ? `${result.pnp_residual_px}px` : "—" })}
-          </Text>
+          {/* UX-018: organ işaretleri fotoğrafta birincil; koordinatlar + teknik satır "Ayrıntı ▸" katında (desen UX-029 / AiSpecApprovalModal). */}
+          <TouchableOpacity
+            onPress={() => setOrganAyrintiAcik((a) => !a)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: organAyrintiAcik }}
+            style={{ minHeight: touch.min, justifyContent: "center", alignSelf: "flex-start" }}
+            testID="ai-organ-ayrinti"
+          >
+            <Text style={styles.ctSubLabel}>{organAyrintiAcik ? t("ai.organ.ayrintiKapat") : t("ai.organ.ayrintiAc")}</Text>
+          </TouchableOpacity>
+          {organAyrintiAcik ? (
+            <Text style={styles.ctSubLabel}>
+              {t("ai.organ.teknik", { poz: result.pose_type ?? "?", pnp: typeof result.pnp_residual_px === "number" ? `${result.pnp_residual_px}px` : "—" })}
+            </Text>
+          ) : null}
           <Text style={styles.ctSubLabel}>{t("ai.organ.organlar")}</Text>
           {(result.organs || []).map((o: AiOrgan, i: number) => {
             const rel = Math.max(0, Math.min(1, o.reliability || 0));
             const pct = Math.round(rel * 100);
             return (
               <View key={i} style={{ marginTop: spacing.xs }}>
-                <Text style={styles.resultText}>{organAdi(o.name)} <Text style={{ color: colors.textMuted, fontSize: typography.small }}>{organKonumMetni(o)}</Text></Text>
+                <Text style={styles.resultText}>{organAdi(o.name)}{organAyrintiAcik ? <Text style={{ color: colors.textMuted, fontSize: typography.small }}>{` ${organKonumMetni(o)}`}</Text> : null}</Text>
                 <View style={styles.soundBarRow}>
                   <View style={styles.soundBarTrack}>
                     <View style={[styles.soundBarFill, { width: (`${Math.max(2, pct)}%` as any), backgroundColor: relColor(rel) }]} />
@@ -5330,7 +5347,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
               </View>
             );
           })}
-          <Text style={styles.ctHint}>{t("ai.organ.koordinatNotu")}</Text>
+          {organAyrintiAcik ? <Text style={styles.ctHint}>{t("ai.organ.koordinatNotu")}</Text> : null}
           <MedicalDisclaimer />
         </View>
       )}

@@ -1378,6 +1378,10 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     const tr = render(<AiHubScreen />);
     await organAnaliz(tr, "Kedi Organ", "Galeriden Seç", "Değerlendir", ORGAN);
     expect(tr.getByText(/2 organ bulundu · en güvenilir: Kalp \(%80\)$/)).toBeTruthy();
+    // UX-018 (B6, G5b-4a): teknik satır + koordinatlar "Ayrıntı ▸" katında — kapalı başlar
+    expect(tr.queryByText("Teknik: poz epnp · PnP 1.2px")).toBeNull();
+    expect(tr.queryByText("Ayrıntı ▸ — koordinatlar ve teknik bilgi")).not.toBeNull();
+    fireEvent.press(tr.getByText("Ayrıntı ▸ — koordinatlar ve teknik bilgi"));
     expect(tr.getByText("Teknik: poz epnp · PnP 1.2px")).toBeTruthy();
     expect(tr.getByText("Organlar (3B konum · güven)")).toBeTruthy();
     // L1-7.6: konum satırı çerçeveyi + kalibrasyon durumunu söyler (fikstürde `calibrated` alanı YOK → "kalibre" iddia edilmez).
@@ -1396,6 +1400,7 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     const en = render(<AiHubScreen />);
     await organAnaliz(en, "Feline Organ", "Choose from Gallery", "Evaluate", ORGAN);
     expect(en.getByText(/2 organs found · most reliable: Heart \(80%\)$/)).toBeTruthy();
+    fireEvent.press(en.getByText("Details ▸ — coordinates and technical info"));
     expect(en.getByText("Technical: pose epnp · PnP 1.2px")).toBeTruthy();
     expect(en.getByText("Organs (3D position · confidence)")).toBeTruthy();
     expect(en.getByText("Heart (1.0, 2.0, 3.0) cm · cabin position — calibration not verified")).toBeTruthy();

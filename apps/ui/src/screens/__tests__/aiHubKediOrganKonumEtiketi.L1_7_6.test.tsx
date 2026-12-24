@@ -90,6 +90,8 @@ async function analiz(modul: RegExp, galeri: string, baslat: string, bulundu: Re
   await act(async () => { fireEvent.press(u.getByRole("button", { name: galeri })); });
   await act(async () => { fireEvent.press(u.getByRole("button", { name: baslat })); });
   await waitFor(() => expect(u.getByText(bulundu)).toBeTruthy());
+  // UX-018 (B6, G5b-4a): koordinatlar "Ayrıntı ▸" katında — bu süit konum etiketini ölçer, katı açar
+  fireEvent.press(u.getByTestId("ai-organ-ayrinti"));
   return u;
 }
 

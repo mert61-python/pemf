@@ -972,6 +972,8 @@
     "analiziBaslat": "Evaluate",
     "anatomik": "⚠ Anatomical consistency warning: the organ arrangement contradicts the expected anatomy — interpret the localization with caution.",
     "ayna": "⚠ Mirror ambiguity: the left / right organ distinction may not be reliable in this frame — a second frame from a different angle is recommended.",
+    "ayrintiAc": "Details ▸ — coordinates and technical info",
+    "ayrintiKapat": "Hide details ▾",
     "baslik": "Feline Organ Localization",
     "bulunamadiMetin": "The cat / organs could not be clearly made out in this image. Make sure the whole cat is in the frame, the light is good and the image is sharp; try a closer side / top frame.",
     "bulundu_one": "{{count}} organ found · most reliable: {{bestName}} ({{bestPct}}%)",
