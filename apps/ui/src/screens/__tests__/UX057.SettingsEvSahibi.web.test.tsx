@@ -6,7 +6,11 @@
  * ekran): mDNS, IP, eşleştirme kodu, "Cihaz kimliği", "Eşleşmiş cihazlar … ACİL DURDUR", "Cihaza Bağlan", "Geliştirici modülleri".
  * Kural: Dil · Hesabım · Hayvanlarım · (Bildirimler) · Hakkında; cihaz öğelerinin HİÇBİRİ yok. "Hayvanlarım" Hayvanlarım ekranına geçer.
  * Telefon eşleştirmesi kaybolmaz: kabuk bağlantı bandı → eşleştirme rehberi (AppShell — burada sınanmaz, KARŞIT notu).
- * GERÇEK: SettingsScreen, AyarBolumListesi, access.ts, apiClient, i18n. Sahte: fetch, bağlamlar (gezinme casusu).
+ * INC-E-35 (Y682, R4a-12 MET-1 / G-1 — YÜKSEK): kural TELEFONDA ve TARAYICIDA (backend bu makinede DEĞİL) geçerli. Cihazın KENDİ ekranında
+ * (YALNIZ ev sahibi kurulu bilgisayar: başlatıcı `?profiles=home`, profil geçişi installedModes ile kapalı) eşleştirme kodu ve Eşleşmiş
+ * cihazlar HİÇBİR yerde yoktu → yeni telefon eşleşemez, yabancı eşleşme iptal edilemez (LE1); TE-8 bildirimi de oraya yönlendiriyor.
+ * Cihaz ekranında ev sahibine "Telefonlar" bölümü: YALNIZ kod + Eşleşmiş cihazlar (Y549 (1)); uzak / ağ ayarı, cihaz kimliği, açıklama YOK.
+ * GERÇEK: SettingsScreen, AyarBolumListesi, access.ts, apiClient, i18n. Sahte: fetch, bağlamlar (gezinme casusu), backend konumu.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
@@ -20,7 +24,9 @@ jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => async () 
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBackend: jest.fn() }));
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
 jest.mock("@/services/pairing", () => ({ cihazaBaglan: jest.fn(), eslesmeMesaji: jest.fn() }));
-jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => true }));
+let mockYerel = true; // backend bu makinede mi (cihazın kendi ekranı) — INC-E-35 iki kolu
+let mockSaglikEk: Record<string, unknown> = {}; // /health ek alanları (bulut kaydı rozeti)
+jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => mockYerel }));
 jest.mock("expo-linear-gradient", () => {
   const R = require("react");
   const { View } = require("react-native-web");
@@ -38,10 +44,12 @@ const t = (k: string, o?: Record<string, unknown>) => i18n.t(k as never, o as ne
 let s: Sahne;
 beforeEach(() => {
   mockKip = { isExpert: false, isResearcher: false };
+  mockYerel = true;
+  mockSaglikEk = {};
   mockGit.mockClear();
   (global as unknown as { fetch: unknown }).fetch = jest.fn((url: string) => {
     const yol = String(url).replace(/^[a-z]+:\/\/[^/]+/i, "").replace(/^\/api/, "").split("?")[0];
-    const veri = yol === "/health" ? { status: "ok", pairingCode: "AB12CD34", deviceId: "cihaz-kimligi-1" }
+    const veri = yol === "/health" ? { status: "ok", pairingCode: "AB12CD34", deviceId: "cihaz-kimligi-1", ...mockSaglikEk }
       : yol === "/auth/eslesmis-cihazlar" ? { cihazlar: [] } : {};
     const metin = JSON.stringify(veri);
     return Promise.resolve({ ok: true, status: 200, headers: { get: () => "application/json" }, text: async () => metin, json: async () => JSON.parse(metin) });
@@ -62,12 +70,52 @@ const CIHAZ = () => [
   t("ayarlar.gelistiriciModulleri.baslik"), t("ayarlar.bakim.selfTestDugme"), t("ayarlar.uzakErisim.baslik"),
 ];
 
-it("KRİTİK UX-057: Ev Sahibi Ayarlar'ı Dil · Hesabım · Hayvanlarım · Hakkında; HİÇBİR bölümde cihaz öğesi yok (ESP etkin, cihaz ekranında bile)", async () => {
+it("KRİTİK UX-057: telefonda / tarayıcıda Ev Sahibi Ayarlar'ı Dil · Hesabım · Hayvanlarım · Hakkında; HİÇBİR bölümde cihaz öğesi yok (ESP etkin)", async () => {
+  mockYerel = false; // backend bu makinede DEĞİL (LAN tarayıcısı; telefon kolu SHP7 native'de)
   await ekran();
   expect(liste()).toEqual(["Dil", "Hesabım", "Hayvanlarım", "Hakkında"]);
   const m = await tumBolumlerMetni(s);
   expect(CIHAZ().filter((c) => m.includes(c))).toEqual([]);
   expect(m).toContain(t("ayarlar.hakkinda.baslik"));
+});
+
+// INC-E-35 (Y682): cihazın KENDİ ekranında ev sahibi — eşleştirme kodu + Eşleşmiş cihazlar ERİŞİLEBİLİR (bölüm kaldırılırsa KIRMIZI); başka
+// hiçbir cihaz öğesi (cihaz kimliği / Ayrıntı, "Cihaza Bağlan", uzak erişim başlığı + açıklaması, bulut rozeti, geliştirici, self-test) yok.
+it("KRİTİK INC-E-35: cihaz ekranında Ev Sahibi'ne 'Telefonlar' — YALNIZ eşleştirme kodu + Eşleşmiş cihazlar; öteki bölümlerde cihaz öğesi yok", async () => {
+  mockSaglikEk = { cloudRegistry: "secret_mismatch" }; // bulut rozeti üretir (veterinerde görünür — aşağıdaki KARŞIT)
+  await ekran();
+  expect(liste()).toEqual(["Dil", "Hesabım", "Hayvanlarım", "Telefonlar", "Hakkında"]);
+  const bolumMetni: Record<string, string> = {};
+  const rozet: Record<string, boolean> = {};
+  for (const id of ["ayar-bolum-dil", "ayar-bolum-hesap", "ayar-bolum-baglanti", "ayar-bolum-hakkinda"]) {
+    await s.testIdTikla(id);
+    await s.bosalt(5);
+    bolumMetni[id] = s.metin();
+    rozet[id] = !!document.querySelector('[data-testid^="bulut-kayit-"]'); // bölüm AÇIKKEN ölçülür
+  }
+  expect(Object.values(rozet).some(Boolean)).toBe(false);
+  const tel = bolumMetni["ayar-bolum-baglanti"];
+  expect([tel.includes("AB12CD34"), tel.includes(t("ayarlar.eslesmisCihazlar.baslik"))]).toEqual([true, true]);
+  const yasak = [
+    "cihaz-kimligi-1", t("ayarlar.eslestirme.ayrinti"), t("ayarlar.eslestirme.baglan"), t("ayarlar.uzakErisim.baslik"),
+    t("ayarlar.uzakErisim.aciklama").split("\n")[0], t("ayarlar.gelistiriciModulleri.baslik"), t("ayarlar.bakim.selfTestDugme"),
+  ];
+  expect(yasak.filter((c) => tel.includes(c))).toEqual([]);
+  for (const id of ["ayar-bolum-dil", "ayar-bolum-hesap", "ayar-bolum-hakkinda"]) {
+    expect([id, CIHAZ().filter((c) => bolumMetni[id].includes(c))]).toEqual([id, []]);
+  }
+});
+
+it("KARŞIT INC-E-35: veterinerin cihaz ekranındaki 'Telefonlar' AYNEN — uzak erişim başlığı, bulut rozeti, 'Ayrıntı' (cihaz kimliği) görünür", async () => {
+  mockKip = { isExpert: true, isResearcher: false };
+  mockSaglikEk = { cloudRegistry: "secret_mismatch" };
+  await ekran();
+  await s.testIdTikla("ayar-bolum-baglanti");
+  await s.bosalt(5);
+  expect([
+    s.metin().includes(t("ayarlar.uzakErisim.baslik")), !!document.querySelector('[data-testid^="bulut-kayit-"]'),
+    !!document.querySelector('[data-testid="eslestirme-ayrinti"]'), s.metin().includes("AB12CD34"),
+  ]).toEqual([true, true, true, true]);
 });
 
 it("KRİTİK UX-057: 'Hayvanlarım' satırı Hayvanlarım ekranına geçer (Ayarlar içinde boş bölüm açmaz)", async () => {

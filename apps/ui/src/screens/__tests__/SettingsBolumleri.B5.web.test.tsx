@@ -167,4 +167,15 @@ describe("B5 — `ayarBolumleri` (access.ts, TEK KAYNAK)", () => {
     expect(ayarBolumleri("pet_owner", { dil: true, bildirim: true })).toEqual(["dil", "hesap", "hayvanlarim", "bildirimler", "hakkinda"]);
     expect(ayarBolumleri(null, { dil: true, bildirim: true })).toEqual(["hesap", "baglanti", "bildirimler", "dil", "hakkinda"]);
   });
+
+  // INC-E-35 (Y682): ev sahibinde bağlantı ("Telefonlar") YALNIZ cihazın kendi ekranında; uzman / profilsiz koşuldan bağımsız.
+  it("KRİTİK INC-E-35: ev sahibi + cihaz ekranı → 'baglanti' Hayvanlarım'dan sonra; telefon / tarayıcı → yok; öteki profiller değişmez", () => {
+    const k = { dil: true, bildirim: false };
+    expect(ayarBolumleri("pet_owner", { ...k, cihazEkrani: true })).toEqual(["dil", "hesap", "hayvanlarim", "baglanti", "hakkinda"]);
+    expect(ayarBolumleri("pet_owner", { ...k, cihazEkrani: false })).toEqual(["dil", "hesap", "hayvanlarim", "hakkinda"]);
+    for (const m of ["veterinarian", "researcher", null] as const) {
+      expect(ayarBolumleri(m, { ...k, cihazEkrani: false })).toEqual(ayarBolumleri(m, { ...k, cihazEkrani: true }));
+      expect(ayarBolumleri(m, { ...k, cihazEkrani: false })).toContain("baglanti");
+    }
+  });
 });

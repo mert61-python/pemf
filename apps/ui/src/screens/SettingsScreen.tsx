@@ -564,7 +564,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // B5 (E:G5b-5): bölümlü Ayarlar. Profil → bölümler `config/access.ts` `ayarBolumleri` (TEK KAYNAK). `baslangicBolumu` derin bağlantı
   // (ör. zil → Bildirimler, D:G6b); seçili bölüm bu profilde yoksa (profil / dil bayrağı değişti) İLK bölüm — boş içerik çizilmez.
   const profilKipi: UserMode = userMode !== undefined ? userMode : isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner";
-  const bolumler = ayarBolumleri(profilKipi, { dil: dilSecimiGorunur(), bildirim: false });
+  // INC-E-35: ev sahibinde bağlantı ("Telefonlar") yalnız cihazın kendi ekranında — kod + Eşleşmiş cihazlar başka hiçbir yerde yok.
+  const bolumler = ayarBolumleri(profilKipi, { dil: dilSecimiGorunur(), bildirim: false, cihazEkrani });
   // UX-057: "Hayvanlarım" içerik değil, Hayvanlarım (hastalar) ekranına GEÇİŞ — seçili bölüm olamaz.
   const secilebilir: AyarBolumu[] = bolumler.filter((b) => b !== "hayvanlarim");
   const bolum: AyarBolumu = secilebilir.includes(bolumSecimi) ? bolumSecimi : secilebilir[0];
@@ -740,10 +741,12 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
 
       {bolum === "baglanti" ? (
         <>
-      {/* Bağlantı/eşleştirme TÜM profillerde görünür: AI modelleri backend bağlantısı olmadan çalışmaz →
-          Evcil Hayvan Sahibi + Araştırma + Veteriner hepsi cihaza bağlanabilmeli (eskiden yalnız vet+araştırma). */}
+      {/* Bağlantı bölümü uzman + profilsiz profillerde HER YERDE; ev sahibinde (UX-057) YALNIZ cihazın kendi ekranında ve içinde YALNIZ
+          eşleştirme kodu + Eşleşmiş cihazlar (INC-E-35, Y549 (1)) — uzak erişim başlığı / açıklaması, bulut rozeti, cihaz kimliği yok. */}
       <>
           <Card style={styles.card}>
+            {!evSahibi ? (
+            <>
             <View style={styles.cardHeader}>
               <Network color={colors.primary} size={20} />
               <Text style={styles.cardTitle}>{t("ayarlar.uzakErisim.baslik")}</Text>
@@ -751,6 +754,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
             <Text style={styles.helperText}>
               {t("ayarlar.uzakErisim.aciklama")}
             </Text>
+            </>
+            ) : null}
 
             {/* EŞLEŞTİRME — Bu cihazın kimliği + uzak cihaza kod/kimlik ile bağlan */}
             <View style={styles.pairBox}>
@@ -762,7 +767,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
               {/* Denetim #02: bulut kaydı bozuksa KODDAN ÖNCE söyle. Eskiden kod koşulsuz
                   "bu cihazın kodu" diye sunuluyordu; oysa buluta gitmediği için uzaktan
                   bağlanmakta işe yaramıyordu ve hiçbir ekran bunu söylemiyordu. */}
-              {bulutRozeti ? (
+              {bulutRozeti && !evSahibi ? (
                 <Text
                   testID={`bulut-kayit-${bulutRozeti.seviye}`}
                   style={
@@ -801,7 +806,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                     </Text>
                   ) : null}
                   {/* UX-030: cihaz kimliği ("1e3473d5…") günlük ekranda değil — "Ayrıntı" altında (kopyalama aynen). */}
-                  {deviceId ? (
+                  {deviceId && !evSahibi ? (
                     <TouchableOpacity style={styles.gelismisBtn} onPress={() => setAyrintiAcik((a) => !a)} testID="eslestirme-ayrinti"
                       accessibilityRole="button" accessibilityState={{ expanded: ayrintiAcik }} aria-expanded={ayrintiAcik}
                       accessibilityLabel={t("ayarlar.eslestirme.ayrinti")}>

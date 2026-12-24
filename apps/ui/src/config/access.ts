@@ -93,18 +93,24 @@ export function varsayilanRota(mode: UserMode): RouteKey {
  *   kopuş kaybolmaz: kabuk bandı (yalnız eşleşmemiş / çevrimdışıyken) → eşleştirme rehberi (AppShell, her profilde). BAĞLIYKEN başka bir
  *   cihaza kodla geçiş yolu ev sahibinde YOK (taslak "ev sahibi cihaz görmez" — INC-E-34 (3) G5b5-D2, [SAHİBE] S-e4). `hayvanlarim` içerik
  *   değil, Hayvanlarım ekranına geçiş.
+ *   ⚠️ INC-E-35 (Y682, R4a-12 MET-1 / G-1 — YÜKSEK): bu kural TELEFONDA ve TARAYICIDA. Cihazın KENDİ ekranında (`cihazEkrani`: web + backend
+ *   bu makinede) ev sahibinde de `baglanti` ("Telefonlar") VAR — içinde YALNIZ eşleştirme kodu + Eşleşmiş cihazlar (Y549 (1); uzak / ağ
+ *   ayarı yok). YALNIZ ev sahibi kurulu bilgisayarda (başlatıcı `?profiles=home`, profil geçişi installedModes ile kapalı) kod ve iptal yolu
+ *   başka HİÇBİR yerde yok: yeni telefon eşleşemez, yabancı eşleşme kaldırılamaz (LE1); TE-8 bildirimi de oraya yönlendirir.
  * - Profil seçilmemişken (null) ortak bölümler + bağlantı (eşleştirme profil seçiminden ÖNCE gerekebilir).
  */
 export type AyarBolumu = "hesap" | "baglanti" | "hayvanlarim" | "bildirimler" | "dil" | "yedek" | "hakkinda" | "servis";
 export const AYAR_BOLUMU_SIRASI: Readonly<Record<"uzman" | "evSahibi" | "profilsiz", readonly AyarBolumu[]>> = {
   uzman: ["hesap", "baglanti", "bildirimler", "dil", "yedek", "hakkinda", "servis"],
-  evSahibi: ["dil", "hesap", "hayvanlarim", "bildirimler", "hakkinda"],
+  evSahibi: ["dil", "hesap", "hayvanlarim", "baglanti", "bildirimler", "hakkinda"],
   profilsiz: ["hesap", "baglanti", "bildirimler", "dil", "hakkinda"],
 };
 
-/** `mode` profilinin Ayarlar bölümleri (sırayla). `dil` / `bildirim`: o bölümün içeriği bu kurulumda var mı. */
-export function ayarBolumleri(mode: UserMode, kosul: { dil: boolean; bildirim: boolean }): AyarBolumu[] {
+/** `mode` profilinin Ayarlar bölümleri (sırayla). `dil` / `bildirim`: o bölümün içeriği bu kurulumda var mı. `cihazEkrani`: cihazın KENDİ
+ *  ekranı mı (ev sahibinde `baglanti` yalnız orada — INC-E-35). */
+export function ayarBolumleri(mode: UserMode, kosul: { dil: boolean; bildirim: boolean; cihazEkrani?: boolean }): AyarBolumu[] {
   const sira = mode === "veterinarian" || mode === "researcher" ? AYAR_BOLUMU_SIRASI.uzman
     : mode === "pet_owner" ? AYAR_BOLUMU_SIRASI.evSahibi : AYAR_BOLUMU_SIRASI.profilsiz;
-  return sira.filter((b) => (b === "bildirimler" ? kosul.bildirim : b === "dil" ? kosul.dil : true));
+  return sira.filter((b) => (b === "bildirimler" ? kosul.bildirim : b === "dil" ? kosul.dil
+    : b === "baglanti" && mode === "pet_owner" ? kosul.cihazEkrani === true : true));
 }
