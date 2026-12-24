@@ -45,7 +45,7 @@ import i18n from "i18next";
 
 import { TreatmentHistoryScreen, gunGruplari, seansDegerOzeti, seansSureMetni } from "@/screens/TreatmentHistoryScreen";
 import { colors, touch } from "@/theme/tokens";
-import { csvIndir, digerMenusunuAc, disaAktarMenusunuAc, pdfIndir } from "./gecmisEkraniAparati";
+import { csvIndir, digerMenusunuAc, disaAktarMenusunuAc, notuDuzenle, pdfIndir } from "./gecmisEkraniAparati";
 import { stil } from "./hastaEkraniAparati";
 
 const T = (k: string, o?: Record<string, unknown>) => i18n.t(k as never, o as never) as unknown as string;
@@ -211,6 +211,18 @@ describe("SHP-10 / TEL-3 — satır: PDF + ⋮ (Not, Sil); boş alan yazılmaz",
     expect(u.getByTestId("gecmis-not-isareti-1")).toBeTruthy();
     expect(u.queryByTestId("gecmis-not-isareti-2")).toBeNull();
     expect(u.getAllByText(/Hz/)).toHaveLength(1);
+  });
+
+  it("KARŞIT: tarihsiz eski kayıt '—' grubunda, saat YAZILMAZ; notsuz kayıtta Not → İptal kutuyu boş bırakır (eski not uydurulmaz)", async () => {
+    const u = await ekran([SEANS(8, "Eski", { session_date: undefined, start_time: undefined, patient_notes: undefined })]);
+    expect(u.queryByTestId("gecmis-gun-—")).not.toBeNull();
+    expect(u.queryByText(/^\d{2}:\d{2}$/)).toBeNull();
+    await notuDuzenle(u, 8);
+    await act(async () => { fireEvent.changeText(u.getByTestId("gecmis-not-kutu-8"), "yazıldı"); });
+    await act(async () => { fireEvent.press(u.getByText(T("ayarlar.iptal"))); });
+    expect(u.queryByTestId("gecmis-not-kutu-8")).toBeNull();
+    await notuDuzenle(u, 8);
+    expect(u.getByTestId("gecmis-not-kutu-8").props.value).toBe("");
   });
 
   it("seansDegerOzeti: bobin ayarlı seansta frekans özette YOK (aralık ipucunda); toplu seansta tek frekans", () => {
