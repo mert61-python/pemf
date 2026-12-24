@@ -858,6 +858,13 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "guvenlik.pencere.surusteKapali",
+   "tur": "estop",
+   "kaynak": "apps/ui/src/hooks/useSurusteKapananPencere.ts",
+   "aciklama": "INC-D-68: telefonda pencere sürüşte / belirsizlikte kapanır — ACİL DURDUR görünür kalır"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "guvenlik.stmUyum.k1Yedek",
    "tur": "firmware",
    "kaynak": "apps/ui/src/components/domain/StmUyumBandi.tsx",

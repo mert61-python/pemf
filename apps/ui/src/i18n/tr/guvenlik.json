@@ -50,6 +50,9 @@
     "sifirlandi": "Kilit açıldı — başlatma yeniden mümkün (bobinler başlatılmadı)",
     "sifirlaniyor": "Kilit açılıyor…"
   },
+  "pencere": {
+    "surusteKapali": "Bobinler sürülürken ya da durumları bilinmezken bu pencere kapalı kalır — ACİL DURDUR ekranda görünür kalmalı."
+  },
   "stmUyum": {
     "ayrintiGizle": "Teknik ayrıntıyı gizle",
     "ayrintiGoster": "Teknik ayrıntı (destek için)",

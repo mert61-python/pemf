@@ -50,6 +50,9 @@
     "sifirlandi": "Unlocked — starting is possible again (the coils were not started)",
     "sifirlaniyor": "Unlocking…"
   },
+  "pencere": {
+    "surusteKapali": "This window stays closed while the coils are being driven or their state is unknown — EMERGENCY STOP must stay visible on screen."
+  },
   "stmUyum": {
     "ayrintiGizle": "Hide technical details",
     "ayrintiGoster": "Technical details (in Turkish, for support)",

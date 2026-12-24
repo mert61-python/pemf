@@ -30,6 +30,7 @@ import { apiGet } from "@/services/apiClient";
 // UX-026 · INC-D-2: mT dile göre ondalık — TEK kaynak `utils/yogunlukGosterimi` (reçete yuvarlanmaz, INC-D-12).
 import { kayitYogunlugu, olculenAlanOrt } from "@/utils/yogunlukGosterimi";
 import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
+import { useSurusteKapananPencere } from "@/hooks/useSurusteKapananPencere";
 import { hedefEtiketi, modEtiketi, nedenliDurum, surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
 import { bobinAyarOzeti, type BobinAyarAraligi } from "@/utils/bobinAyarAraligi";
 import { kisaSeansSaniyesi } from "@/utils/seansSuresi";
@@ -242,6 +243,8 @@ export function SessionDetailModal({
   const [details, setDetails] = useState<SessionDetails | null>(null);
   // Y308: konum girişi eklenince / silinince detay yeniden yüklenir (dilimler backend'de hesaplanır).
   const [surum, setSurum] = useState(0);
+  // INC-D-68 (Y221): telefonda bu pencere kabuğun ACİL DURDUR'unu örter → sürüşte / belirsizlikte çizilmez, açıksa kapanır.
+  const acik = useSurusteKapananPencere(visible, onClose);
 
   useEffect(() => {
     if (!visible || sessionId === null || sessionId === undefined) return;
@@ -279,7 +282,7 @@ export function SessionDetailModal({
     downloadFileWithAuth(`${serviceConfig.apiBaseUrl}/history/${s.id}/coil_runs.csv`, `PEMF_Session_${s.id}_Coils.csv`, bildir);
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={acik} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View style={styles.card}>
           {/* Başlık + Kapat */}

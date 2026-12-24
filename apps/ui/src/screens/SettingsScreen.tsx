@@ -15,6 +15,7 @@ import { updateProfile } from "@/services/supabaseAuth";
 import { useToast } from "@/components/ui/ToastProvider";
 import { BackupPassphraseDialog, type ParolaKipi } from "@/components/domain/BackupPassphraseDialog";
 import { useLiveData } from "@/context/LiveDataContext";
+import { useSurusteKapananPencere } from "@/hooks/useSurusteKapananPencere";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 import { FIRMA } from "@/config/firma";
 // Denetim 2026-08-28 #02: bulut kayit durumunun operatore gorunen karsiligi.
@@ -96,6 +97,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // parola penceresinden (her zaman çizili) ve kökteki onay sağlayıcısından SONRA eklenir, ikisini de örterdi (yedek / geri yükleme kilitli).
   // Bayrak alt pencere AÇILMADAN konur, ikisi de kapanınca kalkar (parola → onay arasında taşıma penceresi bir kare bile geri gelmez).
   const [tasimaGizli, setTasimaGizli] = useState(false);
+  // INC-D-68 (Y221): native'de pencere kabuğun ACİL DURDUR'unu örter → sürüşte çizilmez (satır bugün yalnız web'de; koruma pencerede).
+  const tasimaKapat = useCallback(() => setTasimaAcik(false), []);
+  const tasimaCizilir = useSurusteKapananPencere(tasimaAcik, tasimaKapat);
   // İşlem BİTİNCE pencere kapanır: sonuç / hata tostu (ToastProvider portalsız, kök içinde) pencerenin karartma perdesinin ALTINDA kalırdı
   // (E-G5b-5 PUI-3). İşlem sürerken pencere "Hazırlanıyor…" / "Yükleniyor…" ile açık kalır (D2.E03: düğmeler kilitli).
   const tasimaBitti = useCallback(() => { setTasimaMesgul(""); setTasimaAcik(false); }, []);
@@ -992,7 +996,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           </TouchableOpacity>
         </Card>
       )}
-      <Modal visible={tasimaAcik && !tasimaGizli} transparent animationType="none" onRequestClose={() => setTasimaAcik(false)}>
+      <Modal visible={tasimaCizilir && !tasimaGizli} transparent animationType="none" onRequestClose={tasimaKapat}>
         <View style={styles.perde}>
           <Card style={styles.pencere}>
           <ScrollView testID="veri-tasima-govde" nestedScrollEnabled style={[styles.pencereGovde, { maxHeight: tasimaGovdeTavani }]}
@@ -1027,7 +1031,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
               : t("ayarlar.veriTasima.geriYukleUyari")}
           </Text>
           </ScrollView>
-          <TouchableOpacity style={styles.btnOutline} onPress={() => setTasimaAcik(false)} testID="veri-tasima-kapat"
+          <TouchableOpacity style={styles.btnOutline} onPress={tasimaKapat} testID="veri-tasima-kapat"
             accessibilityRole="button" accessibilityLabel={t("ortak.kapat")}>
             <Text style={styles.btnOutlineText}>{t("ortak.kapat")}</Text>
           </TouchableOpacity>

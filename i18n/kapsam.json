@@ -16263,6 +16263,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
+  },
+  "apps/ui/src/hooks/useSurusteKapananPencere.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-05b-guvenlik-kritik",
+   "sira": 5,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": true,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   }
  }
 }

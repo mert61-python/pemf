@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { apiGet } from "@/services/apiClient";
+import { useSurusteKapananPencere } from "@/hooks/useSurusteKapananPencere";
 import { aramaNormalize } from "@/utils/aramaNormalize";
 import { colors, layoutMax, radius, rs, spacing, touch, typography } from "@/theme/tokens";
 import { seansDurumTonu } from "@/utils/seansDurumTonu";
@@ -55,6 +56,8 @@ export function HastaSayfasi({
   const { t } = useTranslation();
   const [seanslar, setSeanslar] = useState<any[] | null | "hata">(null);
   const seanslarGoster = onTumSeanslar !== undefined;
+  // INC-D-68 (Y221): telefonda bu pencere kabuğun ACİL DURDUR'unu örter → sürüşte / belirsizlikte çizilmez, açıksa kapanır.
+  const acik = useSurusteKapananPencere(true, onClose);
 
   useEffect(() => {
     if (!seanslarGoster) return undefined;
@@ -70,7 +73,7 @@ export function HastaSayfasi({
   }, [seanslarGoster, ad, kapsam.scope, kapsam.myEmail]);
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={acik} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.arka}>
         <View style={styles.kart} testID="hasta-sayfasi">
           <View style={styles.baslikSatiri}>
