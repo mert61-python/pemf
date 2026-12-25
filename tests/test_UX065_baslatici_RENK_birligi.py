@@ -177,6 +177,73 @@ def test_KRITIK_UX065_yazi_KARSITLIGI_4_5_simge_3():
     assert set(kok)  # kök okundu
 
 
+#: INC-C-34 (9) TD-7: saydam (`opacity`) YAZI → miras aldığı renk. Yeni saydam kural burada ya da `SAYDAM_YAZISIZ`da sayılmadan eklenemez.
+SAYDAM_YAZI = {
+    ".storage-neden": "muted",
+    ".gunc-adimlar li.tamam": "fg",
+    ".gunc-adimlar li.bekliyor": "fg",
+    "#error .errdetail": "err-l",
+    "#notice .onay-not": "fg",
+}
+#: Yazı taşımayan kutu / simge ve etkisiz denetim (WCAG 1.4.3 devre dışı denetimi kapsamaz).
+SAYDAM_YAZISIZ = {
+    ".card .box svg", ".card.sel .box svg", ".card.core .box",
+    ".btn:disabled", ".link:disabled", ".ctlbtn:disabled", '.link[aria-disabled="true"]', ".remember.off",
+}  # fmt: skip
+
+
+def test_KRITIK_INC_C34_SAYDAM_yazi_da_4_5():
+    """Karşıtlık testi `opacity`yi okumuyordu: güncelleme adımlarında bekleyen adım (.45) 4,2 : 1, hata ayrıntısı (.72) 4,2 : 1 iken yeşildi.
+    Saydam yazı da sayfa zemininde (`bg` … `bg2`; hata kutusunda üstündeki kırmızı tonla) ≥ 4,5 : 1."""
+    saydam = {}
+    for secici, govde in _kurallar():
+        m = re.search(r"(?<![\w-])opacity:\s*([\d.]+)", govde)
+        if m and secici not in ("from", "to") and "@keyframes" not in secici:
+            saydam[secici] = float(m.group(1))
+    assert set(saydam) == set(SAYDAM_YAZI) | SAYDAM_YAZISIZ, (
+        f"sınıflanmamış / artık olmayan saydam kural: {sorted(set(saydam) ^ (set(SAYDAM_YAZI) | SAYDAM_YAZISIZ))}"
+    )
+    satir_ici = [float(x) for x in re.findall(r'<p[^>]*style="[^"]*opacity:([\d.]+)', _yorumsuz())]
+    assert len(satir_ici) == 2, f"satır içi saydam yazı sayısı değişti: {satir_ici}"
+    olcum = [(s, saydam[s], _renk(r)) for s, r in SAYDAM_YAZI.items()] + [("<p>", o, _renk("fg")) for o in satir_ici]
+    dusuk = {}
+    for secici, o, yazi in olcum:
+        zeminler = [_renk("bg"), _renk("bg2")]
+        if secici.startswith("#error"):
+            zeminler = [_bindir(_renk("err"), 0.06, z) for z in zeminler]
+        en_az = min(_karsitlik(_bindir(yazi, o, z), z) for z in zeminler)
+        if en_az < 4.5:
+            dusuk[secici] = round(en_az, 2)
+    assert not dusuk, f"UX-065: saydamlık yazıyı okunaksız yapıyor (≥ 4,5 : 1 olmalı): {dusuk}"
+
+
+#: Renk adları / işlevleri: bildirim değerinde bunlardan biri varsa belirteç dışı renktir (`transparent`, `currentColor`, `none` serbest).
+ADLI_RENK = re.compile(
+    r"(?<![\w-])(?:hsla?|hwb|lab|lch|oklab|oklch|color)\(|(?<![\w#.-])(?:white|black|gr[ae]y|silver|red|maroon|orange|orangered|darkorange|"
+    r"yellow|gold|green|lime|olive|teal|aqua|cyan|turquoise|blue|navy|royalblue|dodgerblue|skyblue|slategr[ae]y|purple|violet|indigo|"
+    r"magenta|fuchsia|pink|hotpink|crimson|tomato|coral|salmon|brown|chocolate|tan|beige|ivory|snow|(?:light|dark|medium)[a-z]+)(?![\w-])"
+)
+
+
+def test_KRITIK_INC_C34_ADLI_renk_ve_hsl_de_yok():
+    """TD-7'nin öteki kör noktası: renk taraması yalnız `#…` ve `rgb()` görüyordu; `background: white` / `hsl(…)` yeşil geçerdi."""
+    assert all(ADLI_RENK.search(x) for x in ("1px solid orange", "hsl(210 50% 40%)", "white", "darkblue")), "tarama kör"
+    assert not any(ADLI_RENK.search(x) for x in ("var(--on-primary)", "transparent", "nowrap", "currentColor")), (
+        "tarama aşırı"
+    )
+    bildirimler = [b for _, g in _kurallar() for b in g.split(";")]
+    bildirimler += [b for s in re.findall(r'style="([^"]*)"', _yorumsuz()) for b in s.split(";")]
+    bildirimler += [": ".join(x) for x in re.findall(r'\.style\.(\w+)\s*=\s*"([^"]*)"', _yorumsuz())]
+    renkli = [
+        b.strip()
+        for b in bildirimler
+        if re.match(r"\s*(?:--|color|background|border|outline|fill|stroke|box-shadow|accent|caret)", b)
+    ]
+    assert len(renkli) > 100, f"yalnız {len(renkli)} bildirim okundu — düzenek kör"
+    yabanci = [b for b in renkli if ADLI_RENK.search(b.split(":", 1)[1])]
+    assert not yabanci, f"UX-065: belirteç yerine adlı renk / hsl: {yabanci}"
+
+
 @pytest.mark.parametrize("secici", [".btn", ".ctlbtn.primary", ".mbtn.primary", ".seg button.on", ".gstep .num"])
 def test_KRITIK_UX065_dolu_dugme_UYGULAMANIN_ana_dugmesi(secici):
     """Uygulamanın dolu düğmesi: `primaryStrong` zemin + beyaz yazı (UX-075, 5,4 : 1); başlatıcıda koyu yazılı turkuazdı."""

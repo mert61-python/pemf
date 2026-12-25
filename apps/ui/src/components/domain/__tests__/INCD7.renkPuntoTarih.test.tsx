@@ -125,6 +125,9 @@ it("son analiz özeti tarihi TEK yardımcıdan: yalnız gün verilen kayıtta g�
   });
   try {
     expect(sonAnalizOzeti({ created_at: "2026-09-10", result_summary: "Kapanma %42" })).toBe("0:0 · Kapanma %42");
+    // INC-C-34 (6) TD-5: CI jest'i UTC'de koşar, orada yukarıdaki iddia eski çağrıyla da yeşildi. Ortak yardımcının biçim seçenekleri saat
+    // diliminden bağımsız ayırt eder (eski çağrı seçeneksizdi).
+    expect(casus.mock.calls).toEqual([["tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" }]]);
   } finally {
     casus.mockRestore();
   }
