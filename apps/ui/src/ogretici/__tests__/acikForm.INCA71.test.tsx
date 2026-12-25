@@ -4,6 +4,7 @@
  * KUSUR: tek bölümlü ekranda başlıktaki "?" tanıtımı hemen açıyordu; tanıtım açılınca ekran yeniden kurulur (PemfApp: anahtar = tanıtım
  * nesli) → Hastalar'daki yarım form sessizce siliniyordu. KURAL: "?" ve "Tanıtımlar" listesi önce sorar; vazgeçilirse form olduğu gibi
  * kalır. Form yoksa hiçbir şey sorulmaz.
+ * INC-A-74 (5): ilk açılışta tanıtımı DİL SEÇİMİ açar → soru da orada sorulur (dil sorusu beklerken form açılabilir).
  * GERÇEK: PatientScreen + OgreticiProvider + "?" + liste + tanıtım deposu + ekranın nesille yeniden kurulması. SAHTE: ağ, onay penceresi.
  */
 let mockGercek: { snapshot: Record<string, unknown>; donanimBelirsiz: boolean };
@@ -193,6 +194,81 @@ describe("INC-A-71 (1) — açık form tanıtımla silinmez", () => {
     await formuDoldur(u);
     await act(async () => void o!.baslat("v1"));
     expect([mockConfirm.mock.calls.length, durum()]).toEqual([0, [true, "v1"]]);
+  });
+
+  describe("INC-A-74 (5) — ilk açılış: dil sorusu beklerken açılan form", () => {
+    const dilSorusunuAc = async () => {
+      await act(async () => void o!.baslat("v1", { ilkAcilis: true }));
+      expect([o!.durum.dilSorusu, tanitimDeposu.acikMi()]).toEqual([true, false]);
+    };
+    const dilSec = () => act(async () => o!.dilSecildi());
+    const hal = (u: Cizim) => [yazilan(u), o!.durum.dilSorusu, tanitimDeposu.acikMi()];
+
+    it("KRİTİK SIRA: dil seçilince önce sorulur; vazgeçilince form YERİNDE ve dil sorusu açık; yeniden seçip onaylayınca açılır", async () => {
+      const u = await ciz();
+      await dilSorusunuAc();
+      await formuDoldur(u);
+      const yanitla = bekleyenOnay();
+      await dilSec();
+      expect([mockConfirm.mock.calls, hal(u)]).toEqual([
+        [["Bu ekrandaki form kapanacak", expect.stringContaining("kaydetmediğiniz bilgiler silinir"), "Tanıtımı aç"]],
+        ["Zeytin", true, false],
+      ]);
+      await yanitla(false);
+      expect(hal(u)).toEqual(["Zeytin", true, false]);
+      await dilSec();
+      expect([mockConfirm.mock.calls.length, hal(u), durum()]).toEqual([2, [undefined, false, true], [true, "v1"]]);
+    });
+
+    it("form ÖNCEDEN açıksa tek kez sorulur — dil seçilince (dil sorusu formu kapatmaz)", async () => {
+      const u = await ciz();
+      await formuDoldur(u);
+      await dilSorusunuAc();
+      expect([mockConfirm.mock.calls.length, yazilan(u)]).toEqual([0, "Zeytin"]);
+      await dilSec();
+      expect([mockConfirm.mock.calls.length, durum()]).toEqual([1, [true, "v1"]]);
+    });
+
+    it("form yoksa sorulmaz, tanıtım hemen açılır", async () => {
+      await ciz();
+      await dilSorusunuAc();
+      await dilSec();
+      expect([mockConfirm.mock.calls.length, durum()]).toEqual([0, [true, "v1"]]);
+    });
+
+    it("KRİTİK SIRA: soru beklerken öğreticiden çıkıldıysa onay tanıtımı AÇMAZ, form yerinde", async () => {
+      const u = await ciz();
+      await dilSorusunuAc();
+      await formuDoldur(u);
+      const yanitla = bekleyenOnay();
+      await dilSec();
+      act(() => o!.cik());
+      await yanitla(true);
+      expect([yazilan(u), durum()]).toEqual(["Zeytin", [false, null]]);
+      await dilSec(); // çıkıştan SONRA gelen dil yanıtı (sunucu yavaş) boşuna sormaz
+      expect(mockConfirm).toHaveBeenCalledTimes(1);
+    });
+
+    it("KRİTİK SIRA: soru beklerken GERÇEK kart çalışmaya başladıysa onaylansa da tanıtım açılmaz, form yerinde; kart zaten çalışıyorsa hiç sorulmaz", async () => {
+      const u = await ciz();
+      await dilSorusunuAc();
+      await formuDoldur(u);
+      const yanitla = bekleyenOnay();
+      await dilSec();
+      mockGercek = { snapshot: { activeTreatment: { isActive: true } }, donanimBelirsiz: false };
+      u.rerender(<Agac />);
+      await yanitla(true);
+      expect([yazilan(u), durum()]).toEqual(["Zeytin", [false, null]]);
+
+      mockGercek = { snapshot: {}, donanimBelirsiz: false };
+      u.rerender(<Agac />);
+      await dilSorusunuAc();
+      mockGercek = { snapshot: { activeTreatment: { isActive: true } }, donanimBelirsiz: false };
+      u.rerender(<Agac />);
+      mockConfirm.mockClear();
+      await dilSec();
+      expect([mockConfirm.mock.calls.length, yazilan(u), durum()]).toEqual([0, "Zeytin", [false, null]]);
+    });
   });
 
   it("İngilizce arayüzde soru İngilizcedir", async () => {

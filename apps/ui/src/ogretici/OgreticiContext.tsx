@@ -138,20 +138,29 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
       sonBaslatRef.current = null;
     };
   }, [baslatSimdi]);
+  // INC-A-74 (5): ilk açılışta (`ilkAcilis`) tanıtımı DİL SEÇİMİ açar → soru burada değil `dilSecildi`de sorulur (dil sorusu formu kapatmaz).
   const soruluyorRef = useRef(false);
-  const baslat = useCallback<typeof baslatSimdi>(
-    (bolumId, secenek) => {
-      if (engel || !acikFormVarMi() || tanitimDeposu.acikMi()) return baslatSimdi(bolumId, secenek);
-      if (soruluyorRef.current) return null;
+  const formuSor = useCallback(
+    (onaylandi: () => void) => {
+      if (soruluyorRef.current) return;
       soruluyorRef.current = true;
       void platformConfirm(t("ogretici.form.baslik"), t("ogretici.form.govde"), t("ogretici.form.ac")).then((evet) => {
         soruluyorRef.current = false;
-        const sonuc = evet ? sonBaslatRef.current?.(bolumId, secenek) : null;
+        if (evet) onaylandi();
+      });
+    },
+    [t],
+  );
+  const baslat = useCallback<typeof baslatSimdi>(
+    (bolumId, secenek) => {
+      if (engel || secenek?.ilkAcilis || !acikFormVarMi() || tanitimDeposu.acikMi()) return baslatSimdi(bolumId, secenek);
+      formuSor(() => {
+        const sonuc = sonBaslatRef.current?.(bolumId, secenek);
         if (sonuc && sonuc !== "seritYok") emitToast(engelMetni(t, sonuc), "info");
       });
       return null;
     },
-    [baslatSimdi, engel, t],
+    [baslatSimdi, engel, formuSor, t],
   );
 
   // INC-A-61 (1): dil seçimi sunucuyu bekler (≤ 8 sn) → yanıt geldiğinde O ANKİ durum okunur (eski çizimin kapanışı değil). Beklerken çıkıldıysa
@@ -164,12 +173,17 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
     };
   }, [durum, engel]);
   const dilSecildi = useCallback(() => {
-    const { bekleyen, engel: sonEngel } = sonHalRef.current;
-    if (!bekleyen) return;
-    if (tanitimDeposu.ac(sonEngel, ornekDil()) !== null) return gonder({ tur: "cik" });
-    sahneyiKur(bekleyen.bolum!, bekleyen.adim);
-    gonder({ tur: "dilSecildi" });
-  }, [ornekDil, sahneyiKur]);
+    const ac = () => {
+      const { bekleyen, engel: sonEngel } = sonHalRef.current;
+      if (!bekleyen) return;
+      if (tanitimDeposu.ac(sonEngel, ornekDil()) !== null) return gonder({ tur: "cik" });
+      sahneyiKur(bekleyen.bolum!, bekleyen.adim);
+      gonder({ tur: "dilSecildi" });
+    };
+    // Vazgeçilirse form yerinde, dil sorusu açık kalır.
+    if (sonHalRef.current.bekleyen && !sonHalRef.current.engel && acikFormVarMi()) formuSor(ac);
+    else ac();
+  }, [formuSor, ornekDil, sahneyiKur]);
 
   // INC-A-64 (2): GÖSTERİM KİPİ — istek profil seçim ekranından (tek kullanımlık) gelir; dil sorusu yok (o ekranda dil düğmesi var).
   // Bağımlılık dizisi bilinçli yok: istek ilk çizimin etkisinde alınır ve o çizimin değerleriyle (cihaz, engel, dil) başlatılır.
