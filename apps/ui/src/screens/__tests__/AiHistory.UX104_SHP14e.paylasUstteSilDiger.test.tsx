@@ -80,3 +80,15 @@ it("UX-104: '⋯' ikinci basışta kapanır (sil yine gizli)", async () => {
   await act(async () => { fireEvent.press(u.getByTestId("ai-diger-8")); });
   expect(u.queryByLabelText(T("ai.gecmis.kaydiSilEtiketi", { ad: "Ağrı Analizi (FGS)" }))).toBeNull();
 });
+
+/** INC-B-48 (6) (Y737): eski kayıtta modül adı yok → ekran okuyucu "undefined kaydını sil" değil, modülün kimliğini okur; silinen O kayıttır. */
+it.each([["alan yok", undefined], ["null", null], ["boş", ""]])("KRİTİK: modül adı olmayan kayıtta (%s) paylaş ve sil düğmeleri modül kimliğiyle adlanır", async (_ad, module_label) => {
+  const u = await ekran([kayit(9, { module_label })]);
+  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kayitEtiketi", { ad: "landmark", acik: "" }))); });
+  await act(async () => { fireEvent.press(u.getByTestId("ai-diger-9")); });
+  expect(u.getByTestId("ai-paylas-9").props.accessibilityLabel).toBe("landmark sonucunu paylaş");
+  const sil = u.queryByLabelText("landmark kaydını sil");
+  expect(sil).not.toBeNull();
+  await act(async () => { fireEvent.press(sil!); });
+  expect(mockApiPost).toHaveBeenCalledWith("/ai/log/delete", { id: 9, operator_email: "a@x.com" }, null);
+});
