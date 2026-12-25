@@ -25,6 +25,7 @@
     "guvenlik": "Safety",
     "seans": "Session"
   },
+  "sinir": "These notifications may not arrive while the phone is locked, or when the app is closed or has been in the background for a while; watch a running session at the device.",
   "tekrar": "({{sayi}} times)",
   "yeniSurum": "A new version is ready: {{surum}}. Open the app to install it; nothing is installed without your approval."
 }

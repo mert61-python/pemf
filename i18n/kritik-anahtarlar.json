@@ -3819,6 +3819,13 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "bildirim.sinir",
+   "tur": "seans",
+   "kaynak": "apps/ui/src/components/bildirim/BildirimlerKarti.tsx",
+   "aciklama": "INC-D-81 (3): telefon kilitliyken / uygulama arkadayken bildirim gelmeyebilir — süren seans cihazın başında izlenir (izin kartı + Ayarlar)"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "bildirim.baglanti.koptu",
    "tur": "seans",
    "kaynak": "apps/ui/src/hooks/useBaglantiBildirimi.ts",

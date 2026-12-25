@@ -63,6 +63,8 @@ export function BildirimIzinKarti({
         {t("bildirim.izin.baslik")}
       </Text>
       <Text style={styles.metin}>{t("bildirim.izin.neden")}</Text>
+      {/* INC-D-81 (3): haberin sınırı. Ayarlar'da aynı cümle hemen alttaki `BildirimlerKarti`nda — iki kez yazılmaz. */}
+      {seansEkrani ? <Text style={styles.metin}>{t("bildirim.sinir")}</Text> : null}
       {suruste ? (
         <Text style={styles.uyari} testID="bildirim-izin-suruste">
           {t("bildirim.izin.suruste")}

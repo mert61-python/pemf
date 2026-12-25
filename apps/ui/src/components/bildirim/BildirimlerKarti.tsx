@@ -42,6 +42,8 @@ export function BildirimlerKarti({ mod }: { mod: string | null | undefined }) {
         {t("bildirim.ayar.baslik")}
       </Text>
       <Text style={styles.aciklama}>{t("bildirim.ayar.aciklama")}</Text>
+      {/* INC-D-81 (3) (Y731): telefon kilitliyken / uygulama arkadayken bağlantı kapanır → haber gelmeyebilir; söz koşulsuz verilmez. */}
+      <Text style={styles.sinir} testID="bildirim-sinir">{t("bildirim.sinir")}</Text>
       {satirlar.map((k) => (
         <View key={k} style={styles.satir}>
           <Text style={styles.etiket}>{etiket(k)}</Text>
@@ -67,6 +69,7 @@ const styles = StyleSheet.create({
   kart: { gap: rs(8), marginTop: spacing.md },
   baslik: { color: colors.text, fontSize: rf(15), fontWeight: "700" },
   aciklama: { color: colors.textMuted, fontSize: rf(12) },
+  sinir: { color: colors.text, fontSize: rf(13) },
   satir: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: touch.min },
   etiket: { flex: 1, color: colors.text, fontSize: rf(14) },
   uyari: { color: colors.warning, fontSize: rf(13), fontWeight: "700" },

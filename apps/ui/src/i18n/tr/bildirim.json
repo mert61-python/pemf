@@ -25,6 +25,7 @@
     "guvenlik": "Güvenlik",
     "seans": "Seans"
   },
+  "sinir": "Telefon kilitliyken, uygulama kapalıyken ya da bir süredir arkadayken bu haberler gelmeyebilir; süren seansı cihazın başında izleyin.",
   "tekrar": "({{sayi}} kez)",
   "yeniSurum": "Yeni sürüm hazır: {{surum}}. Kurmak için uygulamayı açın; siz onaylamadan kurulmaz."
 }

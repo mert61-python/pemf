@@ -3,6 +3,11 @@
  * SHP-22 (D:G6a) — İzin kartı (izin İLK seansta, NEDENİ söylenerek; sistem penceresi YALNIZ "İzin ver"le) + Bildirimler kartı (kanal
  * anahtarları; Güvenlik kapatılınca KRİTİK uyarı TR + EN; "2 dk kala" Seans kapalıyken pasif). Ekrana bağlantı: SettingsBolumleri.SHP22.
  */
+let mockCanli: Record<string, unknown> | null = null;
+jest.mock("@/context/LiveDataContext", () => {
+  const asil = jest.requireActual("@/context/LiveDataContext");
+  return { ...asil, useLiveData: () => mockCanli ?? asil.useLiveData() };
+});
 import React from "react";
 import { AppState, Linking } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
@@ -26,6 +31,7 @@ function mod(durum: Record<string, unknown>, istek: Record<string, unknown> = { 
 }
 
 beforeEach(async () => {
+  mockCanli = null;
   await AsyncStorage.clear();
 });
 afterEach(async () => {
@@ -202,5 +208,37 @@ describe("BildirimlerKarti — profil (X-G6a-3, D:G6a2)", () => {
     await act(async () => undefined);
     expect(u.getByText("Bilgi (analiz hazır, yeni sürüm)")).toBeTruthy();
     expect(u.getByText("Seans (bitti, 2 dk kaldı, kabin sensörü)")).toBeTruthy();
+  });
+});
+
+describe("INC-D-81 (3) (Y731) — haberin SINIRI söylenir: uygulama arkadayken bağlantı kapanır, bildirim gelmez", () => {
+  const SINIR = {
+    tr: "Telefon kilitliyken, uygulama kapalıyken ya da bir süredir arkadayken bu haberler gelmeyebilir; süren seansı cihazın başında izleyin.",
+    en: "These notifications may not arrive while the phone is locked, or when the app is closed or has been in the background for a while; watch a running session at the device.",
+  };
+
+  it.each(["tr", "en"] as const)("KRİTİK (%s): Seans ekranındaki izin kartı ve Ayarlar kartı sınırı AYNI cümleyle söyler; Ayarlar'da bir kez", async (d) => {
+    __bayrakTestiAyarla(d === "en" ? true : null);
+    await act(async () => {
+      await dilSec(d, depo);
+    });
+    mockCanli = { wsConnected: true, haveRealData: true, snapshot: { stm: "online", coils: [] } };
+    const izinMod = mod({ granted: false, status: "undetermined" });
+    const seans = render(<BildirimIzinKarti mod={izinMod} seansEkrani />);
+    await act(async () => undefined);
+    expect(seans.queryAllByText(SINIR[d])).toHaveLength(1);
+    expect(seans.getByText(i18n.t("bildirim.izin.neden"))).toBeTruthy(); // neden + sınır birlikte
+    const ayarlar = render(<><BildirimIzinKarti mod={izinMod} /><BildirimlerKarti mod="veterinarian" /></>);
+    await act(async () => undefined);
+    expect(ayarlar.getByText(i18n.t("bildirim.izin.neden"))).toBeTruthy();
+    expect(ayarlar.queryAllByText(SINIR[d])).toHaveLength(1);
+  });
+
+  it.each(["veterinarian", "researcher", "pet_owner"])("KRİTİK: %s — Ayarlar kartı sınırı Güvenlik kapalıyken de söyler (iki cümle çelişmez)", async (m) => {
+    await tercihleriYaz({ ...VARSAYILAN_TERCIHLER, guvenlik: false });
+    const u = render(<BildirimlerKarti mod={m} />);
+    await act(async () => undefined);
+    expect(u.queryAllByText(SINIR.tr)).toHaveLength(1);
+    expect(u.queryByTestId("bildirim-guvenlik-kapali-uyari") !== null).toBe(m !== "pet_owner");
   });
 });
