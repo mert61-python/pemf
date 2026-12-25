@@ -32,7 +32,8 @@ def test_KRITIK_INCD43_kutu_GERCEK_menu_yollarini_soyler_TR_EN():
         hastalar, gecmis, yz = kabuk["menu"]["hastalar"], kabuk["menu"]["gecmis"], kabuk["gecmis"]["yapayZeka"]
         sec, tumu, gsil = hasta["liste"]["sec"], hasta["sil"]["tumunuSil"], _ui(dil, "ai")["gecmis"]["gecmisiSil"]
         assert f"{hastalar} → {sec} → '{tumu}'" in k, (dil, k[-160:])
-        assert f"{gecmis} › {yz} → '{gsil}'" in k, (dil, k[-160:])
+        # INC-C-32 (D:G6b): "Geçmişi Sil" yalnız "Seç" kipinde çizilir (UX-076, `AiHistoryScreen`) → adım yolda söylenir
+        assert f"{gecmis} › {yz} › {sec} → '{gsil}'" in k, (dil, k[-160:])
         assert not re.search(r"AI Geçmişi|AI History", k), f"{dil}: olmayan 'AI Geçmişi' menüsü: {k[-160:]}"
 
 

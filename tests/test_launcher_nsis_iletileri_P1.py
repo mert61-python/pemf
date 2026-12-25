@@ -38,7 +38,7 @@ GOLDEN_TR = {
     "estopDogrulanamadiKutu": "PEMF: bobin acil-durdurma DOĞRULANAMADI ($0).$\\r$\\n$\\r$\\nBobinleri ELLE kontrol edin (cihaz üzerindeki göstergeler / fiziksel kapatma).$\\r$\\n$\\r$\\nAyrıntı: $1$\\r$\\nKayıt: $PEMF_VeriKoku\\logs\\uninstall_estop.log",
     "estopDogrulandi": "PEMF: bobin E-stop DOĞRULANDI — $1",
     "estopGonderiliyor": "PEMF: aktif seans güvenliği — bobinlere E-stop gönderiliyor (port $2)…",
-    "kaldirildiKutu": "PEMF Vet kaldırıldı.$\\r$\\n$\\r$\\nHASTA KAYITLARI, SEANS GEÇMİŞİ ve AI ANALİZ GEÇMİŞİ SİLİNMEDİ.$\\r$\\nTıbbi kayıt oldukları için kaldırma sırasında korunurlar.$\\r$\\n$\\r$\\nKonum:$\\r$\\n$PEMF_VeriKoku$\\r$\\n$\\r$\\nKalıcı silmek isterseniz bu klasörü elle silin ya da yeniden kurup uygulama içinden silin (Hastalar → Seç → 'Tümünü Sil', Geçmiş › Yapay zekâ → 'Geçmişi Sil').",  # K-C26 / INC-D-43: gerçek menü yolu (Y640 / Y651)
+    "kaldirildiKutu": "PEMF Vet kaldırıldı.$\\r$\\n$\\r$\\nHASTA KAYITLARI, SEANS GEÇMİŞİ ve AI ANALİZ GEÇMİŞİ SİLİNMEDİ.$\\r$\\nTıbbi kayıt oldukları için kaldırma sırasında korunurlar.$\\r$\\n$\\r$\\nKonum:$\\r$\\n$PEMF_VeriKoku$\\r$\\n$\\r$\\nKalıcı silmek isterseniz bu klasörü elle silin ya da yeniden kurup uygulama içinden silin (Hastalar → Seç → 'Tümünü Sil', Geçmiş › Yapay zekâ › Seç → 'Geçmişi Sil').",  # K-C26 / INC-D-43 / INC-C-32: gerçek menü yolu (Y640 / Y651 / Y720)
     "kayitlarKorundu": "PEMF: Hasta kayıtları, seans geçmişi ve AI analiz geçmişi KORUNDU (tıbbi kayıt) — $PEMF_VeriKoku",
     # 18K K1 (İG-8.27 NSIS ikizi): port dosyası geçersizken STOP artık ATLANMAZ — varsayılan port denenir; ileti gerçeği söyler.
     "portGecersiz": "PEMF: backend.port geçersiz ('$1') — varsayılan port deneniyor.",
