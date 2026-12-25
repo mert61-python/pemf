@@ -177,6 +177,23 @@ describe("INC-A-49 — UX-001 (+087) Ana Ekran'da da: gözlem notu pencere DEĞ�
     expect(pencere(u)?.session).toMatchObject({ patientName: "Pamuk", dbSessionId: 43 });
   });
 
+  it("KRİTİK SIRA (INC-A-76 (6)): biten seanstan sonra kenarsız geçişte 'önceki ad' BİTEN seansınki değil, son seansınkidir", () => {
+    const goster = (isActive: boolean, dbSessionId: number, name: string) => {
+      mockKanca = { isActive, treatment: isActive ? TEDAVI : null, dbSessionId, durdurmaTeyitsiz: () => false };
+      mockSnap = anlik({ coils: bobinler(isActive), patient: { name, species: "Kedi" } });
+      return <DashboardScreen />;
+    };
+    const u = render(goster(true, 41, "Pamuk"));
+    u.rerender(goster(false, 41, ""));
+    u.rerender(goster(true, 42, "Mia"));
+    u.rerender(goster(true, 43, "Mia")); // bayrak düşmeden yeni seans; ad henüz eskisinin
+    u.rerender(goster(true, 43, ""));
+    kartDurdur(u);
+    u.rerender(goster(false, 43, ""));
+    fireEvent.press(u.getByTestId("ana-gozlem-satiri-ac"));
+    expect(pencere(u)?.session).toMatchObject({ patientName: "", dbSessionId: 43 });
+  });
+
   it("KARŞIT: teyitsiz durdurma ve ACİL DURDUR mandalı → satır da pencere de YOK", () => {
     const t = durdur({ teyitsiz: true });
     expect(satir(t)).toBeNull();

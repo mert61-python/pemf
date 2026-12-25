@@ -17,10 +17,15 @@ let mockSnap: any;
 let mockGercek: any;
 let mockOp: any;
 const mockConfirm = jest.fn(async () => true);
+/** Çıkışın onaydan SONRAKİ taze okuması (`hesapGecisi.onaySonrasiEngel`). */
+const mockApiGet = jest.fn(async (_yol: string): Promise<unknown> => null);
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => mockAuth }));
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: mockSnap, gercekSnapshot: mockGercek, donanimBelirsiz: false }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => mockOp }));
-jest.mock("@/services/apiClient", () => ({ platformConfirm: (...a: unknown[]) => (mockConfirm as any)(...a) }));
+jest.mock("@/services/apiClient", () => ({
+  platformConfirm: (...a: unknown[]) => (mockConfirm as any)(...a),
+  apiGet: (yol: string) => mockApiGet(yol),
+}));
 jest.mock("@/services/supabaseAuth", () => ({
   supabaseAuth: { auth: {} },
   oturumDeposu: { getItem: async () => null, setItem: async () => undefined, removeItem: async () => undefined },
@@ -43,6 +48,7 @@ const SEANSTA = { coils: [{ id: 1, running: true }], activeTreatment: { isActive
 beforeEach(() => {
   sira.length = 0;
   mockConfirm.mockClear();
+  mockApiGet.mockReset().mockResolvedValue(BOSTA);
   mockSnap = BOSTA;
   mockGercek = undefined;
   mockOp = { multiUser: true, active: { email: "dr.x@klinik.com" }, lock: jest.fn(() => sira.push("lock")) };
@@ -93,9 +99,20 @@ it("KRİTİK (INC-A-74 (4)) tanıtımda örnek seans sürer, gerçek kart boşta
   const { u } = ciz();
   expect(u.queryByTestId("hesap-menusu-engel")).toBeNull();
   await act(async () => { fireEvent.press(u.getByLabelText("a@klinik.com hesabından çık")); });
-  expect(mockAuth.hesaptanCik).toHaveBeenCalledWith("a@klinik.com");
+  expect([mockApiGet.mock.calls, mockAuth.hesaptanCik.mock.calls]).toEqual([[["/dashboard-snapshot"]], [["a@klinik.com"]]]);
   await act(async () => { fireEvent.press(u.getByLabelText("b@klinik.com hesabına geç")); });
   expect(mockAuth.hesabaGec).toHaveBeenCalledWith("b@klinik.com");
+  await act(async () => { fireEvent.press(u.getByLabelText("Hesap ekle")); });
+  expect(mockAuth.hesapEkle).toHaveBeenCalledTimes(1);
+});
+
+it("KRİTİK SIRA (INC-A-76 (6)): onay penceresi açıkken GERÇEK seans başladıysa hesaptan çıkılmaz", async () => {
+  mockSnap = SEANSTA; // tanıtımın örnek seansı
+  mockGercek = BOSTA;
+  mockApiGet.mockResolvedValue(SEANSTA); // onaydan sonraki taze okuma: gerçek kart çalışıyor
+  const { u } = ciz();
+  await act(async () => { fireEvent.press(u.getByLabelText("a@klinik.com hesabından çık")); });
+  expect([mockConfirm.mock.calls.length, mockAuth.hesaptanCik.mock.calls.length]).toEqual([1, 0]);
 });
 
 it("KRİTİK (INC-A-74 (4)) tanıtımda örnek kart boşta, GERÇEK seans sürer → kilit KALIR ve neden yazılı", async () => {

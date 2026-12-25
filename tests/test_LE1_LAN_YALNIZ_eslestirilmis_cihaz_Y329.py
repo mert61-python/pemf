@@ -291,6 +291,25 @@ def test_KARSIT_STOP_disi_donanim_komutu_eslesmemis_LANdan_401(o, donanim):
     assert o.c(LAN).post("/api/session/start", json={}).status_code == 401
 
 
+@pytest.mark.parametrize("adres,bas", [(LAN, {}), (TUNEL_SOKET, TUNEL)], ids=["lan", "tunel"])
+@pytest.mark.parametrize(
+    "yontem,yol",
+    [
+        ("GET", "/api/dashboard-snapshot"),
+        ("POST", "/api/session/start"),
+        ("POST", "/api/coil/batch"),
+        ("POST", "/api/coil/1/control"),
+    ],
+)
+def test_KRITIK_INC_A76_canli_veri_ve_baslatma_eslesmemis_401(o, donanim, yontem, yol, adres, bas):
+    """Arayüz "sunucu bu telefonu reddetti" kararını YALNIZ bu dört uçtan öğrenir (`tanitimGecidi.ts` KIMLIK_ISTEYEN, INC-A-73): biri
+    anahtarsız açılırsa eşleşmemiş telefonda öğreticinin örnek Durdur'u cihazda süren gerçek seansı bitirir."""
+    r = o.c(adres).request(
+        yontem, yol, headers=bas, json={"coil_ids": [1], "start": True} if yontem == "POST" else None
+    )
+    assert r.status_code == 401, (yol, r.status_code, r.text[:200])
+
+
 # ── tünel kuralı AYNI ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 

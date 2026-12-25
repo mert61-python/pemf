@@ -186,6 +186,13 @@ describe("eşleşmiş telefon — INC-A-69 (2) korunur", () => {
   });
 });
 
+it("KRİTİK (INC-A-76 (6)): örnek seans sürerken canlı veri okuması `gercek` istenmese de GERÇEK cihazdan gelir (hesaptan çıkış ona bakar)", async () => {
+  tanitimDeposu.ac(null, DIL);
+  await ornekSeans();
+  fetchMock.mockResolvedValueOnce(yanit(200, { gercek: true }));
+  expect(await apiGet("/dashboard-snapshot", null, { silent: true })).toEqual({ gercek: true }); // `hesapGecisi.onaySonrasiEngel`
+});
+
 describe("INC-A-74 (1) — gerçeğe giden durdurma isteği", () => {
   afterEach(() => jest.useRealTimers());
   const sonIstek = () => fetchMock.mock.calls.at(-1)![1] as RequestInit;
