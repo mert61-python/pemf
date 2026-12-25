@@ -899,8 +899,9 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
       // bağlantı rozeti (`connectionQuality`), `donanimBelirsiz`, teyit / mandal ve ACİL DURDUR gerçek veriden. `telemetryStale` zaten yalnız gerçek
       // seans / bobin sürerken doğrudur — o durumda tanıtım kapanır.
       wsConnected: tanitimEtkin || wsConnected,
-      unreadCount,
-      markAllRead,
+      // INC-A-71 (5): tanıtımda bildirim listesi örnektir (boş) → rozet 0; "okundu" görülmemiş gerçek uyarılara dokunmaz.
+      unreadCount: tanitimEtkin ? 0 : unreadCount,
+      markAllRead: tanitimEtkin ? () => undefined : markAllRead,
       clearNotifications,
       refresh,
       connectionQuality,
