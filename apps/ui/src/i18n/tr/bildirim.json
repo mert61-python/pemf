@@ -11,7 +11,7 @@
   },
   "baglanti": {
     "dondu": "Telefon cihaza yeniden bağlandı. Seansın güncel durumu uygulamada.",
-    "koptu": "Telefonun cihazla bağlantısı koptu. Seans bilgisayarda sürüyor; telefon yeniden bağlanıyor. Durdurmak gerekirse cihazın başında ACİL DURDUR'a basın."
+    "koptu": "Telefonun cihazla bağlantısı koptu. Son bilgiye göre seans sürüyordu; güncel durum için uygulamayı açın. Durdurmak gerekirse cihazın başında ACİL DURDUR'a basın."
   },
   "izin": {
     "baslik": "Bildirim izni",

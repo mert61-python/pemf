@@ -8,7 +8,7 @@
  * `null` döner. Gösterme `bildirimKoprusu.ts`'te (expo-notifications'ı içe alan TEK dosya), abonelik `useCihazBildirimi`'de.
  *
  * KURALLAR (BLD-K):
- *  · ev sahibi profiline (pet_owner) cihaz bildirimi GİTMEZ — yalnız BLD-10 (analiz bitti, G6b) · profil seçilmemişse (null) GİTMEZ;
+ *  · ev sahibi profiline (pet_owner) cihaz bildirimi GİTMEZ — yalnız BLD-10 (analiz bitti) · profil seçilmemişse (null) GİTMEZ;
  *  · kanal tercihi (Ayarlar › Bildirimler, `BildirimlerKarti`): Seans / Bilgi kapatılabilir; Güvenlik de kapatılabilir ama kart UYARIR;
  *    BLD-5 ("seansa 2 dk kaldı") ayrıca seçimli, varsayılan AÇIK;
  *  · uygulama ÖNDEYKEN yalnız Güvenlik telefona düşer (Seans / Bilgi zilde zaten görünür);
@@ -40,10 +40,10 @@ export interface BildirimTercihleri {
 
 export const VARSAYILAN_TERCIHLER: BildirimTercihleri = { guvenlik: true, seans: true, bilgi: true, ikiDakika: true };
 
-/** Ev sahibine giden TEK tür (BLD-10, G6b ai_router kancası). */
+/** Ev sahibine giden TEK tür (BLD-10; kaynak `ai_router`). */
 export const EV_SAHIBINE_GIDEN_TURLER: ReadonlySet<string> = new Set(["BLD-10"]);
 
-/** Dokununca açılacak ekran (bağlama G6b'de; burada yalnız hedef adı). */
+/** Dokununca açılacak ekranın adı (`bildirimKoprusu.dokunmaDinle` okur). */
 export type BildirimHedefi = "kontrol" | "eslesme" | "gecmis";
 const HEDEFLER: Record<string, BildirimHedefi> = { "BLD-8": "eslesme", "BLD-10": "gecmis" };
 

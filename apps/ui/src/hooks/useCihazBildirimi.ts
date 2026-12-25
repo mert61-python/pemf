@@ -57,7 +57,7 @@ export function useCihazBildirimi(canli: CanliBildirimKaynagi, mod: ExpoBildirim
     if (mod) void kanallariKur(baglamRef.current.t, mod);
   }, [mod, i18n.language]);
 
-  const gonder = useCallback(async (b: CihazBildirimi): Promise<boolean> => {
+  const gonder = useCallback(async (b: CihazBildirimi, gecikmeSn?: number): Promise<boolean> => {
     const c = baglamRef.current;
     const karar = mod && bildirimKarari(b, {
       mod: etkinProfil(),
@@ -67,7 +67,7 @@ export function useCihazBildirimi(canli: CanliBildirimKaynagi, mod: ExpoBildirim
       t: c.t,
       gizliAdlar: [c.ad, c.sahip],
     });
-    return karar ? bildirimGoster(karar, mod) : false;
+    return karar ? bildirimGoster(karar, mod, gecikmeSn) : false;
   }, [mod]);
 
   useEffect(() => {
@@ -75,10 +75,12 @@ export function useCihazBildirimi(canli: CanliBildirimKaynagi, mod: ExpoBildirim
     return cihazBildirimiDinle((b: CihazBildirimi) => void gonder(b));
   }, [mod, cihazBildirimiDinle, gonder]);
 
-  const seansSuruyor = gercek.activeTreatment?.isActive === true;
+  const seans = gercek.activeTreatment;
+  const seansSuruyor = seans?.isActive === true;
   useBaglantiBildirimi({
     bagli: wsConnected, seansSuruyor, onPlanda, t, gonder,
-    kaldir: (kimlik) => void bildirimKaldir(kimlik, mod),
+    kalanSn: seansSuruyor && seans.durationSec > 0 ? seans.durationSec - seans.elapsedSec : null,
+    kaldir: (kimlik) => bildirimKaldir(kimlik, mod),
   });
   useYeniSurumBildirimi({
     onPlanda, t, gonder,

@@ -190,14 +190,29 @@ it("KRİTİK (BLD-9): bağlantı + GERÇEK seans durumu kancaya gider; telefonun
   await act(async () => undefined);
   expect([mockBaglanti.bagli, mockBaglanti.seansSuruyor, mockBaglanti.onPlanda]).toEqual([false, true, false]);
   await expect(mockBaglanti.gonder(yerel())).resolves.toBe(true);
-  expect(mockGoster).toHaveBeenLastCalledWith(expect.objectContaining({ identifier: "pemf-yerel-baglanti", kanalId: "pemf-seans", govde: "koptu" }), MOD);
+  expect(mockGoster).toHaveBeenLastCalledWith(expect.objectContaining({ identifier: "pemf-yerel-baglanti", kanalId: "pemf-seans", govde: "koptu" }), MOD, undefined);
   mockMod = "pet_owner";
   h.rerender({});
   await expect(mockBaglanti.gonder(yerel())).resolves.toBe(false);
   expect(mockGoster).toHaveBeenCalledTimes(1);
-  mockBaglanti.kaldir("yerel-baglanti");
+  await expect(mockBaglanti.gonder(yerel(), 30)).resolves.toBe(false); // ev sahibi: gecikmeli de gitmez
+  await mockBaglanti.kaldir("yerel-baglanti");
   expect(mockKaldir).toHaveBeenCalledWith("yerel-baglanti", MOD);
   h.unmount();
+});
+
+it("KRİTİK (BLD-9): planlanan bitişe kalan süre kancaya gider; seans yoksa ya da süre bilinmiyorsa null", async () => {
+  const kalan = async (activeTreatment: Record<string, unknown> | undefined) => {
+    mockCanli = { gercekSnapshot: { activeTreatment } };
+    const h = renderHook(() => useCihazBildirimi(canli(), MOD));
+    await act(async () => undefined);
+    h.unmount();
+    return mockBaglanti.kalanSn;
+  };
+  expect(await kalan({ isActive: true, durationSec: 600, elapsedSec: 45 })).toBe(555);
+  expect(await kalan({ isActive: true, durationSec: 0, elapsedSec: 45 })).toBeNull();
+  expect(await kalan({ isActive: false, durationSec: 600, elapsedSec: 45 })).toBeNull();
+  expect(await kalan(undefined)).toBeNull();
 });
 
 it("KRİTİK (BLD-11): seans, çalışan bobin ya da bilinmeyen kart durumu 'meşgul'dür; boştayken değil", async () => {

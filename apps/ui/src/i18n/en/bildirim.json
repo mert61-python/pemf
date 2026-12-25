@@ -11,7 +11,7 @@
   },
   "baglanti": {
     "dondu": "The phone is connected to the device again. See the app for the current session status.",
-    "koptu": "The phone lost its connection to the device. The session continues on the computer; the phone is reconnecting. If you need to stop it, press EMERGENCY STOP at the device."
+    "koptu": "The phone lost its connection to the device. At last contact the session was still running; open the app to see its current status. If you need to stop it, press EMERGENCY STOP at the device."
   },
   "izin": {
     "baslik": "Notification permission",

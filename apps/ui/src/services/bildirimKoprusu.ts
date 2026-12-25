@@ -3,7 +3,7 @@
  * SHP-22 (D:G6a) — expo-notifications KÖPRÜSÜ: paketi İÇE ALAN TEK DOSYA (kapı `cihazBildirimi.bulutPushYok.test.ts`).
  * =============================================================================================================
  *  · YALNIZ Android'de yüklenir (tembel `require`): web'de paket `UnavailabilityError` atar / uyarı basar, iOS derlenmiyor (K-d9).
- *  · YEREL bildirim: `scheduleNotificationAsync` + `trigger: { channelId }` (hemen). Bulut push / jeton kaydı YOK (Y566) — push jeton
+ *  · YEREL bildirim: `scheduleNotificationAsync` + `trigger: { channelId }` (hemen) ya da `timeInterval` (telefonun alarmı, BLD-9). Bulut push / jeton kaydı YOK (Y566) — push jeton
  *    API'leri bu dosyada da ÇAĞRILMAZ; kapı kaynakta yasaklar.
  *  · Üç kanal (BLD-K): Güvenlik (yüksek, sesli) · Seans (varsayılan) · Bilgi (düşük, sessiz).
  *  · HİÇBİR işlev fırlatmaz: bildirim bir KOLAYLIKTIR, ACİL DURDUR / seans akışını bozamaz (hata günlüğe, sonuç `false` / durum).
@@ -18,6 +18,7 @@ export interface ExpoBildirimModulu {
   setNotificationHandler: (h: unknown) => void;
   setNotificationChannelAsync: (id: string, kanal: Record<string, unknown>) => Promise<unknown>;
   scheduleNotificationAsync: (istek: Record<string, unknown>) => Promise<string>;
+  cancelScheduledNotificationAsync: (identifier: string) => Promise<void>;
   dismissNotificationAsync: (identifier: string) => Promise<void>;
   getPermissionsAsync: () => Promise<{ granted?: boolean; status?: string; canAskAgain?: boolean }>;
   requestPermissionsAsync: () => Promise<{ granted?: boolean; status?: string; canAskAgain?: boolean }>;
@@ -55,8 +56,14 @@ function _onem(mod: ExpoBildirimModulu, kanal: BildirimKanali): number {
 export async function kanallariKur(t: Ceviri, mod: ExpoBildirimModulu | null = expoBildirimModulu()): Promise<boolean> {
   if (!mod) return false;
   try {
+    // Bu işleyici YALNIZ uygulama öndeyken sorulur: `bildirimKarari`yle aynı kural — önde telefona yalnız Güvenlik düşer. Alarmla
+    // planlanmış haber (BLD-9) karardan SONRA, uygulama öne gelmişken çalabilir → son söz burada. Kanalı bilinmeyen haber gösterilir.
     mod.setNotificationHandler({
-      handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+      handleNotification: async (n: unknown) => {
+        const kanal = (n as { request?: { content?: { data?: { kanal?: unknown } } } } | undefined)?.request?.content?.data?.kanal;
+        const goster = kanal !== "seans" && kanal !== "bilgi";
+        return { shouldShowBanner: goster, shouldShowList: goster, shouldPlaySound: goster, shouldSetBadge: false };
+      },
     });
     for (const kanal of BILDIRIM_KANALLARI) {
       await mod.setNotificationChannelAsync(kanalKimligi(kanal), {
@@ -101,14 +108,24 @@ export async function izinIste(mod: ExpoBildirimModulu | null = expoBildirimModu
   }
 }
 
-/** Kararı yerel bildirim olarak gösterir (aynı `identifier` var olanı DEĞİŞTİRİR). Başarı `true`; fırlatmaz. */
-export async function bildirimGoster(k: BildirimKarari, mod: ExpoBildirimModulu | null = expoBildirimModulu()): Promise<boolean> {
+/**
+ * Kararı yerel bildirim olarak gösterir (aynı `identifier` var olanı DEĞİŞTİRİR); `gecikmeSn` verilirse telefonun alarmıyla o kadar sonra
+ * (uygulama uyusa da çalar). Gösterildi / planlandıysa `true`; fırlatmaz. INC-D-77 (6): izin yokken Android haberi SESSİZCE atar ve hata
+ * dönmez → "gösterildi" sayılmaz (izin okunamazsa denenir).
+ */
+export async function bildirimGoster(
+  k: BildirimKarari,
+  mod: ExpoBildirimModulu | null = expoBildirimModulu(),
+  gecikmeSn?: number,
+): Promise<boolean> {
   if (!mod) return false;
   try {
+    const izin = await mod.getPermissionsAsync().catch(() => null);
+    if (izin && _durum(izin) !== "verildi") return false;
     await mod.scheduleNotificationAsync({
       identifier: k.identifier,
       content: { title: k.baslik, body: k.govde, data: { hedef: k.hedef, kanal: k.kanal } },
-      trigger: { channelId: k.kanalId },
+      trigger: { channelId: k.kanalId, ...(gecikmeSn ? { type: "timeInterval", seconds: gecikmeSn, repeats: false } : {}) },
     });
     return true;
   } catch (e) {
@@ -117,10 +134,11 @@ export async function bildirimGoster(k: BildirimKarari, mod: ExpoBildirimModulu 
   }
 }
 
-/** Gösterilmiş bildirimi kaldırır (artık doğru değilse); yoksa sessiz. Fırlatmaz. */
+/** Bekleyen alarmı iptal eder ve gösterilmiş bildirimi kaldırır (artık doğru değilse); yoksa sessiz. Fırlatmaz. */
 export async function bildirimKaldir(kimlik: string, mod: ExpoBildirimModulu | null = expoBildirimModulu()): Promise<boolean> {
   if (!mod) return false;
   try {
+    await mod.cancelScheduledNotificationAsync(bildirimTanimlayici(kimlik)); // ÖNCE alarm: kaldırırken çalmasın
     await mod.dismissNotificationAsync(bildirimTanimlayici(kimlik));
     return true;
   } catch (e) {
@@ -129,7 +147,8 @@ export async function bildirimKaldir(kimlik: string, mod: ExpoBildirimModulu | n
   }
 }
 
-/** Bildirime dokunulunca hedef ekran (`kontrol` / `eslesme` / `gecmis`); bağlama G6b'de. Dönen işlev dinlemeyi bırakır. */
+/** Bildirime dokunulunca hedef ekran (`kontrol` / `eslesme` / `gecmis`). Henüz ÇAĞIRANI YOK: ekran değiştirme `PemfApp`'in gezinmesini
+ *  ister; o bağlanana dek dokunma yalnız uygulamayı öne getirir. Dönen işlev dinlemeyi bırakır. */
 export function dokunmaDinle(
   fn: (hedef: BildirimHedefi) => void,
   mod: ExpoBildirimModulu | null = expoBildirimModulu(),

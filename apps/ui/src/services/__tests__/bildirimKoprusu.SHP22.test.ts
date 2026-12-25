@@ -21,6 +21,8 @@ type Sahte = ExpoBildirimModulu & {
   setNotificationHandler: jest.Mock;
   setNotificationChannelAsync: jest.Mock;
   scheduleNotificationAsync: jest.Mock;
+  cancelScheduledNotificationAsync: jest.Mock;
+  dismissNotificationAsync: jest.Mock;
   getPermissionsAsync: jest.Mock;
   requestPermissionsAsync: jest.Mock;
   addNotificationResponseReceivedListener: jest.Mock;
@@ -33,6 +35,8 @@ function sahte(over: Record<string, unknown> = {}) {
     setNotificationHandler: jest.fn(),
     setNotificationChannelAsync: jest.fn(async () => null),
     scheduleNotificationAsync: jest.fn(async () => "x"),
+    cancelScheduledNotificationAsync: jest.fn(async () => undefined),
+    dismissNotificationAsync: jest.fn(async () => undefined),
     getPermissionsAsync: jest.fn(async () => ({ granted: false, status: "undetermined" })),
     requestPermissionsAsync: jest.fn(async () => ({ granted: true, status: "granted" })),
     addNotificationResponseReceivedListener: jest.fn((fn: (y: unknown) => void) => {
@@ -115,7 +119,7 @@ it("izin durumu: verildi / reddedildi / sorulmadi / desteklenmiyor; hata → sor
 });
 
 it("KRİTİK: yerel bildirim identifier + channelId ile (aynı kimlik değiştirir); hata false, fırlatmaz", async () => {
-  const { m } = sahte();
+  const { m } = sahte({ getPermissionsAsync: jest.fn(async () => ({ granted: true, status: "granted" })) });
   const k = { identifier: "pemf-a-1", kanalId: "pemf-guvenlik", kanal: "guvenlik" as const, baslik: "B", govde: "G", hedef: "kontrol" as const };
   expect(await bildirimGoster(k, m)).toBe(true);
   expect(m.scheduleNotificationAsync).toHaveBeenCalledWith({
@@ -123,9 +127,24 @@ it("KRİTİK: yerel bildirim identifier + channelId ile (aynı kimlik değiştir
     content: { title: "B", body: "G", data: { hedef: "kontrol", kanal: "guvenlik" } },
     trigger: { channelId: "pemf-guvenlik" },
   });
+  // BLD-9 (INC-D-77): gecikmeli haber telefonun kendi alarmıyla, AYNI kanalda, bir kez
+  expect(await bildirimGoster(k, m, 30)).toBe(true);
+  expect(m.scheduleNotificationAsync.mock.calls[1][0]).toMatchObject({
+    identifier: "pemf-a-1",
+    trigger: { channelId: "pemf-guvenlik", type: "timeInterval", seconds: 30, repeats: false },
+  });
   m.scheduleNotificationAsync.mockRejectedValueOnce(new Error("x"));
   expect(await bildirimGoster(k, m)).toBe(false);
   expect(await bildirimGoster(k, null)).toBe(false);
+});
+
+it("KRİTİK (INC-D-77 (6)): izin yokken 'gösterildi' DEMEZ (Android haberi sessizce atar); izin okunamazsa yine dener", async () => {
+  const k = { identifier: "i", kanalId: "pemf-bilgi", kanal: "bilgi" as const, baslik: "b", govde: "g", hedef: "kontrol" as const };
+  const { m } = sahte();
+  expect(await bildirimGoster(k, m)).toBe(false);
+  expect(m.scheduleNotificationAsync).not.toHaveBeenCalled();
+  m.getPermissionsAsync.mockRejectedValueOnce(new Error("x"));
+  expect(await bildirimGoster(k, m)).toBe(true);
 });
 
 it("dokunma: yalnız bilinen hedef iletilir; dinleme bırakılır; modül yoksa / dinleyici atarsa no-op", () => {
@@ -158,12 +177,18 @@ it("varsayılan modül (jest platformu Android değil) → hepsi sessiz no-op", 
 });
 
 describe("bildirimKaldir (BLD-9, D:G6a2)", () => {
-  const kopru = (dismissNotificationAsync: jest.Mock) => ({ dismissNotificationAsync }) as unknown as ExpoBildirimModulu;
+  const sirala: string[] = [];
+  const kopru = (dismissNotificationAsync: jest.Mock) =>
+    ({
+      dismissNotificationAsync: async (id: string) => { sirala.push(`kaldir ${id}`); await dismissNotificationAsync(id); },
+      cancelScheduledNotificationAsync: async (id: string) => { sirala.push(`alarm ${id}`); },
+    }) as unknown as ExpoBildirimModulu;
 
-  it("KRİTİK: gösterirken kullanılan AYNI tanımlayıcıyı kaldırır; modül yoksa no-op", async () => {
+  it("KRİTİK: ÖNCE bekleyen alarmı iptal eder, sonra AYNI tanımlayıcıyla gösterileni kaldırır; modül yoksa no-op", async () => {
     const kaldir = jest.fn(async () => undefined);
     await expect(bildirimKaldir("yerel-baglanti", kopru(kaldir))).resolves.toBe(true);
     expect(kaldir).toHaveBeenCalledWith(bildirimTanimlayici("yerel-baglanti"));
+    expect(sirala).toEqual(["alarm pemf-yerel-baglanti", "kaldir pemf-yerel-baglanti"]);
     expect(bildirimTanimlayici("yerel-baglanti")).toBe("pemf-yerel-baglanti");
     await expect(bildirimKaldir("yerel-baglanti", null)).resolves.toBe(false);
     await expect(bildirimKaldir("yerel-baglanti")).resolves.toBe(false); // varsayılan modül (jest: Android değil)

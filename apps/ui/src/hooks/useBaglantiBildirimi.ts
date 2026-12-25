@@ -1,63 +1,77 @@
 // Author: mertaygn, cglrgrkn
 /**
- * BLD-9 (Y567 · SHP-22, D:G6a2) — seans sürerken TELEFON cihazla bağlantısını kaybetti / geri kazandı. Kaynak telefonun kendisidir (sunucu
- * bilemez): canlı bağlantı kopmadan önce seans sürüyorduysa ve bağlantı 30 sn dönmezse bir kez haber verilir. Dönünce AYNI bildirim
- * "yeniden bağlandı"ya döner; uygulama öndeyse kaldırılır (ekran zaten doğruyu gösterir). 30 sn'den kısa kopmalar sessizdir (sel yok).
+ * BLD-9 (Y567 · SHP-22; INC-D-77 (2), D:G6b) — seans sürerken TELEFON cihazla bağlantısını kaybetti / geri kazandı. Kaynak telefonun
+ * kendisidir (sunucu bilemez).
  *
- * Android uygulamayı uyutunca zamanlayıcı da uyur: uyanınca geç çalışan zamanlayıcı "30 sn koptu" DEMEZ, eşiği yeniden sayar.
+ * ⚠️ 30 SN'Yİ JAVASCRIPT SAYMAZ: Android'de uygulama arkaya geçince `setTimeout` durur, öndeyken de Seans kanalı gösterilmez → JS sayacıyla
+ * bu haber HİÇ çıkmıyordu. Haber, uygulama ARKADA ve bağlantı YOKKEN (hangisi sonra olduysa o anda) 30 sn sonrasına telefonun kendi
+ * alarmıyla PLANLANIR; bağlantı dönerse ya da uygulama öne gelirse iptal edilir → kısa kopma sessizdir. Haber gösterildikten sonra
+ * bağlantı arkadayken dönerse AYNI bildirim "yeniden bağlandı"ya döner.
+ *
+ * Telefon seansın hâlâ sürdüğünü BİLEMEZ: metin "son bilgiye göre sürüyordu" der; planlanan bitişi 30 sn içinde olan (ya da geçmiş) seans
+ * için haber verilmez.
  */
 import { useEffect, useRef } from "react";
 import type { CihazBildirimi, Ceviri } from "@/services/cihazBildirimi";
 
-export const KOPMA_ESIGI_MS = 30_000;
-/** Zamanlayıcı bundan geç çalışırsa uygulama uyumuştur → süre ölçülmüş sayılmaz. */
-export const UYKU_PAYI_MS = 5_000;
+export const KOPMA_ESIGI_SN = 30;
 export const BAGLANTI_KIMLIGI = "yerel-baglanti";
 
 export interface BaglantiBildirimiGirdisi {
   bagli: boolean;
-  /** Son gerçek veride seans sürüyor mu (kopukken son bilinen değer). */
+  /** Son gerçek veride seans sürüyor mu. */
   seansSuruyor: boolean;
+  /** Seansın planlanan bitişine kalan süre (sn); bilinmiyorsa `null`. */
+  kalanSn: number | null;
   onPlanda: boolean;
   t: Ceviri;
-  /** Bildirimi süzgeçlerden geçirip gösterir; gerçekten gösterildiyse `true`. */
-  gonder: (b: CihazBildirimi) => Promise<boolean>;
-  kaldir: (kimlik: string) => void;
+  /** Süzgeçlerden geçirip gösterir (`gecikmeSn` verilirse telefonun alarmıyla o kadar sonra); kabul edildiyse `true`. */
+  gonder: (b: CihazBildirimi, gecikmeSn?: number) => Promise<boolean>;
+  /** Bekleyen alarmı iptal eder, gösterilmiş bildirimi kaldırır. */
+  kaldir: (kimlik: string) => Promise<unknown>;
 }
 
 export function useBaglantiBildirimi(g: BaglantiBildirimiGirdisi): void {
   const ref = useRef(g);
   ref.current = g;
-  const seansRef = useRef(false);
-  const bildirildi = useRef(false);
-  if (g.bagli) seansRef.current = g.seansSuruyor;
+  /** Bağlıyken bilinen son durum: seans sürüyor muydu, planlanan bitiş (ms). Kopukken gelen veri seansı yalnız BİTİREBİLİR (HTTP yedeği). */
+  const son = useRef({ seans: false, bitis: null as number | null });
+  if (g.bagli) son.current = { seans: g.seansSuruyor, bitis: g.kalanSn === null ? null : Date.now() + g.kalanSn * 1000 };
+  else if (!g.seansSuruyor) son.current.seans = false;
+  const plan = useRef<{ an: number; kabul: boolean } | null>(null);
+  /** Telefon bildirim işlemleri SIRAYLA: geç biten bir iptal, sonradan kurulan haberi silmesin. */
+  const sira = useRef<Promise<unknown>>(Promise.resolve());
 
   useEffect(() => {
     const ileti = (anahtar: string): CihazBildirimi => {
       const metin = ref.current.t(anahtar);
       return { kimlik: BAGLANTI_KIMLIGI, tur: "BLD-9", kanal: "seans", mesajlar: { tr: metin, en: metin } };
     };
-    if (g.bagli) {
-      if (bildirildi.current) {
-        bildirildi.current = false;
-        if (ref.current.onPlanda) ref.current.kaldir(BAGLANTI_KIMLIGI);
-        else void ref.current.gonder(ileti("bildirim.baglanti.dondu"));
-      }
-      return undefined;
-    }
-    if (!seansRef.current || bildirildi.current) return undefined;
-    let sayac: ReturnType<typeof setTimeout>;
-    const kur = () => {
-      const bas = Date.now();
-      sayac = setTimeout(() => {
-        if (Date.now() - bas > KOPMA_ESIGI_MS + UYKU_PAYI_MS) return kur();
-        void ref.current.gonder(ileti("bildirim.baglanti.koptu")).then((gosterildi) => {
-          if (!ref.current.bagli) bildirildi.current = gosterildi;
-          else if (gosterildi) ref.current.kaldir(BAGLANTI_KIMLIGI); // gösterilirken bağlantı döndü: eski haber kalmasın
-        });
-      }, KOPMA_ESIGI_MS);
+    const ekle = (is: () => Promise<unknown>) => {
+      sira.current = sira.current.then(is).catch((e) => console.warn("bağlantı bildirimi güncellenemedi (zil sürer)", e));
     };
-    kur();
-    return () => clearTimeout(sayac);
-  }, [g.bagli]);
+    const p = plan.current;
+    if (g.onPlanda || g.bagli) {
+      if (!p) return;
+      plan.current = null;
+      const gosterildi = !g.onPlanda && Date.now() - p.an >= KOPMA_ESIGI_SN * 1000;
+      ekle(async () => {
+        await ref.current.kaldir(BAGLANTI_KIMLIGI);
+        if (gosterildi && p.kabul) await ref.current.gonder(ileti("bildirim.baglanti.dondu"));
+      });
+      return;
+    }
+    const { seans, bitis } = son.current;
+    if (p || !seans || (bitis !== null && bitis <= Date.now() + KOPMA_ESIGI_SN * 1000)) return;
+    const yeni = { an: Date.now(), kabul: false };
+    plan.current = yeni;
+    ekle(async () => {
+      yeni.kabul = await ref.current.gonder(ileti("bildirim.baglanti.koptu"), KOPMA_ESIGI_SN);
+    });
+  }, [g.bagli, g.onPlanda]);
+
+  // Uygulama kapatılıp yeniden açıldıysa önceki çalışmadan kalan alarm / haber artık doğru değildir.
+  useEffect(() => {
+    sira.current = sira.current.then(() => ref.current.kaldir(BAGLANTI_KIMLIGI)).catch(() => undefined);
+  }, []);
 }
