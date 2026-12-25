@@ -14197,7 +14197,7 @@
     },
     {
      "metin": "PEMF Vet kaldırıldı. HASTA KAYITLARI, SEANS GEÇMİŞİ ve AI ANALİZ GEÇMİŞİ SİLİNMEDİ. Tıbbi kayıt oldukları için kaldırma sırasında korunurlar. Konum: $PEMF_VeriKoku Kalıcı silmek isterseniz bu klasörü elle silin ya da yeniden kurup uygulama içinden silin (Hastalar → 'Tümünü Sil', AI Geçmişi → 'Geçmişi Sil').",
-     "gerekce": "TR DEĞİŞTİ — INC-D-43 / K-C26 (R243 D:G6a): eski taban metni; yeni metin katalogda `nsis.kaldirildiKutu` (yalnız silme yolu parantezi değişti, uyarı AYNEN)",
+     "gerekce": "TR DEĞİŞTİ — INC-D-43 / K-C26 (R243 D:G6a): eski taban metni; yeni metin katalogda `nsis.kaldirildiKutu`: 'SİLİNMEDİ … korunurlar' uyarısı AYNEN, silme yolu parantezi değişti; INC-C-35 (1)(d) / Y733 (C:G5b-8) ile veri klasörünün DIŞINDAKİ kayıtlar (seans CSV'leri, raporlar, yedekler) ve 'Tümünü Seç'in sınırı eklendi",
      "turler": [
       "nsis"
      ]
