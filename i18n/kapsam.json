@@ -1878,6 +1878,14 @@
       "hasta.form.yasAraligi"
      ],
      "gerekce": "UX-012 (istem 136E G5-H): hata ÖRNEKLİ ('yalnız sayı, ör. 2') ve yaş birimi (yıl / ay) seçilir — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "{{name}} için kontrol paneline gidiliyor.",
+     "sonra": [
+      "hasta.kontrolePaneli",
+      "hasta.kontrolePaneliArastirma"
+     ],
+     "gerekce": "TR DEĞİŞTİ — INC-E-45 (3) (R4a20-MET-4, INC-D-79'un kalanı): ileti açılan ekranın menüdeki adını söyler — 'Seans', araştırmada 'Deney' (R243 E:G8.7)"
     }
    ],
    "not": ""
