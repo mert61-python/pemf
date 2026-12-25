@@ -82,7 +82,7 @@ export function WelcomeScreen() {
           {/* UX-070 (Y562): ürün NE — ilk açılışta tek satır tanım. */}
           <Text style={styles.urun} testID="karsilama-urun">{t("giris.hosGeldin.urun")}</Text>
           <Text style={styles.subtitle}>{t("giris.hosGeldin.altBaslik")}</Text>
-          <View style={styles.planRow}>
+          <View style={styles.planRow} testID="karsilama-plan-satiri">
             {/* UX-070 (Y562): internetsizken "abonelik doğrulanamadı" korkutuyordu (ödeme yüzeyi uykuda) → "İnternet yok — çalışmaya
                 devam eder". Y58 özü AYNEN: hak doğrulanamadıysa yer tutucu "Başlangıç" / deneme / gerçek-zamanlı / eklenti iddiası YOK. */}
             {!dogrulanamadi || internetYok ? (
@@ -177,6 +177,12 @@ export function WelcomeScreen() {
   );
 }
 
+// INC-A-67 (2): plan rozeti abonelik yanıtıyla (geç gelen veri) görünür / kaybolur → satır rozetin yerini hep tutar. Tutmazsa altındaki profil
+// kartları ve [Gösterim kipi] kayar, o anda basan ıskalar.
+const ROZET_YAZI_SATIRI = rf(18);
+const ROZET_DOLGUSU = rs(5);
+const ROZET_YUKSEKLIGI = ROZET_YAZI_SATIRI + 2 * ROZET_DOLGUSU + 2;
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   container: {
@@ -211,6 +217,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   planRow: {
+    minHeight: ROZET_YUKSEKLIGI,
     flexDirection: 'row',
     gap: spacing.sm,
     marginTop: spacing.md,
@@ -222,27 +229,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: rs(6),
-    paddingVertical: rs(5),
+    paddingVertical: ROZET_DOLGUSU,
     paddingHorizontal: spacing.md,
     borderRadius: 999,
     backgroundColor: 'rgba(79,140,255,0.12)',
     borderWidth: 1,
     borderColor: 'rgba(79,140,255,0.35)',
   },
-  planPillText: { color: colors.primary, fontWeight: '700', fontSize: typography.small },
+  planPillText: { color: colors.primary, fontWeight: '700', fontSize: typography.small, lineHeight: ROZET_YAZI_SATIRI },
   internetYokText: { color: colors.textMuted },
   rtPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: rs(5),
-    paddingVertical: rs(5),
+    paddingVertical: ROZET_DOLGUSU,
     paddingHorizontal: spacing.sm,
     borderRadius: 999,
     backgroundColor: 'rgba(79,140,255,0.10)',
     borderWidth: 1,
     borderColor: 'rgba(79,140,255,0.30)',
   },
-  rtPillText: { color: colors.primary, fontWeight: '700', fontSize: typography.small },
+  rtPillText: { color: colors.primary, fontWeight: '700', fontSize: typography.small, lineHeight: ROZET_YAZI_SATIRI },
   addonNote: {
     paddingVertical: rs(4),
     paddingHorizontal: spacing.sm,

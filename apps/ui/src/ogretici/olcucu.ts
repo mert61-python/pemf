@@ -23,6 +23,8 @@ export interface HedefOlcucu {
   /** Açık pencere yoksa `null`. */
   pencere(hedef: Hedef | null): AcikPencere | null;
   dokunusDinle(hedef: Hedef, f: () => void): () => void;
+  /** Ekran sınırları içinde ama başka bir öğenin (telefon alt menüsü, AI Pro ana düğmesi, kayan çubuk) ARKASINDA mı (INC-A-67). */
+  ortulu(hedef: Hedef): boolean;
   /** Öğeyi görünür alana kaydırır. */
   kaydir(hedef: Hedef): void;
   bas(hedef: Hedef): boolean;
@@ -55,6 +57,9 @@ export function bul(h: Hedef): Element | null {
 const PENCERE = '[aria-modal="true"]';
 export const pencereAcikMi = (): boolean => document.querySelector(PENCERE) !== null;
 
+/** Örtülme ölçüsünün baktığı noktalar (öğenin eni / boyu oranı): ortası + dört çeyreği. */
+const NOKTALAR = [[0.5, 0.5], [0.25, 0.5], [0.75, 0.5], [0.5, 0.25], [0.5, 0.75]];
+
 /** Web ölçücüsü — RN-web `testID` → `data-testid`, `accessibilityLabel` → `aria-label`. */
 export const webOlcucu: HedefOlcucu = {
   olcer: true,
@@ -79,6 +84,16 @@ export const webOlcucu: HedefOlcucu = {
     };
     document.addEventListener("click", dinle, true);
     return () => document.removeEventListener("click", dinle, true);
+  },
+  ortulu: (id) => {
+    const el = bul(id);
+    if (!el || !document.elementsFromPoint) return false;
+    const r = el.getBoundingClientRect();
+    const arkada = NOKTALAR.filter(([a, b]) => {
+      const ustte = document.elementsFromPoint(r.left + r.width * a, r.top + r.height * b).find((e) => !e.closest('[data-testid="ogretici-katmani"]'));
+      return !!ustte && !el.contains(ustte) && !ustte.contains(el);
+    });
+    return arkada.length >= 2; // tek nokta (yalnız kenarı değen çubuk) yetmez
   },
   // Yalnız KENDİ kayan kapsayıcısı: `scrollIntoView` kesen (`overflow: hidden`) uygulama kabuğunu da iter → başlık şeridin altında kalır, altta
   // boş bant açılır ve tanıtım kapanınca da düzelmez.
@@ -111,6 +126,7 @@ export const olcucusuz: HedefOlcucu = {
   acilDurdurlar: () => [],
   pencere: () => null,
   dokunusDinle: () => () => undefined,
+  ortulu: () => false,
   kaydir: () => undefined,
   bas: () => false,
   yaz: () => undefined,

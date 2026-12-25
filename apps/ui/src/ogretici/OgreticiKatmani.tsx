@@ -179,7 +179,7 @@ function OlculuKatman({ o, olcucu, ustSinir }: { o: OgreticiDegeri; olcucu: Hede
       const pencere = olcucu.pencere(id);
       if (id && hedef && kaydirilanRef.current !== adim) {
         kaydirilanRef.current = adim; // adım başına BİR kez: kullanıcının kaydırmasıyla çekişmez
-        if (!gorunurMu(ekran, hedef)) olcucu.kaydir(id);
+        if (!gorunurMu(ekran, hedef) || olcucu.ortulu(id)) olcucu.kaydir(id);
       }
       setOlcum((onceki) => {
         const yok = id && !hedef ? Math.min(HEDEF_YOK_ESIGI, (onceki?.adim === adim?.id ? onceki!.yok : 0) + 1) : 0;

@@ -51,6 +51,7 @@ const olcucu: HedefOlcucu = {
     };
   },
   pencere: () => null,
+  ortulu: () => false,
   kaydir: () => undefined,
   bas: () => false,
   yaz: () => undefined,

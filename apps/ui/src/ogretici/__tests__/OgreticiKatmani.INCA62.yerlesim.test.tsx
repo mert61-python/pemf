@@ -41,6 +41,7 @@ let acil: Olcum[] = [];
 let pencere: AcikPencere | null = null;
 let dinlenen: Hedef[] = [];
 const kaydir = jest.fn();
+let ortulu = false;
 const bas = jest.fn((_id: string) => true);
 const olcucu: HedefOlcucu = {
   olcer: true,
@@ -52,6 +53,7 @@ const olcucu: HedefOlcucu = {
     dinlenen.push(id);
     return () => undefined;
   },
+  ortulu: () => ortulu,
   kaydir,
   bas,
   yaz: jest.fn(),
@@ -102,6 +104,7 @@ beforeEach(async () => {
   hedefOlcumu = HEDEF;
   acil = [];
   pencere = null;
+  ortulu = false;
   dinlenen = [];
   kurulum = 0;
   [kaydir, bas, yap].forEach((f) => f.mockClear());
@@ -253,6 +256,15 @@ describe("(6) hedef görünür alan dışında / açık pencerede", () => {
       expect(Math.min(...ustler)).toBeGreaterThanOrEqual(serit);
       expect(balonKutusu(u, 180).y).toBeGreaterThanOrEqual(serit);
     }
+  });
+
+  it("KRİTİK (INC-A-67): ekranda görünen ama sabit çubuğun ARKASINDAKİ hedef de kaydırılır — adım başına bir kez", async () => {
+    ortulu = true;
+    kaydet(adim("1", { hedef: "h", beklenen: "hedef" }));
+    await ciz(olcucu);
+    await baslat();
+    await olcumBekle(3);
+    expect(kaydir.mock.calls).toEqual([["h"]]);
   });
 
   it("görünen hedef kaydırılmaz", async () => {
