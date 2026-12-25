@@ -114,7 +114,11 @@ def test_INC_C29_P3_ayrinti_oku_EKRAN_OKUYUCUDA_okunmaz():
 def test_KRITIK_INC_C27_C31_kaldirma_sorusundaki_SILME_yolu_uygulamadaki_GERCEK_adlarla(dil):
     """KVKK / GDPR (INC-C-27 R4a5-MET-3 · INC-C-31 R4a11-MET-3): "bunları da silmek istiyorsanız … uygulama içinden silin" yolu uygulamada
     OLMAYAN adları anıyordu (‘AI Geçmişi’; Y638'den beri ‘Geçmiş’ › ‘Yapay zekâ’) ve "Seç" basamağını atlıyordu (iki silme düğmesi de seçim
-    kipinin içinde). Yol arayüz kataloğundan kurulur: menü adı / düğme değişirse bu test düşer."""
+    kipinin içinde). Yol arayüz kataloğundan kurulur: menü adı / düğme değişirse bu test düşer.
+
+    INC-C-34 (2) (R243 erken inceleme C:G5b-6 — PUI-2 ORTA / PUI-1 / DG-4): metin üç kayıt türünü sayıp iki silme yolu veriyordu — adımları
+    eksiksiz yapan veterinerde hasta adlı SEANS kayıtları diskte kalıyordu; yol da yalnız Veteriner profilinde vardı. Artık ÖNCE her profilde
+    geçerli yol (kaldırma bitince gösterilen veri klasörü), SONRA "Veteriner profilinde:" sayılan ÜÇ türün ÜÇ yolu."""
 
     def kat(ad):
         return json.loads((KOK / "apps" / "ui" / "src" / "i18n" / dil / f"{ad}.json").read_text(encoding="utf-8"))
@@ -122,12 +126,52 @@ def test_KRITIK_INC_C27_C31_kaldirma_sorusundaki_SILME_yolu_uygulamadaki_GERCEK_
     k, h, a = kat("kabuk"), kat("hasta"), kat("ai")
     sec = h["liste"]["sec"]
     hasta = f"{k['menu']['hastalar']} → {sec} → \"{h['sil']['tumunuSil']}\""
-    gecmis = f"{k['menu']['gecmis']} › {k['gecmis']['yapayZeka']} › {sec} → \"{a['gecmis']['gecmisiSil']}\""
-    metin = _ui(dil)["uninBody"]
-    assert f"({hasta}, {gecmis})" in metin, (
-        f"kaldırma sorusu silme yolunu yanlış söylüyor; beklenen ({hasta}, {gecmis}): {metin}"
+    s, g = k["secim"], k["gecmis"]
+    seans = f"{k['menu']['gecmis']} › {g['seanslar']} › {sec} → \"{s['tumunuSec']}\" → \"{s['seciliSil']}\""
+    gecmis = f"{k['menu']['gecmis']} › {g['yapayZeka']} › {sec} → \"{a['gecmis']['gecmisiSil']}\""
+    ui = _ui(dil)
+    metin = ui["uninBody"]
+    assert f"({hasta}, {seans}, {gecmis})" in metin, (
+        f"kaldırma sorusu silme yolunu yanlış / eksik söylüyor; beklenen ({hasta}, {seans}, {gecmis}): {metin}"
     )
-    # yol gerçekten böyle: iki ekranda da silme düğmesi aynı 'Seç' anahtarını kullanan seçim kipinde
-    for ekran in ("PatientScreen.tsx", "AiHistoryScreen.tsx"):
-        s = (KOK / "apps" / "ui" / "src" / "screens" / ekran).read_text(encoding="utf-8")
-        assert 't("hasta.liste.sec")' in s and "secim.secimModu" in s, ekran
+    # Sıra: korunan üç tür → HER profilde geçerli klasör yolu (öteki konumlar "Ayrıntı"da) → yalnız Veteriner profilinin yolu → soru
+    klasor, profil, once, soru = {
+        "tr": (
+            "kaldırma bitince gösterilen veri klasörünü",
+            "\n\nVeteriner profilinde: ",
+            "KALDIRMADAN ÖNCE",
+            "Devam edilsin mi?",
+        ),
+        "en": (
+            "the data folder shown when the uninstall finishes",
+            "\n\nIn the Veterinarian profile: ",
+            "BEFORE uninstalling",
+            "Continue?",
+        ),
+    }[dil]
+    parca = [metin.count("\n• ") == 3, klasor in metin, profil in metin, once in metin, f'"{ui["ayrinti"]}"' in metin]
+    assert all(parca), f"kaldırma sorusunun silme bölümü eksik {parca}: {metin}"
+    yerler = [
+        metin.rindex("\n• "),
+        metin.index(klasor),
+        metin.index(profil),
+        metin.index(once),
+        metin.index(hasta),
+        metin.index("\n\n" + soru),
+    ]
+    assert yerler == sorted(yerler) and metin.endswith(soru), f"sıra bozuk {yerler}: {metin}"
+    # yol gerçekten böyle: üç ekranda da silme düğmesi aynı 'Seç' anahtarını kullanan seçim kipinde
+    ekranlar = {
+        ad: (KOK / "apps" / "ui" / "src" / "screens" / f"{ad}.tsx").read_text(encoding="utf-8")
+        for ad in ("PatientScreen", "TreatmentHistoryScreen", "AiHistoryScreen")
+    }
+    for ad, kaynak in ekranlar.items():
+        assert 't("hasta.liste.sec")' in kaynak and "secim.secimModu" in kaynak, ad
+    # 'Tümünü Sil' YALNIZ veterinerde (öteki profillerde yol tutmaz → metin "Veteriner profilinde:" der); seans ekranı ortak seçim çubuğunun
+    # varsayılan 'Tümünü Seç' / 'Seçilenleri Sil' adlarını kullanır
+    assert "{isExpert && isDesktopHost() && secim.secimModu && listeDolu && (" in ekranlar["PatientScreen"]
+    seans_ekrani = ekranlar["TreatmentHistoryScreen"]
+    cubuk = seans_ekrani[seans_ekrani.index("<SecimCubugu") :]
+    assert "silEtiketi" not in cubuk[: cubuk.index("/>")]
+    ortak = (KOK / "apps" / "ui" / "src" / "components" / "ui" / "SecimCubugu.tsx").read_text(encoding="utf-8")
+    assert 'silEtiketi ?? t("kabuk.secim.seciliSil")' in ortak and 't("kabuk.secim.tumunuSec")' in ortak

@@ -258,8 +258,11 @@ def test_KRITIK_INC_C30_CIHAZ_ekranina_erisen_profil_cihazsiz_ANLATILMAZ(dil):
     assert all(a in k["connectTitle"] for a in ad), (
         f"INC-C-30: cihaza bağlanma başlığı araştırmayı saymıyor: {k['connectTitle']}"
     )
+    # INC-C-34 (6) TD-1: profil adının TAMAMI, sözcük başında aranır — "ara" parçası "bilgisayara"nın içinde de vardı, iddia eski TR metinle yeşildi.
     ilk = k["connect"].split(";")[0].lower()
-    assert all(a.lower()[:3] in ilk for a in ad), f"INC-C-30: bağlanma metni araştırmayı saymıyor: {k['connect']}"
+    assert all(re.search(rf"\b{a.lower()}", ilk) for a in ad), (
+        f"INC-C-30: bağlanma metni araştırmayı saymıyor: {k['connect']}"
+    )
     ar = next(g for g in cihazli if g["key"] == "research")
     assert _TIRNAK.findall(ar["does"]) == [_kabuk(dil)["menu"][_menu_anahtarlari("research")["control"]]], ar["does"]
 

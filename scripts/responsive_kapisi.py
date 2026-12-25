@@ -96,6 +96,12 @@ def kova(w: int) -> str:
 
 # ── hedef tanımları: durumlar + kritik elemanlar ─────────────────────────────────────────
 # kritik: {"ad", "css" | "metin"(regex, role=button/a/button içinde)} — hepsi görünür+erişilebilir olmalı
+KALDIR_KRITIK = [
+    {"ad": "kaldırma sorusunun başlığı", "css": "#confirm-title"},
+    {"ad": "Vazgeç", "css": "#confirm-no"},
+    {"ad": "Devam", "css": "#confirm-yes"},
+]
+
 HEDEFLER = {
     "pf": {},  # durumlar `_pf_iki_dil()` ile katalogdan kurulur (INC-A-26, aşağıda)
     "launcher": {
@@ -128,6 +134,10 @@ HEDEFLER = {
             ]
         },
         "error": {"kritik": [{"ad": "hata kutusu", "css": "#error"}, {"ad": "Onar", "css": "#btn-repair"}]},
+        # INC-C-34 (2): onay pencereleri hiç ölçülmüyordu — uzayan kaldırma sorusu "Vazgeç / Devam"ı 700×540'ta pencerenin DIŞINA itti
+        # (`.overlay` sabit konumlu: kaydırılamaz). Metin KATALOGDAN, iki dilde (EN daha uzun), "Ayrıntı" açık (en uzun hâl).
+        "kaldir": {"kritik": KALDIR_KRITIK},
+        "kaldir_en": {"kritik": KALDIR_KRITIK},
         "gunc": {"kritik": [{"ad": "güncelleme açıklaması", "css": "#gunc-lead"}]},
     },
     # ⚠️ durum adları EĞİK ÇİZGİSİZ: Git-Bash (MSYS) "/"-ile başlayan argümanı Windows yoluna çevirir → "/" durumu sessizce atlanıyordu (ölçüldü)
@@ -228,6 +238,10 @@ LAUNCHER_INJECT = r"""
   if (v === "install") { $("s-install").hidden=false; $("pct").textContent="%47"; $("bar").querySelector("i").style.width="47%";
     $("dl-bytes").textContent="612,4 / 1.570,2 MB"; $("dl-speed").textContent="12,8 MB/sn"; $("dl-eta").textContent="1 dk 15 sn";
     $("status").textContent="base.zip indiriliyor — runtime katmanı (1/4)"; return; }
+  if (v === "kaldir" || v === "kaldir_en") { var k=%KALDIR%[v]; $("s-ready").hidden=false; $("confirm").hidden=false;
+    $("confirm-title").textContent=k.baslik; $("confirm-body").textContent=k.govde; $("t-confirm-ayrinti").textContent=k.ayrintiAdi;
+    $("confirm-ayrinti").hidden=false; $("confirm-ayrinti").open=true; $("confirm-ayrinti-metin").textContent=k.ayrinti;
+    $("confirm-no").textContent=k.hayir; $("confirm-yes").textContent=k.evet; $("confirm-yes").className="mbtn danger"; return; }
   if (v === "ready" || v === "error") { $("s-ready").hidden=false; var ch=$("chips");
     ["Evcil Hayvan Sahibi","Veteriner Hekim","Araştırma Modu"].forEach(function(n){ var s=document.createElement("span"); s.className="chip"; s.textContent=n; ch.appendChild(s); });
     var n=$("notice"); n.hidden=false; n.innerHTML='<b>Arka planda güncelleme indiriliyor</b><div class="bgline"><div class="bgbar"><i style="width:63%"></i></div><span class="bgpct">%63</span></div>';
@@ -667,6 +681,24 @@ def bulgular_uret(hedef: str, durum: str, w: int, h: int, mobil: bool, met: dict
     return b
 
 
+def _kaldirma_sorusu() -> dict[str, dict[str, str]]:
+    """INC-C-34 (2): kaldırma sorusunun GERÇEK metni (launcher/i18n) — `#btn-uninstall`'ın askConfirm çağrısıyla aynı parçalar."""
+    cikti = {}
+    for durum, dil in (("kaldir", "tr"), ("kaldir_en", "en")):
+        x = json.loads((_KOK / "launcher" / "i18n" / f"{dil}.json").read_text(encoding="utf-8"))["ui"]
+        konum = "C:\\ProgramData\\PEMF_System\\PEMF_GUI"
+        ayrica = x["uninAyrica"].replace("{{yollar}}", "C:\\Users\\ornek\\AppData\\Roaming\\PEMF_GUI")
+        cikti[durum] = {
+            "baslik": x["uninTitle"],
+            "govde": x["uninBody"],
+            "ayrintiAdi": x["ayrinti"],
+            "ayrinti": x["uninKonumAyrinti"].replace("{{konum}}", konum).replace("{{ayrica}}", ayrica),
+            "hayir": x["cancel"],
+            "evet": x["cont"],
+        }
+    return cikti
+
+
 def launcher_varyanti_hazirla(cikti: Path) -> str:
     kaynak = _KOK / "launcher" / "app" / "ui" / "index.html"
     html = kaynak.read_text(encoding="utf-8")
@@ -675,7 +707,10 @@ def launcher_varyanti_hazirla(cikti: Path) -> str:
     hedef = cikti / "_launcher" / "index.html"
     hedef.parent.mkdir(parents=True, exist_ok=True)
     # Modül betiği `window.__TAURI__.core` satırında TypeError ile ölür (Tauri yok) → durum enjeksiyonu DOM'u kurar.
-    hedef.write_text(html.replace("</body>", LAUNCHER_INJECT + "</body>"), encoding="utf-8")
+    enjeksiyon = LAUNCHER_INJECT.replace(
+        "%KALDIR%", json.dumps(_kaldirma_sorusu(), ensure_ascii=False).replace("</", "<\\/")
+    )
+    hedef.write_text(html.replace("</body>", enjeksiyon + "</body>"), encoding="utf-8")
     return hedef.resolve().as_uri()
 
 

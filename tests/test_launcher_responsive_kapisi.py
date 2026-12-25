@@ -210,3 +210,49 @@ def test_KRITIK_INC_C16_kapi_AYARLAR_panelindeki_Onar_ve_Kaldiri_ACIK_panelde_ol
     )
     x = json.loads((_KOK / "launcher" / "i18n" / "tr.json").read_text(encoding="utf-8"))["ui"]
     assert f"‘{x['bakim']}’ › ‘{x['repair']}’" in blok, "error örneği onarım yolunu (panelin açılma nedeni) söylemiyor"
+
+
+def test_KRITIK_INC_C34_kapi_KALDIRMA_sorusunu_GERCEK_metinle_iki_dilde_olcer(tmp_path):
+    """INC-C-34 (2): görünüm kapısı onay pencerelerini hiç ölçmüyordu — uzayan kaldırma sorusu "Vazgeç / Devam"ı 700×540 … 1024×576'da
+    pencerenin DIŞINA itti (`.overlay` sabit konumlu → kaydırılamaz), 36 ölçüm 0 bulguydu. Durumlar katalogdaki GERÇEK metni iki dilde,
+    "Ayrıntı" AÇIK (en uzun hâl) ölçer; başlık + iki düğme kritik."""
+    m = _responsive_kapisi()
+    hedef = m.HEDEFLER["launcher"]
+    m.launcher_varyanti_hazirla(tmp_path)
+    kopya = (tmp_path / "_launcher" / "index.html").read_text(encoding="utf-8")
+    assert "%KALDIR%" not in kopya, "yer tutucu doldurulmadı — ölçüm betiği söz dizimi hatasıyla ölür, durum ÖLÇÜLMEZ"
+    metinler = json.loads(re.search(r"var k=(\{.*?\})\[v\];", kopya).group(1))
+    for durum, dil in (("kaldir", "tr"), ("kaldir_en", "en")):
+        assert {"#confirm-title", "#confirm-no", "#confirm-yes"} == {k["css"] for k in hedef[durum]["kritik"]}, durum
+        x = json.loads((_KOK / "launcher" / "i18n" / f"{dil}.json").read_text(encoding="utf-8"))["ui"]
+        k = metinler[durum]
+        assert (k["baslik"], k["govde"], k["hayir"], k["evet"]) == (
+            x["uninTitle"],
+            x["uninBody"],
+            x["cancel"],
+            x["cont"],
+        )
+        assert "PEMF_System" in k["ayrinti"] and "Roaming" in k["ayrinti"] and "{{" not in k["ayrinti"], k["ayrinti"]
+    blok = m.LAUNCHER_INJECT[m.LAUNCHER_INJECT.index('if (v === "kaldir"') :]
+    assert '$("confirm-ayrinti").open=true' in blok.split("return;")[0], "en uzun hâl (Ayrıntı açık) ölçülmüyor"
+
+
+def test_KRITIK_INC_C34_onay_penceresinde_metin_KAYAR_dugmeler_ALTTA_SABIT():
+    """INC-C-34 (2): onay penceresi pencereyi aşınca metin İÇERİDE kaymalı, "Vazgeç / Devam" her boyda görünür kalmalı. Gerçek ölçüm
+    `responsive_kapisi.py --hedef launcher` (kaldir / kaldir_en); burada kuralın kendisi — tarayıcısız koşucuda da kırmızı olur."""
+    ui = _ui()
+    modal = re.search(r"\.modal \{([^}]*)\}", ui).group(1)
+    overlay = re.search(r"\.overlay \{([^}]*)\}", ui).group(1)
+    bosluk = int(re.search(r"padding:\s*(\d+)px", overlay).group(1))
+    assert re.search(rf"max-height:\s*calc\(100vh - {2 * bosluk}px\)", modal), (
+        f"onay penceresi ekranı aşabiliyor: {modal}"
+    )
+    assert re.search(r"overflow-y:\s*auto", modal), f"aşan metin kaydırılamıyor: {modal}"
+    assert re.search(r"padding:\s*24px 24px 0;", modal), (
+        f"alt boşluk pencerede: metin düğmelerin ALTINDAN geçer: {modal}"
+    )
+    eylem = re.search(r"\.modal-actions \{([^}]*)\}", ui).group(1)
+    assert re.search(r"position:\s*sticky", eylem) and re.search(r"(?<!-)bottom:\s*0", eylem), (
+        f"düğmeler metinle kayıyor: {eylem}"
+    )
+    assert re.search(r"background:\s*var\(--surface\)", eylem), f"kayan metin düğmelerin arkasında okunur: {eylem}"

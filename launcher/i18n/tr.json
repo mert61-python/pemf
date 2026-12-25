@@ -479,7 +479,7 @@
     "storageTitle": "Depolama",
     "tagline": "Veteriner PEMF seans + yapay zekâ ile ön değerlendirme platformu",
     "uninAyrica": "\nAyrıca bu bilgisayarda başka kayıtlar da var (eski sürüm ya da başka Windows hesabı) — onlar da korunur:\n{{yollar}}",
-    "uninBody": "İndirilen uygulama ve AI modelleri yalnız kaldırma penceresinde 'Uygulama verilerini sil' kutusunu işaretlerseniz silinir; işaretlemezseniz korunur (yeniden kurulumda tekrar inmez).\n\nKORUNAN VERİLER (tıbbi kayıt — kaldırma ile SİLİNMEZ):\n• Hasta kayıtları\n• Seans geçmişi\n• AI analiz geçmişi\n\nBunları da silmek istiyorsanız KALDIRMADAN ÖNCE uygulama içinden silin (Hastalar → Seç → \"Tümünü Sil\", Geçmiş › Yapay zekâ › Seç → \"Geçmişi Sil\").\n\nDevam edilsin mi?",
+    "uninBody": "İndirilen uygulama ve AI modelleri yalnız kaldırma penceresinde 'Uygulama verilerini sil' kutusunu işaretlerseniz silinir; işaretlemezseniz korunur (yeniden kurulumda tekrar inmez).\n\nKORUNAN VERİLER (tıbbi kayıt — kaldırma ile SİLİNMEZ):\n• Hasta kayıtları\n• Seans geçmişi\n• AI analiz geçmişi\n\nBunları da silmek istiyorsanız kaldırma bitince gösterilen veri klasörünü elle silin; hepsi silinir (başka kayıt konumu varsa \"Ayrıntı\"da yazar).\n\nVeteriner profilinde: KALDIRMADAN ÖNCE uygulama içinden de silebilirsiniz (Hastalar → Seç → \"Tümünü Sil\", Geçmiş › Seanslar › Seç → \"Tümünü Seç\" → \"Seçilenleri Sil\", Geçmiş › Yapay zekâ › Seç → \"Geçmişi Sil\").\n\nDevam edilsin mi?",
     "uninKonumAyrinti": "Korunan verilerin konumu: {{konum}}{{ayrica}}",
     "uninKonumBilinmiyor": "%PROGRAMDATA%\\PEMF_System\\PEMF_GUI (yazılamıyorsa %APPDATA%\\PEMF_GUI)",
     "uninTitle": "Uygulamayı kaldır",
