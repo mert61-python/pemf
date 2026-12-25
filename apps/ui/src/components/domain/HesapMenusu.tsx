@@ -40,12 +40,13 @@ export function HesapMenusu({
 }) {
   const { t } = useTranslation();
   const { session, hesaplar, hesabaGec, hesaptanCik, hesapEkle } = useAuth();
-  const { snapshot, donanimBelirsiz } = useLiveData();
+  const { gercekSnapshot, snapshot, donanimBelirsiz } = useLiveData();
   const op = useOperatorOptional();
   const [mesgul, setMesgul] = useState(false);
   const [hata, setHata] = useState("");
 
-  const engel = hesapGecisiEngeli(snapshot, donanimBelirsiz);
+  // INC-A-74 (4): öğretici tanıtımında ekrandaki kart ÖRNEKTİR — engeli gerçek kart belirler (`useTeardownGuard` ile aynı).
+  const engel = hesapGecisiEngeli(gercekSnapshot ?? snapshot, donanimBelirsiz);
   const liste = hesaplar && hesaplar.length > 0 ? hesaplar : session?.email ? [session.email] : [];
   const etkinMi = (e: string) => epostaAnahtari(e) === epostaAnahtari(session?.email);
   // Geçiş hekim kilidini ATLATMAZ: çok kullanıcılı cihazda seçili hekim kilitlenir (jeton sunucuda da iptal — D2.E14).

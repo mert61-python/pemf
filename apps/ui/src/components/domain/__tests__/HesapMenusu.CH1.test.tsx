@@ -6,16 +6,19 @@
  *  · açık hesaplar listelenir, etkin işaretli ("Etkin"); diğerine tek dokunuşla geçilir;
  *  · çok kullanıcılı cihazda geçişten ÖNCE seçili hekim KİLİTLENİR (hesap geçişi hekim kilidini atlatmaz);
  *  · SEANS SÜRERKEN geçiş, "Hesap ekle" ve ETKİN hesaptan çıkış KAPALI + neden yazılı; park edilmiş hesaptan çıkış açık;
+ *  · öğretici tanıtımında GERÇEK kart belirler (Çıkış Yap'ın korumasıyla aynı): örnek seans kilitlemez, gerçek seans kilitler (INC-A-74 (4));
  *  · metin hesabı (e-posta) hekimden (PIN, "Hekim Değiştir (bu cihaz)") AYIRIR;
  *  · pencere açıkken de ACİL DURDUR erişilebilir (Modal kabuğun kayan düğmesini örttüğü için kendi düğmesini çizer);
  *  · >1 hesapta "Tüm hesaplardan çık" etiketi gerçeği söyler ve kabuğun teardown korumalı çıkışını çağırır.
  */
 let mockAuth: any;
 let mockSnap: any;
+/** Tanıtım açıkken ekranda örnek kart görünür; gerçek kart ayrı alandadır (`LiveDataContext.gercekSnapshot`). */
+let mockGercek: any;
 let mockOp: any;
 const mockConfirm = jest.fn(async () => true);
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => mockAuth }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: mockSnap, donanimBelirsiz: false }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: mockSnap, gercekSnapshot: mockGercek, donanimBelirsiz: false }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => mockOp }));
 jest.mock("@/services/apiClient", () => ({ platformConfirm: (...a: unknown[]) => (mockConfirm as any)(...a) }));
 jest.mock("@/services/supabaseAuth", () => ({
@@ -41,6 +44,7 @@ beforeEach(() => {
   sira.length = 0;
   mockConfirm.mockClear();
   mockSnap = BOSTA;
+  mockGercek = undefined;
   mockOp = { multiUser: true, active: { email: "dr.x@klinik.com" }, lock: jest.fn(() => sira.push("lock")) };
   mockAuth = {
     session: { email: "a@klinik.com" },
@@ -69,7 +73,7 @@ it("KRİTİK: açık hesaplar listelenir, etkin işaretli; diğerine geçişte �
 it("KRİTİK seans sürerken: geçiş / hesap ekle / ETKİN hesaptan çıkış KAPALI + neden; park edilmiş hesaptan çıkış AÇIK", async () => {
   mockSnap = SEANSTA;
   const { u } = ciz();
-  expect(u.getByTestId("hesap-menusu-engel").props.children).toBe(hesapGecisSeansEngeli());
+  expect(u.queryByTestId("hesap-menusu-engel")?.props.children).toBe(hesapGecisSeansEngeli());
   const gec = u.getByLabelText("b@klinik.com hesabına geç");
   expect(pasif(gec)).toBe(true);
   await act(async () => { fireEvent.press(gec); });
@@ -81,6 +85,26 @@ it("KRİTİK seans sürerken: geçiş / hesap ekle / ETKİN hesaptan çıkış K
   expect(mockAuth.hesaptanCik).not.toHaveBeenCalled();
   await act(async () => { fireEvent.press(u.getByLabelText("b@klinik.com hesabından çık")); });
   expect(mockAuth.hesaptanCik).toHaveBeenCalledWith("b@klinik.com");
+});
+
+it("KRİTİK (INC-A-74 (4)) tanıtımda örnek seans sürer, gerçek kart boşta → kilit YOK: hesaba geçilir, eklenir, çıkılır", async () => {
+  mockSnap = SEANSTA;
+  mockGercek = BOSTA;
+  const { u } = ciz();
+  expect(u.queryByTestId("hesap-menusu-engel")).toBeNull();
+  await act(async () => { fireEvent.press(u.getByLabelText("a@klinik.com hesabından çık")); });
+  expect(mockAuth.hesaptanCik).toHaveBeenCalledWith("a@klinik.com");
+  await act(async () => { fireEvent.press(u.getByLabelText("b@klinik.com hesabına geç")); });
+  expect(mockAuth.hesabaGec).toHaveBeenCalledWith("b@klinik.com");
+});
+
+it("KRİTİK (INC-A-74 (4)) tanıtımda örnek kart boşta, GERÇEK seans sürer → kilit KALIR ve neden yazılı", async () => {
+  mockSnap = BOSTA;
+  mockGercek = SEANSTA;
+  const { u } = ciz();
+  expect(u.queryByTestId("hesap-menusu-engel")?.props.children).toBe(hesapGecisSeansEngeli());
+  await act(async () => { fireEvent.press(u.getByLabelText("b@klinik.com hesabına geç")); });
+  expect(mockAuth.hesabaGec).not.toHaveBeenCalled();
 });
 
 it("KRİTİK 'Hesap ekle' (boşta): ÖNCE hekim kilitlenir, sonra ekleme kipi açılır", async () => {
