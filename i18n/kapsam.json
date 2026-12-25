@@ -12802,6 +12802,41 @@
      "turler": [
       "dizi"
      ]
+    },
+    {
+     "metin": "Petri, histopatoloji, böbrek ve fantom yapay zekâ modelleri; örnek/veri kaydı ve geçmiş. Cihaz İÇERMEZ.",
+     "gerekce": "INC-C-30 (R243 G5b-6 — R4a6-X-1) öncesi kılavuz metni — TR taban karşılığı; araştırma profili de cihaz ekranına erişir (access.ts, menüde ‘Deney (AI Pro)’) → ui.kilavuz.profiles.p03.does",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Cihaza bağlanma (Veteriner)",
+     "gerekce": "INC-C-30 (R243 G5b-6 — R4a6-X-1) öncesi kılavuz metni — TR taban karşılığı; araştırma profili de cihaz ekranına erişir (access.ts, menüde ‘Deney (AI Pro)’) → ui.kilavuz.connectTitle ‘(Veteriner / Araştırma)’",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Veteriner modunda PEMF cihazı (bobin 1-7) bilgisayara USB kablosuyla bağlanır; uygulama kartı otomatik bulur, ağ ayarı gerekmez. Karma kurulumda (ESP etkin) bobin 8 ayrıca bilgisayarın PEMF-Gateway Wi-Fi erişim noktasına bağlanır.",
+     "gerekce": "INC-C-30 (R243 G5b-6 — R4a6-X-1) öncesi kılavuz metni — TR taban karşılığı; araştırma profili de cihaz ekranına erişir (access.ts, menüde ‘Deney (AI Pro)’) → ui.kilavuz.connect",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Well plate, histopathology, kidney and tumor phantom AI models; sample/data records and history. Does NOT include a device.",
+     "gerekce": "INC-C-30 (R243 G5b-6 — R4a6-X-1) öncesi kılavuz metninin EN sözlük değeri — TR taban karşılığı; araştırma profili de cihaz ekranına erişir → ui.kilavuz.profiles.p03.does",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Connecting to the device (Vet)",
+     "gerekce": "INC-C-30 (R243 G5b-6 — R4a6-X-1) öncesi kılavuz metninin EN sözlük değeri — TR taban karşılığı; araştırma profili de cihaz ekranına erişir → ui.kilavuz.connectTitle ‘(Vet / Research)’",
+     "turler": [
+      "nesne"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -13610,6 +13645,13 @@
      "gerekce": "INC-C-15 (R243 G5-L2) öncesi çekirdek iletisi — TR taban karşılığı; 'Onar' / 'Kurulumu onar' UX-062'den beri kapalı 'Ayarlar' panelinde → katalog rust.kurulum.* artık ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söyler",
      "turler": [
       "rust-sablon"
+     ]
+    },
+    {
+     "metin": "app yedeği bulunamadı — geri alma YAPILAMADI (cihaz doğrulanmamış sürümde)",
+     "gerekce": "INC-C-30 (R243 G5b-6 — R4a6-MET-5) öncesi geri alma nedeni — TR taban karşılığı; ‘… GERİ ALINAMADI ({{geri}}) — cihaz doğrulanmamış …’ içinde aynı şeyi iki kez söylüyordu → rust.kurulum.appYedegiYok ‘uygulama yedeği bulunamadı’",
+     "turler": [
+      "rust"
      ]
     }
    ],

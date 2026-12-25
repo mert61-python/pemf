@@ -37,7 +37,7 @@ window.PEMF_I18N_KATALOG = {
   "cancel": "Cancel",
   "cancelDl": "Cancel",
   "change": "Change profiles",
-  "cihazHazirlaniyor": "Preparing the device… This may take a few minutes if the computer is busy.",
+  "cihazHazirlaniyor": "The device is getting ready… This may take a few minutes if the computer is busy.",
   "cont": "Continue",
   "coreDesc": "Interface and shared models — required by every profile",
   "coreInstalled": "installed",
@@ -80,8 +80,8 @@ window.PEMF_I18N_KATALOG = {
   "kartDenetimi": "Checking the board firmware… (up to {{sn}} s)",
   "keepOne": "Keep at least one profile",
   "kilavuz": {
-   "connect": "In veterinary mode the PEMF device (coils 1-7) connects to the computer with a USB cable; the app finds the board automatically, no network setup needed. In a hybrid installation (ESP enabled), coil 8 also joins the computer's PEMF-Gateway Wi-Fi access point.",
-   "connectTitle": "Connecting to the device (Vet)",
+   "connect": "In the Veterinarian and Research profiles the PEMF device (coils 1-7) connects to the computer with a USB cable; the app finds the board automatically, no network setup needed. In a hybrid installation (ESP enabled), coil 8 also joins the computer's PEMF-Gateway Wi-Fi access point.",
+   "connectTitle": "Connecting to the device (Vet / Research)",
    "intro": "PEMF Vet is a platform for AI preliminary assessment and PEMF (pulsed magnetic field) sessions in cats. This launcher downloads, installs and starts the app on your computer. The steps below are written for someone with no prior experience — just follow them in order.",
    "profTitle": "3 Profiles — which one is for you?",
    "profiles": {
@@ -103,12 +103,12 @@ window.PEMF_I18N_KATALOG = {
       "u01": "Choose ‘Veterinarian’ and sign in.",
       "u02": "Add a new patient from ‘Patients’.",
       "u03": "Start a session from ‘Session’ and adjust the coils.",
-      "u04": "Track the session via ‘Sensors’ and ‘History’ › ‘Sessions’; see clinic stats in ‘Reports’."
+      "u04": "Track the session via ‘More’ › ‘Sensors’ and ‘History’ › ‘Sessions’; see clinic stats in ‘More’ › ‘Reports’."
      },
      "who": "For veterinarians and clinics"
     },
     "p03": {
-     "does": "Well plate, histopathology, kidney and tumor phantom AI models; sample/data records and history. Does NOT include a device.",
+     "does": "Well plate, histopathology, kidney and tumor phantom AI models; ‘Experiment (AI Pro)’ with the PEMF device; sample/data records and history.",
      "key": "research",
      "use": {
       "u01": "Choose ‘Research’ and sign in.",
@@ -271,7 +271,7 @@ window.PEMF_I18N_KATALOG = {
   "storageTitle": "Storage",
   "tagline": "Veterinary PEMF session + AI preliminary assessment platform",
   "uninAyrica": "\nThis computer also has other records (older version or another Windows account) — they are kept too:\n{{yollar}}",
-  "uninBody": "The downloaded app and AI models are deleted only if you check 'Delete the application data' in the uninstall window; if you leave it unchecked they are kept (they will not be downloaded again when you reinstall).\n\nDATA THAT IS KEPT (medical records — NOT deleted by uninstall):\n• Patient records\n• Session history\n• AI analysis history\n\nIf you also want these deleted, delete them from inside the app BEFORE uninstalling (Patients → \"Delete All\", AI History → \"Delete History\").\n\nContinue?",
+  "uninBody": "The downloaded app and AI models are deleted only if you check 'Delete the application data' in the uninstall window; if you leave it unchecked they are kept (they will not be downloaded again when you reinstall).\n\nDATA THAT IS KEPT (medical records — NOT deleted by uninstall):\n• Patient records\n• Session history\n• AI analysis history\n\nIf you also want these deleted, delete them from inside the app BEFORE uninstalling (Patients → Select → \"Delete All\", History › AI › Select → \"Delete History\").\n\nContinue?",
   "uninKonumAyrinti": "Location of the kept data: {{konum}}{{ayrica}}",
   "uninKonumBilinmiyor": "%PROGRAMDATA%\\PEMF_System\\PEMF_GUI (if it is not writable: %APPDATA%\\PEMF_GUI)",
   "uninTitle": "Uninstall app",
@@ -363,8 +363,8 @@ window.PEMF_I18N_KATALOG = {
   "kartDenetimi": "Kart yazılımı denetleniyor… (en çok {{sn}} sn)",
   "keepOne": "En az bir profil seçili kalmalı",
   "kilavuz": {
-   "connect": "Veteriner modunda PEMF cihazı (bobin 1-7) bilgisayara USB kablosuyla bağlanır; uygulama kartı otomatik bulur, ağ ayarı gerekmez. Karma kurulumda (ESP etkin) bobin 8 ayrıca bilgisayarın PEMF-Gateway Wi-Fi erişim noktasına bağlanır.",
-   "connectTitle": "Cihaza bağlanma (Veteriner)",
+   "connect": "Veteriner ve Araştırma profillerinde PEMF cihazı (bobin 1-7) bilgisayara USB kablosuyla bağlanır; uygulama kartı otomatik bulur, ağ ayarı gerekmez. Karma kurulumda (ESP etkin) bobin 8 ayrıca bilgisayarın PEMF-Gateway Wi-Fi erişim noktasına bağlanır.",
+   "connectTitle": "Cihaza bağlanma (Veteriner / Araştırma)",
    "intro": "PEMF Vet; kedilerde yapay zekâ ile ön değerlendirme ve PEMF (darbeli manyetik alan) ile seans uygulayan bir platformdur. Bu başlatıcı, uygulamayı bilgisayarınıza indirir, kurar ve başlatır. Aşağıdaki adımlar hiç deneyimi olmayan biri için hazırlanmıştır — sırayla takip etmeniz yeterli.",
    "profTitle": "3 Profil — hangisi sizin için?",
    "profiles": {
@@ -386,12 +386,12 @@ window.PEMF_I18N_KATALOG = {
       "u01": "‘Veteriner Hekim’ profilini seçip girin.",
       "u02": "‘Hastalar’ ekranından yeni hasta ekleyin.",
       "u03": "‘Seans’ ekranından seansı başlatın ve bobinleri ayarlayın.",
-      "u04": "‘Sensörler’ ve ‘Geçmiş’ › ‘Seanslar’ ile seansı izleyin; ‘Raporlar’ ile klinik istatistiklerinizi görün."
+      "u04": "‘Daha Fazla’ › ‘Sensörler’ ve ‘Geçmiş’ › ‘Seanslar’ ile seansı izleyin; ‘Daha Fazla’ › ‘Raporlar’ ile klinik istatistiklerinizi görün."
      },
      "who": "Veteriner hekimler ve klinikler için"
     },
     "p03": {
-     "does": "Petri, histopatoloji, böbrek ve fantom yapay zekâ modelleri; örnek/veri kaydı ve geçmiş. Cihaz İÇERMEZ.",
+     "does": "Petri, histopatoloji, böbrek ve fantom yapay zekâ modelleri; PEMF cihazıyla ‘Deney (AI Pro)’; örnek/veri kaydı ve geçmiş.",
      "key": "research",
      "use": {
       "u01": "‘Araştırma’ profilini seçip girin.",
@@ -554,7 +554,7 @@ window.PEMF_I18N_KATALOG = {
   "storageTitle": "Depolama",
   "tagline": "Veteriner PEMF seans + yapay zekâ ile ön değerlendirme platformu",
   "uninAyrica": "\nAyrıca bu bilgisayarda başka kayıtlar da var (eski sürüm ya da başka Windows hesabı) — onlar da korunur:\n{{yollar}}",
-  "uninBody": "İndirilen uygulama ve AI modelleri yalnız kaldırma penceresinde 'Uygulama verilerini sil' kutusunu işaretlerseniz silinir; işaretlemezseniz korunur (yeniden kurulumda tekrar inmez).\n\nKORUNAN VERİLER (tıbbi kayıt — kaldırma ile SİLİNMEZ):\n• Hasta kayıtları\n• Seans geçmişi\n• AI analiz geçmişi\n\nBunları da silmek istiyorsanız KALDIRMADAN ÖNCE uygulama içinden silin (Hastalar → \"Tümünü Sil\", AI Geçmişi → \"Geçmişi Sil\").\n\nDevam edilsin mi?",
+  "uninBody": "İndirilen uygulama ve AI modelleri yalnız kaldırma penceresinde 'Uygulama verilerini sil' kutusunu işaretlerseniz silinir; işaretlemezseniz korunur (yeniden kurulumda tekrar inmez).\n\nKORUNAN VERİLER (tıbbi kayıt — kaldırma ile SİLİNMEZ):\n• Hasta kayıtları\n• Seans geçmişi\n• AI analiz geçmişi\n\nBunları da silmek istiyorsanız KALDIRMADAN ÖNCE uygulama içinden silin (Hastalar → Seç → \"Tümünü Sil\", Geçmiş › Yapay zekâ › Seç → \"Geçmişi Sil\").\n\nDevam edilsin mi?",
   "uninKonumAyrinti": "Korunan verilerin konumu: {{konum}}{{ayrica}}",
   "uninKonumBilinmiyor": "%PROGRAMDATA%\\PEMF_System\\PEMF_GUI (yazılamıyorsa %APPDATA%\\PEMF_GUI)",
   "uninTitle": "Uygulamayı kaldır",

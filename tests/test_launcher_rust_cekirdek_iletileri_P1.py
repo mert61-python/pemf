@@ -86,7 +86,8 @@ ESKI_TR = {
     "rust.giris.sunucuHatasi": "Giriş sunucusu hata verdi (HTTP {{kod}})",
     "rust.giris.yanitOkunamadi": "Giriş yanıtı okunamadı",
     "rust.kurulum.appGeriAlinamadi": "uygulama güncellemesi GERİ ALINAMADI ({{geri}}) — cihaz doğrulanmamış ya da yarım kurulmuş bir uygulama sürümünde kalmış olabilir; ‘Ayarlar’ › ‘Kurulumu onar’ çalıştırın. (geri almayı tetikleyen adım: {{adim}})",
-    "rust.kurulum.appYedegiYok": "app yedeği bulunamadı — geri alma YAPILAMADI (cihaz doğrulanmamış sürümde)",
+    # TR DEĞİŞTİ (INC-C-30, R243 G5b-6 — R4a6-MET-5): iç içe girdiği iletiyi tekrarlıyordu; "app" → "uygulama"
+    "rust.kurulum.appYedegiYok": "uygulama yedeği bulunamadı",
     # D6.67: ekranda süreç adı "başlatıcı" (METIN-KILAVUZU §1)
     "rust.kurulum.baskaPencere": "Başka bir PEMF Vet başlatıcı penceresi kurulum/güncelleme yapıyor. Onun bitmesini bekleyin ya da diğer pencereyi kapatın. ({{hata}})",
     "rust.kurulum.enAzBirProfil": "En az bir profil kurulu kalmalı — önce başka bir profil kurun, sonra bunu kaldırın.",
@@ -228,3 +229,18 @@ def test_KRITIK_INC_C25_onarim_yolu_soyleyen_kurulum_iletileri_TURKCE_harfli():
         assert "GERİ ALINAMADI" in tr[k] and "doğrulanmamış" in tr[k], tr[
             k
         ]  # Rust testleri (flow.rs / upgrade_drill.rs) bu çapayı arar
+
+
+def test_KRITIK_INC_C30_geri_alinamadi_iletisi_IC_ICE_girince_tekrarsiz_ve_SADE():
+    """INC-C-30 (R4a-6 MET-5): app yedeği yokken `appYedegiYok`, `guncellemeGeriAlinamadi` / `appGeriAlinamadi` içindeki {{geri}} yerine girer →
+    "… GERİ ALINAMADI (app yedeği bulunamadı — geri alma YAPILAMADI (cihaz doğrulanmamış sürümde)) — cihaz doğrulanmamış …": aynı şey iki kez, İngilizce
+    "app"; EN "half-written app tree" mühendis dili."""
+    for kat, durum, olmaz in (
+        (_tr(), "doğrulanmamış", re.compile(r"\bapp\b|YAPILAMADI", re.I)),
+        (_en(), "unverified", re.compile(r"tree|half-written|COULD NOT BE DONE")),
+    ):
+        neden = kat["rust.kurulum.appYedegiYok"]
+        for k in ("rust.kurulum.guncellemeGeriAlinamadi", "rust.kurulum.appGeriAlinamadi"):
+            tam = kat[k].replace("{{geri}}", neden).replace("{{adim}}", "x")
+            assert tam.count(durum) == 1, f"INC-C-30: aynı bilgi iki kez: {tam}"
+            assert not olmaz.search(tam), f"INC-C-30: teknik / İngilizce söz kaldı: {tam}"

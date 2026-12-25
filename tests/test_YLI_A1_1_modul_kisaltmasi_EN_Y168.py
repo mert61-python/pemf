@@ -64,8 +64,8 @@ def test_launcher_arastirma_profili_yeni_adlarla_TR_DEGISMEDI():
     tr = _yaprak(KOK / "launcher/i18n/tr.json")
     for k in ("ui.kilavuz.profiles.p03.does", "ui.profilMeta.research.aciklama"):
         assert "well plate" in en[k].lower() and "tumor phantom" in en[k].lower(), (k, en[k])
-    # Türkçe DEĞİŞMEZ (Y168 yalnız İngilizce)
+    # Türkçe DEĞİŞMEZ (Y168 yalnız İngilizce) — modül adları; cihaz kısmı INC-C-30 ile bilinçli değişti ("Cihaz İÇERMEZ" yanlıştı)
     assert tr["ui.kilavuz.profiles.p03.does"] == (
-        "Petri, histopatoloji, böbrek ve fantom yapay zekâ modelleri; örnek/veri kaydı ve geçmiş. Cihaz İÇERMEZ."
+        "Petri, histopatoloji, böbrek ve fantom yapay zekâ modelleri; PEMF cihazıyla ‘Deney (AI Pro)’; örnek/veri kaydı ve geçmiş."
     )
     assert tr["ui.profilMeta.research.aciklama"] == "Araştırma modelleri — petri, histopatoloji, böbrek, fantom"

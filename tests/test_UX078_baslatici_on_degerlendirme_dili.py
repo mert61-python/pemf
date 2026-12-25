@@ -147,15 +147,49 @@ def _menu_adlari(profil: str, dil: str) -> set[str]:
 
 
 _TIRNAK = re.compile("\u2018([^\u2019]+)\u2019")
+#: art arda yol: ‘A’ › ‘B’ (tek ad da bir yoldur)
+_YOL = re.compile("\u2018[^\u2019]+\u2019(?: \u203a \u2018[^\u2019]+\u2019)*")
+
+
+def _ust_duzey(profil: str) -> set[str]:
+    """Kenar çubuğunda DOĞRUDAN duran rotalar (AppShell MENU_DUZENI `ana`) — ötekiler ‘Daha Fazla’ altında (UX-072)."""
+    h = _APPSHELL.read_text(encoding="utf-8")
+    blok = h[h.index("const MENU_DUZENI") :]
+    blok = blok[: blok.index("\n};")]
+    m = re.search(rf"{'evSahibi' if _PROFIL[profil][1] else 'klinik'}:\s*\{{\s*ana:\s*\[([^\]]*)\]", blok)
+    assert m, f"MENU_DUZENI ayrıştırılamadı: {blok[:200]}"
+    return set(re.findall(r'"(\w+)"', m.group(1)))
+
+
+def _yol_dogru_mu(profil: str, dil: str, yol: list[str]) -> bool:
+    """Kılavuzdaki ‘A’ › ‘B’ yolu uygulamada GERÇEKTEN o basamaklarla mı gidiliyor?"""
+    m, menu, ana = _kabuk(dil)["menu"], _menu_anahtarlari(profil), _ust_duzey(profil)
+    ust = {m[a] for r, a in menu.items() if r in ana}
+    alt = {m[a] for r, a in menu.items() if r not in ana}
+    if yol[0] in ust:
+        return len(yol) == 1 or (
+            len(yol) == 2 and yol[0] == m[menu["gecmis"]] and yol[1] in _gecmis_sekmeleri(profil, dil)
+        )
+    return len(yol) == 2 and yol[0] == m["dahaFazla"] and yol[1] in alt
 
 
 def test_INC_C26_menu_cozucu_A_menusunu_PROFILE_gore_okur():
-    """Çözücünün kendisi: üç profilin yapay zekâ / seans öğesi ayrı anahtara çözülür (ölü anahtar kümede değil)."""
+    """Çözücünün kendisi: üç profilin yapay zekâ / seans öğesi ayrı anahtara çözülür; menünün kullanmadığı ad kümeye girmez."""
     vet, ar, ev = _menu_anahtarlari("vet"), _menu_anahtarlari("research"), _menu_anahtarlari("home")
     assert ev["ai"] == "kedim" and "control" not in ev, ev
     assert vet["ai"] != ar["ai"] and vet["control"] != ar["control"], (vet, ar)
-    oluler = set(_kabuk("tr")["menu"]) - {k for p in _PROFIL for k in _menu_anahtarlari(p).values()}
-    assert oluler, "kabuk.json'da ölü anahtar kalmadıysa bu sınama yeniden düşünülmeli (bilgi)"
+    # INC-C-29 (X-4): INC-A-29 ölü anahtarları sildi → "ölü anahtar kalmış mı" değil, eski adların çözülen kümede OLMADIĞI sınanır; çözücü bütün
+    # `menu.*` anahtarlarını dönmez (menü öğesi olmayan ‘Daha Fazla’ başlığı kümede değil — eski KÖR kapı buydu).
+    cozulen = {k for p in _PROFIL for k in _menu_anahtarlari(p).values()}
+    assert not cozulen & {"kontrol", "seansGecmisi", "aiGecmisi", "dahaFazla"}, cozulen
+    # INC-C-29 (D3 / C-P2): üst düzey / ‘Daha Fazla’ ayrımı da uygulamadan okunur
+    assert {"control", "patients", "gecmis"} <= _ust_duzey("vet") and not {"sensors", "kpi"} & _ust_duzey("vet"), (
+        _ust_duzey("vet")
+    )
+    assert _yol_dogru_mu("vet", "tr", ["Daha Fazla", "Raporlar"]) and not _yol_dogru_mu("vet", "tr", ["Raporlar"])
+    assert not _yol_dogru_mu("vet", "tr", ["Daha Fazla", "Hastalar"]) and not _yol_dogru_mu(
+        "vet", "tr", ["Hastalar", "Seanslar"]
+    )
 
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
@@ -163,7 +197,7 @@ def test_KRITIK_INC_C25_C26_kilavuz_kullanim_adimlarindaki_menu_adlari_UYGULAMAN
     p = _ui(dil)["kilavuz"]["profiles"]
     yok = []
     for prof, govde in p.items():
-        menu = _menu_adlari(govde["key"], dil)
+        menu = _menu_adlari(govde["key"], dil) | {_kabuk(dil)["menu"]["dahaFazla"]}  # yolu bir sonraki test denetler
         metinler = [("does", govde.get("does", ""))] + [
             (u, v) for u, v in govde["use"].items() if u != "u01"
         ]  # u01 = profil adı
@@ -179,4 +213,60 @@ def test_INC_C26_veteriner_seansi_GECMIS_SEANSLAR_ile_izler(dil):
     m, g = _kabuk(dil)["menu"], _kabuk(dil)["gecmis"]
     vet = _menu_anahtarlari("vet")
     u04 = _ui(dil)["kilavuz"]["profiles"]["p02"]["use"]["u04"]
-    assert _TIRNAK.findall(u04) == [m[vet["sensors"]], m[vet["gecmis"]], g["seanslar"], m[vet["kpi"]]], u04
+    beklenen = [m["dahaFazla"], m[vet["sensors"]], m[vet["gecmis"]], g["seanslar"], m["dahaFazla"], m[vet["kpi"]]]
+    assert _TIRNAK.findall(u04) == beklenen, u04
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C29_D3_kilavuz_adimlarindaki_YOL_uygulamadaki_BASAMAKLARLA_ayni(dil):
+    """C:G5b-6a D3 / C-P2: aynı adım ‘Geçmiş’ › ‘Seanslar’ derken ‘Sensörler’ / ‘Raporlar’ı üst düzeyde anıyordu; ikisi kenar çubuğunda
+    ‘Daha Fazla’ altında (UX-072) — hekim aradığı adı menüde görmüyordu."""
+    yanlis, sayi = [], 0
+    for prof, govde in _ui(dil)["kilavuz"]["profiles"].items():
+        for u, v in govde["use"].items():
+            if u == "u01":  # profil adı
+                continue
+            for ham in _YOL.findall(v):
+                sayi += 1
+                if not _yol_dogru_mu(govde["key"], dil, _TIRNAK.findall(ham)):
+                    yanlis.append((f"{prof}.{u}", ham))
+    assert sayi >= 8, f"kılavuz yolları okunamadı ({sayi})"
+    assert not yanlis, f"INC-C-29: kılavuzdaki yol uygulamadaki basamaklarla gitmiyor: {yanlis}"
+
+
+# ── INC-C-30 (R4a-6 X-1): araştırma profili veterinerle AYNI cihaz ekranlarına erişir (access.ts, sahip kararı 2026-08-06; menüde ‘Deney (AI Pro)’)
+# ama kılavuz "Cihaz İÇERMEZ" diyor, cihaza bağlanma bölümü yalnız "(Veteriner)" sayıyordu.
+_CIHAZ_YOK = {
+    "tr": r"(?i)cihaz\s+(?:İÇERMEZ|içermez|yok)",
+    "en": r"(?i)(?:not include|without|no) an? ?device|no device",
+}
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C30_CIHAZ_ekranina_erisen_profil_cihazsiz_ANLATILMAZ(dil):
+    k = _ui(dil)["kilavuz"]
+    cihazli = [g for g in k["profiles"].values() if "control" in _menu_anahtarlari(g["key"])]
+    assert {g["key"] for g in cihazli} == {"vet", "research"}, [g["key"] for g in cihazli]
+    for g in cihazli:
+        assert not re.search(_CIHAZ_YOK[dil], g["does"]), (
+            f"INC-C-30: {g['key']} profili cihazsız anlatılıyor: {g['does']}"
+        )
+        assert {"tr": "cihaz", "en": "device"}[dil] in g["does"], (
+            f"{g['key']}: cihazla çalıştığı söylenmiyor: {g['does']}"
+        )
+    ad = {"tr": ("Veteriner", "Araştırma"), "en": ("Vet", "Research")}[dil]
+    assert all(a in k["connectTitle"] for a in ad), (
+        f"INC-C-30: cihaza bağlanma başlığı araştırmayı saymıyor: {k['connectTitle']}"
+    )
+    ilk = k["connect"].split(";")[0].lower()
+    assert all(a.lower()[:3] in ilk for a in ad), f"INC-C-30: bağlanma metni araştırmayı saymıyor: {k['connect']}"
+    ar = next(g for g in cihazli if g["key"] == "research")
+    assert _TIRNAK.findall(ar["does"]) == [_kabuk(dil)["menu"][_menu_anahtarlari("research")["control"]]], ar["does"]
+
+
+# ── INC-C-29 (X-2): aynı ileti telefonda ve başlatıcıda aynı sözle (TR ikisinde de "Cihaz hazırlanıyor…"; EN "getting ready" / "Preparing" ayrıydı)
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_INC_C29_X2_cihaz_hazirlaniyor_iletisi_TELEFONLA_ayni_sozle(dil):
+    a = json.loads((KOK / "apps" / "ui" / "src" / "i18n" / dil / "ayarlar.json").read_text(encoding="utf-8"))
+    tel = next(v for y, v in _degerler(a) if y.endswith("hazirlaniyorBaslik"))
+    assert _ui(dil)["cihazHazirlaniyor"].startswith(tel), (tel, _ui(dil)["cihazHazirlaniyor"])

@@ -108,3 +108,26 @@ def test_INC_C29_P3_ayrinti_oku_EKRAN_OKUYUCUDA_okunmaz():
     assert len(oklar) == 2, oklar
     for o in oklar:
         assert re.fullmatch(r'\s*"[▸▾]"\s*/\s*""\s*', o), f"ok ekran okuyucuya okunuyor: {o!r}"
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C27_C31_kaldirma_sorusundaki_SILME_yolu_uygulamadaki_GERCEK_adlarla(dil):
+    """KVKK / GDPR (INC-C-27 R4a5-MET-3 · INC-C-31 R4a11-MET-3): "bunları da silmek istiyorsanız … uygulama içinden silin" yolu uygulamada
+    OLMAYAN adları anıyordu (‘AI Geçmişi’; Y638'den beri ‘Geçmiş’ › ‘Yapay zekâ’) ve "Seç" basamağını atlıyordu (iki silme düğmesi de seçim
+    kipinin içinde). Yol arayüz kataloğundan kurulur: menü adı / düğme değişirse bu test düşer."""
+
+    def kat(ad):
+        return json.loads((KOK / "apps" / "ui" / "src" / "i18n" / dil / f"{ad}.json").read_text(encoding="utf-8"))
+
+    k, h, a = kat("kabuk"), kat("hasta"), kat("ai")
+    sec = h["liste"]["sec"]
+    hasta = f"{k['menu']['hastalar']} → {sec} → \"{h['sil']['tumunuSil']}\""
+    gecmis = f"{k['menu']['gecmis']} › {k['gecmis']['yapayZeka']} › {sec} → \"{a['gecmis']['gecmisiSil']}\""
+    metin = _ui(dil)["uninBody"]
+    assert f"({hasta}, {gecmis})" in metin, (
+        f"kaldırma sorusu silme yolunu yanlış söylüyor; beklenen ({hasta}, {gecmis}): {metin}"
+    )
+    # yol gerçekten böyle: iki ekranda da silme düğmesi aynı 'Seç' anahtarını kullanan seçim kipinde
+    for ekran in ("PatientScreen.tsx", "AiHistoryScreen.tsx"):
+        s = (KOK / "apps" / "ui" / "src" / "screens" / ekran).read_text(encoding="utf-8")
+        assert 't("hasta.liste.sec")' in s and "secim.secimModu" in s, ekran
