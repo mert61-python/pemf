@@ -100,11 +100,10 @@ describe("UX-005 — Kontrol varsayılan sekme + boş seans kartı yok", () => {
   });
 
   // INC-B-38 (4) TD-4: eskiden ekran sökülüp seans AÇILIŞTA veriliyordu (sıra ölçülmüyordu) ve kartın ACİL DURDUR'u hiç aranmıyordu.
-  it("KRİTİK SIRA: seans yokken boş 'Seans Bekleniyor' kartı YOK → seans SONRADAN gelince AYNI ekranda kart ACİL DURDUR'uyla çizilir", async () => {
+  it("KRİTİK SIRA: seans yokken boş seans kartı YOK → seans SONRADAN gelince AYNI ekranda kart ACİL DURDUR'uyla çizilir", async () => {
     mockHafiza = { current: {} };
     const u = render(<ControlScreen />);
     await act(async () => {});
-    expect(u.queryByText("Seans Bekleniyor")).toBeNull();
     expect(u.queryByTestId("kontrol-seans-karti")).toBeNull();
     aktif = true;
     mockSnap = { ...mockSnap, activeTreatment: { isActive: true, mode: "Manuel", frequencyHz: 50, intensityMt: 1, remainingMin: 30, elapsedSec: 10, durationSec: 1800 } };

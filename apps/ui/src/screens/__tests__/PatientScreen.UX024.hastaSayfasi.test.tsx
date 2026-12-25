@@ -109,7 +109,7 @@ describe("UX-024 — hasta sayfası", () => {
     await ac(u);
     await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-tum-seanslar")); });
     expect(mockNavigate).toHaveBeenCalledWith("gecmis");
-    expect(gecmisHastaSuzgeciOku()).toEqual({ id: "h1", ad: "Mia", adTek: true, kapsam: "mine" });
+    expect(gecmisHastaSuzgeciOku()).toEqual({ id: "h1", ad: "Mia", adTek: true, kayitliKimlikler: ["h1", "h2"], kapsam: "mine" });
     expect(u.queryByTestId("hasta-sayfasi")).toBeNull();
     await ac(u);
     await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-baslat")); });
@@ -236,6 +236,15 @@ describe("INC-D-69 (1) — hasta KİMLİKLE eşlenir (aynı adlı iki hayvan kar
     expect(sayfadakiler(u)).toEqual(["2"]);
   });
 
+  it("KRİTİK (INC-B-45 (1)): silinmiş yinelenen kartın aynı adlı seansı sessizce DÜŞMEZ — listelenmez, sayısı söylenir", async () => {
+    mockHastalar = [HASTA("h1", "Boncuk"), HASTA("h3", "Mia")];
+    mockSeanslar = [SEANS(1, "Boncuk", { patient_uuid: "h1" }), SEANS(2, "Boncuk", { patient_uuid: "silinmis" }), SEANS(3, "Mia", { patient_uuid: "silinmis2" })];
+    const u = await ekran(VET);
+    await ac(u, "h1");
+    expect(sayfadakiler(u)).toEqual(["1"]);
+    expect(u.queryByTestId("hasta-sayfasi-ad-belirsiz")?.props.children).toBe(T("hasta.sayfa.adBelirsiz", { count: 1 }));
+  });
+
   it("KARŞIT: adı TEK olan hastada kimliksiz eski seans hastanındır (kaybolmaz), belirsizlik notu yok", async () => {
     const u = await ekran(VET);
     await ac(u, "h3");
@@ -248,7 +257,7 @@ describe("INC-D-69 (1) — hasta KİMLİKLE eşlenir (aynı adlı iki hayvan kar
     await tumKapsamaGec(u);
     await ac(u, "h2");
     await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-tum-seanslar")); });
-    expect(gecmisHastaSuzgeciOku()).toEqual({ id: "h2", ad: "Boncuk", adTek: false, kapsam: "all" });
+    expect(gecmisHastaSuzgeciOku()).toEqual({ id: "h2", ad: "Boncuk", adTek: false, kayitliKimlikler: ["h1", "h2", "h3"], kapsam: "all" });
   });
 });
 

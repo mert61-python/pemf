@@ -33,6 +33,7 @@ export function HastaSayfasi({
   id,
   ad,
   adTek,
+  kayitliKimlikler,
   altBaslik,
   bilgiler,
   sonAnaliz,
@@ -49,6 +50,8 @@ export function HastaSayfasi({
   ad: string;
   /** Bu ad kayıtlı hastalar içinde tek mi (`adTekMi`). */
   adTek: boolean;
+  /** INC-B-45 (1): kayıtlı hastaların kimlikleri — silinmiş yinelenen kartın aynı adlı seansı sayıya girsin. */
+  kayitliKimlikler?: readonly (string | null | undefined)[];
   altBaslik: string;
   /** Çağıranın kartla AYNI kuralla hazırladığı dolu bilgi satırları (profil sözlüğü orada). */
   bilgiler: string[];
@@ -80,7 +83,7 @@ export function HastaSayfasi({
 
   // Süzme ÇİZERKEN (kimlik, kapsam ya da hasta listesi sonradan değişirse yanıt beklenmeden yeniden süzülür).
   const kapsamdakiler = Array.isArray(okunan) ? okunan.filter((s) => inScope(s, kapsam.scope, kapsam.myEmail)) : [];
-  const eslesme = (s: any) => seansHastaEslesmesi(s, { id, ad, adTek });
+  const eslesme = (s: any) => seansHastaEslesmesi(s, { id, ad, adTek, kayitliKimlikler });
   const seanslar = kapsamdakiler.filter((s) => eslesme(s) === "evet").slice(0, HASTA_SAYFASI_SEANS);
   const belirsiz = kapsamdakiler.filter((s) => eslesme(s) === "belirsiz").length;
   const eskisiOlabilir = Array.isArray(okunan) && okunan.length >= HASTA_SAYFASI_BAKILAN && seanslar.length < HASTA_SAYFASI_SEANS;

@@ -33,7 +33,7 @@ jest.mock("@/components/domain/PatientGate", () => ({
   PatientGate: ({ children }: { children: React.ReactNode }) => children,
 }));
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
 import { Alert } from "react-native";
 import { ControlScreen } from "@/screens/ControlScreen";
@@ -82,10 +82,9 @@ async function ekranSonraUzakBaslat() {
   return { u, acilis };
 }
 
-it("KRİTİK: açılıştan SONRA uzakta başlatılan seans kartta BENİMSENİR — 'Seans Bekleniyor' kalmaz, yeni istek YOK", async () => {
+it("KRİTİK: açılıştan SONRA uzakta başlatılan seans kartta BENİMSENİR — kart çizilir, yeni istek YOK", async () => {
   const { u, acilis } = await ekranSonraUzakBaslat();
-  expect(u.queryByText("Seans Bekleniyor")).toBeNull();
-  expect(u.queryByText("AKTİF SEANS")).not.toBeNull();
+  expect(within(u.getByTestId("kontrol-seans-karti")).queryByText("AKTİF SEANS")).not.toBeNull();
   expect(u.queryByText(/bu kartın dışında başlatıldı/)).toBeNull(); // benimsendi → "kart dışında" bandı yok
   expect(cagrilar.filter((c) => c.endsWith("/session/active")).length).toBe(acilis); // benimseme WS değerinden
 });

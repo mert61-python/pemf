@@ -18,6 +18,20 @@ describe("seansHastaEslesmesi", () => {
   });
 });
 
+// INC-B-45 (1) (Y723 · R4a-18 VG-2): silinmiş yinelenen kartın seansı "hayir" sayılıp sessizce düşüyordu.
+describe("INC-B-45 (1) — seansın kimliği artık KAYITLI DEĞİLSE", () => {
+  const KAYITLI = { ...H, kayitliKimlikler: ["h1", "h2", null, undefined] };
+  it.each([
+    ["silinmiş kart, ad aynı → sayıya girer (başka hayvana YAZILMAZ: 'evet' değil)", { patient_uuid: "silinmis", patient_name: "ipek " }, KAYITLI, "belirsiz"],
+    ["silinmiş kart, ad başka", { patient_uuid: "silinmis", patient_name: "Mia" }, KAYITLI, "hayir"],
+    ["KAYITLI adaş (A-62): onun seansı sayılmaz", { patient_uuid: " h2 ", patient_name: "İpek" }, KAYITLI, "hayir"],
+    ["kimliği aynı olan hastanındır", { patient_uuid: "h1", patient_name: "İpek" }, KAYITLI, "evet"],
+    ["liste verilmediyse silindiği iddia edilmez", { patient_uuid: "silinmis", patient_name: "İpek" }, H, "hayir"],
+  ])("KRİTİK: %s", (_ad, seans, hasta, beklenen) => {
+    expect(seansHastaEslesmesi(seans, hasta)).toBe(beklenen);
+  });
+});
+
 it("adTekMi: adaş (harf duyarsız) → false; tek ya da listede yok → true", () => {
   const liste = [{ name: "İpek" }, { name: "ipek" }, { name: "Mia" }, { name: null }];
   expect(adTekMi(liste, "İPEK")).toBe(false);

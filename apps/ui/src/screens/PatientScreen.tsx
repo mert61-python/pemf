@@ -407,18 +407,17 @@ export function PatientScreen() {
   /** UX-024: hasta sayfası YALNIZ açıkken çizilir (kapanınca sökülür) — eylemler açık hastayla, kuralları aşağıdaki işlevlerde AYNEN. */
   const hastaSayfasi = (h: Patient) => {
     const ozet = sonAnalizOzeti(hastaninSonAnalizi(sonAnalizler, h));
+    const esleme = { id: h.id, ad: h.name, adTek: adTekMi(patients, h.name), kayitliKimlikler: patients.map((p) => p.id) };
     return (
       <HastaSayfasi
-        id={h.id}
-        ad={h.name}
-        adTek={adTekMi(patients, h.name)}
+        {...esleme}
         altBaslik={turIrk(h)}
         bilgiler={hastaBilgileri(h)}
         sonAnaliz={ozet ? t("hasta.kart.sonAnaliz", { ozet }) : null}
         kapsam={{ scope: etkinScope, myEmail }}
         onSeansBaslat={canAccess(userMode, "control") ? () => { setAcikHasta(null); handleStartSession(h); } : undefined}
         onTumSeanslar={seanslarGorunur ? () => {
-          gecmisHastaSuzgeciIste({ id: h.id, ad: h.name, adTek: adTekMi(patients, h.name), kapsam: etkinScope === "all" ? "all" : "mine" });
+          gecmisHastaSuzgeciIste({ ...esleme, kapsam: etkinScope === "all" ? "all" : "mine" });
           setAcikHasta(null);
           navigateTo("gecmis");
         } : undefined}

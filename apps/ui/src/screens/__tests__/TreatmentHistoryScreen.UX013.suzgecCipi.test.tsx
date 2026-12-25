@@ -108,6 +108,24 @@ describe("INC-D-69 — hasta çipi KİMLİKLE süzer, kapsamı taşır, 'bulunam
     expect(u.queryByTestId("gecmis-ad-belirsiz")).toBeNull();
   });
 
+  it("KRİTİK (INC-B-45 (1)): süzgeçte silinmiş yinelenen kartın seansı listeye / Excel'e girmez, SAYISI söylenir", async () => {
+    gecmisHastaSuzgeciIste({ ...BONCUK, kayitliKimlikler: ["h1", "h9"] });
+    const u = await ekran(IKI_BONCUK); // h2 artık kayıtlı değil; 3 kimliksiz (ad tek → hastanın)
+    expect(u.queryAllByText("Boncuk")).toHaveLength(2);
+    expect(u.queryByTestId("gecmis-ad-belirsiz")?.props.children).toBe(T("hasta.sayfa.adBelirsiz", { count: 1 }));
+    await csvIndir(u);
+    expect(String(mockIndir.mock.calls[0][0])).toMatch(/export_csv\?session_ids=1,3$/);
+  });
+
+  // INC-B-45 (2) (R4a-18 MET-3): ileti ne yapılacağını söyler; menü / sekme adları katalogdan (yeniden adlandırılırsa kırmızı).
+  it.each(["tr", "en"] as const)("KRİTİK (INC-B-45 (2), %s): 'gösterilmedi' iletisi nereden görüleceğini söyler — Geçmiş › Seanslar, süzgeç ✕", (lng) => {
+    const yer = `${T("kabuk.menu.gecmis", { lng })} › ${T("kabuk.gecmis.seanslar", { lng })}`;
+    for (const count of [1, 3]) {
+      const m = T("hasta.sayfa.adBelirsiz", { count, lng });
+      expect([count, m.includes(yer), m.includes("✕"), m.includes(String(count))]).toEqual([count, true, true, true]);
+    }
+  });
+
   it("KRİTİK (5): hasta sayfası 'Tüm Klinik'teyse Geçmiş de öyle açılır — görülen seans kaybolmaz", async () => {
     gecmisHastaSuzgeciIste({ ...BONCUK, kapsam: "all" });
     const u = await ekran(IKI_BONCUK);

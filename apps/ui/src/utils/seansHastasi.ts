@@ -6,6 +6,8 @@
  * son yapay zekâ sonucu ise kimlikle bulunuyordu (sahip kararı A-62: aynı adlı ikinci hayvan birincinin kaydını görmez).
  * KURAL: iki tarafta da kimlik varsa YALNIZ kimlik konuşur (ad değişse de seans hastada kalır). Kimliği yazılmamış ESKİ seans adla eşlenir —
  * o ad kayıtlı hastalar içinde TEKSE hastanındır, değilse "belirsiz": gösterilmez, ekranda SAYISI söylenir (tahmin edilmez).
+ * INC-B-45 (1) (Y723): seansın kimliği artık KAYITLI DEĞİLSE (silinmiş yinelenen kart) ve adı bu hastanınkiyse o da "belirsiz" — eskiden
+ * sessizce düşüyordu; hastaya YAZILMAZ (A-62), yalnız sayılır.
  */
 import { aramaNormalize } from "@/utils/aramaNormalize";
 import { kimlikAnahtari } from "@/utils/sonAnaliz";
@@ -15,6 +17,8 @@ export interface SeansHastasi {
   ad: string;
   /** Bu adı taşıyan tek kayıt mı (`adTekMi`) — kimliksiz eski seans ancak o zaman hastaya yazılır. */
   adTek: boolean;
+  /** Kayıtlı bütün hastaların kimlikleri; verilmezse kimliği farklı seansın silinmiş karttan geldiği söylenemez. */
+  kayitliKimlikler?: readonly (string | null | undefined)[];
 }
 
 export type SeansHastaEslesmesi = "evet" | "belirsiz" | "hayir";
@@ -28,8 +32,12 @@ export function seansHastaEslesmesi(
 ): SeansHastaEslesmesi {
   const seansKimligi = kimlikAnahtari(seans.patient_uuid);
   const hastaKimligi = kimlikAnahtari(hasta.id);
-  if (seansKimligi && hastaKimligi) return seansKimligi === hastaKimligi ? "evet" : "hayir";
+  if (seansKimligi && seansKimligi === hastaKimligi) return "evet";
   if (adAnahtari(seans.patient_name) !== adAnahtari(hasta.ad)) return "hayir";
+  if (seansKimligi && hastaKimligi) {
+    const sahibiKayitli = hasta.kayitliKimlikler?.some((k) => kimlikAnahtari(k) === seansKimligi) ?? true;
+    return sahibiKayitli ? "hayir" : "belirsiz";
+  }
   return hasta.adTek ? "evet" : "belirsiz";
 }
 
