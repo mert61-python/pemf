@@ -9,6 +9,8 @@
 //! * `firmware_kararini_bekle` bütçeyi AŞMAZ (mutant: `now + aralik > son` → `now - aralik > son`, bekleme iki yoklama uzar).
 //! * Tek bir YANITSIZ yoklama (yük altındaki backend, 200 dışı yanıt) beklemeyi BİTİRMEZ — karar bütçe içinde gelirse geri alma
 //!   uygulanır (mutant R2-E30: `None` → `Bilinmiyor`; geç gelen "client geri alınmalı" kararı kaçar).
+//! * R243 INC-C-7: kart sorusu bütçeyi TÜKETMEDEN ama bir aralıktan az süre bırakarak dönerse de SON yoklama yapılır (mutant:
+//!   `now + aralik > son` → `now - aralik > son`; bütçeyi tümüyle aşan kart sorusuyla ölçen test bunu görmez).
 //!
 //! Sahte backend yalnız 127.0.0.1'de, işletim sisteminin verdiği boş portta dinler (yasak portlar 8000/8100/… KULLANILMAZ).
 #![allow(non_snake_case)]
@@ -18,7 +20,7 @@ use std::net::{Ipv4Addr, SocketAddrV4, TcpListener};
 use std::sync::mpsc::{channel, Receiver};
 use std::time::{Duration, Instant};
 
-use pemf_launcher_core::backend::{firmware_kararini_bekle, safe_stop_coils, FirmwareKarari};
+use pemf_launcher_core::backend::{firmware_kararini_bekle, firmware_kararini_bekle_ile, safe_stop_coils, FirmwareKarari, KartVarligi};
 
 /// Backend'in GERÇEK durdurma yanıtı (PEMF imzası: status + stmStopped + mqttResults; `confirmed: true` = doğrulandı).
 const TEYITLI: &str =
@@ -134,5 +136,20 @@ fn KRITIK_MT2_yanitsiz_yoklama_BEKLEMEYI_bitirmez_gec_gelen_GERI_AL_kacmaz() {
     let k = firmware_kararini_bekle(port, Duration::from_secs(5), Duration::from_millis(100));
     let v = istekler(&rx);
     assert_eq!(k, FirmwareKarari::GeriAl, "yanıtsız ilk yoklamadan sonra bekleme bitti — geri alma kararı KAÇTI: {v:?}");
+    assert_eq!(v.len(), 2, "{v:?}");
+}
+
+/// Y16 + Y81 · INC-C-7: kart sorusu 1 sn'lik bütçenin yarısını yerse kalan süre bir aralığa (800 ms) yetmez → `Bilinmiyor` dönmeden
+/// ÖNCE bir kez daha yoklanır; o arada yayınlanan geri alma kararı KAÇMAZ.
+#[test]
+fn KRITIK_MT2_kart_sorusundan_sonra_ARALIK_sigmiyorsa_SON_yoklama_yapilir() {
+    let (port, rx) = sahte_backend(vec![(0, 200, BEKLIYOR), (0, 200, GERI_AL)]);
+    let yavas_kart = || {
+        std::thread::sleep(Duration::from_millis(500));
+        KartVarligi::Var
+    };
+    let k = firmware_kararini_bekle_ile(port, Duration::from_millis(1000), Duration::from_millis(800), &yavas_kart);
+    let v = istekler(&rx);
+    assert_eq!(k, FirmwareKarari::GeriAl, "kart sorusu sürerken gelen geri alma kararı okunmadan bekleme bitti: {v:?}");
     assert_eq!(v.len(), 2, "{v:?}");
 }
