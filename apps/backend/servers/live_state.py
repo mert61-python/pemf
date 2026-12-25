@@ -717,12 +717,12 @@ CIHAZ_BILDIRIM_TURLERI: dict[str, str] = {
     "SEANS-BITTI": "seans",  # SHP-22: seans süresi doldu, tamamlandı
 }
 #: BLD-K "aynı olay 60 sn içinde TEK bildirim": aynı (tür, olay) İLKİNDEN bu süre içinde yeniden gelirse AYNI `kimlik` → telefon var olan
-#: bildirimi DEĞİŞTİRİR (yeni bildirim açmaz). Aynı metin → `tekrar` artar; farklı metin (INC-D-53: kablo çıkınca "kilit kuruldu" +
+#: bildirimi DEĞİŞTİRİR (yeni bildirim açmaz). Aynı metin → `tekrar` artar (OLAY sayısı, INC-D-77 (7)); farklı metin (INC-D-53: kablo çıkınca "kilit kuruldu" +
 #: "seans durduruldu") → aynı bildirime SATIR eklenir, hiçbir ileti kaybolmaz. Olay verilmemişse metnin kendisi. Zil ayrı (INC-D-46: ≤ 2 sn).
 CIHAZ_TEKRAR_PENCERESI_S = 60.0
 _BILDIRIM_META: contextvars.ContextVar[dict | None] = contextvars.ContextVar("pemf_bildirim_meta", default=None)
-#: (tür, olay ya da TR metin) → (kimlik, ilk görülme anı, tekrar, satırlar [(TR, EN)]). `_live_state_lock` altında.
-_cihaz_son: dict[tuple[str, str], tuple[str, float, int, tuple[tuple[str, str], ...]]] = {}
+#: (tür, olay ya da TR metin) → (kimlik, ilk görülme anı, satırlar {(TR, EN): kaç kez}). `_live_state_lock` altında.
+_cihaz_son: dict[tuple[str, str], tuple[str, float, dict[tuple[str, str], int]]] = {}
 _cihaz_sayac = 0
 #: Süreç başına önek: sunucu yeniden başlayınca kimlik telefondaki ESKİ bildirimin yerine geçmez.
 _CIHAZ_ONEK = uuid.uuid4().hex[:6]
@@ -756,12 +756,13 @@ def cihaz_bildirimi_yayinla(meta, mesajlar, level: str = "info") -> None:
             onceki = _cihaz_son.get(anahtar)
             if onceki is None:
                 _cihaz_sayac += 1
-                kimlik, t0, tekrar, satirlar = f"{_CIHAZ_ONEK}-{_cihaz_sayac}", simdi, 1, ((tr, en),)
-            elif (tr, en) in onceki[3]:
-                kimlik, t0, tekrar, satirlar = onceki[0], onceki[1], onceki[2] + 1, onceki[3]
+                kimlik, t0, satirlar = f"{_CIHAZ_ONEK}-{_cihaz_sayac}", simdi, {(tr, en): 1}
             else:
-                kimlik, t0, tekrar, satirlar = onceki[0], onceki[1], onceki[2], (*onceki[3], (tr, en))
-            _cihaz_son[anahtar] = (kimlik, t0, tekrar, satirlar)
+                kimlik, t0, satirlar = onceki[0], onceki[1], {**onceki[2]}
+                satirlar[(tr, en)] = satirlar.get((tr, en), 0) + 1
+            # INC-D-77 (7): sayaç OLAYI sayar — iki satırlı olay iki kez olunca her satır 2 kez gelir (toplam değil, en çok gelen satır)
+            tekrar = max(satirlar.values())
+            _cihaz_son[anahtar] = (kimlik, t0, satirlar)
         veri = {
             "kimlik": kimlik,
             "tur": tur,

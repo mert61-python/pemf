@@ -8442,11 +8442,16 @@ def _emergency_stop_all(reason: str = "manual", mode: str = "Acil Durdurma", kal
             logging.getLogger(__name__).exception("E-stop: kart yanitsizligi bildirilemedi (durdurma tamam)")
     elif not (_stm_ok and _esp_ok):
         # INC-D-52: STOP porta yazılamadı / kart programlanıyor / (ESP açıkken) yayın düştü — teyit yok ama iletisi de yoktu.
+        # INC-D-77 (3): yazım penceresinde "USB kablosunu çıkarın" DENMEZ — yarıda kesilen yazım kartı açılmaz bırakabilir.
         logging.getLogger(__name__).error("E-stop: durdurma TEYİT EDİLEMEDİ (STM=%s, ESP=%s)", _stm_ok, _esp_ok)
         try:
             if kalici:
                 _bildir(
-                    lambda d: ceviri.t("bildirim.acilDurdurTeyitsiz", dil=d),
+                    lambda d: (
+                        ceviri.t("bildirim.acilDurdurKartYaziliyor", dil=d)
+                        if _fw_yakiliyor
+                        else ceviri.t("bildirim.acilDurdurTeyitsiz", dil=d)
+                    ),
                     "error",
                     meta=_estop_teyitsiz_meta(reason),
                 )

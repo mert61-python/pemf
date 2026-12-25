@@ -107,6 +107,16 @@ def test_INCD53_uyku_abonesi_kart_gozetimiyle_AYNI_bildirime_yazar(o):
     assert len({x["kimlik"] for x in c}) == 1 and "7. dakikada" in c[-1]["mesajlar"]["tr"].split("\n")[1], c
 
 
+def test_KRITIK_INCD77_iki_satirli_olay_IKI_kez_olunca_sayac_iki_der_satir_sayisi_DEGIL(o):
+    """INC-D-77 (7) DG-5: gevşek kablo — kart 60 sn içinde iki kez kopar, her kopma iki satır yollar → "2 kez" (3 değil)."""
+    kopma = o.ls.cihaz_meta("BLD-3", olay="stm_disconnected")
+    for tr in ("a", "b", "a", "b", "a"):
+        o.ls.cihaz_bildirimi_yayinla(kopma, {"tr": tr, "en": tr.upper()}, "error")
+    c = _telefon(o)
+    assert [x["tekrar"] for x in c] == [1, 1, 2, 2, 3]
+    assert len({x["kimlik"] for x in c}) == 1 and c[-1]["mesajlar"] == {"tr": "a\nb", "en": "A\nB"}
+
+
 def test_INCD53_ayni_olay_YENIDEN_sayac_artar_ayri_olay_ve_60_sn_sonrasi_AYRI_bildirim(o):
     ls = o.ls
     kopma = ls.cihaz_meta("BLD-3", olay="stm_disconnected")

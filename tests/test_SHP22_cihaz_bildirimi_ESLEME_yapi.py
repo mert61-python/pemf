@@ -32,6 +32,7 @@ BEKLENEN = {
     "bildirim.kapanisMandalTeyitsiz": "BLD-3",
     "bildirim.stmRedSeansDurdu": "BLD-3",
     "bildirim.uykuSeansKesildi": None,  # K-d15: telefon `session.sleep_interrupted` abonesinden
+    "bildirim.acilDurdurKartYaziliyor": "BLD-1?",
     "bildirim.beklenmedikCalisiyordu": "BLD-4",
     "bildirim.seansIkiDakika": "BLD-5",
     "bildirim.mlxDustu": "BLD-7?",  # yalnız seans sürerken (`_t_meta`)
@@ -41,11 +42,20 @@ BEKLENEN = {
 }
 
 
+def _meta_kollari(meta: ast.AST) -> list:
+    if isinstance(meta, ast.IfExp):
+        return _meta_kollari(meta.body) + _meta_kollari(meta.orelse)
+    if isinstance(meta, ast.BoolOp):
+        return [k for v in meta.values for k in _meta_kollari(v)]
+    return [meta]
+
+
 def _meta_turu(cagri: ast.Call):
     meta = next((k.value for k in cagri.keywords if k.arg == "meta"), None)
     if meta is None and len(cagri.args) >= 3:
         meta = cagri.args[2]
-    if meta is None:
+    # INC-D-77 (9) TD-6: `meta=None` ve bir kolu None olan koşullu meta iletiyi yalnız zilde bırakır → meta YOK sayılır
+    if meta is None or any(isinstance(n, ast.Constant) and n.value is None for n in _meta_kollari(meta)):
         return None
     if isinstance(meta, ast.Call) and getattr(meta.func, "attr", "") == "cihaz_meta":
         return meta.args[0].value
@@ -168,9 +178,16 @@ def test_INCD52_kapi_DINAMIK_metni_ve_kosullu_duzeyi_gorur():
         "    _bildir(lambda d: ceviri.t('bildirim.y', dil=d), level='error')\n"
         "    _bildir(lambda d: ceviri.t('bildirim.z', dil=d), 'error', meta=live_state.cihaz_meta('BLD-1'))\n"
         "    _bildir(lambda d: ceviri.t('bildirim.w', dil=d), 'warning')\n"
+        "    _bildir(lambda d: ceviri.t('bildirim.bos', dil=d), 'error', meta=None)\n"
+        "    _bildir(lambda d: ceviri.t('bildirim.kosullu', dil=d), 'error', meta=cihaz_meta('BLD-1') if a else None)\n"
+        "    _bildir(lambda d: ceviri.t('bildirim.veya', dil=d), 'error', None, a and None)\n"
+        "    _bildir(lambda d: ceviri.t('bildirim.dolu', dil=d), 'error', meta=x.cihaz_meta('BLD-1') if a else x.cihaz_meta('BLD-3'))\n"
     )
     assert _meta_siz_hatalar(k, "x.py") == {
         "x.py · f · estop_kart_red_metni",
         "x.py · f · bildirim.x",
         "x.py · f · bildirim.y",
+        "x.py · f · bildirim.bos",
+        "x.py · f · bildirim.kosullu",
+        "x.py · f · bildirim.veya",
     }

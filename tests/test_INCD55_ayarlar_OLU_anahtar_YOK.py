@@ -15,6 +15,8 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 UI = Path(__file__).resolve().parents[1] / "apps" / "ui"
 SILINEN = {
     "baglanti.bagli",
@@ -26,7 +28,9 @@ SILINEN = {
     "kaydetDugme",
 }
 COGUL = re.compile(r"_(zero|one|two|few|many|other)$")
-#: yorumdaki anahtar adı "kullanım" sayılmaz: yalnız tırnak içi tam dizgi
+#: yorumdaki anahtar adı "kullanım" sayılmaz: yalnız tırnak içi tam dizgi, yorumlar ÖNCE ayıklanır (INC-D-77 (9) TD-5: bu depoda
+#: yorumlar anahtar adını ters tırnakla / `t("…")` ile yazar)
+YORUM = re.compile(r"/\*.*?\*/|(?<![:\w\"'`])//[^\n]*", re.S)
 OKUMA = re.compile(r"""(["'`])ayarlar\.([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*)\1""")
 
 
@@ -48,7 +52,7 @@ def _yapraklar(d: dict, on: str = "") -> set[str]:
 
 
 def olu_anahtarlar(katalog: dict, kod: str) -> list[str]:
-    return sorted(_yapraklar(katalog) - {m[1] for m in OKUMA.findall(kod)})
+    return sorted(_yapraklar(katalog) - {m[1] for m in OKUMA.findall(YORUM.sub("", kod))})
 
 
 def test_KRITIK_ayarlar_anahtarlarinin_HEPSI_kodda_okunur():
@@ -74,3 +78,24 @@ def test_KARSIT_silinen_anahtar_geri_gelirse_ve_yalniz_YORUMDA_gecerse_YAKALAR()
         SILINEN | {"sayi"}
     )
     assert olu_anahtarlar(sahte, kod + '\nt("ayarlar.sayi", { count: 2 })') == sorted(SILINEN)
+
+
+@pytest.mark.parametrize(
+    "yorum",
+    [
+        "// eskiden `ayarlar.kaydedildi` buradaydı",
+        '/* t("ayarlar.kaydedildi") */',
+        '/**\n * düğme:\n * t("ayarlar.kaydedildi")\n */',
+        '{/* "ayarlar.kaydedildi" */}',
+        'x = 1; // t("ayarlar.kaydedildi")',
+    ],
+)
+def test_KRITIK_INCD77_TIRNAKLI_yorum_kullanim_SAYILMAZ(yorum):
+    assert olu_anahtarlar({"kaydedildi": "x"}, yorum) == ["kaydedildi"]
+
+
+@pytest.mark.parametrize(
+    "kod", ['t("ayarlar.kaydedildi")', 'u = "https://x.y"; t("ayarlar.kaydedildi")', "// not\nt('ayarlar.kaydedildi')"]
+)
+def test_KARSIT_INCD77_yorum_ayiklama_gercek_okumayi_YUTMAZ(kod):
+    assert olu_anahtarlar({"kaydedildi": "x"}, kod) == []

@@ -97,6 +97,14 @@ ULASMADI_EN = (
     "⛔ EMERGENCY STOP could not be verified — the STOP command may not have reached the device board, the coils may not have "
     "stopped. Cut the device's power or unplug the USB cable."
 )
+#: INC-D-77 (3): kart programlanırken USB'yi çekmek yazımı yarıda keser — uyarı AYNI kesinlikte, eylem yalnız gücü kesmek.
+KART_YAZILIYOR = {
+    "tr": "⛔ ACİL DURDUR doğrulanamadı — cihaz kartının yazılımı güncelleniyor, kart bu sırada STOP komutuna yanıt vermez; "
+    "bobinler durmamış olabilir. Bobin çalışıyorsa cihazın gücünü kesin; USB kablosunu güncelleme bitene kadar çıkarmayın.",
+    "en": "⛔ EMERGENCY STOP could not be verified — the device board's firmware is being updated and the board does not respond to "
+    "the STOP command meanwhile; the coils may not have stopped. If a coil is running, cut the device's power; do not unplug the "
+    "USB cable until the update finishes.",
+}
 KOLLAR = [
     pytest.param({"yanit": "red"}, KART_RED, id="kart-reddetti"),
     pytest.param({"yanit": "yanitsiz"}, KART_YANITSIZ, id="kart-yanitsiz"),
@@ -131,7 +139,24 @@ def test_KRITIK_kart_PROGRAMLANIRKEN_yazilan_STOP_teyit_sayilmaz_BLD1(ortam):
     sonuc = ortam.a._emergency_stop_all("manual")
     assert sonuc["confirmed"] is False and sonuc["firmwareYakiliyor"] is True
     c = _cihaz(ortam)
-    assert [x["tur"] for x in c] == ["BLD-1"] and c[0]["mesajlar"] == {"tr": ULASMADI, "en": ULASMADI_EN}
+    assert [x["tur"] for x in c] == ["BLD-1"] and c[0]["mesajlar"] == KART_YAZILIYOR
+
+
+def test_KRITIK_yazma_penceresi_DISINDA_metin_USB_yi_cikarin_der(ortam):
+    """KARŞIT: kart yazımı metni yalnız pencere açıkken; başka her teyitsizlikte güç VE USB yolu söylenir."""
+    ortam.donanim(yazildi=False)
+    ortam.a._emergency_stop_all("manual")
+    assert [x["mesajlar"] for x in _cihaz(ortam)] == [{"tr": ULASMADI, "en": ULASMADI_EN}]
+
+
+def test_KRITIK_ESP_ACIK_yayin_dusunce_STM_teyitli_olsa_da_BLD1(ortam):
+    """INC-D-77 (9) TD-4: teyitsizlik iletisi koşulunun ESP yarısı. ESP söküldü (varsayılan kapalı); kodu duruyor, yeniden açılırsa susmasın."""
+    ortam.donanim("kabul")
+    ortam.mp.setattr(ortam.ls, "esp_etkin", lambda: True)
+    ortam.mp.setattr(ortam.a, "_estop_cloud_mirror", lambda *x, **k: None)
+    sonuc = ortam.a._emergency_stop_all("manual")
+    assert sonuc["stmStopped"] is True and sonuc["confirmed"] is False
+    assert [(x["tur"], x["mesajlar"]["tr"]) for x in _cihaz(ortam)] == [("BLD-1", ULASMADI)]
 
 
 @pytest.mark.parametrize(("kol", "metin"), KOLLAR)

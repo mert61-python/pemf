@@ -2167,6 +2167,13 @@
   },
   {
    "yuzey": "sunucu",
+   "anahtar": "bildirim.acilDurdurKartYaziliyor",
+   "tur": "estop",
+   "kaynak": "apps/backend/servers/api_server.py",
+   "aciklama": "INC-D-77 (3): kart yazılımı güncellenirken ACİL DURDUR doğrulanamadı — bobin çalışıyorsa gücü kesin; USB yazım bitene dek çıkarılmaz"
+  },
+  {
+   "yuzey": "sunucu",
    "anahtar": "bildirim.mandalStmKopma",
    "tur": "estop",
    "kaynak": "apps/backend/servers/api_server.py",

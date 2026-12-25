@@ -591,6 +591,7 @@
     }
   },
   "bildirim": {
+    "acilDurdurKartYaziliyor": "⛔ ACİL DURDUR doğrulanamadı — cihaz kartının yazılımı güncelleniyor, kart bu sırada STOP komutuna yanıt vermez; bobinler durmamış olabilir. Bobin çalışıyorsa cihazın gücünü kesin; USB kablosunu güncelleme bitene kadar çıkarmayın.",
     "acilDurdurTeyitsiz": "⛔ ACİL DURDUR doğrulanamadı — STOP komutu cihaz kartına ulaşmamış olabilir, bobinler durmamış olabilir. Cihazın gücünü kesin ya da USB kablosunu çıkarın.",
     "acilDurdurUygulandi": "Acil durdurma uygulandı",
     "aiProDozUretmedi": "⚠️ AI Pro: doz modeli geçerli doz üretmedi — bobinler bu karede SÜRÜLMEDİ (sürerse durdurulur). AI Pro'yu durdurup yeniden başlatın; tekrarlarsa teknik desteğe başvurun.",

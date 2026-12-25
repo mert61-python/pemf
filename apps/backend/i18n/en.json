@@ -591,6 +591,7 @@
     }
   },
   "bildirim": {
+    "acilDurdurKartYaziliyor": "⛔ EMERGENCY STOP could not be verified — the device board's firmware is being updated and the board does not respond to the STOP command meanwhile; the coils may not have stopped. If a coil is running, cut the device's power; do not unplug the USB cable until the update finishes.",
     "acilDurdurTeyitsiz": "⛔ EMERGENCY STOP could not be verified — the STOP command may not have reached the device board, the coils may not have stopped. Cut the device's power or unplug the USB cable.",
     "acilDurdurUygulandi": "Emergency stop applied",
     "aiProDozUretmedi": "⚠️ AI Pro: the dose model did not produce a valid dose — the coils were NOT driven in this frame (if they were, they are stopped). Stop AI Pro and start it again; if it repeats, contact technical support.",
