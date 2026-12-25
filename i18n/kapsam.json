@@ -16567,6 +16567,17 @@
    "birlesikIstisna": [],
    "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
   },
+  "apps/ui/src/ogretici/acikForm.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "INC-A-71 (1) açık form işareti (istem 136A G8.4) — metin yok"
+  },
   "apps/ui/src/ogretici/OgreticiContext.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -16775,7 +16786,7 @@
    "kritik": false,
    "muaf": [
     {
-     "metin": "[aria-label], [role=\"button\"], [tabindex=\"0\"], button",
+     "metin": "[aria-label], [role=\"button\"], [tabindex=\"0\"], button, input[placeholder]",
      "gerekce": "CSS seçici (öğretici hedefinin aranacağı öğeler) — ekrana yazılmaz",
      "turler": [
       "sabit"
