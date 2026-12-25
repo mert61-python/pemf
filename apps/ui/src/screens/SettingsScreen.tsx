@@ -330,32 +330,45 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     clinic_name: "", clinic_phone: "", city: "", district: "", address: "",
     institution: "", department: "", academic_title: ""
   });
+  /** INC-D-73 (2): formun dayandığı kayıtlı değerler — kaydederken yalnız bunlardan FARKLI alan yazılır. */
+  const pIlk = useRef<Record<string, string>>({});
   const startEditProfile = () => {
-    // ⚠️ TÜM alanlar yüklenir (yalnız aktif profile ait olanlar GÖSTERİLİR). Yüklenmezse
-    // kaydederken diğer profilin bilgileri BOŞ gider ve silinir — profil her açılışta
-    // değiştiği için bu, veteriner bilgisini araştırma modunda kaydedince kaybettirirdi.
-    setPForm({
+    // ⚠️ TÜM alanlar yüklenir (yalnız aktif profile ait olanlar GÖSTERİLİR); kaydederken yalnız DEĞİŞEN alan gider → gizli ya da
+    // henüz gelmemiş profil bilgisi boşla ezilmez (Supabase user_metadata'yı birleştirir: gönderilmeyen alan aynen kalır).
+    const kayitli = {
       first_name: prof.first_name || "", last_name: prof.last_name || "",
       title: prof.title || "", phone: prof.phone || "",
       clinic_name: prof.clinic_name || "", clinic_phone: prof.clinic_phone || "",
       city: prof.city || "", district: prof.district || "", address: prof.address || "",
       institution: prof.institution || "", department: prof.department || "",
       academic_title: prof.academic_title || ""
-    });
+    };
+    pIlk.current = kayitli;
+    setPForm(kayitli);
     setEditP(true);
   };
+  // GEÇ GELEN VERİ: form açıkken profil sonradan gelir / tazelenirse dokunulmamış alanlar yeni değeri alır, yazılanlar korunur.
+  const gelenProfil = session?.profile as Record<string, string | undefined> | undefined;
+  useEffect(() => {
+    if (!editP) return;
+    const once = pIlk.current;
+    const yeni = Object.fromEntries(Object.keys(once).map((k) => [k, gelenProfil?.[k] || ""]));
+    pIlk.current = yeni;
+    setPForm((f) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v === once[k] ? yeni[k] : v])) as typeof f);
+  }, [gelenProfil, editP]);
   const saveProfile = async () => {
     if (!pForm.first_name.trim() || !pForm.last_name.trim()) {
       showToast(t("ayarlar.hesap.adSoyadBos"), "error");
       return;
     }
+    const duz = { ...pForm, first_name: pForm.first_name.trim(), last_name: pForm.last_name.trim() };
+    const meta: Record<string, string> = Object.fromEntries(Object.entries(duz).filter(([k, v]) => v !== pIlk.current[k]));
+    if (!Object.keys(meta).length) {
+      setEditP(false); // yazılacak değişiklik yok
+      return;
+    }
+    if ("first_name" in meta || "last_name" in meta) meta.full_name = `${duz.first_name} ${duz.last_name}`;
     setSavingP(true);
-    const meta = {
-      ...pForm,
-      first_name: pForm.first_name.trim(),
-      last_name: pForm.last_name.trim(),
-      full_name: `${pForm.first_name.trim()} ${pForm.last_name.trim()}`.trim(),
-    };
     const r = await updateProfile(meta);
     setSavingP(false);
     if (r.ok) { showToast(t("ayarlar.hesap.guncellendi"), "success"); setEditP(false); }

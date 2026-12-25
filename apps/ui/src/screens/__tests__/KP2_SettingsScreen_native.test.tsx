@@ -8,7 +8,8 @@
  *  - "Cihaza Bağlan" (eşleştirme kodu): bulut çözümü + kimlik + jeton takası başarılı → taban tünel adresine geçer, "bağlandı";
  *  - kopyalama (pano yok): değer "elle kopyalayın" metniyle yerel uyarı penceresinde;
  *  - "Ayarları Kaydet": kimliği doğrulanan ama biçimi geçersiz adres → "Geçersiz sunucu adresi — kaydedilmedi", /settings/ GİTMEZ;
- *  - profil düzenleme: TÜM alanlar yüklenir, gizli profil alanları kaydederken KORUNUR (veri kaybı yok), ad/soyad boşsa Supabase'e
+ *  - profil düzenleme: TÜM alanlar yüklenir, yalnız DEĞİŞEN alan yazılır (INC-D-73) → gizli profil alanları kaydederken KORUNUR (veri
+ *    kaybı yok; Supabase user_metadata'yı birleştirir), form açıkken profil geç gelirse dokunulmamış alanlar dolar, ad/soyad boşsa Supabase'e
  *    GİDİLMEZ, Supabase hatası kullanıcıya eşlenmiş metinle söylenir, İptal formu kapatır.
  * GERÇEK: SettingsScreen, apiClient, config, discovery (checkHealth / discoverBackend), pairing (cihazaBaglan / eslesmeMesaji),
  *         deviceRegistry, duzHttpKapisi, supabaseAuth (updateProfile → mapError).
@@ -384,7 +385,61 @@ const PROFIL = {
 
 describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", () => {
   beforeEach(() => { bolum = "hesap"; });
-  test("VETERİNER: form tüm alanlarla dolar; düzenlenenler + gizli araştırma alanları Supabase'e birlikte gider; başarı → form kapanır", async () => {
+  /** Supabase `updateUser({ data })` user_metadata'yı BİRLEŞTİRİR: gönderilmeyen alan sunucuda aynen kalır. */
+  const sunucuda = (once: Record<string, string>) => ({ ...once, ...mockUpdateUser.mock.calls[0][0].data });
+
+  test("KRİTİK (INC-D-73 VG-1): yalnız telefon değişince yalnız telefon yazılır; öteki alanlara DOKUNULMAZ", async () => {
+    mockOturum.session = { email: "ayse@klinik.com", profile: { ...PROFIL } };
+    const u = await ciz();
+    fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
+    fireEvent.changeText(u.getByPlaceholderText(t("ayarlar.hesap.cepTelefonu")), "0555");
+    await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
+    await waitFor(() => expect(mockUpdateUser).toHaveBeenCalledTimes(1));
+    expect(mockUpdateUser.mock.calls[0][0]).toEqual({ data: { phone: "0555" } });
+  });
+
+  test("KRİTİK SIRA (INC-D-73 VG-1, geç gelen veri): form açıkken profil SONRADAN gelir → dokunulmamış alanlar dolar, yazılan korunur; kayıtlı bilgi boşla EZİLMEZ", async () => {
+    mockOturum.session = { email: "ayse@klinik.com", profile: undefined }; // çevrimdışı açılış: profil henüz yok
+    const u = await ciz();
+    fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
+    expect(u.getByPlaceholderText(t("ayarlar.hesap.klinikAdi")).props.value).toBe("");
+    fireEvent.changeText(u.getByPlaceholderText(t("ayarlar.hesap.cepTelefonu")), "0555");
+    mockOturum.session = { email: "ayse@klinik.com", profile: { ...PROFIL } };
+    u.rerender(<SettingsScreen baslangicBolumu={bolum} />);
+    await act(async () => {});
+    expect(u.getByPlaceholderText(t("ayarlar.hesap.klinikAdi")).props.value).toBe("Pati Klinik");
+    expect(u.getByPlaceholderText(t("ayarlar.hesap.ad")).props.value).toBe("Ayşe");
+    expect(u.getByPlaceholderText(t("ayarlar.hesap.cepTelefonu")).props.value).toBe("0555");
+    await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
+    await waitFor(() => expect(mockUpdateUser).toHaveBeenCalledTimes(1));
+    expect(mockUpdateUser.mock.calls[0][0]).toEqual({ data: { phone: "0555" } });
+  });
+
+  test("KRİTİK SIRA (INC-D-73): yalnız soyad değişir → soyad + tam ad; kaydet hiçbir şey değişmediyse ağa GİTMEZ, form kapanır", async () => {
+    mockOturum.session = { email: "ayse@klinik.com", profile: { ...PROFIL } };
+    const u = await ciz();
+    fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
+    await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
+    expect(mockUpdateUser).not.toHaveBeenCalled();
+    expect(u.queryByPlaceholderText(t("ayarlar.hesap.ad"))).toBeNull();
+    fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
+    fireEvent.changeText(u.getByPlaceholderText(t("ayarlar.hesap.soyad")), " Demir ");
+    await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
+    await waitFor(() => expect(mockUpdateUser).toHaveBeenCalledTimes(1));
+    expect(mockUpdateUser.mock.calls[0][0]).toEqual({ data: { last_name: "Demir", full_name: "Ayşe Demir" } });
+  });
+
+  test("KRİTİK (INC-D-73): silinen alan boş yazılır (boşaltmak da değişikliktir)", async () => {
+    mockOturum.session = { email: "ayse@klinik.com", profile: { ...PROFIL } };
+    const u = await ciz();
+    fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
+    fireEvent.changeText(u.getByPlaceholderText(t("ayarlar.hesap.acikAdres")), "");
+    await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
+    await waitFor(() => expect(mockUpdateUser).toHaveBeenCalledTimes(1));
+    expect(mockUpdateUser.mock.calls[0][0]).toEqual({ data: { address: "" } });
+  });
+
+  test("VETERİNER: form tüm alanlarla dolar; düzenlenenler Supabase'e gider, gizli araştırma alanları AYNEN kalır; başarı → form kapanır", async () => {
     mockOturum.session = { email: "ayse@klinik.com", profile: { ...PROFIL } };
     const u = await ciz();
     fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
@@ -404,12 +459,10 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
     await waitFor(() => expect(toastlar()).toEqual([[t("ayarlar.hesap.guncellendi"), "success"]]));
     expect(mockUpdateUser).toHaveBeenCalledTimes(1);
-    expect(mockUpdateUser.mock.calls[0][0]).toEqual({
-      data: {
-        first_name: "Zeynep", last_name: "Demir", full_name: "Zeynep Demir", title: "Uzm. Vet.", phone: "05551112233",
-        clinic_name: "Yeni Klinik", clinic_phone: "03120000000", city: "Ankara", district: "Çankaya", address: "Atatürk Blv. 1",
-        institution: "İKÇÜ", department: "Biyomühendislik", academic_title: "Dr.",
-      },
+    expect(sunucuda(PROFIL)).toEqual({
+      first_name: "Zeynep", last_name: "Demir", full_name: "Zeynep Demir", title: "Uzm. Vet.", phone: "05551112233",
+      clinic_name: "Yeni Klinik", clinic_phone: "03120000000", city: "Ankara", district: "Çankaya", address: "Atatürk Blv. 1",
+      institution: "İKÇÜ", department: "Biyomühendislik", academic_title: "Dr.",
     });
     expect(u.queryByPlaceholderText(t("ayarlar.hesap.ad"))).toBeNull();
     expect(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi"))).toBeTruthy();
@@ -427,9 +480,7 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     fireEvent.changeText(u.getByPlaceholderText(t("ayarlar.hesap.akademikUnvanOrnek")), "Doç. Dr.");
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
     await waitFor(() => expect(mockUpdateUser).toHaveBeenCalledTimes(1));
-    const meta = mockUpdateUser.mock.calls[0][0].data;
-    expect(meta).toMatchObject({ institution: "ODTÜ", department: "Fizik", academic_title: "Doç. Dr." });
-    expect(meta).toMatchObject({ clinic_name: "Pati Klinik", clinic_phone: "02320000000", full_name: "Ayşe Kaya" });
+    expect(sunucuda(PROFIL)).toEqual({ ...PROFIL, institution: "ODTÜ", department: "Fizik", academic_title: "Doç. Dr." });
   });
 
   test("ad boş (yalnız boşluk) → Supabase'e GİDİLMEZ, 'Ad ve soyad boş olamaz' (error), form açık kalır", async () => {
@@ -443,15 +494,16 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     expect(u.getByPlaceholderText(t("ayarlar.hesap.soyad")).props.value).toBe("   ");
   });
 
-  test("Supabase ağ hatası → eşlenmiş 'sunucuya ulaşılamadı' metni (error); eksik profil alanları boş dizeyle gider; form AÇIK", async () => {
+  test("Supabase ağ hatası → eşlenmiş 'sunucuya ulaşılamadı' metni (error); eksik profil alanları forma boş gelir, yazılmaz; form AÇIK", async () => {
     mockOturum.session = { email: "ali@klinik.com", profile: { first_name: "Ali", last_name: "Veli" } };
     mockUpdateUser.mockResolvedValue({ data: null, error: { message: "Failed to fetch" } });
     const u = await ciz();
     fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
     expect(u.getByPlaceholderText(t("ayarlar.hesap.klinikAdi")).props.value).toBe("");
+    fireEvent.changeText(u.getByPlaceholderText(t("ayarlar.hesap.sehir")), "İzmir");
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
     await waitFor(() => expect(toastlar()).toEqual([[t("giris.hata.sunucuyaUlasilamadi"), "error"]]));
-    expect(mockUpdateUser.mock.calls[0][0].data).toMatchObject({ first_name: "Ali", clinic_name: "", institution: "", city: "" });
+    expect(mockUpdateUser.mock.calls[0][0].data).toEqual({ city: "İzmir" });
     expect(u.getByPlaceholderText(t("ayarlar.hesap.ad")).props.value).toBe("Ali");
   });
 
