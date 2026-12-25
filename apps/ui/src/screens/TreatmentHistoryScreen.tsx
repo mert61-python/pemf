@@ -12,7 +12,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
 import { aramaEslesir } from "@/utils/aramaNormalize";
-import { gecmisHastaSuzgeciAl } from "@/utils/gecmisHastaSuzgeci";
+import { gecmisHastaSuzgeciOku, gecmisHastaSuzgeciTemizle } from "@/utils/gecmisHastaSuzgeci";
 import { seansHastaEslesmesi } from "@/utils/seansHastasi";
 import { hedefEtiketi, modEtiketi, surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
 import {
@@ -87,9 +87,12 @@ export function TreatmentHistoryScreen() {
   const SK = profilSozlugu({ researcher: !!isResearcher });
   // UX-013 (Y562): arama kutusu KENDİLİĞİNDEN dolmaz (eskiden Kontrol'de seçilen hastanın adı yazılıyordu — 13 seanstan 3'ü görünüyor, süzgeç
   // fark edilmiyordu). Bilerek istenen hasta süzgeci (hasta sayfası → "Tüm seanslar") GÖRÜNÜR çiptir ("Hasta: Boncuk ✕"), tek kullanımlık.
-  const [hastaSuzgeci, setHastaSuzgeci] = useState(() => gecmisHastaSuzgeciAl());
-  // INC-D-69 (2) sınıfı (Y103): kimlik düşünce hasta adı taşıyan çip de kalkar.
-  useEffect(() => { if (!myEmail) setHastaSuzgeci(null); }, [myEmail]);
+  const [hastaSuzgeci, setHastaSuzgeci] = useState(() => gecmisHastaSuzgeciOku());
+  useEffect(() => gecmisHastaSuzgeciTemizle(), []); // INC-D-73 (4): çizimde değil ekran KURULUNCA silinir
+  // INC-D-69 (2) sınıfı (Y103): kimlik düşünce hasta adı taşıyan çip de kalkar. INC-D-73 (3): süzgeci isteyen hekim değişince de
+  // (operatör doğrudan değişti, arada kimliksiz an yok).
+  const [suzgecKimligi] = useState(myEmail);
+  useEffect(() => { if (!myEmail || myEmail !== suzgecKimligi) setHastaSuzgeci(null); }, [myEmail, suzgecKimligi]);
   // Klinik-içi görünüm: "mine" = benim başlattığım seanslar (+ sahipsiz eski), "all" = tüm klinik. INC-D-69 (5): hasta sayfasından gelindiyse
   // O sayfanın kapsamı — "Tüm Klinik"te görülen seanslar burada kaybolmaz.
   const [scope, setScope] = useState<"mine" | "all">(hastaSuzgeci?.kapsam ?? "mine");

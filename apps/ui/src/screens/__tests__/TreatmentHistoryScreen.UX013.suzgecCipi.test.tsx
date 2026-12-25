@@ -34,6 +34,7 @@ jest.mock("@/components/domain/SessionDetailModal", () => ({ SessionDetailModal:
 
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import React from "react";
+import { Text, View } from "react-native";
 import i18n from "i18next";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
 import { gecmisHastaSuzgeciIste } from "@/utils/gecmisHastaSuzgeci";
@@ -133,5 +134,37 @@ describe("INC-D-69 — hasta çipi KİMLİKLE süzer, kapsamı taşır, 'bulunam
     await act(async () => { u.rerender(<TreatmentHistoryScreen />); });
     expect(u.queryByTestId("gecmis-hasta-suzgeci")).toBeNull();
     expect(u.queryByText(/Boncuk/i)).toBeNull();
+  });
+});
+
+describe("INC-D-73 (3) + (4) — çip önceki hekimle kalkar; istek yarım kalan çizimde kaybolmaz", () => {
+  it("KRİTİK SIRA (3): operatör DOĞRUDAN değişince (arada kimliksiz an yok) önceki hekimin hasta çipi kalkar", async () => {
+    gecmisHastaSuzgeciIste(BONCUK);
+    const u = await ekran();
+    await act(async () => { u.rerender(<TreatmentHistoryScreen />); }); // aynı kimlikle yeniden çizim çipi KALDIRMAZ
+    expect(u.queryByTestId("gecmis-hasta-suzgeci")).not.toBeNull();
+    mockKimlik = "b@x.com";
+    await act(async () => { u.rerender(<TreatmentHistoryScreen />); });
+    expect(u.queryByTestId("gecmis-hasta-suzgeci")).toBeNull();
+  });
+
+  it("KRİTİK SIRA (4): ilk çizim ATILIP yinelenirse (yanındaki parça geç yüklendi) çip ve kapsamı YİNE gelir; sonraki açılış süzgeçsiz", async () => {
+    let yuklendi: () => void = () => {};
+    let hazir = false;
+    const bekleyen = new Promise<void>((c) => { yuklendi = () => { hazir = true; c(); }; });
+    const GecYuklenen = () => { if (!hazir) throw bekleyen; return null; }; // tembel parça: ilk çizimi askıya alır
+    mockApiGet.mockReset();
+    mockApiGet.mockImplementation(async (yol: string) => (yol === "/history/statistics" ? { total_sessions: 3 } : UCLU));
+    gecmisHastaSuzgeciIste(BONCUK);
+    const u = render(
+      <View><React.Suspense fallback={<Text testID="bekle">…</Text>}><TreatmentHistoryScreen /><GecYuklenen /></React.Suspense></View>,
+    );
+    expect(u.queryByTestId("bekle")).not.toBeNull(); // ilk çizim atıldı
+    expect(u.queryByTestId("gecmis-hasta-suzgeci")).toBeNull();
+    await act(async () => { yuklendi(); await bekleyen; });
+    expect(u.queryByTestId("gecmis-hasta-suzgeci")).not.toBeNull();
+    expect(u.queryByText("Pamuk")).toBeNull();
+    u.unmount();
+    expect((await ekran()).queryByTestId("gecmis-hasta-suzgeci")).toBeNull();
   });
 });

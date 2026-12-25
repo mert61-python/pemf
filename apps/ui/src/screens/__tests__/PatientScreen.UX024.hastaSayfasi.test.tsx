@@ -36,7 +36,7 @@ import i18n from "i18next";
 
 import { PatientScreen } from "@/screens/PatientScreen";
 import { HASTA_SAYFASI_SEANS } from "@/components/domain/HastaSayfasi";
-import { gecmisHastaSuzgeciAl } from "@/utils/gecmisHastaSuzgeci";
+import { gecmisHastaSuzgeciOku, gecmisHastaSuzgeciTemizle } from "@/utils/gecmisHastaSuzgeci";
 import { ARASTIRMA, HASTA, SAHIP, VET, type Kip } from "./hastaEkraniAparati";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 
@@ -70,7 +70,7 @@ beforeEach(() => {
   mockSecHasta.mockClear();
   mockConfirm.mockClear();
   mockSeanslar = [SEANS(1, "Mia", { session_status: "emergency_stopped" }), SEANS(2, "Pamuk"), ...Array.from({ length: 6 }, (_, i) => SEANS(10 + i, "mia"))];
-  gecmisHastaSuzgeciAl();
+  gecmisHastaSuzgeciTemizle();
   mockHastalar = [HASTA("h1", "Mia"), HASTA("h2", "Pamuk")];
   mockAnalizler = null;
 });
@@ -109,7 +109,7 @@ describe("UX-024 — hasta sayfası", () => {
     await ac(u);
     await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-tum-seanslar")); });
     expect(mockNavigate).toHaveBeenCalledWith("gecmis");
-    expect(gecmisHastaSuzgeciAl()).toEqual({ id: "h1", ad: "Mia", adTek: true, kapsam: "mine" });
+    expect(gecmisHastaSuzgeciOku()).toEqual({ id: "h1", ad: "Mia", adTek: true, kapsam: "mine" });
     expect(u.queryByTestId("hasta-sayfasi")).toBeNull();
     await ac(u);
     await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-baslat")); });
@@ -248,7 +248,7 @@ describe("INC-D-69 (1) — hasta KİMLİKLE eşlenir (aynı adlı iki hayvan kar
     await tumKapsamaGec(u);
     await ac(u, "h2");
     await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-tum-seanslar")); });
-    expect(gecmisHastaSuzgeciAl()).toEqual({ id: "h2", ad: "Boncuk", adTek: false, kapsam: "all" });
+    expect(gecmisHastaSuzgeciOku()).toEqual({ id: "h2", ad: "Boncuk", adTek: false, kapsam: "all" });
   });
 });
 

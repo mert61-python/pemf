@@ -5,7 +5,7 @@
  * KUSUR: Seans Geçmişi açılınca arama kutusuna son seçilen hastanın adı KENDİLİĞİNDEN yazılıyordu (`AppNav.selectedPatient` — Kontrol'de
  * seçilen hasta) → 13 seanstan 3'ü görünüyor, kullanıcı süzgeci fark etmiyordu. Artık: süzgeç YALNIZ bilerek istenince (hasta sayfasındaki
  * "Tüm seansları Geçmiş'te gör") ve GÖRÜNÜR çip olarak ("Hasta: Boncuk ✕"); menüden açılan Geçmiş süzgeçsiz.
- * İstek bellekte (kalıcı DEĞİL — "profil seçimi kalıcı değil" ilkesi) ve OKUNUNCA SİLİNİR (sonraki ziyaret süzgeçsiz). AppNavContext A'nın
+ * İstek bellekte (kalıcı DEĞİL — "profil seçimi kalıcı değil" ilkesi) ve ekran AÇILINCA SİLİNİR (sonraki ziyaret süzgeçsiz). AppNavContext A'nın
  * dosyası → bu küçük modül (D:G5b-4b UX-013 "AppNavContext'e YAZMAZ").
  */
 import type { SeansHastasi } from "@/utils/seansHastasi";
@@ -23,9 +23,13 @@ export function gecmisHastaSuzgeciIste(istek: GecmisHastaSuzgeci): void {
   bekleyen = ad ? { ...istek, ad } : null;
 }
 
-/** Seans Geçmişi açılışta BİR KEZ okur — okuyunca istek silinir. */
-export function gecmisHastaSuzgeciAl(): GecmisHastaSuzgeci | null {
-  const s = bekleyen;
+/** Seans Geçmişi'nin ilk çizimi — YALNIZ okur. INC-D-73 (4): çizim sırasında silinirse React'in attığı / yinelediği ilk çizim isteği yutar,
+ *  çip hiç görünmez (GecmisScreen'in açılış sekmesi isteğiyle aynı desen: başlatıcıda oku, etkide temizle). */
+export function gecmisHastaSuzgeciOku(): GecmisHastaSuzgeci | null {
+  return bekleyen;
+}
+
+/** Ekran gerçekten kurulunca (etki) istek silinir — tek kullanımlık. */
+export function gecmisHastaSuzgeciTemizle(): void {
   bekleyen = null;
-  return s;
 }
