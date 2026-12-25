@@ -48,6 +48,7 @@ jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotes
 jest.mock("@/components/domain/PatientGate", () => ({ PatientGate: ({ children }: { children: React.ReactNode }) => children }));
 
 import { act, fireEvent, render } from "@testing-library/react-native";
+import i18n from "i18next";
 import React from "react";
 import { AppNavProvider } from "@/context/AppNavContext";
 import { ControlScreen } from "@/screens/ControlScreen";
@@ -105,6 +106,7 @@ it.each([
   expect(s).toContain(`"${B}" için literatür önerisi alınamadı`); // hangisi alınamadı
   expect(s).toContain(`"${A}" seçili`); // hangisi seçili kaldı
   expect(s).toMatch(/değişmedi/);
+  expect(s).toContain(`Yeniden denemek için "${B}" hedefini`); // INC-B-48 (4): hangi hedefe dokunulacağı adıyla
   expect(await baslat(u)).toMatchObject({ targetCondition: A, frequency: 75, duty: 40, durationMinutes: 30 });
 });
 
@@ -190,6 +192,29 @@ it("KRİTİK SIRA: B için elle yazıldı, ekrandan çıkılıp dönüldü, yine
   await yanitla(2, null);
   expect(satir(u)).toContain(`"${B}" seçili kaldı`);
   expect(await baslat(u)).toMatchObject({ targetCondition: B, frequency: 87, duty: 40, durationMinutes: 30 });
+});
+
+it("KRİTİK (EN): iki satır da İngilizcede aynı bilgiyi verir — hangi hedef alınamadı, hangisi seçili, neler eski, hangisine yeniden dokunulacak", async () => {
+  const u = await aYuklu();
+  try {
+    await act(async () => { await i18n.changeLanguage("en"); });
+    const [aEn, bEn] = [i18n.t("kontrol.hedef.eklemAgrisi"), i18n.t("kontrol.hedef.enflamasyonAzaltma")];
+    expect(bEn).not.toBe(B);
+    await hedef(u, bEn);
+    await yanitla(1, null);
+    expect(satir(u)).toContain(`recommendation for "${bEn}" could not be fetched`);
+    expect(satir(u)).toContain(`values were not changed ("${aEn}" is selected)`);
+    expect(satir(u)).toContain(`To try again, select "${bEn}" again`);
+    await hedef(u, bEn);
+    await yaz(u, "30", "12");
+    await yanitla(2, null);
+    expect(satir(u)).toContain(`"${bEn}" stays selected and the values you entered are kept`);
+    expect(satir(u)).toContain("did not edit still have their previous values");
+    expect(satir(u)).toContain(`To try again, select "${bEn}" again`);
+    expect(satir(u)).not.toContain(aEn);
+  } finally {
+    await act(async () => { await i18n.changeLanguage("tr"); });
+  }
 });
 
 it("KARŞIT (INC-B-46 (1) aynen): elle değer B istenmeden ÖNCE A için yazılmıştı → B alınamayınca A'ya döner, A'nın değeri durur", async () => {

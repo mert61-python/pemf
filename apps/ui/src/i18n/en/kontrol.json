@@ -140,7 +140,7 @@
     "manuelBaslatilamadi": "The manual session could not be started (there may already be an active session).",
     "manuelBaslik": "Manual Mode — Per-Coil Control",
     "onceBaglanin": "Connect to the device first — a session cannot be started without a connection.",
-    "oneriAlinamadi": "⚠️ The literature recommendation for \"{{hedef}}\" could not be fetched — the goal and the values were not changed (\"{{secili}}\" is selected). To try again, select the goal again.",
+    "oneriAlinamadi": "⚠️ The literature recommendation for \"{{hedef}}\" could not be fetched — the goal and the values were not changed (\"{{secili}}\" is selected). To try again, select \"{{hedef}}\" again.",
     "oneriAlinamadiElle": "⚠️ The literature recommendation for \"{{hedef}}\" could not be fetched — \"{{hedef}}\" stays selected and the values you entered are kept; the fields you did not edit still have their previous values, check them. To try again, select \"{{hedef}}\" again.",
     "ornekSecilmedi": "No sample selected",
     "ornekSecilmediGovde": "Select a sample above before starting the session. The session is saved to the history together with the sample information.",
