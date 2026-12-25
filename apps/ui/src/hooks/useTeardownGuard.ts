@@ -44,7 +44,9 @@ export interface TeardownOpts {
 
 export function useTeardownGuard() {
   const { t } = useTranslation();
-  const { snapshot, donanimBelirsiz } = useLiveData();
+  // INC-A-71 (2): kapı GERÇEK karta bakar — tanıtımın örnek seansı çıkışı durdurmaz, gerçek sürüş tanıtımda da durdurur.
+  const { snapshot: gorunen, gercekSnapshot, donanimBelirsiz } = useLiveData();
+  const snapshot = gercekSnapshot ?? gorunen;
 
   /**
    * @param actionLabel Kullanıcıya gösterilecek eylem adı ("Çıkış yapmak", "Profil değiştirmek").
