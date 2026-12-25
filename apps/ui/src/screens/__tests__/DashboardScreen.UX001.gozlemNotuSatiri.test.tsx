@@ -130,6 +130,48 @@ describe("INC-A-49 — UX-001 (+087) Ana Ekran'da da: gözlem notu pencere DEĞ�
     expect(satir(u)).not.toBeNull();
   });
 
+  // INC-A-71 (6) (K-b68): canlı bayrak hiç düşmeden (uygulama arka planda / iki mutabakat arası) başka seansa geçilebilir → önceki hayvanın
+  // adı yeni seansın notuna taşınmaz (Kontrol'deki kuralla aynı, INC-B-46 (2)). [seans no, hasta adı] sırası Durdur'dan önce görülenlerdir.
+  it.each<[string, [number | null, string][], string]>([
+    ["başka seans, adı henüz yok → önceki ad YOK", [[41, "Pamuk"], [42, ""]], ""],
+    ["seans no'su addan ÖNCE değişti → eski ad sonradan da taşınmaz", [[41, "Pamuk"], [42, "Pamuk"], [42, ""]], ""],
+    ["başka seansın adı sonradan geldi → o ad", [[41, "Pamuk"], [42, ""], [42, "Boncuk"], [42, ""]], "Boncuk"],
+    ["AYNI seansta ad boşaldı → ad KORUNUR (INC-A-53)", [[41, "Pamuk"], [41, ""]], "Pamuk"],
+    ["seans no'su sonradan öğrenildi → aynı seans, ad KORUNUR", [[null, "Pamuk"], [41, ""]], "Pamuk"],
+    ["seans no'su bir an okunamadı → aynı seans, ad KORUNUR", [[41, "Pamuk"], [null, ""]], "Pamuk"],
+  ])("KRİTİK SIRA %s", (_ad, adimlar, beklenen) => {
+    let u: ReturnType<typeof render> | null = null;
+    for (const [dbSessionId, name] of adimlar) {
+      mockKanca = { isActive: true, treatment: TEDAVI, dbSessionId, durdurmaTeyitsiz: () => false };
+      mockSnap = anlik({ coils: bobinler(true), patient: { name, species: "Kedi" } });
+      if (u) u.rerender(<DashboardScreen />);
+      else u = render(<DashboardScreen />);
+    }
+    kartDurdur(u!);
+    mockKanca = { ...mockKanca, isActive: false, treatment: null };
+    mockSnap = anlik({ patient: { name: "", species: "" } });
+    u!.rerender(<DashboardScreen />);
+    fireEvent.press(u!.getByTestId("ana-gozlem-satiri-ac"));
+    expect(pencere(u!)?.session).toMatchObject({ patientName: beklenen, dbSessionId: adimlar[adimlar.length - 1][0] });
+  });
+
+  it("KRİTİK SIRA: geçişten sonra seans bitip AYNI adlı hayvanla yenisi başlarsa onun adı korunur (kural seansla sıfırlanır)", () => {
+    const goster = (isActive: boolean, dbSessionId: number, name: string) => {
+      mockKanca = { isActive, treatment: isActive ? TEDAVI : null, dbSessionId, durdurmaTeyitsiz: () => false };
+      mockSnap = anlik({ coils: bobinler(isActive), patient: { name, species: "Kedi" } });
+      return <DashboardScreen />;
+    };
+    const u = render(goster(true, 41, "Pamuk"));
+    u.rerender(goster(true, 42, ""));
+    u.rerender(goster(false, 42, ""));
+    u.rerender(goster(true, 43, "Pamuk"));
+    u.rerender(goster(true, 43, ""));
+    kartDurdur(u);
+    u.rerender(goster(false, 43, ""));
+    fireEvent.press(u.getByTestId("ana-gozlem-satiri-ac"));
+    expect(pencere(u)?.session).toMatchObject({ patientName: "Pamuk", dbSessionId: 43 });
+  });
+
   it("KARŞIT: teyitsiz durdurma ve ACİL DURDUR mandalı → satır da pencere de YOK", () => {
     const t = durdur({ teyitsiz: true });
     expect(satir(t)).toBeNull();

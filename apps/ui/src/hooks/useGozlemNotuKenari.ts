@@ -74,17 +74,24 @@ export function useGozlemNotuKenari(g: GozlemGirdisi): GozlemKenari {
   const oncekiAktifRef = useRef(isActive);
   const sayacRef = useRef(0);
   const sayacOncekiRef = useRef(false);
+  const oncekiSeansAdiRef = useRef<ObsSession["patientName"]>(""); // INC-A-71 (6): kenarsız geçişte ÖNCEKİ seansın hayvanı
 
   useEffect(() => {
-    if (isActive && !sayacOncekiRef.current) sayacRef.current += 1;
+    if (isActive && !sayacOncekiRef.current) {
+      sayacRef.current += 1;
+      oncekiSeansAdiRef.current = "";
+    }
     sayacOncekiRef.current = isActive;
     if (isActive && treatment) {
       // INC-A-53 (2a) (DG-2): backend durdurmada HTTP yanıtından ÖNCE `patient=None` yayınlar — AYNI seansta bilinen ad boş adla EZİLMEZ
       // (ad sonradan gelirse yine yazılır; yeni seans `obsKey` değiştiği için öncekinin adını taşımaz).
-      const onceki = sonSeansRef.current;
+      const onceki = sonSeansRef.current?.obsKey === sayacRef.current ? sonSeansRef.current : null;
+      // INC-A-71 (6) (Kontrol'le aynı — INC-B-46 (2)): `isActive` hiç düşmeden BAŞKA seansa geçildi (iki kimlik de biliniyor ve farklı) →
+      // önceki hayvanın adı taşınmaz. Kimliğin sonradan öğrenilmesi (null → no) aynı seanstır.
+      if (onceki?.dbSessionId != null && dbSessionId != null && onceki.dbSessionId !== dbSessionId) oncekiSeansAdiRef.current = onceki.patientName;
       sonSeansRef.current = {
         obsKey: sayacRef.current,
-        patientName: patientName || (onceki?.obsKey === sayacRef.current ? onceki.patientName : ""),
+        patientName: patientName || (onceki && onceki.patientName !== oncekiSeansAdiRef.current ? onceki.patientName : ""),
         mode: treatment.mode,
         frequency: treatment.frequencyHz,
         intensity: treatment.intensityMt,
