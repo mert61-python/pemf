@@ -6,11 +6,12 @@
  *  - Sunucu bu telefonu REDDETTİYSE (kimlik isteyen uç 401) örnek Durdur yalnız örnek seansı bitirir.
  *  - Eşleşmiş telefonda INC-A-69 (2) AYNEN: başlatma uçuştayken basılan Durdur'un yinelemesi gider — canlı görüntü okunamasa da.
  *  - ACİL DURDUR her durumda gerçeğe gider.
+ *  - INC-A-74 (1): o istek eşleşme anahtarını taşır ve yanıtsız cihazda 8 sn sonra bırakılır (öteki çağrılar gibi).
  * GERÇEK: apiClient · geçit · tanıtım deposu · performEmergencyStop. SAHTE: sunucu (kimlik kuralı `servers/auth.py` ile aynı; o kural
  * `tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py`'de ölçülür).
  */
 jest.mock("@/services/config", () => ({
-  serviceConfig: { apiBaseUrl: "http://192.168.1.20:8000/api", bridgeBaseUrl: "http://192.168.1.20:8000/api", websocketUrl: "ws://x" },
+  serviceConfig: { apiBaseUrl: "http://192.168.1.20:8000/api", bridgeBaseUrl: "http://192.168.1.20:8000/api", websocketUrl: "ws://x", apiToken: "ANAHTAR" },
 }));
 jest.mock("@/services/toastBridge", () => ({ emitToast: () => true }));
 
@@ -181,4 +182,35 @@ describe("eşleşmiş telefon — INC-A-69 (2) korunur", () => {
     await durdur();
     expect(yazilan).toEqual(["/session/stop"]);
   });
+});
+
+describe("INC-A-74 (1) — gerçeğe giden durdurma isteği", () => {
+  afterEach(() => jest.useRealTimers());
+  const sonIstek = () => fetchMock.mock.calls.at(-1)![1] as RequestInit;
+
+  it("KRİTİK: cihaz yanıt vermezse 8 sn'de iptal edilir, kimlik başlığını taşır; ekranda hata çıkmaz", async () => {
+    tanitimDeposu.ac(null, DIL);
+    await ornekSeans();
+    jest.useFakeTimers();
+    fetchMock.mockImplementation((_u, i) => new Promise((_coz, reddet) => i?.signal?.addEventListener("abort", () => reddet(new Error("iptal")))));
+    expect(await durdur()).toMatchObject({ status: "success", tanitim: true });
+    expect(sonIstek().headers).toMatchObject({ "X-API-Key": "ANAHTAR" });
+    await jest.advanceTimersByTimeAsync(7999);
+    expect(sonIstek().signal?.aborted).toBe(false);
+    await jest.advanceTimersByTimeAsync(1);
+    expect(sonIstek().signal?.aborted).toBe(true);
+  });
+
+  it.each([["yanıt geldi", async () => yanit(200, {})], ["bağlantı koptu", async () => { throw new TypeError("Failed to fetch"); }]])(
+    "%s → sayaç durur, istek sonradan iptal edilmez", async (_ad, cevap) => {
+      tanitimDeposu.ac(null, DIL);
+      await ornekSeans();
+      jest.useFakeTimers();
+      fetchMock.mockImplementation(cevap);
+      await durdur();
+      await jest.advanceTimersByTimeAsync(0);
+      expect(jest.getTimerCount()).toBe(0);
+      await jest.advanceTimersByTimeAsync(9000);
+      expect(sonIstek().signal?.aborted).toBe(false);
+    });
 });

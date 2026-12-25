@@ -144,14 +144,19 @@ function tanitimdaYapilmaz<T>(fallback: T, opts?: ApiOpts): T {
 
 /** INC-A-69 (2): örnek seansın durdurması gerçek sunucuya da gider — gerçekte başlamış işte yutulmaz. Sunucunun reddettiği (eşleşmemiş)
  *  telefonda buraya GELİNMEZ (INC-A-73: `/session/stop` anahtarsız çalışır, cihazda süren seansı bitirirdi). Yanıtı EKRANA YANSIMAZ (kart
- *  bağlı değilken örnek Durdur yanlış uyarı açmaz). Ö.4-Y8: STOP düz-HTTP kapısına bağlanmaz. */
+ *  bağlı değilken örnek Durdur yanlış uyarı açmaz). Ö.4-Y8: STOP düz-HTTP kapısına bağlanmaz. INC-A-74 (1): yanıtsız cihazda istek öteki
+ *  çağrılar gibi 8 sn'de bırakılır. */
 async function durdurmayiGercegeDeYolla(path: string, body: unknown): Promise<void> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
   try {
     await fetch(`${serviceConfig.apiBaseUrl}${path}`, {
-      method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() }, body: JSON.stringify(body),
+      method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() }, body: JSON.stringify(body), signal: ctrl.signal,
     });
   } catch {
-    /* bağlantı yok — örnek seans zaten bitti; gerçek kartın durumu canlı veriden izlenir */
+    /* bağlantı yok / yanıt gelmedi — örnek seans zaten bitti; gerçek kartın durumu canlı veriden izlenir */
+  } finally {
+    clearTimeout(timer);
   }
 }
 
