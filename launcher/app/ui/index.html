@@ -1170,9 +1170,17 @@
         if (!d || !i) return;
         const x = t();
         d.textContent = prefetchDuraklatildi ? x.bgResume : x.bgPause;
+        i.textContent = x.bgCancel;
         // İptal edildikten sonra düğmeler anlamsız: kart zaten kapanacak.
         d.style.display = prefetchIptalEdildi ? "none" : "";
         i.style.display = prefetchIptalEdildi ? "none" : "";
+      }
+
+      /** INC-C-35 (6) (C:G5b-7): dil değişti → arka plan indirme kartının düğmeleri ve alt satırı da yeni dile geçer (not `kutuDiliYenile`de).
+       *  İndirme sürerken alt satırı 500 ms yoklaması zaten yeniden yazar (burada çizmek hız ölçümünü bozardı); duraklatılmışken yoklama yok. */
+      function bgDiliYenile() {
+        bgButonlariYaz();
+        if (prefetchDuraklatildi && prefetchSonIlerleme && $("notice").querySelector(".bgsub")) renderPrefetch(prefetchSonIlerleme);
       }
 
       /// `prefetch_runtime_update` sonucunu tek yerden yorumla.
@@ -1257,7 +1265,6 @@
         btnDuraklat.className = "bgbtn"; btnDuraklat.id = "bg-pause";
         const btnIptal = document.createElement("button");
         btnIptal.className = "bgbtn bgbtn-danger"; btnIptal.id = "bg-cancel";
-        btnIptal.textContent = t().bgCancel;
         eylemler.appendChild(btnDuraklat); eylemler.appendChild(btnIptal);
         box.appendChild(eylemler);
         bgButonlariYaz();
@@ -1971,6 +1978,7 @@
         // (test_baslat_kapisi_etiket) bu yardımcıyı taşımaz.
         if (typeof yedekNotuDiliYenile === "function") yedekNotuDiliYenile();
         if (typeof kutuDiliYenile === "function") kutuDiliYenile();
+        if (typeof bgDiliYenile === "function") bgDiliYenile();
         if (typeof paylasimDiliYenile === "function") paylasimDiliYenile();
         renderCards(); renderChips();
       }
