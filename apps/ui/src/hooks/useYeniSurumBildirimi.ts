@@ -7,8 +7,12 @@
  */
 import { useEffect, useRef } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { atlandiMi, guncellemeVarMi } from "@/services/mobileUpdate";
 import type { CihazBildirimi, Ceviri } from "@/services/cihazBildirimi";
+
+/** Güncelleme modülü (dosya / paylaşım yerel modülleri) yalnız denetim anında yüklenir: kanca canlı veri sağlayıcısının içinde yaşar,
+ *  oradaki bir yükleme hatası bütün uygulamayı düşürürdü. */
+// eslint-disable-next-line @typescript-eslint/no-var-requires -- gerekçe yukarıda
+const guncellemeModulu = (): typeof import("@/services/mobileUpdate") => require("@/services/mobileUpdate");
 
 export const GUN_ANAHTARI = "pemf.bildirim.yeniSurumGunu";
 /** Ağ: sürüm dosyasına en çok bu sıklıkta bakılır (uygulama sık sık arkaya alınır). */
@@ -40,6 +44,7 @@ export function useYeniSurumBildirimi(g: YeniSurumGirdisi): void {
       try {
         const gun = yerelGun(new Date(simdi));
         if ((await AsyncStorage.getItem(GUN_ANAHTARI)) === gun) return;
+        const { atlandiMi, guncellemeVarMi } = guncellemeModulu();
         const r = await guncellemeVarMi();
         if (!r.varMi || !r.surum || atlandiMi(r.surum.versionCode) || !uygun()) return; // ağ beklerken seans başlamış olabilir
         const metin = ref.current.t("bildirim.yeniSurum", { surum: r.surum.version });

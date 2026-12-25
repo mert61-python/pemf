@@ -16457,6 +16457,17 @@
    "birlesikIstisna": [],
    "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
   },
+  "apps/ui/src/components/bildirim/CihazBildirimiKaynagi.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "INC-D-76 (D:G6b) yeni dosya — görünmez öğe, metin yok"
+  },
   "apps/ui/src/components/bildirim/BildirimIzinKarti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",

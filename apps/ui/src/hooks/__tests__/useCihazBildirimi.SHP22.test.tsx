@@ -9,21 +9,24 @@ const mockBirak = jest.fn();
 let mockHasta: { name: string; owner: string } | null = { name: "Pamuk", owner: "Ayşe" };
 /** Bağlamın geri kalanı (tanıtım kipi gerçek görüntüsü · bağlantı · seans); testler değiştirir. */
 let mockCanli: Record<string, unknown> = {};
-jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({
+const mockDinleyiciKur = (fn: (b: unknown) => void) => {
+  mockDinle = fn;
+  return mockBirak;
+};
+/** `LiveDataProvider`in kancaya verdiği canlı veri (INC-D-76: bağlamdan değil argümandan). */
+const canli = () =>
+  ({
     snapshot: { patient: mockHasta },
     wsConnected: true,
     ...mockCanli,
-    cihazBildirimiDinle: mockDinleVar
-      ? (fn: (b: unknown) => void) => {
-          mockDinle = fn;
-          return mockBirak;
-        }
-      : undefined,
-  }),
-}));
+    cihazBildirimiDinle: mockDinleVar ? mockDinleyiciKur : undefined,
+  }) as unknown as CanliBildirimKaynagi;
+/** Telefonun cihaza bildirdiği etkin profil (`X-PEMF-Profil`); seçilmemişse başlık yok. */
 let mockMod: string | null = "veterinarian";
-jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockMod }) }));
+jest.mock("@/services/apiClient", () => ({
+  PROFIL_BASLIGI: "X-PEMF-Profil",
+  authHeaders: () => (mockMod ? { "X-PEMF-Profil": mockMod } : {}),
+}));
 let mockOnPlanda = false;
 jest.mock("@/hooks/useSayfaGorunur", () => ({ useSayfaGorunur: () => mockOnPlanda }));
 const mockGoster = jest.fn(async (..._a: unknown[]) => true);
@@ -42,7 +45,7 @@ jest.mock("@/services/bildirimKoprusu", () => ({
 
 import { act, renderHook } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useCihazBildirimi } from "@/hooks/useCihazBildirimi";
+import { useCihazBildirimi, type CanliBildirimKaynagi } from "@/hooks/useCihazBildirimi";
 import { tercihleriYaz } from "@/services/bildirimTercihleri";
 import { VARSAYILAN_TERCIHLER } from "@/services/cihazBildirimi";
 import type { BaglantiBildirimiGirdisi } from "@/hooks/useBaglantiBildirimi";
@@ -76,7 +79,7 @@ beforeEach(async () => {
 });
 
 it("KRİTİK: dinleyici iletiyi karar → yerel bildirime çevirir; hasta adı gövdede YOK; kanallar kurulur", async () => {
-  const h = renderHook(() => useCihazBildirimi(MOD));
+  const h = renderHook(() => useCihazBildirimi(canli(), MOD));
   await act(async () => undefined);
   expect(mockKur).toHaveBeenCalledTimes(1);
   act(() => mockDinle?.(ileti()));
@@ -90,10 +93,12 @@ it("KRİTİK: dinleyici iletiyi karar → yerel bildirime çevirir; hasta adı g
 });
 
 it("KRİTİK (BLD-K): ev sahibi profilinde güvenlik bildirimi GİTMEZ; değişen profil dinleyici yeniden kurulmadan uygulanır", async () => {
-  const h = renderHook(() => useCihazBildirimi(MOD));
+  const h = renderHook(() => useCihazBildirimi(canli(), MOD));
   await act(async () => undefined);
+  // Profil değişimi kancayı yeniden ÇİZDİRMEZ (sağlayıcı profilin dışında) → her haberde o anki profil okunur.
   mockMod = "pet_owner";
-  h.rerender({});
+  act(() => mockDinle?.(ileti()));
+  mockMod = null;
   act(() => mockDinle?.(ileti()));
   expect(mockGoster).not.toHaveBeenCalled();
   mockHasta = null;
@@ -108,7 +113,7 @@ it("KRİTİK (BLD-K): ev sahibi profilinde güvenlik bildirimi GİTMEZ; değişe
 
 it("INC-D-53 (PLT-4): kayıtlı dil GEÇ gelir / Ayarlar'dan değişirse kanal adları yeni dilde yeniden kurulur", async () => {
   const depo = { setItem: async () => undefined };
-  const h = renderHook(() => useCihazBildirimi(MOD));
+  const h = renderHook(() => useCihazBildirimi(canli(), MOD));
   await act(async () => undefined);
   const ad = (i: number) => (mockKur.mock.calls[i][0] as (k: string) => string)("bildirim.kanal.guvenlik");
   expect(ad(0)).toBe("Güvenlik");
@@ -129,7 +134,7 @@ it("INC-D-53 (PLT-4): kayıtlı dil GEÇ gelir / Ayarlar'dan değişirse kanal a
 
 it("tercih: kayıtlı ve sonradan değişen tercih uygulanır", async () => {
   await tercihleriYaz({ ...VARSAYILAN_TERCIHLER, guvenlik: false });
-  const h = renderHook(() => useCihazBildirimi(MOD));
+  const h = renderHook(() => useCihazBildirimi(canli(), MOD));
   await act(async () => undefined);
   act(() => mockDinle?.(ileti()));
   expect(mockGoster).not.toHaveBeenCalled();
@@ -142,25 +147,25 @@ it("tercih: kayıtlı ve sonradan değişen tercih uygulanır", async () => {
 });
 
 it("modül yoksa (web / iOS) hiçbir şey kurmaz; dinleyici yoksa kanal kurar ama dinlemez", async () => {
-  const h = renderHook(() => useCihazBildirimi(null));
+  const h = renderHook(() => useCihazBildirimi(canli(), null));
   await act(async () => undefined);
   expect(mockKur).not.toHaveBeenCalled();
   expect(mockDinle).toBeNull();
   h.unmount();
   mockDinleVar = false;
-  const h2 = renderHook(() => useCihazBildirimi(MOD));
+  const h2 = renderHook(() => useCihazBildirimi(canli(), MOD));
   await act(async () => undefined);
   expect(mockKur).toHaveBeenCalledTimes(1);
   expect(mockDinle).toBeNull();
   h2.unmount();
-  const h3 = renderHook(() => useCihazBildirimi());
+  const h3 = renderHook(() => useCihazBildirimi(canli()));
   await act(async () => undefined);
   expect(mockKur).toHaveBeenCalledTimes(1); // varsayılan modül null → kurulmaz
   h3.unmount();
 });
 
 it("söküldükten sonra gelen tercih okuması durum yazmaz (canlı bayrağı)", async () => {
-  const h = renderHook(() => useCihazBildirimi(MOD));
+  const h = renderHook(() => useCihazBildirimi(canli(), MOD));
   h.unmount();
   await act(async () => undefined);
   expect(mockGoster).not.toHaveBeenCalled();
@@ -169,7 +174,7 @@ it("söküldükten sonra gelen tercih okuması durum yazmaz (canlı bayrağı)",
 it("KRİTİK (INC-D-56): tanıtım kipinde görüntü örnektir — gizlenen ad GERÇEK kartın hastasıdır", async () => {
   mockHasta = { name: "Örnek", owner: "Örnek Sahip" };
   mockCanli = { gercekSnapshot: { patient: { name: "Pamuk", owner: "Ayşe" } } };
-  const h = renderHook(() => useCihazBildirimi(MOD));
+  const h = renderHook(() => useCihazBildirimi(canli(), MOD));
   await act(async () => undefined);
   act(() => mockDinle?.(ileti()));
   expect((mockGoster.mock.calls[0][0] as { govde: string }).govde).toBe("— için STOP DOĞRULANAMADI");
@@ -181,7 +186,7 @@ const yerel = (x: Record<string, unknown> = {}) =>
 
 it("KRİTİK (BLD-9): bağlantı + GERÇEK seans durumu kancaya gider; telefonun kendi bildirimi aynı süzgeçten geçer", async () => {
   mockCanli = { wsConnected: false, snapshot: { activeTreatment: { isActive: false } }, gercekSnapshot: { activeTreatment: { isActive: true } } };
-  const h = renderHook(() => useCihazBildirimi(MOD));
+  const h = renderHook(() => useCihazBildirimi(canli(), MOD));
   await act(async () => undefined);
   expect([mockBaglanti.bagli, mockBaglanti.seansSuruyor, mockBaglanti.onPlanda]).toEqual([false, true, false]);
   await expect(mockBaglanti.gonder(yerel())).resolves.toBe(true);
@@ -196,9 +201,9 @@ it("KRİTİK (BLD-9): bağlantı + GERÇEK seans durumu kancaya gider; telefonun
 });
 
 it("KRİTİK (BLD-11): seans, çalışan bobin ya da bilinmeyen kart durumu 'meşgul'dür; boştayken değil", async () => {
-  const mesgul = async (canli: Record<string, unknown>) => {
-    mockCanli = canli;
-    const h = renderHook(() => useCihazBildirimi(MOD));
+  const mesgul = async (veri: Record<string, unknown>) => {
+    mockCanli = veri;
+    const h = renderHook(() => useCihazBildirimi(canli(), MOD));
     await act(async () => undefined);
     h.unmount();
     return mockSurum.mesgul;
@@ -210,7 +215,7 @@ it("KRİTİK (BLD-11): seans, çalışan bobin ya da bilinmeyen kart durumu 'me�
 });
 
 it("BLD-11: Bilgi tercihi kapalıysa, ev sahibinde ve bildirim gösterilemeyen kurulumda sürüm denetimi istenmez", async () => {
-  const h = renderHook((p: { m: ExpoBildirimModulu | null }) => useCihazBildirimi(p.m), { initialProps: { m: MOD as ExpoBildirimModulu | null } });
+  const h = renderHook((p: { m: ExpoBildirimModulu | null }) => useCihazBildirimi(canli(), p.m), { initialProps: { m: MOD as ExpoBildirimModulu | null } });
   await act(async () => undefined);
   expect(mockSurum.istenir).toBe(true);
   h.rerender({ m: null });

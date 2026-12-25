@@ -25,6 +25,7 @@ import { discoverBackend } from "@/services/discovery";
 import { eslesmeDinle, eslesmeGerekliMi, eslesmeTamam } from "@/services/eslesmeDurumu";
 import { mockSnapshot } from "@/services/mockData";
 import { gelisDamgala } from "@/services/ikizKoprusu";
+import { CihazBildirimiKaynagi } from "@/components/bildirim/CihazBildirimiKaynagi";
 import { useNetworkReachability } from "@/hooks/useNetworkReachability";
 import { useForegroundReconnect } from "@/hooks/useForegroundReconnect";
 import { useStmBelirsiz } from "@/hooks/useStmBelirsiz";
@@ -922,7 +923,13 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
      aiVisionData, aiVisionFresh, donanimBelirsiz, alanHaritasi, alanAbone, ikizAbone, ikizDinle, cihazBildirimiDinle, eslesmemis]
   );
 
-  return <LiveDataContext.Provider value={value}>{children}</LiveDataContext.Provider>;
+  return (
+    <LiveDataContext.Provider value={value}>
+      {/* INC-D-76 (1): telefon bildirimi yalnız Android uygulamasında (tarayıcı ve masaüstü pencere zili kullanır). */}
+      {Platform.OS === "android" ? <CihazBildirimiKaynagi canli={value} /> : null}
+      {children}
+    </LiveDataContext.Provider>
+  );
 }
 
 // ─── Hook ─────────────────────────────────────────────────────────────────

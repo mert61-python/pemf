@@ -4,33 +4,38 @@
  * (`bildirimKarari`: profil · tercih · ön plan · hasta adı çıkarma) → yerel bildirim (`bildirimGoster`). Telefonun KENDİ olayları da
  * aynı süzgeçten geçer: BLD-9 bağlantı (`useBaglantiBildirimi`) ve BLD-11 yeni sürüm (`useYeniSurumBildirimi`).
  *
- * ⚠️ BAĞLAMA YOK: bu kanca henüz hiçbir ekrana / PemfApp'e TAKILMADI — G6b bağlar ([KOORDİNATÖR], K-d55). `UserModeProvider` altında
- * çağrılmalı (profil okunur). Takılana dek Ayarlar › Bildirimler tercihleri yalnız saklanır.
+ * TAKILDIĞI YER (INC-D-76 (1), D:G6b): `LiveDataProvider` içinde `CihazBildirimiKaynagi` — uygulamanın en dışı; ekran, profil ya da hesap
+ * değişince SÖKÜLMEZ. Canlı veri bu yüzden bağlamdan değil argümandan gelir (içe aktarma döngüsü olmaz); profil, telefonun cihaza
+ * bildirdiği etkin profildir (`X-PEMF-Profil`) ve her haberde YENİDEN okunur — profil sonradan seçilir, menüden yerinde değişir.
  * Web'de / iOS'ta köprü `null` → hiçbir şey göstermez (zil aynen).
  */
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useLiveData } from "@/context/LiveDataContext";
-import { useUserMode } from "@/context/UserModeContext";
+import type { LiveDataContextValue } from "@/context/LiveDataContext";
 import { useSayfaGorunur } from "@/hooks/useSayfaGorunur";
 import { useBaglantiBildirimi } from "@/hooks/useBaglantiBildirimi";
 import { useYeniSurumBildirimi } from "@/hooks/useYeniSurumBildirimi";
+import { authHeaders, PROFIL_BASLIGI } from "@/services/apiClient";
 import { bildirimKarari, cihazBildirimiAlirMi, VARSAYILAN_TERCIHLER, type BildirimTercihleri, type Ceviri, type CihazBildirimi } from "@/services/cihazBildirimi";
 import { bildirimGoster, bildirimKaldir, expoBildirimModulu, kanallariKur, type ExpoBildirimModulu } from "@/services/bildirimKoprusu";
 import { tercihDinle, tercihleriOku } from "@/services/bildirimTercihleri";
 
-export function useCihazBildirimi(mod: ExpoBildirimModulu | null = expoBildirimModulu()): void {
-  const { cihazBildirimiDinle, snapshot, gercekSnapshot, wsConnected, donanimBelirsiz } = useLiveData();
+export type CanliBildirimKaynagi = Pick<LiveDataContextValue, "cihazBildirimiDinle" | "snapshot" | "gercekSnapshot" | "wsConnected" | "donanimBelirsiz">;
+
+/** Telefonun cihaza bildirdiği etkin profil (`UserModeProvider` eşzamanlı yazar); seçilmemişse / oturum kapalıysa `null` → haber YOK. */
+const etkinProfil = (): string | null => authHeaders()[PROFIL_BASLIGI] ?? null;
+
+export function useCihazBildirimi(canli: CanliBildirimKaynagi, mod: ExpoBildirimModulu | null = expoBildirimModulu()): void {
+  const { cihazBildirimiDinle, snapshot, gercekSnapshot, wsConnected, donanimBelirsiz } = canli;
   // Tanıtım kipinde `snapshot` örnek veridir: gizlenecek ad ve seans durumu GERÇEK karttan okunur.
   const gercek = gercekSnapshot ?? snapshot;
-  const { userMode } = useUserMode();
   const { t: ceviriT, i18n } = useTranslation();
   // Anahtar dinamik (`bildirim.kanal.<kanal>`) → katalog tipinden bağımsız dar imza.
   const t: Ceviri = (anahtar, secenek) => String(ceviriT(anahtar as never, secenek as never));
   const onPlanda = useSayfaGorunur();
   const tercihRef = useRef<BildirimTercihleri>({ ...VARSAYILAN_TERCIHLER });
-  const baglamRef = useRef({ userMode, onPlanda, t, dil: i18n.language, ad: gercek.patient?.name, sahip: gercek.patient?.owner });
-  baglamRef.current = { userMode, onPlanda, t, dil: i18n.language, ad: gercek.patient?.name, sahip: gercek.patient?.owner };
+  const baglamRef = useRef({ onPlanda, t, dil: i18n.language, ad: gercek.patient?.name, sahip: gercek.patient?.owner });
+  baglamRef.current = { onPlanda, t, dil: i18n.language, ad: gercek.patient?.name, sahip: gercek.patient?.owner };
 
   useEffect(() => {
     let canli = true;
@@ -55,7 +60,7 @@ export function useCihazBildirimi(mod: ExpoBildirimModulu | null = expoBildirimM
   const gonder = useCallback(async (b: CihazBildirimi): Promise<boolean> => {
     const c = baglamRef.current;
     const karar = mod && bildirimKarari(b, {
-      mod: c.userMode,
+      mod: etkinProfil(),
       tercih: tercihRef.current,
       onPlanda: c.onPlanda,
       dil: c.dil,
@@ -78,6 +83,6 @@ export function useCihazBildirimi(mod: ExpoBildirimModulu | null = expoBildirimM
   useYeniSurumBildirimi({
     onPlanda, t, gonder,
     mesgul: seansSuruyor || donanimBelirsiz === true || (gercek.coils ?? []).some((c) => c.running),
-    istenir: mod !== null && tercihRef.current.bilgi && cihazBildirimiAlirMi(userMode, "BLD-11"),
+    istenir: mod !== null && tercihRef.current.bilgi && cihazBildirimiAlirMi(etkinProfil(), "BLD-11"),
   });
 }
