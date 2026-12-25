@@ -279,7 +279,12 @@ export function ControlScreen() {
         if (p.duty != null && !korunan.has("duty")) setAutoDuty(String(p.duty));
         if (p.duration != null && !korunan.has("duration")) setAutoDuration(String(Math.round(p.duration)));
         if (p.intensity != null && !korunan.has("intensity")) setAutoIntensity(String(p.intensity));
-        if (korunan.size > 0) return; // INC-A-6: karışık (elle + öneri) değerin kaynak / kanıt satırı yazılmaz
+        if (korunan.size > 0) {
+          // INC-A-6: karışık (elle + öneri) değerin kaynak / kanıt satırı yazılmaz. INC-D-75 (7): "literatürde karşılığı yok" uyarısı ise
+          // kaybolmaz — öteki alanlar genel dozu aldı.
+          if (p.source === "default_wellness") setAutoKaynak(p.source);
+          return;
+        }
         // Denetim 2026-08-28 #01: literatürde karşılığı olmayan hedef SESSİZCE genel wellness
         // dozuna düşüyordu — ekranda hiçbir fark yoktu, vet hedefe özel doz aldığını sanıyordu.
         setAutoKaynak(typeof p.source === "string" ? p.source : null);
@@ -1092,10 +1097,12 @@ export function ControlScreen() {
           {onceBaglanin}
           {hizliHastaSecimi}
           {seansSuruyorSatiri(true)}
+          {/* INC-D-75 (1): öneri uçuştayken alanlar ÖNCEKİ hedefin dozunu gösterir → YALNIZ bu Başlat yanıtı bekler (durdurma ASLA; Manuel kendi
+              değerleriyle sürer). Nedeni yukarıda: "Literatür önerisi alınıyor…". */}
           <StartButton
             label={t("kontrol.ekran.otomatikBaslat")}
             onPress={handleStartAuto}
-            disabled={isActive || loading || baglantiYok}
+            disabled={isActive || loading || baglantiYok || autoLoading}
             testID="kontrol-otomatik-baslat"
           />
         </View>
