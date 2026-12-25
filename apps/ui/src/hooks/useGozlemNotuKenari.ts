@@ -74,24 +74,32 @@ export function useGozlemNotuKenari(g: GozlemGirdisi): GozlemKenari {
   const oncekiAktifRef = useRef(isActive);
   const sayacRef = useRef(0);
   const sayacOncekiRef = useRef(false);
-  const oncekiSeansAdiRef = useRef<ObsSession["patientName"]>(""); // INC-A-71 (6): kenarsız geçişte ÖNCEKİ seansın hayvanı
+  // INC-A-71 (6) / INC-A-74 (3): kenarsız geçişte ÖNCEKİ seansın hayvanı · bu seansın kendi hayvanı (öncekinden farklı ilk ad).
+  const seansAdlariRef = useRef({ onceki: "", kendi: "" });
 
   useEffect(() => {
     if (isActive && !sayacOncekiRef.current) {
       sayacRef.current += 1;
-      oncekiSeansAdiRef.current = "";
+      seansAdlariRef.current = { onceki: "", kendi: "" };
     }
     sayacOncekiRef.current = isActive;
     if (isActive && treatment) {
       // INC-A-53 (2a) (DG-2): backend durdurmada HTTP yanıtından ÖNCE `patient=None` yayınlar — AYNI seansta bilinen ad boş adla EZİLMEZ
       // (ad sonradan gelirse yine yazılır; yeni seans `obsKey` değiştiği için öncekinin adını taşımaz).
       const onceki = sonSeansRef.current?.obsKey === sayacRef.current ? sonSeansRef.current : null;
-      // INC-A-71 (6) (Kontrol'le aynı — INC-B-46 (2)): `isActive` hiç düşmeden BAŞKA seansa geçildi (iki kimlik de biliniyor ve farklı) →
-      // önceki hayvanın adı taşınmaz. Kimliğin sonradan öğrenilmesi (null → no) aynı seanstır.
-      if (onceki?.dbSessionId != null && dbSessionId != null && onceki.dbSessionId !== dbSessionId) oncekiSeansAdiRef.current = onceki.patientName;
+      // INC-A-71 (6): `isActive` hiç düşmeden BAŞKA seansa geçildi (iki kimlik de biliniyor ve farklı) → önceki hayvanın adı taşınmaz.
+      // Kimliğin sonradan öğrenilmesi (null → no) aynı seanstır. INC-A-74 (3): ad canlı görüntüden hemen, seans no'su 2 sn'lik mutabakattan
+      // gelir → yeni hayvanın adı çoğu kez no'dan ÖNCE görülür; o yüzden öncekinin adı SON görülen değil, o seansın KENDİ adıdır.
+      // (Kontrol'deki ikiz kural — INC-B-46 (2) — son görülen adı kullanır; düzeltmesi INC-A-75'te.)
+      const adlar = seansAdlariRef.current;
+      if (onceki?.dbSessionId != null && dbSessionId != null && onceki.dbSessionId !== dbSessionId) {
+        adlar.onceki = adlar.kendi || onceki.patientName;
+        adlar.kendi = "";
+      }
+      if (!adlar.kendi && patientName !== adlar.onceki) adlar.kendi = patientName;
       sonSeansRef.current = {
         obsKey: sayacRef.current,
-        patientName: patientName || (onceki && onceki.patientName !== oncekiSeansAdiRef.current ? onceki.patientName : ""),
+        patientName: patientName || (onceki && onceki.patientName !== adlar.onceki ? onceki.patientName : ""),
         mode: treatment.mode,
         frequency: treatment.frequencyHz,
         intensity: treatment.intensityMt,

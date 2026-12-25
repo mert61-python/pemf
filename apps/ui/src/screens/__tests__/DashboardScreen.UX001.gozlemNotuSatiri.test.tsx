@@ -136,6 +136,11 @@ describe("INC-A-49 — UX-001 (+087) Ana Ekran'da da: gözlem notu pencere DEĞ�
     ["başka seans, adı henüz yok → önceki ad YOK", [[41, "Pamuk"], [42, ""]], ""],
     ["seans no'su addan ÖNCE değişti → eski ad sonradan da taşınmaz", [[41, "Pamuk"], [42, "Pamuk"], [42, ""]], ""],
     ["başka seansın adı sonradan geldi → o ad", [[41, "Pamuk"], [42, ""], [42, "Boncuk"], [42, ""]], "Boncuk"],
+    // INC-A-74 (3): ad canlı görüntüden hemen, seans no'su 2 sn'lik mutabakattan gelir → olağan sıra ÖNCE ad.
+    ["yeni seansın adı no'sundan ÖNCE geldi → o ad KORUNUR", [[41, "Pamuk"], [41, "Boncuk"], [42, "Boncuk"], [42, ""]], "Boncuk"],
+    ["eski seansın adı boşaldı, sonra yeni ad, sonra yeni no → yeni ad KORUNUR", [[41, "Pamuk"], [41, ""], [41, "Boncuk"], [42, "Boncuk"], [42, ""]], "Boncuk"],
+    ["iki geçişte de ad hiç yenilenmedi → en eski ad da taşınmaz", [[41, "Pamuk"], [42, "Pamuk"], [43, "Pamuk"], [43, ""]], ""],
+    ["ikinci geçişte ÖNCEKİ seans kendi adını sonradan aldı → o ad taşınmaz", [[41, "Pamuk"], [42, "Pamuk"], [42, "Boncuk"], [43, "Boncuk"], [43, ""]], ""],
     ["AYNI seansta ad boşaldı → ad KORUNUR (INC-A-53)", [[41, "Pamuk"], [41, ""]], "Pamuk"],
     ["seans no'su sonradan öğrenildi → aynı seans, ad KORUNUR", [[null, "Pamuk"], [41, ""]], "Pamuk"],
     ["seans no'su bir an okunamadı → aynı seans, ad KORUNUR", [[41, "Pamuk"], [null, ""]], "Pamuk"],
