@@ -9,13 +9,15 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 const mockNav = { setSelectedPatient: jest.fn(), navigateTo: jest.fn() };
 const mockMode = { isExpert: true, isResearcher: false };
 const mockOp = { operatorEmail: "vet@klinik.com", operators: [] as unknown[], kimlikDbOkunamiyor: false };
+let mockOpVar = true;
 const mockApiGet = jest.fn();
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => mockNav }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => mockMode }));
-jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => mockOp }));
+jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => (mockOpVar ? mockOp : null) }));
 jest.mock("@/services/apiClient", () => ({ apiGet: (...a: unknown[]) => mockApiGet(...a) }));
 
 import { HastaHizliSecim } from "../HastaHizliSecim";
+import { kimlikIstemiMetni } from "@/utils/patientScope";
 
 const HASTALAR = ["Pamuk", "Boncuk", "Zeytin", "Duman"].map((name, i) => ({ id: `h${i}`, name, species: "Kedi" }));
 const onKapat = jest.fn();
@@ -32,6 +34,7 @@ beforeEach(() => {
   mockMode.isExpert = true;
   mockMode.isResearcher = false;
   mockOp.operatorEmail = "vet@klinik.com";
+  mockOpVar = true;
   mockApiGet.mockReset().mockResolvedValue({ data: HASTALAR });
 });
 
@@ -60,6 +63,16 @@ describe("UX-031 — hızlı hasta seçimi", () => {
     expect(u.queryAllByLabelText(/^Seç: /)).toHaveLength(0);
     expect(u.queryByText(/operatör/i)).not.toBeNull();
   });
+
+  it.each([["klinik", true], ["ev sahibi", false]])(
+    "KRİTİK (Y103 · INC-A-76 (7)): operatör bağlamı hiç yokken (%s) kimlik bilinmez → kayıt SIZMAZ, 'kayıtlı hasta yok' da denmez; kimlik istemi", async (_ad, isExpert) => {
+      mockOpVar = false;
+      mockMode.isExpert = isExpert;
+      mockApiGet.mockResolvedValue({ data: [...HASTALAR, { id: "x", name: "Sahipli", operator_email: "dr@k.com" }] });
+      const u = await ciz();
+      expect(u.queryAllByLabelText(/^Seç: /)).toHaveLength(0);
+      expect(u.queryByText(kimlikIstemiMetni())).not.toBeNull();
+    });
 
   it("KARŞIT: liste boş → profilin 'henüz yok' metni; [Hasta ekle] → Hastalar; ✕ → kapanır", async () => {
     mockApiGet.mockResolvedValue({ data: [] });

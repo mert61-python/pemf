@@ -53,6 +53,15 @@ describe("örnek kaydın alanları", () => {
     await seans(5, 9 * 60_000);
     expect((await gecmis())[0]).toMatchObject({ end_time: "14:10:09", duration_minutes: 5, session_status: "completed" });
   });
+
+  it("KRİTİK (INC-A-76 (7)): biten seansa ikinci Durdur (çift dokunuş) yine 'durdu' yanıtı alır; ikinci kayıt yazılmaz, bitiş saati değişmez", async () => {
+    await seans(20, 3 * 60_000);
+    const [once, kayitlar] = [tanitimDeposu.durum(), await gecmis()];
+    simdi += 60_000;
+    expect(await apiPost("/session/stop", {}, null)).toMatchObject({ status: "success", tanitim: true });
+    expect([tanitimDeposu.durum() === once, await gecmis()]).toEqual([true, kayitlar]);
+    expect(kayitlar).toHaveLength(1);
+  });
 });
 
 describe("liste, sayfalama ve istatistik", () => {
