@@ -102,8 +102,8 @@ describe("UX-076 · INC-D-5 — dokunma hedefi ≥ 44 px ve etkin kapsam sekmesi
     expect(u.queryAllByText(new RegExp(`^${profilSozlugu({ researcher: true }).benimListe}`)).length).toBeGreaterThan(0);
     const yazilar = u.root.findAll((n: AgacDugumu) => n.type === "Text" && stil(n).fontSize !== undefined);
     expect(yazilar.length).toBeGreaterThan(5);
-    expect(yazilar.filter((n: AgacDugumu) => Number(stil(n).fontSize) < 12)).toEqual([]);
+    expect(yazilar.map((n: AgacDugumu) => Number(stil(n).fontSize)).filter((p: number) => p < 12)).toEqual([]);
     const primaryZemin = u.root.findAll((n: AgacDugumu) => typeof n.type === "string" && !!n.props.style && stil(n).backgroundColor === colors.primary);
-    expect(primaryZemin).toEqual([]);
+    expect(primaryZemin.map((n: AgacDugumu) => String(n.type))).toEqual([]);
   });
 });

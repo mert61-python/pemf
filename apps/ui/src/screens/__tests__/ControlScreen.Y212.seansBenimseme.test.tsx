@@ -84,7 +84,9 @@ async function ekranSonraUzakBaslat() {
 
 it("KRİTİK: açılıştan SONRA uzakta başlatılan seans kartta BENİMSENİR — kart çizilir, yeni istek YOK", async () => {
   const { u, acilis } = await ekranSonraUzakBaslat();
-  expect(within(u.getByTestId("kontrol-seans-karti")).queryByText("AKTİF SEANS")).not.toBeNull();
+  const kart = u.queryByTestId("kontrol-seans-karti");
+  expect(kart).not.toBeNull();
+  expect(within(kart!).queryByText("AKTİF SEANS")).not.toBeNull();
   expect(u.queryByText(/bu kartın dışında başlatıldı/)).toBeNull(); // benimsendi → "kart dışında" bandı yok
   expect(cagrilar.filter((c) => c.endsWith("/session/active")).length).toBe(acilis); // benimseme WS değerinden
 });
