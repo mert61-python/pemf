@@ -1,6 +1,7 @@
 # Author: mertaygn, cglrgrkn
 import asyncio
 import base64
+import functools
 import logging
 import math as _math
 import os
@@ -312,6 +313,28 @@ async def _decode_image(file, image_base64, *, label: str) -> np.ndarray:
             _mesaj = ceviri.t("ai.alan.denetimKisa")
         raise HTTPException(status_code=422, detail=_mesaj) from None
     return img
+
+
+def _bitince_haber_ver(metin):
+    """BLD-10 (Y567): uzun analiz ucu BAŞARIYLA dönünce zil + telefona "Analiz hazır: <ad>" (Bilgi kanalı, sessiz; uygulama öndeyken telefon
+    göstermez). Ev sahibine giden TEK tür. `metin(dil)` iki dilli üreteç; içinde yalnız analizin adı var; hata yolunda
+    haber YOK; bildirim katmanı analizi DÜŞÜREMEZ."""
+
+    def _sar(uc):
+        @functools.wraps(uc)
+        async def _uc(*args, **kwargs):
+            yanit = await uc(*args, **kwargs)
+            try:
+                from servers import live_state
+
+                live_state._bildir(metin, "success", meta=live_state.cihaz_meta("BLD-10"))
+            except Exception:
+                logger.warning("Analiz bildirimi gönderilemedi (analiz etkilenmedi)", exc_info=True)
+            return yanit
+
+        return _uc
+
+    return _sar
 
 
 async def _kapili_devret(name: str, label: str = None, *, file=None, image_base64: str = None, data: dict = None):
@@ -5109,6 +5132,7 @@ def _rna_devir_hatasi(hata: Exception) -> Exception:
 
 
 @ai_router.post("/api/ai/rna/kidney")
+@_bitince_haber_ver(lambda d: ceviri.t("bildirim.analizHazir.bobrekRna", dil=d))
 async def analyze_kidney_rna(
     file: UploadFile = File(None),
     csv_base64: str = Form(None),
@@ -5478,6 +5502,7 @@ async def analyze_cat_sound(
 
 
 @ai_router.post("/api/ai/vision/kidney_ct")
+@_bitince_haber_ver(lambda d: ceviri.t("bildirim.analizHazir.bobrekCt", dil=d))
 async def analyze_kidney_ct(
     file: UploadFile = File(None),
     image_base64: str = Form(None),
@@ -5555,6 +5580,7 @@ async def analyze_kidney_ct(
 
 
 @ai_router.post("/api/ai/vision/histopath")
+@_bitince_haber_ver(lambda d: ceviri.t("bildirim.analizHazir.bobrekPatoloji", dil=d))
 async def analyze_histopath(
     file: UploadFile = File(None),
     image_base64: str = Form(None),
@@ -5636,6 +5662,7 @@ async def analyze_histopath(
 
 
 @ai_router.post("/api/ai/vision/scratch")
+@_bitince_haber_ver(lambda d: ceviri.t("bildirim.analizHazir.yaraKapanma", dil=d))
 async def analyze_scratch(
     file: UploadFile = File(None),
     image_base64: str = Form(None),

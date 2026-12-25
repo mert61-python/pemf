@@ -602,6 +602,12 @@
     "alanKaydiAcilamadi": "⚠️ The session field log (CSV) could not be opened — the treatment is not affected",
     "alanKaydiBasladi": "📄 Session started · ends {{bitis}} — log: History › Sessions",
     "alanKaydiYazildi": "📄 Session field log saved to the Session CSV folder: {{name}}",
+    "analizHazir": {
+      "bobrekCt": "Analysis ready: Kidney CT",
+      "bobrekPatoloji": "Analysis ready: Kidney Pathology",
+      "bobrekRna": "Analysis ready: Kidney RNA",
+      "yaraKapanma": "Analysis ready: Wound Closure (Scratch)"
+    },
     "asiriSicaklik": "🌡️ The board of coil {{coil}} reported OVERTEMPERATURE ({{atype}}) — only coil {{coil}} was stopped; the other coils are still running. Check the coil.",
     "beklenmedikCalisiyordu": "⚠️ Coil {{coil}} was running unexpectedly — a safety stop was sent",
     "bobinAlarm": "🚨 Coil {{coil}} ALARM ({{atype}}) — the session was stopped for safety",

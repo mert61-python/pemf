@@ -602,6 +602,12 @@
     "alanKaydiAcilamadi": "⚠️ Seans alan kaydı (CSV) açılamadı — tedavi etkilenmedi",
     "alanKaydiBasladi": "📄 Seans başladı · bitiş {{bitis}} — kayıt: Geçmiş › Seanslar",
     "alanKaydiYazildi": "📄 Seans alan kaydı Seans CSV klasörüne yazıldı: {{name}}",
+    "analizHazir": {
+      "bobrekCt": "Analiz hazır: Böbrek CT",
+      "bobrekPatoloji": "Analiz hazır: Böbrek Patoloji",
+      "bobrekRna": "Analiz hazır: Böbrek RNA",
+      "yaraKapanma": "Analiz hazır: Yara Kapanma (Scratch)"
+    },
     "asiriSicaklik": "🌡️ Bobin {{coil}} kartı AŞIRI SICAKLIK bildirdi ({{atype}}) — yalnız bobin {{coil}} durduruldu; diğer bobinler sürüyor. Bobini kontrol edin.",
     "beklenmedikCalisiyordu": "⚠️ Bobin {{coil}} beklenmedik şekilde çalışıyordu — güvenlik durdurması gönderildi",
     "bobinAlarm": "🚨 Bobin {{coil}} ALARM ({{atype}}) — seans güvenlik için durduruldu",
