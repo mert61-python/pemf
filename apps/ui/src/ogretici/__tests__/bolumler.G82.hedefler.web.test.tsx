@@ -8,6 +8,7 @@
  * Sahte: oturum, operatör, canlı veri (gerçek kart boşta), `fetch`, ölçüler (jsdom'da yerleşim yok).
  *  - Her adımın vurguladığı öğe O EKRANDA VAR → düğme kalkar / adı / yeri değişirse KIRMIZI.
  *  - "Dokunun" adımında GERÇEK öğeye tıklanır, adımı ürünün kendi işi ilerletir (seans örnek kartta gerçekten başlar / durur).
+ *  - Balonun söz ettiği öğe KARARTMANIN ALTINDA DEĞİL (INC-A-69 (3)): vurgulanan öğenin ya da `goster` deliklerinin içinde. Yeni adım tabloya girmeden geçmez.
  *  - Bölüm bitince tanıtım kapanır, "izlendi" yazılır; bütün yol boyunca gerçek sunucuya TEK yazma isteği gitmez.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
@@ -107,7 +108,7 @@ import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { VETERINER_BILGISAYAR, VETERINER_TELEFON } from "@/ogretici/bolumler/veteriner";
 import { kaydiOku } from "@/ogretici/kayit";
 import type { Adim, Bolum, Cihaz } from "@/ogretici/motor";
-import { bul } from "@/ogretici/olcucu";
+import { bul, webOlcucu } from "@/ogretici/olcucu";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 import { AuthGate } from "@/PemfApp";
 
@@ -143,6 +144,11 @@ const tikla = async (el: Element | null) => {
   await bekle();
 };
 const id = (testID: string) => bul(testID);
+/** jsdom animasyon oynatmaz → kapanan pencere (RN-web `Modal`) ağaçta kalırdı; tarayıcının "animasyon bitti" olayını biz veririz. */
+const animasyonlariBitir = () => act(async () => {
+  for (const p of Array.from(document.querySelectorAll('[aria-modal="true"]')))
+    for (let k: Element | null = p; k; k = k.parentElement) k.dispatchEvent(new Event("animationend", { bubbles: true }));
+});
 const balon = () => id("ogretici-balon-metni")?.textContent ?? null;
 
 async function bolumuAc(b: Bolum) {
@@ -161,11 +167,47 @@ async function bolumuAc(b: Bolum) {
   await tikla(id(`ogretici-liste-${b.id}`));
 }
 
+/** Bağımsız okuma: öğeler ürünün hedef tanımından DEĞİL, ekrandaki yazılarından bulunur. */
+const yazili = (metin: string) =>
+  Array.from(document.querySelectorAll("*")).filter((el) => el.textContent?.includes(metin) && !Array.from(el.children).some((c) => c.textContent?.includes(metin)))
+    .filter((el) => !el.closest('[data-testid="ogretici-katmani"]'));
+const etiketli = (parca: string) => Array.from(document.querySelectorAll(`[aria-label*="${parca}"]`));
+const degerler = () => [...etiketli(i18n.t("kontrol.panel.frekansHz")), ...etiketli(i18n.t("kontrol.panel.sureDk")), ...yazili(i18n.t("kontrol.ekran.bobinSecimi"))];
+const ayrinti = () => [...yazili(i18n.t("seans.detay.tarih")), ...yazili(i18n.t("seans.detay.bobinCalismalari"))];
+/** Balonun "şuna bakın / şunu kullanın" dediği, vurgulanan öğeden AYRI yerdeki öğeler. */
+const METNIN_OGELERI: Record<string, () => Element[]> = {
+  "v1.a4": degerler,
+  "vt2.a3": degerler,
+  "v2.a4": () => [...etiketli(i18n.t("hasta.form.yasEtiketi")), id("hasta-yas-birimi-ay")!],
+  "v2.a6": () => yazili(i18n.t("ogreticiVeteriner.v2.ornekAd")),
+  "v4.a1": () => Array.from(document.querySelectorAll(`[placeholder="${i18n.t("seans.gecmis.araPlaceholder")}"]`)),
+  "v4.a3": ayrinti,
+  "vt4.a3": ayrinti,
+  "v6.a2": () => yazili(KOD),
+  "v7.a2": () => yazili(i18n.t("kontrol.sablon.kaydedilecek")),
+};
+/** Balon yalnız vurgulanan öğenin kendisini anlatıyor. */
+const KENDISI = [
+  "v1.a1", "v1.a2", "v1.a5", "v1.a6", "v1.a7", "v1.a8", "v1.a9", "v2.a1", "v2.a2", "v2.a3", "v2.a5", "v3.a1", "v3.a5", "v4.a2", "v4.a4", "v4.a5",
+  "v5.a1", "v5.a2", "v5.a3", "v6.a1", "v7.a1", "v7.a3", "v7.a4", "vt1.a1", "vt1.a2", "vt1.a3", "vt1.a4", "vt2.a1", "vt2.a4", "vt3.a1", "vt4.a1", "vt4.a2", "vt4.a4",
+  "v1.a3", "vt2.a2", // "Hasta Ekle" yalnız anılır: basılırsa bölümden çıkılır → bilerek karartmanın altında
+  "vt3.a2", // bölüm yalnız telefon uygulamasında; orada karartma çizilmez
+];
+
 async function adimiYuru(a: Adim) {
   await kosulda(`${a.id} balonu`, () => balon() === a.metin());
   if (a.hedef) {
     await kosulda(`${a.id} hedefi ekranda`, () => bul(a.hedef!));
     await kosulda(`${a.id} hedefi etkin (soluk düğme gösterilmez)`, () => bul(a.hedef!)?.getAttribute("aria-disabled") !== "true");
+    // TD-2: açık pencere varken hedef onun İÇİNDE (arkasındaysa karartma ve vurgu hiç çizilmez).
+    await animasyonlariBitir();
+    await kosulda(`${a.id} hedefi açık pencerenin arkasında değil`, () => webOlcucu.pencere(a.hedef)?.hedefIcinde ?? true);
+    const ogeler = METNIN_OGELERI[a.id];
+    if (ogeler) {
+      await kosulda(`${a.id} metninin söz ettiği öğe ekranda`, () => ogeler().length > 0);
+      const delikler = [a.hedef, ...(a.goster ?? [])].map(bul);
+      expect(ogeler().filter((el) => !delikler.some((d) => d?.contains(el))).map((el) => `${a.id} karartmanın altında: ${el.outerHTML.slice(0, 120)}`)).toEqual([]);
+    }
   }
   if (a.beklenen !== "hedef") return tikla(id("ogretici-ileri"));
   await tikla(bul(a.hedef!));
@@ -207,4 +249,9 @@ it.each(DURUMLAR)("KRİTİK: %s (%s, %s) — her hedef ekranda; bölüm gerçek 
   // Gerçek sunucuya giden tek yazma örnek Durdur'un eşidir (INC-A-69 (2)); hiçbiri başlatmaz.
   const yazilan = fetchMock.mock.calls.filter(([, i]) => (i?.method ?? "GET") !== "GET").map(([y, i]) => [String(y).replace(/^.*\/api/, ""), JSON.parse(String(i?.body ?? "{}"))] as const);
   expect(yazilan.filter(([y, g]) => !(y === "/session/stop" || (/^\/coil\/(batch|\d+\/control)$/.test(y) && g.start === false)))).toEqual([]);
+});
+
+it("KRİTİK: vurgusu olan her adım ya METNIN_OGELERI'nde ya KENDISI'nde (yeni adım balonun söz ettiği öğeyi söylemeden eklenemez)", () => {
+  const vurgulu = [...VETERINER_BILGISAYAR, ...VETERINER_TELEFON].flatMap((b) => b.adimlar.filter((a) => a.hedef).map((a) => a.id));
+  expect([...Object.keys(METNIN_OGELERI), ...KENDISI].sort()).toEqual(vurgulu.sort());
 });

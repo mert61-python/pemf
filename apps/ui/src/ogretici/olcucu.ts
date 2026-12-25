@@ -43,14 +43,23 @@ function dikdortgen(el: Element): Olcum {
   return r.width > 0 && r.height > 0 ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
 }
 
-/** Adla arama yalnız dokunulabilir ya da etiketli öğelerde (RN-web `Pressable` → `tabindex`). */
-const ADLI = '[aria-label], [role="button"], [tabindex="0"], button';
-/** Hedefin öğesi: testID ya da erişilebilir ad (`aria-label`, yoksa yazısı). Aynı ad birden çoksa ekranda yer kaplayan ilki. */
+/** Adla arama yalnız dokunulabilir ya da etiketli öğelerde (RN-web `Pressable` → `tabindex`) ve metin kutularında. */
+const ADLI = '[aria-label], [role="button"], [tabindex="0"], button, input[placeholder]';
+/** Erişilebilir ad: etiket, yoksa metin kutusunun yer tutucusu, yoksa yazısı. */
+const adi = (el: Element) => el.getAttribute("aria-label") ?? el.getAttribute("placeholder") ?? el.textContent?.trim();
+/** Verilen öğelerin hepsini içeren en küçük kutu; biri ekranda yoksa `null`. */
+function kapsayici(ogeler: (Element | null)[]): Element | null {
+  let k = ogeler[0]?.parentElement ?? null;
+  while (k && !ogeler.every((o) => k!.contains(o) && o)) k = k.parentElement;
+  return k;
+}
+/** Hedefin öğesi: testID, erişilebilir ad ya da öğelerin ortak kutusu. Aynı ad birden çoksa ekranda yer kaplayan ilki. */
 export function bul(h: Hedef): Element | null {
   if (typeof h === "string") return document.querySelector(`[data-testid="${h}"]`);
+  if ("kapsayan" in h) return kapsayici(h.kapsayan.map(bul));
   const kap = h.kap ? document.querySelector(`[data-testid="${h.kap}"]`) : document;
   const ad = h.ad();
-  const uyan = Array.from(kap?.querySelectorAll(ADLI) ?? []).filter((el) => (el.getAttribute("aria-label") ?? el.textContent?.trim()) === ad);
+  const uyan = Array.from(kap?.querySelectorAll(ADLI) ?? []).filter((el) => adi(el) === ad);
   return uyan.find((el) => dikdortgen(el)) ?? uyan[0] ?? null;
 }
 /** RN-web her açık `Modal`'ı `aria-modal="true"` kapsayıcıyla çizer; iç içeyse en son açılan üsttedir. */

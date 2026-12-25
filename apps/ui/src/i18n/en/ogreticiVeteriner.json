@@ -30,7 +30,7 @@
     "baslik": "EMERGENCY STOP and unlocking"
   },
   "v4": {
-    "a1": "All sessions are here. Type a patient name in the box above to search.",
+    "a1": "All sessions are here. Type a patient name in this box to search.",
     "a2": "Tap the row; the session details open.",
     "a3": "Duration, coils and measurements are in this window. Close it now.",
     "a4": "This makes the session report as a PDF. No file is created in the tour.",
@@ -48,7 +48,7 @@
   },
   "v6": {
     "a1": "Connect your phone once to follow sessions on it. Tap Phones.",
-    "a2": "Open the PEMF Vet app on the phone and enter the pairing code just above. Each code works once.",
+    "a2": "Open PEMF Vet Mobil on the phone and enter the pairing code in the frame. Each code works once.",
     "a3": "Connected phones are listed below. \"Remove\" takes out a lost phone, but not in the tour. End of this part!",
     "baslik": "Connecting a phone"
   },

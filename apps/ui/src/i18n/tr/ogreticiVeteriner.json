@@ -30,7 +30,7 @@
     "baslik": "ACİL DURDUR ve kilidi açma"
   },
   "v4": {
-    "a1": "Bütün seanslar burada. Yukarıdaki kutuya hasta adını yazarak arayın.",
+    "a1": "Bütün seanslar burada. Bu kutuya hasta adını yazarak arayın.",
     "a2": "Satıra dokunun; seansın ayrıntısı açılır.",
     "a3": "Süre, bobinler ve ölçümler bu pencerede. Şimdi kapatın.",
     "a4": "Seans raporu buradan PDF olur. Tanıtımda dosya oluşturulmaz.",
@@ -48,7 +48,7 @@
   },
   "v6": {
     "a1": "Seansı telefondan izlemek için telefonu bir kez bağlarsınız. Telefonlar'a dokunun.",
-    "a2": "Telefonda PEMF Vet uygulamasını açın, hemen üstteki eşleştirme kodunu girin. Her kod bir kez kullanılır.",
+    "a2": "Telefonda PEMF Vet Mobil uygulamasını açın, çerçevedeki eşleştirme kodunu girin. Her kod bir kez kullanılır.",
     "a3": "Bağlanan telefonlar altta listelenir. Kaybolan telefonu \"Kaldır\" ile çıkarırsınız; tanıtımda çıkarılmaz. Bölüm bitti!",
     "baslik": "Telefonu bağlama"
   },

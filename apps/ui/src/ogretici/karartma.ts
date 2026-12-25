@@ -44,14 +44,16 @@ export function gorunurMu(ekran: Dikdortgen, hedef: Dikdortgen): boolean {
 }
 
 /**
- * Karartma parçaları. `hedef` vurgulanan öğe; `acilDurdurlar` ekrandaki her ACİL DURDUR öğesinin ölçümü.
+ * Karartma parçaları. `hedef` vurgulanan öğe; `acilDurdurlar` ekrandaki her ACİL DURDUR öğesinin ölçümü; `goster` balonun söz ettiği öteki
+ * öğeler (INC-A-69 (3)) — ölçülemeyeni yok sayılır.
  * Dönüş `null` → KARARTMA YOK (fail-safe: hedef ya da herhangi bir ACİL DURDUR ölçülemedi; hedef görünür alanın dışında — kullanıcı
  * kaydırabilsin, INC-A-62 (6)).
  */
-export function karartmaParcalari(ekran: Dikdortgen, hedef: Olcum, acilDurdurlar: Olcum[]): Dikdortgen[] | null {
+export function karartmaParcalari(ekran: Dikdortgen, hedef: Olcum, acilDurdurlar: Olcum[], goster: Olcum[] = []): Dikdortgen[] | null {
   if (!hedef || !gorunurMu(ekran, hedef)) return null;
   if (acilDurdurlar.some((a) => a === null)) return null;
-  const delikler = [hedef, ...acilDurdurlar.filter((a): a is Dikdortgen => !!a)]
+  const delikler = [hedef, ...acilDurdurlar, ...goster]
+    .filter((a): a is Dikdortgen => !!a)
     .map((d) => genislet(d, DELIK_PAYI, ekran))
     .filter((d) => d.w > 0 && d.h > 0);
   const kesimler = new Set<number>([ekran.y, ekran.y + ekran.h]);

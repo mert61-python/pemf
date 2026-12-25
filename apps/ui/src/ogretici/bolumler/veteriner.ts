@@ -22,14 +22,19 @@ const seansBitti = (d: TanitimDurumu) => d.seans === null;
 const HASTA_SEC: Hedef = { ad: () => i18n.t("hasta.sozluk.klinik.secKisa") };
 const ORNEK_HASTA_SATIRI: Hedef = { ad: () => i18n.t("hasta.kapi.secEtiketi", { name: ornekHastaAdi() }), kap: "hasta-secici-liste" };
 const SEANS_SATIRI: Hedef = `gecmis-ac-${ORNEK_GECMIS_KIMLIGI}`; // satırın adı seansın içeriğini de okur → adla aranmaz
+const KAPAT: Hedef = { ad: () => i18n.t("ortak.kapat") };
+/** Seans ayrıntısı penceresinin kartı (süre, bobinler, ölçümler). */
+const SEANS_AYRINTISI: Hedef = { kapsayan: [KAPAT, "seans-ozet-tarih"] };
 const SEANS_PDF: Hedef = { ad: () => i18n.t("seans.gecmis.pdfEtiketi") };
 const durdur = (kap: string): Hedef => ({ ad: () => i18n.t("seans.kart.durdurEtiketi"), kap });
 
 const hastaSecimi = (id: string, metin: () => string): Adim => ({
   id, ekran: "control", hedef: ORNEK_HASTA_SATIRI, metin, beklenen: "hedef", yap: (a) => a.hastaSec(),
 });
+/** Başlat'tan önce bakılması istenen değerler: frekans, süre, bobinler (Otomatik sekmesinin tamamı). */
+const OTOMATIK_AYAR: Hedef = { kapsayan: [{ ad: () => i18n.t("kontrol.panel.frekansHz") }, "kontrol-otomatik-baslat"] };
 const baslatma = (id: string, metin: () => string): Adim => ({
-  id, ekran: "control", hedef: "kontrol-otomatik-baslat", metin, beklenen: "hedef", tamam: seansSuruyor, yap: (a) => a.seansBaslat(),
+  id, ekran: "control", hedef: "kontrol-otomatik-baslat", goster: [OTOMATIK_AYAR], metin, beklenen: "hedef", tamam: seansSuruyor, yap: (a) => a.seansBaslat(),
 });
 const durdurma = (id: string, ekran: Adim["ekran"], kap: string, metin: () => string): Adim => ({
   id, ekran, hedef: durdur(kap), metin, beklenen: "hedef", tamam: seansBitti, yap: (a) => a.seansBitir(),
@@ -66,7 +71,7 @@ const V2: Bolum = {
       yaz: () => i18n.t("ogreticiVeteriner.v2.ornekAd"),
     },
     { id: "v2.a3", ekran: "patients", hedef: "hasta-tur-kedi", metin: () => i18n.t("ogreticiVeteriner.v2.a3"), beklenen: "hedef" },
-    { id: "v2.a4", ekran: "patients", hedef: "hasta-yas-birimi-ay", metin: () => i18n.t("ogreticiVeteriner.v2.a4"), beklenen: "ileri" },
+    { id: "v2.a4", ekran: "patients", hedef: { kapsayan: ["hasta-yas-birimi-ay"] }, metin: () => i18n.t("ogreticiVeteriner.v2.a4"), beklenen: "ileri" },
     {
       id: "v2.a5", ekran: "patients", hedef: { ad: () => i18n.t("ayarlar.kaydet") }, metin: () => i18n.t("ogreticiVeteriner.v2.a5"), beklenen: "hedef",
       tamam: (d) => d.hastalar.length > 1, yap: (a) => a.hastaEkle(i18n.t("ogreticiVeteriner.v2.ornekAd"), i18n.t("hasta.form.turKedi")),
@@ -74,6 +79,7 @@ const V2: Bolum = {
     {
       id: "v2.a6", ekran: "patients", metin: () => i18n.t("ogreticiVeteriner.v2.a6"), beklenen: "ileri",
       hedef: { ad: () => i18n.t("hasta.liste.seansBaslatEtiketi", { name: tanitimDeposu.durum().hastalar[0]?.name }) },
+      goster: [{ ad: () => i18n.t("hasta.sayfa.acEtiketi", { name: tanitimDeposu.durum().hastalar[0]?.name }) }],
     },
   ],
 };
@@ -97,9 +103,9 @@ const V4: Bolum = {
   ekranlar: ["gecmis"],
   hazirla: (a) => a.gecmisEkle(),
   adimlar: [
-    { id: "v4.a1", ekran: "gecmis", hedef: "gecmis-sayac", metin: () => i18n.t("ogreticiVeteriner.v4.a1"), beklenen: "ileri" },
+    { id: "v4.a1", ekran: "gecmis", hedef: { ad: () => i18n.t("seans.gecmis.araPlaceholder") }, metin: () => i18n.t("ogreticiVeteriner.v4.a1"), beklenen: "ileri" },
     { id: "v4.a2", ekran: "gecmis", hedef: SEANS_SATIRI, metin: () => i18n.t("ogreticiVeteriner.v4.a2"), beklenen: "hedef" },
-    { id: "v4.a3", ekran: "gecmis", hedef: { ad: () => i18n.t("ortak.kapat") }, metin: () => i18n.t("ogreticiVeteriner.v4.a3"), beklenen: "hedef" },
+    { id: "v4.a3", ekran: "gecmis", hedef: KAPAT, goster: [SEANS_AYRINTISI], metin: () => i18n.t("ogreticiVeteriner.v4.a3"), beklenen: "hedef" },
     { id: "v4.a4", ekran: "gecmis", hedef: SEANS_PDF, metin: () => i18n.t("ogreticiVeteriner.v4.a4"), beklenen: "ileri" },
     { id: "v4.a5", ekran: "gecmis", hedef: "gecmis-sekme-yapayZeka", metin: () => i18n.t("ogreticiVeteriner.v4.a5"), beklenen: "hedef" },
   ],
@@ -131,7 +137,7 @@ const V6: Bolum = {
   kosul: () => Platform.OS === "web" && backendBuMakinede(),
   adimlar: [
     { id: "v6.a1", ekran: "settings", hedef: "ayar-bolum-baglanti", metin: () => i18n.t("ogreticiVeteriner.v6.a1"), beklenen: "hedef" },
-    { id: "v6.a2", ekran: "settings", hedef: "eslestirme-kodu-tek-kullanimlik", metin: () => i18n.t("ogreticiVeteriner.v6.a2"), beklenen: "ileri" },
+    { id: "v6.a2", ekran: "settings", hedef: { kapsayan: ["eslestirme-kodu-tek-kullanimlik"] }, metin: () => i18n.t("ogreticiVeteriner.v6.a2"), beklenen: "ileri" },
     { id: "v6.a3", ekran: "settings", hedef: null, metin: () => i18n.t("ogreticiVeteriner.v6.a3"), beklenen: "ileri" },
   ],
 };
@@ -143,7 +149,7 @@ const V7: Bolum = {
   adimlar: [
     { id: "v7.a1", ekran: "control", hedef: "kontrol-sekme-sablon", metin: () => i18n.t("ogreticiVeteriner.v7.a1"), beklenen: "hedef" },
     {
-      id: "v7.a2", ekran: "control", hedef: "sablon-ad", metin: () => i18n.t("ogreticiVeteriner.v7.a2"), beklenen: "ileri",
+      id: "v7.a2", ekran: "control", hedef: "sablon-ad", goster: ["sablon-kaydet-karti"], metin: () => i18n.t("ogreticiVeteriner.v7.a2"), beklenen: "ileri",
       yaz: () => i18n.t("ogreticiVeteriner.v7.ornekAd"),
     },
     {
@@ -202,7 +208,7 @@ const VT4: Bolum = {
   adimlar: [
     { id: "vt4.a1", ekran: "dashboard", hedef: "menu-gecmis", metin: () => i18n.t("ogreticiVeteriner.vt4.a1"), beklenen: "hedef" },
     { id: "vt4.a2", ekran: "gecmis", hedef: SEANS_SATIRI, metin: () => i18n.t("ogreticiVeteriner.vt4.a2"), beklenen: "hedef" },
-    { id: "vt4.a3", ekran: "gecmis", hedef: { ad: () => i18n.t("ortak.kapat") }, metin: () => i18n.t("ogreticiVeteriner.vt4.a3"), beklenen: "hedef" },
+    { id: "vt4.a3", ekran: "gecmis", hedef: KAPAT, goster: [SEANS_AYRINTISI], metin: () => i18n.t("ogreticiVeteriner.vt4.a3"), beklenen: "hedef" },
     { id: "vt4.a4", ekran: "gecmis", hedef: SEANS_PDF, metin: () => i18n.t("ogreticiVeteriner.vt4.a4"), beklenen: "ileri" },
   ],
 };

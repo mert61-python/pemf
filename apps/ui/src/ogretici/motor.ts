@@ -19,8 +19,9 @@ export type Beklenen = "hedef" | "ileri" | "anladim";
 /**
  * Vurgulanan GERÇEK öğe: testID ya da — testID'si olmayan öğede — erişilebilir ADI (ekran okuyucu etiketi, yoksa yazısı; `kap` verilirse o
  * testID'li kabın içinde). Ad ürünle AYNI katalog anahtarından gelir → düğmenin adı değişince hedef de değişir (kapı: bolumler testi).
+ * `kapsayan`: verilen öğelerin HEPSİNİ içeren en küçük kutu (tek öğede hemen üstündeki kutu) — kendi testID'si / adı olmayan satır ve kartlar için.
  */
-export type Hedef = string | { ad: () => string; kap?: string };
+export type Hedef = string | { ad: () => string; kap?: string } | { kapsayan: Hedef[] };
 
 export interface Adim {
   /** Kalıcı kimlik (kaldığı yer bununla değil sırayla tutulur; kimlik kapı testleri içindir). */
@@ -29,6 +30,9 @@ export interface Adim {
   ekran: RouteKey | null;
   /** Vurgulanan GERÇEK öğe (kalıcı kapı: o ekranda VAR). null = vurgu yok (yalnız balon). */
   hedef: Hedef | null;
+  /** Balonun SÖZ ETTİĞİ öteki öğeler (INC-A-69 (3)): vurgulanmaz ama karartmanın altında da kalmaz. Yalnız anılan, basılınca bölümden çıkaran
+   *  düğme buraya YAZILMAZ. Kapı: `bolumler.G82.hedefler` → METNIN_OGELERI. */
+  goster?: Hedef[];
   /** Balon metni — bölüm dosyası DEĞİŞMEZ anahtarla çağırır (`() => i18n.t("ogreticiVeteriner.v1.a1")`; K-3: dinamik anahtar YOK, profil başına
    *  AYRI ad alanı). Çizim anında çağrılır → dil değişince yeni dilde. */
   metin: () => string;

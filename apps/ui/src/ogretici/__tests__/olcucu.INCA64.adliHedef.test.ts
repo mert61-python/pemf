@@ -51,6 +51,33 @@ it("`kap`: yalnız o kabın içinde; kap yoksa bulunmaz", () => {
   expect(bul(ad("Seansı durdur", "ana-seans-karti"))).toBeNull();
 });
 
+it("INC-A-69 (3) — metin kutusu etiketsizse yer tutucusuyla bulunur; etiketi varsa ad etikettir", () => {
+  const kutu = oge('<input placeholder="Hasta ara">');
+  oge('<input placeholder="Hasta seç" aria-label="Hasta">');
+  expect(bul(ad("Hasta ara"))).toBe(kutu);
+  expect(bul(ad("Hasta seç"))).toBeNull();
+});
+
+describe("INC-A-69 (3) — `kapsayan`: öğeleri içeren EN KÜÇÜK kutu", () => {
+  const kur = () => {
+    const kart = oge('<div id="kart"><div id="satir"><b data-testid="kod"></b><i data-testid="not"></i></div><button aria-label="Kapat">x</button></div>');
+    return { kart, satir: kart.querySelector("#satir") };
+  };
+  it("tek öğe → hemen üstündeki kutu; iki öğe → ikisini birden içeren en yakın kutu (testID ve ad karışık)", () => {
+    const { kart, satir } = kur();
+    expect(bul({ kapsayan: ["kod"] })).toBe(satir);
+    expect(bul({ kapsayan: ["kod", "not"] })).toBe(satir);
+    expect(bul({ kapsayan: ["kod", ad("Kapat")] })).toBe(kart);
+    expect(webOlcucu.olc({ kapsayan: ["kod", ad("Kapat")] })).toEqual({ x: 10, y: 20, w: 100, h: 40 });
+  });
+  it("FAIL-SAFE: öğelerden biri ekranda yoksa hedef de YOK (yanlış kutu gösterilmez)", () => {
+    kur();
+    expect(bul({ kapsayan: ["yok"] })).toBeNull();
+    expect(bul({ kapsayan: ["kod", "yok"] })).toBeNull();
+    expect(webOlcucu.olc({ kapsayan: ["yok", "kod"] })).toBeUndefined();
+  });
+});
+
 it("dokunuş, basma, kaydırma ve açık pencere adlı hedefle de çalışır", () => {
   jest.useFakeTimers();
   try {

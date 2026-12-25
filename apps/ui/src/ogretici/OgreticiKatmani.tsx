@@ -157,6 +157,8 @@ interface EkranOlcumu {
   adim: string | null;
   ekran: Dikdortgen;
   hedef: Olcum;
+  /** Balonun söz ettiği öteki öğeler (`Adim.goster`). */
+  goster: Olcum[];
   acil: Olcum[];
   pencere: AcikPencere | null;
   /** Hedef art arda kaç ölçümdür ekranda yok. */
@@ -183,7 +185,7 @@ function OlculuKatman({ o, olcucu, ustSinir }: { o: OgreticiDegeri; olcucu: Hede
       }
       setOlcum((onceki) => {
         const yok = id && !hedef ? Math.min(HEDEF_YOK_ESIGI, (onceki?.adim === adim?.id ? onceki!.yok : 0) + 1) : 0;
-        const yeni: EkranOlcumu = { adim: adim?.id ?? null, ekran, hedef, acil: olcucu.acilDurdurlar(), pencere, yok };
+        const yeni: EkranOlcumu = { adim: adim?.id ?? null, ekran, hedef, goster: (adim?.goster ?? []).map((h) => olcucu.olc(h)), acil: olcucu.acilDurdurlar(), pencere, yok };
         return JSON.stringify(yeni) === JSON.stringify(onceki) ? onceki : yeni;
       });
     };
@@ -195,7 +197,7 @@ function OlculuKatman({ o, olcucu, ustSinir }: { o: OgreticiDegeri; olcucu: Hede
   if (!olcum) return null;
   // Açık pencere hedefi içermiyorsa (ör. Başlat'tan önceki onay) karartma ve vurgu YOK: kullanıcı önce pencereyi yanıtlar.
   const hedef = olcum.pencere && !olcum.pencere.hedefIcinde ? null : olcum.hedef;
-  const parcalar = karartmaParcalari(olcum.ekran, hedef, olcum.acil);
+  const parcalar = karartmaParcalari(olcum.ekran, hedef, olcum.acil, olcum.goster);
   const boyut: Boyut = { w: Math.min(BALON_AZAMI, olcum.ekran.w - 2 * spacing.md), h: yukseklik };
   const yer = balonYerlestir(olcum.ekran, hedef, olcum.acil, olcum.pencere?.dugmeler ?? [], boyut, width < 600);
   return (

@@ -376,3 +376,18 @@ describe("`tamam` / `yap` — adım örnek kartın durumuyla ilerler", () => {
     expect(within(kart).getByText(baslik)).toBeTruthy();
   });
 });
+
+it("KRİTİK (INC-A-69 (3)): balonun söz ettiği öteki öğe (`goster`) karartmanın altında KALMAZ; vurgu yalnız hedefte", async () => {
+  const DEGERLER: Dikdortgen = { x: 100, y: 500, w: 300, h: 80 };
+  kaydet(adim("1", { hedef: "h", goster: ["degerler"] }), adim("2", { hedef: "h" }));
+  const u = await ciz({ ...olcucu, olc: (h) => (h === "degerler" ? DEGERLER : HEDEF) });
+  await baslat();
+  await olcumBekle();
+  const ortulen = () => u.getAllByTestId("ogretici-karartma").map((k) => StyleSheet.flatten(k.props.style) as { left: number; top: number; width: number; height: number })
+    .some((s) => kesisir({ x: s.left, y: s.top, w: s.width, h: s.height }, DEGERLER));
+  expect(ortulen()).toBe(false);
+  expect(u.getAllByTestId("ogretici-vurgu")).toHaveLength(1);
+  await bas_(u, "ogretici-ileri");
+  await olcumBekle();
+  expect(ortulen()).toBe(true); // karşıt: söz edilmeyen öğe karartılır
+});

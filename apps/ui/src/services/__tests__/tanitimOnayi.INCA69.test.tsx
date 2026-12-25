@@ -108,9 +108,9 @@ describe("web — uygulama içi pencere", () => {
 it("KRİTİK: ACİL DURDUR geçtiği AN bekleyen onaylar geçersizleşir — geçit, deponun kapanmasını beklemez", () => {
   tanitimGecidiKur({ yanitla: () => undefined, acilDurdurGecti: () => undefined }); // kendini kapatmayan depo
   const once = tanitimGecidiNesli();
-  expect(yazmaKarari("POST", "/hardware/emergency_stop", {})).toBeUndefined();
+  expect(yazmaKarari("POST", "/hardware/emergency_stop", {}, true)).toBeUndefined();
   expect(tanitimGecidiNesli()).toBeGreaterThan(once);
-  expect(yazmaKarari("POST", "/hardware/selftest", {})).toBeUndefined(); // geçit kapalı → istek gerçeğe
+  expect(yazmaKarari("POST", "/hardware/selftest", {}, false)).toBeUndefined(); // geçit kapalı → istek gerçeğe
 });
 
 describe("telefon — yerli Alert kapatılamaz, yanıtı nesille karşılaştırılır", () => {

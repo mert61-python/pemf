@@ -35,6 +35,14 @@ describe("SHP-23 (1) karartma — ACİL DURDUR her zaman DELİK", () => {
     expect(karartmaParcalari(EKRAN, HEDEF, [KENAR_ACIL, null])).toBeNull();
   });
 
+  it("INC-A-69 (3): `goster` öğeleri de DELİK; ölçülemeyen ya da ekranda olmayanı delik açmaz, karartmayı da kaldırmaz", () => {
+    const degerler: Dikdortgen = { x: 400, y: 100, w: 300, h: 80 };
+    const p = karartmaParcalari(EKRAN, HEDEF, [KENAR_ACIL], [degerler, null, undefined])!;
+    for (const d of p) expect(kesisir(d, genis(degerler))).toBe(false);
+    expect(alan(p)).toBe(EKRAN.w * EKRAN.h - [HEDEF, KENAR_ACIL, degerler].map(genis).reduce((t, d) => t + d.w * d.h, 0));
+    expect(karartmaParcalari(EKRAN, HEDEF, [KENAR_ACIL, null], [degerler])).toBeNull(); // ACİL DURDUR kuralı aynen
+  });
+
   it("hedef ölçülemedi / yok → karartma yok (balon yine çizilir)", () => {
     expect(karartmaParcalari(EKRAN, null, [KENAR_ACIL])).toBeNull();
     expect(karartmaParcalari(EKRAN, undefined, [])).toBeNull();
