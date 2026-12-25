@@ -37,7 +37,8 @@ import i18n from "i18next";
 
 import { PatientScreen } from "@/screens/PatientScreen";
 import { colors, touch } from "@/theme/tokens";
-import { HASTA, VET, kontrast, stil, yukseklikTabani, type AgacDugumu, type Hasta, type Kip } from "./hastaEkraniAparati";
+import { profilSozlugu } from "@/utils/profilSozlugu";
+import { ARASTIRMA, HASTA, VET, kontrast, stil, yukseklikTabani, type AgacDugumu, type Hasta, type Kip } from "./hastaEkraniAparati";
 
 function liste(hastalar: Hasta[]) {
   mockApiGet.mockReset();
@@ -93,5 +94,16 @@ describe("UX-076 · INC-D-5 — dokunma hedefi ≥ 44 px ve etkin kapsam sekmesi
     expect(kontrast(colors.primary, colors.white)).toBeLessThan(4.5); // düzeltmenin gerekçesi: eski zemin AA'yı geçmiyordu
     const sekmeYuks: number[] = etkin.map((n: AgacDugumu) => yukseklikTabani(n));
     expect(sekmeYuks.every((h) => h >= touch.min)).toBe(true);
+  });
+
+  // INC-D-7 (Y585 / Y720): araştırmanın "Benim Örneklerim" görünümü aynı ekrandır — UX-075 kalanı orada da ölçülür.
+  it("KRİTİK INC-D-7: 'Benim Örneklerim'de her yazı ≥ 12 px; `primary` zeminde yazı yok (etkin sekme primaryStrong)", async () => {
+    const u = await ekran([HASTA("o1", "HeLa-3", { species: "Petri", owner: "Deney" })], ARASTIRMA);
+    expect(u.queryAllByText(new RegExp(`^${profilSozlugu({ researcher: true }).benimListe}`)).length).toBeGreaterThan(0);
+    const yazilar = u.root.findAll((n: AgacDugumu) => n.type === "Text" && stil(n).fontSize !== undefined);
+    expect(yazilar.length).toBeGreaterThan(5);
+    expect(yazilar.filter((n: AgacDugumu) => Number(stil(n).fontSize) < 12)).toEqual([]);
+    const primaryZemin = u.root.findAll((n: AgacDugumu) => typeof n.type === "string" && !!n.props.style && stil(n).backgroundColor === colors.primary);
+    expect(primaryZemin).toEqual([]);
   });
 });
