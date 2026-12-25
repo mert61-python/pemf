@@ -53,9 +53,10 @@ export function MobileUpdateBanner() {
     // [S6 adım 8 / kapsam-7] Dar telefonda (< 360 px) ve büyük yazı ölçeğinde ikon + iki satır
     // metin + "Güncelle" + X aynı satıra sığmıyor, düğme metni kırpılıyordu. Dar ekranda bant
     // sütuna iner ve eylemler alta, tam genişlikte yerleşir.
-    <View style={[styles.bant, dar && styles.bantDar]}>
+    <View style={[styles.bant, dar && styles.bantDar]} testID="guncelleme-bandi">
       <Download color={colors.primary} size={rs(16)} />
-      <View style={{ flex: 1 }}>
+      {/* INC-A-79 (4): dar bant SÜTUN — orada `flex: 1` metin kabını 0 yüksekliğe indirir, yazı [Güncelle]'nin üstüne biner (Yoga ölçümü). */}
+      <View style={dar ? undefined : { flex: 1 }} testID="guncelleme-bandi-metin">
         <Text style={styles.baslik}>{t("guncelleme.hazir", { version: surum.version })}</Text>
         {/* ⚠️ KIRPMA YOK (denetim 2026-08-23, M12): `numberOfLines={3}` kancanın ~180-200
             karakterlik mesajlarını kesiyordu ve kesilen kısım tam da kullanıcıya NE YAPACAĞINI
