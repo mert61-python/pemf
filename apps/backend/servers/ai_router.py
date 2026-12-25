@@ -5852,7 +5852,7 @@ async def scratch_isit(_istek: ScratchIsitIstegi, _res=Depends(require_research)
     """INC-D-20 (SHP-15 bellek kolu, K-d13 (2)): Yara Kapanma modülü AÇILINCA modeli arka planda ısıt (idempotent).
 
     Model açılışta değil modül açılınca belleğe girer; son kullanımdan `SCRATCH_BOSTA_BIRAK_SN` sonra bırakılır.
-    Yanıt `durum`: "hazir" (yüklü) · "hazirlaniyor" (yükleniyor — arayüz ilk analizde "Model hazırlanıyor…" der) ·
+    Yanıt `durum`: "hazir" (yüklü) · "hazirlaniyor" (yükleniyor ya da ilk analiz yükleyecek — arayüz o analizde "Model hazırlanıyor…" der) ·
     "kurulu_degil" (cell paketi yok) · "mikroservis" (GPU servisi kendi ısıtır). Isıtma ayrı daemon iş parçacığında
     (`isit` → A9 içe aktarma kilidi + tek-iş kilidi); varsayılan yürütücü (E-stop'un to_thread'i) İŞGAL EDİLMEZ.
     """
@@ -5867,7 +5867,10 @@ async def scratch_isit(_istek: ScratchIsitIstegi, _res=Depends(require_research)
     _scratch_kullanildi()
     durum = _ipd.durum()
     if durum == "yok":
-        _ai_threading.Thread(target=_ipd.isit, daemon=True, name="scratch-isit").start()
+        # INC-D-75 (10): ilk yükleme sürerken ACİL DURDUR'un STOP'u 281 ms'ye dek gecikti (ölçü; yüksüz ≤ 31 ms) → bobin sürülürken yalnız
+        # modül açıldı diye yüklenmez.
+        if not _donanim_suruluyor():
+            _ai_threading.Thread(target=_ipd.isit, daemon=True, name="scratch-isit").start()
         durum = "hazirlaniyor"
     return {"status": "success", "durum": durum}
 

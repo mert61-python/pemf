@@ -374,6 +374,32 @@ def test_KRITIK_SURUS_SURERKEN_birakma_ERTELENIR_bitince_birakir(air, ipd, monke
     assert len(_SahteZamanlayici.kurulan) == 1
 
 
+# INC-D-75 (10) / G7b-XS-4 ölçümü (gerçek ACİL DURDUR ucu + sahte kart, gerçek model): modelin İLK yüklemesi sürerken STOP'un porta yazılması
+# 184 istekte en çok 281 ms'ye çıktı (yüksüz ≤ 31 ms; ölçüt 250 ms) → bobin sürülürken yalnız modül açıldı diye model YÜKLENMEZ.
+@pytest.mark.parametrize(
+    "surus",
+    [
+        _seans,
+        _bobin,
+        lambda air, mp: mp.setattr(air, "_ai_loop_active", True),
+        lambda air, mp: mp.setattr(air, "_ai_hazirlik_active", True),
+    ],
+    ids=["seans", "bobin", "ai_pro", "ai_pro_hazirlik"],
+)
+def test_KRITIK_SURUS_SURERKEN_modul_acilinca_model_YUKLENMEZ_bitince_yuklenir(uc, air, monkeypatch, surus):
+    client, isit_cagri, bitti = uc
+    with monkeypatch.context() as mp:
+        surus(air, mp)
+        r = _isit(client)
+        assert r.status_code == 200, r.text
+        # arayüz sözleşmesi: modeli ilk analiz yükleyecek → ekran o analizde "Model hazırlanıyor…" der
+        assert r.json()["durum"] == "hazirlaniyor"
+        assert not bitti.wait(0.3) and isit_cagri == [], "bobin sürülürken model belleğe alınmamalı"
+    assert _isit(client).json()["durum"] == "hazirlaniyor"
+    assert bitti.wait(5)
+    assert isit_cagri == ["scratch-isit"]
+
+
 def test_KRITIK_birakma_bosta_kilidi_DISINDA_arada_kullanildiysa_ikinci_zamanlayici_KURULMAZ(air, ipd, monkeypatch):
     ipd._PREDICTOR_CACHE["cpn"] = object()
     air._scratch_bosta["son"] = time.monotonic() - BOSTA_SN - 1
