@@ -11,6 +11,8 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 _KOK = Path(__file__).resolve().parents[1]
 _UI = _KOK / "apps" / "ui" / "src" / "i18n"
 
@@ -34,6 +36,13 @@ def test_KRITIK_INCD43_kutu_GERCEK_menu_yollarini_soyler_TR_EN():
         assert f"{hastalar} → {sec} → '{tumu}'" in k, (dil, k[-160:])
         # INC-C-32 (D:G6b): "Geçmişi Sil" yalnız "Seç" kipinde çizilir (UX-076, `AiHistoryScreen`) → adım yolda söylenir
         assert f"{gecmis} › {yz} › {sec} → '{gsil}'" in k, (dil, k[-160:])
+        # Y725 (KVKK): kutu üç veri türünün KALDIĞINI söyler → üçünün de silme yolu yazar (yoksa hasta adlı seanslar diskte kalır)
+        secim, seanslar = kabuk["secim"], kabuk["gecmis"]["seanslar"]
+        assert f"{gecmis} › {seanslar} › {sec} → '{secim['tumunuSec']}' → '{secim['seciliSil']}'" in k, (dil, k[-260:])
+        elle = {"tr": "bu klasörü elle silin", "en": "delete this folder manually"}[dil]
+        assert elle in k and k.index(elle) < k.index(hastalar + " →"), (
+            f"{dil}: her profilde geçerli yol (elle silme) önce söylenir"
+        )
         assert not re.search(r"AI Geçmişi|AI History", k), f"{dil}: olmayan 'AI Geçmişi' menüsü: {k[-160:]}"
 
 
@@ -45,6 +54,13 @@ def test_INCD43_anlam_AYNEN_silinmedi_konum_ve_hooks_nsi_katalogla_ayni():
     for dil, kod in (("tr", "1055"), ("en", "1033")):
         satir = next(s for s in nsi.splitlines() if s.startswith(f"LangString PEMF_kaldirildiKutu {kod} "))
         assert satir.endswith('"' + _launcher(dil).replace("\\\\", "\\") + '"'), f"hooks.nsi {dil} katalogla aynı değil"
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_Y725_kutu_NSIS_dizge_sinirina_SIGAR(dil):
+    """NSIS dizgesi 1024 karakterde SESSİZCE kesilir; metin en uzun veri yoluyla (260) bile sığmalı."""
+    k = _launcher(dil).replace("$\\r", "\r").replace("$\\n", "\n").replace("$PEMF_VeriKoku", "x" * 260)
+    assert "$" not in k and len(k) < 1024, len(k)
 
 
 def test_INCD43_TD3_kendi_tabanindan_listesinde_hooks_nsi_GEREKCELI():

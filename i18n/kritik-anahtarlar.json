@@ -3332,7 +3332,7 @@
    "anahtar": "nsis.kaldirildiKutu",
    "tur": "seans",
    "kaynak": "launcher/app/windows/hooks.nsi",
-   "aciklama": "kaldırma bitti: HASTA KAYITLARI, SEANS GEÇMİŞİ ve AI ANALİZ GEÇMİŞİ SİLİNMEDİ (kutu)"
+   "aciklama": "kaldırma bitti: HASTA KAYITLARI, SEANS GEÇMİŞİ ve AI ANALİZ GEÇMİŞİ SİLİNMEDİ (kutu) — üç veri türünün silme yolu (INC-C-32, Y725)"
   },
   {
    "yuzey": "arayuz",
