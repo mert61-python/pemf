@@ -75,7 +75,7 @@
     "baslik": "Telefondan seans başlatma"
   },
   "vt3": {
-    "a1": "Seans bitince, kesilince ya da ACİL DURDUR'da telefonunuza haber gelir; uygulama ekranda değilken gelmeyebilir. Bildirimler'e dokunun.",
+    "a1": "Seansın bittiğini, kesildiğini ya da ACİL DURDUR'u uygulamadaki zilde görürsünüz; uygulama ekranda değilken telefona haber gelmeyebilir. Bildirimler'e dokunun.",
     "a2": "Hangi haberlerin geleceğini burada seçin; haberlerde hasta adı yazmaz. Süren seansı yine cihazın başında izleyin. Bölüm bitti!",
     "baslik": "Telefona gelen bildirimler"
   },
