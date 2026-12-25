@@ -134,7 +134,8 @@
     "silmeIstem": "Select your operator to delete",
     "yalnizKendiSilme": "You can only delete your own records — this record belongs to another veterinarian or has no owner."
   },
-  "kontrolePaneli": "Going to the control panel for {{name}}.",
+  "kontrolePaneli": "Opening the Session screen for {{name}}.",
+  "kontrolePaneliArastirma": "Opening the Experiment screen for {{name}}.",
   "liste": {
     "araEtiketi": "Search patient or owner",
     "araYer": "Search Patient or Owner...",

@@ -134,7 +134,8 @@
     "silmeIstem": "Silmek için operatörünüzü seçin",
     "yalnizKendiSilme": "Yalnız kendi kayıtlarınızı silebilirsiniz — bu kayıt başka bir hekime ait ya da sahipsiz."
   },
-  "kontrolePaneli": "{{name}} için kontrol paneline gidiliyor.",
+  "kontrolePaneli": "{{name}} için Seans ekranı açılıyor.",
+  "kontrolePaneliArastirma": "{{name}} için Deney ekranı açılıyor.",
   "liste": {
     "araEtiketi": "Hasta veya sahip ara",
     "araYer": "Hasta veya Sahip Ara...",

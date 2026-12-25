@@ -429,7 +429,7 @@ export function PatientScreen() {
   const handleStartSession = (p: Patient) => {
     // Seçili hastayı paylaş + Kontrol ekranına git (orada seans bu hastayla başlar).
     setSelectedPatient({ id: p.id, name: p.name, species: p.species });
-    showToast(t("hasta.kontrolePaneli", { name: p.name }), "success");
+    showToast(arastirmaProfili ? t("hasta.kontrolePaneliArastirma", { name: p.name }) : t("hasta.kontrolePaneli", { name: p.name }), "success");
     navigateTo("control");
   };
 
