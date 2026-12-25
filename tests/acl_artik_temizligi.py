@@ -14,19 +14,40 @@ yani "pytest tmp rotasyonu kilitlenir" öncülü bu ölçümde DOĞRULANMADI; te
 kullanıcının açamadığı düz-metin-biçimli yedek kalmasın, Remove-Item temelli temizlikler takılmasın).
 
 YALNIZ verilen kökün (testin kendi tmp'si) altında, YALNIZ desenle eşleşen dosyalarda çalışır.
+
+ÖNCE ÜRÜNÜN ARKA PLAN İŞİ BEKLENİR (ölçüldü 2026-12-25, 2.4.3 tam testi): göçten sonra ürün düz dönem yedeklerini ayrı iş
+parçacığında şifreler (Y94, `duz-yedek-sifreleme (…)`). Test bitince `PEMF_KEEP_PLAIN_BAK` geri alınır; hâlâ süren tarama
+emaneti istenmemiş sayıp `.plain.bak`ı AÇAR ve silme aynı anda `WinError 32` ile düşerdi (500 yinelemede 9 kez; dosyayı tutan
+BU süreçti). Yeniden deneme DEĞİL bekleme: ürünün işi dışında bir tutan varsa dosya yine `kalan`da görünür.
 """
 
 from __future__ import annotations
 
+import threading
+import time
 from pathlib import Path
+
+#: `sqlcipher_util.duz_yedekleri_arka_planda_sifrele` iş parçacığının ad öneki (modül kopyasından bağımsız aranır).
+ARKA_PLAN_YEDEK_ISI = "duz-yedek-sifreleme"
 
 #: Ürünün kilitlediği düz-metin yedek sınıfı (`*.plain.bak` ve kenara alınmış `*.plain.bak.<zaman>`).
 DUZ_METIN_YEDEK_DESENI = "*.plain.bak*"
 
 
-def acl_kilitli_artiklari_temizle(kok: Path, desen: str = DUZ_METIN_YEDEK_DESENI) -> list[str]:
+def _arka_plan_yedek_isini_bekle(bekleme_sn: float) -> None:
+    son = time.monotonic() + bekleme_sn
+    for t in threading.enumerate():
+        if t.name.startswith(ARKA_PLAN_YEDEK_ISI):
+            t.join(max(0.0, son - time.monotonic()))
+
+
+def acl_kilitli_artiklari_temizle(
+    kok: Path, desen: str = DUZ_METIN_YEDEK_DESENI, bekleme_sn: float = 30.0
+) -> list[str]:
     """`kok` altındaki desenle eşleşen dosyaları siler; SİLİNEMEYENLERİ döndürür (çağıran görünür kılar)."""
     kalan: list[str] = []
+    if any(Path(kok).rglob(desen)):
+        _arka_plan_yedek_isini_bekle(bekleme_sn)
     for p in sorted(Path(kok).rglob(desen)):
         if not p.is_file():
             continue

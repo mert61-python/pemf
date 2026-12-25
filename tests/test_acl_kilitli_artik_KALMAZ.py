@@ -15,6 +15,7 @@ Kapı DAVRANIŞLA ölçer: gerçek emanet testleri ALT SÜREÇTE (`--basetemp` b
 from __future__ import annotations
 
 import os
+import threading
 from pathlib import Path
 
 import pytest
@@ -78,3 +79,53 @@ def test_KARSIT_yardimci_YALNIZ_verilen_koke_bakar(tmp_path):
     assert dis.exists(), "verilen kökün DIŞINDAKİ dosya silindi"
     dis.unlink()
     assert Path(KOK).is_dir()
+
+
+def _urunun_arka_plan_isini_baslat(monkeypatch, kok, yedek, birak, tut_sn):
+    """Ürünün GERÇEK başlatıcısı; taraması yerine `yedek`i `birak` kurulana (ya da `tut_sn` dolana) dek AÇIK tutan iş."""
+    from database import sqlcipher_util as su
+
+    acildi = threading.Event()
+
+    def _tut(*_a, **_k):
+        with open(yedek, "rb"):
+            acildi.set()
+            birak.wait(tut_sn)
+
+    monkeypatch.setattr(su, "duz_metin_yedekleri_sifrele", _tut)
+    t = su.duz_yedekleri_arka_planda_sifrele(str(kok), "k", None)
+    assert acildi.wait(10), "ön koşul: arka plan işi dosyayı açmalı"
+    return t
+
+
+def test_KRITIK_yardimci_URUNUN_arka_plan_sifrelemesini_BEKLER(tmp_path, monkeypatch):
+    """2.4.3 tam testi (25-12): silme, ürünün hâlâ süren arka plan yedek taramasıyla yarışıyordu (WinError 32)."""
+    yedek = tmp_path / "pemf_treatment_history.db.plain.bak"
+    yedek.write_bytes(b"duz metin")
+    t = _urunun_arka_plan_isini_baslat(monkeypatch, tmp_path, yedek, threading.Event(), tut_sn=0.6)
+    assert acl_kilitli_artiklari_temizle(tmp_path) == []
+    assert not t.is_alive(), "arka plan işi beklenmedi — silme onunla yarışır"
+    assert not yedek.exists()
+
+
+def test_KARSIT_yardimci_bekleme_SINIRLIDIR(tmp_path, monkeypatch):
+    """Bitmeyen iş süiti asmaz: süre dolunca devam edilir; tutulan dosya (Windows) `kalan`da görünür."""
+    yedek = tmp_path / "x.db.plain.bak"
+    yedek.write_bytes(b"duz metin")
+    birak = threading.Event()
+    t = _urunun_arka_plan_isini_baslat(monkeypatch, tmp_path, yedek, birak, tut_sn=10)
+    kalan = acl_kilitli_artiklari_temizle(tmp_path, bekleme_sn=0.05)
+    suruyordu = t.is_alive()
+    birak.set()
+    t.join(10)
+    assert suruyordu, "bekleme süre sınırına uymadı"
+    assert kalan == ([str(yedek)] if os.name == "nt" else [])
+
+
+@pytest.mark.skipif(os.name != "nt", reason="açık dosya silme engeli Windows'a özgü (POSIX açık dosyayı siler)")
+def test_KARSIT_urun_disi_TUTAN_gizlenmez(tmp_path):
+    """Körlemesine yeniden deneme yok: ürünün arka plan işi dışında açık kalan tutamaç KIRMIZI kalır."""
+    yedek = tmp_path / "x.db.plain.bak"
+    yedek.write_bytes(b"duz metin")
+    with open(yedek, "rb"):
+        assert acl_kilitli_artiklari_temizle(tmp_path) == [str(yedek)]
