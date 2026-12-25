@@ -1028,6 +1028,40 @@ where
     (birincil, diger)
 }
 
+/// INC-C-35 (1) (KVKK): hasta adı taşıyabilen ama veri kökünün DIŞINDA duran klasörlerin kullanıcı klasörüne göre alt yolu — backend
+/// `seans_alan_kaydi.py` `SEANS_CSV_ALT` (Y331) / `RAPORLAR_ALT` (Y342) ile AYNI. Ayrışırsa ortak örnek tablosu
+/// (`launcher/core/tests/veri/dis_kayit_yerleri.json`) iki taraftan birini kırar.
+pub const SEANS_CSV_ALT: [&str; 2] = ["PEMF Vet", "Seans CSV"];
+pub const RAPORLAR_ALT: [&str; 2] = ["PEMF Vet", "Raporlar"];
+
+/// INC-C-35 (1)(b): kaldırma diyaloğunun "Ayrıntı"sında listelenecek, veri kökü DIŞINDAKİ kayıt yerleri — `(tür, yol)`; tür:
+/// `csv` · `rapor` · `yedek`. Backend CSV / raporu `ev\PEMF Vet\…`e, ev bulut eşitlemesindeyse `%LOCALAPPDATA%\PEMF Vet\…`e yazar.
+/// Eşitleme sonradan açılıp kapanmış olabilir (eski dosyalar öteki yerde kalır) → karar kopyalanmaz, iki adaydan diskte OLANLAR
+/// söylenir. Yedek hedefi kayıtlıysa DENETLENMEDEN söylenir: çıkarılmış USB / kapalı ağ paylaşımı da yedek taşır ve varlık sorgusu
+/// pencereyi bekletirdi. YAN ETKİSİZ: yalnız varlık denetimi; içerik okunmaz, hiçbir şey oluşturulmaz / silinmez.
+pub fn dis_kayit_yerleri_with<F>(install_root: &Path, getenv: F, home: &Path) -> Vec<(&'static str, PathBuf)>
+where
+    F: Fn(&str) -> Option<String>,
+{
+    let yerel = getenv("LOCALAPPDATA")
+        .filter(|v| !v.trim().is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| home.join("AppData").join("Local"));
+    let mut yerler = Vec::new();
+    for (tur, alt) in [("csv", SEANS_CSV_ALT), ("rapor", RAPORLAR_ALT)] {
+        for kok in [home, yerel.as_path()] {
+            let d = kok.join(alt[0]).join(alt[1]);
+            if d.is_dir() {
+                yerler.push((tur, d));
+            }
+        }
+    }
+    if let Some(d) = backup_dir_oku(install_root) {
+        yerler.push(("yedek", d));
+    }
+    yerler
+}
+
 /// Backend'in günlük dosyası — `backend_service.py:80` ile AYNI kural:
 /// `PEMF_LOG_DIR` varsa o, yoksa `<app_data>/logs`.
 ///
@@ -2131,6 +2165,52 @@ mod tests {
             veri_kokunu_kaydet(&kur, &kullanici).unwrap();
             assert_eq!(kaldirma_veri_konumu_with(&kur, env_from(&env), ev.path()), (kullanici.clone(), vec![makine.clone()]));
         }
+    }
+
+    /// INC-C-35 (1)(b): ortak örnek tablosu — backend'in (`seans_alan_kaydi.py`) dosyayı yazdığı klasör "Ayrıntı" listesinde ÇIKAR.
+    /// Python yarısı: tests/test_INCC35_kaldirma_DIS_kayit_yerleri.py aynı tabloyu GERÇEK çözücüyle koşar.
+    #[test]
+    fn KRITIK_INC_C35_dis_kayit_yerleri_backendin_yazdigi_klasoru_LISTELER() {
+        let tablo: serde_json::Value = serde_json::from_str(include_str!("../tests/veri/dis_kayit_yerleri.json")).unwrap();
+        let ornekler = tablo["ornekler"].as_array().unwrap();
+        assert!(ornekler.len() >= 4, "tablo boşaldı");
+        for o in ornekler {
+            let d = tempfile::tempdir().unwrap();
+            let coz = |s: &str| d.path().join(s.replace('/', std::path::MAIN_SEPARATOR_STR));
+            let ev = coz(o["ev"].as_str().unwrap());
+            std::fs::create_dir_all(&ev).unwrap();
+            let kur = d.path().join("kurulum");
+            let yerel = o["localappdata"].as_str().map(|s| coz(s).to_string_lossy().into_owned());
+            let oku = |k: &str| if k == "LOCALAPPDATA" { yerel.clone() } else { None };
+            let ad = o["ad"].as_str().unwrap();
+            assert_eq!(dis_kayit_yerleri_with(&kur, oku, &ev), vec![], "{ad}: olmayan klasör listelendi");
+            let (csv, rapor) = (coz(o["csv"].as_str().unwrap()), coz(o["rapor"].as_str().unwrap()));
+            std::fs::create_dir_all(&csv).unwrap();
+            assert_eq!(dis_kayit_yerleri_with(&kur, oku, &ev), vec![("csv", csv.clone())], "{ad}: seans CSV klasörü");
+            std::fs::create_dir_all(&rapor).unwrap();
+            assert_eq!(dis_kayit_yerleri_with(&kur, oku, &ev), vec![("csv", csv), ("rapor", rapor)], "{ad}: rapor klasörü");
+            assert!(!kur.exists(), "{ad}: sorgu kurulum kökü yarattı");
+        }
+    }
+
+    /// INC-C-35 (1)(b): eşitleme sonradan açıldıysa iki yerde de dosya kalır → ikisi de; aynı adlı DOSYA klasör sayılmaz; boş
+    /// LOCALAPPDATA → ev altındaki varsayılan; yedek hedefi erişilemese de kayıtlı olduğu gibi söylenir.
+    #[test]
+    fn KRITIK_INC_C35_iki_aday_ve_ERISILEMEYEN_yedek_hedefi_de_soylenir() {
+        let d = tempfile::tempdir().unwrap();
+        let (ev, kur) = (d.path().join("ev"), d.path().join("kurulum"));
+        let yerel = ev.join("AppData").join("Local");
+        let iki = [ev.join("PEMF Vet").join("Seans CSV"), yerel.join("PEMF Vet").join("Seans CSV")];
+        for p in &iki {
+            std::fs::create_dir_all(p).unwrap();
+        }
+        std::fs::write(ev.join("PEMF Vet").join("Raporlar"), b"dosya").unwrap();
+        let yok = r"\\olmayan-sunucu\yedek ş";
+        backup_dir_yaz(&kur, yok).unwrap();
+        assert_eq!(
+            dis_kayit_yerleri_with(&kur, env_from(&[("LOCALAPPDATA", " ")]), &ev),
+            vec![("csv", iki[0].clone()), ("csv", iki[1].clone()), ("yedek", PathBuf::from(yok))]
+        );
     }
 
     #[test]

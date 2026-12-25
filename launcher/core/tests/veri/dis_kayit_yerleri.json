@@ -1,0 +1,37 @@
+{
+  "aciklama": "INC-C-35 (1)(b): seans CSV'si ve indirilen raporların klasörü — backend kuralı (apps/backend/servers/seans_alan_kaydi.py) ile kaldırma penceresinin listesi (launcher/core/src/install.rs dis_kayit_yerleri_with) AYNI tabloyu okur. Yollar geçici köke görelidir. Okuyanlar: install.rs KRITIK_INC_C35_dis_kayit_yerleri_… ve tests/test_INCC35_kaldirma_DIS_kayit_yerleri.py.",
+  "ornekler": [
+    {
+      "ad": "kullanıcı klasörü yerel",
+      "ev": "Users/hekim ş",
+      "localappdata": "Users/hekim ş/AppData/Local",
+      "bulut": {},
+      "csv": "Users/hekim ş/PEMF Vet/Seans CSV",
+      "rapor": "Users/hekim ş/PEMF Vet/Raporlar"
+    },
+    {
+      "ad": "kullanıcı klasörü OneDrive adlı klasörün altında",
+      "ev": "OneDrive - Klinik/hekim",
+      "localappdata": "yerel",
+      "bulut": {},
+      "csv": "yerel/PEMF Vet/Seans CSV",
+      "rapor": "yerel/PEMF Vet/Raporlar"
+    },
+    {
+      "ad": "kullanıcı klasörü ortam değişkeninin gösterdiği eşitleme kökünde",
+      "ev": "Esitlenen/hekim",
+      "localappdata": "yerel",
+      "bulut": { "OneDriveCommercial": "Esitlenen" },
+      "csv": "yerel/PEMF Vet/Seans CSV",
+      "rapor": "yerel/PEMF Vet/Raporlar"
+    },
+    {
+      "ad": "eşitlemede ve LOCALAPPDATA tanımsız",
+      "ev": "OneDrive/hekim",
+      "localappdata": null,
+      "bulut": {},
+      "csv": "OneDrive/hekim/AppData/Local/PEMF Vet/Seans CSV",
+      "rapor": "OneDrive/hekim/AppData/Local/PEMF Vet/Raporlar"
+    }
+  ]
+}

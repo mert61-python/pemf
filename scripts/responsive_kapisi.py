@@ -688,6 +688,13 @@ def _kaldirma_sorusu() -> dict[str, dict[str, str]]:
         x = json.loads((_KOK / "launcher" / "i18n" / f"{dil}.json").read_text(encoding="utf-8"))["ui"]
         konum = "C:\\ProgramData\\PEMF_System\\PEMF_GUI"
         ayrica = x["uninAyrica"].replace("{{yollar}}", "C:\\Users\\ornek\\AppData\\Roaming\\PEMF_GUI")
+        dis = [  # INC-C-35 (1): veri klasörünün dışındaki kayıtlar — "Ayrıntı"nın en uzun hâli
+            x["uninDisCsv"].replace("{{yol}}", "C:\\Users\\ornek\\PEMF Vet\\Seans CSV"),
+            x["uninDisCsv"].replace("{{yol}}", "C:\\Users\\ornek\\AppData\\Local\\PEMF Vet\\Seans CSV"),
+            x["uninDisRapor"].replace("{{yol}}", "C:\\Users\\ornek\\PEMF Vet\\Raporlar"),
+            x["uninDisYedek"].replace("{{yol}}", "E:\\Klinik yedekleri\\PEMF Vet"),
+        ]
+        ayrica += x["uninDis"].replace("{{yollar}}", "\n".join(dis))
         cikti[durum] = {
             "baslik": x["uninTitle"],
             "govde": x["uninBody"],

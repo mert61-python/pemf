@@ -13816,6 +13816,20 @@
      "turler": [
       "rust"
      ]
+    },
+    {
+     "metin": "Seans CSV",
+     "gerekce": "klasör adı (SEANS_CSV_ALT) — backend `seans_alan_kaydi.py` ile AYNI disk yolu parçası, ekran metni değil (INC-C-35)",
+     "turler": [
+      "rust"
+     ]
+    },
+    {
+     "metin": "Raporlar",
+     "gerekce": "klasör adı (RAPORLAR_ALT) — backend `seans_alan_kaydi.py` ile AYNI disk yolu parçası, ekran metni değil (INC-C-35)",
+     "turler": [
+      "rust"
+     ]
     }
    ],
    "birlesikIstisna": [],

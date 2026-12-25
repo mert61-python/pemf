@@ -2350,10 +2350,14 @@ fn izin_ver_sonucu(kod: Result<i32, String>) -> Result<serde_json::Value, String
 
 /// KP-4 A2c (Y257 a): `kaldirma_veri_konumu_blocking`'in gövdesi — ev dizini ve ortam okuyucusu ENJEKTE (gerçek ortam okunmaz).
 fn kaldirma_veri_konumu_ile(ev: &std::path::Path, getenv: impl Fn(&str) -> Option<String>) -> serde_json::Value {
-    let (konum, diger) = install::kaldirma_veri_konumu_with(&install::default_install_root(ev), getenv, ev);
+    let kok = install::default_install_root(ev);
+    let (konum, diger) = install::kaldirma_veri_konumu_with(&kok, &getenv, ev);
+    // INC-C-35 (1)(b): veri kökü DIŞINDAKİ kayıtlar (seans CSV'leri · indirilen raporlar · seçili yedek hedefi) — yalnız varlık denetimi
+    let dis = install::dis_kayit_yerleri_with(&kok, &getenv, ev);
     serde_json::json!({
         "konum": konum.to_string_lossy(),
         "diger": diger.iter().map(|d| d.to_string_lossy().into_owned()).collect::<Vec<_>>(),
+        "dis": dis.iter().map(|(tur, d)| serde_json::json!({ "tur": tur, "yol": d.to_string_lossy() })).collect::<Vec<_>>(),
     })
 }
 
@@ -4575,6 +4579,7 @@ Connection: close
         let konum = j["konum"].as_str().unwrap().to_string();
         assert!(konum.starts_with(&*ev.0.to_string_lossy()) && konum.ends_with("PEMF_GUI"), "{konum}");
         assert!(j["diger"].as_array().unwrap().is_empty());
+        assert_eq!(j["dis"], serde_json::json!([]), "olmayan dış kayıt yeri söylendi");
         let veri = ev.0.join("veri");
         std::fs::create_dir_all(&veri).unwrap();
         let kok = install::default_install_root(&ev.0);
@@ -4583,6 +4588,16 @@ Connection: close
         install::backup_dir_yaz(&kok, &veri.to_string_lossy()).unwrap();
         let y = yedek_hedefi_durumu_ile(&kok);
         assert_eq!((y["yol"].as_str(), y["erisilebilir"].as_bool()), (Some(&*veri.to_string_lossy()), Some(true)));
+        // INC-C-35 (1)(b): arayüze giden biçim — tür + gerçek yol (klasörler kaldırma penceresi "Ayrıntı"sında)
+        let raporlar = ev.0.join("PEMF Vet").join("Raporlar");
+        std::fs::create_dir_all(&raporlar).unwrap();
+        assert_eq!(
+            kaldirma_veri_konumu_ile(&ev.0, |_| None)["dis"],
+            serde_json::json!([
+                { "tur": "rapor", "yol": raporlar.to_string_lossy() },
+                { "tur": "yedek", "yol": veri.to_string_lossy() },
+            ])
+        );
         let dosya = ev.0.join("hedef_aslinda_dosya");
         std::fs::write(&dosya, b"x").unwrap();
         install::backup_dir_yaz(&kok, &dosya.to_string_lossy()).unwrap();

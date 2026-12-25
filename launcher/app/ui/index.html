@@ -2813,10 +2813,18 @@
       // "%APPDATA%\PEMF_GUI" yazıyordu; makine-geneli kökte (%PROGRAMDATA%\PEMF_System\PEMF_GUI) yanlış klasör. Komut düşerse iki
       // standart konum birlikte söylenir; öteki aday da diskteyse (eski sürüm / başka hesap) ayrıca listelenir.
       // UX-064 (Y562): konum ana metinde DEĞİL, kapalı "Ayrıntı"da (KVKK güvencesi aynı: gerçek konum, iki aday, öteki kayıtlar).
+      // INC-C-35 (1) (KVKK): veri klasörünün DIŞINDAKİ kayıtlar da (seans CSV'leri · indirilen raporlar · seçili yedek hedefi) gerçek
+      // yoluyla — eskiden "hepsi silinir" deniyor, hasta adlı bu dosyalar hiç söylenmiyordu. Komut düşerse nereye bakılacağı yazılır.
       const uninMetni = (k) =>
         tf("uninKonumAyrinti", {
           konum: (k && k.konum) || t().uninKonumBilinmiyor,
-          ayrica: k && Array.isArray(k.diger) && k.diger.length ? tf("uninAyrica", { yollar: k.diger.join("\n") }) : "",
+          ayrica:
+            (k && Array.isArray(k.diger) && k.diger.length ? tf("uninAyrica", { yollar: k.diger.join("\n") }) : "") +
+            (!k || !Array.isArray(k.dis)
+              ? t().uninDisBilinmiyor
+              : k.dis.length
+                ? tf("uninDis", { yollar: k.dis.map((d) => tf({ csv: "uninDisCsv", rapor: "uninDisRapor", yedek: "uninDisYedek" }[d.tur], { yol: d.yol })).join("\n") })
+                : t().uninDisYok),
         });
       $("btn-uninstall").onclick = async () => {
         let k = null;

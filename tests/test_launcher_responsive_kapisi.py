@@ -233,6 +233,9 @@ def test_KRITIK_INC_C34_kapi_KALDIRMA_sorusunu_GERCEK_metinle_iki_dilde_olcer(tm
             x["cont"],
         )
         assert "PEMF_System" in k["ayrinti"] and "Roaming" in k["ayrinti"] and "{{" not in k["ayrinti"], k["ayrinti"]
+        # INC-C-35 (1): en uzun hâl artık veri klasörünün dışındaki dört kaydı da taşır
+        dis = [x[ad].split("{{")[0] for ad in ("uninDisCsv", "uninDisCsv", "uninDisRapor", "uninDisYedek")]
+        assert [s[: len(o)] for s, o in zip(k["ayrinti"].split("\n")[-4:], dis)] == dis, k["ayrinti"]
     blok = m.LAUNCHER_INJECT[m.LAUNCHER_INJECT.index('if (v === "kaldir"') :]
     assert '$("confirm-ayrinti").open=true' in blok.split("return;")[0], "en uzun hâl (Ayrıntı açık) ölçülmüyor"
 
