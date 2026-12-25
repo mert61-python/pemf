@@ -21,7 +21,7 @@ import React from "react";
 import i18n from "i18next";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { OgreticiProvider, useOgretici } from "@/ogretici/OgreticiContext";
-import { OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
+import { OGRETICI_WEB_KATMANI, OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
 import { acilDurdurEtiketiMi, pencereAcikMi, webOlcucu } from "@/ogretici/olcucu";
 import { bolumKaydet, defteriBosalt } from "@/ogretici/kayit";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
@@ -37,6 +37,18 @@ function oge(attr: Record<string, string>, rect = { left: 10, top: 20, width: 10
 beforeEach(() => {
   document.body.innerHTML = "";
   RN.Platform.OS = "web";
+});
+
+it("INC-A-69 (7) · TD-3: ÇİZİLEN katman açık pencerelerin üstünde sabit durur (onay penceresi açıkken de balon ve [Tanıtımdan çık] görünür)", async () => {
+  defteriBosalt();
+  bolumKaydet("veterinarian", "masaustu", { id: "k", baslik: () => "k", ekranlar: [], adimlar: [{ id: "k1", ekran: null, hedef: null, metin: () => "m", beklenen: "ileri" }] });
+  let ac: ReturnType<typeof useOgretici> = null;
+  const Yakala = () => ((ac = useOgretici()), null);
+  const u = render(<OgreticiProvider><OgreticiKatmani olcucu={webOlcucu}><Yakala /></OgreticiKatmani></OgreticiProvider>);
+  await act(async () => void ac!.baslat("k"));
+  expect(RN.StyleSheet.flatten(u.getByTestId("ogretici-katmani").props.style)).toMatchObject({ position: "fixed", zIndex: OGRETICI_WEB_KATMANI });
+  await act(async () => ac!.cik());
+  u.unmount();
 });
 
 describe("SHP-23 (1) web ölçücüsü", () => {

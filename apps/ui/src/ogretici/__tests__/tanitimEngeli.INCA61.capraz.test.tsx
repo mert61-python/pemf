@@ -83,7 +83,7 @@ const DIL = { ornekHastaAdi: "Pamuk", ornekTur: "Kedi", ornekIrk: "", ornekSahip
 const NEDENLER: [string, "gercekSuruyor" | "teyitsiz", (u: U) => Promise<void>][] = [
   ["bobin çalışıyor", "gercekSuruyor", async () => void (await gonder(anlik({ coils: bobinler([3]) })))],
   ["seans etkin", "gercekSuruyor", async () => void (await gonder(anlik({ activeTreatment: { mode: "Manuel", isActive: true } })))],
-  ["STM sürüş sırasında koptu (belirsiz)", "gercekSuruyor", async () => {
+  ["bobin çalışırken STM koptu (belirsiz)", "gercekSuruyor", async () => {
     await gonder(anlik({ coils: bobinler([1]) }));
     await gonder(anlik({ stm: "offline" }));
   }],
@@ -123,9 +123,10 @@ describe("INC-A-61 (2) ÇAPRAZ KAPI — ACİL DURDUR çubuğu görünürken tan�
     expect(tanitimDeposu.acikMi()).toBe(false);
   });
 
+  // Belirsizlik kilidi yalnız gerçek sürüş görülünce kurulur; açık tanıtım o İLK iletide ("bobin çalışıyor") kapanır → STM satırı burada o sırayı ölçer (TD-4).
   it.each(NEDENLER.slice(0, 6))("KRİTİK SIRA: tanıtım AÇIKKEN %s → AYNI çizimde gerçek görüntü + çubuk, tanıtım kapanır", async (ad, beklenen, dogur) => {
     const u = await ciz();
-    if (ad.startsWith("STM")) await gonder(anlik({ coils: bobinler([1]) })); // kilit gerçek sürüşle kurulur; aşağıda durdu denip açılır
+    if (ad.includes("STM")) await gonder(anlik({ coils: bobinler([1]) })); // kilit gerçek sürüşle kurulur; aşağıda durdu denip açılır
     await gonder(anlik());
     await act(async () => void tanitimDeposu.ac(null, DIL));
     expect(String(u.getByTestId("sahte").props.children)).toBe("true");

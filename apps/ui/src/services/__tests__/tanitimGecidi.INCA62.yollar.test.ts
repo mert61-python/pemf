@@ -159,6 +159,15 @@ it.each(Object.entries(YAZMALAR).map(([k, v]) => [k, ...(Array.isArray(v) ? v : 
     }
   });
 
+/** Yolu değişken yardımcıların ÜRÜNDEKİ yolları (TD-5): yukarıdaki tablo onları "<…>" yerine "1" ile ölçer, o yol üründe yok. */
+it.each([
+  "/ai/vision/segmentation", "/ai/vision/thermal", "/ai/vision/reticulocytes", "/settings/kabin-kamerasi/kare", "/settings/kabin-kamerasi/canli/baslat",
+  "/seans-sablonlari/gercek-ayar/yukle",
+])("KRİTİK (INC-A-69 (7)): tanıtımda ham POST %s gerçek sunucuya GİTMEZ, 409 döner", async (yol) => {
+  const y = await korunanFetch(`http://127.0.0.1:8000/api${yol}`, { method: "POST", body: "{}" });
+  expect([y.status, fetchMock.mock.calls.length]).toEqual([409, 0]);
+});
+
 describe("ret, çağıranın istediği biçimde söylenir", () => {
   it("silent → tost yok; gerekceyiCagiranGosterir → yalnız onHttpError(409, neden)", async () => {
     await apiPost("/hardware/selftest", {}, null, { silent: true });
