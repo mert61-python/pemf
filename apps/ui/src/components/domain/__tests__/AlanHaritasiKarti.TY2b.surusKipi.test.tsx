@@ -20,12 +20,12 @@ import { AlanHaritasiKarti } from "@/components/domain/AlanHaritasiKarti";
 
 const METIN: Record<string, { tr: string; en: string }> = {
   tekYonluEgriYok: {
-    tr: "Tek yönlü sürülen bobinler için kalibrasyonda tek yönlü duty eğrisi yok — harita çizilemez. ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi içeren kalibrasyonu 'Kabin kalibrasyonu › Servis › İçe aktar' ile yükleyin.",
-    en: "The calibration has no one-way duty curve for the coils driven one-way — the map cannot be drawn. Choose 'All Bipolar' in ⚡ Drive Mode, or load a calibration that includes the one-way curve with 'Cabin calibration › Service › Import'.",
+    tr: "Tek yönlü sürülen bobinler için kalibrasyonda tek yönlü duty eğrisi yok — harita çizilemez. Manuel sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi içeren kalibrasyonu 'Kabin kalibrasyonu › Servis › İçe aktar' ile yükleyin. Kabin kalibrasyonu kartı yalnız Araştırma profilinde, AI Pro sekmesinde Fantom Tümör ya da Petri Kuyu seçilince görünür.",
+    en: "The calibration has no one-way duty curve for the coils driven one-way — the map cannot be drawn. On the Manual tab, choose 'All Bipolar' in ⚡ Drive Mode, or load a calibration that includes the one-way curve with 'Cabin calibration › Service › Import'. The Cabin calibration card appears only in the Research profile, on the AI Pro tab, once Tumor Phantom or Well Plate is selected.",
   },
   tekYonluEgriBozuk: {
-    tr: "Kalibrasyondaki tek yönlü duty eğrisi geçersiz — harita çizilemez. ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi doğru içeren kalibrasyonu yeniden içe aktarın.",
-    en: "The one-way duty curve in the calibration is invalid — the map cannot be drawn. Choose 'All Bipolar' in ⚡ Drive Mode, or re-import a calibration that contains a valid one-way curve.",
+    tr: "Kalibrasyondaki tek yönlü duty eğrisi geçersiz — harita çizilemez. Manuel sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi doğru içeren kalibrasyonu 'Kabin kalibrasyonu › Servis › İçe aktar' ile yeniden yükleyin. Kabin kalibrasyonu kartı yalnız Araştırma profilinde, AI Pro sekmesinde Fantom Tümör ya da Petri Kuyu seçilince görünür.",
+    en: "The one-way duty curve in the calibration is invalid — the map cannot be drawn. On the Manual tab, choose 'All Bipolar' in ⚡ Drive Mode, or load a calibration that contains a valid one-way curve again with 'Cabin calibration › Service › Import'. The Cabin calibration card appears only in the Research profile, on the AI Pro tab, once Tumor Phantom or Well Plate is selected.",
   },
 };
 
