@@ -6,7 +6,8 @@
  *   "korumali"  → sürüşte native'de çizilmez (`usePencereSurusKorumasi` / `useSurusteKapananPencere`),
  *   "kendi"     → pencere kendi ACİL DURDUR'unu / durdurmasını çizer,
  *   gerekçe     → 2.4.2'de de olan ya da sürüşle birlikte açık kalamayan pencere (öneriler: rapor YAYIN-243-SERIT-D, G6a2).
- * Tablo yalnız KISALIR ya da "korumali"ya döner; yeni satır "korumali" / "kendi" olmalı.
+ * Tablo yalnız KISALIR ya da "korumali"ya döner; yeni satır "korumali" / "kendi" olmalı — gerekçeli satırların kümesi aşağıda SABİT
+ * (INC-D-73 (7)): yeni pencere gerekçe yazarak, korumalı pencere gerekçeye çevrilerek geçemez.
  * ⚠️ MUTANT: tablodaki korumalı pencerenin `visible`'ı ham duruma döndürülürse 2., yeni dosyaya `<Modal` eklenirse 1. vaka KIRILIR.
  */
 import fs from "fs";
@@ -39,6 +40,21 @@ const KARARLAR: Record<string, [number, Karar]> = {
   "components/UpgradeModal.tsx": [1, { gerekce: ESKI }],
 };
 
+/** Gerekçeyle geçen pencereler — bu liste YALNIZ KISALIR. */
+const GEREKCELI_SABIT = [
+  "components/UpgradeModal.tsx",
+  "components/domain/AiSpecApprovalModal.tsx",
+  "components/domain/BackupPassphraseDialog.tsx",
+  "components/domain/DevicePairingGuide.tsx",
+  "components/domain/ObservationNotesModal.tsx",
+  "components/domain/OperatorSwitcher.tsx",
+  "components/domain/RecoveryCodeModal.tsx",
+  "components/ui/AppShell.tsx",
+  "components/ui/GorselSahne.tsx",
+  "components/ui/OnayPenceresiSaglayici.tsx",
+  "components/ui/ScrollableModalCard.tsx",
+];
+
 function kaynaklar(dizin: string, cikti: string[] = []): string[] {
   for (const ad of fs.readdirSync(dizin)) {
     const tam = path.join(dizin, ad);
@@ -58,6 +74,11 @@ it("KRİTİK: her RN penceresi envanterde (yeni pencere kararsız eklenemez; kal
   }
   expect(Object.keys(olculen).length).toBeGreaterThan(10); // tarayıcı kör değil
   expect(olculen).toEqual(Object.fromEntries(Object.entries(KARARLAR).map(([k, [n]]) => [k, n])));
+});
+
+it("KRİTİK: gerekçeyle geçen pencere kümesi büyümez (yeni pencere korumalı ya da kendi ACİL DURDUR'unu çizer)", () => {
+  const gerekceli = Object.entries(KARARLAR).filter(([, [, k]]) => typeof k === "object").map(([d]) => d);
+  expect([...gerekceli].sort()).toEqual([...GEREKCELI_SABIT].sort());
 });
 
 it.each(Object.entries(KARARLAR).filter(([, [, k]]) => k === "korumali").map(([d]) => d))(
