@@ -345,18 +345,23 @@ describe("INC-D-75 (9) + INC-B-46 (5) — yükleme kaydırılmış ekranda da g�
     depo[0].ad = uzunAd;
     depo[0].ayar.coil_ids = [];
     depo[0].ayar.baslatma_turu = "bobin";
-    const SINIR = dil === "tr" ? 120 : 124;
+    // INC-B-48 (5) TD-2: her iletinin KENDİ sınırı — ortak sınırda eski (5 satıra taşan) normal ileti (119 harf) yeşil geçiyordu.
+    const SINIR = dil === "tr" ? { normal: 110, kip: 120 } : { normal: 121, kip: 124 };
     const u = await sekmeAc();
     await act(async () => { await i18n.changeLanguage(dil); });
     // Bu iki metin 25-12'de uygulamanın kendi iletisinde ölçüldü (başsız Edge, 360 px, BÜYÜK harfli adla da): 4 satır. Satır sayısı harf
     // sayısından kesin çıkmaz (kırılma yeri değiştirir) → sınır ölçülen metinlerin boyu; metin UZARSA yeniden ölç. Bobin listesi iletide
     // yok, satırda: 7 bobinle 5 satıra taşıp düğme adını kesiyordu.
-    for (const unipolar of [null, [true, true, true, true, false, false, false]]) { // kip aynı · 5 dışında hepsi farklı
+    const kipSatiri = T("kontrol.sablon.kipFarkli", { liste: "1, 2, 3, 4, 6, 7" });
+    for (const [unipolar, tur] of [[null, "normal"], [[true, true, true, true, false, false, false], "kip"]] as const) { // kip aynı · 5 dışında hepsi farklı
       depo[0].ayar.unipolar = unipolar as never;
       const s = await ileti(u);
       expect(s).toMatch(/^"Sabah uygulanan uzu…"/);
       expect(s).toContain(`"${T("kontrol.ekran.bobinAyarlariylaBaslat")}"`);
-      expect(s.length).toBeLessThanOrEqual(SINIR);
+      expect(s.length).toBeLessThanOrEqual(SINIR[tur]);
+      // TD-3: ikinci turda çıkan GERÇEKTEN kip iletisi; bobin listesi boş ayar = bütün bobinler → satır altısını da sayar
+      expect(/Sürüş kipi farklı|Drive mode differs/.test(s)).toBe(tur === "kip");
+      expect(u.queryByText(kipSatiri) !== null).toBe(tur === "kip");
     }
     expect(u.queryByText(T("kontrol.sablon.yuklendi", { ad: uzunAd, dugme: T("kontrol.ekran.bobinAyarlariylaBaslat") }))).not.toBeNull(); // satırda ad TAM
   });

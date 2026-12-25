@@ -97,6 +97,10 @@ it.each([
   ["yanıt yok (ağ / zaman aşımı / 5xx → null)", null],
   ["dozsuz yanıt", { status: "success", parameters: {} }],
   ["parametresiz yanıt", { status: "error" }],
+  ["eksik doz: yalnız frekans", { status: "success", parameters: { freq: 87 } }], // INC-B-48 (5) TD-4: her alan ayrı ölçülür
+  ["eksik doz: süre yok", { status: "success", parameters: { freq: 87, duty: 47 } }],
+  ["eksik doz: duty yok", { status: "success", parameters: { freq: 87, duration: 27 } }],
+  ["eksik doz: frekans yok", { status: "success", parameters: { duty: 47, duration: 27 } }],
 ])("KRİTİK SIRA: A'nın dozu ekrandayken B istendi, %s → seçim A'ya DÖNER, satır söyler, seans A adıyla A dozunda başlar", async (_ad, yanit) => {
   const u = await aYuklu();
   await hedef(u, B);
