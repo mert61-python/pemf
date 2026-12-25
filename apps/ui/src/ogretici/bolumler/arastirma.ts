@@ -5,6 +5,7 @@
  * - Hedefler ekrandaki GERÇEK öğeler; kapı `bolumler.G83.hedefler` her adımı gerçek ekranda dolaşır (TR + EN).
  * - AI Pro'nun hazırlığı, önerisi ve onayı ANLATILIR, canlandırılmaz: tanıtımda sunucuya hazırlık isteği gitmez, uydurma öneri gösterilmez.
  *   Ana düğmenin KABI vurgulanır (fantom kalınlığı girilmemiş cihazda düğme soluktur; soluk düğme hedef olmaz).
+ * - Petri dozu teslimde KAPALI, yalnız doğrulanmış cihazda açık (`PEMF_ARASTIRMA_AIPRO`) → A2 kartın rozetini gösterir, sonrasını koşula bağlar.
  * - Ana düğme ekranın altına SABİT: arkasında kalan öğe "görünür" ölçülür ama dokunulamaz. Kamera kutusu bu yüzden model kartından ÖNCE
  *   anlatılır — ekran oraya kayınca kart sabit düğmenin üstünde kalır.
  * - AI Pro deneyi telefonda başlatılamaz (kabin kamerası bilgisayara bağlı) → telefonda yalnız izleme ve durdurma.
@@ -53,9 +54,13 @@ const A2: Bolum = {
     { id: "a2.a1", ekran: "control", hedef: "kontrol-sekme-aipro", metin: () => i18n.t("ogreticiArastirma.a2.a1"), beklenen: "hedef" },
     { id: "a2.a2", ekran: "control", hedef: KAMERA_KUTUSU, metin: () => i18n.t("ogreticiArastirma.a2.a2"), beklenen: "ileri" },
     { id: "a2.a3", ekran: "control", hedef: PETRI_KARTI, metin: () => i18n.t("ogreticiArastirma.a2.a3"), beklenen: "hedef" },
-    { id: "a2.a4", ekran: "control", hedef: HAZIRLIK_DUGMESI, metin: () => i18n.t("ogreticiArastirma.a2.a4"), beklenen: "ileri" },
-    { id: "a2.a5", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a2.a5"), beklenen: "ileri" },
+    {
+      id: "a2.a4", ekran: "control", hedef: PETRI_KARTI, metin: () => i18n.t("ogreticiArastirma.a2.a4", { rozet: i18n.t("ai.pro.model.deneysel") }),
+      beklenen: "ileri",
+    },
+    { id: "a2.a5", ekran: "control", hedef: HAZIRLIK_DUGMESI, metin: () => i18n.t("ogreticiArastirma.a2.a5"), beklenen: "ileri" },
     { id: "a2.a6", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a2.a6"), beklenen: "ileri" },
+    { id: "a2.a7", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a2.a7"), beklenen: "ileri" },
   ],
 };
 

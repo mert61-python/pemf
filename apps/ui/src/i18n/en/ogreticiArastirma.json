@@ -16,9 +16,10 @@
     "a1": "Well plate experiments are in the AI Pro tab too. Tap it.",
     "a2": "Place the plate flat in the middle of the tray. Its image appears here during preparation.",
     "a3": "For a well plate, choose Well Plate. Tap it.",
-    "a4": "This button starts preparation; the wells are found automatically. You don't need to press it now.",
-    "a5": "The recommendation window shows a map of the plate. To target another well, tap that well on the map.",
-    "a6": "Changing the well turns approval off. Press \"Recalculate\", review the new plan, then approve. End of this part!",
+    "a4": "If the card says \"{{rozet}}\", well plate sessions are off here; you only see wells.",
+    "a5": "This button starts preparation; the wells are found automatically. You don't need to press it now.",
+    "a6": "With sessions on, the recommendation window shows a plate map. To target another well, tap it there.",
+    "a7": "Changing the well turns approval off. Press \"Recalculate\", review the new plan, then approve. End of this part!",
     "baslik": "Well plate: targeting a well"
   },
   "a3": {

@@ -70,6 +70,7 @@ it.each(["tr", "en"])("sonuç satırı ve düğme adı ürünün KENDİ metninde
   const metin = (kimlik: string) => HEPSI.flatMap((b) => b.adimlar).find((a) => a.id === kimlik)!.metin();
   for (const kimlik of ["st2.a3", "sp1.a2"]) expect(metin(kimlik)).toContain(`"${i18n.t("ai.hayvanSahibi.ozet.agriYok")}"`);
   expect(metin("st4.a4")).toContain(`"${i18n.t("ai.hastalik.teshisiBaslat")}"`);
+  expect(metin("a2.a4")).toContain(`"${i18n.t("ai.pro.model.deneysel")}"`);
   for (const kimlik of ["st3.a1", "sp1.a3"]) expect(metin(kimlik)).toContain(`"${i18n.t("ai.hayvanSahibi.veterinereGonder")}"`);
 });
 
@@ -116,6 +117,12 @@ it("KRİTİK (Y709): ACİL DURDUR yalnız GÖSTERİLİR — hiçbir adım ona do
   expect(acil.filter((a) => a.beklenen !== "anladim" || a.yap)).toEqual([]);
   const sira = ARASTIRMA_TELEFON[0].adimlar.map((a) => a.id);
   expect(sira.indexOf("at1.a2")).toBeLessThan(sira.indexOf("at1.a3"));
+});
+
+it("A2: petri dozunun kapalı olabileceği, öneri ve onaydan ÖNCE kartın üstünde söylenir (teslimde kapalı — PEMF_ARASTIRMA_AIPRO)", () => {
+  const adimlar = ARASTIRMA_BILGISAYAR[1].adimlar;
+  expect(adimlar.map((a) => a.id)).toEqual(["a2.a1", "a2.a2", "a2.a3", "a2.a4", "a2.a5", "a2.a6", "a2.a7"]);
+  expect([adimlar[3].hedef, adimlar[3].beklenen]).toEqual([adimlar[2].hedef, "ileri"]);
 });
 
 it("AI Pro: kamera kutusu model kartından ÖNCE — kart, ekranın altına sabit ana düğmenin arkasında kalmasın (gerçek tarayıcıda takıldı)", () => {
