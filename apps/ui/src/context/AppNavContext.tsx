@@ -47,6 +47,8 @@ export interface KontrolHafizasi {
   };
   /** UX-006: Manuel toplu satırın "Gelişmiş ▸" katı (duty / faz) açık mı. */
   gelismisAcik?: boolean;
+  /** INC-D-75 (4): Manuel'e yüklenen kayıtlı ayar — "yüklendi, BAŞLAMADI" satırı ve sürüş kipi uyarısı, değerleri gibi ekran sökülünce kalır. */
+  yuklenenAyar?: import("@/services/seansSablonlari").Sablon | null;
   /** Y469: bobin kartlarının giriş METİNLERİ (bobin no → frekans / duty / faz / süre). */
   bobinKartlari?: Record<number, { freq: string; duty: string; phase: string; duration: string }>;
 }

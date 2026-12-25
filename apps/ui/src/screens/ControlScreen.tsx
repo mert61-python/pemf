@@ -797,8 +797,12 @@ export function ControlScreen() {
   // UX-006: Manuel toplu satırın "Gelişmiş ▸" katı (duty / faz) — varsayılan KAPALI; açık / kapalı Kontrol belleğinde (AP-B1 deseni: Hastalar'a
   // gidip dönünce açtığı kat açık kalır).
   const [gelismisAcik, setGelismisAcik] = useState(() => kontrolHafizasi?.current.gelismisAcik === true);
-  /** SHP-24: Manuel'e yazılan kayıtlı ayar — "yüklendi, BAŞLAMADI" satırı; seans başlayınca / kapatılınca kalkar. */
-  const [yuklenen, setYuklenen] = useState<Sablon | null>(null);
+  /** SHP-24: Manuel'e yazılan kayıtlı ayar — "yüklendi, BAŞLAMADI" satırı; seans başlayınca / kapatılınca kalkar. INC-D-75 (4): değerler
+   *  bellekten dönerken satır ve kip uyarısı da döner. */
+  const [yuklenen, setYuklenen] = useState<Sablon | null>(() => kontrolHafizasi?.current.yuklenenAyar ?? null);
+  useEffect(() => {
+    kontrolHafizasinaYaz(kontrolHafizasi, "yuklenenAyar", yuklenen);
+  }, [kontrolHafizasi, yuklenen]);
   const gelismisDegistir = () => {
     const yeni = !gelismisAcik;
     setGelismisAcik(yeni);
