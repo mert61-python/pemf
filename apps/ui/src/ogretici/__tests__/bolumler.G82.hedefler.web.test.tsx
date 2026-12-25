@@ -10,7 +10,8 @@
  *  - "Dokunun" adımında GERÇEK öğeye tıklanır, adımı ürünün kendi işi ilerletir (seans örnek kartta gerçekten başlar / durur).
  *  - Balonun söz ettiği öğe KARARTMANIN ALTINDA DEĞİL (INC-A-69 (3)): vurgulanan öğenin ya da `goster` deliklerinin içinde. Yeni adım tabloya girmeden geçmez.
  *  - Yarıda bırakılan bölüm HANGİ adımda kalırsa kalsın sürünce ilk gösterilen adımın öğesi ekranda (INC-A-69 (4)).
- *  - Bölüm bitince tanıtım kapanır, "izlendi" yazılır; bütün yol boyunca gerçek sunucuya TEK yazma isteği gitmez.
+ *  - Bölüm bitince tanıtım kapanır, "izlendi" yazılır. Gerçek sunucuya giden TEK yazma, Durdur'a basılan adımın (v1.a7 · vt1.a3) bir `/session/stop`
+ *    isteğidir (INC-A-69 (2)); telefon eşleşmemişse o da gitmez (INC-A-73). Öteki bölümlerde ve sürdürmelerde yazma 0 (INC-A-74 (2)).
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("react-native-safe-area-context", () => {
@@ -244,9 +245,10 @@ afterEach(async () => {
 const DURUMLAR = (["tr", "en"] as const).flatMap((dil) =>
   ([["masaustu", VETERINER_BILGISAYAR], ["telefon", VETERINER_TELEFON]] as [Cihaz, readonly Bolum[]][]).flatMap(([cihaz, l]) => l.map((b) => [b.id, cihaz, dil, b] as const)));
 
-/** Gerçek sunucuya giden yazmalar: [yol, gövde]. */
-const gercekYazmalar = () =>
-  fetchMock.mock.calls.filter(([, i]) => (i?.method ?? "GET") !== "GET").map(([y, i]) => [String(y).replace(/^.*\/api/, ""), JSON.parse(String(i?.body ?? "{}"))] as const);
+/** Gerçek sunucuya giden yazmaların yolları. */
+const gercekYazmalar = () => fetchMock.mock.calls.filter(([, i]) => (i?.method ?? "GET") !== "GET").map(([y]) => String(y).replace(/^.*\/api/, ""));
+/** Eşleşmiş cihazda izin verilen yazmalar: yürünen her Durdur adımı için TAM bir istek — zararsız değildir, cihazda süren gerçek seansı bitirir. */
+const durdurmalar = (yurunen: readonly Adim[]) => yurunen.filter((a) => ["v1.a7", "vt1.a3"].includes(a.id)).map(() => "/session/stop");
 
 it.each(DURUMLAR)("KRİTİK: %s (%s, %s) — her hedef ekranda; bölüm gerçek öğelerle sonuna dek yürür", async (bolumId, cihaz, dil, b) => {
   __bayrakTestiAyarla(true);
@@ -256,8 +258,7 @@ it.each(DURUMLAR)("KRİTİK: %s (%s, %s) — her hedef ekranda; bölüm gerçek 
   for (const a of b.adimlar) await adimiYuru(a);
   await kosulda("tanıtım kapandı", () => !tanitimDeposu.acikMi() && balon() === null);
   expect((await kaydiOku("veterinarian")).goruldu).toEqual([bolumId]);
-  // Gerçek sunucuya giden tek yazma örnek Durdur'un eşidir (INC-A-69 (2)); hiçbiri başlatmaz.
-  expect(gercekYazmalar().filter(([y, g]) => !(y === "/session/stop" || (/^\/coil\/(batch|\d+\/control)$/.test(y) && g.start === false)))).toEqual([]);
+  expect(gercekYazmalar()).toEqual(durdurmalar(b.adimlar));
 });
 
 it("KRİTİK (INC-A-73): eşleşmemiş telefonda VT1 sonuna dek yürür, 'Durdur'a gerçekten basılır → gerçek sunucuya HİÇ yazma gitmez (cihazda süren seans bitmez)", async () => {
@@ -293,4 +294,5 @@ it.each(SURDURME)("KRİTİK: %s adımında bırakılan bölüm (%s) sürünce il
   expect(ilk).toBeGreaterThanOrEqual(0);
   expect(ilk).toBeLessThanOrEqual(i); // ileri atlamaz
   await adimiYuru(b.adimlar[ilk]);
+  expect(gercekYazmalar()).toEqual(durdurmalar([b.adimlar[ilk]]));
 });
