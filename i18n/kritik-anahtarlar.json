@@ -3842,8 +3842,15 @@
    "yuzey": "arayuz",
    "anahtar": "ogretici.engel.mandal",
    "tur": "donanim",
-   "kaynak": "apps/ui/src/ogretici/TanitimOnerisi.tsx",
+   "kaynak": "apps/ui/src/ogretici/engelMetni.ts",
    "aciklama": "INC-D-71: ACİL DURDUR kilidi kapalıyken tanıtım başlatılamaz"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ogretici.engel.teyitsiz",
+   "tur": "donanim",
+   "kaynak": "apps/ui/src/ogretici/engelMetni.ts",
+   "aciklama": "INC-A-66: durdurma teyitsizken tanıtım başlatılamaz (ogretici.engel.mandal ile aynı satır)"
   },
   {
    "yuzey": "arayuz",
