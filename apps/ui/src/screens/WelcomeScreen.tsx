@@ -156,11 +156,13 @@ export function WelcomeScreen() {
                     {t("giris.hosGeldin.arastirmaAciklama")}
                   </Text>
                   {/* Y58: hak doğrulanamadıysa yer tutucu hakka dayalı "eklenti gerekir" iddiası YAZILMAZ */}
-                  {!research && !dogrulanamadi && (
-                    <View style={styles.addonNote}>
-                      <Text style={styles.addonNoteText}>{t("giris.hosGeldin.arastirmaEklentisi")}</Text>
-                    </View>
-                  )}
+                  <View style={styles.addonYeri} testID="karsilama-arastirma-notu-yeri">
+                    {!research && !dogrulanamadi && (
+                      <View style={styles.addonNote} testID="karsilama-arastirma-notu">
+                        <Text style={styles.addonNoteText}>{t("giris.hosGeldin.arastirmaEklentisi")}</Text>
+                      </View>
+                    )}
+                  </View>
                 </Card>
               </TouchableOpacity>
             </FadeInView>
@@ -177,11 +179,13 @@ export function WelcomeScreen() {
   );
 }
 
-// INC-A-67 (2): plan rozeti abonelik yanıtıyla (geç gelen veri) görünür / kaybolur → satır rozetin yerini hep tutar. Tutmazsa altındaki profil
-// kartları ve [Gösterim kipi] kayar, o anda basan ıskalar.
+// INC-A-67 (2): plan rozeti ve araştırma kartının "eklenti gerektirir" notu abonelik yanıtıyla (geç gelen veri) görünür / kaybolur → yerleri hep
+// durur. Durmazsa altlarındaki profil kartları ve [Gösterim kipi] kayar, o anda basan ıskalar.
 const ROZET_YAZI_SATIRI = rf(18);
 const ROZET_DOLGUSU = rs(5);
 const ROZET_YUKSEKLIGI = ROZET_YAZI_SATIRI + 2 * ROZET_DOLGUSU + 2;
+const NOT_DOLGUSU = rs(4);
+const NOT_YUKSEKLIGI = ROZET_YAZI_SATIRI + 2 * NOT_DOLGUSU + 2;
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
@@ -250,15 +254,16 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(79,140,255,0.30)',
   },
   rtPillText: { color: colors.primary, fontWeight: '700', fontSize: typography.small, lineHeight: ROZET_YAZI_SATIRI },
+  addonYeri: { minHeight: NOT_YUKSEKLIGI, alignItems: 'center' },
   addonNote: {
-    paddingVertical: rs(4),
+    paddingVertical: NOT_DOLGUSU,
     paddingHorizontal: spacing.sm,
     borderRadius: 8,
     backgroundColor: 'rgba(139,92,246,0.12)',
     borderWidth: 1,
     borderColor: 'rgba(139,92,246,0.35)',
   },
-  addonNoteText: { color: colors.violet, fontWeight: '700', fontSize: typography.small },
+  addonNoteText: { color: colors.violet, fontWeight: '700', fontSize: typography.small, lineHeight: ROZET_YAZI_SATIRI },
   cardsContainer: {
     gap: spacing.xl,
     justifyContent: 'center',

@@ -1,8 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
  * INC-A-67 (2) — GEÇ GELEN VERİ: profil ekranı açılınca plan rozeti çizilir, abonelik yanıtı gelince kaybolur (ya da internet yok rozetine döner).
- * Satırın yeri ayrılmadığı için altındaki her şey ~34 px kayıyordu: o anda basılan [Gösterim kipi] (48 px) ıskalanıyor, gösterim başlamıyordu.
- * Kural: rozet satırı hep durur ve rozet kadar yer tutar → kartlar ve düğme kaymaz.
+ * Araştırma kartındaki "eklenti gerektirir" notu da aynı anda kalkar. Yerleri ayrılmadığı için altlarındaki her şey ~34 px kayıyordu: o anda
+ * basılan [Gösterim kipi] (48 px) ıskalanıyor, gösterim başlamıyordu. Kural: ikisinin de yeri hep durur → kartlar ve düğme kaymaz.
  */
 jest.mock("@/services/apiClient", () => ({
   platformAlert: jest.fn(),
@@ -58,6 +58,23 @@ it.each(["yetki", "cevrimdisiOturum"])("KRİTİK: abonelik yanıtı geç gelip r
   u.rerender(<WelcomeScreen />);
   expect(u.queryByTestId("karsilama-plan-rozeti")).toBeNull();
   expect(satir(u).minHeight).toBe(h);
+});
+
+it.each([
+  ["abonelik doğrulanamadı", { dogrulanamadi: true, dogrulamaNedeni: "yetki" }],
+  ["araştırma eklentisi varmış", { research: true }],
+])("KRİTİK: araştırma kartının \"eklenti gerektirir\" notu geç gelen yanıtla kalkınca (%s) kart kısalmaz — yeri durur", (_ad, sonuc) => {
+  mockHak = YER_TUTUCU;
+  const u = render(<WelcomeScreen />);
+  const yer = () => StyleSheet.flatten(u.getByTestId("karsilama-arastirma-notu-yeri").props.style) as ViewStyle;
+  const yazi = u.getByText("Araştırma eklentisi gerektirir");
+  const not = StyleSheet.flatten(u.getByTestId("karsilama-arastirma-notu").props.style) as ViewStyle;
+  const h = 2 * (not.paddingVertical as number) + 2 * (not.borderWidth as number) + ((StyleSheet.flatten(yazi.props.style) as TextStyle).lineHeight as number);
+  expect(yer().minHeight).toBe(h);
+  mockHak = { ...YER_TUTUCU, ...sonuc };
+  u.rerender(<WelcomeScreen />);
+  expect(u.queryByText("Araştırma eklentisi gerektirir")).toBeNull();
+  expect(yer().minHeight).toBe(h);
 });
 
 it("internet yok rozeti ve gerçek zamanlı rozeti aynı yükseklikte — biri ötekine dönünce de kaymaz", () => {
