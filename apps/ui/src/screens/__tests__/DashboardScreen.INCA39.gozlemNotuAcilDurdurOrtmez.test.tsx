@@ -45,11 +45,12 @@ jest.mock("@/context/LiveDataContext", () => ({
 }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", setUserMode: jest.fn() }) }));
 
-import { fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import React from "react";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
+import { performEmergencyStop } from "@/services/emergencyStop";
 
 const TEDAVI = { mode: "Otomatik", frequencyHz: 15, intensityMt: 1.2, durationSec: 1800 };
 const bobinler = (calisiyor: boolean) =>
@@ -151,6 +152,20 @@ describe("INC-A-39 (1) — kayan ACİL DURDUR görünürken gözlem notu pencere
     u.rerender(<Ekran />);
     expect(acilDurdurGorunur(u)).toBe(false);
     expect(pencereAcik(u)).toBe(true); // açık pencere AYNI seansla geri gelir (satıra yeniden dokunmadan)
+  });
+
+  it("KRİTİK SIRA (INC-A-69 (5)): ACİL DURDUR'un KENDİ basışı doğrulanamadı (istek sunucuya ulaşmadı), sonra seans Durdur ile teyitli bitti → çubuk hâlâ görünür, pencere KAPALI", async () => {
+    (performEmergencyStop as jest.Mock).mockResolvedValue({ confirmed: false, kartReddetti: false });
+    const u = durdur({ coils: bobinler(true) }); // çubuk görünür
+    await act(async () => { fireEvent.press(u.getByTestId("acil-durdur-cubugu")); });
+    mockSnap = anlik(); // canlı durum temiz: seans bitti, bobin durdu, backend teyitsizlik bildirmedi
+    u.rerender(<Ekran />);
+    expect(acilDurdurGorunur(u)).toBe(true);
+    expect(notSunuldu(u)).toBe(false);
+    (performEmergencyStop as jest.Mock).mockResolvedValue({ confirmed: true, kartReddetti: false });
+    await act(async () => { fireEvent.press(u.getByTestId("acil-durdur-cubugu")); });
+    expect(acilDurdurGorunur(u)).toBe(false);
+    expect(notuAc(u)).toBe(true);
   });
 
   it("KARŞIT: hiçbiri yokken (teyitli durdurma, STM çevrimiçi) ACİL DURDUR kalkar, pencere AÇILIR", () => {

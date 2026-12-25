@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ObsSession } from "@/components/domain/ObservationNotesModal";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useStmBelirsiz } from "@/hooks/useStmBelirsiz";
-import { acilDurdurNedeni } from "@/services/acilDurdurNedenleri";
+import { acilDurdurNedeni, useYerelTeyitsiz } from "@/services/acilDurdurNedenleri";
 import { useModulSuruyor } from "@/services/moduller";
 import type { ActiveTreatment, DashboardSnapshot } from "@/types/domain";
 
@@ -24,7 +24,7 @@ import type { ActiveTreatment, DashboardSnapshot } from "@/types/domain";
  * katmanı, içinde ACİL DURDUR YOK → kabuğun kayan ACİL DURDUR'unu ÖRTER. Pencere YALNIZ kayan ACİL DURDUR'un gerekmediği anda görünür:
  * çalışan bobin yok · canlı durumda seans yok · STM belirsiz değil (A-59: belirsiz = çalışıyor) · acil durdurma TEYİTSİZ değil (Y227: bobin
  * çalışıyorduysa) · geliştirici modülü sürmüyor (canlı durumda yok) · ACİL DURDUR mandalı yok. Girdiler GlobalEmergencyStop'un görünürlük
- * girdileriyle AYNI (tek kaynak `acilDurdurNedeni`; ortak kancalar `useStmBelirsiz` / `useModulSuruyor`); çapraz kapı: `DashboardScreen.INCA39` her durumda GERÇEK çubuğu
+ * girdileriyle AYNI (tek kaynak `acilDurdurNedeni`; ortak kancalar `useStmBelirsiz` / `useModulSuruyor` / `useYerelTeyitsiz`); çapraz kapı: `DashboardScreen.INCA39` her durumda GERÇEK çubuğu
  * çizer — çubuk görünürken pencere HİÇBİR durumda açık değil. Durum geçince bekleyen not AÇILIR (kaybolmaz).
  */
 export function useGozlemNotuGosterilebilir(snapshot: Partial<DashboardSnapshot>): boolean {
@@ -32,8 +32,9 @@ export function useGozlemNotuGosterilebilir(snapshot: Partial<DashboardSnapshot>
   const { donanimBelirsiz } = useLiveData();
   const belirsiz = useStmBelirsiz(snapshot) || donanimBelirsiz === true;
   const modulSuruyor = useModulSuruyor();
+  const yerelTeyitsiz = useYerelTeyitsiz(); // INC-A-69 (5): çubuğun kendi doğrulanamayan basışı — çubuk görünürken pencere onu örtmez
   const mandal = snapshot.estopMandali?.aktif === true;
-  return !mandal && acilDurdurNedeni(snapshot, { belirsiz, modulSuruyor, yerelTeyitsiz: false }) === null;
+  return !mandal && acilDurdurNedeni(snapshot, { belirsiz, modulSuruyor, yerelTeyitsiz }) === null;
 }
 
 export interface GozlemGirdisi {

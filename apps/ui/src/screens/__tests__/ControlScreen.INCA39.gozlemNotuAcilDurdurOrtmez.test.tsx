@@ -63,6 +63,7 @@ jest.mock("@/components/domain/PatientGate", () => ({
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { yerelTeyitsizDuyur } from "@/services/acilDurdurNedenleri";
 
 // UX-001 (+087, LISTE-243-TAMAM §1-5): not penceresi artık kendiliğinden AÇILMAZ — seans kartının yerinde isteğe bağlı TEK SATIR.
 // "Sunuldu" = satır VAR ya da pencere açık (güvenlik iddiası ikisini de yasaklar); notuAc = satıra dokun → pencere açık mı.
@@ -171,6 +172,17 @@ describe("INC-A-39 (1) Kontrol eşi — kayan ACİL DURDUR görünürken gözlem
       u.rerender(<ControlScreen />);
     });
     expect(mockGorunur[mockGorunur.length - 1]).toBe(true);
+  });
+
+  it("KRİTİK (INC-A-69 (5)): ACİL DURDUR çubuğunun KENDİ basışı doğrulanamadı → pencere KAPALI; teyit gelince açılır", async () => {
+    const cubuk = {};
+    yerelTeyitsizDuyur(cubuk, true);
+    const u = await durdurulmus({});
+    expect(notSunuldu()).toBe(false);
+    expect(mockGorunur).not.toContain(true);
+    await act(async () => yerelTeyitsizDuyur(cubuk, false));
+    u.rerender(<ControlScreen />);
+    expect(notuAc()).toBe(true);
   });
 
   it("KARŞIT: hiçbiri yokken teyitli durdurmada pencere AÇILIR", async () => {
