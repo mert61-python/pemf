@@ -15,6 +15,11 @@
     "mandal": "Available when the EMERGENCY STOP lock is released",
     "teyitsiz": "Available when the device confirms it has stopped"
   },
+  "form": {
+    "ac": "Open the tour",
+    "baslik": "The open form will close",
+    "govde": "When the tour opens, information you have not saved is deleted. To keep it, press Cancel and save the form."
+  },
   "gecit": {
     "raporYok": "No file is created in the tour. In a real session the report opens here.",
     "yapilmaz": "This isn't done in the tour; the real device and records don't change."

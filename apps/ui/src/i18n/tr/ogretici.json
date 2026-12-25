@@ -15,6 +15,11 @@
     "mandal": "ACİL DURDUR kilidi açılınca açılır",
     "teyitsiz": "Cihaz durduğunu bildirince açılır"
   },
+  "form": {
+    "ac": "Tanıtımı aç",
+    "baslik": "Bu ekrandaki form kapanacak",
+    "govde": "Tanıtım açılınca kaydetmediğiniz bilgiler silinir. Saklamak için İptal'e basıp formu kaydedin."
+  },
   "gecit": {
     "raporYok": "Tanıtımda dosya oluşturulmaz. Gerçek seansta rapor burada açılır.",
     "yapilmaz": "Tanıtımda bu işlem yapılmaz; gerçek cihaz ve kayıtlar değişmez."

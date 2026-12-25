@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { useAppNav } from "@/context/AppNavContext";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useUserMode, type UserMode } from "@/context/UserModeContext";
+import { acikFormVarMi } from "@/ogretici/acikForm";
 import { useOgreticiCihazi } from "@/ogretici/cihaz";
 import { BOS_KAYIT, bolumler, kaydiOku, kaydiYaz, sonucuIsle, type OgreticiKaydi } from "@/ogretici/kayit";
 import { engelMetni } from "@/ogretici/engelMetni";
@@ -21,6 +22,7 @@ import { gosterimBolumu, gosterimIsteginiAl } from "@/ogretici/gosterim";
 import { BOS_MOTOR, etkinAdim, motor, surdurulecekAdim, type Adim, type Bolum, type Cihaz, type Hedef, type MotorDurumu } from "@/ogretici/motor";
 import { ornekAraclari, type OrnekAraclari } from "@/ogretici/ornekAraclar";
 import { tanitimDeposu, useTanitimDurumu, useTanitimEngeli, type AcmaSonucu, type TanitimEngeli, type TanitimKapanisi } from "@/ogretici/tanitimKarti";
+import { platformConfirm } from "@/services/apiClient";
 import { installedModes } from "@/services/installedProfiles";
 import { emitToast } from "@/services/toastBridge";
 
@@ -110,7 +112,7 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
     },
     [araclar],
   );
-  const baslat = useCallback(
+  const baslatSimdi = useCallback(
     (bolumId?: string, secenek?: { ilkAcilis?: boolean }): AcmaSonucu => {
       if (engel) return engel;
       const bolum = (bolumId ? liste.find((b) => b.id === bolumId) : undefined) ?? liste[0];
@@ -126,6 +128,30 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
       return null;
     },
     [engel, liste, ornekDil, sahneyiKur, userMode],
+  );
+  // INC-A-71 (1): kaydedilmemiş form açıkken tanıtım SORMADAN başlamaz ("?" ve liste aynı yoldan — ekran yeniden kurulunca form silinirdi).
+  // Yanıt geldiğinde O ANKİ durum okunur: gerçek kart çalışmaya başladıysa açılmaz, nedeni söylenir; ağaç söküldüyse hiçbir şey olmaz.
+  const sonBaslatRef = useRef<typeof baslatSimdi | null>(null);
+  useEffect(() => {
+    sonBaslatRef.current = baslatSimdi;
+    return () => {
+      sonBaslatRef.current = null;
+    };
+  }, [baslatSimdi]);
+  const soruluyorRef = useRef(false);
+  const baslat = useCallback<typeof baslatSimdi>(
+    (bolumId, secenek) => {
+      if (engel || !acikFormVarMi() || tanitimDeposu.acikMi()) return baslatSimdi(bolumId, secenek);
+      if (soruluyorRef.current) return null;
+      soruluyorRef.current = true;
+      void platformConfirm(t("ogretici.form.baslik"), t("ogretici.form.govde"), t("ogretici.form.ac")).then((evet) => {
+        soruluyorRef.current = false;
+        const sonuc = evet ? sonBaslatRef.current?.(bolumId, secenek) : null;
+        if (sonuc && sonuc !== "seritYok") emitToast(engelMetni(t, sonuc), "info");
+      });
+      return null;
+    },
+    [baslatSimdi, engel, t],
   );
 
   // INC-A-61 (1): dil seçimi sunucuyu bekler (≤ 8 sn) → yanıt geldiğinde O ANKİ durum okunur (eski çizimin kapanışı değil). Beklerken çıkıldıysa

@@ -12,6 +12,7 @@ import { duzenlemePayloadu } from "@/utils/hastaGuncelleme";
 import type { Patient } from "@/types/domain";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useAppNav } from "@/context/AppNavContext";
+import { useAcikForm } from "@/ogretici/acikForm";
 import { useUserMode } from "@/context/UserModeContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { isDesktopHost } from "@/services/desktopSession";
@@ -130,6 +131,7 @@ export function PatientScreen() {
   const kimlikDbOkunamiyor = Boolean(op?.kimlikDbOkunamiyor);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [isAdding, setIsAdding] = useState(false);
+  useAcikForm(isAdding); // INC-A-71 (1): form açıkken tanıtım önce sorar
   const [editingId, setEditingId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   // Klinik-ici gorunum: "mine" = benim kaydettiklerim (+ sahipsiz eski kayitlar), "all" = tum klinik.
