@@ -230,7 +230,8 @@ describe("Gösterim kipi", () => {
   it("kurulu olmayan profilin adımları atlanır; kalan metinler profil SAYISI söylemez", async () => {
     expect(gosterimBolumu("masaustu", new Set(["pet_owner"]))!.adimlar.map((a) => a.id)).toEqual(["gosterim.a5", "gosterim.a6"]);
     for (const a of GOSTERIM.masaustu.adimlar) {
-      expect(await dilde("tr", a.metin)).not.toMatch(/\büç\b/i);
+      // `\b` yalnız ASCII harfleri tanır: /\büç\b/ "Üç profili" için hiç tutmaz (INC-E-41 (7)).
+      expect(await dilde("tr", a.metin)).not.toMatch(/(^|[^\p{L}])üç([^\p{L}]|$)/iu);
       expect(await dilde("en", a.metin)).not.toMatch(/\bthree\b/i);
     }
   });

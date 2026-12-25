@@ -9,7 +9,7 @@
  *  - Her adımın vurguladığı öğe O EKRANDA VAR ve soluk değil → düğme kalkar / adı / yeri değişirse KIRMIZI.
  *  - Y727 (a): balonun söz ettiği öğe KARARTMANIN ALTINDA DEĞİL — vurgulanan öğenin içinde (ya da adım vurgusuz, karartma yok). Yeni adım tabloya
  *    girmeden geçmez. Y727 (b): bölüm hangi adımda bırakılırsa bırakılsın, sürdüğü adımdan (`acan` zinciri) sonuna dek yürür.
- *  - "Dokunun" adımında GERÇEK öğeye tıklanır; bütün yol boyunca gerçek sunucuya durdurma dışında TEK yazma isteği gitmez.
+ *  - "Dokunun" adımında GERÇEK öğeye tıklanır; bütün yol boyunca gerçek sunucuya TEK yazma isteği gitmez (tek hoşgörü: at1.a3'ün Durdur'u, bir kez).
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("react-native-safe-area-context", () => {
@@ -221,8 +221,14 @@ const pencereKur = async (cihaz: Cihaz, dil: string) => {
   Object.defineProperty(document.documentElement, "clientHeight", { configurable: true, value: yukseklik });
   await act(async () => void window.dispatchEvent(new Event("resize")));
 };
-/** Gerçek sunucuya giden yazmalar. DURDURMA sayılmaz: tanıtımda da yutulmaz, gerçeğe gider (INC-A-69 (2), Y727 — boştaki kartta etkisiz). */
-const yazmaIstekleri = () => fetchMock.mock.calls.filter(([y, i]) => (i?.method ?? "GET") !== "GET" && !y.endsWith("/session/stop")).map(([y]) => y);
+/**
+ * Gerçek sunucuya giden yazmalar. DURDURMA yalnız Durdur'a basılan adım (at1.a3) yürünürken ve EN ÇOK BİR kez hoş görülür: eşleşmiş telefonun
+ * Durdur'u tanıtımda da yutulmaz (INC-A-69 (2)). Öteki yürüyüşlerde 0 — istek zararsız DEĞİL: cihazda süren gerçek seansı bitirir (INC-A-73).
+ */
+const yazmaIstekleri = (yurunen: readonly Adim[]) => {
+  let pay = yurunen.filter((a) => a.id === "at1.a3").length;
+  return fetchMock.mock.calls.filter(([, i]) => (i?.method ?? "GET") !== "GET").map(([y]) => y).filter((y) => !(y.endsWith("/session/stop") && pay-- > 0));
+};
 
 beforeAll(() => {
   kaydetArastirma();
@@ -258,7 +264,7 @@ it.each(DURUMLAR)("KRİTİK: %s (%s, %s, %s) — her hedef ekranda; bölüm ger�
   for (const a of b.adimlar) await adimiYuru(a);
   await kosulda("tanıtım kapandı", () => !tanitimDeposu.acikMi() && balon() === null);
   expect((await kaydiOku(profil)).goruldu).toEqual([bolumId]);
-  expect(yazmaIstekleri()).toEqual([]);
+  expect(yazmaIstekleri(b.adimlar)).toEqual([]);
 });
 
 it("KRİTİK (Y727): vurgusu olan her adım ya METNIN_OGELERI'nde ya KENDISI'nde (yeni adım, balonun söz ettiği öğeyi söylemeden eklenemez)", () => {
@@ -281,7 +287,7 @@ it.each(SURDURME)("KRİTİK (Y727): %s adımından sürdürülen bölüm (%s, %s
   await bolumuAc(profil, b);
   for (const a of b.adimlar.slice(i)) await adimiYuru(a);
   await kosulda("tanıtım kapandı", () => !tanitimDeposu.acikMi() && balon() === null);
-  expect(yazmaIstekleri()).toEqual([]);
+  expect(yazmaIstekleri(b.adimlar.slice(i))).toEqual([]);
 });
 
 it.each(DILLER.flatMap((dil) => (["masaustu", "telefon"] as const).map((cihaz) => [cihaz, dil] as const)))(
@@ -292,5 +298,5 @@ it.each(DILLER.flatMap((dil) => (["masaustu", "telefon"] as const).map((cihaz) =
     for (const a of GOSTERIM[cihaz].adimlar) await adimiYuru(a);
     await kosulda("profil ekranı", () => !tanitimDeposu.acikMi() && bul(PROFILLER.pet_owner));
     for (const p of ["veterinarian", "researcher", "pet_owner"] as const) expect(await kaydiOku(p)).toEqual(BOS_KAYIT);
-    expect(yazmaIstekleri()).toEqual([]);
+    expect(yazmaIstekleri(GOSTERIM[cihaz].adimlar)).toEqual([]);
   });
