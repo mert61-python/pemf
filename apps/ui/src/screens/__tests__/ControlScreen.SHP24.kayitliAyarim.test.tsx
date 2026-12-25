@@ -10,6 +10,8 @@
 const mockApiPost = jest.fn(async (..._a: unknown[]) => null);
 const mockOnay = jest.fn(async (..._a: unknown[]) => true);
 const mockStart = jest.fn(async (..._a: unknown[]) => true);
+const mockTost = jest.fn((..._a: unknown[]) => true);
+jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => mockTost(...a) }));
 let mockAktif = false;
 let mockBagli = true;
 let mockKip: (boolean | null)[] = [false, false, false, false, false, true, true];
@@ -78,7 +80,7 @@ let istekler: { yontem: string; yol: string; govde: any; baslik: any }[] = [];
 beforeEach(() => {
   mockAktif = false; mockBagli = true;
   mockKip = [false, false, false, false, false, true, true];
-  mockApiPost.mockClear(); mockStart.mockClear();
+  mockApiPost.mockClear(); mockStart.mockClear(); mockTost.mockClear();
   mockOnay.mockReset().mockResolvedValue(true);
   depo = [sablon(A, "Kısa seans"), sablon(B, "Bobin denemesi", {
     baslatma_turu: "bobin", coil_ids: [1, 2],
@@ -281,10 +283,16 @@ describe("kaydetme", () => {
     await act(async () => { fireEvent.changeText(u.getAllByDisplayValue("100")[0], "abc"); });
     await bas(u, "kontrol-sekme-sablon");
     await act(async () => { fireEvent.changeText(u.getByTestId("sablon-ad"), "X"); });
-    expect(u.queryByText(T("kontrol.sablon.gecersiz", { ham: "abc" }))).not.toBeNull();
+    expect(u.queryByText(T("kontrol.sablon.gecersiz", { ham: "abc", alan: T("kontrol.panel.frekansHz") }))).not.toBeNull();
     expect(u.getByTestId("sablon-kaydet").props.accessibilityState.disabled).toBe(true);
     await bas(u, "kontrol-sekme-manual");
     await act(async () => { fireEvent.changeText(u.getByDisplayValue("abc"), "50"); });
+    // INC-D-75 (6): bobin 5 kartının süresi 0 → "0" faz alanında da yazar; ileti alanı VE bobini söyler
+    await act(async () => { fireEvent.changeText(u.getAllByDisplayValue("20")[5], "0"); }); // [0] üst satır
+    await bas(u, "kontrol-sekme-sablon");
+    expect(u.getByTestId("sablon-kaydedilemez").props.children).toBe(T("kontrol.sablon.gecersizBobin", { ham: "0", alan: T("kontrol.panel.sureDk"), id: 5 }));
+    await bas(u, "kontrol-sekme-manual");
+    await act(async () => { fireEvent.changeText(u.getAllByDisplayValue("20")[0], "15"); }); // üst satır → kartlar izler
     for (const id of [1, 2, 3, 4, 5, 6, 7]) {
       const dugme = u.getAllByRole("button").find((d) => d.props.accessibilityLabel?.startsWith(T("kontrol.ekran.bobinSecimEtiketi", { id, secim: "", baglanti: "" }).split(",")[0]));
       await act(async () => { fireEvent.press(dugme!); });
@@ -295,15 +303,42 @@ describe("kaydetme", () => {
   });
 });
 
+describe("INC-D-75 (9) — yükleme kaydırılmış ekranda da görülür", () => {
+  const YUKLENDI = () => T("kontrol.sablon.yuklendi", { ad: "Kısa seans", dugme: T("kontrol.ekran.topluBaslat") });
+  it("KRİTİK: yüklenince ileti 'yüklendi — BAŞLAMADI' der; sürüş kipi farklıysa ONU söyler (hangi bobinler)", async () => {
+    const u = await sekmeAc();
+    await bas(u, `sablon-yukle-${A}`);
+    expect(mockTost.mock.calls).toEqual([[YUKLENDI(), "info"]]);
+    mockTost.mockClear();
+    depo[0].ayar.unipolar = [true, true, true, false, false, true, true]; // seçili 1, 3, 5: 1 ve 3 kayıtta tek yönlüydü
+    await bas(u, "kontrol-sekme-sablon");
+    await bas(u, `sablon-yukle-${A}`);
+    expect(mockTost.mock.calls).toEqual([[T("kontrol.sablon.kipFarkli", { liste: "1, 3" }), "info"]]);
+  });
+});
+
 describe("liste, ad değiştirme, silme, hatalar", () => {
   it("KRİTİK (GEÇ GELEN): bağlantı yokken istek gitmez; bağlantı gelince liste kendiliğinden gelir", async () => {
     mockBagli = false;
     const u = await sekmeAc();
     expect(istekler).toHaveLength(0);
+    // INC-D-75 (5): bitmeyen çark yerine nedeni ve ne olacağı söylenir
+    expect(u.queryByText(T("kontrol.sablon.baglantiYok"))).not.toBeNull();
+    expect(u.queryByText(T("kontrol.sablon.aliniyor"))).toBeNull();
+    let coz: (v: Yanit) => void = () => {};
+    ozel = (y) => (y === "GET" ? new Promise((c) => { coz = c; }) : undefined);
     mockBagli = true;
     u.rerender(<Kabuk />);
     await bekle();
+    expect(u.queryByText(T("kontrol.sablon.baglantiYok"))).toBeNull();
+    expect(u.queryByText(T("kontrol.sablon.aliniyor"))).not.toBeNull();
+    await act(async () => { coz(yanit({ sablonlar: depo, azami: 50 })); });
     expect(u.queryByText("Kısa seans")).not.toBeNull();
+    mockBagli = false; // liste geldikten sonra kopan bağlantı listeyi / satırı değiştirmez (kabuk şeridi söyler)
+    u.rerender(<Kabuk />);
+    await bekle();
+    expect(u.queryByText("Kısa seans")).not.toBeNull();
+    expect(u.queryByText(T("kontrol.sablon.baglantiYok"))).toBeNull();
   });
 
   it("KRİTİK SIRA: önce istenen listenin GEÇ yanıtı sonrakini ezmez", async () => {

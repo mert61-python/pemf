@@ -46,9 +46,13 @@ describe("ayariTopla", () => {
     }
   });
   it("KRİTİK: sayı olmayan metin / 1 dk'dan kısa süre kaydedilmez, hangi metin olduğu söylenir; bobin yoksa ayrı neden", () => {
-    expect(ayariTopla(G({ duty: "x1" }))).toEqual({ tamam: false, neden: "gecersiz", ham: "x1" });
-    expect(ayariTopla(G({ duration: "0" }))).toEqual({ tamam: false, neden: "gecersiz", ham: "0" });
-    expect(ayariTopla(G({ kartlar: { 1: { freq: "1", duty: "1", phase: "y", duration: "1" } } }))).toEqual({ tamam: false, neden: "gecersiz", ham: "y" });
+    expect(ayariTopla(G({ duty: "x1" }))).toEqual({ tamam: false, neden: "gecersiz", ham: "x1", alan: "duty", bobin: null });
+    expect(ayariTopla(G({ duration: "0" }))).toEqual({ tamam: false, neden: "gecersiz", ham: "0", alan: "duration", bobin: null });
+    // INC-D-75 (6): hangi ALAN ve hangi BOBİN KARTI (üst satırda null)
+    const kart = { freq: "1", duty: "1", phase: "0", duration: "1" };
+    expect(ayariTopla(G({ freq: "." }))).toMatchObject({ ham: ".", alan: "freq", bobin: null });
+    expect(ayariTopla(G({ kartlar: { 1: { ...kart, phase: "y" } } }))).toEqual({ tamam: false, neden: "gecersiz", ham: "y", alan: "phase", bobin: 1 });
+    expect(ayariTopla(G({ kartlar: { 1: kart, 2: { ...kart, duration: "0" } } }))).toMatchObject({ ham: "0", alan: "duration", bobin: 2 });
     expect(ayariTopla(G({ secili: [] }))).toEqual({ tamam: false, neden: "bobinYok" });
   });
 });

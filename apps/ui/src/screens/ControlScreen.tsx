@@ -900,13 +900,20 @@ export function ControlScreen() {
     if (!gelismisAcik) gelismisDegistir();
     setYuklenen(s);
     setActiveTab("manual");
+    // INC-D-75 (9): listenin aşağısından yüklenince satır görünür alanın ÜSTÜNDE kalır (kaydırma kabuğun) → aynı bilgi iletiyle de söylenir.
+    const fark = kipFarki(s);
+    emitToast(fark.length > 0 ? t("kontrol.sablon.kipFarkli", { liste: bobinListesi(fark) }) : yuklendiMetni(s), "info");
   };
+  const yuklendiMetni = (s: Sablon): string => t("kontrol.sablon.yuklendi", {
+    ad: s.ad, dugme: s.ayar.baslatma_turu === "bobin" ? t("kontrol.ekran.bobinAyarlariylaBaslat") : t("kontrol.ekran.topluBaslat"),
+  });
   /** Ayar kaydedilirkenki kipten farklı bobinler — GEÇ GELEN VERİ: canlı durumdan her çizimde; kip bilinmiyorsa fark iddia edilmez. */
-  const kipiFarkli = yuklenen === null ? [] : (yuklenen.ayar.unipolar ?? []).flatMap((kayitli, i) => {
-    const secilen = yuklenen.ayar.coil_ids;
+  const kipFarki = (s: Sablon): number[] => (s.ayar.unipolar ?? []).flatMap((kayitli, i) => {
+    const secilen = s.ayar.coil_ids;
     const simdi = kipler[i] ?? null;
     return (secilen.length === 0 || secilen.includes(i + 1)) && simdi !== null && simdi !== kayitli ? [i + 1] : [];
   });
+  const kipiFarkli = yuklenen === null ? [] : kipFarki(yuklenen);
   const runningCount = coils.filter((c) => c?.running).length;
   /** Seans bayrağından BAĞIMSIZ donanım durumu (bkz. yukarıdaki uyarı bandı). */
   const hardwareRunningOutOfSession = runningCount > 0;
@@ -1126,10 +1133,7 @@ export function ControlScreen() {
             <View style={styles.sablonSatiri} testID="kontrol-sablon-yuklendi">
               <View style={styles.sablonSatirMetin}>
                 <Text style={styles.suruyorMetin} accessibilityLiveRegion="polite">
-                  {t("kontrol.sablon.yuklendi", {
-                    ad: yuklenen.ad,
-                    dugme: yuklenen.ayar.baslatma_turu === "bobin" ? t("kontrol.ekran.bobinAyarlariylaBaslat") : t("kontrol.ekran.topluBaslat"),
-                  })}
+                  {yuklendiMetni(yuklenen)}
                 </Text>
                 {kipiFarkli.length > 0 ? (
                   <Text style={styles.kaynakUyari}>{t("kontrol.sablon.kipFarkli", { liste: bobinListesi(kipiFarkli) })}</Text>

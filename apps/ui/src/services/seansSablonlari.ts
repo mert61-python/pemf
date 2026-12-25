@@ -95,16 +95,15 @@ export interface ManuelGirdisi extends KartMetinleri {
   /** Bobin başına sürüş kipi (kartın / kayıtlı isteğin bildirdiği); biri bilinmiyorsa null. */
   unipolar: boolean[] | null;
 }
-export type ToplananAyar = { tamam: true; ayar: SablonAyari } | { tamam: false; neden: "bobinYok" } | { tamam: false; neden: "gecersiz"; ham: string };
+/** INC-D-75 (6): geçersiz değerin yeri — alan + bobin kartı (`null` = üst satır); ileti ikisini de ekrandaki adıyla söyler (MET-5 kuralı). */
+export interface GecersizDeger { ham: string; alan: keyof KartMetinleri; bobin: number | null }
+export type ToplananAyar =
+  | { tamam: true; ayar: SablonAyari }
+  | { tamam: false; neden: "bobinYok" }
+  | ({ tamam: false; neden: "gecersiz" } & GecersizDeger);
 
-class Gecersiz extends Error {}
-/** Boş alan → `yedek`; sayı olmayan metin → `Gecersiz` (sessizce varsayılana DÖNMEZ — ControlScreen `readNum` kuralı). */
-function sayi(ham: string, yedek: number): number {
-  const s = ham.trim().replace(",", ".");
-  if (s === "") return yedek;
-  const n = parseFloat(s);
-  if (!Number.isFinite(n)) throw new Gecersiz(ham);
-  return n;
+class Gecersiz extends Error {
+  constructor(readonly deger: GecersizDeger) { super(deger.ham); }
 }
 
 /**
@@ -114,18 +113,25 @@ function sayi(ham: string, yedek: number): number {
  */
 export function ayariTopla(g: ManuelGirdisi): ToplananAyar {
   if (g.secili.length === 0) return { tamam: false, neden: "bobinYok" };
-  const oku = (m: KartMetinleri, y: { freq: number; duty: number; phase: number; duration: number }) => {
-    const v = clampTherapyParams({
-      freq: sayi(m.freq, y.freq), duty: sayi(m.duty, y.duty), phase: sayi(m.phase, y.phase), duration: sayi(m.duration, y.duration),
-    }).values;
+  const oku = (m: KartMetinleri, y: { freq: number; duty: number; phase: number; duration: number }, bobin: number | null) => {
+    /** Boş alan → `y`; sayı olmayan metin → `Gecersiz` (sessizce varsayılana DÖNMEZ — ControlScreen `readNum` kuralı). */
+    const sayi = (alan: keyof KartMetinleri): number => {
+      const s = m[alan].trim().replace(",", ".");
+      if (s === "") return y[alan];
+      const n = parseFloat(s);
+      if (!Number.isFinite(n)) throw new Gecersiz({ ham: m[alan], alan, bobin });
+      return n;
+    };
+    const v = clampTherapyParams({ freq: sayi("freq"), duty: sayi("duty"), phase: sayi("phase"), duration: sayi("duration") }).values;
     const dk = Math.round(v.duration);
-    if (dk < 1) throw new Gecersiz(m.duration); // süresiz / 1 dk'dan kısa ayar kaydedilmez (Başlat da kart süresini böyle reddeder)
+    // süresiz / 1 dk'dan kısa ayar kaydedilmez (Başlat da kart süresini böyle reddeder)
+    if (dk < 1) throw new Gecersiz({ ham: m.duration, alan: "duration", bobin });
     return { freq: v.freq, duty: v.duty, phase: v.phase, duration: dk };
   };
   try {
-    const ust = oku(g, { freq: 100, duty: 25, phase: 0, duration: 20 });
+    const ust = oku(g, { freq: 100, duty: 25, phase: 0, duration: 20 }, null);
     const satirlar = g.secili.map((id) => {
-      const k = g.kartlar[id] ? oku(g.kartlar[id], ust) : ust;
+      const k = g.kartlar[id] ? oku(g.kartlar[id], ust, id) : ust;
       return { coil_id: id, frequency: k.freq, duty: k.duty, phase: k.phase, duration_minutes: k.duration };
     });
     const farkli = satirlar.some((s) =>
@@ -138,7 +144,7 @@ export function ayariTopla(g: ManuelGirdisi): ToplananAyar {
       },
     };
   } catch (e) {
-    return { tamam: false, neden: "gecersiz", ham: (e as Error).message };
+    return { tamam: false, neden: "gecersiz", ...(e as Gecersiz).deger };
   }
 }
 

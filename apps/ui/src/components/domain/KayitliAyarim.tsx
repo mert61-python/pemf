@@ -13,7 +13,7 @@ import type { TFunction } from "i18next";
 import { platformConfirm } from "@/services/apiClient";
 import {
   ayariTopla, bobinListesi, sablonApi,
-  type KartMetinleri, type ManuelGirdisi, type Sablon, type SablonAyari, type SablonHatasi,
+  type GecersizDeger, type KartMetinleri, type ManuelGirdisi, type Sablon, type SablonAyari, type SablonHatasi,
 } from "@/services/seansSablonlari";
 import { colors, radius, rs, spacing, touch, typography } from "@/theme/tokens";
 
@@ -45,6 +45,14 @@ function hataMetni(t: TFunction, hata: SablonHatasi, azami: number): string {
     case "baglanti": return t("kontrol.sablon.hata.baglanti");
     case "genel": return t("kontrol.sablon.hata.genel");
   }
+}
+
+/** INC-D-75 (6): "0" faz alanında da yazar → geçersiz değerin alanı ve bobin kartı ekrandaki adıyla söylenir. */
+function gecersizMetni(t: TFunction, { ham, alan, bobin }: GecersizDeger): string {
+  const ad = {
+    freq: t("kontrol.panel.frekansHz"), duty: t("kontrol.panel.dutyYuzde"), phase: t("kontrol.panel.fazDerece"), duration: t("kontrol.panel.sureDk"),
+  }[alan];
+  return bobin === null ? t("kontrol.sablon.gecersiz", { ham, alan: ad }) : t("kontrol.sablon.gecersizBobin", { ham, alan: ad, id: bobin });
 }
 
 function Dugme({ metin, etiket, onPress, pasif = false, birincil = false, testID }: {
@@ -139,7 +147,9 @@ export function KayitliAyarim({ manuel, kartlariAl, seansSuruyor, baglantiYok, o
       ) : null}
       {bilgi ? <Text style={styles.bilgi} accessibilityLiveRegion="polite">{bilgi}</Text> : null}
 
-      {liste === null && listeHatasi === null ? (
+      {/* INC-D-75 (5): bağlantı yokken istek gitmez → bitmeyen çark yerine nedeni (bağlantı gelince liste kendiliğinden istenir). */}
+      {liste === null && listeHatasi === null && baglantiYok ? <Text style={styles.uyari}>{t("kontrol.sablon.baglantiYok")}</Text> : null}
+      {liste === null && listeHatasi === null && !baglantiYok ? (
         <View style={styles.satir}><ActivityIndicator color={colors.primary} /><Text style={styles.ipucu}>{t("kontrol.sablon.aliniyor")}</Text></View>
       ) : null}
       {liste?.length === 0 ? <Text style={styles.ipucu} testID="sablon-bos">{t("kontrol.sablon.bos")}</Text> : null}
@@ -182,7 +192,7 @@ export function KayitliAyarim({ manuel, kartlariAl, seansSuruyor, baglantiYok, o
           </>
         ) : (
           <Text style={styles.uyari} testID="sablon-kaydedilemez">
-            {toplanan.neden === "bobinYok" ? t("kontrol.sablon.bobinYok") : t("kontrol.sablon.gecersiz", { ham: toplanan.ham })}
+            {toplanan.neden === "bobinYok" ? t("kontrol.sablon.bobinYok") : gecersizMetni(t, toplanan)}
           </Text>
         )}
         <TextInput style={styles.girdi} value={ad} onChangeText={setAd} maxLength={60} placeholder={t("kontrol.sablon.adYer")}
