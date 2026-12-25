@@ -12489,6 +12489,13 @@
      ]
     },
     {
+     "metin": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\"><path d=\"m5 13 4 4L19 7\"/></svg>",
+     "gerekce": "SVG simge işaretlemesi / yolu — metin değil (UX-065: çizgi rengi artık CSS'ten)",
+     "turler": [
+      "atama"
+     ]
+    },
+    {
      "metin": "<svg class=\"icon\" viewBox=\"0 0 24 24\"><path d=\"M4 6h16v10H4zM9 20h6M12 16v4\"/></svg>",
      "gerekce": "SVG simge işaretlemesi / yolu — metin değil",
      "turler": [

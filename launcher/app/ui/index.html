@@ -4,23 +4,28 @@
     <meta charset="utf-8" />
     <title>PEMF Vet</title>
     <style>
+      /* UX-065 (Y563): renkler uygulamanın belirteçleri — tek kaynak `apps/ui/src/theme/tokens.ts`. Bu sayfa derlenmez, değer burada
+         YAZILIDIR; `tests/test_UX065_…` ikisini kilitler (belirteç dışı renk, tanımsız değişken ve düşük karşıtlık KIRMIZI). Dolu düğme =
+         `--primary-strong` + beyaz yazı (UX-075, 5,4 : 1); koyu zeminde vurgulu yazı `--primary-l`, hata yazısı `--err-l`. */
       :root {
-        --bg: #070b11;
-        --bg2: #0b1017;
-        --grid: rgba(45, 212, 191, 0.045);
-        --surface: #101822;
-        --surface2: #142030;
-        --line: #1e2c3a;
-        --line2: #26384a;
-        --fg: #eef4f8;
-        --muted: #8b9bad;
-        --muted2: #5f7183;
-        --teal: #2dd4bf;
-        --teal-d: #14b8a6;
-        --teal-l: #5eead4;
-        --teal-glow: rgba(45, 212, 191, 0.25);
-        --ok: #34d399;
-        --err: #ff6b60;
+        --bg: #121827;
+        --bg2: #182033;
+        --grid: rgba(79, 140, 255, 0.045);
+        --surface: #202A42;
+        --surface2: #26324F;
+        --line: #34415F;
+        --fg: #F7FAFC;
+        --muted: #AAB6CE;
+        --muted2: #75829B;
+        --primary: #4F8CFF;
+        --primary-strong: #2F63D6;
+        --primary-l: #6EA0FF;
+        --primary-glow: rgba(79, 140, 255, 0.25);
+        --on-primary: #FFFFFF;
+        --ok: #22C55E;
+        --warn: #F59E0B;
+        --err: #EF4444;
+        --err-l: #F98A84;
         --radius: 14px;
       }
       * { box-sizing: border-box; }
@@ -32,7 +37,7 @@
         font: 14px/1.55 "Segoe UI", -apple-system, system-ui, sans-serif;
         color: var(--fg);
         background:
-          radial-gradient(1100px 480px at 50% -8%, rgba(45, 212, 191, 0.10), transparent 60%),
+          radial-gradient(1100px 480px at 50% -8%, rgba(79, 140, 255, 0.10), transparent 60%),
           linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 42px 42px,
           linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 42px 42px,
           linear-gradient(180deg, var(--bg2), var(--bg));
@@ -54,7 +59,7 @@
         display: flex; align-items: center; gap: 14px;
         padding: 12px 26px;
         border-bottom: 1px solid var(--line);
-        background: rgba(9, 14, 20, 0.55);
+        background: rgba(24, 32, 52, 0.55);
         backdrop-filter: blur(8px);
       }
       .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -62,9 +67,10 @@
         width: 42px; height: 42px; flex: none;
         display: grid; place-items: center;
         border-radius: 12px;
-        background: linear-gradient(150deg, rgba(45, 212, 191, 0.22), rgba(20, 184, 166, 0.10));
-        border: 1px solid rgba(45, 212, 191, 0.35);
-        box-shadow: 0 0 22px -6px var(--teal-glow);
+        background: linear-gradient(150deg, rgba(79, 140, 255, 0.22), rgba(139, 92, 246, 0.16));
+        border: 1px solid rgba(79, 140, 255, 0.35);
+        box-shadow: 0 0 22px -6px var(--primary-glow);
+        color: var(--primary);
       }
       .logo svg { width: 24px; height: 24px; }
       .brand h1 { font-size: 17px; font-weight: 700; margin: 0; letter-spacing: 0.2px; }
@@ -72,11 +78,11 @@
         overflow: hidden; text-overflow: ellipsis; }
       .header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
       .seg {
-        display: inline-flex; border: 1px solid var(--line2); border-radius: 9px; overflow: hidden;
+        display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden;
         background: var(--surface);
       }
       .seg button { padding: 5px 11px; font-size: 12px; font-weight: 700; color: var(--muted); min-height: 44px; } /* UX-063 */
-      .seg button.on { background: linear-gradient(180deg, var(--teal), var(--teal-d)); color: #04211d; }
+      .seg button.on { background: var(--primary-strong); color: var(--on-primary); }
       /* UX-063 (Y562): oturum açıkken yazısız simge 41 × 31 px'ti — dokunma / tıklama hedefi HER işaretçide ≥ 44 px (eskiden yalnız
          `pointer: coarse`); ad title + aria-label'da (dile göre güncellenir). */
       .hbtn {
@@ -84,12 +90,12 @@
         padding: 7px 12px; border-radius: 9px; font-size: 12.5px; color: var(--muted);
         border: 1px solid transparent; min-height: 44px; min-width: 44px;
       }
-      .hbtn:hover { color: var(--teal-l); border-color: var(--line2); background: var(--surface); }
+      .hbtn:hover { color: var(--primary-l); border-color: var(--line); background: var(--surface); }
       .hbtn .icon { width: 15px; height: 15px; }
       .ver {
         display: inline-flex; align-items: center; gap: 7px;
         padding: 6px 12px; border-radius: 999px; font-size: 12px; color: var(--muted);
-        border: 1px solid var(--line2); background: var(--surface);
+        border: 1px solid var(--line); background: var(--surface);
       }
       .ver .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok);
         box-shadow: 0 0 8px var(--ok); }
@@ -118,17 +124,17 @@
       .check {
         width: 92px; height: 92px; margin: 0 auto 20px; border-radius: 22px;
         display: grid; place-items: center;
-        background: rgba(45, 212, 191, 0.12);
-        border: 1px solid rgba(45, 212, 191, 0.35);
-        box-shadow: 0 0 40px -8px var(--teal-glow);
+        background: rgba(79, 140, 255, 0.12);
+        border: 1px solid rgba(79, 140, 255, 0.35);
+        box-shadow: 0 0 40px -8px var(--primary-glow);
         animation: pop 0.35s ease;
       }
-      .check svg { width: 46px; height: 46px; stroke: var(--teal); stroke-width: 2.4; }
+      .check svg { width: 46px; height: 46px; stroke: var(--primary); stroke-width: 2.4; }
       @keyframes pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
       /* spinner */
       .spinner { width: 46px; height: 46px; margin: 0 auto 18px; border-radius: 50%;
-        border: 3px solid var(--line2); border-top-color: var(--teal); animation: spin 0.9s linear infinite; }
+        border: 3px solid var(--line); border-top-color: var(--primary); animation: spin 0.9s linear infinite; }
       @keyframes spin { to { transform: rotate(360deg); } }
 
       /* profile chips (ready state) */
@@ -136,11 +142,11 @@
       .chip {
         display: inline-flex; align-items: center; gap: 7px;
         padding: 8px 15px; border-radius: 999px; font-size: 13px; font-weight: 600;
-        color: var(--teal-l);
-        background: rgba(45, 212, 191, 0.08);
-        border: 1px solid rgba(45, 212, 191, 0.32);
+        color: var(--primary-l);
+        background: rgba(79, 140, 255, 0.08);
+        border: 1px solid rgba(79, 140, 255, 0.32);
       }
-      .chip .icon { width: 15px; height: 15px; color: var(--teal); }
+      .chip .icon { width: 15px; height: 15px; color: var(--primary); }
 
       /* profile select cards */
       .cards { display: flex; flex-direction: column; gap: 8px; margin: 0 0 18px; text-align: left; }
@@ -153,65 +159,65 @@
         appearance: none; -webkit-appearance: none; font: inherit; color: inherit;
         text-align: left; width: 100%; cursor: pointer;
       }
-      .card:hover { border-color: var(--line2); }
-      .card.sel { border-color: var(--teal); background: rgba(45, 212, 191, 0.06); }
+      .card:hover { border-color: var(--muted2); }
+      .card.sel { border-color: var(--primary); background: rgba(79, 140, 255, 0.06); }
       .card .box {
         width: 22px; height: 22px; flex: none; border-radius: 7px;
-        border: 2px solid var(--line2); display: grid; place-items: center; transition: 0.15s;
+        border: 2px solid var(--muted2); display: grid; place-items: center; transition: 0.15s;
       }
-      .card.sel .box { border-color: var(--teal); background: var(--teal); }
-      .card .box svg { width: 13px; height: 13px; stroke: #04211d; stroke-width: 3; opacity: 0; }
+      .card.sel .box { border-color: var(--primary); background: var(--primary-strong); }
+      .card .box svg { width: 13px; height: 13px; stroke: var(--on-primary); stroke-width: 3; opacity: 0; }
       .card.sel .box svg { opacity: 1; }
       /* Çekirdek kartı (2026-09-06): seçili ama DEĞİŞTİRİLEMEZ — imleç ok, hover rengi sabit
          (tıklanabilir sanılmasın), kutu hafif soluk "kilitli" hissi. Odaklanabilir kalır. */
       .card.core { cursor: default; }
-      .card.core:hover { border-color: var(--teal); }
-      .card.core .box { border-color: var(--teal); background: var(--teal); opacity: 0.85; }
+      .card.core:hover { border-color: var(--primary); }
+      .card.core .box { border-color: var(--primary); background: var(--primary-strong); opacity: 0.85; }
       .card .pico {
         width: 40px; height: 40px; flex: none; border-radius: 10px; display: grid; place-items: center;
-        background: rgba(45, 212, 191, 0.10); border: 1px solid rgba(45, 212, 191, 0.22); color: var(--teal-l);
+        background: rgba(79, 140, 255, 0.10); border: 1px solid rgba(79, 140, 255, 0.22); color: var(--primary-l);
       }
       .card .pico svg { width: 21px; height: 21px; }
       .card .meta { min-width: 0; flex: 1; }
       .card .meta b { display: block; font-size: 14.5px; font-weight: 650; }
       .card .meta b .reqtag { margin-left: 8px; font-size: 10px; font-weight: 700; font-style: normal;
-        color: var(--teal); background: rgba(45, 212, 191, 0.12); border: 1px solid rgba(45, 212, 191, 0.32);
+        color: var(--primary-l); background: rgba(79, 140, 255, 0.12); border: 1px solid rgba(79, 140, 255, 0.32);
         padding: 1px 7px; border-radius: 999px; vertical-align: middle; text-transform: uppercase; letter-spacing: 0.3px; }
       /* "kaldırılacak" rozeti (2026-09-06): kurulu ama seçimi kaldırılmış profil — kırmızı. */
       .card .meta b .rmtag { margin-left: 8px; font-size: 10px; font-weight: 700; font-style: normal;
-        color: #f87171; background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.36);
+        color: var(--err-l); background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.36);
         padding: 1px 7px; border-radius: 999px; vertical-align: middle; text-transform: uppercase; letter-spacing: 0.3px; }
       .card .meta span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 1px; }
-      .card .size { flex: none; font-size: 12px; color: var(--muted2); font-variant-numeric: tabular-nums;
+      .card .size { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
         padding: 4px 9px; border-radius: 7px; background: var(--bg2); border: 1px solid var(--line); }
 
       /* buttons */
       .btn {
         display: inline-flex; align-items: center; justify-content: center; gap: 9px;
         padding: 14px 30px; border-radius: var(--radius); font-size: 15px; font-weight: 700;
-        background: linear-gradient(180deg, var(--teal), var(--teal-d)); color: #04211d;
-        box-shadow: 0 10px 26px -10px var(--teal-glow); transition: transform 0.1s, filter 0.15s, opacity 0.15s;
+        background: var(--primary-strong); color: var(--on-primary);
+        box-shadow: 0 10px 26px -10px var(--primary-glow); transition: transform 0.1s, filter 0.15s, opacity 0.15s;
       }
       .btn:hover:not(:disabled) { filter: brightness(1.06); }
       .btn:active:not(:disabled) { transform: translateY(1px); }
       .btn:disabled { opacity: 0.4; box-shadow: none; }
       .btn.big { padding: 16px 44px; font-size: 16px; }
-      .btn .icon { width: 19px; height: 19px; color: #04211d; }
+      .btn .icon { width: 19px; height: 19px; color: var(--on-primary); }
 
       .subactions { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; margin-top: 22px; }
       /* DK (istem 61) madde 4: DEPOLAMA satırı — ikincil bilgi, hazır ekranının altında. */
       .storage { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; align-items: center; margin-top: 14px;
-        font-size: 12px; color: var(--muted2); font-variant-numeric: tabular-nums; }
+        font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
       .storage .storage-title { font-weight: 700; color: var(--muted); }
       /* GY-B3 (istem 61 5b): makine dışı yedek hedefi sorusu — KENDİ kartı (bildirim kutusunu paylaşmaz). */
-      .yedek-soru { margin: 0 auto 18px; max-width: 520px; padding: 12px 14px; border: 1px solid var(--warn, #e0a23b);
+      .yedek-soru { margin: 0 auto 18px; max-width: 520px; padding: 12px 14px; border: 1px solid var(--warn);
         border-radius: 12px; font-size: 13px; line-height: 1.5; text-align: left; }
       .yedek-soru .nbtn { margin: 10px 8px 0 0; }
       .link {
         display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted);
         padding: 6px 4px; border-radius: 8px;
       }
-      .link:hover { color: var(--teal-l); }
+      .link:hover { color: var(--primary-l); }
       /* İstem 110 R1 (DK): şu an çalışamayan eylem pasif görünür ama TIKLANIR — tıklayınca nedenini söyler (sessiz çıkış yok). */
       .link[aria-disabled="true"] { opacity: .5; cursor: help; }
       .link:disabled { opacity: .45; cursor: default; }
@@ -219,9 +225,9 @@
       /* Y445 (istem 110 R1): güncelleme arası adım adım ilerleme. */
       .gunc-adimlar { list-style: none; padding: 0; margin: 12px auto 0; display: grid; gap: 4px; text-align: left; max-width: 360px; }
       .gunc-adimlar li.tamam { opacity: .7; }
-      .gunc-adimlar li.aktif { font-weight: 700; color: var(--teal-l); }
+      .gunc-adimlar li.aktif { font-weight: 700; color: var(--primary-l); }
       .gunc-adimlar li.bekliyor { opacity: .45; }
-      .link.danger:hover { color: var(--err); }
+      .link.danger:hover { color: var(--err-l); }
       .link .icon { width: 15px; height: 15px; }
       /* INC-C-22 (C-G5L2-UI-3): "Ayarlar" panelinin AÇIK / KAPALI durumu görünür — hata gelince panel kendiliğinden açılıyor (INC-C-15),
          düğme aynı göründüğü için kullanıcı "Ayarlar"a basıp onu KAPATIYORDU. Durum tek yerden: aria-expanded. */
@@ -240,7 +246,7 @@
         background: var(--surface); border: 1px solid var(--line); outline: none;
         -webkit-user-select: text; user-select: text; transition: border-color 0.15s;
       }
-      .field input:focus { border-color: var(--teal); }
+      .field input:focus { border-color: var(--primary); }
       /* Parola göster/gizle — düğme alanın İÇİNDE durur, alanın genişliğini bozmaz. */
       .pw-wrap { position: relative; display: flex; }
       .pw-wrap input { flex: 1; padding-right: 76px; }
@@ -250,50 +256,50 @@
         background: transparent; color: var(--muted); font: inherit; font-size: 12.5px;
         cursor: pointer; transition: color 0.15s, border-color 0.15s;
       }
-      .pw-toggle:hover { color: var(--fg); border-color: var(--teal); }
-      .pw-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+      .pw-toggle:hover { color: var(--fg); border-color: var(--primary); }
+      .pw-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
       /* İşlevsel bağ notu — uyarı DEĞİL bilgi: seçimi engellemez, ne olacağını söyler. */
       .dep-notice {
         display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px;
         margin-top: 10px; padding: 10px 12px; border-radius: 10px;
-        background: rgba(125, 211, 252, 0.07); border: 1px solid rgba(125, 211, 252, 0.25);
+        background: rgba(34, 211, 238, 0.07); border: 1px solid rgba(34, 211, 238, 0.25);
         color: var(--muted); font-size: 12.5px; line-height: 1.5; text-align: left;
       }
       .bakim { margin-top: 2px; padding-top: 4px; border-top: 1px solid var(--line); }
       .bakim .subactions { margin-top: 6px; }
       .remember { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--muted); cursor: pointer; min-height: 44px; }
-      .remember input { width: 20px; height: 20px; accent-color: var(--teal); cursor: pointer; } /* UX-063: 16 → 20 px, satır 44 px */
+      .remember input { width: 20px; height: 20px; accent-color: var(--primary-strong); cursor: pointer; } /* UX-063: 16 → 20 px, satır 44 px */
       .remember.off { opacity: 0.45; cursor: default; }
       .authbox {
         display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 12px; border-radius: 999px;
-        border: 1px solid var(--line2); background: var(--surface); font-size: 12px; color: var(--muted);
+        border: 1px solid var(--line); background: var(--surface); font-size: 12px; color: var(--muted);
         max-width: 250px;
       }
       .authbox .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .authbox .hbtn { padding: 5px 9px; }
-      .ver.off { border-color: rgba(255, 107, 96, 0.4); color: var(--err); }
+      .ver.off { border-color: rgba(239, 68, 68, 0.4); color: var(--err-l); }
       .ver.off .dot { background: var(--err); box-shadow: 0 0 8px var(--err); }
       /* Çevrimdışı bilgi kutusu — hata DEĞİL (turuncu/nötr), kullanıcıyı korkutmasın. */
       #notice, #paylasim {
         margin: 16px auto 0; max-width: 460px; text-align: left;
-        padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line2);
+        padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
         background: var(--surface); color: var(--muted); font-size: 12.5px;
       }
       #notice .nbtn, #paylasim .nbtn { margin-top: 10px; display: inline-flex; align-items: center; gap: 7px;
         padding: 8px 16px; border-radius: 9px; font-size: 12.5px; font-weight: 650;
-        color: var(--fg); border: 1px solid var(--line2); background: var(--surface2); }
+        color: var(--fg); border: 1px solid var(--line); background: var(--surface2); }
       #notice .nbtn:hover, #paylasim .nbtn:hover { border-color: var(--muted2); }
       /* INC-C-23 (i): güvenlik duvarı uyarısı düğmesiz bilgi notunun ALTINA eklenir — iki ayrı ileti olduğu görünsün. */
-      #notice .nmsg + .fw-uyari { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line2); }
+      #notice .nmsg + .fw-uyari { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
       /* ARKA PLAN indirme gostergesi (2026-08-16): kurulum ekranindaki .progress ile ayni dil,
          ama notun icine sigacak kadar kucuk. Ekrani ELE GECIRMEZ — kullanici uygulamayi kullanir. */
       #notice .bgline { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
       #notice .bgbar { flex: 1; height: 6px; border-radius: 999px; background: var(--surface2);
         overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
       #notice .bgbar > i { display: block; height: 100%; width: 0%; border-radius: 999px;
-        background: linear-gradient(90deg, var(--teal-d), var(--teal-l)); transition: width 0.3s ease; }
+        background: linear-gradient(90deg, var(--primary-strong), var(--primary-l)); transition: width 0.3s ease; }
       #notice .bgbar.indet > i { width: 34%; animation: indet 1.15s ease-in-out infinite; }
-      #notice .bgpct { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--teal);
+      #notice .bgpct { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--primary-l);
         min-width: 46px; text-align: right; }
       #notice .bgsub { margin-top: 6px; font-size: 12px; color: var(--muted);
         font-variant-numeric: tabular-nums; }
@@ -307,9 +313,9 @@
         font-weight: 600; padding: 6px 14px; border-radius: 8px; color: var(--muted);
         background: var(--surface2); border: 1px solid var(--line);
         transition: color .15s ease, border-color .15s ease, background .15s ease; }
-      #notice .bgbtn:hover { color: var(--text); border-color: var(--teal-d); background: var(--surface); }
-      #notice .bgbtn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
-      #notice .bgbtn-danger:hover { color: #fca5a5; border-color: #b91c1c; }
+      #notice .bgbtn:hover { color: var(--fg); border-color: var(--primary); background: var(--surface); }
+      #notice .bgbtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+      #notice .bgbtn-danger:hover { color: var(--err-l); border-color: var(--err); }
       /* GÜNCELLEME ONAYI (Y253 / Y254, 2026-11-06): BLOKLAMAYAN onay kartı — bilgi kutusunun içinde (modal DEĞİL; "Başlat"
          açık kalır). "Güncelle" vurgulu, "Şimdi değil" ikincil. */
       #notice .onay-baslik { color: var(--fg); font-weight: 700; font-size: 13.5px; }
@@ -318,44 +324,44 @@
       #notice .onay-boyut { margin-top: 6px; font-variant-numeric: tabular-nums; }
       #notice .onay-not { margin-top: 6px; font-size: 12px; opacity: 0.9; white-space: pre-line; }
       #notice .onay-acik { margin-top: 6px; font-size: 12px; }
-      #notice .bgbtn.onay-evet { color: var(--fg); border-color: var(--teal-d); background: var(--surface); }
+      #notice .bgbtn.onay-evet { color: var(--fg); border-color: var(--primary); background: var(--surface); }
 
       /* progress */
       .pct { font-size: 46px; font-weight: 800; letter-spacing: -1.5px; margin: 2px 0 12px;
-        color: var(--teal-l); font-variant-numeric: tabular-nums; min-height: 50px; }
+        color: var(--primary-l); font-variant-numeric: tabular-nums; min-height: 50px; }
       .progress { height: 10px; border-radius: 999px; background: var(--surface2);
         overflow: hidden; margin: 0 auto 14px; max-width: 460px; box-shadow: inset 0 0 0 1px var(--line); }
       .progress > i { display: block; height: 100%; width: 0%; border-radius: 999px;
-        background: linear-gradient(90deg, var(--teal-d), var(--teal-l));
-        box-shadow: 0 0 12px -2px var(--teal-glow); transition: width 0.3s ease; }
+        background: linear-gradient(90deg, var(--primary-strong), var(--primary-l));
+        box-shadow: 0 0 12px -2px var(--primary-glow); transition: width 0.3s ease; }
       .progress.indet > i { width: 34%; box-shadow: none; animation: indet 1.15s ease-in-out infinite; }
       @keyframes indet { 0% { margin-left: -34%; } 100% { margin-left: 100%; } }
       .dlmeta { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 28px;
         margin: 0 auto 8px; font-size: 13px; color: var(--muted); max-width: 460px; }
       .dlmeta span { display: inline-flex; align-items: center; }
-      .dlmeta .icon { width: 14px; height: 14px; color: var(--teal); margin-right: 6px; }
+      .dlmeta .icon { width: 14px; height: 14px; color: var(--primary); margin-right: 6px; }
       .dlmeta b { color: var(--fg); font-weight: 650; font-variant-numeric: tabular-nums; }
       #status { color: var(--muted); font-size: 13px; min-height: 18px; margin-top: 4px; }
       .install-actions { display: flex; gap: 10px; justify-content: center; margin-top: 22px; }
       .ctlbtn {
         display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 11px;
         font-size: 13.5px; font-weight: 650; color: var(--fg);
-        border: 1px solid var(--line2); background: var(--surface2); transition: 0.15s;
+        border: 1px solid var(--line); background: var(--surface2); transition: 0.15s;
       }
       .ctlbtn:hover:not(:disabled) { border-color: var(--muted2); }
       .ctlbtn:disabled { opacity: 0.4; cursor: default; }
-      .ctlbtn.primary { background: linear-gradient(180deg, var(--teal), var(--teal-d)); color: #04211d; border: 0; }
-      .ctlbtn.danger { color: var(--err); border-color: rgba(255, 107, 96, 0.4); background: rgba(255, 107, 96, 0.08); }
-      .ctlbtn.danger:hover:not(:disabled) { background: rgba(255, 107, 96, 0.16); }
+      .ctlbtn.primary { background: var(--primary-strong); color: var(--on-primary); border: 0; }
+      .ctlbtn.danger { color: var(--err-l); border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.08); }
+      .ctlbtn.danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.16); }
       .ctlbtn .icon { width: 15px; height: 15px; }
-      .ctlbtn.primary .icon { color: #04211d; }
-      .ctlbtn.danger .icon { color: var(--err); }
+      .ctlbtn.primary .icon { color: var(--on-primary); }
+      .ctlbtn.danger .icon { color: var(--err-l); }
 
       /* error box */
       #error {
         margin: 16px auto 0; max-width: 460px; text-align: left;
         padding: 12px 14px; border-radius: 10px; border: 1px solid var(--err);
-        background: rgba(255, 107, 96, 0.06); color: var(--err); font-size: 12.5px;
+        background: rgba(239, 68, 68, 0.06); color: var(--err-l); font-size: 12.5px;
         white-space: pre-wrap; -webkit-user-select: text; user-select: text; max-height: 150px; overflow: auto;
       }
 
@@ -363,22 +369,22 @@
       footer {
         display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
         padding: 12px 26px; border-top: 1px solid var(--line);
-        font-size: 11.5px; color: var(--muted2); background: rgba(9, 14, 20, 0.4);
+        font-size: 11.5px; color: var(--muted); background: rgba(24, 32, 52, 0.55);
       }
       footer .mid { margin: 0 auto; display: flex; align-items: center; gap: 14px; }
       footer a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
-      footer a:hover { color: var(--teal-l); }
+      footer a:hover { color: var(--primary-l); }
       footer .icon { width: 13px; height: 13px; }
-      footer .brandmini { display: inline-flex; align-items: center; gap: 6px; color: var(--muted2); }
-      footer .brandmini .icon { color: var(--teal); }
+      footer .brandmini { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+      footer .brandmini .icon { color: var(--primary); }
 
       /* ---------- Modal ---------- */
       .overlay {
-        position: fixed; inset: 0; background: rgba(3, 7, 11, 0.72); backdrop-filter: blur(4px);
+        position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px);
         display: grid; place-items: center; z-index: 30; padding: 24px;
       }
       .modal {
-        width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--line2);
+        width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--line);
         border-radius: 18px; padding: 24px; text-align: left; box-shadow: 0 30px 80px -20px #000;
       }
       .modal h3 { margin: 0 0 6px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
@@ -400,48 +406,48 @@
       .modal .row b { color: var(--fg); font-weight: 600; }
       .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
       .mbtn { padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
-        border: 1px solid var(--line2); color: var(--fg); background: var(--surface2); }
+        border: 1px solid var(--line); color: var(--fg); background: var(--surface2); }
       .mbtn:hover { border-color: var(--muted2); }
-      .mbtn.primary { background: linear-gradient(180deg, var(--teal), var(--teal-d)); color: #04211d; border: 0; }
-      .mbtn.danger { background: rgba(255, 107, 96, 0.12); border-color: var(--err); color: var(--err); }
-      .mbtn.danger:hover { background: rgba(255, 107, 96, 0.2); }
+      .mbtn.primary { background: var(--primary-strong); color: var(--on-primary); border: 0; }
+      .mbtn.danger { background: rgba(239, 68, 68, 0.12); border-color: var(--err); color: var(--err-l); }
+      .mbtn.danger:hover { background: rgba(239, 68, 68, 0.2); }
 
       /* ---------- Kullanım Kılavuzu ---------- */
       .guide-modal { width: 100%; max-width: 780px; max-height: 88vh; display: flex; flex-direction: column;
-        background: var(--surface); border: 1px solid var(--line2); border-radius: 18px; overflow: hidden;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
         box-shadow: 0 30px 80px -20px #000; }
       .guide-head { display: flex; align-items: center; gap: 12px; padding: 16px 22px;
-        border-bottom: 1px solid var(--line); background: rgba(9, 14, 20, 0.5); }
+        border-bottom: 1px solid var(--line); background: rgba(24, 32, 52, 0.55); }
       .guide-head h3 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 10px; flex: 1; }
       .guide-head .logo { width: 34px; height: 34px; } .guide-head .logo svg { width: 19px; height: 19px; }
       .gclose { margin-left: auto; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
-        color: var(--muted); border: 1px solid var(--line2); background: var(--surface2); }
+        color: var(--muted); border: 1px solid var(--line); background: var(--surface2); }
       .gclose:hover { color: var(--fg); border-color: var(--muted2); }
       .gclose .icon { width: 17px; height: 17px; }
       .guide-body { padding: 22px; overflow-y: auto; text-align: left; }
       .guide-intro { color: var(--muted); font-size: 13.5px; line-height: 1.6; margin: 0 0 8px; }
       .gsec-title { display: flex; align-items: center; gap: 9px; font-size: 15.5px; font-weight: 700; margin: 26px 0 13px; }
-      .gsec-title .icon { width: 18px; height: 18px; color: var(--teal); }
+      .gsec-title .icon { width: 18px; height: 18px; color: var(--primary); }
       .gsteps { display: flex; flex-direction: column; gap: 11px; }
       .gstep { display: flex; gap: 13px; align-items: flex-start; }
       .gstep .num { width: 28px; height: 28px; flex: none; border-radius: 8px; display: grid; place-items: center;
-        font-size: 13px; font-weight: 800; color: #04211d; background: linear-gradient(180deg, var(--teal), var(--teal-d)); }
+        font-size: 13px; font-weight: 800; color: var(--on-primary); background: var(--primary-strong); }
       .gstep .gtxt b { display: block; font-size: 13.5px; font-weight: 650; }
       .gstep .gtxt span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.55; }
       .gprofiles { display: flex; flex-direction: column; gap: 12px; }
       .gprofile { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--surface2); }
       .gprofile .gp-head { display: flex; align-items: center; gap: 11px; }
       .gprofile .pico { width: 36px; height: 36px; flex: none; border-radius: 9px; display: grid; place-items: center;
-        background: rgba(45, 212, 191, 0.1); border: 1px solid rgba(45, 212, 191, 0.22); color: var(--teal-l); }
+        background: rgba(79, 140, 255, 0.1); border: 1px solid rgba(79, 140, 255, 0.22); color: var(--primary-l); }
       .gprofile .pico svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; }
       .gprofile h4 { margin: 0; font-size: 14.5px; font-weight: 700; }
-      .gprofile .who { font-size: 11.5px; color: var(--teal-l); margin-top: 1px; }
+      .gprofile .who { font-size: 11.5px; color: var(--primary-l); margin-top: 1px; }
       .gprofile .does { font-size: 12.5px; color: var(--muted); margin: 9px 0 0; line-height: 1.55; }
       .gprofile ol { margin: 9px 0 0; padding-left: 18px; }
       .gprofile ol li { font-size: 12.5px; color: var(--fg); margin: 4px 0; line-height: 1.5; }
       .gtips { display: flex; flex-direction: column; gap: 9px; }
       .gtip { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
-      .gtip .icon { width: 15px; height: 15px; color: var(--teal); flex: none; margin-top: 2px; }
+      .gtip .icon { width: 15px; height: 15px; color: var(--primary); flex: none; margin-top: 2px; }
       .gtip b { color: var(--fg); font-weight: 600; }
 
       /* DENETİM 2026-08-06 (ÇALIŞTIRARAK bulundu — 1342px pencerede görüldü): giriş özelliğiyle
@@ -523,9 +529,9 @@
       <div class="brand">
         <span class="logo" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="9" stroke="#2dd4bf" stroke-width="1.6" opacity="0.55" />
-            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#2dd4bf" stroke-width="1.7" stroke-linecap="round" />
-            <path d="M12 15.4c-2.4-1.6-3.9-3-3.9-4.7a2.1 2.1 0 0 1 3.9-1.06A2.1 2.1 0 0 1 15.9 10.7c0 1.7-1.5 3.1-3.9 4.7Z" fill="#2dd4bf" />
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" opacity="0.55" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            <path d="M12 15.4c-2.4-1.6-3.9-3-3.9-4.7a2.1 2.1 0 0 1 3.9-1.06A2.1 2.1 0 0 1 15.9 10.7c0 1.7-1.5 3.1-3.9 4.7Z" fill="currentColor" />
           </svg>
         </span>
         <div>
@@ -667,7 +673,7 @@
             <li id="gunc-adimlar-1"></li><li id="gunc-adimlar-2"></li><li id="gunc-adimlar-3"></li><li id="gunc-adimlar-4"></li>
           </ol>
           <p id="gunc-slow" style="margin-top:10px;line-height:1.5;opacity:.75" hidden></p>
-          <p id="gunc-hata" style="margin-top:10px;line-height:1.5;color:var(--err)" hidden></p>
+          <p id="gunc-hata" style="margin-top:10px;line-height:1.5;color:var(--err-l)" hidden></p>
         </section>
 
         <!-- ready -->
@@ -739,7 +745,7 @@
     <div class="overlay" id="about" hidden>
       <div class="modal">
         <h3>
-          <span class="logo"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#2dd4bf" stroke-width="1.6" opacity="0.55"/><path d="M12 15.4c-2.4-1.6-3.9-3-3.9-4.7a2.1 2.1 0 0 1 3.9-1.06A2.1 2.1 0 0 1 15.9 10.7c0 1.7-1.5 3.1-3.9 4.7Z" fill="#2dd4bf"/></svg></span>
+          <span class="logo"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" opacity="0.55"/><path d="M12 15.4c-2.4-1.6-3.9-3-3.9-4.7a2.1 2.1 0 0 1 3.9-1.06A2.1 2.1 0 0 1 15.9 10.7c0 1.7-1.5 3.1-3.9 4.7Z" fill="currentColor"/></svg></span>
           <span id="t-about-title">PEMF Vet hakkında</span>
         </h3>
         <p id="t-about-body"></p>
@@ -756,7 +762,7 @@
       <div class="guide-modal">
         <div class="guide-head">
           <h3>
-            <span class="logo"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#2dd4bf" stroke-width="1.6" opacity="0.55"/><path d="M12 15.4c-2.4-1.6-3.9-3-3.9-4.7a2.1 2.1 0 0 1 3.9-1.06A2.1 2.1 0 0 1 15.9 10.7c0 1.7-1.5 3.1-3.9 4.7Z" fill="#2dd4bf"/></svg></span>
+            <span class="logo"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" opacity="0.55"/><path d="M12 15.4c-2.4-1.6-3.9-3-3.9-4.7a2.1 2.1 0 0 1 3.9-1.06A2.1 2.1 0 0 1 15.9 10.7c0 1.7-1.5 3.1-3.9 4.7Z" fill="currentColor"/></svg></span>
             <span id="t-guide-title">Kullanım Kılavuzu</span>
           </h3>
           <button class="gclose" id="guide-close" aria-label="kapat"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -2001,7 +2007,7 @@
         card.setAttribute("aria-label", `${x.coreName} — ${x.coreTag}`);
         card.title = x.coreLocked;
         const cb = document.createElement("span"); cb.className = "box";
-        cb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#04211d"><path d="m5 13 4 4L19 7"/></svg>';
+        cb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 13 4 4L19 7"/></svg>';
         const pico = document.createElement("span"); pico.className = "pico";
         pico.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16v10H4zM9 20h6M12 16v4"/></svg>';
         const m = document.createElement("div"); m.className = "meta";
@@ -2034,7 +2040,7 @@
           card.disabled = !!busy;
           card.setAttribute("aria-label", name);
           const cb = document.createElement("span"); cb.className = "box";
-          cb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#04211d"><path d="m5 13 4 4L19 7"/></svg>';
+          cb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 13 4 4L19 7"/></svg>';
           const pico = document.createElement("span"); pico.className = "pico";
           pico.innerHTML = `<svg class="icon" viewBox="0 0 24 24">${meta ? `<path d="${meta.icon}"/>` : ""}</svg>`;
           const m = document.createElement("div"); m.className = "meta";
