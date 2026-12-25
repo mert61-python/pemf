@@ -19,9 +19,10 @@ jest.mock("@/hooks/useYeniSurumBildirimi", () => ({ useYeniSurumBildirimi: () =>
 
 import { act, renderHook } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useBaglantiBildirimi } from "@/hooks/useBaglantiBildirimi";
 import { useCihazBildirimi, type CanliBildirimKaynagi } from "@/hooks/useCihazBildirimi";
 import { tercihleriYaz } from "@/services/bildirimTercihleri";
-import { VARSAYILAN_TERCIHLER } from "@/services/cihazBildirimi";
+import { VARSAYILAN_TERCIHLER, type CihazBildirimi } from "@/services/cihazBildirimi";
 import type { ExpoBildirimModulu } from "@/services/bildirimKoprusu";
 import trBildirim from "@/i18n/tr/bildirim.json";
 import enBildirim from "@/i18n/en/bildirim.json";
@@ -274,6 +275,23 @@ it("telefon bildirimi hata verirse kanca susar, sonraki haber yine planlanır", 
   await ciz({ bagli: false });
   await gecsin(31);
   expect(telefon.gorulen).toEqual([KOPTU]);
+  uyari.mockRestore();
+});
+
+it("KRİTİK (hata yolu): açılıştaki kaldırma ve ilk planlama hata FIRLATIRSA sıra kilitlenmez — sonraki kopma yine planlanır", async () => {
+  const uyari = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+  const kaldir = jest.fn<Promise<unknown>, [string]>(async () => undefined).mockRejectedValueOnce(new Error("kaldırma düştü"));
+  const gonder = jest.fn<Promise<boolean>, [CihazBildirimi, number?]>(async () => true).mockRejectedValueOnce(new Error("alarm kurulamadı"));
+  const g = { bagli: true, seansSuruyor: true, kalanSn: 1740, onPlanda: false, t: (a: string) => a, gonder, kaldir };
+  h = renderHook((p: object) => useBaglantiBildirimi({ ...g, ...p }), { initialProps: {} });
+  await bosalt();
+  for (const bagliMi of [false, true, false]) {
+    h.rerender({ bagli: bagliMi });
+    await bosalt();
+  }
+  expect(gonder.mock.calls.map(([b, sn]) => [b.mesajlar.tr, sn])).toEqual([["bildirim.baglanti.koptu", 30], ["bildirim.baglanti.koptu", 30]]);
+  expect(kaldir).toHaveBeenCalledTimes(2);
+  expect(uyari.mock.calls.map(([, e]) => String(e))).toEqual(["Error: alarm kurulamadı"]); // açılış temizliğinin hatası sessiz
   uyari.mockRestore();
 });
 
