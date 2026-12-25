@@ -2488,7 +2488,10 @@
        *  alındı · durdurmadan sonraki hata) açık uygulama penceresi ölü backend'e bağlı kalıyordu: ekranda durur, ACİL DURDUR ve sensörler
        *  çalışmaz. Akış bitince pencere AÇIKSA uygulama yeniden başlatılır (gerçek Başlat); kapalıysa açılmaz. Pencere O AN sorulur (GY-2:
        *  `appRunning` odak dönmeden bayattır). Duraklatılmışken "Devam Et" / İptal beklenir. `hata`: akışın hatası — Başlat kutuyu temizler;
-       *  başlatma da düşmediyse geri yazılır. */
+       *  başlatma da düşmediyse geri yazılır.
+       *  INC-C-34 (3) (C:G5b-6 — DG-3 / GY-2): akışlar bayrağı baştan SIFIRLAMAZ, yalnız Rust'ın yanıtı yazar ve burası tüketir → akışlar arasında
+       *  yalnız DURAKLATILMIŞKEN true'dur. "Devam Et" turunda backend'i İLK tur durdurmuştur; o tur `Err` dönerse (ağ · disk · kurulum kilidi)
+       *  pencere ölü backend'de kalmaz. */
       async function durdurulanUygulamayiBaslat(hata) {
         if (!backendDurduruldu || pausedOp) return;
         backendDurduruldu = false;
@@ -2501,7 +2504,8 @@
         // Kurulum GİRİŞ GEREKTİRİR (paket indirme = lisans/hak kapısı). "Başlat" ise gerektirmez —
         // kurulu bir cihaz internetsiz de açılabilmeli (bkz. çevrimdışı notu).
         if (!authed) { show("s-login"); fail(t().loginRequired); return; }
-        clearErr(); clearNotice(); busy = true; backendDurduruldu = false; lastProfiles = profiles.slice(); resumeOp = () => doInstall(lastProfiles);
+        clearErr(); clearNotice(); busy = true; lastProfiles = profiles.slice(); resumeOp = () => doInstall(lastProfiles);
+        let sonHata = null;
         const ilkKurulum = !baseInstalled; // GY-B3: yedek hedefi İLK kurulumda sorulur
         show("s-install"); resetInstallUI(); setInstallControls("running"); startPolling();
         try {
@@ -2524,10 +2528,11 @@
           // "Hazir!" + hata mesaji (kullanici kurulanla devam edebilir), yoksa secim ekrani.
           try { await refreshEnv(); } catch (_) {}
           renderChips();
-          show(baseInstalled && installed.length ? "s-ready" : "s-select"); fail(e);
+          show(baseInstalled && installed.length ? "s-ready" : "s-select"); fail(e); sonHata = e;
+          if (onarimYoluSoyler(String(e || ""))) backendDurduruldu = false; // GERİ ALINAMADI → kendiliğinden açılmaz
         }
         // INC-C-11 (R4-C.1 kardeşi): busy sürerken dönen depolama hesabının "başka bir işlem sürüyor" nedeni kalmasın.
-        finally { busy = false; stopPolling(); depolamaCiz(); durdurulanUygulamayiBaslat(); }
+        finally { busy = false; stopPolling(); depolamaCiz(); durdurulanUygulamayiBaslat(sonHata); }
       }
       /** PROFİL KALDIRMA (denetim 2026-09-06) — `remove_profiles` backend komutu.
        *
@@ -2570,7 +2575,8 @@
         if (!authed) { show("s-login"); fail(t().loginRequired); return; }
         // Onarım MANİFEST ister → çevrimdışıyken düğmeye basmak anlamsız bir hataya düşerdi.
         if (!manifestRaw) { fail(t().offlineSelect); return; }
-        clearErr(); clearNotice(); busy = true; backendDurduruldu = false; resumeOp = doRepair;
+        clearErr(); clearNotice(); busy = true; resumeOp = doRepair;
+        let sonHata = null;
         show("s-install"); resetInstallUI(); setInstallControls("running"); startPolling();
         try {
           const r = await invoke("repair", { manifestRaw });
@@ -2579,9 +2585,12 @@
           if (status === "paused") { showPaused(); return; }
           if (status === "cancelled") { show("s-ready"); return; }
           await refreshEnv(); renderChips(); show("s-ready");
-        } catch (e) { show("s-ready"); fail(e); }
+        } catch (e) {
+          show("s-ready"); fail(e); sonHata = e;
+          if (onarimYoluSoyler(String(e || ""))) backendDurduruldu = false; // GERİ ALINAMADI → kendiliğinden açılmaz
+        }
         // INC-C-11: iptal / hata kolu yeniden çizmiyordu
-        finally { busy = false; stopPolling(); depolamaCiz(); durdurulanUygulamayiBaslat(); }
+        finally { busy = false; stopPolling(); depolamaCiz(); durdurulanUygulamayiBaslat(sonHata); }
       }
       /**
        * RUNTIME OTO-GÜNCELLEME (2026-08-08 sahip kararı: "Onar'a basmadan, client'ı kapatıp
@@ -2655,7 +2664,7 @@
           return false;                                    // ekranı ELE GEÇİRME, "Başlat" çalışsın
         }
 
-        busy = true; backendDurduruldu = false; resumeOp = tryRuntimeUpdate;
+        busy = true; resumeOp = tryRuntimeUpdate;
         clearErr(); clearNotice();
         show("s-install"); resetInstallUI(); setInstallControls("running"); guncAdimBaslat(); startPolling();
         $("inst-title").textContent = t().rtTitle; $("status").textContent = t().rtLead;

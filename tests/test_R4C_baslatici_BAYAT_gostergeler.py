@@ -456,6 +456,7 @@ def _akis_parcalari() -> list[str]:
         d.fonksiyon(h, "async function doRepair()"),
         d.fonksiyon(h, "async function profilKaldir(profiller)"),
         d.fonksiyon(h, "async function doInstall(profiles)"),
+        d.satir(h, "function onarimYoluSoyler(metin)"),  # INC-C-34 (3): Onar / kurulum hatası da ona bakar
         d.fonksiyon(
             h, "async function durdurulanUygulamayiBaslat(hata)"
         ),  # INC-C-28 (pencere kapalı: davranış test_SHP3_…)

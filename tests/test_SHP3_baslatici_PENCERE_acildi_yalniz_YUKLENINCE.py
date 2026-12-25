@@ -547,6 +547,44 @@ def test_KRITIK_INC_C28_DEVAM_ET_paket_artik_onbellekte_degilse_durdurulan_uygul
     assert out["sonra"]["ekran"] == "s-ready" and out["busy"] is False, out
 
 
+# INC-C-34 (6) TD-2 (R243 erken inceleme C:G5b-6): başarı kolu (`ready`) pencere AÇIKKEN hiç sınanmıyordu — Rust uygulamayı kendisi açtı; "Başlat" bir
+# kez daha çağrılırsa ekran "Başlatılıyor…"a döner, pencere öne atlar (`status !== "ready"` koşulu silinse testler yeşildi).
+@_node_gerek
+@pytest.mark.parametrize(
+    ("komut", "cagri"),
+    [
+        ("apply_runtime_update", "tryRuntimeUpdate()"),
+        ("repair", "doRepair()"),
+        ("install_and_launch", 'doInstall(["vet"])'),
+    ],
+)
+def test_KRITIK_INC_C34_BASARILI_akistan_sonra_ACIK_uygulama_IKINCI_kez_baslatilmaz(tmp_path, komut, cagri):
+    s = _KAPANAN.replace("tryRuntimeUpdate()", cagri).replace(
+        "CEVAP.start_installed =", f'CEVAP.{komut} = "ertele"; CEVAP.start_installed ='
+    )
+    s = s.replace("__YANIT__", f'coz("{komut}", {{ status: "ready" }}); await bekle(); pencereOlayi()').replace(
+        "__ARA__", ""
+    )
+    s = s.replace("__ACIK__", "true").replace("__ESKI__", "true")
+    out = _kos(s.replace("__BASLAT__", 'coz("start_installed", { status: "ok" })'), tmp_path)
+    assert out["cagri"] == 0 and out["toplam"] == 0, f"{komut}: başarıdan sonra uygulama yeniden başlatıldı: {out}"
+    assert out["sonra"]["ekran"] == "s-ready" and out["busy"] is False and out["hata"] is None, out
+
+
+@_node_gerek
+@pytest.mark.parametrize("engel", ['EKRAN = "s-select"', "busy = true"])
+def test_INC_C34_pencere_sorulurken_kullanici_BASKA_ise_gectiyse_uygulama_kendiliginden_baslatilmaz(tmp_path, engel):
+    """TD-2 mutant B: pencere durumu sorulurken (`app_window_open` GEÇ yanıt) kullanıcı "Profilleri değiştir"e geçti / yeni iş başlattı →
+    kendiliğinden "Başlat" onun ekranını ele geçirmez."""
+    s = _KAPANAN.split("__ARA__")[0].replace("__YANIT__", _COZ % ("cancelled", "")).replace("__ESKI__", "true")
+    s = (
+        s.replace("__ACIK__", '"ertele"')
+        + f'{engel}; coz("app_window_open", true); await bekle(); OUT.cagri = say(); OUT.acik = appRunning;'
+    )
+    out = _kos(s, tmp_path)
+    assert out == {"cagri": 0, "acik": True}, f"başka işe geçilmişken uygulama kendiliğinden başlatıldı: {out}"
+
+
 # Aynı sınıfın öteki iki akışı: "Onar" ve profil ekleme de backend'i İŞTEN ÖNCE durdurur; İptal'de (ya da duraklat → İptal'de) açmaz.
 @_node_gerek
 @pytest.mark.parametrize("duraklat", [False, True])
@@ -571,3 +609,75 @@ def test_KRITIK_INC_C28_ONAR_ve_profil_ekleme_IPTALinde_de_ACIK_uygulama_yeniden
         f"INC-C-28 {komut}: İptal sonrası açık uygulama ölü backend'de kaldı: {out}"
     )
     assert out["sonra"]["ekran"] == "s-ready" and out["busy"] is False and out["hata"] is None, out
+
+
+# ── INC-C-34 (3) (R243 erken inceleme C:G5b-6 — DG-3 / G5b6-GY-2): Duraklat → "Devam Et". İlk tur backend'i durdurdu; devam turu bayrağı baştan
+# sıfırlıyordu → o tur `Err` dönerse (ağ koptu · kurulum kilidi başka pencerede) açık uygulama penceresi ölü backend'de kalıyordu.
+_DEVAM_KOLLARI = {
+    "onar": ("repair", "doRepair()"),
+    "profil": ("install_and_launch", 'doInstall(["vet"])'),
+    "guncelleme": ("apply_runtime_update", "tryRuntimeUpdate()"),
+}
+_DEVAM = r"""
+  $("btn-resume").onclick(); await bekle(); OUT.devam = { cagri: say(), ekran: EKRAN, duraklat: gor("btn-pause") };
+  __ARADA__
+  reddet("__KOMUT__", __HATA__); await bekle();
+  OUT.cagri = say(); if (OUT.cagri) coz("start_installed", { status: "ok" }); await bekle();
+  OUT.sonra = durum(); OUT.hata = hata(); OUT.calisiyor = appRunning; OUT.busy = busy; OUT.toplam = say();
+  // sonraki BAĞIMSIZ tur durdurmadan ÖNCE reddedildi (kurulum kilidi) → eski bayrak başlatma tetiklemez
+  __CAGRI__; await bekle(); reddet("__KOMUT__", "kilit"); await bekle(); OUT.bagimsiz = say() - OUT.toplam;
+"""
+
+
+def _devam_et(tmp_path, kol: str, acik: str = "true", hata: str = '"ag koptu"', arada: str = "") -> dict:
+    komut, cagri = _DEVAM_KOLLARI[kol]
+    s = _KAPANAN.split("__ARA__")[0].replace("tryRuntimeUpdate()", cagri)
+    s = s.replace("CEVAP.start_installed =", f'CEVAP.{komut} = "ertele"; CEVAP.start_installed =')
+    s = s.replace("__YANIT__", f'coz("{komut}", {{ status: "paused" }}); await akis')
+    s = s.replace("__ACIK__", acik).replace("__ESKI__", "true")
+    devam = _DEVAM.replace("__ARADA__", arada).replace("__KOMUT__", komut).replace("__HATA__", hata)
+    return _kos(s + devam.replace("__CAGRI__", cagri), tmp_path)
+
+
+@_node_gerek
+@pytest.mark.parametrize("kol", sorted(_DEVAM_KOLLARI))
+def test_KRITIK_INC_C34_DEVAM_ET_turu_HATA_donerse_de_ACIK_uygulama_yeniden_baslatilir(tmp_path, kol):
+    out = _devam_et(tmp_path, kol)
+    assert out["devam"] == {"cagri": 0, "ekran": "s-install", "duraklat": True}, f"düzenek devam turunu kuramadı: {out}"
+    assert out["cagri"] == 1 and out["toplam"] == 1, (
+        f"INC-C-34 (3) {kol}: devam turu hata döndü, açık uygulama ilk turda durdurulan (ölü) backend'de kaldı: {out}"
+    )
+    assert out["sonra"]["ekran"] == "s-ready" and out["busy"] is False and out["calisiyor"] is True, out
+    assert out["hata"] == "ag koptu", f"{kol}: hatanın nedeni yeniden başlatmayla kayboldu: {out}"
+    assert out["bagimsiz"] == 0, (
+        f"{kol}: backend durdurulmadan reddedilen sonraki tur uygulamayı yeniden başlattı: {out}"
+    )
+
+
+@_node_gerek
+@pytest.mark.parametrize("kol", sorted(_DEVAM_KOLLARI))
+def test_KRITIK_INC_C34_DEVAM_ET_hatasinda_KAPALI_pencere_ve_ONARIM_yolu_kendiliginden_BASLATILMAZ(tmp_path, kol):
+    """Karşıt kollar: pencere bu arada kapatıldıysa açılmaz; hata ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söylüyorsa (geri alınamadı) sürüm
+    doğrulanmamıştır → başlatılmaz. İkisinde de hata ekranda kalır."""
+    kapali = _devam_et(tmp_path, kol, acik="false")
+    assert kapali["cagri"] == 0 and kapali["hata"] == "ag koptu" and kapali["calisiyor"] is False, kapali
+    onarim = _devam_et(tmp_path, kol, hata="t().rtRollbackFail")
+    assert onarim["cagri"] == 0 and onarim["hata"] == _katalog("tr")["rtRollbackFail"], onarim
+
+
+@_node_gerek
+@pytest.mark.parametrize("kol", sorted(_DEVAM_KOLLARI))
+def test_KRITIK_INC_C34_DEVAM_ET_turu_yine_DURAKLATILIRSA_beklenir_BASARIDA_ikinci_kez_baslatilmaz(tmp_path, kol):
+    """İki kez duraklatma: ikinci duraklatmada da başlatılmaz (Devam Et beklenir). Başarıyla biten devam turunda Rust uygulamayı kendisi açtı →
+    "Başlat" yeniden çağrılmaz; sonraki BAĞIMSIZ turun durdurmadan ÖNCEKİ reddi de eski bayrakla başlatma tetiklemez."""
+    komut, cagri = _DEVAM_KOLLARI[kol]
+    ikinci = f'coz("{komut}", {{ status: "paused" }}); await bekle(); OUT.ikinci = [say(), EKRAN]; $("btn-resume").onclick(); await bekle();'
+    basari = f"""
+  coz("{komut}", {{ status: "ready" }}); await bekle(); pencereOlayi(); await bekle(); OUT.basari = [say(), EKRAN, busy];
+  {cagri}; await bekle();"""
+    out = _devam_et(tmp_path, kol, arada=ikinci + basari)
+    assert out["ikinci"] == [0, "s-install"], f"ikinci duraklatmada uygulama kendiliğinden başlatıldı: {out}"
+    assert out["basari"] == [0, "s-ready", False], f"başarılı devam turundan sonra yeniden başlatıldı: {out}"
+    assert out["cagri"] == 0 and out["hata"] == "ag koptu", (
+        f"bitmiş akışın bayrağı bağımsız turda uygulamayı başlattı: {out}"
+    )
