@@ -208,6 +208,8 @@ export function DashboardScreen() {
   // INC-A-39 (1): pencere (RN Modal, içinde ACİL DURDUR yok) kayan ACİL DURDUR görünürken AÇILMAZ — kural Kontrol'le tek kaynak.
   const gozlemGosterilebilir = useGozlemNotuGosterilebilir(snapshot);
   const { isCompact } = useResponsive();
+  // INC-A-79 (Y743, telefon kontrolü): veterinerde iş kartları TEK sütun — Yoga esneyen tek çocuğun tabanını 0 sayar (ızgara 0 yükseklik).
+  const darTekSutun = isCompact && !arastirmaProfili;
   // Geç gelen veri: listeler bağlantı gelince ve seans / sürüş bitince yeniden okunur (S-242.5).
   const tazele = `${wsConnected}|${hardwareRunning}`;
   // INC-A-38 + DOG-3: sayfalı istek (limitsiz /patients tüm tabloyu deşifre eder); kapsam aşağıda istemcide süzülür.
@@ -309,7 +311,7 @@ export function DashboardScreen() {
           </Text>
         </View>
         <Text
-          style={[styles.cihazOzet, ozet.ton === "uyari" && styles.ozetUyari, ozet.ton === "tehlike" && styles.ozetTehlike]}
+          style={[styles.cihazOzet, darTekSutun && styles.cihazOzetDar, ozet.ton === "uyari" && styles.ozetUyari, ozet.ton === "tehlike" && styles.ozetTehlike]}
           // P8 (INC-A-39 (3)): satır sınırı YOK — EN uzun özet kırpılmaz, sarar.
           testID="ana-cihaz-ozeti"
         >
@@ -337,8 +339,8 @@ export function DashboardScreen() {
 
       {/* UX-003 / UX-111 (veteriner) · UX-042 (araştırma) · UX-071 (hiç kayıt yok): BOŞTA iş kartları. */}
       {bosta ? (
-        <View style={[styles.isIzgara, isCompact && styles.isIzgaraDar]}>
-          <View style={styles.isSol}>
+        <View style={[styles.isIzgara, isCompact && styles.isIzgaraDar, darTekSutun && styles.isIzgaraTekSutun]} testID="ana-is-kartlari">
+          <View style={[styles.isSol, darTekSutun && styles.isSolTekSutun]}>
             <YeniSeansKarti
               arastirma={arastirmaProfili}
               ipucu={arastirmaProfili ? t("ana.yeniDeney.aciklama") : t("ana.kontrolPanelinden")}
@@ -574,6 +576,8 @@ const styles = StyleSheet.create({
   // UX-008 / UX-007: tek cihaz satırı + katlı ayrıntı.
   cihazSatiri: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
   cihazOzet: { flexShrink: 1, flexGrow: 1, flexBasis: rs(160), color: colors.text, fontSize: typography.body, fontWeight: "700" },
+  // INC-A-79 (2): en az genişlik yoksa satır hiç kırılmıyor, özet 41 birime sıkışıp dört satır oluyordu; varken "Ayrıntı" alt satıra iner.
+  cihazOzetDar: { minWidth: rs(160) },
   ozetUyari: { color: colors.warning },
   ozetTehlike: { color: colors.danger },
   ayrintiDugme: { minHeight: touch.min, minWidth: touch.min, paddingHorizontal: spacing.sm, justifyContent: "center" },
@@ -583,6 +587,9 @@ const styles = StyleSheet.create({
   // UX-003 / 042: iş kartları — geniş ekranda iki sütun (taslak ana-{V,A}-ideal), darda alt alta.
   isIzgara: { flexDirection: "row", flexWrap: "wrap", gap: spacing.lg, alignItems: "flex-start" },
   isIzgaraDar: { flexDirection: "column", alignItems: "stretch" },
+  // INC-A-79 (1): ikisi BİRLİKTE gerekli (Yoga ölçümü 360 / 384 / 412) — yalnız `nowrap` 0 yükseklikte kalır, yalnız `auto` kartları dar çizer.
+  isIzgaraTekSutun: { flexWrap: "nowrap" },
+  isSolTekSutun: { flexBasis: "auto", flexGrow: 0, flexShrink: 0 },
   isSol: { flexGrow: 1.6, flexShrink: 1, flexBasis: rs(320), minWidth: 0, gap: spacing.lg },
   isSag: { flexGrow: 1, flexShrink: 1, flexBasis: rs(260), minWidth: 0, gap: spacing.lg },
 
