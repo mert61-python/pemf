@@ -370,7 +370,12 @@ def test_UX062_AYARLAR_dugmesi_paneli_acar_kapatir(tmp_path):
   $("btn-bakim").onclick(); OUT.acik = [$("bakim").hidden, $("btn-bakim").getAttribute("aria-expanded")]; OUT.kaydir = globalThis.KAYDIRILAN.slice();
   $("btn-bakim").onclick(); OUT.kapali = [$("bakim").hidden, $("btn-bakim").getAttribute("aria-expanded")]; OUT.once = once;
 """,
-        [d.atama(h, '$("btn-bakim").onclick = () => {')],
+        # INC-C-23: panel açılırken yerleşim gözlemcisi iki kare bastırılır (davranış test_R4C_…)
+        [
+            "let panelAciliyor = false;",
+            d.fonksiyon(h, "function panelAcilisiniKoru()"),
+            d.atama(h, '$("btn-bakim").onclick = () => {'),
+        ],
         tmp_path,
         ad="ux062c",
     )

@@ -26,7 +26,7 @@ pytestmark = pytest.mark.skipif((_NODE is None) and not capraz.ZORUNLU, reason="
 _DOM = r"""
 function eleman(tag) {
   return { tag, children: [], hidden: false, disabled: false, className: "", _t: "", onclick: null,
-    appendChild(c) { this.children.push(c); return c; },
+    appendChild(c) { this.children.push(c); return c; }, querySelector() { return null; },
     set textContent(v) { this._t = v; if (v === "") this.children = []; }, get textContent() { return this._t; } };
 }
 globalThis.document = { createElement: eleman };

@@ -326,6 +326,14 @@ def _kutu_yazicilari() -> list[str]:
         d.varsa_islev(h, "function kutuNotu()"),
         d.varsa_islev(h, "function kutuBeklerkenDoldu(onceki)"),
         d.varsa_islev(h, "function fwBekleyeniDene()"),
+        # INC-C-23 (G5b-6): yanıtlanacak kart var mı · "İzin ver" başarısı
+        d.varsa_islev(h, "function kutudaKart()"),
+        d.varsa_islev(h, "function fwUyariKaldir()"),
+        # indirme kartının (Devam et / İptal) düğmeleri + "güncellemeden vazgeçildi" sonucu
+        d.fonksiyon(h, "function bgButonlariYaz()"),
+        d.fonksiyon(h, "function bgDenetimKur(box)"),
+        d.fonksiyon(h, "function bgTemizle()"),
+        d.fonksiyon(h, "function prefetchSonucIsle(r)"),
     ]
 
 
@@ -592,7 +600,10 @@ def _hata_parcalari() -> list[str]:
             d.varsa_islev(h, "function bakimYoluVarsaAc(metin)"),
             d.varsa_islev(h, "function onarimYoluSoyler(metin)"),
             d.varsa_islev(h, "function hataGorunsun()"),
-            d.varsa_satir(h, "new ResizeObserver(() => hataGorunsun())"),
+            "let panelAciliyor = false;",
+            d.varsa_islev(h, "function panelAcilisiniKoru()"),
+            d.varsa_satir(h, "new ResizeObserver("),
+            d.atama(h, '$("btn-bakim").onclick = () => {'),
         ]
     )
 
@@ -647,8 +658,8 @@ def test_INC_C20_kaynak_SOZLESMESI_gozlemci_HATA_kutusunun_USTUNDEKI_kutulari_iz
     """Tamamlayıcı: gözlemci #error'un ÜSTÜNDEKİ her kutuyu izler (Hazır bölümü — panel / depolama / yedek kartı dahil —, #paylasim, #notice);
     DOM sırası değişirse (ör. #error üste taşınırsa) bu sözleşme yeniden düşünülmeli."""
     h = d.ham()
-    satir = d.varsa_satir(h, "new ResizeObserver(() => hataGorunsun())")
-    assert satir, "INC-C-20: hata kutusunu görünür tutan yerleşim gözlemcisi yok"
+    satir = d.varsa_satir(h, "new ResizeObserver(")
+    assert satir and "hataGorunsun(" in satir, "INC-C-20: hata kutusunu görünür tutan yerleşim gözlemcisi yok"
     for kutu in ("s-ready", "paylasim", "notice"):
         assert f'"{kutu}"' in satir, f"INC-C-20: gözlemci #{kutu}'yi izlemiyor: {satir}"
     sira = [h.index(s) for s in ('<section id="s-ready"', '<div id="paylasim"', '<div id="notice"', '<div id="error"')]
@@ -676,7 +687,18 @@ _C21_GELEN = {
         '($("onay-hayir") || { onclick: clearNotice }).onclick();',
         "onayBaslik",
     ),
-    "rtBlocked": ("sonBildirim = 'durduruldu'; notice(t().rtBlocked);", "clearNotice();", "rtBlocked"),
+    # INC-C-23 (C-G5L3-4): duraklatılmış indirme kartı (Devam et / İptal) da korunur; İptal'in sonucu düğmesiz not → uyarı onun ALTINA gelir
+    "indirme_karti": (
+        "prefetchDuraklatildi = true; bgDuraklatildiYaz();",
+        'prefetchDuraklatildi = false; prefetchSonucIsle({ status: "cancelled" });',
+        "rtBgPaused",
+    ),
+}
+# Düğmesiz KALICI bilgi notları: kullanıcının kapatacağı düğme, onları kaldıran bir yol yok.
+_C23_NOTLAR = {
+    "rtBlocked": ("sonBildirim = 'durduruldu'; notice(t().rtBlocked);", "rtBlocked"),
+    "luReady": ('notice(tf("luReady", { surum: "9.9.9" }));', "luReady"),
+    "rtBgDone": ('prefetchSonucIsle({ status: "prefetched" });', "rtBgDone"),
 }
 
 
@@ -784,7 +806,7 @@ def test_KRITIK_INC_C21_bekleyen_uyari_YALNIZ_hazirda_akis_YOKKEN_ve_kutu_BOSKEN
   await bekletilmis(false, { engelli: true }); CEVAP.firewall_durumu = { engelli: true }; const n0 = fwSorgu();
   EKRAN = "s-install"; clearNotice(); await sifirZaman(); OUT.baskaEkran = [fwSorgu() - n0, durum().bildirim];
   EKRAN = "s-ready"; busy = true; clearNotice(); await sifirZaman(); OUT.mesgul = [fwSorgu() - n0, durum().bildirim]; busy = false;
-  clearNotice(); notice("YENI-NOT"); await sifirZaman(); OUT.yeniden = [fwSorgu() - n0, durum().bildirim];
+  clearNotice(); onayKartiGoster({ toplamBayt: 1 }); await sifirZaman(); OUT.yeniden = [fwSorgu() - n0, !!$("onay-evet")];
   clearNotice(); await sifirZaman(); OUT.sonunda = [fwSorgu() - n0, durum().bildirim];
   // sorun bu arada çözüldü → yeniden sorgu temiz → çizilmez
   clearNotice(); await bekletilmis(false, { engelli: true }); CEVAP.firewall_durumu = { gereksiz: true };
@@ -801,7 +823,7 @@ def test_KRITIK_INC_C21_bekleyen_uyari_YALNIZ_hazirda_akis_YOKKEN_ve_kutu_BOSKEN
     assert out["baskaEkran"] == [0, None] and out["mesgul"] == [0, None], (
         f"uyarı Hazır dışında / akış sürerken çizildi: {out}"
     )
-    assert out["yeniden"] == [0, "YENI-NOT"], f"kutu yeniden yazılmışken uyarı onu sildi: {out}"
+    assert out["yeniden"] == [0, True], f"kutu yeniden güncelleme sorusuna geçmişken uyarı onu sildi: {out}"
     assert out["sonunda"][0] == 1 and x["fwEngel"] in (out["sonunda"][1] or ""), (
         f"INC-C-21: bekleyen uyarı hiç gelmedi: {out}"
     )
@@ -1020,3 +1042,281 @@ def test_INC_C23_IZIN_VER_UAC_surerken_gelen_karti_basarida_SILMEZ(tmp_path, dil
         f"INC-C-23: UAC başarısı bu arada gelen güncelleme sorusunu sildi: {out}"
     )
     assert out["tekBasina"] is None, f"uyarı tek başınayken başarıda kutu boşalmadı: {out}"
+
+
+# ── INC-C-23 (i)–(iii) + C-G5L3-4 (R243 erken inceleme C:G5-L3): düğmesiz bilgi notu kalıcı — onu kaldıran bir yol olmadığı için bekleyen uyarı
+# o oturumda gelmiyordu. Not KALIR, uyarı ALTINA eklenir; bekleyen uyarı `notice()` yazımında da denenir; yalnız yanıtlanacak kart (güncelleme
+# sorusu · indirme), "İnternet yok" ve yedek notu bekletir.
+_C23_KUTU = """
+const cocuklar = () => $("notice").children.map((c) => c.className);
+const izinDugmesi = () => $("notice").querySelectorAll("button").find((b) => b.textContent === t().fwIzinVer);
+const bekletilmis = async (arg, yanit) => { CEVAP.firewall_durumu = "ertele"; const k = firewallKontrol(arg); await bekle();
+  onayKartiGoster({ toplamBayt: 1 }); coz("firewall_durumu", yanit); await k; await bekle(); CEVAP.firewall_durumu = yanit; };
+"""
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+@pytest.mark.parametrize("sira", ["beklerken_gelir", "once_durur"])
+@pytest.mark.parametrize("gelen", sorted(_C23_NOTLAR))
+def test_KRITIK_INC_C23_dugmesiz_NOT_KALIR_guvenlik_duvari_uyarisi_ALTINA_gelir(tmp_path, gelen, sira, dil):
+    yaz, anahtar = _C23_NOTLAR[gelen]
+    once, arada = (yaz, "") if sira == "once_durur" else ("", yaz)
+    out = d.kos(
+        _GOZ
+        + _SIFIR
+        + _C23_KUTU
+        + f"""
+  {once}
+  CEVAP.firewall_durumu = "ertele"; const k = firewallKontrol(true); await bekle();
+  {arada} OUT.not = durum().bildirim;
+  globalThis.KAYDIRILAN = []; coz("firewall_durumu", {{ kural_yok: true }}); await k; await bekle(); await sifirZaman();
+  OUT.sonra = durum().bildirim; OUT.cocuk = cocuklar(); OUT.sorgu = fwSorgu();
+  OUT.kaydir = globalThis.KAYDIRILAN.filter((k) => k[0] === "notice");
+  CEVAP.firewall_durumu = {{ kural_yok: true }}; await firewallKontrol(true); await bekle(); OUT.ikinci = cocuklar();   // yeniden çizilir, çoğalmaz
+  CEVAP.firewall_kurali_ekle = null; await izinDugmesi().onclick(); await bekle(); await sifirZaman(); OUT.izin = durum().bildirim;
+""",
+        _c21_fw_parcalari(),
+        tmp_path,
+        dil=dil,
+        ad="c23n",
+    )
+    x = _katalog(dil)
+    parca = x[anahtar].split("{")[0]
+    assert parca and parca in (out["not"] or ""), f"düzenek notu kuramadı: {out}"
+    s = out["sonra"] or ""
+    assert parca in s, f"INC-C-23: güvenlik duvarı uyarısı kalıcı notu ({gelen}) sildi: {out}"
+    assert x["fwKuralYok"] in s and x["fwIzinVer"] in s, f"INC-C-23: uyarı o oturumda gelmedi (kutuda {gelen}): {out}"
+    assert out["cocuk"] == ["nmsg", "fw-uyari"] and s.index(parca) < s.index(x["fwKuralYok"]), (
+        f"uyarı notun ALTINDA değil: {out}"
+    )
+    assert out["sorgu"] == 1, f"durum gereksiz yere yeniden soruldu: {out}"
+    assert out["kaydir"] == [["notice", "nearest"]], f"uyarının düğmesi görünür alana getirilmedi: {out}"
+    assert out["ikinci"] == ["nmsg", "fw-uyari"], f"uyarı ikinci kez eklendi: {out}"
+    assert out["izin"] == out["not"], f"'İzin ver' başarısında not da silindi / uyarı kaldı: {out}"
+
+
+@_node_gerek
+def test_KRITIK_INC_C23_bekleyen_uyari_NOT_yazilinca_da_denenir_AG_ve_YEDEK_notu_bekletir(tmp_path):
+    """(iii) + (ii): kartın yerine düğmesiz not gelirse (kart `clearNotice`'siz gider) bekleyen uyarı onun altına gelir; "İnternet yok" ve yedek
+    notu bekletir (uyarı onları silmez), onlar kalkınca gelir."""
+    out = d.kos(
+        _GOZ
+        + _SIFIR
+        + _C23_KUTU
+        + """
+  await bekletilmis(false, { engelli: true }); let n = fwSorgu();
+  notice(t().rtBlocked); await sifirZaman(); OUT.not = [fwSorgu() - n, durum().bildirim, cocuklar()];
+  clearNotice(); await sifirZaman(); clearNotice(); fwBekleyen = null;
+  await bekletilmis(false, { engelli: true }); n = fwSorgu();
+  agNotuYaz(t().offlineReady); await sifirZaman(); OUT.ag = [fwSorgu() - n, durum().bildirim];
+  agNotunuKaldir(); await sifirZaman(); OUT.agSonra = [fwSorgu() - n, durum().bildirim];
+  clearNotice(); fwBekleyen = null; await bekletilmis(false, { engelli: true }); n = fwSorgu();
+  yedekNotuCiz({ yol: null, erisilebilir: false }); fwBekleyeniDene(); await sifirZaman(); OUT.yedek = [fwSorgu() - n, durum().bildirim];
+  clearNotice(); await sifirZaman(); OUT.yedekSonra = [fwSorgu() - n, durum().bildirim];
+""",
+        _c21_fw_parcalari(),
+        tmp_path,
+        ad="c23y",
+    )
+    x = _katalog("tr")
+    n, b, c = out["not"]
+    assert n == 1 and b.startswith(x["rtBlocked"]) and x["fwEngel"] in b and c == ["nmsg", "fw-uyari"], (
+        f"INC-C-23 (iii): not yazılınca bekleyen uyarı denenmedi: {out}"
+    )
+    assert out["ag"] == [0, x["offlineReady"]], f"'İnternet yok' notu bekletmedi: {out}"
+    assert out["agSonra"][0] == 1 and x["fwEngel"] in (out["agSonra"][1] or ""), f"ağ dönünce uyarı gelmedi: {out}"
+    assert out["yedek"][0] == 0 and x["backupSameDisk"] in out["yedek"][1], f"yedek notu bekletmedi: {out}"
+    assert out["yedekSonra"][0] == 1 and x["fwEngel"] in (out["yedekSonra"][1] or ""), (
+        f"yedek notundan sonra uyarı gelmedi: {out}"
+    )
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C23_DURAKLATILMIS_indirme_karti_BASLAT_sonrasi_uyariyla_KAYBOLMAZ(tmp_path, dil):
+    """C-G5L3-4 (SHP-1: "Devam et + İptal her zaman görünür"): indirme duraklatılmış, kart kutuda → "Başlat" → kural yok. Uyarı kutuyu devralıp
+    kartı söküyordu; duraklatılmışken yoklama durduğu için kart o oturumda geri gelmiyordu. Kart gidince (İptal) uyarı gelir."""
+    out = d.kos(
+        _GOZ
+        + _SIFIR
+        + _C23_KUTU
+        + """
+  prefetchDuraklatildi = true; bgDuraklatildiYaz();
+  CEVAP.firewall_durumu = { kural_yok: true }; CEVAP.start_installed = { status: "ok" };
+  await $("btn-start").onclick(); await bekle(); await sifirZaman();
+  OUT.baslat = [!!$("bg-pause") && gorunur($("bg-pause")), !!$("bg-cancel") && gorunur($("bg-cancel")), durum().bildirim];
+  prefetchDuraklatildi = false; prefetchSonucIsle({ status: "cancelled" }); await sifirZaman(); OUT.iptal = [cocuklar(), durum().bildirim];
+""",
+        _c21_fw_parcalari(),
+        tmp_path,
+        dil=dil,
+        ad="c23d",
+    )
+    x = _katalog(dil)
+    devam, iptal, b = out["baslat"]
+    assert devam and iptal and x["rtBgPaused"] in (b or "") and x["fwKuralYok"] not in b, (
+        f"C-G5L3-4: güvenlik duvarı uyarısı duraklatılmış indirmenin Devam et / İptal kartını sildi: {out}"
+    )
+    c, b = out["iptal"]
+    assert c == ["nmsg", "fw-uyari"] and x["rtBgCancelled"] in b and x["fwKuralYok"] in b, (
+        f"kart gidince uyarı gelmedi: {out}"
+    )
+
+
+@_node_gerek
+def test_INC_C23_yuzdesi_GELMEMIS_indirme_de_bekletir_bitince_uyari_gelir(tmp_path):
+    """İndirme yeni başladı: not yazıldı, ilk ilerleme (düğmeler) henüz yok — uyarı araya girip çubuğun ÜSTÜNDE kalmaz; bitince gelir."""
+    out = d.kos(
+        _GOZ
+        + _SIFIR
+        + _C23_KUTU
+        + """
+  notice(t().rtBg); prefetchTimer = 1;                          // startPrefetchPoll'un kurduğu durum
+  CEVAP.firewall_durumu = { engelli: true }; await firewallKontrol(false); await sifirZaman(); OUT.surerken = durum().bildirim;
+  stopPrefetchPoll(); prefetchSonucIsle({ status: "prefetched" }); await sifirZaman(); OUT.bitince = [cocuklar(), durum().bildirim];
+""",
+        _c21_fw_parcalari(),
+        tmp_path,
+        ad="c23p",
+    )
+    x = _katalog("tr")
+    assert out["surerken"] == x["rtBg"], f"uyarı süren indirmenin kartına karıştı: {out}"
+    assert out["bitince"][0] == ["nmsg", "fw-uyari"] and out["bitince"][1].startswith(x["rtBgDone"]), out
+
+
+@_node_gerek
+def test_KRITIK_INC_C23_EKRANDAKI_uyariyi_kaldiran_kart_ya_da_nottan_sonra_uyari_KAYBOLMAZ(tmp_path):
+    """Ters sıra (GEÇ GELEN VERİ): uyarı ÖNCE çizildi, güncelleme sorusu / bilgi notu SONRA geldi → uyarı yeniden bekler (kural-yok bayrağıyla)
+    ve kart kapanınca / notun altına gelir; "İzin ver"den sonra bekleyen kalmaz."""
+    out = d.kos(
+        _GOZ
+        + _SIFIR
+        + _C23_KUTU
+        + """
+  CEVAP.firewall_durumu = { kural_yok: true }; await firewallKontrol(true); await bekle(); OUT.uyari = durum().bildirim;
+  await firewallKontrol(true); await bekle(); const m0 = fwSorgu(); fwBekleyeniDene(); await sifirZaman(); OUT.cizildi = fwSorgu() - m0;
+  onayKartiGoster({ toplamBayt: 1 }); await sifirZaman(); OUT.kart = !!$("onay-evet");
+  $("onay-hayir").onclick(); await sifirZaman(); OUT.kapaninca = durum().bildirim;
+  notice(t().rtBgDone); await sifirZaman(); OUT.not = cocuklar();
+  // "İzin ver" sürerken kart gelir, sonra başarı: kural eklendi → bekleyen uyarı da düşer
+  CEVAP.firewall_kurali_ekle = "ertele"; izinDugmesi().onclick(); await bekle();
+  onayKartiGoster({ toplamBayt: 1 }); coz("firewall_kurali_ekle", null); await bekle(); const n = fwSorgu();
+  $("onay-hayir").onclick(); await sifirZaman(); OUT.izinli = [fwSorgu() - n, durum().bildirim];
+""",
+        _c21_fw_parcalari(),
+        tmp_path,
+        ad="c23t",
+    )
+    x = _katalog("tr")
+    assert x["fwKuralYok"] in (out["uyari"] or "") and out["kart"], out
+    assert out["cizildi"] == 0, f"uyarı EKRANDAYKEN bekleyen sayılıp durum yeniden soruldu: {out}"
+    assert x["fwKuralYok"] in (out["kapaninca"] or ""), f"INC-C-23: kart kapanınca önce duran uyarı geri gelmedi: {out}"
+    assert out["not"] == ["nmsg", "fw-uyari"], f"INC-C-23: bilgi notu ekrandaki uyarıyı yuttu: {out}"
+    assert out["izinli"] == [0, None], f"kural eklendikten sonra uyarı yeniden soruldu: {out}"
+
+
+@_node_gerek
+def test_KRITIK_INC_C29_P3_UAC_surerken_YENIDEN_cizilen_uyari_da_basarida_KALKAR(tmp_path):
+    """G5b6a-P3 (INC-C-23 gerilemesi): UAC açıkken arka plan akışı uyarıyı yeniden çizerse (yeni düğüm) başarı yalnız kopmuş düğümü kaldırıyor,
+    kural eklenmişken "İzin ver"li bayat uyarı kalıyordu."""
+    out = d.kos(
+        _GOZ
+        + _SIFIR
+        + _C23_KUTU
+        + """
+  CEVAP.firewall_durumu = { engelli: true }; await firewallKontrol(false); await bekle();
+  CEVAP.firewall_kurali_ekle = "ertele"; izinDugmesi().onclick(); await bekle();
+  await firewallKontrol(true); await bekle(); OUT.yeniden = durum().bildirim;
+  coz("firewall_kurali_ekle", null); await bekle(); await sifirZaman(); OUT.sonra = [durum().bildirim, $("notice").hidden];
+  // UAC reddi: ileti kalır, düğme yeniden basılabilir
+  await firewallKontrol(true); await bekle(); const b = izinDugmesi(); CEVAP.firewall_kurali_ekle = "ertele"; b.onclick(); await bekle();
+  OUT.basili = b.disabled; reddet("firewall_kurali_ekle", "UAC reddedildi"); await bekle(); OUT.ret = [b.disabled, durum().bildirim];
+""",
+        _c21_fw_parcalari(),
+        tmp_path,
+        ad="c29p3",
+    )
+    x = _katalog("tr")
+    assert x["fwEngel"] in (out["yeniden"] or ""), out
+    assert out["sonra"] == [None, True], f"P3: kural eklendi ama 'İzin ver'li bayat uyarı kaldı: {out}"
+    assert out["basili"] is True and out["ret"][0] is False and "UAC reddedildi" in out["ret"][1], out
+
+
+# ── INC-C-23 yazar (b): kullanıcı "Ayarlar"ı KENDİSİ açınca panel görünür alana kaydırılır; panelin büyüttüğü yerleşim gözlemciyi tetikleyip hatayı
+# yeniden alta hizalıyordu (Onar / Kaldır satırı üstten kesiliyordu).
+@_node_gerek
+def test_KRITIK_INC_C23_AYARLAR_acilirken_gozlemci_HATAYI_iki_kare_hizalamaz_sonra_yine_hizalar(tmp_path):
+    out = d.kos(
+        _GOZ
+        + """
+  const KARE = []; globalThis.requestAnimationFrame = (f) => { KARE.push(f); return KARE.length; };
+  const kare = () => { for (const f of KARE.splice(0)) f(); };
+  const k = () => { const r = (globalThis.KAYDIRILAN || []).map((x) => x[0]); globalThis.KAYDIRILAN = []; return r; };
+  $("bakim").hidden = true; $("error").hidden = true; fail("HATA"); OUT.fail = k();
+  $("btn-bakim").onclick(); OUT.ac = k();
+  yerlesimDegisti("s-ready"); OUT.ayniKare = k();                       // panel yerleşimi büyüttü
+  kare(); yerlesimDegisti("s-ready"); OUT.birinciKare = k();
+  kare(); yerlesimDegisti("s-ready"); OUT.sonra = k();                 // GEÇ gelen satır / kart yine hizalatır
+  $("btn-bakim").onclick(); OUT.kapa = [$("bakim").hidden, KARE.length, k()]; yerlesimDegisti("s-ready"); OUT.kapaninca = k();
+  $("btn-bakim").onclick(); k(); fail("YENI-HATA"); OUT.yeniHata = k();  // panel açılırken YENİ hata gelirse yine görünür alana getirilir
+""",
+        _hata_parcalari(),
+        tmp_path,
+        ad="c23b",
+    )
+    assert out["fail"] == ["error"], out
+    assert out["ac"] == ["bakim"], f"açılan panel görünür alana getirilmedi: {out}"
+    assert out["ayniKare"] == [] and out["birinciKare"] == [], (
+        f"INC-C-23: panel açılırken hata yeniden hizalandı: {out}"
+    )
+    assert out["sonra"] == ["error"], f"bastırma kalıcı oldu (INC-C-20 geri açıldı): {out}"
+    assert out["kapa"] == [True, 0, []] and out["kapaninca"] == ["error"], f"panel KAPANIRKEN bastırma kuruldu: {out}"
+    assert out["yeniHata"] == ["error"], out
+
+
+def test_INC_C22_UI3_AYARLAR_dugmesi_acik_kapali_durumu_GORUNUR_aria_expanded_tek_kaynak():
+    """Hata gelince panel kendiliğinden açılıyor; düğme aynı göründüğü için kullanıcı "Ayarlar"a basıp onu KAPATIYORDU. Ok (ekran okuyucuya
+    kapalı) aria-expanded'e bağlı döner — ikinci bir durum bayrağı yok. Görünüm başsız Edge'de ölçüldü (rapor)."""
+    h = d.ham()
+    dugme = h[h.index('<button class="link" id="btn-bakim"') :]
+    dugme = dugme[: dugme.index("</button>")]
+    ok = re.search(r'<svg class="icon acilir"[^>]*>', dugme)
+    assert ok and 'aria-hidden="true"' in ok.group(0), f"'Ayarlar' düğmesinde açılır oku yok: {dugme}"
+    stil = h[: h.index("</style>")]
+    acik = re.findall(r'#btn-bakim\[aria-expanded="true"\]([^{]*)\{([^}]*)\}', stil)
+    assert any(".acilir" in s and "rotate(180deg)" in g for s, g in acik), acik
+    assert any(not s.strip() and "color:" in g for s, g in acik), acik
+    assert "prefers-reduced-motion" in stil[stil.index("#btn-bakim .acilir") :][:900], (
+        "ok dönüşü hareket azaltmaya uymuyor"
+    )
+
+
+@_node_gerek
+@pytest.mark.parametrize("kart", ["onay", "indirme"])
+def test_KRITIK_INC_C29_P1_secim_ekranindayken_cizilen_KART_hazira_DONUNCE_gorunur_alana_gelir(tmp_path, kart):
+    """C-G5b6a-P1 (GEÇ GELEN VERİ): 6 saatlik tur güncelleme sorusunu "Profilleri değiştir"deyken çizer — kaydırılmaz (INC-C-10). "Geri" ile
+    Hazır'a dönünce depolama satırı yeniden çizilmediğinden kimse kaydırmıyor, "Güncelle" / "Devam et" alt çubuğun arkasında kalıyordu."""
+    ciz = {
+        "onay": "onayKartiGoster({ toplamBayt: 1 });",
+        "indirme": "prefetchDuraklatildi = true; bgDuraklatildiYaz();",
+    }[kart]
+    out = d.kos(
+        _GOZ
+        + _SIFIR
+        + f"""
+  const k = () => {{ const r = (globalThis.KAYDIRILAN || []).filter((x) => x[0] === "notice"); globalThis.KAYDIRILAN = []; return r; }};
+  show("s-ready"); k(); $("btn-change").onclick(); await bekle();
+  {ciz} OUT.secimde = [EKRAN, k()];
+  $("btn-sel-cancel").onclick(); await bekle(); OUT.donuste = [EKRAN, k()];
+  clearNotice(); k(); show("s-select"); show("s-ready"); OUT.kartYok = k();
+""",
+        _c23_parcalari() + [d.fonksiyon(d.ham(), "function eylemKartiGorunsun()")],
+        tmp_path,
+        ad="c29p1",
+    )
+    assert out["secimde"] == ["s-select", []], f"INC-C-10: seçim ekranında sayfa kaydırıldı: {out}"
+    assert out["donuste"] == ["s-ready", [["notice", "nearest"]]], (
+        f"C-P1: dönüşte kartın düğmeleri görünür alana gelmedi: {out}"
+    )
+    assert out["kartYok"] == [], f"kart yokken sayfa kaydırıldı: {out}"

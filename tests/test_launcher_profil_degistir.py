@@ -161,7 +161,7 @@ class El {{
   getAttribute(k) {{ return this.attrs[k]; }}
   append(...cs) {{ for (const c of cs) this.children.push(c); }}
   appendChild(c) {{ this.children.push(c); return c; }}
-  querySelector() {{ return new El("i"); }}
+  querySelector(s) {{ return s === ".fw-uyari" ? null : new El("i"); }}  // INC-C-23: kutuda güvenlik duvarı uyarısı yok
 }}
 const document = {{ createElement: (tag) => new El(tag), documentElement: {{ lang: "" }}, createTextNode: (s) => {{ const e = new El("#text"); e._t = s; return e; }} }};
 const _el = {{}};

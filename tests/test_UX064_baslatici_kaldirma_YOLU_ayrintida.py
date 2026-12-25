@@ -97,3 +97,14 @@ def test_INC_C18_ayrinti_ACILIR_OKU_gorunur_kapali_ve_acik():
     assert re.search(r"\.ayrinti summary\s*\{[^}]*display:\s*flex", stil), (
         "düzen değişti — ok kuralı yeniden değerlendirilmeli"
     )
+
+
+def test_INC_C29_P3_ayrinti_oku_EKRAN_OKUYUCUDA_okunmaz():
+    """C-G5b6a-P3 (erişilebilirlik): CSS `content` metni ekran okuyucuya okunur ("siyah küçük üçgen, Ayrıntı"); açık / kapalı durumunu <details>
+    zaten bildirir. `content: "…" / ""` okunan karşılığı BOŞ verir (WebView2 / Chromium 77+; başsız Edge'de ok yine çiziliyor — rapor)."""
+    h = (KOK / "launcher" / "app" / "ui" / "index.html").read_text(encoding="utf-8")
+    stil = h[h.index("<style") : h.index("</style>")]
+    oklar = re.findall(r"\.ayrinti(?:\[open\])? summary::before\s*\{[^}]*content:([^;]+);", stil)
+    assert len(oklar) == 2, oklar
+    for o in oklar:
+        assert re.fullmatch(r'\s*"[▸▾]"\s*/\s*""\s*', o), f"ok ekran okuyucuya okunuyor: {o!r}"

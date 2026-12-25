@@ -55,17 +55,24 @@ fn KRITIK_INC_C12_uretim_yolu_kart_YOKSA_45_sn_BEKLEMEZ() {
 
 #[test]
 fn INC_C12_kart_varligi_sistemden_PEMF_STM_PORT_u_okur() {
-    // INC-C-18 (C-G5L T5): yoklama düşerse `auto` da `Bilinmiyor` verir ve test BOŞA geçerdi → önce GERÇEK yoklamanın çalıştığı ve `auto`
-    // kuralının bu makinede kesin (Var / Yok) karar verdiği doğrulanır; ancak o zaman SIM'in Bilinmiyor'u ortam değişkeninin OKUNDUĞUNU kanıtlar.
-    #[cfg(windows)]
-    {
-        let portlar = backend::seri_portlari_kos_sureli("powershell", Duration::from_secs(30));
-        assert!(portlar.is_some(), "GERÇEK seri port yoklaması çalışmadı — aşağıdaki iddia boşa geçerdi");
-        assert_ne!(backend::kart_varligi(None, portlar.as_deref()), KartVarligi::Bilinmiyor, "auto kuralı kesin karar vermedi");
+    // INC-C-18 (C-G5L T5) → INC-C-29 (C:G5b-6a T1): yoklama düşerse `auto` da `Bilinmiyor` verir ve test BOŞA geçerdi. Eski bekçi AYRI, 30 sn'lik
+    // bir yoklamayı doğruluyordu; üretimin 3 sn sınırlı yoklaması yükte düşse `PEMF_STM_PORT`'u okumayan kod da yeşildi. Artık ön koşul AYNI
+    // üretim yolunda ölçülür: değişken YOKKEN kesin karar (Var / Yok) → SIM → yine kesin karar. Arada yoklama düşerse tur sayılmaz, yinelenir.
+    let env = pemf_launcher_core::install::ENV_STM_PORT;
+    std::env::remove_var(env);
+    let mut sim = None;
+    for _ in 0..if cfg!(windows) { 10 } else { 1 } {
+        let once = backend::kart_varligi_sistemden();
+        // Seri olmayan hedef (simülatör) → bilinemez → beklenir; ortam değişkeni okunmasaydı `auto` kuralı uygulanırdı (Var / Yok).
+        std::env::set_var(env, "SIM");
+        let k = backend::kart_varligi_sistemden();
+        std::env::remove_var(env);
+        let sonra = backend::kart_varligi_sistemden();
+        if !cfg!(windows) || (once != KartVarligi::Bilinmiyor && sonra != KartVarligi::Bilinmiyor) {
+            sim = Some(k);
+            break;
+        }
     }
-    // Seri olmayan hedef (simülatör) → bilinemez → beklenir; ortam değişkeni okunmasaydı `auto` kuralı uygulanırdı (Var / Yok).
-    std::env::set_var(pemf_launcher_core::install::ENV_STM_PORT, "SIM");
-    let k = backend::kart_varligi_sistemden();
-    std::env::remove_var(pemf_launcher_core::install::ENV_STM_PORT);
+    let k = sim.expect("üretim yolunun seri port yoklaması 10 turda kesin karar vermedi — aşağıdaki iddia boşa geçerdi");
     assert_eq!(k, KartVarligi::Bilinmiyor, "PEMF_STM_PORT=SIM okunmadı (auto kuralı uygulandı)");
 }

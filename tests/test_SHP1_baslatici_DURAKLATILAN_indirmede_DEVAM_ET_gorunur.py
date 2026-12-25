@@ -522,6 +522,43 @@ def test_KRITIK_INC_C18_iptalden_sonra_YENI_manifestle_ZORUNLU_guncelleme_BASTIR
 
 
 @_node_gerek
+def test_KRITIK_INC_C29_T2_iptalden_sonra_YENI_indirme_DURAKLATILDIYSA_yeni_ZORUNLU_onu_EZMEZ(tmp_path):
+    """INC-C-29 (C:G5b-6a T2 — INC-C-18 C-G5L-4'ün ikinci yanı, testi yoktu): İptal (M1) → "Güncelle" dışı koldan yeni indirme (tryRuntimeUpdate
+    `!plan.cached`, `prefetchIptalManifesti`'ni SIFIRLAMAZ) → Duraklat → M2 manifestiyle ZORUNLU güncelleme gelir. Kullanıcının Duraklat kararı ve
+    Devam et / İptal kartı korunur (yeniden indirme başlatılmaz); duraklatma kalkınca zorunlu güncelleme uygulanır."""
+    h = d.ham()
+    ek = [
+        d.fonksiyon(h, "async function guncellemeyiDegerlendir(info)"),
+        d.fonksiyon(h, "async function tryRuntimeUpdate()"),
+        "function guncellemeyiUygula(oz, kip) { (globalThis.UYGULA ||= []).push(kip); }",
+        "let onayAkisiSuruyor = false, sonOnaySorusu = 0, pausedOp = false; async function durdurulanUygulamayiBaslat() {}",
+    ]
+    out = d.kos(
+        _KART
+        + _CTL
+        + """
+  const surdur = await indirVeDuraklat();                              // manifest {"m":1}
+  $("bg-cancel").onclick(); await bekle(); await KAYIT.onay[0].cb(); await bekle(); OUT.iptal = [prefetchIptalManifesti, prefetchDuraklatildi];
+  CEVAP.check_runtime_update = { needed: true, cached: false }; CEVAP.prefetch_runtime_update = "ertele"; surdur(ILERLEME(0.1));
+  await tryRuntimeUpdate(); await bekle(); await aralikTik();
+  await $("bg-pause").onclick(); await bekle(); coz("prefetch_runtime_update", { status: "paused" }); await bekle(); OUT.dur = kart();
+  CEVAP.guncelleme_ozeti = { karar: "zorunlu" }; manifestRaw = '{"surum":"2.4.4"}'; globalThis.UYGULA = [];
+  await guncellemeyiDegerlendir(null); OUT.duraklatilmisken = globalThis.UYGULA.slice(); OUT.kart = kart();
+  prefetchDuraklatildi = false; await guncellemeyiDegerlendir(null); OUT.sonra = globalThis.UYGULA.slice();
+""",
+        _parcalar() + ek,
+        tmp_path,
+        dil="tr",
+        ad="inc29t2",
+    )
+    assert out["iptal"] == ['{"m":1}', False], f"düzenek iptal kararını kuramadı: {out}"
+    assert out["dur"]["devam"] and out["dur"]["devam"]["gorunur"], f"düzenek yeni indirmeyi duraklatamadı: {out}"
+    assert out["duraklatilmisken"] == [], f"T2: kullanıcının DURAKLATTIĞI indirme yeni zorunlu turla ezildi: {out}"
+    assert out["kart"] == out["dur"], f"Devam et / İptal kartı değişti: {out}"
+    assert out["sonra"] == ["zorunlu"], f"duraklatma kalkınca zorunlu güncelleme bastırıldı: {out}"
+
+
+@_node_gerek
 def test_KRITIK_INC_C18_BASLAT_surerken_onayli_indirme_onceki_IPTAL_bayragina_takilmaz(tmp_path):
     """C-G5L-5: INC-C-8'in `busy` istisnası ön plandaki akışın kurulum kilidini TUTTUĞUNU varsayıyordu; "Başlat" (start_installed) busy yapar
     ama kilit / denetim bayrağı tutmaz → Başlat sürerken onay kartında "Güncelle" önceki iptalden kalan CANCEL'ı sıfırlamıyor, indirme

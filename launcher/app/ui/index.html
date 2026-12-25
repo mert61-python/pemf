@@ -223,6 +223,12 @@
       .gunc-adimlar li.bekliyor { opacity: .45; }
       .link.danger:hover { color: var(--err); }
       .link .icon { width: 15px; height: 15px; }
+      /* INC-C-22 (C-G5L2-UI-3): "Ayarlar" panelinin AÇIK / KAPALI durumu görünür — hata gelince panel kendiliğinden açılıyor (INC-C-15),
+         düğme aynı göründüğü için kullanıcı "Ayarlar"a basıp onu KAPATIYORDU. Durum tek yerden: aria-expanded. */
+      #btn-bakim .acilir { width: 12px; height: 12px; transition: transform 0.15s; }
+      #btn-bakim[aria-expanded="true"] { color: var(--fg); }
+      #btn-bakim[aria-expanded="true"] .acilir { transform: rotate(180deg); }
+      @media (prefers-reduced-motion: reduce) { #btn-bakim .acilir { transition: none; } }
 
       /* ---------- Giriş formu ---------- */
       /* body'de `user-select: none` var → INPUT'larda metin seçimi/kopyala-yapıştır ÇALIŞMAZDI. */
@@ -277,6 +283,8 @@
         padding: 8px 16px; border-radius: 9px; font-size: 12.5px; font-weight: 650;
         color: var(--fg); border: 1px solid var(--line2); background: var(--surface2); }
       #notice .nbtn:hover, #paylasim .nbtn:hover { border-color: var(--muted2); }
+      /* INC-C-23 (i): güvenlik duvarı uyarısı düğmesiz bilgi notunun ALTINA eklenir — iki ayrı ileti olduğu görünsün. */
+      #notice .nmsg + .fw-uyari { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line2); }
       /* ARKA PLAN indirme gostergesi (2026-08-16): kurulum ekranindaki .progress ile ayni dil,
          ama notun icine sigacak kadar kucuk. Ekrani ELE GECIRMEZ — kullanici uygulamayi kullanir. */
       #notice .bgline { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
@@ -382,9 +390,10 @@
       .ayrinti { margin: 4px 0 8px; font-size: 12.5px; color: var(--muted); }
       .ayrinti summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; }
       /* INC-C-18 (C-G5L-P5): `display: flex` WebView2'de <summary>'nin açılır okunu (list-item işareti) siler — "Ayrıntı" düz metin gibi
-         görünüyordu, korunan veri yolunun içinde olduğu anlaşılmıyordu. Ok elle: kapalı ▸ · açık ▾. */
-      .ayrinti summary::before { content: "▸"; display: inline-block; width: 1.1em; }
-      .ayrinti[open] summary::before { content: "▾"; }
+         görünüyordu, korunan veri yolunun içinde olduğu anlaşılmıyordu. Ok elle: kapalı ▸ · açık ▾. INC-C-29 (C-G5b6a-P3): `/ ""` — ok yalnız
+         görseldir, ekran okuyucu "siyah küçük üçgen, Ayrıntı" demez (açık / kapalı durumunu <details> zaten bildirir). */
+      .ayrinti summary::before { content: "▸" / ""; display: inline-block; width: 1.1em; }
+      .ayrinti[open] summary::before { content: "▾" / ""; }
       #confirm-ayrinti-metin { white-space: pre-line; overflow-wrap: anywhere; margin: 4px 0 0; }
       .modal .row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 7px 0;
         border-top: 1px solid var(--line); color: var(--muted); }
@@ -684,6 +693,7 @@
             <button class="link" id="btn-bakim" aria-expanded="false" aria-controls="bakim">
               <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
               <span id="t-bakim">Ayarlar</span>
+              <svg class="icon acilir" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
           </div>
           <div class="bakim" id="bakim" hidden>
@@ -971,6 +981,9 @@
         // INC-C-23 (C-G5L3-DG-1 / UI-1): Hazır'a DÖNÜŞ da bekleyen güvenlik duvarı uyarısını yeniden dener (tek tetik clearNotice'ti — kutu
         // seçim / kurulum ekranındayken boşaldıysa uyarı sonraki "Başlat"a erteleniyordu). Koşullar fwBekleyeniDene'de AYNEN (akış yok, kutu boş).
         if (id === "s-ready" && typeof fwBekleyeniDene === "function") fwBekleyeniDene();
+        // INC-C-29 (C-G5b6a-P1): seçim ekranındayken çizilen güncelleme sorusu / indirme kartı kaydırılmaz (INC-C-10); Hazır'a "Geri" ile dönünce
+        // depolama satırı yeniden çizilmediğinden kimse kaydırmıyor, düğmeler alt çubuğun arkasında kalıyordu.
+        if (id === "s-ready" && typeof eylemKartiGorunsun === "function") eylemKartiGorunsun();
         // INC-C-25 (R4a2-M4): seçim ekranının başlığı o anki KİPE göre (her giriş yolu — "Profilleri değiştir", kaldırma sonrası, ilk kurulum).
         if (id === "s-select" && typeof secimBasligiYaz === "function") secimBasligiYaz();
       }
@@ -1033,8 +1046,16 @@
         if (kutu.hidden || curScreen() !== "s-ready") return;
         if (typeof kutu.scrollIntoView === "function") kutu.scrollIntoView({ block: "nearest" });
       }
+      // INC-C-23: kullanıcı "Ayarlar"ı KENDİSİ açtı → panel görünür alana kaydırılır; panelin büyüttüğü yerleşim gözlemcisi iki kare boyunca hatayı
+      // hizalamaz (yoksa hata yeniden alta çekilip Onar / Kaldır satırı üstten kesiliyordu). Sonra GEÇ gelen satır / kart yine hizalatır.
+      let panelAciliyor = false;
+      function panelAcilisiniKoru() {
+        if (typeof requestAnimationFrame !== "function") return;
+        panelAciliyor = true;
+        requestAnimationFrame(() => requestAnimationFrame(() => { panelAciliyor = false; }));
+      }
       // INC-C-20: #error'un ÜSTÜNDEKİ kutular (Hazır bölümü — panel, depolama satırı, yedek kartı —, #paylasim, #notice) boyut değiştirince.
-      if (typeof ResizeObserver === "function") { const g = new ResizeObserver(() => hataGorunsun()); for (const id of ["s-ready", "paylasim", "notice"]) g.observe($(id)); }
+      if (typeof ResizeObserver === "function") { const g = new ResizeObserver(() => { if (!panelAciliyor) hataGorunsun(); }); for (const id of ["s-ready", "paylasim", "notice"]) g.observe($(id)); }
       /** INC-C-15 (R243 erken inceleme C:G5-L — C-G5L-2 / P1): Hazır ekranında kurtarma yolu olarak ‘Ayarlar’ › ‘Kurulumu onar’ diyen hata
        *  (geri alma tamamlanamadı · çekirdeğin GERİ ALINAMADI / önbellek iletileri) "Ayarlar" panelini AÇIK çizer — düğme UX-062'den beri
        *  kapalı panelde; cihaz doğrulanmamış sürümde kalmışken aranmasın. Yol katalogdaki GERÇEK adlarla eşleşir (iletiler onunla yazılır). */
@@ -1069,7 +1090,11 @@
         if (yedekNotuDurum && typeof yedekNotuKartaTasi === "function") yedekNotuKartaTasi(yedekNotuDurum);
         yedekNotuDurum = null; // kutu başka bir nota geçti → dil değişiminde yedek notu geri gelmesin
         agNotuGorunur = false;
-        const box = $("notice"); box.textContent = "";
+        const box = $("notice");
+        // INC-C-23: kutudaki güvenlik duvarı uyarısını SONRAKİ not kaldırıyorsa uyarı kaybolmaz, yeniden bekler (durum yeniden sorulur).
+        const fw = box.querySelector(".fw-uyari");
+        if (fw) fwBekleyen = { backendCalisti: fw.dataset.baslat === "1" };
+        box.textContent = "";
         return box;
       }
       /** Çevrimdışı bilgi kutusu — HATA DEĞİL. İsteğe bağlı "Tekrar dene" düğmesi taşır. */
@@ -1083,6 +1108,7 @@
           box.appendChild(b);
         }
         box.hidden = false;
+        if (typeof fwBekleyeniDene === "function") fwBekleyeniDene(); // INC-C-23 (iii): düğmesiz not kalıcı — bekleyen uyarı onun ALTINA gelir
       }
       function clearNotice() { kutuyuDevral().hidden = true; stopPrefetchPoll(); if (typeof fwBekleyeniDene === "function") fwBekleyeniDene(); }
       /** INC-C-9: "İnternet bağlantısı yok" notu (çevrimdışı açılış / giriş / seçim) — ağ dönünce `agNotunuKaldir` yalnız bunu kaldırır. */
@@ -1659,52 +1685,69 @@
       async function firewallKontrol(backendCalisti) {
         // D3 T-g: paylaşım kartı (hasta verisine erişim yok) daha acil — ekrandayken güvenlik duvarı uyarısı gösterilmez.
         if (paylasimNotu) return;
-        const onceki = kutuNotu(), hazirdaBasladi = curScreen() === "s-ready";
+        const hazirdaBasladi = curScreen() === "s-ready";
         let d;
         try { d = await invoke("firewall_durumu"); } catch (_) { return; }
         if (!d || d.gereksiz) return;
         const engel = !!d.engelli;
         const kuralYok = !!d.kural_yok && backendCalisti === true;
         if (!engel && !kuralYok) return;
-        // INC-C-21: yanıt GEÇ gelir (≈2,2–2,4 sn, soğuk açılışta daha uzun); bu arada kutuya yeni not yazıldıysa (güncelleme sorusu · rtBlocked ·
-        // indirme kartı) uyarı onu SİLMEZ, BEKLER — kutu boşalınca durum yeniden sorulur. "İnternet yok" notu devredilir (rozet kalır, INC-C-14).
-        // Çürütme eki: kutudaki güncelleme sorusu bekleyişten ÖNCE de dursa silinmez ("Başlat" → kural yok; soru 24 sa sorulmuyordu) ·
-        // denetim Hazır'da başladı ama yanıt gelene dek ekran değiştiyse (Onar → kurulum, Profilleri değiştir → seçim) uyarı oraya çizilmez.
-        const onayKartiKutuda = !!$("onay-evet"); // kart yalnız #notice içinde yaşar; kutu boşalınca (kutuyuDevral) söküldüğü için aranmaz
+        // INC-C-21: yanıt GEÇ gelir (≈2,2–2,4 sn, soğuk açılışta daha uzun); kutuda kullanıcının yanıtlayacağı kart varsa (güncelleme sorusu ·
+        // indirme kartı — bekleyişten ÖNCE de dursa; "Başlat" → kural yok: soru 24 sa sorulmuyor, Devam et / İptal kayboluyordu, C-G5L3-4) uyarı
+        // onu SİLMEZ, BEKLER — kart gidince durum yeniden sorulur. Çürütme eki: denetim Hazır'da başladı ama yanıt gelene dek ekran değiştiyse
+        // (Onar → kurulum, Profilleri değiştir → seçim) uyarı oraya çizilmez.
         const yerDegisti = hazirdaBasladi && curScreen() !== "s-ready";
-        if ((kutuBeklerkenDoldu(onceki) && !agNotuGorunur) || onayKartiKutuda || yerDegisti) {
+        if (kutudaKart() || yerDegisti) {
           fwBekleyen = { backendCalisti: backendCalisti === true || !!(fwBekleyen && fwBekleyen.backendCalisti) };
           return;
         }
+        // INC-C-23 (i): düğmesiz bilgi notu (rtBlocked · luReady · rtBgDone …) kalıcıdır, onu kaldıran bir yol yok → not KALIR, uyarı ALTINA
+        // eklenir. "İnternet yok" notu devredilir (rozet kalır, INC-C-14), yedek notu kendi kartına geçer (INC-C-17).
+        const kutu = $("notice");
+        const notKalir = !agNotuGorunur && !!kutu.querySelector(".nmsg"); // gizli kutu boştur (clearNotice)
+        const box = notKalir ? kutu : kutuyuDevral();
+        const eski = box.querySelector(".fw-uyari");
+        if (eski) eski.remove(); // uyarı yeniden çiziliyor — ikincisi eklenmesin
         fwBekleyen = null;
-        const box = kutuyuDevral();
+        const uyari = document.createElement("div");
+        uyari.className = "fw-uyari"; uyari.dataset.baslat = backendCalisti === true ? "1" : "";
         const p1 = document.createElement("div");
         p1.textContent = engel ? t().fwEngel : t().fwKuralYok;
-        box.appendChild(p1);
+        uyari.appendChild(p1);
         const b = document.createElement("button");
         b.className = "nbtn"; b.textContent = t().fwIzinVer;
         b.onclick = async () => {
           b.disabled = true;
-          // INC-C-23 (C-G5L3-3, GEÇ GELEN VERİ): UAC dakikalar sürebilir — bu arada kutuyu devralan güncelleme sorusu / not başarıda
-          // SİLİNMEZ: kutu yalnız HÂLÂ bu uyarıyı gösteriyorsa temizlenir, yoksa yalnız kendi satırı (devralınınca zaten söküldü) kalkar.
-          try { await invoke("firewall_kurali_ekle"); if (kutuNotu() === p1) clearNotice(); else { p1.remove(); b.remove(); } }
+          try { await invoke("firewall_kurali_ekle"); fwUyariKaldir(); }
           catch (e) { p1.textContent = String(e); b.disabled = false; }
         };
-        box.appendChild(b);
+        uyari.appendChild(b); box.appendChild(uyari);
         box.hidden = false;
         // INC-C-21 (başsız Edge 880 × 600 EN): bekleyen uyarı kutu boşaldıktan SONRA (kaydırma 0) çizilince "İzin ver" alt çubuğun altında
         // kalıyordu (439–571 > 557) — onay kartı gibi en az kaydırmayla görünür alana; YALNIZ Hazır'da (INC-C-10).
         if (curScreen() === "s-ready" && typeof box.scrollIntoView === "function") box.scrollIntoView({ block: "nearest" });
       }
-      /** INC-C-21: bekleyen güvenlik duvarı uyarısı — kutu boşalınca (`clearNotice`) bir sonraki turda, YALNIZ Hazır ekranında, akış yokken ve
-       *  kutu hâlâ boşsa durum YENİDEN sorulur (GEÇ GELEN VERİ: bayat sonuç değil güncel durum çizilir; bu arada çözüldüyse hiçbir şey).
-       *  Kutu boşaldığı an başka ekrana geçildiyse (Onar / güncelleme `clearNotice` → `show("s-install")`) ya da kutu aynı anda yeniden
-       *  yazıldıysa uyarı BEKLEMEYİ sürdürür. */
+      /** Kutuda kullanıcının YANITLAYACAĞI kart var mı: güncelleme sorusu ya da arka plan indirmesi (duraklatılmış — Devam et / İptal —, süren,
+       *  yüzdesi henüz gelmemiş). Kart yalnız #notice içinde yaşar; kutu devralınınca söküldüğü için aranmaz. */
+      function kutudaKart() { return !!($("onay-evet") || $("bg-pause") || prefetchTimer); }
+      /** "İzin ver" başarısı (INC-C-23 C-G5L3-3 + INC-C-29 G5b6a-P3, GEÇ GELEN VERİ): UAC dakikalar sürebilir — bu arada kutuyu devralan güncelleme
+       *  sorusu / not SİLİNMEZ, yalnız uyarı kalkar; uyarı bu arada YENİDEN çizildiyse de (yeni düğüm) kalkar, çünkü kural artık var. */
+      function fwUyariKaldir() {
+        fwBekleyen = null;
+        const kutu = $("notice"), uyari = kutu.querySelector(".fw-uyari");
+        if (!uyari) return;
+        uyari.remove();
+        if (!kutu.children.length) clearNotice();
+      }
+      /** INC-C-21: bekleyen güvenlik duvarı uyarısı — kutu boşalınca (`clearNotice`), yeni not yazılınca (`notice`, INC-C-23) ya da Hazır'a
+       *  dönünce bir sonraki turda, YALNIZ Hazır ekranında, akış yokken durum YENİDEN sorulur (GEÇ GELEN VERİ: bayat sonuç değil güncel durum
+       *  çizilir; bu arada çözüldüyse hiçbir şey). Kutuda yanıtlanacak kart, "İnternet yok" ya da yedek notu duruyorsa ya da başka ekrana
+       *  geçildiyse (Onar / güncelleme `clearNotice` → `show("s-install")`) uyarı BEKLEMEYİ sürdürür. */
       function fwBekleyeniDene() {
         const b = fwBekleyen;
         if (!b) return;
         setTimeout(() => {
-          if (fwBekleyen !== b || busy || curScreen() !== "s-ready" || !$("notice").hidden) return;
+          if (fwBekleyen !== b || busy || curScreen() !== "s-ready" || kutudaKart() || agNotuGorunur || yedekNotuDurum) return;
           fwBekleyen = null;
           firewallKontrol(b.backendCalisti).catch(() => {});
         }, 0);
@@ -2695,6 +2738,7 @@
         const ac = $("bakim").hidden;
         $("bakim").hidden = !ac; $("btn-bakim").setAttribute("aria-expanded", String(ac));
         // Başsız Edge 700 × 540: açılan panel alt çubuğun 19 px altına iniyordu → en az kaydırmayla görünür alana.
+        if (ac) panelAcilisiniKoru();
         if (ac && typeof $("bakim").scrollIntoView === "function") $("bakim").scrollIntoView({ block: "nearest" });
       };
       $("btn-change").onclick = () => {

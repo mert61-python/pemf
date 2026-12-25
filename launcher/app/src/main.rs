@@ -2664,14 +2664,16 @@ mod tests {
         // SON-A1.52 (22 · A1b, yaşayan j3_m3b): `await invoke("firewall_kurali_ekle").then(null, () => null); clearNotice();` (Rust Err'i
         // YUTAR, uyarı kapanır — engel sürerken kullanıcı "tamam" sanır) metin aramasından GEÇİYORDU. try gövdesi İZİN LİSTESİYLE.
         let dene_yalin: String = dene.split_whitespace().collect();
-        // INC-C-23 (R243 G5b-6a — erken inceleme C-G5L3-3): başarıda kutu yalnız HÂLÂ bu uyarıyı gösteriyorsa temizlenir (UAC sürerken kutuyu
-        // devralan güncelleme sorusu silinmez); yoksa yalnız kendi satırı / düğmesi kalkar. İzin listesi bu biçimi TAM metinle kilitler.
+        // INC-C-23 / INC-C-29 (R243 G5b-6): başarıda yalnız UYARI kalkar (`fwUyariKaldir`, sınıf işaretiyle — UAC sürerken yeniden çizilmişse o da);
+        // UAC sürerken kutuyu devralan güncelleme sorusu / not silinmez. İzin listesi bu biçimi TAM metinle kilitler.
         assert_eq!(
-            dene_yalin, "try{awaitinvoke(\"firewall_kurali_ekle\");if(kutuNotu()===p1)clearNotice();else{p1.remove();b.remove();}}",
+            dene_yalin, "try{awaitinvoke(\"firewall_kurali_ekle\");fwUyariKaldir();}",
             "'İzin ver' try gövdesi komutun hatasını yutabilecek biçimde değişti (.then / .catch / ek deyim / sıra): {dene}"
         );
         let i_inv = dene.find("await invoke(\"firewall_kurali_ekle\")").expect("komut try içinde beklenmiyor (yalnız yorumda?)");
-        let i_kapa = dene.find("clearNotice()").expect("başarıda uyarı kapanmıyor");
+        let i_kapa = dene.find("fwUyariKaldir()").expect("başarıda uyarı kapanmıyor");
+        // Uyarıyı kaldıran yardımcının TEK çağıranı bu başarı kolu (tanım + çağrı) — hata / zamanlayıcı onu çağıramaz.
+        assert_eq!(html.matches("fwUyariKaldir()").count(), 2, "uyarı 'İzin ver' başarısı dışında da kaldırılıyor");
         assert!(i_inv < i_kapa, "uyarı komutun SONUCUNDAN önce kapanıyor (hata da 'tamam' görünür)");
         let cac = ct + isleyici[ct..].find('\u{7b}').expect("catch gövdesi yok");
         let yakala = &isleyici[cac..j3_blok_sonu(&isleyici, cac)];
@@ -2681,13 +2683,13 @@ mod tests {
         );
         assert!(yakala.contains("disabled = false"), "hata sonrası 'İzin ver' düğmesi yeniden açılmıyor: {yakala}");
         assert!(!yakala.contains("clearNotice("), "hata dalında uyarı KAPATILIYOR — engel sürerken kullanıcı 'tamam' sanır: {yakala}");
-        assert_eq!(isleyici.matches("clearNotice(").count(), 1, "uyarıyı kapatan ikinci bir yol (finally / catch) var: {isleyici}");
+        assert!(!isleyici.contains("clearNotice("), "uyarıyı kapatan ikinci bir yol (finally / catch) var: {isleyici}");
         // TUR 3 (çürütücü 2 j2): `clearNotice(` ADI aranıyordu — `box.hidden = true` (aynı görünür etki) YEŞİLDİ. Artık catch gövdesi
         // İZİN LİSTESİYLE: yalnız `<öğe>.textContent = String(e)` (öğe = bu işlevde `document.createElement` ile kurulan metin öğesi,
         // uyarı kutusunun kendisi DEĞİL) ve `<düğme>.disabled = false` (düğme = bu onclick'in sahibi); başka HİÇBİR deyim yok.
         let catch_bas = &isleyici[ct..cac];
         assert!(catch_bas.contains("(e)"), "catch hatayı `e` adıyla bağlamıyor (String(e) başka şeyi gösterir): {catch_bas}");
-        for yasak in ["hidden", "box.", "$(\"notice\")", "textContent = \"\"", "clearNotice", "innerHTML", "remove("] {
+        for yasak in ["hidden", "box.", "$(\"notice\")", "textContent = \"\"", "clearNotice", "fwUyariKaldir", "innerHTML", "remove("] {
             assert!(!yakala.contains(yasak), "'İzin ver' hata dalı uyarıyı gizliyor / boşaltıyor (`{yasak}`): {yakala}");
         }
         let dugme: String = html[..bas]
