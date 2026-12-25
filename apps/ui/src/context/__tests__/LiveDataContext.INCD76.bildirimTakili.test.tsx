@@ -4,7 +4,7 @@
  * GERÇEK kanca + süzgeç + köprü üzerinden telefonun bildirim modülüne ulaşır (yalnız en alttaki expo modülü sahte). Kanca hiçbir ekrana
  * takılı değilken Ayarlar › Bildirimler vardı ama telefon HİÇ bildirim göstermiyordu; kancanın kendi testleri bunu göremez.
  */
-import { Platform } from "react-native";
+import { Platform, Text } from "react-native";
 
 jest.mock("@/services/discovery", () => ({ discoverBackend: jest.fn(async () => null) }));
 jest.mock("@/hooks/useNetworkReachability", () => ({ useNetworkReachability: () => undefined }));
@@ -46,8 +46,9 @@ const platform = (os: string) => Object.defineProperty(Platform, "OS", { value: 
 
 let profilSec: (m: UserMode) => void = () => undefined;
 function ProfilSecici() {
-  profilSec = useUserMode().setUserMode;
-  return null;
+  const { setUserMode, userMode } = useUserMode();
+  profilSec = setUserMode;
+  return <Text testID="uygulama-icerigi">{userMode ?? "profil yok"}</Text>; // ekranların + ACİL DURDUR'un yerini tutar
 }
 /** Uygulamadaki sıra: canlı veri sağlayıcısı EN DIŞTA, profil sağlayıcısı onun içinde (`PemfApp`). */
 const uygulama = () =>
@@ -129,7 +130,9 @@ it("KRİTİK: bildirim kancası düşerse uygulama (ekranlar + ACİL DURDUR) AYA
   let h!: ReturnType<typeof uygulama>;
   expect(() => { h = uygulama(); }).not.toThrow();
   await bekle();
-  act(() => profilSec("veterinarian")); // içerik çizilmeye devam ediyor
+  expect(h.queryByTestId("uygulama-icerigi")?.props.children).toBe("profil yok"); // INC-D-81 (6) TD-2: içerik gerçekten ÇİZİLİ
+  act(() => profilSec("veterinarian"));
+  expect(h.queryByTestId("uygulama-icerigi")?.props.children).toBe("veterinarian"); // ve canlı (yeniden çiziliyor)
   await gelen(acilDurdur("k-1"));
   expect(mockZamanla).not.toHaveBeenCalled();
   expect(hata).toHaveBeenCalledWith(expect.stringContaining("telefon bildirimi kancası düştü"), expect.any(Error));
