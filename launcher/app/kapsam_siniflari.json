@@ -1,15 +1,15 @@
 {
  "aciklama": "KP-3 B1 / B4 (istem 38 + 41 C) + KP-4 A1 (istem 42 · Y257 c): başlatıcı uygulamasının (launcher/app/src/main.rs + kabuk.rs) üst düzey işlevlerinin kapsam sınıfı — T test edilebilir · Y yeniden düzenleme gerekir · S sınırda (pencere / Tauri çalışma zamanı / gerçek platform API'si — test edilemez) · K kapsanıyor. `eksik` = KP-3 AŞAMA 0 (d45d9cf2) cargo-llvm-cov eksik satırı. Kapı: tests/test_KP3_main_rs_kapsam_siniflari.py — HER üst düzey işlev TAM BİR sınıfta, S / Y gerekçeli, S listesi SAYILIR (`s_sayisi`). Y242: test yazılabilen satıra S YASAK. #[coverage(off)] bu derleyicide (rustc 1.98.1) kararlı DEĞİL (E0658) → KP-4 A1: S işlevleri main.rs'ten DEĞİŞTİRİLMEDEN launcher/app/src/kabuk.rs'e taşındı (main.rs `include!` ile AYNI modüle katar) ve CI kapsam adımı YALNIZ o dosyayı dışlar; kapı S'nin yalnız kabuk.rs'te, kabuk.rs'in yalnız S'den oluştuğunu da sayar. KP-5 B2 / B3 (sahip kararı 2, 11-11): A2c'nin 8 ince kök / Tauri kabuğu S'e taşındı (44 → 52; gövdeleri `_ile` K); kısmen test edilen 3 S işlevinin karar mantığı saf yardımcıya ayrıldı (`indirme_olayi_karari`, `indirme_adresi_denetle`, `yardimci_batch_yolu` + `yardimci_hemen_sonlandi_iletisi`).",
  "olcum": "d45d9cf2 · main.rs 2840 satır · 1411 eksik",
- "s_sayisi": 68,
+ "s_sayisi": 69,
  "ozet": {
   "K": {
-   "islev": 63,
+   "islev": 64,
    "eksik_satir": 0
   },
   "S": {
-   "islev": 68,
-   "eksik_satir": 586
+   "islev": 69,
+   "eksik_satir": 589
   },
   "T": {
    "islev": 4,
@@ -481,6 +481,17 @@
    "eksik": 5,
    "neden": "Gerçek hesap / grup PowerShell okuması.",
    "neden_T_Y_degil": "Karar çekirdekte testli."
+  },
+  "kendiliginden_baslatilabilir": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "Tauri komut kabuğu: `tauri::State` + gerçek kurulum kökü (`home_dir()` / `default_install_root`) bağlaması; karar YOK.",
+   "neden_T_Y_degil": "Testte gerçek kurulum kökü okunurdu; tüm karar `kendiliginden_baslatilabilir_ile` gövdesinde (K, sahte kökle testli)."
+  },
+  "kendiliginden_baslatilabilir_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "INC-C-35 (2)(3)(7): `kendiliginden_baslatilabilir` komutunun gövdesi — kök enjekte, sahte kökle testli."
   },
   "paylasim_kur": {
    "sinif": "S",

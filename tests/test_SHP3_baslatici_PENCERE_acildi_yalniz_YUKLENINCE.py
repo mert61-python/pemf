@@ -419,6 +419,7 @@ _KAPANAN = r"""
   $("error").hidden = true; $("bakim").hidden = true;
   manifestRaw = '{"m":1}'; CEVAP.check_runtime_update = { needed: true, cached: true }; CEVAP.apply_runtime_update = "ertele";
   CEVAP.start_installed = "ertele"; appRunning = __ESKI__; CEVAP.app_window_open = __ACIK__;
+  CEVAP.kendiliginden_baslatilabilir = true; // INC-C-35: Rust — kurulum sağlam, kilit boş (olumsuz kollar ayrı testte)
   const say = () => KAYIT.cagri.filter((c) => c === "start_installed").length;
   const hata = () => ($("error").hidden ? null : $("error").textContent);
   const akis = tryRuntimeUpdate(); await bekle();
@@ -489,15 +490,16 @@ def test_INC_C28_pencere_ACIK_ama_appRunning_bayat_FALSE_ise_de_baslatilir(tmp_p
 
 
 # Yeniden başlatma YAPILMAYAN kollar: durdurma hiç olmadı (kapı / kilit reddi — Rust `Err`) · geri alma TAMAMLANAMADI (cihaz doğrulanmamış
-# sürümde kalabilir → kullanıcı ‘Kurulumu onar’a yönlendirilir, doğrulanmamış sürüm KENDİLİĞİNDEN açılmaz; iki biçimde gelir).
+# sürümde kalabilir → kullanıcı ‘Kurulumu onar’a yönlendirilir, doğrulanmamış sürüm KENDİLİĞİNDEN açılmaz; iki biçimde gelir). İkinci biçimi
+# (`failed` + çekirdeğin GERİ ALINAMADI hatası) Rust hata TÜRÜNDEN bilir (INC-C-35 (7)) → sorguya "hayır" der; ileti metnine BAKILMAZ.
 _BASLATILMAZ = {
     "seans_kapisi": ('reddet("apply_runtime_update", "seans sürüyor")', "rtBusy", None),
     "kilit": ('reddet("apply_runtime_update", "başka pencere kuruyor")', None, "başka pencere kuruyor"),
     "geri_alma_tamamlanamadi": (_COZ % ("rolled_back", ', rollback_error: "erişim"'), None, "rtRollbackFail"),
     "cekirdek_GERI_ALINAMADI": (
-        'coz("apply_runtime_update", { status: "failed", reason: t().rtRollbackFail })',
+        'CEVAP.kendiliginden_baslatilabilir = false; coz("apply_runtime_update", { status: "failed", reason: "yol anilmayan ileti" })',
         None,
-        "rtRollbackFail",
+        "yol anilmayan ileti",
     ),
 }
 
@@ -657,12 +659,12 @@ def test_KRITIK_INC_C34_DEVAM_ET_turu_HATA_donerse_de_ACIK_uygulama_yeniden_basl
 @_node_gerek
 @pytest.mark.parametrize("kol", sorted(_DEVAM_KOLLARI))
 def test_KRITIK_INC_C34_DEVAM_ET_hatasinda_KAPALI_pencere_ve_ONARIM_yolu_kendiliginden_BASLATILMAZ(tmp_path, kol):
-    """Karşıt kollar: pencere bu arada kapatıldıysa açılmaz; hata ‘Ayarlar’ › ‘Kurulumu onar’ yolunu söylüyorsa (geri alınamadı) sürüm
-    doğrulanmamıştır → başlatılmaz. İkisinde de hata ekranda kalır."""
+    """Karşıt kollar: pencere bu arada kapatıldıysa açılmaz; Rust "kendiliğinden başlatılamaz" derse (INC-C-35: açılım yarıda kaldı · geri
+    alınamadı · kilit başka pencerede) başlatılmaz. İkisinde de hata ekranda kalır."""
     kapali = _devam_et(tmp_path, kol, acik="false")
     assert kapali["cagri"] == 0 and kapali["hata"] == "ag koptu" and kapali["calisiyor"] is False, kapali
-    onarim = _devam_et(tmp_path, kol, hata="t().rtRollbackFail")
-    assert onarim["cagri"] == 0 and onarim["hata"] == _katalog("tr")["rtRollbackFail"], onarim
+    onarim = _devam_et(tmp_path, kol, arada="CEVAP.kendiliginden_baslatilabilir = false;")
+    assert onarim["cagri"] == 0 and onarim["hata"] == "ag koptu", onarim
 
 
 @_node_gerek
@@ -681,3 +683,59 @@ def test_KRITIK_INC_C34_DEVAM_ET_turu_yine_DURAKLATILIRSA_beklenir_BASARIDA_ikin
     assert out["cagri"] == 0 and out["hata"] == "ag koptu", (
         f"bitmiş akışın bayrağı bağımsız turda uygulamayı başlattı: {out}"
     )
+
+
+# ── INC-C-35 (2)(3)(7) (R243 erken inceleme C:G5b-7 — DG-2 / GY-1 / GY-2 / GY-5): kendiliğinden başlatmadan önce Rust'a sorulur
+# (`kendiliginden_baslatilabilir`: ağaç yapısal sağlam + açılım bitmiş + kurulum kilidi boş + "GERİ ALINAMADI" yok — kararın kendisi Rust
+# testlerinde). Yarım ağaç başlatılınca "Uygulama bileşenleri bulunamadı" hatası, Onar'ın asıl hatasını (disk dolu …) EZİYORDU.
+_SORGU = 'KAYIT.cagri.filter((c) => c === "kendiliginden_baslatilabilir").length'
+
+
+@_node_gerek
+@pytest.mark.parametrize("sorgu", ["false", '() => { throw new Error("komut yok"); }', "undefined", '"true"'])
+@pytest.mark.parametrize("kol", sorted(_DEVAM_KOLLARI))
+def test_KRITIK_INC_C35_kurulum_YARIM_ya_da_KILITLIYSE_baslatilmaz_ASIL_hata_EKRANDA_kalir(tmp_path, kol, sorgu):
+    """Yanıt "hayır" · komut düştü · anlaşılmaz yanıt: hepsinde başlatılmaz (güvenli yön) ve akışın kendi hatası görünür kalır."""
+    ara = f"CEVAP.kendiliginden_baslatilabilir = {sorgu}; OUT.onceSorgu = {_SORGU};"
+    out = _devam_et(tmp_path, kol, hata='"C35 asil hata"', arada=ara)
+    assert out["onceSorgu"] == 0, f"{kol}: duraklatılmışken sorulmamalı (akış bitmedi): {out}"
+    assert out["cagri"] == 0 and out["toplam"] == 0, f"INC-C-35 (2)(3) {kol}: uygulama kendiliğinden başlatıldı: {out}"
+    assert out["hata"] == "C35 asil hata", f"INC-C-35 (2) {kol}: asıl hata ekrandan silindi: {out}"
+    assert out["sonra"]["ekran"] == "s-ready" and out["busy"] is False, out
+
+
+@_node_gerek
+@pytest.mark.parametrize("kol", sorted(_DEVAM_KOLLARI))
+def test_KRITIK_INC_C35_onarim_YOLUNU_anan_ama_kurulumu_BOZMAYAN_hatada_ACIK_uygulama_baslatilir(tmp_path, kol):
+    """(7) "eski model dosyası silinemedi … ‘Ayarlar’ › ‘Kurulumu onar’" iletisi GERİ ALINAMADI ile aynı yolu söyler ama kurulum sağlamdır:
+    karar metinden verilince açık uygulama ölü backend'de kalıyordu (ACİL DURDUR ve sensörler çalışmaz)."""
+    out = _devam_et(tmp_path, kol, hata='`silinemedi: ‘${t().bakim}’ › ‘${t().repair}’`')
+    x = _katalog("tr")
+    assert out["cagri"] == 1 and out["calisiyor"] is True, f"INC-C-35 (7) {kol}: uygulama yeniden başlatılmadı: {out}"
+    assert out["hata"] == f"silinemedi: ‘{x['bakim']}’ › ‘{x['repair']}’", out
+
+
+@_node_gerek
+@pytest.mark.parametrize("engel", ['EKRAN = "s-select"', "busy = true"])
+def test_INC_C35_sorgu_GEC_donerken_kullanici_BASKA_ise_gectiyse_baslatilmaz(tmp_path, engel):
+    """GEÇ GELEN VERİ (S-242.5): sorgunun yanıtı beklenirken kullanıcı başka ekrana / işe geçti → "Başlat" onun ekranını ele geçirmez.
+    Karşıt: geçmediyse geç yanıt da başlatır."""
+    s = _KAPANAN.split("__ARA__")[0].replace("__YANIT__", _COZ % ("cancelled", ""))
+    s = s.replace("__ESKI__", "true").replace("__ACIK__", "true")
+    s = s.replace("CEVAP.kendiliginden_baslatilabilir = true;", 'CEVAP.kendiliginden_baslatilabilir = "ertele";')
+    son = 'OUT.once = say(); __E__; coz("kendiliginden_baslatilabilir", true); await bekle(); OUT.cagri = say();'
+    assert _kos(s + son.replace("__E__", engel), tmp_path) == {"once": 0, "cagri": 0}
+    assert _kos(s + son.replace("__E__", ""), tmp_path) == {"once": 0, "cagri": 1}
+
+
+@_node_gerek
+@pytest.mark.parametrize(("kurulu", "ekran"), [("true", "s-ready"), ("false", "s-select")])
+def test_KRITIK_INC_C35_ONAR_acilimin_ORTASINDA_iptal_edildiyse_ortam_YENIDEN_okunur(tmp_path, kurulu, ekran):
+    """(2) Onar canlı ağacı silip açar; açarken iptal → kurulum yok. Ortam yeniden okunmadan "Hazır!" deniyordu (Başlat düşer)."""
+    s = f"""
+  manifestRaw = '{{"m":1}}'; baseInstalled = true; installed = ["vet"]; CEVAP.repair = "ertele"; CEVAP.app_window_open = false;
+  const akis = doRepair(); await bekle();
+  refreshEnv = async () => {{ baseInstalled = {kurulu}; installed = ["vet"]; return {{}}; }};
+  coz("repair", {{ status: "cancelled" }}); await akis; await bekle(); OUT.ekran = EKRAN; OUT.busy = busy;
+"""
+    assert _kos(s, tmp_path) == {"ekran": ekran, "busy": False}

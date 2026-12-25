@@ -65,6 +65,9 @@ struct AppState {
     /// KI G1: ana pencere kapanışının yakma bütçesi — `CloseRequested` bekleyicisi ile `Destroyed` işinin STOP sonrası beklemesi AYNI son
     /// anı paylaşır (ilk beklemede sabitlenir; toplam ≤ `YAKMA_BEKLEME_AZAMI`). Yalnız ANA pencere (süreç çıkıyor) kullanır.
     kapanis_yakma_siniri: backend::YakmaBeklemeSiniri,
+    /// INC-C-35 (7): bu oturumda bir akış "GERİ ALINAMADI" ile bitti → cihazdaki sürüm doğrulanmamış; uygulama KENDİLİĞİNDEN başlatılmaz
+    /// (`kendiliginden_baslatilabilir_ile`; kullanıcının "Başlat"ı serbest). Yalnız sağlık kapısından geçen kurulum / onarım / güncelleme düşürür.
+    onarim_gerekli: Arc<AtomicBool>,
 }
 
 const KAPANIS_NORMAL: u8 = 0;
@@ -88,6 +91,7 @@ impl Default for AppState {
             rotasyon_senkronu_aktif: Arc::new(AtomicBool::new(false)),
             kapanis_yakma_beklendi: Arc::new(AtomicU8::new(KAPANIS_NORMAL)),
             kapanis_yakma_siniri: backend::YakmaBeklemeSiniri::default(),
+            onarim_gerekli: Arc::new(AtomicBool::new(false)),
         }
     }
 }
@@ -859,6 +863,7 @@ async fn install_and_launch_ile<O: KomutOrtami>(
     let root2 = root.clone();
     let store = state.progress.clone();
     let ctrl = state.control.clone();
+    let onarim = state.onarim_gerekli.clone();
     // [5.10] İptal dalı, arka plan ön-indirmesinin .part'ını koruyabilsin diye (aşağıda).
     let manifest_raw_iptal = manifest_raw.clone();
     let result: Result<InstallOutcome, String> = tauri::async_runtime::spawn_blocking(move || {
@@ -878,7 +883,12 @@ async fn install_and_launch_ile<O: KomutOrtami>(
             Err(flow::FlowError::Extract(extract::ExtractError::Cancelled)) => {
                 return Ok(InstallOutcome::Cancelled)
             }
-            Err(e) => return Err(e.to_string()),
+            Err(e) => {
+                if flow::onarim_gerekir_mi(&e) {
+                    onarim.store(true, Ordering::Relaxed); // INC-C-35 (7)
+                }
+                return Err(e.to_string());
+            }
         }
         ortam2.backend_baslat(&root2, &mut on)
             .map(|(c, u, p)| InstallOutcome::Ready(c, u, p))
@@ -892,6 +902,7 @@ async fn install_and_launch_ile<O: KomutOrtami>(
             // Oturumu pencere AÇILMADAN ÖNCE devret (bkz. hand_off_session).
             ortam.oturumu_devret(state, port).await;
             ortam.backend_hazir(state, child, &url, port);
+            state.onarim_gerekli.store(false, Ordering::Relaxed);
             install::clear_pending(&root); // kurulum bitti → yarım-kalma kaydını temizle
             Ok(serde_json::json!({ "status": "ready", "url": url }))
         }
@@ -1062,6 +1073,13 @@ async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: 
     }
 }
 
+/// INC-C-35 (2)(3)(7) (R243 erken inceleme C:G5b-7 — DG-2 / GY-1 / GY-2 / GY-5): arayüz, akışın durdurduğu uygulamayı KENDİLİĞİNDEN yeniden
+/// açmadan önce sorar — geri alınamamış (doğrulanmamış) sürüm, yarım ağaç ya da başka pencerenin süren kurulumu varken hayır.
+/// `kendiliginden_baslatilabilir` komutunun (kabuk.rs) gövdesi; kök ENJEKTE.
+fn kendiliginden_baslatilabilir_ile(state: &AppState, root: &std::path::Path) -> bool {
+    !state.onarim_gerekli.load(Ordering::Relaxed) && flow::kendiliginden_baslatilabilir_mi(root)
+}
+
 /// Onar: kurulu profilleri (+base) yeniden doğrula/çıkar (bozuk/eksik dosyaları onarır), sonra
 /// backend'i başlat. İlerleme `install://progress` ile akar.
 ///
@@ -1103,6 +1121,7 @@ async fn repair_ile<O: KomutOrtami>(
     let root2 = root.clone();
     let store = state.progress.clone();
     let ctrl = state.control.clone();
+    let onarim = state.onarim_gerekli.clone();
     let result: Result<InstallOutcome, String> = tauri::async_runtime::spawn_blocking(move || {
         let mut on = ortam2.ilerleme_yazici(store);
         let control = || match ctrl.load(Ordering::Relaxed) {
@@ -1119,7 +1138,12 @@ async fn repair_ile<O: KomutOrtami>(
             Err(flow::FlowError::Extract(extract::ExtractError::Cancelled)) => {
                 return Ok(InstallOutcome::Cancelled)
             }
-            Err(e) => return Err(e.to_string()),
+            Err(e) => {
+                if flow::onarim_gerekir_mi(&e) {
+                    onarim.store(true, Ordering::Relaxed); // INC-C-35 (7)
+                }
+                return Err(e.to_string());
+            }
         }
         ortam2.backend_baslat(&root2, &mut on)
             .map(|(c, u, p)| InstallOutcome::Ready(c, u, p))
@@ -1132,6 +1156,7 @@ async fn repair_ile<O: KomutOrtami>(
         Ok(InstallOutcome::Ready(child, url, port)) => {
             ortam.oturumu_devret(state, port).await;
             ortam.backend_hazir(state, child, &url, port);
+            state.onarim_gerekli.store(false, Ordering::Relaxed);
             Ok(serde_json::json!({ "status": "ready", "url": url }))
         }
         Ok(InstallOutcome::Paused) => Ok(serde_json::json!({ "status": "paused" })),
@@ -1444,6 +1469,7 @@ async fn apply_runtime_update_ile<O: KomutOrtami>(
     // (`start_and_wait` zaten `/api/health` bekler → başlaması sağlığın KANITIdır). Başlayamazsa
     // eski sürüme DÖNÜLÜR. Böylece bozuk bir yayın kliniği çalışmaz hâlde bırakamaz.
     let bellek2 = state.session.clone(); // [S4] geri-alma dalındaki teardown için (closure'a taşınır)
+    let onarim = state.onarim_gerekli.clone();
     // INC-C-28: buradan sonraki HER hata `status: "failed"` ile döner (`Err` DEĞİL): backend durduruldu ve yeniden açılmadı → arayüz açık
     // uygulamayı yeniden başlatır. `Err` = kapı / kilit reddi: backend'e DOKUNULMADI.
     let sonuc: Result<GuncellemeSonucu, String> = tauri::async_runtime::spawn_blocking(move || {
@@ -1470,6 +1496,9 @@ async fn apply_runtime_update_ile<O: KomutOrtami>(
                 // ağ hataları `hata_deterministik_mi`de dışlanır (yeniden denenir, bloklama yok).
                 if flow::hata_deterministik_mi(&e) {
                     flow::geri_almayi_kaydet(&root2, &manifest_raw);
+                }
+                if flow::onarim_gerekir_mi(&e) {
+                    onarim.store(true, Ordering::Relaxed); // INC-C-35 (7)
                 }
                 return Err(e.to_string());
             }
@@ -1560,18 +1589,24 @@ async fn apply_runtime_update_ile<O: KomutOrtami>(
             // `on_backend_ready` → `open_app_window` açar. Kurulum "bir sonraki açılışı" beklemez.
             ortam.uygulama_penceresini_yenile(port);
             ortam.backend_hazir(state, child, &url, port);
+            state.onarim_gerekli.store(false, Ordering::Relaxed);
             Ok(serde_json::json!({ "status": "ready", "url": url }))
         }
         GuncellemeSonucu::DegisiklikYok => Ok(serde_json::json!({ "status": "noop" })),
         GuncellemeSonucu::Duraklatildi => Ok(serde_json::json!({ "status": "paused" })),
         GuncellemeSonucu::Iptal => Ok(serde_json::json!({ "status": "cancelled" })),
-        GuncellemeSonucu::GeriAlindi { sebep, geri_alma_hatasi, kod } => Ok(serde_json::json!({
-            "status": "rolled_back",
-            "reason": sebep,
-            "rollback_error": geri_alma_hatasi,
-            // LN L2: arayüz nedene göre doğru notu seçer (`firmware_uyumsuz` → "açılamadı" DEMEZ).
-            "kod": kod,
-        })),
+        GuncellemeSonucu::GeriAlindi { sebep, geri_alma_hatasi, kod } => {
+            if geri_alma_hatasi.is_some() {
+                state.onarim_gerekli.store(true, Ordering::Relaxed); // INC-C-35 (7): sonraki akışın iptali de doğrulanmamış sürümü açmaz
+            }
+            Ok(serde_json::json!({
+                "status": "rolled_back",
+                "reason": sebep,
+                "rollback_error": geri_alma_hatasi,
+                // LN L2: arayüz nedene göre doğru notu seçer (`firmware_uyumsuz` → "açılamadı" DEMEZ).
+                "kod": kod,
+            }))
+        }
     }
 }
 
@@ -7096,6 +7131,67 @@ Connection: close
         assert_eq!(r["status"], "ready", "{r}");
         assert_eq!(*o.saklama.lock().unwrap(), vec![(5, true)], "onay: {:?}", o.izler());
         assert!(!install::runtime_old_dir(&kok).exists(), "ÖN KOŞUL: onay yapılmadı");
+        let _ = std::fs::remove_dir_all(&kok);
+    }
+
+    /// KRİTİK · INC-C-35 (2)(3)(7): "GERİ ALINAMADI" üç akışta da (profil kurulumu · Onar · güncelleme) ve sağlık kapısından sonraki geri almanın
+    /// düşmesinde uygulamanın KENDİLİĞİNDEN başlatılmasını kapatır; sıradan hata kapatmaz. Yalnız sağlık kapısından geçen akış yeniden açar.
+    #[cfg(windows)]
+    #[test]
+    #[allow(non_snake_case)]
+    fn KRITIK_INC_C35_GERI_ALINAMAYAN_surum_kendiliginden_BASLATILMAZ_yalniz_basarili_akis_acar() {
+        let _k = KP5_B1_KILIT.lock().unwrap_or_else(|e| e.into_inner());
+        let (kok, m) = kp6_guncelleme_koku("c35", &"f".repeat(64));
+        let arayuz = install::runtime_dir(&kok).join("PEMF_Backend/_internal/frontend/dist/index.html");
+        std::fs::create_dir_all(arayuz.parent().unwrap()).unwrap();
+        std::fs::write(&arayuz, b"<html>").unwrap();
+        let st = AppState::default();
+        let uygun = || kendiliginden_baslatilabilir_ile(&st, &kok);
+        let geri_alinamadi = || flow::FlowError::GeriAlinamadi("C35 geri alınamadı".into());
+        let siradan = || flow::FlowError::Io(std::io::Error::other("C35 disk dolu"));
+        assert!(uygun(), "ÖN KOŞUL: sağlam kurulum");
+        for (hata, sonra) in [(siradan(), true), (geri_alinamadi(), false)] {
+            let o = Kp6Ortam::default();
+            *o.kur_hata.lock().unwrap() = Some(hata);
+            assert!(tauri::async_runtime::block_on(install_and_launch_ile(&o, &st, kok.clone(), kp6_bos_manifest(), vec!["vet".into()])).is_err());
+            assert_eq!(uygun(), sonra, "profil kurulumu");
+        }
+        tauri::async_runtime::block_on(install_and_launch_ile(&Kp6Ortam::default(), &st, kok.clone(), kp6_bos_manifest(), vec!["vet".into()])).unwrap();
+        assert!(uygun(), "başarılı profil kurulumu kaldırmadı");
+        for (hata, sonra) in [(siradan(), true), (geri_alinamadi(), false)] {
+            let o = Kp6Ortam::default();
+            *o.onar_hata.lock().unwrap() = Some(hata);
+            assert!(tauri::async_runtime::block_on(repair_ile(&o, &st, kok.clone(), kp6_bos_manifest())).is_err());
+            assert_eq!(uygun(), sonra, "onarım");
+        }
+        tauri::async_runtime::block_on(repair_ile(&Kp6Ortam::default(), &st, kok.clone(), kp6_bos_manifest())).unwrap();
+        assert!(uygun(), "başarılı onarım kaldırmadı");
+        for (hata, sonra) in [(siradan(), true), (geri_alinamadi(), false)] {
+            let o = Kp6Ortam::default();
+            *o.guncelle_sonuc.lock().unwrap() = Some(Err(hata));
+            let r = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m.clone())).unwrap();
+            assert_eq!(r["status"], "failed", "{r}");
+            assert_eq!(uygun(), sonra, "güncelleme");
+        }
+        // sonraki güncelleme sağlık kapısından geçti → yeniden serbest (eski sürüm onayla silinir)
+        let (port, kapat, _y, h) =
+            kp5_yanitlayan(|yol, _| if yol == "/api/health" { r#"{"dbReady":true,"firmwareGuncelleme":{"kontrol_edildi":true}}"#.into() } else { "{}".into() });
+        let o = Kp6Ortam::default();
+        *o.kimlikli.lock().unwrap() = Some((kp6_kisa_cocuk(), port));
+        let takas_app = || flow::GeriAlmaBilgisi { app_sha: "a".repeat(64), base_sha: "c".repeat(64), ..Default::default() };
+        *o.guncelle_sonuc.lock().unwrap() = Some(Ok(flow::GeriAlmaBilgisi { tam_takas: true, ..takas_app() }));
+        let r = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m.clone())).unwrap();
+        kapat.store(true, Ordering::SeqCst);
+        let _ = h.join();
+        assert_eq!(r["status"], "ready", "{r}");
+        assert!(uygun(), "sağlık kapısından geçen güncelleme kaldırmadı");
+        // yalnız uygulama güncellendi, backend açılmadı ve YEDEK YOK → geri alma da düşer: doğrulanmamış sürüm canlıda
+        assert!(!install::app_backup_dir(&kok).exists(), "ÖN KOŞUL: uygulama yedeği duruyor");
+        let o = Kp6Ortam { kimlikli_hata: true, ..Default::default() };
+        *o.guncelle_sonuc.lock().unwrap() = Some(Ok(flow::GeriAlmaBilgisi { app_yedegi: true, app_degisti: true, ..takas_app() }));
+        let r = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m)).unwrap();
+        assert!(r["status"] == "rolled_back" && r["rollback_error"].is_string(), "{r}");
+        assert!(!uygun(), "geri alınamayan sürüm kendiliğinden başlatılabilir sayıldı");
         let _ = std::fs::remove_dir_all(&kok);
     }
 

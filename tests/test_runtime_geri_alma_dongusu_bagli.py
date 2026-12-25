@@ -71,8 +71,9 @@ def test_KRITIK_1b_IC_YOL_deterministik_hata_SAYILIR(main_rs, flow_rs):
     )
     # ⚠️ YALNIZ update_installed'in Err(e) DALINA çıpalan (sağlık-kapısı geri almaları da
     # geri_almayi_kaydet çağırır; genış pencere onları kapsayıp mutasyonu KAÇIRIRDI). Err(e) dalı
-    # match'in son kolu; ondan match kapanışına (`};`) kadar olan gövde ölçülür.
-    j = main_rs.find("Err(e) => {")
+    # match'in son kolu; ondan match kapanışına (`};`) kadar olan gövde ölçülür. INC-C-35: profil kurulumu / Onar kollarının da `Err(e) => {`
+    # gövdesi var → arama güncelleme ÇAĞRISINDAN başlar.
+    j = main_rs.find("Err(e) => {", main_rs.index("ortam2.guncelle("))
     assert j > 0, "update_installed Err(e) dalı bulunamadı — main.rs biçimi değişmiş"
     blok = main_rs[j : main_rs.find("};", j)]
     assert "hata_deterministik_mi" in blok and "geri_almayi_kaydet" in blok, (

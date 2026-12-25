@@ -833,6 +833,12 @@ pub fn kurulum_kilidi_al(install_root: &Path) -> Result<KurulumKilidi, String> {
     }
 }
 
+/// INC-C-35 (3): kurulum kilidi ŞU AN tutuluyor mu — kilidi ALMADAN (yoklamak için almak öteki pencereyi o anda reddettirirdi). Windows'ta
+/// dosya yalnız kilit tutulurken vardır (`FILE_FLAG_DELETE_ON_CLOSE`); öteki sistemlerde kilit yoktur.
+pub fn kurulum_kilidi_tutuluyor_mu(install_root: &Path) -> bool {
+    cfg!(windows) && kilit_yolu(install_root).exists()
+}
+
 // ── DENETİM MASASI BOYUTU ────────────────────────────────────────────────────────────────────
 //
 // ⚠️ ARIZA (2026-08-11, sahip bildirimi): "Denetim Masası'nda uygulamanın boyutu hep 11 MB

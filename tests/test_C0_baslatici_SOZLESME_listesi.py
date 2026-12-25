@@ -109,6 +109,7 @@ _R242_BASLATICI = {
 #: R243 (istem 136 · 2.4.3): yayın dalı `yayin/2.4.3` ← yayındaki 2.4.2 (`80206ea2`). Önceki listelerde OLMAYAN bilinçli başlatıcı değişiklikleri — DAR.
 _R243_BASLATICI = {
     "launcher/core/src/manifest.rs",  # K7 (C:G3): uygulama notu belge yorumu — kaynak kısa not (`kart`), `baslatici` komut adı (yalnız yorum)
+    "launcher/app/kapsam_siniflari.json",  # INC-C-35 (2)(3)(7): yeni salt okur komutun kapsam sınıfı (KP-3 defteri; ikiliye girmez)
 }
 
 
@@ -150,6 +151,7 @@ _R243_KENDI_TABANINDAN = {
     "launcher/i18n/en.json": "aynı anahtarlar (EN)",
     "launcher/core/src/backend.rs": "SHP-3 · INC-C-7 / 12 (kart yoklaması) · OK3 olu-kod / revert",
     "launcher/core/src/install.rs": "T9-145 kurulum kilidi dosyası iş bitince kalkar",
+    "launcher/app/kapsam_siniflari.json": "INC-C-35 (2)(3)(7): yeni salt okur komutun kapsam sınıfı (KP-3 defteri)",
     "launcher/core/src/manifest.rs": "K7 (yalnız belge yorumu)",
     "launcher/core/src/flow.rs": "INC-C-25 M5 (yalnız cfg(test) çapası — TR ileti düzgün Türkçe)",
     "launcher/Cargo.toml": "R3: sürüm 2.4.3 (sync_versions)",

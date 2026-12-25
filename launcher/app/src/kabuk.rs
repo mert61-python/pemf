@@ -770,6 +770,7 @@ fn main() {
             fetch_profiles,
             install_and_launch,
             start_installed,
+            kendiliginden_baslatilabilir,
             repair,
             remove_profiles,
             check_runtime_update,
@@ -1210,6 +1211,12 @@ async fn install_and_launch(
 #[tauri::command]
 async fn start_installed(app: tauri::AppHandle, state: tauri::State<'_, AppState>) -> Result<String, String> {
     start_installed_ile(&app, state.inner(), install::default_install_root(&home_dir())).await
+}
+
+/// INC-C-35 (2)(3)(7): akışın durdurduğu uygulama kendiliğinden yeniden açılabilir mi (İNCE KABUK — gövde `kendiliginden_baslatilabilir_ile`, K).
+#[tauri::command]
+async fn kendiliginden_baslatilabilir(state: tauri::State<'_, AppState>) -> Result<bool, String> {
+    Ok(kendiliginden_baslatilabilir_ile(state.inner(), &install::default_install_root(&home_dir())))
 }
 
 /// Onar (KP-6 D4: İNCE KABUK — gövde `repair_ile`, K).

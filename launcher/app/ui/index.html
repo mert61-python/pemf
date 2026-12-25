@@ -2528,12 +2528,18 @@
        *  başlatma da düşmediyse geri yazılır.
        *  INC-C-34 (3) (C:G5b-6 — DG-3 / GY-2): akışlar bayrağı baştan SIFIRLAMAZ, yalnız Rust'ın yanıtı yazar ve burası tüketir → akışlar arasında
        *  yalnız DURAKLATILMIŞKEN true'dur. "Devam Et" turunda backend'i İLK tur durdurmuştur; o tur `Err` dönerse (ağ · disk · kurulum kilidi)
-       *  pencere ölü backend'de kalmaz. */
+       *  pencere ölü backend'de kalmaz.
+       *  INC-C-35 (2)(3)(7) (C:G5b-7 — DG-2 / GY-1 / GY-2 / GY-5): başlatmadan önce Rust'a SORULUR — açılımı yarıda kalmış ağaç, geri alınamamış
+       *  sürüm (hatanın TÜRÜNDEN; ileti metninden değil) ya da kurulum kilidi başka pencerede → başlatılmaz, asıl hata ekranda kalır. Yanıt
+       *  gelmezse de başlatılmaz; kullanıcının kendi "Başlat"ı bu sorguya bağlı değildir. */
       async function durdurulanUygulamayiBaslat(hata) {
         if (!backendDurduruldu || pausedOp) return;
         backendDurduruldu = false;
         await syncRunningState();
         if (!appRunning || busy || curScreen() !== "s-ready") return;
+        let uygun = false;
+        try { uygun = (await invoke("kendiliginden_baslatilabilir")) === true; } catch (_) {}
+        if (!uygun || busy || curScreen() !== "s-ready") return; // yanıt beklenirken başka iş / ekran açılmış olabilir
         await $("btn-start").onclick();
         if (hata && $("error").hidden) fail(hata);
       }
@@ -2566,7 +2572,6 @@
           try { await refreshEnv(); } catch (_) {}
           renderChips();
           show(baseInstalled && installed.length ? "s-ready" : "s-select"); fail(e); sonHata = e;
-          if (onarimYoluSoyler(String(e || ""))) backendDurduruldu = false; // GERİ ALINAMADI → kendiliğinden açılmaz
         }
         // INC-C-11 (R4-C.1 kardeşi): busy sürerken dönen depolama hesabının "başka bir işlem sürüyor" nedeni kalmasın.
         finally { busy = false; stopPolling(); depolamaCiz(); durdurulanUygulamayiBaslat(sonHata); }
@@ -2620,11 +2625,14 @@
           const status = r && r.status;
           backendDurduruldu = status === "paused" || status === "cancelled"; // INC-C-28
           if (status === "paused") { showPaused(); return; }
-          if (status === "cancelled") { show("s-ready"); return; }
+          if (status === "cancelled") {
+            // INC-C-35 (2): iptal açılımın ORTASINDA gelmiş olabilir → "Hazır!" denmeden ortam yeniden okunur (doInstall ile aynı).
+            await refreshEnv(); renderChips();
+            show(baseInstalled && installed.length ? "s-ready" : "s-select"); return;
+          }
           await refreshEnv(); renderChips(); show("s-ready");
         } catch (e) {
           show("s-ready"); fail(e); sonHata = e;
-          if (onarimYoluSoyler(String(e || ""))) backendDurduruldu = false; // GERİ ALINAMADI → kendiliğinden açılmaz
         }
         // INC-C-11: iptal / hata kolu yeniden çizmiyordu
         finally { busy = false; stopPolling(); depolamaCiz(); durdurulanUygulamayiBaslat(sonHata); }
@@ -2738,7 +2746,7 @@
           const m = String(e || "");
           // INC-C-28: seans kapısı durdurmadan ÖNCEDİR → backend durduktan sonraki hatada "seans sürüyor" denmez.
           if (!backendDurduruldu && /seans|session/i.test(m)) notice(t().rtBusy);
-          else { fail(e); sonHata = e; if (onarimYoluSoyler(m)) backendDurduruldu = false; } // GERİ ALINAMADI → kendiliğinden açılmaz
+          else { fail(e); sonHata = e; }
         }
         finally {
           guncAdimBitir(); busy = false; stopPolling(); depolamaCiz(); // INC-C-11: iptal / hata kolu yeniden çizmiyordu
