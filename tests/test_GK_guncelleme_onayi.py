@@ -78,6 +78,7 @@ _ISLEVLER = [
     "function guncAdimBaslat()",
     "function guncAdimBitir()",
     "async function tryRuntimeUpdate()",
+    "async function durdurulanUygulamayiBaslat(hata)",  # INC-C-28
     "async function trySelfUpdate(u)",
 ]
 
@@ -100,7 +101,9 @@ const t = () => new Proxy({}, { get: (_, k) => (typeof k === "string" ? k : unde
 let LANG = "tr";
 let busy = false, baseInstalled = true, manifestRaw = "m1", sonBildirim = "", guncellemeTimer = null;
 let prefetchDuraklatildi = false, prefetchIptalEdildi = false, prefetchOturumIptal = false, prefetchIptalManifesti = null, baslatSuruyor = false, yedekNotuDurum = null, paylasimNotu = false, agNotuGorunur = false;
-let resumeOp = null, pausedOp = false, appRunning = false;
+let resumeOp = null, pausedOp = false, appRunning = false, backendDurduruldu = false;
+async function syncRunningState() {} // INC-C-28: uygulama penceresi kapalı (yeniden başlatma ayrı testte: test_SHP3_…)
+async function pencereYuklenmesiniBekle() {} // SHP-3 (ayrı test); yokluğu `ready` kolunu ReferenceError ile sessizce catch'e düşürüyordu
 let sonOnaySorusu = 0, onayAkisiSuruyor = false, onayDevam = null;
 const NOT = [];
 function notice(m) { NOT.push(String(m)); const b = $("notice"); b.textContent = String(m); b.hidden = false; }
@@ -153,6 +156,7 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
         "const KAPI_ZAMAN_ASIMI_MS = 25000; let startKapiTimer = null;",
         _satir(ham, "const GUNC_ADIMLARI = "),
         "let guncAdimKutusu = null;",
+        _satir(ham, "function onarimYoluSoyler(metin)"),
         _satir(ham, "let depolamaSon = null;"),
         _satir(ham, "let depolamaSira = 0;"),
     ] + [_fonksiyon(ham, imza) for imza in _ISLEVLER]

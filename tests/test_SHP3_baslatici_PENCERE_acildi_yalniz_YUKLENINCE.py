@@ -38,6 +38,17 @@ _ISLEVLER = [
     "function startKapisiKapaliMi()",
     "function startEtiketi(x)",
     "function setRunningUi(on)",
+    # INC-C-28: İptal (duraklatılmışken de), pencere durumu yoklaması, hata kutusu, Onar ve profil ekleme de GERÇEK
+    "function showPaused()",
+    "function iptalTiklandi()",
+    "async function syncRunningState()",
+    "function hataCumlesi(msg)",
+    "function fail(msg)",
+    "function hataGorunsun()",
+    "function bakimYoluVarsaAc(metin)",
+    "function clearErr()",
+    "async function doRepair()",
+    "async function doInstall(profiles)",
 ]
 _YENI = ["function pencereDurumuYaz()", "function pencereYuklendiIsle()", "async function pencereYuklenmesiniBekle()"]
 
@@ -66,6 +77,7 @@ def _parcalar() -> list[str]:
             "let pencereBekleyen = null;",
             "const BASLATMA_GEC_MS = ",  # INC-D-23
             "let baslatmaAni = null",
+            "let backendDurduruldu = false;",  # INC-C-28
         )
     ]
     p += [d.varsa_islev(h, imza) for imza in ("function baslatmaBitir()", "function baslatmaDurumu(port)")]
@@ -74,9 +86,15 @@ def _parcalar() -> list[str]:
     p.append(d.satir(h, "const indet = (on) =>").replace("const indet =", "indet =", 1))
     p += [d.fonksiyon(h, imza) for imza in _ISLEVLER]
     p += [d.varsa_islev(h, imza) for imza in _YENI]
+    p += [  # INC-C-28
+        d.varsa_islev(h, imza)
+        for imza in ("async function durdurulanUygulamayiBaslat(hata)", "function onarimYoluSoyler(metin)")
+    ]
+    p += [d.satir(h, s) for s in ('$("btn-resume").onclick = ', '$("btn-cancel").onclick = ')]
     p.append(d.atama(h, '$("btn-start").onclick = async () => {'))
     p.append(
-        "function renderChips() {} function depolamaCiz() {}"
+        "function renderChips() {} function depolamaCiz() {} function duraklatilmisKartCizilebilir() { return false; }"
+        " let lastProfiles = [], yedekIlkSoru = false; async function yedekSorusuGoster() {} function prefetchSonucIsle() {} function startPrefetchPoll() {} function stopPrefetchPoll() {}"
     )  # Hazır ekranı yardımcıları (başka testlerin konusu)
     # Olay köprüsü: gerçek kaynaktaki `listen("pemf://uygulama-penceresi-yuklendi", …)` satırı (yoksa olay HİÇ işlenmez → davranış kırmızısı).
     p.append("const OLAYLAR = {}; function listen(ad, f) { OLAYLAR[ad] = f; }")
@@ -391,32 +409,165 @@ def test_INC_D23_yoklama_GELMEZSE_esikte_yazar_akis_BITINCE_yazmaz_YENI_akis_say
     )
 
 
-# ── INC-C-18 (erken inceleme C-G5-L, C-G5L-7 = T·C-G5L-4): `noop`ta Rust backend'i durdurup (E-stop → kill) yeniden BAŞLATMIYOR — açık
-# uygulama penceresi ölü backend'e bağlı kalıyordu, UI "Uygulama güncellendi" diyordu. Pencere açıksa akış bitince uygulama yeniden
-# başlatılır (GERÇEK btn-start → start_installed); pencere kapalıysa açılmaz.
-_NOOP = """
+# ── INC-C-18 (C-G5L-7) + INC-C-28 (R243 erken inceleme C:G5b-6a — G5b6a-GY-1 / D1 / P2, ORTA): Rust (`apply_runtime_update_ile`) backend'i
+# güncellemeden ÖNCE her durumda durdurur (E-stop → kill), yalnız `ready`de yeniden açar. noop / İptal / geri alındı / durdurmadan SONRAKİ hata /
+# duraklat → İptal kollarında açık uygulama penceresi ölü backend'e bağlı kalıyordu ("Uygulama kullanılabilir" derken ACİL DURDUR ve
+# sensörler çalışmıyor; bobin tehlikesi yok, STOP gitti). Pencere AÇIKSA (GY-2: `app_window_open`a O AN sorulur — `appRunning` bayat
+# olabilir) uygulama GERÇEK btn-start → start_installed ile yeniden başlatılır; pencere kapalıysa açılmaz. GEÇ GELEN VERİ sırası: neden
+# notu / hatası başlatmadan ÖNCE yazılır → başlatma bitince de EKRANDA kalır.
+_KAPANAN = r"""
+  $("error").hidden = true; $("bakim").hidden = true;
   manifestRaw = '{"m":1}'; CEVAP.check_runtime_update = { needed: true, cached: true }; CEVAP.apply_runtime_update = "ertele";
-  CEVAP.start_installed = "ertele"; appRunning = __ACIK__;
+  CEVAP.start_installed = "ertele"; appRunning = __ESKI__; CEVAP.app_window_open = __ACIK__;
+  const say = () => KAYIT.cagri.filter((c) => c === "start_installed").length;
+  const hata = () => ($("error").hidden ? null : $("error").textContent);
   const akis = tryRuntimeUpdate(); await bekle();
-  coz("apply_runtime_update", { status: "noop" }); await akis; await bekle();
-  OUT.cagri = KAYIT.cagri.filter((c) => c === "start_installed").length; OUT.ekran = EKRAN;
-  if (OUT.cagri) { coz("start_installed", { status: "ok" }); await bekle(); }
-  OUT.sonra = durum(); OUT.calisiyor = appRunning; OUT.busy = busy;
+  __YANIT__; await bekle();
+  __ARA__
+  OUT.cagri = say(); OUT.ara = { ekran: EKRAN, busy };
+  if (OUT.cagri) { __BASLAT__; }
+  await akis; await bekle();
+  OUT.sonra = durum(); OUT.hata = hata(); OUT.calisiyor = appRunning; OUT.busy = busy; OUT.toplam = say();
 """
+_COZ = 'coz("apply_runtime_update", { status: "%s"%s })'
+_IPTAL = 'OUT.duraklatildi = { cagri: say(), ekran: EKRAN, devam: gor("btn-resume") }; $("btn-cancel").onclick(); await bekle();'
+# kol → (Rust yanıtı, araya giren kullanıcı adımı, beklenen not anahtarı, beklenen hata metni)
+_KOLLAR = {
+    "noop": (_COZ % ("noop", ""), "", "rtDone", None),
+    "iptal": (_COZ % ("cancelled", ""), "", None, None),
+    "geri_alindi": (_COZ % ("rolled_back", ', reason: "x"'), "", "rtRollback", None),
+    "geri_alindi_kart": (_COZ % ("rolled_back", ', kod: "firmware_uyumsuz"'), "", "rtRollbackFirmware", None),
+    "hata": (_COZ % ("failed", ', reason: "model kilitli"'), "", None, "model kilitli"),
+    # durdurmadan SONRAKİ hata metninde "session" geçse de "seans sürüyor" DENMEZ (seans kapısı durdurmadan ÖNCEDİR)
+    "hata_session": (_COZ % ("failed", ', reason: "session store locked"'), "", None, "session store locked"),
+    "duraklat_iptal": (_COZ % ("paused", ""), _IPTAL, None, None),
+}
+
+
+def _kapanan(tmp_path, kol: str, acik: str, eski: str = "true", baslat: str = "") -> dict:
+    yanit, ara, _, _ = _KOLLAR[kol]
+    s = _KAPANAN.replace("__YANIT__", yanit).replace("__ARA__", ara).replace("__ACIK__", acik).replace("__ESKI__", eski)
+    return _kos(s.replace("__BASLAT__", baslat or 'coz("start_installed", { status: "ok" })'), tmp_path)
 
 
 @_node_gerek
-def test_KRITIK_INC_C18_noop_guncellemede_ACIK_uygulama_YENIDEN_baslatilir(tmp_path):
-    out = _kos(_NOOP.replace("__ACIK__", "true"), tmp_path)
-    assert out["cagri"] == 1, (
-        f"INC-C-18: noop backend'i durdurdu, açık uygulama yeniden başlatılmadı (ölü backend): {out}"
+@pytest.mark.parametrize("kol", sorted(_KOLLAR))
+def test_KRITIK_INC_C28_backend_DURDURULAN_her_kolda_ACIK_uygulama_YENIDEN_baslatilir(tmp_path, kol):
+    out = _kapanan(tmp_path, kol, acik="true")
+    x = _katalog("tr")
+    _, _, not_, hata = _KOLLAR[kol]
+    if kol == "duraklat_iptal":
+        assert out["duraklatildi"] == {"cagri": 0, "ekran": "s-install", "devam": True}, (
+            f"duraklatılmışken (Devam Et bekleniyor) uygulama kendiliğinden başlatıldı: {out}"
+        )
+    assert out["cagri"] == 1 and out["toplam"] == 1, (
+        f"INC-C-28 {kol}: güncelleme backend'i durdurdu, açık uygulama yeniden başlatılmadı (ölü backend): {out}"
     )
+    assert out["sonra"]["ekran"] == "s-ready" and out["busy"] is False and out["calisiyor"] is True, out
+    assert out["sonra"]["bildirim"] == (x[not_] if not_ else None), f"{kol}: neden notu başlatmayla kayboldu: {out}"
+    assert out["hata"] == hata, f"{kol}: hata nedeni başlatmayla kayboldu / uydurma hata: {out}"
+
+
+@_node_gerek
+@pytest.mark.parametrize("kol", sorted(_KOLLAR))
+def test_KRITIK_INC_C28_GY2_KAPALI_pencere_BAYAT_appRunning_ile_kendiliginden_ACILMAZ(tmp_path, kol):
+    """Kullanıcı uygulama penceresini kapattı ama odak başlatıcıya dönmedi → `appRunning` bayat TRUE. Pencere o an sorulur: kapalıysa
+    backend / pencere kendiliğinden açılmaz ve "Uygulamaya dön" yazısı "Başlat"a döner; neden notu / hatası yerinde."""
+    out = _kapanan(tmp_path, kol, acik="false")
+    x = _katalog("tr")
+    _, _, not_, hata = _KOLLAR[kol]
+    assert out["cagri"] == 0, f"{kol}: kapalı uygulama kendiliğinden açıldı: {out}"
+    assert out["calisiyor"] is False, f"{kol}: kapalı pencere için 'Uygulamaya dön' kaldı: {out}"
+    assert out["sonra"]["ekran"] == "s-ready" and out["busy"] is False, out
+    assert out["sonra"]["bildirim"] == (x[not_] if not_ else None) and out["hata"] == hata, out
+
+
+@_node_gerek
+def test_INC_C28_pencere_ACIK_ama_appRunning_bayat_FALSE_ise_de_baslatilir(tmp_path):
+    out = _kapanan(tmp_path, "iptal", acik="true", eski="false")
+    assert out["cagri"] == 1, f"açık pencere bayat `appRunning` yüzünden ölü backend'de bırakıldı: {out}"
+
+
+# Yeniden başlatma YAPILMAYAN kollar: durdurma hiç olmadı (kapı / kilit reddi — Rust `Err`) · geri alma TAMAMLANAMADI (cihaz doğrulanmamış
+# sürümde kalabilir → kullanıcı ‘Kurulumu onar’a yönlendirilir, doğrulanmamış sürüm KENDİLİĞİNDEN açılmaz; iki biçimde gelir).
+_BASLATILMAZ = {
+    "seans_kapisi": ('reddet("apply_runtime_update", "seans sürüyor")', "rtBusy", None),
+    "kilit": ('reddet("apply_runtime_update", "başka pencere kuruyor")', None, "başka pencere kuruyor"),
+    "geri_alma_tamamlanamadi": (_COZ % ("rolled_back", ', rollback_error: "erişim"'), None, "rtRollbackFail"),
+    "cekirdek_GERI_ALINAMADI": (
+        'coz("apply_runtime_update", { status: "failed", reason: t().rtRollbackFail })',
+        None,
+        "rtRollbackFail",
+    ),
+}
+
+
+@_node_gerek
+@pytest.mark.parametrize("kol", sorted(_BASLATILMAZ))
+def test_KRITIK_INC_C28_DURDURULMAYAN_ya_da_DOGRULANMAMIS_surumde_kendiliginden_BASLATILMAZ(tmp_path, kol):
+    yanit, not_, hata = _BASLATILMAZ[kol]
+    s = (
+        _KAPANAN.replace("__YANIT__", yanit)
+        .replace("__ARA__", "")
+        .replace("__ACIK__", "true")
+        .replace("__ESKI__", "true")
+    )
+    out = _kos(s.replace("__BASLAT__", 'coz("start_installed", { status: "ok" })'), tmp_path)
+    x = _katalog("tr")
+    assert out["cagri"] == 0, f"{kol}: uygulama kendiliğinden başlatıldı / öne getirildi: {out}"
+    assert out["sonra"]["bildirim"] == (x[not_] if not_ else None), out
+    assert out["hata"] == (x.get(hata, hata) if hata else None), out
+
+
+@_node_gerek
+def test_INC_C28_yeniden_baslatma_DUSERSE_baslatma_hatasi_gorunur_ilk_hata_onu_EZMEZ(tmp_path):
+    out = _kapanan(tmp_path, "hata", acik="true", baslat='reddet("start_installed", "backend acilamadi")')
+    assert out["cagri"] == 1 and out["hata"] == "backend acilamadi", f"başlatma hatası görünmedi: {out}"
+    assert out["sonra"]["ekran"] == "s-ready" and out["calisiyor"] is False and out["busy"] is False, out
+
+
+@_node_gerek
+def test_KRITIK_INC_C28_DEVAM_ET_paket_artik_onbellekte_degilse_durdurulan_uygulama_YENIDEN_baslatilir(tmp_path):
+    """Duraklatılmışken 6 saatlik tur manifesti değiştirdi → "Devam Et" planı `cached` değil: ekran Hazır'a döner, indirme arka plana geçer
+    ve kurulum "bir sonraki açılışa" kalır — durdurulmuş backend o zamana dek ölü kalırdı."""
+    s = (
+        _KAPANAN.split("__ARA__")[0]
+        .replace("__YANIT__", _COZ % ("paused", ""))
+        .replace("__ACIK__", "true")
+        .replace("__ESKI__", "true")
+        + """
+  CEVAP.check_runtime_update = { needed: true, cached: false }; CEVAP.prefetch_runtime_update = "ertele"; await akis;
+  $("btn-resume").onclick(); await bekle();
+  OUT.cagri = say(); OUT.ekran = EKRAN; if (OUT.cagri) coz("start_installed", { status: "ok" }); await bekle();
+  OUT.sonra = durum(); OUT.busy = busy;
+"""
+    )
+    out = _kos(s, tmp_path)
+    assert out["cagri"] == 1, f"INC-C-28: duraklatılıp sürdürülemeyen güncellemede uygulama ölü backend'de kaldı: {out}"
     assert out["sonra"]["ekran"] == "s-ready" and out["busy"] is False, out
 
 
+# Aynı sınıfın öteki iki akışı: "Onar" ve profil ekleme de backend'i İŞTEN ÖNCE durdurur; İptal'de (ya da duraklat → İptal'de) açmaz.
 @_node_gerek
-def test_INC_C18_noop_guncellemede_KAPALI_uygulama_kendiliginden_ACILMAZ(tmp_path):
-    out = _kos(_NOOP.replace("__ACIK__", "false"), tmp_path)
-    x = _katalog("tr")
-    assert out["cagri"] == 0, f"pencere kapalıyken uygulama kendiliğinden açıldı: {out}"
-    assert out["sonra"]["ekran"] == "s-ready" and out["sonra"]["bildirim"] == x["rtDone"], out
+@pytest.mark.parametrize("duraklat", [False, True])
+@pytest.mark.parametrize(("komut", "cagri"), [("repair", "doRepair()"), ("install_and_launch", 'doInstall(["vet"])')])
+def test_KRITIK_INC_C28_ONAR_ve_profil_ekleme_IPTALinde_de_ACIK_uygulama_yeniden_baslatilir(
+    tmp_path, komut, cagri, duraklat
+):
+    yanit = f'coz("{komut}", {{ status: "{"paused" if duraklat else "cancelled"}" }})'
+    s = _KAPANAN.replace("tryRuntimeUpdate()", cagri).replace(
+        "CEVAP.start_installed =", f'CEVAP.{komut} = "ertele"; CEVAP.start_installed ='
+    )
+    s = (
+        s.replace("__YANIT__", yanit)
+        .replace("__ARA__", _IPTAL if duraklat else "")
+        .replace("__ACIK__", "true")
+        .replace("__ESKI__", "true")
+    )
+    out = _kos(s.replace("__BASLAT__", 'coz("start_installed", { status: "ok" })'), tmp_path)
+    if duraklat:
+        assert out["duraklatildi"]["cagri"] == 0, f"duraklatılmışken başlatıldı: {out}"
+    assert out["cagri"] == 1 and out["toplam"] == 1, (
+        f"INC-C-28 {komut}: İptal sonrası açık uygulama ölü backend'de kaldı: {out}"
+    )
+    assert out["sonra"]["ekran"] == "s-ready" and out["busy"] is False and out["hata"] is None, out

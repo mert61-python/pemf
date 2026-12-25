@@ -145,7 +145,10 @@ def test_pencere_basligi_ve_yok_yedekleri_katalogdan():
 def test_arayuz_seans_eslesmesi_iki_dilde_ve_guncelleme_etiketi_veri_kimligi_cevrilir():
     """Rust iletisi dile göre değişir → arayüzün metne göre dallanması iki dilde eşleşmeli (`seans` / `session`)."""
     ham = HTML.read_text(encoding="utf-8")
-    assert re.search(r"if \(/seans\|session/i\.test\(m\)\) notice\(t\(\)\.rtBusy\); else fail\(e\);", ham)
+    # INC-C-28: yalnız kapı reddinde (backend'e dokunulmadı) — durdurmadan sonraki hatada "seans sürüyor" denmez
+    assert re.search(
+        r"if \(!backendDurduruldu && /seans\|session/i\.test\(m\)\) notice\(t\(\)\.rtBusy\);\s*else \{ fail\(e\);", ham
+    )
     for anahtar in (
         "rust.hata.onarimSeansSuruyor",
         "rust.hata.profilKaldirmaSeansSuruyor",

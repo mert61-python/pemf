@@ -448,6 +448,10 @@ def _akis_parcalari() -> list[str]:
         d.fonksiyon(h, "async function doRepair()"),
         d.fonksiyon(h, "async function profilKaldir(profiller)"),
         d.fonksiyon(h, "async function doInstall(profiles)"),
+        d.fonksiyon(
+            h, "async function durdurulanUygulamayiBaslat(hata)"
+        ),  # INC-C-28 (pencere kapalı: davranış test_SHP3_…)
+        "let backendDurduruldu = false, pausedOp = false; async function syncRunningState() {}",
         "let lastProfiles = []; function showPaused() {} function indet() {}",
     ]
 
@@ -546,6 +550,7 @@ def test_KRITIK_INC_C15_onarima_yonlendiren_hata_HAZIR_ekraninda_AYARLAR_panelin
             d.fonksiyon(h, "function hataCumlesi(msg)"),
             d.fonksiyon(h, "function fail(msg)"),
             d.varsa_islev(h, "function bakimYoluVarsaAc(metin)"),
+            d.varsa_islev(h, "function onarimYoluSoyler(metin)"),
             d.varsa_islev(h, "function hataGorunsun()"),  # INC-C-20: fail() hata kutusunu görünür alana getirir
         ],
         tmp_path,
@@ -585,6 +590,7 @@ def _hata_parcalari() -> list[str]:
             d.fonksiyon(h, "function hataCumlesi(msg)"),
             d.fonksiyon(h, "function fail(msg)"),
             d.varsa_islev(h, "function bakimYoluVarsaAc(metin)"),
+            d.varsa_islev(h, "function onarimYoluSoyler(metin)"),
             d.varsa_islev(h, "function hataGorunsun()"),
             d.varsa_satir(h, "new ResizeObserver(() => hataGorunsun())"),
         ]

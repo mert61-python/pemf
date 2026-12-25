@@ -111,6 +111,10 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
             _fonksiyon(ham, "function setInstallControls(mode)"),
             _fonksiyon(ham, "function showPaused()"),
             _fonksiyon(ham, "function iptalTiklandi()"),
+            _fonksiyon(
+                ham, "async function durdurulanUygulamayiBaslat(hata)"
+            ),  # INC-C-28 (pencere kapalı: davranış test_SHP3_…)
+            "let backendDurduruldu = false, appRunning = false; async function syncRunningState() {}",
             do_install,
         ]
     )
