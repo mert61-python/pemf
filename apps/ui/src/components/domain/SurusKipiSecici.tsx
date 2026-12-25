@@ -298,7 +298,9 @@ const styles = StyleSheet.create({
   izgara: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", marginTop: spacing.xs },
   kutu: {
     width: touch.min + 8,
-    height: touch.min,
+    // INC-D-7: sabit yükseklik 12 px yazıyla kilitli kutunun üç satırını (no · kip · 🔒) kırpardı.
+    minHeight: touch.min,
+    paddingVertical: spacing.xs,
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
@@ -310,8 +312,9 @@ const styles = StyleSheet.create({
   kutuKilitli: { opacity: 0.75 },
   kutuUyusmaz: { borderColor: colors.danger, borderWidth: 2 },
   kutuNo: { color: colors.text, fontWeight: "800", fontSize: typography.caption },
-  kutuKip: { color: colors.textMuted, fontWeight: "700", fontSize: 9 },
-  kutuKilit: { fontSize: 9 },
+  // INC-D-7 (UX-075): 9 px idi → en küçük yazı 12 px; mavi zeminde `textMuted` 3,3 : 1 kalıyordu → `text`.
+  kutuKip: { color: colors.text, fontWeight: "700", fontSize: typography.caption },
+  kutuKilit: { fontSize: typography.caption },
   pasif: { opacity: 0.4 },
   not: { color: colors.textSubtle, fontSize: typography.caption },
   durum: { color: colors.textMuted },

@@ -48,7 +48,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  secenekSecili: { backgroundColor: colors.primary, borderColor: colors.primary },
+  // INC-D-7 (UX-075): beyaz yazı `primary` zeminde 3,2 : 1 idi → `primaryStrong` 5,4 : 1. Yalnız renk (DIL-1).
+  secenekSecili: { backgroundColor: colors.primaryStrong, borderColor: colors.primaryStrong },
   metin: { color: colors.textMuted, fontWeight: "700" },
-  metinSecili: { color: "#fff" },
+  metinSecili: { color: colors.white },
 });

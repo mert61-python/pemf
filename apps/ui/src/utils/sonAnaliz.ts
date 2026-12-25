@@ -20,7 +20,7 @@
 
 import { aramaNormalize } from "@/utils/aramaNormalize";
 import { inScope, type PatientScope } from "@/utils/patientScope";
-import { etkinBicimYereli } from "@/i18n/dil";
+import { tarihMetni } from "@/utils/tarihBicimi";
 import { aiOzetGosterimi } from "@/utils/aiOzetGosterimi";
 
 /** `/api/ai/log` kaydının bu modülün ihtiyaç duyduğu asgari şekli. */
@@ -141,8 +141,7 @@ export function adAnahtari(ad: string | null | undefined): string {
 export function sonAnalizOzeti(k: AnalizKaydi | undefined | null): string | null {
   if (!k) return null;
   const parcalar: string[] = [];
-  const t = Date.parse(k.created_at ?? "");
-  if (Number.isFinite(t)) parcalar.push(new Date(t).toLocaleDateString(etkinBicimYereli()));
+  if (Number.isFinite(Date.parse(k.created_at ?? ""))) parcalar.push(tarihMetni(k.created_at)); // INC-D-7: tek tarih biçimi
   const ozet = aiOzetGosterimi(k.result_summary); // SHP-14 e: eski "FGS null/10 (…)" özeti etkin dilde "Kedi yüzü bulunamadı"
   if (ozet) parcalar.push(ozet);
   else {

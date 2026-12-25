@@ -20,7 +20,7 @@
  */
 import i18n from "i18next";
 import type { AnalizKaydi } from "@/utils/sonAnaliz";
-import { etkinBicimYereli } from "@/i18n/dil";
+import { gunAyMetni } from "@/utils/tarihBicimi";
 
 /**
  * Zaman serisine alınabilecek sayısal ölçütler — modül bazında; `etiket` bir katalog ANAHTARIDIR (gösterimde çevrilir).
@@ -130,8 +130,8 @@ export function takipSerisiKur(kayitlar: readonly DetayliKayit[] | null | undefi
     // Güven 0-1 aralığında saklanır; yüzdeye çevrilir (etiket "%" diyor).
     const deger = olcut.alan === "confidence" ? Math.round(sayi * 100) : sayi;
     const t = Date.parse(k.created_at ?? "");
-    // Y295: eksen etiketi etkin dilin yerel ayarıyla (TR tr-TR · EN en-GB; CLDR'de ikisinin gün-ay kalıbı da "17/11").
-    noktalar.push({ t, deger, etiket: new Date(t).toLocaleDateString(etkinBicimYereli(), { day: "2-digit", month: "2-digit" }) });
+    // INC-D-7 (UX-077): eksen etiketi uygulamanın tek gün.ay biçiminde (TR "17.11" · EN "17/11"). `t` sonlu (yukarıda süzüldü).
+    noktalar.push({ t, deger, etiket: String(gunAyMetni(t)) });
   }
   // ⚠️ Eskiden yeniye: grafik soldan sağa zamanı izlemeli.
   noktalar.sort((a, b) => a.t - b.t);

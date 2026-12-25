@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Magnet } from "lucide-react-native";
 import { useLiveData } from "@/context/LiveDataContext";
-import { colors, rf, rs, spacing, touch } from "@/theme/tokens";
+import { colors, rf, rs, spacing, touch, typography } from "@/theme/tokens";
 import { ondalikMetni } from "@/i18n/dil";
 import { alanGosterilebilir } from "@/utils/olculenAlan";
 import { KABIN_SENSORU_KANALI } from "@/utils/kabinSensoru";
@@ -131,10 +131,11 @@ const styles = StyleSheet.create({
   baslikSatiri: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   baslik: { flex: 1, color: colors.text, fontSize: rf(14), fontWeight: "700" },
   deger: { color: colors.cyan, fontSize: rf(16), fontWeight: "800" },
-  aciklama: { color: colors.textMuted, fontSize: rf(11) },
-  uyari: { color: colors.warning, fontSize: rf(11), fontWeight: "700" },
+  // INC-D-7 (UX-075): 320 px telefonda 10–11 px'e iniyordu → belirteç tabanı 12.
+  aciklama: { color: colors.textMuted, fontSize: typography.small },
+  uyari: { color: colors.warning, fontSize: typography.small, fontWeight: "700" },
   konumSatiri: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
-  konum: { flex: 1, color: colors.text, fontSize: rf(12) },
+  konum: { flex: 1, color: colors.text, fontSize: typography.caption },
   dugme: {
     minHeight: touch.min,
     justifyContent: "center",
@@ -143,5 +144,5 @@ const styles = StyleSheet.create({
     borderRadius: rs(8),
     paddingHorizontal: rs(10),
   },
-  dugmeMetni: { color: colors.cyan, fontSize: rf(12), fontWeight: "700" },
+  dugmeMetni: { color: colors.cyan, fontSize: typography.caption, fontWeight: "700" },
 });
