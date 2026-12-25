@@ -13,7 +13,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { BackHandler, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, type LayoutChangeEvent, type ViewStyle } from "react-native";
-import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaInsetsContext, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
@@ -140,10 +140,10 @@ function Balon({ o, olcucu, ileriAcik, yon = "yukari" }: { o: OgreticiDegeri; ol
 }
 
 /** Mor şerit: geçit açıkken HER ZAMAN çizilir (INC-A-61). `onLayout` → web'de altında o kadar yer açılır. */
-function Serit({ ust, onCik, onYukseklik }: { ust: number; onCik: () => void; onYukseklik?: (h: number) => void }) {
+function Serit({ pay, onCik, onYukseklik }: { pay: EdgeInsets; onCik: () => void; onYukseklik?: (h: number) => void }) {
   const { t } = useTranslation();
   return (
-    <View style={[styles.serit, { paddingTop: ust + spacing.xs }]} testID="ogretici-tanitim-seridi"
+    <View style={[styles.serit, { paddingTop: pay.top + spacing.xs, paddingLeft: spacing.md + pay.left, paddingRight: spacing.md + pay.right }]} testID="ogretici-tanitim-seridi"
       onLayout={(e: LayoutChangeEvent) => onYukseklik?.(e.nativeEvent.layout.height)}>
       <Text style={styles.seritYazi}>{t("ogretici.serit")}</Text>
       <TouchableOpacity style={styles.seritDugme} onPress={onCik} accessibilityRole="button" testID="ogretici-cik">
@@ -292,6 +292,8 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
   // Üst güvenli alan payını en üstteki öğe alır; altındaki uygulamaya 0 verilir (iki kez pay bırakılmaz).
   const ustDolu = serit || balonAkista || kapanis !== null;
   const icInsets = useMemo(() => (ustDolu ? { ...insets, top: 0 } : insets), [ustDolu, insets]);
+  // Yan çevrilmiş telefonda sistem çubuğu / kamera kesiği (INC-A-69 (6)).
+  const yanPay = { marginLeft: insets.left, marginRight: insets.right };
   if (!o) return <>{children}</>;
 
   return (
@@ -299,14 +301,14 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
       {ustDolu ? (
         <View key="ust" testID="ogretici-ust-bant">
           {serit && olcucu.olcer ? <View style={{ height: seritYuksekligi }} /> : null}
-          {serit && !olcucu.olcer ? <Serit ust={insets.top} onCik={o.cik} /> : null}
+          {serit && !olcucu.olcer ? <Serit pay={insets} onCik={o.cik} /> : null}
           {balonAkista ? (
-            <ScrollView style={{ flexGrow: 0, maxHeight: height / 2, marginTop: serit ? 0 : insets.top }} testID="ogretici-akis-balonu">
+            <ScrollView style={{ flexGrow: 0, maxHeight: height / 2, marginTop: serit ? 0 : insets.top, ...yanPay }} testID="ogretici-akis-balonu">
               <Balon o={o} olcucu={olcucu} ileriAcik />
             </ScrollView>
           ) : null}
           {kapanis ? (
-            <View style={[styles.balon, { marginTop: insets.top }]} accessibilityLiveRegion="assertive" testID="ogretici-kapanis-iletisi">
+            <View style={[styles.balon, { marginTop: insets.top, ...yanPay }]} accessibilityLiveRegion="assertive" testID="ogretici-kapanis-iletisi">
               <Text style={styles.metin}>{kapanis === "acilDurdur" ? t("ogretici.kapanis.acilDurdur") : t("ogretici.kapanis.gercekKart")}</Text>
               <View style={styles.satir}>
                 <TouchableOpacity style={styles.birincil} onPress={o.kapanisiOkundu} accessibilityRole="button" testID="ogretici-kapanis-tamam">
@@ -326,7 +328,7 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
             <OlculuKatman o={o} olcucu={olcucu} ustSinir={serit ? seritYuksekligi : insets.top} />
             {serit ? (
               <View style={styles.seritYeri} pointerEvents="box-none">
-                <Serit ust={insets.top} onCik={o.cik} onYukseklik={setSeritYuksekligi} />
+                <Serit pay={insets} onCik={o.cik} onYukseklik={setSeritYuksekligi} />
               </View>
             ) : null}
           </View>
@@ -343,14 +345,13 @@ const styles = StyleSheet.create({
   vurgu: { position: "absolute", borderWidth: 3, borderColor: "#facc15", borderRadius: radius.md },
   seritYeri: { position: "absolute", top: 0, left: 0, right: 0 },
   serit: {
-    flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm, paddingHorizontal: spacing.md, paddingBottom: spacing.xs,
-    backgroundColor: MOR,
+    flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm, paddingBottom: spacing.xs, backgroundColor: MOR,
   },
   seritYazi: { flex: 1, minWidth: 160, color: colors.white, fontSize: typography.body, fontWeight: "800" },
   seritDugme: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.white },
   seritDugmeYazi: { color: colors.white, fontSize: typography.body, fontWeight: "700" },
   balon: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.panel, borderWidth: 2, borderColor: MOR },
-  sayac: { color: colors.textSubtle, fontSize: typography.small, fontWeight: "700" },
+  sayac: { color: colors.textMuted, fontSize: typography.small, fontWeight: "700" },
   metin: { color: colors.text, fontSize: typography.body, lineHeight: 22 },
   uyari: { color: colors.warning, fontSize: typography.body, fontWeight: "700" },
   satir: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "flex-end" },

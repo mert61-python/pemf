@@ -41,7 +41,7 @@ export function OrnekUyari({ tur }: { tur: OrnekTuru }) {
 
 const styles = StyleSheet.create({
   kart: { gap: spacing.xs, padding: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderStyle: "dashed" },
-  etiket: { alignSelf: "flex-start", color: colors.textSubtle, fontSize: typography.small, fontWeight: "800" },
+  etiket: { alignSelf: "flex-start", color: colors.text, fontSize: typography.body, fontWeight: "800" },
   baslik: { fontSize: typography.body, fontWeight: "800" },
   govde: { color: colors.text, fontSize: typography.body, lineHeight: 22 },
 });

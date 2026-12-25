@@ -2,6 +2,9 @@
 /** «ÖRNEK» kartı (Y709): her tür ürünün AYNI metnini, «ÖRNEK» etiketiyle gösterir; dokunulamaz ve alarm olarak duyurulmaz. */
 import React from "react";
 import { render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
+import { kontrast } from "@/screens/__tests__/hastaEkraniAparati";
+import { colors, typography } from "@/theme/tokens";
 import { OrnekUyari, type OrnekTuru } from "@/ogretici/OrnekUyari";
 import ai from "@/i18n/tr/ai.json";
 import { kritikMetin } from "@/i18n/kritik";
@@ -13,6 +16,13 @@ const BEKLENEN: Record<OrnekTuru, [string, string]> = {
   agriYok: [ai.fgs.agriYok.baslik.replace("{{s}}", "1"), ai.fgs.agriYok.metin],
   yuzYok: [ai.fgs.yuzYok.baslik, ai.fgs.yuzYok.metin],
 };
+
+it("KRİTİK (INC-A-69 (6) · PLT-7): kartı gerçek alarmdan ayıran ÖRNEK etiketi okunur — karşıtlık ≥ 4,5:1, alarm başlığından küçük değil", () => {
+  const u = render(<OrnekUyari tur="teyitsiz" />);
+  const etiket = StyleSheet.flatten(u.getByText("ÖRNEK").props.style) as { color: string; fontSize: number };
+  expect(kontrast(etiket.color, colors.panel)).toBeGreaterThanOrEqual(4.5);
+  expect(etiket.fontSize).toBeGreaterThanOrEqual(typography.body);
+});
 
 it.each(Object.entries(BEKLENEN) as [OrnekTuru, [string, string]][])("KRİTİK: %s — ürün metni + ÖRNEK etiketi, dokunulamaz, uyarı rolü yok", (tur, [baslik, govde]) => {
   const u = render(<OrnekUyari tur={tur} />);

@@ -7,7 +7,7 @@ let mockGercek: { snapshot: Record<string, unknown>; donanimBelirsiz: boolean };
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockGercek }));
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigateTo: jest.fn(), setSelectedPatient: jest.fn() }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", setUserMode: jest.fn() }) }));
-jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => ({ isCompact: false }) }));
+jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => ({ isCompact: false, height: 390 }) }));
 let mockCalisiyor = false;
 jest.mock("@/hooks/useDonanimCalisiyor", () => ({ useDonanimCalisiyor: () => mockCalisiyor }));
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api", bridgeBaseUrl: "http://127.0.0.1:8000/api" } }));
@@ -17,7 +17,7 @@ jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => moc
 import React from "react";
 import { StyleSheet } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { BOS_KAYIT, bolumKaydet, defteriBosalt, kaydiYaz } from "@/ogretici/kayit";
 import { OgreticiProvider, useOgretici } from "@/ogretici/OgreticiContext";
 import { TanitimDugmesi } from "@/ogretici/TanitimDugmesi";
@@ -147,6 +147,15 @@ describe("Tanıtımlar listesi", () => {
     expect(u.queryAllByTestId("ogretici-liste")).toHaveLength(0);
     expect(onKapat).toHaveBeenCalled();
     expect(mockTost.mock.calls).toEqual([["Bobinler sürülürken ya da durumları bilinmezken bu pencere kapalı kalır — ACİL DURDUR ekranda görünür kalmalı.", "info"]]);
+  });
+
+  it("KRİTİK (INC-A-69 (6) · PLT-3): bölümler kayan gövdede, [Kapat] onun DIŞINDA ve kart pencereye göre sınırlı → kısa ekranda da ulaşılır", async () => {
+    const u = await ciz({ acik: true });
+    const govde = within(u.getByTestId("ogretici-liste-govde"));
+    expect(govde.queryAllByTestId("ogretici-liste-v3")).toHaveLength(1);
+    expect(govde.queryByTestId("ogretici-liste-kapat")).toBeNull();
+    const { maxHeight } = StyleSheet.flatten(u.getByTestId("ogretici-liste").props.style) as { maxHeight: number };
+    expect(maxHeight).toBeLessThanOrEqual(390);
   });
 
   it("Kapat düğmesi ve dışına dokunma kapatır; kartın içine dokunma KAPATMAZ", async () => {

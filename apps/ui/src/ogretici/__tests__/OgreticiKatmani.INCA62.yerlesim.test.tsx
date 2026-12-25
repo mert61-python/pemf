@@ -18,8 +18,9 @@ jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => ({ isCompact: f
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api", bridgeBaseUrl: "http://127.0.0.1:8000/api" } }));
 jest.mock("react-native-safe-area-context", () => ({
   ...jest.requireActual("react-native-safe-area-context"),
-  useSafeAreaInsets: () => ({ top: 24, bottom: 10, left: 0, right: 0 }),
+  useSafeAreaInsets: () => ({ top: 24, bottom: 10, ...mockYan }),
 }));
+let mockYan = { left: 0, right: 0 };
 
 import React, { useContext, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -106,6 +107,7 @@ beforeEach(async () => {
   pencere = null;
   ortulu = false;
   dinlenen = [];
+  mockYan = { left: 0, right: 0 };
   kurulum = 0;
   [kaydir, bas, yap].forEach((f) => f.mockClear());
 });
@@ -144,6 +146,19 @@ describe("(5) telefon (APK): şerit ve balon AKIŞTA — uygulamayı iter, hiçb
     await bas_(u, "ogretici-cik");
     expect(ustPay).toBe(24);
     expect(kurulum).toBe(1);
+  });
+
+  it("INC-A-69 (6) · PLT-5: yan çevrilmiş telefonda şerit, balon ve kapanış iletisi yan güvenli alana (sistem çubuğu / kamera kesiği) girmez", async () => {
+    mockYan = { left: 32, right: 48 };
+    kaydet(adim("1"));
+    const u = await ciz(olcucusuz);
+    await baslat();
+    const stil = (id: string) => StyleSheet.flatten(u.getByTestId(id).props.style) as Record<string, number>;
+    expect(stil("ogretici-tanitim-seridi").paddingLeft).toBeGreaterThanOrEqual(32);
+    expect(stil("ogretici-tanitim-seridi").paddingRight).toBeGreaterThanOrEqual(48);
+    expect(stil("ogretici-akis-balonu")).toMatchObject({ marginLeft: 32, marginRight: 48 });
+    await act(async () => tanitimDeposu.kapat("gercekKart"));
+    expect(stil("ogretici-kapanis-iletisi")).toMatchObject({ marginLeft: 32, marginRight: 48 });
   });
 
   it("dil sorusu da akışta; [Tanıtımdan çık] kapatır", async () => {
