@@ -163,6 +163,18 @@ def test_el_sikisma_okuma_hatasi_geri_cagirim_hatasi_ve_yoklama_yazilamaz(monkey
     assert any("Handshake probe yazma hatası" in m for m in mesajlar)
 
 
+def test_INCD78_kapanis_istenmisse_el_sikisma_hic_okumadan_ve_yazmadan_birakir():
+    """Uygulama kapanırken sessiz karta yoklama gönderilmez, el sıkışma süresi beklenmez."""
+    t = _tasima(5.0)
+    dur = threading.Event()
+    dur.set()
+    seri = _Seri([b"STM_READY: PEMF\r\n"])
+    once = time.monotonic()
+    assert t._wait_for_handshake(seri, ADAY, dur, None) == ""
+    assert time.monotonic() - once < 1.0
+    assert seri.yazilan == [] and len(seri.satirlar) == 1
+
+
 def test_dogrulama_kimlik_yazilamaz_ve_durdurma_istegi(caplog):
     t = _tasima()
     with caplog.at_level(logging.WARNING, logger="kp3.stm32"):

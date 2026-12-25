@@ -27,6 +27,7 @@ damgası okunur.
 
 from __future__ import annotations
 
+import copy
 import sys
 from pathlib import Path
 
@@ -154,7 +155,13 @@ def kur(monkeypatch):
             api._live_state["coils"][i]["magneticMt"] = 0.0
     api._coil_last_telemetry.pop(5, None)
     api._coil_last_telemetry.pop(6, None)
-    return api, yayinlar
+    # INC-D-78: burada koşan döngü turunun dakika birikimi sonraki testin seansına karışmasın (`_emit_minute_averages` onu yazardı).
+    with api._minute_acc_lock:
+        dakika_once = copy.deepcopy(api._minute_acc)
+    yield api, yayinlar
+    with api._minute_acc_lock:
+        api._minute_acc.clear()
+        api._minute_acc.update(dakika_once)
 
 
 class _Olay:

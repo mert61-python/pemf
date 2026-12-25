@@ -25,6 +25,7 @@ kesin karar Y68 beyanından (`proto=` / `pkt=`, kimlik sorgusu) ya da kartın pa
 
 from __future__ import annotations
 
+import dataclasses
 import logging
 import queue
 import socket as _gercek_socket
@@ -245,6 +246,28 @@ def test_KRITIK_B121_resetsiz_baglantida_kimlik_okunamadi_GUNLUKTE_gorunur_KABUL
     assert core.baglanti.count(True) >= 1 and False not in core.baglanti[1:], (
         "bağlantı göstergesi etkilendi (2 durumlu)"
     )
+
+
+@pytest.mark.parametrize("sorgudan", [False, True], ids=["onceki-baglantidan", "kimlik-sorgusundan"])
+def test_INCD78_resetsiz_yeniden_baglantida_BILINEN_kimlik_korunur_UYARI_YOK(sorgudan, caplog):
+    """Kablo takılıp çıkarıldı, kart resetlenmedi: kimlik daha önce okunduysa ya da kart sorguyu yanıtladıysa 'okunamadı' DENMEZ."""
+    import headless_core as hcm
+    from utils.stm32_kimlik import Stm32Kimlik, banner_ayristir
+
+    onceki = banner_ayristir(SAHA_BANNER)
+    assert isinstance(onceki, Stm32Kimlik)
+    core = hcm.HeadlessCore.__new__(hcm.HeadlessCore)
+    core.logger = logging.getLogger("test-d1103")
+    core._stm_state_lock = threading.RLock()
+    core.stm_kimlik = None if sorgudan else onceki
+    if sorgudan:
+        core._stm_kanit()["sorgu"] = dataclasses.replace(onceki, kaynak="sorgu")
+    caplog.set_level(logging.INFO)
+    core._stm_kimligi_okunamadi()
+    assert _kimlik_uyarilari(caplog) == []
+    beklenen = "kimlik sorgusundan" if sorgudan else "onceki baglantidan"
+    assert any(beklenen in r.getMessage() and onceki.surum in r.getMessage() for r in caplog.records), caplog.text
+    assert core._stm_kanit()["okunamadi"] is False
 
 
 def test_KARSIT_B121_banner_gorulen_baglantida_UYARI_YOK_karar_UYUMLU(isci, caplog):
