@@ -9,7 +9,7 @@
  * Tanıtım DIŞARIDAN kapanırsa (GERÇEK ACİL DURDUR · gerçek kart sürmeye başladı) motor durur, kapanış iletisi gösterilir.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import i18n from "i18next";
 
 import { useAppNav } from "@/context/AppNavContext";
 import { useLiveData } from "@/context/LiveDataContext";
@@ -57,8 +57,15 @@ export interface OgreticiDegeri {
 
 const OgreticiContext = createContext<OgreticiDegeri | null>(null);
 
+// INC-A-76 (3): metinler ÇAĞRI anındaki dilden (`i18n.t`). Dil balonu, basıldığı çizimin işlevlerini dil değiştikten SONRA çağırır;
+// `useTranslation`ın `t`si o çizimin diline sabittir → form sorusu ve örnek hasta eski dilde kalırdı.
+const ornekDil = () => ({ ornekHastaAdi: i18n.t("ogretici.ornek.hastaAdi"), ornekTur: i18n.t("ogretici.ornek.tur"), ornekIrk: "", ornekSahip: "" });
+/** Kullanıcının istediği tanıtım açılamadıysa nedenini söyler. */
+const nedeniSoyle = (sonuc: AcmaSonucu): void => {
+  if (sonuc && sonuc !== "seritYok") emitToast(engelMetni(i18n.t, sonuc), "info");
+};
+
 export function OgreticiProvider({ children }: { children: ReactNode }) {
-  const { t } = useTranslation();
   const { userMode, setUserMode } = useUserMode();
   const { navigateTo, setSelectedPatient } = useAppNav();
   const araclar = useMemo(() => ornekAraclari(setSelectedPatient), [setSelectedPatient]);
@@ -98,11 +105,6 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
     [userMode],
   );
 
-  const ornekDil = useCallback(
-    () => ({ ornekHastaAdi: t("ogretici.ornek.hastaAdi"), ornekTur: t("ogretici.ornek.tur"), ornekIrk: "", ornekSahip: "" }),
-    [t],
-  );
-
   const sonBolumRef = useRef<{ id: string; profil: UserMode; gosterim?: boolean } | null>(null);
   /** Tanıtım AÇILINCA: başlangıç sahnesi + (kaldığı yerden sürerse) önceki adımların örnek karta etkisi. */
   const sahneyiKur = useCallback(
@@ -127,7 +129,7 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
       gonder({ tur: "basla", bolum, dilSor, adim });
       return null;
     },
-    [engel, liste, ornekDil, sahneyiKur, userMode],
+    [engel, liste, sahneyiKur, userMode],
   );
   // INC-A-71 (1): kaydedilmemiş form açıkken tanıtım SORMADAN başlamaz ("?" ve liste aynı yoldan — ekran yeniden kurulunca form silinirdi).
   // Yanıt geldiğinde O ANKİ durum okunur: gerçek kart çalışmaya başladıysa açılmaz, nedeni söylenir; ağaç söküldüyse hiçbir şey olmaz.
@@ -140,31 +142,25 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
   }, [baslatSimdi]);
   // INC-A-74 (5): ilk açılışta (`ilkAcilis`) tanıtımı DİL SEÇİMİ açar → soru burada değil `dilSecildi`de sorulur (dil sorusu formu kapatmaz).
   const soruluyorRef = useRef(false);
-  const formuSor = useCallback(
-    (onaylandi: () => void) => {
-      if (soruluyorRef.current) return;
-      soruluyorRef.current = true;
-      void platformConfirm(t("ogretici.form.baslik"), t("ogretici.form.govde"), t("ogretici.form.ac")).then((evet) => {
-        soruluyorRef.current = false;
-        if (evet) onaylandi();
-      });
-    },
-    [t],
-  );
+  const formuSor = useCallback((onaylandi: () => void) => {
+    if (soruluyorRef.current) return;
+    soruluyorRef.current = true;
+    void platformConfirm(i18n.t("ogretici.form.baslik"), i18n.t("ogretici.form.govde"), i18n.t("ogretici.form.ac")).then((evet) => {
+      soruluyorRef.current = false;
+      if (evet) onaylandi();
+    });
+  }, []);
   const baslat = useCallback<typeof baslatSimdi>(
     (bolumId, secenek) => {
       if (engel || secenek?.ilkAcilis || !acikFormVarMi() || tanitimDeposu.acikMi()) return baslatSimdi(bolumId, secenek);
-      formuSor(() => {
-        const sonuc = sonBaslatRef.current?.(bolumId, secenek);
-        if (sonuc && sonuc !== "seritYok") emitToast(engelMetni(t, sonuc), "info");
-      });
+      formuSor(() => nedeniSoyle(sonBaslatRef.current?.(bolumId, secenek) ?? null));
       return null;
     },
-    [baslatSimdi, engel, formuSor, t],
+    [baslatSimdi, engel, formuSor],
   );
 
   // INC-A-61 (1): dil seçimi sunucuyu bekler (≤ 8 sn) → yanıt geldiğinde O ANKİ durum okunur (eski çizimin kapanışı değil). Beklerken çıkıldıysa
-  // ya da sağlayıcı söküldüyse tanıtım AÇILMAZ; gerçek kart sürmeye başladıysa öğretici kapanır.
+  // ya da sağlayıcı söküldüyse tanıtım AÇILMAZ; gerçek kart sürmeye başladıysa öğretici kapanır, nedeni söylenir (INC-A-76 (4)).
   const sonHalRef = useRef<{ bekleyen: MotorDurumu | null; engel: TanitimEngeli }>({ bekleyen: null, engel: null });
   useEffect(() => {
     sonHalRef.current = { bekleyen: durum.dilSorusu ? durum : null, engel };
@@ -176,14 +172,18 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
     const ac = () => {
       const { bekleyen, engel: sonEngel } = sonHalRef.current;
       if (!bekleyen) return;
-      if (tanitimDeposu.ac(sonEngel, ornekDil()) !== null) return gonder({ tur: "cik" });
+      const sonuc = tanitimDeposu.ac(sonEngel, ornekDil());
+      if (sonuc) {
+        nedeniSoyle(sonuc);
+        return gonder({ tur: "cik" });
+      }
       sahneyiKur(bekleyen.bolum!, bekleyen.adim);
       gonder({ tur: "dilSecildi" });
     };
     // Vazgeçilirse form yerinde, dil sorusu açık kalır.
     if (sonHalRef.current.bekleyen && !sonHalRef.current.engel && acikFormVarMi()) formuSor(ac);
     else ac();
-  }, [formuSor, ornekDil, sahneyiKur]);
+  }, [formuSor, sahneyiKur]);
 
   // INC-A-64 (2): GÖSTERİM KİPİ — istek profil seçim ekranından (tek kullanımlık) gelir; dil sorusu yok (o ekranda dil düğmesi var).
   // Bağımlılık dizisi bilinçli yok: istek ilk çizimin etkisinde alınır ve o çizimin değerleriyle (cihaz, engel, dil) başlatılır.
@@ -193,7 +193,7 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
     if (!bolum) return;
     const sonuc = tanitimDeposu.ac(engel, ornekDil());
     if (sonuc) {
-      if (sonuc !== "seritYok") emitToast(engelMetni(t, sonuc), "info");
+      nedeniSoyle(sonuc);
       setUserMode(null); // düğmeye basıldıktan sonra gerçek cihaz çalıştı → profil seçilmiş SAYILMAZ
       return;
     }

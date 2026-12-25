@@ -5,7 +5,11 @@
  * nesli) → Hastalar'daki yarım form sessizce siliniyordu. KURAL: "?" ve "Tanıtımlar" listesi önce sorar; vazgeçilirse form olduğu gibi
  * kalır. Form yoksa hiçbir şey sorulmaz.
  * INC-A-74 (5): ilk açılışta tanıtımı DİL SEÇİMİ açar → soru da orada sorulur (dil sorusu beklerken form açılabilir).
- * GERÇEK: PatientScreen + OgreticiProvider + "?" + liste + tanıtım deposu + ekranın nesille yeniden kurulması. SAHTE: ağ, onay penceresi.
+ * INC-A-76 (3): o soru, örnek hastanın adı ve "neden açılmadı" iletisi AZ ÖNCE SEÇİLEN dildedir. Kusur: dil düğmesi, basıldığı çizimin
+ * işlevini çağırıyor; `useTranslation`ın `t`si o çizimin diline sabit → İngilizce seçen kullanıcıya veri kaybı sorusu Türkçe çıkıyordu.
+ * INC-A-76 (4): dil seçiminden sonra tanıtım açılamazsa nedeni söylenir ("?" yolu gibi).
+ * GERÇEK: PatientScreen + OgreticiProvider + "?" + liste + dil balonu (gerçek dil değişimi) + tanıtım deposu + ekranın nesille yeniden
+ * kurulması. SAHTE: ağ, onay penceresi.
  */
 let mockGercek: { snapshot: Record<string, unknown>; donanimBelirsiz: boolean };
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockGercek }));
@@ -38,6 +42,7 @@ import i18n from "i18next";
 import { AppNavProvider } from "@/context/AppNavContext";
 import { bolumKaydet, defteriBosalt } from "@/ogretici/kayit";
 import { OgreticiProvider, useOgretici } from "@/ogretici/OgreticiContext";
+import { OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
 import { TanitimDugmesi } from "@/ogretici/TanitimDugmesi";
 import { TanitimlarPenceresi } from "@/ogretici/TanitimlarPenceresi";
 import { tanitimDeposu, useTanitimDurumu } from "@/ogretici/tanitimKarti";
@@ -57,10 +62,11 @@ function Icerik({ ekran, liste }: { ekran: boolean; liste: boolean }) {
     </>
   );
 }
-const Agac = ({ ekran = true, liste = false }) => (
+const Agac = ({ ekran = true, liste = false, katman = false }) => (
   <AppNavProvider navigateTo={jest.fn()}>
     <OgreticiProvider>
       <Icerik ekran={ekran} liste={liste} />
+      {katman ? <OgreticiKatmani /> : null}
     </OgreticiProvider>
   </AppNavProvider>
 );
@@ -68,7 +74,7 @@ type Cizim = ReturnType<typeof render>;
 const bas = (el: Parameters<typeof fireEvent.press>[0]) => act(async () => void fireEvent.press(el));
 const AD = () => T("hasta.form.adEtiketi");
 const yazilan = (u: Cizim) => u.queryByLabelText(AD())?.props.value;
-async function ciz(p: { ekran?: boolean; liste?: boolean } = {}) {
+async function ciz(p: { ekran?: boolean; liste?: boolean; katman?: boolean } = {}) {
   const u = render(<Agac {...p} />);
   await act(async () => {});
   return u;
@@ -98,7 +104,10 @@ beforeEach(async () => {
     id: "v1", baslik: () => "Hasta", ekranlar: ["patients"], adimlar: [{ id: "v1.1", ekran: null, hedef: null, metin: () => "x", beklenen: "ileri" }],
   });
 });
-afterEach(() => act(() => tanitimDeposu.kapat("kullanici")));
+afterEach(async () => {
+  act(() => tanitimDeposu.kapat("kullanici"));
+  await act(async () => void (await i18n.changeLanguage("tr")));
+});
 
 const YOLLAR: [string, boolean, string][] = [
   ["'?' düğmesi", false, "ogretici-soru"],
@@ -258,7 +267,8 @@ describe("INC-A-71 (1) — açık form tanıtımla silinmez", () => {
       mockGercek = { snapshot: { activeTreatment: { isActive: true } }, donanimBelirsiz: false };
       u.rerender(<Agac />);
       await yanitla(true);
-      expect([yazilan(u), durum()]).toEqual(["Zeytin", [false, null]]);
+      const nedenSoylendi = [["Seans bitince açılır", "info"]]; // INC-A-76 (4)
+      expect([yazilan(u), durum(), mockTost.mock.calls]).toEqual(["Zeytin", [false, null], nedenSoylendi]);
 
       mockGercek = { snapshot: {}, donanimBelirsiz: false };
       u.rerender(<Agac />);
@@ -266,8 +276,42 @@ describe("INC-A-71 (1) — açık form tanıtımla silinmez", () => {
       mockGercek = { snapshot: { activeTreatment: { isActive: true } }, donanimBelirsiz: false };
       u.rerender(<Agac />);
       mockConfirm.mockClear();
+      mockTost.mockClear();
       await dilSec();
-      expect([mockConfirm.mock.calls.length, yazilan(u), durum()]).toEqual([0, "Zeytin", [false, null]]);
+      expect([mockConfirm.mock.calls.length, yazilan(u), durum(), mockTost.mock.calls]).toEqual([0, "Zeytin", [false, null], nedenSoylendi]);
+    });
+
+    describe("INC-A-76 (3) — dil balonundan BAŞKA dil seçilince", () => {
+      const EN = { soru: ["The open form will close", expect.stringContaining("press Cancel"), "Open the tour"], hasta: ["Pamuk (sample)", "Cat"], neden: "Available when the session ends" };
+      const TR = { soru: ["Bu ekrandaki form kapanacak", expect.stringContaining("İptal'e basıp"), "Tanıtımı aç"], hasta: ["Pamuk (örnek)", "Kedi"], neden: "Seans bitince açılır" };
+      const YONLER: [string, string, typeof TR][] = [["tr", "en", EN], ["en", "tr", TR]];
+      /** Arayüz `ilk` dilinde; form dolu, dil sorusu açık; kullanıcı balondan `yeni` dili seçer. */
+      async function dilDegistir(ilk: string, yeni: string) {
+        await i18n.changeLanguage(ilk);
+        const u = await ciz({ katman: true });
+        await formuDoldur(u);
+        await dilSorusunuAc();
+        const yanitla = bekleyenOnay();
+        await bas(u.getByTestId(`ogretici-dil-${yeni}`));
+        expect(i18n.language).toBe(yeni);
+        return { u, yanitla };
+      }
+
+      it.each(YONLER)("KRİTİK SIRA %s → %s: form sorusu ve örnek hasta seçilen dilde", async (ilk, yeni, beklenen) => {
+        const { yanitla } = await dilDegistir(ilk, yeni);
+        expect(mockConfirm.mock.calls).toEqual([beklenen.soru]);
+        await yanitla(true);
+        const [h] = tanitimDeposu.durum().hastalar;
+        expect([durum(), h.name, h.species]).toEqual([[true, "v1"], ...beklenen.hasta]);
+      });
+
+      it.each(YONLER)("KRİTİK SIRA %s → %s: soru beklerken gerçek kart çalışmaya başladı → neden seçilen dilde söylenir", async (ilk, yeni, beklenen) => {
+        const { u, yanitla } = await dilDegistir(ilk, yeni);
+        mockGercek = { snapshot: { activeTreatment: { isActive: true } }, donanimBelirsiz: false };
+        u.rerender(<Agac katman />);
+        await yanitla(true);
+        expect([durum(), mockTost.mock.calls]).toEqual([[false, null], [[beklenen.neden, "info"]]]);
+      });
     });
   });
 
