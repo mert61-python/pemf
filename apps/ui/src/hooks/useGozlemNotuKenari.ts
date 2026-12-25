@@ -75,7 +75,7 @@ export function useGozlemNotuKenari(g: GozlemGirdisi): GozlemKenari {
   const sayacRef = useRef(0);
   const sayacOncekiRef = useRef(false);
   // INC-A-71 (6) / INC-A-74 (3): kenarsız geçişte ÖNCEKİ seansın hayvanı · bu seansın kendi hayvanı (öncekinden farklı ilk ad).
-  const seansAdlariRef = useRef({ onceki: "", kendi: "" });
+  const seansAdlariRef = useRef<Record<"onceki" | "kendi", ObsSession["patientName"]>>({ onceki: "", kendi: "" });
 
   useEffect(() => {
     if (isActive && !sayacOncekiRef.current) {
