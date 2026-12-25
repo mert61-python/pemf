@@ -151,6 +151,18 @@ __SENARYO__
 """
 
 
+def dil_parcalari() -> list[str]:
+    """GERÇEK dil düğmeleri + `applyLang` + kutuyu / kartı çevirenler: senaryo `$("lang-en").onclick()` der (kaynak metni araması değil)."""
+    h = ham()
+    return [
+        "globalThis.window = { PEMF_I18N_KATALOG: globalThis.KAT }; document.documentElement = {}; $('guide').hidden = true;",
+        "function renderChips() {} function setRunningUi() {} function applyRememberLabel() {} function renderGuide() {}",
+        "function startEtiketi(x) { return x.start; }",
+        *[varsa_islev(h, f"function {ad}()") for ad in ("kutuDiliYenile", "bgDiliYenile", "applyLang")],
+        *[satir(h, f'$("lang-{k}").onclick = ') for k in ("tr", "en")],
+    ]
+
+
 def katalog_js() -> str:
     return KATALOG.read_text(encoding="utf-8").replace("window.PEMF_I18N_KATALOG", "globalThis.KAT")
 

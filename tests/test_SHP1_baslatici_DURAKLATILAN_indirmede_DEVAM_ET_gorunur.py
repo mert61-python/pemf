@@ -618,23 +618,10 @@ def test_INC_C18_ag_notu_KALKINCA_duraklatilmis_kart_YALNIZ_hazirda_geri_gelir_D
 
 # INC-C-35 (6) (C:G5b-7): dil değişince kartın NOTU çevriliyor (INC-C-34 (7)), düğmeleri ve alt satırı eski dilde kalıyordu. GERÇEK dil düğmesi →
 # GERÇEK `applyLang` → kart (kaynak metni araması değil; TD-6). Duraklatılmışken yoklama yoktur: alt satırı da `applyLang` yazmalı.
-def _dil_parcalari() -> list[str]:
-    h = d.ham()
-    return [
-        "globalThis.window = { PEMF_I18N_KATALOG: globalThis.KAT }; document.documentElement = {};",
-        "function renderChips() {} function setRunningUi() {} function applyRememberLabel() {} function renderGuide() {}",
-        "function startEtiketi(x) { return x.start; }",
-        *[d.fonksiyon(h, f"function {ad}()") for ad in ("kutuDiliYenile", "applyLang")],
-        d.varsa_islev(h, "function bgDiliYenile()"),
-        *[d.satir(h, f'$("lang-{k}").onclick = ') for k in ("tr", "en")],
-    ]
-
-
 @_node_gerek
 @pytest.mark.parametrize(("once", "sonra"), [("tr", "en"), ("en", "tr")])
 def test_KRITIK_INC_C35_dil_DEGISINCE_indirme_kartinin_DUGMELERI_ve_ALT_satiri_da_yeni_dilde(tmp_path, once, sonra):
     s = f"""
-  $("guide").hidden = true;
   const surdur = await indirVeDuraklat(); OUT.once = kart(); $("lang-{sonra}").onclick(); await bekle(); OUT.duraklatildi = kart();
   // indirme sürerken: düğmeler hemen, alt satır sonraki yoklamada; hız / kalan süre dil değişiminden etkilenmez
   surdur(ILERLEME(0.42)); $("bg-pause").onclick(); await bekle(); await aralikTik();
@@ -643,7 +630,7 @@ def test_KRITIK_INC_C35_dil_DEGISINCE_indirme_kartinin_DUGMELERI_ve_ALT_satiri_d
   // kart yokken dil değişimi kart KURMAZ
   bgTemizle(); clearNotice(); $("lang-{sonra}").onclick(); await bekle(); OUT.kartsiz = kart();
 """
-    out = d.kos(_KART + s, [*_parcalar(), *_dil_parcalari()], tmp_path, dil=once, ad="shp1dil")
+    out = d.kos(_KART + s, [*_parcalar(), *d.dil_parcalari()], tmp_path, dil=once, ad="shp1dil")
     x, y = _katalog(once), _katalog(sonra)
     assert out["once"]["alt"].startswith(x["updateWhat"]) and x["updateWhat"] != y["updateWhat"], f"düzenek: {out}"
     _duraklatildi_mi(out["duraklatildi"], y)

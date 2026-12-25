@@ -238,6 +238,10 @@ def test_KRITIK_INC_C34_kapi_KALDIRMA_sorusunu_GERCEK_metinle_iki_dilde_olcer(tm
         assert [s[: len(o)] for s, o in zip(k["ayrinti"].split("\n")[-4:], dis)] == dis, k["ayrinti"]
     blok = m.LAUNCHER_INJECT[m.LAUNCHER_INJECT.index('if (v === "kaldir"') :]
     assert '$("confirm-ayrinti").open=true' in blok.split("return;")[0], "en uzun hâl (Ayrıntı açık) ölçülmüyor"
+    # INC-C-35 (8) TD-4: kapı düğmeyi ölçmeden önce kaydırıyordu → `position: sticky` silinse de "OK" derdi
+    assert {k["css"] for k in m.KALDIR_KRITIK if k.get("kaydirmadan")} == {"#confirm-no", "#confirm-yes"}
+    assert m.METRIK_JS.index("ilkHal.set(") < m.METRIK_JS.index("scrollIntoView("), "kaydırmadan önceki hâl ölçülmüyor"
+    assert "ilkHal.get(k.ad) === false ? 'KAYDIRINCA'" in m.METRIK_JS
 
 
 def test_KRITIK_INC_C34_onay_penceresinde_metin_KAYAR_dugmeler_ALTTA_SABIT():

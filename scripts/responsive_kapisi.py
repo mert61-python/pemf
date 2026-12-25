@@ -96,10 +96,11 @@ def kova(w: int) -> str:
 
 # ── hedef tanımları: durumlar + kritik elemanlar ─────────────────────────────────────────
 # kritik: {"ad", "css" | "metin"(regex, role=button/a/button içinde)} — hepsi görünür+erişilebilir olmalı
+# `kaydirmadan` (INC-C-35 (8) TD-4): düğmeler altta SABİT — kapı kaydırmadan ÖNCE de görünür olmalarını ister (kaydırınca görünen düğme YETMEZ).
 KALDIR_KRITIK = [
     {"ad": "kaldırma sorusunun başlığı", "css": "#confirm-title"},
-    {"ad": "Vazgeç", "css": "#confirm-no"},
-    {"ad": "Devam", "css": "#confirm-yes"},
+    {"ad": "Vazgeç", "css": "#confirm-no", "kaydirmadan": True},
+    {"ad": "Devam", "css": "#confirm-yes", "kaydirmadan": True},
 ]
 
 HEDEFLER = {
@@ -304,6 +305,8 @@ METRIK_JS = r"""
     if (el.tagName === 'A' && getComputedStyle(el).display === 'inline') { if (out.satirIci.length < 30) out.satirIci.push(kayit); continue; }
     out.kucuk.push(kayit); }
   // 3) kritik elemanlar: var + görünür + kaydırınca görünüm alanında + üstü örtülmemiş
+  const ilkHal = new Map(); // `kaydirmadan` öğeleri: aşağıdaki kaydırmalardan ÖNCE görünüm alanında mı
+  for (const k of SPEC.kritik) { const el = k.kaydirmadan && bul(k); if (!el) continue; const r = el.getBoundingClientRect(); ilkHal.set(k.ad, r.top >= -1 && r.bottom <= vh + 1); }
   for (const k of SPEC.kritik) { const el = bul(k);
     if (!el) { out.kritik.push({ ad: k.ad, durum: 'YOK' }); continue; }
     if (!gorunur(el)) { out.kritik.push({ ad: k.ad, durum: 'GIZLI' }); continue; }
@@ -311,7 +314,7 @@ METRIK_JS = r"""
     const r = el.getBoundingClientRect(); const icinde = r.top >= -1 && r.left >= -1 && r.bottom <= vh + 1 && r.right <= vw + 1;
     const cx = Math.max(0, Math.min(vw - 1, r.left + r.width / 2)), cy = Math.max(0, Math.min(vh - 1, r.top + r.height / 2));
     const ust = document.elementFromPoint(cx, cy); const acik = !!ust && (ust === el || el.contains(ust));
-    out.kritik.push({ ad: k.ad, durum: !icinde ? 'DISARIDA' : (!acik ? 'ORTULU' : 'OK'), w: Math.round(r.width), h: Math.round(r.height),
+    out.kritik.push({ ad: k.ad, durum: !icinde ? 'DISARIDA' : ilkHal.get(k.ad) === false ? 'KAYDIRINCA' : (!acik ? 'ORTULU' : 'OK'), w: Math.round(r.width), h: Math.round(r.height),
                       orten: (!acik && ust) ? anahtar(ust) : undefined }); }
   window.scrollTo(0, 0); if (main) main.scrollTop = 0;
   // 4) launcher: üstten kesik içerik (launcher-1) — main.scrollTop=0 iken ilk görünür bölümün ilk çocuğu header'ın altında mı?

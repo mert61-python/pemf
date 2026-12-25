@@ -573,18 +573,30 @@ def test_KRITIK_INC_C34_BASARILI_akistan_sonra_ACIK_uygulama_IKINCI_kez_baslatil
     assert out["sonra"]["ekran"] == "s-ready" and out["busy"] is False and out["hata"] is None, out
 
 
+_SORGU = 'KAYIT.cagri.filter((c) => c === "kendiliginden_baslatilabilir").length'
+# Kullanıcı biten akışın hatasını kapatıp (yeni iş `clearErr` yapar) başka ekrana / işe geçti.
+_BASKA_IS = ['$("error").hidden = true; EKRAN = "s-select"', '$("error").hidden = true; busy = true']
+
+
 @_node_gerek
-@pytest.mark.parametrize("engel", ['EKRAN = "s-select"', "busy = true"])
+@pytest.mark.parametrize("engel", _BASKA_IS)
 def test_INC_C34_pencere_sorulurken_kullanici_BASKA_ise_gectiyse_uygulama_kendiliginden_baslatilmaz(tmp_path, engel):
     """TD-2 mutant B: pencere durumu sorulurken (`app_window_open` GEÇ yanıt) kullanıcı "Profilleri değiştir"e geçti / yeni iş başlattı →
-    kendiliğinden "Başlat" onun ekranını ele geçirmez."""
-    s = _KAPANAN.split("__ARA__")[0].replace("__YANIT__", _COZ % ("cancelled", "")).replace("__ESKI__", "true")
+    kendiliğinden "Başlat" onun ekranını ele geçirmez; biten akışın hatası da yeni işin ekranına YAZILMAZ (INC-C-35 (8) TD-7: "Başlat"
+    `busy` iken zaten çıkar — `busy` koşulunun tek gözlenebilir farkı budur)."""
+    s = (
+        _KAPANAN.split("__ARA__")[0]
+        .replace("__YANIT__", _COZ % ("failed", ', reason: "eski hata"'))
+        .replace("__ESKI__", "true")
+    )
     s = (
         s.replace("__ACIK__", '"ertele"')
-        + f'{engel}; coz("app_window_open", true); await bekle(); OUT.cagri = say(); OUT.acik = appRunning;'
+        + f'OUT.once = hata(); {engel}; coz("app_window_open", true); await bekle(); OUT.cagri = say(); OUT.acik = appRunning; OUT.hata = hata(); OUT.sorgu = {_SORGU};'
     )
     out = _kos(s, tmp_path)
-    assert out == {"cagri": 0, "acik": True}, f"başka işe geçilmişken uygulama kendiliğinden başlatıldı: {out}"
+    assert out == {"once": "eski hata", "cagri": 0, "acik": True, "hata": None, "sorgu": 0}, (
+        f"başka işe geçilmişken uygulama kendiliğinden başlatıldı / soruldu / eski hata yeniden yazıldı: {out}"
+    )
 
 
 # Aynı sınıfın öteki iki akışı: "Onar" ve profil ekleme de backend'i İŞTEN ÖNCE durdurur; İptal'de (ya da duraklat → İptal'de) açmaz.
@@ -688,7 +700,6 @@ def test_KRITIK_INC_C34_DEVAM_ET_turu_yine_DURAKLATILIRSA_beklenir_BASARIDA_ikin
 # ── INC-C-35 (2)(3)(7) (R243 erken inceleme C:G5b-7 — DG-2 / GY-1 / GY-2 / GY-5): kendiliğinden başlatmadan önce Rust'a sorulur
 # (`kendiliginden_baslatilabilir`: ağaç yapısal sağlam + açılım bitmiş + kurulum kilidi boş + "GERİ ALINAMADI" yok — kararın kendisi Rust
 # testlerinde). Yarım ağaç başlatılınca "Uygulama bileşenleri bulunamadı" hatası, Onar'ın asıl hatasını (disk dolu …) EZİYORDU.
-_SORGU = 'KAYIT.cagri.filter((c) => c === "kendiliginden_baslatilabilir").length'
 
 
 @_node_gerek
@@ -716,16 +727,17 @@ def test_KRITIK_INC_C35_onarim_YOLUNU_anan_ama_kurulumu_BOZMAYAN_hatada_ACIK_uyg
 
 
 @_node_gerek
-@pytest.mark.parametrize("engel", ['EKRAN = "s-select"', "busy = true"])
+@pytest.mark.parametrize("engel", _BASKA_IS)
 def test_INC_C35_sorgu_GEC_donerken_kullanici_BASKA_ise_gectiyse_baslatilmaz(tmp_path, engel):
     """GEÇ GELEN VERİ (S-242.5): sorgunun yanıtı beklenirken kullanıcı başka ekrana / işe geçti → "Başlat" onun ekranını ele geçirmez.
     Karşıt: geçmediyse geç yanıt da başlatır."""
-    s = _KAPANAN.split("__ARA__")[0].replace("__YANIT__", _COZ % ("cancelled", ""))
+    s = _KAPANAN.split("__ARA__")[0].replace("__YANIT__", _COZ % ("failed", ', reason: "eski hata"'))
     s = s.replace("__ESKI__", "true").replace("__ACIK__", "true")
     s = s.replace("CEVAP.kendiliginden_baslatilabilir = true;", 'CEVAP.kendiliginden_baslatilabilir = "ertele";')
-    son = 'OUT.once = say(); __E__; coz("kendiliginden_baslatilabilir", true); await bekle(); OUT.cagri = say();'
-    assert _kos(s + son.replace("__E__", engel), tmp_path) == {"once": 0, "cagri": 0}
-    assert _kos(s + son.replace("__E__", ""), tmp_path) == {"once": 0, "cagri": 1}
+    son = 'OUT.once = say(); __E__; coz("kendiliginden_baslatilabilir", true); await bekle(); OUT.cagri = say(); OUT.hata = hata();'
+    assert _kos(s + son.replace("__E__", engel), tmp_path) == {"once": 0, "cagri": 0, "hata": None}
+    son += 'coz("start_installed", { status: "ok" }); await bekle(); OUT.hata = hata();'
+    assert _kos(s + son.replace("__E__", ""), tmp_path) == {"once": 0, "cagri": 1, "hata": "eski hata"}
 
 
 @_node_gerek

@@ -143,17 +143,17 @@ def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
 #: 2.4.3'ün yayın commit'i, liste `_R244_…` olur.
 _R243_TABAN = "80206ea26b13a64f95d8d278f2ab5de0a0cb35cb"
 _R243_KENDI_TABANINDAN = {
-    "launcher/app/src/kabuk.rs": "SHP-3 (C:G3): pencere yüklendi olayı",
-    "launcher/app/src/main.rs": "SHP-3 · INC-C-4 (C:G3 / G5-L) · OK3 olu-kod / revert (pull_desktop_session)",
+    "launcher/app/src/kabuk.rs": "SHP-3 (C:G3): pencere yüklendi olayı · INC-C-35 (2)(3) kendiliğinden başlatma sorgusu",
+    "launcher/app/src/main.rs": "SHP-3 · INC-C-4 (C:G3 / G5-L) · OK3 olu-kod / revert (pull_desktop_session) · INC-C-35",
     "launcher/app/ui/index.html": "SHP-1 / 3 · R4-C.1 / 2 / 4 · K7 · DIL-2 · UX-060…064 / 073 / 078 · INC-C-5…25 · INC-D-23 (C) · UX-065 (C:G5b-6)",
     "launcher/app/ui/i18n_katalog.js": "launcher_uret.py çıktısı (tr / en.json ile birlikte)",
     "launcher/i18n/tr.json": "DIL-2 · SHP-3 · UX-060…078 · INC-C-15 / 25 · INC-D-23 (TR)",
     "launcher/i18n/en.json": "aynı anahtarlar (EN)",
-    "launcher/core/src/backend.rs": "SHP-3 · INC-C-7 / 12 (kart yoklaması) · OK3 olu-kod / revert",
-    "launcher/core/src/install.rs": "T9-145 kurulum kilidi dosyası iş bitince kalkar",
+    "launcher/core/src/backend.rs": "SHP-3 · INC-C-7 / 12 (kart yoklaması) · INC-C-34 (1) açık pencere · OK3 olu-kod / revert",
+    "launcher/core/src/install.rs": "T9-145 kurulum kilidi dosyası iş bitince kalkar · INC-C-35 (1)(3) dış kayıt yerleri, kilit yoklaması",
     "launcher/app/kapsam_siniflari.json": "INC-C-35 (2)(3)(7): yeni salt okur komutun kapsam sınıfı (KP-3 defteri)",
     "launcher/core/src/manifest.rs": "K7 (yalnız belge yorumu)",
-    "launcher/core/src/flow.rs": "INC-C-25 M5 (yalnız cfg(test) çapası — TR ileti düzgün Türkçe)",
+    "launcher/core/src/flow.rs": "INC-C-34 (5) / INC-C-35 (2)(5)(7): yarıda kalan app açılımı, geri alınamadı türü · INC-C-25 M5 (test çapası)",
     "launcher/Cargo.toml": "R3: sürüm 2.4.3 (sync_versions)",
     "launcher/Cargo.lock": "R3: sürüm 2.4.3 (sync_versions)",
     "launcher/app/tauri.conf.json": "R3: sürüm 2.4.3 (sync_versions)",

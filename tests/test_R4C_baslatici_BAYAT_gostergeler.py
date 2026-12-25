@@ -1438,13 +1438,12 @@ def test_KRITIK_INC_C34_sorgu_SURERKEN_ikinci_sorgu_acilmaz_araya_giren_KART_son
 @_node_gerek
 @pytest.mark.parametrize(("once", "sonra"), [("tr", "en"), ("en", "tr")])
 def test_KRITIK_INC_C34_dil_DEGISINCE_kutudaki_not_ve_uyari_YENI_dilde(tmp_path, once, sonra):
-    h = d.ham()
     out = d.kos(
         _GOZ
         + _SIFIR
         + _C23_KUTU
         + f"""
-  const dil = (k) => {{ LANG = k; if (typeof kutuDiliYenile === "function") kutuDiliYenile(); }};
+  const dil = (k) => $("lang-" + k).onclick(); // INC-C-35 (8) TD-6: GERÇEK düğme → GERÇEK applyLang
   CEVAP.firewall_durumu = {{ kural_yok: true }};
   notice(t().rtBlocked); await firewallKontrol(true); await bekle(); dil("{sonra}"); OUT.sabit = $("notice").children.map((c) => c.textContent);
   dil("{once}"); clearNotice(); fwBekleyen = null; notice(tf("luReady", {{ surum: "9.9.9 (a+b)" }})); dil("{sonra}"); OUT.yerTutucu = durum().bildirim;
@@ -1454,8 +1453,7 @@ def test_KRITIK_INC_C34_dil_DEGISINCE_kutudaki_not_ve_uyari_YENI_dilde(tmp_path,
   dil("{once}"); clearNotice(); fwBekleyen = null; await firewallKontrol(true); await bekle(); CEVAP.firewall_kurali_ekle = new Error("UAC reddedildi");
   await izinDugmesi().onclick(); await bekle(); dil("{sonra}"); OUT.uac = $("notice").querySelector(".fw-uyari").children.map((c) => c.textContent);
 """,
-        _c21_fw_parcalari()
-        + [d.varsa_islev(h, "function kutuDiliYenile()"), "globalThis.window = { PEMF_I18N_KATALOG: globalThis.KAT };"],
+        _c21_fw_parcalari() + d.dil_parcalari(),
         tmp_path,
         dil=once,
         ad="c34dil",
@@ -1466,10 +1464,6 @@ def test_KRITIK_INC_C34_dil_DEGISINCE_kutudaki_not_ve_uyari_YENI_dilde(tmp_path,
     assert out["ag"] == [y["offlineReady"], y["retry"]], f"not / düğme eski dilde: {out}"
     assert out["yabanci"] == "Rust iletisi: katalogda yok", out
     assert "UAC reddedildi" in out["uac"][0] and out["uac"][1] == y["fwIzinVer"], out
-
-
-def test_INC_C34_kaynak_SOZLESMESI_applyLang_kutuyu_da_cevirir():
-    assert "kutuDiliYenile();" in d.fonksiyon(d.ham(), "function applyLang()")
 
 
 @_node_gerek

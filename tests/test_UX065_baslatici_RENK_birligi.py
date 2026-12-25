@@ -183,8 +183,10 @@ SAYDAM_YAZI = {
     ".gunc-adimlar li.tamam": "fg",
     ".gunc-adimlar li.bekliyor": "fg",
     "#error .errdetail": "err-l",
-    "#notice .onay-not": "fg",
+    "#notice .onay-not": "muted",
 }
+#: INC-C-35 (8) TD-3: yazının GERÇEK zemini sayfa değilse — `#notice` kutusu `--surface` (sayfa zemininde ölçmek .55 saydamlığı geçiriyordu).
+SAYDAM_ZEMIN = {"#notice .onay-not": "surface"}
 #: Yazı taşımayan kutu / simge ve etkisiz denetim (WCAG 1.4.3 devre dışı denetimi kapsamaz).
 SAYDAM_YAZISIZ = {
     ".card .box svg", ".card.sel .box svg", ".card.core .box",
@@ -208,13 +210,17 @@ def test_KRITIK_INC_C34_SAYDAM_yazi_da_4_5():
     olcum = [(s, saydam[s], _renk(r)) for s, r in SAYDAM_YAZI.items()] + [("<p>", o, _renk("fg")) for o in satir_ici]
     dusuk = {}
     for secici, o, yazi in olcum:
-        zeminler = [_renk("bg"), _renk("bg2")]
+        zeminler = [_renk(SAYDAM_ZEMIN[secici])] if secici in SAYDAM_ZEMIN else [_renk("bg"), _renk("bg2")]
         if secici.startswith("#error"):
             zeminler = [_bindir(_renk("err"), 0.06, z) for z in zeminler]
         en_az = min(_karsitlik(_bindir(yazi, o, z), z) for z in zeminler)
         if en_az < 4.5:
             dusuk[secici] = round(en_az, 2)
     assert not dusuk, f"UX-065: saydamlık yazıyı okunaksız yapıyor (≥ 4,5 : 1 olmalı): {dusuk}"
+    kutu = " ".join(g for s, g in _kurallar() if "#notice" in s.split(", "))
+    assert "background: var(--surface)" in kutu and "color: var(--muted)" in kutu, (
+        f"SAYDAM_ZEMIN eşlemesi bayat: {kutu}"
+    )
 
 
 #: Renk adları / işlevleri: bildirim değerinde bunlardan biri varsa belirteç dışı renktir (`transparent`, `currentColor`, `none` serbest).
@@ -234,6 +240,10 @@ def test_KRITIK_INC_C34_ADLI_renk_ve_hsl_de_yok():
     bildirimler = [b for _, g in _kurallar() for b in g.split(";")]
     bildirimler += [b for s in re.findall(r'style="([^"]*)"', _yorumsuz()) for b in s.split(";")]
     bildirimler += [": ".join(x) for x in re.findall(r'\.style\.(\w+)\s*=\s*"([^"]*)"', _yorumsuz())]
+    # INC-C-35 (8) TD-5: SVG simgelerinin öznitelik renkleri (`fill="white"`) — başlatıcının bütün simgeleri satır içi SVG
+    simge = [": ".join(x) for x in re.findall(r'\b(fill|stroke)="([^"]*)"', _yorumsuz())]
+    assert len(simge) > 20, f"yalnız {len(simge)} SVG özniteliği okundu — düzenek kör"
+    bildirimler += simge
     renkli = [
         b.strip()
         for b in bildirimler
