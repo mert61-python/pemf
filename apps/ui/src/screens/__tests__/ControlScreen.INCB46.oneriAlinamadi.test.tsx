@@ -142,6 +142,16 @@ it("KRİTİK: öneri uçuştayken elle yazılan süre KORUNUR; kaynak / kanıt s
   expect(await baslat(u)).toMatchObject({ targetCondition: A, frequency: 75, duty: 40, durationMinutes: 12 });
 });
 
+it("INC-B-48 (1): dozlu yanıtta `source` alanı YOK (öğreticinin örnek yanıtı gibi) → doz uygulanır, kaynak / kanıt satırı çizilmez", async () => {
+  const u = await aYuklu();
+  expect(u.queryByText(KAYNAK)).not.toBeNull(); // önceki hedefin satırı
+  await hedef(u, B);
+  await yanitla(1, { status: "success", parameters: { freq: 87, duty: 47, duration: 27 } });
+  expect(satir(u)).toBeNull();
+  expect(u.queryByText(/Kaynak:|literatür protokolü yok|^Kanıt düzeyi/)).toBeNull();
+  expect(await baslat(u)).toMatchObject({ targetCondition: B, frequency: 87, duty: 47, durationMinutes: 27 });
+});
+
 it("KRİTİK: satır eskimez — yeniden denenince (istek uçuşta + başarılı) ve elle değişince kalkar; başarılı yanıt B'yi B dozuyla seçer", async () => {
   const u = await aYuklu();
   await hedef(u, B);
