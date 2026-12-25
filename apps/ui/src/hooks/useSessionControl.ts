@@ -224,6 +224,7 @@ export function useSessionControl(): SessionControlResult {
     const totalSec = Math.max(0, Number(ws.durationSec) || 0);
     const elapsed = Math.max(0, Number(ws.elapsedSec) || 0);
     durdurmaTeyitsizRef.current = false; // INC-G1-2: benimsenen yeni seans
+    setDbSessionId(null); // INC-B-46 (2): önceki seansın kimliği taşınmaz — bununki mutabakattan öğrenilir (WS taşımaz)
     setIsActive(true);
     setTreatment({ ...ws, isActive: true });
     startTimer(totalSec, elapsed);

@@ -228,7 +228,8 @@ export function ControlScreen() {
   // (benimsenen seans, seans ortasında seçim). Canlı durum gelene dek yalnız BU ekrandan başlatılan seansın adı bilinir; o da yoksa ad
   // yazılmaz ("Seans sürüyor") — seçili hasta TAHMİN edilmez.
   const [baslatilanAd, setBaslatilanAd] = useState("");
-  const seansHastaAdi = snapshot.patient?.name || baslatilanAd;
+  const canliHastaAdi = snapshot.patient?.name || "";
+  const seansHastaAdi = canliHastaAdi || baslatilanAd;
   const isStmConnected = snapshot.stm === "online";
   const isCoilConnected = useCallback(
     (coil: { id: number; connected?: boolean }) =>
@@ -794,7 +795,7 @@ export function ControlScreen() {
 
   // ── Seans-sonrası gözlem notu prompt'u (PyQt observation-notes) ──
   type ObsSess = {
-    patientName?: string; mode?: string; frequency?: number; intensity?: number; durationMinutes?: number; obsKey?: number;
+    patientName: string; mode?: string; frequency?: number; intensity?: number; durationMinutes?: number; obsKey?: number;
     /** D1.66: notun yazılacağı seansın DB kimliği. */
     dbSessionId?: number | null;
   };
@@ -843,22 +844,33 @@ export function ControlScreen() {
   // ObservationNotesModal'da). Sayaç ref'te: aynı seansın treatment tick'leri anahtarı DEĞİŞTİRMEZ.
   const seansSayacRef = useRef(0);
   const sayacOncekiAktifRef = useRef(false);
+  /** INC-B-46 (2): arada boşluk GÖRÜLMEDEN biten önceki seansın hasta adı — canlı durum bir süre onu taşıyabilir, sürene "bilinen ad" sayılmaz. */
+  const oncekiSeansAdiRef = useRef("");
   useEffect(() => {
     if (isActive && !sayacOncekiAktifRef.current) {
       seansSayacRef.current += 1;
       teyitsizDurdurmaRef.current = false; // UX-001: yeni seans — önceki seansın teyitsizliği bunun notunu kapatmaz
+      oncekiSeansAdiRef.current = "";
       setYuklenen(null); // SHP-24: "yüklendi — BAŞLAMADI" seans başlayınca yanlış olur
       // INC-B-40 (3): dokunulmamış not satırı yeni seansa kalmaz (B'nin notu A'nın kaydına yazılabiliyordu). AÇIK pencerenin notu korunur.
       setObsSession((bekleyen) => (bekleyen !== null && bekleyen === acikNot ? bekleyen : null));
     }
     sayacOncekiAktifRef.current = isActive;
     if (isActive && treatment) {
-      const onceki = lastSessionRef.current;
+      const onceki = lastSessionRef.current?.obsKey === seansSayacRef.current ? lastSessionRef.current : null;
+      // INC-B-46 (2): `isActive` hiç düşmeden (arka plan / iki mutabakat arası) BAŞKA seansa geçildi — iki kimlik de biliniyor ve farklı →
+      // önceki hayvanın adı taşınmaz. Kimliğin sonradan öğrenilmesi (null → no) aynı seanstır.
+      const baskaSeans = onceki?.dbSessionId != null && dbSessionId != null && onceki.dbSessionId !== dbSessionId;
+      if (baskaSeans) {
+        oncekiSeansAdiRef.current = onceki.patientName;
+        setBaslatilanAd("");
+      }
+      const bilinenAd = onceki && onceki.patientName !== oncekiSeansAdiRef.current ? onceki.patientName : "";
       lastSessionRef.current = {
         obsKey: seansSayacRef.current,
         // INC-B-38 (1): not penceresindeki ad da seansın hastası. INC-D-75 (2): hasta alanı seans kapanmadan boşalırsa AYNI seansın bilinen
         // adı korunur (`useGozlemNotuKenari` deseni) — sonraki seansa taşınmaz.
-        patientName: seansHastaAdi || (onceki?.obsKey === seansSayacRef.current ? onceki.patientName : ""),
+        patientName: (baskaSeans ? canliHastaAdi : seansHastaAdi) || bilinenAd,
         mode: treatment.mode,
         frequency: treatment.frequencyHz,
         intensity: treatment.intensityMt,
@@ -866,7 +878,7 @@ export function ControlScreen() {
         dbSessionId, // D1.66: not O seansın satırına gider (sunucu son seansı TAHMİN etmez)
       };
     }
-  }, [isActive, treatment, seansHastaAdi, dbSessionId, acikNot]);
+  }, [isActive, treatment, canliHastaAdi, seansHastaAdi, dbSessionId, acikNot]);
 
   useEffect(() => {
     // INC-G1-2: kancanın KENDİ durdurma sonucu (/session/stop 409 · kartın Durdur'u · teyitsiz ACİL DURDUR) da pencereyi açmaz — kanca
