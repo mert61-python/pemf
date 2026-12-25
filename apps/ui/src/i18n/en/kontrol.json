@@ -301,6 +301,8 @@
       "sinirDolu": "The preset limit has been reached ({{azami}}) — delete one you do not use and save again.",
       "yazilamadi": "The computer could not write the preset file — try again in a moment; if it continues, check the disk space."
     },
+    "iletiKipFarkli": "\"{{ad}}\" loaded, session NOT started. The drive mode differs (coils {{liste}}) — check it, then \"{{dugme}}\".",
+    "iletiYuklendi": "\"{{ad}}\" was loaded, the session has NOT started. Check the values and press \"{{dugme}}\".",
     "kaydedildi": "\"{{ad}}\" was saved.",
     "kaydedilecek": "Values to save (from the Manual tab):",
     "kaydet": "Save this preset",

@@ -303,17 +303,54 @@ describe("kaydetme", () => {
   });
 });
 
-describe("INC-D-75 (9) — yükleme kaydırılmış ekranda da görülür", () => {
-  const YUKLENDI = () => T("kontrol.sablon.yuklendi", { ad: "Kısa seans", dugme: T("kontrol.ekran.topluBaslat") });
-  it("KRİTİK: yüklenince ileti 'yüklendi — BAŞLAMADI' der; sürüş kipi farklıysa ONU söyler (hangi bobinler)", async () => {
-    const u = await sekmeAc();
-    await bas(u, `sablon-yukle-${A}`);
-    expect(mockTost.mock.calls).toEqual([[YUKLENDI(), "info"]]);
+describe("INC-D-75 (9) + INC-B-46 (5) — yükleme kaydırılmış ekranda da görülür", () => {
+  /** Yüklenince çıkan TEK ekran üstü ileti. */
+  const ileti = async (u: Awaited<ReturnType<typeof sekmeAc>>): Promise<string> => {
     mockTost.mockClear();
-    depo[0].ayar.unipolar = [true, true, true, false, false, true, true]; // seçili 1, 3, 5: 1 ve 3 kayıtta tek yönlüydü
     await bas(u, "kontrol-sekme-sablon");
     await bas(u, `sablon-yukle-${A}`);
-    expect(mockTost.mock.calls).toEqual([[T("kontrol.sablon.kipFarkli", { liste: "1, 3" }), "info"]]);
+    expect(mockTost).toHaveBeenCalledTimes(1);
+    expect(mockTost.mock.calls[0][1]).toBe("info");
+    return String(mockTost.mock.calls[0][0]);
+  };
+  const YON = /aşağı|yukarı|alttaki|üstteki|below|above/i; // satırın yeri kaydırmaya bağlı: iletide yön sözcüğü yanlış olabilir
+  afterEach(async () => { await act(async () => { await i18n.changeLanguage("tr"); }); });
+
+  it.each(["tr", "en"])("KRİTİK (%s): kip farklı olsa da ileti üçünü de söyler — hangi ayar yüklendi, seans BAŞLAMADI, hangi düğme; yön sözcüğü yok", async (dil) => {
+    const u = await sekmeAc();
+    await act(async () => { await i18n.changeLanguage(dil); });
+    const baslamadi = dil === "tr" ? /yüklendi, seans BAŞLAMADI/ : /loaded.* NOT started/;
+    for (const [unipolar, tur, dugme, kip] of [
+      [null, "toplu", "kontrol.ekran.topluBaslat", null],
+      [[true, true, true, false, false, true, true], "bobin", "kontrol.ekran.bobinAyarlariylaBaslat", "1, 3"], // seçili 1, 3, 5
+    ] as const) {
+      depo[0].ayar.unipolar = unipolar as never;
+      depo[0].ayar.baslatma_turu = tur;
+      const s = await ileti(u);
+      expect(s).toMatch(/^"Kısa seans"/);
+      expect(s).toMatch(baslamadi);
+      expect(s).toContain(`"${T(dugme)}"`);
+      expect(s).not.toMatch(YON);
+      if (kip === null) expect(s).not.toMatch(/kipi|drive mode/i);
+      else expect(s).toMatch(dil === "tr" ? /Sürüş kipi farklı \(bobin 1, 3\)/ : /drive mode differs \(coils 1, 3\)/);
+    }
+  });
+
+  it.each(["tr", "en"])("KRİTİK (%s): 60 karakterlik ad ve en uzun liste / düğmeyle de ileti 4 satıra sığacak uzunlukta (≤ 148); ad kısalır, sonu (düğme) kesilmez", async (dil) => {
+    const uzunAd = "Sabah uygulanan uzun seans, bel ve arka bacak bölgesi ayarı.";
+    expect(uzunAd).toHaveLength(60); // sunucunun ad sınırı
+    depo[0].ad = uzunAd;
+    depo[0].ayar.coil_ids = [];
+    depo[0].ayar.baslatma_turu = "bobin";
+    depo[0].ayar.unipolar = [true, true, true, true, false, false, false]; // 5 dışında hepsi farklı → en uzun liste
+    const u = await sekmeAc();
+    await act(async () => { await i18n.changeLanguage(dil); });
+    const s = await ileti(u);
+    expect(s).toContain("1, 2, 3, 4, 6, 7");
+    expect(s).toMatch(/^"Sabah uygulanan uzu…"/);
+    expect(s).toContain(`"${T("kontrol.ekran.bobinAyarlariylaBaslat")}"`);
+    expect(s.length).toBeLessThanOrEqual(148);
+    expect(u.queryByText(T("kontrol.sablon.yuklendi", { ad: uzunAd, dugme: T("kontrol.ekran.bobinAyarlariylaBaslat") }))).not.toBeNull(); // satırda ad TAM
   });
 });
 

@@ -92,6 +92,9 @@ type KanitDuzeyi = "high" | "medium" | "low";
 type ParamAlani = "freq" | "duty" | "phase" | "intensity";
 const KANIT_DUZEYLERI: ReadonlySet<unknown> = new Set<KanitDuzeyi>(["high", "medium", "low"]);
 
+/** INC-B-46 (5): ekran üstü iletide kayıtlı ayar adının en çok harfi (360 dp telefonda 4 satıra sığsın; tam ad satırda). */
+const ILETI_AD_SINIRI = 20;
+
 const AUTO_TARGETS = [
   "Doku İyileşmesi", "Eklem Ağrısı", "Kas Spazmı",
   "Kırık İyileşmesi", "Enflamasyon Azaltma", "Sinir Rejenerasyonu",
@@ -923,12 +926,14 @@ export function ControlScreen() {
     setYuklenen(s);
     setActiveTab("manual");
     // INC-D-75 (9): listenin aşağısından yüklenince satır görünür alanın ÜSTÜNDE kalır (kaydırma kabuğun) → aynı bilgi iletiyle de söylenir.
+    // INC-B-46 (5): kip farklıyken de "BAŞLAMADI" + düğme adı söylenir; yön sözcüğü yok (yer kaydırmaya bağlı); ileti en çok 4 satır
+    // gösterir ve sonundan (düğme adı) keser → uzun ad kısalır (tamamı satırda).
     const fark = kipFarki(s);
-    emitToast(fark.length > 0 ? t("kontrol.sablon.kipFarkli", { liste: bobinListesi(fark) }) : yuklendiMetni(s), "info");
+    const harfler = Array.from(s.ad);
+    const kisa = { ad: harfler.length > ILETI_AD_SINIRI ? `${harfler.slice(0, ILETI_AD_SINIRI - 1).join("")}…` : s.ad, dugme: baslatDugmesi(s) };
+    emitToast(fark.length > 0 ? t("kontrol.sablon.iletiKipFarkli", { ...kisa, liste: bobinListesi(fark) }) : t("kontrol.sablon.iletiYuklendi", kisa), "info");
   };
-  const yuklendiMetni = (s: Sablon): string => t("kontrol.sablon.yuklendi", {
-    ad: s.ad, dugme: s.ayar.baslatma_turu === "bobin" ? t("kontrol.ekran.bobinAyarlariylaBaslat") : t("kontrol.ekran.topluBaslat"),
-  });
+  const baslatDugmesi = (s: Sablon): string => (s.ayar.baslatma_turu === "bobin" ? t("kontrol.ekran.bobinAyarlariylaBaslat") : t("kontrol.ekran.topluBaslat"));
   /** Ayar kaydedilirkenki kipten farklı bobinler — GEÇ GELEN VERİ: canlı durumdan her çizimde; kip bilinmiyorsa fark iddia edilmez. */
   const kipFarki = (s: Sablon): number[] => (s.ayar.unipolar ?? []).flatMap((kayitli, i) => {
     const secilen = s.ayar.coil_ids;
@@ -1163,7 +1168,7 @@ export function ControlScreen() {
             <View style={styles.sablonSatiri} testID="kontrol-sablon-yuklendi">
               <View style={styles.sablonSatirMetin}>
                 <Text style={styles.suruyorMetin} accessibilityLiveRegion="polite">
-                  {yuklendiMetni(yuklenen)}
+                  {t("kontrol.sablon.yuklendi", { ad: yuklenen.ad, dugme: baslatDugmesi(yuklenen) })}
                 </Text>
                 {kipiFarkli.length > 0 ? (
                   <Text style={styles.kaynakUyari}>{t("kontrol.sablon.kipFarkli", { liste: bobinListesi(kipiFarkli) })}</Text>
