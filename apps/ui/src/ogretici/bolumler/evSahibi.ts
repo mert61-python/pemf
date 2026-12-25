@@ -5,6 +5,9 @@
  * - Hedefler ekrandaki GERÇEK öğeler; kapı `bolumler.G83.hedefler` her adımı gerçek ekranda dolaşır (TR + EN).
  * - Fotoğraf, ses ve paylaşma ANLATILIR: tanıtımda kamera / mikrofon açtırılmaz, uydurma sonuç gösterilmez. Sonuç satırı ve düğme adı
  *   ürünün KENDİ metninden okunur (`{{ornek}}` / `{{dugme}}`) → ürün metni değişince balon da değişir.
+ * - Örnek sonuç satırı ürünün bugünkü modelle GERÇEKTEN yazdığı nötr cümledir: nokta görünürlüğü doğrulanamadığından koşulsuz "ağrı işareti
+ *   yok" güvencesi üründe hiç çıkmaz (INC-B-34 / 37) → derste de beklenen cevap diye öğretilmez (INC-E-41 (1)).
+ * - PDF'in yeri cihaza bağlı (uygulamada paylaşma penceresi, cihazın bilgisayarında Raporlar, başka tarayıcıda indirme) → metin yer söylemez.
  */
 import i18n from "@/i18n";
 import { bolumKaydet } from "@/ogretici/kayit";
@@ -13,7 +16,8 @@ import type { Adim, Bolum } from "@/ogretici/motor";
 /** `acan`: adımın öğesini açan form / sekme adımı — yarıda bırakılan bölüm oradan sürer (motor alanı INC-A-69 (4), A:G8.4). */
 type SurenBolum = Bolum & { adimlar: (Adim & { acan?: string })[] };
 
-const olumluSonuc = () => i18n.t("ai.hayvanSahibi.ozet.agriYok");
+/** Balonda simgesiz (alıntının içinde "ℹ️" okunmaz). */
+const ornekSonuc = () => i18n.t("ai.fgs.agriYokDogrulanmadi").replace("ℹ️ ", "");
 const gonderDugmesi = () => i18n.t("ai.hayvanSahibi.veterinereGonder");
 
 const ST1: SurenBolum = {
@@ -50,7 +54,7 @@ const ST2: Bolum = {
   adimlar: [
     { id: "st2.a1", ekran: "ai", hedef: "pet-kamera", metin: () => i18n.t("ogreticiEvSahibi.st2.a1"), beklenen: "ileri" },
     { id: "st2.a2", ekran: "ai", hedef: "pet-galeri", metin: () => i18n.t("ogreticiEvSahibi.st2.a2"), beklenen: "ileri" },
-    { id: "st2.a3", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.st2.a3", { ornek: olumluSonuc() }), beklenen: "ileri" },
+    { id: "st2.a3", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.st2.a3", { ornek: ornekSonuc() }), beklenen: "ileri" },
     { id: "st2.a4", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.st2.a4"), beklenen: "ileri" },
     { id: "st2.a5", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.st2.a5"), beklenen: "ileri" },
   ],
@@ -76,7 +80,10 @@ const ST4: Bolum = {
   hazirla: (a) => a.hastaSec(),
   adimlar: [
     { id: "st4.a1", ekran: "ai", hedef: { ad: () => i18n.t("ai.ses.kaydet") }, metin: () => i18n.t("ogreticiEvSahibi.st4.a1"), beklenen: "ileri" },
-    { id: "st4.a2", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.st4.a2"), beklenen: "ileri" },
+    {
+      id: "st4.a2", ekran: "ai", hedef: null, beklenen: "ileri",
+      metin: () => i18n.t("ogreticiEvSahibi.st4.a2", { durdur: i18n.t("ai.ses.durdur"), degerlendir: i18n.t("ai.ses.sesiAnalizEt") }),
+    },
     {
       id: "st4.a3", ekran: "ai", hedef: { ad: () => i18n.t("ai.hastalik.semptom.istahKaybi") }, beklenen: "hedef",
       metin: () => i18n.t("ogreticiEvSahibi.st4.a3", { belirti: i18n.t("ai.hastalik.semptom.istahKaybi") }),
@@ -95,7 +102,7 @@ const SP1: Bolum = {
   hazirla: (a) => a.hastaSec(),
   adimlar: [
     { id: "sp1.a1", ekran: "ai", hedef: "pet-galeri", metin: () => i18n.t("ogreticiEvSahibi.sp1.a1"), beklenen: "ileri" },
-    { id: "sp1.a2", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.sp1.a2", { ornek: olumluSonuc() }), beklenen: "ileri" },
+    { id: "sp1.a2", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.sp1.a2", { ornek: ornekSonuc() }), beklenen: "ileri" },
     { id: "sp1.a3", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.sp1.a3", { dugme: gonderDugmesi() }), beklenen: "ileri" },
     { id: "sp1.a4", ekran: "ai", hedef: "menu-gecmis", metin: () => i18n.t("ogreticiEvSahibi.sp1.a4"), beklenen: "ileri" },
   ],

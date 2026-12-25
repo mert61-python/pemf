@@ -9,9 +9,9 @@
     "baslik": "Demo"
   },
   "sp1": {
-    "a1": "Choose a photo on the computer here; the assessment starts by itself. You do not need to choose one now.",
-    "a2": "The first line is the answer, e.g. \"{{ornek}}\". Details are below; your veterinarian decides.",
-    "a3": "\"{{dugme}}\" saves the result as a PDF in the Reports folder; attach it to an e-mail.",
+    "a1": "Choose a photo here; the assessment starts by itself. You do not need to choose one now.",
+    "a2": "The answer comes first, e.g. \"{{ornek}}\"; details below.",
+    "a3": "\"{{dugme}}\" makes a PDF of the result; send it by e-mail or WhatsApp. Your veterinarian decides.",
     "a4": "Earlier results are in History; you can get their PDFs there too. End of this part!",
     "baslik": "Photo and PDF"
   },
@@ -27,21 +27,21 @@
   "st2": {
     "a1": "Checks your cat's face for signs of pain. Photograph from the front, close up. No need to do it now.",
     "a2": "You can also choose an existing photo. The assessment then starts by itself; it may take a little while.",
-    "a3": "The first line is the answer, e.g. \"{{ornek}}\". Below it says what you should do.",
+    "a3": "The answer comes first, e.g. \"{{ornek}}\"; advice below.",
     "a4": "The result is not a diagnosis; your veterinarian decides. If you are worried, call without waiting for a result.",
     "a5": "If the face is not clear, no result is given; retake it from the front. End of this part!",
     "baslik": "Pain assessment from a photo"
   },
   "st3": {
     "a1": "The \"{{dugme}}\" button appears below the result and makes a PDF of it.",
-    "a2": "The share window opens: send it to your vet by WhatsApp or e-mail. Nothing is sent in the tour.",
-    "a3": "Earlier results are in History in the bottom menu. Tap it.",
+    "a2": "Send it to your vet by WhatsApp or e-mail; the phone app opens the share window. The tour sends nothing.",
+    "a3": "Earlier results are in History in the menu. Tap it.",
     "a4": "Your results are listed here; you can share them as a PDF from here too. End of this part!",
     "baslik": "Sending the result to your vet"
   },
   "st4": {
-    "a1": "Checks your cat's mood from a meow. Record about 5 seconds somewhere quiet. No need to do it now.",
-    "a2": "The phone asks for microphone permission once. If no clear cat sound is heard, you are asked to re-record.",
+    "a1": "Checks your cat's mood: record a meow somewhere quiet, about 5 seconds. Allow the microphone if asked. Not needed now.",
+    "a2": "End the recording with \"{{durdur}}\", then press \"{{degerlendir}}\". If no clear cat sound is heard, record again.",
     "a3": "You choose the signs you notice, at least two. As an example, tap \"{{belirti}}\".",
     "a4": "Then press \"{{dugme}}\"; possible causes are listed. This is not a diagnosis; ask your vet. End of this part!",
     "baslik": "Sound and signs"

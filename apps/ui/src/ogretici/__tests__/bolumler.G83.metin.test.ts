@@ -3,7 +3,8 @@
  * SHP-23 §2 (E:G8.3) — araştırma + ev sahibi bölümlerinin ve Gösterim adımlarının BİÇİM kapısı; işlevler doğrudan çağrılır:
  * profil × cihaz kaydı ve sırası · ≤ 10 adım · balon ≤ 20 sözcük · kimlikler tekil ve bölümün adıyla · TR + EN dolu ve FARKLI ·
  * dokunuş adımının hedefi var · ACİL DURDUR'a dokunma istenmez · telefonda [İleri] (`yap`) adımı gerçekten tamamlar ·
- * seçim adımı yalnız aydınlatılan seçeneği ister · `acan` aynı bölümün ÖNCEKİ dokunuş adımını gösterir (Y727).
+ * seçim adımı yalnız aydınlatılan seçeneği ister · `acan` aynı bölümün ÖNCEKİ dokunuş adımını gösterir (Y727) ·
+ * ders ürünün BUGÜN gösterdiğini söyler, cihazın düzenini ve dosyanın yerini varsaymaz (INC-E-41).
  */
 import i18n from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
@@ -79,10 +80,32 @@ it("KRİTİK: her başlık ve balon TR + EN dolu, iki dilde farklı, ≤ 20 söz
 it.each(["tr", "en"])("sonuç satırı ve düğme adı ürünün KENDİ metninden (%s)", async (dil) => {
   await i18n.changeLanguage(dil);
   const metin = (kimlik: string) => HEPSI.flatMap((b) => b.adimlar).find((a) => a.id === kimlik)!.metin();
-  for (const kimlik of ["st2.a3", "sp1.a2"]) expect(metin(kimlik)).toContain(`"${i18n.t("ai.hayvanSahibi.ozet.agriYok")}"`);
+  // INC-E-41 (1): sevk edilen model yüzü doğrulayamaz → ürünün ilk satırı HER ZAMAN nötr cümledir; koşulsuz "ağrı yok" güvencesi örnek olamaz.
+  const notrSatir = i18n.t("ai.fgs.agriYokDogrulanmadi").replace("ℹ️ ", "");
+  for (const kimlik of ["st2.a3", "sp1.a2"]) expect(metin(kimlik)).toContain(`"${notrSatir}"`);
+  const kosulsuz = [i18n.t("ai.hayvanSahibi.ozet.agriYok"), i18n.t("ai.fgs.agriYok.baslik", { s: 1 })];
+  expect(HEPSI.flatMap((b) => b.adimlar).filter((a) => kosulsuz.some((k) => a.metin().includes(k))).map((a) => a.id)).toEqual([]);
   expect(metin("st4.a4")).toContain(`"${i18n.t("ai.hastalik.teshisiBaslat")}"`);
   expect(metin("a2.a4")).toContain(`"${i18n.t("ai.pro.model.deneysel")}"`);
   for (const kimlik of ["st3.a1", "sp1.a3"]) expect(metin(kimlik)).toContain(`"${i18n.t("ai.hayvanSahibi.veterinereGonder")}"`);
+  // INC-E-41 (5): kayıt kendiliğinden bitmez, sonuç kendiliğinden gelmez — iki dokunuş sırasıyla, ürünün düğme adlarıyla.
+  const [durdur, degerlendir] = [`"${i18n.t("ai.ses.durdur")}"`, `"${i18n.t("ai.ses.sesiAnalizEt")}"`].map((ad) => metin("st4.a2").indexOf(ad));
+  expect([durdur >= 0, degerlendir > durdur]).toEqual([true, true]);
+  // INC-E-41 (4): "Tümörleri göster" yalnız liste uzunken çizilir → konumların zaten yazıldığı söylenir, düğme koşula bağlanır.
+  const goster = i18n.t("ai.fantom.tumorleriGoster", { count: 6 }).split(" ▸")[0];
+  expect(metin("a3.a4")).toMatch(new RegExp(dil === "tr" ? `konumlar.*çoksa.*"${goster}"` : `positions.*many tumors.*"${goster}"`));
+});
+
+it.each(["tr", "en"])("INC-E-41 (6): ders menünün yerini ve PDF'in nereye gittiğini varsaymaz — pencere düzenine, platforma ve sunucunun yerine göre değişir (%s)", async (dil) => {
+  await i18n.changeLanguage(dil);
+  const metinler = HEPSI.flatMap((b) => b.adimlar.map((a) => [a.id, a.metin()] as const));
+  expect(metinler.filter(([, m]) => /alt menü|bottom menu|Raporlar klasör|Reports folder|Bilgisayardaki|photo on the computer/i.test(m))).toEqual([]);
+  // Paylaşma penceresi yalnız telefon uygulamasında açılır (tarayıcıda dosya iner / kaydedilir) → koşulu söylenir.
+  const pencere = metinler.filter(([, m]) => /paylaşma penceresi|share window/i.test(m));
+  expect(pencere.map(([id]) => id)).toEqual(["st3.a2"]);
+  expect(pencere[0][1]).toMatch(dil === "tr" ? /telefon uygulamasında paylaşma penceresi/ : /the phone app opens the share window/);
+  // Hekimin kararı SP1'de de söylenir (bilgisayar bölümünün tek "karar" cümlesi).
+  expect(metinler.filter(([id, m]) => id.startsWith("sp1.") && /kararı veteriner hekiminiz verir|your veterinarian decides/i.test(m)).map(([id]) => id)).toEqual(["sp1.a3"]);
 });
 
 it.each(["tr", "en"])("KRİTİK (Y727): seçim adımı aydınlatılan seçeneği ürünün adıyla söyler, karanlıkta kalan seçeneği istemez (%s)", async (dil) => {

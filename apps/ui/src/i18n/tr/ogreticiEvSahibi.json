@@ -9,9 +9,9 @@
     "baslik": "Gösterim"
   },
   "sp1": {
-    "a1": "Bilgisayardaki fotoğrafı buradan seçersiniz; seçince değerlendirme kendiliğinden başlar. Şimdi seçmeniz gerekmiyor.",
-    "a2": "İlk satır cevaptır, ör. \"{{ornek}}\". Ayrıntı altındadır; kararı veteriner hekiminiz verir.",
-    "a3": "\"{{dugme}}\" sonucu PDF olarak Raporlar klasörüne kaydeder; dosyayı e-postaya eklersiniz.",
+    "a1": "Fotoğrafı buradan seçersiniz; seçince değerlendirme kendiliğinden başlar. Şimdi seçmeniz gerekmiyor.",
+    "a2": "İlk satır cevaptır, ör. \"{{ornek}}\". Ayrıntı altındadır.",
+    "a3": "\"{{dugme}}\" sonucu PDF yapar; dosyayı e-posta ya da WhatsApp ile iletirsiniz. Kararı veteriner hekiminiz verir.",
     "a4": "Eski sonuçlar Geçmiş'te; PDF'ini oradan da alırsınız. Bölüm bitti!",
     "baslik": "Fotoğraf ve PDF"
   },
@@ -34,14 +34,14 @@
   },
   "st3": {
     "a1": "Sonucun altında \"{{dugme}}\" düğmesi çıkar; sonucu PDF yapar.",
-    "a2": "Paylaşma penceresi açılır: WhatsApp ya da e-postayla veterinerinize gönderirsiniz. Tanıtımda gönderim yapılmaz.",
-    "a3": "Eski sonuçlar alt menüdeki Geçmiş'te. Dokunun.",
+    "a2": "WhatsApp ya da e-postayla veterinerinize gönderirsiniz; telefon uygulamasında paylaşma penceresi kendiliğinden açılır. Tanıtımda gönderim yapılmaz.",
+    "a3": "Eski sonuçlar menüdeki Geçmiş'te. Dokunun.",
     "a4": "Sonuçlarınız burada listelenir; PDF olarak buradan da paylaşırsınız. Bölüm bitti!",
     "baslik": "Sonucu veterinere gönderme"
   },
   "st4": {
-    "a1": "Miyavlamasından ruh hâline bakar. Sessiz bir yerde yaklaşık 5 saniye kaydedin. Şimdi kaydetmeniz gerekmiyor.",
-    "a2": "Telefon mikrofon iznini bir kez sorar. Net bir kedi sesi yoksa yeniden kaydetmeniz istenir.",
+    "a1": "Miyavlamasından ruh hâline bakar. Sessiz bir yerde yaklaşık 5 saniye kaydedin. Sorulursa mikrofon izni verin. Şimdi kaydetmeniz gerekmiyor.",
+    "a2": "Kaydı \"{{durdur}}\" ile siz bitirir, sonra \"{{degerlendir}}\" düğmesine basarsınız. Net bir kedi sesi yoksa yeniden kaydetmeniz istenir.",
     "a3": "Gözlediğiniz belirtileri seçersiniz; en az iki belirti gerekir. Örnek olarak \"{{belirti}}\" düğmesine dokunun.",
     "a4": "Sonra \"{{dugme}}\" düğmesine basarsınız; olası nedenler listelenir. Bu tanı değildir, veterinerinize danışın. Bölüm bitti!",
     "baslik": "Ses ve belirtiler"

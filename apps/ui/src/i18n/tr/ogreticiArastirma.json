@@ -26,7 +26,7 @@
     "a1": "Fotoğraftan tümör bulma. Kartı açmak için dokunun.",
     "a2": "Fantomun fotoğrafını buradan seçer, sonra Değerlendir'e basarsınız. Şimdi seçmeniz gerekmiyor.",
     "a3": "Fotoğrafta halka ya da işaret yoksa ölçek için fantomun boyunu buraya yazın.",
-    "a4": "Sonuçta tümör sayısı ve ölçek yazar. Her tümörün konumu \"Tümörleri göster\" ile açılır.",
+    "a4": "Sonuçta tümör sayısı, ölçek ve konumlar yazar. Tümör çoksa konumların listesi \"Tümörleri göster\" ile açılır.",
     "a5": "\"CSV indir\" sonucu dosyaya kaydeder; \"Panoya kopyala\" ile makalenize yapıştırırsınız.",
     "a6": "Sonucun altındaki AI Pro düğmesi Deney ekranını fantom için açar. Seans yalnız siz onaylayınca başlar.",
     "a7": "Biten deneyleri buradan toplu olarak PDF ya da CSV alırsınız. Bölüm bitti!",
