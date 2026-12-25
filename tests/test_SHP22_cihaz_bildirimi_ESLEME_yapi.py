@@ -20,7 +20,7 @@ BEKLENEN = {
     "bildirim.telemetriYanitYokStopYok": "BLD-1",
     "bildirim.estopEspReddetti": "BLD-1",
     "bildirim.estopEspOnayYok": "BLD-1",
-    "bildirim.acilDurdurTeyitsiz": "BLD-1",  # INC-D-52
+    "bildirim.acilDurdurTeyitsiz": "BLD-1?",  # INC-D-52; kart kopmasında BLD-3 olayına satır (`_estop_teyitsiz_meta`, INC-D-77)
     "bildirim.asiriSicaklik": "BLD-2",
     "bildirim.termalKesme": "BLD-2",
     "bildirim.bobinAlarm": "BLD-2",
@@ -51,6 +51,8 @@ def _meta_turu(cagri: ast.Call):
         return meta.args[0].value
     if isinstance(meta, ast.Name) and meta.id == "_t_meta":
         return "BLD-7?"
+    if isinstance(meta, ast.Call) and getattr(meta.func, "id", "") == "_estop_teyitsiz_meta":
+        return "BLD-1?"
     return f"<{ast.dump(meta)[:40]}>"
 
 

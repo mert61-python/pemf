@@ -8176,6 +8176,14 @@ def _modullere_acil_durdur() -> None:
         logging.getLogger(__name__).exception("E-stop: modüllere iletilemedi (STM / ESP durdurması SÜRÜYOR)")
 
 
+def _estop_teyitsiz_meta(reason: str) -> dict:
+    """ACİL DURDUR teyitsizliğinin telefon bildirimi. INC-D-77 (1): kart KOPUNCA durdurmayı kopmanın kendisi tetikler ve STOP zaten
+    ulaşamaz → AYNI olayın bildirimine satır olur (telefon ikinci kez çalmaz, ileti kaybolmaz). Başka her nedende ayrı bildirim."""
+    if reason == "stm_disconnected":
+        return live_state.cihaz_meta("BLD-3", olay=reason)
+    return live_state.cihaz_meta("BLD-1")
+
+
 def _emergency_stop_all(reason: str = "manual", mode: str = "Acil Durdurma", kalici: bool = True):
     """Tüm transport'lardan (STM 1-5 + ESP 6-8) DONANIM STOP + seans kapat + WS bildir.
     Manuel acil-durdurma + ESP firmware ALARM'ı + STM bağlantı kaybı ortak bunu çağırır.
@@ -8416,7 +8424,7 @@ def _emergency_stop_all(reason: str = "manual", mode: str = "Acil Durdurma", kal
                 _bildir(
                     lambda d: "⛔ " + _stm32_kimlik.estop_kart_red_metni(d),
                     "error",
-                    meta=live_state.cihaz_meta("BLD-1"),
+                    meta=_estop_teyitsiz_meta(reason),
                 )
         except Exception:
             logging.getLogger(__name__).exception("E-stop: kart reddi bildirilemedi (durdurma tamam)")
@@ -8427,7 +8435,7 @@ def _emergency_stop_all(reason: str = "manual", mode: str = "Acil Durdurma", kal
                 _bildir(
                     lambda d: "⛔ " + _stm32_kimlik.estop_kart_yanitsiz_metni(d),
                     "error",
-                    meta=live_state.cihaz_meta("BLD-1"),
+                    meta=_estop_teyitsiz_meta(reason),
                 )
         except Exception:
             logging.getLogger(__name__).exception("E-stop: kart yanitsizligi bildirilemedi (durdurma tamam)")
@@ -8439,7 +8447,7 @@ def _emergency_stop_all(reason: str = "manual", mode: str = "Acil Durdurma", kal
                 _bildir(
                     lambda d: ceviri.t("bildirim.acilDurdurTeyitsiz", dil=d),
                     "error",
-                    meta=live_state.cihaz_meta("BLD-1"),
+                    meta=_estop_teyitsiz_meta(reason),
                 )
         except Exception:
             logging.getLogger(__name__).exception("E-stop: teyitsizlik bildirilemedi (durdurma tamam)")

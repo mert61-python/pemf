@@ -3808,7 +3808,7 @@
    "anahtar": "bildirim.baglanti.koptu",
    "tur": "seans",
    "kaynak": "apps/ui/src/hooks/useBaglantiBildirimi.ts",
-   "aciklama": "SHP-22 / BLD-9 (Y567): seans sürerken telefon cihazla bağlantısını kaybetti — seans sürer, durdurma cihazın başında"
+   "aciklama": "SHP-22 / BLD-9 (Y567): seans sürerken telefon cihazla bağlantısını kaybetti — son bilgiye göre seans sürüyordu, durdurma cihazın başında"
   },
   {
    "yuzey": "arayuz",
