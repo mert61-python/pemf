@@ -157,3 +157,77 @@ def test_KRITIK_AYRINTI_disaridaki_kayitlari_GERCEK_yoluyla_listeler(tmp_path, d
     assert "%USERPROFILE%\\PEMF Vet" in out["dustu"] and "%LOCALAPPDATA%\\PEMF Vet" in out["dustu"]
     # öteki veri kökü (eski sürüm / başka hesap) listesi de korunur, ondan SONRA dış kayıtlar
     assert -1 < out["hepsi"].find("C:\\Eski") < out["hepsi"].find("E:\\Yedek"), out["hepsi"]
+
+
+# ── INC-C-37 (1) (R243 erken inceleme C:G5b-8 — PUI-1, yayın kapısı): "Ayrıntı" KOŞULSUZ "ayrıca elle silin" diyordu; altında yedek hedefi
+# (sürücü kökü olabilir) ve indirilen raporlar klasörü duruyor. Yeniden kurmak için kaldıran klinik tek makine dışı yedeğini silebilirdi.
+#: dil → (silme sözü, koşul, saklama sözü, "klasörün kendisi değil")
+SILME = {
+    "tr": ("silin", "yalnız kalıcı silmek istiyorsanız", "SAKLAYIN", "klasörün kendisini değil, yalnız içindeki"),
+    "en": (
+        "delete",
+        "only if you want them gone permanently",
+        "KEEP",
+        "not the folder itself, only the PEMF backup files in it",
+    ),
+}
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C37_AYRINTI_kosulsuz_SIL_demez_SAKLAMA_durumunu_once_soyler(dil):
+    silme, kosul, sakla, _ = SILME[dil]
+    metin = _ui(dil)["uninDis"].split("{{")[0].strip()
+    # "kaldırma bunları SİLMEZ" bilgi cümlesi; talimat ondan SONRAKİ cümlelerdedir
+    parcalar = [p for c in re.split(r"(?<=\.)\s", metin)[1:] for p in c.split(";")]
+    talimat = [p for p in parcalar if silme in p]
+    assert len(talimat) == 1 and kosul in talimat[0], f"koşulsuz silme talimatı: {metin!r}"
+    assert -1 < metin.find(sakla) < metin.find(kosul), f"ne zaman saklanacağı silmeden ÖNCE söylenmiyor: {metin!r}"
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C37_yedek_satiri_KLASORU_degil_GERCEK_yedek_dosyalarini_soyler(dil, monkeypatch, tmp_path):
+    """Satırdaki adlar elle yazılmış bir liste değil: gerçek yedek turu (sahte veri kökü + sahte hedef) koşar, hedefe yazılan HER dosya satırda
+    anılmalı. Backend yeni bir tür / ad eklerse burası kırılır."""
+    import sqlite3
+    import threading
+
+    from database import sqlcipher_util as su
+    from database.treatment_history_db import TreatmentHistoryDB
+    from services.headless_db_maintenance import HeadlessDBMaintenance
+    from utils import secrets_manager as sm
+
+    depo: dict = {"patient_fernet_key": "x" * 32}
+    monkeypatch.setattr(sm, "get_secret", lambda k, default="", generate=True: depo.get(k, default))
+    monkeypatch.setattr(sm, "set_secret", lambda k, v: depo.__setitem__(k, v))
+    monkeypatch.setattr(sm, "set_secrets", lambda x: depo.update(x))
+    monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")
+    monkeypatch.setattr(TreatmentHistoryDB, "_get_sqlcipher_key_legacy", lambda self: "")
+    monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
+    hedef, kok = tmp_path / "hedef", tmp_path / "veri"
+    kok.mkdir()
+    monkeypatch.setenv("PEMF_BACKUP_DIR", str(hedef))
+    hesap = sqlite3.connect(kok / "auth_users.db")
+    hesap.execute("CREATE TABLE users (id INTEGER)")
+    hesap.commit()
+    hesap.close()
+    for ad in ("config.json", "system_settings.json"):
+        (kok / ad).write_text('{"dil": "tr"}', encoding="utf-8")
+    w = object.__new__(HeadlessDBMaintenance)
+    w.app_data_dir, w.db = kok, TreatmentHistoryDB(kok)
+    w.patient_db = w.db  # hasta DB'si aynı arayüz (`create_backup`); burada yalnız dosya ADI ölçülür
+    w.backup_interval, w.backup_retention_keep = 24 * 3600, 3
+    w._stop, w._thread = threading.Event(), None
+    w._run_backup()
+    # `.pemf_kurulum_…` gizli işaret dosyasıdır (kayıt içermez); kullanıcıya saydırılmaz
+    adlar = sorted(f.name for f in hedef.iterdir() if not f.name.startswith(".pemf_kurulum_"))
+    turler = {a.rsplit("_", 2)[0] for a in adlar if a.startswith("pemf_")}
+    assert turler >= {"pemf_treatment_history", "pemf_patients", "pemf_auth_users", "pemf_config"}, f"aparat: {adlar}"
+    assert {"kurtarma-zarfi.enc", "OKU-KURTARMA.txt"} <= set(adlar), f"aparat: {adlar}"
+    satir = _ui(dil)["uninDisYedek"]
+    assert SILME[dil][3] in satir, f"yedek satırı klasörün kendisini sildiriyor: {satir!r}"
+    eksik = [
+        a
+        for a in adlar
+        if a not in satir and not (a.startswith("pemf_") and "pemf_" in satir and Path(a).suffix in satir)
+    ]
+    assert not eksik, f"yedek hedefine yazılan ama satırda anılmayan dosyalar: {eksik} — {satir!r}"
