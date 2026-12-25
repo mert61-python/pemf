@@ -110,6 +110,7 @@ _R242_BASLATICI = {
 _R243_BASLATICI = {
     "launcher/core/src/manifest.rs",  # K7 (C:G3): uygulama notu belge yorumu — kaynak kısa not (`kart`), `baslatici` komut adı (yalnız yorum)
     "launcher/app/kapsam_siniflari.json",  # INC-C-35 (2)(3)(7): yeni salt okur komutun kapsam sınıfı (KP-3 defteri; ikiliye girmez)
+    "launcher/.cargo/audit.toml",  # R3 (Y740): cargo-audit yapılandırması — tao RUSTSEC-2026-0717 (yalnız Linux / BSD); derlemeye ve ikiliye girmez
 }
 
 
@@ -158,6 +159,7 @@ _R243_KENDI_TABANINDAN = {
     "launcher/Cargo.lock": "R3: sürüm 2.4.3 (sync_versions)",
     "launcher/app/tauri.conf.json": "R3: sürüm 2.4.3 (sync_versions)",
     "launcher/README.md": "R3 / BAYATLAMA: README sürüm / komut satırı (belge)",
+    "launcher/.cargo/audit.toml": "R3 (Y740): cargo-audit istisnası tao RUSTSEC-2026-0717 (yalnız Linux / BSD; ikiliye girmez), 2.4.4'te Tauri yükseltilince silinir",
     "launcher/app/windows/hooks.nsi": "K-C26 / INC-D-43 / INC-C-32 (D:G6a, D:G6b): kaldırma kutusu PEMF_kaldirildiKutu gerçek silme yolu · INC-C-35 (1)(d) dış kayıtlar (launcher_uret.py çıktısı)",
 }
 
