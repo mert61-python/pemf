@@ -7,6 +7,8 @@
  * Düzenek A:G8.2 kapısıyla (`bolumler.G82.hedefler`) aynı: AuthGate + karşılama + kabuk + gerçek ekranlar + öğretici katmanı + web ölçücüsü.
  *  - Bölümler `kaydet…()` işlevleri DOĞRUDAN çağrılarak kaydedilir (uygulamanın tek noktalı kaydına bağlı değildir).
  *  - Her adımın vurguladığı öğe O EKRANDA VAR ve soluk değil → düğme kalkar / adı / yeri değişirse KIRMIZI.
+ *  - Y727 (a): balonun söz ettiği öğe KARARTMANIN ALTINDA DEĞİL — vurgulanan öğenin içinde (ya da adım vurgusuz, karartma yok). Yeni adım tabloya
+ *    girmeden geçmez. Y727 (b): bölüm hangi adımda bırakılırsa bırakılsın, sürdüğü adımdan (`acan` zinciri) sonuna dek yürür.
  *  - "Dokunun" adımında GERÇEK öğeye tıklanır; bütün yol boyunca gerçek sunucuya TEK yazma isteği gitmez.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
@@ -101,18 +103,22 @@ import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { ARASTIRMA_BILGISAYAR, ARASTIRMA_TELEFON, kaydetArastirma } from "@/ogretici/bolumler/arastirma";
 import { EV_SAHIBI_BILGISAYAR, EV_SAHIBI_TELEFON, kaydetEvSahibi } from "@/ogretici/bolumler/evSahibi";
 import { GOSTERIM, kaydetGosterim } from "@/ogretici/bolumler/gosterim";
-import { BOS_KAYIT, kaydiOku } from "@/ogretici/kayit";
+import { BOS_KAYIT, kaydiOku, kaydiYaz } from "@/ogretici/kayit";
 import type { Adim, Bolum, Cihaz } from "@/ogretici/motor";
 import { bul } from "@/ogretici/olcucu";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 import { AuthGate } from "@/PemfApp";
 
 const KOD = "A3F9K2MP";
-/** Gerçek sunucu: yalnız cihazın eşleştirme kodu (Ayarlar › Telefonlar) okunur, öteki uçlar 404. */
+/** Gerçek sunucu: cihazın eşleştirme kodu (Ayarlar › Telefonlar) ve AI Pro durumu (teslim ayarı: petri dozu KAPALI) okunur, öteki uçlar 404. */
+const YANITLAR: Record<string, object> = {
+  "/health": { status: "ok", pairingCode: KOD, deviceId: "cihaz-1" },
+  "/ai/pro/status": { arastirmaAiProAcik: false, arastirmaAiProFantomAcik: true },
+};
 const fetchMock = jest.fn(async (u: string, _i?: RequestInit) => {
-  const saglik = String(u).endsWith("/health");
-  const govde = saglik ? { status: "ok", pairingCode: KOD, deviceId: "cihaz-1" } : {};
-  return { ok: saglik, status: saglik ? 200 : 404, headers: { get: () => "application/json" }, text: async () => JSON.stringify(govde), json: async () => govde };
+  const yol = Object.keys(YANITLAR).find((y) => String(u).endsWith(y));
+  const govde = yol ? YANITLAR[yol] : {};
+  return { ok: !!yol, status: yol ? 200 : 404, headers: { get: () => "application/json" }, text: async () => JSON.stringify(govde), json: async () => govde };
 });
 /** jsdom'da `Response` yok (tarayıcıda ve uygulamada var) — geçidin ham isteğe verdiği örnek yanıt (kayıtlı ayarlar) okunabilsin. */
 class JsdomYaniti {
@@ -167,11 +173,39 @@ async function bolumuAc(profil: Profil, b: Bolum) {
   await tikla(id(`ogretici-liste-${b.id}`));
 }
 
+/** Bağımsız okuma: öğeler adımın hedefinden DEĞİL, ekrandaki yazılarından / okunan adlarından bulunur (öğretici katmanı hariç). */
+const ekranda = (uyar: (el: Element) => boolean) =>
+  Array.from(document.querySelectorAll("*")).filter((el) => uyar(el) && !Array.from(el.children).some(uyar) && !el.closest('[data-testid="ogretici-katmani"]'));
+const yazili = (metin: string) => ekranda((el) => !!el.textContent?.includes(metin));
+const etiketli = (parca: string) => ekranda((el) => !!el.getAttribute("aria-label")?.includes(parca));
+const seansKarti = () => [
+  yazili(tanitimDeposu.durum().hastalar.at(-1)!.name), yazili(i18n.t("seans.kart.kalan")), etiketli(i18n.t("seans.kart.durdurEtiketi")),
+];
+/** Balonun "burada" dediği, vurgulanan öğenin İÇİNDE (vurgu yoksa ekranda) olması gereken öğeler — her küme için en az biri. */
+const METNIN_OGELERI: Record<string, () => Element[][]> = {
+  "a2.a4": () => [yazili(i18n.t("ai.pro.model.deneysel"))],
+  "at1.a1": seansKarti,
+  "gosterim.a2": seansKarti,
+  "st1.a5": () => [etiketli(`${i18n.t("hasta.sozluk.sahip.tekil")}: `)],
+};
+/** Balon yalnız vurgulanan öğenin kendisini anlatıyor ("sonra" basılacağı söylenen ya da yalnız anılan düğme bilerek karartmanın altında). */
+const KENDISI = [
+  "a1.a1", "a1.a2", "a1.a3", "a1.a4", "a1.a5", "a1.a6", "a1.a7", "a1.a10", "a2.a1", "a2.a2", "a2.a3", "a2.a5", "a3.a1", "a3.a2", "a3.a3", "a3.a7",
+  "a4.a1", "a4.a2", "a4.a3", "a4.a4", "a4.a5", "a4.a6", "at1.a2", "at1.a3", "at1.a4", "st1.a1", "st1.a2", "st1.a3", "st1.a4", "st2.a1", "st2.a2", "st3.a3",
+  "st4.a1", "st4.a3", "st4.a4", "sp1.a1", "sp1.a4", "gosterim.a3", "gosterim.a4", "gosterim.a5", "gosterim.a6",
+];
+
 async function adimiYuru(a: Adim) {
   await kosulda(`${a.id} balonu`, () => balon() === a.metin());
   if (a.hedef) {
     await kosulda(`${a.id} hedefi ekranda`, () => bul(a.hedef!));
     await kosulda(`${a.id} hedefi etkin (soluk düğme gösterilmez)`, () => bul(a.hedef!)?.getAttribute("aria-disabled") !== "true");
+  }
+  const ogeler = METNIN_OGELERI[a.id];
+  if (ogeler) {
+    await kosulda(`${a.id} metninin söz ettiği öğe ekranda`, () => ogeler().every((g) => g.length > 0));
+    const delik = a.hedef && bul(a.hedef);
+    expect(ogeler().filter((g) => delik && !g.some((el) => delik.contains(el))).map((g) => `${a.id} karartmanın altında: ${g[0].outerHTML.slice(0, 120)}`)).toEqual([]);
   }
   if (a.beklenen !== "hedef") return tikla(id("ogretici-ileri"));
   await tikla(bul(a.hedef!));
@@ -223,6 +257,29 @@ it.each(DURUMLAR)("KRİTİK: %s (%s, %s, %s) — her hedef ekranda; bölüm ger�
   for (const a of b.adimlar) await adimiYuru(a);
   await kosulda("tanıtım kapandı", () => !tanitimDeposu.acikMi() && balon() === null);
   expect((await kaydiOku(profil)).goruldu).toEqual([bolumId]);
+  expect(yazmaIstekleri()).toEqual([]);
+});
+
+it("KRİTİK (Y727): vurgusu olan her adım ya METNIN_OGELERI'nde ya KENDISI'nde (yeni adım, balonun söz ettiği öğeyi söylemeden eklenemez)", () => {
+  const vurgulu = [...LISTE.flatMap(([, , l]) => l), GOSTERIM.masaustu].flatMap((b) => b.adimlar.filter((a) => a.hedef).map((a) => a.id));
+  expect(vurgulu.filter((a) => !KENDISI.includes(a) && !METNIN_OGELERI[a])).toEqual([]);
+  expect(KENDISI.filter((a) => !vurgulu.includes(a) || METNIN_OGELERI[a])).toEqual([]);
+});
+
+/** Sürdürme: kaldığı adımın öğesini başka bir adım açıyorsa oradan başlanır (motor aynı zinciri izler, A:G8.4 INC-A-69 (4)). */
+const surdugu = (b: Bolum, i: number): number => {
+  const acan = (b.adimlar[i] as Adim & { acan?: string }).acan;
+  return acan ? surdugu(b, b.adimlar.findIndex((a) => a.id === acan)) : i;
+};
+const SURDURME = LISTE.flatMap(([profil, cihaz, l]) =>
+  l.flatMap((b) => [...new Set(b.adimlar.map((_a, i) => surdugu(b, i)))].filter((i) => i > 0).map((i) => [b.adimlar[i].id, profil, cihaz, b, i] as const)));
+
+it.each(SURDURME)("KRİTİK (Y727): %s adımından sürdürülen bölüm (%s, %s) — anlatılan öğe ekranda, bölüm sonuna dek yürür", async (_id, profil, cihaz, b, i) => {
+  await pencereKur(cihaz, "tr");
+  await kaydiYaz(profil, { ...BOS_KAYIT, kaldigi: { bolum: b.id, adim: i } });
+  await bolumuAc(profil, b);
+  for (const a of b.adimlar.slice(i)) await adimiYuru(a);
+  await kosulda("tanıtım kapandı", () => !tanitimDeposu.acikMi() && balon() === null);
   expect(yazmaIstekleri()).toEqual([]);
 });
 

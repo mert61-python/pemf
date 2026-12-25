@@ -20,7 +20,7 @@
     "a2": "Type your cat's name.",
     "a3": "Choose the species with one tap: Cat.",
     "a4": "Tap Save. You can add the other details later.",
-    "a5": "The animal to be assessed is named here. To change it, tap the name above. End of this part!",
+    "a5": "The \"{{satir}}\" line at the top shows which animal is assessed. Tap it to change. End of this part!",
     "baslik": "Adding your first animal",
     "ornekAd": "Mia (sample)"
   },
@@ -42,7 +42,7 @@
   "st4": {
     "a1": "Checks your cat's mood from a meow. Record about 5 seconds somewhere quiet. No need to do it now.",
     "a2": "The phone asks for microphone permission once. If no clear cat sound is heard, you are asked to re-record.",
-    "a3": "Tap the signs you notice, e.g. loss of appetite. Choose at least two.",
+    "a3": "You choose the signs you notice, at least two. As an example, tap \"{{belirti}}\".",
     "a4": "Then press \"{{dugme}}\"; possible causes are listed. This is not a diagnosis; ask your vet. End of this part!",
     "baslik": "Sound and signs"
   }

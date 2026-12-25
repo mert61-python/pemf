@@ -2,7 +2,8 @@
 /**
  * SHP-23 §2 (E:G8.3) — araştırma + ev sahibi bölümlerinin ve Gösterim adımlarının BİÇİM kapısı; işlevler doğrudan çağrılır:
  * profil × cihaz kaydı ve sırası · ≤ 10 adım · balon ≤ 20 sözcük · kimlikler tekil ve bölümün adıyla · TR + EN dolu ve FARKLI ·
- * dokunuş adımının hedefi var · ACİL DURDUR'a dokunma istenmez · telefonda [İleri] (`yap`) adımı gerçekten tamamlar.
+ * dokunuş adımının hedefi var · ACİL DURDUR'a dokunma istenmez · telefonda [İleri] (`yap`) adımı gerçekten tamamlar ·
+ * seçim adımı yalnız aydınlatılan seçeneği ister · `acan` aynı bölümün ÖNCEKİ dokunuş adımını gösterir (Y727).
  */
 import i18n from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
@@ -11,7 +12,7 @@ import { EV_SAHIBI_BILGISAYAR, EV_SAHIBI_TELEFON, kaydetEvSahibi } from "@/ogret
 import { GOSTERIM, kaydetGosterim } from "@/ogretici/bolumler/gosterim";
 import { gosterimBolumu, gosterimiBosalt } from "@/ogretici/gosterim";
 import { defteriBosalt, kayitliBolumler } from "@/ogretici/kayit";
-import type { Bolum, Cihaz } from "@/ogretici/motor";
+import type { Adim, Bolum, Cihaz } from "@/ogretici/motor";
 import { ornekAraclari } from "@/ogretici/ornekAraclar";
 import { ORNEK_HASTA_KIMLIGI, tanitimDeposu } from "@/ogretici/tanitimKarti";
 
@@ -72,6 +73,27 @@ it.each(["tr", "en"])("sonuç satırı ve düğme adı ürünün KENDİ metninde
   expect(metin("st4.a4")).toContain(`"${i18n.t("ai.hastalik.teshisiBaslat")}"`);
   expect(metin("a2.a4")).toContain(`"${i18n.t("ai.pro.model.deneysel")}"`);
   for (const kimlik of ["st3.a1", "sp1.a3"]) expect(metin(kimlik)).toContain(`"${i18n.t("ai.hayvanSahibi.veterinereGonder")}"`);
+});
+
+it.each(["tr", "en"])("KRİTİK (Y727): seçim adımı aydınlatılan seçeneği ürünün adıyla söyler, karanlıkta kalan seçeneği istemez (%s)", async (dil) => {
+  await i18n.changeLanguage(dil);
+  const kucuk = (m: string) => m.toLocaleLowerCase(dil);
+  const metin = (kimlik: string) => kucuk(HEPSI.flatMap((b) => b.adimlar).find((a) => a.id === kimlik)!.metin());
+  const secimler: [string, string, string][] = [
+    ["a4.a3", i18n.t("hasta.form.turFantom"), i18n.t("hasta.form.turPetri")],
+    ["a4.a4", i18n.t("hasta.form.grupDeney"), i18n.t("hasta.form.grupKontrol")],
+    ["st1.a3", i18n.t("hasta.form.turKedi"), i18n.t("hasta.form.turKopek")],
+    ["st4.a3", `"${i18n.t("ai.hastalik.semptom.istahKaybi")}"`, i18n.t("ai.hastalik.semptom.kusma")],
+  ];
+  expect(secimler.filter(([k, istenen]) => !metin(k).includes(kucuk(istenen))).map(([k]) => k)).toEqual([]);
+  expect(secimler.filter(([k, , oteki]) => metin(k).includes(kucuk(oteki))).map(([k]) => k)).toEqual([]);
+  expect(metin("st1.a5")).toContain(kucuk(`"${i18n.t("hasta.sozluk.sahip.tekil")}"`));
+});
+
+it("KRİTİK (Y727): `acan` aynı bölümün ÖNCEKİ bir dokunuş adımını gösterir (yazım hatası → sürdürme kapalı forma düşerdi)", () => {
+  const acanlar = HEPSI.flatMap((b) => (b.adimlar as (Adim & { acan?: string })[]).flatMap((a, i) => (a.acan ? [{ b, a, i, j: b.adimlar.findIndex((x) => x.id === a.acan) }] : [])));
+  expect(acanlar.length).toBeGreaterThan(0);
+  expect(acanlar.filter(({ b, i, j }) => j < 0 || j >= i || b.adimlar[j].beklenen !== "hedef").map(({ a }) => a.id)).toEqual([]);
 });
 
 it("KRİTİK: telefonda dokunuş dinlenemez — `yap` koşullu her adımı gerçekten tamamlar; örnek hasta doğru adımda / sahnede seçilir", () => {

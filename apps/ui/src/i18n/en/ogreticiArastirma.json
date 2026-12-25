@@ -36,7 +36,7 @@
     "a1": "Add a phantom, petri dish or tissue sample here. Tap it.",
     "a2": "Give the sample a distinctive name.",
     "a3": "Choose its type with one tap: Phantom.",
-    "a4": "Choose the experimental or control group; it appears on the sample card. Tap Experimental group.",
+    "a4": "Choose its group with one tap: Experimental group. The group appears on the sample card.",
     "a5": "Tap Save; the sample is added to the list.",
     "a6": "This button selects the sample and opens the Experiment screen, where you enter the phantom thickness. End of this part!",
     "baslik": "Adding a sample",

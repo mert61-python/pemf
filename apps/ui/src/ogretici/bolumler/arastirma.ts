@@ -12,8 +12,11 @@
  */
 import i18n from "@/i18n";
 import { bolumKaydet } from "@/ogretici/kayit";
-import type { Bolum, Hedef } from "@/ogretici/motor";
+import type { Adim, Bolum, Hedef } from "@/ogretici/motor";
 import { ORNEK_HASTA_KIMLIGI, tanitimDeposu } from "@/ogretici/tanitimKarti";
+
+/** `acan`: adımın öğesini açan form / sekme adımı — yarıda bırakılan bölüm oradan sürer (motor alanı INC-A-69 (4), A:G8.4). */
+type SurenBolum = Bolum & { adimlar: (Adim & { acan?: string })[] };
 
 /** Ekranın EN ÜSTÜNDEKİ seçim kartı (AI Pro panelindeki "Örnek seçin" 768 px'lik ekranda sabit ana düğmenin altında kalır). */
 const ORNEK_SEC: Hedef = { ad: () => i18n.t("hasta.sozluk.arastirma.secKisa") };
@@ -27,44 +30,44 @@ const PETRI_KARTI: Hedef = { ad: () => `${i18n.t("ai.modul.petriKuyu.ad")}: ${i1
 const HAZIRLIK_DUGMESI: Hedef = "ai-pro-ana-dugme-kabi";
 const KAMERA_KUTUSU: Hedef = "ai-pro-kamera-kutusu";
 
-const A1: Bolum = {
+const A1: SurenBolum = {
   id: "a1",
   baslik: () => i18n.t("ogreticiArastirma.a1.baslik"),
   ekranlar: ["dashboard", "control"],
   adimlar: [
     { id: "a1.a1", ekran: "dashboard", hedef: "ana-yeni-deney", metin: () => i18n.t("ogreticiArastirma.a1.a1"), beklenen: "hedef" },
-    { id: "a1.a2", ekran: "control", hedef: ORNEK_SEC, metin: () => i18n.t("ogreticiArastirma.a1.a2"), beklenen: "hedef" },
-    { id: "a1.a3", ekran: "control", hedef: ORNEK_SATIRI, metin: () => i18n.t("ogreticiArastirma.a1.a3"), beklenen: "hedef", yap: (a) => a.hastaSec() },
-    { id: "a1.a4", ekran: "control", hedef: KAMERA_KUTUSU, metin: () => i18n.t("ogreticiArastirma.a1.a4"), beklenen: "ileri" },
-    { id: "a1.a5", ekran: "control", hedef: FANTOM_KARTI, metin: () => i18n.t("ogreticiArastirma.a1.a5"), beklenen: "hedef" },
-    { id: "a1.a6", ekran: "control", hedef: "kabin-kalibrasyonu", metin: () => i18n.t("ogreticiArastirma.a1.a6"), beklenen: "ileri" },
-    { id: "a1.a7", ekran: "control", hedef: HAZIRLIK_DUGMESI, metin: () => i18n.t("ogreticiArastirma.a1.a7"), beklenen: "ileri" },
+    { id: "a1.a2", ekran: "control", acan: "a1.a1", hedef: ORNEK_SEC, metin: () => i18n.t("ogreticiArastirma.a1.a2"), beklenen: "hedef" },
+    { id: "a1.a3", ekran: "control", acan: "a1.a2", hedef: ORNEK_SATIRI, metin: () => i18n.t("ogreticiArastirma.a1.a3"), beklenen: "hedef", yap: (a) => a.hastaSec() },
+    { id: "a1.a4", ekran: "control", acan: "a1.a1", hedef: KAMERA_KUTUSU, metin: () => i18n.t("ogreticiArastirma.a1.a4"), beklenen: "ileri" },
+    { id: "a1.a5", ekran: "control", acan: "a1.a1", hedef: FANTOM_KARTI, metin: () => i18n.t("ogreticiArastirma.a1.a5"), beklenen: "hedef" },
+    { id: "a1.a6", ekran: "control", acan: "a1.a1", hedef: "kabin-kalibrasyonu", metin: () => i18n.t("ogreticiArastirma.a1.a6"), beklenen: "ileri" },
+    { id: "a1.a7", ekran: "control", acan: "a1.a1", hedef: HAZIRLIK_DUGMESI, metin: () => i18n.t("ogreticiArastirma.a1.a7"), beklenen: "ileri" },
     { id: "a1.a8", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a1.a8"), beklenen: "ileri" },
     { id: "a1.a9", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a1.a9"), beklenen: "ileri" },
     { id: "a1.a10", ekran: null, hedef: "menu-gecmis", metin: () => i18n.t("ogreticiArastirma.a1.a10"), beklenen: "ileri" },
   ],
 };
 
-const A2: Bolum = {
+const A2: SurenBolum = {
   id: "a2",
   baslik: () => i18n.t("ogreticiArastirma.a2.baslik"),
   ekranlar: ["control"],
   hazirla: (a) => a.hastaSec(),
   adimlar: [
     { id: "a2.a1", ekran: "control", hedef: "kontrol-sekme-aipro", metin: () => i18n.t("ogreticiArastirma.a2.a1"), beklenen: "hedef" },
-    { id: "a2.a2", ekran: "control", hedef: KAMERA_KUTUSU, metin: () => i18n.t("ogreticiArastirma.a2.a2"), beklenen: "ileri" },
-    { id: "a2.a3", ekran: "control", hedef: PETRI_KARTI, metin: () => i18n.t("ogreticiArastirma.a2.a3"), beklenen: "hedef" },
+    { id: "a2.a2", ekran: "control", acan: "a2.a1", hedef: KAMERA_KUTUSU, metin: () => i18n.t("ogreticiArastirma.a2.a2"), beklenen: "ileri" },
+    { id: "a2.a3", ekran: "control", acan: "a2.a1", hedef: PETRI_KARTI, metin: () => i18n.t("ogreticiArastirma.a2.a3"), beklenen: "hedef" },
     {
-      id: "a2.a4", ekran: "control", hedef: PETRI_KARTI, metin: () => i18n.t("ogreticiArastirma.a2.a4", { rozet: i18n.t("ai.pro.model.deneysel") }),
+      id: "a2.a4", ekran: "control", acan: "a2.a1", hedef: PETRI_KARTI, metin: () => i18n.t("ogreticiArastirma.a2.a4", { rozet: i18n.t("ai.pro.model.deneysel") }),
       beklenen: "ileri",
     },
-    { id: "a2.a5", ekran: "control", hedef: HAZIRLIK_DUGMESI, metin: () => i18n.t("ogreticiArastirma.a2.a5"), beklenen: "ileri" },
+    { id: "a2.a5", ekran: "control", acan: "a2.a1", hedef: HAZIRLIK_DUGMESI, metin: () => i18n.t("ogreticiArastirma.a2.a5"), beklenen: "ileri" },
     { id: "a2.a6", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a2.a6"), beklenen: "ileri" },
     { id: "a2.a7", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a2.a7"), beklenen: "ileri" },
   ],
 };
 
-const A3: Bolum = {
+const A3: SurenBolum = {
   id: "a3",
   baslik: () => i18n.t("ogreticiArastirma.a3.baslik"),
   ekranlar: ["ai", "gecmis"],
@@ -74,8 +77,8 @@ const A3: Bolum = {
   },
   adimlar: [
     { id: "a3.a1", ekran: "ai", hedef: { ad: () => i18n.t("ai.modul.fantomTumor.ad") }, metin: () => i18n.t("ogreticiArastirma.a3.a1"), beklenen: "hedef" },
-    { id: "a3.a2", ekran: "ai", hedef: { ad: () => i18n.t("ai.ortak.dosyaSec") }, metin: () => i18n.t("ogreticiArastirma.a3.a2"), beklenen: "ileri" },
-    { id: "a3.a3", ekran: "ai", hedef: { ad: () => i18n.t("ai.fantom.boy") }, metin: () => i18n.t("ogreticiArastirma.a3.a3"), beklenen: "ileri" },
+    { id: "a3.a2", ekran: "ai", acan: "a3.a1", hedef: { ad: () => i18n.t("ai.ortak.dosyaSec") }, metin: () => i18n.t("ogreticiArastirma.a3.a2"), beklenen: "ileri" },
+    { id: "a3.a3", ekran: "ai", acan: "a3.a1", hedef: { ad: () => i18n.t("ai.fantom.boy") }, metin: () => i18n.t("ogreticiArastirma.a3.a3"), beklenen: "ileri" },
     { id: "a3.a4", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiArastirma.a3.a4"), beklenen: "ileri" },
     { id: "a3.a5", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiArastirma.a3.a5"), beklenen: "ileri" },
     { id: "a3.a6", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiArastirma.a3.a6"), beklenen: "ileri" },
@@ -83,7 +86,7 @@ const A3: Bolum = {
   ],
 };
 
-const A4: Bolum = {
+const A4: SurenBolum = {
   id: "a4",
   baslik: () => i18n.t("ogreticiArastirma.a4.baslik"),
   ekranlar: ["patients"],
@@ -93,13 +96,13 @@ const A4: Bolum = {
       beklenen: "hedef",
     },
     {
-      id: "a4.a2", ekran: "patients", hedef: { ad: () => i18n.t("hasta.form.ornekAdEtiketi") }, metin: () => i18n.t("ogreticiArastirma.a4.a2"),
+      id: "a4.a2", ekran: "patients", acan: "a4.a1", hedef: { ad: () => i18n.t("hasta.form.ornekAdEtiketi") }, metin: () => i18n.t("ogreticiArastirma.a4.a2"),
       beklenen: "ileri", yaz: () => i18n.t("ogreticiArastirma.a4.ornekAd"),
     },
-    { id: "a4.a3", ekran: "patients", hedef: "hasta-tur-fantom", metin: () => i18n.t("ogreticiArastirma.a4.a3"), beklenen: "hedef" },
-    { id: "a4.a4", ekran: "patients", hedef: "hasta-grup-deney", metin: () => i18n.t("ogreticiArastirma.a4.a4"), beklenen: "hedef" },
+    { id: "a4.a3", ekran: "patients", acan: "a4.a1", hedef: "hasta-tur-fantom", metin: () => i18n.t("ogreticiArastirma.a4.a3"), beklenen: "hedef" },
+    { id: "a4.a4", ekran: "patients", acan: "a4.a1", hedef: "hasta-grup-deney", metin: () => i18n.t("ogreticiArastirma.a4.a4"), beklenen: "hedef" },
     {
-      id: "a4.a5", ekran: "patients", hedef: { ad: () => i18n.t("ayarlar.kaydet") }, metin: () => i18n.t("ogreticiArastirma.a4.a5"), beklenen: "hedef",
+      id: "a4.a5", ekran: "patients", acan: "a4.a1", hedef: { ad: () => i18n.t("ayarlar.kaydet") }, metin: () => i18n.t("ogreticiArastirma.a4.a5"), beklenen: "hedef",
       tamam: (d) => d.hastalar.length > 1, yap: (a) => a.hastaEkle(i18n.t("ogreticiArastirma.a4.ornekAd"), i18n.t("hasta.form.turFantom")),
     },
     {

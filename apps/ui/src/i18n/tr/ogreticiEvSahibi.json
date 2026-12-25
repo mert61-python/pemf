@@ -20,7 +20,7 @@
     "a2": "Kedinizin adını yazın.",
     "a3": "Türünü tek dokunuşla seçin: Kedi.",
     "a4": "Kaydet'e dokunun. Öteki bilgileri sonra da ekleyebilirsiniz.",
-    "a5": "Değerlendirilecek hayvanın adı burada yazar. Değiştirmek için yukarıdaki adına dokunursunuz. Bölüm bitti!",
+    "a5": "Değerlendirilecek hayvan en üstteki \"{{satir}}\" satırında yazar. Değiştirmek için ona dokunursunuz. Bölüm bitti!",
     "baslik": "İlk hayvanınızı ekleme",
     "ornekAd": "Mia (örnek)"
   },
@@ -42,7 +42,7 @@
   "st4": {
     "a1": "Miyavlamasından ruh hâline bakar. Sessiz bir yerde yaklaşık 5 saniye kaydedin. Şimdi kaydetmeniz gerekmiyor.",
     "a2": "Telefon mikrofon iznini bir kez sorar. Net bir kedi sesi yoksa yeniden kaydetmeniz istenir.",
-    "a3": "Gözlediğiniz belirtilere dokunun, ör. iştah kaybı. En az iki belirti seçilir.",
+    "a3": "Gözlediğiniz belirtileri seçersiniz; en az iki belirti gerekir. Örnek olarak \"{{belirti}}\" düğmesine dokunun.",
     "a4": "Sonra \"{{dugme}}\" düğmesine basarsınız; olası nedenler listelenir. Bu tanı değildir, veterinerinize danışın. Bölüm bitti!",
     "baslik": "Ses ve belirtiler"
   }

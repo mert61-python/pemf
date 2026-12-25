@@ -8,12 +8,15 @@
  */
 import i18n from "@/i18n";
 import { bolumKaydet } from "@/ogretici/kayit";
-import type { Bolum } from "@/ogretici/motor";
+import type { Adim, Bolum } from "@/ogretici/motor";
+
+/** `acan`: adımın öğesini açan form / sekme adımı — yarıda bırakılan bölüm oradan sürer (motor alanı INC-A-69 (4), A:G8.4). */
+type SurenBolum = Bolum & { adimlar: (Adim & { acan?: string })[] };
 
 const olumluSonuc = () => i18n.t("ai.hayvanSahibi.ozet.agriYok");
 const gonderDugmesi = () => i18n.t("ai.hayvanSahibi.veterinereGonder");
 
-const ST1: Bolum = {
+const ST1: SurenBolum = {
   id: "st1",
   baslik: () => i18n.t("ogreticiEvSahibi.st1.baslik"),
   ekranlar: ["patients"],
@@ -24,15 +27,18 @@ const ST1: Bolum = {
       beklenen: "hedef",
     },
     {
-      id: "st1.a2", ekran: "patients", hedef: { ad: () => i18n.t("hasta.form.sahip.adEtiketi") }, metin: () => i18n.t("ogreticiEvSahibi.st1.a2"),
+      id: "st1.a2", ekran: "patients", acan: "st1.a1", hedef: { ad: () => i18n.t("hasta.form.sahip.adEtiketi") }, metin: () => i18n.t("ogreticiEvSahibi.st1.a2"),
       beklenen: "ileri", yaz: () => i18n.t("ogreticiEvSahibi.st1.ornekAd"),
     },
-    { id: "st1.a3", ekran: "patients", hedef: "hasta-tur-kedi", metin: () => i18n.t("ogreticiEvSahibi.st1.a3"), beklenen: "hedef" },
+    { id: "st1.a3", ekran: "patients", acan: "st1.a1", hedef: "hasta-tur-kedi", metin: () => i18n.t("ogreticiEvSahibi.st1.a3"), beklenen: "hedef" },
     {
-      id: "st1.a4", ekran: "patients", hedef: { ad: () => i18n.t("ayarlar.kaydet") }, metin: () => i18n.t("ogreticiEvSahibi.st1.a4"), beklenen: "hedef",
+      id: "st1.a4", ekran: "patients", acan: "st1.a1", hedef: { ad: () => i18n.t("ayarlar.kaydet") }, metin: () => i18n.t("ogreticiEvSahibi.st1.a4"), beklenen: "hedef",
       tamam: (d) => d.hastalar.length > 1, yap: (a) => a.hastaEkle(i18n.t("ogreticiEvSahibi.st1.ornekAd"), i18n.t("hasta.form.turKedi")),
     },
-    { id: "st1.a5", ekran: "ai", hedef: "pet-baslik", metin: () => i18n.t("ogreticiEvSahibi.st1.a5"), beklenen: "ileri" },
+    // Vurgu yok: satırın okunan adı seçili hayvana göre değişir (kaydedince yeni hayvan, [Benim yerime yap]'ta örnek) → karartma da olmasın.
+    {
+      id: "st1.a5", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.st1.a5", { satir: i18n.t("hasta.sozluk.sahip.tekil") }), beklenen: "ileri",
+    },
   ],
 };
 
@@ -72,8 +78,8 @@ const ST4: Bolum = {
     { id: "st4.a1", ekran: "ai", hedef: { ad: () => i18n.t("ai.ses.kaydet") }, metin: () => i18n.t("ogreticiEvSahibi.st4.a1"), beklenen: "ileri" },
     { id: "st4.a2", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.st4.a2"), beklenen: "ileri" },
     {
-      id: "st4.a3", ekran: "ai", hedef: { ad: () => i18n.t("ai.hastalik.semptom.istahKaybi") }, metin: () => i18n.t("ogreticiEvSahibi.st4.a3"),
-      beklenen: "hedef",
+      id: "st4.a3", ekran: "ai", hedef: { ad: () => i18n.t("ai.hastalik.semptom.istahKaybi") }, beklenen: "hedef",
+      metin: () => i18n.t("ogreticiEvSahibi.st4.a3", { belirti: i18n.t("ai.hastalik.semptom.istahKaybi") }),
     },
     {
       id: "st4.a4", ekran: "ai", hedef: { ad: () => i18n.t("ai.hastalik.teshisiBaslat") },
