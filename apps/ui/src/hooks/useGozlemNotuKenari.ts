@@ -37,6 +37,38 @@ export function useGozlemNotuGosterilebilir(snapshot: Partial<DashboardSnapshot>
   return !mandal && acilDurdurNedeni(snapshot, { belirsiz, modulSuruyor, yerelTeyitsiz }) === null;
 }
 
+/** `onceki`: kenarsız geçilen ÖNCEKİ seansın hayvanı · `kendi`: bu seansın kendi hayvanı (öncekinden farklı ilk ad). */
+export interface SeansAdlari {
+  readonly onceki: string;
+  readonly kendi: string;
+}
+export const SEANS_ADI_YOK: SeansAdlari = { onceki: "", kendi: "" };
+
+/** `isActive` hiç düşmeden BAŞKA seansa geçildi: iki kimlik de biliniyor ve farklı. Kimliğin sonradan öğrenilmesi (null → no) aynı seanstır. */
+export const baskaSeansMi = (onceki: Pick<ObsSession, "dbSessionId"> | null, dbSessionId: number | null): boolean =>
+  onceki?.dbSessionId != null && dbSessionId != null && onceki.dbSessionId !== dbSessionId;
+
+/**
+ * Notun hayvan adı — Ana Ekran + Kontrol ORTAK kural (INC-A-71 (6) · INC-A-74 (3) · INC-B-48 (2)). `onceki` = aynı kenarda son görülen durum.
+ *  - Aynı seansta bilinen ad boş adla EZİLMEZ (INC-A-53 (2a): sunucu durdurmada HTTP yanıtından ÖNCE `patient=None` yayınlar).
+ *  - Kenarsız geçişte önceki hayvanın adı taşınmaz. Ad canlı görüntüden hemen, seans no'su 2 sn'lik mutabakattan gelir → yeni hayvanın adı çoğu
+ *    kez no'dan ÖNCE görülür; o yüzden öncekinin adı SON görülen değil, o seansın KENDİ adıdır.
+ */
+export function seansAdiIlerlet(
+  adlar: SeansAdlari,
+  onceki: (Pick<ObsSession, "dbSessionId"> & { patientName: string }) | null,
+  simdi: { patientName: string; dbSessionId: number | null },
+): { adlar: SeansAdlari; patientName: string } {
+  let { onceki: oncekiAd, kendi } = adlar;
+  if (onceki !== null && baskaSeansMi(onceki, simdi.dbSessionId)) {
+    oncekiAd = kendi || onceki.patientName;
+    kendi = "";
+  }
+  if (!kendi && simdi.patientName !== oncekiAd) kendi = simdi.patientName;
+  const bilinen = onceki !== null && onceki.patientName !== oncekiAd ? onceki.patientName : "";
+  return { adlar: { onceki: oncekiAd, kendi }, patientName: simdi.patientName || bilinen };
+}
+
 export interface GozlemGirdisi {
   isActive: boolean;
   treatment: Pick<ActiveTreatment, "mode" | "frequencyHz" | "intensityMt" | "durationSec"> | null;
@@ -70,36 +102,26 @@ export function useGozlemNotuKenari(g: GozlemGirdisi): GozlemKenari {
   const basislarRef = useRef(new Set<number>());
   const basisNoRef = useRef(0);
   const [gozlem, setGozlem] = useState<ObsSession | null>(null);
-  const sonSeansRef = useRef<ObsSession | null>(null);
+  const sonSeansRef = useRef<(ObsSession & { patientName: string }) | null>(null);
   const oncekiAktifRef = useRef(isActive);
   const sayacRef = useRef(0);
   const sayacOncekiRef = useRef(false);
-  // INC-A-71 (6) / INC-A-74 (3): kenarsız geçişte ÖNCEKİ seansın hayvanı · bu seansın kendi hayvanı (öncekinden farklı ilk ad).
-  const seansAdlariRef = useRef<Record<"onceki" | "kendi", ObsSession["patientName"]>>({ onceki: "", kendi: "" });
+  const seansAdlariRef = useRef(SEANS_ADI_YOK);
 
   useEffect(() => {
     if (isActive && !sayacOncekiRef.current) {
       sayacRef.current += 1;
-      seansAdlariRef.current = { onceki: "", kendi: "" };
+      seansAdlariRef.current = SEANS_ADI_YOK;
     }
     sayacOncekiRef.current = isActive;
     if (isActive && treatment) {
-      // INC-A-53 (2a) (DG-2): backend durdurmada HTTP yanıtından ÖNCE `patient=None` yayınlar — AYNI seansta bilinen ad boş adla EZİLMEZ
-      // (ad sonradan gelirse yine yazılır; yeni seans `obsKey` değiştiği için öncekinin adını taşımaz).
+      // Yeni seans `obsKey` değiştiği için öncekinin adını taşımaz; kenarsız geçiş ve boşalan ad: `seansAdiIlerlet`.
       const onceki = sonSeansRef.current?.obsKey === sayacRef.current ? sonSeansRef.current : null;
-      // INC-A-71 (6): `isActive` hiç düşmeden BAŞKA seansa geçildi (iki kimlik de biliniyor ve farklı) → önceki hayvanın adı taşınmaz.
-      // Kimliğin sonradan öğrenilmesi (null → no) aynı seanstır. INC-A-74 (3): ad canlı görüntüden hemen, seans no'su 2 sn'lik mutabakattan
-      // gelir → yeni hayvanın adı çoğu kez no'dan ÖNCE görülür; o yüzden öncekinin adı SON görülen değil, o seansın KENDİ adıdır.
-      // (Kontrol'deki ikiz kural — INC-B-46 (2) — son görülen adı kullanır; düzeltmesi INC-A-75'te.)
-      const adlar = seansAdlariRef.current;
-      if (onceki?.dbSessionId != null && dbSessionId != null && onceki.dbSessionId !== dbSessionId) {
-        adlar.onceki = adlar.kendi || onceki.patientName;
-        adlar.kendi = "";
-      }
-      if (!adlar.kendi && patientName !== adlar.onceki) adlar.kendi = patientName;
+      const ad = seansAdiIlerlet(seansAdlariRef.current, onceki, { patientName, dbSessionId });
+      seansAdlariRef.current = ad.adlar;
       sonSeansRef.current = {
         obsKey: sayacRef.current,
-        patientName: patientName || (onceki && onceki.patientName !== adlar.onceki ? onceki.patientName : ""),
+        patientName: ad.patientName,
         mode: treatment.mode,
         frequency: treatment.frequencyHz,
         intensity: treatment.intensityMt,

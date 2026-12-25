@@ -21,7 +21,7 @@ import type { BaslatmaTuru, CoilStatus } from "@/types/domain";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useSessionControl, type BobinParametresi } from "@/hooks/useSessionControl";
 import { useResponsive } from "@/hooks/useResponsive";
-import { useGozlemNotuGosterilebilir } from "@/hooks/useGozlemNotuKenari";
+import { baskaSeansMi, SEANS_ADI_YOK, seansAdiIlerlet, useGozlemNotuGosterilebilir } from "@/hooks/useGozlemNotuKenari";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { CoilParameterPanel, type BobinPanelDegerleri } from "@/components/domain/CoilParameterPanel";
 import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
@@ -853,13 +853,13 @@ export function ControlScreen() {
   // ObservationNotesModal'da). Sayaç ref'te: aynı seansın treatment tick'leri anahtarı DEĞİŞTİRMEZ.
   const seansSayacRef = useRef(0);
   const sayacOncekiAktifRef = useRef(false);
-  /** INC-B-46 (2): arada boşluk GÖRÜLMEDEN biten önceki seansın hasta adı — canlı durum bir süre onu taşıyabilir, sürene "bilinen ad" sayılmaz. */
-  const oncekiSeansAdiRef = useRef("");
+  /** INC-B-46 (2) · INC-B-48 (2): arada boşluk GÖRÜLMEDEN geçilen seansların hayvan adları — kural Ana Ekran'la ortak (`seansAdiIlerlet`). */
+  const seansAdlariRef = useRef(SEANS_ADI_YOK);
   useEffect(() => {
     if (isActive && !sayacOncekiAktifRef.current) {
       seansSayacRef.current += 1;
       teyitsizDurdurmaRef.current = false; // UX-001: yeni seans — önceki seansın teyitsizliği bunun notunu kapatmaz
-      oncekiSeansAdiRef.current = "";
+      seansAdlariRef.current = SEANS_ADI_YOK;
       setYuklenen(null); // SHP-24: "yüklendi — BAŞLAMADI" seans başlayınca yanlış olur
       // INC-B-40 (3): dokunulmamış not satırı yeni seansa kalmaz (B'nin notu A'nın kaydına yazılabiliyordu). AÇIK pencerenin notu korunur.
       setObsSession((bekleyen) => (bekleyen !== null && bekleyen === acikNot ? bekleyen : null));
@@ -867,19 +867,16 @@ export function ControlScreen() {
     sayacOncekiAktifRef.current = isActive;
     if (isActive && treatment) {
       const onceki = lastSessionRef.current?.obsKey === seansSayacRef.current ? lastSessionRef.current : null;
-      // INC-B-46 (2): `isActive` hiç düşmeden (arka plan / iki mutabakat arası) BAŞKA seansa geçildi — iki kimlik de biliniyor ve farklı →
-      // önceki hayvanın adı taşınmaz. Kimliğin sonradan öğrenilmesi (null → no) aynı seanstır.
-      const baskaSeans = onceki?.dbSessionId != null && dbSessionId != null && onceki.dbSessionId !== dbSessionId;
-      if (baskaSeans) {
-        oncekiSeansAdiRef.current = onceki.patientName;
-        setBaslatilanAd("");
-      }
-      const bilinenAd = onceki && onceki.patientName !== oncekiSeansAdiRef.current ? onceki.patientName : "";
+      // INC-B-46 (2): `isActive` hiç düşmeden (arka plan / iki mutabakat arası) BAŞKA seansa geçildi → bu ekrandan başlatılanın adı da taşınmaz.
+      const baskaSeans = baskaSeansMi(onceki, dbSessionId);
+      if (baskaSeans) setBaslatilanAd("");
+      const ad = seansAdiIlerlet(seansAdlariRef.current, onceki, { patientName: baskaSeans ? canliHastaAdi : seansHastaAdi, dbSessionId });
+      seansAdlariRef.current = ad.adlar;
       lastSessionRef.current = {
         obsKey: seansSayacRef.current,
         // INC-B-38 (1): not penceresindeki ad da seansın hastası. INC-D-75 (2): hasta alanı seans kapanmadan boşalırsa AYNI seansın bilinen
-        // adı korunur (`useGozlemNotuKenari` deseni) — sonraki seansa taşınmaz.
-        patientName: (baskaSeans ? canliHastaAdi : seansHastaAdi) || bilinenAd,
+        // adı korunur, sonraki seansa taşınmaz.
+        patientName: ad.patientName,
         mode: treatment.mode,
         frequency: treatment.frequencyHz,
         intensity: treatment.intensityMt,
