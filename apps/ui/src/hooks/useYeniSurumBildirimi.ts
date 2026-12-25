@@ -15,7 +15,7 @@ import type { CihazBildirimi, Ceviri } from "@/services/cihazBildirimi";
 const guncellemeModulu = (): typeof import("@/services/mobileUpdate") => require("@/services/mobileUpdate");
 
 export const GUN_ANAHTARI = "pemf.bildirim.yeniSurumGunu";
-/** Ağ: sürüm dosyasına en çok bu sıklıkta bakılır (uygulama sık sık arkaya alınır). */
+/** Ağ: sürüm dosyası okunduktan sonra yeniden en erken bu kadar sonra bakılır (uygulama sık sık arkaya alınır). */
 export const DENETIM_ARALIGI_MS = 6 * 3600 * 1000;
 
 export interface YeniSurumGirdisi {
@@ -46,11 +46,17 @@ export function useYeniSurumBildirimi(g: YeniSurumGirdisi): void {
         if ((await AsyncStorage.getItem(GUN_ANAHTARI)) === gun) return;
         const { atlandiMi, guncellemeVarMi } = guncellemeModulu();
         const r = await guncellemeVarMi();
-        if (!r.varMi || !r.surum || atlandiMi(r.surum.versionCode) || !uygun()) return; // ağ beklerken seans başlamış olabilir
+        // INC-D-77 (5): sürüm dosyası okunamadıysa (cihazın internetsiz ağı) ya da ağ beklerken seans başladıysa hak harcanmaz
+        if (r.sebep === "manifest" || !uygun()) {
+          sonDenetim.current = 0;
+          return;
+        }
+        if (!r.varMi || !r.surum || atlandiMi(r.surum.versionCode)) return;
         const metin = ref.current.t("bildirim.yeniSurum", { surum: r.surum.version });
         const gosterildi = await ref.current.gonder({ kimlik: "yerel-surum", tur: "BLD-11", kanal: "bilgi", mesajlar: { tr: metin, en: metin } });
         if (gosterildi) await AsyncStorage.setItem(GUN_ANAHTARI, gun);
       } catch (e) {
+        sonDenetim.current = 0;
         console.warn("yeni sürüm bildirimi denetlenemedi (uygulama içi bant sürer)", e);
       }
     })();

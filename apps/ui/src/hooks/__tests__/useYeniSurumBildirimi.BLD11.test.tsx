@@ -74,6 +74,39 @@ it("ağa en çok 6 saatte bir çıkar", async () => {
   expect(gonder).not.toHaveBeenCalled();
 });
 
+it.each([
+  ["sürüm dosyası okunamadı (internetsiz cihaz ağı)", async () => ({ varMi: false, sebep: "manifest" })],
+  ["denetim hata fırlattı", async () => { throw new Error("ağ yok"); }],
+])("KRİTİK: %s — 6 saatlik hak HARCANMAZ, internetli ağdaki ilk arkaya geçişte bildirir (INC-D-77 (5))", async (_ad, yanit) => {
+  jest.spyOn(console, "warn").mockImplementation(() => undefined);
+  mockVarMi.mockImplementationOnce(yanit);
+  const h = kur();
+  await arkaya(h);
+  expect(gonder).not.toHaveBeenCalled();
+  simdi += 10 * 60 * 1000;
+  await arkaya(h);
+  expect(gonder).toHaveBeenCalledTimes(1);
+});
+
+it("KRİTİK: ağ beklenirken seans başladıysa hak harcanmaz — seans bitince sonraki arkaya geçiş bildirir", async () => {
+  let bitir: (v: unknown) => void = () => undefined;
+  mockVarMi.mockImplementationOnce(() => new Promise((r) => { bitir = r; }));
+  const h = kur();
+  await arkaya(h);
+  await ciz(h, { onPlanda: false, mesgul: true });
+  await act(async () => bitir({ varMi: true, surum: { version: "2.4.4", versionCode: 244 } }));
+  await arkaya(h);
+  expect(gonder).toHaveBeenCalledTimes(1);
+});
+
+it("KRİTİK: denetim sürerken yeniden arkaya geçiş İKİNCİ isteği açmaz", async () => {
+  mockVarMi.mockImplementation(() => new Promise(() => undefined));
+  const h = kur();
+  await arkaya(h);
+  await arkaya(h);
+  expect(mockVarMi).toHaveBeenCalledTimes(1);
+});
+
 it("KRİTİK: seans / bobin sürerken ya da profil istemiyorken ağa çıkmaz, bildirmez; engel kalkınca sonraki arkaya geçişte dener", async () => {
   const h = kur();
   await arkaya(h, { mesgul: true });
