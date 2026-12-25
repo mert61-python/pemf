@@ -389,8 +389,9 @@ app.add_middleware(
     allow_credentials=False,  # API stateless (cookie yok)
     allow_methods=["*"],
     allow_headers=["*"],
-    # Jeton 402'sinin ret sebebi (servers/jeton.py `JETON_SEBEP_BASLIGI`): tarayıcı yalnız açıkça izin verilen yanıt başlığını okur.
-    expose_headers=["X-PEMF-Jeton-Sebep"],
+    # Jeton 402'sinin ret sebebi (servers/jeton.py `JETON_SEBEP_BASLIGI`) + yara analizi 429'unun nedeni (ai_router, "model hazırlanıyor"):
+    # tarayıcı yalnız açıkça izin verilen yanıt başlığını okur.
+    expose_headers=["X-PEMF-Jeton-Sebep", "X-PEMF-Neden"],
     **_cors_kwargs,
 )
 

@@ -249,6 +249,8 @@ def test_KRITIK_402_sebep_basligi_TARAYICIYA_acik_CORS_expose():
     )
     acik = [h.strip().lower() for h in r.headers.get("access-control-expose-headers", "").split(",")]
     assert "x-pemf-jeton-sebep" in acik, f"402 sebep başlığı tarayıcıya kapalı: {dict(r.headers)}"
+    # INC-D-75 (8): yara analizi 429'unun nedeni — okunamazsa ekran "model hazırlanıyor"u bekleyip kendisi yinelemez
+    assert "x-pemf-neden" in acik, f"429 neden başlığı tarayıcıya kapalı: {dict(r.headers)}"
 
 
 def test_KARSIT_KANIT_serbest_uc_bayrak_ACIKKEN_bile_ag_cagrisi_yapmaz(jeton, monkeypatch):
