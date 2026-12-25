@@ -26,6 +26,8 @@ import { seansSureMetni, seansTarihi, statusEtiketi } from "@/utils/seansSatiri"
 export const HASTA_SAYFASI_SEANS = 5;
 /** Bakılan en yeni seans sayısı (tek sayfa) — sayfa DOLU geldiyse daha eskisi olabilir. */
 export const HASTA_SAYFASI_BAKILAN = 50;
+/** INC-B-46 (3): gösterilen satırlardan biri sürüyor görünürken yineleme aralığı — Seans Geçmişi'nin yedeğiyle aynı (`GECMIS_YENILEME_MS`). */
+const AKTIF_SATIR_YENILEME_MS = 30_000;
 
 
 const TON_RENGI = { iyi: colors.success, dikkat: colors.warning, gri: colors.textMuted, kotu: colors.danger, suruyor: colors.primary } as const;
@@ -103,6 +105,14 @@ export function HastaSayfasi({
   const eslesme = (s: any) => seansHastaEslesmesi(s, { id, ad, adTek, kayitliKimlikler });
   const seanslar = kapsamdakiler.filter((s) => eslesme(s) === "evet").slice(0, HASTA_SAYFASI_SEANS);
   const belirsiz = kapsamdakiler.filter((s) => eslesme(s) === "belirsiz").length;
+  // INC-B-46 (3), GEÇ GELEN VERİ: Durdur / ACİL DURDUR'da "bitti" yayını kayıt kapanışından ÖNCE gelir → kenardaki tek yenileme satırı hâlâ
+  // "Aktif" okuyabilir. Sürüyor görünen satır varken aralıkla sessiz yinelenir, satır kapanınca durur.
+  const aktifSatirVar = seanslar.some((s) => seansDurumTonu(s.session_status) === "suruyor");
+  useEffect(() => {
+    if (!aktifSatirVar) return undefined;
+    const saat = setInterval(seanslariIste, AKTIF_SATIR_YENILEME_MS);
+    return () => clearInterval(saat);
+  }, [aktifSatirVar, seanslariIste]);
   const eskisiOlabilir = Array.isArray(okunan) && okunan.length >= HASTA_SAYFASI_BAKILAN && seanslar.length < HASTA_SAYFASI_SEANS;
 
   return (
