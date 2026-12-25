@@ -1,8 +1,13 @@
 // Author: mertaygn, cglrgrkn
 /**
- * SHP-22 (D:G6a) — bildirim İZİN kartı: izin İLK seansta, NEDENİ SÖYLENEREK istenir (Y554). ControlScreen yalnız seans sürerken,
- * ACİL DURDUR'un altında çizer. Sistem penceresi YALNIZ kullanıcı "İzin ver"e basınca açılır; açılışta
+ * SHP-22 (D:G6a) — bildirim İZİN kartı: izin NEDENİ SÖYLENEREK istenir (Y554). Seans ekranında ACİL DURDUR'un altında, Ayarlar ›
+ * Bildirimler'de en üstte. Sistem penceresi YALNIZ kullanıcı "İzin ver"e basınca açılır; açılışta
  * kendiliğinden sorulmaz. Desteklenmeyen platformda (web / iOS) hiçbir şey çizmez. İzin verilmişse kart kendini gizler.
+ *
+ * ⚠️ HASTA GÜVENLİĞİ — INC-D-81 (1) (Y731 · Y221): "İzin ver" telefonun kendi penceresini, "Ayarları aç" telefonun ayarlarını açar; ikisi de
+ * uygulamanın ACİL DURDUR'unu ÖRTER ve uygulama onları kapatamaz. Bobinler sürülürken / durumları belirsizken düğme ÇİZİLMEZ: Seans
+ * ekranında kart hiç yok (izin ilk seanstan ÖNCE ya da seans BİTİNCE istenir), Ayarlar'da düğmenin yerinde nedeni yazar. Seans ekranında
+ * bobinlerin durduğu BİLİNMELİ: bağlantı ya da ilk gerçek veri gelmeden de çizilmez. Tanıtımda (örnek seans) iki ekranda da çizilmez.
  * INC-D-56 (VG-2): izin telefonun ayarlarından değişebilir → uygulama her öne geldiğinde yeniden okunur.
  */
 import { useEffect, useState } from "react";
@@ -10,20 +15,27 @@ import { Linking, StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { useLiveData } from "@/context/LiveDataContext";
 import { useSayfaGorunur } from "@/hooks/useSayfaGorunur";
+import { useDonanimSuruluyorYaDaBelirsiz } from "@/hooks/useSurusteKapananPencere";
 import { expoBildirimModulu, izinDurumu, izinIste, type ExpoBildirimModulu, type IzinDurumu } from "@/services/bildirimKoprusu";
 import { colors, rf, rs, spacing } from "@/theme/tokens";
 
 export function BildirimIzinKarti({
   mod = expoBildirimModulu(),
   onSonuc,
+  seansEkrani = false,
 }: {
   mod?: ExpoBildirimModulu | null;
+  /** Seans ekranındaki kopya: sürüşte (ya da bobinlerin durduğu bilinmezken) kart hiç çizilmez; Ayarlar'daki kopya nedenini yazar. */
+  seansEkrani?: boolean;
   onSonuc?: (durum: IzinDurumu) => void;
 }) {
   const { t } = useTranslation();
   const [durum, setDurum] = useState<IzinDurumu | null>(null);
   const onPlanda = useSayfaGorunur();
+  const { tanitimAcik, wsConnected, haveRealData } = useLiveData();
+  const suruste = useDonanimSuruluyorYaDaBelirsiz();
 
   useEffect(() => {
     if (!onPlanda) return undefined;
@@ -37,6 +49,7 @@ export function BildirimIzinKarti({
   }, [mod, onPlanda]);
 
   if (durum === null || durum === "desteklenmiyor" || durum === "verildi") return null;
+  if (tanitimAcik || (seansEkrani && (suruste || !wsConnected || !haveRealData))) return null;
 
   const iste = async () => {
     const d = await izinIste(mod);
@@ -50,7 +63,11 @@ export function BildirimIzinKarti({
         {t("bildirim.izin.baslik")}
       </Text>
       <Text style={styles.metin}>{t("bildirim.izin.neden")}</Text>
-      {durum === "reddedildi" ? (
+      {suruste ? (
+        <Text style={styles.uyari} testID="bildirim-izin-suruste">
+          {t("bildirim.izin.suruste")}
+        </Text>
+      ) : durum === "reddedildi" ? (
         <>
           <Text style={styles.uyari} testID="bildirim-izin-reddedildi">
             {t("bildirim.izin.reddedildi")}

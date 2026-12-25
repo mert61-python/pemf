@@ -17,7 +17,8 @@
     "baslik": "Bildirim izni",
     "dugme": "İzin ver",
     "neden": "Seans bittiğinde, kesildiğinde ya da ACİL DURDUR uygulandığında bu telefona haber verebilmemiz için bildirim izni gerekir. Bildirimlerde hasta adı yer almaz; hiçbir bilgi buluta gönderilmez.",
-    "reddedildi": "Bildirim izni kapalı. Telefonun Ayarlar › Uygulamalar › PEMF Vet Mobil › Bildirimler bölümünden açabilirsiniz."
+    "reddedildi": "Bildirim izni kapalı. Telefonun Ayarlar › Uygulamalar › PEMF Vet Mobil › Bildirimler bölümünden açabilirsiniz.",
+    "suruste": "Bobinler sürülürken ya da durumları bilinmezken izin istenmez — ACİL DURDUR ekranda görünür kalmalı. Seans bitince izin verebilirsiniz."
   },
   "kanal": {
     "bilgi": "Bilgi",

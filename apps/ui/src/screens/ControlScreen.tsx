@@ -1047,8 +1047,8 @@ export function ControlScreen() {
       <KendiDurdurmaIsareti hedef={tumAcilDurdurRef} />
       {/* Y306 (madde 6): kabin sensörü (MLX) AYRI kart — ACİL DURDUR'un ALTINDA (yeri değişmez). */}
       <KabinSensoruKarti />
-      {/* SHP-22 (Y554): bildirim izni İLK SEANSTA, nedeni söylenerek — ACİL DURDUR'un ALTINDA; izin verilmişse / Android değilse çizilmez. */}
-      {isActive ? <BildirimIzinKarti /> : null}
+      {/* SHP-22 (Y554) · INC-D-81 (1): bildirim izni seanstan ÖNCE ya da BİTİNCE — sürüşte telefonun izin penceresi ACİL DURDUR'u örterdi (Y221). */}
+      {isActive || loading || stopping ? null : <BildirimIzinKarti seansEkrani />}
 
       {/* GA (istem 53) B3: geliştirici modülü seçicisi — ACİL DURDUR düğmesinin ARKASINDA (düğmenin yeri DEĞİŞMEZ); modüller gizliyken
           (varsayılan, Y299) hiç çizilmez. Modül seçiliyken PEMF sekmeleri yerine modülün paneli. */}

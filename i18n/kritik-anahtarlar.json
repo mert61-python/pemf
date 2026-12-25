@@ -3812,6 +3812,13 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "bildirim.izin.suruste",
+   "tur": "estop",
+   "kaynak": "apps/ui/src/components/bildirim/BildirimIzinKarti.tsx",
+   "aciklama": "INC-D-81 (1) (Y221): sürüşte bildirim izni istenmez — telefonun penceresi ACİL DURDUR'u örterdi"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "bildirim.baglanti.koptu",
    "tur": "seans",
    "kaynak": "apps/ui/src/hooks/useBaglantiBildirimi.ts",

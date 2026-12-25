@@ -17,7 +17,8 @@
     "baslik": "Notification permission",
     "dugme": "Allow",
     "neden": "We need notification permission to let this phone know when a session ends, is interrupted or an EMERGENCY STOP is applied. Notifications never include the patient's name; nothing is sent to the cloud.",
-    "reddedildi": "Notification permission is off. You can turn it on in the phone's Settings › Apps › PEMF Vet Mobil › Notifications."
+    "reddedildi": "Notification permission is off. You can turn it on in the phone's Settings › Apps › PEMF Vet Mobil › Notifications.",
+    "suruste": "Permission is not requested while the coils are being driven or their state is unknown — EMERGENCY STOP must stay visible on screen. You can allow notifications when the session ends."
   },
   "kanal": {
     "bilgi": "Information",

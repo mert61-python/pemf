@@ -1,0 +1,98 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * INC-D-81 (1) (Y731 · Y221, D:G6c) — bildirim izni kartının düğmeleri telefonun KENDİ penceresini ("İzin ver") ya da ayarlarını
+ * ("Ayarları aç") açar; o pencere uygulamanın ACİL DURDUR'unu ÖRTER ve uygulama onu kapatamaz. Bu yüzden bobinler sürülürken ya da
+ * durumları bilinmezken düğme YOK: Seans ekranında kart hiç çizilmez, Ayarlar'da nedeni yazılır. Tanıtımda kart iki yerde de yok.
+ */
+let mockCanli: Record<string, unknown>;
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockCanli }));
+let mockModul = false;
+jest.mock("@/services/moduller", () => ({ useModulSuruyor: () => mockModul }));
+
+import React from "react";
+import { act, render } from "@testing-library/react-native";
+import i18n from "i18next";
+import { BildirimIzinKarti } from "@/components/bildirim/BildirimIzinKarti";
+import type { ExpoBildirimModulu } from "@/services/bildirimKoprusu";
+import trBildirim from "@/i18n/tr/bildirim.json";
+import enBildirim from "@/i18n/en/bildirim.json";
+
+const mod = (durum: Record<string, unknown>) => ({ getPermissionsAsync: async () => durum }) as unknown as ExpoBildirimModulu;
+const SORULMADI = mod({ granted: false, status: "undetermined", canAskAgain: true });
+const REDDEDILDI = mod({ status: "denied", canAskAgain: false });
+const bosta = () => ({
+  wsConnected: true, haveRealData: true, donanimBelirsiz: false,
+  snapshot: { stm: "online", activeTreatment: { isActive: false }, coils: [{ id: 1, running: false }] },
+});
+const SURUS: [string, () => void][] = [
+  ["seans sürüyor", () => { mockCanli.snapshot = { ...bosta().snapshot, activeTreatment: { isActive: true } }; }],
+  ["kayıtsız bobin çalışıyor", () => { mockCanli.snapshot = { ...bosta().snapshot, coils: [{ id: 3, running: true }] }; }],
+  ["kartın durumu belirsiz", () => { mockCanli.donanimBelirsiz = true; }],
+  ["durdurma teyitsiz", () => { mockCanli.snapshot = { ...bosta().snapshot, estopTeyit: { teyitli: false, calisiyordu: true } }; }],
+  ["geliştirici modülü sürüyor", () => { mockModul = true; }],
+];
+const DUGMELER = () => [i18n.t("bildirim.izin.dugme"), i18n.t("ai.izin.ayarlariAc")];
+
+async function ciz(m: ExpoBildirimModulu, seansEkrani: boolean) {
+  const u = render(<BildirimIzinKarti mod={m} seansEkrani={seansEkrani} />);
+  await act(async () => undefined);
+  return u;
+}
+const dugmeSayisi = (u: Awaited<ReturnType<typeof ciz>>) => DUGMELER().filter((d) => u.queryByText(d) !== null).length;
+
+beforeEach(() => {
+  mockCanli = bosta();
+  mockModul = false;
+});
+
+describe.each([["sorulmadı", SORULMADI], ["reddedildi", REDDEDILDI]] as const)("izin %s", (_ad, m) => {
+  it("sürüş yokken düğme iki ekranda da var", async () => {
+    for (const yer of [true, false]) expect(dugmeSayisi(await ciz(m, yer))).toBe(1);
+  });
+
+  it.each(SURUS)("KRİTİK: %s → Seans ekranında kart YOK; Ayarlar'da düğmesiz, nedeni yazılı", async (_n, kur) => {
+    kur();
+    expect((await ciz(m, true)).toJSON()).toBeNull();
+    const a = await ciz(m, false);
+    expect(dugmeSayisi(a)).toBe(0);
+    expect(a.getByText(trBildirim.izin.suruste)).toBeTruthy();
+    expect(a.queryByTestId("bildirim-izin-reddedildi")).toBeNull(); // "telefonun ayarlarından açın" da sürüşte söylenmez
+  });
+
+  it("KRİTİK (geç gelen veri): sürüş kart çizilmişken başlarsa düğme AYNI çizimde kalkar; bitince geri gelir", async () => {
+    for (const yer of [true, false]) {
+      mockCanli = bosta();
+      const u = await ciz(m, yer);
+      SURUS[0][1]();
+      u.rerender(<BildirimIzinKarti mod={m} seansEkrani={yer} />);
+      expect(dugmeSayisi(u)).toBe(0);
+      mockCanli = bosta();
+      u.rerender(<BildirimIzinKarti mod={m} seansEkrani={yer} />);
+      expect(dugmeSayisi(u)).toBe(1);
+      expect(u.queryByText(trBildirim.izin.suruste)).toBeNull();
+    }
+  });
+
+  it("KRİTİK: tanıtım açıkken kart iki ekranda da YOK (gerçek sistem penceresi örnek seansın üstüne açılmaz)", async () => {
+    mockCanli.tanitimAcik = true;
+    for (const yer of [true, false]) expect((await ciz(m, yer)).toJSON()).toBeNull();
+  });
+
+  it.each([["ilk gerçek veri gelmedi", { haveRealData: false }], ["bağlantı yok", { wsConnected: false }]])(
+    "KRİTİK (geç gelen veri): %s → bobinlerin durduğu bilinmiyor, Seans ekranında kart YOK; Ayarlar'da izin verilebilir",
+    async (_n, d) => {
+      Object.assign(mockCanli, d);
+      expect((await ciz(m, true)).toJSON()).toBeNull();
+      expect(dugmeSayisi(await ciz(m, false))).toBe(1);
+    },
+  );
+});
+
+it("KRİTİK (K-5): sürüş metni iki dilde nedeni (ACİL DURDUR görünür kalmalı) ve ne zaman izin verilebileceğini söyler", () => {
+  expect(trBildirim.izin.suruste).toBe(
+    "Bobinler sürülürken ya da durumları bilinmezken izin istenmez — ACİL DURDUR ekranda görünür kalmalı. Seans bitince izin verebilirsiniz.",
+  );
+  expect(enBildirim.izin.suruste).toBe(
+    "Permission is not requested while the coils are being driven or their state is unknown — EMERGENCY STOP must stay visible on screen. You can allow notifications when the session ends.",
+  );
+});
