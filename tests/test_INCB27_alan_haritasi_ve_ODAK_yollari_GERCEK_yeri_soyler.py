@@ -32,12 +32,48 @@ def test_INCB27_alan_haritasi_iletileri_SERVIS_basamagini_soyler(dil):
         ),
         "kalibrasyonYok": (harita["durum"]["kalibrasyonYok"], [kal["paket"]["disaAktar"], kal["paket"]["iceAktar"]]),
         "tekYonluEgriYok": (harita["durum"]["tekYonluEgriYok"], [kal["paket"]["iceAktar"]]),
+        "tekYonluEgriBozuk": (harita["durum"]["tekYonluEgriBozuk"], [kal["paket"]["iceAktar"]]),
         "yerlesemedi": (harita["sensor"]["yerlesemedi"], [kal["kalibreEt"], kal["paket"]["iceAktar"]]),
     }
+    # INC-D-75 PLT-3 (Y717): harita kartı HER sekmenin altında ve veteriner profilinde de çizilir; kalibrasyon kartı ise yalnız araştırma
+    # profilinin AI Pro sekmesinde, fantom / petri hedefinde → ileti kartın nerede görüneceğini de söyler (adlar katalogdan).
+    modeller = _ui(dil, "ai")["modul"]
+    kart_yeri = [
+        _ui(dil, "kabuk")["mod"]["arastirmaKisa"],
+        _ui(dil, "kontrol")["sekme"]["aiPro"],
+        modeller["fantomTumor"]["ad"],
+        modeller["petriKuyu"]["ad"],
+    ]
     for ad, (metin, dugmeler) in iletiler.items():
         assert yol in metin, f"{dil} {ad}: '{yol}' yolu yok: {metin!r}"
-        for d in dugmeler:
-            assert d in metin, f"{dil} {ad}: düğme adı '{d}' yok: {metin!r}"
+        for d in [*dugmeler, *kart_yeri]:
+            assert d in metin, f"{dil} {ad}: '{d}' adı yok: {metin!r}"
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_INCD75_harita_iletileri_surus_kipinin_MANUEL_sekmesini_soyler(dil):
+    kontrol = _ui(dil, "kontrol")
+    surus_kipi = [(a, m) for a, m in kontrol["alanHaritasi"]["durum"].items() if "⚡" in m]
+    assert len(surus_kipi) >= 2, surus_kipi
+    for a, m in surus_kipi:
+        assert kontrol["sekme"]["manuel"] in m.split("⚡")[0], (
+            f"{dil} {a}: ⚡ Sürüş Kipi'nin sekmesi söylenmiyor: {m!r}"
+        )
+
+
+def test_INCD75_kalibrasyon_karti_YALNIZ_arastirmanin_fantom_petri_hedefinde_cizilir():
+    """İletinin söylediği yer koddan: tek çağıran AI Pro paneli, koşul araştırma + fantom / petri. Kart taşınırsa metin de değişmeli."""
+    ui = KOK / "apps/ui/src"
+    cagiran = [
+        p.relative_to(ui).as_posix()
+        for p in ui.rglob("*.tsx")
+        if "__tests__" not in p.parts and "<KabinKalibrasyonuKarti" in p.read_text(encoding="utf-8")
+    ]
+    assert cagiran == ["components/domain/AiProPanel.tsx"]
+    panel = (ui / cagiran[0]).read_text(encoding="utf-8")
+    kosul = panel[: panel.index("<KabinKalibrasyonuKarti")].rstrip().splitlines()[-1]
+    for parca in ("arastirmaKipi", '"petri"', '"fantom"'):
+        assert parca in kosul, f"kalibrasyon kartının koşulu değişti: {kosul!r}"
 
 
 @pytest.mark.parametrize("dil", ["tr", "en"])

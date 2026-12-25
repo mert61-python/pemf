@@ -17,10 +17,10 @@ const ISLETIM_SISTEMI = ["Windows ", "Telefonun ", "phone's ", "Android "];
 /**
  * Sahibi başka şerit / sahip olan, raporda [KOORDİNATÖR] / [SAHİBE]'ye verilen anahtarlar (yalnız onlar — yenisi kırmızı). Düzeltilen
  * anahtar burada KALIRSA katalog kapısı kırmızı (bayat istisna — INC-E-37 (7)).
- * - kontrol.modul.hata.gizli (A / B; INC-D-59) — E-G5b-5 G5b5-D1 / PUI-5, önerilen metin YAYIN-243-SERIT-E.md G5b-5b.
- * (INC-D-58 / INC-D-64 düzeltti: sunucu:bildirim.yeniEslesme · web:yasal.kvkk.39 / .41 — sahip onayı Y700.)
+ * ŞU AN BOŞ: INC-D-58 / INC-D-64 (sunucu:bildirim.yeniEslesme · web:yasal.kvkk.39 / .41 — sahip onayı Y700) ve INC-D-59
+ * (kontrol.modul.hata.gizli — B:G7c) düzeltti.
  */
-export const BEKLEYEN = new Set(["kontrol.modul.hata.gizli"]);
+export const BEKLEYEN = new Set<string>();
 
 const okuJson = (p: string): Record<string, unknown> => JSON.parse(fs.readFileSync(p, "utf-8"));
 export function duzle(o: unknown, yol: string, cikti: [string, string][]): [string, string][] {

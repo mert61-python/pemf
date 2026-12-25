@@ -10,14 +10,14 @@
     "durum": {
       "eslemeDogrulanmadi": "Bobin eşlemesi doğrulanmadı — alan kalibrasyonunda bobin eşlemesini doğrulayın.",
       "hata": "Alan haritası hesaplanamadı — birkaç saniye içinde yeniden denenecek.",
-      "kalibrasyonBozuk": "Alan kalibrasyonu okunamadı ya da bozuk — kalibrasyonu yapılmış bilgisayardan 'Kabin kalibrasyonu › Servis › Dışa aktar' ile yeniden alıp bu bilgisayarda aynı yerden 'İçe aktar' ile yükleyin.",
+      "kalibrasyonBozuk": "Alan kalibrasyonu okunamadı ya da bozuk — kalibrasyonu yapılmış bilgisayardan 'Kabin kalibrasyonu › Servis › Dışa aktar' ile yeniden alıp bu bilgisayarda aynı yerden 'İçe aktar' ile yükleyin. Kabin kalibrasyonu kartı yalnız Araştırma profilinde, AI Pro sekmesinde Fantom Tümör ya da Petri Kuyu seçilince görünür.",
       "kalibrasyonEski": "Alan kalibrasyonu eski sürümde — alan kalibrasyonunu yenileyin.",
-      "kalibrasyonYok": "Alan kalibrasyonu yok — harita çizilemez. Kalibrasyonu yapılmış bilgisayardan 'Kabin kalibrasyonu › Servis › Dışa aktar' ile alıp bu bilgisayarda aynı yerden 'İçe aktar' ile yükleyin.",
+      "kalibrasyonYok": "Alan kalibrasyonu yok — harita çizilemez. Kalibrasyonu yapılmış bilgisayardan 'Kabin kalibrasyonu › Servis › Dışa aktar' ile alıp bu bilgisayarda aynı yerden 'İçe aktar' ile yükleyin. Kabin kalibrasyonu kartı yalnız Araştırma profilinde, AI Pro sekmesinde Fantom Tümör ya da Petri Kuyu seçilince görünür.",
       "modelBozuk": "Alan tablosu doğrulanamadı — AI model paketini yeniden kurun.",
       "modelYok": "Alan tablosu AI model paketinde yok — AI model paketini kurun ya da güncelleyin.",
       "sifir": "Çalışan bobin yok — alan sıfır.",
-      "tekYonluEgriBozuk": "Kalibrasyondaki tek yönlü duty eğrisi geçersiz — harita çizilemez. ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi doğru içeren kalibrasyonu yeniden içe aktarın.",
-      "tekYonluEgriYok": "Tek yönlü sürülen bobinler için kalibrasyonda tek yönlü duty eğrisi yok — harita çizilemez. ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi içeren kalibrasyonu 'Kabin kalibrasyonu › Servis › İçe aktar' ile yükleyin."
+      "tekYonluEgriBozuk": "Kalibrasyondaki tek yönlü duty eğrisi geçersiz — harita çizilemez. Manuel sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi doğru içeren kalibrasyonu 'Kabin kalibrasyonu › Servis › İçe aktar' ile yeniden yükleyin. Kabin kalibrasyonu kartı yalnız Araştırma profilinde, AI Pro sekmesinde Fantom Tümör ya da Petri Kuyu seçilince görünür.",
+      "tekYonluEgriYok": "Tek yönlü sürülen bobinler için kalibrasyonda tek yönlü duty eğrisi yok — harita çizilemez. Manuel sekmesinde ⚡ Sürüş Kipi'nde 'Hepsi Bipolar' seçin ya da tek yönlü eğriyi içeren kalibrasyonu 'Kabin kalibrasyonu › Servis › İçe aktar' ile yükleyin. Kabin kalibrasyonu kartı yalnız Araştırma profilinde, AI Pro sekmesinde Fantom Tümör ya da Petri Kuyu seçilince görünür."
     },
     "enYuksek": "En yüksek: {{deger}} mT (konum {{x}}, {{y}}, {{z}} mm)",
     "kapali": "Kapalı — açınca çalışan bobinlerin kabinde oluşturduğu manyetik alan (model tahmini) saniyede bir güncellenir.",
@@ -42,7 +42,7 @@
       "konumYok": "Sensör konumunu 'Kabin sensörü › Sensör konumu'ndan girin — haritada işaretlenir ve model değeriyle karşılaştırılır.",
       "tabloDisi": "Sensör ({{konum}} cm) alan tablosunun dışında — bu noktada model değeri yok.",
       "yalnizModel": "Sensör ({{konum}} cm): model {{model}} mT — MLX ölçümü yok.",
-      "yerlesemedi": "Sensör konumu girildi ama kabin (kamera) kalibrasyonu olmadığı için haritaya yerleştirilemiyor — 'Kabin kalibrasyonu › Servis' bölümünde 'Kalibre et' ile kalibre edin ya da 'İçe aktar' ile yükleyin."
+      "yerlesemedi": "Sensör konumu girildi ama kabin (kamera) kalibrasyonu olmadığı için haritaya yerleştirilemiyor — 'Kabin kalibrasyonu › Servis' bölümünde 'Kalibre et' ile kalibre edin ya da 'İçe aktar' ile yükleyin. Kabin kalibrasyonu kartı yalnız Araştırma profilinde, AI Pro sekmesinde Fantom Tümör ya da Petri Kuyu seçilince görünür."
     },
     "uyari": {
       "dutyKirpildi": "Duty'si %50'nin üstündeki bobinler modelde %50 sayıldı (ölçülen duty eğrisi %50'ye kadar).",
@@ -218,7 +218,7 @@
       "baglanti": "Sunucuya ulaşılamadı — bağlantıyı denetleyip yeniden deneyin.",
       "baslatmaIptal": "Başlatma iptal edildi — bu sırada bir durdurma komutu geldi; gerekirse modülü yeniden başlatın.",
       "etkinModulYok": "Seçili modül yok — önce bir modül seçin.",
-      "gizli": "Geliştirici modülleri kapalı — Ayarlar → Geliştirici modülleri'nden açın.",
+      "gizli": "Geliştirici modülleri kapalı — Ayarlar → Servis (kurulumu yapan) → Geliştirici modülleri'nden açın.",
       "modulYok": "Modül bulunamadı — modül klasörünü ve modul.json dosyasını denetleyin.",
       "surucuHatasi": "Modül kartı komutu reddetti ({{neden}}).",
       "surucuOldu": "Modül sürücüsü kapandı — modülü yeniden seçin.",

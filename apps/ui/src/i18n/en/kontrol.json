@@ -10,14 +10,14 @@
     "durum": {
       "eslemeDogrulanmadi": "The coil mapping is not verified — verify the coil mapping in the field calibration.",
       "hata": "The field map could not be computed — it will be retried in a few seconds.",
-      "kalibrasyonBozuk": "The field calibration cannot be read or is damaged — take it again from the computer where the calibration was done with 'Cabin calibration › Service › Export' and load it on this computer from the same place with 'Import'.",
+      "kalibrasyonBozuk": "The field calibration cannot be read or is damaged — take it again from the computer where the calibration was done with 'Cabin calibration › Service › Export' and load it on this computer from the same place with 'Import'. The Cabin calibration card appears only in the Research profile, on the AI Pro tab, once Tumor Phantom or Well Plate is selected.",
       "kalibrasyonEski": "The field calibration is an old version — renew the field calibration.",
-      "kalibrasyonYok": "No field calibration — the map cannot be drawn. Take it from the computer where the calibration was done with 'Cabin calibration › Service › Export' and load it on this computer from the same place with 'Import'.",
+      "kalibrasyonYok": "No field calibration — the map cannot be drawn. Take it from the computer where the calibration was done with 'Cabin calibration › Service › Export' and load it on this computer from the same place with 'Import'. The Cabin calibration card appears only in the Research profile, on the AI Pro tab, once Tumor Phantom or Well Plate is selected.",
       "modelBozuk": "The field table could not be verified — reinstall the AI model package.",
       "modelYok": "The field table is not in the AI model package — install or update the AI model package.",
       "sifir": "No coil is running — the field is zero.",
-      "tekYonluEgriBozuk": "The one-way duty curve in the calibration is invalid — the map cannot be drawn. Choose 'All Bipolar' in ⚡ Drive Mode, or re-import a calibration that contains a valid one-way curve.",
-      "tekYonluEgriYok": "The calibration has no one-way duty curve for the coils driven one-way — the map cannot be drawn. Choose 'All Bipolar' in ⚡ Drive Mode, or load a calibration that includes the one-way curve with 'Cabin calibration › Service › Import'."
+      "tekYonluEgriBozuk": "The one-way duty curve in the calibration is invalid — the map cannot be drawn. On the Manual tab, choose 'All Bipolar' in ⚡ Drive Mode, or load a calibration that contains a valid one-way curve again with 'Cabin calibration › Service › Import'. The Cabin calibration card appears only in the Research profile, on the AI Pro tab, once Tumor Phantom or Well Plate is selected.",
+      "tekYonluEgriYok": "The calibration has no one-way duty curve for the coils driven one-way — the map cannot be drawn. On the Manual tab, choose 'All Bipolar' in ⚡ Drive Mode, or load a calibration that includes the one-way curve with 'Cabin calibration › Service › Import'. The Cabin calibration card appears only in the Research profile, on the AI Pro tab, once Tumor Phantom or Well Plate is selected."
     },
     "enYuksek": "Peak: {{deger}} mT (position {{x}}, {{y}}, {{z}} mm)",
     "kapali": "Off — when on, the magnetic field the running coils create in the cabin (model estimate) updates every second.",
@@ -42,7 +42,7 @@
       "konumYok": "Enter the sensor position under 'Cabin sensor › Sensor position' — it is marked on the map and compared with the model value.",
       "tabloDisi": "Sensor ({{konum}} cm) is outside the field table — no model value at this point.",
       "yalnizModel": "Sensor ({{konum}} cm): model {{model}} mT — no MLX measurement.",
-      "yerlesemedi": "The sensor position was entered but cannot be placed on the map because there is no cabin (camera) calibration — calibrate with 'Calibrate' under 'Cabin calibration › Service' or load one with 'Import'."
+      "yerlesemedi": "The sensor position was entered but cannot be placed on the map because there is no cabin (camera) calibration — calibrate with 'Calibrate' under 'Cabin calibration › Service' or load one with 'Import'. The Cabin calibration card appears only in the Research profile, on the AI Pro tab, once Tumor Phantom or Well Plate is selected."
     },
     "uyari": {
       "dutyKirpildi": "Coils with a duty above 50% were counted as 50% in the model (the measured duty curve goes up to 50%).",
@@ -218,7 +218,7 @@
       "baglanti": "Could not reach the server — check the connection and try again.",
       "baslatmaIptal": "Start cancelled — a stop command arrived in the meantime; start the module again if needed.",
       "etkinModulYok": "No module selected — select a module first.",
-      "gizli": "Developer modules are off — turn them on in Settings → Developer modules.",
+      "gizli": "Developer modules are off — turn them on in Settings → Service (installer) → Developer modules.",
       "modulYok": "Module not found — check the module folder and its modul.json file.",
       "surucuHatasi": "The module board rejected the command ({{neden}}).",
       "surucuOldu": "The module driver has closed — select the module again.",
