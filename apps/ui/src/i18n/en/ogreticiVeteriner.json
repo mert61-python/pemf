@@ -75,8 +75,8 @@
     "baslik": "Starting a session on the phone"
   },
   "vt3": {
-    "a1": "Your phone alerts you when a session ends, is interrupted or EMERGENCY STOP is applied. Tap Notifications.",
-    "a2": "In Notifications, choose which alerts you get; if asked, tap \"Allow\". No patient name is shown. End of this part!",
+    "a1": "Phone alerts for session end, interruption and EMERGENCY STOP may not arrive unless the app is on screen. Tap Notifications.",
+    "a2": "Choose your alerts here; no patient name is shown. Watch a running session at the device. End of this part!",
     "baslik": "Notifications on the phone"
   },
   "vt4": {
