@@ -9,7 +9,7 @@
  *  - Her adımın vurguladığı öğe O EKRANDA VAR ve soluk değil → düğme kalkar / adı / yeri değişirse KIRMIZI.
  *  - Y727 (a): balonun söz ettiği öğe KARARTMANIN ALTINDA DEĞİL — vurgulanan öğenin içinde (ya da adım vurgusuz, karartma yok). Yeni adım tabloya
  *    girmeden geçmez. Y727 (b): bölüm hangi adımda bırakılırsa bırakılsın, sürdüğü adımdan (`acan` zinciri) sonuna dek yürür.
- *  - "Dokunun" adımında GERÇEK öğeye tıklanır; bütün yol boyunca gerçek sunucuya TEK yazma isteği gitmez.
+ *  - "Dokunun" adımında GERÇEK öğeye tıklanır; bütün yol boyunca gerçek sunucuya durdurma dışında TEK yazma isteği gitmez.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("react-native-safe-area-context", () => {
@@ -221,7 +221,8 @@ const pencereKur = async (cihaz: Cihaz, dil: string) => {
   Object.defineProperty(document.documentElement, "clientHeight", { configurable: true, value: yukseklik });
   await act(async () => void window.dispatchEvent(new Event("resize")));
 };
-const yazmaIstekleri = () => fetchMock.mock.calls.filter(([, i]) => (i?.method ?? "GET") !== "GET").map(([y]) => y);
+/** Gerçek sunucuya giden yazmalar. DURDURMA sayılmaz: tanıtımda da yutulmaz, gerçeğe gider (INC-A-69 (2), Y727 — boştaki kartta etkisiz). */
+const yazmaIstekleri = () => fetchMock.mock.calls.filter(([y, i]) => (i?.method ?? "GET") !== "GET" && !y.endsWith("/session/stop")).map(([y]) => y);
 
 beforeAll(() => {
   kaydetArastirma();
