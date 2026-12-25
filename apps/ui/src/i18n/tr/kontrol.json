@@ -301,8 +301,8 @@
       "sinirDolu": "Kayıtlı ayar sınırı doldu ({{azami}}) — kullanmadığınız birini silip yeniden kaydedin.",
       "yazilamadi": "Bilgisayar ayar dosyasına yazamadı — birazdan yeniden deneyin; sürerse disk alanını kontrol edin."
     },
-    "iletiKipFarkli": "\"{{ad}}\" yüklendi, seans BAŞLAMADI. Sürüş kipi farklı (bobin {{liste}}) — kontrol edin, sonra \"{{dugme}}\".",
-    "iletiYuklendi": "\"{{ad}}\" yüklendi, seans BAŞLAMADI. Değerleri kontrol edip \"{{dugme}}\" düğmesine basın.",
+    "iletiKipFarkli": "\"{{ad}}\" yüklendi, seans BAŞLAMADI. Sürüş kipi farklı — kontrol edin, sonra \"{{dugme}}\".",
+    "iletiYuklendi": "\"{{ad}}\" yüklendi, seans BAŞLAMADI. Değerleri kontrol edin, sonra \"{{dugme}}\".",
     "kaydedildi": "\"{{ad}}\" kaydedildi.",
     "kaydedilecek": "Kaydedilecek değerler (Manuel sekmesinden):",
     "kaydet": "Bu ayarı kaydet",

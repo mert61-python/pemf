@@ -927,11 +927,10 @@ export function ControlScreen() {
     setActiveTab("manual");
     // INC-D-75 (9): listenin aşağısından yüklenince satır görünür alanın ÜSTÜNDE kalır (kaydırma kabuğun) → aynı bilgi iletiyle de söylenir.
     // INC-B-46 (5): kip farklıyken de "BAŞLAMADI" + düğme adı söylenir; yön sözcüğü yok (yer kaydırmaya bağlı); ileti en çok 4 satır
-    // gösterir ve sonundan (düğme adı) keser → uzun ad kısalır (tamamı satırda).
-    const fark = kipFarki(s);
+    // gösterir ve sonundan (düğme adı) keser → uzun ad kısalır, hangi bobinlerin farklı olduğu iletiye girmez (ikisinin tamamı satırda).
     const harfler = Array.from(s.ad);
     const kisa = { ad: harfler.length > ILETI_AD_SINIRI ? `${harfler.slice(0, ILETI_AD_SINIRI - 1).join("")}…` : s.ad, dugme: baslatDugmesi(s) };
-    emitToast(fark.length > 0 ? t("kontrol.sablon.iletiKipFarkli", { ...kisa, liste: bobinListesi(fark) }) : t("kontrol.sablon.iletiYuklendi", kisa), "info");
+    emitToast(kipFarki(s).length > 0 ? t("kontrol.sablon.iletiKipFarkli", kisa) : t("kontrol.sablon.iletiYuklendi", kisa), "info");
   };
   const baslatDugmesi = (s: Sablon): string => (s.ayar.baslatma_turu === "bobin" ? t("kontrol.ekran.bobinAyarlariylaBaslat") : t("kontrol.ekran.topluBaslat"));
   /** Ayar kaydedilirkenki kipten farklı bobinler — GEÇ GELEN VERİ: canlı durumdan her çizimde; kip bilinmiyorsa fark iddia edilmez. */

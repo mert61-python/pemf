@@ -332,24 +332,32 @@ describe("INC-D-75 (9) + INC-B-46 (5) — yükleme kaydırılmış ekranda da g�
       expect(s).toContain(`"${T(dugme)}"`);
       expect(s).not.toMatch(YON);
       if (kip === null) expect(s).not.toMatch(/kipi|drive mode/i);
-      else expect(s).toMatch(dil === "tr" ? /Sürüş kipi farklı \(bobin 1, 3\)/ : /drive mode differs \(coils 1, 3\)/);
+      else {
+        expect(s).toMatch(dil === "tr" ? /Sürüş kipi farklı/ : /Drive mode differs/);
+        expect(u.queryByText(T("kontrol.sablon.kipFarkli", { liste: kip }))).not.toBeNull(); // hangi bobinler: satırda
+      }
     }
   });
 
-  it.each(["tr", "en"])("KRİTİK (%s): 60 karakterlik ad ve en uzun liste / düğmeyle de ileti 4 satıra sığacak uzunlukta (≤ 148); ad kısalır, sonu (düğme) kesilmez", async (dil) => {
+  it.each(["tr", "en"])("KRİTİK (%s): 60 karakterlik ad, kipi farklı 6 bobin ve en uzun düğmeyle de ileti 4 satıra sığacak uzunlukta; ad kısalır, sonu (düğme) kesilmez", async (dil) => {
     const uzunAd = "Sabah uygulanan uzun seans, bel ve arka bacak bölgesi ayarı.";
     expect(uzunAd).toHaveLength(60); // sunucunun ad sınırı
     depo[0].ad = uzunAd;
     depo[0].ayar.coil_ids = [];
     depo[0].ayar.baslatma_turu = "bobin";
-    depo[0].ayar.unipolar = [true, true, true, true, false, false, false]; // 5 dışında hepsi farklı → en uzun liste
+    const SINIR = dil === "tr" ? 120 : 124;
     const u = await sekmeAc();
     await act(async () => { await i18n.changeLanguage(dil); });
-    const s = await ileti(u);
-    expect(s).toContain("1, 2, 3, 4, 6, 7");
-    expect(s).toMatch(/^"Sabah uygulanan uzu…"/);
-    expect(s).toContain(`"${T("kontrol.ekran.bobinAyarlariylaBaslat")}"`);
-    expect(s.length).toBeLessThanOrEqual(148);
+    // Bu iki metin 25-12'de uygulamanın kendi iletisinde ölçüldü (başsız Edge, 360 px, BÜYÜK harfli adla da): 4 satır. Satır sayısı harf
+    // sayısından kesin çıkmaz (kırılma yeri değiştirir) → sınır ölçülen metinlerin boyu; metin UZARSA yeniden ölç. Bobin listesi iletide
+    // yok, satırda: 7 bobinle 5 satıra taşıp düğme adını kesiyordu.
+    for (const unipolar of [null, [true, true, true, true, false, false, false]]) { // kip aynı · 5 dışında hepsi farklı
+      depo[0].ayar.unipolar = unipolar as never;
+      const s = await ileti(u);
+      expect(s).toMatch(/^"Sabah uygulanan uzu…"/);
+      expect(s).toContain(`"${T("kontrol.ekran.bobinAyarlariylaBaslat")}"`);
+      expect(s.length).toBeLessThanOrEqual(SINIR);
+    }
     expect(u.queryByText(T("kontrol.sablon.yuklendi", { ad: uzunAd, dugme: T("kontrol.ekran.bobinAyarlariylaBaslat") }))).not.toBeNull(); // satırda ad TAM
   });
 });
