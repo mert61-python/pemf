@@ -7,7 +7,7 @@
     "guvenlik": "Güvenlik (ACİL DURDUR, durdurma doğrulanamadı, seans kesildi, kart bağlantısı)",
     "guvenlikKapaliUyari": "Güvenlik bildirimleri kapalı: ACİL DURDUR uygulanırsa, durdurma doğrulanamazsa, seans kesilirse ya da kart bağlantısı koparsa bu telefona haber gelmez. Uyarılar yalnız uygulama içindeki zilde görünür.",
     "ikiDakika": "Seansa 2 dk kala haber ver",
-    "seans": "Seans (bitti, 2 dk kaldı, kabin sensörü, telefon bağlantısı)"
+    "seans": "Seans (bitti, 2 dk kaldı, kabin sensörü)"
   },
   "baglanti": {
     "dondu": "Telefon cihaza yeniden bağlandı. Seansın güncel durumu uygulamada.",

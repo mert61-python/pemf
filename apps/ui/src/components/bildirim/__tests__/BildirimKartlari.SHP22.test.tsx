@@ -197,10 +197,10 @@ describe("BildirimlerKarti — profil (X-G6a-3, D:G6a2)", () => {
     expect(u.queryByTestId("bildirim-guvenlik-kapali-uyari")).toBeNull();
   });
 
-  it("uzman profili satırları yeni sürümü ve telefon bağlantısını da söyler", async () => {
+  it("uzman profili satırları yeni sürümü de söyler; kapalı olan telefon bağlantısı haberini vaat etmez (INC-D-81 (2))", async () => {
     const u = render(<BildirimlerKarti mod="researcher" />);
     await act(async () => undefined);
     expect(u.getByText("Bilgi (analiz hazır, yeni sürüm)")).toBeTruthy();
-    expect(u.getByText("Seans (bitti, 2 dk kaldı, kabin sensörü, telefon bağlantısı)")).toBeTruthy();
+    expect(u.getByText("Seans (bitti, 2 dk kaldı, kabin sensörü)")).toBeTruthy();
   });
 });

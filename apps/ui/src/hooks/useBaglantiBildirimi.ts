@@ -3,6 +3,10 @@
  * BLD-9 (Y567 · SHP-22; INC-D-77 (2), D:G6b) — seans sürerken TELEFON cihazla bağlantısını kaybetti / geri kazandı. Kaynak telefonun
  * kendisidir (sunucu bilemez).
  *
+ * ⚠️ KAPALI (INC-D-81 (2), Y731): `BAGLANTI_HABERI_ACIK = false` iken hiçbir alarm kurulmaz, yalnız önceden kalan haber temizlenir. Aşağıdaki
+ * "iptal edilir → sessiz" ve "yeniden bağlandı" kolları bağlantının arkadayken döndüğünün buraya ULAŞMASINI ister; yeniden bağlanma JavaScript
+ * zamanlayıcısıyla yapıldığı için arkada ulaşmaz. BLD-12 (2.4.4) bunu çözünce açılır.
+ *
  * ⚠️ 30 SN'Yİ JAVASCRIPT SAYMAZ: Android'de uygulama arkaya geçince `setTimeout` durur, öndeyken de Seans kanalı gösterilmez → JS sayacıyla
  * bu haber HİÇ çıkmıyordu. Haber, uygulama ARKADA ve bağlantı YOKKEN (hangisi sonra olduysa o anda) 30 sn sonrasına telefonun kendi
  * alarmıyla PLANLANIR; bağlantı dönerse ya da uygulama öne gelirse iptal edilir → kısa kopma sessizdir. Haber gösterildikten sonra
@@ -12,7 +16,7 @@
  * için haber verilmez.
  */
 import { useEffect, useRef } from "react";
-import type { CihazBildirimi, Ceviri } from "@/services/cihazBildirimi";
+import { BAGLANTI_HABERI_ACIK, type CihazBildirimi, type Ceviri } from "@/services/cihazBildirimi";
 
 export const KOPMA_ESIGI_SN = 30;
 export const BAGLANTI_KIMLIGI = "yerel-baglanti";
@@ -43,6 +47,7 @@ export function useBaglantiBildirimi(g: BaglantiBildirimiGirdisi): void {
   const sira = useRef<Promise<unknown>>(Promise.resolve());
 
   useEffect(() => {
+    if (!BAGLANTI_HABERI_ACIK) return;
     const ileti = (anahtar: string): CihazBildirimi => {
       const metin = ref.current.t(anahtar);
       return { kimlik: BAGLANTI_KIMLIGI, tur: "BLD-9", kanal: "seans", mesajlar: { tr: metin, en: metin } };

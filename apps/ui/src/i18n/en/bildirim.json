@@ -7,7 +7,7 @@
     "guvenlik": "Safety (EMERGENCY STOP, stop not confirmed, session interrupted, board connection)",
     "guvenlikKapaliUyari": "Safety notifications are off: if an EMERGENCY STOP is applied, a stop cannot be confirmed, a session is interrupted or the board connection drops, this phone will not be notified. Warnings appear only in the in-app bell.",
     "ikiDakika": "Notify 2 min before the session ends",
-    "seans": "Session (finished, 2 min left, cabin sensor, phone connection)"
+    "seans": "Session (finished, 2 min left, cabin sensor)"
   },
   "baglanti": {
     "dondu": "The phone is connected to the device again. See the app for the current session status.",

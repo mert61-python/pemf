@@ -40,6 +40,14 @@ export interface BildirimTercihleri {
 
 export const VARSAYILAN_TERCIHLER: BildirimTercihleri = { guvenlik: true, seans: true, bilgi: true, ikiDakika: true };
 
+/**
+ * BLD-9 "telefonun cihazla bağlantısı koptu" haberi — INC-D-81 (2) (Y731): 2.4.3'te KAPALI, BLD-12 (arka planda çalışan hizmet) ile 2.4.4'te
+ * açılır. Neden: uygulama arkadayken JavaScript zamanlayıcıları durur → kısa kopmanın döndüğü öğrenilemez (haber iptal edilemez, yanlış
+ * haber), JavaScript donuksa kopma hiç görülmez (haber gelmez). Açılırken Ayarlar › Bildirimler "Seans" satırı (`bildirim.ayar.seans`, TR + EN)
+ * AYNI commit'te genişler — kapı `useBaglantiBildirimi.BLD9`.
+ */
+export const BAGLANTI_HABERI_ACIK: boolean = false;
+
 /** Ev sahibine giden TEK tür (BLD-10; kaynak `ai_router`). */
 export const EV_SAHIBINE_GIDEN_TURLER: ReadonlySet<string> = new Set(["BLD-10"]);
 
