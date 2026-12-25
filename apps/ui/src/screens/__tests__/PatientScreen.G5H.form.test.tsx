@@ -364,7 +364,7 @@ describe("UX-110 (PatientScreen kolu) — ev sahibinin yeni hayvanı SEÇİLİ o
 
   it("KRİTİK: ev sahibi yeni hayvanı kaydedince sunucunun kimliğiyle SEÇİLİ (Teşhis'e dönünce yeniden seçmez)", async () => {
     await ekle(SAHIP, { status: "success", patient_id: "p9" });
-    expect(mockSecHasta).toHaveBeenCalledWith({ id: "p9", name: "Pamuk", species: i18n.t("hasta.form.turKedi") });
+    expect(mockSecHasta).toHaveBeenCalledWith({ id: "p9", name: "Pamuk", species: i18n.t("hasta.form.turKedi"), kendiliginden: "pet_owner" });
   });
 
   it("KARŞIT: veteriner eklemesi, kimliksiz yanıt ve başarısız kayıt seçimi DEĞİŞTİRMEZ", async () => {

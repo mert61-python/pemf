@@ -300,7 +300,8 @@ export function PatientScreen() {
       // UX-110 (PatientScreen kolu): ev sahibi YENİ hayvan ekleyince o hayvan SEÇİLİ olur — Teşhis'e dönünce "hayvanınızı seçin" demez
       // (+2 dokunuş). Düzenleme ve klinik / araştırma profili seçimi DEĞİŞTİRMEZ (hekim seçimi "Seans başlat"la yapar).
       if (evSahibi && !editingId && res.patient_id) {
-        setSelectedPatient({ id: res.patient_id, name: form.name, species: form.species });
+        // INC-D-73 (1): seçimi kullanıcı yapmadı → kendiliğinden (INC-A-56): yalnız ev sahibi profilinde geçerli, Veteriner'e / Araştırma'ya geçmez.
+        setSelectedPatient({ id: res.patient_id, name: form.name, species: form.species, kendiliginden: "pet_owner" });
       }
       setIsAdding(false);
       setEditingId(null);
