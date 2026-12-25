@@ -8,7 +8,7 @@
 //! ilerleme olaylarıdır. Böylece kurulum akışı UI olmadan test edilebilir kalır
 //! (bkz. core/tests/real_artifacts.rs).
 
-use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex};
 
 use pemf_launcher_core::{auth, backend, extract, flow, install, net, platform, secret_store, verify};
@@ -667,6 +667,11 @@ fn indirme_olayi_karari(olay: IndirmeOlayi<'_>, port: u16, ac: impl FnOnce(&str)
     }
 }
 
+/// INC-C-28: açık uygulama penceresinin BAĞLI olduğu backend portu. Pencere kapanımları (`on_download`, `on_page_load` — kabuk.rs) kurulurken
+/// yakalanan portla kalıyordu: backend yeniden başlayıp başka porta geçince PDF / CSV indirmesi (`blob:` — kendi kökeni) "başka köken" diye
+/// REDDEDİLİYOR, yükleme doğrulaması ölü portu yokluyordu. Pencere açılırken ve yenilenirken yazılır, kapanımlar O AN okur.
+static PENCERE_PORTU: AtomicU16 = AtomicU16::new(0);
+
 /// Güncelleme indirme sayfası adresinin denetimi (`open_url` tarayıcıda açmadan ÖNCE) — KP-5 B3 (sahip kararı 2b): kabuktan ayrıldı,
 /// davranış AYNI. Manifest host-pinli kaynaktan gelir; yine de savunma: yalnız https + bilinen indirme host'ları (poisoned-manifest
 /// keyfi/zararlı URL açamasın). Sondaki "/" şart → "github.com.evil" ve userinfo (github.com@evil) hileleri geçmez.
@@ -1035,6 +1040,9 @@ async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: 
     match result {
         Ok((child, url, port)) => {
             ortam.oturumu_devret(state, port).await;
+            // INC-C-28: pencere açıkken backend ölmüştü (güncelleme durdurdu, yeniden açmadı) → `open_app_window` açık pencereyi yalnız öne
+            // getirir, ölü backend'in sayfası kalırdı. Yeni backend'e yönlendirilir (pencere yoksa işlemsiz; açmayı `backend_hazir` yapar).
+            ortam.uygulama_penceresini_yenile(port);
             ortam.backend_hazir(state, child, &url, port);
             Ok(url)
         }
@@ -1424,6 +1432,8 @@ async fn apply_runtime_update_ile<O: KomutOrtami>(
     // (`start_and_wait` zaten `/api/health` bekler → başlaması sağlığın KANITIdır). Başlayamazsa
     // eski sürüme DÖNÜLÜR. Böylece bozuk bir yayın kliniği çalışmaz hâlde bırakamaz.
     let bellek2 = state.session.clone(); // [S4] geri-alma dalındaki teardown için (closure'a taşınır)
+    // INC-C-28: buradan sonraki HER hata `status: "failed"` ile döner (`Err` DEĞİL): backend durduruldu ve yeniden açılmadı → arayüz açık
+    // uygulamayı yeniden başlatır. `Err` = kapı / kilit reddi: backend'e DOKUNULMADI.
     let sonuc: Result<GuncellemeSonucu, String> = tauri::async_runtime::spawn_blocking(move || {
         let mut on = ortam2.ilerleme_yazici(store);
         let control = || match ctrl.load(Ordering::Relaxed) {
@@ -1525,9 +1535,13 @@ async fn apply_runtime_update_ile<O: KomutOrtami>(
         }
     })
     .await
-    .map_err(|e| pemf_launcher_core::dil::t_ile("rust.hata.guncellemeGorevCoktu", &[("e", &e.to_string())]))?;
+    .unwrap_or_else(|e| Err(pemf_launcher_core::dil::t_ile("rust.hata.guncellemeGorevCoktu", &[("e", &e.to_string())])));
 
-    match sonuc? {
+    let sonuc = match sonuc {
+        Ok(s) => s,
+        Err(e) => return Ok(serde_json::json!({ "status": "failed", "reason": e })),
+    };
+    match sonuc {
         GuncellemeSonucu::Hazir(child, url, port) => {
             ortam.oturumu_devret(state, port).await;
             // GÜNCELLEME ONAYI (Y253 "oto yeniden başlasın uygulama"): açık uygulama penceresi YENİ arayüzü yükler; açık değilse
@@ -3018,7 +3032,11 @@ mod tests {
         let soy = kabuk_soy(); // KP-4 A1: çapa S kabuğunda (kabuk.rs)
         let ow = &soy[soy.find("fn open_app_window(").expect("open_app_window yok")..];
         let ow = &ow[..ow.find("\nfn ").expect("sonraki fn yok")];
-        assert!(ow.contains(".on_download(move |_webview, olay| indirme_olayi(olay, port))"), "pencere indirme işleyicisini kaydetmiyor");
+        // INC-C-28: port pencere kurulurken YAKALANMAZ, olay anında okunur (backend yeni porta geçince PDF / CSV indirmesi reddediliyordu).
+        assert!(
+            ow.contains(".on_download(|_webview, olay| indirme_olayi(olay, PENCERE_PORTU.load(Ordering::Acquire)))"),
+            "pencere indirme işleyicisini kaydetmiyor / eski portla karar veriyor"
+        );
         // KP-5 B3: kabuk kararı `indirme_olayi_karari`na bırakır ve dış adres için GERÇEK tarayıcıyı bağlar; karar aşağıda DAVRANIŞLA.
         let io = &soy[soy.find("fn indirme_olayi(").expect("indirme_olayi yok")..];
         let io = &io[..io.find("\n}").expect("indirme_olayi sonu yok")];
@@ -6523,6 +6541,7 @@ Connection: close
                 "baslat kilitli=false bekleyen=[] denetim=".to_string(),
                 "ilerleme:\"starting_backend\"".to_string(),
                 format!("devret:{KP6_PORT}"),
+                format!("yenile:{KP6_PORT}"), // INC-C-28: açık pencere ölü backend'in sayfasında kalmasın (devirden SONRA — çift giriş yok)
                 format!("hazir:{KP6_PORT}:{}:oturum=false", backend::app_url(KP6_PORT)),
             ]
         );
@@ -6530,7 +6549,7 @@ Connection: close
         let o = Kp6Ortam { baslat_hata: true, ..Default::default() };
         let e = tauri::async_runtime::block_on(start_installed_ile(&o, &st, kok.clone())).unwrap_err();
         assert!(e.contains("KP6 backend acilmadi"), "{e}");
-        assert!(!o.izler().iter().any(|x| x.starts_with("devret") || x.starts_with("hazir")));
+        assert!(!o.izler().iter().any(|x| x.starts_with("devret") || x.starts_with("yenile") || x.starts_with("hazir")));
         let _ = std::fs::remove_dir_all(&kok);
         let _ = std::fs::remove_dir_all(&bos);
     }
@@ -6641,9 +6660,16 @@ Connection: close
         let ow = &ow[..ow.find("\nfn ").expect("sonraki fn yok")];
         assert!(ow.contains("PageLoadEvent::Finished"), "yükleme bitiş olayına bağlı değil");
         assert!(
-            ow.contains("pencere_yuklemesini_dogrula(&|| backend::probe_pemf_backend(port), &yenile, PENCERE_YENIDEN_DENEME, PENCERE_YENIDEN_ARALIK)"),
+            ow.contains("pencere_yuklemesini_dogrula(&|| backend::probe_pemf_backend(port()), &yenile, PENCERE_YENIDEN_DENEME, PENCERE_YENIDEN_ARALIK)"),
             "yükleme doğrulaması gerçek imzalı yoklamaya / sabit sınıra bağlı değil"
         );
+        // INC-C-28: kapanımlar pencere kurulurken yakalanan ESKİ portu değil PENCERE_PORTU'nu O AN okur; port açılışta ve yenilemede yazılır.
+        assert!(ow.contains("let port = || PENCERE_PORTU.load("), "yükleme doğrulaması eski portu yokluyor");
+        let yaz = ow.find("PENCERE_PORTU.store(port").expect("port pencere açılırken yazılmıyor");
+        assert!(yaz < ow.find("WebviewWindowBuilder::new").unwrap(), "port pencere kurulduktan SONRA yazılıyor");
+        let py = &soy[soy.find("fn uygulama_penceresini_yenile(app").expect("pencere yenileme yok")..];
+        let py = &py[..py.find("\nfn ").unwrap_or(py.len())];
+        assert!(py.find("PENCERE_PORTU.store(port").expect("yenilemede port yazılmıyor") < py.find("win.navigate(").unwrap());
     }
 
     // ═════════════════════════════════════════════════════════════════════════════════════
@@ -6882,7 +6908,8 @@ Connection: close
 
     /// KRİTİK (seans / yakma kapısı + kilit + C2 iç yol): kapı reddederse (etkin seans / yakma / yanıtsız) neden aynen döner, backend'e
     /// DOKUNULMAZ · kilit doluysa kapı bile sorulmaz · duraklat / iptal (ağ + açma) durum, sayaç YOK · değişiklik yoksa `noop`, başlatma YOK ·
-    /// DETERMİNİSTİK hata Err + sayaç (döngü kırıcı), GEÇİCİ ağ hatası Err, sayaç YOK.
+    /// DETERMİNİSTİK hata sayaç (döngü kırıcı), GEÇİCİ ağ hatası sayaç YOK. INC-C-28: ikisi de backend DURDURULDUKTAN sonradır → `failed`
+    /// (arayüz açık uygulamayı yeniden başlatır); `Err` yalnız kapı / kilit reddidir (backend'e dokunulmadı).
     #[cfg(windows)]
     #[test]
     fn KRITIK_KP6_D6_KAPI_kilit_DURUMLAR_noop_DETERMINISTIK_hata_sayar_GECICI_saymaz() {
@@ -6915,12 +6942,14 @@ Connection: close
         assert!(!o.izler().iter().any(|x| x.starts_with("baslat")), "değişiklik yokken sağlık kapısı backend'i başlatıldı");
         let o = Kp6Ortam::default();
         *o.guncelle_sonuc.lock().unwrap() = Some(Err(flow::FlowError::Net(net::NetError::HttpStatus { status: 503, url: "u".into() })));
-        assert!(tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m.clone())).is_err());
+        let r = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m.clone())).unwrap();
+        assert!(r["status"] == "failed" && r["reason"].as_str().unwrap().contains("503"), "{r}");
+        assert!(o.izler().iter().any(|x| x.starts_with("durdur:")), "backend durdurulmadan hata (sınama geçersiz): {:?}", o.izler());
         assert_eq!(install::read_runtime_attempt(&kok), None, "GEÇİCİ ağ hatası döngü kırıcıya sayıldı (güncelleme kalıcı bloklanır)");
         let o = Kp6Ortam::default();
         *o.guncelle_sonuc.lock().unwrap() = Some(Err(flow::FlowError::Io(std::io::Error::other("KP6 model kilitli"))));
-        let e = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m.clone())).unwrap_err();
-        assert!(e.contains("KP6 model kilitli"), "{e}");
+        let r = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m.clone())).unwrap();
+        assert!(r["status"] == "failed" && r["reason"].as_str().unwrap().contains("KP6 model kilitli"), "{r}");
         assert_eq!(install::read_runtime_attempt(&kok), Some((format!("base:{sha}"), 1)), "DETERMİNİSTİK hata sayılmadı (C2 iç yol)");
         let _ = std::fs::remove_dir_all(&kok);
     }

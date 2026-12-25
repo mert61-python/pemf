@@ -110,26 +110,26 @@ fn open_app_window(app: &tauri::AppHandle, port: u16) {
             uygulama_pencere_boyutu(l.width, l.height)
         })
         .unwrap_or(((1280.0, 860.0), (900.0, 520.0)));
-    let parsed_yeniden = parsed.clone(); // B12: yükleme doğrulamasının yeniden yönleneceği adres
+    PENCERE_PORTU.store(port, Ordering::Release); // INC-C-28: aşağıdaki kapanımlar portu O AN okur
     let built = tauri::WebviewWindowBuilder::new(app, "app", tauri::WebviewUrl::External(parsed))
         .title("PEMF Vet")
         .inner_size(uw, uh)
         .min_inner_size(umw, umh)
         .maximized(true)
         // LN L9 · D2.E01 (WebView2 kolu) · İG-6.20: indirmeler AÇIK kararla (bkz. `indirme_karari`).
-        .on_download(move |_webview, olay| indirme_olayi(olay, port))
+        .on_download(|_webview, olay| indirme_olayi(olay, PENCERE_PORTU.load(Ordering::Acquire)))
         // YS3 d · B12: yükleme bitince backend yanıtsızsa (hata sayfası, kendini yenilemez) sınırlı yeniden deneme — karar
         // `pencere_yuklemesini_dogrula`da (main.rs, testli); burada yalnız Tauri olayı + iş parçacığı + gerçek yoklama / yönlendirme.
-        .on_page_load(move |w, yuk| {
+        .on_page_load(|w, yuk| {
             if matches!(yuk.event(), tauri::webview::PageLoadEvent::Finished) {
                 // SHP-3: başlatıcı "açıldı"yı YALNIZ şimdi yazar (pencere iş parçacığından — spawn_blocking emit sorunu yok).
                 let _ = w.emit_to("main", OLAY_UYGULAMA_PENCERESI_YUKLENDI, ());
-                let hedef = parsed_yeniden.clone();
                 std::thread::spawn(move || {
+                    let port = || PENCERE_PORTU.load(Ordering::Acquire);
                     let yenile = || {
-                        let _ = w.navigate(hedef.clone());
+                        let _ = uygulama_penceresini_yenile(w.app_handle(), port());
                     };
-                    pencere_yuklemesini_dogrula(&|| backend::probe_pemf_backend(port), &yenile, PENCERE_YENIDEN_DENEME, PENCERE_YENIDEN_ARALIK);
+                    pencere_yuklemesini_dogrula(&|| backend::probe_pemf_backend(port()), &yenile, PENCERE_YENIDEN_DENEME, PENCERE_YENIDEN_ARALIK);
                 });
             }
         })
@@ -291,6 +291,7 @@ async fn guncelleme_engeli() -> serde_json::Value {
 /// yeni backend'le kalmasın). Pencere yoksa `false` (açmayı `open_app_window` yapar).
 fn uygulama_penceresini_yenile(app: &tauri::AppHandle, port: u16) -> bool {
     let Some(win) = app.get_webview_window("app") else { return false };
+    PENCERE_PORTU.store(port, Ordering::Release); // INC-C-28: indirme kararı + yükleme doğrulaması yeni portu görsün
     let kurulu = install::read_installed_profiles(&install::default_install_root(&home_dir()));
     match uygulama_url(port, &kurulu).parse::<tauri::Url>() {
         Ok(u) => win.navigate(u).is_ok(),
