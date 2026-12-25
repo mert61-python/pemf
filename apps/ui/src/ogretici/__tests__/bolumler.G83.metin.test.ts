@@ -4,7 +4,7 @@
  * profil × cihaz kaydı ve sırası · ≤ 10 adım · balon ≤ 20 sözcük · kimlikler tekil ve bölümün adıyla · TR + EN dolu ve FARKLI ·
  * dokunuş adımının hedefi var · ACİL DURDUR'a dokunma istenmez · telefonda [İleri] (`yap`) adımı gerçekten tamamlar ·
  * seçim adımı yalnız aydınlatılan seçeneği ister · `acan` aynı bölümün ÖNCEKİ dokunuş adımını gösterir (Y727) ·
- * ders ürünün BUGÜN gösterdiğini söyler, cihazın düzenini ve dosyanın yerini varsaymaz (INC-E-41).
+ * ders ürünün BUGÜN gösterdiğini söyler, cihazın düzenini ve dosyanın yerini varsaymaz (INC-E-41); TR ve EN aynı bilgiyi verir (INC-E-43 / 45).
  */
 import { Platform } from "react-native";
 
@@ -117,6 +117,18 @@ it.each(["tr", "en"])("sonuç satırı ve düğme adı ürünün KENDİ metninde
   // INC-E-41 (4): "Tümörleri göster" yalnız liste uzunken çizilir → konumların zaten yazıldığı söylenir, düğme koşula bağlanır.
   const goster = i18n.t("ai.fantom.tumorleriGoster", { count: 6 }).split(" ▸")[0];
   expect(metin("a3.a4")).toMatch(new RegExp(dil === "tr" ? `konumlar.*çoksa.*"${goster}"` : `positions.*many tumors.*"${goster}"`));
+});
+
+it.each(["tr", "en"] as const)("INC-E-43 + INC-E-45 (2) (4): düğmenin yeri, onay koşulu, menünün biçim adları ve neyin gerekmediği iki dilde de söylenir (%s)", async (dil) => {
+  await i18n.changeLanguage(dil);
+  const metin = (kimlik: string) => HEPSI.flatMap((b) => b.adimlar).find((a) => a.id === kimlik)!.metin();
+  // INC-E-43: tanıtımda sonuç çizilmez → düğmenin "sonucun altında" olduğu, deneyin YALNIZ onayla başladığı söylenmeli.
+  expect(metin("a3.a6")).toMatch(dil === "tr" ? /Sonucun altındaki AI Pro düğmesi .*yalnız siz onaylayınca başlar/ : /AI Pro button below the result .*only after approval/);
+  // INC-E-45 (2): [Dışa aktar] menüsünün indirme satırları hangi biçimi yazıyorsa ders de onları söyler (adında CSV geçen tek satır klasör açar).
+  const bicimler = (["seans.gecmis.pdfIndir", "seans.gecmis.csvIndir"] as const).map((k) => i18n.t(k, { count: 2 }).match(/PDF|Excel|CSV/)?.[0]);
+  expect(metin("a3.a7").match(/PDF|Excel|CSV/g)).toEqual(bicimler);
+  // INC-E-45 (4): mikrofon izninden hemen sonra gelen "gerekmiyor" neyin gerekmediğini söyler.
+  expect(metin("st4.a1")).toMatch(dil === "tr" ? /Şimdi kaydetmeniz gerekmiyor\./ : /No need to record now\./);
 });
 
 it.each(["tr", "en"])("INC-E-41 (6): ders menünün yerini ve PDF'in nereye gittiğini varsaymaz — pencere düzenine, platforma ve sunucunun yerine göre değişir (%s)", async (dil) => {

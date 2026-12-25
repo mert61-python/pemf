@@ -40,7 +40,7 @@
     "baslik": "Sending the result to your vet"
   },
   "st4": {
-    "a1": "Checks your cat's mood: record a meow somewhere quiet, about 5 seconds. Allow the microphone if asked. Not needed now.",
+    "a1": "Checks your cat's mood: record a 5-second meow somewhere quiet. Allow the microphone if asked. No need to record now.",
     "a2": "End the recording with \"{{durdur}}\", then press \"{{degerlendir}}\". If no clear cat sound is heard, record again.",
     "a3": "You choose the signs you notice, at least two. As an example, tap \"{{belirti}}\".",
     "a4": "Then press \"{{dugme}}\"; possible causes are listed. This is not a diagnosis; ask your vet. End of this part!",
