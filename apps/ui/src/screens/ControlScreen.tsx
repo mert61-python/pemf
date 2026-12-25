@@ -404,6 +404,8 @@ export function ControlScreen() {
   // UX-004 (+099): "Başlat'a bastım, başladı mı?" — başlatma TEYİT edilince ileti (tost; ToastProvider'a dokunulmaz, köprü çağrılır).
   const basladiIletisi = (dk: number) => {
     setBaslatilanAd(patientName);
+    // INC-B-46 (4): yanıt beklenirken ekrandan çıkıldıysa seansın başladığını bu ekran görmez → "yüklendi — BAŞLAMADI" bellekten burada silinir.
+    kontrolHafizasinaYaz(kontrolHafizasi, "yuklenenAyar", null);
     emitToast(t("kontrol.ekran.seansBasladi", { ad: patientName, dk }), "success");
   };
   // UX-004: seans sürerken Başlat'ın HEMEN üstünde "<hasta> için seans sürüyor". Hazır ayar sekmesinde yanında "Seansı durdur" (kartın Durdur'uyla

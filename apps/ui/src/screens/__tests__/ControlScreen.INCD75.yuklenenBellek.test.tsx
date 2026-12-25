@@ -3,12 +3,13 @@
  * INC-D-75 (4) (Y717 · erken inceleme B:G7b GUV-3) — yüklenen ayarın satırı ve sürüş kipi uyarısı Kontrol belleğinde.
  * KUSUR: ayar yüklenince değerler belleğe yazılıyor, "yüklendi — BAŞLAMADI" satırı ve "sürüş kipi farklı" uyarısı ise ekranla sökülüyordu:
  * hasta seçmek için Hastalar'a gidip dönen hekim yüklenen değerleri görüyor, kip farkını GÖRMÜYORDU. KURAL: ekran sökülüp dönünce ikisi de
- * durur; seans başlayınca / kapatılınca kalkar, kimlik değişince silinir (AP-B1).
+ * durur; seans başlayınca / kapatılınca kalkar, kimlik değişince silinir (AP-B1). INC-B-46 (4): başlatma yanıtı ekran YOKKEN gelse de.
  * GERÇEK: ControlScreen + KayitliAyarim + seansSablonlari + AppNavProvider. SAHTE: ağ, seans servisi, canlı durum, kimlik.
  */
 let mockAktif = false;
 let mockKip: boolean[] = [];
 let mockEposta = "v@x.com";
+const mockStart = jest.fn(async (..._a: unknown[]) => true);
 jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async () => null), apiPost: jest.fn(async () => null), platformAlert: jest.fn(),
   platformConfirm: jest.fn(async () => true), authHeaders: jest.fn(() => ({ "X-API-Key": "anahtar" })),
@@ -16,7 +17,7 @@ jest.mock("@/services/apiClient", () => ({
 jest.mock("@/hooks/useSessionControl", () => ({
   useSessionControl: () => ({
     isActive: mockAktif, treatment: null, elapsedSec: 0, remainingSec: 0, loading: false, stopping: false, error: null, lastError: () => null,
-    startSession: jest.fn(async () => true), stopSession: jest.fn(async () => true), emergencyStop: jest.fn(), benimse: jest.fn(),
+    startSession: (...a: unknown[]) => mockStart(...a), stopSession: jest.fn(async () => true), emergencyStop: jest.fn(), benimse: jest.fn(),
   }),
 }));
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8123/api" } }));
@@ -74,7 +75,7 @@ const KIP = /^Sürüş kipi bu ayar kaydedilirkenkinden farklı/;
 const YUKLENDI = "kontrol-sablon-yuklendi-kapat";
 
 beforeEach(() => {
-  mockAktif = false; mockEposta = "v@x.com";
+  mockAktif = false; mockEposta = "v@x.com"; mockStart.mockClear();
   mockKip = [false, false, false, false, false, true, true];
   global.fetch = jest.fn(async (url: unknown) => ({
     ok: true, status: 200, json: async () => (String(url).endsWith("/yukle") ? { sablon: SABLON } : { sablonlar: [SABLON], azami: 50 }),
@@ -119,6 +120,20 @@ describe("INC-D-75 (4) — yüklenen ayarın satırı + kip uyarısı ekran sök
     mockAktif = false;
     await ciz(u, true);
     expect(u.queryByTestId(YUKLENDI)).toBeNull();
+  });
+
+  it.each([[true, false], [false, true]])("KRİTİK SIRA (INC-B-46 (4)): Başlat'ın yanıtı beklenirken ekrandan çıkıldı, başlatma başarılı=%s, seans bitti → dönüşte 'BAŞLAMADI' satırı var mı: %s", async (basarili, satirVar) => {
+    let coz: (v: boolean) => void = () => {};
+    mockStart.mockImplementationOnce(() => new Promise<boolean>((c) => { coz = c; }));
+    const u = await yukle();
+    await bas(u, "kontrol-toplu-baslat");
+    expect(mockStart).toHaveBeenCalledTimes(1);
+    expect(u.queryByText(satir())).not.toBeNull(); // yanıt gelmeden satır doğru
+    await ciz(u, false);
+    await act(async () => { coz(basarili); });
+    await ciz(u, true); // seans bu arada başladı ve bitti: ekran onu hiç "sürüyor" görmedi
+    expect(u.queryAllByDisplayValue("87").length).toBeGreaterThan(0); // değerler durur (Y469)
+    expect(u.queryByText(satir()) !== null).toBe(satirVar);
   });
 
   it("KARŞIT (AP-B1): kimlik değişince önceki hekimin yüklediği ayar satırı yeni kimliğe taşınmaz", async () => {
