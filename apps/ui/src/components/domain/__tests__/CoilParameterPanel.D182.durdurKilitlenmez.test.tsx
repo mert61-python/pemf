@@ -23,6 +23,9 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { Alert } from "react-native";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
+import { tanitimDeposu } from "@/ogretici/tanitimKarti";
+
+const TANITIM_DILI = { ornekHastaAdi: "Pamuk", ornekTur: "Kedi", ornekIrk: "", ornekSahip: "" };
 
 const istekler: { start?: boolean }[] = [];
 let startCoz: ((o: unknown) => void) | null = null;
@@ -91,6 +94,28 @@ it("KRİTİK: START yanıtı BAŞARISIZ/BOŞ (zaman aşımı, ret) dönse de dur
   });
   await act(async () => {});
   expect(istekler.map((i) => i.start)).toEqual([true, false, false]);
+});
+
+it("KRİTİK SIRA (INC-A-69 (2)): START uçuşta → Durdur → TANITIM açılır → START yanıtı gelir → yinelenen STOP GERÇEK sunucuya gider", async () => {
+  const birak = tanitimDeposu.seridiBagla();
+  const u = render(<CoilParameterPanel {...bobin} />);
+  await act(async () => {
+    fireEvent.press(u.getByLabelText("Bobini başlat"));
+  });
+  await act(async () => {
+    fireEvent.press(u.getByLabelText("Bobini durdur"));
+  });
+  await act(async () => void tanitimDeposu.ac(null, TANITIM_DILI));
+  expect(tanitimDeposu.acikMi()).toBe(true); // aparat
+  await act(async () => {
+    startCoz!({ status: "success", transport: "stm32" });
+  });
+  await act(async () => {});
+  expect(istekler.map((i) => i.start)).toEqual([true, false, false]);
+  await act(async () => {
+    tanitimDeposu.kapat("kullanici");
+    birak();
+  });
 });
 
 it("KARŞIT: durdurma istenmediyse START yanıtından sonra STOP GÖNDERİLMEZ (gereksiz durdurma yok)", async () => {

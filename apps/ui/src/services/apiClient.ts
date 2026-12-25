@@ -142,6 +142,19 @@ function tanitimdaYapilmaz<T>(fallback: T, opts?: ApiOpts): T {
   return fallback;
 }
 
+/** INC-A-69 (2): örnek seansın durdurması gerçek sunucuya da gider — boşta duran kartta etkisizdir, gerçekte başlamış işte ise yutulmaz.
+ *  Yanıtı EKRANA YANSIMAZ (kart bağlı değilken ya da telefon eşleşmemişken örnek Durdur yanlış uyarı / rehber açmaz). Ö.4-Y8: STOP
+ *  düz-HTTP kapısına bağlanmaz. */
+async function durdurmayiGercegeDeYolla(path: string, body: unknown): Promise<void> {
+  try {
+    await fetch(`${serviceConfig.apiBaseUrl}${path}`, {
+      method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() }, body: JSON.stringify(body),
+    });
+  } catch {
+    /* bağlantı yok — örnek seans zaten bitti; gerçek kartın durumu canlı veriden izlenir */
+  }
+}
+
 /** AI çıkarım uçları için zaman aşımı — ilk çağrıdaki model yükleme + JIT derlemesini kapsar. */
 export const AI_TIMEOUT_MS = 120000;
 
@@ -458,7 +471,11 @@ export async function apiDelete<T>(path: string, fallback: T, opts?: ApiOpts): P
 
 export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?: ApiOpts): Promise<T> {
   const tanitim = yazmaKarari("POST", path, body, opts?.durdurma === true);
-  if (tanitim) return "ret" in tanitim ? tanitimdaYapilmaz(fallback, opts) : (tanitim.deger as T);
+  if (tanitim) {
+    if ("ret" in tanitim) return tanitimdaYapilmaz(fallback, opts);
+    if (tanitim.gercegeDe) void durdurmayiGercegeDeYolla(path, body);
+    return tanitim.deger as T;
+  }
   if (opts?.durdurma !== true && !isCleartextAllowed(serviceConfig.apiBaseUrl)) {
     console.error("Şifresiz istek engellendi (public host, http):", serviceConfig.apiBaseUrl);
     if (!opts?.silent) showError(i18n.t("ortak.hata.guvensizBaglanti"), i18n.t("ortak.hata.sifresizAdres"));

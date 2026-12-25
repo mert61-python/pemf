@@ -2,7 +2,8 @@
 /**
  * INC-A-62 (1) + INC-A-58 (1) — TANITIM GEÇİDİ KAPISI: uygulamanın kaynağındaki HER yazma isteği (apiPost / apiDelete / modül istemcisi /
  * `korunanFetch` POST) sınıflıdır ve sınıfı GERÇEK geçit + GERÇEK tanıtım deposuyla ölçülür:
- *  SAHTE   örnek yanıt, ağ YOK · GERCEK gerçek sunucuya gider (kimlik / dil / hata günlüğü) · RET gönderilmez ve çağıran BAŞARI GÖRMEZ.
+ *  SAHTE   örnek yanıt, ağ YOK · GERCEK gerçek sunucuya gider (kimlik / dil / hata günlüğü) · RET gönderilmez ve çağıran BAŞARI GÖRMEZ ·
+ *  DURDUR  (`durdurma: true`) HER ZAMAN gerçek sunucuya da gider (INC-A-69 (2)); örnek seans varsa çağıran örnek yanıtı görür.
  * Yeni bir yazma ucu eklenince liste eksik kalır → KIRMIZI (sınıfı bilerek seçilir). Y709: tanınmayan yazma sessizce başarı dönmez.
  */
 import * as fs from "fs";
@@ -22,9 +23,10 @@ jest.mock("expo-sharing", () => ({ isAvailableAsync: jest.fn(async () => false),
 import { apiDelete, apiPost } from "@/services/apiClient";
 import { downloadFileWithAuth } from "@/services/dosyaIndir";
 import { korunanFetch } from "@/services/duzHttpKapisi";
+import { ESLESMEMIS_KODU, eslesmeDinle } from "@/services/eslesmeDurumu";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 
-type Sinif = "SAHTE" | "GERCEK" | "RET";
+type Sinif = "SAHTE" | "GERCEK" | "RET" | "DURDUR";
 const DUR = { start: false }; // bobin DURDURMA gövdesi
 /** Kaynaktaki yazma (yöntem + yol kalıbı; HAM = `korunanFetch` POST) → sınıf [+ örnek gövde]. */
 const YAZMALAR: Record<string, Sinif | [Sinif, unknown]> = {
@@ -35,9 +37,10 @@ const YAZMALAR: Record<string, Sinif | [Sinif, unknown]> = {
   "POST /hardware/emergency_stop": "GERCEK", "POST /ai/pro/hazirlik/durdur": "GERCEK", "POST /ikiz/kamera/durdur": "GERCEK",
   "POST /moduller/durdur": "GERCEK", "POST /moduller/birak": "GERCEK",
   // Sahte kart + örnek kayıt
-  "POST /session/start": ["SAHTE", { patient_name: "Pamuk", duration_minutes: 5 }], "POST /session/stop": "SAHTE", "POST /session/notes": "SAHTE",
-  "POST /hardware/command": ["SAHTE", { command: "stop_all_coils" }], "POST /coil/batch": ["SAHTE", DUR],
-  "POST /coil/<coilId>/control": ["SAHTE", DUR], "POST /coil/<id>/control": ["SAHTE", DUR],
+  "POST /session/start": ["SAHTE", { patient_name: "Pamuk", duration_minutes: 5 }], "POST /session/notes": "SAHTE",
+  // Durdurma: tanıtımda da yutulmaz
+  "POST /session/stop": "DURDUR", "POST /hardware/command": ["DURDUR", { command: "stop_all_coils" }], "POST /coil/batch": ["DURDUR", DUR],
+  "POST /coil/<coilId>/control": ["DURDUR", DUR], "POST /coil/<id>/control": ["DURDUR", DUR], "POST /ai/pro/stop": "DURDUR",
   "POST /patients": ["SAHTE", { name: "Yeni" }], "POST /hardware/auto_preset": "SAHTE", "POST /ai/log": ["SAHTE", { patient_id: "tanitim-ornek-1" }],
   // Tanıtımda yapılmaz
   "POST /session/parametre_guncelle": "RET", // seanssız; seans sürerken SAHTE — aşağıda ayrıca
@@ -57,7 +60,7 @@ const YAZMALAR: Record<string, Sinif | [Sinif, unknown]> = {
   "HAM /ai/ai_pro/frame": "RET", "HAM /settings/kabin-kamerasi<yol>": "RET",
   "POST /ai/pro/approve": "RET", "POST /ai/pro/calibrate": "RET", "POST /ai/pro/hazirlik/baslat": "RET", "POST /ai/pro/kalibrasyon/isaret": "RET",
   "POST /ai/pro/kalibrasyon/kare": "RET", "POST /ai/pro/organ": "RET", "POST /ai/pro/propose": "RET", "POST /ai/pro/reject": "RET", "POST /ai/pro/start": "RET",
-  "POST /ai/pro/surdur": "RET", "POST /ai/pro/stop": "RET", // `durdurma: true` ile gelir → gerçeğe gider (aşağıda ayrıca)
+  "POST /ai/pro/surdur": "RET",
   "POST /ikiz/kamera/baslat": "RET", "POST /moduller/<encodeURIComponent(kimlik)>/sec": "RET", "POST /moduller/baslat": "RET",
   "POST /moduller/gorunurluk": "RET", "POST /moduller/uygula": "RET",
   "POST /data/export": "RET", "POST /data/import": "RET", "POST /notifications/clear": "RET", "POST /settings/": "RET", "POST /settings/retention": "RET",
@@ -113,12 +116,13 @@ function yazmalar(kaynak: string, ad: string): string[] {
 
 const BULUNAN = new Set(kaynaklar(KOK).flatMap((f) => yazmalar(fs.readFileSync(f, "utf8"), f)));
 
-const fetchMock = jest.fn(async (_u: string) => new Response(JSON.stringify({ status: "success", gercek: true }), { status: 200 }));
+const gercekYanit = async (_u: string, _i?: RequestInit) => new Response(JSON.stringify({ status: "success", gercek: true }), { status: 200 });
+const fetchMock = jest.fn(gercekYanit);
 const DIL = { ornekHastaAdi: "Pamuk", ornekTur: "Kedi", ornekIrk: "", ornekSahip: "" };
 beforeAll(() => void tanitimDeposu.seridiBagla());
 beforeEach(() => {
   (globalThis as { fetch?: unknown }).fetch = fetchMock;
-  fetchMock.mockClear();
+  fetchMock.mockReset().mockImplementation(gercekYanit); // tüketilmemiş tek seferlik yanıt sonraki teste SIZMAZ
   mockTost.mockClear();
   tanitimDeposu.kapat("kullanici");
   tanitimDeposu.ac(null, DIL);
@@ -141,9 +145,10 @@ it.each(Object.entries(YAZMALAR).map(([k, v]) => [k, ...(Array.isArray(v) ? v : 
       kod = y.status;
       r = await y.json();
     } else if (yontem === "DELETE") r = await apiDelete<unknown>(yol, yedek);
-    else r = await apiPost<unknown>(yol, govde, yedek);
-    expect(fetchMock).toHaveBeenCalledTimes(sinif === "GERCEK" ? 1 : 0);
-    if (sinif === "GERCEK") expect(String(fetchMock.mock.calls[0][0])).toBe(`http://127.0.0.1:8000/api${yol}`);
+    else r = await apiPost<unknown>(yol, govde, yedek, sinif === "DURDUR" ? { durdurma: true } : undefined);
+    const gercege = sinif === "GERCEK" || sinif === "DURDUR";
+    expect(fetchMock).toHaveBeenCalledTimes(gercege ? 1 : 0);
+    if (gercege) expect(String(fetchMock.mock.calls[0][0])).toBe(`http://127.0.0.1:8000/api${yol}`);
     else if (sinif === "SAHTE") expect(r).toMatchObject({ status: "success", tanitim: true });
     else if (yontem === "HAM") {
       expect(kod).toBe(409);
@@ -163,9 +168,55 @@ describe("ret, çağıranın istediği biçimde söylenir", () => {
     expect(hata).toHaveBeenCalledWith(409, "Tanıtımda bu işlem yapılmaz; gerçek cihaz ve kayıtlar değişmez.");
   });
 
-  it("KRİTİK: tanınmayan DURDURMA yutulmaz — gerçeğe gider (`/ai/pro/stop`, `durdurma: true`)", async () => {
-    await apiPost("/ai/pro/stop", {}, null, { durdurma: true });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+/** INC-A-69 (2) — D1.82 / Y47 "son söz durdurmanındır": gerçekte başlamış işin durdurması tanıtım açılınca sahte kartta kalmaz. */
+describe("durdurma tanıtımda da GERÇEK sunucuya gider", () => {
+  const DURDURMALAR = Object.entries(YAZMALAR).flatMap(([k, v]) => {
+    const [sinif, govde] = Array.isArray(v) ? v : [v, {}];
+    return sinif === "DURDUR" ? [[k.split(" ")[1].replace(/<[^>]*>/g, "3"), govde] as [string, unknown]] : [];
+  });
+  const giden = () => fetchMock.mock.calls.map(([u]) => String(u).replace("http://127.0.0.1:8000/api", ""));
+
+  it.each(DURDURMALAR)("KRİTİK: %s — örnek seans YOKKEN çağıran GERÇEK yanıtı görür (başarı uydurulmaz)", async (yol, govde) => {
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ detail: "kart yanıt vermiyor" }), { status: 409 }));
+    const hata = jest.fn();
+    expect(await apiPost(yol, govde, null, { silent: true, durdurma: true, onHttpError: hata })).toBeNull();
+    expect(giden()).toEqual([yol]);
+    expect(hata).toHaveBeenCalledWith(409, "kart yanıt vermiyor", expect.anything());
+  });
+
+  it.each(DURDURMALAR.filter(([y]) => !y.startsWith("/ai/")))(
+    "KRİTİK: %s — örnek seans varken de gider; çağıran örnek yanıtı görür (cihaz bağlı değilken yanlış uyarı çıkmaz)", async (yol, govde) => {
+      await apiPost("/session/start", { duration_minutes: 5 }, null);
+      fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+      expect(await apiPost(yol, govde, null, { durdurma: true })).toMatchObject({ status: "success", tanitim: true });
+      expect(giden()).toEqual([yol]);
+      expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: "POST", body: JSON.stringify(govde) });
+      expect(mockTost).not.toHaveBeenCalled();
+    });
+
+  it("örnek seansı Durdur bitirir; ardından gelen bobin durdurmaları da örnek yanıt görür ve gider (Kontrol › Durdur sırası)", async () => {
+    await apiPost("/session/start", { duration_minutes: 5 }, null);
+    await apiPost("/session/stop", {}, null, { durdurma: true });
+    expect(tanitimDeposu.durum().seans).toBeNull();
+    expect(await apiPost("/coil/batch", { start: false }, null, { durdurma: true })).toMatchObject({ tanitim: true });
+    expect(giden()).toEqual(["/session/stop", "/coil/batch"]);
+  });
+
+  it("KARŞIT: eşleştirilmemiş telefonda örnek Durdur eşleştirme rehberini AÇMAZ; başlatma ve bayraksız istek gerçeğe gitmez", async () => {
+    const rehber = jest.fn();
+    const birak = eslesmeDinle(rehber);
+    await apiPost("/session/start", { duration_minutes: 5 }, null);
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ kod: ESLESMEMIS_KODU, detail: "x" }), { status: 401 }));
+    await apiPost("/session/stop", {}, null, { durdurma: true });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(rehber).not.toHaveBeenCalled();
+    birak();
+    fetchMock.mockClear();
+    await apiPost("/coil/3/control", { start: true }, null);
+    await apiPost("/session/stop", {}, null);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 

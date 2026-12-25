@@ -47,6 +47,9 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { Alert } from "react-native";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { tanitimDeposu } from "@/ogretici/tanitimKarti";
+
+const TANITIM_DILI = { ornekHastaAdi: "Pamuk", ornekTur: "Kedi", ornekIrk: "", ornekSahip: "" };
 
 type Cagri = { yol: string; govde: any };
 const cagrilar: Cagri[] = [];
@@ -147,6 +150,29 @@ describe("D1.82 / Y47 — durdurma düğmeleri istek sürerken kilitlenmez", () 
     expect(say("/session/stop")).toBeGreaterThan(onceki);
     const sonStart = yollar().lastIndexOf("/session/start");
     expect(yollar().slice(sonStart + 1)).toContain("/session/stop");
+  });
+
+  it("KRİTİK SIRA (INC-A-69 (2)): başlatma uçuşta → Durdur → TANITIM açılır → başlatma yanıtı gelir → yinelenen STOP GERÇEK sunucuya gider", async () => {
+    const birak = tanitimDeposu.seridiBagla();
+    const u = await ekran();
+    await act(async () => {
+      fireEvent.press(u.getByText("▶ Toplu Başlat"));
+    });
+    await act(async () => {
+      fireEvent.press(u.getByText("⏹ Durdur"));
+    });
+    await act(async () => void tanitimDeposu.ac(null, TANITIM_DILI));
+    expect(tanitimDeposu.acikMi()).toBe(true); // aparat
+    const onceki = say("/session/stop");
+    await act(async () => {
+      startCoz!({ status: "success", session: { id: 1 } });
+    });
+    await act(async () => {});
+    expect(say("/session/stop")).toBeGreaterThan(onceki);
+    await act(async () => {
+      tanitimDeposu.kapat("kullanici");
+      birak();
+    });
   });
 
   it("KRİTİK: seans kartının '⏹ Durdur'u /session/stop ASKIDAYKEN de basılabilir (ikinci basış yeni istek)", async () => {

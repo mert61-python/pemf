@@ -2,7 +2,8 @@
 /**
  * SHP-23 (1) (A:G8.1) — TANITIM KİPİ GÜVENLİK KAPILARI (senaryo §1 + §10 kabul (1) / (2) / şart 2 / şart 3). GERÇEK apiClient + GERÇEK
  * performEmergencyStop + GERÇEK tanıtım deposu; sahte olan yalnız ağ (global fetch).
- *  (1) Tanıtımda gerçek karta HİÇ komut gitmez: seans başlat / durdur, bobin komutları, hazır ayar, modül, AI Pro — fetch ÇAĞRILMAZ.
+ *  (1) Tanıtımda gerçek kartı SÜREN hiçbir komut gitmez: seans başlat, bobin başlatma, hazır ayar, modül, AI Pro — fetch ÇAĞRILMAZ. Yalnız
+ *      DURDURMA gerçek sunucuya da gider (INC-A-69 (2)): boşta duran kartta etkisizdir, gerçekte başlamış işte ise yutulmaz.
  *  (2) Gerçek kayıt YAZILMAZ: hasta, not, AI günlüğü, geçmiş, silme — fetch ÇAĞRILMAZ; örnek kayıtlar tanıtım kapanınca SİLİNİR.
  *  (3) Gerçek ACİL DURDUR ÇALIŞIR: tanıtım açıkken bile dört adımın HEPSİ gerçek sunucuya gider; tanıtım "acilDurdur" ile kapanır.
  *  (4) Gerçek kart sürerken / belirsizken / mandal kuruluyken tanıtım AÇILMAZ.
@@ -45,14 +46,11 @@ beforeEach(() => {
 });
 afterAll(() => tanitimSaatiniKur(null));
 
-describe("SHP-23 (1) kabul (1) — tanıtımda gerçek karta HİÇ komut gitmez", () => {
+describe("SHP-23 (1) kabul (1) — tanıtımda gerçek kartı SÜREN hiçbir komut gitmez", () => {
   it.each([
     // Tanıyan sahte kart yanıtlar; tanımadığı yazma başarı DÖNMEZ (Y709 — bütün uçlar: `tanitimGecidi.INCA62.yollar`).
     ["/session/start", { patient_name: "Pamuk", mode: "Manuel", frequency: 15, duration_minutes: 10, coil_ids: [1, 2] }, true],
-    ["/session/stop", {}, true],
-    ["/hardware/command", { command: "stop_all_coils" }, true],
     ["/hardware/command", { command: "start_coil", params: { coil_id: 1 } }, false],
-    ["/coil/batch", { coil_ids: [1], start: false }, true],
     ["/coil/batch", { coil_ids: [1], start: true }, false],
     ["/coil/3/control", { start: true }, false],
     ["/session/parametre_guncelle", { frequency: 20 }, false],
@@ -94,6 +92,8 @@ describe("SHP-23 (1) kabul (2) — gerçek kayıt YAZILMAZ; örnek kayıtlar tan
     await apiPost("/session/start", { patient_name: "Yeni Kedi", mode: "Manuel", frequency: 10, duration_minutes: 5 }, null, { silent: true });
     simdi += 30_000;
     await apiPost("/session/stop", {}, null, { silent: true, durdurma: true });
+    expect(yollar()).toEqual(["/session/stop"]); // yalnız durdurma (INC-A-69 (2))
+    fetchMock.mockClear();
     await apiPost("/session/notes", { notes: "sakin" }, null, { silent: true });
     const hastalar = await apiGet<{ data: { id: string; name: string }[] }>("/patients?limit=30", { data: [] });
     expect(hastalar.data.map((h) => h.name)).toEqual(["Yeni Kedi", "Pamuk"]);
@@ -150,10 +150,9 @@ describe("SHP-23 (1) şart 3 — GERÇEK ACİL DURDUR tanıtımda da ÇALIŞIR",
     expect(tanitimGecidiAcik()).toBe(false);
   });
 
-  it("KARŞIT: tanıtımın kendi 'Durdur'u (seans durdur) gerçeğe gitmez ve tanıtımı KAPATMAZ (yalnız ACİL DURDUR kapatır)", async () => {
+  it("KARŞIT: tanıtımın kendi 'Durdur'u (seans durdur) tanıtımı KAPATMAZ (yalnız ACİL DURDUR kapatır)", async () => {
     tanitimDeposu.ac(null, DIL);
     await apiPost("/session/stop", {}, null, { silent: true, durdurma: true });
-    expect(fetchMock).not.toHaveBeenCalled();
     expect(tanitimDeposu.acikMi()).toBe(true);
   });
 });

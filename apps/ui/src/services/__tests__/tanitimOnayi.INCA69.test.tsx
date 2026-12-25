@@ -17,6 +17,7 @@ import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
 import { performEmergencyStop } from "@/services/emergencyStop";
 import { setOnayIsleyici } from "@/services/onayKoprusu";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
+import { tanitimGecidiKur, tanitimGecidiNesli, yazmaKarari } from "@/services/tanitimGecidi";
 
 const DIL = { ornekHastaAdi: "Pamuk", ornekTur: "Kedi", ornekIrk: "", ornekSahip: "" };
 const fetchMock = jest.fn(async (_u: string, _i?: RequestInit) => {
@@ -102,6 +103,14 @@ describe("web — uygulama içi pencere", () => {
     await expect(sonuc).resolves.toBe("gönderildi");
     expect(silme()).toHaveLength(1);
   });
+});
+
+it("KRİTİK: ACİL DURDUR geçtiği AN bekleyen onaylar geçersizleşir — geçit, deponun kapanmasını beklemez", () => {
+  tanitimGecidiKur({ yanitla: () => undefined, acilDurdurGecti: () => undefined }); // kendini kapatmayan depo
+  const once = tanitimGecidiNesli();
+  expect(yazmaKarari("POST", "/hardware/emergency_stop", {})).toBeUndefined();
+  expect(tanitimGecidiNesli()).toBeGreaterThan(once);
+  expect(yazmaKarari("POST", "/hardware/selftest", {})).toBeUndefined(); // geçit kapalı → istek gerçeğe
 });
 
 describe("telefon — yerli Alert kapatılamaz, yanıtı nesille karşılaştırılır", () => {

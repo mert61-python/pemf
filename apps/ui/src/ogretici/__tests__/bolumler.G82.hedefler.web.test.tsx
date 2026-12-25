@@ -204,5 +204,7 @@ it.each(DURUMLAR)("KRİTİK: %s (%s, %s) — her hedef ekranda; bölüm gerçek 
   for (const a of b.adimlar) await adimiYuru(a);
   await kosulda("tanıtım kapandı", () => !tanitimDeposu.acikMi() && balon() === null);
   expect((await kaydiOku("veterinarian")).goruldu).toEqual([bolumId]);
-  expect(fetchMock.mock.calls.filter(([, i]) => (i?.method ?? "GET") !== "GET").map(([y]) => y)).toEqual([]);
+  // Gerçek sunucuya giden tek yazma örnek Durdur'un eşidir (INC-A-69 (2)); hiçbiri başlatmaz.
+  const yazilan = fetchMock.mock.calls.filter(([, i]) => (i?.method ?? "GET") !== "GET").map(([y, i]) => [String(y).replace(/^.*\/api/, ""), JSON.parse(String(i?.body ?? "{}"))] as const);
+  expect(yazilan.filter(([y, g]) => !(y === "/session/stop" || (/^\/coil\/(batch|\d+\/control)$/.test(y) && g.start === false)))).toEqual([]);
 });

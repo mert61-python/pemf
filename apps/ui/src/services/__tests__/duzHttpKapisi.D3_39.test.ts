@@ -144,7 +144,7 @@ describe("ACİL DURDUR — Y8 KARŞIT", () => {
 type Sayim = { fetch?: number; ws?: number; fs?: number };
 const IZINLI: Record<string, Sayim & { gerekce: string; kapi?: string }> = {
   "services/duzHttpKapisi.ts": { fetch: 1, gerekce: "kapının kendisi (korunanFetch)" },
-  "services/apiClient.ts": { fetch: 3, gerekce: "apiGet / apiDelete / apiPost — her biri isCleartextAllowed ile kapılı", kapi: "isCleartextAllowed(serviceConfig.apiBaseUrl)" },
+  "services/apiClient.ts": { fetch: 4, gerekce: "apiGet / apiDelete / apiPost — her biri isCleartextAllowed ile kapılı; tanıtımdaki STOP'un gerçek eşi Y8 gereği kapısız", kapi: "isCleartextAllowed(serviceConfig.apiBaseUrl)" },
   "services/emergencyStop.ts": { fetch: 1, gerekce: "Y8: ACİL DURDUR BİLEREK kapısız — genel http tabanında da gönderilir" },
   "services/wsClient.ts": { ws: 1, gerekce: "openSocket — soketAdresiGuvenliMi kapısı", kapi: "soketAdresiGuvenliMi(wsBase)" },
   "services/discovery.ts": { fetch: 3, gerekce: "kimliksiz /api/health sondaları (jeton / başlık YOK); jeton ve takas korunanFetch'te" },

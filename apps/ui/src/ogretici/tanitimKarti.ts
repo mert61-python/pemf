@@ -3,7 +3,8 @@
  * SHP-23 (1) (A:G8.1) — TANITIM KİPİ: SAHTE KART + ÖRNEK VERİ (senaryo `DENETIM\ZINCIR\ux\ogretici.md` §1).
  *
  * Tanıtım açıkken bütün ağ kapıları her isteği önce buraya sorar (`services/tanitimGecidi`). Buradaki depo:
- *  - SAHTE KART: seans başlat / durdur, bobin komutları yalnız bu depoda "çalışır" — gerçek karta HİÇ komut gitmez (kabul (1));
+ *  - SAHTE KART: seans ve bobin başlatma yalnız bu depoda "çalışır" — gerçek kartı SÜREN hiçbir komut gitmez (kabul (1)); DURDURMA gerçek
+ *    sunucuya da gider (INC-A-69 (2): `services/tanitimGecidi`);
  *  - ÖRNEK VERİ: örnek hasta "Pamuk (örnek)", tanıtımda biten seanslar, notlar, eklenen hastalar YALNIZ bellekte; tanıtım kapanınca
  *    SİLİNİR → geçmişe / rapora / PDF'e / yedeğe KARIŞMAZ (kabul (2));
  *  - GERÇEK ACİL DURDUR bu depodan GEÇMEZ: geçit `/hardware/emergency_stop`'u gördüğü an geçidi kapatıp isteği GERÇEK sunucuya yollar
@@ -77,6 +78,8 @@ export interface TanitimDurumu {
   acik: boolean;
   nesil: number;
   seans: TanitimSeansi | null;
+  /** Bu tanıtımda örnek seans başladı mı — başlamadıysa durdurma ÖRNEK DEĞİLDİR: çağıran gerçek sunucunun yanıtını görür (INC-A-69 (2)). */
+  seansOldu: boolean;
   hastalar: OrnekHasta[];
   biten: BitenSeans[];
   /** Kontrol › "Kayıtlı ayarım" listesi (SHP-24): tanıtımda kullanıcının GERÇEK ayarları yerine yalnız örnekler. */
@@ -96,7 +99,7 @@ export interface TanitimDili {
 const VARSAYILAN_DIL: TanitimDili = { ornekHastaAdi: "", ornekTur: "", ornekIrk: "", ornekSahip: "" };
 
 function ilkDurum(nesil: number, sonKapanis: TanitimKapanisi | null): TanitimDurumu {
-  return { acik: false, nesil, seans: null, hastalar: [], biten: [], ayarlar: [], sonKapanis, sayac: 0 };
+  return { acik: false, nesil, seans: null, seansOldu: false, hastalar: [], biten: [], ayarlar: [], sonKapanis, sayac: 0 };
 }
 
 let durum: TanitimDurumu = ilkDurum(0, null);
@@ -338,6 +341,7 @@ function seansiBaslat(g: Govde) {
   const bobinler = Array.isArray(g.coil_ids) && g.coil_ids.length ? (g.coil_ids as number[]) : Array.from({ length: STM_BOBIN_SAYISI }, (_, i) => i + 1);
   yayinla({
     ...durum,
+    seansOldu: true,
     seans: {
       baslangicMs: saat(), sureSn: Math.max(60, Number(g.duration_minutes || 0) * 60), mod: String(g.mode || "Manuel"),
       frekansHz: Number(g.frequency || 0), yogunlukMt: Number(g.intensity || 0), hastaAdi: ad, hastaTuru: hasta?.species ?? "", bobinler,
@@ -384,8 +388,10 @@ const ayarYukle = (kimlik: string) => {
   return sablon && { sablon };
 };
 
-/** Bobin komutu: durdurma her zaman kabul; başlatma / güncelleme yalnız tanıtım seansı sürerken (yoksa "çalıştı" denip bobin durur görünürdü). */
-const bobinKomutu = (g: Govde) => (g.start === false || aktifSeans() ? TAMAM : undefined);
+/** Bobin komutu: durdurma örnek seans başladıysa (bitmiş de olsa); başlatma / güncelleme yalnız seans sürerken (yoksa "çalıştı" denip bobin durur görünürdü). */
+const bobinKomutu = (g: Govde) => ((g.start === false ? durum.seansOldu : aktifSeans()) ? TAMAM : undefined);
+/** Seans durdurma: örnek seansı bitirir; bu tanıtımda seans başlamadıysa tanınmaz → gerçek sunucunun yanıtı görülür. */
+const seansDurdur = () => (durum.seansOldu ? (seansiBitir(), TAMAM) : undefined);
 
 /**
  * SAHTELENEN YAZMALAR — SAYILI liste (Y709). Burada olmayan yazma tanıtımda gönderilmez ve çağıran BAŞARI GÖRMEZ (`undefined` →
@@ -393,8 +399,8 @@ const bobinKomutu = (g: Govde) => (g.start === false || aktifSeans() ? TAMAM : u
  */
 const YAZMALAR: [RegExp, (g: Govde, yolParcasi: string) => unknown][] = [
   [/^\/session\/start$/, seansiBaslat],
-  [/^\/session\/stop$/, () => (seansiBitir(), TAMAM)],
-  [/^\/hardware\/command$/, (g) => (g.command === "stop_all_coils" ? (seansiBitir(), TAMAM) : undefined)],
+  [/^\/session\/stop$/, seansDurdur],
+  [/^\/hardware\/command$/, (g) => (g.command === "stop_all_coils" ? seansDurdur() : undefined)],
   [/^\/coil\/(batch|\d+\/control)$/, bobinKomutu],
   [/^\/session\/parametre_guncelle$/, (g) => {
     if (!durum.seans) return undefined;

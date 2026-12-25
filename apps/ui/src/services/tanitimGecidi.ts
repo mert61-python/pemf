@@ -10,7 +10,10 @@
  *     değildir; yutulursa çıkış, operatör kilidi ve PIN sessizce işlemez (DG-4 / GUV-6).
  *  3. Yapay zekâ kaydı isteğin BAŞLADIĞI kipe göre (XS-2): gerçek hastada başlayan analizin kaydı tanıtım açılsa da gerçeğe yazılır.
  *  4. Tanıtım deposunun tanıdığı (sayılı) yollar: örnek yanıt, ağ yok.
- *  5. TANINMAYAN yazma: gönderilmez, `ret` — çağıran BAŞARI GÖRMEZ (Y709). Tanınmayan DURDURMA ise yutulmaz, gerçeğe gider.
+ *  5. TANINMAYAN yazma: gönderilmez, `ret` — çağıran BAŞARI GÖRMEZ (Y709).
+ *  DURDURMA (`durdurma: true`) hiçbir durumda yutulmaz, HER ZAMAN gerçek sunucuya gider (INC-A-69 (2); D1.82 / Y47 "son söz durdurmanındır":
+ *  gerçekte başlatma uçuştayken basılan Durdur'un yinelemesi, arada açılan tanıtımın örnek kartında kalmaz). Bu tanıtımda örnek seans
+ *  başladıysa çağıran örnek yanıtı görür (`gercegeDe`), başlamadıysa GERÇEK yanıtı.
  * ÖRNEK KAYIT (kimliği `tanitim-…` / negatif) tanıtım kapandıktan sonra gelse de gerçek sunucuya ASLA yazılmaz.
  *
  * Bu modül apiClient'e BAĞLI DEĞİL (`duzHttpKapisi` gibi): apiClient'i sahteleyen bir test geçidi sessizce silemesin.
@@ -23,8 +26,8 @@ export interface TanitimGecidi {
   acilDurdurGecti(): void;
 }
 
-/** `deger`: örnek yanıt (ağ yok) · `ret`: gönderilmedi, çağıran hata görür · `undefined`: gerçek sunucuya. */
-export type GecitKarari = { deger: unknown } | { ret: true } | undefined;
+/** `deger`: örnek yanıt (ağ yok; `gercegeDe` → istek ayrıca gerçek sunucuya da gider) · `ret`: gönderilmedi, çağıran hata görür · `undefined`: gerçek sunucuya. */
+export type GecitKarari = { deger: unknown; gercegeDe?: boolean } | { ret: true } | undefined;
 
 let gecit: TanitimGecidi | null = null;
 let nesil = 0;
@@ -80,7 +83,9 @@ export function yazmaKarari(yontem: "POST" | "DELETE", yol: string, govde: unkno
     return undefined;
   }
   if (GERCEK_YAZMALAR.some((k) => k.test(yolu)) || (AI_KAYDI.test(yolu) && !ornek)) return undefined;
-  return gecit.yanitla(yontem, yol, govde) ?? (durdurma ? undefined : { ret: true });
+  const yanit = gecit.yanitla(yontem, yol, govde);
+  if (durdurma) return yanit && { ...yanit, gercegeDe: true };
+  return yanit ?? { ret: true };
 }
 
 /** OKUMA: tanıtım deposu biliyorsa örnek veri; bilmiyorsa gerçek sunucudan yalnız okuma. */
