@@ -112,6 +112,7 @@ import type { Adim, Bolum, Cihaz } from "@/ogretici/motor";
 import { bul, webOlcucu } from "@/ogretici/olcucu";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 import { AuthGate } from "@/PemfApp";
+import { apiGet } from "@/services/apiClient";
 
 const KOD = "A3F9K2MP";
 /** Gerçek sunucu: yalnız cihazın eşleştirme kodu (Ayarlar › Telefonlar) okunur, öteki uçlar 404. */
@@ -243,6 +244,10 @@ afterEach(async () => {
 const DURUMLAR = (["tr", "en"] as const).flatMap((dil) =>
   ([["masaustu", VETERINER_BILGISAYAR], ["telefon", VETERINER_TELEFON]] as [Cihaz, readonly Bolum[]][]).flatMap(([cihaz, l]) => l.map((b) => [b.id, cihaz, dil, b] as const)));
 
+/** Gerçek sunucuya giden yazmalar: [yol, gövde]. */
+const gercekYazmalar = () =>
+  fetchMock.mock.calls.filter(([, i]) => (i?.method ?? "GET") !== "GET").map(([y, i]) => [String(y).replace(/^.*\/api/, ""), JSON.parse(String(i?.body ?? "{}"))] as const);
+
 it.each(DURUMLAR)("KRİTİK: %s (%s, %s) — her hedef ekranda; bölüm gerçek öğelerle sonuna dek yürür", async (bolumId, cihaz, dil, b) => {
   __bayrakTestiAyarla(true);
   await i18n.changeLanguage(dil);
@@ -252,8 +257,22 @@ it.each(DURUMLAR)("KRİTİK: %s (%s, %s) — her hedef ekranda; bölüm gerçek 
   await kosulda("tanıtım kapandı", () => !tanitimDeposu.acikMi() && balon() === null);
   expect((await kaydiOku("veterinarian")).goruldu).toEqual([bolumId]);
   // Gerçek sunucuya giden tek yazma örnek Durdur'un eşidir (INC-A-69 (2)); hiçbiri başlatmaz.
-  const yazilan = fetchMock.mock.calls.filter(([, i]) => (i?.method ?? "GET") !== "GET").map(([y, i]) => [String(y).replace(/^.*\/api/, ""), JSON.parse(String(i?.body ?? "{}"))] as const);
-  expect(yazilan.filter(([y, g]) => !(y === "/session/stop" || (/^\/coil\/(batch|\d+\/control)$/.test(y) && g.start === false)))).toEqual([]);
+  expect(gercekYazmalar().filter(([y, g]) => !(y === "/session/stop" || (/^\/coil\/(batch|\d+\/control)$/.test(y) && g.start === false)))).toEqual([]);
+});
+
+it("KRİTİK (INC-A-73): eşleşmemiş telefonda VT1 sonuna dek yürür, 'Durdur'a gerçekten basılır → gerçek sunucuya HİÇ yazma gitmez (cihazda süren seans bitmez)", async () => {
+  const canliVeri = async (durum: number) => {
+    fetchMock.mockImplementationOnce(async () => ({ ok: durum < 300, status: durum, headers: { get: () => "application/json" }, text: async () => "{}", json: async () => ({}) }));
+    await apiGet("/dashboard-snapshot", null, { silent: true, gercek: true }); // `LiveDataContext.refresh`
+  };
+  await canliVeri(401);
+  const vt1 = VETERINER_TELEFON.find((b) => b.id === "vt1")!;
+  await pencereyiKur("telefon");
+  await bolumuAc(vt1);
+  for (const a of vt1.adimlar) await adimiYuru(a);
+  await kosulda("tanıtım kapandı", () => !tanitimDeposu.acikMi() && balon() === null);
+  expect(gercekYazmalar()).toEqual([]);
+  await canliVeri(200);
 });
 
 it("KRİTİK: vurgusu olan her adım ya METNIN_OGELERI'nde ya KENDISI'nde (yeni adım balonun söz ettiği öğeyi söylemeden eklenemez)", () => {

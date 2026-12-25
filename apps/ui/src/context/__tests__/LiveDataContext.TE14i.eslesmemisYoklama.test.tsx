@@ -28,6 +28,7 @@ import { LiveDataProvider } from "@/context/LiveDataContext";
 import { apiGet, apiPost } from "@/services/apiClient";
 import { serviceConfig } from "@/services/config";
 import { ESLESMEMIS_KODU, ESLESMEMIS_TEKRAR_MS, eslesmeGerekliMi, eslesmeTamam } from "@/services/eslesmeDurumu";
+import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 import { PC, Probe, ilerle, iz, iziSifirla } from "./baglantiAparati";
 
 const ESKI = "baska-cihazin-anahtari";
@@ -207,4 +208,25 @@ it("KRİTİK güvenlik TE-14 (i): POST (STOP / ACİL DURDUR) ret belleğine BAKM
     await p;
   }
   expect(istekler.filter((i) => i.yol === "/api/coil/batch" && i.yontem === "POST").length).toBe(3);
+});
+
+it("KRİTİK (INC-A-73): canlı veri okumasının reddi tanıtımdaki örnek Durdur'u cihazdan uzak tutar; kod girilip canlı veri okununca yeniden gider", async () => {
+  const birak = tanitimDeposu.seridiBagla();
+  const ornekDurdur = async () => {
+    await apiPost("/session/start", { duration_minutes: 5 }, null);
+    expect(await apiPost("/session/stop", {}, null, { durdurma: true })).toMatchObject({ tanitim: true });
+    return say("/api/session/stop", 0);
+  };
+  ac();
+  await act(async () => void tanitimDeposu.ac(null, { ornekHastaAdi: "Pamuk", ornekTur: "", ornekIrk: "", ornekSahip: "" })); // ret SONRA gelir
+  await ilerle(10000);
+  expect(await ornekDurdur()).toBe(0);
+  serviceConfig.apiToken = DOGRU;
+  await act(async () => { iz.reconnect(); });
+  await ilerle(1000);
+  expect(await ornekDurdur()).toBe(1);
+  await act(async () => {
+    tanitimDeposu.kapat("kullanici");
+    birak();
+  });
 });

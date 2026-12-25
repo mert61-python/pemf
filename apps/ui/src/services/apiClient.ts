@@ -6,7 +6,7 @@ import { uygulamaIciOnay } from "@/services/onayKoprusu";
 import { etkinDilDegeri } from "@/i18n/durum";
 import i18n from "i18next";
 import { isCleartextAllowed, isPrivateHost } from "@/services/duzHttpKapisi";
-import { okumaKarari, tanitimGecidiAcik, tanitimGecidiNesli, yazmaKarari } from "@/services/tanitimGecidi";
+import { kimlikKarariniIsle, okumaKarari, tanitimGecidiAcik, tanitimGecidiNesli, yazmaKarari } from "@/services/tanitimGecidi";
 import { eslesmeGerekli, eslesmemisRetKaydet, eslesmemisSonRet, eslesmemisYanitMi } from "@/services/eslesmeDurumu";
 // D3.39: düz-HTTP kapısı tek kaynak `duzHttpKapisi` — eski içe aktaranlar için buradan da dışa aktarılır.
 export {
@@ -142,9 +142,9 @@ function tanitimdaYapilmaz<T>(fallback: T, opts?: ApiOpts): T {
   return fallback;
 }
 
-/** INC-A-69 (2): örnek seansın durdurması gerçek sunucuya da gider — boşta duran kartta etkisizdir, gerçekte başlamış işte ise yutulmaz.
- *  Yanıtı EKRANA YANSIMAZ (kart bağlı değilken ya da telefon eşleşmemişken örnek Durdur yanlış uyarı / rehber açmaz). Ö.4-Y8: STOP
- *  düz-HTTP kapısına bağlanmaz. */
+/** INC-A-69 (2): örnek seansın durdurması gerçek sunucuya da gider — gerçekte başlamış işte yutulmaz. Sunucunun reddettiği (eşleşmemiş)
+ *  telefonda buraya GELİNMEZ (INC-A-73: `/session/stop` anahtarsız çalışır, cihazda süren seansı bitirirdi). Yanıtı EKRANA YANSIMAZ (kart
+ *  bağlı değilken örnek Durdur yanlış uyarı açmaz). Ö.4-Y8: STOP düz-HTTP kapısına bağlanmaz. */
 async function durdurmayiGercegeDeYolla(path: string, body: unknown): Promise<void> {
   try {
     await fetch(`${serviceConfig.apiBaseUrl}${path}`, {
@@ -382,6 +382,7 @@ export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Prom
     const timer = setTimeout(() => ctrl.abort(), opts?.timeoutMs ?? REQUEST_TIMEOUT_MS);
     try {
       const response = await fetch(url, { headers: authHeaders(), signal: ctrl.signal });
+      kimlikKarariniIsle(path, response.status);
       if (kusak !== _hesapKusagi) return fallback; // CH1: hesap değişti — eski hesabın yanıtı ATILIR
       if (!response.ok) {
         console.error(`API GET Hatası [${response.status}]: ${url}`);
@@ -496,6 +497,7 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
       body: JSON.stringify(body),
       signal: ctrl.signal,
     });
+    kimlikKarariniIsle(path, response.status);
     if (kusak !== _hesapKusagi) return fallback; // CH1: hesap değişti — eski hesabın yanıtı ATILIR
     if (!response.ok) {
       console.error(`API POST Hatası [${response.status}]: ${url}`);

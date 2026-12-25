@@ -11,9 +11,11 @@
  *  3. Yapay zekâ kaydı isteğin BAŞLADIĞI kipe göre (XS-2): gerçek hastada başlayan analizin kaydı tanıtım açılsa da gerçeğe yazılır.
  *  4. Tanıtım deposunun tanıdığı (sayılı) yollar: örnek yanıt, ağ yok.
  *  5. TANINMAYAN yazma: gönderilmez, `ret` — çağıran BAŞARI GÖRMEZ (Y709).
- *  DURDURMA (`durdurma: true`) hiçbir durumda yutulmaz, HER ZAMAN gerçek sunucuya gider (INC-A-69 (2); D1.82 / Y47 "son söz durdurmanındır":
- *  gerçekte başlatma uçuştayken basılan Durdur'un yinelemesi, arada açılan tanıtımın örnek kartında kalmaz). Bu tanıtımda örnek seans
- *  başladıysa çağıran örnek yanıtı görür (`gercegeDe`), başlamadıysa GERÇEK yanıtı.
+ *  DURDURMA (`durdurma: true`) gerçek sunucuya da gider (INC-A-69 (2); D1.82 / Y47 "son söz durdurmanındır": gerçekte başlatma
+ *  uçuştayken basılan Durdur'un yinelemesi, arada açılan tanıtımın örnek kartında kalmaz). Bu tanıtımda örnek seans başladıysa çağıran
+ *  örnek yanıtı görür (`gercegeDe`), başlamadıysa GERÇEK yanıtı. TEK istisna (INC-A-73): sunucu bu telefonu REDDETTİYSE (eşleşmemiş) örnek
+ *  seansın Durdur'u örnekte kalır — böyle telefon gerçekte bir şey başlatmış olamaz, ama anahtarsız çalışan `/session/stop` başkasının SÜREN
+ *  seansını habersiz bitirirdi. ACİL DURDUR bu istisnaya girmez (1. madde).
  * ÖRNEK KAYIT (kimliği `tanitim-…` / negatif) tanıtım kapandıktan sonra gelse de gerçek sunucuya ASLA yazılmaz.
  *
  * Bu modül apiClient'e BAĞLI DEĞİL (`duzHttpKapisi` gibi): apiClient'i sahteleyen bir test geçidi sessizce silemesin.
@@ -72,6 +74,20 @@ const GERCEK_YAZMALAR = [
 ];
 const AI_KAYDI = /^\/ai\/log$/;
 
+/** Sunucunun YALNIZ eşleşmiş istemciye yanıt verdiği uçlar: canlı veri + başlatma / bobin komutu (`servers/auth.py`; durdurma uçları muaf). */
+const KIMLIK_ISTEYEN = /^\/(dashboard-snapshot|session\/start|coil\/(batch|\d+\/control))$/;
+let reddedildi = false;
+/**
+ * INC-A-73: sunucunun bu istemci için SON kimlik kararı. apiClient, gerçek sunucudan gelen her yanıtta çağırır; canlı veri tanıtımda da
+ * okunduğu için ret geç gelse de işlenir. Karar vermeyen yanıt (ağ hatası, 5xx) öncekini DEĞİŞTİRMEZ ve hiç yanıt yoksa "reddedilmedi"dir:
+ * eşleşmiş ama bağlantısı kopuk telefonda durdurma yutulmaz. Kabul edilen başlatma da kanıttır — onun STOP yinelemesi her durumda gider.
+ */
+export function kimlikKarariniIsle(yol: string, durumKodu: number): void {
+  if (!KIMLIK_ISTEYEN.test(yol)) return;
+  if (durumKodu === 401) reddedildi = true;
+  else if (durumKodu < 300) reddedildi = false;
+}
+
 export function yazmaKarari(yontem: "POST" | "DELETE", yol: string, govde: unknown, durdurma: boolean): GecitKarari {
   const ornek = ornekKayitMi(yol, govde);
   if (!gecit) return ornek ? { ret: true } : undefined;
@@ -84,7 +100,7 @@ export function yazmaKarari(yontem: "POST" | "DELETE", yol: string, govde: unkno
   }
   if (GERCEK_YAZMALAR.some((k) => k.test(yolu)) || (AI_KAYDI.test(yolu) && !ornek)) return undefined;
   const yanit = gecit.yanitla(yontem, yol, govde);
-  if (durdurma) return yanit && { ...yanit, gercegeDe: true };
+  if (durdurma) return yanit && { ...yanit, gercegeDe: !reddedildi };
   return yanit ?? { ret: true };
 }
 

@@ -3,7 +3,8 @@
  * INC-A-62 (1) + INC-A-58 (1) — TANITIM GEÇİDİ KAPISI: uygulamanın kaynağındaki HER yazma isteği (apiPost / apiDelete / modül istemcisi /
  * `korunanFetch` POST) sınıflıdır ve sınıfı GERÇEK geçit + GERÇEK tanıtım deposuyla ölçülür:
  *  SAHTE   örnek yanıt, ağ YOK · GERCEK gerçek sunucuya gider (kimlik / dil / hata günlüğü) · RET gönderilmez ve çağıran BAŞARI GÖRMEZ ·
- *  DURDUR  (`durdurma: true`) HER ZAMAN gerçek sunucuya da gider (INC-A-69 (2)); örnek seans varsa çağıran örnek yanıtı görür.
+ *  DURDUR  (`durdurma: true`) gerçek sunucuya da gider (INC-A-69 (2)); örnek seans varsa çağıran örnek yanıtı görür. Sunucunun reddettiği
+ *          (eşleşmemiş) telefon ayrı: `tanitimGecidi.INCA73.eslesme`.
  * Yeni bir yazma ucu eklenince liste eksik kalır → KIRMIZI (sınıfı bilerek seçilir). Y709: tanınmayan yazma sessizce başarı dönmez.
  */
 import * as fs from "fs";
@@ -213,12 +214,12 @@ describe("durdurma tanıtımda da GERÇEK sunucuya gider", () => {
     expect(giden()).toEqual(["/session/stop", "/coil/batch"]);
   });
 
-  it("KARŞIT: eşleştirilmemiş telefonda örnek Durdur eşleştirme rehberini AÇMAZ; başlatma ve bayraksız istek gerçeğe gitmez", async () => {
+  it("KARŞIT: örnek seansın bobin durdurması 401 alsa da eşleştirme rehberi AÇILMAZ; başlatma ve bayraksız istek gerçeğe gitmez", async () => {
     const rehber = jest.fn();
     const birak = eslesmeDinle(rehber);
     await apiPost("/session/start", { duration_minutes: 5 }, null);
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ kod: ESLESMEMIS_KODU, detail: "x" }), { status: 401 }));
-    await apiPost("/session/stop", {}, null, { durdurma: true });
+    await apiPost("/coil/batch", { start: false }, null, { durdurma: true });
     await new Promise((r) => setTimeout(r, 0));
     expect(rehber).not.toHaveBeenCalled();
     birak();

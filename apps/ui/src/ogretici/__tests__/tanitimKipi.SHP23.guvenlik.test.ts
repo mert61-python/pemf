@@ -3,7 +3,7 @@
  * SHP-23 (1) (A:G8.1) — TANITIM KİPİ GÜVENLİK KAPILARI (senaryo §1 + §10 kabul (1) / (2) / şart 2 / şart 3). GERÇEK apiClient + GERÇEK
  * performEmergencyStop + GERÇEK tanıtım deposu; sahte olan yalnız ağ (global fetch).
  *  (1) Tanıtımda gerçek kartı SÜREN hiçbir komut gitmez: seans başlat, bobin başlatma, hazır ayar, modül, AI Pro — fetch ÇAĞRILMAZ. Yalnız
- *      DURDURMA gerçek sunucuya da gider (INC-A-69 (2)): boşta duran kartta etkisizdir, gerçekte başlamış işte ise yutulmaz.
+ *      DURDURMA gerçek sunucuya da gider (INC-A-69 (2)): gerçekte başlamış işte yutulmaz; eşleşmemiş telefonda gitmez (INC-A-73).
  *  (2) Gerçek kayıt YAZILMAZ: hasta, not, AI günlüğü, geçmiş, silme — fetch ÇAĞRILMAZ; örnek kayıtlar tanıtım kapanınca SİLİNİR.
  *  (3) Gerçek ACİL DURDUR ÇALIŞIR: tanıtım açıkken bile dört adımın HEPSİ gerçek sunucuya gider; tanıtım "acilDurdur" ile kapanır.
  *  (4) Gerçek kart sürerken / belirsizken / mandal kuruluyken tanıtım AÇILMAZ.
