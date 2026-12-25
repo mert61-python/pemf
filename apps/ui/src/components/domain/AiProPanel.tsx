@@ -1689,7 +1689,7 @@ export function AiProPanel({
         {guvenDokumu && typeof guvenDokumu.pose_confidence === "number" ? (
           <GenisletilebilirMetin style={styles.guvenDokumu} satir={2} testID="aipro-guven-dokumu">
             {t("ai.pro.guven.dokum", {
-              poz: Math.round((guvenDokumu.pose_confidence ?? 0) * 100),
+              poz: Math.round(guvenDokumu.pose_confidence * 100),
               derinlik: ondalik(guvenDokumu.depth_factor ?? 1, 2),
               maske: (guvenDokumu.mask_factor ?? 1) < 1 ? t("ai.pro.guven.maskeDisi") : "",
               belirsizlik: ondalik(guvenDokumu.uncertainty_factor ?? 1, 2),
