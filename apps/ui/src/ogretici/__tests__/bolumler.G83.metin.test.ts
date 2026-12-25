@@ -7,6 +7,7 @@
  */
 import i18n from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { bolumleriKaydet } from "@/ogretici/bolumler";
 import { ARASTIRMA_BILGISAYAR, ARASTIRMA_TELEFON, kaydetArastirma } from "@/ogretici/bolumler/arastirma";
 import { EV_SAHIBI_BILGISAYAR, EV_SAHIBI_TELEFON, kaydetEvSahibi } from "@/ogretici/bolumler/evSahibi";
 import { GOSTERIM, kaydetGosterim } from "@/ogretici/bolumler/gosterim";
@@ -42,6 +43,15 @@ it("bölümler kendi profilinde ve cihazında, sırasıyla ve bir kez kayıtlı"
   expect(kimlikler("pet_owner", "telefon")).toEqual(["st1", "st2", "st3", "st4"]);
   expect(kimlikler("pet_owner", "masaustu")).toEqual(["sp1"]);
   expect([kimlikler("veterinarian", "masaustu"), kimlikler("veterinarian", "telefon")]).toEqual([[], []]);
+});
+
+it("KRİTİK (Y722): uygulamanın tek kayıt noktası araştırma, ev sahibi ve Gösterim'i de kaydeder — yoksa bu profillerde tanıtım hiç görünmez", () => {
+  defteriBosalt();
+  gosterimiBosalt();
+  bolumleriKaydet();
+  expect((["masaustu", "telefon"] as const).map((c) => [kimlikler("researcher", c), kimlikler("pet_owner", c), gosterimBolumu(c, null)?.id])).toEqual([
+    [["a1", "a2", "a3", "a4"], ["sp1"], "gosterim"], [["at1"], ["st1", "st2", "st3", "st4"], "gosterim"],
+  ]);
 });
 
 it("her bölüm: 1–10 adım; adım kimlikleri tekil ve bölümün adıyla; dokunuş adımının hedefi var; '?' ekranı yalnız Gösterim'de boş", () => {

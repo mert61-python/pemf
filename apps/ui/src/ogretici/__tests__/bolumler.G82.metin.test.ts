@@ -112,7 +112,7 @@ it("telefonda dokunuş dinlenemez: [İleri] yolu — `yap` koşullu her adımı 
 
 it("KRİTİK (Y709): ACİL DURDUR yalnız GÖSTERİLİR — hiçbir adım ona dokunmayı istemez; V1'de Durdur'dan ÖNCE anlatılır", () => {
   const acil = hepsi().flatMap(([, b]) => b.adimlar.filter((a) => typeof a.hedef === "string" && a.hedef.includes("acil-durdur")));
-  expect(acil.map((a) => a.id)).toEqual(["v1.a6", "v3.a1", "vt1.a2"]);
+  expect(acil.map((a) => a.id)).toEqual(["v1.a6", "v3.a1", "vt1.a2", "at1.a2"]);
   expect(acil.filter((a) => a.beklenen === "hedef" || a.yap)).toEqual([]);
   const sira = bolumler("veterinarian", "masaustu")[0].adimlar.map((a) => a.id);
   expect(sira.indexOf("v1.a6")).toBeLessThan(sira.indexOf("v1.a7"));
