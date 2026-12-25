@@ -1,17 +1,17 @@
 {
-  "_comment": "PEMF surum TEK KAYNAGI. Elle burayi degistir, sonra build al. build_tools/sync_versions.ps1 bu degerleri hedef dosyalara yazar; build_installer.ps1 ve build_apk.ps1 basladiginda otomatik cagirir. Y370 (01-12): her yayinin TEK numarasi olur; o yayinda DEGISEN bilesen (app / launcher / mobile) bu numarayi alir, degismeyen eski numarasinda kalir (2.4.0: ucu esitlendi; 2.4.1 ve 2.4.2: ucu de degisti).",
+  "_comment": "PEMF surum TEK KAYNAGI. Elle burayi degistir, sonra build al. build_tools/sync_versions.ps1 bu degerleri hedef dosyalara yazar; build_installer.ps1 ve build_apk.ps1 basladiginda otomatik cagirir. Y370 (01-12): her yayinin TEK numarasi olur; o yayinda DEGISEN bilesen (app / launcher / mobile) bu numarayi alir, degismeyen eski numarasinda kalir (2.4.0: ucu esitlendi; 2.4.1, 2.4.2 ve 2.4.3: ucu de degisti).",
   "_kanallar": {
     "backend": "PEMF Backend + Inno installer. Hedef: VERSION -> PEMF_Backend_Setup.iss (MyAppVersion) + docs/version_info.txt",
     "launcher": "PEMF Vet Client (Tauri). Hedef: launcher/Cargo.toml, launcher/app/tauri.conf.json. Kendi kendini gunceller, git etiketi: launcher-vX.Y.Z",
     "mobile": "Android/iOS uygulamasi. Hedef: apps/ui/app.json. androidVersionCode HER YAYINDA ARTMALI (Play Store sarti), geri alinamaz.",
     "frontendOta": "Frontend OTA paketi (frontend_dist.zip). Hedef: frontend_version.json. apps/backend/servers/update_manager.py bunu karsilastirir."
   },
-  "backend": "2.4.2",
-  "launcher": "2.4.2",
+  "backend": "2.4.3",
+  "launcher": "2.4.3",
   "mobile": {
-    "name": "2.4.2",
-    "androidVersionCode": 47,
+    "name": "2.4.3",
+    "androidVersionCode": 48,
     "iosBuildNumber": "10"
   },
-  "frontendOta": "1.4.7"
+  "frontendOta": "1.4.8"
 }

@@ -34,7 +34,7 @@
     "androidRol": "Kliniğinizdeki cihaza bağlanır: seans başlatıp durdurabilir, bobin ayarlarını değiştirebilir, sensörleri izleyebilir ve hasta kayıtlarına bakabilirsiniz. Cihazın bağlı olduğu klinik bilgisayarı açık olmalıdır.",
     "androidSurumNotu": "Telefon uygulamasının sürüm numarası bilgisayar uygulamasından ayrıdır; ikisi bağımsız güncellenir.",
     "kanal": "Sürüm 2026.1",
-    "surumTarihi": "21 Ara 2026"
+    "surumTarihi": "26 Ara 2026"
   },
   "karsilastir": {
     "aiPro": "AI Pro otomatik seans",
@@ -221,10 +221,10 @@
     }
   },
   "surum": {
-    "n1": "AI Pro kayıptan sonra kendiliğinden sürmez: duraklatılır, Sürdür ya da Bitir seçilir; ACİL DURDUR AI Pro sürerken daha hızlı yanıt verir.",
-    "n2": "Eşleştirme kodu tek kullanımlık ve eşleşme cihaz başına: telefonu her cihazla bir kez yeniden eşleştirin; cihaz Wi-Fi şifresi artık cihaza özel.",
-    "n3": "Fazla ışıkta petri plakası daha sık doğru bulunur; AI Pro iletileri gerçek nedeni söyler; tezgâh ölçümleriyle yenilenen alan ayarı kalibrasyon paketiyle ayrıca yüklenir.",
-    "n4": "PDF seans raporu hasta bilgilerini ve gerçek sürümü yazar; başlatıcı internet varken paket listesi uyarısı vermez."
+    "n1": "Önemli: 2.4.2'de hasta düzenlerken değiştirilmeyen bilgiler siliniyordu; düzeldi. 2.4.2'de düzenlediğiniz hasta kartlarını kontrol edin.",
+    "n2": "Cihaz Wi-Fi'si telefonun kamerasıyla karekodla bağlanır; güncellemeden sonra şifre bir kez değişir, telefonun eşleşmesi sürer.",
+    "n3": "Ekranlar sadeleşti; adım adım tanıtımlar, kayıtlı seans ayarları ve telefon bildirimleri eklendi (telefon kilitliyken, uygulama kapalıyken ya da arkadayken gelmeyebilir).",
+    "n4": "Telefonda seans sürerken ACİL DURDUR kaydırmadan görünür; başlatıcıda duraklatılan indirme kaldığı yerden sürer."
   },
   "uyari": {
     "tibbi": "PEMF Vet, veteriner hekim gözetiminde kullanılmak üzere tasarlanmış klinik destek yazılımıdır. Akıllı teşhis ve AI analiz çıktıları bilgilendirme amaçlıdır; veteriner hekimin tıbbi teşhis, karar ve tedavisinin yerine geçmez. Otonom seans (AI Pro) özellikleri veteriner hekim sorumluluğunda kullanılır."

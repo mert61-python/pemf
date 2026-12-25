@@ -130,7 +130,7 @@ Bu bölümdeki her başarısızlık yayını durdurur.
 
 | # | Senaryo | Beklenen |
 |---|---|---|
-| 4.9 | Seans Geçmişi'nde birkaç kayıt seç, "Seçilenleri Sil" | Onay ister; yalnız seçilenler silinir |
+| 4.9 | Geçmiş › Seanslar'da "Seç" ile birkaç kayıt seç, "Seçilenleri Sil" | Onay ister; yalnız seçilenler silinir |
 | 4.10 | Seçim yaptıktan sonra **filtreyi değiştir** (seçili kayıtlar ekrandan çıksın), sil | Ekranda olmayan kayıt **silinmez**; "N kayıt ekranda değil" uyarısı çıkar |
 | 4.11 | Hasta veritabanında toplu sil | Aynı davranış; hasta + arama dizini birlikte temizlenir |
 | 4.12 | Toplu silme onayını iptal et | Hiçbir şey silinmez |
@@ -161,7 +161,7 @@ Bu bölümdeki her başarısızlık yayını durdurur.
 | 4.27 | Analiz sonucunda **uzun bir metin** (kapanma metrikleri vb.) | Üç noktayla kesilen metne **dokun** → tamamı açılır, tekrar dokun → kapanır |
 | 4.28 | Girdi fotoğrafını yükle, analiz et | Girdi fotoğrafı **kaybolmaz**; ileri/geri ile sonuç ve girdi arasında gezinilir |
 | 4.29 | Sonuç görselini büyüt (zoom) | Yakınlaşır, okunur; tam ekranda da kapatma düğmesi hep görünür |
-| 4.30 | Otomatik Mod ile seans öner | Literatürden öneri gelir; parametreler **düzenlenebilir**; "AI Modu" diye ikinci bir sekme YOK |
+| 4.30 | Seans ekranında "Hazır ayar (literatür)" ile seans öner | Literatürden öneri gelir; parametreler **düzenlenebilir**; "AI Modu" diye ikinci bir sekme YOK |
 
 ### 4E. Profiller ve sahiplik
 
@@ -287,12 +287,12 @@ Bu bölümdeki her başarısızlık yayını durdurur.
 | 7.2 | Ana ekranda bobin sayacına bak | **7 bobin** üzerinden sayar (`x / 7`); sökülü ESP slotu kart olarak çizilmez |
 | 7.3 | 7.2'nin karşıtı: ESP geri takılırsa | Slot 8 görünür olur ve payda kendiliğinden 8'e çıkar |
 | 7.4 | Seans başlat, sol alt köşeye bak | Ayrı "ACİL DURDUR" kutusu **çıkmaz** (kontrol ekranının kendi düğmesi zaten var) |
-| 7.5 | Kontrol ekranı ve Ana Ekran dışındaki bir sekmede seans sürerken | Global ACİL DURDUR **görünür** (kendi düğmesi olmayan ekranlarda korunmuş) |
+| 7.5 | Seans ekranı ve Ana Ekran dışındaki bir sekmede seans sürerken | Global ACİL DURDUR **görünür** (kendi düğmesi olmayan ekranlarda korunmuş) |
 | 7.6 | "Son 7 Gün" grafiğine bak | Eksen etiketleri tam sayı; değerler barların üstünde; toplam rozeti var |
 | 7.7 | Ayarlar'da uzun bir bilgi değerine dokun | Tamamı açılır |
 | 7.8 | AI Hub'da "kaldığın yerden devam" şeridine bak | Son analiz doğru hastayla eşleşir |
 | 7.9 | AI geçmişinde takip grafiğine bak | Aynı modül + aynı metrik, ≥2 nokta; grafiğe alınmayanlar **söylenir** |
-| 7.10 | Otomatik Mod'u kullan | Öneri gelir, parametre değiştirilebilir; "AI Modu" sekmesi yok |
+| 7.10 | Seans ekranında "Hazır ayar (literatür)"ı kullan | Öneri gelir, parametre değiştirilebilir; "AI Modu" sekmesi yok |
 | 7.11 | Seans başına paylaşım düğmesine bak | Tek düğme kaldı (PDF); ikiz "Raporu Paylaş" yok |
 | 7.12 | Türkçe karakterli hasta için PDF üret (7.15 ile birlikte) | Kutucuk yok — **kalın ve italik** başlıklar dahil |
 
@@ -307,7 +307,7 @@ Bu bölümdeki her başarısızlık yayını durdurur.
 |---|---|---|
 | 8.1 | Bobin 1-5'i uzun süre yüksek duty'de sür, sıcaklığı ölç | **Cihazda termal kesme YOK** (NTC derleme-kapılı). Yalnız süre sınırı ve operatör keser. ⚠️ Canlı üzerinde denemeyin — fantom/boş bobin |
 | 8.2 | Bobin 6-7 sıcaklığına bak | Ölçülür ve **gösterilir**; otomatik kesme yok (sahip kararı) |
-| 8.3 | Bobinlerin akım değerine bak | **Akım hiç gösterilmez** (Y154 · CH4: akım sensörü tümden kapalı, `PEMF_AKIM_OLCUMU` kapalı): Sensörler'de "Akım" satırı, Kontrol panelinde "A" okuması ve Performans Raporu bobin tablosunda "A" sütunu YOK; "Anlık Güç" gizli; akım bildirimi gelmez. Herhangi bir ekranda akım değeri (ör. 10–115 A) görünüyorsa bulgudur. *(CH4 2026-10-15. Önceki hâli TD8: bobin 6–7 "—", bobin 1–5'te doğrulanamayan akım gizli; daha önce "`0.0` gösterir".)* |
+| 8.3 | Bobinlerin akım değerine bak | **Akım hiç gösterilmez** (Y154 · CH4: akım sensörü tümden kapalı, `PEMF_AKIM_OLCUMU` kapalı): Sensörler'de "Akım" satırı, Seans ekranında "A" okuması ve Performans Raporu bobin tablosunda "A" sütunu YOK; "Anlık Güç" gizli; akım bildirimi gelmez. Herhangi bir ekranda akım değeri (ör. 10–115 A) görünüyorsa bulgudur. *(CH4 2026-10-15. Önceki hâli TD8: bobin 6–7 "—", bobin 1–5'te doğrulanamayan akım gizli; daha önce "`0.0` gösterir".)* |
 | 8.4 | Ödeme/abonelik ekranlarını dene; bir AI analizi iste | Satış **kapalı** (FREE_MODE); jeton **KOD düzeyinde kapalı** (Y194 — servis ortamında `PEMF_JETON_ENFORCED=1` olsa bile). Ücret istiyorsa ya da AI analizi jeton / bakiye yüzünden reddediliyorsa (402) bulgudur |
 | 8.5 | Uzaktan erişim (tünel) ile bağlan | Çalışır; ⚠️ `resolve_device` tazelik SQL'i canlı Supabase'e uygulanmadıysa bayat cihaz görünebilir |
 | 8.6 | Araştırma AI Pro (fantom/petri) sürüşünü dene | **Bayrak kapalı** — sürüş yok, yalnız görüntüleme. Bobin sürüyorsa bulgudur |

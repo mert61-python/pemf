@@ -6,6 +6,125 @@
 > başına değil, *birlikte* kötüdür: bir davranış değiştiğinde veteriner bunu arıza sanar, destek de
 > hangi sürümün ne yaptığını bilemez. (2026-08-09 denetimi, Tier 3.)
 
+## launcher 2.4.3 — 2026-12-26 · app 2.4.3 · mobile 2.4.3
+
+> **ÖNEMLİ — 2.4.2'de düzenlediğiniz hasta kartlarını kontrol edin:** 2.4.2'de bir hastayı düzenleyip kaydedince değiştirmediğiniz bilgiler (tür, yaş,
+> kilo, sahip, telefon, e-posta) siliniyordu; 2.4.3'te yalnız değiştirdiğiniz alan kaydedilir. Silinen bilgi güncellemeyle geri gelmez; eksik bilgiyi
+> kartta elle tamamlayın. Bunun için yedeği GERİ YÜKLEMEYİN: geri yükleme bu bilgileri getirmez ve yedekten sonra kaydedilen seansları siler.
+>
+> **Güncellemeden sonra BİR KEZ:** PEMF Vet Client'ı ilk kapatıp açışınızda cihaz Wi-Fi'sinin (PEMF-Gateway) parolası bir kez yenisiyle değişir;
+> bu Wi-Fi'ye bağlı telefonların bağlantısı bir kez düşer. Telefonu cihazın ekranındaki karekodla yeniden bağlayın: Ana Ekran › "Ayrıntı ▸" ›
+> Sistem Durumu › "Telefonu bu Wi-Fi'ye bağla". Telefonun cihazla eşleşmesi SÜRER, yeniden eşleştirmek gerekmez. Kontrol kartının yazılımı olduğu
+> gibi kalır (kart yazılmaz).
+>
+> **2.4.2 notunda iki yanlış (düzeltme):** (1) "telefonu her cihazla bir kez yeniden eşleştirin" — tek cihazla eşleşmiş telefon için gerekmiyordu;
+> 2.4.3'te eski eşleşme kod istenmeden yeni düzene taşınır. (2) "eşleştirme penceresinde klavye kod alanını ve Cihaza Bağlan'ı örtmez" — gerçek
+> telefonda klavye düğmeyi örtüyordu. 2.4.3'te eşleştirme penceresi sadeleşti: yalnız kod yazılıyor. Klavye düğmeyi örterse klavyeyi kapatıp
+> "Cihaza Bağlan"a basın.
+
+**Eski adı arayana — yeni adlar ve yerler**
+
+- **Menü:** "Kontrol" → "Seans" (araştırmada "Deney (AI Pro)") · "Akıllı Teşhis" → "Yapay zekâ" (araştırmada "Analizler", ev sahibinde "Kedim") ·
+  "Seans Geçmişi" ve "AI Geçmişi" → tek "Geçmiş" (sekmeler Seanslar / Yapay zekâ; araştırmada Seanslar / Analizler) · Sensörler, Raporlar ve Simülasyon
+  "Daha Fazla" altında · ev sahibinde "Hastalar" → "Hayvanlarım", çıkış profil menüsünde ve Ayarlar'ın sonunda.
+- **Telefonun alt menüsü:** Ana Ekran · Seans · Hastalar · Geçmiş · Daha Fazla (Yapay zekâ ve Ayarlar "Daha Fazla"da); ev sahibinde Kedim · Hayvanlarım ·
+  Geçmiş · Ayarlar.
+- **Seans ekranı:** "Otomatik" sekmesinin adı "Hazır ayar (literatür)"; ekran ilk kez bu sekmeyle açılır, sonra son kullandığınız sekme gelir. Manuel'de
+  duty ve faz kutuları "Gelişmiş ▸" altında (değer sınırları DEĞİŞMEDİ; başlıkta o anki değer yazar).
+- **ACİL DURDUR kilidi:** "Sıfırla" düğmesinin adı "Kilidi aç", bandın adı "ACİL DURDUR KİLİTLİ"; "(teyitsiz)" yerine "(cihaz durduğunu bildirmedi)"
+  yazar ve telefonda kesilmez. Kilidi açmak bobinleri başlatmaz.
+- **Ayarlar** bölümlere ayrıldı: Hesap · Cihaz bağlantısı (cihazın kendi ekranında "Telefonlar") · Bildirimler · Yedek ve veri saklama · Hakkında · Servis.
+  "Veri Taşıma (Cihaz Değişimi)" → Yedek ve veri saklama › "Yedek al / geri yükle". "Donanım Bakım ve Servis" kartı kalktı; bobin sinyallerini sıfırlama
+  Servis bölümünde.
+- **Başlatıcı:** onarma, kaldırma ve depolama işleri artık "Ayarlar" altında.
+- **Raporlar:** "Cihaz Oranı" kartı kalktı; "Dur. / Hata" kartının adı "Durdurulan / iptal".
+
+**Cihaz, telefon ve durdurma**
+
+- **Cihaz Wi-Fi'si karekodla:** cihaz ekranında "Telefonu bu Wi-Fi'ye bağla" düğmesi karekodu açar; telefonun kamerasıyla okutun. Elle yazmak için parola
+  da okunur oldu (ör. kedi-limon-bulut-elma-defne-47). Parola ekranda sürekli yazmaz.
+- **Eşleşme güncellemeden sonra sürer:** 2.4.2'ye geçişte eski eşleşme taşınmadığı için iki cihazı olan telefon ikincisiyle eşleşince ilkini
+  kaybediyordu; artık eski eşleşme ilk bağlantıda kod istenmeden taşınır. Bilgisayar yeni açıldığında telefon "Cihaz bulunamadı" yerine
+  "Cihaz hazırlanıyor…" der.
+- **Eşleşmesi kaldırılan telefon hemen kopar** (2.4.2'de uygulama kapanana dek canlı durumu almayı sürdürüyordu); öteki telefonların bağlantısı
+  etkilenmez. ACİL DURDUR eşleştirmesiz de çalışır. Hekim (operatör) kaydı artık yalnız cihazın kendi ekranından çıkarılabilir.
+- **ACİL DURDUR:** telefonda seans sürerken Ana Ekran'da kaydırmadan görünür. Kart durduğunu bildirmediğinde uygulama ve bildirim "uygulandı" ya da "seans
+  tamamlandı" demez, ne yapılacağını söyler; gözlem notu bu uyarının üstüne açılmaz.
+- **Telefon bildirimleri (Android, yeni):** seansın süresi doldu / seans kesildi / bitmesine 2 dakika kaldı, ACİL DURDUR, durdurma doğrulanamadı, kart bağlantısı koptu,
+  analiz hazır, yeni sürüm hazır. İzin seans sürmezken istenir; türler Ayarlar › Bildirimler'den seçilir. Bildirimde hasta adı yazmaz, buluta bir şey
+  gönderilmez. Uygulama açıkken seansın süresi doldu / 2 dakika kaldı / analiz hazır haberleri telefona düşmez, uygulamadaki zilde görünür. **Telefon kilitliyken,
+  uygulama kapalıyken ya da bir süredir arkadayken haber gelmeyebilir; süren seansı cihazın başında izleyin.**
+- **Telefon:** yazı boyutu, kalın yazı ya da sistem dili değişince uygulama baştan başlamaz ve Galeriden Seç çalışmayı sürdürür. Sürüm farkı bandındaki
+  "Güncelle" düğmesi indirme ve kurulumu uygulamayı kapatıp açmadan başlatır (donanım çalışırken bant görünmez, internetsizken sessiz kalır).
+
+**Seans, hastalar ve geçmiş**
+
+- **"★ Kayıtlı ayarım" (yeni):** sık kullandığınız frekans / duty / faz / süre ve bobin seçimini adıyla kaydedin, sonra geri getirin. Yüklemek seansı
+  BAŞLATMAZ; değerleri görüp Başlat'a siz basarsınız. Şablon hasta bilgisi taşımaz.
+- **Hazır ayar:** yeni hedef seçince önerilen doz gelene kadar Başlat bekler (Durdur ve ACİL DURDUR her zaman basılabilir). Hazır ayarda önerilen doz
+  alınamazsa ekranda yazar; elle değer yazmadıysanız seçim önceki hedefe döner, yazdıysanız öteki alanları denetleyin. Seçtiğiniz hedef ve doz başka
+  ekrana gidip dönünce korunur.
+- **Seans bitince** gözlem notu penceresi kendiliğinden açılmaz; seans kartının yerinde "Gözlem notu ekle (isteğe bağlı)" satırı çıkar. "Seans sürüyor"
+  satırı seansın hastasını yazar (o anda seçili hastayı değil). Bobin sürülürken bilgisayar uyumaz.
+- **Hastalar:** tür için Kedi · Köpek · Diğer, yaş yıl ya da ay olarak, kutuların üstünde kalıcı ad; "Tümünü Sil" "Seç" kipinin içinde. Hasta kartına
+  dokununca hasta sayfası açılır. Seçili hasta silinince seçim kalkar. Aynı adlı iki hayvanın seansları karışmaz; hangi hayvana ait olduğu yazılmamış
+  eski seansların sayısı söylenir.
+- **Geçmiş › Seanslar:** kayıtlar güne göre gruplu; indirme ve klasör düğmeleri "Dışa aktar ▾" menüsünde, not ve tekil silme satırdaki ⋮ içinde, bobin
+  ayrıntısı seans ayrıntısında. Arama kutusu seçili hastayla dolmaz; hasta süzgeci ayrı bir etiket olarak görünür ve kaldırılır. Yapay zekâ geçmişinde de
+  "Seç" kipi var.
+- **Ayarlar › Hesap:** kaydetmek yalnız değiştirdiğiniz alanı değiştirir. 2.4.2'de bir alanı kaydetmek araştırmacının kurum, bölüm ve akademik unvanını
+  siliyordu; silinmişse yeniden girin.
+
+**Yapay zekâ ve ev sahibi**
+
+- **Ev sahibi ekranı** baştan çizildi: ilk ekran "Kedim"; hayvan seçmeden de yüz / ses / belirti değerlendirmesi yapılır. Yüz fotoğrafında ağrı işareti
+  görülmezse "Ağrı işareti görülmedi — ancak yüz tam doğrulanamadı" yazar: bu sonuç tek başına hayvanın iyi olduğunu göstermez. "Veterinere gönder"
+  analizin PDF'ini paylaşır.
+- Yüz ya da kedi bulunamayan fotoğraf ve net olmayan ses Geçmiş'e yazılmaz; ısı kamerası görüntüsüne yüz ağrısı puanı verilmez. Hastalık sonucu Türkçe
+  adıyla ve "çok olası / olası / düşük olasılık" diye gösterilir.
+- Yara kapanma modeli hazırlanırken analiz kendiliğinden yeniden denenir; model boşta kalınca bilgisayarın belleği geri verilir.
+
+**AI Pro ve araştırma**
+
+- Araştırma AI Pro'su tek ekran: adım göstergesi kalktı; hedef listesi ve bobin tablosu katlı; öneri penceresinde tek sayı "Hedefte ≈ … mT (istenen …)".
+  Araştırmada "Yeniden Konumla" ve hazırlıktaki "Vazgeç" / "‹ Geri" kalktı: hazırlıktan "Hazırlığı durdur" ile çıkılır. "İşaretleri denetle" →
+  "İşaretleri denetle ve sürdür" (hazırlığı kendiliğinden sürdürür). Örnek seçmeden başlamak için "Örneksiz devam et". Kabin işaretleri her hazırlığın
+  başında kendiliğinden denetlenir; kabin kamerası kartı kamera seçili ve bağlıyken gizlenir.
+- Seçili kuyu ilk karede okunamazsa seans yine sürebilir (Sürdür yeterli); plaka görünüp doğrulanamazken kayıp durdurması gecikmez; araya konumlanamayan bir
+  kare girince kapatılan öneri penceresi kendiliğinden açılmaz (hedef değişince ya da konum kayınca yine açılır); tek yönlü kipte onay penceresi kuyu / kip
+  değişince doz sınırını yazar; hiç sürmemiş seansta başlık ile ayrıntı aynı şeyi söyler.
+- **Kabin kalibrasyonu kartı** günlük kullanımda tek satır; kurulum ve teknik destek işleri "Servis ›" penceresinde (sürüş sırasında kapalı, nedeni yazar);
+  kabin hiç kurulmamışsa "Kabini hazırla" adım adım kurulum açar. Bir bölümün Kaydet / Uygula'sı öteki bölümde silinen değeri geri getirmez; tek bir
+  yoklama hatasında "Örnek ayarları" kaybolmaz. Fantom boy / en kutularının ikisi de boşaltılıp Kaydet'e basılınca kayıtlı ölçü silinir; yalnız biri
+  doluysa boy ve enin birlikte girilmesi istenir, kayıtlı ölçü korunur.
+
+**Tanıtımlar (yeni)**
+
+- Başlıktaki "?" düğmesi "Tanıtımlar" listesini açar: gerçek ekranın üstünde adım adım, Türkçe ve İngilizce (veteriner, araştırma ve ev sahibi; bilgisayar ve
+  telefon). Tanıtımda cihaza sürüş komutu gitmez, kayıt yazılmaz; ACİL DURDUR gerçek kalır. Profil seçim ekranındaki "Gösterim kipi" profilleri sırayla
+  gösterir.
+
+**Başlatıcı (PEMF Vet Client)**
+
+- Duraklatılan güncelleme indirmesi "Devam et" ile kaldığı yerden sürer, "İptal" önce sorar. Güncellemeden sonraki açılışta uygulama penceresi gerçekten
+  açılana dek "Uygulama penceresi açılıyor… (biraz sürebilir)" yazar (kart yoksa 45 sn beklenmez). Güncelleme yarıda kalırsa ya da onarma / profil
+  kurulumunu iptal ederseniz, kurulum sağlamsa açık uygulama yeniden başlar; onarma ya da profil kurulumu hatayla biterse uygulamayı Başlat'la siz
+  açarsınız.
+- **Kaldırma penceresi** veri klasörünün dışındaki kayıtları da (seans CSV'leri, raporlar, yedekler) yerleriyle gösterir ve yeniden kuracaksanız
+  saklamanızı söyler.
+- Güncelleme onay kartının kısa notu ve "Güncelle" düğmesi küçük pencerede görünür kalır; dil seçici Türkçe | English; haftalık yedek hatırlatması ertelenene
+  dek kalır; başlatıcı ekranları uygulamayla aynı renklerde ve daha sade.
+
+**Telefon 2.4.3:** yukarıdaki yeni adlar, bildirimler, Tanıtımlar ve sadeleşen ekranlar telefonda da. Telefon uygulaması güncellenene dek ACİL DURDUR kilidini
+açan düğme telefonda "Sıfırla" adını taşır.
+
+**Sahibe (teknik):** uzaktan erişim tüneli ölü adreste sürekli yeni adres açmaz; boşta sürekli animasyon yok. Tezgâhta ve gerçek telefonda sınanmayı bekleyenler
+`docs/SAHA-TEST-LISTESI.md`'de. Eski frontend OTA kanalı sürümü 1.4.8 (kullanım dışı; yalnız sürüm dosyası).
+
+## app 2.4.3 — 2026-12-26 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.3 bölümünde)
+
+Paket kimliği manifestle yazılır. Tek-parça `base.zip` YAYINLANMADI.
+
 ## launcher 2.4.2 — 2026-12-21 · app 2.4.2 · mobile 2.4.2
 
 > **Düzeltme güncellemesi — iki şey BİR KEZ yapılır:** (1) telefonu her cihazla (bu bilgisayar, LattePanda) bir kez yeniden eşleştirin —

@@ -63,7 +63,7 @@ const ALTIN: Record<string, unknown> = {
  },
  "CLIENT": {
   "channel": "Sürüm 2026.1",
-  "releaseDate": "21 Ara 2026",
+  "releaseDate": "26 Ara 2026",
   "androidOs": "Android 8.0 ve üzeri · telefona doğrudan kurulur"
  },
  "MODULES": [
@@ -242,12 +242,12 @@ const ALTIN: Record<string, unknown> = {
   }
  ],
  "PATCH": {
-  "date": "21 Ara 2026",
+  "date": "26 Ara 2026",
   "notes": [
-   "AI Pro kayıptan sonra kendiliğinden sürmez: duraklatılır, Sürdür ya da Bitir seçilir; ACİL DURDUR AI Pro sürerken daha hızlı yanıt verir.",
-   "Eşleştirme kodu tek kullanımlık ve eşleşme cihaz başına: telefonu her cihazla bir kez yeniden eşleştirin; cihaz Wi-Fi şifresi artık cihaza özel.",
-   "Fazla ışıkta petri plakası daha sık doğru bulunur; AI Pro iletileri gerçek nedeni söyler; tezgâh ölçümleriyle yenilenen alan ayarı kalibrasyon paketiyle ayrıca yüklenir.",
-   "PDF seans raporu hasta bilgilerini ve gerçek sürümü yazar; başlatıcı internet varken paket listesi uyarısı vermez."
+   "Önemli: 2.4.2'de hasta düzenlerken değiştirilmeyen bilgiler siliniyordu; düzeldi. 2.4.2'de düzenlediğiniz hasta kartlarını kontrol edin.",
+   "Cihaz Wi-Fi'si telefonun kamerasıyla karekodla bağlanır; güncellemeden sonra şifre bir kez değişir, telefonun eşleşmesi sürer.",
+   "Ekranlar sadeleşti; adım adım tanıtımlar, kayıtlı seans ayarları ve telefon bildirimleri eklendi (telefon kilitliyken, uygulama kapalıyken ya da arkadayken gelmeyebilir).",
+   "Telefonda seans sürerken ACİL DURDUR kaydırmadan görünür; başlatıcıda duraklatılan indirme kaldığı yerden sürer."
   ]
  },
  "COMPARE": [
