@@ -1,7 +1,7 @@
 {
   "adim": {
     "a1": {
-      "aciklama": "Download the small installer (about 3 MB) from our site and install it in a few clicks. A PEMF Vet shortcut is added to your desktop."
+      "aciklama": "Download the installer from our site and install it in a few clicks. A PEMF Vet shortcut is added to your desktop."
     },
     "a2": {
       "aciklama": "The launcher you installed downloads and installs the actual PEMF Vet app — including the AI models and device software — for you. All you need to do is wait.",
@@ -212,7 +212,7 @@
       "q": "What is the difference between Pro and Pro+?"
     },
     "program": {
-      "a": "We call the small installer you download from the site the “launcher” (the downloaded file is named PEMFVetClient-Setup-….exe). You complete the installation in a few clicks; when the program opens, it downloads and installs the actual PEMF Vet app — including the AI models and device software — for you, and when it finishes you open it with “Start”. It also brings later updates; you never download a file again.",
+      "a": "We call the installer you download from the site the “launcher” (the downloaded file is named PEMFVetClient-Setup-….exe). You complete the installation in a few clicks; when the program opens, it downloads and installs the actual PEMF Vet app — including the AI models and device software — for you, and when it finishes you open it with “Start”. It also brings later updates; you never download a file again.",
       "q": "What exactly is the program I downloaded?"
     },
     "telefon": {
@@ -221,8 +221,8 @@
     }
   },
   "surum": {
-    "n1": "Important: in 2.4.2, editing a patient erased the details that were not changed; fixed. Check the patient cards you edited in 2.4.2.",
-    "n2": "The device Wi-Fi connects with the phone's camera via a QR code; after the update the password changes once and phone pairing stays.",
+    "n1": "Important: in versions 1.9.37 – 2.4.2 (both included; since 30 August 2026), editing a patient erased the details that were not changed, including the name; fixed. Check the patient cards you edited before 2.4.3.",
+    "n2": "The device Wi-Fi connects with the phone's camera via a QR code; after the update the Wi-Fi password changes once and phone pairing stays.",
     "n3": "Simpler screens; step-by-step tours, saved session settings and phone notifications were added (they may not arrive while the phone is locked, or when the app is closed or in the background).",
     "n4": "On the phone, EMERGENCY STOP is visible during a session without scrolling; in the launcher a paused download continues where it left off."
   },

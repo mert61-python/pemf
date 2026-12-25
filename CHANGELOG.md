@@ -8,9 +8,12 @@
 
 ## launcher 2.4.3 — 2026-12-26 · app 2.4.3 · mobile 2.4.3
 
-> **ÖNEMLİ — 2.4.2'de düzenlediğiniz hasta kartlarını kontrol edin:** 2.4.2'de bir hastayı düzenleyip kaydedince değiştirmediğiniz bilgiler (tür, yaş,
-> kilo, sahip, telefon, e-posta) siliniyordu; 2.4.3'te yalnız değiştirdiğiniz alan kaydedilir. Silinen bilgi güncellemeyle geri gelmez; eksik bilgiyi
-> kartta elle tamamlayın. Bunun için yedeği GERİ YÜKLEMEYİN: geri yükleme bu bilgileri getirmez ve yedekten sonra kaydedilen seansları siler.
+> **ÖNEMLİ — 2.4.3'ten önce düzenlediğiniz hasta kartlarını kontrol edin:** 30 Ağustos 2026'dan (1.9.37) 2.4.2'ye kadarki sürümlerde (2.4.2 dahil) bir
+> hastayı düzenleyip kaydedince değiştirmediğiniz bilgiler (ad, tür, ırk, yaş, kilo, sahip, telefon, e-posta) siliniyordu; 2.4.3'te yalnız
+> değiştirdiğiniz alan kaydedilir. Silinen bilgi güncellemeyle geri gelmez; eksik bilgiyi kartta elle tamamlayın. Listede adı boş görünen kart için yeni
+> kart açmayın, adını yeniden yazın. Bunun için yedeği GERİ YÜKLEMEYİN: geri yükleme bu bilgileri getirmez ve yedekten sonra kaydedilen seansları siler.
+> Telefondan düzenliyorsanız önce bilgisayardaki PEMF Vet'i 2.4.3'e güncelleyin: bilgisayar eski sürümdeyken telefondan düzenlemek öteki bilgileri
+> silmeyi sürdürür.
 >
 > **Güncellemeden sonra BİR KEZ:** PEMF Vet Client'ı ilk kapatıp açışınızda cihaz Wi-Fi'sinin (PEMF-Gateway) parolası bir kez yenisiyle değişir;
 > bu Wi-Fi'ye bağlı telefonların bağlantısı bir kez düşer. Telefonu cihazın ekranındaki karekodla yeniden bağlayın: Ana Ekran › "Ayrıntı ▸" ›
@@ -19,8 +22,8 @@
 >
 > **2.4.2 notunda iki yanlış (düzeltme):** (1) "telefonu her cihazla bir kez yeniden eşleştirin" — tek cihazla eşleşmiş telefon için gerekmiyordu;
 > 2.4.3'te eski eşleşme kod istenmeden yeni düzene taşınır. (2) "eşleştirme penceresinde klavye kod alanını ve Cihaza Bağlan'ı örtmez" — gerçek
-> telefonda klavye düğmeyi örtüyordu. 2.4.3'te eşleştirme penceresi sadeleşti: yalnız kod yazılıyor. Klavye düğmeyi örterse klavyeyi kapatıp
-> "Cihaza Bağlan"a basın.
+> telefonda klavye düğmeyi örtüyordu. 2.4.3'te eşleştirme penceresi sadeleşti: yalnız kod yazılıyor. "Cihaza Bağlan" artık
+> klavyenin üstünde kalır.
 
 **Eski adı arayana — yeni adlar ve yerler**
 
@@ -72,8 +75,8 @@
 - **Geçmiş › Seanslar:** kayıtlar güne göre gruplu; indirme ve klasör düğmeleri "Dışa aktar ▾" menüsünde, not ve tekil silme satırdaki ⋮ içinde, bobin
   ayrıntısı seans ayrıntısında. Arama kutusu seçili hastayla dolmaz; hasta süzgeci ayrı bir etiket olarak görünür ve kaldırılır. Yapay zekâ geçmişinde de
   "Seç" kipi var.
-- **Ayarlar › Hesap:** kaydetmek yalnız değiştirdiğiniz alanı değiştirir. 2.4.2'de bir alanı kaydetmek araştırmacının kurum, bölüm ve akademik unvanını
-  siliyordu; silinmişse yeniden girin.
+- **Ayarlar › Hesap:** kaydetmek yalnız değiştirdiğiniz alanı değiştirir. Önceki sürümlerde bir alanı kaydetmek araştırmacının kurum, bölüm ve akademik
+  unvanını siliyordu; silinmişse yeniden girin.
 
 **Yapay zekâ ve ev sahibi**
 
@@ -108,8 +111,8 @@
 
 - Duraklatılan güncelleme indirmesi "Devam et" ile kaldığı yerden sürer, "İptal" önce sorar. Güncellemeden sonraki açılışta uygulama penceresi gerçekten
   açılana dek "Uygulama penceresi açılıyor… (biraz sürebilir)" yazar (kart yoksa 45 sn beklenmez). Güncelleme yarıda kalırsa ya da onarma / profil
-  kurulumunu iptal ederseniz, kurulum sağlamsa açık uygulama yeniden başlar; onarma ya da profil kurulumu hatayla biterse uygulamayı Başlat'la siz
-  açarsınız.
+  kurulumunu iptal ederseniz, kurulum sağlamsa açık uygulama yeniden başlar; onarma ya da profil kurulumu hatayla biterse uygulamayı başlatıcının ana
+  düğmesiyle ("Başlat" ya da "Uygulamaya dön") yeniden açın.
 - **Kaldırma penceresi** veri klasörünün dışındaki kayıtları da (seans CSV'leri, raporlar, yedekler) yerleriyle gösterir ve yeniden kuracaksanız
   saklamanızı söyler.
 - Güncelleme onay kartının kısa notu ve "Güncelle" düğmesi küçük pencerede görünür kalır; dil seçici Türkçe | English; haftalık yedek hatırlatması ertelenene
@@ -118,8 +121,8 @@
 **Telefon 2.4.3:** yukarıdaki yeni adlar, bildirimler, Tanıtımlar ve sadeleşen ekranlar telefonda da. Telefon uygulaması güncellenene dek ACİL DURDUR kilidini
 açan düğme telefonda "Sıfırla" adını taşır.
 
-**Sahibe (teknik):** uzaktan erişim tüneli ölü adreste sürekli yeni adres açmaz; boşta sürekli animasyon yok. Tezgâhta ve gerçek telefonda sınanmayı bekleyenler
-`docs/SAHA-TEST-LISTESI.md`'de. Eski frontend OTA kanalı sürümü 1.4.8 (kullanım dışı; yalnız sürüm dosyası).
+**Sahibe (teknik):** uzaktan erişim tüneli ölü adreste sürekli yeni adres açmaz; boşta sürekli animasyon yok. Eski frontend OTA kanalı sürümü 1.4.8 (kullanım dışı;
+yalnız sürüm dosyası).
 
 ## app 2.4.3 — 2026-12-26 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.3 bölümünde)
 

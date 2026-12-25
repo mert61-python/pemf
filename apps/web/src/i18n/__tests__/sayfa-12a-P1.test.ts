@@ -111,7 +111,7 @@ const HOME: Cift[] = [
   [`Sürüm ${CLIENT.version} · ${CLIENT.downloads.windows.sizeMB} MB kurulum`, `Version ${CLIENT.version} · ${CLIENT.downloads.windows.sizeMB} MB installer`],
   ['Nasıl çalışır', 'How it works'],
   ['Tek indirme, gerisi otomatik', 'One download, the rest is automatic'],
-  ['Küçük bir kurulum dosyası indirirsiniz; uygulamayı, modelleri ve güncellemeleri o getirir.', 'You download a small installer; it fetches the app, the models and the updates.'],
+  ['Bir kurulum dosyası indirirsiniz; uygulamayı, modelleri ve güncellemeleri o getirir.', 'You download one installer; it fetches the app, the models and the updates.'],
   ['Klinik için tasarlandı', 'Built for the clinic'],
   ['Cihaz bağlantısından yapay zekâ teşhisine kadar her şey tek uygulamada.', 'From device connection to AI diagnosis, everything in one app.'],
   ['Kurulum profilleri', 'Installation profiles'],

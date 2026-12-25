@@ -14537,7 +14537,15 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Küçük bir kurulum dosyası indirirsiniz; uygulamayı, modelleri ve güncellemeleri o getirir.",
+     "sonra": [
+      "ana.nasil.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — R4a23-MET-4 (Y745): kurulum dosyası 287 MB; 'küçük' / 'yaklaşık 3 MB' yanlıştı, kaldırıldı (R243 R3)"
+    }
+   ],
    "not": "I18N-0 pilotu KISMİ (başlık / menü anahtarları) — kalanı bekliyor"
   },
   "apps/web/src/pages/NotFound.tsx": {
@@ -15014,6 +15022,20 @@
     }
    ],
    "birlesikIstisna": [
+    {
+     "once": "Sitemizden küçük kurulum dosyasını (yaklaşık 3 MB) indirip birkaç tıkla kurun. Masaüstünüze PEMF Vet kısayolu eklenir.",
+     "sonra": [
+      "icerik.adim.a1.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — R4a23-MET-4 (Y745): kurulum dosyası 287 MB; 'küçük' / 'yaklaşık 3 MB' yanlıştı, kaldırıldı (R243 R3)"
+    },
+    {
+     "once": "Siteden indirdiğiniz küçük kurulum dosyasına “başlatıcı” diyoruz (indirilen dosyanın adı PEMFVetClient-Setup-…exe’dir). Kurulumu birkaç tıkla tamamlarsınız; program açıldığında asıl PEMF Vet uygulamasını — yapay zekâ modelleri ve cihaz yazılımı dahil — sizin için indirip kurar, bitince “Başlat” ile açarsınız. Sonraki güncellemeleri de o getirir; siz bir daha dosya indirmezsiniz.",
+     "sonra": [
+      "icerik.sss.program.a"
+     ],
+     "gerekce": "TR DEĞİŞTİ — R4a23-MET-4 (Y745): kurulum dosyası 287 MB; 'küçük' / 'yaklaşık 3 MB' yanlıştı, kaldırıldı (R243 R3)"
+    },
     {
      "once": "10 Ekim 2026",
      "sonra": [

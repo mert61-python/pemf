@@ -7,7 +7,7 @@
     "vurgu": "Download PEMF Vet"
   },
   "nasil": {
-    "aciklama": "You download a small installer; it fetches the app, the models and the updates.",
+    "aciklama": "You download one installer; it fetches the app, the models and the updates.",
     "baslik": "One download, the rest is automatic",
     "rozet": "How it works"
   },

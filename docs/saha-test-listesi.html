@@ -516,8 +516,9 @@
           ["8.3", "Bobinlerin akım değerine bak", "<b>Akım hiç gösterilmez</b> (Y154 · CH4: akım sensörü tümden kapalı, <code>PEMF_AKIM_OLCUMU</code> kapalı): Sensörler'de \"Akım\" satırı, Seans ekranında \"A\" okuması ve Performans Raporu bobin tablosunda \"A\" sütunu YOK; \"Anlık Güç\" gizli; akım bildirimi gelmez. Herhangi bir ekranda akım değeri (ör. 10–115 A) görünüyorsa bulgudur. *(CH4 2026-10-15. Önceki hâli TD8: bobin 6–7 \"—\", bobin 1–5'te doğrulanamayan akım gizli; daha önce \"<code>0.0</code> gösterir\".)*"],
           ["8.4", "Ödeme/abonelik ekranlarını dene; bir AI analizi iste", "Satış <b>kapalı</b> (FREE_MODE); jeton <b>KOD düzeyinde kapalı</b> (Y194 — servis ortamında <code>PEMF_JETON_ENFORCED=1</code> olsa bile). Ücret istiyorsa ya da AI analizi jeton / bakiye yüzünden reddediliyorsa (402) bulgudur"],
           ["8.5", "Uzaktan erişim (tünel) ile bağlan", "Çalışır; ⚠️ <code>resolve_device</code> tazelik SQL'i canlı Supabase'e uygulanmadıysa bayat cihaz görünebilir"],
-          ["8.6", "Araştırma AI Pro (fantom/petri) sürüşünü dene", "<b>Bayrak kapalı</b> — sürüş yok, yalnız görüntüleme. Bobin sürüyorsa bulgudur"],
+          ["8.6", "Araştırma AI Pro'da <b>fantom</b> sürüşünü dene (bobinin üstünde yalnız fantom)", "Sürüş <b>AÇIK</b> (Y422): düzlem kalibrasyonu yapılmışsa öneriyi onaylayıp Başlat'a basınca bobinler GERÇEKTEN sürülür (duty en çok %50). Kalibrasyon yoksa başlamaz ve nedenini yazar. Kalibrasyonsuz sürüyorsa bulgudur"],
           ["8.7", "Güncelleme/sürüm bandına bak", "Yayın <b>donduruldu</b>: yeni sürüm gelmemeli"],
+          ["8.8", "Araştırma AI Pro'da <b>petri</b> sürüşünü dene", "Yalnız <code>PEMF_ARASTIRMA_AIPRO</code> bayrağı açık kurulumda sürer; kapalıysa (varsayılan) sürüş yok, yalnız görüntüleme. Bayrak kapalıyken bobin sürüyorsa bulgudur"],
         ]},
       ]
     },

@@ -196,7 +196,7 @@ const ALTIN: Record<string, unknown> = {
   {
    "step": "01",
    "title": "PEMF Vet’i indirin",
-   "desc": "Sitemizden küçük kurulum dosyasını (yaklaşık 3 MB) indirip birkaç tıkla kurun. Masaüstünüze PEMF Vet kısayolu eklenir."
+   "desc": "Sitemizden kurulum dosyasını indirip birkaç tıkla kurun. Masaüstünüze PEMF Vet kısayolu eklenir."
   },
   {
    "step": "02",
@@ -244,8 +244,8 @@ const ALTIN: Record<string, unknown> = {
  "PATCH": {
   "date": "26 Ara 2026",
   "notes": [
-   "Önemli: 2.4.2'de hasta düzenlerken değiştirilmeyen bilgiler siliniyordu; düzeldi. 2.4.2'de düzenlediğiniz hasta kartlarını kontrol edin.",
-   "Cihaz Wi-Fi'si telefonun kamerasıyla karekodla bağlanır; güncellemeden sonra şifre bir kez değişir, telefonun eşleşmesi sürer.",
+   "Önemli: 1.9.37 – 2.4.2 sürümlerinde (ikisi de dahil; 30 Ağustos 2026'dan beri) hasta düzenlerken değiştirilmeyen bilgiler, ad da içinde, siliniyordu; düzeldi. 2.4.3'ten önce düzenlediğiniz hasta kartlarını kontrol edin.",
+   "Cihaz Wi-Fi'si telefonun kamerasıyla karekodla bağlanır; güncellemeden sonra Wi-Fi şifresi bir kez değişir, telefonun eşleşmesi sürer.",
    "Ekranlar sadeleşti; adım adım tanıtımlar, kayıtlı seans ayarları ve telefon bildirimleri eklendi (telefon kilitliyken, uygulama kapalıyken ya da arkadayken gelmeyebilir).",
    "Telefonda seans sürerken ACİL DURDUR kaydırmadan görünür; başlatıcıda duraklatılan indirme kaldığı yerden sürer."
   ]
@@ -354,7 +354,7 @@ const ALTIN: Record<string, unknown> = {
  "FAQ": [
   {
    "q": "İndirdiğim program tam olarak nedir?",
-   "a": "Siteden indirdiğiniz küçük kurulum dosyasına “başlatıcı” diyoruz (indirilen dosyanın adı PEMFVetClient-Setup-…exe’dir). Kurulumu birkaç tıkla tamamlarsınız; program açıldığında asıl PEMF Vet uygulamasını — yapay zekâ modelleri ve cihaz yazılımı dahil — sizin için indirip kurar, bitince “Başlat” ile açarsınız. Sonraki güncellemeleri de o getirir; siz bir daha dosya indirmezsiniz."
+   "a": "Siteden indirdiğiniz kurulum dosyasına “başlatıcı” diyoruz (indirilen dosyanın adı PEMFVetClient-Setup-…exe’dir). Kurulumu birkaç tıkla tamamlarsınız; program açıldığında asıl PEMF Vet uygulamasını — yapay zekâ modelleri ve cihaz yazılımı dahil — sizin için indirip kurar, bitince “Başlat” ile açarsınız. Sonraki güncellemeleri de o getirir; siz bir daha dosya indirmezsiniz."
   },
   {
    "q": "Neden doğrudan uygulamayı indirmiyorum?",
