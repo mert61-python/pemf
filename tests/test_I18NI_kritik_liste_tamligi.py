@@ -56,6 +56,8 @@ EKSIK = [
     # INC-D-71 (Y705): tanıtım kipi (cihaz ÇALIŞMAZ) + ACİL DURDUR kilidi durumu — eylemi / güvenlik durumunu tek başına söyleyen satırlar
     ("arayuz", "ogretici.serit"),
     ("arayuz", "ogretici.engel.mandal"),
+    # INC-D-81 (4) (Y709'un kalanı): tanıtım sürerken ACİL DURDUR — "gönderildi" der, "uygulandı" DEMEZ
+    ("arayuz", "ogretici.kapanis.acilDurdur"),
     ("arayuz", "ana.cihaz.kilitli"),
     # Seans sürerken güncelleme / onarım / kaldırma engeli — arayüz eşi `guncelleme.bilgi.seansSuruyor` LİSTEDE
     ("sunucu", "guncelleme.apply.tedaviSuruyor"),
@@ -101,3 +103,14 @@ def test_mandal_bandi_yalniz_guvenlik_anahtarlari():
     assert {"guvenlik.mandal.sifirla", "guvenlik.mandal.baslik"} <= anahtarlar, anahtarlar
     yabanci = sorted(a for a in anahtarlar if not a.startswith("guvenlik."))
     assert not yabanci, f"mandal bandı başka ekranın anahtarını kullanıyor: {yabanci}"
+
+
+def test_KRITIK_INCD81_tanitim_kapanisi_ACIL_DURDUR_iki_dilde_gonderildi_der():
+    """XS-1: TR metnini yalnız bir jest testi kilitliyordu, EN metnini kilitleyen test yoktu."""
+    beklenen = {
+        "tr": "ACİL DURDUR gönderildi — tanıtım durdu. Sonucu ekrandan izleyin.",
+        "en": "EMERGENCY STOP sent — the tour stopped. Check the result on screen.",
+    }
+    for dil, metin in beklenen.items():
+        kat = json.loads((KOK / "apps" / "ui" / "src" / "i18n" / dil / "ogretici.json").read_text(encoding="utf-8"))
+        assert kat["kapanis"]["acilDurdur"] == metin, dil

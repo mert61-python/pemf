@@ -3861,6 +3861,13 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "ogretici.kapanis.acilDurdur",
+   "tur": "estop",
+   "kaynak": "apps/ui/src/ogretici/OgreticiKatmani.tsx",
+   "aciklama": "INC-D-81 (4) (Y709 kalanı): tanıtım ACİL DURDUR ile kapandı — komut GÖNDERİLDİ, sonucu ekrandan izlenir (uygulandı demez)"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "ogretici.engel.mandal",
    "tur": "donanim",
    "kaynak": "apps/ui/src/ogretici/engelMetni.ts",
