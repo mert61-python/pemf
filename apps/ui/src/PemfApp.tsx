@@ -180,10 +180,10 @@ export function hesapAnahtari(eposta: string | null | undefined): string {
 }
 
 
-/** `OperatorProvider`'a canlı seans durumunu geçirir (kilit ertelemesi için). */
+/** `OperatorProvider`'a canlı seans durumunu geçirir (kilit ertelemesi için). INC-A-71 (3): GERÇEK seans — tanıtımın örneği kilidi ertelemez. */
 function OperatorKapsayici({ children }: { children: React.ReactNode }) {
-  const { snapshot } = useLiveData();
-  const seansAktif = !!snapshot?.activeTreatment?.isActive;
+  const { snapshot, gercekSnapshot } = useLiveData();
+  const seansAktif = !!(gercekSnapshot ?? snapshot)?.activeTreatment?.isActive;
   return <OperatorProvider sessionActive={seansAktif}>{children}</OperatorProvider>;
 }
 
