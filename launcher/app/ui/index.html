@@ -2765,6 +2765,7 @@
         $("inst-title").textContent = t().instStart; indet(true); $("status").textContent = t().starting;
         try {
           await invoke("start_installed");
+          backendDurduruldu = false; // INC-C-35 (4): arka uç yeniden açıldı — duraklatılmış akıştan kalan bayrak sonraki BAĞIMSIZ hatada uygulamayı başlatmasın
           show("s-ready");
           // KULLANICI BILDIRIMI 2026-08-06: uygulama ACIKKEN client yine "Baslat" gosteriyordu →
           // kullanici uygulamanin calisip calismadigini anlayamiyor, tekrar basiyordu (ve eskiden
@@ -3142,6 +3143,7 @@
       $("btn-forgot").onclick = () => invoke("open_url", { url: WEB + "forgot" }).catch(() => openWeb());
       $("btn-signup").onclick = () => invoke("open_url", { url: WEB + "register" }).catch(() => openWeb());
       $("btn-logout").onclick = () => askConfirm(t().logoutTitle, t().logoutBody, async () => {
+        backendDurduruldu = false; // INC-C-35 (4): çıkış yarım akışı bırakır; sonraki oturumun hatası uygulamayı kendiliğinden açmasın
         try { const st = await invoke("auth_logout"); setAuthUi(st); } catch (e) { fail(e); }
         clearNotice(); $("login-email").value = ""; $("login-pass").value = "";
         show("s-login");

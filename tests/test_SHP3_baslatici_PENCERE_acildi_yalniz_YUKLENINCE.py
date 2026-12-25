@@ -739,3 +739,42 @@ def test_KRITIK_INC_C35_ONAR_acilimin_ORTASINDA_iptal_edildiyse_ortam_YENIDEN_ok
   coz("repair", {{ status: "cancelled" }}); await akis; await bekle(); OUT.ekran = EKRAN; OUT.busy = busy;
 """
     assert _kos(s, tmp_path) == {"ekran": ekran, "busy": False}
+
+
+# INC-C-35 (4) (C:G5b-7): bayrak yalnız DURAKLATILMIŞKEN true kalır; o arada kullanıcı "Başlat"la uygulamayı kendisi açtıysa ya da çıkış yaptıysa
+# duraklatılan akışın borcu biter — sonraki BAĞIMSIZ turun durdurmadan önceki reddi (kilit) çalışan uygulamayı yeniden başlatıp öne atmaz.
+_BAYRAK = r"""
+  manifestRaw = '{"m":1}'; CEVAP.repair = "ertele"; CEVAP.start_installed = "ertele"; CEVAP.app_window_open = true;
+  CEVAP.kendiliginden_baslatilabilir = true; __CIKIS_YANITI__
+  const say = () => KAYIT.cagri.filter((c) => c === "start_installed").length;
+  const akis = doRepair(); await bekle(); coz("repair", { status: "paused" }); await akis; await bekle(); OUT.duraklat = [say(), EKRAN];
+  EKRAN = "s-ready"; __ARA__; await bekle();
+  const once = say(); EKRAN = "s-ready"; doRepair(); await bekle(); reddet("repair", "kilit"); await bekle(); OUT.sonra = say() - once;
+"""
+_BASLAT_ADIMI = '$("btn-start").onclick(); await bekle(); %s("start_installed", "yanit")'
+
+
+@_node_gerek
+@pytest.mark.parametrize(
+    ("ara", "yanit", "beklenen"),
+    [
+        (_BASLAT_ADIMI % "coz", "", 0),  # Başlat BAŞARILI
+        ('$("btn-logout").onclick(); await KAYIT.onay[0].cb(); authed = true', "", 0),
+        (
+            '$("btn-logout").onclick(); await KAYIT.onay[0].cb(); authed = true',
+            'CEVAP.auth_logout = new Error("ag");',
+            0,
+        ),
+        (_BASLAT_ADIMI % "reddet", "", 1),  # Başlat DÜŞTÜ → arka uç hâlâ kapalı: borç sürer
+        ("", "", 1),
+    ],
+    ids=["baslat_basarili", "cikis", "cikis_aginda_hata", "baslat_dustu", "karsit"],
+)
+def test_KRITIK_INC_C35_bayrak_BASARILI_Baslat_ve_CIKISTA_duser(tmp_path, ara, yanit, beklenen):
+    h = d.ham()
+    i = h.index('$("btn-logout").onclick = () => askConfirm(')
+    cikis = "function setAuthUi() {}\n" + h[i : h.index("{ danger: true });", i) + len("{ danger: true });")]
+    s = _BAYRAK.replace("__ARA__", ara).replace("__CIKIS_YANITI__", yanit)
+    out = d.kos(_GOZ + s, [*_parcalar(), cikis], tmp_path, ad="c35bayrak")
+    assert out["duraklat"] == [0, "s-install"], f"düzenek duraklatmayı kuramadı: {out}"
+    assert out["sonra"] == beklenen, f"INC-C-35 (4): bağımsız turun reddinden sonra başlatma sayısı yanlış: {out}"
