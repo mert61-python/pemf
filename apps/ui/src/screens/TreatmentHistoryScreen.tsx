@@ -982,7 +982,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.success,
   },
-  kaydedildiYazi: { color: colors.text, fontSize: typography.small, flexShrink: 1, flexGrow: 1, flexBasis: rs(180) },
+  // INC-A-79 (3): en az genişlik yoksa dar bantta 130 birime sıkışıp 3. satırı kesiliyordu (`numberOfLines={2}`); varken düğme alt satıra iner.
+  kaydedildiYazi: { color: colors.text, fontSize: typography.small, flexShrink: 1, flexGrow: 1, flexBasis: rs(180), minWidth: rs(180) },
   suzgecCipi: {
     alignSelf: "flex-start",
     maxWidth: "100%",

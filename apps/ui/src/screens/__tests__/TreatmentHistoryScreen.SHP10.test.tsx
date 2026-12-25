@@ -44,7 +44,7 @@ import React from "react";
 import i18n from "i18next";
 
 import { TreatmentHistoryScreen, gunGruplari, seansDegerOzeti, seansSureMetni } from "@/screens/TreatmentHistoryScreen";
-import { colors, touch } from "@/theme/tokens";
+import { colors, rs, touch } from "@/theme/tokens";
 import { csvIndir, digerMenusunuAc, disaAktarMenusunuAc, notuDuzenle, pdfIndir } from "./gecmisEkraniAparati";
 import { stil } from "./hastaEkraniAparati";
 import { profilSozlugu } from "@/utils/profilSozlugu";
@@ -205,6 +205,16 @@ describe("SHP-10 — üst şerit iki düğme + Dışa aktar menüsü", () => {
     expect(within(u.getByTestId("gecmis-kaydedildi")).getByText(T("seans.indir.raporlaraKaydedildiYalin", { ad: "PEMF_Rapor_1.pdf" }))).toBeTruthy();
     await act(async () => { fireEvent.press(u.getByTestId("gecmis-kaydedildi-klasor")); });
     expect(mockApiPost).toHaveBeenCalledWith("/history/raporlar_klasoru/ac", {}, null);
+  });
+
+  it("KRİTİK (INC-A-79 (3)): 'Kaydedildi' yazısı dar bantta sıkışıp KESİLMEZ — en az genişliği var, sığmayınca düğme alt satıra iner", async () => {
+    // Yoga: saran satırda esneyen TEK öğenin tabanı 0 → satır hiç kırılmıyor, yazı 130 birime iniyor (3 satır; `numberOfLines={2}` keser).
+    mockIndir.mockImplementation(async (_u: string, _a: string, _t: unknown, sec?: { kaydedildi?: (ad: string) => void }) => sec?.kaydedildi?.("PEMF_Rapor_1.pdf"));
+    const u = await ekran([SEANS(1, "Tekir")]);
+    await act(async () => { fireEvent.press(u.getByLabelText(T("seans.gecmis.pdfEtiketi"))); });
+    const yazi = within(u.getByTestId("gecmis-kaydedildi")).getByText(T("seans.indir.raporlaraKaydedildiYalin", { ad: "PEMF_Rapor_1.pdf" }));
+    expect(stil(yazi)).toMatchObject({ minWidth: rs(180), flexBasis: rs(180), flexGrow: 1, flexShrink: 1 });
+    expect(stil(u.getByTestId("gecmis-kaydedildi"))).toMatchObject({ flexDirection: "row", flexWrap: "wrap" });
   });
 
   it("KARŞIT: telefon / uzak istemci (backend bu makinede değil) menüde klasör satırı YOK; PDF / Excel VAR", async () => {
