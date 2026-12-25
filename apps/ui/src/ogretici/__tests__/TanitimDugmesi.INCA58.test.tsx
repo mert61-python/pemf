@@ -8,7 +8,8 @@ jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockGercek })
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigateTo: jest.fn(), setSelectedPatient: jest.fn() }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", setUserMode: jest.fn() }) }));
 jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => ({ isCompact: false }) }));
-jest.mock("@/hooks/useDonanimCalisiyor", () => ({ useDonanimCalisiyor: () => false }));
+let mockCalisiyor = false;
+jest.mock("@/hooks/useDonanimCalisiyor", () => ({ useDonanimCalisiyor: () => mockCalisiyor }));
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api", bridgeBaseUrl: "http://127.0.0.1:8000/api" } }));
 const mockTost = jest.fn();
 jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => mockTost(...a) }));
@@ -54,6 +55,7 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   defteriBosalt();
   mockGercek = { snapshot: {}, donanimBelirsiz: false };
+  mockCalisiyor = false;
   [mockTost, onListe, onKapat].forEach((f) => f.mockClear());
   bolum("v1", ["control"]);
   bolum("v2", ["patients", "dashboard"]);
@@ -130,6 +132,21 @@ describe("Tanıtımlar listesi", () => {
     expect(u.getByTestId("ogretici-liste-v1").props.accessibilityState).toEqual({ disabled: true });
     fireEvent.press(u.getByTestId("ogretici-liste-v1"));
     expect(tanitimDeposu.acikMi()).toBe(false);
+  });
+
+  it.each<[string, () => void]>([
+    ["bobin sürülmeye başlarsa", () => { mockCalisiyor = true; }],
+    ["bobin durumu bilinmez olursa", () => { mockGercek = { snapshot: {}, donanimBelirsiz: true }; }],
+    ["durdurma teyitsiz kalırsa", () => { mockGercek = { snapshot: { estopTeyit: { teyitli: false, calisiyordu: true } }, donanimBelirsiz: false }; }],
+  ])("KRİTİK (INC-D-68): telefonda liste açıkken %s pencere ÇİZİLMEZ, kapanır, nedeni söylenir (ACİL DURDUR'u örtmez)", async (_ad, kur) => {
+    const u = await ciz({ acik: true });
+    expect(u.queryAllByTestId("ogretici-liste")).toHaveLength(1); // karşıt: boştayken açık
+    expect(onKapat).not.toHaveBeenCalled();
+    kur();
+    await act(async () => u.rerender(<Agac acik />));
+    expect(u.queryAllByTestId("ogretici-liste")).toHaveLength(0);
+    expect(onKapat).toHaveBeenCalled();
+    expect(mockTost.mock.calls).toEqual([["Bobinler sürülürken ya da durumları bilinmezken bu pencere kapalı kalır — ACİL DURDUR ekranda görünür kalmalı.", "info"]]);
   });
 
   it("Kapat düğmesi ve dışına dokunma kapatır; kartın içine dokunma KAPATMAZ", async () => {

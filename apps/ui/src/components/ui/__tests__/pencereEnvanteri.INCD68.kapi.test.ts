@@ -24,6 +24,7 @@ const KARARLAR: Record<string, [number, Karar]> = {
   "screens/SettingsScreen.tsx": [1, "korumali"],
   "components/domain/KabinServisi.tsx": [1, "korumali"],
   "components/domain/KabinKurulumSihirbazi.tsx": [1, "korumali"],
+  "ogretici/TanitimlarPenceresi.tsx": [1, "korumali"],
   "components/domain/HesapMenusu.tsx": [1, "kendi"],
   "components/ui/ScrollableModalCard.tsx": [1, { gerekce: "ortak kart kabuğu — kararı çağıran verir (her çağıran bu tabloda)" }],
   "components/ui/OnayPenceresiSaglayici.tsx": [1, { gerekce: `onay / uyarı penceresi — yalnız web'e takılı köprü; native'de Alert · ${ESKI}` }],
