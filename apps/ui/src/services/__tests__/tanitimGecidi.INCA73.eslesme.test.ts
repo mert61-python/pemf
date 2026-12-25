@@ -17,7 +17,7 @@ jest.mock("@/services/toastBridge", () => ({ emitToast: () => true }));
 
 import { apiGet, apiPost } from "@/services/apiClient";
 import { performEmergencyStop } from "@/services/emergencyStop";
-import { ESLESMEMIS_KODU, eslesmeTamam } from "@/services/eslesmeDurumu";
+import { ESLESMEMIS_KODU, ESLESMEMIS_TEKRAR_MS, eslesmeTamam } from "@/services/eslesmeDurumu";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 
 const DIL = { ornekHastaAdi: "Pamuk", ornekTur: "Kedi", ornekIrk: "", ornekSahip: "" };
@@ -106,9 +106,11 @@ describe("eşleştirilmemiş telefon", () => {
     "KRİTİK SIRA: retten sonra %s → eşleşmiş SAYILMAZ, örnek Durdur gerçeğe gitmez", async (_ad, yol, durum) => {
       Object.assign(cihaz, { eslesmis: false, seansSuruyor: true });
       await canliVeri();
-      eslesmeTamam(); // ret belleği (30 sn) doldu: istek yeniden ağa çıkar
+      const simdi = Date.now();
+      jest.spyOn(Date, "now").mockReturnValue(simdi + ESLESMEMIS_TEKRAR_MS); // ret belleği (30 sn) doldu: istek yeniden ağa çıkar
       fetchMock.mockImplementationOnce(async () => yanit(durum, {}));
       await apiGet(yol, null, { silent: true, gercek: true });
+      expect(fetchMock).toHaveBeenLastCalledWith(expect.stringContaining(yol), expect.anything());
       tanitimDeposu.ac(null, DIL);
       await ornekSeans();
       await durdur();

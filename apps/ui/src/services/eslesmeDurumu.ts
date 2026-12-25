@@ -8,6 +8,8 @@
  * KİLİTLENMEZ; ACİL DURDUR eşleştirmesiz de çalışır — backend'de anahtarsız). Kodla eşleştirme başarılı olunca
  * (`services/pairing.cihazaBaglan`) `eslesmeTamam()` → şerit kalkar.
  */
+import { kimlikReddiniSil } from "@/services/tanitimGecidi";
+
 export const ESLESMEMIS_KODU = "eslestirilmemis";
 
 /**
@@ -54,6 +56,7 @@ export function eslesmeGerekli(): void {
 
 export function eslesmeTamam(): void {
   retler.clear(); // eşleşme tamam → hiçbir uç eski reddi beklemez
+  kimlikReddiniSil(); // INC-A-76 (2): tanıtımdaki Durdur kararı da (tek HTTP okuması sonuçsuz kalırsa ret bayat kalıyordu)
   if (!gerekli) return;
   gerekli = false;
   bildir();

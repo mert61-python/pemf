@@ -142,6 +142,16 @@ function tanitimdaYapilmaz<T>(fallback: T, opts?: ApiOpts): T {
   return fallback;
 }
 
+/** INC-A-76 (2): sunucunun kimlik kararı bu adres + anahtara aittir (`tanitimGecidi.kimlikKarariniIsle`). */
+const istemciKimligi = (): string => `${serviceConfig.apiBaseUrl}|${serviceConfig.apiToken}`;
+
+/** Uygulama açıldığından beri ağa durdurma dışında bir POST çıktı mı (gerçekte bir şey başlatmış olabilir). */
+let yazmaCikti = false;
+/** INC-A-76 (1): düz-HTTP kapısının engellediği istemci (tarayıcı arayüzü makine adıyla açtı) gerçekte bir şey BAŞLATAMAZ; kimlik isteyen
+ *  hiçbir isteği ağa çıkmadığından sunucunun reddi de öğrenilemez → örnek Durdur örnekte kalır, başkasının süren seansını bitirmez.
+ *  Kanıt yoksa (daha önce ağa yazma çıktı, adres sonradan değişti) `false`: durdurma gider. ACİL DURDUR ve gerçek Durdur buraya GELMEZ. */
+const gercekteBaslatmaOlamaz = (): boolean => !yazmaCikti && !isCleartextAllowed(serviceConfig.apiBaseUrl);
+
 /** INC-A-69 (2): örnek seansın durdurması gerçek sunucuya da gider — gerçekte başlamış işte yutulmaz. Sunucunun reddettiği (eşleşmemiş)
  *  telefonda buraya GELİNMEZ (INC-A-73: `/session/stop` anahtarsız çalışır, cihazda süren seansı bitirirdi). Yanıtı EKRANA YANSIMAZ (kart
  *  bağlı değilken örnek Durdur yanlış uyarı açmaz). Ö.4-Y8: STOP düz-HTTP kapısına bağlanmaz. INC-A-74 (1): yanıtsız cihazda istek öteki
@@ -375,6 +385,7 @@ export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Prom
   // (400ms sonra). HTTP hatasında (sunucu yanıt verdi) TEKRAR DENENMEZ. POST asla denenmez.
   const MAX_ATTEMPTS = 2;
   const kusak = _hesapKusagi; // CH1: yanıt başka hesabın kuşağında dönerse atılır
+  const istemci = istemciKimligi();
   // TE-14 (i): bu uç bu anahtarla az önce "eşleştirilmemiş" diye reddedildi → ağa çıkmadan aynı ret (yoklamalar durmadan 401 almasın)
   const retAnahtari = `${url}|${serviceConfig.apiToken}`;
   const sonRet = eslesmemisSonRet(retAnahtari);
@@ -387,7 +398,7 @@ export async function apiGet<T>(path: string, fallback: T, opts?: ApiOpts): Prom
     const timer = setTimeout(() => ctrl.abort(), opts?.timeoutMs ?? REQUEST_TIMEOUT_MS);
     try {
       const response = await fetch(url, { headers: authHeaders(), signal: ctrl.signal });
-      kimlikKarariniIsle(path, response.status);
+      kimlikKarariniIsle(path, response.status, istemci);
       if (kusak !== _hesapKusagi) return fallback; // CH1: hesap değişti — eski hesabın yanıtı ATILIR
       if (!response.ok) {
         console.error(`API GET Hatası [${response.status}]: ${url}`);
@@ -476,10 +487,11 @@ export async function apiDelete<T>(path: string, fallback: T, opts?: ApiOpts): P
 }
 
 export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?: ApiOpts): Promise<T> {
-  const tanitim = yazmaKarari("POST", path, body, opts?.durdurma === true);
+  const istemci = istemciKimligi();
+  const tanitim = yazmaKarari("POST", path, body, opts?.durdurma === true, istemci);
   if (tanitim) {
     if ("ret" in tanitim) return tanitimdaYapilmaz(fallback, opts);
-    if (tanitim.gercegeDe) void durdurmayiGercegeDeYolla(path, body);
+    if (tanitim.gercegeDe && !gercekteBaslatmaOlamaz()) void durdurmayiGercegeDeYolla(path, body);
     return tanitim.deger as T;
   }
   if (opts?.durdurma !== true && !isCleartextAllowed(serviceConfig.apiBaseUrl)) {
@@ -487,6 +499,7 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
     if (!opts?.silent) showError(i18n.t("ortak.hata.guvensizBaglanti"), i18n.t("ortak.hata.sifresizAdres"));
     return fallback;
   }
+  if (opts?.durdurma !== true) yazmaCikti = true;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), opts?.timeoutMs ?? REQUEST_TIMEOUT_MS);
   const kusak = _hesapKusagi; // CH1
@@ -502,7 +515,7 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
       body: JSON.stringify(body),
       signal: ctrl.signal,
     });
-    kimlikKarariniIsle(path, response.status);
+    kimlikKarariniIsle(path, response.status, istemci);
     if (kusak !== _hesapKusagi) return fallback; // CH1: hesap değişti — eski hesabın yanıtı ATILIR
     if (!response.ok) {
       console.error(`API POST Hatası [${response.status}]: ${url}`);

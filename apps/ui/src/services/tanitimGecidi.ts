@@ -15,7 +15,8 @@
  *  uçuştayken basılan Durdur'un yinelemesi, arada açılan tanıtımın örnek kartında kalmaz). Bu tanıtımda örnek seans başladıysa çağıran
  *  örnek yanıtı görür (`gercegeDe`), başlamadıysa GERÇEK yanıtı. TEK istisna (INC-A-73): sunucu bu telefonu REDDETTİYSE (eşleşmemiş) örnek
  *  seansın Durdur'u örnekte kalır — böyle telefon gerçekte bir şey başlatmış olamaz, ama anahtarsız çalışan `/session/stop` başkasının SÜREN
- *  seansını habersiz bitirirdi. ACİL DURDUR bu istisnaya girmez (1. madde).
+ *  seansını habersiz bitirirdi. Aynı kural düz-HTTP kapısının engellediği istemcide `apiClient.gercekteBaslatmaOlamaz` ile işler
+ *  (INC-A-76 (1)). ACİL DURDUR bu istisnaya girmez (1. madde).
  * ÖRNEK KAYIT (kimliği `tanitim-…` / negatif) tanıtım kapandıktan sonra gelse de gerçek sunucuya ASLA yazılmaz.
  *
  * Bu modül apiClient'e BAĞLI DEĞİL (`duzHttpKapisi` gibi): apiClient'i sahteleyen bir test geçidi sessizce silemesin.
@@ -76,19 +77,24 @@ const AI_KAYDI = /^\/ai\/log$/;
 
 /** Sunucunun YALNIZ eşleşmiş istemciye yanıt verdiği uçlar: canlı veri + başlatma / bobin komutu (`servers/auth.py`; durdurma uçları muaf). */
 const KIMLIK_ISTEYEN = /^\/(dashboard-snapshot|session\/start|coil\/(batch|\d+\/control))$/;
-let reddedildi = false;
+let reddedilen: string | null = null;
 /**
  * INC-A-73: sunucunun bu istemci için SON kimlik kararı. apiClient, gerçek sunucudan gelen her yanıtta çağırır; canlı veri tanıtımda da
  * okunduğu için ret geç gelse de işlenir. Karar vermeyen yanıt (ağ hatası, 5xx) öncekini DEĞİŞTİRMEZ ve hiç yanıt yoksa "reddedilmedi"dir:
  * eşleşmiş ama bağlantısı kopuk telefonda durdurma yutulmaz. Kabul edilen başlatma da kanıttır — onun STOP yinelemesi her durumda gider.
+ * INC-A-76 (2): ret, isteğin GİTTİĞİ andaki `istemci`ye (adres + anahtar) aittir; ikisinden biri değişince ya da eşleşme tamamlanınca düşer.
  */
-export function kimlikKarariniIsle(yol: string, durumKodu: number): void {
+export function kimlikKarariniIsle(yol: string, durumKodu: number, istemci: string): void {
   if (!KIMLIK_ISTEYEN.test(yol)) return;
-  if (durumKodu === 401) reddedildi = true;
-  else if (durumKodu < 300) reddedildi = false;
+  if (durumKodu === 401) reddedilen = istemci;
+  else if (durumKodu < 300) reddedilen = null;
+}
+/** `eslesmeTamam` çağırır: cihaz AYNI anahtarı vermiş olsa da eski ret geçersizdir. */
+export function kimlikReddiniSil(): void {
+  reddedilen = null;
 }
 
-export function yazmaKarari(yontem: "POST" | "DELETE", yol: string, govde: unknown, durdurma: boolean): GecitKarari {
+export function yazmaKarari(yontem: "POST" | "DELETE", yol: string, govde: unknown, durdurma: boolean, istemci = ""): GecitKarari {
   const ornek = ornekKayitMi(yol, govde);
   if (!gecit) return ornek ? { ret: true } : undefined;
   const yolu = yol.split("?")[0];
@@ -100,7 +106,7 @@ export function yazmaKarari(yontem: "POST" | "DELETE", yol: string, govde: unkno
   }
   if (GERCEK_YAZMALAR.some((k) => k.test(yolu)) || (AI_KAYDI.test(yolu) && !ornek)) return undefined;
   const yanit = gecit.yanitla(yontem, yol, govde);
-  if (durdurma) return yanit && { ...yanit, gercegeDe: !reddedildi };
+  if (durdurma) return yanit && { ...yanit, gercegeDe: istemci !== reddedilen };
   return yanit ?? { ret: true };
 }
 
