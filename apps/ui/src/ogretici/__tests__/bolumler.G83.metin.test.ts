@@ -123,6 +123,8 @@ it("AI Pro: kamera kutusu model kartından ÖNCE — kart, ekranın altına sabi
     const i = b.adimlar.findIndex((a) => a.id === model);
     expect([b.adimlar[i].beklenen, b.adimlar[i - 1].hedef]).toEqual(["hedef", "ai-pro-kamera-kutusu"]);
   }
+  // Panelin içindeki "Örnek seçin" de aynı düğmenin arkasında kalıyordu → ekranın en üstündeki seçim kartı.
+  expect(ARASTIRMA_BILGISAYAR[0].adimlar[1].hedef).not.toBe("aipro-ornek-sec");
 });
 
 describe("Gösterim kipi", () => {
