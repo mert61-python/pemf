@@ -175,9 +175,11 @@ export function ControlScreen() {
   /** INC-B-40 (2): seçili hedefte ELLE yazılan alanlar — geç gelen öneri yalnız bunları ezmez. Yeni hedef seçilince boşalır. */
   const [elleAlanlar, setElleAlanlar] = useState<readonly OtomatikAlan[]>(otoBellek?.elle ?? []);
   const elleAlanlarRef = useRef<ReadonlySet<OtomatikAlan>>(new Set(elleAlanlar));
-  /** INC-B-46 (1): alanlardaki dozun AİT OLDUĞU hedef. Öneri uçuştayken DEĞİŞMEZ; öneri alınamazsa seçim buna döner. */
+  /** INC-B-46 (1): alanlardaki dozun AİT OLDUĞU hedef; öneri alınamazsa seçim buna döner. Öneri uçuştayken yalnız ELLE yazım değiştirir:
+   *  yazılan değer SEÇİLİ hedef içindir (INC-B-48 (3)). */
   const dozunHedefiRef = useRef(otoBellek?.dozunHedefi ?? autoTarget);
-  /** INC-B-46 (1): önerisi alınamayan hedef — kalıcı satır; yeni istekte ve alan elle değişince kalkar ("değerler değişmedi" yanlış olur). */
+  /** INC-B-46 (1): önerisi alınamayan hedef — kalıcı satır; yeni istekte kalkar. "Değerler değişmedi" diyen satır alan elle değişince de kalkar
+   *  (yanlış olur); elle yazılmış hedefin satırı (INC-B-48 (3)) yazım sürerken doğru kalır, durur. */
   const [oneriAlinamayan, setOneriAlinamayan] = useState<string | null>(null);
   useEffect(() => {
     if (!autoLoading) dozunHedefiRef.current = autoTarget;
@@ -270,10 +272,11 @@ export function ControlScreen() {
     setElleAlanlar(alanlar);
   }, []);
   const elleDegis = (alan: OtomatikAlan, yaz: (v: string) => void) => (v: string) => {
+    if (elleAlanlarRef.current.size === 0) setOneriAlinamayan(null);
+    dozunHedefiRef.current = autoTarget; // INC-B-48 (3): öneri düşerse yazılan doz önceki hedefin adıyla kayda geçmesin
     elleAyarla([...new Set([...elleAlanlarRef.current, alan])]);
     yaz(v);
     kaynakSil();
-    setOneriAlinamayan(null);
   };
   // Hedef seçilince literatür-tabanlı parametreleri backend'den çek (auto_preset). `elle`: yalnız yarım kalan istek yinelenirken dolu.
   const applyAutoPreset = useCallback(async (target: string, elle: readonly OtomatikAlan[] = []) => {
@@ -289,7 +292,8 @@ export function ControlScreen() {
     const p = rec?.parameters;
     if (p?.freq == null || p.duty == null || p.duration == null) {
       // INC-B-46 (1): öneri alınamadı (ağ / 8 sn / 5xx / dozsuz yanıt) → alanlar önceki hedefin dozunda kaldı, seçim de ONA döner: yeni hedefin
-      // adı eski dozla başlatılmaz. Kaynak / kanıt satırı geri gelmez (INC-A-6).
+      // adı eski dozla başlatılmaz. Bu hedef için elle değer yazıldıysa dozun hedefi artık budur → seçim kalır (INC-B-48 (3)). Kaynak / kanıt
+      // satırı geri gelmez (INC-A-6).
       setAutoTarget(dozunHedefiRef.current);
       setOneriAlinamayan(target);
       return;
@@ -1114,10 +1118,13 @@ export function ControlScreen() {
             <ParamField label={t("kontrol.panel.sureDk")} value={autoDuration} onChangeText={elleDegis("duration", setAutoDuration)} />
           </View>
           {autoLoading && <Text style={styles.hint}>{t("kontrol.ekran.literaturAliniyor")}</Text>}
-          {/* INC-B-46 (1): her hata kolunda (ağ hatasında apiClient ileti GÖSTERMEZ) — hangi hedef alınamadı, hangisi seçili kaldı. */}
+          {/* INC-B-46 (1): her hata kolunda (ağ hatasında apiClient ileti GÖSTERMEZ) — hangi hedef alınamadı, hangisi seçili kaldı.
+              INC-B-48 (3): elle değer varsa "değişmedi" denmez; yazılmayan alanların önceki değerde kaldığı söylenir. */}
           {oneriAlinamayan !== null && (
             <Text style={styles.kaynakUyari} testID="kontrol-oneri-alinamadi" accessibilityLiveRegion="polite">
-              {t("kontrol.ekran.oneriAlinamadi", { hedef: hedefEtiketi(t, oneriAlinamayan), secili: hedefEtiketi(t, autoTarget) })}
+              {elleAlanlar.length > 0
+                ? t("kontrol.ekran.oneriAlinamadiElle", { hedef: hedefEtiketi(t, oneriAlinamayan) })
+                : t("kontrol.ekran.oneriAlinamadi", { hedef: hedefEtiketi(t, oneriAlinamayan), secili: hedefEtiketi(t, autoTarget) })}
             </Text>
           )}
           {/* Denetim #01: doz kaynağı görünür olmalı. "default_wellness" = seçilen hedefin

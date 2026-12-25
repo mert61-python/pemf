@@ -4,6 +4,8 @@
  * KUSUR: seçili çip YENİ hedefi, alanlar ESKİ hedefin dozunu gösteriyordu; ağ hatasında hiçbir ileti yoktu ve Başlat açılıyordu → seans B
  * hedefinin adıyla A'nın dozunda başlıyor, kayda öyle geçiyordu. KURAL: öneri alınamazsa (ağ / 8 sn / 5xx / dozsuz yanıt) seçim alanlardaki
  * dozun hedefine DÖNER, kalıcı satır "alınamadı, değişmedi" der; Başlat kilidi yine kalkar (kalıcı kilit yok).
+ * INC-B-48 (3) (Y736 · erken inceleme B:G7d DG-2 / GUV-2 / PLT-1): istek uçuştayken yeni hedef için ELLE değer yazıldıysa seçim o hedefte KALIR
+ * (eskiden B için yazılan doz A adıyla kayda geçiyor, satır "değerler değişmedi" diyordu) ve satır hangi alanların eski olduğunu söyler.
  * GERÇEK: ControlScreen + AppNavProvider. SAHTE: ağ · seans servisi · canlı veri · kimlik. (Gerçek apiClient hata kolları: …oneriHataKollari.)
  */
 const mockApiPost = jest.fn();
@@ -131,14 +133,72 @@ it("KRİTİK SIRA: B uçuştayken ekrandan çıkılıp dönüldü, yinelenen ist
   expect(await baslat(u)).toMatchObject({ targetCondition: A, frequency: 75, duty: 40, durationMinutes: 30 });
 });
 
-it("KRİTİK: öneri uçuştayken elle yazılan süre KORUNUR; kaynak / kanıt satırı yazılmaz (INC-A-6)", async () => {
+it("KRİTİK SIRA (yanlış hedef): B uçuştayken B için ELLE değer yazıldı, istek düştü → seçim B'de KALIR, seans B adıyla; satır eski kalan alanları söyler", async () => {
+  const u = await aYuklu();
+  await hedef(u, B);
+  await yaz(u, "75", "87");
+  await yaz(u, "30", "12");
+  await yanitla(1, null);
+  const s = satir(u) ?? "";
+  expect(s).toContain(`"${B}" için literatür önerisi alınamadı`);
+  expect(s).toContain(`"${B}" seçili kaldı`);
+  expect(s).toMatch(/yazdığınız değerler duruyor/);
+  expect(s).toMatch(/yazmadığınız alanlar önceki değerinde/);
+  expect(s).toContain(`Yeniden denemek için "${B}" hedefini`);
+  expect(s).not.toMatch(/değişmedi/);
+  expect(s).not.toContain(A);
+  expect(u.queryByText(KAYNAK)).toBeNull(); // INC-A-6: kaynak / kanıt satırı yazılmaz
+  expect(u.queryByText(/^Kanıt düzeyi/)).toBeNull();
+  expect(await baslat(u)).toMatchObject({ targetCondition: B, frequency: 87, duty: 40, durationMinutes: 12 });
+});
+
+it("KRİTİK: elle yazılmış hedefte satır yazmaya devam edince DURUR (hâlâ doğru); hedefe yeniden dokununca kalkar", async () => {
   const u = await aYuklu();
   await hedef(u, B);
   await yaz(u, "30", "12");
   await yanitla(1, null);
-  expect(satir(u)).toContain(`"${A}"`);
-  expect(u.queryByText(KAYNAK)).toBeNull();
-  expect(u.queryByText(/^Kanıt düzeyi/)).toBeNull();
+  await yaz(u, "75", "87");
+  expect(satir(u) ?? "").toMatch(/yazmadığınız alanlar önceki değerinde/);
+  await hedef(u, B);
+  expect(satir(u)).toBeNull();
+  await yanitla(2, doz(61, 33, 21));
+  expect(satir(u)).toBeNull();
+  expect(await baslat(u)).toMatchObject({ targetCondition: B, frequency: 61, duty: 33, durationMinutes: 21 });
+});
+
+it("KRİTİK SIRA: B için elle yazıldı, yanıt gelmeden C istendi ve C alınamadı → B'ye döner (yazılan doz B'nin), A'ya değil", async () => {
+  const u = await aYuklu();
+  await hedef(u, B);
+  await yaz(u, "75", "87");
+  await hedef(u, C);
+  await yanitla(2, null);
+  const s = satir(u) ?? "";
+  expect(s).toContain(`"${C}" için literatür önerisi alınamadı`);
+  expect(s).toContain(`"${B}" seçili`);
+  expect(s).toMatch(/hedef ve değerler değişmedi/); // C için elle değer yok: INC-B-46 (1) aynen
+  expect(await baslat(u)).toMatchObject({ targetCondition: B, frequency: 87, duty: 40, durationMinutes: 30 });
+});
+
+it("KRİTİK SIRA: B için elle yazıldı, ekrandan çıkılıp dönüldü, yinelenen istek düştü → yine B ve yazılan değer", async () => {
+  const u = await aYuklu();
+  await hedef(u, B);
+  await yaz(u, "75", "87");
+  for (const kontrol of [false, true]) {
+    u.rerender(<Kabuk kontrol={kontrol} />);
+    await act(async () => {});
+  }
+  await yanitla(2, null);
+  expect(satir(u)).toContain(`"${B}" seçili kaldı`);
+  expect(await baslat(u)).toMatchObject({ targetCondition: B, frequency: 87, duty: 40, durationMinutes: 30 });
+});
+
+it("KARŞIT (INC-B-46 (1) aynen): elle değer B istenmeden ÖNCE A için yazılmıştı → B alınamayınca A'ya döner, A'nın değeri durur", async () => {
+  const u = await aYuklu();
+  await yaz(u, "30", "12");
+  await hedef(u, B);
+  await yanitla(1, null);
+  expect(satir(u) ?? "").toMatch(/hedef ve değerler değişmedi/);
+  expect(satir(u)).toContain(`"${A}" seçili`);
   expect(await baslat(u)).toMatchObject({ targetCondition: A, frequency: 75, duty: 40, durationMinutes: 12 });
 });
 
