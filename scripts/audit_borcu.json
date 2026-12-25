@@ -1033,6 +1033,77 @@
     ],
     "gerekce": "yalnız react-native-svg'nin AYRI `react-native-svg/css` alt yolu (SvgCss / SvgCssUri / inlineStyles) yükler — uygulama o alt yolu içe aktarmaz, css-what pakete girmez; yamalı 8.1.0 ESM-only, css-select 5.x CJS ile uyumsuz",
     "kanit": "R241 (istem 110 R0, 10-12; ilk görüldüğü yerel `npm audit` 10-12 — S-CI0912 listesinde yoktu): (1) ERİŞİLEMEZ — apps/ui'de css-what 6.2.2'nin TEK tüketicisi css-select 5.2.2, onun TEK tüketicisi react-native-svg 15.15.4 (`npm ls`). react-native-svg css-select'i YALNIZ `src/css/css.tsx`'te içe aktarır; bu modül ana girişten (`src/index.ts` → `ReactNativeSVG.ts`) yüklenmez, yalnız ayrı `react-native-svg/css` alt yolundan (paket içi `css/package.json` → `lib/*/css/index`). Uygulama kaynağında (apps/ui/src, app) react-native-svg içe aktarımlarının hepsi ana girişten (Svg, Circle, Rect, Defs, RadialGradient, Stop, Line, Polyline, Text, G); `react-native-svg/css` HİÇ yok. Metro yalnız erişilen modülleri paketler: 2.4.0 web derlemesinde (guii apps/ui/dist ve frontend/dist) react-native-svg kodu VAR, css-what'ın ayrıştırıcı iletileri (\"Unmatched selector\", \"Parenthesis not matched\") 0 dosyada. Tavsiyeler css-what'ın seçici AYRIŞTIRMA / serileştirme kodunda (derin iç içe seçicide yığın taşması ×2, ham CSS ayraçlarının yeniden yayılması) — hiç çalışmayan kod. (2) YAMALI SÜRÜM UYUMSUZ — yama yalnız css-what 8.1.0'da; 8.x `\"type\": \"module\"` + yalnız `exports.default` (ESM-only, Node ≥ 20.19), css-select 5.x ise css-what'ı CJS `require` ile yükler ve `^6.1.0` ister; css-what ^8 kullanan css-select 7.0.0'ı react-native-svg kabul etmez (`css-select ^5.1.0`, en son 15.16.2 dahil) → üst akış yükseltme sunmuyor (`npm audit` fixAvailable=false). Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py `ui_csswhat_hatalari` (css-what / css-select'e zincir dışı tüketici ya da kaynakta `react-native-svg/css` içe aktarımı → KIRMIZI, satırlar geçersiz)."
+   },
+   {
+    "paket": "domutils",
+    "tavsiye": "GHSA-42h4-gpjh-8xhf",
+    "surum": "3.2.2",
+    "ebeveynler": [
+     "css-select"
+    ],
+    "gerekce": "yalnız react-native-svg'nin AYRI `react-native-svg/css` alt yolu css-select üzerinden yükler (css-what satırlarıyla AYNI zincir) — uygulama o alt yolu içe aktarmaz, domutils pakete girmez; yamalı 4.1.x ESM-only, css-select 5.x CJS ile uyumsuz",
+    "kanit": "R243 (istem 136M R3 · Y740, 25-12): (1) ERİŞİLEMEZ — apps/ui kilidinde domutils 3.2.2'nin TEK tüketicisi css-select 5.2.2, onun TEK tüketicisi react-native-svg 15.15.4; css-select'i yalnız ayrı `react-native-svg/css` alt yolu yükler ve uygulama kaynağında o içe aktarım yok (ayrıntı: css-what satırları). 22-12 web paketinde domutils / css-select imzaları (`removeSubsets`, `getOuterHTML`) 0 dosyada; 2.4.3 web ve Android JS paketinin modül listesi ölçüsü DENETIM/YAYIN-243.md R3'te. (2) YAMALI SÜRÜM UYUMSUZ — yama yalnız domutils 4.1.x'te (3.x'e yama yok); 4.x `\"type\": \"module\"` + yalnız `exports.default` (ESM-only, Node ≥ 20.19), css-select 5.2.2 ise CJS `require(\"domutils\")` ile yükler ve `^3.0.1` ister; domutils ^4 kullanan css-select 7.0.0'ı react-native-svg kabul etmez (`css-select ^5.1.0`, en son 15.16.2 dahil). Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py `ui_csswhat_hatalari` (css-select dışında domutils tüketicisi ya da kaynakta `react-native-svg/css` içe aktarımı → KIRMIZI, satır geçersiz)."
+   },
+   {
+    "paket": "domutils",
+    "tavsiye": "GHSA-5pwf-qwq7-cwxj",
+    "surum": "3.2.2",
+    "ebeveynler": [
+     "css-select"
+    ],
+    "gerekce": "yalnız react-native-svg'nin AYRI `react-native-svg/css` alt yolu css-select üzerinden yükler (css-what satırlarıyla AYNI zincir) — uygulama o alt yolu içe aktarmaz, domutils pakete girmez; yamalı 4.1.x ESM-only, css-select 5.x CJS ile uyumsuz",
+    "kanit": "R243 (istem 136M R3 · Y740, 25-12): (1) ERİŞİLEMEZ — apps/ui kilidinde domutils 3.2.2'nin TEK tüketicisi css-select 5.2.2, onun TEK tüketicisi react-native-svg 15.15.4; css-select'i yalnız ayrı `react-native-svg/css` alt yolu yükler ve uygulama kaynağında o içe aktarım yok (ayrıntı: css-what satırları). 22-12 web paketinde domutils / css-select imzaları (`removeSubsets`, `getOuterHTML`) 0 dosyada; 2.4.3 web ve Android JS paketinin modül listesi ölçüsü DENETIM/YAYIN-243.md R3'te. (2) YAMALI SÜRÜM UYUMSUZ — yama yalnız domutils 4.1.x'te (3.x'e yama yok); 4.x `\"type\": \"module\"` + yalnız `exports.default` (ESM-only, Node ≥ 20.19), css-select 5.2.2 ise CJS `require(\"domutils\")` ile yükler ve `^3.0.1` ister; domutils ^4 kullanan css-select 7.0.0'ı react-native-svg kabul etmez (`css-select ^5.1.0`, en son 15.16.2 dahil). Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py `ui_csswhat_hatalari` (css-select dışında domutils tüketicisi ya da kaynakta `react-native-svg/css` içe aktarımı → KIRMIZI, satır geçersiz)."
+   },
+   {
+    "paket": "domutils",
+    "tavsiye": "GHSA-67qx-9g9r-35qr",
+    "surum": "3.2.2",
+    "ebeveynler": [
+     "css-select"
+    ],
+    "gerekce": "yalnız react-native-svg'nin AYRI `react-native-svg/css` alt yolu css-select üzerinden yükler (css-what satırlarıyla AYNI zincir) — uygulama o alt yolu içe aktarmaz, domutils pakete girmez; yamalı 4.1.x ESM-only, css-select 5.x CJS ile uyumsuz",
+    "kanit": "R243 (istem 136M R3 · Y740, 25-12): (1) ERİŞİLEMEZ — apps/ui kilidinde domutils 3.2.2'nin TEK tüketicisi css-select 5.2.2, onun TEK tüketicisi react-native-svg 15.15.4; css-select'i yalnız ayrı `react-native-svg/css` alt yolu yükler ve uygulama kaynağında o içe aktarım yok (ayrıntı: css-what satırları). 22-12 web paketinde domutils / css-select imzaları (`removeSubsets`, `getOuterHTML`) 0 dosyada; 2.4.3 web ve Android JS paketinin modül listesi ölçüsü DENETIM/YAYIN-243.md R3'te. (2) YAMALI SÜRÜM UYUMSUZ — yama yalnız domutils 4.1.x'te (3.x'e yama yok); 4.x `\"type\": \"module\"` + yalnız `exports.default` (ESM-only, Node ≥ 20.19), css-select 5.2.2 ise CJS `require(\"domutils\")` ile yükler ve `^3.0.1` ister; domutils ^4 kullanan css-select 7.0.0'ı react-native-svg kabul etmez (`css-select ^5.1.0`, en son 15.16.2 dahil). Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py `ui_csswhat_hatalari` (css-select dışında domutils tüketicisi ya da kaynakta `react-native-svg/css` içe aktarımı → KIRMIZI, satır geçersiz)."
+   },
+   {
+    "paket": "domutils",
+    "tavsiye": "GHSA-f3vc-4w2g-4762",
+    "surum": "3.2.2",
+    "ebeveynler": [
+     "css-select"
+    ],
+    "gerekce": "yalnız react-native-svg'nin AYRI `react-native-svg/css` alt yolu css-select üzerinden yükler (css-what satırlarıyla AYNI zincir) — uygulama o alt yolu içe aktarmaz, domutils pakete girmez; yamalı 4.1.x ESM-only, css-select 5.x CJS ile uyumsuz",
+    "kanit": "R243 (istem 136M R3 · Y740, 25-12): (1) ERİŞİLEMEZ — apps/ui kilidinde domutils 3.2.2'nin TEK tüketicisi css-select 5.2.2, onun TEK tüketicisi react-native-svg 15.15.4; css-select'i yalnız ayrı `react-native-svg/css` alt yolu yükler ve uygulama kaynağında o içe aktarım yok (ayrıntı: css-what satırları). 22-12 web paketinde domutils / css-select imzaları (`removeSubsets`, `getOuterHTML`) 0 dosyada; 2.4.3 web ve Android JS paketinin modül listesi ölçüsü DENETIM/YAYIN-243.md R3'te. (2) YAMALI SÜRÜM UYUMSUZ — yama yalnız domutils 4.1.x'te (3.x'e yama yok); 4.x `\"type\": \"module\"` + yalnız `exports.default` (ESM-only, Node ≥ 20.19), css-select 5.2.2 ise CJS `require(\"domutils\")` ile yükler ve `^3.0.1` ister; domutils ^4 kullanan css-select 7.0.0'ı react-native-svg kabul etmez (`css-select ^5.1.0`, en son 15.16.2 dahil). Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py `ui_csswhat_hatalari` (css-select dışında domutils tüketicisi ya da kaynakta `react-native-svg/css` içe aktarımı → KIRMIZI, satır geçersiz)."
+   },
+   {
+    "paket": "domutils",
+    "tavsiye": "GHSA-pvqx-4ghw-x6gp",
+    "surum": "3.2.2",
+    "ebeveynler": [
+     "css-select"
+    ],
+    "gerekce": "yalnız react-native-svg'nin AYRI `react-native-svg/css` alt yolu css-select üzerinden yükler (css-what satırlarıyla AYNI zincir) — uygulama o alt yolu içe aktarmaz, domutils pakete girmez; yamalı 4.1.x ESM-only, css-select 5.x CJS ile uyumsuz",
+    "kanit": "R243 (istem 136M R3 · Y740, 25-12): (1) ERİŞİLEMEZ — apps/ui kilidinde domutils 3.2.2'nin TEK tüketicisi css-select 5.2.2, onun TEK tüketicisi react-native-svg 15.15.4; css-select'i yalnız ayrı `react-native-svg/css` alt yolu yükler ve uygulama kaynağında o içe aktarım yok (ayrıntı: css-what satırları). 22-12 web paketinde domutils / css-select imzaları (`removeSubsets`, `getOuterHTML`) 0 dosyada; 2.4.3 web ve Android JS paketinin modül listesi ölçüsü DENETIM/YAYIN-243.md R3'te. (2) YAMALI SÜRÜM UYUMSUZ — yama yalnız domutils 4.1.x'te (3.x'e yama yok); 4.x `\"type\": \"module\"` + yalnız `exports.default` (ESM-only, Node ≥ 20.19), css-select 5.2.2 ise CJS `require(\"domutils\")` ile yükler ve `^3.0.1` ister; domutils ^4 kullanan css-select 7.0.0'ı react-native-svg kabul etmez (`css-select ^5.1.0`, en son 15.16.2 dahil). Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py `ui_csswhat_hatalari` (css-select dışında domutils tüketicisi ya da kaynakta `react-native-svg/css` içe aktarımı → KIRMIZI, satır geçersiz)."
+   },
+   {
+    "paket": "domutils",
+    "tavsiye": "GHSA-qx47-vpjg-465w",
+    "surum": "3.2.2",
+    "ebeveynler": [
+     "css-select"
+    ],
+    "gerekce": "yalnız react-native-svg'nin AYRI `react-native-svg/css` alt yolu css-select üzerinden yükler (css-what satırlarıyla AYNI zincir) — uygulama o alt yolu içe aktarmaz, domutils pakete girmez; yamalı 4.1.x ESM-only, css-select 5.x CJS ile uyumsuz",
+    "kanit": "R243 (istem 136M R3 · Y740, 25-12): (1) ERİŞİLEMEZ — apps/ui kilidinde domutils 3.2.2'nin TEK tüketicisi css-select 5.2.2, onun TEK tüketicisi react-native-svg 15.15.4; css-select'i yalnız ayrı `react-native-svg/css` alt yolu yükler ve uygulama kaynağında o içe aktarım yok (ayrıntı: css-what satırları). 22-12 web paketinde domutils / css-select imzaları (`removeSubsets`, `getOuterHTML`) 0 dosyada; 2.4.3 web ve Android JS paketinin modül listesi ölçüsü DENETIM/YAYIN-243.md R3'te. (2) YAMALI SÜRÜM UYUMSUZ — yama yalnız domutils 4.1.x'te (3.x'e yama yok); 4.x `\"type\": \"module\"` + yalnız `exports.default` (ESM-only, Node ≥ 20.19), css-select 5.2.2 ise CJS `require(\"domutils\")` ile yükler ve `^3.0.1` ister; domutils ^4 kullanan css-select 7.0.0'ı react-native-svg kabul etmez (`css-select ^5.1.0`, en son 15.16.2 dahil). Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py `ui_csswhat_hatalari` (css-select dışında domutils tüketicisi ya da kaynakta `react-native-svg/css` içe aktarımı → KIRMIZI, satır geçersiz)."
+   },
+   {
+    "paket": "parse5",
+    "tavsiye": "GHSA-wp8c-jm64-5g84",
+    "surum": "7.3.0",
+    "ebeveynler": [
+     "@types/jsdom",
+     "jsdom"
+    ],
+    "gerekce": "yalnız jest'in tarayıcı benzetimi (jsdom 20) kullanır — geliştirme bağımlılığı, ürüne girmez; yamalı 8.1.1 ESM-only, jsdom 20 CJS ile uyumsuz",
+    "kanit": "R243 (istem 136M R3 · Y740, 25-12): (1) ERİŞİLEMEZ — apps/ui kilidinde parse5 7.3.0 tek kopya ve `dev: true`; tüketicileri yalnız jsdom 20.0.3 ve @types/jsdom 20.0.1 (ikisi de jest-environment-jsdom 29.7.0 altında, dev). APK / web paketi / EXE'ye girmez. (2) YAMALI SÜRÜM UYUMSUZ — yama yalnız parse5 8.1.1'de (7.x'e yama yok); 8.x `\"type\": \"module\"` + yalnız `exports.default` (ESM-only), jsdom 20.0.3 ise CJS `require(\"parse5\")` ile yükler ve `^7.1.1` ister; jest-environment-jsdom 29 jsdom ^20'ye bağlı. Kapı: tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py `ui_parse5_hatalari` (dev olmayan kopya ya da jsdom + @types/jsdom dışında tüketici → KIRMIZI, satır geçersiz)."
    }
   ],
   "apps/web": [

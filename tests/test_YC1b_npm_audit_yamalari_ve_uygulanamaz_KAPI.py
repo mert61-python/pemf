@@ -11,6 +11,8 @@ YALNIZ erişilemezlik koşulları sürdükçe geçerli: bu kapı o koşulları k
 Önce-KIRMIZI: `ead8144f` kilitleri `ui_yama_hatalari` / `web_yama_hatalari`'nda 9 + 2 hata verir (rapor YC1b).
 R242 R3b (istem 120, 21-12): `semver` GHSA-rfgr-cjwv-66j6 (< 6.3.2 · 7.x < 7.8.6) + `vite` GHSA-p4f5-76q4-ffq7 (4.x–6.x < 6.4.6 · 8.x < 8.1.7;
 ağa açık geliştirme sunucusu — DEMA `npm run dev` `--host=0.0.0.0` ile açar) üç kilitte de yamalı. Önce-KIRMIZI: `b3ac5339` kilitleri 11 + 2 + 2 hata.
+R243 R3 (istem 136M, Y740, 25-12): apps/ui domutils 3.2.2 ×6 (css-what ile AYNI zincir) + parse5 7.3.0 (yalnız jest'in jsdom'u) `npm_uygulanamaz`'da —
+satır = tek paket + tek GHSA + kurulu sürüm; izinli küme SABİT (UI_UYGULANAMAZ), yeni bir tavsiye yine KIRMIZI.
 """
 
 from __future__ import annotations
@@ -30,7 +32,24 @@ GLOB_EBEVEYN = {"@jest/reporters", "jest-config", "jest-runtime", "test-exclude"
 # tar 7.x → yalnız bu tek yollu geliştirme zinciri (her halkanın TEK tüketicisi bir üstteki)
 TAR_ZINCIR = {"tar": {"@mapbox/node-pre-gyp"}, "@mapbox/node-pre-gyp": {"@vercel/nft"}, "@vercel/nft": {"@vercel/node"}}
 # R241 (istem 110 R0): css-what 6.x (yaması yalnız ESM-only 8.1.0) → yalnız react-native-svg'nin AYRI `react-native-svg/css` alt yolu
-CSSWHAT_ZINCIR = {"css-what": {"css-select"}, "css-select": {"react-native-svg"}}
+# R243 (Y740): domutils 3.x (yaması yalnız ESM-only 4.1.x) AYNI zincirin öteki yaprağı
+CSSWHAT_ZINCIR = {"css-what": {"css-select"}, "domutils": {"css-select"}, "css-select": {"react-native-svg"}}
+# R243 (Y740): parse5 7.x (yaması yalnız ESM-only 8.1.1) → yalnız jest-environment-jsdom'un jsdom'u
+PARSE5_TUKETICI = {"jsdom", "@types/jsdom"}
+# apps/ui `npm_uygulanamaz`'ın TAM kümesi — yeni satır ancak erişilemezlik koşulu bu dosyaya yazılarak eklenir
+UI_UYGULANAMAZ = {
+    ("glob", "GHSA-c6wh-w8c3-cv3g"),
+    ("css-what", "GHSA-2xp8-p559-r942"),
+    ("css-what", "GHSA-4x64-245j-54h4"),
+    ("css-what", "GHSA-9j36-46c5-8qff"),
+    ("domutils", "GHSA-42h4-gpjh-8xhf"),
+    ("domutils", "GHSA-5pwf-qwq7-cwxj"),
+    ("domutils", "GHSA-67qx-9g9r-35qr"),
+    ("domutils", "GHSA-f3vc-4w2g-4762"),
+    ("domutils", "GHSA-pvqx-4ghw-x6gp"),
+    ("domutils", "GHSA-qx47-vpjg-465w"),
+    ("parse5", "GHSA-wp8c-jm64-5g84"),
+}
 _SVG_CSS = re.compile(r"""['"]react-native-svg/css(?:/[^'"]*)?['"]""")
 
 
@@ -124,18 +143,31 @@ def web_yama_hatalari(kilit: dict) -> list[str]:
 
 
 def ui_csswhat_hatalari(kilit: dict, kaynak: dict[str, str]) -> list[str]:
-    """css-what / css-select YALNIZ react-native-svg zincirinde VE uygulama `react-native-svg/css` alt yolunu (SvgCss / SvgCssUri /
-    inlineStyles — css-select'i yükleyen TEK giriş) hiç içe aktarmıyor; biri bozulursa css-what npm_uygulanamaz GEÇERSİZ."""
+    """css-what / domutils / css-select YALNIZ react-native-svg zincirinde VE uygulama `react-native-svg/css` alt yolunu (SvgCss / SvgCssUri /
+    inlineStyles — css-select'i yükleyen TEK giriş) hiç içe aktarmıyor; biri bozulursa css-what / domutils npm_uygulanamaz GEÇERSİZ."""
     h = []
     for ad, izinli in CSSWHAT_ZINCIR.items():
         fazla = _tuketiciler(kilit, ad) - izinli
         if fazla:
-            h.append(f"{ad}'a zincir dışı tüketici {sorted(fazla)} — css-what npm_uygulanamaz GEÇERSİZ")
+            h.append(f"{ad}'a zincir dışı tüketici {sorted(fazla)} — css-what / domutils npm_uygulanamaz GEÇERSİZ")
     for ad, metin in kaynak.items():
         if _SVG_CSS.search(metin):
             h.append(
-                f"{ad}: react-native-svg/css içe aktarımı — css-what çalışma koduna girer, npm_uygulanamaz GEÇERSİZ"
+                f"{ad}: react-native-svg/css içe aktarımı — css-what / domutils çalışma koduna girer, npm_uygulanamaz GEÇERSİZ"
             )
+    return h
+
+
+def ui_parse5_hatalari(kilit: dict) -> list[str]:
+    """8.1.1 altı parse5 YALNIZ dev ve YALNIZ jsdom / @types/jsdom'da; biri bozulursa parse5 npm_uygulanamaz GEÇERSİZ."""
+    h = [
+        f"parse5 {v['version']} ({yol}) dev DEĞİL — npm_uygulanamaz GEÇERSİZ"
+        for yol, v in _ornekler(kilit, "parse5")
+        if _surum(v["version"]) < (8, 1, 1) and not v.get("dev")
+    ]
+    fazla = _tuketiciler(kilit, "parse5") - PARSE5_TUKETICI
+    if fazla:
+        h.append(f"parse5'a jsdom dışı tüketici {sorted(fazla)} — npm_uygulanamaz GEÇERSİZ")
     return h
 
 
@@ -209,6 +241,12 @@ def test_KRITIK_apps_ui_css_what_YALNIZ_react_native_svg_css_alt_yolunda_ve_ALT_
     assert ui_csswhat_hatalari(_oku(UI_KILIT), kaynak) == []
 
 
+def test_KRITIK_apps_ui_parse5_YALNIZ_dev_ve_YALNIZ_jsdom():
+    kilit = _oku(UI_KILIT)
+    assert _ornekler(kilit, "parse5") and _ornekler(kilit, "domutils"), "tarayıcı kör — parse5 / domutils kilitte yok"
+    assert ui_parse5_hatalari(kilit) == []
+
+
 def test_KRITIK_vercel_node_YALNIZ_import_type():
     kaynak = _web_kaynaklari()
     assert sum("@vercel/node" in m for m in kaynak.values()) >= 1, "tarayıcı kör — api/*.ts okunmadı"
@@ -233,7 +271,8 @@ def test_KRITIK_npm_uygulanamaz_satirlari_KANITLI_ve_kilitle_TUTARLI():
             assert k["surum"] in surumler, (
                 f"{proje} {k['paket']} {k['surum']} kilitte yok ({surumler}) — satırı güncelleyin / silin"
             )
-    assert {k["paket"] for k in uyg.get("apps/ui", [])} <= {"glob", "css-what"}
+    ui = [(k["paket"], k["tavsiye"]) for k in uyg.get("apps/ui", [])]
+    assert len(ui) == len(set(ui)) and set(ui) <= UI_UYGULANAMAZ, sorted(set(ui) - UI_UYGULANAMAZ)
     assert {k["paket"] for k in uyg.get("apps/web", [])} <= {"tar"}
 
 
@@ -368,7 +407,11 @@ def _ui_svg_zinciri(**ek) -> dict:
     return _kilit(
         **{
             "node_modules/css-what": {"version": "6.2.2"},
-            "node_modules/css-select": {"version": "5.2.2", "dependencies": {"css-what": "^6.1.0"}},
+            "node_modules/domutils": {"version": "3.2.2"},
+            "node_modules/css-select": {
+                "version": "5.2.2",
+                "dependencies": {"css-what": "^6.1.0", "domutils": "^3.0.1"},
+            },
             "node_modules/react-native-svg": {"version": "15.15.4", "dependencies": {"css-select": "^5.1.0"}},
             **ek,
         }
@@ -389,10 +432,50 @@ def test_KARSIT_css_what_zincir_ici_ve_ana_giris_YESIL():
             "css-select'a zincir dışı",
         ),
         ({"node_modules/svgo": {"version": "3.0.0", "dependencies": {"css-what": "^6"}}}, {}, "css-what'a zincir dışı"),
+        (
+            {"node_modules/htmlparser2": {"version": "8.0.2", "dependencies": {"domutils": "^3"}}},
+            {},
+            "domutils'a zincir dışı",
+        ),
         ({}, {"src/a.tsx": 'import { SvgCss } from "react-native-svg/css";'}, "react-native-svg/css içe aktarımı"),
         ({}, {"app/b.js": "const c = require('react-native-svg/css/index');"}, "react-native-svg/css içe aktarımı"),
     ],
 )
 def test_KARSIT_css_what_kosul_bozulursa_KIRMIZI(ek, kaynak, beklenen):
     h = ui_csswhat_hatalari(_ui_svg_zinciri(**ek), kaynak)
+    assert len(h) == 1 and beklenen in h[0], h
+
+
+# ---------------------------------------------------------------- R243: parse5 (apps/ui)
+
+
+def _ui_jsdom_zinciri(**ek) -> dict:
+    return _kilit(
+        **{
+            "node_modules/parse5": {"version": "7.3.0", "dev": True},
+            "node_modules/jsdom": {"version": "20.0.3", "dev": True, "dependencies": {"parse5": "^7.1.1"}},
+            "node_modules/@types/jsdom": {"version": "20.0.1", "dev": True, "dependencies": {"parse5": "^7.0.0"}},
+            **ek,
+        }
+    )
+
+
+def test_KARSIT_parse5_yalniz_jsdom_dev_YESIL_ve_yamali_kopya_serbest():
+    assert ui_parse5_hatalari(_ui_jsdom_zinciri()) == []
+    assert ui_parse5_hatalari(_ui_jsdom_zinciri(**{"node_modules/x/node_modules/parse5": {"version": "8.1.1"}})) == []
+
+
+@pytest.mark.parametrize(
+    ("ek", "beklenen"),
+    [
+        ({"node_modules/parse5": {"version": "7.3.0"}}, "dev DEĞİL"),
+        ({"node_modules/x/node_modules/parse5": {"version": "8.1.0"}}, "dev DEĞİL"),
+        (
+            {"node_modules/cheerio": {"version": "1.0.0", "dependencies": {"parse5": "^7"}}},
+            "jsdom dışı tüketici ['cheerio']",
+        ),
+    ],
+)
+def test_KARSIT_parse5_kosul_bozulursa_KIRMIZI(ek, beklenen):
+    h = ui_parse5_hatalari(_ui_jsdom_zinciri(**ek))
     assert len(h) == 1 and beklenen in h[0], h

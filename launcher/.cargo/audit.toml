@@ -40,4 +40,8 @@ ignore = [
     # YS3 (2026-11-27): chrono bakımsız (yamalı sürüm YOK). Kilitte yalnız tauri-utils → serde_with'in İSTEĞE BAĞLI bağımlılığı;
     # hiçbir derlemeye girmez (`cargo tree -i chrono@0.4.45 --target all -e all` boş). Kodumuz chrono kullanmaz.
     "RUSTSEC-2026-0543",
+    # R243 R3 (2026-12-25, Y740): tao 0.35.3 "unsound" — X11 ekranı açılamazsa XOpenDisplay boş işaretçisi. Tavsiyenin `affected.os` alanı yalnız
+    # linux / *bsd; başlatıcı yalnız Windows için derlenir, X11 kodu derlemeye girmez. Yama 0.37.2; tauri-runtime-wry 2.11.4 üzerinden gelir.
+    # tao'nun yaması Tauri'nin sonraki 2.x sürümüyle geliyor; 2.4.4'te Tauri yükseltilince bu satır SİLİNİR.
+    "RUSTSEC-2026-0717",
 ]
