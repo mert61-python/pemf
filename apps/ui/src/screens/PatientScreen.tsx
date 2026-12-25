@@ -102,15 +102,11 @@ export const zatenSilinmisHasta = (): string => i18n.t("hasta.silme.zatenSilinmi
 export function PatientScreen() {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { navigateTo, selectedPatient, setSelectedPatient } = useAppNav();
+  const { navigateTo, setSelectedPatient, silinenHastayiBirak } = useAppNav();
   // INC-D-65 (Y701): SİLİNEN hayvan seçili kalmaz — kalsaydı sonraki analiz / seans silinmiş kimliğe yazılırdı. Karar silme BİTTİĞİNDEKİ
   // seçime bakar (istek sürerken başka hasta seçildiyse o kalır); anahtar listeninkiyle aynı (kimlik, kimliksiz eski kayıtta ad).
-  const seciliHasta = useRef(selectedPatient);
-  seciliHasta.current = selectedPatient;
-  const silinenSeciliyseBirak = (silinenler: readonly string[] | "hepsi") => {
-    const anahtar = seciliHasta.current?.id || seciliHasta.current?.name;
-    if (anahtar && (silinenler === "hepsi" || silinenler.includes(anahtar))) setSelectedPatient(null);
-  };
+  // INC-A-71 (4): seçim bağlamda düşer — istek sürerken tanıtım açıldıysa bu ekran çoktan sökülmüştür, gerçek seçim yine düşmeli.
+  const silinenSeciliyseBirak = (silinenler: readonly string[] | "hepsi") => silinenHastayiBirak?.(silinenler);
   const { userMode, isExpert, isResearcher } = useUserMode();
   // SG.G1 / G2: kapsam düğmelerinin dili profile göre (araştırmada "Tüm Ekip" / "Benim Örneklerim"; veteriner metinleri AYNEN).
   const evSahibi = userMode === "pet_owner";

@@ -58,6 +58,11 @@ interface AppNavValue {
   selectedPatient: SelectedPatient | null;
   setSelectedPatient: (p: SelectedPatient | null) => void;
   /**
+   * INC-A-71 (4): silinen hayvanlar (kimlik; kimliksiz eski kayıtta ad) seçiliyse seçimden düşer — hem gerçek seçimden hem tanıtımınkinden
+   * (silme isteği sürerken tanıtım açılmış olabilir). "hepsi" = kayıtlı bütün hastalar (örnek hasta değil). Yalnız sağlayıcı varken.
+   */
+  silinenHastayiBirak?: (silinenler: readonly string[] | "hepsi") => void;
+  /**
    * AI Hub'dan Kontrol ekranına taşınan AI Pro HEDEF MODELİ ön-seçimi (Faz 3, araştırma).
    *
    * Akış: araştırmacı AI Hub'da fantom/petri ANALİZİ yapar, "Bu hedefe AI Pro seansı" der;
@@ -86,6 +91,11 @@ interface SecimHali {
   aiProModeli: string;
 }
 const BOS_SECIM: SecimHali = { hasta: null, aiProModeli: "" };
+/** INC-D-65 / INC-A-71 (4): seçili hayvan silinenlerin içinde mi. */
+const silinenSecili = (h: SelectedPatient | null, silinenler: readonly string[] | "hepsi"): boolean => {
+  const anahtar = h?.id || h?.name;
+  return !!anahtar && (silinenler === "hepsi" ? !ornekKimlikMi(anahtar) : silinenler.includes(anahtar));
+};
 /** Çağrı anındaki "dünya": 0 = gerçek kullanım, tanıtımda deponun nesli (her açılışta yeni sayı — hiç yinelenmez). */
 const dunyaNo = (): number => {
   const { acik, nesil } = tanitimDeposu.durum();
@@ -136,6 +146,11 @@ export function AppNavProvider({
     else if (!ornekKimlikMi(yama.hasta?.id)) setGercekSecim((o) => ({ ...o, ...yama }));
   }, []);
   const setSelectedPatient = useCallback((hasta: SelectedPatient | null) => secimYaz({ hasta }), [secimYaz]);
+  const silinenHastayiBirak = useCallback((silinenler: readonly string[] | "hepsi") => {
+    const birak = <T extends SecimHali>(o: T): T => (silinenSecili(o.hasta, silinenler) ? { ...o, hasta: null } : o);
+    setGercekSecim(birak);
+    setTanitimSecimi(birak);
+  }, []);
   const setAiProModeli = useCallback((aiProModeli: string) => secimYaz({ aiProModeli }), [secimYaz]);
   const { hasta: hamSecim, aiProModeli } = secim;
   // INC-A-56 (1): kendiliğinden seçim başka profilde GEÇERSİZ — AYNI çizimde (profil değişimi Kontrol'ün kapısını bir an bile açmaz).
@@ -164,8 +179,8 @@ export function AppNavProvider({
   // DÜŞÜK fix: value'yu memoize et → her render'da yeni obje üretip tüm useAppNav tüketicilerini
   // gereksiz yere render etme (setSelectedPatient stabil setter, navigateTo stabil prop).
   const value = useMemo(
-    () => ({ navigateTo, selectedPatient, setSelectedPatient, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku }),
-    [navigateTo, selectedPatient, setSelectedPatient, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku],
+    () => ({ navigateTo, selectedPatient, setSelectedPatient, silinenHastayiBirak, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku }),
+    [navigateTo, selectedPatient, setSelectedPatient, silinenHastayiBirak, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku],
   );
   return (
     <AppNavContext.Provider value={value}>
