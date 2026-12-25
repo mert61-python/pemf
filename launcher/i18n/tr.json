@@ -497,6 +497,7 @@
     "updatingApply": "Güncelleme uygulanıyor, uygulama yeniden başlatılıyor…",
     "updatingLead": "Yeni bir başlatıcı sürümü bulundu — indirilip kuruluyor. Uygulama kendiliğinden yeniden açılacak.",
     "updatingTitle": "Başlatıcı güncelleniyor…",
+    "uygulamaKapaliKaldi": "PEMF Vet şu an kapalı: işlem için durduruldu ve kurulum eksik ya da doğrulanmamış olabileceği için kendiliğinden yeniden açılmadı. Açık kalan uygulama penceresi çalışmaz. Önce ‘Ayarlar’ › ‘Kurulumu onar’ deyin; hemen gerekiyorsa ‘Başlat’ ile açabilirsiniz.",
     "verifying": "bütünlük doğrulanıyor",
     "web": "Web Sitesi",
     "willRemove": "kaldırılacak"

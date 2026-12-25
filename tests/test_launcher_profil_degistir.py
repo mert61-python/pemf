@@ -130,7 +130,7 @@ def _kos(
         _fonksiyon(
             ham, "async function durdurulanUygulamayiBaslat(hata)"
         ),  # INC-C-28 (pencere kapalı: davranış test_SHP3_…)
-        "let backendDurduruldu = false, pausedOp = false;",
+        "let backendDurduruldu = false, uygulamaKapali = false, pausedOp = false;",
         _fonksiyon(ham, "async function doInstall(profiles)"),
         _fonksiyon(ham, "async function profilKaldir(profiller)"),
         _fonksiyon(ham, "async function profilleriUygula()"),

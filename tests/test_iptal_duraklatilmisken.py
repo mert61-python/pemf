@@ -114,7 +114,8 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
             _fonksiyon(
                 ham, "async function durdurulanUygulamayiBaslat(hata)"
             ),  # INC-C-28 (pencere kapalı: davranış test_SHP3_…)
-            "let backendDurduruldu = false, appRunning = false; async function syncRunningState() {}",
+            "let backendDurduruldu = false, uygulamaKapali = false, appRunning = false; async function syncRunningState() {}",
+            "async function doRepair() {}",  # INC-C-37 (3): İptal, duraklatılan akış Onar mı diye bakar (davranış test_SHP3_…)
             do_install,
         ]
     )

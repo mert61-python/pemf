@@ -78,6 +78,7 @@ def _parcalar() -> list[str]:
             "const BASLATMA_GEC_MS = ",  # INC-D-23
             "let baslatmaAni = null",
             "let backendDurduruldu = false;",  # INC-C-28
+            "let uygulamaKapali = false;",  # INC-C-37 (2)
         )
     ]
     p += [d.varsa_islev(h, imza) for imza in ("function baslatmaBitir()", "function baslatmaDurumu(port)")]
@@ -790,3 +791,151 @@ def test_KRITIK_INC_C35_bayrak_BASARILI_Baslat_ve_CIKISTA_duser(tmp_path, ara, y
     out = d.kos(_GOZ + s, [*_parcalar(), cikis], tmp_path, ad="c35bayrak")
     assert out["duraklat"] == [0, "s-install"], f"düzenek duraklatmayı kuramadı: {out}"
     assert out["sonra"] == beklenen, f"INC-C-35 (4): bağımsız turun reddinden sonra başlatma sayısı yanlış: {out}"
+
+
+# ── INC-C-37 (2) (R243 erken inceleme C:G5b-8 — GY-1 / DG-1): Rust "kendiliğinden başlatılamaz" deyince HATASI OLMAYAN kollarda (iptal · duraklat →
+# İptal · geri alındı · yalnız model güncellendi) arayüz sessizce çıkıyordu: arka uç kapalı, başlatıcı "PEMF Vet çalışıyor" diyordu.
+_KAPALI = r"""
+  const hazir = () => ({ baslik: $("t-ready-title").textContent, alt: $("t-ready-lead").textContent, dugme: $("t-start").textContent });
+  OUT.kapali = hazir(); OUT.panel = !$("bakim").hidden;
+  await syncRunningState(); OUT.odak = hazir(); // pencere odağı "açık" der — sayfa ölü arka uçta, "çalışıyor" yazılmaz
+  __SONRA__
+"""
+
+
+def _kapali(tmp_path, kol: str, sonra: str = "", dil: str = "tr", sorgu: str = "false") -> dict:
+    """`kol`: `_KOLLAR` (güncelleme) ya da `repair` / `install_and_launch` / `repair_duraklat` (İptal)."""
+    s = _KAPANAN + _KAPALI.replace("__SONRA__", sonra)
+    s = s.replace("CEVAP.kendiliginden_baslatilabilir = true;", f"CEVAP.kendiliginden_baslatilabilir = {sorgu};", 1)
+    if kol in _KOLLAR:
+        yanit, ara, _, _ = _KOLLAR[kol]
+    else:
+        komut = kol.removesuffix("_duraklat")
+        s = s.replace("tryRuntimeUpdate()", "doRepair()" if komut == "repair" else 'doInstall(["vet"])', 1)
+        s = s.replace("CEVAP.start_installed =", f'CEVAP.{komut} = "ertele"; CEVAP.start_installed =', 1)
+        yanit = f'coz("{komut}", {{ status: "{"paused" if kol.endswith("_duraklat") else "cancelled"}" }})'
+        ara = _IPTAL if kol.endswith("_duraklat") else ""
+    s = s.replace("__YANIT__", yanit).replace("__ARA__", ara).replace("__ACIK__", "true").replace("__ESKI__", "true")
+    return _kos(s.replace("__BASLAT__", ""), tmp_path, dil=dil)
+
+
+def _hazir(dil: str, calisiyor: bool) -> dict:
+    x = _katalog(dil)
+    if calisiyor:
+        return {"baslik": "PEMF Vet", "alt": x["runningLead"], "dugme": x["backToApp"]}
+    return {"baslik": x["readyTitle"], "alt": x["readyLead"], "dugme": x["start"]}
+
+
+@_node_gerek
+@pytest.mark.parametrize("sorgu", ["false", '() => { throw new Error("komut yok"); }'])
+@pytest.mark.parametrize(
+    "kol", ["iptal", "noop", "geri_alindi", "duraklat_iptal", "repair", "repair_duraklat", "install_and_launch"]
+)
+def test_KRITIK_INC_C37_HATASIZ_kolda_baslatilmayan_uygulama_SESSIZ_kalmaz_CALISIYOR_denmez(tmp_path, kol, sorgu):
+    out = _kapali(tmp_path, kol, sorgu=sorgu)
+    x = _katalog("tr")
+    assert out["cagri"] == 0 and out["sonra"]["ekran"] == "s-ready" and out["busy"] is False, out
+    assert out["hata"] == x.get("uygulamaKapaliKaldi", "ANAHTAR YOK"), (
+        f"{kol}: uygulamanın kapalı kaldığı söylenmedi: {out}"
+    )
+    assert out["panel"] is True, f"{kol}: ileti 'Kurulumu onar' diyor ama Ayarlar paneli kapalı: {out}"
+    assert out["kapali"] == out["odak"] == _hazir("tr", False), f"{kol}: arka uç kapalıyken 'çalışıyor' deniyor: {out}"
+    not_ = _KOLLAR[kol][2] if kol in _KOLLAR else None
+    assert out["sonra"]["bildirim"] == (x[not_] if not_ else None), f"{kol}: neden notu ezildi: {out}"
+
+
+def test_INC_C37_ileti_KAPALI_oldugunu_ve_IKI_yolu_da_soyler_dugme_adlariyla():
+    for dil, kapali in (("tr", "kapalı"), ("en", "closed")):
+        x = json.loads((d.KOK / "launcher" / "i18n" / f"{dil}.json").read_text(encoding="utf-8"))["ui"]
+        m = x.get("uygulamaKapaliKaldi", "")
+        assert kapali in m, f"{dil}: {m!r}"
+        onar, baslat = m.find(f"‘{x['bakim']}’ › ‘{x['repair']}’"), m.find(f"‘{x['start']}’")
+        assert -1 < onar < baslat, f"{dil}: onarım yolu / Başlat düğmesi gerçek adıyla söylenmiyor: {m!r}"
+
+
+@_node_gerek
+def test_KRITIK_INC_C37_akisin_KENDI_hatasi_varsa_ileti_onu_EZMEZ_baslik_yine_CALISIYOR_demez(tmp_path):
+    out = _kapali(tmp_path, "hata")
+    assert out["hata"] == "model kilitli", f"asıl neden ezildi: {out}"
+    assert out["kapali"] == out["odak"] == _hazir("tr", False), out
+
+
+# Kapalı durumu ne düşürür: gerçekten yeniden açılma (Başlat · üç akışın başarısı) ya da pencerenin kapanıp yeniden açılması. Düşen "Başlat" ve
+# arka ucu hiç durdurmadan reddedilen akış (kilit) DÜŞÜRMEZ.
+_ODAK = "await syncRunningState(); OUT.son = hazir();"
+_ACILIR = {
+    "baslat": '$("btn-start").onclick(); await bekle(); coz("start_installed", "u"); await bekle();',
+    "onar": 'CEVAP.repair = "ertele"; doRepair(); await bekle(); coz("repair", { status: "ready" }); await bekle();',
+    "profil": 'CEVAP.install_and_launch = "ertele"; doInstall(["vet"]); await bekle(); coz("install_and_launch", { status: "ready" }); await bekle();',
+    "guncelleme": 'tryRuntimeUpdate(); await bekle(); coz("apply_runtime_update", { status: "ready" }); await bekle(); pencereOlayi(); await bekle();',
+    "pencere_kapandi": "CEVAP.app_window_open = false; await syncRunningState(); CEVAP.app_window_open = true;",
+}
+
+
+@_node_gerek
+@pytest.mark.parametrize("yol", sorted(_ACILIR))
+def test_KRITIK_INC_C37_uygulama_YENIDEN_acilinca_CALISIYOR_geri_gelir(tmp_path, yol):
+    out = _kapali(tmp_path, "iptal", sonra=_ACILIR[yol] + _ODAK)
+    assert out["odak"] == _hazir("tr", False), out
+    assert out["son"] == _hazir("tr", True), f"{yol}: uygulama açıldı, başlatıcı hâlâ kapalı gösteriyor: {out}"
+
+
+@_node_gerek
+@pytest.mark.parametrize(
+    ("adim", "hata"),
+    [
+        (
+            '$("btn-start").onclick(); await bekle(); reddet("start_installed", "acilamadi"); await bekle();',
+            "acilamadi",
+        ),
+        ('CEVAP.repair = "ertele"; doRepair(); await bekle(); reddet("repair", "kilit"); await bekle();', "kilit"),
+    ],
+    ids=["baslat_dustu", "onar_kilitte"],
+)
+def test_KRITIK_INC_C37_arka_uc_ACILMADIYSA_CALISIYOR_denmez(tmp_path, adim, hata):
+    out = _kapali(tmp_path, "iptal", sonra=adim + _ODAK + "OUT.sonHata = hata();")
+    assert out["son"] == _hazir("tr", False) and out["sonHata"] == hata, out
+
+
+@_node_gerek
+def test_KRITIK_INC_C37_sonraki_iptalde_yeniden_SORULUR_uygunsa_baslatilir(tmp_path):
+    """Kapalı işareti sonraki akışın kararını kilitlemez: engel kalktıysa (kilit boşaldı) açık pencere yine canlı arka uca bağlanır."""
+    adim = """CEVAP.kendiliginden_baslatilabilir = true; CEVAP.repair = "ertele"; doRepair(); await bekle();
+  coz("repair", { status: "cancelled" }); await bekle(); OUT.yeni = say(); coz("start_installed", "u"); await bekle(); OUT.sonHata = hata();"""
+    out = _kapali(tmp_path, "iptal", sonra=adim + _ODAK)
+    assert out["yeni"] == 1 and out["son"] == _hazir("tr", True) and out["sonHata"] is None, out
+
+
+@_node_gerek
+def test_INC_C37_sorgu_GEC_donerken_kullanici_BASKA_ise_gectiyse_ileti_o_ise_YAZILMAZ(tmp_path):
+    """GEÇ GELEN VERİ (S-242.5): "hayır" yanıtı geç geldi. Yeni iş sürüyorsa dokunulmaz (o iş kendi sonucunu yazar); başka ekrandaysa ileti
+    yazılmaz ama Hazır'a dönünce "çalışıyor" denmez."""
+    s = _KAPANAN.split("__ARA__")[0].replace("__YANIT__", _COZ % ("cancelled", ""))
+    s = s.replace("__ESKI__", "true").replace("__ACIK__", "true")
+    s = s.replace("CEVAP.kendiliginden_baslatilabilir = true;", 'CEVAP.kendiliginden_baslatilabilir = "ertele";')
+    son = '__E__; coz("kendiliginden_baslatilabilir", false); await bekle(); OUT.hata = hata(); OUT.acik = appRunning;'
+    assert _kos(s + son.replace("__E__", "busy = true"), tmp_path) == {"hata": None, "acik": True}
+    assert _kos(s + son.replace("__E__", 'EKRAN = "s-select"'), tmp_path) == {"hata": None, "acik": False}
+    out = _kos(s + son.replace("__E__", ""), tmp_path)
+    assert out == {"hata": _katalog("tr").get("uygulamaKapaliKaldi", "ANAHTAR YOK"), "acik": False}, out
+
+
+# INC-C-37 (3) (DG-2, G5b-8 gerilemesi): `installed_profiles.json`'u olmayan SAĞLAM eski kurulumda Onar iptali "Hazır!" yerine seçim ekranına
+# düşürüyor, açık uygulama ölü arka uçta kalıyordu. Onar profil seçmez → yalnız kurulumun kendisi sorulur (`bootLocal` ile aynı).
+@_node_gerek
+@pytest.mark.parametrize("duraklat", [False, True], ids=["iptal", "duraklat_iptal"])
+@pytest.mark.parametrize(("kurulu", "beklenen"), [("true", ["s-ready", 1]), ("false", ["s-select", 0])])
+def test_KRITIK_INC_C37_ONAR_iptali_profil_KAYDI_olmayan_SAGLAM_kurulumda_HAZIRa_doner(
+    tmp_path, kurulu, beklenen, duraklat
+):
+    yanit = 'coz("repair", { status: "cancelled" })'
+    if duraklat:
+        yanit = 'coz("repair", { status: "paused" }); await bekle(); $("btn-cancel").onclick()'
+    s = f"""
+  manifestRaw = '{{"m":1}}'; baseInstalled = true; installed = []; CEVAP.repair = "ertele"; CEVAP.app_window_open = true;
+  CEVAP.kendiliginden_baslatilabilir = true; CEVAP.start_installed = "ertele";
+  refreshEnv = async () => {{ baseInstalled = {kurulu}; installed = []; return {{}}; }};
+  doRepair(); await bekle(); {yanit}; await bekle();
+  const n = KAYIT.cagri.filter((c) => c === "start_installed").length; if (n) coz("start_installed", "u"); await bekle(); OUT.son = [EKRAN, n];
+"""
+    assert _kos(s, tmp_path) == {"son": beklenen}

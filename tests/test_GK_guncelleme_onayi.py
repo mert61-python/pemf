@@ -101,7 +101,7 @@ const t = () => new Proxy({}, { get: (_, k) => (typeof k === "string" ? k : unde
 let LANG = "tr";
 let busy = false, baseInstalled = true, manifestRaw = "m1", sonBildirim = "", guncellemeTimer = null;
 let prefetchDuraklatildi = false, prefetchIptalEdildi = false, prefetchOturumIptal = false, prefetchIptalManifesti = null, baslatSuruyor = false, yedekNotuDurum = null, paylasimNotu = false, agNotuGorunur = false;
-let resumeOp = null, pausedOp = false, appRunning = false, backendDurduruldu = false;
+let resumeOp = null, pausedOp = false, appRunning = false, backendDurduruldu = false, uygulamaKapali = false;
 async function syncRunningState() {} // INC-C-28: uygulama penceresi kapalı (yeniden başlatma ayrı testte: test_SHP3_…)
 async function pencereYuklenmesiniBekle() {} // SHP-3 (ayrı test); yokluğu `ready` kolunu ReferenceError ile sessizce catch'e düşürüyordu
 let sonOnaySorusu = 0, onayAkisiSuruyor = false, onayDevam = null;

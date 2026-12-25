@@ -289,6 +289,7 @@ window.PEMF_I18N_KATALOG = {
   "updatingApply": "Applying update, restarting the app…",
   "updatingLead": "A new launcher version was found — downloading and installing. The app will restart automatically.",
   "updatingTitle": "Updating launcher…",
+  "uygulamaKapaliKaldi": "PEMF Vet is closed right now: it was stopped for this operation and was not reopened automatically, because the installation may be incomplete or unverified. The app window that is still open does not work. First use ‘Settings’ › ‘Repair installation’; if you need the app right away, you can open it with ‘Start’.",
   "verifying": "verifying integrity",
   "web": "Website",
   "willRemove": "will be removed"
@@ -581,6 +582,7 @@ window.PEMF_I18N_KATALOG = {
   "updatingApply": "Güncelleme uygulanıyor, uygulama yeniden başlatılıyor…",
   "updatingLead": "Yeni bir başlatıcı sürümü bulundu — indirilip kuruluyor. Uygulama kendiliğinden yeniden açılacak.",
   "updatingTitle": "Başlatıcı güncelleniyor…",
+  "uygulamaKapaliKaldi": "PEMF Vet şu an kapalı: işlem için durduruldu ve kurulum eksik ya da doğrulanmamış olabileceği için kendiliğinden yeniden açılmadı. Açık kalan uygulama penceresi çalışmaz. Önce ‘Ayarlar’ › ‘Kurulumu onar’ deyin; hemen gerekiyorsa ‘Başlat’ ile açabilirsiniz.",
   "verifying": "bütünlük doğrulanıyor",
   "web": "Web Sitesi",
   "willRemove": "kaldırılacak"

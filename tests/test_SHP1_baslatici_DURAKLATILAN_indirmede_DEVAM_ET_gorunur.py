@@ -73,6 +73,7 @@ def _parcalar() -> list[str]:
     p.append(d.varsa_satir(h, "let prefetchOturumIptal = false;"))  # INC-C-8
     p.append(d.varsa_satir(h, "let prefetchIptalManifesti = null;"))  # INC-C-18 (C-G5L-4)
     p.append(d.varsa_satir(h, "let baslatSuruyor = false;"))  # INC-C-18 (C-G5L-5)
+    p.append(d.varsa_satir(h, "let uygulamaKapali = false;"))  # INC-C-37 (2): `syncRunningState` okur
     p.append(d.varsa_satir(h, "let agNotuGorunur = false;"))  # INC-C-9
     p.append(d.atama(h, "const fmtEta = (sec) => {"))
     p += [d.fonksiyon(h, imza) for imza in _ISLEVLER]

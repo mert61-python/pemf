@@ -98,7 +98,7 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
             _fonksiyon(
                 ham, "async function durdurulanUygulamayiBaslat(hata)"
             ),  # INC-C-28 (pencere kapalı: davranış test_SHP3_…)
-            "let backendDurduruldu = false; async function syncRunningState() {}",
+            "let backendDurduruldu = false, uygulamaKapali = false; async function syncRunningState() {}",
             try_rt,
         ]
     )

@@ -1855,6 +1855,8 @@
       let appRunning = false;
       // INC-C-28: süren / biten akış backend'i durdurdu ve kendisi yeniden açmadı (bkz. `durdurulanUygulamayiBaslat`).
       let backendDurduruldu = false;
+      // INC-C-37 (2): pencere açık ama arka uç durduruldu ve kendiliğinden açılmadı → "çalışıyor" denmez (`app_window_open` yalnız pencerenin varlığıdır).
+      let uygulamaKapali = false;
 
       // ── "BAŞLAT" KAPISI (sahip bildirimi 2026-08-16) ─────────────────────────────────────
       // ARIZA: kurulu cihazda ekran ADIM 1'de (yerel bilgiyle) çiziliyor ve "Başlat" HEMEN
@@ -2518,10 +2520,11 @@
       function iptalTiklandi() {
         $("btn-cancel").disabled = true;
         if (pausedOp) {
+          const onarimdi = resumeOp === doRepair; // INC-C-37 (3): Onar'da profil kaydı aranmaz
           pausedOp = false; resumeOp = null;
           invoke("discard_pending", { manifestRaw }).catch(() => {});
           refreshEnv()
-            .then(() => { renderChips(); show(baseInstalled && installed.length ? "s-ready" : "s-select"); })
+            .then(() => { renderChips(); show(baseInstalled && (onarimdi || installed.length) ? "s-ready" : "s-select"); })
             .catch(() => { show(baseInstalled ? "s-ready" : "s-select"); })
             .then(() => durdurulanUygulamayiBaslat()); // INC-C-28: duraklatılan akış backend'i durdurmuştu
           return;
@@ -2539,15 +2542,20 @@
        *  pencere ölü backend'de kalmaz.
        *  INC-C-35 (2)(3)(7) (C:G5b-7 — DG-2 / GY-1 / GY-2 / GY-5): başlatmadan önce Rust'a SORULUR — açılımı yarıda kalmış ağaç, geri alınamamış
        *  sürüm (hatanın TÜRÜNDEN; ileti metninden değil) ya da kurulum kilidi başka pencerede → başlatılmaz, asıl hata ekranda kalır. Yanıt
-       *  gelmezse de başlatılmaz; kullanıcının kendi "Başlat"ı bu sorguya bağlı değildir. */
+       *  gelmezse de başlatılmaz; kullanıcının kendi "Başlat"ı bu sorguya bağlı değildir.
+       *  INC-C-37 (2) (C:G5b-8 — GY-1 / DG-1): başlatılmadıysa SESSİZ kalınmaz — başlık "çalışıyor" demez; akışın kendi hatası yoksa (iptal ·
+       *  duraklat → İptal · geri alındı · noop) uygulamanın kapalı kaldığı ve ne yapılacağı yazılır. */
       async function durdurulanUygulamayiBaslat(hata) {
         if (!backendDurduruldu || pausedOp) return;
-        backendDurduruldu = false;
+        backendDurduruldu = false; uygulamaKapali = false;
         await syncRunningState();
         if (!appRunning || busy || curScreen() !== "s-ready") return;
         let uygun = false;
         try { uygun = (await invoke("kendiliginden_baslatilabilir")) === true; } catch (_) {}
-        if (!uygun || busy || curScreen() !== "s-ready") return; // yanıt beklenirken başka iş / ekran açılmış olabilir
+        if (busy) return; // yanıt beklenirken yeni iş başladı: sonucu o yazar
+        if (!uygun) { uygulamaKapali = true; setRunningUi(false); }
+        if (curScreen() !== "s-ready") return; // … ya da başka ekrana geçildi
+        if (!uygun) { if ($("error").hidden) fail(t().uygulamaKapaliKaldi); return; }
         await $("btn-start").onclick();
         if (hata && $("error").hidden) fail(hata);
       }
@@ -2563,6 +2571,7 @@
           const r = await invoke("install_and_launch", { manifestRaw, profiles });
           const status = r && r.status;
           backendDurduruldu = status === "paused" || status === "cancelled"; // INC-C-28
+          if (status === "ready") uygulamaKapali = false; // INC-C-37
           if (status === "paused") { showPaused(); return; } // s-install'da kal, "Devam Et" beklenir
           if (status === "cancelled") {
             // Yarim-kalan coklu-kurulum: tamamlanmis profil(ler) varsa (backend her profili extract
@@ -2632,11 +2641,13 @@
           const r = await invoke("repair", { manifestRaw });
           const status = r && r.status;
           backendDurduruldu = status === "paused" || status === "cancelled"; // INC-C-28
+          if (status === "ready") uygulamaKapali = false; // INC-C-37
           if (status === "paused") { showPaused(); return; }
           if (status === "cancelled") {
             // INC-C-35 (2): iptal açılımın ORTASINDA gelmiş olabilir → "Hazır!" denmeden ortam yeniden okunur (doInstall ile aynı).
+            // INC-C-37 (3): Onar profil seçmez → profil kaydı olmayan SAĞLAM eski kurulum da "Hazır!"a döner (`bootLocal` ile aynı ölçü).
             await refreshEnv(); renderChips();
-            show(baseInstalled && installed.length ? "s-ready" : "s-select"); return;
+            show(baseInstalled ? "s-ready" : "s-select"); return;
           }
           await refreshEnv(); renderChips(); show("s-ready");
         } catch (e) {
@@ -2729,6 +2740,7 @@
           // reddi `Err`) ve yalnız `ready`de yeniden açmıştır. Geri alma TAMAMLANAMADIYSA cihaz doğrulanmamış sürümde kalabilir →
           // kendiliğinden açılmaz (kullanıcı ‘Kurulumu onar’a yönlendirilir).
           backendDurduruldu = status !== "ready" && !(r && r.rollback_error);
+          if (status === "ready") uygulamaKapali = false; // INC-C-37
           if (status === "failed") throw r.reason; // durdurmadan SONRAKİ hata → aşağıdaki catch
           if (status === "paused") { showPaused(); return true; }
           if (status === "cancelled") { show("s-ready"); return true; }
@@ -2773,7 +2785,7 @@
         $("inst-title").textContent = t().instStart; indet(true); $("status").textContent = t().starting;
         try {
           await invoke("start_installed");
-          backendDurduruldu = false; // INC-C-35 (4): arka uç yeniden açıldı — duraklatılmış akıştan kalan bayrak sonraki BAĞIMSIZ hatada uygulamayı başlatmasın
+          backendDurduruldu = uygulamaKapali = false; // INC-C-35 (4): arka uç yeniden açıldı — duraklatılmış akıştan kalan bayrak sonraki BAĞIMSIZ hatada uygulamayı başlatmasın
           show("s-ready");
           // KULLANICI BILDIRIMI 2026-08-06: uygulama ACIKKEN client yine "Baslat" gosteriyordu →
           // kullanici uygulamanin calisip calismadigini anlayamiyor, tekrar basiyordu (ve eskiden
@@ -2794,7 +2806,11 @@
       // Uygulama penceresi kapatilinca odak client'a doner → durumu tazele ("Uygulamaya don"
        // yazisi "Baslat"a geri donsun). Ilk yuklemede de bir kez calisir.
       async function syncRunningState() {
-        try { setRunningUi(await invoke("app_window_open")); }
+        try {
+          const acik = !!(await invoke("app_window_open"));
+          if (!acik) uygulamaKapali = false; // INC-C-37: pencere kapandı, ölü arka uca bağlı sayfa kalmadı
+          setRunningUi(acik && !uygulamaKapali);
+        }
         catch { /* eski launcher / komut yok → durumu oldugu gibi birak */ }
         // SHP-1: pencere yeniden odaklanınca / açılınca duraklatılmış indirmenin kartı (kutu başka bir akışla boşaldıysa) geri gelir.
         if (duraklatilmisKartCizilebilir() && $("notice").hidden) bgDuraklatildiYaz();

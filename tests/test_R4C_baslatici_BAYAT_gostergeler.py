@@ -460,7 +460,7 @@ def _akis_parcalari() -> list[str]:
         d.fonksiyon(
             h, "async function durdurulanUygulamayiBaslat(hata)"
         ),  # INC-C-28 (pencere kapalı: davranış test_SHP3_…)
-        "let backendDurduruldu = false, pausedOp = false; async function syncRunningState() {}",
+        "let backendDurduruldu = false, uygulamaKapali = false, pausedOp = false; async function syncRunningState() {}",
         "let lastProfiles = []; function showPaused() {} function indet() {}",
     ]
 

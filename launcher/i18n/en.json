@@ -497,6 +497,7 @@
     "updatingApply": "Applying update, restarting the app…",
     "updatingLead": "A new launcher version was found — downloading and installing. The app will restart automatically.",
     "updatingTitle": "Updating launcher…",
+    "uygulamaKapaliKaldi": "PEMF Vet is closed right now: it was stopped for this operation and was not reopened automatically, because the installation may be incomplete or unverified. The app window that is still open does not work. First use ‘Settings’ › ‘Repair installation’; if you need the app right away, you can open it with ‘Start’.",
     "verifying": "verifying integrity",
     "web": "Website",
     "willRemove": "will be removed"
