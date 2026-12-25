@@ -40,10 +40,11 @@ export interface KontrolHafizasi {
   /**
    * INC-B-40 (1) (Y701 · Y469 gerekçesi): Hazır ayar sekmesinin hedefi, dozu (giriş METİNLERİ) ve kaynak / kanıt satırı. `elle`: elle yazılan
    * alanlar; `bekliyor`: literatür isteği uçuşta — ekran sökülürse dönüşte yeniden istenir (yeni hedef adı + eski doz kalmasın).
+   * `dozunHedefi` (INC-B-46 (1)): alanlardaki dozun ait olduğu hedef — yinelenen istek de alınamazsa seçim buna döner.
    */
   otomatik?: {
     hedef: string; freq: string; duty: string; duration: string; intensity: string;
-    kaynak: string | null; kanit: "high" | "medium" | "low" | null; elle: OtomatikAlan[]; bekliyor: boolean;
+    kaynak: string | null; kanit: "high" | "medium" | "low" | null; elle: OtomatikAlan[]; bekliyor: boolean; dozunHedefi: string;
   };
   /** UX-006: Manuel toplu satırın "Gelişmiş ▸" katı (duty / faz) açık mı. */
   gelismisAcik?: boolean;

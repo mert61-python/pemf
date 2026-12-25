@@ -165,17 +165,22 @@ export function ControlScreen() {
   const [autoDuty, setAutoDuty] = useState(otoBellek?.duty ?? "25");
   const [autoDuration, setAutoDuration] = useState(otoBellek?.duration ?? "20");
   const [autoIntensity, setAutoIntensity] = useState(otoBellek?.intensity ?? "1.0");
-  const [autoLoading, setAutoLoading] = useState(false);
+  const [autoLoading, setAutoLoading] = useState(otoBellek?.bekliyor ?? false); // yarım kalan istek dönüşte yinelenir (aşağıda)
   // auto_preset yanıtındaki "source": "literature_exact" | "default_wellness" (denetim #01 rozeti).
   const [autoKaynak, setAutoKaynak] = useState<string | null>(otoBellek?.kaynak ?? null);
   const [autoKanit, setAutoKanit] = useState<KanitDuzeyi | null>(otoBellek?.kanit ?? null);
   /** INC-B-40 (2): seçili hedefte ELLE yazılan alanlar — geç gelen öneri yalnız bunları ezmez. Yeni hedef seçilince boşalır. */
   const [elleAlanlar, setElleAlanlar] = useState<readonly OtomatikAlan[]>(otoBellek?.elle ?? []);
   const elleAlanlarRef = useRef<ReadonlySet<OtomatikAlan>>(new Set(elleAlanlar));
+  /** INC-B-46 (1): alanlardaki dozun AİT OLDUĞU hedef. Öneri uçuştayken DEĞİŞMEZ; öneri alınamazsa seçim buna döner. */
+  const dozunHedefiRef = useRef(otoBellek?.dozunHedefi ?? autoTarget);
+  /** INC-B-46 (1): önerisi alınamayan hedef — kalıcı satır; yeni istekte ve alan elle değişince kalkar ("değerler değişmedi" yanlış olur). */
+  const [oneriAlinamayan, setOneriAlinamayan] = useState<string | null>(null);
   useEffect(() => {
+    if (!autoLoading) dozunHedefiRef.current = autoTarget;
     kontrolHafizasinaYaz(kontrolHafizasi, "otomatik", {
       hedef: autoTarget, freq: autoFreq, duty: autoDuty, duration: autoDuration, intensity: autoIntensity,
-      kaynak: autoKaynak, kanit: autoKanit, elle: [...elleAlanlar], bekliyor: autoLoading,
+      kaynak: autoKaynak, kanit: autoKanit, elle: [...elleAlanlar], bekliyor: autoLoading, dozunHedefi: dozunHedefiRef.current,
     });
   }, [kontrolHafizasi, autoTarget, autoFreq, autoDuty, autoDuration, autoIntensity, autoKaynak, autoKanit, elleAlanlar, autoLoading]);
 
@@ -264,6 +269,7 @@ export function ControlScreen() {
     elleAyarla([...new Set([...elleAlanlarRef.current, alan])]);
     yaz(v);
     kaynakSil();
+    setOneriAlinamayan(null);
   };
   // Hedef seçilince literatür-tabanlı parametreleri backend'den çek (auto_preset). `elle`: yalnız yarım kalan istek yinelenirken dolu.
   const applyAutoPreset = useCallback(async (target: string, elle: readonly OtomatikAlan[] = []) => {
@@ -271,34 +277,35 @@ export function ControlScreen() {
     elleAyarla(elle);
     setAutoLoading(true);
     kaynakSil();
+    setOneriAlinamayan(null);
     const sira = ++presetSiraRef.current;
-    try {
-      const rec = await apiPost<any>("/hardware/auto_preset", { target_condition: target }, null);
-      if (sira !== presetSiraRef.current) return; // INC-A-6: eski isteğin geç yanıtı
-      const p = rec?.parameters;
-      if (p) {
-        const korunan = elleAlanlarRef.current;
-        if (p.freq != null && !korunan.has("freq")) setAutoFreq(String(p.freq));
-        if (p.duty != null && !korunan.has("duty")) setAutoDuty(String(p.duty));
-        if (p.duration != null && !korunan.has("duration")) setAutoDuration(String(Math.round(p.duration)));
-        if (p.intensity != null && !korunan.has("intensity")) setAutoIntensity(String(p.intensity));
-        if (korunan.size > 0) {
-          // INC-A-6: karışık (elle + öneri) değerin kaynak / kanıt satırı yazılmaz. INC-D-75 (7): "literatürde karşılığı yok" uyarısı ise
-          // kaybolmaz — öteki alanlar genel dozu aldı.
-          if (p.source === "default_wellness") setAutoKaynak(p.source);
-          return;
-        }
-        // Denetim 2026-08-28 #01: literatürde karşılığı olmayan hedef SESSİZCE genel wellness
-        // dozuna düşüyordu — ekranda hiçbir fark yoktu, vet hedefe özel doz aldığını sanıyordu.
-        setAutoKaynak(typeof p.source === "string" ? p.source : null);
-        // UX-014: kanıt düzeyi YALNIZ sunucu verirse (bilinen değer) — uydurulmaz.
-        setAutoKanit(KANIT_DUZEYLERI.has(p.evidence) ? p.evidence : null);
-      }
-    } catch {
-      /* öneri alınamadı — kullanıcı elle ayarlar */
-    } finally {
-      if (sira === presetSiraRef.current) setAutoLoading(false);
+    const rec = await apiPost<any>("/hardware/auto_preset", { target_condition: target }, null); // hata kollarında null döner (reddetmez)
+    if (sira !== presetSiraRef.current) return; // INC-A-6: eski isteğin geç yanıtı
+    setAutoLoading(false);
+    const p = rec?.parameters;
+    if (p?.freq == null || p.duty == null || p.duration == null) {
+      // INC-B-46 (1): öneri alınamadı (ağ / 8 sn / 5xx / dozsuz yanıt) → alanlar önceki hedefin dozunda kaldı, seçim de ONA döner: yeni hedefin
+      // adı eski dozla başlatılmaz. Kaynak / kanıt satırı geri gelmez (INC-A-6).
+      setAutoTarget(dozunHedefiRef.current);
+      setOneriAlinamayan(target);
+      return;
     }
+    const korunan = elleAlanlarRef.current;
+    if (!korunan.has("freq")) setAutoFreq(String(p.freq));
+    if (!korunan.has("duty")) setAutoDuty(String(p.duty));
+    if (!korunan.has("duration")) setAutoDuration(String(Math.round(p.duration)));
+    if (p.intensity != null && !korunan.has("intensity")) setAutoIntensity(String(p.intensity));
+    if (korunan.size > 0) {
+      // INC-A-6: karışık (elle + öneri) değerin kaynak / kanıt satırı yazılmaz. INC-D-75 (7): "literatürde karşılığı yok" uyarısı ise
+      // kaybolmaz — öteki alanlar genel dozu aldı.
+      if (p.source === "default_wellness") setAutoKaynak(p.source);
+      return;
+    }
+    // Denetim 2026-08-28 #01: literatürde karşılığı olmayan hedef SESSİZCE genel wellness
+    // dozuna düşüyordu — ekranda hiçbir fark yoktu, vet hedefe özel doz aldığını sanıyordu.
+    setAutoKaynak(typeof p.source === "string" ? p.source : null);
+    // UX-014: kanıt düzeyi YALNIZ sunucu verirse (bilinen değer) — uydurulmaz.
+    setAutoKanit(KANIT_DUZEYLERI.has(p.evidence) ? p.evidence : null);
   }, [kaynakSil, elleAyarla]);
   // INC-B-40 (1), geç gelen veri: öneri uçuştayken ekrandan çıkıldıysa yanıt sökülen ekrana gelir → dönüşte aynı hedef için yeniden istenir.
   useEffect(() => {
@@ -1089,6 +1096,12 @@ export function ControlScreen() {
             <ParamField label={t("kontrol.panel.sureDk")} value={autoDuration} onChangeText={elleDegis("duration", setAutoDuration)} />
           </View>
           {autoLoading && <Text style={styles.hint}>{t("kontrol.ekran.literaturAliniyor")}</Text>}
+          {/* INC-B-46 (1): her hata kolunda (ağ hatasında apiClient ileti GÖSTERMEZ) — hangi hedef alınamadı, hangisi seçili kaldı. */}
+          {oneriAlinamayan !== null && (
+            <Text style={styles.kaynakUyari} testID="kontrol-oneri-alinamadi" accessibilityLiveRegion="polite">
+              {t("kontrol.ekran.oneriAlinamadi", { hedef: hedefEtiketi(t, oneriAlinamayan), secili: hedefEtiketi(t, autoTarget) })}
+            </Text>
+          )}
           {/* Denetim #01: doz kaynağı görünür olmalı. "default_wellness" = seçilen hedefin
               literatürde karşılığı yok, genel dozla devam ediliyor — operatör bunu bilmeli. */}
           {!autoLoading && autoKaynak === "default_wellness" && (

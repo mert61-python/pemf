@@ -140,6 +140,7 @@
     "manuelBaslatilamadi": "Manuel seans başlatılamadı (zaten aktif seans olabilir).",
     "manuelBaslik": "Manuel Mod — Bobin Bazlı Kontrol",
     "onceBaglanin": "Önce cihaza bağlanın — bağlantı yokken seans başlatılamaz.",
+    "oneriAlinamadi": "⚠️ \"{{hedef}}\" için literatür önerisi alınamadı — hedef ve değerler değişmedi (\"{{secili}}\" seçili). Yeniden denemek için hedefi yeniden seçin.",
     "ornekSecilmedi": "Örnek seçilmedi",
     "ornekSecilmediGovde": "Seansı başlatmadan önce yukarıdan örnek seçin. Seans, geçmişe örnek bilgisiyle birlikte kaydedilir.",
     "otomatikAciklama": "Hedef durumu seçin, sistem literatür tabanlı parametreleri otomatik ayarlar.",
