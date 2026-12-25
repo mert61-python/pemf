@@ -1,0 +1,138 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * SHP-23 §2 (E:G8.3) — araştırma + ev sahibi bölümlerinin ve Gösterim adımlarının BİÇİM kapısı; işlevler doğrudan çağrılır:
+ * profil × cihaz kaydı ve sırası · ≤ 10 adım · balon ≤ 20 sözcük · kimlikler tekil ve bölümün adıyla · TR + EN dolu ve FARKLI ·
+ * dokunuş adımının hedefi var · ACİL DURDUR'a dokunma istenmez · telefonda [İleri] (`yap`) adımı gerçekten tamamlar.
+ */
+import i18n from "@/i18n";
+import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { ARASTIRMA_BILGISAYAR, ARASTIRMA_TELEFON, kaydetArastirma } from "@/ogretici/bolumler/arastirma";
+import { EV_SAHIBI_BILGISAYAR, EV_SAHIBI_TELEFON, kaydetEvSahibi } from "@/ogretici/bolumler/evSahibi";
+import { GOSTERIM, kaydetGosterim } from "@/ogretici/bolumler/gosterim";
+import { gosterimBolumu, gosterimiBosalt } from "@/ogretici/gosterim";
+import { defteriBosalt, kayitliBolumler } from "@/ogretici/kayit";
+import type { Bolum, Cihaz } from "@/ogretici/motor";
+import { ornekAraclari } from "@/ogretici/ornekAraclar";
+import { ORNEK_HASTA_KIMLIGI, tanitimDeposu } from "@/ogretici/tanitimKarti";
+
+const HEPSI: readonly Bolum[] = [...ARASTIRMA_BILGISAYAR, ...ARASTIRMA_TELEFON, ...EV_SAHIBI_TELEFON, ...EV_SAHIBI_BILGISAYAR, GOSTERIM];
+const kimlikler = (p: "researcher" | "pet_owner" | "veterinarian", c: Cihaz) => kayitliBolumler(p, c).map((b) => b.id);
+const dilde = async (dil: string, f: () => string) => {
+  await i18n.changeLanguage(dil);
+  return f();
+};
+const sozcuk = (m: string) => m.split(/\s+/).length;
+
+beforeAll(() => {
+  __bayrakTestiAyarla(true);
+  defteriBosalt();
+  gosterimiBosalt();
+  for (const kaydet of [kaydetArastirma, kaydetEvSahibi, kaydetGosterim]) {
+    kaydet();
+    kaydet(); // ikinci kayıt çoğaltmaz
+  }
+});
+afterEach(() => i18n.changeLanguage("tr"));
+afterAll(() => __bayrakTestiAyarla(null));
+
+it("bölümler kendi profilinde ve cihazında, sırasıyla ve bir kez kayıtlı", () => {
+  expect(kimlikler("researcher", "masaustu")).toEqual(["a1", "a2", "a3", "a4"]);
+  expect(kimlikler("researcher", "telefon")).toEqual(["at1"]);
+  expect(kimlikler("pet_owner", "telefon")).toEqual(["st1", "st2", "st3", "st4"]);
+  expect(kimlikler("pet_owner", "masaustu")).toEqual(["sp1"]);
+  expect([kimlikler("veterinarian", "masaustu"), kimlikler("veterinarian", "telefon")]).toEqual([[], []]);
+});
+
+it("her bölüm: 1–10 adım; adım kimlikleri tekil ve bölümün adıyla; dokunuş adımının hedefi var; '?' ekranı yalnız Gösterim'de boş", () => {
+  const sorun = HEPSI.flatMap((b) => [
+    ...(b.adimlar.length >= 1 && b.adimlar.length <= 10 ? [] : [`${b.id}: ${b.adimlar.length} adım`]),
+    ...((b.ekranlar.length > 0) === (b !== GOSTERIM) ? [] : [`${b.id}: '?' ekranı`]),
+    ...(new Set(b.adimlar.map((a) => a.id)).size === b.adimlar.length ? [] : [`${b.id}: yinelenen kimlik`]),
+    ...b.adimlar.filter((a) => !a.id.startsWith(`${b.id}.`) || (a.beklenen === "hedef" && !a.hedef)).map((a) => a.id),
+  ]);
+  expect(sorun).toEqual([]);
+});
+
+it("KRİTİK: her başlık ve balon TR + EN dolu, iki dilde farklı, ≤ 20 sözcük; doldurulmamış yer tutucu yok", async () => {
+  const sorun: string[] = [];
+  for (const b of HEPSI) {
+    for (const [kimlik, f] of [[`${b.id} başlık`, b.baslik], ...b.adimlar.map((a) => [a.id, a.metin] as const)] as [string, () => string][]) {
+      const [tr, en] = [await dilde("tr", f), await dilde("en", f)];
+      if (!tr.trim() || !en.trim() || tr === en || /\{\{|ogretici(Arastirma|EvSahibi)\./.test(tr + en)) sorun.push(`${kimlik}: "${tr}" ↔ "${en}"`);
+      for (const m of [tr, en]) if (sozcuk(m) > 20) sorun.push(`${kimlik}: ${sozcuk(m)} sözcük — ${m}`);
+    }
+  }
+  expect(sorun).toEqual([]);
+});
+
+it.each(["tr", "en"])("sonuç satırı ve düğme adı ürünün KENDİ metninden (%s)", async (dil) => {
+  await i18n.changeLanguage(dil);
+  const metin = (kimlik: string) => HEPSI.flatMap((b) => b.adimlar).find((a) => a.id === kimlik)!.metin();
+  for (const kimlik of ["st2.a3", "sp1.a2"]) expect(metin(kimlik)).toContain(`"${i18n.t("ai.hayvanSahibi.ozet.agriYok")}"`);
+  for (const kimlik of ["st3.a1", "sp1.a3"]) expect(metin(kimlik)).toContain(`"${i18n.t("ai.hayvanSahibi.veterinereGonder")}"`);
+});
+
+it("KRİTİK: telefonda dokunuş dinlenemez — `yap` koşullu her adımı gerçekten tamamlar; örnek hasta doğru adımda / sahnede seçilir", () => {
+  const birak = tanitimDeposu.seridiBagla();
+  const secilen: Record<string, string | undefined> = {};
+  const sorun = HEPSI.flatMap((b) => {
+    tanitimDeposu.kapat("kullanici");
+    tanitimDeposu.ac(null, { ornekHastaAdi: "Pamuk", ornekTur: "Kedi", ornekIrk: "", ornekSahip: "" });
+    const araclar = ornekAraclari((h) => void (secilen[b.id] = h?.id));
+    b.hazirla?.(araclar);
+    return b.adimlar.filter((a) => {
+      const once = a.tamam?.(tanitimDeposu.durum());
+      a.yap?.(araclar);
+      return a.tamam && (once || !a.tamam(tanitimDeposu.durum()));
+    }).map((a) => a.id);
+  });
+  birak();
+  expect(sorun).toEqual([]);
+  expect(Object.entries(secilen).filter(([, k]) => k === ORNEK_HASTA_KIMLIGI).map(([b]) => b).sort()).toEqual(["a1", "a2", "a3", "sp1", "st1", "st2", "st3", "st4"]);
+});
+
+it.each([["a4", ARASTIRMA_BILGISAYAR[3], "Fantom-1 (örnek)", "Fantom"], ["st1", EV_SAHIBI_TELEFON[0], "Mia (örnek)", "Kedi"]] as const)(
+  "%s: boş bırakılan ad kutusuna yazılan örnek ad ile [Benim yerime yap]'ın kaydettiği kayıt aynı", (_id, b, ad, tur) => {
+    const birak = tanitimDeposu.seridiBagla();
+    tanitimDeposu.ac(null);
+    expect(b.adimlar.map((a) => a.yaz?.()).filter(Boolean)).toEqual([ad]);
+    b.adimlar.forEach((a) => a.yap?.(ornekAraclari(() => undefined)));
+    expect(tanitimDeposu.durum().hastalar[0]).toMatchObject({ name: ad, species: tur });
+    birak();
+  });
+
+it("A3 sahnesi: Geçmiş'te örnek bir deney var — uzaktaki bilgisayarda geçmiş boşken [Dışa aktar] hiç çizilmez", () => {
+  const birak = tanitimDeposu.seridiBagla();
+  tanitimDeposu.ac(null);
+  ARASTIRMA_BILGISAYAR[2].hazirla?.(ornekAraclari(() => undefined));
+  expect(tanitimDeposu.durum().biten).toHaveLength(1);
+  birak();
+});
+
+it("KRİTİK (Y709): ACİL DURDUR yalnız GÖSTERİLİR — hiçbir adım ona dokunmayı istemez; Durdur'dan ÖNCE anlatılır", () => {
+  const acil = HEPSI.flatMap((b) => b.adimlar.filter((a) => typeof a.hedef === "string" && a.hedef.includes("acil-durdur")));
+  expect(acil.map((a) => a.id)).toEqual(["at1.a2", "gosterim.a3"]);
+  expect(acil.filter((a) => a.beklenen !== "anladim" || a.yap)).toEqual([]);
+  const sira = ARASTIRMA_TELEFON[0].adimlar.map((a) => a.id);
+  expect(sira.indexOf("at1.a2")).toBeLessThan(sira.indexOf("at1.a3"));
+});
+
+describe("Gösterim kipi", () => {
+  it.each(["masaustu", "telefon"] as const)("%s: üç profil sırayla; örnek seans baştan sürer", (cihaz) => {
+    const g = gosterimBolumu(cihaz, null);
+    expect(g?.adimlar.map((a) => a.profil)).toEqual(["veterinarian", "veterinarian", "veterinarian", "researcher", "pet_owner", "pet_owner"]);
+    const birak = tanitimDeposu.seridiBagla();
+    tanitimDeposu.ac(null);
+    g?.hazirla?.(ornekAraclari(() => undefined));
+    expect(tanitimDeposu.durum().seans).not.toBeNull();
+    birak();
+  });
+
+  it("kurulu olmayan profilin adımları atlanır; kalan metinler profil SAYISI söylemez", async () => {
+    expect(gosterimBolumu("masaustu", new Set(["pet_owner"]))!.adimlar.map((a) => a.id)).toEqual(["gosterim.a5", "gosterim.a6"]);
+    for (const a of GOSTERIM.adimlar) {
+      expect(await dilde("tr", a.metin)).not.toMatch(/\büç\b/i);
+      expect(await dilde("en", a.metin)).not.toMatch(/\bthree\b/i);
+    }
+  });
+});

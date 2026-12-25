@@ -1,0 +1,49 @@
+{
+  "gosterim": {
+    "a1": "PEMF Vet: hayvanlar için manyetik alan seans cihazı ve yapay zekâ ön değerlendirmesi. Profilleri sırayla görelim.",
+    "a2": "Veteriner hekim hayvanı kabine koyar, seansı başlatır; kalan süreyi bu karttan izler.",
+    "a3": "ACİL DURDUR bütün bobinleri hemen durdurur. Gösterimde basmayın.",
+    "a4": "Araştırma: kamera hedefi bulur, AI Pro plan önerir; araştırmacı onaylamadan bobin çalışmaz.",
+    "a5": "Hayvan sahibi kedisinin yüzünü telefonla çeker; ağrı belirtisi için ön değerlendirme alır.",
+    "a6": "Sonuç veteriner hekime PDF olarak gönderilir; kararı her zaman hekim verir. Gösterim bitti!",
+    "baslik": "Gösterim"
+  },
+  "sp1": {
+    "a1": "Bilgisayardaki fotoğrafı buradan seçersiniz; seçince değerlendirme kendiliğinden başlar. Şimdi seçmeniz gerekmiyor.",
+    "a2": "İlk satır cevaptır, ör. \"{{ornek}}\". Ayrıntı altındadır; kararı veteriner hekiminiz verir.",
+    "a3": "\"{{dugme}}\" sonucu PDF olarak Raporlar klasörüne kaydeder; dosyayı e-postaya eklersiniz.",
+    "a4": "Eski sonuçlar Geçmiş'te; PDF'ini oradan da alırsınız. Bölüm bitti!",
+    "baslik": "Fotoğraf ve PDF"
+  },
+  "st1": {
+    "a1": "Önce kedinizi ekleyelim. Hayvan Ekle'ye dokunun.",
+    "a2": "Kedinizin adını yazın.",
+    "a3": "Türünü tek dokunuşla seçin: Kedi.",
+    "a4": "Kaydet'e dokunun. Öteki bilgileri sonra da ekleyebilirsiniz.",
+    "a5": "Değerlendirilecek hayvanın adı burada yazar. Değiştirmek için yukarıdaki adına dokunursunuz. Bölüm bitti!",
+    "baslik": "İlk hayvanınızı ekleme",
+    "ornekAd": "Mia (örnek)"
+  },
+  "st2": {
+    "a1": "Kedinizin yüzünden ağrı belirtisine bakar. Karşıdan ve yakından çekin. Şimdi çekmeniz gerekmiyor.",
+    "a2": "Hazır bir fotoğraf da seçebilirsiniz. Seçince değerlendirme kendiliğinden başlar; biraz sürebilir.",
+    "a3": "İlk satır cevaptır, ör. \"{{ornek}}\". Altında ne yapmanız gerektiği yazar.",
+    "a4": "Sonuç tanı değildir; kararı veteriner hekiminiz verir. Endişeniz varsa sonucu beklemeden arayın.",
+    "a5": "Yüz net görünmüyorsa sonuç verilmez; karşıdan yeniden çekin. Bölüm bitti!",
+    "baslik": "Fotoğrafla ağrı değerlendirmesi"
+  },
+  "st3": {
+    "a1": "Sonucun altında \"{{dugme}}\" düğmesi çıkar; sonucu PDF yapar.",
+    "a2": "Paylaşma penceresi açılır: WhatsApp ya da e-postayla veterinerinize gönderirsiniz. Tanıtımda gönderim yapılmaz.",
+    "a3": "Eski sonuçlar alt menüdeki Geçmiş'te. Dokunun.",
+    "a4": "Sonuçlarınız burada listelenir; PDF olarak buradan da paylaşırsınız. Bölüm bitti!",
+    "baslik": "Sonucu veterinere gönderme"
+  },
+  "st4": {
+    "a1": "Miyavlamasından ruh hâline bakar. Sessiz bir yerde yaklaşık 5 saniye kaydedin. Şimdi kaydetmeniz gerekmiyor.",
+    "a2": "Telefon mikrofon iznini bir kez sorar. Net bir kedi sesi yoksa yeniden kaydetmeniz istenir.",
+    "a3": "Gözlediğiniz belirtilere dokunun, ör. iştah kaybı. En az iki belirti seçilir.",
+    "a4": "Sonra bu düğmeye basarsınız; olası nedenler listelenir. Bu tanı değildir, veterinerinize danışın. Bölüm bitti!",
+    "baslik": "Ses ve belirtiler"
+  }
+}

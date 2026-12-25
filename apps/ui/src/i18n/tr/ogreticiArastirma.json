@@ -1,0 +1,50 @@
+{
+  "a1": {
+    "a1": "Yeni deney buradan başlar. Dokunun; Deney ekranı AI Pro sekmesiyle açılır.",
+    "a10": "Biten deney Geçmiş'e yazılır; PDF ve CSV'sini oradan alırsınız. Bölüm bitti!",
+    "a2": "Önce deneydeki örneği seçin; kayıt o örneğe yazılır. Dokunun, liste açılır.",
+    "a3": "Örnek kayda dokunun. Kendi örneklerinizi Örnekler ekranında eklersiniz.",
+    "a4": "Fantomdaki tümörü hedeflemek için Fantom Tümör'ü seçin. Dokunun.",
+    "a5": "Kabin hazırlığı bu kartta. Eksik bir şey varsa nedeni ve düğmesi burada görünür.",
+    "a6": "Fantomu tepsinin ortasına düz koyun. Hazırlık sürerken görüntüsü burada görünür.",
+    "a7": "Bu düğme hazırlığı başlatır: sistem kabini, fantomu ve tümörü kendisi bulur. Şimdi basmanız gerekmiyor.",
+    "a8": "Hazırlık bitince öneri penceresi açılır: hedef, hedefteki alan ve süre. Bobin tablosu Ayrıntılar'dadır.",
+    "a9": "Siz \"Onayla ve Başlat\"a basmadan hiçbir bobin çalışmaz. Deney sürerken durdurma düğmesi aynı yerdedir.",
+    "baslik": "AI Pro deneyi (fantom)"
+  },
+  "a2": {
+    "a1": "Petri deneyi de AI Pro sekmesindedir. Dokunun.",
+    "a2": "Petri plakası için Petri Kuyu'yu seçin. Dokunun.",
+    "a3": "Plakayı tepsinin ortasına düz koyup hazırlığı başlatırsınız; kuyular kendiliğinden bulunur. Şimdi basmanız gerekmiyor.",
+    "a4": "Öneri penceresinde plakanın haritası açılır. Başka kuyuyu hedeflemek için haritada o kuyuya dokunursunuz.",
+    "a5": "Kuyu değişince onay kapanır. \"Yeniden hesapla\"ya basın, yeni planı görüp onaylayın. Bölüm bitti!",
+    "baslik": "Petri: kuyu hedefleme"
+  },
+  "a3": {
+    "a1": "Fotoğraftan tümör bulma. Kartı açmak için dokunun.",
+    "a2": "Fantomun fotoğrafını buradan seçer, sonra Değerlendir'e basarsınız. Şimdi seçmeniz gerekmiyor.",
+    "a3": "Fotoğrafta halka ya da işaret yoksa ölçek için fantomun boyunu buraya yazın.",
+    "a4": "Sonuçta tümör sayısı ve ölçek yazar. Her tümörün konumu \"Tümörleri göster\" ile açılır.",
+    "a5": "\"CSV indir\" sonucu dosyaya kaydeder; \"Panoya kopyala\" ile makalenize yapıştırırsınız.",
+    "a6": "Sonucun altındaki AI Pro düğmesi Deney ekranını fantom için açar. Seans yalnız siz onaylayınca başlar.",
+    "a7": "Biten deneyleri buradan toplu olarak PDF ya da CSV alırsınız. Bölüm bitti!",
+    "baslik": "Analiz ve dışa aktarma"
+  },
+  "a4": {
+    "a1": "Fantom, petri ya da doku örneğini buradan ekleyin. Dokunun.",
+    "a2": "Örneğe ayırt edici bir ad verin.",
+    "a3": "Türünü tek dokunuşla seçin: Fantom.",
+    "a4": "Deney ya da kontrol grubunu seçin; grup, örnek kartında görünür. Deney grubuna dokunun.",
+    "a5": "Kaydet'e dokunun; örnek listeye eklenir.",
+    "a6": "Bu düğme örneği seçip Deney ekranını açar; fantomun kalınlığını orada girersiniz. Bölüm bitti!",
+    "baslik": "Örnek ekleme",
+    "ornekAd": "Fantom-1 (örnek)"
+  },
+  "at1": {
+    "a1": "Deney sürerken kart hep en üstte: örnek, kalan süre, durdurma.",
+    "a2": "Sorun olursa ACİL DURDUR bütün bobinleri hemen durdurur. Şimdi basmayın.",
+    "a3": "Deneyi telefondan da durdurabilirsiniz. Şimdi deneyin.",
+    "a4": "AI Pro deneyi bilgisayarda başlatılır; sonucunu telefonda Geçmiş'te görürsünüz. Bölüm bitti!",
+    "baslik": "Deneyi telefondan izleme"
+  }
+}

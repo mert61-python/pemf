@@ -1,0 +1,50 @@
+{
+  "a1": {
+    "a1": "A new experiment starts here. Tap it; the Experiment screen opens on the AI Pro tab.",
+    "a10": "A finished experiment goes to History; get its PDF and CSV there. End of this part!",
+    "a2": "First choose the sample in the experiment; the record goes to it. Tap; the list opens.",
+    "a3": "Tap the sample record. You add your own samples on the Samples screen.",
+    "a4": "To target the tumor in the phantom, choose Tumor Phantom. Tap it.",
+    "a5": "Cabin preparation is on this card. If something is missing, the reason and its button appear here.",
+    "a6": "Place the phantom flat in the middle of the tray. Its image appears here during preparation.",
+    "a7": "This button starts preparation: the system finds the cabin, phantom and tumor itself. You don't need to press it now.",
+    "a8": "After preparation the recommendation window opens: target, field at the target, duration. The coil table is under Details.",
+    "a9": "No coil runs until you press \"Approve and Start\". During the experiment, the stop button is in the same place.",
+    "baslik": "AI Pro experiment (phantom)"
+  },
+  "a2": {
+    "a1": "Well plate experiments are in the AI Pro tab too. Tap it.",
+    "a2": "For a well plate, choose Well Plate. Tap it.",
+    "a3": "Place the plate flat mid-tray and start preparation; the wells are found automatically. No need to press it now.",
+    "a4": "The recommendation window shows a map of the plate. To target another well, tap that well on the map.",
+    "a5": "Changing the well turns approval off. Press \"Recalculate\", review the new plan, then approve. End of this part!",
+    "baslik": "Well plate: targeting a well"
+  },
+  "a3": {
+    "a1": "Finding tumors in a photo. Tap to open the card.",
+    "a2": "Choose the phantom photo here, then press Evaluate. You do not need to choose one now.",
+    "a3": "If the photo has no ring or marker, enter the phantom length here for scale.",
+    "a4": "The result shows the tumor count and scale. \"Show tumors\" opens the position of each tumor.",
+    "a5": "\"Download CSV\" saves the result to a file; use \"Copy to clipboard\" to paste it into your paper.",
+    "a6": "The AI Pro button below the result opens the Experiment screen for the phantom. Sessions start only after you approve.",
+    "a7": "Export finished experiments together from here as PDF or CSV. End of this part!",
+    "baslik": "Analysis and export"
+  },
+  "a4": {
+    "a1": "Add a phantom, petri dish or tissue sample here. Tap it.",
+    "a2": "Give the sample a distinctive name.",
+    "a3": "Choose its type with one tap: Phantom.",
+    "a4": "Choose the experimental or control group; it appears on the sample card. Tap Experimental group.",
+    "a5": "Tap Save; the sample is added to the list.",
+    "a6": "This button selects the sample and opens the Experiment screen, where you enter the phantom thickness. End of this part!",
+    "baslik": "Adding a sample",
+    "ornekAd": "Phantom-1 (sample)"
+  },
+  "at1": {
+    "a1": "During an experiment the card stays on top: sample, remaining time, stop.",
+    "a2": "If something goes wrong, EMERGENCY STOP stops all coils at once. Do not press it now.",
+    "a3": "You can stop the experiment on the phone too. Try it now.",
+    "a4": "AI Pro experiments are started on the computer; see the result on the phone in History. End of this part!",
+    "baslik": "Watching an experiment on the phone"
+  }
+}

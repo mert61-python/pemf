@@ -16722,6 +16722,39 @@
    "birlesikIstisna": [],
    "not": "INC-A-58 (2) Tanıtımlar listesi — metin yalnız t(ogretici.liste.*) + bölümün kendi başlığı"
   },
+  "apps/ui/src/ogretici/bolumler/arastirma.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-23 araştırma bölümleri (E:G8.3) — metin yalnız t(ogreticiArastirma.*)"
+  },
+  "apps/ui/src/ogretici/bolumler/evSahibi.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-23 ev sahibi bölümleri (E:G8.3) — metin yalnız t(ogreticiEvSahibi.*)"
+  },
+  "apps/ui/src/ogretici/bolumler/gosterim.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "SHP-23 Gösterim kipi adımları (E:G8.3) — metin yalnız t(ogreticiEvSahibi.gosterim.*)"
+  },
   "apps/ui/src/ogretici/bolumler/index.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
