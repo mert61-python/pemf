@@ -371,6 +371,8 @@ trait KomutOrtami: Clone + Send + Sync + 'static {
     /// `backend.sahiplik` yazılamadı / başka Windows hesabı) kimlik yoklamasıyla görür (üretim: `backend::guncelleme_kapisi_backendi`,
     /// güncelleme kapısıyla AYNI). Yalnız seans sorusu içindir — SAHİPLENME / jeton devri `calisan_backend` (kanıtlı) ile kalır.
     fn seans_kapisi_backendi(&self, root: &std::path::Path) -> Option<u16>;
+    /// INC-C-34 (1): AÇIK uygulama penceresinin bağlı olduğu backend portu; pencere yoksa `None` (üretim: "app" penceresi + `PENCERE_PORTU`).
+    fn acik_pencere_portu(&self) -> Option<u16>;
     /// Sahiplenilen backend'in rotasyon senkronu (üretim: `oturum_rotasyon_senkronu_baslat`).
     fn rotasyonu_baslat(&self, state: &AppState, port: u16);
     /// Profil kurulumu (üretim: `flow::install_profiles`).
@@ -1025,6 +1027,15 @@ async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: 
         return Ok(backend::app_url(port));
     }
 
+    // 🔴 INC-C-34 (1) (R243 erken inceleme C:G5b-6 — G5b6-GY-1, ACİL DURDUR yolu): yukarıdaki sahiplenme yoklaması 2 sn'liktir; sahiplenilmiş
+    // backend yük altında onu kaçırırsa burada İKİNCİ backend başlıyor ve AÇIK pencere (ACİL DURDUR istekleri dahil) bobini süren CANLI
+    // süreçten koparılıp kartı süremeyen yenisine gidiyordu. Açık pencerenin backend'i kesin ölü değilse yenisi BAŞLATILMAZ, o pencereye
+    // dönülür (güncelleme kapısıyla aynı kural: TCP kabul ediyorsa var say). Kimliği KANITLANMADI → oturum / jeton DEVREDİLMEZ (GI3 GB-A3).
+    if let Some(port) = ortam.acik_pencere_portu().filter(|p| backend::backend_canli_sayilir(*p)) {
+        ortam.uygulama_penceresini_ac(port);
+        return Ok(backend::app_url(port));
+    }
+
     // INC-C-4: Başlat'ın `ready` görüntüsü sonraki akışa (Onar / profil kurulumu / güncelleme) kalmasın.
     let _ilerleme = IlerlemeSonu::basla(&state.progress);
     let ortam2 = ortam.clone();
@@ -1042,6 +1053,7 @@ async fn start_installed_ile<O: KomutOrtami>(ortam: &O, state: &AppState, root: 
             ortam.oturumu_devret(state, port).await;
             // INC-C-28: pencere açıkken backend ölmüştü (güncelleme durdurdu, yeniden açmadı) → `open_app_window` açık pencereyi yalnız öne
             // getirir, ölü backend'in sayfası kalırdı. Yeni backend'e yönlendirilir (pencere yoksa işlemsiz; açmayı `backend_hazir` yapar).
+            // Buraya YALNIZ eski port kesin ölüyken gelinir (INC-C-34 (1), yukarıda).
             ortam.uygulama_penceresini_yenile(port);
             ortam.backend_hazir(state, child, &url, port);
             Ok(url)
@@ -5845,6 +5857,10 @@ Connection: close
         sokum_azami: Option<std::time::Duration>,
         /// GI4-D1 (istem 110 R1): sırrı KANITLAYAMAYAN ama kimlik yoklamasında tanınan backend'in portu (`seans_kapisi_backendi`).
         seans_backendi: Option<u16>,
+        /// INC-C-34 (1): AÇIK uygulama penceresinin bağlı olduğu port (None → pencere kapalı).
+        pencere_portu: Option<u16>,
+        /// INC-C-34 (6): güncelleme görevi PANİKLESİN mi (`spawn_blocking` JoinError kolu).
+        guncelle_cokme: bool,
         /// DK (istem 61) madde 3: zip saklama kuralının çağrıldığı an — AYRI kayıt (mevcut `iz` sıra iddiaları değişmesin): her çağrıda
         /// o anki `iz` uzunluğu (hangi adımdan SONRA çağrıldığı) + kilit tutuluyor muydu.
         saklama: Arc<Mutex<Vec<(usize, bool)>>>,
@@ -5941,6 +5957,9 @@ Connection: close
         fn seans_kapisi_backendi(&self, _root: &std::path::Path) -> Option<u16> {
             self.seans_backendi // GI4-D1: iz YAZMAZ (mevcut sıra iddiaları değişmesin); kanıtsız ama kimliği tanınan backend
         }
+        fn acik_pencere_portu(&self) -> Option<u16> {
+            self.pencere_portu // INC-C-34 (1): iz YAZMAZ (mevcut sıra iddiaları değişmesin)
+        }
         fn rotasyonu_baslat(&self, _state: &AppState, port: u16) {
             self.yaz(format!("rotasyon:{port}"));
         }
@@ -6029,6 +6048,7 @@ Connection: close
         ) -> Result<flow::GeriAlmaBilgisi, flow::FlowError> {
             self.akis_ani("guncelle", root, Some(control));
             on(flow::Progress::Extracting { what: "app".into() });
+            assert!(!self.guncelle_cokme, "INC-C-34 guncelleme gorevi coktu");
             self.guncelle_sonuc.lock().unwrap().take().unwrap_or_else(|| Ok(flow::GeriAlmaBilgisi { tam_takas: true, ..Default::default() }))
         }
         fn backend_baslat_kimlikli(
@@ -6556,6 +6576,46 @@ Connection: close
         let _ = std::fs::remove_dir_all(&bos);
     }
 
+    /// KRİTİK (INC-C-34 (1) · G5b6-GY-1, ACİL DURDUR yolu; sıra testi): AÇIK pencere, sahiplenme yoklamasını (2 sn) kaçıran CANLI backend'den
+    /// KOPARILMAZ. Sıra: yük altında yanıtsız → ikinci backend YOK, pencere yönlendirilmez, o pencereye dönülür, jeton devredilmez · aynı
+    /// backend yanıt verince (kimliği tanınıyor, sırrı kanıtlanmadı) yine o · backend GERÇEKTEN ölünce yenisi başlar ve pencere ona geçer ·
+    /// eski portu YANIT VEREN yabancı servis almışsa ölü sayılır (kullanıcı yabancı sayfada kilitli kalmaz).
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_INC_C34_acik_pencere_CANLI_backendden_KOPARILMAZ_olunce_yenisine_gecer() {
+        let st = AppState::default();
+        let kok = kp6_kurulu_kok("inc_c34_pencere");
+        let kos = |port: Option<u16>| {
+            let o = Kp6Ortam { pencere_portu: port, ..Default::default() };
+            let r = tauri::async_runtime::block_on(start_installed_ile(&o, &st, kok.clone())).unwrap();
+            (r, o.izler())
+        };
+        let kaldi = |port: u16| (backend::app_url(port), vec!["calisan?".to_string(), format!("pencere_ac:{port}")]);
+        // 1) yük altında: TCP kabul eder, HTTP yanıtı YAZMAZ (çekirdek kuyruğu bağlantıyı kabul eder)
+        let ln = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = ln.local_addr().unwrap().port();
+        assert_eq!(kos(Some(port)), kaldi(port), "açık pencere bobini sürebilen CANLI backend'den koparıldı (ACİL DURDUR ölü sürece gider)");
+        assert!(st.proc.lock().unwrap().is_none(), "bizim başlatmadığımız backend state.proc'a kondu");
+        drop(ln);
+        // 2) yanıt veren PEMF backend'i, sahiplik kanıtı yok → yine o; jeton ucu ÇAĞRILMAZ
+        let (canli, kapat, yollar, h) = kp5_yanitlayan(|_, _| r#"{"service":"PEMF-Vet"}"#.into());
+        assert_eq!(kos(Some(canli)), kaldi(canli), "yanıt veren PEMF backend'inden koparıldı");
+        kapat.store(true, Ordering::SeqCst);
+        let _ = h.join();
+        assert!(yollar.lock().unwrap().iter().all(|y| y.starts_with("/api/health")), "kanıtsız backend'e oturum isteği gitti: {yollar:?}");
+        // 3) backend öldü (1'in portu da 2'ninki de kapalı) · 4) port YANIT VEREN yabancı serviste · 5) pencere kapalı → yeni backend + yönlendirme
+        let (yabanci, kapat, _y, h) = kp5_yanitlayan(|_, _| r#"{"service":"baska"}"#.into());
+        for (ad, p) in [("ölü", Some(canli)), ("yabancı", Some(yabanci)), ("pencere kapalı", None)] {
+            let (r, iz) = kos(p);
+            assert_eq!(r, backend::app_url(KP6_PORT), "{ad}");
+            assert!(iz.iter().any(|x| x.starts_with("baslat ")) && iz.contains(&format!("yenile:{KP6_PORT}")), "{ad}: yeni backend'e geçilmedi: {iz:?}");
+            assert!(!iz.iter().any(|x| x.starts_with("pencere_ac:")), "{ad}: ölü backend'in penceresine dönüldü: {iz:?}");
+        }
+        kapat.store(true, Ordering::SeqCst);
+        let _ = h.join();
+        let _ = std::fs::remove_dir_all(&kok);
+    }
+
     /// KRİTİK (YS3 d · B12, YG2 LattePanda): "app" penceresi kapatılıp HEMEN Başlat → kapanmakta olan backend SAHİPLENİLMEZ. Başlat önce
     /// arka plan söküm işinin BİTMESİNİ bekler, ANCAK SONRA çalışan backend arar (söküm bitince port dosyası silinmiş, backend ölü → yeni
     /// backend başlar, pencere ona açılır). Söküm tutamağı YERİNDE kalır (ana pencere kapanışı onu join eder).
@@ -6672,6 +6732,11 @@ Connection: close
         let py = &soy[soy.find("fn uygulama_penceresini_yenile(app").expect("pencere yenileme yok")..];
         let py = &py[..py.find("\nfn ").unwrap_or(py.len())];
         assert!(py.find("PENCERE_PORTU.store(port").expect("yenilemede port yazılmıyor") < py.find("win.navigate(").unwrap());
+        // INC-C-34 (1): Başlat'ın "açık pencere canlı backend'e mi bağlı" sorusu GERÇEK pencereye ve o anki porta bakar.
+        assert!(
+            soy.contains("fn acik_pencere_portu(&self) -> Option<u16> {\n        self.get_webview_window(\"app\").map(|_| PENCERE_PORTU.load(Ordering::Acquire))\n    }"),
+            "açık pencerenin portu gerçek pencereye / PENCERE_PORTU'na bağlı değil"
+        );
     }
 
     // ═════════════════════════════════════════════════════════════════════════════════════
@@ -6948,6 +7013,12 @@ Connection: close
         assert!(r["status"] == "failed" && r["reason"].as_str().unwrap().contains("503"), "{r}");
         assert!(o.izler().iter().any(|x| x.starts_with("durdur:")), "backend durdurulmadan hata (sınama geçersiz): {:?}", o.izler());
         assert_eq!(install::read_runtime_attempt(&kok), None, "GEÇİCİ ağ hatası döngü kırıcıya sayıldı (güncelleme kalıcı bloklanır)");
+        // INC-C-34 (6) TD-6: görev ÇÖKERSE (JoinError) de backend DURDURULMUŞTUR → `failed` (Err DEĞİL): arayüz açık uygulamayı yeniden başlatır.
+        let o = Kp6Ortam { guncelle_cokme: true, ..Default::default() };
+        let r = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m.clone())).expect("görev çökmesi kapı reddi gibi (Err) döndü");
+        let onek = pemf_launcher_core::dil::t_ile("rust.hata.guncellemeGorevCoktu", &[("e", "")]);
+        assert!(r["status"] == "failed" && r["reason"].as_str().unwrap().starts_with(onek.trim_end()), "{r}");
+        assert!(o.izler().iter().any(|x| x.starts_with("durdur:")), "{:?}", o.izler());
         let o = Kp6Ortam::default();
         *o.guncelle_sonuc.lock().unwrap() = Some(Err(flow::FlowError::Io(std::io::Error::other("KP6 model kilitli"))));
         let r = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m.clone())).unwrap();

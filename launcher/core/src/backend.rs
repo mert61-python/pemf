@@ -589,6 +589,12 @@ pub fn backend_is_definitely_gone(port: u16) -> bool {
     TcpStream::connect_timeout(&addr.into(), Duration::from_millis(400)).is_err()
 }
 
+/// Bu portta bir backend CANLI SAYILIR mı (INC-C-34 (1))? Kesin ölü (TCP reddi) ya da YANIT VEREN yabancı servis değilse evet: yük altında
+/// 2 sn'de yanıt veremeyen backend bobini sürüyor olabilir. `orphan_durdurma_hedefleri` ile AYNI kural.
+pub fn backend_canli_sayilir(port: u16) -> bool {
+    !backend_is_definitely_gone(port) && pemf_kimligi(port) != Some(false)
+}
+
 /// Kurulu backend ZATEN çalışıyor mu? Çalışıyorsa portunu döndürür.
 ///
 /// DENETİM 2026-08-04: launcher yalnız KENDİ `state.proc`'una bakıyordu. Sistemde çalışan bir
@@ -650,7 +656,7 @@ pub fn guncelleme_kapisi_backendi(install_root: &Path, varsayilan_port: u16) -> 
 /// (NSIS `hooks.nsi` `pemf_estop_varsayilan` ile AYNI kural). `varsayilan_port` testte enjekte edilir (8000'e istek YOK).
 pub fn orphan_durdurma_hedefleri(install_root: &Path, varsayilan_port: u16) -> Vec<u16> {
     let mut v: Vec<u16> = read_backend_port(install_root).into_iter().collect();
-    if !v.contains(&varsayilan_port) && !backend_is_definitely_gone(varsayilan_port) && pemf_kimligi(varsayilan_port) != Some(false) {
+    if !v.contains(&varsayilan_port) && backend_canli_sayilir(varsayilan_port) {
         v.push(varsayilan_port);
     }
     v

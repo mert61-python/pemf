@@ -980,6 +980,34 @@ fn temizle_ve_ac(
     Ok(())
 }
 
+/// App köklerini canlı ağaçtan yedeğe TAŞI (silme!): taşıma aynı birimde ~anlıktır ve geri alma buna dayanır.
+fn app_koklerini_yedege_tasi(rt: &Path, yedek: &Path, roots: &[String]) -> std::io::Result<()> {
+    for r in roots {
+        let src = rt.join(r.replace('/', std::path::MAIN_SEPARATOR_STR));
+        if !src.exists() {
+            continue;
+        }
+        let dst = yedek.join(r.replace('/', std::path::MAIN_SEPARATOR_STR));
+        fs::create_dir_all(dst.parent().unwrap_or(yedek))?;
+        fs::rename(&src, &dst)?;
+    }
+    Ok(())
+}
+
+/// App katmanı takası `adim` ile yarıda düştü → eski app'i geri koy ve çağırana dönecek hatayı seç: geri kondu → `adim` AYNEN (iptal
+/// "iptal" kalır); geri KONAMADI (kilitli dosya / AV ya da yedek hiç alınamadı) → yükseltilmiş "GERİ ALINAMADI … ‘Kurulumu onar’" (C4).
+/// Arayüz bu iletiyi görünce doğrulanmamış sürümü KENDİLİĞİNDEN başlatmaz (INC-C-28 / INC-C-34 (5)).
+fn app_takasini_geri_al(install_root: &Path, yedek_alindi: bool, adim: FlowError) -> FlowError {
+    let b = GeriAlmaBilgisi { app_yedegi: yedek_alindi, app_degisti: true, ..Default::default() };
+    match guncellemeyi_geri_al(install_root, &b) {
+        Ok(()) => adim,
+        Err(g) => FlowError::Io(std::io::Error::new(
+            std::io::ErrorKind::Other,
+            crate::dil::t_ile("rust.kurulum.appGeriAlinamadi", &[("geri", &(g).to_string()), ("adim", &(adim).to_string())]),
+        )),
+    }
+}
+
 /// APP katmanını yerine koy: önce DİSKTEKİ eski köklerini sil, sonra yeni paketi aç.
 ///
 /// ⚠️ Silme şart: `extract_zip` salt-ekleme/üzerine-yazma yapar; yeni sürümde KALDIRILAN dosyalar
@@ -1024,16 +1052,10 @@ fn app_katmanini_degistir(
                 fs::copy(&src, &dst)?;
             }
         }
-        for r in &roots {
-            let src = rt.join(r.replace('/', std::path::MAIN_SEPARATOR_STR));
-            if !src.exists() {
-                continue;
-            }
-            let dst = yedek.join(r.replace('/', std::path::MAIN_SEPARATOR_STR));
-            if let Some(ust) = dst.parent() {
-                fs::create_dir_all(ust)?;
-            }
-            fs::rename(&src, &dst)?;
+        // INC-C-34 (5) (C:G5b-6 DG-2 (b) / GY-4): taşıma ORTADA düşerse (kilitli dosya / AV) o ana dek taşınan kökler geri konur. Eskiden ham
+        // hatayla çıkılıyordu: ilk kök exe olduğundan cihaz o oturumda açılamıyor, asıl neden "uygulama kurulu değil" ile eziliyordu.
+        if let Err(e) = app_koklerini_yedege_tasi(&rt, &yedek, &roots) {
+            return Err(app_takasini_geri_al(install_root, true, e.into()));
         }
     }
     let yedek_alindi = !roots.is_empty() && yedek.is_dir();
@@ -1044,19 +1066,13 @@ fn app_katmanini_degistir(
         // Açılım başarısız → eski app'i HEMEN geri koy (kurulum çalışır kalsın).
         // Yedek alınamadıysa geri konacak bir şey de yok; hata zaten yukarı taşınıyor.
         if yedek_alindi {
-            let b = GeriAlmaBilgisi { app_yedegi: true, ..Default::default() };
             // 2. tur [3.1] deseni (denetim 2026-08-24, C4): geri almanın SONUCU YUTULMAZ. Eski hâli
             // `let _ =` idi — geri koyma düşerse (kilitli dosya / AV / zehirli artık) çağırana YALNIZ
             // açılım hatası/iptal gidiyordu: UI "iptal edildi" derken cihaz DOĞRULANMAMIŞ/yarım app
             // ağacıyla kalıyordu. İptal bile olsa geri alma düştüyse sonuç NÖTR DEĞİLDİR → açık,
             // yükseltilmiş hata dön (dış yol `profilleri_yenile` ile SİMETRİK; main.rs bunu kırmızı
             // hata gösterir, "cancelled" maskesi takılmaz). Kilit: C4_app_ic_yol_geri_alma_DUSERSE...
-            if let Err(g) = guncellemeyi_geri_al(install_root, &b) {
-                return Err(FlowError::Io(std::io::Error::new(
-                    std::io::ErrorKind::Other,
-                    crate::dil::t_ile("rust.kurulum.appGeriAlinamadi", &[("geri", &(g).to_string()), ("adim", &(e).to_string())]),
-                )));
-            }
+            return Err(app_takasini_geri_al(install_root, true, e.into()));
         }
         return Err(e.into());
     }
@@ -1680,7 +1696,11 @@ pub fn update_installed(
             // Yalnız app: eski app dosyalarını YEDEĞE TAŞI (silme!), sonra yenisini aç.
             // ⚠️ C10: `app_yedegi` GERÇEĞİ yansıtır (koşulsuz `true` DEĞİL). `_app_roots.json`
             // kayıp/bozuksa yedek alınamaz; o durumda geri alma sözü VERİLMEZ.
-            let yedek_alindi = app_katmanini_degistir(&az, install_root, &mut extract_budget, on, control)?;
+            // INC-C-34 (5) (C:G5b-6 DG-2 (a)): sınır dosyası yoksa yeni app canlı ağacın ÜSTÜNE, yedeksiz açılır → yarıda düşerse / iptal
+            // edilirse ağaç karışık kalabilir; "iptal edildi" / ham hata değil "GERİ ALINAMADI" dönülür.
+            let sinir_yok = install::read_app_roots(install_root).is_empty();
+            let yedek_alindi = app_katmanini_degistir(&az, install_root, &mut extract_budget, on, control)
+                .map_err(|e| if sinir_yok { app_takasini_geri_al(install_root, false, e) } else { e })?;
             if !agac_yapisal_gecerli_mi(&install::runtime_dir(install_root)) {
                 // GI3 GI2-C.3: app DEĞİŞTİ — yedek alınamadıysa geri alma bunu söyler ("dönüldü" demez).
                 let b = GeriAlmaBilgisi { app_yedegi: yedek_alindi, app_degisti: true, ..Default::default() };
@@ -4191,6 +4211,65 @@ mod kp2_testleri {
             let web = install::runtime_dir(&root).join(WEB);
             assert_eq!(fs::read(&web).unwrap(), b"ESKI-WEB", "{kok_listesi}: eski app geri konmadı");
             assert!(!install::app_backup_dir(&root).exists(), "{kok_listesi}: yedek dizini kaldı");
+        }
+    }
+
+    /// KRİTİK (INC-C-34 (5) · C:G5b-6 DG-2 (b) / GY-4): kökler yedeğe taşınırken İKİNCİ kök kilitliyse (AV / açık tutamaç) ilk taşınan kök
+    /// (exe) GERİ konur, yedek kalmaz, özgün hata döner — cihaz çalışır kalır (eskiden exe `_app_yedek`te kalıyordu).
+    #[test]
+    #[cfg(windows)]
+    fn KRITIK_INC_C34_kok_tasima_ORTADA_duserse_tasinan_kokler_GERI_konur() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().join("kok");
+        kurulu(&root, b"ESKI-EXE");
+        fs::write(install::app_roots_path(&root), format!(r#"{{"roots":["{}","PEMF_Backend/_internal/frontend/dist"]}}"#, exe_zipte())).unwrap();
+        let zip_yolu = d.path().join("app.zip");
+        fs::write(&zip_yolu, zip_bayt(&[(&exe_zipte(), b"YENI-EXE")])).unwrap();
+        let web = install::runtime_dir(&root).join(WEB);
+        let kilit = fs::File::open(&web).unwrap(); // içinde açık tutamaç olan dizin taşınamaz
+        let mut butce = 0u64;
+        let r = app_katmanini_degistir(&zip_yolu, &root, &mut butce, &mut |_| {}, &devam);
+        drop(kilit);
+        assert!(matches!(&r, Err(FlowError::Io(io)) if io.raw_os_error().is_some()), "özgün dosya hatası yerine: {r:?}");
+        assert_eq!(exe_icerigi(&install::runtime_dir(&root)), b"ESKI-EXE", "taşınan ilk kök (exe) geri konmadı — cihaz açılamaz");
+        assert_eq!(fs::read(&web).unwrap(), b"ESKI-WEB");
+        assert!(!install::app_backup_dir(&root).exists(), "yedek dizini kaldı");
+    }
+
+    /// KRİTİK (INC-C-34 (5) · C:G5b-6 DG-2 (a)): sınır dosyası (`_app_roots.json`) YOKKEN app güncellemesi açılım ORTASINDA iptal edilir ya da
+    /// düşerse ağaç karışık kalabilir → "iptal" / ham hata DEĞİL, ‘Kurulumu onar’ yolunu söyleyen "GERİ ALINAMADI" (arayüz doğrulanmamış
+    /// sürümü kendiliğinden başlatmaz). Karşıt: sınır dosyası varsa eski app geri konur ve özgün iptal / hata AYNEN döner.
+    #[test]
+    fn KRITIK_INC_C34_yedeksiz_app_acilimi_YARIDA_kalirsa_GERI_ALINAMADI_der_yedekliyse_ozgun_sonuc() {
+        for (iptal, sinir) in [(true, false), (false, false), (true, true), (false, true)] {
+            let d = tempfile::tempdir().unwrap();
+            let root = d.path().join("kok");
+            kurulu(&root, b"ESKI-EXE");
+            if sinir {
+                fs::write(install::app_roots_path(&root), format!(r#"{{"roots":["{}"]}}"#, exe_zipte())).unwrap();
+            }
+            let deps = onbellege(&root, "deps.zip", &zip_bayt(&[("PEMF_Backend/_internal/torch.dll", b"T")]), true);
+            install::record_layer_sha(&root, "deps", &deps.sha);
+            install::record_layer_sha(&root, "app", &"e".repeat(64));
+            let ikinci = if iptal { "PEMF_Backend/b.txt" } else { "PEMF_Backend/CON.txt" };
+            let app = onbellege(&root, "app.zip", &zip_bayt(&[(&exe_zipte(), b"YENI-EXE"), (ikinci, b"x")]), true);
+            let m = man(None, Some((&deps, &app)), &[], &[]);
+            let aciliyor = std::cell::Cell::new(false);
+            let mut on = |p: Progress| if p == (Progress::Extracting { what: "app".into() }) { aciliyor.set(iptal) };
+            let denetim = || if aciliyor.get() { net::Control::Cancel } else { net::Control::Continue };
+            let e = update_installed(&m, &root, &mut on, &denetim).unwrap_err();
+            let ad = format!("iptal={iptal} sinir={sinir}");
+            if sinir {
+                let iptal_mi = matches!(e, FlowError::Extract(extract::ExtractError::Cancelled));
+                let yol_mu = matches!(e, FlowError::Extract(extract::ExtractError::PathEscape(_)));
+                assert_eq!((iptal_mi, yol_mu), (iptal, !iptal), "{ad}: özgün sonuç değişti: {e:?}");
+                assert_eq!(exe_icerigi(&install::runtime_dir(&root)), b"ESKI-EXE", "{ad}: eski app geri konmadı");
+            } else {
+                let metin = e.to_string();
+                let yok = crate::dil::t("rust.kurulum.appYedegiYok");
+                assert!(metin.contains("GERİ ALINAMADI") && metin.contains(&yok) && metin.contains("‘Kurulumu onar’"), "{ad}: karışık ağaç nötr sonuç gibi döndü: {metin}");
+                assert!(hata_deterministik_mi(&e), "{ad}: döngü kırıcıya sayılmadı");
+            }
         }
     }
 

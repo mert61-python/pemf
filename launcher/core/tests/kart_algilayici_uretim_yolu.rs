@@ -57,22 +57,26 @@ fn KRITIK_INC_C12_uretim_yolu_kart_YOKSA_45_sn_BEKLEMEZ() {
 fn INC_C12_kart_varligi_sistemden_PEMF_STM_PORT_u_okur() {
     // INC-C-18 (C-G5L T5) → INC-C-29 (C:G5b-6a T1): yoklama düşerse `auto` da `Bilinmiyor` verir ve test BOŞA geçerdi. Eski bekçi AYRI, 30 sn'lik
     // bir yoklamayı doğruluyordu; üretimin 3 sn sınırlı yoklaması yükte düşse `PEMF_STM_PORT`'u okumayan kod da yeşildi. Artık ön koşul AYNI
-    // üretim yolunda ölçülür: değişken YOKKEN kesin karar (Var / Yok) → SIM → yine kesin karar. Arada yoklama düşerse tur sayılmaz, yinelenir.
+    // üretim yolunda ölçülür: değişken YOKKEN kesin karar (Var / Yok) → SIM → yine kesin karar. Yoklama düşerse tur sayılmaz, yinelenir.
+    // INC-C-34 (6) (C:G5b-6 TD-4 / KAPI-1): SIM'li ORTADAKİ yoklamanın düşmesi de `Bilinmiyor` verir (beklenen değerle AYNI) → süre sınırına
+    // (`KART_YOKLAMA_AZAMI`) takılan tur da sayılmaz; yoksa `PEMF_STM_PORT`'u okumayan kod o turda yeşil geçerdi.
     let env = pemf_launcher_core::install::ENV_STM_PORT;
     std::env::remove_var(env);
     let mut sim = None;
-    for _ in 0..if cfg!(windows) { 10 } else { 1 } {
+    for _ in 0..if cfg!(windows) { 30 } else { 1 } {
         let once = backend::kart_varligi_sistemden();
         // Seri olmayan hedef (simülatör) → bilinemez → beklenir; ortam değişkeni okunmasaydı `auto` kuralı uygulanırdı (Var / Yok).
         std::env::set_var(env, "SIM");
+        let t0 = Instant::now();
         let k = backend::kart_varligi_sistemden();
+        let zamaninda = t0.elapsed() < backend::KART_YOKLAMA_AZAMI;
         std::env::remove_var(env);
         let sonra = backend::kart_varligi_sistemden();
-        if !cfg!(windows) || (once != KartVarligi::Bilinmiyor && sonra != KartVarligi::Bilinmiyor) {
+        if !cfg!(windows) || (zamaninda && once != KartVarligi::Bilinmiyor && sonra != KartVarligi::Bilinmiyor) {
             sim = Some(k);
             break;
         }
     }
-    let k = sim.expect("üretim yolunun seri port yoklaması 10 turda kesin karar vermedi — aşağıdaki iddia boşa geçerdi");
+    let k = sim.expect("üretim yolunun seri port yoklaması 30 turda kesin karar vermedi — aşağıdaki iddia boşa geçerdi");
     assert_eq!(k, KartVarligi::Bilinmiyor, "PEMF_STM_PORT=SIM okunmadı (auto kuralı uygulandı)");
 }
