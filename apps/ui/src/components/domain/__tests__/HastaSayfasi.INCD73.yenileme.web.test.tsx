@@ -83,6 +83,7 @@ it("KRİTİK SIRA: okunamayan sessiz yenileme eldeki listeyi SİLMEZ; eski iste�
   const u = render(<Sayfa />);
   await canli(u, { bagli: false });
   await canli(u, { bagli: true });
+  expect(cozucu).toHaveLength(2);
   await yanitla(1, [SEANS(3), SEANS(1)]);
   await yanitla(0, [SEANS(1)]); // ilk istek sonradan döndü
   expect(satirlar(u)).toEqual(["3", "1"]);
@@ -99,6 +100,7 @@ it("KRİTİK: hata satırında 'Tekrar Dene' — basınca çark, sonra liste", a
   await act(async () => { fireEvent.press(u.getByText(T("ortak.tekrarDene"))); });
   expect(u.queryByText(HATA())).toBeNull();
   expect(u.UNSAFE_queryAllByType(ActivityIndicator)).toHaveLength(1);
+  expect(cozucu).toHaveLength(2);
   await yanitla(1, [SEANS(1)]);
   expect(satirlar(u)).toEqual(["1"]);
 });
