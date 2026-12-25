@@ -49,6 +49,7 @@ import { useTranslation } from "react-i18next";
 import i18n from "i18next";
 import { kritikMetin, useKritikDil } from "@/i18n/kritik";
 import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
+import { BildirimIzinKarti } from "@/components/bildirim/BildirimIzinKarti";
 import { bobinOlcumAlanlari } from "@/utils/kabinSensoru";
 
 // ─── Tab types ────────────────────────────────────────────────────────────────
@@ -1021,6 +1022,8 @@ export function ControlScreen() {
       <KendiDurdurmaIsareti hedef={tumAcilDurdurRef} />
       {/* Y306 (madde 6): kabin sensörü (MLX) AYRI kart — ACİL DURDUR'un ALTINDA (yeri değişmez). */}
       <KabinSensoruKarti />
+      {/* SHP-22 (Y554): bildirim izni İLK SEANSTA, nedeni söylenerek — ACİL DURDUR'un ALTINDA; izin verilmişse / Android değilse çizilmez. */}
+      {isActive ? <BildirimIzinKarti /> : null}
 
       {/* GA (istem 53) B3: geliştirici modülü seçicisi — ACİL DURDUR düğmesinin ARKASINDA (düğmenin yeri DEĞİŞMEZ); modüller gizliyken
           (varsayılan, Y299) hiç çizilmez. Modül seçiliyken PEMF sekmeleri yerine modülün paneli. */}

@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
- * SHP-22 (D:G6a) — bildirim İZİN kartı: izin İLK seansta, NEDENİ SÖYLENEREK istenir (Y554). Kart yalnız BİLEŞEN — ControlScreen'e
- * G6b bağlar (istem 136: G6a'da ekranlara BAĞLANMAZ). Sistem penceresi YALNIZ kullanıcı "İzin ver"e basınca açılır; açılışta
+ * SHP-22 (D:G6a) — bildirim İZİN kartı: izin İLK seansta, NEDENİ SÖYLENEREK istenir (Y554). ControlScreen yalnız seans sürerken,
+ * ACİL DURDUR'un altında çizer. Sistem penceresi YALNIZ kullanıcı "İzin ver"e basınca açılır; açılışta
  * kendiliğinden sorulmaz. Desteklenmeyen platformda (web / iOS) hiçbir şey çizmez. İzin verilmişse kart kendini gizler.
  * INC-D-56 (VG-2): izin telefonun ayarlarından değişebilir → uygulama her öne geldiğinde yeniden okunur.
  */
