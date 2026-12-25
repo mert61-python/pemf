@@ -199,7 +199,7 @@ describe("AiProPanel — kedi hattı", () => {
     );
     expect(
       u.getAllByText(
-        "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Kontrol ekranından elle başlatın.",
+        "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
       ).length,
     ).toBeGreaterThan(0);
     expect(u.getAllByText("🔎 Analiz ve Öneri (sürüş kapalı)").length).toBeGreaterThan(0);
@@ -211,7 +211,7 @@ describe("AiProPanel — kedi hattı", () => {
     );
     expect(
       u.getAllByText(
-        "Cat AI Pro driving is off until the cabin position is verified. You can review the analysis and the recommendation; start the session manually from the Control screen.",
+        "Cat AI Pro driving is off until the cabin position is verified. You can review the analysis and the recommendation; start the session manually from the Session screen.",
       ).length,
     ).toBeGreaterThan(0);
     expect(u.getAllByText("🔎 Analysis and Recommendation (driving off)").length).toBeGreaterThan(0);

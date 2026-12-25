@@ -8,8 +8,7 @@ tekYonluEgriBozuk, tekYonluEgriYok}` — "Kontrol sekmesinde ⚡ Sürüş Kipi'n
 yolu söylüyordu. Y644 kararı: araştırmacıya özel metin "Deney (AI Pro)"; kişi ayrımı yoksa "Seans (araştırmada Deney) ekranı".
 
 KAPI: (1) arayüz `ai.json` (`gecmis.*` D'nin) + sunucu `ai.*` + `seans.json` `aiProMod.*` içinde eski yol kalıbı geçen her anahtar
-YALNIZ aşağıdaki KRİTİK listede olabilir — kritik değerleri yalnız D değiştirir (B KRİTİK-ADAY yazdı); liste YALNIZ KÜÇÜLÜR (D düzeltince
-çıkar; listedeki anahtar artık kritik değilse ya da kalıp kalktıysa KIRMIZI). (2) düzeltilen anahtarlar menünün GERÇEK adını arayüz
+YALNIZ aşağıdaki KRİTİK listede olabilir — liste YALNIZ KÜÇÜLÜR ve INC-D-79 (Y723) ile BOŞALDI (11 kritik metin D:G6b'de düzeldi). (2) düzeltilen anahtarlar menünün GERÇEK adını arayüz
 kataloğundan (`kabuk.menu.deney` / `kabuk.menu.seans`) okuyarak içerir — menü yeniden adlandırılırsa kapı kırmızı olur, metin bayatlamaz.
 (3) `ai_hub/KABIN_KURULUM_KILAVUZU.md` eski yolu anmaz, gerçek adı anar.
 """
@@ -28,21 +27,21 @@ ESKI = {
     "en": re.compile(r"Control (screen|tab)|Control →|→ Control\b"),
 }
 #: D'nin (kritik) değerleri — B dokunamaz; KRİTİK-ADAY raporda (`YAYIN-243-SERIT-B.md` G5b-4a). YALNIZ KÜÇÜLÜR.
-KRITIK_BEKLEYEN = frozenset(
-    {
-        ("arayuz", "ai.kopru.ipucu"),
-        ("arayuz", "ai.ortak.otonomOnayArastirma"),
-        ("arayuz", "ai.ortak.otonomOnayHekim"),
-        ("arayuz", "ai.otonom.ipucu"),
-        ("arayuz", "ai.otonom.yayinDurduNot"),
-        ("arayuz", "ai.pro.baslatKapali.mobil"),
-        ("arayuz", "ai.pro.kediSurusKapali"),
-        ("arayuz", "ai.pro.not.arastirmaMobil"),
-        ("arayuz", "ai.pro.uyari.kabinKamerasiGovde"),
-        ("sunucu", "ai.pro.hata.kediSurusKapali"),
-        ("sunucu", "ai.pro.hata.otonomFgsOnay"),
-    }
-)
+KRITIK_BEKLEYEN: frozenset = frozenset()  # INC-D-79 (D:G6b): 11 metnin hepsi düzeldi
+#: INC-D-79 — düzelen 11 kritik metin → menüdeki hangi ad(lar)ı söylemeli ("deney" araştırma, "seans" hekim; kişi ayrımı yoksa ikisi).
+KRITIK_DUZELEN = {
+    ("arayuz", "ai.kopru.ipucu"): ("deney",),
+    ("arayuz", "ai.ortak.otonomOnayArastirma"): ("deney",),
+    ("arayuz", "ai.ortak.otonomOnayHekim"): ("seans",),
+    ("arayuz", "ai.otonom.ipucu"): ("seans", "deney"),
+    ("arayuz", "ai.otonom.yayinDurduNot"): ("seans", "deney"),
+    ("arayuz", "ai.pro.baslatKapali.mobil"): ("deney",),
+    ("arayuz", "ai.pro.kediSurusKapali"): ("seans",),
+    ("arayuz", "ai.pro.not.arastirmaMobil"): ("deney",),
+    ("arayuz", "ai.pro.uyari.kabinKamerasiGovde"): ("deney",),
+    ("sunucu", "ai.pro.hata.kediSurusKapali"): ("seans",),
+    ("sunucu", "ai.pro.hata.otonomFgsOnay"): ("seans", "deney"),
+}
 ODAK = ("modelKipUyumsuz", "surusKipiDegisti", "surusKipiKarma", "tekYonluEgriBozuk", "tekYonluEgriYok")
 
 
@@ -112,6 +111,22 @@ def test_INCB16_kritik_bekleyen_liste_YALNIZ_KUCULUR():
     hala = _eski_yol_gecenler("tr") | _eski_yol_gecenler("en")
     duzelen = sorted(KRITIK_BEKLEYEN - hala)
     assert not duzelen, f"D düzeltti — bu anahtarları KRITIK_BEKLEYEN'den çıkarın: {duzelen}"
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+@pytest.mark.parametrize(("yuzey", "anahtar"), sorted(KRITIK_DUZELEN), ids=lambda x: x)
+def test_KRITIK_INCD79_kritik_metin_GERCEK_menu_adini_soyler(yuzey, anahtar, dil):
+    if yuzey == "arayuz":
+        metin = _deger(_oku(f"apps/ui/src/i18n/{dil}/ai.json"), anahtar.removeprefix("ai."))
+    else:
+        metin = _deger(_oku(f"apps/backend/i18n/{dil}.json"), anahtar)
+    adlar = KRITIK_DUZELEN[(yuzey, anahtar)]
+    for ad in adlar:
+        beklenen = _menu(dil, ad)
+        if len(adlar) > 1:  # "Seans (araştırmada Deney)": menü adının parantezsiz kısmı
+            beklenen = beklenen.split(" (")[0]
+        assert beklenen in metin, f"{dil} {anahtar}: menüdeki {beklenen!r} adını söylemiyor: {metin!r}"
+    assert not ESKI[dil].search(metin), metin
 
 
 @pytest.mark.parametrize("dil", ["tr", "en"])

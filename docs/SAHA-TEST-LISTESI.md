@@ -69,7 +69,7 @@ Bu bölümdeki her başarısızlık yayını durdurur.
 | 2.11 | İndirme sırasında mobil veri ↔ Wi-Fi geçişi yap | İndirme ya sürer ya kaldığı yerden toparlar; bozuk paket kurulmaya çalışılmaz |
 | 2.12 | İndirme sırasında telefonu kilitle, 5 dk bekle, aç | İndirme durmaz (arka planda tamamlanır) |
 | 2.13 | Telefonun deposunu neredeyse doldur, güncelle | Anlaşılır hata; yarım paket kurulmaya çalışılmaz |
-| 2.14 | Kurulum bitince uygulamayı aç | Yeni sürüm numarası görünür; oturum ve ayarlar korunur |
+| 2.14 | Kurulum bitince uygulamayı aç | Telefonun kendi Ayarlar → Uygulamalar → PEMF Vet Mobil ekranında yeni sürüm numarası görünür; oturum ve ayarlar korunur |
 
 ### 2B. Windows client
 
@@ -206,7 +206,7 @@ Bu bölümdeki her başarısızlık yayını durdurur.
 | # | Senaryo | Beklenen |
 |---|---|---|
 | 6.1 | APK'yı temiz telefona kur, ilk açılış | Açılır; hangi izinleri neden istediği anlaşılır |
-| 6.2 | Telefonun kendi Ayarlar → Uygulamalar → PEMF Vet → sürüm numarasına bak (uygulama içinde APK sürümü gösterilmez; Ayarlar → Hakkında'da sürüm YOK) | Kurduğun APK'nın sürümüyle **aynı** |
+| 6.2 | Telefonun kendi Ayarlar → Uygulamalar → PEMF Vet Mobil → sürüm numarasına bak (uygulama içinde APK sürümü gösterilmez; Ayarlar → Hakkında'da sürüm YOK) | Kurduğun APK'nın sürümüyle **aynı** |
 | 6.3 | Uygulamayı kapat-aç 5 kez üst üste | Her seferinde aynı ekrana açılır; rastgele beyaz ekran yok |
 | 6.4 | Telefonu yeniden başlat, uygulamayı aç | Oturum korunur (yeniden giriş istemez) |
 | 6.5 | Uygulamayı **arka plandan öldür**, hemen aç | Bağlantı yeniden kurulur; "bağlanıyor" sonsuza kadar dönmez |
@@ -322,6 +322,6 @@ Bir senaryo beklenenden saparsa şunları yaz — düzeltme bunlar olmadan tahmi
 - **Senaryo no** ve tam adımlar (kaçıncı denemede oldu, her seferinde mi?)
 - **Ne bekliyordun / ne oldu**
 - **Ekran görüntüsü / video** (özellikle mobil — 2026-08-17 hatası ekran görüntüsüyle çözüldü)
-- **Sürümler**: client, mobil (telefonun Ayarlar → Uygulamalar → PEMF Vet), backend (Ana Ekran → Ayrıntı ▸ → Sistem Bilgileri → Yazılım Sürümü)
+- **Sürümler**: client, mobil (telefonun Ayarlar → Uygulamalar → PEMF Vet Mobil), backend (Ana Ekran → Ayrıntı ▸ → Sistem Bilgileri → Yazılım Sürümü)
 - **Ortam**: hangi ağ, hangi telefon/Android sürümü, donanım bağlı mıydı
 - **Log**: client log dosyası, `adb logcat` (mobil), backend konsolu

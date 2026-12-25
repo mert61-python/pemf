@@ -14,7 +14,7 @@ let mockOneriEk: Record<string, unknown> = {};
 
 const MESAJ =
   "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; " +
-  "seansı Kontrol ekranından elle başlatın.";
+  "seansı Seans ekranından elle başlatın.";
 
 jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async () => mockDurum),

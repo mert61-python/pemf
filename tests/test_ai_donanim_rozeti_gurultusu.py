@@ -108,7 +108,7 @@ def test_dogru_iddia_VAR_ekran_cihazi_SURMEZ_der():
     iy.metin_kapisi(
         _DOSYA,
         "ai.otonom.ipucu",
-        "Otonom sürüş yalnız Kontrol → AI Pro onay akışıyla başlar; bu ekran cihazı sürmez",
+        "Otonom sürüş yalnız Seans (araştırmada Deney) → AI Pro onay akışıyla başlar; bu ekran cihazı sürmez",
     )
 
 

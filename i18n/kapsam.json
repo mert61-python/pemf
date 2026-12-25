@@ -3662,6 +3662,41 @@
       "ai.fgs.orta.metin"
      ],
      "gerekce": "INC-B-36 MET-2 (K-b52, Y691): orta ağrı bandı ev sahibine de görünür — cihaz tedavisi önermez ve bekletmez, hekime yönlendirir; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Otonom Biofeedback onay gerektirir: Kontrol → AI Pro sekmesinden öneriyi alıp onaylayın.",
+     "sonra": [
+      "ai.ortak.otonomOnayArastirma"
+     ],
+     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Otonom Biofeedback hekim onayı gerektirir: Kontrol → AI Pro sekmesinden öneriyi alıp onaylayın.",
+     "sonra": [
+      "ai.ortak.otonomOnayHekim"
+     ],
+     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Seans onaydan sonra başlar; bu düğme yalnız Kontrol ekranını açar",
+     "sonra": [
+      "ai.kopru.ipucu"
+     ],
+     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Otonom sürüş yalnız Kontrol → AI Pro onay akışıyla başlar; bu ekran cihazı sürmez",
+     "sonra": [
+      "ai.otonom.ipucu"
+     ],
+     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Seansın sürdüğü doğrulanamıyor. Kontrol ekranından durumu teyit edin.",
+     "sonra": [
+      "ai.otonom.yayinDurduNot"
+     ],
+     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""
@@ -3717,6 +3752,34 @@
       "ai.pro.baslatKapali.modelYok"
      ],
      "gerekce": "UX-035 (istem 136B G5b-3b): sahte adım göstergesi ('Adım 1/5') kaldırıldı — neden adım numarası söylemez: 'Önce yukarıdan bir hedef modeli seçin.' (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Kontrol ekranından elle başlatın.",
+     "sonra": [
+      "ai.pro.kediSurusKapali"
+     ],
+     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Fantom ve petri hedefi kabin işaretine göre ölçülür; telefon kamerası bu ölçümü yapamaz. Bilgisayardaki Kontrol → AI Pro ekranını kullanın.",
+     "sonra": [
+      "ai.pro.uyari.kabinKamerasiGovde"
+     ],
+     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Bu model masaüstü kabin kamerası ister — bilgisayardaki Kontrol → AI Pro ekranını kullanın.",
+     "sonra": [
+      "ai.pro.baslatKapali.mobil"
+     ],
+     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "🔬 Bu modeller masaüstü KABİN kamerası ister: konum kabin işaretine göre ölçülür, telefon bunu yapamaz. Bilgisayardaki Kontrol → AI Pro ekranını kullanın; burada yalnız izleyebilirsiniz.",
+     "sonra": [
+      "ai.pro.not.arastirmaMobil"
+     ],
+     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""
@@ -6497,6 +6560,20 @@
       "ai.hata.scratchMesgul"
      ],
      "gerekce": "INC-B-34 DOG-1 (istem 136B G5b-4a2, Y688): ısıtma tek-iş kilidini tutarken de 429 — ileti iki gerçek nedeni söyler (model hazırlanıyor ya da başka analiz); bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Otonom Biofeedback yalnız onaylı AI Pro seansında çalışır: Kontrol → AI Pro'dan öneri alıp onaylayın. Bu analiz cihazı sürmez — otonom anahtarını kapatıp yeniden analiz edin.",
+     "sonra": [
+      "ai.pro.hata.otonomFgsOnay"
+     ],
+     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Kontrol ekranından elle başlatın.",
+     "sonra": [
+      "ai.pro.hata.kediSurusKapali"
+     ],
+     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": "I18N-0 pilotu KISMİ (dilim: PDF başlık/bilgi/altbilgi · AI sonuç metni) — dosyanın kalanı bekliyor"

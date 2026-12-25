@@ -907,7 +907,7 @@
     "etiket": "Bu {{hedef}} için AI Pro seansı: Deney (AI Pro) ekranına git",
     "hedefFantom": "tümör",
     "hedefPetri": "kuyu",
-    "ipucu": "Seans onaydan sonra başlar; bu düğme yalnız Kontrol ekranını açar",
+    "ipucu": "Seans onaydan sonra başlar; bu düğme yalnız Deney (AI Pro) ekranını açar",
     "metin": "⚡ Bu hedefe AI Pro seansı → Deney (AI Pro)"
   },
   "kosul": {
@@ -1034,8 +1034,8 @@
     "goruntuSecilmedi": "Görüntü seçilmedi",
     "modelHazirlaniyor": "Model hazırlanıyor (ilk kullanım uzun sürebilir)…",
     "noktaGorunurluguUyarisi": "ℹ️ Bu model yüz noktalarının görünürlüğünü bildirmiyor: kulak, göz gibi bir bölge örtülüyse skor yanıltıcı olabilir — yüzün tamamen açık göründüğü bir fotoğraf kullanın.",
-    "otonomOnayArastirma": "Otonom Biofeedback onay gerektirir: Kontrol → AI Pro sekmesinden öneriyi alıp onaylayın.",
-    "otonomOnayHekim": "Otonom Biofeedback hekim onayı gerektirir: Kontrol → AI Pro sekmesinden öneriyi alıp onaylayın.",
+    "otonomOnayArastirma": "Otonom Biofeedback onay gerektirir: Deney (AI Pro) → AI Pro sekmesinden öneriyi alıp onaylayın.",
+    "otonomOnayHekim": "Otonom Biofeedback hekim onayı gerektirir: Seans → AI Pro sekmesinden öneriyi alıp onaylayın.",
     "piksel": "piksel",
     "tibbiSorumlulukReddi": "⚠️ Bu yapay zeka sonucu yalnızca karar-destek amaçlıdır; veteriner hekim muayenesi ve teşhisinin yerine geçmez. Nihai karar hekime aittir.",
     "yuzde": "%{{deger}}"
@@ -1048,7 +1048,7 @@
     "etiket": "Otonom biofeedback",
     "guncelleniyor": "Cihaz otonom olarak güncelleniyor (saniyede 1)",
     "hedefOrgan": "Hedef organ: ",
-    "ipucu": "Otonom sürüş yalnız Kontrol → AI Pro onay akışıyla başlar; bu ekran cihazı sürmez",
+    "ipucu": "Otonom sürüş yalnız Seans (araştırmada Deney) → AI Pro onay akışıyla başlar; bu ekran cihazı sürmez",
     "kalanDakika": "{{dk}} dk",
     "kalanSure": "Kalan süre: ",
     "konumlandirilamadi": " (konumlandırılamadı)",
@@ -1058,7 +1058,7 @@
     "sunucuKamerasiBekleniyor": "Sunucu kamerası bekleniyor…",
     "sunucuKamerasiNotu": "🖥️ Sunucu (klinik) kamerası seansı sürüyor — telefon kamerası kullanılmıyor",
     "yayinDurdu": "YAYIN DURDU — GÜNCEL DEĞİL",
-    "yayinDurduNot": "Seansın sürdüğü doğrulanamıyor. Kontrol ekranından durumu teyit edin.",
+    "yayinDurduNot": "Seansın sürdüğü doğrulanamıyor. Seans (araştırmada Deney) ekranından durumu teyit edin.",
     "yayinDurduUyari": "⚠️ Canlı yayın durdu — gösterilen kare GÜNCEL DEĞİL"
   },
   "patoloji": {
@@ -1222,7 +1222,7 @@
     },
     "baslatKapali": {
       "fantomKalinligi": "Önce fantom kalınlığını girin — Kabin kalibrasyonu › Örnek ayarları ▸",
-      "mobil": "Bu model masaüstü kabin kamerası ister — bilgisayardaki Kontrol → AI Pro ekranını kullanın.",
+      "mobil": "Bu model masaüstü kabin kamerası ister — bilgisayardaki Deney (AI Pro) → AI Pro ekranını kullanın.",
       "modelYok": "Önce yukarıdan bir hedef modeli seçin."
     },
     "bobinAyrintisiAc": "📊 Bobin ayrıntısı ▸",
@@ -1355,7 +1355,7 @@
       "surdur": "Sürdür",
       "surdurEtiket": "Sürüşü sürdür (operatör onayı)"
     },
-    "kediSurusKapali": "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Kontrol ekranından elle başlatın.",
+    "kediSurusKapali": "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
     "kosulsuzEtkin": "KOŞULSUZ kip etkin: engeller atlanıyor, konum doğrulanmamış olabilir.",
     "metrik": {
       "bulundu": "✓ Bulundu",
@@ -1375,7 +1375,7 @@
     "modelKilitli": "Seans/hazırlık sürerken model değiştirilemez — önce durdurun.",
     "not": {
       "arastirmaGiris": "🔬 Bu ekran deney hedefini kabin kamerasıyla bulur, 7 bobin için doz önerir ve SİZ onaylamadan hiçbir bobini çalıştırmaz.",
-      "arastirmaMobil": "🔬 Bu modeller masaüstü KABİN kamerası ister: konum kabin işaretine göre ölçülür, telefon bunu yapamaz. Bilgisayardaki Kontrol → AI Pro ekranını kullanın; burada yalnız izleyebilirsiniz.",
+      "arastirmaMobil": "🔬 Bu modeller masaüstü KABİN kamerası ister: konum kabin işaretine göre ölçülür, telefon bunu yapamaz. Bilgisayardaki Deney (AI Pro) → AI Pro ekranını kullanın; burada yalnız izleyebilirsiniz.",
       "kediMobilOneri": "📷 Telefon kameranızı KEDİYE doğrultun — organ lokalizasyonu ve alan hesabından (CST simülasyonu) doz ÖNERİSİ; sürüş kapalı, bobin sürülmez.",
       "kediMobilSeans": "📷 Telefon kameranızı KEDİYE doğrultun — organ lokalizasyonu ve alan hesabıyla (CST simülasyonu) 7 bobin per-coil sürülür.",
       "kediWebOneri": "📷 Sunucu kamerasından kedi organ lokalizasyonu → alan hesabından (CST simülasyonu) doz ÖNERİSİ — sürüş kapalı, bobin sürülmez.",
@@ -1529,7 +1529,7 @@
       "hastasizGovdeOtonom": "Otonom seansı hiçbir {{belirtme}} bağlanmadan kaydedilecek; seans geçmişinde sahipsiz görünür.\n\nYine de başlatmak istiyor musunuz?",
       "hedefDegistirilemedi": "Hedef değiştirilemedi",
       "kabinKamerasi": "Bu seans kabin kamerasıyla yapılır",
-      "kabinKamerasiGovde": "Fantom ve petri hedefi kabin işaretine göre ölçülür; telefon kamerası bu ölçümü yapamaz. Bilgisayardaki Kontrol → AI Pro ekranını kullanın.",
+      "kabinKamerasiGovde": "Fantom ve petri hedefi kabin işaretine göre ölçülür; telefon kamerası bu ölçümü yapamaz. Bilgisayardaki Deney (AI Pro) → AI Pro ekranını kullanın.",
       "komutUlasmadi": "Komut sunucuya ulaşmadı — tekrar deneyin.",
       "konumlandirmaTamamlanamadi": "Konumlandırma tamamlanamadı",
       "konumlandirmaTamamlanamadiGovde": "Hayvan iki dakikadır kadrajda bulunamadı; kamera durduruldu (pil koruması). Ortamın ışığını artırın, telefonu 1-2 metre mesafeye getirin ve hayvanı kadraja tam alın, sonra tekrar başlatın.",

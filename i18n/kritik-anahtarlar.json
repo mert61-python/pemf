@@ -1323,7 +1323,7 @@
    "anahtar": "ai.ortak.otonomOnayArastirma",
    "tur": "seans",
    "kaynak": "apps/ui/src/screens/AiHubScreen.tsx",
-   "aciklama": "otonom biofeedback onay kapısı (araştırma): Kontrol → AI Pro onayı gerekir"
+   "aciklama": "otonom biofeedback onay kapısı (araştırma): Deney (AI Pro) → AI Pro onayı gerekir"
   },
   {
    "yuzey": "arayuz",
@@ -1351,7 +1351,7 @@
    "anahtar": "ai.otonom.ipucu",
    "tur": "seans",
    "kaynak": "apps/ui/src/screens/AiHubScreen.tsx",
-   "aciklama": "otonom sürüş yalnız Kontrol → AI Pro onay akışıyla başlar; bu ekran cihazı sürmez"
+   "aciklama": "otonom sürüş yalnız Seans (araştırmada Deney) → AI Pro onay akışıyla başlar; bu ekran cihazı sürmez"
   },
   {
    "yuzey": "arayuz",

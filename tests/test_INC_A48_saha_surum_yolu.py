@@ -31,6 +31,14 @@ def test_kirik_ayarlar_surum_yolu_yok():
         assert "Ayarlar → sürüm" not in _oku(p), f"{p.name}: 'Ayarlar → sürüm' — Ayarlar'da sürüm satırı yok"
 
 
+def test_telefonda_aranan_uygulama_adi_listedeki_adla_ayni():
+    # INC-D-79 (2): telefon, uygulamayı `expo.name` ile listeler — "PEMF Vet" diye aranan ad listede yok
+    ad = json.loads(_oku(KOK / "apps" / "ui" / "app.json"))["expo"]["name"]
+    for p in (MD, HTML):
+        yollar = re.findall(r"Ayarlar → Uygulamalar → ([^→),|]+?)(?: ekranında| →|[),|])", _oku(p))
+        assert len(yollar) == 3 and set(yollar) == {ad}, f"{p.name}: telefonda aranan ad {yollar} ≠ {ad!r}"
+
+
 def test_backend_surum_yolu_koddaki_yerle_ayni():
     md = _oku(MD)
     assert "Ana Ekran → Ayrıntı ▸ → Sistem Bilgileri → Yazılım Sürümü" in md

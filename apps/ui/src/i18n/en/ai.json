@@ -907,7 +907,7 @@
     "etiket": "AI Pro session for this {{hedef}}: go to the Experiment (AI Pro) screen",
     "hedefFantom": "tumor",
     "hedefPetri": "well",
-    "ipucu": "The session starts only after approval; this button only opens the Control screen.",
+    "ipucu": "The session starts only after approval; this button only opens the Experiment (AI Pro) screen.",
     "metin": "⚡ AI Pro session for this target → Experiment (AI Pro)"
   },
   "kosul": {
@@ -1034,8 +1034,8 @@
     "goruntuSecilmedi": "No image selected",
     "modelHazirlaniyor": "Preparing the model (the first use may take a while)…",
     "noktaGorunurluguUyarisi": "ℹ️ This model does not report whether facial landmarks are visible: if a region such as an ear or an eye is covered, the score may be misleading — use a photo where the whole face is clearly visible.",
-    "otonomOnayArastirma": "Autonomous Biofeedback requires confirmation: get the recommendation from the Control → AI Pro tab and approve it.",
-    "otonomOnayHekim": "Autonomous Biofeedback requires veterinarian approval: get the recommendation from the Control → AI Pro tab and approve it.",
+    "otonomOnayArastirma": "Autonomous Biofeedback requires confirmation: get the recommendation from the Experiment (AI Pro) → AI Pro tab and approve it.",
+    "otonomOnayHekim": "Autonomous Biofeedback requires veterinarian approval: get the recommendation from the Session → AI Pro tab and approve it.",
     "piksel": "pixel",
     "tibbiSorumlulukReddi": "⚠️ This AI result is for decision support only; it does not replace a veterinary examination and diagnosis. The final decision rests with the veterinarian.",
     "yuzde": "{{deger}}%"
@@ -1048,7 +1048,7 @@
     "etiket": "Autonomous biofeedback",
     "guncelleniyor": "The device is being updated autonomously (once per second)",
     "hedefOrgan": "Target organ: ",
-    "ipucu": "Autonomous drive starts only through the Control → AI Pro approval flow; this screen does not drive the device",
+    "ipucu": "Autonomous drive starts only through the Session (Experiment in research) → AI Pro approval flow; this screen does not drive the device",
     "kalanDakika": "{{dk}} min",
     "kalanSure": "Remaining time: ",
     "konumlandirilamadi": " (could not be located)",
@@ -1058,7 +1058,7 @@
     "sunucuKamerasiBekleniyor": "Waiting for the server camera…",
     "sunucuKamerasiNotu": "🖥️ The server (clinic) camera is running the session — the phone camera is not used",
     "yayinDurdu": "STREAM STOPPED — NOT CURRENT",
-    "yayinDurduNot": "It cannot be confirmed that the session is running. Confirm the status on the Control screen.",
+    "yayinDurduNot": "It cannot be confirmed that the session is running. Confirm the status on the Session (Experiment in research) screen.",
     "yayinDurduUyari": "⚠️ Live stream stopped — the frame shown is NOT CURRENT"
   },
   "patoloji": {
@@ -1222,7 +1222,7 @@
     },
     "baslatKapali": {
       "fantomKalinligi": "Enter the phantom thickness first — Cabin calibration › Sample settings ▸",
-      "mobil": "This model needs the desktop cabin camera — use the Control → AI Pro screen on the computer.",
+      "mobil": "This model needs the desktop cabin camera — use the Experiment (AI Pro) → AI Pro screen on the computer.",
       "modelYok": "First choose a target model above."
     },
     "bobinAyrintisiAc": "📊 Coil details ▸",
@@ -1355,7 +1355,7 @@
       "surdur": "Resume",
       "surdurEtiket": "Resume driving (operator approval)"
     },
-    "kediSurusKapali": "Cat AI Pro driving is off until the cabin position is verified. You can review the analysis and the recommendation; start the session manually from the Control screen.",
+    "kediSurusKapali": "Cat AI Pro driving is off until the cabin position is verified. You can review the analysis and the recommendation; start the session manually from the Session screen.",
     "kosulsuzEtkin": "UNCONDITIONAL mode active: checks are skipped, the position may be unverified.",
     "metrik": {
       "bulundu": "✓ Found",
@@ -1375,7 +1375,7 @@
     "modelKilitli": "The model cannot be changed while a session or preparation is running — stop it first.",
     "not": {
       "arastirmaGiris": "🔬 This screen finds the experiment target with the cabin camera, recommends a dose for the 7 coils, and does NOT run any coil until YOU approve.",
-      "arastirmaMobil": "🔬 These models need the desktop CABIN camera: the position is measured relative to the cabin marker, and a phone cannot do this. Use the Control → AI Pro screen on the computer; here you can only watch.",
+      "arastirmaMobil": "🔬 These models need the desktop CABIN camera: the position is measured relative to the cabin marker, and a phone cannot do this. Use the Experiment (AI Pro) → AI Pro screen on the computer; here you can only watch.",
       "kediMobilOneri": "📷 Point your phone camera at the CAT — organ localization and a dose RECOMMENDATION from the field calculation (CST simulation); driving is off, no coil is driven.",
       "kediMobilSeans": "📷 Point your phone camera at the CAT — the 7 coils are driven per coil using organ localization and the field calculation (CST simulation).",
       "kediWebOneri": "📷 Feline organ localization from the server camera → dose RECOMMENDATION from the field calculation (CST simulation) — driving is off, no coil is driven.",
@@ -1529,7 +1529,7 @@
       "hastasizGovdeOtonom": "The autonomous session will be saved without being linked to any {{belirtme}}; it will appear without an owner in the session history.\n\nDo you still want to start it?",
       "hedefDegistirilemedi": "Could not change the target",
       "kabinKamerasi": "This session is done with the cabin camera",
-      "kabinKamerasiGovde": "A phantom or well plate target is measured relative to the cabin marker; a phone camera cannot do this measurement. Use the Control → AI Pro screen on the computer.",
+      "kabinKamerasiGovde": "A phantom or well plate target is measured relative to the cabin marker; a phone camera cannot do this measurement. Use the Experiment (AI Pro) → AI Pro screen on the computer.",
       "komutUlasmadi": "The command did not reach the server — try again.",
       "konumlandirmaTamamlanamadi": "Localization could not be completed",
       "konumlandirmaTamamlanamadiGovde": "The animal could not be found in the frame for two minutes; the camera was stopped (battery protection). Increase the light, bring the phone 1-2 meters away, get the animal fully in the frame, then start again.",

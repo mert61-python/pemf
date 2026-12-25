@@ -45,12 +45,12 @@ ESKI = [
     (
         "ai.pro.hata.otonomFgsOnay",
         {},
-        "Otonom Biofeedback yalnız onaylı AI Pro seansında çalışır: Kontrol → AI Pro'dan öneri alıp onaylayın. Bu analiz cihazı sürmez — otonom anahtarını kapatıp yeniden analiz edin.",
+        "Otonom Biofeedback yalnız onaylı AI Pro seansında çalışır: Seans (araştırmada Deney) → AI Pro'dan öneri alıp onaylayın. Bu analiz cihazı sürmez — otonom anahtarını kapatıp yeniden analiz edin.",
     ),
     (
         "ai.pro.hata.kediSurusKapali",
         {},
-        "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Kontrol ekranından elle başlatın.",
+        "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
     ),
     (
         "ai.pro.hata.otomatikHedef",

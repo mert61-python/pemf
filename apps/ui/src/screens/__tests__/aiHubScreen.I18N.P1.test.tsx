@@ -388,7 +388,7 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     for (const b of ["Galeriden Seç", "Fotoğraf Çek", "Canlı Kamera", "Değerlendir"]) expect(u.getByText(b)).toBeTruthy();
     expect(u.getByText("Otonom Biofeedback")).toBeTruthy();
     const dugme = u.getByLabelText("Otonom biofeedback");
-    expect(dugme.props.accessibilityHint).toBe("Otonom sürüş yalnız Kontrol → AI Pro onay akışıyla başlar; bu ekran cihazı sürmez");
+    expect(dugme.props.accessibilityHint).toBe("Otonom sürüş yalnız Seans (araştırmada Deney) → AI Pro onay akışıyla başlar; bu ekran cihazı sürmez");
     expect(u.getByText("Kuyruklu · Pro+ anlık")).toBeTruthy();
     expect(u.getByLabelText("Kuyruklu işlem — Pro+ ile anlık")).toBeTruthy();
   });
@@ -405,7 +405,7 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     for (const b of ["Choose from Gallery", "Take Photo", "Live Camera", "Evaluate"]) expect(u.getByText(b)).toBeTruthy();
     expect(u.getByText("Autonomous Biofeedback")).toBeTruthy();
     expect(u.getByLabelText("Autonomous biofeedback").props.accessibilityHint).toBe(
-      "Autonomous drive starts only through the Control → AI Pro approval flow; this screen does not drive the device",
+      "Autonomous drive starts only through the Session (Experiment in research) → AI Pro approval flow; this screen does not drive the device",
     );
     expect(u.getByText("Queued · instant with Pro+")).toBeTruthy();
   });
@@ -594,7 +594,7 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     expect(tr.queryByText(/E_kanser|D1–D7/)).toBeNull();
     expect(tr.queryAllByText("D1")).toHaveLength(0);
     const kopru = tr.getByLabelText("Bu tümör için AI Pro seansı: Deney (AI Pro) ekranına git");
-    expect(kopru.props.accessibilityHint).toBe("Seans onaydan sonra başlar; bu düğme yalnız Kontrol ekranını açar");
+    expect(kopru.props.accessibilityHint).toBe("Seans onaydan sonra başlar; bu düğme yalnız Deney (AI Pro) ekranını açar");
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(1);
     expect(trKayit[0].module).toBe("Fantom Tümör Analizi");
@@ -611,7 +611,7 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     expect(en.getByText("A 3D position was calculated for each tumor.")).toBeTruthy();
     expect(en.queryByText(/E_cancer|D1–D7/)).toBeNull();
     const koprEn = en.getByLabelText("AI Pro session for this tumor: go to the Experiment (AI Pro) screen");
-    expect(koprEn.props.accessibilityHint).toBe("The session starts only after approval; this button only opens the Control screen.");
+    expect(koprEn.props.accessibilityHint).toBe("The session starts only after approval; this button only opens the Experiment (AI Pro) screen.");
     const enKayit = logKayitlari();
     expect(enKayit).toHaveLength(1);
     expect(enKayit[0].module).toBe(trKayit[0].module);

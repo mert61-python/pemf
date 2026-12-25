@@ -30,7 +30,7 @@ from kd_kalibrasyon_yardimci import (
 BAYRAK = "PEMF_KEDI_AIPRO_SURUS"
 MESAJ = (
     "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; "
-    "seansı Kontrol ekranından elle başlatın."
+    "seansı Seans ekranından elle başlatın."
 )
 D7 = [0.30, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36]
 P7 = [0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0]
