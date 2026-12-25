@@ -14,6 +14,7 @@ Gerçek ev / yedek klasörü KULLANILMAZ (tmp_path altında sahte ev).
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import baslatici_sira_duzenegi as d
@@ -57,45 +58,59 @@ def test_VAKUM_tablo_iki_kolu_da_tasir():
     assert any(o["bulut"] for o in TABLO) and any(o["localappdata"] is None for o in TABLO)
 
 
+#: dil → (yanlış güvence sözleri, veri klasörü DIŞINDAKİ kayıtlar, "Tümünü Seç"in sınırı, uygulama içi yolun profili)
+METIN = {
+    "tr": (
+        ("hepsi silinir", "tümü silinir"),
+        (
+            "Seans CSV dosyaları",
+            "indirilen raporlar",
+            '"PEMF Vet"',
+            "yedek klasörü",
+            "Masaüstü",
+            "DIŞINDADIR",
+            "ayrıca silin",
+        ),
+        '"Tümünü Seç" yalnız görünen seansları seçer; hepsi için veri klasörünü silin.',
+        "Veteriner profilinde: ",
+    ),
+    "en": (
+        ("removes all of them", "all of them are deleted"),
+        ("Session CSV files", "downloaded reports", '"PEMF Vet"', "backup folder", "Desktop", "OUTSIDE", "separately"),
+        '"Select All" only selects the sessions shown; to delete all of them, delete the data folder.',
+        "In the Veterinarian profile: ",
+    ),
+}
+
+
+def _paragraflar(dil: str, hangi: str) -> list[str]:
+    """`soru` = başlatıcının kaldırma sorusu · `kutu` = kaldırma BİTİNCE çıkan NSIS kutusu (tek tırnaklı, `$\\r$\\n` satır sonu)."""
+    ui = _ui(dil)["uninBody"]
+    nsis = json.loads((KOK / "launcher" / "i18n" / f"{dil}.json").read_text(encoding="utf-8"))["nsis"]["kaldirildiKutu"]
+    return (ui if hangi == "soru" else nsis.replace("$\\r$\\n", "\n").replace("'", '"')).split("\n\n")
+
+
+@pytest.mark.parametrize("hangi", ["soru", "kutu"])
 @pytest.mark.parametrize("dil", ["tr", "en"])
-def test_KRITIK_kaldirma_sorusu_DISARIDAKI_kayitlari_soyler_HEPSI_SILINIR_demez(dil):
-    metin = _ui(dil)["uninBody"]
-    yasak, parcalar, secim = {
-        "tr": (
-            ("hepsi silinir", "tümü silinir"),
-            (
-                "Seans CSV dosyaları",
-                "indirilen raporlar",
-                '"PEMF Vet"',
-                "yedek klasörü",
-                "Masaüstü",
-                "DIŞINDADIR",
-                "ayrıca silin",
-            ),
-            '"Tümünü Seç" yalnız görünen seansları seçer; hepsi için veri klasörünü silin.',
-        ),
-        "en": (
-            ("removes all of them", "all of them are deleted"),
-            (
-                "Session CSV files",
-                "downloaded reports",
-                '"PEMF Vet"',
-                "backup folder",
-                "Desktop",
-                "OUTSIDE",
-                "separately",
-            ),
-            '"Select All" only selects the sessions shown; to delete all of them, delete the data folder.',
-        ),
-    }[dil]
-    assert not [y for y in yasak if y in metin], f"yanlış güvence: {metin}"
-    klasor_paragrafi = metin.split("\n\n")[2]
-    assert not [p for p in parcalar if p not in klasor_paragrafi], (
-        f"veri klasörünün dışındaki kayıtlar eksik söyleniyor: {klasor_paragrafi}"
-    )
-    # INC-D-81 (5): uygulama içi yolun sınırı AYNI paragrafta ("Veteriner profilinde: …")
-    profil = metin.split("\n\n")[3]
-    assert profil.endswith(secim), f"'Tümünü Seç'in sınırı söylenmiyor: {profil}"
+def test_KRITIK_kaldirma_metni_DISARIDAKI_kayitlari_soyler_HEPSI_SILINIR_demez(dil, hangi):
+    """(1)(a) soru + (1)(d) kutu: aynı bilgi, aynı sözler. Kutu yolları GENEL söyler — "Uygulama verilerini sil" `backup_dir.txt`i sildiği
+    için kaldırıcı o an yedek hedefini bilemez; başlatıcının "Ayrıntı"sı gerçek yolu kaldırmadan ÖNCE listeler."""
+    yasak, parcalar, secim, profil_adi = METIN[dil]
+    p = _paragraflar(dil, hangi)
+    assert not [y for y in yasak if y in "\n\n".join(p)], f"yanlış güvence: {p}"
+    disarida = [x for x in p if all(k in x for k in parcalar)]
+    assert len(disarida) == 1, f"{hangi}: veri klasörünün dışındaki kayıtlar eksik söyleniyor: {p}"
+    # INC-D-81 (5): uygulama içi yolun sınırı AYNI paragrafta ("Veteriner profilinde: …") ve elle silmeden SONRA
+    profil = [x for x in p if x.startswith(profil_adi)]
+    assert len(profil) == 1 and profil[0].endswith(secim), f"{hangi}: 'Tümünü Seç'in / profilin sınırı söylenmiyor: {p}"
+    assert p.index(profil[0]) == p.index(disarida[0]) + 1, p
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_kaldirma_kutusu_yedek_YOLU_iddia_etmez(dil):
+    """Kutuda tek yer tutucu veri köküdür (hooks.nsi `$PEMF_VeriKoku`); silinmiş `backup_dir.txt`e dayanan bir yol yazılmaz."""
+    nsis = json.loads((KOK / "launcher" / "i18n" / f"{dil}.json").read_text(encoding="utf-8"))["nsis"]["kaldirildiKutu"]
+    assert set(re.findall(r"\$(\w+)", nsis.replace("$\\r$\\n", "\n"))) == {"PEMF_VeriKoku"}, nsis
 
 
 _SENARYO = r"""

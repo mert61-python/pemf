@@ -158,7 +158,7 @@ _R243_KENDI_TABANINDAN = {
     "launcher/Cargo.lock": "R3: sürüm 2.4.3 (sync_versions)",
     "launcher/app/tauri.conf.json": "R3: sürüm 2.4.3 (sync_versions)",
     "launcher/README.md": "R3 / BAYATLAMA: README sürüm / komut satırı (belge)",
-    "launcher/app/windows/hooks.nsi": "K-C26 / INC-D-43 / INC-C-32 (D:G6a, D:G6b): kaldırma kutusu PEMF_kaldirildiKutu gerçek silme yolu (launcher_uret.py çıktısı)",
+    "launcher/app/windows/hooks.nsi": "K-C26 / INC-D-43 / INC-C-32 (D:G6a, D:G6b): kaldırma kutusu PEMF_kaldirildiKutu gerçek silme yolu · INC-C-35 (1)(d) dış kayıtlar (launcher_uret.py çıktısı)",
 }
 
 
