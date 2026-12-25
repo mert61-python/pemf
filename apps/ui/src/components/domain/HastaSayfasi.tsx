@@ -10,9 +10,10 @@
  * - Ev sahibine seans / cihaz kaydı SIZMAZ (Geçmiş'te seanslar sekmesi yok — `gecmisSekmeleri`): çağıran `seanslarGoster` vermez.
  * - Eylemler çağıranın (PatientScreen) mevcut işlevleridir — silme / düzenleme / başlatma kuralları AYNEN orada (kimlik, Y92, Y349).
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
 import { useSurusteKapananPencere } from "@/hooks/useSurusteKapananPencere";
 import { colors, layoutMax, radius, rs, spacing, touch, typography } from "@/theme/tokens";
@@ -71,15 +72,31 @@ export function HastaSayfasi({
   // INC-D-68 (Y221): telefonda bu pencere kabuğun ACİL DURDUR'unu örter → sürüşte / belirsizlikte çizilmez, açıksa kapanır.
   const acik = useSurusteKapananPencere(true, onClose);
 
-  useEffect(() => {
-    if (!seanslarGoster) return undefined;
-    let canli = true;
-    setOkunan(null);
+  const istekRef = useRef(0);
+  const sonOkunanRef = useRef(0);
+  const seanslariIste = useCallback(() => {
+    const sira = ++istekRef.current;
     void apiGet<any[] | null>(`/history/?limit=${HASTA_SAYFASI_BAKILAN}`, null, { silent: true }).then((liste) => {
-      if (canli) setOkunan(Array.isArray(liste) ? liste : "hata");
+      if (!Array.isArray(liste)) setOkunan((once) => (Array.isArray(once) ? once : "hata")); // okunamayan yenileme listeyi SİLMEZ
+      else if (sira > sonOkunanRef.current) { // önce istenenin GEÇ yanıtı yenisini ezmez
+        sonOkunanRef.current = sira;
+        setOkunan(liste);
+      }
     });
-    return () => { canli = false; };
-  }, [seanslarGoster]);
+  }, []);
+  useEffect(() => {
+    if (seanslarGoster) seanslariIste();
+  }, [seanslarGoster, seanslariIste]);
+  // INC-D-73 (5), GEÇ GELEN VERİ (Seans Geçmişi'nin `sessizTazele` deseni): sayfa açıkken bağlantı gelince ve canlı seans AKTİF → BİTTİ olunca
+  // liste çarksız yenilenir ("Seanslar yüklenemedi" kalmaz, biten seans görünür).
+  const { snapshot, wsConnected } = useLiveData();
+  const canliAktif = snapshot?.activeTreatment?.isActive === true;
+  const oncekiRef = useRef({ wsConnected, canliAktif });
+  useEffect(() => {
+    const once = oncekiRef.current;
+    oncekiRef.current = { wsConnected, canliAktif };
+    if (seanslarGoster && ((wsConnected && !once.wsConnected) || (once.canliAktif && !canliAktif))) seanslariIste();
+  }, [seanslarGoster, wsConnected, canliAktif, seanslariIste]);
 
   // Süzme ÇİZERKEN (kimlik, kapsam ya da hasta listesi sonradan değişirse yanıt beklenmeden yeniden süzülür).
   const kapsamdakiler = Array.isArray(okunan) ? okunan.filter((s) => inScope(s, kapsam.scope, kapsam.myEmail)) : [];
@@ -114,7 +131,12 @@ export function HastaSayfasi({
                 {okunan === null ? (
                   <ActivityIndicator color={colors.primary} />
                 ) : okunan === "hata" ? (
-                  <Text style={styles.soluk}>{t("hasta.sayfa.seanslarYuklenemedi")}</Text>
+                  <>
+                    <Text style={styles.soluk}>{t("hasta.sayfa.seanslarYuklenemedi")}</Text>
+                    <TouchableOpacity style={[styles.ikincil, styles.tekrarDene]} onPress={() => { setOkunan(null); seanslariIste(); }} accessibilityRole="button" testID="hasta-sayfasi-tekrar-dene">
+                      <Text style={styles.ikincilYazi}>{t("ortak.tekrarDene")}</Text>
+                    </TouchableOpacity>
+                  </>
                 ) : seanslar.length === 0 ? (
                   eskisiOlabilir ? null : <Text style={styles.soluk}>{kapsam.scope === "all" ? t("hasta.sayfa.seansYok") : t("hasta.sayfa.seansYokBenim")}</Text>
                 ) : (
@@ -191,4 +213,5 @@ const styles = StyleSheet.create({
   ikincil: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.primary },
   ikincilYazi: { color: colors.primary, fontWeight: "700", fontSize: typography.small },
   sil: { borderColor: colors.danger },
+  tekrarDene: { alignSelf: "flex-start" },
 });
