@@ -231,7 +231,7 @@ it.each(DILLER.flatMap((dil) => (["masaustu", "telefon"] as const).map((cihaz) =
     await pencereKur(cihaz, dil);
     await uygulamayiAc();
     await tikla(id("gosterim-kipi"));
-    for (const a of GOSTERIM.adimlar) await adimiYuru(a);
+    for (const a of GOSTERIM[cihaz].adimlar) await adimiYuru(a);
     await kosulda("profil ekranı", () => !tanitimDeposu.acikMi() && bul(PROFILLER.pet_owner));
     for (const p of ["veterinarian", "researcher", "pet_owner"] as const) expect(await kaydiOku(p)).toEqual(BOS_KAYIT);
     expect(yazmaIstekleri()).toEqual([]);

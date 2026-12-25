@@ -76,8 +76,8 @@ const ST4: Bolum = {
       beklenen: "hedef",
     },
     {
-      id: "st4.a4", ekran: "ai", hedef: { ad: () => i18n.t("ai.hastalik.teshisiBaslat") }, metin: () => i18n.t("ogreticiEvSahibi.st4.a4"),
-      beklenen: "ileri",
+      id: "st4.a4", ekran: "ai", hedef: { ad: () => i18n.t("ai.hastalik.teshisiBaslat") },
+      metin: () => i18n.t("ogreticiEvSahibi.st4.a4", { dugme: i18n.t("ai.hastalik.teshisiBaslat") }), beklenen: "ileri",
     },
   ],
 };

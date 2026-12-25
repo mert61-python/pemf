@@ -43,7 +43,7 @@
     "a1": "Checks your cat's mood from a meow. Record about 5 seconds somewhere quiet. No need to do it now.",
     "a2": "The phone asks for microphone permission once. If no clear cat sound is heard, you are asked to re-record.",
     "a3": "Tap the signs you notice, e.g. loss of appetite. Choose at least two.",
-    "a4": "Then press this button; possible causes are listed. This is not a diagnosis; ask your vet. End of this part!",
+    "a4": "Then press \"{{dugme}}\"; possible causes are listed. This is not a diagnosis; ask your vet. End of this part!",
     "baslik": "Sound and signs"
   }
 }

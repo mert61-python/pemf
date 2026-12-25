@@ -4,9 +4,9 @@
     "a10": "Biten deney Geçmiş'e yazılır; PDF ve CSV'sini oradan alırsınız. Bölüm bitti!",
     "a2": "Önce deneydeki örneği seçin; kayıt o örneğe yazılır. Dokunun, liste açılır.",
     "a3": "Örnek kayda dokunun. Kendi örneklerinizi Örnekler ekranında eklersiniz.",
-    "a4": "Fantomdaki tümörü hedeflemek için Fantom Tümör'ü seçin. Dokunun.",
-    "a5": "Kabin hazırlığı bu kartta. Eksik bir şey varsa nedeni ve düğmesi burada görünür.",
-    "a6": "Fantomu tepsinin ortasına düz koyun. Hazırlık sürerken görüntüsü burada görünür.",
+    "a4": "Fantomu tepsinin ortasına düz koyun. Hazırlık sürerken görüntüsü burada görünür.",
+    "a5": "Fantomdaki tümörü hedeflemek için Fantom Tümör'ü seçin. Dokunun.",
+    "a6": "Kabin hazırlığı bu kartta. Eksik bir şey varsa nedeni ve düğmesi burada görünür.",
     "a7": "Bu düğme hazırlığı başlatır: sistem kabini, fantomu ve tümörü kendisi bulur. Şimdi basmanız gerekmiyor.",
     "a8": "Hazırlık bitince öneri penceresi açılır: hedef, hedefteki alan ve süre. Bobin tablosu Ayrıntılar'dadır.",
     "a9": "Siz \"Onayla ve Başlat\"a basmadan hiçbir bobin çalışmaz. Deney sürerken durdurma düğmesi aynı yerdedir.",
@@ -14,10 +14,11 @@
   },
   "a2": {
     "a1": "Petri deneyi de AI Pro sekmesindedir. Dokunun.",
-    "a2": "Petri plakası için Petri Kuyu'yu seçin. Dokunun.",
-    "a3": "Plakayı tepsinin ortasına düz koyup hazırlığı başlatırsınız; kuyular kendiliğinden bulunur. Şimdi basmanız gerekmiyor.",
-    "a4": "Öneri penceresinde plakanın haritası açılır. Başka kuyuyu hedeflemek için haritada o kuyuya dokunursunuz.",
-    "a5": "Kuyu değişince onay kapanır. \"Yeniden hesapla\"ya basın, yeni planı görüp onaylayın. Bölüm bitti!",
+    "a2": "Plakayı tepsinin ortasına düz koyun. Hazırlık sürerken görüntüsü burada görünür.",
+    "a3": "Petri plakası için Petri Kuyu'yu seçin. Dokunun.",
+    "a4": "Bu düğme hazırlığı başlatır; kuyular kendiliğinden bulunur. Şimdi basmanız gerekmiyor.",
+    "a5": "Öneri penceresinde plakanın haritası açılır. Başka kuyuyu hedeflemek için haritada o kuyuya dokunursunuz.",
+    "a6": "Kuyu değişince onay kapanır. \"Yeniden hesapla\"ya basın, yeni planı görüp onaylayın. Bölüm bitti!",
     "baslik": "Petri: kuyu hedefleme"
   },
   "a3": {

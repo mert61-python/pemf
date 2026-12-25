@@ -1,15 +1,17 @@
 // Author: mertaygn, cglrgrkn
 /**
- * GÖSTERİM KİPİNİN ADIMLARI (senaryo §9, E:G8.3) — yalnız VERİ; motor ve düğme `ogretici/gosterim.ts` + `GosterimDugmesi`. İki cihazda aynı.
+ * GÖSTERİM KİPİNİN ADIMLARI (senaryo §9, E:G8.3) — yalnız VERİ; motor ve düğme `ogretici/gosterim.ts` + `GosterimDugmesi`.
  * Ad alanı `ogreticiEvSahibi.gosterim` (ayrı ad alanı açılmadı).
  *
  * - Kurulu olmayan profilin adımları atlanır → her adım TEK BAŞINA anlaşılır, metinler profil SAYISI söylemez.
  * - Örnek seans baştan sürer: Ana Ekran'daki seans kartı ve ACİL DURDUR yalnız seans varken çizilir. ACİL DURDUR yalnız gösterilir.
+ * - İki cihazda aynı; yalnız araştırma adımının hedefi ayrı: seans sürerken telefonda AI Pro sekmesi alt menünün arkasında kalır → menü öğesi.
  */
 import i18n from "@/i18n";
 import { gosterimKaydet, type Gosterim } from "@/ogretici/gosterim";
+import type { Cihaz, Hedef } from "@/ogretici/motor";
 
-export const GOSTERIM: Gosterim = {
+const gosterim = (arastirmaHedefi: Hedef): Gosterim => ({
   id: "gosterim",
   baslik: () => i18n.t("ogreticiEvSahibi.gosterim.baslik"),
   ekranlar: [],
@@ -25,15 +27,17 @@ export const GOSTERIM: Gosterim = {
       beklenen: "anladim",
     },
     {
-      id: "gosterim.a4", profil: "researcher", ekran: "control", hedef: "kontrol-sekme-aipro", metin: () => i18n.t("ogreticiEvSahibi.gosterim.a4"),
+      id: "gosterim.a4", profil: "researcher", ekran: "control", hedef: arastirmaHedefi, metin: () => i18n.t("ogreticiEvSahibi.gosterim.a4"),
       beklenen: "ileri",
     },
     { id: "gosterim.a5", profil: "pet_owner", ekran: "ai", hedef: "pet-kamera", metin: () => i18n.t("ogreticiEvSahibi.gosterim.a5"), beklenen: "ileri" },
     { id: "gosterim.a6", profil: "pet_owner", ekran: "ai", hedef: "menu-gecmis", metin: () => i18n.t("ogreticiEvSahibi.gosterim.a6"), beklenen: "ileri" },
   ],
-};
+});
+
+export const GOSTERIM: Record<Cihaz, Gosterim> = { masaustu: gosterim("kontrol-sekme-aipro"), telefon: gosterim("menu-control") };
 
 export function kaydetGosterim(): void {
-  gosterimKaydet("masaustu", GOSTERIM);
-  gosterimKaydet("telefon", GOSTERIM);
+  gosterimKaydet("masaustu", GOSTERIM.masaustu);
+  gosterimKaydet("telefon", GOSTERIM.telefon);
 }

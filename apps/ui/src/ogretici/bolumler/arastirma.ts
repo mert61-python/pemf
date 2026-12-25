@@ -5,6 +5,8 @@
  * - Hedefler ekrandaki GERÇEK öğeler; kapı `bolumler.G83.hedefler` her adımı gerçek ekranda dolaşır (TR + EN).
  * - AI Pro'nun hazırlığı, önerisi ve onayı ANLATILIR, canlandırılmaz: tanıtımda sunucuya hazırlık isteği gitmez, uydurma öneri gösterilmez.
  *   Ana düğmenin KABI vurgulanır (fantom kalınlığı girilmemiş cihazda düğme soluktur; soluk düğme hedef olmaz).
+ * - Ana düğme ekranın altına SABİT: arkasında kalan öğe "görünür" ölçülür ama dokunulamaz. Kamera kutusu bu yüzden model kartından ÖNCE
+ *   anlatılır — ekran oraya kayınca kart sabit düğmenin üstünde kalır.
  * - AI Pro deneyi telefonda başlatılamaz (kabin kamerası bilgisayara bağlı) → telefonda yalnız izleme ve durdurma.
  */
 import i18n from "@/i18n";
@@ -12,6 +14,8 @@ import { bolumKaydet } from "@/ogretici/kayit";
 import type { Bolum, Hedef } from "@/ogretici/motor";
 import { ORNEK_HASTA_KIMLIGI, tanitimDeposu } from "@/ogretici/tanitimKarti";
 
+/** Ekranın EN ÜSTÜNDEKİ seçim kartı (AI Pro panelindeki "Örnek seçin" 768 px'lik ekranda sabit ana düğmenin altında kalır). */
+const ORNEK_SEC: Hedef = { ad: () => i18n.t("hasta.sozluk.arastirma.secKisa") };
 const ORNEK_SATIRI: Hedef = {
   ad: () => i18n.t("hasta.kapi.secEtiketi", { name: tanitimDeposu.durum().hastalar.find((h) => h.id === ORNEK_HASTA_KIMLIGI)?.name }),
   kap: "hasta-secici-liste",
@@ -20,6 +24,7 @@ const ORNEK_SATIRI: Hedef = {
 const FANTOM_KARTI: Hedef = { ad: () => `${i18n.t("ai.modul.fantomTumor.ad")}: ${i18n.t("ai.pro.profil.fantom.aciklama")}` };
 const PETRI_KARTI: Hedef = { ad: () => `${i18n.t("ai.modul.petriKuyu.ad")}: ${i18n.t("ai.pro.profil.petri.aciklama")}` };
 const HAZIRLIK_DUGMESI: Hedef = "ai-pro-ana-dugme-kabi";
+const KAMERA_KUTUSU: Hedef = "ai-pro-kamera-kutusu";
 
 const A1: Bolum = {
   id: "a1",
@@ -27,11 +32,11 @@ const A1: Bolum = {
   ekranlar: ["dashboard", "control"],
   adimlar: [
     { id: "a1.a1", ekran: "dashboard", hedef: "ana-yeni-deney", metin: () => i18n.t("ogreticiArastirma.a1.a1"), beklenen: "hedef" },
-    { id: "a1.a2", ekran: "control", hedef: "aipro-ornek-sec", metin: () => i18n.t("ogreticiArastirma.a1.a2"), beklenen: "hedef" },
+    { id: "a1.a2", ekran: "control", hedef: ORNEK_SEC, metin: () => i18n.t("ogreticiArastirma.a1.a2"), beklenen: "hedef" },
     { id: "a1.a3", ekran: "control", hedef: ORNEK_SATIRI, metin: () => i18n.t("ogreticiArastirma.a1.a3"), beklenen: "hedef", yap: (a) => a.hastaSec() },
-    { id: "a1.a4", ekran: "control", hedef: FANTOM_KARTI, metin: () => i18n.t("ogreticiArastirma.a1.a4"), beklenen: "hedef" },
-    { id: "a1.a5", ekran: "control", hedef: "kabin-kalibrasyonu", metin: () => i18n.t("ogreticiArastirma.a1.a5"), beklenen: "ileri" },
-    { id: "a1.a6", ekran: "control", hedef: "ai-pro-kamera-kutusu", metin: () => i18n.t("ogreticiArastirma.a1.a6"), beklenen: "ileri" },
+    { id: "a1.a4", ekran: "control", hedef: KAMERA_KUTUSU, metin: () => i18n.t("ogreticiArastirma.a1.a4"), beklenen: "ileri" },
+    { id: "a1.a5", ekran: "control", hedef: FANTOM_KARTI, metin: () => i18n.t("ogreticiArastirma.a1.a5"), beklenen: "hedef" },
+    { id: "a1.a6", ekran: "control", hedef: "kabin-kalibrasyonu", metin: () => i18n.t("ogreticiArastirma.a1.a6"), beklenen: "ileri" },
     { id: "a1.a7", ekran: "control", hedef: HAZIRLIK_DUGMESI, metin: () => i18n.t("ogreticiArastirma.a1.a7"), beklenen: "ileri" },
     { id: "a1.a8", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a1.a8"), beklenen: "ileri" },
     { id: "a1.a9", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a1.a9"), beklenen: "ileri" },
@@ -46,10 +51,11 @@ const A2: Bolum = {
   hazirla: (a) => a.hastaSec(),
   adimlar: [
     { id: "a2.a1", ekran: "control", hedef: "kontrol-sekme-aipro", metin: () => i18n.t("ogreticiArastirma.a2.a1"), beklenen: "hedef" },
-    { id: "a2.a2", ekran: "control", hedef: PETRI_KARTI, metin: () => i18n.t("ogreticiArastirma.a2.a2"), beklenen: "hedef" },
-    { id: "a2.a3", ekran: "control", hedef: HAZIRLIK_DUGMESI, metin: () => i18n.t("ogreticiArastirma.a2.a3"), beklenen: "ileri" },
-    { id: "a2.a4", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a2.a4"), beklenen: "ileri" },
+    { id: "a2.a2", ekran: "control", hedef: KAMERA_KUTUSU, metin: () => i18n.t("ogreticiArastirma.a2.a2"), beklenen: "ileri" },
+    { id: "a2.a3", ekran: "control", hedef: PETRI_KARTI, metin: () => i18n.t("ogreticiArastirma.a2.a3"), beklenen: "hedef" },
+    { id: "a2.a4", ekran: "control", hedef: HAZIRLIK_DUGMESI, metin: () => i18n.t("ogreticiArastirma.a2.a4"), beklenen: "ileri" },
     { id: "a2.a5", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a2.a5"), beklenen: "ileri" },
+    { id: "a2.a6", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a2.a6"), beklenen: "ileri" },
   ],
 };
 

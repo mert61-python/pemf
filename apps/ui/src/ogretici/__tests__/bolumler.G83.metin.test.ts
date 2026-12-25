@@ -15,7 +15,7 @@ import type { Bolum, Cihaz } from "@/ogretici/motor";
 import { ornekAraclari } from "@/ogretici/ornekAraclar";
 import { ORNEK_HASTA_KIMLIGI, tanitimDeposu } from "@/ogretici/tanitimKarti";
 
-const HEPSI: readonly Bolum[] = [...ARASTIRMA_BILGISAYAR, ...ARASTIRMA_TELEFON, ...EV_SAHIBI_TELEFON, ...EV_SAHIBI_BILGISAYAR, GOSTERIM];
+const HEPSI: readonly Bolum[] = [...ARASTIRMA_BILGISAYAR, ...ARASTIRMA_TELEFON, ...EV_SAHIBI_TELEFON, ...EV_SAHIBI_BILGISAYAR, GOSTERIM.masaustu, GOSTERIM.telefon];
 const kimlikler = (p: "researcher" | "pet_owner" | "veterinarian", c: Cihaz) => kayitliBolumler(p, c).map((b) => b.id);
 const dilde = async (dil: string, f: () => string) => {
   await i18n.changeLanguage(dil);
@@ -46,7 +46,7 @@ it("bölümler kendi profilinde ve cihazında, sırasıyla ve bir kez kayıtlı"
 it("her bölüm: 1–10 adım; adım kimlikleri tekil ve bölümün adıyla; dokunuş adımının hedefi var; '?' ekranı yalnız Gösterim'de boş", () => {
   const sorun = HEPSI.flatMap((b) => [
     ...(b.adimlar.length >= 1 && b.adimlar.length <= 10 ? [] : [`${b.id}: ${b.adimlar.length} adım`]),
-    ...((b.ekranlar.length > 0) === (b !== GOSTERIM) ? [] : [`${b.id}: '?' ekranı`]),
+    ...((b.ekranlar.length > 0) === (b.id !== "gosterim") ? [] : [`${b.id}: '?' ekranı`]),
     ...(new Set(b.adimlar.map((a) => a.id)).size === b.adimlar.length ? [] : [`${b.id}: yinelenen kimlik`]),
     ...b.adimlar.filter((a) => !a.id.startsWith(`${b.id}.`) || (a.beklenen === "hedef" && !a.hedef)).map((a) => a.id),
   ]);
@@ -69,6 +69,7 @@ it.each(["tr", "en"])("sonuç satırı ve düğme adı ürünün KENDİ metninde
   await i18n.changeLanguage(dil);
   const metin = (kimlik: string) => HEPSI.flatMap((b) => b.adimlar).find((a) => a.id === kimlik)!.metin();
   for (const kimlik of ["st2.a3", "sp1.a2"]) expect(metin(kimlik)).toContain(`"${i18n.t("ai.hayvanSahibi.ozet.agriYok")}"`);
+  expect(metin("st4.a4")).toContain(`"${i18n.t("ai.hastalik.teshisiBaslat")}"`);
   for (const kimlik of ["st3.a1", "sp1.a3"]) expect(metin(kimlik)).toContain(`"${i18n.t("ai.hayvanSahibi.veterinereGonder")}"`);
 });
 
@@ -111,13 +112,24 @@ it("A3 sahnesi: Geçmiş'te örnek bir deney var — uzaktaki bilgisayarda geçm
 
 it("KRİTİK (Y709): ACİL DURDUR yalnız GÖSTERİLİR — hiçbir adım ona dokunmayı istemez; Durdur'dan ÖNCE anlatılır", () => {
   const acil = HEPSI.flatMap((b) => b.adimlar.filter((a) => typeof a.hedef === "string" && a.hedef.includes("acil-durdur")));
-  expect(acil.map((a) => a.id)).toEqual(["at1.a2", "gosterim.a3"]);
+  expect(acil.map((a) => a.id)).toEqual(["at1.a2", "gosterim.a3", "gosterim.a3"]);
   expect(acil.filter((a) => a.beklenen !== "anladim" || a.yap)).toEqual([]);
   const sira = ARASTIRMA_TELEFON[0].adimlar.map((a) => a.id);
   expect(sira.indexOf("at1.a2")).toBeLessThan(sira.indexOf("at1.a3"));
 });
 
+it("AI Pro: kamera kutusu model kartından ÖNCE — kart, ekranın altına sabit ana düğmenin arkasında kalmasın (gerçek tarayıcıda takıldı)", () => {
+  for (const [b, model] of [[ARASTIRMA_BILGISAYAR[0], "a1.a5"], [ARASTIRMA_BILGISAYAR[1], "a2.a3"]] as const) {
+    const i = b.adimlar.findIndex((a) => a.id === model);
+    expect([b.adimlar[i].beklenen, b.adimlar[i - 1].hedef]).toEqual(["hedef", "ai-pro-kamera-kutusu"]);
+  }
+});
+
 describe("Gösterim kipi", () => {
+  it("araştırma adımının hedefi: bilgisayarda AI Pro sekmesi, telefonda alt menü (sekme seans kartının altında menünün arkasında kalır)", () => {
+    expect((["masaustu", "telefon"] as const).map((c) => GOSTERIM[c].adimlar[3].hedef)).toEqual(["kontrol-sekme-aipro", "menu-control"]);
+  });
+
   it.each(["masaustu", "telefon"] as const)("%s: üç profil sırayla; örnek seans baştan sürer", (cihaz) => {
     const g = gosterimBolumu(cihaz, null);
     expect(g?.adimlar.map((a) => a.profil)).toEqual(["veterinarian", "veterinarian", "veterinarian", "researcher", "pet_owner", "pet_owner"]);
@@ -130,7 +142,7 @@ describe("Gösterim kipi", () => {
 
   it("kurulu olmayan profilin adımları atlanır; kalan metinler profil SAYISI söylemez", async () => {
     expect(gosterimBolumu("masaustu", new Set(["pet_owner"]))!.adimlar.map((a) => a.id)).toEqual(["gosterim.a5", "gosterim.a6"]);
-    for (const a of GOSTERIM.adimlar) {
+    for (const a of GOSTERIM.masaustu.adimlar) {
       expect(await dilde("tr", a.metin)).not.toMatch(/\büç\b/i);
       expect(await dilde("en", a.metin)).not.toMatch(/\bthree\b/i);
     }
