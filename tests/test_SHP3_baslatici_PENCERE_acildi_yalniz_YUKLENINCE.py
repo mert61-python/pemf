@@ -939,3 +939,17 @@ def test_KRITIK_INC_C37_ONAR_iptali_profil_KAYDI_olmayan_SAGLAM_kurulumda_HAZIRa
   const n = KAYIT.cagri.filter((c) => c === "start_installed").length; if (n) coz("start_installed", "u"); await bekle(); OUT.son = [EKRAN, n];
 """
     assert _kos(s, tmp_path) == {"son": beklenen}
+
+
+@_node_gerek
+@pytest.mark.parametrize(("kurulu", "beklenen"), [("[]", "s-select"), ('["vet"]', "s-ready")])
+def test_KARSIT_INC_C37_ILK_profil_kurulumunda_duraklat_iptal_SECIM_ekranina_doner(tmp_path, kurulu, beklenen):
+    """Yukarıdaki kuralın sınırı: profil kaydını yok sayma YALNIZ Onar içindir. Hiç profili kurulu değilken ilk profil kurulumu duraklatılıp
+    iptal edilirse "Hazır!" denmez (başlatılacak profil yok); profili olan kurulumda Hazır'a dönülür."""
+    s = f"""
+  manifestRaw = '{{"m":1}}'; baseInstalled = true; installed = {kurulu}; CEVAP.install_and_launch = "ertele"; CEVAP.app_window_open = false;
+  refreshEnv = async () => {{ baseInstalled = true; installed = {kurulu}; return {{}}; }};
+  doInstall(["vet"]); await bekle(); coz("install_and_launch", {{ status: "paused" }}); await bekle(); OUT.ara = [EKRAN, gor("btn-resume")];
+  $("btn-cancel").onclick(); await bekle(); OUT.son = EKRAN;
+"""
+    assert _kos(s, tmp_path) == {"ara": ["s-install", True], "son": beklenen}
