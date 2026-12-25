@@ -963,9 +963,9 @@
       const fmtSpeed = (bps) => (bps >= 1048576 ? (bps / 1048576).toFixed(1) + " MB/s" : Math.max(0, bps / 1024).toFixed(0) + " KB/s");
       const fmtEta = (sec) => {
         if (!isFinite(sec) || sec <= 0) return t().calc;
-        if (sec < 60) return "~" + Math.ceil(sec) + " sn";
-        if (sec < 3600) return "~" + Math.ceil(sec / 60) + " dk";
-        return "~" + (sec / 3600).toFixed(1) + " sa";
+        if (sec < 60) return "~" + Math.ceil(sec) + " " + t().etaSn;
+        if (sec < 3600) return "~" + Math.ceil(sec / 60) + " " + t().etaDk;
+        return "~" + (sec / 3600).toFixed(1) + " " + t().etaSa;
       };
       // `what` = Rust'tan gelen VERİ kimliği: "base" · profil anahtarı · "Güncelleme" (launcher kendini güncellerken) — gösterimde çevrilir.
       const pkgLabel = (what) => (what === "base" ? t().appCore : what === "Güncelleme" ? t().updateWhat : profName(what));
@@ -1490,7 +1490,10 @@
           let e = null;
           try { e = await invoke("guncelleme_engeli"); } catch (_) { e = null; }
           if (e && e.engel === false) return;
-          notice((e && e.mesaj) || t().rtBusy);
+          // INC-C-34 (4) (R243 erken inceleme C:G5b-6 — DG-1 / GY-3 / PUI-3): kutuda AYNI not duruyorsa yeniden yazılmaz — her yazım altındaki
+          // "İzin ver" uyarısını 30 sn'de bir söküp (düğme ≈2,3 sn yok, odak gidiyor) güvenlik duvarını yeniden taratıyordu.
+          const mesaj = (e && e.mesaj) || t().rtBusy, kutu = $("notice"), duran = kutu.hidden ? null : kutu.querySelector(".nmsg");
+          if (!duran || duran.textContent !== mesaj) notice(mesaj);
           await new Promise((r) => setTimeout(r, ENGEL_YOKLAMA_MS));
         }
       }
@@ -1613,6 +1616,26 @@
       function yedekNotuDiliYenile() {
         if (yedekNotuDurum && !$("notice").hidden) yedekNotuCiz(yedekNotuDurum);
       }
+      /** INC-C-34 (7) (R243 erken inceleme C:G5b-6 — PUI-4): dil değişti → kutudaki düğmesiz not, "Tekrar dene" ve güvenlik duvarı uyarısı da
+       *  yeni dile geçer (kalıcı not eski dilde, altına gelen uyarı yeni dilde kalıyordu). Kutuda yalnız metin durur → onu veren katalog anahtarı
+       *  (yer tutucularıyla) bulunur ve yeni dilde yazılır; katalogda olmayan ileti (Rust'ın hata / engel metni) olduğu gibi kalır. */
+      function kutuDiliYenile() {
+        const kataloglar = Object.values(window.PEMF_I18N_KATALOG || {});
+        const cevir = (el) => {
+          const metin = el.textContent;
+          for (const k of kataloglar) for (const a of Object.keys(k)) {
+            if (typeof k[a] !== "string") continue;
+            const parca = k[a].split(/\{\{\s*(\w+)\s*\}\}/); // çift sıra: sabit metin · tek sıra: yer tutucu adı
+            if (parca.length === 1 ? k[a] !== metin : parca.filter((_, i) => i % 2 === 0).join("").length < 20) continue;
+            const m = new RegExp("^" + parca.map((p, i) => (i % 2 ? "([^]*)" : p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))).join("") + "$").exec(metin);
+            if (!m) continue;
+            el.textContent = tf(a, Object.fromEntries(m.slice(1).map((d, i) => [parca[2 * i + 1], d])));
+            return;
+          }
+        };
+        const kutu = $("notice"), uyari = kutu.querySelector(".fw-uyari");
+        for (const el of [...kutu.querySelectorAll(".nmsg, .nbtn"), ...(uyari ? [uyari.children[0]] : [])]) cevir(el);
+      }
       // UX-062 (Y562, sahip "hepsi önerilen"; SERIT-ATAMA "yedek uyarısı KALIR, haftada bir"): hatırlatma her açılışta DEĞİL, haftada bir;
       // [Sonra hatırlat] bir hafta erteler. Kayıt WebView'in kalıcı deposunda; okunamaz / yazılamazsa her açılışta hatırlatılır (eski
       // davranış — güvenli yön: ertelemenin maliyeti klinik geçmişidir). İlk kurulumun sorusu bu kurala BAĞLI DEĞİL (her zaman sorulur).
@@ -1692,17 +1715,18 @@
        *     penceresini gösterme fırsatı bulmuştur; hâlâ yoksa mobil gerçekten bağlanamaz).
        *
        * @param {boolean} backendCalisti Backend bu oturumda başlatıldı mı?
+       * @returns {Promise<boolean>} durum ÖĞRENİLDİ mi (INC-C-34 (4)): sorulamadıysa bekleyen uyarı beklemeyi sürdürür.
        */
       async function firewallKontrol(backendCalisti) {
         // D3 T-g: paylaşım kartı (hasta verisine erişim yok) daha acil — ekrandayken güvenlik duvarı uyarısı gösterilmez.
-        if (paylasimNotu) return;
+        if (paylasimNotu) return false;
         const hazirdaBasladi = curScreen() === "s-ready";
         let d;
-        try { d = await invoke("firewall_durumu"); } catch (_) { return; }
-        if (!d || d.gereksiz) return;
+        try { d = await invoke("firewall_durumu"); } catch (_) { return false; }
+        if (!d) return false;
         const engel = !!d.engelli;
         const kuralYok = !!d.kural_yok && backendCalisti === true;
-        if (!engel && !kuralYok) return;
+        if (d.gereksiz || (!engel && !kuralYok)) return true;
         // INC-C-21: yanıt GEÇ gelir (≈2,2–2,4 sn, soğuk açılışta daha uzun); kutuda kullanıcının yanıtlayacağı kart varsa (güncelleme sorusu ·
         // indirme kartı — bekleyişten ÖNCE de dursa; "Başlat" → kural yok: soru 24 sa sorulmuyor, Devam et / İptal kayboluyordu, C-G5L3-4) uyarı
         // onu SİLMEZ, BEKLER — kart gidince durum yeniden sorulur. Çürütme eki: denetim Hazır'da başladı ama yanıt gelene dek ekran değiştiyse
@@ -1710,7 +1734,7 @@
         const yerDegisti = hazirdaBasladi && curScreen() !== "s-ready";
         if (kutudaKart() || yerDegisti) {
           fwBekleyen = { backendCalisti: backendCalisti === true || !!(fwBekleyen && fwBekleyen.backendCalisti) };
-          return;
+          return true;
         }
         // INC-C-23 (i): düğmesiz bilgi notu (rtBlocked · luReady · rtBgDone …) kalıcıdır, onu kaldıran bir yol yok → not KALIR, uyarı ALTINA
         // eklenir. "İnternet yok" notu devredilir (rozet kalır, INC-C-14), yedek notu kendi kartına geçer (INC-C-17).
@@ -1737,6 +1761,7 @@
         // INC-C-21 (başsız Edge 880 × 600 EN): bekleyen uyarı kutu boşaldıktan SONRA (kaydırma 0) çizilince "İzin ver" alt çubuğun altında
         // kalıyordu (439–571 > 557) — onay kartı gibi en az kaydırmayla görünür alana; YALNIZ Hazır'da (INC-C-10).
         if (curScreen() === "s-ready" && typeof box.scrollIntoView === "function") box.scrollIntoView({ block: "nearest" });
+        return true;
       }
       /** Kutuda kullanıcının YANITLAYACAĞI kart var mı: güncelleme sorusu ya da arka plan indirmesi (duraklatılmış — Devam et / İptal —, süren,
        *  yüzdesi henüz gelmemiş). Kart yalnız #notice içinde yaşar; kutu devralınınca söküldüğü için aranmaz. */
@@ -1753,14 +1778,20 @@
       /** INC-C-21: bekleyen güvenlik duvarı uyarısı — kutu boşalınca (`clearNotice`), yeni not yazılınca (`notice`, INC-C-23) ya da Hazır'a
        *  dönünce bir sonraki turda, YALNIZ Hazır ekranında, akış yokken durum YENİDEN sorulur (GEÇ GELEN VERİ: bayat sonuç değil güncel durum
        *  çizilir; bu arada çözüldüyse hiçbir şey). Kutuda yanıtlanacak kart, "İnternet yok" ya da yedek notu duruyorsa ya da başka ekrana
-       *  geçildiyse (Onar / güncelleme `clearNotice` → `show("s-install")`) uyarı BEKLEMEYİ sürdürür. */
+       *  geçildiyse (Onar / güncelleme `clearNotice` → `show("s-install")`) uyarı BEKLEMEYİ sürdürür.
+       *  INC-C-34 (4): bekleyen, sorgu SONUÇLANINCA düşer (sorulamadıysa sonraki fırsatta yine denenir — eskiden önce düştüğü için uyarı oturumda
+       *  kayboluyordu); sorgu ≈2,3 sn sürerken ikincisi açılmaz, bu arada yeniden bekletildiyse bitince bir kez daha denenir. */
       function fwBekleyeniDene() {
         const b = fwBekleyen;
         if (!b) return;
         setTimeout(() => {
-          if (fwBekleyen !== b || busy || curScreen() !== "s-ready" || kutudaKart() || agNotuGorunur || yedekNotuDurum) return;
-          fwBekleyen = null;
-          firewallKontrol(b.backendCalisti).catch(() => {});
+          if (fwBekleyen !== b || b.soruluyor || busy || curScreen() !== "s-ready" || kutudaKart() || agNotuGorunur || yedekNotuDurum) return;
+          b.soruluyor = true;
+          firewallKontrol(b.backendCalisti).catch(() => false).then((ogrenildi) => {
+            b.soruluyor = false;
+            if (fwBekleyen !== b) fwBekleyeniDene();
+            else if (ogrenildi) fwBekleyen = null;
+          });
         }, 0);
       }
 
@@ -1939,6 +1970,7 @@
         // `show()`taki `startKapisiAc` deseninin aynısı: applyLang'ı tek başına koşturan kapılar
         // (test_baslat_kapisi_etiket) bu yardımcıyı taşımaz.
         if (typeof yedekNotuDiliYenile === "function") yedekNotuDiliYenile();
+        if (typeof kutuDiliYenile === "function") kutuDiliYenile();
         if (typeof paylasimDiliYenile === "function") paylasimDiliYenile();
         renderCards(); renderChips();
       }

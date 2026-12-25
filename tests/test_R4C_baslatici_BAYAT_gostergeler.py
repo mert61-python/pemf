@@ -1321,3 +1321,168 @@ def test_KRITIK_INC_C29_P1_secim_ekranindayken_cizilen_KART_hazira_DONUNCE_gorun
         f"C-P1: dönüşte kartın düğmeleri görünür alana gelmedi: {out}"
     )
     assert out["kartYok"] == [], f"kart yokken sayfa kaydırıldı: {out}"
+
+
+# ── INC-C-34 (4) (R243 erken inceleme C:G5b-6 — DG-1 / G5b6-GY-3 / PUI-3): onaylı güncelleme seansın bitmesini beklerken 30 sn'de bir AYNI not yeniden
+# yazılıyor, her yazım "İzin ver" uyarısını söküp güvenlik duvarını (≈2,3 sn PowerShell taraması) yeniden sorduruyordu; sorgu düşerse uyarı
+# oturumda kalıcı kayboluyordu (`fwBekleyen` sorgudan ÖNCE düşüyordu).
+def _c34_parcalari() -> list[str]:
+    h = d.ham()
+    return _c21_fw_parcalari() + [
+        d.satir(h, "const ENGEL_YOKLAMA_MS ="),
+        d.fonksiyon(h, "async function seansBitenekadarBekle()"),
+    ]
+
+
+@_node_gerek
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_INC_C34_seans_beklenirken_IZIN_VER_uyarisi_SOKULMEZ_sorgu_yinelenmez(tmp_path, dil):
+    out = d.kos(
+        _GOZ
+        + _SIFIR
+        + _C23_KUTU
+        + """
+  const tur = async () => { const b = ZAMAN.bekleme.filter((x) => x.ms === ENGEL_YOKLAMA_MS); ZAMAN.bekleme = ZAMAN.bekleme.filter((x) => x.ms !== ENGEL_YOKLAMA_MS);
+    for (const x of b) x.f(); await bekle(); await sifirZaman(); };
+  CEVAP.firewall_durumu = { kural_yok: true }; await firewallKontrol(true); await bekle();
+  let mesaj = "SEANS-SURUYOR"; CEVAP.guncelleme_engeli = () => (mesaj ? { engel: true, mesaj } : { engel: false });
+  let bitti = false; const k = seansBitenekadarBekle().then(() => { bitti = true; }); await bekle(); await sifirZaman();
+  OUT.ilk = [cocuklar(), durum().bildirim]; const uyari = $("notice").querySelector(".fw-uyari"), n = fwSorgu();
+  for (let i = 0; i < 3; i++) await tur();
+  OUT.ayniDugum = !!uyari && $("notice").querySelector(".fw-uyari") === uyari; OUT.sorgu = fwSorgu() - n;
+  mesaj = "YAZILIM-YUKLENIYOR"; await tur(); OUT.degisti = [cocuklar(), durum().bildirim];   // engelin nedeni değişti → not yenilenir, uyarı yine altında
+  clearNotice(); await sifirZaman(); await tur(); OUT.silinince = durum().bildirim;           // not başka yolla kalktıysa yeniden yazılır
+  mesaj = null; await tur(); await k; OUT.bitti = bitti;
+""",
+        _c34_parcalari(),
+        tmp_path,
+        dil=dil,
+        ad="c34u",
+    )
+    x = _katalog(dil)
+    assert out["ilk"][0] == ["nmsg", "fw-uyari"] and x["fwKuralYok"] in out["ilk"][1], f"düzenek kuramadı: {out}"
+    assert out["ayniDugum"], (
+        f"INC-C-34 (4): seans beklenirken 'İzin ver' uyarısı söküldü (odak / düğme kayboluyor): {out}"
+    )
+    assert out["sorgu"] == 0, f"INC-C-34 (4): 30 sn'de bir güvenlik duvarı yeniden sorgulandı: {out}"
+    assert out["degisti"][0] == ["nmsg", "fw-uyari"] and out["degisti"][1].startswith("YAZILIM-YUKLENIYOR"), (
+        f"engelin nedeni değişince not yenilenmedi: {out}"
+    )
+    assert "YAZILIM-YUKLENIYOR" in (out["silinince"] or ""), f"kalkan bekleme notu geri yazılmadı: {out}"
+    assert out["bitti"] is True, out
+
+
+@_node_gerek
+@pytest.mark.parametrize("dusus", ["hata", "bos", "paylasim"])
+def test_KRITIK_INC_C34_bekleyen_uyari_sorgu_SONUCLANINCA_duser_sorgu_DUSERSE_beklemeyi_surdurur(tmp_path, dusus):
+    """Yeniden sorgu yanıtsız biterse (komut hatası · boş yanıt · paylaşım kartı araya girdi) uyarı kaybolmaz; sonraki fırsatta yine denenir.
+    Yanıt alınınca — sorun yoksa da — bekleyen düşer."""
+    bozuk = {
+        "hata": 'CEVAP.firewall_durumu = new Error("PowerShell yok");',
+        "bos": "CEVAP.firewall_durumu = null;",
+        "paylasim": "paylasimNotu = true;",
+    }[dusus]
+    out = d.kos(
+        _GOZ
+        + _SIFIR
+        + _C23_KUTU
+        + f"""
+  await bekletilmis(false, {{ engelli: true }}); {bozuk}
+  clearNotice(); await sifirZaman(); OUT.dusunce = durum().bildirim;
+  paylasimNotu = false; CEVAP.firewall_durumu = {{ engelli: true }};
+  clearNotice(); await sifirZaman(); OUT.sonra = durum().bildirim;
+  clearNotice(); CEVAP.firewall_durumu = {{ gereksiz: true }}; await sifirZaman(); const n = fwSorgu(); OUT.cozuldu = durum().bildirim;
+  clearNotice(); await sifirZaman(); OUT.fazla = fwSorgu() - n;
+""",
+        _c34_parcalari(),
+        tmp_path,
+        ad="c34d",
+    )
+    x = _katalog("tr")
+    assert out["dusunce"] is None, out
+    assert x["fwEngel"] in (out["sonra"] or ""), (
+        f"INC-C-34 (4) {dusus}: yanıtsız sorgudan sonra uyarı kalıcı kayboldu: {out}"
+    )
+    assert out["cozuldu"] is None and out["fazla"] == 0, f"yanıt alındıktan sonra da yeniden soruluyor: {out}"
+
+
+@_node_gerek
+def test_KRITIK_INC_C34_sorgu_SURERKEN_ikinci_sorgu_acilmaz_araya_giren_KART_sonrasi_uyari_gelir(tmp_path):
+    """GEÇ GELEN VERİ: sorgu ≈2,3 sn sürer. Bu arada kutu yeniden yazılır / boşalırsa ikinci PowerShell açılmaz; güncelleme sorusu geldiyse uyarı onu
+    silmez, kart kapanınca gelir."""
+    out = d.kos(
+        _GOZ
+        + _SIFIR
+        + _C23_KUTU
+        + """
+  await bekletilmis(false, { engelli: true }); CEVAP.firewall_durumu = "ertele"; const n = fwSorgu();
+  clearNotice(); await sifirZaman(); clearNotice(); await sifirZaman(); notice(t().rtBgDone); await sifirZaman(); OUT.surerken = fwSorgu() - n;
+  onayKartiGoster({ toplamBayt: 1 }); coz("firewall_durumu", { engelli: true }); await bekle(); await sifirZaman();
+  OUT.kart = [!!$("onay-evet"), fwSorgu() - n];
+  $("onay-hayir").onclick(); await sifirZaman(); OUT.kapaninca = fwSorgu() - n;
+  coz("firewall_durumu", { engelli: true }); await bekle(); OUT.sonunda = durum().bildirim;
+""",
+        _c34_parcalari(),
+        tmp_path,
+        ad="c34s",
+    )
+    assert out["surerken"] == 1, f"INC-C-34 (4): sorgu sürerken ikincisi açıldı: {out}"
+    assert out["kart"] == [True, 1], f"güncelleme sorusu silindi / kart dururken soruldu: {out}"
+    assert out["kapaninca"] == 2 and _katalog("tr")["fwEngel"] in (out["sonunda"] or ""), (
+        f"kart kapanınca bekleyen uyarı gelmedi: {out}"
+    )
+
+
+# ── INC-C-34 (7) (PUI-4): dil oturum ortasında değişince kalıcı not eski dilde kalıyor, altına eklenen güvenlik duvarı uyarısı yeni dilde
+# geliyordu → aynı kutuda iki dil. (8) (PUI-5): kalan süre birimleri koda Türkçe yazılmıştı ("~5 dk left").
+@_node_gerek
+@pytest.mark.parametrize(("once", "sonra"), [("tr", "en"), ("en", "tr")])
+def test_KRITIK_INC_C34_dil_DEGISINCE_kutudaki_not_ve_uyari_YENI_dilde(tmp_path, once, sonra):
+    h = d.ham()
+    out = d.kos(
+        _GOZ
+        + _SIFIR
+        + _C23_KUTU
+        + f"""
+  const dil = (k) => {{ LANG = k; if (typeof kutuDiliYenile === "function") kutuDiliYenile(); }};
+  CEVAP.firewall_durumu = {{ kural_yok: true }};
+  notice(t().rtBlocked); await firewallKontrol(true); await bekle(); dil("{sonra}"); OUT.sabit = $("notice").children.map((c) => c.textContent);
+  dil("{once}"); clearNotice(); fwBekleyen = null; notice(tf("luReady", {{ surum: "9.9.9 (a+b)" }})); dil("{sonra}"); OUT.yerTutucu = durum().bildirim;
+  dil("{once}"); agNotuYaz(t().offlineReady, () => {{}}); dil("{sonra}"); OUT.ag = $("notice").children.map((c) => c.textContent);
+  dil("{once}"); notice("Rust iletisi: katalogda yok"); dil("{sonra}"); OUT.yabanci = durum().bildirim;
+  // UAC reddi iletisi (Rust) silinmez, düğmesi çevrilir
+  dil("{once}"); clearNotice(); fwBekleyen = null; await firewallKontrol(true); await bekle(); CEVAP.firewall_kurali_ekle = new Error("UAC reddedildi");
+  await izinDugmesi().onclick(); await bekle(); dil("{sonra}"); OUT.uac = $("notice").querySelector(".fw-uyari").children.map((c) => c.textContent);
+""",
+        _c21_fw_parcalari()
+        + [d.varsa_islev(h, "function kutuDiliYenile()"), "globalThis.window = { PEMF_I18N_KATALOG: globalThis.KAT };"],
+        tmp_path,
+        dil=once,
+        ad="c34dil",
+    )
+    y = _katalog(sonra)
+    assert out["sabit"] == [y["rtBlocked"], y["fwKuralYok"] + y["fwIzinVer"]], f"INC-C-34 (7): iki dilli kutu: {out}"
+    assert out["yerTutucu"] == y["luReady"].replace("{{surum}}", "9.9.9 (a+b)"), f"yer tutuculu not çevrilmedi: {out}"
+    assert out["ag"] == [y["offlineReady"], y["retry"]], f"not / düğme eski dilde: {out}"
+    assert out["yabanci"] == "Rust iletisi: katalogda yok", out
+    assert "UAC reddedildi" in out["uac"][0] and out["uac"][1] == y["fwIzinVer"], out
+
+
+def test_INC_C34_kaynak_SOZLESMESI_applyLang_kutuyu_da_cevirir():
+    assert "kutuDiliYenile();" in d.fonksiyon(d.ham(), "function applyLang()")
+
+
+@_node_gerek
+@pytest.mark.parametrize(
+    ("dil", "beklenen"),
+    [("tr", ["hesaplanıyor", "~40 sn", "~5 dk", "~1.5 sa"]), ("en", ["calculating", "~40 s", "~5 min", "~1.5 h"])],
+)
+def test_KRITIK_INC_C34_kalan_SURE_birimi_secili_dilde(tmp_path, dil, beklenen):
+    out = d.kos(
+        "OUT.s = [0, 39.2, 299, 5400].map(fmtEta);",
+        [d.atama(d.ham(), "const fmtEta = (sec) => {")],
+        tmp_path,
+        dil=dil,
+        ad="c34e",
+    )
+    assert out["s"] == beklenen, f"INC-C-34 (8): kalan süre birimi {dil} arayüzde yanlış dilde: {out}"
