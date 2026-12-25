@@ -58,7 +58,7 @@ it("KRİTİK (Y722): uygulamanın tek kayıt noktası araştırma, ev sahibi ve 
 });
 
 describe("INC-E-41 (2): AI Pro araştırma deneyi yalnız bilgisayarda (web) başlatılabilir", () => {
-  const listelenen = (os: "web" | "android", cihaz: Cihaz) => {
+  const listelenen = (os: "web" | "android" | "ios", cihaz: Cihaz) => {
     const eski = jest.replaceProperty(Platform, "OS", os);
     const l = bolumler("researcher", cihaz).map((b) => b.id);
     eski.restore();
@@ -66,7 +66,7 @@ describe("INC-E-41 (2): AI Pro araştırma deneyi yalnız bilgisayarda (web) ba�
   };
 
   it("tablet uygulaması A1 / A2'yi listelemez (ana düğme orada hep soluk); bilgisayarda dört bölüm de durur", () => {
-    expect(listelenen("android", "masaustu")).toEqual(["a3", "a4"]);
+    expect((["android", "ios"] as const).map((os) => listelenen(os, "masaustu"))).toEqual([["a3", "a4"], ["a3", "a4"]]);
     expect([listelenen("web", "masaustu"), listelenen("android", "telefon")]).toEqual([["a1", "a2", "a3", "a4"], ["at1"]]);
   });
 
@@ -106,8 +106,13 @@ it.each(["tr", "en"])("sonuç satırı ve düğme adı ürünün KENDİ metninde
   // INC-E-41 (1): sevk edilen model yüzü doğrulayamaz → ürünün ilk satırı HER ZAMAN nötr cümledir; koşulsuz "ağrı yok" güvencesi örnek olamaz.
   const notrSatir = i18n.t("ai.fgs.agriYokDogrulanmadi").replace("ℹ️ ", "");
   for (const kimlik of ["st2.a3", "sp1.a2"]) expect(metin(kimlik)).toContain(`"${notrSatir}"`);
-  const kosulsuz = [i18n.t("ai.hayvanSahibi.ozet.agriYok"), i18n.t("ai.fgs.agriYok.baslik", { s: 1 })];
-  expect(HEPSI.flatMap((b) => b.adimlar).filter((a) => kosulsuz.some((k) => a.metin().includes(k))).map((a) => a.id)).toEqual([]);
+  const kosulsuz = [
+    i18n.t("ai.hayvanSahibi.ozet.agriYok"), i18n.t("ai.fgs.agriYok.baslik", { s: 1 }).split(" — ")[0],
+    ...i18n.t("ai.hayvanSahibi.oneri.agriYok").split(/(?<=\.) /),
+  ];
+  expect(kosulsuz).toHaveLength(4);
+  // Balonun «ÖRNEK» sonuç kartı da güvence yazabilir (`ornek`) → bu bölümlerde o kart yok.
+  expect(HEPSI.flatMap((b) => b.adimlar).filter((a) => a.ornek === "agriYok" || kosulsuz.some((k) => a.metin().includes(k))).map((a) => a.id)).toEqual([]);
   expect(metin("st4.a4")).toContain(`"${i18n.t("ai.hastalik.teshisiBaslat")}"`);
   expect(metin("a2.a4")).toContain(`"${i18n.t("ai.pro.model.deneysel")}"`);
   for (const kimlik of ["st3.a1", "sp1.a3"]) expect(metin(kimlik)).toContain(`"${i18n.t("ai.hayvanSahibi.veterinereGonder")}"`);

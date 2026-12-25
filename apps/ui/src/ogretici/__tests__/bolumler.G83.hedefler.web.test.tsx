@@ -197,6 +197,8 @@ const KENDISI = [
 
 async function adimiYuru(a: Adim) {
   await kosulda(`${a.id} balonu`, () => balon() === a.metin());
+  // Hoşgörü adıma bağlı: Durdur adımına gelinceye dek (açılış + önceki adımlar) durdurma isteği de 0 (INC-E-44 TD-G86-1).
+  if (a.id === "at1.a3") expect(yazmaIstekleri([])).toEqual([]);
   if (a.hedef) {
     await kosulda(`${a.id} hedefi ekranda`, () => bul(a.hedef!));
     await kosulda(`${a.id} hedefi etkin (soluk düğme gösterilmez)`, () => bul(a.hedef!)?.getAttribute("aria-disabled") !== "true");
