@@ -28,7 +28,7 @@
     "a3": "If the photo has no ring or marker, enter the phantom length here for scale.",
     "a4": "The result shows the tumor count, scale and positions. With many tumors, \"Show tumors\" opens the list of positions.",
     "a5": "\"Download CSV\" saves the result to a file; use \"Copy to clipboard\" to paste it into your paper.",
-    "a6": "The AI Pro button below the result opens the Experiment screen for the phantom. Sessions start only after you approve.",
+    "a6": "The AI Pro button below opens the Experiment screen for the phantom. Experiments start on the computer, after you approve.",
     "a7": "Export finished experiments together from here as PDF or CSV. End of this part!",
     "baslik": "Analysis and export"
   },

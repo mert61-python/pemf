@@ -6,6 +6,8 @@
  * seçim adımı yalnız aydınlatılan seçeneği ister · `acan` aynı bölümün ÖNCEKİ dokunuş adımını gösterir (Y727) ·
  * ders ürünün BUGÜN gösterdiğini söyler, cihazın düzenini ve dosyanın yerini varsaymaz (INC-E-41).
  */
+import { Platform } from "react-native";
+
 import i18n from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { bolumleriKaydet } from "@/ogretici/bolumler";
@@ -13,7 +15,7 @@ import { ARASTIRMA_BILGISAYAR, ARASTIRMA_TELEFON, kaydetArastirma } from "@/ogre
 import { EV_SAHIBI_BILGISAYAR, EV_SAHIBI_TELEFON, kaydetEvSahibi } from "@/ogretici/bolumler/evSahibi";
 import { GOSTERIM, kaydetGosterim } from "@/ogretici/bolumler/gosterim";
 import { gosterimBolumu, gosterimiBosalt } from "@/ogretici/gosterim";
-import { defteriBosalt, kayitliBolumler } from "@/ogretici/kayit";
+import { bolumler, defteriBosalt, kayitliBolumler } from "@/ogretici/kayit";
 import type { Adim, Bolum, Cihaz } from "@/ogretici/motor";
 import { ornekAraclari } from "@/ogretici/ornekAraclar";
 import { ORNEK_HASTA_KIMLIGI, tanitimDeposu } from "@/ogretici/tanitimKarti";
@@ -53,6 +55,27 @@ it("KRİTİK (Y722): uygulamanın tek kayıt noktası araştırma, ev sahibi ve 
   expect((["masaustu", "telefon"] as const).map((c) => [kimlikler("researcher", c), kimlikler("pet_owner", c), gosterimBolumu(c, null)?.id])).toEqual([
     [["a1", "a2", "a3", "a4"], ["sp1"], "gosterim"], [["at1"], ["st1", "st2", "st3", "st4"], "gosterim"],
   ]);
+});
+
+describe("INC-E-41 (2): AI Pro araştırma deneyi yalnız bilgisayarda (web) başlatılabilir", () => {
+  const listelenen = (os: "web" | "android", cihaz: Cihaz) => {
+    const eski = jest.replaceProperty(Platform, "OS", os);
+    const l = bolumler("researcher", cihaz).map((b) => b.id);
+    eski.restore();
+    return l;
+  };
+
+  it("tablet uygulaması A1 / A2'yi listelemez (ana düğme orada hep soluk); bilgisayarda dört bölüm de durur", () => {
+    expect(listelenen("android", "masaustu")).toEqual(["a3", "a4"]);
+    expect([listelenen("web", "masaustu"), listelenen("android", "telefon")]).toEqual([["a1", "a2", "a3", "a4"], ["at1"]]);
+  });
+
+  it.each(["tr", "en"])("deneyin bilgisayarda başlatıldığını telefonda AT1, tablette A3 söyler (%s)", async (dil) => {
+    await i18n.changeLanguage(dil);
+    const soyleyen = [...ARASTIRMA_BILGISAYAR, ...ARASTIRMA_TELEFON].flatMap((b) => b.adimlar)
+      .filter((a) => (dil === "tr" ? /[Dd]eney\S* bilgisayarda/ : /[Ee]xperiments (are started|start) on the computer/).test(a.metin()));
+    expect(soyleyen.map((a) => a.id)).toEqual(["a3.a6", "at1.a4"]);
+  });
 });
 
 it("her bölüm: 1–10 adım; adım kimlikleri tekil ve bölümün adıyla; dokunuş adımının hedefi var; '?' ekranı yalnız Gösterim'de boş", () => {

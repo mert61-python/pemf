@@ -8,8 +8,11 @@
  * - Petri dozu teslimde KAPALI, yalnız doğrulanmış cihazda açık (`PEMF_ARASTIRMA_AIPRO`) → A2 kartın rozetini gösterir, sonrasını koşula bağlar.
  * - Ana düğme ekranın altına SABİT: arkasında kalan öğe "görünür" ölçülür ama dokunulamaz. Kamera kutusu bu yüzden model kartından ÖNCE
  *   anlatılır — ekran oraya kayınca kart sabit düğmenin üstünde kalır.
- * - AI Pro deneyi telefonda başlatılamaz (kabin kamerası bilgisayara bağlı) → telefonda yalnız izleme ve durdurma.
+ * - AI Pro deneyi uygulamada (telefon VE tablet) başlatılamaz: kabin kamerası bilgisayara bağlı, `AiProPanel` ana düğmesi orada hep soluk →
+ *   A1 / A2 yalnız web'de listelenir; deneyin bilgisayarda başlatıldığını telefonda AT1, tablette A3 söyler (INC-E-41 (2)).
  */
+import { Platform } from "react-native";
+
 import i18n from "@/i18n";
 import { bolumKaydet } from "@/ogretici/kayit";
 import type { Adim, Bolum, Hedef } from "@/ogretici/motor";
@@ -30,10 +33,13 @@ const PETRI_KARTI: Hedef = { ad: () => `${i18n.t("ai.modul.petriKuyu.ad")}: ${i1
 const HAZIRLIK_DUGMESI: Hedef = "ai-pro-ana-dugme-kabi";
 const KAMERA_KUTUSU: Hedef = "ai-pro-kamera-kutusu";
 
+const aiProBaslatilabilir = () => Platform.OS === "web";
+
 const A1: SurenBolum = {
   id: "a1",
   baslik: () => i18n.t("ogreticiArastirma.a1.baslik"),
   ekranlar: ["dashboard", "control"],
+  kosul: aiProBaslatilabilir,
   adimlar: [
     { id: "a1.a1", ekran: "dashboard", hedef: "ana-yeni-deney", metin: () => i18n.t("ogreticiArastirma.a1.a1"), beklenen: "hedef" },
     { id: "a1.a2", ekran: "control", acan: "a1.a1", hedef: ORNEK_SEC, metin: () => i18n.t("ogreticiArastirma.a1.a2"), beklenen: "hedef" },
@@ -52,6 +58,7 @@ const A2: SurenBolum = {
   id: "a2",
   baslik: () => i18n.t("ogreticiArastirma.a2.baslik"),
   ekranlar: ["control"],
+  kosul: aiProBaslatilabilir,
   hazirla: (a) => a.hastaSec(),
   adimlar: [
     { id: "a2.a1", ekran: "control", hedef: "kontrol-sekme-aipro", metin: () => i18n.t("ogreticiArastirma.a2.a1"), beklenen: "hedef" },

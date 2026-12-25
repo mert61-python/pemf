@@ -28,7 +28,7 @@
     "a3": "Fotoğrafta halka ya da işaret yoksa ölçek için fantomun boyunu buraya yazın.",
     "a4": "Sonuçta tümör sayısı, ölçek ve konumlar yazar. Tümör çoksa konumların listesi \"Tümörleri göster\" ile açılır.",
     "a5": "\"CSV indir\" sonucu dosyaya kaydeder; \"Panoya kopyala\" ile makalenize yapıştırırsınız.",
-    "a6": "Sonucun altındaki AI Pro düğmesi Deney ekranını fantom için açar. Seans yalnız siz onaylayınca başlar.",
+    "a6": "Sonucun altındaki AI Pro düğmesi Deney ekranını fantom için açar. Deney bilgisayarda, yalnız siz onaylayınca başlar.",
     "a7": "Biten deneyleri buradan toplu olarak PDF ya da CSV alırsınız. Bölüm bitti!",
     "baslik": "Analiz ve dışa aktarma"
   },
