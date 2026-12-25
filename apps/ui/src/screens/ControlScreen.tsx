@@ -87,6 +87,8 @@ const TABS: { key: TabKey; label: string; icon: string }[] = [
 // ─── Target conditions ─────────────────────────────────────────────────────
 /** UX-014: sunucunun (`hybrid_recommender.CLINICAL_PROTOCOLS.evidence`) bildirdiği kanıt düzeyleri — başka değer YAZILMAZ (uydurulmaz). */
 type KanitDuzeyi = "high" | "medium" | "low";
+/** Başlatma yollarının okuduğu sayı alanları (`readParams`). */
+type ParamAlani = "freq" | "duty" | "phase" | "intensity";
 const KANIT_DUZEYLERI: ReadonlySet<unknown> = new Set<KanitDuzeyi>(["high", "medium", "low"]);
 
 const AUTO_TARGETS = [
@@ -370,15 +372,16 @@ export function ControlScreen() {
     return Number.isFinite(n) ? n : null;
   };
   /** Birden çok alanı oku; herhangi biri geçersizse uyar ve null dön. */
-  const readParams = (
-    fields: Record<string, [string, number]>
-  ): Record<string, number> | null => {
-    const out: Record<string, number> = {};
-    // INC-B-40 (5) MET-5: uyarı alanın EKRANDAKİ adını söyler ("phase" değil "Faz (°)").
-    const alanAdi: Record<string, string> = {
+  const readParams = <K extends ParamAlani>(fields: Record<K, [string, number]>): Record<K, number> | null => {
+    const out = {} as Record<K, number>;
+    // INC-B-40 (5) MET-5: uyarı alanın EKRANDAKİ adını söyler ("phase" değil "Faz (°)"). INC-D-75 (3): anahtar türü kapalı — adı olmayan
+    // alan derlenmez ("undefined alanını kontrol edin" çıkıyordu).
+    const alanAdi: Record<ParamAlani, string> = {
       freq: t("kontrol.panel.frekansHz"), duty: t("kontrol.panel.dutyYuzde"), phase: t("kontrol.panel.fazDerece"),
+      intensity: t("kontrol.ekran.yogunlukKayit"),
     };
-    for (const [key, [raw, dflt]] of Object.entries(fields)) {
+    for (const key of Object.keys(fields) as K[]) {
+      const [raw, dflt] = fields[key];
       const v = readNum(raw, dflt);
       if (v === null) {
         platformAlert(t("kontrol.ekran.gecersizDeger"), t("kontrol.ekran.gecersizDegerGovde", { raw, key: alanAdi[key] }));
@@ -838,9 +841,12 @@ export function ControlScreen() {
     }
     sayacOncekiAktifRef.current = isActive;
     if (isActive && treatment) {
+      const onceki = lastSessionRef.current;
       lastSessionRef.current = {
         obsKey: seansSayacRef.current,
-        patientName: seansHastaAdi, // INC-B-38 (1): not penceresindeki ad da seansın hastası
+        // INC-B-38 (1): not penceresindeki ad da seansın hastası. INC-D-75 (2): hasta alanı seans kapanmadan boşalırsa AYNI seansın bilinen
+        // adı korunur (`useGozlemNotuKenari` deseni) — sonraki seansa taşınmaz.
+        patientName: seansHastaAdi || (onceki?.obsKey === seansSayacRef.current ? onceki.patientName : ""),
         mode: treatment.mode,
         frequency: treatment.frequencyHz,
         intensity: treatment.intensityMt,
