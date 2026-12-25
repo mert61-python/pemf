@@ -30,7 +30,7 @@
     "baslik": "EMERGENCY STOP and unlocking"
   },
   "v4": {
-    "a1": "All sessions are here. Type a patient name in this box to search.",
+    "a1": "All sessions are here. Type a patient name in this box to search; the sample patient is Pamuk.",
     "a2": "Tap the row; the session details open.",
     "a3": "Duration, coils and measurements are in this window. Close it now.",
     "a4": "This makes the session report as a PDF. No file is created in the tour.",

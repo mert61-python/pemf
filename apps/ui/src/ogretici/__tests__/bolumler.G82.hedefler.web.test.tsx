@@ -276,6 +276,32 @@ it("KRİTİK (INC-A-73): eşleşmemiş telefonda VT1 sonuna dek yürür, 'Durdur
   await canliVeri(200);
 });
 
+it.each(["tr", "en"])("KRİTİK (INC-A-74 (6)): v4.a1 (%s) örnek hastanın adını söyler; kutuya o adı yazan kullanıcıda örnek satır kalır, bölüm sonuna dek yürür", async (dil) => {
+  __bayrakTestiAyarla(true);
+  await i18n.changeLanguage(dil);
+  const v4 = VETERINER_BILGISAYAR.find((b) => b.id === "v4")!;
+  const ad = i18n.t("ogretici.ornek.hastaAdi").split(" ")[0]; // "Pamuk (örnek)" → kullanıcının yazacağı ad
+  await pencereyiKur("masaustu");
+  await bolumuAc(v4);
+  await kosulda("v4.a1 balonu", () => balon() === v4.adimlar[0].metin());
+  expect(balon()).toContain(ad);
+  const satir = () => document.querySelectorAll('[data-testid^="gecmis-ac-"]').length;
+  await kosulda("örnek satır", () => satir() === 1);
+  const yaz = async (metin: string) => {
+    const kutu = METNIN_OGELERI["v4.a1"]()[0] as HTMLInputElement;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(kutu, metin);
+      kutu.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  };
+  await yaz("Mia");
+  await kosulda("başka ad örnek satırı süzer", () => satir() === 0);
+  await yaz(ad);
+  await kosulda("söylenen ad örnek satırı bulur", () => satir() === 1);
+  for (const a of v4.adimlar) await adimiYuru(a);
+  await kosulda("tanıtım kapandı", () => !tanitimDeposu.acikMi() && balon() === null);
+});
+
 it("KRİTİK: vurgusu olan her adım ya METNIN_OGELERI'nde ya KENDISI'nde (yeni adım balonun söz ettiği öğeyi söylemeden eklenemez)", () => {
   const vurgulu = [...VETERINER_BILGISAYAR, ...VETERINER_TELEFON].flatMap((b) => b.adimlar.filter((a) => a.hedef).map((a) => a.id));
   expect([...Object.keys(METNIN_OGELERI), ...KENDISI].sort()).toEqual(vurgulu.sort());
