@@ -121,6 +121,33 @@ it("KRİTİK SIRA (geç gelen veri): telefon öne geldi, kimlik B'ye geçti ama 
   expect(mockNot).toMatchObject({ patientName: "Boncuk", dbSessionId: 7 });
 });
 
+it("KRİTİK SIRA: canlı durum A'yı başka adla taşıyorsa (ad seans sırasında düzeltildi) da B'ye ne eski ne yeni ad taşınır", async () => {
+  mockHasta = { name: "Boncuk" };
+  const u = await ac();
+  await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
+  await adim(u, true, 5, "Boncuk (Van)");
+  await adim(u, true, 6, null);
+  await adim(u, false, 6, null);
+  expect(mockNot).toMatchObject({ patientName: "", dbSessionId: 6 });
+});
+
+it("KARŞIT (INC-B-38 (1) aynen): bu ekrandan başlatılan seansta canlı hasta hiç gelmedi → not başlatılanın adıyla", async () => {
+  mockHasta = { name: "Boncuk" };
+  const u = await ac();
+  await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
+  await adim(u, true, 5, null);
+  await adim(u, false, 5, null);
+  expect(mockNot).toMatchObject({ patientName: "Boncuk", dbSessionId: 5 });
+});
+
+it("KARŞIT: kimlik BİLİNMEZ oldu (5 → null) → başka seans sayılmaz, ad korunur; not eski kimliğe bağlanmaz", async () => {
+  const u = await ac();
+  await adim(u, true, 5, "Boncuk");
+  await adim(u, true, null, null);
+  await adim(u, false, null, null);
+  expect(mockNot).toMatchObject({ patientName: "Boncuk", dbSessionId: null });
+});
+
 it("KARŞIT (INC-D-75 (2) aynen): kimlik sonradan ÖĞRENİLDİ (null → 5) ve canlı hasta boşaldı → aynı seans, ad korunur", async () => {
   const u = await ac();
   await adim(u, true, null, "Boncuk");

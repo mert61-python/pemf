@@ -100,9 +100,8 @@ it.each([
   expect(satir(u)).toBeNull(); // istek uçuşta: henüz sonuç yok
   await yanitla(1, yanit);
   const s = satir(u) ?? "";
-  expect(s).toContain(`"${B}"`); // hangisi alınamadı
-  expect(s).toContain(`"${A}"`); // hangisi seçili kaldı
-  expect(s).toMatch(/alınamadı/);
+  expect(s).toContain(`"${B}" için literatür önerisi alınamadı`); // hangisi alınamadı
+  expect(s).toContain(`"${A}" seçili`); // hangisi seçili kaldı
   expect(s).toMatch(/değişmedi/);
   expect(await baslat(u)).toMatchObject({ targetCondition: A, frequency: 75, duty: 40, durationMinutes: 30 });
 });

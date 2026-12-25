@@ -354,6 +354,19 @@ describe("INC-D-75 (9) + INC-B-46 (5) — yükleme kaydırılmış ekranda da g�
   });
 });
 
+describe("INC-B-46 (5) — iletide adın sınırı", () => {
+  it.each([
+    ["Diz ve kalça ayarı 1", '"Diz ve kalça ayarı 1"'], // tam 20 harf: kısalmaz
+    ["Diz ve kalça ayarı 12", '"Diz ve kalça ayarı …"'], // 21 harf: 19 + …
+  ])("%s → %s", async (ad, beklenen) => {
+    depo[0].ad = ad;
+    const u = await sekmeAc();
+    mockTost.mockClear();
+    await bas(u, `sablon-yukle-${A}`);
+    expect(String(mockTost.mock.calls[0][0]).startsWith(beklenen)).toBe(true);
+  });
+});
+
 describe("liste, ad değiştirme, silme, hatalar", () => {
   it("KRİTİK (GEÇ GELEN): bağlantı yokken istek gitmez; bağlantı gelince liste kendiliğinden gelir", async () => {
     mockBagli = false;
