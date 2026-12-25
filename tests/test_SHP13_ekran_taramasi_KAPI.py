@@ -378,10 +378,68 @@ def test_KRITIK_Y578_genis_ekranda_hekim_cipi_baslikta_ihlal_tabana_YAZILMAZ(tmp
     )  # tarayıcı kolu ölçüyü ALIR
 
 
+def _bosta(boyut="telefon", **k):
+    return _olc(ekran="dashboard/ayrinti", boyut=boyut, **{"kartlar": {"is": 1, "olcu": 3, "binen": []}, **k})
+
+
+def test_KRITIK_INCA79_bosta_ayrinti_acik_kart_kesisimi_KIRMIZI_tabana_YAZILMAZ(tmp_path, capsys):
+    """INC-A-79 (Y743, telefon kontrolü): veteriner Ana Ekran'ında "Ayrıntı" açılınca ölçü kartları iş kartlarının üstüne biniyordu; asıl
+    tarama seans SÜRERKEN koşar (iş kartları çizilmez) → hata görünmedi. `--bosta` adımı 360 + 412'de iki kart kutusu kesişirse KIRMIZI."""
+    assert et.BOSTA_EKRANLAR == ["dashboard/ayrinti"] and not set(et.BOSTA_EKRANLAR) & set(et.EKRANLAR)
+    assert et.BOSTA_BOYUTLAR == [("telefon", 360, 800), ("telefon-genis", 412, 915)]
+    assert et._alt_kimlik("dashboard", "ayrinti") == "ana-ayrinti"
+    ana = (KOK / "apps/ui/src/screens/DashboardScreen.tsx").read_text(encoding="utf-8")
+    for kimlik in ("ana-ayrinti", "ana-cihaz-durumu", "ana-olcumler"):
+        assert f'testID="{kimlik}"' in ana, f"Ana Ekran {kimlik} kimliğini taşımıyor — adım ölçemez"
+    binen = {"is": 1, "olcu": 3, "binen": ["Son hastalar ⨯ AKTİF FREKANS"]}
+    olc, taban = tmp_path / "olcum.json", tmp_path / "taban.json"
+    anahtar = "dashboard/ayrinti|telefon-genis|kart-binen|Son hastalar ⨯ AKTİF FREKANS"
+    taban.write_text(json.dumps({"bulgular": [anahtar, "kpi|tablet|tasma"]}), encoding="utf-8")
+    olc.write_text(json.dumps([_bosta(), _bosta("telefon-genis", kartlar=binen)]), encoding="utf-8")
+    assert et.main(["--olcum", str(olc), "--taban", str(taban), "--bosta"]) == 1  # tabanda olsa da YENİ
+    cikti = capsys.readouterr().out
+    assert f"YENİ: {anahtar}" in cikti and "düzelmiş 0" in cikti, cikti  # ölçülmeyen görünümler "düzelmiş" görünmez
+    # KARŞIT: kesişim yok → 0; öteki türler asıl taramanın işi (bu adımın tabanı yok)
+    temiz = [
+        _bosta(),
+        _bosta("telefon-genis", kesik=["uygulanan — (66/76)"], binen=["▶ Yeni seans ⨯ Hastalar"], tasma=9),
+    ]
+    olc.write_text(json.dumps(temiz), encoding="utf-8")
+    assert et.main(["--olcum", str(olc), "--taban", str(taban), "--bosta"]) == 0
+    # tabana yazma yolu asıl tabanı SİLEMEZ
+    onceki = taban.read_text(encoding="utf-8")
+    assert et.main(["--olcum", str(olc), "--taban", str(taban), "--bosta", "--taban-yaz"]) == 2
+    assert taban.read_text(encoding="utf-8") == onceki
+    olc.write_text(json.dumps([_bosta(kartlar=binen)]), encoding="utf-8")
+    capsys.readouterr()
+    assert et.main(["--olcum", str(olc), "--taban", str(tmp_path / "t2.json"), "--taban-yaz"]) == 1
+    assert "tabana yazılmaz — INC-A-79): dashboard/ayrinti|telefon|kart-binen" in capsys.readouterr().out
+    assert json.loads((tmp_path / "t2.json").read_text(encoding="utf-8"))["bulgular"] == []
+
+
+def test_KRITIK_INCA79_is_ya_da_olcu_karti_cizilmemisse_2_sessiz_yesil_YOK(tmp_path, capsys):
+    """Seans sürerken iş kartları, "Ayrıntı" kapalıyken ölçü kartları çizilmez → kesişim 0 "temiz" DEĞİL, ölçülemedi."""
+    for bozuk in (None, {}, {"is": 0, "olcu": 3, "binen": []}, {"is": 1, "olcu": 0, "binen": []}):
+        eksik = et.olcum_eksigi(_bosta(kartlar=bozuk))
+        assert eksik and eksik.startswith("KARTLAR"), (bozuk, eksik)
+    assert et.olcum_eksigi(_bosta()) is None
+    assert et.olcum_eksigi(_olc(ekran="dashboard")) is None  # KARŞIT: asıl taramada aranmaz
+    olc = tmp_path / "olcum.json"
+    olc.write_text(json.dumps([_bosta(kartlar={"is": 0, "olcu": 3, "binen": []})]), encoding="utf-8")
+    assert et.main(["--olcum", str(olc), "--taban", str(tmp_path / "t.json"), "--bosta"]) == 2
+    assert "seans sürüyor ya da Ayrıntı kapalı" in capsys.readouterr().out
+    kaynak = (KOK / "scripts/ekran_taramasi.py").read_text(encoding="utf-8")
+    assert 'o["kartlar"] = js(KARTLAR)' in kaynak  # tarayıcı kolu ölçüyü ALIR
+
+
 def test_kullanim_hatasi_ve_kuru(capsys):
     assert et.main([]) == 2
     assert et.main(["--kuru", "--ekranlar", "dashboard"]) == 0
     assert "menu-dashboard" in capsys.readouterr().out
+    assert et.main(["--kuru", "--bosta"]) == 0
+    cikti = capsys.readouterr().out
+    assert "[data-testid=menu-dashboard] › [data-testid=ana-ayrinti] × telefon 360×800, telefon-genis 412×915" in cikti
+    assert "menu-control" not in cikti
 
 
 def test_depo_tabani_gecerli_ve_aciklamali():

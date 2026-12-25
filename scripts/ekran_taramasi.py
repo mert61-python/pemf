@@ -10,8 +10,13 @@ hedefi < 40 px (kısa kenar < 800: telefon / tablet / dizüstü) · sayfa sonu y
 ve üstü) hekim / e-posta çipi BAŞLIKTA mı (hekim penceresi 1 dokunuş; ihlal tabana YAZILMAZ — her görüldüğünde YENİ).
 Ortam: `kum243` (gerçek backend + sahte kart; seans sürerken) — ⚠️ R243 ORTAK §5: ölçü paralel ya da DY2 sürerken ALINMAZ (SESSİZ-ÖLÇÜM).
 
+INC-A-79 (Y743) `--bosta`: seans BAŞLATILMADAN ayrı koşu — veteriner Ana Ekran'ı "Ayrıntı" AÇIKKEN 360 ve 412'de; iki kart kutusu kesişirse
+KIRMIZI (tabana yazılmaz). İş kartları seans sürerken çizilmediği için asıl taramada ölçülemez. ⚠️ Tarayıcı ölçüsüdür: telefondaki 0 yükseklik
+(Yoga) burada GÖRÜNMEZ.
+
 Kullanım:
     python scripts/ekran_taramasi.py --url http://127.0.0.1:<port>/ [--ekranlar dashboard,control] [--cikti DİZİN] [--taban-yaz]
+    python scripts/ekran_taramasi.py --url http://127.0.0.1:<port>/ --bosta [--cikti DİZİN]      # seans başlatılmadan ÖNCE
     python scripts/ekran_taramasi.py --olcum OLCUM.json            # ölçülmüş sonucu tabanla yeniden değerlendir (tarayıcısız)
     python scripts/ekran_taramasi.py --kuru                        # plan: ekranlar × boyutlar + gezinme kimlikleri (tarayıcısız)
 Çıkış: 0 temiz (yalnız tabandakiler) · 1 YENİ bulgu · 2 kullanım / altyapı hatası (tarayıcı / sayfa yok) ya da ÖLÇÜLEMEYEN kol (tarayıcı
@@ -43,8 +48,11 @@ BOYUTLAR = [
 ]
 #: Y578 (sahip 22-12): bu boyutlarda hekim / e-posta çipi başlıkta olmalı (telefon / telefon-yan'da profil menüsünde — SHP-13 a).
 GENIS_BOYUTLAR = ("tablet", "tablet-yan", "dizustu", "fullhd", "buyuk")
-#: Tabana YAZILMAYAN bulgu türleri (sahip kararı ihlali tabana kilitlenip "bilinen" sayılmasın — her görüldüğünde YENİ).
-KALICI_TURLER = ("hekim-iki-dokunus",)
+#: Tabana YAZILMAYAN bulgu türleri → dayanağı (ihlal tabana kilitlenip "bilinen" sayılmasın — her görüldüğünde YENİ).
+KALICI_TURLER = {"hekim-iki-dokunus": "Y578", "kart-binen": "INC-A-79"}
+#: INC-A-79 (Y743): yalnız BOŞTA ölçülebilen görünüm (`--bosta`) — Ana Ekran, "Ayrıntı" açık — ve boyutları (en dar + geniş telefon).
+BOSTA_EKRANLAR = ["dashboard/ayrinti"]
+BOSTA_BOYUTLAR = [("telefon", 360, 800), ("telefon-genis", 412, 915)]
 #: Veteriner profilinin 17 görünümü: 9 rota (RouteKey — AppShell `menu-<rota>` testID'leri) + B4 Geçmiş'in yapay zekâ SEKMESİ (`rota/sekme`:
 #: önce `menu-<rota>`, sonra ekran içi `<rota>-sekme-<sekme>` — eski `ai_history` ekranı artık Geçmiş'in sekmesi, ölçüden düşmesin).
 EKRANLAR = [
@@ -73,7 +81,7 @@ EKRANLAR = [
     "settings/servis",
 ]
 #: Ekran içi alt görünüm kimliği (rota → desen); verilmeyen rotada `<rota>-sekme-<alt>` (B4 Geçmiş).
-ALT_KIMLIK = {"settings": "ayar-bolum-{}", "control": "kontrol-sekme-{}"}
+ALT_KIMLIK = {"settings": "ayar-bolum-{}", "control": "kontrol-sekme-{}", "dashboard": "ana-{}"}
 
 
 def _alt_kimlik(rota: str, alt: str) -> str:
@@ -133,6 +141,18 @@ HEKIM = r"""(() => { const b = document.querySelector('[data-testid="kabuk-basli
   const cip = s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity !== 0 && r.width > 1 && r.height > 1 && r.left >= -1 && r.right <= innerWidth + 1;
   return {baslik: true, cip}; })()"""
 
+#: INC-A-79: Ana Ekran'ın KART kutuları (en dıştaki kenarlıklı + yuvarlak köşeli kutu; rozet / düğme değil) ikişer ikişer kesişiyor mu.
+#: `is` / `olcu`: çizilen iş / ölçü kartı sayısı — biri 0 ise ölçü geçersiz (seans sürüyor ya da "Ayrıntı" kapalı; sessiz yeşil yok).
+KARTLAR = r"""(() => { const q = (k) => document.querySelector('[data-testid="' + k + '"]'), satir = q('ana-cihaz-durumu'), kart = [];
+  if (!satir) return {is: 0, olcu: 0, binen: []};
+  for (const e of satir.parentElement.querySelectorAll('*')) { if (kart.some(k => k.e.contains(e))) continue; const s = getComputedStyle(e), r = e.getBoundingClientRect();
+    if (parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderTopLeftRadius) >= 8 && r.width >= 120 && r.height >= 40 && s.visibility !== 'hidden' && s.display !== 'none') kart.push({e, r}); }
+  const ad = (k) => (k.e.innerText || k.e.getAttribute('data-testid') || '?').trim().split('\n')[0].slice(0, 40), binen = [];
+  for (let i = 0; i < kart.length; i++) for (let j = i + 1; j < kart.length; j++) { const a = kart[i].r, b = kart[j].r;
+    if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) binen.push(ad(kart[i]) + ' ⨯ ' + ad(kart[j])); }
+  const olcu = q('ana-olcumler'); return {is: kart.filter(k => k.e.querySelector('[data-testid^="ana-yeni-"]')).length,
+    olcu: kart.filter(k => olcu && olcu.contains(k.e)).length, binen}; })()"""
+
 _SAYI = re.compile(r"\s*[\[(]?-?\d+(?:[–/×x]-?\d+)?[\])]?\s*$")
 #: Değişken içerik → yer tutucu (22-12 SESSİZ ölçü: kum243 her açılışta yeni cihaz kimliği / saat / kayıt yolu üretir; anahtarda kalırsa taban
 #: her koşuda "YENİ" der). Sıra önemli: yol ve e-posta önce (içlerindeki sayı / onaltılık parçalar ayrıca değişmesin).
@@ -167,6 +187,9 @@ def _metin(s: str) -> str:
 def bulgular(olcum: dict) -> list[str]:
     """Tek ölçüden (ekran × boyut) kararlı bulgu anahtarları: `ekran|boyut|tür|metin`."""
     on = f"{olcum['ekran']}|{olcum['boyut']}"
+    # INC-A-79 boşta adımı: yalnız kart kesişimi — öteki türleri asıl tarama ölçer (seans sürerken "Ayrıntı" kendiliğinden açık).
+    if olcum["ekran"] in BOSTA_EKRANLAR:
+        return sorted({f"{on}|kart-binen|{_metin(x)}" for x in (olcum.get("kartlar") or {}).get("binen", [])})
     b = []
     if olcum.get("tasma", 0) > 1:
         b.append(f"{on}|tasma")
@@ -201,6 +224,10 @@ def olcum_eksigi(olcum: dict) -> str | None:
         not isinstance(hekim, dict) or "cip" not in hekim or not hekim.get("baslik")
     ):
         return "HEKIM (Y578 hekim çipi başlıkta mı)"
+    if olcum.get("ekran") in BOSTA_EKRANLAR:
+        kartlar = olcum.get("kartlar")
+        if not isinstance(kartlar, dict) or not kartlar.get("is") or not kartlar.get("olcu"):
+            return "KARTLAR (INC-A-79: iş ve ölçü kartları birlikte çizilmedi — seans sürüyor ya da Ayrıntı kapalı)"
     return None
 
 
@@ -221,10 +248,10 @@ def taban_yaz(olcumler: list[dict], yol: Path = TABAN) -> None:
     yol.write_text(json.dumps(eski, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
-def plan(ekranlar: list[str]) -> list[str]:
+def plan(ekranlar: list[str], boyutlar: list[tuple[str, int, int]] = BOYUTLAR) -> list[str]:
     """Kuru plan: her ekranın gezinme kimliği + boyutlar (tarayıcı açmadan)."""
     satir = [f"profil: aria-label = {katalog_degeri(*PROFIL_ANAHTARI)!r}"]
-    satir += [f"ekran {e}: {_gezinme(e)} × " + ", ".join(f"{a} {w}×{h}" for a, w, h in BOYUTLAR) for e in ekranlar]
+    satir += [f"ekran {e}: {_gezinme(e)} × " + ", ".join(f"{a} {w}×{h}" for a, w, h in boyutlar) for e in ekranlar]
     return satir
 
 
@@ -254,7 +281,7 @@ def menuye_git(js, ek: str, bekle=None) -> bool:
 
 
 def tara(
-    url: str, ekranlar: list[str], cikti: Path
+    url: str, ekranlar: list[str], cikti: Path, boyutlar: list[tuple[str, int, int]] = BOYUTLAR
 ) -> list[dict]:  # pragma: no cover — gerçek başsız tarayıcı (kum243 ölçümünde koşar)
     import base64
     import shutil
@@ -324,7 +351,7 @@ def tara(
             time.sleep(0.6)
             ok = menuye_git(js, ek)
             time.sleep(2.5)
-            for ad, w, h in BOYUTLAR:
+            for ad, w, h in boyutlar:
                 boy(w, h)
                 onceki = None
                 for _ in range(12):
@@ -337,6 +364,8 @@ def tara(
                     onceki = su
                 o = js(OLC) or {}
                 o.update(ekran=ek, boyut=ad, tik=ok, son=js(SON), hekim=js(HEKIM))
+                if ek in BOSTA_EKRANLAR:
+                    o["kartlar"] = js(KARTLAR)
                 sonuc.append(o)
                 png = ws.cagir("Page.captureScreenshot", {"format": "jpeg", "quality": 70})
                 (cikti / f"{ek.replace('/', '-')}__{ad}.jpg").write_bytes(base64.b64decode(png["data"]))
@@ -353,14 +382,23 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--url")
     ap.add_argument("--olcum", help="önceden ölçülmüş sonuç (JSON listesi) — tarayıcısız değerlendirme")
     ap.add_argument("--ekranlar", default=",".join(EKRANLAR))
+    ap.add_argument(
+        "--bosta", action="store_true", help="INC-A-79: seans başlatılmadan, Ana Ekran 'Ayrıntı' açık (360 + 412)"
+    )
     ap.add_argument("--cikti", default=str(Path(tempfile.gettempdir()) / "ekran_taramasi"))  # depo DIŞI (porcelain 0)
     ap.add_argument("--taban", default=str(TABAN))
     ap.add_argument("--taban-yaz", action="store_true")
     ap.add_argument("--kuru", action="store_true")
     a = ap.parse_args(argv)
     ekranlar = [e for e in a.ekranlar.split(",") if e]
+    boyutlar = BOYUTLAR
+    if a.bosta:
+        if a.taban_yaz:
+            print("!!! --bosta tabana yazmaz (asıl taramanın tabanını silerdi)")
+            return 2
+        ekranlar, boyutlar = BOSTA_EKRANLAR, BOSTA_BOYUTLAR
     if a.kuru:
-        print("\n".join(plan(ekranlar)))
+        print("\n".join(plan(ekranlar, boyutlar)))
         return 0
     if a.olcum:
         olcumler = json.loads(Path(a.olcum).read_text(encoding="utf-8"))
@@ -368,7 +406,7 @@ def main(argv: list[str] | None = None) -> int:
         cikti = Path(a.cikti)
         cikti.mkdir(parents=True, exist_ok=True)
         try:
-            olcumler = tara(a.url, ekranlar, cikti)
+            olcumler = tara(a.url, ekranlar, cikti, boyutlar)
         except Exception as e:  # noqa: BLE001
             print(f"!!! altyapı: {e}")
             return 2
@@ -390,9 +428,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[OK] taban yazıldı: {Path(a.taban)}")
         kalici = sorted({x for o in olcumler for x in bulgular(o) if _kalici(x)})
         for x in kalici:
-            print(f"  ✗ YENİ (tabana yazılmaz — Y578): {x}")
+            print(f"  ✗ YENİ (tabana yazılmaz — {KALICI_TURLER[x.split('|')[2]]}): {x}")
         return 1 if kalici else 0
-    yeni, giden = degerlendir(olcumler, taban_oku(Path(a.taban)))
+    yeni, giden = degerlendir(olcumler, [] if a.bosta else taban_oku(Path(a.taban)))  # boşta adımının tabanı yok
     for x in giden:
         print(f"  ✓ düzelmiş (tabandan çıkarılabilir): {x}")
     for x in yeni:

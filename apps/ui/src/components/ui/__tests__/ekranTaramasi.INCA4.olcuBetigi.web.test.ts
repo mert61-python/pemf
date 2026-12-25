@@ -22,7 +22,8 @@ import * as path from "path";
 const BETIK_YOLU = "scripts/ekran_taramasi.py";
 const KAYNAK = fs.readFileSync(path.resolve(__dirname, "../../../../../..", BETIK_YOLU), "utf8");
 
-function betik(ad: "OLC" | "SON" | "HEKIM"): string {
+type Betik = "OLC" | "SON" | "HEKIM" | "KARTLAR";
+function betik(ad: Betik): string {
   const m = new RegExp(`^${ad} = r"""([\\s\\S]*?)"""`, "m").exec(KAYNAK);
   if (!m) throw new Error(`${BETIK_YOLU}: ${ad} betiği bulunamadı`);
   return m[1];
@@ -30,7 +31,7 @@ function betik(ad: "OLC" | "SON" | "HEKIM"): string {
 
 /** Ölçü betiğini sayfanın genel kapsamında koşar; istisnada null döner — `tara()` içindeki `js()` gibi (Runtime.evaluate
  * `exceptionDetails` → None: eski kapının "temiz" saydığı değer). */
-function kos<T>(ad: "OLC" | "SON" | "HEKIM"): T | null {
+function kos<T>(ad: Betik): T | null {
   try {
     return (0, eval)(betik(ad)) as T;
   } catch {
@@ -205,5 +206,55 @@ describe("Y578 · HEKIM — geniş ekranda hekim / e-posta çipi BAŞLIKTA mı (
     }
     document.body.innerHTML = `<div data-testid="operator-cipi" data-kutu="10,10,200,40">x</div>`;
     expect(kos<unknown>("HEKIM")).toEqual({ baslik: false, cip: false });
+  });
+});
+
+describe("INC-A-79 · KARTLAR — Ana Ekran'da \"Ayrıntı\" açıkken iki kart kutusu kesişiyor mu", () => {
+  const KART = '{"borderTopWidth":"1px","borderTopLeftRadius":"16px"}';
+  /** `is` alt kenarı 440; ölçü kartı `ust`ten başlar (hata: 332 → 108 px biniyor). */
+  const sayfa = (ust: number, { is = true, olcu = true, dis = "" } = {}) => `<div>
+    <div data-testid="ana-cihaz-durumu" data-kutu="16,60,328,44"><span data-kutu="16,68,90,24" data-stil='{"borderTopWidth":"1px","borderTopLeftRadius":"12px"}'>CANLI</span></div>
+    ${is ? `<div data-kutu="16,120,328,320"><div data-kutu="16,120,328,120" data-stil='${KART}'>Yeni seans<div role="button" data-testid="ana-yeni-seans" data-kutu="32,170,296,52" data-stil='${KART}'>▶ Yeni seans</div></div>
+      <div data-kutu="16,256,328,184" data-stil='${KART}'>Son hastalar</div></div>` : ""}
+    ${olcu ? `<div data-testid="ana-olcumler" data-kutu="16,${ust},328,112"><div data-kutu="16,${ust},328,112" data-stil='${KART}'>Aktif Frekans</div></div>` : ""}
+    </div>${dis}`;
+
+  it("KRİTİK: ölçü kartı iş kartının üstüne biniyor → çift adıyla; kartın İÇİNDEKİ düğme ve rozet kart sayılmaz", () => {
+    document.body.innerHTML = sayfa(332);
+    expect(kos<unknown>("KARTLAR")).toEqual({ is: 1, olcu: 1, binen: ["Son hastalar ⨯ Aktif Frekans"] });
+  });
+
+  it("KARŞIT: arada boşluk ya da en çok 2 px ortak kenar → kesişim yok (3 px → var); içeriğin dışındaki sabit çubuk sayılmaz", () => {
+    const cubuk = `<div data-kutu="0,300,360,60" data-stil='${KART}'>🚨 ACİL DURDUR</div>`;
+    for (const ust of [456, 440, 438]) {
+      document.body.innerHTML = sayfa(ust, { dis: cubuk });
+      expect(kos<unknown>("KARTLAR")).toEqual({ is: 1, olcu: 1, binen: [] });
+    }
+    document.body.innerHTML = sayfa(437);
+    expect(kos<{ binen: string[] }>("KARTLAR")?.binen).toHaveLength(1);
+  });
+
+  it("KARŞIT: karta değen rozet (geniş ama alçak: 160 × 39) ve dar kutu (119 × 60) kart SAYILMAZ; 120 × 40 sayılır", () => {
+    const kutu = (en: number, boy: number) => {
+      document.body.innerHTML = sayfa(456);
+      const e = document.createElement("div");
+      e.setAttribute("data-kutu", `16,110,${en},${boy}`);
+      e.setAttribute("data-stil", KART);
+      e.textContent = "Rozet";
+      document.querySelector('[data-testid="ana-cihaz-durumu"]')!.appendChild(e);
+      return kos<{ binen: string[] }>("KARTLAR")?.binen;
+    };
+    expect(kutu(160, 39)).toEqual([]);
+    expect(kutu(119, 60)).toEqual([]);
+    expect(kutu(120, 40)).toEqual(["Rozet ⨯ Yeni seans▶ Yeni seans"]);
+  });
+
+  it("ÖLÇÜLEMEDİ işareti: seans sürerken `is` 0, Ayrıntı kapalıyken `olcu` 0, Ana Ekran yokken ikisi 0 (kapı çıkış 2 verir)", () => {
+    document.body.innerHTML = sayfa(456, { is: false });
+    expect(kos<unknown>("KARTLAR")).toEqual({ is: 0, olcu: 1, binen: [] });
+    document.body.innerHTML = sayfa(456, { olcu: false });
+    expect(kos<unknown>("KARTLAR")).toEqual({ is: 1, olcu: 0, binen: [] });
+    document.body.innerHTML = "<div>başka ekran</div>";
+    expect(kos<unknown>("KARTLAR")).toEqual({ is: 0, olcu: 0, binen: [] });
   });
 });
