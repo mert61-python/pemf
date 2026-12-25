@@ -45,6 +45,9 @@ export interface Adim {
   yap?: (a: OrnekAraclari) => void;
   /** Hedef metin kutusuysa ve kullanıcı BOŞ bıraktıysa [İleri] bu örnek metni yazar (web) — zorunlu alan boş kalıp sonraki "Kaydet" adımı takılmasın. */
   yaz?: () => string;
+  /** Bu adımın öğesi, aynı bölümün ŞU adımının açtığı form / sekme / pencerede (o adımın kimliği). Yarıda bırakılan bölüm sürdürülürken form
+   *  kapalıdır → oradan başlanır (INC-A-69 (4)). Kapı: `bolumler.G82.hedefler` → SURDURME. */
+  acan?: string;
   /** Balonun içinde «ÖRNEK» kartı (Y709: ACİL DURDUR kilidi, teyitsiz durdurma ve yapay zekâ sonucu SAHTELENMEZ, yalnız gösterilir). */
   ornek?: OrnekTuru;
   /** YALNIZ Gösterim kipi (INC-A-64 (2)): adımın profili — motor o profile geçer. Normal bölümde profil değişince tanıtım kapanır. */
@@ -124,6 +127,13 @@ export function motor(d: MotorDurumu, e: Eylem): MotorDurumu {
     default:
       return d;
   }
+}
+
+/** Kaldığı yerden sürdürürken gösterilecek adım: öğesini başka bir adım açıyorsa o adım (zincirleme); tanınmayan / ileriyi gösteren `acan` yok sayılır. */
+export function surdurulecekAdim(b: Bolum, adim: number): number {
+  const acan = b.adimlar[adim]?.acan;
+  const i = acan ? b.adimlar.findIndex((a) => a.id === acan) : -1;
+  return i >= 0 && i < adim ? surdurulecekAdim(b, i) : adim;
 }
 
 /** O anki adım (yoksa null). */

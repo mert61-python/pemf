@@ -18,7 +18,7 @@ import { useOgreticiCihazi } from "@/ogretici/cihaz";
 import { BOS_KAYIT, bolumler, kaydiOku, kaydiYaz, sonucuIsle, type OgreticiKaydi } from "@/ogretici/kayit";
 import { engelMetni } from "@/ogretici/engelMetni";
 import { gosterimBolumu, gosterimIsteginiAl } from "@/ogretici/gosterim";
-import { BOS_MOTOR, etkinAdim, motor, type Adim, type Bolum, type Cihaz, type Hedef, type MotorDurumu } from "@/ogretici/motor";
+import { BOS_MOTOR, etkinAdim, motor, surdurulecekAdim, type Adim, type Bolum, type Cihaz, type Hedef, type MotorDurumu } from "@/ogretici/motor";
 import { ornekAraclari, type OrnekAraclari } from "@/ogretici/ornekAraclar";
 import { tanitimDeposu, useTanitimDurumu, useTanitimEngeli, type AcmaSonucu, type TanitimEngeli, type TanitimKapanisi } from "@/ogretici/tanitimKarti";
 import { installedModes } from "@/services/installedProfiles";
@@ -116,7 +116,7 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
       const bolum = (bolumId ? liste.find((b) => b.id === bolumId) : undefined) ?? liste[0];
       if (!bolum) return null;
       const kaldigi = kayitRef.current.kaldigi;
-      const adim = kaldigi && kaldigi.bolum === bolum.id ? kaldigi.adim : 0;
+      const adim = kaldigi && kaldigi.bolum === bolum.id ? surdurulecekAdim(bolum, kaldigi.adim) : 0;
       const dilSor = secenek?.ilkAcilis === true;
       const sonuc = dilSor ? null : tanitimDeposu.ac(engel, ornekDil());
       if (sonuc) return sonuc; // geçit açılmadıysa balon da çizilmez (balon varken gerçek karta komut gitmesin)

@@ -9,6 +9,7 @@
  *  - Her adımın vurguladığı öğe O EKRANDA VAR → düğme kalkar / adı / yeri değişirse KIRMIZI.
  *  - "Dokunun" adımında GERÇEK öğeye tıklanır, adımı ürünün kendi işi ilerletir (seans örnek kartta gerçekten başlar / durur).
  *  - Balonun söz ettiği öğe KARARTMANIN ALTINDA DEĞİL (INC-A-69 (3)): vurgulanan öğenin ya da `goster` deliklerinin içinde. Yeni adım tabloya girmeden geçmez.
+ *  - Yarıda bırakılan bölüm HANGİ adımda kalırsa kalsın sürünce ilk gösterilen adımın öğesi ekranda (INC-A-69 (4)).
  *  - Bölüm bitince tanıtım kapanır, "izlendi" yazılır; bütün yol boyunca gerçek sunucuya TEK yazma isteği gitmez.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
@@ -106,7 +107,7 @@ import { ToastProvider } from "@/components/ui/ToastProvider";
 import i18n from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { VETERINER_BILGISAYAR, VETERINER_TELEFON } from "@/ogretici/bolumler/veteriner";
-import { kaydiOku } from "@/ogretici/kayit";
+import { BOS_KAYIT, kaydiOku, kaydiYaz } from "@/ogretici/kayit";
 import type { Adim, Bolum, Cihaz } from "@/ogretici/motor";
 import { bul, webOlcucu } from "@/ogretici/olcucu";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
@@ -150,6 +151,15 @@ const animasyonlariBitir = () => act(async () => {
     for (let k: Element | null = p; k; k = k.parentElement) k.dispatchEvent(new Event("animationend", { bubbles: true }));
 });
 const balon = () => id("ogretici-balon-metni")?.textContent ?? null;
+
+async function pencereyiKur(cihaz: Cihaz) {
+  const [genislik, yukseklik] = PENCERE[cihaz];
+  mockBildirimModulu = cihaz === "telefon" ? {} : null;
+  Object.assign(window, { innerWidth: genislik, innerHeight: yukseklik });
+  Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, value: genislik });
+  Object.defineProperty(document.documentElement, "clientHeight", { configurable: true, value: yukseklik });
+  await act(async () => void window.dispatchEvent(new Event("resize")));
+}
 
 async function bolumuAc(b: Bolum) {
   const kap = document.createElement("div");
@@ -236,12 +246,7 @@ const DURUMLAR = (["tr", "en"] as const).flatMap((dil) =>
 it.each(DURUMLAR)("KRİTİK: %s (%s, %s) — her hedef ekranda; bölüm gerçek öğelerle sonuna dek yürür", async (bolumId, cihaz, dil, b) => {
   __bayrakTestiAyarla(true);
   await i18n.changeLanguage(dil);
-  const [genislik, yukseklik] = PENCERE[cihaz];
-  mockBildirimModulu = cihaz === "telefon" ? {} : null;
-  Object.assign(window, { innerWidth: genislik, innerHeight: yukseklik });
-  Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, value: genislik });
-  Object.defineProperty(document.documentElement, "clientHeight", { configurable: true, value: yukseklik });
-  await act(async () => void window.dispatchEvent(new Event("resize")));
+  await pencereyiKur(cihaz);
   await bolumuAc(b);
   for (const a of b.adimlar) await adimiYuru(a);
   await kosulda("tanıtım kapandı", () => !tanitimDeposu.acikMi() && balon() === null);
@@ -254,4 +259,19 @@ it.each(DURUMLAR)("KRİTİK: %s (%s, %s) — her hedef ekranda; bölüm gerçek 
 it("KRİTİK: vurgusu olan her adım ya METNIN_OGELERI'nde ya KENDISI'nde (yeni adım balonun söz ettiği öğeyi söylemeden eklenemez)", () => {
   const vurgulu = [...VETERINER_BILGISAYAR, ...VETERINER_TELEFON].flatMap((b) => b.adimlar.filter((a) => a.hedef).map((a) => a.id));
   expect([...Object.keys(METNIN_OGELERI), ...KENDISI].sort()).toEqual(vurgulu.sort());
+});
+
+/** Kaldığı yerden sürdürme (INC-A-69 (4)): form / sekme / pencere kapalıyken açılır → adım, onu açan adımdan başlar. */
+const SURDURME = ([["masaustu", VETERINER_BILGISAYAR], ["telefon", VETERINER_TELEFON]] as [Cihaz, readonly Bolum[]][]).flatMap(([cihaz, l]) =>
+  l.flatMap((b) => b.adimlar.flatMap((a, i) => (i > 0 ? [[a.id, cihaz, b, i] as const] : []))));
+
+it.each(SURDURME)("KRİTİK: %s adımında bırakılan bölüm (%s) sürünce ilk gösterilen adımın öğesi ekranda, adım da oradan yürür", async (_id, cihaz, b, i) => {
+  await pencereyiKur(cihaz);
+  await kaydiYaz("veterinarian", { ...BOS_KAYIT, kaldigi: { bolum: b.id, adim: i } });
+  await bolumuAc(b);
+  await kosulda("balon", () => balon() !== null);
+  const ilk = b.adimlar.findIndex((a) => a.metin() === balon());
+  expect(ilk).toBeGreaterThanOrEqual(0);
+  expect(ilk).toBeLessThanOrEqual(i); // ileri atlamaz
+  await adimiYuru(b.adimlar[ilk]);
 });

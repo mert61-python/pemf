@@ -2,7 +2,7 @@
 /**
  * SHP-23 (1) — öğretici motoru (senaryo §2 ortak adım davranışı + DIL-3). Saf indirgeyici: her eylem kolu.
  */
-import { BENIM_YERIME_ESIGI, BOS_MOTOR, etkinAdim, motor, type Bolum, type MotorDurumu } from "@/ogretici/motor";
+import { BENIM_YERIME_ESIGI, BOS_MOTOR, etkinAdim, motor, surdurulecekAdim, type Adim, type Bolum, type MotorDurumu } from "@/ogretici/motor";
 
 const BOLUM: Bolum = {
   id: "deneme",
@@ -78,5 +78,19 @@ describe("SHP-23 (1) öğretici motoru", () => {
     const bos = motor(BOS_MOTOR, { tur: "basla", bolum: { id: "b", baslik: () => "x", ekranlar: [], adimlar: [] }, dilSor: false });
     expect(bos.adim).toBe(0);
     expect(etkinAdim(bos)).toBeNull();
+  });
+});
+
+describe("INC-A-69 (4) — kaldığı adımın öğesini başka adım açıyorsa oradan sürdürülür", () => {
+  const bolum = (...acanlar: (string | undefined)[]): Bolum => ({
+    id: "s", baslik: () => "s", ekranlar: [], adimlar: acanlar.map((acan, i): Adim => ({ id: `s${i}`, ekran: null, hedef: null, metin: () => "m", beklenen: "ileri", acan })),
+  });
+  it("zincirleme: s3 → s2 → s1; `acan`ı olmayan adım aynen", () => {
+    const b = bolum(undefined, undefined, "s1", "s2", undefined);
+    expect([0, 1, 2, 3, 4].map((i) => surdurulecekAdim(b, i))).toEqual([0, 1, 1, 1, 4]);
+  });
+  it("tanınmayan, kendini ya da ileriyi gösteren `acan` ve bölümde olmayan adım: yer DEĞİŞMEZ (döngü yok)", () => {
+    const b = bolum(undefined, "yok", "s2", "s4", undefined);
+    expect([1, 2, 3, 9].map((i) => surdurulecekAdim(b, i))).toEqual([1, 2, 3, 9]);
   });
 });
