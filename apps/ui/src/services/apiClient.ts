@@ -6,7 +6,7 @@ import { uygulamaIciOnay } from "@/services/onayKoprusu";
 import { etkinDilDegeri } from "@/i18n/durum";
 import i18n from "i18next";
 import { isCleartextAllowed, isPrivateHost } from "@/services/duzHttpKapisi";
-import { okumaKarari, tanitimGecidiAcik, yazmaKarari } from "@/services/tanitimGecidi";
+import { okumaKarari, tanitimGecidiAcik, tanitimGecidiNesli, yazmaKarari } from "@/services/tanitimGecidi";
 import { eslesmeGerekli, eslesmemisRetKaydet, eslesmemisSonRet, eslesmemisYanitMi } from "@/services/eslesmeDurumu";
 // D3.39: düz-HTTP kapısı tek kaynak `duzHttpKapisi` — eski içe aktaranlar için buradan da dışa aktarılır.
 export {
@@ -30,9 +30,16 @@ export function platformAlert(title: string, message: string) {
   }
 }
 
-/** Web-güvenli onay diyaloğu — Alert.alert çoklu-buton web'de tetiklenmez. YH-A4: web'de önce UYGULAMA İÇİ pencere (İptal /
- *  Esc → false); sağlayıcı takılı değilse window.confirm'e düşer (onay hiçbir yolda sessizce "evet" sayılmaz). */
-export function platformConfirm(title: string, message: string, confirmLabel: string = i18n.t("ortak.onayla")): Promise<boolean> {
+/** Web-güvenli onay diyaloğu. INC-A-69 (1): onay yalnız SORULDUĞU kipte geçerlidir — pencere açıkken tanıtım açıldı / kapandıysa yanıt
+ *  ne olursa olsun `false` (yerli Alert dışarıdan kapatılamaz; örnek ekranın "Tümünü Sil" onayı gerçek hastaları silerdi). */
+export async function platformConfirm(title: string, message: string, confirmLabel: string = i18n.t("ortak.onayla")): Promise<boolean> {
+  const nesil = tanitimGecidiNesli();
+  return (await onaySor(title, message, confirmLabel)) && nesil === tanitimGecidiNesli();
+}
+
+/** Alert.alert çoklu-buton web'de tetiklenmez. YH-A4: web'de önce UYGULAMA İÇİ pencere (İptal / Esc → false); sağlayıcı takılı değilse
+ *  window.confirm'e düşer (onay hiçbir yolda sessizce "evet" sayılmaz). */
+function onaySor(title: string, message: string, confirmLabel: string): Promise<boolean> {
   if (Platform.OS === "web") {
     const icte = uygulamaIciOnay({ baslik: title, govde: message, onayEtiketi: confirmLabel, tur: "onay" });
     if (icte) return icte;

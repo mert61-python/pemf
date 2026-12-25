@@ -7,19 +7,24 @@
  * ⚠️ ACİL DURDUR bu pencerenin ALTINDA KALMAZ: kayan ACİL DURDUR `document.body` portalıyla her RN-web Modal'ının üstündedir
  * (`UstKatman.web.tsx`, D1.E05 · İG-6.6); bu pencere de sıradan bir Modal'dır (Ö.4-Y8: STOP hiçbir pencereye bağlanmaz).
  * Sağlayıcı sökülürse bekleyen sorular "vazgeç" (false) ile çözülür — askıda söz kalmaz.
+ * TANITIM (INC-A-69 (1)): tanıtım açılıp kapanınca bekleyen ONAYLAR "vazgeç" ile kapanır (örnek ekranın sorusu gerçek ekranda yanıtlanmaz;
+ * ağ tarafındaki kesin karar `platformConfirm`'dedir). UYARILAR kalır: okunmamış bir durdurma uyarısı kaybolmaz.
  * KISA EKRAN (YH-B1 kapı bulgusu, test_modal_kaydirilabilir_kapisi): kart ortak `ScrollableModalCard` — başlık ve eylem satırı
  * SABİT, gövde kaydırılır; uzun metinde / yatay telefonda Vazgeç / Onay ekran dışına itilmez. Perde dokunuşu KAPATMAZ (onay
  * kazara verilmez / geçilmez); Esc / geri tuşu = Vazgeç.
  */
-import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import { OnayIstegi, setOnayIsleyici } from "@/services/onayKoprusu";
+import { tanitimGecidiNesli, tanitimGecidiniDinle } from "@/services/tanitimGecidi";
 
 interface Bekleyen extends OnayIstegi {
   id: number;
+  /** Sorulduğu andaki tanıtım nesli. */
+  nesil: number;
   coz: (deger: boolean) => void;
 }
 
@@ -35,7 +40,8 @@ export function OnayPenceresiSaglayici({ children }: { children: ReactNode }) {
       new Promise<boolean>((coz) => {
         sayac.current += 1;
         const id = sayac.current;
-        setKuyruk((k) => [...k, { ...istek, id, coz }]);
+        const nesil = tanitimGecidiNesli();
+        setKuyruk((k) => [...k, { ...istek, id, nesil, coz }]);
       }),
     [],
   );
@@ -47,6 +53,14 @@ export function OnayPenceresiSaglayici({ children }: { children: ReactNode }) {
       for (const b of kuyrukRef.current) b.coz(false);
     };
   }, [ac]);
+
+  const nesil = useSyncExternalStore(tanitimGecidiniDinle, tanitimGecidiNesli, tanitimGecidiNesli);
+  useEffect(() => {
+    const eski = kuyruk.filter((b) => b.tur === "onay" && b.nesil !== nesil);
+    if (eski.length === 0) return;
+    for (const b of eski) b.coz(false);
+    setKuyruk((k) => k.filter((b) => !eski.includes(b)));
+  }, [kuyruk, nesil]);
 
   const ust = kuyruk[0];
   const kapat = (deger: boolean) => {

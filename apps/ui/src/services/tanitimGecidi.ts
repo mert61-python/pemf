@@ -27,9 +27,22 @@ export interface TanitimGecidi {
 export type GecitKarari = { deger: unknown } | { ret: true } | undefined;
 
 let gecit: TanitimGecidi | null = null;
+let nesil = 0;
+const dinleyiciler = new Set<() => void>();
 /** Tanıtım deposu açılırken kurar, kapanırken `null`. */
 export function tanitimGecidiKur(g: TanitimGecidi | null): void {
   gecit = g;
+  nesil += 1;
+  dinleyiciler.forEach((d) => d());
+}
+/**
+ * INC-A-69 (1): tanıtım her açılıp kapandığında artar. Kullanıcıya sorulan onay (`platformConfirm`) yalnız SORULDUĞU nesilde geçerlidir —
+ * örnek ekranda açılan "Tümünü Sil" onayı tanıtım kapandıktan sonra verilirse gerçek kayıtlara uygulanmaz.
+ */
+export const tanitimGecidiNesli = (): number => nesil;
+export function tanitimGecidiniDinle(f: () => void): () => void {
+  dinleyiciler.add(f);
+  return () => void dinleyiciler.delete(f);
 }
 export function tanitimGecidiAcik(): boolean {
   return gecit !== null;
@@ -62,7 +75,7 @@ export function yazmaKarari(yontem: "POST" | "DELETE", yol: string, govde: unkno
   const yolu = yol.split("?")[0];
   if (yolu === ACIL_DURDUR_YOLU) {
     const g = gecit;
-    gecit = null;
+    tanitimGecidiKur(null);
     g.acilDurdurGecti();
     return undefined;
   }
