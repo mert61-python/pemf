@@ -3899,7 +3899,7 @@
     "pycc/platform.py",
     "pythoncapi_compat.h",
     "runtests.py",
-    "tools/ci/__init__.py",
+    "scripts/__init__.py",
     "scripts/generate_lower_listing.py",
     "stencils/__init__.py",
     "stencils/stencil.py",
