@@ -6,7 +6,8 @@ Dört kilit (`tools/python/`), hepsi `ad==sürüm` + `--hash=sha256:…` (pip `-
   requirements-lock.txt   ← `build_tools/myenv-requirements.txt` (kurtarma kilidi; birebir aynı küme — CI hâlâ onu okur)
   requirements-test.txt   ← kök `requirements-test.txt`'in kilit DIŞINDA kalan kapanışı (pytest eklentileri, PyMuPDF …)
   requirements-dev.txt    ← `pre-commit` (+ bağımlılıkları); ruff kilitte
-  requirements-build.txt  ← `Cython` + `setuptools` + `wheel` — `build_tools/compile_pyd.py` (kod koruması) için ŞART; bugüne dek hiçbir kilitte yoktu
+  requirements-build.txt  ← `setuptools` + `wheel` + ürüne giren kilitsizler (S-C1.3). `Cython` (`build_tools/compile_pyd.py` kod koruması için ŞART)
+                            YC1b'den beri kurtarma kilidinde → requirements-lock.txt'te (C1b, 26-12)
 Hash'ler pip'in kendi indirdiği tekerleklerden (`pip download` → SHA-256 = `pip hash`); yeni bağımlılık yok.
 
 Alt komutlar:
@@ -38,7 +39,7 @@ BUILD_KOKLER = ("cython", "setuptools", "wheel")
 #: · matplotlib / sentry → tornado. Kilitlenmezlerse temiz makinenin derlemesi FARKLI ürün çıkarır (paket yol tabanı 15 fark). Üründen
 #: çıkarılmaları (spec `excludes`) ürün değişikliğidir → Y3 deps yayınına öneri; o gün buradan da düşer.
 URUN_KOKLERI = ("yt-dlp", "aiohttp", "tornado")
-ZORUNLU = {"build": ("cython", "setuptools", *URUN_KOKLERI), "dev": ("pre-commit",)}
+ZORUNLU = {"lock": ("cython",), "build": ("setuptools", *URUN_KOKLERI), "dev": ("pre-commit",)}
 _PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9_.\-]*)\s*==\s*([^\s;#\\]+)")
 _HASH = re.compile(r"--hash=sha256:([0-9a-f]{64})\b")
 _ORTAM = {
@@ -208,7 +209,7 @@ KAYNAK = {
     "lock": "build_tools/myenv-requirements.txt (birebir küme)",
     "test": "requirements-test.txt kapanışının kilit DIŞI kısmı",
     "dev": "requirements-dev.txt (kurulu olanlar) kapanışı",
-    "build": "Cython + setuptools + wheel (compile_pyd kod koruması)",
+    "build": "setuptools + wheel (kaynak paket derlemesi) + ürüne giren kilitsizler (S-C1.3)",
 }
 
 

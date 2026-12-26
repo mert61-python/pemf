@@ -1,5 +1,5 @@
 # ÜRETİLDİ — elle düzenleme. Yeniden üret: python tools/python/kilit_hashle.py uret --tekerlek-dizini <dizin>
-# Grup: build · kaynak: Cython + setuptools + wheel (compile_pyd kod koruması)
+# Grup: build · kaynak: setuptools + wheel (kaynak paket derlemesi) + ürüne giren kilitsizler (S-C1.3)
 # Kurulum (kur.ps1 ile aynı): python -m pip install --no-deps --require-hashes -r tools/python/requirements-build.txt
 #   (çevrimiçi: --extra-index-url https://download.pytorch.org/whl/cpu · çevrimdışı: --no-index --find-links <paket>\tekerlekler)
 aiohappyeyeballs==2.6.1 \
@@ -8,8 +8,6 @@ aiohttp==3.13.5 \
     --hash=sha256:cd3db5927bf9167d5a6157ddb2f036f6b6b0ad001ac82355d43e97a4bde76d76
 aiosignal==1.4.0 \
     --hash=sha256:053243f8b92b990551949e63930a839ff0cf0b0ebbe0597b0f3fb19e1a0fe82e
-cython==3.2.4 \
-    --hash=sha256:ca2399dc75796b785f74fb85c938254fa10c80272004d573c455f9123eceed86
 frozenlist==1.8.0 \
     --hash=sha256:667c3777ca571e5dbeb76f331562ff98b957431df140b54c85fd4d52eea8d8f6
 setuptools==83.0.0 \

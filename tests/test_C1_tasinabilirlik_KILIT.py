@@ -3,7 +3,8 @@
 NEDEN: gömülü Python + site-packages depoya GİRMEZ (Y365); yeni makine yalnız kilitten kurulur. 04-12 ölçümü: kurulu 296 paket = kurtarma
 kilidi 236 + kilitsiz 60 — `Cython` (compile_pyd kod koruması) HİÇBİR kilitte yoktu; `mediapipe 0.10.9` (base-deps'e girer) PyPI'den
 KALKMIŞ (404). Kapı: dört kilit `--require-hashes` kurulabilir biçimde, kurtarma kilidiyle BİREBİR küme, kök requirements pinleri
-kapsanır, Cython build kilidinde, PyPI dışı tekerleğin SHA'sı kilitte; bugünkü ortamla eksik / sürüm farkı 0.
+kapsanır, Cython kilitte (YC1b'den beri kurtarma kilidinde, C1b 26-12), PyPI dışı tekerleğin SHA'sı kilitte; bugünkü ortamla eksik /
+sürüm farkı 0.
 """
 
 from __future__ import annotations
@@ -57,8 +58,8 @@ def test_GERCEK_kilitler_kurala_uyar(kh):
 def test_GERCEK_kilit_kumeleri_olculen_sayilarla(kh):
     y = kh.yollar(KOK)
     sayilar = {g: len(kh.hashli_oku(y[g])) for g in kh.KILITLER}
-    assert sayilar["lock"] == len(kh.duz_pinler(y["myenv"])) == 236
-    assert "cython" in kh.hashli_oku(y["build"]), "Cython build kilidinde değil — compile_pyd temiz makinede derleyemez"
+    assert sayilar["lock"] == len(kh.duz_pinler(y["myenv"])) == 237
+    assert "cython" in kh.hashli_oku(y["lock"]), "Cython kilitte değil — compile_pyd temiz makinede derleyemez"
     assert "pymupdf" in kh.hashli_oku(y["test"])
     assert "pre-commit" in kh.hashli_oku(y["dev"])
     assert all(hs for g in kh.KILITLER for (_a, _v, hs) in kh.hashli_oku(y[g]).values())
@@ -86,7 +87,8 @@ def test_kilitsha8_satir_sonundan_bagimsiz_icerige_duyarli(kh, sahte_kok):
 @pytest.mark.parametrize(
     ("dosya", "eski", "yeni", "beklenen"),
     [
-        ("tools/python/requirements-build.txt", "cython==", "cythonx==", "cython ZORUNLU"),
+        ("tools/python/requirements-lock.txt", "Cython==", "Cythonx==", "cython ZORUNLU"),
+        ("tools/python/requirements-build.txt", "setuptools==", "setuptoolsx==", "setuptools ZORUNLU"),
         ("tools/python/requirements-dev.txt", "pre-commit==", "precommitx==", "pre-commit ZORUNLU"),
         ("tools/python/requirements-build.txt", "yt-dlp==", "ytdlpx==", "yt-dlp ZORUNLU"),
         ("tools/python/requirements-lock.txt", "numpy==1.26.4", "numpy==1.26.5", "numpy myenv 1.26.4"),
