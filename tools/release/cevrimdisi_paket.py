@@ -8,7 +8,7 @@ Paket = internetsiz geliştirici kurulumu için her şey (ürün DEĞİL — sah
   npm-onbellek\\  apps/ui · apps/web · dema · launcher/app `npm ci` önbelleği (çevrimdışı: `npm ci --offline --cache …`)
   cargo-vendor\\  `cargo vendor --locked` (launcher çalışma alanı) + `cargo-vendor.toml` (kur.ps1 KÖK\\.cargo\\config.toml'a yazar)
   paket.json · SHA256SUMS.txt (her dosya)
-Ad: `<kilitsha8>` = dört kilidin birleşik SHA'sının ilk 8 hanesi → kilit değişince paket adı değişir (bayat paket kapısı).
+Ad: `<kilitsha8>` = Python + npm + cargo kilitlerinin birleşik SHA'sının ilk 8 hanesi → kilit değişince paket adı değişir (bayat paket kapısı).
 Parçalar (`--parcala`): `pemf-cevrimdisi-<kilitsha8>-pN.zip`, dosya SINIRINDA ≤ 1,9 GiB (GitHub sürüm eki < 2 GiB), her parça kendi
 başına açılır; hepsi aynı klasöre açılınca paket dizini birebir geri gelir.
 
@@ -240,7 +240,8 @@ def uret(a: argparse.Namespace, kosucu=subprocess.run, acici=urllib.request.urlo
         "python": surum["python"],
         "git_commit": git_ucu(kok),
         "uretim": _dt.datetime.now().astimezone().isoformat(timespec="seconds"),
-        "kilitler": {y.name: sha256(y) for y in kilit_yollari(kok)},
+        "kilitler": {y.name: sha256(y) for y in kilit_yollari(kok)}
+        | {etiket: sha256(kok / yol) for etiket, yol, *_ in kilit_hashle.EK_KILITLER},
         "icerik": ozet,
         "pypi_disi": sorted((surum.get("pypi_disi") or {}).keys() - {"aciklama"}),
         "yalniz_kaynak_paket": sorted((surum.get("yalniz_kaynak_paket") or {}).keys()),

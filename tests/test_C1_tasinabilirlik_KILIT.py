@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -37,8 +38,9 @@ def kh():
 def sahte_kok(tmp_path: Path) -> Path:
     """Gerçek dosyaların kopyası (kilitler + kaynaklar + sürüm + CI sözleşmesi) — mutantlar bunun üstünde."""
     for g in ("tools/python/requirements-lock.txt", "tools/python/requirements-test.txt", "tools/python/requirements-dev.txt",
-              "tools/python/requirements-build.txt", "tools/python/python-surumu.json", "build_tools/myenv-requirements.txt",
-              "requirements-test.txt", "requirements-dev.txt", "requirements.txt", "scripts/ci_sozlesmesi.json"):  # fmt: skip
+              "tools/python/requirements-build.txt", "tools/python/python-surumu.json", "tools/build/myenv-requirements.txt",
+              "requirements-test.txt", "requirements-dev.txt", "requirements.txt", "tools/ci/ci_sozlesmesi.json",
+              "apps/ui/package-lock.json", "apps/web/package-lock.json", "dema-terapi-simülatörü/package-lock.json", "launcher/Cargo.lock"):  # fmt: skip
         (tmp_path / g).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(KOK / g, tmp_path / g)
     return tmp_path
@@ -87,6 +89,59 @@ def test_kilitsha8_satir_sonundan_bagimsiz_icerige_duyarli(kh, sahte_kok):
     assert len(a) == 8 and int(a, 16) >= 0
 
 
+# ---------------------------------------------------------------- K1 (C5): npm + cargo kilitleri de paket adında
+def _iz_degistir(yol: Path, desen: str) -> None:
+    """İlk parmak izinin bir hanesini değiştirir (dış paket sürümü değişmiş gibi)."""
+    s = yol.read_text(encoding="utf-8")
+    m = re.search(desen, s)
+    i = m.end() - 5
+    yol.write_text(s[:i] + ("a" if s[i] != "a" else "b") + s[i + 1 :], encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("yol", "desen"),
+    [
+        ("apps/ui/package-lock.json", r'"integrity": "[^"]+"'),
+        ("apps/web/package-lock.json", r'"integrity": "[^"]+"'),
+        ("dema-terapi-simülatörü/package-lock.json", r'"integrity": "[^"]+"'),
+        ("launcher/Cargo.lock", r'(?m)^checksum = "[0-9a-f]{64}"'),
+    ],
+)
+def test_KRITIK_K1_npm_ya_da_cargo_kilidi_degisince_paket_ADI_degisir(kh, sahte_kok, yol, desen):
+    """Yalnız npm / cargo kilidi değişse de yayın kapısı eski çevrimdışı paketi BAYAT saymalı (C1b'de geçiriyordu)."""
+    a = kh.kilitsha8(sahte_kok)
+    _iz_degistir(sahte_kok / yol, desen)
+    assert kh.kilitsha8(sahte_kok) != a
+
+
+def test_K1_kendi_surumumuz_artinca_paket_BAYATLAMAZ(kh, sahte_kok):
+    """Her yayında artan `pemf-*` crate sürümü dış paketleri değiştirmez → 1 GB'lık paket boş yere yeniden üretilmesin."""
+    a = kh.kilitsha8(sahte_kok)
+    y = sahte_kok / "launcher/Cargo.lock"
+    s = y.read_text(encoding="utf-8")
+    yeni = re.sub(r'(name = "pemf-launcher-core"\nversion = ")[^"]+', r"\g<1>99.0.0", s)
+    assert yeni != s, "mutant uygulanamadı"
+    y.write_text(yeni, encoding="utf-8")
+    assert kh.kilitsha8(sahte_kok) == a
+
+
+def test_K1_paketin_BUTUN_npm_projeleri_ozette(kh):
+    """`cevrimdisi_paket.NPM_PROJELERI`'ne proje eklenip özete eklenmezse o projenin kilidi yine görünmez olurdu."""
+    tanim = importlib.util.spec_from_file_location("_c5_cp", KOK / "tools" / "release" / "cevrimdisi_paket.py")
+    cp = importlib.util.module_from_spec(tanim)
+    tanim.loader.exec_module(cp)
+    npm = [yol.rsplit("/", 1)[0] for _e, yol, *_ in kh.EK_KILITLER if yol.endswith("package-lock.json")]
+    assert npm == [p for p, _ek in cp.NPM_PROJELERI] and len(npm) == 3
+    assert [len(izler) > 100 for _e, izler in kh.ek_kilit_izleri(KOK)] == [True] * 4, "vakum: parmak izi bulunamadı"
+
+
+def test_K1_parmak_izsiz_bagimlilik_HATA(kh, sahte_kok):
+    y = sahte_kok / "apps/web/package-lock.json"
+    _degistir(y, '"integrity": "', '"integrityYok": "')
+    with pytest.raises(kh.KilitHatasi, match="apps/web/package-lock.json.*EYLEM"):
+        kh.kilitsha8(sahte_kok)
+
+
 # ---------------------------------------------------------------- mutantlar (denetle KIRMIZI)
 @pytest.mark.parametrize(
     ("dosya", "eski", "yeni", "beklenen"),
@@ -97,7 +152,7 @@ def test_kilitsha8_satir_sonundan_bagimsiz_icerige_duyarli(kh, sahte_kok):
         ("tools/python/requirements-build.txt", "yt-dlp==", "ytdlpx==", "yt-dlp ZORUNLU"),
         ("tools/python/requirements-lock.txt", "numpy==1.26.4", "numpy==1.26.5", "numpy myenv 1.26.4"),
         (
-            "build_tools/myenv-requirements.txt",
+            "tools/build/myenv-requirements.txt",
             "numpy==1.26.4",
             "numpy==1.26.4\nyeni-paket==1.0",
             "yeni-paket==1.0 myenv kilidinde var",
@@ -197,8 +252,8 @@ def _kurulu() -> dict:
 def _uretim_kok(tmp_path: Path) -> Path:
     k = tmp_path / "depo"
     (k / "tools" / "python").mkdir(parents=True)
-    (k / "build_tools").mkdir()
-    (k / "build_tools" / "myenv-requirements.txt").write_text("# kilit\nA==1.0  # not\n", encoding="utf-8")
+    (k / "tools" / "build").mkdir(parents=True)
+    (k / "tools" / "build" / "myenv-requirements.txt").write_text("# kilit\nA==1.0  # not\n", encoding="utf-8")
     (k / "requirements-test.txt").write_text("pytest==9.0\na==1.0\n", encoding="utf-8")
     (k / "requirements-dev.txt").write_text("pre-commit>=4\nmypy>=1\n", encoding="utf-8")
     return k

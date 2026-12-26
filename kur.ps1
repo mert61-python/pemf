@@ -9,7 +9,7 @@
     .\test.ps1 -Tam
   Yalnız denetim (hiçbir şey yazmaz):  .\kur.ps1 -SadeceDogrula
 
-  Sıra: 1 ön koşul tablosu (git · node · rustc · arm-none-eabi-gcc — sürümler scripts\ci_sozlesmesi.json'dan, CI ile tek kaynak)
+  Sıra: 1 ön koşul tablosu (git · node · rustc · arm-none-eabi-gcc — sürümler tools\ci\ci_sozlesmesi.json'dan, CI ile tek kaynak)
         2 Python: <KÖK>\python.exe (depo kökünün ÜSTÜ, Y355 — bütün worktree'ler paylaşır). VARSA üstüne yazılmaz (sürüm farklıysa KIRMIZI).
           Yoksa gömülü zip + dev.msi (C başlıkları + python310.lib — Cython kod koruması) + pip tekerleği: önce paketten, yoksa ağdan;
           SHA-256 = tools\python\python-surumu.json, tutmazsa DURUR.
@@ -17,7 +17,7 @@
           kaynak paketler --no-build-isolation ile onunla derlenir). Paketle `--no-index`.
         4 npm ci: apps\ui (--legacy-peer-deps) · apps\web · dema-terapi-simülatörü (paketle --offline + paket önbelleği)
         5 cargo: paketle <KÖK>\.cargo\config.toml → <KÖK>\.cargo-vendor (yalnız -Cevrimdisi; internetliyse cargo kendisi indirir)
-        6 Modeller: -ModelKaynagi <dizin> (assets\models\ai_models kopyası) ya da internetle scripts\restore_assets.ps1
+        6 Modeller: -ModelKaynagi <dizin> (assets\models\ai_models kopyası) ya da internetle tools\release\restore_assets.ps1
         7 git: pre-commit kancası · sır şablonları skip-worktree (secrets_backup.py sir-korumasi) · i18n TR tabanı · bin\nssm
         8 Doğrulama tablosu: Python sürümü · pip check · kilit ↔ kurulu (eksik / sürüm farkı KIRMIZI) · kilit kuralları · npm · cargo ·
           model SHA · Cython başlıkları
@@ -50,7 +50,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 $Surum = Get-Content (Join-Path $Depo 'tools\python\python-surumu.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-$CiS = Get-Content (Join-Path $Depo 'scripts\ci_sozlesmesi.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$CiS = Get-Content (Join-Path $Depo 'tools\ci\ci_sozlesmesi.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $NpmProjeleri = @(
     @{ Yol = 'apps\ui'; Ek = @('--legacy-peer-deps') },
     @{ Yol = 'apps\web'; Ek = @() },
@@ -89,7 +89,8 @@ function BagMi([string]$Yol) {
 }
 
 function KilitSha8 {
-    # tools\python\kilit_hashle.py kilitsha8 ile AYNI tanım: grup sırası lock,test,dev,build; ad + "\n" + içerik (CRLF → LF).
+    # tools\python\kilit_hashle.py kilitsha8 ile AYNI tanım: grup sırası lock,test,dev,build; ad + "\n" + içerik (CRLF → LF);
+    # sonra EK_KILITLER (npm + cargo, K1): etiket + "\n" + dış paketlerin parmak izleri (dosya sırasıyla, "\n" ayraçlı) + "\n".
     $ms = New-Object System.IO.MemoryStream
     foreach ($g in @('lock', 'test', 'dev', 'build')) {
         $b = [Text.Encoding]::UTF8.GetBytes("requirements-$g.txt`n")
@@ -101,6 +102,17 @@ function KilitSha8 {
             $t.Add($c[$i])
         }
         $a = $t.ToArray()
+        $ms.Write($a, 0, $a.Length)
+    }
+    $npmIz = '"integrity": "([^"]+)"'
+    foreach ($e in @(
+            @('npm-ui', 'apps\ui\package-lock.json', $npmIz),
+            @('npm-web', 'apps\web\package-lock.json', $npmIz),
+            @('npm-dema', 'dema-terapi-simülatörü\package-lock.json', $npmIz),
+            @('cargo-launcher', 'launcher\Cargo.lock', '(?m)^checksum = "([0-9a-f]{64})"'))) {
+        $izler = @([regex]::Matches([IO.File]::ReadAllText((Join-Path $Depo $e[1])), $e[2]) | ForEach-Object { $_.Groups[1].Value })
+        if ($izler.Count -eq 0) { throw "$($e[1]) içinde paket parmak izi yok. EYLEM: dosyayı depodan geri alın" }
+        $a = [Text.Encoding]::UTF8.GetBytes($e[0] + "`n" + ($izler -join "`n") + "`n")
         $ms.Write($a, 0, $a.Length)
     }
     $h = [Security.Cryptography.SHA256]::Create().ComputeHash($ms.ToArray())
@@ -166,16 +178,16 @@ if ($KilitSha8Yaz) { KilitSha8; exit 0 }   # tanı + kapı (PS ↔ kilit_hashle.
 
 # ---------------------------------------------------------------- 1. ön koşullar
 function OnKosullar {
-    Adim "1) Ön koşullar (scripts\ci_sozlesmesi.json ile aynı sürümler)"
+    Adim "1) Ön koşullar (tools\ci\ci_sozlesmesi.json ile aynı sürümler)"
     $g = Surumu 'git' @('--version')
-    if ($g) { Satir 'git' 'TAMAM' $g } else { Satir 'git' 'KIRMIZI' 'yok. EYLEM: winget install Git.Git (ya da scripts\bootstrap.ps1)' }
+    if ($g) { Satir 'git' 'TAMAM' $g } else { Satir 'git' 'KIRMIZI' 'yok. EYLEM: winget install Git.Git (ya da tools\dev\bootstrap.ps1)' }
     if ($YalnizPython) { return }
     $n = Surumu 'node' @('--version')
-    if (-not $n) { Satir 'node' 'KIRMIZI' "yok. EYLEM: Node $($CiS.ci_node) LTS kurun (scripts\bootstrap.ps1)" }
+    if (-not $n) { Satir 'node' 'KIRMIZI' "yok. EYLEM: Node $($CiS.ci_node) LTS kurun (tools\dev\bootstrap.ps1)" }
     elseif ($n -match '^v(\d+)\.' -and $Matches[1] -eq [string]$CiS.ci_node) { Satir 'node' 'TAMAM' $n }
     else { Satir 'node' 'UYARI' "$n — CI Node $($CiS.ci_node) ile koşar (fark davranış farkı doğurabilir)" }
     $r = Surumu 'rustc' @('--version')
-    if (-not $r) { Satir 'rustc' 'KIRMIZI' "yok. EYLEM: rustup ile $($CiS.urun_rust) kurun (scripts\bootstrap.ps1)" }
+    if (-not $r) { Satir 'rustc' 'KIRMIZI' "yok. EYLEM: rustup ile $($CiS.urun_rust) kurun (tools\dev\bootstrap.ps1)" }
     elseif ($r -match ('^rustc ' + [regex]::Escape($CiS.urun_rust) + '\b')) { Satir 'rustc' 'TAMAM' $r }
     else { Satir 'rustc' 'UYARI' "$r — başlatıcı ürünü rustc $($CiS.urun_rust) ile derlenir (CY2). EYLEM: rustup toolchain install $($CiS.urun_rust)" }
     $a = Surumu 'arm-none-eabi-gcc' @('--version')
@@ -301,8 +313,8 @@ function ModelKur {
         Satir 'modeller' 'TAMAM' "$ModelKaynagi kopyalandı (var olan dosyalar korunur)"
     }
     elseif (-not $Cevrimdisi) {
-        $rc = Kos 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Depo 'scripts\restore_assets.ps1'))
-        if ($rc -eq 0) { Satir 'modeller' 'TAMAM' 'scripts\restore_assets.ps1' } else { Satir 'modeller' 'KIRMIZI' "restore_assets.ps1 çıkış $rc" }
+        $rc = Kos 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Depo 'tools\release\restore_assets.ps1'))
+        if ($rc -eq 0) { Satir 'modeller' 'TAMAM' 'tools\release\restore_assets.ps1' } else { Satir 'modeller' 'KIRMIZI' "restore_assets.ps1 çıkış $rc" }
     }
     else { Satir 'modeller' 'UYARI' 'çevrimdışı ve -ModelKaynagi yok — modeller kurulmadı (testlerin bir kısmı ve derleme modelsiz KIRMIZI). EYLEM: -ModelKaynagi <ai_models kopyası>' }
 }
@@ -316,7 +328,7 @@ function GitKur {
         try { $rc = Kos $Py @('-I', '-m', 'pre_commit', 'install') } finally { Pop-Location }
         if ($rc -eq 0) { Satir 'pre-commit' 'TAMAM' 'kanca kurulu (gitleaks + ruff + büyük dosya)' } else { Satir 'pre-commit' 'KIRMIZI' "install çıkış $rc" }
         Push-Location $Depo
-        try { $rc = Kos $Py @('-I', '.\build_tools\secrets_backup.py', 'sir-korumasi') } finally { Pop-Location }
+        try { $rc = Kos $Py @('-I', '.\tools\build\secrets_backup.py', 'sir-korumasi') } finally { Pop-Location }
         if ($rc -eq 0) { Satir 'sır koruması' 'TAMAM' 'skip-worktree' } else { Satir 'sır koruması' 'KIRMIZI' "secrets_backup.py sir-korumasi çıkış $rc" }
     }
     else { Satir 'pre-commit' 'ATLANDI' '.git dizin değil (worktree / kopya) — kancalar ana depoda kurulur' }
@@ -349,7 +361,7 @@ function Dogrula {
         else { Satir 'cargo crate''leri' 'KIRMIZI' 'eksik crate (çevrimdışı). EYLEM: internetle `cargo fetch --locked` ya da -Kaynak -Cevrimdisi' }
     }
     Push-Location $Depo
-    try { $m = Cikti $Py @('-I', 'scripts\model_butunluk.py', '--dogrula', 'assets\models\ai_models') } finally { Pop-Location }
+    try { $m = Cikti $Py @('-I', 'tools\release\model_butunluk.py', '--dogrula', 'assets\models\ai_models') } finally { Pop-Location }
     if ($m.Rc -eq 0) { Satir 'model SHA' 'TAMAM' (Son $m.Metin 1) }
     elseif ($ModelAtla) { Satir 'model SHA' 'UYARI' 'modeller kurulmadı (-ModelAtla)' }
     else { Satir 'model SHA' 'KIRMIZI' (Son $m.Metin 2) }

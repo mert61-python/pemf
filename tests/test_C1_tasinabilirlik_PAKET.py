@@ -220,8 +220,9 @@ def test_git_ucu(cp, tmp_path):
 def gercek_kilitli_kok(tmp_path: Path) -> Path:
     k = tmp_path / "gk"
     for g in ("tools/python/requirements-lock.txt", "tools/python/requirements-test.txt", "tools/python/requirements-dev.txt",
-              "tools/python/requirements-build.txt", "tools/python/python-surumu.json", "build_tools/myenv-requirements.txt",
-              "requirements-test.txt", "requirements-dev.txt", "requirements.txt", "scripts/ci_sozlesmesi.json"):  # fmt: skip
+              "tools/python/requirements-build.txt", "tools/python/python-surumu.json", "tools/build/myenv-requirements.txt",
+              "requirements-test.txt", "requirements-dev.txt", "requirements.txt", "tools/ci/ci_sozlesmesi.json",
+              "apps/ui/package-lock.json", "apps/web/package-lock.json", "dema-terapi-simülatörü/package-lock.json", "launcher/Cargo.lock"):  # fmt: skip
         (k / g).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(KOK / g, k / g)
     return k
@@ -263,6 +264,10 @@ def test_uret_uctan_uca_ve_tamam_paket_ustune_yazilmaz(cp, gercek_kilitli_kok, t
         "requirements-test.txt",
         "requirements-dev.txt",
         "requirements-build.txt",
+        "npm-ui",
+        "npm-web",
+        "npm-dema",
+        "cargo-launcher",
     }
     assert (
         cp.dogrula(hedef) == [] and paket["dosya"] == 3 and paket["parcalar"][0][0] == f"pemf-cevrimdisi-{sha8}-p1.zip"

@@ -1,4 +1,4 @@
-"""C1 (istem 91 · Y364-6 · Y365 · PLAN-C §e) — kök `kur.ps1` / `test.ps1` + CI TEK KAYNAK (`scripts/ci_sozlesmesi.json`).
+"""C1 (istem 91 · Y364-6 · Y365 · PLAN-C §e) — kök `kur.ps1` / `test.ps1` + CI TEK KAYNAK (`tools/ci/ci_sozlesmesi.json`).
 
 NEDEN: temiz `git clone`'dan tek komutla kurulum (bugüne dek Python'u kuran adım yoktu — bootstrap uyarıp exit 0 dönüyordu) ve CI ile
 AYNI test bayrakları. Kapılar: (1) kur.ps1 ve test.ps1 Windows PowerShell 5.1'de koşar (yeni makinede pwsh 7 yok) — BOM'lu, PS7'ye özgü
@@ -24,7 +24,7 @@ import pytest
 
 KOK = Path(__file__).resolve().parents[1]
 WF = KOK / ".github" / "workflows"
-CI = json.loads((KOK / "scripts" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
+CI = json.loads((KOK / "tools" / "ci" / "ci_sozlesmesi.json").read_text(encoding="utf-8"))
 PS51 = shutil.which("powershell.exe")
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows PowerShell 5.1 yalnız Windows")
 
@@ -154,8 +154,8 @@ def test_kur_ps1_npm_BAG_korumasi_bag_denetimi_npm_cidan_ONCE():
 
 def test_kur_ps1_SadeceDogrula_yazmaz_ve_bagi_gosterir(tmp_path):
     depo = tmp_path / "kok" / "guii"
-    for g in ("kur.ps1", "tools/python/kilit_hashle.py", "tools/python/python-surumu.json", "scripts/ci_sozlesmesi.json",
-              "build_tools/myenv-requirements.txt", "requirements-test.txt", "requirements-dev.txt", "requirements.txt",
+    for g in ("kur.ps1", "tools/python/kilit_hashle.py", "tools/python/python-surumu.json", "tools/ci/ci_sozlesmesi.json",
+              "tools/build/myenv-requirements.txt", "requirements-test.txt", "requirements-dev.txt", "requirements.txt",
               *[f"tools/python/requirements-{k}.txt" for k in ("lock", "test", "dev", "build")]):  # fmt: skip
         (depo / g).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(KOK / g, depo / g)
@@ -175,7 +175,7 @@ def test_kur_ps1_SadeceDogrula_yazmaz_ve_bagi_gosterir(tmp_path):
 
 
 def test_bootstrap_python_yoksa_EYLEM_ve_cikis_1():
-    s = (KOK / "scripts" / "bootstrap.ps1").read_bytes()[3:].decode("utf-8")
+    s = (KOK / "tools" / "dev" / "bootstrap.ps1").read_bytes()[3:].decode("utf-8")
     assert "$script:PythonEksik = $true" in s and s.rstrip().endswith("if ($script:PythonEksik) { exit 1 }")
     assert "Err \"Embedded python yok ($embPy). EYLEM: depo kokunden .\\kur.ps1" in s
 
@@ -186,12 +186,14 @@ def test_kur_ps1_kilitsha8_CRLF_klonda_da_AYNI(tmp_path):
     for g in (
         "kur.ps1",
         "tools/python/python-surumu.json",
-        "scripts/ci_sozlesmesi.json",
+        "tools/ci/ci_sozlesmesi.json",
         *[f"tools/python/requirements-{k}.txt" for k in ("lock", "test", "dev", "build")],
+        *[yol for _etiket, yol, *_ in _kilit_hashle().EK_KILITLER],
     ):
         (depo / g).parent.mkdir(parents=True, exist_ok=True)
         b = (KOK / g).read_bytes()
-        (depo / g).write_bytes(b.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n") if g.endswith(".txt") else b)
+        crlf = g.endswith((".txt", "package-lock.json", ".lock"))
+        (depo / g).write_bytes(b.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n") if crlf else b)
     assert b"\r\n" in (depo / "tools/python/requirements-lock.txt").read_bytes()
     r = _ps(depo / "kur.ps1", "-KilitSha8Yaz")
     assert r.returncode == 0 and r.stdout.strip().splitlines()[-1] == _kilit_hashle().kilitsha8(
@@ -204,7 +206,7 @@ def test_kur_ps1_var_olan_FARKLI_surum_Pythonun_ustune_YAZMAZ(tmp_path):
     depo = tmp_path / "kok" / "guii"
     for g in (
         "kur.ps1",
-        "scripts/ci_sozlesmesi.json",
+        "tools/ci/ci_sozlesmesi.json",
         *[f"tools/python/requirements-{k}.txt" for k in ("lock", "test", "dev", "build")],
     ):
         (depo / g).parent.mkdir(parents=True, exist_ok=True)

@@ -3,17 +3,17 @@
 """C1 (istem 91 · Y364-6 · Y365 · PLAN-C §e) — geliştirici Python ortamının HASH'Lİ kilitleri.
 
 Dört kilit (`tools/python/`), hepsi `ad==sürüm` + `--hash=sha256:…` (pip `--require-hashes`):
-  requirements-lock.txt   ← `build_tools/myenv-requirements.txt` (kurtarma kilidi; birebir aynı küme — CI hâlâ onu okur)
+  requirements-lock.txt   ← `tools/build/myenv-requirements.txt` (kurtarma kilidi; birebir aynı küme — CI hâlâ onu okur)
   requirements-test.txt   ← kök `requirements-test.txt`'in kilit DIŞINDA kalan kapanışı (pytest eklentileri, PyMuPDF …)
   requirements-dev.txt    ← `pre-commit` (+ bağımlılıkları); ruff kilitte
-  requirements-build.txt  ← `setuptools` + `wheel` + ürüne giren kilitsizler (S-C1.3). `Cython` (`build_tools/compile_pyd.py` kod koruması için ŞART)
+  requirements-build.txt  ← `setuptools` + `wheel` + ürüne giren kilitsizler (S-C1.3). `Cython` (`tools/build/compile_pyd.py` kod koruması için ŞART)
                             YC1b'den beri kurtarma kilidinde → requirements-lock.txt'te (C1b, 26-12)
 Hash'ler pip'in kendi indirdiği tekerleklerden (`pip download` → SHA-256 = `pip hash`); yeni bağımlılık yok.
 
 Alt komutlar:
   uret --tekerlek-dizini <dizin>   (AĞ) dört kilidi üretir; tekerlekler dizinde kalır (çevrimdışı paket aynı dizini kullanır)
   denetle                          (ağsız) kilit kuralları — tests/test_C1_*.py ve kur.ps1 çağırır
-  kilitsha8                        dört kilidin birleşik SHA-256'sının ilk 8 hanesi (çevrimdışı paket adı / sürüm eki etiketi)
+  kilitsha8                        Python + npm + cargo kilitlerinin birleşik SHA-256'sının ilk 8 hanesi (çevrimdışı paket adı / sürüm eki etiketi)
   sapma --python <exe> [--kati]    kurulu ↔ kilit: eksik / sürüm farkı KIRMIZI; --kati: kilitsiz fazla paket de KIRMIZI
 Çıkış: 0 temiz · 1 fark / hata (satır satır, EYLEM'li) · 2 kullanım.
 """
@@ -74,11 +74,11 @@ def ayni(a: str, b: str) -> bool:
 def yollar(kok: Path) -> dict[str, Path]:
     d = {k: kok / "tools" / "python" / f"requirements-{k}.txt" for k in KILITLER}
     d["surum"] = kok / "tools" / "python" / "python-surumu.json"
-    d["myenv"] = kok / "build_tools" / "myenv-requirements.txt"
+    d["myenv"] = kok / "tools" / "build" / "myenv-requirements.txt"
     d["kok_test"] = kok / "requirements-test.txt"
     d["kok_dev"] = kok / "requirements-dev.txt"
     d["uretim"] = kok / "requirements.txt"
-    d["ci"] = kok / "scripts" / "ci_sozlesmesi.json"
+    d["ci"] = kok / "tools" / "ci" / "ci_sozlesmesi.json"
     return d
 
 
@@ -206,7 +206,7 @@ BASLIK = """# ÜRETİLDİ — elle düzenleme. Yeniden üret: python tools/pytho
 #   (çevrimiçi: --extra-index-url {torch} · çevrimdışı: --no-index --find-links <paket>\\tekerlekler)
 """
 KAYNAK = {
-    "lock": "build_tools/myenv-requirements.txt (birebir küme)",
+    "lock": "tools/build/myenv-requirements.txt (birebir küme)",
     "test": "requirements-test.txt kapanışının kilit DIŞI kısmı",
     "dev": "requirements-dev.txt (kurulu olanlar) kapanışı",
     "build": "setuptools + wheel (kaynak paket derlemesi) + ürüne giren kilitsizler (S-C1.3)",
@@ -330,12 +330,43 @@ def surum_denetle(y: dict[str, Path]) -> list[str]:
     return hatalar
 
 
+#: K1 (C5, 26-12): çevrimdışı paket npm önbelleği + cargo vendor da taşır → bu kilitler de paket adına katılır; yoksa yalnız `package-lock.json` / `Cargo.lock`
+#: değişince yayın kapısı BAYAT paketi geçirirdi. Özete dosyanın kendisi değil DIŞ paketlerin parmak izleri girer: kendi sürüm numaramız (Cargo.lock'taki
+#: `pemf-*` crate'leri, her yayında artar) paketi bayatlatmaz. Etiket yol DEĞİLDİR: klasör taşınınca (C6) ad değişmez. kur.ps1 `KilitSha8` ile AYNI olmalı.
+#: (etiket, kilit dosyası, parmak izi deseni, dış paket deseni — iki sayı eşit değilse parmak izsiz bağımlılık vardır → hata)
+_NPM = (rb'"integrity": "([^"]+)"', rb'"resolved": "')
+_CARGO = (rb'(?m)^checksum = "([0-9a-f]{64})"', rb"(?m)^source = ")
+EK_KILITLER = (
+    ("npm-ui", "apps/ui/package-lock.json", *_NPM),
+    ("npm-web", "apps/web/package-lock.json", *_NPM),
+    ("npm-dema", "dema-terapi-simülatörü/package-lock.json", *_NPM),
+    ("cargo-launcher", "launcher/Cargo.lock", *_CARGO),
+)
+
+
+def ek_kilit_izleri(kok: Path) -> list[tuple[str, list[bytes]]]:
+    """npm / cargo kilitlerindeki dış paketlerin parmak izleri, dosyadaki sırayla."""
+    out = []
+    for etiket, yol, iz, dis in EK_KILITLER:
+        metin = (kok / yol).read_bytes()
+        izler, adet = re.findall(iz, metin), len(re.findall(dis, metin))
+        if not izler or len(izler) != adet:
+            raise KilitHatasi(
+                f"{yol}: {adet} dış paketin {len(izler)} parmak izi var — çevrimdışı paketin adı içeriğini temsil etmez. "
+                "EYLEM: parmak izsiz (git / yerel yol) bağımlılığı kayıt defteri sürümüyle değiştirin"
+            )
+        out.append((etiket, izler))
+    return out
+
+
 def kilitsha8(kok: Path) -> str:
     y = yollar(kok)
     h = hashlib.sha256()
     for grup in KILITLER:
         h.update(f"requirements-{grup}.txt\n".encode())
         h.update(y[grup].read_bytes().replace(b"\r\n", b"\n"))
+    for etiket, izler in ek_kilit_izleri(kok):
+        h.update(etiket.encode() + b"\n" + b"\n".join(izler) + b"\n")
     return h.hexdigest()[:8]
 
 
