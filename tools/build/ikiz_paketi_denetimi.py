@@ -119,5 +119,5 @@ def main(argv: list[str] | None = None) -> int:
     return 1 if sorun else 0
 
 
-if __name__ == "__main__":  # pragma: no cover — komut satırı girişi
+if __name__ == "__main__":
     sys.exit(main())

@@ -113,6 +113,10 @@ _R243_BASLATICI = {
     "launcher/.cargo/audit.toml",  # R3 (Y740): cargo-audit yapılandırması — tao RUSTSEC-2026-0717 (yalnız Linux / BSD); derlemeye ve ikiliye girmez
 }
 
+#: C5 (istem 91 · Y758): araç klasörleri taşındı; bu iki dosyada YALNIZ yorumdaki yol değişti. İzin koşullu: yorumsuz kod 2.4.2 / 2.4.3
+#: tabanıyla birebir olmalı (`test_KRITIK_C5_yalniz_YORUM…`).
+_C5_YALNIZ_YORUM = {"launcher/core/src/dil.rs", "launcher/core/src/firewall.rs"}
+
 
 def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
     """Bu dalda launcher altında değişen dosyalar Rust TEST dosyaları ya da Y433 dar listesi olmalı (2.4.0 kurucusu donduruldu;
@@ -133,7 +137,7 @@ def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
     if r.returncode != 0:
         pytest.skip(f"yayin/1.9.54 referansı yok (klon / CI): {r.stderr.strip()[:120]}")
     degisen = [s for s in r.stdout.splitlines() if s]
-    izinli = _Y433_GI3_BASLATICI | _R241_BASLATICI | _R242_BASLATICI | _R243_BASLATICI
+    izinli = _Y433_GI3_BASLATICI | _R241_BASLATICI | _R242_BASLATICI | _R243_BASLATICI | _C5_YALNIZ_YORUM
     disarida = [s for s in degisen if not s.startswith("launcher/core/tests/") and s not in izinli]
     assert not disarida, f"başlatıcı ÜRÜN kodu Y433 / R241 listesi DIŞINDA değişti: {disarida}"
 
@@ -178,11 +182,22 @@ def test_KRITIK_INC_C25_2_4_3_baslatici_degisiklikleri_KENDI_tabanindan_DAR_list
         f"2.4.2 yayın commit'i ({_R243_TABAN[:8]}) git'te yok (sığ klon mu?): {r.stderr.strip()[:200]}"
     )
     degisen = [s for s in r.stdout.splitlines() if s and not s.startswith("launcher/core/tests/")]
-    disarida = [s for s in degisen if s not in _R243_KENDI_TABANINDAN]
+    disarida = [s for s in degisen if s not in _R243_KENDI_TABANINDAN and s not in _C5_YALNIZ_YORUM]
     assert not disarida, (
         f"INC-C-25: 2.4.3'te başlatıcı ürün dosyası DAR liste dışında değişti (gerekçesiyle ekle): {disarida}"
     )
     assert all(len(g) >= 10 for g in _R243_KENDI_TABANINDAN.values()), "gerekçesiz satır"
+
+
+@pytest.mark.parametrize("dosya", sorted(_C5_YALNIZ_YORUM))
+def test_KRITIK_C5_yalniz_YORUM_degisen_baslatici_dosyasinin_KODU_AYNI(pyt, dosya):
+    """Dar listedeki C5 izni kod değişikliğini GİZLEYEMEZ: yorumsuz metin `_R243_TABAN` (yayındaki 2.4.2) ile birebir."""
+    r = subprocess.run(["git", "show", f"{_R243_TABAN}:{dosya}"], cwd=KOK, capture_output=True, timeout=60)
+    assert r.returncode == 0, f"{_R243_TABAN[:8]}:{dosya} okunamadı (sığ klon mu?): {r.stderr[:200]!r}"
+    eski, yeni = r.stdout.decode("utf-8"), (KOK / dosya).read_text(encoding="utf-8")
+    assert pyt.rust_yorumsuz(yeni).splitlines() == pyt.rust_yorumsuz(eski).splitlines(), (
+        f"{dosya}: C5 izni yalnız yorum içindi, KOD değişmiş — maddesiyle bir sonraki sürümün dar listesine yazın"
+    )
 
 
 def test_rust_yorum_soyucu_tam_satir_yorumlari_atar(pyt):

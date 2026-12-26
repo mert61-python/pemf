@@ -4,7 +4,8 @@
 Sahip kararı Y242: ölü kod SİLİNİR; gerçekten test edilemeyen satır yalnız GEREKÇELİ etiketle kapsam dışı bırakılır:
 `# pragma: no cover — <ETİKET>: <neden>`, ETİKET ∈ {DONANIM, DONMUS, YONETICI, BULUT, SAVUNMA, PLATFORM, ULASILAMAZ}.
 Test yazılabilen satıra etiket YASAK — bu yüzden liste SABİT: yeni etiket (sayı artışı), gerekçesiz / bilinmeyen etiketli pragma,
-eski biçimli pragma → KIRMIZI. Kapı ürün kodunun tamamını tarar (backend + ai + pemf_gui + tools; testler hariç).
+eski biçimli pragma → KIRMIZI. Kapı ürün kodunun tamamını tarar (backend + ai + pemf_gui + tools; testler hariç). C5'ten beri `tools`
+derleme / CI araçlarını da içerir: onlar kapsamda ÖLÇÜLMEZ, etiket taşımazlar.
 Ayrıca coverage.py'nin KENDİ ayrıştırıcısıyla her etiketin gerçekten dışarıda bıraktığı satırlar ölçülür (etiket blok başındaysa
 blok da dışarıda — yanlış satıra konan etiket kör kalmasın).
 """

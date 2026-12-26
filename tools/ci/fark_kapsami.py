@@ -5,7 +5,7 @@
 NEDEN: kapsam tabanı (`tests/kapsam_tabani.json`) paket TOPLAMINI kilitler; ama büyük bir pakette yeni eklenen testsiz 20 satır toplamı
 ancak 0,05 puan düşürür ve yuvarlamada kaybolabilir. Bu kapı dalın DEĞİŞTİRDİĞİ satırlara bakar: rapordaki (ölçülen) bir satır değiştiyse
 ve hiç koşmadıysa → KIRMIZI. Bilinçli açık kalan kol (CLAUDE.md "Test kapsamı" madde 3) kodda gerekçeli etiketle ölçümden çıkar
-(`# pragma: no cover — <neden>` / `/* istanbul ignore next — <neden> */` / `LCOV_EXCL_LINE`) → rapora hiç girmez, sayılmaz.
+(`pragma: no cover — <neden>` yorumu / `/* istanbul ignore next — <neden> */` / `LCOV_EXCL_LINE`) → rapora hiç girmez, sayılmaz.
 
 RAPORLAR (birden çok verilebilir; her biri kendi kökünden çözülür):
     --covjson coverage.json[:<kök>]    coverage.py JSON (`tools/ci/kapsam_tabani_kapisi.py --json`) — yollar <kök>'e göre, TEK anlamlı

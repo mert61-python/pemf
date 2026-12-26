@@ -282,7 +282,7 @@ def menuye_git(js, ek: str, bekle=None) -> bool:
 
 def tara(
     url: str, ekranlar: list[str], cikti: Path, boyutlar: list[tuple[str, int, int]] = BOYUTLAR
-) -> list[dict]:  # pragma: no cover — gerçek başsız tarayıcı (kum243 ölçümünde koşar)
+) -> list[dict]:  # gerçek başsız tarayıcı (kum243 ölçümünde koşar)
     import base64
     import shutil
     import subprocess
@@ -402,7 +402,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.olcum:
         olcumler = json.loads(Path(a.olcum).read_text(encoding="utf-8"))
-    elif a.url:  # pragma: no cover — gerçek tarayıcı kolu
+    elif a.url:  # gerçek tarayıcı kolu
         cikti = Path(a.cikti)
         cikti.mkdir(parents=True, exist_ok=True)
         try:
@@ -439,5 +439,5 @@ def main(argv: list[str] | None = None) -> int:
     return 1 if yeni else 0
 
 
-if __name__ == "__main__":  # pragma: no cover — betik girişi
+if __name__ == "__main__":
     sys.exit(main())

@@ -12,10 +12,13 @@ OLMADIĞI betiğin AST'sinden ölçülür.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import capraz
 import pytest
 from test_setup_services_firewall_kaniti import PS1, PWSH, _extract_function, _ps_lit, _pwsh_file  # noqa: F401 — aparat
+
+KOK = Path(__file__).resolve().parents[1]
 
 pytestmark = pytest.mark.skipif(
     (PWSH is None) and not capraz.ZORUNLU, reason="pwsh (PowerShell 7) yok — PS işlevi koşturulamaz"
@@ -85,5 +88,5 @@ def test_KRITIK_D3_07_cagri_PROFIL_KOSULUNA_bagli_degil_ve_DOGRULANDI_dan_ONCE_d
 
 @pytest.mark.parametrize("profil", ["device.env", "server.env", "staging.env"])
 def test_KRITIK_D3_07_uc_profil_de_AT_REST_ister(profil):
-    satir = [s.strip() for s in (PS1.parents[1] / "infra" / "deploy" / profil).read_text(encoding="utf-8").splitlines()]
+    satir = [s.strip() for s in (KOK / "infra" / "deploy" / profil).read_text(encoding="utf-8").splitlines()]
     assert "PEMF_ENCRYPT_AT_REST=1" in satir, f"{profil} PEMF_ENCRYPT_AT_REST=1 taşımıyor"
