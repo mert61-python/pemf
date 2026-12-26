@@ -74,9 +74,13 @@ def test_GERCEK_mediapipe_PyPI_disi_tekerlegi_kilitte(kh):
 
 
 def test_kilitsha8_satir_sonundan_bagimsiz_icerige_duyarli(kh, sahte_kok):
-    a = kh.kilitsha8(sahte_kok)
     y = sahte_kok / "tools/python/requirements-dev.txt"
-    y.write_bytes(y.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+    lf = y.read_bytes().replace(
+        b"\r\n", b"\n"
+    )  # başlangıç satır sonu depo ayarına bağlı olmasın (autocrlf klonu zaten CRLF)
+    y.write_bytes(lf)
+    a = kh.kilitsha8(sahte_kok)
+    y.write_bytes(lf.replace(b"\n", b"\r\n"))
     assert kh.kilitsha8(sahte_kok) == a
     _degistir(y, "pre-commit==", "pre-commit===")
     assert kh.kilitsha8(sahte_kok) != a

@@ -25,7 +25,7 @@
  "pth": "python310._pth içinde '#import site' → 'import site' (Lib\\site-packages açılır)",
  "torch_dizini": "https://download.pytorch.org/whl/cpu",
  "pypi_disi": {
-  "aciklama": "Kilitteki sürümü PyPI'den KALKMIŞ paketler (04-12 ölçüldü: https://pypi.org/pypi/<ad>/<sürüm>/json → 404). Tek kaynak çevrimdışı paket (tekerlekler\\) — internetli kur.ps1 bunlarda DURUR ve -Kaynak ister. CI bugün bu paketi yalnız actions/setup-python pip önbelleğinden alıyor olmalı (kilit dosyası değişip önbellek anahtarı dönerse backend işi KIRMIZI).",
+  "aciklama": "Kilitteki sürümü PyPI'den KALKMIŞ paketler (04-12 ölçüldü: https://pypi.org/pypi/<ad>/<sürüm>/json → 404). Tek kaynak çevrimdışı paket (tekerlekler\\) — internetli kur.ps1 bunlarda DURUR ve -Kaynak ister. CI tekerleği özel depodaki `ci-tekerlekler-2026-12-05` sürümünden indirir, SHA-256'sını doğrular ve `pip --find-links` ile kurar (Y429, .github/workflows/tests.yml).",
   "mediapipe": {
    "surum": "0.10.9",
    "dosya": "mediapipe-0.10.9-cp310-cp310-win_amd64.whl",
