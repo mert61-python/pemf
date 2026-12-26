@@ -126,7 +126,8 @@ yalnız sürüm dosyası).
 
 ## app 2.4.3 — 2026-12-26 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.3 bölümünde)
 
-Paket kimliği manifestle yazılır. Tek-parça `base.zip` YAYINLANMADI.
+Paket kimliği (`buildId` — zip sha 12 hane; içerik kimliği `icerik`[:12] ayrı): `6ce7a3d0514d` · içerik kimliği `57ebaf157b6d`.
+Tek-parça `base.zip` YAYINLANMADI. Model paketleri DEĞİŞMEDİ (Veteriner client-app-v2.4.2, Araştırma client-app-v2.4.2; URL korunur — güncellemede yeniden inmez). Bağımlılık katmanı DEĞİŞMEDİ (`5bf8741e237d`, URL korunur).
 
 ## launcher 2.4.2 — 2026-12-21 · app 2.4.2 · mobile 2.4.2
 

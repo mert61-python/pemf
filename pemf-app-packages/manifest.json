@@ -1,16 +1,14 @@
 {
   "schema": 2,
-  "version": "2.4.2",
-  "tag": "client-app-v2.4.2",
-  "notes": "Telefonu her cihazla bir kez yeniden eşleştirin; cihazın Wi-Fi'sine (PEMF-Gateway) yeni parolayla bağlanın — parola cihaz ekranında Ana Ekran › Sistem Durumu'nda yazar (görünmüyorsa PEMF Vet Client'ı kapatıp yeniden açın). AI Pro kayıptan sonra duraklatılır: Sürdür ya da Bitir seçilir.",
-  "notes_en": "Pair the phone once again with each device; connect to the device Wi-Fi (PEMF-Gateway) with the new password, shown on the device screen under Home > System Status (if it is not there, close PEMF Vet Client and open it again). After a loss AI Pro is paused: choose Resume or End.",
+  "version": "2.4.3",
+  "tag": "client-app-v2.4.3",
   "runtimes": {},
   "layers": {
     "win-x64": {
       "app": {
-        "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.2/base-app.zip",
-        "sha256": "e05519c72b27ed40df2c9feb69fef59a559cc072d426c456dadbc0d8041046cc",
-        "size": 85573281,
+        "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.3/base-app.zip",
+        "sha256": "6ce7a3d0514d3222f6af7355107e9625ba9c3c020754e5612b53d16aa0b84693",
+        "size": 86049919,
         "kind": "zip"
       },
       "deps": {
@@ -76,24 +74,26 @@
   "_layers_note": "KATMANLI PAKET (2026-08-08): client >=1.9.13 'layers' bolumunu OKUR ve tek parca 'runtimes'i YOK SAYAR. Siradan bir surumde yalniz base-app.zip (~71 MB) iner; base-deps.zip (~1,19 GB) yalniz bagimliliklar degisince yenilenir. 'runtimes'/'base' girdileri ESKI launcher'lar (<=1.9.12) icin DURUYOR ve o yayindaki base.zip'i gosterir — DOKUNMAYIN, silerseniz eski client'lar kurulum yapamaz. Eski client acilista zaten kendini gunceller, sonra katmanli yola gecer.",
   "_rollout_note": "GERI CEKME ANAHTARI: layers.<platform>.rollout = 0-100 (varsayilan 100 = herkes). Bozuk bir yayin fark edilirse 0 yazip manifest'i yeniden yukleyin — henuz guncellememis HICBIR cihaz almaz. Kademeli acmak icin once 10, sonra 50, sonra 100. Cihaz dilimi kurulum kimliginden turer, KARARLIDIR (ayni cihaz zaman icinde zipilamaz).",
   "launcher": {
-    "version": "2.4.2",
-    "url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.2/PEMFVetClient-Setup.exe",
-    "installer_url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.2/PEMFVetClient-Setup-2.4.2.exe",
-    "sha256": "2910e5a8d7ca205088a217d9f3223ad09953d72e6c33a8bce88524a101320558",
-    "size": 302314208,
+    "version": "2.4.3",
+    "url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.3/PEMFVetClient-Setup.exe",
+    "installer_url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.3/PEMFVetClient-Setup-2.4.3.exe",
+    "sha256": "ad20585c817e502b6820ef5167d14b99219efef4d14dcdf9870c361140272eb4",
+    "size": 302418391,
     "rollout": 100,
-    "notes": "İnternet varken \"Güncel paket listesi alınamadı\" demez; Depolama satırı paket listesi geç gelse de doğru.",
-    "notes_en": "With an internet connection it no longer says \"The current package list could not be fetched\"; the Storage line is correct even when the package list arrives late."
+    "notes": "Onarma, kaldırma ve depolama artık Ayarlar altında. Duraklatılan indirme Devam et ile sürer, İptal önce sorar. Güncellemeden sonra pencere açılana dek bekleme yazısı görünür.",
+    "notes_en": "Repair, uninstall and storage are now under Settings. A paused download continues with Resume; Cancel asks first. After an update a waiting message stays until the window opens."
   },
   "mobile": {
     "android": {
-      "version": "2.4.2",
-      "versionCode": 47,
-      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.2/PEMF_Vet_Mobil-2.4.2.apk",
-      "sha256": "60e290403b137011ba994f957c6cc9c8bc39507f877395595b897860e9e285e7",
-      "size": 129514807,
-      "notes": "Bilgisayardaki PEMF 2.4.2 ile gelen değişiklikler telefonda da: cihaz başına eşleşme (cihazlar arasında geçişte yeniden kod istenmez; her cihazla bir kez yeniden eşleştirin), eşleşirken telefonun adı gönderilir, eşleştirme penceresinde klavye kod alanını örtmez, eşleşmemişken Hastalar'da doğru ileti, AI Pro ekranlarındaki yeni iletiler (duraklatma, Sürdür / Bitir, uyarılar).",
-      "notes_en": "Changes that come with PEMF 2.4.2 on the computer are on the phone too: pairing per device (switching between devices no longer asks for a code; pair once again with each device), the phone name is sent when pairing, the keyboard no longer covers the code field in the pairing window, the right message in Patients while not paired, and the new messages on the AI Pro screens (pause, Resume / End, warnings)."
+      "version": "2.4.3",
+      "versionCode": 48,
+      "url": "https://github.com/mert61-python/pemf-update/releases/download/client-app-v2.4.3/PEMF_Vet_Mobil-2.4.3.apk",
+      "sha256": "0e13236164f2f8010c6546b1630a404d8913ff396c9a9652b27cffc03101d200",
+      "size": 130812346,
+      "notes": "Hasta düzenlemeden önce bilgisayardaki PEMF Vet'i de 2.4.3'e güncelleyin; bilgisayar eski sürümdeyken telefondan düzenlemek öteki bilgileri silmeyi sürdürür. Bilgisayardaki PEMF 2.4.3 ile gelen değişiklikler telefonda da: yeni adlar (\"Seans\", \"Geçmiş\"; Yapay zekâ ve Ayarlar \"Daha Fazla\"da), sade ekranlar, adım adım Tanıtımlar, Wi-Fi'ye karekodla bağlanma. Eşleşme güncellemeden sonra sürer. Seans sürerken ACİL DURDUR kaydırmadan görünür. Eşleştirme penceresi sadeleşti: yalnız kod yazılıyor. \"Cihaza Bağlan\" artık klavyenin üstünde kalır. Telefon bildirimleri: seans, ACİL DURDUR ve analiz haberleri; telefon kilitliyken, uygulama kapalıyken ya da bir süredir arkadayken gelmeyebilir, süren seansı cihazın başında izleyin. Sürüm farkı bandında \"Güncelle\" düğmesi. Yazı boyutu değişince uygulama baştan başlamaz. Telefon güncellenene dek ACİL DURDUR kilidini açan düğme telefonda \"Sıfırla\" adını taşır; yeni adı \"Kilidi aç\".",
+      "notes_en": "Before editing a patient, update PEMF Vet on the computer to 2.4.3 too; while the computer is on an older version, editing from the phone keeps erasing the other details. Changes that come with PEMF 2.4.3 on the computer are on the phone too: new names (\"Session\", \"History\"; AI and Settings are under \"More\"), simpler screens, step-by-step Tours, connecting to the Wi-Fi with a QR code. Pairing stays after the update. EMERGENCY STOP is visible during a session without scrolling. The pairing window is simpler: you only type the code. \"Connect to Device\" now stays above the keyboard. Phone notifications: session, EMERGENCY STOP and analysis alerts; they may not arrive while the phone is locked, or when the app is closed or has been in the background for a while, so watch a running session at the device. An \"Update\" button in the version banner. Changing the font size no longer restarts the app. Until the phone is updated, the button that releases the EMERGENCY STOP lock is called \"Reset\" on the phone; its new name is \"Unlock\"."
     }
-  }
+  },
+  "notes": "ÖNEMLİ: 2.4.3'ten önce düzenlediğiniz hasta kartlarını kontrol edin; ad, tür, yaş, kilo, sahip silinmiş olabilir. Güncellemeden sonra cihaz Wi-Fi'sinin parolası bir kez değişir: telefonu cihaz ekranındaki karekodla yeniden bağlayın. Eşleşme sürer.",
+  "notes_en": "IMPORTANT: check patient cards you edited before 2.4.3; name, species, age, weight, owner may have been erased. After the update the device Wi-Fi password changes once: reconnect the phone with the QR code on the device screen. Pairing stays."
 }
