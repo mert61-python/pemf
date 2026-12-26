@@ -6,7 +6,7 @@
 kalıcılaşmıyordu. Arayüz `!ok` yanıtta notu tutup gerekçeyi zaten gösteriyor — kusur yalnız backend'in başarı demesi.
 Kapı GERÇEK kilitle: ikinci bir bağlantı `BEGIN EXCLUSIVE` ile yazma kilidini `busy_timeout`'tan (5 sn) uzun tutar (WAL —
 okumalar sürer); GERÇEK `TreatmentHistoryDB`, GERÇEK `POST /api/session/notes`; not SQL ile okunur.
-Arayüz yarısı: `apps/ui/src/components/domain/__tests__/ObservationNotesModal.D215.yazilamadi.web.test.tsx` bu dosyanın
+Arayüz yarısı: `frontend/ui/src/components/domain/__tests__/ObservationNotesModal.D215.yazilamadi.web.test.tsx` bu dosyanın
 ürettiği fikstürü okur (`D215_FIKSTUR_YAZ=1` ile yenilenir; bayatlarsa tazelik kapısı KIRMIZI).
 """
 
@@ -23,7 +23,15 @@ from fastapi.testclient import TestClient
 
 _KOK = Path(__file__).resolve().parents[1]
 _FIKSTUR = (
-    _KOK / "apps" / "ui" / "src" / "components" / "domain" / "__tests__" / "__fixtures__" / "notYazilamadi.D215.json"
+    _KOK
+    / "frontend"
+    / "ui"
+    / "src"
+    / "components"
+    / "domain"
+    / "__tests__"
+    / "__fixtures__"
+    / "notYazilamadi.D215.json"
 )
 NOT = "Sakinleşti — D215 gözlem notu"
 

@@ -7,8 +7,8 @@ analizi. Sebep: yapay zekâ analizleri klinik bilgisayarında ÇALIŞIYOR; "sunu
 beklersiniz" vaadinin karşılığı yoktu. Jeton ölçülebilir ve dürüstçe anlatılabilir bir birimdir.
 
   · Şema/uzlaştırma : database/supabase_jetonlar.sql (atomik `jeton_tuket` RPC + defter)
-  · Uç              : apps/web/api/tokens.ts (bakiye + tüketim, idempotans zorunlu)
-  · Kullanıcı metni : apps/web/src/config.ts::JETON (maliyet tablosu TEK KAYNAK)
+  · Uç              : frontend/web/api/tokens.ts (bakiye + tüketim, idempotans zorunlu)
+  · Kullanıcı metni : frontend/web/src/config.ts::JETON (maliyet tablosu TEK KAYNAK)
 
 ╔══════════════════════════════════════════════════════════════════════════════════════════╗
 ║ ⚠️ TIBBİ CİHAZ GÜVENLİĞİ — PAZARLIK EDİLEMEZ                                             ║
@@ -94,7 +94,7 @@ JETON_ENFORCED: bool = JETON_SAHIP_ACIK and _flag("PEMF_JETON_ENFORCED", False)
 # eşzamanlı analizler tavanı ayrımla (S-SGI.3 deseni, anahtar `borc:<sahip>`) paylaşır: kural "borç + ayrılmış < tavan".
 BORC_TAVANI: int = max(0, _sayi("PEMF_JETON_BORC_TAVANI", 300))
 
-# ⚠️ TEK KAYNAK EŞLEŞMESİ: bu tablo `apps/web/src/config.ts::JETON.maliyet` ile BİREBİR
+# ⚠️ TEK KAYNAK EŞLEŞMESİ: bu tablo `frontend/web/src/config.ts::JETON.maliyet` ile BİREBİR
 # aynı olmalıdır — kullanıcı sitede "1 jeton" okuyup cihazda 3 harcarsa güven biter.
 # `tests/test_jeton_yoneticisi.py::test_KARSIT_KANIT_maliyet_tablosu_WEB_ile_AYNI` kilitler.
 MALIYET: dict[str, int] = {

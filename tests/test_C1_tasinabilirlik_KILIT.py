@@ -40,7 +40,7 @@ def sahte_kok(tmp_path: Path) -> Path:
     for g in ("tools/python/requirements-lock.txt", "tools/python/requirements-test.txt", "tools/python/requirements-dev.txt",
               "tools/python/requirements-build.txt", "tools/python/python-surumu.json", "tools/build/myenv-requirements.txt",
               "requirements-test.txt", "requirements-dev.txt", "requirements.txt", "tools/ci/ci_sozlesmesi.json",
-              "apps/ui/package-lock.json", "apps/web/package-lock.json", "dema-terapi-simülatörü/package-lock.json", "launcher/Cargo.lock"):  # fmt: skip
+              "frontend/ui/package-lock.json", "frontend/web/package-lock.json", "frontend/dema-simulator/package-lock.json", "launcher/Cargo.lock"):  # fmt: skip
         (tmp_path / g).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(KOK / g, tmp_path / g)
     return tmp_path
@@ -101,9 +101,9 @@ def _iz_degistir(yol: Path, desen: str) -> None:
 @pytest.mark.parametrize(
     ("yol", "desen"),
     [
-        ("apps/ui/package-lock.json", r'"integrity": "[^"]+"'),
-        ("apps/web/package-lock.json", r'"integrity": "[^"]+"'),
-        ("dema-terapi-simülatörü/package-lock.json", r'"integrity": "[^"]+"'),
+        ("frontend/ui/package-lock.json", r'"integrity": "[^"]+"'),
+        ("frontend/web/package-lock.json", r'"integrity": "[^"]+"'),
+        ("frontend/dema-simulator/package-lock.json", r'"integrity": "[^"]+"'),
         ("launcher/Cargo.lock", r'(?m)^checksum = "[0-9a-f]{64}"'),
     ],
 )
@@ -136,9 +136,9 @@ def test_K1_paketin_BUTUN_npm_projeleri_ozette(kh):
 
 
 def test_K1_parmak_izsiz_bagimlilik_HATA(kh, sahte_kok):
-    y = sahte_kok / "apps/web/package-lock.json"
+    y = sahte_kok / "frontend/web/package-lock.json"
     _degistir(y, '"integrity": "', '"integrityYok": "')
-    with pytest.raises(kh.KilitHatasi, match="apps/web/package-lock.json.*EYLEM"):
+    with pytest.raises(kh.KilitHatasi, match="frontend/web/package-lock.json.*EYLEM"):
         kh.kilitsha8(sahte_kok)
 
 

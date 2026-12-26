@@ -40,7 +40,7 @@ def test_KAPI_arastirma_modulleri_ARAYUZUN_modul_tablosuyla_AYNI():
     (eski — `mode`suz — AI kaydının profili bu kümeden türetilir; ayrışırsa eski kayıt yanlış profilde görünür)."""
     from utils.profil import ARASTIRMA_AI_MODULLERI
 
-    kaynak = (KOK / "apps/ui/src/screens/AiHubScreen.tsx").read_text(encoding="utf-8")
+    kaynak = (KOK / "frontend/ui/src/screens/AiHubScreen.tsx").read_text(encoding="utf-8")
     # SGI-1.5: tablo bloğu ayrı okunur ve girdi çok satıra yayılsa da yakalanır; blokta geçen HER `id:` ayrıştırılmış olmalı (biçim
     # değişikliği bir girdiyi sessizce dışarıda bırakırsa kapı kör kalmasın — eskiden tek satır deseni + `>= 10` alt sınırı vardı).
     blok = re.search(r"const ALL_MODULES\b.*?=\s*\[(.*?)\n\s*\];", kaynak, re.S)
@@ -60,21 +60,21 @@ def test_KAPI_ISTEMCI_KOLU_profil_degisince_BASLIK_esZamanli_ve_ACIK_EKRAN_yenid
     uyguluyor; istemci kolu iki koşula bağlı: (1) `setUserMode` başlığı state'ten ÖNCE ve eşzamanlı günceller (profil seçildikten hemen
     sonra açılan ekranın ilk isteği yeni profille gider); (2) `MainRouter` ekran anahtarı PROFİLİ içerir — kabuk menüsü profili yerinde
     değiştirir, anahtar yalnız rota iken aynı rotadaki ekran yeniden kurulmuyor ve önceki profilin listesi kalıyordu. Davranış kapısı
-    (gerçek sağlayıcı + gerçek başlık + yeniden kurulum): `apps/ui/src/__tests__/MainRouter.Y339.profilDegisinceEkranYenidenKurulur.test.tsx`."""
-    baglam = (KOK / "apps/ui/src/context/UserModeContext.tsx").read_text(encoding="utf-8")
+    (gerçek sağlayıcı + gerçek başlık + yeniden kurulum): `frontend/ui/src/__tests__/MainRouter.Y339.profilDegisinceEkranYenidenKurulur.test.tsx`."""
+    baglam = (KOK / "frontend/ui/src/context/UserModeContext.tsx").read_text(encoding="utf-8")
     govde = re.search(r"const setUserMode = useCallback\(\(mode: UserMode\) => \{(.*?)\}, \[\]\);", baglam, re.S)
     assert govde, "setUserMode gövdesi bulunamadı — kapı kör"
     satirlar = [s.strip() for s in govde.group(1).splitlines() if s.strip()]
     assert satirlar[:2] == ["setProfilBasligi(mode);", "setUserModeState(mode);"], (
         f"profil başlığı state'ten ÖNCE ve eşzamanlı güncellenmiyor: {satirlar}"
     )
-    uygulama = (KOK / "apps/ui/src/PemfApp.tsx").read_text(encoding="utf-8")
+    uygulama = (KOK / "frontend/ui/src/PemfApp.tsx").read_text(encoding="utf-8")
     anahtar = re.search(r"<ErrorBoundary key=\{(.*?)\}>", uygulama)
     assert anahtar, "MainRouter ekran sınırının anahtarı bulunamadı — kapı kör"
     assert "userMode" in anahtar.group(1) and "effectiveRoute" in anahtar.group(1), (
         f"ekran anahtarı profili içermiyor (profil değişince açık ekran eski profilin listesini gösterir): key={anahtar.group(1)}"
     )
-    assert (KOK / "apps/ui/src/__tests__/MainRouter.Y339.profilDegisinceEkranYenidenKurulur.test.tsx").is_file()
+    assert (KOK / "frontend/ui/src/__tests__/MainRouter.Y339.profilDegisinceEkranYenidenKurulur.test.tsx").is_file()
 
 
 def test_KAPI_arastirma_AI_Pro_onekleri_saglayici_adlariyla_AYNI():

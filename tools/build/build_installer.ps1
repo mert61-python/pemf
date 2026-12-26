@@ -240,39 +240,40 @@ if (Test-Path $BuildDir) {
 # --- Adim 4.5: React Web Export ---
 Write-Step "React Frontend Web Export"
 
-# ⚠️ TEK KAYNAK = `apps/ui/` (2026-08-15). Eskiden burada "frontend" yaziyordu ve `guii/` altinda
-# AYNI deponun (pemf-frontend.git) IKI ayri klonu duruyordu: `apps/ui/` (gelistirilen) ve
+# ⚠️ TEK KAYNAK = `frontend/ui/` (2026-08-15 `pf/` → 09-18 `apps/ui/` → C6 `frontend/ui/`). 08-15'ten once burada kok "frontend"
+# yaziyordu ve `guii/` altinda AYNI deponun (pemf-frontend.git) IKI ayri klonu duruyordu: `pf/` (gelistirilen) ve
 # `frontend/` (build'in okudugu). Ikisi de .gitignore'da oldugu icin ayrisma GORUNMUYORDU.
 # Olculdu: `frontend/` 15 commit GERIDE idi -> arayuz degisiklikleri masaustu paketine HIC
-# ULASMIYORDU (dogrulanan ornek: web'de canli ses kaydi coken hata `apps/ui/`de duzeltildi ama
+# ULASMIYORDU (dogrulanan ornek: web'de canli ses kaydi coken hata `pf/`de duzeltildi ama
 # paket eski agactan uretiliyordu). Ikinci klon kaldirildi; tekrar olusmasi
 # tests/test_frontend_tek_kaynak.py ile kilitlendi.
-$FrontendDir = Join-Path $ProjectRoot "apps/ui"
+# === PEMF-WEB-CIKTISI-BASI === (test cipasi: tests/test_installer_frontend_aynalama.py)
+$FrontendDir = Join-Path $ProjectRoot "frontend/ui"
 
 if ($env:PEMF_SKIP_FRONTEND -eq '1') {
-    # Web UI (apps/ui/) DEGISMEDIGINDE re-export'u ATLA: onceden saglanan frontend\dist KULLANILIR.
+    # Web UI (frontend/ui/) DEGISMEDIGINDE re-export'u ATLA: onceden saglanan frontend\ui\dist KULLANILIR.
     # (Expo deps kurulumu gerekmez; frozen backend'e mevcut web UI baked kalir. Asagidaki
     # dogrulama HER IKI yolda da calisir -> gecersiz/eksik dist yine yakalanir.)
-    Write-OK "Frontend export ATLANDI (PEMF_SKIP_FRONTEND=1) - mevcut frontend\dist kullaniliyor."
+    Write-OK "Frontend export ATLANDI (PEMF_SKIP_FRONTEND=1) - mevcut frontend\ui\dist kullaniliyor."
 } else {
-    # GERCEK web-UI kaynagi = apps/ui\ (Expo app; export:web + typecheck scriptleri var). Eski BOS guii\frontend\
-    # (git'te hic yoktu = leftover build-yolu) yerine apps/ui\'den export edilir; cikti (apps/ui\dist) kanonik
-    # frontend\dist'e kopyalanir (PyInstaller spec frontend\dist'i bundle'lar).
-    $PfDir = Join-Path $ProjectRoot "apps/ui"
-    if (-not (Test-Path (Join-Path $PfDir "package.json"))) { Write-Fail "apps/ui\ (web-UI kaynagi) bulunamadi!" }
+    # GERCEK web-UI kaynagi = frontend/ui\ (Expo app; export:web + typecheck scriptleri var). Cikti frontend\ui\dist'te KALIR:
+    # spec oradan paketler, build_backend_exe.ps1 -SkipWeb orayi denetler. C6: kok frontend\dist aynasi KALKTI (2026-08-17'de bu
+    # aynalama adimi taze export'u siliyordu; kaynak == hedef istisnasiyla duruyordu).
+    $PfDir = Join-Path $ProjectRoot "frontend/ui"
+    if (-not (Test-Path (Join-Path $PfDir "package.json"))) { Write-Fail "frontend/ui\ (web-UI kaynagi) bulunamadi!" }
     Push-Location $PfDir
     try {
         $PfDist = Join-Path $PfDir "dist"
         if (Test-Path $PfDist) {
-            Write-Host "  Eski apps/ui\dist temizleniyor..." -ForegroundColor DarkGray
+            Write-Host "  Eski frontend/ui\dist temizleniyor..." -ForegroundColor DarkGray
             Remove-Item $PfDist -Recurse -Force
         }
 
-        Invoke-NpmCleanInstall -Label "Frontend (apps/ui)"
+        Invoke-NpmCleanInstall -Label "Frontend (frontend/ui)"
 
         Write-Host "  Typecheck calistiriliyor (npm run typecheck)..." -ForegroundColor DarkGray
         & npm run typecheck
-        if ($LASTEXITCODE -ne 0) { Write-Fail "npm run typecheck basarisiz! (apps/ui TypeScript hatalarini duzeltin)" }
+        if ($LASTEXITCODE -ne 0) { Write-Fail "npm run typecheck basarisiz! (frontend/ui TypeScript hatalarini duzeltin)" }
 
         Write-Host "  Expo Web Export aliniyor (export:web = expo export + postexport-web patcher)..." -ForegroundColor DarkGray
         $env:EXPO_ROUTER_DISABLE_RN_NAVIGATION_CHECK = "1"
@@ -281,40 +282,11 @@ if ($env:PEMF_SKIP_FRONTEND -eq '1') {
     } finally {
         Pop-Location
     }
-
-    # === PEMF-AYNALAMA-BASI === (test cipasi: tests/test_installer_frontend_aynalama.py)
-    # apps/ui\dist -> frontend\dist (PyInstaller'in bekledigi kanonik konum)
-    #
-    # DENETIM 2026-08-17: 2026-08-15 "tek kaynak" degisikliginden beri $FrontendDir ve $PfDir
-    # AYNI dizini (apps/ui) gosteriyor. Asagidaki Remove-Item TAZE export edilen apps/ui\dist'i SILIYOR,
-    # ardindan Copy-Item kaynagi bulamiyor ("Cannot find path ...\apps/ui\dist") ve
-    # $ErrorActionPreference='Stop' yuzunden Inno installer build'i VARSAYILAN yolda COKUYORDU
-    # (yalniz PEMF_SKIP_FRONTEND=1 ile derlenebiliyordu). Ustelik apps/ui\dist silinmis kaldigi icin
-    # sonraki backend build'i de etkileniyordu.
-    #
-    # Aynalama bu haliyle GEREKSIZDIR: PEMF_Backend_onedir.spec web arayuzunu DOGRUDAN apps/ui/dist'ten
-    # paketliyor (yayinlanan base-app.zip ile dogrulandi: frontend\dist\version.json diskte VAR ama
-    # zip'te YOK). Yine de kod KALDIRILMIYOR — $FrontendDir bir gun yeniden ayri bir dizine donerse
-    # (baska bir paketleyici kanonik frontend\dist beklerse) yol calismaya devam etsin.
-    #
-    # Kilit: tests/test_installer_frontend_aynalama.py — blogu GERCEKTEN kosturur (grep DEGIL).
-    $FrontendDistDir = Join-Path $FrontendDir "dist"
-    $PfDistDir       = Join-Path $PfDir "dist"
-    $AyniYer = ([IO.Path]::GetFullPath($PfDistDir).TrimEnd('\')) -ieq ([IO.Path]::GetFullPath($FrontendDistDir).TrimEnd('\'))
-    if ($AyniYer) {
-        Write-OK "Web export ZATEN kanonik konumda ($PfDistDir) - aynalama gerekmiyor."
-    } else {
-        if (Test-Path $FrontendDistDir) { Remove-Item $FrontendDistDir -Recurse -Force }
-        if (-not (Test-Path $FrontendDir)) { New-Item -ItemType Directory -Path $FrontendDir -Force | Out-Null }
-        Copy-Item $PfDistDir $FrontendDistDir -Recurse -Force
-        Write-OK "apps/ui web export -> $FrontendDistDir kopyalandi."
-    }
-    # === PEMF-AYNALAMA-SONU ===
 }
 
 $FrontendIndex = Join-Path $FrontendDir "dist\index.html"
 if (-not (Test-Path $FrontendIndex)) {
-    Write-Fail "frontend\dist\index.html uretilemedi! React build adimi hatali."
+    Write-Fail "frontend\ui\dist\index.html uretilemedi! React build adimi hatali."
 }
 $FrontendJsDir = Join-Path $FrontendDir "dist\_expo\static\js\web"
 $FrontendJsFiles = @()
@@ -322,40 +294,22 @@ if (Test-Path $FrontendJsDir) {
     $FrontendJsFiles = Get-ChildItem $FrontendJsDir -Filter "*.js" -File -ErrorAction SilentlyContinue
 }
 if ($FrontendJsFiles.Count -eq 0) {
-    Write-Fail "frontend\dist\_expo\static\js\web altinda JS bundle bulunamadi! React export eksik."
+    Write-Fail "frontend\ui\dist\_expo\static\js\web altinda JS bundle bulunamadi! React export eksik."
 }
 
-$FrontendVersionJson = @{
-    version = $AppVersion
-    builtAt = (Get-Date).ToString("o")
-} | ConvertTo-Json
-Set-Content -Path (Join-Path $FrontendDir "dist\version.json") -Value $FrontendVersionJson -Encoding UTF8
+# C6: `dist\version.json` YAZILMIYOR (okuyani yok; spec frontend\ui\dist'i oldugu gibi paketledigi icin pakete fazladan dosya girerdi).
 Write-OK "React web export basariyla tamamlandi ve dogrulandi."
 
-# ⚠️ DELEGE ONKOSULU (DENETIM 2026-08-17): build_backend_exe.ps1 -SkipWeb kanonik
-# frontend\dist\index.html'e bakiyor. Kanonik kaynak `apps/ui` oldugu icin aynalama "kaynak == hedef"
-# ise ATLANIR (bulgu 14 duzeltmesi) -> o dosya olmayabilir. Delegeden ONCE garanti et.
-# Bu, build_backend_exe.ps1'in her web export'ta zaten yaptigi aynalamanin AYNISI; `frontend\`
-# yalniz dist AYNASI kalir, IKINCI BIR KAYNAK (package.json vb.) YARATILMAZ.
-$KanonikDist = Join-Path $ProjectRoot "frontend\dist"
-if (-not (Test-Path (Join-Path $KanonikDist "index.html"))) {
-    Write-Host "  frontend\dist yok -> apps/ui\dist'ten aynalaniyor (delege onkosulu)" -ForegroundColor DarkGray
-    New-Item -ItemType Directory -Path (Split-Path $KanonikDist -Parent) -Force | Out-Null
-    Copy-Item (Join-Path $ProjectRoot "apps/ui\dist") $KanonikDist -Recurse -Force
-}
+# === PEMF-WEB-CIKTISI-SONU ===
 
 # --- Adim 4.6: DEMA Terapi Simulatoru Build ---
 Write-Step "DEMA Terapi Simulatoru Build"
 
-$DemaDirItem = Get-ChildItem -Path $ProjectRoot -Directory -Force -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -like "dema-terapi-sim*" } |
-    Select-Object -First 1
-
-if (-not $DemaDirItem) {
-    Write-Fail "dema-terapi-sim* klasoru bulunamadi!"
+$DemaDir = Join-Path $ProjectRoot "frontend\dema-simulator"
+if (-not (Test-Path (Join-Path $DemaDir "package.json"))) {
+    Write-Fail "frontend\dema-simulator\ (DEMA simulatoru kaynagi) bulunamadi!"
 }
-$DemaDir = $DemaDirItem.FullName
-Write-OK "DEMA klasoru bulundu: $($DemaDirItem.Name)"
+Write-OK "DEMA klasoru bulundu: $DemaDir"
 
 Push-Location $DemaDir
 try {
@@ -374,7 +328,7 @@ try {
 
 $DemaIndex = Join-Path $DemaDir "dist\index.html"
 if (-not (Test-Path $DemaIndex)) {
-    Write-Fail "$($DemaDirItem.Name)\dist\index.html uretilemedi! DEMA build adimi hatali."
+    Write-Fail "frontend\dema-simulator\dist\index.html uretilemedi! DEMA build adimi hatali."
 }
 Write-OK "DEMA Terapi Simulatoru build edildi ve dogrulandi."
 

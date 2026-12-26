@@ -71,7 +71,7 @@ def test_KRITIK_mypy_dislamasi_tools_build_i_kapsamaz_kok_build_i_kapsar():
     m = re.search(r'(?ms)^\[tool\.mypy\].*?^exclude = "([^"]+)"', (KOK / "pyproject.toml").read_text(encoding="utf-8"))
     desen = re.compile(m.group(1))
     assert not desen.search("tools/build/make_base_zip.py")
-    assert desen.search("build/lib/x.py") and desen.search("ai_hub/x.py") and desen.search("apps/ui/dist/x.py")
+    assert desen.search("build/lib/x.py") and desen.search("ai_hub/x.py") and desen.search("frontend/ui/dist/x.py")
 
 
 # ---------------------------------------------------------------- kök hesabı

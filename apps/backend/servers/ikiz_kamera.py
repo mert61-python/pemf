@@ -4,7 +4,7 @@
 
 Uçlar KİMLİKLİ (`/api/ikiz/kamera/*` — `/ikiz/` ve `/simulator` kimliksiz statik köklerinin altında DEĞİL). Arayüz yalnız Ayarlar'daki
 "Dijital ikize canlı kamera görüntüsü" anahtarı AÇIK (varsayılan KAPALI), Simülasyon sekmesi görünür ve ikiz `kamera` yeteneğini istemişken
-çağırır (`apps/ui/src/hooks/useIkizKamerasi.ts`):
+çağırır (`frontend/ui/src/hooks/useIkizKamerasi.ts`):
   * `POST baslat` — seçili kabin kamerasının canlı oturumuna `ikiz` tüketicisi olarak katılır (açık değilse açar; TEK `VideoCapture`).
     AI Pro kamerayı tutuyorsa kamera AÇILMAZ (`aiPro`): kare AI Pro döngüsünün paylaştığı yuvadan okunur (öncelik AI Pro'da).
   * `GET kare` — son kare ≤ 640×480, kabin kalibrasyonu varsa lens bozulması giderilmiş (`duzeltilmis`), JPEG base64 (ileti ≤ 120 KB) +

@@ -23,7 +23,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-ARAYUZ_ZAMAN_ASIMI_SN = 8.0  # apps/ui/src/services/apiClient.ts REQUEST_TIMEOUT_MS
+ARAYUZ_ZAMAN_ASIMI_SN = 8.0  # frontend/ui/src/services/apiClient.ts REQUEST_TIMEOUT_MS
 
 
 def _acik_kosu_kayitlari(o, sid) -> tuple[int, int]:

@@ -7,7 +7,7 @@ PAIRING-KODU … ile çözer; … Tünel-URL okuması pairing-kodu-gate'li kalı
 (`supabase_devices.sql`, canlıya uygulanan `infra/supabase/resolve_device_bayat_gorunur.sql`) `(p_device_id is not null and d.device_id =
 p_device_id) or (p_code …)` — TAM `device_id`i bilen herkes, pairing kodu OLMADAN son 30 günde görülmüş cihazın `tunnel_url` /
 `local_ip`sini okur. Aynı dosyanın başlığı `device_id`in "GİZLİ DEĞİL" olduğunu söylüyor. Dal BİLEREK korunur: eşleşmiş mobil
-uygulama keşif merdiveninde kayıtlı kimlikle yeniden bağlanır (`apps/ui/src/services/deviceRegistry.ts` `uzakCihaziKimlikleCoz` →
+uygulama keşif merdiveninde kayıtlı kimlikle yeniden bağlanır (`frontend/ui/src/services/deviceRegistry.ts` `uzakCihaziKimlikleCoz` →
 `getRemoteUrlForDevice`); tünel adresi tek başına yetki vermez (tünel açıkken cihaz API'sinde kimlik doğrulama ZORUNLU).
 
 Kapı yalnız depo dosyalarını okur (SQL yorumları atılarak gövde ayrıştırılır); veritabanı / ağ YOK.
@@ -23,7 +23,7 @@ SQL_DOSYALARI = sorted(
     [
         *(KOK / "apps" / "backend" / "database").glob("*.sql"),
         *(KOK / "infra" / "supabase").glob("*.sql"),
-        *(KOK / "apps" / "ui" / "supabase").glob("*.sql"),
+        *(KOK / "frontend" / "ui" / "supabase").glob("*.sql"),
     ]
 )
 V2 = KOK / "apps" / "backend" / "database" / "supabase_secure_v2.sql"
@@ -36,7 +36,7 @@ GATE_ESANLAM = re.compile(
     r"|(?:pairing|eşleştirme|eslestirme)[\s_-]*(?:kodu|koduyla|code)[^\n]{0,15}(?:kapılı|kapili|gate)(?!\w*\s*DE[ĞG][İI]L)",
     re.I,
 )
-UI_KAYIT = KOK / "apps" / "ui" / "src" / "services" / "deviceRegistry.ts"
+UI_KAYIT = KOK / "frontend" / "ui" / "src" / "services" / "deviceRegistry.ts"
 
 
 def _yorumsuz(sql: str) -> str:

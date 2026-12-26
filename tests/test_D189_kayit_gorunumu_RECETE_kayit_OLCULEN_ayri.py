@@ -8,7 +8,7 @@
      ölçülen alanı gösterilince ölçülmemiş bobin "0.00 mT ölçüldü" görünürdü (plan C1b-77 UYANMA).
   2. AI Pro canlı durumu bobin 1 plan duty'sini (%) `intensityMt`e yazıyordu → Ana Ekran / seans kartı "37 mT".
 
-Arayüz fikstürü `apps/ui/src/screens/__tests__/__fixtures__/kayitGorunumu.D189.json` GERÇEK uçlardan üretilir (elle seans:
+Arayüz fikstürü `frontend/ui/src/screens/__tests__/__fixtures__/kayitGorunumu.D189.json` GERÇEK uçlardan üretilir (elle seans:
 `/api/session/start` reçete 1,5 mT → gerçek dakika birikimi `_emit_minute_averages` (bobin A alan 0,8 mT ölçer, bobin B
 yalnız akım) → `/api/session/stop` → `/api/session/notes` → `/api/history/` + `/details`; AI Pro: gerçek onay akışı +
 gerçek `/frame`). Bayatlarsa `test_arayuz_fiksturu_GERCEK_yanitlarla_AYNI` KIRMIZI olur; yeniden üretmek için
@@ -29,7 +29,7 @@ from akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: ak
 from topoloji import TUM_STM
 
 _KOK = Path(__file__).resolve().parents[1]
-_FIKSTUR = _KOK / "apps" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "kayitGorunumu.D189.json"
+_FIKSTUR = _KOK / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "kayitGorunumu.D189.json"
 _A, _B = sorted(TUM_STM)[:2]
 _RECETE = 1.5
 _OLCULEN = 0.8

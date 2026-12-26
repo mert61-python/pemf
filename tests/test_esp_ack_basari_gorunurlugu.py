@@ -91,12 +91,12 @@ def test_yayin_hatasi_bekciyi_DUSURMEZ(api, monkeypatch):
 
 def test_KRITIK_frontend_coil_ack_sozlesmesi():
     """Backend'in yayınladığı tip arayüzde TANIMLI ve İŞLENİYOR olmalı (aksi halde olay sessizce düşer)."""
-    ws_ts = (KOK / "apps" / "ui" / "src" / "services" / "wsClient.ts").read_text(encoding="utf-8")
-    ctx = (KOK / "apps" / "ui" / "src" / "context" / "LiveDataContext.tsx").read_text(encoding="utf-8")
+    ws_ts = (KOK / "frontend" / "ui" / "src" / "services" / "wsClient.ts").read_text(encoding="utf-8")
+    ctx = (KOK / "frontend" / "ui" / "src" / "context" / "LiveDataContext.tsx").read_text(encoding="utf-8")
     assert re.search(r'\|\s*"coil_ack"', ws_ts), "wsClient.ts WsMessageType 'coil_ack' içermiyor"
     assert re.search(r'case\s+"coil_ack"\s*:', ctx), "LiveDataContext 'coil_ack' olayını işlemiyor"
     assert "deviceAck" in ctx, "LiveDataContext coil_ack'i bobin 'deviceAck' alanına yazmıyor"
-    panel = (KOK / "apps" / "ui" / "src" / "components" / "domain" / "CoilParameterPanel.tsx").read_text(
+    panel = (KOK / "frontend" / "ui" / "src" / "components" / "domain" / "CoilParameterPanel.tsx").read_text(
         encoding="utf-8"
     )
     # I18N: metin kataloğa taşındı — ölçüt GEVŞEMEDİ, yer değiştirdi: "onayladı" kaynakta düz metin YA DA kullandığı anahtarın TR değerinde.
@@ -104,5 +104,5 @@ def test_KRITIK_frontend_coil_ack_sozlesmesi():
     import i18n_yardimci as iy
 
     assert "deviceAck" in panel and iy.gorunen_metin_var(
-        "apps/ui/src/components/domain/CoilParameterPanel.tsx", "onayladı"
+        "frontend/ui/src/components/domain/CoilParameterPanel.tsx", "onayladı"
     ), "panel cihaz onayını göstermiyor"

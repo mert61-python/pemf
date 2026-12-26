@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-UI = KOK / "apps" / "ui" / "src"
+UI = KOK / "frontend" / "ui" / "src"
 BOLUMLER = ("menu", "sayfa")
 SILINEN = (
     "menu.kontrol",

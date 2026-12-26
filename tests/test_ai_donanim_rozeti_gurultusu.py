@@ -37,9 +37,9 @@ for _p in (str(KOK), str(KOK / "tests")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-_EKRAN = KOK / "apps" / "ui" / "src" / "screens" / "AiHubScreen.tsx"
+_EKRAN = KOK / "frontend" / "ui" / "src" / "screens" / "AiHubScreen.tsx"
 _ROUTER = KOK / "apps" / "backend" / "servers" / "ai_router.py"
-_DOSYA = "apps/ui/src/screens/AiHubScreen.tsx"
+_DOSYA = "frontend/ui/src/screens/AiHubScreen.tsx"
 
 #: Kaldırılan ölü bloğun anahtarları — geri gelirse "cihaz sürülüyor" iddiası da geri gelir.
 _OLU_ANAHTARLAR = (

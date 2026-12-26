@@ -32,7 +32,7 @@ def _sunucu(dil: str) -> dict:
 
 
 def _servis_adi(dil: str) -> str:
-    ac = json.loads((_KOK / "apps" / "ui" / "src" / "i18n" / dil / "ai.json").read_text(encoding="utf-8"))[
+    ac = json.loads((_KOK / "frontend" / "ui" / "src" / "i18n" / dil / "ai.json").read_text(encoding="utf-8"))[
         "kalibrasyon"
     ]["servis"]["ac"]
     return ac.replace("›", "").strip()

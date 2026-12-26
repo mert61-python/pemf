@@ -105,7 +105,7 @@ def test_KARSIT_arac_iki_bicimi_de_BULUR_C_kaynagina_dokunmaz():
         "from c_soyucu import c_soy\n"
         "KOK = Path('.')\n"
         "_ROUTER = KOK / 'apps' / 'backend' / 'servers' / 'ai_router.py'\n"
-        "_EKRAN = KOK / 'apps' / 'ui' / 'x.tsx'\n"
+        "_EKRAN = KOK / 'frontend' / 'ui' / 'x.tsx'\n"
         "def _kaynak(bagil):\n"
         "    return c_soy((KOK / bagil).read_text())\n"
         "def t1():\n"

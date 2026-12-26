@@ -144,7 +144,7 @@ def test_K3_tablodaki_anahtar_degismezleri_katalogda(yuzey):
 
 
 def test_K3_KARSIT_bozuk_tablo_anahtari_YAKALANIR(tmp_path):
-    f = "apps/ui/src/screens/Ornek.tsx"
+    f = "frontend/ui/src/screens/Ornek.tsx"
     (tmp_path / f).parent.mkdir(parents=True)
     (tmp_path / f).write_text(
         'const ORGAN_ANAHTARI = {\n  mide: "ai.organ.ad.mide",\n  bobrek: "ai.organ.ad.bobrekk",\n};\n'
@@ -152,9 +152,9 @@ def test_K3_KARSIT_bozuk_tablo_anahtari_YAKALANIR(tmp_path):
         encoding="utf-8",
     )
     for d in ortak.DILLER:
-        hedef = tmp_path / "apps/ui/src/i18n" / d
+        hedef = tmp_path / "frontend/ui/src/i18n" / d
         hedef.mkdir(parents=True, exist_ok=True)
-        for p in (KOK / "apps/ui/src/i18n" / d).glob("*.json"):
+        for p in (KOK / "frontend/ui/src/i18n" / d).glob("*.json"):
             (hedef / p.name).write_bytes(p.read_bytes())
     sorun = tablo_anahtari_eksikleri("arayuz", tmp_path, [f])
     assert [s for s in sorun if "bobrekk" in s] and not [s for s in sorun if "mide" in s or "yorumda" in s], sorun
@@ -201,7 +201,7 @@ def test_K3_INCD31_durdurmaNedeni_defteri_KOD_TABLOLARIYLA_birebir():
     (`utils/seans_durum.DURDURMA_NEDENLERI`) ve arayüz (`seansDegerEtiketi.ts` DURDURMA_NEDENLERI) 7 kod — defter kodla BİREBİR."""
     from utils.seans_durum import DURDURMA_NEDENLERI
 
-    ts = (KOK / "apps/ui/src/utils/seansDegerEtiketi.ts").read_text(encoding="utf-8")
+    ts = (KOK / "frontend/ui/src/utils/seansDegerEtiketi.ts").read_text(encoding="utf-8")
     arayuz = set(re.findall(r"""^\s*(\w+):\s*["']seans\.durdurmaNedeni\.""", ts, re.M))
     defter = {d["yuzey"]: set(d["degerler"]) for d in DINAMIK["izinler"] if d.get("onek") == "seans.durdurmaNedeni."}
     assert len(DURDURMA_NEDENLERI) >= 7 and arayuz == set(DURDURMA_NEDENLERI), (

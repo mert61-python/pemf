@@ -98,7 +98,7 @@ def test_mandal_bandi_yalniz_guvenlik_anahtarlari():
     """S-I18NI.1: mandal bandı (ACİL DURDUR) başka ekranın anahtarını ödünç almaz — kullandığı her anahtar `guvenlik.` ile başlar."""
     import re
 
-    src = (KOK / "apps/ui/src/components/ui/EstopMandalBandi.tsx").read_text(encoding="utf-8")
+    src = (KOK / "frontend/ui/src/components/ui/EstopMandalBandi.tsx").read_text(encoding="utf-8")
     anahtarlar = set(re.findall(r"""\bt\(\s*["']([a-zA-Z0-9_.]+)["']""", src))
     assert {"guvenlik.mandal.sifirla", "guvenlik.mandal.baslik"} <= anahtarlar, anahtarlar
     yabanci = sorted(a for a in anahtarlar if not a.startswith("guvenlik."))
@@ -112,5 +112,5 @@ def test_KRITIK_INCD81_tanitim_kapanisi_ACIL_DURDUR_iki_dilde_gonderildi_der():
         "en": "EMERGENCY STOP sent — the tour stopped. Check the result on screen.",
     }
     for dil, metin in beklenen.items():
-        kat = json.loads((KOK / "apps" / "ui" / "src" / "i18n" / dil / "ogretici.json").read_text(encoding="utf-8"))
+        kat = json.loads((KOK / "frontend" / "ui" / "src" / "i18n" / dil / "ogretici.json").read_text(encoding="utf-8"))
         assert kat["kapanis"]["acilDurdur"] == metin, dil

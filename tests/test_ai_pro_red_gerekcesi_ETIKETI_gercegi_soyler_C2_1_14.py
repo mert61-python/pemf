@@ -21,7 +21,7 @@ from kd_kalibrasyon_yardimci import (
 )
 
 KOK = Path(__file__).resolve().parents[1]
-PENCERE = KOK / "apps" / "ui" / "src" / "components" / "domain" / "AiSpecApprovalModal.tsx"
+PENCERE = KOK / "frontend" / "ui" / "src" / "components" / "domain" / "AiSpecApprovalModal.tsx"
 GEREKCE = "BENZERSIZ-GEREKCE-9431 kilo yüksek"
 
 
@@ -58,7 +58,7 @@ def test_KRITIK_C2_1_14_red_gerekcesi_etiketi_KAYDA_GECER_diyorsa_metin_kayitta(
     import i18n_yardimci as iy
 
     anahtar = re.search(r'<Text style=\{s\.rejectLabel\}>\{t\("([^"]+)"\)\}</Text>', kaynak).group(1)
-    iy.metin_kapisi("apps/ui/src/components/domain/AiSpecApprovalModal.tsx", anahtar, "Red gerekçesi (kayda geçer)")
+    iy.metin_kapisi("frontend/ui/src/components/domain/AiSpecApprovalModal.tsx", anahtar, "Red gerekçesi (kayda geçer)")
     etiket = iy.katalog("arayuz", "tr")[anahtar]
     o.air._ai_organ_id = 2
     with o.air._ai_cache_lock:

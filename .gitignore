@@ -9,7 +9,7 @@ __pycache__/
 # Distribution / packaging
 # ⚠️ C0 (Y364 · PLAN-C §b C0-5): dizin kuralları KÖKE ÇAPALI — çapasız `build/` C ağacındaki KAYNAK klasörü `tools/build/`i (ve
 # sonradan eklenen her dosyasını) SESSİZCE yutardı (`git check-ignore` ile ölçüldü). Uygulamaların kendi derleme çıktıları kendi
-# `.gitignore`larında (apps/ui, apps/ui/android, apps/web, DEMA — uygulamayla birlikte taşınır). `dist/` bilinçli olarak ÇAPASIZ kalır:
+# `.gitignore`larında (frontend/ui, frontend/ui/android, frontend/web, DEMA — uygulamayla birlikte taşınır). `dist/` bilinçli olarak ÇAPASIZ kalır:
 # dört uygulamanın çıktı adı ve C ağacında `dist` adlı KAYNAK klasörü yok. Kapı: tests/test_C0_gitignore_HEDEF_AGACI_yutmaz.py
 /build/
 dist/
@@ -101,13 +101,15 @@ dataset/
 .venv*/
 myenv/
 
-# Frontend/mobil AYRI Expo projeleri (C:\Users\merta\pf junction + guii kopyalari) — backend repo'da izlenmez
-# C0 (PLAN-C §b C0-5): eski izlenmeyen kök `frontend/` AYNASI (bugün yalnız `frontend/dist`) yutulmaya devam eder; C ağacının
-# `frontend/{ui,web,dema-simulator}` KAYNAK klasörleri yutulmaz (eskiden çapasız `frontend/` hepsini SESSİZCE yutuyordu).
-/frontend/*
-!/frontend/ui/
-!/frontend/web/
-!/frontend/dema-simulator/
+# C6 (istem 91, 2026-12-26): `frontend/` artık KAYNAK klasörü ({ui,web,dema-simulator}); eski `/frontend/*` kuralı kalktı — kökte beliren
+# yabancı bir ağaç (`frontend/src`, `frontend/package.json`: bayat ikinci arayüz kaynağı) `git status`ta GÖRÜNÜR.
+# Eski yerler taşımadan sonra da yok sayılır — birleşme günü elle taşınana dek git dışı içerikleri (`apps/ui/android/keystore.properties`
+# = APK imza parolası, sır! · `apps/web/.vercel` · node_modules · eski kök ayna `frontend/dist`) `git status`a / `git add -A`ya düşmesin;
+# onları koruyan alt `.gitignore`lar kaynakla birlikte taşındı. Eski yollarda İZLENEN dosya kalmadı.
+/apps/ui/
+/apps/web/
+/dema-terapi-simülatörü/
+/frontend/dist/
 frontend_temp/
 mobile/
 node_modules/
@@ -305,7 +307,7 @@ data/cloud_mqtt_provision.json
 *.pemfsec
 
 # ── Tek-depoya birleştirmeden kalan ARŞİV .git dizinleri (2026-08-18) ────────────────────────
-# `apps/web/` ve `apps/ui/` (o zamanki adlarıyla `pemf-vet-web/` ve `pf/`) daha önce ayrı depolardı; birleştirmede eski `.git` dizinleri
+# `frontend/web/` ve `frontend/ui/` (o zamanki adlarıyla `pemf-vet-web/` ve `pf/`) daha önce ayrı depolardı; birleştirmede eski `.git` dizinleri
 # `.git.arsiv-<tarih>` adıyla saklandı (geçmişe erişim gerekirse diye).
 # ⚠️ NEDEN YOKSAYILIYOR: `git add -A` bunları süpürüyor ve tek commit'te ~850 dosya / 8 MB
 # iç git nesnesi ekliyordu (2026-08-22 yayınında yakalandı). Bunlar KAYNAK DEĞİL, arşivdir;
@@ -314,16 +316,16 @@ data/cloud_mqtt_provision.json
 .git.arsiv-*/
 
 # ── Gradle build önbelleği (yerel modüller) ─────────────────────────────────────────────────
-# `apps/ui/modules/*/android/.gradle/` altındaki kilit/gc dosyaları build ÇIKTISIDIR;
+# `frontend/ui/modules/*/android/.gradle/` altındaki kilit/gc dosyaları build ÇIKTISIDIR;
 # makineye özeldir ve her build'de değişir. 2026-08-22 yayınında `git add -A` ile commit'e
 # sızdılar.
 # ⚠️ YOL ÇIPASI 2026-09-18'DE KAYDI: `pf/` → `apps/ui/` taşınınca bu desen ESKİ yola bakmaya
 # devam etti ve `.gradle/` bir anda TAKİPSİZ göründü — yani bir sonraki `git add -A` onu
 # yeniden commit'e sızdıracaktı (2026-08-22'de yaşanan arızanın aynısı). Taşımada .gitignore
 # desenleri de taşınır.
-apps/ui/modules/*/android/.gradle/
+frontend/ui/modules/*/android/.gradle/
 # C0: kök `build/` çapalanınca yerel modüllerin Gradle çıktısı açıkta kalmasın (eskiden çapasız `build/` yakalıyordu).
-apps/ui/modules/*/android/build/
+frontend/ui/modules/*/android/build/
 
 # Unipolar (tek-bacak) ayna projesi — ayni kurallar (build ciktisi kaynak degil)
 firmware/stm32_pemf_unipolar/Debug/

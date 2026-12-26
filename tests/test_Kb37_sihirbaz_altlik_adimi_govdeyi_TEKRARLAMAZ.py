@@ -22,7 +22,9 @@ ADIM_BASI = {"tr": "Petri / fantom bir altlığın üstündeyse", "en": "If the 
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_Kb37_altlik_adimi_govde_cumlesini_tekrarlamaz(dil):
-    k = json.loads((KOK / "apps" / "ui" / "src" / "i18n" / dil / "ai.json").read_text(encoding="utf-8"))["kalibrasyon"]
+    k = json.loads((KOK / "frontend" / "ui" / "src" / "i18n" / dil / "ai.json").read_text(encoding="utf-8"))[
+        "kalibrasyon"
+    ]
     adim, govde = k["kurulum"]["altlik"]["aciklama"], k["taban"]["aciklama"]
     assert govde.startswith(GOVDE_BASI[dil]), "kapı körleşmesin: gövde cümlesi değişti — kapıyı güncelleyin"
     assert ADIM_BASI[dil] not in adim and GOVDE_BASI[dil] not in adim, (

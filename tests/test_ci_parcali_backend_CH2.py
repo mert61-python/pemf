@@ -184,9 +184,9 @@ def test_KRITIK_BOS_parca_agir_hazirligi_ATLAR_toplama_atlamaz():
         ),
         (
             "node_modules önbelleği (kilit özeti)",
-            "apps/ui/node_modules\napps/web/node_modules\ndema-terapi-simülatörü/node_modules\n",
-            "nm-v1-${{ runner.os }}-node22-${{ hashFiles('apps/ui/package.json', 'apps/ui/package-lock.json', "
-            "'apps/web/package-lock.json', 'dema-terapi-simülatörü/package-lock.json') }}",
+            "frontend/ui/node_modules\nfrontend/web/node_modules\nfrontend/dema-simulator/node_modules\n",
+            "nm-v1-${{ runner.os }}-node22-${{ hashFiles('frontend/ui/package.json', 'frontend/ui/package-lock.json', "
+            "'frontend/web/package-lock.json', 'frontend/dema-simulator/package-lock.json') }}",
         ),
         (
             "pre-commit / gitleaks önbelleği (yapılandırma özeti)",
@@ -233,13 +233,13 @@ def test_KRITIK_node_modules_ISABETINDE_yalniz_kurulum_atlanir_disa_aktarim_HER_
     assert a["env"] == {"NM_ISABET": "${{ steps.nm.outputs.cache-hit }}"}
     run = a["run"]
     kurulum, sonra = run.split("else", 1)
-    for k in ("npm install --legacy-peer-deps", "cd apps/web && npm ci", 'cd "dema-terapi-simülatörü" && npm ci'):
+    for k in ("npm install --legacy-peer-deps", "cd frontend/web && npm ci", "cd frontend/dema-simulator && npm ci"):
         assert k in kurulum and k not in sonra, k
     for k in (
         "npm run export:web",
-        "test -f frontend/dist/index.html",
+        "test -f frontend/ui/dist/index.html",
         "npm run build",
-        'test -d "dema-terapi-simülatörü/dist"',
+        "test -d frontend/dema-simulator/dist",
     ):
         assert k in sonra, k
 

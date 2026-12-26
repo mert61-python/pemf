@@ -27,7 +27,9 @@ def _duz(d: dict, on: str = ""):
 
 
 def _katalog(dil: str) -> dict:
-    return dict(_duz(json.loads((_KOK / "apps" / "ui" / "src" / "i18n" / dil / "ai.json").read_text(encoding="utf-8"))))
+    return dict(
+        _duz(json.loads((_KOK / "frontend" / "ui" / "src" / "i18n" / dil / "ai.json").read_text(encoding="utf-8")))
+    )
 
 
 def test_altlik_ve_ornek_tabani_EN_tek_terim():

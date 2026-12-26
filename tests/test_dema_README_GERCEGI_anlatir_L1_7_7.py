@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """L1-7.7 (A-37 · D5.36 / D6.70 kolu) — DEMA simülatörü README'si GERÇEĞİ anlatır, AI Studio şablonunu değil.
 
-🔴 ÖLÇÜLEN (HEAD ebf1c3fe): `dema-terapi-simülatörü/README.md` Google AI Studio şablonunun aynısıydı: "Run and deploy your AI Studio app",
+🔴 ÖLÇÜLEN (HEAD ebf1c3fe): `frontend/dema-simulator/README.md` Google AI Studio şablonunun aynısıydı: "Run and deploy your AI Studio app",
 AI Studio bağlantısı ve "Set the `GEMINI_API_KEY` … to your Gemini API key" ADIMI. Oysa simülatörün kaynağı Gemini'yi çağırmaz (`src/` içinde
 `@google/genai` / `GEMINI_API_KEY` yok — bu kapı ölçer), dizin A-37 gereği TANITIM / EĞİTİM aracıdır ve ürün onu `dist/` olarak `/simulator`dan
 sunar (derleme `tools/build/build_installer.ps1`, paket denetimi `tools/build/dema_iddia_denetimi.py`). Belgeyi okuyan geliştirici gereksiz bir
@@ -17,7 +17,7 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-DEMA = KOK / "dema-terapi-simülatörü"
+DEMA = KOK / "frontend" / "dema-simulator"
 README = DEMA / "README.md"
 
 

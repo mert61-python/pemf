@@ -1,8 +1,8 @@
 # Author: mertaygn, cglrgrkn
 """KARDEŞ KAYNAK OKUMA — bu deponun DIŞINDAKİ dosyalara çapa atan testler için (2026-08-12).
 
-Bazı testler kasten depo sınırını aşar: mobil uygulama (`apps/ui/`), pazarlama sitesi
-(`apps/web/` — KENDİ git deposu, kendi Vercel projesi) ve derleme çıktıları
+Bazı testler kasten depo sınırını aşar: mobil uygulama (`frontend/ui/`), pazarlama sitesi
+(`frontend/web/` — KENDİ git deposu, kendi Vercel projesi) ve derleme çıktıları
 (`assets/models/ai_models`, `*/dist`). Bu yollar `.gitignore` ile BİLEREK dışlanmıştır;
 `git ls-files` hepsinde **0 dosya** döner.
 
@@ -49,7 +49,7 @@ def var_mi(gorece: str) -> bool:
 def atla_yoksa(gorece: str, *, izlenen: bool = False, yalniz_yayin: bool = False) -> None:
     """Kardeş kaynak yoksa testi atlar (zorunlu kipte düşürür). Okumadan kontrol için.
 
-    `izlenen=True` (D4.04, 2026-10-10): yol bu depoda İZLENEN bir ağaçtadır (`firmware/`, `apps/ui/`). Yalnız
+    `izlenen=True` (D4.04, 2026-10-10): yol bu depoda İZLENEN bir ağaçtadır (`firmware/`, `frontend/ui/`). Yalnız
     backend paketinde yokluğu beklenir; tam depoda yokluk bir klasör taşıması/silinmesidir — düz `skipif`
     bunu ZORUNLU=1'de de sessizce atlıyordu. Atlama nedeni bunu söyler.
     """

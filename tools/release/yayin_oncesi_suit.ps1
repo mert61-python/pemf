@@ -6,7 +6,7 @@
 # 0 değilse DURUR. (Ö.4-Y1: yayın durdurulmuştur — bu betik ve publish bugün koşturulmaz.)
 #
 # Neden ayrı ve ZORUNLU kipte: CI `pytest tests`i varsayılan kipte koşar; orada kardeş kaynak (assets\models
-# ağırlıkları, izlenmeyen test girdileri, apps/ui) yoksa ≥193 test SESSİZCE atlanıyordu (88'i KRİTİK/KARŞIT).
+# ağırlıkları, izlenmeyen test girdileri, frontend/ui) yoksa ≥193 test SESSİZCE atlanıyordu (88'i KRİTİK/KARŞIT).
 # "Yayın makinesi bayrağı ayarlar" güvencesinin hiçbir betikte karşılığı yoktu. Burada:
 #   PEMF_CAPRAZ_KAYNAK_ZORUNLU=1  → tests/capraz.py atlamayı BAŞARISIZLIĞA çevirir
 #   PEMF_GOLDEN_REQUIRED=1        → AI altın değer / CKD asgari girdi testleri atlanamaz

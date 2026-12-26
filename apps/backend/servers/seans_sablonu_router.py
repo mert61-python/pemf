@@ -12,7 +12,7 @@ Kullanıcı Kontrol'deki ayarını KENDİ verdiği adla kaydeder, sonra tek doku
     `seans_sablonlari.json`da kalır (hasta silinince temizlenmez) ve eşleşmiş her cihaz listede görür. Örnek adlar hayvan adı
     İÇERMEZ; "Kayıtlı ayarım" ad kutusunun ipucu / yer tutucusu bunu söyler (arayüz B:G7b).
     Hazır tedavi / tıbbi ad BİZDEN GELMEZ: sunucu hiçbir hazır şablon üretmez.
-  - Frekans / duty SINIRLANMAZ (sahip kararı 2026-09-08, `apps/ui/src/services/therapyLimits.ts`) — yalnız sonlu sayı; bobin / süre /
+  - Frekans / duty SINIRLANMAZ (sahip kararı 2026-09-08, `frontend/ui/src/services/therapyLimits.ts`) — yalnız sonlu sayı; bobin / süre /
     başlatma türü `/api/session/start` gövdesinin (`SessionStartPayload`) aynı kurallarıyla.
   - Depo: veri kökünde `seans_sablonlari.json` (cihaz ayarı; hasta DB'sine girmez) — kilit + geçici dosya + `os.replace` (atomik).
     Bozuk dosya SİLİNMEZ: `seans_sablonlari.bozuk-<zaman>.json` olarak yanına ayrılır (ayrılamazsa ilk yazımdan önce kopyalanır,

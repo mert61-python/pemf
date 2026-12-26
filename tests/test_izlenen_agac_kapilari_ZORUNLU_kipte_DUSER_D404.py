@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""D4.04 · B-10.83 — İZLENEN ağaca (`firmware/`, `apps/ui/`) bakan kapılar ZORUNLU kipte DÜŞER, varsayılan kipte ATLAR.
+"""D4.04 · B-10.83 — İZLENEN ağaca (`firmware/`, `frontend/ui/`) bakan kapılar ZORUNLU kipte DÜŞER, varsayılan kipte ATLAR.
 
 🔴 ÖLÇÜLEN DURUM (2026-10-10, 4-A): ESP portal STA kilidi, status buffer, 8266 termal eşik (+ S3 asimetrisi), IRAM veri,
 MAG yön raporu ve ACİL DURDUR erişimi kapıları modül düzeyinde düz `pytest.mark.skipif(not <yol>.exists())` taşıyordu.
@@ -8,7 +8,7 @@ Klonda `firmware/esp8266_pemf_coil`, `firmware/esps3_pemf_coil` ve `ControlScree
 bayrağı bu kapıları göremiyordu (09-18 `pf`→`apps/ui` taşıması gibi bir klasör taşıması güvenlik kapılarını susturur).
 Artık kapılar `capraz.atla_yoksa(..., izlenen=True)` autouse fikstürüyle kapılı: ZORUNLU=1'de DÜŞER.
 
-KAPI (davranış, yapı değil): her dosya `firmware/` ve `apps/ui/` OLMAYAN geçici bir köke (yalnız `tests/<dosya>` +
+KAPI (davranış, yapı değil): her dosya `firmware/` ve `frontend/ui/` OLMAYAN geçici bir köke (yalnız `tests/<dosya>` +
 yardımcılar) kopyalanır ve AYRI süreçte iki kipte koşulur — ZORUNLU=1: hepsi düşer (fikstürdeki `pytest.fail` → ERROR,
 çıkış 1), 0 passed/skipped; varsayılan: hepsi
 SKIPPED ("izlenen kaynak yok"), 0 failed. Ölçücünün eski deseni ayırt ettiği KARŞIT kolunda gösterilir.

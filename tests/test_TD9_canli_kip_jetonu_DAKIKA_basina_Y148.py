@@ -189,7 +189,7 @@ def test_canli_dakika_maliyeti_WEB_ile_AYNI():
     import re
 
     j = importlib.import_module("servers.jeton")
-    web = (KOK / "apps" / "web" / "src" / "config.ts").read_text(encoding="utf-8")
+    web = (KOK / "frontend" / "web" / "src" / "config.ts").read_text(encoding="utf-8")
     m = re.search(r"maliyet:\s*\{([^}]*)\}", web)
     assert m and re.search(r"canli_dakika:\s*1\b", m.group(1)) and j.MALIYET.get("canli_dakika") == 1
 
@@ -206,10 +206,10 @@ def test_KRITIK_arayuzun_IKI_canli_dongusu_oturum_basligini_GONDERIR():
     import re
 
     j = importlib.import_module("servers.jeton")
-    ts = (KOK / "apps" / "ui" / "src" / "utils" / "canliKare.ts").read_text(encoding="utf-8")
+    ts = (KOK / "frontend" / "ui" / "src" / "utils" / "canliKare.ts").read_text(encoding="utf-8")
     m = re.search(r'CANLI_OTURUM_BASLIGI = "([^"]+)"', ts)
     assert m and m.group(1).lower() == j.CANLI_OTURUM_BASLIGI, (m and m.group(1), j.CANLI_OTURUM_BASLIGI)
-    ekran = (KOK / "apps" / "ui" / "src" / "screens" / "AiHubScreen.tsx").read_text(encoding="utf-8")
+    ekran = (KOK / "frontend" / "ui" / "src" / "screens" / "AiHubScreen.tsx").read_text(encoding="utf-8")
     assert ekran.count("[CANLI_OTURUM_BASLIGI]: oturum.kimlik") == 3, (
         "canlı döngülerden biri oturum başlığını göndermiyor"
     )

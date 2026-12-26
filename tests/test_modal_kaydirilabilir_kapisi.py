@@ -23,7 +23,7 @@ import capraz
 import pytest
 
 _KOK = pathlib.Path(__file__).resolve().parents[1]
-_PF = _KOK / "apps" / "ui" / "src"
+_PF = _KOK / "frontend" / "ui" / "src"
 
 # Ortak ilkelin KENDİSİ: sözleşmeyi o tanımlar, kendi kendini doğrulamaz.
 _ILKEL = "components/ui/ScrollableModalCard.tsx"
@@ -34,12 +34,12 @@ _ILKEL = "components/ui/ScrollableModalCard.tsx"
 
 @pytest.fixture(autouse=True)
 def _arayuz_kaynagi():
-    """D5-F (K5-F P1): `apps/ui/` İZLENEN ağaçtır — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de DÜŞ.
+    """D5-F (K5-F P1): `frontend/ui/` İZLENEN ağaçtır — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de DÜŞ.
 
     Eskiden modül düzeyi düz `skipif(not ….exists())` idi: zorunlu kipte de sessizce ATLIYORDU (D4.04 sınıfı; klasör
     taşıması yayın makinesinde bu kapıyı susturuyordu). Dosyadaki HER test bu ağacı okur.
     """
-    capraz.atla_yoksa("apps/ui/src/components/ui/ScrollableModalCard.tsx", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/components/ui/ScrollableModalCard.tsx", izlenen=True)
 
 
 def _modal_dosyalari():
@@ -133,7 +133,7 @@ def test_KRITIK_tam_ekran_goruntuleyicide_KAPAT_SABIT():
         # İşlev içinde içe aktarım: meta kapılar (D404) asgari ağaca yalnız capraz.py + c_soyucu.py kopyalar.
         import i18n_yardimci as iy
 
-        iy.metin_kapisi("apps/ui/src/" + bagil, "ortak.kapat", "Kapat")
+        iy.metin_kapisi("frontend/ui/src/" + bagil, "ortak.kapat", "Kapat")
         assert 'label={t("ortak.kapat")}' in src, f"{bagil}: kapat denetimi YOK -> modal kapatilamaz"
         assert _kapat_sabit_mi(src), (
             f"{bagil}: kapat denetimi icerik alanindan SONRA ciziliyor -> icerik buyudugunde "

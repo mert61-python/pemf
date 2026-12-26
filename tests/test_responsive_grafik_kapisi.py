@@ -9,9 +9,9 @@
   · Sensör ekranı grafiği 1200 px ile kapaklanıyordu.
 
 BU KAPI kaynak-düzeyi ÇIPALARI kilitler; DAVRANIŞ jest ile ölçülür:
-  · apps/ui/src/components/visual/__tests__/chartLayout.test.ts (saf hesaplar)
-  · apps/ui/src/components/domain/__tests__/SessionDetailModal.tempChart.test.tsx (ölçülen genişlik)
-  · apps/ui/src/utils/__tests__/kameraKutusu.test.ts (oran kilidi)
+  · frontend/ui/src/components/visual/__tests__/chartLayout.test.ts (saf hesaplar)
+  · frontend/ui/src/components/domain/__tests__/SessionDetailModal.tempChart.test.tsx (ölçülen genişlik)
+  · frontend/ui/src/utils/__tests__/kameraKutusu.test.ts (oran kilidi)
 
 ⚠️ NEDEN KAYNAK ÇIPASI DA GEREKLİ (ölçüldü): saf hesap testleri, bileşenin o hesabı KULLANMAYI
 bırakmasını yakalayamıyor. `RealtimeChart`teki `hesaplaPad(...)` çağrısı elle sabit PAD'e geri
@@ -25,17 +25,17 @@ import capraz
 import pytest
 
 _KOK = pathlib.Path(__file__).resolve().parents[1]
-_PF = _KOK / "apps" / "ui" / "src"
+_PF = _KOK / "frontend" / "ui" / "src"
 
 
 @pytest.fixture(autouse=True)
 def _arayuz_kaynagi():
-    """D5-F (K5-F P1): `apps/ui/` İZLENEN ağaçtır — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de DÜŞ.
+    """D5-F (K5-F P1): `frontend/ui/` İZLENEN ağaçtır — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de DÜŞ.
 
     Eskiden modül düzeyi düz `skipif(not ….exists())` idi: zorunlu kipte de sessizce ATLIYORDU (D4.04 sınıfı; klasör
     taşıması yayın makinesinde bu kapıyı susturuyordu). Dosyadaki HER test bu ağacı okur.
     """
-    capraz.atla_yoksa("apps/ui/src/components/visual/chartLayout.ts", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/components/visual/chartLayout.ts", izlenen=True)
 
 
 def _oku(bagil: str) -> str:

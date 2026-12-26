@@ -19,7 +19,7 @@ BU KAPI ÜÇ ŞEY İDDİA EDER:
   · Kod çitleri (```) ATLANIR: `docs/VERIFICATION.md` içindeki PowerShell satırları
     (`$p.WorkingSet64/1MB`) markdown bağlantısı sanılıyordu.
   · `%20` gibi kaçışlar ÇÖZÜLÜR: `offline%20dağıtım/...` görüntüleyicide çalışır.
-  · `git ls-files -z` ŞART: Türkçe adlı dizin (`dema-terapi-simülatörü/`) düz `ls-files`
+  · `git ls-files -z` ŞART: Türkçe adlı dizin (o günkü `dema-terapi-simülatörü/`) düz `ls-files`
     ile sekizlik kaçışla gelir ve okunamaz; ilk aracım onu SESSİZCE atlıyordu.
 
 🔴 D4.01 / D4.03 (B-11.1 = B-10.1, 2026-10-10): hedefler DİSKTE değil TEMİZ AĞAÇTA (`git ls-files -z`) çözülür.
@@ -48,6 +48,10 @@ KOK = kaynak_kokunu_bul(__file__)
 
 #: Kullanıcının OLUŞTURACAĞI dosyalar — yokluğu arıza değildir.
 MUAF_ADLAR = (".env",)
+
+#: C6 (istem 91): `web_static/` ve `templates/` README'leri DEPS katmanında — tek baytı değişse sahada ~1,49 GB yeniden iner. Arayüz
+#: `frontend/ui`ye taşındı, bağlantıları Y3 (deps yayını; iki klasör orada kalkar, Y364-3) gününe dek KIRIK kalır. Yalnız bu iki dosya.
+Y3E_KADAR_KIRIK = {("templates/README.md", "../apps/ui/README.md"), ("web_static/README.md", "../apps/ui/README.md")}
 
 #: Dizin haritasında bilerek izlenmeyen (yalnız geliştirme makinesinde duran) dizinin işareti.
 YEREL_ISARETI = "**YEREL**"
@@ -141,7 +145,7 @@ def kirik_baglantilar(kok: Path = KOK) -> list[tuple[str, str]]:
                 continue
             if Path(hedef).name.startswith(MUAF_ADLAR):
                 continue
-            if not _cozulur_mu(rel, hedef, kok):
+            if not _cozulur_mu(rel, hedef, kok) and (rel, hedef) not in Y3E_KADAR_KIRIK:
                 bulgular.append((rel, hedef))
     return bulgular
 

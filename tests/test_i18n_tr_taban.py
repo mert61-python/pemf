@@ -52,6 +52,18 @@ def test_taban_TR_metinlerinin_HEPSI_karsilanir_butun_gruplar():
     )
 
 
+def test_KRITIK_C6_taban_metinleri_DEFTERDEKI_dosyalara_DUSER_vakum_yok():
+    """C6 (istem 91): taban depo dışında ve eski yollarla mühürlü. Klasör taşınınca `m["dosya"]` defterde bulunmaz ve üstteki kapı o
+    metinleri SESSİZCE atlar (ölçüldü: çeviri olmadan 5 695 metnin 3 627'si). Her yüzeyin metinleri bugünkü dosyalara düşmeli."""
+    metinler = ortak.taban_metinleri(TABAN)
+    dusen = {}
+    for m in metinler:
+        var, toplam = dusen.get(m["yuzey"], (0, 0))
+        dusen[m["yuzey"]] = (var + (m["dosya"] in DEFTER["dosyalar"]), toplam + 1)
+    assert set(dusen) >= {"arayuz", "site", "sunucu", "launcher", "dema"}, dusen
+    assert not {y: v for y, v in dusen.items() if v[0] < 0.9 * v[1]}, f"taban metinleri kıyas dışında kalıyor: {dusen}"
+
+
 def test_bos_cagri_YESIL_DEMEZ(capsys):
     assert katalog.main(["taban", "--taban", str(TABAN)]) != 0, (
         "dosya / grup verilmeyen `taban` çağrısı [OK] dememeli (0 dosya)"

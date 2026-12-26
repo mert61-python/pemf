@@ -101,7 +101,7 @@ def test_KRITIK_pip_audit_BLOKLAYICI_surum_kilitten_liste_gerekceli():
 def test_KRITIK_npm_audit_BLOKLAYICI_uc_agac():
     run = "\n".join(str(a.get("run", "")) for a in _guvenlik()["npm-audit"]["steps"])
     assert "set -euo pipefail" in run and "tools/ci/ci_audit.py npm" in run
-    for d in ("apps/ui", "apps/web", "dema-terapi-simülatörü"):
+    for d in ("frontend/ui", "frontend/web", "frontend/dema-simulator"):
         assert d in run, d
 
 
@@ -114,7 +114,7 @@ def test_KRITIK_liste_POLITIKASI_cargo_ile_tutarli():
         assert k["gerekce"] and k["karar"] and k["kimlikler"] and k["surum"], k
     onnx = next(k for k in borc["pip"]["bilinen_borc"] if k["paket"] == "onnx")
     assert "Y3" in onnx["karar"], "onnx Y3 (sahip kararı) olarak işaretli değil"
-    assert set(borc["npm"]) == {"apps/ui", "apps/web", "dema-terapi-simülatörü"}
+    assert set(borc["npm"]) == {"frontend/ui", "frontend/web", "frontend/dema-simulator"}
     toml = (KOK / "launcher" / ".cargo" / "audit.toml").read_text(encoding="utf-8")
     assert "ASLA" in toml, "cargo audit politikası değişti — liste politikası yeniden tutarlı kılınmalı"
 
@@ -133,22 +133,22 @@ def _npm_audit(*tavsiyeler: tuple[str, str]) -> dict:
 
 
 def test_KRITIK_npm_LISTEDE_OLMAYAN_tavsiye_KIRMIZI(tmp_path):
-    borc = {"npm": {"apps/ui": [{"paket": "a", "tavsiye": "GHSA-aaaa-bbbb-cccc"}]}, "pip": {}}
-    yeni, kapanan = au.npm_karsilastir("apps/ui", _npm_audit(("a", "GHSA-aaaa-bbbb-cccc")), borc)
+    borc = {"npm": {"frontend/ui": [{"paket": "a", "tavsiye": "GHSA-aaaa-bbbb-cccc"}]}, "pip": {}}
+    yeni, kapanan = au.npm_karsilastir("frontend/ui", _npm_audit(("a", "GHSA-aaaa-bbbb-cccc")), borc)
     assert not yeni and not kapanan
     yeni, _ = au.npm_karsilastir(
-        "apps/ui", _npm_audit(("a", "GHSA-aaaa-bbbb-cccc"), ("b", "GHSA-dddd-eeee-ffff")), borc
+        "frontend/ui", _npm_audit(("a", "GHSA-aaaa-bbbb-cccc"), ("b", "GHSA-dddd-eeee-ffff")), borc
     )
     assert yeni == ["b GHSA-dddd-eeee-ffff"]
-    _, kapanan = au.npm_karsilastir("apps/ui", _npm_audit(), borc)
+    _, kapanan = au.npm_karsilastir("frontend/ui", _npm_audit(), borc)
     assert kapanan == ["a GHSA-aaaa-bbbb-cccc"], "kapanan borç bildirilmiyor (cırcır küçülmez)"
     j = tmp_path / "a.json"
     j.write_text(json.dumps(_npm_audit(("z", "GHSA-zzzz-zzzz-zzzz"))), encoding="utf-8")
     b = tmp_path / "b.json"
     b.write_text(json.dumps(borc), encoding="utf-8")
-    assert au.main(["--borc", str(b), "npm", "apps/ui", str(j)]) == 1
+    assert au.main(["--borc", str(b), "npm", "frontend/ui", str(j)]) == 1
     j.write_text("{}", encoding="utf-8")
-    assert au.main(["--borc", str(b), "npm", "apps/ui", str(j)]) == 2, "boş / bozuk audit çıktısı KÖR geçti"
+    assert au.main(["--borc", str(b), "npm", "frontend/ui", str(j)]) == 2, "boş / bozuk audit çıktısı KÖR geçti"
 
 
 def test_borc_uret_gerekceyi_KORUR(tmp_path):

@@ -11,7 +11,7 @@ ETİKET ∈ {ULASILAMAZ, SAVUNMA, PLATFORM}:
   PLATFORM   — test ortamı ilkeli olarak koşturamaz (jest `import()`).
 Liste SABİT: yeni etiket (sayı artışı), gerekçesiz / bilinmeyen etiket, `v8 ignore` / `c8 ignore` (tek biçim istanbul) → KIRMIZI.
 Hem jest (babel-plugin-istanbul) hem vitest (`@vitest/coverage-v8` 4.1.10, ast-v8-to-istanbul) bu ipucunu uygular (KP-5 ölçtü).
-Kapı ürün kodunun tamamını tarar (apps/ui/src · apps/ui/app · apps/web/src · apps/web/api; testler hariç).
+Kapı ürün kodunun tamamını tarar (frontend/ui/src · frontend/ui/app · frontend/web/src · frontend/web/api; testler hariç).
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ ETIKETLI = re.compile(
 #: KP-5 C9 / D10 — dosya → [(tür, ETİKET)] SABİT (mutant kaynaktan okunmaz). Gerekçeler etiketin kendisinde (satır içi).
 BEKLENEN: dict[str, list[tuple[str, str]]] = {
     # C9 istemci (KP-4 B1 ölçümü + KP-5 yeniden ölçüm; satır içi gerekçe etiketin kendisinde)
-    "apps/ui/src/components/domain/AiProPanel.tsx": [
+    "frontend/ui/src/components/domain/AiProPanel.tsx": [
         ("if", "ULASILAMAZ"),
         ("if", "ULASILAMAZ"),
         ("if", "ULASILAMAZ"),  # INC-B-12 UX-034: start() fantom kalınlığı — düğme aynı koşulla pasif
@@ -43,24 +43,25 @@ BEKLENEN: dict[str, list[tuple[str, str]]] = {
         ("if", "ULASILAMAZ"),  # KP-7 B2: rejectProposal — aynı
     ],
     # KP-7 B2 (madde 7): işleyici korumaları düğmenin disabled / çizim koşuluyla AYNI
-    "apps/ui/src/components/domain/KabinKalibrasyonPaketi.tsx": [
+    "frontend/ui/src/components/domain/KabinKalibrasyonPaketi.tsx": [
         ("if", "ULASILAMAZ")
     ],  # KK1: İçe aktar onayı — düğme yalnız özetle çizilir, kimlik onayı gerekirken PASİF
-    "apps/ui/src/components/domain/KabinKalibrasyonuKarti.tsx": [("if", "ULASILAMAZ")]
+    "frontend/ui/src/components/domain/KabinKalibrasyonuKarti.tsx": [("if", "ULASILAMAZ")]
     * 10,  # KI1: İşaretleri denetle (aynı koşulla pasif)
-    "apps/ui/src/components/domain/KabinKamerasiKarti.tsx": [("if", "ULASILAMAZ")]
+    "frontend/ui/src/components/domain/KabinKamerasiKarti.tsx": [("if", "ULASILAMAZ")]
     * 2,  # KP-7 B2: tara / seç kilitliyken pasif
-    "apps/ui/src/components/domain/ObservationNotesModal.tsx": [("next", "ULASILAMAZ")],
-    "apps/ui/src/components/domain/OperatorSwitcher.tsx": [("if", "ULASILAMAZ")] * 3,  # KP-7 B2: PIN / ad korumaları
-    "apps/ui/src/components/domain/SessionDetailModal.tsx": [("next", "SAVUNMA"), ("if", "ULASILAMAZ")],
-    "apps/ui/src/components/domain/SurusKipiSecici.tsx": [("next", "SAVUNMA")],
-    "apps/ui/src/components/ui/JetonRozeti.tsx": [("next", "SAVUNMA")],
-    "apps/ui/src/components/ui/NotificationCenter.tsx": [("next", "SAVUNMA")],
-    "apps/ui/src/hooks/useSessionControl.ts": [("if", "ULASILAMAZ")],
-    "apps/ui/src/screens/AiHistoryScreen.tsx": [
+    "frontend/ui/src/components/domain/ObservationNotesModal.tsx": [("next", "ULASILAMAZ")],
+    "frontend/ui/src/components/domain/OperatorSwitcher.tsx": [("if", "ULASILAMAZ")]
+    * 3,  # KP-7 B2: PIN / ad korumaları
+    "frontend/ui/src/components/domain/SessionDetailModal.tsx": [("next", "SAVUNMA"), ("if", "ULASILAMAZ")],
+    "frontend/ui/src/components/domain/SurusKipiSecici.tsx": [("next", "SAVUNMA")],
+    "frontend/ui/src/components/ui/JetonRozeti.tsx": [("next", "SAVUNMA")],
+    "frontend/ui/src/components/ui/NotificationCenter.tsx": [("next", "SAVUNMA")],
+    "frontend/ui/src/hooks/useSessionControl.ts": [("if", "ULASILAMAZ")],
+    "frontend/ui/src/screens/AiHistoryScreen.tsx": [
         ("next", "ULASILAMAZ")
     ],  # D:G5b-4b UX-076 (Y703): seçileni sil — kimliksizken seçilecek kayıt yok
-    "apps/ui/src/screens/AiHubScreen.tsx": [
+    "frontend/ui/src/screens/AiHubScreen.tsx": [
         ("next", "ULASILAMAZ"),
         ("next", "SAVUNMA"),
         ("if", "ULASILAMAZ"),
@@ -73,36 +74,36 @@ BEKLENEN: dict[str, list[tuple[str, str]]] = {
     + [("if", "SAVUNMA")] * 6
     + [("next", "ULASILAMAZ")],
     # KP-8 D: ENTITLEMENT_ENFORCED sabit false (sahip: sert kapı kapalı) — gateProfile / gateFeature
-    "apps/ui/src/config/entitlement.ts": [("next", "ULASILAMAZ")] * 2,
-    "apps/ui/src/screens/ControlScreen.tsx": [
+    "frontend/ui/src/config/entitlement.ts": [("next", "ULASILAMAZ")] * 2,
+    "frontend/ui/src/screens/ControlScreen.tsx": [
         ("if", "ULASILAMAZ"),
         ("next", "SAVUNMA"),
     ],  # KP-7 B: stopSession reddetmez
-    "apps/ui/src/screens/SettingsScreen.tsx": [("next", "SAVUNMA")],
-    "apps/ui/src/services/apiClient.ts": [("next", "ULASILAMAZ")],
-    "apps/ui/src/services/desktopSession.ts": [("next", "SAVUNMA")],
+    "frontend/ui/src/screens/SettingsScreen.tsx": [("next", "SAVUNMA")],
+    "frontend/ui/src/services/apiClient.ts": [("next", "ULASILAMAZ")],
+    "frontend/ui/src/services/desktopSession.ts": [("next", "SAVUNMA")],
     # KP-7 B2: yeniden bağlanma zinciri — çağıranlar aynı korumadan geçer / kapatma zamanlayıcıları temizler
-    "apps/ui/src/services/wsClient.ts": [("if", "ULASILAMAZ"), ("if", "ULASILAMAZ")],
+    "frontend/ui/src/services/wsClient.ts": [("if", "ULASILAMAZ"), ("if", "ULASILAMAZ")],
     # KP-7 B (madde 7): setStoredDeviceId ×2 · discoverMdns reddetmez
-    "apps/ui/src/services/discovery.ts": [
+    "frontend/ui/src/services/discovery.ts": [
         ("next", "SAVUNMA"),
         ("next", "SAVUNMA"),
     ],  # R243 E:G4b INC-G1-9: alt ağ kazananının kimlik yazımı apply'a taşındı
     # KP-7 B (madde 7): kayitliHemen · hafif yoklama reddetmez
-    "apps/ui/src/context/LiveDataContext.tsx": [("next", "SAVUNMA"), ("next", "SAVUNMA")],
-    "apps/ui/src/services/updates.ts": [("next", "SAVUNMA")],
-    "apps/ui/src/tembelEkranlar.ts": [("file", "PLATFORM")],
+    "frontend/ui/src/context/LiveDataContext.tsx": [("next", "SAVUNMA"), ("next", "SAVUNMA")],
+    "frontend/ui/src/services/updates.ts": [("next", "SAVUNMA")],
+    "frontend/ui/src/tembelEkranlar.ts": [("file", "PLATFORM")],
     # GA (istem 53) B3: modül paneli yükleyicileri — `import()` jest'te koşmaz (tembelEkranlar ile aynı gerekçe); kayıt testi sahteler
-    "apps/ui/src/moduller/yukleyiciler.ts": [("file", "PLATFORM")],
-    "apps/ui/src/theme/fonts.ts": [("next", "SAVUNMA")],
+    "frontend/ui/src/moduller/yukleyiciler.ts": [("file", "PLATFORM")],
+    "frontend/ui/src/theme/fonts.ts": [("next", "SAVUNMA")],
     # D10 site
-    "apps/web/src/components/AppScreenshots.tsx": [("if", "ULASILAMAZ")],
-    "apps/web/src/components/DownloadStats.tsx": [("next", "SAVUNMA")],
-    "apps/web/src/lib/usageStats.ts": [("if", "SAVUNMA")],
+    "frontend/web/src/components/AppScreenshots.tsx": [("if", "ULASILAMAZ")],
+    "frontend/web/src/components/DownloadStats.tsx": [("next", "SAVUNMA")],
+    "frontend/web/src/lib/usageStats.ts": [("if", "SAVUNMA")],
     # KP-8 D: JETON_HAKLARI planMeta'nın verebileceği her ücretli katmanı karşılar
-    "apps/web/api/webhook.ts": [("else", "SAVUNMA")],
-    "apps/web/api/callback.ts": [("else", "SAVUNMA")],
-    "apps/web/src/pages/Pricing.tsx": [("if", "ULASILAMAZ")],
+    "frontend/web/api/webhook.ts": [("else", "SAVUNMA")],
+    "frontend/web/api/callback.ts": [("else", "SAVUNMA")],
+    "frontend/web/src/pages/Pricing.tsx": [("if", "ULASILAMAZ")],
 }
 
 
@@ -116,10 +117,10 @@ def _urun_dosyalari() -> list[str]:
             "--others",
             "--exclude-standard",
             "--",
-            "apps/ui/src",
-            "apps/ui/app",
-            "apps/web/src",
-            "apps/web/api",
+            "frontend/ui/src",
+            "frontend/ui/app",
+            "frontend/web/src",
+            "frontend/web/api",
         ],
         cwd=KOK,
         capture_output=True,

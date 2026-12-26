@@ -14,7 +14,7 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
 UC = KOK / "apps" / "backend" / "database" / "thdb_seans.py"
-DEPO = KOK / "apps" / "ui" / "src" / "ogretici" / "tanitimKarti.ts"
+DEPO = KOK / "frontend" / "ui" / "src" / "ogretici" / "tanitimKarti.ts"
 
 
 def _uc_alanlari(kaynak: str) -> set[str]:

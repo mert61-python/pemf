@@ -17,7 +17,7 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-_UI = Path(__file__).resolve().parents[1] / "apps" / "ui"
+_UI = Path(__file__).resolve().parents[1] / "frontend" / "ui"
 _ANA = _UI / "android" / "app" / "src" / "main"
 _A = "{http://schemas.android.com/apk/res/android}"
 _T = "{http://schemas.android.com/tools}"

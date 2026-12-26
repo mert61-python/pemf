@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-DEMA = KOK / "dema-terapi-simülatörü"
+DEMA = KOK / "frontend" / "dema-simulator"
 
 
 def test_KRITIK_vite_yapilandirmasinda_Gemini_ve_AI_Studio_artigi_YOK():

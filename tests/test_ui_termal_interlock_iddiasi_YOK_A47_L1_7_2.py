@@ -2,13 +2,13 @@
 """L1-7.2 (UI kolu) + i2-F-9 (UI) · A-47 + Y2 — arayüz kaynağı VAR OLMAYAN bir termal korumayı ("interlock", "48 °C'de durdurma
 komutu gider") ANLATMAZ.
 
-ÖLÇÜLEN (HEAD `ebf1c3fe`): `apps/ui/src/screens/KpiDashboardScreen.tsx:472-473` "Gerçek termal koruma … (bobin başına interlock,
-`CoilParameterPanel`)" ve `apps/ui/src/screens/__tests__/kpiSicaklikDurustlugu.test.tsx:25-27` "interlock bobin BAŞINA çalışır … `>48` eşiğini
+ÖLÇÜLEN (HEAD `ebf1c3fe`): `frontend/ui/src/screens/KpiDashboardScreen.tsx:472-473` "Gerçek termal koruma … (bobin başına interlock,
+`CoilParameterPanel`)" ve `frontend/ui/src/screens/__tests__/kpiSicaklikDurustlugu.test.tsx:25-27` "interlock bobin BAŞINA çalışır … `>48` eşiğini
 geçer ve durdurma komutu gider". GERÇEK: `CoilParameterPanel.tsx:22-27` + `:225` — 48 °C üstü YALNIZ görsel uyarı, istek GÖNDERİLMEZ
 (sahip kararı A-47 + Y2; hiçbir katmanda termal kesme yok). Yanlış güvence sınıfı: bir sonraki denetimi / geliştiriciyi var olmayan
 korumaya güvendirir ("yorum kapıyı kandırdı" ailesi).
 
-KAPI: (1) yasak iddia YOK — `apps/ui/src` altındaki her TS/TSX dosyasında "interlock" geçen satır ±1 satırlık penceresinde termal bağlam
+KAPI: (1) yasak iddia YOK — `frontend/ui/src` altındaki her TS/TSX dosyasında "interlock" geçen satır ±1 satırlık penceresinde termal bağlam
 (termal / °C / sıcaklık / 48 / thermal) TAŞIMAZ (oturum çatışması anlamındaki "409 interlock" serbest); "durdurma komutu gider" + 48 birlikte
 geçmez. (2) doğru iddia VAR — iki dosya A-47'yi ve "OTOMATİK TERMAL KORUMA YOK"u söyler; `CoilParameterPanel`'in görsel eşik sabiti 48.
 """
@@ -19,7 +19,7 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-UI = KOK / "apps" / "ui" / "src"
+UI = KOK / "frontend" / "ui" / "src"
 KPI = UI / "screens" / "KpiDashboardScreen.tsx"
 KPI_TEST = UI / "screens" / "__tests__" / "kpiSicaklikDurustlugu.test.tsx"
 PANEL = UI / "components" / "domain" / "CoilParameterPanel.tsx"
@@ -46,7 +46,7 @@ def test_KRITIK_ui_kaynaginda_TERMAL_interlock_iddiasi_YOK():
             pencere = " ".join(satirlar[max(0, i - 1) : i + 2])
             if _TERMAL.search(pencere):
                 ihlal.append(f"{p.relative_to(KOK).as_posix()}:{i + 1}: {s.strip()[:120]}")
-    assert taranan > 100, f"aparat: apps/ui/src altında yalnız {taranan} TS/TSX dosyası tarandı (vakum)"
+    assert taranan > 100, f"aparat: frontend/ui/src altında yalnız {taranan} TS/TSX dosyası tarandı (vakum)"
     assert not ihlal, (
         "arayüz kaynağı VAR OLMAYAN termal interlock'u anlatıyor (A-47 + Y2: 48 °C üstü yalnız görsel uyarı, otomatik durdurma YOK):\n"
         + "\n".join(ihlal)

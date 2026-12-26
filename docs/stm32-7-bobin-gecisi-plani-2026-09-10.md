@@ -104,8 +104,8 @@ tablo şöyle olur ve **bilinçli olarak** böyle kalır:
 var ve ölçüm gelen her bobinde çalışıyor:
 
 ```
-apps/ui/src/components/domain/CoilParameterPanel.tsx:21   const SAFE_TEMP_CUTOFF = 48;
-apps/ui/src/components/domain/CoilParameterPanel.tsx:179  const overheating = running && objectTemp > SAFE_TEMP_CUTOFF;
+frontend/ui/src/components/domain/CoilParameterPanel.tsx:21   const SAFE_TEMP_CUTOFF = 48;
+frontend/ui/src/components/domain/CoilParameterPanel.tsx:179  const overheating = running && objectTemp > SAFE_TEMP_CUTOFF;
                                                           → sendCommand(false) + "otomatik durduruldu"
 ```
 
@@ -125,7 +125,7 @@ kararına hizalanmalı mı, karar senin.
 `NTC_KESME_C 48.0f` (`main.c:629`) ile 8266'nın 100 °C'si arasındaki eşik seçimi ise **konusuz
 kaldı** — STM'de kesme derlenmediği için orada hiçbir eşik uygulanmıyor.
 
-⚠️ Arayüz metni de kontrol edilmeli: `apps/ui/src/components/domain/CoilParameterPanel.tsx:246-265`'teki "ölçüm yok → otomatik
+⚠️ Arayüz metni de kontrol edilmeli: `frontend/ui/src/components/domain/CoilParameterPanel.tsx:246-265`'teki "ölçüm yok → otomatik
 termal durdurma uygulanmaz" rozeti bobin 6-7'de artık **yanlış** olacak (ölçüm gelecek), ama
 "bobin otomatik durduruldu" mesajı da cihazın kendini durdurduğu izlenimini vermemeli — durduran
 **arayüz**. Bu ayrım operatöre görünür kalmalı.

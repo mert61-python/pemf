@@ -22,7 +22,7 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
 BETIK = KOK / "tools" / "ci" / "responsive_kapisi.py"
-KATALOG = KOK / "apps" / "ui" / "src" / "i18n"
+KATALOG = KOK / "frontend" / "ui" / "src" / "i18n"
 DIL_TS = KATALOG / "dil.ts"
 
 

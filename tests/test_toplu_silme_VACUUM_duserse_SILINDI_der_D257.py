@@ -198,7 +198,7 @@ def test_KRITIK_arayuz_fiksturu_GERCEK_hasta_ucu_yanitiyla_AYNI(uc, hdb, monkeyp
     beklenen = {"durum": r.status_code, "govde": r.json()}
     f = (
         Path(__file__).resolve().parents[1]
-        / "apps"
+        / "frontend"
         / "ui"
         / "src"
         / "screens"

@@ -5,8 +5,8 @@ Neden kapı: göç partileri (13-I18N-PARTI) ve K-2 (sabit metin yasağı) bu ar
 şablon içi parça, Rust #[error]) o sınıf kataloğa hiç taşınmaz ve K-2 "temiz" der — kör kapı. Her bölüm hem POZİTİF (görünen metin aday)
 hem KARŞIT (kod / günlük aday DEĞİL) iddia taşır; mutantlar DUZELTME-I18N.md §A7'de.
 
-TS tarafı node + TypeScript derleyicisi ister (`apps/ui|apps/web/node_modules/typescript`); yoksa o testler AÇIK gerekçeyle atlanır — aynı
-çıkarıcıyı jest tarafı (`apps/ui/src/i18n/__tests__/cikarim.test.ts`) her koşuda sınar.
+TS tarafı node + TypeScript derleyicisi ister (`frontend/ui|frontend/web/node_modules/typescript`); yoksa o testler AÇIK gerekçeyle atlanır — aynı
+çıkarıcıyı jest tarafı (`frontend/ui/src/i18n/__tests__/cikarim.test.ts`) her koşuda sınar.
 """
 
 from __future__ import annotations
@@ -27,10 +27,12 @@ if str(KOK) not in sys.path:
 from tools.i18n import cikar, ortak  # noqa: E402
 
 _NODE = shutil.which("node")
-_TS_VAR = any((KOK / a / "node_modules" / "typescript" / "package.json").is_file() for a in ("apps/ui", "apps/web"))
+_TS_VAR = any(
+    (KOK / a / "node_modules" / "typescript" / "package.json").is_file() for a in ("frontend/ui", "frontend/web")
+)
 ts_gerekli = pytest.mark.skipif(
     (not (_NODE and _TS_VAR)) and not capraz.ZORUNLU,
-    reason="node ya da apps/ui|apps/web node_modules/typescript yok (npm ci)",
+    reason="node ya da frontend/ui|frontend/web node_modules/typescript yok (npm ci)",
 )
 
 
@@ -209,7 +211,7 @@ export function Ekran({ n, ad }: { n: number; ad: string }) {
 """
 
 
-def _ts(kaynak: str, ad: str = "apps/ui/src/screens/OrnekScreen.tsx"):
+def _ts(kaynak: str, ad: str = "frontend/ui/src/screens/OrnekScreen.tsx"):
     r = cikar.ts_adaylari([{"ad": ad, "metin": kaynak}], KOK, olcum=True)
     assert not r["hatalar"], r["hatalar"]
     return r
@@ -278,7 +280,7 @@ def test_ts_olcum_karsilastirma_ve_sayi_ayristirma():
       return new Date().toLocaleDateString("tr-TR") + String(a && b && n);
     }
     """
-    o = _ts(kaynak, "apps/ui/src/utils/ornek.ts")["olcum"]
+    o = _ts(kaynak, "frontend/ui/src/utils/ornek.ts")["olcum"]
     ifadeler = " ".join(x["ifade"] for x in o["karsilastirma"])
     assert "/Sıfırla/.test(eylem)" in ifadeler
     assert 's.includes("parola hatalı")' in ifadeler
@@ -360,15 +362,15 @@ def test_dogal_mi_python_ve_js_ayni():
 
 def test_yuzey_dosyalari_testleri_dislar_ve_bilinen_dosyalari_kapsar():
     arayuz = ortak.yuzey_dosyalari("arayuz")
-    assert "apps/ui/src/components/ui/GlobalEmergencyStop.tsx" in arayuz
-    assert "apps/ui/src/screens/AuthScreen.tsx" in arayuz
+    assert "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx" in arayuz
+    assert "frontend/ui/src/screens/AuthScreen.tsx" in arayuz
     assert not any("__tests__" in d or d.endswith(".d.ts") for d in arayuz)
     sunucu = ortak.yuzey_dosyalari("sunucu")
     assert "apps/backend/servers/api_server.py" in sunucu
     launcher = ortak.yuzey_dosyalari("launcher")
     assert {"launcher/app/ui/index.html", "launcher/app/windows/hooks.nsi", "launcher/app/src/main.rs"} <= set(launcher)
-    assert ortak.dosyanin_yuzeyi("apps/web/src/pages/Home.tsx") == "site"
-    assert ortak.dosyanin_yuzeyi("dema-terapi-simülatörü/src/App.tsx") == "dema"
+    assert ortak.dosyanin_yuzeyi("frontend/web/src/pages/Home.tsx") == "site"
+    assert ortak.dosyanin_yuzeyi("frontend/dema-simulator/src/App.tsx") == "dema"
 
 
 def test_cli_taban_bicimi(tmp_path):

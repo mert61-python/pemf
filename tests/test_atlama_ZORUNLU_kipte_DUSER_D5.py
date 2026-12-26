@@ -4,7 +4,7 @@
 🔴 ÖLÇÜLEN DURUM (K5-F envanteri, HEAD 7f8f57c9): `tests/` içinde 481 atlama yeri; eser yokluğuna bağlı olanların çoğu (dosya / dizin
 `.exists()`, `shutil.which`, `find_spec`, `importorskip`, ürünün model çözücüsü) `capraz` kanalının DIŞINDAYDI. Yayın öncesi süit
 (`tools/release/yayin_oncesi_suit.ps1`) `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1` + `PEMF_GOLDEN_REQUIRED=1` ile koşar; bu bayraklar düz `skipif` /
-`pytest.skip` / `importorskip`i GÖREMEZ → eser eksik makinede kapılar sessizce atlanır, süit YEŞİL biter (ölçüldü: ör. `apps/ui/src`
+`pytest.skip` / `importorskip`i GÖREMEZ → eser eksik makinede kapılar sessizce atlanır, süit YEŞİL biter (ölçüldü: ör. `frontend/ui/src`
 gizli + ZORUNLU=1 → 54 skipped, varsayılanla birebir). D4.04 / D4.09 / D5.48 tek tek dönüştürmüştü; bu kapı SINIFI kilitler.
 
 KAPI: her `tests/**/*.py` AST ile taranır. "Ham eser atlaması" = (a) `skipif(<koşul>)` ya da gövde / fikstür içi `pytest.skip`
@@ -863,7 +863,7 @@ from pathlib import Path
 import pytest
 KOK = Path(__file__).resolve().parents[1]
 PWSH = shutil.which("pwsh")
-pytestmark = pytest.mark.skipif(not (KOK / "apps" / "ui").exists(), reason="ui yok")
+pytestmark = pytest.mark.skipif(not (KOK / "frontend" / "ui").exists(), reason="ui yok")
 def _var():
     return (KOK / "x").is_file()
 @pytest.mark.skipif(PWSH is None, reason="pwsh yok")
@@ -901,7 +901,7 @@ KOK = Path(__file__).resolve().parents[1]
 ZORUNLU = os.environ.get("PEMF_CAPRAZ_KAYNAK_ZORUNLU") == "1"
 isaret = pytest.mark.skipif(not eser_var_mi("a.pt") and not zorunlu_mu(), reason="pt yok")
 def test_a():
-    capraz.atla_yoksa("apps/ui/src", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src", izlenen=True)
 def test_b():
     if not (KOK / "y").exists():
         if ZORUNLU:

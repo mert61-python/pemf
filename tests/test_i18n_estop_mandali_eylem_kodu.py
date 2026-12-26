@@ -81,9 +81,9 @@ def test_durum_JSON_uyumlu_ve_arayuz_alan_adi_ayni():
         em.eylem_birak("stm_komut_reddi", "E", sifirla_soyler=True)
         em.mandalla("stm_komut_reddi")
         json.dumps(em.durum())
-        ts = (KOK / "apps/ui/src/types/domain.ts").read_text(encoding="utf-8")
+        ts = (KOK / "frontend/ui/src/types/domain.ts").read_text(encoding="utf-8")
         assert "eylemSifirlaSoyler?: boolean" in ts, "arayüz tipi alanı tanımıyor"
-        bant = (KOK / "apps/ui/src/components/ui/EstopMandalBandi.tsx").read_text(encoding="utf-8")
+        bant = (KOK / "frontend/ui/src/components/ui/EstopMandalBandi.tsx").read_text(encoding="utf-8")
         assert "eylemSifirlaSoyler" in bant and "/Sıfırla/.test(eylem)" in bant  # önce alan, yoksa eski metin eşleşmesi
     finally:
         em.sifirla("test")

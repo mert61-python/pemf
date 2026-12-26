@@ -2,7 +2,7 @@
 """D2.E11 (İG-6.59 · A-62) arayüz kapısının girdisi — `/api/patients` ve ekranların yaptığı `/api/ai/log` sorgularının yanıtları
 GERÇEK backend'den üretilir.
 
-Arayüz yarısı `apps/ui/src/screens/__tests__/sonAnalizAdYedegi.E11.A62.web.test.tsx` bu fikstürü okur (jest Python koşturamaz).
+Arayüz yarısı `frontend/ui/src/screens/__tests__/sonAnalizAdYedegi.E11.A62.web.test.tsx` bu fikstürü okur (jest Python koşturamaz).
 `yanitlari_uret()` GERÇEK uçlarla (hasta ekleme ×3 + `POST /api/ai/log` ×2) ADAY-DOĞRULAMA-D2 İG-6.59 verisini kurar ve ekranların
 GERÇEK sorgularını (Hastalar `?limit=200`, Akıllı Teşhis şeridi `?limit=20&patient_name=…&patient_id=…`) koşar. Hasta kimlikleri
 backend'in ürettiği rastgele UUID'lerdir → yer tutuculara (`kimlik-A/B/C`) normalleştirilir; `created_at` sabitlenir. Fikstür
@@ -21,7 +21,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 _KOK = Path(__file__).resolve().parents[1]
-_FIKSTUR = _KOK / "apps" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "sonAnaliz.E11.json"
+_FIKSTUR = _KOK / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "sonAnaliz.E11.json"
 SAHIP = "sahip@ev.com"
 HASTALAR = [("A", "Mia", "Kedi"), ("B", "Mia", "Köpek"), ("C", "Miami", "Kedi")]
 ANALIZ = {"A": "A-ANALIZI", "C": "C-ANALIZI"}

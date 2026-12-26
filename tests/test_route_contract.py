@@ -251,7 +251,7 @@ def _current_routes():
 
 
 # ⚠️ KOŞULLU MOUNT (2026-08-12). `/simulator` üretimde ŞARTLI bağlanır — `api_server.py`:
-#     sim_path = packaged_resource_path("dema-terapi-simülatörü", "dist")
+#     sim_path = packaged_resource_path(DEMA_DIST)   # utils/paket_yollari
 #     if os.path.exists(sim_path): app.mount("/simulator", ...)
 # `dist` bir DERLEME ÇIKTISIDIR ve depoda izlenmez (`git ls-files` → 0), dolayısıyla CI'da
 # YOKTUR. Sözleşme bunu yansıtmadığı için test CI'da "Route KAYBOLDU: [('/simulator','')]"
@@ -259,9 +259,10 @@ def _current_routes():
 # Koşul üretimin KENDİ yardımcısıyla hesaplanır; api_server'daki şart değişirse burası da
 # birlikte değişsin, iki taraf ayrı ayrı eskimesin diye.
 def _simulator_mountlu() -> bool:
+    from utils.paket_yollari import DEMA_DIST
     from utils.path_utils import packaged_resource_path
 
-    return os.path.exists(str(packaged_resource_path("dema-terapi-simülatörü", "dist")))
+    return os.path.exists(str(packaged_resource_path(DEMA_DIST)))
 
 
 def _ikiz_mountlu() -> bool:

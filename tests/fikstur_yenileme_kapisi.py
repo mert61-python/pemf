@@ -7,7 +7,7 @@ yazılanı kendisiyle karşılaştırıyordu. Backend mutantı (D2.15: `update_s
 `D215_FIKSTUR_YAZ=1 … -k fiksturu` YANLIŞ yanıtı (`200 success`) fikstüre işledi; sonraki koşuda tazelik kapısı YEŞİL kaldı.
 Savunma yalnız kardeş KRİTİK kapılar ve jest'in sabit beklentileriydi.
 
-KURAL: ortamda herhangi bir `*_FIKSTUR_YAZ=1` varsa oturum başında `apps/ui/src/**/__fixtures__/` altındaki dosyaların fotoğrafı
+KURAL: ortamda herhangi bir `*_FIKSTUR_YAZ=1` varsa oturum başında `frontend/ui/src/**/__fixtures__/` altındaki dosyaların fotoğrafı
 alınır. Oturum sonunda koşuda BAŞARISIZ / HATA / ATLANAN ya da SEÇİLMEYEN (`-k`, `--deselect`) test varsa yazılan fikstürler
 fotoğraftaki hâline GERİ DÖNER (yeni oluşanlar silinir) ve koşu KIRMIZI biter. Böylece yenileme ancak dosyanın tamamı (ya da
 seçilen dosyaların tamamı) yeşilken kalıcı olur. Yenileme istenmeyen koşuda hiçbir şey yapmaz.
@@ -24,7 +24,7 @@ import pytest
 
 ORNEK_ADI = "fikstur-yenileme-kapisi"
 _KOK = Path(__file__).resolve().parents[1]
-FIKSTUR_KOKU = _KOK / "apps" / "ui" / "src"
+FIKSTUR_KOKU = _KOK / "frontend" / "ui" / "src"
 
 
 def yenileme_istendi(ortam=None) -> list[str]:

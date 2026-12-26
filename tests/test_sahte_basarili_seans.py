@@ -41,7 +41,7 @@ KOK = Path(__file__).resolve().parents[1]
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-_PF = KOK / "apps" / "ui" / "src"
+_PF = KOK / "frontend" / "ui" / "src"
 
 
 @pytest.fixture
@@ -451,7 +451,7 @@ def test_KRITIK_arayuz_sokulu_ESP_satirini_ETIKETLER():
     import i18n_yardimci as iy
     from c_soyucu import c_soy
 
-    dosya = "apps/ui/src/components/domain/SessionDetailModal.tsx"
+    dosya = "frontend/ui/src/components/domain/SessionDetailModal.tsx"
     src = c_soy((_PF / "components" / "domain" / "SessionDetailModal.tsx").read_text(encoding="utf-8"))
     iy.metin_kapisi(dosya, "seans.detay.espSokulu", "ESP (sökülü)")
     assert "seans-sokulu-uyarisi" in src, "eski ESP satiri tasiyan seansta aciklama uyarisi YOK"

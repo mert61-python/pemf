@@ -346,7 +346,7 @@ def test_KRITIK_CH3_oncesi_disa_aktarim_ICE_AKTARILINCA_duzeltilir_sonrasi_DOKUN
 
 _FIKSTUR = (
     Path(__file__).resolve().parents[1]
-    / "apps"
+    / "frontend"
     / "ui"
     / "src"
     / "screens"

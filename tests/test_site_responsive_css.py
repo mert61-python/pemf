@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """SİTE RESPONSIVE CSS SÖZLEŞMESİ  [W, 2026-09-04 denetimi · 2026-09-05 taşındı].
 
-NEDEN BURADA, VITEST'TE DEĞİL: `apps/web/src/index.css` vitest kurulumunda HİÇBİR sorgu
+NEDEN BURADA, VITEST'TE DEĞİL: `frontend/web/src/index.css` vitest kurulumunda HİÇBİR sorgu
 ekiyle okunamıyor — `?raw`, `?inline` ve `import.meta.glob` üçü de BOŞ dize döndürüyor (Vite'ın
 CSS eklentisi araya giriyor; ölçüldü). `node:fs` de kullanılamaz: `tsconfig.app.json`
 `types: ["vite/client"]` + `include: ["src"]` ile testleri de tip denetiminden geçiriyor, node
@@ -23,14 +23,14 @@ import capraz
 import pytest
 
 _KOK = pathlib.Path(__file__).resolve().parents[1]
-_CSS = _KOK / "apps/web" / "src" / "index.css"
+_CSS = _KOK / "frontend/web" / "src" / "index.css"
 
 # D5-F (K5-F P3): burada modül düzeyi düz `skipif(not ….exists())` vardı — İZLENEN kaynak; `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de de
 # sessizce ATLIYORDU. Atlama artık kaynağı OKUYAN yolda ve `capraz` üzerinden (zorunlu kipte DÜŞER).
 
 
 def _css() -> str:
-    capraz.atla_yoksa("apps/web/src/index.css", izlenen=True)
+    capraz.atla_yoksa("frontend/web/src/index.css", izlenen=True)
     return _CSS.read_text(encoding="utf-8")
 
 

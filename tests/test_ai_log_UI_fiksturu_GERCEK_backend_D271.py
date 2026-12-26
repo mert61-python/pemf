@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """D2.71 (B-6.18 · B-6.20) arayüz kapısının girdisi — `/api/ai/log` yanıtı GERÇEK backend'den üretilir.
 
-Arayüz yarısı `apps/ui/src/screens/__tests__/aiGecmisiHastaCipleri.D271.web.test.tsx` bu fikstürü okur (jest Python koşturamaz).
+Arayüz yarısı `frontend/ui/src/screens/__tests__/aiGecmisiHastaCipleri.D271.web.test.tsx` bu fikstürü okur (jest Python koşturamaz).
 Burada `ai_log_yanitini_uret()` GERÇEK uçlarla (`POST /api/ai/log` ×5 → `GET /api/ai/log`) aynı veriyi kurar; fikstür bayatlarsa
 (`/api/ai/log` biçimi ya da kayıt alanları değişirse) bu kapı KIRMIZI olur. Yenilemek: `D271_FIKSTUR_YAZ=1` ile bu dosyayı koş.
 
@@ -21,7 +21,7 @@ import capraz
 import pytest
 
 _KOK = Path(__file__).resolve().parents[1]
-_FIKSTUR = _KOK / "apps" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "aiLog.D271.json"
+_FIKSTUR = _KOK / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "aiLog.D271.json"
 SAHIP = "sahip@ev.com"
 DR_B = "dr.b@klinik.com"
 M1 = "6f1c2a90-0b3e-4d55-9a71-3c0d5e8b4a11"
@@ -103,7 +103,7 @@ def test_KRITIK_arayuz_fiksturu_GERCEK_ai_log_yanitiyla_AYNI(tmp_path, monkeypat
 def test_KARSIT_fikstur_kusuru_TASIR_ayni_adli_iki_kimlik_ve_baska_hekimin_hastasi():
     """Fikstürün kendisi kusuru taşımalı (yoksa arayüz kapısı kör): aynı adlı iki kimlik + kimliksiz eski kayıt + başka hekim."""
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
-    capraz.atla_yoksa("apps/ui/src/screens/__tests__/__fixtures__/aiLog.D271.json", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/screens/__tests__/__fixtures__/aiLog.D271.json", izlenen=True)
     veri = json.loads(_FIKSTUR.read_text(encoding="utf-8"))["data"]
     mia = {it["patient_uuid"] for it in veri if it["patient_name"] == "Mia"}
     assert mia == {M1, M2, ""}

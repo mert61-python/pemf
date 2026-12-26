@@ -5,7 +5,7 @@
 (WS bağlanınca) taşıyordu. WS ayaktayken arayüz HTTP yoklamasını atladığı için seans boyunca E-Alanı çubuğu 5 sn sonra "duraklandı" diyordu.
 SÖZLEŞME: döngü her YENİ hesabı `yayinla`ya verir; hesap bitince (seans / bağlam yok) BİR KEZ None, sonra susar (boşta yayın yok). Backend
 bunu `efield_update` WS iletisiyle yayar; tür periyodiktir (geri basınçta ilk o düşer — ACİL DURDUR / geçiş iletileri düşürülemez kalır).
-Arayüz tarafı: `apps/ui/src/components/domain/__tests__/EFieldBar.Y212.wsCanliAkis.test.tsx`.
+Arayüz tarafı: `frontend/ui/src/components/domain/__tests__/EFieldBar.Y212.wsCanliAkis.test.tsx`.
 Sahte YALNIZ en altta: vekil model hesabı (`compute`) ve analiz bağlamı (ONNX / kamera yok); döngü, durum geçişi ve yayın kararı GERÇEK.
 """
 

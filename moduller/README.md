@@ -12,7 +12,7 @@ Her modül klasöründe şunlar bulunur:
 | `KART.md` | kart bilgi formu (mikroişlemci, sürme kartı, bağlantı, bobin, akım sınırı, bekçi) |
 | `surucu.py` | `class Surucu(BobinSurucusu)` (`apps/backend/servers/modul_surucu.py`); sunucudan **ayrı bir süreçte** çalışır |
 
-Panel kodu `apps/ui/src/moduller/<kimlik>/` altında bulunur.
+Panel kodu `frontend/ui/src/moduller/<kimlik>/` altında bulunur.
 
 Kurallar (PLAN §2 A + B) kabul testleriyle ve sürücü denetleyicisiyle (`apps/backend/servers/modul_denetleyici.py`) ölçülür. Örnek ölçüm için
 `tests/test_GA_B4_ornek_modul_KABUL.py` ve `tests/test_GA_B5_surucu_denetleyici.py` dosyalarına bakın. Kuralları geçmeyen modül

@@ -17,7 +17,7 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-APP = KOK / "dema-terapi-simülatörü" / "src" / "App.tsx"
+APP = KOK / "frontend" / "dema-simulator" / "src" / "App.tsx"
 
 
 def _kaynak() -> str:

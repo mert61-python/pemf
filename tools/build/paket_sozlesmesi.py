@@ -75,8 +75,9 @@ EXE_SIMGESI = "assets/brand/icons/pemf_heart_emf_icon.ico"
 # ÜRETİLEN / dış girdiler (git DIŞI: web dışa aktarımı, DEMA derlemesi, elle eklenen cloudflared). Kaynak-yalnız worktree'de ve CI'da
 # yoktur → spec DURDURMAZ, adını basar; yayın paketinde yoklukları paket yol tabanında KIRMIZI (app / deps yol listesi birebir değil).
 URETILEN_GIRDILER: tuple[tuple[str, str], ...] = (
-    ("apps/ui/dist", PY.FRONTEND_DIST),
-    ("dema-terapi-simülatörü/dist", PY.DEMA_DIST),
+    *(
+        (kaynak_rel, hedef_rel) for hedef_rel, kaynak_rel in PY.KAYNAK_KARSILIGI.items()
+    ),  # web arayüzü + DEMA (C6: tek tablo)
     ("bin/cloudflared", PY.CLOUDFLARED),
 )
 

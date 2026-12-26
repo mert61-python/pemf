@@ -39,21 +39,44 @@ def varsayilan_taban(kok: Path | None = None) -> Path:
     return Path.home() / "Desktop" / TABAN_GORELI
 
 
+#: Klasör taşımaları (eski önek → yeni önek; C6, istem 91). TR tabanı depo DIŞINDA ve göç öncesi (eski) yollarla mühürlü: okurken çevrilir —
+#: çevrilmezse taşınan dosyaların metinleri `katalog.py taban` / K-4 kıyasından SESSİZCE düşer (ölçüldü: 4 453 metnin 3 627'si).
+TASINAN_ONEKLER = (
+    ("apps/ui/", "frontend/ui/"),
+    ("apps/web/", "frontend/web/"),
+    ("dema-terapi-simülatörü/", "frontend/dema-simulator/"),
+)
+
+
+def guncel_yol(dosya: str) -> str:
+    """Tabandaki eski depo yolu → bugünkü yol (zaten yeniyse aynen)."""
+    for eski, yeni in TASINAN_ONEKLER:
+        if dosya.startswith(eski):
+            return yeni + dosya[len(eski) :]
+    return dosya
+
+
+def taban_metinleri(taban_yolu: Path) -> list[dict]:
+    """TR tabanının metin kayıtları; `dosya` alanı bugünkü depo yoluna çevrilmiş."""
+    taban = json.loads(Path(taban_yolu).read_text(encoding="utf-8"))
+    return [{**m, "dosya": guncel_yol(m["dosya"])} for m in taban["metinler"]]
+
+
 #: Yüzey → katalog düzeni. "dizin": {dil}/<ad-alanı>.json (ad alanı = dosya adı, kök anahtar) · "dosya": {dil}.json (tek dosya).
 KATALOGLAR = {
-    "arayuz": {"kok": "apps/ui/src/i18n", "duzen": "dizin"},
-    "site": {"kok": "apps/web/src/i18n", "duzen": "dizin"},
+    "arayuz": {"kok": "frontend/ui/src/i18n", "duzen": "dizin"},
+    "site": {"kok": "frontend/web/src/i18n", "duzen": "dizin"},
     "sunucu": {"kok": "apps/backend/i18n", "duzen": "dosya"},
     "launcher": {"kok": "launcher/i18n", "duzen": "dosya"},
-    "dema": {"kok": "dema-terapi-simülatörü/src/i18n", "duzen": "dosya"},
+    "dema": {"kok": "frontend/dema-simulator/src/i18n", "duzen": "dosya"},
 }
 
 #: Yüzey → izlenen kaynak dosya desenleri (git ls-files yol önekleri + uzantılar) ve dışlananlar.
 YUZEYLER = {
     "arayuz": {
-        # I18NI-A2.13: `apps/ui/modules/` (Expo yerli modülleri — APK kurucu köprüsü) de arayüz yüzeyidir; Kotlin çıkarıcı YOK → yerli
+        # I18NI-A2.13: `frontend/ui/modules/` (Expo yerli modülleri — APK kurucu köprüsü) de arayüz yüzeyidir; Kotlin çıkarıcı YOK → yerli
         # metin JS katalogundan Intent ile gelir (kapı tests/test_I18NI_android_bildirim_metni_katalogdan.py).
-        "onek": ("apps/ui/src/", "apps/ui/app/", "apps/ui/auth-pages/", "apps/ui/modules/"),
+        "onek": ("frontend/ui/src/", "frontend/ui/app/", "frontend/ui/auth-pages/", "frontend/ui/modules/"),
         "uzanti": (".ts", ".tsx", ".html"),
     },
     "sunucu": {
@@ -65,11 +88,11 @@ YUZEYLER = {
         "uzanti": (".html", ".rs", ".nsi"),
     },
     "site": {
-        "onek": ("apps/web/src/", "apps/web/api/", "apps/web/index.html"),
+        "onek": ("frontend/web/src/", "frontend/web/api/", "frontend/web/index.html"),
         "uzanti": (".ts", ".tsx", ".html"),
     },
     "dema": {
-        "onek": ("dema-terapi-simülatörü/src/", "dema-terapi-simülatörü/index.html"),
+        "onek": ("frontend/dema-simulator/src/", "frontend/dema-simulator/index.html"),
         "uzanti": (".ts", ".tsx", ".html"),
     },
 }

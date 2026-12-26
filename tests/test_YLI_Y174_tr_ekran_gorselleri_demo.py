@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Y174 (S-YH.4) — sitenin 8 Türkçe telefon ekran görüntüsü kum havuzunda DEMO veriyle yeniden çekildi (YLI, 2026-10-22).
 
-ÖLÇÜLEN DURUM (YH): `apps/web/public/screenshots/*.jpg` sahibin GERÇEK e-postasını ve 08-08 öncesi "Tedavi Kontrol" terimini gösteriyordu.
+ÖLÇÜLEN DURUM (YH): `frontend/web/public/screenshots/*.jpg` sahibin GERÇEK e-postasını ve 08-08 öncesi "Tedavi Kontrol" terimini gösteriyordu.
 YLI: aynı 8 çerçeve (YH B7 İngilizce setiyle aynı akış) yalıtılmış kum havuzunda (SIM, kafes, rastgele 127.0.0.1, başsız Edge geçici profil)
 Türkçe DEMO veriyle (dr.demo@klinik-demo.com · Pamuk / Karabaş / Minnoş / Tarçın) çekildi; 560 × 1116 JPEG, aynı sıkıştırma (q 82, 4:2:0).
 
@@ -15,7 +15,7 @@ import hashlib
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
-TR = KOK / "apps" / "web" / "public" / "screenshots"
+TR = KOK / "frontend" / "web" / "public" / "screenshots"
 
 #: Y174 öncesi (YH B7'den önceki) Türkçe set — gerçek e-posta + "Tedavi Kontrol". Değerler `957ba225` git nesnelerinden ölçüldü.
 YASAK = {

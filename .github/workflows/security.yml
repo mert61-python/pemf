@@ -60,7 +60,7 @@ jobs:
           [ "$rc" -le 1 ] || { echo "::error::pip-audit (test bağımlılıkları) çıkış $rc — denetim KÖR"; exit "$rc"; }
           python tools/ci/ci_audit.py pip "$RUNNER_TEMP/pip-sevk.json" "$RUNNER_TEMP/pip-test.json"
 
-  # CT2 e: npm ağaçları (apps/ui — EXE web dışa aktarımı + APK · apps/web — ÖDEME sitesi · DEMA — backend'le sevk edilen dist) kilit
+  # CT2 e: npm ağaçları (frontend/ui — EXE web dışa aktarımı + APK · frontend/web — ÖDEME sitesi · DEMA — backend'le sevk edilen dist) kilit
   # dosyasından denetlenir (`--package-lock-only`, kurulum yok). Karar tools/ci/ci_audit.py'de (npm audit'in yoksayma listesi yok).
   npm-audit:
     runs-on: ubuntu-latest
@@ -72,14 +72,14 @@ jobs:
         with:
           node-version: "22"
 
-      - name: npm audit (apps/ui · apps/web · DEMA — bloklayıcı; yalnız gerekçeli liste yoksayılır)
+      - name: npm audit (frontend/ui · frontend/web · DEMA — bloklayıcı; yalnız gerekçeli liste yoksayılır)
         shell: bash
-        # HU-242.3 (istem 120 R2): üç proje de denetlenir — eskiden `set -e` ilk kırmızı projede döngüyü durduruyor, apps/web (ödeme sitesi)
+        # HU-242.3 (istem 120 R2): üç proje de denetlenir — eskiden `set -e` ilk kırmızı projede döngüyü durduruyor, frontend/web (ödeme sitesi)
         # ve DEMA hiç denetlenmiyordu. Kırmızılar toplanır, iş özetine yazılır, adım SONDA düşer; `npm audit` düşerse (denetim KÖR) o proje kırmızı.
         run: |
           set -euo pipefail
           kirmizi=""
-          for d in apps/ui apps/web "dema-terapi-simülatörü"; do
+          for d in frontend/ui frontend/web frontend/dema-simulator; do
             rc=0
             (cd "$d" && npm audit --package-lock-only --json --audit-level=none > "$RUNNER_TEMP/npm-audit.json") || rc=$?
             if [ "$rc" -eq 0 ]; then
@@ -94,4 +94,4 @@ jobs:
             echo "::error::npm audit kırmızı projeler:$kirmizi"
             exit 1
           fi
-          echo "npm audit: apps/ui · apps/web · DEMA yeşil" >> "$GITHUB_STEP_SUMMARY"
+          echo "npm audit: frontend/ui · frontend/web · DEMA yeşil" >> "$GITHUB_STEP_SUMMARY"

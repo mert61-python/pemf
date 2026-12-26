@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""YH B7 — sitenin İngilizce ekran görüntüsü seti (`apps/web/public/screenshots/en/`) Türkçe setle AYNI biçimde: aynı adlar, 560 × 1116
+"""YH B7 — sitenin İngilizce ekran görüntüsü seti (`frontend/web/public/screenshots/en/`) Türkçe setle AYNI biçimde: aynı adlar, 560 × 1116
 JPEG (galeri `width={560} height={1116}` bildirir — oran bozulmasın), benzer sıkıştırma (Türkçe setin boyut aralığının yakınında; dev PNG ya
 da bozuk dosya sitenin yükünü büyütmesin). Görseller yalıtılmış kum havuzunda UYDURMA demo verisiyle çekildi (YH B7; gerçek veri / yerel yol /
 bildirim paneli YOK) — bu kapı biçimi ölçer, içeriği rapor kaydeder."""
@@ -10,7 +10,7 @@ import struct
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
-TR = KOK / "apps" / "web" / "public" / "screenshots"
+TR = KOK / "frontend" / "web" / "public" / "screenshots"
 EN = TR / "en"
 
 

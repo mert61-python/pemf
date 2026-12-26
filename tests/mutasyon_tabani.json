@@ -141,7 +141,7 @@
    "baslik": "ACİL DURDUR",
    "dil": "ts",
    "dosyalar": [
-    "apps/ui/src/services/emergencyStop.ts"
+    "frontend/ui/src/services/emergencyStop.ts"
    ],
    "skor": 100.0,
    "gecmis": [
@@ -156,7 +156,7 @@
    "baslik": "ACİL DURDUR",
    "dil": "ts",
    "dosyalar": [
-    "apps/ui/src/hooks/useTeardownGuard.ts"
+    "frontend/ui/src/hooks/useTeardownGuard.ts"
    ],
    "skor": 100.0,
    "gecmis": [

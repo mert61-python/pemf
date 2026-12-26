@@ -32,25 +32,25 @@ def _al(rel: str, anahtar: str):
 
 DUZELTMELER = [
     (
-        "apps/ui/src/i18n/{}/guvenlik.json",
+        "frontend/ui/src/i18n/{}/guvenlik.json",
         "mandal.oncekiOturum",
         "önceki oturumda ACİL DURDUR — kilidi açılmadı ({{asil}})",  # UX-011 TR DEĞİŞTİ (eski: "— sıfırlanmadı")
         "EMERGENCY STOP in the previous app run — not unlocked ({{asil}})",
     ),
     (
-        "apps/ui/src/i18n/{}/kontrol.json",
+        "frontend/ui/src/i18n/{}/kontrol.json",
         "ekran.donanimCalisiyor_other",
         "⚠️ DONANIM ÇALIŞIYOR — {{count}} bobin enerjili, seans bağlamı dışında. Aşağıdaki ACİL DURDUR ile durdurabilirsiniz.",
         "⚠️ HARDWARE IS RUNNING — {{count}} coils are energized, outside a session context. You can stop them with the EMERGENCY STOP below.",
     ),
     (
-        "apps/ui/src/i18n/{}/kontrol.json",
+        "frontend/ui/src/i18n/{}/kontrol.json",
         "panel.sureGirilmedi",
         "Süre girilmedi — bobin klinik gözetimsiz sınıra kadar çalışır (sunucu tarafında uygulanır); süre belirtmeniz önerilir.",
         "No duration entered — the coil runs up to the clinical limit for unattended operation (enforced on the server side); it is recommended"
         " to set a duration.",
     ),
-    ("apps/ui/src/i18n/{}/ayarlar.json", "hakkinda.mersis", "MERSİS: ", "MERSIS: "),
+    ("frontend/ui/src/i18n/{}/ayarlar.json", "hakkinda.mersis", "MERSİS: ", "MERSIS: "),
     (
         "apps/backend/i18n/{}.json",
         "seans.uyari.stopDogrulanamadi",

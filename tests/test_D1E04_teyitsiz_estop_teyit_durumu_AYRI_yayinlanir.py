@@ -11,7 +11,7 @@ tüm-sıfır paketin 9'unu yanıtsız bırakmışken. Backend'de teyit durumu hi
 
 Kapı: GERÇEK `_emergency_stop_all` (teyitsiz: STM STOP kuyruğa verilemedi) + GERÇEK `HeadlessCore._handle_stm_line` (kartın
 ACK'i firmware aynasından) → GERÇEK olay veriyolu + api işleyicileri. Arayüz fikstürü
-`apps/ui/src/components/ui/__tests__/__fixtures__/teyitsizAcilDurdur.ws.json` buradan üretilir (bayatlık kapısı).
+`frontend/ui/src/components/ui/__tests__/__fixtures__/teyitsizAcilDurdur.ws.json` buradan üretilir (bayatlık kapısı).
 Ö.4-Y8: hiçbir iddia STOP'u kapılamaz; teyitsizlik yalnız GÖRÜNÜRLÜĞÜ artırır.
 """
 
@@ -29,7 +29,7 @@ from topoloji import TUM_STM
 
 _KOK = Path(__file__).resolve().parents[1]
 _FIKSTUR = (
-    _KOK / "apps" / "ui" / "src" / "components" / "ui" / "__tests__" / "__fixtures__" / "teyitsizAcilDurdur.ws.json"
+    _KOK / "frontend" / "ui" / "src" / "components" / "ui" / "__tests__" / "__fixtures__" / "teyitsizAcilDurdur.ws.json"
 )
 
 

@@ -20,12 +20,12 @@ def _kabuk_bantlari() -> dict[str, Path]:
     elle yazılmaz — yeni bant eklenince kapıya kendiliğinden girer)."""
     from c_soyucu import c_soy
 
-    shell = c_soy((_KOK / "apps" / "ui" / "src" / "components" / "ui" / "AppShell.tsx").read_text(encoding="utf-8"))
+    shell = c_soy((_KOK / "frontend" / "ui" / "src" / "components" / "ui" / "AppShell.tsx").read_text(encoding="utf-8"))
     importlar = dict(re.findall(r'import\s*\{\s*(\w+)\s*\}\s*from\s*"@/([^"]+)"', shell))
     out = {}
     for ad in sorted(set(re.findall(r"<(\w+(?:Banner|Bandi))\b", shell))):
         assert ad in importlar, f"AppShell {ad} çiziyor ama import yolu çözülemedi"
-        out[ad] = _KOK / "apps" / "ui" / "src" / (importlar[ad] + ".tsx")
+        out[ad] = _KOK / "frontend" / "ui" / "src" / (importlar[ad] + ".tsx")
     return out
 
 

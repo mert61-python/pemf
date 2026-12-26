@@ -29,7 +29,7 @@ _KOK = Path(__file__).resolve().parent.parent
 # `infra/supabase/upsert_device_envanter.sql` bu yüzden HİÇ denetlenmedi ve içinde üretimi kıracak bir
 # imza çakışması vardı (dağıtımdan önce elle yakalandı). Yeni SQL'in nereye konacağı sabit
 # değilse, kapı da tek bir dizine bakmamalı.
-# ⚠️ D4.25 (B-3.58, 2026-10-10): İKİ dizin de YETMEDİ — `apps/ui/supabase/subscriptions.sql` (abonelik tablosu, RLS +
+# ⚠️ D4.25 (B-3.58, 2026-10-10): İKİ dizin de YETMEDİ — `frontend/ui/supabase/subscriptions.sql` (abonelik tablosu, RLS +
 # grant geri alma) ÜÇÜNCÜ konumdaydı ve hiç taranmıyordu (oraya `grant select … to authenticated` eklemek yeşildi).
 # Taranan küme artık dizin listesi değil, depodaki İZLENEN her `.sql` dosyası (`git ls-files -z '*.sql'`).
 
@@ -60,12 +60,12 @@ def test_KRITIK_taranan_SQL_kumesi_IZLENEN_her_SQL_dosyasi():
     izlenen = {x.decode("utf-8") for x in r.stdout.split(b"\x00") if x}
     taranan = {p.relative_to(_KOK).as_posix() for p in _sql_files()}
     assert izlenen and taranan == izlenen, f"taranmayan izlenen .sql: {sorted(izlenen - taranan)}"
-    assert "apps/ui/supabase/subscriptions.sql" in taranan, "abonelik SQL'i (ucuncu konum) taranmiyor"
+    assert "frontend/ui/supabase/subscriptions.sql" in taranan, "abonelik SQL'i (ucuncu konum) taranmiyor"
 
 
 def test_KRITIK_README_her_izlenen_SQL_dosyasini_ANAR():
     """D4.25: Supabase SQL'leri sahibi tarafından ELLE ve SIRAYLA uygulanır; README'de anılmayan dosya ya hiç uygulanmaz
-    ya da yanlış sırada uygulanır (4. dosya listede YOKTU — 2026-08-18). Üçüncü konum (`apps/ui/supabase/`) da anılmalı."""
+    ya da yanlış sırada uygulanır (4. dosya listede YOKTU — 2026-08-18). Üçüncü konum (`frontend/ui/supabase/`) da anılmalı."""
     metin = (_KOK / "apps" / "backend" / "database" / "README.md").read_text(encoding="utf-8")
     # 4-A inc. 4A-2.6: ad README'de ALT-DİZE olarak değil, AYRI bir ad olarak geçmeli — yoksa yeni `infra/supabase/devices.sql`
     # ("supabase_devices.sql"in alt dizesi), `okuma_rpc.sql`, `v2.sql` anılmadan geçiyordu.

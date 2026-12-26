@@ -49,7 +49,7 @@ version = { file = "VERSION" }
 # kararı gereği frozen EXE'de PYZ'den ÇIKARILIR ve diskteki `.pyd`/`.pyenc` olarak sevk
 # edilir (`tools/build/PEMF_Backend_onedir.spec`: `a.pure`'dan silinir). Onu kurulabilir
 # bir paket olarak ilan etmek o kararla çelişir ve yanlış sinyal verir.
-# ⚠️ `apps/ui/`, `apps/web/`, `launcher/` de yok: bunlar Python paketi değil.
+# ⚠️ `frontend/ui/`, `frontend/web/`, `launcher/` de yok: bunlar Python paketi değil.
 # ⚠️ YOL HARITASI (2026-09-18, klasor duzeni F4): bes urun paketi `apps/backend/`
 # altina tasindi ama IMPORT ADLARI DEGISMEDI (`from utils.x import y`). setuptools'a
 # bunu `package-dir` ile soyluyoruz; `tools` kokte (C5: eski `scripts` + `build_tools` + `i18n` onun altinda),
@@ -90,8 +90,10 @@ exclude = [
     ".bzr", ".direnv", ".eggs", ".git", ".git-rewrite", ".hg", ".ipynb_checkpoints", ".mypy_cache", ".nox", ".pants.d", ".pyenv",
     ".pytype", ".ruff_cache", ".svn", ".tox", ".venv", ".vscode", "__pypackages__", "_build", "buck-out", "node_modules", "site-packages", "venv",
     "ai_hub", "dist", "./build", "builds", "buildPEMF", "assets/models",
-    "dema-terapi-simülatörü", "web_static", "website", "templates",
-    "frontend", "mobile", "bin", "data", "firmware", "lattekurulum",
+    # C6: `frontend` / DEMA dışlaması kalktı — `frontend/` artık izlenen kaynak (C10 `frontend/*/tests` pytest'leri de lint görür);
+    # node_modules / dist zaten adlarıyla dışarıda.
+    "web_static", "website", "templates",
+    "mobile", "bin", "data", "firmware", "lattekurulum",
     "__pycache__", ".pytest_cache",
     # (KU2 · Y364-4: eski DONMUŞ ARŞİV `training_archive` depodan kaldırıldı — YALNIZ SSD.)
 ]
@@ -196,4 +198,4 @@ warn_return_any = false
 warn_unused_ignores = false
 disallow_untyped_defs = false
 check_untyped_defs = false
-exclude = "(^build|ai_hub|dist|builds|buildPEMF|frontend|mobile|dema-terapi)/"
+exclude = "(^build|ai_hub|dist|builds|buildPEMF|mobile|node_modules)/"

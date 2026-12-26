@@ -113,35 +113,36 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # --- 4.5. React (Expo) WEB EXPORT — backend EXE'sinin sunacağı web UI'yi TAZE üret ---
-# Spec (PEMF_Backend_onedir.spec:138-141) frontend\dist'i _internal\frontend\dist'e bundle'lar
+# Spec (PEMF_Backend_onedir.spec) frontend\ui\dist'i _internal\frontend\dist'e bundle'lar
 # ve FastAPI '/' kökünden serve eder. build_installer.ps1 OLMADAN bu script ile build edilince
 # web export TAZE üretilmezse EXE eski/eksik web içerir → STM takip web'de açılmaz (sessiz bug).
-# Bu adım, build_installer.ps1'deki 'React Frontend Web Export' bölümünü (out: frontend\dist) REPLİKE eder.
-$FrontendDir = Join-Path $GuiRoot "frontend"
+# Bu adım, build_installer.ps1'deki 'React Frontend Web Export' bölümünü REPLİKE eder. C6: çıktı YALNIZ frontend\ui\dist (kök
+# frontend\dist aynası kalktı — spec, kaynaktan koşan sunucu ve -SkipWeb aynı yeri okur).
+# === PEMF-WEB-CIKTISI-BASI === (test çıpası: tests/test_installer_frontend_aynalama.py)
+$PfDir = Join-Path $GuiRoot "frontend/ui"
+$PfDist = Join-Path $PfDir "dist"
 if ($SkipWeb) {
-    $FrontendIndex = Join-Path $FrontendDir "dist\index.html"
+    $FrontendIndex = Join-Path $PfDist "index.html"
     if (-not (Test-Path $FrontendIndex)) {
         Die "-SkipWeb verildi ama mevcut web export yok ($FrontendIndex). Önce -SkipWeb'siz çalıştırın."
     }
-    Info "Web export ATLANDI (-SkipWeb) — mevcut frontend\dist kullanılacak."
+    Info "Web export ATLANDI (-SkipWeb) — mevcut frontend\ui\dist kullanılacak."
 } else {
     Info "React (Expo) web export üretiliyor (backend bunu localhost:8000'de sunacak)..."
 
-    # ⚠️ DENETİM 2026-08-04 (P1): burada export KAYNAĞI `guii\frontend\` idi. O dizin `apps/ui\`'in
+    # ⚠️ DENETİM 2026-08-04 (P1): burada export KAYNAĞI `guii\frontend\` idi. O dizin (o günkü) `pf\`'in
     # 27 Temmuz'da DONMUŞ bir KOPYASIDIR (45 dosya fark) ve içinde
     # `src/components/ui/GlobalEmergencyStop.tsx` (AppShell'de HER ekrana basılan kayan ACİL DURDUR)
     # ile `hooks/useTeardownGuard.ts` HİÇ YOKTUR. Yani bu script'le üretilen base.zip, aynı sürüm
     # numarasıyla, ACİL DURDUR'u ekranların çoğunda OLMAYAN bir web UI sevk ediyordu —
     # build_installer.ps1 ile üretilen Inno kurulumunda ise buton VARDI (iki farklı UI, tek sürüm).
-    # TEK KAYNAK = `apps/ui\` (README: "Web/mobil UI'yi apps/ui/'te düzenle — frontend/src bayat kopyadır").
-    # tools/build/build_installer.ps1:237-269 ile AYNI desen: pf'te export al → frontend\dist'e kopyala.
-    $PfDir = Join-Path $GuiRoot "apps/ui"
-    if (-not (Test-Path (Join-Path $PfDir "package.json"))) { Die "apps/ui\ (web-UI kaynağı) bulunamadı: $PfDir" }
+    # TEK KAYNAK = `frontend/ui\` (README: "Web/mobil UI'yi frontend/ui/'te düzenle").
+    if (-not (Test-Path (Join-Path $PfDir "package.json"))) { Die "frontend/ui\ (web-UI kaynağı) bulunamadı: $PfDir" }
 
-    # İKİNCİ-KAYNAK NÖBETİ: `frontend\` yalnızca ÜRETİLEN `dist\` aynası olmalı. İçinde bir Expo
-    # projesi (package.json) duruyorsa bu bug bir daha oluşabilir → gürültülü uyar.
-    if (Test-Path (Join-Path $FrontendDir "package.json")) {
-        Warn "frontend\package.json VAR — bu bayat ikinci UI kaynağıdır ve karışıklığa yol açar. İçeriği (dist hariç) SİLİN; frontend\ yalnız dist aynası olmalı."
+    # İKİNCİ-KAYNAK NÖBETİ: `frontend\` KÖKÜ bir Expo projesi olamaz (kaynaklar ui\ · web\ · dema-simulator\ altında). Kökte
+    # package.json duruyorsa bu bug bir daha oluşabilir → gürültülü uyar.
+    if (Test-Path (Join-Path $GuiRoot "frontend\package.json")) {
+        Warn "frontend\package.json VAR — bu bayat ikinci UI kaynağıdır ve karışıklığa yol açar. Kök package.json / src SİLİN; tek kaynak frontend\ui\."
     }
 
     # npm / npx zorunlu (web build edilemezse GÜR-sesle fail)
@@ -152,10 +153,9 @@ if ($SkipWeb) {
 
     Push-Location $PfDir
     try {
-        # Idempotent: eski apps/ui\dist'i temizle ki bayat dosya kalmasın
-        $PfDist = Join-Path $PfDir "dist"
+        # Idempotent: eski frontend/ui\dist'i temizle ki bayat dosya kalmasın
         if (Test-Path $PfDist) {
-            Info "Eski apps/ui\dist temizleniyor..."
+            Info "Eski frontend/ui\dist temizleniyor..."
             Remove-Item $PfDist -Recurse -Force
         }
 
@@ -183,38 +183,27 @@ if ($SkipWeb) {
         Pop-Location
     }
 
-    # apps/ui\dist -> frontend\dist (PyInstaller spec'inin bundle'ladığı kanonik konum)
-    $FrontendDistDir = Join-Path $FrontendDir "dist"
-    if (Test-Path $FrontendDistDir) { Remove-Item $FrontendDistDir -Recurse -Force }
-    if (-not (Test-Path $FrontendDir)) { New-Item -ItemType Directory -Path $FrontendDir -Force | Out-Null }
-    Copy-Item (Join-Path $PfDir "dist") $FrontendDistDir -Recurse -Force
-    Info "apps/ui web export -> frontend\dist kopyalandı."
-
-    # DOĞRULAMA: spec'in topladığı tam yol (frontend\dist) üretilmiş mi?
-    $FrontendIndex = Join-Path $FrontendDir "dist\index.html"
+    # DOĞRULAMA: spec'in topladığı tam yol (frontend\ui\dist) üretilmiş mi?
+    $FrontendIndex = Join-Path $PfDist "index.html"
     if (-not (Test-Path $FrontendIndex)) {
-        Die "frontend\dist\index.html üretilemedi! React web export hatalı."
+        Die "frontend\ui\dist\index.html üretilemedi! React web export hatalı."
     }
-    $FrontendJsDir = Join-Path $FrontendDir "dist\_expo\static\js\web"
+    $FrontendJsDir = Join-Path $PfDist "_expo\static\js\web"
     $FrontendJsFiles = @()
     if (Test-Path $FrontendJsDir) {
         $FrontendJsFiles = Get-ChildItem $FrontendJsDir -Filter "*.js" -File -ErrorAction SilentlyContinue
     }
     if ($FrontendJsFiles.Count -eq 0) {
-        Die "frontend\dist\_expo\static\js\web altında JS bundle yok! React export eksik."
+        Die "frontend\ui\dist\_expo\static\js\web altında JS bundle yok! React export eksik."
     }
 
-    # version.json (build_installer.ps1 ile parite) — VERSION dosyasından
+    # C6: eski aynaya yazılan `version.json` KALKTI (okuyanı yoktu; pakete girmiyordu — frontend\ui\dist'e yazılsaydı base-app'e
+    # yeni bir dosya olarak GİRERDİ).
     $VersionFile = Join-Path $GuiRoot "VERSION"
     $AppVersion = if (Test-Path $VersionFile) { (Get-Content -Path $VersionFile -Raw).Trim() } else { "0.0.0" }
-    $FrontendVersionJson = @{
-        version = $AppVersion
-        builtAt = (Get-Date).ToString("o")
-    } | ConvertTo-Json
-    Set-Content -Path (Join-Path $FrontendDir "dist\version.json") -Value $FrontendVersionJson -Encoding UTF8
-
-    Info "Web export tamamlandı ve doğrulandı → frontend\dist (sürüm $AppVersion)."
+    Info "Web export tamamlandı ve doğrulandı → frontend\ui\dist (sürüm $AppVersion)."
 }
+# === PEMF-WEB-CIKTISI-SONU ===
 
 # --- 4.5 E-stop bulut aynasi provizyonu (git'e girmez). 18K K4 · Y38 (sahip): artik PAKETE GOMULMEZ — spec eklemez,
 # paket sir taramasi gorurse FAIL. Dosya yalniz sir yedegi ve ESP donusunde kurulumda ayri saglama (A-04) icin uretilir.

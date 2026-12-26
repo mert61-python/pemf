@@ -44,7 +44,7 @@ KOK = Path(__file__).resolve().parents[1]
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-_PF = KOK / "apps" / "ui" / "src"
+_PF = KOK / "frontend" / "ui" / "src"
 
 #: `db.start_session(...)` çağıran üretim dosyaları — seans satırı AÇAN her yol.
 #: ⚠️ Yeni bir yol eklenirse bu liste değil, aşağıdaki AST taraması onu kendiliğinden bulur.
@@ -200,7 +200,7 @@ def test_KRITIK_kapsam_filtresi_kucuk_harf_KIYASI_yapiyor():
     değişirse hekim kendi kayıtlarını GÖREMEZ (sessiz kayıp, hata mesajı yok).
     """
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
-    capraz.atla_yoksa("apps/ui/src/screens", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/screens", izlenen=True)
     from c_soyucu import c_soy
 
     # ⚠️ ÇIPA GERÇEK KIYASA PİNLİ. İlk yazımda yalnız "toLowerCase()" aranıyordu ve mutasyonla
@@ -270,7 +270,7 @@ _AG_OKUYUCU = re.compile(r"\b(?:apiGet|fetch|korunanFetch|useAnaEkranListesi)\b"
 
 
 def _liste_okuyuculari(uc: str) -> list[str]:
-    """`apps/ui/src` altında (testler hariç) `uc` liste ucunu okuyan dosyalar — ELLE TUTULMAZ, kaynaktan türetilir."""
+    """`frontend/ui/src` altında (testler hariç) `uc` liste ucunu okuyan dosyalar — ELLE TUTULMAZ, kaynaktan türetilir."""
     from c_soyucu import c_soy
 
     return sorted(
@@ -339,7 +339,7 @@ def test_KRITIK_ai_log_cagiran_HER_ekran_KAPSAM_suzuyor():
     MUTASYON: herhangi bir ekrandan `inScope(` süzgecini kaldır → KIRMIZI.
     """
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
-    capraz.atla_yoksa("apps/ui/src/screens", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/screens", izlenen=True)
     from c_soyucu import c_soy
 
     eksik = []
@@ -366,7 +366,7 @@ def test_KRITIK_patients_OKUYAN_HER_dosya_KAPSAM_suzuyor_D268():
     Liste ELLE TUTULMAZ: `/patients` okuyan dosyalar kaynaktan türetilir (yeni bir seçici süzmeyi unutursa KIRMIZI).
     MUTASYON: PatientGate'ten `inScope(` süzgecini kaldır → KIRMIZI."""
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
-    capraz.atla_yoksa("apps/ui/src/screens", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/screens", izlenen=True)
     from c_soyucu import c_soy
 
     # INC-A-38: türetim yol dizgesine bakar (genel liste kancasının argümanı da) — eski `apiGet("/patients"` deseni Ana Ekran'ı görmüyordu.
@@ -391,7 +391,7 @@ def test_KRITIK_history_OKUYAN_HER_dosya_KAPSAM_suzuyor_INCA38():
     """INC-A-38 (Y666): `GET /history/` de operatör süzgeci UYGULAMAZ (yalnız profil) — seans listesini okuyan HER arayüz dosyası
     `inScope(` uygulamalı (D2.70 · Y103: kimliksizken kayıt yok). Ana Ekran'ın 'Son deneyler' kartı süzmüyordu (örnek adları sızıyordu).
     MUTASYON: DashboardScreen'den deney süzgecini kaldır → KIRMIZI."""
-    capraz.atla_yoksa("apps/ui/src/screens", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/screens", izlenen=True)
     from c_soyucu import c_soy
 
     cagiranlar = _liste_okuyuculari("/history/")
@@ -408,10 +408,10 @@ def test_KRITIK_EV_SAHIBI_tum_klinige_CIKAMAZ():
     MUTASYON: `effectiveScope`u `return istenen` yap → KIRMIZI.
 
     ⚠️ Y115 (2-C): ev sahibinin kapsamı kayıtlı operatörlü cihazda "sahibi" (sahipsiz HARİÇ), operatörsüz cihazda "mine" —
-    ikisi de "all" DEĞİL; pin iki satırı birlikte ister. Davranış: apps/ui/src/screens/__tests__/evSahibiKapsami.Y115.web.test.tsx.
+    ikisi de "all" DEĞİL; pin iki satırı birlikte ister. Davranış: frontend/ui/src/screens/__tests__/evSahibiKapsami.Y115.web.test.tsx.
     """
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
-    capraz.atla_yoksa("apps/ui/src/utils", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/utils", izlenen=True)
     from c_soyucu import c_soy
 
     src = c_soy((_PF / "utils" / "patientScope.ts").read_text(encoding="utf-8"))
@@ -437,7 +437,7 @@ def test_KRITIK_AI_gecmisi_KIMLIK_kapisi_TEK_kaynak_OB4():
 
     MUTASYON: `submitReview`e kendi `!myEmail` kapısını geri koymak → KIRMIZI."""
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
-    capraz.atla_yoksa("apps/ui/src/screens", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/screens", izlenen=True)
     from c_soyucu import c_soy
 
     src = c_soy((_PF / "screens" / "AiHistoryScreen.tsx").read_text(encoding="utf-8"))

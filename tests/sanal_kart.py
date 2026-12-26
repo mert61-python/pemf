@@ -374,11 +374,11 @@ def sanal_kartli_sistem(monkeypatch, tmp_path):
 
 
 # ── ORTAK SÖZLEŞME FİKSTÜRLERİ (arayüz jest yarısıyla AYNI dosyalar) ──────────────────────────────────────────────────────
-SOZLESME_DIZINI = _KOK / "apps" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "davranis"
+SOZLESME_DIZINI = _KOK / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "davranis"
 
 
 def sozlesme(ad: str) -> dict:
-    """`apps/ui/src/screens/__tests__/__fixtures__/davranis/<ad>.json` — kullanıcı girdisi → beklenen HTTP gövdesi → beklenen kart
+    """`frontend/ui/src/screens/__tests__/__fixtures__/davranis/<ad>.json` — kullanıcı girdisi → beklenen HTTP gövdesi → beklenen kart
     paketi. Jest yarısı aynı dosyayı `require` eder: biri değişirse öteki de kırmızı."""
     import json
 

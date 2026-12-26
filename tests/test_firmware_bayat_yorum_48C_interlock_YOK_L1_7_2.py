@@ -4,7 +4,7 @@
 ÖLÇÜLEN (HEAD ebf1c3fe): `firmware/stm32_pemf/Core/Src/main.c:1056` "Kalan tek otomatik katman arayüzdeki 48 °C istemci interlock'udur",
 `:1063` "NTC'ler bağlanınca 1 yapıp tezgahta doğrulayın", `:1327` "48 °C istemci interlock'u (CoilParameterPanel.tsx:21,143) buna
 bagimlidir"; `Core/Inc/pemf_sensor.h:35` "Kalan tek otomatik katman arayüzdeki 48 °C istemci interlock'udur" ↔ A-47 (2026-09-29): istemci
-48 °C interlock'u da KALDIRILDI (`apps/ui/src/components/domain/CoilParameterPanel.tsx` — yalnız görsel uyarı). Okuyan, var olmayan bir
+48 °C interlock'u da KALDIRILDI (`frontend/ui/src/components/domain/CoilParameterPanel.tsx` — yalnız görsel uyarı). Okuyan, var olmayan bir
 otomatik korumaya güvenirdi. Kod DEĞİŞMEDİ (önişlemci çıktısı önce = sonra); bu kapı yalnız YORUM METNİNİ pinler.
 """
 

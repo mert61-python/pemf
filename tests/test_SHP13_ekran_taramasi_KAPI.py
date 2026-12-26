@@ -43,16 +43,16 @@ def _olc(ekran="control", boyut="telefon", **k):
 def test_KRITIK_gezinme_testID_ile_menu_adiyla_DEGIL():
     assert 'data-testid="' in et.TIK_KIMLIK
     assert "innerText" not in et.TIK_KIMLIK  # menü ADI aranmaz
-    kabuk = (KOK / "apps/ui/src/components/ui/AppShell.tsx").read_text(encoding="utf-8")
+    kabuk = (KOK / "frontend/ui/src/components/ui/AppShell.tsx").read_text(encoding="utf-8")
     assert "testID={`menu-${item.key}`}" in kabuk, "AppShell menü öğeleri menu-<rota> testID taşımıyor — ölçü gezinemez"
     rota_tipi = re.search(
-        r"export type RouteKey\s*=([^;]+);", (KOK / "apps/ui/src/types/domain.ts").read_text(encoding="utf-8")
+        r"export type RouteKey\s*=([^;]+);", (KOK / "frontend/ui/src/types/domain.ts").read_text(encoding="utf-8")
     ).group(1)
     for e in et.EKRANLAR:
         assert f'"{e.split("/")[0]}"' in rota_tipi, e
     # B4: ekran içi sekme görünümü (`rota/sekme`) GecmisScreen'in kalıcı sekme kimliğine ve erişim tablosundaki sekme adına bağlı
-    gecmis = (KOK / "apps/ui/src/screens/GecmisScreen.tsx").read_text(encoding="utf-8")
-    erisim = (KOK / "apps/ui/src/config/access.ts").read_text(encoding="utf-8")
+    gecmis = (KOK / "frontend/ui/src/screens/GecmisScreen.tsx").read_text(encoding="utf-8")
+    erisim = (KOK / "frontend/ui/src/config/access.ts").read_text(encoding="utf-8")
     alt = [e for e in et.EKRANLAR if "/" in e]
     assert alt == [
         "control/manual",
@@ -67,7 +67,7 @@ def test_KRITIK_gezinme_testID_ile_menu_adiyla_DEGIL():
     assert "testID={`gecmis-sekme-${s}`}" in gecmis
     assert re.search(r'export type GecmisSekmesi\s*=[^;]*"yapayZeka"', erisim)
     # INC-A-43 B1 (R4a-12): Ayarlar bölümleri (B5) — `ayar-bolum-<bölüm>` kimliği ve veteriner profilinin KOŞULSUZ bölümleri
-    liste = (KOK / "apps/ui/src/components/domain/AyarBolumListesi.tsx").read_text(encoding="utf-8")
+    liste = (KOK / "frontend/ui/src/components/domain/AyarBolumListesi.tsx").read_text(encoding="utf-8")
     assert "testID={`ayar-bolum-${b}`}" in liste
     uzman = re.search(r"uzman:\s*\[([^\]]+)\]", erisim).group(1)
     for e in [a for a in alt if a.startswith("settings/")]:
@@ -134,11 +134,11 @@ def test_KRITIK_UX072_seyrek_ekran_Daha_fazla_acilarak_bulunur():
     gorunen = {"menu-control", "kontrol-sekme-manual"}
     assert et.menuye_git(js, "control/manual", bekle=beklenen.append) is True
     assert tiklanan == ["menu-control", "kontrol-sekme-manual"]
-    kontrol = (KOK / "apps/ui/src/screens/ControlScreen.tsx").read_text(encoding="utf-8")
+    kontrol = (KOK / "frontend/ui/src/screens/ControlScreen.tsx").read_text(encoding="utf-8")
     assert "testID={`kontrol-sekme-${tab.key}`}" in kontrol
     for sekme in ("manual", "aipro", "sablon"):
         assert f'key: "{sekme}"' in kontrol, f"Kontrol TABS'ta '{sekme}' sekmesi yok — tarama ölçemez"
-    kabuk = (KOK / "apps/ui/src/components/ui/AppShell.tsx").read_text(encoding="utf-8")
+    kabuk = (KOK / "frontend/ui/src/components/ui/AppShell.tsx").read_text(encoding="utf-8")
     assert 'testID="menu-daha-fazla"' in kabuk, (
         "AppShell 'Daha fazla' grubu menu-daha-fazla kimliğini taşımıyor — seyrek ekranlara gidilemez"
     )
@@ -165,7 +165,7 @@ def test_KRITIK_17_ekran_x_7_boyut_ve_profil_katalog_anahtarindan():
     assert (360, 800) in [(w, h) for _, w, h in et.BOYUTLAR]
     etiket = et.katalog_degeri(*et.PROFIL_ANAHTARI)
     assert etiket and isinstance(etiket, str)
-    giris = json.loads((KOK / "apps/ui/src/i18n/tr/giris.json").read_text(encoding="utf-8"))
+    giris = json.loads((KOK / "frontend/ui/src/i18n/tr/giris.json").read_text(encoding="utf-8"))
     assert etiket == giris["hosGeldin"]["veterinerProfilEtiketi"]
     plan = et.plan(["control", "gecmis/yapayZeka"])
     assert any("[data-testid=menu-control]" in s and "telefon 360×800" in s and "buyuk 2560×1340" in s for s in plan)
@@ -333,7 +333,7 @@ def test_KRITIK_INCA4_olcu_betiginin_jest_testi_frontend_suzgecinde():
     import yaml
 
     f = "tools/ci/ekran_taramasi.py"
-    jest_testi = KOK / "apps/ui/src/components/ui/__tests__/ekranTaramasi.INCA4.olcuBetigi.web.test.ts"
+    jest_testi = KOK / "frontend/ui/src/components/ui/__tests__/ekranTaramasi.INCA4.olcuBetigi.web.test.ts"
     assert jest_testi.exists() and f in jest_testi.read_text(encoding="utf-8")
     soz = json.loads((KOK / "tools/ci/ci_sozlesmesi.json").read_text(encoding="utf-8"))
     assert f in next(g["yollar"] for g in soz["kosulluysa_gerekli"] if g["dosya"] == "frontend.yml")
@@ -388,7 +388,7 @@ def test_KRITIK_INCA79_bosta_ayrinti_acik_kart_kesisimi_KIRMIZI_tabana_YAZILMAZ(
     assert et.BOSTA_EKRANLAR == ["dashboard/ayrinti"] and not set(et.BOSTA_EKRANLAR) & set(et.EKRANLAR)
     assert et.BOSTA_BOYUTLAR == [("telefon", 360, 800), ("telefon-genis", 412, 915)]
     assert et._alt_kimlik("dashboard", "ayrinti") == "ana-ayrinti"
-    ana = (KOK / "apps/ui/src/screens/DashboardScreen.tsx").read_text(encoding="utf-8")
+    ana = (KOK / "frontend/ui/src/screens/DashboardScreen.tsx").read_text(encoding="utf-8")
     for kimlik in ("ana-ayrinti", "ana-cihaz-durumu", "ana-olcumler"):
         assert f'testID="{kimlik}"' in ana, f"Ana Ekran {kimlik} kimliğini taşımıyor — adım ölçemez"
     binen = {"is": 1, "olcu": 3, "binen": ["Son hastalar ⨯ AKTİF FREKANS"]}
@@ -477,9 +477,9 @@ def test_KRITIK_frontend_isi_pf_gorunum_kapisini_dis_aktarimdan_sonra_ZORUNLU_ko
     assert i_disa < i_kapi and i_tar < i_kapi, (
         "ölçü dışa aktarımdan ve tarayıcı kurulumundan ÖNCE koşamaz (boş dist → sahte yeşil)"
     )
-    assert "working-directory" not in adimlar[i_disa], "dışa aktarım apps/ui'de (iş varsayılanı) koşmalı"
+    assert "working-directory" not in adimlar[i_disa], "dışa aktarım frontend/ui'de (iş varsayılanı) koşmalı"
     komut = f" {' '.join(str(kapi['run']).split())} "
-    assert " --hedef pf " in komut and " --pf-dist apps/ui/dist " in komut, komut
+    assert " --hedef pf " in komut and " --pf-dist frontend/ui/dist " in komut, komut
     assert " --zorunlu " in komut, "tarayıcı / dist yoksa kapı ATLANMAZ (zorunlu kipte 2 → kırmızı)"
     assert kapi.get("working-directory") == "."
     kimlik = tar.get("id")

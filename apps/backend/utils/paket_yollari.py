@@ -28,6 +28,13 @@ DEMA_DIST = "dema-terapi-simülatörü/dist"
 # DI2 (istem 98 · Y436): dijital ikiz — öğrencinin çevrimdışı derlemesi (FastAPI '/ikiz'). APP katmanı (`make_base_zip.APP_ROOTS`
 # `_internal/ikiz`): DEMA'nın DEPS yolu DEĞİŞMEZ. Kaynak `apps/ikiz/dist` varsa ve `ikiz-paketi.json` tutarsa gömülür; yoksa pakette yok.
 IKIZ_DIST = "ikiz/dist"
+# C6 (istem 91): paket içi yol → kaynaktaki DERLEME ÇIKTISI (depo köküne göre). Kaynaktan koşan sunucu (`path_utils.packaged_resource_path`,
+# yalnız donmamış kip) ve derleme tarafı (`paket_sozlesmesi.URETILEN_GIRDILER`) AYNI tabloyu okur → kök `frontend/dist` aynası kalktı:
+# ayna bayatladığında kaynaktan koşan sunucu ESKİ arayüzü sunardı. Donmuş EXE bu tabloyu HİÇ kullanmaz.
+KAYNAK_KARSILIGI = {
+    FRONTEND_DIST: "frontend/ui/dist",
+    DEMA_DIST: "frontend/dema-simulator/dist",
+}
 # Model bütünlük manifesti (D3.48) — korumalı paketin dizininde (APP katmanı).
 MODEL_MANIFESTI = KORUMALI_PAKET + "/ai_models_sha256.json"
 # Gömülü / çekirdek model ağacı (`assets/models/ai_models/**`).

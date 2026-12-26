@@ -8,7 +8,7 @@ OLUMLU iddiayı (var / korunur / kalır / birebir / devrede …) yakalar:
   K2  "termal koruma / termal kesme / sıcaklık kesmesi / termal interlock" + varlık fiili (A-47; ESP'nin kendi yerel kesmesi
       Y40 gereği ESP firmware dizinlerinde anlatılabilir — orada yalnız backend / STM / arayüz öznesiyle birleşen iddia yasak)
   K3  "ISO 13485" olumlu (uyumlu / sertifikalı / standardına göre) iddiası
-  K4  site / tanıtım yüzeyinde (apps/web, website, DEMA) "otonom biofeedback" iddiası
+  K4  site / tanıtım yüzeyinde (frontend/web, website, DEMA) "otonom biofeedback" iddiası
 İZİNLİ BAĞLAM (KARŞIT — yeşil kalmalı): üstü çizili `~~…~~` / `<s>` / `<del>` metin · "TARİHÇE" geçen paragraf · cümlede olumsuzluk
 (YOK / değil / KALDIRILDI / EKLENMEZ / YAPILMAYACAK / UYGULANMAZ / ⛔ …) ya da "yalnız görsel uyarı" · dosya düzeyinde tarihçe
 (CHANGELOG, docs/arsiv, docs/README "TARİHLİ KAYIT" tablosu, ilk 40 satırda "> … TARİHÇE" bandı) · testler · i18n meta listeleri ·
@@ -81,7 +81,7 @@ OLUMSUZ = (
 #: ESP firmware'inin KENDİ yerel kesmesi (Y40: 8266 100 °C kalır; S3 kodu uykuda) ESP bağlamında anlatılabilir
 ESP_BAGLAMI = r"(\bESP|\bS3\b|8266|CoilController|esps3|esp8266|bobin\s*8\b)"
 ISO_OLUMLU = r"ISO\s*13485[^.;|\n]{0,40}(uyumlu|sertifika|onaylı|standardına|belgeli|compliant|certified)|(uyumlu|sertifikalı|compliant|certified)[^.;|\n]{0,25}ISO\s*13485"
-SITE_KOKLERI = ("apps/web/", "website/", "dema-terapi-simülatörü/")
+SITE_KOKLERI = ("frontend/web/", "website/", "frontend/dema-simulator/")
 ESP_KOKLERI = ("firmware/esp8266_pemf_coil/", "firmware/esps3_pemf_coil/")
 OZNE_ESP_DISI = r"(backend|back-end|sunucu|server|arayüz|arayuz|istemci|frontend|STM\s*32|STM\b|STM')"
 
@@ -283,9 +283,9 @@ def test_esp_dizininde_KENDI_yerel_kesmesi_izinli_ama_backend_iddiasi_YASAK():
 
 
 def test_site_yuzeyinde_otonom_biofeedback_iddiasi_YASAK():
-    assert iddialar("apps/web/src/i18n/tr/icerik.json", '"x": "Otonom biofeedback ile seans kendini ayarlar"')
+    assert iddialar("frontend/web/src/i18n/tr/icerik.json", '"x": "Otonom biofeedback ile seans kendini ayarlar"')
     assert not iddialar(
-        "apps/ui/src/i18n/tr/ai.json", '"baslik": "Otonom Biofeedback"'
+        "frontend/ui/src/i18n/tr/ai.json", '"baslik": "Otonom Biofeedback"'
     )  # uygulama içi onaylı özellik adı (D1.88)
 
 

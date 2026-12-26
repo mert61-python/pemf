@@ -86,7 +86,7 @@ def _kod_satiri_cagrilari(src: str) -> list[str]:
 
 @pytest.mark.parametrize("soy", SOYUCULAR)
 def test_AiHubScreen_kod_satirlarindaki_cagrilarin_HEPSI_kapiya_gorunur(soy):
-    src = (KOK / "apps/ui/src/screens/AiHubScreen.tsx").read_text(encoding="utf-8")
+    src = (KOK / "frontend/ui/src/screens/AiHubScreen.tsx").read_text(encoding="utf-8")
     beklenen = _kod_satiri_cagrilari(src)
     gorunen = CAGRI.findall(soy(src))
     assert len(beklenen) > 500, len(beklenen)

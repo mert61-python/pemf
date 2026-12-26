@@ -2,7 +2,7 @@
   test.ps1 — PEMF Vet testlerini CI ile AYNI bayraklarla koşar (C1 · istem 91 · PLAN-C §e). Bayraklar tools\ci\ci_sozlesmesi.json'dan
   (`pytest_bayraklari`, `cargo_test`) — CI (tests.yml) ile tek kaynak; kapı tests\test_C1_tasinabilirlik_KUR_TEST.py.
 
-    .\test.ps1                 # = -Tam: pytest (tests\) + jest (apps\ui) + vitest (apps\web) + cargo test (launcher)
+    .\test.ps1                 # = -Tam: pytest (tests\) + jest (frontend\ui) + vitest (frontend\web) + cargo test (launcher)
     .\test.ps1 -Hizli          # CI hızlı kümesi (tools\ci\ci_hizli_kume.py — değişen dosyalara göre pytest alt kümesi)
     .\test.ps1 -Alan launcher  # backend | ai | tools → pytest · launcher → cargo · firmware → kart yazılımı koşum takımı · frontend → jest + vitest
     .\test.ps1 -Kuru           # komutları YAZ, koşma
@@ -60,8 +60,8 @@ elseif ($pytestKos) {
     Kos 'pytest' '.' $Py (@('-m', 'pytest', 'tests') + $PytestBayrak + @("--junitxml=$Junit"))
 }
 if ($Tam -or $Alan -eq 'frontend') {
-    Kos 'jest (apps\ui)' 'apps\ui' 'npm' @('test', '--', '--coverage')      # frontend.yml ile aynı
-    Kos 'vitest (apps\web)' 'apps\web' 'npm' @('test', '--', '--coverage')  # site.yml ile aynı
+    Kos 'jest (frontend\ui)' 'frontend\ui' 'npm' @('test', '--', '--coverage')      # frontend.yml ile aynı
+    Kos 'vitest (frontend\web)' 'frontend\web' 'npm' @('test', '--', '--coverage')  # site.yml ile aynı
 }
 if ($Tam -or $Alan -eq 'launcher') {
     $eskiPd = $env:PROGRAMDATA

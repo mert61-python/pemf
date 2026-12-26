@@ -198,7 +198,7 @@ def test_KRITIK_arayuz_fiksturu_GERCEK_bayat_onay_yanitiyla_AYNI(o):
     govde = r.json()
     govde.pop("anonymization", None)  # D2.54 bloğu kendi fikstüründe; bu fikstür PII onayını taşır
     beklenen = {"durum": r.status_code, "govde": govde}
-    f = Path(__file__).resolve().parents[1] / "apps" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
+    f = Path(__file__).resolve().parents[1] / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
     f = f / "retentionPiiOnay.D255.json"
     if os.environ.get("D255_FIKSTUR_YAZ") == "1":
         f.write_text(json.dumps(beklenen, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

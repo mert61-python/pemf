@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
 """DIL-2 (SAHİP ONAYLI Y565, R243 G3 başlatıcı) — başlatıcının sağ üstündeki dil seçici "TR | EN" → "Türkçe | English": uygulamayla aynı
-ad (`apps/ui` `ayarlar.dil.secenekTr` / `secenekEn`); dil adları HER dilde kendi dilinde yazılır. Metin katalogdan (`launcher/i18n` `ui.langTr` /
+ad (`frontend/ui` `ayarlar.dil.secenekTr` / `secenekEn`); dil adları HER dilde kendi dilinde yazılır. Metin katalogdan (`launcher/i18n` `ui.langTr` /
 `ui.langEn`, K-6 eşliği — `i18n_katalog.js` üreticiyle); `applyLang` her dil değişiminde yazar; HTML varsayılanı da aynı (betik koşmadan önce).
 Ekran okuyucu için düğmelerde `lang` özniteliği. Dar pencerede (700 × 540, oturum açık + çevrimdışı rozeti) sığma ölçüsü: GERÇEK EKRAN kaydı
 (`tools/ci/responsive_kapisi.py --hedef launcher` + başsız Edge başlık ölçümü).
@@ -65,7 +65,7 @@ def test_KRITIK_DIL2_katalogda_iki_dilde_AYNI_ad_ve_HTML_varsayilani():
 
 def test_DIL2_uygulamayla_AYNI_ad():
     for dil in ("tr", "en"):
-        a = json.loads((d.KOK / "apps" / "ui" / "src" / "i18n" / dil / "ayarlar.json").read_text(encoding="utf-8"))[
+        a = json.loads((d.KOK / "frontend" / "ui" / "src" / "i18n" / dil / "ayarlar.json").read_text(encoding="utf-8"))[
             "dil"
         ]
         assert (a["secenekTr"], a["secenekEn"]) == ("Türkçe", "English"), dil

@@ -12,7 +12,7 @@ from __future__ import annotations
 import i18n_yardimci as iy
 import pytest
 
-GES = "apps/ui/src/components/ui/GlobalEmergencyStop.tsx"
+GES = "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx"
 
 
 def test_anahtar_kullanimi_her_yuzey_bicimi():

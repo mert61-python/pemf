@@ -5,11 +5,11 @@ GitHub Actions iş akışları + bağımlılık güncelleme. Her workflow kendi 
 ## Dosyalar
 | Yol | Görev |
 |---|---|
-| `dependabot.yml` | Haftalık + TOPLU (ekosistem başına tek sürüm PR'ı) pip · npm (`apps/ui`, `apps/web`) · cargo · github-actions — Y3 pinleri dışlı (CT2 e) |
+| `dependabot.yml` | Haftalık + TOPLU (ekosistem başına tek sürüm PR'ı) pip · npm (`frontend/ui`, `frontend/web`) · cargo · github-actions — Y3 pinleri dışlı (CT2 e) |
 | `workflows/tests.yml` | **Kritik-yol** (push/PR; yalnız `windows-latest` — Y320; Python **3.10.2** = ürün yaması, CT2 b; Rust **1.99.1** = ürünün derlendiği rustc, `urun_rust` — CY2): `backend` (pytest — push'ta **hızlı küme**, production-hardening / main push'u + gece + elle `kip=tam` **tam süit + paket toplamı**; fark kapsamı %100 her kipte — CT2 c) · `launcher` (cargo; hızlı kipte launcher/ değişmediyse atlanır) · `firmware` (STM32 Arm GNU 12.3.rel1 derlemesi + koşum takımı gcc/gcov — CT2 f) · `sir-taramasi` · `ozet` (dal başına tek tablo — CT2 d). Gerekli işler: `tools/ci/ci_sozlesmesi.json` → [`../tests/`](../tests/README.md) |
 | `workflows/lint.yml` | Ruff `F+E9+I` kontrolü + bloklamayan format kontrolü |
-| `workflows/frontend.yml` | **apps/ui/** (mobil+web istemci): tsc + jest-expo + web dışa aktarımı üzerinde görünüm kapısı (`responsive_kapisi.py --hedef pf`: giriş + kayıt × TR + EN × 8 görünüm, dil sabit — INC-A-26; SHP-13 KAPI) — yol filtreli (`apps/ui/**` + sunucu / site / ortak metin katalogları (`apps/backend/i18n`, `apps/web/src/i18n`, `i18n`, `tools/i18n`) + `api_server.py` / `live_state.py` + `docs/RUNBOOK.md` / `moduller/README.md` + kapıların betiği / tabanı) |
-| `workflows/site.yml` | **apps/web/** (ödeme sitesi): check:legal + oxlint + tsc + vitest + build — yol filtreli; **Node 22 şart** |
+| `workflows/frontend.yml` | **frontend/ui/** (mobil+web istemci): tsc + jest-expo + web dışa aktarımı üzerinde görünüm kapısı (`responsive_kapisi.py --hedef pf`: giriş + kayıt × TR + EN × 8 görünüm, dil sabit — INC-A-26; SHP-13 KAPI) — yol filtreli (`frontend/ui/**` + sunucu / site / ortak metin katalogları (`apps/backend/i18n`, `frontend/web/src/i18n`, `i18n`, `tools/i18n`) + `api_server.py` / `live_state.py` + `docs/RUNBOOK.md` / `moduller/README.md` + kapıların betiği / tabanı) |
+| `workflows/site.yml` | **frontend/web/** (ödeme sitesi): check:legal + oxlint + tsc + vitest + build — yol filtreli; **Node 22 şart** |
 | `workflows/security.yml` | `pip-audit` (sevk kilidi + test bağımlılıkları) + `npm-audit` (ui · web · DEMA) **BLOKLAYICI** — yalnız `tools/ci/audit_borcu.json` gerekçeli listesi kabul edilir (cargo audit deseni; bilinen borç cırcırı, [SAHİBE] yükseltme; pip: listede olmayan açık VE kapanmış ama silinmemiş borç satırı KIRMIZI — BY1 b); haftalık cron (CT2 e) |
 | ~~`workflows/linux-backend.yml`~~ · ~~`workflows/mac-backend.yml`~~ | **KALDIRILDI** (Y320, 2026-11-26): CI yalnız Windows ürün hattı — Linux / macOS backend paketleme kapsam dışı (Docker da silindi, Y317). Geri: `git log --diff-filter=D -- .github/workflows/linux-backend.yml` ile son sürüm bulunur. Kapı: `tests/test_ci_workflow_gate.py` (Y320) |
 | `workflows/launcher.yml` | Tauri launcher **yalnız Windows** paketi (etiket `launcher-v*` / elle; Y320 · CT2 g — macOS / Linux matrisi kaldırıldı) |
@@ -20,7 +20,7 @@ GitHub Actions iş akışları + bağımlılık güncelleme. Her workflow kendi 
 
 ## Not
 - ⚠️ **Workflow'lar YALNIZ kök `.github/` altından okunur** (tek-depo, 2026-08-18): alt dizine
-  (`apps/ui/.github/` gibi) konan yapılandırmayı GitHub sessizce YOK SAYAR.
+  (`frontend/ui/.github/` gibi) konan yapılandırmayı GitHub sessizce YOK SAYAR.
   `tests/test_ci_workflow_gate.py` bunu kilitler.
 - macOS/imzalama sırları GitHub **Secrets**'tadır — geliştirme makinesindeki `apple-mac-cert/` yerel kopyaları (gitignore'lu, git'te izlenmez) CI kullanmaz.
 - Windows launcher **yerel** derlenip elle yayınlanır (self-update); `launcher.yml` yalnız Windows (Y320). Yayın betikleri (`publish_release.ps1`, `katmanli_yayin_hazirla.ps1`) Y30'dan sonra **uç commit'in CI'ı yeşil değilse DURUR** (`tools/release/yayin_ci_kapisi.ps1` → `tools/ci/ci_durum.py`, CT2 a). Her `uses:` tam SHA (yorumda sürüm, CT2 e).

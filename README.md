@@ -33,7 +33,7 @@ Arayüz **React Native / Expo** ile tek kod tabanından **Web + Android + iOS**'
 ## Büyük Resim
 
 ```
-Mobil/Web (apps/ui → frontend/dist)  ──LAN http/ws :8000 · uzak: Cloudflare tünel──▶  PEMF_Backend.exe
+Mobil/Web (frontend/ui → dist)           ──LAN http/ws :8000 · uzak: Cloudflare tünel──▶  PEMF_Backend.exe
                                                                                        (FastAPI+uvicorn, NSSM servis)
    Supabase (yalnız cihaz-registry + şifreli PII)                                        ├─ apps/backend/servers/  (REST+WS+router'lar)
    GitHub Releases (OTA: base-app/APK/launcher)                                          ├─ apps/backend/controllers/ → STM32 (bobin 1-7, seri)
@@ -53,7 +53,7 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 |---|---|
 | Backend / installer (`VERSION`) | `PEMF_Backend_Setup.iss`, `docs/version_info.txt` |
 | Launcher (client) | `launcher/Cargo.toml`, `launcher/app/tauri.conf.json` |
-| Mobil (APK/IPA) | `apps/ui/app.json` |
+| Mobil (APK/IPA) | `frontend/ui/app.json` |
 | Frontend OTA (kanal **KULLANIM DIŞI**) | `frontend_version.json` |
 
 > Sürümü **elle `versions.json`'da** değiştir → `tools/build/sync_versions.ps1` hedef dosyalara yazar
@@ -62,9 +62,9 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 
 ## Depo düzeni (2026-08-18'den beri: TEK depo)
 
-- **`mert61-python/pemf`** = bu depo. Eskiden ayrı depolarda duran **`apps/ui/`** (mobil/web istemci)
-  ve **`apps/web/`** (ödeme/indirme sitesi) artık **burada izleniyor**; eski `pemf-frontend`
-  ve `apps/web` depoları **silindi** (tam aynaları `../*-arsiv-2026-08-18.bundle` paketlerinde).
+- **`mert61-python/pemf`** = bu depo. Eskiden ayrı depolarda duran **`frontend/ui/`** (mobil/web istemci)
+  ve **`frontend/web/`** (ödeme/indirme sitesi) artık **burada izleniyor**; eski `pemf-frontend`
+  ve `frontend/web` depoları **silindi** (tam aynaları `../*-arsiv-2026-08-18.bundle` paketlerinde).
 - Varsayılan dal: **`production-hardening`**. Aktif geliştirme dalı **`duzeltme/dalga-2`**; 2.4.1 yayın ucunda (`c8727638`)
   ikisi AYNI commit'tir. Eski `main`/`vet-client`/`upload-testflight`
   uçları `arsiv/*-2026-08-18` etiketlerinde; `esp` dalı silindi — içindeki eğitim arşivi önce
@@ -72,7 +72,7 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 - **Yayın varlıkları hâlâ [`pemf-update`](https://github.com/mert61-python/pemf-update)**
   deposuna yüklenir: istemcilere **derlenmiş** sabitler orayı gösterir (`launcher/core/src/net.rs`),
   değiştirilemez. O depoya dokunma.
-- Site (Vercel) bu deponun `apps/web/` alt dizininden, `production-hardening` push'uyla
+- Site (Vercel) bu deponun `frontend/web/` alt dizininden, `production-hardening` push'uyla
   otomatik deploy edilir (Root Directory ayarlı).
 
 ---
@@ -102,9 +102,8 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 ### Frontend / Web
 | Klasör | Ne işe yarar |
 |---|---|
-| [`apps/ui/`](apps/ui/README.md) | **ANA KAYNAK** — mobil (APK/IPA) + web bundle üreten React Native/Expo kaynağı |
-| `frontend/` | **ÜRETİLEN** — `dist/` = backend'in `/` kökünden sunduğu web bundle (apps/ui'den aynalanır); `src/` ölü |
-| [`apps/web/`](apps/web/README.md) | **Canlı pazarlama/indirme sitesi** (Vite+React, Vercel, iyzico ödeme) |
+| [`frontend/ui/`](frontend/ui/README.md) | **ANA KAYNAK** — mobil (APK/IPA) + web bundle üreten React Native/Expo kaynağı; `dist/` (ÜRETİLEN) = backend'in `/` kökünden sunduğu web bundle |
+| [`frontend/web/`](frontend/web/README.md) | **Canlı pazarlama/indirme sitesi** (Vite+React, Vercel, iyzico ödeme) |
 | [`web_static/`](web_static/README.md) · [`templates/`](templates/README.md) | **LEGACY** — eski vanilla UI · eski sunucu-render şablonu (hiçbiri kullanılmıyor; Y364-3: bağımlılık katmanını değiştiren İLK yayında kalkar) |
 
 ### Build / Dağıtım / Launcher
@@ -134,7 +133,7 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 | [`.github/`](.github/README.md) | CI (tests/lint/security/**frontend/site**/linux-mac backend/launcher) + dependabot — **yalnız KÖK `.github/` geçerli** (TestFlight iş akışı arşivli, S-4B.4) |
 | [`docs/`](docs/README.md) | Dokümanlar (mimari, launcher-sözleşmesi, runbook, doğrulama, sistem-raporu) + ekran görüntüleri |
 | `apple-mac-cert/` | **YEREL** (git'te izlenmez, gitignore'lu — kapı ölçer) — ⚠️ Apple kod-imzalama/notarization materyali (SIR — rotate gerekir) |
-| [`dema-terapi-simülatörü/`](dema-terapi-simülatörü/README.md) | Bağımsız demo terapi simülatörü (React+Vite; backend'e bağlı değil) |
+| [`frontend/dema-simulator/`](frontend/dema-simulator/README.md) | Bağımsız demo terapi simülatörü (React+Vite; backend'e bağlı değil) |
 
 ---
 
@@ -151,7 +150,7 @@ Tam adım-adım: **[`BUILD.md`](BUILD.md)**. En kısa hâli (guii kökünden):
 | Backend (frozen EXE) | `.\tools\build\build_backend_exe.ps1` | `PEMF_BUILD\dist\PEMF_Backend\` |
 | Katmanlı runtime (base-app + base-deps) | `python tools\build\make_base_zip.py` | `assets\release\base-app.zip` + `base-deps.zip` |
 | Launcher (installer) | `cd launcher\app; npx @tauri-apps/cli build` | `...\nsis\...setup.exe` |
-| Web frontend | `cd apps/ui; npm run export:web` + mirror | `frontend\dist` |
+| Web frontend | `cd frontend/ui; npm run export:web` | `frontend\ui\dist` |
 | Android APK | `.\tools\build\build_apk.ps1` | `assets\release\PEMF_Vet_Mobil.apk` |
 
 - **Runtime taşınabilir:** frozen EXE / offline installer Python KURULU OLMADAN her makinede çalışır.
@@ -165,7 +164,7 @@ Tam adım-adım: **[`BUILD.md`](BUILD.md)**. En kısa hâli (guii kökünden):
 - 🔒 **Backend Python-tarafı MAKS DUTY clamp'i YOK** (bilinçli, `STM32_DUTY_MAX_RATIO = None`; sıcaklık eşiği / termal kesme de YOK — A-47) — duty üst sınırı firmware'dedir ve TAŞIYICIDIR (kip tavanının üstü NACK: bipolar 0,5 · unipolar 1,0; ISR bipolar klempi `tpp/2 − DDS_BIPOLAR_GAP_TICKS` — shoot-through). **Frekans ise Python'da kırpılır:** STM 1-25000 Hz (`normalize_frequency_hz`), ESP 1-1000 Hz (`normalize_esp_frequency_hz`, 8266 firmware sınırı), AI Pro duty tavanı %50 (`AI_PRO_DUTY_MAX_RATIO`). Sınır sabitleri `apps/backend/utils/stm32_protocol_limits.py`.
 - 🔒 **PII maskeleme varsayılan KAPALI** (bilinçli sahip kararı) — `PEMF_MASK_HISTORY_PII=1` ile açılır.
 - 🌐 **AI offline** — `apps/backend/utils/model_downloader.py` yalnız yerel kökleri arar; internetten model çekmez.
-- ✏️ Web/mobil UI'yi **`apps/ui/`'te düzenle** — `frontend/` yalnız üretilen `dist` aynasıdır (takipli `frontend/src` YOK — `git ls-files frontend` boş).
+- ✏️ Web/mobil UI'yi **`frontend/ui/`'te düzenle** — `frontend/` kökünde kaynak durmaz; üretilen `frontend/ui/dist` elle düzenlenmez.
 - 🚀 **Launcher AYRI yayınlanır** (base-app/APK republish onu güncellemez).
 - 🌍 **Çok dillilik (TR + EN):** kullanıcıya görünen her metin katalogdan gelir; yeni metin **iki dilde birlikte** eklenir, var olan Türkçe bayt bayt aynı kalır. İngilizce **AÇIK** (`tools/i18n/bayrak.json` → `I18N_EN_ACIK: true`). Kısa kural: [`CLAUDE.md`](CLAUDE.md) · ayrıntı: [`tools/i18n/KURALLAR.md`](tools/i18n/KURALLAR.md) · göç durumu: `tools/i18n/kapsam.json` · araçlar `tools/i18n/`.
 

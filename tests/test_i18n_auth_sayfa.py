@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""I18N-P1 · AUTH SAYFALARI (`apps/ui/auth-pages/*.html`: şifre sıfırlama / e-posta onayı) — uygulamanın DIŞINDA barındırılan statik
+"""I18N-P1 · AUTH SAYFALARI (`frontend/ui/auth-pages/*.html`: şifre sıfırlama / e-posta onayı) — uygulamanın DIŞINDA barındırılan statik
 sayfaların iki dilli metni.
 
 Sözleşme (her biri aşağıda bir test):
@@ -31,7 +31,7 @@ if str(KOK) not in sys.path:
 
 from tools.i18n import auth_uret, ortak  # noqa: E402
 
-SAYFALAR = ("apps/ui/auth-pages/reset.html", "apps/ui/auth-pages/verified.html")
+SAYFALAR = ("frontend/ui/auth-pages/reset.html", "frontend/ui/auth-pages/verified.html")
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 
 #: Göç ÖNCESİ sayfalardaki Türkçe (bayt bayt): anahtar → değer (çıkarıcının `ham` değerleri; `taban-tr-metinler.json`).

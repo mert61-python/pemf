@@ -32,13 +32,13 @@ on:
   push:
     # Aktif dallar dahil: kısa ömürlü konu dalları da kapsansın diye desen kullanılır.
     branches: [ main, master, production-hardening, "feature/**", "fix/**", "duzeltme/**" ]
-    # ⚠️ YOL FILTRESI BILEREK YOK (monorepo 2026-08-18). Once `paths-ignore: [apps/ui/**,
+    # ⚠️ YOL FILTRESI BILEREK YOK (monorepo 2026-08-18). Once `paths-ignore: [frontend/ui/**,
     # pemf-vet-web/**]` eklendi, sonra GERI ALINDI: bu suit CAPRAZ-KATMAN kapilari iceriyor ve
     # onlar tam da OTEKI tarafin dosyalarini okuyor —
-    #   · test_bayat_cihaz_gorunur.py  -> apps/ui/src/services/deviceRegistry.ts (STALE_MS)
+    #   · test_bayat_cihaz_gorunur.py  -> frontend/ui/src/services/deviceRegistry.ts (STALE_MS)
     #   · test_site_paket_boyutlari.py -> pemf-vet-web/src/config.ts (indirme boyutlari)
     #   · test_version_visibility.py   -> pemf-vet-web/src/config.ts (APK surumu)
-    # Filtre konulsaydi, YALNIZCA apps/ui/ ya da site degistiginde bu kapilar KOSMAZDI — yani
+    # Filtre konulsaydi, YALNIZCA frontend/ui/ ya da site degistiginde bu kapilar KOSMAZDI — yani
     # birlestirmenin asil kazanci (capraz-depo kapilarinin gercekten olcmesi) iptal olurdu.
     # Kritik-yol suiti ~3 dk ve public depoda UCRETSIZ; her degisiklikte kosmasi dogru takas.
   pull_request:
@@ -212,19 +212,19 @@ jobs:
           pip install -r requirements-test.txt
 
       # YS1g: TypeScript isteyen pytest kapıları (i18n K-2 metin çıkarıcı `tools/i18n/cikar_ts.cjs`, arayüz / site kaynak kapıları)
-      # apps/ui ve apps/web node_modules'undaki derleyiciyi kullanır; yoksa ATLIYOR (16) ya da düşüyordu (K-2). Arayüz web dışa
-      # aktarımı (`frontend/dist`, build_backend_exe.ps1 ile AYNI `npm run export:web`) paket / statik sunum kapılarının girdisi.
+      # frontend/ui ve frontend/web node_modules'undaki derleyiciyi kullanır; yoksa ATLIYOR (16) ya da düşüyordu (K-2). Arayüz web dışa
+      # aktarımı (`frontend/ui/dist`, build_backend_exe.ps1 ile AYNI `npm run export:web`) paket / statik sunum kapılarının girdisi.
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         if: env.CI_PARCA_BOS != '1'
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: |
-            apps/ui/package-lock.json
-            apps/web/package-lock.json
-            dema-terapi-simülatörü/package-lock.json
+            frontend/ui/package-lock.json
+            frontend/web/package-lock.json
+            frontend/dema-simulator/package-lock.json
 
-      # CH2 ÖNBELLEK (istem 99 c): üç node_modules ağacı — anahtar = kilit dosyalarının özeti (+ apps/ui package.json: `npm install`)
+      # CH2 ÖNBELLEK (istem 99 c): üç node_modules ağacı — anahtar = kilit dosyalarının özeti (+ frontend/ui package.json: `npm install`)
       # + Node ana sürümü; `restore-keys` YOK. İsabette yalnız kurulum atlanır; web dışa aktarımı ve DEMA derlemesi HER koşuda kaynaktan.
       - name: node_modules önbelleği (kilit özeti)
         id: nm
@@ -232,10 +232,10 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
         with:
           path: |
-            apps/ui/node_modules
-            apps/web/node_modules
-            dema-terapi-simülatörü/node_modules
-          key: nm-v1-${{ runner.os }}-node22-${{ hashFiles('apps/ui/package.json', 'apps/ui/package-lock.json', 'apps/web/package-lock.json', 'dema-terapi-simülatörü/package-lock.json') }}
+            frontend/ui/node_modules
+            frontend/web/node_modules
+            frontend/dema-simulator/node_modules
+          key: nm-v1-${{ runner.os }}-node22-${{ hashFiles('frontend/ui/package.json', 'frontend/ui/package-lock.json', 'frontend/web/package-lock.json', 'frontend/dema-simulator/package-lock.json') }}
 
       - name: Arayüz + site bağımlılıkları ve web dışa aktarımı (TypeScript kapıları)
         if: env.CI_PARCA_BOS != '1'
@@ -245,17 +245,16 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$NM_ISABET" != true ]; then
-            (cd apps/ui && npm install --legacy-peer-deps --no-audit --no-fund)
-            (cd apps/web && npm ci --no-audit --no-fund)
-            (cd "dema-terapi-simülatörü" && npm ci --no-audit --no-fund)
+            (cd frontend/ui && npm install --legacy-peer-deps --no-audit --no-fund)
+            (cd frontend/web && npm ci --no-audit --no-fund)
+            (cd frontend/dema-simulator && npm ci --no-audit --no-fund)
           else
             echo "node_modules önbellekten (kilit özeti aynı) — kurulum atlandı"
           fi
-          (cd apps/ui && npm run export:web)
-          rm -rf frontend/dist && mkdir -p frontend && cp -r apps/ui/dist frontend/dist
-          test -f frontend/dist/index.html
-          (cd "dema-terapi-simülatörü" && npm run build)
-          test -d "dema-terapi-simülatörü/dist"
+          (cd frontend/ui && npm run export:web)
+          test -f frontend/ui/dist/index.html
+          (cd frontend/dema-simulator && npm run build)
+          test -d frontend/dema-simulator/dist
 
       # ⚠️ D3.02 (B-10.48 · A-69): özel gitleaks kurallarını GERÇEK ikiliyle ölçen testler CI'da da koşsun. İkili
       # `.pre-commit-config.yaml`'daki SABİT rev'den (gitleaks v8.24.0) pre-commit ile kaynaktan kurulur (hazır ikili
@@ -818,7 +817,7 @@ jobs:
   #
   # Bu iki iş BU DEPODA HİÇBİR ZAMAN ÇALIŞAMAZDI ve hattın 16 çalışmasının 16'sının da
   # kırmızı olmasının sebeplerindendi:
-  #   * `apps/ui/` (o zamanki adıyla `pf/`, Expo mobil) ve `apps/web/` (o zaman `pemf-vet-web/`; kendi git deposu + kendi Vercel projesi)
+  #   * `frontend/ui/` (o zamanki adıyla `pf/`, Expo mobil) ve `frontend/web/` (o zaman `pemf-vet-web/`; kendi git deposu + kendi Vercel projesi)
   #     `.gitignore` ile BİLEREK dışlanmıştır — `git ls-files` ikisinde de **0 dosya** döner.
   #   * Dolayısıyla `checkout` sonrası o dizinler YOKTUR; `setup-node` daha `cache-dependency-path`
   #     çözemeden ("Some specified paths were not resolved") iş düşerdi.
@@ -830,15 +829,15 @@ jobs:
   # Bu kontroller KAYBOLMADI, yeri değişti:
   #   * `pemf-vet-web` → kendi deposunda (`npx tsc --noEmit` + `npm run build` + vitest;
   #     yayın zaten `npx vercel --prod` ile oradan yapılıyor).
-  #   * `apps/ui` (mobil)   → kendi Expo projesinde; APK yayını `tools/build/build_apk.ps1` ile.
+  #   * `frontend/ui` (mobil)   → kendi Expo projesinde; APK yayını `tools/build/build_apk.ps1` ile.
   # İkisine CI kurulacaksa AYRI depolarında kurulmalı, burada değil.
   #
   # ── GEÇERSİZ (2026-08-18, tek depoya geçildi) ────────────────────────────────
-  # Yukarıdaki gerekçenin DAYANAĞI ortadan kalktı: `apps/ui/` ve `apps/web/` artık .gitignore'da
-  # DEĞİL, bu deponun içinde izleniyor (`git ls-files apps/ui` → 218, `apps/web` → 83 dosya).
+  # Yukarıdaki gerekçenin DAYANAĞI ortadan kalktı: `frontend/ui/` ve `frontend/web/` artık .gitignore'da
+  # DEĞİL, bu deponun içinde izleniyor (`git ls-files frontend/ui` → 218, `frontend/web` → 83 dosya).
   # Dolayısıyla "checkout sonrası o dizinler YOKTUR" cümlesi ARTIK DOĞRU DEĞİL.
   # Son cümle de ("AYRI depolarında kurulmalı, burada değil") tersine döndü — iki iş de bu
   # depoda, KÖK `.github/workflows/` altında kuruldu ve yeşil koşuyor:
-  #   * `.github/workflows/frontend.yml` → apps/ui (tsc + jest-expo)
-  #   * `.github/workflows/site.yml`     → apps/web (check:legal + oxlint + tsc + vitest + build)
+  #   * `.github/workflows/frontend.yml` → frontend/ui (tsc + jest-expo)
+  #   * `.github/workflows/site.yml`     → frontend/web (check:legal + oxlint + tsc + vitest + build)
   # Blok, kaldırma kararının NEDENİNİ kayıtta tutmak için duruyor; talimat olarak okumayın.

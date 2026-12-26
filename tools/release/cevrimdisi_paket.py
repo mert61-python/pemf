@@ -5,7 +5,7 @@
 Paket = internetsiz geliştirici kurulumu için her şey (ürün DEĞİL — sahadaki PyInstaller runtime Python'u zaten taşır):
   python\\        gömülü Python zip'i + dev.msi (C başlıkları + python310.lib) + pip tekerleği  — SHA-256 = tools/python/python-surumu.json
   tekerlekler\\   dört hash'li kilidin bütün tekerlekleri (`pip download --require-hashes`; PyPI'den kalkmışlar --yerel-tekerlekler'den)
-  npm-onbellek\\  apps/ui · apps/web · dema · launcher/app `npm ci` önbelleği (çevrimdışı: `npm ci --offline --cache …`)
+  npm-onbellek\\  frontend/ui · frontend/web · dema · launcher/app `npm ci` önbelleği (çevrimdışı: `npm ci --offline --cache …`)
   cargo-vendor\\  `cargo vendor --locked` (launcher çalışma alanı) + `cargo-vendor.toml` (kur.ps1 KÖK\\.cargo\\config.toml'a yazar)
   paket.json · SHA256SUMS.txt (her dosya)
 Ad: `<kilitsha8>` = Python + npm + cargo kilitlerinin birleşik SHA'sının ilk 8 hanesi → kilit değişince paket adı değişir (bayat paket kapısı).
@@ -38,9 +38,9 @@ import kilit_hashle  # noqa: E402
 
 PARCA_SINIRI = int(1.9 * 1024**3)
 NPM_PROJELERI = (
-    ("apps/ui", ["--legacy-peer-deps"]),
-    ("apps/web", []),
-    ("dema-terapi-simülatörü", []),
+    ("frontend/ui", ["--legacy-peer-deps"]),
+    ("frontend/web", []),
+    ("frontend/dema-simulator", []),
 )  # launcher/app'te yalnız artık bir package-lock.json var (package.json YOK) — npm projesi değil
 SHA_LISTESI = "SHA256SUMS.txt"
 

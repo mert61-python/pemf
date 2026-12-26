@@ -114,10 +114,10 @@ def test_KRITIK_main_DALDAKI_son_kosuyu_sorar_alan_FARKINI_git_ile_olcer(monkeyp
         ), gh
     git = [a for a in cagri if a[0] == "git"]
     assert git and all(a[1:4] == ["diff", "--name-only", "f" * 40] and a[4] == "c" * 40 for a in git), git
-    assert all(":(glob)apps/" in " ".join(a) for a in git), git
+    assert all(":(glob)frontend/" in " ".join(a) for a in git), git
 
     # alan son koşudan SONRA değişti → DUR
-    monkeypatch.setattr(cd.subprocess, "run", _sahte_run(_gh_ciktisi("success"), "apps/ui/x.ts\n", []))
+    monkeypatch.setattr(cd.subprocess, "run", _sahte_run(_gh_ciktisi("success"), "frontend/ui/x.ts\n", []))
     assert cd.main(["--sha", "c" * 40, "--dal", "yayin/1.9.54"]) == 1
     # son koşu kırmızı → DUR
     monkeypatch.setattr(cd.subprocess, "run", _sahte_run(_gh_ciktisi("failure"), "", []))
@@ -186,7 +186,7 @@ def test_KRITIK_isin_OKUDUGU_depo_dosyalari_suzgecte(g):
     for is_ in d["jobs"].values():
         for adim in is_.get("steps", []):
             okunan |= set(re.findall(r"\b((?:tools|tests)/[\w./-]+\.(?:py|json))", str(adim.get("run", ""))))
-    uygulama = {"frontend.yml": "apps/ui/jest.config.js", "site.yml": "apps/web/vite.config.ts"}[g["dosya"]]
+    uygulama = {"frontend.yml": "frontend/ui/jest.config.js", "site.yml": "frontend/web/vite.config.ts"}[g["dosya"]]
     okunan |= set(
         re.findall(r"\.\./\.\./((?:tools|tests)/[\w./-]+\.(?:py|json))", (KOK / uygulama).read_text(encoding="utf-8"))
     )

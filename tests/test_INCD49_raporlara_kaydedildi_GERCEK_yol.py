@@ -14,7 +14,7 @@ _KOK = Path(__file__).resolve().parents[1]
 
 
 def _ui(dil: str, ad: str) -> dict:
-    return json.loads((_KOK / "apps" / "ui" / "src" / "i18n" / dil / f"{ad}.json").read_text(encoding="utf-8"))
+    return json.loads((_KOK / "frontend" / "ui" / "src" / "i18n" / dil / f"{ad}.json").read_text(encoding="utf-8"))
 
 
 def test_KRITIK_INCD49_raporlara_kaydedildi_iletisi_GERCEK_yolu_soyler_TR_EN():

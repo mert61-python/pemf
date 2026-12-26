@@ -138,8 +138,8 @@ def test_npm_onbellek_yalniz_kilit_dosyalari_ve_hatalar(cp, tmp_path):
     assert not (hedef / "npm-onbellek" / "_logs").exists()
     with pytest.raises(cp.PaketHatasi, match="npm ci .* çıkış 7"):
         cp.npm_onbellek(k, tmp_path / "h2", lambda c, cwd, shell: SimpleNamespace(returncode=7))
-    (k / "apps/web/package-lock.json").unlink()
-    with pytest.raises(cp.PaketHatasi, match="apps/web/package-lock.json yok"):
+    (k / "frontend/web/package-lock.json").unlink()
+    with pytest.raises(cp.PaketHatasi, match="frontend/web/package-lock.json yok"):
         cp.npm_onbellek(k, tmp_path / "h3", npm)
 
 
@@ -222,7 +222,7 @@ def gercek_kilitli_kok(tmp_path: Path) -> Path:
     for g in ("tools/python/requirements-lock.txt", "tools/python/requirements-test.txt", "tools/python/requirements-dev.txt",
               "tools/python/requirements-build.txt", "tools/python/python-surumu.json", "tools/build/myenv-requirements.txt",
               "requirements-test.txt", "requirements-dev.txt", "requirements.txt", "tools/ci/ci_sozlesmesi.json",
-              "apps/ui/package-lock.json", "apps/web/package-lock.json", "dema-terapi-simülatörü/package-lock.json", "launcher/Cargo.lock"):  # fmt: skip
+              "frontend/ui/package-lock.json", "frontend/web/package-lock.json", "frontend/dema-simulator/package-lock.json", "launcher/Cargo.lock"):  # fmt: skip
         (k / g).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(KOK / g, k / g)
     return k
@@ -251,14 +251,14 @@ def test_uret_uctan_uca_ve_tamam_paket_ustune_yazilmaz(cp, gercek_kilitli_kok, t
 
     monkeypatch.setattr(cp, "python_dosyalari", py_dosya)
     monkeypatch.setattr(cp, "tekerlekler", teker)
-    monkeypatch.setattr(cp, "npm_onbellek", lambda kok, hedef, kosucu: ["apps/ui"])
+    monkeypatch.setattr(cp, "npm_onbellek", lambda kok, hedef, kosucu: ["frontend/ui"])
     monkeypatch.setattr(cp, "cargo_vendor", lambda kok, hedef, kosucu: "3 crate")
     paket = cp.uret(_arg(gercek_kilitli_kok, tmp_path / "c"))
     sha8 = paket["kilitsha8"]
     hedef = tmp_path / "c" / sha8
     pj = json.loads((hedef / "paket.json").read_text(encoding="utf-8"))
     assert pj["kilitsha8"] == sha8 and pj["pypi_disi"] == ["mediapipe"] and pj["yalniz_kaynak_paket"] == ["grad-cam"]
-    assert pj["icerik"] == {"python": {"x.zip": "ağ"}, "tekerlek": 1, "npm": ["apps/ui"], "cargo": "3 crate"}
+    assert pj["icerik"] == {"python": {"x.zip": "ağ"}, "tekerlek": 1, "npm": ["frontend/ui"], "cargo": "3 crate"}
     assert set(pj["kilitler"]) == {
         "requirements-lock.txt",
         "requirements-test.txt",

@@ -3,7 +3,7 @@
 barınır (betik / iş akışı YOK — `tools/i18n/KURALLAR.md` §4.13b). Sayfaların HTML'inde metin YOKTUR; metin `i18n_katalog.js`'ten dolar.
 
 Kapı:
-  1. Dağıtım kümesi: `apps/ui/auth-pages/` TAM ÜÇ dosya (reset.html · verified.html · i18n_katalog.js) — yeni dosya eklenirse yönerge de güncellenir.
+  1. Dağıtım kümesi: `frontend/ui/auth-pages/` TAM ÜÇ dosya (reset.html · verified.html · i18n_katalog.js) — yeni dosya eklenirse yönerge de güncellenir.
   2. Her sayfa katalogu AYNI dizinden (`<script src="i18n_katalog.js">`) ve satır içi betiklerden ÖNCE yükler.
   3. Yayın yönergesi (`BUILD.md` §6) ve `KURALLAR.md` §4.13b "üç dosya BİRLİKTE kopyalanır" der ve üç adı sayar.
   4. ÇALIŞMA ZAMANI (node vm, sahte DOM): katalog eksik kopyalansa da (yüklenmediyse) satır içi betik DÜŞMEZ — şifre sıfırlama düğmesi bağlanır
@@ -22,7 +22,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parent.parent
-DIZIN = KOK / "apps" / "ui" / "auth-pages"
+DIZIN = KOK / "frontend" / "ui" / "auth-pages"
 KUME = {"reset.html", "verified.html", "i18n_katalog.js"}
 SAYFALAR = ("reset.html", "verified.html")
 

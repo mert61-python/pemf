@@ -735,7 +735,7 @@ def cihaz_meta(tur: str, olay: str | None = None) -> dict:
 
 
 def cihaz_bildirimi_yayinla(meta, mesajlar, level: str = "info") -> None:
-    """WS `cihaz_bildirimi` — telefon bildirimi çekirdeğinin (`apps/ui` `useCihazBildirimi`) TEK girdisi. Yük YALNIZ kimlik / tür / kanal /
+    """WS `cihaz_bildirimi` — telefon bildirimi çekirdeğinin (`frontend/ui` `useCihazBildirimi`) TEK girdisi. Yük YALNIZ kimlik / tür / kanal /
     düzey / iki dilli metin / tekrar / zaman taşır: hasta adı, profil, dosya yolu YOK (kilit ekranı). Bulut push YOK — yalnız mevcut WS.
     ⚠️ I18NI-O.1: HİÇBİR koşulda FIRLATMAZ (bazı yollarda STOP'tan ÖNCE koşar)."""
     global _cihaz_sayac

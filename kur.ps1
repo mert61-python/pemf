@@ -15,7 +15,7 @@
           SHA-256 = tools\python\python-surumu.json, tutmazsa DURUR.
         3 Paketler: tools\python\requirements-{build,lock,test,dev}.txt — `pip install --no-deps --require-hashes` (önce build kilidi;
           kaynak paketler --no-build-isolation ile onunla derlenir). Paketle `--no-index`.
-        4 npm ci: apps\ui (--legacy-peer-deps) · apps\web · dema-terapi-simülatörü (paketle --offline + paket önbelleği)
+        4 npm ci: frontend\ui (--legacy-peer-deps) · frontend\web · frontend\dema-simulator (paketle --offline + paket önbelleği)
         5 cargo: paketle <KÖK>\.cargo\config.toml → <KÖK>\.cargo-vendor (yalnız -Cevrimdisi; internetliyse cargo kendisi indirir)
         6 Modeller: -ModelKaynagi <dizin> (assets\models\ai_models kopyası) ya da internetle tools\release\restore_assets.ps1
         7 git: pre-commit kancası · sır şablonları skip-worktree (secrets_backup.py sir-korumasi) · i18n TR tabanı · bin\nssm
@@ -52,9 +52,9 @@ try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 $Surum = Get-Content (Join-Path $Depo 'tools\python\python-surumu.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $CiS = Get-Content (Join-Path $Depo 'tools\ci\ci_sozlesmesi.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $NpmProjeleri = @(
-    @{ Yol = 'apps\ui'; Ek = @('--legacy-peer-deps') },
-    @{ Yol = 'apps\web'; Ek = @() },
-    @{ Yol = 'dema-terapi-simülatörü'; Ek = @() }
+    @{ Yol = 'frontend\ui'; Ek = @('--legacy-peer-deps') },
+    @{ Yol = 'frontend\web'; Ek = @() },
+    @{ Yol = 'frontend\dema-simulator'; Ek = @() }
 )  # launcher\app npm projesi değil (yalnız artık package-lock.json)
 $Kilitler = @('build', 'lock', 'test', 'dev')
 $Sonuc = New-Object System.Collections.ArrayList
@@ -106,9 +106,9 @@ function KilitSha8 {
     }
     $npmIz = '"integrity": "([^"]+)"'
     foreach ($e in @(
-            @('npm-ui', 'apps\ui\package-lock.json', $npmIz),
-            @('npm-web', 'apps\web\package-lock.json', $npmIz),
-            @('npm-dema', 'dema-terapi-simülatörü\package-lock.json', $npmIz),
+            @('npm-ui', 'frontend\ui\package-lock.json', $npmIz),
+            @('npm-web', 'frontend\web\package-lock.json', $npmIz),
+            @('npm-dema', 'frontend\dema-simulator\package-lock.json', $npmIz),
             @('cargo-launcher', 'launcher\Cargo.lock', '(?m)^checksum = "([0-9a-f]{64})"'))) {
         $izler = @([regex]::Matches([IO.File]::ReadAllText((Join-Path $Depo $e[1])), $e[2]) | ForEach-Object { $_.Groups[1].Value })
         if ($izler.Count -eq 0) { throw "$($e[1]) içinde paket parmak izi yok. EYLEM: dosyayı depodan geri alın" }
@@ -264,7 +264,7 @@ function NpmKur([string]$PaketDizini) {
     $ek = @()
     if ($PaketDizini -and $Cevrimdisi) {
         # Paketin npm önbelleği npm'in KENDİ önbellek dizinine EKLENİR (var olan girdi ezilmez, hiçbir şey silinmez): sonraki npm ci'lar
-        # (derleme betiklerininki dahil — build_backend_exe.ps1 apps\ui'de her derlemede npm ci koşar) da ağsız çalışır.
+        # (derleme betiklerininki dahil — build_backend_exe.ps1 frontend\ui'de her derlemede npm ci koşar) da ağsız çalışır.
         $onb = (Cikti 'npm' @('config', 'get', 'cache')).Metin
         $rb = Cikti 'robocopy' @((Join-Path $PaketDizini 'npm-onbellek'), $onb, '/E', '/XC', '/XN', '/XO', '/NFL', '/NDL', '/NJH', '/NJS', '/NP', '/R:1', '/W:1')
         if ($rb.Rc -ge 8) { Satir 'npm önbelleği' 'KIRMIZI' "robocopy çıkış $($rb.Rc) → $onb"; return }

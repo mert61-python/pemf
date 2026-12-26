@@ -23,7 +23,7 @@ Kilit: `tests/test_tier_kullandikca_tanimi.py`.
 | **Maliyetler** | görüntü/ses/sensör 1 · ağır araştırma (patoloji, RNA, tomografi, yara-kapanma/scratch) 3 · AI Pro otomatik seans 5 |
 | **Ek paketler** | 100 → ₺249 · 500 → ₺990 · 2.000 → ₺3.490 (birim fiyat adet arttıkça düşer) |
 
-Tek kaynak: `apps/web/src/config.ts::JETON` (web) ↔ `apps/backend/servers/jeton.py::MALIYET` (cihaz).
+Tek kaynak: `frontend/web/src/config.ts::JETON` (web) ↔ `apps/backend/servers/jeton.py::MALIYET` (cihaz).
 İkisinin **ayrışması test edilir** — kullanıcı sitede "1 jeton" okuyup cihazda 3 harcayamaz.
 
 ### 1.1 Kullandıkça Öde (ön ödemesiz üyelik)
@@ -101,11 +101,11 @@ günlüğe yazar — teslimdeki kesin redle aynı sonuç: o tek analiz ücretsiz
 | Katman | Dosya | İş |
 |---|---|---|
 | Şema | `apps/backend/database/supabase_jetonlar.sql` | `token_balances` + `token_ledger`, RLS, atomik `jeton_tuket` RPC, `jeton_donem_yenile` |
-| Uç | `apps/web/api/tokens.ts` | GET bakiye · POST tüketim (idempotans zorunlu) |
+| Uç | `frontend/web/api/tokens.ts` | GET bakiye · POST tüketim (idempotans zorunlu) |
 | Cihaz | `apps/backend/servers/jeton.py` | Kapı + yolda kalan ödeme defteri + uzlaştırma; İKİ anahtarlı: kod sabiti `JETON_SAHIP_ACIK` (Y194: `False`) VE ortam `PEMF_JETON_ENFORCED` — sabit `False` iken ortam açamaz; ücretlendirme açıkken internet şartı |
-| Web modeli | `apps/web/src/config.ts::JETON` | Plan hakları, maliyetler, paketler (kullanıcı metninin kaynağı) |
+| Web modeli | `frontend/web/src/config.ts::JETON` | Plan hakları, maliyetler, paketler (kullanıcı metninin kaynağı) |
 | Arayüz | `src/components/AccountButton.tsx`, `src/lib/jeton.ts` | Hesap menüsünde kalan jeton |
-| Fiyat metni | `apps/web/src/lib/planFiyat.ts` | Plan fiyat gösterimi — **tek kaynak**; aylık ücreti olmayan planı "₺0/ay" diye basmayı önler |
+| Fiyat metni | `frontend/web/src/lib/planFiyat.ts` | Plan fiyat gösterimi — **tek kaynak**; aylık ücreti olmayan planı "₺0/ay" diye basmayı önler |
 | Canlı DB | `tools/dev/supabase_sql.py` | SQL uygulama + çalışan sorgu/kilit izleme + `--denetim` (canlı güvenlik değişmezleri). Yazma `--yaz` kapısının arkasında |
 | Sertleştirme | `apps/backend/database/supabase_sertlestirme.sql` | Canlıda bulunan rol-yetkisi sapmalarının geri alınması (2026-08-21) |
 | Okuma RPC | `apps/backend/database/supabase_okuma_rpc.sql` | `abonelik_getir` · `jeton_bakiyem` · `jeton_defterim` — kullanıcı okumaları RPC'de; tablolarda **hiç** rol yetkisi yok |
@@ -246,7 +246,7 @@ try {
 **3.3** Aynı çağrıyı `api/webhook.ts` içindeki **yenileme** olayına da ekle — aksi hâlde ilk ay
 jeton gelir, ikinci ay gelmez.
 
-**3.4** ⚠️ Bu adım para yolunu değiştirir: `apps/web/api/_lib/__tests__/` altına kırmızı-önce
+**3.4** ⚠️ Bu adım para yolunu değiştirir: `frontend/web/api/_lib/__tests__/` altına kırmızı-önce
 test yaz (yenileme çağrısı yapılıyor mu, hata yutuluyor mu, tier→hak eşlemesi doğru mu).
 
 **Doğrulama:** iyzico **sandbox**'ta bir abonelik başlat → callback dönüşünde
@@ -303,7 +303,7 @@ taşıyor; ama emin ol:
 - Kırmızı-önce test: "jeton 0 iken `/api/session/stop` ve acil durdurma **200 döner**".
 
 **4.4** Mobil/masaüstü arayüzünde 402 yanıtını yakala ve kullanıcıya jeton mesajını göster
-(`apps/ui/src/services/apiClient.ts` — 402'yi ayrı ele al, genel hataya karıştırma).
+(`frontend/ui/src/services/apiClient.ts` — 402'yi ayrı ele al, genel hataya karıştırma).
 
 **Doğrulama:** `PEMF_JETON_ENFORCED=1` + bakiyeyi 0'a çek (`update token_balances set aylik_hak=0,
 satin_alinan=0 where user_id='<UID>'`) → bir AI analizi iste: **402 + Türkçe mesaj**. Aynı anda

@@ -3,7 +3,7 @@
 
   * `tools/i18n/kritik-anahtarlar.json`'daki HER anahtar kendi yüzeyinin kataloğunda iki dilde DOLU; ACİL DURDUR düğme metninin İngilizcesi
     "EMERGENCY STOP" içerir.
-  * Arayüzün çeviriden BAĞIMSIZ yedeği (`apps/ui/src/i18n/kritik.ts::KRITIK_YEDEK`) kataloğun AYNISI (iki dil, birebir) ve listedeki her
+  * Arayüzün çeviriden BAĞIMSIZ yedeği (`frontend/ui/src/i18n/kritik.ts::KRITIK_YEDEK`) kataloğun AYNISI (iki dil, birebir) ve listedeki her
     arayüz anahtarını içerir — katalog bozuk / anahtar eksik / i18n başlatılamamış olsa da ACİL DURDUR etiketi boş kalmaz (Ö.4-Y8).
   * `GlobalEmergencyStop` kritik deseni kullanır (`kritikMetin` + `useKritikDil`), react-i18next'e (Suspense / hazır-değil) BAĞLANMAZ.
   * Bayrak tek kaynakta (`tools/i18n/bayrak.json`) ve her yüzey onunla AYNI (`tools/i18n/bayrak.py --denetle`); test kancası
@@ -11,7 +11,7 @@
   * Kapsam defterinde `tamam` olan dosyada listenin `bekleyen` her kritik metni ya listedeki bir anahtarın TR değeridir, ya gerekçeli muaftır
     (`kapsam.muaf_mi`), ya da `birlesikIstisna`'da (şablon / birleştirme tam cümle anahtarlarına bölündü) — parti kritik metni listeye
     eklemeden taşıyamaz.
-Davranış tarafı (bozuk katalogda düğme görünür ve çalışır) jest'te: `apps/ui/src/components/ui/__tests__/GlobalEmergencyStop.I18N0.kritik.test.tsx`.
+Davranış tarafı (bozuk katalogda düğme görünür ve çalışır) jest'te: `frontend/ui/src/components/ui/__tests__/GlobalEmergencyStop.I18N0.kritik.test.tsx`.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ if str(KOK) not in sys.path:
 from tools.i18n import bayrak, kapsam, ortak  # noqa: E402
 
 LISTE = json.loads((KOK / "tools" / "i18n" / "kritik-anahtarlar.json").read_text(encoding="utf-8"))
-KRITIK_TS = KOK / "apps" / "ui" / "src" / "i18n" / "kritik.ts"
+KRITIK_TS = KOK / "frontend" / "ui" / "src" / "i18n" / "kritik.ts"
 
 
 def yorumsuz_ts(src: str) -> str:
@@ -129,7 +129,7 @@ def test_K5_arayuz_yedegi_katalogun_AYNISI_ve_listeyi_kapsar():
 
 
 def test_K5_ACIL_DURDUR_dugmesi_kritik_deseni_kullanir_react_i18nexte_baglanmaz():
-    src = (KOK / "apps/ui/src/components/ui/GlobalEmergencyStop.tsx").read_text(encoding="utf-8")
+    src = (KOK / "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx").read_text(encoding="utf-8")
     kod = yorumsuz_ts(src)
     assert "kritikMetin(" in kod and "useKritikDil(" in kod
     assert "useTranslation" not in kod and "react-i18next" not in kod, (

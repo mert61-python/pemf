@@ -164,7 +164,7 @@ def test_b_supabase_ref_ve_publishable_anahtar_TUM_kopyalarda_AYNI():
 def test_c_yedek_parolasi_MIN_PAROLA_TS_ile_PYTHON_AYNI():
     ts = _tek(
         r"^export const MIN_PAROLA\s*=\s*(\d+)\s*;",
-        _oku("apps/ui/src/components/domain/BackupPassphraseDialog.tsx"),
+        _oku("frontend/ui/src/components/domain/BackupPassphraseDialog.tsx"),
         "TS MIN_PAROLA",
     )
     py = _py_int_tanim("MIN_PAROLA", _oku("apps/backend/utils/data_export.py"))
@@ -175,7 +175,7 @@ def test_c_yedek_parolasi_MIN_PAROLA_TS_ile_PYTHON_AYNI():
 
 
 def test_d_CKD_asgari_kural_TS_ile_PYTHON_AYNI():
-    ts = _oku("apps/ui/src/utils/ckdOnKontrol.ts")
+    ts = _oku("frontend/ui/src/utils/ckdOnKontrol.ts")
     py = _oku("apps/backend/utils/klinik_asgari.py")
     ts_min = _tek(r"^export const CKD_MIN_ALAN\s*=\s*(\d+)\s*;", ts, "TS CKD_MIN_ALAN").group(1)
     py_min = _py_int_tanim("CKD_MIN_ALAN", py)
@@ -196,8 +196,8 @@ def _loopback(rel: str) -> list[str]:
 
 
 def test_e_LOOPBACK_HOSTS_iki_TS_kopyasinda_AYNI():
-    a = _loopback("apps/ui/src/services/desktopSession.ts")
-    b = _loopback("apps/ui/src/services/supabaseAuth.ts")
+    a = _loopback("frontend/ui/src/services/desktopSession.ts")
+    b = _loopback("frontend/ui/src/services/supabaseAuth.ts")
     assert len(a) >= 3, f"VAKUM: {a}"
     assert sorted(a) == sorted(b), f"LOOPBACK_HOSTS ayristi: desktopSession {a} != supabaseAuth {b}"
 
@@ -245,8 +245,8 @@ def _ts_nesne(metin: str, ad: str) -> dict[str, str]:
 
 
 def test_g_yasal_kunye_ARAYUZ_ile_SITE_AYNI():
-    firma = _ts_nesne(_oku("apps/ui/src/config/firma.ts"), "FIRMA")
-    site = _ts_nesne(_oku("apps/web/src/config.ts"), "COMPANY")
+    firma = _ts_nesne(_oku("frontend/ui/src/config/firma.ts"), "FIRMA")
+    site = _ts_nesne(_oku("frontend/web/src/config.ts"), "COMPANY")
     eksik = [k for k in _KUNYE_ESLEME if k not in firma] + [v for v in _KUNYE_ESLEME.values() if v not in site]
     assert not eksik, f"kunye alani bulunamadi (ad degisti mi?): {eksik}"
     farkli = {k: (firma[k], site[v]) for k, v in _KUNYE_ESLEME.items() if firma[k] != site[v]}

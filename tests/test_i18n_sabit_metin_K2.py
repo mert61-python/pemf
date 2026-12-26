@@ -4,8 +4,8 @@ kalmaz; gerekçeli muaflar (dosyanın `muaf` listesi + `genelMuaf`) hariç. Çı
 Ayrıca: yüzeylerin HER kaynak dosyası defterde (yeni dosya sınıflandırılmadan geçemez); `muaf` dosya gerekçeli; göç bitince
 (`k2Kapsam: "hepsi"`) `bekliyor` dosya kalmaz.
 
-TS / TSX dosyaları için node + TypeScript gerekir (`apps/ui|apps/web/node_modules/typescript`); yoksa O KISIM gerekçeyle atlanır — aynı
-denetimi jest tarafı (`apps/ui/src/i18n/__tests__/sabitMetinYasagi.test.ts`) her koşuda yapar. Python / Rust / HTML / NSIS her koşuda.
+TS / TSX dosyaları için node + TypeScript gerekir (`frontend/ui|frontend/web/node_modules/typescript`); yoksa O KISIM gerekçeyle atlanır — aynı
+denetimi jest tarafı (`frontend/ui/src/i18n/__tests__/sabitMetinYasagi.test.ts`) her koşuda yapar. Python / Rust / HTML / NSIS her koşuda.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from tools.i18n import cikar, kapsam, ortak  # noqa: E402
 
 DEFTER = json.loads((KOK / "tools" / "i18n" / "kapsam.json").read_text(encoding="utf-8"))
 _TS_VAR = bool(shutil.which("node")) and any(
-    (KOK / a / "node_modules" / "typescript").is_dir() for a in ("apps/ui", "apps/web")
+    (KOK / a / "node_modules" / "typescript").is_dir() for a in ("frontend/ui", "frontend/web")
 )
 _TS = (".ts", ".tsx", ".js", ".jsx")
 
@@ -104,7 +104,7 @@ def test_K2_KARSIT_cikarici_sabit_metni_YAKALAR(tmp_path):
 
 def test_K2_KARSIT_muaf_kurali_TURKCE_metni_YUTMAZ():
     """Genel muaf (ürün adı / birim / kod belirteci / CSS sınıfı deseni) Türkçe arayüz metnini yanlışlıkla muaf saymamalı."""
-    dosya = "apps/ui/src/screens/AuthScreen.tsx"
+    dosya = "frontend/ui/src/screens/AuthScreen.tsx"
     for metin in ("e-posta", "Ön-izleme", "Kaydet", "Hasta bulunamadı.", "text muted", "Bobin"):
         assert not kapsam.muaf_mi(DEFTER, dosya, metin), metin
     for metin in ("PEMF Vet", "Hz", "btn-primary", "text-muted hover:text-fg", "rounded-md px-3 py-2.5 text-sm"):

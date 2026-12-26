@@ -88,7 +88,7 @@ grant execute on function public.upsert_device(text,text,text,text,integer,text,
 -- TA T5 · `infra/supabase/cihaz_kodu_8_karakter.sql`) YA DA TAM device_id.
 -- ⚠️ D6.14 (B-3.61): device_id dalı SIRSIZDIR — device_id'yi bilen herkes (yukarıda: device_id GİZLİ DEĞİL) kod OLMADAN
 -- son 30 günde görülmüş TEK cihazın tunnel_url / local_ip'sini okur; tünel-URL okuması pairing koduyla KAPILI DEĞİLDİR.
--- Dal BİLEREK korunur: eşleşmiş mobil uygulama kayıtlı kimlikle yeniden bağlanır (`apps/ui/src/services/deviceRegistry.ts`
+-- Dal BİLEREK korunur: eşleşmiş mobil uygulama kayıtlı kimlikle yeniden bağlanır (`frontend/ui/src/services/deviceRegistry.ts`
 -- `uzakCihaziKimlikleCoz` → `getRemoteUrlForDevice`). Tünel adresi tek başına yetki VERMEZ: tünel açıkken cihaz API'sinde
 -- kimlik doğrulama ZORUNLU (`backend_service._force_auth_for_tunnel`). Liste dökme YOK (tam eşleşme, tek satır).
 -- Kapı: tests/test_resolve_device_SIRSIZ_dal_belgede_DOGRU_D6_14.py

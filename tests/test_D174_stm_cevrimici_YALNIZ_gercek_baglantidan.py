@@ -14,7 +14,7 @@ Kapı: GERÇEK `HeadlessCore._set_stm_connected` / `_handle_stm_line` → GERÇE
 (`tools.dev.stm32_simulator`) gönderilen paketin kendisiyle üretilir. Başarısız el sıkışma GERÇEK
 `Stm32SerialTransport._wait_for_handshake` ile koşar (`on_line` = ürünün bağladığı `_handle_stm_line`, headless_core).
 
-Arayüz yarısı (İG-6.1): `apps/ui/src/context/__tests__/__fixtures__/stmKopusuManuelBobin.ws.json` bu dosyadaki
+Arayüz yarısı (İG-6.1): `frontend/ui/src/context/__tests__/__fixtures__/stmKopusuManuelBobin.ws.json` bu dosyadaki
 `ws_dizisi_uret()` ile GERÇEK backend'den üretilir; `test_arayuz_fiksturu_GERCEK_backend_dizisiyle_AYNI` bayatlamayı yakalar.
 """
 
@@ -34,7 +34,7 @@ from topoloji import TUM_STM
 
 _KOK = Path(__file__).resolve().parents[1]
 _MAIN_C = _KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
-_FIKSTUR = _KOK / "apps" / "ui" / "src" / "context" / "__tests__" / "__fixtures__" / "stmKopusuManuelBobin.ws.json"
+_FIKSTUR = _KOK / "frontend" / "ui" / "src" / "context" / "__tests__" / "__fixtures__" / "stmKopusuManuelBobin.ws.json"
 _B = min(TUM_STM)
 # Sahadaki kartın banner'ı (SAHIP-CEVAPLARI Y7, salt-okur ölçüm 2026-09-30).
 _SAHA_BANNER = "-> STM_READY: DDS v2.3 (7-ch KARMA uni=0x60 + HW_SYNC@PB1)"

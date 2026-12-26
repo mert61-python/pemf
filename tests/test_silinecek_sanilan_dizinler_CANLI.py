@@ -3,6 +3,7 @@
 """DENETIMIN "SILINECEK" DEDIGI DIZINLER ASLINDA CANLI (2026-09-17).
 
 ⚠️ BU DOSYA BIR DENETIM HATASINI DUZELTIR — hatayi ben yaptim.
+(C6, 2026-12-26: web arayuzu ciktisi `frontend/ui/dist`e, DEMA `frontend/dema-simulator/`e tasindi; asagidaki tablo O GUNKU adlarla.)
 
 `docs/DEPO-DENETIMI-2026-09-15.md` §"Silinecekler" ve `docs/KLASOR-YAPISI-PLANI.md`
 alti dizini "donmus ya da olu" diye silinmeye aday gosteriyordu. 2026-09-17'de her biri
@@ -62,7 +63,7 @@ def _takipli_ve_diskte(dizin: str) -> tuple[list[str], list[str]]:
     return takipli, [t for t in takipli if not (KOK / t).is_file()]
 
 
-@pytest.mark.parametrize(("dizin", "asgari"), [("web_static", 3), ("dema-terapi-simülatörü", 10)])
+@pytest.mark.parametrize(("dizin", "asgari"), [("web_static", 3), ("frontend/dema-simulator", 10)])
 def test_KRITIK_D5_36_canli_dizinin_TAKIPLI_dosyalari_DISKTE(dizin: str, asgari: int):
     """A-37 (sahip): DEMA simülatörü bağımsız tanıtım/eğitim aracıdır ve SİLİNMEZ; `web_static/` spec'le EXE'ye girer. İkisinin de
     takipli kaynakları depoda VE diskte olmalı (asgari sayılar HEAD 5bc99be1 ölçümünün altında: web_static 3, DEMA 16)."""
@@ -113,7 +114,7 @@ def test_KRITIK_dema_simulatoru_CANLI_ve_EXEye_GIRIYOR():
     )
     assert 'name="simulator"' in kod, "/simulator mount'u kaybolmus"
     spec = _kod(_SPEC)
-    assert "dema-terapi-simülatörü" in spec, (
+    assert "os.path.join(project_path, 'frontend', 'dema-simulator', 'dist')" in spec, (
         "spec artik simulatoru datas'a eklemiyor -> sevk edilen EXE'de /simulator BOS doner"
     )
 
@@ -137,7 +138,7 @@ def test_KRITIK_lattekurulum_KURULUM_yolunda():
 # ═══════════════════════════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.parametrize("dizin", ["frontend", "dema-terapi-simülatörü"])
+@pytest.mark.parametrize("dizin", ["frontend/ui", "frontend/dema-simulator"])
 def test_KARSIT_KANIT_sunum_dizini_VARSA_saglam(dizin: str):
     """Derleme ciktisi MEVCUTSA eksiksiz olmali (bos `dist` = sessiz 404).
 

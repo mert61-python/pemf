@@ -31,7 +31,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-LEGAL = KOK / "apps/web" / "src" / "pages" / "Legal.tsx"
+LEGAL = KOK / "frontend/web" / "src" / "pages" / "Legal.tsx"
 
 
 def gorunen_legal() -> str:
@@ -56,7 +56,9 @@ def gorunen_legal() -> str:
 
 @pytest.fixture(scope="module")
 def metin():
-    capraz.atla_yoksa("apps/web/src/pages/Legal.tsx", izlenen=True)  # D5-F: eski düz pytest.skip — ZORUNLU kipte DÜŞER
+    capraz.atla_yoksa(
+        "frontend/web/src/pages/Legal.tsx", izlenen=True
+    )  # D5-F: eski düz pytest.skip — ZORUNLU kipte DÜŞER
     return gorunen_legal()
 
 

@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """SİSTEM YAZI ÖLÇEĞİ KAPISI  [S6 adım 9, 2026-09-04 responsive denetimi].
 
-ÖLÇÜLEN DURUM: `grep allowFontScaling|maxFontSizeMultiplier apps/ui/src` = 0 eşleşme. React Native
+ÖLÇÜLEN DURUM: `grep allowFontScaling|maxFontSizeMultiplier frontend/ui/src` = 0 eşleşme. React Native
 varsayılanı sistem yazı ölçeğini SINIRSIZ uygular; Android "Yazı boyutu" en büyükte (≈1,3) alt bar
 etiketleri, seans süresi, bildirim rozeti ve seans detay tablosu taşıyor/kırpılıyordu.
 
@@ -14,8 +14,8 @@ SÖZLEŞME:
      kendi daha sıkı tavanını koyabilir.)
   4. Kritik sayısal alanlar (seans süresi, canlı bobin okuması) tek satır + sığdırma taşır.
 
-⚠️ Davranış jest ile ölçülür: apps/ui/src/theme/__tests__/fontOlcegiTavani.test.ts ve
-   apps/ui/src/components/domain/__tests__/SessionProgressCard.yaziOlcegi.test.tsx.
+⚠️ Davranış jest ile ölçülür: frontend/ui/src/theme/__tests__/fontOlcegiTavani.test.ts ve
+   frontend/ui/src/components/domain/__tests__/SessionProgressCard.yaziOlcegi.test.tsx.
 """
 
 import pathlib
@@ -25,17 +25,17 @@ import capraz
 import pytest
 
 _KOK = pathlib.Path(__file__).resolve().parents[1]
-_PF = _KOK / "apps" / "ui" / "src"
+_PF = _KOK / "frontend" / "ui" / "src"
 
 
 @pytest.fixture(autouse=True)
 def _arayuz_kaynagi():
-    """D5-F (K5-F P1): `apps/ui/` İZLENEN ağaçtır — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de DÜŞ.
+    """D5-F (K5-F P1): `frontend/ui/` İZLENEN ağaçtır — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de DÜŞ.
 
     Eskiden modül düzeyi düz `skipif(not ….exists())` idi: zorunlu kipte de sessizce ATLIYORDU (D4.04 sınıfı; klasör
     taşıması yayın makinesinde bu kapıyı susturuyordu). Dosyadaki HER test bu ağacı okur.
     """
-    capraz.atla_yoksa("apps/ui/src/theme/fonts.ts", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/theme/fonts.ts", izlenen=True)
 
 
 def _oku(bagil: str) -> str:
@@ -60,7 +60,7 @@ def test_KRITIK_tavan_tek_kaynaktan_ve_erken_donusten_ONCE():
     ⚠️ Konum karşılaştırması YORUMSUZ kaynak üzerinde yapılır: ilk sürüm ham metinde arıyordu ve
     dosyanın 53. satırındaki AÇIKLAMA yorumu ("...maxFontSizeMultiplier YOKTU") her zaman erken
     dönüşten önce geldiği için, tavan bloğu gerçekten aşağı taşındığında bile kapı YEŞİL kalıyordu
-    (ölçüldü). Davranışsal kanıt: apps/ui/src/theme/__tests__/fontOlcegiTavani.test.ts 5. vaka.
+    (ölçüldü). Davranışsal kanıt: frontend/ui/src/theme/__tests__/fontOlcegiTavani.test.ts 5. vaka.
     """
     src = _oku("theme/fonts.ts")
     assert "MAX_FONT_SCALE" in src, "fonts.ts tavanı tokens'tan almıyor"

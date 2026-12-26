@@ -7,7 +7,7 @@ K-5 `test_K5_ACIL_DURDUR_dugmesi_kritik_deseni_kullanir_react_i18nexte_baglanmaz
 (ölçüldü: 3 mutant, 865–869 jest + 38 pytest YEŞİL — o ekranların "katalog bozuk" testleri yalnız `i18n.exists`'i sahteler; `t()` onu
 kullanmaz). Üründe katalog bozukken `t()` ham anahtar ("guvenlik.acilDurdur.dugme") basar.
 
-Kapı (statik, AST yerine yorum soyulmuş kaynak): `apps/ui/src` (testler + `i18n/kritik.ts` hariç) içinde `guvenlik.acilDurdur.*` anahtarı
+Kapı (statik, AST yerine yorum soyulmuş kaynak): `frontend/ui/src` (testler + `i18n/kritik.ts` hariç) içinde `guvenlik.acilDurdur.*` anahtarı
 YALNIZ `kritikMetin(` ile çağrılır; `kritikMetin` kullanan her bileşen dosyası `useKritikDil(` ile dile abone olur (KURALLAR §8).
 HEAD'de YEŞİL; mutant (herhangi bir ACİL DURDUR yazısı `t()` / `i18n.t()` / `<Trans>`'a döner) KIRMIZI.
 """
@@ -26,7 +26,7 @@ if str(KOK) not in sys.path:
 
 from tools.i18n import ortak  # noqa: E402
 
-UI = KOK / "apps" / "ui" / "src"
+UI = KOK / "frontend" / "ui" / "src"
 ANAHTAR = re.compile(r"guvenlik\.acilDurdur\.[A-Za-z0-9_]+")
 
 

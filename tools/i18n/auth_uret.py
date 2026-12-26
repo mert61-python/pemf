@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """AUTH SAYFALARI KATALOĞUNDAN ÜRETİLEN DOSYA (I18N-P1) — elle DÜZENLENMEZ; tek kaynak arayüz kataloğunun `authSayfa.*` alt ağacıdır
-(`apps/ui/src/i18n/{tr,en}/authSayfa.json`).
+(`frontend/ui/src/i18n/{tr,en}/authSayfa.json`).
 
-`apps/ui/auth-pages/*.html` Supabase dönüş sayfalarıdır (şifre sıfırlama / e-posta onayı); uygulamanın DIŞINDA, GitHub Pages'te barındırılır ve
+`frontend/ui/auth-pages/*.html` Supabase dönüş sayfalarıdır (şifre sıfırlama / e-posta onayı); uygulamanın DIŞINDA, GitHub Pages'te barındırılır ve
 i18next'e erişemez. Sayfalar metni `data-i18n="authSayfa.…"` öznitelikleri ve `tf("authSayfa.…")` çağrılarıyla bu ÜRETİLMİŞ dosyadan alır:
 
-    apps/ui/auth-pages/i18n_katalog.js  — katalog (düz anahtar → metin, tr + en) + küçük çalışma zamanı (`tf`, `uygulaDil`)
+    frontend/ui/auth-pages/i18n_katalog.js  — katalog (düz anahtar → metin, tr + en) + küçük çalışma zamanı (`tf`, `uygulaDil`)
 
 Dil seçimi: İngilizce bayrağı KAPALIYKEN (`tools/i18n/bayrak.json`) sayfa HER ZAMAN Türkçedir (tarayıcı dili yok sayılır). Bayrak açıkken sorgu
 parametresi `?dil=tr|en`, yoksa tarayıcı dili (`tr*` → tr, diğer → en). Bayrak `tools/i18n/bayrak.py` ile açılır / kapanır ve bu dosyayı
@@ -25,7 +25,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.i18n import ortak  # noqa: E402
 
-JS_YOLU = "apps/ui/auth-pages/i18n_katalog.js"
+JS_YOLU = "frontend/ui/auth-pages/i18n_katalog.js"
 KOK_ANAHTAR = "authSayfa"
 BAYRAK = "tools/i18n/bayrak.json"
 
@@ -68,7 +68,7 @@ def js_metni(kok: Path) -> str:
     katalog = {d: _duz(kok, d) for d in ortak.DILLER}
     govde = json.dumps(katalog, ensure_ascii=False, indent=2, sort_keys=True).replace("\n", "\n  ")
     return (
-        "// ÜRETİLMİŞ DOSYA — ELLE DÜZENLEMEYİN. Kaynak: apps/ui/src/i18n/{tr,en}/authSayfa.json · Üreteç: tools/i18n/auth_uret.py\n"
+        "// ÜRETİLMİŞ DOSYA — ELLE DÜZENLEMEYİN. Kaynak: frontend/ui/src/i18n/{tr,en}/authSayfa.json · Üreteç: tools/i18n/auth_uret.py\n"
         "// (katalog / bayrak ile bu dosya ayrışırsa tests/test_i18n_auth_sayfa.py ve `bayrak.py --denetle` kırmızı.)\n"
         + CALISMA_ZAMANI
         % {"katalog": govde, "bayrak": "true" if bayrak_acik(kok) else "false"}

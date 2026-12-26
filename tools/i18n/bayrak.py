@@ -10,7 +10,7 @@ Bayrağı YALNIZ inceleme oturumu açar:
 Yüzey sabitleri (elle DEĞİŞTİRİLMEZ): arayüz / site / DEMA `src/i18n/bayrak.ts` (`I18N_EN_ACIK: boolean = …`), launcher
 `core/src/dil.rs` (`pub const I18N_EN_ACIK: bool = …;`), `launcher/app/tauri.conf.json` `bundle.windows.nsis.languages`
 (kapalı: ["Turkish"] · açık: ["Turkish", "English"] — Windows Türkçe ise Türkçe, değilse İngilizce sihirbaz);
-`apps/ui/auth-pages/i18n_katalog.js` (auth sayfaları: kapalıyken HER ZAMAN Türkçe — `tools/i18n/auth_uret.py` üretir).
+`frontend/ui/auth-pages/i18n_katalog.js` (auth sayfaları: kapalıyken HER ZAMAN Türkçe — `tools/i18n/auth_uret.py` üretir).
 """
 
 from __future__ import annotations
@@ -27,9 +27,9 @@ from tools.i18n import auth_uret, launcher_uret, ortak  # noqa: E402
 
 ANA = "tools/i18n/bayrak.json"
 TS_SABITLERI = (
-    "apps/ui/src/i18n/bayrak.ts",
-    "apps/web/src/i18n/bayrak.ts",
-    "dema-terapi-simülatörü/src/i18n/bayrak.ts",
+    "frontend/ui/src/i18n/bayrak.ts",
+    "frontend/web/src/i18n/bayrak.ts",
+    "frontend/dema-simulator/src/i18n/bayrak.ts",
 )
 RS_SABITI = "launcher/core/src/dil.rs"
 TS_DESEN = re.compile(r"(export const I18N_EN_ACIK: boolean = )(true|false)")

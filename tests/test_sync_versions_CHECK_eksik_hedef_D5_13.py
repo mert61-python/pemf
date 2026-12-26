@@ -28,8 +28,8 @@ HEDEFLER = (
     "docs/version_info.txt",
     "launcher/Cargo.toml",
     "launcher/app/tauri.conf.json",
-    "apps/ui/app.json",
-    "apps/ui/android/app/build.gradle",
+    "frontend/ui/app.json",
+    "frontend/ui/android/app/build.gradle",
     "frontend_version.json",
 )
 PWSH = shutil.which("pwsh")

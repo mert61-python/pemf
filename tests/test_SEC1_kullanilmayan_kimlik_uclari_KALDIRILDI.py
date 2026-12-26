@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """SEC-1 (Y572 · istem 137 OK1 `DENETIM\\OLU-KOD.md` S-OK1.1 · R243 E:G4b) — hiçbir istemcinin çağırmadığı kimlik uçları SALDIRI YÜZEYİ.
 
-KANIT (G4b, salt okuma): sahadaki 2.4.1 (`yayin/2.4.1` = c8727638) ve 2.4.2 (`yayin/2.4.2` = 80206ea2) kaynağında `apps/ui` (masaüstü + APK
-aynı kaynak), `apps/web`, `frontend`, `launcher`, `scripts` içinde bu dört ucu çağıran 0; kurulu 2.4.2 demetinde (14 JS dosyası) ve
+KANIT (G4b, salt okuma): sahadaki 2.4.1 (`yayin/2.4.1` = c8727638) ve 2.4.2 (`yayin/2.4.2` = 80206ea2) kaynağında `frontend/ui` (masaüstü + APK
+aynı kaynak), `frontend/web`, `frontend`, `launcher`, `scripts` içinde bu dört ucu çağıran 0; kurulu 2.4.2 demetinde (14 JS dosyası) ve
 PEMFVetClient.exe'de 0 (aynı demette `operators/enroll` / `auth/exchange` var — karşılaştırma). Operatör girişi Supabase + cihaz PIN'i
 (`/api/operators/*`). `register` / `login` / `reset` KİMLİKSİZ (muaf önek) idi: LAN'dan sınırsız hesap açma (PBKDF2), şifre deneme,
 yönetici koduyla sıfırlama; `admin-code` sırrın kendisini döndürüyordu.

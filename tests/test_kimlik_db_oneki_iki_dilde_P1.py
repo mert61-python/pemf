@@ -50,10 +50,10 @@ def _json(rel: str) -> dict:
 
 
 def test_arayuz_isaretcileri_iki_dilde_beklenen_dizgiyle_AYNI():
-    ps = _ts("apps/ui/src/utils/patientScope.ts")
+    ps = _ts("frontend/ui/src/utils/patientScope.ts")
     assert _sabit(ps, "KIMLIK_DB_ARIZA_ONEKI") == TR_ONEK
     assert _sabit(ps, "KIMLIK_DB_ARIZA_ONEKI_EN") == EN_ONEK
-    ck = _ts("apps/ui/src/utils/canliKare.ts")
+    ck = _ts("frontend/ui/src/utils/canliKare.ts")
     assert _sabit(ck, "TERMAL_UYUMSUZ_IZI") == TR_IZ
     assert _sabit(ck, "TERMAL_UYUMSUZ_IZI_EN") == EN_IZ
 
@@ -64,7 +64,7 @@ def test_kimlik_DB_arizasi_iletisi_sunucuda_ve_arayuzde_ON_EKLE_baslar(dil, onek
     assert _yaprak(sunucu, "kimlik.dbOkunamiyor").startswith(onek), (
         f"sunucu {dil}: 503 / 428 iletisi ön ekle başlamıyor"
     )
-    arayuz = _json(f"apps/ui/src/i18n/{dil}/hasta.json")
+    arayuz = _json(f"frontend/ui/src/i18n/{dil}/hasta.json")
     assert _yaprak(arayuz, "kimlik.dbOkunamiyor").startswith(onek), f"arayüz {dil}: istem metni ön ekle başlamıyor"
 
 
@@ -85,9 +85,9 @@ def test_GERCEK_sunucu_islevleri_istek_dilinde_ON_EKLE_baslar_ve_iz_parcasini_ic
 
 
 def test_arayuz_tanima_islevleri_iki_dilde_kullanilir_ham_TR_on_ek_karsilastirmasi_KALMADI():
-    oc = _ts("apps/ui/src/context/OperatorContext.tsx")
+    oc = _ts("frontend/ui/src/context/OperatorContext.tsx")
     assert "kimlikDbArizaMi(detay)" in oc and "detay.startsWith(KIMLIK_DB_ARIZA_ONEKI)" not in oc
-    om = _ts("apps/ui/src/components/domain/ObservationNotesModal.tsx")
+    om = _ts("frontend/ui/src/components/domain/ObservationNotesModal.tsx")
     assert "kimlikDbArizaMi(kimlikIstemi)" in om and "kimlikIstemi.startsWith(KIMLIK_DB_ARIZA_ONEKI)" not in om
-    ck = _ts("apps/ui/src/utils/canliKare.ts")
+    ck = _ts("frontend/ui/src/utils/canliKare.ts")
     assert "detay.includes(TERMAL_UYUMSUZ_IZI) || detay.includes(TERMAL_UYUMSUZ_IZI_EN)" in ck

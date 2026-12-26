@@ -49,7 +49,7 @@ def test_KRITIK_meta_kapinin_kacirdigi_TAKMA_AD_ve_YEREL_degisken_bicimleri_de_R
 
 def test_KARSIT_C_ve_TSX_kaynagi_ile_ifade_parcasi_AYNEN_soyulur():
     c_kaynak = next((_KOK / "firmware").rglob("*.c"), None) if (_KOK / "firmware").is_dir() else None
-    tsx = _KOK / "apps" / "ui" / "src" / "components" / "domain" / "ObservationNotesModal.tsx"
+    tsx = _KOK / "frontend" / "ui" / "src" / "components" / "domain" / "ObservationNotesModal.tsx"
     for f in [x for x in (c_kaynak, tsx) if x is not None]:
         metin = f.read_text(encoding="utf-8", errors="replace")
         assert len(c_soy(metin)) == len(metin), f.name

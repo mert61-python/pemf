@@ -18,7 +18,7 @@ _KOK = Path(__file__).resolve().parents[1]
 
 
 def _arayuz(dil: str) -> dict:
-    return json.loads((_KOK / "apps" / "ui" / "src" / "i18n" / dil / "ai.json").read_text(encoding="utf-8"))
+    return json.loads((_KOK / "frontend" / "ui" / "src" / "i18n" / dil / "ai.json").read_text(encoding="utf-8"))
 
 
 def _sunucu_kapi(dil: str) -> dict:

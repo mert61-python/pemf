@@ -44,10 +44,17 @@ _KALEMLER: list[tuple[str, Path, bool]] = [
     ("esp8266/data/config.json", GUII / "firmware/esp8266_pemf_coil/data/config.json", True),
     ("esps3/data/config.json", GUII / "firmware/esps3_pemf_coil/data/config.json", True),
     ("data/cloud_mqtt_provision.json", GUII / "data/cloud_mqtt_provision.json", False),
-    ("apps/ui/android/keystore.properties", GUII / "apps/ui/android/keystore.properties", False),
+    ("frontend/ui/android/keystore.properties", GUII / "frontend/ui/android/keystore.properties", False),
     # Repo DIŞI: Android release imza anahtarı (keystore.properties bunun YOLUNU işaret eder).
     ("release-keystore/pemf-release.jks", HOME / ".pemf-keys/pemf-release.jks", False),
 ]
+
+# Klasör taşımalarından ÖNCE alınmış arşivlerdeki kalem adları → bugünkü ad (09-18 `pf/`, C6 `apps/ui/`). Eşlenmezse `restore` imza
+# yapılandırmasını "[ATLA] tanimsiz kalem" diye SESSİZCE atlar (APK imzalanamaz).
+_ESKI_ADLAR = {
+    "apps/ui/android/keystore.properties": "frontend/ui/android/keystore.properties",
+    "pf/android/keystore.properties": "frontend/ui/android/keystore.properties",
+}
 
 _MAGIC = "PEMFSEC2"  # v2 = parolasız (düz base64). v1 = scrypt+Fernet (artık üretilmiyor).
 _SW_DOSYALAR = [  # restore sonrası tekrar skip-worktree yapılacaklar (git add -A koruması)
@@ -160,7 +167,7 @@ def cmd_restore(args) -> int:
     ad2yol = {ad: yol for ad, yol, _sw in _KALEMLER}
     yazilan = 0
     for k in d["kalemler"]:
-        ad = k["ad"]
+        ad = _ESKI_ADLAR.get(k["ad"], k["ad"])
         if ad not in ad2yol:
             print(f"  [ATLA] tanimsiz kalem: {ad}")
             continue

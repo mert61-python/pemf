@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""INC-A-51 (1) (Y693 · erken inceleme E:G5b-5c BI-2) — jest kapıları apps/ui DIŞINDAKİ depo dosyalarını da okuyor; frontend-ci yol süzgeci görmüyordu.
+"""INC-A-51 (1) (Y693 · erken inceleme E:G5b-5c BI-2) — jest kapıları frontend/ui DIŞINDAKİ depo dosyalarını da okuyor; frontend-ci yol süzgeci görmüyordu.
 
-Örnek: INC-E-34 / INC-E-38 kapıları (`i18n/__tests__/ayarlarYolu.ts`) sunucu kataloğunu (`apps/backend/i18n`), site kataloğunu (`apps/web/src/i18n`)
+Örnek: INC-E-34 / INC-E-38 kapıları (`i18n/__tests__/ayarlarYolu.ts`) sunucu kataloğunu (`apps/backend/i18n`), site kataloğunu (`frontend/web/src/i18n`)
 ve destek belgelerini (`docs/RUNBOOK.md`, `moduller/README.md`) okur; K-2 / kritik anahtar kapıları kök `i18n/` ve `tools/i18n/` okur. Bu dosyaları
 YALNIZ değiştiren commit frontend-ci'yi tetiklemiyordu ve `tools/ci/ci_durum.py alan_degisti()` yalnız sözleşmedeki `yollar`a baktığı için yayın CI
 kapısı eski yeşili geçerli sayıyordu → uçta jest kırmızıyken "yeşil". GI3 kapısı (`test_GI3_GBC3_…`) yalnız iş adımlarını ve jest.config.js'i görür.
@@ -18,16 +18,16 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-UI_SRC = KOK / "apps" / "ui" / "src"
+UI_SRC = KOK / "frontend" / "ui" / "src"
 IS_AKISI = KOK / ".github" / "workflows" / "frontend.yml"
 SOZLESME = KOK / "tools" / "ci" / "ci_sozlesmesi.json"
 
 _YORUM = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
 _OKUR = re.compile(r"readFileSync|readdirSync|existsSync")
 _DEPO_YOLU = re.compile(
-    r"""["'`]((?:\.\./)*(?:apps/(?:backend|web)|docs|moduller|tools|tests|launcher|ai_hub|firmware)(?:/[^"'`\s]*)?)["'`]"""
+    r"""["'`]((?:\.\./)*(?:apps/backend|frontend/web|docs|moduller|tools|tests|launcher|ai_hub|firmware)(?:/[^"'`\s]*)?)["'`]"""
 )
-#: INC-A-63 (TD-11): dosyanın KENDİ klasörüne göreli yol (`require("../../../../backend/i18n/tr.json")` — `apps/` öneki yok, `readFileSync` de yok).
+#: INC-A-63 (TD-11): dosyanın KENDİ klasörüne göreli yol (`require("../../../../../apps/backend/i18n/tr.json")` — `readFileSync` de yok).
 _GORELI_YOL = re.compile(r"""["'`]((?:\.\./)+[^"'`\s]+)["'`]""")
 
 
@@ -59,7 +59,7 @@ def jest_okudugu_depo_yollari(kaynaklar: dict[str, str]) -> dict[str, set[str]]:
         kod = _YORUM.sub("", kaynak)
         for m in _GORELI_YOL.finditer(kod):  # "." = yalnız depo kökü (asıl yollar aşağıdaki desenle bulunur)
             yol = posixpath.normpath(posixpath.join(posixpath.dirname(ad), m.group(1)))
-            if ad.startswith("apps/ui/") and not yol.startswith(("apps/ui/", "../")) and yol != ".":
+            if ad.startswith("frontend/ui/") and not yol.startswith(("frontend/ui/", "../")) and yol != ".":
                 sonuc.setdefault(yol, set()).add(ad)
         if not _OKUR.search(kaynak):
             continue
@@ -85,10 +85,10 @@ def test_tarayici_kendi_ornekleri():
     }
     assert jest_okudugu_depo_yollari(ornek) == {"apps/backend/i18n": {"a.test.ts"}, "tools/i18n/x.cjs": {"b.test.ts"}}
     # INC-A-63 (TD-11): klasöre göreli `require` / `import` / `path.resolve` — `readFileSync` olmasa da.
-    d = "apps/ui/src/hooks/__tests__/"
+    d = "frontend/ui/src/hooks/__tests__/"
     goreli = {
         d
-        + "e.test.ts": 'const k = require("../../../../backend/config/x.json"); jest.mock("../../services/apiClient");',
+        + "e.test.ts": 'const k = require("../../../../../apps/backend/config/x.json"); jest.mock("../../services/apiClient");',
         d + "f.test.ts": 'import kritik from "../../../../../tools/i18n/kritik-anahtarlar.json";',
     }
     assert jest_okudugu_depo_yollari(goreli) == {
@@ -122,7 +122,7 @@ def test_INC_A51_yollari_acikca_listede():
     yollar = set(_sozlesme_yollari())
     for y in (
         "apps/backend/i18n/**",
-        "apps/web/src/i18n/**",
+        "frontend/web/src/i18n/**",
         "docs/RUNBOOK.md",
         "moduller/README.md",
         "tools/i18n/**",

@@ -2,7 +2,7 @@ name: site-ci
 
 # PEMF satis/pazarlama sitesi (Vite + Vercel serverless `api/` — iyzico odeme uclari).
 #
-# ⚠️ BU IS AKISI 2026-08-18'DE ILK KEZ EKLENDI. O tarihe kadar `apps/web` AYRI bir depoydu
+# ⚠️ BU IS AKISI 2026-08-18'DE ILK KEZ EKLENDI. O tarihe kadar `frontend/web` AYRI bir depoydu
 # ve o depoda HIC workflow yoktu: odeme uclari (checkout/callback/webhook/cancel) test, lint ve
 # tip kontrolu kapisi OLMADAN deploy ediliyordu. Monorepo birlestirmesi bu bosluğu kapatiyor —
 # `tests/test_ci_workflow_gate.py` de tam bunu istedi ("dizin depoya alinirsa CI isi GERI
@@ -17,9 +17,9 @@ on:
     # tam bu oldu: kapi ubuntu-24.04'te tarayiciyi acamiyordu ve kirmizi ancak ALAKASIZ bir
     # site degisikligiyle ortaya cikti). Bir isin CALISTIRDIGI her dosya tetikleyicisindedir.
     # GI3 · GB-C3: vitest esigi tests/kapsam_tabani.json + tools/ci/fark_kapsami.py de (ci_sozlesmesi.json `yollar` ile AYNI).
-    paths: [ "apps/web/**", ".github/workflows/site.yml", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py" ]
+    paths: [ "frontend/web/**", ".github/workflows/site.yml", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py" ]
   pull_request:
-    paths: [ "apps/web/**", ".github/workflows/site.yml", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py" ]
+    paths: [ "frontend/web/**", ".github/workflows/site.yml", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py" ]
   workflow_dispatch:
 
 concurrency:
@@ -31,7 +31,7 @@ permissions:
 
 defaults:
   run:
-    working-directory: apps/web
+    working-directory: frontend/web
 
 jobs:
   site:
@@ -59,7 +59,7 @@ jobs:
           # ⚠️ `defaults.working-directory` YALNIZ `run:` adimlarini etkiler, `uses:` action'larini
           # DEGIL. Bu yol verilmezse setup-node kokteki (bos, artik) package-lock.json'a gore
           # onbellekler — yanlis anahtar, ise yaramaz onbellek.
-          cache-dependency-path: apps/web/package-lock.json
+          cache-dependency-path: frontend/web/package-lock.json
 
       - name: Bagimliliklar
         run: npm ci
@@ -87,7 +87,7 @@ jobs:
       # Eşikler (vite.config.ts thresholds) tests/kapsam_tabani.json'dan. Kapı: tests/test_CT1f_kapsam_tabani_KILIDI.py
       - name: Fark kapsamı kapısı
         working-directory: .
-        run: python3 tools/ci/fark_kapsami.py --lcov apps/web/coverage/lcov.info:apps/web
+        run: python3 tools/ci/fark_kapsami.py --lcov frontend/web/coverage/lcov.info:frontend/web
 
       - name: Uretim derlemesi
         run: npx vite build
@@ -119,7 +119,7 @@ jobs:
         env:
           PEMF_TARAYICI: ${{ steps.tarayici.outputs.chrome-path }}
         run: |
-          python3 tools/ci/responsive_kapisi.py --hedef site --zorunlu --png-yok             --site-dist apps/web/dist --cikti /tmp/responsive-site || KOD=$?
+          python3 tools/ci/responsive_kapisi.py --hedef site --zorunlu --png-yok             --site-dist frontend/web/dist --cikti /tmp/responsive-site || KOD=$?
           exit "${KOD:-0}"
 
       - name: Olcum raporu (bulgu varsa)

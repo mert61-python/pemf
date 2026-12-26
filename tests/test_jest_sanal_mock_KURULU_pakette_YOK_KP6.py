@@ -9,7 +9,7 @@ gerçek bağımlılıkken iki dosya onu `virtual: true` ile, `KP2_SettingsScreen
 ÖNCE koşunca `discovery.ts`in `require`ı gerçek-yol kimliğini önbellekten alıp sanal sahteyi KAÇIRIYOR, gerçek modül (yerel modül yok) mDNS'i
 null yapıyordu. Belirlenimci kanıt (`--runInBand`, sıra dizici): Settings → BE1 → KP3 = 5 KIRMIZI; BE1 → KP3 → Settings = 47 / 47 yeşil.
 
-KAPI: apps/ui altındaki her `jest.mock("<ad>", …, { virtual: true })` için <ad> `apps/ui/package.json` bağımlılığı (dependencies /
+KAPI: frontend/ui altındaki her `jest.mock("<ad>", …, { virtual: true })` için <ad> `frontend/ui/package.json` bağımlılığı (dependencies /
 devDependencies) OLMAMALI — kurulu paket sanal OLMADAN sahtelenir (kimlik her dosyada aynı gerçek yol). Kör olmasın diye: tarama kendi
 ayrıştırıcısını sentetik kaynakla sınar ve bilinen sanal OLMAYAN sahteleri (üç `react-native-zeroconf` dosyası) BULDUĞUNU iddia eder.
 """
@@ -21,7 +21,7 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
-UI = KOK / "apps" / "ui"
+UI = KOK / "frontend" / "ui"
 _MOCK = re.compile(r"\bjest\.mock\(\s*([\"'])([^\"']+)\1")
 _SANAL = re.compile(r"\bvirtual\s*:\s*true\b")
 

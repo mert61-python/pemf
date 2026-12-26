@@ -16,7 +16,7 @@ ANAHTARLAR = ("anonimBekleyen_one", "anonimBekleyen_other", "anonimOnayli", "kap
 
 
 def _saklama(dil: str) -> dict:
-    veri = json.loads((KOK / "apps" / "ui" / "src" / "i18n" / dil / "ayarlar.json").read_text(encoding="utf-8"))
+    veri = json.loads((KOK / "frontend" / "ui" / "src" / "i18n" / dil / "ayarlar.json").read_text(encoding="utf-8"))
     return veri["saklama"]
 
 

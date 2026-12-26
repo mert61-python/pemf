@@ -386,18 +386,18 @@ def test_KRITIK_UI_alani_YALNIZ_KAYIT_oldugunu_soyler():
     """Etiket bunu söylemezse operatör yoğunluğu ayarladığını sanır ve gerçek doz
     beklediğinden farklı olur.
 
-    ⚠️ `apps/ui/` (Expo mobil) AYRI projedir ve bu depoda izlenmez → CI'da dosya YOKTUR ve test
+    ⚠️ `frontend/ui/` (Expo mobil) AYRI projedir ve bu depoda izlenmez → CI'da dosya YOKTUR ve test
     `FileNotFoundError` ile düşerdi (2026-08-12). Atlanır; `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`
     ile atlama yasaklanabilir. Bu dosyadaki DİĞER testler (STM paketi / ESP komutu / PDF /
     history_router) depo içi kaynakları okur ve CI'da tam koşmaya devam eder.
     """
-    cs = capraz.oku("apps/ui/src/screens/ControlScreen.tsx")
+    cs = capraz.oku("frontend/ui/src/screens/ControlScreen.tsx")
     # I18N: etiket kataloğa taşındı — ölçüt GEVŞEMEDİ, yer değiştirdi (aynı alan etiketi `t(anahtar)`; kaynak anahtarı kullanıyor + TR birebir + EN dolu).
     # İşlev içinde içe aktarım: meta kapılar (D404) asgari ağaca yalnız capraz.py + c_soyucu.py kopyalar (dosya yoksa yukarıda atlanır).
     import i18n_yardimci as iy
 
     iy.metin_kapisi(
-        "apps/ui/src/screens/ControlScreen.tsx", "kontrol.ekran.yogunlukKayit", "Yoğunluk (mT, yalnız kayıt)"
+        "frontend/ui/src/screens/ControlScreen.tsx", "kontrol.ekran.yogunlukKayit", "Yoğunluk (mT, yalnız kayıt)"
     )
     assert 'label={t("kontrol.ekran.yogunlukKayit")}' in cs, "UI etiketi hala cihaza gidiyormus gibi gosteriyor"
 

@@ -37,7 +37,7 @@ KOK = Path(__file__).resolve().parents[1]
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-_PF = KOK / "apps" / "ui" / "src"
+_PF = KOK / "frontend" / "ui" / "src"
 
 
 @pytest.fixture
@@ -239,10 +239,10 @@ def test_KRITIK_arayuz_patient_id_GONDERIYOR():
 
     ⚠️ D2.E09 (Y87, 2-C): kimlik ve ad artık analizin BAŞINDA alınan TEK görüntüden (`hasta = hastaAnligi()`) yazılır —
     eskiden kimlik tamamlanma anındaki modül değişkeninden okunuyordu (uçuştaki analiz ad başka, kimlik başka hastaya). Bu
-    metin pini yeni sözleşmeyi izler; davranış kapısı `apps/ui/src/screens/__tests__/aiHubUcustakiAnaliz.E09.Y87.web.test.tsx`.
+    metin pini yeni sözleşmeyi izler; davranış kapısı `frontend/ui/src/screens/__tests__/aiHubUcustakiAnaliz.E09.Y87.web.test.tsx`.
     """
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
-    capraz.atla_yoksa("apps/ui/src/screens", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/screens", izlenen=True)
     from c_soyucu import c_soy
 
     src = c_soy((_PF / "screens" / "AiHubScreen.tsx").read_text(encoding="utf-8"))
@@ -254,12 +254,12 @@ def test_KRITIK_A62_kimlikli_hastada_AD_YEDEGI_YOK():
     """⚠️ D2.E11 · SAHİP KARARI A-62 (2-C) bu pinin ESKİ iddiasını ("ad yedeği KALDIRILAMAZ") BİLİNÇLİ olarak tersine çevirdi:
     kimliği olan hasta yalnız kimliğiyle aranır — ad yedeği aynı adlı ikinci hayvana birincinin analizini gösteriyordu
     (İG-6.59, ölçüldü). Bilinen bedel: kimliksiz eski kayıtlar kimlikli hastanın kart/şeridinde görünmez (AI Geçmişi'nde kalır).
-    Davranış kapısı: `apps/ui/src/screens/__tests__/sonAnalizAdYedegi.E11.A62.web.test.tsx` (gerçek backend yanıtlarıyla).
+    Davranış kapısı: `frontend/ui/src/screens/__tests__/sonAnalizAdYedegi.E11.A62.web.test.tsx` (gerçek backend yanıtlarıyla).
 
     MUTASYON: `hastaAnahtarlari`na ad yedeğini geri koy (`[kimlik, ad]`) → KIRMIZI.
     """
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
-    capraz.atla_yoksa("apps/ui/src/utils", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/utils", izlenen=True)
     from c_soyucu import c_soy
 
     src = c_soy((_PF / "utils" / "sonAnaliz.ts").read_text(encoding="utf-8"))

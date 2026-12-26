@@ -141,7 +141,10 @@ def test_KRITIK_UTF8_OLMAYAN_metin_dosyasi_farki_COKERTMEZ_KU2(tmp_path):
 
 def test_rapor_argumani_ve_araliklar():
     assert fk._rapor(r"C:\a\cov.xml:C:\kok") == (Path(r"C:\a\cov.xml"), Path(r"C:\kok"))
-    assert fk._rapor("apps/ui/coverage/lcov.info:apps/ui") == (Path("apps/ui/coverage/lcov.info"), Path("apps/ui"))
+    assert fk._rapor("frontend/ui/coverage/lcov.info:frontend/ui") == (
+        Path("frontend/ui/coverage/lcov.info"),
+        Path("frontend/ui"),
+    )
     assert fk._rapor("cov.xml") == (Path("cov.xml"), fk.KOK)
     with pytest.raises(ValueError):
         fk._rapor("a.xml::b")

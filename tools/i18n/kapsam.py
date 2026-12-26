@@ -111,59 +111,62 @@ _VT = r"(thdb_\w+|patient_database|treatment_history_db|auth_db|sqlcipher_util|k
 
 #: (düzenli ifade, grup) — İLK eşleşen kazanır. Yollar depo-göreli.
 KURALLAR = [
-    (r"^apps/ui/src/i18n/", "arayuz-01-ortak-kabuk"),
+    (r"^frontend/ui/src/i18n/", "arayuz-01-ortak-kabuk"),
     (
-        r"^apps/ui/src/components/ui/(GlobalEmergencyStop|EstopMandalBandi|KendiDurdurmaKontrolu)\.tsx$",
+        r"^frontend/ui/src/components/ui/(GlobalEmergencyStop|EstopMandalBandi|KendiDurdurmaKontrolu)\.tsx$",
         "arayuz-05b-guvenlik-kritik",
     ),
-    (r"^apps/ui/src/components/ui/JetonRozeti\.tsx$", "arayuz-08-jeton"),
+    (r"^frontend/ui/src/components/ui/JetonRozeti\.tsx$", "arayuz-08-jeton"),
     (
-        r"^apps/ui/(app/|src/PemfApp\.tsx|src/components/ui/|src/components/visual/|src/components/UpgradeModal\.tsx|src/config/sayfaBasliklari\.ts|src/theme/|src/context/(AppNavContext|ShellLayoutContext|UserModeContext)\.tsx)",
+        r"^frontend/ui/(app/|src/PemfApp\.tsx|src/components/ui/|src/components/visual/|src/components/UpgradeModal\.tsx|src/config/sayfaBasliklari\.ts|src/theme/|src/context/(AppNavContext|ShellLayoutContext|UserModeContext)\.tsx)",
         "arayuz-01-ortak-kabuk",
     ),
     (
-        r"^apps/ui/(auth-pages/|src/screens/(AuthScreen|WelcomeScreen)\.tsx|src/components/domain/(HesapMenusu|OperatorSwitcher)\.tsx|src/context/(AuthContext|OperatorContext)\.tsx|src/services/(authApi|supabaseAuth|hesapGecisi|hesapDeposu|desktopSession)\.ts)",
+        r"^frontend/ui/(auth-pages/|src/screens/(AuthScreen|WelcomeScreen)\.tsx|src/components/domain/(HesapMenusu|OperatorSwitcher)\.tsx|src/context/(AuthContext|OperatorContext)\.tsx|src/services/(authApi|supabaseAuth|hesapGecisi|hesapDeposu|desktopSession)\.ts)",
         "arayuz-02-giris-hesap",
     ),
-    (r"^apps/ui/src/(screens/SettingsScreen\.tsx|components/domain/DilSecimKarti\.tsx)$", "arayuz-03a-ayarlar-ekran"),
     (
-        r"^apps/ui/src/(components/domain/(BackupPassphraseDialog|DevicePairingGuide|SystemInfoPanel|GatewayStatusPanel|RecoveryCodeBanner|KayitDbBandi|VeriKokuAgBandi|MobileUpdateBanner|MobileUpdateGate|SurumFarkiBanner)\.tsx|services/(pairing|veriTasima|bulutKayit|agTanisi|deviceRegistry|discovery|mobileUpdate|updates)\.ts|hooks/useApkGuncelleme\.ts)",
+        r"^frontend/ui/src/(screens/SettingsScreen\.tsx|components/domain/DilSecimKarti\.tsx)$",
+        "arayuz-03a-ayarlar-ekran",
+    ),
+    (
+        r"^frontend/ui/src/(components/domain/(BackupPassphraseDialog|DevicePairingGuide|SystemInfoPanel|GatewayStatusPanel|RecoveryCodeBanner|KayitDbBandi|VeriKokuAgBandi|MobileUpdateBanner|MobileUpdateGate|SurumFarkiBanner)\.tsx|services/(pairing|veriTasima|bulutKayit|agTanisi|deviceRegistry|discovery|mobileUpdate|updates)\.ts|hooks/useApkGuncelleme\.ts)",
         "arayuz-03b-ayarlar-bilesen",
     ),
     (
-        r"^apps/ui/src/(screens/PatientScreen\.tsx|components/domain/(PatientGate|ObservationNotesModal)\.tsx|utils/(hastaGuncelleme|patientScope|profilSozlugu|aramaNormalize)\.ts)",
+        r"^frontend/ui/src/(screens/PatientScreen\.tsx|components/domain/(PatientGate|ObservationNotesModal)\.tsx|utils/(hastaGuncelleme|patientScope|profilSozlugu|aramaNormalize)\.ts)",
         "arayuz-04-hasta",
     ),
     (
-        r"^apps/ui/src/(screens/ControlScreen\.tsx|components/domain/(CoilParameterPanel|CoilCard|SurusKipiSecici|EFieldBar|EmDozSatiri)\.tsx|services/(therapyLimits|bobinGorunurlugu)\.ts|utils/(bobinGucu|olculenAlan|yogunlukGosterimi)\.ts)",
+        r"^frontend/ui/src/(screens/ControlScreen\.tsx|components/domain/(CoilParameterPanel|CoilCard|SurusKipiSecici|EFieldBar|EmDozSatiri)\.tsx|services/(therapyLimits|bobinGorunurlugu)\.ts|utils/(bobinGucu|olculenAlan|yogunlukGosterimi)\.ts)",
         "arayuz-05a-kontrol-kritik",
     ),
     (
-        r"^apps/ui/src/(screens/(DashboardScreen|SensorMonitorScreen|DemaSimulatorScreen)\.tsx|components/domain/(SessionProgressCard|StmUyumBandi)\.tsx|hooks/(useSessionControl|useTeardownGuard|useStmBelirsiz|useDonanimCalisiyor)\.ts|services/emergencyStop\.ts|context/LiveDataContext\.tsx)",
+        r"^frontend/ui/src/(screens/(DashboardScreen|SensorMonitorScreen|DemaSimulatorScreen)\.tsx|components/domain/(SessionProgressCard|StmUyumBandi)\.tsx|hooks/(useSessionControl|useTeardownGuard|useStmBelirsiz|useDonanimCalisiyor)\.ts|services/emergencyStop\.ts|context/LiveDataContext\.tsx)",
         "arayuz-05b-guvenlik-kritik",
     ),
-    (r"^apps/ui/src/screens/AiHubScreen\.tsx$", "arayuz-06a-ai-hub"),
+    (r"^frontend/ui/src/screens/AiHubScreen\.tsx$", "arayuz-06a-ai-hub"),
     (
-        r"^apps/ui/src/components/domain/(AiProPanel|AiSpecApprovalModal|AiReviewControls|PemfKapisiKutusu|TakipGrafigi)\.tsx$|^apps/ui/src/components/domain/(aipro/|aiProProfilleri\.ts)",
+        r"^frontend/ui/src/components/domain/(AiProPanel|AiSpecApprovalModal|AiReviewControls|PemfKapisiKutusu|TakipGrafigi)\.tsx$|^frontend/ui/src/components/domain/(aipro/|aiProProfilleri\.ts)",
         "arayuz-06b-ai-bilesen",
     ),
     (
-        r"^apps/ui/src/utils/(aiDetail|aiHataDetayi|canliKare|ckdOnKontrol|sesYukleme|gorselSahneSayfalari|kameraKutusu|zoomMerdiveni|sonAnaliz|takipSerisi)\.ts$",
+        r"^frontend/ui/src/utils/(aiDetail|aiHataDetayi|canliKare|ckdOnKontrol|sesYukleme|gorselSahneSayfalari|kameraKutusu|zoomMerdiveni|sonAnaliz|takipSerisi)\.ts$",
         "arayuz-06c-ai-etiket",
     ),
     (
-        r"^apps/ui/src/(screens/TreatmentHistoryScreen\.tsx|components/domain/SessionDetailModal\.tsx|services/(dosyaIndir|topluSilme)\.ts)",
+        r"^frontend/ui/src/(screens/TreatmentHistoryScreen\.tsx|components/domain/SessionDetailModal\.tsx|services/(dosyaIndir|topluSilme)\.ts)",
         "arayuz-07a-seans-gecmisi",
     ),
     (
-        r"^apps/ui/src/(screens/(AiHistoryScreen|KpiDashboardScreen)\.tsx|utils/(kpiGrafik|uptime)\.ts)",
+        r"^frontend/ui/src/(screens/(AiHistoryScreen|KpiDashboardScreen)\.tsx|utils/(kpiGrafik|uptime)\.ts)",
         "arayuz-07b-ai-gecmisi-kpi",
     ),
     (
-        r"^apps/ui/src/(services/jetonBakiye\.ts|config/(entitlement|access|firma)\.ts|context/EntitlementContext\.tsx)",
+        r"^frontend/ui/src/(services/jetonBakiye\.ts|config/(entitlement|access|firma)\.ts|context/EntitlementContext\.tsx)",
         "arayuz-08-jeton",
     ),
-    (r"^apps/ui/", "arayuz-09-yardimci"),
+    (r"^frontend/ui/", "arayuz-09-yardimci"),
     (r"^apps/backend/servers/api_server\.py$", "sunucu-10b-ana-sunucu"),
     (
         r"^apps/backend/servers/(ai_router|ai_pro_hedef|ai_client)\.py$|^apps/backend/utils/(image_domain|klinik_asgari|ses_kalitesi)\.py$",
@@ -185,15 +188,15 @@ KURALLAR = [
     (r"^launcher/app/windows/", "launcher-11d-nsis"),
     (r"^launcher/core/", "launcher-11c-rust-cekirdek"),
     (r"^launcher/", "launcher-11b-rust-uygulama"),
-    (r"^apps/web/src/pages/Legal\.tsx$", "site-12e-yasal"),
-    (r"^apps/web/src/config\.ts$", "site-12c-icerik"),
+    (r"^frontend/web/src/pages/Legal\.tsx$", "site-12e-yasal"),
+    (r"^frontend/web/src/config\.ts$", "site-12c-icerik"),
     (
-        r"^apps/web/src/(pages/(Download|ResetPassword|AuthRoute)\.tsx|components/(Download\w*|PackageBuilder|AccountButton)\.tsx|context/(AuthModal|AuthContext)\.tsx|lib/(authHatalari|supabase|download|os|usageStats)\.ts)$",
+        r"^frontend/web/src/(pages/(Download|ResetPassword|AuthRoute)\.tsx|components/(Download\w*|PackageBuilder|AccountButton)\.tsx|context/(AuthModal|AuthContext)\.tsx|lib/(authHatalari|supabase|download|os|usageStats)\.ts)$",
         "site-12b-indirme-hesap",
     ),
-    (r"^apps/web/(api/|src/pages/(Pricing|Odeme)\.tsx|src/lib/)", "site-12d-ticari"),
-    (r"^apps/web/", "site-12a-sayfa"),
-    (r"^dema-terapi-simülatörü/", "dema-13"),
+    (r"^frontend/web/(api/|src/pages/(Pricing|Odeme)\.tsx|src/lib/)", "site-12d-ticari"),
+    (r"^frontend/web/", "site-12a-sayfa"),
+    (r"^frontend/dema-simulator/", "dema-13"),
 ]
 _GRUP = {g[0]: g for g in GRUPLAR}
 
@@ -225,8 +228,7 @@ def defter_yaz(kok: Path, d: dict) -> None:
 
 def uret(kok: Path, taban_yolu: Path) -> dict:
     eski = defter_oku(kok)
-    taban = json.loads(taban_yolu.read_text(encoding="utf-8")) if taban_yolu.exists() else {"metinler": []}
-    say = Counter(m["dosya"] for m in taban["metinler"])
+    say = Counter(m["dosya"] for m in ortak.taban_metinleri(taban_yolu)) if taban_yolu.exists() else Counter()
     dosyalar = {}
     for y in ortak.YUZEYLER:
         for f in ortak.yuzey_dosyalari(y, kok):

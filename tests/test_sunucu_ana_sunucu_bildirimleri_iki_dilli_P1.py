@@ -302,7 +302,7 @@ def test_kritik_ACIL_DURDUR_ve_STOP_cumleleri_iki_dilde_ayni_anlami_tasir():
     # eski adı söylerse operatör ekranda olmayan düğmeyi arar) — ad arayüz kataloğundan okunur, iki dilde.
     import json
 
-    kok = Path(__file__).resolve().parents[1] / "apps" / "ui" / "src" / "i18n"
+    kok = Path(__file__).resolve().parents[1] / "frontend" / "ui" / "src" / "i18n"
     dugme = {
         d: json.loads((kok / d / "guvenlik.json").read_text(encoding="utf-8"))["mandal"]["sifirla"]
         for d in ("tr", "en")

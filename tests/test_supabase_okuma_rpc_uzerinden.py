@@ -34,7 +34,7 @@ _KOK = Path(__file__).resolve().parent.parent
 # Taranan kaynak agaclari (uretim kodu; testler ve dokumanlar haric).
 # ⚠️ D5.40 (B-3.17): "servers", "services" F4 tasimasindan (09-18) beri depo kokunde YOK ve tarama sessizce `continue`
 # ediyordu → backend (`apps/backend/servers/entitlement.py` dahil) HIC taranmiyordu. Artik kok YOKSA kapi DUSER.
-_AGACLAR = ("apps/web/api", "apps/web/src", "apps/ui/src", "apps/backend")
+_AGACLAR = ("frontend/web/api", "frontend/web/src", "frontend/ui/src", "apps/backend")
 _UZANTI = (".ts", ".tsx", ".py")
 
 # ⚠️ SERVICE_ROLE ISTISNALARI — dosya bazinda. Bu dosyalardaki dogrudan tablo cagrilari
@@ -43,7 +43,7 @@ _UZANTI = (".ts", ".tsx", ".py")
 # ⚠️ LISTEYE EKLEME YAPMADAN ONCE SOR: dosya GERCEKTEN service_role mu kullaniyor? Kullanici
 # JWT'si ya da anon anahtariyla yapilan bir okuma buraya YAZILAMAZ — o okuma RPC'ye tasinmalidir.
 _SERVICE_ROLE_DOSYALARI = {
-    "apps/web/api/_lib/util.ts",
+    "frontend/web/api/_lib/util.ts",
 }
 
 _REST = re.compile(r"rest/v1/(?!rpc\b)([A-Za-z_][A-Za-z_0-9]*)")
@@ -125,7 +125,7 @@ def test_KRITIK_kullanici_anahtariyla_DOGRUDAN_tablo_okunmaz():
 def test_KRITIK_D5_40_backend_ve_arayuz_GERCEKTEN_taraniyor():
     """Vakum degil: backend RPC okuyucusu (`entitlement.py`) ve arayuz hak baglami taranan kumede."""
     rel = {p.relative_to(_KOK).as_posix() for p in _kaynaklar()}
-    for beklenen in ("apps/backend/servers/entitlement.py", "apps/ui/src/context/EntitlementContext.tsx"):
+    for beklenen in ("apps/backend/servers/entitlement.py", "frontend/ui/src/context/EntitlementContext.tsx"):
         assert beklenen in rel, f"{beklenen} okuma-RPC kapisinda TARANMIYOR"
 
 

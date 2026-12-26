@@ -3,7 +3,7 @@
 """1-G inceleme G-13.1 — bildirim kimliği backend YENİDEN BAŞLAYINCA tekrarlanmaz (Y64 açılış bildirimi görünür kalır).
 
 ÖLÇÜLEN KUSUR (inceleme, `6cb8841`): arayüz yerel "okundu" işaretini bildirim KİMLİĞİNE göre oturum boyu saklar ve her
-snapshot'a uygular (`apps/ui/src/context/LiveDataContext.tsx` `readIdsRef` / `applyLocalReads`, #46 — aynı backend'e yeniden
+snapshot'a uygular (`frontend/ui/src/context/LiveDataContext.tsx` `readIdsRef` / `applyLocalReads`, #46 — aynı backend'e yeniden
 bağlanmada rozet dirilmesin). Backend'in sayacı (`live_state._notif_counter`) her süreçte 0'dan başlıyordu → arayüz AÇIKKEN
 backend yeniden başlayınca yeni süreçteki bildirimler önceki oturumda okunmuş kimlikleri (1, 2, …) alıp OKUNMUŞ sayılıyordu.
 Jest sondası (gerçek `LiveDataProvider`, "Test Suites: 1 passed"): üç bildirim → "tümünü okundu" → backend yeniden başladı →

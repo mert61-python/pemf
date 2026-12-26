@@ -34,7 +34,7 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
 TABAN = KOK / "tests" / "ekran_taramasi_taban.json"
-KATALOG = KOK / "apps" / "ui" / "src" / "i18n" / "tr"
+KATALOG = KOK / "frontend" / "ui" / "src" / "i18n" / "tr"
 
 #: (ad, genişlik, yükseklik) — 21-12 ekran turunun 7 boyutu (SURUM-243 SHP-13).
 BOYUTLAR = [

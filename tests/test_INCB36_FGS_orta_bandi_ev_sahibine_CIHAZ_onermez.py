@@ -21,7 +21,7 @@ BEKLET = {"tr": r"\d+\s*-\s*\d+\s*gün|uzun sürerse", "en": r"\d+\s*-\s*\d+\s*d
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_INCB36_orta_band_metni_cihaz_onermez_hekime_BEKLETMEDEN_yollar(dil):
-    fgs = json.loads((KOK / f"apps/ui/src/i18n/{dil}/ai.json").read_text(encoding="utf-8"))["fgs"]
+    fgs = json.loads((KOK / f"frontend/ui/src/i18n/{dil}/ai.json").read_text(encoding="utf-8"))["fgs"]
     metin = fgs["orta"]["metin"]
     assert not re.search(CIHAZ[dil], metin, re.I), f"{dil}: ev sahibi ekranında cihaz / tedavi önerisi: {metin!r}"
     assert not re.search(BEKLET[dil], metin, re.I), f"{dil}: ağrı bulgusunda beklemeyi öğütlüyor: {metin!r}"

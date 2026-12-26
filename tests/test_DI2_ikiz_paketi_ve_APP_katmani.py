@@ -131,9 +131,9 @@ def test_KRITIK_DI2_teslim_edilen_ikiz_derlemesi_IZLENIR_diger_dist_ciktilari_YU
     yollar = [
         "apps/ikiz/dist/index.html",
         "apps/ikiz/dist/assets/a.js",
-        "apps/ui/dist/index.html",
-        "apps/web/dist/index.html",
-        "dema-terapi-simülatörü/dist/index.html",
+        "frontend/ui/dist/index.html",
+        "frontend/web/dist/index.html",
+        "frontend/dema-simulator/dist/index.html",
         "dist/x.js",
     ]
     r = subprocess.run(

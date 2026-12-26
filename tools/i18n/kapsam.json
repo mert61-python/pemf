@@ -433,7 +433,7 @@
   }
  ],
  "dosyalar": {
-  "apps/ui/app/_layout.tsx": {
+  "frontend/ui/app/_layout.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -444,7 +444,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/app/index.tsx": {
+  "frontend/ui/app/index.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -455,7 +455,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/PemfApp.tsx": {
+  "frontend/ui/src/PemfApp.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -466,7 +466,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/tembelEkranlar.ts": {
+  "frontend/ui/src/tembelEkranlar.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -477,7 +477,7 @@
    "birlesikIstisna": [],
    "not": "KP-5 (Y279): tembel ekran fabrikaları (import(); metin yok)"
   },
-  "apps/ui/src/components/UpgradeModal.tsx": {
+  "frontend/ui/src/components/UpgradeModal.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -488,7 +488,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/AppShell.tsx": {
+  "frontend/ui/src/components/ui/AppShell.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -537,7 +537,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/components/ui/AuroraBackground.tsx": {
+  "frontend/ui/src/components/ui/AuroraBackground.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -548,7 +548,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/Button.tsx": {
+  "frontend/ui/src/components/ui/Button.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -559,7 +559,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/Card.tsx": {
+  "frontend/ui/src/components/ui/Card.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -570,7 +570,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/Chip.tsx": {
+  "frontend/ui/src/components/ui/Chip.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -581,7 +581,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/ErrorBoundary.tsx": {
+  "frontend/ui/src/components/ui/ErrorBoundary.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -621,7 +621,7 @@
    "birlesikIstisna": [],
    "not": "I18N-0 pilotu"
   },
-  "apps/ui/src/components/ui/FadeInView.tsx": {
+  "frontend/ui/src/components/ui/FadeInView.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -632,7 +632,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/GenisletilebilirMetin.tsx": {
+  "frontend/ui/src/components/ui/GenisletilebilirMetin.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -643,7 +643,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/GorselSahne.tsx": {
+  "frontend/ui/src/components/ui/GorselSahne.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -654,7 +654,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/IconButton.tsx": {
+  "frontend/ui/src/components/ui/IconButton.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -665,7 +665,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/MetricCard.tsx": {
+  "frontend/ui/src/components/ui/MetricCard.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -684,7 +684,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/NotificationCenter.tsx": {
+  "frontend/ui/src/components/ui/NotificationCenter.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -695,7 +695,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/ResponsiveGrid.tsx": {
+  "frontend/ui/src/components/ui/ResponsiveGrid.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -706,7 +706,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/ScrollableModalCard.tsx": {
+  "frontend/ui/src/components/ui/ScrollableModalCard.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -717,7 +717,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/SecimCubugu.tsx": {
+  "frontend/ui/src/components/ui/SecimCubugu.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -728,7 +728,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/StatusPill.tsx": {
+  "frontend/ui/src/components/ui/StatusPill.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -739,7 +739,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/ToastProvider.tsx": {
+  "frontend/ui/src/components/ui/ToastProvider.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -758,7 +758,7 @@
    "birlesikIstisna": [],
    "not": "I18N-0 pilotu"
   },
-  "apps/ui/src/components/ui/altTostBandi.ts": {
+  "frontend/ui/src/components/ui/altTostBandi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -769,7 +769,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/UpdateBanner.tsx": {
+  "frontend/ui/src/components/ui/UpdateBanner.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -780,7 +780,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/UstKatman.tsx": {
+  "frontend/ui/src/components/ui/UstKatman.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -791,7 +791,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/UstKatman.web.tsx": {
+  "frontend/ui/src/components/ui/UstKatman.web.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -802,7 +802,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/visual/RealtimeChart.tsx": {
+  "frontend/ui/src/components/visual/RealtimeChart.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -828,7 +828,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/visual/chartLayout.ts": {
+  "frontend/ui/src/components/visual/chartLayout.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -839,7 +839,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/config/sayfaBasliklari.ts": {
+  "frontend/ui/src/config/sayfaBasliklari.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -879,7 +879,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/context/AppNavContext.tsx": {
+  "frontend/ui/src/context/AppNavContext.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -890,7 +890,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/context/ShellLayoutContext.tsx": {
+  "frontend/ui/src/context/ShellLayoutContext.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -901,7 +901,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/context/UserModeContext.tsx": {
+  "frontend/ui/src/context/UserModeContext.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -920,7 +920,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/i18n/bayrak.ts": {
+  "frontend/ui/src/i18n/bayrak.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -931,7 +931,7 @@
    "birlesikIstisna": [],
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
-  "apps/ui/src/i18n/dil.ts": {
+  "frontend/ui/src/i18n/dil.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -942,7 +942,7 @@
    "birlesikIstisna": [],
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
-  "apps/ui/src/i18n/durum.ts": {
+  "frontend/ui/src/i18n/durum.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -953,7 +953,7 @@
    "birlesikIstisna": [],
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
-  "apps/ui/src/i18n/index.ts": {
+  "frontend/ui/src/i18n/index.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -969,7 +969,7 @@
    "birlesikIstisna": [],
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
-  "apps/ui/src/i18n/kaynaklar.ts": {
+  "frontend/ui/src/i18n/kaynaklar.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -980,7 +980,7 @@
    "birlesikIstisna": [],
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
-  "apps/ui/src/i18n/kritik.ts": {
+  "frontend/ui/src/i18n/kritik.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -991,7 +991,7 @@
    "birlesikIstisna": [],
    "not": "ACİL DURDUR yedeği — iki dilli metin BİLEREK kodda (T11a: katalog bozukken de görünür); K-5 katalogla birebir eşliğini denetler"
   },
-  "apps/ui/src/theme/breakpoints.ts": {
+  "frontend/ui/src/theme/breakpoints.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -1002,7 +1002,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/theme/fonts.ts": {
+  "frontend/ui/src/theme/fonts.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -1013,7 +1013,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/theme/layout.ts": {
+  "frontend/ui/src/theme/layout.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -1024,7 +1024,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/theme/tokens.ts": {
+  "frontend/ui/src/theme/tokens.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -1085,7 +1085,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/auth-pages/reset.html": {
+  "frontend/ui/auth-pages/reset.html": {
    "yuzey": "arayuz",
    "grup": "arayuz-02-giris-hesap",
    "sira": 2,
@@ -1120,7 +1120,7 @@
    ],
    "not": ""
   },
-  "apps/ui/auth-pages/verified.html": {
+  "frontend/ui/auth-pages/verified.html": {
    "yuzey": "arayuz",
    "grup": "arayuz-02-giris-hesap",
    "sira": 2,
@@ -1131,7 +1131,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/HesapMenusu.tsx": {
+  "frontend/ui/src/components/domain/HesapMenusu.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-02-giris-hesap",
    "sira": 2,
@@ -1142,7 +1142,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/OperatorSwitcher.tsx": {
+  "frontend/ui/src/components/domain/OperatorSwitcher.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-02-giris-hesap",
    "sira": 2,
@@ -1153,7 +1153,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/context/AuthContext.tsx": {
+  "frontend/ui/src/context/AuthContext.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-02-giris-hesap",
    "sira": 2,
@@ -1172,7 +1172,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/context/OperatorContext.tsx": {
+  "frontend/ui/src/context/OperatorContext.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-02-giris-hesap",
    "sira": 2,
@@ -1191,7 +1191,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/screens/AuthScreen.tsx": {
+  "frontend/ui/src/screens/AuthScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-02-giris-hesap",
    "sira": 2,
@@ -1217,7 +1217,7 @@
    "birlesikIstisna": [],
    "not": "I18N-0 pilotu"
   },
-  "apps/ui/src/screens/WelcomeScreen.tsx": {
+  "frontend/ui/src/screens/WelcomeScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-02-giris-hesap",
    "sira": 2,
@@ -1250,7 +1250,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/services/authApi.ts": {
+  "frontend/ui/src/services/authApi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-02-giris-hesap",
    "sira": 2,
@@ -1261,7 +1261,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/desktopSession.ts": {
+  "frontend/ui/src/services/desktopSession.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-02-giris-hesap",
    "sira": 2,
@@ -1272,7 +1272,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/hesapDeposu.ts": {
+  "frontend/ui/src/services/hesapDeposu.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-02-giris-hesap",
    "sira": 2,
@@ -1283,7 +1283,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/hesapGecisi.ts": {
+  "frontend/ui/src/services/hesapGecisi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-02-giris-hesap",
    "sira": 2,
@@ -1294,7 +1294,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/supabaseAuth.ts": {
+  "frontend/ui/src/services/supabaseAuth.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-02-giris-hesap",
    "sira": 2,
@@ -1313,7 +1313,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/DilSecimKarti.tsx": {
+  "frontend/ui/src/components/domain/DilSecimKarti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03a-ayarlar-ekran",
    "sira": 3,
@@ -1324,7 +1324,7 @@
    "birlesikIstisna": [],
    "not": "I18N-0'da katalogla doğdu (sabit metin yok)"
   },
-  "apps/ui/src/screens/SettingsScreen.tsx": {
+  "frontend/ui/src/screens/SettingsScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03a-ayarlar-ekran",
    "sira": 3,
@@ -1393,7 +1393,7 @@
    ],
    "not": "I18N-0 pilotu"
   },
-  "apps/ui/src/components/domain/BackupPassphraseDialog.tsx": {
+  "frontend/ui/src/components/domain/BackupPassphraseDialog.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1404,7 +1404,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/DevicePairingGuide.tsx": {
+  "frontend/ui/src/components/domain/DevicePairingGuide.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1437,7 +1437,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/components/domain/HastaSayfasi.tsx": {
+  "frontend/ui/src/components/domain/HastaSayfasi.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
    "sira": 4,
@@ -1448,7 +1448,7 @@
    "birlesikIstisna": [],
    "not": "UX-024 (Y562, R243 D:G5b-4b) yeni dosya — hasta sayfası (metinler katalogdan)"
   },
-  "apps/ui/src/components/domain/GatewayStatusPanel.tsx": {
+  "frontend/ui/src/components/domain/GatewayStatusPanel.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1459,7 +1459,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/KayitDbBandi.tsx": {
+  "frontend/ui/src/components/domain/KayitDbBandi.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1470,7 +1470,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/KonumDilimleriBolumu.tsx": {
+  "frontend/ui/src/components/domain/KonumDilimleriBolumu.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-07a-seans-gecmisi",
    "sira": 7,
@@ -1481,7 +1481,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/MobileUpdateBanner.tsx": {
+  "frontend/ui/src/components/domain/MobileUpdateBanner.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1492,7 +1492,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/MobileUpdateGate.tsx": {
+  "frontend/ui/src/components/domain/MobileUpdateGate.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1511,7 +1511,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/RecoveryCodeBanner.tsx": {
+  "frontend/ui/src/components/domain/RecoveryCodeBanner.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1537,7 +1537,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/components/domain/RecoveryCodeModal.tsx": {
+  "frontend/ui/src/components/domain/RecoveryCodeModal.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1548,7 +1548,7 @@
    "birlesikIstisna": [],
    "not": "DK (istem 61) 5b GY-B1 / B2: kurtarma kodu penceresi — metinler bant.kurtarma.* (TR + EN)"
   },
-  "apps/ui/src/components/domain/SensorKonumuFormu.tsx": {
+  "frontend/ui/src/components/domain/SensorKonumuFormu.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05a-kontrol-kritik",
    "sira": 5,
@@ -1559,7 +1559,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/SurumFarkiBanner.tsx": {
+  "frontend/ui/src/components/domain/SurumFarkiBanner.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1578,7 +1578,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/components/domain/SystemInfoPanel.tsx": {
+  "frontend/ui/src/components/domain/SystemInfoPanel.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1597,7 +1597,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/VeriKokuAgBandi.tsx": {
+  "frontend/ui/src/components/domain/VeriKokuAgBandi.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1608,7 +1608,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/hooks/useApkGuncelleme.ts": {
+  "frontend/ui/src/hooks/useApkGuncelleme.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1619,7 +1619,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/agTanisi.ts": {
+  "frontend/ui/src/services/agTanisi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1630,7 +1630,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/bulutKayit.ts": {
+  "frontend/ui/src/services/bulutKayit.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1641,7 +1641,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/deviceRegistry.ts": {
+  "frontend/ui/src/services/deviceRegistry.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1660,7 +1660,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/discovery.ts": {
+  "frontend/ui/src/services/discovery.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1671,7 +1671,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/mobileUpdate.ts": {
+  "frontend/ui/src/services/mobileUpdate.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1690,7 +1690,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/pairing.ts": {
+  "frontend/ui/src/services/pairing.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1701,7 +1701,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/sensorKonumu.ts": {
+  "frontend/ui/src/services/sensorKonumu.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -1727,7 +1727,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/updates.ts": {
+  "frontend/ui/src/services/updates.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1738,7 +1738,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/veriTasima.ts": {
+  "frontend/ui/src/services/veriTasima.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -1764,7 +1764,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/components/domain/ObservationNotesModal.tsx": {
+  "frontend/ui/src/components/domain/ObservationNotesModal.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
    "sira": 4,
@@ -1818,7 +1818,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/HastaHizliSecim.tsx": {
+  "frontend/ui/src/components/domain/HastaHizliSecim.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
    "sira": 4,
@@ -1829,7 +1829,7 @@
    "birlesikIstisna": [],
    "not": "UX-031 (A:G5b-2): Kontrol hızlı hasta seçimi — yeni dosya, metinler baştan katalogdan (hasta.kapi.* / profil sözlüğü)"
   },
-  "apps/ui/src/components/domain/PatientGate.tsx": {
+  "frontend/ui/src/components/domain/PatientGate.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
    "sira": 4,
@@ -1848,7 +1848,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/screens/PatientScreen.tsx": {
+  "frontend/ui/src/screens/PatientScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
    "sira": 4,
@@ -1890,7 +1890,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/utils/aramaNormalize.ts": {
+  "frontend/ui/src/utils/aramaNormalize.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
    "sira": 4,
@@ -1901,7 +1901,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/hastaGuncelleme.ts": {
+  "frontend/ui/src/utils/hastaGuncelleme.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
    "sira": 4,
@@ -1912,7 +1912,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/kabinSensoru.ts": {
+  "frontend/ui/src/utils/kabinSensoru.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -1923,7 +1923,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/patientScope.ts": {
+  "frontend/ui/src/utils/patientScope.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
    "sira": 4,
@@ -1949,7 +1949,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/profilSozlugu.ts": {
+  "frontend/ui/src/utils/profilSozlugu.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
    "sira": 4,
@@ -1975,7 +1975,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/components/domain/CoilCard.tsx": {
+  "frontend/ui/src/components/domain/CoilCard.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05a-kontrol-kritik",
    "sira": 5,
@@ -2008,7 +2008,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/components/domain/CoilParameterPanel.tsx": {
+  "frontend/ui/src/components/domain/CoilParameterPanel.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05a-kontrol-kritik",
    "sira": 5,
@@ -2089,7 +2089,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/components/domain/EFieldBar.tsx": {
+  "frontend/ui/src/components/domain/EFieldBar.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05a-kontrol-kritik",
    "sira": 5,
@@ -2113,7 +2113,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/components/domain/EmDozSatiri.tsx": {
+  "frontend/ui/src/components/domain/EmDozSatiri.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05a-kontrol-kritik",
    "sira": 5,
@@ -2132,7 +2132,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/EslesmisCihazlarKarti.tsx": {
+  "frontend/ui/src/components/domain/EslesmisCihazlarKarti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03a-ayarlar-ekran",
    "sira": 3,
@@ -2143,7 +2143,7 @@
    "birlesikIstisna": [],
    "not": "LE1 (istem 68): katalogla doğdu (sabit metin yok)"
   },
-  "apps/ui/src/components/domain/AyarBolumListesi.tsx": {
+  "frontend/ui/src/components/domain/AyarBolumListesi.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03a-ayarlar-ekran",
    "sira": 3,
@@ -2154,7 +2154,7 @@
    "birlesikIstisna": [],
    "not": "B5 (R243 E:G5b-5): katalogla doğdu (sabit metin yok; bölüm adları çağıranın `etiket`inden)"
   },
-  "apps/ui/src/components/domain/IlkGirisAdKlinik.tsx": {
+  "frontend/ui/src/components/domain/IlkGirisAdKlinik.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03a-ayarlar-ekran",
    "sira": 3,
@@ -2165,7 +2165,7 @@
    "birlesikIstisna": [],
    "not": "UX-020 (R243 E:G5b-5): katalogla doğdu (sabit metin yok)"
   },
-  "apps/ui/src/components/domain/SurusKipiSecici.tsx": {
+  "frontend/ui/src/components/domain/SurusKipiSecici.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05a-kontrol-kritik",
    "sira": 5,
@@ -2210,7 +2210,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/screens/ControlScreen.tsx": {
+  "frontend/ui/src/screens/ControlScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05a-kontrol-kritik",
    "sira": 5,
@@ -2338,7 +2338,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/services/bobinGorunurlugu.ts": {
+  "frontend/ui/src/services/bobinGorunurlugu.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-05a-kontrol-kritik",
    "sira": 5,
@@ -2349,7 +2349,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/therapyLimits.ts": {
+  "frontend/ui/src/services/therapyLimits.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-05a-kontrol-kritik",
    "sira": 5,
@@ -2360,7 +2360,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/bobinGucu.ts": {
+  "frontend/ui/src/utils/bobinGucu.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-05a-kontrol-kritik",
    "sira": 5,
@@ -2371,7 +2371,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/olculenAlan.ts": {
+  "frontend/ui/src/utils/olculenAlan.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-05a-kontrol-kritik",
    "sira": 5,
@@ -2382,7 +2382,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/yogunlukGosterimi.ts": {
+  "frontend/ui/src/utils/yogunlukGosterimi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-05a-kontrol-kritik",
    "sira": 5,
@@ -2416,7 +2416,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/SessionProgressCard.tsx": {
+  "frontend/ui/src/components/domain/SessionProgressCard.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,
@@ -2456,7 +2456,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/StmUyumBandi.tsx": {
+  "frontend/ui/src/components/domain/StmUyumBandi.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,
@@ -2467,7 +2467,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/EstopMandalBandi.tsx": {
+  "frontend/ui/src/components/ui/EstopMandalBandi.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,
@@ -2569,7 +2569,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/components/ui/GlobalEmergencyStop.tsx": {
+  "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,
@@ -2603,7 +2603,7 @@
    ],
    "not": "I18N-0 pilotu (kritik desen)"
   },
-  "apps/ui/src/components/ui/KendiDurdurmaKontrolu.tsx": {
+  "frontend/ui/src/components/ui/KendiDurdurmaKontrolu.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,
@@ -2614,7 +2614,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/context/LiveDataContext.tsx": {
+  "frontend/ui/src/context/LiveDataContext.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,
@@ -2625,7 +2625,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/hooks/useDonanimCalisiyor.ts": {
+  "frontend/ui/src/hooks/useDonanimCalisiyor.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,
@@ -2636,7 +2636,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/hooks/useSessionControl.ts": {
+  "frontend/ui/src/hooks/useSessionControl.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,
@@ -2654,7 +2654,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/hooks/useStmBelirsiz.ts": {
+  "frontend/ui/src/hooks/useStmBelirsiz.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,
@@ -2665,7 +2665,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/hooks/useTeardownGuard.ts": {
+  "frontend/ui/src/hooks/useTeardownGuard.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,
@@ -2702,7 +2702,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/screens/DashboardScreen.tsx": {
+  "frontend/ui/src/screens/DashboardScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,
@@ -2768,7 +2768,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/screens/DemaSimulatorScreen.tsx": {
+  "frontend/ui/src/screens/DemaSimulatorScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,
@@ -2801,7 +2801,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/screens/SensorMonitorScreen.tsx": {
+  "frontend/ui/src/screens/SensorMonitorScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,
@@ -2856,7 +2856,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/services/emergencyStop.ts": {
+  "frontend/ui/src/services/emergencyStop.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,
@@ -2875,7 +2875,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/eslesmeDurumu.ts": {
+  "frontend/ui/src/services/eslesmeDurumu.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -2886,7 +2886,7 @@
    "birlesikIstisna": [],
    "not": "LE1 (istem 68): kullanıcı metni yok (makine-okur kod)"
   },
-  "apps/ui/src/screens/AiHubScreen.tsx": {
+  "frontend/ui/src/screens/AiHubScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06a-ai-hub",
    "sira": 6,
@@ -3709,7 +3709,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/components/domain/AiProPanel.tsx": {
+  "frontend/ui/src/components/domain/AiProPanel.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
    "sira": 6,
@@ -3792,7 +3792,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/components/domain/AiReviewControls.tsx": {
+  "frontend/ui/src/components/domain/AiReviewControls.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
    "sira": 6,
@@ -3803,7 +3803,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/AiSpecApprovalModal.tsx": {
+  "frontend/ui/src/components/domain/AiSpecApprovalModal.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
    "sira": 6,
@@ -3822,7 +3822,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/components/domain/PemfKapisiKutusu.tsx": {
+  "frontend/ui/src/components/domain/PemfKapisiKutusu.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
    "sira": 6,
@@ -3855,7 +3855,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/components/domain/TakipGrafigi.tsx": {
+  "frontend/ui/src/components/domain/TakipGrafigi.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
    "sira": 6,
@@ -3866,7 +3866,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/aiProProfilleri.ts": {
+  "frontend/ui/src/components/domain/aiProProfilleri.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
    "sira": 6,
@@ -3877,7 +3877,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/aipro/HedefSecici.tsx": {
+  "frontend/ui/src/components/domain/aipro/HedefSecici.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
    "sira": 6,
@@ -3888,7 +3888,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/aipro/KalibrasyonRozeti.tsx": {
+  "frontend/ui/src/components/domain/aipro/KalibrasyonRozeti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
    "sira": 6,
@@ -3899,7 +3899,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/aipro/ModelSecimKartlari.tsx": {
+  "frontend/ui/src/components/domain/aipro/ModelSecimKartlari.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
    "sira": 6,
@@ -3910,7 +3910,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/aiDetail.ts": {
+  "frontend/ui/src/utils/aiDetail.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
    "sira": 6,
@@ -3921,7 +3921,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/aiHataDetayi.ts": {
+  "frontend/ui/src/utils/aiHataDetayi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
    "sira": 6,
@@ -3932,7 +3932,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/canliKare.ts": {
+  "frontend/ui/src/utils/canliKare.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
    "sira": 6,
@@ -3958,7 +3958,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/ckdOnKontrol.ts": {
+  "frontend/ui/src/utils/ckdOnKontrol.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
    "sira": 6,
@@ -3969,7 +3969,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/eksenAdimlari.ts": {
+  "frontend/ui/src/utils/eksenAdimlari.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -3980,7 +3980,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/gorselSahneSayfalari.ts": {
+  "frontend/ui/src/utils/gorselSahneSayfalari.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
    "sira": 6,
@@ -3999,7 +3999,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/kameraKutusu.ts": {
+  "frontend/ui/src/utils/kameraKutusu.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
    "sira": 6,
@@ -4010,7 +4010,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/sesYukleme.ts": {
+  "frontend/ui/src/utils/sesYukleme.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
    "sira": 6,
@@ -4043,7 +4043,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/sonAnaliz.ts": {
+  "frontend/ui/src/utils/sonAnaliz.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
    "sira": 6,
@@ -4054,7 +4054,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/takipSerisi.ts": {
+  "frontend/ui/src/utils/takipSerisi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
    "sira": 6,
@@ -4065,7 +4065,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/zoomMerdiveni.ts": {
+  "frontend/ui/src/utils/zoomMerdiveni.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
    "sira": 6,
@@ -4076,7 +4076,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/SessionDetailModal.tsx": {
+  "frontend/ui/src/components/domain/SessionDetailModal.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-07a-seans-gecmisi",
    "sira": 7,
@@ -4145,7 +4145,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/screens/TreatmentHistoryScreen.tsx": {
+  "frontend/ui/src/screens/TreatmentHistoryScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-07a-seans-gecmisi",
    "sira": 7,
@@ -4258,7 +4258,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/screens/treatmentHistorySinirlari.ts": {
+  "frontend/ui/src/screens/treatmentHistorySinirlari.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-07a-seans-gecmisi",
    "sira": 7,
@@ -4269,7 +4269,7 @@
    "birlesikIstisna": [],
    "not": "KP-5 · 8: dışa aktarım üst sınırları (sabitler; metin yok)"
   },
-  "apps/ui/src/services/dosyaIndir.ts": {
+  "frontend/ui/src/services/dosyaIndir.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-07a-seans-gecmisi",
    "sira": 7,
@@ -4288,7 +4288,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/services/topluSilme.ts": {
+  "frontend/ui/src/services/topluSilme.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-07a-seans-gecmisi",
    "sira": 7,
@@ -4299,7 +4299,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/screens/AiHistoryScreen.tsx": {
+  "frontend/ui/src/screens/AiHistoryScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-07b-ai-gecmisi-kpi",
    "sira": 7,
@@ -4354,7 +4354,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/screens/KpiDashboardScreen.tsx": {
+  "frontend/ui/src/screens/KpiDashboardScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-07b-ai-gecmisi-kpi",
    "sira": 7,
@@ -4437,7 +4437,7 @@
    ],
    "not": ""
   },
-  "apps/ui/src/utils/kpiGrafik.ts": {
+  "frontend/ui/src/utils/kpiGrafik.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-07b-ai-gecmisi-kpi",
    "sira": 7,
@@ -4448,7 +4448,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/uptime.ts": {
+  "frontend/ui/src/utils/uptime.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-07b-ai-gecmisi-kpi",
    "sira": 7,
@@ -4459,7 +4459,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/ui/JetonRozeti.tsx": {
+  "frontend/ui/src/components/ui/JetonRozeti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-08-jeton",
    "sira": 8,
@@ -4470,7 +4470,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/config/access.ts": {
+  "frontend/ui/src/config/access.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-08-jeton",
    "sira": 8,
@@ -4481,7 +4481,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/config/entitlement.ts": {
+  "frontend/ui/src/config/entitlement.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-08-jeton",
    "sira": 8,
@@ -4507,7 +4507,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/config/firma.ts": {
+  "frontend/ui/src/config/firma.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-08-jeton",
    "sira": 8,
@@ -4554,7 +4554,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/context/EntitlementContext.tsx": {
+  "frontend/ui/src/context/EntitlementContext.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-08-jeton",
    "sira": 8,
@@ -4573,7 +4573,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/jetonBakiye.ts": {
+  "frontend/ui/src/services/jetonBakiye.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-08-jeton",
    "sira": 8,
@@ -4584,7 +4584,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/modules/apk-installer/index.ts": {
+  "frontend/ui/modules/apk-installer/index.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4593,20 +4593,9 @@
    "kritik": false,
    "muaf": [],
    "birlesikIstisna": [],
-   "not": "I18NI-A2.13: `apps/ui/modules/` (APK kurucu yerli modülü) arayüz yüzeyine alındı; Kotlin metni Intent ile JS katalogundan gelir"
+   "not": "I18NI-A2.13: `frontend/ui/modules/` (APK kurucu yerli modülü) arayüz yüzeyine alındı; Kotlin metni Intent ile JS katalogundan gelir"
   },
-  "apps/ui/src/components/domain/AnalizKosulu.tsx": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-09-yardimci",
-   "sira": 9,
-   "durum": "tamam",
-   "metin": 0,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [],
-   "not": ""
-  },
-  "apps/ui/src/components/domain/DilSecici.tsx": {
+  "frontend/ui/src/components/domain/AnalizKosulu.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4617,7 +4606,18 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/KabinKalibrasyonPaketi.tsx": {
+  "frontend/ui/src/components/domain/DilSecici.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/KabinKalibrasyonPaketi.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4628,7 +4628,7 @@
    "birlesikIstisna": [],
    "not": "KK1 (istem 65): yeni dosya — kabin kalibrasyonunu taşıma (dışa / içe aktarma) + kabin kimliği; metinler `ai.kalibrasyon.*`"
   },
-  "apps/ui/src/components/domain/KabinKalibrasyonuKarti.tsx": {
+  "frontend/ui/src/components/domain/KabinKalibrasyonuKarti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4639,7 +4639,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/KabinKamerasiKarti.tsx": {
+  "frontend/ui/src/components/domain/KabinKamerasiKarti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4650,7 +4650,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/KabinSensoruKarti.tsx": {
+  "frontend/ui/src/components/domain/KabinSensoruKarti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05a-kontrol-kritik",
    "sira": 5,
@@ -4669,7 +4669,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/hooks/useCokluSecim.ts": {
+  "frontend/ui/src/hooks/useCokluSecim.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4680,7 +4680,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/hooks/useForegroundReconnect.ts": {
+  "frontend/ui/src/hooks/useForegroundReconnect.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4691,7 +4691,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/hooks/useKeyboard.ts": {
+  "frontend/ui/src/hooks/useKeyboard.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4702,7 +4702,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/hooks/useNetworkReachability.ts": {
+  "frontend/ui/src/hooks/useNetworkReachability.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4713,7 +4713,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/hooks/useReducedMotion.ts": {
+  "frontend/ui/src/hooks/useReducedMotion.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4724,7 +4724,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/hooks/useResponsive.ts": {
+  "frontend/ui/src/hooks/useResponsive.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4735,7 +4735,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/hooks/useStageHeight.ts": {
+  "frontend/ui/src/hooks/useStageHeight.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4746,7 +4746,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/apiClient.ts": {
+  "frontend/ui/src/services/apiClient.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4765,7 +4765,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/backendKonumu.ts": {
+  "frontend/ui/src/services/backendKonumu.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4776,7 +4776,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/config.ts": {
+  "frontend/ui/src/services/config.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4787,7 +4787,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/duzHttpKapisi.ts": {
+  "frontend/ui/src/services/duzHttpKapisi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4798,7 +4798,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/gorselKucult.ts": {
+  "frontend/ui/src/services/gorselKucult.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4817,7 +4817,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/indirmeKaynagi.ts": {
+  "frontend/ui/src/services/indirmeKaynagi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4828,7 +4828,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/installedProfiles.ts": {
+  "frontend/ui/src/services/installedProfiles.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4839,7 +4839,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/mockData.ts": {
+  "frontend/ui/src/services/mockData.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4850,7 +4850,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/toastBridge.ts": {
+  "frontend/ui/src/services/toastBridge.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4861,7 +4861,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/wsClient.ts": {
+  "frontend/ui/src/services/wsClient.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4872,7 +4872,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/types/domain.ts": {
+  "frontend/ui/src/types/domain.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4883,7 +4883,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/kontrolHafizasi.ts": {
+  "frontend/ui/src/utils/kontrolHafizasi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4894,7 +4894,7 @@
    "birlesikIstisna": [],
    "not": "YS1d (Y320 ESLint): Kontrol belleği yazım yardımcısı — kullanıcı metni yok"
   },
-  "apps/ui/src/utils/gorunurAlan.ts": {
+  "frontend/ui/src/utils/gorunurAlan.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4905,7 +4905,7 @@
    "birlesikIstisna": [],
    "not": "UX-098 (istem 136 G1): ACİL DURDUR düğmesi görünür alanda mı ölçüsü — kullanıcı metni yok"
   },
-  "apps/ui/src/utils/metinKirpma.ts": {
+  "frontend/ui/src/utils/metinKirpma.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4916,7 +4916,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/seansDegerEtiketi.ts": {
+  "frontend/ui/src/utils/seansDegerEtiketi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4935,7 +4935,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/utils/seansDurumTonu.ts": {
+  "frontend/ui/src/utils/seansDurumTonu.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -4946,7 +4946,7 @@
    "birlesikIstisna": [],
    "not": "SHP-10 (Y550, R243 D:G5b-4b) yeni dosya — Seans Geçmişi durum rengi tek kaynak (kullanıcı metni yok)"
   },
-  "apps/ui/src/utils/seansSatiri.ts": {
+  "frontend/ui/src/utils/seansSatiri.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -14284,7 +14284,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/index.html": {
+  "frontend/web/index.html": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14310,7 +14310,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/App.tsx": {
+  "frontend/web/src/App.tsx": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14321,7 +14321,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/components/AppScreenshots.tsx": {
+  "frontend/web/src/components/AppScreenshots.tsx": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14332,7 +14332,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/components/DilDugmesi.tsx": {
+  "frontend/web/src/components/DilDugmesi.tsx": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14343,7 +14343,7 @@
    "birlesikIstisna": [],
    "not": "I18N-0'da katalogla doğdu (sabit metin yok)"
   },
-  "apps/web/src/components/ErrorBoundary.tsx": {
+  "frontend/web/src/components/ErrorBoundary.tsx": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14354,7 +14354,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/components/Footer.tsx": {
+  "frontend/web/src/components/Footer.tsx": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14365,7 +14365,7 @@
    "birlesikIstisna": [],
    "not": "I18N-0 pilotu"
   },
-  "apps/web/src/components/Header.tsx": {
+  "frontend/web/src/components/Header.tsx": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14419,7 +14419,7 @@
    "birlesikIstisna": [],
    "not": "I18N-0 pilotu"
   },
-  "apps/web/src/components/Icons.tsx": {
+  "frontend/web/src/components/Icons.tsx": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14430,7 +14430,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/components/LauncherMock.tsx": {
+  "frontend/web/src/components/LauncherMock.tsx": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14470,7 +14470,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/components/SayfaMetasi.tsx": {
+  "frontend/web/src/components/SayfaMetasi.tsx": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14481,7 +14481,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/components/TicariNot.tsx": {
+  "frontend/web/src/components/TicariNot.tsx": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14492,7 +14492,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/i18n/bayrak.ts": {
+  "frontend/web/src/i18n/bayrak.ts": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14503,7 +14503,7 @@
    "birlesikIstisna": [],
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
-  "apps/web/src/i18n/dil.ts": {
+  "frontend/web/src/i18n/dil.ts": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14514,7 +14514,7 @@
    "birlesikIstisna": [],
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
-  "apps/web/src/i18n/index.ts": {
+  "frontend/web/src/i18n/index.ts": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14530,7 +14530,7 @@
    "birlesikIstisna": [],
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
-  "apps/web/src/i18n/kaynaklar.ts": {
+  "frontend/web/src/i18n/kaynaklar.ts": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14541,7 +14541,7 @@
    "birlesikIstisna": [],
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
-  "apps/web/src/main.tsx": {
+  "frontend/web/src/main.tsx": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14552,7 +14552,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/pages/Features.tsx": {
+  "frontend/web/src/pages/Features.tsx": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14563,7 +14563,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/pages/Home.tsx": {
+  "frontend/web/src/pages/Home.tsx": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14604,7 +14604,7 @@
    ],
    "not": "I18N-0 pilotu KISMİ (başlık / menü anahtarları) — kalanı bekliyor"
   },
-  "apps/web/src/pages/NotFound.tsx": {
+  "frontend/web/src/pages/NotFound.tsx": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14615,7 +14615,7 @@
    "birlesikIstisna": [],
    "not": "I18N-0 pilotu KISMİ (başlık / menü anahtarları) — kalanı bekliyor"
   },
-  "apps/web/src/pages/Support.tsx": {
+  "frontend/web/src/pages/Support.tsx": {
    "yuzey": "site",
    "grup": "site-12a-sayfa",
    "sira": 12,
@@ -14626,7 +14626,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/components/AccountButton.tsx": {
+  "frontend/web/src/components/AccountButton.tsx": {
    "yuzey": "site",
    "grup": "site-12b-indirme-hesap",
    "sira": 12,
@@ -14666,7 +14666,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/components/DownloadButtons.tsx": {
+  "frontend/web/src/components/DownloadButtons.tsx": {
    "yuzey": "site",
    "grup": "site-12b-indirme-hesap",
    "sira": 12,
@@ -14699,7 +14699,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/components/DownloadGate.tsx": {
+  "frontend/web/src/components/DownloadGate.tsx": {
    "yuzey": "site",
    "grup": "site-12b-indirme-hesap",
    "sira": 12,
@@ -14710,7 +14710,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/components/DownloadStats.tsx": {
+  "frontend/web/src/components/DownloadStats.tsx": {
    "yuzey": "site",
    "grup": "site-12b-indirme-hesap",
    "sira": 12,
@@ -14721,7 +14721,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/components/PackageBuilder.tsx": {
+  "frontend/web/src/components/PackageBuilder.tsx": {
    "yuzey": "site",
    "grup": "site-12b-indirme-hesap",
    "sira": 12,
@@ -14761,7 +14761,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/context/AuthContext.tsx": {
+  "frontend/web/src/context/AuthContext.tsx": {
    "yuzey": "site",
    "grup": "site-12b-indirme-hesap",
    "sira": 12,
@@ -14780,7 +14780,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/context/AuthModal.tsx": {
+  "frontend/web/src/context/AuthModal.tsx": {
    "yuzey": "site",
    "grup": "site-12b-indirme-hesap",
    "sira": 12,
@@ -14834,7 +14834,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/lib/authHatalari.ts": {
+  "frontend/web/src/lib/authHatalari.ts": {
    "yuzey": "site",
    "grup": "site-12b-indirme-hesap",
    "sira": 12,
@@ -14845,7 +14845,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/lib/download.ts": {
+  "frontend/web/src/lib/download.ts": {
    "yuzey": "site",
    "grup": "site-12b-indirme-hesap",
    "sira": 12,
@@ -14871,7 +14871,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/lib/os.ts": {
+  "frontend/web/src/lib/os.ts": {
    "yuzey": "site",
    "grup": "site-12b-indirme-hesap",
    "sira": 12,
@@ -14882,7 +14882,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/lib/supabase.ts": {
+  "frontend/web/src/lib/supabase.ts": {
    "yuzey": "site",
    "grup": "site-12b-indirme-hesap",
    "sira": 12,
@@ -14893,7 +14893,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/lib/usageStats.ts": {
+  "frontend/web/src/lib/usageStats.ts": {
    "yuzey": "site",
    "grup": "site-12b-indirme-hesap",
    "sira": 12,
@@ -14904,7 +14904,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/pages/AuthRoute.tsx": {
+  "frontend/web/src/pages/AuthRoute.tsx": {
    "yuzey": "site",
    "grup": "site-12b-indirme-hesap",
    "sira": 12,
@@ -14915,7 +14915,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/pages/Download.tsx": {
+  "frontend/web/src/pages/Download.tsx": {
    "yuzey": "site",
    "grup": "site-12b-indirme-hesap",
    "sira": 12,
@@ -14973,7 +14973,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/pages/ResetPassword.tsx": {
+  "frontend/web/src/pages/ResetPassword.tsx": {
    "yuzey": "site",
    "grup": "site-12b-indirme-hesap",
    "sira": 12,
@@ -14984,7 +14984,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/config.ts": {
+  "frontend/web/src/config.ts": {
    "yuzey": "site",
    "grup": "site-12c-icerik",
    "sira": 12,
@@ -15116,7 +15116,7 @@
    ],
    "not": "I18N-0 pilotu KISMİ (başlık / menü anahtarları) — kalanı bekliyor"
   },
-  "apps/web/api/_lib/iyzico.ts": {
+  "frontend/web/api/_lib/iyzico.ts": {
    "yuzey": "site",
    "grup": "site-12d-ticari",
    "sira": 12,
@@ -15156,7 +15156,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/api/_lib/util.ts": {
+  "frontend/web/api/_lib/util.ts": {
    "yuzey": "site",
    "grup": "site-12d-ticari",
    "sira": 12,
@@ -15231,7 +15231,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/api/callback.ts": {
+  "frontend/web/api/callback.ts": {
    "yuzey": "site",
    "grup": "site-12d-ticari",
    "sira": 12,
@@ -15242,7 +15242,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/api/cancel.ts": {
+  "frontend/web/api/cancel.ts": {
    "yuzey": "site",
    "grup": "site-12d-ticari",
    "sira": 12,
@@ -15289,7 +15289,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/api/checkout.ts": {
+  "frontend/web/api/checkout.ts": {
    "yuzey": "site",
    "grup": "site-12d-ticari",
    "sira": 12,
@@ -15406,7 +15406,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/api/tokens.ts": {
+  "frontend/web/api/tokens.ts": {
    "yuzey": "site",
    "grup": "site-12d-ticari",
    "sira": 12,
@@ -15474,7 +15474,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/api/webhook.ts": {
+  "frontend/web/api/webhook.ts": {
    "yuzey": "site",
    "grup": "site-12d-ticari",
    "sira": 12,
@@ -15485,7 +15485,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/lib/checkout.ts": {
+  "frontend/web/src/lib/checkout.ts": {
    "yuzey": "site",
    "grup": "site-12d-ticari",
    "sira": 12,
@@ -15539,7 +15539,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/lib/jeton.ts": {
+  "frontend/web/src/lib/jeton.ts": {
    "yuzey": "site",
    "grup": "site-12d-ticari",
    "sira": 12,
@@ -15558,7 +15558,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/lib/metin.tsx": {
+  "frontend/web/src/lib/metin.tsx": {
    "yuzey": "site",
    "grup": "site-12d-ticari",
    "sira": 12,
@@ -15569,7 +15569,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/lib/para.ts": {
+  "frontend/web/src/lib/para.ts": {
    "yuzey": "site",
    "grup": "site-12d-ticari",
    "sira": 12,
@@ -15580,7 +15580,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/lib/planFiyat.ts": {
+  "frontend/web/src/lib/planFiyat.ts": {
    "yuzey": "site",
    "grup": "site-12d-ticari",
    "sira": 12,
@@ -15591,7 +15591,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/lib/sayfaMeta.ts": {
+  "frontend/web/src/lib/sayfaMeta.ts": {
    "yuzey": "site",
    "grup": "site-12d-ticari",
    "sira": 12,
@@ -15602,7 +15602,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/pages/Odeme.tsx": {
+  "frontend/web/src/pages/Odeme.tsx": {
    "yuzey": "site",
    "grup": "site-12d-ticari",
    "sira": 12,
@@ -15613,7 +15613,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/pages/Pricing.tsx": {
+  "frontend/web/src/pages/Pricing.tsx": {
    "yuzey": "site",
    "grup": "site-12d-ticari",
    "sira": 12,
@@ -15730,7 +15730,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/web/src/pages/Legal.tsx": {
+  "frontend/web/src/pages/Legal.tsx": {
    "yuzey": "site",
    "grup": "site-12e-yasal",
    "sira": 12,
@@ -15756,7 +15756,7 @@
    ],
    "not": ""
   },
-  "dema-terapi-simülatörü/index.html": {
+  "frontend/dema-simulator/index.html": {
    "yuzey": "dema",
    "grup": "dema-13",
    "sira": 13,
@@ -15775,7 +15775,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "dema-terapi-simülatörü/src/App.tsx": {
+  "frontend/dema-simulator/src/App.tsx": {
    "yuzey": "dema",
    "grup": "dema-13",
    "sira": 13,
@@ -15971,7 +15971,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "dema-terapi-simülatörü/src/i18n/bayrak.ts": {
+  "frontend/dema-simulator/src/i18n/bayrak.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
    "sira": 13,
@@ -15982,7 +15982,7 @@
    "birlesikIstisna": [],
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
-  "dema-terapi-simülatörü/src/i18n/index.ts": {
+  "frontend/dema-simulator/src/i18n/index.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
    "sira": 13,
@@ -15993,7 +15993,7 @@
    "birlesikIstisna": [],
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
-  "dema-terapi-simülatörü/src/main.tsx": {
+  "frontend/dema-simulator/src/main.tsx": {
    "yuzey": "dema",
    "grup": "dema-13",
    "sira": 13,
@@ -16004,7 +16004,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/aipro/OdakOzeti.tsx": {
+  "frontend/ui/src/components/domain/aipro/OdakOzeti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
    "sira": 6,
@@ -16015,7 +16015,7 @@
    "birlesikIstisna": [],
    "not": "ODAK (istem 45) onay özeti + 24 kuyu haritası; bütün metin katalogdan"
   },
-  "apps/ui/src/components/ui/OnayPenceresiSaglayici.tsx": {
+  "frontend/ui/src/components/ui/OnayPenceresiSaglayici.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -16026,7 +16026,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/services/onayKoprusu.ts": {
+  "frontend/ui/src/services/onayKoprusu.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16037,7 +16037,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "apps/ui/src/components/domain/AlanSensoruBandi.tsx": {
+  "frontend/ui/src/components/domain/AlanSensoruBandi.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,
@@ -16048,7 +16048,7 @@
    "birlesikIstisna": [],
    "not": "ODD B-6 (18-11): yeni dosya — metinler baştan katalogdan (bant.alanSensoru.*)"
   },
-  "apps/ui/src/components/domain/EvSahibiTanitimKartlari.tsx": {
+  "frontend/ui/src/components/domain/EvSahibiTanitimKartlari.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16059,7 +16059,7 @@
    "birlesikIstisna": [],
    "not": "UX-052 (istem 136B G7b): yeni dosya — bütün kullanıcı metni katalogdan (ai.tanitim.* + ai.hayvanSahibi.*)"
   },
-  "apps/ui/src/components/domain/KayitliAyarim.tsx": {
+  "frontend/ui/src/components/domain/KayitliAyarim.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16070,7 +16070,7 @@
    "birlesikIstisna": [],
    "not": "SHP-24 (istem 136B G7b): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.sablon.*)"
   },
-  "apps/ui/src/services/seansSablonlari.ts": {
+  "frontend/ui/src/services/seansSablonlari.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16081,7 +16081,7 @@
    "birlesikIstisna": [],
    "not": "SHP-24 (istem 136B G7b): yeni dosya — kullanıcı metni yok (hata kodu döner; metin kontrol.sablon.hata.*)"
   },
-  "apps/ui/src/components/domain/AlanHaritasiKarti.tsx": {
+  "frontend/ui/src/components/domain/AlanHaritasiKarti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16092,7 +16092,7 @@
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.alanHaritasi.*)"
   },
-  "apps/ui/src/hooks/useAlanHaritasi.ts": {
+  "frontend/ui/src/hooks/useAlanHaritasi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16103,7 +16103,7 @@
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.alanHaritasi.*)"
   },
-  "apps/ui/src/services/alanHaritasi.ts": {
+  "frontend/ui/src/services/alanHaritasi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16122,7 +16122,7 @@
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.alanHaritasi.*)"
   },
-  "apps/ui/src/hooks/useIkizKoprusu.ts": {
+  "frontend/ui/src/hooks/useIkizKoprusu.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16133,7 +16133,7 @@
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.alanHaritasi.*)"
   },
-  "apps/ui/src/services/ikizKoprusu.ts": {
+  "frontend/ui/src/services/ikizKoprusu.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16144,7 +16144,7 @@
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.alanHaritasi.*)"
   },
-  "apps/ui/src/components/domain/GelistiriciModulleriKarti.tsx": {
+  "frontend/ui/src/components/domain/GelistiriciModulleriKarti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16155,7 +16155,7 @@
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.modul.* / ayarlar.gelistiriciModulleri.*)"
   },
-  "apps/ui/src/components/domain/ModulSecici.tsx": {
+  "frontend/ui/src/components/domain/ModulSecici.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16166,7 +16166,7 @@
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.modul.* / ayarlar.gelistiriciModulleri.*)"
   },
-  "apps/ui/src/moduller/arac.ts": {
+  "frontend/ui/src/moduller/arac.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16177,7 +16177,7 @@
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.modul.* / ayarlar.gelistiriciModulleri.*)"
   },
-  "apps/ui/src/moduller/kayit.ts": {
+  "frontend/ui/src/moduller/kayit.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16188,7 +16188,7 @@
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.modul.* / ayarlar.gelistiriciModulleri.*)"
   },
-  "apps/ui/src/moduller/ornek/Panel.tsx": {
+  "frontend/ui/src/moduller/ornek/Panel.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16199,7 +16199,7 @@
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.modul.* / ayarlar.gelistiriciModulleri.*)"
   },
-  "apps/ui/src/moduller/yukleyiciler.ts": {
+  "frontend/ui/src/moduller/yukleyiciler.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16210,7 +16210,7 @@
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.modul.* / ayarlar.gelistiriciModulleri.*)"
   },
-  "apps/ui/src/services/moduller.ts": {
+  "frontend/ui/src/services/moduller.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16229,7 +16229,7 @@
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.modul.* / ayarlar.gelistiriciModulleri.*)"
   },
-  "apps/ui/src/utils/kurtarmaBaski.ts": {
+  "frontend/ui/src/utils/kurtarmaBaski.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-03b-ayarlar-bilesen",
    "sira": 3,
@@ -16289,7 +16289,7 @@
    "birlesikIstisna": [],
    "not": "SHP-21 (R243 D:G2a) yeni dosya — yalnız günlük iletisi"
   },
-  "apps/ui/src/utils/bobinAyarAraligi.ts": {
+  "frontend/ui/src/utils/bobinAyarAraligi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16300,7 +16300,7 @@
    "birlesikIstisna": [],
    "not": "KT1b (istem 89 · Y402) yeni dosya; KT1c'de deftere eklendi (commit'e dek git ls-files'ta görünmüyordu)"
   },
-  "apps/ui/src/utils/gecmisHastaSuzgeci.ts": {
+  "frontend/ui/src/utils/gecmisHastaSuzgeci.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16311,7 +16311,7 @@
    "birlesikIstisna": [],
    "not": "UX-013 (Y562, R243 D:G5b-4b) yeni dosya — Seans Geçmişi tek kullanımlık hasta süzgeci isteği (kullanıcı metni yok)"
   },
-  "apps/ui/src/utils/seansHastasi.ts": {
+  "frontend/ui/src/utils/seansHastasi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16322,7 +16322,7 @@
    "birlesikIstisna": [],
    "not": "INC-D-69 (Y704, R243 D:G6a2) yeni dosya — bir seans bu hastanın mı kararı (kullanıcı metni yok)"
   },
-  "apps/ui/src/utils/seansSuresi.ts": {
+  "frontend/ui/src/utils/seansSuresi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16333,7 +16333,7 @@
    "birlesikIstisna": [],
    "not": "İstem 110 R1 yeni dosya (< 1 dk seans süresi saniye; metin katalogdan `seans.detay.sureSn`)"
   },
-  "apps/ui/src/utils/tarihBicimi.ts": {
+  "frontend/ui/src/utils/tarihBicimi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16392,7 +16392,7 @@
    "birlesikIstisna": [],
    "not": "DI3 (istem 98): yeni dosya — kullanıcı metni YOK (ikiz sözleşmesi durum kodları; ikiz kendi dilinde gösterir)"
   },
-  "apps/ui/src/services/ikizKameraAyari.ts": {
+  "frontend/ui/src/services/ikizKameraAyari.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16403,7 +16403,7 @@
    "birlesikIstisna": [],
    "not": "DI3 (istem 98): yeni dosya — kullanıcı metni yok"
   },
-  "apps/ui/src/hooks/useSayfaGorunur.ts": {
+  "frontend/ui/src/hooks/useSayfaGorunur.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16414,7 +16414,7 @@
    "birlesikIstisna": [],
    "not": "DI3 (istem 98): yeni dosya — kullanıcı metni yok"
   },
-  "apps/ui/src/hooks/useIkizKamerasi.ts": {
+  "frontend/ui/src/hooks/useIkizKamerasi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16425,7 +16425,7 @@
    "birlesikIstisna": [],
    "not": "DI3 (istem 98): yeni dosya — kullanıcı metni yok"
   },
-  "apps/ui/src/components/domain/IkizKamerasiKarti.tsx": {
+  "frontend/ui/src/components/domain/IkizKamerasiKarti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16436,7 +16436,7 @@
    "birlesikIstisna": [],
    "not": "DI3 (istem 98): yeni dosya — bütün kullanıcı metni katalogdan (ayarlar.ikizKamerasi.*)"
   },
-  "apps/ui/src/screens/GecmisScreen.tsx": {
+  "frontend/ui/src/screens/GecmisScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16447,7 +16447,7 @@
    "birlesikIstisna": [],
    "not": "B4 Geçmiş kabuğu (istem 136 G5b-1a) — metin yalnız t(kabuk.gecmis.*)"
   },
-  "apps/ui/src/hooks/useGozlemNotuKenari.ts": {
+  "frontend/ui/src/hooks/useGozlemNotuKenari.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16458,7 +16458,7 @@
    "birlesikIstisna": [],
    "not": "INC-A-28 (istem 136 G5b-1b) — kullanıcı metni YOK (yalnız gözlem notu seansı)"
   },
-  "apps/ui/src/utils/anaEkran.ts": {
+  "frontend/ui/src/utils/anaEkran.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16469,7 +16469,7 @@
    "birlesikIstisna": [],
    "not": "B2 Ana Ekran saf kuralları (istem 136 G5b-1b) — metin yalnız t(ana.* / ayarlar.sistemBilgi.*), birleştirici ' · '"
   },
-  "apps/ui/src/components/domain/AnaEkranKartlari.tsx": {
+  "frontend/ui/src/components/domain/AnaEkranKartlari.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16480,7 +16480,7 @@
    "birlesikIstisna": [],
    "not": "B2 Ana Ekran iş kartları (istem 136 G5b-1b) — metin yalnız t(ana.yeniSeans / yeniDeney / sonHastalar / sonDeneyler / sonAnalizler / karsilama.*)"
   },
-  "apps/ui/src/config/fgsOtonom.ts": {
+  "frontend/ui/src/config/fgsOtonom.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-08-jeton",
    "sira": 8,
@@ -16491,7 +16491,7 @@
    "birlesikIstisna": [],
    "not": "UX-029 (istem 136B G5-AI): yalnız özellik bayrağı — kullanıcıya görünen metin YOK"
   },
-  "apps/ui/src/utils/sonucDisaAktar.ts": {
+  "frontend/ui/src/utils/sonucDisaAktar.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
    "sira": 6,
@@ -16502,7 +16502,7 @@
    "birlesikIstisna": [],
    "not": "UX-043 (istem 136B G5-AI): CSV / pano yardımcısı — kullanıcıya görünen metin YOK (başlıklar çağırandan, katalogdan)"
   },
-  "apps/ui/src/utils/guvenBandi.ts": {
+  "frontend/ui/src/utils/guvenBandi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
    "sira": 6,
@@ -16513,7 +16513,7 @@
    "birlesikIstisna": [],
    "not": "UX-028 (istem 136B G5-AI): güven bandı yardımcısı — metin katalogdan (ai.termal.guven*)"
   },
-  "apps/ui/src/utils/fgsBandi.ts": {
+  "frontend/ui/src/utils/fgsBandi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
    "sira": 6,
@@ -16524,7 +16524,7 @@
    "birlesikIstisna": [],
    "not": "B6 / TEL-5 / UX-054 / UX-068 (istem 136B G5b-4a): FGS bant tablosu (sunucunun compute_fgs bandı) — metin yok, simge tablosu; metin katalogdan (ai.hayvanSahibi.ozet.* / ai.fgs.*)"
   },
-  "apps/ui/src/utils/aiOzetGosterimi.ts": {
+  "frontend/ui/src/utils/aiOzetGosterimi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
    "sira": 6,
@@ -16535,7 +16535,7 @@
    "birlesikIstisna": [],
    "not": "SHP-14 e (istem 136B G5b-4a): AI kayıt özetinin gösterimi — yüz bulunamadı metni katalogdan (ai.sonucOzeti.yuzBulunamadi)"
   },
-  "apps/ui/src/components/domain/IzinKutusu.tsx": {
+  "frontend/ui/src/components/domain/IzinKutusu.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
    "sira": 6,
@@ -16546,7 +16546,7 @@
    "birlesikIstisna": [],
    "not": "UX-102 + TEL-2 (istem 136B G5-AI): izin nedeni / ret kutusu — metin katalogdan (ai.izin.*)"
   },
-  "apps/ui/src/components/domain/KabinServisi.tsx": {
+  "frontend/ui/src/components/domain/KabinServisi.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
    "sira": 6,
@@ -16557,7 +16557,7 @@
    "birlesikIstisna": [],
    "not": "UX-094 / UX-095 (istem 136B G5b-3b): kabin servisi pencere kabuğu — metin katalogdan (ai.kalibrasyon.servis.*)"
   },
-  "apps/ui/src/components/domain/KabinKurulumSihirbazi.tsx": {
+  "frontend/ui/src/components/domain/KabinKurulumSihirbazi.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
    "sira": 6,
@@ -16568,7 +16568,7 @@
    "birlesikIstisna": [],
    "not": "G5b-3b (istem 136B, B1 İDEAL): kabin kurulum sihirbazı adım kabuğu — metin katalogdan (ai.kalibrasyon.kurulum.*)"
   },
-  "apps/ui/src/services/cihazBildirimi.ts": {
+  "frontend/ui/src/services/cihazBildirimi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16579,7 +16579,7 @@
    "birlesikIstisna": [],
    "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
   },
-  "apps/ui/src/services/bildirimKoprusu.ts": {
+  "frontend/ui/src/services/bildirimKoprusu.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16590,7 +16590,7 @@
    "birlesikIstisna": [],
    "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
   },
-  "apps/ui/src/services/bildirimTercihleri.ts": {
+  "frontend/ui/src/services/bildirimTercihleri.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16601,7 +16601,7 @@
    "birlesikIstisna": [],
    "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
   },
-  "apps/ui/src/hooks/useBaglantiBildirimi.ts": {
+  "frontend/ui/src/hooks/useBaglantiBildirimi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16612,7 +16612,7 @@
    "birlesikIstisna": [],
    "not": "SHP-22 / BLD-9 (R243 D:G6a2) yeni dosya — metinler `bildirim.baglanti.*` katalogundan"
   },
-  "apps/ui/src/hooks/useYeniSurumBildirimi.ts": {
+  "frontend/ui/src/hooks/useYeniSurumBildirimi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16623,7 +16623,7 @@
    "birlesikIstisna": [],
    "not": "SHP-22 / BLD-11 (R243 D:G6a2) yeni dosya — metin `bildirim.yeniSurum` katalogundan"
   },
-  "apps/ui/src/hooks/useCihazBildirimi.ts": {
+  "frontend/ui/src/hooks/useCihazBildirimi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16634,7 +16634,7 @@
    "birlesikIstisna": [],
    "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
   },
-  "apps/ui/src/components/bildirim/CihazBildirimiKaynagi.tsx": {
+  "frontend/ui/src/components/bildirim/CihazBildirimiKaynagi.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16645,7 +16645,7 @@
    "birlesikIstisna": [],
    "not": "INC-D-76 (D:G6b) yeni dosya — görünmez öğe, metin yok"
   },
-  "apps/ui/src/components/bildirim/BildirimIzinKarti.tsx": {
+  "frontend/ui/src/components/bildirim/BildirimIzinKarti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16656,7 +16656,7 @@
    "birlesikIstisna": [],
    "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
   },
-  "apps/ui/src/components/bildirim/BildirimlerKarti.tsx": {
+  "frontend/ui/src/components/bildirim/BildirimlerKarti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16667,7 +16667,7 @@
    "birlesikIstisna": [],
    "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
   },
-  "apps/ui/src/ogretici/acikForm.ts": {
+  "frontend/ui/src/ogretici/acikForm.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16678,7 +16678,7 @@
    "birlesikIstisna": [],
    "not": "INC-A-71 (1) açık form işareti (istem 136A G8.4) — metin yok"
   },
-  "apps/ui/src/ogretici/OgreticiContext.tsx": {
+  "frontend/ui/src/ogretici/OgreticiContext.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16689,7 +16689,7 @@
    "birlesikIstisna": [],
    "not": "SHP-23 (1) öğretici bağlamı (istem 136A G8.1) — metin yalnız t(ogretici.*)"
   },
-  "apps/ui/src/ogretici/OgreticiKatmani.tsx": {
+  "frontend/ui/src/ogretici/OgreticiKatmani.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16708,7 +16708,7 @@
    "birlesikIstisna": [],
    "not": "SHP-23 (1) öğretici katmanı (G8.1) — metin yalnız t(ogretici.*) + bölümün kendi anahtarı; yeni dosya, metinler baştan katalogdan"
   },
-  "apps/ui/src/ogretici/TanitimOnerisi.tsx": {
+  "frontend/ui/src/ogretici/TanitimOnerisi.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16719,7 +16719,7 @@
    "birlesikIstisna": [],
    "not": "SHP-23 (1) ilk açılış tanıtım önerisi (G8.1) — metin yalnız t(ogretici.*)"
   },
-  "apps/ui/src/ogretici/motor.ts": {
+  "frontend/ui/src/ogretici/motor.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16730,7 +16730,7 @@
    "birlesikIstisna": [],
    "not": "SHP-23 (1) öğretici motoru (G8.1) — saf indirgeyici, kullanıcı metni YOK"
   },
-  "apps/ui/src/ogretici/kayit.ts": {
+  "frontend/ui/src/ogretici/kayit.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16741,7 +16741,7 @@
    "birlesikIstisna": [],
    "not": "SHP-23 (1) öğretici kaydı + bölüm defteri (G8.1) — kullanıcı metni YOK"
   },
-  "apps/ui/src/ogretici/karartma.ts": {
+  "frontend/ui/src/ogretici/karartma.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16752,7 +16752,7 @@
    "birlesikIstisna": [],
    "not": "SHP-23 (1) karartma geometrisi (G8.1) — kullanıcı metni YOK"
   },
-  "apps/ui/src/ogretici/tanitimKarti.ts": {
+  "frontend/ui/src/ogretici/tanitimKarti.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16778,7 +16778,7 @@
    "birlesikIstisna": [],
    "not": "SHP-23 (1) tanıtım kipi sahte kart (G8.1) — örnek adlar çağırandan (t(ogretici.ornek.*)); kullanıcı metni YOK"
   },
-  "apps/ui/src/ogretici/GosterimDugmesi.tsx": {
+  "frontend/ui/src/ogretici/GosterimDugmesi.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16789,7 +16789,7 @@
    "birlesikIstisna": [],
    "not": "INC-A-64 Gösterim düğmesi — metin yalnız t(ogretici.gosterim.*)"
   },
-  "apps/ui/src/ogretici/OrnekUyari.tsx": {
+  "frontend/ui/src/ogretici/OrnekUyari.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16800,7 +16800,7 @@
    "birlesikIstisna": [],
    "not": "INC-A-64 «ÖRNEK» kartı — metin yalnız t(ogretici.*) ve ürünün kendi kritik anahtarları"
   },
-  "apps/ui/src/ogretici/TanitimDugmesi.tsx": {
+  "frontend/ui/src/ogretici/TanitimDugmesi.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16811,7 +16811,7 @@
    "birlesikIstisna": [],
    "not": "INC-A-58 (2) '?' düğmesi — metin yalnız t(ogretici.*)"
   },
-  "apps/ui/src/ogretici/TanitimlarPenceresi.tsx": {
+  "frontend/ui/src/ogretici/TanitimlarPenceresi.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16822,7 +16822,7 @@
    "birlesikIstisna": [],
    "not": "INC-A-58 (2) Tanıtımlar listesi — metin yalnız t(ogretici.liste.*) + bölümün kendi başlığı"
   },
-  "apps/ui/src/ogretici/bolumler/arastirma.ts": {
+  "frontend/ui/src/ogretici/bolumler/arastirma.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16833,7 +16833,7 @@
    "birlesikIstisna": [],
    "not": "SHP-23 araştırma bölümleri (E:G8.3) — metin yalnız t(ogreticiArastirma.*)"
   },
-  "apps/ui/src/ogretici/bolumler/evSahibi.ts": {
+  "frontend/ui/src/ogretici/bolumler/evSahibi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16844,7 +16844,7 @@
    "birlesikIstisna": [],
    "not": "SHP-23 ev sahibi bölümleri (E:G8.3) — metin yalnız t(ogreticiEvSahibi.*)"
   },
-  "apps/ui/src/ogretici/bolumler/gosterim.ts": {
+  "frontend/ui/src/ogretici/bolumler/gosterim.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16855,7 +16855,7 @@
    "birlesikIstisna": [],
    "not": "SHP-23 Gösterim kipi adımları (E:G8.3) — metin yalnız t(ogreticiEvSahibi.gosterim.*)"
   },
-  "apps/ui/src/ogretici/bolumler/index.ts": {
+  "frontend/ui/src/ogretici/bolumler/index.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16866,7 +16866,7 @@
    "birlesikIstisna": [],
    "not": "INC-A-58 … INC-A-64 (istem 136A G8.2) — yeni dosya, kullanıcı metni yok ya da baştan katalogdan"
   },
-  "apps/ui/src/ogretici/bolumler/veteriner.ts": {
+  "frontend/ui/src/ogretici/bolumler/veteriner.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16877,7 +16877,7 @@
    "birlesikIstisna": [],
    "not": "SHP-23 veteriner bölümleri — metin yalnız t(ogreticiVeteriner.*)"
   },
-  "apps/ui/src/ogretici/cihaz.ts": {
+  "frontend/ui/src/ogretici/cihaz.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16888,7 +16888,7 @@
    "birlesikIstisna": [],
    "not": "INC-A-58 … INC-A-64 (istem 136A G8.2) — yeni dosya, kullanıcı metni yok ya da baştan katalogdan"
   },
-  "apps/ui/src/ogretici/engelMetni.ts": {
+  "frontend/ui/src/ogretici/engelMetni.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16899,7 +16899,7 @@
    "birlesikIstisna": [],
    "not": "INC-A-61 (2) engel nedeni metni — yalnız t(ogretici.engel.*)"
   },
-  "apps/ui/src/ogretici/gosterim.ts": {
+  "frontend/ui/src/ogretici/gosterim.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16910,7 +16910,7 @@
    "birlesikIstisna": [],
    "not": "INC-A-58 … INC-A-64 (istem 136A G8.2) — yeni dosya, kullanıcı metni yok ya da baştan katalogdan"
   },
-  "apps/ui/src/ogretici/olcucu.ts": {
+  "frontend/ui/src/ogretici/olcucu.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16929,7 +16929,7 @@
    "birlesikIstisna": [],
    "not": "INC-A-58 … INC-A-64 (istem 136A G8.2) — yeni dosya, kullanıcı metni yok ya da baştan katalogdan"
   },
-  "apps/ui/src/ogretici/ornekAraclar.ts": {
+  "frontend/ui/src/ogretici/ornekAraclar.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16940,7 +16940,7 @@
    "birlesikIstisna": [],
    "not": "INC-A-58 … INC-A-64 (istem 136A G8.2) — yeni dosya, kullanıcı metni yok ya da baştan katalogdan"
   },
-  "apps/ui/src/services/acilDurdurNedenleri.ts": {
+  "frontend/ui/src/services/acilDurdurNedenleri.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16951,7 +16951,7 @@
    "birlesikIstisna": [],
    "not": "INC-A-58 … INC-A-64 (istem 136A G8.2) — yeni dosya, kullanıcı metni yok ya da baştan katalogdan"
   },
-  "apps/ui/src/services/tanitimGecidi.ts": {
+  "frontend/ui/src/services/tanitimGecidi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -16962,7 +16962,7 @@
    "birlesikIstisna": [],
    "not": "INC-A-58 … INC-A-64 (istem 136A G8.2) — yeni dosya, kullanıcı metni yok ya da baştan katalogdan"
   },
-  "apps/ui/src/hooks/useSurusteKapananPencere.ts": {
+  "frontend/ui/src/hooks/useSurusteKapananPencere.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
    "sira": 5,

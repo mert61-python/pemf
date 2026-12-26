@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""I18NI-A2.13 sondası: APK güncellemesinin Android ön plan bildirimi (`apps/ui/modules/apk-installer/android/.../IndirmeServisi.kt`)
+"""I18NI-A2.13 sondası: APK güncellemesinin Android ön plan bildirimi (`frontend/ui/modules/apk-installer/android/.../IndirmeServisi.kt`)
 içerik metnini ve bildirim KANALI adını Kotlin'de SABİT (ASCII) Türkçe yazar: "Paket arka planda indiriliyor; uygulamayi kapatabilirsiniz.",
-"Guncelleme indirme". Başlık JS'ten (`i18n.t("guncelleme.indirmeBildirimi")`) gelir, içerik ve kanal gelmez. `apps/ui/modules/` hiçbir yüzeyin
+"Guncelleme indirme". Başlık JS'ten (`i18n.t("guncelleme.indirmeBildirimi")`) gelir, içerik ve kanal gelmez. `frontend/ui/modules/` hiçbir yüzeyin
 önekinde değil, Kotlin hiçbir çıkarıcıda yok → K-2 "hepsi" kapsamı bu dosyaları GÖRMEZ.
 Bu sonda: bildirim kurucusundaki (`setContentTitle` / `setContentText` / `NotificationChannel`) metin JS'ten (Intent extra) gelir; Kotlin'deki
 dizgi yalnız eski JS için YEDEK olabilir (`?: "…"`).
@@ -22,7 +22,7 @@ def _kok() -> Path:
 
 
 KOK = _kok()
-KT = KOK / "apps/ui/modules/apk-installer/android/src/main/java/expo/modules/apkinstaller/IndirmeServisi.kt"
+KT = KOK / "frontend/ui/modules/apk-installer/android/src/main/java/expo/modules/apkinstaller/IndirmeServisi.kt"
 
 
 def test_bildirim_icerik_metni_ve_kanal_adi_JSten_gelir():
@@ -40,14 +40,14 @@ def test_bildirim_icerik_metni_ve_kanal_adi_JSten_gelir():
 
 
 def test_JS_kopru_metni_katalogdan_gecirir():
-    js = (KOK / "apps/ui/src/services/mobileUpdate.ts").read_text(encoding="utf-8")
+    js = (KOK / "frontend/ui/src/services/mobileUpdate.ts").read_text(encoding="utf-8")
     m = re.search(r"indirmeServisiniBaslat\?\.\(([^;]*)\)", js)
     assert m, "mobileUpdate indirme servisini başlatmıyor"
     assert m.group(1).count("i18n.t(") >= 3, f"başlık + içerik + kanal adı katalogdan geçirilmiyor: {m.group(1)[:160]}"
 
 
 def test_yerli_modul_dizini_ARAYUZ_yuzeyinde_ve_defterde():
-    """Orkestratör (14): `apps/ui/modules/` hiçbir yüzeyde değildi → köprüye (`index.ts`) eklenen sabit Türkçe K-2'den KAÇIYORDU (ajan
+    """Orkestratör (14): `frontend/ui/modules/` hiçbir yüzeyde değildi → köprüye (`index.ts`) eklenen sabit Türkçe K-2'den KAÇIYORDU (ajan
     mutantı SAĞ kaldı). Önek arayüz yüzeyine alındı; dosyalar kapsam defterinde (K-2 `hepsi` kapsamı onları da tarar)."""
     import sys
 
@@ -56,9 +56,9 @@ def test_yerli_modul_dizini_ARAYUZ_yuzeyinde_ve_defterde():
     from tools.i18n import kapsam, ortak
 
     dosyalar = ortak.yuzey_dosyalari("arayuz", KOK)
-    assert "apps/ui/modules/apk-installer/index.ts" in dosyalar
+    assert "frontend/ui/modules/apk-installer/index.ts" in dosyalar
     defter = kapsam.defter_oku(KOK)["dosyalar"]
-    eksik = [f for f in dosyalar if f.startswith("apps/ui/modules/") and f not in defter]
+    eksik = [f for f in dosyalar if f.startswith("frontend/ui/modules/") and f not in defter]
     assert not eksik, f"yerli modül dosyası kapsam defterinde yok: {eksik}"
 
 
@@ -69,7 +69,7 @@ _ASCII_TR = re.compile(r"\b(?:[Gg]uncelleme\w*|uygulamayi)\b")
 def _tr_katalog() -> dict:
     import json
 
-    return json.loads((KOK / "apps/ui/src/i18n/tr/guncelleme.json").read_text(encoding="utf-8"))
+    return json.loads((KOK / "frontend/ui/src/i18n/tr/guncelleme.json").read_text(encoding="utf-8"))
 
 
 def test_Y167_kotlin_TR_yedekleri_TURKCE_KARAKTERLE_ve_katalogla_ayni():

@@ -110,13 +110,13 @@ def test_goc_dosyasi_YALNIZ_resolve_device_imzasi_ayni_yetki_anon_ve_islem_icind
 
 
 def test_mobil_istemci_8_karakterliyi_KOD_sayar_ve_rehber_metni_iki_dilde_dogru():
-    ts = (KOK / "apps" / "ui" / "src" / "services" / "pairing.ts").read_text(encoding="utf-8")
+    ts = (KOK / "frontend" / "ui" / "src" / "services" / "pairing.ts").read_text(encoding="utf-8")
     m = re.search(r"export const KOD_MAX_UZUNLUK = (\d+);", ts)
     assert m and int(m.group(1)) >= pu._PAIRING_CODE_LENGTH, "8 karakterli kod cihaz kimliği sanılırdı"
-    tr = json.loads((KOK / "apps/ui/src/i18n/tr/ayarlar.json").read_text(encoding="utf-8"))["eslestirmeRehberi"][
+    tr = json.loads((KOK / "frontend/ui/src/i18n/tr/ayarlar.json").read_text(encoding="utf-8"))["eslestirmeRehberi"][
         "ekranAciklama"
     ]
-    en = json.loads((KOK / "apps/ui/src/i18n/en/ayarlar.json").read_text(encoding="utf-8"))["eslestirmeRehberi"][
+    en = json.loads((KOK / "frontend/ui/src/i18n/en/ayarlar.json").read_text(encoding="utf-8"))["eslestirmeRehberi"][
         "ekranAciklama"
     ]
     # SHP-5 (R243 E:G4b): rehber TEK sayı söyler (kod 8 karakter; eski 6 karakterlik kod sunucuda geçerli kalır ama ilk eşleşmede yenilenir)

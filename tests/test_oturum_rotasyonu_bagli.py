@@ -35,8 +35,8 @@ import capraz
 import pytest
 
 _KOK = Path(__file__).resolve().parents[1]
-_AUTHCTX = _KOK / "apps" / "ui" / "src" / "context" / "AuthContext.tsx"
-_DESKTOP = _KOK / "apps" / "ui" / "src" / "services" / "desktopSession.ts"
+_AUTHCTX = _KOK / "frontend" / "ui" / "src" / "context" / "AuthContext.tsx"
+_DESKTOP = _KOK / "frontend" / "ui" / "src" / "services" / "desktopSession.ts"
 _MAIN = _KOK / "launcher" / "app" / "src" / "main.rs"
 # KP-4 A1 (Y257 c): S sınıfı Tauri kabuğu (pencere / komut kabukları / `main`) kabuk.rs'te — main.rs onu `include!` ile katar.
 _KABUK = _KOK / "launcher" / "app" / "src" / "kabuk.rs"
@@ -220,15 +220,15 @@ def test_KRITIK_duzeltme_YAYINLANAN_pakete_giriyor():
     """⚠️ Kaynakta olması YETMEZ: düzeltme uygulama penceresinin SERVİS EDİLEN paketinde olmalı.
 
     Pencere frontend'i `PEMF_Backend/_internal/frontend/dist` altından servis edilir ve o dizin
-    web export'undan gelir. `apps/ui/` kaynağını düzeltip paketi yeniden üretmemek, arızayı KAYNAKTA
+    web export'undan gelir. `frontend/ui/` kaynağını düzeltip paketi yeniden üretmemek, arızayı KAYNAKTA
     kapatıp SAHADA açık bırakırdı — bu deponun tekrar eden hata deseni ("düzeltildi ama
     dağıtılmadı") tam olarak budur.
 
     Bu kapı yalnız YAYIN MAKİNESİNDE anlamlıdır: taze klonda/CI'da derlenmiş paket yoktur.
     """
-    dist = _KOK / "frontend" / "dist"
+    dist = _KOK / "frontend" / "ui" / "dist"
     if not dist.exists():
-        capraz.atla("frontend/dist yok — yayın makinesi değil (CI/taze klon)")
+        capraz.atla("frontend/ui/dist yok — yayın makinesi değil (CI/taze klon)")
     paketler = list((dist / "_expo" / "static" / "js" / "web").glob("entry-*.js"))
     if not paketler:
         capraz.atla("web paketi bulunamadı (export yapılmamış)")

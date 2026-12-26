@@ -10,7 +10,7 @@
 # Kullanım:
 #   ./build_mac.sh                 # tam build (bağımlılık + frontend + paketleme)
 #   ./build_mac.sh --skip-deps     # .venv-mac hazırsa pip adımını atla
-#   ./build_mac.sh --skip-frontend # frontend/dist hazırsa expo export'u atla
+#   ./build_mac.sh --skip-frontend # frontend/ui/dist hazırsa expo export'u atla
 #
 # Çıktı:  base-mac.zip  +  base-mac.sha256.txt   (proje kökünde)
 #
@@ -122,21 +122,17 @@ print("  [OK] DB şifreli (SQLite başlığı yok, PII düz metin değil)")
 PY
 
 # --- 4) Frontend (Expo web export) -------------------------------------------
-# Spec 'frontend/dist' arar; bu depoda Expo kaynağı 'apps/ui/' altında ve export
-# 'apps/ui/dist' üretir (bkz. Dockerfile.frontend). Export'u spec'in beklediği yere
-# sahneliyoruz. frontend/dist YOKSA spec sessizce atlar → backend web arayüzsüz
+# Expo kaynağı 'frontend/ui/', export 'frontend/ui/dist' üretir; spec oradan paketler (C6: kök
+# frontend/dist aynası kalktı). dist YOKSA spec adını basıp geçer → backend web arayüzsüz
 # çıkar; bu yüzden adım sonunda varlığı DOĞRULANIR.
 if [[ "$SKIP_FRONTEND" == "0" ]]; then
-  say "4/7  Frontend web export (apps/ui → frontend/dist)"
-  [[ -d apps/ui ]] || die "apps/ui/ (Expo frontend) yok."
-  ( cd apps/ui && npm ci --legacy-peer-deps && npm run export:web )
-  rm -rf frontend/dist
-  mkdir -p frontend
-  cp -R apps/ui/dist frontend/dist
+  say "4/7  Frontend web export (frontend/ui → frontend/ui/dist)"
+  [[ -d frontend/ui ]] || die "frontend/ui/ (Expo frontend) yok."
+  ( cd frontend/ui && npm ci --legacy-peer-deps && npm run export:web )
 else
   say "4/7  Frontend ATLANDI (--skip-frontend)"
 fi
-[[ -f frontend/dist/index.html ]] || die "frontend/dist/index.html yok → backend web arayüzü OLMADAN paketlenir. Export'u --skip-frontend'siz çalıştırın."
+[[ -f frontend/ui/dist/index.html ]] || die "frontend/ui/dist/index.html yok → backend web arayüzü OLMADAN paketlenir. Export'u --skip-frontend'siz çalıştırın."
 
 # --- 5) PyInstaller -----------------------------------------------------------
 say "5/7  PyInstaller onedir build (birkaç on dakika)"
@@ -195,6 +191,6 @@ cat <<EOF
 Sıradaki adımlar (yayın):
   1. base-mac.zip → GitHub release 'client-app-v$(cat VERSION 2>/dev/null || echo X.Y.Z)' varlıklarına yükle
   2. assets/release/manifest.json → 'base_mac' bloğu ekle (url + yukarıdaki sha256 + size)
-  3. apps/web/src/config.ts → macosReady: true
+  3. frontend/web/src/config.ts → macosReady: true
   4. Vercel deploy → mac istemcisi sitede canlı
 EOF

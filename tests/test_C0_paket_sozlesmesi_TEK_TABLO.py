@@ -47,6 +47,11 @@ BUGUNKU = {
     "WEB_STATIC": "web_static",
     "TEMPLATES": "templates",
     "STATIK_PAROLA": "_static_password.py",
+    # C6: paket içi yol → kaynaktaki derleme çıktısı (yalnız kaynaktan koşu + derleme okur; donmuş EXE kullanmaz)
+    "KAYNAK_KARSILIGI": {
+        "frontend/dist": "frontend/ui/dist",
+        "dema-terapi-simülatörü/dist": "frontend/dema-simulator/dist",
+    },
 }
 
 
@@ -75,8 +80,8 @@ def test_sozlesme_ZORUNLU_ve_URETILEN_girdiler_tablodan():
         "frontend_version.json": ".",
     }
     assert dict(ps.URETILEN_GIRDILER) == {
-        "apps/ui/dist": "frontend/dist",
-        "dema-terapi-simülatörü/dist": "dema-terapi-simülatörü/dist",
+        "frontend/ui/dist": "frontend/dist",
+        "frontend/dema-simulator/dist": "dema-terapi-simülatörü/dist",
         "bin/cloudflared": "bin/cloudflared",
     }
     # Bugünkü depoda izlenen zorunlu girdilerin hepsi VAR (yoksa spec derlemeyi durdurur)
@@ -100,7 +105,7 @@ def test_sozlesme_eksik_girdileri_ADLANDIRIR(tmp_path):
         "assets/brand/icons/pemf_heart_emf_icon.ico",
     } <= set(eksik)
     (tmp_path / "bin" / "cloudflared").mkdir(parents=True)
-    assert ps.uretilen_eksikler(tmp_path) == ["apps/ui/dist", "dema-terapi-simülatörü/dist"]
+    assert ps.uretilen_eksikler(tmp_path) == ["frontend/ui/dist", "frontend/dema-simulator/dist"]
     assert ps.kaynak(tmp_path, "bin/nssm") == os.path.join(str(tmp_path), "bin", "nssm")
     assert ps.hedef("frontend/dist") == os.path.join("frontend", "dist") and ps.hedef(".") == "."
     assert ps.korumali_hedef(tmp_path) == tmp_path / "_internal" / "ai_hub"
@@ -225,7 +230,8 @@ def test_KRITIK_calisma_ani_web_ve_DEMA_TABLODAKI_yerde():
     import servers.api_server as api
 
     assert api._FRONTEND_DIST == py.FRONTEND_DIST and api._DEMA_DIST == py.DEMA_DIST
-    assert Path(api.sim_path).as_posix().endswith(py.DEMA_DIST)
+    # kaynaktan koşu: derleme çıktısı; donmuş EXE'deki paket içi yol → test_C6_frontend_agaci_TEK_YER
+    assert Path(api.sim_path) == KOK / py.KAYNAK_KARSILIGI[py.DEMA_DIST]
 
 
 def test_tablo_dosyadan_yuklenen_kopya_URUNLE_ayni():

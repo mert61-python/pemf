@@ -57,7 +57,7 @@ def test_KRITIK_pyproject_fail_under_SUNUCU_tabanina_esit_ai_hub_toplam_DISINDA(
 
 @pytest.mark.parametrize(
     "yol,anahtar",
-    [("apps/ui/jest.config.js", "istemci_jest"), ("apps/web/vite.config.ts", "site_vitest")],
+    [("frontend/ui/jest.config.js", "istemci_jest"), ("frontend/web/vite.config.ts", "site_vitest")],
 )
 def test_KRITIK_jest_vitest_esikleri_TABANDAN_sabit_sayi_YOK(yol, anahtar):
     t = (KOK / yol).read_text(encoding="utf-8")
@@ -115,14 +115,14 @@ def test_KRITIK_her_is_akisinda_FARK_KAPSAMI_adimi_ve_TAM_gecmis():
     launcher = tests[tests.index("  launcher:\n") :]
     assert "fetch-depth: 0" in launcher[: launcher.index("dtolnay/rust-toolchain")]
     for dosya, lcov in (
-        ("frontend.yml", "apps/ui/coverage/lcov.info:apps/ui"),
-        ("site.yml", "apps/web/coverage/lcov.info:apps/web"),
+        ("frontend.yml", "frontend/ui/coverage/lcov.info:frontend/ui"),
+        ("site.yml", "frontend/web/coverage/lcov.info:frontend/web"),
     ):
         y = (WF / dosya).read_text(encoding="utf-8")
         assert f"python3 tools/ci/fark_kapsami.py --lcov {lcov}" in _adim(y, "Fark kapsamı kapısı"), dosya
         assert "fetch-depth: 0" in y[: y.index("actions/setup-node")], f"{dosya}: sığ klonda fark tabanı bulunmaz (kör)"
         assert y.index("--coverage") < y.index("- name: Fark kapsamı kapısı"), dosya
-    assert "'lcov'" in (KOK / "apps" / "web" / "vite.config.ts").read_text(encoding="utf-8")
+    assert "'lcov'" in (KOK / "frontend" / "web" / "vite.config.ts").read_text(encoding="utf-8")
 
 
 def test_KRITIK_karsilastir_TABAN_ALTI_kirmizi_yuz_tabanda_yuvarlama_PAYI_YOK():

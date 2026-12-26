@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 _KOK = Path(__file__).resolve().parents[1]
-_UI = _KOK / "apps" / "ui" / "src" / "i18n"
+_UI = _KOK / "frontend" / "ui" / "src" / "i18n"
 
 
 def _launcher(dil: str) -> str:

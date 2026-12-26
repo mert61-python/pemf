@@ -8,11 +8,11 @@ scratch — aşağıda "MAX_PATH" bölümü.)
 > (Buraya elle yazılan anlık görüntü 2026-08-06'da donmuştu: `1.9.5 / 2.3.3 / 1.9.9` yazarken gerçek
 > sürümler `1.9.16 / 2.3.17 / 1.9.31`ti. Belge okuyanı yanılttığı için kaldırıldı.)
 > Sürüm değiştirmek için `versions.json`u düzenleyip `.\tools\build\sync_versions.ps1` çalıştırın;
-> hedef dosyaları (`VERSION`, `apps/ui/app.json`, `launcher/app/tauri.conf.json`) o yazar — build
+> hedef dosyaları (`VERSION`, `frontend/ui/app.json`, `launcher/app/tauri.conf.json`) o yazar — build
 > scriptleri de başlarken otomatik çağırır.
 
-**Depo yerleşimi (2026-08-18, tek depo):** mobil/web istemci `apps/ui/`, ödeme sitesi `apps/web/`
-artık **bu deponun içinde**; ayrı `pemf-frontend` / `apps/web` depoları arşivlendi.
+**Depo yerleşimi (2026-08-18, tek depo):** mobil/web istemci `frontend/ui/`, ödeme sitesi `frontend/web/`
+artık **bu deponun içinde**; ayrı `pemf-frontend` / `frontend/web` depoları arşivlendi.
 CI yapılandırması **yalnız kök `.github/`** altında durur — GitHub alt dizindeki workflow'ları
 okumaz, orada bırakılan bir dosya sessizce hiç koşmaz (`tests/test_ci_workflow_gate.py` bunu kilitler).
 Yayın varlıkları hâlâ **`pemf-update`** deposuna yüklenir (istemciye derlenmiş sabitler orayı gösterir).
@@ -27,7 +27,7 @@ Yayın varlıkları hâlâ **`pemf-update`** deposuna yüklenir (istemciye derle
 | 2 | **Katmanlı runtime** (base-app + base-deps) | `python tools\build\make_base_zip.py` | `assets\release\base-app.zip` + `base-deps.zip` (+ sha/size) |
 | 3 | **Installer** (launcher/Tauri) | `cd launcher\app; npx @tauri-apps/cli build` | `launcher\target\release\bundle\nsis\PEMF Vet Client_<sürüm>_x64-setup.exe` |
 | 3b | **Installer** (Inno offline) | `.\tools\build\build_installer.ps1 [-Mode device\|server]` | Inno Setup .exe (her şeyi bundle) |
-| 4 | **Web frontend** | `cd apps/ui; npm run export:web` + mirror | `apps/ui\dist` → `frontend\dist` + runtime |
+| 4 | **Web frontend** | `cd frontend/ui; npm run export:web` | `frontend\ui\dist` (+ kurulu runtime'a kopya) |
 | 5 | **Android APK** | `.\tools\build\build_apk.ps1` | `assets\release\PEMF_Vet_Mobil.apk` |
 
 > Tüm PowerShell komutları **guii kök dizininden** çalıştırılır. Scriptler kendi konumlarından
@@ -117,7 +117,7 @@ cd guii
 
 ```powershell
 .\tools\build\build_backend_exe.ps1              # embedded python otomatik seçilir; web TAZE export edilir
-.\tools\build\build_backend_exe.ps1 -SkipWeb     # web zaten güncel frontend\dist'te ise (hızlı)
+.\tools\build\build_backend_exe.ps1 -SkipWeb     # web zaten güncel frontend\ui\dist'te ise (hızlı)
 .\tools\build\build_backend_exe.ps1 -BuildRoot C:\PEMF_BUILD   # derin/uzun hedefte MAX_PATH kaçışı
 ```
 
@@ -306,7 +306,7 @@ Client v1.9.3'ten itibaren **açılışta kendini otomatik günceller** (kullan�
    ```
    sha256/size = yayınlanan setup exe'nin değerleri (`Get-FileHash`, `(Get-Item).Length`).
 5. Manifest'i yayınla (`gh release upload client-app-v1.8.0 --clobber ... manifest.json`).
-6. **Web sitesi (yeni kullanıcılar da alsın):** `apps/web/src/config.ts` → `DOWNLOAD_HOST.windowsTag` yeni tag'e + `CLIENT.version` + `releaseDate`; sonra **push yeter** — Vercel projesi GitHub deposuna BAĞLI, `production-hardening`'e push üretim deploy'unu kendisi tetikliyor (2026-08-18'de ölçüldü: push → 17 sn'de Ready). CLI yalnız bağlantı kopmuşsa gerekir: `cd apps/web; npx vercel --prod --yes`. ⚠️ **`windowsTag` AYRI** (self-update Windows-only) → `launcherTag`'i (mac/linux/android ortak) DEĞİŞTİRME, yoksa onlar 404.
+6. **Web sitesi (yeni kullanıcılar da alsın):** `frontend/web/src/config.ts` → `DOWNLOAD_HOST.windowsTag` yeni tag'e + `CLIENT.version` + `releaseDate`; sonra **push yeter** — Vercel projesi GitHub deposuna BAĞLI, `production-hardening`'e push üretim deploy'unu kendisi tetikliyor (2026-08-18'de ölçüldü: push → 17 sn'de Ready). CLI yalnız bağlantı kopmuşsa gerekir: `cd frontend/web; npx vercel --prod --yes`. ⚠️ **`windowsTag` AYRI** (self-update Windows-only) → `launcherTag`'i (mac/linux/android ortak) DEĞİŞTİRME, yoksa onlar 404.
 > ⚠️ **Bootstrapping:** oto-güncelleme kodu OLMAYAN eski client'lar (≤1.9.2) kendini güncelleyemez → bir kez ELLE 1.9.3+'a geçmeli (site indirmesi). 1.9.3'ten sonra tüm güncellemeler otomatik.
 > ⚠️ `installer_url` YOKSA (yalnız version/url) client sadece "yeni sürüm var" bildirir (otomatik kurmaz) — geriye uyumlu.
 
@@ -324,11 +324,11 @@ Client v1.9.3'ten itibaren **açılışta kendini otomatik günceller** (kullan�
 ## 4. Web frontend (backend'in localhost:8000'de sunduğu React UI)
 
 ```powershell
-cd apps/ui
-npm run export:web                 # expo export --platform web + postexport → apps/ui\dist
+cd frontend/ui
+npm run export:web                 # expo export --platform web + postexport → frontend/ui\dist
 ```
-Sonra `apps/ui\dist`'i iki yere **mirror**'la (robocopy /MIR):
-- `guii\frontend\dist` (kaynak/spec bundle),
+PyInstaller spec'i ve kaynaktan koşan backend doğrudan `frontend\ui\dist`'i okur (kök `frontend\dist` aynası C6'da kalktı, 2026-12-26).
+Kurulu uygulamada denemek için çıktıyı **mirror**'la (robocopy /MIR):
 - kurulu `runtime\PEMF_Backend\_internal\frontend\dist` (backend buradan StaticFiles ile sunar → EXE rebuild GEREKMEZ, sadece hard-refresh).
 
 > `build_backend_exe.ps1` (-SkipWeb'siz) bu export'u zaten çalıştırır; ayrı web-deploy için yukarıdaki komut.
@@ -396,16 +396,16 @@ gh release upload launcher-v1.9.13 -R mert61-python/pemf-update assets\release\P
 #    ⚠️ make_manifest `mobile` blogunu URETMEZ, onceki manifest'ten TASIR (CARRY_ONLY) — yani
 #    elle guncellenmezse OTA sessizce ONCEKI versionCode'da DONAR. Manifest'in kendi notu da
 #    sirayi sart kosuyor: "APK'yi yukledikten SONRA burayi guncelleyin; ters sirada 404".
-#    Alanlar: mobile.android.version / versionCode / url / sha256 / size  (versionCode apps/ui/app.json
+#    Alanlar: mobile.android.version / versionCode / url / sha256 / size  (versionCode frontend/ui/app.json
 #    ile AYNI olmali; kucuk/esit birakmak guncellemeyi sessizce kapatir).
 gh release upload client-app-v1.8.0 -R mert61-python/pemf-update --clobber assets\release\manifest.json
 # 4b) HESAP SAYFALARI (sifre sifirlama / e-posta onayi) — GitHub Pages, SAHIBIN ELLE kopyasi (betik / is akisi YOK):
-#    apps/ui/auth-pages'teki ÜÇ DOSYA BİRLİKTE kopyalanir: reset.html · verified.html · i18n_katalog.js
+#    frontend/ui/auth-pages'teki ÜÇ DOSYA BİRLİKTE kopyalanir: reset.html · verified.html · i18n_katalog.js
 #    (HTML'de metin YOK — katalog eksikse sayfa metinsiz acilir). Kapi: tests/test_YH_B5_auth_sayfa_dagitim.py
 # 4) web sitesi (indirme sayfasi)
 #    ⚠️ SIRA: site EN SON. config.ts surumleri (windowsTag/androidVersion) yayindaki dosya
 #    adlarini belirler; varliklar yuklenmeden deploy edilirse butonlar 404 verir.
-cd apps/web; git push                        # Vercel GitHub'a BAGLI -> push = uretim deploy
+cd frontend/web; git push                        # Vercel GitHub'a BAGLI -> push = uretim deploy
 #   (dogrulama: npx vercel ls  ->  en ustteki Production kaydi 'Ready' olmali)
 #   ⚠️ ESKI NOT DUZELTILDI (2026-08-18): burada 'git-remote YOK -> CLI sart' yaziyordu.
 #      Remote eklendi ve Vercel'e baglandi; CLI ile ikinci bir deploy acmak gereksiz.
@@ -484,8 +484,9 @@ guii\
 │  ├─ build_apk.ps1            # (5) APK (kısa-dizin otomasyonu)
 │  └─ PEMF_Backend_onedir.spec # PyInstaller spec
 ├─ launcher\app\               # (3) Tauri client (installer) kaynağı
-├─ apps/ui\                         # mobil + web React (Expo) kaynağı
-├─ frontend\dist\              # (4) web export hedefi
+├─ frontend\ui\                # mobil + web React (Expo) kaynağı; dist\ = (4) web export çıktısı
+├─ frontend\web\               # tanıtım / indirme sitesi (Vite)
+├─ frontend\dema-simulator\    # DEMA simülatörü (Vite; paket içi yeri dema-terapi-simülatörü\dist SABİT)
 ├─ PEMF_BUILD\dist\PEMF_Backend# (1) frozen backend çıktısı (katmanlı paket kaynağı)
 ├─ assets\release\            # base-app.zip + base-deps.zip + manifest.json + PEMF_Vet_Mobil.apk + kurucu EXE
 └─ assets\models\ai_models\   # AI ağırlıkları (~3,9 GB; git'te yalnız küçükler)

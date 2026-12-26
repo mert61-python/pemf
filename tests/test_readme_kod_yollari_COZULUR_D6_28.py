@@ -3,15 +3,15 @@
 
 🔴 ÖLÇÜLEN (HEAD ebf1c3fe): `test_readme_baglanti_ve_sayi_BAYATLAMAZ` yalnız markdown BAĞLANTISINI (`[x](y)`) çözer; kod-biçimli
 yol (`` `../../x.bundle` ``) ve bağlantı ETİKETİ hiç ölçülmüyordu. Çözülmeyenler:
-  · `apps/ui/README.md:13`  `../../pemf-frontend-arsiv-2026-08-18.bundle` — böyle bir dosya YOK; eski depo geçmişi gitignore'lu
-    `apps/ui/.git.arsiv-20260818-1647/` dizininde (yalnız geliştirme makinesinde);
-  · `apps/web/README.md:76` `../../pemf-vet-web-arsiv-2026-08-18.bundle` — aynı (gerçeği `apps/web/.git.arsiv-20260818-1647/`, A-39);
-  · `apps/ui/README.md:46`  `..\\tools\\build\\build_apk.ps1` "(guii kökünden)" — depo DIŞINI gösterir (betik `tools/build/build_apk.ps1`);
-  · `apps/ui/README.md:42/:52` bağlantı etiketleri `../BUILD.md`, `../versions.json` — `apps/` altını gösterir (hedefleri `../../`).
+  · `frontend/ui/README.md:13`  `../../pemf-frontend-arsiv-2026-08-18.bundle` — böyle bir dosya YOK; eski depo geçmişi gitignore'lu
+    `frontend/ui/.git.arsiv-20260818-1647/` dizininde (yalnız geliştirme makinesinde);
+  · `frontend/web/README.md:76` `../../pemf-vet-web-arsiv-2026-08-18.bundle` — aynı (gerçeği `frontend/web/.git.arsiv-20260818-1647/`, A-39);
+  · `frontend/ui/README.md:46`  `..\\tools\\build\\build_apk.ps1` "(guii kökünden)" — depo DIŞINI gösterir (betik `tools/build/build_apk.ps1`);
+  · `frontend/ui/README.md:42/:52` bağlantı etiketleri `../BUILD.md`, `../versions.json` — (o günkü) `apps/` altını gösterir (hedefleri `../../`).
 
-ÖLÇÜT: iki README'de kod çiti DIŞINDAKİ her kod-biçimli parça (`` `…` ``, boşluksuz) `../`, `..\\`, `apps/` ya da `apps\\` ile başlıyorsa yol
-sayılır; ters bölü `/`'ye çevrilir; `apps/` depo kökünden, `../` README'nin dizininden çözülür. Yol TEMİZ AĞAÇTA (git ls-files: dosya ya
-da dizin) olmalı ya da DEPONUN `.gitignore`'u onu dışlamalı (yerel / üretilen çıktı: `apps/ui/dist`, `frontend/`, `.git.arsiv-*/` — CI'ın
+ÖLÇÜT: iki README'de kod çiti DIŞINDAKİ her kod-biçimli parça (`` `…` ``, boşluksuz) `../`, `..\\`, `apps/` ya da `frontend/` (ters bölülüsü de) ile
+başlıyorsa yol sayılır; ters bölü `/`'ye çevrilir; `apps/` ve `frontend/` depo kökünden, `../` README'nin dizininden çözülür. Yol TEMİZ AĞAÇTA (git ls-files: dosya ya
+da dizin) olmalı ya da DEPONUN `.gitignore`'u onu dışlamalı (yerel / üretilen çıktı: `frontend/ui/dist`, `frontend/`, `.git.arsiv-*/` — CI'ın
 temiz klonunda olmaması arıza değil, belgenin "yerel" iddiası `.gitignore` ile ölçülür). Depo dışına çıkan yol ÇÖZÜLMEZ.
 Yardımcılar ( `_izlenen`, `_cit_disi`, `gitignore_disliyor_mu`, `_sahte_depo`) bağlantı kapısıyla ORTAK — iki kapı aynı ağacı görür.
 """
@@ -27,8 +27,9 @@ from utils.path_utils import kaynak_kokunu_bul
 
 KOK = kaynak_kokunu_bul(__file__)
 
-README_LER = ("apps/ui/README.md", "apps/web/README.md")
-_ONEKLER = ("../", "apps/")
+README_LER = ("frontend/ui/README.md", "frontend/web/README.md")
+_KOKTEN = ("apps/", "frontend/")
+_ONEKLER = ("../", *_KOKTEN)
 _NOKTA = "./"
 _KOD = re.compile(r"`([^`\s]+)`")
 
@@ -36,7 +37,7 @@ _KOD = re.compile(r"`([^`\s]+)`")
 def _coz(kok: Path, readme_rel: str, yol: str) -> bool:
     """Kod-biçimli yol temiz ağaçta mı, ya da deponun .gitignore'u mu dışlıyor (yerel / üretilen)."""
     duz = yol.replace("\\", "/")
-    temel = "" if duz.startswith("apps/") else posixpath.dirname(readme_rel)
+    temel = "" if duz.startswith(_KOKTEN) else posixpath.dirname(readme_rel)
     hedef = posixpath.normpath(posixpath.join(temel, duz))
     if hedef == ".." or hedef.startswith("../"):
         return False

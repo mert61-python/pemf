@@ -61,7 +61,7 @@ URETILMIS = ("pemf_vet_landing/",)
 
 def _izlenen_metin_dosyalari() -> list[Path]:
     # ⚠️ D5.31 (B-10.208): `text=True` çıktıyı YEREL kodlamayla (Windows'ta cp1254) çözüyordu — UTF-8 aksanlı yol
-    # (`dema-terapi-simülatörü/…`) bozuk adla `is_file()` False olup SESSİZCE düşüyordu. Bayt alınır, UTF-8 çözülür.
+    # (o günkü `dema-terapi-simülatörü/…`) bozuk adla `is_file()` False olup SESSİZCE düşüyordu. Bayt alınır, UTF-8 çözülür.
     ch = subprocess.run(["git", "ls-files", "-z"], cwd=KOK, capture_output=True, timeout=120)
     if ch.returncode != 0:
         pytest.skip("git deposu değil")
@@ -80,7 +80,7 @@ def _izlenen_metin_dosyalari() -> list[Path]:
 def test_KARSIT_KANIT_D5_31_aksanli_yol_TARANAN_kumede():
     """Vakum değil: UTF-8 aksanlı izlenen metin dosyası (DEMA simülatörü ağacı) taranan kümede — kod çözümü bozulursa düşer."""
     taranan = {p.relative_to(KOK).as_posix() for p in _izlenen_metin_dosyalari()}
-    assert "dema-terapi-simülatörü/README.md" in taranan, (
+    assert "frontend/dema-simulator/README.md" in taranan, (
         "aksanlı yol taramadan düşüyor (yerel kodlama ile çözülmüş olabilir)"
     )
 
@@ -141,7 +141,7 @@ def test_KARSIT_KANIT_muafiyet_kapiyi_BOSALTMIYOR():
     assert len(URETILMIS) <= 2, f"muafiyet listesi şişmiş: {URETILMIS}"
 
     # ⚠️ DERINLIK-FARKINDA (2026-09-18): eskiden yalnız İLK yol parçası toplanıyordu. Monorepo
-    # taşımasıyla katmanlar `apps/web`, `apps/ui` gibi İKİ segmentli oldu; tek segment
+    # taşımasıyla katmanlar `frontend/web`, `frontend/ui` gibi İKİ segmentli oldu; tek segment
     # toplamak `apps` görünce yeşil verirdi — alt dizinlerden yalnız biri taransa bile.
     # Katman kaç segmentliyse yol da o derinlikte kesilir.
     yollar = [p.relative_to(KOK).as_posix() for p in _izlenen_metin_dosyalari()]
@@ -153,8 +153,8 @@ def test_KARSIT_KANIT_muafiyet_kapiyi_BOSALTMIYOR():
         "tools/build",
         "tools/dev",
         "launcher",
-        "apps/ui",
-        "apps/web",
+        "frontend/ui",
+        "frontend/web",
         "tests",
         "docs",
     )

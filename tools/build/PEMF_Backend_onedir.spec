@@ -244,14 +244,14 @@ nssm_dir = os.path.join(project_path, 'bin', 'nssm')
 datas.append((nssm_dir, _ps.PY.NSSM))  # C0: zorunlu (git'te izlenen `bin/nssm/nssm.exe`)
 
 # React frontend (FastAPI '/' kökünden serve eder)
-# ⚠️ KAYNAK DİZİN = 'apps/ui' (2026-08-15; 2026-09-18'de `pf/`den taşındı). Eskiden 'frontend' okunuyordu ve `guii/` altında AYNI
-# deponun İKİ klonu vardı (`apps/ui/` geliştirilen, `frontend/` build'in okuduğu). İkisi de
+# ⚠️ KAYNAK DİZİN = 'frontend/ui' (2026-08-15 `pf/` → 2026-09-18 `apps/ui/` → C6 2026-12-26 `frontend/ui/`). 08-15'ten önce kök
+# `frontend/` okunuyordu ve `guii/` altında AYNI deponun İKİ klonu vardı (`pf/` geliştirilen, `frontend/` build'in okuduğu). İkisi de
 # .gitignore'da olduğu için ayrışma görünmüyordu; ölçüldü: `frontend/` 15 commit GERİDE →
 # arayüz düzeltmeleri masaüstü paketine HİÇ ulaşmıyordu. İkinci klon kaldırıldı,
 # tests/test_frontend_tek_kaynak.py tekrarını kilitliyor. (Paket İÇİ yol 'frontend/dist'
 # olarak KALIR — backend ve launcher orayı arar; değişen yalnız KAYNAK dizin.)
 # C0: ÜRETİLEN girdi (web dışa aktarımı) — yoksa adı basıldı; yayında make_base_zip 'web arayuzu APP katmaninda' + paket yol tabanı KIRMIZI.
-frontend_dir = os.path.join(project_path, 'apps/ui', 'dist')
+frontend_dir = os.path.join(project_path, 'frontend/ui', 'dist')
 if os.path.exists(frontend_dir):
     datas.append((frontend_dir, _ps.hedef(_ps.PY.FRONTEND_DIST)))
 
@@ -284,7 +284,7 @@ datas.append((_model_manifest, os.path.dirname(_ps.PY.MODEL_MANIFESTI)))  # C0: 
 
 # DEMA simülatör (FastAPI '/simulator')
 # C0: ÜRETİLEN girdi (DEMA derlemesi) — yoksa adı basıldı; DEPS katmanı → yayında paket yol tabanı KIRMIZI.
-sim_dir = os.path.join(project_path, 'dema-terapi-simülatörü', 'dist')
+sim_dir = os.path.join(project_path, 'frontend', 'dema-simulator', 'dist')
 if os.path.exists(sim_dir):
     # D1.91 · A-37 (sahip): dist depoda TAKİPSİZ (yerelde derlenir) — kaynak düzeltilse de bayat bir dist dayanaksız
     # "ISO 13485" / "Canlı" V/m iddialarını pakete taşırdı. Gömmeden önce denetlenir; sorun varsa derleme DURUR.
@@ -293,7 +293,7 @@ if os.path.exists(sim_dir):
     _dema_sorun = _dema_denetle(sim_dir)
     if _dema_sorun:
         raise SystemExit(
-            "DEMA simülatör dist'i A-37 ile çelişiyor (dema-terapi-simülatörü içinde `npm run build` ile yeniden "
+            "DEMA simülatör dist'i A-37 ile çelişiyor (frontend/dema-simulator içinde `npm run build` ile yeniden "
             "derleyin): " + "; ".join(_dema_sorun)
         )
     datas.append((sim_dir, _ps.hedef(_ps.PY.DEMA_DIST)))

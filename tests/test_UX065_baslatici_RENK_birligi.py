@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """UX-065 — LISTE-243-TAMAM (Y563, sahip "bunlara da bakalım"): başlatıcı turkuaz, uygulama mavi-mordu; iki ayrı ürün gibi duruyordu.
 
-Tek kaynak uygulamanın `apps/ui/src/theme/tokens.ts` belirteçleri. Başlatıcı düz HTML'dir (derleme adımı yok), belirteçleri içe aktaramaz;
+Tek kaynak uygulamanın `frontend/ui/src/theme/tokens.ts` belirteçleri. Başlatıcı düz HTML'dir (derleme adımı yok), belirteçleri içe aktaramaz;
 değerler `:root`ta YAZILIDIR ve bu dosya ikisini kilitler: uygulamanın rengi değişirse başlatıcı da değişene dek KIRMIZI.
   · eşitlik — her `:root` rengi adı belli bir belirteç; dosyada belirteç dışı renk ve tanımsız değişken yok
   · karşıtlık — yazı ≥ 4,5 : 1, simge ≥ 3 : 1 (dolu düğmede beyaz yazı: UX-075 `primaryStrong`)
@@ -17,7 +17,7 @@ import baslatici_sira_duzenegi as d
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-TOKENS = KOK / "apps" / "ui" / "src" / "theme" / "tokens.ts"
+TOKENS = KOK / "frontend" / "ui" / "src" / "theme" / "tokens.ts"
 
 #: `:root` değişkeni → tokens.ts yolu. Belirteçsiz değişken eklenemez (aşağıdaki küme eşitliği).
 ESLEME = {

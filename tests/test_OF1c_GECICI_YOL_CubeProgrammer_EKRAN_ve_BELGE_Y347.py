@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
-UI = KOK / "apps" / "ui" / "src" / "i18n"
+UI = KOK / "frontend" / "ui" / "src" / "i18n"
 
 
 def _metin(dil: str) -> str:

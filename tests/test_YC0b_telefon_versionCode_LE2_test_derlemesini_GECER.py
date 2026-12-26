@@ -3,9 +3,9 @@
 
 LE2'de (istem 68, 01-12) sahibin telefonuna 2.4.0 / versionCode 44 TEST derlemesi kuruldu; ardından eşleştirme rehberinin
 kendiliğinden açılmaması düzeltildi (LE2-1 `8900fd91`, `AppShell.tsx`). Telefon güncellemeyi yalnız manifestteki `versionCode`
-kendisininkinden BÜYÜKSE önerir (`apps/ui/src/services/mobileUpdate.ts` `guncellemeVarMi`). Yayın APK'sı 44'te kalsaydı o telefon
+kendisininkinden BÜYÜKSE önerir (`frontend/ui/src/services/mobileUpdate.ts` `guncellemeVarMi`). Yayın APK'sı 44'te kalsaydı o telefon
 düzeltmeyi OTA ile HİÇ almazdı (aynı numara = "güncel"). Kilit: tek kaynak `versions.json` ≥ 45 ve Android'e giden iki hedef
-(`apps/ui/app.json` + `apps/ui/android/app/build.gradle` — gradle APK'ya UYGULANAN tek yer) aynı değeri taşır.
+(`frontend/ui/app.json` + `frontend/ui/android/app/build.gradle` — gradle APK'ya UYGULANAN tek yer) aynı değeri taşır.
 GERÇEK: depodaki dosyalar. Sahte yok.
 """
 
@@ -34,9 +34,9 @@ def test_KRITIK_yayin_versionCode_LE2_test_derlemesinden_BUYUK():
 
 def test_KRITIK_android_hedefleri_tek_kaynakla_AYNI():
     vc = _versions_vc()
-    app = json.loads((KOK / "apps" / "ui" / "app.json").read_text(encoding="utf-8"))
+    app = json.loads((KOK / "frontend" / "ui" / "app.json").read_text(encoding="utf-8"))
     assert int(app["expo"]["android"]["versionCode"]) == vc
-    gradle = (KOK / "apps" / "ui" / "android" / "app" / "build.gradle").read_text(encoding="utf-8")
+    gradle = (KOK / "frontend" / "ui" / "android" / "app" / "build.gradle").read_text(encoding="utf-8")
     m = re.search(r"^\s*versionCode\s+(\d+)\s*$", gradle, re.MULTILINE)
     assert m, "build.gradle versionCode satırı yok"
     assert int(m.group(1)) == vc, "gradle (APK'ya uygulanan) ≠ versions.json — sync_versions.ps1 koşulmadı"

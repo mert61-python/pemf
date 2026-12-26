@@ -25,7 +25,7 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 | `yayin_oncesi_suit.ps1` | **Y30 — yayın öncesi ZORUNLU tam süit** (`PEMF_CAPRAZ_KAYNAK_ZORUNLU=1` + `PEMF_GOLDEN_REQUIRED=1`, `-rfEs` — kırmızılar ve atlama nedenleri kısa özette); `publish_release.ps1` kimlik/ağdan ÖNCE çağırır, süit geçmezse yayın DURUR (atlama anahtarı yok). Kapı: `tests/test_yayin_oncesi_suit_Y30_D410.py` |
 | `katmanli_yayin_hazirla.ps1` | launcher KATMANLI yayın hazırlığı: önce `yayin_oncesi_suit.ps1`, sonra `make_manifest.py` (yükleme betikte YOK) |
 | `restore_assets.ps1` | Boş/yeni makinede depoyu çalışır kılar — yayınlardaki AI model ağırlıklarını (`home/vet/research.zip` + deps katmanından çekirdek `cat_organ`) indirip `../assets/models/ai_models`'a açar |
-| `site_indirme_dogrula.py` | Yayın **SON adımı** — sitedeki (`apps/web/src/config.ts`) indirme bağlantıları GERÇEKTEN yayında mı (HTTP 200) doğrular; "yerelde üretildi ama sürümsüz adla yüklendi → 404" tuzağını yakalar |
+| `site_indirme_dogrula.py` | Yayın **SON adımı** — sitedeki (`frontend/web/src/config.ts`) indirme bağlantıları GERÇEKTEN yayında mı (HTTP 200) doğrular; "yerelde üretildi ama sürümsüz adla yüklendi → 404" tuzağını yakalar |
 | `model_butunluk.py` | **AI model bütünlüğü** — SHA256 manifesti üret / dağıtılan kopyayı doğrula. Ağırlıklar tek kaynakta durur (`assets/models/ai_models`) ama sahaya **kopyalanarak** gider (`%LOCALAPPDATA%\PEMF Vet Client\ai_models`) |
 | `kart_tutarlilik_kapisi.py` | yayın ön denetimi — `firmware-uyum` kuralı ↔ manifest `firmware.stm32` tutarlılığı (Y322) |
 | `surum_notlari.py` | kullanıcıya görünen sürüm notları — iki dil, tek kaynak `docs/surum_notlari.json` |

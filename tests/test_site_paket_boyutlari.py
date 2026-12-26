@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """SİTE "TAHMİNİ İNDİRME" SAYISI GERÇEK PAKETLERLE UYUŞMUYORDU (denetim 2026-08-18).
 
-`apps/web` indirme sayfasındaki paket seçici (`PackageBuilder`) kullanıcıya
+`frontend/web` indirme sayfasındaki paket seçici (`PackageBuilder`) kullanıcıya
 "Tahmini indirme ≈ X GB" gösteriyor ve X'i `CLIENT_BASE_MB / 1024 + Σ profil.sizeGB` ile
 hesaplıyor. İki sayı da gerçeği yansıtmıyordu:
 
@@ -40,9 +40,9 @@ import pytest
 
 _KOK = Path(__file__).resolve().parent.parent
 _MANIFEST = _KOK / "assets" / "release" / "manifest.json"
-_SITE_CONFIG = _KOK / "apps/web" / "src" / "config.ts"
-_SITE_README = _KOK / "apps/web" / "README.md"
-_SITE_KATALOG = {d: _KOK / "apps/web" / "src" / "i18n" / d / "indirme.json" for d in ("tr", "en")}
+_SITE_CONFIG = _KOK / "frontend/web" / "src" / "config.ts"
+_SITE_README = _KOK / "frontend/web" / "README.md"
+_SITE_KATALOG = {d: _KOK / "frontend/web" / "src" / "i18n" / d / "indirme.json" for d in ("tr", "en")}
 
 #: Site sayıyı `toFixed(1)` ile gösterir → 0,05 GB yuvarlama payı + küçük paket dalgalanması.
 _GB_TOLERANS = 0.06
@@ -67,7 +67,7 @@ def manifest() -> dict:
 
 @pytest.fixture(scope="module")
 def site() -> str:
-    capraz.atla_yoksa("apps/web/src/config.ts", izlenen=True)  # D5-F: eski düz pytest.skip — ZORUNLU kipte DÜŞER
+    capraz.atla_yoksa("frontend/web/src/config.ts", izlenen=True)  # D5-F: eski düz pytest.skip — ZORUNLU kipte DÜŞER
     return _SITE_CONFIG.read_text(encoding="utf-8")
 
 
@@ -148,8 +148,8 @@ def test_KRITIK_windows_kurulum_dosyasi_boyutu_manifestle_uyusur(manifest, site)
 
 
 def test_KRITIK_site_README_kurulum_boyutu_manifestle_uyusur(manifest):
-    """`apps/web/README.md` launcher / client satırlarındaki "~N MB" de aynı eşikte (README "~3 MB NSIS launcher" diyordu)."""
-    capraz.atla_yoksa("apps/web/README.md", izlenen=True)
+    """`frontend/web/README.md` launcher / client satırlarındaki "~N MB" de aynı eşikte (README "~3 MB NSIS launcher" diyordu)."""
+    capraz.atla_yoksa("frontend/web/README.md", izlenen=True)
     gercek_mb = manifest["launcher"]["size"] / 2**20
     sayilar = [
         int(m.group(1))

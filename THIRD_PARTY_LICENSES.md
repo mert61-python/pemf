@@ -160,7 +160,7 @@ pakette bulunamayan satırlarda doğrulanmış sabit tablodan gelir.
 
 ### Arayüz, site, DEMA ve launcher (npm)
 
-Kaynak: `apps/ui/package-lock.json` + `apps/web/package-lock.json` + `dema-terapi-simülatörü/package-lock.json` + `launcher/app/package-lock.json` — her kilit dosyasındaki BÜTÜN çalışma-zamanı girdileri
+Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `frontend/dema-simulator/package-lock.json` + `launcher/app/package-lock.json` — her kilit dosyasındaki BÜTÜN çalışma-zamanı girdileri
 (geliştirme bağımlılıkları hariç; sürüm ve lisans kilit dosyasından). Küme derleme araçlarının bir kısmını da kapsar
 (fazla atıf güvenli taraftır). Çift lisanslı girdilerde (`A OR B`) izin veren seçenek kullanılır.
 

@@ -18,7 +18,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-FIKSTUR_DIZINI = Path(__file__).resolve().parents[1] / "apps" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
+FIKSTUR_DIZINI = (
+    Path(__file__).resolve().parents[1] / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
+)
 
 
 @pytest.fixture

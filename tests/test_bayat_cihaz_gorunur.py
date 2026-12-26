@@ -31,7 +31,7 @@ import pytest
 _KOK = Path(__file__).resolve().parent.parent
 _KURULUM_SQL = _KOK / "apps" / "backend" / "database" / "supabase_devices.sql"
 _CANLI_SQL = _KOK / "infra" / "supabase" / "resolve_device_bayat_gorunur.sql"
-_ISTEMCI_TS = _KOK / "apps" / "ui" / "src" / "services" / "deviceRegistry.ts"
+_ISTEMCI_TS = _KOK / "frontend" / "ui" / "src" / "services" / "deviceRegistry.ts"
 
 _BIRIM_SN = {
     "second": 1,
@@ -89,9 +89,9 @@ def _pencere_sn(govde: str) -> int:
 def _istemci_pencere_sn() -> int:
     """`deviceRegistry.ts` içindeki `STALE_MS` çarpımını hesapla.
 
-    ⚠️ ESKİ GEREKÇE GEÇERSİZ (tek depo, 2026-08-18): burada "`apps/ui/` AYRI bir depodur
+    ⚠️ ESKİ GEREKÇE GEÇERSİZ (tek depo, 2026-08-18): burada "`frontend/ui/` AYRI bir depodur
     (`pemf-frontend`) ve bu deponun CI checkout'unda BULUNMAZ" yazıyordu. `pemf-frontend`
-    tek depoya taşındı; `apps/ui/` artık checkout'ta VAR ve bu kapı CI'da GERÇEKTEN ÖLÇÜYOR
+    tek depoya taşındı; `frontend/ui/` artık checkout'ta VAR ve bu kapı CI'da GERÇEKTEN ÖLÇÜYOR
     (doğrulandı: atlanmıyor, PASSED). Atlama yolu yalnızca parçalı bir çalışma kopyası
     için duruyor — sessizce ölü kalmasın diye durumu böyle bıraktım, çünkü bu kapı
     hasta-görünür bir değişmezi kilitler: sunucu tazelik penceresi istemcinin `STALE_MS`inden
@@ -100,7 +100,7 @@ def _istemci_pencere_sn() -> int:
     import capraz
 
     # D5-F (K5-F P1): eskiden düz `pytest.skip` — İZLENEN ağaç; zorunlu kipte DÜŞER.
-    capraz.atla_yoksa("apps/ui/src/services/deviceRegistry.ts", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/services/deviceRegistry.ts", izlenen=True)
     ts = _ISTEMCI_TS.read_text(encoding="utf-8")
     m = re.search(r"const\s+STALE_MS\s*=\s*([0-9*\s]+);", ts)
     assert m, "istemcide STALE_MS bulunamadi (isim degistiyse bu kapi guncellenmeli)"

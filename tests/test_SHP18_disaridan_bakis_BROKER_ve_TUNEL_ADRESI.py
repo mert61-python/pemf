@@ -5,7 +5,7 @@
     (STM seri hatta; ESP STOP'u `devre_disi`, D1.98). DÜZELTME: gözetim broker'ı yalnız ESP açıkken başlatır (`ensure_running`); ayar
     dosyası deps katmanında (K8) — DOKUNULMAZ.
 (b) `/api/health` (anahtarsız) eşleşmemiş LAN istemcisine cihazın TÜNEL (internet) adresini veriyordu; telefon tünel adresini buluttan alır
-    (`getRemoteUrlForDevice`), sağlıktaki alanı hiçbir istemci okumuyor (ölçüldü: apps/ui, launcher). DÜZELTME: `tunnelUrl` yalnız cihazın
+    (`getRemoteUrlForDevice`), sağlıktaki alanı hiçbir istemci okumuyor (ölçüldü: frontend/ui, launcher). DÜZELTME: `tunnelUrl` yalnız cihazın
     kendi ekranına (loopback) — `/api/discovery` de aynı. KALANLAR (bilinçli): `deviceId` (K2: keşif / yanlış-cihaz koruması / anahtar
     halkası; 2.4.2 telefonları bunu bekliyor) ve `localIp` (tünelden bağlı telefon aynı Wi-Fi'de LAN'a bununla geçer).
 GERÇEK: `HeadlessCore.start_headless_services` (hizmet sınıfları kayıtçı — gerçekleri 1883 / 5051 / 5353 dinler), uç (TestClient).

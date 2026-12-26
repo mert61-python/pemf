@@ -291,7 +291,7 @@ def test_KRITIK_arayuz_fiksturu_GERCEK_retention_yanitiyla_AYNI(o, api_istemcisi
     _hasta(o)
     r = api_istemcisi.get("/api/settings/retention")
     beklenen = {"durum": r.status_code, "govde": r.json()}
-    f = Path(__file__).resolve().parents[1] / "apps" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
+    f = Path(__file__).resolve().parents[1] / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
     f = f / "retentionAnonim.D254.json"
     if os.environ.get("D254_FIKSTUR_YAZ") == "1":
         f.write_text(json.dumps(beklenen, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

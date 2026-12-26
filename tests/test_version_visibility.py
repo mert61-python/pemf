@@ -220,8 +220,8 @@ def test_KRITIK_site_APK_surumu_versions_json_ile_AYNI():
 
     (Bu boşluk mutasyon testiyle bulundu: `androidVersion`ı uydurma bir sürüme çevirmek site
     testlerinin HİÇBİRİNİ kırmıyordu.)"""
-    cfg = KOK / "apps/web" / "src" / "config.ts"
-    capraz.atla_yoksa("apps/web/src/config.ts", izlenen=True)  # D5-F: eski düz pytest.skip — ZORUNLU kipte DÜŞER
+    cfg = KOK / "frontend/web" / "src" / "config.ts"
+    capraz.atla_yoksa("frontend/web/src/config.ts", izlenen=True)  # D5-F: eski düz pytest.skip — ZORUNLU kipte DÜŞER
     beklenen = json.loads((KOK / "versions.json").read_text(encoding="utf-8"))["mobile"]["name"]
     m = re.search(r"androidVersion:\s*'([^']+)'", cfg.read_text(encoding="utf-8"))
     assert m, "site config'inde androidVersion bulunamadı"

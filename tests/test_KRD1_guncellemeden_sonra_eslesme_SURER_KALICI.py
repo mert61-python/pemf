@@ -2,7 +2,7 @@
 """KRD-1 KALICI KAPI (istem 136 G1; sahip 21-12: "her güncellemede böyle mi olacak, kullanıcı dostu değil") — uygulama / paket
 güncellemesinden sonra EŞLEŞME SÜRER. Yayın öncesi koşar (her tam süit; CI).
 
-Backend yarısı (telefon yarısı: apps/ui `discovery.R4A4_KRD1.anahtarHalkasi.test.ts` — halka / anahtar / kimlik depolama adları + eski
+Backend yarısı (telefon yarısı: frontend/ui `discovery.R4A4_KRD1.anahtarHalkasi.test.ts` — halka / anahtar / kimlik depolama adları + eski
 tek yuvanın göçü):
 - eşleştirme kaydı (`eslesmis_cihazlar.json`) ve cihaz Wi-Fi'si (`hotspot.json`) VERİ KÖKÜNDE / ProgramData'da durur, güncellemenin
   değiştirdiği paket köklerinde (kurulum kökünün `runtime` ağacı — takasla değişir; `make_base_zip.APP_ROOTS` + `ADD_SCRIPTS` onun içinde)

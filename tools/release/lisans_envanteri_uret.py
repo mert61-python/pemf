@@ -49,9 +49,9 @@ _NPM_BASLIGI = "### Arayüz, site, DEMA ve launcher (npm)"
 #: ⚠️ Kilitteki "çalışma-zamanı" kümesi derleme araçlarının bir kısmını da (metro, babel …) kapsar — fazla atıf güvenli taraftır.
 #: Anahtar = tabloda "Kullanan" sütununa yazılan yüzey adı.
 _NPM_KILITLERI = {
-    "arayüz": KOK / "apps" / "ui" / "package-lock.json",
-    "site": KOK / "apps" / "web" / "package-lock.json",
-    "DEMA": KOK / "dema-terapi-simülatörü" / "package-lock.json",
+    "arayüz": KOK / "frontend" / "ui" / "package-lock.json",
+    "site": KOK / "frontend" / "web" / "package-lock.json",
+    "DEMA": KOK / "frontend" / "dema-simulator" / "package-lock.json",
     "launcher": KOK / "launcher" / "app" / "package-lock.json",
 }
 
@@ -625,7 +625,7 @@ def _lgpl_bolumu() -> str:
     )
 
 
-#: S-OF.2 / S-OF.5 (sahip 28-11 "önerdiğinle devam"): LGPL yazılı kaynak kodu teklifi — künye `apps/ui/src/config/firma.ts` ile AYNI
+#: S-OF.2 / S-OF.5 (sahip 28-11 "önerdiğinle devam"): LGPL yazılı kaynak kodu teklifi — künye `frontend/ui/src/config/firma.ts` ile AYNI
 #: (kapı: tests/test_OF1_LGPL_kaynak_teklifi_FIRMA_kunyesiyle_ayni.py). Teklif LGPL-2.1 §6(c) / LGPL-3.0 §4(d) ile uyumlu: kaynak, tablodaki
 #: bağlantılarda; ayrıca talep üzerine en az üç yıl, gönderim maliyetini aşmayan bedelle.
 TEKLIF_UNVAN = "İBİA Teknoloji Ltd. Şti."

@@ -193,17 +193,19 @@ def test_betik_SSID_i_hala_tasiyor():
 def test_KRITIK_arayuzde_KABLOSUZ_BAGLANTI_satiri_VAR():
     """Hotspot kapalıyken 6-8 bobinleri sessizce bağlanamıyordu; `hotspotActive` çekiliyor ama
     HİÇ GÖSTERİLMİYORDU. Arıza görünür olmalı."""
-    # ⚠️ `apps/ui/` (Expo mobil) AYRI projedir ve bu depoda izlenmez → CI'da dosya YOKTUR ve test
+    # ⚠️ `frontend/ui/` (Expo mobil) AYRI projedir ve bu depoda izlenmez → CI'da dosya YOKTUR ve test
     # `FileNotFoundError` ile düşerdi (2026-08-12). Atlanır; `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`
     # ile atlama yasaklanabilir. Bu dosyanın hotspot davranış testleri depo içidir, koşar.
-    s = capraz.oku("apps/ui/src/components/domain/GatewayStatusPanel.tsx")
+    s = capraz.oku("frontend/ui/src/components/domain/GatewayStatusPanel.tsx")
     # I18N: etiket kataloğa taşındı — ölçüt GEVŞEMEDİ, yer değiştirdi (kaynak anahtarı kullanıyor + TR birebir "Kablosuz Bağlantı" + EN dolu).
     # İşlev içinde içe aktarım: meta kapılar (D404) asgari ağaca yalnız capraz.py + c_soyucu.py kopyalar (dosya yoksa yukarıda atlanır).
     import i18n_yardimci as iy
 
     anahtar = "ayarlar.sistemDurumu.kablosuzBaglanti"
     # Y231 (BE 3b · sahip 31.10): satır adı ne olduğunu söyler — "Kablosuz Bağlantı" → "Cihaz Wi-Fi'si (PEMF-Gateway)".
-    iy.metin_kapisi("apps/ui/src/components/domain/GatewayStatusPanel.tsx", anahtar, "Cihaz Wi-Fi'si (PEMF-Gateway)")
+    iy.metin_kapisi(
+        "frontend/ui/src/components/domain/GatewayStatusPanel.tsx", anahtar, "Cihaz Wi-Fi'si (PEMF-Gateway)"
+    )
     assert "gwInfo.hotspotActive" in s, "satir hotspotActive'e BAGLI degil (olu gosterge)"
     # Bağlantı yokken bayat "Aktif" göstermemeli (panelin genel kuralı).
     kesit = s[s.index(anahtar) - 200 : s.index(anahtar) + 300]

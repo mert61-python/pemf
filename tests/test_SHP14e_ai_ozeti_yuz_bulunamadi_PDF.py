@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """SHP-14 e (istem 136B G5b-4a) — AI analiz PDF'inin "Sonuç" satırı yüz bulunamayan FGS kaydında "FGS null/10 (Kedi yüzü tespit
 edilemedi)" yazmaz: eski kayıt özeti ve yeni TR veri özeti ("Kedi yüzü bulunamadı") istek dilindeki tek iletiye çevrilir; öteki özetler
-AYNEN (veri). Arayüz eşi `apps/ui/src/utils/aiOzetGosterimi.ts` (AI Geçmişi + son analiz şeridi).
+AYNEN (veri). Arayüz eşi `frontend/ui/src/utils/aiOzetGosterimi.ts` (AI Geçmişi + son analiz şeridi).
 """
 
 from __future__ import annotations

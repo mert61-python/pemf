@@ -19,18 +19,18 @@ from pathlib import Path
 
 def _kok() -> Path:
     for p in Path(__file__).resolve().parents:
-        if (p / "launcher" / "i18n" / "en.json").is_file() and (p / "apps" / "ui").is_dir():
+        if (p / "launcher" / "i18n" / "en.json").is_file() and (p / "frontend" / "ui").is_dir():
             return p
     raise AssertionError("depo kökü bulunamadı")
 
 
 KOK = _kok()
 EN_KATALOGLAR = [
-    *sorted((KOK / "apps/ui/src/i18n/en").glob("*.json")),
-    *sorted((KOK / "apps/web/src/i18n/en").glob("*.json")),
+    *sorted((KOK / "frontend/ui/src/i18n/en").glob("*.json")),
+    *sorted((KOK / "frontend/web/src/i18n/en").glob("*.json")),
     KOK / "apps/backend/i18n/en.json",
     KOK / "launcher/i18n/en.json",
-    KOK / "dema-terapi-simülatörü/src/i18n/en.json",
+    KOK / "frontend/dema-simulator/src/i18n/en.json",
 ]
 #: "petri" sözcüğü modül kısa adı olarak (ardından tekil kap / çap gelmiyorsa).
 PETRI_KISA = re.compile(r"(?i)\bpetri\b(?!\s+(?:dish|dishes|diameter)\b)")

@@ -4,7 +4,7 @@
 
 OLCULEN ARIZA. Kok `.gitignore` Python paketleme ciktilari icin `lib/` satiri tasiyordu.
 Gitignore'da EGIK CIZGI ICERMEYEN bir desen HER DIZIN DERINLIGINDE eslesir — yani kural
-`apps/web/src/lib/` klasorunu de kapsiyordu. O klasordeki ESKI dosyalar kural eklenmeden
+`frontend/web/src/lib/` klasorunu de kapsiyordu. O klasordeki ESKI dosyalar kural eklenmeden
 once izlendigi icin sorun GORUNMUYORDU; ama sonradan eklenen her YENI kaynak dosya
 (`authHatalari.ts`, `jeton.ts`, `planFiyat.ts`) commit'e SESSIZCE girmiyordu.
 
@@ -28,9 +28,9 @@ _KOK = Path(__file__).resolve().parents[1]
 
 # Kaynak agaclari + o agacta kaynak sayilan uzantilar.
 _AGACLAR = {
-    "apps/web/src": (".ts", ".tsx", ".css"),
-    "apps/web/api": (".ts",),
-    "apps/ui/src": (".ts", ".tsx"),
+    "frontend/web/src": (".ts", ".tsx", ".css"),
+    "frontend/web/api": (".ts",),
+    "frontend/ui/src": (".ts", ".tsx"),
     "apps/backend": (".py", ".sql"),
     "backend/server/scripts": (".ps1",),
     "tools": (".py", ".ps1", ".cjs", ".json", ".spec", ".iss"),
@@ -110,8 +110,8 @@ def test_KARSIT_KANIT_uretim_ciktisi_HALA_yoksayiliyor():
     """Asiri-genisleme korumasi: kapiyi gecmenin ucuz yolu `.gitignore`u bosaltmaktir; o zaman
     node_modules/dist/__pycache__ depoya girer. Bunlarin yoksayildigini ayrica dogrula."""
     ornekler = [
-        "apps/web/node_modules/x.js",
-        "apps/web/dist/index.html",
+        "frontend/web/node_modules/x.js",
+        "frontend/web/dist/index.html",
         "apps/backend/servers/__pycache__/x.pyc",
     ]
     yoksayilan = _check_ignore(ornekler)

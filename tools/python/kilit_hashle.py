@@ -337,9 +337,9 @@ def surum_denetle(y: dict[str, Path]) -> list[str]:
 _NPM = (rb'"integrity": "([^"]+)"', rb'"resolved": "')
 _CARGO = (rb'(?m)^checksum = "([0-9a-f]{64})"', rb"(?m)^source = ")
 EK_KILITLER = (
-    ("npm-ui", "apps/ui/package-lock.json", *_NPM),
-    ("npm-web", "apps/web/package-lock.json", *_NPM),
-    ("npm-dema", "dema-terapi-simülatörü/package-lock.json", *_NPM),
+    ("npm-ui", "frontend/ui/package-lock.json", *_NPM),
+    ("npm-web", "frontend/web/package-lock.json", *_NPM),
+    ("npm-dema", "frontend/dema-simulator/package-lock.json", *_NPM),
     ("cargo-launcher", "launcher/Cargo.lock", *_CARGO),
 )
 

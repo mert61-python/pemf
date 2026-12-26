@@ -121,7 +121,7 @@ def test_KRITIK_INC_C27_C31_kaldirma_sorusundaki_SILME_yolu_uygulamadaki_GERCEK_
     geçerli yol (kaldırma bitince gösterilen veri klasörü), SONRA "Veteriner profilinde:" sayılan ÜÇ türün ÜÇ yolu."""
 
     def kat(ad):
-        return json.loads((KOK / "apps" / "ui" / "src" / "i18n" / dil / f"{ad}.json").read_text(encoding="utf-8"))
+        return json.loads((KOK / "frontend" / "ui" / "src" / "i18n" / dil / f"{ad}.json").read_text(encoding="utf-8"))
 
     k, h, a = kat("kabuk"), kat("hasta"), kat("ai")
     sec = h["liste"]["sec"]
@@ -162,7 +162,7 @@ def test_KRITIK_INC_C27_C31_kaldirma_sorusundaki_SILME_yolu_uygulamadaki_GERCEK_
     assert yerler == sorted(yerler) and metin.endswith(soru), f"sıra bozuk {yerler}: {metin}"
     # yol gerçekten böyle: üç ekranda da silme düğmesi aynı 'Seç' anahtarını kullanan seçim kipinde
     ekranlar = {
-        ad: (KOK / "apps" / "ui" / "src" / "screens" / f"{ad}.tsx").read_text(encoding="utf-8")
+        ad: (KOK / "frontend" / "ui" / "src" / "screens" / f"{ad}.tsx").read_text(encoding="utf-8")
         for ad in ("PatientScreen", "TreatmentHistoryScreen", "AiHistoryScreen")
     }
     for ad, kaynak in ekranlar.items():
@@ -173,5 +173,5 @@ def test_KRITIK_INC_C27_C31_kaldirma_sorusundaki_SILME_yolu_uygulamadaki_GERCEK_
     seans_ekrani = ekranlar["TreatmentHistoryScreen"]
     cubuk = seans_ekrani[seans_ekrani.index("<SecimCubugu") :]
     assert "silEtiketi" not in cubuk[: cubuk.index("/>")]
-    ortak = (KOK / "apps" / "ui" / "src" / "components" / "ui" / "SecimCubugu.tsx").read_text(encoding="utf-8")
+    ortak = (KOK / "frontend" / "ui" / "src" / "components" / "ui" / "SecimCubugu.tsx").read_text(encoding="utf-8")
     assert 'silEtiketi ?? t("kabuk.secim.seciliSil")' in ortak and 't("kabuk.secim.tumunuSec")' in ortak

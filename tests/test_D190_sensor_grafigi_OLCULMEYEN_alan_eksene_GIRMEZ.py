@@ -10,7 +10,7 @@ YOK) taşıyor. Arayüz `measuredFields`i geçmişe taşımadığı için grafik
 
 Bu dosya arayüz kapısının GİRDİSİNİ gerçek yoldan üretir: firmware satırı (`STM_TELE: …`) → GERÇEK ayrıştırıcı
 (`HeadlessCore._parse_stm_tele`) → GERÇEK olay işleyicisi (`_handle_backend_event`) → yakalanan `sensor_data` yayınları.
-Fikstür `apps/ui/src/components/visual/__tests__/__fixtures__/sensorGrafigi.D190.ws.json`; bayatlarsa
+Fikstür `frontend/ui/src/components/visual/__tests__/__fixtures__/sensorGrafigi.D190.ws.json`; bayatlarsa
 `test_arayuz_fiksturu_GERCEK_yayinlarla_AYNI` KIRMIZI (yeniden üret: `D190_FIKSTUR_YAZ=1`). Zaman damgaları sıra
 numarasına sabitlenir (yalnız sıralama anlamlı).
 """
@@ -27,7 +27,15 @@ from akim_olcumu_aparati import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: ak
 
 _KOK = Path(__file__).resolve().parents[1]
 _FIKSTUR = (
-    _KOK / "apps" / "ui" / "src" / "components" / "visual" / "__tests__" / "__fixtures__" / "sensorGrafigi.D190.ws.json"
+    _KOK
+    / "frontend"
+    / "ui"
+    / "src"
+    / "components"
+    / "visual"
+    / "__tests__"
+    / "__fixtures__"
+    / "sensorGrafigi.D190.ws.json"
 )
 _ALANLAR = ("objectTemp", "ambientTemp", "magneticMt", "currentA")
 

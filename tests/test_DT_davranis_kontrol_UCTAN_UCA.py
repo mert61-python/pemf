@@ -5,7 +5,7 @@
 SAHİP (05-12): "yüzde 100 testli olduğu halde kontrol tabındaki o bug nasıl oldu test yakalamıyor mu bobinlerin değerlerinin
 karta gitmediğini". KT1'in kök nedeni: Başlat kart değerlerini HİÇ okumuyordu; testler "kod ne yapıyor"a göre yazılmıştı.
 
-ORTAK SÖZLEŞME: `apps/ui/src/screens/__tests__/__fixtures__/davranis/<akış>.json` — jest yarısı (`DT-ControlScreen-davranis-
+ORTAK SÖZLEŞME: `frontend/ui/src/screens/__tests__/__fixtures__/davranis/<akış>.json` — jest yarısı (`DT-ControlScreen-davranis-
 sozlesmesi.test.tsx`) ekrana GİRDİ'yi yazar ve gönderilen gövdenin `istek.govde`ye eşit olduğunu; bu dosya AYNI gövdenin GERÇEK
 uçtan geçip karta `kart` alanlarıyla yazıldığını sınar. Beklenen değerler kullanıcı gözüyle (sahip kararları), koddan DEĞİL.
 

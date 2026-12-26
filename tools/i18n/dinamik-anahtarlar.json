@@ -19,7 +19,7 @@
   },
   {
    "yuzey": "site",
-   "dosya": "apps/web/src/components/Header.tsx",
+   "dosya": "frontend/web/src/components/Header.tsx",
    "ifade": "t(n.anahtar)",
    "onek": "",
    "degerler": ["ortak.nav.ozellikler", "ortak.nav.fiyatlandirma", "ortak.nav.indir", "ortak.nav.destek"],
@@ -27,7 +27,7 @@
   },
   {
    "yuzey": "site",
-   "dosya": "apps/web/src/components/Footer.tsx",
+   "dosya": "frontend/web/src/components/Footer.tsx",
    "ifade": "t(n.anahtar)",
    "onek": "",
    "degerler": ["ortak.nav.ozellikler", "ortak.nav.fiyatlandirma", "ortak.nav.indir", "ortak.nav.destek"],
@@ -35,7 +35,7 @@
   },
   {
    "yuzey": "site",
-   "dosya": "apps/web/src/pages/NotFound.tsx",
+   "dosya": "frontend/web/src/pages/NotFound.tsx",
    "ifade": "t(n.anahtar)",
    "onek": "",
    "degerler": ["ortak.nav.ozellikler", "ortak.nav.fiyatlandirma", "ortak.nav.indir", "ortak.nav.destek"],
@@ -43,7 +43,7 @@
   },
   {
    "yuzey": "site",
-   "dosya": "apps/web/src/pages/Home.tsx",
+   "dosya": "frontend/web/src/pages/Home.tsx",
    "ifade": "t(BRAND.sloganAnahtari)",
    "onek": "",
    "degerler": ["ana.slogan"],
@@ -51,7 +51,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/components/domain/aipro/OdakOzeti.tsx",
+   "dosya": "frontend/ui/src/components/domain/aipro/OdakOzeti.tsx",
    "ifade": "t(`ai.pro.onay.odak.kip.${k}`)",
    "onek": "ai.pro.onay.odak.kip.",
    "degerler": ["KUYUCUK", "TUM_PETRI"],
@@ -59,7 +59,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/components/domain/aipro/OdakOzeti.tsx",
+   "dosya": "frontend/ui/src/components/domain/aipro/OdakOzeti.tsx",
    "ifade": "t(`ai.pro.onay.odak.amac.${a}`)",
    "onek": "ai.pro.onay.odak.amac.",
    "degerler": ["odakli", "en_yuksek"],
@@ -67,7 +67,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/screens/AiHubScreen.tsx",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
    "ifade": "i18n.t(k as never)",
    "onek": "",
    "degerler": ["ai.hastalik.form.ates", "ai.hastalik.form.kilo", "ai.hastalik.form.nabiz", "ai.hastalik.ozellik.atesSemptom", "ai.hastalik.ozellik.burunAkintisi", "ai.hastalik.ozellik.deriLezyonu", "ai.hastalik.ozellik.gozAkintisi", "ai.hastalik.ozellik.halsizlik", "ai.hastalik.ozellik.hapsirik", "ai.hastalik.ozellik.istahKaybi", "ai.hastalik.ozellik.kiloKaybi", "ai.hastalik.ozellik.sikayetSuresi", "ai.hastalik.ozellik.topallama", "ai.hastalik.ozellik.zorSolunum", "ai.hastalik.semptom.dehidrasyon", "ai.hastalik.semptom.ishal", "ai.hastalik.semptom.kusma", "ai.hastalik.semptom.oksuruk", "hasta.form.yasEtiketi"],
@@ -75,7 +75,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/screens/AiHubScreen.tsx",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
    "ifade": "t(a.etiket as never)",
    "onek": "",
    "degerler": ["ai.petri.ayar.kuyuSkorEsigi.etiket", "ai.petri.ayar.kuyuSkorEsigi.ipucu", "ai.petri.ayar.resizeMax.etiket", "ai.petri.ayar.resizeMax.ipucu"],
@@ -83,7 +83,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/screens/AiHubScreen.tsx",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
    "ifade": "t(a.ipucu as never)",
    "onek": "",
    "degerler": ["ai.petri.ayar.kuyuSkorEsigi.etiket", "ai.petri.ayar.kuyuSkorEsigi.ipucu", "ai.petri.ayar.resizeMax.etiket", "ai.petri.ayar.resizeMax.ipucu"],
@@ -91,7 +91,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/screens/AiHubScreen.tsx",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
    "ifade": "i18n.t(e.label as never)",
    "onek": "",
    "degerler": ["ai.ckd.alan.al", "ai.ckd.alan.ane", "ai.ckd.alan.appet", "ai.ckd.alan.ba", "ai.ckd.alan.bgr", "ai.ckd.alan.bp", "ai.ckd.alan.bu", "ai.ckd.alan.cad", "ai.ckd.alan.dm", "ai.ckd.alan.hemo", "ai.ckd.alan.htn", "ai.ckd.alan.pc", "ai.ckd.alan.pcc", "ai.ckd.alan.pcv", "ai.ckd.alan.pe", "ai.ckd.alan.pot", "ai.ckd.alan.rbc", "ai.ckd.alan.rc", "ai.ckd.alan.sc", "ai.ckd.alan.sg", "ai.ckd.alan.sod", "ai.ckd.alan.su", "ai.ckd.alan.wc", "hasta.form.yasEtiketi"],
@@ -99,7 +99,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/screens/AiHubScreen.tsx",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
    "ifade": "t(label as never)",
    "onek": "",
    "degerler": ["ai.ckd.alan.al", "ai.ckd.alan.ane", "ai.ckd.alan.appet", "ai.ckd.alan.ba", "ai.ckd.alan.bgr", "ai.ckd.alan.bp", "ai.ckd.alan.bu", "ai.ckd.alan.cad", "ai.ckd.alan.dm", "ai.ckd.alan.hemo", "ai.ckd.alan.htn", "ai.ckd.alan.pc", "ai.ckd.alan.pcc", "ai.ckd.alan.pcv", "ai.ckd.alan.pe", "ai.ckd.alan.pot", "ai.ckd.alan.rbc", "ai.ckd.alan.rc", "ai.ckd.alan.sc", "ai.ckd.alan.sg", "ai.ckd.alan.sod", "ai.ckd.alan.su", "ai.ckd.alan.wc", "hasta.form.yasEtiketi"],
@@ -107,7 +107,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/screens/AiHubScreen.tsx",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
    "ifade": "t(lbl as never)",
    "onek": "",
    "degerler": ["ai.ckd.secenek.anormal", "ai.ckd.secenek.evet", "ai.ckd.secenek.hayir", "ai.ckd.secenek.iyi", "ai.ckd.secenek.kotu", "ai.ckd.secenek.normal", "ai.ckd.secenek.var", "ai.ckd.secenek.yok"],
@@ -115,7 +115,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/screens/AiHubScreen.tsx",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
    "ifade": "return k ? i18n.t(k as never) : sinif;",
    "onek": "",
    "degerler": ["ai.ses.sinif.agri", "ai.ses.sinif.anneCagrisi", "ai.ses.sinif.avModu", "ai.ses.sinif.ciftlesme", "ai.ses.sinif.dinlenme", "ai.ses.sinif.kavga", "ai.ses.sinif.kizgin", "ai.ses.sinif.mutlu", "ai.ses.sinif.savunma", "ai.ses.sinif.uyari"],
@@ -123,7 +123,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/screens/AiHubScreen.tsx",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
    "ifade": "return k ? i18n.t(k as never) : ad;",
    "onek": "",
    "degerler": ["ai.ct.sinif.tas", "ai.ct.sinif.bobrek", "ai.ct.sinif.kist"],
@@ -131,7 +131,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/screens/AiHubScreen.tsx",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
    "ifade": "return k ? i18n.t(k as never) : derece;",
    "onek": "",
    "degerler": ["ai.patoloji.derece.g0", "ai.patoloji.derece.g1", "ai.patoloji.derece.g2", "ai.patoloji.derece.g3", "ai.patoloji.derece.g4"],
@@ -139,7 +139,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/screens/AiHubScreen.tsx",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
    "ifade": "return k ? i18n.t(k as never) : organ;",
    "onek": "",
    "degerler": ["ai.organ.ad.akciger_sag", "ai.organ.ad.akciger_sol", "ai.organ.ad.bagirsak", "ai.organ.ad.bobrek", "ai.organ.ad.dalak", "ai.organ.ad.kalp", "ai.organ.ad.karaciger", "ai.organ.ad.mesane", "ai.organ.ad.mide", "ai.organ.ad.pankreas"],
@@ -147,7 +147,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/screens/AiHubScreen.tsx",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
    "ifade": "t(g.ad as never)",
    "onek": "",
    "degerler": ["ai.modul.segmentasyon.ad", "ai.scratch.galeri.analiz.ad", "ai.scratch.galeri.input.ad", "ai.scratch.galeri.kapanma.ad", "ai.scratch.galeri.overlay.ad", "ai.scratch.galeri.panel.ad", "ai.scratch.galeri.xai.ad"],
@@ -155,7 +155,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/screens/AiHubScreen.tsx",
+   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
    "ifade": "t(seciliGorsel.not as never)",
    "onek": "",
    "degerler": ["ai.scratch.galeri.analiz.not", "ai.scratch.galeri.input.not", "ai.scratch.galeri.kapanma.not", "ai.scratch.galeri.overlay.not", "ai.scratch.galeri.panel.not", "ai.scratch.galeri.seg.not", "ai.scratch.galeri.xai.not"],
@@ -163,7 +163,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/utils/aiDetail.ts",
+   "dosya": "frontend/ui/src/utils/aiDetail.ts",
    "ifade": "i18n.t(anahtar as never, lng ? { lng } : {})",
    "onek": "",
    "degerler": ["ai.etiket.E_avg", "ai.etiket.E_cancer", "ai.etiket.E_healthy", "ai.etiket.active", "ai.etiket.area", "ai.etiket.area_mm2", "ai.etiket.calibrated", "ai.etiket.cancer_reasons", "ai.etiket.cat_count", "ai.etiket.cell_area_mean", "ai.etiket.cell_area_median", "ai.etiket.centroid_cabin_cm", "ai.etiket.class", "ai.etiket.class_counts", "ai.etiket.class_name", "ai.etiket.classes", "ai.etiket.closure", "ai.etiket.closure_pct", "ai.etiket.closure_uyari", "ai.etiket.conf", "ai.etiket.confidence", "ai.etiket.coord_frame", "ai.etiket.counts", "ai.etiket.coverage_ratio", "ai.etiket.detected", "ai.etiket.detections", "ai.etiket.device", "ai.etiket.disease", "ai.etiket.driven", "ai.etiket.durationMin", "ai.etiket.duty", "ai.etiket.eField", "ai.etiket.eylem", "ai.etiket.fgs_score", "ai.etiket.fgs_total", "ai.etiket.freq", "ai.etiket.gap_area_mm2", "ai.etiket.grade", "ai.etiket.healthy_regions", "ai.etiket.inference_ms", "ai.etiket.label", "ai.etiket.localized", "ai.etiket.low_confidence", "ai.etiket.max_gap_um", "ai.etiket.mean_gap_um", "ai.etiket.method", "ai.etiket.mm_per_px", "ai.etiket.n_cancer", "ai.etiket.n_cancer_pixels", "ai.etiket.n_cells", "ai.etiket.n_detections", "ai.etiket.n_healthy", "ai.etiket.n_masks", "ai.etiket.n_organs", "ai.etiket.n_patients", "ai.etiket.n_tumor", "ai.etiket.n_wells", "ai.etiket.n_wells_cancer", "ai.etiket.name", "ai.etiket.nokta_gorunurlugu_dogrulanmadi", "ai.etiket.note", "ai.etiket.organ", "ai.etiket.organId", "ai.etiket.organName", "ai.etiket.organ_name", "ai.etiket.organs", "ai.etiket.pain", "ai.etiket.pain_level", "ai.etiket.pemf_gecerli", "ai.etiket.pemf_kapisi", "ai.etiket.pemf_source", "ai.etiket.pemf_valid", "ai.etiket.perCoil", "ai.etiket.phase", "ai.etiket.pixel_mm", "ai.etiket.pose_type", "ai.etiket.prediction", "ai.etiket.predictions", "ai.etiket.prob", "ai.etiket.prob_KIRC", "ai.etiket.probDiger", "ai.etiket.prob_pct", "ai.etiket.probabilities", "ai.etiket.probability", "ai.etiket.recommendation", "ai.etiket.reliability", "ai.etiket.reliable", "ai.etiket.remainingSec", "ai.etiket.result", "ai.etiket.results", "ai.etiket.risk", "ai.etiket.risk_level", "ai.etiket.score_mean", "ai.etiket.score_min", "ai.etiket.scratch_yonu", "ai.etiket.sessionActive", "ai.etiket.severity", "ai.etiket.source", "ai.etiket.stage", "ai.etiket.summary", "ai.etiket.surulebilir", "ai.etiket.target", "ai.etiket.top_1_class", "ai.etiket.top_1_prob", "ai.etiket.top_2_class", "ai.etiket.top_2_prob", "ai.etiket.top_3_class", "ai.etiket.top_3_prob", "ai.etiket.top_k", "ai.etiket.top_probability", "ai.etiket.tumor_id", "ai.etiket.tumor_regions", "ai.etiket.tumors", "ai.etiket.uyari", "ai.etiket.warnings", "ai.etiket.well_id", "ai.etiket.wells", "ai.girdi.audio", "ai.girdi.clinical", "ai.girdi.csv", "ai.girdi.form", "ai.girdi.image", "ai.deger.abnormal", "ai.deger.akciger_sag", "ai.deger.akciger_sol", "ai.deger.angry", "ai.deger.aruco", "ai.deger.aruco_pnp", "ai.deger.bagirsak", "ai.deger.bobrek", "ai.deger.cabin_aruco", "ai.deger.cabin_cst_phantom_box", "ai.deger.cabin_placement", "ai.deger.cancer", "ai.deger.ckd", "ai.deger.coil_ring", "ai.deger.conjunctivitis", "ai.deger.cst_phantom_box", "ai.deger.cyst", "ai.deger.dalak", "ai.deger.defence", "ai.deger.dorsal", "ai.deger.feline_asthma", "ai.deger.feline_calicivirus", "ai.deger.feline_chlamydiosis", "ai.deger.feline_herpesvirus", "ai.deger.feline_immunodeficiency_virus", "ai.deger.feline_infectious_peritonitis", "ai.deger.feline_leukemia_virus", "ai.deger.feline_panleukopenia", "ai.deger.feline_renal_disease", "ai.deger.fighting", "ai.deger.frontal", "ai.deger.fungal_infection", "ai.deger.gastroenteritis", "ai.deger.grade0", "ai.deger.grade1", "ai.deger.grade2", "ai.deger.grade3", "ai.deger.grade4", "ai.deger.happy", "ai.deger.healthy", "ai.deger.huntingmind", "ai.deger.hyperthyroidism", "ai.deger.idle", "ai.deger.inflammatory_bowel_disease", "ai.deger.intestinal_parasites", "ai.deger.kalp", "ai.deger.karaciger", "ai.deger.kidney", "ai.deger.kidney_cyst", "ai.deger.kidney_stone", "ai.deger.kirc", "ai.deger.kutu_butun", "ai.deger.lateral", "ai.deger.mating", "ai.deger.mesane", "ai.deger.mide", "ai.deger.mild", "ai.deger.mild_pain", "ai.deger.moderate", "ai.deger.moderate_pain", "ai.deger.mothercall", "ai.deger.negative", "ai.deger.no", "ai.deger.no_pain", "ai.deger.none", "ai.deger.normal", "ai.deger.notckd", "ai.deger.oblique", "ai.deger.other", "ai.deger.paining", "ai.deger.pancreatitis", "ai.deger.pankreas", "ai.deger.petri_diameter", "ai.deger.phantom_layout", "ai.deger.phantom_length", "ai.deger.pixel", "ai.deger.placement", "ai.deger.plate", "ai.deger.plate_grid", "ai.deger.positive", "ai.deger.resting", "ai.deger.ringworm", "ai.deger.running", "ai.deger.severe", "ai.deger.severe_pain", "ai.deger.sphinx", "ai.deger.standing", "ai.deger.stone", "ai.deger.stopped", "ai.deger.tumor", "ai.deger.unknown", "ai.deger.updated", "ai.deger.upper_respiratory_infection", "ai.deger.warning", "ai.deger.yes"],
@@ -171,7 +171,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/utils/takipSerisi.ts",
+   "dosya": "frontend/ui/src/utils/takipSerisi.ts",
    "ifade": "i18n.t(olcut.etiket as never)",
    "onek": "",
    "degerler": ["ai.pro.metrik.guven", "ai.pro.profil.fantom.hedefEtiketi", "ai.pro.profil.petri.hedefEtiketi", "ai.scratch.galeri.kapanma.ad"],
@@ -179,7 +179,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/components/domain/SessionDetailModal.tsx",
+   "dosya": "frontend/ui/src/components/domain/SessionDetailModal.tsx",
    "ifade": "i18n.t(anahtar as never)",
    "onek": "",
    "degerler": ["seans.durum.aborted_recovered", "seans.durum.active", "seans.durum.canceled", "seans.durum.cancelled", "seans.durum.completed", "seans.durum.error", "seans.durum.failed", "seans.durum.in_progress", "seans.durum.interrupted", "seans.durum.pending", "seans.durum.running", "seans.durum.stopped", "seans.durum.success"],
@@ -187,7 +187,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/utils/seansSatiri.ts",
+   "dosya": "frontend/ui/src/utils/seansSatiri.ts",
    "ifade": "i18n.t(anahtar as never)",
    "onek": "",
    "degerler": ["seans.durum.aborted_due_to_power", "seans.durum.aborted_recovered", "seans.durum.active", "seans.durum.canceled", "seans.durum.cancelled", "seans.durum.completed", "seans.durum.emergency_stopped", "seans.durum.error", "seans.durum.failed", "seans.durum.hardware_rejected", "seans.durum.in_progress", "seans.durum.interrupted", "seans.durum.pending", "seans.durum.running", "seans.durum.stopped", "seans.durum.success"],
@@ -270,56 +270,56 @@
    "gerekce": "AI panel adı: 'Tahmin' paneli mevcut `ai.etiket.predicted_class` anahtarını kullanır (kapalı küme)"
   },  {
    "yuzey": "site",
-   "dosya": "apps/web/src/components/AppScreenshots.tsx",
+   "dosya": "frontend/web/src/components/AppScreenshots.tsx",
    "ifade": "t(s.baslik)",
    "onek": "",
    "degerler": ["ekranlar.ekran.profil.baslik", "ekranlar.ekran.teshis.baslik", "ekranlar.ekran.modeller.baslik", "ekranlar.ekran.aipro.baslik", "ekranlar.ekran.kontrol.baslik", "ekranlar.ekran.panel.baslik", "ekranlar.ekran.hastalar.baslik", "ekranlar.ekran.gecmis.baslik"],
    "gerekce": "ekran görüntüsü başlığı SHOTS tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — değer kümesi 8 satırlık kapalı tablo"
   },  {
    "yuzey": "site",
-   "dosya": "apps/web/src/components/AppScreenshots.tsx",
+   "dosya": "frontend/web/src/components/AppScreenshots.tsx",
    "ifade": "t(s.aciklama)",
    "onek": "",
    "degerler": ["ekranlar.ekran.profil.aciklama", "ekranlar.ekran.teshis.aciklama", "ekranlar.ekran.modeller.aciklama", "ekranlar.ekran.aipro.aciklama", "ekranlar.ekran.kontrol.aciklama", "ekranlar.ekran.panel.aciklama", "ekranlar.ekran.hastalar.aciklama", "ekranlar.ekran.gecmis.aciklama"],
    "gerekce": "ekran görüntüsü açıklaması SHOTS tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — değer kümesi 8 satırlık kapalı tablo"
   },  {
    "yuzey": "site",
-   "dosya": "apps/web/src/context/AuthModal.tsx",
+   "dosya": "frontend/web/src/context/AuthModal.tsx",
    "ifade": "t(tur.title)",
    "onek": "",
    "degerler": ["baslatici.profil.ev", "hesap.tur.veteriner", "hesap.tur.arastirmaci"],
    "gerekce": "hesap türü başlığı ACCOUNT_TYPES tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — değer kümesi 3 satırlık kapalı tablo"
   },  {
    "yuzey": "site",
-   "dosya": "apps/web/src/context/AuthModal.tsx",
+   "dosya": "frontend/web/src/context/AuthModal.tsx",
    "ifade": "t(tur.sub)",
    "onek": "",
    "degerler": ["hesap.tur.bireyselAlt", "hesap.tur.klinikAlt", "hesap.tur.kurumAlt"],
    "gerekce": "hesap türü alt başlığı ACCOUNT_TYPES tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — değer kümesi 3 satırlık kapalı tablo"
   },  {
    "yuzey": "site",
-   "dosya": "apps/web/src/pages/AuthRoute.tsx",
+   "dosya": "frontend/web/src/pages/AuthRoute.tsx",
    "ifade": "t(m.baslik)",
    "onek": "",
    "degerler": ["hesap.hesapOlustur", "hesap.girisYap", "hesap.sifremiUnuttum"],
    "gerekce": "iniş sayfası başlığı METIN tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — değer kümesi 3 satırlık kapalı tablo"
   },  {
    "yuzey": "site",
-   "dosya": "apps/web/src/pages/AuthRoute.tsx",
+   "dosya": "frontend/web/src/pages/AuthRoute.tsx",
    "ifade": "t(m.aciklama)",
    "onek": "",
    "degerler": ["hesap.rota.kayit.aciklama", "hesap.rota.giris.aciklama", "hesap.rota.sifre.aciklama"],
    "gerekce": "iniş sayfası açıklaması METIN tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — değer kümesi 3 satırlık kapalı tablo"
   },  {
    "yuzey": "site",
-   "dosya": "apps/web/src/pages/AuthRoute.tsx",
+   "dosya": "frontend/web/src/pages/AuthRoute.tsx",
    "ifade": "t(m.dugme)",
    "onek": "",
    "degerler": ["hesap.rota.kayit.dugme", "hesap.rota.giris.dugme"],
    "gerekce": "iniş sayfası düğme etiketi METIN tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — değer kümesi kapalı tablo"
   },  {
    "yuzey": "site",
-   "dosya": "apps/web/src/lib/authHatalari.ts",
+   "dosya": "frontend/web/src/lib/authHatalari.ts",
    "ifade": "i18n.t(anahtar,",
    "onek": "",
    "degerler": ["hesap.hata.epostaSifreHatali", "hesap.hata.epostaDogrulanmadi", "hesap.hata.hesapZatenVar", "hesap.hata.sifreZayif", "hesap.hata.cokSikDenendi", "hesap.hata.cokFazlaDeneme", "hesap.hata.epostaGecersiz", "hesap.hata.sunucuyaUlasilamadi", "hesap.hata.epostaKabulEdilmedi", "hesap.hata.sifreAyni"],
@@ -415,7 +415,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/utils/seansDegerEtiketi.ts",
+   "dosya": "frontend/ui/src/utils/seansDegerEtiketi.ts",
    "ifade": "t(anahtar as never)",
    "onek": "seans.durdurmaNedeni.",
    "degerler": ["hedef_kaybi", "plaka_dogrulanamadi", "plaka_kaydi", "operator_acil", "kart_koptu", "kart_zaman_asimi", "uyku"],
@@ -431,7 +431,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/utils/seansDegerEtiketi.ts",
+   "dosya": "frontend/ui/src/utils/seansDegerEtiketi.ts",
    "ifade": "t(amacAnahtari as never)",
    "onek": "ai.pro.onay.odak.amac.",
    "degerler": ["en_yuksek", "odakli"],
@@ -447,7 +447,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/utils/seansDegerEtiketi.ts",
+   "dosya": "frontend/ui/src/utils/seansDegerEtiketi.ts",
    "ifade": "t(kapanisAnahtari as never)",
    "onek": "seans.kapanisNedeni.",
    "degerler": ["operator"],
@@ -471,7 +471,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/components/bildirim/BildirimlerKarti.tsx",
+   "dosya": "frontend/ui/src/components/bildirim/BildirimlerKarti.tsx",
    "ifade": "t(`bildirim.ayar.${k}`)",
    "onek": "bildirim.ayar.",
    "degerler": ["guvenlik", "seans", "ikiDakika", "bilgi"],
@@ -479,7 +479,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "apps/ui/src/services/bildirimKoprusu.ts",
+   "dosya": "frontend/ui/src/services/bildirimKoprusu.ts",
    "ifade": "t(`bildirim.kanal.${kanal}`)",
    "onek": "bildirim.kanal.",
    "degerler": ["guvenlik", "seans", "bilgi"],

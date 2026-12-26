@@ -147,7 +147,9 @@ def test_DY2_kod_kumesi_arayuz_ve_sunucu_eslemesinde_AYNI():
     from servers import api_server as api
     from utils.seans_durum import DURDURMA_NEDENLERI
 
-    ts = (Path(__file__).resolve().parents[1] / "apps/ui/src/utils/seansDegerEtiketi.ts").read_text(encoding="utf-8")
+    ts = (Path(__file__).resolve().parents[1] / "frontend/ui/src/utils/seansDegerEtiketi.ts").read_text(
+        encoding="utf-8"
+    )
     for kod in api.ACIL_DURDURMA_NEDENLERI.values():
         assert DURDURMA_NEDENLERI[kod] == f"seans.durdurmaNedeni.{kod}"
         assert f'{kod}: "seans.durdurmaNedeni.{kod}"' in ts, f"arayüz eşlemesinde yok: {kod}"

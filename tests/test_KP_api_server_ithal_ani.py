@@ -171,7 +171,7 @@ def test_ITHAL_ANI_paketli_SIMULATOR_ve_ARAYUZ_onbellek_politikasiyla_mount(tmp_
     "Frontend derlemesi bulunamadı!" uyarısı."""
     from servers import api_server as a
 
-    (tmp_path / "dema-terapi-simülatörü" / "dist").mkdir(parents=True)
+    (tmp_path / "dema-terapi-simülatörü/dist").mkdir(parents=True)
     (tmp_path / "frontend" / "dist").mkdir(parents=True)
     (tmp_path / "frontend" / "dist" / "index.html").write_text("<!doctype html>", encoding="utf-8")
 
@@ -188,7 +188,7 @@ def test_ITHAL_ANI_paketli_SIMULATOR_ve_ARAYUZ_onbellek_politikasiyla_mount(tmp_
             "mount",
             "/simulator",
             "OnbellekPolitikaliStatik",
-            str(tmp_path / "dema-terapi-simülatörü" / "dist"),
+            str(tmp_path / "dema-terapi-simülatörü/dist"),
             "simulator",
         ),
         ("mount", "/", "OnbellekPolitikaliStatik", str(tmp_path / "frontend" / "dist"), "frontend"),

@@ -2,7 +2,7 @@
 """D3.16 (B-6.24 · A-18) — kaynak yorumundaki "canlı doğrulanmış" düz kimlik bilgisi HEAD'den kaldırıldı ve bu biçimi yakalayan özel
 gitleaks kuralı (`pemf-canli-dogrulanmis-parola-yorumu`) var.
 
-ÖLÇÜLEN (HEAD): `apps/ui/src/screens/AuthScreen.tsx` yorumunda `Canlı doğrulandı: "<değer>" 200` biçiminde canlı doğrulanmış bir
+ÖLÇÜLEN (HEAD): `frontend/ui/src/screens/AuthScreen.tsx` yorumunda `Canlı doğrulandı: "<değer>" 200` biçiminde canlı doğrulanmış bir
 parola; depo config'iyle gitleaks 0 bulgu veriyordu (düşük entropi — varsayılan kurallar kör). DEĞER HİÇBİR ÇIKTIYA BASILMAZ: kör kapı
 GERÇEK OLMAYAN rastgele bir parolayla ölçülür. Rotasyon + geçmiş temizliği sahibin eylemidir (A-18; force-push gerektirir).
 """
@@ -42,7 +42,7 @@ def test_KRITIK_D3_16_arayuz_kaynaginda_bu_bicim_YOK():
     r = _kural_regex()
     isabet = [
         str(p.relative_to(KOK))
-        for p in (KOK / "apps" / "ui" / "src").rglob("*.ts*")
+        for p in (KOK / "frontend" / "ui" / "src").rglob("*.ts*")
         if r.search(p.read_text(encoding="utf-8", errors="ignore"))
     ]
     assert not isabet, f"canlı doğrulanmış kimlik bilgisi yorumu kaynakta duruyor (değer basılmadı): {isabet}"

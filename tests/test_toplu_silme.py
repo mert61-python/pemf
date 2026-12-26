@@ -307,7 +307,7 @@ def test_KRITIK_arama_indeksi_FK_KAPALIYKEN_da_temizlenir(hastalar):
 # İkisi ayrı sorulardır ve bu depoda ikincisi ihmal edildiğinde kapı sessizce anlamını
 # yitirdi (bkz. test_ai_gorsel_sahne_capalari.py dosya başlığı).
 
-_PF = KOK / "apps" / "ui" / "src"
+_PF = KOK / "frontend" / "ui" / "src"
 
 #: Toplu silmeyi taşıyan ekranlar — sahibin iki ayrı isteği (seans + hasta).
 TOPLU_SILME_EKRANLARI = ("screens/TreatmentHistoryScreen.tsx", "screens/PatientScreen.tsx")
@@ -331,7 +331,7 @@ def test_KRITIK_her_iki_ekran_da_ORTAK_kancayi_kullaniyor():
     öbürü taşımaz ve operatör GÖRMEDİĞİ kayıtları silebilir — yalnız tek ekranda.
     """
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
-    capraz.atla_yoksa("apps/ui/src/screens", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/screens", izlenen=True)
     for ekran in TOPLU_SILME_EKRANLARI:
         src = _tsx(ekran)
         # ⚠️ Çıpa "= useCokluSecim"e pinli: çağrı tip parametresi alabiliyor
@@ -348,7 +348,7 @@ def test_KRITIK_arayuz_TOPLU_uca_gidiyor_N_istek_DEGIL():
     döngüsüne çevir → KIRMIZI.
     """
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
-    capraz.atla_yoksa("apps/ui/src/screens", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/screens", izlenen=True)
     gecmis = _tsx("screens/TreatmentHistoryScreen.tsx")
     assert '"/history/delete_bulk"' in gecmis, "gecmis ekrani TOPLU uca gitmiyor"
     hasta = _tsx("screens/PatientScreen.tsx")
@@ -362,7 +362,7 @@ def test_KRITIK_onay_dizgisi_backend_ile_AYNI():
     MUTASYON: `topluSilme.ts`teki dizgiyi değiştir → KIRMIZI.
     """
     # D5-F: eski düz skipif — İZLENEN ağaç, ZORUNLU kipte DÜŞER
-    capraz.atla_yoksa("apps/ui/src/services", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/services", izlenen=True)
     src = (_PF / "services" / "topluSilme.ts").read_text(encoding="utf-8")
     m = re.search(r'TOPLU_SILME_ONAYI\s*=\s*"([^"]+)"', src)
     assert m, "TOPLU_SILME_ONAYI sabiti bulunamadi -> capa bayatladi"

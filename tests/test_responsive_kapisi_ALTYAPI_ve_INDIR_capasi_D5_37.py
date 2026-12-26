@@ -8,7 +8,7 @@
       Gerçek Edge / Chrome BAŞLATILMAZ. `--hedef launcher` (HTTP sunucusu açılmaz); çıktı geçici dizinde.
 (217) ARIZA: /download kritiği `main button[data-kapi='indir'], main button` — `main button` geri düşüşü yüzünden Windows indirme düğmesi
       gizlense de sayfadaki başka bir düğme kritiği karşılıyordu. Seçici artık YALNIZ çıpa; çıpa `Download.tsx`'te (vitest:
-      `apps/web/src/__tests__/indir-capasi.D5_37.test.ts`). Gerçek tarayıcıda gizleme mutantı → 1: ORKESTRATÖR (gerçek tarayıcı).
+      `frontend/web/src/__tests__/indir-capasi.D5_37.test.ts`). Gerçek tarayıcıda gizleme mutantı → 1: ORKESTRATÖR (gerçek tarayıcı).
 MUTASYON: `tarayici_baslat`'ı try dışına geri almak ya da seçiciye `main button` geri düşüşünü eklemek → KIRMIZI.
 """
 

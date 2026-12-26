@@ -6,7 +6,7 @@
 sessiz; değerlendirme ve PDF üretilemiyor. Kayıt DB'si yoksa da 200 `{"status": "error"}` dönüyordu (istemci `ok` görür).
 Kapı GERÇEK uçla (`POST /api/ai/log`), GERÇEK `TreatmentHistoryDB` ve GERÇEK disk korkuluğuyla (`_ensure_write_guardrail`;
 yalnız disk durumu ÖLÇÜMÜ "kritik" verilir — fırlatan korkuluğun kendisi). Satır sayısı SQL ile.
-Arayüz yarısı: `apps/ui/src/screens/__tests__/aiKaydiYazilamadi.D256.web.test.tsx` bu dosyanın ürettiği fikstürü okur
+Arayüz yarısı: `frontend/ui/src/screens/__tests__/aiKaydiYazilamadi.D256.web.test.tsx` bu dosyanın ürettiği fikstürü okur
 (`D256_FIKSTUR_YAZ=1` ile yenilenir; bayatlarsa tazelik kapısı KIRMIZI).
 """
 
@@ -20,7 +20,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 _KOK = Path(__file__).resolve().parents[1]
-_FIKSTUR = _KOK / "apps" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "aiLogYazilamadi.D256.json"
+_FIKSTUR = _KOK / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "aiLogYazilamadi.D256.json"
 GOVDE = {
     "mode": "veterinarian",
     "module_id": "disease",

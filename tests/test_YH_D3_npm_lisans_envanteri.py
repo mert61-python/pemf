@@ -25,9 +25,9 @@ import pytest
 KOK = Path(__file__).resolve().parents[1]
 NOTICE = KOK / "THIRD_PARTY_LICENSES.md"
 KILITLER = {
-    "arayüz": KOK / "apps" / "ui" / "package-lock.json",
-    "site": KOK / "apps" / "web" / "package-lock.json",
-    "DEMA": KOK / "dema-terapi-simülatörü" / "package-lock.json",
+    "arayüz": KOK / "frontend" / "ui" / "package-lock.json",
+    "site": KOK / "frontend" / "web" / "package-lock.json",
+    "DEMA": KOK / "frontend" / "dema-simulator" / "package-lock.json",
     "launcher": KOK / "launcher" / "app" / "package-lock.json",
 }
 

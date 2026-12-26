@@ -22,7 +22,9 @@ from fastapi.testclient import TestClient
 
 AYSE = "dr.ayse@klinik.com"
 GEREKCE = "Lezyon sinirlari yanlis-Y122-gizli-gerekce"
-FIKSTUR_DIZIN = Path(__file__).resolve().parents[1] / "apps" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
+FIKSTUR_DIZIN = (
+    Path(__file__).resolve().parents[1] / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__"
+)
 
 
 @pytest.fixture

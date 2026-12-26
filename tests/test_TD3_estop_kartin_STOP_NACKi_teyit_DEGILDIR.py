@@ -388,7 +388,7 @@ def test_red_metni_backend_ve_arayuzde_AYNI():
         ESTOP_KART_RED_METNI,
     )
     # metin ekrana GERÇEKTEN bu anahtardan ulaşıyor (çağıranlar kritikMetin ile; EN dolu)
-    for dosya in ("apps/ui/src/hooks/useSessionControl.ts", "apps/ui/src/hooks/useTeardownGuard.ts"):
+    for dosya in ("frontend/ui/src/hooks/useSessionControl.ts", "frontend/ui/src/hooks/useTeardownGuard.ts"):
         iy.metin_kapisi(dosya, anahtar, ESTOP_KART_RED_METNI)
 
 

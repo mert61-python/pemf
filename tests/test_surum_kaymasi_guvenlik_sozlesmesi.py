@@ -62,7 +62,7 @@ def test_KRITIK_teyitsiz_durdurma_2xx_DISI_doner():
 
 
 def test_KRITIK_uyari_detail_alaninda_TASINIR():
-    """Olculdu (apps/ui/src/services/apiClient.ts): 2xx-disi yanitta eski istemci YALNIZ `detail`
+    """Olculdu (frontend/ui/src/services/apiClient.ts): 2xx-disi yanitta eski istemci YALNIZ `detail`
     alanini okuyup ekrana basar. Uyari orada olmazsa eski kullanici hicbir metin gormez."""
     g = _stop_govdesi()
     assert '_yanit["detail"]' in g, (
@@ -109,7 +109,9 @@ def test_KRITIK_yeni_istemci_409_u_AYIRT_EDER():
     from c_soyucu import c_soy
 
     hook = c_soy(
-        (_KOK / "apps" / "ui" / "src" / "hooks" / "useSessionControl.ts").read_text(encoding="utf-8", errors="replace")
+        (_KOK / "frontend" / "ui" / "src" / "hooks" / "useSessionControl.ts").read_text(
+            encoding="utf-8", errors="replace"
+        )
     )
     assert "409" in hook, "istemci 409'u ayirt etmiyor → seans UI'da acik kalir"
     assert "onHttpError" in hook, "istemci hata govdesini okumuyor → bobin listesi gosterilemez"
@@ -119,7 +121,7 @@ def test_KRITIK_yeni_istemci_409_u_AYIRT_EDER():
 def test_KRITIK_hata_govdesi_cagirana_TASINIR():
     """`onHttpError` yalniz `detail` dizesini gecirseydi, cagiran yapisal bobin listesini
     METINDEN ayristirmak zorunda kalirdi (kirilgan)."""
-    api = (_KOK / "apps" / "ui" / "src" / "services" / "apiClient.ts").read_text(encoding="utf-8", errors="replace")
+    api = (_KOK / "frontend" / "ui" / "src" / "services" / "apiClient.ts").read_text(encoding="utf-8", errors="replace")
     assert re.search(r"onHttpError\?:\s*\(status: number, detail\?: string, govde\?: unknown\)", api), (
         "onHttpError hata GOVDESINI tasimiyor"
     )
@@ -128,7 +130,7 @@ def test_KRITIK_hata_govdesi_cagirana_TASINIR():
 
 def test_KRITIK_surum_farki_bandi_BLOKLAMAZ():
     """1. madde: fark GORUNUR olsun ama giris/acil-durdurma yolu ASLA tikanmasin."""
-    yol = _KOK / "apps" / "ui" / "src" / "components" / "domain" / "SurumFarkiBanner.tsx"
+    yol = _KOK / "frontend" / "ui" / "src" / "components" / "domain" / "SurumFarkiBanner.tsx"
     assert yol.exists(), "sürüm farkı bandı yok"
     src = yol.read_text(encoding="utf-8", errors="replace")
     # Kapatilabilir olmali (kalici bir engel degil).
@@ -153,14 +155,14 @@ def test_KRITIK_surum_farki_bandi_BLOKLAMAZ():
         "bant kendi dar olcusunu yeniden kurmus — tek kaynak useDonanimCalisiyor olmali"
     )
     # Kancanin kendisi gercekten GENIS olcuyu uygulamali (kanca bosaltilirsa bant da bosalir):
-    kanca = (_KOK / "apps" / "ui" / "src" / "hooks" / "useDonanimCalisiyor.ts").read_text(
+    kanca = (_KOK / "frontend" / "ui" / "src" / "hooks" / "useDonanimCalisiyor.ts").read_text(
         encoding="utf-8", errors="replace"
     )
     assert "activeTreatment" in kanca and "running" in kanca, (
         "useDonanimCalisiyor iki sinyalden birini kaybetmis (seans VEYA calisan bobin)"
     )
     # Bir yerlere yerlestirilmis olmali, yoksa hic gorunmez.
-    shell = (_KOK / "apps" / "ui" / "src" / "components" / "ui" / "AppShell.tsx").read_text(
+    shell = (_KOK / "frontend" / "ui" / "src" / "components" / "ui" / "AppShell.tsx").read_text(
         encoding="utf-8", errors="replace"
     )
     assert "<SurumFarkiBanner />" in shell, "bant hicbir ekrana baglanmamis"
@@ -169,13 +171,13 @@ def test_KRITIK_surum_farki_bandi_BLOKLAMAZ():
 #: D5.43 (B-10.19): BAĞLANTI YOLU — keşif, sağlık yoklaması, istemci, WS, eşleşme, taban adresi + sürüm bandı. Dosya YOKSA FAIL
 #: (eskiden `continue`: dosya taşınınca kapı sessizce boşalıyordu).
 _BAGLANTI_YOLU = (
-    "apps/ui/src/services/apiClient.ts",
-    "apps/ui/src/services/discovery.ts",
-    "apps/ui/src/services/wsClient.ts",
-    "apps/ui/src/services/pairing.ts",
-    "apps/ui/src/services/config.ts",
-    "apps/ui/src/services/backendKonumu.ts",
-    "apps/ui/src/components/domain/SurumFarkiBanner.tsx",
+    "frontend/ui/src/services/apiClient.ts",
+    "frontend/ui/src/services/discovery.ts",
+    "frontend/ui/src/services/wsClient.ts",
+    "frontend/ui/src/services/pairing.ts",
+    "frontend/ui/src/services/config.ts",
+    "frontend/ui/src/services/backendKonumu.ts",
+    "frontend/ui/src/components/domain/SurumFarkiBanner.tsx",
 )
 _SURUM = re.compile(
     r"\b(?:version|versiyon|appVersion|apiVersion|APP_VERSION|surum|sürüm|semver\w*|semverMajor)\b", re.I

@@ -17,11 +17,11 @@ KOK = Path(__file__).resolve().parent.parent
 
 #: Bütün İngilizce kataloglar (arayüz, site, sunucu, launcher, DEMA).
 EN_KATALOGLAR = [
-    *sorted((KOK / "apps/ui/src/i18n/en").glob("*.json")),
-    *sorted((KOK / "apps/web/src/i18n/en").glob("*.json")),
+    *sorted((KOK / "frontend/ui/src/i18n/en").glob("*.json")),
+    *sorted((KOK / "frontend/web/src/i18n/en").glob("*.json")),
     KOK / "apps/backend/i18n/en.json",
     KOK / "launcher/i18n/en.json",
-    KOK / "dema-terapi-simülatörü/src/i18n/en.json",
+    KOK / "frontend/dema-simulator/src/i18n/en.json",
 ]
 ESKI = re.compile(
     r"(?i)phantom tumou?r|petri well|cat organ|\bPetri (?:module|card|analysis|photo|plate|target)\b|Phantom ?/ ?Petri|Phantom or Petri"
@@ -52,8 +52,8 @@ def test_eski_ingilizce_modul_adi_HICBIR_EN_katalogda_yok():
 
 
 def test_yeni_adlar_arayuz_ve_sunucuda_AYNI_turkce_DEGISMEDI():
-    ui_en = _yaprak(KOK / "apps/ui/src/i18n/en/ai.json")
-    ui_tr = _yaprak(KOK / "apps/ui/src/i18n/tr/ai.json")
+    ui_en = _yaprak(KOK / "frontend/ui/src/i18n/en/ai.json")
+    ui_tr = _yaprak(KOK / "frontend/ui/src/i18n/tr/ai.json")
     sv_en = _yaprak(KOK / "apps/backend/i18n/en.json")
     sv_tr = _yaprak(KOK / "apps/backend/i18n/tr.json")
     beklenen = {  # (arayüz anahtarı, sunucu anahtarı): (EN, TR)
@@ -74,7 +74,7 @@ def test_yeni_adlar_arayuz_ve_sunucuda_AYNI_turkce_DEGISMEDI():
 
 
 def test_site_arastirma_profili_yeni_adlar():
-    site = _yaprak(KOK / "apps/web/src/i18n/en/icerik.json")
+    site = _yaprak(KOK / "frontend/web/src/i18n/en/icerik.json")
     assert site["profil.arastirma.ic1"].startswith("Tumor phantom")
     assert site["profil.arastirma.ic2"].startswith("Well plate")
     assert "tumor phantom" in site["sss.arastirma.a"] and "well plate analysis" in site["sss.arastirma.a"]

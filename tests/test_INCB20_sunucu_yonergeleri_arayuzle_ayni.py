@@ -22,7 +22,7 @@ def _yukle(*yol: str) -> dict:
 
 
 def _arayuz(dil: str) -> dict:
-    return _yukle("apps", "ui", "src", "i18n", dil, "ai.json")
+    return _yukle("frontend", "ui", "src", "i18n", dil, "ai.json")
 
 
 def _kapi(dil: str) -> dict:

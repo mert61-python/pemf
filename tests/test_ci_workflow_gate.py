@@ -105,8 +105,8 @@ def test_pull_request_de_tetikler(dosya):
 
 
 #: `tests.yml`in kapsaması BEKLENEN işler — TAM küme (alt-küme değil).
-#: ⚠️ 2026-08-12: eskiden `{"backend","launcher","frontend","site"}` bekleniyordu; `apps/ui/` ve
-#: `apps/web/` o tarihte AYRI depolardaydi ve buradaki isler var olmayan dizinlerde `npm ci`
+#: ⚠️ 2026-08-12: eskiden `{"backend","launcher","frontend","site"}` bekleniyordu; `frontend/ui/` ve
+#: `frontend/web/` o tarihte AYRI depolardaydi ve buradaki isler var olmayan dizinlerde `npm ci`
 #: kosturdugu icin asla gecemezdi -> kaldirildilar.
 #: ⚠️ 2026-08-18 MONOREPO: ikisi de artik depoda, ama isler `tests.yml`ye GERI EKLENMEDI —
 #: KENDI yol-filtreli is akislarina konuldular (`frontend.yml`, `site.yml`). Sebep: `tests.yml`
@@ -183,8 +183,8 @@ def test_KRITIK_arayuz_ve_site_CI_Node_22_ve_USTU_YS1f(dosya, is_adi):
 
 def test_KRITIK_backend_isi_URUN_ortamini_ve_TS_kapilarinin_girdilerini_KURAR_YS1g():
     """YS1g (sahip 26-11: "koşmamış hiç test olmamalı"): backend işi (1) ÜRÜN ortamını
-    DERLEME KİLİDİNDEN kurar (`--no-deps -r tools/build/myenv-requirements.txt`, bootstrap.ps1 komutu), (2) pytest'ten ÖNCE Node + apps/ui / apps/web bağımlılıklarını, arayüz web dışa aktarımını
-    (`frontend/dist`) ve DEMA derlemesini kurar; (3) DEMA dist kapısı zorunlu kipte koşar (atlanamaz)."""
+    DERLEME KİLİDİNDEN kurar (`--no-deps -r tools/build/myenv-requirements.txt`, bootstrap.ps1 komutu), (2) pytest'ten ÖNCE Node + frontend/ui / frontend/web bağımlılıklarını, arayüz web dışa aktarımını
+    (`frontend/ui/dist`) ve DEMA derlemesini kurar; (3) DEMA dist kapısı zorunlu kipte koşar (atlanamaz)."""
     adimlar, pyt = _parca_adimlari()
     metin = [str(a.get("run", "")) + " " + str(a.get("uses", "")) for a in adimlar]
     kilit = [
@@ -200,10 +200,10 @@ def test_KRITIK_backend_isi_URUN_ortamini_ve_TS_kapilarinin_girdilerini_KURAR_YS
     assert not re.search(r"^opencv-python-headless==", req, re.M), "headless + ürün opencv-python birlikte cv2'yi ezer"
     for parca in (
         "actions/setup-node",
-        "cd apps/ui && npm install",
-        "cd apps/web && npm ci",
+        "cd frontend/ui && npm install",
+        "cd frontend/web && npm ci",
         "npm run export:web",
-        "frontend/dist",
+        "test -f frontend/ui/dist/index.html",
         "npm run build",
     ):
         konum = [i for i, m in enumerate(metin) if parca in m]
@@ -313,14 +313,14 @@ def test_KRITIK_launcher_ENTEGRASYON_testlerini_de_kosar():
 #: backend degisikligi Expo/Vite hatlarini bosuna tetiklemesin. `tests.yml`in kendisi bilerek
 #: filtresizdir (capraz-katman kapilari her degisiklikte kosmali).
 CI_KAPSAMI = {
-    "apps/ui": ("frontend.yml", ("tsc --noEmit", "npm test")),
-    "apps/web": ("site.yml", ("tsc -b", "tsc -p api --noEmit", "npm test", "check:legal")),
+    "frontend/ui": ("frontend.yml", ("tsc --noEmit", "npm test")),
+    "frontend/web": ("site.yml", ("tsc -b", "tsc -p api --noEmit", "npm test", "check:legal")),
 }
 
 
 @pytest.mark.parametrize("dizin", sorted(CI_KAPSAMI))
 def test_KRITIK_arayuz_ve_site_CI_KAPSAMINDA(dizin):
-    """Arayuz (`apps/ui`) ve site (`apps/web`) monorepo'ya alindi -> CI kapisi ZORUNLU.
+    """Arayuz (`frontend/ui`) ve site (`frontend/web`) monorepo'ya alindi -> CI kapisi ZORUNLU.
 
     ⚠️ SITE 2026-08-18'e kadar HIC test edilmiyordu: kendi deposunda tek bir workflow yoktu ve
     iyzico odeme uclari (checkout/callback/webhook/cancel) tip kontrolu bile gormeden deploy
@@ -355,11 +355,11 @@ def test_arayuz_ve_site_is_akislari_YOL_FILTRELI(dizin):
 
 @pytest.mark.parametrize("dizin", sorted(CI_KAPSAMI))
 def test_KRITIK_alt_dizinde_KOK_DISI_github_yapilandirmasi_KALMAZ(dizin):
-    """`apps/ui/.github/` ya da `apps/web/.github/` altinda workflow/dependabot KALMAMALI.
+    """`frontend/ui/.github/` ya da `frontend/web/.github/` altinda workflow/dependabot KALMAMALI.
 
     ⚠️ SESSIZ KIRILMA (2026-08-18'de ikisi de yakalandi): GitHub bu dosyalari YALNIZCA kok
-    `.github/` altindan okur. subtree sonrasi `apps/ui/.github/workflows/frontend.yml` ve
-    `apps/ui/.github/dependabot.yml` alt dizinde kaldi -> ikisi de SESSIZCE etkisizdi (hata yok,
+    `.github/` altindan okur. subtree sonrasi `frontend/ui/.github/workflows/frontend.yml` ve
+    `frontend/ui/.github/dependabot.yml` alt dizinde kaldi -> ikisi de SESSIZCE etkisizdi (hata yok,
     sadece yokluk). Koke tasindilar; bu kapi geri kaymayi engeller."""
     alt = W.parent.parent / dizin / ".github"
     if not alt.exists():

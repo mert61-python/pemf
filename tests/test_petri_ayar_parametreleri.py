@@ -366,7 +366,7 @@ def test_KRITIK_HER_IKI_UC_SINIRLARI_KOPYALAMAMIS(yol, ad):
 
 
 # == 5) ARAYÜZ TEL SÖZLEŞMESİ (TS Python'u import edemez → kopya KİLİTLENİR) ================
-_TSX = KOK / "apps" / "ui" / "src" / "screens" / "AiHubScreen.tsx"
+_TSX = KOK / "frontend" / "ui" / "src" / "screens" / "AiHubScreen.tsx"
 _TSX_ALAN = re.compile(
     r"ad:\s*\"(?P<ad>\w+)\"[^}]*?vars:\s*\"(?P<vars>[^\"]+)\"[^}]*?"
     r"alt:\s*(?P<alt>-?[\d.]+),\s*ust:\s*(?P<ust>-?[\d.]+)",
@@ -380,7 +380,7 @@ def _tsx_kaynagi():
     `skipif(not _TSX.exists())`: zorunlu kipte de sessizce atlıyordu)."""
     import capraz
 
-    capraz.atla_yoksa("apps/ui/src/screens/AiHubScreen.tsx", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/screens/AiHubScreen.tsx", izlenen=True)
 
 
 tsx_yok = pytest.mark.usefixtures("_tsx_kaynagi")

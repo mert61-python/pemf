@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""I18N-0 · DEMA SİMÜLATÖRÜ ALTYAPISI (Y159) — `dema-terapi-simülatörü/src/i18n` (i18next YOK: tek sayfa, dil sayfa içinde değişmez).
+"""I18N-0 · DEMA SİMÜLATÖRÜ ALTYAPISI (Y159) — `frontend/dema-simulator/src/i18n` (i18next YOK: tek sayfa, dil sayfa içinde değişmez).
 
 Kilitlenen davranış (GERÇEK `index.ts` / `main.tsx` TypeScript derleyicisiyle CommonJS'e çevrilip node'da KOŞTURULUR — metin pini değil):
   * sayfa dili `?dil=tr|en` > tarayıcı dili (`tr*` → tr, diğer → en); bayrak (`I18N_EN_ACIK`) KAPALIYKEN her durumda tr;
@@ -8,7 +8,7 @@ Kilitlenen davranış (GERÇEK `index.ts` / `main.tsx` TypeScript derleyicisiyle
     büyütür — göç öncesi `lang="en"` Türkçede "KARE SINYALI" / "DERI" yazıyordu; `tr` ile "KARE SİNYALİ" / "DERİ"); `index.html` varsayılanı `tr`;
   * iki katalogda aynı anahtarlar, İngilizce değerler boş değil.
 Uygulama tarafı (çerçeve `?dil=` ile yüklenir, dil değişince yeniden yüklenir): jest
-`apps/ui/src/screens/__tests__/DemaSimulatorScreen.I18N0.dilParametresi.test.tsx`.
+`frontend/ui/src/screens/__tests__/DemaSimulatorScreen.I18N0.dilParametresi.test.tsx`.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parent.parent
-DEMA = KOK / "dema-terapi-simülatörü"
+DEMA = KOK / "frontend" / "dema-simulator"
 I18N = DEMA / "src" / "i18n"
 sys.path.insert(0, str(KOK / "tools"))
 
@@ -31,11 +31,12 @@ from i18n import ortak  # noqa: E402
 
 _NODE = shutil.which("node")
 _TS_VAR = any(
-    (KOK / a / "node_modules" / "typescript" / "package.json").is_file() for a in ("apps/ui", "apps/web", DEMA.name)
+    (KOK / a / "node_modules" / "typescript" / "package.json").is_file()
+    for a in ("frontend/ui", "frontend/web", "frontend/dema-simulator")
 )
 ts_gerekli = pytest.mark.skipif(
     (not (_NODE and _TS_VAR)) and not capraz.ZORUNLU,
-    reason="node ya da apps/ui|apps/web node_modules/typescript yok (npm ci)",
+    reason="node ya da frontend/ui|frontend/web node_modules/typescript yok (npm ci)",
 )
 
 # Koşum: TS → CommonJS (TypeScript derleyicisi), göreli içe aktarmalar gerçek dosyadan, `ozel` eşlemi sahte modüller.

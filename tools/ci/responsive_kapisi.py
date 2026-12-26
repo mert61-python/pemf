@@ -18,9 +18,9 @@ Bağımlılık: YALNIZ stdlib (gömülü python + CI setup-python'da pip yok). W
 
 Kullanım:
     python tools/ci/responsive_kapisi.py --hedef launcher
-    python tools/ci/responsive_kapisi.py --hedef pf --pf-dist apps/ui/dist
+    python tools/ci/responsive_kapisi.py --hedef pf --pf-dist frontend/ui/dist
     python tools/ci/responsive_kapisi.py --hedef pf --tarayici-dili en-US   # ubuntu koşucusu taklidi (INC-A-26)
-    python tools/ci/responsive_kapisi.py --hedef site --site-dist apps/web/dist
+    python tools/ci/responsive_kapisi.py --hedef site --site-dist frontend/web/dist
     python tools/ci/responsive_kapisi.py --hedef launcher --mutasyon "#btn-install{display:none}"  # → 1 bekle
 Çıkış: 0 temiz (yalnız baseline'daki bilinenler) · 1 YENİ bulgu · 2 kullanım/altyapı hatası (VAR ama çalışmayan tarayıcı:
        CDP portu açılmadı — D5.37) · 3 ortam yok (tarayıcı ya da derleme çıktısı yok; --zorunlu ile 2'ye döner — CI'da ŞART)
@@ -174,10 +174,10 @@ HEDEFLER["site"] = _site_iki_dil(HEDEFLER["site"])
 # koşucusunda dili belirlemez, uygulama `cihazYereli()` ile İngilizce açılır ("Sign in") ve yalnız Türkçe yazılmış kritik / hazırlık
 # metinleri hiçbir şey bulmaz → gerekli CI işi KIRMIZI. Uygulamada `?lang=` yok; dil uygulamanın KENDİ öncelik yoluyla sabitlenir: sayfa
 # betikleri koşmadan ÖNCE `localStorage["pemf.dil"]` (dil.ts kayıtlı seçim, cihaz dilinin önünde — Y161). TR durumları aynı adla (bilinen
-# bulgu anahtarları değişmez), EN `-en` ekiyle; kritik metinler `apps/ui/src/i18n/<dil>/giris.json`'dan o dilde kurulur.
+# bulgu anahtarları değişmez), EN `-en` ekiyle; kritik metinler `frontend/ui/src/i18n/<dil>/giris.json`'dan o dilde kurulur.
 UYGULAMA_HEDEFI = "pf"
-PF_DIL_ANAHTARI = "pemf.dil"  # apps/ui/src/i18n/dil.ts DIL_DEPO_ANAHTARI (kapı testi ikisini bağlar)
-PF_KATALOG = _KOK / "apps" / "ui" / "src" / "i18n"
+PF_DIL_ANAHTARI = "pemf.dil"  # frontend/ui/src/i18n/dil.ts DIL_DEPO_ANAHTARI (kapı testi ikisini bağlar)
+PF_KATALOG = _KOK / "frontend" / "ui" / "src" / "i18n"
 DIL_SABITLE_JS = "try{localStorage.setItem(%s,%s)}catch(e){}"
 
 
@@ -726,8 +726,8 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")  # gömülü python stdout cp1254 tuzağı
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--hedef", choices=list(HEDEFLER), required=True)
-    ap.add_argument("--pf-dist", default=str(_KOK / "apps" / "ui" / "dist"))
-    ap.add_argument("--site-dist", default=str(_KOK / "apps/web" / "dist"))
+    ap.add_argument("--pf-dist", default=str(_KOK / "frontend" / "ui" / "dist"))
+    ap.add_argument("--site-dist", default=str(_KOK / "frontend/web" / "dist"))
     ap.add_argument("--cikti", default=str(_KOK.parent / "PEMF_BUILD" / "responsive_kapisi"))
     ap.add_argument("--baseline", default=str(BASELINE))
     ap.add_argument("--tarayici", default=None)

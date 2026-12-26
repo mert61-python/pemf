@@ -167,7 +167,7 @@ def test_KRITIK_arayuz_fiksturu_GERCEK_428_yanitiyla_AYNI(o):
     beklenen = {"durum": r.status_code, "govde": r.json()}
     f = (
         Path(__file__).resolve().parents[1]
-        / "apps"
+        / "frontend"
         / "ui"
         / "src"
         / "components"

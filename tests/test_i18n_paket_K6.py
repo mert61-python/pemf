@@ -82,16 +82,16 @@ def test_K6_launcher_katalogu_ikiliye_gomulu_ve_arayuz_katalogu_esit():
 
 def test_K6_arayuz_site_dema_kataloglari_statik_ice_aktarma():
     for yol in (
-        "apps/ui/src/i18n/kaynaklar.ts",
-        "apps/web/src/i18n/kaynaklar.ts",
-        "dema-terapi-simülatörü/src/i18n/index.ts",
+        "frontend/ui/src/i18n/kaynaklar.ts",
+        "frontend/web/src/i18n/kaynaklar.ts",
+        "frontend/dema-simulator/src/i18n/index.ts",
     ):
         kod = _yorumsuz_ts((KOK / yol).read_text(encoding="utf-8"))
         assert re.search(r"""import\s+\w+\s+from\s+["']\./(tr|en)(/\w+)?\.json["']""", kod), (
             f"{yol}: statik JSON içe aktarması yok"
         )
         assert "fetch(" not in kod and "http" not in kod, f"{yol}: katalog çalışma anında yüklenmemeli"
-    assert re.search(r'^import\s+"@/i18n";', (KOK / "apps/ui/app/_layout.tsx").read_text(encoding="utf-8"), re.M)
+    assert re.search(r'^import\s+"@/i18n";', (KOK / "frontend/ui/app/_layout.tsx").read_text(encoding="utf-8"), re.M)
     assert re.search(
-        r"""^import\s+['"]\./i18n['"]""", (KOK / "apps/web/src/main.tsx").read_text(encoding="utf-8"), re.M
+        r"""^import\s+['"]\./i18n['"]""", (KOK / "frontend/web/src/main.tsx").read_text(encoding="utf-8"), re.M
     )

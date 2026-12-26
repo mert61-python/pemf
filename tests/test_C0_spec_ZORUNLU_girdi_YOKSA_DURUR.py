@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """C0 (istem 91 · Y364 · PLAN-C §b C0-2) — spec'teki SESSİZ `if os.path.exists(...)` atlamaları + kaynaktan TÜRETİLEN hedefler.
 
-ARIZA (PLAN-C §b, ölçüldü @ 8cabb143): 10 girdi (config, deploy, mosquitto, cloudflared, nssm, `apps/ui/dist`, DEMA, web_static, templates,
+ARIZA (PLAN-C §b, ölçüldü @ 8cabb143): 10 girdi (config, deploy, mosquitto, cloudflared, nssm, `frontend/ui/dist`, DEMA, web_static, templates,
 ai_hub) yoksa spec onları SESSİZCE atlıyordu → eksik paket derlenir, sahadaki başlatıcı / çalışma anı yolu arar. Üç hedef (config, ai_hub,
 D4.27) KAYNAK yolundan türetiliyordu → C taşımasında `_internal` yolu sessizce kayar.
 DÜZELTME: git'te İZLENEN girdi yoksa derleme DURUR ve girdiyi adlandırır; ÜRETİLEN girdi (web dışa aktarımı, DEMA dist, cloudflared — git
@@ -99,15 +99,17 @@ def test_KRITIK_izlenen_ZORUNLU_girdi_YOKSA_derleme_DURUR_ve_ADLANDIRIR(tmp_path
 def test_KARSIT_tum_girdiler_VARKEN_spec_GECER_uretilenler_ADLANIR(tam):
     p, _ = tam
     cikti = p.stdout + p.stderr
-    assert "URETILEN girdi yok" in cikti and "apps/ui/dist" in cikti and "dema-terapi-sim" in cikti, cikti[-1500:]
+    assert "URETILEN girdi yok" in cikti and "frontend/ui/dist" in cikti and "frontend/dema-simulator/dist" in cikti, (
+        cikti[-1500:]
+    )
 
 
 def test_KRITIK_URETILEN_girdi_VARSA_uyari_YOK_ve_tablodaki_hedefe_gomulur(tmp_path):
     kok = _ayna(tmp_path)
-    for rel in ("apps/ui/dist", "bin/cloudflared"):
+    for rel in ("frontend/ui/dist", "bin/cloudflared"):
         (kok / rel).mkdir(parents=True)
         (kok / rel / "index.html").write_text("<html></html>", encoding="utf-8")
-    dema = kok / "dema-terapi-simülatörü" / "dist"
+    dema = kok / "frontend" / "dema-simulator" / "dist"
     dema.mkdir(parents=True)
     from tools.build.dema_iddia_denetimi import ZORUNLU_ETIKET
 
@@ -118,8 +120,8 @@ def test_KRITIK_URETILEN_girdi_VARSA_uyari_YOK_ve_tablodaki_hedefe_gomulur(tmp_p
     assert p.returncode == 0, (p.stdout + p.stderr)[-1500:]
     assert "URETILEN girdi yok" not in p.stdout
     hedefler = {Path(s).relative_to(kok).as_posix(): d for s, d in datas if Path(s).is_relative_to(kok)}
-    assert hedefler["apps/ui/dist"] == os.path.join("frontend", "dist")
-    assert hedefler["dema-terapi-simülatörü/dist"] == os.path.join("dema-terapi-simülatörü", "dist")
+    assert hedefler["frontend/ui/dist"] == os.path.join("frontend", "dist")
+    assert hedefler["frontend/dema-simulator/dist"] == str(Path("dema-terapi-simülatörü/dist"))
     assert hedefler["bin/cloudflared"] == "bin/cloudflared"
 
 

@@ -16,7 +16,7 @@ import types
 
 import pytest
 
-#: Arayüzün 8 hedef çipi (`apps/ui/src/screens/ControlScreen.tsx` AUTO_TARGETS) — değerleri DEĞİŞMEZ (karşıt kol).
+#: Arayüzün 8 hedef çipi (`frontend/ui/src/screens/ControlScreen.tsx` AUTO_TARGETS) — değerleri DEĞİŞMEZ (karşıt kol).
 ARAYUZ_CIPLERI = {
     "Doku İyileşmesi": 50.0,
     "Eklem Ağrısı": 50.0,

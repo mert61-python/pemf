@@ -31,19 +31,19 @@ import capraz
 import pytest
 
 _KOK = pathlib.Path(__file__).resolve().parents[1]
-_PF = _KOK / "apps" / "ui" / "src"
+_PF = _KOK / "frontend" / "ui" / "src"
 if str(pathlib.Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 
 @pytest.fixture(autouse=True)
 def _arayuz_kaynagi():
-    """D5-F (K5-F P1): `apps/ui/` İZLENEN ağaçtır — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de DÜŞ.
+    """D5-F (K5-F P1): `frontend/ui/` İZLENEN ağaçtır — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de DÜŞ.
 
     Eskiden modül düzeyi düz `skipif(not ….exists())` idi: zorunlu kipte de sessizce ATLIYORDU (D4.04 sınıfı; klasör
     taşıması yayın makinesinde bu kapıyı susturuyordu). Dosyadaki HER test bu ağacı okur.
     """
-    capraz.atla_yoksa("apps/ui/src/screens/KpiDashboardScreen.tsx", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/screens/KpiDashboardScreen.tsx", izlenen=True)
 
 
 def _kod() -> str:

@@ -63,7 +63,7 @@ ISTISNALAR: dict[tuple[str, str], tuple[int, str]] = {
         1,
         "Y320 ile silinen iş akışını git geçmişinden bulan komut",
     ),
-    (".github/README.md", "apps/ui/.github/"): (1, "yanlış yer ÖRNEĞİ — GitHub'ın yok saydığı konum anlatılıyor"),
+    (".github/README.md", "frontend/ui/.github/"): (1, "yanlış yer ÖRNEĞİ — GitHub'ın yok saydığı konum anlatılıyor"),
     ("README.md", "home.zip"): (1, _YAYIN_ZIP),
     ("README.md", "vet.zip"): (1, _YAYIN_ZIP),
     ("README.md", "research.zip"): (1, _YAYIN_ZIP),

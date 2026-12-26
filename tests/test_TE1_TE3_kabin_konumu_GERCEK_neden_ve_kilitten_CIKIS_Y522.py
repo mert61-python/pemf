@@ -26,7 +26,7 @@ _KOK = Path(__file__).resolve().parents[1]
 
 
 def _ui(dil: str) -> dict:
-    return json.loads((_KOK / "apps" / "ui" / "src" / "i18n" / dil / "ai.json").read_text(encoding="utf-8"))
+    return json.loads((_KOK / "frontend" / "ui" / "src" / "i18n" / dil / "ai.json").read_text(encoding="utf-8"))
 
 
 def test_KRITIK_TE1_son_gecerli_konum_TEK_kez_TR_ve_EN():

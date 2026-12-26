@@ -34,8 +34,8 @@ pytestmark = pytest.mark.skipif(
 _ISTEGE_BAGLI = {
     "data/cloud_mqtt_provision.json": "sahibe özel bulut provizyonu (make_cloud_provision.py üretir; yoksa spec UYARI basar)",
     "bin/cloudflared": "uzaktan erişim tüneli — elle eklenir (infra/deploy/README §4)",
-    "apps/ui/dist": "web arayüzü derleme çıktısı (expo export; build_installer önce üretir)",
-    "dema-terapi-simülatörü/dist": "simülatör yerelde derlenir, depoda takipsiz (D1.91 denetimi gömmeden önce)",
+    "frontend/ui/dist": "web arayüzü derleme çıktısı (expo export; build_installer önce üretir)",
+    "frontend/dema-simulator/dist": "simülatör yerelde derlenir, depoda takipsiz (D1.91 denetimi gömmeden önce)",
     "tools/build/_static_password.py": "kaynak şifreleme parolası — .gitignore'da; yoksa şifresiz derleme",
 }
 

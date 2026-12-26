@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """K-7 · AI ETİKET EŞLİĞİ arayüz ↔ sunucu (T7) — sürüklenme kapısı.
 
-Aynı model çıktısı (alan adı / sınıf kimliği / belirti) iki yerde metne çevrilir: arayüz `apps/ui/src/utils/aiDetail.ts`
+Aynı model çıktısı (alan adı / sınıf kimliği / belirti) iki yerde metne çevrilir: arayüz `frontend/ui/src/utils/aiDetail.ts`
 (`DETAIL_LABELS`, `VALUE_LABELS`) + `screens/AiHubScreen.tsx` (`DISEASE_FEATURE_TR`) ve sunucu PDF'i `apps/backend/utils/ai_rapor_ogeleri.py`
 (`ETIKETLER`, `DEGERLER`, `BELIRTILER`). ÖLÇÜLDÜ (I18N-0, taban `c1e098ef`): 164 ortak kimliğin 69'unda Türkçe BİLEREK farklı (ekran kısa,
 PDF sade — 78099b44, sahip bildirimi 2026-10-18) ve bazı kimlikler yalnız bir tarafta. TR birebir kuralı bunları DONDURUR:
@@ -31,9 +31,9 @@ FARK = json.loads((KOK / "tools" / "i18n" / "ai-etiket-farklari.json").read_text
 CIFT = re.compile(r'(?:"([^"]+)"|([A-Za-z_][A-Za-z0-9_]*))\s*:\s*"((?:[^"\\]|\\.)*)"')
 ANAHTAR = re.compile(r"^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9_]+)+$")
 UI_TABLO = {
-    "etiket": ("apps/ui/src/utils/aiDetail.ts", "DETAIL_LABELS"),
-    "deger": ("apps/ui/src/utils/aiDetail.ts", "VALUE_LABELS"),
-    "belirti": ("apps/ui/src/screens/AiHubScreen.tsx", "DISEASE_FEATURE_TR"),
+    "etiket": ("frontend/ui/src/utils/aiDetail.ts", "DETAIL_LABELS"),
+    "deger": ("frontend/ui/src/utils/aiDetail.ts", "VALUE_LABELS"),
+    "belirti": ("frontend/ui/src/screens/AiHubScreen.tsx", "DISEASE_FEATURE_TR"),
 }
 SV_TABLO = {"etiket": "ETIKETLER", "deger": "DEGERLER", "belirti": "BELIRTILER"}
 

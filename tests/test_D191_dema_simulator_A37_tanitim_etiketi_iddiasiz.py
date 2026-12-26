@@ -25,7 +25,7 @@ from pathlib import Path
 import pytest
 
 _KOK = Path(__file__).resolve().parents[1]
-_DEMA = _KOK / "dema-terapi-simülatörü"
+_DEMA = _KOK / "frontend" / "dema-simulator"
 if str(_KOK) not in sys.path:
     sys.path.insert(0, str(_KOK))
 
@@ -54,7 +54,7 @@ def test_KRITIK_simulator_kaynagi_A37_ile_UYUMLU(tmp_path):
     # I18N-P1 (dema-13): etiket kataloğa taşındı → GÖRÜNEN metin = App.tsx + kullandığı anahtarların TR değeri
     import i18n_yardimci as iy
 
-    assert ZORUNLU_ETIKET in iy.gorunen_metinler("dema-terapi-simülatörü/src/App.tsx", yuzey="dema")
+    assert ZORUNLU_ETIKET in iy.gorunen_metinler("frontend/dema-simulator/src/App.tsx", yuzey="dema")
 
 
 def test_KARSIT_olcut_bayat_iddialari_YAKALAR(tmp_path):

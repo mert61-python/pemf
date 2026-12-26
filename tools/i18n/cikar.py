@@ -4,7 +4,7 @@
 Kullanım (depo kökünden; gömülü Python):
     ..\\python.exe tools\\i18n\\cikar.py --yuzey arayuz --cikti aday.json          # bir yüzey
     ..\\python.exe tools\\i18n\\cikar.py --grup arayuz-01-ortak --cikti aday.json  # kapsam defterindeki bir grup
-    ..\\python.exe tools\\i18n\\cikar.py --dosya apps/ui/src/screens/AuthScreen.tsx  # tek / birkaç dosya (stdout)
+    ..\\python.exe tools\\i18n\\cikar.py --dosya frontend/ui/src/screens/AuthScreen.tsx  # tek / birkaç dosya (stdout)
     ..\\python.exe tools\\i18n\\cikar.py --yuzey hepsi --ozet                       # sayım tablosu
     ..\\python.exe tools\\i18n\\cikar.py --yuzey hepsi --taban --cikti taban-tr-metinler.json   # göç öncesi TR tabanı
     ..\\python.exe tools\\i18n\\cikar.py --yuzey hepsi --olcum --cikti olcum.json   # ön ölçüm (karşılaştırma, upper/lower …)

@@ -10,7 +10,7 @@ katta: `servers.auth` modül durumu — kimlik zorunluluğu / cihaz anahtarı �
 * kimlik zorunluluğu KAPALI cihaz ve LAN istemcisi (A-01) anahtarsız 200.
 
 Sonuç: arayüz sondası için "anahtar geçerli" = YALNIZ 2xx (`res.ok`); "401 değilse geçerli" kuralı 429 / 5xx'te anahtarı
-DOĞRULANMADAN kabul eder. Arayüz kapısı: `apps/ui/src/services/__tests__/pairing.A60.kimlikSondasi.D3I_A1_2.test.ts`.
+DOĞRULANMADAN kabul eder. Arayüz kapısı: `frontend/ui/src/services/__tests__/pairing.A60.kimlikSondasi.D3I_A1_2.test.ts`.
 """
 
 from __future__ import annotations

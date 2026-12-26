@@ -19,7 +19,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 _KOK = Path(__file__).resolve().parents[1]
-_ANA = _KOK / "apps" / "ui" / "android" / "app" / "src" / "main"
+_ANA = _KOK / "frontend" / "ui" / "android" / "app" / "src" / "main"
 _MANIFEST = _ANA / "AndroidManifest.xml"
 _ETKINLIK = _ANA / "java" / "com" / "pemf" / "vet" / "MainActivity.kt"
 _A = "{http://schemas.android.com/apk/res/android}"

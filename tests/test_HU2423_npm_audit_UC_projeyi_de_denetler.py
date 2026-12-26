@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """HU-242.3 (istem 120 R2 · Y538; kaynak HD p13 / dU 15l) — `security.yml` npm audit ÜÇ PROJEYİ DE DENETLER.
 
-KUSUR: npm-audit adımı `set -euo pipefail` + `for d in apps/ui apps/web DEMA` → ilk KIRMIZI projede döngü duruyordu: apps/ui kırmızıysa
-apps/web (ÖDEME sitesi) ve DEMA hiç denetlenmiyor, iş özeti hangisinin kırmızı olduğunu söylemiyordu.
+KUSUR: npm-audit adımı `set -euo pipefail` + `for d in frontend/ui frontend/web DEMA` → ilk KIRMIZI projede döngü duruyordu: frontend/ui kırmızıysa
+frontend/web (ÖDEME sitesi) ve DEMA hiç denetlenmiyor, iş özeti hangisinin kırmızı olduğunu söylemiyordu.
 SÖZLEŞME: üç proje de denetlenir (karar `tools/ci/ci_audit.py npm`), kırmızılar toplanıp iş özetine (`$GITHUB_STEP_SUMMARY`) yazılır ve
 adım SONDA düşer; `npm audit`in kendisi düşerse (kilit / kayıt hatası — denetim KÖR) o proje de kırmızı sayılır. İş akışının GERÇEK `run`
 betiği bash'te koşar; `npm` / `python3` sahte (PATH önünde), ağ yok.
@@ -21,7 +21,7 @@ import yaml
 
 KOK = Path(__file__).resolve().parents[1]
 BASH = shutil.which("bash")
-PROJELER = ("apps/ui", "apps/web", "dema-terapi-simülatörü")
+PROJELER = ("frontend/ui", "frontend/web", "frontend/dema-simulator")
 
 pytestmark = pytest.mark.skipif((BASH is None) and not capraz.ZORUNLU, reason="bash yok")
 
@@ -80,20 +80,21 @@ def _kos(
 
 
 def test_KRITIK_ilk_proje_KIRMIZIYKEN_oteki_ikisi_de_denetlenir_adim_SONDA_duser(tmp_path):
-    r, gunluk, ozet = _kos(tmp_path, kirmizi="apps/ui")
+    r, gunluk, ozet = _kos(tmp_path, kirmizi="frontend/ui")
     kararlar = [s.split(" ", 1)[1] for s in gunluk if s.startswith("karar ")]
     assert kararlar == list(PROJELER), f"ilk kırmızıda döngü durdu — denetlenen: {kararlar}\n{r.stdout}{r.stderr}"
     assert r.returncode != 0, "kırmızı proje varken adım YEŞİL bitti"
-    assert "apps/ui" in ozet and "apps/web" not in ozet.split("kırmızı", 1)[-1].split("\n", 1)[0], ozet
+    assert "frontend/ui" in ozet and "frontend/web" not in ozet.split("kırmızı", 1)[-1].split("\n", 1)[0], ozet
 
 
 def test_KRITIK_npm_auditin_kendisi_duserse_o_proje_KIRMIZI_digerleri_denetlenir(tmp_path):
     r, gunluk, ozet = _kos(tmp_path, npm_duser="web")
-    assert [s for s in gunluk if s.startswith("npm ")] == ["npm ui", "npm web", "npm dema-terapi-simülatörü"], gunluk
-    assert [s.split(" ", 1)[1] for s in gunluk if s.startswith("karar ")] == ["apps/ui", "dema-terapi-simülatörü"], (
-        gunluk
-    )
-    assert r.returncode != 0 and "apps/web" in ozet, (r.returncode, ozet)
+    assert [s for s in gunluk if s.startswith("npm ")] == ["npm ui", "npm web", "npm dema-simulator"], gunluk
+    assert [s.split(" ", 1)[1] for s in gunluk if s.startswith("karar ")] == [
+        "frontend/ui",
+        "frontend/dema-simulator",
+    ], gunluk
+    assert r.returncode != 0 and "frontend/web" in ozet, (r.returncode, ozet)
 
 
 def test_KARSIT_hepsi_yesilse_adim_GECER_ozet_yesil(tmp_path):

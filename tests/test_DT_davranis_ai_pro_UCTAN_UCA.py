@@ -8,7 +8,7 @@ sınanmıyordu. Burada sahte EN ALT katta: ODAK modeli (fizikle tutan, `test_ODK
 kalibrasyon + ODAK planlayıcı + `_predict_and_drive` zarfı GERÇEK) ve kart (`tests/sanal_kart.py`: pyserial katı; uç → HC →
 HWSender → seri taşıma → firmware aynası GERÇEK). Kamera görüntüsü / lokalizasyon sabit hedef (donanım sınırı).
 
-ORTAK SÖZLEŞME `apps/ui/src/screens/__tests__/__fixtures__/davranis/aiPro.json`: arayüzün gönderdiği öneri / onay / başlat gövdeleri
+ORTAK SÖZLEŞME `frontend/ui/src/screens/__tests__/__fixtures__/davranis/aiPro.json`: arayüzün gönderdiği öneri / onay / başlat gövdeleri
 (jest yarısı `DT-AiPro-davranis-sozlesmesi.test.tsx`) bu dosyada GERÇEK uçlara gider. Beklenen (kullanıcı gözüyle, sahip kararları):
 karta giden = ONAYLANAN planın bobin başına duty / faz'ı ve seçilen frekans; duty ≤ %50 (plan kuralı, CLAUDE.md); fantom sürülür
 (Y422). Kedi sürüşü KAPALI (Y142) bu aparatta sınanamaz (kedi gövde yönü çıkarımı yok) — EN ALT kattaki mevcut kapı

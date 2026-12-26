@@ -2,7 +2,7 @@
 """Kullanıcıya görünen sürüm notları — iki dil, TEK KAYNAK `docs/surum_notlari.json` (YH D1).
 
 NEDEN VAR: telefon uygulaması güncelleme notunu manifest'in `mobile.android` bloğundan okur ve İngilizce arayüzde Türkçe `notes`u
-GÖSTERMEZ (`apps/ui/src/services/mobileUpdate.ts` — `notes_en` yoksa katalog metnine düşer, I18NI-A3.5). Blok yayında ELLE yazıldığı
+GÖSTERMEZ (`frontend/ui/src/services/mobileUpdate.ts` — `notes_en` yoksa katalog metnine düşer, I18NI-A3.5). Blok yayında ELLE yazıldığı
 için `notes_en`in bir kaynağı yoktu; ayrıca `publish_release.ps1` yalnız Türkçe not taşıyordu. İki metin artık tek dosyada durur:
 
     python tools/release/surum_notlari.py goster <app|launcher|mobile> <sürüm> <tr|en>   # metni yazdırır (publish_release.ps1 -Notes / -NotesEn)

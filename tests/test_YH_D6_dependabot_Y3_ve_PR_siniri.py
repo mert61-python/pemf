@@ -55,7 +55,7 @@ def test_KRITIK_PR_sinirlari_ACIK_ve_kucuk():
 
 def test_koordinasyon_dislamalari_KORUNUR():
     kok = next(u for u in GUNCELLEMELER if u["package-ecosystem"] == "pip" and u["directory"] == "/")
-    ui = next(u for u in GUNCELLEMELER if u["package-ecosystem"] == "npm" and u["directory"] == "/apps/ui")
+    ui = next(u for u in GUNCELLEMELER if u["package-ecosystem"] == "npm" and u["directory"] == "/frontend/ui")
     major = ["version-update:semver-major"]
     assert _dislamalar(kok).get("numpy") == major and _dislamalar(kok).get("ultralytics") == major
     assert all(_dislamalar(ui).get(p) == major for p in ("expo", "react", "react-native")), _dislamalar(ui)

@@ -18,7 +18,7 @@ OLU = {"tr": ("AI Geçmişi",), "en": ("AI History",)}
 
 
 def _oku(dil: str, ad: str) -> dict:
-    return json.loads((KOK / "apps" / "ui" / "src" / "i18n" / dil / f"{ad}.json").read_text(encoding="utf-8"))
+    return json.loads((KOK / "frontend" / "ui" / "src" / "i18n" / dil / f"{ad}.json").read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize("dil", ["tr", "en"])

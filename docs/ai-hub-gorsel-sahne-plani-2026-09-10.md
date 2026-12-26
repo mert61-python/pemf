@@ -28,7 +28,7 @@ gömülü Python 3.10 + cv2 4.11 ile gerçek test girdileri üzerinde koşturuld
 Kök neden tek satır ve **5 yerde birebir kopyalanmış**:
 
 ```
-apps/ui/src/screens/AiHubScreen.tsx  satır 1535, 1922, 2219, 3074, 3828
+frontend/ui/src/screens/AiHubScreen.tsx  satır 1535, 1922, 2219, 3074, 3828
 <Image source={{ uri: result?.image_base64 ? `data:image/jpeg;base64,${result.image_base64}` : imageUri }} ... />
 ```
 
@@ -153,7 +153,7 @@ RN/Hermes her biri için ayrı decode kopyası tutar (10,6 MP panel ≈ 40 MB ha
 
 ## 2. Tasarım — tek ortak sahne bileşeni
 
-**`apps/ui/src/components/ui/GorselSahne.tsx` (yeni)** — ScratchModule'ün çalışan çip galerisi
+**`frontend/ui/src/components/ui/GorselSahne.tsx` (yeni)** — ScratchModule'ün çalışan çip galerisi
 deseninin (`SCRATCH_GALERI` :3338-3348 + `scChipRow`/`scStage` :3568-3582) genelleştirilmesi.
 Sıfırdan tasarım değil, **kanıtlanmış deseni taşımak**.
 
@@ -381,9 +381,9 @@ const paneller = result?.paneller ?? (result?.image_base64
 Bu yoksa yeni istemci eski backend'de **boş galeri** gösterir (yeni↔eski senaryo B).
 
 **DURUM: TAMAMLANDI (2026-09-12).**
-`apps/ui/src/components/ui/GorselSahne.tsx` (gezilebilir, oran-kilitli galeri) +
-`apps/ui/src/utils/gorselSahneSayfalari.ts` (sayfa normalizasyonu) +
-`apps/ui/src/utils/zoomMerdiveni.ts` (kaynak-piksele kilitli zoom).
+`frontend/ui/src/components/ui/GorselSahne.tsx` (gezilebilir, oran-kilitli galeri) +
+`frontend/ui/src/utils/gorselSahneSayfalari.ts` (sayfa normalizasyonu) +
+`frontend/ui/src/utils/zoomMerdiveni.ts` (kaynak-piksele kilitli zoom).
 **5 ternary'nin tamamı kaldırıldı** (kaynak sayacı 0) ve altıncı bir yer olarak PetOwner da bağlandı.
 Kapılar: `GorselSahne.test.tsx` (18) · `gorselSahneSayfalari.test.ts` (12) · `zoomMerdiveni.test.ts` (10) ·
 `gorselSahneAkisi.test.tsx` (7, gerçek ekran akışı) · `tests/test_ai_gorsel_sahne_capalari.py` (8, kaynak çıpaları).
@@ -457,11 +457,11 @@ Sahne refaktörü **en az 8** mevcut kapıya dokunuyor. Bunlar **aynı commit'te
 | `tests/test_responsive_grafik_kapisi.py:90` | `kameraKutusu(onizlemeW` **== 2** | **Planın en net kırılma noktası.** 5-6'ya çıkar; ortak bileşene taşınırsa **0'a düşer**. İki durumda da KIRMIZI. Çıpa ortak bileşene **ve onu KULLANAN modüllere** yeniden pinlenecek (kapının gerekçesi: "saf hesap testleri bileşenin o hesabı KULLANMAYI bırakmasını yakalayamaz"). |
 | `tests/test_dokunma_hedefi_kapisi.py:39` | `KALAN_IHLAL = 118` | Yeni ok/çip ham `TouchableOpacity` ile yazılırsa **artar**; Scratch çipleri `Chip`e göçerse **düşer**. → oklar `IconButton` (touch.min), çipler `Chip` (touch.sm). `hitSlop` muafiyet **DEĞİL**. |
 | `tests/test_arayuz_yazi_olcegi_kapisi.py:136` | `rf(9\|10)` **== 7** | Sayfa sayacı/panel açıklaması `rf(9)` ile yazılırsa aşar → `typography.small` (11). Zaten hedef "okunmaz yazı" olmasın; küçük punto **çözüm olamaz**. |
-| `apps/ui/src/screens/__tests__/xaiIsiHaritasiBoyut.test.tsx` | XAI64'lü `<Image>` **== 1**; `height !== '100%'` | XAI hem bağımsız blokta hem galeride çizilirse 2 olur. Görselin **kendisi** açık yükseklik/aspectRatio taşımaya devam etmeli (`{%100/%100}` deseni YASAK). |
-| `apps/ui/src/screens/__tests__/xaiKalanA.test.tsx` A1 | Isı haritası etiketi **varsayılanda** ekranda | Isı haritası galeri sayfasına taşınırsa KIRMIZI. → **XAI bağımsız blokta KALIR**, galeri yalnız fantom/petri panellerini taşır (bu, `toBe(1)` kilidiyle de uyumlu). |
-| `apps/ui/src/screens/__tests__/catOrganCanliKalinti.test.tsx` | Canlıya geçişte eski sonucun **hiçbir izi** yok | Galeri sayfaları gizli-ama-**mount** kalırsa eski overlay `<Image>` sayısı > 0. → canlıya geçişte **sayfa indeksi + panel listesi de sıfırlanır**. |
-| `apps/ui/src/screens/__tests__/scratchModule.test.tsx` (9 test) | `testID 'sc-stage'` + 7 çip metni birebir | `source.uri` **doğrudan** o düğümde kalmalı (sarmalanmış alt bileşende değil); "Kapanma" metnini üreten yeni bir düğüm (ör. sayaç "Kapanma 1/7") eklenirse `getAllByText` indeksi kayar. |
-| `apps/ui/src/screens/__tests__/petriGelismisAyarlar.test.tsx` (9 test) | `getByText('Galeriden Seç')` **tekil** | İkinci bir "Galeriden Seç" CTA'sı konursa çoklu-eşleşmeden **atar** → yeni düğmelere farklı metin ("Yeni görüntü seç") ya da yalnız `accessibilityLabel`. |
+| `frontend/ui/src/screens/__tests__/xaiIsiHaritasiBoyut.test.tsx` | XAI64'lü `<Image>` **== 1**; `height !== '100%'` | XAI hem bağımsız blokta hem galeride çizilirse 2 olur. Görselin **kendisi** açık yükseklik/aspectRatio taşımaya devam etmeli (`{%100/%100}` deseni YASAK). |
+| `frontend/ui/src/screens/__tests__/xaiKalanA.test.tsx` A1 | Isı haritası etiketi **varsayılanda** ekranda | Isı haritası galeri sayfasına taşınırsa KIRMIZI. → **XAI bağımsız blokta KALIR**, galeri yalnız fantom/petri panellerini taşır (bu, `toBe(1)` kilidiyle de uyumlu). |
+| `frontend/ui/src/screens/__tests__/catOrganCanliKalinti.test.tsx` | Canlıya geçişte eski sonucun **hiçbir izi** yok | Galeri sayfaları gizli-ama-**mount** kalırsa eski overlay `<Image>` sayısı > 0. → canlıya geçişte **sayfa indeksi + panel listesi de sıfırlanır**. |
+| `frontend/ui/src/screens/__tests__/scratchModule.test.tsx` (9 test) | `testID 'sc-stage'` + 7 çip metni birebir | `source.uri` **doğrudan** o düğümde kalmalı (sarmalanmış alt bileşende değil); "Kapanma" metnini üreten yeni bir düğüm (ör. sayaç "Kapanma 1/7") eklenirse `getAllByText` indeksi kayar. |
+| `frontend/ui/src/screens/__tests__/petriGelismisAyarlar.test.tsx` (9 test) | `getByText('Galeriden Seç')` **tekil** | İkinci bir "Galeriden Seç" CTA'sı konursa çoklu-eşleşmeden **atar** → yeni düğmelere farklı metin ("Yeni görüntü seç") ya da yalnız `accessibilityLabel`. |
 
 **Kasten kırılmayanlar:** `useStageHeight.test.tsx` (tavan korunuyor — hook silinirse/imzası
 değişirse 5 vaka + aihub-10 sözleşmesi regresyon), `kameraKutusu.test.ts` (matematik yeniden
@@ -502,7 +502,7 @@ gözlendi: sahneye tam `useStageHeight()` verilince 700×540'ta içerik taştı 
 `test_responsive_grafik_kapisi.py`'deki `kameraKutusu(onizlemeW` == 2 sayacı, hesap ortak
 bileşene taşınınca **0'a düşer**. Doğru yeniden pinleme dört parçalı:
 
-1. `apps/ui/src/components/ui/GorselSahne.tsx` içinde `kameraKutusu(` == **1** (tek kaynak),
+1. `frontend/ui/src/components/ui/GorselSahne.tsx` içinde `kameraKutusu(` == **1** (tek kaynak),
 2. `AiHubScreen.tsx`'te `<GorselSahne` == **TAM N** (katman 1+2 modül sayısı),
 3. `PetOwnerAiScreen.tsx`'te `<GorselSahne` == **1**,
 4. `AiProPanel.tsx`'in `kameraKutusu(kutuW` çıpası **DOKUNULMADAN** kalır.
@@ -534,7 +534,7 @@ Sıra zorunlu: kapıyı yaz → YEŞİL gör → **üretim satırını** mutasyo
 - Çıpa **yoruma/dokümana değil üretim koduna**, tercihen **AST**'ye pinlenir — bu depoda düz-metin
   araması kendi açıklama yorumunu bulup mutasyonu yeşil bıraktı (bu hata bu depoda **3 kez** tekrarlandı).
 - **Gevşek eşik yasak**: `>= N` bir modülün sessizce kopmasına izin verir. Yeni sayaçlar **TAM**.
-- **TAM SÜİT**: `apps/ui/` içinde `npm test` VE depo kökünde (`guii/`) `../python.exe -m pytest tests -q`.
+- **TAM SÜİT**: `frontend/ui/` içinde `npm test` VE depo kökünde (`guii/`) `../python.exe -m pytest tests -q`.
 
 ---
 

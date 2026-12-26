@@ -35,8 +35,8 @@ dizinde ama README'de hiç listelenmiyordu (denetim 2026-08-04, P2 — sıra hi�
 
 > **4. dosya listede YOKTU (denetim 2026-08-18).** Sıra-güvenliği açısından zararsız (kendi
 > başına idempotent, v2'ye dokunmaz) ama uygulanmazsa `usage_counts` RPC'si bulunmaz →
-> `apps/web` indirme sayfasındaki kullanım bölümü **sessizce hiç görünmez**
-> (`apps/web/src/lib/usageStats.ts` bilerek `null` döner: "uydurma sayı göstermektense hiç gösterme").
+> `frontend/web` indirme sayfasındaki kullanım bölümü **sessizce hiç görünmez**
+> (`frontend/web/src/lib/usageStats.ts` bilerek `null` döner: "uydurma sayı göstermektense hiç gösterme").
 > Yani belirti "hata" değil, **eksik bölüm**tür — bu yüzden fark edilmeden kalabilir.
 
 > **v2'den SONRA 1. ya da 2. dosyayı tekrar çalıştırmayın.** `create or replace` +
@@ -61,7 +61,7 @@ DEĞİL, **depo kökündeki** `infra/supabase/` dizinindedir (buradan `../../../
 | `../../../infra/supabase/upsert_device_envanter.sql` | `upsert_device`e envanter alanları ekler (bcrypt modeli korunur) | Envanter alanları kullanılacaksa |
 | `../../../infra/supabase/seans_kimligi_bilesik_anahtar.sql` | `treatment_sessions` birincil anahtarını `(id)` → **`(device_id, id)`** bileşiğine çevirir. `id` kliniğin YEREL SQLite `AUTOINCREMENT`'inden geldiği için her klinik 1, 2, 3… diye başlıyordu → çoklu klinikte sessiz veri kaybı (denetim 2026-08-30). Bugün `supabase_patients.sql` tabloyu zaten `(device_id, id)` ile kurar (D6.12); bu yama `(id)` anahtarıyla kurulmuş ESKİ projeler içindir | **Evet** — birincil anahtarı `(id)` olan HER projede (tek klinik de): `supabase_secure_v2.sql`in `upsert_session`ı `on conflict (device_id, id)` ister, o tekil kısıt yoksa her seans yazımı hata verir. Canlı proje uygulanmış (2026-10-21 ölçüldü). |
 
-### Abonelik tablosu — ÜÇÜNCÜ konum (`apps/ui/supabase/`)
+### Abonelik tablosu — ÜÇÜNCÜ konum (`frontend/ui/supabase/`)
 
 | Dosya | Ne yapar | Zorunlu mu |
 |---|---|---|

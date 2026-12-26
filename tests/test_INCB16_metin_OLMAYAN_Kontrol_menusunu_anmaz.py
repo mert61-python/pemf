@@ -67,16 +67,16 @@ def _deger(katalog: dict, anahtar: str) -> str:
 
 
 def _menu(dil: str, ad: str) -> str:
-    return _deger(_oku(f"apps/ui/src/i18n/{dil}/kabuk.json"), f"menu.{ad}")
+    return _deger(_oku(f"frontend/ui/src/i18n/{dil}/kabuk.json"), f"menu.{ad}")
 
 
 def _eski_yol_gecenler(dil: str) -> set:
     bulunan = set()
-    ui = _oku(f"apps/ui/src/i18n/{dil}/ai.json")
+    ui = _oku(f"frontend/ui/src/i18n/{dil}/ai.json")
     for a, b in _duz(ui):
         if not a.startswith("gecmis.") and ESKI[dil].search(b):
             bulunan.add(("arayuz", "ai." + a))
-    seans = _oku(f"apps/ui/src/i18n/{dil}/seans.json").get("aiProMod", {})
+    seans = _oku(f"frontend/ui/src/i18n/{dil}/seans.json").get("aiProMod", {})
     for a, b in _duz(seans, "seans.aiProMod"):
         if ESKI[dil].search(b):
             bulunan.add(("arayuz", a))
@@ -117,7 +117,7 @@ def test_INCB16_kritik_bekleyen_liste_YALNIZ_KUCULUR():
 @pytest.mark.parametrize(("yuzey", "anahtar"), sorted(KRITIK_DUZELEN), ids=lambda x: x)
 def test_KRITIK_INCD79_kritik_metin_GERCEK_menu_adini_soyler(yuzey, anahtar, dil):
     if yuzey == "arayuz":
-        metin = _deger(_oku(f"apps/ui/src/i18n/{dil}/ai.json"), anahtar.removeprefix("ai."))
+        metin = _deger(_oku(f"frontend/ui/src/i18n/{dil}/ai.json"), anahtar.removeprefix("ai."))
     else:
         metin = _deger(_oku(f"apps/backend/i18n/{dil}.json"), anahtar)
     adlar = KRITIK_DUZELEN[(yuzey, anahtar)]
@@ -131,7 +131,7 @@ def test_KRITIK_INCD79_kritik_metin_GERCEK_menu_adini_soyler(yuzey, anahtar, dil
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_INCB16_AI_Pro_koprusu_GERCEK_menu_adini_soyler(dil):
-    ui = _oku(f"apps/ui/src/i18n/{dil}/ai.json")
+    ui = _oku(f"frontend/ui/src/i18n/{dil}/ai.json")
     deney = _menu(dil, "deney")
     for anahtar in ("kopru.etiket", "kopru.metin"):
         assert deney in _deger(ui, anahtar), (

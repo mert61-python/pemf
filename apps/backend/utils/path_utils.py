@@ -852,6 +852,7 @@ def packaged_resource_path(*parts):
     Returns the correct absolute path to bundled resources.
     If running as a PyInstaller bundle, resolves via sys.executable parent + _internal.
     If running from source, resolves relative to project root.
+    C6: kaynaktan koşarken web arayüzü / DEMA paket içi adı kendi derleme çıktısına çevrilir (`paket_yollari.KAYNAK_KARSILIGI`).
     """
     if getattr(sys, "frozen", False):
         # PyInstaller bundle. Datas'ın açıldığı kökü _MEIPASS verir:
@@ -864,6 +865,11 @@ def packaged_resource_path(*parts):
         # Kaynaktan koşuyoruz. ⚠️ SABİT DERİNLİK KULLANMA: modül taşınırsa kök sessizce kayar
         # (bkz. `kaynak_kokunu_bul` gerekçesi). Kök, işaret dosyalarıyla aranır.
         base = kaynak_kokunu_bul(__file__)
+        from utils.paket_yollari import KAYNAK_KARSILIGI
+
+        karsilik = KAYNAK_KARSILIGI.get("/".join(map(str, parts)))
+        if karsilik is not None:
+            parts = (karsilik,)
 
     return base.joinpath(*parts)
 

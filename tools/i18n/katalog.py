@@ -247,7 +247,6 @@ def taban_karsilastir(kok: Path, dosyalar: list[str], taban_yolu: Path) -> list[
          dosyanın anahtarında aranmaz, kısa parça yanlışlıkla karşılanmaz) — en az bir harf taşıyan parça;
       3) gerekçeli muaf (`kapsam.muaf_mi`) ya da `birlesikIstisna`.
     Karşılanmayan → Türkçe gerilemesi (çıkış 1)."""
-    taban = json.loads(Path(taban_yolu).read_text(encoding="utf-8"))
     defter_yolu = kok / "tools" / "i18n" / "kapsam.json"
     defter = json.loads(defter_yolu.read_text(encoding="utf-8")) if defter_yolu.exists() else {"dosyalar": {}}
     duz: dict[str, dict[str, str]] = {}
@@ -256,7 +255,7 @@ def taban_karsilastir(kok: Path, dosyalar: list[str], taban_yolu: Path) -> list[
     kullanilan: dict[str, list[str]] = {}
     sorun = []
     hedef = set(dosyalar)
-    for m in taban["metinler"]:
+    for m in ortak.taban_metinleri(taban_yolu):
         if m["dosya"] not in hedef:
             continue
         y = m["yuzey"]

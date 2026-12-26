@@ -19,7 +19,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[1]
 MD = KOK / "docs" / "SAHA-TEST-LISTESI.md"
 HTML = KOK / "docs" / "saha-test-listesi.html"
-UI = KOK / "apps" / "ui" / "src"
+UI = KOK / "frontend" / "ui" / "src"
 
 
 def _oku(p: Path) -> str:
@@ -33,7 +33,7 @@ def test_kirik_ayarlar_surum_yolu_yok():
 
 def test_telefonda_aranan_uygulama_adi_listedeki_adla_ayni():
     # INC-D-79 (2): telefon, uygulamayı `expo.name` ile listeler — "PEMF Vet" diye aranan ad listede yok
-    ad = json.loads(_oku(KOK / "apps" / "ui" / "app.json"))["expo"]["name"]
+    ad = json.loads(_oku(KOK / "frontend" / "ui" / "app.json"))["expo"]["name"]
     for p in (MD, HTML):
         yollar = re.findall(r"Ayarlar → Uygulamalar → ([^→),|]+?)(?: ekranında| →|[),|])", _oku(p))
         assert len(yollar) == 3 and set(yollar) == {ad}, f"{p.name}: telefonda aranan ad {yollar} ≠ {ad!r}"

@@ -5,7 +5,7 @@
 ÖLÇÜLEN (HEAD ebf1c3fe, 2026-10-28): `servers/sync_worker._cihaz_adi` launcher'sız (elle / test / Docker / derleme dizini) her
 backend'in bulut kaydını `<ad>-dev` adıyla yazar ve envanter için "süzmek için: `where name not like '%-dev'`" der (sahip kararı
 2026-08-30: engelleme değil ETİKETLEME). Ama `apps/backend/database/supabase_kullanim_sayaci.sql` `usage_counts` gövdesi `devices`
-tablosunu SÜZMEDEN sayıyordu → site "Aktif cihaz (30 gün)" (`apps/web` `DownloadStats` → `devices_active`) geliştirici makinelerini /
+tablosunu SÜZMEDEN sayıyordu → site "Aktif cihaz (30 gün)" (`frontend/web` `DownloadStats` → `devices_active`) geliştirici makinelerini /
 Docker koşularını klinik cihazı gibi gösteriyordu.
 
 Kapı: fonksiyon gövdesi DOSYADAN alınır (SQL yorumları atılır), bellek-içi SQLite'ta Postgres'e özgü üç kalıp eşlenerek

@@ -30,15 +30,15 @@ KOK = Path(__file__).resolve().parents[1]
 
 # Taşınmış dizinler: eski ad -> yeni ad. Yeni bir taşıma yapıldığında buraya eklenir.
 TASINMIS = {
-    "pf": "apps/ui",
-    "pemf-vet-web": "apps/web",
+    "pf": "frontend/ui",  # 09-18 `apps/ui`, C6 `frontend/ui`
+    "pemf-vet-web": "frontend/web",
 }
 
 # ⚠️ SABİT SAYAÇ (depo deseni): listeden bir giriş SİLMEK kapıyı sessizce boşaltırdı.
 TASINMIS_SAYISI = 2
 
 # D5.30 (B-10.260): F4 taşıması (2026-09-18) — `servers/ services/ database/ utils/ controllers/` → `apps/backend/`. Bu adlar
-# Python'da İMPORT adı olarak yaşar (`from utils.x import`) ve başka ağaçlarda meşru yol parçasıdır (`apps/ui/src/services`),
+# Python'da İMPORT adı olarak yaşar (`from utils.x import`) ve başka ağaçlarda meşru yol parçasıdır (`frontend/ui/src/services`),
 # bu yüzden YALNIZ Python OLMAYAN çalışan dosyalarda (kabuk / PowerShell / CI yml / bat) ve yol biçiminde aranır:
 # önünde `[\w.$/\\-]` olmayan `<ad>/` (ör. `cp -R servers/x`; `apps/backend/servers/` YAKALANMAZ) ve `cd <ad>` / `-d <ad>`.
 TASINMIS_KABUK = {
@@ -50,7 +50,7 @@ TASINMIS_KABUK = {
 }
 TASINMIS_KABUK_SAYISI = 5
 # C3 (istem 91 · PLAN-C §a, 2026-12-26): kök `supabase/` · `deploy/` · `docker/` → `infra/`. Bu üç ad kodda başka anlamda da yaşar
-# (paket içi `_internal/deploy`, EXE yanı `deploy\$Mode.env`, `import supabase`, `apps/ui/supabase`) → bütün çalışan dosyalarda ama YALNIZ
+# (paket içi `_internal/deploy`, EXE yanı `deploy\$Mode.env`, `import supabase`, `frontend/ui/supabase`) → bütün çalışan dosyalarda ama YALNIZ
 # depo köküne giden yol biçimleri aranır (`_infra_desenleri`).
 TASINMIS_INFRA = {
     "supabase": "infra/supabase",
@@ -68,7 +68,7 @@ TASINMIS_ASSETS = {
 TASINMIS_ASSETS_SAYISI = 3
 # C5 (istem 91 · PLAN-C §a, 2026-12-26): `scripts/` · `build_tools/` · kök `i18n/` → `tools/{build,ci,dev,i18n,release}` (ürün betikleri →
 # `backend/server/scripts`). `build_tools` benzersizdir → her biçimde aranır; `scripts` (package.json, `apps/*/scripts`) ve `i18n`
-# (`apps/ui/src/i18n`, `launcher/i18n`, paket içi `_internal/i18n`) başka anlamda da yaşar → YALNIZ depo köküne giden biçimler.
+# (`frontend/ui/src/i18n`, `launcher/i18n`, paket içi `_internal/i18n`) başka anlamda da yaşar → YALNIZ depo köküne giden biçimler.
 TASINMIS_TOOLS = {
     "build_tools": "tools/build",
     "scripts": "tools/{build,ci,dev,release} · backend/server/scripts",
@@ -87,6 +87,16 @@ TASINMIS_ARACLAR = (
     "organize_resources",
     "stm32_simulator",
 )
+# C6 (istem 91 · PLAN-C §a, 2026-12-26): `apps/ui` · `apps/web` · DEMA → `frontend/{ui,web,dema-simulator}`; kök `frontend/dist` AYNASI kalktı.
+# DEMA adı ve `frontend/dist` PAKET İÇİNDE yaşamaya devam eder (`_internal/…`, `paket_yollari.DEMA_DIST` / `FRONTEND_DIST`) → bu ikisinde
+# yalnız KAYNAK ağacına giden biçimler aranır.
+TASINMIS_FRONTEND = {
+    "apps/ui": "frontend/ui",
+    "apps/web": "frontend/web",
+    "dema-terapi-simülatörü": "frontend/dema-simulator",
+    "frontend/dist": "frontend/ui/dist",
+}
+TASINMIS_FRONTEND_SAYISI = 4
 KABUK_UZANTILAR = {".sh", ".bash", ".ps1", ".psm1", ".yml", ".yaml", ".bat", ".cmd"}
 
 CALISAN_UZANTILAR = {".sh", ".ps1", ".psm1", ".py", ".yml", ".yaml", ".spec", ".bat", ".cmd"}
@@ -98,6 +108,20 @@ CALISAN_UZANTILAR = {".sh", ".ps1", ".psm1", ".py", ".yml", ".yaml", ".spec", ".
 MUAF_DOSYALAR = {
     "tests/test_tasinmis_dizin_calisan_kodda_YOK.py",
     "tools/ci/responsive_kapisi.py",  # `--hedef pf` = KİMLİK (baseline anahtarı), dizin değil
+    "tests/test_C6_frontend_agaci_TEK_YER.py",  # eski → yeni çeviriyi (TR tabanı, sır arşivi) eski adla sınayan kapı
+}
+
+#: Eski adı BİLEREK taşıyan tablo satırları (eski → yeni çeviri / Y3'e kadar kırık bağlantı): dosya → kod satırının TAMAMI. Kullanılmayan
+#: satır da KIRMIZI (tablo kalkınca muafiyet bayatlamasın).
+MUAF_SATIRLAR = {
+    "tools/i18n/ortak.py": ('("apps/ui/", "frontend/ui/"),', '("apps/web/", "frontend/web/"),'),
+    "tools/build/secrets_backup.py": (
+        '"apps/ui/android/keystore.properties": "frontend/ui/android/keystore.properties",',
+        '"pf/android/keystore.properties": "frontend/ui/android/keystore.properties",',
+    ),
+    "tests/test_readme_baglanti_ve_sayi_BAYATLAMAZ.py": (
+        'Y3E_KADAR_KIRIK = {("templates/README.md", "../apps/ui/README.md"), ("web_static/README.md", "../apps/ui/README.md")}',
+    ),
 }
 
 # SHP-13 KAPI (istem 136 G5-K): `frontend.yml` uygulamanın görünüm kapısını `responsive_kapisi.py --hedef pf` ile koşar. Dosyayı MUAF
@@ -231,6 +255,30 @@ def _tools_desenleri(eski: str) -> list[re.Pattern[str]]:
     return ortak
 
 
+_KOK_IFADESI = r"(?:(?<![A-Za-z])_?KOK\w*|\bkok|parents\[\d\]|\.parent)\)?\s*/\s*"
+
+
+def _frontend_desenleri(eski: str, kabuk: bool) -> list[re.Pattern[str]]:
+    """C6 adları için yol biçimleri (bkz. `TASINMIS_FRONTEND`). `<commit>:apps/ui/…` (`git show`) eski commit'in yoludur."""
+    ust, _, alt = eski.partition("/")
+    if ust == "apps":
+        return [
+            re.compile(r"(?<![\w:-])apps[/\\]+" + alt + r"(?![\w-])"),
+            re.compile(r"[\"']apps[\"']\s*[,/]\s*[\"']" + alt + r"[\"'/\\]"),
+        ]
+    if ust == "frontend":
+        kok = [re.compile(_KOK_IFADESI + r"[\"']frontend(?:[\"']\s*/\s*[\"']|[/\\]+)dist[\"'/\\]")]
+        return kok + ([re.compile(r"(?<![\w./\\-])frontend[/\\]+dist(?![\w-])")] if kabuk else [])
+    return [
+        re.compile(r"(?<![\w/\\-])dema-terapi-sim\w*[/\\]+(?!dist(?![\w-]))[\w.]"),  # paket içi yalnız `…/dist`tir
+        re.compile(
+            r"[\"']dema-terapi-sim(?:\w*[\"']|\*)"
+        ),  # yalın ad: `KOK / "dema-…"`, `cd "dema-…"`, `-like "dema-terapi-sim*"`
+        re.compile(_KOK_IFADESI + r"[\"']dema-terapi"),
+        *([re.compile(r"(?<![\w/\\-])dema-terapi-sim")] if kabuk else []),  # kabuk / CI paket içi yolu hiç anmaz
+    ]
+
+
 _ARAC_DESENI = re.compile(r"(?<![\w-])tools(?:[/\\.]+|[\"']\s*[,/]\s*[\"'])(?:" + "|".join(TASINMIS_ARACLAR) + r")\b")
 
 
@@ -284,11 +332,12 @@ def _ihlaller() -> dict[str, list[str]]:
         desenler += [d for eski in TASINMIS_TOOLS for d in _tools_desenleri(eski)] + [_ARAC_DESENI]
         if kabuk:
             desenler += [d for eski in TASINMIS_KABUK for d in _kabuk_desenleri(eski)]
+        desenler += [d for eski in TASINMIS_FRONTEND for d in _frontend_desenleri(eski, kabuk)]
         for no, satir in enumerate(metin.splitlines(), 1):
             if no in atlanan:
                 continue
             kod = taranan_kod(satir, kabuk)
-            if any(d.search(kod) for d in desenler):
+            if any(d.search(kod) for d in desenler) and satir.strip() not in MUAF_SATIRLAR.get(rel, ()):
                 bulgu.setdefault(rel, []).append(f"{no}: {satir.strip()[:100]}")
     return bulgu
 
@@ -302,7 +351,7 @@ def test_KRITIK_tasinmis_dizin_adi_calisan_kodda_YOK():
     assert not bulgu, (
         "Taşınmış dizin adı ÇALIŞAN kodda duruyor:\n"
         + "\n".join(f"  {k}\n    " + "\n    ".join(v) for k, v in sorted(bulgu.items()))
-        + f"\nEşleme: {TASINMIS | TASINMIS_INFRA | TASINMIS_ASSETS | TASINMIS_TOOLS}. Bu satırlar çalıştıklarında var olmayan yola giderler."
+        + f"\nEşleme: {TASINMIS | TASINMIS_INFRA | TASINMIS_ASSETS | TASINMIS_TOOLS | TASINMIS_FRONTEND}. Bu satırlar çalıştıklarında var olmayan yola giderler."
     )
 
 
@@ -351,6 +400,34 @@ def test_KRITIK_C5_SIR_dosyasi_ESKI_ve_YENI_yolda_yok_sayilir(yol):
     assert r.returncode == 0, f"SIR / git dışı dosya artık yok sayılmıyor: {yol}"
 
 
+@pytest.mark.parametrize("eski", sorted(TASINMIS_FRONTEND))
+def test_KRITIK_C6_eski_kokte_IZLENEN_dosya_KALMAZ(eski):
+    kalan = sorted(y for y in _izlenen_dosyalar() if y.startswith(eski + "/"))
+    assert not kalan, f"eski kökte izlenen dosya: {kalan[:5]} — yeni yeri: {TASINMIS_FRONTEND[eski]}"
+
+
+@pytest.mark.parametrize(
+    "yol",
+    [
+        "apps/ui/android/keystore.properties",
+        "frontend/ui/android/keystore.properties",
+        "apps/ui/android/app/release.jks",
+        "apps/web/.vercel/project.json",
+        "frontend/web/.vercel/project.json",
+        "apps/web/.env.local",
+        "apps/ui/node_modules/x/index.js",
+        "dema-terapi-simülatörü/node_modules/x/index.js",
+        "frontend/dist/index.html",
+        "frontend/web/.env.local",
+    ],
+)
+def test_KRITIK_C6_SIR_dosyasi_ESKI_ve_YENI_yolda_yok_sayilir(yol):
+    """APK imza parolası ve site sırları git dışıdır; onları koruyan ALT `.gitignore`lar kaynakla birlikte taşındı → birleşme günü elle
+    taşınana dek eski yerde duran dosyayı artık yalnız KÖK kural korur (`git add -A` sırrı sahnelememeli)."""
+    r = subprocess.run(["git", "check-ignore", "-q", "--no-index", yol], cwd=KOK, timeout=60)
+    assert r.returncode == 0, f"SIR / git dışı dosya yok sayılmıyor: {yol}"
+
+
 @pytest.mark.parametrize("yol", ["release_assets/ai_models/ai_hub/x/y.json", "pemf-app-packages/base-katman-seti.json"])
 def test_KRITIK_C4_birlesme_gununde_eski_yerdeki_agirlik_GIT_STATUSA_dusmez(yol):
     """Git dışı ~3,9 GB, elle taşınana dek eski adında durur; `git add -A` onu sahnelememeli."""
@@ -361,7 +438,7 @@ def test_KRITIK_C4_birlesme_gununde_eski_yerdeki_agirlik_GIT_STATUSA_dusmez(yol)
 def test_KARSIT_KANIT_yorum_ayiklama_KODU_kesmiyor():
     """Yorum ayıklayıcı fazla yemiyor: dize içi `#` kodu kesmemeli."""
     assert yorumsuz('curl "https://x/y#frag" && cd pf') == 'curl "https://x/y#frag" && cd pf'
-    assert yorumsuz("cd pf  # apps/ui'ye taşındı") == "cd pf  "
+    assert yorumsuz("cd pf  # frontend/ui'ye taşındı") == "cd pf  "
     assert yorumsuz("# cd pf") == ""
     # Kapının asıl kanıtı: YORUM kırmızı vermez ama AYNI metin KOD olarak verir.
     d = _desen("pf")
@@ -390,7 +467,7 @@ def test_KARSIT_KANIT_mesru_kullanim_YANLIS_KIRMIZI_vermez():
         "PEMF_ESP_ENABLED=1",
         "from tools.ci import pf_kalan",
         "sertifika.pfx dosyasi",
-        "apps/ui/dist",
+        "frontend/ui/dist",
         "pemf-vet-web.vercel.app",  # ⚠️ CANLI alan adı — asla yeniden adlandırılmaz
         "$LASTEXITCODE -ne 0",
     ):
@@ -422,7 +499,7 @@ def test_KARSIT_KANIT_D5_30_F4_adlari_kabukta_YAKALANIR_importta_YAKALANMAZ():
 
 
 def test_KARSIT_KANIT_C3_infra_depo_yolu_YAKALANIR_paket_ve_kurulum_yolu_YAKALANMAZ():
-    """C3: eski kök yolunun beş biçimi yakalanır; paket içi / EXE yanı `deploy`, supabase paketi ve `apps/ui/supabase` meşrudur."""
+    """C3: eski kök yolunun beş biçimi yakalanır; paket içi / EXE yanı `deploy`, supabase paketi ve `frontend/ui/supabase` meşrudur."""
     desenler = [d for eski in TASINMIS_INFRA for d in _infra_desenleri(eski)]
     for bozuk in (
         'metin = (KOK / "deploy" / "device.env").read_text()',
@@ -448,7 +525,7 @@ def test_KARSIT_KANIT_C3_infra_depo_yolu_YAKALANIR_paket_ve_kurulum_yolu_YAKALAN
         r'(Join-Path $BetikDizini "..\infra\deploy\$Mode.env")',
         "import { createClient } from '@supabase/supabase-js'",
         "from supabase import create_client",
-        '*(KOK / "apps" / "ui" / "supabase").glob("*.sql"),',
+        '*(KOK / "frontend" / "ui" / "supabase").glob("*.sql"),',
         "npx vercel deploy --prod",
         "scp base.zip deploy@sunucu.invalid:/srv/",
     ):
@@ -497,10 +574,12 @@ def test_KARSIT_KANIT_D5_30_bash_dolar_diyez_YORUM_SAYILMAZ():
 
 
 def test_KARSIT_KANIT_D5_30_aksanli_yollar_COZULUR():
-    """`-z` + UTF-8: aksanlı izlenen yol tırnaksız ve gerçek adıyla listelenir (DEMA simülatörü ağacı)."""
+    """`-z` + UTF-8: aksanlı izlenen yol tırnaksız ve gerçek adıyla listelenir. (C6: DEMA ağacının adı artık aksansız → depoda kalan
+    aksanlı adlardan biriyle ölçülür.)"""
     izlenen = _izlenen_dosyalar()
-    assert "dema-terapi-simülatörü/README.md" in izlenen, (
-        "aksanlı yol çözülmüyor (tırnaklı / kaçışlı) — o ağaç kapı dışı kalır"
+    aksanli = [y for y in izlenen if not y.isascii()]
+    assert aksanli and all((KOK / y).is_file() for y in aksanli), (
+        f"aksanlı yol çözülmüyor (tırnaklı / kaçışlı) — o dosyalar kapı dışı kalır: {aksanli[:3]}"
     )
     assert not [y for y in izlenen if y.startswith('"')], "tırnaklı (kaçışlı) yol kaldı"
 
@@ -509,7 +588,7 @@ def test_KARSIT_KANIT_SHP13_hedef_CLI_kimligi_ayiklanir_YOL_ve_satirin_kalani_YA
     """SHP-13 KAPI: `--hedef pf` (responsive_kapisi CLI kimliği) CI satırında yanlış kırmızı vermez; ama ayıklama yalnız O SÖZCÜK."""
     d = _desen("pf")
     for temiz in (
-        "run: python3 tools/ci/responsive_kapisi.py --hedef pf --zorunlu --png-yok --pf-dist apps/ui/dist",
+        "run: python3 tools/ci/responsive_kapisi.py --hedef pf --zorunlu --png-yok --pf-dist frontend/ui/dist",
         "python tools/ci/responsive_kapisi.py --hedef=pf",
         "x --hedef pf",
     ):
@@ -533,11 +612,16 @@ def test_KARSIT_KANIT_esleme_tablosu_BOSALTILMAMIS():
     assert len(TASINMIS_TOOLS) == TASINMIS_TOOLS_SAYISI and len(TASINMIS_ARACLAR) == 9, (
         f"tools tablosu değişmiş: {TASINMIS_TOOLS}"
     )
+    assert len(TASINMIS_FRONTEND) == TASINMIS_FRONTEND_SAYISI, f"frontend tablosu değişmiş: {TASINMIS_FRONTEND}"
     assert KABUK_UZANTILAR >= {".sh", ".ps1", ".yml"}, "kabuk uzantı kapsamı daraltılmış"
     assert len(TASINMIS) == TASINMIS_SAYISI, (
         f"eşleme tablosu değişmiş ({len(TASINMIS)} ≠ {TASINMIS_SAYISI}) — bilinçli "
         "eklemede bu sayı da güncellenir, SİLMEDE kapı sessizce boşalır"
     )
+    for rel, muaf in MUAF_SATIRLAR.items():
+        satirlar = [s.strip() for s in (KOK / rel).read_text(encoding="utf-8").splitlines()]
+        assert all(satirlar.count(m) == 1 for m in muaf), f"{rel}: muaf satır artık yok / değişti — muafiyeti sil"
+    assert sum(map(len, MUAF_SATIRLAR.values())) == 5, "satır muafiyeti şişmiş"
     assert len(MUAF_DOSYALAR) <= 3, f"muafiyet listesi şişmiş: {MUAF_DOSYALAR}"
     assert CALISAN_UZANTILAR >= {".sh", ".ps1", ".py", ".yml"}, "uzantı kapsamı daraltılmış"
 
@@ -576,7 +660,7 @@ def test_KARSIT_KANIT_C5_tools_eski_yolu_YAKALANIR_mesru_scripts_ve_i18n_YAKALAN
         'KOK / "tools" / "i18n" / "kapsam.json"',
         "from tools.i18n import ortak",
         "from tools.build import paket_sozlesmesi",
-        "node apps/ui/scripts/postexport-web.js",
+        "node frontend/ui/scripts/postexport-web.js",
         '["scripts"]["lint"]',
         'KOK / "apps" / "backend" / "i18n" / "tr.json"',
         'kat = tmp_path / "i18n"',
@@ -589,3 +673,52 @@ def test_KARSIT_KANIT_C5_tools_eski_yolu_YAKALANIR_mesru_scripts_ve_i18n_YAKALAN
         '("firmware/README.md", "scripts/stm_unipolar_senkronla.py"): (1, _STM_AYNA),',
     ):
         assert not any(d.search(yorumsuz(temiz)) for d in desenler), f"YANLIŞ KIRMIZI: {temiz}"
+
+
+def test_KARSIT_KANIT_C6_frontend_eski_yolu_YAKALANIR_paket_ici_ad_YAKALANMAZ():
+    """C6: eski uygulama / DEMA / kök ayna yolunun her biçimi yakalanır; paket içi `frontend/dist` ve `dema-terapi-simülatörü/dist` meşrudur."""
+
+    def yakalar(satir: str, kabuk: bool) -> bool:
+        return any(
+            d.search(yorumsuz(satir, kabuk=kabuk)) for e in TASINMIS_FRONTEND for d in _frontend_desenleri(e, kabuk)
+        )
+
+    for bozuk in (
+        'UI = KOK / "apps" / "ui" / "src"',
+        '["git", "ls-files", "apps/web"]',
+        "x = os.path.join(kok, 'apps', 'web', 'api')",
+        r"$p = Join-Path $GuiRoot 'apps\ui\app.json'",
+        'DIST = KOK / "frontend" / "dist"',
+        'dist = Path(__file__).resolve().parents[1] / "frontend/dist/index.html"',
+        'DEMA = KOK / "dema-terapi-simülatörü"',
+        '("frontend/ui", "frontend/web", "dema-terapi-simülatörü")',
+        'yol = "dema-terapi-simülatörü/src/App.tsx"',
+    ):
+        assert yakalar(bozuk, False), f"eski yol KAÇIRILIYOR: {bozuk}"
+    for bozuk in (
+        "          cache-dependency-path: apps/ui/package-lock.json",
+        "rm -rf frontend/dist && cp -r frontend/ui/dist frontend/dist",
+        r'$Kanonik = Join-Path $ProjectRoot "frontend\dist"',
+        '(cd "dema-terapi-simülatörü" && npm ci)',
+        '    Where-Object { $_.Name -like "dema-terapi-sim*" } |',
+        "test -d dema-terapi-simülatörü/dist",
+    ):
+        assert yakalar(bozuk, True), f"eski yol (kabuk) KAÇIRILIYOR: {bozuk}"
+    for temiz in (
+        'FRONTEND_DIST = "frontend/dist"',
+        'DEMA_DIST = "dema-terapi-simülatörü/dist"',
+        '"PEMF_Backend/_internal/frontend/dist/index.html",',
+        '(tmp_path / "frontend" / "dist").mkdir(parents=True)',
+        'UI = KOK / "frontend" / "ui" / "dist"',
+        '["git", "show", f"{UC}:apps/ui/app.json"]',
+        '"PEMF_Backend/_internal/dema-terapi-simülatörü/dist/index.html"',
+        "from apps_x import webapps",
+    ):
+        assert not yakalar(temiz, False), f"YANLIŞ KIRMIZI: {temiz}"
+    for temiz in (
+        "test -f frontend/ui/dist/index.html",
+        r'$exe = Join-Path $Dist "_internal\frontend\dist\index.html"',
+        "(cd frontend/dema-simulator && npm ci)",
+        "python apps/backend/backend_service.py",
+    ):
+        assert not yakalar(temiz, True), f"YANLIŞ KIRMIZI (kabuk): {temiz}"

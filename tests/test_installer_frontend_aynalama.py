@@ -1,159 +1,123 @@
 # Author: mertaygn, cglrgrkn
-r"""`build_installer.ps1` kendi web-UI kaynağını SİLMEMELİ.
+r"""Web dışa aktarımı TEK yerde kalır (`frontend/ui/dist`): iki derleme betiği de kaynağını silmez, kök `frontend\dist` AYNASI doğmaz.
 
-DENETİM BULGUSU (2026-08-17). 2026-08-15'teki "tek kaynak" değişikliğinden beri
-`tools/build/build_installer.ps1` içinde:
+DENETİM BULGUSU (2026-08-17). `build_installer.ps1`, 2026-08-15 "tek kaynak" değişikliğinden beri kaynağı ve hedefi AYNI olan bir
+aynalama adımı taşıyordu: `Remove-Item` taze dışa aktarımı SİLİYOR, `Copy-Item` kaynağı bulamıyor, `$ErrorActionPreference = "Stop"`
+yüzünden Inno kurucusu varsayılan yolda hiç derlenemiyordu. O gün "kaynak == hedef ise atla" istisnasıyla kapatıldı.
 
-    $FrontendDir = Join-Path $ProjectRoot "apps/ui"     # (satır ~252)
-    ...
-    $PfDir       = Join-Path $ProjectRoot "apps/ui"     # (satır ~263)  ← AYNI DİZİN
+C6 (istem 91, 2026-12-26): ayna TAMAMEN kalktı. `PEMF_Backend_onedir.spec` ve kaynaktan koşan sunucu `frontend/ui/dist`'i okur;
+`build_backend_exe.ps1 -SkipWeb` de orayı denetler. İkinci kopya kalsaydı bayatladığında kaynaktan koşan sunucu ESKİ arayüzü sunardı.
+`dist\version.json` da yazılmaz: okuyanı yoktu ve spec `dist`'i olduğu gibi paketlediği için pakete fazladan dosya girerdi.
 
-ve aşağıdaki aynalama adımı hâlâ "apps/ui\dist → frontend\dist" varsayımıyla yazılmış:
-
-    $FrontendDistDir = Join-Path $FrontendDir "dist"          # = apps/ui\dist
-    if (Test-Path $FrontendDistDir) { Remove-Item ... -Recurse -Force }   # ← KAYNAĞI SİLER
-    Copy-Item (Join-Path $PfDir "dist") $FrontendDistDir -Recurse -Force  # ← artık YOK
-
-Sonuç: taze export edilen `apps/ui\dist` silinir, kopyalama `ItemNotFoundException` atar ve
-`$ErrorActionPreference = "Stop"` yüzünden **offline Inno installer varsayılan yolda hiç
-derlenemez**. Yalnız `PEMF_SKIP_FRONTEND=1` ile derlenebiliyor. Ayrıca `apps/ui\dist` silinmiş kaldığı
-için sonraki backend build'i de etkilenir.
-
-⚠️ AYNALAMA ARTIK GEREKSİZDİR: `tools/build/PEMF_Backend_onedir.spec` web arayüzünü doğrudan
-`apps/ui/dist`'ten paketliyor (yayınlanan `base-app.zip` bununla doğrulandı: `frontend\dist\version.json`
-diskte VAR ama zip'te YOK → spec `apps/ui/dist` okuyor). Doğru düzeltme kopyalamayı "kaynak == hedef"
-durumunda ATLAMAK.
-
-⚠️ NEDEN GREP DEĞİL: bu test bloğu METİN olarak denetlemiyor, betikten çıkarıp **gerçekten
-çalıştırıyor** ve `apps/ui\dist`'in hayatta kaldığını ölçüyor. Kaynak-metin denetimleri bu depoda bir
-kez "kâğıttan kaplan" çıktı (`test_treatment_persistence.py:339` `-wal` grep'i, TypeError'lı kodu
-geçiriyordu), o yüzden davranışsal ölçüm tercih edildi.
+⚠️ NEDEN GREP DEĞİL: test bloğu METİN olarak denetlemiyor, iki betikten çıkarıp **gerçekten çalıştırıyor** (npm sahte: `export:web`
+örnek bir dışa aktarım yazar) ve sonucu diskte ölçüyor. Kaynak-metin denetimleri bu depoda bir kez "kâğıttan kaplan" çıktı
+(`test_treatment_persistence.py` `-wal` grep'i TypeError'lı kodu geçiriyordu).
 """
 
 import os
 import shutil
 import subprocess
-import tempfile
 from pathlib import Path
 
 import capraz
 import pytest
 
 KOK = Path(__file__).resolve().parent.parent
-PS1 = KOK / "tools" / "build" / "build_installer.ps1"
+BACKEND = KOK / "tools" / "build" / "build_backend_exe.ps1"
+KURUCU = KOK / "tools" / "build" / "build_installer.ps1"
 
-# Aynalama bloğunun ÇIPALARI — betikte AÇIK işaretçiler.
-# ⚠️ Neden açık marker: blok bir `if/else` içeriyor ve "ilk `Write-OK`a kadar" gibi örtük bir son,
-# bloğu YARIDA kesip PowerShell ayrıştırma hatası verirdi. Marker taşınırsa test "çıpa bulunamadı"
-# ile AÇIKÇA kırılır — sessizce atlayıp yanlış-yeşil vermez.
-BAS_CIPA = "=== PEMF-AYNALAMA-BASI ==="
-SON_CIPA = "=== PEMF-AYNALAMA-SONU ==="
+# ⚠️ Neden açık çıpa: bloklar `if/else` içeriyor; örtük bir son bloğu YARIDA keserdi. Çıpa taşınırsa test AÇIKÇA kırılır.
+BAS_CIPA = "=== PEMF-WEB-CIKTISI-BASI ==="
+SON_CIPA = "=== PEMF-WEB-CIKTISI-SONU ==="
+
+_SURUCU = r"""
+$ErrorActionPreference = "Stop"
+function Info($m) { Write-Host "BILGI: $m" }
+function Warn($m) { Write-Host "UYARI: $m" }
+function Die($m) { Write-Host "DUR: $m"; exit 3 }
+function Write-OK($m) { Write-Host "OK: $m" }
+function Write-Fail($m) { Write-Host "DUR: $m"; exit 3 }
+function Invoke-NpmCleanInstall { param($Label) }
+function npx { }
+function npm {
+    $global:LASTEXITCODE = 0
+    if ("$args" -eq "run export:web") {
+        New-Item -ItemType Directory -Force "dist\_expo\static\js\web" | Out-Null
+        Set-Content "dist\index.html" "<html>YENI</html>"
+        Set-Content "dist\_expo\static\js\web\entry-1.js" "yeni"
+    }
+}
+"""
 
 
 def _powershell():
-    for aday in ("pwsh", "powershell"):
-        if shutil.which(aday):
-            return shutil.which(aday)
-    return None
+    return next((shutil.which(a) for a in ("pwsh", "powershell") if shutil.which(a)), None)
 
 
-def _aynalama_blogu() -> str:
-    """Betikten aynalama bloğunu çıkarır (iki açık çıpa arası, ikisi dahil)."""
-    satirlar = PS1.read_text(encoding="utf-8", errors="replace").splitlines()
-    bas = next((i for i, s in enumerate(satirlar) if BAS_CIPA in s), None)
-    assert bas is not None, (
-        f"aynalama blogunun cipasi bulunamadi ({BAS_CIPA!r}) — build_installer.ps1 yeniden "
-        "duzenlenmis olabilir; bu kapinin cipasini guncelleyin."
-    )
-    son = next((i for i in range(bas, len(satirlar)) if SON_CIPA in satirlar[i]), None)
-    assert son is not None, f"aynalama blogunun son cipasi bulunamadi ({SON_CIPA!r})"
-    return "\n".join(satirlar[bas : son + 1])
+gerekli = pytest.mark.skipif((_powershell() is None) and not capraz.ZORUNLU, reason="PowerShell bulunamadi")
 
 
-@pytest.mark.skipif((_powershell() is None) and not capraz.ZORUNLU, reason="PowerShell bulunamadi")
-def test_KRITIK_aynalama_pf_dist_i_SILMEZ():
-    """Blok gerçekten koşturulur; `apps/ui\\dist` ve içindeki export hayatta kalmalı."""
-    blok = _aynalama_blogu()
-
-    with tempfile.TemporaryDirectory() as gecici:
-        g = Path(gecici)
-        pf_dist = g / "apps" / "ui" / "dist"
-        pf_dist.mkdir(parents=True)
-        (pf_dist / "index.html").write_text("<html>EXPORT</html>", encoding="utf-8")
-
-        # Betikteki iki değişken de `pf`e işaret eder (2026-08-15 tek-kaynak değişikliği).
-        # `Write-OK`/`Write-Fail` saplanır; gerisi betiğin GERÇEK satırlarıdır.
-        surucu = (
-            '$ErrorActionPreference = "Stop"\n'
-            "function Write-OK($m) { Write-Host \"OK: $m\" }\n"
-            "function Write-Fail($m) { Write-Host \"FAIL: $m\"; exit 3 }\n"
-            f'$ProjectRoot = "{g.as_posix()}"\n'
-            '$FrontendDir = Join-Path $ProjectRoot "apps/ui"\n'
-            '$PfDir       = Join-Path $ProjectRoot "apps/ui"\n' + blok + "\n"
-        )
-        script = g / "surucu.ps1"
-        script.write_text(surucu, encoding="utf-8")
-
-        r = subprocess.run(
-            [_powershell(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(script)],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=120,
-        )
-
-        hayatta = (pf_dist / "index.html").exists()
-
-    assert hayatta, (
-        "aynalama adimi taze export edilen `apps/ui\\dist`'i SILDI → Copy-Item kaynagi bulamaz, "
-        f"$ErrorActionPreference='Stop' ile Inno build'i coker.\n"
-        f"--- cikis {r.returncode} ---\n{r.stdout}\n{r.stderr}"
-    )
-    assert r.returncode == 0, (
-        f"aynalama blogu hata ile bitti (cikis {r.returncode}) → build durur.\n{r.stdout}\n{r.stderr}"
-    )
+def _blok(betik: Path) -> str:
+    satirlar = betik.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+    bas = [i for i, s in enumerate(satirlar) if BAS_CIPA in s]
+    son = [i for i, s in enumerate(satirlar) if SON_CIPA in s]
+    assert len(bas) == len(son) == 1 and bas < son, f"{betik.name}: web çıktısı çıpaları bozuk ({bas}, {son})"
+    return "\n".join(satirlar[bas[0] : son[0] + 1])
 
 
-@pytest.mark.skipif((_powershell() is None) and not capraz.ZORUNLU, reason="PowerShell bulunamadi")
-def test_kaynak_ve_hedef_FARKLIYSA_aynalama_hala_calisir_karsit_kanit():
-    """Karşı-kanıt: düzeltme kopyalamayı TAMAMEN kaldırmamalı.
+def _kos(kok: Path, betik: Path, *, atla: bool) -> subprocess.CompletedProcess:
+    (kok / "frontend" / "ui").mkdir(parents=True, exist_ok=True)
+    (kok / "frontend" / "ui" / "package.json").write_text("{}", encoding="utf-8")
+    (kok / "frontend" / "ui" / "package-lock.json").write_text("{}", encoding="utf-8")
+    (kok / "VERSION").write_text("9.9.9\n", encoding="utf-8")
+    girdi = f"$GuiRoot = $ProjectRoot = '{kok}'\n$AppVersion = '9.9.9'\n$SkipWeb = ${str(atla).lower()}\n"
+    surucu = kok / "surucu.ps1"
+    surucu.write_text(_SURUCU + girdi + _blok(betik) + "\nexit 0\n", encoding="utf-8-sig")
+    ortam = {k: v for k, v in os.environ.items() if k != "PEMF_SKIP_FRONTEND"}
+    if atla:
+        ortam["PEMF_SKIP_FRONTEND"] = "1"
+    return subprocess.run(
+        [_powershell(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(surucu)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120, env=ortam,
+    )  # fmt: skip
 
-    `$FrontendDir` bir gün yeniden ayrı bir dizine dönerse (ör. başka bir paketleyici kanonik
-    `frontend\\dist` beklerse) aynalama yine çalışmalı — düzeltme yalnız "kaynak == hedef"
-    durumunu atlar."""
-    blok = _aynalama_blogu()
 
-    with tempfile.TemporaryDirectory() as gecici:
-        g = Path(gecici)
-        (g / "apps" / "ui" / "dist").mkdir(parents=True)
-        (g / "apps" / "ui" / "dist" / "index.html").write_text("<html>EXPORT</html>", encoding="utf-8")
+def _dist_agaci(kok: Path) -> set[str]:
+    d = kok / "frontend" / "ui" / "dist"
+    return {p.relative_to(d).as_posix() for p in d.rglob("*") if p.is_file()}
 
-        surucu = (
-            '$ErrorActionPreference = "Stop"\n'
-            "function Write-OK($m) { Write-Host \"OK: $m\" }\n"
-            "function Write-Fail($m) { Write-Host \"FAIL: $m\"; exit 3 }\n"
-            f'$ProjectRoot = "{g.as_posix()}"\n'
-            '$FrontendDir = Join-Path $ProjectRoot "frontend"\n'
-            '$PfDir       = Join-Path $ProjectRoot "apps/ui"\n' + blok + "\n"
-        )
-        script = g / "surucu2.ps1"
-        script.write_text(surucu, encoding="utf-8")
 
-        r = subprocess.run(
-            [_powershell(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(script)],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=120,
-        )
-        kopyalandi = (g / "frontend" / "dist" / "index.html").exists()
-        kaynak_duruyor = (g / "apps" / "ui" / "dist" / "index.html").exists()
+@gerekli
+@pytest.mark.parametrize("betik", [BACKEND, KURUCU], ids=["backend", "kurucu"])
+def test_KRITIK_taze_disa_aktarim_frontend_ui_dist_te_KALIR_kokte_AYNA_DOGMAZ(tmp_path, betik):
+    eski = tmp_path / "frontend" / "ui" / "dist"
+    eski.mkdir(parents=True)
+    (eski / "bayat.js").write_text("eski", encoding="utf-8")
+    r = _kos(tmp_path, betik, atla=False)
+    assert r.returncode == 0, f"web adımı durdu:\n{r.stdout}\n{r.stderr}"
+    # Yalnız dışa aktarımın kendi dosyaları: bayat dosya gitti, `version.json` gibi pakete girecek bir ek YOK
+    assert _dist_agaci(tmp_path) == {"index.html", "_expo/static/js/web/entry-1.js"}
+    assert not (tmp_path / "frontend" / "dist").exists(), "kök ayna geri geldi → bayatlayabilen ikinci arayüz kopyası"
 
-    assert r.returncode == 0, f"ayri-dizin yolunda blok patladi:\n{r.stdout}\n{r.stderr}"
-    assert kopyalandi, "kaynak != hedef iken aynalama YAPILMADI — duzeltme fazla genis"
-    assert kaynak_duruyor, "aynalama kaynagi tuketti"
+
+@gerekli
+@pytest.mark.parametrize("betik", [BACKEND, KURUCU], ids=["backend", "kurucu"])
+def test_KRITIK_atlama_kipi_frontend_ui_dist_i_denetler_ESKI_AYNAYA_kanmaz(tmp_path, betik):
+    """-SkipWeb / PEMF_SKIP_FRONTEND: hazır çıktı yoksa DUR; kökte kalmış eski `frontend\\dist` onu "var" saydıramaz (paket arayüzsüz çıkardı)."""
+    ayna = tmp_path / "frontend" / "dist" / "_expo" / "static" / "js" / "web"
+    ayna.mkdir(parents=True)
+    (ayna / "entry-0.js").write_text("eski", encoding="utf-8")
+    (tmp_path / "frontend" / "dist" / "index.html").write_text("<html>ESKI</html>", encoding="utf-8")
+    r = _kos(tmp_path, betik, atla=True)
+    assert r.returncode == 3 and "DUR:" in r.stdout, f"eski aynaya kandı:\n{r.stdout}\n{r.stderr}"
+
+    ui = tmp_path / "frontend" / "ui" / "dist" / "_expo" / "static" / "js" / "web"
+    ui.mkdir(parents=True)
+    (ui / "entry-1.js").write_text("yeni", encoding="utf-8")
+    (tmp_path / "frontend" / "ui" / "dist" / "index.html").write_text("<html>YENI</html>", encoding="utf-8")
+    r = _kos(tmp_path, betik, atla=True)
+    assert r.returncode == 0, f"hazır çıktı varken durdu:\n{r.stdout}\n{r.stderr}"
+    assert _dist_agaci(tmp_path) == {"index.html", "_expo/static/js/web/entry-1.js"}
 
 
 if __name__ == "__main__":

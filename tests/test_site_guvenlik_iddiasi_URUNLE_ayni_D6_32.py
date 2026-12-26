@@ -3,7 +3,7 @@
 """D6.32 (B-7.11 · B-7.12) — sitenin GÜVENLİK iddiaları ürünün bugünkü davranışıyla AYNI (çapraz-yüzey kapı).
 
 🔴 ÖLÇÜLEN (HEAD ebf1c3fe):
-  (a) Ana sayfa / Özellikler "Klinik Güvenlik" kartı (`apps/web/src/i18n/tr/icerik.json` `ozellik.f5.aciklama`, `config.ts:546-547` FEATURES)
+  (a) Ana sayfa / Özellikler "Klinik Güvenlik" kartı (`frontend/web/src/i18n/tr/icerik.json` `ozellik.f5.aciklama`, `config.ts:546-547` FEATURES)
       "Acil durdurma düğmesi, otomatik süre sınırı ve HEDEF KONTROLÜ: seans, uygulanacak bölge güvenle TESPİT EDİLMEDEN BAŞLAMAZ" diyordu.
       Ürün: `/api/session/start` (`apps/backend/servers/api_server.py:3947`) Manuel / Otomatik kipte hedef / bölge / kamera verisi İSTEMEZ
       (`SessionStartPayload.target_condition = ""` varsayılan; bölge tespiti yalnız AI Pro'nun kendi akışında) — hedefsiz Manuel seans 200 ile başlar.
@@ -54,7 +54,7 @@ TERMAL_EN = re.compile(
     re.I,
 )
 
-SITE_BELGELERI = ("apps/web/README.md", "apps/web/METIN-KILAVUZU.md")
+SITE_BELGELERI = ("frontend/web/README.md", "frontend/web/METIN-KILAVUZU.md")
 
 
 def _site_katalogu(dil: str) -> dict[str, str]:
@@ -63,7 +63,7 @@ def _site_katalogu(dil: str) -> dict[str, str]:
 
 def _config_dizgileri() -> str:
     """`config.ts`'nin YORUMSUZ hâli (yorumdaki gerekçe iddia sayılmaz; dizge ve kod sayılır)."""
-    src = (KOK / "apps" / "web" / "src" / "config.ts").read_text(encoding="utf-8")
+    src = (KOK / "frontend" / "web" / "src" / "config.ts").read_text(encoding="utf-8")
     src = re.sub(r"/\*.*?\*/", " ", src, flags=re.S)
     return "\n".join(re.sub(r"(^|\s)//.*$", " ", s) for s in src.splitlines())
 
@@ -216,7 +216,7 @@ def test_KARSIT_KANIT_termal_deseni_AYIRIYOR(dil, metin, beklenen):
 # ── D6.70 (B-11.8): metin kılavuzu ve DEMA simülatörü ─────────────────────────────────────────────────────────────────────────────
 #: Kılavuz kuralı (METIN-KILAVUZU "Klinik riski olan özellik açıklanır") yazarı SSS'te NEYİ yazmaya yönlendirir: belirsiz "güvenlik kesmeleri"
 #: (termal kesme olarak okunuyordu — B-11.8) yerine ürünün GERÇEK iki kesmesi (acil durdurma, süre sınırı).
-DEMA_KAYNAK = "dema-terapi-simülatörü/src"
+DEMA_KAYNAK = "frontend/dema-simulator/src"
 #: TUR 2 (çürütücü kolu): "ISO-13485" / "ISO 13485:2016" / yalın "13485" yazımları da aynı uyumluluk iddiası — eski `ISO\s*13485` tireli yazımı
 #: görmüyordu (mutant `cur670_n2`: DEMA EN kataloğuna "ISO-13485 certified" TÜM kümede YAŞIYORDU; EN değer bayt bayt pinli değil).
 DEMA_ISO = re.compile(r"ISO\W{0,3}13485|\b13485\b", re.I)
@@ -230,7 +230,7 @@ def test_KARSIT_KANIT_D6_70_ISO_deseni_yazim_bicimlerini_yakalar():
 
 
 def test_KRITIK_D6_70_kilavuz_AI_Pro_kurali_GERCEK_kesmeleri_anar():
-    metin = (KOK / "apps" / "web" / "METIN-KILAVUZU.md").read_text(encoding="utf-8")
+    metin = (KOK / "frontend" / "web" / "METIN-KILAVUZU.md").read_text(encoding="utf-8")
     m = re.search(r"\*\*Klinik riski olan özellik açıklanır\.\*\*(.*?)(?:\n- \*\*|\n## )", metin, re.S)
     assert m, "METIN-KILAVUZU'nda 'Klinik riski olan özellik açıklanır' kuralı bulunamadı — kapı bayat"
     kural = m.group(1)
@@ -250,8 +250,8 @@ def test_KRITIK_D6_70_DEMA_kaynagi_ISO_13485_ve_termal_iddia_TASIMAZ():
         *kok.rglob("*.tsx"),
         *kok.rglob("*.ts"),
         *kok.rglob("*.json"),
-        KOK / "dema-terapi-simülatörü" / "index.html",
-        KOK / "dema-terapi-simülatörü" / "metadata.json",
+        KOK / "frontend" / "dema-simulator" / "index.html",
+        KOK / "frontend" / "dema-simulator" / "metadata.json",
     ]
     assert len(dosyalar) >= 5, "DEMA kaynağı taranamadı — kapı bayat"
     sorun = []

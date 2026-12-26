@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""I18N-P1 · dema-13 — DEMA simülatörü görünen metinleri (`dema-terapi-simülatörü/src/App.tsx`) katalogdan.
+"""I18N-P1 · dema-13 — DEMA simülatörü görünen metinleri (`frontend/dema-simulator/src/App.tsx`) katalogdan.
 
   * ALTIN: göç ÖNCESİ App.tsx'ten Türkçe değerler (HEAD kaynağında birebir doğrulandı) — katalog (tr) bunlardan sapmaz; EN dolu, Türkçe harfsiz,
     aynı yer tutucular; tanıtım / eğitim etiketi ve "sağlık profesyoneline danışın" uyarısı İngilizcede de VAR (anlam birebir).
@@ -24,7 +24,7 @@ if str(KOK) not in sys.path:
 sys.path.insert(0, str(KOK / "tests"))
 import i18n_yardimci as iy  # noqa: E402
 
-DEMA = "dema-terapi-simülatörü"
+DEMA = "frontend/dema-simulator"
 APP = KOK / DEMA / "src" / "App.tsx"
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 

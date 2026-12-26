@@ -33,7 +33,7 @@ import capraz
 import pytest
 
 _KOK = pathlib.Path(__file__).resolve().parents[1]
-_PF = _KOK / "apps" / "ui" / "src"
+_PF = _KOK / "frontend" / "ui" / "src"
 
 # 2026-09-05 ölçümü (S3: 139 → 119; S7 adım 10 flipBtn ile 118).
 # 2026-09-12: 118 → 117. Seans kartındaki "Raporu Paylaş" ikon düğmesi KALDIRILDI (sahip:
@@ -70,12 +70,12 @@ MUAF_SAYISI = 2
 
 
 def _arayuz_kaynagi():
-    """D5-F (K5-F P1): `apps/ui/` İZLENEN ağaçtır — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de DÜŞ.
+    """D5-F (K5-F P1): `frontend/ui/` İZLENEN ağaçtır — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de DÜŞ.
 
     Eskiden modül düzeyi düz `skipif(not ….exists())` idi: zorunlu kipte de sessizce ATLIYORDU ve ağaca muhtaç
     OLMAYAN öz-testi (`test_kapi_gercekten_olcuyor`) de atlatıyordu. Artık yalnız ağacı OKUYAN yolda çağrılır.
     """
-    capraz.atla_yoksa("apps/ui/src/components/ui/IconButton.tsx", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/components/ui/IconButton.tsx", izlenen=True)
 
 
 _DOKUNULABILIR = re.compile(r"<(Pressable|TouchableOpacity)\b(.*?)(?<!=)>", re.DOTALL)

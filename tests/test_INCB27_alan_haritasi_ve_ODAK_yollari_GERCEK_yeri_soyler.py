@@ -17,7 +17,7 @@ KOK = Path(__file__).resolve().parents[1]
 
 
 def _ui(dil: str, ad: str) -> dict:
-    return json.loads((KOK / f"apps/ui/src/i18n/{dil}/{ad}.json").read_text(encoding="utf-8"))
+    return json.loads((KOK / f"frontend/ui/src/i18n/{dil}/{ad}.json").read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
@@ -63,7 +63,7 @@ def test_INCD75_harita_iletileri_surus_kipinin_MANUEL_sekmesini_soyler(dil):
 
 def test_INCD75_kalibrasyon_karti_YALNIZ_arastirmanin_fantom_petri_hedefinde_cizilir():
     """İletinin söylediği yer koddan: tek çağıran AI Pro paneli, koşul araştırma + fantom / petri. Kart taşınırsa metin de değişmeli."""
-    ui = KOK / "apps/ui/src"
+    ui = KOK / "frontend/ui/src"
     cagiran = [
         p.relative_to(ui).as_posix()
         for p in ui.rglob("*.tsx")
@@ -89,7 +89,7 @@ def test_INCB36_ODAK_iletileri_MANUEL_sekmesini_soyler(dil):
 
 
 def test_INCB36_surus_kipi_secicisi_YALNIZ_manuel_sekmesinde_cizilir():
-    ekran = (KOK / "apps/ui/src/screens/ControlScreen.tsx").read_text(encoding="utf-8")
+    ekran = (KOK / "frontend/ui/src/screens/ControlScreen.tsx").read_text(encoding="utf-8")
     assert ekran.count("<SurusKipiSecici") == 1
     once = ekran[: ekran.index("<SurusKipiSecici")]
     assert once.rindex('activeTab === "manual"') > once.rindex('activeTab === "automatic"'), (

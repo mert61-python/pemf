@@ -2,14 +2,14 @@
 //
 // NE YAPAR: kaynakta kullanıcıya GÖRÜNEBİLECEK dizgileri bulur ve her biri için konum + tür + bağlam + öneri anahtar döker.
 // Kullanıcılar: `tools/i18n/cikar.py` (CLI, bütün yüzeyler), `tools/i18n/uygula_ts.cjs` (kod dönüşümü) ve K-2 kapısının
-// jest / vitest tarafı (`apps/ui/src/i18n/__tests__/sabitMetinYasagi.test.ts`, `apps/web/src/i18n/__tests__/...`).
+// jest / vitest tarafı (`frontend/ui/src/i18n/__tests__/sabitMetinYasagi.test.ts`, `frontend/web/src/i18n/__tests__/...`).
 //
 // İLKE (KURALLAR.md §Muaf): "kararsızsan ÇEVRİLİR say" — görünen bir metnin kaçması fazladan bir adaydan kötüdür. Bu yüzden
 // dışlama YALNIZ kesin kod bağlamlarında yapılır (import, tür, nesne anahtarı, karşılaştırma, günlük, stil, testID …); geri
 // kalan her doğal dil dizgisi adaydır ve gerekirse `tools/i18n/kapsam.json` muaf listesine GEREKÇEYLE girer.
 //
 // Kullanım (CLI):  node tools/i18n/cikar_ts.cjs [--olcum] <dosya>...   → stdout JSON {adaylar:[...], olcum:{...}}
-// TypeScript yolu: I18N_TS_YOLU ortam değişkeni → yoksa depo kökünde apps/ui, apps/web, DEMA node_modules sırasıyla aranır.
+// TypeScript yolu: I18N_TS_YOLU ortam değişkeni → yoksa depo kökünde frontend/ui, frontend/web, DEMA node_modules sırasıyla aranır.
 "use strict";
 
 const fs = require("fs");
@@ -20,7 +20,7 @@ const DEPO_KOKU = path.resolve(__dirname, "..", "..");
 function tsYukle() {
   const adaylar = [];
   if (process.env.I18N_TS_YOLU) adaylar.push(process.env.I18N_TS_YOLU);
-  for (const alt of ["apps/ui", "apps/web", "dema-terapi-simülatörü"]) {
+  for (const alt of ["frontend/ui", "frontend/web", "frontend/dema-simulator"]) {
     adaylar.push(path.join(DEPO_KOKU, alt, "node_modules", "typescript"));
   }
   for (const a of adaylar) {
@@ -31,7 +31,7 @@ function tsYukle() {
     }
   }
   throw new Error(
-    "typescript bulunamadı (I18N_TS_YOLU ya da apps/ui|apps/web node_modules/typescript gerekli): " + adaylar.join(" | "),
+    "typescript bulunamadı (I18N_TS_YOLU ya da frontend/ui|frontend/web node_modules/typescript gerekli): " + adaylar.join(" | "),
   );
 }
 

@@ -194,7 +194,9 @@ def test_KRITIK_kilit_metinleri_KALKTI_petri_notu_IKI_DILDE(dil):
     sunucu = _json("apps", "backend", "i18n", f"{dil}.json")
     pro = sunucu["ai"]["pro"]
     assert "fantomSurusKapali" not in pro["hata"] and "fantomErtelendi" not in pro["odak"]["engel"]
-    model = _json("apps", "ui", "src", "i18n", dil, "ai.json")["pro"]["model"]  # dizin düzeni: ai.json = `ai.` ad alanı
+    model = _json("frontend", "ui", "src", "i18n", dil, "ai.json")["pro"][
+        "model"
+    ]  # dizin düzeni: ai.json = `ai.` ad alanı
     assert "fantomKapali" not in model and "fantomDozOnaylanamaz" not in model, sorted(model)
     petri = model["petriDozOnaylanamaz"]
     assert {"tr": "petri", "en": "well plate"}[dil] in petri and "antom" not in petri, petri

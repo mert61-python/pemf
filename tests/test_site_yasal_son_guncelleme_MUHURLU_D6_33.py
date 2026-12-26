@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """D6.33 (B-7.21) — yasal sayfaların "Son güncelleme" tarihi YAYINLANAN metnin son değişikliğiyle AYNI (içerik mührü).
 
-🔴 ÖLÇÜLEN (HEAD ebf1c3fe): yedi yasal sayfa (`apps/web/src/pages/Legal.tsx:603` `t('yasal.kabuk.sonGuncelleme', { tarih: COMPANY.updated })`)
+🔴 ÖLÇÜLEN (HEAD ebf1c3fe): yedi yasal sayfa (`frontend/web/src/pages/Legal.tsx:603` `t('yasal.kabuk.sonGuncelleme', { tarih: COMPANY.updated })`)
 "Son güncelleme: 7 Ağustos 2026" diyordu (`config.ts:48` → `icerik.json` `sirket.guncelleme`). Oysa bağlayıcı Türkçe metin o tarihten sonra
 değişti: 2026-08-22 iletişim e-postası (COMPANY.email), 2026-10-10 KVKK metni (`92e86e6c` D2.54 anonimleştirme onayı, `bc4469fb` D2.55 maskeleme
 onayının süreye bağlılığı — `git show bc4469fb -- apps/web/src/pages/Legal.tsx`). 2026-10-21 i18n göçü (`f69b529e`) metni TR BAYT BAYT aynı taşıdı;
@@ -41,8 +41,10 @@ MUHUR = {
     "kaynak_commit": "99ee4240",
 }
 
-_WEB = KOK / "apps" / "web"
-_YASAL_DOSYALARI = ("apps/web/src/pages/Legal.tsx", "apps/web/src/i18n/tr/yasal.json")
+_WEB = KOK / "frontend" / "web"
+_YASAL_DOSYALARI = ("frontend/web/src/pages/Legal.tsx", "frontend/web/src/i18n/tr/yasal.json")
+#: C6 (istem 91) taşımasından ÖNCEKİ commit'lerdeki yerleri: `git log` / `git show` geçmişi eski adla tutar.
+_YASAL_ESKI = tuple(y.replace("frontend/", "apps/", 1) for y in _YASAL_DOSYALARI)
 
 
 def _json(rel: str) -> dict:
@@ -64,17 +66,17 @@ def _company_kimligi(config_src: str) -> dict[str, str]:
 
 def yasal_icerik_ozeti(kok: Path = KOK) -> str:
     """Yayınlanan TÜRKÇE yasal içeriğin özeti: belgeler (`yasal.json` TR, `kabuk` hariç) + belge başlıkları + satıcı kimliği."""
-    yasal = json.loads((kok / "apps/web/src/i18n/tr/yasal.json").read_text(encoding="utf-8"))
+    yasal = json.loads((kok / "frontend/web/src/i18n/tr/yasal.json").read_text(encoding="utf-8"))
     yasal.pop("kabuk", None)
-    icerik = json.loads((kok / "apps/web/src/i18n/tr/icerik.json").read_text(encoding="utf-8"))
-    hesap = json.loads((kok / "apps/web/src/i18n/tr/hesap.json").read_text(encoding="utf-8"))
+    icerik = json.loads((kok / "frontend/web/src/i18n/tr/icerik.json").read_text(encoding="utf-8"))
+    hesap = json.loads((kok / "frontend/web/src/i18n/tr/hesap.json").read_text(encoding="utf-8"))
     basliklar = {
         **icerik["yasal"],
         "kvkk": hesap["kayit"]["kvkk"],
         "gizlilik": hesap["kayit"]["gizlilik"],
         "kullanimSartlari": hesap["kayit"]["kullanimSartlari"],
     }
-    company = _company_kimligi((kok / "apps/web/src/config.ts").read_text(encoding="utf-8"))
+    company = _company_kimligi((kok / "frontend/web/src/config.ts").read_text(encoding="utf-8"))
     govde = json.dumps(
         {"belgeler": yasal, "basliklar": basliklar, "satici": company}, ensure_ascii=False, sort_keys=True
     )
@@ -83,7 +85,7 @@ def yasal_icerik_ozeti(kok: Path = KOK) -> str:
 
 def test_KRITIK_yasal_metin_DEGISTIYSE_son_guncelleme_ve_muhur_DEGISIR():
     ozet = yasal_icerik_ozeti()
-    gorunen = _json("apps/web/src/i18n/tr/icerik.json")["sirket"]["guncelleme"]
+    gorunen = _json("frontend/web/src/i18n/tr/icerik.json")["sirket"]["guncelleme"]
     assert ozet == MUHUR["ozet"], (
         "Yayınlanan Türkçe yasal içerik MÜHÜRLENDİĞİ hâlden farklı (yasal.json TR / belge başlıkları / COMPANY satıcı kimliği) ama yasal sayfalar "
         f"'Son güncelleme: {gorunen}' diyor. `icerik.sirket.guncelleme` TR + EN'i değişikliğin gününe getirin ve bu dosyadaki MUHUR'u "
@@ -92,8 +94,8 @@ def test_KRITIK_yasal_metin_DEGISTIYSE_son_guncelleme_ve_muhur_DEGISIR():
 
 
 def test_KRITIK_ekrandaki_tarih_MUHUR_tarihi():
-    tr = _json("apps/web/src/i18n/tr/icerik.json")["sirket"]["guncelleme"]
-    en = _json("apps/web/src/i18n/en/icerik.json")["sirket"]["guncelleme"]
+    tr = _json("frontend/web/src/i18n/tr/icerik.json")["sirket"]["guncelleme"]
+    en = _json("frontend/web/src/i18n/en/icerik.json")["sirket"]["guncelleme"]
     assert tr == MUHUR["tarih_tr"], (
         f"yasal sayfalar 'Son güncelleme: {tr}' diyor; mühür {MUHUR['tarih_tr']} (bağlayıcı metnin son değişikliği)"
     )
@@ -114,6 +116,13 @@ def _git(*arg: str) -> subprocess.CompletedProcess:
     )
 
 
+def _yalniz_tasima(commit: str, yollar: tuple[str, ...]) -> bool:
+    """Commit bu dosyaları yalnız BAYT-EŞİT taşıdı mı (`R100`)? İçeriği değişen taşıma (`R0xx` / `M` / `A`) sayılmaz."""
+    durum = _git("show", "-M", "--name-status", "--format=", commit, "--", *yollar).stdout.split("\n")
+    durum = [s.split("\t")[0] for s in durum if s.strip()]
+    return bool(durum) and set(durum) == {"R100"}
+
+
 def test_GECMIS_muhur_kaynak_commiti_O_GUN_yasal_metni_degistirdi():
     """Geçmiş varken: mührün kaynak commit'i tarihle AYNI gün ve yasal metin dosyasına dokunuyor; ondan SONRA bağlayıcı TR metni değiştiren
     commit'ler yalnız bilinen BAYT-EŞİT göç (`f69b529e`, i18n — TR görünüm aynı) olabilir."""
@@ -125,9 +134,11 @@ def test_GECMIS_muhur_kaynak_commiti_O_GUN_yasal_metni_degistirdi():
     gun = _git("show", "-s", "--format=%as", MUHUR["kaynak_commit"]).stdout.strip()
     assert gun == MUHUR["tarih_iso"], f"mührün kaynak commit'i {gun} tarihli, mühür {MUHUR['tarih_iso']}"
     dokunan = _git("show", "--name-only", "--format=", MUHUR["kaynak_commit"]).stdout.split()
-    assert any(d in _YASAL_DOSYALARI for d in dokunan), f"kaynak commit yasal metne dokunmuyor: {dokunan}"
-    sonra = _git("log", "--format=%h", f"{MUHUR['kaynak_commit']}..HEAD", "--", *_YASAL_DOSYALARI).stdout.split()
-    bilinmeyen = [h for h in sonra if not "f69b529e".startswith(h[:7])]
+    yollar = (*_YASAL_DOSYALARI, *_YASAL_ESKI)
+    assert any(d in yollar for d in dokunan), f"kaynak commit yasal metne dokunmuyor: {dokunan}"
+    sonra = _git("log", "--format=%h", f"{MUHUR['kaynak_commit']}..HEAD", "--", *yollar).stdout.split()
+    assert not _yalniz_tasima(MUHUR["kaynak_commit"], yollar), "ölçücü kör: metni DEĞİŞTİREN commit taşıma sayılıyor"
+    bilinmeyen = [h for h in sonra if not "f69b529e".startswith(h[:7]) and not _yalniz_tasima(h, yollar)]
     assert not bilinmeyen, (
         f"mühürden SONRA TR yasal metin dosyasına dokunan commit(ler): {bilinmeyen} — metin değiştiyse tarih + mühür yenilenmeli "
         "(yalnız biçim değiştiyse mührün kaynak commit'ini değil bu listeyi gerekçeyle genişletin)"
@@ -137,15 +148,15 @@ def test_GECMIS_muhur_kaynak_commiti_O_GUN_yasal_metni_degistirdi():
 def test_KARSIT_KANIT_ozet_METNE_duyarli_bicime_duyarsiz(tmp_path):
     """Özet bir cümle eklenince DEĞİŞİR; JSON girinti / anahtar sırası değişince DEĞİŞMEZ."""
     for rel in (
-        "apps/web/src/i18n/tr/yasal.json",
-        "apps/web/src/i18n/tr/icerik.json",
-        "apps/web/src/i18n/tr/hesap.json",
-        "apps/web/src/config.ts",
+        "frontend/web/src/i18n/tr/yasal.json",
+        "frontend/web/src/i18n/tr/icerik.json",
+        "frontend/web/src/i18n/tr/hesap.json",
+        "frontend/web/src/config.ts",
     ):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_bytes((KOK / rel).read_bytes())
     asil = yasal_icerik_ozeti(tmp_path)
-    yol = tmp_path / "apps/web/src/i18n/tr/yasal.json"
+    yol = tmp_path / "frontend/web/src/i18n/tr/yasal.json"
     veri = json.loads(yol.read_text(encoding="utf-8"))
     yol.write_text(json.dumps(dict(reversed(list(veri.items()))), ensure_ascii=False, indent=4), encoding="utf-8")
     assert yasal_icerik_ozeti(tmp_path) == asil, (

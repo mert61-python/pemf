@@ -11,7 +11,7 @@ SAHİP KARARLARI: slot 8 STOP kümesinde KOŞULSUZ kalır (gönderim azaltılmaz
 ölçütü A-63: ESP kapalıyken teyit STM'e göre. Bu kapı yalnız YANITIN dürüst ayrılmasını ölçer: ESP kapalı → `devre_disi`
 (yine de `_mqtt_publish` DENENİR); ESP açık + yayın başarısız → `mqtt_unavailable` KALIR (gerçek arıza alarmı).
 
-Arayüz fikstürü `apps/ui/src/screens/__tests__/__fixtures__/espSlot8Durdurma.json` GERÇEK uçlardan üretilir;
+Arayüz fikstürü `frontend/ui/src/screens/__tests__/__fixtures__/espSlot8Durdurma.json` GERÇEK uçlardan üretilir;
 bayatlarsa `test_arayuz_fiksturu_GERCEK_yanitlarla_AYNI` KIRMIZI olur.
 """
 
@@ -25,7 +25,7 @@ from fastapi.testclient import TestClient
 from topoloji import ESP_BOBIN, TUM_STM
 
 _KOK = Path(__file__).resolve().parents[1]
-_FIKSTUR = _KOK / "apps" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "espSlot8Durdurma.json"
+_FIKSTUR = _KOK / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "espSlot8Durdurma.json"
 _STOP = {"freq": 0, "duty": 0, "phase": 0, "duration": 0, "start": False}
 
 

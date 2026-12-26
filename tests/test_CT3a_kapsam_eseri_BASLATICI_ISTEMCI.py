@@ -56,5 +56,5 @@ def test_KRITIK_istemci_kapsam_raporu_ESER_olarak_kirmizida_da_yuklenir():
     eser = [a for a in adimlar if "upload-artifact" in str(a.get("uses", ""))]
     assert eser, "istemci (jest) kapsam raporu eser olarak yüklenmiyor"
     yol = str((eser[0].get("with") or {}).get("path", ""))
-    assert "apps/ui/coverage/lcov.info" in yol and "apps/ui/coverage/coverage-final.json" in yol
+    assert "frontend/ui/coverage/lcov.info" in yol and "frontend/ui/coverage/coverage-final.json" in yol
     assert _kirmizida_da(eser[0]), "eser yalnız yeşilde yükleniyor (eşik kırmızısında görünmez)"

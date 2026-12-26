@@ -161,13 +161,13 @@ def test_kur_ps1_SadeceDogrula_yazmaz_ve_bagi_gosterir(tmp_path):
         shutil.copyfile(KOK / g, depo / g)
     hedef = tmp_path / "bos_hedef"
     hedef.mkdir()
-    (depo / "apps" / "ui").mkdir(parents=True)
-    bag = depo / "apps" / "ui" / "node_modules"
+    (depo / "frontend" / "ui").mkdir(parents=True)
+    bag = depo / "frontend" / "ui" / "node_modules"
     subprocess.run(["cmd", "/c", "mklink", "/J", str(bag), str(hedef)], check=True, capture_output=True)
     try:
         once = sorted(str(p) for p in tmp_path.rglob("*"))
         r = _ps(depo / "kur.ps1", "-SadeceDogrula", "-Kok", str(Path(sys.executable).parent), "-ModelAtla")
-        assert "node_modules apps\\ui: bağ (junction)" in r.stdout, r.stdout[-1500:]
+        assert "node_modules frontend\\ui: bağ (junction)" in r.stdout, r.stdout[-1500:]
         assert "[TAMAM] Python sürümü" in r.stdout and "[TAMAM] kilit kuralları" in r.stdout
         assert sorted(str(p) for p in tmp_path.rglob("*")) == once, "-SadeceDogrula diske YAZMAMALI"
     finally:

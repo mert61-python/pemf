@@ -13,7 +13,7 @@ SÖZLEŞME:
   2. GlobalEmergencyStop, STM durumu belirsizken (bir kez çalışır görülmüşse) kendini GİZLEMEZ.
   3. (KI G4) Belirsizlik yorumundaki bobin aralığı kodun bugünkü tek kaynağıyla aynı (`STM_BOBIN_SAYISI` / `stmBobiniMi`).
 
-Davranışsal kanıt: apps/ui/src/components/ui/__tests__/GlobalEmergencyStop.belirsizlik.test.tsx
+Davranışsal kanıt: frontend/ui/src/components/ui/__tests__/GlobalEmergencyStop.belirsizlik.test.tsx
 """
 
 import pathlib
@@ -23,18 +23,18 @@ import capraz
 import pytest
 
 _KOK = pathlib.Path(__file__).resolve().parents[1]
-_CONTROL = _KOK / "apps" / "ui" / "src" / "screens" / "ControlScreen.tsx"
-_GES = _KOK / "apps" / "ui" / "src" / "components" / "ui" / "GlobalEmergencyStop.tsx"
+_CONTROL = _KOK / "frontend" / "ui" / "src" / "screens" / "ControlScreen.tsx"
+_GES = _KOK / "frontend" / "ui" / "src" / "components" / "ui" / "GlobalEmergencyStop.tsx"
 
 
 @pytest.fixture(autouse=True)
 def _arayuz_kaynagi():
-    """D4.04: `apps/ui/` (ACİL DURDUR erişimi) İZLENEN ağaçtır — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de DÜŞ.
+    """D4.04: `frontend/ui/` (ACİL DURDUR erişimi) İZLENEN ağaçtır — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de DÜŞ.
 
     Eskiden düz `skipif` idi: klasör taşınınca (09-18 `pf`→`apps/ui` gibi) kapı zorunlu kipte de sessizce atlanıyordu.
     """
-    capraz.atla_yoksa("apps/ui/src/screens/ControlScreen.tsx", izlenen=True)
-    capraz.atla_yoksa("apps/ui/src/components/ui/GlobalEmergencyStop.tsx", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/screens/ControlScreen.tsx", izlenen=True)
+    capraz.atla_yoksa("frontend/ui/src/components/ui/GlobalEmergencyStop.tsx", izlenen=True)
 
 
 def _oku(p: pathlib.Path) -> str:
@@ -60,7 +60,7 @@ def test_KRITIK_kayan_estop_stm_belirsizken_gizlenmez():
     D1.E03 (1-E): belirsizlik kuralı TEK kaynağa taşındı (`hooks/useStmBelirsiz.ts`; kabuk söküm kapısı da kullanır) —
     GES onu çağırır, kalıcılık (kilit) kancadadır. Davranışsal kapı: `GlobalEmergencyStop.belirsizlik.test.tsx` (jest)."""
     src = _oku(_GES)
-    kanca = _oku(_KOK / "apps" / "ui" / "src" / "hooks" / "useStmBelirsiz.ts")
+    kanca = _oku(_KOK / "frontend" / "ui" / "src" / "hooks" / "useStmBelirsiz.ts")
     assert "useStmBelirsiz(snapshot)" in src, "GlobalEmergencyStop STM belirsizliğini hiç okumuyor"
     assert "stmBelirsiz" in kanca and "setKilit(true)" in kanca, (
         "Kalıcılık (bir kez çalışır görüldüyse düğme kalır) kaldırılmış: kancada kilit yok"
@@ -83,7 +83,7 @@ def test_belirsizlik_etiketi_nedenini_soyler():
     import i18n_yardimci as iy
 
     iy.metin_kapisi(
-        "apps/ui/src/components/ui/GlobalEmergencyStop.tsx",
+        "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx",
         "guvenlik.acilDurdur.dugmeBaglantiYok",
         "🚨 ACİL DURDUR (bağlantı yok)",
     )
@@ -103,14 +103,14 @@ def test_KI_G4_belirsizlik_yorumu_bobin_araligi_kodla_ayni():
     yorum = src[bas:son]
     for eski in (r"\b1\s*[-–]\s*5\b", r"\b6\s*[-–]\s*8\b", r"WiFi\s+bobin"):
         assert not re.search(eski, yorum), f"bayat bobin aralığı yorumda duruyor ({eski}): {yorum[:300]!r}"
-    gorunurluk = _oku(_KOK / "apps" / "ui" / "src" / "services" / "bobinGorunurlugu.ts")
+    gorunurluk = _oku(_KOK / "frontend" / "ui" / "src" / "services" / "bobinGorunurlugu.ts")
     m = re.search(r"export const STM_BOBIN_SAYISI = (\d+);", gorunurluk)
     assert m, "bobinGorunurlugu.STM_BOBIN_SAYISI bulunamadı"
     y = re.search(r"STM_BOBIN_SAYISI`?\s*=\s*(\d+)", yorum)
     assert y, "yorum STM aralığını tek kaynağın adı ve değeriyle söylemiyor (`STM_BOBIN_SAYISI` = N)"
     assert y.group(1) == m.group(1), f"yorum STM_BOBIN_SAYISI = {y.group(1)} diyor, kod {m.group(1)}"
     assert "stmBobiniMi" in yorum, "yorum STM yüklemini (`stmBobiniMi`) anmıyor"
-    ctx = _oku(_KOK / "apps" / "ui" / "src" / "context" / "LiveDataContext.tsx")
+    ctx = _oku(_KOK / "frontend" / "ui" / "src" / "context" / "LiveDataContext.tsx")
     g = re.search(r"function isStmCoil\(coilId: number\): boolean \{(.*?)\n\}", ctx, re.S)
     assert g and g.group(1).strip() == "return stmBobiniMi(coilId);", (
         "normalizeStmCoils'un yüklemi artık `stmBobiniMi` değil — yorum kodla AYNI değil"

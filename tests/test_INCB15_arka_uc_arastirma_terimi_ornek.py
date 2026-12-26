@@ -2,7 +2,7 @@
 """INC-B-15 (R4 artımlı R4a3-1 + R4a3-MET-2, istem 136B G5b-3b) — sunucunun AI Pro / kalibrasyon iletileri arayüzün terimiyle AYNI.
 
 ÖLÇÜLEN (438ae577): UX-041 arayüzde kalibrasyon katını "Numune ayarları" → "Örnek ayarları ▸", alanı "Lens → örnek tabanı" yaptı
-(yalnız `apps/ui` ai.json). Sunucu kataloğu ise kullanıcıyı hâlâ "Kabin kalibrasyonu › Numune ayarları'ndan yüksekliği girin"
+(yalnız `frontend/ui` ai.json). Sunucu kataloğu ise kullanıcıyı hâlâ "Kabin kalibrasyonu › Numune ayarları'ndan yüksekliği girin"
 (`ai.pemf.kapi.kuyuAraligiSapti*`) diye VAR OLMAYAN bölüme yönlendiriyor; aynı alanın 422 iletisi "lens → numune tabanı", kör bölge
 iletileri "Numune … numuneyi" diyordu (arayüz aynı panelde "örnek"). UX-041 kapısı (`UX041.arastirmaTerimleri.test.ts`) yalnız
 arayüz kataloğunu tarıyordu.
@@ -19,7 +19,7 @@ from pathlib import Path
 
 _KOK = Path(__file__).resolve().parents[1]
 _SUNUCU_TR = _KOK / "apps" / "backend" / "i18n" / "tr.json"
-_ARAYUZ_TR = _KOK / "apps" / "ui" / "src" / "i18n" / "tr" / "ai.json"
+_ARAYUZ_TR = _KOK / "frontend" / "ui" / "src" / "i18n" / "tr" / "ai.json"
 _KRITIK = _KOK / "tools" / "i18n" / "kritik-anahtarlar.json"
 _BOLUMLER = ("ai.pro.", "ai.kalibrasyon.", "ai.pemf.")
 

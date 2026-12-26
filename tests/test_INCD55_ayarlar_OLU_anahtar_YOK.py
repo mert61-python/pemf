@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-UI = Path(__file__).resolve().parents[1] / "apps" / "ui"
+UI = Path(__file__).resolve().parents[1] / "frontend" / "ui"
 SILINEN = {
     "baglanti.bagli",
     "baglanti.bagliBuSayfa",

@@ -7,7 +7,7 @@
 `JETON_ENFORCED=False`. Belgeler hâlâ yalnız ORTAM bayrağını anlatıyordu:
   · `docs/JETON-SISTEMI.md` §5 "`PEMF_JETON_ENFORCED` kapalı" ve Adım 6 "Bayrağı aç: `PEMF_JETON_ENFORCED=1`" — bugün bu adım HİÇBİR şeyi
     değiştirmez (kodu açmadan saha ekibi "açtım" sanır; tersine Y194 öncesi bir makinede ortam `1` her analizi bakiyeden düşürüyordu);
-  · `apps/web/METIN-KILAVUZU.md` kontrol listesi "`PEMF_JETON_ENFORCED` kapalı";
+  · `frontend/web/METIN-KILAVUZU.md` kontrol listesi "`PEMF_JETON_ENFORCED` kapalı";
   · `docs/SAHA-TEST-LISTESI.md` 8.4 (+ HTML kopyası) "jeton kapısı uykuda" — NEDENİ (kod anahtarı) ve ortam `1`'in etkisizliği yok.
 
 ÖLÇÜT (belge ↔ ÖLÇÜLEN kod, iki yönlü): kapı jeton modülünü ortam `PEMF_JETON_ENFORCED=1` ile YENİDEN YÜKLER ve kapının etkin olup olmadığını
@@ -29,7 +29,7 @@ if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
 JETON_BELGESI = KOK / "docs" / "JETON-SISTEMI.md"
-KILAVUZ = KOK / "apps" / "web" / "METIN-KILAVUZU.md"
+KILAVUZ = KOK / "frontend" / "web" / "METIN-KILAVUZU.md"
 SAHA = KOK / "docs" / "SAHA-TEST-LISTESI.md"
 
 KOD_KAPALI = re.compile(r"KOD\s+düzeyinde\s+(?:KAPALI|kapalı)", re.I)

@@ -31,10 +31,12 @@ sys.path.insert(0, str(KOK))
 from tools.i18n import auth_uret, bayrak, kapsam, katalog, launcher_uret, ortak, uygula  # noqa: E402
 
 _NODE = shutil.which("node")
-_TS_VAR = any((KOK / a / "node_modules" / "typescript" / "package.json").is_file() for a in ("apps/ui", "apps/web"))
+_TS_VAR = any(
+    (KOK / a / "node_modules" / "typescript" / "package.json").is_file() for a in ("frontend/ui", "frontend/web")
+)
 ts_gerekli = pytest.mark.skipif(
     (not (_NODE and _TS_VAR)) and not capraz.ZORUNLU,
-    reason="node ya da apps/ui|apps/web node_modules/typescript yok (npm ci)",
+    reason="node ya da frontend/ui|frontend/web node_modules/typescript yok (npm ci)",
 )
 
 
@@ -59,14 +61,14 @@ def _kos(betik: str, *arg: str) -> subprocess.CompletedProcess:
 def test_bicimle_kanonik_denetle_yazmaz(tmp_path):
     ham = '{"z": "Son", "a": {"y": "İki", "b": "Bir"}}'
     for dil in ("tr", "en"):
-        _yaz(tmp_path, f"apps/ui/src/i18n/{dil}/ornek.json", ham)
+        _yaz(tmp_path, f"frontend/ui/src/i18n/{dil}/ornek.json", ham)
     assert katalog.bicimle(tmp_path, ["arayuz"], denetle=True) == [
-        "apps/ui/src/i18n/tr/ornek.json",
-        "apps/ui/src/i18n/en/ornek.json",
+        "frontend/ui/src/i18n/tr/ornek.json",
+        "frontend/ui/src/i18n/en/ornek.json",
     ]
-    assert (tmp_path / "apps/ui/src/i18n/tr/ornek.json").read_text(encoding="utf-8") == ham
+    assert (tmp_path / "frontend/ui/src/i18n/tr/ornek.json").read_text(encoding="utf-8") == ham
     katalog.bicimle(tmp_path, ["arayuz"], denetle=False)
-    assert (tmp_path / "apps/ui/src/i18n/tr/ornek.json").read_bytes() == (
+    assert (tmp_path / "frontend/ui/src/i18n/tr/ornek.json").read_bytes() == (
         '{\n  "a": {\n    "b": "Bir",\n    "y": "İki"\n  },\n  "z": "Son"\n}\n'.encode("utf-8")
     )
     assert katalog.bicimle(tmp_path, ["arayuz"], denetle=True) == []
@@ -180,7 +182,7 @@ def test_taban_katalogda_ya_da_muaf_olmayan_TR_metni_GERILEME(tmp_path):
 @pytest.mark.parametrize("sonu", ["\n", "\r\n"], ids=["LF", "CRLF"])
 def test_adalani_ekle_kaynaklar_ts_ve_bos_kataloglar(tmp_path, sonu):
     """autocrlf'li çalışma kopyasında kaynaklar.ts CRLF'dir — ekleme `\\r\\r\\n` (sondaki boşluk, pre-commit kırmızısı) üretmemeli."""
-    rel = "apps/ui/src/i18n/kaynaklar.ts"
+    rel = "frontend/ui/src/i18n/kaynaklar.ts"
     _yaz(tmp_path, rel, (KOK / rel).read_bytes().decode("utf-8").replace("\r\n", "\n").replace("\n", sonu))
     katalog.adalani_ekle(tmp_path, "arayuz", "hastaListesi")
     katalog.adalani_ekle(tmp_path, "arayuz", "hastaListesi")  # ikinci kez: değişmez
@@ -190,7 +192,7 @@ def test_adalani_ekle_kaynaklar_ts_ve_bos_kataloglar(tmp_path, sonu):
     assert ts.count('import trHastaListesi from "./tr/hastaListesi.json";') == 1
     assert ts.count('import enHastaListesi from "./en/hastaListesi.json";') == 1
     assert ts.count("  hastaListesi: trHastaListesi,") == 1 and ts.count("  hastaListesi: enHastaListesi,") == 1
-    assert (tmp_path / "apps/ui/src/i18n/en/hastaListesi.json").read_text(encoding="utf-8") == "{}\n"
+    assert (tmp_path / "frontend/ui/src/i18n/en/hastaListesi.json").read_text(encoding="utf-8") == "{}\n"
 
 
 # ── uygula (uçtan uca) ───────────────────────────────────────────────────────────────────────────────────────
@@ -352,31 +354,31 @@ _TS_ANAHTAR = {
 
 @ts_gerekli
 def test_uygula_tsx_ucten_uca_arayuz_bicimi(tmp_path):
-    dosya = "apps/ui/src/components/Kart.tsx"
+    dosya = "frontend/ui/src/components/Kart.tsx"
     _yaz(tmp_path, dosya, _TSX)
     for dil in ("tr", "en"):
-        _yaz(tmp_path, f"apps/ui/src/i18n/{dil}/kart.json", "{}\n")
+        _yaz(tmp_path, f"frontend/ui/src/i18n/{dil}/kart.json", "{}\n")
     rapor = _uctan_uca(tmp_path, dosya, _TS_ANAHTAR, {"Hasta kaydı": "Patient record"}, {})
     assert (tmp_path / dosya).read_text(encoding="utf-8") == _TSX_BEKLENEN
     nedenler = {r["metin"]: r["neden"] for r in rapor["reddedilen"]}
     assert "modül düzeyi" in nedenler["Modül düzeyi başlık"]
     assert "GÖLGELEYEN" in nedenler["Gölgeli metin"]
     assert "karışık JSX" in nedenler["Toplam:"]
-    assert _json(tmp_path, "apps/ui/src/i18n/tr/kart.json") == {
+    assert _json(tmp_path, "frontend/ui/src/i18n/tr/kart.json") == {
         "alan": "Kart alanı",
         "hastaKaydi": "Hasta kaydı",
         "merhaba": "Merhaba {{ad}}, hoş geldiniz",
     }
-    assert _json(tmp_path, "apps/ui/src/i18n/en/kart.json") == {"hastaKaydi": "Patient record"}
+    assert _json(tmp_path, "frontend/ui/src/i18n/en/kart.json") == {"hastaKaydi": "Patient record"}
 
 
 @ts_gerekli
 def test_uygula_tsx_site_bicimi_tek_tirnak_noktali_virgulsuz(tmp_path):
-    dosya = "apps/web/src/components/Kart.tsx"
+    dosya = "frontend/web/src/components/Kart.tsx"
     kaynak = _TSX.replace('"react"', "'react'").replace('"react-native"', "'react-native'").replace(";\n", "\n")
     _yaz(tmp_path, dosya, kaynak)
     for dil in ("tr", "en"):
-        _yaz(tmp_path, f"apps/web/src/i18n/{dil}/kart.json", "{}\n")
+        _yaz(tmp_path, f"frontend/web/src/i18n/{dil}/kart.json", "{}\n")
     _uctan_uca(tmp_path, dosya, _TS_ANAHTAR, {}, {})
     sonuc = (tmp_path / dosya).read_text(encoding="utf-8")
     assert "import { useTranslation } from 'react-i18next'\n" in sonuc
@@ -386,11 +388,11 @@ def test_uygula_tsx_site_bicimi_tek_tirnak_noktali_virgulsuz(tmp_path):
 
 @ts_gerekli
 def test_uygula_tsx_t_zaten_varsa_ikinci_hook_EKLENMEZ(tmp_path):
-    dosya = "apps/ui/src/components/Kart.tsx"
+    dosya = "frontend/ui/src/components/Kart.tsx"
     kaynak = _TSX_BEKLENEN.replace('<Text>{t("kart.hastaKaydi")}</Text>', "<Text>Yeni satır</Text>")
     _yaz(tmp_path, dosya, kaynak)
     for dil in ("tr", "en"):
-        _yaz(tmp_path, f"apps/ui/src/i18n/{dil}/kart.json", "{}\n")
+        _yaz(tmp_path, f"frontend/ui/src/i18n/{dil}/kart.json", "{}\n")
     _uctan_uca(tmp_path, dosya, {"Yeni satır": "kart.yeniSatir"}, {}, {})
     sonuc = (tmp_path / dosya).read_text(encoding="utf-8")
     assert sonuc.count("useTranslation()") == 1 and sonuc.count("react-i18next") == 1
@@ -411,8 +413,8 @@ _BAYRAK_DOSYALARI = (
     "launcher/i18n/en.json",
     # I18N-P1: auth sayfaları kataloğu bayrakla birlikte üretilir (`auth_uret.py`) — kaynağı (authSayfa) + üretilen dosya
     auth_uret.JS_YOLU,
-    "apps/ui/src/i18n/tr/authSayfa.json",
-    "apps/ui/src/i18n/en/authSayfa.json",
+    "frontend/ui/src/i18n/tr/authSayfa.json",
+    "frontend/ui/src/i18n/en/authSayfa.json",
 )
 
 
@@ -475,12 +477,12 @@ def test_bayrak_ayrisan_yuzeyi_denetle_YAKALAR(tmp_path):
     for rel in _BAYRAK_DOSYALARI:
         _yaz(tmp_path, rel, "")
         shutil.copyfile(KOK / rel, tmp_path / rel)
-    p = tmp_path / "apps/web/src/i18n/bayrak.ts"
+    p = tmp_path / "frontend/web/src/i18n/bayrak.ts"
     # I18NI-A3.8: depo değerinin TERSİNE çevrilir (bayrak açık ya da kapalı — durum varsayılmaz)
     simdi, ters = ("true", "false") if bayrak.ana_deger(KOK) else ("false", "true")
     p.write_text(p.read_text(encoding="utf-8").replace(f"= {simdi}", f"= {ters}"), encoding="utf-8")
     sorun = bayrak.denetle(tmp_path)
-    assert len(sorun) == 1 and "apps/web/src/i18n/bayrak.ts" in sorun[0]
+    assert len(sorun) == 1 and "frontend/web/src/i18n/bayrak.ts" in sorun[0]
 
 
 # ── kapsam ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -502,11 +504,11 @@ def test_kapsam_her_yuzey_dosyasi_kendi_yuzeyinin_grubunda_her_grup_dolu():
 @pytest.mark.parametrize(
     "dosya,grup",
     [
-        ("apps/ui/src/components/ui/GlobalEmergencyStop.tsx", "arayuz-05b-guvenlik-kritik"),
-        ("apps/ui/src/screens/ControlScreen.tsx", "arayuz-05a-kontrol-kritik"),
+        ("frontend/ui/src/components/ui/GlobalEmergencyStop.tsx", "arayuz-05b-guvenlik-kritik"),
+        ("frontend/ui/src/screens/ControlScreen.tsx", "arayuz-05a-kontrol-kritik"),
         ("apps/backend/servers/api_server.py", "sunucu-10b-ana-sunucu"),
         ("launcher/app/windows/hooks.nsi", "launcher-11d-nsis"),
-        ("apps/web/src/pages/Legal.tsx", "site-12e-yasal"),
+        ("frontend/web/src/pages/Legal.tsx", "site-12e-yasal"),
     ],
 )
 def test_kapsam_kritik_ve_yasal_dosyalar_dogru_grupta(dosya, grup):
@@ -570,7 +572,7 @@ def test_kapsam_metin_tarayan_listesi_bilinen_kapilari_bulur():
     assert "launcher/app/windows/hooks.nsi" in andigi and cevrildi
     andigi, cevrildi = liste["tests/test_D191_dema_simulator_A37_tanitim_etiketi_iddiasiz.py"]
     # dema-13 göçünden SONRA kapı GÖRÜNEN metin yardımcısını kullanır → "çevrildi" (göç öncesi: not cevrildi)
-    assert "dema-terapi-simülatörü/src/App.tsx" in andigi and cevrildi
+    assert "frontend/dema-simulator/src/App.tsx" in andigi and cevrildi
     assert len(liste) >= 150, len(liste)
 
 
@@ -578,7 +580,7 @@ def test_kapsam_metin_tarayan_listesi_bilinen_kapilari_bulur():
 def test_uygula_tsx_CRLF_cok_satirli_jsx_metni_ve_html_varligi(tmp_path):
     """autocrlf'li çalışma kopyası (CRLF): eklenen hook / içe aktarma CRLF; çok satırlı JSX metni yalnız-boşluk satırı BIRAKMAZ (JsxText
     getStart baştaki boşluğu atlar); `&quot;` katalogda çözülmüş (React'in çizdiği gibi)."""
-    dosya = "apps/ui/src/components/Kart.tsx"
+    dosya = "frontend/ui/src/components/Kart.tsx"
     satirlar = [
         'import React from "react";',
         'import { Text } from "react-native";',
@@ -595,7 +597,7 @@ def test_uygula_tsx_CRLF_cok_satirli_jsx_metni_ve_html_varligi(tmp_path):
     ]
     _yaz(tmp_path, dosya, "\r\n".join(satirlar))
     for dil in ("tr", "en"):
-        _yaz(tmp_path, f"apps/ui/src/i18n/{dil}/kart.json", "{}\n")
+        _yaz(tmp_path, f"frontend/ui/src/i18n/{dil}/kart.json", "{}\n")
     _uctan_uca(tmp_path, dosya, {'Uzun bir açıklama iki satırda "tırnaklı".': "kart.aciklama"}, {}, {})
     beklenen = [
         'import React from "react";',
@@ -613,7 +615,9 @@ def test_uygula_tsx_CRLF_cok_satirli_jsx_metni_ve_html_varligi(tmp_path):
         "",
     ]
     assert (tmp_path / dosya).read_bytes().decode("utf-8") == "\r\n".join(beklenen)
-    assert _json(tmp_path, "apps/ui/src/i18n/tr/kart.json") == {"aciklama": 'Uzun bir açıklama iki satırda "tırnaklı".'}
+    assert _json(tmp_path, "frontend/ui/src/i18n/tr/kart.json") == {
+        "aciklama": 'Uzun bir açıklama iki satırda "tırnaklı".'
+    }
 
 
 def test_uygula_python_CRLF_ice_aktarma_satir_sonu_dosyaninki(tmp_path):
@@ -646,10 +650,10 @@ export function Liste({ basarisiz, ad }: { basarisiz: number; ad: string }) {
 def test_uygula_tsx_kanca_bagimliligi_yer_adi_ve_cogul(tmp_path):
     """useCallback içindeki metin çevrilince dizisine `t` eklenir (yoksa dil değişince eski `t` kapalı kalır); `yerAdlari` yer tutucuyu
     anlamlı adla değiştirir (çağrı + katalog); `cogul` → `_one` / `_other`, çağrı `count` ile."""
-    dosya = "apps/ui/src/components/Liste.tsx"
+    dosya = "frontend/ui/src/components/Liste.tsx"
     _yaz(tmp_path, dosya, _TSX_KANCA)
     for dil in ("tr", "en"):
-        _yaz(tmp_path, f"apps/ui/src/i18n/{dil}/liste.json", "{}\n")
+        _yaz(tmp_path, f"frontend/ui/src/i18n/{dil}/liste.json", "{}\n")
     assert (
         _kos("cikar.py", "--kok", str(tmp_path), "--dosya", dosya, "--cikti", str(tmp_path / "aday.json")).returncode
         == 0
@@ -694,7 +698,10 @@ def test_uygula_tsx_kanca_bagimliligi_yer_adi_ve_cogul(tmp_path):
     assert 'goster(t("liste.kaydedildi", { hastaAdi: ad }));' in s
     assert "}, [basarisiz, ad, t]);" in s, "useCallback bağımlılığına t eklenmedi"
     assert 'useCallback(() => goster(t("liste.bos")), [t]);' in s, "boş bağımlılık dizisine t eklenmedi"
-    tr, en = _json(tmp_path, "apps/ui/src/i18n/tr/liste.json"), _json(tmp_path, "apps/ui/src/i18n/en/liste.json")
+    tr, en = (
+        _json(tmp_path, "frontend/ui/src/i18n/tr/liste.json"),
+        _json(tmp_path, "frontend/ui/src/i18n/en/liste.json"),
+    )
     assert tr == {
         "aktarilamadi_one": "{{count}} hasta AKTARILAMADI",
         "aktarilamadi_other": "{{count}} hasta AKTARILAMADI",
@@ -710,7 +717,7 @@ def test_taban_yer_tutucu_adi_ve_birlesik_parca_KENDI_anahtarinda(tmp_path):
     metinler = [
         {
             "yuzey": "arayuz",
-            "dosya": "apps/ui/src/A.tsx",
+            "dosya": "frontend/ui/src/A.tsx",
             "satir": 1,
             "metin": "{{days}} gün sonra silinir",
             "ham": "{{days}} gün sonra silinir",
@@ -718,7 +725,7 @@ def test_taban_yer_tutucu_adi_ve_birlesik_parca_KENDI_anahtarinda(tmp_path):
         },
         {
             "yuzey": "arayuz",
-            "dosya": "apps/ui/src/A.tsx",
+            "dosya": "frontend/ui/src/A.tsx",
             "satir": 2,
             "metin": "seans kaydı",
             "ham": " seans kaydı ",
@@ -726,7 +733,7 @@ def test_taban_yer_tutucu_adi_ve_birlesik_parca_KENDI_anahtarinda(tmp_path):
         },
         {
             "yuzey": "arayuz",
-            "dosya": "apps/ui/src/B.tsx",
+            "dosya": "frontend/ui/src/B.tsx",
             "satir": 1,
             "metin": "seans kaydı",
             "ham": " seans kaydı ",
@@ -736,7 +743,7 @@ def test_taban_yer_tutucu_adi_ve_birlesik_parca_KENDI_anahtarinda(tmp_path):
     _yaz(tmp_path, "taban.json", json.dumps({"metinler": metinler}, ensure_ascii=False))
     _yaz(
         tmp_path,
-        "apps/ui/src/i18n/tr/x.json",
+        "frontend/ui/src/i18n/tr/x.json",
         json.dumps(
             {
                 "sil": "{{gun}} gün sonra silinir",
@@ -746,9 +753,11 @@ def test_taban_yer_tutucu_adi_ve_birlesik_parca_KENDI_anahtarinda(tmp_path):
             ensure_ascii=False,
         ),
     )
-    _yaz(tmp_path, "apps/ui/src/A.tsx", 'export const A = () => t("x.sil") + t("x.bekleyen", { count: 2 });\n')
-    _yaz(tmp_path, "apps/ui/src/B.tsx", "export const B = () => null;\n")
-    sorun = katalog.taban_karsilastir(tmp_path, ["apps/ui/src/A.tsx", "apps/ui/src/B.tsx"], tmp_path / "taban.json")
+    _yaz(tmp_path, "frontend/ui/src/A.tsx", 'export const A = () => t("x.sil") + t("x.bekleyen", { count: 2 });\n')
+    _yaz(tmp_path, "frontend/ui/src/B.tsx", "export const B = () => null;\n")
+    sorun = katalog.taban_karsilastir(
+        tmp_path, ["frontend/ui/src/A.tsx", "frontend/ui/src/B.tsx"], tmp_path / "taban.json"
+    )
     assert len(sorun) == 1 and "B.tsx" in sorun[0], sorun
 
 
@@ -816,10 +825,10 @@ export const SABIT = "Modül düzeyi başlık";
 
 @ts_gerekli
 def test_uygula_ts_bilesen_disi_islev_i18n_t_ve_import(tmp_path):
-    dosya = "apps/ui/src/services/hata.ts"
+    dosya = "frontend/ui/src/services/hata.ts"
     _yaz(tmp_path, dosya, _TS_YARDIMCI)
     for dil in ("tr", "en"):
-        _yaz(tmp_path, f"apps/ui/src/i18n/{dil}/hata.json", "{}\n")
+        _yaz(tmp_path, f"frontend/ui/src/i18n/{dil}/hata.json", "{}\n")
     rapor = _uctan_uca(
         tmp_path,
         dosya,
@@ -834,7 +843,7 @@ def test_uygula_ts_bilesen_disi_islev_i18n_t_ve_import(tmp_path):
     assert "useTranslation" not in sonuc and "const { t }" not in sonuc  # bileşen DEĞİL: hook eklenmez
     nedenler = {r["metin"]: r["neden"] for r in rapor["reddedilen"]}
     assert "modül düzeyi" in nedenler.get("Modül düzeyi başlık", "")
-    assert _json(tmp_path, "apps/ui/src/i18n/tr/hata.json") == {
+    assert _json(tmp_path, "frontend/ui/src/i18n/tr/hata.json") == {
         "hastaBulunamadi": "Hasta bulunamadı",
         "sunucu": "Sunucu hatası ({{n}})",
     }

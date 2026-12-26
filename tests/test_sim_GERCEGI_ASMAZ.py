@@ -31,7 +31,7 @@ from utils.path_utils import kaynak_kokunu_bul
 
 KOK = kaynak_kokunu_bul(__file__)
 API = KOK / "apps" / "backend" / "servers" / "api_server.py"
-PANEL = KOK / "apps" / "ui" / "src" / "components" / "domain" / "CoilParameterPanel.tsx"
+PANEL = KOK / "frontend" / "ui" / "src" / "components" / "domain" / "CoilParameterPanel.tsx"
 
 
 def _sim_fonksiyonu() -> ast.FunctionDef:

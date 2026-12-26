@@ -18,9 +18,9 @@
  ],
  "kosulluysa_gerekli": [
   {"is_akisi": "frontend-ci", "ad": "frontend (lint + tsc + jest)", "dosya": "frontend.yml",
-   "yollar": ["apps/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tools/ci/ekran_taramasi.py", "apps/backend/i18n/**", "apps/web/src/i18n/**", "docs/RUNBOOK.md", "moduller/README.md", "tools/i18n/**"]},
+   "yollar": ["frontend/ui/**", ".github/workflows/frontend.yml", "apps/backend/servers/api_server.py", "apps/backend/servers/live_state.py", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tools/ci/ekran_taramasi.py", "apps/backend/i18n/**", "frontend/web/src/i18n/**", "docs/RUNBOOK.md", "moduller/README.md", "tools/i18n/**"]},
   {"is_akisi": "site-ci", "ad": "site (lint + tsc + vitest + build)", "dosya": "site.yml",
-   "yollar": ["apps/web/**", ".github/workflows/site.yml", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py"]}
+   "yollar": ["frontend/web/**", ".github/workflows/site.yml", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py"]}
  ],
  "tam_kip_isareti": {"ad": "backend (windows-latest)", "eser": "ci-kip-tam", "aciklama": "CH2 · S-CH1.1 (istem 99): bu işin İŞ AKIŞINDAKİ bütün gerekli işlerin (backend, sır taraması, launcher, firmware) yeşili yalnız koşusunda bu eser bulunan (TAM süit koşmuş) check-run'dan kabul edilir — hızlı / hedefli yeşil (alan değişmediyse ağır adımlar atlanır) tam koşunun yerine geçmez (tools/ci/ci_durum.py tam_kip_isleri / tam_kip_suz)"},
  "gece": {"is_akisi": "gece-tam-suit", "dosya": "gece.yml"},

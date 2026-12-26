@@ -41,7 +41,7 @@ def _sunucu(dil: str) -> dict:
 
 
 def _gercek_yol(dil: str) -> str:
-    kabuk = json.loads((KOK / "apps" / "ui" / "src" / "i18n" / dil / "kabuk.json").read_text(encoding="utf-8"))
+    kabuk = json.loads((KOK / "frontend" / "ui" / "src" / "i18n" / dil / "kabuk.json").read_text(encoding="utf-8"))
     return f"{_deger(kabuk, 'menu.gecmis')} › {_deger(kabuk, 'gecmis.seanslar')}"
 
 

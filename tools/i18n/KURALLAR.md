@@ -22,14 +22,14 @@ sonrası). Sahip kararları Y157–Y161. Kısa özet kökteki `CLAUDE.md`'de. Ö
 
 | yüzey | katalog | çağrı |
 |---|---|---|
-| arayüz (`apps/ui`) | `src/i18n/{tr,en}/<adAlani>.json` (+ `kaynaklar.ts`) | `const { t } = useTranslation();` → `t("adAlani.x.y")` |
-| site (`apps/web`) | `src/i18n/{tr,en}/<adAlani>.json` (+ `kaynaklar.ts`) | aynı (tek tırnak, noktalı virgülsüz — sitenin biçimi) |
+| arayüz (`frontend/ui`) | `src/i18n/{tr,en}/<adAlani>.json` (+ `kaynaklar.ts`) | `const { t } = useTranslation();` → `t("adAlani.x.y")` |
+| site (`frontend/web`) | `src/i18n/{tr,en}/<adAlani>.json` (+ `kaynaklar.ts`) | aynı (tek tırnak, noktalı virgülsüz — sitenin biçimi) |
 | sunucu (`apps/backend`) | `i18n/{tr,en}.json` | `from utils import ceviri` → `ceviri.t("alan.x", ad=deger)` |
 | launcher Rust | `launcher/i18n/{tr,en}.json` → `rust.*` | `pemf_launcher_core::dil::t("rust.x")` / `t_ile("rust.x", &[("ad", &deger)])` |
 | launcher arayüz | aynı katalog → `ui.*` (ÜRETİLİR: `ui/i18n_katalog.js`) | `index.html`'de `t().anahtar` — `t()` = eski sözlük + katalog (§4.11) |
 | NSIS | aynı katalog → `nsis.*` (ÜRETİLİR: `hooks.nsi` LangString bloğu) | `"$(PEMF_<anahtar>)"` |
-| DEMA | `dema-terapi-simülatörü/src/i18n/{tr,en}.json` | `t("baslik.uygulama")` (`src/i18n/index.ts`; i18next YOK) |
-| auth sayfaları (`apps/ui/auth-pages/*.html`, uygulama DIŞINDA barınır) | arayüz kataloğu `authSayfa.*` → ÜRETİLİR: `auth-pages/i18n_katalog.js` | `data-i18n="authSayfa.x"` / `tf("authSayfa.x")` — HTML'de sabit metin YOK |
+| DEMA | `frontend/dema-simulator/src/i18n/{tr,en}.json` | `t("baslik.uygulama")` (`src/i18n/index.ts`; i18next YOK) |
+| auth sayfaları (`frontend/ui/auth-pages/*.html`, uygulama DIŞINDA barınır) | arayüz kataloğu `authSayfa.*` → ÜRETİLİR: `auth-pages/i18n_katalog.js` | `data-i18n="authSayfa.x"` / `tf("authSayfa.x")` — HTML'de sabit metin YOK |
 
 - Biçim: i18next JSON v4 — iç içe nesne, `{{ad}}` yer tutucu, çoğul `_one` / `_other` (tr ve en ikisi de). Dosyalar KANONİK (2 boşluk,
   anahtarlar alfabetik, UTF-8, LF): `katalog.py bicimle`.
@@ -201,7 +201,7 @@ koda geçer, sonra göçer. `tools/i18n/launcher_uret.py` `i18n_katalog.js` + `h
 `$INSTDIR`) ve kaçışlar (`$\r$\n`) değerin İÇİNDE, iki dilde AYNI değişken kümesi (K-1).
 
 ### 4.13 Site / Vercel / yasal
-Arayüzle aynı (`useTranslation`). Vercel işlevleri (`apps/web/api`) metni ÇEVİRMEZ: yanıt makine-okur `error` kodu taşır, istemci koddan
+Arayüzle aynı (`useTranslation`). Vercel işlevleri (`frontend/web/api`) metni ÇEVİRMEZ: yanıt makine-okur `error` kodu taşır, istemci koddan
 gösterir, `message` Türkçe yedek kalır (S-I18N.5). Yasal metinler en SON grup; EN sayfada "Türkçe metin bağlayıcıdır" notu, hukuki onay sahipte.
 
 ### 4.13b Auth sayfaları (şifre sıfırlama / e-posta onayı)
@@ -228,7 +228,7 @@ iy.metin_kapisi(GES, "guvenlik.acilDurdur.dugmeBaglantiYok",               # son
 assert iy.gorunen_metin_var(DOSYA, "…")                                    # gevşek biçim (düz metin YA DA anahtarın TR'si)
 ```
 ```ts
-// jest (apps/ui/src/i18n/__tests__/kaynakMetni.ts) · vitest (apps/web/src/__tests__/_kaynakMetni.ts)
+// jest (frontend/ui/src/i18n/__tests__/kaynakMetni.ts) · vitest (frontend/web/src/__tests__/_kaynakMetni.ts)
 expect(SRC).toMatch(/isExpert && \(\s*<>\s*<Text style=\{styles\.label\}>\{t\("ayarlar\.hesap\.klinik"\)\}/)  // yapı anahtarda
 expect(TR["ayarlar.hesap.klinik"]).toBe("Klinik / Muayenehane")                                             // TR birebir
 expect(gorunenMetinler(SRC)).toContain("Üniversite / Kurum")
@@ -256,7 +256,7 @@ göre (`bicimYereli(dil)`: tr-TR / en-GB); SAYI GİRİŞİNİN ayrıştırması 
 ## 8. Güvenlik metinleri (KRİTİK) — `tools/i18n/kritik-anahtarlar.json`
 
 ACİL DURDUR / STOP, seans başlat / durdur, bobin ve alan uyarıları, firmware bantları (`FW-PAKET`, `FW-KIMLIK`), donanım hata / onay iletileri.
-- ACİL DURDUR çeviri sisteminden BAĞIMSIZ: `kritikMetin()` + `useKritikDil()` (`apps/ui/src/i18n/kritik.ts`), sabit iki dilli `KRITIK_YEDEK`
+- ACİL DURDUR çeviri sisteminden BAĞIMSIZ: `kritikMetin()` + `useKritikDil()` (`frontend/ui/src/i18n/kritik.ts`), sabit iki dilli `KRITIK_YEDEK`
   (katalogla AYNI — K-5; katalogdan üretilir); react-i18next / Suspense KULLANILMAZ. Ternary içinde anahtar değil, dal başına sabit anahtar
   (`kartReddetti ? kritikMetin("…kartRedBaslik") : kritikMetin("…teyitsizBaslik")` — K-3 dinamik saymaz).
 - `bekleyen` listesi (354 metin): kritik grubun dosyası `tamam` olunca her bekleyen metin ya listedeki bir anahtarın TR değeri ya gerekçeli muaf

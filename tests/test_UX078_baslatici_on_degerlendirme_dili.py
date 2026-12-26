@@ -80,8 +80,8 @@ def test_UX078_HTML_varsayilan_slogan_katalogla_AYNI():
 # menüyü yeniden adlandırdı — Kontrol → Seans / araştırmada Deney (AI Pro), Seans Geçmişi + AI Geçmişi → tek Geçmiş › Seanslar / Analizler,
 # araştırmada Yapay zekâ → Analizler — eski anahtarlar ÖLÜ kaldı, kapı yeşil kaldı). Artık: AppShell `navOgeleri`nin GERÇEKTEN kullandığı
 # anahtar, PROFİLE göre (ternary'ler profilin bayraklarıyla çözülür) + `config/access.ts` ROUTE_ACCESS ile görünür olanlar + Geçmiş sekmeleri.
-_APPSHELL = KOK / "apps" / "ui" / "src" / "components" / "ui" / "AppShell.tsx"
-_ACCESS = KOK / "apps" / "ui" / "src" / "config" / "access.ts"
+_APPSHELL = KOK / "frontend" / "ui" / "src" / "components" / "ui" / "AppShell.tsx"
+_ACCESS = KOK / "frontend" / "ui" / "src" / "config" / "access.ts"
 #: kılavuz profil anahtarı → (kip, evSahibi, arastirma)
 _PROFIL = {
     "home": ("pet_owner", True, False),
@@ -91,7 +91,7 @@ _PROFIL = {
 
 
 def _kabuk(dil: str) -> dict:
-    return json.loads((KOK / "apps" / "ui" / "src" / "i18n" / dil / "kabuk.json").read_text(encoding="utf-8"))
+    return json.loads((KOK / "frontend" / "ui" / "src" / "i18n" / dil / "kabuk.json").read_text(encoding="utf-8"))
 
 
 def _ternary(ifade: str, bayrak: dict) -> str:
@@ -270,6 +270,6 @@ def test_KRITIK_INC_C30_CIHAZ_ekranina_erisen_profil_cihazsiz_ANLATILMAZ(dil):
 # ── INC-C-29 (X-2): aynı ileti telefonda ve başlatıcıda aynı sözle (TR ikisinde de "Cihaz hazırlanıyor…"; EN "getting ready" / "Preparing" ayrıydı)
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_INC_C29_X2_cihaz_hazirlaniyor_iletisi_TELEFONLA_ayni_sozle(dil):
-    a = json.loads((KOK / "apps" / "ui" / "src" / "i18n" / dil / "ayarlar.json").read_text(encoding="utf-8"))
+    a = json.loads((KOK / "frontend" / "ui" / "src" / "i18n" / dil / "ayarlar.json").read_text(encoding="utf-8"))
     tel = next(v for y, v in _degerler(a) if y.endswith("hazirlaniyorBaslik"))
     assert _ui(dil)["cihazHazirlaniyor"].startswith(tel), (tel, _ui(dil)["cihazHazirlaniyor"])

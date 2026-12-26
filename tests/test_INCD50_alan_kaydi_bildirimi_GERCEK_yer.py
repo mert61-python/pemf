@@ -14,7 +14,7 @@ _KOK = Path(__file__).resolve().parents[1]
 
 
 def _ui(dil: str, ad: str) -> dict:
-    return json.loads((_KOK / "apps" / "ui" / "src" / "i18n" / dil / f"{ad}.json").read_text(encoding="utf-8"))
+    return json.loads((_KOK / "frontend" / "ui" / "src" / "i18n" / dil / f"{ad}.json").read_text(encoding="utf-8"))
 
 
 def test_KRITIK_INCD50_baslangic_bildirimi_alan_kaydinin_GERCEK_yerini_soyler_TR_EN():

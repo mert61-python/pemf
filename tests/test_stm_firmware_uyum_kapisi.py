@@ -127,7 +127,7 @@ def _rehber_basvurulari_GECERLI(sebep: str) -> None:
     """Destek metnindeki her dosya yolu depoda VAR; bolum basvurusu varsa o baslik VAR ve ⛔ / KALDIRILDI DEGIL (D6.57)."""
     import re
 
-    for yol in re.findall(r"(?<![\w/])((?:docs|firmware|apps|tools|backend)/[\w./-]+\.(?:md|py))", sebep):
+    for yol in re.findall(r"(?<![\w/])((?:docs|firmware|apps|frontend|tools|backend)/[\w./-]+\.(?:md|py))", sebep):
         assert (KOK / yol).exists(), f"mesaj olmayan dosyaya yonlendiriyor: {yol} — {sebep!r}"
     for yol, bolum in re.findall(_BOLUM_RE, sebep):
         bolum = bolum.strip("'").replace("§", "").strip()

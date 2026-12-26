@@ -1,5 +1,5 @@
 # Author: mertaygn, cglrgrkn
-"""D3.20 (B-7.10) — site CI'ı ödeme uçlarının (`apps/web/api` — Vercel işlevleri) tip denetimini de koşar ve YUTMAZ.
+"""D3.20 (B-7.10) — site CI'ı ödeme uçlarının (`frontend/web/api` — Vercel işlevleri) tip denetimini de koşar ve YUTMAZ.
 
 ÖLÇÜLEN KÖR KAPI (2026-10-25): `site.yml`'in tip adımı `npx tsc -b` yalnız `tsconfig.app` (include=src) + `tsconfig.node`'u derler; `api/`
 dışarıda. `api/_lib/util.ts`'e `export const _m: number = "yedi"` mutantı: `tsc -b` rc 0, `tsc -p api --noEmit` rc 2. Ayrıca `tsc -p api`
@@ -37,12 +37,12 @@ def test_KRITIK_D3_20_site_CI_tsc_p_api_adimi_VAR_ve_YUTULMAZ():
 
 
 def test_KRITIK_D3_20_api_tsconfig_ISLEVLERI_kapsar_testleri_disarida_birakir():
-    ham = (KOK / "apps" / "web" / "api" / "tsconfig.json").read_text(encoding="utf-8")
+    ham = (KOK / "frontend" / "web" / "api" / "tsconfig.json").read_text(encoding="utf-8")
     c = json.loads(ham)
     assert c.get("include") == ["**/*.ts"], c.get("include")
     assert c.get("exclude") == ["_lib/__tests__/**"], (
         "kapsam yalnız testleri dışarıda bırakmalı (işlevler denetimden düşmesin)"
     )
     assert c["compilerOptions"].get("strict") is True and c["compilerOptions"].get("noEmit") is True
-    islevler = sorted(p.name for p in (KOK / "apps" / "web" / "api").glob("*.ts"))
+    islevler = sorted(p.name for p in (KOK / "frontend" / "web" / "api").glob("*.ts"))
     assert {"callback.ts", "checkout.ts", "webhook.ts", "cancel.ts", "tokens.ts"} <= set(islevler), islevler

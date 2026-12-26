@@ -341,7 +341,7 @@ def arayuz_statik_yolu_mu(path: str) -> bool:
     return p.startswith("/")
 
 
-#: Ö.4-Y8: E-stop zincirinin 3. adımı (`apps/ui/src/services/emergencyStop.ts`) `/api/hardware/command` ile `stop_all_coils` gönderir.
+#: Ö.4-Y8: E-stop zincirinin 3. adımı (`frontend/ui/src/services/emergencyStop.ts`) `/api/hardware/command` ile `stop_all_coils` gönderir.
 #: Yalnız DURDURMA komutları anahtarsız; gövde okunamazsa / başka komutsa anahtar istenir (fail-closed — ACİL DURDUR ucu zaten muaf).
 _DURDURMA_KOMUTLARI = frozenset({"stop_all_coils", "stop_coil"})
 _DURDURMA_GOVDE_AZAMI = 4096
@@ -566,7 +566,7 @@ def _operator_jetonu(request) -> str:
 # ⚠️ Y113 (S-B2.5, 2-B incelemesi): kimlik (auth) veritabanı OKUNAMAZKEN kimlik kapıları KAPALI kalır (B2-1.1) — ama ileti
 # "Operatör seçin" DEMEZ: seçilecek operatör listesi de okunamıyor, operatörsüz klinikte seçilecek kimse yok; operatör yanlış
 # eyleme yönlendiriliyordu. 428 iletisi, günlük ve arayüz ARIZAYI ve ÇAREYİ söyler. Tek kaynak bu metin (arayüz ikizi:
-# apps/ui/src/utils/patientScope.ts `KIMLIK_DB_OKUNAMIYOR`). ACİL DURDUR ve STOP kimlik DB'si okumaz (B2B2-1 ölçümü).
+# frontend/ui/src/utils/patientScope.ts `KIMLIK_DB_OKUNAMIYOR`). ACİL DURDUR ve STOP kimlik DB'si okumaz (B2B2-1 ölçümü).
 # Kapı: tests/test_kimlik_DB_okunamazken_ileti_ARIZA_ve_CARE_Y113.py
 def kimlik_db_okunamiyor_metni(dil: str | None = None) -> str:
     """İsteğin dilinde ARIZA + ÇARE metni (`dil` verilirse o dilde — günlük `tr` ister)."""

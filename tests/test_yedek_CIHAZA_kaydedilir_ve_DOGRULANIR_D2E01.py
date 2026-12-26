@@ -4,7 +4,7 @@ doğrulanır; yanıt yol + boyut + `dogrulandi` taşır, içeriği taşımaz.
 
 ÖLÇÜLEN KUSUR (ADAY-DOGRULAMA-D2 İG-6.20): Ayarlar'daki "Şifreli Yedek Oluştur" dosyayı yalnız tarayıcıya `<a download>` ile verip
 dosyanın oluşup oluşmadığını bilmeden "Yedek oluşturuldu" diyordu (CDP `deny` kolunda dosya 0, tost "oluşturuldu"). Masaüstü WebView2'de
-`<a download>` sessizce ölebiliyor (09-11). Arayüz yarısı: `apps/ui/src/screens/__tests__/SettingsVeriTasima.D2E01_E03.web.test.tsx`.
+`<a download>` sessizce ölebiliyor (09-11). Arayüz yarısı: `frontend/ui/src/screens/__tests__/SettingsVeriTasima.D2E01_E03.web.test.tsx`.
 Masaüstü dizini conftest'in `_masaustunu_koru` sahte dizinidir (gerçek masaüstüne yazılmaz). Disk arızası en alt katta (`os.replace`).
 """
 

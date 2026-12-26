@@ -39,16 +39,16 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.testclient import TestClient
 
 KOK = Path(__file__).resolve().parents[1]
-DIST = KOK / "frontend" / "dist"
+DIST = KOK / "frontend" / "ui" / "dist"  # C6: kaynaktan koşan sunucunun sunduğu yer (`paket_yollari.KAYNAK_KARSILIGI`)
 
 
 def _dist_kaynagi():
-    """D5-F (K5-F P4): `frontend/dist` derleme çıktısıdır (izlenmez) — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de DÜŞ.
+    """D5-F (K5-F P4): `frontend/ui/dist` derleme çıktısıdır (izlenmez) — yoksa atla, `PEMF_CAPRAZ_KAYNAK_ZORUNLU=1`de DÜŞ.
 
     Eskiden modül düzeyi düz `skipif` idi: zorunlu kipte de sessizce ATLIYORDU ve dist'e muhtaç OLMAYAN saf politika
     testlerini (`_onbellek_politikasi` sınıflandırması) de atlatıyordu. Artık yalnız dist'i sunan yolda çağrılır.
     """
-    capraz.atla_yoksa("frontend/dist/index.html")
+    capraz.atla_yoksa("frontend/ui/dist/index.html")
 
 
 @pytest.fixture(scope="module")

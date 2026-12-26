@@ -5,7 +5,7 @@
 `treatment_mode` ("Manuel" | "Otomatik" | "AI") ve `target_condition` (arayüz `AUTO_TARGETS`) DB'ye giden VERİdir ve Türkçe kalır; PDF / CSV'ye
 basılırken istek dilinde çevrilir (`utils/seans_durum.py::mod_etiketi / hedef_etiketi`). Türkçe çıktı eskisiyle BAYT BAYT aynı; bilinmeyen değer
 (serbest metin, eski kayıt, `AI`, None) AYNEN. ⚠️ Beklenen metinler BURADA sabittir (üründen okunmaz).
-Arayüz karşılığı `apps/ui/src/utils/seansDegerEtiketi.ts`: iki tablo ANAHTAR ANAHTAR ve çözülen TR / EN etiketle karşılaştırılır.
+Arayüz karşılığı `frontend/ui/src/utils/seansDegerEtiketi.ts`: iki tablo ANAHTAR ANAHTAR ve çözülen TR / EN etiketle karşılaştırılır.
 """
 
 from __future__ import annotations
@@ -116,7 +116,7 @@ def _duz(o, onek=""):
 
 
 def _arayuz_tablosu():
-    kaynak = (KOK / "apps/ui/src/utils/seansDegerEtiketi.ts").read_text(encoding="utf-8")
+    kaynak = (KOK / "frontend/ui/src/utils/seansDegerEtiketi.ts").read_text(encoding="utf-8")
     cikti = {}
     for fonksiyon in ("hedefEtiketi", "modEtiketi"):
         govde = re.search(rf"export const {fonksiyon} = .*?\n}};", kaynak, re.S).group(0)
@@ -129,7 +129,7 @@ def test_arayuz_ve_sunucu_tablolari_ANAHTAR_ANAHTAR_ve_TR_EN_etiketle_AYNI():
 
     ui = _arayuz_tablosu()
     katalog = {
-        dil: dict(_duz(json.loads((KOK / f"apps/ui/src/i18n/{dil}/kontrol.json").read_text(encoding="utf-8"))))
+        dil: dict(_duz(json.loads((KOK / f"frontend/ui/src/i18n/{dil}/kontrol.json").read_text(encoding="utf-8"))))
         for dil in ("tr", "en")
     }
     sunucu = {

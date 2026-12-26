@@ -8,7 +8,7 @@ instance", §3(b)) yazılı izin olmadan dağıtılamaz; ST'nin SLA0048'i SEGGER
 JSON `true` olmadıkça yakıcı YAYIN paketine GİRMEZ (müşteri makinesine bağımsız STM32CubeProgrammer — ürün `C:\\Program Files\\
 STMicroelectronics` altında bulur); OF2 tatbikat kiti açık `PEMF_STM32PROG_IC_TEST=1` ile koyar ve "YAYINLANAMAZ" damgalanır; yayın
 kapısı izinsiz yakıcılı deps'i DURDURUR. Ölçü: GERÇEK `make_base_zip` (alt süreç) + GERÇEK kapı + depodaki sabit liste.
-LGPL: NOTICE'ın yazılı kaynak kodu teklifi şirket künyesiyle (`apps/ui/src/config/firma.ts`, tek kaynak) AYNI.
+LGPL: NOTICE'ın yazılı kaynak kodu teklifi şirket künyesiyle (`frontend/ui/src/config/firma.ts`, tek kaynak) AYNI.
 """
 
 from __future__ import annotations
@@ -148,7 +148,7 @@ def test_KRITIK_SOF7_kapi_izinsiz_yakici_TASIYAN_deps_i_DURDURUR(izinsiz_paket):
 
 
 def _firma() -> dict[str, str]:
-    ts = (KOK / "apps" / "ui" / "src" / "config" / "firma.ts").read_text(encoding="utf-8")
+    ts = (KOK / "frontend" / "ui" / "src" / "config" / "firma.ts").read_text(encoding="utf-8")
     return dict(re.findall(r'^\s+(\w+): "([^"]*)",', ts, re.M))
 
 

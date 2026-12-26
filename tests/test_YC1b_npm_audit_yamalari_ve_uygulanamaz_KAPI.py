@@ -2,16 +2,16 @@
 """YC1b (istem 77 · Y426 "npm açıklarını kapa", 05-12) — npm yamalarının ve `npm_uygulanamaz` satırlarının KAPISI.
 
 YC1'in CI'ında `npm-audit` kırmızıydı (01–04 Aralık tavsiyeleri). Kapatma (kilit dosyası + en dar `overrides`):
-  apps/ui  node-forge 1.4.4 · ws 7.5.14 / 8.23.x · terser 5.51.x (aralık içi) · minimatch 10.x → 11.0.10 (@expo/fingerprint +
+  frontend/ui  node-forge 1.4.4 · ws 7.5.14 / 8.23.x · terser 5.51.x (aralık içi) · minimatch 10.x → 11.0.10 (@expo/fingerprint +
            @typescript-eslint/typescript-estree altında) · glob 14.0.6'nın iç içe minimatch 11.0.9'u → kökteki 11.0.10'a teklendi.
-  apps/web minimatch 10.1.1 → 11.0.10 (@vercel/python-analysis altında) · glob'un iç içe 11.0.9'u teklendi.
-Yaması tüketiciyle UYUMSUZ iki çizgi (apps/ui jest'in glob 7.x'i · apps/web @vercel/node zincirinin tar 7.x'i) `npm_uygulanamaz`'da —
+  frontend/web minimatch 10.1.1 → 11.0.10 (@vercel/python-analysis altında) · glob'un iç içe 11.0.9'u teklendi.
+Yaması tüketiciyle UYUMSUZ iki çizgi (frontend/ui jest'in glob 7.x'i · frontend/web @vercel/node zincirinin tar 7.x'i) `npm_uygulanamaz`'da —
 YALNIZ erişilemezlik koşulları sürdükçe geçerli: bu kapı o koşulları kilit dosyasından / kaynaktan denetler; koşul bozulursa (ör. eski glob
 üretim ağacına girer, tar'a yeni tüketici gelir, @vercel/node değer olarak içe aktarılır) KIRMIZI → satır artık "uygulanamaz" değildir.
 Önce-KIRMIZI: `ead8144f` kilitleri `ui_yama_hatalari` / `web_yama_hatalari`'nda 9 + 2 hata verir (rapor YC1b).
 R242 R3b (istem 120, 21-12): `semver` GHSA-rfgr-cjwv-66j6 (< 6.3.2 · 7.x < 7.8.6) + `vite` GHSA-p4f5-76q4-ffq7 (4.x–6.x < 6.4.6 · 8.x < 8.1.7;
 ağa açık geliştirme sunucusu — DEMA `npm run dev` `--host=0.0.0.0` ile açar) üç kilitte de yamalı. Önce-KIRMIZI: `b3ac5339` kilitleri 11 + 2 + 2 hata.
-R243 R3 (istem 136M, Y740, 25-12): apps/ui domutils 3.2.2 ×6 (css-what ile AYNI zincir) + parse5 7.3.0 (yalnız jest'in jsdom'u) `npm_uygulanamaz`'da —
+R243 R3 (istem 136M, Y740, 25-12): frontend/ui domutils 3.2.2 ×6 (css-what ile AYNI zincir) + parse5 7.3.0 (yalnız jest'in jsdom'u) `npm_uygulanamaz`'da —
 satır = tek paket + tek GHSA + kurulu sürüm; izinli küme SABİT (UI_UYGULANAMAZ), yeni bir tavsiye yine KIRMIZI.
 """
 
@@ -24,9 +24,9 @@ from pathlib import Path
 import pytest
 
 KOK = Path(__file__).resolve().parents[1]
-UI_KILIT = KOK / "apps" / "ui" / "package-lock.json"
-WEB_KILIT = KOK / "apps" / "web" / "package-lock.json"
-DEMA_KILIT = KOK / "dema-terapi-simülatörü" / "package-lock.json"
+UI_KILIT = KOK / "frontend" / "ui" / "package-lock.json"
+WEB_KILIT = KOK / "frontend" / "web" / "package-lock.json"
+DEMA_KILIT = KOK / "frontend" / "dema-simulator" / "package-lock.json"
 BORC = KOK / "tools" / "ci" / "audit_borcu.json"
 GLOB_EBEVEYN = {"@jest/reporters", "jest-config", "jest-runtime", "test-exclude"}
 # tar 7.x → yalnız bu tek yollu geliştirme zinciri (her halkanın TEK tüketicisi bir üstteki)
@@ -36,7 +36,7 @@ TAR_ZINCIR = {"tar": {"@mapbox/node-pre-gyp"}, "@mapbox/node-pre-gyp": {"@vercel
 CSSWHAT_ZINCIR = {"css-what": {"css-select"}, "domutils": {"css-select"}, "css-select": {"react-native-svg"}}
 # R243 (Y740): parse5 7.x (yaması yalnız ESM-only 8.1.1) → yalnız jest-environment-jsdom'un jsdom'u
 PARSE5_TUKETICI = {"jsdom", "@types/jsdom"}
-# apps/ui `npm_uygulanamaz`'ın TAM kümesi — yeni satır ancak erişilemezlik koşulu bu dosyaya yazılarak eklenir
+# frontend/ui `npm_uygulanamaz`'ın TAM kümesi — yeni satır ancak erişilemezlik koşulu bu dosyaya yazılarak eklenir
 UI_UYGULANAMAZ = {
     ("glob", "GHSA-c6wh-w8c3-cv3g"),
     ("css-what", "GHSA-2xp8-p559-r942"),
@@ -172,7 +172,7 @@ def ui_parse5_hatalari(kilit: dict) -> list[str]:
 
 
 def _ui_kaynaklari() -> dict[str, str]:
-    ui = KOK / "apps" / "ui"
+    ui = KOK / "frontend" / "ui"
     out = {}
     for alt in ("src", "app"):
         for p in (ui / alt).rglob("*"):
@@ -199,7 +199,7 @@ def vercel_deger_ice_aktarimlari(dosyalar: dict[str, str]) -> list[str]:
 
 
 def _web_kaynaklari() -> dict[str, str]:
-    web = KOK / "apps" / "web"
+    web = KOK / "frontend" / "web"
     out = {}
     for alt in ("api", "src", "scripts"):
         for p in (web / alt).rglob("*"):
@@ -237,7 +237,7 @@ def test_KRITIK_uc_kilitte_semver_ve_vite_YAMALI(kilit_yolu, aranan):
 
 def test_KRITIK_apps_ui_css_what_YALNIZ_react_native_svg_css_alt_yolunda_ve_ALT_YOL_ICE_AKTARILMAZ():
     kaynak = _ui_kaynaklari()
-    assert sum("react-native-svg" in m for m in kaynak.values()) >= 1, "tarayıcı kör — apps/ui kaynakları okunmadı"
+    assert sum("react-native-svg" in m for m in kaynak.values()) >= 1, "tarayıcı kör — frontend/ui kaynakları okunmadı"
     assert ui_csswhat_hatalari(_oku(UI_KILIT), kaynak) == []
 
 
@@ -258,7 +258,7 @@ def test_KRITIK_npm_uygulanamaz_satirlari_KANITLI_ve_kilitle_TUTARLI():
     uyg = borc["npm_uygulanamaz"]
     assert set(uyg) <= set(borc["npm"]), uyg.keys()
     assert "npm_uygulanamaz" in borc["aciklama"] and "ERİŞİLEMEZLİK" in borc["aciklama"]
-    kilitler = {"apps/ui": _oku(UI_KILIT), "apps/web": _oku(WEB_KILIT)}
+    kilitler = {"frontend/ui": _oku(UI_KILIT), "frontend/web": _oku(WEB_KILIT)}
     for proje, satirlar in uyg.items():
         borc_kimlik = {(k["paket"], k["tavsiye"]) for k in borc["npm"][proje]}
         for k in satirlar:
@@ -271,9 +271,9 @@ def test_KRITIK_npm_uygulanamaz_satirlari_KANITLI_ve_kilitle_TUTARLI():
             assert k["surum"] in surumler, (
                 f"{proje} {k['paket']} {k['surum']} kilitte yok ({surumler}) — satırı güncelleyin / silin"
             )
-    ui = [(k["paket"], k["tavsiye"]) for k in uyg.get("apps/ui", [])]
+    ui = [(k["paket"], k["tavsiye"]) for k in uyg.get("frontend/ui", [])]
     assert len(ui) == len(set(ui)) and set(ui) <= UI_UYGULANAMAZ, sorted(set(ui) - UI_UYGULANAMAZ)
-    assert {k["paket"] for k in uyg.get("apps/web", [])} <= {"tar"}
+    assert {k["paket"] for k in uyg.get("frontend/web", [])} <= {"tar"}
 
 
 # ---------------------------------------------------------------- karşıt (sahte EN ALT katta: kilit sözlüğü)
@@ -400,7 +400,7 @@ def test_KARSIT_vercel_deger_ice_aktarimi(metin, kirmizi):
     assert bool(vercel_deger_ice_aktarimlari({"api/x.ts": metin})) is kirmizi
 
 
-# ---------------------------------------------------------------- R241: css-what (apps/ui)
+# ---------------------------------------------------------------- R241: css-what (frontend/ui)
 
 
 def _ui_svg_zinciri(**ek) -> dict:
@@ -446,7 +446,7 @@ def test_KARSIT_css_what_kosul_bozulursa_KIRMIZI(ek, kaynak, beklenen):
     assert len(h) == 1 and beklenen in h[0], h
 
 
-# ---------------------------------------------------------------- R243: parse5 (apps/ui)
+# ---------------------------------------------------------------- R243: parse5 (frontend/ui)
 
 
 def _ui_jsdom_zinciri(**ek) -> dict:
