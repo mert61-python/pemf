@@ -28,7 +28,7 @@ import wave
 from pathlib import Path
 
 import pytest
-from betik_alt_sureci import BETIKLER, betik_modulu, kostur, yalitik_ortam
+from betik_alt_sureci import betik_modulu, betik_yolu, kostur, yalitik_ortam
 
 
 def _sessiz_wav(yol: Path, sn: float = 1.0, sr: int = 22050) -> Path:
@@ -46,7 +46,7 @@ def test_KRITIK_xai_ses_kolu_ALT_SURECTE_calisir_ve_tum_HATA_cikis_SIFIR_DEGIL(t
     wav = _sessiz_wav(tmp_path / "girdi" / "sessiz.wav")
     cikti = tmp_path / "cikti"
     r = kostur(
-        [str(BETIKLER / "xai_batch_rapor.py"), "--modul", "ses", "--girdi", str(wav), "--cikti", str(cikti)],
+        [str(betik_yolu("xai_batch_rapor")), "--modul", "ses", "--girdi", str(wav), "--cikti", str(cikti)],
         tmp_path,
         env,
     )
@@ -178,7 +178,7 @@ def _soak_veri_koku_alt_surecte(
         makine.mkdir(parents=True)
     if programdata_db:
         (makine / "sahte.db").write_bytes(b"sahte")
-    r = kostur(["-c", _SOAK_KOK_KODU, str(BETIKLER / "soak_http_ws.py"), str(tmp_path / "ortam")], tmp_path, env, 120)
+    r = kostur(["-c", _SOAK_KOK_KODU, str(betik_yolu("soak_http_ws")), str(tmp_path / "ortam")], tmp_path, env, 120)
     degerler = dict(s.split("=", 1) for s in r.stdout.splitlines() if s.startswith(("KULLANICI=", "VERI_KOKU=")))
     assert set(degerler) == {"KULLANICI", "VERI_KOKU"}, f"alt süreç düştü (rc={r.returncode}):\n{r.stderr[-900:]}"
     kullanici = Path(degerler["KULLANICI"])

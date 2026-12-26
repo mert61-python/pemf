@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from betik_alt_sureci import BETIKLER, betik_modulu, kostur, yalitik_ortam
+from betik_alt_sureci import betik_modulu, betik_yolu, kostur, yalitik_ortam
 
 #: Süreç-içi kollarda `_sirlari_oku` yerine dönen SAHTE çözülmüş değer (gerçek sır değil).
 _ALAN, _SAHTE = "auto.sqlcipher_key", "sahte-d0o20"
@@ -44,7 +44,7 @@ def test_KRITIK_parmak_izi_ALT_SURECTE_sahte_kokle_CALISIR(tmp_path):
     (veri / "pemf_secrets.json").write_text(
         json.dumps({"auto": {"sqlcipher_key": anahtar, "patient_fernet_key": fernet}}), encoding="utf-8"
     )
-    r = kostur([str(BETIKLER / "hasta_anahtari_emanet.py"), "--parmak-izi"], tmp_path, env, 120)
+    r = kostur([str(betik_yolu("hasta_anahtari_emanet")), "--parmak-izi"], tmp_path, env, 120)
     cikti = r.stdout + r.stderr
     assert r.returncode == 0, f"--parmak-izi ÖLÜ (rc={r.returncode}) — B-9.25:\n{cikti[-900:]}"
     assert str(veri) in r.stdout, f"sır dosyasının kökü seçilmedi:\n{r.stdout[-600:]}"
