@@ -14,6 +14,7 @@ import ast
 import importlib.util
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -113,13 +114,14 @@ def test_KRITIK_yakici_girdisi_TEK_dizinde_ve_git_DISI(ad):
 
 def test_KRITIK_agirlik_kaynagi_UC_arac_ve_URUNDE_ayni():
     """Paketleyen (`make_model_zip`), özetleyen (`model_butunluk`) ve çözen (`model_downloader`) aynı ağaca bakar."""
-    import sys
-
+    # ⚠️ Öbür testlerle AYNI adla yüklenir: `build_tools.make_model_zip` ikinci bir modül nesnesi doğurur ve
+    # `test_make_model_zip_atomik` kimlik kapısını sıraya bağlı KIRMIZI yapar (C4 fark kapsamı koşusunda ölçüldü).
+    for dizin in ("build_tools", "scripts"):
+        if str(KOK / dizin) not in sys.path:
+            sys.path.insert(0, str(KOK / dizin))
+    import make_model_zip
+    import model_butunluk
     from utils import model_downloader
-
-    sys.path.insert(0, str(KOK))
-    from build_tools import make_model_zip
-    from scripts import model_butunluk
 
     kaynak = KOK / "assets" / "models" / "ai_models"
     assert make_model_zip.KAYNAK == model_butunluk.KAYNAK == kaynak
